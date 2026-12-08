@@ -14288,6 +14288,9 @@ function whyText(c) {
     : `After rally ${subs[0].afterRally || 1} the team makes ${subs.length} subs (${subs.map(s => `${nm(+s.in)} for ${nm(+s.out)}`).join(', ')}): the starting six is there for the serve and first receive, then the real attack lineup comes in. Bonds of the starting seven stay active.`);
   if (!isA) rot.push(de ? 'Als Verteidigung spielt sie ohne geplante Wechsel: Die Sechs auf dem Feld muss den ganzen Satz halten.' : 'As a defense it plays without planned subs: the six on court must hold the whole set.');
   out.push(['rot', rot.join(' ')]);
+  // 08.12.2026: why each memory, and when it pays off (memwhy.js)
+  if (HFH.memWhyList) { const T0 = c.team, ins = new Set((T0.subs || []).map(s => +s.in)), pl = [...[1, 2, 3, 4, 5, 6].map(i => T0.slots[i]), T0.libero, ...(T0.bench || []).filter(p => p && ins.has(p.id))];
+    const ml = HFH.memWhyList(pl, S.lang, (id, full) => full ? (ch(id) ? ch(id).name : '') : short(id), esc); if (ml) out.push(['mem', ml]); }
   // matchups from the meta table
   const cell = rk.cell, me = isA ? META.atk.indexOf(c) : META.def.indexOf(c);
   const opp = (isA ? rk.def : rk.atk).slice(0, 6).map((x, k) => { const j = isA ? x.j : x.i, r = isA ? cell[me + ':' + j] : cell[j + ':' + me]; return r ? {k: k + 1, v: isA ? r[2] : 1 - r[2]} : null; }).filter(Boolean);
@@ -14297,8 +14300,8 @@ function whyText(c) {
 }
 function whyBox(c) {
   const de = S.lang === 'de', key = (META.atk.includes(c) ? 'a' : 'd') + (META.atk.includes(c) ? META.atk.indexOf(c) : META.def.indexOf(c));
-  const H = {plan: de ? 'Spielidee' : 'Game plan', chem: de ? 'Chemie' : 'Chemistry', rot: de ? 'Aufstellung und Rotation' : 'Lineup and rotation', mu: de ? 'Gegen wen' : 'Matchups'};
-  let body; try { body = whyText(c).map(([k, t]) => `<p><b class="pk-whyk">${H[k]}</b> ${t}</p>`).join(''); } catch (e) { body = ''; }
+  const H = {mem: de ? 'Memories' : 'Memories', plan: de ? 'Spielidee' : 'Game plan', chem: de ? 'Chemie' : 'Chemistry', rot: de ? 'Aufstellung und Rotation' : 'Lineup and rotation', mu: de ? 'Gegen wen' : 'Matchups'};
+  let body; try { body = whyText(c).map(([k, t]) => k === 'mem' ? `<div><b class="pk-whyk">${H[k]}</b>${t}</div>` : `<p><b class="pk-whyk">${H[k]}</b> ${t}</p>`).join(''); } catch (e) { body = ''; }
   const w = WHY.get(key);
   return `<details class="pk-why" data-why="${key}" data-noi18n><summary>${de ? 'Warum ist das Team stark?' : 'Why is this team strong?'}</summary>${body}<p class="pk-whyc"><b class="pk-whyk">${de ? 'Wer trägt das Team' : 'Who carries the team'}</b> <span>${w ? w : (de ? 'wird gemessen …' : 'measuring …')}</span></p></details>`;
 }
@@ -15324,6 +15327,7 @@ function tlTeamWin(mode, id) {
       <div><b>Coach</b>${co ? `<span class="lu-co">${coachAv(co, t.coach)}<span data-noi18n>${esc(co.name)}</span></span>` : '–'}</div>
       ${extra.length ? `<div><b>Bank</b><span class="lu-bench">${extra.map(q => pl(q)).join('')}</span></div>` : ''}</div>
     ${subs ? `<div><b>Wechsel</b><ul class="lu-subs">${subs}</ul></div>` : (mode === 'def' ? '<p class="hint basic">Die Verteidigung spielt ohne geplante Wechsel.</p>' : '')}
+    ${HFH.memWhyList ? (x => x ? `<div data-noi18n><b>${S.lang === 'de' ? 'Memories: warum diese, wann welche' : 'Memories: why these, when which'}</b>${x}</div>` : '')(HFH.memWhyList([...Object.values(t.slots), t.libero, ...(t.bench || [])], S.lang, (q, full) => full ? (ch(q) ? ch(q).name : '') : (ch(q) ? HFH.shortName(ch(q).name) : ''), esc)) : ''}
     <p class="hint basic">Grün umrandet: kommt ins Spiel oder geht raus. ★ = Hauptangreifer (Coach-Ziel).</p>
     <div class="pk-acts"><button type="button" class="btn" id="luMine">Als dein Team laden</button></div></div>`;
   openWin('lineup', `<span data-noi18n>${esc(ch(id).name)}</span> · <span>${mode === 'atk' ? 'Angriff' : 'Verteidigung'}</span>`, html, w => {
@@ -15468,7 +15472,7 @@ init();
 </script>
 <link rel="stylesheet" href="peak-why.css"><script src="peak-why.js"></script><script src="peak-fit-data.js"></script><script src="peak-fit.js"></script><link rel="stylesheet" href="peak-up-v3.css">
 <link rel="stylesheet" href="peak-mobile.css"><script src="peak-up-v3.js"></script>
-<script src="peak-bnav.js"></script>
+<script src="peak-bnav.js"></script><script src="memwhy.js"></script>
 <script>/* 08.12.2026: 3D view (466 KB) and the HFH-Bot zip (348 KB) load after the page is up, not before the first picture */
 (function () { var go = function () { ['peak-3d.js', 'peak-bot-data.js'].forEach(function (f) { var x = document.createElement('script'); x.src = f; x.async = true; document.head.appendChild(x); }); };
   var later = function () { setTimeout(go, 1200); }; if (document.readyState === 'complete') later(); else window.addEventListener('load', later); })();</script>
