@@ -1,0 +1,60 @@
+/* Peak Challenge – "Bald in Global" (12.11.2026) */
+.pk-up-page.pk-upmode > :not(.pk-up-bar):not(.pk-up) { display: none !important; }
+.pk-up { display: grid; gap: 14px; }
+.pk-up-intro p { margin: 0; }
+.pk-upbtn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.pk-up-list { display: grid; gap: 0; }
+.pk-up-c { display: grid; grid-template-columns: 74px 46px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+.pk-up-c:first-child { border-top: 0; }
+.pk-up-k { font-size: 12px; font-weight: 700; color: var(--accent); padding-top: 4px; }
+.pk-up-b { display: grid; gap: 3px; min-width: 0; font-size: 13px; }
+.pk-up-nm { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
+.pk-up-b ul { margin: 2px 0 0; padding-left: 16px; display: grid; gap: 2px; color: var(--ink-2); }
+.pk-up-none { margin: 2px 0 0; font-size: 12px; }
+.pk-up-tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.pk-up-tag.big { background: rgba(255, 196, 66, .16); color: #ffc442; }
+.pk-up-rows { display: grid; }
+.pk-up-r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.pk-up-r:first-child { border-top: 0; }
+.pk-up-pls { display: flex; flex-wrap: wrap; gap: 4px; }
+.pk-up-pls .pk-face { width: 40px; height: 48px; }
+.pk-up-new { box-shadow: 0 0 0 2px #ffc442; }
+.pk-up-rm { display: grid; gap: 4px; justify-items: end; text-align: right; }
+.pk-up-from { display: inline-flex; align-items: center; gap: 6px; }
+.pk-face.pk-up-mini { width: 30px; height: 36px; }
+.pk-face.pk-up-mini .posi { width: 12px; height: 12px; }
+@media (max-width: 640px) {
+  .pk-up-c { grid-template-columns: 46px minmax(0, 1fr); }
+  .pk-up-k { grid-column: 1 / -1; padding: 0; }
+  .pk-up-r { grid-template-columns: minmax(0, 1fr); }
+  .pk-up-rm { justify-items: start; text-align: left; }
+}
+
+
+/* meta over time (13.11.2026) */
+.pk-tl-nav { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 10px; align-items: center; margin: 10px 0; }
+.pk-tl-arrow { width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--accent-soft); color: var(--accent); font-size: 18px; cursor: pointer; }
+.pk-tl-arrow:hover:not(:disabled) { filter: brightness(1.25); }
+.pk-tl-arrow:disabled { opacity: .35; cursor: default; }
+.pk-tl-arrow:focus-visible, .pk-tl-dot:focus-visible, .pk-tl-now:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pk-tl-cur { display: flex; gap: 12px; align-items: center; justify-content: center; min-width: 0; }
+.pk-tl-cur .pk-face { width: 52px; height: 62px; flex: none; }
+.pk-tl-cur > div { display: grid; gap: 2px; min-width: 0; }
+.pk-tl-strip { display: flex; gap: 4px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: thin; }
+.pk-tl-dot { flex: none; padding: 2px; border: 0; border-radius: 8px; background: none; cursor: pointer; opacity: .55; }
+.pk-tl-dot.fut { opacity: .4; }
+.pk-tl-dot:hover { opacity: 1; }
+.pk-tl-dot.on { opacity: 1; background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); }
+.pk-tl-dot.now { margin-right: 10px; position: relative; }
+.pk-tl-dot.now::after { content: ''; position: absolute; right: -8px; top: 2px; bottom: 2px; width: 2px; background: #ffc442; border-radius: 2px; }
+.pk-tl-dot .pk-face { display: block; pointer-events: none; }
+.pk-tl-now { margin: 2px 0 6px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
+.pk-tl-notes { display: grid; gap: 3px; margin: 8px 0 10px; font-size: 13px; }
+.pk-tl-notes p { margin: 0; }
+.pk-tl-ul { margin: 0; padding-left: 16px; color: var(--ink-2); }
+.pk-tl-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.pk-tl-cols h3 { margin: 0 0 4px; font-size: 14px; }
+.pk-tl-n { align-self: center; min-width: 22px; font-size: 12px; font-weight: 700; color: var(--accent); }
+.pk-tl .pk-up-pls .pk-face { width: 34px; height: 41px; }
+.pk-tl-note { margin-top: 10px; }
+@media (max-width: 900px) { .pk-tl-cols { grid-template-columns: minmax(0, 1fr); } }

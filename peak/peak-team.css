@@ -1,0 +1,61 @@
+/* Peak Challenge – the meta teams as cards (12.11.2026): head with rank, rate and button, the court 3 x 2 with names,
+   libero and coach beside it, a substitution as a yellow line under the starter. Loaded after peak-bench.css. */
+.pk-list { gap: 12px; }
+.pk-row.pk-t { display: block; container-type: inline-size; padding: 0; border: 1px solid rgba(255, 255, 255, .1); border-radius: 14px; background: linear-gradient(180deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .02)); overflow: hidden; }
+.pk-row.pk-t:first-child { border-top: 1px solid rgba(255, 255, 255, .1); }
+.pk-row.pk-t.top { border-color: rgba(245, 197, 66, .55); box-shadow: 0 0 0 1px rgba(245, 197, 66, .18), 0 6px 22px rgba(245, 197, 66, .07); }
+/* head */
+.pk-th { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: rgba(0, 0, 0, .22); border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.pk-row.pk-t .pk-rk { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 10px; background: rgba(95, 211, 230, .14); font-size: 20px; line-height: 1; text-align: center; }
+.pk-row.pk-t.top .pk-rk { background: linear-gradient(160deg, #ffd866, #f0a020); color: #2a1a00; }
+.pk-row.pk-t .pk-wr { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 2px 8px; padding: 0; }
+.pk-row.pk-t .pk-wr b { font-size: 24px; line-height: 1; }
+.pk-row.pk-t .pk-wr small { font-size: 12.5px; color: #b7c1cf; }
+.pk-row.pk-t .pk-wr .pk-bar { grid-column: 1 / -1; height: 6px; max-width: 260px; }
+.pk-row.pk-t.top .pk-bar i { background: linear-gradient(90deg, #f0a020, #ffd866); }
+.pk-th > .btn { flex: none; margin: 0; width: auto; padding: 7px 14px; }
+/* body */
+.pk-row.pk-t .pk-ln { display: block; padding: 12px; }
+.pk-bs { display: block; }
+details.pk-bk > summary.pk-bs { list-style: none; cursor: pointer; border-radius: 10px; }
+details.pk-bk > summary.pk-bs::-webkit-details-marker { display: none; }
+details.pk-bk > summary.pk-bs:focus-visible { outline: 2px solid #5fd3e6; outline-offset: 3px; }
+.pk-tb { display: flex; align-items: stretch; gap: 10px; }
+/* the court: back row on top, front row at the net (the bright line below) */
+.pk-ct { flex: 0 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 84px)); gap: 10px 8px; padding: 10px 10px 12px; border-radius: 12px; background: linear-gradient(180deg, rgba(232, 160, 74, .16), rgba(232, 160, 74, .07)); border: 1px solid rgba(232, 160, 74, .28); border-bottom: 3px solid rgba(255, 255, 255, .55); }
+.pk-sd { flex: 0 1 auto; min-width: 0; display: grid; grid-template-columns: minmax(0, 84px); align-content: space-between; gap: 10px; padding: 10px 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .09); }
+.pk-tp { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 3px; min-width: 0; text-align: center; }
+.pk-row.pk-t .pk-tp > .pk-face { width: 100%; max-width: 62px; height: auto; aspect-ratio: 46 / 54; border-radius: 10px; }
+.pk-row.pk-t .pk-tp > .pk-face .posi { width: 20px; height: 20px; }
+.pk-ps { position: absolute; left: calc(50% - 31px); top: -5px; z-index: 3; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #0f1823; border: 1px solid rgba(255, 255, 255, .35); font: 700 10.5px/1 var(--f-display); font-style: normal; color: #dbe3ee; }
+.pk-pn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 12.5px/1.15 var(--f-display); color: #f1f4f8; }
+.pk-pv { margin-top: -2px; font: 600 10px/1.1 var(--f-display); color: #9fb0c3; letter-spacing: .03em; }
+.pk-pr { font: 600 10px/1 var(--f-display); text-transform: uppercase; letter-spacing: .08em; color: #8fa0b4; }
+.pk-tp.co .cav { width: 52px; }
+/* who comes in for this starter */
+.pk-tp.sub > .pk-face { box-shadow: inset 0 0 0 2px #ffc442; }
+.pk-px { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; padding: 2px 6px 2px 3px; border-radius: 99px; background: rgba(255, 196, 66, .14); border: 1px solid rgba(255, 196, 66, .6); color: #ffd470; }
+.pk-px svg { flex: none; width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pk-pxf { flex: none; position: relative; width: 18px; height: 18px; border-radius: 50%; overflow: hidden; background: #2a3442; }
+.pk-pxf > * { position: absolute; left: -25%; top: -6%; width: 150%; height: auto; }
+.pk-px b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 11px/1.2 var(--f-display); }
+/* bench button and tags */
+.pk-row.pk-t .pk-bkn { display: flex; justify-content: center; margin: 10px 0 0; padding: 6px 10px; border-radius: 9px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); font-size: 12.5px; }
+details.pk-bk > summary.pk-bs:hover .pk-bkn { background: rgba(255, 255, 255, .11); }
+.pk-row.pk-t .pk-bkn::after { margin-left: 6px; transform: rotate(45deg); }
+.pk-row.pk-t details.pk-bk[open] .pk-bkn::after { transform: rotate(-135deg); margin-top: 4px; }
+.pk-row.pk-t .pk-bkp { margin-top: 6px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 12px; }
+.pk-row.pk-t .pk-bkr .pk-face { width: 38px; height: 45px; }
+.pk-row.pk-t .pk-tags { margin-top: 10px; }
+.pk-row.pk-t > .pk-why { margin: 0 12px 12px; }
+/* wide card: the tags as a column beside the court */
+@container (min-width: 560px) {
+  .pk-row.pk-t .pk-ln { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: start; }
+  .pk-row.pk-t .pk-tags { margin-top: 0; flex-direction: column; align-items: stretch; gap: 6px; }
+  .pk-row.pk-t .pk-tags .pk-tag { min-height: 28px; padding-right: 12px; }
+}
+@container (max-width: 400px) {
+  .pk-ct { gap: 8px 5px; padding: 9px 6px 10px; } .pk-sd { padding: 9px 5px 10px; } .pk-tb { gap: 6px; }
+  .pk-pxf { display: none; } .pk-px { padding: 2px 5px 2px 4px; gap: 2px; } .pk-px b { font-size: 10.5px; } .pk-pn { font-size: 11.5px; }
+  .pk-th { gap: 8px; padding: 9px 10px; } .pk-th > .btn { padding: 7px 9px; }
+}

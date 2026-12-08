@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fly High Hub</title>
+<style>
+  :root { color-scheme: light dark; --bar:#14161c; --fg:#c9ced8; --on:#ffffff; --acc:#f5a524; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:#0f1115; overflow:hidden; font:14px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  body { display:flex; flex-direction:column; }
+  nav { flex:none; display:flex; gap:4px; align-items:flex-end; padding:6px 8px 0; background:var(--bar); border-bottom:1px solid #2a2e38; overflow-x:auto; }
+  nav button { appearance:none; border:1px solid transparent; border-bottom:none; background:transparent; color:var(--fg);
+    padding:9px 16px 10px; border-radius:9px 9px 0 0; font:inherit; font-weight:600; cursor:pointer; white-space:nowrap; display:flex; align-items:center; gap:8px; }
+  nav button:hover { background:#1d2029; color:var(--on); }
+  nav button[aria-selected="true"] { background:#0f1115; color:var(--on); border-color:#2a2e38; box-shadow: inset 0 2px 0 var(--acc); }
+  nav button .dot { width:7px; height:7px; border-radius:50%; background:#3a3f4b; }
+  nav button.loaded .dot { background:#3ecf6e; }
+  nav .reload { margin-left:auto; font-weight:500; padding:7px 10px; border-radius:7px; margin-bottom:5px; color:#8a90a0; }
+  main { flex:1; position:relative; }
+  iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; display:none; }
+  iframe.on { display:block; }
+</style>
+</head>
+<body>
+<nav role="tablist">
+  <button role="tab" data-id="wiki"><span class="dot"></span>HFH Wiki</button>
+  <button role="tab" data-id="cc"><span class="dot"></span>CC-Simulator</button>
+  <button role="tab" data-id="peak"><span class="dot"></span>Peak Challenge</button>
+  <button class="reload" id="reload" title="Aktuellen Tab neu laden">↻ Neu laden</button>
+</nav>
+<main id="main"></main>
+<script>
+const TABS = { wiki:"wiki/index.html", cc:"cc/index.html", peak:"peak/index.html" };
+const main = document.getElementById("main");
+const frames = {};
+let cur = null;
+function store(k, v) { try { v === undefined ? (v = localStorage.getItem(k)) : localStorage.setItem(k, v); } catch (e) { v = null; } return v; }
+function show(id) {
+  if (!TABS[id]) id = "wiki";
+  if (!frames[id]) {
+    const f = document.createElement("iframe");
+    f.src = TABS[id];
+    f.title = id;
+    f.addEventListener("load", () => document.querySelector(`[data-id="${id}"]`).classList.add("loaded"));
+    main.appendChild(f);
+    frames[id] = f;
+  }
+  for (const k in frames) frames[k].classList.toggle("on", k === id);
+  document.querySelectorAll("[role=tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.id === id));
+  cur = id;
+  store("hfh3in1:tab", id);
+  if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
+  try { frames[id].contentWindow.focus(); } catch (e) {}
+}
+document.querySelectorAll("[role=tab]").forEach(b => b.addEventListener("click", () => show(b.dataset.id)));
+document.getElementById("reload").addEventListener("click", () => { if (cur && frames[cur]) frames[cur].src = TABS[cur]; });
+addEventListener("hashchange", () => show(location.hash.slice(1)));
+show(location.hash.slice(1) || store("hfh3in1:tab") || "wiki");
+</script>
+</body>
+</html>

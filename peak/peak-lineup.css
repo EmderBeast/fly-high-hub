@@ -1,0 +1,38 @@
+/* Peak Challenge – the Match tab like the CC-Simulator's "Aufstellung" (12.11.2026) */
+/* the court takes the full width; the match box goes under the Bonds/Specialty panels instead of next to the court */
+.app[data-tab="pk-match"] .mainc > #view > .grid.pk-lineup { grid-template-columns: minmax(0, 1fr); }
+.grid.pk-lineup #side { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px 22px; align-items: start; }
+.grid.pk-lineup #side > h2 { grid-column: 1 / -1; }
+.grid.pk-lineup #side > .pk-vs { grid-column: 1; grid-row: 2 / span 8; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+.grid.pk-lineup #side > :not(h2):not(.pk-vs) { grid-column: 2; }
+.grid.pk-lineup #side .pk-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 860px) { .grid.pk-lineup #side { grid-template-columns: minmax(0, 1fr); } .grid.pk-lineup #side > * { grid-column: 1 !important; grid-row: auto !important; } .grid.pk-lineup #side > .pk-vs { grid-template-columns: minmax(0, 1fr); } }
+/* Team-Rating as a button like the CC's "!" */
+button.bs-tr { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; display: inline-flex; align-items: center; }
+button.bs-tr:hover .tr-l { text-decoration: underline; }
+/* "Match starten" next to Simulate */
+.gbar .gb-start { order: 4; }
+/* windows: Team-Rating, specialty, match */
+.pk-rtot { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font: italic 900 30px var(--f-display); }
+.pk-rtot .tr-bolt { width: 24px; height: 24px; }
+.pk-rlist { display: grid; gap: 6px; }
+.pk-rr { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; background: rgba(20, 30, 40, .05); }
+.pk-rr .ls-hd, .pk-rr .cav { width: 38px; height: 38px; }
+.pk-rn { display: grid; flex: 1; min-width: 0; } .pk-rn small { color: #5d6774; font-size: 12px; }
+.pk-rv { display: inline-flex; align-items: center; gap: 4px; font: 800 16px var(--f-mono); }
+.pk-rv .tr-bolt { width: 14px; height: 14px; }
+.pk-specw { display: grid; gap: 8px; }
+.pk-specw .ls-r { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(20, 30, 40, .05); }
+.pk-specw .ls-r.on { background: color-mix(in srgb, var(--accent) 18%, #fff); }
+.pk-specw .ls-r.no { opacity: .6; }
+.pk-specw .ls-i img { width: 36px; height: 36px; }
+.pk-specw .ls-who { display: flex; } .pk-specw .ls-who .ls-hd { width: 30px; height: 30px; margin-left: -6px; box-shadow: 0 0 0 1.5px #fff; }
+.pk-sb { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: #1b2530; color: #fff; }
+.pk-sb.win { box-shadow: inset 0 0 0 2px var(--good); } .pk-sb.loss { box-shadow: inset 0 0 0 2px var(--bad); }
+.pk-sbt { display: grid; justify-items: center; gap: 4px; } .pk-sbt small { opacity: .8; }
+.pk-sbt .pk-vs-f .ls-hd { width: 30px; height: 30px; }
+.pk-sbs { font: italic 900 40px var(--f-display); letter-spacing: .04em; }
+.pk-sbr { margin: 8px 0; font-weight: 700; text-align: center; }
+.gw-play .pk-log { max-height: 46vh; background: #1b2530; color: #e6ebf2; }
+.app[data-tab="pk-match"] .grid.pk-lineup > #side { max-width: none !important; width: auto !important; justify-self: stretch; }
+.pk-gw .pk-rtot .tr-bolt, .pk-gw .pk-rv .tr-bolt { filter: brightness(0) saturate(100%); opacity: .75; }

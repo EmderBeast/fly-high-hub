@@ -1,0 +1,33 @@
+/* Peak Challenge – the tab "Tierlist" in the look of the CC-Simulator's (12.11.2026): head panel with "?", round head pictures
+ * on the rarity colour, bigger cards with rank badge and name strip, big tier letters. Loaded after peak-tier.css. */
+.tl .tl-head { background: rgba(16, 20, 28, .82); border: 1px solid rgba(255, 255, 255, .1); border-radius: 14px; backdrop-filter: blur(6px); }
+.tl .tl-h { display: flex; align-items: center; gap: 10px; }
+.tl .tl-h h2 { margin: 0; font: italic 800 22px var(--f-display, inherit); letter-spacing: .01em; }
+.tl .tl-q { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .08); color: #fff; font: 800 13px/1 var(--f-display, inherit); cursor: pointer; display: grid; place-items: center; padding: 0; }
+.tl .tl-q[aria-expanded="true"] { background: #63d4e2; border-color: #63d4e2; color: #0d1a20; }
+.tl .tl-head .hint { margin: 8px 0 0; }
+.tl .tl-f { gap: 8px 10px; margin-top: 12px; }
+.tl .tl-f button { padding: 6px 14px; font-size: 13px; font-weight: 600; border-color: rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .06); }
+.tl .tl-f button:hover { background: rgba(255, 255, 255, .14); }
+.tl .tl-f button[aria-pressed="true"] { background: rgba(99, 212, 226, .18); border-color: #63d4e2; color: #fff; box-shadow: 0 0 0 1px rgba(99, 212, 226, .35) inset; }
+.tl .tl-f .chips[aria-label="Modus"] button[aria-pressed="true"] { background: #63d4e2; color: #0d1a20; }
+.tl .tl-tab { border-radius: 10px; border-color: #000; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); }
+.tl .tl-row { min-height: 110px; }
+.tl .tl-l { width: 92px; font: 800 40px "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif; }
+.tl .tl-cs { gap: 6px; padding: 7px; }
+.tl .tl-c { width: 80px; height: 96px; border-radius: 7px; background: var(--fr, #555); transition: transform .12s ease, box-shadow .12s ease; }
+.tl .tl-c:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0, 0, 0, .55); }
+.tl .tl-c .tl-i { height: 78px; overflow: hidden; }
+.tl .tl-c .tl-i .hd { position: static; width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; }
+.tl .tl-c .posi { --pi: 20px; right: 3px; top: 3px; }
+.tl .tl-c .tl-k { left: 3px; top: 3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: rgba(255, 255, 255, .95); color: #1a1f27; border: 1.5px solid #2b3240; font: 800 11px/15px var(--f-display, inherit); text-align: center; box-sizing: border-box; }
+.tl .tl-c .tl-n { height: 18px; line-height: 18px; font-size: 10.5px; font-weight: 700; background: linear-gradient(180deg, rgba(14, 16, 22, .78), rgba(10, 12, 16, .94)); }
+.tl .tl-det .tl-c:hover { transform: none; }
+.tl .tl-why > summary { font-weight: 600; }
+@media (max-width: 640px) {
+  .tl .tl-l { width: 46px; font-size: 26px; }
+  .tl .tl-row { min-height: 88px; }
+  .tl .tl-c { width: 64px; height: 78px; }
+  .tl .tl-c .tl-i { height: 62px; }
+  .tl .tl-c .tl-n { height: 16px; line-height: 16px; font-size: 9.5px; }
+}

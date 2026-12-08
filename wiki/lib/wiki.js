@@ -1,0 +1,743 @@
+/* Balance changes of the Japanese update of 26.11.2026 to cards, memories and bonds that existed before (from the JP game
+   tables before/after the update; Global 1.1.9 still has the old values unless noted). The values elsewhere in the wiki stay
+   on the Global state; these rows are shown as a note in the article. Row: [slot, German, English]. spec = specialties added. */
+window.HFH_JPCHG = {
+  date: "2026-11-26",
+  chars: {
+    5304: { spec: ["Power"], rows: [
+      ["", "Zusätzliche Spezialität: Kraftangriff (vorher nur Annahme).", "Additional specialty: Power (before: Receive only)."]] },
+    5902: { spec: ["Power"], rows: [
+      ["", "Zusätzliche Spezialität: Kraftangriff (vorher Schnellangriff, Aufschlag, Zuspiel).", "Additional specialty: Power (before: Quick, Serve, Set)."],
+      ["S2", "Der Kraft-Bonus des Aufschlags (+60/80/100 %) hängt jetzt am Aufschlag-Wert; in den Daten hing er am Annahme-Wert.", "The serve's power bonus (+60/80/100%) now scales with the Serve stat; in the data it scaled with Receive."],
+      ["Training", "Vier Trainingsstufen geben +280 statt +250 auf einen Grundwert.", "Four training steps give +280 instead of +250 to a base stat."]] },
+    5204: { rows: [
+      ["S3", "Kraftangriff außerhalb des Teammoralschubs: +20/25/30 % → +50/55/60 %.", "Power Attack outside Team Morale Awakening: +20/25/30% → +50/55/60%."],
+      ["S3", "Ein [Assist]-Stapel schon je 8 statt je 10 gewonnener Teammoral.", "One [Assist] stack per 8 instead of per 10 Team Morale gained."],
+      ["S3", "Kraft des Power-Schmetterns je [Assist]-Stapel: +2 % → +3,5 % des Kraftangriff-Werts.", "Power Spike power per [Assist] stack: +2% → +3.5% of Power Attack."],
+      ["S4", "Power-Schmettern mit 260/275/290/305/320 % → 300/315/330/345/360 % des Kraftangriff-Werts.", "Power Spike with 260/275/290/305/320% → 300/315/330/345/360% of Power Attack."],
+      ["Bond", "Bond mit Shirabu (Feuriger Strand): Der Bond-Schmetterball ist jetzt immer kritisch.", "Bond with Shirabu (Blazing Beach): the bond spike is now always Critical."]] },
+    5205: { rows: [
+      ["S1", "Ein Stapel schon je 8 statt je 10 gewonnener Teammoral; Stapel-Obergrenze 99 → 120.", "One stack per 8 instead of per 10 Team Morale gained; stack limit 99 → 120."],
+      ["S2", "Abklingzeit in den Daten 8 → 6 Netzüberquerungen (der Text nannte schon 6).", "Cooldown in the data 8 → 6 net crossings (the text already said 6)."],
+      ["S3", "Stärke für alle bei [FOCUSED SET] im Teammoralschub: +150 % → +225 %.", "Strength for all on [FOCUSED SET] during Awakening: +150% → +225%."],
+      ["S3", "Stärke für alle außerhalb des Teammoralschubs: +5/7/10 % → +15/20/25 %.", "Strength for all outside Awakening: +5/7/10% → +15/20/25%."],
+      ["S3", "Zusatz-Stärke nach 600 Teammoral: +25 % → +40 %; nach 1200 Teammoral: +40 % → +55 %.", "Extra Strength after 600 Team Morale: +25% → +40%; after 1200: +40% → +55%."],
+      ["S4", "Nächstes Power-Schmettern im Teammoralschub: +150 % → +225 % des Kraftangriff-Werts.", "Next Power Spike during Awakening: +150% → +225% of Power Attack."]] },
+    5201: { rows: [
+      ["S3", "Kraftangriff je [United We Stand]-Stapel: +1 % → +1,5 % (Obergrenze 70 % → 84 %).", "Power Attack per [United We Stand] stack: +1% → +1.5% (cap 70% → 84%)."],
+      ["S3", "Schmetterkraft je Stapel: +1,5 % → +2,25 % des Kraftangriff-Werts (Obergrenze 120 % → 180 %).", "Spike power per stack: +1.5% → +2.25% of Power Attack (cap 120% → 180%)."],
+      ["S4", "Power-Schmettern mit 260/280/300/320/340 % → 280/300/320/340/360 % des Kraftangriff-Werts.", "Power Spike with 260/280/300/320/340% → 280/300/320/340/360% of Power Attack."]] },
+    1139: { rows: [["S3", "Wahrnehmung +10 % geht jetzt an alle eigenen Spieler auf dem Feld; in den Daten bekam sie nur Kageyama selbst.", "Awareness +10% now goes to all your players on the court; in the data only Kageyama got it."]] },
+    1404: { rows: [["S2", "Der Annahme-Bonus (+20/30 %) hängt jetzt am Annahme-Wert; in den Daten hing er am Zuspiel-Wert.", "The Receive bonus (+20/30%) now scales with Receive; in the data it scaled with Set."]] },
+    2205: { rows: [["S1", "Stufe 1: Der Bonus geht jetzt an Block wie im Text; in den Daten ging er an Schnellangriff.", "Level 1: the bonus now goes to Block as in the text; in the data it went to Quick Attack."]] },
+    3205: { rows: [["S2", "Stufe 1: Der Bonus geht jetzt an Block wie im Text; in den Daten ging er an Schnellangriff.", "Level 1: the bonus now goes to Block as in the text; in the data it went to Quick Attack."]] },
+    2715: { rows: [["S3", "„Annahme +10/12/14 %“ geht jetzt an Annahme wie im Text; in den Daten ging es an Rettung.", "“Receive +10/12/14%” now goes to Receive as in the text; in the data it went to Save."]] },
+    5005: { rows: [["S2", "Das garantierte PERFECT ab 5 [Gritty Spirit] gilt jetzt auch bei der Aufschlag-Annahme.", "The guaranteed PERFECT from 5 [Gritty Spirit] now also applies to serve receives."]] },
+    6102: { rows: [
+      ["S3", "Am Rundenende mit weniger als 5 [Effort]-Stapeln werden die Stapel jetzt ebenfalls verbraucht.", "At round end with fewer than 5 [Effort] stacks, the stacks are now consumed as well."],
+      ["Training", "Vier Trainingsstufen geben +280 statt +250 auf einen Grundwert.", "Four training steps give +280 instead of +250 to a base stat."]] },
+    5305: { rows: [["R2", "Obergrenze des Schmetter-Bonus in den Daten 100000 % → 1000 % (wie im Text).", "Cap of the spike bonus in the data 100000% → 1000% (as in the text)."]] },
+    5103: { rows: [["Training", "Vier Trainingsstufen geben +280 statt +250 auf einen Grundwert.", "Four training steps give +280 instead of +250 to a base stat."]] },
+    5602: { rows: [["Training", "Vier Trainingsstufen geben +280 statt +250 auf einen Grundwert.", "Four training steps give +280 instead of +250 to a base stat."]] }
+  },
+  mems: {
+    226102: [["", "Angezeigte Aufschlag-Kraft bei Kritisch: 80/110/140/170/200 % → 90/105/120/135/150 %. Die Wirkung war schon vorher so, nur der Text war falsch.", "Displayed serve power on Critical: 80/110/140/170/200% → 90/105/120/135/150%. The effect already was like this, only the text was wrong."]],
+    240003: [["", "„Abwehrtechnik +3,6 bis 7,2 %“ geht jetzt an Abwehrtechnik wie im Text; in den Daten ging es an Reflex.", "“Defense Technique +3.6 to 7.2%” now goes to Defense Technique as in the text; in the data it went to Reflex."]]
+  },
+  bonds: {
+    1242: [["", "Der Bond-Schmetterball von Ushijima (Feuriger Strand) ist jetzt immer kritisch.", "Ushijima (Blazing Beach)'s bond spike is now always Critical."]],
+    1104: [["", "Ushijima bekommt für diesen Schmetterball Stärke +10 % wie im Text; in den Daten war es Wahrnehmung.", "Ushijima gets Strength +10% for this spike as in the text; in the data it was Awareness."]],
+    1225: [["", "Der Bonus geht jetzt an Kraftangriff und Annahme wie im Text; in den Daten nur an Kraftangriff.", "The bonus now goes to Power Attack and Receive as in the text; in the data only to Power Attack."]],
+    1263: [["", "Die Abklingzeit von Hinatas (Jazz) EVOLVED QUICK ATTACK sinkt nur noch um 3 statt um 6 Netzüberquerungen (in Global schon so).", "The cooldown of Hinata (Jazz)'s EVOLVED QUICK ATTACK is reduced by 3 instead of 6 net crossings (already so in Global)."]],
+    1213: [["", "Der Zusatz „[Wintersport]-Spieler +20 % Grundwerte“ gilt jetzt auch für Aran Ojiro und Sugawara (Wintersport).", "The extra “[Winter Sports] players +20% Basic Stats” now also applies to Aran Ojiro and Sugawara (Winter Sports)."]]
+  }
+};
+/* values as in Japan since the update (the article's Global / Japan switch); same layout as params in hfh-data.js */
+window.HFH_JPCHG.params = {
+  chars: {
+    5201: { S3: ["1/2/3", "1.5", "84", "2", "2.25", "180", "2", "30/50/70", "3", "20"], S4: ["1/2/3/4/5", "280/300/320/340/360", "0.75", "30", "2"] },
+    5204: { S3: ["1/2/3", "50/55/60", "50", "8", "1", "3.5", "120"], S4: ["1/2/3/4/5", "300/315/330/345/360"] },
+    5205: { S1: ["1/2/3", "8", "0.5", "40/50/60", "10", "200", "3", "15"], S3: ["1/2/3", "110", "225", "2", "15/20/25", "600", "40", "1200", "55"], S4: ["1/2/3/4/5", "250/265/280/295/310", "225", "4"] }
+  },
+  mems: { 226102: { "": ["12/15/18/21/24", "90/105/120/135/150"] } },
+  bonds: { 1263: { "": ["3", "1", "700/900/1100/1300/1500", "4", "8"] } }
+};
+/* HFH Wiki – Wiki-Teil: Startseite, Kategorien (Schulen, Bonds, Banner) und eigene Artikelseiten
+   pro Spieler, Memory, Coach, Schule und Bond. Adressen: #player-ID, #memory-ID, #coach-ID,
+   #school-name, #bond-ID, #collection-ID. Daten und Hilfsfunktionen kommen aus lib/builder.js (window.HFHB._). */
+(function () {
+  "use strict";
+  const B = window.HFHB;
+  if (!B || !B._) return;
+  /* JP balance changes (window.HFH_JPCHG above): a note section for the article, the specialties added in Japan and a
+     Global / Japan switch that puts the Japanese values into the skill texts of that article */
+  const JPC = window.HFH_JPCHG || { chars: {}, mems: {}, bonds: {} };
+  const JPP = JPC.params || { chars: {}, mems: {}, bonds: {} };
+  let jpReg = false; try { jpReg = localStorage.getItem("hfhwiki:reg") === "jp"; } catch (e) {}
+  const jpL = () => ((typeof S !== "undefined" && S.lang) || "de") === "de" ? 0 : 1;
+  const jpDate = () => { const p = String(JPC.date || "").split("-"); return p.length === 3 ? p[2] + "." + p[1] + "." + p[0] : ""; };
+  const jpTitle = () => "🇯🇵 " + (jpL() ? "Changes in Japan (" + jpDate() + ")" : "Änderungen in Japan (" + jpDate() + ")");
+  const jpP = (kind, id, slot, params) => (jpReg && JPP[kind] && JPP[kind][id] && JPP[kind][id][slot]) || params;
+  const jpSwitch = (kind, id) => !(JPP[kind] && JPP[kind][id]) ? "" : `<div class="skh" style="margin-bottom:8px"><span style="font-weight:700">${jpL() ? "Values on this page" : "Werte auf dieser Seite"}</span><span class="lvls">
+      <button type="button" class="${jpReg ? "" : "on"}" data-wreg="gl">🌍 Global</button><button type="button" class="${jpReg ? "on" : ""}" data-wreg="jp">🇯🇵 Japan</button></span></div>`;
+  const jpSec = (rows, kind, id) => !rows || !rows.length ? "" : `${jpSwitch(kind, id)}<table class="wk-tbl">${rows.map((r) => `<tr>${rows.some((x) => x[0]) ? `<td class="nw"><b>${r[0] || ""}</b></td>` : ""}<td>${r[1 + jpL()]}</td></tr>`).join("")}</table>
+    <p class="hint" style="margin-top:6px">${jpL() ? "From the Japanese game files. Global does not have this change yet unless noted." : "Aus den japanischen Spieldateien. Global hat diese Änderung noch nicht, außer wo es dabeisteht."} ${
+      JPP[kind] && JPP[kind][id] ? (jpReg ? (jpL() ? "The skill texts below show the values of Japan." : "Die Skilltexte unten zeigen gerade die Werte von Japan.") : (jpL() ? "The skill texts below show the Global values; switch above to see Japan." : "Die Skilltexte unten zeigen die Global-Werte; oben auf Japan umschalten."))
+        : (jpL() ? "The texts on this page are unchanged." : "Die Texte auf dieser Seite sind dadurch nicht anders.")}</p>`;
+  const { H, D, L, LOC, nf, esc, u, gt, cName, nameParts, fill, maxLv, img, ui, orb, posIc, specIc, headCard, posN, stN, specN, charBy, CHARS, MEMS, radar, paText, POS, RAR } = B._;
+  const $ = (s, r) => (r || document).querySelector(s);
+
+  /* ---------------------------------------------------------------- Texte */
+  const W = {
+    de: {
+      wiki: "Wiki", home: "Startseite", players: "Spieler", memories: "Memories", coaches: "Coaches", schools: "Schulen", bonds: "Bonds", banners: "Banner",
+      welcome: "Willkommen im HFH Wiki", intro: "Das inoffizielle Nachschlagewerk zu HAIKYU!! FLY HIGH – Spieler, Skills, Memories, Coaches, Schulen, Bonds und Banner, direkt aus den Spieldaten.",
+      searchHint: "Durchsuchen", articles: (n) => `${nf(n)} Artikel`, cats: "Kategorien", latest: "Neueste Spieler", recentBan: "Letzte Banner", allBan: "Alle Banner",
+      featured: "Spieler des Tages", readMore: "Zum Artikel", random: "Zufälliger Artikel", tools: "Werkzeuge", toolsTxt: "Team Builder, Tier List, Diamanten- und Gacha-Rechner sowie Exercising-Hilfen.",
+      contents: "Inhalt", rarity: "Seltenheit", position: "Position", school: "Schule", specialty: "Spezialität", variant: "Version", id: "ID", firstBan: "Erstes Banner",
+      skills: "Skills", res: "Resonanz", depBonds: "Einsatz-Bonds", collBonds: "Sammlungs-Bonds", stats: "Werte", banHist: "Banner-Historie", versions: "Andere Versionen", mates: "Spieler dieser Schule",
+      level: "Level", total: "Gesamt", none: "Keine Einträge.", effect: "Wirkung", effectTiers: "Wirkung nach Stufe", tier: "Stufe", fits: "Passende Spieler", otherMem: (p) => `Weitere Memories für ${p}`,
+      effectRar: "Wirkung nach Seltenheit", coachRar: ["Selten", "Episch", "Legendär"], schoolBonus: "Schul-Bonus", noBonus: "Diese Schule hat keinen Schul-Bonus.", coach: "Coach", members: "Mitglieder",
+      type: "Typ", dep: "Einsatz-Bond", coll: "Sammlungs-Bond", maxLv: "Höchststufe", perLevel: "Bonus je Sammlungsstufe", stat: "Wert", bonus: "Bonus", from: "Start", to: "Ende", title: "Titel",
+      allYears: "Alle Jahre", running: "läuft", search: "Suchen …", count: (n) => `${n} Spieler`, byPos: "Spieler nach Position", notFound: "Diesen Artikel gibt es nicht.", back: "Zur Startseite",
+      schoolsIntro: "Alle Schulen aus dem Spiel mit Schul-Bonus, Coach und Spielern.", bondsIntro: "Einsatz-Bonds wirken, wenn alle Mitglieder im Team sind. Sammlungs-Bonds erhöhen Werte, sobald du die Spieler besitzt.",
+      bannersIntro: "Alle bekannten SP- und UR-Banner aus den Spieldateien, neueste zuerst.", inTeam: "Im Team Builder öffnen", cd: (n) => `Abklingzeit: ${n} Netzüberquerungen`,
+      leadP: (n, r, p, s, sp) => `<b>${n}</b> ist ein ${r}-${p} von ${s}${sp ? ` mit der Spezialität ${sp}` : ""}.`,
+      leadM: (n, r, p) => `<b>${n}</b> ist eine ${r}-Memory${p ? ` für ${p}` : ""}.`,
+      leadC: (n, s) => `<b>${n}</b> ist der Coach von ${s}.`,
+      leadS: (n, k) => `<b>${n}</b> ist eine Schule in HAIKYU!! FLY HIGH mit ${k} spielbaren Spielern.`,
+      leadB: (n, who) => `<b>${n}</b> ist ein Einsatz-Bond zwischen ${who}.`,
+      leadCo: (n, who) => `<b>${n}</b> ist ein Sammlungs-Bond mit ${who}.`,
+      rel: "Release-Plan", relIntro: "Wann welcher Charakter auf dem globalen und dem japanischen Server erscheint – aus den Spieldateien beider Versionen. Japan ist Global etwa ein halbes Jahr voraus; fehlt ein globales Datum, ist es daraus geschätzt.",
+      cmp: "Vergleich", gl: "Global", jp: "Japan", est: "Schätzung", lag: "Abstand", days: (n) => `${n} Tage`, soon: "Demnächst auf Global", noDate: "noch offen", future: "kommt", relDate: (r) => `Release ${r}`,
+      relNote: (d, l) => `Stand der Spieldateien: ${d}. Schätzung = japanisches Datum + ${l} Tage (aktueller Abstand). Daten in Japan nach japanischer Zeit.`, onlyNew: "Nur kommende", region: "Server",
+      codes: "Codes", codesIntro: "Geschenkcodes für die globale Version. Ein Code gilt einmal pro Account – hak ab, was du schon eingelöst hast (wird in diesem Browser gemerkt).",
+      cNew: "Aktuelle Codes", cOld: "Ältere Codes – einfach ausprobieren", cExp: "Laut Code-Listen abgelaufen", copy: "Kopieren", copied: "Kopiert ✓", redeemed: "Eingelöst", hideDone: "Eingelöste ausblenden", cOpen: (a, b) => `${a} von ${b} noch offen`,
+      cHow: "So löst du einen Code ein", cSteps: ["Tutorial im Spiel abschließen.", "Oben links auf das Zahnrad (Einstellungen) tippen.", "Unten auf den gelben Knopf „Geschenkcode“ tippen.", "Code einfügen und bestätigen.", "Die Belohnung liegt danach in deinem Postfach im Spiel."],
+      cNote: (d) => `Stand der Liste: ${d}. Codes können jederzeit ablaufen; ob ein Code noch geht, siehst du erst beim Einlösen. Groß- und Kleinschreibung beachten.`, cSrc: "Quellen", rw: { mem: "Memory-Tickets", sp: "SP-Tickets", ur: "UR-Tickets", dia: "Diamanten", rec: "Rekrutierungstickets", ssr: "SSR-Tickets", rad: "Glanzvolle Tickets", free: "Belohnungen" },
+      cc: "Club Contest", ccIntro: "Im Club Contest tritt dein Club jede Woche gegen eine andere Schule an. Die 8 Gegner kommen immer in derselben Reihenfolge – nach Inarizaki geht es wieder mit Karasuno los.",
+      ccNow: "Diese Woche", ccNext: "Nächste Woche", ccOrder: "Reihenfolge", ccLine: "Aufstellungen der Gegner", ccStage: (a, b) => a === b ? `Stufe ${a}` : `Stufe ${a}–${b}`, ccTop: "Aufstellung auf Stufe 10", ccLineNote: "So stellt das Spiel die Gegner-Teams im Club Contest auf (Global-Spieldaten). Die Aufstellung hängt von der Schwierigkeitsstufe ab (1–10). Reihenfolge: Zuspieler, Außenangreifer, Mittelblocker, Diagonal, Außenangreifer, Mittelblocker, Libero. Es sind die normalen Karten der Spieler, keine SP- oder Event-Versionen.", ccWeek: "Woche", ccFrom: "ab",
+      ccNote: "Die Reihenfolge der Schulen steht so in den Spieldateien (Club-Contest-Stufen) und wurde im Spiel bestätigt (Aoba Johsai → Nekoma). Welche Woche gerade läuft, schickt der Server; hier wird ab der bestätigten Woche weitergezählt, Wechsel jeweils montags.",
+      and: "und", catOf: "Kategorie"
+    },
+    en: {
+      wiki: "Wiki", home: "Main page", players: "Players", memories: "Memories", coaches: "Coaches", schools: "Schools", bonds: "Bonds", banners: "Banners",
+      welcome: "Welcome to the HFH Wiki", intro: "The unofficial reference for HAIKYU!! FLY HIGH – players, skills, memories, coaches, schools, bonds and banners, straight from the game data.",
+      searchHint: "Search", articles: (n) => `${nf(n)} articles`, cats: "Categories", latest: "Newest players", recentBan: "Recent banners", allBan: "All banners",
+      featured: "Player of the day", readMore: "Read article", random: "Random article", tools: "Tools", toolsTxt: "Team Builder, Tier List, diamond and gacha calculators plus Exercising helpers.",
+      contents: "Contents", rarity: "Rarity", position: "Position", school: "School", specialty: "Specialty", variant: "Version", id: "ID", firstBan: "First banner",
+      skills: "Skills", res: "Resonance", depBonds: "Deployment bonds", collBonds: "Collection bonds", stats: "Stats", banHist: "Banner history", versions: "Other versions", mates: "Players from this school",
+      level: "Level", total: "Total", none: "No entries.", effect: "Effect", effectTiers: "Effect by tier", tier: "Tier", fits: "Matching players", otherMem: (p) => `More memories for ${p}`,
+      effectRar: "Effect by rarity", coachRar: ["Rare", "Epic", "Legendary"], schoolBonus: "School bonus", noBonus: "This school has no school bonus.", coach: "Coach", members: "Members",
+      type: "Type", dep: "Deployment bond", coll: "Collection bond", maxLv: "Max level", perLevel: "Bonus per collection level", stat: "Stat", bonus: "Bonus", from: "Start", to: "End", title: "Title",
+      allYears: "All years", running: "running", search: "Search …", count: (n) => n === 1 ? "1 player" : `${n} players`, byPos: "Players by position", notFound: "This article does not exist.", back: "Back to main page",
+      schoolsIntro: "Every school in the game with its school bonus, coach and players.", bondsIntro: "Deployment bonds trigger when all members are in your team. Collection bonds raise stats as soon as you own the players.",
+      bannersIntro: "Every known SP and UR banner from the game files, newest first.", inTeam: "Open in Team Builder", cd: (n) => `Cooldown: ${n} net crossings`,
+      leadP: (n, r, p, s, sp) => `<b>${n}</b> is a ${r} ${p} from ${s}${sp ? ` with the specialty ${sp}` : ""}.`,
+      leadM: (n, r, p) => `<b>${n}</b> is a ${r} memory${p ? ` for ${p}s` : ""}.`,
+      leadC: (n, s) => `<b>${n}</b> is the coach of ${s}.`,
+      leadS: (n, k) => `<b>${n}</b> is a school in HAIKYU!! FLY HIGH with ${k} playable players.`,
+      leadB: (n, who) => `<b>${n}</b> is a deployment bond between ${who}.`,
+      leadCo: (n, who) => `<b>${n}</b> is a collection bond with ${who}.`,
+      rel: "Release plan", relIntro: "When each character comes out on the Global and the Japanese server – from the game files of both versions. Japan is about half a year ahead of Global; where a Global date is missing it is estimated from that.",
+      cmp: "Comparison", gl: "Global", jp: "Japan", est: "estimate", lag: "Gap", days: (n) => `${n} days`, soon: "Coming soon on Global", noDate: "not yet known", future: "upcoming", relDate: (r) => `Release ${r}`,
+      relNote: (d, l) => `Game files as of ${d}. Estimate = Japanese date + ${l} days (current gap). Japanese dates are in Japan time.`, onlyNew: "Upcoming only", region: "Server",
+      codes: "Codes", codesIntro: "Gift codes for the Global version. A code works once per account – tick what you have already redeemed (remembered in this browser).",
+      cNew: "Current codes", cOld: "Older codes – just try them", cExp: "Expired according to code lists", copy: "Copy", copied: "Copied ✓", redeemed: "Redeemed", hideDone: "Hide redeemed", cOpen: (a, b) => `${a} of ${b} still open`,
+      cHow: "How to redeem a code", cSteps: ["Finish the in-game tutorial.", "Tap the gear (Settings) in the top left.", "Tap the yellow “Gift Code” button at the bottom.", "Paste the code and confirm.", "The reward is then in your in-game mailbox."],
+      cNote: (d) => `List as of ${d}. Codes can expire at any time; you only see whether one still works when you redeem it. Codes are case-sensitive.`, cSrc: "Sources", rw: { mem: "Memory Tickets", sp: "SP Tickets", ur: "UR Tickets", dia: "Diamonds", rec: "Recruit Tickets", ssr: "SSR Tickets", rad: "Radiant Tickets", free: "Rewards" },
+      cc: "Club Contest", ccIntro: "In Club Contest your club faces a different school every week. The 8 opponents always come in the same order – after Inarizaki it starts again with Karasuno.",
+      ccNow: "This week", ccNext: "Next week", ccOrder: "Order", ccLine: "Opponent lineups", ccStage: (a, b) => a === b ? `Stage ${a}` : `Stages ${a}–${b}`, ccTop: "Lineup on stage 10", ccLineNote: "This is how the game sets up the opponent teams in Club Contest (Global game data). The lineup depends on the difficulty stage (1–10). Order: setter, wing spiker, middle blocker, opposite, wing spiker, middle blocker, libero. These are the players' normal cards, not SP or event versions.", ccWeek: "Week", ccFrom: "from",
+      ccNote: "The school order is taken from the game files (Club Contest stages) and was confirmed in game (Aoba Johsai → Nekoma). The current week is sent by the server; here it counts on from the confirmed week, switching every Monday.",
+      and: "and", catOf: "Category"
+    },
+    es: {
+      wiki: "Wiki", home: "Portada", players: "Jugadores", memories: "Recuerdos", coaches: "Entrenadores", schools: "Escuelas", bonds: "Vínculos", banners: "Banners",
+      welcome: "Bienvenido a la HFH Wiki", intro: "La referencia no oficial de HAIKYU!! FLY HIGH: jugadores, habilidades, recuerdos, entrenadores, escuelas, vínculos y banners, directo de los datos del juego.",
+      searchHint: "Buscar", articles: (n) => `${nf(n)} artículos`, cats: "Categorías", latest: "Jugadores más nuevos", recentBan: "Banners recientes", allBan: "Todos los banners",
+      featured: "Jugador del día", readMore: "Leer artículo", random: "Artículo aleatorio", tools: "Herramientas", toolsTxt: "Creador de equipos, tier list, calculadoras de diamantes y gacha y ayudas de Exercising.",
+      contents: "Contenido", rarity: "Rareza", position: "Posición", school: "Escuela", specialty: "Especialidad", variant: "Versión", id: "ID", firstBan: "Primer banner",
+      skills: "Habilidades", res: "Resonancia", depBonds: "Vínculos de alineación", collBonds: "Vínculos de colección", stats: "Atributos", banHist: "Historial de banners", versions: "Otras versiones", mates: "Jugadores de esta escuela",
+      level: "Nivel", total: "Total", none: "Sin entradas.", effect: "Efecto", effectTiers: "Efecto por grado", tier: "Grado", fits: "Jugadores compatibles", otherMem: (p) => `Más recuerdos para ${p}`,
+      effectRar: "Efecto por rareza", coachRar: ["Inusual", "Épico", "Legendario"], schoolBonus: "Bonus de escuela", noBonus: "Esta escuela no tiene bonus de escuela.", coach: "Entrenador", members: "Miembros",
+      type: "Tipo", dep: "Vínculo de alineación", coll: "Vínculo de colección", maxLv: "Nivel máximo", perLevel: "Bonus por nivel de colección", stat: "Atributo", bonus: "Bonus", from: "Inicio", to: "Fin", title: "Título",
+      allYears: "Todos los años", running: "activo", search: "Buscar …", count: (n) => n === 1 ? "1 jugador" : `${n} jugadores`, byPos: "Jugadores por posición", notFound: "Este artículo no existe.", back: "Volver a la portada",
+      schoolsIntro: "Todas las escuelas del juego con su bonus, entrenador y jugadores.", bondsIntro: "Los vínculos de alineación se activan cuando todos los miembros están en tu equipo. Los de colección suben atributos en cuanto tienes a los jugadores.",
+      bannersIntro: "Todos los banners SP y UR conocidos de los archivos del juego, los más nuevos primero.", inTeam: "Abrir en el creador de equipos", cd: (n) => `Enfriamiento: ${n} cruces de red`,
+      leadP: (n, r, p, s, sp) => `<b>${n}</b> es un ${p} ${r} de ${s}${sp ? ` con la especialidad ${sp}` : ""}.`,
+      leadM: (n, r, p) => `<b>${n}</b> es un recuerdo ${r}${p ? ` para ${p}` : ""}.`,
+      leadC: (n, s) => `<b>${n}</b> es el entrenador de ${s}.`,
+      leadS: (n, k) => `<b>${n}</b> es una escuela de HAIKYU!! FLY HIGH con ${k} jugadores.`,
+      leadB: (n, who) => `<b>${n}</b> es un vínculo de alineación entre ${who}.`,
+      leadCo: (n, who) => `<b>${n}</b> es un vínculo de colección con ${who}.`,
+      rel: "Plan de lanzamientos", relIntro: "Cuándo sale cada personaje en el servidor global y en el japonés, según los archivos de ambas versiones. Japón va medio año por delante; si falta la fecha global, se estima a partir de eso.",
+      cmp: "Comparación", gl: "Global", jp: "Japón", est: "estimación", lag: "Diferencia", days: (n) => `${n} días`, soon: "Próximamente en Global", noDate: "sin fecha", future: "próximo", relDate: (r) => `Lanzamiento ${r}`,
+      relNote: (d, l) => `Archivos del juego del ${d}. Estimación = fecha japonesa + ${l} días (diferencia actual). Fechas de Japón en hora japonesa.`, onlyNew: "Solo próximos", region: "Servidor",
+      codes: "Códigos", codesIntro: "Códigos de regalo para la versión global. Cada código vale una vez por cuenta; marca los que ya canjeaste (se recuerda en este navegador).",
+      cNew: "Códigos actuales", cOld: "Códigos antiguos: pruébalos", cExp: "Caducados según las listas", copy: "Copiar", copied: "Copiado ✓", redeemed: "Canjeado", hideDone: "Ocultar canjeados", cOpen: (a, b) => `${a} de ${b} pendientes`,
+      cHow: "Cómo canjear un código", cSteps: ["Termina el tutorial del juego.", "Pulsa el engranaje (Ajustes) arriba a la izquierda.", "Pulsa el botón amarillo «Código de regalo» abajo.", "Pega el código y confirma.", "La recompensa llega a tu buzón del juego."],
+      cNote: (d) => `Lista del ${d}. Los códigos pueden caducar en cualquier momento; solo al canjear ves si aún funcionan. Distinguen mayúsculas y minúsculas.`, cSrc: "Fuentes", rw: { mem: "Tickets de recuerdo", sp: "Tickets SP", ur: "Tickets UR", dia: "Diamantes", rec: "Tickets de reclutamiento", ssr: "Tickets SSR", rad: "Tickets radiantes", free: "Recompensas" },
+      cc: "Club Contest", ccIntro: "En el Club Contest tu club se enfrenta cada semana a una escuela distinta. Los 8 rivales siguen siempre el mismo orden: tras Inarizaki vuelve Karasuno.",
+      ccNow: "Esta semana", ccNext: "Próxima semana", ccOrder: "Orden", ccLine: "Alineaciones rivales", ccStage: (a, b) => a === b ? `Fase ${a}` : `Fases ${a}–${b}`, ccTop: "Alineación en la fase 10", ccLineNote: "Así alinea el juego a los equipos rivales del Club Contest (datos del juego Global). La alineación depende de la fase de dificultad (1–10). Orden: colocador, atacante, central, opuesto, atacante, central, líbero. Son las cartas normales de los jugadores, no versiones SP ni de evento.", ccWeek: "Semana", ccFrom: "desde",
+      ccNote: "El orden de las escuelas sale de los archivos del juego (fases del Club Contest) y se confirmó en el juego (Aoba Johsai → Nekoma). La semana actual la envía el servidor; aquí se cuenta desde la semana confirmada, con cambio cada lunes.",
+      and: "y", catOf: "Categoría"
+    },
+    fr: {
+      wiki: "Wiki", home: "Accueil", players: "Joueurs", memories: "Souvenirs", coaches: "Entraîneurs", schools: "Écoles", bonds: "Liaisons", banners: "Bannières",
+      welcome: "Bienvenue sur le HFH Wiki", intro: "La référence non officielle de HAIKYU!! FLY HIGH : joueurs, compétences, souvenirs, entraîneurs, écoles, liaisons et bannières, tirés des données du jeu.",
+      searchHint: "Rechercher", articles: (n) => `${nf(n)} articles`, cats: "Catégories", latest: "Nouveaux joueurs", recentBan: "Bannières récentes", allBan: "Toutes les bannières",
+      featured: "Joueur du jour", readMore: "Lire l'article", random: "Article au hasard", tools: "Outils", toolsTxt: "Créateur d'équipe, tier list, calculateurs de diamants et de gacha et aides Exercising.",
+      contents: "Sommaire", rarity: "Rareté", position: "Poste", school: "École", specialty: "Spécialité", variant: "Version", id: "ID", firstBan: "Première bannière",
+      skills: "Compétences", res: "Résonance", depBonds: "Liaisons de composition", collBonds: "Liaisons de collection", stats: "Stats", banHist: "Historique des bannières", versions: "Autres versions", mates: "Joueurs de cette école",
+      level: "Niveau", total: "Total", none: "Aucune entrée.", effect: "Effet", effectTiers: "Effet par rang", tier: "Rang", fits: "Joueurs compatibles", otherMem: (p) => `Autres souvenirs pour ${p}`,
+      effectRar: "Effet par rareté", coachRar: ["Rare", "Épique", "Légendaire"], schoolBonus: "Bonus d'école", noBonus: "Cette école n'a pas de bonus d'école.", coach: "Entraîneur", members: "Membres",
+      type: "Type", dep: "Liaison de composition", coll: "Liaison de collection", maxLv: "Niveau max", perLevel: "Bonus par niveau de collection", stat: "Stat", bonus: "Bonus", from: "Début", to: "Fin", title: "Titre",
+      allYears: "Toutes les années", running: "en cours", search: "Rechercher …", count: (n) => n === 1 ? "1 joueur" : `${n} joueurs`, byPos: "Joueurs par poste", notFound: "Cet article n'existe pas.", back: "Retour à l'accueil",
+      schoolsIntro: "Toutes les écoles du jeu avec leur bonus, entraîneur et joueurs.", bondsIntro: "Les liaisons de composition s'activent quand tous les membres sont dans ton équipe. Les liaisons de collection augmentent les stats dès que tu possèdes les joueurs.",
+      bannersIntro: "Toutes les bannières SP et UR connues des fichiers du jeu, les plus récentes d'abord.", inTeam: "Ouvrir dans le créateur d'équipe", cd: (n) => `Recharge : ${n} passages du filet`,
+      leadP: (n, r, p, s, sp) => `<b>${n}</b> est un ${p} ${r} de ${s}${sp ? ` avec la spécialité ${sp}` : ""}.`,
+      leadM: (n, r, p) => `<b>${n}</b> est un souvenir ${r}${p ? ` pour ${p}` : ""}.`,
+      leadC: (n, s) => `<b>${n}</b> est l'entraîneur de ${s}.`,
+      leadS: (n, k) => `<b>${n}</b> est une école de HAIKYU!! FLY HIGH avec ${k} joueurs.`,
+      leadB: (n, who) => `<b>${n}</b> est une liaison de composition entre ${who}.`,
+      leadCo: (n, who) => `<b>${n}</b> est une liaison de collection avec ${who}.`,
+      rel: "Calendrier des sorties", relIntro: "Quand chaque personnage sort sur le serveur global et le serveur japonais, d'après les fichiers des deux versions. Le Japon a environ six mois d'avance ; si la date globale manque, elle est estimée ainsi.",
+      cmp: "Comparaison", gl: "Global", jp: "Japon", est: "estimation", lag: "Écart", days: (n) => `${n} jours`, soon: "Bientôt sur Global", noDate: "pas encore connu", future: "à venir", relDate: (r) => `Sortie ${r}`,
+      relNote: (d, l) => `Fichiers du jeu du ${d}. Estimation = date japonaise + ${l} jours (écart actuel). Dates japonaises à l'heure du Japon.`, onlyNew: "À venir seulement", region: "Serveur",
+      codes: "Codes", codesIntro: "Codes cadeaux pour la version globale. Un code vaut une fois par compte – coche ceux que tu as déjà utilisés (mémorisé dans ce navigateur).",
+      cNew: "Codes actuels", cOld: "Anciens codes – à essayer", cExp: "Expirés d'après les listes", copy: "Copier", copied: "Copié ✓", redeemed: "Utilisé", hideDone: "Masquer les codes utilisés", cOpen: (a, b) => `${a} sur ${b} encore à utiliser`,
+      cHow: "Comment utiliser un code", cSteps: ["Termine le tutoriel du jeu.", "Touche l'engrenage (Paramètres) en haut à gauche.", "Touche le bouton jaune « Code cadeau » en bas.", "Colle le code et valide.", "La récompense arrive dans ta boîte aux lettres du jeu."],
+      cNote: (d) => `Liste du ${d}. Les codes peuvent expirer à tout moment ; on ne voit qu'à l'utilisation s'ils marchent encore. Respecte les majuscules.`, cSrc: "Sources", rw: { mem: "Tickets souvenir", sp: "Tickets SP", ur: "Tickets UR", dia: "Diamants", rec: "Tickets de recrutement", ssr: "Tickets SSR", rad: "Tickets radieux", free: "Récompenses" },
+      cc: "Club Contest", ccIntro: "Dans le Club Contest, ton club affronte une école différente chaque semaine. Les 8 adversaires reviennent toujours dans le même ordre – après Inarizaki, on recommence avec Karasuno.",
+      ccNow: "Cette semaine", ccNext: "Semaine prochaine", ccOrder: "Ordre", ccLine: "Compositions adverses", ccStage: (a, b) => a === b ? `Niveau ${a}` : `Niveaux ${a}–${b}`, ccTop: "Composition au niveau 10", ccLineNote: "Voici comment le jeu compose les équipes adverses du Club Contest (données du jeu Global). La composition dépend du niveau de difficulté (1–10). Ordre : passeur, attaquant, central, pointu, attaquant, central, libéro. Ce sont les cartes normales des joueurs, pas des versions SP ou événement.", ccWeek: "Semaine", ccFrom: "dès le",
+      ccNote: "L'ordre des écoles vient des fichiers du jeu (étapes du Club Contest) et a été confirmé en jeu (Aoba Johsai → Nekoma). La semaine en cours est envoyée par le serveur ; ici on compte à partir de la semaine confirmée, changement chaque lundi.",
+      and: "et", catOf: "Catégorie"
+    },
+    pt: {
+      wiki: "Wiki", home: "Página inicial", players: "Jogadores", memories: "Memórias", coaches: "Treinadores", schools: "Colégios", bonds: "Vínculos", banners: "Banners",
+      welcome: "Bem-vindo à HFH Wiki", intro: "A referência não oficial de HAIKYU!! FLY HIGH: jogadores, habilidades, memórias, treinadores, colégios, vínculos e banners, direto dos dados do jogo.",
+      searchHint: "Buscar", articles: (n) => `${nf(n)} artigos`, cats: "Categorias", latest: "Jogadores mais novos", recentBan: "Banners recentes", allBan: "Todos os banners",
+      featured: "Jogador do dia", readMore: "Ler artigo", random: "Artigo aleatório", tools: "Ferramentas", toolsTxt: "Montador de time, tier list, calculadoras de diamantes e gacha e ajudas de Exercising.",
+      contents: "Conteúdo", rarity: "Raridade", position: "Posição", school: "Colégio", specialty: "Especialidade", variant: "Versão", id: "ID", firstBan: "Primeiro banner",
+      skills: "Habilidades", res: "Ressonância", depBonds: "Vínculos de escalação", collBonds: "Vínculos de coleção", stats: "Atributos", banHist: "Histórico de banners", versions: "Outras versões", mates: "Jogadores deste colégio",
+      level: "Nível", total: "Total", none: "Sem entradas.", effect: "Efeito", effectTiers: "Efeito por grau", tier: "Grau", fits: "Jogadores compatíveis", otherMem: (p) => `Mais memórias para ${p}`,
+      effectRar: "Efeito por raridade", coachRar: ["Raro", "Épico", "Lendário"], schoolBonus: "Bônus de colégio", noBonus: "Este colégio não tem bônus de colégio.", coach: "Treinador", members: "Membros",
+      type: "Tipo", dep: "Vínculo de escalação", coll: "Vínculo de coleção", maxLv: "Nível máximo", perLevel: "Bônus por nível de coleção", stat: "Atributo", bonus: "Bônus", from: "Início", to: "Fim", title: "Título",
+      allYears: "Todos os anos", running: "ativo", search: "Buscar …", count: (n) => n === 1 ? "1 jogador" : `${n} jogadores`, byPos: "Jogadores por posição", notFound: "Este artigo não existe.", back: "Voltar à página inicial",
+      schoolsIntro: "Todos os colégios do jogo com bônus, treinador e jogadores.", bondsIntro: "Vínculos de escalação ativam quando todos os membros estão no time. Vínculos de coleção aumentam atributos assim que você tem os jogadores.",
+      bannersIntro: "Todos os banners SP e UR conhecidos dos arquivos do jogo, os mais novos primeiro.", inTeam: "Abrir no montador de time", cd: (n) => `Recarga: ${n} travessias da rede`,
+      leadP: (n, r, p, s, sp) => `<b>${n}</b> é um ${p} ${r} do ${s}${sp ? ` com a especialidade ${sp}` : ""}.`,
+      leadM: (n, r, p) => `<b>${n}</b> é uma memória ${r}${p ? ` para ${p}` : ""}.`,
+      leadC: (n, s) => `<b>${n}</b> é o treinador do ${s}.`,
+      leadS: (n, k) => `<b>${n}</b> é um colégio de HAIKYU!! FLY HIGH com ${k} jogadores.`,
+      leadB: (n, who) => `<b>${n}</b> é um vínculo de escalação entre ${who}.`,
+      leadCo: (n, who) => `<b>${n}</b> é um vínculo de coleção com ${who}.`,
+      rel: "Plano de lançamentos", relIntro: "Quando cada personagem sai no servidor global e no japonês, pelos arquivos das duas versões. O Japão está cerca de meio ano à frente; sem data global, ela é estimada a partir disso.",
+      cmp: "Comparação", gl: "Global", jp: "Japão", est: "estimativa", lag: "Diferença", days: (n) => `${n} dias`, soon: "Em breve no Global", noDate: "ainda sem data", future: "em breve", relDate: (r) => `Lançamento ${r}`,
+      relNote: (d, l) => `Arquivos do jogo de ${d}. Estimativa = data japonesa + ${l} dias (diferença atual). Datas do Japão no horário do Japão.`, onlyNew: "Só os próximos", region: "Servidor",
+      codes: "Códigos", codesIntro: "Códigos de presente para a versão global. Cada código vale uma vez por conta – marque os que você já resgatou (fica salvo neste navegador).",
+      cNew: "Códigos atuais", cOld: "Códigos antigos – é só testar", cExp: "Expirados segundo as listas", copy: "Copiar", copied: "Copiado ✓", redeemed: "Resgatado", hideDone: "Ocultar resgatados", cOpen: (a, b) => `${a} de ${b} ainda abertos`,
+      cHow: "Como resgatar um código", cSteps: ["Termine o tutorial do jogo.", "Toque na engrenagem (Configurações) no canto superior esquerdo.", "Toque no botão amarelo “Código de presente” embaixo.", "Cole o código e confirme.", "A recompensa vai para a sua caixa de correio no jogo."],
+      cNote: (d) => `Lista de ${d}. Códigos podem expirar a qualquer momento; só ao resgatar você vê se ainda funcionam. Diferenciam maiúsculas e minúsculas.`, cSrc: "Fontes", rw: { mem: "Tickets de Memória", sp: "Tickets SP", ur: "Tickets UR", dia: "Diamantes", rec: "Tickets de recrutamento", ssr: "Tickets SSR", rad: "Tickets Radiantes", free: "Recompensas" },
+      cc: "Club Contest", ccIntro: "No Club Contest seu clube enfrenta uma escola diferente toda semana. Os 8 adversários vêm sempre na mesma ordem – depois de Inarizaki recomeça com Karasuno.",
+      ccNow: "Esta semana", ccNext: "Próxima semana", ccOrder: "Ordem", ccLine: "Escalações adversárias", ccStage: (a, b) => a === b ? `Fase ${a}` : `Fases ${a}–${b}`, ccTop: "Escalação na fase 10", ccLineNote: "É assim que o jogo escala os times adversários do Club Contest (dados do jogo Global). A escalação depende da fase de dificuldade (1–10). Ordem: levantador, ponteiro, central, oposto, ponteiro, central, líbero. São as cartas normais dos jogadores, não versões SP nem de evento.", ccWeek: "Semana", ccFrom: "a partir de",
+      ccNote: "A ordem das escolas vem dos arquivos do jogo (fases do Club Contest) e foi confirmada no jogo (Aoba Johsai → Nekoma). A semana atual é enviada pelo servidor; aqui a contagem segue a partir da semana confirmada, mudando toda segunda-feira.",
+      and: "e", catOf: "Categoria"
+    }
+  };
+  const w = () => W[L()] || W.en;
+  const CODESN = window.HFH_CODES ? window.HFH_CODES.new.length + window.HFH_CODES.old.length : 0;
+
+  /* ---------------------------------------------------------------- Hilfen */
+  const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const SCHOOLS = [...new Set(CHARS.map((c) => c.school))];
+  const SCH = {}; SCHOOLS.forEach((s) => { SCH[slug(s)] = s; });
+  const sName = (s) => gt(s);
+  const a = (h, html, cls) => `<a class="wl${cls ? " " + cls : ""}" href="#${h}">${html}</a>`;
+  const pLink = (c) => a("player-" + c.id, esc(cName(c)));
+  const sLink = (s) => a("school-" + slug(s), esc(sName(s)));
+  const head = (c) => headCard(c, `data-go="player-${c.id}"`);
+  const heads = (list) => list.length ? `<div class="heads2 wk-heads">${list.map(head).join("")}</div>` : `<p class="hint2">${w().none}</p>`;
+  const list = (arr) => { const t = w(); return arr.length < 2 ? arr.join("") : arr.slice(0, -1).join(", ") + " " + t.and + " " + arr[arr.length - 1]; };
+  const bondN = (b) => esc(gt(b.name));
+  const collN = (b) => esc((b.name && (b.name[L()] || b.name.en)) || String(b.id));
+  const COLL = D.collections || [];
+  const baseOf = (c) => c.name.replace(/ \([^()]*\)$/, "").toUpperCase();
+  const memName = (m) => esc(gt(m.name));
+  const fmtD = (d) => d.toLocaleDateString(LOC(), { day: "2-digit", month: "2-digit", year: "numeric" });
+  const _T = (s) => { try { return typeof _t === "function" ? _t(s) : s; } catch (e) { return s; } };
+  const _N = (s) => { try { return typeof _n === "function" ? _n(s) : s; } catch (e) { return s; } };
+
+  /* Release-Plan (lib/release.js): Banner Global + Japan, erstes Banner je Charakter, Schätzung für Global */
+  const REL = window.HFH_REL || null;
+  const dOf = (s) => new Date(s.length <= 10 ? s + "T12:00" : s);
+  const addDays = (s, n) => { const d = new Date(s + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  const daysBetween = (a, b) => Math.round((dOf(b) - dOf(a)) / 864e5);
+  let LAG = 180;
+  if (REL) { const sh = REL.chars.filter((c) => c.gl && c.jp).sort((x, y) => x.jp < y.jp ? -1 : 1).slice(-6).map((c) => daysBetween(c.jp, c.gl)).sort((x, y) => x - y); if (sh.length) LAG = sh[Math.floor(sh.length / 2)]; }
+  const RELC = {}; if (REL) REL.chars.forEach((c) => { RELC[c.id] = Object.assign({}, c, { glEst: !c.gl && c.jp ? addDays(c.jp, LAG) : null }); });
+  const relName = (c) => { const x = charBy(c.id); if (x) return cName(x); const n = c.n || {}; return n[L()] || n.en || n.ja || String(c.id); };
+  const KINDN = { de: { SP: "SP-Banner", UR: "UR-Banner", "UR-Auswahl": "UR-Auswahl", "SP-Auswahl": "SP-Auswahl", "UR-Wunsch": "UR-Wunsch" }, en: { SP: "SP Banner", UR: "UR Banner", "UR-Auswahl": "UR Select", "SP-Auswahl": "SP Select", "UR-Wunsch": "UR Wish" },
+    es: { SP: "Banner SP", UR: "Banner UR", "UR-Auswahl": "Selección UR", "SP-Auswahl": "Selección SP", "UR-Wunsch": "Deseo UR" }, fr: { SP: "Bannière SP", UR: "Bannière UR", "UR-Auswahl": "Sélection UR", "SP-Auswahl": "Sélection SP", "UR-Wunsch": "Souhait UR" },
+    pt: { SP: "Banner SP", UR: "Banner UR", "UR-Auswahl": "Seleção UR", "SP-Auswahl": "Seleção SP", "UR-Wunsch": "Desejo UR" } };
+  const kindN = (k) => (KINDN[L()] || KINDN.en)[k] || k;
+  const relBanners = (reg) => REL[reg].map((b) => ({ i: b.id, s: dOf(b.s), e: b.e ? dOf(b.e) : dOf(b.s), type: kindN(b.kind), title: (b.name[L()] || b.name.en || b.name.ja || ""), raw: true,
+    ch: b.c.map((id) => ({ id, name: relName({ id, n: (RELC[id] || {}).n }) })) })).sort((x, y) => y.s - x.s);
+
+  // Banner aus #bannerData (Namen → Spieler-IDs) – nur, wenn kein Release-Plan geladen ist
+  let BAN = null;
+  function banners(reg) {
+    if (REL) return relBanners(reg || "gl");
+    if (BAN) return BAN;
+    BAN = [];
+    try {
+      const bd = JSON.parse(($("#bannerData") || {}).textContent || "{}"), ids = {};
+      (bd.c || []).forEach((x) => { ids[x[1]] = x[0]; });
+      BAN = (bd.b || []).map((b, i) => ({ i, s: new Date(b[0]), e: new Date(b[1]), type: b[2], title: b[3], ch: (b[4] || []).map((x) => ({ name: x[0], rar: x[1], id: ids[x[0]] })) }))
+        .sort((x, y) => y.s - x.s);
+    } catch (e) {}
+    return BAN;
+  }
+  const bansOf = (id) => banners("gl").filter((b) => b.ch.some((x) => x.id === id));
+  const banRow = (b, now) => {
+    const on = b.s <= now && now <= b.e;
+    const fut = b.s > now;
+    return `<tr class="${on ? "on" : fut ? "fut" : ""}"><td class="nw">${fmtD(b.s)} – ${fmtD(b.e)}${on ? ` <span class="wk-live">${w().running}</span>` : fut ? ` <span class="wk-live fut">${w().future}</span>` : ""}</td>
+      <td><b>${esc(b.raw ? b.title : _N(_T(b.title)))}</b><div class="hint2" style="margin:0">${esc(b.raw ? b.type : _T(b.type))}</div></td>
+      <td><div class="wk-bch">${b.ch.map((x) => { const c = x.id && charBy(x.id); return c ? `<a class="wk-bc" href="#player-${c.id}"><img src="${img.head(c.id)}" alt="">${esc(cName(c))}</a>` : `<span>${esc(b.raw ? x.name : _N(x.name))}</span>`; }).join("")}</div></td></tr>`;
+  };
+
+  /* ---------------------------------------------------------------- Bausteine Artikel */
+  function article(o) {
+    // o: { crumb:[[hash,label]], title, sub, lead, secs:[[id,label,html]], box }
+    const t = w(), secs = o.secs.filter((s) => s[2]);
+    return `<nav class="wk-crumb">${a("wiki", t.wiki)}${o.crumb.map(([h, l]) => ` <span>›</span> ${a(h, esc(l))}`).join("")} <span>›</span> <b>${esc(o.title)}</b></nav>
+      <div class="wk-art"><div class="wk-main">
+        <h1 class="wk-h1">${esc(o.title)}${o.sub ? ` <small>${esc(o.sub)}</small>` : ""}</h1>
+        <p class="wk-lead">${o.lead}</p>
+        ${secs.length > 2 ? `<div class="wk-toc"><b>${t.contents}</b><ol>${secs.map((s) => `<li><button type="button" data-toc="${s[0]}">${esc(s[1])}</button></li>`).join("")}</ol></div>` : ""}
+        ${secs.map((s) => `<section class="wk-sec" id="wk-${s[0]}"><h2>${esc(s[1])}</h2>${s[2]}</section>`).join("")}
+      </div><aside class="wk-ibox">${o.box}</aside></div>`;
+  }
+  const ibox = (title, pic, rows) => `<div class="wk-ib-t">${esc(title)}</div>${pic ? `<div class="wk-ib-pic">${pic}</div>` : ""}<table class="wk-ib">${rows.filter((r) => r && r[1] !== "" && r[1] != null).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join("")}</table>`;
+  const lvBtns = (key, mx, cur) => `<span class="lvls">${Array.from({ length: mx }, (_, i) => `<button type="button" class="${i === cur ? "on" : ""}" data-wlv="${key}:${i}">${i + 1}</button>`).join("")}</span>`;
+  const tags = (s) => (s.tags || []).map((g) => `<span class="tag t-${esc(g)}">${esc(gt(g))}</span>`).join("");
+
+  let st = {};   // Zustand des offenen Artikels (Skill-Stufen, Level-Regler)
+
+  /* ---------------------------------------------------------------- Artikel: Spieler */
+  function artPlayer(id) {
+    const c = charBy(+id); if (!c) return null;
+    const t = w(), u0 = u(), [n, v] = nameParts(c);
+    const skills = ["S1", "S2", "S3", "S4"].filter((k) => c.skills[k]).map((k, i) => {
+      const s = c.skills[k], mx = maxLv(s.params), cur = st[k] != null ? st[k] : mx - 1;
+      return `<div class="wk-skill" id="wk-${k}"><div class="skh"><span class="wk-sn">${u0.skill} ${i + 1}</span><b>${esc(gt(s.name || ""))}</b>${tags(s)}${lvBtns(k, mx, cur)}</div>
+        ${s.cd ? `<p class="hint2">${t.cd(s.cd)}</p>` : ""}<div class="desc">${fill(s.desc, jpP("chars", c.id, k, s.params), cur)}</div></div>`;
+    }).join("");
+    const res = ["R2", "R4"].filter((k) => c.skills[k]).map((k) => `<div class="wk-skill"><div class="skh"><b>${t.res} ${k.slice(1)}</b></div><div class="desc">${fill(c.skills[k].desc, c.skills[k].params, 0)}</div></div>`).join("");
+    const dep = (c.bonds || []).map((b) => D.bondById[b]).filter(Boolean);
+    const depH = dep.map((b) => `<div class="wk-bond"><div class="wk-bond-h">${a("bond-" + b.id, bondN(b))}</div>
+      <div class="wk-mini">${b.chars.map(charBy).filter(Boolean).map((x) => `<a href="#player-${x.id}" title="${esc(cName(x))}"><img class="head r-${x.rarity}" src="${img.head(x.id)}" alt=""></a>`).join("")}</div>
+      <div class="desc">${fill(b.desc, b.params, maxLv(b.params) - 1)}</div></div>`).join("");
+    const coll = COLL.filter((x) => x.chars && x.chars[c.id] != null);
+    const collH = coll.length ? `<table class="wk-tbl"><tr><th>${t.coll}</th><th>${t.members}</th><th>${t.stat}</th></tr>${coll.map((b) => `<tr><td>${a("collection-" + b.id, collN(b))}</td>
+      <td><div class="wk-mini">${Object.keys(b.chars).map((i) => charBy(+i)).filter(Boolean).map((x) => `<a href="#player-${x.id}" title="${esc(cName(x))}"><img class="head r-${x.rarity}" src="${img.head(x.id)}" alt=""></a>`).join("")}</div></td>
+      <td class="nw">${esc(stN(b.chars[c.id]))} +${D.collLevels.flat[5]} / +${D.collLevels.pct[5]} %</td></tr>`).join("")}</table>` : "";
+    const lv = st.slv || 80, bs = H.baseStats(c.id, lv) || {}, keys = ["Serve", "Block", "Set", "Quick", "Power", "Save", "Receive"], tot = keys.reduce((s, k) => s + (bs[k] || 0), 0);
+    const stats = `<div class="slider"><b>${t.level} ${lv}</b><input type="range" min="1" max="80" value="${lv}" data-wslv></div>
+      <div class="wk-two">${radar(keys.map((k) => [stN(k), bs[k] || 0]))}<table class="wk-tbl">${keys.map((k) => `<tr><td>${esc(stN(k))}</td><td class="r">${nf(bs[k] || 0)}</td></tr>`).join("")}<tr class="tot"><td>${t.total}</td><td class="r">${nf(tot)}</td></tr></table></div>`;
+    const bans = bansOf(c.id), now = new Date();
+    const bansJ = REL ? banners("jp").filter((b) => b.ch.some((x) => x.id === c.id)) : [];
+    const banTbl = (ls) => `<table class="wk-tbl wk-ban"><tr><th>${t.from} – ${t.to}</th><th>${t.title}</th><th>${t.players}</th></tr>${ls.map((b) => banRow(b, now)).join("")}</table>`;
+    const bansH = (bans.length ? (REL ? `<h3 class="wk-h3">🌍 ${t.gl}</h3>` : "") + banTbl(bans) : "") + (bansJ.length ? `<h3 class="wk-h3">🇯🇵 ${t.jp}</h3>` + banTbl(bansJ) : "");
+    const vers = CHARS.filter((x) => x.id !== c.id && baseOf(x) === baseOf(c));
+    const mates = CHARS.filter((x) => x.school === c.school && x.id !== c.id && baseOf(x) !== baseOf(c));
+    const first = bans.length ? bans[bans.length - 1].s : null;
+    const pic = `<div class="pcard3 wk-pc"><img class="pc-bg" src="${ui("card_" + c.rarity)}" alt=""><img class="pc-img" src="${img.photo(c.id)}" alt="">
+      <span class="pc-spec">${c.specialty.map((sp) => specIc(sp, "pc-sp")).join("")}</span>${posIc(c.pos, "pc-pos")}<span class="pc-name">${esc(n)}${v ? `<small>(${esc(v)})</small>` : ""}</span></div>`;
+    return { title: n, sub: v, crumb: [["players", t.players]], lead: t.leadP(esc(cName(c)), c.rarity, esc(posN(c.pos)), sLink(c.school), c.specialty.map((s) => esc(specN(s))).join(", ")),
+      secs: [["jpchg", jpTitle(), jpSec((JPC.chars[c.id] || {}).rows, "chars", c.id)], ["skills", t.skills, skills], ["res", t.res, res], ["dep", t.depBonds, depH], ["coll", t.collBonds, collH], ["stats", t.stats, stats], ["ban", t.banHist, bansH], ["ver", t.versions, vers.length ? heads(vers) : ""], ["mates", t.mates, heads(mates)]],
+      box: ibox(cName(c), pic, [[t.rarity, `${orb(c.rarity, "orb-s")} ${c.rarity}`], [t.position, `${posIc(c.pos, "ti")} ${esc(posN(c.pos))}`], [t.school, sLink(c.school)],
+        [t.specialty, c.specialty.map((s) => `<span class="wk-ic">${specIc(s, "ti")} ${esc(specN(s))}</span>`).join("") + ((JPC.chars[c.id] || {}).spec || []).filter((s) => !c.specialty.includes(s)).map((s) => `<span class="wk-ic" title="${esc(jpTitle())}">${specIc(s, "ti")} ${esc(specN(s))} 🇯🇵</span>`).join("")], [t.variant, v ? esc(v) : ""], ...(RELC[c.id] ? [["🇯🇵 " + t.jp, relDateCell(RELC[c.id], "jp")], ["🌍 " + t.gl, relDateCell(RELC[c.id], "gl")]] : [[t.firstBan, first ? fmtD(first) : ""]]),
+        [t.depBonds, dep.length ? String(dep.length) : ""], [t.id, String(c.id)]]) };
+  }
+
+  /* ---------------------------------------------------------------- Artikel: Memory */
+  function artMemory(id) {
+    const m = D.memById[+id]; if (!m) return null;
+    const t = w(), u0 = u(), tier = st.tier != null ? st.tier : 4, lv = st.slv || 80;
+    const eff = `<div class="skh"><span class="lvls" style="margin-left:0">${[0, 1, 2, 3, 4].map((i) => `<button type="button" class="${i === tier ? "on" : ""}" data-wtier="${i}">${"I II III IV V".split(" ")[i]}</button>`).join("")}</span></div><div class="desc">${fill(m.desc, jpP("mems", m.id, "", m.params), tier)}</div>`;
+    const vals = D.memBase[m.baseRarity] || D.memBase[m.rarity] || [], ord = D.memBase[m.order] || [], f = H.memLevelF(lv);
+    const stats = `<div class="slider"><b>${t.level} ${lv}</b><input type="range" min="1" max="80" value="${lv}" data-wslv></div><table class="wk-tbl">` +
+      ord.map((s, i) => `<tr><td>${s === "PowerQuick" ? esc(stN("Power") + " / " + stN("Quick")) : esc(stN(s))}</td><td class="r">+${nf((vals[i] || 0) * f)}</td></tr>`).join("") + "</table>";
+    const fits = m.pos ? CHARS.filter((c) => c.pos === m.pos) : [];
+    const other = MEMS.filter((x) => x.id !== m.id && x.pos === m.pos);
+    const otherH = other.length ? `<div class="wk-mems">${other.map((x) => `<a class="wk-mem r-${x.rarity}" href="#memory-${x.id}"><img src="${img.mem(x.id)}" alt="" loading="lazy"><span>${memName(x)}</span></a>`).join("")}</div>` : "";
+    return { title: gt(m.name), crumb: [["memories", t.memories]], lead: t.leadM(memName(m), m.rarity, m.pos ? esc(posN(m.pos)) : ""),
+      secs: [["jpchg", jpTitle(), jpSec(JPC.mems[m.id], "mems", m.id)], ["eff", t.effect, eff], ["stats", t.stats, stats], ["fits", t.fits, m.pos ? `<details class="wk-det"><summary>${t.count(fits.length)}</summary>${heads(fits)}</details>` : ""], ["other", t.otherMem(m.pos ? posN(m.pos) : "–"), otherH]],
+      box: ibox(gt(m.name), `<img class="wk-ib-img" src="${img.mem(m.id)}" alt="">`, [[t.rarity, `${orb(m.rarity, "orb-s")} ${m.rarity}`], [t.position, m.pos ? `${posIc(m.pos, "ti")} ${esc(posN(m.pos))}` : ""], [t.id, String(m.id)]]) };
+  }
+
+  /* ---------------------------------------------------------------- Artikel: Coach */
+  function artCoach(id) {
+    const c = D.coaches.find((x) => x.id === +id); if (!c) return null;
+    const t = w(), r = st.rar != null ? st.rar : 2;
+    const eff = `<div class="skh"><span class="lvls" style="margin-left:0">${t.coachRar.map((x, i) => `<button type="button" style="width:auto;padding:0 10px;border-radius:99px" class="${i === r ? "on" : ""}" data-wrar="${i}">${esc(x)}</button>`).join("")}</span></div><div class="desc">${fill(c.desc, c.params, r)}</div>`;
+    const tbl = `<table class="wk-tbl">${t.coachRar.map((x, i) => `<tr><th>${esc(x)}</th><td>${fill(c.desc, c.params, i)}</td></tr>`).join("")}</table>`;
+    const sb = D.schools[c.school];
+    const pl = CHARS.filter((x) => x.school === c.school);
+    return { title: gt(c.name), crumb: [["coaches", t.coaches]], lead: t.leadC(esc(gt(c.name)), sLink(c.school)),
+      secs: [["eff", t.effect, eff], ["rar", t.effectRar, tbl], ["sb", t.schoolBonus, sb ? `<div class="desc">${esc(gt(sb))}</div>` : `<p class="hint2">${t.noBonus}</p>`], ["pl", t.mates, heads(pl)]],
+      box: ibox(gt(c.name), `<img class="wk-ib-img tall" src="${img.coach(c.id)}" alt="">`, [[t.school, sLink(c.school)], [t.players, String(pl.length)], [t.id, String(c.id)]].concat(c.jp ? [[t.region, "🇯🇵 " + esc(t.jp) + " (" + c.jp.split("-").reverse().join(".") + ")"]] : [])) };
+  }
+
+  /* ---------------------------------------------------------------- Artikel: Schule */
+  function artSchool(key) {
+    const s = SCH[key]; if (!s) return null;
+    const t = w(), pl = CHARS.filter((c) => c.school === s), sb = D.schools[s], co = D.coaches.filter((c) => c.school === s);
+    const ids = new Set(pl.map((c) => c.id));
+    const bonds = D.bonds.filter((b) => b.chars.some((i) => ids.has(i)));
+    const byPos = POS.map((p) => [p, pl.filter((c) => c.pos === p).length]).filter((x) => x[1]);
+    const coH = co.length ? `<div class="wk-coaches">${co.map((c) => `<a class="wk-coach" href="#coach-${c.id}"><img src="${img.coach(c.id)}" alt=""><span>${esc(gt(c.name))}</span></a>`).join("")}</div>` : "";
+    const bondH = bonds.length ? `<table class="wk-tbl">${bonds.map((b) => `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td><div class="wk-mini">${b.chars.map(charBy).filter(Boolean).map((x) => `<a href="#player-${x.id}" title="${esc(cName(x))}"><img class="head r-${x.rarity}" src="${img.head(x.id)}" alt=""></a>`).join("")}</div></td></tr>`).join("")}</table>` : "";
+    const posH = `<table class="wk-tbl">${byPos.map(([p, k]) => `<tr><td>${posIc(p, "ti")} ${esc(posN(p))}</td><td class="r">${k}</td></tr>`).join("")}</table>`;
+    return { title: sName(s), crumb: [["schools", t.schools]], lead: t.leadS(esc(sName(s)), pl.length),
+      secs: [["sb", t.schoolBonus, sb ? `<div class="desc">${esc(gt(sb))}</div>` : `<p class="hint2">${t.noBonus}</p>`], ["co", t.coach, coH], ["pl", t.players, heads(pl)], ["pos", t.byPos, posH], ["bo", t.depBonds, bondH]],
+      box: ibox(sName(s), co[0] ? `<img class="wk-ib-img tall" src="${img.coach(co[0].id)}" alt="">` : "", [[t.players, String(pl.length)], [t.coach, co.map((c) => a("coach-" + c.id, esc(gt(c.name)))).join(", ")], [t.schoolBonus, sb ? "✓" : "–"], [t.depBonds, String(bonds.length)]]) };
+  }
+
+  /* ---------------------------------------------------------------- Artikel: Bonds */
+  function artBond(id) {
+    const b = D.bondById[+id]; if (!b) return null;
+    const t = w(), mx = maxLv(b.params), cur = st.blv != null ? st.blv : mx - 1, mem = b.chars.map(charBy).filter(Boolean);
+    const eff = `<div class="skh">${lvBtns("B", mx, cur)}</div><div class="desc">${fill(b.desc, jpP("bonds", b.id, "", b.params), cur)}</div>`;
+    const schools = [...new Set(mem.map((c) => c.school))];
+    return { title: gt(b.name), crumb: [["bonds", t.bonds]], lead: t.leadB(bondN(b), list(mem.map(pLink))),
+      secs: [["jpchg", jpTitle(), jpSec(JPC.bonds[b.id], "bonds", b.id)], ["eff", t.effect, eff], ["mem", t.members, heads(mem)]],
+      box: ibox(gt(b.name), `<div class="wk-ib-heads">${mem.map((c) => `<a href="#player-${c.id}"><img src="${img.half(c.id)}" alt="" title="${esc(cName(c))}"></a>`).join("")}</div>`,
+        [[t.type, t.dep], [t.members, String(mem.length)], [t.school, schools.map(sLink).join(", ")], [t.maxLv, String(mx)], [t.id, String(b.id)]]) };
+  }
+  function artColl(id) {
+    const b = COLL.find((x) => x.id === +id); if (!b) return null;
+    const t = w(), mem = Object.keys(b.chars).map((i) => charBy(+i)).filter(Boolean);
+    const memH = `<table class="wk-tbl">${mem.map((c) => `<tr><td><a class="wk-bc" href="#player-${c.id}"><img src="${img.head(c.id)}" alt="">${esc(cName(c))}</a></td><td>${esc(stN(b.chars[c.id]))}</td></tr>`).join("")}</table>`;
+    const lvH = `<table class="wk-tbl"><tr><th>${t.level}</th><th>${t.bonus}</th></tr>${[1, 2, 3, 4, 5].map((i) => `<tr><td>${i}</td><td>+${D.collLevels.flat[i]} / +${D.collLevels.pct[i]} %</td></tr>`).join("")}</table>`;
+    return { title: (b.name && (b.name[L()] || b.name.en)) || String(b.id), crumb: [["bonds", t.bonds]], lead: t.leadCo(collN(b), list(mem.map(pLink))),
+      secs: [["mem", t.members, memH], ["lv", t.perLevel, lvH]],
+      box: ibox((b.name && (b.name[L()] || b.name.en)) || "", `<div class="wk-ib-heads">${mem.map((c) => `<a href="#player-${c.id}"><img src="${img.half(c.id)}" alt="" title="${esc(cName(c))}"></a>`).join("")}</div>`,
+        [[t.type, t.coll], [t.members, String(mem.length)], [t.id, String(b.id)]]) };
+  }
+
+  const ART = { player: artPlayer, memory: artMemory, coach: artCoach, school: artSchool, bond: artBond, collection: artColl };
+  function renderArticle(kind, id) {
+    const root = $("#tab-article"); if (!root) return;
+    const o = ART[kind] && ART[kind](id), t = w();
+    if (!o) { root.innerHTML = `<div class="wk-panel"><p>${t.notFound}</p><p>${a("wiki", t.back)}</p></div>`; setTitle(t.notFound); return; }
+    root.innerHTML = article(o);
+    setTitle(o.title + (o.sub ? " (" + o.sub + ")" : ""));
+  }
+  let lastTitle = null;
+  function setTitle(x) { lastTitle = x; const el = $("#pageTitle"); if (el) el.textContent = x; document.title = x + " · HFH Wiki"; }
+
+  /* ---------------------------------------------------------------- Startseite */
+  function dayPick(arr) { const d = new Date(), k = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); return arr[(k * 2654435761 >>> 0) % arr.length]; }
+  function renderHome() {
+    const root = $("#tab-wiki"); if (!root) return;
+    const t = w(), u0 = u(), now = new Date();
+    const total = CHARS.length + MEMS.length + D.coaches.length + SCHOOLS.length + D.bonds.length + COLL.length;
+    const today0 = new Date().toISOString().slice(0, 10);
+    // Neueste Spieler: nach erstem Banner in Japan (nur schon erschienene); ohne Release-Plan nach Nummer
+    const newest = REL ? Object.values(RELC).filter((c) => c.jp && c.jp <= today0 && charBy(c.id)).sort((x, y) => x.jp < y.jp ? 1 : x.jp > y.jp ? -1 : y.id - x.id).slice(0, 12).map((c) => charBy(c.id))
+      : CHARS.filter((c) => c.rarity === "SP").sort((x, y) => y.id - x.id).slice(0, 12);
+    const fp = dayPick(CHARS.filter((c) => c.rarity === "SP" || c.rarity === "UR")), [fn, fv] = nameParts(fp);
+    const s1 = fp.skills.S4 || fp.skills.S1;
+    const cats = [["players", t.players, CHARS.length, "ic_WS"], ["memories", t.memories, MEMS.length, "orb_UR"], ["coaches", t.coaches, D.coaches.length, "ic_coach"],
+      ["schools", t.schools, SCHOOLS.length, "ic_block"], ["bonds", t.bonds, D.bonds.length + COLL.length, "ic_cheer"], ["banners", t.banners, banners("gl").length, "orb_SP"], ["releases", t.rel, REL ? REL.chars.length : 0, "ic_rotate"], ["codes", t.codes, CODESN, "ic_add"]];
+    root.innerHTML = `<div class="wk-hero"><div><div class="eyebrow">HAIKYU!! FLY HIGH</div><h1>${t.welcome}</h1><p>${t.intro}</p>
+        <div class="wk-hero-b"><button type="button" class="btn" data-wsearch>⌕ ${t.searchHint}</button><button type="button" class="btn ghost" data-random>🎲 ${t.random}</button><span class="hint2" style="margin:0">${t.articles(total)}</span></div></div>
+        <img class="wk-hero-img" src="${img.half(fp.id)}" alt=""></div>
+      <h2 class="wk-h2">${t.cats}</h2>
+      <div class="wk-cats">${cats.map(([h, l, n, ic]) => `<a class="wk-cat" href="#${h}"><img src="${ui(ic)}" alt=""><b>${esc(l)}</b><span>${nf(n)}</span></a>`).join("")}</div>
+      <div class="wk-cols">
+        <div class="wk-panel"><h2 class="wk-h2">${t.featured}</h2>
+          <div class="wk-feat"><a href="#player-${fp.id}" class="pcard3 wk-pc"><img class="pc-bg" src="${ui("card_" + fp.rarity)}" alt=""><img class="pc-img" src="${img.photo(fp.id)}" alt="">
+            <span class="pc-spec">${fp.specialty.map((sp) => specIc(sp, "pc-sp")).join("")}</span>${posIc(fp.pos, "pc-pos")}<span class="pc-name">${esc(fn)}${fv ? `<small>(${esc(fv)})</small>` : ""}</span></a>
+          <div><p class="wk-lead" style="margin-top:0">${t.leadP(esc(cName(fp)), fp.rarity, esc(posN(fp.pos)), sLink(fp.school), fp.specialty.map((s) => esc(specN(s))).join(", "))}</p>
+            ${s1 ? `<div class="skh"><b>${esc(gt(s1.name || ""))}</b>${tags(s1)}</div><div class="desc">${fill(s1.desc, s1.params, maxLv(s1.params) - 1)}</div>` : ""}
+            <p>${a("player-" + fp.id, t.readMore + " →")}</p></div></div></div>
+        <div class="wk-panel"><h2 class="wk-h2">${t.recentBan}</h2><table class="wk-tbl wk-ban">${banners("gl").filter((b) => b.s <= now).slice(0, 6).map((b) => banRow(b, now)).join("")}</table><p>${a("banners", t.allBan + " →")}</p></div>
+      </div>
+      ${REL ? `<div class="wk-panel"><h2 class="wk-h2">${t.soon}</h2><table class="wk-tbl wk-rel">${soonList().map((c) => `<tr><td>${relHead(c)}</td><td class="nw">🌍 ${relDateCell(c, "gl")}</td><td class="nw hint2">🇯🇵 ${relDateCell(c, "jp")}</td></tr>`).join("")}</table><p>${a("releases", t.rel + " →")}</p></div>` : ""}
+      <div class="wk-panel"><h2 class="wk-h2">${t.latest}${REL ? ` <small class="wk-sm">🇯🇵 ${t.jp}</small>` : ""}</h2>${REL ? `<div class="heads2 wk-heads wk-new">${newest.map((c) => headCard(c, `data-go="player-${c.id}"`, `<span class="hc-date">${dOf(RELC[c.id].jp).toLocaleDateString(LOC(), { day: "2-digit", month: "2-digit", year: "2-digit" })}</span>`)).join("")}</div>` : heads(newest)}</div>
+      <div class="wk-panel"><h2 class="wk-h2">${t.tools}</h2><p class="hint2">${t.toolsTxt}</p>
+        <div class="wk-tools">${[["teambuilder", u0.tb], ["tierlist", u0.tl], ["diamanten", "tabDia"], ["gacha", "tabGacha"], ["exercising", "tabQ"]].map(([h, l]) => { const el = document.getElementById(l); return `<a class="chip" href="#${h}">${esc(el ? el.textContent : l)}</a>`; }).join("")}</div></div>`;
+  }
+
+  /* ---------------------------------------------------------------- Kategorie: Schulen */
+  function renderSchools() {
+    const root = $("#tab-schools"); if (!root) return;
+    const t = w();
+    root.innerHTML = `<p class="wk-intro">${t.schoolsIntro}</p><div class="wk-schools">${SCHOOLS.map((s) => {
+      const pl = CHARS.filter((c) => c.school === s), co = D.coaches.find((c) => c.school === s), sb = D.schools[s];
+      return `<a class="wk-school" href="#school-${slug(s)}"><div class="wk-sch-h">${co ? `<img src="${img.coach(co.id)}" alt="">` : ""}<div><b>${esc(sName(s))}</b><span>${t.count(pl.length)}${co ? " · " + esc(gt(co.name)) : ""}</span></div></div>
+        <div class="wk-sch-heads">${pl.slice(0, 7).map((c) => `<img class="head r-${c.rarity}" src="${img.head(c.id)}" alt="">`).join("")}</div>
+        ${sb ? `<p>${esc(gt(sb))}</p>` : `<p class="hint2">${t.noBonus}</p>`}</a>`; }).join("")}</div>`;
+  }
+
+  /* ---------------------------------------------------------------- Kategorie: Bonds */
+  let bq = "", bkind = "dep";
+  function renderBonds() {
+    const root = $("#tab-bonds"); if (!root) return;
+    const t = w(), q = bq.toLowerCase();
+    const hit = (name, ids) => !q || name.toLowerCase().includes(q) || ids.some((i) => { const c = charBy(+i); return c && (cName(c) + " " + c.name).toLowerCase().includes(q); });
+    const dep = D.bonds.filter((b) => hit(gt(b.name) + " " + b.name, b.chars)), col = COLL.filter((b) => hit(Object.values(b.name || {}).join(" "), Object.keys(b.chars || {})));
+    const mini = (ids) => `<div class="wk-mini">${ids.map((i) => charBy(+i)).filter(Boolean).map((x) => `<img class="head r-${x.rarity}" src="${img.head(x.id)}" alt="" title="${esc(cName(x))}">`).join("")}</div>`;
+    const rows = bkind === "dep" ? dep.map((b) => `<a class="wk-brow" href="#bond-${b.id}"><b>${bondN(b)}</b>${mini(b.chars)}</a>`) : col.map((b) => `<a class="wk-brow" href="#collection-${b.id}"><b>${collN(b)}</b>${mini(Object.keys(b.chars))}</a>`);
+    root.innerHTML = `<p class="wk-intro">${t.bondsIntro}</p><div class="wk-bar"><div class="tabs2"><button type="button" data-bk="dep" class="${bkind === "dep" ? "on" : ""}">${t.depBonds} (${dep.length})</button><button type="button" data-bk="col" class="${bkind === "col" ? "on" : ""}">${t.collBonds} (${col.length})</button></div>
+      <input class="fsearch" type="search" data-bq value="${esc(bq)}" placeholder="${t.search}"></div><div class="wk-blist">${rows.join("") || `<p class="hint2">${t.none}</p>`}</div>`;
+  }
+
+  /* ---------------------------------------------------------------- Kategorie: Banner */
+  let byear = "", breg = "gl";
+  const regTabs = (cur, attr, withCmp) => `<div class="tabs2">${(withCmp ? [["cmp", w().cmp]] : []).concat([["gl", w().gl], ["jp", w().jp]]).map(([k, l]) => `<button type="button" data-${attr}="${k}" class="${cur === k ? "on" : ""}">${esc(l)}</button>`).join("")}</div>`;
+  function renderBanners() {
+    const root = $("#tab-banners"); if (!root) return;
+    const t = w(), now = new Date(), all = banners(breg), years = [...new Set(all.map((b) => b.s.getFullYear()))];
+    const ls = all.filter((b) => !byear || b.s.getFullYear() === +byear);
+    root.innerHTML = `<p class="wk-intro">${t.bannersIntro}</p><div class="wk-bar">${REL ? regTabs(breg, "breg") : ""}<select class="fselect" data-by><option value="">${t.allYears}</option>${years.map((y) => `<option${String(y) === byear ? " selected" : ""}>${y}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
+      <div class="wk-panel" style="padding:0"><table class="wk-tbl wk-ban"><tr><th>${t.from} – ${t.to}</th><th>${t.title}</th><th>${t.players}</th></tr>${ls.map((b) => banRow(b, now)).join("")}</table></div>`;
+  }
+
+  /* ---------------------------------------------------------------- Release-Plan Global / Japan */
+  let rreg = "cmp", rnew = false;
+  function relDateCell(c, reg) {
+    const t = w();
+    if (reg === "jp") return c.jp ? fmtD(dOf(c.jp)) : `<span class="hint2">${t.noDate}</span>`;
+    if (c.gl) return fmtD(dOf(c.gl));
+    if (c.glEst) return `<i class="wk-est">≈ ${fmtD(dOf(c.glEst))}</i> <span class="hint2">(${t.est})</span>`;
+    return `<span class="hint2">${t.noDate}</span>`;
+  }
+  const glDate = (c) => c.gl || c.glEst || "";
+  function relHead(c) { const x = charBy(c.id); return x ? `<a class="wk-bc" href="#player-${c.id}"><img src="${img.head(c.id)}" alt="">${esc(cName(x))}</a>` : `<span>${esc(relName(c))}</span>`; }
+  function renderReleases() {
+    const root = $("#tab-releases"); if (!root) return;
+    const t = w(), now = new Date().toISOString().slice(0, 10);
+    if (!REL) { root.innerHTML = `<p class="hint2">${t.none}</p>`; return; }
+    let body;
+    if (rreg === "cmp") {
+      let ls = Object.values(RELC).filter((c) => c.jp || c.gl).sort((x, y) => (glDate(y) || "9") < (glDate(x) || "9") ? -1 : 1);
+      if (rnew) ls = ls.filter((c) => (glDate(c) || "9") >= now);
+      body = `<table class="wk-tbl wk-rel"><tr><th>${t.players}</th><th>${t.rarity}</th><th>🇯🇵 ${t.jp}</th><th>🌍 ${t.gl}</th><th>${t.lag}</th></tr>${ls.map((c) => {
+        const g = glDate(c), fut = g && g >= now; return `<tr class="${fut ? "fut" : ""}"><td>${relHead(c)}</td><td>${orb(c.r, "orb-s")} ${c.r}</td><td class="nw">${relDateCell(c, "jp")}</td><td class="nw">${relDateCell(c, "gl")}</td><td class="nw">${c.jp && g ? t.days(daysBetween(c.jp, g)) : "–"}</td></tr>`; }).join("")}</table>`;
+    } else {
+      const now2 = new Date(); let ls = banners(rreg);
+      if (rnew) ls = ls.filter((b) => b.e >= now2);
+      body = `<table class="wk-tbl wk-ban"><tr><th>${t.from} – ${t.to}</th><th>${t.title}</th><th>${t.players}</th></tr>${ls.map((b) => banRow(b, now2)).join("")}</table>`;
+    }
+    root.innerHTML = `<p class="wk-intro">${t.relIntro}</p><div class="wk-bar">${regTabs(rreg, "rreg", true)}<label class="wk-chk"><input type="checkbox" data-rnew${rnew ? " checked" : ""}> ${t.onlyNew}</label></div>
+      <div class="wk-panel" style="padding:0;overflow-x:auto">${body}</div><p class="hint2">${t.relNote(fmtD(dOf(REL.made)), LAG)}</p>`;
+  }
+  function soonList() {
+    if (!REL) return [];
+    const now = new Date().toISOString().slice(0, 10);
+    return Object.values(RELC).filter((c) => glDate(c) >= now).sort((x, y) => glDate(x) < glDate(y) ? -1 : 1).slice(0, 8);
+  }
+
+  /* ---------------------------------------------------------------- Club Contest: Wochen-Reihenfolge der Gegner-Schulen */
+  // Reihenfolge = BossSource in associationbossstage; bestätigt: Woche ab Mo 02.11.2026 Aoba Johsai, ab Mo 09.11.2026 Nekoma
+  const CC_ORDER = ["Karasuno", "Aoba Johsai", "Nekoma", "Date Kogyo", "Shiratorizawa", "Fukurodani", "Johzenji", "Inarizaki"];
+  // Gegner-Aufstellungen je Schule (Reihenfolge wie CC_ORDER), je Stufengruppe [von, bis, [S, WS, MB, OP, WS, MB, Li]]:
+  // associationbossstage f4 -> monsterteam f3 (Monster-ID − 50000 = Spieler-ID), Global-Spieldaten 04.12.2026
+  const CC_BOSS = [[[1,1,[1102,1107,1112,1101,1106,1108,1104]],[2,2,[1102,1107,1111,1101,1106,1108,1104]],[3,3,[1102,1103,1112,1101,1105,1111,1104]],[4,4,[1109,1105,1110,1101,1103,1111,1104]],[5,5,[1109,1103,1110,1101,1105,1111,1104]],[6,10,[1109,1103,1111,1101,1105,1110,1104]]],[[1,1,[1206,1204,1212,1213,1203,1202,1207]],[2,2,[1206,1203,1202,1213,1204,1212,1207]],[3,3,[1206,1204,1212,1216,1203,1202,1207]],[4,4,[1201,1204,1212,1213,1203,1202,1207]],[5,5,[1201,1203,1202,1216,1204,1212,1207]],[6,10,[1201,1204,1212,1216,1203,1202,1207]]],[[1,3,[1309,1304,1307,1302,1306,1311,1312]],[4,5,[1305,1304,1301,1302,1306,1307,1303]],[6,10,[1305,1304,1301,1302,1306,1311,1303]]],[[1,1,[1502,1506,1511,1508,1512,1501,1513]],[2,2,[1502,1506,1501,1508,1512,1511,1513]],[3,3,[1502,1506,1507,1503,1512,1511,1513]],[4,4,[1527,1506,1507,1503,1512,1511,1513]],[5,10,[1527,1506,1507,1503,1512,1501,1513]]],[[1,3,[1603,1604,1605,1601,1608,1612,1614]],[4,10,[1610,1604,1605,1601,1608,1612,1614]]],[[1,10,[1705,1704,1702,1707,1703,1712,1711]]],[[1,10,[2203,2201,2202,2207,2204,2205,2211]]],[[1,1,[2707,2713,2710,2711,2701,2702,2715]],[2,2,[2707,2714,2710,2711,2701,2702,2715]],[3,3,[2707,2705,2710,2711,2701,2702,2715]],[4,4,[2707,2704,2710,2711,2705,2702,2715]],[5,5,[2707,2704,2710,2711,2701,2702,2715]],[6,10,[2707,2704,2710,2711,2705,2702,2715]]]];
+  const CC_ANCHOR = new Date(2026, 10, 9), CC_ANCHOR_I = 2;
+  const ccWeekStart = (d) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+  function ccAt(d) { const wk = Math.round((ccWeekStart(d) - CC_ANCHOR) / (7 * 864e5)); return ((CC_ANCHOR_I + wk) % 8 + 8) % 8; }
+  function renderCC() {
+    const root = $("#tab-clubcontest"); if (!root) return;
+    const t = w(), now = new Date(), cur = ccAt(now), ws = ccWeekStart(now);
+    const sc = (i) => { const s = CC_ORDER[i], co = D.coaches.find((c) => c.school === s), pl = CHARS.filter((c) => c.school === s); return { s, co, pl }; };
+    const big = (i, lbl, d) => { const { s, co, pl } = sc(i); return `<a class="wk-ccbig${lbl === t.ccNow ? " now" : ""}" href="#school-${slug(s)}"><span class="wk-cclbl">${lbl} · ${t.ccFrom} ${fmtD(d)}</span>
+      <div class="wk-sch-h">${co ? `<img src="${img.coach(co.id)}" alt="">` : ""}<div><b>${esc(sName(s))}</b><span>${t.count(pl.length)}${co ? " · " + esc(gt(co.name)) : ""}</span></div></div>
+      <span class="wk-cclbl">${t.ccTop}</span><div class="wk-sch-heads">${CC_BOSS[i][CC_BOSS[i].length - 1][2].map((id) => charBy(id)).filter(Boolean).map((c) => `<img class="head r-${c.rarity}" src="${img.head(c.id)}" alt="" title="${esc(cName(c))}">`).join("")}</div></a>`; };
+    const lineup = (ids) => `<div class="wk-ccline">${ids.map((id) => { const c = charBy(id); return c ? `<a class="wk-ccp" href="#player-${id}"><img class="head r-${c.rarity}" src="${img.head(id)}" alt=""><span><b>${esc(c.pos)}</b> ${esc(cName(c))}</span></a>` : ""; }).join("")}</div>`;
+    const boss = CC_ORDER.map((s2, i) => `<details class="wk-ccboss"${i === cur ? " open" : ""}><summary>${esc(sName(s2))}${i === cur ? ` <span class="wk-live">${t.ccNow}</span>` : ""}</summary>${CC_BOSS[i].map(([a, b, ids]) => `<div class="wk-ccst"><span class="wk-cclbl">${t.ccStage(a, b)}</span>${lineup(ids)}</div>`).join("")}</details>`).join("");
+    const nxt = new Date(ws); nxt.setDate(nxt.getDate() + 7);
+    const rows = CC_ORDER.map((s, i) => { const off = ((i - cur) % 8 + 8) % 8, d = new Date(ws); d.setDate(d.getDate() + off * 7);
+      return `<tr class="${off === 0 ? "on" : ""}"><td class="r">${i + 1}.</td><td>${sLink(s)}${off === 0 ? ` <span class="wk-live">${t.ccNow}</span>` : ""}</td><td class="nw">${t.ccFrom} ${fmtD(d)}</td></tr>`; }).join("");
+    root.innerHTML = `<p class="wk-intro">${t.ccIntro}</p><div class="wk-cols">${big(cur, t.ccNow, ws)}${big((cur + 1) % 8, t.ccNext, nxt)}</div>
+      <div class="wk-panel"><h2 class="wk-h2">${t.ccOrder}</h2><table class="wk-tbl wk-cc"><tr><th>#</th><th>${t.school}</th><th>${t.ccWeek}</th></tr>${rows}</table><p class="hint2">${t.ccNote}</p></div>
+      <div class="wk-panel"><h2 class="wk-h2">${t.ccLine}</h2><p class="hint2" style="margin-top:0">${esc(t.ccLineNote)}</p>${boss}</div>`;
+  }
+
+  /* ---------------------------------------------------------------- Codes */
+  const CODES = window.HFH_CODES || null, CKEY = "hfhtools:codes-done";
+  let cDone = {}, cHide = false; try { cDone = JSON.parse(localStorage.getItem(CKEY) || "{}"); } catch (e) {}
+  const CSRC = [["GIGA", "https://www.giga.de/games/haikyu-fly-high-alle-codes-im-november-2026--01K1JHQ7DVJTQ5TNW2RZPX3MB4"], ["Twinfinite", "https://twinfinite.net/codes/haikyu-fly-high-codes/"], ["Pro Game Guides", "https://progameguides.com/codes/haikyu-fly-high-codes/"], ["LevelGeeks", "https://levelgeeks.net/haikyu-fly-high-codes/"]];
+  function renderCodes() {
+    const root = $("#tab-codes"); if (!root) return;
+    const t = w(); if (!CODES) { root.innerHTML = `<p class="hint2">${t.none}</p>`; return; }
+    const row = ([c, k, n, d], dead) => `<div class="wk-code${cDone[c] ? " done" : ""}${dead ? " dead" : ""}"><code>${esc(c)}</code><span class="wk-code-r">${k ? `${nf(n)}× ${t.rw[k]}` : t.rw.free}${d ? ` <small>· ${fmtD(dOf(d))}</small>` : ""}</span>
+      <button type="button" class="btn small" data-copy="${esc(c)}">${t.copy}</button><label class="wk-chk"><input type="checkbox" data-cdone="${esc(c)}"${cDone[c] ? " checked" : ""}> ${t.redeemed}</label></div>`;
+    const grp = (title, ls, dead) => { const vis = ls.filter((x) => !cHide || !cDone[x[0]]); return `<div class="wk-panel"><h2 class="wk-h2">${title} <small class="wk-sm">${t.cOpen(ls.filter((x) => !cDone[x[0]]).length, ls.length)}</small></h2><div class="wk-codes">${vis.map((x) => row(x, dead)).join("") || `<p class="hint2">${t.none}</p>`}</div></div>`; };
+    root.innerHTML = `<p class="wk-intro">${t.codesIntro}</p><div class="wk-bar"><label class="wk-chk"><input type="checkbox" data-chide${cHide ? " checked" : ""}> ${t.hideDone}</label></div>
+      <div class="wk-codecols"><div>${grp(t.cNew, CODES.new)}${grp(t.cOld, CODES.old)}${grp(t.cExp, CODES.exp, true)}</div>
+      <div><div class="wk-panel"><h2 class="wk-h2">${t.cHow}</h2><ol class="wk-steps">${t.cSteps.map((x) => `<li>${x}</li>`).join("")}</ol></div>
+      <div class="wk-panel"><p class="hint2" style="margin-top:0">${t.cNote(fmtD(dOf(CODES.date)))}</p><p class="hint2"><b>${t.cSrc}:</b> ${CSRC.map(([n, u]) => `<a class="wl" href="${u}" target="_blank" rel="noopener">${n}</a>`).join(" · ")} · Discord (Community)</p></div></div></div>`;
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest("#tab-codes [data-copy]"); if (!b) return; const c = b.dataset.copy, ok = () => { b.textContent = w().copied; setTimeout(() => { b.textContent = w().copy; }, 1500); };
+    try { navigator.clipboard.writeText(c).then(ok, () => { const r = document.createRange(); r.selectNodeContents(b.parentNode.querySelector("code")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }); } catch (er) {} });
+  document.addEventListener("change", (e) => { if (e.target.matches("#tab-formula [data-fxtog]")) { try { localStorage.setItem("hfhwiki:fx", e.target.checked ? "1" : "0"); } catch (e2) {} renderFormula(); return; } const t = e.target; if (!t.closest || !t.closest("#tab-codes")) return;
+    if (t.dataset.cdone) { if (t.checked) cDone[t.dataset.cdone] = 1; else delete cDone[t.dataset.cdone]; try { localStorage.setItem(CKEY, JSON.stringify(cDone)); } catch (er) {} renderCodes(); }
+    else if ("chide" in t.dataset) { cHide = t.checked; renderCodes(); } });
+
+  /* ---------------------------------------------------------------- Navigation, Beschriftung */
+  /* ---------------------------------------------------------------- Formel (04.12.2026)
+     Die Formel des Spiels (Club Contest, wie im CC-Simulator nachgebaut und mit Server-Mitschnitten geprüft) mit einer Farbe je Teil.
+     Dieselben Farben färben die Begriffe in den Skill-Texten (builder.js fill → fxColor). */
+  const FXT = {
+    de: { tab: "Formel", h: "Die Formel des Spiels",
+      intro: "So rechnet das Spiel den Wert jeder Aktion aus – Aufschlag, Annahme, Zuspiel, Angriff, Block und Rettung. Nachgebaut im CC-Simulator und mit Mitschnitten vom Server geprüft (Club Contest). Jede Farbe steht für einen Teil der Formel. Dieselben Farben siehst du in den Skill-Texten bei Spielern, Memories, Coaches und Bonds: So erkennst du sofort, wo ein Skill in der Rechnung wirkt.",
+      eq: ["Wert", "Grundwert", "Skill-%", "Extra-Kraft", "Krit", "Technik", "Konter, Spezialität"], critLine: "Krit nur bei einer kritischen Aktion: × (1,5 + Krit-Stärke). Ob sie kritisch ist, entscheidet die Krit-Chance.",
+      cats: {
+        stat: ["Grundwert", "Der Wert, mit dem die Aktion rechnet: Kraftangriff, Schnellangriff, Zuspiel, Aufschlag, Block, Annahme oder Rettung. Er entsteht so: (Basiswert × (1 + Basis-%) + feste Werte) × (1 + Prozent-Buffs im Match). Basis-% geben z. B. Potentials (+35 % als Hauptwert), feste Werte geben Memories und Potential-Platz I (+300). Prozent-Buffs im Match kommen von Skills („+13 % Kraftangriff“) und vom Teammoralschub. „Grundwerte“ meint alle sieben auf einmal.", "Kraftangriff, Annahme-Wert, Grundwerte"],
+        pow: ["Skill-Stärke und Extra-Kraft", "Ein Skill sagt, mit wie viel Prozent seines Grundwerts die Aktion ausgeführt wird, z. B. „Schmettern mit 300 % des Kraftangriff-Werts“. Extra-Kraft kommt dazu: „die Kraft erhöht sich um 20 % des Kraftangriff-Werts“ wirkt wie 20 Prozentpunkte mehr Skill-Stärke.", "Kraft, Annahmekraft"],
+        chc: ["Krit-Chance", "Ob eine Aktion kritisch ist, entscheidet der Zufall: Angriff, Aufschlag und Zuspiel mit Wahrnehmung, Annahme, Block und Rettung mit Reflex, höchstens 100 %. Manche Skills machen eine Aktion sicher kritisch („immer außergewöhnlich“). Eine kritische Annahme ist PERFECT.", "Wahrnehmung, Reflex, kritisch, PERFECT"],
+        crt: ["Krit-Stärke", "Eine kritische Aktion zählt × (1,5 + Stärke) im Angriff bzw. × (1,5 + Geist) in der Abwehr. 70 % Stärke heißt also × 2,2.", "Stärke, Geist"],
+        tec: ["Technik", "Danach × (1 + Angriffstechnik) im Angriff bzw. × (1 + Abwehrtechnik) in der Abwehr – bei jeder Aktion, kritisch oder nicht. 20 % Technik heißt × 1,2.", "Angriffstechnik, Abwehrtechnik"],
+        res: ["Moral, Ausdauer, Abklingzeit", "Stehen nicht direkt in der Formel, entscheiden aber, wann ein Skill wirkt: Die Abklingzeit zählt Netzüberquerungen bis zum nächsten Einsatz, Skills kosten Ausdauer (wenig Ausdauer macht die Werte schwächer), und volle Teammoral startet den Teammoralschub mit Prozent-Buffs.", "Teammoral, Ausdauer, Abklingzeit"] },
+      more: ["Weitere Faktoren", "Jede Aktion zählt am Ende × 2 (so rechnet der Server). Kontert die Spezialität deiner Aufstellung die des Gegners, kommt der Konter-Bonus dazu; Skills deiner Spezialität bekommen den Spezialitäts-Bonus. Bei einem Block mit mehreren Spielern blockt jeder mitspringende Spieler mit dem Skill-% des ersten Blockers und seinen eigenen Werten mit."],
+      exH: "Rechenbeispiel", ex: "Kraftangriff 5.000, Skill 300 %, Extra-Kraft +20 % → 5.000 × 3,2 = 16.000. Nicht kritisch: × 1,2 (20 % Angriffstechnik) = 19.200. Kritisch mit 70 % Stärke: 16.000 × 2,2 × 1,2 = 42.240. Mit 60 % Wahrnehmung ist der Angriff in 6 von 10 Fällen kritisch, im Schnitt also 0,4 × 19.200 + 0,6 × 42.240 = 33.024 – vor × 2, Konter und Spezialität.",
+      cmpH: "Was bringt mehr: Stärke oder Wahrnehmung?", cmp: "Im Schnitt ist eine Aktion 1 − c + c × (1,5 + Stärke) wert (c = Krit-Chance). Daraus folgt: +40 % Stärke bringen mehr als +20 % Wahrnehmung, sobald die Krit-Chance über 25 % + Stärke/2 liegt. Wer selten kritisch trifft, braucht zuerst Wahrnehmung; wer im Team fast immer kritisch trifft, braucht Stärke. Der Potential-Guide im CC-Simulator rechnet das für jeden Charakter vor.",
+      toggle: "Farben in den Skill-Texten anzeigen", legend: "Beispiele in den Texten:" },
+    en: { tab: "Formula", h: "The game's formula",
+      intro: "This is how the game computes the value of every action – serve, receive, set, attack, block and save. Rebuilt in the CC simulator and checked against server captures (Club Contest). Each colour stands for one part of the formula. You see the same colours in the skill texts of players, memories, coaches and bonds, so you can tell at a glance where a skill works in the calculation.",
+      eq: ["Value", "Base stat", "Skill %", "Extra power", "Crit", "Technique", "Counter, specialty"], critLine: "Crit only on a critical action: × (1.5 + crit power). Whether it is critical depends on the crit chance.",
+      cats: {
+        stat: ["Base stat", "The stat the action uses: Power Attack, Quick Attack, Set, Serve, Block, Receive or Save. It is built like this: (base value × (1 + base %) + flat values) × (1 + percent buffs in the match). Base % comes e.g. from potentials (+35 % as a main stat), flat values from memories and potential slot I (+300). Percent buffs in the match come from skills (\"+13 % Power Attack\") and from Team Morale Awakening. \"Basic Stats\" means all seven at once.", "Power ATK, Receive stat, Basic Stats"],
+        pow: ["Skill power and extra power", "A skill says with how many percent of its base stat the action is performed, e.g. \"Power Spike with 300 % of Power Attack\". Extra power is added on top: \"power increases by 20 % of Power Attack\" works like 20 percentage points more skill power.", "power"],
+        chc: ["Crit chance", "Chance decides whether an action is critical: attack, serve and set with Awareness, receive, block and save with Reflex, at most 100 %. Some skills make an action surely critical (\"always performs exceptionally\"). A critical receive is PERFECT.", "Awareness, Reflex, Critical, PERFECT"],
+        crt: ["Crit power", "A critical action counts × (1.5 + Strength) in attack or × (1.5 + Spirit) in defence. So 70 % Strength means × 2.2.", "Strength, Spirit"],
+        tec: ["Technique", "Then × (1 + ATK Technique) in attack or × (1 + DEF Technique) in defence – on every action, critical or not. 20 % Technique means × 1.2.", "ATK Technique, DEF Technique"],
+        res: ["Morale, stamina, cooldown", "Not directly in the formula, but they decide when a skill works: the cooldown counts net crossings until the next use, skills cost stamina (low stamina weakens the stats), and full Team Morale starts Team Morale Awakening with percent buffs.", "Team Morale, Stamina, cooldown"] },
+      more: ["Other factors", "Every action counts × 2 at the end (that is how the server counts). If your lineup's specialty counters the opponent's, the counter bonus is added; skills of your specialty get the specialty bonus. In a block with several players, every player who jumps along blocks with the first blocker's skill % and his own stats."],
+      exH: "Worked example", ex: "Power Attack 5,000, skill 300 %, extra power +20 % → 5,000 × 3.2 = 16,000. Not critical: × 1.2 (20 % ATK Technique) = 19,200. Critical with 70 % Strength: 16,000 × 2.2 × 1.2 = 42,240. With 60 % Awareness the attack is critical 6 times out of 10, so on average 0.4 × 19,200 + 0.6 × 42,240 = 33,024 – before × 2, counter and specialty.",
+      cmpH: "What brings more: Strength or Awareness?", cmp: "On average an action is worth 1 − c + c × (1.5 + Strength) (c = crit chance). It follows: +40 % Strength beat +20 % Awareness once the crit chance is above 25 % + Strength/2. Who rarely crits needs Awareness first; who crits almost every time in the team needs Strength. The potential guide of the CC simulator works this out for every character.",
+      toggle: "Show colours in the skill texts", legend: "Examples in the texts:" },
+    es: { tab: "Fórmula", h: "La fórmula del juego",
+      intro: "Así calcula el juego el valor de cada acción: saque, recepción, colocación, ataque, bloqueo y salvada. Reconstruida en el simulador CC y comprobada con capturas del servidor (Club Contest). Cada color es una parte de la fórmula. Los mismos colores aparecen en los textos de habilidades de jugadores, memorias, entrenadores y vínculos, para ver enseguida dónde actúa una habilidad.",
+      eq: ["Valor", "Atributo", "% de habilidad", "Poder extra", "Crítico", "Técnica", "Contra, especialidad"], critLine: "Crítico solo en una acción crítica: × (1,5 + fuerza del crítico). La probabilidad de crítico decide si lo es.",
+      cats: {
+        stat: ["Atributo", "El atributo que usa la acción: ataque poderoso, ataque rápido, colocación, saque, bloqueo, recepción o salvada. Se forma así: (valor base × (1 + % base) + valores fijos) × (1 + bonificaciones % del partido). El % base viene p. ej. de los potenciales (+35 % como atributo principal), los valores fijos de memorias y del espacio I (+300). Las bonificaciones % vienen de habilidades y del Despertar de la moral del equipo.", "ataque poderoso, atributo Recepción, atributos básicos"],
+        pow: ["Poder de habilidad y poder extra", "Una habilidad indica con qué porcentaje de su atributo se ejecuta la acción, p. ej. «remate poderoso con un poder equivalente al 300 % del atributo Ataque poderoso». El poder extra se suma: «el poder aumenta en un 20 % del atributo» equivale a 20 puntos más de poder de habilidad.", "poder"],
+        chc: ["Probabilidad de crítico", "El azar decide si una acción es crítica: ataque, saque y colocación con percepción; recepción, bloqueo y salvada con reflejos, como máximo 100 %. Algunas habilidades hacen una acción crítica segura. Una recepción crítica es PERFECTA.", "percepción, reflejos, crítico, PERFECTA"],
+        crt: ["Fuerza del crítico", "Una acción crítica cuenta × (1,5 + fuerza) en ataque o × (1,5 + espíritu) en defensa. 70 % de fuerza significa × 2,2.", "fuerza, espíritu"],
+        tec: ["Técnica", "Después × (1 + técnica ofensiva) en ataque o × (1 + técnica defensiva) en defensa, en cada acción, crítica o no. 20 % de técnica significa × 1,2.", "técnica ofensiva, técnica defensiva"],
+        res: ["Moral, resistencia, recarga", "No están directamente en la fórmula, pero deciden cuándo actúa una habilidad: la recarga cuenta cruces de red hasta el siguiente uso, las habilidades cuestan resistencia (poca resistencia debilita los atributos) y la moral llena inicia el Despertar de la moral del equipo.", "moral, resistencia, recarga"] },
+      more: ["Otros factores", "Al final cada acción cuenta × 2 (así cuenta el servidor). Si la especialidad de tu alineación contrarresta la del rival, se suma la bonificación de contra; las habilidades de tu especialidad reciben la bonificación de especialidad. En un bloqueo de varios jugadores, cada uno bloquea con el % de habilidad del primer bloqueador y sus propios atributos."],
+      exH: "Ejemplo", ex: "Ataque poderoso 5.000, habilidad 300 %, poder extra +20 % → 5.000 × 3,2 = 16.000. Sin crítico: × 1,2 (20 % de técnica ofensiva) = 19.200. Crítico con 70 % de fuerza: 16.000 × 2,2 × 1,2 = 42.240. Con 60 % de percepción, el ataque es crítico 6 de cada 10 veces: de media 0,4 × 19.200 + 0,6 × 42.240 = 33.024, antes de × 2, contra y especialidad.",
+      cmpH: "¿Qué aporta más: fuerza o percepción?", cmp: "De media una acción vale 1 − c + c × (1,5 + fuerza) (c = probabilidad de crítico). Por eso +40 % de fuerza supera a +20 % de percepción cuando la probabilidad de crítico pasa de 25 % + fuerza/2. Quien rara vez hace crítico necesita primero percepción; quien casi siempre hace crítico en el equipo necesita fuerza. La guía de potenciales del simulador CC lo calcula para cada personaje.",
+      toggle: "Mostrar colores en los textos de habilidades", legend: "Ejemplos en los textos:" },
+    fr: { tab: "Formule", h: "La formule du jeu",
+      intro: "Voici comment le jeu calcule la valeur de chaque action : service, réception, passe, attaque, contre et sauvetage. Reconstruite dans le simulateur CC et vérifiée avec des captures du serveur (Club Contest). Chaque couleur est une partie de la formule. Les mêmes couleurs apparaissent dans les textes de compétences des joueurs, souvenirs, coachs et liens : on voit tout de suite où agit une compétence.",
+      eq: ["Valeur", "Stat", "% de compétence", "Puissance en plus", "Critique", "Technique", "Contre, spécialité"], critLine: "Critique seulement sur une action critique : × (1,5 + force du critique). La chance de critique décide si elle l'est.",
+      cats: {
+        stat: ["Stat", "La stat utilisée par l'action : attaque puissante, attaque rapide, passe, service, contre, réception ou sauvetage. Elle se calcule ainsi : (valeur de base × (1 + % de base) + valeurs fixes) × (1 + bonus en % du match). Le % de base vient p. ex. des potentiels (+35 % en stat principale), les valeurs fixes des souvenirs et de l'emplacement I (+300). Les bonus en % viennent des compétences et de l'éveil du moral d'équipe.", "attaque puissante, stat de réception, stats de base"],
+        pow: ["Puissance de compétence et puissance en plus", "Une compétence indique avec quel pourcentage de sa stat l'action est effectuée, p. ex. « smash puissant avec 300 % de la stat d'attaque puissante ». La puissance en plus s'ajoute : « la puissance augmente de 20 % de la stat » vaut 20 points de puissance de compétence en plus.", "puissance"],
+        chc: ["Chance de critique", "Le hasard décide si une action est critique : attaque, service et passe avec la conscience ; réception, contre et sauvetage avec le réflexe, au maximum 100 %. Certaines compétences rendent une action critique à coup sûr. Une réception critique est PARFAITE.", "conscience, réflexe, critique, PARFAITE"],
+        crt: ["Force du critique", "Une action critique compte × (1,5 + force) en attaque ou × (1,5 + esprit) en défense. 70 % de force donne × 2,2.", "force, esprit"],
+        tec: ["Technique", "Ensuite × (1 + technique offensive) en attaque ou × (1 + technique défensive) en défense, à chaque action, critique ou non. 20 % de technique donne × 1,2.", "technique offensive, technique défensive"],
+        res: ["Moral, endurance, recharge", "Pas directement dans la formule, mais ils décident quand une compétence agit : la recharge compte les échanges au filet jusqu'à la prochaine utilisation, les compétences coûtent de l'endurance (peu d'endurance affaiblit les stats) et un moral d'équipe plein lance l'éveil du moral.", "moral d'équipe, endurance, recharge"] },
+      more: ["Autres facteurs", "À la fin, chaque action compte × 2 (c'est ainsi que compte le serveur). Si la spécialité de ta formation contre celle de l'adversaire, le bonus de contre s'ajoute ; les compétences de ta spécialité reçoivent le bonus de spécialité. Dans un contre à plusieurs, chaque joueur qui saute contre avec le % de compétence du premier contreur et ses propres stats."],
+      exH: "Exemple de calcul", ex: "Attaque puissante 5 000, compétence 300 %, puissance en plus +20 % → 5 000 × 3,2 = 16 000. Sans critique : × 1,2 (20 % de technique offensive) = 19 200. Critique avec 70 % de force : 16 000 × 2,2 × 1,2 = 42 240. Avec 60 % de conscience, l'attaque est critique 6 fois sur 10 : en moyenne 0,4 × 19 200 + 0,6 × 42 240 = 33 024, avant × 2, contre et spécialité.",
+      cmpH: "Qu'est-ce qui rapporte plus : force ou conscience ?", cmp: "En moyenne une action vaut 1 − c + c × (1,5 + force) (c = chance de critique). Donc +40 % de force battent +20 % de conscience dès que la chance de critique dépasse 25 % + force/2. Qui fait rarement des critiques a d'abord besoin de conscience ; qui fait presque toujours des critiques dans l'équipe a besoin de force. Le guide des potentiels du simulateur CC le calcule pour chaque personnage.",
+      toggle: "Afficher les couleurs dans les textes de compétences", legend: "Exemples dans les textes :" },
+    pt: { tab: "Fórmula", h: "A fórmula do jogo",
+      intro: "É assim que o jogo calcula o valor de cada ação: saque, recepção, levantamento, ataque, bloqueio e defesa. Reconstruída no simulador CC e conferida com capturas do servidor (Club Contest). Cada cor é uma parte da fórmula. As mesmas cores aparecem nos textos das habilidades de jogadores, memórias, técnicos e vínculos, para ver na hora onde uma habilidade age.",
+      eq: ["Valor", "Atributo", "% da habilidade", "Poder extra", "Crítico", "Técnica", "Contra-ataque, especialidade"], critLine: "Crítico só numa ação crítica: × (1,5 + força do crítico). A chance de crítico decide se ela é crítica.",
+      cats: {
+        stat: ["Atributo", "O atributo que a ação usa: Ataque Potente, Ataque Rápido, Levantamento, Saque, Bloqueio, Recepção ou Defesa. Ele é formado assim: (valor base × (1 + % base) + valores fixos) × (1 + bônus em % da partida). O % base vem p. ex. dos potenciais (+35 % como atributo principal), os valores fixos das memórias e do slot I (+300). Os bônus em % vêm das habilidades e do Despertar da Moral.", "Ataque Potente, atributo Recepção, atributos básicos"],
+        pow: ["Poder da habilidade e poder extra", "Uma habilidade diz com quantos por cento do atributo a ação é feita, p. ex. «Cortada Potente com 300 % do atributo Ataque Potente». O poder extra é somado: «a potência aumenta em 20 % do atributo» vale como 20 pontos a mais de poder da habilidade.", "poder, potência"],
+        chc: ["Chance de crítico", "O acaso decide se uma ação é crítica: ataque, saque e levantamento com Percepção; recepção, bloqueio e defesa com Reflexo, no máximo 100 %. Algumas habilidades tornam uma ação crítica com certeza (desempenho excepcional). Uma recepção crítica é PERFEITA.", "Percepção, Reflexo, crítico, Superior"],
+        crt: ["Força do crítico", "Uma ação crítica conta × (1,5 + Força) no ataque ou × (1,5 + Empenho) na defesa. 70 % de Força significa × 2,2.", "Força, Empenho"],
+        tec: ["Técnica", "Depois × (1 + Técnica de ATQ) no ataque ou × (1 + Técnica de DEF) na defesa, em toda ação, crítica ou não. 20 % de Técnica significa × 1,2.", "Técnica de ATQ, Técnica de DEF"],
+        res: ["Moral, vigor, recarga", "Não estão direto na fórmula, mas decidem quando uma habilidade age: a recarga conta cruzamentos de rede até o próximo uso, habilidades custam vigor (pouco vigor enfraquece os atributos) e o Moral cheio inicia o Despertar da Moral.", "Moral, vigor, recarga"] },
+      more: ["Outros fatores", "No fim, cada ação conta × 2 (é assim que o servidor conta). Se a especialidade da sua escalação vence a do adversário, entra o bônus de contra-ataque; habilidades da sua especialidade recebem o bônus de especialidade. Num bloqueio com vários jogadores, cada um que salta bloqueia com o % de habilidade do primeiro bloqueador e os próprios atributos."],
+      exH: "Exemplo de cálculo", ex: "Ataque Potente 5.000, habilidade 300 %, poder extra +20 % → 5.000 × 3,2 = 16.000. Sem crítico: × 1,2 (20 % de Técnica de ATQ) = 19.200. Crítico com 70 % de Força: 16.000 × 2,2 × 1,2 = 42.240. Com 60 % de Percepção, o ataque é crítico 6 em cada 10 vezes: em média 0,4 × 19.200 + 0,6 × 42.240 = 33.024, antes de × 2, contra-ataque e especialidade.",
+      cmpH: "O que rende mais: Força ou Percepção?", cmp: "Em média uma ação vale 1 − c + c × (1,5 + Força) (c = chance de crítico). Daí: +40 % de Força superam +20 % de Percepção quando a chance de crítico passa de 25 % + Força/2. Quem raramente faz crítico precisa primeiro de Percepção; quem quase sempre faz crítico no time precisa de Força. O guia de potenciais do simulador CC calcula isso para cada personagem.",
+      toggle: "Mostrar cores nos textos das habilidades", legend: "Exemplos nos textos:" }
+  };
+  const fxT = () => FXT[L()] || FXT.en;
+  function renderFormula() {
+    const root = $("#tab-formula"); if (!root) return;
+    const t = fxT(), q = t.eq, on = (() => { try { return localStorage.getItem("hfhwiki:fx") === "1"; } catch (e) { return false; } })();
+    const chip = (cat, txt) => `<span class="fx-chip fx-${cat}">${esc(txt)}</span>`;
+    const eq = `<div class="fx-eq"><b>${esc(q[0])}</b> = ( ${chip("stat", q[1])} × ${chip("pow", q[2])} + ${chip("pow", q[3])} ) × ${chip("crt", q[4])} × ( 1 + ${chip("tec", q[5])} ) × 2 × <span class="fx-chip fx-more">${esc(q[6])}</span></div>
+      <p class="fx-crit">${chip("crt", q[4])} ${esc(t.critLine).replace(/(\(1[,.]5 \+ )([^)]+)\)/, (m, a, b) => a + `<span class="fx fx-crt">${b}</span>)`)}</p>`;
+    const cards = ["stat", "pow", "chc", "crt", "tec", "res"].map((k) => { const [h, txt, exs] = t.cats[k];
+      return `<div class="fx-card fx-b-${k}"><h3>${chip(k, h)}</h3><p>${esc(txt)}</p><p class="hint2">${esc(t.legend)} ${exs.split(", ").map((w) => `<span class="fx fx-${k}">${esc(w)}</span>`).join(", ")}</p></div>`; }).join("");
+    root.innerHTML = `<p class="wk-intro">${esc(t.intro)}</p>
+      <label class="fx-tog"><input type="checkbox" data-fxtog ${on ? "checked" : ""}> ${esc(t.toggle)}</label>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.h)}</h2>${eq}</div>
+      <div class="fx-grid">${cards}<div class="fx-card fx-b-more"><h3><span class="fx-chip fx-more">${esc(t.more[0])}</span></h3><p>${esc(t.more[1])}</p></div></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.exH)}</h2><p>${esc(t.ex)}</p></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.cmpH)}</h2><p>${esc(t.cmp)}</p></div>`;
+  }
+
+  function labels() {
+    const t = w(), set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set("secWiki", t.wiki); set("tabWiki", t.home); set("tabSch", t.schools); set("tabBo", t.bonds); set("tabBan", t.banners); set("tabRel", t.rel); set("tabCodes", t.codes); set("tabCC", t.cc); set("tabFx", fxT().tab);
+  }
+  const AM = /^(player|memory|coach|school|bond|collection)-([a-z0-9-]+)$/;
+  let curKey = null;
+  function route() {
+    labels();
+    const h = location.hash.slice(1) || "wiki", m = AM.exec(h);
+    if (m) {
+      if (curKey !== h) { curKey = h; st = {}; }
+      renderArticle(m[1], m[2]);
+      if (HFHW.jump) { const j0 = HFHW.jump, j = j0 === "R2" || j0 === "R4" ? "res" : j0; HFHW.jump = null; setTimeout(() => { const el = document.getElementById("wk-" + j); if (el) el.scrollIntoView({ block: "start" }); }, 30); }
+      return;
+    }
+    curKey = null;
+    if (h === "wiki") renderHome(); else if (h === "schools") renderSchools(); else if (h === "bonds") renderBonds(); else if (h === "banners") renderBanners(); else if (h === "releases") renderReleases(); else if (h === "codes") renderCodes(); else if (h === "clubcontest") renderCC(); else if (h === "formula") renderFormula();
+    const sel = document.querySelector('.tab[aria-selected="true"]'); if (sel) setTitle(sel.textContent);
+  }
+  function rerenderArt() { const y = scrollY; route(); scrollTo(0, y); }
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".wk")) return;
+    const go = e.target.closest("[data-go]"); if (go) { location.hash = go.dataset.go; return; }
+    const toc = e.target.closest("[data-toc]"); if (toc) { const el = document.getElementById("wk-" + toc.dataset.toc); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    const lv = e.target.closest("[data-wlv]"); if (lv) { const [k, i] = lv.dataset.wlv.split(":"); if (k === "B") st.blv = +i; else st[k] = +i; rerenderArt(); return; }
+    const rg = e.target.closest("[data-wreg]"); if (rg) { jpReg = rg.dataset.wreg === "jp"; try { localStorage.setItem("hfhwiki:reg", jpReg ? "jp" : "gl"); } catch (e2) {} rerenderArt(); return; }
+    const ti = e.target.closest("[data-wtier]"); if (ti) { st.tier = +ti.dataset.wtier; rerenderArt(); return; }
+    const ra = e.target.closest("[data-wrar]"); if (ra) { st.rar = +ra.dataset.wrar; rerenderArt(); return; }
+    const bk = e.target.closest("[data-bk]"); if (bk) { bkind = bk.dataset.bk; renderBonds(); return; }
+    const br = e.target.closest("[data-breg]"); if (br) { breg = br.dataset.breg; byear = ""; renderBanners(); return; }
+    const rr = e.target.closest("[data-rreg]"); if (rr) { rreg = rr.dataset.rreg; renderReleases(); return; }
+    if (e.target.closest("[data-random]")) { const pool = [...CHARS.map((c) => "player-" + c.id), ...MEMS.map((m) => "memory-" + m.id), ...D.coaches.map((c) => "coach-" + c.id), ...SCHOOLS.map((s) => "school-" + slug(s)), ...D.bonds.map((b) => "bond-" + b.id)]; location.hash = pool[Math.floor(Math.random() * pool.length)]; return; }
+    if (e.target.closest("[data-wsearch]")) { const s = document.getElementById("wikiSearch"); if (s) { s.focus(); s.scrollIntoView({ block: "center" }); } return; }
+  });
+  document.addEventListener("input", (e) => {
+    if (!e.target.closest(".wk")) return;
+    if (e.target.matches("[data-wslv]")) { st.slv = +e.target.value; rerenderArt(); const r = $("#tab-article [data-wslv]"); if (r) r.focus(); return; }
+    if (e.target.matches("[data-bq]")) { bq = e.target.value; const p = e.target.selectionStart; renderBonds(); const n = $("#tab-bonds [data-bq]"); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (er) {} } }
+  });
+  document.addEventListener("change", (e) => { if (e.target.matches("#tab-banners [data-by]")) { byear = e.target.value; renderBanners(); } if (e.target.matches("#tab-releases [data-rnew]")) { rnew = e.target.checked; renderReleases(); } });
+  // index.html setzt beim Wechsel den Tab-Namen als Titel – danach den Artikeltitel wiederherstellen
+  addEventListener("hashchange", () => { if (lastTitle && AM.test(location.hash.slice(1))) setTitle(lastTitle); });
+
+  // Menü-Gruppen (Wiki, Team, Rechner, Exercising) auf- und zuklappen; wird im Browser gemerkt
+  (function navGroups() {
+    const nav = document.getElementById("snav"); if (!nav) return;
+    let zu = {}; try { zu = JSON.parse(localStorage.getItem("hfhtools:navzu") || "{}"); } catch (e) {}
+    const groups = [...nav.querySelectorAll(".snav-sec")].map((sec) => { const tabs = []; let n = sec.nextElementSibling; while (n && !n.classList.contains("snav-sec") && n.classList.contains("tab")) { tabs.push(n); n = n.nextElementSibling; } return { sec, tabs }; });
+    const apply = () => groups.forEach(({ sec, tabs }) => { const c = !!zu[sec.id] && !tabs.some((t) => t.getAttribute("aria-selected") === "true"); sec.classList.toggle("zu", c); sec.setAttribute("aria-expanded", String(!c)); tabs.forEach((t) => t.classList.toggle("zu", c)); });
+    groups.forEach(({ sec }) => { sec.setAttribute("role", "button"); sec.tabIndex = 0; const tog = () => { zu[sec.id] = !sec.classList.contains("zu"); try { localStorage.setItem("hfhtools:navzu", JSON.stringify(zu)); } catch (e) {} if (!zu[sec.id]) delete zu[sec.id]; apply(); if (zu[sec.id] === undefined) groups.find((g) => g.sec === sec).tabs.forEach((t) => t.classList.remove("zu")); };
+      sec.addEventListener("click", tog); sec.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(); } }); });
+    apply(); addEventListener("hashchange", apply);
+  })();
+
+  const HFHW = window.HFHW = { route, render: route, jump: null, slug };
+  route();
+})();

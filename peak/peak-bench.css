@@ -1,0 +1,30 @@
+/* Peak Challenge – bench of the meta teams (12.11.2026): the lineup is the summary, a tap opens the bench */
+details.pk-bk > summary.pk-lu { list-style: none; cursor: pointer; border-radius: 8px; }
+details.pk-bk > summary.pk-lu::-webkit-details-marker { display: none; }
+details.pk-bk > summary.pk-lu::marker { content: ''; }
+details.pk-bk > summary.pk-lu:hover { background: rgba(255, 255, 255, .04); }
+details.pk-bk > summary.pk-lu:focus-visible { outline: 2px solid #5fd3e6; outline-offset: 2px; }
+.pk-bkn { flex: none; display: inline-flex; align-items: center; gap: 4px; margin-left: 2px; padding: 2px 8px; border-radius: 99px; background: rgba(255, 255, 255, .08); font: 600 12px var(--f-display); color: #d6dbe4; white-space: nowrap; }
+.pk-bkn::after { content: ''; width: 6px; height: 6px; margin-left: 2px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+details.pk-bk[open] .pk-bkn::after { transform: rotate(45deg); }
+.pk-bkp { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, .05); }
+.pk-bkr { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pk-bkr .pk-face { width: 34px; height: 40px; flex: none; }
+.pk-bkt { display: grid; min-width: 0; }
+.pk-bkt b { font: 700 12.5px var(--f-display); color: #eef2f7; }
+.pk-bkt small { font-size: 12px; color: #a9b3c2; }
+/* the six starters 3 x 2 like the court, a sub as a small face on the starter (12.11.2026) */
+.pk-lu { align-items: center; }
+.pk-six { flex: none; display: grid; grid-template-columns: repeat(3, auto); gap: 8px 8px; padding: 0 8px 6px 0; }
+.pk-row .pk-lu .pk-six .pk-face, .pk-row .pk-lu > .pk-face { flex: none; width: 42px; height: 50px; max-width: none; aspect-ratio: auto; }
+.pk-sw { position: relative; display: inline-block; line-height: 0; }
+.pk-subb { position: absolute; right: -7px; bottom: -6px; z-index: 9; display: flex; align-items: center; gap: 1px; padding: 1px 1px 1px 2px; border-radius: 6px; background: #121a24; border: 1px solid #ffc442; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+.pk-subb svg { width: 9px; height: 9px; fill: none; stroke: #ffc442; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pk-subf { display: block; width: 30px; height: 34px; overflow: hidden; border-radius: 4px; background: #2a3442; }
+.pk-subf > * { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Top Teams tabs (12.11.2026): small lock icon, labels not cut */
+.pk-best { flex-wrap: wrap; gap: 4px; }
+.pk-best .tt-wrap { flex: 1 1 auto; display: flex; align-items: center; gap: 2px; min-width: 0; }
+.pk-best .tt { flex: 1 1 auto; min-width: 0; gap: 6px; padding-left: 10px; padding-right: 10px; }
+.pk-best .tt svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pk-best .tt span { white-space: nowrap; overflow: visible; text-overflow: clip; }

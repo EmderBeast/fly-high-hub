@@ -1,0 +1,48 @@
+/* Peak Challenge – AI Coach (12.11.2026): the CC-Simulator's wizard (.ai, .ai-h, .ai-steps, .ai-sg … from its CSS) as a page
+   of its own, plus the few parts the Peak coach has in addition. */
+.app[data-tab="pk-coach"] .grid.pk-aigrid { grid-template-columns: minmax(0, 1fr); }
+.app[data-tab="pk-coach"] #side { position: static; top: auto; max-height: none; min-height: 0; contain: none; overflow: visible; width: 100%; max-width: 980px; }
+.pk-ai .ai-f { margin-top: 6px; }
+.pk-aimode { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.pk-aimb { display: grid; gap: 4px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.pk-aimb b { font: 700 15px var(--f-display); }
+.pk-aimb small { color: var(--ink-3); font-size: 12.5px; line-height: 1.4; }
+.pk-aimb.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.pk-aimb:disabled { opacity: .6; cursor: default; }
+.pk-airow { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; }
+.pk-airow .field { min-width: 200px; }
+.pk-airow .field > .chips { margin-top: 4px; }
+.pk-aifield { display: grid; gap: 6px; }
+.pk-aift { padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow-x: auto; }
+.pk-aift .pk-pls { flex-wrap: nowrap; }
+.pk-aico { display: flex; align-items: center; gap: 10px; }
+.pk-aico .cav { width: 42px; flex: none; }
+.pk-aico small { color: var(--accent); font-weight: 700; }
+.pk-aicos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.pk-aicos .pk-aico { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.pk-aicos .pk-aico.on { border-color: var(--accent); }
+.pk-aipool { flex-wrap: wrap; gap: 4px; }
+.pk-aimems { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.pk-aimem { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); min-width: 0; }
+.pk-aimem > span:last-child { display: grid; min-width: 0; }
+.pk-aimem b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-aimem small { color: var(--ink-3); font-size: 11.5px; }
+.pk-aimi { flex: none; width: 34px; height: 46px; border-radius: 6px; overflow: hidden; background: #22222c; }
+.pk-aimi img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pk-aimem.r-sp .pk-aimi { box-shadow: 0 0 0 2px #e0a020; }
+.pk-aimem.r-ur .pk-aimi { box-shadow: 0 0 0 2px #d0453f; }
+.pk-aimem.r-ssr .pk-aimi { box-shadow: 0 0 0 2px #8a4fd1; }
+.pk-aisets { display: flex; flex-wrap: wrap; gap: 6px; }
+.pk-aiset { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px 4px 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 12.5px; }
+.pk-aiset img { width: 22px; height: 22px; }
+.pk-aiset i { font-style: normal; color: var(--ink-3); }
+.pk-aisub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pk-airun { display: grid; gap: 6px; }
+.pk-airun .progress { height: 8px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
+.pk-airun .progress i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+.pk-aitiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.pk-ai .ai-sg .imp-gain small { display: block; }
+.pk-ai .ai-cats { display: grid; gap: 6px; }
+.pk-ai .pk-pls .pk-hd, .pk-ai .ai-p .pk-hd { width: 40px; height: 40px; }
+.pk-ai .pk-pls { display: flex; gap: 4px; align-items: center; }
+.pk-ai .ai-p .pk-hd { display: inline-block; vertical-align: middle; }

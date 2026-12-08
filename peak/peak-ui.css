@@ -1,0 +1,107 @@
+/* Peak Challenge – the CC-Simulator look (12.11.2026): team cards, game bar, windows, advanced mode. Loaded after the page's own CSS. */
+
+/* ---- 12.11.2026: more of the CC-Simulator ---- */
+/* server switch = the CC's team tabs */
+.pk-pool { margin: 0; }
+.pk-pool .tt { flex: 1 1 0; min-height: 46px; }
+.pk-pool .tt svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.pk-pool .tt span { max-width: none; }
+.pk-tsub { font: 500 12.5px var(--f-body, inherit); opacity: .7; }
+.pk-tcnt { font: 700 12px/18px var(--f-mono); font-style: normal; min-width: 22px; padding: 0 6px; border-radius: 99px; background: rgba(255, 255, 255, .16); }
+.tt.on .pk-tcnt { background: rgba(0, 0, 0, .1); }
+@media (max-width: 640px) { .pk-tsub { display: none; } }
+/* meta team cards: one line of faces that shrinks instead of wrapping */
+.pk-row { grid-template-columns: 26px minmax(0, 1fr) 118px; align-items: start; gap: 12px; padding: 12px 0; }
+.pk-row .pk-rk { padding-top: 10px; }
+.pk-row.top .pk-rk { color: #f5c542; }
+.pk-wr { align-content: start; padding-top: 4px; }
+.pk-wr .btn { margin-top: 6px; width: 100%; padding-left: 6px; padding-right: 6px; }
+.pk-lu { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.pk-lu .pk-face, .pk-row .pk-lu .pk-face { flex: 1 1 0; min-width: 0; max-width: 46px; width: auto; height: auto; aspect-ratio: 46 / 54; }
+.pk-lu .pk-face .posi { width: 36%; height: auto; aspect-ratio: 1; max-width: 17px; }
+.pk-lu-big .pk-face { max-width: 64px; }
+.pk-sep { flex: none; width: 1.5px; align-self: stretch; margin: 6px 3px; border-radius: 1px; background: rgba(255, 255, 255, .25); }
+.pk-co { flex: none; display: grid; place-items: center; padding: 0 6px 0 4px; }
+.pk-co .cav { width: 36px; }
+.pk-lu-big .pk-co .cav { width: 48px; }
+.pk-tags { display: flex; flex-wrap: wrap; gap: 5px 6px; margin-top: 7px; }
+.pk-tag { display: inline-flex; align-items: center; gap: 5px; min-height: 22px; padding: 1px 10px 1px 4px; border-radius: 99px; background: rgba(255, 255, 255, .08); font: 600 12px var(--f-display); color: #d6dbe4; white-space: nowrap; }
+.pk-tag .si { display: inline-grid; width: 18px; height: 18px; } .pk-tag .si img { width: 100%; height: 100%; }
+.pk-tag .tr-bolt { width: 12px; height: 12px; margin-left: 3px; }
+.pk-sub { font-size: 0; }
+.pk-sub i { font-size: 13px; }
+/* "who beats whom" with faces */
+.pk-mx { width: auto; }
+.pk-mx th { white-space: nowrap; }
+.pk-mxh { display: inline-flex; vertical-align: middle; margin: 0 8px 0 4px; }
+.pk-mxh .ls-hd { width: 24px; height: 24px; box-shadow: 0 0 0 1.5px #10161d; }
+.pk-mxh .ls-hd + .ls-hd { margin-left: -6px; }
+.pk-mx thead th .pk-mxh { display: flex; justify-content: center; margin: 4px 0 0; }
+.pk-mx td { width: 64px; }
+/* match: who plays whom */
+.pk-vs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.pk-vs-t { display: grid; gap: 4px; justify-items: start; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .04); color: inherit; font: inherit; cursor: pointer; }
+.pk-vs-t.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.pk-vs-l { font: 700 11px var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.pk-vs-n { font-size: 14px; line-height: 1.25; }
+.pk-vs-f { display: flex; padding-left: 4px; }
+.pk-vs-f .ls-hd { width: 28px; height: 28px; margin-left: -4px; box-shadow: 0 0 0 1.5px #10161d; }
+.pk-vs-x { justify-self: center; font: italic 900 18px var(--f-display); color: var(--accent); letter-spacing: .05em; }
+.pk-quick { margin: 8px 0 0; font-size: 12.5px; color: var(--ink-3); }
+.pk-quick.yes { color: var(--good); font-weight: 700; }
+.pk-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pk-tools .btn { width: 100%; padding-left: 6px; padding-right: 6px; }
+.pk-nosub .gb-grp { opacity: .55; cursor: default; }
+.bl { display: flex; align-items: center; gap: 10px; }
+.bl .bl-n { flex: 1 1 auto; min-width: 0; }
+.pk-bh { display: flex; flex: none; } .pk-bh .ls-hd { width: 26px; height: 26px; margin-left: -5px; box-shadow: 0 0 0 1.5px #10161d; }
+/* game windows: coach list, plan */
+.pk-gw { width: min(760px, calc(100vw - 24px)); }
+.pk-gw .pk-grid { margin-top: 8px; }
+.pk-coaches { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.pk-cr { display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .05); color: inherit; font: inherit; cursor: pointer; }
+.pk-cr:hover { background: rgba(255, 255, 255, .1); }
+.pk-cr.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pk-cr .cav { width: 52px; }
+.pk-crt { display: grid; gap: 2px; min-width: 0; }
+.pk-crt small { color: var(--ink-3); font-size: 12px; }
+.pk-crd { font-size: 12.5px; line-height: 1.35; color: #cfd5de; }
+.pk-plan { display: grid; gap: 8px; margin-bottom: 10px; }
+.pk-plr { display: grid; grid-template-columns: 22px 110px minmax(0, 1fr) minmax(0, 1fr) auto 34px; gap: 8px; align-items: end; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); }
+.pk-pln { font: italic 800 18px var(--f-display); color: var(--accent); align-self: center; }
+.pk-plf { display: flex; align-items: center; gap: 4px; align-self: center; } .pk-plf i { font-style: normal; color: var(--accent); }
+.pk-plf .ls-hd { width: 30px; height: 30px; }
+.pk-pldel { align-self: center; position: static; }
+.pk-lif { max-width: 160px; }
+@media (max-width: 640px) {
+  .pk-row { grid-template-columns: 22px minmax(0, 1fr); }
+  .pk-row .pk-wr { grid-column: 2; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
+  .pk-row .pk-wr .btn { grid-column: 1 / -1; }
+  .pk-plr { grid-template-columns: 22px 1fr 1fr; } .pk-plr .pk-plf, .pk-plr .pk-pldel { grid-row: 1; } .pk-plr .pk-plf { grid-column: 2; } .pk-plr .pk-pldel { grid-column: 3; justify-self: end; }
+  .pk-coaches { grid-template-columns: minmax(0, 1fr); }
+}
+
+.pk-hd .art { position: absolute; inset: 0; display: block; }
+.pk-hd .hp { transform: scale(1.9); transform-origin: 50% 12%; }
+.pk-gw .pk-cr { border-color: rgba(20, 30, 40, .14); background: rgba(20, 30, 40, .04); }
+.pk-gw .pk-cr:hover { background: rgba(20, 30, 40, .08); }
+.pk-gw .pk-crt small { color: #5d6774; }
+.pk-gw .pk-crd { color: #3d4753; }
+.pk-gw .pk-crd b { color: #0d7f86; }
+.pk-gw .pk-plr { background: rgba(20, 30, 40, .05); }
+.pk-gw .pk-cr.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, #fff); }
+.pk-hd .fig { display: none; }
+.pk-hd:not(:has(.hp)) .fig { display: block; }
+.pk-cav .pk-coi { font: italic 900 15px/1 var(--f-display); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); letter-spacing: .02em; }
+.pk-cav.big .pk-coi { font-size: 19px; }
+.gbar .gb-subsw { margin-right: 14px; }
+/* the advanced mode hides these like the CC-Simulator does */
+body:not(.mode-adv) #view .adv-only, body:not(.mode-adv) #pmodal .adv-only { display: none !important; }
+
+/* ---- 12.11.2026: Bugfix-Runde ---- */
+/* dunkle Schrift auf den türkisen Haupt-Knöpfen (weiß auf #46e0dc war kaum lesbar) */
+.btn.primary.btn, .btn.primary.btn span { color: #04161a; }
+/* Wechsel-Plan im AI Coach: Text und Gesichter auf einer Linie */
+p.pk-subs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+/* Namen in den Tabellen „Deine Spieler“ / „Gegner“ */
+.pk-plname { display: inline-flex; align-items: center; gap: 8px; }
