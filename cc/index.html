@@ -20676,7 +20676,7 @@ function tier2Html() {
   </div>`;
 }
 function bindTier2(side) {
-  side.querySelectorAll('[data-tl2f]').forEach(b => b.addEventListener('click', () => { TL2[b.dataset.tl2f] = b.dataset.tl2v; if (b.dataset.tl2f === 'reg') TL2.sel = null; renderSide(); }));
+  side.querySelectorAll('[data-tl2f]').forEach(b => b.addEventListener('click', () => { TL2[b.dataset.tl2f] = b.dataset.tl2v; if (b.dataset.tl2f === 'reg' && !(HFH.TIER2[TL2.reg] || []).some(x => x.id === TL2.sel)) TL2.sel = null; renderSide(); }));
   side.querySelectorAll('[data-tl2c]').forEach(b => b.addEventListener('click', () => {
     const id = +b.dataset.tl2c; TL2.sel = TL2.sel === id ? null : id; const y = b.getBoundingClientRect().top; renderSide();
     const nb = $(`#side [data-tl2c="${id}"]`); if (nb) { window.scrollBy(0, nb.getBoundingClientRect().top - y); nb.focus(); } }));
