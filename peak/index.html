@@ -14112,7 +14112,7 @@ const BOTM = HFH.peakBot ? HFH.peakBot({esc, toast: (m, s) => toast(HFH.peakTr(m
 const PCM = HFH.peakCoach ? HFH.peakCoach({D, META, S, esc, clone, ch, short, baseUp, store, INVM, ROLE_COL, toast: (m, s) => toast(m, s),
   pchip: id => pchip(id), headOf: id => headOf(id), subPair: (a, b) => subPair(a, b), coachAv: (co, c) => coachAv(co, c), coachOf: c => coachOf(c),
   ranking: () => ranking(), withCheer: t => withCheer(t), series: (A, B, n, r, s0, f) => series(A, B, n, r, s0, f), rulesNow: () => rulesNow(),
-  engineTeam: T => engineTeam(T), build: id => build(id), okChar: c => okChar(c), swapIds: (X, o, i) => swapIds(X, o, i), ratingOf: p => ratingOf(p),
+  teamRating: T => teamRating(T), engineTeam: T => engineTeam(T), build: id => build(id), okChar: c => okChar(c), swapIds: (X, o, i) => swapIds(X, o, i), ratingOf: p => ratingOf(p),
   liActive: (r, ids) => liActive(r, ids), liIds: T => liIds(T), render: () => render(), saveTeams: () => saveTeams(), go: t => go(t),
   applyInvSide: side => { if (side === 'mine') return applyInv(); const T = S[side]; if (!T) return 0; let n = 0;
     for (const k of Object.keys(T.slots)) if (T.slots[k] && INVM.owns(T.slots[k].id)) { T.slots[k] = INVM.build(T.slots[k].id); n++; }
