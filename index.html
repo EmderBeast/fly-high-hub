@@ -32,31 +32,71 @@
 <main id="main"></main>
 <script>
 const TABS = { wiki:"wiki/index.html", cc:"cc/index.html", peak:"peak/index.html" };
+// Unterseiten-Adressen: #wiki/spieler, #cc/tierlist, #peak/meta ... (Reihenfolge = Knöpfe in der linken Leiste)
+const PAGES = {
+  wiki: ["startseite","team-builder","spieler","memories","coaches","schulen","bonds","banner","release-plan","codes","club-contest","formel","tier-list","diamanten-rechner","gacha-rechner","exercising-fragen","exercising-bot","exercising-karten"],
+  cc:   ["lineup","inventar","ai-coach","potential-guide","potential-rechner","tierlist","bestes-team","regeln","speichern","neu"],
+  peak: ["meta","aufstellung","inventar","verbessern","ai-coach","tierlist","potentials","hfh-bot","regeln"]
+};
 const main = document.getElementById("main");
-const frames = {};
+const frames = {}, sub = {}, want = {};
 let cur = null;
 function store(k, v) { try { v === undefined ? (v = localStorage.getItem(k)) : localStorage.setItem(k, v); } catch (e) { v = null; } return v; }
-function show(id) {
-  if (!TABS[id]) id = "wiki";
+function navButtons(id) {
+  try {
+    const d = frames[id].contentDocument, nav = d && d.querySelector(".snav");
+    if (!nav) return [];
+    return [...nav.querySelectorAll("button")].filter(b => !b.id || /^tab/.test(b.id)).filter(b => !/ld-btn|(^| )sw( |$)|snav-tut/.test(b.className));
+  } catch (e) { return []; }
+}
+function setHash() {
+  const h = cur + (sub[cur] ? "/" + sub[cur] : "");
+  if (location.hash.slice(1) !== h) history.replaceState(null, "", "#" + h);
+}
+function hook(id) {
+  let tries = 0;
+  const t = setInterval(() => {
+    const bs = navButtons(id);
+    if (bs.length || ++tries > 80) {
+      clearInterval(t);
+      try { frames[id].contentDocument.addEventListener("click", e => {
+        const b = e.target.closest && e.target.closest("button"); if (!b) return;
+        const i = navButtons(id).indexOf(b); if (i < 0 || !PAGES[id][i]) return;
+        sub[id] = PAGES[id][i]; if (cur === id) setHash();
+      }, true); } catch (e) {}
+      if (want[id]) { const i = PAGES[id].indexOf(want[id]); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = want[id]; } want[id] = null; if (cur === id) setHash(); }
+    }
+  }, 250);
+}
+function goPage(id, page) {
+  if (!page) return;
+  const bs = navButtons(id), i = PAGES[id].indexOf(page);
+  if (bs.length) { if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = page; } }
+  else want[id] = page;
+}
+function show(id, page) {
+  if (!TABS[id]) { id = "wiki"; page = null; }
   if (!frames[id]) {
     const f = document.createElement("iframe");
     f.src = TABS[id];
     f.title = id;
-    f.addEventListener("load", () => document.querySelector(`[data-id="${id}"]`).classList.add("loaded"));
+    f.addEventListener("load", () => { document.querySelector(`[data-id="${id}"]`).classList.add("loaded"); hook(id); });
     main.appendChild(f);
     frames[id] = f;
-  }
+    if (page) want[id] = page;
+  } else goPage(id, page);
   for (const k in frames) frames[k].classList.toggle("on", k === id);
   document.querySelectorAll("[role=tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.id === id));
   cur = id;
   store("hfh3in1:tab", id);
-  if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
+  setHash();
   try { frames[id].contentWindow.focus(); } catch (e) {}
 }
+function fromHash() { const [id, page] = location.hash.slice(1).split("/"); return [id, page || null]; }
 document.querySelectorAll("[role=tab]").forEach(b => b.addEventListener("click", () => show(b.dataset.id)));
-document.getElementById("reload").addEventListener("click", () => { if (cur && frames[cur]) frames[cur].src = TABS[cur]; });
-addEventListener("hashchange", () => show(location.hash.slice(1)));
-show(location.hash.slice(1) || store("hfh3in1:tab") || "wiki");
+document.getElementById("reload").addEventListener("click", () => { if (cur && frames[cur]) { want[cur] = sub[cur] || null; frames[cur].src = TABS[cur]; } });
+addEventListener("hashchange", () => { const [id, page] = fromHash(); show(id, page); });
+{ const [id, page] = fromHash(); show(id || store("hfh3in1:tab") || "wiki", page); }
 </script>
 </body>
 </html>
