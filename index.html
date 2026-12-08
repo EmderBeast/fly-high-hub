@@ -28,6 +28,7 @@
   iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; display:none; }
   iframe.on { display:block; }
 </style>
+<link rel="stylesheet" href="chat/chat.css">
 </head>
 <body>
 <nav role="tablist">
@@ -105,5 +106,6 @@ document.getElementById("reload").addEventListener("click", () => { if (cur && f
 addEventListener("hashchange", () => { const [id, page] = fromHash(); show(id, page); });
 { const [id, page] = fromHash(); show(id || store("hfh3in1:tab") || "wiki", page); }
 </script>
+<script src="chat/chat.js" defer></script>
 </body>
 </html>
