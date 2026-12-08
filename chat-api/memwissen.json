@@ -256,6 +256,46 @@
    "title": "CC memory test: Tadashi Yamaguchi (Halloween)",
    "keys": "cc memory memories which memory best memory alternative test difference tadashi yamaguchi (halloween)",
    "text": "Which memory for Tadashi Yamaguchi (Halloween) in CC, measured in the best teams of the CC-Simulator (simulator 4.63.282; only his memory swapped, everything else the same; numbers = change of the TEAM score against the memory he wears; ± = measurement accuracy; below 0.3 % or within ± counts as equal; compared with every memory of his position, also ones a teammate already wears; Global only with Global memories).\n- JP team vs Receive: wears Serve & Serve Power Boost: Tadashi Yamaguchi (Halloween) (SP). Without any memory the team score changes ±0 %; with only its basic stats (effect off) ±0 %. Any memory will do here: even no memory is not measurably worse."
+  },
+  {
+   "kind": "cc-memtest",
+   "id": 5302,
+   "max": 6000,
+   "title": "Peak memory test: Tetsuro Kuroo (Fireworks Festival)",
+   "keys": "peak memory memories which memory best memory debuff debuffer alternative test difference tetsuro kuroo (fireworks festival)",
+   "text": "Which memory for Tetsuro Kuroo (Fireworks Festival) in the Peak Challenge, measured in the Global Peak meta teams (4.63.276), 200 matches per variant; pp = change of the win rate in percentage points against his own memory; ± = measurement accuracy (2 standard errors), a difference inside it is noise. \"With the team's debuffs\" = the meta team as it is; \"switched off\" = the same team with every debuff removed, i.e. without debuffers. Peak only (sets to 5); for CC use the CC memory test.\n- Block Boost: Kei Tsukishima (SSR) instead of his own Block & DEF Technique Boost: Tetsuro Kuroo (Fireworks Festival) (SP): with the team's debuffs ±0 pp (±1.0), with all debuffs switched off +0.1 pp (±0.8) win rate (7 teams). Within the noise in both cases: equally good.\n- Quick Attack Boost: Rintaro Suna (SSR) instead of his own Block & DEF Technique Boost: Tetsuro Kuroo (Fireworks Festival) (SP): with the team's debuffs +0.1 pp (±0.6), with all debuffs switched off +0.3 pp (±1.2) win rate (7 teams). Within the noise in both cases: equally good.\n- Block & Quick ATK Boost: Kei Tsukishima (Halloween) (SP) instead of his own Block & DEF Technique Boost: Tetsuro Kuroo (Fireworks Festival) (SP): with the team's debuffs −0.1 pp (±1.1), with all debuffs switched off +0.1 pp (±0.6) win rate (7 teams). Within the noise in both cases: equally good."
+  },
+  {
+   "kind": "cc-memtest",
+   "id": 5601,
+   "max": 6000,
+   "title": "Peak memory test: Satori Tendo (Winter Break)",
+   "keys": "peak memory memories which memory best memory debuff debuffer alternative test difference satori tendo (winter break)",
+   "text": "Which memory for Satori Tendo (Winter Break) in the Peak Challenge, measured in the Global Peak meta teams (4.63.276), 200 matches per variant; pp = change of the win rate in percentage points against his own memory; ± = measurement accuracy (2 standard errors), a difference inside it is noise. \"With the team's debuffs\" = the meta team as it is; \"switched off\" = the same team with every debuff removed, i.e. without debuffers. Peak only (sets to 5); for CC use the CC memory test.\n- Block Boost: Kei Tsukishima (SSR) instead of his own Awareness Boost: Satori Tendo (Winter Break) (SP): with the team's debuffs −0.4 pp (±0.3), with all debuffs switched off −0.1 pp (±0.3) win rate (4 teams). Worse than his own.\n- Quick Attack Boost: Rintaro Suna (SSR) instead of his own Awareness Boost: Satori Tendo (Winter Break) (SP): with the team's debuffs −0.4 pp (±0.3), with all debuffs switched off −0.1 pp (±0.3) win rate (4 teams). Worse than his own.\n- Block & DEF Technique Boost: Tetsuro Kuroo (Fireworks Festival) (SP) instead of his own Awareness Boost: Satori Tendo (Winter Break) (SP): with the team's debuffs ±0 pp (±1.1), with all debuffs switched off ±0 pp (±0.4) win rate (4 teams). Within the noise in both cases: equally good.\n- Block & Quick ATK Boost: Kei Tsukishima (Halloween) (SP) instead of his own Awareness Boost: Satori Tendo (Winter Break) (SP): with the team's debuffs ±0 pp (±0.7), with all debuffs switched off ±0 pp (±0.4) win rate (4 teams). Within the noise in both cases: equally good."
+  },
+  {
+   "kind": "cc-memtest",
+   "id": 5701,
+   "max": 6000,
+   "title": "Peak memory test: Korai Hoshiumi (Winter Sports)",
+   "keys": "peak memory memories which memory best memory debuff debuffer alternative test difference korai hoshiumi (winter sports)",
+   "text": "Which memory for Korai Hoshiumi (Winter Sports) in the Peak Challenge, measured in the Global Peak meta teams (4.63.276), 200 matches per variant; pp = change of the win rate in percentage points against his own memory; ± = measurement accuracy (2 standard errors), a difference inside it is noise. \"With the team's debuffs\" = the meta team as it is; \"switched off\" = the same team with every debuff removed, i.e. without debuffers. Peak only (sets to 5); for CC use the CC memory test.\n- Power ATK Boost: Ryunosuke Tanaka (Sakura) (SP) instead of his own ATK & DEF Boost: Korai Hoshiumi (Winter Sports) (SP): with the team's debuffs ±0 pp (±1.1), with all debuffs switched off −0.4 pp (±0.9) win rate (12 teams). Within the noise in both cases: equally good.\n- For comparison, Power ATK Boost: Ryunosuke Tanaka (Sakura) (SP) against NO memory at all: with the team's debuffs +4.7 pp (±2.4), without +3.2 pp (±1.3) (12 teams). The difference between the two is what the debuff condition is worth."
+  },
+  {
+   "kind": "cc-memtest",
+   "id": 5702,
+   "max": 6000,
+   "title": "Peak memory test: Sachiro Hirugami (Winter Sports)",
+   "keys": "peak memory memories which memory best memory debuff debuffer alternative test difference sachiro hirugami (winter sports)",
+   "text": "Which memory for Sachiro Hirugami (Winter Sports) in the Peak Challenge, measured in the Global Peak meta teams (4.63.276), 200 matches per variant; pp = change of the win rate in percentage points against his own memory; ± = measurement accuracy (2 standard errors), a difference inside it is noise. \"With the team's debuffs\" = the meta team as it is; \"switched off\" = the same team with every debuff removed, i.e. without debuffers. Peak only (sets to 5); for CC use the CC memory test.\n- Block Boost: Kei Tsukishima (SSR) instead of his own Block & Quick ATK Boost: Sachiro Hirugami (Winter Sports) (SP): with the team's debuffs −0.8 pp (±0.8), with all debuffs switched off −0.5 pp (±0.9) win rate (12 teams). Within the noise in both cases: equally good.\n- Quick Attack Boost: Rintaro Suna (SSR) instead of his own Block & Quick ATK Boost: Sachiro Hirugami (Winter Sports) (SP): with the team's debuffs −1.4 pp (±1.0), with all debuffs switched off −0.8 pp (±1.4) win rate (12 teams). Worse than his own.\n- Block & DEF Technique Boost: Tetsuro Kuroo (Fireworks Festival) (SP) instead of his own Block & Quick ATK Boost: Sachiro Hirugami (Winter Sports) (SP): with the team's debuffs +0.4 pp (±0.8), with all debuffs switched off −0.2 pp (±0.4) win rate (12 teams). Within the noise in both cases: equally good.\n- Block & Quick ATK Boost: Kei Tsukishima (Halloween) (SP) instead of his own Block & Quick ATK Boost: Sachiro Hirugami (Winter Sports) (SP): with the team's debuffs ±0 pp (±0.5), with all debuffs switched off −0.2 pp (±0.6) win rate (12 teams). Within the noise in both cases: equally good."
+  },
+  {
+   "kind": "cc-memtest",
+   "id": 5802,
+   "max": 6000,
+   "title": "Peak memory test: Lev Haiba (Term-End)",
+   "keys": "peak memory memories which memory best memory debuff debuffer alternative test difference lev haiba (term-end)",
+   "text": "Which memory for Lev Haiba (Term-End) in the Peak Challenge, measured in the Global Peak meta teams (4.63.276), 200 matches per variant; pp = change of the win rate in percentage points against his own memory; ± = measurement accuracy (2 standard errors), a difference inside it is noise. \"With the team's debuffs\" = the meta team as it is; \"switched off\" = the same team with every debuff removed, i.e. without debuffers. Peak only (sets to 5); for CC use the CC memory test.\n- Block Boost: Kei Tsukishima (SSR) instead of his own Quick ATK Boost: Lev Haiba (Term-End) (SP): with the team's debuffs −0.4 pp (±0.6), with all debuffs switched off ±0 pp (±0.6) win rate (12 teams). Within the noise in both cases: equally good.\n- Quick Attack Boost: Rintaro Suna (SSR) instead of his own Quick ATK Boost: Lev Haiba (Term-End) (SP): with the team's debuffs −0.2 pp (±0.4), with all debuffs switched off +0.1 pp (±0.6) win rate (12 teams). Within the noise in both cases: equally good.\n- Block & DEF Technique Boost: Tetsuro Kuroo (Fireworks Festival) (SP) instead of his own Quick ATK Boost: Lev Haiba (Term-End) (SP): with the team's debuffs −0.2 pp (±0.4), with all debuffs switched off −0.3 pp (±0.7) win rate (12 teams). Within the noise in both cases: equally good.\n- Block & Quick ATK Boost: Kei Tsukishima (Halloween) (SP) instead of his own Quick ATK Boost: Lev Haiba (Term-End) (SP): with the team's debuffs −0.5 pp (±0.6), with all debuffs switched off −0.3 pp (±0.5) win rate (12 teams). Within the noise in both cases: equally good."
   }
  ]
 }
