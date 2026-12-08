@@ -7,3 +7,10 @@ Wiki, CC-Simulator und Peak Challenge für Haikyu!! Fly High auf einer Seite, vo
 - Jeder Push auf `main` ist nach etwa einer Minute live.
 
 Hinweis: `wiki/_pack/img0.js` ist hier leer, die Wiki-Bilder liegen als echte Dateien in `wiki/img/`.
+
+## Chat "Frag den Bot"
+
+- Knopf oben rechts öffnet `chat/chat.js` (Fenster), das fragt die Cloudflare Pages Function `functions/api/chat.js` (`/api/chat`).
+- Gleiche KI und gleiches Wissen wie der Discord-Bot. Werkzeuge im Web: search_wiki, Diamanten- und Gacha-Rechner (keine Simulationen, keine Bilder).
+- Wissen neu bauen, wenn sich das Bot-Wissen ändert: `node tools/chat-wissen.cjs "D:\2nd Brain\hfh-discord-bot"` → schreibt `chat-api/daten.js` und `chat-api/prompt.js`, dann committen.
+- Geheimnis und Einstellungen nur in Cloudflare (Pages → Settings → Variables and Secrets): `ANTHROPIC_API_KEY` (geheim), optional `CHAT_PER_VISITOR` (15), `CHAT_PER_DAY` (300), `CHAT_MODEL`, `CHAT_EFFORT`, `CHAT_OFF=1` zum Abschalten. KV-Bindung `CHAT_KV` (Namespace `hub-chat`) für die Tageszähler. Neue Variablen wirken erst ab dem nächsten Deploy.
