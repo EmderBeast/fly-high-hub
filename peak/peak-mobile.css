@@ -1,0 +1,18 @@
+/* 08.12.2026: narrow screens (phones). Labels wrap onto a second line instead of being cut off with "…". */
+@media (max-width: 600px) {
+  .teamtabs .tt { min-width: 0; }
+  .teamtabs .tt > span, .teamtabs .tt > small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; line-height: 1.15; }
+  .pk-pool .tt { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .pk-pool .tt > svg { display: none; }
+  .pk-pool .tt > span { font-size: 13px; text-align: left; }
+  .pk-pool .tt .pk-tcnt { flex: none; }
+  .pf, .pf > span { min-width: 0; }
+  .pf { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .pf > svg { display: none; }
+  .pf b, .pf small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; hyphens: auto; line-height: 1.15; }
+}
+/* tier list: long names ("Yamamoto Sakura", "Koganegawa SpF") on two lines instead of "…", at every width */
+.tl .tl-c .tl-n { height: auto; min-height: 16px; padding: 2px 2px 1px; line-height: 1.1; white-space: normal; text-overflow: clip; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+/* a couple of pixels short: squeeze the letters a little instead of cutting the name */
+.pcard .ver { letter-spacing: -.01em; }
+@media (max-width: 380px) { .pl .nm { letter-spacing: -.03em; } }

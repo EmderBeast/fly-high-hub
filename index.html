@@ -86,7 +86,7 @@ function show(id, page) {
   if (!TABS[id]) { id = "wiki"; page = null; }
   if (!frames[id]) {
     const f = document.createElement("iframe");
-    f.src = TABS[id];
+    f.src = TABS[id] + (id === "peak" && /[?&]team=/.test(location.search) ? location.search : "");   // Team-Link aus Peak
     f.title = id;
     f.addEventListener("load", () => { document.querySelector(`[data-id="${id}"]`).classList.add("loaded"); hook(id); });
     main.appendChild(f);
