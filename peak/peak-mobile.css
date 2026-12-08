@@ -89,3 +89,4 @@ body.pk-compact .pk-row.open > .pk-ln .pk-tags { display: none; }
 .pk-why summary { cursor: pointer; color: var(--accent, #5fb3ff); font-weight: 700; }
 .pk-why p { margin: 6px 0 0; }
 .pk-whyk { display: inline-block; margin-right: 4px; }
+.tl .tl-whyp { margin: 4px 0 6px; line-height: 1.45; }

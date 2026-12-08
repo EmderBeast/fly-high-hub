@@ -15330,6 +15330,25 @@ function tlTeamWin(mode, id) {
     const b = w.querySelector('#luMine'); if (b) b.addEventListener('click', () => { S.mine = clone(t); S.mineName = `${HFH.shortName(ch(id).name)} · ${mode === 'atk' ? 'Tierlist Angriff' : 'Tierlist Verteidigung'}`; S.side = 'mine'; S.result = null; closeModal(true); saveTeams(); go('match'); toast('Team geladen', S.mineName); });
   });
 }
+// 08.12.2026 (the owner: the same explanations as in the CC-Simulator): why he stands where he stands, in plain words
+function tlWhyP(x) {
+  const de = S.lang === 'de', n = id => ch(id) ? HFH.shortName(ch(id).name) : '?', me = n(x.id), a = x.a, d = x.d, out = [];
+  const pp = v => (Math.round(v * 10) / 10).toLocaleString(de ? 'de-DE' : 'en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+  const where = (r, m) => { const slot = r.sl.kind === 'li' ? 'Libero' : r.sl.kind === 'in' ? (de ? 'als Wechselspieler' : 'as a substitute') : (de ? 'auf Position ' : 'on position ') + r.sl.s;
+    return de ? `im ${r.rank}. ${m === 'a' ? 'Angriffsteam' : 'Verteidigungsteam'} (${r.pool === 'g' ? 'Global' : 'Japan'}) ${slot}` : `in ${r.pool === 'g' ? 'Global' : 'Japan'} ${m === 'a' ? 'attack team' : 'defense'} no. ${r.rank} ${slot}`; };
+  const best = !d || (a && a.v >= d.v) ? ['a', a] : ['d', d];
+  const [m, r] = best;
+  if (!r) return '';
+  out.push(de ? `${me} zählt am meisten ${m === 'a' ? 'im Angriff' : 'in der Verteidigung'}: ${where(r, m)} ${m === 'a' ? 'gewinnt das Team' : 'hält das Team'} mit ihm ${pp(r.v)} Prozentpunkte ${m === 'a' ? 'mehr Matches' : 'mehr Angriffe'} als mit der besten freien N- oder R-Karte dort${r.nr ? ` (${n(r.nr)})` : ''}.`
+    : `${me} counts most ${m === 'a' ? 'in attack' : 'in defense'}: ${where(r, m)} the team ${m === 'a' ? 'wins' : 'holds'} ${pp(r.v)} percentage points more ${m === 'a' ? 'matches' : 'attacks'} with him than with the best free N or R card there${r.nr ? ` (${n(r.nr)})` : ''}.`);
+  out.push(r.occ === x.id ? (de ? 'Er steht in diesem Meta-Team schon so auf dem Feld.' : 'He already plays there in this meta team.') : (de ? `Gemessen wurde er dort statt ${n(r.occ)}.` : `He was measured there instead of ${n(r.occ)}.`));
+  const o = m === 'a' ? d : a;
+  if (o) out.push(de ? `${m === 'a' ? 'In der Verteidigung' : 'Im Angriff'} bringt er ${pp(o.v)} Prozentpunkte.` : `${m === 'a' ? 'In defense' : 'In attack'} he adds ${pp(o.v)} percentage points.`);
+  if (Math.max(a ? a.v : -99, d ? d.v : -99) < 2) out.push(de ? 'Das liegt im Rahmen der Messgenauigkeit (etwa ±2 Punkte): Eine freie N- oder R-Karte tut es dort fast genauso.' : 'That is within the measuring accuracy (about ±2 points): a free N or R card does almost the same there.');
+  if (!x.g) out.push(de ? 'Nur in Japan spielbar.' : 'Only playable in Japan.');
+  out.push(de ? '„Team zeigen“ öffnet das Team, in dem er gemessen wurde.' : '“Show team” opens the team he was measured in.');
+  return out.join(' ');
+}
 function tierHtml() {
   const T = HFH.PEAK_TIER;
   if (!T) return '<div class="pk-page"><div class="panel"><p class="muted">Keine Daten.</p></div></div>';
@@ -15337,7 +15356,7 @@ function tierHtml() {
   const chip = (k, v, lab) => `<button type="button" data-tlf="${k}" data-tlv="${v}" aria-pressed="${TL[k] === v}">${lab}</button>`;
   const rows = 'SABCDEF'.split('').map(t => {
     const all = list.filter(x => x.t === t), vis = all.filter(tlShow), sel = vis.find(x => x.id === TL.sel);
-    const det = sel ? `<div class="tl-det">${tlCard(sel, all.indexOf(sel) + 1, 'div')}<div><h3><span data-noi18n>${esc(ch(sel.id).name)}</span> <small><span data-noi18n>${t} #${all.indexOf(sel) + 1}</span> · <span class="num">${tlPp(sel.val)}</span>${sel.g ? '' : ' · <span>nur Japan</span>'}</small></h3>${tlWhere(sel.a, 'atk', sel.id)}${tlWhere(sel.d, 'def', sel.id)}</div></div>` : '';
+    const det = sel ? `<div class="tl-det">${tlCard(sel, all.indexOf(sel) + 1, 'div')}<div><h3><span data-noi18n>${esc(ch(sel.id).name)}</span> <small><span data-noi18n>${t} #${all.indexOf(sel) + 1}</span> · <span class="num">${tlPp(sel.val)}</span>${sel.g ? '' : ' · <span>nur Japan</span>'}</small></h3><p class="tl-whyp" data-noi18n>${esc(tlWhyP(sel))}</p>${tlWhere(sel.a, 'atk', sel.id)}${tlWhere(sel.d, 'def', sel.id)}</div></div>` : '';
     const why = `<details class="tl-why"><summary><span>Warum Rang ${t}?</span> · <span>${vis.length} ${vis.length === 1 ? 'Charakter' : 'Charaktere'}</span></summary><p>${T.why[t]}</p>`
       + (vis.length ? `<ol>${vis.map(x => `<li><b data-noi18n>${esc(ch(x.id).name)}</b> <span class="num">${tlPp(x.val)}</span>${x.g ? '' : ' <span>(nur Japan)</span>'}</li>`).join('')}</ol>` : '') + '</details>';
     return `<div class="tl-row"><div class="tl-l" style="background:${TL_COL[t]}" data-noi18n>${t}</div><div class="tl-cs">${vis.map(x => tlCard(x, all.indexOf(x) + 1)).join('')}</div></div>${det}${why}`;
