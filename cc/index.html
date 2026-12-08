@@ -6903,25 +6903,59 @@ HFH.rating = function (cfg, ctx) {
 };
 
 // ------------------------------------------------------------- bond rating
-// Deployment bonds in the team rating (client TeamCalculator.GetFetterPlayerPower, 28.11.2026): for every bond whose members
-// stand in the lineup (6 on the court + libero): floor(sum of the members' skillpowerfactor / number of members) x
-// trammel.TrammeIsStrength[bond level - 1], summed and / 10000. TrammeIsStrength: 438..1236 for 10 bonds, 62..238 for all others
-// (1264 / 1265 are not in the tables yet: like the others). A member who is missing (bond 1183 needs only 2 of 3) counts 0.
+// Deployment bonds in the team rating (client TeamCalculator.GetFetterPlayerPower + GetTeamFetterIdLevelsByPlayersAndType,
+// 28.11. / 08.12.2026): a bond counts when at least trammel.CharacterNumber of its members stand in the lineup (6 on the court
+// + libero; all members, only 1183 needs 2 of 3). Its level is the lowest card star of those members - 1. Power =
+// floor(sum of the members' skillpowerfactor / number of members) x TrammeIsStrength[level - 1], summed and / 10000; the sum
+// takes every member of the team, the bench too (a missing member counts 0). TrammeIsStrength: 438..1236 for 10 bonds,
+// 62..238 for all others (1264 / 1265 are not in the tables yet: like the others).
 HFH.BOND_STR = {big: [1001, 1019, 1026, 1031, 1104, 1131, 1171, 1185, 1233, 1242], hi: [438, 549, 714, 941, 1236], lo: [62, 86, 121, 171, 238]};
+HFH.rtLineup = team => { const D = HFH.DATA; return team && D ? [...Object.values(team.slots || {}), team.libero].filter(p => p && D.charById[p.id]) : []; };
+HFH.rtSkf = p => { const ch = HFH.DATA.charById[p.id], lvl = p.lv || 80; return HFH.rtAt((HFH.RT.skf[ch.rarity] || HFH.RT.skf.SR)[HFH.starOf(lvl, p.stars)], lvl); };
 HFH.bondRating = function (team) {
-  const D = HFH.DATA, T = HFH.RT, out = {total: 0, list: []}; if (!team || !D) return out;
-  const cfgs = [...Object.values(team.slots || {}), team.libero].filter(p => p && D.charById[p.id]), by = new Map(cfgs.map(p => [p.id, p]));
-  const has = id => by.has(id), meets = b => b.id === 1183 ? has(5402) && b.chars.filter(has).length >= 2 : b.chars.every(has);
+  const D = HFH.DATA, out = {total: 0, list: []}; if (!team || !D) return out;
+  const cfgs = HFH.rtLineup(team), by = new Map(cfgs.map(p => [p.id, p]));
+  const all = new Map(cfgs.map(p => [p.id, p])); for (const p of team.bench || []) if (p && D.charById[p.id] && !all.has(p.id)) all.set(p.id, p);
+  const need = b => b.id === 1183 ? 2 : b.chars.length;
   let sum = 0;
   for (const b of D.bonds || []) {
-    if (!meets(b)) continue;
-    const lv = Math.max(1, Math.min(5, Math.round(+((team.bondStars && team.bondStars[b.id]) || team.bondStar || 5)))), str = (HFH.BOND_STR.big.includes(b.id) ? HFH.BOND_STR.hi : HFH.BOND_STR.lo)[lv - 1];
-    const f = b.chars.reduce((a, id) => { const p = by.get(id); if (!p) return a; const ch = D.charById[id], lvl = p.lv || 80;
-      return a + HFH.rtAt((T.skf[ch.rarity] || T.skf.SR)[HFH.starOf(lvl, p.stars)], lvl); }, 0);
+    const here = b.chars.filter(id => by.has(id)); if (here.length < need(b)) continue;
+    const set = (team.bondStars && team.bondStars[b.id]) || team.bondStar;
+    const lv = Math.max(1, Math.min(5, Math.round(+set || Math.min(...here.map(id => HFH.starOf(by.get(id).lv || 80, by.get(id).stars))) - 1)));
+    const str = (HFH.BOND_STR.big.includes(b.id) ? HFH.BOND_STR.hi : HFH.BOND_STR.lo)[lv - 1];
+    const f = b.chars.reduce((a, id) => a + (all.has(id) ? HFH.rtSkf(all.get(id)) : 0), 0);
     const v = Math.floor(f / b.chars.length) * str; sum += v;
     out.list.push({id: b.id, name: b.name, lv, pts: v / 10000});
   }
   out.total = Math.floor(sum / 10000);
+  return out;
+};
+
+// School bond in the team rating (client TeamCalculator.CalcPower: fetterSchoolAttrPower + GetFetterSchoolSkillPower, 08.12.2026).
+// Active with 4 or more players of one school in the lineup (6 + libero). Its stats count on ALL 7 players: percent of the white
+// base value (trammelproperty 2xx) on the rated stats (own attack stat, Set, Serve, Receive, Block, Save), flat bonus stats
+// x propertypowerfactor; Fukurodani and Johzenji (no stats) count floor(1380 x sum of the 7 skillpowerfactors / 7) x 7 / 10000.
+// Checked on the captured Garena rooms: the rooms that were +1 077 / +1 188 / +1 518 above the formula without it come out
+// exact (1 077) or on the -43 / +43 rest the other rooms show.
+HFH.SCHOOL_RT = {Karasuno: {pct: {Quick: 1000, Power: 1000}}, 'Aoba Johsai': {pct: {Power: 1500}}, Nekoma: {pct: {Receive: 1500}},
+  'Date Kogyo': {pct: {Block: 1500}}, Shiratorizawa: {flat: {Awareness: 1000, Strength: 1000}}, Inarizaki: {flat: {AtkTech: 500, DefTech: 500}},
+  Fukurodani: {str: 1380}, Johzenji: {str: 1380}};
+HFH.schoolRating = function (team) {
+  const D = HFH.DATA, out = {total: 0, school: null}; if (!team || !D) return out;
+  const cfgs = HFH.rtLineup(team), cnt = {};
+  for (const p of cfgs) { const s = D.charById[p.id].school; if (s) cnt[s] = (cnt[s] || 0) + 1; }
+  const school = Object.keys(cnt).find(k => cnt[k] >= 4 && HFH.SCHOOL_RT[k]); if (!school) return out;
+  const R = HFH.SCHOOL_RT[school]; out.school = school;
+  let attr = 0;
+  for (const p of cfgs) {
+    const lvl = p.lv || 80, star = HFH.starOf(lvl, p.stars), base = HFH.baseStats(p.id, lvl, false, HFH.cfgStar(p)) || {};
+    const rated = [HFH.rtSpike(p.id), 'Set', 'Serve', 'Receive', 'Block', 'Save'];
+    for (const [k, x] of Object.entries(R.pct || {})) if (rated.includes(k)) attr += (base[k] || 0) * x;
+    for (const [k, x] of Object.entries(R.flat || {})) attr += x * Math.round(HFH.rtSecF(k, lvl, star) * 100);
+  }
+  let skill = 0;
+  if (R.str) { const f = cfgs.reduce((a, p) => a + HFH.rtSkf(p), 0); skill = Math.floor(R.str * f / 7) * cfgs.length; }
+  out.total = Math.floor(attr / 10000) + Math.floor(skill / 10000);
   return out;
 };
 
@@ -7303,8 +7337,15 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.282';
+HFH.VERSION = '4.63.283';
 HFH.CHANGELOG = [
+  {v: '4.63.283', date: '08.12.2026',
+    de: ['Team-Rating wie im Spiel: Der Schul-Bond (4 oder mehr Spieler einer Schule) zählt jetzt mit. Sein Bonus gilt für alle 7 Spieler der Aufstellung, z. B. Karasuno etwa +1.230, Aoba Johsai etwa +1.080, Date Kogyo etwa +1.475. Geprüft an echten Garena-Matches: Die Teams, bei denen bisher 1.000 bis 1.500 fehlten, stimmen jetzt auf ±1.',
+      'Einsatz-Bonds im Rating wie im Spiel: Die Bond-Stufe kommt aus den Sternen der Spieler (niedrigster Stern − 1), ein Bond-Mitglied auf der Bank zählt beim Wert mit, und New Iron Wall (Blazing Beach) zählt schon mit 2 der 3 Spieler.'],
+    en: ['Team Rating as in the game: the school bond (4 or more players of one school) now counts. Its bonus applies to all 7 players of the lineup, e.g. Karasuno about +1,230, Aoba Johsai about +1,080, Date Kogyo about +1,475. Checked on real Garena matches: the teams that were 1,000 to 1,500 short now match within ±1.',
+      'Deployment bonds in the rating as in the game: the bond level comes from the players\' stars (lowest star − 1), a bond member on the bench counts toward its value, and New Iron Wall (Blazing Beach) already counts with 2 of its 3 players.'],
+    pt: ['Rating do time como no jogo: o vínculo de colégio (4 ou mais jogadores de um colégio) agora conta. O bônus vale para os 7 jogadores da escalação, p. ex. Karasuno cerca de +1.230, Aoba Johsai cerca de +1.080, Date Kogyo cerca de +1.475. Conferido em partidas reais da Garena: os times que ficavam 1.000 a 1.500 abaixo agora batem com ±1.',
+      'Vínculos de escalação no rating como no jogo: o nível do vínculo vem das estrelas dos jogadores (menor estrela − 1), um membro do vínculo no banco conta para o valor, e New Iron Wall (Blazing Beach) já conta com 2 dos 3 jogadores.']},
   {v: '4.63.282', date: '06.12.2026',
     de: ['Beste Teams, JP · Block: neues Team, +7,5 % (569,5 statt 529,7 Mio. im Schnitt). Atsumu Miya (Winter Break) beginnt auf Pos 2 statt Lev Haiba (Term-End), Hirugami (Winter Sports) steht auf Pos 5, Shirabu (Blazing Beach) beginnt auf Pos 6 und geht nach Rallye 1 für Hanamaki (Blazing Beach) raus, Kuroo (Fireworks Festival) kommt schon nach Rallye 3, und der erste Punkt wird abgegeben. Gefunden hat es der Lauf für die Tierlist v2, bestätigt mit 1000 Matches. Das „?“, der Coach-, der Memory- und der Average-Vergleich sind für das neue Team neu gerechnet.',
       'Global · Block bleibt: Die Teams, die im Tierlist-Lauf mit 200 Matches bis zu 3 % besser aussahen, liegen mit 1000 Matches knapp darunter (99,8 %).'],
@@ -18756,16 +18797,16 @@ function teamRating() {
   // cheers: worked out from the cheer state like the game (HFH.cheerRating, 28.11.2026); the Rating Bonus read in the game only without owned cheers
   const co = T.coach && T.coach.id ? HFH.coachRating(T.coach) : 0, cheer = S.cheer.on === false ? 0 : (HFH.cheerEmpty(S.cheer) ? 0 : HFH.cheerRating(HFH.cheerTeam(S.cheer), T)) || +S.cheer.rb || 0;
   const bd = HFH.bondRating(T).total;   // 28.11.2026: deployment bonds like the game (HFH.bondRating)
-  return {sp, co, bd, cheer, total: sp + bd + co + cheer};
+  const sc = HFH.schoolRating(T).total;  // 08.12.2026: school bond like the game (HFH.schoolRating), exact on the captured Garena rooms
+  return {sp, co, bd, sc, cheer, total: sp + bd + sc + co + cheer};
 }
 GW.rating = {
   title: () => 'Team-Rating',
   html() {
     const r = teamRating(), pv = preview(), nb = (pv.bonds || []).length;
     const row = (k, v, sub) => `<div class="tr-row"><span>${k}${sub ? ` <small>${sub}</small>` : ''}</span><b>${v}</b></div>`;
-    return `<div class="tr-rows">${row('Startspieler', '≈ ' + fmt(r.sp), `<span data-noi18n>${starterList().length}/7</span>`)}${row('Einsatz-Bonds', fmt(r.bd), nb ? `${nb} aktiv` : '')}${row('Schul-Bond', '–', pv.school ? `<span data-noi18n>${esc(pv.school)}</span>` : '')}${row('Cheer', fmt(r.cheer), r.cheer ? '' : 'Rating Bonus fehlt')}${row('Coach-Bonus', fmt(r.co))}</div>
+    return `<div class="tr-rows">${row('Startspieler', '≈ ' + fmt(r.sp), `<span data-noi18n>${starterList().length}/7</span>`)}${row('Einsatz-Bonds', fmt(r.bd), nb ? `${nb} aktiv` : '')}${row('Schul-Bond', r.sc ? fmt(r.sc) : '–', pv.school ? `<span data-noi18n>${esc(pv.school)}</span>` : '')}${row('Cheer', fmt(r.cheer), r.cheer ? '' : 'Rating Bonus fehlt')}${row('Coach-Bonus', fmt(r.co))}</div>
       <div class="tr-row tr-sum"><span>Team-Rating</span><b>≈ ${fmt(r.total)}</b></div>
-      <p class="tr-note">Den Schul-Bond rechnet der Simulator nicht mit.</p>
       <p class="tr-tap" aria-hidden="true">Zum Schließen tippen</p>`;
   },
   bind(box) { box.querySelector('.gw-body').addEventListener('click', () => closeGW()); }

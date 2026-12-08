@@ -6781,25 +6781,59 @@ HFH.rating = function (cfg, ctx) {
 };
 
 // ------------------------------------------------------------- bond rating
-// Deployment bonds in the team rating (client TeamCalculator.GetFetterPlayerPower, 28.11.2026): for every bond whose members
-// stand in the lineup (6 on the court + libero): floor(sum of the members' skillpowerfactor / number of members) x
-// trammel.TrammeIsStrength[bond level - 1], summed and / 10000. TrammeIsStrength: 438..1236 for 10 bonds, 62..238 for all others
-// (1264 / 1265 are not in the tables yet: like the others). A member who is missing (bond 1183 needs only 2 of 3) counts 0.
+// Deployment bonds in the team rating (client TeamCalculator.GetFetterPlayerPower + GetTeamFetterIdLevelsByPlayersAndType,
+// 28.11. / 08.12.2026): a bond counts when at least trammel.CharacterNumber of its members stand in the lineup (6 on the court
+// + libero; all members, only 1183 needs 2 of 3). Its level is the lowest card star of those members - 1. Power =
+// floor(sum of the members' skillpowerfactor / number of members) x TrammeIsStrength[level - 1], summed and / 10000; the sum
+// takes every member of the team, the bench too (a missing member counts 0). TrammeIsStrength: 438..1236 for 10 bonds,
+// 62..238 for all others (1264 / 1265 are not in the tables yet: like the others).
 HFH.BOND_STR = {big: [1001, 1019, 1026, 1031, 1104, 1131, 1171, 1185, 1233, 1242], hi: [438, 549, 714, 941, 1236], lo: [62, 86, 121, 171, 238]};
+HFH.rtLineup = team => { const D = HFH.DATA; return team && D ? [...Object.values(team.slots || {}), team.libero].filter(p => p && D.charById[p.id]) : []; };
+HFH.rtSkf = p => { const ch = HFH.DATA.charById[p.id], lvl = p.lv || 80; return HFH.rtAt((HFH.RT.skf[ch.rarity] || HFH.RT.skf.SR)[HFH.starOf(lvl, p.stars)], lvl); };
 HFH.bondRating = function (team) {
-  const D = HFH.DATA, T = HFH.RT, out = {total: 0, list: []}; if (!team || !D) return out;
-  const cfgs = [...Object.values(team.slots || {}), team.libero].filter(p => p && D.charById[p.id]), by = new Map(cfgs.map(p => [p.id, p]));
-  const has = id => by.has(id), meets = b => b.id === 1183 ? has(5402) && b.chars.filter(has).length >= 2 : b.chars.every(has);
+  const D = HFH.DATA, out = {total: 0, list: []}; if (!team || !D) return out;
+  const cfgs = HFH.rtLineup(team), by = new Map(cfgs.map(p => [p.id, p]));
+  const all = new Map(cfgs.map(p => [p.id, p])); for (const p of team.bench || []) if (p && D.charById[p.id] && !all.has(p.id)) all.set(p.id, p);
+  const need = b => b.id === 1183 ? 2 : b.chars.length;
   let sum = 0;
   for (const b of D.bonds || []) {
-    if (!meets(b)) continue;
-    const lv = Math.max(1, Math.min(5, Math.round(+((team.bondStars && team.bondStars[b.id]) || team.bondStar || 5)))), str = (HFH.BOND_STR.big.includes(b.id) ? HFH.BOND_STR.hi : HFH.BOND_STR.lo)[lv - 1];
-    const f = b.chars.reduce((a, id) => { const p = by.get(id); if (!p) return a; const ch = D.charById[id], lvl = p.lv || 80;
-      return a + HFH.rtAt((T.skf[ch.rarity] || T.skf.SR)[HFH.starOf(lvl, p.stars)], lvl); }, 0);
+    const here = b.chars.filter(id => by.has(id)); if (here.length < need(b)) continue;
+    const set = (team.bondStars && team.bondStars[b.id]) || team.bondStar;
+    const lv = Math.max(1, Math.min(5, Math.round(+set || Math.min(...here.map(id => HFH.starOf(by.get(id).lv || 80, by.get(id).stars))) - 1)));
+    const str = (HFH.BOND_STR.big.includes(b.id) ? HFH.BOND_STR.hi : HFH.BOND_STR.lo)[lv - 1];
+    const f = b.chars.reduce((a, id) => a + (all.has(id) ? HFH.rtSkf(all.get(id)) : 0), 0);
     const v = Math.floor(f / b.chars.length) * str; sum += v;
     out.list.push({id: b.id, name: b.name, lv, pts: v / 10000});
   }
   out.total = Math.floor(sum / 10000);
+  return out;
+};
+
+// School bond in the team rating (client TeamCalculator.CalcPower: fetterSchoolAttrPower + GetFetterSchoolSkillPower, 08.12.2026).
+// Active with 4 or more players of one school in the lineup (6 + libero). Its stats count on ALL 7 players: percent of the white
+// base value (trammelproperty 2xx) on the rated stats (own attack stat, Set, Serve, Receive, Block, Save), flat bonus stats
+// x propertypowerfactor; Fukurodani and Johzenji (no stats) count floor(1380 x sum of the 7 skillpowerfactors / 7) x 7 / 10000.
+// Checked on the captured Garena rooms: the rooms that were +1 077 / +1 188 / +1 518 above the formula without it come out
+// exact (1 077) or on the -43 / +43 rest the other rooms show.
+HFH.SCHOOL_RT = {Karasuno: {pct: {Quick: 1000, Power: 1000}}, 'Aoba Johsai': {pct: {Power: 1500}}, Nekoma: {pct: {Receive: 1500}},
+  'Date Kogyo': {pct: {Block: 1500}}, Shiratorizawa: {flat: {Awareness: 1000, Strength: 1000}}, Inarizaki: {flat: {AtkTech: 500, DefTech: 500}},
+  Fukurodani: {str: 1380}, Johzenji: {str: 1380}};
+HFH.schoolRating = function (team) {
+  const D = HFH.DATA, out = {total: 0, school: null}; if (!team || !D) return out;
+  const cfgs = HFH.rtLineup(team), cnt = {};
+  for (const p of cfgs) { const s = D.charById[p.id].school; if (s) cnt[s] = (cnt[s] || 0) + 1; }
+  const school = Object.keys(cnt).find(k => cnt[k] >= 4 && HFH.SCHOOL_RT[k]); if (!school) return out;
+  const R = HFH.SCHOOL_RT[school]; out.school = school;
+  let attr = 0;
+  for (const p of cfgs) {
+    const lvl = p.lv || 80, star = HFH.starOf(lvl, p.stars), base = HFH.baseStats(p.id, lvl, false, HFH.cfgStar(p)) || {};
+    const rated = [HFH.rtSpike(p.id), 'Set', 'Serve', 'Receive', 'Block', 'Save'];
+    for (const [k, x] of Object.entries(R.pct || {})) if (rated.includes(k)) attr += (base[k] || 0) * x;
+    for (const [k, x] of Object.entries(R.flat || {})) attr += x * Math.round(HFH.rtSecF(k, lvl, star) * 100);
+  }
+  let skill = 0;
+  if (R.str) { const f = cfgs.reduce((a, p) => a + HFH.rtSkf(p), 0); skill = Math.floor(R.str * f / 7) * cfgs.length; }
+  out.total = Math.floor(attr / 10000) + Math.floor(skill / 10000);
   return out;
 };
 
@@ -14256,7 +14290,8 @@ function benchHtml(T) {
 function ratingParts(T) {
   let cards = 0; for (const p of [...Object.values(T.slots), T.libero].filter(Boolean)) { const r = ratingOf(p); if (!r) return null; cards += r.total; }
   const bonds = HFH.bondRating ? HFH.bondRating(T).total : 0, cheer = HFH.cheerRating ? HFH.cheerRating(CHEER, T) : 0, coach = HFH.coachRating(T.coach) || 0;
-  return {cards, bonds, cheer, coach, total: cards + bonds + cheer + coach};
+  const school = HFH.schoolRating ? HFH.schoolRating(T).total : 0;   // 08.12.2026: school bond like the game
+  return {cards, bonds, school, cheer, coach, total: cards + bonds + school + cheer + coach};
 }
 function teamRating(T) {
   try { const r = ratingParts(T); return r ? r.total : 0; } catch (e) { return 0; }
@@ -14460,7 +14495,7 @@ function openRating() {
   let rp = null; try { rp = ratingParts(T); } catch (e) { rp = null; }
   const part = (k, v) => `<div class="pk-rr"><span class="pk-rn"><b>${k}</b></span><b class="pk-rv"><i class="tr-bolt" aria-hidden="true"></i><span data-noi18n>${fmt(v)}</span></b></div>`;
   openWin('rate', 'Team-Rating', `<p class="pk-rtot"><i class="tr-bolt" aria-hidden="true"></i><b data-noi18n>${fmt(teamRating(T))}</b></p>
-    <div class="pk-rlist">${rows}${co ? `<div class="pk-rr">${coachAv(co, T.coach)}<span class="pk-rn"><b data-noi18n>${esc(co.name)}</b><small>Coach</small></span><b class="pk-rv"><i class="tr-bolt" aria-hidden="true"></i><span data-noi18n>${fmt(cr)}</span></b></div>` : ''}${rp ? part('Einsatz-Bonds', rp.bonds) + part('Cheers', rp.cheer) : ''}</div>
+    <div class="pk-rlist">${rows}${co ? `<div class="pk-rr">${coachAv(co, T.coach)}<span class="pk-rn"><b data-noi18n>${esc(co.name)}</b><small>Coach</small></span><b class="pk-rv"><i class="tr-bolt" aria-hidden="true"></i><span data-noi18n>${fmt(cr)}</span></b></div>` : ''}${rp ? part('Einsatz-Bonds', rp.bonds) + (rp.school ? part('Schul-Bond', rp.school) : '') + part('Cheers', rp.cheer) : ''}</div>
     <p class="hint basic">Rating wie im Spiel: Spieler, Einsatz-Bonds, Cheers (alle auf 6 Sternen, drei goldene eingesetzt) und Coach. Schneller Sieg ab 115 % des Gegner-Ratings.</p>`, null, '#sbRate');
 }
 function openSpecWin(which) {
