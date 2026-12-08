@@ -13238,11 +13238,16 @@ class PvP {
     // lineup specialties first (without an opponent), then each side counters the other's (the CC rule set: counterPct)
     const spec = t => { try { return new HFH.Sim(D, clone(t), Object.assign({}, SIDE_CC, {oppSpecialty: 'none'}), 1).specialty || 'none'; } catch (e) { return 'none'; } };
     const sa = spec(A0), sb = spec(B0);
+    // 08.12.2026: the defense is a saved lineup and cannot react to the attacker: with "auto" it keeps its default specialty (the most
+    // numerous). Only the attacker sees the opponent before kick-off and may switch to a specialty that counters it (game screens
+    // 30.10.2026). Before, the defense's "auto" also picked a counter, against the attacker's default instead of his real choice.
+    if ((!B0.specialty || B0.specialty === 'auto') && sb !== 'none') B0.specialty = sb;
     const ccA = Object.assign({}, (opts && opts.ccA) || {}, SIDE_CC, {oppSpecialty: sb});
     // 29.11.2026: the defense is the server's side. Its (auto) substitutions leave its bonds as they were at the start: Garena kept
     // the opponent's bond buffs after its substitutions (captures hfa_atsumu2 and hfa_peak2111, private server skills.substitute)
-    const ccB = Object.assign({}, (opts && opts.ccB) || {}, SIDE_CC, {oppSpecialty: sa, maxSubs: B0.autoSwitch ? 4 : 0, bondsEndOnExit: false, bondsOnEntry: false});
+    const ccB = Object.assign({}, (opts && opts.ccB) || {}, SIDE_CC, {oppSpecialty: 'none', maxSubs: B0.autoSwitch ? 4 : 0, bondsEndOnExit: false, bondsOnEntry: false});
     this.A = new HFH.Sim(D, A0, ccA, seed * 2 + 1, {log: this.logOn});
+    ccB.oppSpecialty = this.A.specialty || 'none';   // the defense is countered by (or counters) the attacker's real choice
     this.B = new HFH.Sim(D, B0, ccB, seed * 2 + 2, {log: this.logOn});
     this.A.side = 'A'; this.B.side = 'B'; this.A.other = this.B; this.B.other = this.A;
     for (const s of [this.A, this.B]) { s.firstPointDone = true; s.rotatePending = false; }
@@ -13541,7 +13546,7 @@ const EN = {
   'Vorne die Spieler mit vollem Build aus den Meta-Teams (Potentials, Erinnerung). Alle anderen spielen mit Lv 80 und maximalen Skills, ohne Potentials.': 'First the players with a full build from the meta teams (potentials, memory). All others play at Lv 80 with maximum skills, without potentials.',
   'schon im Team': 'already in the team',
   'Im CC-Simulator: Speichern → „Export / Import“ → „Kopieren“, dann hier einfügen und „Laden“ drücken. Oder den Text kopieren, um dieses Team mitzunehmen.': 'In the CC-Simulator: Save → “Export / Import” → “Copy”, then paste here and press “Load”. Or copy the text to take this team with you.',
-  'Laden': 'Load', 'Kopieren': 'Copy', 'Kopiert.': 'Copied.', 'Link kopieren': 'Copy link', 'Link kopiert. Wer ihn öffnet, hat dein Team in der Aufstellung.': 'Link copied. Whoever opens it gets your team in the lineup.', 'Team aus dem Link geladen': 'Team loaded from the link', 'Der Team-Link ist kaputt.': 'The team link is broken.', 'Text ist markiert: mit Strg+C kopieren.': 'Text is selected: copy it with Ctrl+C.', 'Team als Text': 'Team as text',
+  'Laden': 'Load', 'Kopieren': 'Copy', 'Kopiert.': 'Copied.', 'Kompakt': 'Compact', 'Du': 'You', 'Schneller Sieg möglich': 'Quick win possible', 'Schneller Sieg ab': 'Quick win from', 'Spielfelder': 'Courts', 'Spielfeld zeigen': 'Show court', 'Link kopieren': 'Copy link', 'Link kopiert. Wer ihn öffnet, hat dein Team in der Aufstellung.': 'Link copied. Whoever opens it gets your team in the lineup.', 'Team aus dem Link geladen': 'Team loaded from the link', 'Der Team-Link ist kaputt.': 'The team link is broken.', 'Text ist markiert: mit Strg+C kopieren.': 'Text is selected: copy it with Ctrl+C.', 'Team als Text': 'Team as text',
   'Die Seite tauscht nacheinander jeden deiner Startspieler und den Libero gegen jeden passenden Spieler der gleichen Position aus den Meta-Teams (gleicher Server, keine doppelten Charaktere). Jeder Tausch spielt dieselben 30 Matches pro Gegner.': 'The page swaps each of your starters and the libero, one at a time, for every fitting player of the same position from the meta teams (same server, no duplicate characters). Every swap plays the same 30 matches per opponent.',
   'Testen gegen': 'Test against', 'den gewählten Gegner': 'the chosen opponent', 'die Top 5 Verteidigungen': 'the top 5 defenses', 'Tausche testen': 'Test swaps', 'Übernehmen': 'Apply', 'Übernommen': 'Applied',
   'Noch nicht gestartet. Bei vielen Kandidaten dauert das ein bis zwei Minuten.': 'Not started yet. With many candidates this takes one to two minutes.',
@@ -13674,7 +13679,7 @@ const X = {
     'Dans le simulateur CC : Enregistrer → « Export / Import » → « Copier », puis colle ici et appuie sur « Charger ». Ou copie le texte pour emporter cette équipe.',
     'En el simulador CC: Guardar → «Export / Import» → «Copiar», luego pega aquí y pulsa «Cargar». O copia el texto para llevarte este equipo.',
     'No simulador CC: Salvar → “Export / Import” → “Copiar”, depois cole aqui e toque em “Carregar”. Ou copie o texto para levar este time.'],
-  'Load': ['Charger', 'Cargar', 'Carregar'], 'Copy': ['Copier', 'Copiar', 'Copiar'], 'Copied.': ['Copié.', 'Copiado.', 'Copiado.'], 'Copy link': ['Copier le lien', 'Copiar enlace', 'Copiar link'], 'Link copied. Whoever opens it gets your team in the lineup.': ['Lien copié. Qui l’ouvre a ton équipe dans la composition.', 'Enlace copiado. Quien lo abra tendrá tu equipo en la alineación.', 'Link copiado. Quem abrir terá seu time na escalação.'], 'Team loaded from the link': ['Équipe chargée depuis le lien', 'Equipo cargado desde el enlace', 'Time carregado do link'], 'The team link is broken.': ['Le lien d’équipe est cassé.', 'El enlace del equipo está roto.', 'O link do time está quebrado.'],
+  'Load': ['Charger', 'Cargar', 'Carregar'], 'Copy': ['Copier', 'Copiar', 'Copiar'], 'Copied.': ['Copié.', 'Copiado.', 'Copiado.'], 'Compact': ['Compact', 'Compacto', 'Compacto'], 'Quick win possible': ['Victoire rapide possible', 'Victoria rápida posible', 'Vitória rápida possível'], 'Quick win from': ['Victoire rapide dès', 'Victoria rápida desde', 'Vitória rápida a partir de'], 'Courts': ['Terrains', 'Canchas', 'Quadras'], 'Show court': ['Voir le terrain', 'Ver cancha', 'Ver quadra'], 'Copy link': ['Copier le lien', 'Copiar enlace', 'Copiar link'], 'Link copied. Whoever opens it gets your team in the lineup.': ['Lien copié. Qui l’ouvre a ton équipe dans la composition.', 'Enlace copiado. Quien lo abra tendrá tu equipo en la alineación.', 'Link copiado. Quem abrir terá seu time na escalação.'], 'Team loaded from the link': ['Équipe chargée depuis le lien', 'Equipo cargado desde el enlace', 'Time carregado do link'], 'The team link is broken.': ['Le lien d’équipe est cassé.', 'El enlace del equipo está roto.', 'O link do time está quebrado.'],
   'Text is selected: copy it with Ctrl+C.': ['Le texte est sélectionné : copie-le avec Ctrl+C.', 'El texto está seleccionado: cópialo con Ctrl+C.', 'O texto está selecionado: copie com Ctrl+C.'],
   'Team as text': ['Équipe en texte', 'Equipo como texto', 'Time como texto'],
   'The page swaps each of your starters and the libero, one at a time, for every fitting player of the same position from the meta teams (same server, no duplicate characters). Every swap plays the same 30 matches per opponent.': [
@@ -14084,7 +14089,7 @@ const S = {
   prof: 'acc', best: Object.assign({mode: 'atk', pool: 'japan', spec: 'power'}, store.get('best', {})),
   mine: null, mineName: '', opp: null, oppName: '',
   rules: Object.assign({target: 5, winBy: 1}, store.get('rules', {})),
-  runs: store.get('runs', 300), busy: false, result: null, imp: null, pick: null, adv: store.get('adv', false),
+  runs: store.get('runs', 300), compact: store.get('compact', true), busy: false, result: null, imp: null, pick: null, adv: store.get('adv', false),
   ai: {src: store.get('aiSrc', 'meta'), mode: store.get('aiMode', 'atk'), field: store.get('aiField', 'top'), effort: store.get('aiEffort', 'mid'), res: null, status: '', stop: false, taken: false}
 };
 const withCheer = t => Object.assign(clone(t), {cheer: CHEER});
@@ -14238,15 +14243,25 @@ function teamRow(c, w, k, label, btn) {
   const line = bench.length ? `<details class="pk-bk"><summary class="pk-bs" title="Bank zeigen">${body}<span class="pk-bkn"><span>Bank</span> <b data-noi18n>${bench.length}</b></span></summary>
       <div class="pk-bkp">${bench.map(x => `<div class="pk-bkr">${pchip(x.id)}<span class="pk-bkt"><b data-noi18n>${esc(short(x.id))}</b><small>${esc(x.txt)}</small></span></div>`).join('')}</div></details>`
     : `<div class="pk-bs">${body}</div>`;
+  // 08.12.2026: compact view (one row per team: faces, specialty, rating; a tap opens the court)
+  const cf = `<button type="button" class="pk-cf" aria-expanded="false" title="Spielfeld zeigen"><span class="pk-cfh">${ids.map(id => headOf(subIn[id] || id)).join('')}${c.li ? `<span class="pk-cfl">${headOf(c.li)}</span>` : ''}</span>${tags}<span class="pk-cfa" aria-hidden="true">▾</span></button>`;
   return `<div class="pk-row pk-t${k === 0 ? ' top' : ''}"><div class="pk-th"><span class="pk-rk">${k + 1}</span>
       <div class="pk-wr"><b>${pct(w)}</b><small>${label}</small><span class="pk-bar"><i style="width:${Math.round(w * 100)}%"></i></span></div>${btn}</div>
-    <div class="pk-ln">${line}${tags}</div></div>`;
+    ${cf}<div class="pk-ln">${line}${tags}</div></div>`;
+}
+// 08.12.2026: from when the meta and the tier list are and with which engine they were computed (top of the meta page)
+function standLine() {
+  const de = S.lang === 'de', d = String(META.date || ''), dd = /^\d{4}-\d\d-\d\d$/.test(d) ? d.split('-').reverse().join('.') : d, T = HFH.PEAK_TIER;
+  const meta = `${de ? 'Meta' : 'Meta'}: ${dd}${META.resEngine ? ' · Engine ' + META.resEngine : ''}`;
+  return T ? `${meta} · ${de ? 'Tierliste' : 'Tier list'}: ${T.date} · Engine ${T.ver}` : meta;
 }
 function metaHtml() {
   const rk = ranking();
   const A = rk.atk.slice(0, 6), Df = rk.def.slice(0, 6);
   const mx = `<div class="tablewrap"><table class="pk-mx"><caption>Siegquote des Angreifers in %: Angriff A1–A6 (Zeilen) gegen Verteidigung V1–V6 (Spalten)</caption><thead><tr><th></th>${Df.map((x, k) => `<th scope="col" title="${esc(META.def[x.j].names.join(', '))}">V${k + 1}<span class="pk-mxh">${[1, 2, 3].map(i => headOf(META.def[x.j].end[i])).join('')}</span></th>`).join('')}</tr></thead><tbody>${A.map((a, r) => `<tr><th scope="row" class="pk-mxr" title="${esc(META.atk[a.i].names.join(', '))}"><span class="pk-mxh">${[1, 2, 3].map(i => headOf((META.atk[a.i].start || META.atk[a.i].end)[i])).join('')}</span>A${r + 1}</th>${Df.map(d => { const w = rk.cell[a.i + ':' + d.j][2]; return `<td style="--w:${w.toFixed(2)}">${Math.round(w * 100)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
   return `<div class="pk-page">${poolBar()}
+    <div class="chips pk-view" role="group" aria-label="Ansicht"><button type="button" data-pkview="1" aria-pressed="${!!S.compact}">Kompakt</button><button type="button" data-pkview="0" aria-pressed="${!S.compact}">Spielfelder</button></div>
+    <p class="pk-stand" data-noi18n>${esc(standLine())}</p>
     <p class="hint basic adv-only">${rk.nA} Angriffsteams gegen ${rk.nD} Verteidigungen, je ${META.seeds} Matches pro Paarung (Stand ${esc(META.date)}). Die Kandidaten stammen aus der Team-Suche des CC-Simulators.</p>
     <div class="pk-two">
       <div class="panel"><h2>Stärkste Verteidigungen</h2><p class="hint basic pk-sub">Diese Aufstellungen triffst du oben in der Rangliste. Wert: Anteil der Angriffe aller Meta-Teams, die sie halten.</p>
@@ -14471,6 +14486,7 @@ function courtHtml() {
     <button class="tb gray sim" id="simBtn" data-busy>${ICON_SIM}<span>Simulieren</span></button>
     <button type="button" class="gb-start" id="sbPlay" aria-haspopup="dialog"><i class="gb-sic" aria-hidden="true"></i><span class="gb-lb">Match starten</span></button>
   </div></div>
+  ${matchStrip()}
   <div class="binfo">
     <div class="bpanel"><h3>Bonds <span class="cnt">${bonds.length}</span></h3>
       <div class="blist">${bonds.length ? bonds.map(bondRow).join('') : '<p class="muted small">Keine Bonds aktiv. Bonds zählen, wenn alle Partner in der Startaufstellung stehen.</p>'}${pv.school ? `<div><span class="badge">Schule</span> <span data-noi18n>${esc(pv.school)}</span> (4 oder mehr Spieler)</div>` : ''}</div></div>
@@ -14560,6 +14576,19 @@ function dupWarn() {
     if (dup.length) msgs.push(`${label}: ${dup.map(n => n.toLowerCase().replace(/\b\w/g, c => c.toUpperCase())).join(', ')} steht doppelt im Team.`);
   }
   return msgs.length ? `<p class="warn">${msgs.map(esc).join(' ')}</p>` : '';
+}
+// 08.12.2026: one line under the court: who counters whom, the quick win and, after "Simulieren", the result at once
+function matchStrip() {
+  if (!S.mine || !S.opp) return '';
+  let txt = '';
+  try { const po = pvOf(S.opp, 'none'), osp = po.specialty, pm = pvOf(S.mine, osp || 'none'), sp = pm.specialty;
+    const rA = teamRating(S.mine), rB = teamRating(S.opp), need = rB * HFH.PVP.quickWinRatio;
+    txt = `<span class="pk-ms-k"><span>Du</span>: ${sp ? SPEC_DE[sp] : '–'} · <span>Gegner</span>: ${osp ? SPEC_DE[osp] : '–'}</span><span class="pk-ms-c${pm.counter ? ' good' : ''}">${esc(cntTxt(sp, osp, pm))}</span>`
+      + `<span class="pk-ms-q${rA >= need ? ' good' : ''}">${rA >= need ? 'Schneller Sieg möglich' : 'Schneller Sieg ab'} <b data-noi18n>${fmt(need)}</b></span>`; } catch (e) { txt = ''; }
+  const a = S.result;
+  const res = a ? (() => { const w = a.wins / a.n, ci = Math.max(1, Math.round(196 * Math.sqrt(w * (1 - w) / a.n)));
+    return `<a class="pk-ms-r pk-${w >= .6 ? 'good' : w >= .4 ? 'mid' : 'bad'}" href="#results"><b data-noi18n>${pct(w)} ± ${ci} %</b> <span>Siegquote</span> <small data-noi18n>${(a.pf / a.n).toFixed(1)} : ${(a.pa / a.n).toFixed(1)}</small></a>`; })() : '';
+  return `<div class="pk-ms">${txt}${res}</div>`;
 }
 function resultHtml() {
   const a = S.result;
@@ -15295,6 +15324,13 @@ function init() {
   $('#navShade').addEventListener('click', closeNav);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#pmodal').innerHTML) closeModal(); });
   document.body.classList.toggle('mode-adv', !!S.adv);
+  document.body.classList.toggle('pk-compact', !!S.compact);
+  document.addEventListener('click', e => {
+    const v = e.target.closest && e.target.closest('[data-pkview]');
+    if (v) { S.compact = v.dataset.pkview === '1'; store.set('compact', S.compact); document.body.classList.toggle('pk-compact', S.compact); document.querySelectorAll('[data-pkview]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.pkview === '1') === S.compact))); return; }
+    const f = e.target.closest && e.target.closest('.pk-cf');
+    if (f) { const r = f.closest('.pk-row'), on = !r.classList.contains('open'); r.classList.toggle('open', on); f.setAttribute('aria-expanded', String(on)); }
+  });
   render();
   teamFromLink();
 }
@@ -15303,6 +15339,7 @@ init();
 </script>
 <link rel="stylesheet" href="peak-why.css"><script src="peak-why.js"></script><script src="peak-fit-data.js"></script><script src="peak-fit.js"></script><link rel="stylesheet" href="peak-up-v3.css">
 <link rel="stylesheet" href="peak-mobile.css"><script src="peak-up-v3.js"></script>
+<script src="peak-bnav.js"></script>
 <script>/* 08.12.2026: 3D view (466 KB) and the HFH-Bot zip (348 KB) load after the page is up, not before the first picture */
 (function () { var go = function () { ['peak-3d.js', 'peak-bot-data.js'].forEach(function (f) { var x = document.createElement('script'); x.src = f; x.async = true; document.head.appendChild(x); }); };
   var later = function () { setTimeout(go, 1200); }; if (document.readyState === 'complete') later(); else window.addEventListener('load', later); })();</script>
