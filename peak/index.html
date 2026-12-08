@@ -15221,7 +15221,51 @@ function tlWhere(r, mode, id) {
   return `<p class="tl-m"><b>${mode === 'atk' ? 'Angriff' : 'Verteidigung'}</b>: <span class="num">${tlPp(r.v)}</span> · `
     + `<span>${r.pool === 'g' ? 'Global' : 'Japan'} · ${mode === 'atk' ? 'Angriffsteam' : 'Verteidigung'} Nr. ${r.rank} · ${slot}</span>`
     + (r.occ !== id ? ` · <span>statt</span> ${name(r.occ)}` : ` · <span>steht dort schon im Team</span>`)
-    + (r.nr ? ` · <span>beste N/R-Karte:</span> ${name(r.nr)}` : '') + '</p>';
+    + (r.nr ? ` · <span>beste N/R-Karte:</span> ${name(r.nr)}` : '')
+    + (tlTeam(r, mode, id) ? ` <button type="button" class="btn small tl-tb" data-tlteam="${mode}" data-tlid="${id}">Team zeigen</button>` : '') + '</p>';
+}
+// 08.12.2026 (the owner: "Show team" with a window of the lineup, coach, subs): the meta team where he was measured, with him on
+// his slot (HFH.PEAK_TIER.teams = the meta indices of the measured teams per pool, from tools/peak/tier10.js)
+function tlTeam(r, mode, id) {
+  const P = HFH.PEAK_TIER.teams, idx = r && P && P[r.pool] && P[r.pool][mode === 'atk' ? 'atk' : 'def'][r.rank - 1], m = idx != null && META[mode === 'atk' ? 'atk' : 'def'][idx];
+  if (!m || !m.team) return null;
+  const t = clone(m.team); if (r.occ === id) return t;
+  const p = build(id);
+  if (r.sl.kind === 'start') { t.slots[r.sl.s] = p; for (const x of t.subs || []) if (+x.out === r.occ) x.out = id; }
+  else if (r.sl.kind === 'in') { t.bench = (t.bench || []).map(q => q && q.id === r.occ ? p : q); for (const x of t.subs || []) { if (+x.in === r.occ) x.in = id; if (+x.out === r.occ) x.out = id; } }
+  else t.libero = p;
+  for (const k of ['attackRest', 'blockLead', 'finisher']) if (+t[k] === r.occ) t[k] = id;
+  if (t.coach && +t.coach.target === r.occ) t.coach.target = id;
+  if (Array.isArray(t.opening)) t.opening = t.opening.map(x => +x === r.occ ? id : x);
+  return t;
+}
+function tlTeamWin(mode, id) {
+  const x = HFH.PEAK_TIER.list.find(e => e.id === id), r = x && x[mode === 'atk' ? 'a' : 'd'], t = tlTeam(r, mode, id); if (!t) return;
+  const nm = q => `<span data-noi18n>${esc(ch(q) ? HFH.shortName(ch(q).name) : '?')}</span>`;
+  const main = t.coach && +t.coach.target;
+  const pl = (q, cls) => { const c = q && ch(q.id); if (!c) return '<span class="lu-p empty"></span>';
+    return `<span class="lu-p${q.id === id ? ' me' : ''}${cls ? ' ' + cls : ''}" title="${esc(c.name)}"><span class="lu-h">${HFH.ART.head(c) || HFH.ART.half(c)}</span><span class="lu-n" data-noi18n>${esc(HFH.shortName(c.name))}${q.id === main ? ' ★' : ''}</span><small data-noi18n>${esc(c.pos)} · ${esc(c.rarity)}</small></span>`; };
+  const all = [...Object.values(t.slots), ...(t.bench || [])].filter(Boolean), byId = q => all.find(p => p.id === +q);
+  const subIn = new Map((t.subs || []).map(s => [+s.out, s]));
+  const endOf = q => { let s = subIn.get(q), last = q; const seen = new Set(); while (s && !seen.has(+s.in)) { seen.add(+s.in); last = +s.in; s = subIn.get(+s.in); } return last; };
+  const start = {}, end = {}; for (const s of [1, 2, 3, 4, 5, 6]) { start[s] = t.slots[s]; end[s] = t.slots[s] && byId(endOf(t.slots[s].id)); }
+  const subRow = [1, 2, 3, 4, 5, 6].some(s => start[s] && end[s] && start[s].id !== end[s].id);
+  const court = (L, lab, other) => `<div class="lu-court"><b class="lu-lab">${lab}</b><div class="lu-net">Netz</div><div class="lu-g">${[4, 3, 2, 5, 6, 1].map(s => `<div class="lu-c"><i data-noi18n>${s}</i>${pl(L[s], other && L[s] && other[s] && other[s].id !== L[s].id ? 'chg' : '')}</div>`).join('')}</div></div>`;
+  const used = new Set((t.subs || []).map(s => +s.in)), extra = (t.bench || []).filter(q => q && !used.has(q.id));
+  const subs = (t.subs || []).slice().sort((a, b) => a.afterRally - b.afterRally).map(s => `<li>${nm(+s.in)} <span>kommt für</span> ${nm(+s.out)} <span>nach Ballwechsel</span> <span data-noi18n>${s.afterRally}</span></li>`).join('');
+  const co = coachOf(t.coach);
+  const slot = r.sl.kind === 'li' ? 'Libero' : r.sl.kind === 'in' ? 'Wechselspieler' : `Position ${r.sl.s}`;
+  const html = `<div class="lu-box"><p class="hint basic"><span>${r.pool === 'g' ? 'Global' : 'Japan'} · ${mode === 'atk' ? 'Angriffsteam' : 'Verteidigung'} Nr. ${r.rank} · ${slot}</span> · <span class="num">${tlPp(r.v)}</span>${r.occ !== id ? ` · <span>statt</span> ${nm(r.occ)}` : ''}</p>
+    <div class="lu-courts">${court(start, subRow ? 'Start' : 'Ganzes Match', subRow ? end : null)}${subRow ? court(end, 'Nach den Wechseln', start) : ''}</div>
+    <div class="lu-side"><div><b>Libero</b>${t.libero ? pl(t.libero) : '–'}${t.libero && t.liberoFor && t.liberoFor !== 'off' ? `<small><span>für</span> <span data-noi18n>${esc(t.liberoFor)}</span></small>` : ''}</div>
+      <div><b>Coach</b>${co ? `<span class="lu-co">${coachAv(co, t.coach)}<span data-noi18n>${esc(co.name)}</span></span>` : '–'}</div>
+      ${extra.length ? `<div><b>Bank</b><span class="lu-bench">${extra.map(q => pl(q)).join('')}</span></div>` : ''}</div>
+    ${subs ? `<div><b>Wechsel</b><ul class="lu-subs">${subs}</ul></div>` : (mode === 'def' ? '<p class="hint basic">Die Verteidigung spielt ohne geplante Wechsel.</p>' : '')}
+    <p class="hint basic">Grün umrandet: kommt ins Spiel oder geht raus. ★ = Hauptangreifer (Coach-Ziel).</p>
+    <div class="pk-acts"><button type="button" class="btn" id="luMine">Als dein Team laden</button></div></div>`;
+  openWin('lineup', `<span data-noi18n>${esc(ch(id).name)}</span> · <span>${mode === 'atk' ? 'Angriff' : 'Verteidigung'}</span>`, html, w => {
+    const b = w.querySelector('#luMine'); if (b) b.addEventListener('click', () => { S.mine = clone(t); S.mineName = `${HFH.shortName(ch(id).name)} · ${mode === 'atk' ? 'Tierlist Angriff' : 'Tierlist Verteidigung'}`; S.side = 'mine'; S.result = null; closeModal(true); saveTeams(); go('match'); toast('Team geladen', S.mineName); });
+  });
 }
 function tierHtml() {
   const T = HFH.PEAK_TIER;
@@ -15249,6 +15293,7 @@ function tierHtml() {
 function bindTier() {
   const q = document.getElementById('tlQ'); if (q) q.addEventListener('click', () => { TL.help = !TL.help; render(); const n = document.getElementById('tlQ'); if (n) n.focus(); });
   document.querySelectorAll('[data-tlf]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.tlf, v = b.dataset.tlv; TL[k] = k === 'gl' ? v === 'true' : v; render(); }));
+  document.querySelectorAll('[data-tlteam]').forEach(b => b.addEventListener('click', () => tlTeamWin(b.dataset.tlteam, +b.dataset.tlid)));
   document.querySelectorAll('[data-tlc]').forEach(b => b.addEventListener('click', () => {
     const id = +b.dataset.tlc; TL.sel = TL.sel === id ? null : id; const y = b.getBoundingClientRect().top; render();
     const nb = document.querySelector(`[data-tlc="${id}"]`); if (nb) { window.scrollBy(0, nb.getBoundingClientRect().top - y); nb.focus(); } }));
