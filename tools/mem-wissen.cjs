@@ -75,6 +75,32 @@ for (const [id, lines] of [...per.entries()].sort((p, q) => p[0] - q[0])) {
     text: `Which memory for ${n} in CC, measured in the best teams of the CC-Simulator (simulator ${C.ver}; only his memory swapped, everything else the same; numbers = change of the TEAM score against the memory he wears; ± = measurement accuracy; below 0.3 % or within ± counts as equal; compared with every memory of his position, also ones a teammate already wears; Global only with Global memories).\n${lines.join("\n")}`,
   });
 }
+// Peak: gemessene Memory-Vergleiche mit/ohne Debuffs im Team (peak/memcond-data.js aus dem Peak-Thread), falls vorhanden
+const pfile = path.join(ROOT, "peak", "memcond-data.js");
+if (fs.existsSync(pfile)) {
+  const win = {}; new Function("window", fs.readFileSync(pfile, "utf8"))(win);
+  const P = win.PEAK_MEMCOND;
+  const pp = (x) => `${Math.abs(x[0]) < 0.05 ? "±0" : (x[0] > 0 ? "+" : "−") + Math.abs(x[0]).toFixed(1)} pp (±${Math.max(0.1, 2 * x[1]).toFixed(1)})`;
+  const sure = (x) => Math.abs(x[0]) > 2 * x[1];
+  for (const [cid, rows] of Object.entries((P && P.chars) || {})) {
+    const n = charName(cid), L = [];
+    for (const r of rows) {
+      const w = r.with, wo = r.without;
+      const v = !sure(w) && !sure(wo) ? "within the noise in both cases: equally good"
+        : sure(w) && w[0] > 0 && !(sure(wo) && wo[0] > 0) ? "only better when the team gives debuffs (debuffers in the team)"
+        : w[0] > 0 && wo[0] > 0 ? "better with and without debuffers" : "worse than his own";
+      L.push(`- ${memName(r.mem)} instead of his own ${memName(r.own)}: with the team's debuffs ${pp(w)}, with all debuffs switched off ${pp(wo)} win rate${r.teams ? ` (${r.teams} teams)` : ""}. ${v[0].toUpperCase() + v.slice(1)}.`);
+    }
+    for (const r of ((P.none || {})[cid] || [])) L.push(`- For comparison, ${memName(r.mem)} against NO memory at all: with the team's debuffs ${pp(r.with)}, without ${pp(r.without)}${r.teams ? ` (${r.teams} teams)` : ""}. The difference between the two is what the debuff condition is worth.`);
+    if (!L.length) continue;
+    chunks.push({
+      kind: "cc-memtest", id: +cid, max: 6000,
+      title: `Peak memory test: ${n}`,
+      keys: `peak memory memories which memory best memory debuff debuffer alternative test difference ${n.toLowerCase()}`,
+      text: `Which memory for ${n} in the Peak Challenge, measured in the Global Peak meta teams${P.ver ? ` (${P.ver})` : ""}${P.per ? `, ${P.per} matches per variant` : ""}; pp = change of the win rate in percentage points against his own memory; ± = measurement accuracy (2 standard errors), a difference inside it is noise. "With the team's debuffs" = the meta team as it is; "switched off" = the same team with every debuff removed, i.e. without debuffers. Peak only (sets to 5); for CC use the CC memory test.\n${L.join("\n")}`,
+    });
+  }
+}
 fs.writeFileSync(path.join(ROOT, "chat-api", "memwissen.json"), JSON.stringify({ made: new Date().toISOString().slice(0, 10), chunks }, null, 1));
 
 // in chat-api/daten.js tauschen (ohne die Bot-Daten neu zu bauen)
