@@ -14247,7 +14247,70 @@ function teamRow(c, w, k, label, btn) {
   const cf = `<button type="button" class="pk-cf" aria-expanded="false" title="Spielfeld zeigen"><span class="pk-cfh">${ids.map(id => headOf(subIn[id] || id)).join('')}${c.li ? `<span class="pk-cfl">${headOf(c.li)}</span>` : ''}</span>${tags}<span class="pk-cfa" aria-hidden="true">▾</span></button>`;
   return `<div class="pk-row pk-t${k === 0 ? ' top' : ''}"><div class="pk-th"><span class="pk-rk">${k + 1}</span>
       <div class="pk-wr"><b>${pct(w)}</b><small>${label}</small><span class="pk-bar"><i style="width:${Math.round(w * 100)}%"></i></span></div>${btn}</div>
-    ${cf}<div class="pk-ln">${line}${tags}</div></div>`;
+    ${cf}<div class="pk-ln">${line}${tags}</div>${whyBox(c)}</div>`;
+}
+// 08.12.2026 (the owner: "eine gute Beschreibung zu den Meta-Teams: warum sie gut sind, welche Spieler gute Chemie haben, warum die
+// Rotation so ist"): a box under every meta team, written from the team's data: game plan (specialty, counters), chemistry (bonds,
+// school bond, coach), the rotation (who serves first, who stands at the net, the libero, the subs) and the matchups from the meta
+// table. Who carries the team (share of the power) is measured when the box is opened: 6 matches against each of the 3 best
+// opponents of the other side, same seeds for every team.
+const SPEC_EN = {power: 'Power', quick: 'Quick', block: 'Block', receive: 'Receive'};
+const WHY = new Map();
+function whyText(c) {
+  const de = S.lang === 'de', isA = META.atk.includes(c), T = withCheer(c.team), pv = pvOf(T, 'none'), rk = ranking();
+  const nm = id => esc(short(id)), list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (de ? ' und ' : ' and ') + a[a.length - 1];
+  const out = [];
+  // game plan: the specialty and what it counters
+  const sp = pv.specialty, beats = sp && HFH.COUNTERS[sp], beatenBy = sp && Object.keys(HFH.COUNTERS).find(k => HFH.COUNTERS[k] === sp);
+  out.push(['plan', sp ? (de ? `Specialty ${SPEC_EN[sp]} (Stufe ${pv.level || '?'}): Gegen ${SPEC_EN[beats]}-Teams steigen alle Aktionen um ${(pv.counterPct || [15, 20, 25])[Math.max(0, (pv.level || 4) - (sp === 'receive' ? 5 : 4))] || 15} %. ${SPEC_EN[beatenBy]}-Teams kontern sie.${isA ? ' Als Herausforderer siehst du die Verteidigung vorher und kannst die Specialty passend wählen, wenn genug Spieler den Tag haben.' : ' Als Verteidigung behält sie ihre Specialty: Der Angreifer sieht sie vorher und kann kontern.'}`
+    : `Specialty ${SPEC_EN[sp]} (level ${pv.level || '?'}): against ${SPEC_EN[beats]} teams every action gets ${(pv.counterPct || [15, 20, 25])[Math.max(0, (pv.level || 4) - (sp === 'receive' ? 5 : 4))] || 15} % stronger. ${SPEC_EN[beatenBy]} teams counter it.${isA ? ' As the challenger you see the defense first and can pick the fitting specialty when enough players have the tag.' : ' As a defense it keeps its specialty: the attacker sees it first and can counter it.'}`)
+    : (de ? 'Keine Specialty: Sie kontert niemanden, und jeder Gegner mit Specialty kontert sie.' : 'No specialty: it counters nobody, and every opponent with a specialty counters it.')]);
+  // chemistry: bonds, school bond, coach
+  const ch2 = [];
+  for (const b of pv.bonds || []) { const bd = D.bondById && D.bondById[b.id]; const who = bd ? bd.chars.filter(x => [...Object.values(c.team.slots || {}), c.team.libero, ...(c.team.bench || [])].some(p => p && +p.id === x)).map(nm) : [];
+    ch2.push(`<b data-noi18n>${esc(b.name)}</b>${who.length ? ` (${list(who)})` : ''}`); }
+  if (ch2.length) out.push(['chem', (de ? 'Bonds aktiv: ' : 'Active bonds: ') + ch2.join(' · ') + (de ? '. Bonds zählen, wenn alle Partner in der Start-Sieben stehen, und bleiben nach Wechseln erhalten.' : '. Bonds count when all partners are in the starting seven and stay after subs.')]);
+  if (pv.school) out.push(['chem', de ? `Schul-Bond ${esc(pv.school.name || pv.school.school || pv.school)}: mindestens 4 Spieler dieser Schule in den ersten Sieben, das hebt Werte und Rating.` : `School bond ${esc(pv.school.name || pv.school.school || pv.school)}: at least 4 players of that school in the first seven, which raises stats and rating.`]);
+  const co = coachOf(c.team.coach || {id: c.coach}), tg = c.team.coach && +c.team.coach.target;
+  if (co) out.push(['chem', tg && ch(tg) ? (de ? `Coach ${esc(co.name)} stärkt gezielt ${nm(tg)}, den Hauptangreifer.` : `Coach ${esc(co.name)} boosts ${nm(tg)}, the main scorer.`) : (de ? `Coach: ${esc(co.name)}.` : `Coach: ${esc(co.name)}.`)]);
+  // rotation: positions at the start
+  const st = startIds(c), at = i => st[i - 1], front = [4, 3, 2].map(at).filter(Boolean), back = [5, 6, 1].map(at).filter(Boolean);
+  const set = st.filter(id => ch(id) && ch(id).pos === 'S'), lf = c.team.liberoFor || c.liberoFor;
+  const rot = [];
+  rot.push(isA ? (de ? `Der Herausforderer schlägt zuerst auf: ${nm(at(1))} auf Position 1 serviert den ersten Ball. Holt das Team den Aufschlag zurück, rückt ${nm(at(2))} von Position 2 nach.` : `The challenger serves first: ${nm(at(1))} on position 1 serves the first ball. When the team wins the serve back, ${nm(at(2))} moves up from position 2.`)
+    : (de ? `Die Verteidigung nimmt zuerst an. Gewinnt sie den Ballwechsel, rotiert sie und ${nm(at(2))} (Position 2) schlägt auf.` : `The defense receives first. When it wins the rally it rotates and ${nm(at(2))} (position 2) serves.`));
+  rot.push(de ? `Am Netz (4, 3, 2) stehen ${list(front.map(nm))}: Sie blocken und greifen in den ersten Ballwechseln an. Hinten (5, 6, 1) stehen ${list(back.map(nm))} für Annahme und Abwehr.` : `At the net (4, 3, 2): ${list(front.map(nm))}; they block and attack in the first rallies. At the back (5, 6, 1): ${list(back.map(nm))} for receive and defense.`);
+  rot.push(de ? 'Ein Satz geht nur bis 5 Punkte, das Team rotiert also meist nur ein paar Mal. Deshalb zählt die Startposition viel: Wer am Anfang vorne steht, greift die meisten Bälle an.' : 'A set only goes to 5 points, so the team rotates only a few times. That is why the start matters: whoever is at the net first attacks most balls.');
+  if (set.length) rot.push(de ? `Zuspieler: ${list(set.map(nm))}.` : `Setter: ${list(set.map(nm))}.`);
+  if (c.li) rot.push(lf && lf !== 'off' ? (de ? `Libero ${nm(c.li)} ersetzt hinten den ${esc(lf)}.` : `Libero ${nm(c.li)} replaces the ${esc(lf)} at the back.`) : (de ? `Libero ${nm(c.li)} spielt nicht für eine Position (Libero aus).` : `Libero ${nm(c.li)} stands in for nobody (libero off).`));
+  const subs = ((c.team.subs) || []).filter(s => s.out && s.in);
+  if (subs.length && isA) rot.push(de ? `Nach Ballwechsel ${subs[0].afterRally || 1} wechselt das Team ${subs.length}× (${subs.map(s => `${nm(+s.in)} für ${nm(+s.out)}`).join(', ')}): Die Start-Sechs ist für Aufschlag und erste Annahme da, danach kommt die eigentliche Angriffsbesetzung. Bonds der Start-Sieben bleiben dabei aktiv.`
+    : `After rally ${subs[0].afterRally || 1} the team makes ${subs.length} subs (${subs.map(s => `${nm(+s.in)} for ${nm(+s.out)}`).join(', ')}): the starting six is there for the serve and first receive, then the real attack lineup comes in. Bonds of the starting seven stay active.`);
+  if (!isA) rot.push(de ? 'Als Verteidigung spielt sie ohne geplante Wechsel: Die Sechs auf dem Feld muss den ganzen Satz halten.' : 'As a defense it plays without planned subs: the six on court must hold the whole set.');
+  out.push(['rot', rot.join(' ')]);
+  // matchups from the meta table
+  const cell = rk.cell, me = isA ? META.atk.indexOf(c) : META.def.indexOf(c);
+  const opp = (isA ? rk.def : rk.atk).slice(0, 6).map((x, k) => { const j = isA ? x.j : x.i, r = isA ? cell[me + ':' + j] : cell[j + ':' + me]; return r ? {k: k + 1, v: isA ? r[2] : 1 - r[2]} : null; }).filter(Boolean);
+  if (opp.length) { const s = opp.slice().sort((a, b) => b.v - a.v), L = isA ? 'V' : 'A';
+    out.push(['mu', de ? `Gegen die Top 6 der Gegenseite: am besten gegen ${L}${s[0].k} (${pct(s[0].v)}), am schwächsten gegen ${L}${s[s.length - 1].k} (${pct(s[s.length - 1].v)}).` : `Against the other side's top 6: best vs ${L}${s[0].k} (${pct(s[0].v)}), weakest vs ${L}${s[s.length - 1].k} (${pct(s[s.length - 1].v)}).`]); }
+  return out;
+}
+function whyBox(c) {
+  const de = S.lang === 'de', key = (META.atk.includes(c) ? 'a' : 'd') + (META.atk.includes(c) ? META.atk.indexOf(c) : META.def.indexOf(c));
+  const H = {plan: de ? 'Spielidee' : 'Game plan', chem: de ? 'Chemie' : 'Chemistry', rot: de ? 'Aufstellung und Rotation' : 'Lineup and rotation', mu: de ? 'Gegen wen' : 'Matchups'};
+  let body; try { body = whyText(c).map(([k, t]) => `<p><b class="pk-whyk">${H[k]}</b> ${t}</p>`).join(''); } catch (e) { body = ''; }
+  const w = WHY.get(key);
+  return `<details class="pk-why" data-why="${key}" data-noi18n><summary>${de ? 'Warum ist das Team stark?' : 'Why is this team strong?'}</summary>${body}<p class="pk-whyc"><b class="pk-whyk">${de ? 'Wer trägt das Team' : 'Who carries the team'}</b> <span>${w ? w : (de ? 'wird gemessen …' : 'measuring …')}</span></p></details>`;
+}
+async function whyMeasure(el) {
+  const key = el.dataset.why, isA = key[0] === 'a', c = (isA ? META.atk : META.def)[+key.slice(1)], de = S.lang === 'de'; if (!c || WHY.has(key)) return;
+  WHY.set(key, de ? 'wird gemessen …' : 'measuring …');
+  const rk = ranking(), T = withCheer(c.team), opps = (isA ? rk.def : rk.atk).slice(0, 3).map(x => withCheer((isA ? META.def[x.j] : META.atk[x.i]).team));
+  const tot = {};
+  for (const o of opps) { const a = isA ? await series(T, o, 6, rulesNow(), 1000) : await series(o, T, 6, rulesNow(), 1000); for (const [id, v] of Object.entries(isA ? a.perA : a.perB)) tot[id] = (tot[id] || 0) + (v.power || 0); }
+  const sum = Object.values(tot).reduce((a, b) => a + b, 0) || 1, top = Object.entries(tot).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const txt = top.map(([id, v]) => `${esc(short(+id))} ${Math.round(v / sum * 100)} %`).join(' · ') + (de ? ' (Anteil an der Leistung des Teams, 18 Matches gegen die Top 3)' : ' (share of the team’s power, 18 matches vs the top 3)');
+  WHY.set(key, txt); document.querySelectorAll(`[data-why="${key}"] .pk-whyc span`).forEach(s => { s.textContent = txt; });
 }
 // 08.12.2026: from when the meta and the tier list are and with which engine they were computed (top of the meta page)
 function standLine() {
@@ -15330,6 +15393,7 @@ function bind() {
   document.querySelectorAll('[data-opp]').forEach(b => b.addEventListener('click', () => { pickOpp(+b.dataset.opp); S.side = 'opp'; go('match'); toast('Gegner geladen', S.oppName); }));
   document.querySelectorAll('[data-mine]').forEach(b => b.addEventListener('click', () => { pickMine(+b.dataset.mine); S.side = 'mine'; go('match'); toast('Team geladen', S.mineName); }));
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+  document.querySelectorAll('details.pk-why').forEach(d => d.addEventListener('toggle', () => { if (d.open) whyMeasure(d); }));
   document.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => { S.side = b.dataset.side; render(); }));
   document.querySelectorAll('#court [data-kind]').forEach(b => b.addEventListener('click', () => openPicker(b.dataset.kind, +b.dataset.idx)));
   on('#sbCoach', 'click', openCoach);
