@@ -5164,6 +5164,7 @@ class Sim {
     // a skill switched off (cfg.off) has all its numbers at 0; a value or limit made from 0 / 0 must not reach the stats
     if (typeof val === 'number' && val !== val) val = 0; if (o.max !== undefined && o.max !== o.max) o = Object.assign({}, o, {max: 1});
     const stats = Array.isArray(stat) ? stat : [stat];
+    const slot = o.src || !this.slotSrc ? '' : this.slotSrc(o.from || this.curSrc);
     for (const st of stats) {
       const k = stats.length > 1 ? key + ':' + st : key;
       let b = p.buffs.find(x => x.key === k);
@@ -5178,7 +5179,7 @@ class Sim {
         if (o.dur) b.exp = Object.assign({}, o.dur);
       } else {
         b = {key: k, stat: st, val, mode: o.mode || 'pct', stacks: o.max ? Math.min(o.max, o.add || 1) : 1, max: o.max || 0, exp: o.dur && !o.own ? Object.assign({}, o.dur) : null,
-          timers: o.own && o.dur ? Array.from({length: o.max ? Math.min(o.max, o.add || 1) : 1}, () => Object.assign({}, o.dur)) : null, src: o.src || '', from: o.from || this.curSrc || null, filter: o.filter, ref: o.ref, onExpire: o.onExpire, debuff: !!o.debuff};
+          timers: o.own && o.dur ? Array.from({length: o.max ? Math.min(o.max, o.add || 1) : 1}, () => Object.assign({}, o.dur)) : null, src: o.src || slot || '', from: o.from || this.curSrc || null, filter: o.filter, ref: o.ref, onExpire: o.onExpire, debuff: !!o.debuff};
         p.buffs.push(b);
       }
     }
@@ -5204,6 +5205,8 @@ class Sim {
   removeBuff(p, key) { p.buffs = p.buffs.filter(b => b.key !== key && !b.key.startsWith(key + ':')); }
   // power bonus: +val% of `ref` stat to matching actions
   addPB(p, key, val, o) { this.addBuff(p, key, 'PB', val, Object.assign({ref: o && o.ref}, o)); }
+  // the slot a kit's player read last (kits_base.js, only with opts.slotTrack / opts.explain): the source label of a new buff
+  slotSrc(f) { if (!f || f.kind !== 'kit' || !f.p || !f.p._lastSlot) return ''; const s = f.p._lastSlot; f.p._lastSlot = ''; return s; }
   aura(def) { if (!def.from) def.from = this.curSrc || this.regSrc || null; this.auras.push(def); return def; }
   tick(kind) {
     for (const p of this.players) {
@@ -6220,16 +6223,29 @@ HFH.applyKit = function (p, sim) {
 
 // ----------------------------------------------------------------- kit API
 HFH.kitApi = function (p, sim) {
+  // which skill a buff or aura belongs to (4.63.288, the user: "bei sowas soll auch immer der skill oder wie auch immer ob bond oder
+  // resonance angegeben werden"): only for the match window and the sub lists (opts.explain / opts.slotTrack), the slots whose
+  // numbers (P) an aura reads when it is worked out, else the ones read while it was set up; a buff gets the slot of the last
+  // number its player read before it is given (its value; Sim.addBuff). The search runs without it.
+  const track = !!(sim.opts && (sim.opts.slotTrack || sim.opts.explain));
+  let pend = new Set(), live = null;
+  const inLive = (set, fn) => { const o = live; live = set; try { return fn(); } finally { live = o; } };
   const k = {
     p, sim,
-    P: (slot, i) => p.P(slot, i),
-    has: slot => p.has(slot),
+    P: (slot, i) => { if (track) { (live || pend).add(slot); p._lastSlot = slot; } return p.P(slot, i); },
+    has: slot => { const h = p.has(slot); if (h && track) (live || pend).add(slot); return h; },
     sk: slot => p.skills.find(s => s.slot === slot),
     on: (evt, fn) => sim.on(evt, fn, p),
     buff: (t, key, stat, val, o) => sim.addBuff(t, key, stat, val, o),
     self: (key, stat, val, o) => sim.addBuff(p, key, stat, val, o),
     pb: (t, key, val, o) => sim.addPB(t, key, val, o),
-    aura: (def) => sim.aura({stat: def.stat, val: def.val, mode: def.mode || 'pct', on: q => (!def.when || def.when(q)) && (!def.who || def.who(q)), bench: def.bench}),
+    aura: (def) => {
+      const a = sim.aura({stat: def.stat, val: def.val, mode: def.mode || 'pct', on: q => (!def.when || def.when(q)) && (!def.who || def.who(q)), bench: def.bench});
+      if (track) { const reg = pend, ev = new Set(); pend = new Set(); const val = a.val, on = a.on;
+        if (typeof val === 'function') a.val = q => inLive(ev, () => val(q));
+        a.on = q => inLive(ev, () => on(q));
+        Object.defineProperty(a, 'src', {get: () => [...(ev.size ? ev : reg)].join('/'), configurable: true}); }
+      return a; },
     court: () => sim.court(), all: () => sim.players, front: () => sim.frontRow(), back: () => sim.backRow(),
     onc: () => p.onCourt,
     mine: a => a.actor === p,
@@ -7173,9 +7189,16 @@ HFH.whyLabel = function (sim, b, p) {
   if (k === 'coach:basic') return {name: D ? 'Coach-Grundwerte' : 'Coach basic stats', sub: sim && sim.coach ? String(sim.coach) : ''};
   if (!f) return {name: k ? k.split(':')[0] : '?', sub: ''};
   if (f.kind === 'kit') {
-    let sk = f.skill ? f.skill.name : '', slot = f.skill ? f.skill.slot : '';
-    if (!sk) { const m = String(b.src || k).match(/(S[1-4]|R[24])/); slot = m ? m[1] : ''; const d = slot && f.p && f.p.ch.skills[slot]; sk = d && d.name ? d.name : ''; }
+    // the slot: the numbers the effect reads (b.src, kits_base.js), else the skill that ran, else the key ("suR2:Reflex")
+    const sl = String(b.src || '').match(/\b(S[1-4]|R[1-5])\b/g);
+    let sk = '', slot = '';
+    if (sl) { const u = [...new Set(sl)]; slot = u.join(' + '); const d = u.length === 1 && f.p && f.p.ch.skills[u[0]]; sk = d && d.name ? d.name : ''; }
+    else if (f.skill) { sk = f.skill.name || ''; slot = f.skill.slot || ''; }
+    if (!slot && !sk) { const m = String(b.src || k).match(/(S[1-4]|R[24])/); slot = m ? m[1] : ''; const d = slot && f.p && f.p.ch.skills[slot]; sk = d && d.name ? d.name : ''; }
     if (slot === 'BOND') return {name: 'Bond' + (sk ? ' „' + tc(sk) + '“' : ''), sub: f.p ? f.p.short : ''};
+    // a resonance step has no name of its own: say that it is one
+    if (/^R\d/.test(slot) && !sk) slot = (D ? 'Resonanz ' : 'Resonance ') + slot;
+    else if (/^R\d/.test(slot) && /\(R\d\)$/.test(sk)) sk = sk.replace(/\s*\(R\d\)$/, '');
     return {name: f.p ? f.p.name : '?', sub: [slot, sk ? tc(sk) : ''].filter(Boolean).join(' · ')};
   }
   if (f.kind === 'mem') return {name: 'Memory' + (f.p && f.p.memory ? ': ' + f.p.memory.name.split(':')[0].trim() : ''), sub: f.p && f.p !== p ? f.p.short : ''};
@@ -7345,8 +7368,12 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.286';
+HFH.VERSION = '4.63.288';
 HFH.CHANGELOG = [
+  {v: '4.63.288', date: '09.12.2026',
+    de: ['Team-Fenster, „Nach dem Wechsel“: Bei jedem Effekt, der bei den Mitspielern bleibt oder endet, steht jetzt die Quelle dabei, also Skill (S1–S4 mit Namen), Resonanz-Stufe (R2/R4), Memory, Set-Bonus oder Bond, z. B. „Shirabu BB · S3 · High-Level Coordination: Strength +25 % (alle)“. Auch im Log („Warum dieser Wert?“) steht bei Buffs ohne eigenen Skill jetzt die Stufe.'],
+    en: ['Team window, “after the sub”: every effect that stays with the teammates or ends now shows its source, i.e. skill (S1–S4 with name), resonance step (R2/R4), memory, set bonus or bond, e.g. “Shirabu BB · S3 · High-Level Coordination: Strength +25 % (everyone)”. The log (“Why this value?”) now also names the step for buffs without a skill of their own.'],
+    pt: ['Janela do time, “depois da substituição”: cada efeito que fica com os colegas ou termina agora mostra a origem, ou seja, skill (S1–S4 com nome), nível de ressonância (R2/R4), memória, bônus de set ou vínculo, p. ex. “Shirabu BB · S3 · High-Level Coordination: Strength +25 % (todos)”. O log (“Por que este valor?”) agora também mostra o nível para buffs sem skill própria.']},
   {v: '4.63.286', date: '09.12.2026',
     de: ['Shirabu (Blazing Beach) wie im Spiel: Die S3-Boni ab 600 und 1200 gesammelter Team-Moral gibt es nur, solange er auf dem Feld steht; wird er ausgewechselt, gehen sie verloren. Sein +100 % Strength ab 600 Moral (Text: R4) wirkt schon ab R2, denn die Spieltabelle hat diesen Teil in der R2-Stufe. Sein R4-Bonus (+40 % Strength und Spirit, wenn S3 das Awakening beendet) endet beim nächsten Awakening nur, wenn er dann auf dem Feld steht, wie in der Spieltabelle. Diesen R4-Bonus gibt es im Spiel schon ohne R4 (dann endet er erst mit dem Satz). Alles ist unter Regeln abschaltbar.'],
     en: ['Shirabu (Blazing Beach) as in the game: the S3 bonuses from 600 and 1200 gathered Team Morale only count while he is on the court and are lost when he is subbed out. His +100 % Strength from 600 morale (text: R4) already works from R2, because the game data put that part into the R2 step. His R4 bonus (+40 % Strength and Spirit when S3 ends the awakening) only ends at the next awakening if he is on the court then, as in the game data. In the game this R4 bonus already comes without R4 (then it only ends with the set). All can be switched back under Rules.'],
@@ -16158,7 +16185,7 @@ function subSnap(sim, skip) {
 }
 function subRun(team, cc, cut, at) {
   // at = the turn after the sub: snapshot at its start, after the rules' own turnStart handlers
-  const sim = new HFH.Sim(HFH.DATA, JSON.parse(JSON.stringify(team)), cc || {}, 1000, {}); let n = 0, snap = null;
+  const sim = new HFH.Sim(HFH.DATA, JSON.parse(JSON.stringify(team)), cc || {}, 1000, {slotTrack: true}); let n = 0, snap = null;
   sim.on('turnStart', () => { n++; if (n === at && !snap) snap = subSnap(sim, cut); });
   try { sim.run(); } catch (e) { /* a broken sim gives no info */ }
   return {snap: snap || {}, sim};
@@ -16175,7 +16202,9 @@ HFH.fitSubs = function (team, cc) {
     const mine = x => x.from && ((x.from.p && x.from.p.id === out0) || (x.from.kind === 'bond' && bondNames.includes(x.from.name)));
     const lab = x => { if (x.from && x.from.kind === 'bond') return {bond: x.from.name, name: 'Bond „' + x.from.name + '“', sub: ''};
       let l = null; try { l = HFH.whyLabel ? HFH.whyLabel(A.sim, x, null) : null; } catch (e) { l = null; }
-      return {name: x.from && x.from.p ? short(x.from.p.id) : l ? l.name : '?', sub: l ? l.sub : ''}; };
+      // the source next to the player: skill slot and name, resonance step, memory or set bonus (4.63.288)
+      const k = x.from && x.from.kind, sub = !l ? '' : k === 'kit' ? l.sub : k === 'mem' || k === 'set' ? l.name : l.sub;
+      return {name: x.from && x.from.p ? short(x.from.p.id) : l ? l.name : '?', sub}; };
     // a bond's cooldown change on a teammate who shares that bond with the player going out (only one such bond: else unclear)
     const bondOf = q => { const bs = bondIds.filter(id => HFH.DATA.bondById[id].chars.map(Number).includes(+q)); return bs.length === 1 ? HFH.DATA.bondById[bs[0]].name : null; };
     const cdItem = (x, v) => ({q: x.q, bond: bondOf(x.q), name: 'Bond „' + bondOf(x.q) + '“', sub: '', stat: 'CD', v, mode: 'cd', skill: x.name});
