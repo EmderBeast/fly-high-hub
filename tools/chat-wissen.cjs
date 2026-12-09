@@ -20,10 +20,12 @@ const OWNER = "Emder";
 
 // ---------- Daten für search_wiki und die Rechner ----------
 const H = JSON.parse(read("wissen-hub", "hub.json"));
-for (const f of ["tiertest.json", "extra.json"]) {
+for (const f of ["tiertest.json", "extra.json", "memwissen.json"]) {
   const p = path.join(root, "wissen-hub", f);
   if (fs.existsSync(p)) H.chunks = H.chunks.concat(JSON.parse(fs.readFileSync(p, "utf8")).chunks);
 }
+// gemessene Memory-Vergleiche (tools/mem-wissen.cjs), falls der Bot-Ordner sie noch nicht hat
+{ const mw = path.join(out, "memwissen.json"); if (fs.existsSync(mw) && !H.chunks.some((c) => c.kind === "cc-memtest")) H.chunks = H.chunks.concat(JSON.parse(fs.readFileSync(mw, "utf8")).chunks); }
 for (const c of H.chunks) { c.text = fixLinks(String(c.text || "")); }
 const simFile = path.join(root, "sim", "data", "hfh_data.json");
 H.simChars = fs.existsSync(simFile)
@@ -60,6 +62,8 @@ B. No header line: do NOT start with "Bot reply for Emder" or any other header (
 C. Your tools here are only search_wiki, calc_diamonds and gacha_odds. The simulator tools (simulate_cc_team, test_cc_upgrade, team_card, optimize_cc_team, build_peak_team) and pictures do not exist in this chat. When a question needs them (test a swap, own team score, optimize a team, build a Peak team, upgrade test, picture of a team), answer what you can from the knowledge and search_wiki (e.g. write out the best team from 10-beste-teams.md), then say in one sentence where on this site to do it themselves (CC simulator ${SITE}/#cc, Peak ${SITE}/#peak) or that Emder's Discord bot can run the simulation.
 D. Links to this site: use ${SITE}/#cc, ${SITE}/#peak, ${SITE}/#wiki (sub pages like ${SITE}/#wiki/spieler, ${SITE}/#cc/tierlist, ${SITE}/#peak/meta). The visitor is already on the site, so a link is rarely needed.
 E. Formatting: plain short text; **bold** and simple "- " lists are fine. No tables, no headings.
-F. Visitors may attach one screenshot; rule 15 applies to it.`;
+F. Visitors may attach one screenshot; rule 15 applies to it.
+G. WHY THIS 4-SET / MAIN STAT ("why not 4x Status EnH?", "why Power Rise?"): search_wiki "<name> CC potentials why" and answer from its "Simulator test in the best teams" and "Why the test picks differently from the maths" parts, with their numbers (e.g. fatigue from low stamina, crits already capped by the team, a set condition). Those test numbers are allowed here (this overrides "never use match statistics" in rule 33). Never say the site does not explain it when the entry has these parts.
+H. WHICH MEMORY / IS ANOTHER MEMORY BETTER ("best memory for Korai?", "Tanaka Sakura memory or his own?"): search_wiki "<name> CC memory test" and list ALL memories that are good for him with their measured difference to the one he wears (e.g. "Korai's own: best; Tanaka (Sakura): −0.7 %, Sakusa (UR): −1.6 %"), per team when they differ, and say which differences are within the accuracy (= equally good). If the entry says "any memory will do" (e.g. he only sits on the bench), say so. When a memory has a condition (e.g. needs a debuffed opponent, crits, stacking), say in one sentence when it pays off, from the memory's own text (search_wiki the memory name). Those test numbers are allowed here (overrides rule 33). For Peak questions search_wiki "<name> Peak memory test" instead (win rate in percentage points, with and without debuffers in the team; e.g. Tanaka (Sakura) on Korai is level with his own in Peak, the debuff extra is worth about 1.5 pp); if there is no Peak entry, give the CC test and say Peak may differ. Never mix up CC % (team score) and Peak pp (win rate).`;
 fs.writeFileSync(path.join(out, "prompt.js"), `// Erzeugt mit tools/chat-wissen.cjs am ${new Date().toISOString().slice(0, 10)}. Nicht von Hand ändern.\nexport const SYSTEM = ${JSON.stringify(prompt)};\n`);
 console.log(`chat-api/daten.js: ${(json.length / 1e6).toFixed(2)} MB, ${H.chunks.length} Einträge; chat-api/prompt.js: ${prompt.length} Zeichen`);
