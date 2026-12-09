@@ -2,6 +2,7 @@
  * win over older, wider ones), English → French, Spanish, Portuguese (X, XP). Added through HFH.peakAdd of the page's language script. */
 HFH.peakAdd(
 {
+  'Team zeigen': 'Show team', 'Netz': 'Net', 'Ganzes Match': 'Whole match', 'Nach den Wechseln': 'After the subs', 'Bank': 'Bench', 'kommt für': 'comes in for', 'nach Ballwechsel': 'after rally', 'für': 'for', 'Wechsel': 'Subs', 'Als dein Team laden': 'Load as your team', 'Die Verteidigung spielt ohne geplante Wechsel.': 'The defense plays without planned subs.', 'Grün umrandet: kommt ins Spiel oder geht raus. ★ = Hauptangreifer (Coach-Ziel).': 'Green outline: comes in or goes out. ★ = main scorer (coach target).', 'Tierlist Angriff': 'Tier list attack', 'Tierlist Verteidigung': 'Tier list defense',
   'Erweiterter Modus': 'Advanced mode', 'Erweiterter Modus an': 'Advanced mode on', 'Erweiterter Modus aus': 'Advanced mode off',
   'Mehr Erklärungen, Satz-Regeln und Beispiel-Match': 'More explanations, set rules and the sample match',
   'Keine Specialty': 'No specialty', 'Schließen': 'Close', 'Team-Menü': 'Team menu', 'Bond': 'Bond', 'Coach': 'Coach', 'Coach wählen': 'Choose coach',

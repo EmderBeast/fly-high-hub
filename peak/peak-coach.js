@@ -19,6 +19,8 @@ const HFH = root.HFH;
 HFH.peakCoach = function (api) {
 const {D, META, S, esc, clone, ch, short, baseUp, pchip, headOf, subPair, coachAv, coachOf, INVM, store, ranking, withCheer, series, rulesNow,
   engineTeam, build, okChar, swapIds, ratingOf, liActive, liIds, toast, render, saveTeams, go} = api;
+// 08.12.2026: team rating for the Quick Win (attacker's rating >= 1.15 x the defense's wins at once) and the specialty tags
+const teamRating = api.teamRating || (() => 0), QW = (HFH.PVP && HFH.PVP.quickWinRatio) || 1.15;
 
 // ---------------------------------------------------------------- texts: German, English, French, Spanish, Portuguese
 const AT = {
@@ -164,6 +166,8 @@ const AT = {
   dAutoOn: ['Auto-Wechsel an', 'Auto switch on', 'Remplacement auto activé', 'Cambio automático activado', 'Substituição automática ligada'],
   dAutoOff: ['Auto-Wechsel aus', 'Auto switch off', 'Remplacement auto désactivé', 'Cambio automático desactivado', 'Substituição automática desligada'],
   dLead: ['{0} führt immer den Block an', '{0} always leads the block', '{0} mène toujours le contre', '{0} siempre dirige el bloqueo', '{0} sempre lidera o bloqueio'],
+  dSpec: ['Lineup-Specialty: {0} statt {1}', 'Lineup specialty: {0} instead of {1}', 'Spécialité de l’équipe : {0} au lieu de {1}', 'Especialidad del equipo: {0} en lugar de {1}', 'Especialidade do time: {0} em vez de {1}'],
+  spAuto: ['automatisch', 'automatic', 'automatique', 'automática', 'automática'],
   dLeadAuto: ['Wer den Block anführt: automatisch', 'Who leads the block: automatic', 'Qui mène le contre : automatique', 'Quién dirige el bloqueo: automático', 'Quem lidera o bloqueio: automático'],
   dMem: ['{0}: Memory {1} (Stufe {2})', '{0}: memory {1} (tier {2})', '{0} : memory {1} (rang {2})', '{0}: memory {1} (rango {2})', '{0}: memory {1} (nível {2})'],
   dMemFor: ['{0}: Memory {1} (Stufe {2}) statt {3}', '{0}: memory {1} (tier {2}) instead of {3}', '{0} : memory {1} (rang {2}) au lieu de {3}', '{0}: memory {1} (rango {2}) en lugar de {3}', '{0}: memory {1} (nível {2}) no lugar de {3}'],
@@ -268,8 +272,15 @@ function fieldOf() {
 async function measure(T, field, total, seed, R) {
   const X = forEngine(T), n = Math.max(4, Math.round(total / field.length)), rules = rulesNow();
   let v = 0, w = 0; const share = {};
+  // 08.12.2026: the Quick Win: with a team rating of 115 % of the other side the challenger wins at once (counted as a set won
+  // to 0, no match is played). Attack: your rating against each defense; defense: each attack team's rating against yours.
+  const rT = teamRating(T);
   for (let k = 0; k < field.length; k++) {
     if (R && R.stop) throw new Error('stop');
+    const rO = teamRating(field[k]);
+    if (rT > 0 && rO > 0 && (AC.mode === 'def' ? rO >= rT * QW : rT >= rO * QW)) {
+      const t = +rules.target || 5; v += AC.mode === 'def' ? -t : t; w += AC.mode === 'def' ? 0 : 1; if (R) { R.done += n; progressDraw(); } continue;
+    }
     const a = AC.mode === 'def' ? await series(field[k], X, n, rules, seed + k * 997) : await series(X, field[k], n, rules, seed + k * 997);
     const mine = AC.mode === 'def' ? a.perB : a.perA;
     for (const [id, o] of Object.entries(mine || {})) share[id] = (share[id] || 0) + (o.power || 0);
@@ -295,6 +306,11 @@ function candidates(T, share) {
       if (!ch(a.id) || !ch(b.id) || ch(a.id).pos !== ch(b.id).pos || (ps && +ps.out === a.id && +ps.in === b.id)) continue;
       add({cat: 'plan', keys: ['serve'], needs: [b.id], txt: () => at('dServe', nm(b.id), nm(a.id)), mut: U => { U.serveSub = {out: a.id, in: b.id}; }});
     }
+    // 08.12.2026: the lineup specialty: every specialty the starters (and the libero) reach, and back to automatic
+    { const st = [...[1, 2, 3, 4, 5, 6].map(i => T.slots[i]), T.libero].filter(Boolean), cur = T.specialty && T.specialty !== 'auto' ? T.specialty : 'auto';
+      const SPN = {receive: 'Receive', power: 'Power', quick: 'Quick', block: 'Block'}, nm2 = k => k === 'auto' ? at('spAuto') : SPN[k];
+      const ok = k => st.filter(p => ch(p.id) && (ch(p.id).specialty || []).some(s => String(s).toLowerCase() === k)).length >= (k === 'receive' ? 5 : 4);
+      for (const k of ['auto', 'receive', 'power', 'quick', 'block']) if (k !== cur && (k === 'auto' || ok(k))) add({cat: 'plan', keys: ['spec'], txt: () => at('dSpec', nm2(k), nm2(cur)), mut: U => { U.specialty = k; }}); }
     if (AC.mode === 'def') add({cat: 'plan', keys: ['auto'], txt: () => at(T.autoSwitch ? 'dAutoOff' : 'dAutoOn'), mut: U => { U.autoSwitch = !U.autoSwitch; }});
     else {
       // who leads the block: the middle blockers that start at the front (2, 3 or 4)
