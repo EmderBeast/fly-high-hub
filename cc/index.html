@@ -7345,8 +7345,12 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.286';
+HFH.VERSION = '4.63.287';
 HFH.CHANGELOG = [
+  {v: '4.63.287', date: '09.12.2026',
+    de: ['Neue 2D-Ansicht im Match wie im Spiel: Feld von oben mit dem Netz, runde Spielerköpfe mit Rarity-Rahmen und Ausdauer-Ring, die Gegner mit den Köpfen ihrer Schule, der Spielball und die Punkteliste (Home blau, Away rot), alles mit den Grafiken aus den Spieldateien. Die alte Halle gibt es weiter unter Einstellungen → 2D-Ansicht → Halle; mit 3D spielt immer die Halle.'],
+    en: ['New 2D match view like the game: the court from above with the net, round player heads with rarity frame and stamina ring, the opponents with the heads of their school, the game ball and the point list (Home blue, Away red), all with the pictures from the game files. The old gym is still there under Settings → 2D view → Gym; with 3D the gym is always used.'],
+    pt: ['Nova vista 2D da partida como no jogo: a quadra vista de cima com a rede, cabeças redondas dos jogadores com moldura de raridade e anel de stamina, os adversários com as cabeças da sua escola, a bola do jogo e a lista de pontos (Home azul, Away vermelho), tudo com as imagens dos arquivos do jogo. O ginásio antigo continua em Configurações → Vista 2D → Ginásio; com 3D é sempre o ginásio.']},
   {v: '4.63.286', date: '09.12.2026',
     de: ['Shirabu (Blazing Beach) wie im Spiel: Die S3-Boni ab 600 und 1200 gesammelter Team-Moral gibt es nur, solange er auf dem Feld steht; wird er ausgewechselt, gehen sie verloren. Sein +100 % Strength ab 600 Moral (Text: R4) wirkt schon ab R2, denn die Spieltabelle hat diesen Teil in der R2-Stufe. Sein R4-Bonus (+40 % Strength und Spirit, wenn S3 das Awakening beendet) endet beim nächsten Awakening nur, wenn er dann auf dem Feld steht, wie in der Spieltabelle. Diesen R4-Bonus gibt es im Spiel schon ohne R4 (dann endet er erst mit dem Satz). Alles ist unter Regeln abschaltbar.'],
     en: ['Shirabu (Blazing Beach) as in the game: the S3 bonuses from 600 and 1200 gathered Team Morale only count while he is on the court and are lost when he is subbed out. His +100 % Strength from 600 morale (text: R4) already works from R2, because the game data put that part into the R2 step. His R4 bonus (+40 % Strength and Spirit when S3 ends the awakening) only ends at the next awakening if he is on the court then, as in the game data. In the game this R4 bonus already comes without R4 (then it only ends with the set). All can be switched back under Rules.'],
@@ -15206,6 +15210,10 @@ const D = {
   'Bereite Skills setzt jeder Spieler automatisch ein, wie im Spiel. Selbst wählst du, wer blockt und wer angreift, und das Timing beim Aufschlag. Alles andere entscheidet die KI wie im Simulator.': ['Every player uses ready skills automatically, like in the game. You choose who blocks and who attacks, and the serve timing. The AI decides everything else like in the simulator.', 'Chaque joueur utilise automatiquement ses compétences prêtes, comme en jeu. Tu choisis qui contre et qui attaque, et le timing du service. L’IA décide du reste comme dans le simulateur.', 'Cada jugador usa automáticamente sus habilidades listas, como en el juego. Tú eliges quién bloquea y quién ataca, y el timing del saque. La IA decide el resto como en el simulador.'],
   '3D-Modelle': ['3D models', 'Modèles 3D', 'Modelos 3D'],
   'Kamera wie im Spiel (3D)': ['Camera like in the game (3D)', 'Caméra comme dans le jeu (3D)', 'Cámara como en el juego (3D)'],
+  '2D-Ansicht': ['2D view', 'Vue 2D', 'Vista 2D'],
+  'Wie im Spiel (von oben)': ['Like the game (from above)', 'Comme dans le jeu (vue de dessus)', 'Como en el juego (desde arriba)'],
+  'Halle (schräg)': ['Gym (at a slant)', 'Gymnase (en biais)', 'Pabellón (en diagonal)'],
+  'Wie im Spiel: die 2D-Ansicht des Spiels mit Feld, Netz, Köpfen, Ball und Punkteliste aus den Spieldateien. Halle: die Turnhalle mit Zuschauern von der Seite. Mit 3D an spielt immer die Halle.': ['Like the game: the game\'s own 2D view with court, net, heads, ball and point list from the game files. Gym: the school gym with spectators, seen from the side. With 3D on, the gym is always used.', 'Comme dans le jeu : la vue 2D du jeu avec terrain, filet, têtes, ballon et liste des points tirés des fichiers du jeu. Gymnase : le gymnase avec spectateurs, vu de côté. Avec la 3D, c\'est toujours le gymnase.', 'Como en el juego: la vista 2D del juego con pista, red, cabezas, balón y lista de puntos de los archivos del juego. Pabellón: el gimnasio con público, visto de lado. Con 3D activado se usa siempre el pabellón.'],
   'Die Kameras aus den Spieldateien: Nahaufnahme beim Aufschlag, die Kamera folgt dem Ball, eigene Einstellungen beim Angriff, bei Ultimates und nach dem Punkt, dazu Zeitlupe und Wackeln bei harten Bällen. Aus: fester Blick aufs ganze Feld.': ['The cameras from the game files: a close-up at the serve, the camera follows the ball, shots of their own for attacks, Ultimates and after the point, plus slow motion and shake on hard balls. Off: a fixed view of the whole court.', 'Les caméras des fichiers du jeu : gros plan au service, la caméra suit le ballon, plans propres pour les attaques, les Ultimates et après le point, avec ralenti et tremblement sur les balles fortes. Désactivé : vue fixe de tout le terrain.', 'Las cámaras de los archivos del juego: primer plano en el saque, la cámara sigue el balón, planos propios para los ataques, los Ultimates y después del punto, con cámara lenta y temblor en los balones fuertes. Desactivado: vista fija de toda la pista.'],
   'Neue 3D-Modelle aus den Ganzkörperbildern': ['New 3D models from the full-body pictures', 'Nouveaux modèles 3D tirés des images en pied', 'Nuevos modelos 3D de las imágenes de cuerpo entero'],
   'Die Modelle aus deinen Ganzkörperbildern (TRELLIS). Sie haben noch kein Skelett: Die ganze Figur neigt sich, dreht sich, geht in die Knie und springt, Arme und Beine bewegen sich nicht einzeln. SP-Versionen zeigen ihre Pose aus dem Bild, auch mit dem, was sie halten oder worauf sie sitzen. Ohne Haken spielen die gebauten Figuren.': ['The models made from your full-body pictures (TRELLIS). They have no skeleton yet: the whole figure leans, turns, crouches and jumps; arms and legs do not move on their own. SP versions keep the pose of their picture, including what they hold or sit on. Unticked, the built figures play.', 'Les modèles tirés de tes images en pied (TRELLIS). Ils n’ont pas encore de squelette : toute la figure se penche, tourne, fléchit et saute, les bras et les jambes ne bougent pas seuls. Les versions SP gardent la pose de leur image, avec ce qu’elles tiennent ou ce sur quoi elles sont assises. Sans la coche, ce sont les figures construites qui jouent.', 'Los modelos hechos con tus imágenes de cuerpo entero (TRELLIS). Aún no tienen esqueleto: toda la figura se inclina, gira, se agacha y salta; brazos y piernas no se mueven por separado. Las versiones SP mantienen la pose de su imagen, incluido lo que sostienen o donde se sientan. Sin la marca juegan las figuras construidas.'],
@@ -28241,9 +28249,20 @@ const vcross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], 
 const vnorm = a => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; };
 const CF = vnorm(vsub(CAMP.at, CAMP.pos)), CR = vnorm(vcross(CF, [0, 0, 1])), CU = vcross(CR, CF);
 const Z0 = vdot(vsub([4.5, 9, 0], CAMP.pos), CF);
-let camProj = null; // 3D with the game's camera: where a court point is in its moving picture (set3D)
+let camProj = null;
+// 2D like the game's own 2D match view (Match2DView in ui/match/matchview.ab, 09.12.2026, the user: "überarbeite die UI der
+// 2D-Ansicht mit den .ab files"): the court seen from above as the game draws it, our half on the left, the net across the middle.
+// Units are the game's (design 2440 x 1080, y down); the corners are the prefab's Marks 1-4, so the court narrows a little at the back.
+let FLAT = false;
+const F2 = {top: -274.7, bot: 243, offT: -8.8, offB: -6.95, hwT: 554.9, hwB: 613.85, k: 46};
+function flatProj(x, y, z) {
+  const t = x / 9, u = (18 - y) / 18, s = 0.92 + 0.08 * t;
+  const yy = F2.top + (F2.bot - F2.top) * t, off = F2.offT + (F2.offB - F2.offT) * t, hw = F2.hwT + (F2.hwB - F2.hwT) * t;
+  return {x: off + (2 * u - 1) * hw, y: yy - (z || 0) * F2.k * s, s};
+} // 3D with the game's camera: where a court point is in its moving picture (set3D)
 function proj(x, y, z) {
   if (camProj) { const q = camProj(x, y, z); if (q) return q; }
+  if (FLAT) return flatProj(x, y, z);
   const d = [x - CAMP.pos[0], y - CAMP.pos[1], (z || 0) - CAMP.pos[2]];
   const Z = Math.max(0.6, vdot(d, CF));
   // mirrored, so that our half (y > 9) is on the left
@@ -28258,16 +28277,20 @@ const SERVE_US = [7.6, 18.9], SERVE_OPP = [1.4, -0.9];
 const SDIRS = ['left', 'center', 'right'], SERVE_X = {left: [0.9, 3.1], center: [3.4, 5.6], right: [5.9, 8.1]};
 const GEM = '<defs><linearGradient id="plGemG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c4ff"/><stop offset=".42" stop-color="#c46ce8"/><stop offset="1" stop-color="#7526ad"/></linearGradient></defs><path d="M5 3.5h30a3 3 0 0 1 2.4 4.8L22.4 29.6a3 3 0 0 1-4.8 0L2.6 8.3A3 3 0 0 1 5 3.5z" fill="url(#plGemG)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M8.5 7h23l-4.6 6.2H13.1z" fill="rgba(255,255,255,.42)"/>';
 // the part of the picture that always has to be visible: court, servers, net posts, players with their name plates
-const BOX = (() => {
+function calcBox() {
+  if (FLAT) return {x0: -1120, y0: -476, w: 2240, h: 952}; // the court board of the prefab with a small margin
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   const add = (p, up, side) => { x0 = Math.min(x0, p.x - side * p.s); x1 = Math.max(x1, p.x + side * p.s); y0 = Math.min(y0, p.y - up * p.s); y1 = Math.max(y1, p.y + 10 * p.s); };
   for (const [x, y] of [[0, 0], [9, 0], [9, 18], [0, 18]]) add(proj(x, y), 0, 0);
   for (const c of [...Object.values(OUR), ...Object.values(OPP), SERVE_US, SERVE_OPP]) add(proj(c[0], c[1]), 104, 50);
   for (const x of [-0.75, 9.75]) add(proj(x, 9, 3.6), 0, 0);
   const m = 12; return {x0: x0 - m, y0: y0 - m, w: x1 - x0 + 2 * m, h: y1 - y0 + 2 * m};
-})();
+}
+let BOX = calcBox();
 const pctX = x => ((x - BOX.x0) / BOX.w * 100).toFixed(3) + '%', pctY = y => ((y - BOX.y0) / BOX.h * 100).toFixed(3) + '%';
-const ARC = BOX.w / 1000; // ball arcs were tuned for a 1000 wide picture
+let ARC = BOX.w / 1000; // ball arcs were tuned for a 1000 wide picture
+// switch between the game's 2D view from above and the hall at a slant (the 3D view needs the hall's geometry)
+const regeo = () => { BOX = calcBox(); ARC = FLAT ? 0.9 : BOX.w / 1000; };
 
 // ---------------------------------------------------------------- state
 let M = null;
@@ -28290,7 +28313,8 @@ PLAY.open = function (opts) {
   const root = document.createElement('div'); root.id = 'play'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Club-Contest-Match');
   document.body.appendChild(root); document.body.classList.add('playing');
   M = {opts, root, queue: [], pending: null, done: false, animating: false, paused: false, tokens: {}, cards: {}, order: [], log: [], promptAt: 0, subQueue: [],
-    ball: {x: 0, y: 0, fx: 0, fy: 0}, lineup: null, seed: opts.seed || (Date.now() % 1e9), hinted: {}, toastAt: 0, toastSeen: {}};
+    ball: {x: 0, y: 0, fx: 0, fy: 0}, lineup: null, seed: opts.seed || (Date.now() % 1e9), hinted: {}, toastAt: 0, toastSeen: {}, pts: []};
+  FLAT = !settings.d3 && settings.look !== 'hall'; regeo();
   buildDom();
   newSim();
   fitStage();
@@ -28414,11 +28438,12 @@ function buildDom() {
   const emb = cls => `<i class="e-img" aria-hidden="true"></i><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="e-bg"/><circle cx="32" cy="32" r="29.5" class="e-tr"/>${cls === 'us' ? '<circle cx="32" cy="32" r="25.1" class="e-mo" id="plMor" pathLength="100" stroke-dasharray="0 100"/><circle cx="32" cy="32" r="25.1" class="e-seg" pathLength="100"/>' : ''}<g transform="translate(14.5 14.5) scale(1.46)" class="e-ball">${VBALL}</g></svg>`;
   r.innerHTML = `
   <div class="g-stage" id="plStage">
-    <svg class="g-court" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true">${courtSvg()}</svg>
+    <svg class="g-court" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true">${FLAT ? flatCourtSvg() : courtSvg()}</svg>
     <div class="pl-layer" id="plLayer"></div>
-    <svg class="g-net" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true">${netSvg()}</svg>
+    <svg class="g-net" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true">${FLAT ? '' : netSvg()}</svg>
     <div class="pl-ball" id="plShadow"></div>
     <div class="pl-ball" id="plBall"></div>
+    <div class="m2-pts" id="plPts" data-noi18n aria-hidden="true"></div>
   </div>
   <div class="pl-cut" id="plCut" data-noi18n></div>
   <div class="pl-banner" id="plBanner" data-noi18n></div>
@@ -28448,6 +28473,7 @@ function buildDom() {
   </div>
   <div class="pl-dock" id="plDock"></div>
   <div class="pl-sheet" id="plSheet" hidden></div>`;
+  r.classList.toggle('flat', FLAT);
   const $ = s => r.querySelector(s);
   $('#plBuffs').addEventListener('click', () => openBuffs());
   $('#plStage').addEventListener('click', stagePick);
@@ -28611,6 +28637,35 @@ function crowdSvg() {
   for (const [Y, sg] of [[y0, 1], [y1, -1]]) for (const dd of [0.45, 0.98]) for (let x = x0 + 0.5; x < x0 + 9.5; x += 0.62) if (rnd() > 0.25) person(x, Y + sg * dd);
   return '<g class="crowd">' + grp.map((q, i) => `<g class="c${i}">${q}</g>`).join('') + '</g>';
 }
+// the game's 2D court (Match2DVolleyballCourt1/2 and the net, ui/match/matchview.ab): two halves of 1088 x 896 and the net
+function flatCourtSvg() {
+  const im = (f, x, y, w, h) => `<image href="img/m2d/${f}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+  return im('court_r', -1088, -448, 1088, 896) + im('court_l', 0, -448, 1088, 896) + `<g class="m2-net">${im('net', -17, -445, 28, 746)}</g>`;
+}
+// change the look while a match runs (3D on or off, or the 2D style in the settings)
+function restage() {
+  if (!M || !M.root) return;
+  const want = !settings.d3 && settings.look !== 'hall';
+  if (want === FLAT) return;
+  FLAT = want; regeo();
+  const vb = `${BOX.x0.toFixed(1)} ${BOX.y0.toFixed(1)} ${BOX.w.toFixed(1)} ${BOX.h.toFixed(1)}`, c = $p('.g-court'), n = $p('.g-net');
+  if (c) { c.setAttribute('viewBox', vb); c.innerHTML = FLAT ? flatCourtSvg() : courtSvg(); }
+  if (n) { n.setAttribute('viewBox', vb); n.innerHTML = FLAT ? '' : netSvg(); }
+  M.root.classList.toggle('flat', FLAT);
+  for (const el of Object.values(M.tokens)) el.remove(); M.tokens = {};
+  const l = $p('#plLayer'); if (l) l.querySelectorAll('.tok').forEach(e => e.remove());
+  if (M.lineup) renderTokens(M.hud && M.hud.serving);
+  if (M.ballW) placeBall(hp(M.ballW[0], M.ballW[1], M.ballW[2]));
+  renderPts(); fitStage();
+}
+// the game's score list of the 2D view (Match2DPoints): Home in blue, Away in red, one column per point with the score after it
+function renderPts() {
+  const el = $p('#plPts'); if (!el) return;
+  if (!FLAT) { el.innerHTML = ''; return; }
+  const name = s => esc(String(s || '').replace(/\n/g, ' '));
+  const cols = M.pts.slice(-6).map(q => `<span class="c${q.w === 'us' ? ' hw' : ' aw'}"><b class="h">${q.us}</b><b class="a">${q.opp}</b></span>`).join('');
+  el.innerHTML = `<div class="row home"><i class="tn">${name(M.opts.name || tx().us)}</i></div><div class="row away"><i class="tn">${name(oppName())}</i></div><div class="list">${cols}</div><i class="badge"></i>`;
+}
 // the net is drawn above our players (they stand behind it, seen from the camera) and below the opponent's. It is drawn a bit
 // taller than real (1.2 to 2.75 m) so that it reads as a net from this camera, like in the game.
 const NET_T = 2.75, NET_B = 1.2;
@@ -28666,7 +28721,9 @@ function renderTokens(serving) {
       el.style.setProperty('--r1', rg[0]); el.style.setProperty('--r2', rg[1]);
       // the name tag like the game (07.11.2026): the position's plate and the name in capitals, under the player at the ball only
       const rl = p.isLibero ? 'Li' : p.role;
-      el.innerHTML = `<span class="disc std art">${HFH.ART.half(p.ch || p)}<span class="role">${rl}</span></span><span class="plate" data-noi18n><i class="ps" style="background-image:var(--mi-pos-${rl})" aria-hidden="true"></i><b>${esc(String(p.name).replace(/\s*\(.*$/, ''))}</b></span>`;
+      el.innerHTML = FLAT ? `<span class="disc m2" style="--rar:url(img/m2d/r_${RAR_IMG[(p.ch && p.ch.rarity) || 'N'] || 'n'}.webp)"><i class="m2-sh"></i><i class="m2-rar"></i><span class="m2-hd">${HFH.ART.head(p.ch || p)}</span><i class="m2-ring"></i><span class="role">${rl}</span></span>`
+        + `<span class="plate" data-noi18n><i class="ps" style="background-image:var(--mi-pos-${rl})" aria-hidden="true"></i><b>${esc(String(p.name).replace(/\s*\(.*$/, ''))}</b></span>`
+        : `<span class="disc std art">${HFH.ART.half(p.ch || p)}<span class="role">${rl}</span></span><span class="plate" data-noi18n><i class="ps" style="background-image:var(--mi-pos-${rl})" aria-hidden="true"></i><b>${esc(String(p.name).replace(/\s*\(.*$/, ''))}</b></span>`;
       el.addEventListener('click', () => onPlayerClick(p));
       layer.appendChild(el); M.tokens[id] = el;
     }
@@ -28674,15 +28731,25 @@ function renderTokens(serving) {
   }
   for (let s = 1; s <= 6; s++) {
     let el = layer.querySelector(`.tok.opp[data-slot="${s}"]`);
-    if (!el) { el = document.createElement('div'); el.className = 'tok opp'; el.dataset.slot = s; el.innerHTML = `<span class="disc"><span class="role">${s === 3 ? 'S' : s === 2 || s === 5 ? 'OP' : s === 6 ? 'MB' : 'WS'}</span></span>`; layer.appendChild(el); }
+    if (!el) {
+      el = document.createElement('div'); el.className = 'tok opp'; el.dataset.slot = s;
+      const rl = s === 3 ? 'S' : s === 2 || s === 5 ? 'OP' : s === 6 ? 'MB' : 'WS';
+      // 2D: the game's enemy marker with the head of the opponent school's player on that slot
+      const oi = FLAT && oppIds(), D = M.opts.D, oc = oi && D && D.charById && D.charById[oi[s]];
+      el.innerHTML = FLAT ? `<span class="disc m2 en"><i class="m2-sh"></i><i class="m2-en"></i><span class="m2-hd">${oc ? HFH.ART.head(oc) : ''}</span><span class="role">${rl}</span></span>` : `<span class="disc"><span class="role">${rl}</span></span>`;
+      layer.appendChild(el);
+    }
     setTokPos(el, slotPos('opp', s, serving === 'opp'), true);
   }
   if (M.r3) M.r3.lineup(lu.slots, serving);
 }
+// the rarity frames of the game's 2D heads (New_zd_db_touxiang_pinzhi01-05, ty_qiuchangtouxiang_pinzhi_sp)
+const RAR_IMG = {UR: 'ur', SSR: 'ssr', SR: 'sr', R: 'r', N: 'n', SP: 'sp'};
 function setTokPos(el, pos, opp) {
   el.style.left = pctX(pos.x); el.style.top = pctY(pos.y);
   el.style.setProperty('--s', pos.s.toFixed(3));
   // nearer players in front; our players behind the net, the opponent's in front of it
+  if (FLAT) { el.style.zIndex = 100 + Math.round(Math.max(0, Math.min(1, (pos.y - BOX.y0) / BOX.h)) * 490); return; }
   el.style.zIndex = (opp ? 600 : 100) + Math.round(Math.max(0, Math.min(1, (pos.y - BOX.y0) / BOX.h)) * 290);
 }
 function bump(id) { setCur(id); const t = M.tokens[id]; if (t) { t.classList.remove('hit'); void t.offsetWidth; t.classList.add('hit'); } const c = M.cards[id]; if (c) { c.classList.remove('act'); void c.offsetWidth; c.classList.add('act'); } }
@@ -28735,6 +28802,7 @@ function updateStrip(ev, actor) {
     el.querySelector('.g-st b').textContent = Math.round(st);
     el.querySelector('.g-bar i').style.setProperty('--f', Math.max(0, Math.min(1, st / p.maxStamina)).toFixed(3));
     el.classList.toggle('low', st < 20);
+    const tk = M.tokens[id]; if (tk) { tk.style.setProperty('--st', Math.max(0, Math.min(1, st / p.maxStamina)).toFixed(3)); tk.classList.toggle('low', st < 20); }
     if (ev.ult) el.classList.toggle('ultready', !!ev.ult[id]);
     // like "Stamina -7" in the game: what the player at the ball lost, and bigger heals of anyone (everyone loses 1 per touch)
     if (prev && prev[id] != null && !fast()) { const d = Math.round(st - prev[id]); if ((d <= -2 && +id === actor) || d >= 3) dltLabel(el, d); }
@@ -28818,6 +28886,7 @@ function flyBall(to, ms, height) {
       b.style.left = pctX(x); b.style.top = pctY(y);
       sh.style.left = pctX(from.fx + (tfx - from.fx) * t); sh.style.top = pctY(from.fy + (tfy - from.fy) * t);
       sh.style.opacity = String(0.55 - 0.35 * Math.sin(Math.PI * t));
+      if (FLAT) b.style.setProperty('--bz', (1 + (h > 0 ? 0.5 : 0) * 4 * t * (1 - t)).toFixed(3));
       if (t < 1) requestAnimationFrame(step); else { M.ball = {x: to.x, y: to.y, fx: tfx, fy: tfy}; res(); }
     };
     requestAnimationFrame(step);
@@ -29274,6 +29343,7 @@ function renderHud(ev) {
   $p('#plRally').textContent = T.rally(ev.rally || 0);
   $p('#plUs').textContent = ev.us; $p('#plOpp').textContent = ev.opp;
   if (M.hudPts && !fast()) { if (ev.us > M.hudPts.us) flashTeam('us'); if (ev.opp > M.hudPts.opp) flashTeam('opp'); }
+  if (M.hudPts && (ev.us || 0) + (ev.opp || 0) > M.hudPts.us + M.hudPts.opp) { M.pts.push({us: ev.us || 0, opp: ev.opp || 0, w: (ev.us || 0) > M.hudPts.us ? 'us' : 'opp'}); renderPts(); }
   M.hudPts = {us: ev.us || 0, opp: ev.opp || 0};
   if (ev.buffs) M.buffs = ev.buffs;
   const sc = $p('#plScore'), d = (ev.score || 0) - (M.lastScore || 0);
@@ -30019,6 +30089,8 @@ function openSettings() {
     <p class="hint">Punktetafel nach jedem Punkt, Team Morale Awakening und das dunkle Feld bei „Choose Spiker“, auch auf Auto. Antippen überspringt sie. Ab 3× Tempo aus.</p>
     <div class="sh-row"><span class="pl-lab">Gegner</span><select class="pbtn" id="shOpp" aria-label="Gegner"><option value="">Automatisch (nach Specialty des Gegners)</option>${Object.entries(OPP_TEAMS).map(([k, t]) => `<option value="${k}" ${settings.oppSchool === k ? 'selected' : ''} data-noi18n>${esc(t.label)}</option>`).join('')}</select></div>
     <p class="hint">Welche Schule auf der anderen Seite steht: Name und, in 3D, die Spieler der Schule aus dem Club Contest des Spiels. Die Stärke des Gegners ändert sich dadurch nicht. Automatisch: Receive Aoba Johsai, Power Johzenji, Block Date Kogyo, Quick Karasuno (Inarizaki, wenn bei dir selbst Karasuno-Spieler stehen).</p>
+    <div class="sh-row"><span class="pl-lab">2D-Ansicht</span><select class="pbtn" id="shLook" aria-label="2D-Ansicht"><option value="game" ${settings.look !== 'hall' ? 'selected' : ''}>Wie im Spiel (von oben)</option><option value="hall" ${settings.look === 'hall' ? 'selected' : ''}>Halle (schräg)</option></select></div>
+    <p class="hint">Wie im Spiel: die 2D-Ansicht des Spiels mit Feld, Netz, Köpfen, Ball und Punkteliste aus den Spieldateien. Halle: die Turnhalle mit Zuschauern von der Seite. Mit 3D an spielt immer die Halle.</p>
     <div class="sh-row sh-3d"><span class="pl-lab">3D-Modus</span><button type="button" class="pbtn sh-tog${settings.d3 ? ' on' : ''}" id="shD3" data-noi18n aria-pressed="${settings.d3 ? 'true' : 'false'}">${settings.d3 ? 'An' : 'Aus'}</button></div>
     <p class="hint">Spieler als 3D-Figuren mit Animationen für jede Aktion. Jede Version ist nach ihren Bildern gebaut: Kopf aus dem Kopfbild, Oberteil aus dem Bild (Nummer, Logo, Muster), SP-Versionen in ihrem Outfit. Was sie in der Hand halten, bleibt weg. Die Bilder enden an der Hüfte, darunter geht das Outfit passend weiter.</p>
     <div class="sh-sub${settings.d3 ? '' : ' off'}" id="shSub3">
@@ -30036,6 +30108,7 @@ function openSettings() {
   sh.querySelector('#shClock').addEventListener('change', e => { settings.clock = e.target.checked; saveSettings(); });
   sh.querySelector('#shSpeed').addEventListener('change', e => setSpeed(e.target.value));
   sh.querySelector('#shFx').addEventListener('change', e => { settings.fx = e.target.checked; saveSettings(); });
+  sh.querySelector('#shLook').addEventListener('change', e => { settings.look = e.target.value; saveSettings(); restage(); });
   // 3D mode: one button; what belongs to it (the game's camera, the new models) sits under it and is only live with 3D on
   const sync3 = () => { const b = sh.querySelector('#shD3'), on = !!settings.d3; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = HFH.tr ? HFH.tr(on ? 'An' : 'Aus') : (on ? 'An' : 'Aus'); sh.querySelector('#shSub3').classList.toggle('off', !on); for (const i of sh.querySelectorAll('#shSub3 input')) i.disabled = !on; };
   sh.querySelector('#shD3').addEventListener('click', () => { set3D(!settings.d3); sync3(); });
@@ -30055,10 +30128,11 @@ function openSettings() {
 function set3D(on, quiet) {
   if (!M) return;
   settings.d3 = !!on; saveSettings();
+  restage();
   if (on && !M.r3) {
     const st = $p('#plStage');
     M.r3 = HFH.P3D && HFH.P3D.supported() ? HFH.P3D.create(st, {paused: () => { const d = $p('#plDock'), cut = $p('#plCut'); return !!(M && ((d && d.classList.contains('open') && d.dataset.kind && d.dataset.kind !== 'serve') || (cut && cut.classList.contains('show')) || M.root.classList.contains('choosing'))); }, full: M.root, gcam: () => settings.gcam !== false, speed: () => +settings.speed || 1, Z0, serveUI: () => { const d = $p('#plDock'); return !!(d && d.classList.contains('open') && d.dataset.kind === 'serve'); }, onCam: () => { if (M && M.aimPos) M.aimPos(); }, glb: settings.glb !== false, oppIds: oppIds(), baseOf, CAMP, CF, CR, CU, BOX, OUR, OPP, SERVE_US, SERVE_OPP, P: id => P(id), onPos: (id, w) => { const el = M.tokens[id]; if (el) { const q = proj(w[0], w[1]), fx = (q.x - BOX.x0) / BOX.w, fy = (q.y - BOX.y0) / BOX.h; el.style.left = pctX(q.x); el.style.top = pctY(q.y); el.classList.toggle('off3', fx < 0.02 || fx > 0.98 || fy < 0.04 || fy > 0.98); } }}) : null;
-    if (!M.r3) { settings.d3 = false; saveSettings(); if (!quiet) toastP('3D geht in diesem Browser nicht (kein WebGL).'); return; }
+    if (!M.r3) { settings.d3 = false; saveSettings(); restage(); if (!quiet) toastP('3D geht in diesem Browser nicht (kein WebGL).'); return; }
     M.root.classList.add('m3d'); camProj = (x, y, z) => M && M.r3 && M.r3.proj ? M.r3.proj(x, y, z) : null;
     if (M.lineup) M.r3.lineup(M.lineup.slots, M.hud && M.hud.serving);
     if (M.ball) { const w = M.ballW; if (w) M.r3.ballAt(w); }
@@ -30295,4 +30369,49 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 .why-bg .sim-bar i { display: block; height: 100%; background: #f2c94c; }
 </style>
 </body></html>
+<style id="m2d-look">
+/* 2D view like the game's Match2DView (09.12.2026): pictures from ui/match/matchview.ab and its sprite atlases, in img/m2d/ */
+#play.flat { background: radial-gradient(120% 90% at 50% 45%, #1f4f7d 0%, #12314f 55%, #0a1a2c 100%); }
+#play.flat .g-court image { image-rendering: auto; }
+#play.flat .tok { transform: translate(-50%, -50%); gap: 0; }
+#play.flat .tok::after { display: none; }
+#play.flat .tok .disc.m2 { position: relative; display: block; overflow: visible; width: max(24px, calc(var(--u) * 124px)); height: max(24px, calc(var(--u) * 124px)); border: 0; border-radius: 50%; background: none; box-shadow: none; }
+#play.flat .tok .m2-sh { position: absolute; left: 50%; top: 50%; width: 70%; height: 16%; translate: -50% 215%; background: url(img/m2d/shadow.webp) center / 100% 100% no-repeat; }
+#play.flat .tok .m2-rar { position: absolute; inset: 7.5%; border-radius: 50%; background: var(--rar) center / 100% 100% no-repeat; }
+#play.flat .tok .m2-en { position: absolute; left: 50%; top: 50%; width: 100%; height: 107%; translate: -50% -47%; background: url(img/m2d/enemy.webp) center / 100% 100% no-repeat; }
+#play.flat .tok .m2-hd { position: absolute; inset: 19%; border-radius: 50%; overflow: hidden; }
+#play.flat .tok .m2-hd .hd { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+#play.flat .tok .disc.en .m2-hd { inset: 16% 18% 22%; }
+#play.flat .tok .m2-ring { position: absolute; inset: 3%; background: url(img/m2d/ring.webp) center / 100% 100% no-repeat;
+  -webkit-mask: conic-gradient(#000 calc(var(--st, 1) * 360deg), transparent 0); mask: conic-gradient(#000 calc(var(--st, 1) * 360deg), transparent 0); }
+#play.flat .tok.low .m2-ring { filter: hue-rotate(-95deg) saturate(1.4); }
+#play.flat .tok .disc.m2 .role { position: absolute; left: 50%; top: 100%; translate: -50% -55%; padding: 0 .45em; border-radius: 3px; background: var(--rc, #555); color: #10141d; font: 700 max(7px, calc(var(--u) * 15px))/1.25 'Saira Condensed', sans-serif; z-index: 2; }
+#play.flat .tok.opp .disc.m2 .role { background: #e5505d; color: #fff; top: 96%; }
+#play.flat .tok .plate { position: absolute; left: 50%; top: calc(100% + max(6px, var(--u) * 16px)); translate: -50% 0; z-index: 3; }
+#play.flat .tok.hit .disc.m2 { animation: plHit .45s ease-out; }
+#play.flat .tok.ultready .disc.m2 { box-shadow: 0 0 0 3px rgba(255, 209, 102, .9), 0 0 22px rgba(255, 196, 64, .8); }
+#play.flat .tok.cand .disc.m2, #play.flat .tok.picked .disc.m2 { outline-offset: 0; }
+#play.flat #plBall { width: max(12px, calc(var(--u) * 70px)); height: max(12px, calc(var(--u) * 70px)); background: url(img/m2d/ball.webp) center / 100% 100% no-repeat; border: 0; box-shadow: none; transform: translate(-50%, -50%) scale(var(--bz, 1)); }
+#play.flat #plShadow { width: max(10px, calc(var(--u) * 60px)); height: max(4px, calc(var(--u) * 16px)); background: rgba(10, 30, 60, .45); }
+#play .m2-pts { display: none; }
+#play.flat .m2-pts { display: block; position: absolute; right: 1.5%; top: 0; width: calc(var(--u) * 760px); height: calc(var(--u) * 116px); z-index: 1400; pointer-events: none; font-family: 'Saira Condensed', Barlow, sans-serif; }
+#play.flat .m2-pts .row { position: absolute; right: calc(var(--u) * 60px); width: calc(var(--u) * 700px); height: calc(var(--u) * 46px); background: center / 100% 100% no-repeat; }
+#play.flat .m2-pts .row.home { top: calc(var(--u) * 10px); background-image: url(img/m2d/bar_home.webp); }
+#play.flat .m2-pts .row.away { top: calc(var(--u) * 60px); background-image: url(img/m2d/bar_away.webp); }
+#play.flat .m2-pts .row::after { content: ""; position: absolute; right: 4%; top: 30%; width: calc(var(--u) * 38px); height: calc(var(--u) * 20px); background: url(img/m2d/arrows.webp) center / contain no-repeat; }
+#play.flat .m2-pts .tn { position: absolute; right: 10%; top: 0; bottom: 0; display: flex; align-items: center; max-width: 34%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: italic 700 calc(var(--u) * 24px) 'Saira Condensed', sans-serif; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+#play.flat .m2-pts .list { position: absolute; left: calc(var(--u) * 30px); top: calc(var(--u) * 10px); width: calc(var(--u) * 360px); height: calc(var(--u) * 96px); display: flex; gap: calc(var(--u) * 4px); overflow: hidden; }
+#play.flat .m2-pts .c { display: grid; grid-template-rows: 1fr 1fr; row-gap: calc(var(--u) * 4px); flex: none; width: calc(var(--u) * 56px); }
+#play.flat .m2-pts .c b { display: grid; place-items: center; background: center / 100% 100% no-repeat; color: #fff; font: 700 calc(var(--u) * 25px)/1 'Saira Condensed', sans-serif; opacity: .6; }
+#play.flat .m2-pts .c b.h { background-image: url(img/m2d/cell_home.webp); }
+#play.flat .m2-pts .c b.a { background-image: url(img/m2d/cell_away.webp); }
+#play.flat .m2-pts .c.hw b.h { opacity: 1; background-color: rgba(43, 189, 196, .85); background-blend-mode: multiply; border-radius: 3px; }
+#play.flat .m2-pts .c.aw b.a { opacity: 1; background-color: rgba(214, 64, 84, .85); background-blend-mode: multiply; border-radius: 3px; }
+#play.flat .m2-pts .badge { position: absolute; right: 0; top: calc(var(--u) * 14px); width: calc(var(--u) * 86px); height: calc(var(--u) * 86px); background: url(img/m2d/score.webp) center / 100% 100% no-repeat; }
+/* the game's round 2D buttons for speed and leaving */
+#play.flat #plMode .gb-svg, #play.flat #plExit .gb-svg { visibility: hidden; }
+#play.flat #plMode { background: url(img/m2d/btn_speed.webp) center / 92% no-repeat; border-radius: 50%; }
+#play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
+#play.flat.m3d .m2-pts { display: none; }
+</style>
 </body></html>
