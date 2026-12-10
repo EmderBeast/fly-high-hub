@@ -2957,7 +2957,10 @@ select:disabled { opacity: .5; cursor: default; }
 .iv-pc { font: 700 12px var(--f-display); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .iv-pc.full { color: var(--good); }
 .iv-pi.on { border-color: #ffd166; background: linear-gradient(90deg, rgba(255, 209, 102, .18), var(--surface) 75%); box-shadow: 0 0 0 1px #ffd166; }
+/* phones: drag & drop and Ctrl+V do not exist there, the button "Bilder hinzufügen" stays (10.12.2026) */
+@media (hover: none) and (pointer: coarse) { p.hint.iv-dh { display: none; } }
 @container (max-width: 639.98px) {
+  .iv-pll.empty { display: none; } /* the same note stands right below (.iv-wh), no squeezed copy in a 76px column */
   .iv-pll { grid-auto-flow: column; grid-auto-columns: 76px; max-height: none; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 8px; scroll-snap-type: x proximity; }
   .iv-pi { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; min-height: 0; padding: 7px 4px 6px; text-align: center; scroll-snap-align: start; }
   .iv-pi .rh { width: 46px; height: 46px; }
@@ -14727,7 +14730,18 @@ const HFH = root.HFH = root.HFH || {};
 HFH.LANGS = [['de', 'Deutsch'], ['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['pt', 'Português']];
 const LOCS = {de: 'de-DE', en: 'en-US', fr: 'fr-FR', es: 'es-ES', pt: 'pt-BR'};
 const IDX = {en: 0, fr: 1, es: 2, pt: 3};
-HFH.LANG = 'en'; // always start in English
+// 10.12.2026: the chosen language is kept. Order: the hub's shared key "hfh:lang" ("de"/"en", also set by Wiki and start page),
+// then this page's own choice ("hfhcc:lang" = language|shared value at that time, so Español/Français/Português survive a reload
+// until the hub's language is changed), else English as before.
+const LKEY = 'hfhcc:lang', LSHARED = 'hfh:lang';
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
+HFH.savedLang = () => {
+  const sh = lsGet(LSHARED), own = (lsGet(LKEY) || '').split('|'), shOk = sh === 'de' || sh === 'en';
+  if (LOCS[own[0]] && (!shOk || own[0] === sh || (own[0] !== 'de' && own[0] !== 'en' && own[1] === sh))) return own[0];
+  return shOk ? sh : LOCS[own[0]] ? own[0] : null;
+};
+HFH.LANG = HFH.savedLang() || 'en'; // without a saved choice the page starts in English
 HFH.LOC = () => LOCS[HFH.LANG] || 'en-US';
 const L = () => HFH.LANG;
 
@@ -15953,6 +15967,8 @@ HFH.setLang = function (l) {
   restore(document.body);
   HFH.LANG = l; document.documentElement.lang = l;
   if (l !== 'de') apply(document.body);
+  if (l === 'de' || l === 'en') lsSet(LSHARED, l);
+  lsSet(LKEY, l + '|' + (lsGet(LSHARED) || ''));
 };
 HFH.i18nInit = function () { document.documentElement.lang = HFH.LANG; observe(); if (HFH.LANG !== 'de') apply(document.body); };
 })(window);
@@ -23837,7 +23853,7 @@ function invPotHtml() {
   return `<div class="iv-pot">
     <section class="iv-pl" aria-label="${esc(at('ivTChars'))}">
       ${ids.length > 6 ? `<input class="pk-q iv-q" id="ivQ" type="search" placeholder="${esc(at('ivFind'))}" value="${esc(INV.q)}" aria-label="${esc(at('ivFind'))}" autocomplete="off">` : ''}
-      <div class="iv-pll">${pl || `<p class="ai-p muted">${esc(at('ivNoPl'))}</p>`}</div>
+      <div class="iv-pll${pl ? '' : ' empty'}">${pl || `<p class="ai-p muted">${esc(at('ivNoPl'))}</p>`}</div>
     </section>
     <div class="iv-rc">
     ${invWheelHtml(cur, all, ids.length > 1)}
@@ -25427,6 +25443,8 @@ function pickLang(l, focusId) {
 }
 document.addEventListener('click', e => document.querySelectorAll('.langdd .ld-list:not([hidden])').forEach(x => { if (!x.parentElement.contains(e.target)) { x.hidden = true; x.parentElement.querySelector('.ld-btn').setAttribute('aria-expanded', 'false'); } }));
 mountLang();
+// the hub or another tab changed the shared language ("hfh:lang"): follow it
+window.addEventListener('storage', e => { if (e.key === 'hfh:lang' && (e.newValue === 'de' || e.newValue === 'en') && e.newValue !== HFH.LANG) pickLang(e.newValue); });
 // phone menu
 $('#navBtn').addEventListener('click', () => document.body.classList.contains('navopen') ? closeNav(true) : openNav());
 $('#navShade').addEventListener('click', () => closeNav(true));
@@ -28311,20 +28329,20 @@ const store = {get(k, d) { try { const v = localStorage.getItem(LS + ':' + k); r
 
 // ---------------------------------------------------------------- texts of the new parts (the rest goes through the page's translator)
 const TX = {
-  de: {us: 'Dein Team', glbHint: 'Die Modelle aus deinen Ganzkörperbildern (TRELLIS, ohne das, was sie in der Hand halten), mit Skelett: Arme, Beine und Rücken bewegen sich bei jeder Aktion wie bei den gebauten Figuren. Ohne Haken spielen die gebauten Figuren.', opp: 'Gegner', countdown: 'Countdown', rally: n => `Rallye ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · noch ${n}`,
+  de: {us: 'Dein Team', glbHint: 'Die Modelle aus deinen Ganzkörperbildern (TRELLIS, ohne das, was sie in der Hand halten), mit Skelett: Arme, Beine und Rücken bewegen sich bei jeder Aktion wie bei den gebauten Figuren. Ohne Haken spielen die gebauten Figuren.', opp: 'Gegner', countdown: 'Countdown', rally: n => `Rallye ${n}`, morale: n => `Teammoral ${n}`, awake: n => n == null ? 'Teammoralschub' : `Teammoralschub · noch ${n}`,
     buffs: 'Buffs', menu: 'Menü', subs: 'Wechsel', log: 'Verlauf', logEmpty: 'Noch keine Aktion.', manual: 'Manuell', modeTip: 'Manuell → Auto x1 → Auto x1,2 → Manuell',
     toastManual: 'Manuell: du entscheidest selbst', toastAuto: v => `Auto-Spiel x${v}`,
     v: {serve: 'schlägt auf', receive: 'nimmt an', set: 'spielt zu', spike: 'greift an', dump: 'spielt einen Setter Dump', block: 'führt den Block an', save: 'rettet den Ball'},
     fol: a => `${a} springt mit`, fols: a => `${a} springen mit`, and: ' und ',
     o: {serve: 'Gegner schlägt auf', receive: 'Gegner nimmt an', set: 'Gegner spielt zu', spike: 'Gegner greift an', free: 'Gegner spielt einen freien Ball'},
     res: {kill: 'Blockpunkt!', touch: 'Block berührt, wir nehmen an', back: 'Übers Netz zurück, der Gegner greift wieder an', miss: 'Am Block vorbei', recBad: 'Annahme misslungen'},
-    pt: (a, b) => `Punkt für dich · ${a}:${b}`, ptx: (a, b) => `Punkt für den Gegner · ${a}:${b}`, sub: (a, b) => `Wechsel: ${a} kommt für ${b}`, awaken: 'Team Morale Awakening!',
-    awTeam: p => `Alle Teamwerte +${p} %`, crit: 'kritisch', noSkill: 'ohne Skill', banWin: 'PUNKT!', banLose: 'Punkt für den Gegner', banAwake: 'TEAM MORALE AWAKENING',
+    pt: (a, b) => `Punkt für dich · ${a}:${b}`, ptx: (a, b) => `Punkt für den Gegner · ${a}:${b}`, sub: (a, b) => `Wechsel: ${a} kommt für ${b}`, awaken: 'Teammoralschub!',
+    awTeam: p => `Alle Teamwerte +${p} %`, crit: 'kritisch', noSkill: 'ohne Skill', banWin: 'PUNKT!', banLose: 'Punkt für den Gegner', banAwake: 'TEAMMORALSCHUB',
     ask: {serve: 'Aufschlag', attack: 'Angreifer wählen', block: 'Blocker wählen'}, exp: 'erwartet',
     sdir: {left: 'Links', center: 'Mitte', right: 'Rechts'}, sTime: 'Timing', sHint: 'Tippe auf Aufschlag, wenn der Ball über PERFECT läuft (× 1,2). Auf BAD daneben × 0,8, auf NORMAL × 1. Leertaste geht auch.', casting: 'Casting', castUlt: 'Casting Ultimate',
     menuT: 'Pause', resume: 'Weiterspielen', restart: 'Neu starten', result: 'Zwischenstand', settings: 'Einstellungen', leave: 'Verlassen',
     confT: 'Bestätigung', confTxt: 'Wenn du das Match verlässt, verfallen alle Belohnungen. Willst du das Match verlassen oder neu starten?', restartB: 'Neu starten', exitB: 'Match verlassen', leaveB: 'Match verlassen', close: 'Schließen',
-    end: 'Match beendet', stopped: 'Zwischenstand', score: 'CC-Score', points: 'Punkte', rallies: 'Rallyes', best: 'Stärkste Aktion', moraleTot: n => `Team Morale gesamt · ${n} Awakenings`,
+    end: 'Match beendet', stopped: 'Zwischenstand', score: 'CC-Score', points: 'Punkte', rallies: 'Rallyes', best: 'Stärkste Aktion', moraleTot: n => `Teammoral gesamt · ${n}× Teammoralschub`,
     avgH: 'Ø-Wert pro Aktion', avgHint: 'Durchschnitt aller Aktionen dieser Art im ganzen Match, darunter der höchste (▲) und der niedrigste Wert (▼) und wie oft. Spieler antippen zeigt die Skills.',
     player: 'Spieler', share: 'Anteil', again: 'Nochmal', back: 'Zur Aufstellung',
     cols: {serve: 'Aufschlag', receive: 'Annahme', set: 'Zuspiel', spike: 'Angriff', dump: 'Dump', block: 'Block', save: 'Save'},
@@ -28408,6 +28426,10 @@ const TX = {
     rotate: 'Gire o celular para ver a quadra maior.', stamina: 'Stamina', instant: 'Instantâneo', step: 'Passo a passo', next: 'Próxima ação', nextTip: 'Próxima ação (Espaço ou →)'}
 };
 const tx = () => TX[HFH.LANG] || TX.en;
+// German display words of the match view as in the Wiki (wiki/lib/tr-game.js, 10.12.2026); the other languages keep the game's English terms
+const VER_DE = {'After-School': 'Nach der Schule', 'Blazing Beach': 'Feuriger Strand', 'Cleanup': 'Aufräumen', 'Fireworks Festival': 'Feuerwerksfestival', 'Practice': 'Training', 'School Festival': 'Schulfest', 'School Flag': 'Schulfahne', 'Sports Festival': 'Sportfestival', 'Term-End': 'Schuljahresende', 'Winter Break': 'Winterferien', 'Winter Sports': 'Wintersport'};
+const verName = n => HFH.LANG === 'de' ? String(n).replace(/\(([^)]+)\)/, (m, v) => '(' + (VER_DE[v] || v) + ')') : String(n);
+const moraleW = () => HFH.LANG === 'de' ? 'Teammoral' : 'Team Morale', awakeW = () => HFH.LANG === 'de' ? 'Teammoralschub' : 'Team Morale Awakening';
 const num1 = v => (+v).toLocaleString(LOC(), {maximumFractionDigits: 2});
 const tcase0 = t => String(t || '').toLowerCase().replace(/(^|[\s:\-(/])([a-z])/g, (m, a, b) => a + b.toUpperCase());
 
@@ -28727,8 +28749,9 @@ const oppName = () => { const t = oppTeam(); return t ? t.name : OPP_SCHOOL[(M &
 // texts that depend on the language
 function renderStatic() {
   const T = tx(), set = (s, v) => { const e = $p(s); if (e) e.textContent = v; };
-  set('#plUsName', M.opts.name || T.us); set('#plOppName', oppName());
-  const on = $p('#plOppName'); if (on) on.classList.toggle('two', /\n/.test(on.textContent)); set('#plCdLab', T.countdown);
+  // a name like "Global · Receive" (best teams) on two clean lines like the opponent's, not broken behind the dot (10.12.2026)
+  set('#plUsName', String(M.opts.name || T.us).replace(/\s+[·•]\s+/, '\n')); set('#plOppName', oppName());
+  for (const id of ['#plOppName', '#plUsName']) { const on = $p(id); if (on) on.classList.toggle('two', /\n/.test(on.textContent)); } set('#plCdLab', T.countdown);
   for (const [id, t] of [['#plBuffs', T.buffs], ['#plExit', T.leaveB], ['#plSet', T.settings], ['#plLogBtn', T.log], ['#plSpeed', T.tempo]]) { const b = $p(id); if (b) { b.title = t; b.setAttribute('aria-label', t); } }
   const sp = $p('#plSpeed'); if (sp) { sp.innerHTML = SPEEDS.map(v => `<option value="${v}">${esc(speedName(v))}</option>`).join(''); sp.value = String(settings.speed); }
   const nx = $p('#plStep'); if (nx) { nx.querySelector('span').textContent = T.next; nx.title = T.nextTip; }
@@ -28903,7 +28926,7 @@ function renderTokens(serving) {
   for (const [slot, id] of Object.entries(lu.slots)) {
     const p = P(id); let el = M.tokens[id];
     if (!el) {
-      el = document.createElement('button'); el.className = 'tok us'; el.dataset.id = id; el.type = 'button'; el.title = p.name;
+      el = document.createElement('button'); el.className = 'tok us'; el.dataset.id = id; el.type = 'button'; el.title = verName(p.name);
       el.style.setProperty('--rc', ROLE_COL[p.isLibero ? 'Li' : p.role] || '#999');
       // the character's picture as a standee on the court (test, 02.11.2026), in the colours of its rarity
       const rg = RAR_GRAD[(p.ch && p.ch.rarity) || 'N'] || RAR_GRAD.N;
@@ -28975,7 +28998,7 @@ function renderStrip() {
   });
 }
 function makeCard(p) {
-  const el = document.createElement('button'); el.type = 'button'; el.className = 'g-card'; el.dataset.id = p.id; el.title = p.name; el.setAttribute('aria-label', p.name);
+  const el = document.createElement('button'); el.type = 'button'; el.className = 'g-card'; el.dataset.id = p.id; el.title = verName(p.name); el.setAttribute('aria-label', verName(p.name));
   el.style.setProperty('--rc', ROLE_COL[p.isLibero ? 'Li' : p.role] || '#999');
   el.innerHTML = `<span class="g-pic art">${HFH.ART.half(p.ch || p)}</span><span class="g-rl">${p.isLibero ? 'Li' : p.role}</span><span class="g-ult" data-noi18n>Ultimate</span>
     <span class="g-nm" data-noi18n>${esc(p.short)}</span><span class="g-dec" data-noi18n></span>
@@ -29324,7 +29347,7 @@ function showFloat(text, cls) {
 async function cutIn(p, skill, mate, kind, sub) {
   const el = $p('#plCut');
   el.style.setProperty('--rc', ROLE_COL[p.isLibero ? 'Li' : p.role] || '#ff7a2f');
-  el.innerHTML = `<div class="band"><span class="k">Ultimate</span><b>${skSym(kind, sub)}${esc(tcase0(skill || ''))}</b><span class="who">${esc(mate ? mate.name + ' + ' + p.name : p.name)}</span></div>`;
+  el.innerHTML = `<div class="band"><span class="k">Ultimate</span><b>${skSym(kind, sub)}${esc(tcase0(skill || ''))}</b><span class="who">${esc(mate ? verName(mate.name) + ' + ' + verName(p.name) : verName(p.name))}</span></div>`;
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   await sleep(dur(900));
   el.classList.remove('show');
@@ -29400,7 +29423,7 @@ async function awakenFx(ev) {
     <div class="lines">${[0, 1, 2, 3, 4, 5, 6].map(i => `<i class="ln l${i}"></i>`).join('')}</div>
     <div class="aw-t"><b>Team Morale</b><b>Awakening</b></div>
     <div class="aw-team">${team.map((p, i) => `<span class="ap" style="--i:${i};--rc:${ROLE_COL[p.isLibero ? 'Li' : p.role] || '#ff8a3d'}">${fxArt(p)}</span>`).join('')}</div>
-    ${pct != null ? `<div class="aw-cap"><b>${esc(T.awTeam(pct))}</b><small>Team Morale Awakening</small></div>` : ''}`, dur(2300));
+    ${pct != null ? `<div class="aw-cap"><b>${esc(T.awTeam(pct))}</b><small>${awakeW()}</small></div>` : ''}`, dur(2300));
 }
 // on auto: the dark court with "Choose Spiker" for a moment, the picked player marked
 async function flashChoose(req) {
@@ -29546,7 +29569,7 @@ function renderHud(ev) {
   const mt = $p('#plMorTxt');
   mt.textContent = ev.awake ? T.awake(ev.perm ? null : ev.awakeLeft) : T.morale(Math.round(ev.morale || 0));
   // all Team Morale gained so far, also during an awakening (it does not fill the bar there, but counts for skills)
-  mt.title = 'Team Morale · ' + Math.round(ev.moraleTot || 0).toLocaleString(LOC());
+  mt.title = moraleW() + ' · ' + Math.round(ev.moraleTot || 0).toLocaleString(LOC());
 }
 // new buffs of our players as a short message under the buff button, like in the game
 function buffToasts(ev) {
@@ -30052,7 +30075,7 @@ function showPrompt(req) {
     d.innerHTML = `<div class="sv-shade" aria-hidden="true"></div>
       <div class="sv-cut" data-noi18n>
         <span class="sv-art art" aria-hidden="true">${HFH.ART.half(p.ch || p)}</span>
-        <span class="sv-tag" style="--rc:${ROLE_COL[p.isLibero ? 'Li' : p.role] || '#999'}"><b>${p.isLibero ? 'Li' : esc(p.role)}</b><span>${esc(String(p.name).replace(/\s*\(.*$/, ''))}${/\(/.test(p.name) ? ` <small>${esc(String(p.name).replace(/^[^(]*/, ''))}</small>` : ''}</span></span>
+        <span class="sv-tag" style="--rc:${ROLE_COL[p.isLibero ? 'Li' : p.role] || '#999'}"><b>${p.isLibero ? 'Li' : esc(p.role)}</b><span>${esc(String(p.name).replace(/\s*\(.*$/, ''))}${/\(/.test(p.name) ? ` <small>${esc(verName(String(p.name).replace(/^[^(]*/, '')))}</small>` : ''}</span></span>
         ${sk ? `<span class="sv-sk${sk.isUlt() ? ' u' : ''}"><small>${esc(sk.isUlt() ? T.castUlt : T.casting)}</small><b>${esc(tcase0(sk.name))}</b></span>` : ''}
       </div>
       <div class="sv-ctl">
@@ -30359,7 +30382,7 @@ function showEnd(early) {
     <div class="end-score"><b>${fmt(r.score)}</b><span>${esc(T.score)}</span></div>
     <div class="end-tiles"><div><b>${r.points.us} : ${r.points.opp}</b><span>${esc(T.points)}</span></div><div><b>${r.rallies}</b><span>${esc(T.rallies)}</span></div>
       <div><b>${M.best ? fmt(M.best.power) : '–'}</b><span>${esc(T.best)}${best ? ': ' + esc(best.short) + (M.best.skill ? ' · ' + esc(tcase0(M.best.skill)) : '') : ''}</span></div>
-      <div title="Team Morale"><b>${fmt(Math.round((r.morale && r.morale.total) || 0))}</b><span>${esc(T.moraleTot((r.morale && r.morale.awakenings) || 0))}</span></div></div>
+      <div title="${moraleW()}"><b>${fmt(Math.round((r.morale && r.morale.total) || 0))}</b><span>${esc(T.moraleTot((r.morale && r.morale.awakenings) || 0))}</span></div></div>
     <div class="end-h"><b>${esc(T.avgH)}</b><span class="hint">${esc(T.avgHint)}</span></div>
     <div class="end-tabw"><table class="end-tab avg"><thead><tr><th>${esc(T.player)}</th><th>${esc(T.share)}</th>${kinds.map(k => `<th>${esc(T.cols[k])}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
     <div class="dk-foot">${going ? `<button class="pbtn" id="enGo">${esc(T.resume)}</button>` : ''}<button class="pbtn ghost" id="enBack">${esc(going ? T.leave : T.back)}</button><button class="pbtn primary" id="enAgain">${esc(going ? T.restart : T.again)}</button></div>
