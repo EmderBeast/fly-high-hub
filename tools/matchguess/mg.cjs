@@ -1,0 +1,114 @@
+// Match Guess: win chances between the event's school teams (matchguessschool / monsterteam / matchguessmood / matchguessbuff)
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const W = '/mnt/project-files/discord-bot-hub/sim/peak';
+const c = {console}; c.window = c; c.globalThis = c; c.navigator = {}; vm.createContext(c);
+for (const f of JSON.parse(fs.readFileSync(path.join(W, 'files.json'), 'utf8'))) vm.runInContext(fs.readFileSync(path.join(W, f), 'utf8'), c, {filename: f});
+const H = c.HFH, D = H.loadData(c.HFH_RAW);
+const X = JSON.parse(fs.readFileSync('' + require('path').join(__dirname, 'matchguess-data.json') + '', 'utf8'));
+const NAMES = {1: 'Karasuno', 2: 'Aoba Johsai', 3: 'Nekoma', 4: 'Date Kogyo', 5: 'Shiratorizawa', 6: 'Fukurodani', 7: 'Johzenji', 8: 'Inarizaki'};
+const OPT = Object.assign({mood: true, buff: true, lv: 80, target: 5}, JSON.parse(process.env.OPT || '{}'));
+
+function rng(seed) { let a = seed | 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const wpick = (R, arr, w) => { let s = arr.reduce((a, x) => a + w(x), 0), r = R() * s; for (const x of arr) { r -= w(x); if (r < 0) return x; } return arr[arr.length - 1]; };
+
+const SK = () => (OPT.r1 === false ? undefined : {S1: 1, S2: 1, S3: 1, S4: 1});
+function team(school, R) {
+  const ids = X.teams[String(141000 + school * 100 + 1 + Math.floor(R() * 5))];
+  const T = {slots: {}, libero: {id: ids[6], lv: OPT.lv, skill: SK()}, bench: [], subs: [], specialty: 'auto'};
+  for (let s = 1; s <= 6; s++) T.slots[s] = {id: ids[s - 1], lv: OPT.lv, skill: SK()};
+  return T;
+}
+// mood per player: weights by rarity; Coefficient read as per mille (150-250 = 15-25 %)
+function mood(rare, R) {
+  const rows = X.mood.filter(m => m.Rare === Math.max(1, rare - 1));   // card Rare 2..5 = N..SSR; mood table Rare 1..5 (assumed: card Rare-1)
+  const m = wpick(R, rows, r => r.Weight), [lo, hi] = m.Coefficient;
+  const v = (lo + R() * (hi - lo)) / 10;
+  return m.IncDec === 2 ? -v : v;
+}
+// buff: one per school from its pool (10 general + 5 own), tier 0xx / 1xx (half) / 2xx (x1.5) equally likely
+function pickBuff(school, R) {
+  const base = Object.keys(X.buff).map(Number).filter(i => i <= 50 && X.buff[i][0].includes(school));
+  const id = base[Math.floor(R() * base.length)] + [0, 100, 200][Math.floor(R() * 3)];
+  return {id, k: id % 100 || 100, v: X.buff[id][1]};
+}
+// main always-on parts of each buff; triggered parts as a rough average share (assumption)
+function applyBuff(me, op, b) {
+  const v = b.v, add = (sim, stat, val, on) => sim.aura({stat, val, mode: 'pct', on: on || (() => true), key: 'mg' + b.id, src: 'Match Guess'});
+  const counters = H.COUNTERS[me.specialty] === op.specialty, countered = H.COUNTERS[op.specialty] === me.specialty;
+  const A = (st, val) => (Array.isArray(st) ? st : [st]).forEach(s => add(me, s, val));
+  const O = (st, val, on) => (Array.isArray(st) ? st : [st]).forEach(s => add(op, s, -val, on));
+  switch (b.k) {
+    case 1: if (counters) A('Basic', v[0]); O('Block', v[1], p => p.front); O(['Receive', 'Save'], v[2], p => p.back); break;
+    case 2: if (counters) A('Basic', v[0]); O('Power', v[1]); O('Quick', v[2]); break;
+    case 3: A(['Awareness', 'Reflex'], v[0]); A('Basic', v[1] * v[2] * 0.3); break;
+    case 4: A(['Power', 'Quick'], v[0]); A(['Awareness', 'Strength'], v[1]); A(['Receive', 'Save'], -v[2]); A('Block', -v[3]); A(['Reflex', 'Spirit'], -v[4]); break;
+    case 5: A(['Receive', 'Save'], v[0]); A('Block', v[1]); A(['Reflex', 'Spirit'], v[2]); A(['Power', 'Quick'], -v[3]); A(['Awareness', 'Strength'], -v[4]); break;
+    case 6: if (countered) A('Basic', v[0]); O('Basic', v[1] * v[2] * 0.6); break;
+    case 7: if (countered) A('Basic', v[0]); A('Basic', v[1] * v[2] * 0.6); break;
+    case 8: case 9: A('Basic', v[0] * 0.4); break;
+    case 10: A('Awareness', -v[0]); A(['Power', 'Quick'], v[1]); A('Strength', -v[2]); A('AtkTech', v[3]); break;
+    case 11: A(['Power', 'Quick'], v[0]); break;
+    case 12: A('Serve', v[0]); break;
+    case 13: A('Block', v[0]); A('Quick', v[1]); break;
+    case 14: A('Awareness', v[0]); A('Strength', v[1]); A('Basic', v[2] * v[3] * 0.5); break;
+    case 15: A('Basic', v[0] * 0.5); A(['AtkTech', 'DefTech'], v[1] * 0.5); break;
+    case 16: A('Strength', v[0]); A('AtkTech', v[1] * 0.5); break;
+    case 17: A('Strength', v[0]); O('Receive', v[1] * 0.5); break;
+    case 18: A('Strength', v[1] * 0.5); break;
+    case 19: A('Strength', v[1] * 0.3); break;
+    case 20: A('Serve', v[1] * 0.4); break;
+    case 21: A('Receive', v[0]); A('Quick', v[1] * 0.4); break;
+    case 22: A('Receive', v[0]); A('Receive', v[1] * 0.2); break;
+    case 23: O('Receive', v[1] * 0.4, p => p.back); break;
+    case 24: A(['Power', 'Quick'], v[1] * 0.4); break;
+    case 25: break;
+    case 26: A('Block', v[0] + v[1] * v[2] * 0.3); break;
+    case 27: A('Block', v[0]); break;
+    case 28: A('Block', v[0]); A('Receive', v[1] * 0.3); break;
+    case 29: A('Block', v[0]); A('Power', v[1] * 0.3); break;
+    case 30: A('Block', v[0] + v[1] * v[2] * 0.6); break;
+    case 31: A('Awareness', v[0]); break;
+    case 32: A('Power', v[0]); break;
+    case 33: A('Awareness', v[0]); A('Strength', v[1]); break;
+    case 34: A('Awareness', v[0]); break;
+    case 35: A('Strength', v[0]); A('Awareness', v[1] * 0.4); break;
+    case 36: A('Power', v[1] * 0.3); break;
+    case 37: A(['Receive', 'Save', 'Block'], v[1] * 0.3); break;
+    case 38: A('Set', v[1] * 0.3); break;
+    case 39: A('Awareness', v[1] * 0.3); A('Strength', v[2] * 0.3); break;
+    case 40: A('AtkTech', v[1] * 0.3); A('DefTech', v[2] * 0.3); break;
+    case 41: A('Basic', v[1] * v[2] * 0.6); break;
+    case 42: A('Basic', v[1] * 0.2); break;
+    case 43: A('Receive', v[1]); A('Block', -v[2]); A('Power', v[3]); break;
+    case 44: A('Receive', v[1] * v[3] * 0.6); A('Power', v[2] * v[3] * 0.6); break;
+    case 45: A('Receive', v[0] * v[1] * 0.4); A('Block', v[2] * v[3] * 0.4); break;
+    case 46: A('AtkTech', v[0]); A('DefTech', v[1] * 0.5); break;
+    case 47: A('DefTech', v[0]); A('AtkTech', v[1] * 0.5); break;
+    case 48: A('AtkTech', v[0]); A('DefTech', v[1]); break;
+    case 49: A('DefTech', v[0]); A('AtkTech', v[1] * 0.5); break;
+    case 50: A('AtkTech', v[0]); A(['Power', 'Quick'], v[1] * 0.5); break;
+  }
+}
+
+function match(s1, s2, seed) {
+  const R = rng(seed * 104729 + 7);
+  const T1 = team(s1, R), T2 = team(s2, R);
+  const m = new H.PvP(D, T1, T2, {target: OPT.target, firstServe: 'rand'}, seed);
+  // the "defense" side B has no subs in PvP; neither school uses subs here
+  if (OPT.mood) for (const sim of [m.A, m.B]) for (const p of sim.players) {
+    const pct = mood(X.rare[p.id] || 3, R);
+    sim.aura({stat: 'Basic', val: pct, mode: 'pct', on: q => q === p, key: 'mood', src: 'Mood'});
+  }
+  if (OPT.buff) { applyBuff(m.A, m.B, pickBuff(s1, R)); applyBuff(m.B, m.A, pickBuff(s2, R)); }
+  const r = m.run();
+  return r;
+}
+
+const pairs = (process.env.PAIRS || '7-1,2-6,5-8,1-7,3-5').split(',').map(s => s.split('-').map(Number));
+const N = +(process.env.N || 2000);
+for (const [a, b] of pairs) {
+  let wa = 0, sc = {};
+  for (let i = 0; i < N; i++) { const r = match(a, b, 1 + i); if (r.win) wa++; const k = r.score.join(':'); sc[k] = (sc[k] || 0) + 1; }
+  const top = Object.entries(sc).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k, v]) => `${k} ${(100 * v / N).toFixed(0)}%`).join(', ');
+  console.log(`${NAMES[a].padEnd(14)} ${(100 * wa / N).toFixed(1).padStart(5)}%  vs  ${NAMES[b].padEnd(14)} ${(100 - 100 * wa / N).toFixed(1).padStart(5)}%   | häufigste: ${top}`);
+}

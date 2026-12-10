@@ -724,13 +724,73 @@ window.HFH_JPCHG.params = {
       const dayOf = (i) => { if (!st0) return ""; const d = new Date(e.s.slice(0, 10) + "T12:00"); d.setDate(d.getDate() + ((i + 1 - st0 + n) % n)); return d.toLocaleDateString(LOC(), { day: "2-digit", month: "2-digit" }); };
       const today = new Date(); today.setHours(12, 0, 0, 0);
       const order = st0 ? e.pairs.map((p, i) => i).sort((x, y) => ((x + 1 - st0 + n) % n) - ((y + 1 - st0 + n) % n)) : e.pairs.map((p, i) => i);
-      body += `<p class="hint2">${esc(t.guessTimes(e.times[0].replace(/(\d\d:\d\d):\d\d/g, "$1"), e.times[1]))}</p><details class="ev-sec"${live ? " open" : ""}><summary>${t.guessH} (${n})</summary><table class="wk-tbl ev-tbl ev-pairs">${order.map((i) => { const [x, y] = e.pairs[i], dl = dayOf(i), isT = st0 && dl === today.toLocaleDateString(LOC(), { day: "2-digit", month: "2-digit" });
+      body += `<p class="hint2">${esc(t.guessTimes(e.times[0].replace(/(\d\d:\d\d):\d\d/g, "$1"), e.times[1]))}</p>`;
+      if (MG && evReg === "gl" && e.s.slice(0, 10) === "2026-12-09") body += mgBlock(e, sch); else
+      body += `<details class="ev-sec"${live ? " open" : ""}><summary>${t.guessH} (${n})</summary><table class="wk-tbl ev-tbl ev-pairs">${order.map((i) => { const [x, y] = e.pairs[i], dl = dayOf(i), isT = st0 && dl === today.toLocaleDateString(LOC(), { day: "2-digit", month: "2-digit" });
         return `<tr${isT ? ' class="on"' : ""}><td class="nw">${dl ? dl + (isT ? " ◀" : "") : ""}</td><td class="nw hint2">#${i + 1}</td><td>${esc(sch(x))} <i>vs</i> ${esc(sch(y))}</td></tr>`; }).join("")}</table><p class="hint2">${esc(st0 ? t.guessOrder : t.guessOrderJp)}</p></details>`;
     }
     if (e.k === "banner") body += `<p class="hint2">${a("banners", t.bannerSee)}</p>`;
     body += (e.sec || []).map(evSec).join("");
     const when = one ? evFmt(e.s, true) : perm ? t.since(evFmt(e.s, true)) : `${evFmt(e.s, true)} – ${evFmt(e.e, true)}`;
     return `<div class="ev-card k-${e.k}${live ? " live" : ""}${past ? " past" : ""}"><div class="ev-h"><span class="ev-kind">${esc(e.k === "banner" ? kindN(e.kind) : t.k[e.k] || e.k)}</span><b>${esc(name)}</b>${st}</div><div class="ev-when">${when}</div>${body}</div>`;
+  }
+  /* ---------------------------------------------------------------- Match Guess (lib/matchguess.js, 10.12.2026)
+     Paarungen mit Aufstellung, Laune-Smileys und Buff wie im Spiel (Grafiken aus matchguessview.ab), Gewinnchancen aus dem Peak-PvP. */
+  const MG = window.HFH_MG || null;
+  const MGT = {
+    de: { h: "Paarungen, Aufstellungen und Chancen", chance: "Gewinnchance", res: "Ergebnis", today: "heute", day: "Tag unbekannt", lu: "Aufstellung im Spiel",
+      luMaybe: "Mögliche Aufstellungen (eine der 5 wird ausgelost)", pool: (n) => `Mögliche Buffs (${n}, einer wird ausgelost)`, spec: "Spezialität", libero: "Libero",
+      pDay: (p, pc) => `Mit Laune und Buffs von heute: ${p} %${pc ? ` (${pc} %, falls der Spezialitäten-Konter greift)` : ""}.`,
+      moodH: "Laune (Smileys)", moodTxt: "Jeder Spieler bekommt pro Match eine Laune: gut = Werte +15 bis 25 %, normal = ±0 bis 5 %, schlecht = −15 bis 25 %. Starke Karten haben öfter schlechte Laune:",
+      rar: "Seltenheit", how: "Chance = Anteil gewonnener Matches im Simulator (Peak-PvP, Satz bis 5, Level 80, alle Skills Stufe 1, ohne Potentials und Memory, je 3.000 Matches mit ausgeloster Aufstellung, Laune und Buff). Das ist eine Wahrscheinlichkeit, kein sicheres Ergebnis. Die Reihenfolge der Tage steht nicht in den Spieldateien.",
+      tier: "Buffs gibt es in drei Stufen: halbe, normale und 1,5-fache Werte (hier die normale Stufe)." },
+    en: { h: "Pairings, lineups and chances", chance: "Win chance", res: "Result", today: "today", day: "day unknown", lu: "Lineup in the game",
+      luMaybe: "Possible lineups (one of the 5 is drawn)", pool: (n) => `Possible buffs (${n}, one is drawn)`, spec: "Specialty", libero: "Libero",
+      pDay: (p, pc) => `With today's mood and buffs: ${p}%${pc ? ` (${pc}% if the specialty counter applies)` : ""}.`,
+      moodH: "Mood (smileys)", moodTxt: "Every player gets a mood per match: good = stats +15 to 25%, normal = ±0 to 5%, bad = −15 to 25%. Strong cards are more often in a bad mood:",
+      rar: "Rarity", how: "Chance = share of matches won in the simulator (Peak PvP, set to 5, level 80, all skills level 1, no potentials or memories, 3,000 matches each with drawn lineup, mood and buff). It is a probability, not a sure result. The order of the days is not in the game files.",
+      tier: "Buffs come in three tiers: half, normal and 1.5× values (normal tier shown here)." }
+  };
+  const mgT = () => MGT[L()] || MGT.en;
+  const MGI = (n) => `img/mg/${n}.webp`;
+  const MGM = ["bad", "normal", "good"];
+  function mgCard(id, md, slot) {
+    const c = charBy(id); if (!c) return `<span class="mg-slot"></span>`;
+    const sm = md == null ? "" : `<img class="mg-mood" src="${MGI(MGM[md + 1])}" alt="">`;
+    return `<span class="mg-slot">${headCard(c, `data-go="player-${c.id}"`, sm)}<i>${slot === 7 ? "L" : slot}</i></span>`;
+  }
+  function mgCourt(lu, mood) {
+    // wie im Spiel: oben 1 6 5, unten Libero 2 3 4
+    const at = (s) => mgCard(lu[s - 1], mood ? mood[s - 1] : null, s);
+    return `<div class="mg-court"><div class="mg-row">${[1, 6, 5].map(at).join("")}</div><div class="mg-row">${[7, 2, 3, 4].map(at).join("")}</div></div>`;
+  }
+  const mgBuff = (id) => { const b = MG.buffs[id]; return b ? `<div class="mg-buff"><img src="${MGI("buff")}" alt=""><span>${esc(b[L()] || b.en)}</span></div>` : ""; };
+  const mgSch = (s) => { const ls = MG.lineups[s], c = charBy(ls[0][0]); return c ? c.school : ""; };
+  function mgTeam(s, d, name) {
+    const t = mgT();
+    const head = `<div class="mg-th"><img src="${MGI("s" + s)}" alt=""><b>${esc(name)}</b>${d && d.spec ? `<span class="hint2">${t.spec}: ${esc(specN(d.spec))}</span>` : ""}</div>`;
+    if (d) return `<div class="mg-team">${head}${mgCourt(d.lu, d.mood)}${mgBuff(d.buff)}</div>`;
+    const pool = MG.pools[s] || [];
+    return `<div class="mg-team">${head}<p class="hint2">${t.luMaybe}</p>${MG.lineups[s].map((lu) => `<div class="wk-mini">${lu.map((id) => { const c = charBy(id); return c ? `<a href="#player-${c.id}" title="${esc(cName(c))}"><img class="head r-${c.rarity}" src="${img.head(c.id)}" alt=""></a>` : ""; }).join("")}</div>`).join("")}
+      <details class="ev-sec"><summary>${t.pool(pool.length)}</summary>${pool.map(mgBuff).join("")}<p class="hint2">${t.tier}</p></details></div>`;
+  }
+  function mgBlock(e, sch) {
+    const t = mgT(), now = new Date(), tday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const dayOf = {}; Object.entries(MG.days).forEach(([d, x]) => { dayOf[x.pair] = d; });
+    const order = MG.pairs.map((p, i) => i + 1).sort((x, y) => (dayOf[y] || "") > (dayOf[x] || "") ? 1 : (dayOf[y] || "") < (dayOf[x] || "") ? -1 : x - y);
+    const rows = order.map((n) => {
+      const [a, b, p] = MG.pairs[n - 1], dk = dayOf[n], D0 = dk ? MG.days[dk] : null, isT = dk === tday, na = sch(e.pairs[n - 1][0]), nb = sch(e.pairs[n - 1][1]);
+      const dl = dk ? new Date(dk + "T12:00").toLocaleDateString(LOC(), { day: "2-digit", month: "2-digit" }) + (isT ? ` · ${t.today}` : "") : t.day;
+      const res = D0 && D0.res ? `<span class="mg-res">${D0.res[0]}:${D0.res[1]}</span>` : "";
+      const pv = D0 && D0.p != null ? D0.p : p;
+      const bar = pv == null ? "" : `<span class="mg-bar" title="${t.chance}"><span style="width:${pv}%">${pv} %</span><span>${100 - pv} %</span></span>`;
+      const body = D0 && D0.a ? `<p class="hint2">${t.pDay(D0.p, D0.pc)}</p><div class="mg-vs">${mgTeam(a, D0.a, na)}<img class="mg-vsi" src="${MGI("vs")}" alt="VS">${mgTeam(b, D0.b, nb)}</div>`
+        : `<div class="mg-vs">${mgTeam(a, null, na)}<img class="mg-vsi" src="${MGI("vs")}" alt="VS">${mgTeam(b, null, nb)}</div>`;
+      return `<details class="mg-pair${isT ? " on" : ""}"${isT ? " open" : ""}><summary><span class="mg-d">${esc(dl)}</span><span class="hint2">#${n}</span><span class="mg-s"><img src="${MGI("s" + a)}" alt="">${esc(na)}</span>${res || bar}<span class="mg-s r">${esc(nb)}<img src="${MGI("s" + b)}" alt=""></span></summary>${body}</details>`;
+    }).join("");
+    const rn = ["N", "R", "SR", "SSR", "UR"];
+    const moodT = `<details class="ev-sec"><summary>${t.moodH}</summary><p class="hint2">${t.moodTxt}</p><table class="wk-tbl ev-tbl mg-mt"><tr><td>${t.rar}</td>${MGM.map((m) => `<td><img src="${MGI(m)}" alt=""></td>`).join("")}</tr>${rn.map((r, i) => { const w = MG.mood[i + 1], s = w[0] + w[1] + w[2]; return `<tr><td>${r}</td>${[0, 1, 2].map((k) => `<td>${Math.round(100 * w[k] / s)} %</td>`).join("")}</tr>`; }).join("")}</table></details>`;
+    return `<h3 class="mg-h">${t.h}</h3><div class="mg-list">${rows}</div>${moodT}<p class="hint2">${t.how}</p>`;
   }
   function renderEvents() {
     const root = $("#tab-events"); if (!root) return;
