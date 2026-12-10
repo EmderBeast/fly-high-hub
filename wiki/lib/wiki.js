@@ -353,11 +353,46 @@ window.HFH_JPCHG.params = {
   const srT = () => SRCT[L()] || SRCT.en;
   const SRC_ORDER = ["cap", "game", "tab", "tabx", "obs", "txt"];
   const srcRec = (kind, id, part) => { if (!SRC) return null; const g = SRC[kind] && SRC[kind][id]; return g ? (part ? g[part] : g) || null : null; };
+  // Hinweise in herkunft.js sind deutsch (erzeugt von tools/herkunft/build.py). Für die anderen Sprachen hier die englische Fassung; ein neuer Hinweis ohne Eintrag bleibt deutsch.
+  const SRC_NOTE_EN = {
+    "Resonanz-Zeile vorhanden; sie ändert nur Werte eines Skills, die nicht automatisch abgeglichen sind": "Resonance row exists; it only changes values of a skill that are not checked automatically",
+    "Keine Tabellenzeilen im ausgewerteten Tabellenstand (Karte evtl. neuer)": "No table rows in the analysed table version (the card may be newer)",
+    "Skill-Listen S1/S2 in der Tabelle vertauscht; Simulator wie Tabelle (fuSlotSwap, 4.63.285)": "Skill lists S1/S2 are swapped in the table; simulator follows the table (fuSlotSwap, 4.63.285)",
+    "Text: auf dem Feld; Tabelle ohne Feld-Prüfung. Simulator wie Tabelle (seit 4.63.246/247)": "Text: on the court; table has no on-court check. Simulator follows the table (since 4.63.246/247)",
+    "Text 60 % Chance; Tabelle hat Probability 30/45/60 %. Simulator wie Tabelle": "Text says 60% chance; table has Probability 30/45/60%. Simulator follows the table",
+    "Text: auf dem Feld; Tabelle: Teil 11093131 ohne Feld-Prüfung. Simulator wie Tabelle (kgS3Bench, 4.63.284)": "Text: on the court; table: part 11093131 has no on-court check. Simulator follows the table (kgS3Bench, 4.63.284)",
+    "Offener Widerspruch: Text 8 Netzüberquerungen, Tabelle 9. Simulator folgt dem Text": "Open conflict: text says 8 net crossings, table 9. Simulator follows the text",
+    "Offener Widerspruch: Text Serve +10 % dauerhaft, Tabelle 2 Netzüberquerungen. Simulator folgt dem Text": "Open conflict: text says Serve +10% permanently, table 2 net crossings. Simulator follows the text",
+    "Zahl im Text (12 %) und Tabelle (10 %) verschieden, ungeklärt": "Number differs between text (12%) and table (10%), unresolved",
+    "Zahlen in Text und Tabelle vertauscht, ungeklärt": "Numbers are swapped between text and table, unresolved",
+    "Textzahl 12 % fehlt in der Tabelle, ungeklärt": "The 12% from the text is missing in the table, unresolved",
+    "Offener Widerspruch: Text Receive +15 % bis zur nächsten Annahme, Tabelle 1 Netzüberquerung. Simulator folgt dem Text": "Open conflict: text says Receive +15% until the next receive, table 1 net crossing. Simulator follows the text",
+    "Offener Widerspruch: Text Reflex +20 % für 2 Netzüberquerungen, Tabelle 1. Simulator folgt dem Text": "Open conflict: text says Reflex +20% for 2 net crossings, table 1. Simulator follows the text",
+    "Text: auf dem Feld; Tabelle: 26055212 ohne Feld-Prüfung. Simulator wie Tabelle (kuR2Bench, 4.63.284)": "Text: on the court; table: 26055212 has no on-court check. Simulator follows the table (kuR2Bench, 4.63.284)",
+    "Block-Spieler auch auf der Bank (Ziel 28): Tabelle + JP-Mitschnitt (Gegner, peak2111), seit 4.63.292": "Block players on the bench count too (target 28): table + JP capture (opponent, peak2111), since 4.63.292",
+    "+50 % jeder Spike für 1 Satz: Tabelle + JP-Mitschnitt (peak2111), seit 4.63.292": "+50% on every spike for 1 set: table + JP capture (peak2111), since 4.63.292",
+    "Satz-Buff bleibt nach Wechsel: Tabelle + JP-Mitschnitt (futa), seit 4.63.292": "Set-long buff stays after a substitution: table + JP capture (futa), since 4.63.292",
+    "fuR2 bleibt bei allen, wenn Futakuchi das Feld verlässt: JP-Mitschnitt (4.63.220)": "fuR2 stays on everyone when Futakuchi leaves the court: JP capture (4.63.220)",
+    "Text: auf dem Feld; Tabelle: Teile ohne Feld-Prüfung. Simulator wie Tabelle (seit 4.63.246/247)": "Text: on the court; table: parts have no on-court check. Simulator follows the table (since 4.63.246/247)",
+    "Text 1x je Match, Tabelle 1x je Satz; im Simulator gleich (nur ein Satz)": "Text says once per match, table once per set; the same in the simulator (one set only)",
+    "Moral-Teile (600/1200) nur auf dem Feld: Entscheidung nach Spielerbeobachtung (shMorCourt); Tabelle gibt 600er auch von der Bank. Grundteil bleibt wie Tabelle": "Morale parts (600/1200) only on the court: decided from player observation (shMorCourt); the table gives the 600 part from the bench too. The base part stays as in the table",
+    "+100 % Strength ab 600 Moral wirkt schon ab R2 (steht so in der Tabelle 5205502), von Emder im Spiel bestätigt": "+100% Strength from 600 Morale already works from R2 (as in table 5205502), confirmed in game by Emder",
+    "Exit-Buff auch unter R4: Spieler-Screenshot; Entfernen wie Tabelle (shR4Bench/shR4Any)": "Exit buff also below R4: player screenshot; removal as in the table (shR4Bench/shR4Any)",
+    "Text: auf dem Feld; Tabelle: ohne Feld-Prüfung. Simulator wie Tabelle (yaR4Bench, 4.63.284)": "Text: on the court; table: no on-court check. Simulator follows the table (yaR4Bench, 4.63.284)",
+    "DEF-Technik +10 % \"1 Set(s)\": im Spiel bestätigt (Effect Info 18.11.2026); Text hat recht, Tabelle (2 Netzüberquerungen) nicht": "DEF Technique +10% \"1 Set(s)\": confirmed in game (Effect Info 18 Nov 2026); the text is right, the table (2 net crossings) is not",
+    "Text: auf dem Feld; Tabelle: 55013111 ohne Feld-Prüfung. Simulator wie Tabelle (seit 4.63.246/247); Mitschnitt geplant": "Text: on the court; table: 55013111 has no on-court check. Simulator follows the table (since 4.63.246/247); capture planned",
+    "Satz-Buff bleibt, Moral zählt nur auf dem Feld (wie Tabelle) seit 4.63.292": "Set-long buff stays, Morale only counts on the court (as in the table) since 4.63.292",
+    "Text: nur auf dem Feld; Tabelle: auch von der Bank (1x je Abklingzeit). Simulator wie Tabelle seit 4.63.292": "Text: only on the court; table: from the bench too (once per cooldown). Simulator follows the table since 4.63.292",
+    "Offener Widerspruch: Text \"bis 20 %\" (4 Stapel), Tabelle Limit 8. Simulator folgt dem Text": "Open conflict: text says \"up to 20%\" (4 stacks), table limit 8. Simulator follows the text",
+    "MAINTAIN nur Kuroo + 1 zufälliger Mitspieler: Tabelle (Ziel 34) und JP-Mitschnitte ch1911/runs4 (70 Ballwechsel), seit 4.63.293": "MAINTAIN only for Kuroo + 1 random teammate: table (target 34) and JP captures ch1911/runs4 (70 rallies), since 4.63.293",
+    "Set-Buff geht an Akaashi (5202) wie Text: Mitschnitt hfa_peak2111c": "The Set buff goes to Akaashi (5202) as in the text: capture hfa_peak2111c",
+    "Aktiv nur mit allen 3 in der Startaufstellung; nach Einwechslung ab der nächsten Rally (Mitschnitte garena/hfa_peak2111)": "Active only with all 3 in the starting lineup; after a substitution from the next rally on (captures garena/hfa_peak2111)" };
+  const srcNote = (r) => { const n = (r && r[5]) || ""; return L() === "de" ? n : SRC_NOTE_EN[n] || n; };
   const srcTip = (r) => { const t = srT(), x = t.cls[r[0]]; const bits = [x[1]];
     if (r[1] || r[2]) bits.push([r[1] ? `${t.jp}: ${t.m(r[1])}` : "", r[2] ? `${t.gl}: ${t.m(r[2])}` : ""].filter(Boolean).join(", "));
     if (r[3]) bits.push(`${t.tbl}: ${[r[3] & 1 ? t.tGL : "", r[3] & 2 ? t.tJP : ""].filter(Boolean).join(" + ")}`);
     if (r[4]) bits.push(t.pairs(r[4]));
-    if (r[5]) bits.push(`${t.note}: ${r[5]}`);
+    if (r[5]) bits.push(`${t.note}: ${srcNote(r)}`);
     return bits.join("\n"); };
   const srcLabel = (r) => { const t = srT(); let l = t.cls[r[0]][0]; if (r[0] === "cap") l += " " + [r[1] ? t.jp : "", r[2] ? t.gl : ""].filter(Boolean).join(" + "); return l; };
   const srcB = (r) => r ? `<span class="src-b src-${r[0]}" title="${esc(srcTip(r))}">${esc(srcLabel(r))}${r[5] ? " ⓘ" : ""}</span>` : "";
@@ -367,9 +402,9 @@ window.HFH_JPCHG.params = {
     const t = srT(), u0 = u();
     const rows = ["S1", "S2", "S3", "S4", "R2", "R4"].filter((k) => g[k]).map((k) => { const r = g[k], s = c.skills[k];
       const nm = k[0] === "S" ? `${u0.skill} ${k.slice(1)}${s && s.name ? " · " + esc(gt(s.name)) : ""}` : `${w().res} ${k.slice(1)}`;
-      return `<tr><td class="nw">${nm}</td><td>${srcB(r)}</td><td class="hint2">${esc([r[1] ? `${t.jp} ${t.m(r[1])}` : "", r[2] ? `${t.gl} ${t.m(r[2])}` : ""].filter(Boolean).join(" · "))}${r[5] ? `<div>${esc(r[5])}</div>` : ""}</td></tr>`; });
-    const bonds = (c.bonds || []).map((b) => D.bondById[b]).filter(Boolean).map((b) => { const r = srcRec("b", b.id); return r ? `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r)}</td><td class="hint2">${esc([r[1] ? `${t.jp} ${t.m(r[1])}` : "", r[2] ? `${t.gl} ${t.m(r[2])}` : ""].filter(Boolean).join(" · "))}${r[5] ? `<div>${esc(r[5])}</div>` : ""}</td></tr>` : ""; });
-    return `<table class="wk-tbl src-tbl">${rows.join("")}${bonds.join("")}</table><p class="hint2" style="margin-top:8px">${esc(t.caps(SRC))} <a class="wl" href="#sources">${esc(t.more)} ›</a></p>`;
+      return `<tr><td class="nw">${nm}</td><td>${srcB(r)}</td><td class="hint2">${esc([r[1] ? `${t.jp} ${t.m(r[1])}` : "", r[2] ? `${t.gl} ${t.m(r[2])}` : ""].filter(Boolean).join(" · "))}${r[5] ? `<div>${esc(srcNote(r))}</div>` : ""}</td></tr>`; });
+    const bonds = (c.bonds || []).map((b) => D.bondById[b]).filter(Boolean).map((b) => { const r = srcRec("b", b.id); return r ? `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r)}</td><td class="hint2">${esc([r[1] ? `${t.jp} ${t.m(r[1])}` : "", r[2] ? `${t.gl} ${t.m(r[2])}` : ""].filter(Boolean).join(" · "))}${r[5] ? `<div>${esc(srcNote(r))}</div>` : ""}</td></tr>` : ""; });
+    return `<div class="src-wrap"><table class="wk-tbl src-tbl">${rows.join("")}${bonds.join("")}</table></div><p class="hint2" style="margin-top:8px">${esc(t.caps(SRC))} <a class="wl" href="#sources">${esc(t.more)} ›</a></p>`;
   }
   /* ---------------------------------------------------------------- Artikel: Spieler */
   function artPlayer(id) {
@@ -1140,7 +1175,7 @@ window.HFH_JPCHG.params = {
     const rows = CHARS.filter(okC).map((c) => { const g = srcRec("c", c.id);
       return `<tr><td class="nw"><a class="wl" href="#player-${c.id}"><img class="head r-${c.rarity}" src="${img.head(c.id)}" alt="" style="width:26px;height:26px;vertical-align:middle;margin-right:6px">${esc(cName(c))}</a></td>${parts.map((k) => cell(g[k])).join("")}</tr>`; }).join("");
     const okN = (r, name) => (!q || name.toLowerCase().includes(q)) && (!srcF || r[0] === srcF);
-    const bRows = D.bonds.map((b) => [b, srcRec("b", b.id)]).filter(([b, r]) => r && okN(r, gt(b.name) + " " + b.name)).map(([b, r]) => `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r)}</td><td class="hint2">${esc(r[5] || "")}</td></tr>`).join("");
+    const bRows = D.bonds.map((b) => [b, srcRec("b", b.id)]).filter(([b, r]) => r && okN(r, gt(b.name) + " " + b.name)).map(([b, r]) => `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r)}</td><td class="hint2">${esc(srcNote(r))}</td></tr>`).join("");
     const mRows = MEMS.map((m) => [m, srcRec("m", m.id)]).filter(([m, r]) => r && okN(r, gt(m.name) + " " + m.name)).map(([m, r]) => `<tr><td>${a("memory-" + m.id, esc(gt(m.name)))} <span class="hint2">${esc(m.rarity)}</span></td><td>${srcB(r)}</td></tr>`).join("");
     const fBtn = (k, lab) => `<button type="button" class="${srcF === k ? "on" : ""}" data-srcf="${k}">${esc(lab)}${k ? ` (${cnt[k]})` : ""}</button>`;
     root.innerHTML = `<p class="wk-intro">${esc(t.intro)}</p>
@@ -1148,8 +1183,8 @@ window.HFH_JPCHG.params = {
       <div class="wk-panel"><div class="skh" style="margin-bottom:10px"><input type="search" class="src-q" data-srcq placeholder="${esc(t.search)}" value="${esc(srcQ)}">
         <span class="lvls src-f" style="margin-left:0">${fBtn("", t.all)}${SRC_ORDER.map((k) => fBtn(k, t.cls[k][0])).join("")}</span></div>
         <h2 class="wk-h2">${esc(w().players)}</h2><div class="src-wrap"><table class="wk-tbl src-tbl"><tr><th>${esc(t.player)}</th>${parts.map((k) => `<th>${k[0] === "S" ? esc(u0.skill) + " " + k.slice(1) : "R" + k.slice(1)}</th>`).join("")}</tr>${rows}</table></div></div>
-      <div class="wk-panel"><h2 class="wk-h2">${esc(t.bonds)}</h2><table class="wk-tbl src-tbl">${bRows}</table></div>
-      <div class="wk-panel"><h2 class="wk-h2">${esc(t.mems)}</h2><table class="wk-tbl src-tbl">${mRows}</table></div>`;
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.bonds)}</h2><div class="src-wrap"><table class="wk-tbl src-tbl">${bRows}</table></div></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.mems)}</h2><div class="src-wrap"><table class="wk-tbl src-tbl">${mRows}</table></div></div>`;
   }
   document.addEventListener("click", (e) => { const f = e.target.closest && e.target.closest("#tab-sources [data-srcf]"); if (f) { srcF = f.dataset.srcf; renderSources(); } });
   document.addEventListener("input", (e) => { if (e.target.matches && e.target.matches("#tab-sources [data-srcq]")) { srcQ = e.target.value; const pos = e.target.selectionStart; renderSources(); const i = $("#tab-sources [data-srcq]"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (e2) {} } } });

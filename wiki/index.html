@@ -26,8 +26,8 @@ var st=document.createElement('style');st.textContent='@media (min-width:861px){
 +'#x3nav:hover,#x3nav:focus-visible{opacity:1;width:22px}#x3nav:focus-visible{outline:2px solid #6fd3ff;outline-offset:2px}html.x3-navhide #x3nav{left:0}}'
 +'@media (max-width:860px){#x3nav{display:none}}';
 (document.head||R).appendChild(st);
-var de=/^de/i.test(navigator.language||'');
-function lab(h){return h?(de?'Leiste einblenden':'Show sidebar'):(de?'Leiste ausblenden':'Hide sidebar')}
+/* Titel nach der Sprache der Seite (html lang), nicht nach der des Browsers */
+function lab(h){var de=/^de/i.test(R.lang||navigator.language||'');return h?(de?'Leiste einblenden':'Show sidebar'):(de?'Leiste ausblenden':'Hide sidebar')}
 function apply(h){R.classList.toggle('x3-navhide',h);var b=document.getElementById('x3nav');if(b){b.textContent=h?'›':'‹';b.title=lab(h);b.setAttribute('aria-label',lab(h));b.setAttribute('aria-expanded',h?'false':'true')}
  try{window.dispatchEvent(new Event('resize'))}catch(e){}}
 apply(get());
@@ -36,6 +36,7 @@ function mk(){if(document.getElementById('x3nav')||!document.querySelector('.sna
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mk);else mk();
 window.addEventListener('load',mk);
 window.addEventListener('storage',function(e){if(e.key===K)apply(e.newValue==='1')});
+try{new MutationObserver(function(){var b=document.getElementById('x3nav');if(b){var l=lab(R.classList.contains('x3-navhide'));b.title=l;b.setAttribute('aria-label',l)}}).observe(R,{attributes:true,attributeFilter:['lang']})}catch(e){}
 })();
 </script><script src="_pack/img0.js"></script>
 <meta charset="utf-8">
@@ -2060,7 +2061,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
   $('tutBtn').onclick = tutOpen;
   tutLabels();
   // beim ersten Besuch des Rechners einmal von selbst zeigen
-  function tutAuto(){ let seen = '1'; try{ seen = localStorage.getItem(KEY+'-tut'); }catch(e){} if(!seen && location.hash==='#diamanten') tutOpen(); }
+  function tutAuto(){ if(location.hash!=='#diamanten'){ if(!tut.hidden){ tut.hidden = true; tutApply(); } return; } /* andere Unterseite: Tutorial nicht darüber stehen lassen */ let seen = '1'; try{ seen = localStorage.getItem(KEY+'-tut'); }catch(e){} if(!seen && tut.hidden) tutOpen(); }
   addEventListener('hashchange', tutAuto); setTimeout(tutAuto, 300);
 
   window.HFHDiaRe = ()=>{ renderSources(); fillCp(); update(); showRoll(); renderBanners(); tutLabels(); if(!tut.hidden) tutDraw(); };
