@@ -23,8 +23,8 @@ var st=document.createElement('style');st.textContent='@media (min-width:861px){
 +'#x3nav:hover,#x3nav:focus-visible{opacity:1;width:22px}#x3nav:focus-visible{outline:2px solid #6fd3ff;outline-offset:2px}html.x3-navhide #x3nav{left:0}}'
 +'@media (max-width:860px){#x3nav{display:none}}';
 (document.head||R).appendChild(st);
-var de=/^de/i.test(navigator.language||'');
-function lab(h){return h?(de?'Leiste einblenden':'Show sidebar'):(de?'Leiste ausblenden':'Hide sidebar')}
+function lab(h){var de=/^de/i.test(R.lang||navigator.language||'');return h?(de?'Leiste einblenden':'Show sidebar'):(de?'Leiste ausblenden':'Hide sidebar')}
+try{new MutationObserver(function(){var b=document.getElementById('x3nav');if(b){var h=R.classList.contains('x3-navhide');b.title=lab(h);b.setAttribute('aria-label',lab(h))}}).observe(R,{attributes:true,attributeFilter:['lang']})}catch(e){}
 function apply(h){R.classList.toggle('x3-navhide',h);var b=document.getElementById('x3nav');if(b){b.textContent=h?'›':'‹';b.title=lab(h);b.setAttribute('aria-label',lab(h));b.setAttribute('aria-expanded',h?'false':'true')}
  try{window.dispatchEvent(new Event('resize'))}catch(e){}}
 apply(get());
@@ -14003,6 +14003,15 @@ HFH.peakI18n = function (rootEl, lang) {
 <link rel="stylesheet" href="peak-tier.css"><link rel="stylesheet" href="peak-tier-look.css"><script src="peak-tier-data-v2.js"></script><link rel="stylesheet" href="peak-pot.css"><script src="peak-pot-data.js"></script><script src="peak-pot.js"></script>
 <script src="peak-meta-time.js"></script><script src="peak-sub-fix.js"></script><script src="peak-meta-res.js"></script><script src="peak-meta-cal.js"></script>
 <script src="peak-hb.js"></script>
+<style>/* 10.12.2026: this rule of peak-mobile.css must be there before the first render; the stylesheet itself comes after the page logic, so the hidden "Courts" view of the meta page used to fetch 13 player atlases (1.6 MB) nobody saw */
+body.pk-compact .pk-row:not(.open) > .pk-ln { display: none; }
+body.pk-botwait .botbox > .warn { visibility: hidden; }</style>
+<script>/* 10.12.2026: big files that the first view does not need load when they are needed: HFH.lazy(file) -> Promise (one request per file).
+ * peak-3d.js (466 KB, the 3D view of the playable match) with the Lineup page or at "Play match"; peak-bot-data.js (348 KB, the HFH-Bot zip) with the HFH-Bot page. */
+(function () { var H = window.HFH = window.HFH || {}, P = {};
+  H.lazy = function (f) { return P[f] || (P[f] = new Promise(function (ok, no) { var x = document.createElement('script'); x.src = f; x.async = true; x.onload = function () { ok(); }; x.onerror = function () { delete P[f]; no(new Error(f)); }; document.head.appendChild(x); })); };
+  H.lazyIdle = function (f) { var go = function () { setTimeout(function () { H.lazy(f).catch(function () {}); }, 1200); }; if (document.readyState === 'complete') go(); else window.addEventListener('load', go); };
+})();</script>
 <script>/* Peak Challenge – page logic (11.11.2026), in the look of the CC-Simulator (its CSS, court, cards and icons).
  * Needs HFH (engine, kits, data, art.js), HFH.PvP (pvp.js) and window.PEAK_META. */
 (function () {
@@ -14082,9 +14091,20 @@ function openWin(key, title, html, bindFn, from) {
 const subPair = (a, b) => `<span class="pk-sub">${pchip(a)}<i aria-hidden="true">→</i>${pchip(b)}</span>`;
 const pchip = id => { const c = ch(id); return c ? `<span class="pk-face r-${c.rarity.toLowerCase()}" title="${esc(c.name)}" role="img" aria-label="${esc(c.name)}" style="--rc:${ROLE_COL[c.pos]}"><span class="art">${HFH.ART.half(c)}</span>${posIcon(c.pos)}</span>` : ''; };
 
+// the hub's shared language (localStorage "hfh:lang": "de" or "en", 10.12.2026) comes first, so Wiki, CC-Simulator and Peak open in the
+// same language; Peak's own key "peak.lang" stays (other Peak scripts read it) and keeps Español/Français/Português, which the hub
+// only knows as "en"
+const hubLang = () => { try { const v = String(localStorage.getItem('hfh:lang') || '').replace(/"/g, ''); return v === 'de' || v === 'en' ? v : null; } catch (e) { return null; } };
+const hubLangSet = l => { try { localStorage.setItem('hfh:lang', l === 'de' ? 'de' : 'en'); } catch (e) { /* no storage */ } };
+const langStart = () => {
+  const own = store.get('lang', null), hub = hubLang();
+  const l = hub && !(hub === 'en' && own && own !== 'de') ? hub : own || ((navigator.language || 'de').slice(0, 2) === 'de' ? 'de' : 'en');
+  if (l !== own && (own || hub)) store.set('lang', l);
+  return l;
+};
 // ------------------------------------------------------------- state
 const S = {
-  lang: store.get('lang', (navigator.language || 'de').slice(0, 2) === 'de' ? 'de' : 'en'),
+  lang: langStart(),
   tab: store.get('tab', 'meta'), pool: store.get('pool', 'global'), side: 'mine',
   prof: 'acc', best: Object.assign({mode: 'atk', pool: 'japan', spec: 'power'}, store.get('best', {})),
   mine: null, mineName: '', opp: null, oppName: '',
@@ -14094,6 +14114,17 @@ const S = {
 };
 const withCheer = t => Object.assign(clone(t), {cheer: CHEER});
 // each profile keeps its own two teams; the fixed "Top Teams" are not saved (12.11.2026)
+// team names are stored in German ("Meta-Angriff (Haga & Co.) (geändert)"); nameTr shows them in the page's language where the
+// page's translator does not pass (match banner, data-noi18n): the tags at the end one by one, then the name itself
+const NAME_TAG = {'geändert': 'Team (geändert)', 'importiert': 'Team (importiert)', 'AI Coach': 'Dein Team (AI Coach)'};
+const nameTr = n => {
+  if (!n || S.lang === 'de') return n;
+  let m = /^(.*) \((geändert|importiert|AI Coach|Link)\)$/.exec(n);
+  if (m) { const t = NAME_TAG[m[2]] ? HFH.peakTr(NAME_TAG[m[2]], S.lang) : '', i = t.lastIndexOf(' ('); return nameTr(m[1]) + (i >= 0 ? t.slice(i) : ` (${m[2]})`); }
+  m = /^(.*) · Tierlist (Angriff|Verteidigung)$/.exec(n);
+  if (m) return `${m[1]} · ${HFH.peakTr('Tierlist', S.lang)} · ${HFH.peakTr(m[2], S.lang)}`;
+  return HFH.peakTr(n, S.lang);
+};
 const saveTeams = () => { const k = {acc: ['mine', 'opp'], lab: ['lab.mine', 'lab.opp']}[S.prof]; if (!k) return; store.set(k[0], {t: S.mine, n: S.mineName}); store.set(k[1], {t: S.opp, n: S.oppName}); };
 const teamPlayers = T => T ? [...Object.values(T.slots || {}), T.libero, ...(T.bench || [])].filter(Boolean) : [];
 
@@ -14165,7 +14196,7 @@ function bindLangDD() {
   const close = f => { list.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (f) btn.focus(); };
   btn.addEventListener('click', e => { e.stopPropagation(); if (list.hidden) { list.hidden = false; btn.setAttribute('aria-expanded', 'true'); (opts.find(o => o.getAttribute('aria-selected') === 'true') || opts[0]).focus(); } else close(); });
   opts.forEach((o, i) => {
-    o.addEventListener('click', () => { S.lang = o.dataset.lang; store.set('lang', S.lang); close(); render(); });
+    o.addEventListener('click', () => { S.lang = o.dataset.lang; store.set('lang', S.lang); hubLangSet(S.lang); close(); render(); });
     o.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.click(); } else if (e.key === 'ArrowDown') { e.preventDefault(); (opts[i + 1] || opts[0]).focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); (opts[i - 1] || opts[opts.length - 1]).focus(); } else if (e.key === 'Escape') close(true); });
   });
   document.addEventListener('click', e => { if (!dd.contains(e.target)) close(); });
@@ -14187,11 +14218,14 @@ function render() {
   else if (S.tab === 'tier') v.innerHTML = tierHtml();
   else if (S.tab === 'pot') v.innerHTML = HFH.peakPot ? HFH.peakPot.html() : '<div class="pk-page"><div class="panel"><p class="warn">peak-pot.js fehlt.</p></div></div>';
   else if (S.tab === 'inv') v.innerHTML = `<div class="grid"><section class="panel" id="side" aria-label="Inventar">${INVM.html()}</section></div>`;
-  else if (S.tab === 'bot') v.innerHTML = BOTM.html();
+  else if (S.tab === 'bot') { v.innerHTML = BOTM.html();
+    // the bot's zip (peak-bot-data.js) loads with this page; the "bot is missing" note stays hidden while it loads
+    if (!HFH.BOT && !S.botTried) { S.botTried = true; document.body.classList.add('pk-botwait'); const done = () => { document.body.classList.remove('pk-botwait'); if (S.tab === 'bot') render(); }; HFH.lazy('peak-bot-data.js').then(done, done); } }
   else v.innerHTML = rulesHtml();
   bind();
   if (S.tab === 'inv') INVM.bind($('#side'));
   if (S.tab === 'bot') BOTM.bind(v);
+  if (S.tab === 'match' && !HFH.P3D) HFH.lazyIdle('peak-3d.js');
   if (S.tab === 'pot' && HFH.peakPot) HFH.peakPot.bind(v);
   if (S.tab === 'coach' && PCM) PCM.bind(v);
   HFH.peakI18n(document.body, S.lang);
@@ -14515,15 +14549,21 @@ function bindProf() {
 // opponent, to watch (Auto) or to play yourself (serve, attack, block), one set to 5 points, no clock
 function openPlay() {
   if (!S.mine || !S.opp) return;
+  // the 3D view (peak-3d.js) loads on demand; the match opens once it is there (or could not be loaded: then without 3D, as before)
+  if (!HFH.P3D && !S.p3dTried) { if (S.p3dWait) return; S.p3dWait = true; const done = () => { S.p3dWait = false; S.p3dTried = true; openPlay(); }; HFH.lazy('peak-3d.js').then(done, done); return; }
   HFH.LANG = S.lang;
   HFH.PKPLAY.open({D, team: Object.assign(engineTeam(S.mine), {cheer: CHEER}), opp: Object.assign(clone(S.opp), {cheer: CHEER}), rules: rulesNow(),
-    name: S.mineName || 'Dein Team', oppName: S.oppName || 'Gegner', onClose: () => { const b = $('#sbPlay'); if (b) b.focus(); }});
+    name: nameTr(S.mineName || 'Dein Team'), oppName: nameTr(S.oppName || 'Gegner'), onClose: () => { const b = $('#sbPlay'); if (b) b.focus(); }});
   const r = document.getElementById('play'); if (r) HFH.peakI18n(r, S.lang);
 }
 function specOf(T) { try { return new HFH.Sim(D, clone(T), {oppSpecialty: 'none'}, 1).specialty || null; } catch (e) { return null; } }
 function courtHtml() {
   const T = S[S.side], other = S[S.side === 'mine' ? 'opp' : 'mine'];
   const sp = specOf(T), osp = other ? specOf(other) : null, rating = teamRating(T), pv = pvOf(T, osp);
+  // 10.12.2026: your team (the attacker) plays the specialty that counters the opponent when it has two; the "Specialty" box below
+  // showed the standard one with the level and the counter text of the played one ("Receive 4/7 … Receive kontert Block" for
+  // Quick 4). The box now names the played one (spP), as the line under the court and the simulation have it.
+  const spP = S.side === 'mine' && pv.specialty ? pv.specialty : sp;
   const bonds = pv.bonds || [], co = coachOf(T.coach), mine = S.side === 'mine', subsN = (T.subs || []).filter(s => s.out && s.in).length;
   const cntCls = pv.counter ? 'yes' : osp && (!sp || HFH.COUNTERS[osp] === sp) ? 'bad' : '';
   const grp = (id, k, lbl, inner, aria) => `<button type="button" class="gb-grp gb-${k}" id="${id}" aria-label="${aria}"><span class="gb-ic" aria-hidden="true"><i style="background-image:var(--gi-${k})"></i></span><span class="gb-lb">${lbl}</span><span class="gb-pill">${inner}</span></button>`;
@@ -14560,11 +14600,11 @@ function courtHtml() {
     <div class="bpanel"><h3>Bonds <span class="cnt">${bonds.length}</span></h3>
       <div class="blist">${bonds.length ? bonds.map(bondRow).join('') : '<p class="muted small">Keine Bonds aktiv. Bonds zählen, wenn alle Partner in der Startaufstellung stehen.</p>'}${pv.school ? `<div><span class="badge">Schule</span> <span data-noi18n>${esc(pv.school)}</span> (4 oder mehr Spieler)</div>` : ''}</div></div>
     <div class="bpanel spec"><h3>Specialty</h3>
-      <div class="specrow">${wheelSvg(sp ? [sp] : [], osp)}
+      <div class="specrow">${wheelSvg(spP ? [spP] : [], osp)}
         <div class="st-specrows">
-          <div><span class="k">${mine ? 'Dein Team' : 'Gegner'}</span><b class="${sp ? '' : 'none'}">${sp ? `<span class="si" aria-hidden="true">${SPEC_ICON[sp]}</span>${SPEC_DE[sp]} <span data-noi18n>${pv.level || ''}/${maxLv(sp)}</span>` : 'Keine'}</b></div>
+          <div><span class="k">${mine ? 'Dein Team' : 'Gegner'}</span><b class="${spP ? '' : 'none'}">${spP ? `<span class="si" aria-hidden="true">${SPEC_ICON[spP]}</span>${SPEC_DE[spP]} <span data-noi18n>${pv.level || ''}/${maxLv(spP)}</span>` : 'Keine'}</b></div>
           <div><span class="k">${mine ? 'Gegner' : 'Herausforderer'}</span><b class="${osp ? '' : 'none'}">${osp ? `<span class="si" aria-hidden="true">${SPEC_ICON[osp]}</span>${SPEC_DE[osp]}` : 'Keine'}</b></div>
-          <div class="cnt ${cntCls}"><span>${cntTxt(sp, osp, pv, mine)}</span></div>
+          <div class="cnt ${cntCls}"><span>${cntTxt(spP, osp, pv, mine)}</span></div>
         </div>
       </div>
       <p class="hint">Eine Specialty ist möglich ab 4 Startern mit demselben Tag (Receive ab 5, der Libero zählt mit). Kontert sie die des Gegners, steigt die Stärke aller Aktionen um 15/20/25 % (4/5/6 Tags, Receive 5/6/7). In der Peak Challenge kontern sich beide Teams gegenseitig.</p>
@@ -15467,6 +15507,8 @@ function init() {
     const f = e.target.closest && e.target.closest('.pk-cf');
     if (f) { const r = f.closest('.pk-row'), on = !r.classList.contains('open'); r.classList.toggle('open', on); f.setAttribute('aria-expanded', String(on)); }
   });
+  // the language was changed in another tab of the hub (Wiki, CC-Simulator, start page)
+  window.addEventListener('storage', e => { if (e.key !== 'hfh:lang') return; const h = hubLang(); if (!h || h === (S.lang === 'de' ? 'de' : 'en')) return; S.lang = h; store.set('lang', h); render(); if (HFH.PKPLAY && HFH.PKPLAY.relang) { HFH.LANG = h; HFH.PKPLAY.relang(); } });
   render();
   teamFromLink();
 }
@@ -15476,15 +15518,19 @@ init();
 <link rel="stylesheet" href="peak-why.css"><script src="peak-why.js"></script><script src="peak-fit-data.js"></script><script src="peak-fit.js"></script><link rel="stylesheet" href="peak-up-v3.css">
 <link rel="stylesheet" href="peak-mobile.css"><script src="peak-up-v3.js"></script>
 <script src="peak-bnav.js"></script><script src="memcond-data.js"></script><script src="memwhy.js"></script><script src="teamwhy.js"></script>
-<script>/* 08.12.2026: 3D view (466 KB) and the HFH-Bot zip (348 KB) load after the page is up, not before the first picture */
-(function () { var go = function () { ['peak-3d.js', 'peak-bot-data.js'].forEach(function (f) { var x = document.createElement('script'); x.src = f; x.async = true; document.head.appendChild(x); }); };
-  var later = function () { setTimeout(go, 1200); }; if (document.readyState === 'complete') later(); else window.addEventListener('load', later); })();</script>
 <script>/* 28.11.2026: texts of the team rating like the game (bonds, cheers) */
 if (window.HFH && HFH.peakAdd) HFH.peakAdd({
   'Einsatz-Bonds': 'Deployment bonds', 'Cheers': 'Cheers',
+  // 10.12.2026: texts of the Rules page and the tier list that stayed German in the other languages
+  ': höchstens 10 % Asse, 43 % schlechte Annahmen, 40 % Angriffspunkte und 40 % Blockpunkte pro Aktion. Das war bisher eine Schätzung.': ': at most 10 % aces, 43 % bad receives, 40 % attack points and 40 % block points per action. That used to be an estimate.',
+  'Seit dem 22.11.2026 sind die Chancen bei Block, Annahme nach einem Block und Aufschlag-Annahme an vier mitgeschnittenen Peak-Matches gemessen (4.810 Ballkontakte).': 'Since 22 Nov 2026 the chances for block, receive after a block and serve receive are measured on four recorded Peak matches (4,810 ball contacts).',
+  'Erklärung zur Tierlist': 'About the tier list',
   'Rating wie im Spiel: Spieler, Einsatz-Bonds, Cheers (alle auf 6 Sternen, drei goldene eingesetzt) und Coach. Schneller Sieg ab 115 % des Gegner-Ratings.': 'Rating like the game: players, deployment bonds, cheers (all at 6 stars, three gold ones deployed) and coach. Quick win from 115 % of the opponent’s rating.'
 }, [], {
   'Deployment bonds': ['Liaisons de déploiement', 'Vínculos de alineación', 'Vínculos de escalação'],
+  ': at most 10 % aces, 43 % bad receives, 40 % attack points and 40 % block points per action. That used to be an estimate.': [' : au plus 10 % d’aces, 43 % de mauvaises réceptions, 40 % de points d’attaque et 40 % de points de contre par action. C’était jusqu’ici une estimation.', ': como máximo 10 % de aces, 43 % de malas recepciones, 40 % de puntos de ataque y 40 % de puntos de bloqueo por acción. Hasta ahora era una estimación.', ': no máximo 10 % de aces, 43 % de recepções ruins, 40 % de pontos de ataque e 40 % de pontos de bloqueio por ação. Até agora era uma estimativa.'],
+  'Since 22 Nov 2026 the chances for block, receive after a block and serve receive are measured on four recorded Peak matches (4,810 ball contacts).': ['Depuis le 22.11.2026, les chances au contre, à la réception après un contre et à la réception du service sont mesurées sur quatre matchs Peak enregistrés (4 810 touches de balle).', 'Desde el 22.11.2026, las probabilidades en el bloqueo, la recepción tras un bloqueo y la recepción del saque están medidas en cuatro partidos de Peak grabados (4.810 toques de balón).', 'Desde 22.11.2026, as chances no bloqueio, na recepção após um bloqueio e na recepção do saque são medidas em quatro partidas de Peak gravadas (4.810 toques na bola).'],
+  'About the tier list': ['À propos de la tier list', 'Acerca de la tier list', 'Sobre a tier list'],
   'Rating like the game: players, deployment bonds, cheers (all at 6 stars, three gold ones deployed) and coach. Quick win from 115 % of the opponent’s rating.': ['Valeur comme dans le jeu : joueurs, liaisons de déploiement, cheers (tous à 6 étoiles, trois dorés déployés) et coach. Victoire rapide dès 115 % de la valeur adverse.', 'Valor como en el juego: jugadores, vínculos de alineación, cheers (todos con 6 estrellas, tres dorados desplegados) y entrenador. Victoria rápida desde el 115 % del valor rival.', 'Rating como no jogo: jogadores, vínculos de escalação, cheers (todos com 6 estrelas, três dourados escalados) e técnico. Vitória rápida a partir de 115 % do rating do adversário.']
 }, []);
 </script>

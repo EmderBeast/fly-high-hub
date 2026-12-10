@@ -8,6 +8,7 @@
   .pk-pool .tt .pk-tcnt { flex: none; }
   .pf, .pf > span { min-width: 0; }
   .pf { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .pf-wrap > .pf { padding-right: 8px; } /* 10.12.2026: Peak has no button beside "Mein Team"; the 44px kept for it squeezed the German label into four lines */
   .pf > svg { display: none; }
   .pf b, .pf small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; hyphens: auto; line-height: 1.15; }
 }
