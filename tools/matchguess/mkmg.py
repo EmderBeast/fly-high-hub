@@ -4,7 +4,7 @@ B=json.load(open('/mnt/user-data/uploads/2nd Brain/_claude-temp/mg-buffs.json'))
 lineup=[(1,5),(2,8),(3,6),(4,1),(5,7),(6,2),(7,4),(8,3),(4,5),(7,1),(2,6),(5,8),(1,7),(3,5)]
 pct={}
 names={'Karasuno':1,'Aoba Johsai':2,'Nekoma':3,'Date Kogyo':4,'Shiratorizawa':5,'Fukurodani':6,'Johzenji':7,'Inarizaki':8}
-for ln in open('/home/user/mg/all_r1.txt'):
+for ln in open('/home/user/mg/all_r2.txt'):
   m=re.match(r'(.+?)\s+([\d.]+)%\s+vs\s+(.+?)\s+([\d.]+)%',ln)
   if m: pct[(names[m.group(1).strip()],names[m.group(3).strip()])]=round(float(m.group(2)))
 def fill(t,v):
@@ -19,7 +19,7 @@ for r in X['mood']:
   mood.setdefault(r['Rare'],[0,0,0])[r['Mood']-1]+=r['Weight']
 out={'made':'2026-12-10','pairs':[[a,b,pct.get((a,b))] for a,b in lineup],
  'lineups':{s:[X['teams'][str(141000+s*100+v)] for v in range(1,6)] for s in range(1,9)},
- 'pools':pools,'buffs':{i:btxt(i) for i in sorted(used)},'mood':mood,
+ 'pools':pools,'spec':{1:'Quick',2:'Receive',3:'Receive',4:'Block',5:'Power',6:'Power',7:'Power',8:'Quick'},'buffs':{i:btxt(i) for i in sorted(used)},'mood':mood,
  'days':{
   '2026-12-09':{'pair':9,'res':[5,4]},
   '2026-12-10':{'pair':3,'p':41,'res':[4,5],
