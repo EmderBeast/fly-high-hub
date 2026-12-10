@@ -738,6 +738,15 @@ window.HFH_JPCHG.params = {
     document.head.appendChild(sc);
   }
   const EVLAUNCH = { gl: "2025-07-31", jp: "2024-03-28" };
+  /* Spieler in Events (Fix 10.12.): auch Japan-only-Spieler (nicht in CHARS) aus dem Release-Plan, und ältere Lucky-Gacha-Einträge
+     ohne CharID über den Namen zuordnen. evC liefert ein Objekt mit id/rarity, evCN den Namen. */
+  const evC = (id) => { if (!id) return null; const c = charBy(id); if (c) return c; const r = RELC[id]; return r ? { id, rarity: r.r, _n: relName({ id, n: r.n }) } : null; };
+  const evCN = (c) => c._n || cName(c);
+  const evMemImg = (e) => { const en = String((e.n && e.n.en) || "").toUpperCase(), m = en && MEMS.find((x) => String(x.name).toUpperCase() === en); return m ? `<img class="mem" src="${img.mem(m.id)}" alt="" onerror="this.remove()">` : ""; };
+  const evNorm = (x) => String(x || "").toUpperCase().replace(/（/g, "(").replace(/）/g, ")").replace(/^SP\s+/, "").replace(/\s+/g, " ").trim();
+  let EVNAME = null;
+  const evCharByName = (n) => { if (!n) return null; if (!EVNAME) { EVNAME = {}; CHARS.forEach((c) => { EVNAME[evNorm(c.name)] = c.id; }); if (REL) REL.chars.forEach((c) => { if (c.n) ["en", "ja"].forEach((k) => { if (c.n[k]) EVNAME[evNorm(c.n[k])] = EVNAME[evNorm(c.n[k])] || c.id; }); }); }
+    for (const k of ["en", "ja"]) { const id = EVNAME[evNorm(n[k])]; if (id) return id; } return null; };
   function evList(reg, withPred) {
     if (!EVD) return [];
     const sch = (EVD.sch || {})[reg] || {}, fix = (e) => e.k === "guess" && e.pairs && typeof e.pairs[0][0] === "number" ? Object.assign({}, e, { pairs: e.pairs.map(([x, y]) => [sch[x], sch[y]]) }) : Object.assign({}, e);
@@ -748,6 +757,10 @@ window.HFH_JPCHG.params = {
     // Japan-only Texte: Banner-Namen aus Global (gleiche ID), Memory-Namen über den japanischen Spielernamen
     const glB = {}, glJ = {}; if (REL) REL.gl.forEach((b) => { glB[b.id] = b.name; if (b.name && b.name.ja) glJ[b.name.ja] = b.name; });
     const hasL = (n) => n && (n.de || n.en);
+    ls.forEach((e) => { if ((e.k === "luck" || e.k === "sp") && !e.char) { const id = evCharByName(e.n); if (id) e.char = id; } });
+    // Memory → Spieler über den japanischen Namen samt Variante (englische Memory-Namen sind teils anders geschrieben, z. B. YUUJI)
+    const jn = (x) => String(x || "").replace(/\(/g, "（").replace(/\)/g, "）").replace(/\s+/g, "");
+    if (REL) ls.forEach((e) => { if (e.k !== "mem" || e.char || !e.n || !e.n.ja) return; const t = jn(e.n.ja), c = REL.chars.filter((x) => x.n && x.n.ja && t.includes(jn(x.n.ja))).sort((x, y) => jn(y.n.ja).length - jn(x.n.ja).length)[0]; if (c) e.char = c.id; });
     ls.forEach((e) => { if (e.k === "mem" && !hasL(e.n) && e.n && e.n.ja) { const c = REL && REL.chars.find((x) => x.n && x.n.ja && e.n.ja.includes(x.n.ja)); if (c) e.n = Object.assign({}, c.n); } });
     if (REL) REL[reg].forEach((b) => { const x = { k: "banner", n: hasL(b.name) ? b.name : Object.assign({}, b.name, glJ[b.name && b.name.ja] || glB[b.id] || {}), s: b.s, e: b.e || b.s, chars: b.c, kind: b.kind }; if (inGame(x)) ls.push(loc(clamp(x))); });
     // Prognose (Wunsch Emder 10.12.): Global folgt Japan mit Abstand LAG Tage (Median der letzten Spieler, wie im Release-Plan).
@@ -755,8 +768,15 @@ window.HFH_JPCHG.params = {
     if (withPred && reg === "gl") {
       const REC = new Set(["streak", "chain", "pre", "common", "canteen", "periodic"]), sh = (x, t, d) => x && x < "2040" ? evLoc(addDays(x.slice(0, 10), LAG + (d || 0)) + "T" + t, "gl") : x;
       const last = ls.reduce((m, e) => e.s < "2040" && e.s > m ? e.s : m, "");
-      evList("jp").forEach((j) => { if (REC.has(j.k)) return; // Global-Takt: Start 06:00 UTC, Ende 05:59 UTC am Folgetag des japanischen Endtags
-      const s2 = sh(j.s0 || j.s, "06:00"); if (s2 <= last) return; const x = Object.assign({}, j, { s: s2, e: j.e === j.s ? s2 : sh(j.e0 || j.e, "05:59", 1), pred: true, jpS: j.s }); delete x.s0; delete x.e0; delete x.newC; if (x.draw) x.draw = addDays(x.draw.slice(0, 10), LAG) + x.draw.slice(10); ls.push(x); });
+      // Spieler, die Global schon hatte: deren Reruns/Lucky Gacha/Memorys in Japan nicht als Global-Prognose zeigen (Frage Emder 10.12.)
+      const glHas = new Set(); ls.forEach((e) => { (e.chars || []).forEach((id) => glHas.add(id)); });
+      const isNew = (id) => id && !glHas.has(id), named = (n) => n && (n.en || n.de);
+      evList("jp").forEach((j) => { if (REC.has(j.k)) return;
+        if (j.k === "banner" && !(j.chars || []).some(isNew)) return;
+        if ((j.k === "luck" || j.k === "sp" || j.k === "mem") && !isNew(j.char)) return;
+        if (j.k === "fest") return; // Feste hängen an Jahreszeit/Jubiläum der Fassung (Halloween, Neujahr …), nicht an den Abstand
+        if (!j.char && !(j.chars || []).length && !named(j.n)) return; // Global-Takt: Start 06:00 UTC, Ende 05:59 UTC am Folgetag des japanischen Endtags
+      const s2 = sh(j.s0 || j.s, "06:00"); if (s2 <= last) return; const x = Object.assign({}, j, { n: named(j.n) || j.k === "banner" ? j.n : null, s: s2, e: j.e === j.s ? s2 : sh(j.e0 || j.e, "05:59", 1), pred: true, jpS: j.s }); delete x.s0; delete x.e0; delete x.newC; if (x.draw) x.draw = addDays(x.draw.slice(0, 10), LAG) + x.draw.slice(10); ls.push(x); });
     }
     ls.sort((x, y) => x.s < y.s ? -1 : x.s > y.s ? 1 : x.k < y.k ? -1 : 1);
     // erstes Banner eines Spielers in dieser Fassung = neuer Spieler (sonst Rerun)
@@ -781,7 +801,7 @@ window.HFH_JPCHG.params = {
   }
   function evHero(e, name, st, when) {
     const t = evT(), ids = e.k === "banner" ? (e.newC && e.newC.length ? e.newC : e.chars || []) : e.char ? [e.char] : [];
-    const pics = ids.filter((id) => charBy(id)).slice(0, 3).map((id) => `<a href="#player-${id}" title="${esc(cName(charBy(id)))}"><img src="${img.photo(id)}" alt="" onerror="this.remove()"></a>`).join("");
+    const pics = ids.filter((id) => evC(id)).slice(0, 3).map((id) => `<a href="#player-${id}" title="${esc(evCN(evC(id)))}"><img src="${img.photo(id)}" alt="" onerror="this.remove()"></a>`).join("");
     const kind = e.k === "banner" ? (e.newC && e.newC.length ? t.newChar : kindN(e.kind)) : t.k[e.k] || e.k;
     return `<div class="evg-hero" style="background-image:url(img/ev/bg/${evBg(e)}.webp)"><div class="evg-shade"></div>${pics ? `<div class="evg-pics">${pics}</div>` : ""}<div class="evg-title"><span class="evg-kind">${esc(kind)}</span><h2>${esc(name)}</h2><div class="evg-time"><span>⏱ ${when}</span>${st}</div></div></div>`;
   }
@@ -800,11 +820,11 @@ window.HFH_JPCHG.params = {
     const dd = (d) => Math.ceil((d - now) / 864e5);
     const perm = e.e.slice(0, 4) >= "2040";
     const st = perm ? `<span class="ev-st live">${t.perm}</span>` : past ? `<span class="ev-st past">${t.ended}</span>` : live ? `<span class="ev-st live">${t.now} · ${one ? "" : t.left(Math.floor((en - now) / 864e5))}</span>` : `<span class="ev-st fut">${t.soon(dd(s))}</span>`;
-    const c = e.char && charBy(e.char);
-    const name = e.k === "luck" && c ? cName(c) : (evTxt(e.n) || t.k[e.k]);
+    const c = e.char && evC(e.char);
+    const name = e.k === "luck" && c ? evCN(c) : (evTxt(e.n) || t.k[e.k]);
     let body = "";
-    if (c && !game) body += `<a class="wk-bc" href="#player-${c.id}"><img src="${img.head(c.id)}" alt="">${esc(cName(c))}</a>`;
-    if (e.chars && !game) body += `<div class="wk-bch">${e.chars.map((id) => { const x = charBy(id); return x ? `<a class="wk-bc" href="#player-${x.id}"><img src="${img.head(x.id)}" alt="">${esc(cName(x))}</a>` : `<span>${esc(relName({ id, n: (RELC[id] || {}).n }))}</span>`; }).join("")}</div>`;
+    if (c && !game) body += `<a class="wk-bc" href="#player-${c.id}"><img src="${img.head(c.id)}" alt="">${esc(evCN(c))}</a>`;
+    if (e.chars && !game) body += `<div class="wk-bch">${e.chars.map((id) => { const x = evC(id); return x ? `<a class="wk-bc" href="#player-${x.id}"><img src="${img.head(x.id)}" alt="">${esc(evCN(x))}</a>` : `<span>${esc(relName({ id, n: (RELC[id] || {}).n }))}</span>`; }).join("")}</div>`;
     if (e.k === "mem") { const en2 = (e.n && e.n.en || "").toUpperCase(), m = MEMS.find((x) => String(x.name).toUpperCase() === en2); body += `<p class="hint2">${m ? a("memory-" + m.id, esc(t.memNew)) : esc(t.memNew)}</p>`; }
     if (e.draw) body += `<p class="hint2">${t.draw(evFmt(e.draw, true))}</p>`;
     if (e.cur) body += `<p class="hint2">${t.cur}: ${e.cur.map((i) => esc(evItem(i))).join(", ")}</p>`;
@@ -925,8 +945,8 @@ window.HFH_JPCHG.params = {
   const EVMC = ["#d0742a", "#8746c4", "#c0393b", "#1e9a8a", "#7442c0", "#2c5fc4"];
   const EVBAND = new Set(["bp", "fest", "treasure", "freedom", "ptheme", "infinite", "rogue", "fate", "scrim", "aceduel", "reserve", "national", "diy", "resswap"]);
   // Farbe nach Rarität wie im Spiel (Wunsch Emder 10.12.): SP bunt, UR rot, SSR gold, SR lila, R blau
-  const evRar = (id, kind) => { const c = id && charBy(id), r = (c && c.rarity) || String(kind || "").replace(/-.*/, "") || "SP"; return "rar rar-" + r; };
-  const EVBX = { sp: "red", luck: "red", guess: "orange", mini: "orange", running: "orange", canteen: "orange", bbq: "orange", mem: "green", periodic: "green", resswap: "green" };
+  const evRar = (id, kind) => { const c = id && evC(id), r = (c && c.rarity) || String(kind || "").replace(/-.*/, "") || "SP"; return "rar rar-" + r; };
+  const EVBX = { sp: "rar rar-SP", luck: "rar rar-SP", guess: "orange", mini: "orange", running: "orange", canteen: "orange", bbq: "orange", mem: "green", periodic: "green", resswap: "green" };
   let evTlList = [];
   const evMon = (s) => s.slice(0, 7), evMAdd = (m, n) => { const d = new Date(m + "-15T12:00"); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 7); };
   const evDim = (m) => new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate();
@@ -952,7 +972,7 @@ window.HFH_JPCHG.params = {
     ms.forEach((m) => {
       const es = ls.filter((e) => evMon(e.s) === m && !isBand(e));
       es.sort((x, y) => (x.k === "banner" ? 0 : 1) - (y.k === "banner" ? 0 : 1) || (x.s < y.s ? -1 : 1));
-      const nc = {}; es.forEach((e) => { if (e.k === "banner") e.newC.forEach((id) => { const x = charBy(id); if (x) nc[id] = cName(x); }); });
+      const nc = {}; es.forEach((e) => { if (e.k === "banner") e.newC.forEach((id) => { const x = evC(id); if (x) nc[id] = evCN(x); }); });
       const ncOf = (e) => { if (e.k === "banner") return e.newC.find((id) => nc[id]); if (e.char && nc[e.char]) return e.char; if (e.k === "mem") { const n = evTxt(e.n); return Object.keys(nc).find((id) => n.includes(nc[id]) || nc[id].startsWith(n)); } return null; };
       const grp = []; es.forEach((e) => { const ci = ncOf(e), key = ci ? "nc|" + ci : e.k + "|" + (e.char || (e.chars || []).join()) + "|" + (evTxt(e.n) || ""), g = grp.find((x) => x.key === key); if (g) g.ls.push(e); else grp.push({ key, ci, ls: [e] }); });
       MG0[m] = { es, nc, grp };
@@ -966,10 +986,10 @@ window.HFH_JPCHG.params = {
       let pics = "", cap = "";
       if (ng.length) {
         pics = ng.slice(0, 4).map((x) => `<button type="button" class="${evRar(x.ci)}${x.ls.some((y) => y.pred) ? " pred" : ""}" data-evi="${evi(x.ls)}" title="${esc(nc[x.ci])}"><img src="${img.photo(x.ci)}" alt="" onerror="this.remove()"><i>${esc(evFmt(x.ls[0].s).slice(0, 5))}</i></button>`).join("");
-        const th = [...new Set(ng.map((x) => evTxt(x.ls[0].n)).filter(Boolean))];
+        const th = [...new Set(ng.map((x) => evTxt(x.ls[0].n)).filter((n) => n && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(n)))]; // japanische Banner-Namen (noch ohne Übersetzung) weglassen
         cap = `<small>${esc(ng.length === 1 ? t.newChar : t.newChars)}</small><b>${ng.map((x) => esc(nc[x.ci].replace(/\s*\(.*\)$/, ""))).join(" · ")}</b><small class="th">${esc(th.join(" / "))}</small>`;
       } else if (banners.length) {
-        const ids = []; banners.forEach((e) => (e.chars || []).forEach((id) => { if (!ids.includes(id) && charBy(id)) ids.push(id); }));
+        const ids = []; banners.forEach((e) => (e.chars || []).forEach((id) => { if (!ids.includes(id) && evC(id)) ids.push(id); }));
         pics = ids.slice(0, 3).map((id) => `<button type="button" class="${evRar(id)}${banners.some((e) => e.pred && e.chars.includes(id)) ? " pred" : ""}" data-evi="${evi(banners.filter((e) => e.chars.includes(id)))}"><img src="${img.photo(id)}" alt="" onerror="this.remove()"></button>`).join("");
         const names = [...new Set(banners.map((e) => evTxt(e.n) || kindN(e.kind)))];
         cap = `<small>${esc(kindN(banners[0].kind))}</small><b>${esc(names.slice(0, 2).join(" / "))}</b>`;
@@ -996,10 +1016,10 @@ window.HFH_JPCHG.params = {
       const REC = new Set(["streak", "chain", "pre", "common", "canteen", "periodic"]);
       const recG = rest.filter(({ ls: g }) => REC.has(g[0].k) && !(g[0].k === "common" && perm(g[0])));
       const rec = recG.length ? `<div class="ev-rec"><small>${t.recurring}</small>${recG.map(({ ls: g }) => `<button type="button" class="ev-chip" data-evi="${evi(g)}">${esc(evTxt(g[0].n) || t.k[g[0].k])}${g.length > 1 ? ` <b>${g.length}×</b>` : ""}</button>`).join("")}</div>` : "";
-      const bx = rest.filter((x) => !recG.includes(x)).map(({ ls: g }) => { const e = g[0], cid = e.k === "banner" && e.chars.length === 1 ? e.chars[0] : e.char, c = cid && charBy(cid);
-        const nm = e.k === "luck" && c ? cName(c) : (evTxt(e.n) || t.k[e.k]), kl = e.k === "banner" ? kindN(e.kind) : (t.k[e.k] || e.k);
+      const bx = rest.filter((x) => !recG.includes(x)).map(({ ls: g }) => { const e = g[0], cid = e.k === "banner" && e.chars.length === 1 ? e.chars[0] : e.char, c = cid && evC(cid);
+        const nm = e.k === "luck" && c ? evCN(c) : (evTxt(e.n) || t.k[e.k]), kl = e.k === "banner" ? kindN(e.kind) : (t.k[e.k] || e.k);
         const live = g.some((x) => (evD(x.s) <= now && evD(x.e) >= now) || perm(x)), dl = g.map((x) => evFmt(x.s).slice(0, 5));
-        return `<button type="button" class="ev-bx ${c && ["banner", "sp", "luck"].includes(e.k) ? evRar(c.id, e.kind) : e.k === "banner" ? evRar(0, e.kind) : EVBX[e.k] || "blue"}${g.some((x) => x.pred) ? " pred" : ""}${live ? " live" : ""}" data-evi="${evi(g)}">${c ? `<img src="${img.head(c.id)}" alt="">` : ""}<span><small>${esc(kl)} · ${dl.length > 3 ? `${dl.length}× ${dl[0]}–${dl[dl.length - 1]}` : dl.join(", ")}</small>${esc(nm)}</span></button>`; }).join("");
+        return `<button type="button" class="ev-bx ${c && ["banner", "sp", "luck"].includes(e.k) ? evRar(c.id, e.kind) : e.k === "banner" ? evRar(0, e.kind) : EVBX[e.k] || "blue"}${g.some((x) => x.pred) ? " pred" : ""}${live ? " live" : ""}" data-evi="${evi(g)}">${c ? `<img src="${img.head(c.id)}" alt="">` : e.k === "mem" ? evMemImg(e) : ""}<span><small>${esc(kl)} · ${dl.length > 3 ? `${dl.length}× ${dl[0]}–${dl[dl.length - 1]}` : dl.join(", ")}</small>${esc(nm)}</span></button>`; }).join("");
       h += `<div class="ev-bxs${st(m)}" style="grid-column:${col(i)};grid-row:${3 + nl}">${bx}${rec}</div>`;
     });
     // Heute-Linie
