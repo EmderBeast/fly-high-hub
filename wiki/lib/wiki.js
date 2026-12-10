@@ -750,13 +750,13 @@ window.HFH_JPCHG.params = {
   const MGT = {
     de: { h: "Paarungen, Aufstellungen und Chancen", chance: "Gewinnchance", res: "Ergebnis", today: "heute", day: "Tag unbekannt", lu: "Aufstellung im Spiel",
       luMaybe: "Mögliche Aufstellungen (eine der 5 wird ausgelost)", pool: (n) => `Mögliche Buffs (${n}, einer wird ausgelost)`, spec: "Spezialität", libero: "Libero",
-      pDay: (p, pc) => `Mit Laune und Buffs von heute: ${p} %${pc ? ` (${pc} %, falls der Spezialitäten-Konter greift)` : ""}.`,
+      pDay: (p, a, b) => `Mit Laune, Buffs und Spezialitäten-Konter von heute: ${a} ${p} %, ${b} ${100 - p} %.`,
       moodH: "Laune (Smileys)", moodTxt: "Jeder Spieler bekommt pro Match eine Laune: gut = Werte +15 bis 25 %, normal = ±0 bis 5 %, schlecht = −15 bis 25 %. Starke Karten haben öfter schlechte Laune:",
       rar: "Seltenheit", how: "Chance = Anteil gewonnener Matches im Simulator (Peak-PvP, Satz bis 5, Level 80, alle Skills Stufe 1, ohne Potentials und Memory, je 3.000 Matches mit ausgeloster Aufstellung, Laune und Buff). Der Spezialitäten-Konter zählt: Jedes Team spielt mit seiner häufigsten Spezialität, kontert sie die des Gegners, gibt es +20 % Grundwerte. Das ist eine Wahrscheinlichkeit, kein sicheres Ergebnis. Die Reihenfolge der Tage steht nicht in den Spieldateien.",
       tier: "Buffs gibt es in drei Stufen: halbe, normale und 1,5-fache Werte (hier die normale Stufe).", all: "Alle Paarungen", allN: (n) => `Alle ${n} Paarungen und Chancen ▸` },
     en: { h: "Pairings, lineups and chances", chance: "Win chance", res: "Result", today: "today", day: "day unknown", lu: "Lineup in the game",
       luMaybe: "Possible lineups (one of the 5 is drawn)", pool: (n) => `Possible buffs (${n}, one is drawn)`, spec: "Specialty", libero: "Libero",
-      pDay: (p, pc) => `With today's mood and buffs: ${p}%${pc ? ` (${pc}% if the specialty counter applies)` : ""}.`,
+      pDay: (p, a, b) => `With today's mood, buffs and specialty counter: ${a} ${p}%, ${b} ${100 - p}%.`,
       moodH: "Mood (smileys)", moodTxt: "Every player gets a mood per match: good = stats +15 to 25%, normal = ±0 to 5%, bad = −15 to 25%. Strong cards are more often in a bad mood:",
       rar: "Rarity", how: "Chance = share of matches won in the simulator (Peak PvP, set to 5, level 80, all skills level 1, no potentials or memories, 3,000 matches each with drawn lineup, mood and buff). The specialty counter counts: every team plays its most common specialty; if it counters the opponent's, +20% base stats. It is a probability, not a sure result. The order of the days is not in the game files.",
       tier: "Buffs come in three tiers: half, normal and 1.5× values (normal tier shown here).", all: "All pairings", allN: (n) => `All ${n} pairings and chances ▸` }
@@ -799,7 +799,7 @@ window.HFH_JPCHG.params = {
   function mgDetail(n) {
     const t = mgT(), { e, sch } = mgCtx, [a, b] = MG.pairs[n - 1], dk = mgDays()[n], D0 = dk ? MG.days[dk] : null;
     const na = sch(e.pairs[n - 1][0]), nb = sch(e.pairs[n - 1][1]);
-    const body = D0 && D0.a ? `<p class="hint2">${t.pDay(D0.p, D0.pc)}</p><div class="mg-vs">${mgTeam(a, D0.a, na)}<img class="mg-vsi" src="${MGI("vs")}" alt="VS">${mgTeam(b, D0.b, nb)}</div>`
+    const body = D0 && D0.a ? `<p class="hint2">${esc(t.pDay(D0.p, na, nb))}</p><div class="mg-vs">${mgTeam(a, D0.a, na)}<img class="mg-vsi" src="${MGI("vs")}" alt="VS">${mgTeam(b, D0.b, nb)}</div>`
       : `<div class="mg-vs">${mgTeam(a, null, na)}<img class="mg-vsi" src="${MGI("vs")}" alt="VS">${mgTeam(b, null, nb)}</div>`;
     const rn = ["N", "R", "SR", "SSR", "UR"];
     const moodT = `<details class="ev-sec"><summary>${t.moodH}</summary><p class="hint2">${t.moodTxt}</p><table class="wk-tbl ev-tbl mg-mt"><tr><td>${t.rar}</td>${MGM.map((m) => `<td><img src="${MGI(m)}" alt=""></td>`).join("")}</tr>${rn.map((r, i) => { const w = MG.mood[i + 1], s = w[0] + w[1] + w[2]; return `<tr><td>${r}</td>${[0, 1, 2].map((k) => `<td>${Math.round(100 * w[k] / s)} %</td>`).join("")}</tr>`; }).join("")}</table></details>`;
