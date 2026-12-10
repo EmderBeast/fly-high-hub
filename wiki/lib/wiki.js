@@ -642,7 +642,7 @@ window.HFH_JPCHG.params = {
   const EVD = window.HFH_EVENTS || null;
   const EVT = {
     de: { tab: "Events", intro: "Alle Events aus den Spieldateien – erst die laufenden, dann die kommenden, darunter alle bisherigen, jeweils mit Datum und Belohnungen. Global und Japan getrennt.",
-      note: (d) => `Stand der Spieldateien: ${d}. Uhrzeiten wie in den Spieldateien (Global: Serverzeit, Japan: japanische Zeit). Ein späteres Spiel-Update kann Termine oder Belohnungen noch ändern. Banner stammen aus dem Release-Plan. Einzelne sehr alte Einträge stehen zwar in den Tabellen, liefen aber vielleicht nie (z. B. aus der chinesischen Fassung übernommen).`,
+      note: (d) => `Stand der Spieldateien: ${d}. Uhrzeiten wie in den Spieldateien (Global: Serverzeit, Japan: japanische Zeit). Ein späteres Spiel-Update kann Termine oder Belohnungen noch ändern. Banner stammen aus dem Release-Plan. Gezeigt wird nur, was seit dem Start der Fassung lief (Global seit 31.07.2025, Japan seit 28.03.2024); ältere Einträge in den Tabellen sind Altlasten.`,
       now: "Läuft", soon: (n) => n <= 0 ? "ab heute" : n === 1 ? "ab morgen" : `in ${n} Tagen`, left: (n) => n <= 0 ? "endet heute" : n === 1 ? "noch 1 Tag" : `noch ${n} Tage`, ended: "vorbei",
       vTl: "Zeitstrahl", vList: "Liste", nowMonth: "jetzt", today: "Heute", tlHint: "Links die alten Events, rechts die kommenden. Jedes Event steht im Monat, in dem es startet. Zum Blättern seitlich scrollen oder die Pfeile nutzen.", liveH: "Aktive Events", perm: "dauerhaft", since: (d) => `seit ${d}`, futH: "Kommende Events", pastH: "Vergangene Events", jpName: "Japan", loading: "Ältere Events werden geladen …", all: "Alle", important: "Wichtig", rewards: "Belohnungen", more: "Details",
       k: { sp: "SP-Event", guess: "Match Guess", luck: "Lucky Gacha", chain: "Chain Pack", streak: "Match Streak", bp: "Themensaison", fest: "Fest", treasure: "Schatzsuche", pre: "Vorbesteller-Paket", freedom: "Meisterschaft", reserve: "Reserve-Match", common: "Event", mem: "Neue Memory", canteen: "Training", running: "Minispiel", mini: "Minispiel", national: "Turnier", banner: "Banner", expire: "Verfall", aceduel: "Battle of Aces", bbq: "BBQ Showdown", scrim: "Scrimmage", fate: "Schicksalsduell", infinite: "Infinite Challenge", ptheme: "Spieler-Thema", rogue: "Final Stage", diy: "DIY-Gacha", resswap: "Resonanz-Tausch", periodic: "Upgrade-Event" },
@@ -654,7 +654,7 @@ window.HFH_JPCHG.params = {
       guessOrder: "Die Spieldatei hat 14 Paarungen, eine pro Tag. Global hat am 09.12. mit Nr. 9 (Date Kogyo vs Shiratorizawa) angefangen. Die Tage oben gelten, wenn es danach der Reihe nach weitergeht; das ist eine Annahme.", guessOrderJp: "Die Spieldatei hat 14 Paarungen, eine pro Tag. Mit welcher Japan anfängt, steht nicht in den Dateien.",
       cur: "Währung", featured: "Spieler", draw: (d) => `Ziehung: ${d}`, parts: "Teile", expire: (n, d, to) => `${n} verfällt am ${d}${to ? ` und wird zu ${to}` : ""}.`, memNew: "kommt in den Memory Recruit", bannerSee: "Alle Banner →", none: "Keine Daten." },
     en: { tab: "Events", intro: "Every event from the game files – live ones first, then upcoming, then all past ones, each with dates and rewards. Global and Japan separately.",
-      note: (d) => `Game files as of ${d}. Times as in the game files (Global: server time, Japan: Japan time). A later game update can still change dates or rewards. Banners come from the release plan. A few very old entries are in the tables but may never have run (e.g. carried over from the Chinese version).`,
+      note: (d) => `Game files as of ${d}. Times as in the game files (Global: server time, Japan: Japan time). A later game update can still change dates or rewards. Banners come from the release plan. Only what ran since each version launched is shown (Global since 31 Jul 2025, Japan since 28 Mar 2024); older entries in the tables are leftovers.`,
       now: "Live", soon: (n) => n <= 0 ? "from today" : n === 1 ? "from tomorrow" : `in ${n} days`, left: (n) => n <= 0 ? "ends today" : n === 1 ? "1 day left" : `${n} days left`, ended: "ended",
       vTl: "Timeline", vList: "List", nowMonth: "now", today: "Today", tlHint: "Old events on the left, upcoming ones on the right. Each event sits in the month it starts. Scroll sideways or use the arrows.", liveH: "Active events", perm: "permanent", since: (d) => `since ${d}`, futH: "Upcoming events", pastH: "Past events", jpName: "Japan", loading: "Loading older events …", all: "All", important: "Important", rewards: "Rewards", more: "Details",
       k: { sp: "SP event", guess: "Match Guess", luck: "Lucky Gacha", chain: "Chain Pack", streak: "Match Streak", bp: "Themed Season", fest: "Festival", treasure: "Treasure hunt", pre: "Pre-order pack", freedom: "Championship", reserve: "Reserve Match", common: "Event", mem: "New memory", canteen: "Training", running: "Mini game", mini: "Mini game", national: "Tournament", banner: "Banner", expire: "Expiry", aceduel: "Battle of Aces", bbq: "BBQ Showdown", scrim: "Scrimmage", fate: "Destined Rivalry", infinite: "Infinite Challenge", ptheme: "Player theme", rogue: "Final Stage", diy: "DIY gacha", resswap: "Resonance swap", periodic: "Upgrade event" },
@@ -697,11 +697,14 @@ window.HFH_JPCHG.params = {
     sc.onerror = () => { EVOLD = { gl: [], jp: [] }; };
     document.head.appendChild(sc);
   }
+  const EVLAUNCH = { gl: "2025-07-31", jp: "2024-03-28" };
   function evList(reg) {
     if (!EVD) return [];
     const sch = (EVD.sch || {})[reg] || {}, fix = (e) => e.k === "guess" && e.pairs && typeof e.pairs[0][0] === "number" ? Object.assign({}, e, { pairs: e.pairs.map(([x, y]) => [sch[x], sch[y]]) }) : Object.assign({}, e);
-    const ls = EVD[reg].concat(EVOLD ? EVOLD[reg] : []).filter((e) => e.k !== "expire").map(fix);
-    if (REL) REL[reg].forEach((b) => ls.push({ k: "banner", n: b.name, s: b.s, e: b.e || b.s, chars: b.c, kind: b.kind }));
+    // Nur was nach dem Start der jeweiligen Fassung lief: Global ab 31.07.2025, Japan ab 28.03.2024. Ältere Einträge sind Altlasten in den Tabellen.
+    const L0 = EVLAUNCH[reg], inGame = (e) => !L0 || (e.e || e.s) >= L0, clamp = (e) => { if (L0 && e.s < L0) e.s = L0 + "T00:00"; return e; };
+    const ls = EVD[reg].concat(EVOLD ? EVOLD[reg] : []).filter((e) => e.k !== "expire" && inGame(e)).map(fix).map(clamp);
+    if (REL) REL[reg].forEach((b) => { const x = { k: "banner", n: b.name, s: b.s, e: b.e || b.s, chars: b.c, kind: b.kind }; if (inGame(x)) ls.push(clamp(x)); });
     return ls.sort((x, y) => x.s < y.s ? -1 : x.s > y.s ? 1 : x.k < y.k ? -1 : 1);
   }
   function evCard(e, now) {
