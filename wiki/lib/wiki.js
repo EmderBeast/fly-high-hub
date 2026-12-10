@@ -1113,7 +1113,28 @@ window.HFH_JPCHG.params = {
     const v = e.target.closest("#tab-events [data-evview]"); if (v) { evView = v.dataset.evview; renderEvents(); return; }
     const sc = e.target.closest("#tab-events [data-evscroll]"); if (sc) { const tl = $("#tab-events .ev-tl"); if (!tl) return; const d = +sc.dataset.evscroll;
       if (!d) { const c = tl.querySelector(".ev-mh.now, .ev-col.now") || tl.querySelector(".ev-mh.fut, .ev-col.fut"); if (c) tl.scrollTo({ left: c.classList.contains("ev-col") ? c.offsetLeft - tl.offsetLeft - 320 : c.offsetLeft - 2 * c.offsetWidth, behavior: "smooth" }); } else tl.scrollBy({ left: d * tl.clientWidth * 0.8, behavior: "smooth" }); return; }
+    const sd = e.target.closest("#tab-events [data-evside]"); if (sd) { const tl = $("#tab-events .ev-tl"); if (tl) tl.scrollBy({ left: +sd.dataset.evside * tl.clientWidth * 0.8, behavior: "smooth" }); return; }
+    if (evDragged) { evDragged = false; e.preventDefault(); e.stopPropagation(); return; }
     const pk = e.target.closest("#tab-events [data-evi]"); if (pk) { const evs = pk.dataset.evi.split(",").map((i) => evTlList[+i]).filter(Boolean); if (evs.length) evPopup(evs); return; } });
+  /* Seitlich blättern am PC (Wunsch Emder 10.12.): Leiste oben bleibt beim Scrollen stehen, Pfeile am Rand laufen mit,
+     Ziehen mit der Maus, Shift+Mausrad (Browser) und Pfeiltasten ←/→. */
+  let evDragged = false;
+  (() => {
+    let drag = null;
+    document.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button !== 0) return; const tl = e.target.closest && e.target.closest("#tab-events .ev-tl"); if (!tl) return; drag = { tl, x: e.clientX, l: tl.scrollLeft, moved: false }; });
+    document.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (!drag.moved && Math.abs(dx) < 6) return; drag.moved = true; drag.tl.classList.add("dragging"); drag.tl.scrollLeft = drag.l - dx; e.preventDefault(); });
+    document.addEventListener("pointerup", () => { if (!drag) return; if (drag.moved) { evDragged = true; setTimeout(() => { evDragged = false; }, 50); } drag.tl.classList.remove("dragging"); drag = null; });
+    document.addEventListener("keydown", (e) => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; if (e.altKey || e.ctrlKey || e.metaKey) return; const tab = $("#tab-events"); if (!tab || tab.hidden || document.querySelector(".wk.ev-modal")) return;
+      const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return; const tl = tab.querySelector(".ev-tl"); if (!tl) return; tl.scrollBy({ left: (e.key === "ArrowLeft" ? -1 : 1) * tl.clientWidth * 0.5, behavior: "smooth" }); e.preventDefault(); });
+    const side = () => { const tab = $("#tab-events"), tl = tab && !tab.hidden && tab.querySelector(".ev-tl"); let w = document.getElementById("evSide");
+      if (!tl) { if (w) w.hidden = true; return; } const r = tl.getBoundingClientRect(), vis = r.bottom > 120 && r.top < innerHeight - 80;
+      if (!w) { w = document.createElement("div"); w.id = "evSide"; w.className = "wk ev-side"; w.innerHTML = `<button type="button" data-evside="-1" aria-label="←">‹</button><button type="button" data-evside="1" aria-label="→">›</button>`; document.body.appendChild(w);
+        w.addEventListener("click", (e) => { const b = e.target.closest("[data-evside]"); if (b) tl2().scrollBy({ left: +b.dataset.evside * tl2().clientWidth * 0.8, behavior: "smooth" }); }); }
+      w.hidden = !vis; if (!vis) return; const y = Math.max(r.top, 0) + (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / 2;
+      w.style.setProperty("--l", r.left + 6 + "px"); w.style.setProperty("--r", (innerWidth - r.right) + 6 + "px"); w.style.setProperty("--y", y + "px"); };
+    const tl2 = () => $("#tab-events .ev-tl");
+    addEventListener("scroll", side, { passive: true }); addEventListener("resize", side); addEventListener("hashchange", () => setTimeout(side, 50)); setInterval(side, 800);
+  })();
   document.addEventListener("change", (e) => { const x = e.target; if (!x.closest || !x.closest("#tab-events")) return; if ("evk" in x.dataset) { evKind = x.value; renderEvents(); } });
 
   /* ---------------------------------------------------------------- Navigation, Beschriftung */
