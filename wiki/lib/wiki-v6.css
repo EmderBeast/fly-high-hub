@@ -295,3 +295,18 @@
 .wk .ev-pairs i { color: var(--ink-3, #9ab); font-style: normal; font-size: 11px; }
 .wk .ev-imp ul { margin: 4px 0 0 18px; padding: 0; }
 @media (max-width: 700px) { .wk .ev-grid { grid-template-columns: 1fr; } }
+
+/* Herkunft der Mechaniken (Mitschnitt / Spieltabelle / Skilltext) */
+.wk .src-b { display: inline-block; font: 700 11px/1.5 var(--f-display); padding: 1px 8px; border-radius: 99px; border: 1px solid; white-space: nowrap; cursor: help; letter-spacing: .02em; }
+.wk .src-cap { color: #7ee2a0; border-color: rgba(126,226,160,.55); background: rgba(46,160,90,.18); }
+.wk .src-game { color: #6fe0d6; border-color: rgba(111,224,214,.55); background: rgba(40,150,140,.18); }
+.wk .src-tab { color: #8cc4ff; border-color: rgba(140,196,255,.55); background: rgba(60,120,200,.18); }
+.wk .src-tabx { color: #d6d9dc; border-color: rgba(214,217,220,.35); background: rgba(255,255,255,.06); }
+.wk .src-obs { color: #d3a6ff; border-color: rgba(211,166,255,.55); background: rgba(140,80,200,.18); }
+.wk .src-txt { color: #ffb36b; border-color: rgba(255,179,107,.6); background: rgba(220,120,30,.18); }
+.wk .src-leg > div { margin: 4px 0; }
+.wk .src-wrap { overflow-x: auto; }
+.wk .src-tbl td { vertical-align: middle; }
+.wk .src-q { min-width: 220px; flex: 1 1 220px; background: rgba(6,20,28,.8); color: #fff; border: 1px solid rgba(99,212,226,.3); border-radius: 10px; padding: 7px 10px; font: inherit; }
+.wk .src-f { display: flex; flex-wrap: wrap; gap: 6px; }
+.wk .src-f button { width: auto; height: auto; min-height: 30px; padding: 4px 12px; border-radius: 99px; white-space: nowrap; }
