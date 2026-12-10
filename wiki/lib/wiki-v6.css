@@ -462,3 +462,11 @@
 .wk .evg-grid { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 12px; }
 .wk .evg-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 150px; text-align: center; }
 .wk .evg-cell small { font-size: 10px; color: #c9d6ff; }
+.wk .mg-rp { display: flex; flex-direction: column; align-items: center; gap: 1px; justify-self: center; min-width: 0; }
+.wk .mg-tip { font-size: 10.5px; line-height: 1.2; white-space: nowrap; color: #9fb3c0; }
+.wk .mg-tip.ok { color: #7fd99a; } .wk .mg-tip.no { color: #ff8a8a; }
+@media (max-width: 700px) { .wk .mg-row2 .mg-rp { grid-column: 1 / -1; order: 9; justify-self: stretch; } .wk .mg-short .mg-row2 .mg-rp { grid-column: auto; order: 0; } }
+.wk .mg-rp .mg-res { order: 0; }
+.wk .mg-short .mg-tip { white-space: normal; text-align: center; }
+/* Handy: Event-Popup nicht breiter als der Bildschirm (Grid-Spalten dürfen schrumpfen) */
+.wk .ev-mbox, .wk .evg-body { grid-template-columns: minmax(0, 1fr); }

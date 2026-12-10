@@ -786,13 +786,13 @@ window.HFH_JPCHG.params = {
       pDay: (p, a, b) => `Mit Laune, Buffs und Spezialitäten-Konter von heute: ${a} ${p} %, ${b} ${100 - p} %.`,
       moodH: "Laune (Smileys)", moodTxt: "Jeder Spieler bekommt pro Match eine Laune: gut = Werte +15 bis 25 %, normal = ±0 bis 5 %, schlecht = −15 bis 25 %. Starke Karten haben öfter schlechte Laune:",
       rar: "Seltenheit", how: "Chance = Anteil gewonnener Matches im Simulator (Peak-PvP, Satz bis 5, Level 80, alle Skills Stufe 1, ohne Potentials und Memory, je 3.000 Matches mit ausgeloster Aufstellung, Laune und Buff). Der Spezialitäten-Konter zählt: Jedes Team spielt mit seiner häufigsten Spezialität, kontert sie die des Gegners, gibt es +20 % Grundwerte. Das ist eine Wahrscheinlichkeit, kein sicheres Ergebnis. Die Reihenfolge der Tage steht nicht in den Spieldateien.",
-      tier: "Buffs gibt es in drei Stufen: halbe, normale und 1,5-fache Werte (hier die normale Stufe).", all: "Alle Paarungen", allN: (n) => `Alle ${n} Paarungen und Chancen ▸` },
+      tier: "Buffs gibt es in drei Stufen: halbe, normale und 1,5-fache Werte (hier die normale Stufe).", tip: "Prognose", all: "Alle Paarungen", allN: (n) => `Alle ${n} Paarungen und Chancen ▸` },
     en: { h: "Pairings, lineups and chances", chance: "Win chance", res: "Result", today: "today", day: "day unknown", lu: "Lineup in the game",
       luMaybe: "Possible lineups (one of the 5 is drawn)", pool: (n) => `Possible buffs (${n}, one is drawn)`, spec: "Specialty", libero: "Libero",
       pDay: (p, a, b) => `With today's mood, buffs and specialty counter: ${a} ${p}%, ${b} ${100 - p}%.`,
       moodH: "Mood (smileys)", moodTxt: "Every player gets a mood per match: good = stats +15 to 25%, normal = ±0 to 5%, bad = −15 to 25%. Strong cards are more often in a bad mood:",
       rar: "Rarity", how: "Chance = share of matches won in the simulator (Peak PvP, set to 5, level 80, all skills level 1, no potentials or memories, 3,000 matches each with drawn lineup, mood and buff). The specialty counter counts: every team plays its most common specialty; if it counters the opponent's, +20% base stats. It is a probability, not a sure result. The order of the days is not in the game files.",
-      tier: "Buffs come in three tiers: half, normal and 1.5× values (normal tier shown here).", all: "All pairings", allN: (n) => `All ${n} pairings and chances ▸` }
+      tier: "Buffs come in three tiers: half, normal and 1.5× values (normal tier shown here).", tip: "Predicted", all: "All pairings", allN: (n) => `All ${n} pairings and chances ▸` }
   };
   const mgT = () => MGT[L()] || MGT.en;
   const MGI = (n) => `img/mg/${n}.webp`;
@@ -826,7 +826,10 @@ window.HFH_JPCHG.params = {
     const na = sch(e.pairs[n - 1][0]), nb = sch(e.pairs[n - 1][1]);
     const dl = dk ? new Date(dk + "T12:00").toLocaleDateString(LOC(), { day: "2-digit", month: "2-digit" }) + (isT ? ` · ${t.today}` : "") : "#" + n;
     const pv = D0 && D0.p != null ? D0.p : p;
-    const mid = D0 && D0.res ? `<span class="mg-res">${D0.res[0]}:${D0.res[1]}</span>` : pv == null ? "" : `<span class="mg-bar"><span style="width:${pv}%">${pv} %</span><span>${100 - pv} %</span></span>`;
+    // gespielt: Ergebnis + was die Seite vorhergesagt hatte (Favorit, ✓/✗)
+    let tip = "";
+    if (D0 && D0.res && pv != null && pv !== 50) { const fa = pv > 50, ok = (D0.res[0] > D0.res[1]) === fa; tip = `<span class="mg-tip ${ok ? "ok" : "no"}">${t.tip}: ${esc(fa ? na : nb)} ${fa ? pv : 100 - pv} % ${ok ? "✓" : "✗"}</span>`; }
+    const mid = D0 && D0.res ? `<span class="mg-rp"><span class="mg-res">${D0.res[0]}:${D0.res[1]}</span>${tip}</span>` : pv == null ? "" : `<span class="mg-bar"><span style="width:${pv}%">${pv} %</span><span>${100 - pv} %</span></span>`;
     return `<button type="button" class="mg-row2${isT ? " on" : ""}" data-mg="${n}"><span class="mg-d">${esc(dl)}</span><span class="mg-s" title="${esc(na)}"><img src="${MGI("s" + a)}" alt="">${esc(na)}</span>${mid}<span class="mg-s r" title="${esc(nb)}">${esc(nb)}<img src="${MGI("s" + b)}" alt=""></span></button>`;
   }
   function mgDetail(n) {
