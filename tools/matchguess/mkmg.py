@@ -22,7 +22,7 @@ out={'made':'2026-12-10','pairs':[[a,b,pct.get((a,b))] for a,b in lineup],
  'pools':pools,'buffs':{i:btxt(i) for i in sorted(used)},'mood':mood,
  'days':{
   '2026-12-09':{'pair':9,'res':[5,4]},
-  '2026-12-10':{'pair':3,'p':50,'pc':59,
+  '2026-12-10':{'pair':3,'p':59,
      'a':{'lu':[1305,1304,1311,1302,1306,1307,1303],'mood':[0,0,0,0,0,0,0],'buff':105,'spec':'Receive'},
      'b':{'lu':[1704,1702,1707,1703,1712,1705,1711],'mood':[-1,-1,0,1,0,0,0],'buff':136,'spec':'Power'}}}}
 s='/* Match Guess (Global Runde 6, 09.-23.12.2026): Aufstellungen (monsterteam), Laune (matchguessmood), Buffs (matchguessbuff) aus den Spieltabellen,\n   Gewinnchancen aus dem Peak-PvP (Lv 80, Skills Stufe 1, je 3000 Matches), Tagesdaten von Screenshots aus dem Spiel. Erzeugt mit tools/mkmg.py */\nwindow.HFH_MG='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n'

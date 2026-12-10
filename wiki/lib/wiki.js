@@ -752,13 +752,13 @@ window.HFH_JPCHG.params = {
       luMaybe: "Mögliche Aufstellungen (eine der 5 wird ausgelost)", pool: (n) => `Mögliche Buffs (${n}, einer wird ausgelost)`, spec: "Spezialität", libero: "Libero",
       pDay: (p, pc) => `Mit Laune und Buffs von heute: ${p} %${pc ? ` (${pc} %, falls der Spezialitäten-Konter greift)` : ""}.`,
       moodH: "Laune (Smileys)", moodTxt: "Jeder Spieler bekommt pro Match eine Laune: gut = Werte +15 bis 25 %, normal = ±0 bis 5 %, schlecht = −15 bis 25 %. Starke Karten haben öfter schlechte Laune:",
-      rar: "Seltenheit", how: "Chance = Anteil gewonnener Matches im Simulator (Peak-PvP, Satz bis 5, Level 80, alle Skills Stufe 1, ohne Potentials und Memory, je 3.000 Matches mit ausgeloster Aufstellung, Laune und Buff). Das ist eine Wahrscheinlichkeit, kein sicheres Ergebnis. Die Reihenfolge der Tage steht nicht in den Spieldateien.",
+      rar: "Seltenheit", how: "Chance = Anteil gewonnener Matches im Simulator (Peak-PvP, Satz bis 5, Level 80, alle Skills Stufe 1, ohne Potentials und Memory, je 3.000 Matches mit ausgeloster Aufstellung, Laune und Buff). Der Spezialitäten-Konter zählt: Jedes Team spielt mit seiner häufigsten Spezialität, kontert sie die des Gegners, gibt es +20 % Grundwerte. Das ist eine Wahrscheinlichkeit, kein sicheres Ergebnis. Die Reihenfolge der Tage steht nicht in den Spieldateien.",
       tier: "Buffs gibt es in drei Stufen: halbe, normale und 1,5-fache Werte (hier die normale Stufe).", all: "Alle Paarungen", allN: (n) => `Alle ${n} Paarungen und Chancen ▸` },
     en: { h: "Pairings, lineups and chances", chance: "Win chance", res: "Result", today: "today", day: "day unknown", lu: "Lineup in the game",
       luMaybe: "Possible lineups (one of the 5 is drawn)", pool: (n) => `Possible buffs (${n}, one is drawn)`, spec: "Specialty", libero: "Libero",
       pDay: (p, pc) => `With today's mood and buffs: ${p}%${pc ? ` (${pc}% if the specialty counter applies)` : ""}.`,
       moodH: "Mood (smileys)", moodTxt: "Every player gets a mood per match: good = stats +15 to 25%, normal = ±0 to 5%, bad = −15 to 25%. Strong cards are more often in a bad mood:",
-      rar: "Rarity", how: "Chance = share of matches won in the simulator (Peak PvP, set to 5, level 80, all skills level 1, no potentials or memories, 3,000 matches each with drawn lineup, mood and buff). It is a probability, not a sure result. The order of the days is not in the game files.",
+      rar: "Rarity", how: "Chance = share of matches won in the simulator (Peak PvP, set to 5, level 80, all skills level 1, no potentials or memories, 3,000 matches each with drawn lineup, mood and buff). The specialty counter counts: every team plays its most common specialty; if it counters the opponent's, +20% base stats. It is a probability, not a sure result. The order of the days is not in the game files.",
       tier: "Buffs come in three tiers: half, normal and 1.5× values (normal tier shown here).", all: "All pairings", allN: (n) => `All ${n} pairings and chances ▸` }
   };
   const mgT = () => MGT[L()] || MGT.en;
