@@ -644,7 +644,7 @@ window.HFH_JPCHG.params = {
     de: { tab: "Events", intro: "Alle Events aus den Spieldateien – erst die laufenden, dann die kommenden, darunter alle bisherigen, jeweils mit Datum und Belohnungen. Global und Japan getrennt.",
       note: (d) => `Stand der Spieldateien: ${d}. Uhrzeiten wie in den Spieldateien (Global: Serverzeit, Japan: japanische Zeit). Ein späteres Spiel-Update kann Termine oder Belohnungen noch ändern. Banner stammen aus dem Release-Plan. Einzelne sehr alte Einträge stehen zwar in den Tabellen, liefen aber vielleicht nie (z. B. aus der chinesischen Fassung übernommen).`,
       now: "Läuft", soon: (n) => n <= 0 ? "ab heute" : n === 1 ? "ab morgen" : `in ${n} Tagen`, left: (n) => n <= 0 ? "endet heute" : n === 1 ? "noch 1 Tag" : `noch ${n} Tage`, ended: "vorbei",
-      liveH: "Aktive Events", perm: "dauerhaft", since: (d) => `seit ${d}`, futH: "Kommende Events", pastH: "Vergangene Events", jpName: "Japan", loading: "Ältere Events werden geladen …", all: "Alle", important: "Wichtig", rewards: "Belohnungen", more: "Details",
+      vTl: "Zeitstrahl", vList: "Liste", nowMonth: "jetzt", today: "Heute", tlHint: "Links die alten Events, rechts die kommenden. Jedes Event steht im Monat, in dem es startet. Zum Blättern seitlich scrollen oder die Pfeile nutzen.", liveH: "Aktive Events", perm: "dauerhaft", since: (d) => `seit ${d}`, futH: "Kommende Events", pastH: "Vergangene Events", jpName: "Japan", loading: "Ältere Events werden geladen …", all: "Alle", important: "Wichtig", rewards: "Belohnungen", more: "Details",
       k: { sp: "SP-Event", guess: "Match Guess", luck: "Lucky Gacha", chain: "Chain Pack", streak: "Match Streak", bp: "Themensaison", fest: "Fest", treasure: "Schatzsuche", pre: "Vorbesteller-Paket", freedom: "Meisterschaft", reserve: "Reserve-Match", common: "Event", mem: "Neue Memory", canteen: "Training", running: "Minispiel", mini: "Minispiel", national: "Turnier", banner: "Banner", expire: "Verfall", aceduel: "Battle of Aces", bbq: "BBQ Showdown", scrim: "Scrimmage", fate: "Schicksalsduell", infinite: "Infinite Challenge", ptheme: "Spieler-Thema", rogue: "Final Stage", diy: "DIY-Gacha", resswap: "Resonanz-Tausch", periodic: "Upgrade-Event" },
       sec: { signFree: "Check-in (gratis)", signPay: "Check-in (Premium)", stars: "Sterne-Belohnungen", rank: "Rang-Belohnungen", prizes: "Gewinne", chain: "Pakete (der Reihe nach)", stages: "Erste Siege aller Stufen", bp: "Pass", signFest: "Check-in", capsule: "Rückzahlungs-Box", luckybag: "Glückstüte", pool: "Mögliche Funde", pre: "Bonus je Phase", points: "Punkte-Belohnungen", tasks: "Alle Aufgaben zusammen", national: "Turnier-Belohnungen" },
       day: (n) => `Tag ${n}`, starsN: (n) => `${n} Sterne`, rank: (a, b) => a === b ? `Platz ${a}` : b >= 99999 ? `ab Platz ${a}` : `Platz ${a}–${b}`, rankRest: "Teilnahme", prize: (r, n) => `${["Hauptpreis", "2. Preis", "Trostpreis"][r - 1] || `Preis ${r}`}${n ? ` (${n} Gewinner)` : " (alle anderen)"}`,
@@ -656,7 +656,7 @@ window.HFH_JPCHG.params = {
     en: { tab: "Events", intro: "Every event from the game files – live ones first, then upcoming, then all past ones, each with dates and rewards. Global and Japan separately.",
       note: (d) => `Game files as of ${d}. Times as in the game files (Global: server time, Japan: Japan time). A later game update can still change dates or rewards. Banners come from the release plan. A few very old entries are in the tables but may never have run (e.g. carried over from the Chinese version).`,
       now: "Live", soon: (n) => n <= 0 ? "from today" : n === 1 ? "from tomorrow" : `in ${n} days`, left: (n) => n <= 0 ? "ends today" : n === 1 ? "1 day left" : `${n} days left`, ended: "ended",
-      liveH: "Active events", perm: "permanent", since: (d) => `since ${d}`, futH: "Upcoming events", pastH: "Past events", jpName: "Japan", loading: "Loading older events …", all: "All", important: "Important", rewards: "Rewards", more: "Details",
+      vTl: "Timeline", vList: "List", nowMonth: "now", today: "Today", tlHint: "Old events on the left, upcoming ones on the right. Each event sits in the month it starts. Scroll sideways or use the arrows.", liveH: "Active events", perm: "permanent", since: (d) => `since ${d}`, futH: "Upcoming events", pastH: "Past events", jpName: "Japan", loading: "Loading older events …", all: "All", important: "Important", rewards: "Rewards", more: "Details",
       k: { sp: "SP event", guess: "Match Guess", luck: "Lucky Gacha", chain: "Chain Pack", streak: "Match Streak", bp: "Themed Season", fest: "Festival", treasure: "Treasure hunt", pre: "Pre-order pack", freedom: "Championship", reserve: "Reserve Match", common: "Event", mem: "New memory", canteen: "Training", running: "Mini game", mini: "Mini game", national: "Tournament", banner: "Banner", expire: "Expiry", aceduel: "Battle of Aces", bbq: "BBQ Showdown", scrim: "Scrimmage", fate: "Destined Rivalry", infinite: "Infinite Challenge", ptheme: "Player theme", rogue: "Final Stage", diy: "DIY gacha", resswap: "Resonance swap", periodic: "Upgrade event" },
       sec: { signFree: "Check-in (free)", signPay: "Check-in (premium)", stars: "Star rewards", rank: "Rank rewards", prizes: "Prizes", chain: "Packs (in order)", stages: "First clears of all stages", bp: "Pass", signFest: "Check-in", capsule: "Rebate box", luckybag: "Lucky bag", pool: "Possible finds", pre: "Bonus per phase", points: "Points rewards", tasks: "All missions together", national: "Tournament rewards" },
       day: (n) => `Day ${n}`, starsN: (n) => `${n} stars`, rank: (a, b) => a === b ? `Rank ${a}` : b >= 99999 ? `Rank ${a}+` : `Rank ${a}–${b}`, rankRest: "Participation", prize: (r, n) => `${["Grand prize", "2nd prize", "Consolation prize"][r - 1] || `Prize ${r}`}${n ? ` (${n} winners)` : " (everyone else)"}`,
@@ -670,7 +670,7 @@ window.HFH_JPCHG.params = {
   EVT.fr = Object.assign({}, EVT.en, { tab: "Événements à venir", intro: "Ce qui arrive dans le jeu ces prochaines semaines, avec dates et récompenses tirées des fichiers du jeu.", now: "En cours", important: "Important", rewards: "Récompenses" });
   EVT.pt = Object.assign({}, EVT.en, { tab: "Próximos eventos", intro: "O que chega ao jogo nas próximas semanas, com datas e recompensas tiradas dos arquivos do jogo.", now: "Ao vivo", important: "Importante", rewards: "Recompensas" });
   const evT = () => EVT[L()] || EVT.en;
-  let evReg = "gl", evKind = "";
+  let evReg = "gl", evKind = "", evView = "tl";
   const evTxt = (n) => !n ? "" : (n[L()] || n.en || n.de || n.ja || "");
   const evItem = (id) => { const it = EVD && EVD.items[id]; return it ? (it.n[L()] || it.n.en || it.n.ja || String(id)) : String(id); };
   const evD = (s) => new Date(s);
@@ -808,7 +808,20 @@ window.HFH_JPCHG.params = {
     const grp = (arr, key, desc) => { const g = byMonth(arr, key), ks = Object.keys(g).sort(); if (desc) ks.reverse(); return ks.map((m) => `<h3 class="ev-month">${esc(mH(m))}</h3><div class="ev-grid">${g[m].map((e) => evCard(e, now)).join("")}</div>`).join(""); };
     const block = (id, title, n, body, note) => `<section class="ev-block ev-${id}"><h2 class="wk-h2">${title} <small class="wk-sm">${n}</small></h2>${note ? `<p class="hint2">${note}</p>` : ""}${n ? body : `<p class="hint2">${t.none}</p>`}</section>`;
     const flag = evReg === "jp" ? "🇯🇵 " + t.jpName : "🌍 Global";
-    root.innerHTML = `<p class="wk-intro">${t.intro}</p><div class="wk-bar">${regTabs(evReg, "evreg")}<select class="fselect" data-evk><option value="">${t.all}</option>${kinds.map((k) => `<option value="${k}"${k === evKind ? " selected" : ""}>${esc(t.k[k] || k)}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
+    const viewTabs = `<div class="tabs2">${[["tl", t.vTl], ["list", t.vList]].map(([k, l]) => `<button type="button" data-evview="${k}" class="${evView === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+    if (evView === "tl") {
+      const g = byMonth(ls, "s"), ks = Object.keys(g).sort(), cur = now.toISOString().slice(0, 7);
+      const col = (m) => { const arr = g[m], cls = m === cur ? " now" : m < cur ? " old" : " fut";
+        return `<div class="ev-col${cls}" data-m="${m}"><div class="ev-colh"><b>${esc(mH(m))}</b><span>${m === cur ? t.nowMonth : arr.length}</span></div><div class="ev-colb">${arr.map((e) => evCard(e, now)).join("")}</div></div>`; };
+      root.innerHTML = `<p class="wk-intro">${t.intro}</p><div class="wk-bar">${regTabs(evReg, "evreg")}${viewTabs}<select class="fselect" data-evk><option value="">${t.all}</option>${kinds.map((k) => `<option value="${k}"${k === evKind ? " selected" : ""}>${esc(t.k[k] || k)}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
+        <h1 class="ev-reg">${flag}</h1>${expH}<p class="hint2">${t.tlHint}${EVOLD ? "" : " " + t.loading}</p>
+        <div class="ev-tlnav"><button type="button" class="btn small" data-evscroll="-1">←</button><button type="button" class="btn small" data-evscroll="0">${t.today}</button><button type="button" class="btn small" data-evscroll="1">→</button></div>
+        <div class="ev-tl">${ks.map(col).join("")}</div><p class="hint2">${t.note(fmtD(dOf(EVD.made)))}</p>`;
+      const tl = root.querySelector(".ev-tl"), c = tl.querySelector(".ev-col.now") || tl.querySelector(".ev-col.fut") || tl.lastElementChild;
+      if (c) tl.scrollLeft = Math.max(0, c.offsetLeft - tl.offsetLeft - 312);
+      return;
+    }
+    root.innerHTML = `<p class="wk-intro">${t.intro}</p><div class="wk-bar">${regTabs(evReg, "evreg")}${viewTabs}<select class="fselect" data-evk><option value="">${t.all}</option>${kinds.map((k) => `<option value="${k}"${k === evKind ? " selected" : ""}>${esc(t.k[k] || k)}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
       <h1 class="ev-reg">${flag}</h1>${expH}
       ${block("live", t.liveH, liveL.length, `<div class="ev-grid">${liveL.map((e) => evCard(e, now)).join("")}</div>`)}
       ${block("fut", t.futH, futL.length, grp(futL, "s"))}
@@ -820,7 +833,10 @@ window.HFH_JPCHG.params = {
     const now = new Date();
     return evList("gl").filter((e) => evD(e.s) > now && e.k !== "mem" && e.k !== "streak" && e.k !== "chain").slice(0, n);
   }
-  document.addEventListener("click", (e) => { const b = e.target.closest("#tab-events [data-evreg]"); if (b) { evReg = b.dataset.evreg; evKind = ""; renderEvents(); } });
+  document.addEventListener("click", (e) => { const b = e.target.closest("#tab-events [data-evreg]"); if (b) { evReg = b.dataset.evreg; evKind = ""; renderEvents(); return; }
+    const v = e.target.closest("#tab-events [data-evview]"); if (v) { evView = v.dataset.evview; renderEvents(); return; }
+    const sc = e.target.closest("#tab-events [data-evscroll]"); if (sc) { const tl = $("#tab-events .ev-tl"); if (!tl) return; const d = +sc.dataset.evscroll;
+      if (!d) { const c = tl.querySelector(".ev-col.now") || tl.querySelector(".ev-col.fut"); if (c) tl.scrollTo({ left: c.offsetLeft - tl.offsetLeft - 312, behavior: "smooth" }); } else tl.scrollBy({ left: d * tl.clientWidth * 0.8, behavior: "smooth" }); } });
   document.addEventListener("change", (e) => { const x = e.target; if (!x.closest || !x.closest("#tab-events")) return; if ("evk" in x.dataset) { evKind = x.value; renderEvents(); } });
 
   /* ---------------------------------------------------------------- Navigation, Beschriftung */
