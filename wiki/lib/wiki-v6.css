@@ -470,3 +470,15 @@
 .wk .mg-short .mg-tip { white-space: normal; text-align: center; }
 /* Handy: Event-Popup nicht breiter als der Bildschirm (Grid-Spalten dürfen schrumpfen) */
 .wk .ev-mbox, .wk .evg-body { grid-template-columns: minmax(0, 1fr); }
+/* Event-Kästen und Spielerbilder in der Farbe der Rarität (wie im Spiel) */
+.wk .ev-bx.rar-SP { background: linear-gradient(120deg, #c2408f, #7a4fc4 55%, #2f86b8); border-color: #ffb3e0; }
+.wk .ev-bx.rar-UR { background: linear-gradient(180deg, #c93a44, #7a1c24); border-color: #ff8a92; }
+.wk .ev-bx.rar-SSR { background: linear-gradient(180deg, #c98a1e, #7c4f0c); border-color: #ffd166; }
+.wk .ev-bx.rar-SR { background: linear-gradient(180deg, #8d4fd0, #4e2588); border-color: #c99bff; }
+.wk .ev-bx.rar-R { background: linear-gradient(180deg, #3d7fc4, #1f4a7c); border-color: #7fc0ff; }
+.wk .ev-bx.rar img { background: rgba(255,255,255,.18); }
+.wk .ev-tpic > button.rar-SP { background: linear-gradient(150deg, #ff9fd8, #b48cff 45%, #78e2ff); }
+.wk .ev-tpic > button.rar-UR { background: linear-gradient(150deg, #ffa3aa, #e2404d); }
+.wk .ev-tpic > button.rar-SSR { background: linear-gradient(150deg, #ffe08a, #f0a13a); }
+.wk .ev-tpic > button.rar-SR { background: linear-gradient(150deg, #e6c5f8, #a25ddb); }
+.wk .ev-tpic > button.rar-R { background: linear-gradient(150deg, #b5dbf6, #4b8fca); }
