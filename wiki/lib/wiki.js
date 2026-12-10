@@ -325,18 +325,64 @@ window.HFH_JPCHG.params = {
 
   let st = {};   // Zustand des offenen Artikels (Skill-Stufen, Level-Regler)
 
+
+  /* ---------------------------------------------------------------- Herkunft der Mechaniken (window.HFH_SRC aus lib/herkunft.js)
+     Für jeden Skill, jede Resonanz, jeden Bond und jedes Memory: Woher stammt das, was der Simulator rechnet?
+     Mitschnitt (echte Matches JP/Global) > Spieltabelle (Werte im Simulator = Tabellenwerte) > nur Skilltext. */
+  const SRC = window.HFH_SRC || null;
+  const SRCT = {
+    de: { tab: "Herkunft", h: "Woher kommen die Mechaniken?", sec: "Herkunft der Mechaniken",
+      intro: "Für jeden Skill, jede Resonanz, jeden Bond und jedes Memory steht hier, worauf sich der CC-Simulator (und damit Wiki, Tier List und Peak) stützt. Die stärkste Quelle steht vorne. Was nicht sicher ist, ist als unbestätigt markiert.",
+      cls: { cap: ["Mitschnitt", "Im Mitschnitt echter Matches gesehen: Die Effekte dieses Teils kommen in aufgezeichneten Server-Daten vor."], tab: ["Spieltabelle", "Die Werte im Simulator stimmen mit den Spieltabellen überein (automatischer Abgleich), oder eine Abweichung zwischen Text und Tabelle wurde zugunsten der Tabelle geklärt."],
+        tabx: ["Skilltext", "Umgesetzt nach dem Skilltext. Tabellenzeilen gibt es, aber ihre Werte sind (noch) nicht automatisch mit dem Simulator abgeglichen, und es ist kein Mitschnitt da."], txt: ["Nur Skilltext · unbestätigt", "Der Simulator folgt dem Skilltext, obwohl die Tabelle etwas anderes sagt oder keine Tabellenzeilen da sind. Ungeprüft."],
+        obs: ["Spielerbeobachtung · unbestätigt", "Nach Beobachtung im Spiel (Discord/Screenshots) umgesetzt, nicht durch Mitschnitt belegt."], game: ["Im Spiel bestätigt", "Im Spiel geprüft (z. B. Effect-Info-Screenshot)."] },
+      jp: "JP", gl: "Global", m: (n) => `${n} Match${n === 1 ? "" : "es"}`, tbl: "Tabelle", tGL: "Global", tJP: "JP", pairs: (n) => `${n} Tabellenwert${n === 1 ? "" : "e"} = Simulator`,
+      caps: (o) => `Ausgewertet: ${o.caps.JP[1]} JP-Matches aus ${o.caps.JP[0]} Mitschnitten und ${o.caps.GL[1]} Global-Matches aus ${o.caps.GL[0]} Mitschnitten. Stand ${o.v}, Simulator ${o.sim}.`,
+      note: "Hinweis", player: "Spieler", part: "Teil", all: "Alle", only: "Nur", search: "Spieler suchen…", bonds: "Bonds", mems: "Memories", legend: "Legende", more: "Alle Spieler als Liste",
+      sum: "Übersicht", none: "Keine Daten", miss: "Für diesen Teil gibt es keinen Eintrag." },
+    en: { tab: "Sources", h: "Where do the mechanics come from?", sec: "Where the mechanics come from",
+      intro: "For every skill, resonance, bond and memory this shows what the CC simulator (and so the wiki, tier list and Peak) is based on. The strongest source comes first. Anything not certain is marked unconfirmed.",
+      cls: { cap: ["Capture", "Seen in captures of real matches: the effects of this part appear in recorded server data."], tab: ["Game table", "The simulator's values match the game tables (automatic check), or a text/table conflict was settled in favour of the table."],
+        tabx: ["Skill text", "Built from the skill text. Table rows exist, but their values are not (yet) checked against the simulator automatically, and there is no capture."], txt: ["Skill text only · unconfirmed", "The simulator follows the skill text although the table says otherwise or has no rows. Unchecked."],
+        obs: ["Player observation · unconfirmed", "Built from observations in the game (Discord/screenshots), not backed by a capture."], game: ["Confirmed in game", "Checked in the game (e.g. Effect Info screenshot)."] },
+      jp: "JP", gl: "Global", m: (n) => `${n} match${n === 1 ? "" : "es"}`, tbl: "Table", tGL: "Global", tJP: "JP", pairs: (n) => `${n} table value${n === 1 ? "" : "s"} = simulator`,
+      caps: (o) => `Analysed: ${o.caps.JP[1]} JP matches from ${o.caps.JP[0]} captures and ${o.caps.GL[1]} Global matches from ${o.caps.GL[0]} captures. As of ${o.v}, simulator ${o.sim}.`,
+      note: "Note", player: "Player", part: "Part", all: "All", only: "Only", search: "Search player…", bonds: "Bonds", mems: "Memories", legend: "Legend", more: "All players as a list",
+      sum: "Overview", none: "No data", miss: "No entry for this part." }
+  };
+  const srT = () => SRCT[L()] || SRCT.en;
+  const SRC_ORDER = ["cap", "game", "tab", "tabx", "obs", "txt"];
+  const srcRec = (kind, id, part) => { if (!SRC) return null; const g = SRC[kind] && SRC[kind][id]; return g ? (part ? g[part] : g) || null : null; };
+  const srcTip = (r) => { const t = srT(), x = t.cls[r[0]]; const bits = [x[1]];
+    if (r[1] || r[2]) bits.push([r[1] ? `${t.jp}: ${t.m(r[1])}` : "", r[2] ? `${t.gl}: ${t.m(r[2])}` : ""].filter(Boolean).join(", "));
+    if (r[3]) bits.push(`${t.tbl}: ${[r[3] & 1 ? t.tGL : "", r[3] & 2 ? t.tJP : ""].filter(Boolean).join(" + ")}`);
+    if (r[4]) bits.push(t.pairs(r[4]));
+    if (r[5]) bits.push(`${t.note}: ${r[5]}`);
+    return bits.join("\n"); };
+  const srcLabel = (r) => { const t = srT(); let l = t.cls[r[0]][0]; if (r[0] === "cap") l += " " + [r[1] ? t.jp : "", r[2] ? t.gl : ""].filter(Boolean).join(" + "); return l; };
+  const srcB = (r) => r ? `<span class="src-b src-${r[0]}" title="${esc(srcTip(r))}">${esc(srcLabel(r))}${r[5] ? " ⓘ" : ""}</span>` : "";
+  const srcLegend = () => { const t = srT(); return `<div class="src-leg">${SRC_ORDER.map((k) => `<div><span class="src-b src-${k}">${esc(t.cls[k][0])}</span> <span class="hint2">${esc(t.cls[k][1])}</span></div>`).join("")}</div>`; };
+  function srcPlayerSec(c) {
+    const g = srcRec("c", c.id); if (!g) return "";
+    const t = srT(), u0 = u();
+    const rows = ["S1", "S2", "S3", "S4", "R2", "R4"].filter((k) => g[k]).map((k) => { const r = g[k], s = c.skills[k];
+      const nm = k[0] === "S" ? `${u0.skill} ${k.slice(1)}${s && s.name ? " · " + esc(gt(s.name)) : ""}` : `${w().res} ${k.slice(1)}`;
+      return `<tr><td class="nw">${nm}</td><td>${srcB(r)}</td><td class="hint2">${esc([r[1] ? `${t.jp} ${t.m(r[1])}` : "", r[2] ? `${t.gl} ${t.m(r[2])}` : ""].filter(Boolean).join(" · "))}${r[5] ? `<div>${esc(r[5])}</div>` : ""}</td></tr>`; });
+    const bonds = (c.bonds || []).map((b) => D.bondById[b]).filter(Boolean).map((b) => { const r = srcRec("b", b.id); return r ? `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r)}</td><td class="hint2">${esc([r[1] ? `${t.jp} ${t.m(r[1])}` : "", r[2] ? `${t.gl} ${t.m(r[2])}` : ""].filter(Boolean).join(" · "))}${r[5] ? `<div>${esc(r[5])}</div>` : ""}</td></tr>` : ""; });
+    return `<table class="wk-tbl src-tbl">${rows.join("")}${bonds.join("")}</table><p class="hint2" style="margin-top:8px">${esc(t.caps(SRC))} <a class="wl" href="#sources">${esc(t.more)} ›</a></p>`;
+  }
   /* ---------------------------------------------------------------- Artikel: Spieler */
   function artPlayer(id) {
     const c = charBy(+id); if (!c) return null;
     const t = w(), u0 = u(), [n, v] = nameParts(c);
     const skills = ["S1", "S2", "S3", "S4"].filter((k) => c.skills[k]).map((k, i) => {
       const s = c.skills[k], mx = maxLv(s.params), cur = st[k] != null ? st[k] : mx - 1;
-      return `<div class="wk-skill" id="wk-${k}"><div class="skh"><span class="wk-sn">${u0.skill} ${i + 1}</span><b>${esc(gt(s.name || ""))}</b>${tags(s)}${lvBtns(k, mx, cur)}</div>
+      return `<div class="wk-skill" id="wk-${k}"><div class="skh"><span class="wk-sn">${u0.skill} ${i + 1}</span><b>${esc(gt(s.name || ""))}</b>${tags(s)}${srcB(srcRec("c", c.id, k))}${lvBtns(k, mx, cur)}</div>
         ${s.cd ? `<p class="hint2">${t.cd(s.cd)}</p>` : ""}<div class="desc">${fill(s.desc, jpP("chars", c.id, k, s.params), cur)}</div></div>`;
     }).join("");
-    const res = ["R2", "R4"].filter((k) => c.skills[k]).map((k) => `<div class="wk-skill"><div class="skh"><b>${t.res} ${k.slice(1)}</b></div><div class="desc">${fill(c.skills[k].desc, c.skills[k].params, 0)}</div></div>`).join("");
+    const res = ["R2", "R4"].filter((k) => c.skills[k]).map((k) => `<div class="wk-skill"><div class="skh"><b>${t.res} ${k.slice(1)}</b>${srcB(srcRec("c", c.id, k))}</div><div class="desc">${fill(c.skills[k].desc, c.skills[k].params, 0)}</div></div>`).join("");
     const dep = (c.bonds || []).map((b) => D.bondById[b]).filter(Boolean);
-    const depH = dep.map((b) => `<div class="wk-bond"><div class="wk-bond-h">${a("bond-" + b.id, bondN(b))}</div>
+    const depH = dep.map((b) => `<div class="wk-bond"><div class="wk-bond-h">${a("bond-" + b.id, bondN(b))} ${srcB(srcRec("b", b.id))}</div>
       <div class="wk-mini">${b.chars.map(charBy).filter(Boolean).map((x) => `<a href="#player-${x.id}" title="${esc(cName(x))}"><img class="head r-${x.rarity}" src="${img.head(x.id)}" alt=""></a>`).join("")}</div>
       <div class="desc">${fill(b.desc, b.params, maxLv(b.params) - 1)}</div></div>`).join("");
     const coll = COLL.filter((x) => x.chars && x.chars[c.id] != null);
@@ -356,7 +402,7 @@ window.HFH_JPCHG.params = {
     const pic = `<div class="pcard3 wk-pc"><img class="pc-bg" src="${ui("card_" + c.rarity)}" alt=""><img class="pc-img" src="${img.photo(c.id)}" alt="">
       <span class="pc-spec">${c.specialty.map((sp) => specIc(sp, "pc-sp")).join("")}</span>${posIc(c.pos, "pc-pos")}<span class="pc-name">${esc(n)}${v ? `<small>(${esc(v)})</small>` : ""}</span></div>`;
     return { title: n, sub: v, crumb: [["players", t.players]], lead: t.leadP(esc(cName(c)), c.rarity, esc(posN(c.pos)), sLink(c.school), c.specialty.map((s) => esc(specN(s))).join(", ")),
-      secs: [["jpchg", jpTitle(), jpSec((JPC.chars[c.id] || {}).rows, "chars", c.id)], ["skills", t.skills, skills], ["res", t.res, res], ["dep", t.depBonds, depH], ["coll", t.collBonds, collH], ["stats", t.stats, stats], ["ban", t.banHist, bansH], ["ver", t.versions, vers.length ? heads(vers) : ""], ["mates", t.mates, heads(mates)]],
+      secs: [["jpchg", jpTitle(), jpSec((JPC.chars[c.id] || {}).rows, "chars", c.id)], ["skills", t.skills, skills], ["res", t.res, res], ["dep", t.depBonds, depH], ["src", srT().sec, srcPlayerSec(c)], ["coll", t.collBonds, collH], ["stats", t.stats, stats], ["ban", t.banHist, bansH], ["ver", t.versions, vers.length ? heads(vers) : ""], ["mates", t.mates, heads(mates)]],
       box: ibox(cName(c), pic, [[t.rarity, `${orb(c.rarity, "orb-s")} ${c.rarity}`], [t.position, `${posIc(c.pos, "ti")} ${esc(posN(c.pos))}`], [t.school, sLink(c.school)],
         [t.specialty, c.specialty.map((s) => `<span class="wk-ic">${specIc(s, "ti")} ${esc(specN(s))}</span>`).join("") + ((JPC.chars[c.id] || {}).spec || []).filter((s) => !c.specialty.includes(s)).map((s) => `<span class="wk-ic" title="${esc(jpTitle())}">${specIc(s, "ti")} ${esc(specN(s))} 🇯🇵</span>`).join("")], [t.variant, v ? esc(v) : ""], ...(RELC[c.id] ? [["🇯🇵 " + t.jp, relDateCell(RELC[c.id], "jp")], ["🌍 " + t.gl, relDateCell(RELC[c.id], "gl")]] : [[t.firstBan, first ? fmtD(first) : ""]]),
         [t.depBonds, dep.length ? String(dep.length) : ""], [t.id, String(c.id)]]) };
@@ -374,7 +420,7 @@ window.HFH_JPCHG.params = {
     const other = MEMS.filter((x) => x.id !== m.id && x.pos === m.pos);
     const otherH = other.length ? `<div class="wk-mems">${other.map((x) => `<a class="wk-mem r-${x.rarity}" href="#memory-${x.id}"><img src="${img.mem(x.id)}" alt="" loading="lazy"><span>${memName(x)}</span></a>`).join("")}</div>` : "";
     return { title: gt(m.name), crumb: [["memories", t.memories]], lead: t.leadM(memName(m), m.rarity, m.pos ? esc(posN(m.pos)) : ""),
-      secs: [["jpchg", jpTitle(), jpSec(JPC.mems[m.id], "mems", m.id)], ["eff", t.effect, eff], ["stats", t.stats, stats], ["fits", t.fits, m.pos ? `<details class="wk-det"><summary>${t.count(fits.length)}</summary>${heads(fits)}</details>` : ""], ["other", t.otherMem(m.pos ? posN(m.pos) : "–"), otherH]],
+      secs: [["jpchg", jpTitle(), jpSec(JPC.mems[m.id], "mems", m.id)], ["eff", t.effect, eff], ["src", srT().sec, srcB(srcRec("m", m.id))], ["stats", t.stats, stats], ["fits", t.fits, m.pos ? `<details class="wk-det"><summary>${t.count(fits.length)}</summary>${heads(fits)}</details>` : ""], ["other", t.otherMem(m.pos ? posN(m.pos) : "–"), otherH]],
       box: ibox(gt(m.name), `<img class="wk-ib-img" src="${img.mem(m.id)}" alt="">`, [[t.rarity, `${orb(m.rarity, "orb-s")} ${m.rarity}`], [t.position, m.pos ? `${posIc(m.pos, "ti")} ${esc(posN(m.pos))}` : ""], [t.id, String(m.id)]]) };
   }
 
@@ -413,7 +459,7 @@ window.HFH_JPCHG.params = {
     const eff = `<div class="skh">${lvBtns("B", mx, cur)}</div><div class="desc">${fill(b.desc, jpP("bonds", b.id, "", b.params), cur)}</div>`;
     const schools = [...new Set(mem.map((c) => c.school))];
     return { title: gt(b.name), crumb: [["bonds", t.bonds]], lead: t.leadB(bondN(b), list(mem.map(pLink))),
-      secs: [["jpchg", jpTitle(), jpSec(JPC.bonds[b.id], "bonds", b.id)], ["eff", t.effect, eff], ["mem", t.members, heads(mem)]],
+      secs: [["jpchg", jpTitle(), jpSec(JPC.bonds[b.id], "bonds", b.id)], ["eff", t.effect, eff], ["src", srT().sec, srcRec("b", b.id) ? `${srcB(srcRec("b", b.id))}${srcRec("b", b.id)[5] ? `<p class="hint2">${esc(srcRec("b", b.id)[5])}</p>` : ""}` : ""], ["mem", t.members, heads(mem)]],
       box: ibox(gt(b.name), `<div class="wk-ib-heads">${mem.map((c) => `<a href="#player-${c.id}"><img src="${img.half(c.id)}" alt="" title="${esc(cName(c))}"></a>`).join("")}</div>`,
         [[t.type, t.dep], [t.members, String(mem.length)], [t.school, schools.map(sLink).join(", ")], [t.maxLv, String(mx)], [t.id, String(b.id)]]) };
   }
@@ -853,9 +899,38 @@ window.HFH_JPCHG.params = {
       <div class="wk-panel"><h2 class="wk-h2">${esc(t.cmpH)}</h2><p>${esc(t.cmp)}</p></div>`;
   }
 
+  /* ---------------------------------------------------------------- Seite: Herkunft (Liste aller Spieler, Bonds, Memories) */
+  let srcQ = "", srcF = "";
+  function renderSources() {
+    const root = $("#tab-sources"); if (!root) return;
+    const t = srT(), u0 = u();
+    if (!SRC) { root.innerHTML = `<p class="hint2">${esc(t.none)}</p>`; return; }
+    const parts = ["S1", "S2", "S3", "S4", "R2", "R4"];
+    const cnt = {}; SRC_ORDER.forEach((k) => { cnt[k] = 0; });
+    CHARS.forEach((c) => { const g = srcRec("c", c.id) || {}; parts.forEach((k) => { if (g[k]) cnt[g[k][0]]++; }); });
+    const q = srcQ.trim().toLowerCase();
+    const okC = (c) => { const g = srcRec("c", c.id); if (!g) return false; if (q && !(cName(c) + " " + c.name + " " + c.id).toLowerCase().includes(q)) return false; return !srcF || parts.some((k) => g[k] && g[k][0] === srcF); };
+    const cell = (r) => r ? `<td>${srcB(r)}</td>` : `<td class="hint2">–</td>`;
+    const rows = CHARS.filter(okC).map((c) => { const g = srcRec("c", c.id);
+      return `<tr><td class="nw"><a class="wl" href="#player-${c.id}"><img class="head r-${c.rarity}" src="${img.head(c.id)}" alt="" style="width:26px;height:26px;vertical-align:middle;margin-right:6px">${esc(cName(c))}</a></td>${parts.map((k) => cell(g[k])).join("")}</tr>`; }).join("");
+    const okN = (r, name) => (!q || name.toLowerCase().includes(q)) && (!srcF || r[0] === srcF);
+    const bRows = D.bonds.map((b) => [b, srcRec("b", b.id)]).filter(([b, r]) => r && okN(r, gt(b.name) + " " + b.name)).map(([b, r]) => `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r)}</td><td class="hint2">${esc(r[5] || "")}</td></tr>`).join("");
+    const mRows = MEMS.map((m) => [m, srcRec("m", m.id)]).filter(([m, r]) => r && okN(r, gt(m.name) + " " + m.name)).map(([m, r]) => `<tr><td>${a("memory-" + m.id, esc(gt(m.name)))} <span class="hint2">${esc(m.rarity)}</span></td><td>${srcB(r)}</td></tr>`).join("");
+    const fBtn = (k, lab) => `<button type="button" class="${srcF === k ? "on" : ""}" data-srcf="${k}">${esc(lab)}${k ? ` (${cnt[k]})` : ""}</button>`;
+    root.innerHTML = `<p class="wk-intro">${esc(t.intro)}</p>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.legend)}</h2>${srcLegend()}<p class="hint2" style="margin-top:8px">${esc(t.caps(SRC))}</p></div>
+      <div class="wk-panel"><div class="skh" style="margin-bottom:10px"><input type="search" class="src-q" data-srcq placeholder="${esc(t.search)}" value="${esc(srcQ)}">
+        <span class="lvls src-f" style="margin-left:0">${fBtn("", t.all)}${SRC_ORDER.map((k) => fBtn(k, t.cls[k][0])).join("")}</span></div>
+        <h2 class="wk-h2">${esc(w().players)}</h2><div class="src-wrap"><table class="wk-tbl src-tbl"><tr><th>${esc(t.player)}</th>${parts.map((k) => `<th>${k[0] === "S" ? esc(u0.skill) + " " + k.slice(1) : "R" + k.slice(1)}</th>`).join("")}</tr>${rows}</table></div></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.bonds)}</h2><table class="wk-tbl src-tbl">${bRows}</table></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.mems)}</h2><table class="wk-tbl src-tbl">${mRows}</table></div>`;
+  }
+  document.addEventListener("click", (e) => { const f = e.target.closest && e.target.closest("#tab-sources [data-srcf]"); if (f) { srcF = f.dataset.srcf; renderSources(); } });
+  document.addEventListener("input", (e) => { if (e.target.matches && e.target.matches("#tab-sources [data-srcq]")) { srcQ = e.target.value; const pos = e.target.selectionStart; renderSources(); const i = $("#tab-sources [data-srcq]"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (e2) {} } } });
+
   function labels() {
     const t = w(), set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-    set("secWiki", t.wiki); set("tabWiki", t.home); set("tabSch", t.schools); set("tabBo", t.bonds); set("tabBan", t.banners); set("tabRel", t.rel); set("tabCodes", t.codes); set("tabEv", evT().tab); set("tabCC", t.cc); set("tabFx", fxT().tab);
+    set("secWiki", t.wiki); set("tabWiki", t.home); set("tabSch", t.schools); set("tabBo", t.bonds); set("tabBan", t.banners); set("tabRel", t.rel); set("tabCodes", t.codes); set("tabEv", evT().tab); set("tabCC", t.cc); set("tabFx", fxT().tab); set("tabSrc", srT().tab);
   }
   const AM = /^(player|memory|coach|school|bond|collection)-([a-z0-9-]+)$/;
   let curKey = null;
@@ -869,7 +944,7 @@ window.HFH_JPCHG.params = {
       return;
     }
     curKey = null;
-    if (h === "wiki") renderHome(); else if (h === "schools") renderSchools(); else if (h === "bonds") renderBonds(); else if (h === "banners") renderBanners(); else if (h === "releases") renderReleases(); else if (h === "codes") renderCodes(); else if (h === "events") renderEvents(); else if (h === "clubcontest") renderCC(); else if (h === "formula") renderFormula();
+    if (h === "wiki") renderHome(); else if (h === "schools") renderSchools(); else if (h === "bonds") renderBonds(); else if (h === "banners") renderBanners(); else if (h === "releases") renderReleases(); else if (h === "codes") renderCodes(); else if (h === "events") renderEvents(); else if (h === "clubcontest") renderCC(); else if (h === "formula") renderFormula(); else if (h === "sources") renderSources();
     const sel = document.querySelector('.tab[aria-selected="true"]'); if (sel) setTitle(sel.textContent);
   }
   function rerenderArt() { const y = scrollY; route(); scrollTo(0, y); }
