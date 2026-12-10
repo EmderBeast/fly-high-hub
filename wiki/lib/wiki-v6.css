@@ -506,3 +506,4 @@
 .ev-side button[data-evside="-1"] { left: var(--l); }
 .ev-side button[data-evside="1"] { right: var(--r); }
 @media (hover: none) { .ev-side { display: none; } }
+.wk .ev-bx.upd { background: linear-gradient(180deg, #2a8fa6, #165466); border-color: #7fe3ff; }
