@@ -73,9 +73,10 @@
 .hb .ccard .nm { padding: 7px 8px; font: italic 800 14px var(--f-display); background: rgba(8,22,31,.9); }
 .hb .ccard .nm small { display: block; font: 500 11.5px var(--f-display); color: var(--ink-3); font-style: normal; }
 .hb .pa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; }
-.hb .pa { border-radius: 10px; padding: 9px 11px; font-size: 13px; line-height: 1.45; color: #10161c; background: var(--pc, #ccc); }
+/* 10.12.2026: Kacheln im dunklen Stil der Seite; die Farbe der Seltenheit bleibt als Rand, Tönung und Zahlenfarbe */
+.hb .pa { border-radius: 10px; padding: 9px 11px; font-size: 13px; line-height: 1.45; color: var(--ink, #e8f1f6); background: color-mix(in srgb, var(--pc, #ccc) 9%, rgba(12,24,34,.72)); border: 1px solid color-mix(in srgb, var(--pc, #ccc) 34%, transparent); border-left: 3px solid var(--pc, #ccc); }
 .hb .pa-r { --pc: #f2a0b4; } .hb .pa-o { --pc: #ffe08a; } .hb .pa-p { --pc: #d6b8ff; } .hb .pa-b { --pc: #a9d4ff; }
-.hb .pa b { color: #6a0e2a; }
+.hb .pa b { color: var(--pc, #fff); }
 .hb h3.sec { font: italic 800 16px var(--f-display); color: #fff; text-shadow: var(--g-edge); border-left: 4px solid var(--g-orange); padding-left: 10px; margin: 18px 0 6px; text-transform: none; }
 
 /* Team Builder */

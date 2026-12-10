@@ -197,7 +197,9 @@
   }
   const maxLv = (params) => Math.max(1, ...(params || []).map((p) => String(p).split("/").length));
   const img = { head: (id) => "img/head/" + id + ".webp", photo: (id) => "img/photo/" + id + ".webp", mem: (id) => "img/mem/" + id + ".webp", coach: (id) => "img/coach/" + id + ".webp" };
-  img.half = (id) => (window.HFH_HALF && HFH_HALF[id]) || "img/half/" + id + ".webp";
+  // Halbbilder liegen als Dateien in img/half/ und werden erst geladen, wenn sie gezeigt werden. Spieler ohne Halbbild (neue Karten) nehmen das Foto, damit es keinen 404 gibt.
+  const HALF_IDS = new Set("1101 1102 1103 1104 1105 1106 1107 1108 1109 1110 1111 1112 1131 1133 1134 1135 1136 1139 1140 1141 1142 1201 1202 1203 1204 1206 1207 1212 1213 1216 1231 1234 1246 1301 1302 1303 1304 1305 1306 1307 1309 1311 1312 1331 1333 1335 1341 1401 1403 1404 1405 1409 1410 1412 1501 1502 1503 1506 1507 1508 1511 1512 1513 1527 1533 1536 1537 1557 1601 1603 1604 1605 1608 1610 1612 1614 1702 1703 1704 1705 1707 1711 1712 2001 2021 2201 2202 2203 2204 2205 2207 2211 2301 2510 2513 2605 2606 2701 2702 2704 2705 2707 2710 2711 2713 2714 2715 3101 3102 3103 3104 3105 3106 3201 3202 3203 3205 3206 3210 3212 5001 5003 5004 5005 5101 5102 5103 5104 5201 5202 5203 5204 5205 5206 5301 5302 5303 5304 5305 5306 5401 5402 5501 5502 5503 5504 5505 5506 5507 5601 5602 5603 5701 5702 5801 5802 5901 5902 5903 6001 6002 6101 6102".split(" "));
+  img.half = (id) => (window.HFH_HALF && HFH_HALF[id]) || (HALF_IDS.has(String(id)) ? "img/half/" + id + ".webp" : img.photo(id));
   const ui = (n) => (window.HFH_UI && HFH_UI[n]) || "img/ui/" + n + ".webp";
   const SPEC_IC = { Block: "block", Power: "power", Quick: "quick", Receive: "receive", Serve: "serve", Set: "set" };
   const orb = (r, cls) => `<img class="${cls || "orb"}" src="${ui("orb_" + r)}" alt="${r}" title="${r}">`;
