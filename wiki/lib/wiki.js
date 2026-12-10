@@ -743,13 +743,13 @@ window.HFH_JPCHG.params = {
       pDay: (p, pc) => `Mit Laune und Buffs von heute: ${p} %${pc ? ` (${pc} %, falls der Spezialitäten-Konter greift)` : ""}.`,
       moodH: "Laune (Smileys)", moodTxt: "Jeder Spieler bekommt pro Match eine Laune: gut = Werte +15 bis 25 %, normal = ±0 bis 5 %, schlecht = −15 bis 25 %. Starke Karten haben öfter schlechte Laune:",
       rar: "Seltenheit", how: "Chance = Anteil gewonnener Matches im Simulator (Peak-PvP, Satz bis 5, Level 80, alle Skills Stufe 1, ohne Potentials und Memory, je 3.000 Matches mit ausgeloster Aufstellung, Laune und Buff). Das ist eine Wahrscheinlichkeit, kein sicheres Ergebnis. Die Reihenfolge der Tage steht nicht in den Spieldateien.",
-      tier: "Buffs gibt es in drei Stufen: halbe, normale und 1,5-fache Werte (hier die normale Stufe)." },
+      tier: "Buffs gibt es in drei Stufen: halbe, normale und 1,5-fache Werte (hier die normale Stufe).", all: "Alle Paarungen", allN: (n) => `Alle ${n} Paarungen und Chancen ▸` },
     en: { h: "Pairings, lineups and chances", chance: "Win chance", res: "Result", today: "today", day: "day unknown", lu: "Lineup in the game",
       luMaybe: "Possible lineups (one of the 5 is drawn)", pool: (n) => `Possible buffs (${n}, one is drawn)`, spec: "Specialty", libero: "Libero",
       pDay: (p, pc) => `With today's mood and buffs: ${p}%${pc ? ` (${pc}% if the specialty counter applies)` : ""}.`,
       moodH: "Mood (smileys)", moodTxt: "Every player gets a mood per match: good = stats +15 to 25%, normal = ±0 to 5%, bad = −15 to 25%. Strong cards are more often in a bad mood:",
       rar: "Rarity", how: "Chance = share of matches won in the simulator (Peak PvP, set to 5, level 80, all skills level 1, no potentials or memories, 3,000 matches each with drawn lineup, mood and buff). It is a probability, not a sure result. The order of the days is not in the game files.",
-      tier: "Buffs come in three tiers: half, normal and 1.5× values (normal tier shown here)." }
+      tier: "Buffs come in three tiers: half, normal and 1.5× values (normal tier shown here).", all: "All pairings", allN: (n) => `All ${n} pairings and chances ▸` }
   };
   const mgT = () => MGT[L()] || MGT.en;
   const MGI = (n) => `img/mg/${n}.webp`;
@@ -774,24 +774,53 @@ window.HFH_JPCHG.params = {
     return `<div class="mg-team">${head}<p class="hint2">${t.luMaybe}</p>${MG.lineups[s].map((lu) => `<div class="wk-mini">${lu.map((id) => { const c = charBy(id); return c ? `<a href="#player-${c.id}" title="${esc(cName(c))}"><img class="head r-${c.rarity}" src="${img.head(c.id)}" alt=""></a>` : ""; }).join("")}</div>`).join("")}
       <details class="ev-sec"><summary>${t.pool(pool.length)}</summary>${pool.map(mgBuff).join("")}<p class="hint2">${t.tier}</p></details></div>`;
   }
-  function mgBlock(e, sch) {
-    const t = mgT(), now = new Date(), tday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    const dayOf = {}; Object.entries(MG.days).forEach(([d, x]) => { dayOf[x.pair] = d; });
-    const order = MG.pairs.map((p, i) => i + 1).sort((x, y) => (dayOf[y] || "") > (dayOf[x] || "") ? 1 : (dayOf[y] || "") < (dayOf[x] || "") ? -1 : x - y);
-    const rows = order.map((n) => {
-      const [a, b, p] = MG.pairs[n - 1], dk = dayOf[n], D0 = dk ? MG.days[dk] : null, isT = dk === tday, na = sch(e.pairs[n - 1][0]), nb = sch(e.pairs[n - 1][1]);
-      const dl = dk ? new Date(dk + "T12:00").toLocaleDateString(LOC(), { day: "2-digit", month: "2-digit" }) + (isT ? ` · ${t.today}` : "") : t.day;
-      const res = D0 && D0.res ? `<span class="mg-res">${D0.res[0]}:${D0.res[1]}</span>` : "";
-      const pv = D0 && D0.p != null ? D0.p : p;
-      const bar = pv == null ? "" : `<span class="mg-bar" title="${t.chance}"><span style="width:${pv}%">${pv} %</span><span>${100 - pv} %</span></span>`;
-      const body = D0 && D0.a ? `<p class="hint2">${t.pDay(D0.p, D0.pc)}</p><div class="mg-vs">${mgTeam(a, D0.a, na)}<img class="mg-vsi" src="${MGI("vs")}" alt="VS">${mgTeam(b, D0.b, nb)}</div>`
-        : `<div class="mg-vs">${mgTeam(a, null, na)}<img class="mg-vsi" src="${MGI("vs")}" alt="VS">${mgTeam(b, null, nb)}</div>`;
-      return `<details class="mg-pair${isT ? " on" : ""}"${isT ? " open" : ""}><summary><span class="mg-d">${esc(dl)}</span><span class="hint2">#${n}</span><span class="mg-s"><img src="${MGI("s" + a)}" alt="">${esc(na)}</span>${res || bar}<span class="mg-s r">${esc(nb)}<img src="${MGI("s" + b)}" alt=""></span></summary>${body}</details>`;
-    }).join("");
+  let mgCtx = null;
+  const mgDays = () => { const o = {}; Object.entries(MG.days).forEach(([d, x]) => { o[x.pair] = d; }); return o; };
+  const mgToday = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`; };
+  // eine kompakte Zeile je Paarung: Tag, Wappen, Namen, Chance bzw. Ergebnis; Klick öffnet das Popup
+  function mgRow(n) {
+    const t = mgT(), { e, sch } = mgCtx, [a, b, p] = MG.pairs[n - 1], dk = mgDays()[n], D0 = dk ? MG.days[dk] : null, isT = dk === mgToday();
+    const na = sch(e.pairs[n - 1][0]), nb = sch(e.pairs[n - 1][1]);
+    const dl = dk ? new Date(dk + "T12:00").toLocaleDateString(LOC(), { day: "2-digit", month: "2-digit" }) + (isT ? ` · ${t.today}` : "") : "#" + n;
+    const pv = D0 && D0.p != null ? D0.p : p;
+    const mid = D0 && D0.res ? `<span class="mg-res">${D0.res[0]}:${D0.res[1]}</span>` : pv == null ? "" : `<span class="mg-bar"><span style="width:${pv}%">${pv} %</span><span>${100 - pv} %</span></span>`;
+    return `<button type="button" class="mg-row2${isT ? " on" : ""}" data-mg="${n}"><span class="mg-d">${esc(dl)}</span><span class="mg-s" title="${esc(na)}"><img src="${MGI("s" + a)}" alt="">${esc(na)}</span>${mid}<span class="mg-s r" title="${esc(nb)}">${esc(nb)}<img src="${MGI("s" + b)}" alt=""></span></button>`;
+  }
+  function mgDetail(n) {
+    const t = mgT(), { e, sch } = mgCtx, [a, b] = MG.pairs[n - 1], dk = mgDays()[n], D0 = dk ? MG.days[dk] : null;
+    const na = sch(e.pairs[n - 1][0]), nb = sch(e.pairs[n - 1][1]);
+    const body = D0 && D0.a ? `<p class="hint2">${t.pDay(D0.p, D0.pc)}</p><div class="mg-vs">${mgTeam(a, D0.a, na)}<img class="mg-vsi" src="${MGI("vs")}" alt="VS">${mgTeam(b, D0.b, nb)}</div>`
+      : `<div class="mg-vs">${mgTeam(a, null, na)}<img class="mg-vsi" src="${MGI("vs")}" alt="VS">${mgTeam(b, null, nb)}</div>`;
     const rn = ["N", "R", "SR", "SSR", "UR"];
     const moodT = `<details class="ev-sec"><summary>${t.moodH}</summary><p class="hint2">${t.moodTxt}</p><table class="wk-tbl ev-tbl mg-mt"><tr><td>${t.rar}</td>${MGM.map((m) => `<td><img src="${MGI(m)}" alt=""></td>`).join("")}</tr>${rn.map((r, i) => { const w = MG.mood[i + 1], s = w[0] + w[1] + w[2]; return `<tr><td>${r}</td>${[0, 1, 2].map((k) => `<td>${Math.round(100 * w[k] / s)} %</td>`).join("")}</tr>`; }).join("")}</table></details>`;
-    return `<h3 class="mg-h">${t.h}</h3><div class="mg-list">${rows}</div>${moodT}<p class="hint2">${t.how}</p>`;
+    return `<button type="button" class="btn small mg-back" data-mgall>← ${t.all}</button><div class="mg-list">${mgRow(n)}</div>${body}${moodT}<p class="hint2">${t.how}</p>`;
   }
+  function mgAllList() {
+    const t = mgT(), dk = mgDays();
+    const order = MG.pairs.map((p, i) => i + 1).sort((x, y) => (dk[y] || "") > (dk[x] || "") ? 1 : (dk[y] || "") < (dk[x] || "") ? -1 : x - y);
+    return `<h3 class="mg-h">${t.h}</h3><div class="mg-list">${order.map(mgRow).join("")}</div><p class="hint2">${t.how}</p>`;
+  }
+  function mgPop(html) {
+    let pop = document.querySelector("#tab-events .mg-pop");
+    if (!pop) { pop = document.createElement("div"); pop.className = "mg-pop"; ($("#tab-events") || document.body).appendChild(pop); }
+    pop.innerHTML = `<div class="mg-popbox" role="dialog" aria-modal="true"><button type="button" class="mg-x" data-mgclose aria-label="✕">✕</button>${html}</div>`;
+    pop.hidden = false; pop.querySelector(".mg-popbox").scrollTop = 0;
+  }
+  // auf der Karte nur die bekannten Tage (heute, gestern …), alle 14 Paarungen und Details im Popup
+  function mgBlock(e, sch) {
+    const t = mgT(); mgCtx = { e, sch };
+    const known = Object.values(MG.days).map((x) => x.pair).filter((v, i, a2) => a2.indexOf(v) === i);
+    const dk = mgDays(); known.sort((x, y) => dk[y] > dk[x] ? 1 : -1);
+    return `<div class="mg-list mg-short">${known.slice(0, 2).map(mgRow).join("")}</div><button type="button" class="btn small mg-more" data-mgall>${t.allN(MG.pairs.length)}</button>`;
+  }
+  document.addEventListener("click", (ev) => {
+    if (!MG || !mgCtx) return;
+    const x = ev.target.closest("#tab-events [data-mgclose]"), pop = ev.target.closest("#tab-events .mg-pop");
+    if (x || (pop && ev.target === pop)) { pop.hidden = true; return; }
+    const r = ev.target.closest("#tab-events [data-mg]"); if (r) { ev.stopPropagation(); mgPop(mgDetail(+r.dataset.mg)); return; }
+    const all = ev.target.closest("#tab-events [data-mgall]"); if (all) { ev.stopPropagation(); mgPop(mgAllList()); }
+  }, true);
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { const p = document.querySelector("#tab-events .mg-pop"); if (p) p.hidden = true; } });
   /* Zeitstrahl im Roadmap-Stil (Wunsch Emder 10.12.: wie die Solo Leveling ARISE Roadmap): Monatsbanner, Bildkarte mit den neuen
      Spielern des Monats, Leisten für lange Events über ihre Monate, darunter kleine Kästen je Monat. Klick zeigt die Details darunter. */
   const EVMC = ["#d0742a", "#8746c4", "#c0393b", "#1e9a8a", "#7442c0", "#2c5fc4"];
