@@ -644,7 +644,7 @@ window.HFH_JPCHG.params = {
     de: { tab: "Events", intro: "Alle Events aus den Spieldateien mit Datum und Belohnungen, als Zeitstrahl oder als Monatsspalten. Ein Klick auf ein Event zeigt alle Details. Global und Japan getrennt.",
       note: (d) => `Stand der Spieldateien: ${d}. Uhrzeiten wie in den Spieldateien (Global: Serverzeit, Japan: japanische Zeit). Ein späteres Spiel-Update kann Termine oder Belohnungen noch ändern. Banner stammen aus dem Release-Plan. Gezeigt wird nur, was seit dem Start der Fassung lief (Global seit 31.07.2025, Japan seit 28.03.2024); ältere Einträge in den Tabellen sind Altlasten.`,
       now: "Läuft", soon: (n) => n <= 0 ? "ab heute" : n === 1 ? "ab morgen" : `in ${n} Tagen`, left: (n) => n <= 0 ? "endet heute" : n === 1 ? "noch 1 Tag" : `noch ${n} Tage`, ended: "vorbei",
-      vTl: "Zeitstrahl", vList: "Liste", days: (n) => n === 1 ? "1 Tag" : `${n} Tage`, nEv: (n) => n === 1 ? "1 Event" : `${n} Events`, listHint: "Jeder Monat eine Spalte mit allen Events, die darin starten, samt Belohnungen. Links alt, rechts kommend.", close: "Schließen", newChar: "Neuer Spieler", newChars: "Neue Spieler", recurring: "Außerdem", nowMonth: "jetzt", today: "Heute", tlHint: "Links die alten Events, rechts die kommenden. Jedes Event steht im Monat, in dem es startet, ein Klick zeigt die Details. Zum Blättern seitlich scrollen oder die Pfeile nutzen.", liveH: "Aktive Events", perm: "dauerhaft", since: (d) => `seit ${d}`, futH: "Kommende Events", pastH: "Vergangene Events", jpName: "Japan", loading: "Ältere Events werden geladen …", all: "Alle", important: "Wichtig", rewards: "Belohnungen", more: "Details",
+      vTl: "Zeitstrahl", vList: "Liste", days: (n) => n === 1 ? "1 Tag" : `${n} Tage`, nEv: (n) => n === 1 ? "1 Event" : `${n} Events`, listHint: "Jeder Monat eine Spalte mit allen Events, die darin starten, samt Belohnungen. Links alt, rechts kommend.", close: "Schließen", kd: { sp: "SP-Event: Matches in mehreren Stufen spielen, Sterne sammeln, täglich einloggen und in der Rangliste punkten.", luck: "Lucky Gacha: Teilnehmen und bei der Ziehung den neuen SP-Spieler gewinnen.", mem: "Neue Memory im Memory Recruit.", bp: "Themensaison: Pass-Stufen über Aufgaben hochleveln, mit Gratis- und Premium-Belohnungen.", chain: "Chain Pack: Pakete der Reihe nach freischalten, gratis und kostenpflichtig im Wechsel.", streak: "Match Streak: Spiele in Folge gewinnen und Sterne sammeln.", treasure: "Schatzsuche: Mit Event-Währung graben und Funde sammeln.", freedom: "Meisterschaft: Ranglisten-Turnier, Belohnung nach Platz.", fest: "Fest-Event mit Check-in, Aufgaben und eigenem Shop.", resswap: "Resonanz-Tausch: Resonanz-Stufen zwischen Karten übertragen.", diy: "DIY-Gacha: Eigenen Pool zusammenstellen und daraus ziehen.", fate: "Schicksalsduell: Zwei Schulen treten gegeneinander an.", infinite: "Infinite Challenge: Stufe um Stufe so weit wie möglich kommen.", aceduel: "Battle of Aces: Punkte in Duellen sammeln.", reserve: "Reserve-Match: Aufgaben mit der Reservebank erfüllen.", pre: "Vorbesteller-Paket: Bonus je Phase nach dem Kauf.", guess: "Match Guess: Täglich auf den Sieger einer Paarung tippen." }, newChar: "Neuer Spieler", newChars: "Neue Spieler", recurring: "Außerdem", nowMonth: "jetzt", today: "Heute", tlHint: "Links die alten Events, rechts die kommenden. Jedes Event steht im Monat, in dem es startet, ein Klick zeigt die Details. Zum Blättern seitlich scrollen oder die Pfeile nutzen.", liveH: "Aktive Events", perm: "dauerhaft", since: (d) => `seit ${d}`, futH: "Kommende Events", pastH: "Vergangene Events", jpName: "Japan", loading: "Ältere Events werden geladen …", all: "Alle", important: "Wichtig", rewards: "Belohnungen", more: "Details",
       k: { sp: "SP-Event", guess: "Match Guess", luck: "Lucky Gacha", chain: "Chain Pack", streak: "Match Streak", bp: "Themensaison", fest: "Fest", treasure: "Schatzsuche", pre: "Vorbesteller-Paket", freedom: "Meisterschaft", reserve: "Reserve-Match", common: "Event", mem: "Neue Memory", canteen: "Training", running: "Minispiel", mini: "Minispiel", national: "Turnier", banner: "Banner", expire: "Verfall", aceduel: "Battle of Aces", bbq: "BBQ Showdown", scrim: "Scrimmage", fate: "Schicksalsduell", infinite: "Infinite Challenge", ptheme: "Spieler-Thema", rogue: "Final Stage", diy: "DIY-Gacha", resswap: "Resonanz-Tausch", periodic: "Upgrade-Event" },
       sec: { signFree: "Check-in (gratis)", signPay: "Check-in (Premium)", stars: "Sterne-Belohnungen", rank: "Rang-Belohnungen", prizes: "Gewinne", chain: "Pakete (der Reihe nach)", stages: "Erste Siege aller Stufen", bp: "Pass", signFest: "Check-in", capsule: "Rückzahlungs-Box", luckybag: "Glückstüte", pool: "Mögliche Funde", pre: "Bonus je Phase", points: "Punkte-Belohnungen", tasks: "Alle Aufgaben zusammen", national: "Turnier-Belohnungen" },
       day: (n) => `Tag ${n}`, starsN: (n) => `${n} Sterne`, rank: (a, b) => a === b ? `Platz ${a}` : b >= 99999 ? `ab Platz ${a}` : `Platz ${a}–${b}`, rankRest: "Teilnahme", prize: (r, n) => `${["Hauptpreis", "2. Preis", "Trostpreis"][r - 1] || `Preis ${r}`}${n ? ` (${n} Gewinner)` : " (alle anderen)"}`,
@@ -656,7 +656,7 @@ window.HFH_JPCHG.params = {
     en: { tab: "Events", intro: "Every event from the game files with dates and rewards, as a timeline or month columns. Click an event for all details. Global and Japan separately.",
       note: (d) => `Game files as of ${d}. Times as in the game files (Global: server time, Japan: Japan time). A later game update can still change dates or rewards. Banners come from the release plan. Only what ran since each version launched is shown (Global since 31 Jul 2025, Japan since 28 Mar 2024); older entries in the tables are leftovers.`,
       now: "Live", soon: (n) => n <= 0 ? "from today" : n === 1 ? "from tomorrow" : `in ${n} days`, left: (n) => n <= 0 ? "ends today" : n === 1 ? "1 day left" : `${n} days left`, ended: "ended",
-      vTl: "Timeline", vList: "List", days: (n) => n === 1 ? "1 day" : `${n} days`, nEv: (n) => n === 1 ? "1 event" : `${n} events`, listHint: "One column per month with every event starting in it, rewards included. Old on the left, upcoming on the right.", close: "Close", newChar: "New player", newChars: "New players", recurring: "Also", nowMonth: "now", today: "Today", tlHint: "Old events on the left, upcoming ones on the right. Each event sits in the month it starts. Scroll sideways or use the arrows.", liveH: "Active events", perm: "permanent", since: (d) => `since ${d}`, futH: "Upcoming events", pastH: "Past events", jpName: "Japan", loading: "Loading older events …", all: "All", important: "Important", rewards: "Rewards", more: "Details",
+      vTl: "Timeline", vList: "List", days: (n) => n === 1 ? "1 day" : `${n} days`, nEv: (n) => n === 1 ? "1 event" : `${n} events`, listHint: "One column per month with every event starting in it, rewards included. Old on the left, upcoming on the right.", close: "Close", kd: { sp: "SP event: play staged matches, collect stars, check in daily and climb the ranking.", luck: "Lucky Gacha: join and win the new SP player in the draw.", mem: "New memory in Memory Recruit.", bp: "Themed season: level the pass with missions, free and premium rewards.", chain: "Chain Pack: unlock packs in order, free and paid alternating.", streak: "Match Streak: win matches in a row and collect stars.", treasure: "Treasure hunt: dig with event currency and collect finds.", freedom: "Championship: ranked tournament, rewards by placement.", fest: "Festival event with check-in, missions and its own shop.", resswap: "Resonance swap: move resonance levels between cards.", diy: "DIY gacha: build your own pool and draw from it.", fate: "Destined rivalry: two schools face off.", infinite: "Infinite Challenge: go as far as you can, stage by stage.", aceduel: "Battle of Aces: earn points in duels.", reserve: "Reserve Match: complete missions with your bench.", pre: "Pre-order pack: bonus per phase after buying.", guess: "Match Guess: pick the winner of one pairing per day." }, newChar: "New player", newChars: "New players", recurring: "Also", nowMonth: "now", today: "Today", tlHint: "Old events on the left, upcoming ones on the right. Each event sits in the month it starts. Scroll sideways or use the arrows.", liveH: "Active events", perm: "permanent", since: (d) => `since ${d}`, futH: "Upcoming events", pastH: "Past events", jpName: "Japan", loading: "Loading older events …", all: "All", important: "Important", rewards: "Rewards", more: "Details",
       k: { sp: "SP event", guess: "Match Guess", luck: "Lucky Gacha", chain: "Chain Pack", streak: "Match Streak", bp: "Themed Season", fest: "Festival", treasure: "Treasure hunt", pre: "Pre-order pack", freedom: "Championship", reserve: "Reserve Match", common: "Event", mem: "New memory", canteen: "Training", running: "Mini game", mini: "Mini game", national: "Tournament", banner: "Banner", expire: "Expiry", aceduel: "Battle of Aces", bbq: "BBQ Showdown", scrim: "Scrimmage", fate: "Destined Rivalry", infinite: "Infinite Challenge", ptheme: "Player theme", rogue: "Final Stage", diy: "DIY gacha", resswap: "Resonance swap", periodic: "Upgrade event" },
       sec: { signFree: "Check-in (free)", signPay: "Check-in (premium)", stars: "Star rewards", rank: "Rank rewards", prizes: "Prizes", chain: "Packs (in order)", stages: "First clears of all stages", bp: "Pass", signFest: "Check-in", capsule: "Rebate box", luckybag: "Lucky bag", pool: "Possible finds", pre: "Bonus per phase", points: "Points rewards", tasks: "All missions together", national: "Tournament rewards" },
       day: (n) => `Day ${n}`, starsN: (n) => `${n} stars`, rank: (a, b) => a === b ? `Rank ${a}` : b >= 99999 ? `Rank ${a}+` : `Rank ${a}–${b}`, rankRest: "Participation", prize: (r, n) => `${["Grand prize", "2nd prize", "Consolation prize"][r - 1] || `Prize ${r}`}${n ? ` (${n} winners)` : " (everyone else)"}`,
@@ -714,7 +714,39 @@ window.HFH_JPCHG.params = {
     const seen = new Set(); ls.forEach((e) => { if (e.k !== "banner") return; e.newC = (e.chars || []).filter((id) => !seen.has(id)); e.chars.forEach((id) => seen.add(id)); });
     return ls;
   }
-  function evCard(e, now) {
+  // ---- Popup im Spiel-Look (Wunsch Emder 10.12.): Hintergründe und Item-Icons aus den Spieldateien (img/ev, aus ui/activity/*.ab und icon.ab)
+  function evBg(e) {
+    const en = String((e.n && e.n.en) || "").toLowerCase(), k = e.k;
+    if (k === "sp" && e.bg) return "sp" + e.bg;
+    if (k === "bp") return "bp";
+    if (k === "treasure") return /winter|snow/.test(en) ? "winter" : /beach|strand/.test(en) ? "beach" : "gym";
+    if (k === "chain") return "chain";
+    if (k === "fate") return "fate";
+    if (k === "infinite") return "infinite";
+    if (["aceduel", "freedom", "national", "rogue", "scrim", "reserve", "guess", "streak"].includes(k)) return "court";
+    if (k === "fest") return /ghost|hallow/.test(en) ? "halloween" : /winter|new year|newyear|snow/.test(en) ? "school" : /anniv/.test(en) ? "anniv" : "pink";
+    if (k === "ptheme" || k === "diy") return "pink";
+    if (k === "luck" || k === "mem" || k === "banner") return "sky";
+    if (k === "common" || k === "pre" || k === "periodic") return "public";
+    return "blue";
+  }
+  function evHero(e, name, st, when) {
+    const t = evT(), ids = e.k === "banner" ? (e.newC && e.newC.length ? e.newC : e.chars || []) : e.char ? [e.char] : [];
+    const pics = ids.filter((id) => charBy(id)).slice(0, 3).map((id) => `<a href="#player-${id}" title="${esc(cName(charBy(id)))}"><img src="${img.photo(id)}" alt="" onerror="this.remove()"></a>`).join("");
+    const kind = e.k === "banner" ? (e.newC && e.newC.length ? t.newChar : kindN(e.kind)) : t.k[e.k] || e.k;
+    return `<div class="evg-hero" style="background-image:url(img/ev/bg/${evBg(e)}.webp)"><div class="evg-shade"></div>${pics ? `<div class="evg-pics">${pics}</div>` : ""}<div class="evg-title"><span class="evg-kind">${esc(kind)}</span><h2>${esc(name)}</h2><div class="evg-time"><span>⏱ ${when}</span>${st}</div></div></div>`;
+  }
+  function evDesc(e) { const d = (evT().kd || {})[e.k]; return d ? `<p class="evg-desc">${esc(d)}</p>` : ""; }
+  const evTile = ([id, n]) => { const it = EVD.items[id] || {}, nm = evItem(id);
+    return `<span class="evg-it r${it.r || 0}" title="${esc(nm)}${n > 1 ? " ×" + nf(n) : ""}">${it.ic ? `<img src="img/ev/it/${it.ic.toLowerCase()}.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('em'),{textContent:this.parentNode.title}))">` : `<em>${esc(nm)}</em>`}${n > 1 ? `<b>${n >= 10000 ? nf(Math.round(n / 1000)) + "K" : nf(n)}</b>` : ""}</span>`; };
+  function evSecG(sx) {
+    const t = evT();
+    if (sx.t === "pool" || sx.t === "prizes" || sx.t === "bp") return `<section class="evg-sec"><h3>${esc(t.sec[sx.t] || sx.t)}</h3><div class="evg-grid">${sx.rows.map(([l, r]) => `<div class="evg-cell"><span class="evg-its">${r.map(evTile).join("")}</span><small>${esc(evLabel(l))}</small></div>`).join("")}</div></section>`;
+    const rows = sx.rows.map(([l, r]) => `<div class="evg-row"><span class="evg-l">${esc(evLabel(l))}</span><span class="evg-its">${r.map(evTile).join("")}</span></div>`).join("");
+    const tot = sx.total ? `<div class="evg-row tot"><span class="evg-l">${t.total}</span><span class="evg-its">${sx.total.map(evTile).join("")}</span></div>` : "";
+    return `<section class="evg-sec"><h3>${esc(sx.name ? evTxt(sx.name) + " – " : "")}${esc(t.sec[sx.t] || sx.t)}</h3>${rows}${tot}${sx.days ? `<p class="hint2">${t.capDays(sx.days)}</p>` : ""}</section>`;
+  }
+  function evCard(e, now, game) {
     const t = evT(), s = evD(e.s), en = evD(e.e), live = s <= now && en >= now, past = en < now, one = e.s === e.e;
     const dd = (d) => Math.ceil((d - now) / 864e5);
     const perm = e.e.slice(0, 4) >= "2040";
@@ -722,8 +754,8 @@ window.HFH_JPCHG.params = {
     const c = e.char && charBy(e.char);
     const name = e.k === "luck" && c ? cName(c) : (evTxt(e.n) || t.k[e.k]);
     let body = "";
-    if (c) body += `<a class="wk-bc" href="#player-${c.id}"><img src="${img.head(c.id)}" alt="">${esc(cName(c))}</a>`;
-    if (e.chars) body += `<div class="wk-bch">${e.chars.map((id) => { const x = charBy(id); return x ? `<a class="wk-bc" href="#player-${x.id}"><img src="${img.head(x.id)}" alt="">${esc(cName(x))}</a>` : `<span>${esc(relName({ id, n: (RELC[id] || {}).n }))}</span>`; }).join("")}</div>`;
+    if (c && !game) body += `<a class="wk-bc" href="#player-${c.id}"><img src="${img.head(c.id)}" alt="">${esc(cName(c))}</a>`;
+    if (e.chars && !game) body += `<div class="wk-bch">${e.chars.map((id) => { const x = charBy(id); return x ? `<a class="wk-bc" href="#player-${x.id}"><img src="${img.head(x.id)}" alt="">${esc(cName(x))}</a>` : `<span>${esc(relName({ id, n: (RELC[id] || {}).n }))}</span>`; }).join("")}</div>`;
     if (e.k === "mem") { const en2 = (e.n && e.n.en || "").toUpperCase(), m = MEMS.find((x) => String(x.name).toUpperCase() === en2); body += `<p class="hint2">${m ? a("memory-" + m.id, esc(t.memNew)) : esc(t.memNew)}</p>`; }
     if (e.draw) body += `<p class="hint2">${t.draw(evFmt(e.draw, true))}</p>`;
     if (e.cur) body += `<p class="hint2">${t.cur}: ${e.cur.map((i) => esc(evItem(i))).join(", ")}</p>`;
@@ -740,8 +772,9 @@ window.HFH_JPCHG.params = {
         return `<tr${isT ? ' class="on"' : ""}><td class="nw">${dl ? dl + (isT ? " ◀" : "") : ""}</td><td class="nw hint2">#${i + 1}</td><td>${esc(sch(x))} <i>vs</i> ${esc(sch(y))}</td></tr>`; }).join("")}</table><p class="hint2">${esc(st0 ? t.guessOrder : t.guessOrderJp)}</p></details>`;
     }
     if (e.k === "banner") body += `<p class="hint2">${a("banners", t.bannerSee)}</p>`;
-    body += (e.sec || []).map(evSec).join("");
+    body += (e.sec || []).map(game ? evSecG : evSec).join("");
     const when = one ? evFmt(e.s, true) : perm ? t.since(evFmt(e.s, true)) : `${evFmt(e.s, true)} – ${evFmt(e.e, true)}`;
+    if (game) return evHero(e, name, st, when) + `<div class="evg-body">${evDesc(e)}${body}</div>`;
     return `<div class="ev-card k-${e.k}${live ? " live" : ""}${past ? " past" : ""}"><div class="ev-h"><span class="ev-kind">${esc(e.k === "banner" ? kindN(e.kind) : t.k[e.k] || e.k)}</span><b>${esc(name)}</b>${st}</div><div class="ev-when">${when}</div>${body}</div>`;
   }
   /* ---------------------------------------------------------------- Match Guess (lib/matchguess.js, 10.12.2026)
@@ -921,9 +954,9 @@ window.HFH_JPCHG.params = {
     evClose();
     const t = evT(), m = document.createElement("div");
     m.className = "wk ev-modal"; m.setAttribute("data-evclose", "");
-    m.innerHTML = `<div class="ev-mbox" role="dialog" aria-modal="true"><button type="button" class="ev-mx" data-evclose aria-label="${t.close}">×</button>${evs.map((ev) => evCard(ev, new Date())).join("")}</div>`;
+    m.innerHTML = `<div class="ev-mbox" role="dialog" aria-modal="true"><button type="button" class="ev-mx" data-evclose aria-label="${t.close}">×</button>${evs.map((ev) => evCard(ev, new Date(), true)).join("")}</div>`;
     document.body.appendChild(m); document.documentElement.classList.add("ev-lock");
-    m.querySelectorAll(".ev-mbox details").forEach((d) => { d.open = true; });
+    
   }
   function evClose() { document.querySelectorAll(".ev-modal").forEach((x) => x.remove()); document.documentElement.classList.remove("ev-lock"); }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") evClose(); });

@@ -122,7 +122,8 @@ def region(D, reg):
                 if r.get("Rank", NOV) == NOV: rows.append(row(["rankRest"], rw(r["Reward"])))
                 else: rows.append(row(["rank", prev + 1, r["Rank"]], rw(r["Reward"]))); prev = r["Rank"]
             S.append(sec("rank", rows))
-        add("sp", tr(o["Name"], reg), o["OpenTime"], o["CloseTime"], S, char=char if isinstance(char, int) else None)
+        bgm = re.search(r"(\d+)$", str(o.get("BGImg") or ""))
+        add("sp", tr(o["Name"], reg), o["OpenTime"], o["CloseTime"], S, char=char if isinstance(char, int) else None, bg=int(bgm.group(1)) if bgm else None)
 
     # --- Match Guess
     mg = T("matchguess")
@@ -309,6 +310,9 @@ for i in sorted(ITEMS):
     nm = tr(r["Name"], "gl") or {}
     if not nm.get("en") and GI.get(i) is None: nm = tr(r["Name"], "jp") or {}
     items[i] = {"n": nm, "r": r.get("Itemrare") if r.get("Itemrare", NOV) != NOV else 0}
+    ic = str(r.get("Icon") or "")
+    ICD = os.path.join(os.path.dirname(os.path.abspath(OUT)), "..", "img", "ev", "it")
+    if ic.lower().endswith(".png") and (not os.path.isdir(ICD) or os.path.exists(os.path.join(ICD, ic[:-4].lower() + ".webp"))): items[i]["ic"] = ic[:-4]
 # Aufteilen: events.js = ab Dump-Datum (laufend/kommend), events-old.js = davor beendet (wird erst bei Bedarf geladen)
 new_ = lambda l: [e for e in l if e["e"][:10] >= MADE]
 old_ = lambda l: [e for e in l if e["e"][:10] < MADE]

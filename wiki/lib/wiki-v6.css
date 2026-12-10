@@ -425,3 +425,40 @@
 .wk .ev-tpic > button i { position: absolute; left: 4px; bottom: 4px; font-style: normal; font-size: 10px; padding: 1px 5px; border-radius: 3px; background: rgba(0,0,0,.6); color: #fff; }
 .wk button.ev-tcap { width: 100%; border: 0; border-top: 1px solid color-mix(in srgb, var(--mc) 70%, #fff 30%); color: inherit; font: inherit; cursor: pointer; }
 .wk .ev-tcap small.th { text-transform: none; letter-spacing: 0; color: #cfd8ff; opacity: .8; }
+/* Event-Popup im Spiel-Look */
+.wk .ev-mbox { width: min(920px, 100%); padding: 0; gap: 0; overflow: hidden; background: #0a1430; }
+.wk .ev-mbox > .evg-hero + .evg-body + .evg-hero { border-top: 3px solid #0a1430; }
+.wk .evg-hero { position: relative; aspect-ratio: 2048 / 760; min-height: 220px; background-size: cover; background-position: center; display: flex; align-items: flex-end; }
+.wk .evg-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,10,30,.88) 0%, rgba(5,10,30,.55) 45%, rgba(5,10,30,0) 75%), linear-gradient(0deg, rgba(5,10,30,.75), rgba(5,10,30,0) 50%); }
+.wk .evg-pics { position: absolute; right: 2%; bottom: 0; top: 6%; display: flex; gap: 0; align-items: flex-end; }
+.wk .evg-pics a { height: 100%; display: flex; align-items: flex-end; }
+.wk .evg-pics img { height: 100%; width: auto; max-width: 220px; object-fit: cover; object-position: 50% 0; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); filter: drop-shadow(0 6px 16px rgba(0,0,0,.5)); }
+.wk .evg-title { position: relative; z-index: 1; padding: 18px 22px; max-width: 62%; }
+.wk .evg-kind { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 3px 12px 3px 10px; color: #1a1300; background: linear-gradient(90deg, #ffd35a, #ffb02e); clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.wk .evg-title h2 { margin: 6px 0 8px; font-size: clamp(20px, 3.2vw, 32px); line-height: 1.1; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.7), 0 0 2px #000; font-style: italic; letter-spacing: .01em; }
+.wk .evg-time { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: #e8eeff; }
+.wk .evg-time > span:first-child { padding: 3px 10px; border-radius: 99px; background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.25); }
+.wk .evg-body { padding: 14px 18px 18px; display: grid; gap: 12px; background: linear-gradient(180deg, #0e1c44, #0a1430); }
+.wk .evg-desc { margin: 0; padding: 8px 12px; border-left: 3px solid #ffd35a; background: rgba(255,255,255,.05); font-size: 13px; }
+.wk .evg-body .hint2 { margin: 0; }
+.wk .evg-sec { border: 1px solid rgba(120,160,255,.3); border-radius: 8px; overflow: hidden; background: rgba(8,16,44,.8); }
+.wk .evg-sec h3 { margin: 0; padding: 7px 12px; font-size: 13px; color: #fff; background: linear-gradient(90deg, #2b55c8, rgba(43,85,200,.15)); letter-spacing: .02em; }
+.wk .evg-row { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; padding: 6px 12px; border-top: 1px solid rgba(120,160,255,.12); }
+.wk .evg-row:nth-child(even) { background: rgba(255,255,255,.025); }
+.wk .evg-row.tot { background: rgba(255,211,90,.08); }
+.wk .evg-l { font-size: 12px; color: #c9d6ff; }
+.wk .evg-its { display: flex; flex-wrap: wrap; gap: 6px; }
+.wk .evg-it { position: relative; width: 52px; height: 52px; border-radius: 6px; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, #5b6b86, #2f394d); border: 1px solid rgba(255,255,255,.25); box-shadow: inset 0 0 0 2px rgba(0,0,0,.2); overflow: hidden; }
+.wk .evg-it.r1 { background: linear-gradient(160deg, #4f9a6a, #24563a); }
+.wk .evg-it.r2 { background: linear-gradient(160deg, #3d7fd6, #1d3f7a); }
+.wk .evg-it.r3 { background: linear-gradient(160deg, #9a5be0, #4b2384); }
+.wk .evg-it.r4 { background: linear-gradient(160deg, #f0b43c, #9a5a10); }
+.wk .evg-it.r5 { background: linear-gradient(160deg, #ff6b7a, #8f1d3a); }
+.wk .evg-it img { width: 88%; height: 88%; object-fit: contain; }
+.wk .evg-it em { font-style: normal; font-size: 8px; line-height: 1.1; text-align: center; padding: 2px; color: #fff; overflow-wrap: anywhere; overflow: hidden; max-height: 100%; }
+.wk .evg-it b { position: absolute; right: 2px; bottom: 1px; font-size: 10px; color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000; }
+.wk .ev-mbox .mg-list, .wk .ev-mbox .ev-sec { margin: 0; }
+@media (max-width: 640px) { .wk .evg-title { max-width: 100%; } .wk .evg-pics { opacity: .45; } .wk .evg-row { grid-template-columns: 1fr; } }
+.wk .evg-grid { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 12px; }
+.wk .evg-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 150px; text-align: center; }
+.wk .evg-cell small { font-size: 10px; color: #c9d6ff; }
