@@ -803,7 +803,7 @@ window.HFH_JPCHG.params = {
       : `<div class="mg-vs">${mgTeam(a, null, na)}<img class="mg-vsi" src="${MGI("vs")}" alt="VS">${mgTeam(b, null, nb)}</div>`;
     const rn = ["N", "R", "SR", "SSR", "UR"];
     const moodT = `<details class="ev-sec"><summary>${t.moodH}</summary><p class="hint2">${t.moodTxt}</p><table class="wk-tbl ev-tbl mg-mt"><tr><td>${t.rar}</td>${MGM.map((m) => `<td><img src="${MGI(m)}" alt=""></td>`).join("")}</tr>${rn.map((r, i) => { const w = MG.mood[i + 1], s = w[0] + w[1] + w[2]; return `<tr><td>${r}</td>${[0, 1, 2].map((k) => `<td>${Math.round(100 * w[k] / s)} %</td>`).join("")}</tr>`; }).join("")}</table></details>`;
-    return `<button type="button" class="btn small mg-back" data-mgall>← ${t.all}</button><div class="mg-list">${mgRow(n)}</div>${body}${moodT}<p class="hint2">${t.how}</p>`;
+    return `<button type="button" class="btn small mg-back" data-mgall>← ${t.all}</button><div class="mg-list">${mgRow(n).replace(`data-mg="${n}"`, `data-mgall title="${esc(t.all)}"`)}</div>${body}${moodT}<p class="hint2">${t.how}</p>`;
   }
   function mgAllList() {
     const t = mgT(), dk = mgDays();
