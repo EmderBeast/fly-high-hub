@@ -30,6 +30,15 @@
   nav button .dot { width:7px; height:7px; border-radius:50%; background:#3a3f4b; }
   nav button.loaded .dot { background:#3ecf6e; }
   nav .reload { margin-left:auto; font-weight:500; padding:7px 10px; border-radius:7px; margin-bottom:5px; color:#8a90a0; }
+  nav .sm { display:none; }
+  @media (max-width:600px) {   /* Handy: kurze Namen, Chat und Neu-laden als Symbol, alles passt ohne Wischen */
+    nav { gap:2px; padding:6px 6px 0; }
+    nav button { padding:9px 9px 10px; gap:6px; }
+    nav .lg { display:none; }
+    nav .sm { display:inline; }
+    nav .reload { padding:7px 9px; font-size:16px; line-height:1; }
+  }
+  @media (max-width:340px) { nav button .dot { display:none; } }
   main { flex:1; position:relative; }
   iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; display:none; }
   iframe.on { display:block; }
@@ -38,10 +47,10 @@
 </head>
 <body>
 <nav role="tablist">
-  <button role="tab" data-id="wiki"><span class="dot"></span>HFH Wiki</button>
-  <button role="tab" data-id="cc"><span class="dot"></span>CC-Simulator</button>
-  <button role="tab" data-id="peak"><span class="dot"></span>Peak Challenge</button>
-  <button class="reload" id="reload" title="Aktuellen Tab neu laden">↻ Neu laden</button>
+  <button role="tab" data-id="wiki"><span class="dot"></span><span class="lg">HFH Wiki</span><span class="sm">Wiki</span></button>
+  <button role="tab" data-id="cc"><span class="dot"></span><span class="lg">CC-Simulator</span><span class="sm">CC-Sim</span></button>
+  <button role="tab" data-id="peak"><span class="dot"></span><span class="lg">Peak Challenge</span><span class="sm">Peak</span></button>
+  <button class="reload" id="reload" title="Aktuellen Tab neu laden" aria-label="Aktuellen Tab neu laden">↻<span class="lg"> Neu laden</span></button>
 </nav>
 <main id="main"></main>
 <script>
@@ -117,6 +126,37 @@ document.querySelectorAll("[role=tab]").forEach(b => b.addEventListener("click",
 document.getElementById("reload").addEventListener("click", () => { if (cur && frames[cur]) { want[cur] = sub[cur] || null; frames[cur].src = TABS[cur]; } });
 addEventListener("hashchange", () => { const [id, page] = fromHash(); show(id, page); });
 { const [id, page] = fromHash(); show(id || store("hfh3in1:tab") || "wiki", page); }
+</script>
+<script>
+// Sprache der Hub-Leiste. Gemeinsamer Schlüssel aller Tabs: localStorage "hfh:lang" ("de"/"en"); das Wiki kennt zusätzlich es/fr/pt.
+// Fehlt der Schlüssel, gilt wie bisher die Sprache des offenen Tabs (<html lang>), sonst die des Browsers. chat/chat.js nutzt dieselbe Funktion.
+(function () {
+  const LANGS = ["de", "en", "es", "fr", "pt"];
+  const TX = {
+    de: ["Neu laden", "Aktuellen Tab neu laden", "CC-Simulator"], en: ["Reload", "Reload current tab", "CC Simulator"],
+    es: ["Recargar", "Recargar la pestaña actual", "Simulador CC"], fr: ["Recharger", "Recharger l'onglet actuel", "Simulateur CC"],
+    pt: ["Recarregar", "Recarregar a aba atual", "Simulador CC"]
+  };
+  const pick = l => { l = String(l || "").slice(0, 2).toLowerCase(); return LANGS.includes(l) ? l : null; };
+  window.hfhHubLang = function () {
+    const h = store("hfh:lang");
+    if (h === "de") return "de";
+    if (h === "en") { const w = store("hfhtools:lang"); return ["es", "fr", "pt"].includes(w) ? w : "en"; }
+    try { const f = document.querySelector("main iframe.on"), l = f && f.contentDocument && pick(f.contentDocument.documentElement.lang); if (l) return l; } catch (e) {}
+    return pick(navigator.language) || "en";
+  };
+  let last = null;
+  function apply() {
+    const l = window.hfhHubLang(); if (l === last) return; last = l;
+    const t = TX[l], r = document.getElementById("reload");
+    document.documentElement.lang = l;
+    r.title = t[1]; r.setAttribute("aria-label", t[1]); r.querySelector(".lg").textContent = " " + t[0];
+    document.querySelector('[data-id="cc"] .lg').textContent = t[2];
+  }
+  apply();
+  addEventListener("storage", e => { if (e.key === "hfh:lang" || e.key === "hfhtools:lang") apply(); });
+  setInterval(apply, 1000);   // Tabwechsel und Sprachwahl im selben Fenster
+})();
 </script>
 <script src="chat/chat.js" defer></script>
 </body>
