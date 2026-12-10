@@ -34,7 +34,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.addEventListener('load',mk);
 window.addEventListener('storage',function(e){if(e.key===K)apply(e.newValue==='1')});
 })();
-</script><script src="_pack/img0.js"></script><script src="_pack/img1.js"></script><script src="_pack/img2.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+</script><script src="_pack/img0.js"></script><script src="_pack/img1.js"></script><script src="_pack/img2.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><script src="../wiki/lib/release.js"></script><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="botbox-extra">.ai-bdauto { flex: none; padding: 6px 10px; border-radius: 8px; background: var(--surface-2, rgba(255,255,255,.06)); font-weight: 700; white-space: nowrap; } .botbox h5.botsub { margin: 12px 0 2px; font-size: .95em; } .botbox .botwarn { margin: 6px 0 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(245,180,0,.55); background: rgba(245,180,0,.12); font-size: .92em; line-height: 1.45; } .botbox .attn::before { content: "\26A0\FE0E"; color: #f5b400; font-size: 1.25em; font-weight: 700; margin-right: 6px; vertical-align: -1px; } .botbox ol.botsteps { padding-left: 22px; margin: 4px 0; } .botbox ol.botsteps li { margin: 3px 0; }</style></head><body>
 
 <script src="i18n/pt.js"></script>
@@ -7320,9 +7320,43 @@ HFH.loadData = function (D) {
   D.bondById = {}; for (const b of D.bonds) D.bondById[b.id] = b;
   HFH.DATA = D; return D;
 };
-// release order of SP characters (JP/TW). Global is currently up to Ushijima (Blazing Beach) (25.11.2026; before: Futakuchi (After-School), 19.11.2026).
+// release order of SP characters (JP/TW). Global data state: up to Ushijima (Blazing Beach) (25.11.2026); on the page it moves on by date (below).
 HFH.SP_ORDER = [5001, 5003, 5101, 5102, 5201, 5202, 5203, 5301, 5302, 5401, 5402, 5501, 5502, 5503, 5504, 5601, 5602, 5603, 5701, 5702, 5801, 5802, 5004, 5005, 5901, 5902, 5903, 5103, 5104, 5204, 5205, 5206, 5303, 5304, 5305, 5306, 6001, 6002, 5505, 5506, 5507, 6101, 6102, 5604, 5605, 5703, 5704];
 HFH.GLOBAL_LAST = 5204;
+// 4.63.294 (10.12.2026): on the page, Global moves forward on its own along the release plan of the wiki. The hub loads
+// wiki/lib/release.js (window.HFH_REL, made from the game tables cardlotteryconfig/lotterypoolconfig) before this script; every SP
+// character whose first Global banner has started counts as released, and HFH.GLOBAL_LAST becomes the last of them in
+// HFH.SP_ORDER. Banner times are in UTC (the tables' clock, Berlin = +1 h). Without the wiki file (the CC page on its own) the dates
+// below are used, as known from the release plan of 26.11.2026. HFH.GLOBAL_LAST never goes below the value above (the state the
+// team search and the "Soon in Global" data were computed for: HFH.GLOBAL_LAST_DATA). Node (tools, team search) keeps that value,
+// so their results do not depend on the day they run.
+HFH.GLOBAL_LAST_DATA = HFH.GLOBAL_LAST;
+HFH.GL_RELEASE = {5205: '2026-12-09T06:00', 5206: '2026-12-23T06:00', 5303: '2026-12-23T06:00', 5304: '2027-01-06T06:00'};
+// start of the first Global banner of every SP character: from the wiki's release plan when there is one, else HFH.GL_RELEASE
+HFH.glReleaseDates = function (rel) {
+  const out = Object.assign({}, HFH.GL_RELEASE);
+  if (rel && Array.isArray(rel.gl)) {
+    const sp = new Set(HFH.SP_ORDER), first = {};
+    for (const b of rel.gl) for (const id of b.c || []) if (sp.has(id) && b.s && (!first[id] || b.s < first[id])) first[id] = b.s;
+    for (const c of rel.chars || []) if (sp.has(c.id) && c.gl && !first[c.id]) first[c.id] = c.gl + 'T06:00';
+    Object.assign(out, first);
+  }
+  return out;
+};
+// the last SP character (in HFH.SP_ORDER) that is out in Global at the time t (ms), never before HFH.GLOBAL_LAST_DATA
+HFH.globalLastAt = function (t, rel) {
+  const dates = HFH.glReleaseDates(rel), ORDER = HFH.SP_ORDER;
+  let k = ORDER.indexOf(HFH.GLOBAL_LAST_DATA);
+  ORDER.forEach((id, i) => { const s = dates[id]; if (s && i > k && Date.parse(s.length <= 10 ? s + 'T06:00Z' : s + 'Z') <= t) k = i; });
+  return ORDER[Math.max(0, k)];
+};
+if (typeof document !== 'undefined') {
+  // ?gldate=2027-01-10 shows the page as on that day (to check the step ahead of time)
+  let t = Date.now();
+  try { const q = new URLSearchParams(location.search).get('gldate'); if (q && !isNaN(Date.parse(q))) t = Date.parse(q); } catch (e) {}
+  try { HFH.GLOBAL_LAST = HFH.globalLastAt(t, root.HFH_REL); } catch (e) {}
+  HFH.GLOBAL_FROM_PLAN = !!(root.HFH_REL && root.HFH_REL.gl);
+}
 // order of the player bank on hfh-builder (all 163 cards, with 'Load Low Rarity Players' on), read on 30.10.2026
 HFH.BUILDER_ORDER = [5001,5003,5101,5102,5201,5202,5203,5301,5302,5401,5402,5501,5502,5503,5504,5601,5602,5603,5701,5702,5801,5802,5004,5005,5901,5902,5903,5103,5104,5204,5205,5206,5303,5304,5305,5306,6001,6002,5505,5506,5507,6101,6102,5604,5605,5703,5704,2301,1601,1301,1201,1704,2707,2711,2605,2606,2510,2513,1109,1110,1139,1101,1103,1104,1105,1111,1605,1608,1610,1603,1604,1614,1231,1204,1216,1305,1331,1303,1311,1507,1506,1527,1503,1705,1707,1711,1702,2201,2701,2710,2704,2715,2705,1140,1131,1102,1133,1134,1135,1141,1112,1106,1234,1202,1203,1206,1207,1212,1213,1246,1335,1333,1341,1304,1302,1306,1307,1309,1537,1536,1557,1501,1502,1533,1512,1612,1703,2203,2204,2702,3202,1142,1136,1107,1108,1312,1513,1508,1511,1712,2202,2207,2205,2211,2713,2714,1404,1401,1403,1405,1409,1410,1412,2001,2021,3101,3205,3206,3106,3105,3103,3104,3102,3201,3210,3203,3212];
 HFH.isGlobal = function (id) { const i = HFH.SP_ORDER.indexOf(id); if (i < 0) return true; return i <= HFH.SP_ORDER.indexOf(HFH.GLOBAL_LAST); };
@@ -7385,8 +7419,12 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.293';
+HFH.VERSION = '4.63.294';
 HFH.CHANGELOG = [
+  {v: '4.63.294', date: '10.12.2026',
+    de: ['„Bald in Global“ geht jetzt von selbst weiter: Die Seite liest den Release-Plan des Wikis (Spieldateien), und jede SP-Karte, deren erstes Global-Banner begonnen hat, zählt ab da als in Global erschienen. Sie wandert aus „Bald in Global“ in die normale Global-Auswahl (KI-Coach, Inventar, kein JP-Zeichen mehr), und die Markierung „Stand Global“ rückt weiter. So ist Shirabu (Blazing Beach, Banner seit 09.12.) jetzt drin; Hanamaki (Blazing Beach) und Yaku (Fireworks) folgen am 23.12., Kita (Fireworks) am 06.01. Die Werte der Rechnungen und die acht besten Teams ändern sich dadurch nicht.'],
+    en: ['“Soon in Global” now moves on by itself: the page reads the wiki’s release plan (game files), and every SP card whose first Global banner has started counts as released from then on. It moves out of “Soon in Global” into the normal Global choice (AI Coach, inventory, no JP mark any more), and the “Global’s state” mark moves on. So Shirabu (Blazing Beach, banner since 09.12.) is in now; Hanamaki (Blazing Beach) and Yaku (Fireworks) follow on 23.12., Kita (Fireworks) on 06.01. The values of the calculations and the eight best teams do not change.'],
+    pt: ['“Em breve no Global” agora avança sozinho: a página lê o plano de lançamentos da wiki (arquivos do jogo), e toda carta SP cujo primeiro banner no Global já começou passa a contar como lançada. Ela sai de “Em breve no Global” e entra na escolha normal do Global (AI Coach, inventário, sem a marca JP), e a marca “estado do Global” avança. Assim Shirabu (Blazing Beach, banner desde 09.12.) já está dentro; Hanamaki (Blazing Beach) e Yaku (Fireworks) vêm em 23.12., Kita (Fireworks) em 06.01. Os valores dos cálculos e os oito melhores times não mudam.']},
   {v: '4.63.293', date: '10.12.2026',
     de: ['Kuroo (School Flag) S1 wie in Spieltabelle und JP-Mitschnitten: Die [MAINTAIN]-Stufen bekommen nur Kuroo und jeden Ballwechsel ein zufälliger Mitspieler auf dem Feld, nicht mehr die ganze Seite (in 70 Ballwechseln aus JP-Mitschnitten hatten immer genau zwei Spieler den Buff). Nur diese beiden bekommen die Kraft je Stufe beim Ballkontakt. S3 (ATK/DEF Technique für Spieler mit Annahme-Skill) und der Bond School Flag zählen weiter Kuroos Stufen. Text in der Synergie-Ansicht korrigiert. Teams mit Kuroo (School Flag) rechnen dadurch etwas schwächer.'],
     en: ['Kuroo (School Flag) S1 as in the game table and JP captures: the [MAINTAIN] stacks go only to Kuroo and one random teammate on the court each rally, no longer to the whole side (in 70 rallies of JP captures exactly two players always held the buff). Only those two get the power per stack on a touch. S3 (ATK/DEF Technique for players with a receive skill) and the School Flag bond still count Kuroo\'s stacks. Text in the synergy view fixed. Teams with Kuroo (School Flag) score a bit lower.'],
