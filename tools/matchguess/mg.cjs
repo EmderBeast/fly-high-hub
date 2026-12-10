@@ -20,7 +20,7 @@ function team(school, R) {
 }
 // mood per player: weights by rarity; Coefficient read as per mille (150-250 = 15-25 %)
 function mood(rare, R) {
-  const rows = X.mood.filter(m => m.Rare === Math.max(1, rare - 1));   // card Rare 2..5 = N..SSR; mood table Rare 1..5 (assumed: card Rare-1)
+  const rows = X.mood.filter(m => m.Rare === Math.min(5, Math.max(1, rare)));   // card Rare 1..5 = N,R,SR,SSR,UR = mood table Rare
   const m = wpick(R, rows, r => r.Weight), [lo, hi] = m.Coefficient;
   const v = (lo + R() * (hi - lo)) / 10;
   return m.IncDec === 2 ? -v : v;
@@ -90,6 +90,15 @@ function applyBuff(me, op, b) {
   }
 }
 
+function mgSpec(sim) {
+  const cnt = {power: 0, quick: 0, block: 0, receive: 0};
+  for (const p of sim.players.filter(p => p.starter)) for (const k of p.specialty) if (cnt[k] != null) cnt[k]++;
+  let best = null; for (const k of ['power', 'quick', 'block', 'receive']) if (!best || cnt[k] > cnt[best]) best = k; return best;
+}
+function mgCounter(m) {
+  const a = m.A.specialty || mgSpec(m.A), b = m.B.specialty || mgSpec(m.B);
+  for (const [me, mine, theirs] of [[m.A, a, b], [m.B, b, a]]) if (H.COUNTERS[mine] === theirs && !me.counterPct) me.aura({stat: 'Basic', val: OPT.counterPct || 20, mode: 'pct', on: () => true, key: 'mgcounter', src: 'Counter'});
+}
 function match(s1, s2, seed) {
   const R = rng(seed * 104729 + 7);
   const T1 = team(s1, R), T2 = team(s2, R);
@@ -99,6 +108,8 @@ function match(s1, s2, seed) {
     const pct = mood(X.rare[p.id] || 3, R);
     sim.aura({stat: 'Basic', val: pct, mode: 'pct', on: q => q === p, key: 'mood', src: 'Mood'});
   }
+  // Match Guess: the game shows each team's most numerous specialty tag (also below 4 tags) and the counter counts (Emder 10.12.)
+  if (OPT.counter !== false) mgCounter(m);
   if (OPT.buff) { applyBuff(m.A, m.B, pickBuff(s1, R)); applyBuff(m.B, m.A, pickBuff(s2, R)); }
   const r = m.run();
   return r;
