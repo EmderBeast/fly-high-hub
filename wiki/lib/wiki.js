@@ -970,7 +970,7 @@ window.HFH_JPCHG.params = {
     const now = new Date();
     return evList("gl").filter((e) => evD(e.s) > now && e.k !== "mem" && e.k !== "streak" && e.k !== "chain").slice(0, n);
   }
-  document.addEventListener("click", (e) => { const b = e.target.closest("#tab-events [data-evreg]"); if (b) { evReg = b.dataset.evreg; evKind = ""; renderEvents(); return; }
+  document.addEventListener("click", (e) => { const b = e.target.closest("#tab-events [data-evreg]"); if (b) { evReg = b.dataset.evreg; renderEvents(); return; }
     const v = e.target.closest("#tab-events [data-evview]"); if (v) { evView = v.dataset.evview; renderEvents(); return; }
     const sc = e.target.closest("#tab-events [data-evscroll]"); if (sc) { const tl = $("#tab-events .ev-tl"); if (!tl) return; const d = +sc.dataset.evscroll;
       if (!d) { const c = tl.querySelector(".ev-mh.now, .ev-col.now") || tl.querySelector(".ev-mh.fut, .ev-col.fut"); if (c) tl.scrollTo({ left: c.classList.contains("ev-col") ? c.offsetLeft - tl.offsetLeft - 320 : c.offsetLeft - 2 * c.offsetWidth, behavior: "smooth" }); } else tl.scrollBy({ left: d * tl.clientWidth * 0.8, behavior: "smooth" }); return; }
