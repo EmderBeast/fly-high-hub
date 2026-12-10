@@ -75,6 +75,7 @@ def rw(v):
     return out
 
 ITEMS = {}
+SCHN = {}
 def useitems(lst, reg):
     for x in lst: ITEMS.setdefault(x[0], set()).add(reg)
     return [x[:2] for x in lst]
@@ -126,7 +127,8 @@ def region(D, reg):
         L = {r["ID"]: r for r in T("matchguesslineup")}
         sch = {r["ID"]: tr(r["SchoolName"], reg) for r in T("matchguessschool")}
         C = {r["ID"]: r for r in T("matchguessconstant")}
-        pairs = [[sch.get(L[i]["SchoolID1"]), sch.get(L[i]["SchoolID2"])] for i in sorted(L)]
+        pairs = [[L[i]["SchoolID1"], L[i]["SchoolID2"]] for i in sorted(L)]
+        SCHN[reg] = sch
         for r in mg:
             useitems([[293, 0], [294, 0]], reg)
             add("guess", {"de": "Match Guess", "en": "Match Guess"}, r["OpenTime"], r["CloseTime"], None,
@@ -246,15 +248,45 @@ def region(D, reg):
     for o in T("runninggameopen"):
         add("running", tr("[LID:820310472]", reg), o["OpenDate"], o["CloseDate"], None, times=[o.get("MatchTimeOpen"), o.get("MatchTimeClose")])
     for o in T("minigame"):
-        if o.get("OpenDate") and o.get("GameType") not in (4,):
+        if o.get("OpenDate") and o.get("GameType") not in (4, 5):
             add("mini", tr(o["Name"], reg), o["OpenDate"], o["CloseDate"], None)
     for o in T("nationaltournamconf"):
         rows = [row(["round", r.get("f3"), r.get("f4")], rw(r.get("f5"))) for r in T("tournamentrankrewardconf") if r.get("f2") == o.get("f1")]
         add("national", dict(tr("[LID:642988649]", reg) or {}, de="Gipfel-Turnier", en="Summit Tournament"), o.get("f2"), "2026-12-24_23:59:59", [sec("national", rows)] if rows else None)
 
+    # --- weitere Events mit Termin (Archiv + kommend)
+    for o in T("aceduelaconf"):
+        rw_ = T("aceduelarewardconf"); st = o.get("AceDuelaStageID") or []
+        rows = [row(["points", r.get("Points")], rw(r["Reward"])) for r in rw_ if r.get("AceDuelaStageID") == (st[0] if st else None) and r.get("RewardType") == 1]
+        add("aceduel", tr("[LID:%d]" % 0, reg) or {"de": "Battle of Aces", "en": "Battle of Aces"}, o["OpenTime"], o["CloseTime"], [sec("points", rows)] if rows else None)
+    for o in T("barbecuecompetitionconf"):
+        if o.get("Type") == 1: add("bbq", tr("[LID:1922813790]", reg), o["OpenTime"], o["CloseTime"], None)
+    for o in T("exchangecompetition"):
+        add("scrim", {"de": "Trainingsspiel (Scrimmage)", "en": "Scrimmage"}, o["OpenTime"], o["CloseTime"], None)
+    for o in T("fatebattleopenconfig"):
+        add("fate", tr(o["Name"], reg), o["OpenTime"], o["CloseTime"], None)
+    ir = T("infinitechallegrewardconf")
+    for o in T("infinitechalleggroupconf"):
+        rows = [row(["stars", r["StarCondition"]], rw(r["Reward"])) for r in ir if r.get("InfiniteChallegGroupId") == o["ID"]]
+        add("infinite", {"de": "Infinite Challenge", "en": "Infinite Challenge"}, o["OpenTime"], o["CloseTime"], [sec("stars", rows)] if rows else None)
+    for o in T("playerthemeconstant"):
+        add("ptheme", tr(o["Name"], reg), o["OpenTime"], o["CloseTime"], None, char=o.get("PlayerID") if o.get("PlayerID", NOV) != NOV else None)
+    for o in T("rougelikeopenconfig"):
+        add("rogue", {"de": "Taktik-Herausforderung (Final Stage)", "en": "Tactics Challenge (Final Stage)"}, o["Start"], o["End"], None)
+    for o in T("turncardperiod"):
+        if o.get("OpenDate"): add("mini", tr("[LID:186130971]", reg) or {"en": "Memory Game"}, o["OpenDate"], o["CloseDate"], None)
+    for o in T("diygachaconf"):
+        if o.get("StartTime"): add("diy", tr(o["Name"], reg), o["StartTime"], o["EndTime"], None)
+    for o in T("resonancereplacementconf"):
+        add("resswap", {"de": "Resonanz-Tausch", "en": "Resonance Swap"}, o["OpenTime"], o["CloseTime"], None)
+    for o in T("activeopencondition"):
+        if o.get("OpenTime") and o.get("CloseTime"): add("common", tr(o["ActiveName"], reg), o["OpenTime"], o["CloseTime"], None)
+    for o in T("periodicactivitiesmain"):
+        add("periodic", {"de": "Upgrade-Event", "en": "Upgrade event"}, o["OpenTime"], o["CloseTime"], None)
+
     # --- Wichtig: Gegenstände, die verfallen
     for r in T("itemrecyle"):
-        if r.get("RecycleTime") and tm(r["RecycleTime"])[:10] >= FROM and tm(r["RecycleTime"])[:4] < "2040":
+        if r.get("RecycleTime") and tm(r["RecycleTime"])[:10] >= MADE and tm(r["RecycleTime"])[:4] < "2040":
             sw = rw(r.get("SwitchItem"))
             useitems([[r["ItemId"], 0]] + sw, reg)
             add("expire", None, r["RecycleTime"], r["RecycleTime"], None, item=r["ItemId"], to=sw[0] if sw else None)
@@ -263,6 +295,9 @@ def region(D, reg):
     return ev
 
 gl, jp = region(GLD, "gl"), region(JPD, "jp")
+for k, v in (SCHN.get("jp") or {}).items():
+    g = (SCHN.get("gl") or {}).get(k)
+    if g and (not v or not v.get("en")): SCHN["jp"][k] = dict(g, ja=(v or {}).get("ja", ""))
 GI = {r["ID"]: r for r in load(GLD, "item")}; JI = {r["ID"]: r for r in load(JPD, "item")}
 items = {}
 for i in sorted(ITEMS):
@@ -271,7 +306,15 @@ for i in sorted(ITEMS):
     nm = tr(r["Name"], "gl") or {}
     if not nm.get("en") and GI.get(i) is None: nm = tr(r["Name"], "jp") or {}
     items[i] = {"n": nm, "r": r.get("Itemrare") if r.get("Itemrare", NOV) != NOV else 0}
-data = {"made": MADE, "from": FROM, "gl": gl, "jp": jp, "items": items}
-js = "/* Kommende Events Global + Japan aus den Spieltabellen (Dump %s), erzeugt mit hfh_events.py */\nwindow.HFH_EVENTS=%s;\n" % (MADE, json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+# Aufteilen: events.js = ab Dump-Datum (laufend/kommend), events-old.js = davor beendet (wird erst bei Bedarf geladen)
+new_ = lambda l: [e for e in l if e["e"][:10] >= MADE]
+old_ = lambda l: [e for e in l if e["e"][:10] < MADE]
+dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+head = "/* Events Global + Japan aus den Spieltabellen (Dump %s), erzeugt mit hfh_events.py */\n" % MADE
+data = {"made": MADE, "from": FROM, "gl": new_(gl), "jp": new_(jp), "items": items, "sch": SCHN}
+js = head + "window.HFH_EVENTS=%s;\n" % dump(data)
 open(OUT, "w", encoding="utf-8", newline="\n").write(js)
-print("gl", len(gl), "jp", len(jp), "items", len(items), "bytes", len(js))
+OLD = OUT.replace("events.js", "events-old.js")
+js2 = head + "window.HFH_EVENTS_OLD=%s;\n" % dump({"gl": old_(gl), "jp": old_(jp)})
+open(OLD, "w", encoding="utf-8", newline="\n").write(js2)
+print("gl", len(gl), "jp", len(jp), "items", len(items), "bytes", len(js), "old", len(js2))
