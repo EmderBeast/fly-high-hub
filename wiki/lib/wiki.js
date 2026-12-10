@@ -811,8 +811,9 @@ window.HFH_JPCHG.params = {
     return `<h3 class="mg-h">${t.h}</h3><div class="mg-list">${order.map(mgRow).join("")}</div><p class="hint2">${t.how}</p>`;
   }
   function mgPop(html) {
-    let pop = document.querySelector("#tab-events .mg-pop");
-    if (!pop) { pop = document.createElement("div"); pop.className = "mg-pop"; ($("#tab-events") || document.body).appendChild(pop); }
+    // eigenes .wk-Gefäß im body: der Knopf steckt auch im Event-Popup (body), nicht nur in #tab-events
+    let pop = document.querySelector(".mg-host .mg-pop");
+    if (!pop) { const h = document.createElement("div"); h.className = "wk mg-host"; pop = document.createElement("div"); pop.className = "mg-pop"; h.appendChild(pop); document.body.appendChild(h); }
     pop.innerHTML = `<div class="mg-popbox" role="dialog" aria-modal="true"><button type="button" class="mg-x" data-mgclose aria-label="✕">✕</button>${html}</div>`;
     pop.hidden = false; pop.querySelector(".mg-popbox").scrollTop = 0;
   }
@@ -825,12 +826,12 @@ window.HFH_JPCHG.params = {
   }
   document.addEventListener("click", (ev) => {
     if (!MG || !mgCtx) return;
-    const x = ev.target.closest("#tab-events [data-mgclose]"), pop = ev.target.closest("#tab-events .mg-pop");
+    const x = ev.target.closest(".mg-pop [data-mgclose]"), pop = ev.target.closest(".mg-pop");
     if (x || (pop && ev.target === pop)) { pop.hidden = true; return; }
-    const r = ev.target.closest("#tab-events [data-mg]"); if (r) { ev.stopPropagation(); mgPop(mgDetail(+r.dataset.mg)); return; }
-    const all = ev.target.closest("#tab-events [data-mgall]"); if (all) { ev.stopPropagation(); mgPop(mgAllList()); }
+    const r = ev.target.closest("[data-mg]"); if (r) { ev.stopPropagation(); mgPop(mgDetail(+r.dataset.mg)); return; }
+    const all = ev.target.closest("[data-mgall]"); if (all) { ev.stopPropagation(); mgPop(mgAllList()); }
   }, true);
-  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { const p = document.querySelector("#tab-events .mg-pop"); if (p) p.hidden = true; } });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { const p = document.querySelector(".mg-host .mg-pop"); if (p && !p.hidden) { p.hidden = true; ev.stopImmediatePropagation(); } } }, true);
   /* Zeitstrahl im Roadmap-Stil (Wunsch Emder 10.12.: wie die Solo Leveling ARISE Roadmap): Monatsbanner, Bildkarte mit den neuen
      Spielern des Monats, Leisten für lange Events über ihre Monate, darunter kleine Kästen je Monat. Klick zeigt die Details darunter. */
   const EVMC = ["#d0742a", "#8746c4", "#c0393b", "#1e9a8a", "#7442c0", "#2c5fc4"];
