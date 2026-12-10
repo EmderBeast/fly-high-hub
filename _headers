@@ -1,0 +1,30 @@
+# Cache-Regeln für Cloudflare (Workers Static Assets und Pages lesen diese Datei; sie selbst wird nicht ausgeliefert).
+# Bilder und 3D-Modelle ändern sich unter ihrem Dateinamen praktisch nie: der Browser darf sie 7 Tage behalten,
+# danach fragt er nur kurz nach, ob sich etwas geändert hat. Wird ein Bild doch einmal ersetzt: neuen Dateinamen nehmen.
+# HTML, JS, CSS und JSON-Daten (anim/, hall/) stehen hier absichtlich NICHT: sie haben keinen Hash im Namen und
+# behalten den Cloudflare-Standard (max-age=0, must-revalidate), damit jedes Update sofort ankommt.
+# Achtung: Regeln dürfen sich nicht überschneiden, sonst werden zwei Cache-Control-Werte zusammengehängt.
+
+/wiki/img/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/cc/img/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/peak/img/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/cc/models/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/peak/models/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/favicon.ico
+  Cache-Control: public, max-age=604800
+
+/favicon-32.png
+  Cache-Control: public, max-age=604800
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=604800

@@ -46,6 +46,7 @@
   };
   const pick = (l) => { l = String(l || "").slice(0, 2).toLowerCase(); return LANGS.includes(l) ? l : null; };
   function pageLang() {
+    if (window.hfhHubLang) return window.hfhHubLang();   // gemeinsame Sprache aller Tabs ("hfh:lang"), siehe index.html
     try {
       const f = document.querySelector("main iframe.on");
       const l = f && f.contentDocument && pick(f.contentDocument.documentElement.lang);
@@ -79,7 +80,9 @@
   let lastLeft = null;
   function applyLang() {
     T = TX[LANG];
-    btn.textContent = T.btn;
+    const m = /^(\S+)\s+(.*)$/.exec(T.btn);   // Symbol + Text; am Handy zeigt die Leiste nur "💬 Bot"
+    btn.innerHTML = m[1] + '<span class="lg"> ' + m[2] + '</span><span class="sm"> Bot</span>';
+    btn.title = T.title; btn.setAttribute("aria-label", T.title);
     box.setAttribute("aria-label", T.title); box.lang = LANG;
     $("header b").textContent = T.title; $(".clr").textContent = T.clear;
     picBtn.title = T.pic; picBtn.setAttribute("aria-label", T.pic);
@@ -89,7 +92,9 @@
   }
   applyLang();
   // Sprachwechsel auf der Seite oder Tabwechsel mitbekommen
-  setInterval(() => { const l = pageLang(); if (l !== LANG) { LANG = l; applyLang(); } }, 1000);
+  const sync = () => { const l = pageLang(); if (l !== LANG) { LANG = l; applyLang(); } };
+  setInterval(sync, 1000);
+  addEventListener("storage", (e) => { if (e.key === "hfh:lang" || e.key === "hfhtools:lang") sync(); });
   const open = (on) => { box.classList.toggle("open", on); if (on) { render(); setTimeout(() => ta.focus(), 50); } };
   btn.addEventListener("click", () => open(!box.classList.contains("open")));
   $(".x").addEventListener("click", () => open(false));

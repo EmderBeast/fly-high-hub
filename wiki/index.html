@@ -1132,8 +1132,10 @@ const store = {
   set(k, v) { try { localStorage.setItem("hfhtools:" + k, v); } catch (e) {} }
 };
 
+// Gemeinsame Sprache aller Hub-Tabs: localStorage "hfh:lang" ("de"/"en"). Das Wiki kennt zusätzlich es/fr/pt (zählen dort als "en").
+function hubLang(own) { let h = null; try { h = localStorage.getItem("hfh:lang"); } catch (e) {} return h === "de" ? "de" : h === "en" ? (["es","fr","pt"].includes(own) ? own : "en") : null; }
 const S = {
-  lang: (() => { const v = store.get("lang", ""); if (["de","en","es","fr","pt"].includes(v)) return v; const n = (navigator.language || "de").slice(0, 2); return ["de","en","es","fr","pt"].includes(n) ? n : "en"; })(),
+  lang: (() => { const v = store.get("lang", ""); const h = hubLang(v); if (h) return h; if (["de","en","es","fr","pt"].includes(v)) return v; const n = (navigator.language || "de").slice(0, 2); return ["de","en","es","fr","pt"].includes(n) ? n : "en"; })(),
   map: store.get("map", "all"),
   pref: store.get("pref", "dia"),
   q: "",
@@ -1491,9 +1493,11 @@ function renderKarten() {
 
 function render() { renderStatic(); renderRows(); renderKarten(); }
 
+// Sprache in einem anderen Tab (CC/Peak) gewechselt: hier mitziehen
+addEventListener("storage", (e) => { if (e.key !== "hfh:lang") return; const h = hubLang(S.lang), li = h && h !== S.lang && document.querySelector('#ldList [data-lang="' + h + '"]'); if (li) li.click(); });
 document.addEventListener("click", (e) => {
   const l = e.target.closest("[data-lang]");
-  if (l) { S.lang = l.dataset.lang; store.set("lang", S.lang); render(); return; }
+  if (l) { S.lang = l.dataset.lang; store.set("lang", S.lang); try { localStorage.setItem("hfh:lang", S.lang === "de" ? "de" : "en"); } catch (e) {} render(); return; }
   const m = e.target.closest("[data-map]");
   if (m) { S.map = m.dataset.map; store.set("map", S.map); render(); return; }
   const p = e.target.closest("[data-pref]");
