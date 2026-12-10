@@ -873,7 +873,7 @@ window.HFH_JPCHG.params = {
   // eine kompakte Zeile je Paarung: Tag, Wappen, Namen, Chance bzw. Ergebnis; Klick öffnet das Popup
   function mgRow(n) {
     const t = mgT(), { e, sch } = mgCtx, [a, b, p] = MG.pairs[n - 1], dk = mgDays()[n], D0 = dk ? MG.days[dk] : null, isT = dk === mgToday();
-    const na = sch(e.pairs[n - 1][0]), nb = sch(e.pairs[n - 1][1]);
+    const na = mgSch(a) || sch(e.pairs[n - 1][0]), nb = mgSch(b) || sch(e.pairs[n - 1][1]);
     const dl = dk ? new Date(dk + "T12:00").toLocaleDateString(LOC(), { day: "2-digit", month: "2-digit" }) + (isT ? ` · ${t.today}` : "") : "#" + n;
     const pv = D0 && D0.p != null ? D0.p : p;
     // gespielt: Ergebnis + was die Seite vorhergesagt hatte (Favorit, ✓/✗)
@@ -884,7 +884,7 @@ window.HFH_JPCHG.params = {
   }
   function mgDetail(n) {
     const t = mgT(), { e, sch } = mgCtx, [a, b] = MG.pairs[n - 1], dk = mgDays()[n], D0 = dk ? MG.days[dk] : null;
-    const na = sch(e.pairs[n - 1][0]), nb = sch(e.pairs[n - 1][1]);
+    const na = mgSch(a) || sch(e.pairs[n - 1][0]), nb = mgSch(b) || sch(e.pairs[n - 1][1]);
     const body = D0 && D0.a ? `<p class="hint2">${esc(t.pDay(D0.p, na, nb))}</p><div class="mg-vs">${mgTeam(a, D0.a, na)}<img class="mg-vsi" src="${MGI("vs")}" alt="VS">${mgTeam(b, D0.b, nb)}</div>`
       : `<div class="mg-vs">${mgTeam(a, null, na)}<img class="mg-vsi" src="${MGI("vs")}" alt="VS">${mgTeam(b, null, nb)}</div>`;
     const rn = ["N", "R", "SR", "SSR", "UR"];
@@ -917,6 +917,8 @@ window.HFH_JPCHG.params = {
     const r = ev.target.closest("[data-mg]"); if (r) { ev.stopPropagation(); mgPop(mgDetail(+r.dataset.mg)); return; }
     const all = ev.target.closest("[data-mgall]"); if (all) { ev.stopPropagation(); mgPop(mgAllList()); }
   }, true);
+  // Klick auf einen Spieler (data-go / Link) wechselt die Seite: Popup schließen
+  window.addEventListener("hashchange", () => { const p = document.querySelector(".mg-host .mg-pop"); if (p) p.hidden = true; });
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { const p = document.querySelector(".mg-host .mg-pop"); if (p && !p.hidden) { p.hidden = true; ev.stopImmediatePropagation(); } } }, true);
   /* Zeitstrahl im Roadmap-Stil (Wunsch Emder 10.12.: wie die Solo Leveling ARISE Roadmap): Monatsbanner, Bildkarte mit den neuen
      Spielern des Monats, Leisten für lange Events über ihre Monate, darunter kleine Kästen je Monat. Klick zeigt die Details darunter. */
