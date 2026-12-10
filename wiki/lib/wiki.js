@@ -644,7 +644,7 @@ window.HFH_JPCHG.params = {
     de: { tab: "Events", intro: "Alle Events aus den Spieldateien mit Datum und Belohnungen, als Zeitstrahl oder als Monatsspalten. Ein Klick auf ein Event zeigt alle Details. Global und Japan getrennt.",
       note: (d) => `Stand der Spieldateien: ${d}. Uhrzeiten wie in den Spieldateien (Global: Serverzeit, Japan: japanische Zeit). Ein späteres Spiel-Update kann Termine oder Belohnungen noch ändern. Banner stammen aus dem Release-Plan. Gezeigt wird nur, was seit dem Start der Fassung lief (Global seit 31.07.2025, Japan seit 28.03.2024); ältere Einträge in den Tabellen sind Altlasten.`,
       now: "Läuft", soon: (n) => n <= 0 ? "ab heute" : n === 1 ? "ab morgen" : `in ${n} Tagen`, left: (n) => n <= 0 ? "endet heute" : n === 1 ? "noch 1 Tag" : `noch ${n} Tage`, ended: "vorbei",
-      vTl: "Zeitstrahl", vList: "Liste", days: (n) => n === 1 ? "1 Tag" : `${n} Tage`, nEv: (n) => n === 1 ? "1 Event" : `${n} Events`, listHint: "Jeder Monat eine Spalte mit allen Events, die darin starten, samt Belohnungen. Links alt, rechts kommend.", close: "Schließen", newChar: "Neuer Spieler", nowMonth: "jetzt", today: "Heute", tlHint: "Links die alten Events, rechts die kommenden. Jedes Event steht im Monat, in dem es startet, ein Klick zeigt die Details. Zum Blättern seitlich scrollen oder die Pfeile nutzen.", liveH: "Aktive Events", perm: "dauerhaft", since: (d) => `seit ${d}`, futH: "Kommende Events", pastH: "Vergangene Events", jpName: "Japan", loading: "Ältere Events werden geladen …", all: "Alle", important: "Wichtig", rewards: "Belohnungen", more: "Details",
+      vTl: "Zeitstrahl", vList: "Liste", days: (n) => n === 1 ? "1 Tag" : `${n} Tage`, nEv: (n) => n === 1 ? "1 Event" : `${n} Events`, listHint: "Jeder Monat eine Spalte mit allen Events, die darin starten, samt Belohnungen. Links alt, rechts kommend.", close: "Schließen", newChar: "Neuer Spieler", newChars: "Neue Spieler", recurring: "Außerdem", nowMonth: "jetzt", today: "Heute", tlHint: "Links die alten Events, rechts die kommenden. Jedes Event steht im Monat, in dem es startet, ein Klick zeigt die Details. Zum Blättern seitlich scrollen oder die Pfeile nutzen.", liveH: "Aktive Events", perm: "dauerhaft", since: (d) => `seit ${d}`, futH: "Kommende Events", pastH: "Vergangene Events", jpName: "Japan", loading: "Ältere Events werden geladen …", all: "Alle", important: "Wichtig", rewards: "Belohnungen", more: "Details",
       k: { sp: "SP-Event", guess: "Match Guess", luck: "Lucky Gacha", chain: "Chain Pack", streak: "Match Streak", bp: "Themensaison", fest: "Fest", treasure: "Schatzsuche", pre: "Vorbesteller-Paket", freedom: "Meisterschaft", reserve: "Reserve-Match", common: "Event", mem: "Neue Memory", canteen: "Training", running: "Minispiel", mini: "Minispiel", national: "Turnier", banner: "Banner", expire: "Verfall", aceduel: "Battle of Aces", bbq: "BBQ Showdown", scrim: "Scrimmage", fate: "Schicksalsduell", infinite: "Infinite Challenge", ptheme: "Spieler-Thema", rogue: "Final Stage", diy: "DIY-Gacha", resswap: "Resonanz-Tausch", periodic: "Upgrade-Event" },
       sec: { signFree: "Check-in (gratis)", signPay: "Check-in (Premium)", stars: "Sterne-Belohnungen", rank: "Rang-Belohnungen", prizes: "Gewinne", chain: "Pakete (der Reihe nach)", stages: "Erste Siege aller Stufen", bp: "Pass", signFest: "Check-in", capsule: "Rückzahlungs-Box", luckybag: "Glückstüte", pool: "Mögliche Funde", pre: "Bonus je Phase", points: "Punkte-Belohnungen", tasks: "Alle Aufgaben zusammen", national: "Turnier-Belohnungen" },
       day: (n) => `Tag ${n}`, starsN: (n) => `${n} Sterne`, rank: (a, b) => a === b ? `Platz ${a}` : b >= 99999 ? `ab Platz ${a}` : `Platz ${a}–${b}`, rankRest: "Teilnahme", prize: (r, n) => `${["Hauptpreis", "2. Preis", "Trostpreis"][r - 1] || `Preis ${r}`}${n ? ` (${n} Gewinner)` : " (alle anderen)"}`,
@@ -656,7 +656,7 @@ window.HFH_JPCHG.params = {
     en: { tab: "Events", intro: "Every event from the game files with dates and rewards, as a timeline or month columns. Click an event for all details. Global and Japan separately.",
       note: (d) => `Game files as of ${d}. Times as in the game files (Global: server time, Japan: Japan time). A later game update can still change dates or rewards. Banners come from the release plan. Only what ran since each version launched is shown (Global since 31 Jul 2025, Japan since 28 Mar 2024); older entries in the tables are leftovers.`,
       now: "Live", soon: (n) => n <= 0 ? "from today" : n === 1 ? "from tomorrow" : `in ${n} days`, left: (n) => n <= 0 ? "ends today" : n === 1 ? "1 day left" : `${n} days left`, ended: "ended",
-      vTl: "Timeline", vList: "List", days: (n) => n === 1 ? "1 day" : `${n} days`, nEv: (n) => n === 1 ? "1 event" : `${n} events`, listHint: "One column per month with every event starting in it, rewards included. Old on the left, upcoming on the right.", close: "Close", newChar: "New player", nowMonth: "now", today: "Today", tlHint: "Old events on the left, upcoming ones on the right. Each event sits in the month it starts. Scroll sideways or use the arrows.", liveH: "Active events", perm: "permanent", since: (d) => `since ${d}`, futH: "Upcoming events", pastH: "Past events", jpName: "Japan", loading: "Loading older events …", all: "All", important: "Important", rewards: "Rewards", more: "Details",
+      vTl: "Timeline", vList: "List", days: (n) => n === 1 ? "1 day" : `${n} days`, nEv: (n) => n === 1 ? "1 event" : `${n} events`, listHint: "One column per month with every event starting in it, rewards included. Old on the left, upcoming on the right.", close: "Close", newChar: "New player", newChars: "New players", recurring: "Also", nowMonth: "now", today: "Today", tlHint: "Old events on the left, upcoming ones on the right. Each event sits in the month it starts. Scroll sideways or use the arrows.", liveH: "Active events", perm: "permanent", since: (d) => `since ${d}`, futH: "Upcoming events", pastH: "Past events", jpName: "Japan", loading: "Loading older events …", all: "All", important: "Important", rewards: "Rewards", more: "Details",
       k: { sp: "SP event", guess: "Match Guess", luck: "Lucky Gacha", chain: "Chain Pack", streak: "Match Streak", bp: "Themed Season", fest: "Festival", treasure: "Treasure hunt", pre: "Pre-order pack", freedom: "Championship", reserve: "Reserve Match", common: "Event", mem: "New memory", canteen: "Training", running: "Mini game", mini: "Mini game", national: "Tournament", banner: "Banner", expire: "Expiry", aceduel: "Battle of Aces", bbq: "BBQ Showdown", scrim: "Scrimmage", fate: "Destined Rivalry", infinite: "Infinite Challenge", ptheme: "Player theme", rogue: "Final Stage", diy: "DIY gacha", resswap: "Resonance swap", periodic: "Upgrade event" },
       sec: { signFree: "Check-in (free)", signPay: "Check-in (premium)", stars: "Star rewards", rank: "Rank rewards", prizes: "Prizes", chain: "Packs (in order)", stages: "First clears of all stages", bp: "Pass", signFest: "Check-in", capsule: "Rebate box", luckybag: "Lucky bag", pool: "Possible finds", pre: "Bonus per phase", points: "Points rewards", tasks: "All missions together", national: "Tournament rewards" },
       day: (n) => `Day ${n}`, starsN: (n) => `${n} stars`, rank: (a, b) => a === b ? `Rank ${a}` : b >= 99999 ? `Rank ${a}+` : `Rank ${a}–${b}`, rankRest: "Participation", prize: (r, n) => `${["Grand prize", "2nd prize", "Consolation prize"][r - 1] || `Prize ${r}`}${n ? ` (${n} winners)` : " (everyone else)"}`,
@@ -844,7 +844,7 @@ window.HFH_JPCHG.params = {
     const t = evT(), cur = now.toISOString().slice(0, 7);
     evTlList = ls;
     const perm = (e) => e.e.slice(0, 4) >= "2040";
-    const isBand = (e) => !perm(e) && e.k !== "banner" && (EVBAND.has(e.k) || (evD(e.e) - evD(e.s)) / 864e5 >= 14);
+    const isBand = (e) => !perm(e) && EVBAND.has(e.k);
     // Monate: jeder Monat, in dem etwas läuft (lange Lücken ohne Events fallen weg)
     const mset = new Set();
     ls.forEach((e) => { let m = evMon(e.s); const end = perm(e) ? m : evMon(e.e); for (let i = 0; m <= end && i < 24; i++, m = evMAdd(m, 1)) mset.add(m); });
@@ -856,18 +856,35 @@ window.HFH_JPCHG.params = {
     // Kopfzeile
     ms.forEach((m, i) => { const gap = i && ms[i - 1] !== evMAdd(m, -1), c = EVMC[(+m.slice(5, 7) - 1) % EVMC.length];
       h += `<div class="ev-mh${st(m)}${gap ? " gap" : ""}" style="grid-column:${col(i)};--mc:${c}"><span>${esc(mH(m))}</span><small>${yH(m)}${m === cur ? " · " + t.nowMonth : ""}</small></div>`; });
-    // Bildkarte: neue Spieler (Banner, SP-Events) des Monats
-    const idx = new Map(ls.map((e, i) => [e, i]));
+    // je Monat: Events gruppieren; alles zu einem neuen Spieler (Banner, SP-Event, Lucky Gacha, Memory) gehört zusammen
+    const idx = new Map(ls.map((e, i) => [e, i])), MG0 = {};
+    ms.forEach((m) => {
+      const es = ls.filter((e) => evMon(e.s) === m && !isBand(e));
+      es.sort((x, y) => (x.k === "banner" ? 0 : 1) - (y.k === "banner" ? 0 : 1) || (x.s < y.s ? -1 : 1));
+      const nc = {}; es.forEach((e) => { if (e.k === "banner") e.newC.forEach((id) => { const x = charBy(id); if (x) nc[id] = cName(x); }); });
+      const ncOf = (e) => { if (e.k === "banner") return e.newC.find((id) => nc[id]); if (e.char && nc[e.char]) return e.char; if (e.k === "mem") { const n = evTxt(e.n); return Object.keys(nc).find((id) => n.includes(nc[id]) || nc[id].startsWith(n)); } return null; };
+      const grp = []; es.forEach((e) => { const ci = ncOf(e), key = ci ? "nc|" + ci : e.k + "|" + (e.char || (e.chars || []).join()) + "|" + (evTxt(e.n) || ""), g = grp.find((x) => x.key === key); if (g) g.ls.push(e); else grp.push({ key, ci, ls: [e] }); });
+      MG0[m] = { es, nc, grp };
+    });
+    const evi = (g) => g.map((x) => idx.get(x)).join(",");
+    // Bildkarte oben: neue Spieler des Monats (Klick = alles zu diesem Spieler), sonst Rerun-Banner
     ms.forEach((m, i) => {
-      const es = ls.filter((e) => evMon(e.s) === m && (e.k === "banner" || e.k === "sp"));
-      es.sort((x, y) => (x.k === "banner" && x.kind === "SP" ? 0 : x.k === "sp" ? 1 : 2) - (y.k === "banner" && y.kind === "SP" ? 0 : y.k === "sp" ? 1 : 2));
-      let ids = []; es.forEach((e) => (e.k === "banner" ? e.newC : e.char ? [e.char] : []).forEach((id) => { if (!ids.includes(id) && charBy(id)) ids.push(id); }));
-      if (!ids.length) es.forEach((e) => (e.chars || []).forEach((id) => { if (!ids.includes(id) && charBy(id)) ids.push(id); }));
-      const c = EVMC[(+m.slice(5, 7) - 1) % EVMC.length], top = es[0];
-      const names = [...new Set(es.map((e) => e.k === "banner" ? evTxt(e.n) || kindN(e.kind) : evTxt(e.n)).filter(Boolean))];
-      const cap = top ? `<small>${esc(top.k === "banner" ? kindN(top.kind) : t.k.sp)}</small><b>${esc(names.slice(0, 2).join(" / "))}</b>${names.length > 2 ? `<small>+${names.length - 2}</small>` : ""}` : "<small>–</small>";
-      const pics = ids.slice(0, 3).map((id) => `<img src="${img.photo(id)}" alt="" title="${esc(cName(charBy(id)))}" onerror="this.remove()">`).join("");
-      h += `<div class="ev-tile${st(m)}${pics ? "" : " nopic"}" style="grid-column:${col(i)};--mc:${c}"${top ? ` data-evi="${idx.get(top)}"` : ""}><div class="ev-tpic n${Math.min(ids.length, 3)}">${pics}</div><div class="ev-tcap">${cap}</div></div>`;
+      const { es, nc, grp } = MG0[m], c = EVMC[(+m.slice(5, 7) - 1) % EVMC.length];
+      const ng = grp.filter((x) => x.ci);
+      const banners = es.filter((e) => e.k === "banner");
+      let pics = "", cap = "";
+      if (ng.length) {
+        pics = ng.slice(0, 4).map((x) => `<button type="button" data-evi="${evi(x.ls)}" title="${esc(nc[x.ci])}"><img src="${img.photo(x.ci)}" alt="" onerror="this.remove()"><i>${esc(evFmt(x.ls[0].s).slice(0, 5))}</i></button>`).join("");
+        const th = [...new Set(ng.map((x) => evTxt(x.ls[0].n)).filter(Boolean))];
+        cap = `<small>${esc(ng.length === 1 ? t.newChar : t.newChars)}</small><b>${ng.map((x) => esc(nc[x.ci].replace(/\s*\(.*\)$/, ""))).join(" · ")}</b><small class="th">${esc(th.join(" / "))}</small>`;
+      } else if (banners.length) {
+        const ids = []; banners.forEach((e) => (e.chars || []).forEach((id) => { if (!ids.includes(id) && charBy(id)) ids.push(id); }));
+        pics = ids.slice(0, 3).map((id) => `<button type="button" data-evi="${evi(banners.filter((e) => e.chars.includes(id)))}"><img src="${img.photo(id)}" alt="" onerror="this.remove()"></button>`).join("");
+        const names = [...new Set(banners.map((e) => evTxt(e.n) || kindN(e.kind)))];
+        cap = `<small>${esc(kindN(banners[0].kind))}</small><b>${esc(names.slice(0, 2).join(" / "))}</b>`;
+      } else cap = "<small>–</small>";
+      const all = ng.length ? ng.flatMap((x) => x.ls) : banners;
+      h += `<div class="ev-tile${st(m)}${pics ? "" : " nopic"}" style="grid-column:${col(i)};--mc:${c}"><div class="ev-tpic n${Math.min(ng.length || 1, 4)}">${pics}</div><button type="button" class="ev-tcap"${all.length ? ` data-evi="${evi(all)}"` : ""}>${cap}</button></div>`;
     });
     // Leisten für lange Events, auf Spuren verteilt
     const bands = ls.filter(isBand).sort((x, y) => x.s < y.s ? -1 : 1), lanes = [];
@@ -881,23 +898,18 @@ window.HFH_JPCHG.params = {
     const nl = Math.max(1, lanes.length);
     if (!bands.length) bh = `<div class="ev-band empty" style="grid-column:1/-1;grid-row:3"></div>`;
     h += `<div class="ev-bandbg" style="grid-column:1/-1;grid-row:3/${3 + nl}"></div>` + bh;
-    // Kästen je Monat
+    // Kästen je Monat (ohne neue Spieler, die stehen oben)
     ms.forEach((m, i) => {
-      const es = ls.filter((e) => evMon(e.s) === m && !isBand(e));
-      es.sort((x, y) => (x.k === "banner" && x.newC.length ? 0 : 1) - (y.k === "banner" && y.newC.length ? 0 : 1) || (x.s < y.s ? -1 : 1));
-      // gleiche Events im Monat (Match Streak, Chain Pack …) zu einem Kasten zusammenfassen
-      // alles zu einem neuen Spieler (SP-Event, Lucky Gacha, Memory) kommt in seine Karte
-      const nc = {}; es.forEach((e) => { if (e.k === "banner") e.newC.forEach((id) => { const x = charBy(id); if (x) nc[id] = cName(x); }); });
-      const ncOf = (e) => { if (e.k === "banner") return e.newC.find((id) => nc[id]); if (e.char && nc[e.char] && e.k !== "banner") return e.char; if (e.k === "mem") { const n = evTxt(e.n); return Object.keys(nc).find((id) => n.includes(nc[id]) || nc[id].startsWith(n)); } return null; };
-      const grp = []; es.forEach((e) => { const ci = ncOf(e), key = ci ? "nc|" + ci : e.k + "|" + (e.char || (e.chars || []).join()) + "|" + (evTxt(e.n) || ""), g = grp.find((x) => x.key === key); if (g) g.ls.push(e); else grp.push({ key, ls: [e] }); });
-      grp.forEach((x) => x.ls.sort((a, b) => (a.k === "banner" ? 0 : 1) - (b.k === "banner" ? 0 : 1)));
-      const bx = grp.map(({ ls: g }) => { const e = g[0], nb = e.k === "banner" && e.newC.length, cid = nb ? e.newC[0] : e.k === "banner" && e.chars.length === 1 ? e.chars[0] : e.char, c = cid && charBy(cid);
-        const nm = nb ? e.newC.map((id) => { const x = charBy(id); return x ? cName(x) : relName({ id, n: (RELC[id] || {}).n }); }).join(", ") : e.k === "luck" && c ? cName(c) : (evTxt(e.n) || t.k[e.k]);
-        const kl = nb ? t.newChar : e.k === "banner" ? kindN(e.kind) : (t.k[e.k] || e.k);
-        const live = g.some((x) => (evD(x.s) <= now && evD(x.e) >= now) || perm(x)), dl = nb ? [evFmt(e.s).slice(0, 5)] : g.map((x) => evFmt(x.s).slice(0, 5));
-        const extra = nb && g.length > 1 ? `<em>${[...new Set(g.slice(1).map((x) => t.k[x.k] || x.k))].map(esc).join(" · ")}</em>` : "";
-        return `<button type="button" class="ev-bx ${nb ? "red new" : e.k === "banner" ? "red" : EVBX[e.k] || "blue"}${live ? " live" : ""}" data-evi="${g.map((x) => idx.get(x)).join(",")}">${c ? `<img src="${(nb ? img.photo : img.head)(c.id)}" alt="">` : ""}<span><small>${esc(kl)} · ${dl.length > 3 ? `${dl.length}× ${dl[0]}–${dl[dl.length - 1]}` : dl.join(", ")}</small>${esc(nm)}${extra}</span></button>`; }).join("");
-      h += `<div class="ev-bxs${st(m)}" style="grid-column:${col(i)};grid-row:${3 + nl}">${bx}</div>`;
+      const { grp } = MG0[m], rest = grp.filter((x) => !x.ci);
+      // Wiederkehrendes (Match Streak, Chain Pack, Pakete …) unten als kleine Leiste
+      const REC = new Set(["streak", "chain", "pre", "common", "canteen", "periodic"]);
+      const recG = rest.filter(({ ls: g }) => REC.has(g[0].k) && !(g[0].k === "common" && perm(g[0])));
+      const rec = recG.length ? `<div class="ev-rec"><small>${t.recurring}</small>${recG.map(({ ls: g }) => `<button type="button" class="ev-chip" data-evi="${evi(g)}">${esc(evTxt(g[0].n) || t.k[g[0].k])}${g.length > 1 ? ` <b>${g.length}×</b>` : ""}</button>`).join("")}</div>` : "";
+      const bx = rest.filter((x) => !recG.includes(x)).map(({ ls: g }) => { const e = g[0], cid = e.k === "banner" && e.chars.length === 1 ? e.chars[0] : e.char, c = cid && charBy(cid);
+        const nm = e.k === "luck" && c ? cName(c) : (evTxt(e.n) || t.k[e.k]), kl = e.k === "banner" ? kindN(e.kind) : (t.k[e.k] || e.k);
+        const live = g.some((x) => (evD(x.s) <= now && evD(x.e) >= now) || perm(x)), dl = g.map((x) => evFmt(x.s).slice(0, 5));
+        return `<button type="button" class="ev-bx ${e.k === "banner" ? "red" : EVBX[e.k] || "blue"}${live ? " live" : ""}" data-evi="${evi(g)}">${c ? `<img src="${img.head(c.id)}" alt="">` : ""}<span><small>${esc(kl)} · ${dl.length > 3 ? `${dl.length}× ${dl[0]}–${dl[dl.length - 1]}` : dl.join(", ")}</small>${esc(nm)}</span></button>`; }).join("");
+      h += `<div class="ev-bxs${st(m)}" style="grid-column:${col(i)};grid-row:${3 + nl}">${bx}${rec}</div>`;
     });
     // Heute-Linie
     if (mi[cur] != null) h += `<div class="ev-today" style="grid-column:${col(mi[cur])};grid-row:1/${3 + nl};margin-left:calc(var(--evw) * ${evFrac(now.toISOString().slice(0, 16)).toFixed(3)})"></div>`;
@@ -958,7 +970,7 @@ window.HFH_JPCHG.params = {
     const now = new Date();
     return evList("gl").filter((e) => evD(e.s) > now && e.k !== "mem" && e.k !== "streak" && e.k !== "chain").slice(0, n);
   }
-  document.addEventListener("click", (e) => { const b = e.target.closest("#tab-events [data-evreg]"); if (b) { evReg = b.dataset.evreg; evKind = ""; renderEvents(); return; }
+  document.addEventListener("click", (e) => { const b = e.target.closest("#tab-events [data-evreg]"); if (b) { evReg = b.dataset.evreg; renderEvents(); return; }
     const v = e.target.closest("#tab-events [data-evview]"); if (v) { evView = v.dataset.evview; renderEvents(); return; }
     const sc = e.target.closest("#tab-events [data-evscroll]"); if (sc) { const tl = $("#tab-events .ev-tl"); if (!tl) return; const d = +sc.dataset.evscroll;
       if (!d) { const c = tl.querySelector(".ev-mh.now, .ev-col.now") || tl.querySelector(".ev-mh.fut, .ev-col.fut"); if (c) tl.scrollTo({ left: c.classList.contains("ev-col") ? c.offsetLeft - tl.offsetLeft - 320 : c.offsetLeft - 2 * c.offsetWidth, behavior: "smooth" }); } else tl.scrollBy({ left: d * tl.clientWidth * 0.8, behavior: "smooth" }); return; }
