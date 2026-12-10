@@ -82,25 +82,37 @@ function setHash() {
   const h = cur + (sub[cur] ? "/" + sub[cur] : "");
   if (location.hash.slice(1) !== h) history.replaceState(null, "", "#" + h);
 }
+// Wiki-interne Links (#player-…, #events …) ändern nur die Adresse im Rahmen: hier in die Hub-Adresse übernehmen
+const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
+function syncSub(id) {
+  try {
+    const h = decodeURIComponent(frames[id].contentWindow.location.hash.slice(1)); if (!h) return;
+    const bs = navButtons(id), i = bs.findIndex(b => b.dataset && b.dataset.tab === h);
+    if (i >= 0 && PAGES[id][i]) sub[id] = PAGES[id][i]; else if (id === "wiki" && ART.test(h)) sub[id] = h; else return;
+    if (cur === id) setHash();
+  } catch (e) {}
+}
+function frameHash(id, h) { try { frames[id].contentWindow.location.hash = h; return true; } catch (e) { return false; } }
 function hook(id) {
   let tries = 0;
   const t = setInterval(() => {
     const bs = navButtons(id);
     if (bs.length || ++tries > 80) {
       clearInterval(t);
+      try { frames[id].contentWindow.addEventListener("hashchange", () => syncSub(id)); } catch (e) {}
       try { frames[id].contentDocument.addEventListener("click", e => {
         const b = e.target.closest && e.target.closest("button"); if (!b) return;
         const i = navButtons(id).indexOf(b); if (i < 0 || !PAGES[id][i]) return;
         sub[id] = PAGES[id][i]; if (cur === id) setHash();
       }, true); } catch (e) {}
-      if (want[id]) { const i = PAGES[id].indexOf(want[id]); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = want[id]; } want[id] = null; if (cur === id) setHash(); }
+      if (want[id]) { const i = PAGES[id].indexOf(want[id]); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = want[id]; } else if (id === "wiki" && ART.test(want[id]) && frameHash(id, want[id])) sub[id] = want[id]; want[id] = null; if (cur === id) setHash(); }
     }
   }, 250);
 }
 function goPage(id, page) {
   if (!page) return;
   const bs = navButtons(id), i = PAGES[id].indexOf(page);
-  if (bs.length) { if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = page; } }
+  if (bs.length) { if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = page; } else if (id === "wiki" && ART.test(page) && frameHash(id, page)) sub[id] = page; }
   else want[id] = page;
 }
 function show(id, page) {
