@@ -878,6 +878,8 @@ window.HFH_JPCHG.params = {
      Spielern des Monats, Leisten für lange Events über ihre Monate, darunter kleine Kästen je Monat. Klick zeigt die Details darunter. */
   const EVMC = ["#d0742a", "#8746c4", "#c0393b", "#1e9a8a", "#7442c0", "#2c5fc4"];
   const EVBAND = new Set(["bp", "fest", "treasure", "freedom", "ptheme", "infinite", "rogue", "fate", "scrim", "aceduel", "reserve", "national", "diy", "resswap"]);
+  // Farbe nach Rarität wie im Spiel (Wunsch Emder 10.12.): SP bunt, UR rot, SSR gold, SR lila, R blau
+  const evRar = (id, kind) => { const c = id && charBy(id), r = (c && c.rarity) || String(kind || "").replace(/-.*/, "") || "SP"; return "rar rar-" + r; };
   const EVBX = { sp: "red", luck: "red", guess: "orange", mini: "orange", running: "orange", canteen: "orange", bbq: "orange", mem: "green", periodic: "green", resswap: "green" };
   let evTlList = [];
   const evMon = (s) => s.slice(0, 7), evMAdd = (m, n) => { const d = new Date(m + "-15T12:00"); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 7); };
@@ -917,12 +919,12 @@ window.HFH_JPCHG.params = {
       const banners = es.filter((e) => e.k === "banner");
       let pics = "", cap = "";
       if (ng.length) {
-        pics = ng.slice(0, 4).map((x) => `<button type="button" data-evi="${evi(x.ls)}" title="${esc(nc[x.ci])}"><img src="${img.photo(x.ci)}" alt="" onerror="this.remove()"><i>${esc(evFmt(x.ls[0].s).slice(0, 5))}</i></button>`).join("");
+        pics = ng.slice(0, 4).map((x) => `<button type="button" class="${evRar(x.ci)}" data-evi="${evi(x.ls)}" title="${esc(nc[x.ci])}"><img src="${img.photo(x.ci)}" alt="" onerror="this.remove()"><i>${esc(evFmt(x.ls[0].s).slice(0, 5))}</i></button>`).join("");
         const th = [...new Set(ng.map((x) => evTxt(x.ls[0].n)).filter(Boolean))];
         cap = `<small>${esc(ng.length === 1 ? t.newChar : t.newChars)}</small><b>${ng.map((x) => esc(nc[x.ci].replace(/\s*\(.*\)$/, ""))).join(" · ")}</b><small class="th">${esc(th.join(" / "))}</small>`;
       } else if (banners.length) {
         const ids = []; banners.forEach((e) => (e.chars || []).forEach((id) => { if (!ids.includes(id) && charBy(id)) ids.push(id); }));
-        pics = ids.slice(0, 3).map((id) => `<button type="button" data-evi="${evi(banners.filter((e) => e.chars.includes(id)))}"><img src="${img.photo(id)}" alt="" onerror="this.remove()"></button>`).join("");
+        pics = ids.slice(0, 3).map((id) => `<button type="button" class="${evRar(id)}" data-evi="${evi(banners.filter((e) => e.chars.includes(id)))}"><img src="${img.photo(id)}" alt="" onerror="this.remove()"></button>`).join("");
         const names = [...new Set(banners.map((e) => evTxt(e.n) || kindN(e.kind)))];
         cap = `<small>${esc(kindN(banners[0].kind))}</small><b>${esc(names.slice(0, 2).join(" / "))}</b>`;
       } else cap = "<small>–</small>";
@@ -951,7 +953,7 @@ window.HFH_JPCHG.params = {
       const bx = rest.filter((x) => !recG.includes(x)).map(({ ls: g }) => { const e = g[0], cid = e.k === "banner" && e.chars.length === 1 ? e.chars[0] : e.char, c = cid && charBy(cid);
         const nm = e.k === "luck" && c ? cName(c) : (evTxt(e.n) || t.k[e.k]), kl = e.k === "banner" ? kindN(e.kind) : (t.k[e.k] || e.k);
         const live = g.some((x) => (evD(x.s) <= now && evD(x.e) >= now) || perm(x)), dl = g.map((x) => evFmt(x.s).slice(0, 5));
-        return `<button type="button" class="ev-bx ${e.k === "banner" ? "red" : EVBX[e.k] || "blue"}${live ? " live" : ""}" data-evi="${evi(g)}">${c ? `<img src="${img.head(c.id)}" alt="">` : ""}<span><small>${esc(kl)} · ${dl.length > 3 ? `${dl.length}× ${dl[0]}–${dl[dl.length - 1]}` : dl.join(", ")}</small>${esc(nm)}</span></button>`; }).join("");
+        return `<button type="button" class="ev-bx ${c && ["banner", "sp", "luck"].includes(e.k) ? evRar(c.id, e.kind) : e.k === "banner" ? evRar(0, e.kind) : EVBX[e.k] || "blue"}${live ? " live" : ""}" data-evi="${evi(g)}">${c ? `<img src="${img.head(c.id)}" alt="">` : ""}<span><small>${esc(kl)} · ${dl.length > 3 ? `${dl.length}× ${dl[0]}–${dl[dl.length - 1]}` : dl.join(", ")}</small>${esc(nm)}</span></button>`; }).join("");
       h += `<div class="ev-bxs${st(m)}" style="grid-column:${col(i)};grid-row:${3 + nl}">${bx}${rec}</div>`;
     });
     // Heute-Linie
