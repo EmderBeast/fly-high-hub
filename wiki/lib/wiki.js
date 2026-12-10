@@ -792,6 +792,69 @@ window.HFH_JPCHG.params = {
     const moodT = `<details class="ev-sec"><summary>${t.moodH}</summary><p class="hint2">${t.moodTxt}</p><table class="wk-tbl ev-tbl mg-mt"><tr><td>${t.rar}</td>${MGM.map((m) => `<td><img src="${MGI(m)}" alt=""></td>`).join("")}</tr>${rn.map((r, i) => { const w = MG.mood[i + 1], s = w[0] + w[1] + w[2]; return `<tr><td>${r}</td>${[0, 1, 2].map((k) => `<td>${Math.round(100 * w[k] / s)} %</td>`).join("")}</tr>`; }).join("")}</table></details>`;
     return `<h3 class="mg-h">${t.h}</h3><div class="mg-list">${rows}</div>${moodT}<p class="hint2">${t.how}</p>`;
   }
+  /* Zeitstrahl im Roadmap-Stil (Wunsch Emder 10.12.: wie die Solo Leveling ARISE Roadmap): Monatsbanner, Bildkarte mit den neuen
+     Spielern des Monats, Leisten für lange Events über ihre Monate, darunter kleine Kästen je Monat. Klick zeigt die Details darunter. */
+  const EVMC = ["#d0742a", "#8746c4", "#c0393b", "#1e9a8a", "#7442c0", "#2c5fc4"];
+  const EVBAND = new Set(["bp", "fest", "treasure", "freedom", "ptheme", "infinite", "rogue", "fate", "scrim", "aceduel", "reserve", "national", "diy", "resswap"]);
+  const EVBX = { sp: "red", luck: "red", guess: "orange", mini: "orange", running: "orange", canteen: "orange", bbq: "orange", mem: "green", periodic: "green", resswap: "green" };
+  let evTlList = [];
+  const evMon = (s) => s.slice(0, 7), evMAdd = (m, n) => { const d = new Date(m + "-15T12:00"); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 7); };
+  const evDim = (m) => new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate();
+  const evFrac = (s) => (Math.min(+s.slice(8, 10), evDim(evMon(s))) - 1 + (+s.slice(11, 13) || 0) / 24) / evDim(evMon(s));
+  function evRoadmap(ls, now) {
+    const t = evT(), cur = now.toISOString().slice(0, 7);
+    evTlList = ls;
+    const perm = (e) => e.e.slice(0, 4) >= "2040";
+    const isBand = (e) => !perm(e) && e.k !== "banner" && (EVBAND.has(e.k) || (evD(e.e) - evD(e.s)) / 864e5 >= 14);
+    // Monate: jeder Monat, in dem etwas läuft (lange Lücken ohne Events fallen weg)
+    const mset = new Set();
+    ls.forEach((e) => { let m = evMon(e.s); const end = perm(e) ? m : evMon(e.e); for (let i = 0; m <= end && i < 24; i++, m = evMAdd(m, 1)) mset.add(m); });
+    const ms = [...mset].sort(), mi = {}; ms.forEach((m, i) => { mi[m] = i; });
+    const col = (i) => i + 1;
+    const mH = (m) => new Date(m + "-15T12:00").toLocaleDateString(LOC(), { month: "long" }), yH = (m) => m.slice(0, 4);
+    const st = (m) => m === cur ? " now" : m < cur ? " old" : " fut";
+    let h = "";
+    // Kopfzeile
+    ms.forEach((m, i) => { const gap = i && ms[i - 1] !== evMAdd(m, -1), c = EVMC[(+m.slice(5, 7) - 1) % EVMC.length];
+      h += `<div class="ev-mh${st(m)}${gap ? " gap" : ""}" style="grid-column:${col(i)};--mc:${c}"><span>${esc(mH(m))}</span><small>${yH(m)}${m === cur ? " · " + t.nowMonth : ""}</small></div>`; });
+    // Bildkarte: neue Spieler (Banner, SP-Events) des Monats
+    const idx = new Map(ls.map((e, i) => [e, i]));
+    ms.forEach((m, i) => {
+      const es = ls.filter((e) => evMon(e.s) === m && (e.k === "banner" || e.k === "sp"));
+      es.sort((x, y) => (x.k === "banner" && x.kind === "SP" ? 0 : x.k === "sp" ? 1 : 2) - (y.k === "banner" && y.kind === "SP" ? 0 : y.k === "sp" ? 1 : 2));
+      const ids = []; es.forEach((e) => (e.chars || (e.char ? [e.char] : [])).forEach((id) => { if (!ids.includes(id) && charBy(id)) ids.push(id); }));
+      const c = EVMC[(+m.slice(5, 7) - 1) % EVMC.length], top = es[0];
+      const names = [...new Set(es.map((e) => e.k === "banner" ? evTxt(e.n) || kindN(e.kind) : evTxt(e.n)).filter(Boolean))];
+      const cap = top ? `<small>${esc(top.k === "banner" ? kindN(top.kind) : t.k.sp)}</small><b>${esc(names.slice(0, 2).join(" / "))}</b>${names.length > 2 ? `<small>+${names.length - 2}</small>` : ""}` : "<small>–</small>";
+      const pics = ids.slice(0, 3).map((id) => `<img src="${img.photo(id)}" alt="" title="${esc(cName(charBy(id)))}" onerror="this.remove()">`).join("");
+      h += `<div class="ev-tile${st(m)}${pics ? "" : " nopic"}" style="grid-column:${col(i)};--mc:${c}"${top ? ` data-evi="${idx.get(top)}"` : ""}><div class="ev-tpic n${Math.min(ids.length, 3)}">${pics}</div><div class="ev-tcap">${cap}</div></div>`;
+    });
+    // Leisten für lange Events, auf Spuren verteilt
+    const bands = ls.filter(isBand).sort((x, y) => x.s < y.s ? -1 : 1), lanes = [];
+    let bh = "";
+    bands.forEach((e) => {
+      const a = mi[evMon(e.s)], b = mi[evMon(e.e)]; if (a == null || b == null) return;
+      let L0 = lanes.findIndex((end) => evD(end) < evD(e.s) - 2 * 864e5); if (L0 < 0) { L0 = lanes.length; lanes.push(e.e); } else lanes[L0] = e.e;
+      const fa = evFrac(e.s), fb = 1 - evFrac(e.e) - 1 / evDim(evMon(e.e)), live = evD(e.s) <= now && evD(e.e) >= now, past = evD(e.e) < now;
+      bh += `<button type="button" class="ev-band k-${e.k}${live ? " live" : ""}${past ? " past" : ""}" data-evi="${idx.get(e)}" style="grid-column:${col(a)}/${col(b) + 1};grid-row:${3 + L0};margin-left:calc(var(--evw) * ${fa.toFixed(3)});margin-right:calc(var(--evw) * ${Math.max(0, fb).toFixed(3)})" title="${esc(evTxt(e.n) || t.k[e.k])} · ${evFmt(e.s)} – ${evFmt(e.e)}"><b>${esc(evTxt(e.n) || t.k[e.k])}</b><small>${esc(t.k[e.k] || e.k)} · ${evFmt(e.s).slice(0, 5)}–${evFmt(e.e).slice(0, 5)}</small></button>`;
+    });
+    const nl = Math.max(1, lanes.length);
+    if (!bands.length) bh = `<div class="ev-band empty" style="grid-column:1/-1;grid-row:3"></div>`;
+    h += `<div class="ev-bandbg" style="grid-column:1/-1;grid-row:3/${3 + nl}"></div>` + bh;
+    // Kästen je Monat
+    ms.forEach((m, i) => {
+      const es = ls.filter((e) => evMon(e.s) === m && !isBand(e) && e.k !== "banner");
+      // gleiche Events im Monat (Match Streak, Chain Pack …) zu einem Kasten zusammenfassen
+      const grp = []; es.forEach((e) => { const key = e.k + "|" + (e.char || "") + "|" + (evTxt(e.n) || ""), g = grp.find((x) => x.key === key); if (g) g.ls.push(e); else grp.push({ key, ls: [e] }); });
+      const bx = grp.map(({ ls: g }) => { const e = g[0], c = e.char && charBy(e.char), nm = e.k === "luck" && c ? cName(c) : (evTxt(e.n) || t.k[e.k]);
+        const live = g.some((x) => (evD(x.s) <= now && evD(x.e) >= now) || perm(x)), dl = g.map((x) => evFmt(x.s).slice(0, 5));
+        return `<button type="button" class="ev-bx ${EVBX[e.k] || "blue"}${live ? " live" : ""}" data-evi="${g.map((x) => idx.get(x)).join(",")}">${c ? `<img src="${img.head(c.id)}" alt="">` : ""}<span><small>${esc(t.k[e.k] || e.k)} · ${dl.length > 3 ? `${dl.length}× ${dl[0]}–${dl[dl.length - 1]}` : dl.join(", ")}</small>${esc(nm)}</span></button>`; }).join("");
+      h += `<div class="ev-bxs${st(m)}" style="grid-column:${col(i)};grid-row:${3 + nl}">${bx}</div>`;
+    });
+    // Heute-Linie
+    if (mi[cur] != null) h += `<div class="ev-today" style="grid-column:${col(mi[cur])};grid-row:1/${3 + nl};margin-left:calc(var(--evw) * ${evFrac(now.toISOString().slice(0, 16)).toFixed(3)})"></div>`;
+    return `<div class="ev-tl"><div class="ev-rm" style="grid-template-columns:repeat(${ms.length},var(--evw))">${h}</div></div>`;
+  }
   function renderEvents() {
     const root = $("#tab-events"); if (!root) return;
     const t = evT(), now = new Date();
@@ -810,15 +873,12 @@ window.HFH_JPCHG.params = {
     const flag = evReg === "jp" ? "🇯🇵 " + t.jpName : "🌍 Global";
     const viewTabs = `<div class="tabs2">${[["tl", t.vTl], ["list", t.vList]].map(([k, l]) => `<button type="button" data-evview="${k}" class="${evView === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
     if (evView === "tl") {
-      const g = byMonth(ls, "s"), ks = Object.keys(g).sort(), cur = now.toISOString().slice(0, 7);
-      const col = (m) => { const arr = g[m], cls = m === cur ? " now" : m < cur ? " old" : " fut";
-        return `<div class="ev-col${cls}" data-m="${m}"><div class="ev-colh"><b>${esc(mH(m))}</b><span>${m === cur ? t.nowMonth : arr.length}</span></div><div class="ev-colb">${arr.map((e) => evCard(e, now)).join("")}</div></div>`; };
       root.innerHTML = `<p class="wk-intro">${t.intro}</p><div class="wk-bar">${regTabs(evReg, "evreg")}${viewTabs}<select class="fselect" data-evk><option value="">${t.all}</option>${kinds.map((k) => `<option value="${k}"${k === evKind ? " selected" : ""}>${esc(t.k[k] || k)}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
         <h1 class="ev-reg">${flag}</h1>${expH}<p class="hint2">${t.tlHint}${EVOLD ? "" : " " + t.loading}</p>
         <div class="ev-tlnav"><button type="button" class="btn small" data-evscroll="-1">←</button><button type="button" class="btn small" data-evscroll="0">${t.today}</button><button type="button" class="btn small" data-evscroll="1">→</button></div>
-        <div class="ev-tl">${ks.map(col).join("")}</div><p class="hint2">${t.note(fmtD(dOf(EVD.made)))}</p>`;
-      const tl = root.querySelector(".ev-tl"), c = tl.querySelector(".ev-col.now") || tl.querySelector(".ev-col.fut") || tl.lastElementChild;
-      if (c) tl.scrollLeft = Math.max(0, c.offsetLeft - tl.offsetLeft - 312);
+        ${evRoadmap(ls, now)}<div class="ev-pick"></div><p class="hint2">${t.note(fmtD(dOf(EVD.made)))}</p>`;
+      const tl = root.querySelector(".ev-tl"), c = tl.querySelector(".ev-mh.now") || tl.querySelector(".ev-mh.fut") || tl.querySelector(".ev-mh:last-of-type");
+      if (c) tl.scrollLeft = Math.max(0, c.offsetLeft - 2 * c.offsetWidth);
       return;
     }
     root.innerHTML = `<p class="wk-intro">${t.intro}</p><div class="wk-bar">${regTabs(evReg, "evreg")}${viewTabs}<select class="fselect" data-evk><option value="">${t.all}</option>${kinds.map((k) => `<option value="${k}"${k === evKind ? " selected" : ""}>${esc(t.k[k] || k)}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
@@ -836,7 +896,10 @@ window.HFH_JPCHG.params = {
   document.addEventListener("click", (e) => { const b = e.target.closest("#tab-events [data-evreg]"); if (b) { evReg = b.dataset.evreg; evKind = ""; renderEvents(); return; }
     const v = e.target.closest("#tab-events [data-evview]"); if (v) { evView = v.dataset.evview; renderEvents(); return; }
     const sc = e.target.closest("#tab-events [data-evscroll]"); if (sc) { const tl = $("#tab-events .ev-tl"); if (!tl) return; const d = +sc.dataset.evscroll;
-      if (!d) { const c = tl.querySelector(".ev-col.now") || tl.querySelector(".ev-col.fut"); if (c) tl.scrollTo({ left: c.offsetLeft - tl.offsetLeft - 312, behavior: "smooth" }); } else tl.scrollBy({ left: d * tl.clientWidth * 0.8, behavior: "smooth" }); } });
+      if (!d) { const c = tl.querySelector(".ev-mh.now") || tl.querySelector(".ev-mh.fut"); if (c) tl.scrollTo({ left: c.offsetLeft - 2 * c.offsetWidth, behavior: "smooth" }); } else tl.scrollBy({ left: d * tl.clientWidth * 0.8, behavior: "smooth" }); return; }
+    const pk = e.target.closest("#tab-events .ev-rm [data-evi]"); if (pk) { const evs = pk.dataset.evi.split(",").map((i) => evTlList[+i]).filter(Boolean), box = $("#tab-events .ev-pick"); if (!evs.length || !box) return;
+      document.querySelectorAll("#tab-events .ev-rm .sel").forEach((x) => x.classList.remove("sel")); pk.classList.add("sel");
+      box.innerHTML = `<div class="ev-grid">${evs.map((ev) => evCard(ev, new Date())).join("")}</div>`; box.querySelectorAll("details").forEach((d) => { d.open = true; }); box.scrollIntoView({ behavior: "smooth", block: "nearest" }); } });
   document.addEventListener("change", (e) => { const x = e.target; if (!x.closest || !x.closest("#tab-events")) return; if ("evk" in x.dataset) { evKind = x.value; renderEvents(); } });
 
   /* ---------------------------------------------------------------- Navigation, Beschriftung */
