@@ -41,11 +41,17 @@
 <main id="main"></main>
 <script>
 const TABS = { wiki:"wiki/index.html", cc:"cc/index.html", peak:"peak/index.html" };
-// Unterseiten-Adressen: #wiki/spieler, #cc/tierlist, #peak/meta ... (Reihenfolge = Knöpfe in der linken Leiste)
+// Unterseiten-Adressen: #wiki/players, #cc/tierlist, #peak/meta ... (Reihenfolge = Knöpfe in der linken Leiste)
 const PAGES = {
-  wiki: ["startseite","team-builder","spieler","memories","coaches","schulen","bonds","banner","release-plan","codes","kommende-events","club-contest","formel","herkunft","tier-list","diamanten-rechner","gacha-rechner","exercising-fragen","exercising-bot","exercising-karten"],
-  cc:   ["lineup","inventar","ai-coach","potential-guide","potential-rechner","tierlist","bestes-team","regeln","speichern","neu"],
-  peak: ["meta","aufstellung","inventar","verbessern","ai-coach","tierlist","potentials","hfh-bot","regeln"]
+  wiki: ["home","team-builder","players","memories","coaches","schools","bonds","banners","release-plan","codes","events","club-contest","formula","sources","tier-list","diamond-calculator","gacha-calculator","exercising-questions","exercising-bot","exercising-cards"],
+  cc:   ["lineup","inventory","ai-coach","potential-guide","potential-calculator","tierlist","best-team","rules","save","new"],
+  peak: ["meta","lineup","inventory","improve","ai-coach","tierlist","potentials","hfh-bot","rules"]
+};
+// Alte deutsche Adressen (bis 10.12.2026) leiten auf die englischen weiter, damit Links aus Bot und Discord weiter gehen
+const OLD = {
+  wiki: { "startseite":"home", "spieler":"players", "schulen":"schools", "banner":"banners", "kommende-events":"events", "formel":"formula", "herkunft":"sources", "diamanten-rechner":"diamond-calculator", "gacha-rechner":"gacha-calculator", "exercising-fragen":"exercising-questions", "exercising-karten":"exercising-cards" },
+  cc:   { "inventar":"inventory", "potential-rechner":"potential-calculator", "bestes-team":"best-team", "regeln":"rules", "speichern":"save", "neu":"new" },
+  peak: { "aufstellung":"lineup", "inventar":"inventory", "verbessern":"improve", "regeln":"rules" }
 };
 const main = document.getElementById("main");
 const frames = {}, sub = {}, want = {};
@@ -101,7 +107,7 @@ function show(id, page) {
   setHash();
   try { frames[id].contentWindow.focus(); } catch (e) {}
 }
-function fromHash() { const [id, page] = location.hash.slice(1).split("/"); return [id, page || null]; }
+function fromHash() { const [id, page] = location.hash.slice(1).split("/"); return [id, (page && OLD[id] && OLD[id][page]) || page || null]; }
 document.querySelectorAll("[role=tab]").forEach(b => b.addEventListener("click", () => show(b.dataset.id)));
 document.getElementById("reload").addEventListener("click", () => { if (cur && frames[cur]) { want[cur] = sub[cur] || null; frames[cur].src = TABS[cur]; } });
 addEventListener("hashchange", () => { const [id, page] = fromHash(); show(id, page); });
