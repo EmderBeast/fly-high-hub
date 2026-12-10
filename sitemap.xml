@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Nur Adressen, die eine Suchmaschine wirklich lesen kann. Unterseiten sind #-Adressen (#wiki/players …), die zählen für
+     Suchmaschinen zur Startseite. Die Ordner /wiki/players/ usw. sind nur Weiterleitungen für die Link-Vorschau und gehören nicht hierher. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://fly-high-hub.pages.dev/</loc><lastmod>2026-12-08</lastmod></url>
-  <url><loc>https://fly-high-hub.pages.dev/wiki/index.html</loc><lastmod>2026-12-08</lastmod></url>
-  <url><loc>https://fly-high-hub.pages.dev/cc/index.html</loc><lastmod>2026-12-08</lastmod></url>
-  <url><loc>https://fly-high-hub.pages.dev/peak/index.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://fly-high-hub.pages.dev/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://fly-high-hub.pages.dev/wiki/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://fly-high-hub.pages.dev/cc/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://fly-high-hub.pages.dev/peak/</loc><lastmod>2026-12-10</lastmod></url>
 </urlset>
