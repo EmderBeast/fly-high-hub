@@ -194,6 +194,7 @@ HFH.defaultCC = () => ({
   leSelfAce: true,            // 4.63.232: Lev TE copies 50 % of his own stats while he holds [Scoring Ace] himself (JP captures 19.11.2026); false: 0, up to 4.63.231
   kmS1Cap: true,              // 4.63.232: Kenma TE S1 Set/Receive counts at most 20 [Maintain] stacks, +20 % (JP captures 19.11.2026); false: 25 %, up to 4.63.231
   fuR2Keep: true,             // 4.63.220: Futakuchi AS R2/R4 stacks stay after he is subbed out (JP capture 19.11.2026); false: they end, up to 4.63.219
+  kfS1One: true,              // 4.63.293: Kuroo (School Flag) S1 gives [MAINTAIN] to himself and ONE random teammate on the court each rally (game data target 34, JP captures ch1911/runs4: always two holders); S3 and the bond read his stack count; false: every player of the side, up to 4.63.292
   kfR4AfterSub: true,         // 4.63.236: Kuroo (School Flag) R4 (Strength/Spirit for the side) goes on after he was subbed out, once he has stood on the court (screenshot of a JP match with both buffs up and Kuroo off the court, 22.11.2026; no capture yet); false: only while he is on the court, 4.36.3 to 4.63.235
   aoR2Set: true,             // 4.63.239: the R2 buffs of 2 net crossings (next spike +50 %, sure crit) a teammate holds when Aone (After-School) is subbed out stay for the set, for every spike (a player's CC match: "2 Net Crossings" becomes "1 Set(s)" from the round after the sub; no capture); false: used up by the next spike, up to 4.63.238
   aoS1Bench: true,           // 4.63.239: Aone (After-School) S1 (+Block for players with a block skill) stays after he was subbed out, once he has stood on the court (screenshot of the buff list after his sub, 23.11.2026); false: only while he is on the court, up to 4.63.238
@@ -4754,14 +4755,24 @@ K[6001] = k => {
   const p = k.p, sim = k.sim, P = k.P;
   const M = 'kfMAINTAIN';
   const maint = q => sim.stacks(q, M);
-  const giveAll = n => { for (const q of sim.players) sim.addPB(q, M, P('S1', 3), {ref: null, max: P('S1', 4), add: n}); };
-  p.st.giveMaintain = giveAll;   // for the School Flag bond
+  // 4.63.293 rule kfS1One (default): S1 60011111 gives the MAINTAIN buff to Kuroo (target 1) and to target 34, and the JP
+  // captures ch1911 + runs4 (70 rallies in 14 matches) show exactly two holders every rally: Kuroo and one teammate on the
+  // court that changes from rally to rally. Only holders get the power per stack on a touch (60011131 needs BuffNumber
+  // 60011111); the team counter 60011112 (target 106) sets the value, and S3 60013121 and the School Flag bond read that
+  // team counter. false: every player of the side holds the stacks, up to 4.63.292
+  const one = () => sim.cc.kfS1One !== false;
+  let mate = null;
+  const holders = () => one() ? [p, mate].filter(Boolean) : sim.players;
+  const giveAll = n => { for (const q of holders()) sim.addPB(q, M, P('S1', 3), {ref: null, max: P('S1', 4), add: n}); };
+  p.st.giveMaintain = giveAll;   // for the School Flag bond (112511121/22: target 22, the holders of 60011111)
   // MAINTAIN is counted again at the start of every round and does not pile up: one stack per Nekoma player on the court
-  // (Kuroo too), one more with R2 from five, every player of the side the same (videos by CYCLE, 06.09.2026, and Python,
-  // 14.09.2026: the buff lasts one rally, four Nekoma players on the court give four stacks)
+  // (Kuroo too), one more with R2 from five (videos by CYCLE, 06.09.2026, and Python, 14.09.2026: the buff lasts one rally,
+  // four Nekoma players on the court give four stacks)
   k.on('turnStart', () => {
     for (const q of sim.players) sim.removeBuff(q, M);
+    mate = null;
     if (!p.onCourt) return;
+    if (one()) { const pool = sim.court().filter(q => q !== p); mate = pool.length ? pool[Math.floor(sim.rng() * pool.length)] : null; }
     const nek = sim.court().filter(q => q.school === 'Nekoma').length;
     let n = Math.floor(nek / P('S1', 1)) * P('S1', 2);
     if (k.has('R2') && nek >= P('R2', 2)) n += P('R2', 3);
@@ -4769,17 +4780,20 @@ K[6001] = k => {
   });
   const sr = k.sk('S2');
   k.on('action', a => {
-    if (p.onCourt && (a.type === 'receive' || a.type === 'save') && a.crit) for (const q of sim.players) k.buff(q, 'kfSR', 'Set', P('S2', 2), {mode: 'flat', dur: {turn: P('S2', 3)}, stackless: true});
-    if (a.actor.skills.some(s => s.type === 'receive')) k.buff(a.actor, 'kfS3', ['AtkTech', 'DefTech'], P('S3', 1) * maint(a.actor), {dur: {nc: P('S3', 2)}, replace: true, stackless: true});
+    // 4.63.247: no court condition, the court players get it (60012141-43 AfterCast, target 100)
+    if (sim.players.includes(a.actor) && (a.type === 'receive' || a.type === 'save') && a.crit) for (const q of sim.court()) k.buff(q, 'kfSR', 'Set', P('S2', 2), {mode: 'flat', dur: {turn: P('S2', 3)}, stackless: true});
+    if (p.onCourt && a.actor.onCourt && a.actor.skills.some(s => s.type === 'receive' || (s.type === 'spike' && s.sub === 'quick'))) k.buff(a.actor, 'kfS3', ['AtkTech', 'DefTech'], P('S3', 1) * (one() ? maint(p) : maint(a.actor)), {dur: {nc: P('S3', 2)}, replace: true, stackless: true});
     if (maint(p) >= P('S3', 5) && a.type === 'save' && a.crit) for (const q of sim.players) k.buff(q, 'kfS3b', ['AtkTech', 'DefTech'], P('S3', 6), {dur: {turn: P('S3', 7)}, stackless: true});
   });
   k.on('preAction', a => {
     if (a.actor !== p) return;
     if (DEF[a.type] && maint(p) >= P('S3', 3)) { a.forceCrit = true; }
-    if (k.has('R4') && !DEF[a.type] && maint(p) >= P('R4', 2)) a.forceCrit = true;
+    if (k.has('R4') && !DEF[a.type] && maint(p) > P('R4', 2)) a.forceCrit = true;   // 4.63.247: G 2 (60015421)
   });
   k.aura({stat: 'Spirit', val: P('S3', 4), who: q => q === p && maint(p) >= P('S3', 3)});
-  k.skill({slot: 'S3', name: 'Save (Leadership)', type: 'save', pct: () => P('S3', 8), cd: P('S3', 9)});
+  // 4.63.247: R2 first part (60015212 UseEffectTypeSkill(2): a skill tagged 'Modify Results'), missing up to 4.63.246
+  if (k.has('R2')) k.on('skillStart', a => { const s = a.actor && a.skill && a.actor.ch.skills[a.skill.slot]; if (p.onCourt && sim.players.includes(a.actor) && s && (s.tags || []).includes('Modify Results')) k.self('kfR2', ['Strength', 'Spirit'], P('R2', 0), {max: P('R2', 1) / P('R2', 0)}); });
+  { const ls = k.skill({slot: 'S3', name: 'Save (Leadership)', type: 'save', pct: () => P('S3', 8), cd: P('S3', 9)}); if (ls) ls.cond = () => maint(p) >= P('S3', 5); }   // 4.63.247: 60013151 BuffNumber G 5
   const sb = k.sk('S4');
   k.on('blockEnd', e => { if (sb && e.acts.some(a => a.skill === sb) && e.quality !== 'PERFECT') { sim.resetCd(sb); sim.addPB(p, 'kfSB', P('S4', 2), {filter: a => a.type === 'block', ref: 'Block', dur: {touch: 99}, stackless: true}); } });
   k.on('action', a => { if (a.actor === p && a.type === 'block' && a.skill !== sb) sim.removeBuff(p, 'kfSB'); });
@@ -4787,11 +4801,12 @@ K[6001] = k => {
   // the bench too, which did not show while he always came in after rally 2)
   // rule kfR4AfterSub (4.63.236): once he has stood on the court it goes on after he is subbed out (screenshot, no capture yet);
   // a Kuroo who never came in still gives nothing
-  const r4on = () => p.onCourt || (sim.cc.kfR4AfterSub !== false && p.everOnCourt && !p.behindLibero);
+  // 4.63.247: game data 60015411 has no trigger (no ComeOnPlayer): it works from the bench as well (rule kfR4AfterSub kept for the old behaviour)
+  const r4on = () => sim.cc.kfR4AfterSub === 'court' ? (p.onCourt || (p.everOnCourt && !p.behindLibero)) : true;
   if (k.has('R4')) {
     k.aura({stat: 'Strength', val: () => Math.min(P('R4', 1), P('R4', 0) / 100 * p.sec('Strength')), who: q => q !== p, when: r4on});
     k.aura({stat: 'Spirit', val: () => Math.min(P('R4', 1), P('R4', 0) / 100 * p.sec('Spirit')), who: q => q !== p, when: r4on});
-    k.aura({stat: 'Strength', val: P('R4', 3), who: q => q === p && maint(p) >= P('R4', 2)});
+    k.aura({stat: 'Strength', val: P('R4', 3), who: q => q === p && maint(p) > P('R4', 2)});
   }
 };
 

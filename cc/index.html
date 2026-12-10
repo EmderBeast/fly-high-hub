@@ -4579,6 +4579,7 @@ HFH.defaultCC = () => ({
   leSelfAce: true,            // 4.63.232: Lev TE copies 50 % of his own stats while he holds [Scoring Ace] himself (JP captures 19.11.2026); false: 0, up to 4.63.231
   kmS1Cap: true,              // 4.63.232: Kenma TE S1 Set/Receive counts at most 20 [Maintain] stacks, +20 % (JP captures 19.11.2026); false: 25 %, up to 4.63.231
   fuR2Keep: true,             // 4.63.220: Futakuchi AS R2/R4 stacks stay after he is subbed out (JP capture 19.11.2026); false: they end, up to 4.63.219
+  kfS1One: true,              // 4.63.293: Kuroo (School Flag) S1 gives [MAINTAIN] to himself and ONE random teammate on the court each rally (game data target 34, JP captures ch1911/runs4: always two holders); S3 and the bond read his stack count; false: every player of the side, up to 4.63.292
   kfR4AfterSub: true,         // 4.63.236: Kuroo (School Flag) R4 (Strength/Spirit for the side) goes on after he was subbed out, once he has stood on the court (screenshot of a JP match with both buffs up and Kuroo off the court, 22.11.2026; no capture yet); false: only while he is on the court, 4.36.3 to 4.63.235
   aoR2Set: true,             // 4.63.239: the R2 buffs of 2 net crossings (next spike +50 %, sure crit) a teammate holds when Aone (After-School) is subbed out stay for the set, for every spike (a player's CC match: "2 Net Crossings" becomes "1 Set(s)" from the round after the sub; no capture); false: used up by the next spike, up to 4.63.238
   aoS1Bench: true,           // 4.63.239: Aone (After-School) S1 (+Block for players with a block skill) stays after he was subbed out, once he has stood on the court (screenshot of the buff list after his sub, 23.11.2026); false: only while he is on the court, up to 4.63.238
@@ -7384,8 +7385,12 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.292';
+HFH.VERSION = '4.63.293';
 HFH.CHANGELOG = [
+  {v: '4.63.293', date: '10.12.2026',
+    de: ['Kuroo (School Flag) S1 wie in Spieltabelle und JP-Mitschnitten: Die [MAINTAIN]-Stufen bekommen nur Kuroo und jeden Ballwechsel ein zufälliger Mitspieler auf dem Feld, nicht mehr die ganze Seite (in 70 Ballwechseln aus JP-Mitschnitten hatten immer genau zwei Spieler den Buff). Nur diese beiden bekommen die Kraft je Stufe beim Ballkontakt. S3 (ATK/DEF Technique für Spieler mit Annahme-Skill) und der Bond School Flag zählen weiter Kuroos Stufen. Text in der Synergie-Ansicht korrigiert. Teams mit Kuroo (School Flag) rechnen dadurch etwas schwächer.'],
+    en: ['Kuroo (School Flag) S1 as in the game table and JP captures: the [MAINTAIN] stacks go only to Kuroo and one random teammate on the court each rally, no longer to the whole side (in 70 rallies of JP captures exactly two players always held the buff). Only those two get the power per stack on a touch. S3 (ATK/DEF Technique for players with a receive skill) and the School Flag bond still count Kuroo\'s stacks. Text in the synergy view fixed. Teams with Kuroo (School Flag) score a bit lower.'],
+    pt: ['Kuroo (School Flag) S1 como na tabela do jogo e nas capturas do JP: os stacks de [MAINTAIN] vão só para Kuroo e, a cada rally, para um colega aleatório em quadra, não mais para o lado todo (em 70 rallies de capturas do JP sempre exatamente dois jogadores tinham o buff). Só esses dois recebem a força por stack ao tocar na bola. O S3 (ATK/DEF Technique para jogadores com skill de recepção) e o vínculo School Flag continuam contando os stacks de Kuroo. Texto na visão de sinergia corrigido. Times com Kuroo (School Flag) ficam um pouco mais fracos.']},
   {v: '4.63.292', date: '09.12.2026',
     de: ['Vier Skills rechnen jetzt genau wie in den Spieltabellen (Global und JP gleich): Konoha (School Festival) S3 gibt +150 % Reflex/Spirit von der Bank jedes Mal, wenn sein S4 bereit ist, nicht nur einmal; sein S1 (Defense Technique je Moral) bleibt nach dem Wechsel für den Satz. Aone (After-School) R2: die +50 % gelten für jeden Spike im Satz, nicht nur für den nächsten, und auch Blockspieler auf der Bank bekommen die Buffs (in Spiel-Mitschnitten so gesehen). Futakuchi (After-School) S3: +100 % Spike-Stärke als Buff für den Satz an die Spieler, die beim Ult auf dem Feld stehen (auch so im Mitschnitt); später Eingewechselte bekommen ihn erst beim nächsten Ult. Auswirkung auf die besten Teams: höchstens +2,6 % (Global Block), Global Power −1,1 %, JP Quick +1 %.'],
     en: ['Four skills now work exactly as the game tables read (Global and JP alike): Konoha (School Festival) S3 gives +150 % Reflex/Spirit from the bench every time his S4 is ready, not just once; his S1 (Defense Technique per morale) stays for the set after he is subbed out. Aone (After-School) R2: the +50 % counts for every spike in the set, not only the next one, and block players on the bench get the buffs too (seen this way in game captures). Futakuchi (After-School) S3: +100 % spike power as a buff for the set to the players on the court at his Ult (also seen in captures); players subbed in later get it only at his next Ult. Effect on the best teams: at most +2.6 % (Global Block), Global Power −1.1 %, JP Quick +1 %.'],
@@ -9893,14 +9898,24 @@ K[6001] = k => {
   const p = k.p, sim = k.sim, P = k.P;
   const M = 'kfMAINTAIN';
   const maint = q => sim.stacks(q, M);
-  const giveAll = n => { for (const q of sim.players) sim.addPB(q, M, P('S1', 3), {ref: null, max: P('S1', 4), add: n}); };
-  p.st.giveMaintain = giveAll;   // for the School Flag bond
+  // 4.63.293 rule kfS1One (default): S1 60011111 gives the MAINTAIN buff to Kuroo (target 1) and to target 34, and the JP
+  // captures ch1911 + runs4 (70 rallies in 14 matches) show exactly two holders every rally: Kuroo and one teammate on the
+  // court that changes from rally to rally. Only holders get the power per stack on a touch (60011131 needs BuffNumber
+  // 60011111); the team counter 60011112 (target 106) sets the value, and S3 60013121 and the School Flag bond read that
+  // team counter. false: every player of the side holds the stacks, up to 4.63.292
+  const one = () => sim.cc.kfS1One !== false;
+  let mate = null;
+  const holders = () => one() ? [p, mate].filter(Boolean) : sim.players;
+  const giveAll = n => { for (const q of holders()) sim.addPB(q, M, P('S1', 3), {ref: null, max: P('S1', 4), add: n}); };
+  p.st.giveMaintain = giveAll;   // for the School Flag bond (112511121/22: target 22, the holders of 60011111)
   // MAINTAIN is counted again at the start of every round and does not pile up: one stack per Nekoma player on the court
-  // (Kuroo too), one more with R2 from five, every player of the side the same (videos by CYCLE, 06.09.2026, and Python,
-  // 14.09.2026: the buff lasts one rally, four Nekoma players on the court give four stacks)
+  // (Kuroo too), one more with R2 from five (videos by CYCLE, 06.09.2026, and Python, 14.09.2026: the buff lasts one rally,
+  // four Nekoma players on the court give four stacks)
   k.on('turnStart', () => {
     for (const q of sim.players) sim.removeBuff(q, M);
+    mate = null;
     if (!p.onCourt) return;
+    if (one()) { const pool = sim.court().filter(q => q !== p); mate = pool.length ? pool[Math.floor(sim.rng() * pool.length)] : null; }
     const nek = sim.court().filter(q => q.school === 'Nekoma').length;
     let n = Math.floor(nek / P('S1', 1)) * P('S1', 2);
     if (k.has('R2') && nek >= P('R2', 2)) n += P('R2', 3);
@@ -9910,7 +9925,7 @@ K[6001] = k => {
   k.on('action', a => {
     // 4.63.247: no court condition, the court players get it (60012141-43 AfterCast, target 100)
     if (sim.players.includes(a.actor) && (a.type === 'receive' || a.type === 'save') && a.crit) for (const q of sim.court()) k.buff(q, 'kfSR', 'Set', P('S2', 2), {mode: 'flat', dur: {turn: P('S2', 3)}, stackless: true});
-    if (p.onCourt && a.actor.onCourt && a.actor.skills.some(s => s.type === 'receive' || (s.type === 'spike' && s.sub === 'quick'))) k.buff(a.actor, 'kfS3', ['AtkTech', 'DefTech'], P('S3', 1) * maint(a.actor), {dur: {nc: P('S3', 2)}, replace: true, stackless: true});
+    if (p.onCourt && a.actor.onCourt && a.actor.skills.some(s => s.type === 'receive' || (s.type === 'spike' && s.sub === 'quick'))) k.buff(a.actor, 'kfS3', ['AtkTech', 'DefTech'], P('S3', 1) * (one() ? maint(p) : maint(a.actor)), {dur: {nc: P('S3', 2)}, replace: true, stackless: true});
     if (maint(p) >= P('S3', 5) && a.type === 'save' && a.crit) for (const q of sim.players) k.buff(q, 'kfS3b', ['AtkTech', 'DefTech'], P('S3', 6), {dur: {turn: P('S3', 7)}, stackless: true});
   });
   k.on('preAction', a => {
@@ -16099,8 +16114,8 @@ const RULES = [
   R(5901, 'S4', ['Sein Quick-Ultimate ignoriert Blocks. Danach bekommen alle +20 % Quick Attack bis zu ihrem nächsten Schlag.', 'His quick ultimate ignores blocks. After it everyone gets +20 % Quick Attack until their next spike.']),
   R(5503, 'S1,S3', ['Jeder kritische Treffer eines Mitspielers gibt ihm +8 % Awareness. Mit genug Awareness wird sein Ultimate schneller und stärker.', 'Every critical touch of a teammate gives him +8 % Awareness. With enough Awareness his ultimate gets faster and stronger.']),
   R(5001, 'S1,S2', ['Gibt der vorderen Reihe +16 % DEF Technique, steht er hinten auch der hinteren. Nach seinem Annahme-Skill haben alle +12 % Grundwerte.', 'Gives the front row +16 % DEF Technique, and the back row too while he is there. After his receive skill everyone has +12 % basic stats.']),
-  R(6001, 'S1', ['Bekommt pro Nekoma-Spieler auf dem Feld eine Stufe [MAINTAIN] (+20 % Kraft je Stufe) und gibt allen dieselben Stufen. Nekoma sind hier {N}.',
-    'Gets one stack of [MAINTAIN] per Nekoma player on the court (+20 % power per stack) and gives everyone the same stacks. Nekoma here: {N}.'], x => x.o.filter(i => school(i, 'Nekoma')), {rev: true}),
+  R(6001, 'S1', ['Bekommt pro Nekoma-Spieler auf dem Feld eine Stufe [MAINTAIN] (+20 % Kraft je Stufe beim Ballkontakt) und gibt jeden Ballwechsel einem zufälligen Mitspieler auf dem Feld dieselben Stufen. Nekoma sind hier {N}.',
+    'Gets one stack of [MAINTAIN] per Nekoma player on the court (+20 % power per stack on a touch) and gives the same stacks to one random teammate on the court each rally. Nekoma here: {N}.'], x => x.o.filter(i => school(i, 'Nekoma')), {rev: true}),
   R(6002, 'S1', ['Bekommt pro Karasuno-Spieler auf dem Feld eine Stufe [Fly]. Jede Stufe gibt allen +2 % Grundwerte bei Ballberührung, ab vier Stufen +20 % ATK und DEF Technique. Karasuno sind hier {N}.',
     'Gets one stack of [Fly] per Karasuno player on the court. Each stack gives everyone +2 % basic stats on a touch, from four stacks +20 % ATK and DEF Technique. Karasuno here: {N}.'], x => x.o.filter(i => school(i, 'Karasuno')), {rev: true}),
   R(5303, 'S1,S3', ['Macht aus jeder normalen Annahme des Teams eine perfekte. Das hilft allen, deren Skills auf perfekte Ballberührungen warten. Jedes Annahme-Skill eines Mitspielers macht sein Ultimate wieder bereit: {N}.',
