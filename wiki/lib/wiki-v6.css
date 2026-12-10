@@ -263,7 +263,11 @@
 .snav { scrollbar-gutter: stable both-edges; }
 
 /* Kommende Events (09.12.2026) */
-.wk .ev-month { margin: 18px 0 8px; text-transform: capitalize; }
+.wk h3.ev-month { margin: 16px 0 8px; font-size: 15px; color: #9fe9ee; text-transform: capitalize; }
+.wk .ev-reg { margin: 10px 0 12px; font-size: 26px; }
+.wk .ev-block { margin: 6px 0 26px; }
+.wk .ev-block > .wk-h2 { font-size: 21px; }
+.wk .ev-past .ev-card { opacity: .8; }
 .wk .ev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; align-items: start; }
 .wk .ev-card { background: rgba(6,20,28,.72); border: 1px solid rgba(99,212,226,.18); border-left: 4px solid rgba(99,212,226,.5); border-radius: 12px; padding: 10px 12px; min-width: 0; }
 .wk .ev-card.live { border-left-color: #46e0dc; }
