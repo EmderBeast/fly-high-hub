@@ -46,8 +46,11 @@ def tr(s, reg="gl"):
         if v: out["ja"] = v
     return out or None
 
-def tm(s):  # "2026-12-09_06:00:00" -> "2026-12-09T06:00"
-    s = str(s).replace("_", "T").replace(" ", "T"); return s[:16]
+def tm(s):  # "2026-12-09_06:00:00" -> "2026-12-09T06:00", auch "2024-8-14_12:00:"
+    s = str(s).replace("_", "T").replace(" ", "T")
+    m = re.match(r"(\d{4})-(\d{1,2})-(\d{1,2})(?:T(\d{1,2}):(\d{1,2}))?", s)
+    if m: return "%s-%02d-%02dT%02d:%02d" % (m[1], int(m[2]), int(m[3]), int(m[4] or 0), int(m[5] or 0))
+    return s[:16]
 
 def rw(v):
     """Belohnungsliste [[8,id,16,n],8,id,16,n,...] oder "id:n" / ["id:n",..] -> [[id,n],...]"""
