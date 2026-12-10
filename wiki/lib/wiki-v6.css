@@ -482,3 +482,14 @@
 .wk .ev-tpic > button.rar-SSR { background: linear-gradient(150deg, #ffe08a, #f0a13a); }
 .wk .ev-tpic > button.rar-SR { background: linear-gradient(150deg, #e6c5f8, #a25ddb); }
 .wk .ev-tpic > button.rar-R { background: linear-gradient(150deg, #b5dbf6, #4b8fca); }
+/* Prognosen (aus Japan abgeleitet): gestrichelt und etwas blasser */
+.wk .ev-predsw { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15); background: rgba(10,20,56,.6); color: #cfe0ff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.wk .ev-predsw .sw { width: 28px; height: 16px; border-radius: 9px; background: #3a4766; position: relative; transition: background .15s; }
+.wk .ev-predsw .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
+.wk .ev-predsw.on { border-color: #b48cff; color: #fff; }
+.wk .ev-predsw.on .sw { background: #8a5cf0; }
+.wk .ev-predsw.on .sw::after { left: 14px; }
+.wk .ev-band.pred, .wk .ev-bx.pred, .wk .ev-card.pred { opacity: .78; outline: 2px dashed rgba(200,170,255,.9); outline-offset: -2px; }
+.wk .ev-tpic > button.pred { opacity: .75; outline: 2px dashed rgba(200,170,255,.9); outline-offset: -3px; }
+.wk .ev-tpic > button.pred::before { content: "🔮"; position: absolute; top: 4px; left: 4px; font-size: 14px; z-index: 1; }
+.wk .evg-pred { margin: 0 0 10px; padding: 8px 12px; border-left: 3px solid #b48cff; background: rgba(140,90,240,.15); border-radius: 4px; font-size: 13px; color: #e6dcff; }
