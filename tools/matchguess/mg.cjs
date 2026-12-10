@@ -4,8 +4,12 @@ const W = '/mnt/project-files/discord-bot-hub/sim/peak';
 const c = {console}; c.window = c; c.globalThis = c; c.navigator = {}; vm.createContext(c);
 for (const f of JSON.parse(fs.readFileSync(path.join(W, 'files.json'), 'utf8'))) vm.runInContext(fs.readFileSync(path.join(W, f), 'utf8'), c, {filename: f});
 const H = c.HFH, D = H.loadData(c.HFH_RAW);
-const X = JSON.parse(fs.readFileSync('' + require('path').join(__dirname, 'matchguess-data.json') + '', 'utf8'));
+const X = JSON.parse(fs.readFileSync('/mnt/user-data/uploads/2nd Brain/_claude-temp/matchguess-data.json', 'utf8'));
 const NAMES = {1: 'Karasuno', 2: 'Aoba Johsai', 3: 'Nekoma', 4: 'Date Kogyo', 5: 'Shiratorizawa', 6: 'Fukurodani', 7: 'Johzenji', 8: 'Inarizaki'};
+// lineup specialty per school as in the Club Contest (Emder 10.12.: "specialties are the same as in CC"):
+// Aoba Johsai Receive and Johzenji Power from CC videos, Nekoma Receive and Fukurodani Power from the Match Guess team info,
+// Date Kogyo Block, Shiratorizawa Power, Inarizaki Quick as their most common tag, Karasuno Quick as in the hub's CC sim (assumption)
+const SPEC = {1: 'quick', 2: 'receive', 3: 'receive', 4: 'block', 5: 'power', 6: 'power', 7: 'power', 8: 'quick'};
 const OPT = Object.assign({mood: true, buff: true, lv: 80, target: 5}, JSON.parse(process.env.OPT || '{}'));
 
 function rng(seed) { let a = seed | 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -34,7 +38,8 @@ function pickBuff(school, R) {
 // main always-on parts of each buff; triggered parts as a rough average share (assumption)
 function applyBuff(me, op, b) {
   const v = b.v, add = (sim, stat, val, on) => sim.aura({stat, val, mode: 'pct', on: on || (() => true), key: 'mg' + b.id, src: 'Match Guess'});
-  const counters = H.COUNTERS[me.specialty] === op.specialty, countered = H.COUNTERS[op.specialty] === me.specialty;
+  const ms = me.mgSpecK || me.specialty, os = op.mgSpecK || op.specialty;
+  const counters = H.COUNTERS[ms] === os, countered = H.COUNTERS[os] === ms;
   const A = (st, val) => (Array.isArray(st) ? st : [st]).forEach(s => add(me, s, val));
   const O = (st, val, on) => (Array.isArray(st) ? st : [st]).forEach(s => add(op, s, -val, on));
   switch (b.k) {
@@ -96,13 +101,14 @@ function mgSpec(sim) {
   let best = null; for (const k of ['power', 'quick', 'block', 'receive']) if (!best || cnt[k] > cnt[best]) best = k; return best;
 }
 function mgCounter(m) {
-  const a = m.A.specialty || mgSpec(m.A), b = m.B.specialty || mgSpec(m.B);
+  const a = m.A.mgSpecK || m.A.specialty || mgSpec(m.A), b = m.B.mgSpecK || m.B.specialty || mgSpec(m.B);
   for (const [me, mine, theirs] of [[m.A, a, b], [m.B, b, a]]) if (H.COUNTERS[mine] === theirs && !me.counterPct) me.aura({stat: 'Basic', val: OPT.counterPct || 20, mode: 'pct', on: () => true, key: 'mgcounter', src: 'Counter'});
 }
 function match(s1, s2, seed) {
   const R = rng(seed * 104729 + 7);
   const T1 = team(s1, R), T2 = team(s2, R);
   const m = new H.PvP(D, T1, T2, {target: OPT.target, firstServe: 'rand'}, seed);
+  if (OPT.schoolSpec !== false) { m.A.mgSpecK = SPEC[s1]; m.B.mgSpecK = SPEC[s2]; }
   // the "defense" side B has no subs in PvP; neither school uses subs here
   if (OPT.mood) for (const sim of [m.A, m.B]) for (const p of sim.players) {
     const pct = mood(X.rare[p.id] || 3, R);
