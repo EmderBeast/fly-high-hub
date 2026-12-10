@@ -10,6 +10,10 @@ const NAMES = {1: 'Karasuno', 2: 'Aoba Johsai', 3: 'Nekoma', 4: 'Date Kogyo', 5:
 // Aoba Johsai Receive and Johzenji Power from CC videos, Nekoma Receive and Fukurodani Power from the Match Guess team info,
 // Date Kogyo Block, Shiratorizawa Power, Inarizaki Quick as their most common tag, Karasuno Quick as in the hub's CC sim (assumption)
 const SPEC = {1: 'quick', 2: 'receive', 3: 'receive', 4: 'block', 5: 'power', 6: 'power', 7: 'power', 8: 'quick'};
+// stat multiplier of each school variant = stage 1411xx-1418xx *Ratio (all seven equal), matches the real Match Guess
+// attributes in the relay capture 10.12.2026 (141503 x1.850, 141405 x1.980, 141605 x1.879, 141303 x2.018)
+const RATIO = {"1": [19021, 19023, 19019, 18498, 17995], "2": [21454, 21454, 20801, 19685, 19685], "3": [20805, 19699, 20174, 19131, 19131], "4": [21270, 20392, 19795, 19795, 19795], "5": [18497, 18497, 18497, 18116, 18116], "6": [18786, 18786, 18786, 18786, 18786], "7": [22423, 22423, 22423, 22423, 22423], "8": [19073, 17715, 17718, 17715, 17707]};
+const RATIO_REF = 20000;
 const OPT = Object.assign({mood: true, buff: true, lv: 80, target: 5}, JSON.parse(process.env.OPT || '{}'));
 
 function rng(seed) { let a = seed | 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -17,8 +21,8 @@ const wpick = (R, arr, w) => { let s = arr.reduce((a, x) => a + w(x), 0), r = R(
 
 const SK = () => (OPT.r1 === false ? undefined : {S1: 1, S2: 1, S3: 1, S4: 1});
 function team(school, R) {
-  const ids = X.teams[String(141000 + school * 100 + 1 + Math.floor(R() * 5))];
-  const T = {slots: {}, libero: {id: ids[6], lv: OPT.lv, skill: SK()}, bench: [], subs: [], specialty: 'auto'};
+  const v = Math.floor(R() * 5), ids = X.teams[String(141000 + school * 100 + 1 + v)];
+  const T = {ratio: RATIO[school][v], slots: {}, libero: {id: ids[6], lv: OPT.lv, skill: SK()}, bench: [], subs: [], specialty: 'auto'};
   for (let s = 1; s <= 6; s++) T.slots[s] = {id: ids[s - 1], lv: OPT.lv, skill: SK()};
   return T;
 }
@@ -104,19 +108,31 @@ function mgCounter(m) {
   const a = m.A.mgSpecK || m.A.specialty || mgSpec(m.A), b = m.B.mgSpecK || m.B.specialty || mgSpec(m.B);
   for (const [me, mine, theirs] of [[m.A, a, b], [m.B, b, a]]) if (H.COUNTERS[mine] === theirs && !me.counterPct) me.aura({stat: 'Basic', val: OPT.counterPct || 20, mode: 'pct', on: () => true, key: 'mgcounter', src: 'Counter'});
 }
+// FIX = JSON file with the real day from the relay capture: {a: {ids:[7], ratio, mood:[pct x7], buff}, b: {...}}
+const FIX = process.env.FIX ? JSON.parse(fs.readFileSync(process.env.FIX, 'utf8')) : null;
+function fixedTeam(f) {
+  const T = {ratio: f.ratio, slots: {}, libero: {id: f.ids[6], lv: OPT.lv, skill: SK()}, bench: [], subs: [], specialty: 'auto'};
+  for (let s = 1; s <= 6; s++) T.slots[s] = {id: f.ids[s - 1], lv: OPT.lv, skill: SK()};
+  return T;
+}
 function match(s1, s2, seed) {
   const R = rng(seed * 104729 + 7);
-  const T1 = team(s1, R), T2 = team(s2, R);
+  const T1 = FIX ? fixedTeam(FIX.a) : team(s1, R), T2 = FIX ? fixedTeam(FIX.b) : team(s2, R);
   const m = new H.PvP(D, T1, T2, {target: OPT.target, firstServe: 'rand'}, seed);
+  if (OPT.ratio !== false) for (const [sim, TT] of [[m.A, T1], [m.B, T2]]) {
+    const pct = (TT.ratio / RATIO_REF - 1) * 100;
+    sim.aura({stat: 'Basic', val: pct, mode: 'pct', on: () => true, key: 'mgratio', src: 'Stage'});
+  }
   if (OPT.schoolSpec !== false) { m.A.mgSpecK = SPEC[s1]; m.B.mgSpecK = SPEC[s2]; }
   // the "defense" side B has no subs in PvP; neither school uses subs here
-  if (OPT.mood) for (const sim of [m.A, m.B]) for (const p of sim.players) {
-    const pct = mood(X.rare[p.id] || 3, R);
+  if (OPT.mood) for (const [sim, f] of [[m.A, FIX && FIX.a], [m.B, FIX && FIX.b]]) for (const p of sim.players) {
+    const pct = f ? f.mood[f.ids.indexOf(p.id)] : mood(X.rare[p.id] || 3, R);
     sim.aura({stat: 'Basic', val: pct, mode: 'pct', on: q => q === p, key: 'mood', src: 'Mood'});
   }
   // Match Guess: the game shows each team's most numerous specialty tag (also below 4 tags) and the counter counts (Emder 10.12.)
   if (OPT.counter !== false) mgCounter(m);
-  if (OPT.buff) { applyBuff(m.A, m.B, pickBuff(s1, R)); applyBuff(m.B, m.A, pickBuff(s2, R)); }
+  const fb = (id) => ({id, k: id % 100 || 100, v: X.buff[id][1]});
+  if (OPT.buff) { applyBuff(m.A, m.B, FIX ? fb(FIX.a.buff) : pickBuff(s1, R)); applyBuff(m.B, m.A, FIX ? fb(FIX.b.buff) : pickBuff(s2, R)); }
   const r = m.run();
   return r;
 }

@@ -4,7 +4,7 @@ B=json.load(open('/mnt/user-data/uploads/2nd Brain/_claude-temp/mg-buffs.json'))
 lineup=[(1,5),(2,8),(3,6),(4,1),(5,7),(6,2),(7,4),(8,3),(4,5),(7,1),(2,6),(5,8),(1,7),(3,5)]
 pct={}
 names={'Karasuno':1,'Aoba Johsai':2,'Nekoma':3,'Date Kogyo':4,'Shiratorizawa':5,'Fukurodani':6,'Johzenji':7,'Inarizaki':8}
-for ln in open('/home/user/mg/all_r2.txt'):
+for ln in open('/home/user/mg/all_r3.txt'):
   m=re.match(r'(.+?)\s+([\d.]+)%\s+vs\s+(.+?)\s+([\d.]+)%',ln)
   if m: pct[(names[m.group(1).strip()],names[m.group(3).strip()])]=round(float(m.group(2)))
 def fill(t,v):
