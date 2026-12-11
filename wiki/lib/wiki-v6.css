@@ -23,6 +23,11 @@
 .wk .wk-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .wk .wk-feat { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 14px; align-items: start; }
 .wk .wk-feat .pcard3 { width: 130px; }
+/* Spieler des Tages: am PC die übrigen Skills als Kurzliste, damit der Kasten neben "Letzte Banner" nicht halb leer bleibt */
+.wk .wk-feat-more { display: none; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(99,212,226,.16); }
+.wk .wk-feat-more .skh { margin: 0 0 8px; }
+.wk .wk-feat-more .skh .hint2 { margin: 0 2px 0 0; }
+@media (min-width: 901px) { .wk .wk-feat { grid-template-columns: 150px minmax(0, 1fr); } .wk .wk-feat .pcard3 { width: 150px; } .wk .wk-feat-more { display: block; } }
 .wk .wk-tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .wk .wk-tools .chip { text-decoration: none; }
 @media (max-width: 900px) { .wk .wk-cols { grid-template-columns: 1fr; } .wk .wk-hero { grid-template-columns: 1fr; } .wk .wk-hero-img { display: none; } }

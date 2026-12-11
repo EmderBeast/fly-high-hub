@@ -545,6 +545,7 @@ window.HFH_JPCHG.params = {
             <span class="pc-spec">${fp.specialty.map((sp) => specIc(sp, "pc-sp")).join("")}</span>${posIc(fp.pos, "pc-pos")}<span class="pc-name">${esc(fn)}${fv ? `<small>(${esc(fv)})</small>` : ""}</span></a>
           <div><p class="wk-lead" style="margin-top:0">${t.leadP(esc(cName(fp)), fp.rarity, esc(posN(fp.pos)), sLink(fp.school), fp.specialty.map((s) => esc(specN(s))).join(", "))}</p>
             ${s1 ? `<div class="skh"><b>${esc(gt(s1.name || ""))}</b>${tags(s1)}</div><div class="desc">${fill(s1.desc, s1.params, maxLv(s1.params) - 1)}</div>` : ""}
+            <div class="wk-feat-more">${["S1", "S2", "S3", "S4"].map((k) => [k, fp.skills[k]]).filter(([, x]) => x && x !== s1).map(([k, x]) => `<div class="skh"><span class="hint2">${esc(u0.skill)} ${k.slice(1)}</span><b>${esc(gt(x.name || ""))}</b>${tags(x)}</div>`).join("")}</div>
             <p>${a("player-" + fp.id, t.readMore + " →")}</p></div></div></div>
         <div class="wk-panel"><h2 class="wk-h2">${t.recentBan}</h2><table class="wk-tbl wk-ban">${banners("gl").filter((b) => b.s <= now).slice(0, 6).map((b) => banRow(b, now)).join("")}</table><p>${a("banners", t.allBan + " →")}</p></div>
       </div>
