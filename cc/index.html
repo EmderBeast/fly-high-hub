@@ -1,4 +1,4 @@
-<!doctype html><html><head><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>(function(){try{if(window.parent!==window&&parent.claude&&!window.claude)window.claude=parent.claude}catch(e){}
+<!doctype html><html lang="en"><head><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>(function(){try{if(window.parent!==window&&parent.claude&&!window.claude)window.claude=parent.claude}catch(e){}
 var PK=window.__PK=window.__PK||{};var dir=new URL('.',location.href).pathname;
 function res(u){if(typeof u!=='string'||!u||u.slice(0,5)==='data:'||u.slice(0,5)==='blob:')return null;var a;try{a=new URL(u,document.baseURI)}catch(e){return null}
 if(a.origin!==location.origin||a.pathname.indexOf(dir)!==0)return null;var p;try{p=decodeURIComponent(a.pathname.slice(dir.length))}catch(e){return null}return PK[p]||null}
@@ -41,6 +41,8 @@ try{new MutationObserver(function(){var b=document.getElementById('x3nav');if(b)
 <script src="i18n/pt.js"></script>
 <meta charset="utf-8">
 <title>HFH CC-Simulator</title>
+<meta name="description" content="Club Contest simulator for Haikyu!! FLY HIGH: build your lineup, simulate matches and see the best teams for Global and Japan.">
+<link rel="canonical" href="https://fly-high-hub.pages.dev/#cc/lineup">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12434,6 +12436,7 @@ if (typeof document !== 'undefined' && !document.getElementById('bp-css')) {
 .bp-seg{border:0;border-radius:7px;padding:5px 12px;background:none;color:#fff;font:700 13px inherit;cursor:pointer;white-space:nowrap}
 .bp-seg.on{background:#f4f4f6;color:#3a3a44;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .bp-det{flex:1 1 100%}
+@media (max-width:560px){.bp-bar>.bp-l{flex:1 1 100%;margin-bottom:-4px}}
 .bp-det>summary{cursor:pointer;font-size:13px;opacity:.9}
 .bp-rank{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:13px}
 .bp-rank th,.bp-rank td{padding:3px 6px;text-align:right;border-bottom:1px solid rgba(255,255,255,.12);font-variant-numeric:tabular-nums}
@@ -15850,7 +15853,7 @@ function openWhy(k, from, wx, title) {
   const el = document.createElement('div');
   el.className = 'why-bg'; el.setAttribute('data-noi18n', '');
   el.innerHTML = `<div class="why-box" role="dialog" aria-modal="true" aria-labelledby="whyT"><button type="button" class="why-x" aria-label="${T.close}">×</button>
-    <h3 id="whyT">${esc(f.name)}</h3><p class="why-sub">${T.sub} ${num(w.score)} Mio. · ${HFH.specVs(sp[0].toLowerCase(), sp[1] || '', String(w.opp).toLowerCase())}</p>
+    <h3 id="whyT">${esc(f.name)}</h3><p class="why-sub">${T.sub} ${num(w.score)} ${de ? 'Mio.' : 'M'} · ${HFH.specVs(sp[0].toLowerCase(), sp[1] || '', String(w.opp).toLowerCase())}</p>
     <ul class="why-intro">${w.intro[i].map(s => `<li>${esc(s)}</li>`).join('')}</ul>
     ${w.top && w.top.length ? `<div class="why-top"><h4>${T.topH}</h4><ol>${w.top.map(t => `<li><b>${esc(HFH.shortName(ch(t[0]) ? ch(t[0]).name : '?'))}</b> · ${esc(t[1])}${t[2] ? ' ' + esc(t[2]) : ''}${t[3] ? ` <span class="why-ult">Ult</span>` : ''} <span class="why-cost">${T.wo} −${num(Math.abs(t[4]))} ${de ? 'Mio.' : 'M'} (−${num(Math.abs(t[5]))} %)</span></li>`).join('')}</ol><p class="why-foot">${T.topF}</p></div>` : ''}
     ${subHtml}
