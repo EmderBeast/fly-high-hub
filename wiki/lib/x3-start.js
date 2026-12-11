@@ -7,6 +7,10 @@
   var st = document.createElement("style");
   st.textContent = "#tabWiki{display:none!important}.snav .logo{cursor:pointer}";
   document.head.appendChild(st);
+  var ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
+  var ALIAS = { "home": "wiki", "startseite": "wiki", "team-builder": "teambuilder", "spieler": "players", "schulen": "schools", "banner": "banners", "release-plan": "releases",
+    "kommende-events": "events", "club-contest": "clubcontest", "formel": "formula", "herkunft": "sources", "tier-list": "tierlist", "diamond-calculator": "diamanten", "diamanten-rechner": "diamanten",
+    "gacha-calculator": "gacha", "gacha-rechner": "gacha", "exercising-questions": "exercising", "exercising-fragen": "exercising", "exercising-cards": "exercising-karten" };
   function init() {
     var home = document.getElementById("tabWiki"), tb = document.getElementById("tabTB");
     var logo = document.querySelector(".snav .logo") || document.querySelector(".logo");
@@ -17,6 +21,11 @@
       logo.addEventListener("click", function () { home.click(); });
       logo.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); home.click(); } });
     }
+    // Wiki direkt mit Adresse geöffnet (wiki/#coaches, wiki/#player-1502): diese Seite zeigen statt Startseite/Team Builder.
+    // Im Hub hat der Rahmen keine eigene #-Adresse, dort bleibt alles wie bisher. Die Hub-Namen (players, diamond-calculator …) gehen auch.
+    var h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    if (ALIAS[h]) { h = ALIAS[h]; location.replace("#" + h); }
+    if (h && (ART.test(h) || document.querySelector('.tab[data-tab="' + h.replace(/[^a-z0-9-]/gi, "") + '"]'))) return;
     if (get()) { if (tb) tb.click(); }
     else { set(); if (home) home.click(); }
   }

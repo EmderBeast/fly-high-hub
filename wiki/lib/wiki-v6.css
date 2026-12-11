@@ -251,6 +251,7 @@
   .wk .wk-rel .wk-est + .hint2 { display: none; }
   .wk .wk-rel th:nth-child(5), .wk .wk-rel td:nth-child(5) { display: none; }
   .wk .wk-rel td.nw { white-space: normal; }
+  .wk .wk-sec > .wk-tbl td.nw { white-space: normal; overflow-wrap: anywhere; } .wk .wk-sec > .wk-tbl th, .wk .wk-sec > .wk-tbl td { padding-left: 6px; padding-right: 6px; }   /* Tabellen ohne Scroll-Rahmen (z. B. Sammlungs-Bonds): umbrechen statt überlaufen */
   .wk .wk-rel .wk-bc img { width: 24px; height: 24px; }
 }
 .wk .wk-est { white-space: nowrap; }

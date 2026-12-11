@@ -1,10 +1,10 @@
 /* HFH Tools – Team-Bereiche (Spieler, Memories, Coaches, Team Builder, Tier List) im Game-Look der Seite */
-.hb .filters { display: grid; gap: 8px; margin-bottom: 14px; }
+.hb .filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 14px; }
 .hb .frow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .hb .frow > .lbl { min-width: 92px; }
 .hb .chip.on { background: var(--accent); color: #062126; }
 .hb .fsearch { flex: 1 1 220px; min-width: 0; border: 1px solid #24485a; background: #0d2632; color: var(--ink); border-radius: 99px; padding: 7px 14px; }
-.hb .fselect { border: 1px solid #24485a; background: #0d2632; color: var(--ink); border-radius: 99px; padding: 6px 12px; }
+.hb .fselect { border: 1px solid #24485a; background: #0d2632; color: var(--ink); border-radius: 99px; padding: 6px 12px; max-width: 100%; }
 .hb .count { color: var(--ink-3); font-size: 13px; margin-left: auto; }
 .hb .hint2 { color: var(--ink-3); font-size: 13px; margin: 0 0 10px; }
 
