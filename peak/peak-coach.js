@@ -570,7 +570,7 @@ function teamHtml() {
   const co = T && T.coach ? coachOf(T.coach) : null;
   return `<p class="ai-p">${esc(at('teamIntro'))}</p>
     ${def ? `<label class="field"><span>${esc(at('srcTeam'))}</span><select id="pcSide" ${AC.run ? 'disabled' : ''}><option value="mine" ${AC.side !== 'opp' ? 'selected' : ''}>${esc(at('srcMine'))}</option><option value="opp" ${AC.side === 'opp' ? 'selected' : ''}>${esc(at('srcOpp'))}</option></select></label>` : ''}
-    ${T ? `<p class="ai-sum"><b>${esc(def ? (AC.side === 'opp' ? S.oppName : S.mineName) : S.mineName)}</b></p>
+    ${T ? `<p class="ai-sum"><b>${esc((api.nameTr || (n => n))(def ? (AC.side === 'opp' ? S.oppName : S.mineName) : S.mineName))}</b></p>
     <div class="ai-ts"><div class="ai-tsc"><p class="ai-tsh">${esc(at('starters'))}</p>${[1, 2, 3, 4, 5, 6].map(i => row(String(i), T.slots[i], at('r' + i))).join('')}</div>
       <div class="ai-tsc"><p class="ai-tsh">${esc(at('libero'))}</p>${row('L', T.libero, '')}
         <p class="ai-tsh">${esc(at('bench'))}</p>${(T.bench || []).filter(Boolean).map((p, i) => row('B' + (i + 1), p, '')).join('') || `<p class="ai-p muted">–</p>`}

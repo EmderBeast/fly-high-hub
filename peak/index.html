@@ -1,4 +1,4 @@
-<!doctype html><html><head><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>(function(){try{if(window.parent!==window&&parent.claude&&!window.claude)window.claude=parent.claude}catch(e){}
+<!doctype html><html><head><meta name="description" content="Peak Challenge simulator for Haikyu!! FLY HIGH: lineups, meta teams, tier list and potentials."><link rel="canonical" href="https://fly-high-hub.pages.dev/peak/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>(function(){try{if(window.parent!==window&&parent.claude&&!window.claude)window.claude=parent.claude}catch(e){}
 var PK=window.__PK=window.__PK||{};var dir=new URL('.',location.href).pathname;
 function res(u){if(typeof u!=='string'||!u||u.slice(0,5)==='data:'||u.slice(0,5)==='blob:')return null;var a;try{a=new URL(u,document.baseURI)}catch(e){return null}
 if(a.origin!==location.origin||a.pathname.indexOf(dir)!==0)return null;var p;try{p=decodeURIComponent(a.pathname.slice(dir.length))}catch(e){return null}return PK[p]||null}
@@ -14357,11 +14357,11 @@ const INVM = HFH.peakInv({D, esc, ch, store, posIcon, ROLE_COL, SCHOOL_COL, spec
 const buildFor = (side, id) => side === 'mine' && S.prof === 'acc' && INVM.owns(id) ? INVM.build(id) : build(id);
 // ------------------------------------------------------------- HFH-Bot (peak-bot.js, like the CC-Simulator's box "HFH-Bot", 12.11.2026)
 const BOTM = HFH.peakBot ? HFH.peakBot({esc, toast: (m, s) => toast(HFH.peakTr(m, S.lang), s ? HFH.peakTr(s, S.lang) : s), go: t => go(t), pchip: id => pchip(id),
-  team: side => S[side], name: side => side === 'mine' ? S.mineName : S.oppName, lang: () => S.lang})
+  team: side => S[side], name: side => side === 'mine' ? S.mineName : S.oppName, nameTr: n => nameTr(n), lang: () => S.lang})
   : {html: () => '<div class="pk-page"><div class="panel"><p class="warn">HFH-Bot: peak-bot.js fehlt.</p></div></div>', bind() {}};
 // ------------------------------------------------------------- AI Coach (peak-coach.js, like the CC-Simulator's AI Coach, 12.11.2026)
 // a wizard with 8 steps; the old one-page coach below (coachHtml/runCoach) stays as the fallback when the file is missing
-const PCM = HFH.peakCoach ? HFH.peakCoach({D, META, S, esc, clone, ch, short, baseUp, store, INVM, ROLE_COL, toast: (m, s) => toast(m, s),
+const PCM = HFH.peakCoach ? HFH.peakCoach({D, META, S, nameTr: n => nameTr(n), esc, clone, ch, short, baseUp, store, INVM, ROLE_COL, toast: (m, s) => toast(m, s),
   pchip: id => pchip(id), headOf: id => headOf(id), subPair: (a, b) => subPair(a, b), coachAv: (co, c) => coachAv(co, c), coachOf: c => coachOf(c),
   ranking: () => ranking(), withCheer: t => withCheer(t), series: (A, B, n, r, s0, f) => series(A, B, n, r, s0, f), rulesNow: () => rulesNow(),
   teamRating: T => teamRating(T), engineTeam: T => engineTeam(T), build: id => build(id), okChar: c => okChar(c), swapIds: (X, o, i) => swapIds(X, o, i), ratingOf: p => ratingOf(p),
@@ -14764,7 +14764,7 @@ function bindProf() {
   document.querySelectorAll('[data-bmode]').forEach(b => b.addEventListener('click', () => { if (S.busy) return; S.best.mode = b.dataset.bmode; store.set('best', S.best); loadBest(); render(); const f = $(`[data-bmode="${S.best.mode}"]`); if (f) f.focus(); }));
   document.querySelectorAll('[data-best]').forEach(b => b.addEventListener('click', () => { if (S.busy) return; const [pool, spec] = b.dataset.best.split(':'); S.best.pool = pool; S.best.spec = spec; store.set('best', S.best); loadBest(); render(); toast(bestName(S.best)); const f = $(`[data-best="${pool}:${spec}"]`); if (f) f.focus(); }));
   document.querySelectorAll('[data-bwhy]').forEach(b => b.addEventListener('click', () => openBestWhy(b.dataset.bwhy)));
-  const tl = $('#bestToLab'); if (tl) tl.addEventListener('click', () => { if (S.busy) return; store.set('lab.mine', {t: S.mine, n: S.mineName}); store.set('lab.opp', {t: S.opp, n: S.oppName}); S.prof = 'lab'; S.result = null; render(); toast('Ins Testlabor kopiert', S.side === 'opp' ? S.oppName : S.mineName); });
+  const tl = $('#bestToLab'); if (tl) tl.addEventListener('click', () => { if (S.busy) return; store.set('lab.mine', {t: S.mine, n: S.mineName}); store.set('lab.opp', {t: S.opp, n: S.oppName}); S.prof = 'lab'; S.result = null; render(); toast('Ins Testlabor kopiert', nameTr(S.side === 'opp' ? S.oppName : S.mineName)); });
 }
 // the match view like the CC-Simulator's (peak-play.js on HFH.PvP.runG from peak-pvpg.js, 12.11.2026): your team against the
 // opponent, to watch (Auto) or to play yourself (serve, attack, block), one set to 5 points, no clock
@@ -14888,7 +14888,7 @@ function matchHtml() {
 // who plays whom: both lineups as small faces with their team rating; the quick win needs +15 %
 function vsHtml() {
   const side = (w, label) => { const T = S[w]; if (!T) return ''; const r = teamRating(T);
-    return `<button type="button" class="pk-vs-t${S.side === w ? ' on' : ''}" data-side="${w}" aria-label="${label} zeigen"><span class="pk-vs-l">${label}</span><b class="pk-vs-n">${esc(w === 'mine' ? S.mineName || 'Dein Team' : S.oppName || 'Gegner')}</b>
+    return `<button type="button" class="pk-vs-t${S.side === w ? ' on' : ''}" data-side="${w}" aria-label="${label} zeigen"><span class="pk-vs-l">${label}</span><b class="pk-vs-n">${esc(nameTr(w === 'mine' ? S.mineName || 'Dein Team' : S.oppName || 'Gegner'))}</b>
       <span class="pk-vs-f">${[1, 2, 3, 4, 5, 6].map(i => T.slots[i] ? headOf(T.slots[i].id) : '').join('')}${T.libero ? headOf(T.libero.id) : ''}</span><span class="pk-tag"><i class="tr-bolt" aria-hidden="true"></i><span data-noi18n>${fmt(r)}</span></span></button>`; };
   const rA = S.mine ? teamRating(S.mine) : 0, rB = S.opp ? teamRating(S.opp) : 0, quick = rA && rB && rA >= rB * HFH.PVP.quickWinRatio;
   return `<div class="pk-vs">${side('mine', 'Du · Angriff')}<span class="pk-vs-x" aria-hidden="true">VS</span>${side('opp', 'Gegner · Verteidigung')}</div>
@@ -15215,6 +15215,7 @@ async function teamFromLink() {
 }
 function openIO() {
   const which = S.side, T = S[which], t = T ? clone(T) : null; if (t) delete t.cheer;
+  winFrom = '#ioBtn';
   $('#pmodal').innerHTML = `<div class="pk-modal" role="dialog" aria-modal="true" aria-labelledby="ioH"><div class="pk-box panel">
     <div class="pk-head"><h2 id="ioH">${which === 'mine' ? 'Dein Team' : 'Gegner'}: Export / Import</h2><button type="button" class="btn small" id="ioX">Schließen</button></div>
     <p class="hint basic">Im CC-Simulator: Speichern → „Export / Import“ → „Kopieren“, dann hier einfügen und „Laden“ drücken. Oder den Text kopieren, um dieses Team mitzunehmen.</p>
@@ -15222,7 +15223,7 @@ function openIO() {
     <p class="hint basic" id="ioMsg" aria-live="polite"></p>
     <div class="row"><button type="button" class="btn primary" id="ioLoad">Laden</button><button type="button" class="btn" id="ioCopy">Kopieren</button><button type="button" class="btn" id="ioLink" ${t ? '' : 'disabled'}>Link kopieren</button></div></div></div>`;
   HFH.peakI18n($('#pmodal'), S.lang);
-  $('#ioX').addEventListener('click', closeModal);
+  $('#ioX').addEventListener('click', () => closeModal());
   $('#ioLoad').addEventListener('click', () => {
     try { const o = JSON.parse($('#ioText').value); S[which] = fromCC(o); S[which === 'mine' ? 'mineName' : 'oppName'] = (o.name || 'Eigenes Team') + ' (importiert)';
       if (which === 'opp') { S.opp.subs = []; }
@@ -15290,7 +15291,7 @@ function betterHtml() {
       <button type="button" class="btn primary" id="impRun" data-busy><span>Tausche testen</span></button></div>
     ${R ? `<p>Ausgangslage: <b>${pct(R.base)}</b> Siegquote ${R.top ? 'gegen die Top 5 Verteidigungen' : 'gegen den gewählten Gegner'} (${R.tries} Tausche getestet).</p>` : ''}
     ${rows}</div>
-    <div class="panel"><h2>Dein Team</h2><div class="pk-lu pk-lu-big">${S.mine ? [1, 2, 3, 4, 5, 6].map(i => pchip(S.mine.slots[i] && S.mine.slots[i].id)).join('') + '<span class="pk-sep" aria-hidden="true"></span>' + (S.mine.libero ? pchip(S.mine.libero.id) : '') + `<span class="pk-co">${coachAv(coachOf(S.mine.coach), S.mine.coach)}</span>` : ''}</div><p class="hint basic"><b>${esc(S.mineName)}</b> <span>gegen</span> <b>${esc(S.oppName)}</b><span>. Ändern unter „Aufstellung“.</span></p></div></div>`;
+    <div class="panel"><h2>Dein Team</h2><div class="pk-lu pk-lu-big">${S.mine ? [1, 2, 3, 4, 5, 6].map(i => pchip(S.mine.slots[i] && S.mine.slots[i].id)).join('') + '<span class="pk-sep" aria-hidden="true"></span>' + (S.mine.libero ? pchip(S.mine.libero.id) : '') + `<span class="pk-co">${coachAv(coachOf(S.mine.coach), S.mine.coach)}</span>` : ''}</div><p class="hint basic"><b>${esc(nameTr(S.mineName))}</b> <span>gegen</span> <b>${esc(nameTr(S.oppName))}</b><span>. Ändern unter „Aufstellung“.</span></p></div></div>`;
 }
 async function improve() {
   if (S.busy || !S.mine || !S.opp) return;
@@ -15505,7 +15506,7 @@ function coachHtml() {
     <p class="hint basic" id="aiStat" aria-live="polite">${esc(A.status || '')}</p>
     ${S.busy ? '' : res}</div>
     <div class="panel"><h2>Startteam</h2>${S.mine ? aiTeamHtml(A.mode === 'def' ? Object.assign(clone(S.mine), {subs: []}) : engineTeam(S.mine), A.mode) : ''}
-      <p class="hint basic"><b>${esc(S.mineName)}</b><span>. Ändern unter „Aufstellung“.</span></p></div></div>`;
+      <p class="hint basic"><b>${esc(nameTr(S.mineName))}</b><span>. Ändern unter „Aufstellung“.</span></p></div></div>`;
 }
 function bindCoach() {
   const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
@@ -15519,7 +15520,7 @@ function bindCoach() {
     const R = S.ai.res; if (!R) return;
     if (R.mode === 'def') { S.opp = Object.assign(clone(R.team), {subs: []}); S.oppName = 'Deine Verteidigung (AI Coach)'; S.side = 'opp'; }
     else { S.mine = clone(R.team); S.mineName = (S.mineName || 'Dein Team').replace(/ \((geändert|AI Coach)\)$/, '') + ' (AI Coach)'; S.side = 'mine'; }
-    S.result = null; S.ai.taken = true; saveTeams(); render(); toast(R.mode === 'def' ? 'Gegner geladen' : 'Team geladen', R.mode === 'def' ? S.oppName : S.mineName);
+    S.result = null; S.ai.taken = true; saveTeams(); render(); toast(R.mode === 'def' ? 'Gegner geladen' : 'Team geladen', nameTr(R.mode === 'def' ? S.oppName : S.mineName));
   });
 }
 // ------------------------------------------------------------- Tierlist (12.11.2026)
@@ -15597,8 +15598,8 @@ function tlTeamWin(mode, id) {
     <p class="hint basic">Grün umrandet: kommt ins Spiel oder geht raus. ★ = Hauptangreifer (Coach-Ziel).</p>
     <div class="pk-acts"><button type="button" class="btn" id="luMine">Als dein Team laden</button></div></div>`;
   openWin('lineup', `<span data-noi18n>${esc(ch(id).name)}</span> · <span>${mode === 'atk' ? 'Angriff' : 'Verteidigung'}</span>`, html, w => {
-    const b = w.querySelector('#luMine'); if (b) b.addEventListener('click', () => { S.mine = clone(t); S.mineName = `${HFH.shortName(ch(id).name)} · ${mode === 'atk' ? 'Tierlist Angriff' : 'Tierlist Verteidigung'}`; S.side = 'mine'; S.result = null; closeModal(true); saveTeams(); go('match'); toast('Team geladen', S.mineName); });
-  });
+    const b = w.querySelector('#luMine'); if (b) b.addEventListener('click', () => { S.mine = clone(t); S.mineName = `${HFH.shortName(ch(id).name)} · ${mode === 'atk' ? 'Tierlist Angriff' : 'Tierlist Verteidigung'}`; S.side = 'mine'; S.result = null; closeModal(true); saveTeams(); go('match'); toast('Team geladen', nameTr(S.mineName)); });
+  }, `[data-tlteam="${mode}"][data-tlid="${id}"]`);
 }
 // 08.12.2026 (the owner: the same explanations as in the CC-Simulator): why he stands where he stands, in plain words
 function tlWhyP(x) {
@@ -15679,12 +15680,12 @@ function bind() {
   const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
   bindProf();
   document.querySelectorAll('[data-pool]').forEach(b => b.addEventListener('click', () => { S.pool = b.dataset.pool; store.set('pool', S.pool); render(); }));
-  document.querySelectorAll('[data-opp]').forEach(b => b.addEventListener('click', () => { pickOpp(+b.dataset.opp); S.side = 'opp'; go('match'); toast('Gegner geladen', S.oppName); }));
-  document.querySelectorAll('[data-mine]').forEach(b => b.addEventListener('click', () => { pickMine(+b.dataset.mine); S.side = 'mine'; go('match'); toast('Team geladen', S.mineName); }));
+  document.querySelectorAll('[data-opp]').forEach(b => b.addEventListener('click', () => { pickOpp(+b.dataset.opp); S.side = 'opp'; go('match'); toast('Gegner geladen', nameTr(S.oppName)); }));
+  document.querySelectorAll('[data-mine]').forEach(b => b.addEventListener('click', () => { pickMine(+b.dataset.mine); S.side = 'mine'; go('match'); toast('Team geladen', nameTr(S.mineName)); }));
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
   document.querySelectorAll('details.pk-why').forEach(d => d.addEventListener('toggle', () => { if (d.open) whyMeasure(d); }));
   document.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => { S.side = b.dataset.side; render(); }));
-  document.querySelectorAll('#court [data-kind]').forEach(b => b.addEventListener('click', () => openPicker(b.dataset.kind, +b.dataset.idx)));
+  document.querySelectorAll('#court [data-kind]').forEach(b => b.addEventListener('click', () => openPicker(b.dataset.kind, +b.dataset.idx, `#court [data-kind="${b.dataset.kind}"][data-idx="${b.dataset.idx}"]`)));
   on('#sbCoach', 'click', openCoach);
   on('#sbBond', 'click', openBonds);
   on('#sbSubs', 'click', () => subsMenu(!subsOpen));

@@ -48,7 +48,7 @@ function checkHtml(side) {
   const T = api.team(side); if (!T) return '';
   const rows = check(T);
   const n = rows.filter(r => r.pots).length;
-  return `<div class="pk-botchk"><div class="pk-bothd"><b>${esc(api.name(side) || (side === 'mine' ? 'Dein Team' : 'Gegner-Seite'))}</b>
+  return `<div class="pk-botchk"><div class="pk-bothd"><b>${esc((api.nameTr || (n => n))(api.name(side)) || (side === 'mine' ? 'Dein Team' : 'Gegner-Seite'))}</b>
       <span class="muted small">${n} von ${rows.length} Spielern mit echten Teilen</span></div>
     <div class="pk-botrows">${rows.map(r => `<span class="pk-botrow ${r.pots ? 'ok' : 'tm'}">${api.pchip(r.id)}<small>${r.pots ? 'Potentials + Memory' : r.mem ? 'nur Memory' : 'nichts'}</small></span>`).join('')}</div>
     <div class="row"><button type="button" class="btn small" data-botcopy="${side}">Für den Bot kopieren</button></div></div>`;
