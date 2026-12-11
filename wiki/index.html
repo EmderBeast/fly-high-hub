@@ -41,6 +41,8 @@ try{new MutationObserver(function(){var b=document.getElementById('x3nav');if(b)
 </script><script src="_pack/img0.js"></script>
 <meta charset="utf-8">
 <title>HFH Wiki</title>
+<meta name="description" content="HFH Wiki für Haikyu!! Fly High: Spieler, Memories, Coaches, Schulen, Bonds, Banner, Events, Tierlist, Team Builder sowie Diamanten- und Gacha-Rechner, direkt aus den Spieldaten.">
+<link rel="canonical" href="https://fly-high-hub.pages.dev/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -318,6 +320,7 @@ ol.steps > li::before { content: counter(st); position: absolute; left: 0; top: 
   .mainc { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
   .hbar { position: sticky; top: 0; z-index: 30; flex-wrap: nowrap; gap: 6px; padding: 5px 12px; margin: 0 calc(-1 * max(12px, env(safe-area-inset-right, 0px))) 12px calc(-1 * max(12px, env(safe-area-inset-left, 0px))); background: #111114; }
   .hbar h1 { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hbar-l > div { min-width: 0; } .hbar h1 { max-width: 100%; vertical-align: bottom; }   /* lange Artikeltitel kürzen (…) statt die Seite breiter zu machen */
   .hbar .hsub { display: none; }
   .langdd .ld-btn { min-height: 30px; padding: 2px 9px; font-size: 13px; }
   .search.big { top: 58px; }
@@ -351,15 +354,15 @@ ol.steps > li::before { content: counter(st); position: absolute; left: 0; top: 
 .oldtool .x:hover{color:var(--bad);background:var(--surface-2)}
 .oldtool .tilewrap{background:var(--navy);border-radius:9px;padding:14px 16px;color:#fff}
 .oldtool .tilewrap .hint{color:rgba(255,255,255,.8)}
-.oldtool .result{font:700 36px/1.1 var(--f-display);margin:4px 0;font-variant-numeric:tabular-nums}
+.oldtool .result{font:700 36px/1.1 var(--f-display);margin:4px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .oldtool .result .d{color:#fff}
 .oldtool .result.bad{color:var(--bad);font-size:26px}
 .oldtool .tilewrap:has(.result.bad){background:var(--surface-2);border:1px solid var(--line)}
 .oldtool .hint{font-size:13px;color:var(--ink-3);margin:2px 0 0}
 .oldtool .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
-.oldtool .stat{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.oldtool .stat{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:0}
 .oldtool .stat span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);font-weight:600}
-.oldtool .stat b{display:block;font:700 26px/1.1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--accent)}
+.oldtool .stat b{display:block;font:700 26px/1.1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--accent);overflow-wrap:anywhere}
 .oldtool .stats .stat b{order:2}
 .oldtool .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px}
 .oldtool table{border-collapse:collapse;width:100%;font-size:13.5px}
@@ -1661,6 +1664,8 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
   const $ = id => document.getElementById(id);
+  // Eingaben begrenzen: leer oder Unsinn = 0, nichts unter 0 (nur Einnahmen dürfen negativ sein), höchstens 1 Mrd. – sonst sprengen die Zahlen die Kästen
+  const LIM = 1e9, num = (v, neg) => { v = Number(v); return v !== v ? 0 : Math.min(LIM, Math.max(neg ? -LIM : 0, v)); };
 
   // ---------- Simulation ----------
   function incomeOn(date){
@@ -1670,7 +1675,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
     const ds = iso(date);
     for(const s of S.sources){
       if(!s.on) continue;
-      const a = Number(s.amount)||0;
+      const a = num(s.amount, 1);
       if(s.freq==='daily') sum += a;
       else if(s.freq==='weekly' && dow===Number(s.day)) sum += a;
       else if(s.freq==='monthly' && dom===Math.min(Number(s.day)||1,lastDom)) sum += a;
@@ -1682,7 +1687,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
   // series[i] = Stand am Ende von Tag start+i
   function simulate(days){
     const start = parse(S.startDate||today);
-    let bal = Number(S.cur)||0;
+    let bal = num(S.cur);
     const out = [];
     for(let i=0;i<=days;i++){
       const d = addDays(start,i);
@@ -1694,7 +1699,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
   function recurringPerDay(){
     let p = 0;
     for(const s of S.sources){
-      if(!s.on) continue; const a = Number(s.amount)||0;
+      if(!s.on) continue; const a = num(s.amount, 1);
       if(s.freq==='daily') p += a; else if(s.freq==='weekly') p += a/7; else if(s.freq==='monthly') p += a*12/365; else if(s.freq==='biweekly') p += a/14;
     }
     return p;
@@ -1720,7 +1725,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
       tr.querySelectorAll('[data-k]').forEach(el=>{
         el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='date'?'change':'input',()=>{
           const k = el.dataset.k;
-          s[k] = el.type==='checkbox' ? el.checked : el.value;
+          s[k] = el.type==='checkbox' ? el.checked : k==='amount' && el.value!=='' ? num(el.value, 1) : el.value;
           if(k==='freq'){ if(s.freq==='weekly') s.day=1; if(s.freq==='monthly') s.day=1; if((s.freq==='biweekly'||s.freq==='once') && !s.date) s.date=today; renderSources(); }
           update();
         });
@@ -1739,6 +1744,8 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
       $(id).addEventListener('input',()=>{ S[k]=$(id).value; update(); });
     });
     ['pull','pull2'].forEach(id=>$(id).addEventListener('input',()=>{ S.pull=$(id).value; $(id==='pull'?'pull2':'pull').value=S.pull; update(); }));
+    // nach der Eingabe steht im Feld der Wert, mit dem gerechnet wird (z. B. -500 -> 0, 1e21 -> 1 Mrd.)
+    ['cur','goal','pull','pull2'].forEach(id=>$(id).addEventListener('change',()=>{ const el=$(id); if(el.value!=='' && Number(el.value)!==num(el.value)){ el.value=num(el.value); el.dispatchEvent(new Event('input')); } }));
     $('todayDone').addEventListener('change',()=>{ S.todayDone=$('todayDone').checked; update(); });
     document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{ S.mode=b.dataset.m; update(); });
   }
@@ -1785,8 +1792,8 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
   // ---------- Update ----------
   function daysBetween(a,b){ return Math.round((parse(b)-parse(a))/86400000); }
   function pullsTxt(bal){
-    const p = Number(S.pull)||0; if(p<=0) return '';
-    return _t(' · reicht für <b>')+nf.format(Math.floor(Math.max(0,bal)/p))+_t('</b> Züge');
+    const p = num(S.pull); if(p<=0) return '';
+    const k = Math.floor(Math.max(0,bal)/p); return _t(' · reicht für <b>')+nf.format(k)+'</b> '+_pulls(k);
   }
 
   // Solange der Rechner nicht zu sehen ist, wird nicht gerechnet (spart beim Start der Seite viel Zeit); nachgeholt wird beim Öffnen der Unterseite.
@@ -1807,11 +1814,11 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
     $('sWeek').textContent = nf.format(Math.round(perDay*7));
     $('sMonth').textContent = nf.format(Math.round(perDay*30));
 
-    const out = $('out'), cur = Number(S.cur)||0;
+    const out = $('out'), cur = num(S.cur);
     const MAX = 3650;
 
     if(S.mode==='goal'){
-      const goal = Number(S.goal)||0;
+      const goal = num(S.goal);
       const series = simulate(MAX);
       const hit = series.findIndex(p=>p.bal>=goal);
       if(hit===-1){
@@ -1833,7 +1840,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
       // milestones
       $('msCard').hidden = false;
       const rows = [];
-      const p = Number(S.pull)||0;
+      const p = num(S.pull);
       if(p>0){
         $('msTitle').textContent = _t('Wann reicht es für wie viele Züge?');
         const maxPulls = Math.floor(goal/p);
@@ -1885,7 +1892,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
     const n = daysBetween(sd, today);
     if(n > 0){
       const ser = simulate(n-1); // Stand am Ende von gestern
-      S.rolled = {from: sd, old: Number(S.cur)||0};
+      S.rolled = {from: sd, old: num(S.cur)};
       S.cur = ser[ser.length-1].bal; S.startDate = today; S.todayDone = false;
     }
     if(!S.target || S.target < today) S.target = iso(addDays(new Date(),30));
@@ -1894,7 +1901,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
     const el = $('rollNote');
     if(!S.rolled){ el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = _t('Automatisch hochgerechnet: am ')+fmtD(S.rolled.from)+_t(' hattest du ')+nf.format(S.rolled.old)+_t(' Diamanten, mit deinen Einnahmen sind es heute ca. ')+nf.format(Number(S.cur)||0)+_t('. Wenn das nicht stimmt, trag deinen echten Stand ein.<button id="rollOk" title="Hinweis ausblenden">OK</button>');
+    el.innerHTML = _t('Automatisch hochgerechnet: am ')+fmtD(S.rolled.from)+_t(' hattest du ')+nf.format(S.rolled.old)+_t(' Diamanten, mit deinen Einnahmen sind es heute ca. ')+nf.format(num(S.cur))+_t('. Wenn das nicht stimmt, trag deinen echten Stand ein.<button id="rollOk" title="Hinweis ausblenden">OK</button>');
     $('rollOk').onclick = ()=>{ S.rolled = null; save(); showRoll(); };
   }
 
@@ -1992,7 +1999,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
     $('cpInfo').innerHTML = info;
     // Ergebnis
     const g = GOALS.find(x=>x[0]===S.cp.goal)||GOALS[1];
-    const need = Math.max(0, g[2] - (Number(S.cp.tix)||0)) * PULL;
+    const need = Math.max(0, g[2] - num(S.cp.tix)) * PULL;
     const ser = simulate(3650); const hit = ser.findIndex(p=>p.bal>=need);
     const enough = hit<0 ? _t('in den nächsten 10 Jahren nicht') : hit===0 ? _t('<b>schon jetzt</b>') : _t('ab <b>')+df.format(ser[hit].d)+'</b>';
     const out = $('cpOut'); out.classList.remove('good','badt');
@@ -2015,7 +2022,8 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
   fillCp();
   $('cpSel').addEventListener('change', ()=>{ S.cp.id=Number($('cpSel').value); S.cp.auto=true; S.cp.date=''; update(); });
   $('cpGoal').addEventListener('change', ()=>{ S.cp.goal=$('cpGoal').value; update(); });
-  $('cpTix').addEventListener('input', ()=>{ S.cp.tix=Number($('cpTix').value)||0; update(); });
+  $('cpTix').addEventListener('input', ()=>{ S.cp.tix=num($('cpTix').value); update(); });
+  $('cpTix').addEventListener('change', ()=>{ if($('cpTix').value!=='') $('cpTix').value = S.cp.tix; });
   $('cpDate').addEventListener('input', ()=>{ S.cp.date=$('cpDate').value; S.cp.auto=false; update(); });
 
   bindInputs(); renderSources(); update(); showRoll(); renderBanners();
@@ -2291,9 +2299,10 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
     const copies = want;
     const cdf = []; let acc=0, mean=0; d.forEach((p,i)=>{acc+=p; cdf.push(acc); mean+=p*i;});
     const med = quantile(cdf,.5), p90 = quantile(cdf,.9), worst = cdf.length-1;
-    const tickets = Math.max(0, G.tk[kind]|0);
+    const tickets = Math.min(1e9, Math.max(0, Math.floor(Number(G.tk[kind])||0)));
     const DS = window.HFHDia && window.HFHDia.state();
-    const owned = G.dia===null || G.dia==='' ? (DS?Number(DS.cur)||0:0) : Math.max(0, Number(G.dia)||0);
+    const cap = v => { v = Number(v); return v !== v ? 0 : Math.min(1e9, Math.max(0, v)); };   // leer/negativ = 0, höchstens 1 Mrd.
+    const owned = cap(G.dia===null || G.dia==='' ? (DS?DS.cur:0) : G.dia);
     const freePulls = tickets + Math.floor(owned/PULL_COST);
     const diaFor = n => Math.max(0, n - tickets) * PULL_COST;
     const chanceNow = freePulls>=cdf.length ? 1 : (freePulls>0 ? cdf[freePulls] : 0);
@@ -2320,7 +2329,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
     if(window.HFHDia){
       const items = [[_t('im Schnitt'), diaFor(mean)], [_t('für 90 % Sicherheit'), diaFor(p90)], [_t('für die Garantie'), diaFor(worst)]].map(([t,need])=>{
         if(owned>=need) return '<b>'+t+_t('</b>: hast du schon');
-        const dt = window.HFHDia.dateFor(need - owned + (DS?Number(DS.cur)||0:0));
+        const dt = window.HFHDia.dateFor(need - owned + (DS?cap(DS.cur):0));
         return '<b>'+t+'</b>: '+(dt? df.format(dt) : _t('nicht in Sicht'));
       });
       when = _t('Mit deinen Einnahmen aus dem <a href="#diamanten" style="color:var(--accent)">Diamanten-Rechner</a> hast du genug ')+items.join(' · ')+'.';
