@@ -24579,20 +24579,20 @@ const store = {get(k, d) { try { const v = localStorage.getItem(LS + ':' + k); r
 
 // ---------------------------------------------------------------- texts of the new parts (the rest goes through the page's translator)
 const TX = {
-  de: {us: 'Dein Team', glbHint: 'Die Modelle aus deinen Ganzkörperbildern (TRELLIS, ohne das, was sie in der Hand halten), mit Skelett: Arme, Beine und Rücken bewegen sich bei jeder Aktion wie bei den gebauten Figuren. Ohne Haken spielen die gebauten Figuren.', opp: 'Gegner', countdown: 'Countdown', rally: n => `Rallye ${n}`, morale: n => `Teammoral ${n}`, awake: n => n == null ? 'Teammoralschub' : `Teammoralschub · noch ${n}`,
+  de: {us: 'Dein Team', glbHint: 'Die Modelle aus deinen Ganzkörperbildern (TRELLIS, ohne das, was sie in der Hand halten), mit Skelett: Arme, Beine und Rücken bewegen sich bei jeder Aktion wie bei den gebauten Figuren. Ohne Haken spielen die gebauten Figuren.', opp: 'Gegner', countdown: 'Countdown', rally: n => `Rallye ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · noch ${n}`,
     buffs: 'Buffs', menu: 'Menü', subs: 'Wechsel', log: 'Verlauf', logEmpty: 'Noch keine Aktion.', manual: 'Manuell', modeTip: 'Manuell → Auto x1 → Auto x1,2 → Manuell',
     toastManual: 'Manuell: du entscheidest selbst', toastAuto: v => `Auto-Spiel x${v}`,
     v: {serve: 'schlägt auf', receive: 'nimmt an', set: 'spielt zu', spike: 'greift an', dump: 'spielt einen Setter Dump', block: 'führt den Block an', save: 'rettet den Ball'},
     fol: a => `${a} springt mit`, fols: a => `${a} springen mit`, and: ' und ',
     o: {serve: 'Gegner schlägt auf', receive: 'Gegner nimmt an', set: 'Gegner spielt zu', spike: 'Gegner greift an', free: 'Gegner spielt einen freien Ball'},
     res: {kill: 'Blockpunkt!', touch: 'Block berührt, wir nehmen an', back: 'Übers Netz zurück, der Gegner greift wieder an', miss: 'Am Block vorbei', recBad: 'Annahme misslungen'},
-    pt: (a, b) => `Punkt für dich · ${a}:${b}`, ptx: (a, b) => `Punkt für den Gegner · ${a}:${b}`, sub: (a, b) => `Wechsel: ${a} kommt für ${b}`, awaken: 'Teammoralschub!',
-    awTeam: p => `Alle Teamwerte +${p} %`, crit: 'kritisch', noSkill: 'ohne Skill', banWin: 'PUNKT!', banLose: 'Punkt für den Gegner', banAwake: 'TEAMMORALSCHUB',
+    pt: (a, b) => `Punkt für dich · ${a}:${b}`, ptx: (a, b) => `Punkt für den Gegner · ${a}:${b}`, sub: (a, b) => `Wechsel: ${a} kommt für ${b}`, awaken: 'Team Morale Awakening!',
+    awTeam: p => `Alle Teamwerte +${p} %`, crit: 'kritisch', noSkill: 'ohne Skill', banWin: 'PUNKT!', banLose: 'Punkt für den Gegner', banAwake: 'TEAM MORALE AWAKENING',
     ask: {serve: 'Aufschlag', attack: 'Angreifer wählen', block: 'Blocker wählen'}, exp: 'erwartet',
     sdir: {left: 'Links', center: 'Mitte', right: 'Rechts'}, sTime: 'Timing', sHint: 'Tippe auf Aufschlag, wenn der Ball über PERFECT läuft (× 1,2). Auf BAD daneben × 0,8, auf NORMAL × 1. Leertaste geht auch.', casting: 'Casting', castUlt: 'Casting Ultimate',
     menuT: 'Pause', resume: 'Weiterspielen', restart: 'Neu starten', result: 'Zwischenstand', settings: 'Einstellungen', leave: 'Verlassen',
     confT: 'Bestätigung', confTxt: 'Wenn du das Match verlässt, verfallen alle Belohnungen. Willst du das Match verlassen oder neu starten?', restartB: 'Neu starten', exitB: 'Match verlassen', leaveB: 'Match verlassen', close: 'Schließen',
-    end: 'Match beendet', stopped: 'Zwischenstand', score: 'CC-Score', points: 'Punkte', rallies: 'Rallyes', best: 'Stärkste Aktion', moraleTot: n => `Teammoral gesamt · ${n}× Teammoralschub`,
+    end: 'Match beendet', stopped: 'Zwischenstand', score: 'CC-Score', points: 'Punkte', rallies: 'Rallyes', best: 'Stärkste Aktion', moraleTot: n => `Team Morale gesamt · ${n} Awakenings`,
     avgH: 'Ø-Wert pro Aktion', avgHint: 'Durchschnitt aller Aktionen dieser Art im ganzen Match, darunter der höchste (▲) und der niedrigste Wert (▼) und wie oft. Spieler antippen zeigt die Skills.',
     player: 'Spieler', share: 'Anteil', again: 'Nochmal', back: 'Zur Aufstellung',
     cols: {serve: 'Aufschlag', receive: 'Annahme', set: 'Zuspiel', spike: 'Angriff', dump: 'Dump', block: 'Block', save: 'Save'},
@@ -24676,10 +24676,9 @@ const TX = {
     rotate: 'Gire o celular para ver a quadra maior.', stamina: 'Stamina', instant: 'Instantâneo', step: 'Passo a passo', next: 'Próxima ação', nextTip: 'Próxima ação (Espaço ou →)'}
 };
 const tx = () => TX[HFH.LANG] || TX.en;
-// German display words of the match view as in the Wiki (wiki/lib/tr-game.js, 10.12.2026); the other languages keep the game's English terms
-const VER_DE = {'After-School': 'Nach der Schule', 'Blazing Beach': 'Feuriger Strand', 'Cleanup': 'Aufräumen', 'Fireworks Festival': 'Feuerwerksfestival', 'Practice': 'Training', 'School Festival': 'Schulfest', 'School Flag': 'Schulfahne', 'Sports Festival': 'Sportfestival', 'Term-End': 'Schuljahresende', 'Winter Break': 'Winterferien', 'Winter Sports': 'Wintersport'};
-const verName = n => HFH.LANG === 'de' ? String(n).replace(/\(([^)]+)\)/, (m, v) => '(' + (VER_DE[v] || v) + ')') : String(n);
-const moraleW = () => HFH.LANG === 'de' ? 'Teammoral' : 'Team Morale', awakeW = () => HFH.LANG === 'de' ? 'Teammoralschub' : 'Team Morale Awakening';
+// Game terms stay English in every language (decision 11.12.2026); verName/moraleW/awakeW kept as hooks
+const verName = n => String(n);
+const moraleW = () => 'Team Morale', awakeW = () => 'Team Morale Awakening';
 const num1 = v => (+v).toLocaleString(LOC(), {maximumFractionDigits: 2});
 const tcase0 = t => String(t || '').toLowerCase().replace(/(^|[\s:\-(/])([a-z])/g, (m, a, b) => a + b.toUpperCase());
 
