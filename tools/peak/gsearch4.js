@@ -246,7 +246,7 @@ if (!isMainThread) {
       }
       if (!any) { log(`sweep ${sweep}: nothing better, done`); break; }
     }
-    // 21.11.2026 (Emre): only bench players with a use stay. A pure bench player goes when not one match changes without him (same seeds).
+    // 21.11.2026 (Emder): only bench players with a use stay. A pure bench player goes when not one match changes without him (same seeds).
     { const ins = subIn(cur), b0 = await evalTeam(cur, P1 * 2, 1000);
       for (const b of cur.bench.filter(p => !ins.has(p.id))) { const q = clone(cur); q.bench = q.bench.filter(p => p.id !== b.id); const r = await evalTeam(q, P1 * 2, 1000);
         if (r.win === b0.win && r.mg === b0.mg) { cur = q; log('bench: ' + nm(b.id) + ' does nothing, removed'); } } }
