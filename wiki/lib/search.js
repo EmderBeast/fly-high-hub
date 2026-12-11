@@ -25,37 +25,40 @@
     const R = window.HFH_RAW || {};
     const chars = R.characters || [];
     const byId = {}; chars.forEach((c) => { byId[c.id] = c; });
+    // Titel in der Sprache der Seite (wie in den Artikeln); gesucht wird im englischen UND im übersetzten Text
+    const U = (window.HFHB && window.HFHB._) || {}, G = (x) => (x && U.gt ? U.gt(x) : x || ""), CN = (c) => (U.cName ? U.cName(c) : nm(c.name));
+    const GD = (d) => G(d).replace(/\{\d+\}/g, "");
     for (const c of chars) {
-      const skills = Object.values(c.skills || {}).map((s) => s.name).join(" ");
-      out.push({ g: "pl", id: c.id, title: nm(c.name), sub: [c.rarity, c.pos, c.school].filter(Boolean).join(" · "),
-        img: "img/head/" + c.id + ".webp", key: norm(c.name + " " + nm(c.name)), extra: norm([c.rarity, c.pos, c.school, (c.specialty || []).join(" "), skills].join(" ")),
+      const skills = Object.values(c.skills || {}).map((s) => s.name + " " + G(s.name)).join(" ");
+      out.push({ g: "pl", id: c.id, title: CN(c), sub: [c.rarity, c.pos, c.school].filter(Boolean).join(" · "),
+        img: "img/head/" + c.id + ".webp", key: norm(c.name + " " + nm(c.name) + " " + CN(c)), extra: norm([c.rarity, c.pos, c.school, (c.specialty || []).join(" "), skills].join(" ")),
         go: () => openPlayer(c.id) });
       Object.entries(c.skills || {}).forEach(([k, s]) => {
         if (!s || !s.name) return;
-        out.push({ g: "sk", id: c.id + k, title: s.name, sub: nm(c.name) + " · " + (/^S\d$/.test(k) ? "Skill " + k.slice(1) : k), img: "img/head/" + c.id + ".webp",
-          key: norm(s.name), extra: norm((s.tags || []).join(" ") + " " + (s.desc || "").replace(/\{\d+\}/g, "")), go: () => openPlayer(c.id, k) });
+        out.push({ g: "sk", id: c.id + k, title: G(s.name), sub: CN(c) + " · " + (/^S\d$/.test(k) ? "Skill " + k.slice(1) : k), img: "img/head/" + c.id + ".webp",
+          key: norm(s.name + " " + G(s.name)), extra: norm((s.tags || []).join(" ") + " " + (s.desc || "").replace(/\{\d+\}/g, "") + " " + GD(s.desc)), go: () => openPlayer(c.id, k) });
       });
     }
     for (const m of R.memories || []) {
-      out.push({ g: "mem", id: m.id, title: m.name, sub: [m.rarity, m.pos].filter(Boolean).join(" · "), img: "img/mem/" + m.id + ".webp",
-        key: norm(m.name), extra: norm((m.desc || "").replace(/\{\d+\}/g, "")), go: () => openMem(m.id) });
+      out.push({ g: "mem", id: m.id, title: G(m.name), sub: [m.rarity, m.pos].filter(Boolean).join(" · "), img: "img/mem/" + m.id + ".webp",
+        key: norm(m.name + " " + G(m.name)), extra: norm((m.desc || "").replace(/\{\d+\}/g, "") + " " + GD(m.desc)), go: () => openMem(m.id) });
     }
     for (const c of R.coaches || []) {
-      out.push({ g: "co", id: c.id, title: c.name, sub: c.school || "", img: "img/coach/" + c.id + ".webp",
-        key: norm(c.name), extra: norm((c.school || "") + " " + (c.desc || "").replace(/\{\d+\}/g, "")), go: () => openCoach(c.id) });
+      out.push({ g: "co", id: c.id, title: G(c.name), sub: c.school || "", img: "img/coach/" + c.id + ".webp",
+        key: norm(c.name + " " + G(c.name)), extra: norm((c.school || "") + " " + (c.desc || "").replace(/\{\d+\}/g, "") + " " + GD(c.desc)), go: () => openCoach(c.id) });
     }
     for (const b of (R.collections || [])) {
       const n = typeof b.name === "object" ? (b.name[lang()] || b.name.en || Object.values(b.name)[0]) : b.name;
       const ids = Object.keys(b.chars || {}).map(Number);
-      const who = ids.map((i) => byId[i] && nm(byId[i].name)).filter(Boolean);
+      const who = ids.map((i) => byId[i] && CN(byId[i])).filter(Boolean);
       if (!n) continue;
       out.push({ g: "col", id: b.id, title: n, sub: who.join(", "), img: ids[0] ? "img/head/" + ids[0] + ".webp" : "",
         key: norm(typeof b.name === "object" ? Object.values(b.name).join(" ") : n), extra: norm(who.join(" ")), go: () => goTab("collection-" + b.id) });
     }
     for (const b of (R.bonds || [])) {
-      const ids = b.chars || [], who = ids.map((i) => byId[i] && nm(byId[i].name)).filter(Boolean);
-      out.push({ g: "col", id: "b" + b.id, title: b.name, sub: who.join(", "), img: ids[0] ? "img/head/" + ids[0] + ".webp" : "",
-        key: norm(b.name), extra: norm(who.join(" ") + " " + (b.desc || "").replace(/\{\d+\}/g, "")), go: () => goTab("bond-" + b.id) });
+      const ids = b.chars || [], who = ids.map((i) => byId[i] && CN(byId[i])).filter(Boolean);
+      out.push({ g: "col", id: "b" + b.id, title: G(b.name), sub: who.join(", "), img: ids[0] ? "img/head/" + ids[0] + ".webp" : "",
+        key: norm(b.name + " " + G(b.name)), extra: norm(who.join(" ") + " " + (b.desc || "").replace(/\{\d+\}/g, "") + " " + GD(b.desc)), go: () => goTab("bond-" + b.id) });
     }
     for (const sc of [...new Set(chars.map((c) => c.school).filter(Boolean))]) {
       out.push({ g: "page", id: "sc" + sc, title: sc, sub: "", img: "", key: norm(sc), extra: "", go: () => goTab("school-" + sc.toLowerCase().replace(/[^a-z0-9]+/g, "-")) });

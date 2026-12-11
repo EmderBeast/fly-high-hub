@@ -6,7 +6,7 @@
   "use strict";
   const H = window.HFH;
   H.loadData(window.HFH_RAW);
-  const D = H.DATA, GTR = window.HFH_GTR || {};
+  const D = H.DATA; let GTR = window.HFH_GTR || {}; // bei Englisch wird lib/tr-game.js erst beim Sprachwechsel geladen (siehe HFHB.gtr)
   const L = () => { try { return S.lang || "de"; } catch (e) { return "de"; } };
   const LOC = () => ({ de: "de-DE", en: "en-US", es: "es-ES", fr: "fr-FR", pt: "pt-BR" })[L()] || "en-US";
   const nf = (n) => Math.round(n).toLocaleString(LOC());
@@ -263,7 +263,7 @@
   /* ================================================================ Spieler */
   const FP = store.get("fPlayers", { pos: [], rar: [], spec: [], school: [], tag: "", q: "" });
   function renderPlayers() {
-    const root = $("#tab-players"); if (!root) return;
+    const root = $("#tab-players"); if (!root) return; if (later(root, renderPlayers)) return;
     const t = u(), list = CHARS.filter((c) => matchChar(c, FP));
     root.innerHTML = `<div class="panel filters">` +
       chipRow(t.pos, "pos", POS, FP.pos, posN) + chipRow(t.rar, "rar", RAR, FP.rar) + chipRow(t.spec, "spec", SPEC, FP.spec, specN) + chipRow(t.school, "school", SCHOOLS, FP.school) +
@@ -345,7 +345,7 @@
   // Memory-Karte wie im HFH-Builder: Rahmen in der Farbe der Seltenheit, Positions-Symbol und Name unten im Balken
   function memCard(m, attr) { const n = esc(gt(m.name)); return `<button type="button" class="mcard2 r-${m.rarity}" ${attr} title="${n}"><img class="mc-bg" src="${ui("membg_" + (["SP", "UR", "SSR", "SR", "R"].includes(m.rarity) ? m.rarity.toLowerCase() : "blank"))}" alt="${m.rarity}" draggable="false"><img class="mc-img" src="${img.mem(m.id)}" alt="" loading="lazy" draggable="false">${m.pos ? `<img class="mc-pos" src="${ui("mempos_" + m.pos.toLowerCase())}" alt="${m.pos}" title="${esc(posN(m.pos))}" draggable="false">` : ""}<span class="mc-name"><span>${n}</span></span></button>`; }
   function renderMemories() {
-    const root = $("#tab-memories"); if (!root) return;
+    const root = $("#tab-memories"); if (!root) return; if (later(root, renderMemories)) return;
     const t = u(), list = MEMS.filter((m) => matchMem(m, FM));
     root.innerHTML = `<div class="panel filters">${chipRow(t.pos, "pos", POS, FM.pos, posN)}${chipRow(t.rar, "rar", ["SP", "UR", "SSR", "SR", "R"], FM.rar)}
       <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(FM.q)}" placeholder="${t.search}"><button type="button" class="btn small" data-reset>${t.reset}</button><span class="count">${t.shown(list.length, MEMS.length)}</span></div></div>
@@ -374,7 +374,7 @@
   /* ================================================================ Coaches */
   const paText = (pa) => { const v = pa.max; return esc(gt(pa.txt)).replace(/\{(\d)\}/g, (_, i) => "<b>" + (v[+i] != null ? v[+i] : "?") + "</b>"); };
   function renderCoaches() {
-    const root = $("#tab-coaches"); if (!root) return;
+    const root = $("#tab-coaches"); if (!root) return; if (later(root, renderCoaches)) return;
     const t = u();
     root.innerHTML = `<div class="grid-co">${D.coaches.map((c) => `<button type="button" class="ccard" data-coach="${c.id}"><img src="${img.coach(c.id)}" alt="" loading="lazy"><div class="nm">${esc(gt(c.name))}<small>${esc(c.school)}</small></div></button>`).join("")}</div>` +
       ["r", "o", "p", "b"].map((tr) => `<h3 class="sec">${t.pa}: ${t.paT[tr]}</h3><div class="pa-grid">${H.COACH_PA.filter((p) => p.t === tr).map((p) => `<div class="pa pa-${tr}">${paText(p)}</div>`).join("")}</div>`).join("");
@@ -440,7 +440,7 @@
   }
   const FB = store.get("fBank", { pos: [], rar: [], spec: [], school: [], tag: "", q: "" });
   function renderTB() {
-    const root = $("#tab-teambuilder"); if (!root) return;
+    const root = $("#tab-teambuilder"); if (!root) return; if (later(root, renderTB)) return;
     const t = u(), tm = team(), used = usedIds(tm), list = CHARS.filter((c) => matchChar(c, FB));
     const court = onCourt(tm), deps = deployed(tm), depIds = new Set(deps.map((p) => p.id));
     const cnt = (sp) => court.filter((p) => (charBy(p.id) || { specialty: [] }).specialty.includes(sp)).length;
@@ -672,7 +672,7 @@
   const saveTL = () => store.set("tier", TL);
   function tlCard(c) { return headCard(c, `data-tc="${c.id}" draggable="true"`, "").replace('class="hc2"', 'class="hc2' + (tlSel === c.id ? " sel" : "") + '"'); }
   function renderTL() {
-    const root = $("#tab-tierlist"); if (!root) return;
+    const root = $("#tab-tierlist"); if (!root) return; if (later(root, renderTL)) return;
     const t = u(), placed = new Set(TL.rows.flatMap((r) => r.items));
     const pool = CHARS.filter((c) => !placed.has(c.id) && (!FT.pos.length || FT.pos.includes(c.pos)) && (!FT.rar.length || FT.rar.includes(c.rarity)));
     root.innerHTML = `<p class="hint2">${t.tlHint}</p><div class="tl">${TL.rows.map((r, i) => `<div class="tl-row" data-row="${r.id}"><div class="tl-lab" style="--tc:${esc(r.color)}">${esc(r.name)}</div>
@@ -733,6 +733,8 @@
     g.fillStyle = "#9fd3dc"; g.font = "600 14px sans-serif"; g.textAlign = "right"; g.fillText("HFH Wiki · Tier List", W - 10, Hh - 16);
     const blob = await new Promise((res) => cv.toBlob(res, "image/png"));
     let DLc = null; try { DLc = await window.claude?.use?.("downloads"); } catch (e) { DLc = null; }
+    // Normale Webseite (nicht in Claude eingebettet): gewöhnlicher Browser-Download statt der Meldung "geht hier nicht"
+    if (!DLc && blob && !window.claude) { const a = document.createElement("a"), url = URL.createObjectURL(blob); a.href = url; a.download = "HFH_Tier_List.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); msg.textContent = t.tlSaved; return; }
     if (!DLc || !blob) { msg.textContent = t.tlNoDl; return; }
     try { await DLc.save({ filename: "HFH_Tier_List.png", data: new Uint8Array(await blob.arrayBuffer()) }); msg.textContent = t.tlSaved; } catch (e) { msg.textContent = e && e.code === "declined" ? "" : t.tlNoDl; }
   }
@@ -748,6 +750,10 @@
     set("secTeam", t.team); set("tabTB", t.tb); set("tabPl", t.pl); set("tabMem", t.mem); set("tabCo", t.co); set("tabTL", t.tl); set("advLbl", t.adv);
     const sel = document.querySelector('.tab[aria-selected="true"]'); if (sel) { set("pageTitle", sel.textContent); document.title = sel.textContent + " · HFH Wiki"; }
   }
+  // Unterseiten, die gerade nicht zu sehen sind, werden erst beim Öffnen aufgebaut (spart beim Start Zeit und Bilder).
+  const laterQ = new Map();
+  function later(root, fn) { if (root.hidden) { laterQ.set(root, fn); return true; } laterQ.delete(root); return false; }
+  addEventListener("hashchange", () => { for (const [root, fn] of [...laterQ]) if (!root.hidden) fn(); });
   function renderAll() { labels(); renderPlayers(); renderMemories(); renderCoaches(); renderTB(); renderTL(); if (modalRender && !modal.hidden) modalRender($(".mb", modal)); if (window.HFHW) window.HFHW.render(); }
   // Erweiterter Modus
   const sw = document.getElementById("advSw");
@@ -782,7 +788,7 @@
 
   // Wiki: Einträge öffnen als eigene Artikelseite (#player-ID usw.), Hilfsfunktionen für lib/wiki.js
   const goArt = (k, id) => { location.hash = k + "-" + id; };
-  window.HFHB = { relang: renderAll, openPlayer: (id) => goArt("player", id), openMem: (id) => goArt("memory", id), openCoach: (id) => goArt("coach", id),
+  window.HFHB = { relang: renderAll, gtr: () => { GTR = window.HFH_GTR || {}; renderAll(); }, openPlayer: (id) => goArt("player", id), openMem: (id) => goArt("memory", id), openCoach: (id) => goArt("coach", id),
     playerModal, memModal, coachModal,
     _: { H, D, L, LOC, nf, esc, u, gt, cName, nameParts, fill, maxLv, img, ui, orb, posIc, specIc, headCard, posN, stN, specN, charBy, CHARS, MEMS, radar, paText, POS, RAR, SPEC, SCHOOLS, store } };
 })();
