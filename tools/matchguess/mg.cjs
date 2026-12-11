@@ -9,7 +9,7 @@ const NAMES = {1: 'Karasuno', 2: 'Aoba Johsai', 3: 'Nekoma', 4: 'Date Kogyo', 5:
 // lineup specialty per school as in the Club Contest (Emder 10.12.: "specialties are the same as in CC"):
 // Aoba Johsai Receive and Johzenji Power from CC videos, Nekoma Receive and Fukurodani Power from the Match Guess team info,
 // Date Kogyo Block, Shiratorizawa Power, Inarizaki Quick as their most common tag, Karasuno Quick as in the hub's CC sim (assumption)
-const SPEC = {1: 'quick', 2: 'receive', 3: 'receive', 4: 'block', 5: 'power', 6: 'power', 7: 'power', 8: 'quick'};
+const SPEC = {1: 'quick', 2: 'power', 3: 'receive', 4: 'block', 5: 'power', 6: 'power', 7: 'power', 8: 'quick'};
 // stat multiplier of each school variant = stage 1411xx-1418xx *Ratio (all seven equal), matches the real Match Guess
 // attributes in the relay capture 10.12.2026 (141503 x1.850, 141405 x1.980, 141605 x1.879, 141303 x2.018)
 const RATIO = {"1": [19021, 19023, 19019, 18498, 17995], "2": [21454, 21454, 20801, 19685, 19685], "3": [20805, 19699, 20174, 19131, 19131], "4": [21270, 20392, 19795, 19795, 19795], "5": [18497, 18497, 18497, 18116, 18116], "6": [18786, 18786, 18786, 18786, 18786], "7": [22423, 22423, 22423, 22423, 22423], "8": [19073, 17715, 17718, 17715, 17707]};
