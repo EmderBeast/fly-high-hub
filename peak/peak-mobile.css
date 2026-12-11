@@ -52,6 +52,8 @@ body.pk-compact .pk-row.open > .pk-ln .pk-tags { display: none; }
   .pk-bnav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .pk-bnav button[aria-current="page"] { color: #fff; background: rgba(77, 200, 230, .16); }
   body { padding-bottom: 62px; }
+  /* 10.12.2026: messages sit above the bar, not on it */
+  .toast, .toast[popover] { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
 }
 .pk-stand { margin: -4px 0 10px; font-size: 12px; color: #8fb0c0; }
 
