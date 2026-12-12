@@ -28,7 +28,7 @@
       court: "Spielfeld", libero: "Libero", bench: "Bank", coach: "Coach", pickCoach: "Coach wählen", noCoach: "Kein Coach", bank: "Spielerbank",
       tapHint: "Tippe ein Feld an und dann einen Spieler – oder zieh Spieler direkt aufs Feld.", specCount: "Spezialitäten auf dem Feld", schoolB: "Schul-Bonus", schoolNone: "Ab 4 Spielern derselben Schule auf dem Feld gibt es einen Bonus.",
       active: "aktiv", inactive: "fehlt noch", teams: "Team", newTeam: "Neu", rename: "Umbenennen", del: "Löschen", teamName: (n) => `Team ${n}`,
-      share: "Teilen", copyCode: "Code kopieren", loadCode: "Code laden", copied: "Kopiert ✓", loaded: "Team geladen ✓", bad: "Code nicht lesbar", clear: "Leeren",
+      share: "Teilen", copyCode: "Code kopieren", loadCode: "Code laden", copied: "Kopiert ✓", loaded: "Team geladen ✓", bad: "Code nicht lesbar", clear: "Leeren", shot: "📷 Team herunterladen", shotWait: "Bild wird erstellt …", shotOk: "Bild gespeichert ✓", shotBad: "Bild konnte nicht erstellt werden.",
       rating: "Team-Wertung", ratingOn: "Team-Wertung anzeigen", starters: "Spieler (Feld + Libero)", coachR: "Coach", cheer: "Cheer-Bonus", sum: "Gesamt",
       ratingNote: "Wie im CC-Simulator: Startspieler + Libero + Coach + Cheer-Bonus. Bank, Einsatz-Bonds und Schul-Bonus zählen nicht.",
       acc: "Account-Werte", collLv: "Sammlungs-Bonds (Stufe 0–5)", gallery: "Galerie-Wert (0–10000)", training: "Training zählt", cheerRb: "Cheer-Bonus (Wertung)",
@@ -47,7 +47,7 @@
       court: "Court", libero: "Libero", bench: "Bench", coach: "Coach", pickCoach: "Pick a coach", noCoach: "No coach", bank: "Player bank",
       tapHint: "Tap a slot, then a player – or drag players straight onto the court.", specCount: "Specialties on court", schoolB: "School bonus", schoolNone: "4 or more players from the same school on court give a bonus.",
       active: "active", inactive: "missing", teams: "Team", newTeam: "New", rename: "Rename", del: "Delete", teamName: (n) => `Team ${n}`,
-      share: "Share", copyCode: "Copy code", loadCode: "Load code", copied: "Copied ✓", loaded: "Team loaded ✓", bad: "Code not readable", clear: "Clear",
+      share: "Share", copyCode: "Copy code", loadCode: "Load code", copied: "Copied ✓", loaded: "Team loaded ✓", bad: "Code not readable", clear: "Clear", shot: "📷 Download team", shotWait: "Making image …", shotOk: "Image saved ✓", shotBad: "Could not make the image.",
       rating: "Team rating", ratingOn: "Show team rating", starters: "Players (court + libero)", coachR: "Coach", cheer: "Cheer bonus", sum: "Total",
       ratingNote: "As in the CC Simulator: starters + libero + coach + cheer bonus. Bench, deployment bonds and school bonus don't count.",
       acc: "Account values", collLv: "Collection bonds (level 0–5)", gallery: "Gallery value (0–10000)", training: "Training counts", cheerRb: "Cheer bonus (rating)",
@@ -66,7 +66,7 @@
       court: "Cancha", libero: "Líbero", bench: "Banco", coach: "Entrenador", pickCoach: "Elegir entrenador", noCoach: "Sin entrenador", bank: "Banco de jugadores",
       tapHint: "Toca una posición y luego un jugador, o arrastra jugadores a la cancha.", specCount: "Especialidades en la cancha", schoolB: "Bonus de escuela", schoolNone: "Con 4 o más jugadores de la misma escuela en la cancha hay un bonus.",
       active: "activo", inactive: "falta", teams: "Equipo", newTeam: "Nuevo", rename: "Renombrar", del: "Borrar", teamName: (n) => `Equipo ${n}`,
-      share: "Compartir", copyCode: "Copiar código", loadCode: "Cargar código", copied: "Copiado ✓", loaded: "Equipo cargado ✓", bad: "Código no válido", clear: "Vaciar",
+      share: "Compartir", copyCode: "Copiar código", loadCode: "Cargar código", copied: "Copiado ✓", loaded: "Equipo cargado ✓", bad: "Código no válido", clear: "Vaciar", shot: "📷 Descargar equipo", shotWait: "Creando imagen …", shotOk: "Imagen guardada ✓", shotBad: "No se pudo crear la imagen.",
       rating: "Clasificación del equipo", ratingOn: "Mostrar clasificación", starters: "Jugadores (cancha + líbero)", coachR: "Entrenador", cheer: "Bonus de hinchas", sum: "Total",
       ratingNote: "Como en el CC Simulator: titulares + líbero + entrenador + bonus de hinchas. El banco, los vínculos de alineación y el bonus de escuela no cuentan.",
       acc: "Valores de cuenta", collLv: "Vínculos de colección (nivel 0–5)", gallery: "Valor de galería (0–10000)", training: "Contar entrenamiento", cheerRb: "Bonus de hinchas (clasif.)",
@@ -85,7 +85,7 @@
       court: "Terrain", libero: "Libéro", bench: "Banc", coach: "Entraîneur", pickCoach: "Choisir un entraîneur", noCoach: "Aucun entraîneur", bank: "Réserve de joueurs",
       tapHint: "Touche une place, puis un joueur – ou fais glisser les joueurs sur le terrain.", specCount: "Spécialités sur le terrain", schoolB: "Bonus d'école", schoolNone: "4 joueurs ou plus de la même école sur le terrain donnent un bonus.",
       active: "actif", inactive: "manquant", teams: "Équipe", newTeam: "Nouvelle", rename: "Renommer", del: "Supprimer", teamName: (n) => `Équipe ${n}`,
-      share: "Partager", copyCode: "Copier le code", loadCode: "Charger un code", copied: "Copié ✓", loaded: "Équipe chargée ✓", bad: "Code illisible", clear: "Vider",
+      share: "Partager", copyCode: "Copier le code", loadCode: "Charger un code", copied: "Copié ✓", loaded: "Équipe chargée ✓", bad: "Code illisible", clear: "Vider", shot: "📷 Télécharger l'équipe", shotWait: "Création de l'image …", shotOk: "Image enregistrée ✓", shotBad: "Impossible de créer l'image.",
       rating: "Note d'équipe", ratingOn: "Afficher la note", starters: "Joueurs (terrain + libéro)", coachR: "Entraîneur", cheer: "Bonus de supporters", sum: "Total",
       ratingNote: "Comme dans le CC Simulator : titulaires + libéro + entraîneur + bonus de supporters. Le banc, les liaisons de composition et le bonus d'école ne comptent pas.",
       acc: "Valeurs du compte", collLv: "Liaisons de collection (niveau 0–5)", gallery: "Valeur de galerie (0–10000)", training: "Compter l'entraînement", cheerRb: "Bonus de supporters (note)",
@@ -104,7 +104,7 @@
       court: "Quadra", libero: "Líbero", bench: "Banco", coach: "Treinador", pickCoach: "Escolher treinador", noCoach: "Sem treinador", bank: "Banco de jogadores",
       tapHint: "Toque numa posição e depois num jogador – ou arraste os jogadores para a quadra.", specCount: "Especialidades na quadra", schoolB: "Bônus de colégio", schoolNone: "4 ou mais jogadores do mesmo colégio na quadra dão um bônus.",
       active: "ativo", inactive: "falta", teams: "Time", newTeam: "Novo", rename: "Renomear", del: "Excluir", teamName: (n) => `Time ${n}`,
-      share: "Compartilhar", copyCode: "Copiar código", loadCode: "Carregar código", copied: "Copiado ✓", loaded: "Time carregado ✓", bad: "Código ilegível", clear: "Limpar",
+      share: "Compartilhar", copyCode: "Copiar código", loadCode: "Carregar código", copied: "Copiado ✓", loaded: "Time carregado ✓", bad: "Código ilegível", clear: "Limpar", shot: "📷 Baixar time", shotWait: "Criando imagem …", shotOk: "Imagem salva ✓", shotBad: "Não foi possível criar a imagem.",
       rating: "Avaliação do time", ratingOn: "Mostrar avaliação", starters: "Jogadores (quadra + líbero)", coachR: "Treinador", cheer: "Bônus de torcida", sum: "Total",
       ratingNote: "Como no CC Simulator: titulares + líbero + treinador + bônus de torcida. Banco, vínculos de escalação e bônus de colégio não contam.",
       acc: "Valores da conta", collLv: "Vínculos de coleção (nível 0–5)", gallery: "Valor da galeria (0–10000)", training: "Contar treino", cheerRb: "Bônus de torcida (avaliação)",
@@ -453,7 +453,7 @@
     const ORDER_DOM = ["L", "2", "3", "4", "1", "6", "5"];   // wie im Builder: unten Libero 2 3 4, oben 1 6 5
     root.innerHTML = `<div class="tb2"><div class="tb2-main">
       <div class="tb-top"><span class="lbl">${t.teams}</span><select data-tsel>${TB.list.map((x, i) => `<option value="${i}"${i === TB.cur ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
-        <button type="button" class="btn small" data-tnew>${t.newTeam}</button><button type="button" class="btn small" data-tren>${t.rename}</button><button type="button" class="btn small" data-tclr>${t.clear}</button><button type="button" class="btn small" data-tdel>${t.del}</button></div>
+        <button type="button" class="btn small" data-tnew>${t.newTeam}</button><button type="button" class="btn small" data-tren>${t.rename}</button><button type="button" class="btn small" data-tclr>${t.clear}</button><button type="button" class="btn small" data-tdel>${t.del}</button><button type="button" class="btn small primary" data-tshot>${t.shot}</button><span class="msg" data-shotmsg></span></div>
       ${R ? `<div class="panel adv-only blk" style="margin-bottom:12px"><h3 class="sec" style="margin-top:0">${t.rating}</h3><div class="rating-box">
           <div class="rt-tile hero"><div class="k">${t.sum}</div><div class="v">${nf(R.total)}</div></div>
           <div class="rt-tile"><div class="k">${t.starters}</div><div class="v">${nf(R.sp)}</div></div>
@@ -632,6 +632,7 @@
       if (e.target.closest("[data-tnew]")) { TB.list.push(blankTeam(TB.list.length + 1)); TB.cur = TB.list.length - 1; saveTB(); renderTB(); return; }
       if (e.target.closest("[data-tren]")) { const tm = team(); const inp = document.createElement("input"); inp.value = tm.name; const sel = $("[data-tsel]", root); sel.replaceWith(inp); inp.className = "fsearch"; inp.style.flex = "0 1 200px"; inp.focus(); inp.select(); const fin = () => { tm.name = inp.value.trim() || tm.name; saveTB(); renderTB(); }; inp.addEventListener("blur", fin); inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") inp.blur(); }); return; }
       if (e.target.closest("[data-tclr]")) { const tm = team(); Object.assign(tm, blankTeam(1), { name: tm.name }); saveTB(); renderTB(); return; }
+      if (e.target.closest("[data-tshot]")) { teamShot(); return; }
       if (e.target.closest("[data-tdel]")) { TB.list.splice(TB.cur, 1); if (!TB.list.length) TB.list.push(blankTeam(1)); TB.cur = Math.max(0, TB.cur - 1); saveTB(); renderTB(); return; }
       if (e.target.closest("[data-copy]")) { const v = $("[data-code]", root).value, msg = $("[data-msg]", root); try { navigator.clipboard.writeText(v).then(() => { msg.textContent = t.copied; }, () => { $("[data-code]", root).select(); }); } catch (er) { $("[data-code]", root).select(); } return; }
       if (e.target.closest("[data-load]")) { const msg = $("[data-msg]", root); try { const tm = decodeTeam($("[data-codein]", root).value); TB.list.push(tm); TB.cur = TB.list.length - 1; saveTB(); renderTB(); $("[data-msg]", root).textContent = t.loaded; } catch (er) { msg.textContent = t.bad; } }
@@ -715,6 +716,42 @@
     root.addEventListener("dragend", () => { dragId = null; $$("[data-drop].drop", root).forEach((x) => x.classList.remove("drop")); });
   }
   // Tier List als Bild (Canvas) und über die Download-Fähigkeit speichern
+  // PNG speichern: normale Seite = Browser-Download, in Claude eingebettet = downloads-Fähigkeit
+  async function saveBlob(blob, filename) {
+    let DLc = null; try { DLc = await window.claude?.use?.("downloads"); } catch (e) { DLc = null; }
+    if (!DLc && blob && !window.claude) { const a = document.createElement("a"), url = URL.createObjectURL(blob); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); return true; }
+    if (!DLc || !blob) return false;
+    try { await DLc.save({ filename, data: new Uint8Array(await blob.arrayBuffer()) }); return true; } catch (e) { if (e && e.code === "declined") return null; return false; }
+  }
+  let h2iP = null;
+  const h2i = () => h2iP || (h2iP = window.htmlToImage ? Promise.resolve(window.htmlToImage) : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "lib/html-to-image.js"; s.onload = () => res(window.htmlToImage); s.onerror = () => { h2iP = null; rej(new Error("h2i")); }; document.head.appendChild(s); }));
+  // "Team herunterladen" (12.12.2026): Aufstellung als Bild wie ein Screenshot – Spielfeld mit Feld + Libero + Coach, ohne Bank (Subs nur im CC-Sim)
+  function shotName(tm) { const d = new Date(), z = (n) => String(n).padStart(2, "0"); return "HFH_Team_" + (String(tm.name || "Team").normalize("NFKD").replace(/[^\w\-]+/g, "_").replace(/^_+|_+$/g, "") || "Team") + "_" + d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + ".png"; }
+  async function teamShot() {
+    const root = $("#tab-teambuilder"), t = u(), tm = team(), msg = $("[data-shotmsg]", root), btn = $("[data-tshot]", root);
+    const court = $(".court2", root); if (!court) return;
+    if (msg) msg.textContent = t.shotWait; if (btn) btn.disabled = true;
+    const W = 1280, box = document.createElement("div");
+    box.className = "tshot-box"; box.style.cssText = "position:fixed;left:-20000px;top:0;width:" + W + "px;padding:14px;background:#0b1c27;border-radius:16px;box-sizing:border-box;font-family:var(--f-display,sans-serif)";
+    const head = document.createElement("div");
+    head.style.cssText = "display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:#eaf6f8;margin:0 4px 10px;font:800 26px var(--f-display,sans-serif)";
+    head.innerHTML = `<span>${esc(tm.name || "")}</span><span style="font:600 15px var(--f-display,sans-serif);color:#9fd3dc">fly-high-hub.pages.dev · Team Builder</span>`;
+    const cl = court.cloneNode(true); cl.classList.add("tshot");
+    cl.querySelectorAll(".bench2,.rot,.cc-rm,.cc-edit").forEach((x) => x.remove());
+    cl.querySelectorAll(".sel,.drop").forEach((x) => x.classList.remove("sel", "drop"));
+    cl.querySelectorAll(".cc:not(.full)").forEach((x) => x.style.visibility = "hidden");
+    box.appendChild(head); box.appendChild(cl); root.appendChild(box);
+    try {
+      const lib = await h2i();
+      await Promise.all([...box.querySelectorAll("img")].map((im) => im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })));
+      const opt = { pixelRatio: 2, cacheBust: false, backgroundColor: "#0b1c27", width: W, height: box.offsetHeight, style: { left: "0", top: "0", position: "static" } };
+      await lib.toBlob(box, opt);               // erster Lauf lädt Bilder (Safari braucht das)
+      const blob = await lib.toBlob(box, opt);
+      const ok = await saveBlob(blob, shotName(tm));
+      if (msg) msg.textContent = ok ? t.shotOk : ok === null ? "" : t.shotBad;
+    } catch (e) { console.warn("teamShot", e); if (msg) msg.textContent = t.shotBad; }
+    finally { box.remove(); if (btn) btn.disabled = false; }
+  }
   async function tlImage() {
     const t = u(), msg = $("[data-tmsg]"), S2 = 64, G = 4, LW = 110, W = 1100, perRow = Math.floor((W - LW - G) / (S2 + G));
     const rowsH = TL.rows.map((r) => Math.max(1, Math.ceil(r.items.length / perRow)) * (S2 + G) + G);
