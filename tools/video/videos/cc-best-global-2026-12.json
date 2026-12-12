@@ -1,0 +1,529 @@
+{
+ "id": "cc-best-global-2026-12",
+ "title": "Best CC teams Global",
+ "poster": 20,
+ "scenes": [
+  {
+   "say": "Club Contest on Global. These are the best teams our simulator found for each opponent specialty, after the latest update.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Best CC teams",
+      "Global"
+     ],
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Simulator 4.63.298",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "Club Contest",
+     "text": "One team per opponent specialty",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1020,
+     "y": 190,
+     "id": 5701,
+     "rot": -4,
+     "at": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 1320,
+     "y": 250,
+     "id": 5702,
+     "rot": 5,
+     "at": 0.7
+    }
+   ]
+  },
+  {
+   "say": "Against a Power team, go with blockers. This lineup averages three hundred seventy-five million points. Hoshiumi from Winter Sports scores almost nine out of ten points, with Hirugami, Aone, Futakuchi and Tendo holding the net.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Power"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "OPPONENT \u00b7 POWER",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5104,
+       "name": "FUTAKUCHI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5103,
+       "name": "AONE",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 1508,
+       "name": "ONAGAWA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      }
+     ],
+     "at": 0.3
+    },
+    {
+     "kind": "stamp",
+     "x": 1180,
+     "y": 250,
+     "text": "375 M points",
+     "at": 1.0
+    },
+    {
+     "kind": "chip",
+     "x": 1180,
+     "y": 380,
+     "head": "Our specialty",
+     "text": "Block",
+     "color": "g",
+     "at": 1.8
+    },
+    {
+     "kind": "chip",
+     "x": 1180,
+     "y": 500,
+     "head": "Libero",
+     "text": "Sakunami",
+     "color": "b",
+     "at": 2.6
+    },
+    {
+     "kind": "chip",
+     "x": 1180,
+     "y": 620,
+     "head": "Subs after rally 1",
+     "text": "Kenma, Kuroo, Oikawa, Lev",
+     "color": "p",
+     "at": 3.4
+    }
+   ]
+  },
+  {
+   "say": "Against Receive, Kunimi from Sports Festival and Iwaizumi from School Festival come in. That's three hundred fifty-four million.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Receive"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "OPPONENT \u00b7 RECEIVE",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5401,
+       "name": "KUNIMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5103,
+       "name": "AONE",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5104,
+       "name": "FUTAKUCHI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5502,
+       "name": "IWAIZUMI",
+       "hl": false
+      }
+     ],
+     "at": 0.3
+    },
+    {
+     "kind": "stamp",
+     "x": 1180,
+     "y": 250,
+     "text": "354 M points",
+     "at": 1.0
+    },
+    {
+     "kind": "chip",
+     "x": 1180,
+     "y": 380,
+     "head": "Our specialty",
+     "text": "Power",
+     "color": "g",
+     "at": 1.8
+    },
+    {
+     "kind": "chip",
+     "x": 1180,
+     "y": 500,
+     "head": "Libero",
+     "text": "Watari",
+     "color": "b",
+     "at": 2.6
+    },
+    {
+     "kind": "chip",
+     "x": 1180,
+     "y": 620,
+     "head": "Subs after rally 1",
+     "text": "Lev, Oikawa, Kenma, Koganegawa",
+     "color": "p",
+     "at": 3.4
+    }
+   ]
+  },
+  {
+   "say": "Against Block, the Miya twins from Winter Break join the team. Three hundred forty-nine million.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Block"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "OPPONENT \u00b7 BLOCK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5603,
+       "name": "OSAMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5103,
+       "name": "AONE",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5602,
+       "name": "ATSUMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      }
+     ],
+     "at": 0.3
+    },
+    {
+     "kind": "stamp",
+     "x": 1180,
+     "y": 250,
+     "text": "349 M points",
+     "at": 1.0
+    },
+    {
+     "kind": "chip",
+     "x": 1180,
+     "y": 380,
+     "head": "Our specialty",
+     "text": "Quick",
+     "color": "g",
+     "at": 1.8
+    },
+    {
+     "kind": "chip",
+     "x": 1180,
+     "y": 500,
+     "head": "Libero",
+     "text": "Nishinoya",
+     "color": "b",
+     "at": 2.6
+    },
+    {
+     "kind": "chip",
+     "x": 1180,
+     "y": 620,
+     "head": "Subs after rally 1",
+     "text": "Lev, Oikawa, Kenma, Koganegawa",
+     "color": "p",
+     "at": 3.4
+    }
+   ]
+  },
+  {
+   "say": "Against Quick, it's a receive lineup with Ginjima and Daichi. Three hundred seventeen million, the hardest matchup.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Quick"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "OPPONENT \u00b7 QUICK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5504,
+       "name": "GINJIMA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5103,
+       "name": "AONE",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 1508,
+       "name": "ONAGAWA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 1101,
+       "name": "DAICHI",
+       "hl": false
+      }
+     ],
+     "at": 0.3
+    },
+    {
+     "kind": "stamp",
+     "x": 1180,
+     "y": 250,
+     "text": "317 M points",
+     "at": 1.0
+    },
+    {
+     "kind": "chip",
+     "x": 1180,
+     "y": 380,
+     "head": "Our specialty",
+     "text": "Receive",
+     "color": "g",
+     "at": 1.8
+    },
+    {
+     "kind": "chip",
+     "x": 1180,
+     "y": 500,
+     "head": "Libero",
+     "text": "Nishinoya",
+     "color": "b",
+     "at": 2.6
+    },
+    {
+     "kind": "chip",
+     "x": 1180,
+     "y": 620,
+     "head": "Subs after rally 1",
+     "text": "Kenma, Lev, Oikawa, Koganegawa",
+     "color": "p",
+     "at": 3.4
+    }
+   ]
+  },
+  {
+   "say": "The core never changes: Hoshiumi and Hirugami from Winter Sports, plus Aone. If you're building for Club Contest on Global, start there.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The core"
+    },
+    {
+     "kind": "card",
+     "x": 150,
+     "y": 240,
+     "id": 5701,
+     "name": "HOSHIUMI",
+     "sub": "SP \u00b7 WINTER SPORTS \u00b7 WS",
+     "at": 0.4
+    },
+    {
+     "kind": "card",
+     "x": 620,
+     "y": 240,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP \u00b7 WINTER SPORTS \u00b7 MB",
+     "at": 1.4
+    },
+    {
+     "kind": "card",
+     "x": 1090,
+     "y": 240,
+     "id": 5103,
+     "name": "AONE",
+     "sub": "SP \u00b7 AFTER-SCHOOL \u00b7 MB",
+     "at": 3.4
+    },
+    {
+     "kind": "stamp",
+     "x": 1450,
+     "y": 150,
+     "text": "In all 4 teams",
+     "at": 4.5
+    }
+   ]
+  },
+  {
+   "say": "Full lineups with potentials, memories and subs are in the Club Contest simulator on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Full lineups",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/cc/best-team",
+     "white": true,
+     "at": 1.6
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Simulator averages \u00b7 real matches vary",
+     "color": "r",
+     "at": 3.0,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}
