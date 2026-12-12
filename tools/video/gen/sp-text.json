@@ -1,0 +1,291 @@
+{
+ "_info": "Handgeschriebene Kurzfassungen je SP (Quelle: Skilltexte aus wiki/lib/hfh-data.js, max. Stufe). Teamzahlen rechnet gen/sp.cjs aus cc/index.html BEST_WHY.",
+ "5206": {
+  "hook": "a morale engine that also receives",
+  "sk": [
+   "+15 % Defense Technique; Set and Receive up when Awakening starts or ends",
+   "Set 180 %; +20 morale, or +10 % Power and Quick Attack in Awakening",
+   "+20 morale and +15 % Attack and Defense Technique each round before Awakening",
+   "Receive 300 %; +20 morale before the first Awakening, stronger after it"
+  ],
+  "sayS": "His whole kit feeds Team Morale. Before your side awakens, every round gives twenty morale plus fifteen percent Attack and Defense Technique. His set and his ultimate receive add even more morale, and inside Awakening the set buffs your spikers instead.",
+  "res": [
+   "Set power grows with morale; after 200 morale Steady Set counts as an Ultimate and gives +3000 Set",
+   "First round: Ultimate cooldown reset and +150 morale; his Ultimates give +20 % Attack Technique",
+   "Blazing Beach bond with Ushijima and Shirabu: morale every round, +10 % Techniques in Awakening"
+  ],
+  "sayR": "Resonance two turns his set into an ultimate once your team has gained two hundred morale. Resonance four is the big one: right after he enters, your side gets one hundred fifty morale at once. With Ushijima and Shirabu from Blazing Beach he also has a bond.",
+  "use": "Fast Awakening teams",
+  "sayU": "Use him when your team wants Awakening early. He is a support wing spiker, not a main scorer."
+ },
+ "5303": {
+  "hook": "a libero who turns normal receives into perfect ones",
+  "sk": [
+   "+15 % Receive; Analysis stacks on every perfect touch",
+   "Set 190 %, always critical after a perfect receive; +30 % Spirit while ready",
+   "Normal receives become PERFECT; first save each round is PERFECT",
+   "Receive 310 %; at 3+ Analysis: team heals 10 Stamina and gets +2000 Receive"
+  ],
+  "sayS": "Yaku's key skill is Gap-Filling Receive: while he is on court, every normal receive of your team becomes perfect, and the first save of each round is always perfect. Perfect touches give him Analysis stacks, and his ultimate cashes them in for stamina and two thousand Receive for the whole team.",
+  "res": [
+   "Every 5 Analysis: next receive is critical; extra save skill 390 %",
+   "Starts with 5 Analysis; at 10 stacks +30 % Defense, at 20 stacks +30 % Attack Technique",
+   "Fireworks bond with Terushima: +2000 Save for Yaku, Terushima gets a receive skill"
+  ],
+  "sayR": "Resonance four starts him with five stacks, and later gives the whole team thirty percent Defense and then Attack Technique. His bond partner is Terushima from Fireworks Festival.",
+  "use": "Defensive libero",
+  "sayU": "He is a pure defensive libero. Pair him with spikers that profit from perfect receives."
+ },
+ "5304": {
+  "hook": "a debuff captain who turns Tranquil stacks into strength",
+  "sk": [
+   "Receive and Save up to +180 % from Defense Technique; 5 Tranquil on both sides",
+   "Save 200 %; +1 Tranquil on both sides; debuffed allies get +10 % Techniques",
+   "Every debuff your side loses gives Defense stacks: receive power and Strength",
+   "Receive 320 %; removes one stack of every debuff; +15 % Techniques"
+  ],
+  "sayS": "Kita plays with debuffs. He puts Tranquil on both teams, which lowers Awareness and Reflex. Every time your side loses a debuff, he gains a Defense stack, and those stacks raise his receives and your players' Strength. He can never land a critical, so he lives from flat power.",
+  "res": [
+   "Low Awareness allies get +30 % Strength; debuffed allies +30 % Spirit",
+   "First round: debuffs cleared, Awareness −100 % but Strength +60 %; Ultimate cooldown −8",
+   "Fireworks bond with Suna: +2000 Receive for Kita, +1000 Quick Attack for Suna"
+  ],
+  "sayR": "Resonance four clears all debuffs after his first round, drops Awareness by one hundred percent but adds sixty percent Strength, and cuts his ultimate cooldown by eight crossings. Resonance two adds Strength and Spirit to debuffed players.",
+  "use": "Debuff teams",
+  "sayU": "He shines with players who like debuffs or low Awareness, like Suna or the Itachiyama duo."
+ },
+ "5305": {
+  "hook": "a slow starter who explodes later",
+  "sk": [
+   "Starts with 10 Slacking Off; each lost stack gives +200 Quick Attack",
+   "Block 200 %, +20 % per Slacking Off stack",
+   "+30 % Quick Attack, +3000 Block; blocks are critical while debuffed",
+   "Quick spike 340 %; below 3 stacks it ignores blocks and gets +60 %"
+  ],
+  "sayS": "Suna starts every match with ten stacks of Slacking Off, which lowers his Quick Attack. He loses one per round. Each lost stack raises his Quick Attack, and once he is below three stacks, his ultimate spike ignores blocks. While he still has the debuff, his blocks are always critical.",
+  "res": [
+   "Below 7 stacks: Ultimate always critical; +50 % spike power per lost stack",
+   "Refills to 3 stacks each round; +150 % Strength while debuffed",
+   "Fireworks bond with Kita: +1000 Quick Attack, Tranquil for the first Ultimate"
+  ],
+  "sayR": "Resonance two makes his ultimate always critical, and every lost stack adds fifty percent power to the next spike. Resonance four keeps him at three stacks, so his blocks stay critical and he gets one hundred fifty percent Strength.",
+  "use": "Quick middle blocker",
+  "sayU": "A quick and block middle that gets stronger over the match. Kita is his natural partner."
+ },
+ "5306": {
+  "hook": "a power spiker who feeds on perfect touches",
+  "sk": [
+   "+5 % Power Attack and Save per perfect receive or save; Fun stacks per touch",
+   "Save 180 %; next spike +50 % power",
+   "After his Ultimate the next save is PERFECT; Fun stacks turn into touch power up to 300 %",
+   "Rebound 300 %; opponent's block power −100 %, block result PERFECT"
+  ],
+  "sayS": "Terushima wants perfect touches. Every perfect receive or save makes him stronger, and every touch of your team gives a Fun stack. At round end the stacks turn into up to three hundred percent extra touch power. His ultimate is a rebound that removes the opponent's block power.",
+  "res": [
+   "+50 % Awareness; +5 % Power Attack per perfect touch, up to 100 %",
+   "Perfect set: +150 % Strength; perfect save makes the next touch PERFECT",
+   "Fireworks bond with Yaku: Terushima gets a 320 % receive skill"
+  ],
+  "sayR": "Resonance two adds fifty percent Awareness and up to one hundred percent Power Attack. Resonance four gives one hundred fifty percent Strength after a perfect set. His bond with Yaku fits well, because Yaku makes receives perfect.",
+  "use": "Perfect-touch teams",
+  "sayU": "Best next to Yaku or other players who create perfect touches."
+ },
+ "5505": {
+  "hook": "the Awakening ace",
+  "sk": [
+   "+50 Power Attack per 10 morale; in Awakening +100 % Awareness and team stats +30 %",
+   "Serve 180 %; +200 % if both sides awaken; Ultimate cooldowns −2",
+   "Both teams +60 morale per round; opponent awakens too; Strength up to +200 %",
+   "Power spike 330 %, +100 % in Awakening"
+  ],
+  "sayS": "Bokuto is built around Team Morale Awakening. Both teams gain sixty morale every round, and when your side awakens, the opponent awakens too. In return, Awakening gives your players thirty percent basic stats, and his Strength keeps climbing while it lasts.",
+  "res": [
+   "In Awakening: both sides +40 % stats, his skills have no cooldown, +40 % Strength",
+   "In Awakening every spike adds +100 % power, up to 1000 %; removes debuffs",
+   "School Festival bond with Konoha and Komi: +20 % stats for them when he spikes"
+  ],
+  "sayR": "His resonances are why he dominates. Resonance two removes all his cooldowns during Awakening. Resonance four adds one hundred percent spike power with every spike, up to one thousand percent.",
+  "use": "Main scorer, every boss",
+  "sayU": "Pick him first. He is the main scorer in all four of our Japan teams."
+ },
+ "5506": {
+  "hook": "an opposite who supports defense and attack",
+  "sk": [
+   "Spirited stacks in Awakening (+100 Power Attack each); team Defense up to +40 %",
+   "Receive 200 %; in Awakening it is an Ultimate and +200 % power",
+   "Below 4 stacks: critical defense +100 %; from 4 stacks +150 % Strength",
+   "Power spike 310 %; at 4+ stacks always critical, no cooldown, uses 4 stacks"
+  ],
+  "sayS": "Konoha collects Spirited stacks during Awakening. With fewer than four stacks his defense is always critical. With four or more he gets one hundred fifty percent Strength, and his ultimate spike becomes critical without cooldown. He also gives the team up to forty percent Defense Technique from morale.",
+  "res": [
+   "+100 % touch power per stack; 4 stacks give morale or +30 % Strength and Spirit",
+   "Starts with 4 Spirited; Ultimate cooldown −4 in Awakening",
+   "School Festival bond with Bokuto and Komi"
+  ],
+  "sayR": "Resonance four starts him with four stacks, so his strong mode is on from the first rally. Resonance two adds one hundred percent touch power per stack.",
+  "use": "Bokuto partner",
+  "sayU": "He belongs next to Bokuto. In our teams he plays the first rallies and then makes room."
+ },
+ "5507": {
+  "hook": "the libero for morale teams",
+  "sk": [
+   "+10 morale and +7 % Receive and Save per Team Morale player; critical receives at 4+",
+   "Save 200 %, critical in Awakening; first save after a block is PERFECT",
+   "Leaving Awakening resets his Ultimate; in Awakening no cooldown; Spirit up to +180 %",
+   "Receive 310 %; +120 % against power spikes, +60 % against quick spikes"
+  ],
+  "sayS": "Komi profits from every Team Morale player in your lineup: more morale, more Receive and Save, and with four or more of them, his receives are always critical. In Awakening his ultimate receive has no cooldown, and it is extra strong against power spikes.",
+  "res": [
+   "In Awakening +2000 Receive, +1000 more if the opponent awakens too",
+   "Every touch: next spiker +200 % power; in Awakening his touches +200 %",
+   "School Festival bond with Bokuto and Konoha"
+  ],
+  "sayR": "Resonance four is his most valuable part: every time he touches the ball, the next spiker gets two hundred percent extra power.",
+  "use": "Libero in all 4 JP teams",
+  "sayU": "He is the libero in all four of our Japan teams, because Bokuto's Awakening feeds him."
+ },
+ "5604": {
+  "hook": "a perfectionist who grows from debuffs",
+  "sk": [
+   "+24 % Power Attack and Receive; every non-perfect touch gives Germaphobe to everyone",
+   "Power spike 240 %; Self-Discipline adds Power Attack",
+   "Each lost debuff = Self-Discipline stack; at 10+ his spike is an Ultimate with +300 %",
+   "Receive 320 %; critical and +60 % if he got a debuff this rally"
+  ],
+  "sayS": "Sakusa puts the Germaphobe debuff on both teams whenever a touch is not perfect. Each debuff he loses gives him a Self-Discipline stack. With more than ten stacks his spike becomes an ultimate with three hundred percent extra power, and above twenty he gains six thousand Power Attack.",
+  "res": [
+   "Debuffs give up to +100 % Spirit; losing one resets his receive Ultimate",
+   "Receive +20 % and Strength +7.5 % per Self-Discipline stack",
+   "Winter Break bond with Komori: they share Attack and Defense Technique"
+  ],
+  "sayR": "Resonance four turns every Self-Discipline stack into receive power and Strength. His bond partner is Komori, who removes debuffs all the time.",
+  "use": "Debuff teams with Komori",
+  "sayU": "He needs a team that adds and removes debuffs, ideally with Komori."
+ },
+ "5605": {
+  "hook": "a setting libero for debuff teams",
+  "sk": [
+   "+3000 Set and Receive; debuffed spikers get critical spikes after his set",
+   "Receive 200 %; removes one debuff and adds Germaphobe",
+   "+5000 Set; debuffed allies get Strength and Spirit and lose a debuff",
+   "Set 300 %; if he has a debuff: debuffs removed, cooldown reset, +80 %"
+  ],
+  "sayS": "Komori is a libero who sets. After his set, a spiker with a debuff always lands a critical. His receive and his passive constantly add and remove debuffs, and every debuffed player who touches the ball gets Strength and Spirit.",
+  "res": [
+   "+60 % Strength; spikes gain power per debuff stack received",
+   "Each round +60 % Spirit and Germaphobe, then +60 % Strength when it is removed",
+   "Winter Break bond with Sakusa"
+  ],
+  "sayR": "Resonance four gives your team sixty percent Spirit at round start and sixty percent Strength at round end. Resonance two adds spike power for every debuff your players received.",
+  "use": "Debuff teams with Sakusa",
+  "sayU": "He only makes sense in debuff teams, best together with Sakusa."
+ },
+ "5703": {
+  "hook": "a power ace who trades stamina for strength",
+  "sk": [
+   "+16 % Power Attack; gains Bold and Carefree stacks that cost stamina",
+   "Jump serve 160 %; critical below 60 stamina",
+   "Serves add stacks; every 20 stamina recovered = +20 % Power Attack, up to 320 %",
+   "Power spike 320 %; +100 % Strength below 40 stamina"
+  ],
+  "sayS": "Aran gives himself a debuff every round that costs stamina, and recovering stamina makes him stronger: every twenty points recovered add twenty percent Power Attack, up to three hundred twenty percent. Low stamina also makes his serve critical and adds Strength to his ultimate.",
+  "res": [
+   "Stamina never below 25; team recovers 5 stamina per round",
+   "Spikes cost 20 stamina for +300 % power; +4000 Power Attack below 40",
+   "Winter Sports bond with Sugawara: counter bonus +20 % Strength and Spirit"
+  ],
+  "sayR": "Resonance two keeps his stamina above twenty-five. Resonance four spends twenty stamina on every spike for three hundred percent extra power. With Sugawara from Winter Sports he forms a bond that pays off when your specialty counters the boss.",
+  "use": "Power spiker with Sugawara",
+  "sayU": "A strong power spiker, and the Sugawara bond makes the pair better."
+ },
+ "5704": {
+  "hook": "a setter who turns lost stamina into team buffs",
+  "sk": [
+   "Team loses 20 % stamina per round; he gains Cooperation stacks",
+   "Serve 160 %; receiver −20 % stats; at 10+ stacks team +10 % stats",
+   "Touch skills use stacks for up to +40 % Techniques; team heals and gains stats",
+   "Set 320 %; critical set and spike below 80 stamina; +150 % below 40"
+  ],
+  "sayS": "Sugawara drains your team's stamina on purpose. Every ten stamina lost gives him a Cooperation stack, and the stacks become Set, Serve, Attack and Defense Technique for the whole team. His ultimate set makes both the set and the spike critical once his stamina is below eighty.",
+  "res": [
+   "Below 80 stamina: +1500 Set and more stacks; low team stamina +20 % Techniques",
+   "Up to +30 % stats from missing stamina; heals players below 40",
+   "Winter Sports bond with Aran: Ultimate cooldown −8"
+  ],
+  "sayR": "Resonance four gives every player up to thirty percent basic stats from missing stamina and heals those who drop below forty. The Aran bond cuts his ultimate cooldown by eight crossings.",
+  "use": "Bench setter in JP teams",
+  "sayU": "He is in all four of our Japan teams, mostly coming in after the first rally."
+ },
+ "6001": {
+  "hook": "Nekoma's captain with MAINTAIN stacks",
+  "sk": [
+   "MAINTAIN stacks per Nekoma player: +20 % touch power each",
+   "Receive 180 %; perfect receives give the team +2000 Set",
+   "MAINTAIN adds Techniques; 4+ stacks: critical defense; extra save skill 350 %",
+   "Block 340 %; if not perfect: cooldown reset and +60 %"
+  ],
+  "sayS": "Kuroo gains MAINTAIN stacks for every Nekoma player on court, and each stack adds twenty percent touch power. In the game, one random teammate shares the stacks with him. With four or more, his defense is always critical, and his ultimate block resets its own cooldown when it is not perfect.",
+  "res": [
+   "Result-changing skills give Strength and Spirit; 5+ Nekoma: extra stack",
+   "Team Strength and Spirit from his stats, up to 60 %; critical attacks at 2+ stacks",
+   "School Flag bond with Daichi"
+  ],
+  "sayR": "Resonance four lends half of his Strength and Spirit to the team, up to sixty percent, and makes his own attacks critical.",
+  "use": "Nekoma teams",
+  "sayU": "Strongest in a lineup full of Nekoma players."
+ },
+ "6002": {
+  "hook": "Karasuno's captain with Fly stacks",
+  "sk": [
+   "Fly stacks per Karasuno player: +500 Power Attack and Receive each",
+   "Power spike 200 %, +20 % per Fly stack",
+   "Fly boosts team stats; 4+: +20 % Techniques; 6+: Ultimate cooldowns −2",
+   "Receive 340 %, +20 % per Fly stack; critical above 4 stacks"
+  ],
+  "sayS": "Daichi is the Karasuno version of Kuroo. He gains a Fly stack for every Karasuno player. Each stack adds Power Attack and Receive, and every touch boosts your players' basic stats. With six stacks, all your ultimates come two crossings sooner.",
+  "res": [
+   "4+ Fly: +20 % more Techniques; 5+ Karasuno: extra stack",
+   "6+ Fly: Karasuno players regain buffs they spend; critical touch = +150 % Strength",
+   "School Flag bond with Kuroo"
+  ],
+  "sayR": "Resonance four lets Karasuno players get back buffs they use up, which is strong with Tsukishima or Yamaguchi from Halloween.",
+  "use": "Karasuno teams",
+  "sayU": "He needs five or six Karasuno players to reach full power."
+ },
+ "6101": {
+  "hook": "a blocker who collects intel",
+  "sk": [
+   "Intel stack per touch: +4 % Quick Attack and Block; criticals give Impatient",
+   "Quick spike 320 %; +3000 Quick Attack when your side receives",
+   "Intel turns into up to +400 % touch power; serve rounds: block without cooldown",
+   "Block 340 %; resets when a teammate uses a block Ultimate"
+  ],
+  "sayS": "Tsukishima gains Intel with every touch and spends it at round end for up to four hundred percent touch power. His Impatient debuff lowers the opponent's Strength. In rounds where your side uses a serve skill, his ultimate block does not go on cooldown.",
+  "res": [
+   "Opponents get Impatient on every touch; teammates' Ultimates power up his next touch",
+   "+100 % Spirit or Strength when his cooldowns are changed",
+   "Bonds: Yamaguchi (Halloween), Hinata (Jazz) with −8 Ultimate cooldown"
+  ],
+  "sayR": "Resonance four gives one hundred percent Spirit and Strength once his cooldowns are changed, for example by the Hinata Jazz bond, which also cuts his ultimate by eight crossings.",
+  "use": "Block teams with serve skills",
+  "sayU": "Best in block teams, with Yamaguchi serving or Hinata from Jazz."
+ },
+ "6102": {
+  "hook": "a pinch server who powers up from the bench",
+  "sk": [
+   "+24 % Serve and Receive; Effort stacks from the bench",
+   "Receive 180 %",
+   "Effort turns into Serve power; scoring on his serve: +20 % Techniques for the match",
+   "Jump float serve 320 %, always critical; receiver can't use Ultimates"
+  ],
+  "sayS": "Yamaguchi collects Effort stacks on the bench every time anyone uses an ultimate. When he comes in, they become serve power. His ultimate serve is always critical, and the player who receives it cannot use ultimates while he stays on court.",
+  "res": [
+   "Serve ready (even from the bench): team +10 % Techniques",
+   "+4000 Serve or Ultimate reset each round; Effort gives up to +20 % Techniques",
+   "Halloween bond with Tsukishima"
+  ],
+  "sayR": "Resonance two is why he sits on the bench in our teams: while his serve skill is ready, even from the bench, your players get ten percent Attack and Defense Technique.",
+  "use": "Bench buff",
+  "sayU": "He is a bench player. He helps without ever entering the court."
+ }
+}

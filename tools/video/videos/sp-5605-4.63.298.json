@@ -1,0 +1,257 @@
+{
+ "id": "sp-5605-4.63.298",
+ "title": "Motoya Komori (Winter Break)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Motoya Komori from Winter Break. A setting libero for debuff teams: a libero from Itachiyama, specialty set and receive. Out in Japan since December 11, 2026. He is not on Global yet. If Global keeps its usual gap of about 180 days, expect him around June 2027.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 200,
+     "lines": [
+      "Komori",
+      "Winter Break"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 500,
+     "text": "SP · libero · Itachiyama",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 620,
+     "head": "Japan",
+     "text": "December 11, 2026",
+     "color": "k",
+     "atF": 0.46360153256704983,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 750,
+     "head": "Global (estimate)",
+     "text": "~ June 2027 · Japan + 180 days",
+     "color": "p",
+     "atF": 0.6091954022988506,
+     "anim": "up"
+    },
+    {
+     "kind": "photo",
+     "x": 1080,
+     "y": 240,
+     "w": 680,
+     "h": 400,
+     "src": "mem/245605.webp",
+     "label": "SP MEMORY · KOMORI",
+     "rot": 3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Komori is a libero who sets. After his set, a spiker with a debuff always lands a critical. His receive and his passive constantly add and remove debuffs, and every debuffed player who touches the ball gets Strength and Spirit.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Skills"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 1 · Key To The Team",
+     "text": "+3000 Set and Receive; debuffed spikers get critical spikes after his set",
+     "color": "",
+     "at": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 2 · All-Around Defensive Guardian",
+     "text": "Receive 200 %; removes one debuff and adds Germaphobe",
+     "color": "g",
+     "at": 1.2
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 500,
+     "w": 800,
+     "head": "Skill 3 · Team Support",
+     "text": "+5000 Set; debuffed allies get Strength and Spirit and lose a debuff",
+     "color": "b",
+     "at": 2.1
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 500,
+     "w": 800,
+     "head": "Ultimate · Game-Changing Set",
+     "text": "Set 300 %; if he has a debuff: debuffs removed, cooldown reset, +80 %",
+     "color": "r",
+     "at": 3
+    },
+    {
+     "kind": "stamp",
+     "x": 1180,
+     "y": 780,
+     "text": "Game tables · max level",
+     "at": 4.5
+    }
+   ]
+  },
+  {
+   "say": "Resonance four gives your team sixty percent Spirit at round start and sixty percent Strength at round end. Resonance two adds spike power for every debuff your players received.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "+60 % Strength; spikes gain power per debuff stack received",
+     "color": "p",
+     "atF": 0.6067415730337079
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "Each round +60 % Spirit and Germaphobe, then +60 % Strength when it is removed",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "Winter Break bond with Sakusa",
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/245605.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "say": "Now the math. Our Club Contest simulator, version 4 point 63, tried every character on every spot of the four best Japan teams. Komori did not make any of them: on each spot, another card scored more. That can change with new players or a new boss rotation.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The math · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "head": "Japan best teams",
+     "text": "Not in any of the 4 teams",
+     "color": "r",
+     "atF": 0.5252918287937743
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 400,
+     "head": "Method",
+     "text": "Every character on every spot · 400 matches per team",
+     "color": "b",
+     "atF": 0.24124513618677043
+    },
+    {
+     "kind": "stamp",
+     "x": 120,
+     "y": 580,
+     "text": "Other cards scored more",
+     "red": true,
+     "atF": 0.6809338521400778
+    }
+   ]
+  },
+  {
+   "say": "He only makes sense in debuff teams, best together with Sakusa. All numbers, skill texts and the full teams are on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Best use",
+      "Debuff teams with Sakusa"
+     ],
+     "size": 92,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/players",
+     "white": true,
+     "at": 1.6
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Simulator averages · real matches vary",
+     "color": "r",
+     "at": 2.6,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "char": 5605,
+  "ver": "4.63.298",
+  "lag": 180,
+  "gl": null,
+  "glEst": "2027-06-09T00:00:00.000Z",
+  "jp": "2026-12-11"
+ }
+}
