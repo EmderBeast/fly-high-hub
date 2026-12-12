@@ -1,0 +1,273 @@
+{
+ "id": "sp-5304-4.63.298",
+ "title": "Shinsuke Kita (Fireworks Festival)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Shinsuke Kita from Fireworks Festival. A debuff captain who turns Tranquil stacks into strength: a wing spiker from Inarizaki, specialty receive. Out in Japan since July 10, 2026. He arrives on Global on January 6.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 200,
+     "lines": [
+      "Kita",
+      "Fireworks Festival"
+     ],
+     "size": 104,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 500,
+     "text": "SP · wing spiker · Inarizaki",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 620,
+     "head": "Japan",
+     "text": "July 10, 2026",
+     "color": "k",
+     "atF": 0.6822429906542056,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 750,
+     "head": "Global",
+     "text": "January 6, 2027",
+     "color": "g",
+     "atF": 0.8411214953271028,
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5304,
+     "name": "KITA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": 3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Kita plays with debuffs. He puts Tranquil on both teams, which lowers Awareness and Reflex. Every time your side loses a debuff, he gains a Defense stack, and those stacks raise his receives and your players' Strength. He can never land a critical, so he lives from flat power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Skills"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 1 · Full Potential",
+     "text": "Receive and Save up to +180 % from Defense Technique; 5 Tranquil on both sides",
+     "color": "",
+     "at": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 2 · Steady Save",
+     "text": "Save 200 %; +1 Tranquil on both sides; debuffed allies get +10 % Techniques",
+     "color": "g",
+     "at": 1.2
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 500,
+     "w": 800,
+     "head": "Skill 3 · Emergency Rescue",
+     "text": "Every debuff your side loses gives Defense stacks: receive power and Strength",
+     "color": "b",
+     "at": 2.1
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 500,
+     "w": 800,
+     "head": "Ultimate · Rally The Troops",
+     "text": "Receive 320 %; removes one stack of every debuff; +15 % Techniques",
+     "color": "r",
+     "at": 3
+    },
+    {
+     "kind": "stamp",
+     "x": 1180,
+     "y": 780,
+     "text": "Game tables · max level",
+     "at": 4.5
+    }
+   ]
+  },
+  {
+   "say": "Resonance four clears all debuffs after his first round, drops Awareness by one hundred percent but adds sixty percent Strength, and cuts his ultimate cooldown by eight crossings. Resonance two adds Strength and Spirit to debuffed players.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "Low Awareness allies get +30 % Strength; debuffed allies +30 % Spirit",
+     "color": "p",
+     "atF": 0.7531380753138075
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "First round: debuffs cleared, Awareness −100 % but Strength +60 %; Ultimate cooldown −8",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "Fireworks bond with Suna: +2000 Receive for Kita, +1000 Quick Attack for Suna",
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/215304.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "say": "Now the math. Our Club Contest simulator, version 4 point 63, played every best team four hundred times. Kita is in one of the four best Japan teams. The clearest case is the Quick team with 601 million points. The best replacement there, Iwaizumi from School Festival, costs 7 percent. His most valuable part is resonance four: switched off, the team loses 9 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The math · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "head": "Japan · vs Quick · 601 M",
+     "text": "Pos 5, out after rally 2",
+     "color": "g",
+     "at": 0.4
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 230,
+     "text": "601 M points",
+     "atF": 0.4076086956521739
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 380,
+     "head": "Best replacement",
+     "text": "Iwaizumi ScF · −7 %",
+     "color": "r",
+     "atF": 0.5733695652173914
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 520,
+     "head": "Most valuable part",
+     "text": "Resonance 4 · −9 % without",
+     "color": "p",
+     "atF": 0.7907608695652174
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 660,
+     "head": "Method",
+     "text": "400 matches · alternatives 200 · skills off 300",
+     "color": "b",
+     "at": 1.2
+    }
+   ]
+  },
+  {
+   "say": "He shines with players who like debuffs or low Awareness, like Suna or the Itachiyama duo. All numbers, skill texts and the full teams are on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Best use",
+      "Debuff teams"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/players",
+     "white": true,
+     "at": 1.6
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Simulator averages · real matches vary",
+     "color": "r",
+     "at": 2.6,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "char": 5304,
+  "ver": "4.63.298",
+  "lag": 180,
+  "gl": "2027-01-06",
+  "glEst": null,
+  "jp": "2026-07-10"
+ }
+}

@@ -1,0 +1,264 @@
+{
+ "id": "sp-6002-4.63.298",
+ "title": "Daichi Sawamura (School Flag)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Daichi Sawamura from School Flag. Karasuno's captain with Fly stacks: a opposite from Karasuno, specialty receive and power. Out in Japan since September 4, 2026. He is not on Global yet. If Global keeps its usual gap of about 180 days, expect him around March 2027.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 200,
+     "lines": [
+      "Sawamura",
+      "School Flag"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 500,
+     "text": "SP · opposite · Karasuno",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 620,
+     "head": "Japan",
+     "text": "September 4, 2026",
+     "color": "k",
+     "atF": 0.4699248120300752,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 750,
+     "head": "Global (estimate)",
+     "text": "~ March 2027 · Japan + 180 days",
+     "color": "p",
+     "atF": 0.6127819548872181,
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 6002,
+     "name": "SAWAMURA",
+     "sub": "SP · SCHOOL FLAG",
+     "rot": 3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Daichi is the Karasuno version of Kuroo. He gains a Fly stack for every Karasuno player. Each stack adds Power Attack and Receive, and every touch boosts your players' basic stats. With six stacks, all your ultimates come two crossings sooner.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Skills"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 1 · Team'S Foundation",
+     "text": "Fly stacks per Karasuno player: +500 Power Attack and Receive each",
+     "color": "",
+     "at": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 2 · Explosive Spike",
+     "text": "Power spike 200 %, +20 % per Fly stack",
+     "color": "g",
+     "at": 1.2
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 500,
+     "w": 800,
+     "head": "Skill 3 · Captain'S Rally",
+     "text": "Fly boosts team stats; 4+: +20 % Techniques; 6+: Ultimate cooldowns −2",
+     "color": "b",
+     "at": 2.1
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 500,
+     "w": 800,
+     "head": "Ultimate · Stable Receive",
+     "text": "Receive 340 %, +20 % per Fly stack; critical above 4 stacks",
+     "color": "r",
+     "at": 3
+    },
+    {
+     "kind": "stamp",
+     "x": 1180,
+     "y": 780,
+     "text": "Game tables · max level",
+     "at": 4.5
+    }
+   ]
+  },
+  {
+   "say": "Resonance four lets Karasuno players get back buffs they use up, which is strong with Tsukishima or Yamaguchi from Halloween.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "4+ Fly: +20 % more Techniques; 5+ Karasuno: extra stack",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "6+ Fly: Karasuno players regain buffs they spend; critical touch = +150 % Strength",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "School Flag bond with Kuroo",
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/256002.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "say": "Now the math. Our Club Contest simulator, version 4 point 63, tried every character on every spot of the four best Japan teams. Sawamura did not make any of them: on each spot, another card scored more. That can change with new players or a new boss rotation.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The math · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "head": "Japan best teams",
+     "text": "Not in any of the 4 teams",
+     "color": "r",
+     "atF": 0.528957528957529
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 400,
+     "head": "Method",
+     "text": "Every character on every spot · 400 matches per team",
+     "color": "b",
+     "atF": 0.23938223938223938
+    },
+    {
+     "kind": "stamp",
+     "x": 120,
+     "y": 580,
+     "text": "Other cards scored more",
+     "red": true,
+     "atF": 0.6833976833976834
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 230,
+     "id": 6002,
+     "rot": -3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "He needs five or six Karasuno players to reach full power. All numbers, skill texts and the full teams are on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Best use",
+      "Karasuno teams"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/players",
+     "white": true,
+     "at": 1.6
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Simulator averages · real matches vary",
+     "color": "r",
+     "at": 2.6,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "char": 6002,
+  "ver": "4.63.298",
+  "lag": 180,
+  "gl": null,
+  "glEst": "2027-03-03T00:00:00.000Z",
+  "jp": "2026-09-04"
+ }
+}

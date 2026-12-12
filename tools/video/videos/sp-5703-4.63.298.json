@@ -1,0 +1,274 @@
+{
+ "id": "sp-5703-4.63.298",
+ "title": "Aran Ojiro (Winter Sports)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Aran Ojiro from Winter Sports. A power ace who trades stamina for strength: a wing spiker from Inarizaki, specialty serve and power. He comes to Japan on December 25, 2026. He is not on Global yet. If Global keeps its usual gap of about 180 days, expect him around June 2027.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 200,
+     "lines": [
+      "Aran",
+      "Winter Sports"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 500,
+     "text": "SP · wing spiker · Inarizaki",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 620,
+     "head": "Japan (soon)",
+     "text": "December 25, 2026",
+     "color": "k",
+     "atF": 0.48363636363636364,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 750,
+     "head": "Global (estimate)",
+     "text": "~ June 2027 · Japan + 180 days",
+     "color": "p",
+     "atF": 0.6290909090909091,
+     "anim": "up"
+    },
+    {
+     "kind": "photo",
+     "x": 1080,
+     "y": 240,
+     "w": 680,
+     "h": 400,
+     "src": "mem/215703.webp",
+     "label": "SP MEMORY · ARAN",
+     "rot": 3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Aran gives himself a debuff every round that costs stamina, and recovering stamina makes him stronger: every twenty points recovered add twenty percent Power Attack, up to three hundred twenty percent. Low stamina also makes his serve critical and adds Strength to his ultimate.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Skills"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 1 · Ultimate Offense",
+     "text": "+16 % Power Attack; gains Bold and Carefree stacks that cost stamina",
+     "color": "",
+     "at": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 2 · Expert Serve",
+     "text": "Jump serve 160 %; critical below 60 stamina",
+     "color": "g",
+     "at": 1.2
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 500,
+     "w": 800,
+     "head": "Skill 3 · Exceptional Strength",
+     "text": "Serves add stacks; every 20 stamina recovered = +20 % Power Attack, up to 320 %",
+     "color": "b",
+     "at": 2.1
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 500,
+     "w": 800,
+     "head": "Ultimate · Bold Spike",
+     "text": "Power spike 320 %; +100 % Strength below 40 stamina",
+     "color": "r",
+     "at": 3
+    },
+    {
+     "kind": "stamp",
+     "x": 1180,
+     "y": 780,
+     "text": "Game tables · max level",
+     "at": 4.5
+    }
+   ]
+  },
+  {
+   "say": "Resonance two keeps his stamina above twenty-five. Resonance four spends twenty stamina on every spike for three hundred percent extra power. With Sugawara from Winter Sports he forms a bond that pays off when your specialty counters the boss.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "Stamina never below 25; team recovers 5 stamina per round",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "Spikes cost 20 stamina for +300 % power; +4000 Power Attack below 40",
+     "color": "p",
+     "atF": 0.20987654320987653
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "Winter Sports bond with Sugawara: counter bonus +20 % Strength and Spirit",
+     "color": "b",
+     "atF": 0.7654320987654321
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/215703.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "say": "Now the math. Our Club Contest simulator, version 4 point 63, played every best team four hundred times. Aran is in one of the four best Japan teams. The clearest case is the Receive team with 669 million points. The best replacement there, Ushijima from Blazing Beach, costs 10 percent. His most valuable part is Ultimate Offense: switched off, the team loses 1 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The math · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "head": "Japan · vs Receive · 669 M",
+     "text": "Pos 4, out after rally 2",
+     "color": "g",
+     "at": 0.4
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 230,
+     "text": "669 M points",
+     "atF": 0.40431266846361186
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 380,
+     "head": "Best replacement",
+     "text": "Ushijima BB · −10 %",
+     "color": "r",
+     "atF": 0.5741239892183289
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 520,
+     "head": "Most valuable part",
+     "text": "Ultimate Offense · −1 % without",
+     "color": "p",
+     "atF": 0.7870619946091644
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 660,
+     "head": "Method",
+     "text": "400 matches · alternatives 200 · skills off 300",
+     "color": "b",
+     "at": 1.2
+    }
+   ]
+  },
+  {
+   "say": "A strong power spiker, and the Sugawara bond makes the pair better. All numbers, skill texts and the full teams are on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Best use",
+      "Power spiker with Sugawara"
+     ],
+     "size": 92,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/players",
+     "white": true,
+     "at": 1.6
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Simulator averages · real matches vary",
+     "color": "r",
+     "at": 2.6,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "char": 5703,
+  "ver": "4.63.298",
+  "lag": 180,
+  "gl": null,
+  "glEst": "2027-06-23T00:00:00.000Z",
+  "jp": "2026-12-25"
+ }
+}

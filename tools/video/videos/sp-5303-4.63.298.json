@@ -1,0 +1,264 @@
+{
+ "id": "sp-5303-4.63.298",
+ "title": "Morisuke Yaku (Fireworks Festival)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Morisuke Yaku from Fireworks Festival. A libero who turns normal receives into perfect ones: a libero from Nekoma, specialty set and receive. Out in Japan since June 26, 2026. He arrives on Global on December 23.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 200,
+     "lines": [
+      "Yaku",
+      "Fireworks Festival"
+     ],
+     "size": 104,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 500,
+     "text": "SP · libero · Nekoma",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 620,
+     "head": "Japan",
+     "text": "June 26, 2026",
+     "color": "k",
+     "atF": 0.6698113207547169,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 750,
+     "head": "Global",
+     "text": "December 23, 2026",
+     "color": "g",
+     "atF": 0.8301886792452831,
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5303,
+     "name": "YAKU",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": 3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Yaku's key skill is Gap-Filling Receive: while he is on court, every normal receive of your team becomes perfect, and the first save of each round is always perfect. Perfect touches give him Analysis stacks, and his ultimate cashes them in for stamina and two thousand Receive for the whole team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Skills"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 1 · Predictive Receive",
+     "text": "+15 % Receive; Analysis stacks on every perfect touch",
+     "color": "",
+     "at": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 2 · A-Set",
+     "text": "Set 190 %, always critical after a perfect receive; +30 % Spirit while ready",
+     "color": "g",
+     "at": 1.2
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 500,
+     "w": 800,
+     "head": "Skill 3 · Gap-Filling Receive",
+     "text": "Normal receives become PERFECT; first save each round is PERFECT",
+     "color": "b",
+     "at": 2.1
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 500,
+     "w": 800,
+     "head": "Ultimate · Defensive Core",
+     "text": "Receive 310 %; at 3+ Analysis: team heals 10 Stamina and gets +2000 Receive",
+     "color": "r",
+     "at": 3
+    },
+    {
+     "kind": "stamp",
+     "x": 1180,
+     "y": 780,
+     "text": "Game tables · max level",
+     "at": 4.5
+    }
+   ]
+  },
+  {
+   "say": "Resonance four starts him with five stacks, and later gives the whole team thirty percent Defense and then Attack Technique. His bond partner is Terushima from Fireworks Festival.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "Every 5 Analysis: next receive is critical; extra save skill 390 %",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "Starts with 5 Analysis; at 10 stacks +30 % Defense, at 20 stacks +30 % Attack Technique",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "Fireworks bond with Terushima: +2000 Save for Yaku, Terushima gets a receive skill",
+     "color": "b",
+     "atF": 0.7206703910614525
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/245303.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "say": "Now the math. Our Club Contest simulator, version 4 point 63, tried every character on every spot of the four best Japan teams. Yaku did not make any of them: on each spot, another card scored more. That can change with new players or a new boss rotation.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The math · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "head": "Japan best teams",
+     "text": "Not in any of the 4 teams",
+     "color": "r",
+     "atF": 0.5215686274509804
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 400,
+     "head": "Method",
+     "text": "Every character on every spot · 400 matches per team",
+     "color": "b",
+     "atF": 0.24313725490196078
+    },
+    {
+     "kind": "stamp",
+     "x": 120,
+     "y": 580,
+     "text": "Other cards scored more",
+     "red": true,
+     "atF": 0.6784313725490196
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 230,
+     "id": 5303,
+     "rot": -3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "He is a pure defensive libero. Pair him with spikers that profit from perfect receives. All numbers, skill texts and the full teams are on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Best use",
+      "Defensive libero"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/players",
+     "white": true,
+     "at": 1.6
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Simulator averages · real matches vary",
+     "color": "r",
+     "at": 2.6,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "char": 5303,
+  "ver": "4.63.298",
+  "lag": 180,
+  "gl": "2026-12-23",
+  "glEst": null,
+  "jp": "2026-06-26"
+ }
+}

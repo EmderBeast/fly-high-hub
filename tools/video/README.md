@@ -15,7 +15,7 @@ Alle Hub-Videos sehen gleich aus und klingen gleich. Vorbild ist der Stil gängi
   - `timeline`: Datumsleiste mit `ticks` [[Text, Datum, oben?]], füllt von `fromMark` bis `mark`.
   - `img`: freies Spielbild (`src` relativ zu wiki/img, `size` Breite), z. B. Schulwappen `mg/s1`–`s8`, `mg/vs`.
   - `logo`: Hub-Logo.
-  - Für jedes Element: `x`, `y` (1920×1080), `at` = Sekunde in der Szene, zu der es erscheint (passend zum gesprochenen Wort), optional `anim` (left/right/up/pop/stamp), `rot`.
+  - Für jedes Element: `x`, `y` (1920×1080), `at` = Sekunde in der Szene, zu der es erscheint (passend zum gesprochenen Wort), oder `atF` = Anteil der Sprechzeit (0–1, z. B. Position des Worts im Text), optional `anim` (left/right/up/pop/stamp), `rot`.
 - **Ablauf:** 1. Szene Titel (`big` + `tag` mit Zeitraum + Karten), Mittelteil, letzte Szene Outro (`big` „… on Fly High Hub“, `tag` weiß mit Adresse, `chip` rot „Note“, `logo`). Satz am Ende: „See you on the court!“.
 - **Stimme:** Englisch, Männerstimme Kokoro `bm_george` (britisch, Tempo 1,12), Frauenstimme `af_heart` (Tempo 1,05). Beide Fassungen werden immer gebaut; auf der Seite schaltet man um (Standard weiblich, localStorage `hfh:vidVoice`).
 
@@ -28,3 +28,15 @@ Alle Hub-Videos sehen gleich aus und klingen gleich. Vorbild ist der Stil gängi
 6. Ein geändertes Video bekommt eine neue `id` (z. B. `-v2`), weil Browser `/wiki/vid/*` 7 Tage zwischenspeichern.
 
 Spulen: `functions/wiki/vid/[[path]].js` beantwortet Range-Anfragen (pages.dev kann das sonst nicht).
+
+## Generatoren (Videos aus Daten, gleicher Stil)
+- `gen/cc-best.cjs g|jp` → Bestteam-Video CC (cc/index.html: BEST_B_*, BEST_WHY, HFH.VERSION). Rechnung: 400 Spiele je Team, jede Karte auf jedem Platz (16 Spiele, beste 8 mit 200 Spielen), jeder Skill aus (300 Spiele), gleiche Seeds. Je Gegner: Schlüsselspieler, beste Alternative mit Verlust in %, fehlender Skill.
+- `gen/sp.cjs <karten-id>` → SP-Video (Skills/Resonanz/Bond aus wiki/lib/hfh-data.js, Kurzfassung von Hand in `gen/sp-text.json`; CC-Zahlen aus BEST_WHY; Termin aus wiki/lib/release.js, Global-Schätzung = Japan + LAG wie im Wiki).
+- `gen/peak-best.cjs` → Peak-Bestteam-Video (lädt peak/index.html mit Playwright, Rangliste wie die Meta-Seite; Abstand zum zweitbesten Team und was es anders macht).
+- Neue Sim-Version → Generator erneut laufen lassen (die id enthält die Version, also neue Datei und neues Video).
+
+## Wissen für Bot und Web-Chat
+Nach jedem neuen Video: `node tools/video/vid-wissen.cjs [Bot-Ordner]`
+- trägt alle fertigen SP-Videos (`wiki/vid/sp-*.mp4`) in `SPVID` in wiki/lib/wiki.js ein (erscheinen auf der Spielerseite),
+- baut `chat-api/vidwissen.json` (je Video ganzer Sprechtext + Zahlen im Bild, search_wiki-Art "video") und tauscht es in `chat-api/daten.js`,
+- mit Bot-Ordner (z. B. `D:\HFH\hfh-discord-bot`) zusätzlich `wissen-hub/videos.json` für den Discord-Bot (lädt src/hub.js mit), danach `deploy\hochladen.bat`.

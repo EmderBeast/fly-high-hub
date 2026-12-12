@@ -1,0 +1,300 @@
+{
+ "id": "sp-5505-4.63.298",
+ "title": "Kotaro Bokuto (School Festival)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Kotaro Bokuto from School Festival. The Awakening ace: a wing spiker from Fukurodani, specialty serve and power. Out in Japan since September 18, 2026. He is not on Global yet. If Global keeps its usual gap of about 180 days, expect him around March 2027.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 200,
+     "lines": [
+      "Bokuto",
+      "School Festival"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 500,
+     "text": "SP · wing spiker · Fukurodani",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 620,
+     "head": "Japan",
+     "text": "September 18, 2026",
+     "color": "k",
+     "atF": 0.44313725490196076,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 750,
+     "head": "Global (estimate)",
+     "text": "~ March 2027 · Japan + 180 days",
+     "color": "p",
+     "atF": 0.596078431372549,
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "rot": 3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Bokuto is built around Team Morale Awakening. Both teams gain sixty morale every round, and when your side awakens, the opponent awakens too. In return, Awakening gives your players thirty percent basic stats, and his Strength keeps climbing while it lasts.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Skills"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 1 · High Spirits",
+     "text": "+50 Power Attack per 10 morale; in Awakening +100 % Awareness and team stats +30 %",
+     "color": "",
+     "at": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 2 · Outstanding Serve",
+     "text": "Serve 180 %; +200 % if both sides awaken; Ultimate cooldowns −2",
+     "color": "g",
+     "at": 1.2
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 500,
+     "w": 800,
+     "head": "Skill 3 · Ace Spirit",
+     "text": "Both teams +60 morale per round; opponent awakens too; Strength up to +200 %",
+     "color": "b",
+     "at": 2.1
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 500,
+     "w": 800,
+     "head": "Ultimate · Full Energy Spike",
+     "text": "Power spike 330 %, +100 % in Awakening",
+     "color": "r",
+     "at": 3
+    },
+    {
+     "kind": "stamp",
+     "x": 1180,
+     "y": 780,
+     "text": "Game tables · max level",
+     "at": 4.5
+    }
+   ]
+  },
+  {
+   "say": "His resonances are why he dominates. Resonance two removes all his cooldowns during Awakening. Resonance four adds one hundred percent spike power with every spike, up to one thousand percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "In Awakening: both sides +40 % stats, his skills have no cooldown, +40 % Strength",
+     "color": "p",
+     "atF": 0.19270833333333334
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "In Awakening every spike adds +100 % power, up to 1000 %; removes debuffs",
+     "color": "p",
+     "atF": 0.4947916666666667
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "School Festival bond with Konoha and Komi: +20 % stats for them when he spikes",
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/215505.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "say": "Now the math. Our Club Contest simulator, version 4 point 63, played every best team four hundred times. Bokuto is in all four best Japan teams. The clearest case is the Receive team with 669 million points, where he scores 88 percent of them. The best replacement there, Hoshiumi from Winter Sports, costs 58 percent. His most valuable part is resonance four: switched off, the team loses 42 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The math · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "head": "Japan · vs Receive · 669 M",
+     "text": "Starts on pos 1, whole match · 88 % of points",
+     "color": "g",
+     "at": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 395,
+     "head": "Japan · vs Quick · 601 M",
+     "text": "Starts on pos 1, whole match · 89 % of points",
+     "color": "k",
+     "at": 0.9
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 560,
+     "head": "Japan · vs Block · 530 M",
+     "text": "Starts on pos 1, whole match · 83 % of points",
+     "color": "k",
+     "at": 1.4
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 725,
+     "head": "Japan · vs Power · 575 M",
+     "text": "Starts on pos 1, whole match · 83 % of points",
+     "color": "k",
+     "at": 1.9
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 230,
+     "text": "669 M points",
+     "atF": 0.36159600997506236
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 380,
+     "head": "Best replacement",
+     "text": "Hoshiumi WS · −58 %",
+     "color": "r",
+     "atF": 0.6084788029925187
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 520,
+     "head": "Most valuable part",
+     "text": "Resonance 4 · −42 % without",
+     "color": "p",
+     "atF": 0.8054862842892768
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 660,
+     "head": "Method",
+     "text": "400 matches · alternatives 200 · skills off 300",
+     "color": "b",
+     "at": 1.2
+    }
+   ]
+  },
+  {
+   "say": "Pick him first. He is the main scorer in all four of our Japan teams. All numbers, skill texts and the full teams are on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Best use",
+      "Main scorer, every boss"
+     ],
+     "size": 92,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/players",
+     "white": true,
+     "at": 1.6
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Simulator averages · real matches vary",
+     "color": "r",
+     "at": 2.6,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "char": 5505,
+  "ver": "4.63.298",
+  "lag": 180,
+  "gl": null,
+  "glEst": "2027-03-17T00:00:00.000Z",
+  "jp": "2026-09-18"
+ }
+}
