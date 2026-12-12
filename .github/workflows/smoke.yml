@@ -1,0 +1,22 @@
+name: Hub smoke test
+# Opens every Hub sub page (PAGES in index.html) in headless Chromium and fails on JavaScript errors.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Smoke test
+        run: node tools/smoke/smoke.cjs .
