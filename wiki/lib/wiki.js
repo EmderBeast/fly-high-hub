@@ -878,12 +878,51 @@ window.HFH_JPCHG.params = {
     if (k === "common" || k === "pre" || k === "periodic") return "public";
     return "blue";
   }
-  function evHero(e, name, st, when) {
-    const t = evT(), ids = e.k === "banner" ? (e.newC && e.newC.length ? e.newC : e.chars || []) : e.char ? [e.char] : [];
-    const pics = ids.filter((id) => evC(id)).slice(0, 3).map((id) => `<a href="#player-${id}" title="${esc(evCN(evC(id)))}"><img src="${img.photo(id)}" alt="" onerror="this.remove()"></a>`).join("");
-    const kind = e.k === "banner" ? (e.newC && e.newC.length ? t.newChar : kindN(e.kind)) : t.k[e.k] || e.k;
-    return `<div class="evg-hero" style="background-image:url(img/ev/bg/${evBg(e)}.webp)"><div class="evg-shade"></div>${pics ? `<div class="evg-pics">${pics}</div>` : ""}<div class="evg-title"><span class="evg-kind">${esc(kind)}</span><h2>${esc(name)}</h2><div class="evg-time"><span>⏱ ${when}</span>${st}</div></div></div>`;
+  /* Echte Spielbilder im Popup (Wunsch Emder 12.12.: "die Namen sagen mir nichts, mit einem Klick sehen, wie es aussah").
+     Banner: Werbebanner des Spielers aus dem Startbildschirm (UI_System_BannerImage_* in language/<sprache>/ui/home.ab), img/ev/ban/<de|en>/<Karten-ID>.webp.
+     Events: Hintergrund der Event-Ansicht + englisches Event-Logo aus den Global-Bundles, zusammengesetzt mit tools/events-assets/compose.py, img/ev/art/<key>.webp.
+     Fehlt ein Bild im Spiel-Dump, sagt das Popup das offen (kein Ersatzbild als "echt" ausgeben). */
+  const EVBAN = new Set([1109, 1201, 1301, 1601, 1704, 2301, 2605, 2606, 2707, 2711, 5001, 5003, 5004, 5005, 5101, 5102, 5103, 5104, 5201, 5202, 5203, 5204, 5205, 5206, 5301, 5302, 5303, 5304, 5305, 5306, 5401, 5402, 5501, 5502, 5503, 5504, 5505, 5506, 5507, 5601, 5602, 5603, 5701, 5702, 5801, 5802, 5901, 5902, 5903, 6001, 6002, 6101, 6102]);
+  const EVIT = {
+    de: { ban: "Banner im Spiel", banOf: (n) => `Werbebanner von ${n} im Spiel`, banMiss: (n) => `Für ${n} ist im Spiel-Dump kein Bannerbild enthalten.`, banMissN: (n) => `Ohne Bannerbild im Spiel-Dump: ${n}.`, banSel: "Die Auswahl-Banner selbst sind im Spiel-Dump nicht als Bild enthalten. Hier die Werbebanner der wählbaren Spieler:", banGl: "Bild aus der Global-Fassung (die Japan-Fassung ist nicht im Dump).", gen: "Für dieses Event gibt es im Spiel-Dump kein eigenes Bild, gezeigt wird ein allgemeiner Spielhintergrund." },
+    en: { ban: "Banner in the game", banOf: (n) => `In-game banner of ${n}`, banMiss: (n) => `The game files contain no banner image for ${n}.`, banMissN: (n) => `No banner image in the game files: ${n}.`, banSel: "The select banners themselves are not in the game files as an image. Here are the banners of the selectable players:", banGl: "Image from the Global version (the Japan version is not in the files).", gen: "The game files have no own image for this event, a general game background is shown." } };
+  const evIT = () => EVIT[L()] || EVIT.en;
+  const evBanSrc = (id) => `img/ev/ban/${L() === "de" ? "de" : "en"}/${id}.webp`;
+  function evArt(e) {
+    const en = String((e.n && e.n.en) || "").toLowerCase(), ja = String((e.n && e.n.ja) || ""), k = e.k;
+    const FATE = [[/concept/, "concepts"], [/crow.*cat/, "crowcat"], [/frenzied/, "skies"], [/strongest/, "strongest"], [/seagull/, "seagulls"], [/top contender/, "top"]];
+    const fk = (n) => { for (const [r, x] of FATE) if (r.test(n)) return x; return ""; };
+    if (k === "fate") return /karasuno vs/.test(en) ? "fate-ksvs" : fk(en) ? "fate-" + fk(en) : "fate-rivalry";
+    if (k === "pre") { const f = evList(evReg).find((x) => x.k === "fate" && x.s0 <= addDays((e.s0 || e.s).slice(0, 10), 3) && x.e0 >= (e.s0 || e.s)); const x = f && fk(String((f.n && f.n.en) || "").toLowerCase()); return x ? "pre-" + x : "pre"; }
+    if (k === "common") return /daily spin/.test(en) ? "spin" : /practice|練習/.test(en + ja) ? "practice" : /exchange/.test(en) ? "exchange" : /monthly/.test(en) ? "monthly" : /takeda/.test(en) ? "takeda" : /special training/.test(en) ? "training" : /yaku/.test(en) ? "yaku" : "";
+    if (k === "fest") return /winter trial/.test(en) ? "wintertrial" : /new year/.test(en) ? "newyear" : /anniv/.test(en) ? "anniv" : /ghost/.test(en) ? "ghost" : "";
+    if (k === "treasure") return /winter/.test(en) ? "t-winter" : /beach/.test(en) ? "t-beach" : /gym|体育館/.test(en + ja) ? "t-gym" : "";
+    if (k === "ptheme" || (k === "banner" && /ur wish/.test(en))) return /benkei/.test(en) ? "pt-benkei" : /middle blocker/.test(en) ? "pt-mb" : /defensive/.test(en) ? "pt-def" : /fierce spiker|強烈スパイク/.test(en + ja) ? "pt-fierce" : /ur wish/.test(en) ? "pt-urwish" : /セッター/.test(ja) ? "pt-setter" : /熱意/.test(ja) ? "pt-zeal" : /稲荷崎/.test(ja) ? "pt-proud" : /テクニック/.test(ja) ? "pt-dominate" : "";
+    return { guess: "guess", chain: "chain", luck: "luck", mem: "mem", bp: "bp", freedom: "freedom", canteen: "canteen", running: "running", mini: "memgame", bbq: "bbq", diy: "diy", scrim: "scrim" }[k] || "";
   }
+  function evHero(e, name, st, when) {
+    const t = evT(), it = evIT(), ids = e.k === "banner" ? (e.newC && e.newC.length ? e.newC : e.chars || []) : e.char ? [e.char] : [];
+    const kind = e.k === "banner" ? (e.newC && e.newC.length ? t.newChar : kindN(e.kind)) : t.k[e.k] || e.k;
+    const title = `<div class="evg-title"><span class="evg-kind">${esc(kind)}</span><h2>${esc(name)}</h2><div class="evg-time"><span>⏱ ${when}</span>${st}</div></div>`;
+    const art = evArt(e);
+    if (e.k === "banner" && !art) {
+      const cn = (id) => evC(id) ? evCN(evC(id)) : relName({ id, n: (RELC[id] || {}).n });
+      const glNote = evReg === "jp" ? `<p class="evg-bnote">${esc(it.banGl)}</p>` : "";
+      if (ids.length === 1) {
+        const id = ids[0];
+        if (EVBAN.has(id)) return `<div class="evg-ban"><a href="${evBanSrc(id)}" target="_blank" rel="noopener" title="${esc(it.banOf(cn(id)))}"><img src="${evBanSrc(id)}" alt="${esc(it.banOf(cn(id)))}" loading="lazy"></a></div><div class="evg-hero evg-bar">${title}</div>${glNote}`;
+        return `<div class="evg-hero" style="background-image:url(img/ev/bg/${evBg(e)}.webp)"><div class="evg-shade"></div>${evPics(ids)}${title}</div><p class="evg-bnote miss">⚠ ${esc(it.banMiss(cn(id)))}</p>`;
+      }
+      const have = ids.filter((id) => EVBAN.has(id)), miss = ids.filter((id) => !EVBAN.has(id));
+      return `<div class="evg-hero" style="background-image:url(img/ev/bg/${evBg(e)}.webp)"><div class="evg-shade"></div>${evPics(ids)}${title}</div>${have.length ? `<p class="evg-bnote">${esc(it.banSel)}</p><div class="evg-bans">${have.map((id) => `<a href="${evBanSrc(id)}" target="_blank" rel="noopener" title="${esc(cn(id))}"><img src="${evBanSrc(id)}" alt="${esc(cn(id))}" loading="lazy"></a>`).join("")}</div>` : ""}${miss.length ? `<p class="evg-bnote miss">⚠ ${esc(it.banMissN(miss.map(cn).join(", ")))}</p>` : ""}${glNote}`;
+    }
+    if (art) {
+      const keep = ["luck", "mem"].includes(e.k);
+      return `<div class="evg-hero art" style="background-image:url(img/ev/art/${art}.webp)"><div class="evg-shade"></div>${keep ? evPics(ids) : ""}${title}</div>`;
+    }
+    return `<div class="evg-hero" style="background-image:url(img/ev/bg/${evBg(e)}.webp)"><div class="evg-shade"></div>${evPics(ids)}${title}</div>${e.k !== "sp" && e.k !== "update" ? `<p class="evg-bnote">ℹ ${esc(it.gen)}</p>` : ""}`;
+  }
+  const evPics = (ids) => { const p = ids.filter((id) => evC(id)).slice(0, 3).map((id) => `<a href="#player-${id}" title="${esc(evCN(evC(id)))}"><img src="${img.photo(id)}" alt="" onerror="this.remove()"></a>`).join(""); return p ? `<div class="evg-pics">${p}</div>` : ""; };
   function evDesc(e) { const d = (evT().kd || {})[e.k]; return d ? `<p class="evg-desc">${esc(d)}</p>` : ""; }
   const evTile = ([id, n]) => { const it = EVD.items[id] || {}, nm = evItem(id);
     return `<span class="evg-it r${it.r || 0}" title="${esc(nm)}${n > 1 ? " ×" + nf(n) : ""}">${it.ic ? `<img src="img/ev/it/${it.ic.toLowerCase()}.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('em'),{textContent:this.parentNode.title}))">` : `<em>${esc(nm)}</em>`}${n > 1 ? `<b>${n >= 10000 ? nf(Math.round(n / 1000)) + "K" : nf(n)}</b>` : ""}</span>`; };
