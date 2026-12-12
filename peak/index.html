@@ -4465,7 +4465,7 @@ HFH.defaultCC = () => ({
   shMorCourt: true,           // 'table' (4.63.292): as the table, 600 also from the bench, both kept for the set after he leaves. 4.63.286: Shirabu BB S3 morale parts (+Strength from 600 / 1200 gathered morale) only count while he stands on the court and are lost when he leaves it (the user 09.12.2026, game; data 52053131/151 -> 171/172/161/162 with ComeOnPlayer); false: also from the bench (bench path 52053181), up to 4.63.285
   shBaseCourt: false,         // 4.63.290: true = Shirabu BB S3 base part (+Strength for everyone) only while he stands on the court (one player's statement); false (default, the user 09.12.2026): stays with the teammates for the set after his sub, as in the data (set duration, removal only at an awakening start with him on court) and a player's test ("works from the bench, only the base, it doesn't scale")
   shR4Bench: true,            // 4.63.286: Shirabu BB R4 +Strength/+Spirit after his S3 ends an awakening only ends at an awakening that starts while he is on the court (game data 52055431 with ComeOnPlayer; the user 09.12.2026: as the table); false: ends at the next awakening wherever he is, up to 4.63.285
-  shR4Any: true,              // 4.63.286: Shirabu BB R4 exit buff (+40 % Strength/Spirit when his S3 ends the awakening) at every resonance level (a player's screenshot at skills 1/1/1/1, 09.12.2026; AfterSkill 52055421 of 52053121); below R4 it is never removed (52055431 is in the R4 step); false: only from R4, up to 4.63.285
+  shR4From: 2,                // 4.63.296: from which resonance step Shirabu BB's R4 exit buff (+40 % Strength/Spirit when his S3 ends the awakening, AfterSkill 52055421 of 52053121) works. 2 (default): from R2, Garena changed it on 12.12.2026 (the user: before it came from R1, now from R2); 1: every step, as Garena up to 11.12.2026 (a player's screenshot at skills 1/1/1/1) and the sim 4.63.286-295; 4: only from R4, as the table (SkillResonanceNumber >= 10). Below R4 it is never removed (52055431 is in the R4 step)
   shR2R4: true,               // 4.63.286: Shirabu BB +100 % own Strength from 600 morale (R4 text) already at R2: game data resonance step 5205502 (R2) holds 52055411 (the user 09.12.2026: the game gives it at R2); false: only from R4, up to 4.63.285
   // 4.63.292 (the user 09.12.2026: "genau aus den Tabellen"): strict-table variants of rules that follow the game text, a capture or the
   // user. Off up to 4.63.291. 4.63.292 (the user 09.12.2026 "ok"): koS3Bench 'cd', koS1Keep, aoR2Table, fuS3Table on (Global and JP
@@ -9430,11 +9430,13 @@ K[5205] = k => {
   k.aura({stat: 'Strength', val: () => (p.onCourt && sim.isAwakened()) ? 0 : ((sim.cc.shBaseCourt ? p.onCourt : p.everOnCourt) ? P('S3', 4) : 0) + (m6() ? P('S3', 6) : 0) + (m12() ? P('S3', 8) : 0), who: q => q.onCourt});
   const fs = k.sk('S4');
   let exitBuff = false;
-  // 4.63.286 (rule shR4Any, a player's screenshot 09.12.2026: Shirabu with skills 1/1/1/1 gave "Strength&Spirit Stat Up +40 %, 1 Set(s)"):
-  // the exit buff 52055421 is an AfterSkill of the S3 part 52053121, so it runs at every resonance level; its own check
-  // (SkillResonanceNumber >= 10) does not hold it back in the game. The removal at the next awakening (52055431) is only in the R4
-  // step, so below R4 the buff stays for the set. Off: only from R4, as up to 4.63.285.
-  const r4Any = sim.cc.shR4Any !== false;
+  // 4.63.296 (rule shR4From): the exit buff 52055421 is an AfterSkill of the S3 part 52053121. Up to 11.12.2026 it ran in the game
+  // at every resonance step (a player's screenshot 09.12.2026: skills 1/1/1/1 gave "Strength&Spirit Stat Up +40 %, 1 Set(s)"; sim
+  // 4.63.286-295, rule shR4Any); on 12.12.2026 Garena changed it to R2 and up (the user). The table's own check is
+  // SkillResonanceNumber >= 10 (= R4), value 4. The removal at the next awakening (52055431) is only in the R4 step, so below R4 the
+  // buff stays for the set. Older saves with shR4Any false read as 4.
+  const r4From = sim.cc.shR4Any === false ? 4 : (+sim.cc.shR4From || 2);
+  const r4Any = (p.R || 0) >= Math.min(4, Math.max(1, Math.round(r4From)));
   if (fs) {
     fs.after = a => {
       if (sim.isAwakened()) {
