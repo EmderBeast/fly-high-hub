@@ -877,8 +877,26 @@ window.HFH_JPCHG.params = {
   function evDesc(e) { const d = (evT().kd || {})[e.k]; return d ? `<p class="evg-desc">${esc(d)}</p>` : ""; }
   const evTile = ([id, n]) => { const it = EVD.items[id] || {}, nm = evItem(id);
     return `<span class="evg-it r${it.r || 0}" title="${esc(nm)}${n > 1 ? " ×" + nf(n) : ""}">${it.ic ? `<img src="img/ev/it/${it.ic.toLowerCase()}.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('em'),{textContent:this.parentNode.title}))">` : `<em>${esc(nm)}</em>`}${n > 1 ? `<b>${n >= 10000 ? nf(Math.round(n / 1000)) + "K" : nf(n)}</b>` : ""}</span>`; };
+  /* Chain Pack wie im Spiel (Wunsch Emder 12.12.): Tafeln in Schlangenform, 3 je Reihe, Pfeile dazwischen, Free/Preis-Knopf auf dem Sockel.
+     Grafiken aus der Chain-Pack-Ansicht des Spiels in img/ev/chain/ (fehlt eine, greift das CSS-Ersatzbild). */
+  function evChain(sx) {
+    const t = evT(), N = window.innerWidth < 600 ? 2 : 3, pos = (i) => { const r = Math.floor(i / N), c = i % N; return [r, r % 2 ? N - 1 - c : c]; };
+    let h = "";
+    sx.rows.forEach(([l, r], i) => {
+      const [row, col] = pos(i), p = l[1], n = l[2];
+      const btn = p ? `<span class="evc-btn" title="${esc(evLabel(l))}"><img src="img/ev/chain/gem.webp" alt="">${nf(n)}</span>` : `<span class="evc-btn free${i === 0 ? " on" : ""}">Free</span>`;
+      h += `<div class="evc-pk" style="grid-row:${row * 2 + 1};grid-column:${col * 2 + 1}"><div class="evc-in"><span class="evg-its">${r.map(evTile).join("")}</span></div>${btn}</div>`;
+      if (i + 1 < sx.rows.length) {
+        const [r2, c2] = pos(i + 1);
+        h += r2 === row ? `<i class="evc-ar ${c2 > col ? "r" : "l"}" style="grid-row:${row * 2 + 1};grid-column:${Math.min(col, c2) * 2 + 2}"></i>`
+          : `<i class="evc-ar d" style="grid-row:${row * 2 + 2};grid-column:${col * 2 + 1}"></i>`;
+      }
+    });
+    return `<section class="evg-sec evc"><h3>${esc(t.sec.chain)}</h3><div class="evc-grid n${N}">${h}</div></section>`;
+  }
   function evSecG(sx) {
     const t = evT();
+    if (sx.t === "chain") return evChain(sx);
     if (sx.t === "pool" || sx.t === "prizes" || sx.t === "bp") return `<section class="evg-sec"><h3>${esc(t.sec[sx.t] || sx.t)}</h3><div class="evg-grid">${sx.rows.map(([l, r]) => `<div class="evg-cell"><span class="evg-its">${r.map(evTile).join("")}</span><small>${esc(evLabel(l))}</small></div>`).join("")}</div></section>`;
     const rows = sx.rows.map(([l, r]) => `<div class="evg-row"><span class="evg-l">${esc(evLabel(l))}</span><span class="evg-its">${r.map(evTile).join("")}</span></div>`).join("");
     const tot = sx.total ? `<div class="evg-row tot"><span class="evg-l">${t.total}</span><span class="evg-its">${sx.total.map(evTile).join("")}</span></div>` : "";
