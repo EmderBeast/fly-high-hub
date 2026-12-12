@@ -1,0 +1,34 @@
+// Smoke test for the Hub: opens every sub page (PAGES in index.html) in headless Chromium and fails on JS errors.
+// Run: node tools/smoke/smoke.cjs [hub-root]   (needs playwright; GitHub Action .github/workflows/smoke.yml runs it on every push/PR)
+// Ignored: failed resource loads (fonts, /chat-api: the Cloudflare functions do not run on the local server).
+const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
+const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
+const WAIT = +(process.env.WAIT || 4000);
+const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const PAGES = eval('(' + src.slice(src.indexOf('const PAGES = {') + 14, src.indexOf('};', src.indexOf('const PAGES = {')) + 1) + ')');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
+const server = http.createServer((q, r) => {
+  let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+});
+const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
+(async () => {
+  await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const BASE = `http://127.0.0.1:${server.address().port}`;
+  const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+  const bad = []; let n = 0;
+  for (const tab of Object.keys(PAGES).filter(t => !process.env.ONLY || process.env.ONLY.split(',').includes(t))) for (const pg of PAGES[tab]) {
+    const p = await c.newPage(), errs = [], where = `#${tab}/${pg}`;
+    p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
+    p.on('console', m => { if (m.type() === 'error' && !IGNORE.some(rx => rx.test(m.text()))) errs.push('console: ' + m.text()); });
+    try { await p.goto(`${BASE}/index.html${where}`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT); }
+    catch (e) { errs.push('load: ' + e.message.split('\n')[0]); }
+    n++; const u = [...new Set(errs)];
+    console.log((u.length ? 'FAIL ' : 'ok   ') + where + (u.length ? '\n  ' + u.slice(0, 5).join('\n  ') : ''));
+    if (u.length) bad.push(where); await p.close();
+  }
+  await b.close(); server.close();
+  console.log(`\n${n - bad.length}/${n} pages without errors` + (bad.length ? ': failed ' + bad.join(', ') : ''));
+  process.exit(bad.length ? 1 : 0);
+})();

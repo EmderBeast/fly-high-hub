@@ -16,3 +16,6 @@ Nach jedem neuen CC-Stand einmal `python3 tools/cc-schlank.py` laufen lassen: ho
 - Gleiche KI und gleiches Wissen wie der Discord-Bot. Werkzeuge im Web: search_wiki, Diamanten- und Gacha-Rechner (keine Simulationen, keine Bilder).
 - Wissen neu bauen, wenn sich das Bot-Wissen ändert: `node tools/chat-wissen.cjs "D:\2nd Brain\hfh-discord-bot"` → schreibt `chat-api/daten.js` und `chat-api/prompt.js`, dann committen.
 - Geheimnis und Einstellungen nur in Cloudflare (Pages → Settings → Variables and Secrets): `ANTHROPIC_API_KEY` (geheim), optional `CHAT_PER_VISITOR` (15), `CHAT_PER_DAY` (300), `CHAT_MODEL`, `CHAT_EFFORT`, `CHAT_OFF=1` zum Abschalten. KV-Bindung `CHAT_KV` (Namespace `hub-chat`) für die Tageszähler. Neue Variablen wirken erst ab dem nächsten Deploy.
+
+## Automatischer Seitentest
+Bei jedem Push auf `main` und bei jedem PR öffnet die GitHub Action „Hub smoke test“ (`.github/workflows/smoke.yml`) alle Unterseiten aus `PAGES` in `index.html` (39 Stück) mit [Playwright](https://github.com/microsoft/playwright) und schlägt fehl, wenn auf einer Seite ein JavaScript-Fehler kommt (auch in Wiki/CC/Peak-Rahmen). Lokal: `node tools/smoke/smoke.cjs` (braucht `playwright`; `ONLY=wiki,cc` nur bestimmte Tabs, `WAIT=ms` Wartezeit je Seite). Neue Menüpunkte in `PAGES` werden automatisch mitgetestet.
