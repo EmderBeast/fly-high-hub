@@ -4977,12 +4977,15 @@ class Sim {
     // stat without the other auras of that kind, as the private server does after the Garena captures (skills.py, _copying; ArgsType
     // 13 / 15). Before, two of them in one team read each other without end (stack overflow). An aura is such a copy when the
     // stats are read while it is being worked out (modsFor called with it on top of the stack).
+    // 4.63.298: a copy found only inside another copy's reading (its first reading ever) counts 0 there too. Before, it counted the
+    // first time only, so the order of the readings changed the result: the match window's breakdown (opts.explain) reads more
+    // stats than a plain match and changed its score (Kuroo (School Flag) R4, test/why_explain.js).
     const st = this._aStack || (this._aStack = []);
     if (st.length) st[st.length - 1].copies = true;
     for (const a of this.auras) if (match(a.stat) && (mb || a.bench || !a.from || a.from.kind !== 'mem' || !a.from.p || a.from.p.onCourt) && a.on(p)) { let v;
       if (typeof a.val !== 'function') v = a.val;
       else if (st.length && (a.copies || st.includes(a))) v = a.mode === 'mul' ? 1 : 0;
-      else { st.push(a); try { v = a.val(p); } finally { st.pop(); } } if (v !== v) v = a.mode === 'mul' ? 1 : 0; if (a.mode === 'flat') late += v; else if (a.mode === 'mul') mul *= v; else if (a.mode === 'base') base += v; else pct += v; }
+      else { st.push(a); try { v = a.val(p); } finally { st.pop(); } if (st.length && a.copies) v = a.mode === 'mul' ? 1 : 0; } if (v !== v) v = a.mode === 'mul' ? 1 : 0; if (a.mode === 'flat') late += v; else if (a.mode === 'mul') mul *= v; else if (a.mode === 'base') base += v; else pct += v; }
     if (!this.cc.lateFlat) { flat += late; late = 0; }
     return {flat, late, pct, mul, base};
   }
@@ -5015,7 +5018,7 @@ class Sim {
       items.push({key: b.key, src: b.src, from: b.from, mode: b.mode === 'flat' ? (HFH.staticFlat(b) ? 'flat' : 'late') : b.mode || 'pct', v, stacks: b.stacks || 1, max: b.max || 0, debuff: !!b.debuff}); }
     const mb = !!this.cc.memBench, st = this._aStack || (this._aStack = []);
     for (const a of this.auras) if (match(a.stat) && (mb || a.bench || !a.from || a.from.kind !== 'mem' || !a.from.p || a.from.p.onCourt) && a.on(p)) {
-      let v; if (typeof a.val !== 'function') v = a.val; else if (st.includes(a)) v = a.mode === 'mul' ? 1 : 0; else { st.push(a); try { v = a.val(p); } finally { st.pop(); } }
+      let v; if (typeof a.val !== 'function') v = a.val; else if (st.length && (a.copies || st.includes(a))) v = a.mode === 'mul' ? 1 : 0; else { st.push(a); try { v = a.val(p); } finally { st.pop(); } if (st.length && a.copies) v = a.mode === 'mul' ? 1 : 0; }
       if (v !== v || (!v && a.mode !== 'mul') || (a.mode === 'mul' && v === 1)) continue;
       items.push({key: a.key || '', src: a.src || '', from: a.from, mode: a.mode === 'flat' ? (this.cc.lateFlat ? 'late' : 'flat') : a.mode || 'pct', v, aura: true});
     }
