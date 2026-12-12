@@ -17,7 +17,7 @@
     if (logo && home) {
       logo.setAttribute("role", "link");
       logo.setAttribute("tabindex", "0");
-      logo.title = /^de/i.test(document.documentElement.lang || navigator.language || "") ? "Startseite" : "Main page";
+      logo.title = { de: "Startseite", fr: "Accueil", es: "Portada", pt: "Página inicial" }[String(document.documentElement.lang || navigator.language || "").slice(0, 2).toLowerCase()] || "Main page";
       logo.addEventListener("click", function () { home.click(); });
       logo.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); home.click(); } });
     }

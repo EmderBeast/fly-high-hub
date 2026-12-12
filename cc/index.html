@@ -24,7 +24,7 @@ var st=document.createElement('style');st.textContent='@media (min-width:861px){
 +'@media (max-width:860px){#x3nav{display:none}}';
 (document.head||R).appendChild(st);
 /* title after the page's language (html lang), not the browser's */
-function lab(h){var de=/^de/i.test(R.lang||navigator.language||'');return h?(de?'Leiste einblenden':'Show sidebar'):(de?'Leiste ausblenden':'Hide sidebar')}
+function lab(h){var t={de:['Leiste einblenden','Leiste ausblenden'],fr:['Afficher la barre','Masquer la barre'],es:['Mostrar la barra','Ocultar la barra'],pt:['Mostrar a barra','Ocultar a barra']}[String(R.lang||navigator.language||'').slice(0,2).toLowerCase()]||['Show sidebar','Hide sidebar'];return t[h?0:1]}
 function apply(h){R.classList.toggle('x3-navhide',h);var b=document.getElementById('x3nav');if(b){b.textContent=h?'›':'‹';b.title=lab(h);b.setAttribute('aria-label',lab(h));b.setAttribute('aria-expanded',h?'false':'true')}
  try{window.dispatchEvent(new Event('resize'))}catch(e){}}
 apply(get());

@@ -83,3 +83,57 @@ HFH.peakAdd(
   [/^Coach · (Your team|Opponent)$/, (m, a) => [`Coach · ${a === 'Opponent' ? 'Adversaire' : 'Ton équipe'}`, `Entrenador · ${a === 'Opponent' ? 'Rival' : 'Tu equipo'}`, `Técnico · ${a === 'Opponent' ? 'Adversário' : 'Seu time'}`]],
   [/^Bench (\d) · (Your team|Opponent)$/, (m, a, b) => [`Banc ${a} · ${b === 'Opponent' ? 'Adversaire' : 'Ton équipe'}`, `Banquillo ${a} · ${b === 'Opponent' ? 'Rival' : 'Tu equipo'}`, `Banco ${a} · ${b === 'Opponent' ? 'Adversário' : 'Seu time'}`]]
 ]);
+/* 12.12.2026: interface texts that still fell back to English in French, Spanish and Portuguese (game terms stay English). */
+HFH.peakAdd({'Profil': 'Profile'}, [], {
+  'Profile': ['Profil', 'Perfil', 'Perfil'], 'Japan': ['Japon', 'Japón', 'Japão'], 'Show team': ['Afficher l’équipe', 'Mostrar equipo', 'Mostrar time'], 'Net': ['Filet', 'Red', 'Rede'],
+  'Whole match': ['Match entier', 'Partido entero', 'Partida inteira'], 'After the subs': ['Après les remplacements', 'Tras los cambios', 'Após as substituições'],
+  'comes in for': ['entre pour', 'entra por', 'entra no lugar de'], 'after rally': ['après l’échange', 'tras el rally', 'após o rally'], 'for': ['pour', 'por', 'por'],
+  'Load as your team': ['Charger comme ton équipe', 'Cargar como tu equipo', 'Carregar como seu time'],
+  'The defense plays without planned subs.': ['La défense joue sans remplacements prévus.', 'La defensa juega sin cambios planificados.', 'A defesa joga sem substituições planejadas.'],
+  'Green outline: comes in or goes out. ★ = main scorer (coach target).': ['Contour vert : entre ou sort. ★ = marqueur principal (cible du coach).', 'Borde verde: entra o sale. ★ = anotador principal (objetivo del entrenador).', 'Contorno verde: entra ou sai. ★ = principal pontuador (alvo do técnico).'],
+  'Tier list attack': ['Tier list attaque', 'Tier list ataque', 'Tier list ataque'], 'Tier list defense': ['Tier list défense', 'Tier list defensa', 'Tier list defesa'],
+  'More explanations, set rules and the sample match': ['Plus d’explications, règles du set et match exemple', 'Más explicaciones, reglas del set y partido de ejemplo', 'Mais explicações, regras do set e partida de exemplo'],
+  'Team menu': ['Menu de l’équipe', 'Menú del equipo', 'Menu do time'],
+  'The opponent does not substitute': ['L’adversaire ne fait pas de remplacements', 'El rival no hace cambios', 'O adversário não faz substituições'],
+  'Opponent: no substitutions': ['Adversaire : pas de remplacements', 'Rival: sin cambios', 'Adversário: sem substituições'],
+  'School bond: 4 or more players from one school': ['Bond d’école : 4 joueurs ou plus de la même école', 'Bond de escuela: 4 o más jugadores de la misma escuela', 'Bond de escola: 4 ou mais jogadores da mesma escola'],
+  '(4 or more players)': ['(4 joueurs ou plus)', '(4 o más jugadores)', '(4 ou mais jogadores)'],
+  'No bonds active. Bonds count when all partners are in the starting lineup.': ['Aucun bond actif. Les bonds comptent quand tous les partenaires sont dans la composition de départ.', 'Ningún bond activo. Los bonds cuentan cuando todos los compañeros están en la alineación inicial.', 'Nenhum bond ativo. Os bonds contam quando todos os parceiros estão na escalação inicial.'],
+  'No bonds active. Bonds count when all partners are on court.': ['Aucun bond actif. Les bonds comptent quand tous les partenaires sont sur le terrain.', 'Ningún bond activo. Los bonds cuentan cuando todos los compañeros están en la pista.', 'Nenhum bond ativo. Os bonds contam quando todos os parceiros estão em quadra.'],
+  'Without a specialty, every opponent with a specialty counters you': ['Sans specialty, tout adversaire avec une specialty te contre', 'Sin specialty, cualquier rival con specialty te contrarresta', 'Sem specialty, qualquer adversário com specialty contra você'],
+  'A specialty needs 4 starters with the same tag (Receive 5, the libero counts). If it counters the opponent’s, all actions get 15/20/25 % stronger (4/5/6 tags, Receive 5/6/7). In the Peak Challenge both teams counter each other.': [
+    'Une specialty demande 4 titulaires avec le même tag (Receive 5, le libéro compte). Si elle contre celle de l’adversaire, toutes les actions gagnent 15/20/25 % (4/5/6 tags, Receive 5/6/7). Dans le Peak Challenge, les deux équipes se contrent mutuellement.',
+    'Una specialty necesita 4 titulares con el mismo tag (Receive 5, el líbero cuenta). Si contrarresta la del rival, todas las acciones suben un 15/20/25 % (4/5/6 tags, Receive 5/6/7). En el Peak Challenge los dos equipos se contrarrestan entre sí.',
+    'Uma specialty precisa de 4 titulares com a mesma tag (Receive 5, o líbero conta). Se ela contra a do adversário, todas as ações ficam 15/20/25 % mais fortes (4/5/6 tags, Receive 5/6/7). No Peak Challenge os dois times se contram.'],
+  'From 4 starters with the same tag (Receive from 5, the libero counts). If it counters the opponent’s, all actions get 15/20/25 % stronger.': [
+    'À partir de 4 titulaires avec le même tag (Receive à partir de 5, le libéro compte). Si elle contre celle de l’adversaire, toutes les actions gagnent 15/20/25 %.',
+    'A partir de 4 titulares con el mismo tag (Receive a partir de 5, el líbero cuenta). Si contrarresta la del rival, todas las acciones suben un 15/20/25 %.',
+    'A partir de 4 titulares com a mesma tag (Receive a partir de 5, o líbero conta). Se ela contra a do adversário, todas as ações ficam 15/20/25 % mais fortes.'],
+  'New coaches come with Lv 3 and no coach PAs. Export / Import from the CC-Simulator brings level and PAs along.': ['Les nouveaux coachs arrivent au Nv 3 et sans PA de coach. Export / Import depuis le simulateur CC reprend le niveau et les PA.', 'Los entrenadores nuevos llegan con Nv 3 y sin PA de entrenador. Con Export / Import desde el simulador CC vienen el nivel y los PA.', 'Técnicos novos chegam com Nv 3 e sem PAs de técnico. Com Export / Import do simulador CC vêm o nível e os PAs.'],
+  '4 starters from one school: a bonus for everyone on court.': ['4 titulaires de la même école : un bonus pour tous ceux qui sont sur le terrain.', '4 titulares de la misma escuela: un bonus para todos los que están en la pista.', '4 titulares da mesma escola: um bônus para todos em quadra.'],
+  'No school with 4 starters.': ['Aucune école avec 4 titulaires.', 'Ninguna escuela con 4 titulares.', 'Nenhuma escola com 4 titulares.'],
+  'Rallies are counted over the whole match. Players of different positions may be swapped; the new one takes over the role on court. The game allows at most 4 substitutions.': [
+    'Les échanges sont comptés sur tout le match. On peut remplacer un joueur par un joueur d’un autre poste ; le nouveau reprend le rôle sur le terrain. Le jeu permet au plus 4 remplacements.',
+    'Los rallies se cuentan a lo largo de todo el partido. Se pueden cambiar jugadores de distinta posición; el nuevo asume el papel en la pista. El juego permite como máximo 4 cambios.',
+    'Os rallies são contados ao longo de toda a partida. Dá para trocar jogadores de posições diferentes; o novo assume o papel em quadra. O jogo permite no máximo 4 substituições.'],
+  'Counter wheel: Power beats Receive, Receive beats Quick, Quick beats Block, Block beats Power': ['Roue des contres : Power bat Receive, Receive bat Quick, Quick bat Block, Block bat Power', 'Rueda de contras: Power gana a Receive, Receive gana a Quick, Quick gana a Block, Block gana a Power', 'Roda de counters: Power vence Receive, Receive vence Quick, Quick vence Block, Block vence Power'],
+  'Tap a card or the bench to swap the player.': ['Touche une carte ou le banc pour changer le joueur.', 'Toca una carta o el banquillo para cambiar al jugador.', 'Toque numa carta ou no banco para trocar o jogador.'],
+  'View Lineup Specialty': ['Voir la Lineup Specialty', 'Ver la Lineup Specialty', 'Ver a Lineup Specialty'], 'View opponent specialty': ['Voir la specialty de l’adversaire', 'Ver la specialty del rival', 'Ver a specialty do adversário'],
+  'Error in the simulation': ['Erreur dans la simulation', 'Error en la simulación', 'Erro na simulação']
+}, [
+  [/^Libero for off$/, 'Libéro désactivé', 'Líbero desactivado', 'Líbero desligado'],
+  [/^Choose coach: (.+)$/, 'Choisir le coach : $1', 'Elegir entrenador: $1', 'Escolher técnico: $1'],
+  [/^Coach: (.*[^.])$/, 'Coach : $1', 'Entrenador: $1', 'Técnico: $1'],
+  [/^Substitution plan: (\d) of 4$/, 'Plan de remplacements : $1 sur 4', 'Plan de cambios: $1 de 4', 'Plano de substituições: $1 de 4'],
+  [/^Delete substitution (\d)$/, 'Supprimer le remplacement $1', 'Borrar el cambio $1', 'Apagar a substituição $1'],
+  [/^Show you · attack$/, 'Afficher toi · attaque', 'Mostrar tú · ataque', 'Mostrar você · ataque'],
+  [/^Show opponent · defense$/, 'Afficher adversaire · défense', 'Mostrar rival · defensa', 'Mostrar adversário · defesa'],
+  [/^(\d+) defenses$/, '$1 défenses', '$1 defensas', '$1 defesas'],
+  [/^Bench slot (\d): empty, choose a player$/, 'Place de banc $1 : vide, choisir un joueur', 'Puesto de banquillo $1: vacío, elegir jugador', 'Vaga do banco $1: vazia, escolher jogador'],
+  [/^Bench (\d): (.+), swap$/, 'Banc $1 : $2, changer', 'Banquillo $1: $2, cambiar', 'Banco $1: $2, trocar'],
+  [/^Take (.+) off the bench$/, 'Retirer $1 du banc', 'Quitar a $1 del banquillo', 'Tirar $1 do banco'],
+  [/^(.+) taken off the bench$/, '$1 retiré du banc', '$1 quitado del banquillo', '$1 tirado do banco'],
+  [/^([^.,:]{1,40}) replaces ([^.,:]{1,40})$/, '$1 remplace $2', '$1 sustituye a $2', '$1 substitui $2'],
+  [/^(.+) → position (\d)$/, '$1 → poste $2', '$1 → posición $2', '$1 → posição $2'],
+  [/^(.+) → bench$/, '$1 → banc', '$1 → banquillo', '$1 → banco']
+]);
