@@ -4477,6 +4477,7 @@ HFH.defaultCC = () => ({
   aoR2Table: true,            // Aone AS R2 as armed buffs of 1 set (table 51035221/51035231): after his block Ult every spike of those players +50 %, sure crit for the block players who stood on the court with him at a round start; false: next spike only (aoR2Set after his sub)
   fuS3Table: true,            // Futakuchi AS S3 +100 % spike power as a buff of 1 set for the players on the court when Ultra Spike enters cooldown (table 51043121); false: while Ultra Spike cools down, for every spiker (fuS3Bench)
   fuSlotSwap: true,           // 4.63.285: Futakuchi (1506) S1/S2 as in the game data: the serve at S1's level, the block bonus at S2's level (skill lists 1506101-03 / 1506201-03 swapped against their texts); false: as the texts, up to 4.63.284
+  kjS2Table: true,            // 4.63.297: Kageyama (Jazz) S2 per game version as in the tables (buff 59022111-13 ModifyTarget): JP +60/80/100 % on the serve itself (160/180/200 %), Global on his Receive for 2 net crossings and the serve at 100 %; false: everywhere like JP and the text, up to 4.63.296
   kgS3Bench: true,            // 4.63.284: Kageyama S3 [Competitive Spirit] stacks from opponent crits also while he is on the bench (game data 11093131, no ComeOnPlayer); false: only on the court, up to 4.63.283
   yaR4Bench: true,            // 4.63.284: Yaku FF R4 team DEF/ATK Technique go on after he is subbed out (game data 53035411/21, no ComeOnPlayer); false: only on the court, up to 4.63.283
   kuR2Bench: true,            // 4.63.284: Hoshiumi R2 Strength/Spirit stacks from our serves and blocks also while he is on the bench (game data 26055212, no ComeOnPlayer); false: only on the court, up to 4.63.283
@@ -10726,8 +10727,17 @@ K[5902] = k => {
     for (const q of sim.court()) k.buff(q, 'kjS1', 'Strength', P('S1', 2), {dur: {turn: P('S1', 3) + 1}, stackless: true});
   });
   const ss = k.sk('S2');
-  if (ss) { ss.before = a => { a.forceCrit = true; }; ss.after = () => { for (const q of sim.players) sim.addPB(q, 'kjS2', P('S2', 2), {filter: isQuick, ref: 'Quick', dur: {turn: P('S2', 3)}, stackless: true}); }; }
-  const os = k.sk('S4');
+  // 4.63.297 (rule kjS2Table, the user 12.12.2026: per game version as in the tables): the +60/80/100 % of SHARP SERVE are buff
+  // 59022111-13 (Type 6 action power, on him, 2 net crossings). JP: ModifyTarget 5 = Serve, so the serve has 160/180/200 % as the text.
+  // Global (tables 02.12.2026 and CDN 166317): ModifyTarget 4 = Receive, so the serve stays at 100 % and his Receive gets the bonus.
+  const kjGl = !sim.jp && sim.cc.kjS2Table !== false;
+  if (ss) {
+    ss.before = a => { a.forceCrit = true; if (kjGl) a.pct = 100; };
+    ss.after = () => {
+      for (const q of sim.players) sim.addPB(q, 'kjS2', P('S2', 2), {filter: isQuick, ref: 'Quick', dur: {turn: P('S2', 3)}, stackless: true});
+      if (kjGl) sim.addPB(p, 'kjS2r', P('S2', 1) - 100, {filter: a => a.type === 'receive' && a.actor === p, ref: 'Receive', dur: {nc: 2}, stackless: true});
+    };
+  }  const os = k.sk('S4');
   if (os) os.after = () => { const v = Math.min(P('S4', 4), Math.floor(consumed / P('S4', 2)) * P('S4', 3)); if (v > 0) for (const q of sim.players) k.buff(q, 'kjS4', 'Strength', v, {dur: {nc: P('S4', 5)}, replace: true}); };
 };
 
