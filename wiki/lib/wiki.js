@@ -674,7 +674,7 @@ window.HFH_JPCHG.params = {
     const nxt = new Date(ws); nxt.setDate(nxt.getDate() + 7);
     const rows = CC_ORDER.map((s, i) => { const off = ((i - cur) % 8 + 8) % 8, d = new Date(ws); d.setDate(d.getDate() + off * 7);
       return `<tr class="${off === 0 ? "on" : ""}"><td class="r">${i + 1}.</td><td>${sLink(s)}${off === 0 ? ` <span class="wk-live">${t.ccNow}</span>` : ""}</td><td class="nw">${t.ccFrom} ${fmtD(d)}</td></tr>`; }).join("");
-    root.innerHTML = `<p class="wk-intro">${t.ccIntro}</p><div class="wk-cols">${big(cur, t.ccNow, ws)}${big((cur + 1) % 8, t.ccNext, nxt)}</div>
+    root.innerHTML = `<p class="wk-intro">${t.ccIntro}</p>${evVid("clubcontest")}<div class="wk-cols">${big(cur, t.ccNow, ws)}${big((cur + 1) % 8, t.ccNext, nxt)}</div>
       <div class="wk-panel"><h2 class="wk-h2">${t.ccOrder}</h2><table class="wk-tbl wk-cc"><tr><th>#</th><th>${t.school}</th><th>${t.ccWeek}</th></tr>${rows}</table><p class="hint2">${t.ccNote}</p></div>
       <div class="wk-panel"><h2 class="wk-h2">${t.ccLine}</h2><p class="hint2" style="margin-top:0">${esc(t.ccLineNote)}</p>${boss}</div>`;
   }
@@ -734,10 +734,10 @@ window.HFH_JPCHG.params = {
   EVT.pt = Object.assign({}, EVT.en, { tab: "Próximos eventos", intro: "O que chega ao jogo nas próximas semanas, com datas e recompensas tiradas dos arquivos do jogo.", now: "Ao vivo", important: "Importante", rewards: "Recompensas" });
   const evT = () => EVT[L()] || EVT.en;
   // Videos zu den Events (KI-Stimme, aus Spieldaten gebaut); neue Videos oben eintragen
-  const EVVID = [{ id: "global-roadmap-2026-12", reg: "gl", until: "2027-01-20", t: { de: "Video: Global-Fahrplan 12.12. bis 20.01. (Englisch)", en: "Video: Global roadmap Dec 12 to Jan 20" } }];
+  const EVVID = [{ id: "cc-best-global-2026-12", page: "clubcontest", until: "2027-01-31", t: { de: "Video: Beste CC-Teams Global (Englisch)", en: "Video: Best CC teams on Global" } }, { id: "global-roadmap-2026-12-v2", page: "events", reg: "gl", until: "2027-01-20", t: { de: "Video: Global-Fahrplan 12.12. bis 20.01. (Englisch)", en: "Video: Global roadmap Dec 12 to Jan 20" } }];
   let evVoice = "f"; try { evVoice = localStorage.getItem("hfh:vidVoice") === "m" ? "m" : "f"; } catch (x) {}
   const evVidSrc = (id, v) => `vid/${id}${v === "f" ? "-f" : ""}.mp4`;
-  const evVid = () => { const v = EVVID.find((x) => x.reg === evReg && new Date(x.until + "T23:59Z") >= new Date()); if (!v) return "";
+  const evVid = (page = "events") => { const v = EVVID.find((x) => (x.page || "events") === page && (!x.reg || page !== "events" || x.reg === evReg) && new Date(x.until + "T23:59Z") >= new Date()); if (!v) return "";
     const de = L() === "de", vl = de ? ["Stimme", "weiblich", "männlich"] : ["Voice", "female", "male"];
     const vb = `<div class="tabs2 ev-voice" style="margin:8px 0 0">${[["f", vl[1]], ["m", vl[2]]].map(([k, l]) => `<button type="button" data-evvoice="${k}" class="${evVoice === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
     return `<details class="wk-panel ev-vid" open><summary class="wk-h2">${esc(v.t[L()] || v.t.en)}</summary><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="hint2" style="margin:8px 0 0">${vl[0]}:</span>${vb}</div><video data-vid="${v.id}" controls preload="none" playsinline poster="vid/${v.id}.jpg" src="${evVidSrc(v.id, evVoice)}" style="width:100%;max-width:720px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin-top:8px"></video></details>`; };
