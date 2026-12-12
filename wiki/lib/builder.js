@@ -726,7 +726,7 @@
   let h2iP = null;
   const h2i = () => h2iP || (h2iP = window.htmlToImage ? Promise.resolve(window.htmlToImage) : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "lib/html-to-image.js"; s.onload = () => res(window.htmlToImage); s.onerror = () => { h2iP = null; rej(new Error("h2i")); }; document.head.appendChild(s); }));
   // "Team herunterladen" (12.12.2026): Aufstellung als Bild wie ein Screenshot – Spielfeld mit Feld + Libero + Coach, ohne Bank (Subs nur im CC-Sim)
-  function shotName(tm) { const d = new Date(), z = (n) => String(n).padStart(2, "0"); return "HFH_Team_" + (String(tm.name || "Team").replace(/[\\/:*?"<>|\s]+/g, "_").replace(/^_+|_+$/g, "") || "Team") + "_" + d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + ".png"; }
+  function shotName(tm) { const d = new Date(), z = (n) => String(n).padStart(2, "0"); return "HFH_Team_" + (String(tm.name || "Team").normalize("NFKD").replace(/[^\w\-]+/g, "_").replace(/^_+|_+$/g, "") || "Team") + "_" + d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + ".png"; }
   async function teamShot() {
     const root = $("#tab-teambuilder"), t = u(), tm = team(), msg = $("[data-shotmsg]", root), btn = $("[data-tshot]", root);
     const court = $(".court2", root); if (!court) return;
