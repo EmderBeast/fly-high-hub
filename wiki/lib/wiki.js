@@ -733,6 +733,10 @@ window.HFH_JPCHG.params = {
   EVT.fr = Object.assign({}, EVT.en, { tab: "Événements à venir", intro: "Ce qui arrive dans le jeu ces prochaines semaines, avec dates et récompenses tirées des fichiers du jeu.", now: "En cours", important: "Important", rewards: "Récompenses" });
   EVT.pt = Object.assign({}, EVT.en, { tab: "Próximos eventos", intro: "O que chega ao jogo nas próximas semanas, com datas e recompensas tiradas dos arquivos do jogo.", now: "Ao vivo", important: "Importante", rewards: "Recompensas" });
   const evT = () => EVT[L()] || EVT.en;
+  // Videos zu den Events (KI-Stimme, aus Spieldaten gebaut); neue Videos oben eintragen
+  const EVVID = [{ id: "global-roadmap-2026-12", reg: "gl", until: "2027-01-20", t: { de: "Video: Global-Fahrplan 12.12. bis 20.01. (Englisch)", en: "Video: Global roadmap Dec 12 to Jan 20" } }];
+  const evVid = () => { const v = EVVID.find((x) => x.reg === evReg && new Date(x.until + "T23:59Z") >= new Date()); if (!v) return "";
+    return `<details class="wk-panel ev-vid" open><summary class="wk-h2">${esc(v.t[L()] || v.t.en)}</summary><video controls preload="none" playsinline poster="vid/${v.id}.jpg" src="vid/${v.id}.mp4" style="width:100%;max-width:720px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin-top:8px"></video></details>`; };
   let evReg = "gl", evKind = "", evView = "tl", evPred = (() => { try { return localStorage.getItem("hfh:evPred") === "1"; } catch (x) { return false; } })();
   const evTxt = (n) => !n ? "" : (n[L()] || n.en || n.de || n.ja || "");
   const evItem = (id) => { const it = EVD && EVD.items[id]; return it ? (it.n[L()] || it.n.en || it.n.ja || String(id)) : String(id); };
@@ -1146,7 +1150,7 @@ window.HFH_JPCHG.params = {
     const viewTabs = `<div class="tabs2">${[["tl", t.vTl], ["list", t.vList]].map(([k, l]) => `<button type="button" data-evview="${k}" class="${evView === k ? "on" : ""}">${l}</button>`).join("")}</div>` + (evReg === "gl" ? `<button type="button" class="ev-predsw${evPred ? " on" : ""}" data-evpred title="${esc(t.predTip(LAG))}" aria-pressed="${evPred}"><span class="sw"></span>${t.pred}</button>` : "");
     if (evView === "tl") {
       root.innerHTML = `<p class="wk-intro">${t.intro}</p><div class="wk-bar">${regTabs(evReg, "evreg")}${viewTabs}<select class="fselect" data-evk><option value="">${t.all}</option>${kinds.map((k) => `<option value="${k}"${k === evKind ? " selected" : ""}>${esc(t.k[k] || k)}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
-        <h1 class="ev-reg">${flag}</h1>${expH}<p class="hint2">${t.tlHint} ${t.tz(evTz())}${EVOLD ? "" : " " + t.loading}</p>
+        <h1 class="ev-reg">${flag}</h1>${expH}${evVid()}<p class="hint2">${t.tlHint} ${t.tz(evTz())}${EVOLD ? "" : " " + t.loading}</p>
         <div class="ev-tlnav"><button type="button" class="btn small" data-evscroll="-1">←</button><button type="button" class="btn small" data-evscroll="0">${t.today}</button><button type="button" class="btn small" data-evscroll="1">→</button></div>
         ${evRoadmap(ls, now)}<p class="hint2">${t.note(fmtD(dOf(EVD.made)))}</p>`;
       const tl = root.querySelector(".ev-tl"), c = tl.querySelector(".ev-mh.now") || tl.querySelector(".ev-mh.fut") || tl.querySelector(".ev-mh:last-of-type");
@@ -1158,7 +1162,7 @@ window.HFH_JPCHG.params = {
     const col = (m) => { const arr = g[m], cls = m === cur ? " now" : m < cur ? " old" : " fut", c = EVMC[(+m.slice(5, 7) - 1) % EVMC.length];
       return `<div class="ev-col${cls}" style="--mc:${c}"><div class="ev-colh"><b>${esc(mH(m))}</b><span>${m === cur ? t.nowMonth + " · " : ""}${t.nEv(arr.length)}</span></div><div class="ev-colb">${arr.map((e) => evCard(e, now)).join("")}</div></div>`; };
     root.innerHTML = `<p class="wk-intro">${t.intro}</p><div class="wk-bar">${regTabs(evReg, "evreg")}${viewTabs}<select class="fselect" data-evk><option value="">${t.all}</option>${kinds.map((k) => `<option value="${k}"${k === evKind ? " selected" : ""}>${esc(t.k[k] || k)}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
-      <h1 class="ev-reg">${flag}</h1>${expH}<p class="hint2">${t.listHint} ${t.tz(evTz())}${EVOLD ? "" : " " + t.loading}</p>
+      <h1 class="ev-reg">${flag}</h1>${expH}${evVid()}<p class="hint2">${t.listHint} ${t.tz(evTz())}${EVOLD ? "" : " " + t.loading}</p>
       <div class="ev-tlnav"><button type="button" class="btn small" data-evscroll="-1">←</button><button type="button" class="btn small" data-evscroll="0">${t.today}</button><button type="button" class="btn small" data-evscroll="1">→</button></div>
       <div class="ev-tl ev-cols">${ks.map(col).join("")}</div><p class="hint2">${t.note(fmtD(dOf(EVD.made)))}</p>`;
     const tl = root.querySelector(".ev-tl"), c0 = tl.querySelector(".ev-col.now") || tl.querySelector(".ev-col.fut") || tl.lastElementChild;
