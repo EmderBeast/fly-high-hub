@@ -2,7 +2,7 @@ import json, sys, soundfile as sf
 from kokoro_onnx import Kokoro
 k=Kokoro("MODEL_DIR/kokoro-v1.0.onnx","MODEL_DIR/voices-v1.0.bin")
 S=json.load(open(sys.argv[1])); out=sys.argv[2]
-V={"m":("am_michael","en-us",1.08),"f":("af_heart","en-us",1.05)}
+V={"m":("bm_george","en-gb",1.12),"f":("af_heart","en-us",1.05)}
 T=[]
 for s in S:
     d={}
