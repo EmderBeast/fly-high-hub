@@ -735,8 +735,17 @@ window.HFH_JPCHG.params = {
   const evT = () => EVT[L()] || EVT.en;
   // Videos zu den Events (KI-Stimme, aus Spieldaten gebaut); neue Videos oben eintragen
   const EVVID = [{ id: "global-roadmap-2026-12", reg: "gl", until: "2027-01-20", t: { de: "Video: Global-Fahrplan 12.12. bis 20.01. (Englisch)", en: "Video: Global roadmap Dec 12 to Jan 20" } }];
+  let evVoice = "f"; try { evVoice = localStorage.getItem("hfh:vidVoice") === "m" ? "m" : "f"; } catch (x) {}
+  const evVidSrc = (id, v) => `vid/${id}${v === "f" ? "-f" : ""}.mp4`;
   const evVid = () => { const v = EVVID.find((x) => x.reg === evReg && new Date(x.until + "T23:59Z") >= new Date()); if (!v) return "";
-    return `<details class="wk-panel ev-vid" open><summary class="wk-h2">${esc(v.t[L()] || v.t.en)}</summary><video controls preload="none" playsinline poster="vid/${v.id}.jpg" src="vid/${v.id}.mp4" style="width:100%;max-width:720px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin-top:8px"></video></details>`; };
+    const de = L() === "de", vl = de ? ["Stimme", "weiblich", "männlich"] : ["Voice", "female", "male"];
+    const vb = `<div class="tabs2 ev-voice" style="margin:8px 0 0">${[["f", vl[1]], ["m", vl[2]]].map(([k, l]) => `<button type="button" data-evvoice="${k}" class="${evVoice === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+    return `<details class="wk-panel ev-vid" open><summary class="wk-h2">${esc(v.t[L()] || v.t.en)}</summary><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="hint2" style="margin:8px 0 0">${vl[0]}:</span>${vb}</div><video data-vid="${v.id}" controls preload="none" playsinline poster="vid/${v.id}.jpg" src="${evVidSrc(v.id, evVoice)}" style="width:100%;max-width:720px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin-top:8px"></video></details>`; };
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-evvoice]"); if (!b) return;
+    evVoice = b.dataset.evvoice; try { localStorage.setItem("hfh:vidVoice", evVoice); } catch (x) {}
+    const box = b.closest(".ev-vid"); box.querySelectorAll("[data-evvoice]").forEach((x) => x.classList.toggle("on", x === b));
+    const vd = box.querySelector("video"), t = vd.currentTime, play = !vd.paused; vd.src = evVidSrc(vd.dataset.vid, evVoice);
+    if (t) vd.addEventListener("loadedmetadata", () => { vd.currentTime = t; if (play) vd.play(); }, { once: true }); else if (play) vd.play(); });
   let evReg = "gl", evKind = "", evView = "tl", evPred = (() => { try { return localStorage.getItem("hfh:evPred") === "1"; } catch (x) { return false; } })();
   const evTxt = (n) => !n ? "" : (n[L()] || n.en || n.de || n.ja || "");
   const evItem = (id) => { const it = EVD && EVD.items[id]; return it ? (it.n[L()] || it.n.en || it.n.ja || String(id)) : String(id); };
