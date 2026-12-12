@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url(a/anton.ttf)}
+@font-face{font-family:Inter;src:url(a/inter500.ttf);font-weight:500}
+@font-face{font-family:Inter;src:url(a/inter800.ttf);font-weight:800}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#0b1020;font-family:Inter,sans-serif;color:#fff}
+#stage{position:absolute;inset:0;overflow:hidden}
+.bg{position:absolute;inset:-40px;background-size:cover;background-position:center;opacity:0;filter:saturate(1.1)}
+#shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,12,28,.92) 0%,rgba(8,12,28,.55) 55%,rgba(8,12,28,.25) 100%),linear-gradient(0deg,rgba(8,12,28,.95) 0%,rgba(8,12,28,0) 35%)}
+.o{position:absolute;opacity:0;will-change:transform,opacity}
+.tag{font-family:Anton;font-size:44px;letter-spacing:2px;background:#111;color:#fff;padding:10px 26px 8px;box-shadow:8px 8px 0 #ff7a1a;text-transform:uppercase;white-space:nowrap}
+.big{font-family:Anton;font-size:132px;line-height:1;text-transform:uppercase;letter-spacing:2px;text-shadow:0 6px 0 rgba(0,0,0,.35)}
+.big b{color:#ff7a1a;font-weight:400}
+.chip{font-weight:800;font-size:30px;background:#fff;color:#111;padding:12px 22px;border-left:10px solid #ff7a1a;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.chip small{display:block;font-weight:500;font-size:20px;color:#555;margin-bottom:2px;letter-spacing:1px;text-transform:uppercase}
+.chip.g{border-left-color:#2fbf71}.chip.b{border-left-color:#3d8bff}.chip.p{border-left-color:#b36bff}
+.card{width:380px;height:540px}
+.card .hex{position:absolute;inset:0;background:url(a/hex_SP.webp) center/100% 100% no-repeat;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}
+.card .art{position:absolute;left:4%;top:3%;width:92%;height:86%;background-size:contain;background-position:center bottom;background-repeat:no-repeat;image-rendering:auto}
+.card .plate{position:absolute;left:-30px;right:-30px;bottom:-6px;text-align:center}
+.card .plate div{display:inline-block;font-family:Anton;font-size:46px;background:#111;padding:6px 24px 4px;box-shadow:6px 6px 0 #ff7a1a;letter-spacing:1px}
+.card .plate span{display:block;margin:8px auto 0;width:max-content;font-weight:800;font-size:22px;background:#fff;color:#111;padding:5px 14px;letter-spacing:1px}
+.mem{width:620px;height:349px;background-size:cover;background-position:center;border:8px solid #fff;box-shadow:14px 14px 0 #ff7a1a,0 20px 50px rgba(0,0,0,.5)}
+.mem i{position:absolute;left:-8px;top:-52px;font-style:normal;font-family:Anton;font-size:30px;background:#b36bff;padding:6px 16px 4px;letter-spacing:1px}
+.mem.s{width:440px;height:248px}
+/* timeline */
+#tl{position:absolute;left:120px;right:120px;bottom:128px;height:80px;opacity:0}
+#tl .bar{position:absolute;left:0;right:0;top:30px;height:6px;background:rgba(255,255,255,.25)}
+#tl .fill{position:absolute;left:0;top:30px;height:6px;background:#ff7a1a;width:0}
+#tl .tick{position:absolute;top:18px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:#0b1020;border:5px solid rgba(255,255,255,.6)}
+#tl .tick.on{border-color:#ff7a1a;background:#ff7a1a}
+#tl .lb{position:absolute;top:56px;transform:translateX(-50%);font-weight:800;font-size:22px;color:rgba(255,255,255,.75);white-space:nowrap}
+#tl .now{position:absolute;top:-22px;transform:translateX(-50%);font-weight:800;font-size:18px;background:#ff7a1a;padding:3px 10px;letter-spacing:1px}
+#cap{position:absolute;left:0;right:0;bottom:44px;text-align:center}
+#cap span{display:inline-block;max-width:1500px;font-weight:800;font-size:40px;line-height:1.25;background:rgba(0,0,0,.72);padding:10px 26px;border-radius:6px}
+#cap span em{font-style:normal;color:#ffb27a}
+#wm{position:absolute;right:40px;top:34px;display:flex;align-items:center;gap:14px;font-family:Anton;font-size:30px;letter-spacing:1px;opacity:.95}
+#wm img{width:56px;height:56px;border-radius:12px}
+#wm small{display:block;font-family:Inter;font-weight:500;font-size:17px;opacity:.75;letter-spacing:0}
+.list{display:flex;flex-direction:column;gap:22px}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.stripe{position:absolute;left:-200px;width:2600px;height:140px;background:#ff7a1a;transform:rotate(-8deg);opacity:0}
+</style></head><body>
+<div id="stage">
+  <div class="bg" id="bg_court" style="background-image:url(a/court.webp)"></div>
+  <div class="bg" id="bg_sp30" style="background-image:url(a/sp30.webp)"></div>
+  <div class="bg" id="bg_sp31" style="background-image:url(a/sp31.webp)"></div>
+  <div class="bg" id="bg_winter" style="background-image:url(a/winter.webp)"></div>
+  <div class="bg" id="bg_sp32" style="background-image:url(a/sp32.webp)"></div>
+  <div id="shade"></div>
+  <div class="stripe" id="stripe" style="top:330px"></div>
+
+  <!-- intro -->
+  <div class="o big" id="i1" style="left:120px;top:260px">Global<br><b>Roadmap</b></div>
+  <div class="o tag" id="i2" style="left:124px;top:560px">Dec 12 → Jan 20</div>
+  <div class="o chip" id="i3" style="left:124px;top:660px"><small>Source</small>Game tables · Fly High Hub</div>
+  <div class="o card" id="i4" style="left:1020px;top:180px"><div class="hex"></div><div class="art" style="background-image:url(a/5303.webp)"></div></div>
+  <div class="o card" id="i5" style="left:1300px;top:250px"><div class="hex"></div><div class="art" style="background-image:url(a/5304.webp)"></div></div>
+
+  <!-- now -->
+  <div class="o tag" id="n1" style="left:120px;top:120px">Right now</div>
+  <div class="o card" id="n2" style="left:150px;top:230px"><div class="hex"></div><div class="art" style="background-image:url(a/5205.webp)"></div><div class="plate"><div>SHIRABU</div><span>SP · BLAZING BEACH · SETTER</span></div></div>
+  <div class="o list" id="n3" style="left:760px;top:250px">
+    <div class="chip p" id="n3a"><small>Lucky Gacha</small>Shirabu · ends Dec 14</div>
+    <div class="chip" id="n3b"><small>SP event</small>Blazing Hot Summer Battle · until Dec 23</div>
+    <div class="chip g" id="n3c"><small>Daily pick</small>Match Guess · until Dec 23</div>
+  </div>
+  <div class="o mem s" id="n4" style="left:1360px;top:560px;background-image:url(a/235205.webp)"><i>SP MEMORY</i></div>
+
+  <!-- yaku -->
+  <div class="o tag" id="y1" style="left:120px;top:120px">Dec 23 · the big day</div>
+  <div class="o card" id="y2" style="left:150px;top:230px"><div class="hex"></div><div class="art" style="background-image:url(a/5303.webp)"></div><div class="plate"><div>YAKU</div><span>SP · FIREWORKS FESTIVAL · LIBERO</span></div></div>
+  <div class="o list" id="y3" style="left:760px;top:230px">
+    <div class="chip"><small>SP event</small>Fireworks Night · Dec 23 – Jan 6</div>
+    <div class="chip p"><small>Lucky Gacha</small>Yaku · Dec 23 – Dec 28</div>
+  </div>
+  <div class="o mem" id="y4" style="left:760px;top:470px;background-image:url(a/245303.webp)"><i>NEW SP MEMORY · YAKU</i></div>
+  <div class="o mem s" id="y5" style="left:1420px;top:300px;background-image:url(a/215206.webp)"><i>NEW · HANAMAKI BB</i></div>
+  <div class="o chip b" id="y6" style="left:1420px;top:580px"><small>Memory</small>Receive Boost</div>
+
+  <!-- winter -->
+  <div class="o tag" id="w1" style="left:120px;top:120px">Dec 23 · winter events</div>
+  <div class="o big" id="w2" style="left:120px;top:230px;font-size:120px">Winter<br><b>is here</b></div>
+  <div class="o list" id="w3" style="left:860px;top:230px">
+    <div class="chip b"><small>Festival · 7-day check-in</small>Winter Trial</div>
+    <div class="chip b"><small>Dig with event currency</small>Winter Treasure Hunt</div>
+    <div class="chip b"><small>Missions with your bench</small>Reserve Match</div>
+  </div>
+  <div class="o tag" id="w4" style="left:864px;top:690px;box-shadow:8px 8px 0 #3d8bff">All until Jan 20</div>
+
+  <!-- kita -->
+  <div class="o tag" id="k1" style="left:120px;top:120px">Jan 6</div>
+  <div class="o card" id="k2" style="left:150px;top:230px"><div class="hex"></div><div class="art" style="background-image:url(a/5304.webp)"></div><div class="plate"><div>KITA</div><span>SP · FIREWORKS FESTIVAL · WING SPIKER</span></div></div>
+  <div class="o list" id="k3" style="left:760px;top:230px">
+    <div class="chip"><small>SP event</small>Fireworks Night · Jan 6 – Jan 20</div>
+    <div class="chip p"><small>Lucky Gacha</small>Kita · Jan 6 – Jan 11</div>
+  </div>
+  <div class="o mem" id="k4" style="left:760px;top:470px;background-image:url(a/215304.webp)"><i>NEW SP MEMORY · KITA</i></div>
+  <div class="o chip b" id="k5" style="left:1440px;top:560px"><small>Memory</small>Receive &amp; Ball Contact</div>
+
+  <!-- outro -->
+  <div class="o big" id="o1" style="left:120px;top:250px;font-size:110px">Full calendar<br><b>on Fly High Hub</b></div>
+  <div class="o tag" id="o2" style="left:124px;top:540px">fly-high-hub.pages.dev/wiki/events</div>
+  <div class="o chip" id="o3" style="left:124px;top:650px"><small>Note</small>Dates from the game data · can still change</div>
+  <div class="o" id="o4" style="left:1260px;top:250px"><img src="a/logo.png" style="width:360px;height:360px;border-radius:70px;box-shadow:16px 16px 0 #ff7a1a"></div>
+
+  <div id="tl"><div class="bar"></div><div class="fill" id="tlf"></div></div>
+  <div id="wm"><img src="a/logo.png"><div>FLY HIGH HUB<small>by Emder</small></div></div>
+  <div id="cap"><span id="capt"></span></div>
+  <div class="flash" id="flash"></div>
+</div>
+<script>
+const T = window.TIMING; // [{id,dur,say,start}]
+const PAD = 0.6;
+let acc = 0.4;
+for (const s of T) { s.start = acc; s.len = s.dur + PAD; acc += s.len; }
+window.TOTAL = acc + 0.6;
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+const back = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const S = Object.fromEntries(T.map(s => [s.id, s]));
+
+// timeline dates
+const D0 = Date.UTC(2026, 11, 12), D1 = Date.UTC(2027, 0, 20);
+const pos = (m, d) => (Date.UTC(m >= 6 ? 2026 : 2027, m, d) - D0) / (D1 - D0);
+const ticks = [["Today · Dec 12", 11, 12], ["Dec 14", 11, 14], ["Dec 23", 11, 23], ["Jan 6", 0, 6], ["Jan 11", 0, 11], ["Jan 20", 0, 20]];
+const tl = $("tl");
+ticks.forEach(([l, m, d], i) => {
+  const p = pos(m, d) * 100;
+  const t = document.createElement("div"); t.className = "tick"; t.style.left = p + "%"; t.id = "tk" + i; tl.appendChild(t);
+  const b = document.createElement("div"); b.className = "lb"; b.style.left = p + "%"; b.textContent = l; if (i === 1 || i === 4) b.style.top = "-30px"; tl.appendChild(b);
+});
+const tlTarget = { intro: 0, now: pos(11, 14), yaku: pos(11, 23), winter: pos(0, 20), kita: pos(0, 6), outro: 1 };
+
+// element schedule: [id, scene, delay(s), kind]
+const EL = [
+  ["i1", "intro", 0.1, "left"], ["i2", "intro", 0.6, "left"], ["i3", "intro", 1.2, "up"], ["i4", "intro", 0.3, "pop"], ["i5", "intro", 0.7, "pop"],
+  ["n1", "now", 0, "left"], ["n2", "now", 0.2, "pop"], ["n3a", "now", 1.6, "right", 1], ["n3b", "now", 4.2, "right", 1], ["n3c", "now", 6.8, "right", 1], ["n4", "now", 2.5, "up"],
+  ["y1", "yaku", 0, "left"], ["y2", "yaku", 1.4, "pop"], ["y3", "yaku", 3.0, "right"], ["y4", "yaku", 5.0, "up"], ["y5", "yaku", 11.2, "pop"], ["y6", "yaku", 12.2, "right"],
+  ["w1", "winter", 0, "left"], ["w2", "winter", 0.3, "left"], ["w3", "winter", 2.4, "right"], ["w4", "winter", 7.6, "up"],
+  ["k1", "kita", 0, "left"], ["k2", "kita", 0.4, "pop"], ["k3", "kita", 2.4, "right"], ["k4", "kita", 6.5, "up"], ["k5", "kita", 8.0, "right"],
+  ["o1", "outro", 0.1, "left"], ["o2", "outro", 1.6, "left"], ["o3", "outro", 3.2, "up"], ["o4", "outro", 0.4, "pop"],
+];
+const BG = { intro: "bg_court", now: "bg_sp30", yaku: "bg_sp31", winter: "bg_winter", kita: "bg_sp32", outro: "bg_court" };
+const n3 = $("n3"); n3.style.opacity = 1; // list container visible, children animate
+for (const c of n3.children) { c.style.opacity = 0; }
+
+// captions: split into chunks of ~7 words, timed by characters
+const CAP = [];
+for (const s of T) {
+  const words = s.say.split(" "); const chunks = []; let cur = [];
+  for (const w of words) { cur.push(w); if (cur.length >= 8 || /[.!?,]$/.test(w) && cur.length >= 4) { chunks.push(cur.join(" ")); cur = []; } }
+  if (cur.length) chunks.push(cur.join(" "));
+  const tot = chunks.reduce((a, c) => a + c.length, 0); let t0 = s.start;
+  for (const c of chunks) { const d = s.dur * c.length / tot; CAP.push([t0, t0 + d, c]); t0 += d; }
+}
+let lastCap = null;
+
+window.render = (t) => {
+  // backgrounds crossfade + slow zoom
+  for (const s of T) {
+    const b = $(BG[s.id]);
+  }
+  const cur = T.find(s => t >= s.start && t < s.start + s.len) || (t < T[0].start ? T[0] : T[T.length - 1]);
+  for (const id of new Set(Object.values(BG))) {
+    const el = $(id); let op = 0;
+    for (const s of T) if (BG[s.id] === id) {
+      const a = clamp((t - s.start + 0.5) / 0.6), z = clamp((s.start + s.len + 0.1 - t) / 0.6);
+      op = Math.max(op, Math.min(a, z));
+    }
+    if (t < T[0].start && id === BG.intro) op = 1;
+    el.style.opacity = op;
+    el.style.transform = `scale(${1.04 + 0.05 * ((t % 20) / 20)})`;
+  }
+  for (const [id, sc, dl, kind] of EL) {
+    const s = S[sc]; const el = $(id);
+    const p = (t - s.start - dl) / 0.55, out = clamp((s.start + s.len - t) / 0.35);
+    const e = kind === "pop" ? back(p) : ease(p);
+    const op = Math.min(clamp(p * 1.6), out);
+    let tr = "";
+    if (kind === "left") tr = `translateX(${(1 - e) * -80}px)`;
+    if (kind === "right") tr = `translateX(${(1 - e) * 80}px)`;
+    if (kind === "up") tr = `translateY(${(1 - e) * 60}px)`;
+    if (kind === "pop") tr = `scale(${0.6 + 0.4 * e}) rotate(${(1 - e) * -6}deg)`;
+    el.style.opacity = op; el.style.transform = tr;
+  }
+  // idle float on cards
+  for (const id of ["n2", "y2", "k2", "i4", "i5"]) { const el = $(id); el.style.transform += ` translateY(${Math.sin(t * 1.3 + id.length) * 6}px)`; }
+  // stripe swipe at scene changes
+  const st = $("stripe"); let sw = -1;
+  for (const s of T.slice(1)) { const d = t - s.start + 0.35; if (d >= 0 && d < 0.7) sw = d / 0.7; }
+  st.style.opacity = sw >= 0 ? 0.95 : 0; st.style.transform = `rotate(-8deg) translateX(${(sw * 2 - 1) * 2600}px)`;
+  // timeline
+  const tlOp = Math.min(clamp((t - S.now.start) / 0.4), clamp((S.kita.start + S.kita.len - t) / 0.4));
+  tl.style.opacity = tlOp;
+  const prev = T[T.indexOf(cur) - 1];
+  const from = prev ? tlTarget[prev.id] : 0, to = tlTarget[cur.id];
+  const f = from + (to - from) * ease((t - cur.start - 0.3) / 1.2);
+  $("tlf").style.width = (f * 100) + "%";
+  ticks.forEach(([, m, d], i) => $("tk" + i).classList.toggle("on", pos(m, d) <= f + 1e-6));
+  // captions
+  const c = CAP.find(([a, b]) => t >= a && t < b);
+  const txt = c ? c[2] : "";
+  if (txt !== lastCap) { $("capt").textContent = txt; $("cap").style.visibility = txt ? "visible" : "hidden"; lastCap = txt; }
+};
+window.render(0);
+</script>
+</body></html>

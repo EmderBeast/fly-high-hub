@@ -532,3 +532,4 @@
 .wk .evc-ar.d { transform: rotate(90deg); margin: 0 0 2px; }
 .wk .evc-grid.n2 { grid-template-columns: 1fr 22px 1fr; padding: 8px 4px 4px; }
 .wk .evc-grid.n2 .evc-ar { width: 20px; height: 18px; }
+.wk .ev-vid summary { cursor: pointer; margin: 0; }
