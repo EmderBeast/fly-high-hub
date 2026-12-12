@@ -513,3 +513,22 @@
 .ev-side button[data-evside="1"] { right: var(--r); }
 @media (hover: none) { .ev-side { display: none; } }
 .wk .ev-bx.upd { background: linear-gradient(180deg, #2a8fa6, #165466); border-color: #7fe3ff; }
+/* Chain Pack im Spiel-Look (12.12.2026): Tafeln aus der Chain-Pack-Ansicht des Spiels (ui/activity/chaingift.ab, img/ev/chain/), Schlange mit Pfeilen. */
+.wk .evg-sec.evc { background: linear-gradient(180deg, #dfe8fb, #b9cbef); border-color: #9fb4e6; }
+.wk .evg-sec.evc h3 { background: linear-gradient(90deg, #3d64d8, rgba(61,100,216,.25)); }
+.wk .evc-grid { display: grid; grid-template-columns: 1fr 34px 1fr 34px 1fr; align-items: center; justify-items: center; padding: 12px 8px 8px; }
+.wk .evc-pk { position: relative; width: 100%; max-width: 260px; aspect-ratio: 454 / 340; background: url(../img/ev/chain/board.webp) center / 100% 100% no-repeat; container-type: inline-size; }
+.wk .evc-in { position: absolute; left: 17%; right: 12%; top: 15%; height: 55%; display: flex; align-items: center; justify-content: center; }
+.wk .evc-in .evg-its { flex-wrap: nowrap; gap: 2.5cqw; justify-content: center; }
+.wk .evc-in .evg-it { width: 19.5cqw; height: 19.5cqw; border: 2px solid #34386a; border-radius: 3px; }
+.wk .evc-in .evg-it b { font-size: max(8px, 5cqw); }
+.wk .evc-btn { position: absolute; left: 50%; top: 77%; transform: translateX(-50%); width: 48%; height: 15%; border-radius: 99px; display: flex; align-items: center; justify-content: center; gap: 3%;
+  font-weight: 700; font-size: max(10px, 7cqw); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.25); background: linear-gradient(180deg, #b5bac4, #979ca7); box-shadow: inset 0 1px 0 rgba(255,255,255,.45); }
+.wk .evc-btn.free { background: url(../img/ev/chain/free.webp) center / 100% 100% no-repeat; box-shadow: none; filter: grayscale(1) brightness(1.05); }
+.wk .evc-btn.free.on { filter: none; }
+.wk .evc-btn img { height: 62%; filter: grayscale(1) brightness(2.4); }
+.wk .evc-ar { width: 30px; height: 26px; background: url(../img/ev/chain/arrow.webp) center / contain no-repeat; }
+.wk .evc-ar.l { transform: scaleX(-1); }
+.wk .evc-ar.d { transform: rotate(90deg); margin: 0 0 2px; }
+.wk .evc-grid.n2 { grid-template-columns: 1fr 22px 1fr; padding: 8px 4px 4px; }
+.wk .evc-grid.n2 .evc-ar { width: 20px; height: 18px; }
