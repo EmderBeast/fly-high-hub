@@ -98,6 +98,7 @@ const MAKERS = {
   stamp: (sc, d) => add(sc, { anim: "stamp", rot: -6, ...d }, esc(d.text), "stamp" + (d.red ? " r" : "")),
   card: (sc, d) => add(sc, { anim: "pop", float: true, ...d }, `<div class="hex"></div><div class="art" style="background-image:url(a/half/${d.id}.webp)"></div>${d.name ? `<div class="plate"><div>${esc(d.name)}</div>${d.sub ? `<span>${esc(d.sub)}</span>` : ""}</div>` : ""}`, "card"),
   photo: (sc, d) => add(sc, { anim: "pop", rot: d.rot ?? 2, ...d }, `<div class="im" style="background-image:url(a/${d.src})"></div>${d.label ? `<i>${esc(d.label)}</i>` : ""}<div class="tape"></div>`, "photo"),
+  img: (sc, d) => add(sc, { anim: "pop", ...d }, `<img src="a/${d.src}" style="width:${d.size || 200}px;display:block;filter:drop-shadow(6px 6px 0 rgba(21,19,15,.2))">`, ""),
   logo: (sc, d) => add(sc, { anim: "pop", ...d }, `<img src="a/logo.png" style="width:${d.size || 340}px;height:${d.size || 340}px;border-radius:22%;border:6px solid var(--ink);box-shadow:14px 14px 0 var(--org)">`, ""),
   court: (sc, d) => {
     // Positionen je Hälfte: 3 Reihen x 2 Spalten (Netz in der Mitte); pos 4/3/2 vorne, 5/6/1 hinten wie im Spiel
