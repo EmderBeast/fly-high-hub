@@ -23,7 +23,7 @@ var st=document.createElement('style');st.textContent='@media (min-width:861px){
 +'#x3nav:hover,#x3nav:focus-visible{opacity:1;width:22px}#x3nav:focus-visible{outline:2px solid #6fd3ff;outline-offset:2px}html.x3-navhide #x3nav{left:0}}'
 +'@media (max-width:860px){#x3nav{display:none}}';
 (document.head||R).appendChild(st);
-function lab(h){var de=/^de/i.test(R.lang||navigator.language||'');return h?(de?'Leiste einblenden':'Show sidebar'):(de?'Leiste ausblenden':'Hide sidebar')}
+function lab(h){var t={de:['Leiste einblenden','Leiste ausblenden'],fr:['Afficher la barre','Masquer la barre'],es:['Mostrar la barra','Ocultar la barra'],pt:['Mostrar a barra','Ocultar a barra']}[String(R.lang||navigator.language||'').slice(0,2).toLowerCase()]||['Show sidebar','Hide sidebar'];return t[h?0:1]}
 try{new MutationObserver(function(){var b=document.getElementById('x3nav');if(b){var h=R.classList.contains('x3-navhide');b.title=lab(h);b.setAttribute('aria-label',lab(h))}}).observe(R,{attributes:true,attributeFilter:['lang']})}catch(e){}
 function apply(h){R.classList.toggle('x3-navhide',h);var b=document.getElementById('x3nav');if(b){b.textContent=h?'›':'‹';b.title=lab(h);b.setAttribute('aria-label',lab(h));b.setAttribute('aria-expanded',h?'false':'true')}
  try{window.dispatchEvent(new Event('resize'))}catch(e){}}
@@ -13788,8 +13788,9 @@ const PAT = [
   [/^ gegen (.+)\. Ändern unter „Aufstellung“\.$/, (m, a) => ` against ${a}. Change it under “Lineup”.`],
   [/^(.*) steht doppelt im Team\.$/, (m, a) => `${a} is in the team twice.`],
   [/^Meta-(Angriff|Verteidigung) \((.+) & Co\.\)( \(geändert\))?$/, (m, a, b, c) => `Meta ${a === 'Angriff' ? 'attack' : 'defense'} (${b} & co.)${c ? ' (changed)' : ''}`],
-  [/^(.+) \(geändert\)$/, (m, a) => `${a} (changed)`],
-  [/^(.+) \(importiert\)$/, (m, a) => `${a} (imported)`],
+  [/^(.+) \(geändert\)$/, (m, a) => `${tr(a)} (changed)`],
+  [/^(.+) \(importiert\)$/, (m, a) => `${tr(a)} (imported)`],
+  [/^(.+) \(Link\)$/, (m, a) => `${tr(a)} (Link)`],
   [/^Das hat nicht geklappt: (.*)$/, (m, a) => `That did not work: ${tr(a)}`],
   [/^(Lineup Specialty|Gegner|Herausforderer): (\w+)$/, (m, a, b) => `${a === 'Gegner' ? 'Opponent' : a === 'Herausforderer' ? 'Challenger' : a}: ${b === 'Keine' ? 'None' : b}`],
   [/^Herausforderer$/, () => 'Challenger'],
@@ -13987,10 +13988,12 @@ const XP = [
   [/^win rate against the chosen opponent \((\d+) swaps tested\)\.$/, 'de taux de victoire contre l’adversaire choisi ($1 échanges testés).', 'de tasa de victorias contra el rival elegido ($1 cambios probados).', 'de taxa de vitória contra o adversário escolhido ($1 trocas testadas).'],
   [/^against (.+)\. Change it under “Lineup”\.$/, 'contre $1. À changer sous « Composition ».', 'contra $1. Cámbialo en «Alineación».', 'contra $1. Altere em “Escalação”.'],
   [/^(.*) is in the team twice\.$/, '$1 figure deux fois dans l’équipe.', '$1 está dos veces en el equipo.', '$1 está duas vezes no time.'],
-  [/^Meta attack \((.+) & co\.\)( \(changed\))?$/, 'Attaque méta ($1 & co.)$2', 'Ataque meta ($1 y cía.)$2', 'Ataque meta ($1 & cia.)$2'],
-  [/^Meta defense \((.+) & co\.\)( \(changed\))?$/, 'Défense méta ($1 & co.)$2', 'Defensa meta ($1 y cía.)$2', 'Defesa meta ($1 & cia.)$2'],
-  [/^(.+) \(changed\)$/, '$1 (modifiée)', '$1 (modificado)', '$1 (alterado)'],
-  [/^(.+) \(imported\)$/, '$1 (importée)', '$1 (importado)', '$1 (importado)'],
+  // 12.12.2026: "(changed)" after a meta team stayed English, and the name in front of "(changed)", "(imported)", "(Link)" was not translated
+  [/^Meta attack \((.+) & co\.\)( \(changed\))?$/, (m, a, c) => [`Attaque méta (${a} & co.)${c ? ' (modifiée)' : ''}`, `Ataque meta (${a} y cía.)${c ? ' (modificado)' : ''}`, `Ataque meta (${a} & cia.)${c ? ' (alterado)' : ''}`]],
+  [/^Meta defense \((.+) & co\.\)( \(changed\))?$/, (m, a, c) => [`Défense méta (${a} & co.)${c ? ' (modifiée)' : ''}`, `Defensa meta (${a} y cía.)${c ? ' (modificado)' : ''}`, `Defesa meta (${a} & cia.)${c ? ' (alterado)' : ''}`]],
+  [/^(.+) \(changed\)$/, (m, a) => [toLang(a, 'fr') + ' (modifiée)', toLang(a, 'es') + ' (modificado)', toLang(a, 'pt') + ' (alterado)']],
+  [/^(.+) \(imported\)$/, (m, a) => [toLang(a, 'fr') + ' (importée)', toLang(a, 'es') + ' (importado)', toLang(a, 'pt') + ' (importado)']],
+  [/^(.+) \(Link\)$/, (m, a) => [toLang(a, 'fr') + ' (lien)', toLang(a, 'es') + ' (enlace)', toLang(a, 'pt') + ' (link)']],
   [/^That did not work: (.*)$/, (m, a) => ['Ça n’a pas marché : ' + toLang(a, 'fr'), 'No ha funcionado: ' + toLang(a, 'es'), 'Não deu certo: ' + toLang(a, 'pt')]],
   [/^Error in the simulation: (.*)$/, 'Erreur dans la simulation : $1', 'Error en la simulación: $1', 'Erro na simulação: $1'],
   [/^Lineup Specialty: None$/, 'Lineup Specialty : aucune', 'Lineup Specialty: ninguna', 'Lineup Specialty: nenhuma'],
@@ -14273,7 +14276,13 @@ const ICON_GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" 
 const ICON_JP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><circle cx="12" cy="12" r="3.6"/></svg>';
 // ------------------------------------------------------------- more of the CC-Simulator (12.11.2026): toast, counter wheel,
 // coach picture, round heads and the game windows (#pmodal .gw), all with its CSS
-const toast = (msg, sub) => { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); const a = document.createElement('span'); a.textContent = msg; t.appendChild(a); if (sub) { const b = document.createElement('small'); b.textContent = sub; t.appendChild(b); } document.body.appendChild(t); HFH.peakI18n(t, S.lang); setTimeout(() => t.remove(), sub ? 2600 : 1800); };
+const toast = (msg, sub) => { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); const a = document.createElement('span'); a.textContent = msg; t.appendChild(a); if (sub) { const b = document.createElement('small'); b.textContent = sub; t.appendChild(b); } document.body.appendChild(t); HFH.peakI18n(t, S.lang);
+  // 12.12.2026: the message does not cover the bar under the court (Bond, Cheer, Coach, Simulate): it sits just above it
+  // (checked again shortly after, because the page is often drawn only after the message appears)
+  const lift = () => { const g = document.querySelector('.btools.gbar'), nav = document.querySelector('.pk-bnav'); if (!g || !t.isConnected || (nav && nav.getClientRects().length)) return;   // phones: peak-mobile.css
+    const a = t.getBoundingClientRect(), r = g.getBoundingClientRect(); if (r.width && a.bottom > r.top && a.top < r.bottom && r.top - a.height - 8 > 0) t.style.bottom = Math.round(innerHeight - r.top + 8) + 'px'; };
+  lift(); [120, 400, 900].forEach(ms => setTimeout(lift, ms));
+  setTimeout(() => t.remove(), sub ? 2600 : 1800); };
 const X_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
 const PLUS = '<svg class="plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const CO_RCOL = {1: '#3b7dd8', 2: '#8a4fd1', 3: '#e0a020'};

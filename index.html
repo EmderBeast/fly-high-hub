@@ -59,7 +59,8 @@
 </nav>
 <main id="main"></main>
 <script>
-const TABS = { wiki:"wiki/index.html", cc:"cc/index.html", peak:"peak/index.html" };
+// Ordner-Adressen: wiki/index.html leitet Cloudflare erst per 307 auf wiki/ um (ein Umweg je Tab)
+const TABS = { wiki:"wiki/", cc:"cc/", peak:"peak/" };
 // Unterseiten-Adressen: #wiki/players, #cc/tierlist, #peak/meta ... (Reihenfolge = Knöpfe in der linken Leiste)
 const PAGES = {
   wiki: ["home","team-builder","players","memories","coaches","schools","bonds","banners","release-plan","codes","events","club-contest","formula","sources","tier-list","diamond-calculator","gacha-calculator","exercising-questions","exercising-bot","exercising-cards"],
@@ -97,6 +98,13 @@ function syncSub(id) {
     if (cur === id) setHash();
   } catch (e) {}
 }
+// Ohne (oder mit unbekannter) Unterseite in der Adresse: die Seite nennen, die der Rahmen tatsächlich zeigt
+function shownSub(id) {
+  if (sub[id]) return;
+  syncSub(id); if (sub[id]) return;
+  const i = navButtons(id).findIndex(b => b.getAttribute("aria-selected") === "true" || b.hasAttribute("aria-current"));
+  if (i >= 0 && PAGES[id][i]) sub[id] = PAGES[id][i];
+}
 function frameHash(id, h) { try { frames[id].contentWindow.location.hash = h; return true; } catch (e) { return false; } }
 function hook(id) {
   let tries = 0;
@@ -110,7 +118,8 @@ function hook(id) {
         const i = navButtons(id).indexOf(b); if (i < 0 || !PAGES[id][i]) return;
         sub[id] = PAGES[id][i]; if (cur === id) setHash();
       }, true); } catch (e) {}
-      if (want[id]) { const i = PAGES[id].indexOf(want[id]); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = want[id]; } else if (id === "wiki" && ART.test(want[id]) && frameHash(id, want[id])) sub[id] = want[id]; want[id] = null; if (cur === id) setHash(); }
+      if (want[id]) { const i = PAGES[id].indexOf(want[id]); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = want[id]; } else if (id === "wiki" && ART.test(want[id]) && frameHash(id, want[id])) sub[id] = want[id]; want[id] = null; }
+      shownSub(id); if (cur === id) setHash();
     }
   }, 250);
 }
