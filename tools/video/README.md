@@ -13,6 +13,7 @@ Alle Hub-Videos sehen gleich aus und klingen gleich. Vorbild ist der Stil gängi
   - `photo`: Polaroid mit Klebestreifen, `src` relativ zu wiki/img (Memories `mem/…`, Event-Hintergründe `ev/bg/…`), `label` lila.
   - `court`: Taktikfeld (links eigenes Team, rechts Gegner), `tokens: [{side:"L"|"R", pos:1-6, id, name, hl}]` mit Köpfen aus wiki/img/head, `awakeAt` (s) färbt das Feld gelb (Awakening).
   - `timeline`: Datumsleiste mit `ticks` [[Text, Datum, oben?]], füllt von `fromMark` bis `mark`.
+  - `img`: freies Spielbild (`src` relativ zu wiki/img, `size` Breite), z. B. Schulwappen `mg/s1`–`s8`, `mg/vs`.
   - `logo`: Hub-Logo.
   - Für jedes Element: `x`, `y` (1920×1080), `at` = Sekunde in der Szene, zu der es erscheint (passend zum gesprochenen Wort), optional `anim` (left/right/up/pop/stamp), `rot`.
 - **Ablauf:** 1. Szene Titel (`big` + `tag` mit Zeitraum + Karten), Mittelteil, letzte Szene Outro (`big` „… on Fly High Hub“, `tag` weiß mit Adresse, `chip` rot „Note“, `logo`). Satz am Ende: „See you on the court!“.
