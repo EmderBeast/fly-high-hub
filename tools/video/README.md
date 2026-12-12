@@ -1,9 +1,29 @@
-# Event-Videos (KI-Stimme + Spielgrafiken)
+# Hub-Videos (Vorlage)
 
-Kurze Erklärvideos wie auf YouTube üblich: Motion Graphics aus Spielgrafiken (Karten, Memories, Event-Hintergründe aus `wiki/img`) und eine KI-Stimme. Keine KI-Bilder, keine Anime-Clips.
+Alle Hub-Videos sehen gleich aus und klingen gleich. Vorbild ist der Stil gängiger HFH-Erklärvideos auf YouTube: Motion Graphics aus Spielgrafiken, keine KI-Bilder, keine Anime-Clips.
 
-1. Text je Szene in `scenes.json`.
-2. Stimme: `tts.py <scenes.json> <out-dir>` macht je Szene eine Männer- (`_m`, bm_george britisch, Tempo 1,12) und eine Frauenstimme (`_f`, af_heart); Szenenlänge = längere der beiden. Mit mit [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (kostenlos, lokal; Modell `kokoro-v1.0.onnx` + `voices-v1.0.bin` aus den GitHub-Releases). In `tts.py` MODEL_DIR/OUT_DIR anpassen. Schreibt je Szene eine WAV und `timing.json`. Kokoro kann kein Deutsch, darum Englisch.
-3. Bilder: `page.html` neben einen Ordner `a/` mit den Grafiken und Schriften (Anton, Inter) legen; `node render.cjs <page.html> timing.json <out> 30` rendert mit Playwright jedes Bild und gibt es an ffmpeg (`<out>.silent.mp4`). Mit einer Liste von Sekunden als 5. Argument nur Standbilder.
-4. Ton: `python3 mux.py <out>.silent.mp4 m|f <ziel.mp4>` (Pfade build/ im Skript) legt die Stimme drunter. Ein Bildrender reicht für beide Stimmen.
-5. Fertige Dateien nach `wiki/vid/<id>.mp4` (männlich) und `wiki/vid/<id>-f.mp4` (weiblich, Standard; Umschalter auf der Seite, gespeichert in localStorage hfh:vidVoice) (+ Vorschaubild `.jpg`), Eintrag in `EVVID` in `wiki/lib/wiki.js`.
+## Stil (fest, nicht pro Video ändern)
+- **Look:** cremefarbenes Papier mit feinem Punktraster, Sanddüne unten, Wasserzeichen „FLY HIGH HUB by Emder“ oben rechts, Untertitel unten (schwarzer Balken).
+- **Bausteine** (`engine.html`, Feld `kind`):
+  - `tag`: schwarzes Etikett, Szenen-Überschrift oben links (x 120, y 110). `white: true` = weiß.
+  - `big`: große Titelzeilen, letzte Zeile orange.
+  - `chip`: weißer Aufkleber mit farbigem Kopf (`color`: leer = orange, `p` lila = Gacha, `g` grün, `b` blau = Memory/Winter, `r` rot = Warnung, `k` schwarz).
+  - `stamp`: schräger grüner (oder `red`) Stempel für Fazit/Betonung.
+  - `card`: SP-Karte (wiki/img/half/<id>) mit Namensschild `name` + `sub`.
+  - `photo`: Polaroid mit Klebestreifen, `src` relativ zu wiki/img (Memories `mem/…`, Event-Hintergründe `ev/bg/…`), `label` lila.
+  - `court`: Taktikfeld (links eigenes Team, rechts Gegner), `tokens: [{side:"L"|"R", pos:1-6, id, name, hl}]` mit Köpfen aus wiki/img/head, `awakeAt` (s) färbt das Feld gelb (Awakening).
+  - `timeline`: Datumsleiste mit `ticks` [[Text, Datum, oben?]], füllt von `fromMark` bis `mark`.
+  - `logo`: Hub-Logo.
+  - Für jedes Element: `x`, `y` (1920×1080), `at` = Sekunde in der Szene, zu der es erscheint (passend zum gesprochenen Wort), optional `anim` (left/right/up/pop/stamp), `rot`.
+- **Ablauf:** 1. Szene Titel (`big` + `tag` mit Zeitraum + Karten), Mittelteil, letzte Szene Outro (`big` „… on Fly High Hub“, `tag` weiß mit Adresse, `chip` rot „Note“, `logo`). Satz am Ende: „See you on the court!“.
+- **Stimme:** Englisch, Männerstimme Kokoro `bm_george` (britisch, Tempo 1,12), Frauenstimme `af_heart` (Tempo 1,05). Beide Fassungen werden immer gebaut; auf der Seite schaltet man um (Standard weiblich, localStorage `hfh:vidVoice`).
+
+## Bauen
+1. Neue Datei `videos/<id>.json` (Vorlage: `videos/global-roadmap-2026-12-v2.json`). Je Szene `say` (Sprechtext) und `els`.
+2. Kokoro-Modell (`kokoro-v1.0.onnx`, `voices-v1.0.bin` aus den Releases von [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx)) in einen Ordner legen, `pip install kokoro-onnx soundfile`.
+3. Standbilder prüfen: `STILLS=2,15,30 node tools/video/make.cjs tools/video/videos/<id>.json <kokoro-ordner>` → `tools/video/build/<id>/still-*.png`.
+4. Video: dasselbe ohne `STILLS` (Playwright + ffmpeg, ~3 Min). Schreibt `wiki/vid/<id>.mp4` (Mann), `<id>-f.mp4` (Frau), `<id>.jpg` (Vorschau, Sekunde `poster`). Neuer Text → `TTS=1` setzen, sonst wird die alte Stimme wiederverwendet.
+5. Auf der Seite eintragen: `EVVID` in `wiki/lib/wiki.js`.
+6. Ein geändertes Video bekommt eine neue `id` (z. B. `-v2`), weil Browser `/wiki/vid/*` 7 Tage zwischenspeichern.
+
+Spulen: `functions/wiki/vid/[[path]].js` beantwortet Range-Anfragen (pages.dev kann das sonst nicht).

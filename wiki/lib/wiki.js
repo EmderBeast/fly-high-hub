@@ -734,7 +734,7 @@ window.HFH_JPCHG.params = {
   EVT.pt = Object.assign({}, EVT.en, { tab: "Próximos eventos", intro: "O que chega ao jogo nas próximas semanas, com datas e recompensas tiradas dos arquivos do jogo.", now: "Ao vivo", important: "Importante", rewards: "Recompensas" });
   const evT = () => EVT[L()] || EVT.en;
   // Videos zu den Events (KI-Stimme, aus Spieldaten gebaut); neue Videos oben eintragen
-  const EVVID = [{ id: "global-roadmap-2026-12", reg: "gl", until: "2027-01-20", t: { de: "Video: Global-Fahrplan 12.12. bis 20.01. (Englisch)", en: "Video: Global roadmap Dec 12 to Jan 20" } }];
+  const EVVID = [{ id: "global-roadmap-2026-12-v2", reg: "gl", until: "2027-01-20", t: { de: "Video: Global-Fahrplan 12.12. bis 20.01. (Englisch)", en: "Video: Global roadmap Dec 12 to Jan 20" } }];
   let evVoice = "f"; try { evVoice = localStorage.getItem("hfh:vidVoice") === "m" ? "m" : "f"; } catch (x) {}
   const evVidSrc = (id, v) => `vid/${id}${v === "f" ? "-f" : ""}.mp4`;
   const evVid = () => { const v = EVVID.find((x) => x.reg === evReg && new Date(x.until + "T23:59Z") >= new Date()); if (!v) return "";

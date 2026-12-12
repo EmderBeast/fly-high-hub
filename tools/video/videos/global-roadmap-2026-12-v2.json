@@ -1,0 +1,62 @@
+{
+  "id": "global-roadmap-2026-12-v2",
+  "title": "Global roadmap Dec 12 to Jan 20",
+  "poster": 14,
+  "scenes": [
+    {"say": "Haikyu Fly High, Global server. Here is everything coming over the next five weeks, straight from the game files.",
+     "els": [
+      {"kind": "big", "x": 120, "y": 230, "lines": ["Global", "Roadmap"], "at": 0.1},
+      {"kind": "tag", "x": 126, "y": 520, "text": "Dec 12 → Jan 20", "at": 0.7},
+      {"kind": "chip", "x": 126, "y": 640, "head": "Source", "text": "Game tables · Fly High Hub", "color": "k", "at": 1.4, "anim": "up"},
+      {"kind": "card", "x": 1000, "y": 190, "id": 5303, "rot": -4, "at": 0.3},
+      {"kind": "card", "x": 1300, "y": 250, "id": 5304, "rot": 5, "at": 0.7}
+     ]},
+    {"say": "Right now, it's Shirabu from Blazing Beach. His Lucky Gacha ends on December fourteenth. The Blazing Hot Summer Battle and Match Guess both run until December twenty-third.",
+     "els": [
+      {"kind": "tag", "x": 120, "y": 110, "text": "Right now"},
+      {"kind": "card", "x": 170, "y": 230, "id": 5205, "name": "SHIRABU", "sub": "SP · BLAZING BEACH · SETTER", "at": 0.2},
+      {"kind": "chip", "x": 720, "y": 240, "head": "Lucky Gacha", "text": "Shirabu · ends Dec 14", "color": "p", "at": 1.6},
+      {"kind": "chip", "x": 720, "y": 380, "head": "SP event", "text": "Blazing Hot Summer Battle · until Dec 23", "at": 4.2},
+      {"kind": "chip", "x": 720, "y": 520, "head": "Daily pick", "text": "Match Guess · until Dec 23", "color": "g", "at": 6.8},
+      {"kind": "photo", "x": 1380, "y": 560, "w": 400, "h": 230, "src": "mem/235205.webp", "label": "SP MEMORY", "at": 2.6},
+      {"kind": "timeline", "x": 120, "y": 850, "from": "2026-12-12", "to": "2027-01-20", "mark": "2026-12-14", "ticks": [["Today", "2026-12-12"], ["Dec 14", "2026-12-14", 1], ["Dec 23", "2026-12-23"], ["Jan 6", "2027-01-06"], ["Jan 11", "2027-01-11", 1], ["Jan 20", "2027-01-20"]]}
+     ]},
+    {"say": "December twenty-third is the big day. Yaku from the Fireworks Festival arrives with the Fireworks Night event and his own SP memory. His Lucky Gacha runs until the twenty-eighth. Hanamaki from Blazing Beach also gets a new Receive Boost memory.",
+     "els": [
+      {"kind": "tag", "x": 120, "y": 110, "text": "Dec 23 · the big day"},
+      {"kind": "stamp", "x": 560, "y": 130, "text": "NEW", "at": 1.6},
+      {"kind": "card", "x": 170, "y": 230, "id": 5303, "name": "YAKU", "sub": "SP · FIREWORKS FESTIVAL · LIBERO", "at": 1.2},
+      {"kind": "chip", "x": 720, "y": 230, "head": "SP event", "text": "Fireworks Night · Dec 23 – Jan 6", "at": 3.0},
+      {"kind": "chip", "x": 720, "y": 360, "head": "Lucky Gacha", "text": "Yaku · Dec 23 – Dec 28", "color": "p", "at": 9.0},
+      {"kind": "photo", "x": 720, "y": 520, "w": 470, "h": 280, "src": "mem/245303.webp", "label": "NEW SP MEMORY · YAKU", "rot": -2, "at": 5.0},
+      {"kind": "photo", "x": 1330, "y": 260, "w": 440, "h": 250, "src": "mem/215206.webp", "label": "NEW · HANAMAKI BB", "at": 11.5},
+      {"kind": "chip", "x": 1350, "y": 590, "head": "Memory", "text": "Receive Boost", "color": "b", "at": 12.5}
+     ]},
+    {"say": "On the same day, the winter events begin. Winter Trial with a seven day check-in, the Winter Treasure Hunt, and a Reserve Match. All three run until January twentieth.",
+     "els": [
+      {"kind": "tag", "x": 120, "y": 110, "text": "Dec 23 · winter events"},
+      {"kind": "photo", "x": 140, "y": 260, "w": 620, "h": 360, "src": "ev/bg/winter.webp", "rot": -3, "at": 0.3},
+      {"kind": "chip", "x": 900, "y": 240, "head": "Festival · 7-day check-in", "text": "Winter Trial", "color": "b", "at": 2.4},
+      {"kind": "chip", "x": 900, "y": 380, "head": "Dig with event currency", "text": "Winter Treasure Hunt", "color": "b", "at": 4.4},
+      {"kind": "chip", "x": 900, "y": 520, "head": "Missions with your bench", "text": "Reserve Match", "color": "b", "at": 6.2},
+      {"kind": "stamp", "x": 920, "y": 690, "text": "All until Jan 20", "at": 7.6},
+      {"kind": "timeline", "x": 120, "y": 850, "from": "2026-12-12", "to": "2027-01-20", "fromMark": "2026-12-14", "mark": "2027-01-20", "ticks": [["Today", "2026-12-12"], ["Dec 14", "2026-12-14", 1], ["Dec 23", "2026-12-23"], ["Jan 6", "2027-01-06"], ["Jan 11", "2027-01-11", 1], ["Jan 20", "2027-01-20"]]}
+     ]},
+    {"say": "On January sixth, Kita from the Fireworks Festival takes over Fireworks Night. His Lucky Gacha ends on January eleventh, and he brings a Receive and Ball Contact memory.",
+     "els": [
+      {"kind": "tag", "x": 120, "y": 110, "text": "Jan 6"},
+      {"kind": "card", "x": 170, "y": 230, "id": 5304, "name": "KITA", "sub": "SP · FIREWORKS FESTIVAL · WING SPIKER", "at": 0.4},
+      {"kind": "chip", "x": 720, "y": 230, "head": "SP event", "text": "Fireworks Night · Jan 6 – Jan 20", "at": 2.4},
+      {"kind": "chip", "x": 720, "y": 360, "head": "Lucky Gacha", "text": "Kita · Jan 6 – Jan 11", "color": "p", "at": 5.0},
+      {"kind": "photo", "x": 720, "y": 520, "w": 470, "h": 280, "src": "mem/215304.webp", "label": "NEW SP MEMORY · KITA", "rot": -2, "at": 6.5},
+      {"kind": "chip", "x": 1300, "y": 600, "head": "Memory", "text": "Receive & Ball Contact", "color": "b", "at": 8.0}
+     ]},
+    {"say": "Dates come from the game data and can still change. The full calendar with every reward is on Fly High Hub. See you on the court!",
+     "els": [
+      {"kind": "big", "x": 120, "y": 250, "lines": ["Full calendar", "on Fly High Hub"], "size": 110, "at": 0.1},
+      {"kind": "tag", "x": 126, "y": 530, "text": "fly-high-hub.pages.dev/wiki/events", "white": true, "at": 1.6},
+      {"kind": "chip", "x": 126, "y": 650, "head": "Note", "text": "Dates from the game data · can still change", "color": "r", "at": 3.0, "anim": "up"},
+      {"kind": "logo", "x": 1300, "y": 260, "at": 0.4, "rot": 4}
+     ]}
+  ]
+}

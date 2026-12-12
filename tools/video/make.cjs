@@ -1,0 +1,35 @@
+// Ein Video bauen: node tools/video/make.cjs <video.json> [KOKORO_DIR]
+// -> wiki/vid/<id>.mp4 (Männerstimme) und wiki/vid/<id>-f.mp4 (Frauenstimme). Standbilder: STILLS=1.5,10 (nur PNGs in build/)
+const fs = require("fs"), path = require("path"), { execFileSync, spawn } = require("child_process");
+const HERE = __dirname, HUB = path.resolve(HERE, "../.."), [, , vj, kdir] = process.argv;
+const V = JSON.parse(fs.readFileSync(vj, "utf8")), B = path.join(HERE, "build", V.id);
+fs.mkdirSync(path.join(B, "a"), { recursive: true });
+for (const d of ["half", "head", "mem", "ev", "ui", "photo", "mg"]) { const l = path.join(B, "a", d); if (!fs.existsSync(l)) fs.symlinkSync(path.join(HUB, "wiki/img", d), l); }
+fs.copyFileSync(path.join(HUB, "apple-touch-icon.png"), path.join(B, "a/logo.png"));
+for (const f of fs.readdirSync(path.join(HERE, "fonts"))) fs.copyFileSync(path.join(HERE, "fonts", f), path.join(B, "a", f));
+fs.copyFileSync(path.join(HERE, "engine.html"), path.join(B, "page.html"));
+const tj = path.join(B, "timing.json");
+if (!fs.existsSync(tj) || process.env.TTS) execFileSync("python3", [path.join(HERE, "tts.py"), vj, B, kdir || process.env.KOKORO_DIR || "."], { stdio: "inherit" });
+const T = JSON.parse(fs.readFileSync(tj, "utf8"));
+(async () => {
+  const { chromium } = require("playwright");
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+  p.on("pageerror", (e) => { console.error("Seitenfehler:", e.message); process.exitCode = 1; });
+  await p.addInitScript(`window.VIDEO=${JSON.stringify(V)};window.TIMING=${JSON.stringify(T)}`);
+  await p.goto("file://" + path.join(B, "page.html")); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
+  const total = await p.evaluate(() => window.TOTAL), starts = await p.evaluate(() => TIMING.map((s) => s.start));
+  if (process.env.STILLS) { for (const t of process.env.STILLS.split(",")) { await p.evaluate((t) => render(t), +t); await p.screenshot({ path: path.join(B, `still-${t}.png`) }); } await b.close(); return; }
+  const FPS = 30, n = Math.ceil(total * FPS), silent = path.join(B, "silent.mp4");
+  const ff = spawn("ffmpeg", ["-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", silent], { stdio: ["pipe", "inherit", "inherit"] });
+  for (let i = 0; i < n; i++) { await p.evaluate((t) => render(t), i / FPS); const buf = await p.screenshot({ type: "jpeg", quality: 92 }); if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once("drain", r)); if (i % 300 === 0) console.log(i, "/", n); }
+  ff.stdin.end(); await new Promise((r) => ff.on("close", r)); await b.close();
+  for (const tag of ["m", "f"]) {
+    const ins = [], f = [];
+    T.forEach((s, i) => { ins.push("-i", path.join(B, `s${i}_${tag}.wav`)); f.push(`[${i + 1}]adelay=${Math.round(starts[i] * 1000)}:all=1[a${i}]`); });
+    const fc = f.join(";") + ";" + T.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${T.length}:normalize=0,loudnorm=I=-16:TP=-1.5[out]`;
+    const out = path.join(HUB, "wiki/vid", V.id + (tag === "f" ? "-f" : "") + ".mp4");
+    execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", silent, ...ins, "-filter_complex", fc, "-map", "0:v", "-map", "[out]", "-c:v", "libx264", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-shortest", "-movflags", "+faststart", out], { stdio: "inherit" });
+    console.log("fertig:", out);
+  }
+  execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-ss", String(V.poster ?? 12), "-i", silent, "-frames:v", "1", "-vf", "scale=1280:-1", "-q:v", "4", path.join(HUB, "wiki/vid", V.id + ".jpg")]);
+})();
