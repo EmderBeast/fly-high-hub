@@ -1,0 +1,173 @@
+{
+ "made": "2026-12-13T10:20:52.044Z",
+ "posts": [
+  {
+   "key": "mg-res-2026-12-09",
+   "date": "2026-12-09",
+   "embeds": [
+    {
+     "title": "🏁 Match Guess result Wed 9 Dec: Date Kogyo 5 : 4 Shiratorizawa",
+     "url": "https://fly-high-hub.pages.dev/wiki/events/",
+     "color": 2278750,
+     "description": "**Date Kogyo** won.\nHub prediction was Date Kogyo 57 % → ✅ the favourite won.\n\nAll results: https://fly-high-hub.pages.dev/wiki/events/",
+     "footer": {
+      "text": "Fly High Hub · Match Guess round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-open-2026-12-10",
+   "date": "2026-12-10",
+   "embeds": [
+    {
+     "title": "🏐 Match Guess Thu 10 Dec: Nekoma vs Fukurodani",
+     "url": "https://fly-high-hub.pages.dev/wiki/events/",
+     "color": 9133302,
+     "description": "**Hub prediction:** Fukurodani wins **56 %** of the simulated matches (Nekoma 44 % · Fukurodani 56 %).\n**Guess closes:** <t:1796932800:t> (<t:1796932800:R>)\n\n**Why:**\n• **Power counters Receive:** Fukurodani gets the specialty bonus in every rally (+20 % in the simulator).\n• **Card power:** Fukurodani plays 1 UR card (Kotaro Bokuto), Nekoma none.\n• **Mood:** Nekoma 0 good / 0 bad, Fukurodani 1 good / 2 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %. That helps Nekoma, but not enough to flip it.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/wiki/events/",
+     "fields": [
+      {
+       "name": "Nekoma · Receive",
+       "value": "1. Kenma Kozume (SSR)\n2. Taketora Yamamoto (SR)\n3. Lev Haiba (SSR)\n4. Nobuyuki Kai (SR)\n5. Shohei Fukunaga (SR)\n6. So Inuoka (SR)\nL. Morisuke Yaku (SSR)\n**Buff:** Increases all team members' Receive and Save by 10%, Block by 10%, and Reflex and Spirit by 7.5%; decreases their Power Attack and Quick Attack by 5%, and Awareness and Strength by 2.5%.",
+       "inline": true
+      },
+      {
+       "name": "Fukurodani · Power",
+       "value": "1. Kotaro Bokuto (UR) 😞\n2. Tatsuki Washio (SSR) 😞\n3. Akinori Konoha (SSR)\n4. Yamato Sarukui (SR) 😄\n5. Wataru Onaga (R)\n6. Keiji Akaashi (SSR)\nL. Haruki Komi (SSR)\n**Buff:** At the start of each round, receive 10 Morale points; while your side is in [Team Moral Awakening], increases your players' Power stat by 15% and guarantees Critical on Power Spikes",
+       "inline": true
+      }
+     ],
+     "footer": {
+      "text": "Fly High Hub · Match Guess round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-res-2026-12-10",
+   "date": "2026-12-10",
+   "embeds": [
+    {
+     "title": "🏁 Match Guess result Thu 10 Dec: Nekoma 4 : 5 Fukurodani",
+     "url": "https://fly-high-hub.pages.dev/wiki/events/",
+     "color": 2278750,
+     "description": "**Fukurodani** won.\nHub prediction was Fukurodani 56 % → ✅ the favourite won.\n\nAll results: https://fly-high-hub.pages.dev/wiki/events/",
+     "footer": {
+      "text": "Fly High Hub · Match Guess round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-open-2026-12-11",
+   "date": "2026-12-11",
+   "embeds": [
+    {
+     "title": "🏐 Match Guess Fri 11 Dec: Karasuno vs Aoba Johsai",
+     "url": "https://fly-high-hub.pages.dev/wiki/events/",
+     "color": 9133302,
+     "description": "**Hub prediction:** Karasuno wins **50 %** of the simulated matches (Karasuno 50 % · Aoba Johsai 50 %).\n**Guess closes:** <t:1797019200:t> (<t:1797019200:R>)\n\n**Why:**\n• **Card power:** Karasuno plays 1 UR card (Tobio Kageyama), Aoba Johsai 1.\n• **Mood:** Karasuno 1 good / 0 bad, Aoba Johsai 2 good / 0 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %. That helps Aoba Johsai, but not enough to flip it.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/wiki/events/",
+     "fields": [
+      {
+       "name": "Karasuno · Quick",
+       "value": "1. Tadashi Yamaguchi (SR)\n2. Tobio Kageyama (UR) 😄\n3. Asahi Azumane (SSR)\n4. Kei Tsukishima (SSR)\n5. Daichi Sawamura (SSR)\n6. Ryunosuke Tanaka (SSR)\nL. Yu Nishinoya (SSR)\n**Buff:** When your lineup specialty is countered by the opponent's, increases Basic Stats by 5%; at the start of each round, reduces all opponents' Basic Stats by 1%, stacking up to 5 time(s)",
+       "inline": true
+      },
+      {
+       "name": "Aoba Johsai · Power",
+       "value": "1. Toru Oikawa (UR) 😄\n2. Hajime Iwaizumi (SSR)\n3. Issei Matsukawa (SR)\n4. Kentaro Kyotani (SSR)\n5. Takahiro Hanamaki (SR) 😄\n6. Yutaro Kindaichi (SR)\nL. Shinji Watari (SR)\n**Buff:** Increases all team members' Receive and Save by 20%, Block by 20%, and Reflex and Spirit by 15%; decreases their Power Attack and Quick Attack by 10%, and Awareness and Strength by 5%.",
+       "inline": true
+      }
+     ],
+     "footer": {
+      "text": "Fly High Hub · Match Guess round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-res-2026-12-11",
+   "date": "2026-12-11",
+   "embeds": [
+    {
+     "title": "🏁 Match Guess result Fri 11 Dec: Karasuno 5 : 4 Aoba Johsai",
+     "url": "https://fly-high-hub.pages.dev/wiki/events/",
+     "color": 2278750,
+     "description": "**Karasuno** won.\nHub prediction was Karasuno 50 % → ✅ the favourite won.\n\nAll results: https://fly-high-hub.pages.dev/wiki/events/",
+     "footer": {
+      "text": "Fly High Hub · Match Guess round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-open-2026-12-12",
+   "date": "2026-12-12",
+   "embeds": [
+    {
+     "title": "🏐 Match Guess Sat 12 Dec: Shiratorizawa vs Johzenji",
+     "url": "https://fly-high-hub.pages.dev/wiki/events/",
+     "color": 9133302,
+     "description": "**Hub prediction:** Shiratorizawa wins **63 %** of the simulated matches (Shiratorizawa 63 % · Johzenji 37 %).\n**Guess closes:** <t:1797105600:t> (<t:1797105600:R>)\n\n**Why:**\n• **Card power:** Shiratorizawa plays 1 UR card (Wakatoshi Ushijima), Johzenji none.\n• **Mood:** Shiratorizawa 0 good / 0 bad, Johzenji 1 good / 2 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/wiki/events/",
+     "fields": [
+      {
+       "name": "Shiratorizawa · Power",
+       "value": "1. Kenjiro Shirabu (SSR)\n2. Tsutomu Goshiki (SSR)\n3. Satori Tendo (SSR)\n4. Wakatoshi Ushijima (UR)\n5. Reon Ohira (SSR)\n6. Taichi Kawanishi (SR)\nL. Hayato Yamagata (SSR)\n**Buff:** When your lineup specialty is countered by the opponent's, increases Basic Stats by 5%; at the start of your turn, increases Basic Stats by 1%, stacking up to 5 time(s)",
+       "inline": true
+      },
+      {
+       "name": "Johzenji · Power",
+       "value": "1. Yuji Terushima (SSR)\n2. Kazuma Bobata (R) 😞\n3. Rintaro Numajiri (R) 😄\n4. Katsumichi Higashiyama (SR)\n5. Nobuyoshi Izaka (R)\n6. Takeharu Futamata (SR) 😞\nL. Arata Tsuchiyu (R)\n**Buff:** When your lineup specialty is countered by the opponent's, increases Basic Stats by 15%; at the start of your turn, increases Basic Stats by 3%, stacking up to 5 time(s)",
+       "inline": true
+      }
+     ],
+     "footer": {
+      "text": "Fly High Hub · Match Guess round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-res-2026-12-12",
+   "date": "2026-12-12",
+   "embeds": [
+    {
+     "title": "🏁 Match Guess result Sat 12 Dec: Shiratorizawa 5 : 4 Johzenji",
+     "url": "https://fly-high-hub.pages.dev/wiki/events/",
+     "color": 2278750,
+     "description": "**Shiratorizawa** won.\nHub prediction was Shiratorizawa 63 % → ✅ the favourite won.\n\nAll results: https://fly-high-hub.pages.dev/wiki/events/",
+     "footer": {
+      "text": "Fly High Hub · Match Guess round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-open-2026-12-13",
+   "date": "2026-12-13",
+   "embeds": [
+    {
+     "title": "🏐 Match Guess Sun 13 Dec: Date Kogyo vs Inarizaki",
+     "url": "https://fly-high-hub.pages.dev/wiki/events/",
+     "color": 9133302,
+     "description": "**Hub prediction:** Inarizaki wins **77 %** of the simulated matches (Date Kogyo 23 % · Inarizaki 77 %).\n**Player support (in game):** Date Kogyo 12.23 % · Inarizaki 87.77 %\n**Guess closes:** <t:1797192000:t> (<t:1797192000:R>)\n\n**Why:**\n• **Quick counters Block:** Inarizaki gets the specialty bonus in every rally (+20 % in the simulator). Its buff only works when it counters, so today it is active in the 1.5× tier.\n• **Card power:** Inarizaki plays 2 UR cards (Atsumu Miya, Osamu Miya), Date Kogyo none.\n• **Mood:** Date Kogyo 2 good / 0 bad, Inarizaki 0 good / 2 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %. That helps Date Kogyo, but not enough to flip it.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/wiki/events/",
+     "fields": [
+      {
+       "name": "Date Kogyo · Block",
+       "value": "1. Yutaka Obara (SR) 😄\n2. Takanobu Aone (SSR)\n3. Takehito Sasaya (SSR) 😄\n4. Kenji Futakuchi (SSR)\n5. Yasushi Kamasaki (SR)\n6. Kanji Koganegawa (SSR)\nL. Kosuke Sakunami (R)\n**Buff:** When lineup specialty counters the opponent's, increases Basic Stats by 10%; reduces opponent's front row Block stat by 10% and opponent's back row Receive and Save stats by 10%",
+       "inline": true
+      },
+      {
+       "name": "Inarizaki · Quick",
+       "value": "1. Atsumu Miya (UR)\n2. Yuto Kosaku (R)\n3. Rintaro Suna (SSR)\n4. Osamu Miya (UR) 😞\n5. Heisuke Riseki (R)\n6. Ren Omimi (SR)\nL. Michinari Akagi (SSR) 😞\n**Buff:** When lineup specialty counters the opponent's, increases Basic Stats by 15%; reduces all opponents' Power Attack stat by 24% and Quick Attack stat by 24%",
+       "inline": true
+      }
+     ],
+     "footer": {
+      "text": "Fly High Hub · Match Guess round 6"
+     }
+    }
+   ]
+  }
+ ]
+}
