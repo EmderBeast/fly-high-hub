@@ -54,18 +54,20 @@
   <button role="tab" id="tab-wiki" data-id="wiki"><span class="dot"></span><span class="lg">HFH Wiki</span><span class="sm">Wiki</span></button>
   <button role="tab" id="tab-cc" data-id="cc"><span class="dot"></span><span class="lg">CC-Simulator</span><span class="sm">CC-Sim</span></button>
   <button role="tab" id="tab-peak" data-id="peak"><span class="dot"></span><span class="lg">Peak Challenge</span><span class="sm">Peak</span></button>
+  <button role="tab" id="tab-scan" data-id="scan"><span class="dot"></span><span class="lg">Team-Scanner</span><span class="sm">Scan</span></button>
   </div>
   <button type="button" class="reload" id="reload" title="Aktuellen Tab neu laden" aria-label="Aktuellen Tab neu laden">↻<span class="lg"> Neu laden</span></button>
 </nav>
 <main id="main"></main>
 <script>
 // Ordner-Adressen: wiki/index.html leitet Cloudflare erst per 307 auf wiki/ um (ein Umweg je Tab)
-const TABS = { wiki:"wiki/", cc:"cc/", peak:"peak/" };
+const TABS = { wiki:"wiki/", cc:"cc/", peak:"peak/", scan:"scan/" };
 // Unterseiten-Adressen: #wiki/players, #cc/tierlist, #peak/meta ... (Reihenfolge = Knöpfe in der linken Leiste)
 const PAGES = {
   wiki: ["home","team-builder","players","memories","coaches","schools","bonds","banners","release-plan","codes","events","club-contest","formula","sources","tier-list","diamond-calculator","gacha-calculator","exercising-questions","exercising-bot","exercising-cards"],
   cc:   ["lineup","inventory","ai-coach","potential-guide","potential-calculator","tierlist","best-team","rules","save","new"],
-  peak: ["meta","lineup","inventory","improve","ai-coach","tierlist","potentials","hfh-bot","rules"]
+  peak: ["meta","lineup","inventory","improve","ai-coach","tierlist","potentials","hfh-bot","rules"],
+  scan: ["team","account"]
 };
 // Alte deutsche Adressen (bis 10.12.2026) leiten auf die englischen weiter, damit Links aus Bot und Discord weiter gehen
 const OLD = {
@@ -159,17 +161,17 @@ addEventListener("hashchange", () => { const [id, page] = fromHash(); show(id, p
 (function () {
   const LANGS = ["de", "en", "es", "fr", "pt"];
   const TX = {
-    de: ["Neu laden", "Aktuellen Tab neu laden", "CC-Simulator", "Bereiche"], en: ["Reload", "Reload current tab", "CC Simulator", "Sections"],
-    es: ["Recargar", "Recargar la pestaña actual", "Simulador CC", "Secciones"], fr: ["Recharger", "Recharger l'onglet actuel", "Simulateur CC", "Sections"],
-    pt: ["Recarregar", "Recarregar a aba atual", "Simulador CC", "Seções"]
+    de: ["Neu laden", "Aktuellen Tab neu laden", "CC-Simulator", "Bereiche", "Team-Scanner"], en: ["Reload", "Reload current tab", "CC Simulator", "Sections", "Team Scanner"],
+    es: ["Recargar", "Recargar la pestaña actual", "Simulador CC", "Secciones", "Escáner de equipo"], fr: ["Recharger", "Recharger l'onglet actuel", "Simulateur CC", "Sections", "Scanner d'équipe"],
+    pt: ["Recarregar", "Recarregar a aba atual", "Simulador CC", "Seções", "Scanner de time"]
   };
   // Kurze Erklärung je Bereich (Tooltip der Tabs), damit Neue wissen, was wo ist
   const TIP = {
-    de: ["Wiki: Spieler, Banner, Events, Team Builder und Rechner", "CC-Simulator: Club-Contest-Matches simulieren und die besten Teams finden", "Peak Challenge: Meta und beste Teams für den PvP-Modus Peak"],
-    en: ["Wiki: players, banners, events, team builder and calculators", "CC Simulator: simulate Club Contest matches and find the best teams", "Peak Challenge: meta and best teams for the Peak PvP mode"],
-    es: ["Wiki: jugadores, banners, eventos, team builder y calculadoras", "Simulador CC: simula partidos de Club Contest y encuentra los mejores equipos", "Peak Challenge: meta y mejores equipos para el modo PvP Peak"],
-    fr: ["Wiki : joueurs, bannières, événements, team builder et calculateurs", "Simulateur CC : simule des matchs de Club Contest et trouve les meilleures équipes", "Peak Challenge : méta et meilleures équipes du mode PvP Peak"],
-    pt: ["Wiki: jogadores, banners, eventos, team builder e calculadoras", "Simulador CC: simule partidas do Club Contest e encontre os melhores times", "Peak Challenge: meta e melhores times para o modo PvP Peak"]
+    de: ["Wiki: Spieler, Banner, Events, Team Builder und Rechner", "CC-Simulator: Club-Contest-Matches simulieren und die besten Teams finden", "Peak Challenge: Meta und beste Teams für den PvP-Modus Peak", "Team-Scanner: Screenshot der Aufstellung hochladen, Team prüfen lassen, eigene Karten speichern"],
+    en: ["Wiki: players, banners, events, team builder and calculators", "CC Simulator: simulate Club Contest matches and find the best teams", "Peak Challenge: meta and best teams for the Peak PvP mode", "Team Scanner: upload a lineup screenshot, get your team checked, save your own cards"],
+    es: ["Wiki: jugadores, banners, eventos, team builder y calculadoras", "Simulador CC: simula partidos de Club Contest y encuentra los mejores equipos", "Peak Challenge: meta y mejores equipos para el modo PvP Peak", "Escáner de equipo: sube una captura de tu alineación y guarda tus cartas"],
+    fr: ["Wiki : joueurs, bannières, événements, team builder et calculateurs", "Simulateur CC : simule des matchs de Club Contest et trouve les meilleures équipes", "Peak Challenge : méta et meilleures équipes du mode PvP Peak", "Scanner d'équipe : envoie une capture de ta composition et enregistre tes cartes"],
+    pt: ["Wiki: jogadores, banners, eventos, team builder e calculadoras", "Simulador CC: simule partidas do Club Contest e encontre os melhores times", "Peak Challenge: meta e melhores times para o modo PvP Peak", "Scanner de time: envie um print da escalação e salve suas cartas"]
   };
   // Seitentitel und Beschreibung je Sprache (Browser-Tab, Lesezeichen, Suchmaschinen, die die Seite mit Skripten lesen)
   const META = {
@@ -220,6 +222,7 @@ addEventListener("hashchange", () => { const [id, page] = fromHash(); show(id, p
     document.documentElement.lang = l;
     r.title = t[1]; r.setAttribute("aria-label", t[1]); r.querySelector(".lg").textContent = " " + t[0];
     document.querySelector('[data-id="cc"] .lg').textContent = t[2];
+    document.querySelector('[data-id="scan"] .lg').textContent = t[4];
     tabs.forEach((b, i) => { b.title = TIP[l][i] || ""; });
     label();
   }
