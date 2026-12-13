@@ -804,6 +804,8 @@ img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44p
         <p class="note">Kosten nach den Banner-Regeln aus deinen Spieldateien: 1 Zug = 150 Diamanten, 0,1 % pro Zug, ab Zug 91 steigend, spätestens Zug 140 sicher. Charaktere ohne Datum stecken schon in den Spieldateien, haben aber noch kein Banner – trag dann selbst ein, bis wann du sparen willst.</p>
       </section>
 
+      <section class="panel full" id="ppPanel"><!-- Pull-Planer (wird von lib/pullplan.js gefüllt) --></section>
+
       <section class="panel full" id="bannerPanel">
         <h2>Banner-Plan</h2>
         <div class="toolrow"><p class="hint" id="bpMeta" style="margin:0"></p><label class="check"><input type="checkbox" id="bpOld"> Vergangene Banner zeigen</label></div>
@@ -1883,6 +1885,8 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
 
   window.HFHDia = {
     state: ()=>S,
+    // Stand am Ende des Tages iso (für den Pull-Planer)
+    balanceOn(isoD){ const n = Math.max(0, daysBetween(S.startDate||today, isoD)); return simulate(n)[n].bal; },
     // erstes Datum, an dem der Stand >= amount ist (null, wenn nicht in 10 Jahren)
     dateFor(amount){ const ser = simulate(3650); const i = ser.findIndex(p=>p.bal>=amount); return i<0?null:ser[i].d; }
   };
@@ -2436,5 +2440,6 @@ if (S.lang !== "en") document.write('<script src="lib/tr-game.js"><\/script>');
 <script src="lib/wiki.js"></script>
 <script src="lib/search.js"></script>
 <script src="lib/x3-start.js"></script>
+<script src="lib/pullplan.js"></script>
 </body>
 </html>

@@ -585,6 +585,7 @@ window.HFH_JPCHG.params = {
   const hm = () => HM[L()] || HM.en;
   // Neu im Hub: neueste zuerst, höchstens 5 werden gezeigt (Text de/en, andere Sprachen nehmen en)
   const HUBNEWS = [
+    ["2026-12-13", "Pull-Planer im Diamanten-Rechner (mehrere Banner, Pity, Tickets) und „Kurz erklärt“ mit häufigen Fragen auf jeder Werkzeugseite", "Pull planner in the diamond calculator (several banners, pity, tickets) and a “Quick guide” with common questions on every tool page"],
     ["2026-12-13", "Übersichtlicher: Startseite mit „Was willst du tun?“, Countdown bis Banner-Ende und Reset, Neu/Rerun getrennt, Menü in Gruppen", "Easier to find your way: main page with “What do you want to do?”, countdown to banner end and reset, new and reruns side by side, grouped menu"],
     ["2026-12-12", "Videos mit Rechnung: beste CC- und Peak-Teams, dazu ein Video zu jedem kommenden SP", "Videos with the math: best CC and Peak teams, plus a video for every upcoming SP"],
     ["2026-12-12", "Knopf „Team herunterladen“ im Team Builder und im CC-Simulator", "“Download team” button in the Team Builder and the CC Simulator"],
@@ -1553,6 +1554,6 @@ window.HFH_JPCHG.params = {
     apply(); addEventListener("hashchange", apply);
   })();
 
-  const HFHW = window.HFHW = { route, render: route, jump: null, slug };
+  const HFHW = window.HFHW = { route, render: route, jump: null, slug, relChars: () => Object.values(RELC), charName: (id) => relName(RELC[id] || { id }) };
   route();
 })();
