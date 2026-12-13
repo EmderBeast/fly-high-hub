@@ -216,3 +216,86 @@ html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { backgro
   #area .card span { font-size:12px; }
 }
 @media (max-width:360px) { #area .cards { grid-template-columns:1fr; } }
+
+/* ==========================================================================
+   Design-Feinschliff (13.12.2026) – umgesetzte Tipps aus UI-Design-Videos:
+   - EIN Blickfang, EINE Akzentfarbe für die Hauptaktion („How to Make AI-Generated UI Look Expensive (7 Fixes)“):
+     Discord wird ein ruhiger Geister-Knopf, „Frag den Bot“ bleibt der einzige gefüllte Knopf oben.
+   - Ebenen aus Farbtönen + zweiteiliger Schatten (heller Rand oben, dunkler Schatten unten), Hover hebt an („The Easy Way to Fix Boring UIs“).
+   - Signifier: Hover-Zustand, Pfeil „→“, Symbole zum schnellen Überfliegen („Every UI/UX Concept Explained in Under 10 Minutes“).
+   - Bewegung kommt vom Auslöser, ease-out, kurz; Schließen schneller als Öffnen (7 Fixes, Tipp 7).
+   - Skelett statt Kreisel beim Laden, leere Zustände mit nächstem Schritt, Rückmeldung bei jeder Aktion
+     („The 7 UI Components to Design Like Unicorn AI Startups“, „Stop Making Pretty UIs. Think Like a Product Designer“).
+   ========================================================================== */
+
+/* Discord als Geister-Knopf: Farbe erst beim Drüberfahren */
+#top .dcbtn { background:transparent; color:var(--fg); font-weight:600; border-color:var(--line); }
+#top .dcbtn svg { color:#8f99ff; }
+#top .dcbtn:hover { background:#5865f2; border-color:#5865f2; color:#fff; }
+#top .dcbtn:hover svg { color:#fff; }
+
+/* Übersichts-Kacheln: Symbol, zweiteiliger Schatten, Anheben + Pfeil beim Drüberfahren */
+#area .card { position:relative; box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.35); transition:border-color .15s ease-out, transform .15s ease-out, box-shadow .15s ease-out, background-color .15s ease-out; }
+#area .card:hover { transform:translateY(-2px); box-shadow:inset 0 1px 0 rgba(255,255,255,.09), 0 10px 24px rgba(0,0,0,.42); }
+#area .card:active { transform:translateY(0); box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 1px 2px rgba(0,0,0,.35); transition-duration:.06s; }
+#area .card .ch { display:flex; align-items:center; gap:9px; color:var(--on); }
+#area .card .cico { flex:none; display:grid; place-items:center; width:30px; height:30px; border-radius:8px; font-style:normal; font-size:16px; line-height:1;
+  background:color-mix(in srgb, var(--accent) 12%, var(--bar2)); box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 1px 1px rgba(0,0,0,.3); }
+#area .card.top .cico { background:color-mix(in srgb, var(--accent) 26%, var(--bar2)); }
+#area .card em { display:flex; align-items:center; }
+#area .card em s { margin-left:auto; text-decoration:none; font-size:15px; color:var(--accent); opacity:0; transform:translateX(-6px); transition:opacity .15s ease-out, transform .15s ease-out; }
+#area .card:hover em s, #area .card:focus-visible em s { opacity:1; transform:none; }
+@media (hover:none) { #area .card em s { opacity:.7; transform:none; } }
+html[data-hub-theme="light"] #area .card { box-shadow:0 1px 2px rgba(11,28,39,.08); }
+html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(11,28,39,.14); }
+
+/* Weitermachen: zuletzt geöffnete Seiten als Chips */
+#area .recent { display:flex; flex-wrap:wrap; gap:8px; }
+#area .chip { display:inline-flex; align-items:center; gap:7px; max-width:100%; padding:7px 12px 7px 9px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--on); font-weight:600; font-size:13px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:inset 0 1px 0 rgba(255,255,255,.05); transition:border-color .15s ease-out, background-color .15s ease-out; }
+#area .chip i { font-style:normal; }
+#area .chip:hover { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, var(--card)); }
+
+/* Leerer Zustand: sagt, was passiert ist, und bietet den nächsten Schritt */
+#area .empty { display:flex; flex-direction:column; align-items:flex-start; gap:6px; max-width:520px; margin:18px 0 6px; padding:18px; border:1px dashed var(--line); border-radius:12px; background:var(--card); }
+#area .empty i { font-style:normal; font-size:28px; }
+#area .empty b { color:var(--on); font-size:16px; }
+#area .empty span { color:var(--dim); }
+#area .empty button { margin-top:6px; border:0; border-radius:8px; padding:8px 14px; background:var(--accent); color:#05212a; font-weight:700; cursor:pointer; }
+
+/* Aufklapp-Menüs wachsen aus ihrem Knopf (ease-out, kurz); Schließen ohne Animation = schneller als Öffnen */
+#bar .dd:hover > .ddp, #bar .dd:focus-within > .ddp { animation:hubDrop .16s cubic-bezier(.2,.8,.2,1); transform-origin:top left; }
+@keyframes hubDrop { from { opacity:0; transform:translateY(-6px) scale(.98); } }
+#prefs.on { animation:hubFade .16s ease-out; }
+#prefs.on .pbox { animation:hubPop .2s cubic-bezier(.2,.8,.2,1); transform-origin:top right; }
+@keyframes hubFade { from { opacity:0; } }
+@keyframes hubPop { from { opacity:0; transform:translateY(-8px) scale(.98); } }
+
+/* Link kopieren (Brotkrumen) + kurze Rückmeldung unten */
+#crumbs .cpy { flex:none; display:inline-grid; place-items:center; width:28px; height:28px; margin-left:2px; border:0; border-radius:7px; background:transparent; color:var(--dim); cursor:pointer; }
+#crumbs .cpy:hover { background:var(--bar2); color:var(--on); }
+#crumbs .cpy svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+#toast { position:fixed; left:50%; bottom:calc(var(--bot) + 18px); z-index:90; transform:translate(-50%, 16px); opacity:0; pointer-events:none;
+  padding:9px 16px; border-radius:999px; background:var(--bar2); border:1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); color:var(--on); font-weight:600;
+  box-shadow:0 10px 30px rgba(0,0,0,.45); transition:opacity .15s ease-in, transform .15s ease-in; }
+#toast.on { opacity:1; transform:translate(-50%, 0); transition:opacity .2s ease-out, transform .25s cubic-bezier(.2,.8,.2,1); }
+
+/* Laden: Skelett mit Schimmer statt nur Kreisel */
+#load.on { display:block; z-index:2; background:var(--bg); padding:18px clamp(14px,3vw,36px); overflow:hidden; }
+#load .sk { display:flex; flex-direction:column; gap:12px; width:100%; max-width:1180px; margin:0 auto; }
+#load .sk b { display:block; border-radius:10px; background:linear-gradient(100deg, var(--bar2) 30%, color-mix(in srgb, var(--accent) 10%, var(--bar2)) 50%, var(--bar2) 70%) 0 0 / 300% 100%; animation:hubShim 1.3s linear infinite; opacity:.75; }
+#load .sk-h { height:30px; width:min(320px,60%); }
+#load .sk-l { height:14px; width:min(520px,85%); }
+#load .sk-row { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-top:8px; }
+#load .sk-row b { height:96px; }
+#load .sk-big { height:min(300px,32vh); }
+#load .sk-txt { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:16px; color:var(--dim); }
+#load .sk-txt i { width:16px; height:16px; border-width:2px; margin:0; }
+@keyframes hubShim { from { background-position:100% 0; } to { background-position:0 0; } }
+
+/* Wer weniger Bewegung möchte, bekommt keine */
+@media (prefers-reduced-motion:reduce) {
+  #area .card, #area .card em s, #toast, #toast.on { transition:none; }
+  #area .card:hover { transform:none; }
+  #bar .dd:hover > .ddp, #bar .dd:focus-within > .ddp, #prefs.on, #prefs.on .pbox, #load .sk b { animation:none; }
+}
