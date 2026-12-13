@@ -17,49 +17,25 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f5a524">
-<style>
-  :root { color-scheme: light dark; --bar:#14161c; --fg:#c9ced8; --on:#ffffff; --acc:#f5a524; }
-  * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; background:#0f1115; overflow:hidden; font:14px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-  body { display:flex; flex-direction:column; }
-  nav { flex:none; display:flex; gap:4px; align-items:flex-end; padding:6px 8px 0; background:var(--bar); border-bottom:1px solid #2a2e38; overflow-x:auto; }
-  nav button { appearance:none; border:1px solid transparent; border-bottom:none; background:transparent; color:var(--fg);
-    padding:9px 16px 10px; border-radius:9px 9px 0 0; font:inherit; font-weight:600; cursor:pointer; white-space:nowrap; display:flex; align-items:center; gap:8px; }
-  nav button:hover { background:#1d2029; color:var(--on); }
-  nav button[aria-selected="true"] { background:#0f1115; color:var(--on); border-color:#2a2e38; box-shadow: inset 0 2px 0 var(--acc); }
-  nav button .dot { width:7px; height:7px; border-radius:50%; background:#3a3f4b; }
-  nav button.loaded .dot { background:#3ecf6e; }
-  nav .tabs { display:flex; gap:inherit; align-items:flex-end; }
-  nav button:focus-visible { outline:2px solid var(--acc); outline-offset:-2px; }
-  nav .chatbtn:focus-visible { outline-color:#fff; outline-offset:1px; }
-  nav .reload { margin-left:auto; font-weight:500; padding:7px 10px; border-radius:7px; margin-bottom:5px; color:#8a90a0; }
-  nav .sm { display:none; }
-  @media (max-width:600px) {   /* Handy: kurze Namen, Chat und Neu-laden als Symbol, alles passt ohne Wischen */
-    nav { gap:2px; padding:6px 6px 0; }
-    nav button { padding:9px 9px 10px; gap:6px; }
-    nav .lg { display:none; }
-    nav .sm { display:inline; }
-    nav .reload { padding:7px 9px; font-size:16px; line-height:1; }
-  }
-  @media (max-width:340px) { nav button .dot { display:none; } }
-  main { flex:1; position:relative; }
-  iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; display:none; }
-  iframe.on { display:block; }
-</style>
+<link rel="stylesheet" href="hub/shell.css">
 <link rel="stylesheet" href="chat/chat.css">
+<link rel="preload" href="search/search.css" as="style">
 </head>
 <body>
-<nav aria-label="Fly High Hub">
-  <div class="tabs" role="tablist" aria-label="Bereiche">
-  <button role="tab" id="tab-wiki" data-id="wiki"><span class="dot"></span><span class="lg">HFH Wiki</span><span class="sm">Wiki</span></button>
-  <button role="tab" id="tab-cc" data-id="cc"><span class="dot"></span><span class="lg">CC-Simulator</span><span class="sm">CC-Sim</span></button>
-  <button role="tab" id="tab-peak" data-id="peak"><span class="dot"></span><span class="lg">Peak Challenge</span><span class="sm">Peak</span></button>
-  </div>
-  <button type="button" class="reload" id="reload" title="Aktuellen Tab neu laden" aria-label="Aktuellen Tab neu laden">↻<span class="lg"> Neu laden</span></button>
+<nav id="top" aria-label="Fly High Hub">
+  <button type="button" class="ibtn menubtn" id="menuBtn" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
+  <a class="brand" href="#wiki/home"><img src="/favicon-32.png" alt=""><span>Fly <b>High</b> Hub</span></a>
+  <div id="crumbs" aria-label="Breadcrumb"></div>
+  <button type="button" class="ibtn" id="searchBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="lg" id="searchLbl">Suchen</span><kbd>Ctrl K</kbd></button>
+  <button type="button" class="ibtn reload" id="reload">↻<span class="lg"> Neu laden</span></button>
 </nav>
-<main id="main"></main>
+<aside id="side" aria-label="Menü"></aside>
+<div id="shade"></div>
+<main id="main"><div id="load"><div><i></i><span id="loadTxt"></span></div></div><section id="area" aria-live="polite"></section></main>
+<nav id="bottom" aria-label="Bereiche"></nav>
 <script>
-// Ordner-Adressen: wiki/index.html leitet Cloudflare erst per 307 auf wiki/ um (ein Umweg je Tab)
+// Adressen bleiben wie bisher "#<app>/<seite>" (wiki, cc, peak): Bot, Discord-Links, Teilen-Seiten und guide.js hängen daran.
+// Neu dazu: Bereichs-Übersichten "#teams", "#cards", "#events", "#tools", "#pro" und Kurzadressen wie "#players" (siehe hub/shell.js).
 const TABS = { wiki:"wiki/", cc:"cc/", peak:"peak/" };
 // Unterseiten-Adressen: #wiki/players, #cc/tierlist, #peak/meta ... (Reihenfolge = Knöpfe in der linken Leiste)
 const PAGES = {
@@ -73,162 +49,10 @@ const OLD = {
   cc:   { "inventar":"inventory", "potential-rechner":"potential-calculator", "bestes-team":"best-team", "regeln":"rules", "speichern":"save", "neu":"new" },
   peak: { "aufstellung":"lineup", "inventar":"inventory", "verbessern":"improve", "regeln":"rules" }
 };
-const main = document.getElementById("main");
-const frames = {}, sub = {}, want = {};
-let cur = null;
-function store(k, v) { try { v === undefined ? (v = localStorage.getItem(k)) : localStorage.setItem(k, v); } catch (e) { v = null; } return v; }
-function navButtons(id) {
-  try {
-    const d = frames[id].contentDocument, nav = d && d.querySelector(".snav");
-    if (!nav) return [];
-    return [...nav.querySelectorAll("button")].filter(b => !b.id || /^tab/.test(b.id)).filter(b => !/ld-btn|(^| )sw( |$)|snav-tut/.test(b.className));
-  } catch (e) { return []; }
-}
-function setHash() {
-  const h = cur + (sub[cur] ? "/" + sub[cur] : "");
-  if (location.hash.slice(1) !== h) history.replaceState(null, "", "#" + h);
-}
-// Wiki-interne Links (#player-…, #events …) ändern nur die Adresse im Rahmen: hier in die Hub-Adresse übernehmen
-const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
-function syncSub(id) {
-  try {
-    const h = decodeURIComponent(frames[id].contentWindow.location.hash.slice(1)); if (!h) return;
-    const bs = navButtons(id), i = bs.findIndex(b => b.dataset && b.dataset.tab === h);
-    if (i >= 0 && PAGES[id][i]) sub[id] = PAGES[id][i]; else if (id === "wiki" && ART.test(h)) sub[id] = h; else return;
-    if (cur === id) setHash();
-  } catch (e) {}
-}
-// Ohne (oder mit unbekannter) Unterseite in der Adresse: die Seite nennen, die der Rahmen tatsächlich zeigt
-function shownSub(id) {
-  if (sub[id]) return;
-  syncSub(id); if (sub[id]) return;
-  const i = navButtons(id).findIndex(b => b.getAttribute("aria-selected") === "true" || b.hasAttribute("aria-current"));
-  if (i >= 0 && PAGES[id][i]) sub[id] = PAGES[id][i];
-}
-function frameHash(id, h) { try { frames[id].contentWindow.location.hash = h; return true; } catch (e) { return false; } }
-function hook(id) {
-  let tries = 0;
-  const t = setInterval(() => {
-    const bs = navButtons(id);
-    if (bs.length || ++tries > 80) {
-      clearInterval(t);
-      try { frames[id].contentWindow.addEventListener("hashchange", () => syncSub(id)); } catch (e) {}
-      try { frames[id].contentDocument.addEventListener("click", e => {
-        const b = e.target.closest && e.target.closest("button"); if (!b) return;
-        const i = navButtons(id).indexOf(b); if (i < 0 || !PAGES[id][i]) return;
-        sub[id] = PAGES[id][i]; if (cur === id) setHash();
-      }, true); } catch (e) {}
-      if (want[id]) { const i = PAGES[id].indexOf(want[id]); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = want[id]; } else if (id === "wiki" && ART.test(want[id]) && frameHash(id, want[id])) sub[id] = want[id]; want[id] = null; }
-      shownSub(id); if (cur === id) setHash();
-    }
-  }, 250);
-}
-function goPage(id, page) {
-  if (!page) return;
-  const bs = navButtons(id), i = PAGES[id].indexOf(page);
-  if (bs.length) { if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = page; } else if (id === "wiki" && ART.test(page) && frameHash(id, page)) sub[id] = page; }
-  else want[id] = page;
-}
-function show(id, page) {
-  if (!TABS[id]) { id = "wiki"; page = null; }
-  if (!frames[id]) {
-    const f = document.createElement("iframe");
-    f.src = TABS[id] + (id === "peak" && /[?&]team=/.test(location.search) ? location.search : "");   // Team-Link aus Peak
-    f.title = id;
-    f.addEventListener("load", () => { document.querySelector(`[data-id="${id}"]`).classList.add("loaded"); hook(id); });
-    main.appendChild(f);
-    frames[id] = f;
-    if (page) want[id] = page;
-  } else goPage(id, page);
-  for (const k in frames) frames[k].classList.toggle("on", k === id);
-  document.querySelectorAll("[role=tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.id === id));
-  cur = id;
-  store("hfh3in1:tab", id);
-  setHash();
-  try { frames[id].contentWindow.focus(); } catch (e) {}
-}
-function fromHash() { const [id, page] = location.hash.slice(1).split("/"); return [id, (page && OLD[id] && OLD[id][page]) || page || null]; }
-document.querySelectorAll("[role=tab]").forEach(b => b.addEventListener("click", () => show(b.dataset.id)));
-document.getElementById("reload").addEventListener("click", () => { if (cur && frames[cur]) { want[cur] = sub[cur] || null; frames[cur].src = TABS[cur]; } });
-addEventListener("hashchange", () => { const [id, page] = fromHash(); show(id, page); });
-{ const [id, page] = fromHash(); show(id || store("hfh3in1:tab") || "wiki", page); }
 </script>
-<script>
-// Sprache der Hub-Leiste. Gemeinsamer Schlüssel aller Tabs: localStorage "hfh:lang" ("de"/"en"); das Wiki kennt zusätzlich es/fr/pt.
-// Fehlt der Schlüssel, gilt wie bisher die Sprache des offenen Tabs (<html lang>), sonst die des Browsers. chat/chat.js nutzt dieselbe Funktion.
-(function () {
-  const LANGS = ["de", "en", "es", "fr", "pt"];
-  const TX = {
-    de: ["Neu laden", "Aktuellen Tab neu laden", "CC-Simulator", "Bereiche"], en: ["Reload", "Reload current tab", "CC Simulator", "Sections"],
-    es: ["Recargar", "Recargar la pestaña actual", "Simulador CC", "Secciones"], fr: ["Recharger", "Recharger l'onglet actuel", "Simulateur CC", "Sections"],
-    pt: ["Recarregar", "Recarregar a aba atual", "Simulador CC", "Seções"]
-  };
-  // Kurze Erklärung je Bereich (Tooltip der Tabs), damit Neue wissen, was wo ist
-  const TIP = {
-    de: ["Wiki: Spieler, Banner, Events, Team Builder und Rechner", "CC-Simulator: Club-Contest-Matches simulieren und die besten Teams finden", "Peak Challenge: Meta und beste Teams für den PvP-Modus Peak"],
-    en: ["Wiki: players, banners, events, team builder and calculators", "CC Simulator: simulate Club Contest matches and find the best teams", "Peak Challenge: meta and best teams for the Peak PvP mode"],
-    es: ["Wiki: jugadores, banners, eventos, team builder y calculadoras", "Simulador CC: simula partidos de Club Contest y encuentra los mejores equipos", "Peak Challenge: meta y mejores equipos para el modo PvP Peak"],
-    fr: ["Wiki : joueurs, bannières, événements, team builder et calculateurs", "Simulateur CC : simule des matchs de Club Contest et trouve les meilleures équipes", "Peak Challenge : méta et meilleures équipes du mode PvP Peak"],
-    pt: ["Wiki: jogadores, banners, eventos, team builder e calculadoras", "Simulador CC: simule partidas do Club Contest e encontre os melhores times", "Peak Challenge: meta e melhores times para o modo PvP Peak"]
-  };
-  // Seitentitel und Beschreibung je Sprache (Browser-Tab, Lesezeichen, Suchmaschinen, die die Seite mit Skripten lesen)
-  const META = {
-    de: ["Fly High Hub – HFH Wiki, CC-Simulator und Peak Challenge für Haikyu!! Fly High", "Fly High Hub: Wiki, Club-Contest-Simulator, Peak-Challenge-Simulator, Tierlist und Team Builder für Haikyu!! Fly High (HFH). Spieler, Memories, Bonds, Coaches und Banner aus den Spieldaten."],
-    en: ["Fly High Hub – HFH Wiki, CC Simulator and Peak Challenge for Haikyu!! Fly High", "Fly High Hub: wiki, Club Contest simulator, Peak Challenge simulator, tier list and team builder for Haikyu!! Fly High (HFH). Players, memories, bonds, coaches and banners from the game data."],
-    es: ["Fly High Hub – Wiki de HFH, simulador de CC y Peak Challenge para Haikyu!! Fly High", "Fly High Hub: wiki, simulador de Club Contest, simulador de Peak Challenge, tier list y team builder para Haikyu!! Fly High (HFH). Jugadores, memories, bonds, coaches y banners de los datos del juego."],
-    fr: ["Fly High Hub – Wiki HFH, simulateur CC et Peak Challenge pour Haikyu!! Fly High", "Fly High Hub : wiki, simulateur de Club Contest, simulateur de Peak Challenge, tier list et team builder pour Haikyu!! Fly High (HFH). Joueurs, memories, bonds, coachs et bannières tirés des données du jeu."],
-    pt: ["Fly High Hub – Wiki de HFH, simulador de CC e Peak Challenge para Haikyu!! Fly High", "Fly High Hub: wiki, simulador de Club Contest, simulador de Peak Challenge, tier list e team builder para Haikyu!! Fly High (HFH). Jogadores, memories, bonds, coaches e banners dos dados do jogo."]
-  };
-  const tabs = [...document.querySelectorAll("[role=tab]")], desc = document.querySelector('meta[name="description"]');
-  const name = b => b.querySelector(".lg").textContent;
-  // Rahmen sprechend benennen und mit ihrem Tab verknüpfen; Titel des Browser-Tabs nach offenem Bereich
-  function label() {
-    let on = null;
-    tabs.forEach(b => {
-      const f = document.querySelector('main iframe[src^="' + b.dataset.id + '/"]'), sel = b.getAttribute("aria-selected") === "true";
-      if (f) { f.title = name(b); f.id = "panel-" + b.dataset.id; b.setAttribute("aria-controls", f.id); }
-      b.tabIndex = sel ? 0 : -1;   // nur der offene Tab liegt in der Tab-Reihenfolge, die anderen erreicht man mit den Pfeiltasten
-      if (sel) on = b;
-    });
-    if (!on) tabs[0].tabIndex = 0;
-    const t = META[last || "de"], title = on && on.dataset.id !== "wiki" ? name(on) + " – Fly High Hub" : t[0];
-    if (document.title !== title) document.title = title;
-    if (desc && desc.content !== t[1]) desc.content = t[1];
-  }
-  // Tastatur nach dem Tab-Muster: Pfeile, Pos1 und Ende wechseln den Fokus, Enter oder Leertaste öffnet den Tab
-  document.querySelector("[role=tablist]").addEventListener("keydown", e => {
-    const i = tabs.indexOf(document.activeElement); if (i < 0 || e.altKey || e.ctrlKey || e.metaKey) return;
-    const n = e.key === "ArrowRight" ? (i + 1) % tabs.length : e.key === "ArrowLeft" ? (i + tabs.length - 1) % tabs.length : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : -1;
-    if (n < 0) return;
-    e.preventDefault(); tabs[n].focus();
-  });
-  new MutationObserver(label).observe(document.querySelector("nav"), { attributes: true, attributeFilter: ["aria-selected"], subtree: true });
-  new MutationObserver(label).observe(document.getElementById("main"), { childList: true });
-  const pick = l => { l = String(l || "").slice(0, 2).toLowerCase(); return LANGS.includes(l) ? l : null; };
-  window.hfhHubLang = function () {
-    const h = store("hfh:lang");
-    if (h === "de") return "de";
-    if (h === "en") { const w = store("hfhtools:lang"); return ["es", "fr", "pt"].includes(w) ? w : "en"; }
-    try { const f = document.querySelector("main iframe.on"), l = f && f.contentDocument && pick(f.contentDocument.documentElement.lang); if (l) return l; } catch (e) {}
-    return pick(navigator.language) || "en";
-  };
-  let last = null;
-  function apply() {
-    const l = window.hfhHubLang(); if (l === last) return; last = l;
-    document.querySelector("[role=tablist]").setAttribute("aria-label", TX[l][3]);
-    const t = TX[l], r = document.getElementById("reload");
-    document.documentElement.lang = l;
-    r.title = t[1]; r.setAttribute("aria-label", t[1]); r.querySelector(".lg").textContent = " " + t[0];
-    document.querySelector('[data-id="cc"] .lg').textContent = t[2];
-    tabs.forEach((b, i) => { b.title = TIP[l][i] || ""; });
-    label();
-  }
-  apply();
-  addEventListener("storage", e => { if (e.key === "hfh:lang" || e.key === "hfhtools:lang") apply(); });
-  setInterval(apply, 1000);   // Tabwechsel und Sprachwahl im selben Fenster
-})();
-</script>
+<script src="hub/shell.js"></script>
 <script src="chat/chat.js" defer></script>
 <script src="guide/guide.js" defer></script>
+<script src="search/search.js" defer></script>
 </body>
 </html>
