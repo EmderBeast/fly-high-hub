@@ -17,18 +17,22 @@
   try { if (sessionStorage.getItem('hfh:scan:imp')) document.body.classList.add('scan-imp'); } catch (e) {}
 
   function takeTeam() {
-    const h = get('hfh:scan:handoff'); if (!h || +h.v !== 1 || !h.team) return false;
+    const h = get('hfh:scan:handoff'); if (!h || !(+h.v >= 1) || !h.team) return false;
     if (Date.now() - (+h.t || 0) > 15 * 60 * 1000) { del('hfh:scan:handoff'); return false; }   // alt: nicht mehr anwenden
     const A = api(); if (!A) return false;
     del('hfh:scan:handoff');
-    const {S} = A, mk = id => {
+    const {S} = A, vals = h.vals || {}, mk = id => {
       id = +id; if (!id || !A.ch(id)) return null;
-      const r = S.roster && S.roster[id];
-      const pl = r ? A.clone(r) : A.PL(id); delete pl.fresh; A.fixRes(pl); return pl;
+      const r = S.roster && S.roster[id], v = vals[id];
+      const pl = r ? A.clone(r) : A.PL(id); delete pl.fresh;
+      if (v) applyVals(A, pl, v);
+      A.fixRes(pl); return pl;
     };
     const T = A.emptyTeam();
     for (let p = 1; p <= 6; p++) T.slots[p] = mk(h.team.slots && h.team.slots[p]);
     T.libero = mk(h.team.libero);
+    (h.team.bench || []).slice(0, 6).forEach((id, i) => { T.bench[i] = mk(id); });
+    if (h.team.coach) T.coach = Object.assign({}, T.coach, {id: +h.team.coach});
     A.migrateTeam(T); A.fixMems(T);
     A.save();
     let i = S.teams.length;
@@ -36,6 +40,7 @@
     else S.teams.push({name: h.name || 'Scan', team: T});
     if (i === S.cur) { S.team = T; S.teamName = h.name || 'Scan'; A.save(); A.renderAll(); } else A.switchTeam(i);
     A.toast(de() ? 'Team aus dem Scanner übernommen' : 'Team taken from the scanner', h.name || '');
+    setTimeout(() => estNote(+h.est || 0), 300);
     const empty = [1, 2, 3, 4, 5, 6].some(p => !T.slots[p]);
     if (h.run && !empty) {
       document.body.classList.add('scan-imp'); try { sessionStorage.setItem('hfh:scan:imp', '1'); } catch (e) {}
@@ -46,7 +51,7 @@
           if (S.running) return; clearInterval(wait);
           if (!S.result) return;
           setTimeout(() => {
-            A.impStart();
+            A.impStart(); estNote(+h.est || 0);
             // zur Liste scrollen, sobald die ersten Vorschläge da sind (die Liste wird beim Rechnen neu gezeichnet)
             let k = 0; const sc = setInterval(() => { const el = document.getElementById('imp'); if (el && (el.querySelector('.imp-row') || ++k > 240)) { clearInterval(sc); el.scrollIntoView({behavior: 'smooth', block: 'start'}); } }, 500);
             const el = document.getElementById('imp'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -55,6 +60,48 @@
       }, 400);
     }
     return true;
+  }
+
+  // Werte aus dem Scanner auf einen Spieler legen: Level, R (über die Skill-Stufen), Memory, Potentials
+  function applyVals(A, pl, v) {
+    const c = A.ch(pl.id);
+    if (v.lv) pl.lv = Math.max(1, Math.min(80, +v.lv));
+    if (v.R != null && c && HFH.resRule && HFH.skillMaxOf) {
+      const need = HFH.resRule(c.rarity).need || [], mx = HFH.skillMaxOf(c), R = Math.max(0, Math.min(need.length, +v.R));
+      const has = k => c.skills && c.skills[k];
+      const sk = {}; ['S1', 'S2', 'S3', 'S4'].forEach(k => { sk[k] = has(k) ? Math.min(1, mx[k]) : 0; });
+      const target = R >= need.length ? Infinity : R ? need[R - 1] : 0, order = ['S1', 'S2', 'S4', 'S3'];
+      let sum = () => HFH.skillSum(c, sk), guard = 0;
+      while (sum() < target && guard++ < 40) { let moved = false; for (const k of order) { if (sum() >= target) break; if (has(k) && sk[k] < mx[k]) { sk[k]++; moved = true; } } if (!moved) break; }
+      pl.skill = sk;
+    }
+    if (v.mem !== undefined) pl.memory = v.mem ? {id: +v.mem, lv: Math.max(1, Math.min(5, +v.mlv || 5))} : null;
+    if (v.pot === 'none') pl.pot = null;
+    else if (v.pot === 'guide' || v.pot === 'half') {
+      try {
+        const gp = A.guidePresets && A.guidePresets(pl.id)[0];
+        if (gp) {
+          if (v.pot === 'guide') pl.pot = JSON.parse(JSON.stringify(gp.pot));
+          else {
+            const rolls = {}; Object.entries(gp.raw.rolls || {}).forEach(([k, n]) => { rolls[k] = Math.round(n * 0.4); });
+            const r = A.potCalc(A.potSlotsFromPreset(Object.assign({}, gp.raw, {lvl: 6, rolls})));
+            pl.pot = {set4: r.set4, set2: r.set2, buff: r.buff};
+          }
+        }
+      } catch (e) { console.warn('scantake pot', e); }
+    }
+  }
+  // Hinweis über "Verbesserungen finden", solange Werte fehlen
+  function estNote(n) {
+    document.querySelectorAll('.scan-est').forEach(x => x.remove());
+    const el = document.getElementById('imp'); if (!el || !el.parentNode) return;
+    const d = document.createElement('div'); d.className = 'scan-est';
+    d.style.cssText = 'margin:8px 0 10px;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.4;' + (n ? 'background:rgba(243,179,61,.12);border:1px solid rgba(243,179,61,.45);color:#f6d38f' : 'background:rgba(70,224,220,.10);border:1px solid rgba(70,224,220,.4);color:#bdf3f1');
+    d.innerHTML = n
+      ? (de() ? `<b>Schätzung mit Standardwerten:</b> Für ${n} Spieler aus dem Scan fehlen Angaben (gerechnet mit Level 80, R6, ohne Memory, ohne Potentials). Vorschläge zu Memories und Potentials fallen dadurch zu groß aus, nimm die Prozente nur als grobe Richtung.`
+        : `<b>Estimate with standard values:</b> ${n} scanned player${n === 1 ? ' has' : 's have'} no values (counted as level 80, R6, no memory, no potentials). Suggestions about memories and potentials come out too big; take the percentages as a rough direction only.`)
+      : (de() ? '<b>Team aus dem Scanner:</b> alle Spieler mit deinen Werten.' : '<b>Team from the scanner:</b> all players with your values.');
+    el.parentNode.insertBefore(d, el);
   }
 
   function takeOwn() {

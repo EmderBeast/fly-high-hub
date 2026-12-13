@@ -59,20 +59,28 @@
 
   // Fehler eines Ausschnitts gegen eine Karte: mittlere Farbabweichung über die Figur, gedeckelt (Abzeichen, Zahlen stören wenig).
   // Helligkeit wird angeglichen (abgedunkelte Screenshots, andere Farbprofile), höchstens Faktor 0,5 bis 2,6.
+  // Robust: nur die besten TRIM-Anteile der Pixel zählen (Einblendungen wie das Aktionsbild unten rechts bei SP-Karten,
+  // Abzeichen, Level-Zahlen oder Markierungen verdecken Teile der Figur und sollen nicht entscheiden).
+  const TRIM = 0.72, HA = new Uint32Array(151), HB = new Uint32Array(151);
+  function trimmed(H, n) {
+    let need = Math.max(1, Math.round(n * TRIM)), s = 0;
+    for (let v = 0; v <= 150 && need > 0; v++) { const c = H[v]; if (!c) continue; const t = c < need ? c : need; s += t * v; need -= t; }
+    return s / Math.max(1, Math.round(n * TRIM));
+  }
   function err(S, ref) {
     const px = ref.px, col = ref.col, n = px.length; if (!n) return 999;
     let ss = 0, sr = 0;
     for (let t = 0; t < n; t++) { const q = px[t] * 3, c = t * 3; ss += S[q] + S[q + 1] + S[q + 2]; sr += col[c] + col[c + 1] + col[c + 2]; }
     let g = ss > 1 ? sr / ss : 1; if (g < 0.5) g = 0.5; else if (g > 2.6) g = 2.6;
-    let s = 0, s1 = 0;
+    HA.fill(0); HB.fill(0);
     for (let t = 0; t < n; t++) {
       const q = px[t] * 3, c = t * 3;
       let d = Math.abs(S[q] * g - col[c]) + Math.abs(S[q + 1] * g - col[c + 1]) + Math.abs(S[q + 2] * g - col[c + 2]);
-      if (d > 150) d = 150; s += d;
+      HA[d > 150 ? 150 : d | 0]++;
       let e = Math.abs(S[q] - col[c]) + Math.abs(S[q + 1] - col[c + 1]) + Math.abs(S[q + 2] - col[c + 2]);
-      if (e > 150) e = 150; s1 += e;
+      HB[e > 150 ? 150 : e | 0]++;
     }
-    return Math.min(s, s1 * 1.0) / n;
+    return Math.min(trimmed(HA, n), trimmed(HB, n));
   }
 
   // Eine Karte erkennen: kleine Suche über Größe und Lage, erst grob alle Karten, dann die besten genau
@@ -150,7 +158,7 @@
   // deshalb werden Abstand (k) und Reihenabstand (g) beim Suchen mitgeschätzt.
   // Spiel gemessen an Match Guess + Team Lineup (13.12.2026), CC an zwei Hub-Screenshots.
   const LAYOUTS = {
-    game: {ar: 358 / 234, st: 1.59, sb: 1.635, bs: 1.034, gap: 1.74, dcx: -0.05, ks: [0.96, 1, 1.04], gs: [1.62, 1.68, 1.74, 1.8, 1.86]},
+    game: {ar: 358 / 234, st: 1.59, sb: 1.635, bs: 1.034, gap: 1.74, dcx: -0.05, ks: [0.93, 0.96, 1, 1.04], gs: [1.62, 1.68, 1.74, 1.8, 1.86]},
     cc: {ar: 72 / 48, st: 1.523, sb: 1.523, bs: 1, gap: 1.659, dcx: -0.15, ks: [0.88, 0.94, 1, 1.06], gs: [1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2]}
   };
   const POS = [1, 6, 5, 'L', 2, 3, 4];
@@ -215,7 +223,7 @@
       const g0 = bestG;
       for (const f of [g0.f * 0.97, g0.f, g0.f * 1.03]) for (const dy of [-0.04, 0, 0.04]) for (const dx of [-0.04, 0, 0.04]) if (f !== g0.f || dx || dy) tryG(f, g0.dx + dx, g0.dy + dy);
       const flat = bestG.bx.filter(b => texOf(b) < 0.18).length;   // mehr als ein leerer Platz: wohl keine Aufstellung
-      cand.push({mode, loc: L, g: bestG, texOf, rank: bestG.sc + 15 * Math.max(0, flat - 1)});
+      cand.push({mode, loc: L, g: bestG, texOf, rank: bestG.sc + 15 * Math.max(0, flat - 1) + (mode === 'cc' ? 1.5 : 0)});   // Gleichstand: Spielbild
       prog((mi + 1) / modes.length * 0.45);
     });
     if (!cand.length) return null;
@@ -227,12 +235,127 @@
       const tex = cand[0].texOf(b);
       prog(0.45 + 0.55 * (i + 1) / g.bx.length);
       const c = m.slice(0, 6), sure = c.length > 1 ? c[1].e - c[0].e : 99;
-      return {pos: b.pos, box: m[0].box, cands: c, tex, empty: tex < 0.18 && c[0].e > 58, sure: c[0].e < 80 && sure >= 6};
+      return {pos: b.pos, box: m[0].box, cands: c, tex, empty: tex < 0.15 && c[0].e > 30, sure: sure >= 12 && (c[0].e < 55 || sure >= 0.35 * c[0].e)};
     });
+    // dieselbe Karte auf mehreren Plätzen geht nicht: alle diese Plätze unsicher; auf 3+ Plätzen = wohl gar keine Aufstellung
+    const cnt = {}; slots.forEach(s => { if (!s.empty) cnt[s.cands[0].id] = (cnt[s.cands[0].id] || 0) + 1; });
+    slots.forEach(s => { if (!s.empty && cnt[s.cands[0].id] > 1) s.sure = false; });
+    const dup = Math.max(0, ...Object.values(cnt));
+    // Bank und Coach (runde Köpfe), wenn der Kopf-Atlas geladen ist
+    let bench = [], coach = null;
+    if (opt.heads) {
+      const u = g.bx.reduce((a, b) => a + b.w, 0) / g.bx.length, bot = Math.max(...slots.map(s => s.box.y + s.box.h * 0.8));
+      try { bench = findBench(II, opt.heads, u, {cards: opt.cards, allow: opt.allow}); } catch (e) { bench = []; }
+      try { coach = findCoach(II, opt.heads, u, bot); } catch (e) { coach = null; }
+      prog(1);
+    }
     const used = slots.filter(s => !s.empty);
-    return {mode, loc, slots, meanE: used.length ? used.reduce((a, s) => a + s.cands[0].e, 0) / used.length : 999, alt: cand.slice(1).map(c => ({mode: c.mode, sc: +c.rank.toFixed(1)})), sc: cand[0].rank};
+    return {mode, loc, slots, bench, coach, dup, meanE: used.length ? used.reduce((a, s) => a + s.cands[0].e, 0) / used.length : 999, alt: cand.slice(1).map(c => ({mode: c.mode, sc: +c.rank.toFixed(1)})), sc: cand[0].rank};
   }
 
-  const API = {integral, sample, makeRefs, matchSlot, gradMap, corrMap, locate, boxesFor, scan, LAYOUTS, err};
+  // ---------- Bank (runde Köpfe) und Coach: eigener kleiner Atlas (heads.webp, je 32x32, Kreis-Ausschnitt)
+  function makeHeadRefs(atlas, hm) {
+    const N = hm.n, cols = hm.cols, all = hm.players.map(id => ({id, coach: false})).concat(hm.coaches.map(id => ({id, coach: true})));
+    const lv = [N, N >> 1].map(w => ({w, h: w, players: [], coaches: []}));
+    all.forEach((it, k) => {
+      const ox = (k % cols) * N, oy = Math.floor(k / cols) * N;
+      lv.forEach(L => {
+        const f = N / L.w, px = [], col = [];
+        for (let j = 0; j < L.w; j++) for (let i = 0; i < L.w; i++) {
+          const rx = (i + 0.5) / L.w - 0.5, ry = (j + 0.5) / L.w - 0.5; if (Math.hypot(rx, ry) > 0.41) continue;   // nur innen im Kreis
+          let r = 0, g = 0, b = 0, a = 0, n = 0;
+          for (let yy = j * f; yy < (j + 1) * f; yy++) for (let xx = i * f; xx < (i + 1) * f; xx++) {
+            const q = ((oy + yy) * atlas.w + ox + xx) * 4, al = atlas.data[q + 3]; r += atlas.data[q] * al; g += atlas.data[q + 1] * al; b += atlas.data[q + 2] * al; a += al; n++;
+          }
+          if (a / n > 235) { px.push(j * L.w + i); col.push(r / a, g / a, b / a); }
+        }
+        (it.coach ? L.coaches : L.players).push({id: it.id, px: Int32Array.from(px), col: Float32Array.from(col)});
+      });
+    });
+    return lv;
+  }
+  // Ein Kreis-Quadrat (Mitte cx,cy, Durchmesser D) gegen eine Liste: beste Karten mit kleiner Suche über Lage/Größe
+  function matchHead(II, list, L, cx, cy, D, opt) {
+    opt = opt || {};
+    const sc = opt.scales || [0.94, 1, 1.06], sh = opt.shifts || [-0.05, 0, 0.05], out = [];
+    const S = [];
+    for (const s of sc) for (const dx of sh) for (const dy of sh) { const d = D * s; S.push({b: [cx + dx * D - d / 2, cy + dy * D - d / 2, d], v: sample(II, cx + dx * D - d / 2, cy + dy * D - d / 2, d, d, L.w, L.h)}); }
+    for (const r of list) { if (opt.allow && !opt.allow.has(r.id)) continue; let best = 1e9, bb = null; for (const p of S) { const e = err(p.v, r); if (e < best) { best = e; bb = p.b; } } out.push({id: r.id, e: best, cx: bb[0] + bb[2] / 2, cy: bb[1] + bb[2] / 2, D: bb[2]}); }
+    return out.sort((a, b) => a.e - b.e);
+  }
+  // Bank suchen: Spalte runder Köpfe am rechten Bildrand (Spiel und CC-Sim). u = Kartenbreite.
+  function findBench(II, H, u, opt) {
+    opt = opt || {};
+    const L1 = H[1], L0 = H[0], W = II.w, Hh = II.h, hits = [];
+    for (const f of [0.42, 0.5, 0.58]) {
+      const D = u * f, st = D / 5;
+      for (let cx = W * 0.78; cx <= W - D * 0.45; cx += st) for (let cy = D * 0.45; cy <= Hh - D * 0.45; cy += st) {
+        const v = sample(II, cx - D / 2, cy - D / 2, D, D, L1.w, L1.h);
+        let best = 1e9, id = 0; for (const r of L1.players) { const e = err(v, r); if (e < best) { best = e; id = r.id; } }
+        hits.push({cx, cy, D, e: best, id});
+      }
+    }
+    hits.sort((a, b) => a.e - b.e);
+    const pick = [];
+    for (const h of hits) {
+      if (h.e > (opt.coarseMax || 32)) break;
+      if (pick.some(p => Math.hypot(p.cx - h.cx, p.cy - h.cy) < Math.max(p.D, h.D) * 0.8)) continue;
+      pick.push(h); if (pick.length >= 14) break;
+    }
+    if (!pick.length) return [];
+    // gemeinsame Spalte: die meisten Treffer liegen auf einer senkrechten Linie
+    let colX = pick[0].cx, bestN = 0;
+    for (const p of pick) { const n = pick.filter(q => Math.abs(q.cx - p.cx) < p.D * 0.35).length; if (n > bestN) { bestN = n; colX = p.cx; } }
+    // Abstand zur besten ANDEREN Figur (Varianten derselben Figur zählen nicht als Verwechslung)
+    const base = id => { const c = opt.cards && opt.cards.find(k => k.id === id); return c ? c.name.replace(/ \(.*$/, '') : id; };
+    const res = pick.filter(p => Math.abs(p.cx - colX) < p.D * 0.35).map(p => {
+      const m0 = matchHead(II, L0.players, L0, p.cx, p.cy, p.D, {allow: opt.allow});
+      const m = matchHead(II, L0.players.filter(r => m0.slice(0, 8).some(c => c.id === r.id)), L0, m0[0].cx, m0[0].cy, m0[0].D, {scales: [0.97, 1, 1.03], shifts: [-0.02, 0, 0.02]});
+      const c = m.slice(0, 6), b0 = base(c[0].id), other = m.find(k => base(k.id) !== b0), cg = other ? other.e - c[0].e : 99;
+      return {cx: c[0].cx, cy: c[0].cy, D: c[0].D, cands: c, cg, sure: (c.length > 1 ? c[1].e - c[0].e : 99) >= 8 && c[0].e < 22};
+    });
+    // echte Bank: mindestens zwei klare Köpfe in einer Spalte; dann zählen auch die schwächeren in derselben Spalte
+    const strong = res.filter(r => r.cg >= 8 && r.cands[0].e < 20);
+    if (strong.length < 2) return [];
+    const X = strong.map(r => r.cx).sort((a, b) => a - b)[strong.length >> 1], Dm = strong.map(r => r.D).sort((a, b) => a - b)[strong.length >> 1];
+    const out = res.filter(r => Math.abs(r.cx - X) < Dm * 0.3 && r.cands[0].e < (opt.max || 30) && r.cg >= 3);
+    // Spalte von oben bis unten nachsuchen: Köpfe, die die grobe Suche verpasst hat
+    const col = [];
+    for (let cy = Dm * 0.45; cy <= Hh - Dm * 0.45; cy += Dm / 8) {
+      const v = sample(II, X - Dm / 2, cy - Dm / 2, Dm, Dm, L1.w, L1.h); let best = 1e9;
+      for (const r of L1.players) { const e = err(v, r); if (e < best) best = e; }
+      col.push({cy, e: best});
+    }
+    for (let i = 0; i < col.length; i++) {
+      const c = col[i]; if (c.e > 40) continue;
+      if ((i && col[i - 1].e < c.e) || (i < col.length - 1 && col[i + 1].e <= c.e)) continue;   // nur Tiefpunkte
+      if (out.some(r => Math.abs(r.cy - c.cy) < Dm * 0.8)) continue;
+      const m0 = matchHead(II, L0.players, L0, X, c.cy, Dm, {scales: [0.94, 1, 1.06], shifts: [-0.08, -0.04, 0, 0.04, 0.08], allow: opt.allow});
+      const b0 = base(m0[0].id), other = m0.find(k => base(k.id) !== b0), cg = other ? other.e - m0[0].e : 99;
+      if (m0[0].e < (opt.max || 30) && cg >= 3 && !out.some(r => Math.abs(r.cy - m0[0].cy) < Dm * 0.8))
+        out.push({cx: m0[0].cx, cy: m0[0].cy, D: m0[0].D, cands: m0.slice(0, 6), cg, sure: (m0[1].e - m0[0].e) >= 8 && m0[0].e < 22});
+    }
+    out.sort((a, b) => a.cy - b.cy);
+    return out.slice(0, 8);
+  }
+  // Coach suchen: runder Kopf unterhalb der unteren Kartenreihe (Spiel: Leiste unten mittig)
+  function findCoach(II, H, u, y0, opt) {
+    opt = opt || {};
+    const L1 = H[1], L0 = H[0], W = II.w, Hh = II.h; let best = null;
+    for (const f of [0.36, 0.43, 0.5]) {
+      const D = u * f, st = D / 5;
+      for (let cx = D / 2; cx <= W * 0.8; cx += st) for (let cy = Math.max(D / 2, y0); cy <= Hh - D * 0.45; cy += st) {
+        const v = sample(II, cx - D / 2, cy - D / 2, D, D, L1.w, L1.h);
+        for (const r of L1.coaches) { const e = err(v, r); if (!best || e < best.e) best = {cx, cy, D, e, id: r.id}; }
+      }
+    }
+    if (!best || best.e > 45) return null;
+    const m = matchHead(II, L0.coaches, L0, best.cx, best.cy, best.D);
+    const gap = m.length > 1 ? m[1].e - m[0].e : 99;
+    if (m[0].e > (opt.max || 40)) return null;
+    return {cx: m[0].cx, cy: m[0].cy, D: m[0].D, cands: m.slice(0, 4), sure: gap >= 10};
+  }
+
+  const API = {integral, sample, makeRefs, makeHeadRefs, matchHead, findBench, findCoach, matchSlot, gradMap, corrMap, locate, boxesFor, scan, LAYOUTS, err};
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.HFHScan = API;
 })(typeof self !== 'undefined' ? self : this);
