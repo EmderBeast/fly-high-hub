@@ -1,0 +1,560 @@
+{
+ "id": "cc-budget-jp-4.63.298-v2",
+ "title": "Best CC teams vs every boss + budget swaps (Japan)",
+ "poster": 40,
+ "scenes": [
+  {
+   "say": "Best Club Contest teams on Japan against every boss type: Power, Receive, Block and Quick. And because nobody owns every card, for each spot: which players you really need, and which ones you can swap for something cheaper.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Every boss type",
+      "+ budget swaps"
+     ],
+     "size": 112,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Japan · simulator 4.63.298",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "Per spot",
+     "text": "Must-have or easy to replace?",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "How to read it: every best team played four hundred matches. Then every other character was tried on each spot, and the best eight were checked again with two hundred matches. The number is how much of the team score you lose with the best replacement. Under five percent means: easy to replace. Over fifteen percent: a must-have.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The math"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Team",
+     "text": "400 matches → average score",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Each spot",
+     "text": "Every character tried · best 8 re-checked with 200 matches",
+     "color": "p",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 510,
+     "head": "Easy to replace",
+     "text": "Best replacement loses under 5 %",
+     "color": "g",
+     "atF": 0.75
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 640,
+     "head": "Must-have",
+     "text": "Best replacement loses over 15 %",
+     "color": "r",
+     "atF": 0.88
+    }
+   ]
+  },
+  {
+   "say": "Against Power: 575 million points on average. Must-haves: Bokuto from School Festival, minus 49 percent without him and Sugawara from Winter Sports, minus 18 percent without him. Easy to replace: Koganegawa from Practice with Moniwa, an SR, with almost no loss, Yamaguchi from Halloween with Kita, an SSR, only 4 percent and Kunimi from Sports Festival with Kita, an SSR, only 4 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · vs Power"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "BOSS · POWER",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "BOKUTO",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 6001,
+       "name": "KUROO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 1512,
+       "name": "OBARA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 1557,
+       "name": "KOGANEGAWA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5205,
+       "name": "SHIRABU",
+       "hl": false
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 150,
+     "text": "575 M points",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 280,
+     "w": 680,
+     "head": "Must-have",
+     "text": "Bokuto ScF −49 % · Sugawara WS −18 %",
+     "color": "r",
+     "atF": 0.11886304909560723
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 480,
+     "w": 680,
+     "head": "Easy swap · Koganegawa Practice",
+     "text": "Moniwa (SR) · ±0 %",
+     "color": "g",
+     "atF": 0.5064599483204134
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 610,
+     "w": 680,
+     "head": "Easy swap · Yamaguchi Hw",
+     "text": "Kita (SSR) · −4 %",
+     "color": "g",
+     "atF": 0.6770025839793282
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 740,
+     "w": 680,
+     "head": "Easy swap · Kunimi SpF",
+     "text": "Kita (SSR) · −4 %",
+     "color": "g",
+     "atF": 0.8397932816537468
+    }
+   ]
+  },
+  {
+   "say": "Against Receive: 669 million points on average. Must-haves: Bokuto from School Festival, minus 58 percent without him, Sugawara from Winter Sports, minus 28 percent without him and Komi from School Festival, minus 16 percent without him. Easy to replace: Akaashi with Yahaba, an SR, with almost no loss, Kunimi from Sports Festival with Koganegawa from Practice, an SR, only 3 percent and Yamaguchi from Halloween with Koganegawa from Practice, an SR, only 3 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · vs Receive"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "BOSS · RECEIVE",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "BOKUTO",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5506,
+       "name": "KONOHA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5205,
+       "name": "SHIRABU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5703,
+       "name": "ARAN",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5704,
+       "name": "SUGAWARA",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 1705,
+       "name": "AKAASHI",
+       "hl": false
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 150,
+     "text": "669 M points",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 280,
+     "w": 680,
+     "head": "Must-have",
+     "text": "Bokuto ScF −58 % · Sugawara WS −28 % · Komi ScF −16 %",
+     "color": "r",
+     "atF": 0.10278372591006424
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 480,
+     "w": 680,
+     "head": "Easy swap · Akaashi",
+     "text": "Yahaba (SR) · ±0 %",
+     "color": "g",
+     "atF": 0.5460385438972163
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 610,
+     "w": 680,
+     "head": "Easy swap · Kunimi SpF",
+     "text": "Koganegawa Practice (SR) · −3 %",
+     "color": "g",
+     "atF": 0.6509635974304069
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 740,
+     "w": 680,
+     "head": "Easy swap · Yamaguchi Hw",
+     "text": "Koganegawa Practice (SR) · −3 %",
+     "color": "g",
+     "atF": 0.8329764453961456
+    }
+   ]
+  },
+  {
+   "say": "Against Block: 530 million points on average. Must-haves: Bokuto from School Festival, minus 52 percent without him, Sugawara from Winter Sports, minus 19 percent without him and Oikawa from School Festival, minus 18 percent without him. Easy to replace: Atsumu from Winter Break with Kamasaki, an SR, only 1 percent and Kageyama from Jazz with Kamasaki, an SR, only 1 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · vs Block"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "BOSS · BLOCK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "BOKUTO",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5602,
+       "name": "ATSUMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5902,
+       "name": "KAGEYAMA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": false
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 150,
+     "text": "530 M points",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 280,
+     "w": 680,
+     "head": "Must-have",
+     "text": "Bokuto ScF −52 % · Sugawara WS −19 % · Oikawa ScF −18 %",
+     "color": "r",
+     "atF": 0.1220159151193634
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 480,
+     "w": 680,
+     "head": "Easy swap · Atsumu WB",
+     "text": "Kamasaki (SR) · −1 %",
+     "color": "g",
+     "atF": 0.6763925729442971
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 610,
+     "w": 680,
+     "head": "Easy swap · Kageyama Jazz",
+     "text": "Kamasaki (SR) · −1 %",
+     "color": "g",
+     "atF": 0.8514588859416445
+    }
+   ]
+  },
+  {
+   "say": "Against Quick: 601 million points on average. Must-haves: Bokuto from School Festival, minus 57 percent without him, Oikawa from School Festival, minus 19 percent without him, Komi from School Festival, minus 19 percent without him and Sugawara from Winter Sports, minus 18 percent without him. Easy to replace: Obara with Sarukui, an SR, with almost no loss, Hanamaki from Blazing Beach with Kenma from Practice, an SR, only 2 percent and Kunimi from Sports Festival with Sawamura, an SSR, only 2 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · vs Quick"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "BOSS · QUICK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "BOKUTO",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 1512,
+       "name": "OBARA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5506,
+       "name": "KONOHA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5206,
+       "name": "HANAMAKI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5304,
+       "name": "KITA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5401,
+       "name": "KUNIMI",
+       "hl": false
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 150,
+     "text": "601 M points",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 280,
+     "w": 680,
+     "head": "Must-have",
+     "text": "Bokuto ScF −57 % · Oikawa ScF −19 % · Komi ScF −19 % · Sugawara WS −18 %",
+     "color": "r",
+     "atF": 0.09090909090909091
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 480,
+     "w": 680,
+     "head": "Easy swap · Obara",
+     "text": "Sarukui (SR) · ±0 %",
+     "color": "g",
+     "atF": 0.616600790513834
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 610,
+     "w": 680,
+     "head": "Easy swap · Hanamaki BB",
+     "text": "Kenma Practice (SR) · −2 %",
+     "color": "g",
+     "atF": 0.7114624505928854
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 740,
+     "w": 680,
+     "head": "Easy swap · Kunimi SpF",
+     "text": "Sawamura (SSR) · −2 %",
+     "color": "g",
+     "atF": 0.8695652173913043
+    }
+   ]
+  },
+  {
+   "say": "The rule of thumb: spend on the must-haves first. The easy spots can wait, a cheaper card does almost the same job there. Every team, every alternative and the full numbers are in the Club Contest simulator on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Must-haves first",
+      "the rest can wait"
+     ],
+     "size": 104,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/cc/best-team",
+     "white": true,
+     "at": 3.5
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Simulator averages · real matches vary",
+     "color": "r",
+     "at": 5,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "ver": "4.63.298"
+ }
+}

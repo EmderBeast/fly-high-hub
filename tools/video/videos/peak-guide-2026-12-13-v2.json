@@ -1,0 +1,857 @@
+{
+ "id": "peak-guide-2026-12-13-v2",
+ "title": "Peak Challenge complete guide",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "The complete Peak Challenge guide. How points really work, when a Quick Win happens, why the attacker has the advantage, and which attack and defense teams are the best right now on Global and in Japan. Every number comes from the game files, real fight records, or thousands of simulated matches.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Peak Challenge",
+      "complete guide"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Game files + Peak simulator 4.63.293",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "In this video",
+     "text": "Points · Quick Win · counter · best teams",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "The basics. In the game code the mode is called Arena. Every season lasts one calendar month, and everyone starts with one thousand points. You get five free attempts per day, and up to five more for diamonds. Lost attempts do not come back. Ranking rewards come every day at 21:00, and daily missions reset at 06:00.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · The basics"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Season",
+     "text": "1 calendar month · start at 1,000 points",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 370,
+     "head": "Attempts",
+     "text": "5 free per day + 5 for diamonds",
+     "color": "b",
+     "atF": 0.45
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 500,
+     "head": "Rewards",
+     "text": "daily at 21:00 · missions reset 06:00",
+     "color": "p",
+     "atF": 0.75
+    }
+   ]
+  },
+  {
+   "say": "How a match works. One set to five points. Your opponent is not a live player: you play against his saved defense lineup, and that defense has no planned substitutions. Only if he turned on Auto Switch do tired players below thirty percent stamina go out for a bench player of the same position. You as the attacker can substitute as you like. That is the first big advantage of the attacker.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · The match"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Format",
+     "text": "1 set to 5 points",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 370,
+     "head": "Defense",
+     "text": "saved lineup · no planned subs",
+     "color": "r",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 500,
+     "head": "Auto Switch",
+     "text": "below 30 % stamina → same position",
+     "color": "b",
+     "atF": 0.55
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 670,
+     "text": "Attacker may substitute",
+     "atF": 0.85
+    }
+   ]
+  },
+  {
+   "say": "Points. The game uses an Elo formula: the more points your opponent has compared to you, the more you win. At one thousand points, beating someone with one thousand gives fifty. Beating someone with six hundred gives only ten, the minimum. Someone with fourteen hundred gives ninety. A lost attack costs you nothing at all. So always pick the strongest opponent you can still beat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "3 · Points (you at 1,000)"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 220,
+     "head": "Opponent 600",
+     "text": "+10 points",
+     "color": "r",
+     "atF": 0.12
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 340,
+     "head": "Opponent 800",
+     "text": "+24 points",
+     "color": "",
+     "atF": 0.22
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 460,
+     "head": "Opponent 1,000",
+     "text": "+50 points",
+     "color": "",
+     "atF": 0.32
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 580,
+     "head": "Opponent 1,200",
+     "text": "+75 points",
+     "color": "g",
+     "atF": 0.42000000000000004
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 700,
+     "head": "Opponent 1,400",
+     "text": "+90 points",
+     "color": "g",
+     "atF": 0.52
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 400,
+     "text": "Lost attack = 0 points",
+     "atF": 0.75
+    }
+   ]
+  },
+  {
+   "say": "Defending is different. You only lose points when your defense loses, and the weaker the attacker, the more you lose. In thirty real fight records around five thousand points, the formula matched every win exactly, and every lost defense cost exactly four points. A defense that holds gives nothing. So at the top, your defense mostly protects you from small losses, and your attacks carry the climb.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "4 · Defense"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Lost defense",
+     "text": "you lose points · more vs weaker attackers",
+     "color": "r",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "30 real records",
+     "text": "every win exact · lost defense −4",
+     "color": "g",
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 510,
+     "head": "Held defense",
+     "text": "± 0 points",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 680,
+     "text": "Attacks carry the climb",
+     "atF": 0.88
+    }
+   ]
+  },
+  {
+   "say": "Season ranks: Bronze from one thousand, Silver from thirteen hundred, Gold from sixteen hundred, Platinum from two thousand, Diamond from twenty-five hundred, Master from three thousand, and Ace from thirty-five hundred points. On a tie, whoever reached the score first ranks higher, so climb early.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "5 · Season ranks"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Bronze",
+     "text": "from 1,000 points",
+     "color": "",
+     "atF": 0.08
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Silver",
+     "text": "from 1,300 points",
+     "color": "",
+     "atF": 0.18
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Gold",
+     "text": "from 1,600 points",
+     "color": "p",
+     "atF": 0.28
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Platinum",
+     "text": "from 2,000 points",
+     "color": "b",
+     "atF": 0.38000000000000006
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "Diamond",
+     "text": "from 2,500 points",
+     "color": "b",
+     "atF": 0.48000000000000004
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 380,
+     "head": "Master",
+     "text": "from 3,000 points",
+     "color": "g",
+     "atF": 0.58
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 520,
+     "head": "Ace",
+     "text": "from 3,500 points",
+     "color": "g",
+     "atF": 0.68
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 800,
+     "text": "Tie: first one ranks higher",
+     "atF": 0.85
+    }
+   ]
+  },
+  {
+   "say": "Quick Win. If your team rating is fifteen percent above your opponent's, you win instantly with one tap, no match played. That makes the team rating matter much more in Peak than in Club Contest: every upgrade that raises the rating can turn real matches into free wins. But between equal teams, the rating says little, the lineup decides.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "6 · Quick Win"
+    },
+    {
+     "kind": "stamp",
+     "x": 140,
+     "y": 240,
+     "text": "Rating ≥ 115 % = instant win",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 420,
+     "head": "So",
+     "text": "rating upgrades = free wins vs weaker teams",
+     "color": "g",
+     "atF": 0.45
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 550,
+     "head": "But",
+     "text": "equal rating → the lineup decides",
+     "color": "p",
+     "atF": 0.75
+    }
+   ]
+  },
+  {
+   "say": "The specialty counter. Power beats Receive, Receive beats Quick, Quick beats Block, and Block beats Power. Here is the second big advantage of the attacker: a defense set to automatic keeps its standard specialty, it cannot react. The attacker sees the defense and can choose the specialty that counters it. That is why the best attacks start with players who set the lineup specialty, and swap them out after the first rally.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "7 · Counter the defense"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Counter",
+     "text": "Power > Receive > Quick > Block > Power",
+     "color": "g",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Defense",
+     "text": "keeps its standard specialty",
+     "color": "r",
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 510,
+     "head": "Attacker",
+     "text": "sees it and picks the counter",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 680,
+     "text": "Start for the specialty, swap after rally 1",
+     "atF": 0.85
+    }
+   ]
+  },
+  {
+   "say": "How we found the best teams. Every attack team played every defense team of its pool, ninety-six matches per pairing, with the same seeds. On Global that is 18 attacks against 10 defenses, in Japan 64 against 36. An attack's score is its average win rate against all defenses, a defense's score is how often it holds.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "8 · The math"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Per pairing",
+     "text": "96 matches · same seeds",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Global",
+     "text": "18 attacks × 10 defenses",
+     "color": "b",
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 510,
+     "head": "Japan",
+     "text": "64 attacks × 36 defenses",
+     "color": "p",
+     "atF": 0.6
+    }
+   ]
+  },
+  {
+   "say": "Global, best attack: it wins 66 percent of its matches. It starts with Haga, Higashiyama, Tendo and Hinata to set the lineup specialty, and after the first rally they make room for the final six: Kenma, Hoshiumi, Hirugami, Kuroo, Oikawa and Lev. Oikawa from School Festival stands diagonal to Hoshiumi, so Hoshiumi is Inspired every rally. Sakunami is the libero, set on the opposite spot so he never takes a scorer off the court.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global attack · 66 % wins"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "START",
+     "right": "AFTER RALLY 1",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 1409,
+       "name": "HAGA",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 2204,
+       "name": "HIGASHIYAMA",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5001,
+       "name": "HINATA",
+       "hl": true
+      },
+      {
+       "side": "R",
+       "pos": 1,
+       "id": 5801,
+       "name": "KENMA",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 2,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 4,
+       "id": 5302,
+       "name": "KUROO",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 5,
+       "id": 5501,
+       "name": "OIKAWA",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 6,
+       "id": 5802,
+       "name": "LEV",
+       "hl": false
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 280,
+     "head": "Libero",
+     "text": "Sakunami · on OP",
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Global, best defense: it holds 71 percent of the time. Hirugami, Hoshiumi, Kenma, Kuroo, Oikawa and Hinata, with Nishinoya as libero. No substitutions, because a defense cannot plan any. The next best defense holds 69 percent, so the top is close. On defense, pick six players who are strong from the first rally to the last.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global defense · holds 71 %"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "DEFENSE",
+     "right": " ",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5801,
+       "name": "KENMA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5302,
+       "name": "KUROO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5501,
+       "name": "OIKAWA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5001,
+       "name": "HINATA",
+       "hl": false
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 280,
+     "head": "Next best",
+     "text": "holds 69 %",
+     "color": "b",
+     "atF": 0.5
+    },
+    {
+     "kind": "stamp",
+     "x": 1100,
+     "y": 460,
+     "text": "Strong from rally 1",
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Japan, best attack: 78 percent wins, the strongest number of all. It starts with Higashiyama and Tendo for a Quick lineup specialty, then brings in Lev and Kuroo. Nishinoya from Jazz is the libero. Japan's best defense holds 75 percent with Bokuto, Tendo, Hirugami, Konoha, Kenma and Kuroo, built around Bokuto from School Festival with a Block specialty.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · attack 78 % · defense 75 %"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "ATTACK (FINAL)",
+     "right": "DEFENSE",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5602,
+       "name": "ATSUMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5802,
+       "name": "LEV",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5801,
+       "name": "KENMA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5001,
+       "name": "HINATA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5302,
+       "name": "KUROO",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 1,
+       "id": 5505,
+       "name": "BOKUTO",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 2,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 4,
+       "id": 5506,
+       "name": "KONOHA",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 5,
+       "id": 5801,
+       "name": "KENMA",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 6,
+       "id": 6001,
+       "name": "KUROO",
+       "hl": false
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 280,
+     "head": "Attack libero",
+     "text": "Nishinoya Jazz",
+     "atF": 0.45
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 410,
+     "head": "Defense",
+     "text": "Bokuto ScF · Block",
+     "color": "p",
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Which cards matter most? Our tier list measures how much each card adds over the best common card on its spot. On Global the top attack cards are Hoshiumi, Hinata and Kenma, and the top defense cards are Nakashima, Hoshiumi and Kenma. Notice that the same names show up in both lists: in Peak, a few cards carry everything.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "9 · Key cards on Global"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "head": "Attack top 3",
+     "text": "Hoshiumi · Hinata · Kenma",
+     "color": "g",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "Defense top 3",
+     "text": "Nakashima · Hoshiumi · Kenma",
+     "color": "b",
+     "atF": 0.55
+    }
+   ]
+  },
+  {
+   "say": "Five rules to climb. One: attack the strongest opponent you can still beat, a loss costs nothing. Two: raise your team rating, Quick Wins are free points. Three: start your attack for the counter specialty and swap after the first rally. Four: build your defense for the whole match, it cannot substitute. Five: use all five free attempts every day, they do not come back.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "5 rules to climb"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 220,
+     "head": "1",
+     "text": "Attack the strongest you can beat",
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 345,
+     "head": "2",
+     "text": "Raise rating → Quick Wins",
+     "color": "b",
+     "atF": 0.22999999999999998
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 470,
+     "head": "3",
+     "text": "Start for the counter, swap after rally 1",
+     "color": "p",
+     "atF": 0.41
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 595,
+     "head": "4",
+     "text": "Defense: strong for the whole match",
+     "color": "",
+     "atF": 0.5900000000000001
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 720,
+     "head": "5",
+     "text": "Use all 5 free attempts daily",
+     "color": "r",
+     "atF": 0.77
+    }
+   ]
+  },
+  {
+   "say": "Test your own attack against the whole meta, and find your best defense, on the Peak page of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Peak simulator",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/peak/meta",
+     "white": true,
+     "at": 1.4
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

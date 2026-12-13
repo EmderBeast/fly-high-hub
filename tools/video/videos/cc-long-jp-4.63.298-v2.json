@@ -1,0 +1,3861 @@
+{
+ "id": "cc-long-jp-4.63.298-v2",
+ "title": "Best teams Japan, spot by spot (long)",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "The long version. The best Club Contest team against every boss on Japan, explained spot by spot. For every player: his role, his share of the points, what the best replacement costs and why, which skill matters most, and which memory he wears. At the end, the best Peak Challenge teams for Japan. Simulator version 4 point 63 point 298.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Best teams Japan",
+      "spot by spot"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "CC simulator 4.63.298 · long version",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "In this video",
+     "text": "4 CC bosses · every player · Peak teams",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "How to read the numbers. Every team played four hundred matches. For each spot we tried every other character, and the best eight were checked again with two hundred matches against the same team. Then we switched off every skill and every memory once, to see what each part is worth. A minus twenty means the team scores twenty percent less without it. Everything above minus one percent is noise: that player is easy to replace.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "How to read it"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Team",
+     "text": "400 matches · same seeds",
+     "atF": 0.08
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 370,
+     "head": "Replacement",
+     "text": "every character tested · best 8 re-checked",
+     "color": "p",
+     "atF": 0.25
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 500,
+     "head": "Skills + memories",
+     "text": "each switched off once",
+     "color": "b",
+     "atF": 0.45
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 670,
+     "text": "Above −1 % = easy swap",
+     "atF": 0.85
+    }
+   ]
+  },
+  {
+   "say": "Against a Power boss: 575 million points on average, with a Block lineup specialty, because Block counters Power. Bokuto from School Festival scores 83 percent of the points, Komi from School Festival 8 percent. Now every spot, one by one.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · vs Power"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "START",
+     "right": "BOSS · POWER",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "BOKUTO",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 6001,
+       "name": "KUROO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 1512,
+       "name": "OBARA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 1557,
+       "name": "KOGANEGAWA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5205,
+       "name": "SHIRABU",
+       "hl": false
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 280,
+     "text": "575 M points",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 450,
+     "head": "Specialty",
+     "text": "Block counters Power",
+     "color": "g",
+     "atF": 0.35
+    }
+   ]
+  },
+  {
+   "say": "Bokuto from School Festival, Pos 1, whole match. 83 percent of the points. The best replacement is Aran from Winter Sports, and that costs the team 48.9 percent. The key part is resonance four, worth 38.6 percent: If your side is in the Team Morale Awakening state, when Bokuto spikes the ball, the power of the spike increases by 100 percent of his Power Attack stat, up to 1000 percent, lasting until Bokuto leaves the court or your side exits the Team Morale Awakening state. Then resonance two, worth 30.5 percent. Memory: the SP memory of Bokuto from Blazing Beach, overall offense boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Power · Bokuto ScF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 1, whole match",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Aran WS · −48.9 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −38.6 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R2",
+     "text": "without it −30.5 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Overall Offense Boost, Bokuto BB SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Tendo from Winter Break, Pos 2, out after rally 4. The best replacement is Aone from After-School, and that costs the team 5.1 percent. The key part is resonance four, worth 5.1 percent: When Tendo is on the court, when your players cast Ultimates, your on-court players' base stats increase by 1 percent, up to 20 stacks, lasting 1 sets. Then Unorthodox Style, worth 2.2 percent. Memory: the SP memory of Tendo from Winter Break, awareness boost; the next best memory costs only 0.1 percent more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Power · Tendo WB"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5601,
+     "name": "TENDO",
+     "sub": "SP · WB",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 2, out after rally 4",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Aone AS · −5.1 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −5.1 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S3 · Unorthodox Style",
+     "text": "without it −2.2 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Awareness Boost, Tendo WB SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Kuroo from School Flag, Pos 3, out after rally 1. The best replacement is Aone from Blazing Beach, and that costs the team 7.7 percent. The key part is resonance four, worth 7.6 percent: Increases your players' Strength and Spirit by 50 percent of Kuroo's corresponding stats, up to 60 percent. Then Leadership, worth 2 percent. Memory: the SP memory of Hinata from Sakura, strength boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Power · Kuroo Flag"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 6001,
+     "name": "KUROO",
+     "sub": "SP · Flag",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 3, out after rally 1",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Aone BB · −7.7 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −7.6 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S3 · Leadership",
+     "text": "without it −2 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Strength Boost, Hinata Sakura SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Obara SR, Pos 4, out after rally 1. The best replacement is Aone from Blazing Beach, and that costs the team 1.5 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Power · Obara (SR)"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 1512,
+     "name": "OBARA",
+     "sub": "SR",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 4, out after rally 1",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Aone BB · −1.5 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Koganegawa from Practice, Pos 5, whole match. Easy to replace: Moniwa SR does the same job with almost no loss.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Power · Koganegawa Practice"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 1557,
+     "name": "KOGANEGAWA",
+     "sub": "SR · Practice",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 5, whole match",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Easy swap",
+     "text": "Moniwa (SR) · ±0 %",
+     "color": "g",
+     "w": 1050,
+     "atF": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Shirabu from Blazing Beach, Pos 6, out after rally 1. The best replacement is Aone from Blazing Beach, and that costs the team 3.6 percent. The key part is resonance four, worth 7.7 percent: When your side has gained a total of 600 Team Morale, Shirabu's Strength increases by 100 percent. Then High-Level Coordination, worth 3.3 percent. Memory: the SP memory of Shirabu from Blazing Beach, set & strength boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Power · Shirabu BB"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5205,
+     "name": "SHIRABU",
+     "sub": "SP · BB",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 6, out after rally 1",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Aone BB · −3.6 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −7.7 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S3 · High-Level Coordination",
+     "text": "without it −3.3 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Set & Strength Boost, Shirabu BB SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Komi from School Festival, Libero (for S). 8 percent of the points. The best replacement is Nishinoya from Jazz, and that costs the team 12.8 percent. The key part is resonance four, worth 10.2 percent: When Komi touches the ball, the power of the next spiker increases by 200 percent of the corresponding stat, lasting for 1 round. Then Lubricant, worth 5.7 percent. Memory: the SSR memory of Komi SSR, receive boost; the next best memory costs only 0.1 percent more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Power · Komi ScF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Libero (for S)",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Nishinoya Jazz · −12.8 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −10.2 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S1 · Lubricant",
+     "text": "without it −5.7 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Receive Boost, Komi SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Lev from Term-End, comes in on pos 2 after rally 4. The best replacement is Atsumu from Winter Break, and that costs the team 4.5 percent. The key part is resonance four, worth 8 percent: When your players with Scoring Ace touch the ball, each PERFECT touch by your team this round increases its power by 20 percent of the corresponding stats, up to 300 percent maximum, lasting 2 net crossings. Memory: the SSR memory of Lev SSR, receive/quick spike boost; the next best memory costs only 0.2 percent more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Power · Lev TE"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5802,
+     "name": "LEV",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "comes in on pos 2 after rally 4",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Atsumu WB · −4.5 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −8 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R2",
+     "text": "without it −1.6 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Receive/Quick Spike Boost, Lev SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Hirugami from Winter Sports, comes in on pos 3 after rally 1. 4 percent of the points. The best replacement is Kenma from Term-End, and that costs the team 14.3 percent. The key part is Unwavering Block, worth 14.4 percent: When Hirugami is on the court, when your players touch the ball, gain 1 stacks of Role Swap, each stack increases Hirugami's Block stats by 5 percent. Then resonance four, worth 12.9 percent. Memory: the SP memory of Aone from After-School, block boost; the next best memory costs only 0 percent more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Power · Hirugami WS"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "comes in on pos 3 after rally 1",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Kenma TE · −14.3 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "S3 · Unwavering Block",
+     "text": "without it −14.4 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R4",
+     "text": "without it −12.9 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Block Boost, Aone AS SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Oikawa from School Festival, comes in on pos 4 after rally 1. 2 percent of the points. The best replacement is Atsumu from Winter Break, and that costs the team 14.3 percent. The key part is resonance four, worth 16.7 percent: Oikawa's Strength increases by 40 percent. Then 100% Performance, worth 11.7 percent. Memory: the SSR memory of Akaashi SSR, set boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Power · Oikawa ScF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5501,
+     "name": "OIKAWA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "comes in on pos 4 after rally 1",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Atsumu WB · −14.3 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −16.7 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S1 · 100% Performance",
+     "text": "without it −11.7 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Set Boost, Akaashi SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Sugawara from Winter Sports, comes in on pos 6 after rally 1. 2 percent of the points. The best replacement is Atsumu from Winter Break, and that costs the team 18.3 percent. The key part is Strong-Willed, worth 14.5 percent: While Sugawara is on the court, when a player on your side uses a ball-touching skill, 2 stacks of Sugawara's Cooperation Buff is consumed, and the player's Attack and Defense Technique increase by 4 percent, up to a maximum of 40 percent. Then Court Awareness, worth 11.6 percent. Memory: the SSR memory of Shirabu SSR, set boost; the next best memory costs only 0.1 percent more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Power · Sugawara WS"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5704,
+     "name": "SUGAWARA",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "comes in on pos 6 after rally 1",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Atsumu WB · −18.3 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "S3 · Strong-Willed",
+     "text": "without it −14.5 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S1 · Court Awareness",
+     "text": "without it −11.6 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Set Boost, Shirabu SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Kunimi from Sports Festival, bench only. The best replacement is Kita SSR, and that costs the team 4 percent. The key part is resonance two, worth 2.8 percent: Full Potential condition modified: \"When Kunimi recovers stamina\" changed to \"While Kunimi is on the court, when your side's players recover stamina\".",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Power · Kunimi SpF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5401,
+     "name": "KUNIMI",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "bench only",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Kita (SSR) · −4 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R2",
+     "text": "without it −2.8 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R4",
+     "text": "without it −1.1 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    }
+   ]
+  },
+  {
+   "say": "Yamaguchi from Halloween, bench only. The best replacement is Kita SSR, and that costs the team 3.7 percent. The key part is resonance two, worth 3.7 percent: When Yamaguchi's Serve skill is not on cooldown (can be from the bench), your players' Attack Technique and Defense Technique increase by 10 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Power · Yamaguchi Hw"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "sub": "SP · Hw",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "bench only",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Kita (SSR) · −3.7 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R2",
+     "text": "without it −3.7 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    }
+   ]
+  },
+  {
+   "say": "Against a Receive boss: 669 million points on average, with a Power lineup specialty, because Power counters Receive. Bokuto from School Festival scores 88 percent of the points, Komi from School Festival 6 percent. Now every spot, one by one.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · vs Receive"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "START",
+     "right": "BOSS · RECEIVE",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "BOKUTO",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5506,
+       "name": "KONOHA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5205,
+       "name": "SHIRABU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5703,
+       "name": "ARAN",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5704,
+       "name": "SUGAWARA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 1705,
+       "name": "AKAASHI",
+       "hl": false
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 280,
+     "text": "669 M points",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 450,
+     "head": "Specialty",
+     "text": "Power counters Receive",
+     "color": "g",
+     "atF": 0.35
+    }
+   ]
+  },
+  {
+   "say": "Bokuto from School Festival, Pos 1, whole match. 88 percent of the points. The best replacement is Hoshiumi from Winter Sports, and that costs the team 57.9 percent. The key part is resonance four, worth 41.7 percent: If your side is in the Team Morale Awakening state, when Bokuto spikes the ball, the power of the spike increases by 100 percent of his Power Attack stat, up to 1000 percent, lasting until Bokuto leaves the court or your side exits the Team Morale Awakening state. Then resonance two, worth 25.4 percent. Memory: the SP memory of Bokuto from Blazing Beach, overall offense boost; the next best memory costs only 0.4 percent more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Receive · Bokuto ScF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 1, whole match",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Hoshiumi WS · −57.9 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −41.7 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R2",
+     "text": "without it −25.4 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Overall Offense Boost, Bokuto BB SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Konoha from School Festival, Pos 2, out after rally 4. The best replacement is Kita from Fireworks Festival, and that costs the team 5.5 percent. Memory: the SSR memory of Sawamura SSR, receive/power attack boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Receive · Konoha ScF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5506,
+     "name": "KONOHA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 2, out after rally 4",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Kita FF · −5.5 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Receive/Power Attack Boost, Sawamura SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Shirabu from Blazing Beach, Pos 3, out after rally 1. The best replacement is Ushijima from Blazing Beach, and that costs the team 2.2 percent. The key part is High-Level Coordination, worth 3.5 percent: While your side is in Team Morale Awakening and Shirabu casts Focused Set, your players' Awareness increases by 110 percent and Strength by 225 percent for 2 net crossings, and your side exits Team Morale Awakening after the spike resolves. Memory: the SP memory of Shirabu from Blazing Beach, set & strength boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Receive · Shirabu BB"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5205,
+     "name": "SHIRABU",
+     "sub": "SP · BB",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 3, out after rally 1",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Ushijima BB · −2.2 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "S3 · High-Level Coordination",
+     "text": "without it −3.5 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Set & Strength Boost, Shirabu BB SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Aran from Winter Sports, Pos 4, out after rally 2. The best replacement is Ushijima from Blazing Beach, and that costs the team 10.1 percent. Memory: the SP memory of Aran from Winter Sports, strength & power attack boost; the next best memory costs only 0 percent more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Receive · Aran WS"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5703,
+     "name": "ARAN",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 4, out after rally 2",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Ushijima BB · −10.1 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Strength & Power Attack Boost, Aran WS SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Sugawara from Winter Sports, Pos 5, whole match. 3 percent of the points. The best replacement is Lev from Term-End, and that costs the team 28 percent. The key part is Strong-Willed, worth 14 percent: While Sugawara is on the court, when a player on your side uses a ball-touching skill, 2 stacks of Sugawara's Cooperation Buff is consumed, and the player's Attack and Defense Technique increase by 4 percent, up to a maximum of 40 percent. Then Careful Set, worth 10.7 percent. Memory: the SSR memory of Akaashi SSR, set boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Receive · Sugawara WS"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5704,
+     "name": "SUGAWARA",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 5, whole match",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Lev TE · −28 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "S3 · Strong-Willed",
+     "text": "without it −14 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S4 · Careful Set",
+     "text": "without it −10.7 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Set Boost, Akaashi SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Akaashi SSR, Pos 6, whole match. Easy to replace: Yahaba SR does the same job with almost no loss.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Receive · Akaashi (SSR)"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 1705,
+     "name": "AKAASHI",
+     "sub": "SSR",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 6, whole match",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Easy swap",
+     "text": "Yahaba (SR) · ±0 %",
+     "color": "g",
+     "w": 1050,
+     "atF": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Komi from School Festival, Libero (for S). 6 percent of the points. The best replacement is Nishinoya from Jazz, and that costs the team 15.9 percent. The key part is resonance four, worth 10.2 percent: When Komi touches the ball, the power of the next spiker increases by 200 percent of the corresponding stat, lasting for 1 round. Then Defensive Expert, worth 9.3 percent. Memory: the SSR memory of Komi SSR, receive boost; the next best memory costs only 0.1 percent more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Receive · Komi ScF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Libero (for S)",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Nishinoya Jazz · −15.9 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −10.2 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S4 · Defensive Expert",
+     "text": "without it −9.3 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Receive Boost, Komi SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Tanaka SSR, comes in on pos 4 after rally 1, out after rally 2. The best replacement is Kageyama from Jazz, and that costs the team 4.2 percent. The key part is Super Inner Cross, worth 5.1 percent: Tanaka consumes 5 extra Stamina to perform a Short Diagonal Spike with 305 percent of Power Attack stat as power. Then resonance four, worth 4 percent. Memory: the SP memory of Futakuchi from After-School, power attack boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Receive · Tanaka (SSR)"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 1105,
+     "name": "TANAKA",
+     "sub": "SSR",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "comes in on pos 4 after rally 1, out after rally 2",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Kageyama Jazz · −4.2 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "S4 · Super Inner Cross",
+     "text": "without it −5.1 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R4",
+     "text": "without it −4 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Power Attack Boost, Futakuchi AS SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Kuroo from Fireworks Festival, comes in on pos 2 after rally 4. 2 percent of the points. Easy to replace: Lev from Term-End does the same job with almost no loss. The key part is resonance two, worth 6.3 percent: When Kuroo touches the ball, your side's next spiker's Power Attack/Quick Attack stats increase by 20 percent of Kuroo's Block stats, up to 1600 points. Then Flawless Player, worth 6 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Receive · Kuroo FF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5302,
+     "name": "KUROO",
+     "sub": "SP · FF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "comes in on pos 2 after rally 4",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Easy swap",
+     "text": "Lev TE · ±0 %",
+     "color": "g",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R2",
+     "text": "without it −6.3 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S3 · Flawless Player",
+     "text": "without it −6 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    }
+   ]
+  },
+  {
+   "say": "Hirugami from Winter Sports, comes in on pos 3 after rally 1. The best replacement is Kita from Fireworks Festival, and that costs the team 6.7 percent. The key part is Unwavering Block, worth 12.1 percent: When Hirugami is on the court, when your players touch the ball, gain 1 stacks of Role Swap, each stack increases Hirugami's Block stats by 5 percent. Then resonance four, worth 7 percent. Memory: the SSR memory of Lev SSR, receive/quick spike boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Receive · Hirugami WS"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "comes in on pos 3 after rally 1",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Kita FF · −6.7 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "S3 · Unwavering Block",
+     "text": "without it −12.1 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R4",
+     "text": "without it −7 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Receive/Quick Spike Boost, Lev SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Oikawa from School Festival, comes in on pos 4 after rally 2. The best replacement is Kita from Fireworks Festival, and that costs the team 14.4 percent. The key part is resonance four, worth 18 percent: Oikawa's Strength increases by 40 percent. Then 100% Performance, worth 9.4 percent. Memory: the SSR memory of Kenma SSR, set boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Receive · Oikawa ScF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5501,
+     "name": "OIKAWA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "comes in on pos 4 after rally 2",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Kita FF · −14.4 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −18 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S1 · 100% Performance",
+     "text": "without it −9.4 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Set Boost, Kenma SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Kunimi from Sports Festival, bench only. The best replacement is Koganegawa from Practice, and that costs the team 2.9 percent. The key part is resonance two, worth 2 percent: Full Potential condition modified: \"When Kunimi recovers stamina\" changed to \"While Kunimi is on the court, when your side's players recover stamina\". Memory: the SP memory of Kunimi from Sports Festival, atk & stamina boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Receive · Kunimi SpF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5401,
+     "name": "KUNIMI",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "bench only",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Koganegawa Practice · −2.9 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R2",
+     "text": "without it −2 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R4",
+     "text": "without it −1 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Atk & Stamina Boost, Kunimi SpF SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Yamaguchi from Halloween, bench only. The best replacement is Koganegawa from Practice, and that costs the team 3.2 percent. The key part is resonance two, worth 3.2 percent: When Yamaguchi's Serve skill is not on cooldown (can be from the bench), your players' Attack Technique and Defense Technique increase by 10 percent. Memory: the SP memory of Yamaguchi from Halloween, serve & serve power boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Receive · Yamaguchi Hw"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "sub": "SP · Hw",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "bench only",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Koganegawa Practice · −3.2 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R2",
+     "text": "without it −3.2 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Serve & Serve Power Boost, Yamaguchi Hw SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Against a Block boss: 530 million points on average, with a Quick lineup specialty, because Quick counters Block. Bokuto from School Festival scores 83 percent of the points, Komi from School Festival 9 percent. Now every spot, one by one.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · vs Block"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "START",
+     "right": "BOSS · BLOCK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "BOKUTO",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5602,
+       "name": "ATSUMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5902,
+       "name": "KAGEYAMA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": false
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 280,
+     "text": "530 M points",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 450,
+     "head": "Specialty",
+     "text": "Quick counters Block",
+     "color": "g",
+     "atF": 0.35
+    }
+   ]
+  },
+  {
+   "say": "Bokuto from School Festival, Pos 1, whole match. 83 percent of the points. The best replacement is Aran from Winter Sports, and that costs the team 52.2 percent. The key part is resonance four, worth 44.3 percent: If your side is in the Team Morale Awakening state, when Bokuto spikes the ball, the power of the spike increases by 100 percent of his Power Attack stat, up to 1000 percent, lasting until Bokuto leaves the court or your side exits the Team Morale Awakening state. Then resonance two, worth 29.8 percent. Memory: the SP memory of Bokuto from Blazing Beach, overall offense boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Block · Bokuto ScF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 1, whole match",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Aran WS · −52.2 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −44.3 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R2",
+     "text": "without it −29.8 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Overall Offense Boost, Bokuto BB SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Atsumu from Winter Break, Pos 2, out after rally 1. Easy to replace: Kamasaki SR does the same job with almost no loss.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Block · Atsumu WB"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5602,
+     "name": "ATSUMU",
+     "sub": "SP · WB",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 2, out after rally 1",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Easy swap",
+     "text": "Kamasaki (SR) · ±0 %",
+     "color": "g",
+     "w": 1050,
+     "atF": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Tendo from Winter Break, Pos 3, out after rally 3. The best replacement is Konoha from School Festival, and that costs the team 1.9 percent. The key part is resonance four, worth 3.7 percent: When Tendo is on the court, when your players cast Ultimates, your on-court players' base stats increase by 1 percent, up to 20 stacks, lasting 1 sets. Then Towering Blockade, worth 2.8 percent. Memory: the SSR memory of Tendo SSR, block boost; the next best memory costs only 0.3 percent more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Block · Tendo WB"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5601,
+     "name": "TENDO",
+     "sub": "SP · WB",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 3, out after rally 3",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Konoha ScF · −1.9 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −3.7 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S4 · Towering Blockade",
+     "text": "without it −2.8 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Block Boost, Tendo SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Kageyama from Jazz, Pos 4, out after rally 1. Easy to replace: Kamasaki SR does the same job with almost no loss. The key part is Optimal Set, worth 1.6 percent: Kageyama performs a Set with power equal to 330 percent of his Set stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Block · Kageyama Jazz"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5902,
+     "name": "KAGEYAMA",
+     "sub": "SP · Jazz",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 4, out after rally 1",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Easy swap",
+     "text": "Kamasaki (SR) · ±0 %",
+     "color": "g",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "S4 · Optimal Set",
+     "text": "without it −1.6 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S3 · Peak Enhancement",
+     "text": "without it −1 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    }
+   ]
+  },
+  {
+   "say": "Hirugami from Winter Sports, Pos 5, whole match. The best replacement is Lev from Term-End, and that costs the team 12.9 percent. The key part is Unwavering Block, worth 12.7 percent: When Hirugami is on the court, when your players touch the ball, gain 1 stacks of Role Swap, each stack increases Hirugami's Block stats by 5 percent. Then resonance four, worth 11.3 percent. Memory: the SSR memory of Lev SSR, receive/quick spike boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Block · Hirugami WS"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 5, whole match",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Lev TE · −12.9 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "S3 · Unwavering Block",
+     "text": "without it −12.7 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R4",
+     "text": "without it −11.3 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Receive/Quick Spike Boost, Lev SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Hoshiumi from Winter Sports, Pos 6, whole match. The best replacement is Terushima from Fireworks Festival, and that costs the team 4.1 percent. Memory: the SP memory of Hoshiumi from Winter Sports, atk & def boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Block · Hoshiumi WS"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5701,
+     "name": "HOSHIUMI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 6, whole match",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Terushima FF · −4.1 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Atk & Def Boost, Hoshiumi WS SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Komi from School Festival, Libero (for WS). 9 percent of the points. The best replacement is Nishinoya from Jazz, and that costs the team 12.3 percent. The key part is resonance four, worth 11.4 percent: When Komi touches the ball, the power of the next spiker increases by 200 percent of the corresponding stat, lasting for 1 round. Then Defensive Expert, worth 6.5 percent. Memory: the SP memory of Komi from School Festival, receive & touch boost; the next best memory costs only 0.1 percent more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Block · Komi ScF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Libero (for WS)",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Nishinoya Jazz · −12.3 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −11.4 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S4 · Defensive Expert",
+     "text": "without it −6.5 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Receive & Touch Boost, Komi ScF SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Sugawara from Winter Sports, comes in on pos 2 after rally 1. 2 percent of the points. The best replacement is Sugawara from After-School, and that costs the team 18.5 percent. The key part is Court Awareness, worth 16.1 percent: While Sugawara is on the court, at the start of each round, the Stamina of players on your side decreases by 20 percent of their current Stamina. Then resonance two, worth 13.4 percent. Memory: the SP memory of Sugawara from Winter Sports, set & strength & team morale boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Block · Sugawara WS"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5704,
+     "name": "SUGAWARA",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "comes in on pos 2 after rally 1",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Sugawara AS · −18.5 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "S1 · Court Awareness",
+     "text": "without it −16.1 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R2",
+     "text": "without it −13.4 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Set & Strength & Team Morale Boost, Sugawara WS SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Kuroo from Fireworks Festival, comes in on pos 3 after rally 3. 3 percent of the points. The best replacement is Lev from Term-End, and that costs the team 3.8 percent. The key part is Flawless Player, worth 7.5 percent: When Kuroo touches the ball, Kuroo's Reflex and Spirit increase. Then resonance two, worth 6.9 percent. Memory: the SSR memory of Tendo SSR, block boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Block · Kuroo FF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5302,
+     "name": "KUROO",
+     "sub": "SP · FF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "comes in on pos 3 after rally 3",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Lev TE · −3.8 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "S3 · Flawless Player",
+     "text": "without it −7.5 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R2",
+     "text": "without it −6.9 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Block Boost, Tendo SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Oikawa from School Festival, comes in on pos 4 after rally 1. 2 percent of the points. The best replacement is Aran from Winter Sports, and that costs the team 18 percent. The key part is resonance four, worth 18.2 percent: Oikawa's Strength increases by 40 percent. Then 100% Performance, worth 11 percent. Memory: the SSR memory of Akaashi SSR, set boost; the next best memory costs only 0.2 percent more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Block · Oikawa ScF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5501,
+     "name": "OIKAWA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "comes in on pos 4 after rally 1",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Aran WS · −18 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −18.2 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S1 · 100% Performance",
+     "text": "without it −11 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Set Boost, Akaashi SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Kunimi from Sports Festival, bench only. The best replacement is Terushima from Fireworks Festival, and that costs the team 3.9 percent. The key part is resonance two, worth 2.9 percent: Full Potential condition modified: \"When Kunimi recovers stamina\" changed to \"While Kunimi is on the court, when your side's players recover stamina\". Memory: the SP memory of Kunimi from Sports Festival, atk & stamina boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Block · Kunimi SpF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5401,
+     "name": "KUNIMI",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "bench only",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Terushima FF · −3.9 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R2",
+     "text": "without it −2.9 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R4",
+     "text": "without it −1.1 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Atk & Stamina Boost, Kunimi SpF SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Yamaguchi from Halloween, bench only. The best replacement is Terushima from Fireworks Festival, and that costs the team 3.3 percent. The key part is resonance two, worth 3.4 percent: When Yamaguchi's Serve skill is not on cooldown (can be from the bench), your players' Attack Technique and Defense Technique increase by 10 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Block · Yamaguchi Hw"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "sub": "SP · Hw",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "bench only",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Terushima FF · −3.3 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R2",
+     "text": "without it −3.4 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    }
+   ]
+  },
+  {
+   "say": "Against a Quick boss: 601 million points on average, with a Receive lineup specialty, because Receive counters Quick. Bokuto from School Festival scores 89 percent of the points, Komi from School Festival 7 percent. Now every spot, one by one.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · vs Quick"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "START",
+     "right": "BOSS · QUICK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "BOKUTO",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 1512,
+       "name": "OBARA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5506,
+       "name": "KONOHA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5206,
+       "name": "HANAMAKI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5304,
+       "name": "KITA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5401,
+       "name": "KUNIMI",
+       "hl": false
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 280,
+     "text": "601 M points",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 450,
+     "head": "Specialty",
+     "text": "Receive counters Quick",
+     "color": "g",
+     "atF": 0.35
+    }
+   ]
+  },
+  {
+   "say": "Bokuto from School Festival, Pos 1, whole match. 89 percent of the points. The best replacement is Aran from Winter Sports, and that costs the team 56.6 percent. The key part is resonance four, worth 44.6 percent: If your side is in the Team Morale Awakening state, when Bokuto spikes the ball, the power of the spike increases by 100 percent of his Power Attack stat, up to 1000 percent, lasting until Bokuto leaves the court or your side exits the Team Morale Awakening state. Then resonance two, worth 29.3 percent. Memory: the SP memory of Bokuto from Blazing Beach, overall offense boost; the next best memory costs only 0.4 percent more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Quick · Bokuto ScF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 1, whole match",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Aran WS · −56.6 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −44.6 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R2",
+     "text": "without it −29.3 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Overall Offense Boost, Bokuto BB SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Obara SR, Pos 2, out after rally 1. Easy to replace: Sarukui SR does the same job with almost no loss.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Quick · Obara (SR)"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 1512,
+     "name": "OBARA",
+     "sub": "SR",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 2, out after rally 1",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Easy swap",
+     "text": "Sarukui (SR) · ±0 %",
+     "color": "g",
+     "w": 1050,
+     "atF": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Konoha from School Festival, Pos 3, out after rally 3. The best replacement is Kenma from Sakura, and that costs the team 12.2 percent. The key part is Show Your Skills, worth 4.6 percent: While Konoha is on the court, if the number of Spirited buff stacks is less than 4, all of Konoha's defensive plays will be Critical, and the power of his defensive plays increases by 100 percent of the corresponding stat. Memory: the SSR memory of Sawamura SSR, receive/power attack boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Quick · Konoha ScF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5506,
+     "name": "KONOHA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 3, out after rally 3",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Kenma Sakura · −12.2 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "S3 · Show Your Skills",
+     "text": "without it −4.6 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Receive/Power Attack Boost, Sawamura SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Hanamaki from Blazing Beach, Pos 4, out after rally 1. The best replacement is Kenma from Practice, and that costs the team 1.9 percent. The key part is resonance four, worth 1.8 percent: After Hanamaki enters the court, at the end of your first round Adaptive Defense's cooldown is reset and your side gains 150 Team Morale. Memory: the SR memory of Ennoshita SR, defense boost; the next best memory costs only 0.1 percent more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Quick · Hanamaki BB"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5206,
+     "name": "HANAMAKI",
+     "sub": "SP · BB",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 4, out after rally 1",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Kenma Practice · −1.9 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −1.8 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S1 · Calm Defense",
+     "text": "without it −1.4 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Defense Boost, Ennoshita SR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Kita from Fireworks Festival, Pos 5, out after rally 2. The best replacement is Iwaizumi from School Festival, and that costs the team 6.5 percent. The key part is resonance four, worth 9 percent: At the end of Kita's first round on court, all Debuffs are cleared from your on-court players, and their Awareness drops by 100 percent while their Strength rises by 60 percent, until Kita leaves the court. Then Emergency Rescue, worth 7 percent. Memory: the SP memory of Kita from Fireworks Festival, receive & ball contact boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Quick · Kita FF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5304,
+     "name": "KITA",
+     "sub": "SP · FF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 5, out after rally 2",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Iwaizumi ScF · −6.5 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R4",
+     "text": "without it −9 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S3 · Emergency Rescue",
+     "text": "without it −7 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Receive & Ball Contact Boost, Kita FF SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Kunimi from Sports Festival, Pos 6, whole match. The best replacement is Sawamura SSR, and that costs the team 2.4 percent. The key part is resonance two, worth 1.3 percent: Full Potential condition modified: \"When Kunimi recovers stamina\" changed to \"While Kunimi is on the court, when your side's players recover stamina\". Memory: the SP memory of Kunimi from Sports Festival, atk & stamina boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Quick · Kunimi SpF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5401,
+     "name": "KUNIMI",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Pos 6, whole match",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Sawamura (SSR) · −2.4 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R2",
+     "text": "without it −1.3 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R4",
+     "text": "without it −1.1 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Atk & Stamina Boost, Kunimi SpF SP",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Komi from School Festival, Libero (for OP). 7 percent of the points. The best replacement is Nishinoya from Jazz, and that costs the team 18.5 percent. The key part is Defensive Expert, worth 10.6 percent: Komi performs a Receive with 310 percent of his Receive stat. Then resonance four, worth 10.5 percent. Memory: the SSR memory of Komi SSR, receive boost; the next best memory costs only 0.1 percent more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Quick · Komi ScF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "Libero (for OP)",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Nishinoya Jazz · −18.5 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "S4 · Defensive Expert",
+     "text": "without it −10.6 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R4",
+     "text": "without it −10.5 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Receive Boost, Komi SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Sugawara from Winter Sports, comes in on pos 2 after rally 1. 1 percent of the points. The best replacement is Lev from Term-End, and that costs the team 17.6 percent. The key part is Strong-Willed, worth 13.4 percent: While Sugawara is on the court, when a player on your side uses a ball-touching skill, 2 stacks of Sugawara's Cooperation Buff is consumed, and the player's Attack and Defense Technique increase by 4 percent, up to a maximum of 40 percent. Then Court Awareness, worth 13 percent. Memory: the SSR memory of Akaashi SSR, set boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Quick · Sugawara WS"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5704,
+     "name": "SUGAWARA",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "comes in on pos 2 after rally 1",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Lev TE · −17.6 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "S3 · Strong-Willed",
+     "text": "without it −13.4 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S1 · Court Awareness",
+     "text": "without it −13 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Set Boost, Akaashi SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Kuroo from Fireworks Festival, comes in on pos 3 after rally 3. 2 percent of the points. The best replacement is Lev from Term-End, and that costs the team 6 percent. The key part is resonance two, worth 6.9 percent: When Kuroo touches the ball, your side's next spiker's Power Attack/Quick Attack stats increase by 20 percent of Kuroo's Block stats, up to 1600 points. Then Flawless Player, worth 5.5 percent. Memory: the SSR memory of Washio SSR, block boost; the next best memory costs only 0.2 percent more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Quick · Kuroo FF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5302,
+     "name": "KUROO",
+     "sub": "SP · FF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "comes in on pos 3 after rally 3",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Lev TE · −6 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R2",
+     "text": "without it −6.9 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "S3 · Flawless Player",
+     "text": "without it −5.5 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Block Boost, Washio SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Oikawa from School Festival, comes in on pos 4 after rally 1. 2 percent of the points. The best replacement is Atsumu from Winter Break, and that costs the team 18.7 percent. The key part is 100% Performance, worth 21.7 percent: Oikawa's Set stat increases by 16 percent. Then resonance four, worth 18.7 percent. Memory: the SSR memory of Akaashi SSR, set boost; the next best memory costs only 0.3 percent more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Quick · Oikawa ScF"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5501,
+     "name": "OIKAWA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "comes in on pos 4 after rally 1",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Atsumu WB · −18.7 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "S1 · 100% Performance",
+     "text": "without it −21.7 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R4",
+     "text": "without it −18.7 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Set Boost, Akaashi SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Hirugami from Winter Sports, comes in on pos 5 after rally 2. The best replacement is Lev from Term-End, and that costs the team 7.9 percent. The key part is Unwavering Block, worth 11.3 percent: When Hirugami is on the court, when your players touch the ball, gain 1 stacks of Role Swap, each stack increases Hirugami's Block stats by 5 percent. Then resonance four, worth 6.2 percent. Memory: the SSR memory of Lev SSR, receive/quick spike boost.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Quick · Hirugami WS"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "comes in on pos 5 after rally 2",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Lev TE · −7.9 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "S3 · Unwavering Block",
+     "text": "without it −11.3 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 620,
+     "head": "R4",
+     "text": "without it −6.2 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 750,
+     "head": "Memory",
+     "text": "Receive/Quick Spike Boost, Lev SSR",
+     "color": "b",
+     "w": 1050,
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Yamaguchi from Halloween, bench only. The best replacement is Koganegawa from Practice, and that costs the team 3.2 percent. The key part is resonance two, worth 3.3 percent: When Yamaguchi's Serve skill is not on cooldown (can be from the bench), your players' Attack Technique and Defense Technique increase by 10 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Quick · Yamaguchi Hw"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "sub": "SP · Hw",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Role",
+     "text": "bench only",
+     "w": 1050,
+     "atF": 0.04
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 360,
+     "head": "Best replacement",
+     "text": "Koganegawa Practice · −3.2 %",
+     "color": "r",
+     "w": 1050,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "R2",
+     "text": "without it −3.3 %",
+     "color": "p",
+     "w": 1050,
+     "atF": 0.4
+    }
+   ]
+  },
+  {
+   "say": "Peak Challenge on Japan, best attack: it wins 78 percent against the whole defense pool, with Atsumu, Lev, Hirugami, Kenma, Hinata, Kuroo. Second best: 70 percent, third: 70 percent. In Peak the attacker can substitute and pick the counter specialty, so the best attacks start with specialty setters and swap them after the first rally.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Peak Japan · attack · 78 %"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "BEST ATTACK",
+     "right": "#2 · 70 %",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5602,
+       "name": "ATSUMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5802,
+       "name": "LEV",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5801,
+       "name": "KENMA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5001,
+       "name": "HINATA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5302,
+       "name": "KUROO",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 1,
+       "id": 5502,
+       "name": "IWAIZUMI",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 2,
+       "id": 5801,
+       "name": "KENMA",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 3,
+       "id": 5505,
+       "name": "BOKUTO",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 4,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 5,
+       "id": 6001,
+       "name": "KUROO",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 6,
+       "id": 5501,
+       "name": "OIKAWA",
+       "hl": false
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 280,
+     "head": "#1",
+     "text": "78 %",
+     "color": "g",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 410,
+     "head": "#2",
+     "text": "70 %",
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 540,
+     "head": "#3",
+     "text": "70 %",
+     "atF": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Peak Challenge on Japan, best defense: it holds 75 percent against the whole attack pool, with Bokuto, Tendo, Hirugami, Konoha, Kenma, Kuroo. Second best: 71 percent, third: 70 percent. A defense cannot plan substitutions, so these six play the whole set.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Peak Japan · defense · 75 %"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "BEST DEFENSE",
+     "right": "#2 · 71 %",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "BOKUTO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5506,
+       "name": "KONOHA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5801,
+       "name": "KENMA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 6001,
+       "name": "KUROO",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 1,
+       "id": 5801,
+       "name": "KENMA",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 2,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 4,
+       "id": 5302,
+       "name": "KUROO",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 5,
+       "id": 5501,
+       "name": "OIKAWA",
+       "hl": false
+      },
+      {
+       "side": "R",
+       "pos": 6,
+       "id": 5802,
+       "name": "LEV",
+       "hl": false
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 280,
+     "head": "#1",
+     "text": "75 %",
+     "color": "g",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 410,
+     "head": "#2",
+     "text": "71 %",
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 540,
+     "head": "#3",
+     "text": "70 %",
+     "atF": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Every lineup, with substitutions, libero, potentials and memories, is in the Club Contest simulator and on the Peak page of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "All lineups",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/cc/best-team",
+     "white": true,
+     "at": 1.4
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}
