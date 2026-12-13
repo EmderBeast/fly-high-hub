@@ -19,12 +19,14 @@
     ["cc/lineup", "teams", "sim", "CC-Simulator", "CC Simulator", "Club-Contest-Team aufstellen, simulieren und die besten Teams sehen.", "Set up a Club Contest team, simulate it and see the best teams.", 1],
     ["peak/meta", "teams", "sim", "Peak-Meta", "Peak meta", "Die stärksten Teams im PvP-Modus Peak, für Global und Japan.", "The strongest teams in the Peak PvP mode, Global and Japan.", 1],
     ["wiki/team-builder", "teams", "sim", "Team Builder", "Team Builder", "Team wie im Spiel zusammenstellen, mit Bonds und Teilen-Code.", "Build a team like in the game, with bonds and a share code.", 1],
+    ["scan/team", "teams", "sim", "Team-Scanner", "Team scanner", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt und im CC-Simulator geprüft. Alles bleibt in deinem Browser.", "Upload a lineup screenshot: the cards are recognised and checked in the CC simulator. Everything stays in your browser.", 1],
     ["peak/lineup", "teams", "sim", "Peak-Simulator", "Peak simulator", "Eigenes Peak-Team gegen die stärksten Gegner spielen lassen.", "Play your own Peak team against the strongest opponents."],
     ["cc/best-team", "teams", "sim", "Bestes Team je Spieler", "Best team per player", "Für jeden Spieler das beste CC-Team mit ihm.", "The best CC team for each player."],
     ["peak/improve", "teams", "sim", "Peak-Team verbessern", "Improve Peak team", "Welcher Tausch dein Peak-Team am meisten stärkt.", "Which swap improves your Peak team the most."],
     ["wiki/tier-list", "teams", "tier", "Tier List", "Tier list", "Alle Spieler nach Stärke sortiert.", "All players ranked by strength."],
     ["cc/tierlist", "teams", "tier", "CC-Tierlist", "CC tier list", "Spieler-Rangliste für Club Contest, aus dem Simulator.", "Player ranking for Club Contest, from the simulator."],
     ["peak/tierlist", "teams", "tier", "Peak-Tierlist", "Peak tier list", "Spieler-Rangliste für Peak.", "Player ranking for Peak."],
+    ["scan/account", "teams", "acc", "Meine Karten", "My cards", "Deine Karten einmal speichern, Hub-weit nutzen (Konto-Import).", "Save your cards once and use them across the Hub (account import)."],
     ["cc/inventory", "teams", "acc", "Mein Konto (CC)", "My account (CC)", "Eintragen, welche Spieler du hast – dann zeigt der Simulator deine besten Teams.", "Enter the players you own – the simulator then shows your best teams."],
     ["peak/inventory", "teams", "acc", "Mein Konto (Peak)", "My account (Peak)", "Deine Spieler für die Peak-Simulation.", "Your players for the Peak simulation."],
     ["cc/ai-coach", "teams", "acc", "AI Coach (CC)", "AI Coach (CC)", "Tipps zu deinem CC-Team.", "Tips for your CC team."],
@@ -66,7 +68,7 @@
   const ALIAS = { home: "wiki/home", start: "wiki/home", "cc-simulator": "cc/lineup", "cc-sim": "cc/lineup", simulator: "cc/lineup", "peak-meta": "peak/meta", peak: "peak/meta", "peak-simulator": "peak/lineup", "team-builder": "wiki/team-builder", "tier-list": "wiki/tier-list", calculators: "#tools", rechner: "#tools", karten: "#cards", profis: "#pro", videos: "wiki/events" };
   ["players", "memories", "coaches", "schools", "bonds", "banners", "release-plan", "codes", "club-contest", "formula", "sources", "diamond-calculator", "gacha-calculator", "exercising-questions", "exercising-bot", "exercising-cards"].forEach(p => { ALIAS[p] = "wiki/" + p; });
   ["best-team", "potential-guide", "potential-calculator"].forEach(p => { ALIAS[p] = "cc/" + p; });
-  ALIAS.potentials = "peak/potentials";
+  ALIAS.potentials = "peak/potentials"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account";
   const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
   const ART_LIST = { player: "wiki/players", memory: "wiki/memories", coach: "wiki/coaches", school: "wiki/schools", bond: "wiki/bonds", collection: "wiki/bonds" };
 
@@ -86,7 +88,7 @@
     de: { search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", open: "Öffnen", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche" },
     en: { search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", open: "Open", more: "More pages", start: "Good to start with", areas: "Sections" }
   };
-  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak" };
+  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner" };
   const nm = r => r[L()];
 
   // ---------- Grundgerüst ----------
