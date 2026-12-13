@@ -230,6 +230,8 @@ body.adv .hb .adv-only.grd, body.adv .hbm .adv-only.grd { display: grid !importa
 .hb .cc.full .cc-border { display: none; }
 .hb .cc-imgw { position: absolute; left: 3.6%; top: 2.2%; width: 95.3%; height: 77.6%; overflow: hidden; clip-path: polygon(0 15.3%, 50% 0, 100% 15.3%, 100% 100%, 0 100%); }
 .hb .cc-img { width: 101%; height: 100%; object-fit: contain; object-position: top; }
+/* Aufstellungsbild 234x358 wie im Spiel (teamplayerlihui.ab, ungeschnitten): Breite = Kartenrahmen, oben leicht über der Spitze */
+.hb .cc-img.lu { position: absolute; left: -2.7%; top: -4.9%; width: 100.7%; height: auto; max-width: none; }
 .hb .cc-bottom { display: none; }
 .hb .cc-name { position: absolute; bottom: 10%; width: 85%; z-index: 2; color: #1a1818; font: 700 clamp(5px, .95cqw, 12px)/1.05 "Arial Narrow", var(--f-display); text-align: center; text-transform: uppercase; }
 .hb .cc-pos { position: absolute; z-index: 2; right: 7%; bottom: 25%; width: 20%; }
