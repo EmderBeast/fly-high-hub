@@ -18,7 +18,7 @@ const PRECACHE = [
   "/chat/chat.css", "/search/search.css", "/favicon.ico", "/favicon-32.png", "/apple-touch-icon.png",
   "/manifest.webmanifest", "/img/app/icon-192.png"
 ];
-const SKIP = /^\/(api|chat-api|tools|wiki\/vid)(\/|$)/;
+const SKIP = /^\/(api|chat-api|tools|wiki\/vid)(\/|$)|\.apk$/;   // .apk = App-Download, nie aus dem Cache
 const IS_IMG = /\.(png|jpe?g|webp|gif|svg|ico|avif|glb|gltf|bin|ktx2|woff2?)$/i;
 
 self.addEventListener("install", e => {

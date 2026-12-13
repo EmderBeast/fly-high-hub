@@ -4,6 +4,7 @@
 // 2) "Scan-Datei laden" im CC-Sim nimmt neben der Datei des HFH-Bots auch eine Mitschnitt-Datei (.json mit hfhcap).
 // Übernahme über accountImport (dieselbe Logik wie die Scan-Datei des HFH-Bots): Spieler, Potentials, Memories, Coaches,
 // Cheers ins Profil "Mein Account"; dazu "hfh:own" (Seite Meine Karten). Ergebnis in "hfh:konto:last".
+// Ressourcen (Diamanten, SP-Tickets, Pity) -> "hfh:konto:res" für Diamanten-Rechner und Pull-Planer im Wiki.
 // Braucht in cc/index.html in HFH.ccApi: accountImport und D (bei Hub-Updates aus hfh-sim-repo erhalten).
 (function () {
   'use strict';
@@ -19,7 +20,7 @@
   function load() {
     if (lib) return lib;
     lib = Promise.all([
-      window.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL('../scan/konto.js?v=1', here).href; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js fehlt')); document.head.appendChild(s); }),
+      window.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL('../scan/konto.js?v=2', here).href; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js fehlt')); document.head.appendChild(s); }),
       fetch(new URL('../scan/data/capmap.json?v=1', here).href).then(r => { if (!r.ok) throw new Error('capmap.json fehlt'); return r.json(); })
     ]).then(([, map]) => map);
     lib.catch(() => { lib = null; });
@@ -43,6 +44,15 @@
     const msg = de()
       ? [`${info.players} Spieler`, `${info.potsWorn + info.pots} legendäre Potentials` + (other ? ` (${other} andere übersprungen)` : ''), `${info.mems} Memories (${info.memCopies || info.mems} Exemplare)`, `${info.coaches} Coaches`, `${info.cheers} Cheers`]
       : [`${info.players} players`, `${info.potsWorn + info.pots} legendary potentials` + (other ? ` (${other} others skipped)` : ''), `${info.mems} memories (${info.memCopies || info.mems} copies)`, `${info.coaches} coaches`, `${info.cheers} cheers`];
+    // resources -> Diamanten-Rechner + Pull-Planer (wiki/index.html + wiki/lib/pullplan.js lesen "hfh:konto:res")
+    const r = scan.res;
+    if (r) {
+      set('hfh:konto:res', {t: +cap.t || Date.now(), res: r});
+      const nf = n => Number(n || 0).toLocaleString(de() ? 'de-DE' : 'en-US');
+      if (typeof r.diamonds === 'number') msg.push(de() ? `${nf(r.diamonds)} Diamanten` : `${nf(r.diamonds)} diamonds`);
+      if (typeof r.spTickets === 'number') msg.push(de() ? `${nf(r.spTickets)} SP-Tickets` : `${nf(r.spTickets)} SP tickets`);
+      if (typeof r.pity === 'number') msg.push(de() ? `SP-Pity ${r.pity}/140 (im Pull-Planer)` : `SP pity ${r.pity}/140 (in the pull planner)`);
+    }
     if (A.toast) setTimeout(() => A.toast(de() ? 'Konto aus dem Spiel übernommen' : 'Account taken from the game', msg.join(' · ')), 1200);
     set('hfh:own', {v: 1, t: Date.now(), chars: scan.players.map(p => p.id).filter(id => A.ch(id)).sort((a, b) => a - b)});
     set('hfh:konto:last', {t: Date.now(), from: from || cap.src || '', capT: +cap.t || 0, info, msg});

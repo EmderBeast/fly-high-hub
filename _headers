@@ -44,3 +44,8 @@
 # App-Symbole der installierbaren Web-App (manifest.webmanifest). sw.js selbst bewusst NICHT hier: der Browser muss Updates sofort sehen.
 /img/app/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+# App "Fly High Hub" (öffentliche Fassung, 13.12.2026): als Datei herunterladen, nicht im Browser öffnen
+/app/*.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="Fly-High-Hub.apk"
