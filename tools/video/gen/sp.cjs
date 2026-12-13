@@ -16,7 +16,7 @@ const TX = JSON.parse(fs.readFileSync(path.join(__dirname, "sp-text.json"), "utf
 const c = byId(ID); if (!c || !TX) { console.error("unbekannt: " + ID); process.exit(1); }
 const title = (s) => s.toLowerCase().replace(/\b[a-z]/g, (x) => x.toUpperCase());
 const m = c.name.match(/^(.*?) \((.+)\)$/), full = title(m[1]), set = m[2];
-const NICK = { OJIRO: "Aran", MIYA: null };
+const NICK = { OJIRO: "Aran", KOZUME: "Kenma", HAIBA: "Lev", MIYA: null };
 const short = (n) => { const w = n.replace(/ \(.+\)$/, "").trim().split(" "), l = w[w.length - 1].toUpperCase(); return title(l in NICK ? NICK[l] || w[0] : l); };
 const setOf = (n) => (n.match(/\((.+)\)/) || [])[1];
 const spokenN = (n) => setOf(n) ? short(n) + " from " + setOf(n) : `the regular ${short(n)} card`;
