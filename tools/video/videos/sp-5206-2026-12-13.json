@@ -1,0 +1,219 @@
+{
+ "id": "sp-5206-2026-12-13",
+ "title": "Takahiro Hanamaki (Blazing Beach)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Takahiro Hanamaki from Blazing Beach. A morale engine that also receives: a wing spiker from Aoba Johsai, specialty set, receive and power. Out in Japan since June 19, 2026. He arrives on Global on December 23.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 200,
+     "lines": [
+      "Hanamaki",
+      "Blazing Beach"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 500,
+     "text": "SP · wing spiker · Aoba Johsai",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 620,
+     "head": "Japan",
+     "text": "June 19, 2026",
+     "color": "k",
+     "atF": 0.6666666666666666,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 750,
+     "head": "Global",
+     "text": "December 23, 2026",
+     "color": "g",
+     "atF": 0.8285714285714286,
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5206,
+     "name": "HANAMAKI",
+     "sub": "SP · BLAZING BEACH",
+     "rot": 3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "His whole kit feeds Team Morale. Before your side awakens, every round gives twenty morale plus fifteen percent Attack and Defense Technique. His set and his ultimate receive add even more morale, and inside Awakening the set buffs your spikers instead.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Skills"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 1 · Calm Defense",
+     "text": "+15 % Defense Technique; Set and Receive up when Awakening starts or ends",
+     "color": "",
+     "at": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 2 · Steady Set",
+     "text": "Set 180 %; +20 morale, or +10 % Power and Quick Attack in Awakening",
+     "color": "g",
+     "atF": 0.13043478260869565
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 500,
+     "w": 800,
+     "head": "Skill 3 · Seamless Offense And Defense",
+     "text": "+20 morale and +15 % Attack and Defense Technique each round before Awakening",
+     "color": "b",
+     "atF": 0.5612648221343873
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 500,
+     "w": 800,
+     "head": "Ultimate · Adaptive Defense",
+     "text": "Receive 300 %; +20 morale before the first Awakening, stronger after it",
+     "color": "r",
+     "atF": 0.5612648221343873
+    },
+    {
+     "kind": "stamp",
+     "x": 1180,
+     "y": 780,
+     "text": "Game tables · max level",
+     "at": 4.5
+    }
+   ]
+  },
+  {
+   "say": "Resonance two turns his set into an ultimate once your team has gained two hundred morale. Resonance four is the big one: right after he enters, your side gets one hundred fifty morale at once. With Ushijima and Shirabu from Blazing Beach he also has a bond.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "Set power grows with morale; after 200 morale Steady Set counts as an Ultimate and gives +3000 Set",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "First round: Ultimate cooldown reset and +150 morale; his Ultimates give +20 % Attack Technique",
+     "color": "p",
+     "atF": 0.35271317829457366
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "Blazing Beach bond with Ushijima and Shirabu: morale every round, +10 % Techniques in Awakening",
+     "color": "b",
+     "atF": 0.9806201550387597
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/215206.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "say": "That is Hanamaki from Blazing Beach: a morale engine that also receives. How he does in Club Contest and in Peak Challenge, with all the math, has its own videos in the Club Contest and Peak sections of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "That's",
+      "Hanamaki"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "a morale engine that also receives",
+     "white": true,
+     "cue": "That is"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Teams and math",
+     "text": "Club Contest videos · Peak videos",
+     "color": "b",
+     "cue": "Club Contest",
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "char": 5206,
+  "ver": "4.63.298",
+  "lag": 180,
+  "gl": "2026-12-23",
+  "glEst": null,
+  "jp": "2026-06-19"
+ }
+}

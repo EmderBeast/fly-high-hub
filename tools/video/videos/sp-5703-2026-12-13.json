@@ -1,0 +1,220 @@
+{
+ "id": "sp-5703-2026-12-13",
+ "title": "Aran Ojiro (Winter Sports)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Aran Ojiro from Winter Sports. A power ace who trades stamina for strength: a wing spiker from Inarizaki, specialty serve and power. He comes to Japan on December 25, 2026. He is not on Global yet. If Global keeps its usual gap of about 180 days, expect him around June 2027.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 200,
+     "lines": [
+      "Aran",
+      "Winter Sports"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 500,
+     "text": "SP · wing spiker · Inarizaki",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 620,
+     "head": "Japan (soon)",
+     "text": "December 25, 2026",
+     "color": "k",
+     "atF": 0.48363636363636364,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 750,
+     "head": "Global (estimate)",
+     "text": "~ June 2027 · Japan + 180 days",
+     "color": "p",
+     "atF": 0.6290909090909091,
+     "anim": "up"
+    },
+    {
+     "kind": "photo",
+     "x": 1080,
+     "y": 240,
+     "w": 680,
+     "h": 400,
+     "src": "mem/215703.webp",
+     "label": "SP MEMORY · ARAN",
+     "rot": 3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Aran gives himself a debuff every round that costs stamina, and recovering stamina makes him stronger: every twenty points recovered add twenty percent Power Attack, up to three hundred twenty percent. Low stamina also makes his serve critical and adds Strength to his ultimate.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Skills"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 1 · Ultimate Offense",
+     "text": "+16 % Power Attack; gains Bold and Carefree stacks that cost stamina",
+     "color": "",
+     "at": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 2 · Expert Serve",
+     "text": "Jump serve 160 %; critical below 60 stamina",
+     "color": "g",
+     "atF": 0.7266187050359713
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 500,
+     "w": 800,
+     "head": "Skill 3 · Exceptional Strength",
+     "text": "Serves add stacks; every 20 stamina recovered = +20 % Power Attack, up to 320 %",
+     "color": "b",
+     "atF": 0.7266187050359713
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 500,
+     "w": 800,
+     "head": "Ultimate · Bold Spike",
+     "text": "Power spike 320 %; +100 % Strength below 40 stamina",
+     "color": "r",
+     "atF": 0.7266187050359713
+    },
+    {
+     "kind": "stamp",
+     "x": 1180,
+     "y": 780,
+     "text": "Game tables · max level",
+     "at": 4.5
+    }
+   ]
+  },
+  {
+   "say": "Resonance two keeps his stamina above twenty-five. Resonance four spends twenty stamina on every spike for three hundred percent extra power. With Sugawara from Winter Sports he forms a bond that pays off when your specialty counters the boss.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "Stamina never below 25; team recovers 5 stamina per round",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "Spikes cost 20 stamina for +300 % power; +4000 Power Attack below 40",
+     "color": "p",
+     "atF": 0.20987654320987653
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "Winter Sports bond with Sugawara: counter bonus +20 % Strength and Spirit",
+     "color": "b",
+     "atF": 0.7654320987654321
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/215703.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "say": "That is Aran from Winter Sports: a power ace who trades stamina for strength. How he does in Club Contest and in Peak Challenge, with all the math, has its own videos in the Club Contest and Peak sections of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "That's",
+      "Aran"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "a power ace who trades stamina for strength",
+     "white": true,
+     "cue": "That is"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Teams and math",
+     "text": "Club Contest videos · Peak videos",
+     "color": "b",
+     "cue": "Club Contest",
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "char": 5703,
+  "ver": "4.63.298",
+  "lag": 180,
+  "gl": null,
+  "glEst": "2027-06-23T00:00:00.000Z",
+  "jp": "2026-12-25"
+ }
+}

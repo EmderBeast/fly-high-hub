@@ -84,13 +84,27 @@ const clamp = (x) => Math.max(0, Math.min(1, x));
 const ease = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
 const back = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// Gleichlauf: Element erscheint LEAD s bevor sein Wort gesprochen wird (cue = Wort/Satzteil, atF = Anteil am Text).
+const LEAD = V.lead ?? 0.4;
+const tChar = (sc, ci) => {
+  const s = T[sc], cs = s.cues; if (!cs || !cs.length) return ci / Math.max(1, s.say.length) * s.dur;
+  let j = 0; while (j + 1 < cs.length && cs[j + 1].c <= ci) j++;
+  const end = j + 1 < cs.length ? cs[j + 1].c : s.say.length;
+  return cs[j].t + clamp((ci - cs[j].c) / Math.max(1, end - cs[j].c)) * cs[j].d;
+};
+const atOf = (sc, d) => {
+  const s = T[sc];
+  if (d.cue) { const ci = s.say.toLowerCase().indexOf(String(d.cue).toLowerCase()); if (ci >= 0) return Math.max(0, tChar(sc, ci) - LEAD); }
+  if (d.atF != null) { if (d.atF <= 0.03) return d.atF * s.dur; return Math.max(0, tChar(sc, d.atF * s.say.length) - LEAD); }
+  return d.at || 0;
+};
 const EL = [];   // {el, scene, at, anim, float, upd}
 const root = $("els");
 const add = (sc, d, html, cls) => {
   const el = document.createElement("div"); el.className = "o " + (cls || ""); el.innerHTML = html;
   el.style.left = d.x + "px"; el.style.top = d.y + "px"; if (d.w) el.style.width = d.w + "px"; if (d.h) el.style.height = d.h + "px";
   if (d.rot) el.dataset.rot = d.rot;
-  root.appendChild(el); const r = { el, sc, at: d.atF != null ? d.atF * T[sc].dur : (d.at || 0), anim: d.anim || "up", float: d.float, d }; EL.push(r); return r;
+  root.appendChild(el); const r = { el, sc, at: atOf(sc, d), anim: d.anim || "up", float: d.float, d }; EL.push(r); return r;
 };
 const MAKERS = {
   tag: (sc, d) => add(sc, { anim: "left", ...d }, esc(d.text), "tag" + (d.white ? " w" : "")),
