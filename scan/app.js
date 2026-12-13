@@ -61,7 +61,8 @@
     appFaqT: 'Good to know', appF1: 'Japan version: not supported yet.',
     appF2: 'Nothing arrived? Close the game completely and tap "Read account now" in the app again. "Put the last capture into the Hub" brings the last read state over once more.',
     appF3: 'On a PC without a phone: screenshots in the Team Scanner, or the HFH-Bot scan file under CC simulator → Save & load.',
-    appSha: 'Checksum (SHA-256):'
+    appSha: 'Checksum (SHA-256):',
+    appCapT: 'Record matches for research', appCap: 'Want to show what really happens on a skill, a substitution or a libero swap? In the app under "Game & account" switch on "Record matches" (agree once), connect and play. Note briefly what to look for, then "Send to Emder". Only the match packets are kept (lineups with the names in the match, rallies, skills, substitutions, result), no login or account data. Only Emder can see the recordings; they help make the simulator calculate exactly like the game.'
   };
   const DE = {
     pos: p => p === 'L' ? 'Libero' : 'Pos ' + p, empty: 'leer', unsure: 'unsicher', sure: 'sicher', change: 'ändern',
