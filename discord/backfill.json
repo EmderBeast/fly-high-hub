@@ -1,0 +1,906 @@
+{
+ "made": "2026-12-13",
+ "channels": {
+  "match-guess": [
+   {
+    "key": "mg-r6-intro",
+    "embeds": [
+     {
+      "title": "📜 Look back · Match Guess round 6 (Global)",
+      "color": 9133302,
+      "url": "https://fly-high-hub.pages.dev/wiki/events/",
+      "description": "Round 6 runs from 9 Dec 2026 on Global. Every day two school teams play; you guess the winner.\nBelow: each day's pairing, the win chance the Hub calculated (Peak simulator, 3000 matches with the day's mood and buffs) and the real result.\n\nLive odds and all pairings: https://fly-high-hub.pages.dev/wiki/events/",
+      "footer": {
+       "text": "Fly High Hub · look back"
+      }
+     }
+    ]
+   },
+   {
+    "key": "mg-2026-12-09",
+    "embeds": [
+     {
+      "title": "📜 Look back · Match Guess 9 Dec 2026: Date Kogyo vs Shiratorizawa",
+      "color": 2278750,
+      "description": "**Result:** Date Kogyo **5 : 4** Shiratorizawa → **Date Kogyo** won.\n**Hub chance:** Date Kogyo 57 % · Shiratorizawa 43 % (favourite: Date Kogyo)\n✅ The favourite won.",
+      "footer": {
+       "text": "Fly High Hub · look back"
+      }
+     }
+    ]
+   },
+   {
+    "key": "mg-2026-12-10",
+    "embeds": [
+     {
+      "title": "📜 Look back · Match Guess 10 Dec 2026: Nekoma vs Fukurodani",
+      "color": 2278750,
+      "description": "**Result:** Nekoma **4 : 5** Fukurodani → **Fukurodani** won.\n**Hub chance:** Nekoma 44 % · Fukurodani 56 % (favourite: Fukurodani)\n✅ The favourite won.\nLineup specialty: Nekoma Receive · Fukurodani Power",
+      "footer": {
+       "text": "Fly High Hub · look back"
+      }
+     }
+    ]
+   },
+   {
+    "key": "mg-2026-12-11",
+    "embeds": [
+     {
+      "title": "📜 Look back · Match Guess 11 Dec 2026: Karasuno vs Aoba Johsai",
+      "color": 2278750,
+      "description": "**Result:** Karasuno **5 : 4** Aoba Johsai → **Karasuno** won.\n**Hub chance:** Karasuno 50 % · Aoba Johsai 50 % (favourite: Karasuno)\n✅ The favourite won.\nLineup specialty: Karasuno Quick · Aoba Johsai Power",
+      "footer": {
+       "text": "Fly High Hub · look back"
+      }
+     }
+    ]
+   },
+   {
+    "key": "mg-2026-12-12",
+    "embeds": [
+     {
+      "title": "📜 Look back · Match Guess 12 Dec 2026: Shiratorizawa vs Johzenji",
+      "color": 2278750,
+      "description": "**Result:** Shiratorizawa **5 : 4** Johzenji → **Shiratorizawa** won.\n**Hub chance:** Shiratorizawa 63 % · Johzenji 37 % (favourite: Shiratorizawa)\n✅ The favourite won.\nLineup specialty: Shiratorizawa Power · Johzenji Power",
+      "footer": {
+       "text": "Fly High Hub · look back"
+      }
+     }
+    ]
+   },
+   {
+    "key": "mg-r6-sum-2026-12-12",
+    "embeds": [
+     {
+      "title": "📜 Look back · Match Guess round 6 so far",
+      "color": 9133302,
+      "description": "The Hub's favourite won **4 of 4** days so far. New results are added on the Events page: https://fly-high-hub.pages.dev/wiki/events/",
+      "footer": {
+       "text": "Fly High Hub · look back"
+      }
+     }
+    ]
+   }
+  ],
+  "banners": [
+   {
+    "key": "ban-gl-2025-07",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners July 2025",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**24 Jul 2025 – 14 Aug 2025** · UR · Undisputed Ace\n› Wakatoshi Ushijima",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2025-08",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners August 2025",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**14 Aug 2025 – 28 Aug 2025** · UR · NEKOMA's Control Tower\n› Tetsuro Kuroo\n\n**28 Aug 2025 – 11 Sept 2025** · UR · Victorious Control Tower\n› Toru Oikawa",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2025-09",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners September 2025",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**11 Sept 2025 – 24 Sept 2025** · UR · Miracle Ace\n› Kotaro Bokuto\n\n**24 Sept 2025 – 8 Oct 2025** · UR · High School Ace Setter\n› Atsumu Miya",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2025-10",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners October 2025",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**8 Oct 2025 – 22 Oct 2025** · UR · Agile Volleyball Virtuoso\n› Osamu Miya\n\n**22 Oct 2025 – 5 Nov 2025** · UR · Next Little Giant\n› Korai Hoshiumi\n\n**29 Oct 2025 – 12 Nov 2025** · UR · Undisputed Ace\n› Wakatoshi Ushijima",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2025-11",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners November 2025",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**5 Nov 2025 – 19 Nov 2025** · UR · KAMOMEDAI Fortress\n› Sachiro Hirugami\n\n**12 Nov 2025 – 26 Nov 2025** · UR · NEKOMA's Control Tower\n› Tetsuro Kuroo\n\n**19 Nov 2025 – 3 Dec 2025** · UR · KAMOMEDAI Fortress\n› Kiyoomi Sakusa\n\n**26 Nov 2025 – 10 Dec 2025** · UR · Victorious Control Tower\n› Toru Oikawa",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2025-12",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners December 2025",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**3 Dec 2025 – 17 Dec 2025** · UR · High School Ace Libero\n› Motoya Komori\n\n**10 Dec 2025 – 24 Dec 2025** · UR · Miracle Ace\n› Kotaro Bokuto\n\n**17 Dec 2025 – 31 Dec 2025** · UR · King of the Court\n› Tobio Kageyama\n\n**24 Dec 2025 – 7 Jan 2026** · SP · It's Sakura Time\n› Shoyo Hinata (Sakura)\n\n**31 Dec 2025 – 14 Jan 2026** · UR · High School Ace Setter\n› Atsumu Miya",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2026-01",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners January 2026",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**7 Jan 2026 – 21 Jan 2026** · SP · It's Sakura Time\n› Kenma Kozume (Sakura)\n\n**14 Jan 2026 – 28 Jan 2026** · UR · Agile Volleyball Virtuoso\n› Osamu Miya\n\n**21 Jan 2026 – 4 Feb 2026** · SP · Leisurely Vacation\n› 西谷夕（放課後）\n\n**28 Jan 2026 – 11 Feb 2026** · UR · Next Little Giant\n› Korai Hoshiumi",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2026-02",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners February 2026",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**4 Feb 2026 – 18 Feb 2026** · SP · Leisurely Vacation\n› 菅原孝支（放課後）\n\n**11 Feb 2026 – 25 Feb 2026** · UR · KAMOMEDAI Fortress\n› Sachiro Hirugami\n\n**18 Feb 2026 – 4 Mar 2026** · SP · Blazing Hot Summer Battle\n› Kotaro Bokuto (Blazing Beach)\n\n**25 Feb 2026 – 11 Mar 2026** · UR · KAMOMEDAI Fortress\n› Kiyoomi Sakusa",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2026-03",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners March 2026",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**4 Mar 2026 – 18 Mar 2026** · SP · Blazing Hot Summer Battle\n› Keiji Akaashi (Blazing Beach)\n\n**11 Mar 2026 – 25 Mar 2026** · SP · Blazing Hot Summer Battle\n› Takanobu Aone (Blazing Beach)\n\n**11 Mar 2026 – 25 Mar 2026** · UR · High School Ace Libero\n› Motoya Komori\n\n**18 Mar 2026 – 1 Apr 2026** · SP · Fireworks Night\n› Kei Tsukishima (Fireworks Festival)\n\n**25 Mar 2026 – 8 Apr 2026** · UR · King of the Court\n› Tobio Kageyama",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2026-04",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners April 2026",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**1 Apr 2026 – 15 Apr 2026** · SP · Fireworks Night\n› Tetsuro Kuroo (Fireworks Festival)\n\n**8 Apr 2026 – 22 Apr 2026** · SP · It's Sakura Time\n› Shoyo Hinata (Sakura)\n\n**15 Apr 2026 – 29 Apr 2026** · SP · Sports Festival, Shining with Sweat!\n› 国見英（体育祭）\n\n**22 Apr 2026 – 6 May 2026** · SP · Sports Festival, Shining with Sweat!\n› 黄金川貫至（体育祭）\n\n**29 Apr 2026 – 27 May 2026** · SP · Enjoy the Fun! School Festival\n› Toru Oikawa (School Festival)\n\n**29 Apr 2026 – 27 May 2026** · UR Select · Ultra Select Recruit\n› Tobio Kageyama, Toru Oikawa, Tetsuro Kuroo, Wakatoshi Ushijima, Kotaro Bokuto, Korai Hoshiumi, Sachiro Hirugami, Atsumu Miya, Osamu Miya, Kiyoomi Sakusa, Motoya Komori",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2026-05",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners May 2026",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**6 May 2026 – 20 May 2026** · SP · It's Sakura Time\n› Kenma Kozume (Sakura)\n\n**13 May 2026 – 27 May 2026** · SP · Enjoy the Fun! School Festival\n› Hajime Iwaizumi (School Festival)\n\n**20 May 2026 – 3 Jun 2026** · SP · Leisurely Vacation\n› 西谷夕（放課後）\n\n**27 May 2026 – 10 Jun 2026** · SP · Enjoy the Fun! School Festival\n› Wakatoshi Ushijima (School Festival)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2026-06",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners June 2026",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**3 Jun 2026 – 17 Jun 2026** · SP · Leisurely Vacation\n› 菅原孝支（放課後）\n\n**10 Jun 2026 – 24 Jun 2026** · SP · Winter Break, Eat Your Fill!\n› Satori Tendo (Winter Break)\n\n**17 Jun 2026 – 1 Jul 2026** · SP · Blazing Hot Summer Battle\n› Kotaro Bokuto (Blazing Beach)\n\n**17 Jun 2026 – 1 Jul 2026** · SP Select · Supreme Select Recruit\n› Toru Oikawa (School Festival), Hajime Iwaizumi (School Festival), Wakatoshi Ushijima (School Festival)\n\n**24 Jun 2026 – 8 Jul 2026** · SP · Winter Break, Eat Your Fill!\n› Atsumu Miya (Winter Break)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2026-07",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners July 2026",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**1 Jul 2026 – 15 Jul 2026** · SP · Blazing Hot Summer Battle\n› Keiji Akaashi (Blazing Beach)\n\n**8 Jul 2026 – 22 Jul 2026** · SP · Winter Break, Eat Your Fill!\n› Osamu Miya (Winter Break)\n\n**22 Jul 2026 – 5 Aug 2026** · SP · Gym Cleanup\n› Hitoshi Ginjima (Cleanup)\n\n**22 Jul 2026 – 5 Aug 2026** · SP · Assemble! Winter Sports\n› Korai Hoshiumi (Winter Sports)\n\n**22 Jul 2026 – 19 Aug 2026** · UR Select · Ultra Select Recruit\n› Tobio Kageyama, Toru Oikawa, Tetsuro Kuroo, Wakatoshi Ushijima, Kotaro Bokuto, Korai Hoshiumi, Sachiro Hirugami, Atsumu Miya, Osamu Miya, Kiyoomi Sakusa, Motoya Komori\n\n**22 Jul 2026 – 19 Aug 2026** · SP Select · Supreme Select Recruit\n› Shoyo Hinata (Sakura), Kenma Kozume (Sakura), 西谷夕（放課後）, 菅原孝支（放課後）, Kotaro Bokuto (Blazing Beach), Keiji Akaashi (Blazing Beach), Takanobu Aone (Blazing Beach), Tetsuro Kuroo (Fireworks Festival), Kei Tsukishima (Fireworks Festival), 黄金川貫至（体育祭）, 国見英（体育祭）\n\n**22 Jul 2026 – 19 Aug 2026** · UR Wish · Global Server UR Wish Event\n› Tobio Kageyama, Toru Oikawa, Tetsuro Kuroo, Wakatoshi Ushijima, Kotaro Bokuto, Korai Hoshiumi, Sachiro Hirugami, Atsumu Miya, Osamu Miya, Kiyoomi Sakusa, Motoya Komori",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2026-08",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners August 2026",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**5 Aug 2026 – 19 Aug 2026** · SP · Assemble! Winter Sports\n› Sachiro Hirugami (Winter Sports)\n\n**19 Aug 2026 – 2 Sept 2026** · SP · End of the Term, Resolved to Pass!\n› Kenma Kozume (Term-End)\n\n**26 Aug 2026 – 9 Sept 2026** · SP · End of the Term, Resolved to Pass!\n› Lev Haiba (Term-End)\n\n**26 Aug 2026 – 9 Sept 2026** · SP · Blazing Hot Summer Battle\n› Takanobu Aone (Blazing Beach)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2026-09",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners September 2026",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**2 Sept 2026 – 16 Sept 2026** · SP · It's Sakura Time\n› Ryunosuke Tanaka (Sakura)\n\n**9 Sept 2026 – 23 Sept 2026** · SP · Fireworks Night\n› Kei Tsukishima (Fireworks Festival)\n\n**16 Sept 2026 – 30 Sept 2026** · SP · It's Sakura Time\n› Taketora Yamamoto (Sakura)\n\n**23 Sept 2026 – 7 Oct 2026** · SP · Fireworks Night\n› Tetsuro Kuroo (Fireworks Festival)\n\n**30 Sept 2026 – 14 Oct 2026** · SP · Jazz Big Band\n› Tobio Kageyama (Jazz)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2026-10",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners October 2026",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**7 Oct 2026 – 21 Oct 2026** · SP · Sports Festival, Shining with Sweat!\n› 国見英（体育祭）\n\n**14 Oct 2026 – 28 Oct 2026** · SP · Jazz Big Band\n› Shoyo Hinata (Jazz)\n\n**21 Oct 2026 – 4 Nov 2026** · SP · Sports Festival, Shining with Sweat!\n› 黄金川貫至（体育祭）\n\n**28 Oct 2026 – 11 Nov 2026** · SP · Jazz Big Band\n› Yu Nishinoya (Jazz)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2026-11",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners November 2026",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**11 Nov 2026 – 25 Nov 2026** · SP · Leisurely Vacation\n› Takanobu Aone (After-School)\n\n**18 Nov 2026 – 2 Dec 2026** · SP · Leisurely Vacation\n› Kenji Futakuchi (After-School)\n\n**25 Nov 2026 – 9 Dec 2026** · SP · Blazing Hot Summer Battle\n› Wakatoshi Ushijima (Blazing Beach)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ev-gl-2026-11",
+    "sortKey": "2026-11-32",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global events November 2026",
+      "color": 1357990,
+      "url": "https://fly-high-hub.pages.dev/wiki/events/",
+      "description": "**18 Nov 2026 – 2 Dec 2026** · Chain Pack\n**18 Nov 2026 – 2 Dec 2026** · Match Streak\n**22 Nov 2026 – 2 Dec 2026** · Deluxe Pre-order Pack\n**25 Nov 2026 – 9 Dec 2026** · BBQ Showdown\n**25 Nov 2026 – 9 Dec 2026** · Chain Pack\n**25 Nov 2026 – 30 Nov 2026** · WAKATOSHI USHIJIMA (Blazing Beach)\n**25 Nov 2026 – 9 Dec 2026** · Blazing Hot Summer Battle\n**25 Nov 2026 – 9 Dec 2026** · Match Streak",
+      "footer": {
+       "text": "Fly High Hub · look back · game tables"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-gl-2026-12",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global banners December 2026",
+      "color": 3900150,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**2 Dec 2026 – 16 Dec 2026** · SP · Enjoy the Fun! School Festival\n› Toru Oikawa (School Festival)\n\n**9 Dec 2026 – 23 Dec 2026** · SP · Blazing Hot Summer Battle\n› Kenjiro Shirabu (Blazing Beach)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ev-gl-2026-12",
+    "sortKey": "2026-12-32",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🌍 Global events December 2026",
+      "color": 1357990,
+      "url": "https://fly-high-hub.pages.dev/wiki/events/",
+      "description": "**9 Dec 2026 – 9 Dec 2026** · Set & Strength Boost: KENJIRO SHIRABU (Blazing Beach)",
+      "footer": {
+       "text": "Fly High Hub · look back · game tables"
+      }
+     }
+    ]
+   }
+  ],
+  "japan-server": [
+   {
+    "key": "ban-jp-2024-06",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners June 2024",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**30 Jun 2024 – 13 Jul 2024** · UR · Undisputed Ace\n› Wakatoshi Ushijima",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2024-09",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners September 2024",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**14 Sept 2024 – 27 Sept 2024** · UR · NEKOMA's Control Tower\n› Tetsuro Kuroo\n\n**30 Sept 2024 – 16 Oct 2024** · UR · ミラクルエース\n› Kotaro Bokuto",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2024-11",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners November 2024",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**14 Nov 2024 – 27 Nov 2024** · UR · Victorious Control Tower\n› Toru Oikawa\n\n**29 Nov 2024 – 12 Dec 2024** · UR · Undisputed Ace\n› Wakatoshi Ushijima",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2024-12",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners December 2024",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**13 Dec 2024 – 26 Dec 2024** · UR · High School Ace Setter\n› Atsumu Miya\n\n**27 Dec 2024 – 9 Jan 2025** · UR · Agile Volleyball Virtuoso\n› Osamu Miya",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2025-01",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners January 2025",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**17 Jan 2025 – 30 Jan 2025** · UR · NEKOMA's Control Tower\n› Tetsuro Kuroo\n\n**31 Jan 2025 – 13 Feb 2025** · UR · ミラクルエース\n› Kotaro Bokuto",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2025-02",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners February 2025",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**14 Feb 2025 – 27 Feb 2025** · UR · Next Little Giant\n› Korai Hoshiumi\n\n**28 Feb 2025 – 13 Mar 2025** · UR · KAMOMEDAI Fortress\n› Sachiro Hirugami",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2025-03",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners March 2025",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**21 Mar 2025 – 3 Apr 2025** · UR · King of the Court\n› Tobio Kageyama\n\n**28 Mar 2025 – 10 Apr 2025** · SP · It's Sakura Time\n› Shoyo Hinata (Sakura)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2025-04",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners April 2025",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**4 Apr 2025 – 17 Apr 2025** · UR · Agile Volleyball Virtuoso\n› Osamu Miya\n\n**11 Apr 2025 – 24 Apr 2025** · SP · It's Sakura Time\n› Kenma Kozume (Sakura)\n\n**25 Apr 2025 – 8 May 2025** · SP · Leisurely Vacation\n› 西谷夕（放課後）",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2025-05",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners May 2025",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**2 May 2025 – 15 May 2025** · UR · Victorious Control Tower\n› Toru Oikawa\n\n**9 May 2025 – 22 May 2025** · SP · Leisurely Vacation\n› 菅原孝支（放課後）\n\n**16 May 2025 – 29 May 2025** · UR · Undisputed Ace\n› Wakatoshi Ushijima\n\n**30 May 2025 – 12 Jun 2025** · SP · Blazing Hot Summer Battle\n› Kotaro Bokuto (Blazing Beach)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2025-06",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners June 2025",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**6 Jun 2025 – 19 Jun 2025** · UR · Next Little Giant\n› Korai Hoshiumi\n\n**13 Jun 2025 – 26 Jun 2025** · SP · Blazing Hot Summer Battle\n› Keiji Akaashi (Blazing Beach)\n\n**20 Jun 2025 – 3 Jul 2025** · UR · High School Ace Setter\n› Atsumu Miya\n\n**27 Jun 2025 – 10 Jul 2025** · SP · Blazing Hot Summer Battle\n› Takanobu Aone (Blazing Beach)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2025-07",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners July 2025",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**4 Jul 2025 – 17 Jul 2025** · UR · King of the Court\n› Tobio Kageyama\n\n**11 Jul 2025 – 24 Jul 2025** · UR · 優勝候補校のトップスパイカー\n› Kiyoomi Sakusa\n\n**18 Jul 2025 – 31 Jul 2025** · UR · NEKOMA's Control Tower\n› Tetsuro Kuroo\n\n**25 Jul 2025 – 7 Aug 2025** · UR · High School Ace Libero\n› Motoya Komori",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2025-08",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners August 2025",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**8 Aug 2025 – 21 Aug 2025** · SP · Fireworks Night\n› Kei Tsukishima (Fireworks Festival)\n\n**15 Aug 2025 – 28 Aug 2025** · UR · ミラクルエース\n› Kotaro Bokuto\n\n**22 Aug 2025 – 4 Sept 2025** · SP · Fireworks Night\n› Tetsuro Kuroo (Fireworks Festival)\n\n**29 Aug 2025 – 11 Sept 2025** · UR · KAMOMEDAI Fortress\n› Sachiro Hirugami",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2025-09",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners September 2025",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**5 Sept 2025 – 18 Sept 2025** · SP · Sports Festival, Shining with Sweat!\n› 国見英（体育祭）\n\n**12 Sept 2025 – 25 Sept 2025** · UR · Agile Volleyball Virtuoso\n› Osamu Miya\n\n**19 Sept 2025 – 2 Oct 2025** · SP · Sports Festival, Shining with Sweat!\n› 黄金川貫至（体育祭）\n\n**26 Sept 2025 – 9 Oct 2025** · SP · It's Sakura Time\n› Shoyo Hinata (Sakura)\n\n**26 Sept 2025 – 9 Oct 2025** · UR Select · Ultra Select Recruit\n› Tobio Kageyama, Toru Oikawa, Tetsuro Kuroo, Wakatoshi Ushijima, Kotaro Bokuto, Korai Hoshiumi, Sachiro Hirugami, Atsumu Miya, Osamu Miya, Kiyoomi Sakusa, Motoya Komori, Takeru Nakashima",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2025-10",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners October 2025",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**3 Oct 2025 – 16 Oct 2025** · SP · Enjoy the Fun! School Festival\n› Toru Oikawa (School Festival)\n\n**10 Oct 2025 – 23 Oct 2025** · SP · It's Sakura Time\n› Kenma Kozume (Sakura)\n\n**17 Oct 2025 – 30 Oct 2025** · SP · Enjoy the Fun! School Festival\n› Hajime Iwaizumi (School Festival)\n\n**24 Oct 2025 – 6 Nov 2025** · SP · Leisurely Vacation\n› 西谷夕（放課後）\n\n**31 Oct 2025 – 13 Nov 2025** · SP · Enjoy the Fun! School Festival\n› Wakatoshi Ushijima (School Festival)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2025-11",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners November 2025",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**7 Nov 2025 – 20 Nov 2025** · SP · 体育館掃除\n› Hitoshi Ginjima (Cleanup)\n\n**7 Nov 2025 – 20 Nov 2025** · UR · King of the Court\n› Tobio Kageyama\n\n**14 Nov 2025 – 27 Nov 2025** · SP · Winter Break, Eat Your Fill!\n› Satori Tendo (Winter Break)\n\n**21 Nov 2025 – 4 Dec 2025** · SP · Leisurely Vacation\n› 菅原孝支（放課後）\n\n**28 Nov 2025 – 11 Dec 2025** · SP · Winter Break, Eat Your Fill!\n› Atsumu Miya (Winter Break)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2025-12",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners December 2025",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**5 Dec 2025 – 18 Dec 2025** · UR · Victorious Control Tower\n› Toru Oikawa\n\n**12 Dec 2025 – 25 Dec 2025** · SP · Winter Break, Eat Your Fill!\n› Osamu Miya (Winter Break)\n\n**19 Dec 2025 – 1 Jan 2026** · UR · Undisputed Ace\n› Wakatoshi Ushijima\n\n**26 Dec 2025 – 8 Jan 2026** · SP · Assemble! Winter Sports\n› Korai Hoshiumi (Winter Sports)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2026-01",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners January 2026",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**2 Jan 2026 – 15 Jan 2026** · UR · 優勝候補校のトップスパイカー\n› Kiyoomi Sakusa\n\n**9 Jan 2026 – 22 Jan 2026** · SP · Assemble! Winter Sports\n› Sachiro Hirugami (Winter Sports)\n\n**16 Jan 2026 – 29 Jan 2026** · UR · High School Ace Libero\n› Motoya Komori\n\n**23 Jan 2026 – 23 Jan 2026** · UR Select · ビギナーガチャ\n› Tobio Kageyama, Toru Oikawa, Tetsuro Kuroo, Wakatoshi Ushijima, Kotaro Bokuto, Korai Hoshiumi, Sachiro Hirugami, Atsumu Miya, Osamu Miya, Kiyoomi Sakusa, Motoya Komori\n\n**23 Jan 2026 – 5 Feb 2026** · SP · End of the Term, Resolved to Pass!\n› Kenma Kozume (Term-End)\n\n**30 Jan 2026 – 12 Feb 2026** · SP · Blazing Hot Summer Battle\n› Kotaro Bokuto (Blazing Beach)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2026-02",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners February 2026",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**6 Feb 2026 – 19 Feb 2026** · SP · End of the Term, Resolved to Pass!\n› Lev Haiba (Term-End)\n\n**13 Feb 2026 – 26 Feb 2026** · SP · Blazing Hot Summer Battle\n› Keiji Akaashi (Blazing Beach)\n\n**20 Feb 2026 – 5 Mar 2026** · SP · It's Sakura Time\n› Ryunosuke Tanaka (Sakura)\n\n**27 Feb 2026 – 12 Mar 2026** · SP · Blazing Hot Summer Battle\n› Takanobu Aone (Blazing Beach)\n\n**27 Feb 2026 – 12 Mar 2026** · UR Select · Ultra Select Recruit\n› Tobio Kageyama, Toru Oikawa, Tetsuro Kuroo, Wakatoshi Ushijima, Kotaro Bokuto, Korai Hoshiumi, Sachiro Hirugami, Atsumu Miya, Osamu Miya, Kiyoomi Sakusa, Motoya Komori, Takeru Nakashima",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2026-03",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners March 2026",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**6 Mar 2026 – 19 Mar 2026** · SP · It's Sakura Time\n› Taketora Yamamoto (Sakura)\n\n**13 Mar 2026 – 26 Mar 2026** · SP · Fireworks Night\n› Kei Tsukishima (Fireworks Festival)\n\n**20 Mar 2026 – 2 Apr 2026** · SP · \n› Shoyo Hinata (Jazz)\n\n**27 Mar 2026 – 9 Apr 2026** · SP · Fireworks Night\n› Tetsuro Kuroo (Fireworks Festival)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2026-04",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners April 2026",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**3 Apr 2026 – 16 Apr 2026** · SP · \n› Tobio Kageyama (Jazz)\n\n**10 Apr 2026 – 23 Apr 2026** · SP · Sports Festival, Shining with Sweat!\n› 国見英（体育祭）\n\n**17 Apr 2026 – 30 Apr 2026** · SP · \n› Yu Nishinoya (Jazz)\n\n**24 Apr 2026 – 7 May 2026** · SP · Sports Festival, Shining with Sweat!\n› 黄金川貫至（体育祭）",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2026-05",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners May 2026",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**1 May 2026 – 14 May 2026** · SP · Leisurely Vacation\n› Takanobu Aone (After-School)\n\n**8 May 2026 – 21 May 2026** · SP · Enjoy the Fun! School Festival\n› Toru Oikawa (School Festival)\n\n**15 May 2026 – 28 May 2026** · SP · Leisurely Vacation\n› Kenji Futakuchi (After-School)\n\n**22 May 2026 – 4 Jun 2026** · SP · Enjoy the Fun! School Festival\n› Hajime Iwaizumi (School Festival)\n\n**29 May 2026 – 11 Jun 2026** · SP · Blazing Hot Summer Battle\n› Wakatoshi Ushijima (Blazing Beach)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2026-06",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners June 2026",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**5 Jun 2026 – 18 Jun 2026** · UR Select · Ultra Select Recruit\n› Tobio Kageyama, Toru Oikawa, Tetsuro Kuroo, Wakatoshi Ushijima, Kotaro Bokuto, Korai Hoshiumi, Sachiro Hirugami, Atsumu Miya, Osamu Miya, Kiyoomi Sakusa, Motoya Komori, Takeru Nakashima\n\n**12 Jun 2026 – 25 Jun 2026** · SP · Blazing Hot Summer Battle\n› Kenjiro Shirabu (Blazing Beach)\n\n**19 Jun 2026 – 2 Jul 2026** · SP · Blazing Hot Summer Battle\n› Takahiro Hanamaki (Blazing Beach)\n\n**26 Jun 2026 – 9 Jul 2026** · SP · Fireworks Night\n› Morisuke Yaku (Fireworks Festival)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2026-07",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners July 2026",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**3 Jul 2026 – 16 Jul 2026** · SP · Enjoy the Fun! School Festival\n› Wakatoshi Ushijima (School Festival)\n\n**10 Jul 2026 – 23 Jul 2026** · SP · Fireworks Night\n› Shinsuke Kita (Fireworks Festival)\n\n**17 Jul 2026 – 30 Jul 2026** · SP · Winter Break, Eat Your Fill!\n› Satori Tendo (Winter Break)\n\n**24 Jul 2026 – 6 Aug 2026** · SP · Fireworks Night\n› Rintaro Suna (Fireworks Festival)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2026-08",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners August 2026",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**7 Aug 2026 – 20 Aug 2026** · SP · Fireworks Night\n› Yuji Terushima (Fireworks Festival)\n\n**14 Aug 2026 – 27 Aug 2026** · SP · Leisurely Vacation\n› Takanobu Aone (After-School)\n\n**21 Aug 2026 – 3 Sept 2026** · SP · はためく！学校旗\n› Tetsuro Kuroo (School Flag)\n\n**28 Aug 2026 – 10 Sept 2026** · SP · Leisurely Vacation\n› Kenji Futakuchi (After-School)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2026-09",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners September 2026",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**4 Sept 2026 – 17 Sept 2026** · SP · はためく！学校旗\n› Daichi Sawamura (School Flag)\n\n**11 Sept 2026 – 24 Sept 2026** · SP · Blazing Hot Summer Battle\n› Wakatoshi Ushijima (Blazing Beach)\n\n**18 Sept 2026 – 1 Oct 2026** · SP · Enjoy the Fun! School Festival\n› Kotaro Bokuto (School Festival)\n\n**25 Sept 2026 – 22 Oct 2026** · UR · テクニックで空中戦を制す\n› Tobio Kageyama, Toru Oikawa, Tetsuro Kuroo, Wakatoshi Ushijima, Kotaro Bokuto, Korai Hoshiumi, Sachiro Hirugami, Atsumu Miya, Osamu Miya, Kiyoomi Sakusa, Motoya Komori, Takeru Nakashima",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2026-10",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners October 2026",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**2 Oct 2026 – 15 Oct 2026** · SP · Enjoy the Fun! School Festival\n› Akinori Konoha (School Festival)\n\n**9 Oct 2026 – 22 Oct 2026** · SP · Fireworks Night\n› Morisuke Yaku (Fireworks Festival)\n\n**16 Oct 2026 – 29 Oct 2026** · SP · Enjoy the Fun! School Festival\n› Haruki Komi (School Festival)\n\n**23 Oct 2026 – 5 Nov 2026** · SP · Fireworks Night\n› Shinsuke Kita (Fireworks Festival)\n\n**30 Oct 2026 – 12 Nov 2026** · SP · トリックオアトリート！ハロウィン\n› Kei Tsukishima (Halloween)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2026-11",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners November 2026",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**6 Nov 2026 – 19 Nov 2026** · SP · Fireworks Night\n› Rintaro Suna (Fireworks Festival)\n\n**13 Nov 2026 – 26 Nov 2026** · SP · トリックオアトリート！ハロウィン\n› Tadashi Yamaguchi (Halloween)\n\n**20 Nov 2026 – 3 Dec 2026** · SP · Fireworks Night\n› Yuji Terushima (Fireworks Festival)\n\n**20 Nov 2026 – 20 Nov 2026** · UR Select · Ultra Select Recruit\n› Tobio Kageyama, Toru Oikawa, Tetsuro Kuroo, Wakatoshi Ushijima, Kotaro Bokuto, Korai Hoshiumi, Sachiro Hirugami, Atsumu Miya, Osamu Miya, Kiyoomi Sakusa, Motoya Komori, Takeru Nakashima\n\n**27 Nov 2026 – 10 Dec 2026** · SP · 食欲全開！冬休み\n› Kiyoomi Sakusa (Winter Break)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ban-jp-2026-12",
+    "embeds": [
+     {
+      "title": "📜 Look back · 🇯🇵 Japan banners December 2026",
+      "color": 15680580,
+      "url": "https://fly-high-hub.pages.dev/wiki/banners/",
+      "description": "**11 Dec 2026 – 24 Dec 2026** · SP · 食欲全開！冬休み\n› Motoya Komori (Winter Break)",
+      "footer": {
+       "text": "Fly High Hub · look back · release plan"
+      }
+     }
+    ]
+   }
+  ],
+  "hub-updates": [
+   {
+    "key": "news-2026-12-10-0",
+    "embeds": [
+     {
+      "title": "📜 Look back · New on the Hub (10 Dec 2026)",
+      "color": 2278750,
+      "description": "• Much faster: CC Simulator 12.3 → 7.3 MB, wiki start 3 MB lighter\n\n🔗 https://fly-high-hub.pages.dev",
+      "footer": {
+       "text": "Fly High Hub · look back"
+      }
+     }
+    ],
+    "match": "Much faster: CC Simulator 12.3 → 7.3 MB, wiki start 3 MB lighter"
+   },
+   {
+    "key": "news-2026-12-11-1",
+    "embeds": [
+     {
+      "title": "📜 Look back · New on the Hub (11 Dec 2026)",
+      "color": 2278750,
+      "description": "• CC best teams searched again for 4.63.293, Peak meta recalculated\n\n🔗 https://fly-high-hub.pages.dev",
+      "footer": {
+       "text": "Fly High Hub · look back"
+      }
+     }
+    ],
+    "match": "CC best teams searched again for 4.63.293, Peak meta recalculated"
+   },
+   {
+    "key": "news-2026-12-12-2",
+    "embeds": [
+     {
+      "title": "📜 Look back · New on the Hub (12 Dec 2026)",
+      "color": 2278750,
+      "description": "• Events with real in-game images, Match Guess with pairings and odds\n\n🔗 https://fly-high-hub.pages.dev",
+      "footer": {
+       "text": "Fly High Hub · look back"
+      }
+     }
+    ],
+    "match": "Events with real in-game images, Match Guess with pairings and odds"
+   },
+   {
+    "key": "news-2026-12-12-3",
+    "embeds": [
+     {
+      "title": "📜 Look back · New on the Hub (12 Dec 2026)",
+      "color": 2278750,
+      "description": "• “Download team” button in the Team Builder and the CC Simulator\n\n🔗 https://fly-high-hub.pages.dev",
+      "footer": {
+       "text": "Fly High Hub · look back"
+      }
+     }
+    ],
+    "match": "“Download team” button in the Team Builder and the CC Simulator"
+   },
+   {
+    "key": "news-2026-12-12-4",
+    "embeds": [
+     {
+      "title": "📜 Look back · New on the Hub (12 Dec 2026)",
+      "color": 2278750,
+      "description": "• Videos with the math: best CC and Peak teams, plus a video for every upcoming SP\n\n🔗 https://fly-high-hub.pages.dev",
+      "footer": {
+       "text": "Fly High Hub · look back"
+      }
+     }
+    ],
+    "match": "Videos with the math: best CC and Peak teams, plus a video for every upcoming SP"
+   },
+   {
+    "key": "news-2026-12-13-5",
+    "embeds": [
+     {
+      "title": "📜 Look back · New on the Hub (13 Dec 2026)",
+      "color": 2278750,
+      "description": "• Easier to find your way: main page with “What do you want to do?”, countdown to banner end and reset, new and reruns side by side, grouped menu\n\n🔗 https://fly-high-hub.pages.dev",
+      "footer": {
+       "text": "Fly High Hub · look back"
+      }
+     }
+    ],
+    "match": "Easier to find your way: main page with “What do you want to do?”, countdown to banner end and reset, new and reruns side by side, grouped menu"
+   },
+   {
+    "key": "news-2026-12-13-6",
+    "embeds": [
+     {
+      "title": "📜 Look back · New on the Hub (13 Dec 2026)",
+      "color": 2278750,
+      "description": "• Pull planner in the diamond calculator (several banners, pity, tickets) and a “Quick guide” with common questions on every tool page\n\n🔗 https://fly-high-hub.pages.dev",
+      "footer": {
+       "text": "Fly High Hub · look back"
+      }
+     }
+    ],
+    "match": "Pull planner in the diamond calculator (several banners, pity, tickets) and a “Quick guide” with common questions on every tool page"
+   },
+   {
+    "key": "news-2026-12-13-7",
+    "embeds": [
+     {
+      "title": "📜 Look back · New on the Hub (13 Dec 2026)",
+      "color": 2278750,
+      "description": "• Our own Discord server “Fly High Hub”: new videos, banners and Hub news are posted there automatically, plus the HFH bot\n\n🔗 https://fly-high-hub.pages.dev",
+      "footer": {
+       "text": "Fly High Hub · look back"
+      }
+     }
+    ],
+    "match": "Our own Discord server “Fly High Hub”: new videos, banners and Hub news are posted there automatically, plus the HFH bot"
+   },
+   {
+    "key": "news-2026-12-13-8",
+    "embeds": [
+     {
+      "title": "📜 Look back · New on the Hub (13 Dec 2026)",
+      "color": 2278750,
+      "description": "• New: Team Scanner. Upload a lineup screenshot, the hub recognises the cards and the CC Simulator suggests improvements. Plus “My cards” for your own account\n\n🔗 https://fly-high-hub.pages.dev",
+      "footer": {
+       "text": "Fly High Hub · look back"
+      }
+     }
+    ],
+    "match": "New: Team Scanner. Upload a lineup screenshot, the hub recognises the cards and the CC Simulator suggests improvements. Plus “My cards” for your own account"
+   },
+   {
+    "key": "news-2026-12-13-9",
+    "embeds": [
+     {
+      "title": "📜 Look back · New on the Hub (13 Dec 2026)",
+      "color": 2278750,
+      "description": "• New page “Videos”: explainer videos on every topic (beginners, F2P, gacha math, lineup mistakes, Match Guess, Club Contest, Peak …)\n\n🔗 https://fly-high-hub.pages.dev",
+      "footer": {
+       "text": "Fly High Hub · look back"
+      }
+     }
+    ],
+    "match": "New page “Videos”: explainer videos on every topic (beginners, F2P, gacha math, lineup mistakes, Match Guess, Club Contest, Peak …)"
+   }
+  ]
+ }
+}

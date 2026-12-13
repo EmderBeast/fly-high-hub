@@ -36,7 +36,10 @@
     valsT: '2. Your players\' values', valsHint: 'Without level, memory and potentials the simulator uses standard values, so the percentages are only a guess. Set what your cards really have. What you already set up in the CC simulator is filled in.',
     valsAll: 'For everyone without values:', allMax: 'fully built', allMid: 'medium', allLow: 'little',
     lv: 'Level', rk: 'R', mem: 'Memory', mlv: 'Mem. Lv', pot: 'Potentials', memNone: '– none –', potNone: 'none', potHalf: 'half (guide sets, +6)', potGuide: 'full as in the guide (+12)', potCC: 'as in the CC simulator',
-    srcCC: 'from the CC simulator', srcUser: 'set by you', srcDef: 'standard values', benchSlot: 'Bench',
+    srcCC: 'from the CC simulator', srcUser: 'set by you', srcDef: 'standard values', srcOcr: 'read from screenshot', benchSlot: 'Bench',
+    ocrBtn: '📷 Read player pages from the game', ocrHint: 'Screenshots of the player pages (Stats, Skills, Skill Resonance, Memory, Potential), several at once. The values are filled in.',
+    ocrLoad: 'Loading text recognition (once, about 7 MB) …', ocrRead: (i, n) => `Reading picture ${i} of ${n} …`, ocrNoPlayer: 'player not found in this team (scan the lineup first)',
+    ocrNothing: 'no values on this page', ocrDone: n => `${n} picture(s) read. Please check the values.`,
     est: n => `<b>Estimate with standard values:</b> for ${n} player${n === 1 ? '' : 's'} nothing is set (counted as level 80, R6, no memory, no potentials). Suggestions about memories and potentials then come out too big; take the percentages as a rough direction only.`,
     estOk: '<b>All players have values.</b> The percentages are based on your settings.'
   };
@@ -50,7 +53,10 @@
     bulkAll: 'alle gezeigten wählen', bulkNone: 'alle gezeigten abwählen', noRes: 'Keine Karte gefunden.', scanAdd: n => `${n} Karten aus dem Screenshot hinzugefügt.`, err: 'Etwas ist schiefgelaufen: ', search: 'Name suchen …',
     noCoach: '– kein Coach –', coachFound: 'Im Bild erkannt.', coachUnsure: 'Im Bild erkannt (unsicher, bitte prüfen).', coachNone: 'Im Bild nicht gefunden, hier auswählen.',
     lv: 'Level', rk: 'R', mem: 'Memory', mlv: 'Mem.-Lv', pot: 'Potentials', memNone: '– keine –', potNone: 'keine', potHalf: 'halb (Guide-Sets, +6)', potGuide: 'voll wie im Guide (+12)', potCC: 'wie im CC-Simulator',
-    srcCC: 'aus dem CC-Simulator', srcUser: 'von dir eingestellt', srcDef: 'Standardwerte', benchSlot: 'Bank',
+    srcCC: 'aus dem CC-Simulator', srcUser: 'von dir eingestellt', srcDef: 'Standardwerte', srcOcr: 'aus dem Screenshot gelesen', benchSlot: 'Bank',
+    ocrBtn: '📷 Detailseiten aus dem Spiel lesen', ocrHint: 'Screenshots der Spieler-Seiten (Stats, Skills, Skill Resonance, Memory, Potential), mehrere auf einmal. Die Werte werden eingetragen.',
+    ocrLoad: 'Texterkennung wird geladen (einmalig, ca. 7 MB) …', ocrRead: (i, n) => `Bild ${i} von ${n} wird gelesen …`, ocrNoPlayer: 'Spieler nicht in diesem Team gefunden (zuerst die Aufstellung scannen)',
+    ocrNothing: 'keine Werte auf dieser Seite', ocrDone: n => `${n} Bild(er) gelesen. Bitte die Werte kurz prüfen.`,
     est: n => `<b>Schätzung mit Standardwerten:</b> Für ${n} Spieler fehlen Angaben (gerechnet mit Level 80, R6, ohne Memory, ohne Potentials). Vorschläge zu Memories und Potentials fallen dadurch zu groß aus, nimm die Prozente nur als grobe Richtung.`,
     estOk: '<b>Alle Spieler haben Werte.</b> Die Prozente beruhen auf deinen Angaben.'
   };
@@ -245,13 +251,13 @@
     $('#vals').innerHTML = ids.map(id => {
       const c = S.byId[id], v = S.vals[id]; if (!c || !v) return '';
       const ml = mems.filter(m => m.p === c.pos).sort((a, b) => RO.indexOf(a.r) - RO.indexOf(b.r) || a.id - b.id);
-      const src = v.src === 'cc' ? tx('srcCC') : v.src === 'user' ? tx('srcUser') : tx('srcDef');
+      const src = v.src === 'cc' ? tx('srcCC') : v.src === 'user' ? tx('srcUser') : v.src === 'ocr' ? tx('srcOcr') : tx('srcDef');
       const slot = r.slots.find(s => s.id === id), where = slot ? tx('pos')(slot.pos) : tx('benchSlot');
       return `<div class="vr src-${v.src}" data-v="${id}">
         <img src="${imgUrl(id)}" alt="">
         <span class="vn"><b>${esc(nice(c.name))}</b><small>${esc(where)} · ${c.rarity} · ${esc(c.pos)} · ${esc(src)}</small></span>
         <label>${esc(tx('lv'))}<input type="number" min="1" max="80" step="1" data-k="lv" value="${v.lv}"></label>
-        <label>${esc(tx('rk'))}<select data-k="R">${(/^(R|N)$/.test(c.rarity) ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5, 6]).map(n => `<option value="${n}"${n === Math.min(v.R, /^(R|N)$/.test(c.rarity) ? 3 : 6) ? ' selected' : ''}>R${n}</option>`).join('')}</select></label>
+        <label>${esc(tx('rk'))}${v.sk ? ` <small title="Skills">(${['S1', 'S2', 'S3', 'S4'].map(k => v.sk[k]).join('/')})</small>` : ''}<select data-k="R">${(/^(R|N)$/.test(c.rarity) ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5, 6]).map(n => `<option value="${n}"${n === Math.min(v.R, /^(R|N)$/.test(c.rarity) ? 3 : 6) ? ' selected' : ''}>R${n}</option>`).join('')}</select></label>
         <label class="m">${esc(tx('mem'))}<select data-k="mem"><option value="0">${esc(tx('memNone'))}</option>${ml.map(m => `<option value="${m.id}"${m.id === v.mem ? ' selected' : ''}>${esc(m.r + ' · ' + m.n)}</option>`).join('')}</select></label>
         <label>${esc(tx('mlv'))}<select data-k="mlv"${v.mem ? '' : ' disabled'}>${[1, 2, 3, 4, 5].map(n => `<option value="${n}"${n === v.mlv ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
         <label class="p">${esc(tx('pot'))}<select data-k="pot">${(v.pot === 'cc' ? ['cc'] : []).concat(['none', 'half', 'guide']).map(k => `<option value="${k}"${k === v.pot ? ' selected' : ''}>${esc(tx(k === 'cc' ? 'potCC' : k === 'none' ? 'potNone' : k === 'half' ? 'potHalf' : 'potGuide'))}</option>`).join('')}</select></label>
@@ -267,10 +273,42 @@
     const row = e.target.closest('[data-v]'), k = e.target.dataset.k; if (!row || !k) return;
     const v = S.vals[+row.dataset.v]; if (!v) return;
     let val = e.target.value; if (k !== 'pot') val = +val; if (k === 'lv') val = Math.max(1, Math.min(80, val || 80));
-    v[k] = val; v.src = 'user';
+    v[k] = val; v.src = 'user'; if (k === 'R') v.sk = null;
     row.className = 'vr src-user'; const ml = row.querySelector('[data-k="mlv"]'); if (ml) ml.disabled = !v.mem;
     row.querySelector('.vn small').textContent = row.querySelector('.vn small').textContent.replace(/[^·]*$/, ' ' + tx('srcUser'));
     renderEst();
+  });
+  // ---------------------------------------------------------------- Detailseiten aus dem Spiel (Texterkennung, ocr.js)
+  const RES_NEED = r => /^(R|N)$/.test(r) ? [5, 7, 9] : [4, 6, 8, 10, 12, 14];   // wie RES_RULES im CC-Simulator
+  const rOfSum = (rar, n) => RES_NEED(rar).filter(t => n >= t).length;
+  $('#ocrBtn').addEventListener('click', () => $('#ocrFile').click());
+  $('#ocrFile').addEventListener('change', async () => {
+    const files = [...($('#ocrFile').files || [])]; $('#ocrFile').value = ''; if (!files.length || !S.res) return;
+    const log = $('#ocrLog'); log.hidden = false; log.innerHTML = '';
+    const add = (t, bad) => { const li = document.createElement('li'); li.textContent = t; if (bad) li.className = 'bad'; log.appendChild(li); return li; };
+    const st = add(tx('ocrLoad'));
+    try { await HFHOcr.ready(); } catch (e) { st.textContent = String(e.message || e); st.className = 'bad'; return; }
+    const cards = teamIds().map(id => S.byId[id]).filter(Boolean), mems = (S.extra && S.extra.mems) || [];
+    let last = null, n = 0;
+    for (let i = 0; i < files.length; i++) {
+      st.textContent = tx('ocrRead')(i + 1, files.length);
+      try {
+        const url = URL.createObjectURL(files[i]), im = await loadImg(url); URL.revokeObjectURL(url);
+        const r = await HFHOcr.read(im, {cards, mems});
+        const id = r.id || last, c = id && S.byId[id];
+        if (!c) { add(`${files[i].name}: ${tx('ocrNoPlayer')}${r.name ? ' („' + r.name + '“)' : ''}`, true); continue; }
+        last = id; prefill(); const v = S.vals[id], f = r.f || {}, got = [];
+        if (f.lv) { v.lv = f.lv; got.push('Lv ' + f.lv); }
+        if (f.skills && f.skills.length === 4) { const sk = {}; f.skills.forEach(([a], j) => { sk['S' + (j + 1)] = a; }); v.sk = sk; v.R = rOfSum(c.rarity, f.skills.reduce((x, [a]) => x + a, 0)); got.push('Skills ' + f.skills.map(x => x[0]).join('/') + ' → R' + v.R); }
+        else if (f.skillSum != null) { v.R = rOfSum(c.rarity, f.skillSum); v.sk = null; got.push((lang() === 'de' ? 'Skillstufe gesamt ' : 'total skill level ') + f.skillSum + ' → R' + v.R); }
+        if (f.mem !== undefined) { v.mem = f.mem || 0; if (f.mlv) v.mlv = f.mlv; const m = mems.find(x => x.id === f.mem); got.push('Memory ' + (f.mem ? (m ? m.n : f.mem) + (f.mlv ? ' Lv ' + f.mlv : '') : '–')); }
+        if (f.pot) { v.pot = f.pot; got.push('Potentials ' + (f.pot === 'none' ? '–' : (f.sets || []).join(', ') || f.pot)); }
+        if (got.length) { v.src = 'ocr'; n++; add(`${nice(c.name)}: ${got.join(' · ')}`); }
+        else add(`${nice(c.name)}: ${tx('ocrNothing')}`, !/bond|manage/.test(r.kind || ''));
+      } catch (e) { add(files[i].name + ': ' + (e.message || e), true); }
+    }
+    st.textContent = tx('ocrDone')(n);
+    renderVals();
   });
   $$('[data-all]').forEach(b => b.addEventListener('click', () => {
     const p = PRE[b.dataset.all]; teamIds().forEach(id => { const v = S.vals[id]; if (v && v.src === 'def') Object.assign(v, p, {src: 'user'}); }); renderVals();
@@ -305,7 +343,7 @@
     const slots = {}; let libero = null;
     r.slots.forEach(s => { if (s.pos === 'L') libero = s.id || null; else slots[s.pos] = s.id || null; });
     const d = new Date(), z = n => String(n).padStart(2, '0');
-    const ids = teamIds(), vals = {}; ids.forEach(id => { const v = S.vals[id]; if (v) vals[id] = {lv: v.lv, R: v.R, mem: v.mem || null, mlv: v.mlv, pot: v.pot, src: v.src}; });
+    const ids = teamIds(), vals = {}; ids.forEach(id => { const v = S.vals[id]; if (v) vals[id] = {lv: v.lv, R: v.R, sk: v.sk || null, mem: v.mem || null, mlv: v.mlv, pot: v.pot, src: v.src}; });
     const est = ids.filter(id => S.vals[id] && S.vals[id].src === 'def').length, bench = r.bench.map(b => b.id).filter(id => id && !Object.values(slots).includes(id) && id !== libero).slice(0, 6);
     ls.set('hfh:scan:handoff', {v: 2, t: Date.now(), name: 'Scan ' + z(d.getHours()) + ':' + z(d.getMinutes()), run: $('#optRun').checked, est, team: {slots, libero, bench, coach: r.coachId || null}, vals});
     if ($('#optOwn').checked) { r.slots.forEach(s => { if (s.id) S.own.add(s.id); }); bench.forEach(id => S.own.add(id)); saveOwn(); }

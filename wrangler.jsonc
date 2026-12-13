@@ -4,5 +4,7 @@
   "assets": {
     "directory": "./",
     "not_found_handling": "404-page"
-  }
+  },
+  // PR-Vorschauen (Workers Builds führt auf Nicht-main-Branches "wrangler preview" aus; ohne diesen Block schlägt der Check fehl)
+  "previews": {}
 }

@@ -20,5 +20,16 @@ Nach jedem neuen CC-Stand einmal `python3 tools/cc-schlank.py` laufen lassen: ho
 - Wissen neu bauen, wenn sich das Bot-Wissen ändert: `node tools/chat-wissen.cjs "D:\2nd Brain\hfh-discord-bot"` → schreibt `chat-api/daten.js` und `chat-api/prompt.js`, dann committen.
 - Geheimnis und Einstellungen nur in Cloudflare (Pages → Settings → Variables and Secrets): `ANTHROPIC_API_KEY` (geheim), optional `CHAT_PER_VISITOR` (15), `CHAT_PER_DAY` (300), `CHAT_MODEL`, `CHAT_EFFORT`, `CHAT_OFF=1` zum Abschalten. KV-Bindung `CHAT_KV` (Namespace `hub-chat`) für die Tageszähler. Neue Variablen wirken erst ab dem nächsten Deploy.
 
+## Konten (Login per Discord, 13.12.2026)
+- Knopf „Log in“ oben öffnet `#account`. Nach dem Login laufen alle Hub-Daten aus dem localStorage (Schlüssel `hfh…`, `peak.…`, `pk-pts-…`) über die Pages Function `functions/api/acct/[[path]].js` in eine D1-Datenbank und auf alle Geräte. Browser-Teil: `hub/account.js` + `hub/account.css`.
+- Ohne die Einstellungen in Cloudflare (`ACCOUNTS_DB`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`) bleibt der Knopf unsichtbar und alles läuft wie bisher.
+- Einrichtung Schritt für Schritt, Regeln beim Zusammenführen und lokaler Test: `tools/acct/README.md`.
+- Neue App-Daten laufen automatisch mit, wenn ihr localStorage-Schlüssel mit `hfh`, `peak.` oder `pk-pts-` anfängt. Gerätezustände, die nicht mitlaufen sollen, in `EXCL` in `hub/account.js` eintragen.
+
 ## Automatischer Seitentest
 Bei jedem Push auf `main` und bei jedem PR öffnet die GitHub Action „Hub smoke test“ (`.github/workflows/smoke.yml`) alle Unterseiten aus `PAGES` in `index.html` (39 Stück) mit [Playwright](https://github.com/microsoft/playwright) und schlägt fehl, wenn auf einer Seite ein JavaScript-Fehler kommt (auch in Wiki/CC/Peak-Rahmen). Lokal: `node tools/smoke/smoke.cjs` (braucht `playwright`; `ONLY=wiki,cc` nur bestimmte Tabs, `WAIT=ms` Wartezeit je Seite). Neue Menüpunkte in `PAGES` werden automatisch mitgetestet.
+
+### Menüleiste oben und Anpassen (13.12.2026)
+- PC/Tablet: obere Leiste `nav#bar` mit Start, Bereichen (Aufklapp-Menü je Bereich) und angehefteten Seiten; links nur die Seiten des aktuellen Bereichs. Handy unverändert (Schublade + Leiste unten).
+- `hub/theme.css` = gemeinsamer Look, wird in jede App im Rahmen geladen. Die Hülle setzt am `<html>` jeder App `data-hub-app/theme/acc/size`; alle Apps nutzen dieselben Variablen (`--accent`, `--surface` …).
+- ⚙️ Anpassen speichert in localStorage `hfh:ui` (theme hall|plain|light, acc, size s|m|l, menu top|both|side, hide = ausgeblendete Seiten, pins = angeheftete Seiten). Ausgeblendetes gilt nur ohne Profi-Ansicht (`hfh:pro`), Adressen bleiben erreichbar. Vorauswahl: Bereich „Für Profis“ aus.

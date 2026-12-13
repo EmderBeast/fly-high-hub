@@ -15,7 +15,7 @@ def btxt(i): b=B[str(i)]; return {'de':fill(b['de'],b['v']),'en':fill(b['en'],b[
 pools={}
 for s in range(1,9):
   pools[s]=[int(k) for k,b in B.items() if int(k)<=50 and (s in b['sg'] if isinstance(b['sg'],list) else b['sg']==s)]
-used=set(i for p in pools.values() for i in p)|{136,105,106,5,107,207}
+used=set(i for p in pools.values() for i in p)|{136,105,106,5,107,207,1,202}
 mood={}
 for r in X['mood']:
   mood.setdefault(r['Rare'],[0,0,0])[r['Mood']-1]+=r['Weight']
@@ -32,6 +32,9 @@ out={'made':'2026-12-10','pairs':[[a,b,pct.get((a,b))] for a,b in lineup],
      'b':{'lu':[1201,1204,1202,1216,1203,1212,1207],'mood':[1,0,0,0,1,0,0],'buff':5,'spec':'Power'}},
   '2026-12-12':{'pair':PIDX[(5,7)],'p':63,'res':[5,4],
      'a':{'lu':[1610,1608,1605,1601,1604,1612,1614],'mood':[0,0,0,0,0,0,0],'buff':107,'spec':'Power'},
-     'b':{'lu':[2201,2202,2207,2204,2205,2203,2211],'mood':[0,-1,1,0,0,-1,0],'buff':207,'spec':'Power'}}}}
+     'b':{'lu':[2201,2202,2207,2204,2205,2203,2211],'mood':[0,-1,1,0,0,-1,0],'buff':207,'spec':'Power'}},
+  '2026-12-13':{'pair':PIDX[(4,8)],'p':23,'sup':[12.23,87.77],
+     'a':{'lu':[1512,1507,1503,1506,1501,1527,1513],'mood':[1,0,1,0,0,0,0],'buff':1,'spec':'Block'},
+     'b':{'lu':[2707,2713,2710,2711,2714,2702,2715],'mood':[0,0,0,-1,0,0,-1],'buff':202,'spec':'Quick'}}}}
 s='/* Match Guess (Global Runde 6, 09.-23.12.2026): Aufstellungen (monsterteam), Laune (matchguessmood), Buffs (matchguessbuff) aus den Spieltabellen,\n   Gewinnchancen aus dem Peak-PvP (Lv 80, Skills Stufe 1, je 3000 Matches), Tagesdaten von Screenshots aus dem Spiel. Erzeugt mit tools/mkmg.py */\nwindow.HFH_MG='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n'
 open(sys.argv[1],'w').write(s); print(len(s), out['pairs'], pools[6], mood)
