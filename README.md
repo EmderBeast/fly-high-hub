@@ -22,3 +22,8 @@ Nach jedem neuen CC-Stand einmal `python3 tools/cc-schlank.py` laufen lassen: ho
 
 ## Automatischer Seitentest
 Bei jedem Push auf `main` und bei jedem PR öffnet die GitHub Action „Hub smoke test“ (`.github/workflows/smoke.yml`) alle Unterseiten aus `PAGES` in `index.html` (39 Stück) mit [Playwright](https://github.com/microsoft/playwright) und schlägt fehl, wenn auf einer Seite ein JavaScript-Fehler kommt (auch in Wiki/CC/Peak-Rahmen). Lokal: `node tools/smoke/smoke.cjs` (braucht `playwright`; `ONLY=wiki,cc` nur bestimmte Tabs, `WAIT=ms` Wartezeit je Seite). Neue Menüpunkte in `PAGES` werden automatisch mitgetestet.
+
+### Menüleiste oben und Anpassen (13.12.2026)
+- PC/Tablet: obere Leiste `nav#bar` mit Start, Bereichen (Aufklapp-Menü je Bereich) und angehefteten Seiten; links nur die Seiten des aktuellen Bereichs. Handy unverändert (Schublade + Leiste unten).
+- `hub/theme.css` = gemeinsamer Look, wird in jede App im Rahmen geladen. Die Hülle setzt am `<html>` jeder App `data-hub-app/theme/acc/size`; alle Apps nutzen dieselben Variablen (`--accent`, `--surface` …).
+- ⚙️ Anpassen speichert in localStorage `hfh:ui` (theme hall|plain|light, acc, size s|m|l, menu top|both|side, hide = ausgeblendete Seiten, pins = angeheftete Seiten). Ausgeblendetes gilt nur ohne Profi-Ansicht (`hfh:pro`), Adressen bleiben erreichbar. Vorauswahl: Bereich „Für Profis“ aus.

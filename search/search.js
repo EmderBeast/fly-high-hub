@@ -1,6 +1,6 @@
 /* Fly High Hub – global search (command palette). Vanilla JS, no dependencies.
    Index: search/index.json (built by tools/search/build-index.cjs), fetched lazily on first open.
-   API: window.HFHSearch = { open(q?), close(), addPages(list), onPick(cb), setLang(l) }  – see search/README.md */
+   API: window.HFHSearch = { open(q?), close(), addPages(list), setPageFilter(fn), onPick(cb), setLang(l) }  – see search/README.md */
 (function () {
   "use strict";
   if (window.HFHSearch) return;
@@ -92,6 +92,8 @@
   // ---------- data
   let DATA = null, loading = null, failed = false;
   let PAGES = [];
+  let pageOk = () => true;   // Hülle: im Einsteiger-Modus ausgeblendete Seiten nicht vorschlagen
+  const shownPages = () => PAGES.filter((e) => pageOk(e.h));
   function load() {
     if (DATA || loading) return loading;
     failed = false;
@@ -113,7 +115,7 @@
         if (s > 0) res.push({ e, s: s + (isPage ? 0.001 : 0) }); // pages first on equal score
       }
     };
-    run(PAGES, true);
+    run(shownPages(), true);
     if (DATA) run(DATA, false);
     // group by kind
     const groups = {};
@@ -188,7 +190,7 @@
     const q = input.value, t = T();
     let groups;
     if (!norm(q)) {
-      groups = PAGES.length ? [{ k: "page", items: PAGES.slice(), total: PAGES.length, all: true }] : [];
+      { const P = shownPages(); groups = P.length ? [{ k: "page", items: P, total: P.length, all: true }] : []; }
       status.textContent = t.hint;
     } else {
       groups = search(q);
@@ -281,6 +283,7 @@
       });
       if (isOpen) render();
     },
+    setPageFilter(fn) { pageOk = typeof fn === "function" ? fn : () => true; if (isOpen) render(); },
     onPick(cb) { pickCb = typeof cb === "function" ? cb : null; },
     setLang(l) {
       lang = l === "de" ? "de" : "en";
