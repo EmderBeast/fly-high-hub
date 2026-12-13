@@ -616,9 +616,11 @@ window.HFH_JPCHG.params = {
     if (!REL) return "";
     const h = hm(), t = w(), f = firstGl(), tn = +now;
     const dayBox = (ms) => { const d = new Date(ms); return `<span class="wu-d"><b>${d.getDate()}</b><small>${d.toLocaleDateString(LOC(), { month: "short" }).replace(".", "")}</small></span>`; };
-    const inD = (ms) => h.inD(Math.ceil((ms - tn) / 864e5 - 0.01));
+    // Kalendertage in der Zeitzone des Besuchers (passt zum Datum links und zum Countdown oben)
+    const day0 = (x) => { const d = new Date(x); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+    const inD = (ms) => h.inD(Math.round((day0(ms) - day0(tn)) / 864e5));
     const nw = soonList().slice(0, 5).map((c) => { const g = glDate(c), ms = glT(g.slice(0, 10)), est = !c.gl;
-      return `<div class="wu-row">${dayBox(ms)}${relHead(c)}<span class="wu-r"><span class="wn-tag">${est ? "≈ " : ""}${c.r || "SP"}</span><small>${inD(ms)}</small></span></div>`; }).join("");
+      return `<div class="wu-row">${dayBox(ms)}${relHead(c)}<span class="wu-r"><span class="wn-tag">${c.r || "SP"}</span><small>${est ? `<i class="wk-est" title="${esc(t.est)}">≈ ${inD(ms)}</i>` : inD(ms)}</small></span></div>`; }).join("");
     const rr = REL.gl.filter((b) => glT(b.s) > tn && b.c.some((id) => f[id] < glT(b.s))).sort((a, b) => a.s < b.s ? -1 : 1).slice(0, 5).map((b) => { const ms = glT(b.s), id = b.c.find((x) => f[x] < ms), c = RELC[id] || { id };
       return `<div class="wu-row">${dayBox(ms)}${relHead(c)}<span class="wu-r"><span class="wn-tag rr">${h.rr}</span><small>${inD(ms)}</small></span></div>`; }).join("");
     const rt = new Date(+nextReset(now)).toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" });
