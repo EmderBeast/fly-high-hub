@@ -1,0 +1,470 @@
+{
+ "id": "peak-tier-4.63.293",
+ "title": "Peak meta tier list",
+ "poster": 40,
+ "scenes": [
+  {
+   "say": "The Peak Challenge tier list, for attack and for defense, on Global and in Japan. Not a gut feeling: every character was measured in the best meta teams.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Peak tier list",
+      "attack + defense"
+     ],
+     "size": 112,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Engine 4.63.293 · 11.12.2026",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "Measured",
+     "text": "Every card on every slot",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "How we measured it: we took the best attack and defense teams of Global and Japan. Then every character was put on every slot of his position, as a starter, a sub or the libero, and played forty matches against each of the top five teams of the other side. The value is how many percentage points of win rate he adds compared with the best normal or rare card on that slot. 20 points or more is S tier, 12 or more is A.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The math"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Teams",
+     "text": "Best attacks + defenses of Global and Japan",
+     "atF": 0.08
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Each card",
+     "text": "Every slot of his position · 40 matches vs each top-5 team",
+     "color": "p",
+     "atF": 0.25
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 510,
+     "head": "Value",
+     "text": "Win rate points above the best N/R card",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 640,
+     "head": "Tiers",
+     "text": "S ≥ 20 · A ≥ 12 · B ≥ 6 · C ≥ 3",
+     "color": "g",
+     "atF": 0.85
+    }
+   ]
+  },
+  {
+   "say": "Global, attack. S tier: Hoshiumi from Winter Sports, plus 54, Hinata from Sakura, plus 52, Kenma from Term-End, plus 40, Nakashima, plus 32, Hirugami from Winter Sports, plus 32 and Ginjima from Cleanup, plus 25, and 4 more. A tier: Yamamoto from Sakura, Hoshiumi, Lev from Term-End, Sakusa and Tsukishima from Fireworks Festival and 10 more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "S · +54 pts",
+     "text": "Hoshiumi WS",
+     "color": "g",
+     "atF": 0.07017543859649122
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 370,
+     "head": "S · +52 pts",
+     "text": "Hinata Sakura",
+     "color": "g",
+     "atF": 0.18128654970760233
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 500,
+     "head": "S · +40 pts",
+     "text": "Kenma TE",
+     "color": "g",
+     "atF": 0.26608187134502925
+    },
+    {
+     "kind": "chip",
+     "x": 760,
+     "y": 240,
+     "head": "S · +32 pts",
+     "text": "Nakashima",
+     "color": "g",
+     "atF": 0.3538011695906433
+    },
+    {
+     "kind": "chip",
+     "x": 760,
+     "y": 370,
+     "head": "S · +32 pts",
+     "text": "Hirugami WS",
+     "color": "g",
+     "atF": 0.41228070175438597
+    },
+    {
+     "kind": "chip",
+     "x": 760,
+     "y": 500,
+     "head": "S · +25 pts",
+     "text": "Ginjima Cleanup",
+     "color": "g",
+     "atF": 0.5321637426900585
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 680,
+     "w": 1100,
+     "head": "A tier (15)",
+     "text": "Yamamoto Sakura +20 · Hoshiumi +17 · Lev TE +17 · Sakusa +17 · Tsukishima FF +16",
+     "color": "b",
+     "atF": 0.6578947368421053
+    },
+    {
+     "kind": "card",
+     "x": 1420,
+     "y": 200,
+     "id": 5701,
+     "name": "HOSHIUMI",
+     "sub": "#1 ATTACK",
+     "rot": 3,
+     "at": 0.4
+    }
+   ]
+  },
+  {
+   "say": "Global, defense. S tier: Nakashima, plus 39, Hoshiumi from Winter Sports, plus 38, Kenma from Term-End, plus 29, Kuroo from Fireworks Festival, plus 29, Hirugami from Winter Sports, plus 26 and Nishinoya from Jazz, plus 25, and 1 more. A tier: Hinata from Sakura, Kenma, Lev from Term-End, Hirugami and Yamamoto from Sakura and 3 more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · defense"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "S · +39 pts",
+     "text": "Nakashima",
+     "color": "g",
+     "atF": 0.07462686567164178
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 370,
+     "head": "S · +38 pts",
+     "text": "Hoshiumi WS",
+     "color": "g",
+     "atF": 0.13432835820895522
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 500,
+     "head": "S · +29 pts",
+     "text": "Kenma TE",
+     "color": "g",
+     "atF": 0.24776119402985075
+    },
+    {
+     "kind": "chip",
+     "x": 760,
+     "y": 240,
+     "head": "S · +29 pts",
+     "text": "Kuroo FF",
+     "color": "g",
+     "atF": 0.3373134328358209
+    },
+    {
+     "kind": "chip",
+     "x": 760,
+     "y": 370,
+     "head": "S · +26 pts",
+     "text": "Hirugami WS",
+     "color": "g",
+     "atF": 0.45671641791044776
+    },
+    {
+     "kind": "chip",
+     "x": 760,
+     "y": 500,
+     "head": "S · +25 pts",
+     "text": "Nishinoya Jazz",
+     "color": "g",
+     "atF": 0.5791044776119403
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 680,
+     "w": 1100,
+     "head": "A tier (8)",
+     "text": "Hinata Sakura +18 · Kenma +17 · Lev TE +16 · Hirugami +16 · Yamamoto Sakura +14",
+     "color": "b",
+     "atF": 0.7044776119402985
+    },
+    {
+     "kind": "card",
+     "x": 1420,
+     "y": 200,
+     "id": 2301,
+     "name": "NAKASHIMA",
+     "sub": "#1 DEFENSE",
+     "rot": 3,
+     "at": 0.4
+    }
+   ]
+  },
+  {
+   "say": "Japan, attack. S tier: Hoshiumi from Winter Sports, plus 54, Hinata from Sakura, plus 52, Kenma from Term-End, plus 40, Nakashima, plus 32, Hirugami from Winter Sports, plus 32 and Ginjima from Cleanup, plus 25, and 6 more. A tier: Yamamoto from Sakura, Hoshiumi, Lev from Term-End, Sakusa and Tsukishima from Fireworks Festival and 11 more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "S · +54 pts",
+     "text": "Hoshiumi WS",
+     "color": "g",
+     "atF": 0.06744868035190615
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 370,
+     "head": "S · +52 pts",
+     "text": "Hinata Sakura",
+     "color": "g",
+     "atF": 0.17888563049853373
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 500,
+     "head": "S · +40 pts",
+     "text": "Kenma TE",
+     "color": "g",
+     "atF": 0.26392961876832843
+    },
+    {
+     "kind": "chip",
+     "x": 760,
+     "y": 240,
+     "head": "S · +32 pts",
+     "text": "Nakashima",
+     "color": "g",
+     "atF": 0.3519061583577713
+    },
+    {
+     "kind": "chip",
+     "x": 760,
+     "y": 370,
+     "head": "S · +32 pts",
+     "text": "Hirugami WS",
+     "color": "g",
+     "atF": 0.41055718475073316
+    },
+    {
+     "kind": "chip",
+     "x": 760,
+     "y": 500,
+     "head": "S · +25 pts",
+     "text": "Ginjima Cleanup",
+     "color": "g",
+     "atF": 0.530791788856305
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 680,
+     "w": 1100,
+     "head": "A tier (16)",
+     "text": "Yamamoto Sakura +20 · Hoshiumi +17 · Lev TE +17 · Sakusa +17 · Tsukishima FF +16",
+     "color": "b",
+     "atF": 0.656891495601173
+    },
+    {
+     "kind": "card",
+     "x": 1420,
+     "y": 200,
+     "id": 5701,
+     "name": "HOSHIUMI",
+     "sub": "#1 ATTACK",
+     "rot": 3,
+     "at": 0.4
+    }
+   ]
+  },
+  {
+   "say": "Japan, defense. S tier: Bokuto from School Festival, plus 64, Komi from School Festival, plus 40, Nakashima, plus 39, Hoshiumi from Winter Sports, plus 38, Kenma from Term-End, plus 29 and Kuroo from Fireworks Festival, plus 29, and 3 more. A tier: Hinata from Sakura, Kenma, Lev from Term-End, Hirugami and Yamamoto from Sakura and 5 more.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · defense"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "S · +64 pts",
+     "text": "Bokuto ScF",
+     "color": "g",
+     "atF": 0.07058823529411765
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 370,
+     "head": "S · +40 pts",
+     "text": "Komi ScF",
+     "color": "g",
+     "atF": 0.18235294117647058
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 500,
+     "head": "S · +39 pts",
+     "text": "Nakashima",
+     "color": "g",
+     "atF": 0.28823529411764703
+    },
+    {
+     "kind": "chip",
+     "x": 760,
+     "y": 240,
+     "head": "S · +38 pts",
+     "text": "Hoshiumi WS",
+     "color": "g",
+     "atF": 0.34705882352941175
+    },
+    {
+     "kind": "chip",
+     "x": 760,
+     "y": 370,
+     "head": "S · +29 pts",
+     "text": "Kenma TE",
+     "color": "g",
+     "atF": 0.4588235294117647
+    },
+    {
+     "kind": "chip",
+     "x": 760,
+     "y": 500,
+     "head": "S · +29 pts",
+     "text": "Kuroo FF",
+     "color": "g",
+     "atF": 0.5558823529411765
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 680,
+     "w": 1100,
+     "head": "A tier (10)",
+     "text": "Hinata Sakura +18 · Kenma +17 · Lev TE +16 · Hirugami +16 · Yamamoto Sakura +14",
+     "color": "b",
+     "atF": 0.7088235294117647
+    },
+    {
+     "kind": "card",
+     "x": 1420,
+     "y": 200,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "#1 DEFENSE",
+     "rot": 3,
+     "at": 0.4
+    }
+   ]
+  },
+  {
+   "say": "The full list, with every tier, every slot and the teams it was measured in, is on the Peak page of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Full tier list",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/peak/tierlist",
+     "white": true,
+     "at": 1.6
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Measured in the current meta · can change",
+     "color": "r",
+     "at": 3,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "ver": "4.63.293"
+ }
+}

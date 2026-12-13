@@ -1,0 +1,332 @@
+{
+ "id": "mg-guide-2026-12-10",
+ "title": "How to win Match Guess",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "How to win Match Guess. Every day you pick the winner of one school match. It looks like a coin flip, but it is not. Here is what decides the match, and how to read it before you pick.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Match Guess",
+      "how to win"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Game tables + simulator",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "Every day",
+     "text": "Pick the winner · read 3 things first",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    },
+    {
+     "kind": "img",
+     "x": 1100,
+     "y": 280,
+     "src": "mg/s8.webp",
+     "size": 260,
+     "at": 0.3
+    },
+    {
+     "kind": "img",
+     "x": 1380,
+     "y": 320,
+     "src": "mg/vs.webp",
+     "size": 130,
+     "at": 0.6,
+     "anim": "stamp"
+    },
+    {
+     "kind": "img",
+     "x": 1520,
+     "y": 280,
+     "src": "mg/s5.webp",
+     "size": 260,
+     "at": 0.9
+    }
+   ]
+  },
+  {
+   "say": "The rules from the game tables: both schools play at level eighty, every skill at level one, no potentials and no memories. There are only fourteen pairings per round, and the result is not fixed in advance. Each school gets a mood for every player and one random buff, and you can see both under Team Info before you pick.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The rules"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Teams",
+     "text": "Level 80 · skills level 1 · no potentials, no memories",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Pairings",
+     "text": "14 per round · result not fixed",
+     "color": "p",
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 510,
+     "head": "Random",
+     "text": "Mood per player + one buff per school",
+     "color": "b",
+     "atF": 0.62
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 670,
+     "text": "Check Team Info first!",
+     "atF": 0.85
+    }
+   ]
+  },
+  {
+   "say": "Step one: the base strength. We let every pairing play thousands of matches in our simulator. Inarizaki wins about 71 percent of all its matches, far ahead. Shiratorizawa and Fukurodani follow with about 53 and 49. Johzenji is the underdog at 39 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Base strength"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "#1 · Quick",
+     "text": "Inarizaki · 71 %",
+     "color": "g",
+     "atF": 0.3700787401574803
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "#2 · Power",
+     "text": "Shiratorizawa · 53 %",
+     "color": "",
+     "atF": 0.6181102362204725
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "#3 · Power",
+     "text": "Fukurodani · 49 %",
+     "color": "",
+     "atF": 0.6889763779527559
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "#4 · Receive",
+     "text": "Nekoma · 49 %",
+     "color": "",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "#5 · Quick",
+     "text": "Karasuno · 48 %",
+     "color": "",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "#6 · Power",
+     "text": "Aoba Johsai · 45 %",
+     "color": "",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "#7 · Block",
+     "text": "Date Kogyo · 45 %",
+     "color": "",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 690,
+     "head": "#8 · Power",
+     "text": "Johzenji · 39 %",
+     "color": "r",
+     "atF": 0.8464566929133859
+    }
+   ]
+  },
+  {
+   "say": "Step two: the specialty counter. Each school has a specialty, like Power or Quick. If one school's specialty counters the other one, the game shows it in Team Info, and in our tests it gives about twenty percent extra. Against an even pairing, that alone can decide the pick.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Specialty counter"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "head": "Counter",
+     "text": "Power > Receive > Quick > Block > Power",
+     "color": "g",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 400,
+     "head": "Worth",
+     "text": "≈ +20 % in the simulator",
+     "color": "p",
+     "atF": 0.55
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 560,
+     "text": "Even pairing? Pick the counter",
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Step three: mood and buff. A happy face raises a player's stats, a sad face lowers them. Count the faces on both sides, and read the buff: some only work when the school counters the other one, some work every round. When the base chances are close, mood and buff tip it.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "3 · Mood + buff"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "head": "Mood",
+     "text": "Happy face = stronger · sad face = weaker",
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 400,
+     "head": "Buff",
+     "text": "Some need the counter · some work every round",
+     "color": "b",
+     "atF": 0.45
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 560,
+     "text": "Close match? Count the faces",
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Does it work? So far this round we checked 3 days. 2 of the 2 picks with a clear favourite were right, and 1 day was a true fifty-fifty. Our daily chance for every pairing is on the Events page of the wiki.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Track record"
+    },
+    {
+     "kind": "stamp",
+     "x": 140,
+     "y": 260,
+     "text": "2 / 2 right",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 420,
+     "head": "Every day",
+     "text": "Chance for today's pairing on the wiki",
+     "color": "b",
+     "atF": 0.75
+    }
+   ]
+  },
+  {
+   "say": "So: base strength, then the counter, then mood and buff. Today's pick, with our chance, is always on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Today's pick",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/events",
+     "white": true,
+     "at": 1.6
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Chances, not guarantees",
+     "color": "r",
+     "at": 3,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}
