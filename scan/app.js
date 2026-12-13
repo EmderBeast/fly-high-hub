@@ -1,6 +1,7 @@
 // Team-Scanner + Meine Karten (13.12.2026). Seite im Hub-Tab "Team-Scanner" (scan/).
 // Übergabe an den CC-Simulator über localStorage (gleiche Herkunft):
-//   "hfh:scan:handoff" = {v:1, t, name, run, team:{slots:{1..6:id}, libero:id|null}}  -> cc/scantake.js legt einen Team-Tab an
+//   "hfh:scan:handoff" = {v:2, t, name, run, est, team:{slots:{1..6:id}, libero, bench:[id..], coach}, vals:{id:{lv,R,mem,mlv,pot}}}
+//                        -> cc/scantake.js legt einen Team-Tab an (mit Bank, Coach und den Werten je Spieler)
 //   "hfh:own"          = {v:1, t, chars:[id,...]}                                       -> cc/scantake.js setzt "Mein Account"
 (function () {
   'use strict';
@@ -29,7 +30,15 @@
     sent: 'Team sent. The CC simulator opens …', sentAlone: 'Team saved. Open the CC simulator: ', ccLink: 'CC simulator',
     missing: 'Strongest cards you are missing', missingHint: 'From the CC simulator\'s tier list (value = more score than the best free N/R card on its best slot). Global cards only.', missingJP: 'also JP-only cards',
     ownSaved: n => `${n} cards saved.`, ccLoaded: n => `${n} cards loaded from the CC simulator ("My account").`, ccNone: 'The CC simulator has no account data in this browser yet.', toCC: n => `${n} cards are now "owned" in the CC simulator profile "My account".`,
-    bulkAll: 'select all shown', bulkNone: 'unselect all shown', noRes: 'No card found.', scanAdd: n => `${n} cards from the screenshot added.`, err: 'Something went wrong: '
+    bulkAll: 'select all shown', bulkNone: 'unselect all shown', noRes: 'No card found.', scanAdd: n => `${n} cards from the screenshot added.`, err: 'Something went wrong: ',
+    benchT: 'Bench', benchHint: 'The round heads on the right of the picture. Tap to change, "+" for another player.', coachT: 'Coach', noCoach: '– no coach –',
+    coachFound: 'Recognised in the picture.', coachUnsure: 'Recognised in the picture (unsure, please check).', coachNone: 'Not found in the picture, pick it here.',
+    valsT: '2. Your players\' values', valsHint: 'Without level, memory and potentials the simulator uses standard values, so the percentages are only a guess. Set what your cards really have. What you already set up in the CC simulator is filled in.',
+    valsAll: 'For everyone without values:', allMax: 'fully built', allMid: 'medium', allLow: 'little',
+    lv: 'Level', rk: 'R', mem: 'Memory', mlv: 'Mem. Lv', pot: 'Potentials', memNone: '– none –', potNone: 'none', potHalf: 'half (guide sets, +6)', potGuide: 'full as in the guide (+12)', potCC: 'as in the CC simulator',
+    srcCC: 'from the CC simulator', srcUser: 'set by you', srcDef: 'standard values', benchSlot: 'Bench',
+    est: n => `<b>Estimate with standard values:</b> for ${n} player${n === 1 ? '' : 's'} nothing is set (counted as level 80, R6, no memory, no potentials). Suggestions about memories and potentials then come out too big; take the percentages as a rough direction only.`,
+    estOk: '<b>All players have values.</b> The percentages are based on your settings.'
   };
   const DE = {
     pos: p => p === 'L' ? 'Libero' : 'Pos ' + p, empty: 'leer', unsure: 'unsicher', sure: 'sicher', change: 'ändern',
@@ -38,7 +47,12 @@
     sent: 'Team übergeben. Der CC-Simulator öffnet sich …', sentAlone: 'Team gespeichert. Öffne den CC-Simulator: ', ccLink: 'CC-Simulator',
     missing: 'Die stärksten Karten, die dir fehlen', missingHint: 'Aus der Tierlist des CC-Simulators (Wert = mehr Score als die beste freie N/R-Karte auf ihrem besten Platz). Nur Karten, die es in Global gibt.', missingJP: 'auch JP-Karten',
     ownSaved: n => `${n} Karten gespeichert.`, ccLoaded: n => `${n} Karten aus dem CC-Simulator („Mein Account“) geladen.`, ccNone: 'Der CC-Simulator hat in diesem Browser noch keine Konto-Daten.', toCC: n => `${n} Karten zählen jetzt im CC-Simulator-Profil „Mein Account“ als deine.`,
-    bulkAll: 'alle gezeigten wählen', bulkNone: 'alle gezeigten abwählen', noRes: 'Keine Karte gefunden.', scanAdd: n => `${n} Karten aus dem Screenshot hinzugefügt.`, err: 'Etwas ist schiefgelaufen: ', search: 'Name suchen …'
+    bulkAll: 'alle gezeigten wählen', bulkNone: 'alle gezeigten abwählen', noRes: 'Keine Karte gefunden.', scanAdd: n => `${n} Karten aus dem Screenshot hinzugefügt.`, err: 'Etwas ist schiefgelaufen: ', search: 'Name suchen …',
+    noCoach: '– kein Coach –', coachFound: 'Im Bild erkannt.', coachUnsure: 'Im Bild erkannt (unsicher, bitte prüfen).', coachNone: 'Im Bild nicht gefunden, hier auswählen.',
+    lv: 'Level', rk: 'R', mem: 'Memory', mlv: 'Mem.-Lv', pot: 'Potentials', memNone: '– keine –', potNone: 'keine', potHalf: 'halb (Guide-Sets, +6)', potGuide: 'voll wie im Guide (+12)', potCC: 'wie im CC-Simulator',
+    srcCC: 'aus dem CC-Simulator', srcUser: 'von dir eingestellt', srcDef: 'Standardwerte', benchSlot: 'Bank',
+    est: n => `<b>Schätzung mit Standardwerten:</b> Für ${n} Spieler fehlen Angaben (gerechnet mit Level 80, R6, ohne Memory, ohne Potentials). Vorschläge zu Memories und Potentials fallen dadurch zu groß aus, nimm die Prozente nur als grobe Richtung.`,
+    estOk: '<b>Alle Spieler haben Werte.</b> Die Prozente beruhen auf deinen Angaben.'
   };
   const L = () => lang() === 'de' ? DE : EN;
   const tx = k => { const l = L(); return l[k] !== undefined ? l[k] : (EN[k] !== undefined ? EN[k] : null); };
@@ -51,7 +65,7 @@
   }
 
   // ---------------------------------------------------------------- Daten
-  const S = {meta: null, byId: {}, tier: null, worker: null, ready: null, res: null, img: null, seq: 0, own: new Set((ls.get('hfh:own', {}).chars || []).map(Number))};
+  const S = {meta: null, byId: {}, tier: null, worker: null, ready: null, res: null, img: null, seq: 0, extra: null, vals: {}, own: new Set((ls.get('hfh:own', {}).chars || []).map(Number))};
   const imgUrl = id => 'img/' + id + '.webp';
   const short = n => String(n || '').replace(/\s*\(.*$/, '').split(' ').slice(-1)[0];
   const variant = n => { const m = /\(([^()]*)\)\s*$/.exec(n || ''); return m ? m[1] : ''; };
@@ -66,25 +80,26 @@
   }
   async function loadMeta() {
     if (S.meta) return;
-    const [m, t] = await Promise.all([fetch('data/cards.json').then(r => r.json()), fetch('data/tier.json').then(r => r.json()).catch(() => null)]);
-    S.meta = m; S.tier = t; m.cards.forEach(c => { S.byId[c.id] = c; });
+    const [m, t, x] = await Promise.all([fetch('data/cards.json').then(r => r.json()), fetch('data/tier.json').then(r => r.json()).catch(() => null), fetch('data/extra.json?v=1').then(r => r.json()).catch(() => ({mems: [], coaches: []}))]);
+    S.meta = m; S.tier = t; S.extra = x; m.cards.forEach(c => { S.byId[c.id] = c; });
   }
   function engineReady() {
     if (S.ready) return S.ready;
     S.ready = (async () => {
       await loadMeta();
-      const [tmpl, ag, ac] = await Promise.all([fetch('data/tmpl.json').then(r => r.json()), loadImg('data/refs-game.webp'), loadImg('data/refs-cc.webp')]);
-      const g = pixels(ag), c = pixels(ac);
-      const atlas = {game: {w: g.w, h: g.h, data: g.data}, cc: {w: c.w, h: c.h, data: c.data}};
+      const [tmpl, ag, ac, hm, ah] = await Promise.all([fetch('data/tmpl.json').then(r => r.json()), loadImg('data/refs-game.webp'), loadImg('data/refs-cc.webp'),
+        fetch('data/heads.json?v=1').then(r => r.json()).catch(() => null), loadImg('data/heads.webp?v=1').catch(() => null)]);
+      const g = pixels(ag), c = pixels(ac), hp = ah && pixels(ah);
+      const atlas = {game: {w: g.w, h: g.h, data: g.data}, cc: {w: c.w, h: c.h, data: c.data}}, heads = hm && hp ? {w: hp.w, h: hp.h, data: hp.data} : null;
       if (window.Worker) {
         try {
-          const w = new Worker('worker.js?v=1');
-          await new Promise((res, rej) => { w.onmessage = e => { if (e.data.type === 'ready') res(); else if (e.data.type === 'error') rej(new Error(e.data.msg)); }; w.onerror = e => rej(new Error(e.message || 'Worker')); w.postMessage({type: 'init', meta: S.meta, tmpl, atlas}); });
+          const w = new Worker('worker.js?v=2');
+          await new Promise((res, rej) => { w.onmessage = e => { if (e.data.type === 'ready') res(); else if (e.data.type === 'error') rej(new Error(e.data.msg)); }; w.onerror = e => rej(new Error(e.message || 'Worker')); w.postMessage({type: 'init', meta: S.meta, tmpl, atlas, heads, hm}); });
           S.worker = w; return;
         } catch (e) { S.worker = null; }
       }
       // ohne Worker: im Hauptfenster rechnen
-      S.local = {tmpl, R: {game: HFHScan.makeRefs(atlas.game, S.meta, 'game'), cc: HFHScan.makeRefs(atlas.cc, S.meta, 'cc')}};
+      S.local = {tmpl, R: {game: HFHScan.makeRefs(atlas.game, S.meta, 'game'), cc: HFHScan.makeRefs(atlas.cc, S.meta, 'cc')}, H: heads ? HFHScan.makeHeadRefs(heads, hm) : null};
     })();
     S.ready.catch(() => { S.ready = null; });
     return S.ready;
@@ -95,7 +110,7 @@
       S.worker.onmessage = e => { const m = e.data; if (m.id !== id) return; if (m.type === 'prog') prog(0.15 + 0.85 * m.f, tx('scanning')); else if (m.type === 'done') res(m.res); else if (m.type === 'error') rej(new Error(m.msg)); };
       S.worker.postMessage({type: 'scan', id, img: {w: img.w, h: img.h, data: img.data}, allow: allow || null});
     });
-    return new Promise(res => setTimeout(() => res(HFHScan.scan(img, S.local.R, S.local.tmpl, {allow: allow ? new Set(allow) : null})), 30));
+    return new Promise(res => setTimeout(() => res(HFHScan.scan(img, S.local.R, S.local.tmpl, {allow: allow ? new Set(allow) : null, heads: S.local.H, cards: S.meta.cards})), 30));
   }
 
   // ---------------------------------------------------------------- Oberfläche: Seiten
@@ -125,13 +140,18 @@
       prog(0.15, tx('scanning'));
       const res = await runScan(px);
       $('#prog').hidden = true;
-      if (!res || res.meanE > 85) { say(tx('notFound'), true, purpose === 'acc' ? $('#accMsg') : null); return; }
+      if (!res || res.meanE > 62 || res.dup >= 3 || res.slots.filter(s => s.sure).length < 2) { say(tx('notFound'), true, purpose === 'acc' ? $('#accMsg') : null); return; }
       if (purpose === 'acc') {
-        let n = 0; res.slots.forEach(s => { if (!s.empty && s.cands[0] && s.cands[0].e < 80 && !S.own.has(s.cands[0].id)) { S.own.add(s.cands[0].id); n++; } });
+        let n = 0; const add = id => { if (id && !S.own.has(id)) { S.own.add(id); n++; } };
+        res.slots.forEach(s => { if (!s.empty && s.cands[0] && s.cands[0].e < 55) add(s.cands[0].id); });
+        (res.bench || []).forEach(b => add(b.cands[0].id));
         saveOwn(); renderAcc(); say(tx('scanAdd')(n), false, $('#accMsg')); return;
       }
       S.img = px; S.res = res;
       res.slots.forEach(s => { s.id = s.empty ? null : s.cands[0].id; });
+      res.bench = (res.bench || []).map(b => Object.assign(b, {id: b.cands[0].id}));
+      res.coachId = res.coach ? res.coach.cands[0].id : null;
+      S.vals = {}; prefill();
       renderResult();
       $('#result').hidden = false; $('#result').scrollIntoView({behavior: 'smooth', block: 'start'});
     } catch (e) { $('#prog').hidden = true; say(tx('err') + (e && e.message || e), true); }
@@ -161,6 +181,8 @@
       const t = tx('pos')(s.pos), fs = Math.max(12, b.w / 7); g.font = `700 ${fs}px system-ui,sans-serif`;
       const tw = g.measureText(t).width + fs * 0.6; g.fillStyle = col; g.fillRect(b.x, b.y - fs * 1.3, tw, fs * 1.3); g.fillStyle = '#111'; g.fillText(t, b.x + fs * 0.3, b.y - fs * 0.32);
     });
+    (r.bench || []).forEach(b => { if (b.x !== undefined) return; g.lineWidth = lw; g.strokeStyle = b.sure ? '#46e0dc' : '#f3b33d'; g.beginPath(); g.arc(b.cx, b.cy, b.D * 0.47, 0, 7); g.stroke(); });
+    if (r.coach) { const c = r.coach; g.lineWidth = lw; g.strokeStyle = c.sure ? '#46e0dc' : '#f3b33d'; g.beginPath(); g.arc(c.cx, c.cy, c.D * 0.47, 0, 7); g.stroke(); }
     const nSure = r.slots.filter(s => s.id && s.sure).length, nCard = r.slots.filter(s => s.id).length;
     $('#shotCap').textContent = (r.mode === 'cc' ? tx('modeCC') : tx('modeGame')) + ' · ' + tx('sureOf')(nSure, nCard);
     const order = ['L', 1, 2, 3, 4, 5, 6].map(p => r.slots.find(s => s.pos === p)).filter(Boolean);
@@ -179,26 +201,102 @@
       </button>`;
     }).join('');
     $$('#slots [data-slot]').forEach(b => b.addEventListener('click', () => openPick(+b.dataset.slot)));
+    renderBench(); renderCoach(); renderVals();
   }
 
+  // ---------------------------------------------------------------- Bank und Coach
+  function renderBench() {
+    const r = S.res; if (!r) return;
+    const items = r.bench.map((b, i) => { const c = S.byId[b.id]; if (!c) return ''; return `<button type="button" class="bh${b.sure === false ? ' is-unsure' : ''}" data-bench="${i}" title="${esc(c.name)}"><img src="../wiki/img/head/${c.id}.webp" alt="" style="border-color:${b.sure === false ? '' : RCOL[c.rarity]}"><small>${esc(nice(c.name))}</small></button>`; }).join('');
+    $('#bench').innerHTML = items + (r.bench.length < 6 ? `<button type="button" class="bh" data-bench="${r.bench.length}" title="+"><span class="plus">+</span><small>${esc(tx('benchSlot'))}</small></button>` : '');
+  }
+  $('#bench').addEventListener('click', e => { const b = e.target.closest('[data-bench]'); if (b) openPick(+b.dataset.bench, 'bench'); });
+  function renderCoach() {
+    const r = S.res, x = S.extra; if (!r || !x) return;
+    $('#coachSel').innerHTML = `<option value="">${esc(tx('noCoach'))}</option>` + x.coaches.map(c => `<option value="${c.id}"${c.id === r.coachId ? ' selected' : ''}>${esc(c.n)}</option>`).join('');
+    $('#coachNote').textContent = r.coach ? (r.coach.sure ? tx('coachFound') : tx('coachUnsure')) : tx('coachNone');
+  }
+  $('#coachSel').addEventListener('change', e => { if (S.res) S.res.coachId = +e.target.value || null; });
+
+  // ---------------------------------------------------------------- Werte je Spieler (Level, R, Memory, Potentials)
+  // Vorbelegung aus dem Kader des offenen CC-Profils; sonst Standardwerte (Level 80, R6, ohne Memory/Potentials) = Schätzung
+  function ccRoster() {
+    const pr = ls.get('hfh-cc-sim-v1:profiles', null), cur = ls.get('hfh-cc-sim-v1:prof', null);
+    const p = pr && ((cur && pr[cur]) || pr.mine); return (p && p.roster) || {};
+  }
+  const teamIds = () => { const r = S.res; if (!r) return []; const ids = []; ['L', 1, 2, 3, 4, 5, 6].forEach(p => { const s = r.slots.find(x => x.pos === p); if (s && s.id) ids.push(s.id); }); r.bench.forEach(b => { if (b.id && !ids.includes(b.id)) ids.push(b.id); }); return ids; };
+  function prefill() {
+    const R = ccRoster();
+    teamIds().forEach(id => {
+      if (S.vals[id]) return;
+      const p = R[id];
+      if (p) {
+        const has = !!(p.memory && p.memory.id) || !!(p.pot && p.pot.set4) || (+p.lv || 80) !== 80;
+        S.vals[id] = {lv: +p.lv || 80, R: p.R != null ? +p.R : 6, mem: p.memory && p.memory.id ? +p.memory.id : 0, mlv: p.memory && p.memory.lv ? +p.memory.lv : 5, pot: p.pot && p.pot.set4 ? 'cc' : 'none', src: has ? 'cc' : 'def'};
+      } else S.vals[id] = {lv: 80, R: 6, mem: 0, mlv: 5, pot: 'none', src: 'def'};
+    });
+  }
+  const PRE = {max: {lv: 80, R: 6, pot: 'guide'}, mid: {lv: 70, R: 3, pot: 'half'}, low: {lv: 60, R: 1, pot: 'none'}};
+  function renderVals() {
+    const r = S.res; if (!r || !S.meta) return;
+    prefill();
+    const mems = (S.extra && S.extra.mems) || [], RO = ['SP', 'UR', 'SSR', 'SR', 'R', 'N'];
+    const ids = teamIds(), benchIds = new Set(r.bench.map(b => b.id));
+    $('#vals').innerHTML = ids.map(id => {
+      const c = S.byId[id], v = S.vals[id]; if (!c || !v) return '';
+      const ml = mems.filter(m => m.p === c.pos).sort((a, b) => RO.indexOf(a.r) - RO.indexOf(b.r) || a.id - b.id);
+      const src = v.src === 'cc' ? tx('srcCC') : v.src === 'user' ? tx('srcUser') : tx('srcDef');
+      const slot = r.slots.find(s => s.id === id), where = slot ? tx('pos')(slot.pos) : tx('benchSlot');
+      return `<div class="vr src-${v.src}" data-v="${id}">
+        <img src="${imgUrl(id)}" alt="">
+        <span class="vn"><b>${esc(nice(c.name))}</b><small>${esc(where)} · ${c.rarity} · ${esc(c.pos)} · ${esc(src)}</small></span>
+        <label>${esc(tx('lv'))}<input type="number" min="1" max="80" step="1" data-k="lv" value="${v.lv}"></label>
+        <label>${esc(tx('rk'))}<select data-k="R">${(/^(R|N)$/.test(c.rarity) ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5, 6]).map(n => `<option value="${n}"${n === Math.min(v.R, /^(R|N)$/.test(c.rarity) ? 3 : 6) ? ' selected' : ''}>R${n}</option>`).join('')}</select></label>
+        <label class="m">${esc(tx('mem'))}<select data-k="mem"><option value="0">${esc(tx('memNone'))}</option>${ml.map(m => `<option value="${m.id}"${m.id === v.mem ? ' selected' : ''}>${esc(m.r + ' · ' + m.n)}</option>`).join('')}</select></label>
+        <label>${esc(tx('mlv'))}<select data-k="mlv"${v.mem ? '' : ' disabled'}>${[1, 2, 3, 4, 5].map(n => `<option value="${n}"${n === v.mlv ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+        <label class="p">${esc(tx('pot'))}<select data-k="pot">${(v.pot === 'cc' ? ['cc'] : []).concat(['none', 'half', 'guide']).map(k => `<option value="${k}"${k === v.pot ? ' selected' : ''}>${esc(tx(k === 'cc' ? 'potCC' : k === 'none' ? 'potNone' : k === 'half' ? 'potHalf' : 'potGuide'))}</option>`).join('')}</select></label>
+      </div>`;
+    }).join('');
+    renderEst();
+  }
+  function renderEst() {
+    const ids = teamIds(), n = ids.filter(id => S.vals[id] && S.vals[id].src === 'def').length, box = $('#estNote');
+    box.hidden = false; box.className = 'est' + (n ? '' : ' ok'); box.innerHTML = n ? tx('est')(n) : tx('estOk');
+  }
+  $('#vals').addEventListener('change', e => {
+    const row = e.target.closest('[data-v]'), k = e.target.dataset.k; if (!row || !k) return;
+    const v = S.vals[+row.dataset.v]; if (!v) return;
+    let val = e.target.value; if (k !== 'pot') val = +val; if (k === 'lv') val = Math.max(1, Math.min(80, val || 80));
+    v[k] = val; v.src = 'user';
+    row.className = 'vr src-user'; const ml = row.querySelector('[data-k="mlv"]'); if (ml) ml.disabled = !v.mem;
+    row.querySelector('.vn small').textContent = row.querySelector('.vn small').textContent.replace(/[^·]*$/, ' ' + tx('srcUser'));
+    renderEst();
+  });
+  $$('[data-all]').forEach(b => b.addEventListener('click', () => {
+    const p = PRE[b.dataset.all]; teamIds().forEach(id => { const v = S.vals[id]; if (v && v.src === 'def') Object.assign(v, p, {src: 'user'}); }); renderVals();
+  }));
+
   // Karten-Auswahl
-  let pickIdx = -1;
+  let pickIdx = -1, pickKind = 'slot';
   function cardTile(c, on) { return `<button type="button" class="card${on ? ' on' : ''}" data-id="${c.id}" style="--rc:${RCOL[c.rarity]}" title="${esc(c.name)}"><img src="${imgUrl(c.id)}" alt="" loading="lazy"><span><b>${esc(nice(c.name))}</b><small>${c.rarity} · ${esc(c.pos)}</small></span></button>`; }
-  function openPick(i) {
-    pickIdx = i; const s = S.res.slots[i];
+  function openPick(i, kind) {
+    pickIdx = i; pickKind = kind || 'slot'; const s = pickKind === 'bench' ? (S.res.bench[i] || {cands: [], id: null}) : S.res.slots[i];
     $('#pickSug').innerHTML = s.cands.slice(0, 5).map(c => S.byId[c.id]).filter(Boolean).map(c => cardTile(c, c.id === s.id)).join('');
     $('#pickQ').value = ''; fillPick(); $('#pick').hidden = false; $('#pickQ').focus();
   }
   function fillPick() {
     const q = $('#pickQ').value.trim().toLowerCase();
     const list = S.meta.cards.filter(c => !q || c.name.toLowerCase().includes(q) || (c.school || '').toLowerCase().includes(q));
-    $('#pickGrid').innerHTML = list.length ? list.map(c => cardTile(c, S.res && S.res.slots[pickIdx] && S.res.slots[pickIdx].id === c.id)).join('') : `<p class="muted">${esc(tx('noRes'))}</p>`;
+    $('#pickGrid').innerHTML = list.length ? list.map(c => cardTile(c, S.res && pickKind === 'slot' && S.res.slots[pickIdx] && S.res.slots[pickIdx].id === c.id)).join('') : `<p class="muted">${esc(tx('noRes'))}</p>`;
   }
   const closePick = () => { $('#pick').hidden = true; };
   $('#pickQ').addEventListener('input', fillPick);
   $('#pickX').addEventListener('click', closePick);
-  $('#pick').addEventListener('click', e => { if (e.target.id === 'pick') closePick(); const b = e.target.closest('[data-id]'); if (!b) return; const s = S.res.slots[pickIdx]; s.id = +b.dataset.id; s.sure = true; closePick(); renderResult(); });
-  $('#pickEmpty').addEventListener('click', () => { const s = S.res.slots[pickIdx]; s.id = null; s.sure = true; closePick(); renderResult(); });
+  $('#pick').addEventListener('click', e => { if (e.target.id === 'pick') closePick(); const b = e.target.closest('[data-id]'); if (!b) return;
+    if (pickKind === 'bench') { const B = S.res.bench; if (B[pickIdx]) Object.assign(B[pickIdx], {id: +b.dataset.id, sure: true}); else B.push({id: +b.dataset.id, cands: [], sure: true, x: 0}); }
+    else { const s = S.res.slots[pickIdx]; s.id = +b.dataset.id; s.sure = true; }
+    closePick(); renderResult(); });
+  $('#pickEmpty').addEventListener('click', () => { if (pickKind === 'bench') S.res.bench.splice(pickIdx, 1); else { const s = S.res.slots[pickIdx]; s.id = null; s.sure = true; } closePick(); renderResult(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#pick').hidden) closePick(); });
 
   // Übergabe an den CC-Simulator
@@ -207,8 +305,10 @@
     const slots = {}; let libero = null;
     r.slots.forEach(s => { if (s.pos === 'L') libero = s.id || null; else slots[s.pos] = s.id || null; });
     const d = new Date(), z = n => String(n).padStart(2, '0');
-    ls.set('hfh:scan:handoff', {v: 1, t: Date.now(), name: 'Scan ' + z(d.getHours()) + ':' + z(d.getMinutes()), run: $('#optRun').checked, team: {slots, libero}});
-    if ($('#optOwn').checked) { r.slots.forEach(s => { if (s.id) S.own.add(s.id); }); saveOwn(); }
+    const ids = teamIds(), vals = {}; ids.forEach(id => { const v = S.vals[id]; if (v) vals[id] = {lv: v.lv, R: v.R, mem: v.mem || null, mlv: v.mlv, pot: v.pot, src: v.src}; });
+    const est = ids.filter(id => S.vals[id] && S.vals[id].src === 'def').length, bench = r.bench.map(b => b.id).filter(id => id && !Object.values(slots).includes(id) && id !== libero).slice(0, 6);
+    ls.set('hfh:scan:handoff', {v: 2, t: Date.now(), name: 'Scan ' + z(d.getHours()) + ':' + z(d.getMinutes()), run: $('#optRun').checked, est, team: {slots, libero, bench, coach: r.coachId || null}, vals});
+    if ($('#optOwn').checked) { r.slots.forEach(s => { if (s.id) S.own.add(s.id); }); bench.forEach(id => S.own.add(id)); saveOwn(); }
     let inHub = false; try { inHub = window.parent !== window && !!window.parent.document.getElementById('main'); } catch (e) {}
     if (inHub) { say(tx('sent')); window.parent.location.hash = '#cc/lineup'; }
     else { const m = $('#msg'); m.hidden = false; m.className = 'msg'; m.innerHTML = esc(tx('sentAlone')) + `<a href="../#cc/lineup">${esc(tx('ccLink'))}</a>`; }

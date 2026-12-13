@@ -15396,7 +15396,7 @@ loadProfile();
 // read-only access for the add-on teamshot.js (Team herunterladen, 12.12.2026)
 HFH.ccState = () => ({team: S.team, teamName: S.teamName});
 // Zugriff für das Zusatzskript scantake.js (Team-Scanner + Meine Karten, 13.12.2026); erst beim Aufruf auswerten
-HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, fixMems, fixRes, save, renderAll, runSim, impStart, switchTeam, toast, clone, ch, syncRoster, TEAM_MAX});
+HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, fixMems, fixRes, save, renderAll, runSim, impStart, switchTeam, toast, clone, ch, syncRoster, TEAM_MAX, guidePresets, potCalc, potSlotsFromPreset});
 // after every change: the active team's characters go into the roster, and from there into the other teams of the profile
 function syncRoster() {
   // a character joins the roster with the first change you make for him ("fresh" = untouched defaults)
@@ -26901,5 +26901,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js"></script><script src="scantake.js?v=1" defer></script>
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js"></script><script src="scantake.js?v=2" defer></script>
 </body></html>

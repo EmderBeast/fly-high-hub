@@ -7,7 +7,7 @@
 <title>Team-Scanner – Fly High Hub</title>
 <meta name="description" content="Team-Scanner für Haikyu!! Fly High: Screenshot der Aufstellung hochladen, die Karten werden erkannt und im CC-Simulator mit Verbesserungsvorschlägen geprüft. Dazu: eigene Karten speichern.">
 <link rel="canonical" href="https://fly-high-hub.pages.dev/scan/">
-<link rel="stylesheet" href="scan.css?v=1">
+<link rel="stylesheet" href="scan.css?v=2">
 </head>
 <body>
 <div class="app">
@@ -51,13 +51,39 @@
             <div id="slots" class="slots"></div>
           </div>
         </div>
+        <div class="extra-grid">
+          <div class="bench-wrap">
+            <h3 data-t="benchT">Bank</h3>
+            <p class="small muted" data-t="benchHint">Die runden Köpfe rechts im Bild. Tippen zum Ändern, „+“ für einen weiteren Spieler.</p>
+            <div id="bench" class="bench"></div>
+          </div>
+          <div class="coach-wrap">
+            <h3 data-t="coachT">Coach</h3>
+            <select id="coachSel" class="sel" aria-label="Coach"></select>
+            <p id="coachNote" class="small muted"></p>
+          </div>
+        </div>
+
+        <section class="vals" id="valsBox">
+          <h2 data-t="valsT">2. Werte deiner Spieler</h2>
+          <p class="small muted" data-t="valsHint">Ohne Level, Memory und Potentials rechnet der Simulator mit Standardwerten, dann sind die Prozente nur geraten. Stell kurz ein, was deine Karten wirklich haben. Was du schon im CC-Simulator eingestellt hast, ist vorausgefüllt.</p>
+          <div class="vals-quick">
+            <span data-t="valsAll">Für alle ohne Angabe:</span>
+            <button type="button" class="btn sm" data-all="max" data-t="allMax">voll ausgebaut</button>
+            <button type="button" class="btn sm" data-all="mid" data-t="allMid">mittel</button>
+            <button type="button" class="btn sm" data-all="low" data-t="allLow">wenig</button>
+          </div>
+          <div id="vals" class="vals-list"></div>
+          <div id="estNote" class="est" hidden></div>
+        </section>
+
         <div class="actions">
           <button type="button" id="goCC" class="btn primary" data-t="goCC">Im CC-Simulator prüfen und verbessern</button>
           <label class="opt"><input type="checkbox" id="optRun" checked> <span data-t="optRun">Simulation und Verbesserungs-Suche gleich starten</span></label>
           <label class="opt"><input type="checkbox" id="optOwn" checked> <span data-t="optOwn">Diese Karten zu „Meine Karten“ hinzufügen</span></label>
           <button type="button" id="again" class="btn" data-t="again">Anderes Bild</button>
         </div>
-        <p class="small muted" data-t="ccNote">Im Simulator landet das Team als neuer Team-Tab. Karten, die du dort schon eingestellt hast (Stufen, Memory, Potentials), werden übernommen, alle anderen starten mit Level 80 und den Standard-Skills.</p>
+        <p class="small muted" data-t="ccNote">Im Simulator landet das Team als neuer Team-Tab, mit Bank, Coach und den Werten von oben.</p>
       </div>
 
       <section class="how">
@@ -115,7 +141,7 @@
     <div class="pick-foot"><button type="button" class="btn ghost" id="pickEmpty" data-t="pickEmpty">Platz ist leer</button></div>
   </div>
 </div>
-<script src="engine.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="engine.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
