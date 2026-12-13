@@ -89,6 +89,17 @@
     de: { search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", open: "Öffnen", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche" },
     en: { search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", open: "Open", more: "More pages", start: "Good to start with", areas: "Sections" }
   };
+  // Discord-Einladung (wie wiki.js DISCORD); Texte auch ES/FR/PT, weil der Knopf überall steht
+  const DISCORD = "https://discord.gg/bn7TNdfJxw";
+  const DC = {
+    de: ["Komm auf unseren Discord", "Fragen zu Teams, neue Videos, Banner und der HFH-Bot.", "Discord-Server beitreten"],
+    en: ["Join our Discord", "Team questions, new videos, banners and the HFH bot.", "Join the Discord server"],
+    es: ["Únete a nuestro Discord", "Preguntas de equipos, vídeos nuevos, banners y el bot de HFH.", "Unirse al servidor de Discord"],
+    fr: ["Rejoins notre Discord", "Questions d'équipe, nouvelles vidéos, bannières et le bot HFH.", "Rejoindre le serveur Discord"],
+    pt: ["Entre no nosso Discord", "Dúvidas de times, vídeos novos, banners e o bot do HFH.", "Entrar no servidor do Discord"]
+  };
+  const dc = () => DC[window.hfhHubLang()] || DC.en;
+  const dcCard = () => `<a class="dccard" href="${DISCORD}" target="_blank" rel="noopener"><i>💬</i><span><b>${dc()[0]}</b>${dc()[1]}</span></a>`;
   const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner" };
   const nm = r => r[L()];
 
@@ -237,6 +248,7 @@
       });
       h += `<div class="area${open ? " open" : ""}${a === act ? " cur" : ""}" data-a="${a}"><a href="#${a}"><span class="ico">${A.ico}</span>${A[L()]}<i class="chev"></i></a><ul>${lis}</ul></div>`;
     });
+    h += dcCard();
     const ver = verText();
     h += `<div class="opts">
       <label class="opt"><span>🌐</span><select id="langSel" aria-label="${t.lang}">${["de", "en", "es", "fr", "pt"].map(l => `<option value="${l}"${l === window.hfhHubLang() ? " selected" : ""}>${{ de: "Deutsch", en: "English", es: "Español", fr: "Français", pt: "Português" }[l]}</option>`).join("")}</select></label>
@@ -288,6 +300,7 @@
       const list = rs.filter(r => !r[7] && r[2] === g); if (!list.length) return;
       h += `<h2>${g && GROUPS[g] ? GROUPS[g][de ? 0 : 1] : (top.length ? t.more : "")}</h2><div class="cards">${list.map(card).join("")}</div>`;
     });
+    h += dcCard();
     h += `<a class="back" href="#wiki/home">${t.back}</a>`;
     if (areaEl.__h !== h) { areaEl.__h = h; areaEl.innerHTML = h; }
   }
@@ -303,6 +316,7 @@
     const rl = document.getElementById("reload"); rl.title = t.reloadT; rl.setAttribute("aria-label", t.reloadT); rl.querySelector(".lg").textContent = " " + t.reload;
     const mb = document.getElementById("menuBtn"); mb.setAttribute("aria-label", t.menu); mb.title = t.menu;
     bottom.setAttribute("aria-label", t.areas);
+    const db = document.getElementById("dcBtn"); if (db) { db.title = dc()[2]; db.setAttribute("aria-label", dc()[2]); }
     document.getElementById("loadTxt").textContent = t.load;
     if (window.HFHSearch && langCache !== L()) { langCache = L(); window.HFHSearch.setLang(L()); }
   }
