@@ -1,11 +1,11 @@
 /* Fly High Hub (08.12.2026): erster Besuch -> Startseite, danach immer Team Builder.
-   Der Knopf "Startseite" in der Leiste ist ausgeblendet; zur Startseite kommt man über das HFH-Wiki-Logo. */
+   13.12.2026: Knopf "Startseite" wieder sichtbar (Startseite = Überblick "Was willst du tun?"); das HFH-Wiki-Logo führt weiter auch dorthin. */
 (function () {
   var K = "hfhhub:wikiSeen";
   function get() { try { return localStorage.getItem(K) === "1"; } catch (e) { return false; } }
   function set() { try { localStorage.setItem(K, "1"); } catch (e) {} }
   var st = document.createElement("style");
-  st.textContent = "#tabWiki{display:none!important}.snav .logo{cursor:pointer}";
+  st.textContent = ".snav .logo{cursor:pointer}";
   document.head.appendChild(st);
   var ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
   var ALIAS = { "home": "wiki", "startseite": "wiki", "team-builder": "teambuilder", "spieler": "players", "schulen": "schools", "banner": "banners", "release-plan": "releases",
@@ -26,8 +26,8 @@
     var h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     if (ALIAS[h]) { h = ALIAS[h]; location.replace("#" + h); }
     if (h && (ART.test(h) || document.querySelector('.tab[data-tab="' + h.replace(/[^a-z0-9-]/gi, "") + '"]'))) return;
-    if (get()) { if (tb) tb.click(); }
-    else { set(); if (home) home.click(); }
+    // 13.12.2026 (Hub soll übersichtlicher sein): immer zuerst die Startseite mit "Was willst du tun?", nicht mehr direkt der Team Builder
+    set(); if (home) home.click();
   }
   if (document.readyState === "complete") init(); else window.addEventListener("load", init);
 })();
