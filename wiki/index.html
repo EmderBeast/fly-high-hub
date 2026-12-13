@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>(function(){try{if(window.parent!==window&&parent.claude&&!window.claude)window.claude=parent.claude}catch(e){}
 var PK=window.__PK=window.__PK||{};var dir=new URL('.',location.href).pathname;
@@ -41,7 +41,7 @@ try{new MutationObserver(function(){var b=document.getElementById('x3nav');if(b)
 </script><script src="_pack/img0.js"></script>
 <meta charset="utf-8">
 <title>HFH Wiki</title>
-<meta name="description" content="HFH Wiki für Haikyu!! Fly High: Spieler, Memories, Coaches, Schulen, Bonds, Banner, Events, Tierlist, Team Builder sowie Diamanten- und Gacha-Rechner, direkt aus den Spieldaten.">
+<meta name="description" content="HFH Wiki for Haikyu!! Fly High: players, memories, coaches, schools, bonds, banners, events, tier list, team builder plus diamond and gacha calculators, straight from the game data.">
 <link rel="canonical" href="https://fly-high-hub.pages.dev/wiki/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1146,7 +1146,7 @@ const store = {
 // Gemeinsame Sprache aller Hub-Tabs: localStorage "hfh:lang" ("de"/"en"). Das Wiki kennt zusätzlich es/fr/pt (zählen dort als "en").
 function hubLang(own) { let h = null; try { h = localStorage.getItem("hfh:lang"); } catch (e) {} return h === "de" ? "de" : h === "en" ? (["es","fr","pt"].includes(own) ? own : "en") : null; }
 const S = {
-  lang: (() => { const v = store.get("lang", ""); const h = hubLang(v); if (h) return h; if (["de","en","es","fr","pt"].includes(v)) return v; const n = (navigator.language || "de").slice(0, 2); return ["de","en","es","fr","pt"].includes(n) ? n : "en"; })(),
+  lang: (() => { const v = store.get("lang", ""); const h = hubLang(v); if (h) return h; if (["de","en","es","fr","pt"].includes(v)) return v; return "en"; })(),   // 13.12.2026: Englisch ist Standard, andere Sprachen nur per Auswahl
   map: store.get("map", "all"),
   pref: store.get("pref", "dia"),
   q: "",

@@ -17,7 +17,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const BASE = `http://127.0.0.1:${server.address().port}`;
   const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
-  const bad = []; let n = 0;
+  const bad = []; let n = 0;  // n zählt Unterseiten + Hüllen-Adressen
   for (const tab of Object.keys(PAGES).filter(t => !process.env.ONLY || process.env.ONLY.split(',').includes(t))) for (const pg of PAGES[tab]) {
     const p = await c.newPage(), errs = [], where = `#${tab}/${pg}`;
     p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
@@ -27,6 +27,30 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
     n++; const u = [...new Set(errs)];
     console.log((u.length ? 'FAIL ' : 'ok   ') + where + (u.length ? '\n  ' + u.slice(0, 5).join('\n  ') : ''));
     if (u.length) bad.push(where); await p.close();
+  }
+  // Hülle (Umbau 13.12.2026): Bereichs-Übersichten, Kurzadressen, alte deutsche Links, Handy + Deutsch
+  const ROUTES = [['teams', 'teams'], ['cards', 'cards'], ['events', 'events'], ['tools', 'tools'], ['pro', 'pro'],
+    ['players', 'wiki/players'], ['cc-simulator', 'cc/lineup'], ['peak-meta', 'peak/meta'], ['videos', 'wiki/events'],
+    ['wiki/spieler', 'wiki/players'], ['wiki/kommende-events', 'wiki/events'], ['cc/bestes-team', 'cc/best-team'], ['peak/aufstellung', 'peak/lineup'],
+    ['wiki/player-1101', 'wiki/player-1101'], ['', 'wiki/home']];
+  if (!process.env.ONLY) for (const [vp, loc] of [[{ width: 1280, height: 900 }, 'en-US'], [{ width: 390, height: 800 }, 'de-DE']]) {
+    const c2 = await b.newContext({ viewport: vp, locale: loc, isMobile: vp.width < 600, hasTouch: vp.width < 600 });
+    for (const [from, to] of ROUTES) {
+      const p = await c2.newPage(), errs = [], where = `#${from} (${vp.width}px)`;
+      p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
+      p.on('console', m => { if (m.type() === 'error' && !IGNORE.some(rx => rx.test(m.text()))) errs.push('console: ' + m.text()); });
+      try {
+        await p.goto(`${BASE}/index.html${from ? '#' + from : ''}`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
+        const got = await p.evaluate(() => location.hash.slice(1));
+        if (got !== to) errs.push(`address: expected #${to}, got #${got}`);
+        const vis = await p.evaluate(() => !!document.querySelector('#area.on, main iframe.on'));
+        if (!vis) errs.push('nothing visible');
+      } catch (e) { errs.push('load: ' + e.message.split('\n')[0]); }
+      n++; const u = [...new Set(errs)];
+      console.log((u.length ? 'FAIL ' : 'ok   ') + where + (u.length ? '\n  ' + u.slice(0, 5).join('\n  ') : ''));
+      if (u.length) bad.push(where); await p.close();
+    }
+    await c2.close();
   }
   await b.close(); server.close();
   console.log(`\n${n - bad.length}/${n} pages without errors` + (bad.length ? ': failed ' + bad.join(', ') : ''));

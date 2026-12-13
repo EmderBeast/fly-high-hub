@@ -1,0 +1,373 @@
+// Fly High Hub – Hülle (Umbau 13.12.2026): EINE Navigation für Wiki, CC-Simulator und Peak.
+// Die drei Apps laufen weiter unverändert in Rahmen (iframes). Ihre eigenen Seitenleisten blendet die Hülle aus (CSS-Einschub),
+// Seitenwechsel laufen wie bisher über die Knöpfe der App (Reihenfolge = PAGES in index.html).
+// Hängt von außen an: guide/guide.js (location.hash "#app/seite", "main iframe.on", ".chatbtn", window.hfhHubLang),
+// chat/chat.js (nav#top + #reload, window.hfhHubLang), Wiki-Startseite (parent .chatbtn). Diese Stellen stabil halten.
+(function () {
+  "use strict";
+  // ---------- Bereiche und Seiten ----------
+  const AREAS = {
+    teams:  { ico: "🏐", de: "Teams", en: "Teams", d: { de: "Beste Teams finden, Matches simulieren und eigene Teams bauen – für Club Contest und Peak.", en: "Find the best teams, simulate matches and build your own – for Club Contest and Peak." } },
+    cards:  { ico: "🃏", de: "Karten", en: "Cards", d: { de: "Alles über Spieler, Memories, Coaches, Schulen und Bonds, direkt aus den Spieldaten.", en: "Everything about players, memories, coaches, schools and bonds, straight from the game data." } },
+    events: { ico: "📅", de: "Events", en: "Events", d: { de: "Was läuft gerade, was kommt: Events, Banner, Release-Plan, Codes, Club Contest und Videos.", en: "What's on and what's next: events, banners, release plan, codes, Club Contest and videos." } },
+    tools:  { ico: "🧮", de: "Rechner", en: "Calculators", d: { de: "Diamanten und Ziehungen planen, Potentiale ausrechnen, Exercising-Fragen nachschlagen.", en: "Plan diamonds and pulls, work out potentials, look up Exercising questions." } },
+    pro:    { ico: "🔬", de: "Für Profis", en: "For pros", d: { de: "Formeln, Herkunft der Daten, Regeln der Simulatoren und Änderungslisten. Für den Anfang nicht nötig.", en: "Formulas, data sources, simulator rules and change logs. Not needed to get started." } }
+  };
+  const AREA_ORDER = ["teams", "cards", "events", "tools", "pro"];
+  // [Adresse, Bereich, Gruppe, Name DE, Name EN, Beschreibung DE, Beschreibung EN, top = auf der Übersicht hervorheben]
+  const R = [
+    ["cc/lineup", "teams", "sim", "CC-Simulator", "CC Simulator", "Club-Contest-Team aufstellen, simulieren und die besten Teams sehen.", "Set up a Club Contest team, simulate it and see the best teams.", 1],
+    ["peak/meta", "teams", "sim", "Peak-Meta", "Peak meta", "Die stärksten Teams im PvP-Modus Peak, für Global und Japan.", "The strongest teams in the Peak PvP mode, Global and Japan.", 1],
+    ["wiki/team-builder", "teams", "sim", "Team Builder", "Team Builder", "Team wie im Spiel zusammenstellen, mit Bonds und Teilen-Code.", "Build a team like in the game, with bonds and a share code.", 1],
+    ["scan/team", "teams", "sim", "Team-Scanner", "Team scanner", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt und im CC-Simulator geprüft. Alles bleibt in deinem Browser.", "Upload a lineup screenshot: the cards are recognised and checked in the CC simulator. Everything stays in your browser.", 1],
+    ["peak/lineup", "teams", "sim", "Peak-Simulator", "Peak simulator", "Eigenes Peak-Team gegen die stärksten Gegner spielen lassen.", "Play your own Peak team against the strongest opponents."],
+    ["cc/best-team", "teams", "sim", "Bestes Team je Spieler", "Best team per player", "Für jeden Spieler das beste CC-Team mit ihm.", "The best CC team for each player."],
+    ["peak/improve", "teams", "sim", "Peak-Team verbessern", "Improve Peak team", "Welcher Tausch dein Peak-Team am meisten stärkt.", "Which swap improves your Peak team the most."],
+    ["wiki/tier-list", "teams", "tier", "Tier List", "Tier list", "Alle Spieler nach Stärke sortiert.", "All players ranked by strength."],
+    ["cc/tierlist", "teams", "tier", "CC-Tierlist", "CC tier list", "Spieler-Rangliste für Club Contest, aus dem Simulator.", "Player ranking for Club Contest, from the simulator."],
+    ["peak/tierlist", "teams", "tier", "Peak-Tierlist", "Peak tier list", "Spieler-Rangliste für Peak.", "Player ranking for Peak."],
+    ["scan/account", "teams", "acc", "Meine Karten", "My cards", "Deine Karten einmal speichern, Hub-weit nutzen (Konto-Import).", "Save your cards once and use them across the Hub (account import)."],
+    ["cc/inventory", "teams", "acc", "Mein Konto (CC)", "My account (CC)", "Eintragen, welche Spieler du hast – dann zeigt der Simulator deine besten Teams.", "Enter the players you own – the simulator then shows your best teams."],
+    ["peak/inventory", "teams", "acc", "Mein Konto (Peak)", "My account (Peak)", "Deine Spieler für die Peak-Simulation.", "Your players for the Peak simulation."],
+    ["cc/ai-coach", "teams", "acc", "AI Coach (CC)", "AI Coach (CC)", "Tipps zu deinem CC-Team.", "Tips for your CC team."],
+    ["peak/ai-coach", "teams", "acc", "AI Coach (Peak)", "AI Coach (Peak)", "Tipps zu deinem Peak-Team.", "Tips for your Peak team."],
+    ["cc/save", "teams", "acc", "Speichern & Laden", "Save & load", "Teams und Konto sichern oder auf ein anderes Gerät holen.", "Back up teams and account or move them to another device."],
+
+    ["wiki/players", "cards", "", "Spieler", "Players", "Alle Karten mit Skills, Werten, Potentialen und Videos.", "All cards with skills, stats, potentials and videos.", 1],
+    ["wiki/memories", "cards", "", "Memories", "Memories", "Alle Memories und ihre Effekte.", "All memories and their effects.", 1],
+    ["wiki/bonds", "cards", "", "Bonds", "Bonds", "Bonds und Sammlungen: wer mit wem zusammen stärker wird.", "Bonds and collections: who gets stronger together."],
+    ["wiki/coaches", "cards", "", "Coaches", "Coaches", "Alle Coaches und was sie bewirken.", "All coaches and what they do."],
+    ["wiki/schools", "cards", "", "Schulen", "Schools", "Schulen mit ihren Spielern.", "Schools and their players."],
+
+    ["wiki/events", "events", "", "Events & Videos", "Events & videos", "Laufende und kommende Events mit Belohnungen, dazu Erklärvideos.", "Current and upcoming events with rewards, plus explainer videos.", 1],
+    ["wiki/banners", "events", "", "Banner", "Banners", "Alle Banner, neu oder Rerun, mit Terminen.", "All banners, new or rerun, with dates.", 1],
+    ["wiki/release-plan", "events", "", "Release-Plan", "Release plan", "Wann kommen Japan-Karten nach Global?", "When do Japan cards come to Global?"],
+    ["wiki/codes", "events", "", "Codes", "Codes", "Geschenk-Codes zum Einlösen.", "Gift codes to redeem."],
+    ["wiki/club-contest", "events", "", "Club Contest", "Club Contest", "Club Contest erklärt: Ablauf, Bosse, Belohnungen.", "Club Contest explained: schedule, bosses, rewards."],
+
+    ["wiki/diamond-calculator", "tools", "", "Diamanten-Rechner & Pull-Planer", "Diamond calculator & pull planner", "Reichen meine Diamanten bis zum Wunsch-Banner?", "Will my diamonds last until the banner I want?", 1],
+    ["wiki/gacha-calculator", "tools", "", "Gacha-Rechner", "Gacha calculator", "Chancen und Ziehungen bis zur Wunschkarte.", "Odds and pulls until the card you want.", 1],
+    ["cc/potential-calculator", "tools", "", "Potential-Rechner", "Potential calculator", "Was bringt welches Potential?", "What does each potential give?"],
+    ["cc/potential-guide", "tools", "", "Potential-Guide", "Potential guide", "Empfohlene Potentiale je Spieler.", "Recommended potentials per player."],
+    ["peak/potentials", "tools", "", "Peak-Potentiale", "Peak potentials", "Potentiale für Peak-Teams.", "Potentials for Peak teams."],
+    ["wiki/exercising-questions", "tools", "ex", "Exercising: Fragen", "Exercising: questions", "Alle Exercising-Fragen mit Antworten.", "All Exercising questions with answers."],
+    ["wiki/exercising-bot", "tools", "ex", "Exercising: Bot", "Exercising: bot", "Frage eintippen, Antwort bekommen.", "Type a question, get the answer."],
+    ["wiki/exercising-cards", "tools", "ex", "Exercising: Karten", "Exercising: cards", "Exercising-Karten im Überblick.", "Exercising cards at a glance."],
+
+    ["wiki/formula", "pro", "", "Formeln", "Formulas", "Wie die Werte im Spiel berechnet werden.", "How the game calculates the stats."],
+    ["wiki/sources", "pro", "", "Herkunft der Daten", "Data sources", "Woher jede Mechanik stammt: Mitschnitt, Tabelle oder Skilltext.", "Where each mechanic comes from: capture, table or skill text."],
+    ["cc/rules", "pro", "", "Regeln CC-Simulator", "CC simulator rules", "Annahmen und Einstellungen des CC-Simulators.", "Assumptions and settings of the CC simulator."],
+    ["peak/rules", "pro", "", "Regeln Peak", "Peak rules", "Regeln und Annahmen der Peak-Simulation.", "Rules and assumptions of the Peak simulation."],
+    ["peak/hfh-bot", "pro", "", "HFH-Bot (Peak)", "HFH bot (Peak)", "Der Peak-Gegner-Bot und wie er spielt.", "The Peak opponent bot and how it plays."],
+    ["cc/new", "pro", "", "Was ist neu (CC)", "What's new (CC)", "Änderungsliste des CC-Simulators.", "Change log of the CC simulator."],
+    ["wiki/home", "", "", "Start", "Home", "", ""]
+  ];
+  const GROUPS = { sim: ["Simulatoren & Meta", "Simulators & meta"], tier: ["Tier Lists", "Tier lists"], acc: ["Mein Konto", "My account"], ex: ["Exercising", "Exercising"] };
+  const ROUTE = {}; R.forEach(r => { ROUTE[r[0]] = { id: r[0], area: r[1], grp: r[2], de: r[3], en: r[4], dde: r[5], den: r[6], top: !!r[7] }; });
+  // Kurzadressen: "#players" → wiki/players, "#cc-simulator" → cc/lineup usw.
+  const ALIAS = { home: "wiki/home", start: "wiki/home", "cc-simulator": "cc/lineup", "cc-sim": "cc/lineup", simulator: "cc/lineup", "peak-meta": "peak/meta", peak: "peak/meta", "peak-simulator": "peak/lineup", "team-builder": "wiki/team-builder", "tier-list": "wiki/tier-list", calculators: "#tools", rechner: "#tools", karten: "#cards", profis: "#pro", videos: "wiki/events" };
+  ["players", "memories", "coaches", "schools", "bonds", "banners", "release-plan", "codes", "club-contest", "formula", "sources", "diamond-calculator", "gacha-calculator", "exercising-questions", "exercising-bot", "exercising-cards"].forEach(p => { ALIAS[p] = "wiki/" + p; });
+  ["best-team", "potential-guide", "potential-calculator"].forEach(p => { ALIAS[p] = "cc/" + p; });
+  ALIAS.potentials = "peak/potentials"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account";
+  const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
+  const ART_LIST = { player: "wiki/players", memory: "wiki/memories", coach: "wiki/coaches", school: "wiki/schools", bond: "wiki/bonds", collection: "wiki/bonds" };
+
+  // ---------- Sprache ----------
+  const LANGS = ["de", "en", "es", "fr", "pt"];
+  function store(k, v) { try { v === undefined ? (v = localStorage.getItem(k)) : localStorage.setItem(k, v); } catch (e) { v = null; } return v; }
+  const pick = l => { l = String(l || "").slice(0, 2).toLowerCase(); return LANGS.includes(l) ? l : null; };
+  window.hfhHubLang = function () {
+    const h = store("hfh:lang");
+    if (h === "de") return "de";
+    if (h === "en") { const w = store("hfhtools:lang"); return ["es", "fr", "pt"].includes(w) ? w : "en"; }
+    try { const f = document.querySelector("main iframe.on"), l = f && f.contentDocument && pick(f.contentDocument.documentElement.lang); if (l) return l; } catch (e) {}
+    return "en";   // 13.12.2026: Englisch ist Standard der ganzen Seite, andere Sprachen nur per Auswahl (bleibt gespeichert)
+  };
+  if (store("hfh:lang") === null) store("hfh:lang", "en");   // vor dem ersten Rahmen: alle Apps starten auf Englisch
+  const L = () => window.hfhHubLang() === "de" ? "de" : "en";   // Hülle: Deutsch oder Englisch (ES/FR/PT → Englisch)
+  const TX = {
+    de: { search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", open: "Öffnen", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche" },
+    en: { search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", open: "Open", more: "More pages", start: "Good to start with", areas: "Sections" }
+  };
+  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner" };
+  const nm = r => r[L()];
+
+  // ---------- Grundgerüst ----------
+  const main = document.getElementById("main"), side = document.getElementById("side"), areaEl = document.getElementById("area"),
+    crumbs = document.getElementById("crumbs"), bottom = document.getElementById("bottom"), loadEl = document.getElementById("load");
+  const frames = {}, sub = {}, want = {}, ready = {};
+  let cur = null, curArea = null, langCache = null;
+
+  // CSS-Einschub in die Apps: eigene Seitenleiste und Menüknopf aus, Inhalt volle Breite (die Knöpfe bleiben im DOM, die Hülle klickt sie)
+  const EMBED_CSS = `.app{grid-template-columns:minmax(0,1fr)!important}.app>.snav,#snav{display:none!important}#navShade,.navshade,#navBtn,.navbtn{display:none!important}
+#x3nav{display:none!important}`;
+  function navButtons(id) {
+    try {
+      const d = frames[id].contentDocument, nav = d && d.querySelector(".snav");
+      if (!nav) return [];
+      return [...nav.querySelectorAll("button")].filter(b => !b.id || /^tab/.test(b.id)).filter(b => !/ld-btn|(^| )sw( |$)|snav-tut/.test(b.className));
+    } catch (e) { return []; }
+  }
+  function embed(id) {
+    try {
+      const d = frames[id].contentDocument; if (!d || !d.head) return;
+      if (!d.getElementById("hub-embed")) { const st = d.createElement("style"); st.id = "hub-embed"; st.textContent = EMBED_CSS; d.head.appendChild(st); }
+      // Ctrl+K in der App öffnet die Hub-Suche
+      if (!d.__hubKeys) { d.__hubKeys = 1; d.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "k" || e.key === "K")) { e.preventDefault(); openSearch(); } }, true); }
+    } catch (e) {}
+  }
+
+  // ---------- Adresse ----------
+  function curId() { return cur ? cur + "/" + (sub[cur] || "") : ""; }
+  function setHash() {
+    const h = curArea ? curArea : cur + (sub[cur] ? "/" + sub[cur] : "");
+    if (location.hash.slice(1) !== h) history.replaceState(null, "", "#" + h);
+    paint();
+  }
+  function syncSub(id) {
+    try {
+      const h = decodeURIComponent(frames[id].contentWindow.location.hash.slice(1)); if (!h) return;
+      const bs = navButtons(id), i = bs.findIndex(b => b.dataset && b.dataset.tab === h);
+      if (i >= 0 && PAGES[id][i]) sub[id] = PAGES[id][i]; else if (id === "wiki" && ART.test(h)) sub[id] = h; else return;
+      if (cur === id && !curArea) setHash();
+    } catch (e) {}
+  }
+  function shownSub(id) {
+    if (sub[id]) return;
+    syncSub(id); if (sub[id]) return;
+    const i = navButtons(id).findIndex(b => b.getAttribute("aria-selected") === "true" || b.hasAttribute("aria-current"));
+    if (i >= 0 && PAGES[id][i]) sub[id] = PAGES[id][i];
+  }
+  function frameHash(id, h) { try { frames[id].contentWindow.location.hash = h; return true; } catch (e) { return false; } }
+  function hook(id) {
+    let tries = 0;
+    embed(id);
+    const t = setInterval(() => {
+      embed(id);
+      const bs = navButtons(id);
+      if (bs.length || ++tries > 80) {
+        clearInterval(t);
+        ready[id] = true;
+        try { frames[id].contentWindow.addEventListener("hashchange", () => syncSub(id)); } catch (e) {}
+        try { frames[id].contentDocument.addEventListener("click", e => {
+          const b = e.target.closest && e.target.closest("button"); if (!b) return;
+          const i = navButtons(id).indexOf(b); if (i < 0 || !PAGES[id][i]) return;
+          sub[id] = PAGES[id][i]; if (cur === id && !curArea) setHash();
+        }, true); } catch (e) {}
+        if (want[id]) { const i = PAGES[id].indexOf(want[id]); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = want[id]; } else if (id === "wiki" && ART.test(want[id]) && frameHash(id, want[id])) sub[id] = want[id]; want[id] = null; }
+        shownSub(id);
+        syncPro(id); syncLang(id);
+        if (cur === id && !curArea) { loadEl.classList.remove("on"); setHash(); }
+      }
+    }, 150);
+  }
+  function goPage(id, page) {
+    if (!page) return;
+    const bs = navButtons(id), i = PAGES[id].indexOf(page);
+    if (bs.length) { if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = page; } else if (id === "wiki" && ART.test(page) && frameHash(id, page)) sub[id] = page; }
+    else want[id] = page;
+  }
+  function show(id, page) {
+    if (!TABS[id]) { id = "wiki"; page = "home"; }
+    curArea = null; areaEl.classList.remove("on");
+    if (!frames[id]) {
+      const f = document.createElement("iframe");
+      f.src = TABS[id] + (id === "peak" && /[?&]team=/.test(location.search) ? location.search : "");   // Team-Link aus Peak
+      f.title = APP[id]; f.id = "panel-" + id;
+      f.addEventListener("load", () => hook(id));
+      main.appendChild(f);
+      frames[id] = f;
+      if (page) want[id] = page;
+      loadEl.classList.add("on");
+    } else goPage(id, page);
+    for (const k in frames) frames[k].classList.toggle("on", k === id);
+    if (!ready[id]) loadEl.classList.add("on"); else loadEl.classList.remove("on");
+    cur = id;
+    store("hfh3in1:tab", id);
+    setHash();
+    closeDrawer();
+    try { frames[id].contentWindow.focus(); } catch (e) {}
+  }
+  function showArea(a) {
+    curArea = a;
+    for (const k in frames) frames[k].classList.remove("on");   // guide.js sucht "iframe.on": auf der Übersicht gibt es keinen
+    loadEl.classList.remove("on");
+    renderArea();
+    areaEl.classList.add("on"); areaEl.scrollTop = 0;
+    setHash(); closeDrawer();
+  }
+  function resolve(raw) {
+    let h = decodeURIComponent(raw || "").replace(/^#/, "").replace(/^\/+|\/+$/g, "");
+    if (!h) return null;
+    if (AREAS[h]) return { area: h };
+    if (ALIAS[h]) { const a = ALIAS[h]; if (a[0] === "#") return { area: a.slice(1) }; h = a; }
+    if (ART.test(h)) return { id: "wiki", page: h };
+    let [id, page] = h.split("/");
+    if (!TABS[id]) return { id: "wiki", page: "home" };
+    page = (page && OLD[id] && OLD[id][page]) || page || null;
+    return { id, page };
+  }
+  function route(raw) {
+    const r = resolve(raw);
+    if (!r) { const t = store("hfh3in1:tab"); return show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
+    if (r.area) return showArea(r.area);
+    show(r.id, r.page);
+  }
+
+  // ---------- Zeichnen: Seitenleiste, Brotkrumen, Leiste unten, Übersicht ----------
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+  function currentRoute() {
+    if (curArea || !cur) return null;
+    const s = sub[cur] || "";
+    if (cur === "wiki" && ART.test(s)) return ROUTE[ART_LIST[s.split("-")[0]]];
+    return ROUTE[cur + "/" + s] || null;
+  }
+  const openAreas = new Set();
+  function renderSide() {
+    const t = TX[L()], r0 = currentRoute(), act = curArea || (r0 && r0.area), id0 = r0 && r0.id;
+    const isHome = !curArea && r0 && r0.id === "wiki/home";
+    let h = `<a class="home${isHome ? " cur" : ""}" href="#wiki/home"><span class="ico">🏠</span>${t.home}</a>`;
+    AREA_ORDER.forEach((a, n) => {
+      if (a === "pro") h += `<div class="sep"></div>`;
+      const A = AREAS[a], open = a === act || openAreas.has(a);
+      let lis = "", g = null;
+      R.filter(r => r[1] === a).forEach(r => {
+        if (r[2] !== g) { g = r[2]; if (g && GROUPS[g]) lis += `<li class="grp">${GROUPS[g][L() === "de" ? 0 : 1]}</li>`; }
+        lis += `<li><a href="#${r[0]}"${r[0] === id0 ? ' aria-current="page"' : ""}>${esc(L() === "de" ? r[3] : r[4])}</a></li>`;
+      });
+      h += `<div class="area${open ? " open" : ""}${a === act ? " cur" : ""}" data-a="${a}"><a href="#${a}"><span class="ico">${A.ico}</span>${A[L()]}<i class="chev"></i></a><ul>${lis}</ul></div>`;
+    });
+    const ver = verText();
+    h += `<div class="opts">
+      <label class="opt"><span>🌐</span><select id="langSel" aria-label="${t.lang}">${["de", "en", "es", "fr", "pt"].map(l => `<option value="${l}"${l === window.hfhHubLang() ? " selected" : ""}>${{ de: "Deutsch", en: "English", es: "Español", fr: "Français", pt: "Português" }[l]}</option>`).join("")}</select></label>
+      <div class="opt"><button type="button" class="sw" id="proSw" role="switch" aria-checked="${proOn() ? "true" : "false"}" aria-labelledby="proLbl"></button><span id="proLbl">${t.pro}<small>${t.proS}</small></span></div>
+      ${ver ? `<div class="ver">${esc(ver)}</div>` : ""}</div>`;
+    if (side.__h !== h) { side.__h = h; side.innerHTML = h; bindSide(); }
+  }
+  function bindSide() {
+    side.querySelectorAll(".area > a").forEach(a => a.addEventListener("click", e => {
+      const k = a.parentNode.dataset.a;
+      // Klick auf den offenen Bereich (nicht auf seiner Übersicht): nur zuklappen
+      if (a.parentNode.classList.contains("open") && curArea !== k && e.offsetX > a.clientWidth - 34) { e.preventDefault(); openAreas.delete(k); a.parentNode.classList.remove("open"); }
+    }));
+    const ls = side.querySelector("#langSel"); if (ls) ls.addEventListener("change", () => setLang(ls.value));
+    const ps = side.querySelector("#proSw"); if (ps) ps.addEventListener("click", () => setPro(!proOn()));
+  }
+  function renderCrumbs() {
+    const t = TX[L()], r = currentRoute();
+    let h = "";
+    if (curArea) h = `<span class="cur">${AREAS[curArea].ico} ${AREAS[curArea][L()]}</span>`;
+    else if (r && r.id !== "wiki/home") {
+      const A = AREAS[r.area], s = sub[cur] || "";
+      h = `<a class="lvl1" href="#${r.area}">${A[L()]}</a><span class="sep sep1">›</span>`;
+      if (cur === "wiki" && ART.test(s)) { h += `<a href="#${r.id}">${esc(nm(r))}</a><span class="sep">›</span><span class="cur">${esc(artTitle() || s)}</span>`; }
+      else h += `<span class="cur">${esc(nm(r))}</span>`;
+    }
+    if (crumbs.__h !== h) { crumbs.__h = h; crumbs.innerHTML = h; }
+    document.body.classList.toggle("sub", !!h);
+    const r2 = currentRoute(), title = curArea ? AREAS[curArea][L()] : r2 && r2.id !== "wiki/home" ? nm(r2) : null;
+    const want = title ? title + " – Fly High Hub" : (L() === "de" ? "Fly High Hub – HFH Wiki, CC-Simulator und Peak Challenge für Haikyu!! Fly High" : "Fly High Hub – HFH Wiki, CC Simulator and Peak Challenge for Haikyu!! Fly High");
+    if (document.title !== want) document.title = want;
+  }
+  function artTitle() { try { const e = frames.wiki.contentDocument.getElementById("pageTitle"); return e && e.textContent.trim(); } catch (e) { return ""; } }
+  function renderBottom() {
+    const r = currentRoute(), act = curArea || (r && (r.id === "wiki/home" ? "home" : r.area));
+    const items = [["#wiki/home", "home", "🏠", TX[L()].home]].concat(["teams", "cards", "events", "tools"].map(a => ["#" + a, a, AREAS[a].ico, AREAS[a][L()]]));
+    const h = items.map(([href, k, i, n]) => `<a href="${href}"${k === act ? ' class="cur" aria-current="page"' : ""}><i>${i}</i>${esc(n)}</a>`).join("");
+    if (bottom.__h !== h) { bottom.__h = h; bottom.innerHTML = h; }
+  }
+  function renderArea() {
+    const a = curArea; if (!a) return;
+    const A = AREAS[a], t = TX[L()], rs = R.filter(r => r[1] === a), de = L() === "de";
+    const card = r => `<a class="card${r[7] ? " top" : ""}" href="#${r[0]}"><b>${esc(de ? r[3] : r[4])}</b><span>${esc(de ? r[5] : r[6])}</span><em>${APP[r[0].split("/")[0]]}</em></a>`;
+    let h = `<h1><span>${A.ico}</span>${A[L()]}</h1><p>${A.d[L()]}</p>`;
+    const top = rs.filter(r => r[7]);
+    if (top.length) h += `<h2>${t.start}</h2><div class="cards">${top.map(card).join("")}</div>`;
+    const groups = [...new Set(rs.filter(r => !r[7]).map(r => r[2]))];
+    groups.forEach(g => {
+      const list = rs.filter(r => !r[7] && r[2] === g); if (!list.length) return;
+      h += `<h2>${g && GROUPS[g] ? GROUPS[g][de ? 0 : 1] : (top.length ? t.more : "")}</h2><div class="cards">${list.map(card).join("")}</div>`;
+    });
+    h += `<a class="back" href="#wiki/home">${t.back}</a>`;
+    if (areaEl.__h !== h) { areaEl.__h = h; areaEl.innerHTML = h; }
+  }
+  function verText() {
+    if (!cur || curArea) return "";
+    try { const v = frames[cur].contentDocument.querySelector(".snav-ver"); return v ? v.textContent.trim() : ""; } catch (e) { return ""; }
+  }
+  function paint() {
+    const t = TX[L()];
+    document.documentElement.lang = window.hfhHubLang();
+    renderSide(); renderCrumbs(); renderBottom(); if (curArea) renderArea();
+    const sb = document.getElementById("searchBtn"); document.getElementById("searchLbl").textContent = t.search; sb.title = t.searchS + " (Ctrl+K)"; sb.setAttribute("aria-label", t.searchS);
+    const rl = document.getElementById("reload"); rl.title = t.reloadT; rl.setAttribute("aria-label", t.reloadT); rl.querySelector(".lg").textContent = " " + t.reload;
+    const mb = document.getElementById("menuBtn"); mb.setAttribute("aria-label", t.menu); mb.title = t.menu;
+    bottom.setAttribute("aria-label", t.areas);
+    document.getElementById("loadTxt").textContent = t.load;
+    if (window.HFHSearch && langCache !== L()) { langCache = L(); window.HFHSearch.setLang(L()); }
+  }
+
+  // ---------- Sprache und Profi-Ansicht an die Apps weitergeben ----------
+  function setLang(l) {
+    store("hfh:lang", l === "de" ? "de" : "en"); store("hfhtools:lang", l);
+    for (const id in frames) syncLang(id, true);
+    side.__h = null; paint();
+  }
+  function syncLang(id, force) {
+    const l = window.hfhHubLang();
+    try {
+      const d = frames[id].contentDocument; if (!d) return;
+      if (!force && pick(d.documentElement.lang) === l) return;
+      const li = d.querySelector('.snav .ld-list li[data-lang="' + l + '"], #ldList li[data-lang="' + l + '"]');
+      if (li && li.getAttribute("aria-selected") !== "true") li.click();
+      // Nimmt die App den Klick nicht an (CC bei ES/FR/PT), eigene Sprachwahl der App setzen und den Rahmen neu laden
+      if (force && li) setTimeout(() => {
+        try {
+          const li2 = frames[id].contentDocument.querySelector('.snav .ld-list li[data-lang="' + l + '"], #ldList li[data-lang="' + l + '"]');
+          if (!li2 || li2.getAttribute("aria-selected") === "true") return;
+          if (id === "cc") store("hfhcc:lang", l + "|" + (l === "de" ? "de" : "en"));
+          reloadFrame(id);
+        } catch (e) {}
+      }, 700);
+    } catch (e) {}
+  }
+  function reloadFrame(id) { want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on"); frames[id].src = TABS[id]; }
+  function proOn() { return store("hfh:pro") === "1"; }
+  function setPro(on) { store("hfh:pro", on ? "1" : "0"); for (const id in frames) syncPro(id); side.__h = null; paint(); }
+  function syncPro(id) {
+    try {
+      const sw = frames[id].contentDocument.getElementById("advSw"); if (!sw) return;
+      const inner = sw.getAttribute("aria-checked") === "true";
+      if (store("hfh:pro") === null) { store("hfh:pro", inner ? "1" : "0"); side.__h = null; return; }   // erster Besuch: Stand der App übernehmen
+      if (inner !== proOn()) sw.click();
+    } catch (e) {}
+  }
+
+  // ---------- Handy-Schublade ----------
+  function closeDrawer() { document.body.classList.remove("drawer"); document.getElementById("menuBtn").setAttribute("aria-expanded", "false"); }
+  document.getElementById("menuBtn").addEventListener("click", () => { const o = !document.body.classList.contains("drawer"); document.body.classList.toggle("drawer", o); document.getElementById("menuBtn").setAttribute("aria-expanded", String(o)); });
+  document.getElementById("shade").addEventListener("click", closeDrawer);
+  addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+
+  // ---------- Suche ----------
+  function openSearch() { if (window.HFHSearch) window.HFHSearch.open(); }
+  document.getElementById("searchBtn").addEventListener("click", openSearch);
+  function initSearch() {
+    if (!window.HFHSearch || initSearch.done) return; initSearch.done = 1;
+    window.HFHSearch.addPages(R.filter(r => r[1]).map(r => ({ k: "page", h: r[0], de: r[3], en: r[4], s_de: r[5], s_en: r[6], area_de: AREAS[r[1]].de, area_en: AREAS[r[1]].en, x: r[0].replace(/[\/-]/g, " ") + " " + APP[r[0].split("/")[0]] }))
+      .concat(AREA_ORDER.map(a => ({ k: "page", h: a, de: AREAS[a].de + " – Übersicht", en: AREAS[a].en + " – overview", s_de: AREAS[a].d.de, s_en: AREAS[a].d.en, area_de: "", area_en: "" }))));
+    window.HFHSearch.onPick(h => { if (location.hash.slice(1) === h) route(h); else location.hash = h; });
+    langCache = L(); window.HFHSearch.setLang(L());
+  }
+  addEventListener("DOMContentLoaded", initSearch); addEventListener("load", initSearch);
+
+  // ---------- Start ----------
+  document.getElementById("reload").addEventListener("click", () => {
+    if (curArea) return location.reload();
+    if (cur && frames[cur]) reloadFrame(cur);
+  });
+  addEventListener("hashchange", () => route(location.hash));
+  route(location.hash);
+  setInterval(() => { if (cur && !curArea) syncSub(cur); paint(); }, 1000);   // Sprachwahl/Artikelwechsel in der App mitbekommen
+  addEventListener("storage", e => { if (e.key === "hfh:lang" || e.key === "hfhtools:lang") { side.__h = null; paint(); } });
+})();
