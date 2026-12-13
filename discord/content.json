@@ -1117,16 +1117,21 @@
   }
  },
  "youtube": {
-  "note": "YouTube-Kanäle für das Discord-Forum #youtube. lang: English/Japanese/Spanish/French/... (en = Tag English, ja = Japanese, sonst Other). filter: true = nur Videos mit Haikyu/ハイキュー/ハイフラ im Titel (für Kanäle mit vielen Spielen). id = Kanal-ID (UC...); fehlt sie, sucht der Bot sie über den @handle.",
+  "note": "YouTube-Kanäle für das Discord-Forum #youtube. lang: English/Japanese/Spanish/French/... (en = Tag English, ja = Japanese, sonst Other). filter: true = nur Videos mit einem der keywords im Titel. Emre 13.12.: bei ALLEN Kanälen nur Haikyu-FLY-HIGH-Videos, also überall true. id = Kanal-ID (UC...); fehlt sie, sucht der Bot sie über den @handle.",
   "keywords": [
-   "haikyu",
-   "haikyuu",
    "fly high",
    "flyhigh",
+   "haikyu",
+   "haikyu!!",
+   "haikyuu",
    "hfh",
+   "hq fly high",
    "ハイキュー",
+   "ハイキュー!!",
+   "ハイキューフライハイ",
    "ハイフラ",
-   "하이큐"
+   "하이큐",
+   "하이큐 fly high"
   ],
   "channels": [
    {
@@ -1134,7 +1139,7 @@
     "handle": "@scorpion31__31",
     "id": "UCEnmb-EPmpXDKTAMy3wh-tg",
     "lang": "en",
-    "filter": false
+    "filter": true
    },
    {
     "name": "Omid F2P",
@@ -1197,7 +1202,7 @@
     "handle": "@haikyu_haifura",
     "id": "UCPagCP8lrYHJlCZyWGI8Tng",
     "lang": "ja",
-    "filter": false
+    "filter": true
    },
    {
     "name": "つきかわ",
@@ -1210,7 +1215,8 @@
     "name": "ひけん",
     "handle": "@-H1KEN",
     "lang": "ja",
-    "filter": true
+    "filter": true,
+    "id": "UCFYJ-9GvwzC_dOWOWeiZepQ"
    }
   ]
  }
