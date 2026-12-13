@@ -1,0 +1,1352 @@
+{
+ "id": "skills-3-2026-12-13",
+ "title": "Every card's skills · Part 3",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "Every card's skills, part 3: Nekoma. 21 cards, strongest first. For each card you see all four skills, and we explain the ultimate. Values are at the highest skill level.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Every card's skills",
+      "Part 3"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Nekoma",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "In this part",
+     "text": "21 cards · all 4 skills",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "Kenma Kozume from Sakura, SP setter. Ultimate, Tactical Bait: Kenma performs an unblockable Setter Dump with 315 percent of his Set stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5003,
+     "name": "KENMA",
+     "sub": "SP · SAKURA · Sakura",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Quiet Authority",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hidden Trigger",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Read The Gaps",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Tactical Bait",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Taketora Yamamoto from Sakura, SP wing spiker. Ultimate, Natural Strength: Yamamoto performs one Power Spike with power equal to 310 percent of Power Attack stats; consumes all Gritty Spirit stacks, each stack increases Attack Technique and DEF Technique by 2 percent, up to a maximum of 20 percent, lasting 1 rounds; when your team's players achieve PERFECT ball contacts not less than 2 times this round, this spike's power increases by 50 percent of Power Attack stats.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5005,
+     "name": "YAMAMOTO",
+     "sub": "SP · SAKURA · Sakura",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Gritty Creed",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Instant Reflex",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Indomitable Conviction",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Natural Strength",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Tetsuro Kuroo from Fireworks Festival, SP middle blocker. Ultimate, Disgusting Block: Kuroo performs a Block with 360 percent of his Block stat; if this Block result is not PERFECT but does not lose the point, your side's next Receive will not lose the point; if this Block result is PERFECT, your side's players' Basic Stats increase by 15 percent, lasting for 8 net crossing(s).",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5302,
+     "name": "KUROO",
+     "sub": "SP · FIREWORKS FESTIVAL · FF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Commander",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Phantom Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Flawless Player",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Disgusting Block",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Morisuke Yaku from Fireworks Festival, SP libero. Ultimate, Defensive Core: Yaku performs a Receive with power equal to 310 percent of his Receive stat; when his Analysis Buff exceeds 2 stacks, all Analysis Buffs are cleared, your on-court players recover 10 Stamina, and your other players' Receive stat increases by 2000 points until his next receive.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5303,
+     "name": "YAKU",
+     "sub": "SP · FIREWORKS FESTIVAL · FF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Predictive Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "A-Set",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Gap-Filling Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Defensive Core",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Kenma Kozume from Term-End, SP setter. Ultimate, Effective Technique: Kenma performs one set with power equal to 320 percent of Set stats; when your players' receives are PERFECT, this set is guaranteed to be Critical and doesn't enter cooldown; when your players' receives are not PERFECT, this set's power increases by 200 percent of Set stats, the team gains 2 stack(s) of Maintain.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5801,
+     "name": "KENMA",
+     "sub": "SP · TERM-END · TE",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Fill The Gaps",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Defensive Tactics",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Team Core",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Effective Technique",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Lev Haiba from Term-End, SP middle blocker. Ultimate, Explosive Offense: Lev performs a Quick Spike with power equal to 320 percent of Quick Attack stat; If your side's last set is PERFECT, this spike's power increases by 40 percent of Quick Attack stat; when your side's last receive and set are both PERFECT, this spike ignores blocks and its power increases by 60 percent of Quick Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5802,
+     "name": "LEV",
+     "sub": "SP · TERM-END · TE",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Scorer",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Spirited Block",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Ace Reserve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Explosive Offense",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Tetsuro Kuroo from School Flag, SP middle blocker. Ultimate, Skilled Block: Kuroo performs a Block with 340 percent of his Block stat; when Kuroo's block result is not PERFECT, the cooldown of Skilled Block is reset, and the power of his next Block increases by 60 percent of Block stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 6001,
+     "name": "KUROO",
+     "sub": "SP · SCHOOL FLAG · Flag",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Reliable Captain",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Steadfast Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Leadership",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Skilled Block",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Tetsuro Kuroo, UR middle blocker. Ultimate, Reactive Block: Kuroo performs a Block with 295 percent of Block stat as power; when the opponent's spiking player is affected by a debuff, increases this block's power by an additional 20 percent of Block stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · UR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1301,
+     "name": "KUROO",
+     "sub": "UR · NEKOMA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Supreme Captain",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "A-Quick Attack",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Conductor",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Reactive Block",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Morisuke Yaku, SSR libero. Ultimate, Reliable Reception: Yaku performs a Receive with 300 percent of his Receive stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1303,
+     "name": "YAKU",
+     "sub": "SSR · NEKOMA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Defense Master",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Reliable Shield",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Ultimate Libero",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Reliable Reception",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Kenma Kozume, SSR setter. Ultimate, Deceptive Dump: Kenma performs an unblockable Setter Dump with 280 percent of his Set stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1305,
+     "name": "KENMA",
+     "sub": "SSR · NEKOMA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Divine Vision",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Steady Setting",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "The Brain",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Deceptive Dump",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Lev Haiba, SSR middle blocker. Ultimate, Talented Spike: Lev performs a Quick Spike with 305 percent of his Quick Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1311,
+     "name": "LEV",
+     "sub": "SSR · NEKOMA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Triggered Burst",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Momentum Block",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Gifted Athlete",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Talented Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Tetsuro Kuroo from Practice, SSR middle blocker. Ultimate, Lockdown: Kuroo performs a Block with 230 percent of Block stat as power; when other front row Block-type players are present, increases this block's power by 15 percent of Block stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1331,
+     "name": "KUROO",
+     "sub": "SSR · PRACTICE · Practice",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Expert's Aura",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Steady Offense",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Block Control Tower",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Lockdown",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Nobuyuki Kai, SR opposite. Ultimate, Perfect Reception: Kai performs a Receive with 275 percent of Receive stat as power; when this Receive's result is NORMAL, changes it to PERFECT.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1302,
+     "name": "KAI",
+     "sub": "SR · NEKOMA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Targeted Jump Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Power Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Stamina Match",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Perfect Reception",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Taketora Yamamoto, SR wing spiker. Ultimate, Exhaust Spike: Yamamoto performs a Power Spike with 280 percent of his Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1304,
+     "name": "YAMAMOTO",
+     "sub": "SR · NEKOMA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Peak Performance",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Perfect Defense",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Gritty Spirit",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Exhaust Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Shohei Fukunaga, SR wing spiker. Ultimate, Right-On-Line: Fukunaga performs a Power Spike with 280 percent of Power Attack stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1306,
+     "name": "FUKUNAGA",
+     "sub": "SR · NEKOMA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Rally Point",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Back Row Tactics",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Firm Reception",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Right-On-Line",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "So Inuoka, SR middle blocker. Ultimate, Cover Block: Inuoka performs a Block with 240 percent of Block stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1307,
+     "name": "INUOKA",
+     "sub": "SR · NEKOMA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Explosive Quick Attack",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Shutdown Block",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Unquenchable Spirit",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Cover Block",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Tamahiko Teshiro, SR setter. Ultimate, Ceiling Serve: Teshiro performs a Ceiling Serve with 275 percent of Serve stat as power; for this Serve, TESHIRO's Awareness increases by 10 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1309,
+     "name": "TESHIRO",
+     "sub": "SR · NEKOMA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Calm Setting",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Focused Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Precise Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Ceiling Serve",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Morisuke Yaku from Practice, SR libero. Ultimate, High-Precision Receive: Yaku performs a Receive with 280 percent of Receive stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1333,
+     "name": "YAKU",
+     "sub": "SR · PRACTICE · Practice",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Nekoma Spirit",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Defense Fortress",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Absolute Defense",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "High-Precision Receive",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Kenma Kozume from Practice, SR setter. Ultimate, Strategist Of The Court: Kenma performs a Set with 280 percent of Set stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1335,
+     "name": "KENMA",
+     "sub": "SR · PRACTICE · Practice",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Maintain",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Setting Core",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Tactical Direction",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Strategist Of The Court",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Lev Haiba from Practice, SR middle blocker. Ultimate, Offensive Wing: Lev performs a Quick Spike with 280 percent of Quick Attack stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1341,
+     "name": "LEV",
+     "sub": "SR · PRACTICE · Practice",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Promising Player",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Evolved Block",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Free Spirit",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Offensive Wing",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Yuki Shibayama, R libero. Ultimate, Hearty Receive: Shibayama performs a Receive with 220 percent of Receive stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Nekoma · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1312,
+     "name": "SHIBAYAMA",
+     "sub": "R · NEKOMA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Basic Save",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Hearty Save",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Receive",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Full skill texts, resonances and bonds for every card are in the wiki on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Every card",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/players",
+     "white": true,
+     "at": 1.4
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

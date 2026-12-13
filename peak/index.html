@@ -14341,7 +14341,7 @@ const hubLang = () => { try { const v = String(localStorage.getItem('hfh:lang') 
 const hubLangSet = l => { try { localStorage.setItem('hfh:lang', l === 'de' ? 'de' : 'en'); } catch (e) { /* no storage */ } };
 const langStart = () => {
   const own = store.get('lang', null), hub = hubLang();
-  const l = hub && !(hub === 'en' && own && own !== 'de') ? hub : own || ((navigator.language || 'de').slice(0, 2) === 'de' ? 'de' : 'en');
+  const l = hub && !(hub === 'en' && own && own !== 'de') ? hub : own || 'en';   // 13.12.2026: English is the site default
   if (l !== own && (own || hub)) store.set('lang', l);
   return l;
 };

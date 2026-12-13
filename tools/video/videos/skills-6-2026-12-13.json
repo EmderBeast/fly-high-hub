@@ -1,0 +1,1291 @@
+{
+ "id": "skills-6-2026-12-13",
+ "title": "Every card's skills · Part 6",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "Every card's skills, part 6: Inarizaki and Itachiyama. 20 cards, strongest first. For each card you see all four skills, and we explain the ultimate. Values are at the highest skill level.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Every card's skills",
+      "Part 6"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Inarizaki · Itachiyama",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "In this part",
+     "text": "20 cards · all 4 skills",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "Inarizaki. Shinsuke Kita from Fireworks Festival, SP wing spiker. Ultimate, Rally The Troops: Kita performs a Receive with power equal to 320 percent of his Receive stat; 1 stacks of every type of Debuff are removed from your on-court players, and when Debuffs are removed this way, that player's Attack Technique and Defense Technique increase by 15 percent for 1 rounds.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Inarizaki · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5304,
+     "name": "KITA",
+     "sub": "SP · FIREWORKS FESTIVAL · FF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Full Potential",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Steady Save",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Emergency Rescue",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Rally The Troops",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Rintaro Suna from Fireworks Festival, SP middle blocker. Ultimate, Unexpected Spike: Suna performs a Quick Spike with with power equal to 340 percent of his Quick Attack stat; after the Slacking Off debuff first falls below 3 stack(s), UNEXPECTED SPIKE ignores blocks, and the power of this spike increases by 60 percent of his Quick Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Inarizaki · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5305,
+     "name": "SUNA",
+     "sub": "SP · FIREWORKS FESTIVAL · FF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Slow Starter",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Predictive Block",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Feint Attack Posture",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Unexpected Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Hitoshi Ginjima from Cleanup, SP wing spiker. Ultimate, Tide-Turning Strike: Ginjima performs a Power Spike with 340 percent of his Power Attack stat; opponent's blocking and receiving players' stamina decreases by 8 points; when your Lineup Specialty counters the opponent's, Ginjima's Attack Technique increases by 20 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Inarizaki · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5504,
+     "name": "GINJIMA",
+     "sub": "SP · CLEANUP · Cleanup",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Formidable Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Powerful Defense",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Infinite Offense",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Tide-Turning Strike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Atsumu Miya from Winter Break, SP setter. Ultimate, Precisely Guided Set: Atsumu performs a Set with 320 percent of his Set stat; when Atsumu's Attack Technique is not less than 40 percent, guarantees the next set is Critical.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Inarizaki · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5602,
+     "name": "ATSUMU",
+     "sub": "SP · WINTER BREAK · WB",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Unrestrained",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Unmatched Technique",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Instinct Set",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Precisely Guided Set",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Osamu Miya from Winter Break, SP opposite. Ultimate, Devouring Quick Attack: Osamu performs a Quick Spike with 315 percent of his Quick Attack stat; when Osamu's Attack Technique is not less than 40 percent, this spike's power increases by 60 percent of Quick Attack stat, this spike ignores blocks.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Inarizaki · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5603,
+     "name": "OSAMU",
+     "sub": "SP · WINTER BREAK · WB",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Lightning Quick Attack",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Masterful Set",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Tactical Read",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Devouring Quick Attack",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Aran Ojiro from Winter Sports, SP wing spiker. Ultimate, Bold Spike: Aran performs a Power Spike with 320 percent of his Power Attack stat; if his Stamina is below 40 points, his Strength increases by 100 percent for 2 net crossings.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Inarizaki · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5703,
+     "name": "ARAN",
+     "sub": "SP · WINTER SPORTS · WS",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Ultimate Offense",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Expert Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Exceptional Strength",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Bold Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Atsumu Miya, UR setter. Ultimate, The Dual Wielder: Atsumu alternates between Jump Float Serve and Jump Power Serve.\\n→ Jump Float: Performs a Jump Float Serve with 290 percent of his Serve stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Inarizaki · UR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2707,
+     "name": "ATSUMU",
+     "sub": "UR · INARIZAKI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Tactical Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Clean Set",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Precision Feed",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "The Dual Wielder",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Osamu Miya, UR opposite. Ultimate, Flex Quick Spike: Osamu performs a Quick Spike with 320 percent of his Quick Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Inarizaki · UR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2711,
+     "name": "OSAMU",
+     "sub": "UR · INARIZAKI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Agile Conversion",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Suppressive Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Versatile Pressure",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Flex Quick Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Shinsuke Kita, SSR wing spiker. Ultimate, Solid Reception: Kita performs a Receive with 295 percent of his Receive stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Inarizaki · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2701,
+     "name": "KITA",
+     "sub": "SSR · INARIZAKI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Steady Principles",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Unshaken Save",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Disciplined Execution",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Solid Reception",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Aran Ojiro, SSR wing spiker. Ultimate, Thunder Spike: Aran performs a Power Spike with 300 percent of his Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Inarizaki · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2704,
+     "name": "ARAN",
+     "sub": "SSR · INARIZAKI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Rhythm Control",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Precision Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Offensive Surge",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Thunder Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Hitoshi Ginjima, SSR wing spiker. Ultimate, Backline Burst: Ginjima performs a Power Spike with 285 percent of his Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Inarizaki · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2705,
+     "name": "GINJIMA",
+     "sub": "SSR · INARIZAKI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Balanced Force",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hardline Pick",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Team-Linked Impulse",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Backline Burst",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Rintaro Suna, SSR middle blocker. Ultimate, Lateral Strike: Suna performs a Quick Spike with 300 percent of his Quick Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Inarizaki · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2710,
+     "name": "SUNA",
+     "sub": "SSR · INARIZAKI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Blocking Window",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Clean Read Block",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Deceptive Angle",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Lateral Strike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Michinari Akagi, SSR libero. Ultimate, Gritty Receive: Akagi performs a Receive with 300 percent of his Receive stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Inarizaki · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2715,
+     "name": "AKAGI",
+     "sub": "SSR · INARIZAKI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Inspiring Save",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Reliable Libero",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Full-Court Commitment",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Gritty Receive",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Ren Omimi, SR middle blocker. Ultimate, Seamless Block: REN ŌMIMI performs a Block with 280 percent of his Block stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Inarizaki · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2702,
+     "name": "OMIMI",
+     "sub": "SR · INARIZAKI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Wall Of Inarizaki",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Blocking Endurance",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Adaptive Blocking",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Seamless Block",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Yuto Kosaku, R wing spiker. Ultimate, Hearty Serve: Kosaku performs a Serve with 220 percent of Serve stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Inarizaki · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2713,
+     "name": "KOSAKU",
+     "sub": "R · INARIZAKI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hearty Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Basic Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Serve",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Heisuke Riseki, R wing spiker. Ultimate, Hearty Serve: Riseki performs a Serve with 220 percent of Serve stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Inarizaki · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2714,
+     "name": "RISEKI",
+     "sub": "R · INARIZAKI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hearty Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Basic Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Serve",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Itachiyama. Kiyoomi Sakusa from Winter Break, SP wing spiker. Ultimate, Powerful Receive: Sakusa performs a Receive with 320 percent of his Receive stat; if Sakusa received a Debuff during the current rally, this Receive is guaranteed to be Critical, and its power increases by 60 percent of his Receive stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Itachiyama · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5604,
+     "name": "SAKUSA",
+     "sub": "SP · WINTER BREAK · WB",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Perfectionist",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Advantageous Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "No Regrets",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Powerful Receive",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Motoya Komori from Winter Break, SP libero. Ultimate, Game-Changing Set: Komori performs a Set with 300 percent of his Set stat; if Komori has a Debuff, all of his Debuffs are removed, the cooldown of Game-Changing Set is reset, and the power of this Set increases by 80 percent of his Set stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Itachiyama · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5605,
+     "name": "KOMORI",
+     "sub": "SP · WINTER BREAK · WB",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Key To The Team",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "All-Around Defensive Guardian",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Team Support",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Game-Changing Set",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Kiyoomi Sakusa, UR wing spiker. Ultimate, Spiral Spike: Sakusa performs a Power Spike with 340 percent of his Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Itachiyama · UR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2510,
+     "name": "SAKUSA",
+     "sub": "UR · ITACHIYAMA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Relentless Offense",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Flawless",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Top Spiker",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Spiral Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Motoya Komori, UR libero. Ultimate, Rally Ignition Receive: Komori performs a Receive with 320 percent of his Receive stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Itachiyama · UR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2513,
+     "name": "KOMORI",
+     "sub": "UR · ITACHIYAMA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Defense Core",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Phantom Set",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Game Shaper",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Rally Ignition Receive",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ]
+  },
+  {
+   "say": "Full skill texts, resonances and bonds for every card are in the wiki on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Every card",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/players",
+     "white": true,
+     "at": 1.4
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

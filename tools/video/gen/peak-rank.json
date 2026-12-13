@@ -1,0 +1,662 @@
+{
+ "cal": "true",
+ "seeds": 96,
+ "resEngine": "4.63.293",
+ "gl": {
+  "nA": 18,
+  "nD": 10,
+  "atk": [
+   {
+    "w": 0.6604200000000001,
+    "idx": 74,
+    "start": {
+     "1": 1409,
+     "2": 5701,
+     "3": 5702,
+     "4": 2204,
+     "5": 5601,
+     "6": 5001
+    },
+    "end": {
+     "1": 5801,
+     "2": 5701,
+     "3": 5702,
+     "4": 5302,
+     "5": 5501,
+     "6": 5802
+    },
+    "li": 1513,
+    "liberoFor": "OP",
+    "coach": 1,
+    "names": [
+     "Kenma TE",
+     "Korai WS",
+     "Hirugami WS",
+     "Kuroo FF",
+     "Oikawa ScF",
+     "Lev TE"
+    ],
+    "startNames": [
+     "Haga",
+     "Korai WS",
+     "Hirugami WS",
+     "Higashiyama",
+     "Tendo WB",
+     "Hinata Sakura"
+    ],
+    "liName": "Sakunami",
+    "subs": [
+     {
+      "afterRally": 1,
+      "out": 1409,
+      "in": 5801
+     },
+     {
+      "afterRally": 1,
+      "out": 2204,
+      "in": 5302
+     },
+     {
+      "afterRally": 1,
+      "out": 5601,
+      "in": 5501
+     },
+     {
+      "afterRally": 1,
+      "out": 5001,
+      "in": 5802
+     }
+    ],
+    "spec": "auto",
+    "global": true,
+    "src": "s11_g24.json"
+   },
+   {
+    "w": 0.57604,
+    "idx": 25,
+    "start": {
+     "1": 5102,
+     "2": 5701,
+     "3": 5702,
+     "4": 5402,
+     "5": 5601,
+     "6": 5901
+    },
+    "end": {
+     "1": 5801,
+     "2": 5701,
+     "3": 5702,
+     "4": 5302,
+     "5": 5501,
+     "6": 5802
+    },
+    "li": 3212,
+    "liberoFor": "OP",
+    "coach": 1,
+    "names": [
+     "Kenma TE",
+     "Korai WS",
+     "Hirugami WS",
+     "Kuroo FF",
+     "Oikawa ScF",
+     "Lev TE"
+    ],
+    "startNames": [
+     "Sugawara AS",
+     "Korai WS",
+     "Hirugami WS",
+     "Koganegawa SpF",
+     "Tendo WB",
+     "Hinata Jazz"
+    ],
+    "liName": "Toobetsu",
+    "subs": [
+     {
+      "afterRally": 1,
+      "out": 5102,
+      "in": 5801
+     },
+     {
+      "afterRally": 1,
+      "out": 5402,
+      "in": 5302
+     },
+     {
+      "afterRally": 1,
+      "out": 5601,
+      "in": 5501
+     },
+     {
+      "afterRally": 1,
+      "out": 5901,
+      "in": 5802
+     }
+    ],
+    "spec": "auto",
+    "global": true,
+    "src": "best_futa_v3_power_futa_s_powerc.json"
+   },
+   {
+    "w": 0.5593899999999999,
+    "idx": 34,
+    "start": {
+     "1": 5102,
+     "2": 5701,
+     "3": 5302,
+     "4": 5702,
+     "5": 1605,
+     "6": 5802
+    },
+    "end": {
+     "1": 5801,
+     "2": 5701,
+     "3": 5302,
+     "4": 5702,
+     "5": 5501,
+     "6": 5802
+    },
+    "li": 3212,
+    "liberoFor": "OP",
+    "coach": 1,
+    "names": [
+     "Kenma TE",
+     "Korai WS",
+     "Kuroo FF",
+     "Hirugami WS",
+     "Oikawa ScF",
+     "Lev TE"
+    ],
+    "startNames": [
+     "Sugawara AS",
+     "Korai WS",
+     "Kuroo FF",
+     "Hirugami WS",
+     "Tendo",
+     "Lev TE"
+    ],
+    "liName": "Toobetsu",
+    "subs": [
+     {
+      "afterRally": 1,
+      "out": 5102,
+      "in": 5801
+     },
+     {
+      "afterRally": 1,
+      "out": 1605,
+      "in": 5501
+     }
+    ],
+    "spec": "auto",
+    "global": true,
+    "src": "final2_gl_power.json"
+   }
+  ],
+  "def": [
+   {
+    "w": 0.7089,
+    "idx": 45,
+    "start": {
+     "1": 5702,
+     "2": 5701,
+     "3": 5801,
+     "4": 5302,
+     "5": 5501,
+     "6": 5001
+    },
+    "end": {
+     "1": 5702,
+     "2": 5701,
+     "3": 5801,
+     "4": 5302,
+     "5": 5501,
+     "6": 5001
+    },
+    "li": 1104,
+    "liberoFor": "OP",
+    "coach": 1,
+    "names": [
+     "Hirugami WS",
+     "Korai WS",
+     "Kenma TE",
+     "Kuroo FF",
+     "Oikawa ScF",
+     "Hinata Sakura"
+    ],
+    "startNames": [
+     "Hirugami WS",
+     "Korai WS",
+     "Kenma TE",
+     "Kuroo FF",
+     "Oikawa ScF",
+     "Hinata Sakura"
+    ],
+    "liName": "Nishinoya",
+    "subs": [],
+    "spec": "auto",
+    "global": true,
+    "src": "gl_def_1012.json"
+   },
+   {
+    "w": 0.6898166666666665,
+    "idx": 44,
+    "start": {
+     "1": 5801,
+     "2": 5701,
+     "3": 5702,
+     "4": 5302,
+     "5": 5501,
+     "6": 5802
+    },
+    "end": {
+     "1": 5801,
+     "2": 5701,
+     "3": 5702,
+     "4": 5302,
+     "5": 5501,
+     "6": 5802
+    },
+    "li": 1104,
+    "liberoFor": "OP",
+    "coach": 1,
+    "names": [
+     "Kenma TE",
+     "Korai WS",
+     "Hirugami WS",
+     "Kuroo FF",
+     "Oikawa ScF",
+     "Lev TE"
+    ],
+    "startNames": [
+     "Kenma TE",
+     "Korai WS",
+     "Hirugami WS",
+     "Kuroo FF",
+     "Oikawa ScF",
+     "Lev TE"
+    ],
+    "liName": "Nishinoya",
+    "subs": [],
+    "spec": "auto",
+    "global": true,
+    "src": "s11_d22g.json"
+   },
+   {
+    "w": 0.6597111111111111,
+    "idx": 22,
+    "start": {
+     "1": 5102,
+     "2": 5701,
+     "3": 5302,
+     "4": 5702,
+     "5": 1605,
+     "6": 5802
+    },
+    "end": {
+     "1": 5801,
+     "2": 5701,
+     "3": 5302,
+     "4": 5702,
+     "5": 5501,
+     "6": 5802
+    },
+    "li": 3212,
+    "liberoFor": "OP",
+    "coach": 1,
+    "names": [
+     "Kenma TE",
+     "Korai WS",
+     "Kuroo FF",
+     "Hirugami WS",
+     "Oikawa ScF",
+     "Lev TE"
+    ],
+    "startNames": [
+     "Sugawara AS",
+     "Korai WS",
+     "Kuroo FF",
+     "Hirugami WS",
+     "Tendo",
+     "Lev TE"
+    ],
+    "liName": "Toobetsu",
+    "subs": [],
+    "spec": "auto",
+    "global": true,
+    "src": "final2_gl_power.json"
+   }
+  ]
+ },
+ "jp": {
+  "nA": 64,
+  "nD": 36,
+  "atk": [
+   {
+    "w": 0.7809638888888889,
+    "idx": 76,
+    "start": {
+     "1": 5602,
+     "2": 2204,
+     "3": 5702,
+     "4": 5801,
+     "5": 5001,
+     "6": 5601
+    },
+    "end": {
+     "1": 5602,
+     "2": 5802,
+     "3": 5702,
+     "4": 5801,
+     "5": 5001,
+     "6": 5302
+    },
+    "li": 5903,
+    "liberoFor": "MB",
+    "coach": 4,
+    "names": [
+     "Atsumu WB",
+     "Lev TE",
+     "Hirugami WS",
+     "Kenma TE",
+     "Hinata Sakura",
+     "Kuroo FF"
+    ],
+    "startNames": [
+     "Atsumu WB",
+     "Higashiyama",
+     "Hirugami WS",
+     "Kenma TE",
+     "Hinata Sakura",
+     "Tendo WB"
+    ],
+    "liName": "Nishinoya Jazz",
+    "subs": [
+     {
+      "afterRally": 1,
+      "out": 2204,
+      "in": 5802
+     },
+     {
+      "afterRally": 1,
+      "out": 5601,
+      "in": 5302
+     }
+    ],
+    "spec": "quick",
+    "global": false,
+    "src": "jp_atk_1012.json"
+   },
+   {
+    "w": 0.7022583333333334,
+    "idx": 73,
+    "start": {
+     "1": 6102,
+     "2": 2204,
+     "3": 5505,
+     "4": 6101,
+     "5": 5206,
+     "6": 5501
+    },
+    "end": {
+     "1": 5502,
+     "2": 5801,
+     "3": 5505,
+     "4": 5702,
+     "5": 6001,
+     "6": 5501
+    },
+    "li": 3212,
+    "liberoFor": "OP",
+    "coach": 6,
+    "names": [
+     "Iwaizumi ScF",
+     "Kenma TE",
+     "Bokuto ScF",
+     "Hirugami WS",
+     "Kuroo Flag",
+     "Oikawa ScF"
+    ],
+    "startNames": [
+     "Yamaguchi Hw",
+     "Higashiyama",
+     "Bokuto ScF",
+     "Tsukishima Hw",
+     "Hanamaki BB",
+     "Oikawa ScF"
+    ],
+    "liName": "Toobetsu",
+    "subs": [
+     {
+      "afterRally": 1,
+      "out": 6102,
+      "in": 5502
+     },
+     {
+      "afterRally": 1,
+      "out": 5206,
+      "in": 6001
+     },
+     {
+      "afterRally": 1,
+      "out": 6101,
+      "in": 5702
+     },
+     {
+      "afterRally": 1,
+      "out": 2204,
+      "in": 5801
+     }
+    ],
+    "spec": "auto",
+    "global": false,
+    "src": "s11_a71.json"
+   },
+   {
+    "w": 0.6970555555555555,
+    "idx": 66,
+    "start": {
+     "1": 5602,
+     "2": 2204,
+     "3": 5302,
+     "4": 5801,
+     "5": 5001,
+     "6": 5702
+    },
+    "end": {
+     "1": 5602,
+     "2": 5802,
+     "3": 5302,
+     "4": 5801,
+     "5": 5001,
+     "6": 5702
+    },
+    "li": 5903,
+    "liberoFor": "MB",
+    "coach": 1,
+    "names": [
+     "Atsumu WB",
+     "Lev TE",
+     "Kuroo FF",
+     "Kenma TE",
+     "Hinata Sakura",
+     "Hirugami WS"
+    ],
+    "startNames": [
+     "Atsumu WB",
+     "Higashiyama",
+     "Kuroo FF",
+     "Kenma TE",
+     "Hinata Sakura",
+     "Hirugami WS"
+    ],
+    "liName": "Nishinoya Jazz",
+    "subs": [
+     {
+      "afterRally": 1,
+      "out": 2204,
+      "in": 5802
+     }
+    ],
+    "spec": "quick",
+    "global": false,
+    "src": "a8_bp.json"
+   }
+  ],
+  "def": [
+   {
+    "w": 0.7490171875,
+    "idx": 43,
+    "start": {
+     "1": 5505,
+     "2": 5601,
+     "3": 5702,
+     "4": 5506,
+     "5": 5801,
+     "6": 6001
+    },
+    "end": {
+     "1": 5505,
+     "2": 5601,
+     "3": 5702,
+     "4": 5506,
+     "5": 5801,
+     "6": 6001
+    },
+    "li": 5507,
+    "liberoFor": "MB",
+    "coach": 6,
+    "names": [
+     "Bokuto ScF",
+     "Tendo WB",
+     "Hirugami WS",
+     "Konoha ScF",
+     "Kenma TE",
+     "Kuroo Flag"
+    ],
+    "startNames": [
+     "Bokuto ScF",
+     "Tendo WB",
+     "Hirugami WS",
+     "Konoha ScF",
+     "Kenma TE",
+     "Kuroo Flag"
+    ],
+    "liName": "Komi ScF",
+    "subs": [],
+    "spec": "block",
+    "global": false,
+    "src": "s11_d39.json"
+   },
+   {
+    "w": 0.7096296875,
+    "idx": 44,
+    "start": {
+     "1": 5801,
+     "2": 5701,
+     "3": 5702,
+     "4": 5302,
+     "5": 5501,
+     "6": 5802
+    },
+    "end": {
+     "1": 5801,
+     "2": 5701,
+     "3": 5702,
+     "4": 5302,
+     "5": 5501,
+     "6": 5802
+    },
+    "li": 1104,
+    "liberoFor": "OP",
+    "coach": 1,
+    "names": [
+     "Kenma TE",
+     "Korai WS",
+     "Hirugami WS",
+     "Kuroo FF",
+     "Oikawa ScF",
+     "Lev TE"
+    ],
+    "startNames": [
+     "Kenma TE",
+     "Korai WS",
+     "Hirugami WS",
+     "Kuroo FF",
+     "Oikawa ScF",
+     "Lev TE"
+    ],
+    "liName": "Nishinoya",
+    "subs": [],
+    "spec": "auto",
+    "global": true,
+    "src": "s11_d22g.json"
+   },
+   {
+    "w": 0.703440625,
+    "idx": 45,
+    "start": {
+     "1": 5702,
+     "2": 5701,
+     "3": 5801,
+     "4": 5302,
+     "5": 5501,
+     "6": 5001
+    },
+    "end": {
+     "1": 5702,
+     "2": 5701,
+     "3": 5801,
+     "4": 5302,
+     "5": 5501,
+     "6": 5001
+    },
+    "li": 1104,
+    "liberoFor": "OP",
+    "coach": 1,
+    "names": [
+     "Hirugami WS",
+     "Korai WS",
+     "Kenma TE",
+     "Kuroo FF",
+     "Oikawa ScF",
+     "Hinata Sakura"
+    ],
+    "startNames": [
+     "Hirugami WS",
+     "Korai WS",
+     "Kenma TE",
+     "Kuroo FF",
+     "Oikawa ScF",
+     "Hinata Sakura"
+    ],
+    "liName": "Nishinoya",
+    "subs": [],
+    "spec": "auto",
+    "global": true,
+    "src": "gl_def_1012.json"
+   }
+  ]
+ },
+ "teamKeys": [
+  "slots",
+  "libero",
+  "bench",
+  "liberoFor",
+  "setterSlot",
+  "attackPolicy",
+  "priority",
+  "opening",
+  "attackRest",
+  "blockLead",
+  "subs",
+  "coach",
+  "bondStar",
+  "specialty",
+  "collLv",
+  "collLvs",
+  "concedeFirst",
+  "concedeSpikes",
+  "finisher",
+  "finishPoint"
+ ]
+}

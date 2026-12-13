@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>HFH Search – Demo</title>
+<link rel="stylesheet" href="search.css">
+<style>
+  body{margin:0;min-height:100vh;background:#14161c;color:#c9ced8;font:15px/1.5 system-ui,sans-serif;padding:24px}
+  button{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid #2a2e38;background:#1b1e26;color:#c9ced8;cursor:pointer}
+  code{color:#f5a524}
+</style>
+</head>
+<body>
+  <h1>Fly High Hub – Suche (Demo)</h1>
+  <p><button id="open" type="button">Suchen (Strg+K)</button> <button id="lang" type="button">DE/EN</button></p>
+  <p>Gewählt: <code id="picked">–</code></p>
+  <script src="search.js"></script>
+  <script>
+    const S = window.HFHSearch;
+    const lang = new URLSearchParams(location.search).get("lang") || "de";
+    S.setLang(lang);
+    S.addPages([
+      { k: "page", de: "Startseite", en: "Home", s_de: "Übersicht", s_en: "Overview", x: "home start", h: "wiki/home", area_de: "Wiki", area_en: "Wiki" },
+      { k: "page", de: "Events", en: "Events", s_de: "Aktuelle und kommende Events", s_en: "Current and upcoming events", x: "kalender calendar", h: "wiki/events", area_de: "Wiki", area_en: "Wiki" },
+      { k: "page", de: "Team Builder", en: "Team Builder", s_de: "Teams bauen", s_en: "Build teams", x: "team aufstellung", h: "wiki/team-builder", area_de: "Wiki", area_en: "Wiki" }
+    ]);
+    S.onPick((h, e) => { document.getElementById("picked").textContent = h + "  (" + e.k + ")"; });
+    document.getElementById("open").addEventListener("click", () => S.open());
+    let l = lang;
+    document.getElementById("lang").addEventListener("click", () => { l = l === "de" ? "en" : "de"; S.setLang(l); });
+    S.open();
+  </script>
+</body>
+</html>

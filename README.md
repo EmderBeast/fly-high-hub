@@ -2,7 +2,10 @@
 
 Wiki, CC-Simulator und Peak Challenge für Haikyu!! Fly High auf einer Seite, von Emder.
 
-- `index.html`: Tab-Leiste, lädt `wiki/`, `cc/` und `peak/` in iframes.
+- `index.html` + `hub/shell.js` + `hub/shell.css`: die Hülle (Umbau 13.12.2026). EINE Navigation für alle drei Apps mit 5 Bereichen (Teams, Karten, Events, Rechner, Für Profis), Bereichs-Übersichten (`#teams`, `#cards`, `#events`, `#tools`, `#pro`), Brotkrumen, Handy-Leiste unten, Sprache und „Profi-Ansicht“ zentral (schaltet „Erweiterter Modus“ in allen Apps). `wiki/`, `cc/` und `peak/` laufen unverändert in iframes; ihre eigene Seitenleiste blendet die Hülle per CSS aus und klickt deren Knöpfe.
+- Adressen bleiben `#<app>/<seite>` (Liste `PAGES` in `index.html`, alte deutsche über `OLD`). Neue Menüpunkte: in `PAGES` UND in der Liste `R` in `hub/shell.js` (Bereich, Gruppe, Name, Kurzbeschreibung DE/EN) eintragen. Kurzadressen (`#players`, `#cc-simulator` …) in `ALIAS`.
+- Globale Suche `search/` (Strg+K, Knopf oben): Index neu bauen mit `node tools/search/build-index.cjs` nach jedem Wiki-Datenupdate, siehe `search/README.md`.
+- Backup vor dem Umbau: Branch `backup/vor-umbau-2026-12-13` (Stand 20d3e7d).
 - Läuft als statische Seite auf Cloudflare Pages (kein Build-Schritt, Ausgabeordner `/`).
 - Jeder Push auf `main` ist nach etwa einer Minute live.
 
