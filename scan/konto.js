@@ -6,6 +6,11 @@
 //   0x3C01 RecallingInfoS2C    alle Memories (conf_id -> Skill-ID wie im Hub, stage = Stufe 1-5, level, player_inst_id)
 //   0x5501 CoachInfoS2C        Coaches (conf_id -> Name + Seltenheit, level, job_buffs = Positional Advantages)
 //   0x2501 PlayerSupportInfoS2C  Cheers (star_id = Cheer * 100 + Stern * 10 + Knoten)
+//   0x0407 NotifyCurrencyInfoS2C  Währungen (108 Diamanten, 109 Star Gems, 100 Gold, 250 Player Recruitment Points)
+//   0x0801 PackItemInfoS2C     Rucksack (318 Supreme Recruit Ticket = SP-Ticket, 240/314 Ultra, 111 Recruit, 9901 Memory Recruit)
+//   0x0F01 LotteryInfoS2C      Banner-Zähler: share_data je Pity-Gruppe (90 = alle SP-Banner, 26 = Ultra), Feld 7 = Züge seit dem
+//                              letzten SP (Grenze 140 = URCumulativeMax in cumulativeruleconfig; Feld 2 ist der 80er-Zähler)
+//   -> res {diamonds, starGems, gold, spTickets, ultraTickets, recruitTickets, memoryTickets, pity, ultraPity} für den Pull-Planer
 // Die HFH-Connect-App (Modus "Konto lesen") und das PC-Relay schneiden sie nur mit. Diese Datei macht daraus dasselbe
 // {hfhscan: 1, players, pots, memories, memoryCopies, coaches, cheers}, das der HFH-Bot nach einer Stunde Scannen liefert;
 // cc/index.html (accountImport) übernimmt es unverändert in "Mein Account".
@@ -15,7 +20,9 @@
 // Memory-/Coach-IDs) steht in scan/data/capmap.json (tools/scan/build_capmap.py am PC aus gamedata/cfg).
 (function (root) {
   'use strict';
-  const MSGS = ['0901', '1801', '3C01', '5501', '2501'];
+  const MSGS = ['0901', '1801', '3C01', '5501', '2501', '0407', '0801', '0F01'];
+  const CUR = {diamonds: 108, starGems: 109, gold: 100}, ITEM = {spTickets: [318], ultraTickets: [240, 314], recruitTickets: [111], memoryTickets: [9901]};
+  const PITY_SP = 90, PITY_ULTRA = 26;
   const SLOTS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const STAT = {0: 'Quick', 1: 'Power', 2: 'Set', 3: 'Block', 4: 'Receive', 5: 'Serve', 6: 'Save',
     9: 'Awareness', 10: 'Strength', 11: 'AtkTech', 12: 'Reflex', 13: 'Spirit', 14: 'DefTech'};
@@ -172,6 +179,24 @@
       out.cheers = {list};
       info.cheers = list.length;
     }
+    // resources (pull planner): only what the capture has; missing packet = field left out
+    const res = {};
+    if (msgs['0407']) {
+      const have = new Map(subs(parse(body(msgs['0407'])), 1).map(c => [num(c, 1), num(c, 2)]));
+      for (const [k, id] of Object.entries(CUR)) res[k] = have.get(id) || 0;
+    }
+    if (msgs['0801']) {
+      const have = new Map();
+      for (const it of subs(parse(body(msgs['0801'])), 1)) have.set(num(it, 2), (have.get(num(it, 2)) || 0) + num(it, 3));
+      for (const [k, ids] of Object.entries(ITEM)) res[k] = ids.reduce((a, id) => a + (have.get(id) || 0), 0);
+    }
+    if (msgs['0F01']) {
+      for (const sh of subs(parse(body(msgs['0F01'])), 2)) {
+        const g = num(sh, 1);
+        if (g === PITY_SP) res.pity = num(sh, 7); else if (g === PITY_ULTRA) res.ultraPity = num(sh, 7);
+      }
+    }
+    if (Object.keys(res).length) { out.res = res; info.res = res; }
     return {scan: out, info};
   }
 
