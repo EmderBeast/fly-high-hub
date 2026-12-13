@@ -1,0 +1,38 @@
+name: Discord content
+# Baut discord/content.json (Top-Teams, CC-Tipps, YouTube-Liste) und die Teambilder neu, wenn sich die Bestteams
+# oder die Generatoren ändern. Der Bot liest die Datei von der live Seite und bearbeitet seine Forum-Beiträge.
+on:
+  push:
+    branches: [main]
+    paths: [cc/index.html, cc/teamshot.js, wiki/lib/hfh-data.js, wiki/lib/wiki.js, tools/discord/**]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: discord-content, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Texte bauen
+        run: node tools/discord/build.cjs
+      - name: Teambilder (nur geänderte Teams)
+        run: |
+          if [ "$(node -e 'console.log(require("./discord/img/todo.json").todo.length)')" != "0" ]; then
+            npm install --no-save --no-package-lock playwright@1
+            npx playwright install --with-deps chromium
+            python3 -m http.server 8765 >/dev/null 2>&1 &
+            sleep 2
+            node tools/discord/shots.cjs http://localhost:8765 discord/img
+            node tools/discord/build.cjs
+          fi
+      - name: Speichern
+        run: |
+          git add discord
+          if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -m "Discord-Inhalt neu gebaut (Top-Teams, CC-Tipps)"
+          git push
