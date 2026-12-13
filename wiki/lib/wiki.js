@@ -595,6 +595,19 @@ window.HFH_JPCHG.params = {
     ["2026-12-12", "Events mit echten Spielbildern, Match Guess mit Paarungen und Chancen", "Events with real in-game images, Match Guess with pairings and odds"],
     ["2026-12-11", "CC-Bestteams nach 4.63.293 neu gesucht, Peak-Meta neu gerechnet", "CC best teams searched again for 4.63.293, Peak meta recalculated"],
     ["2026-12-10", "Deutlich schneller: CC-Simulator 12,3 → 7,3 MB, Wiki-Start 3 MB leichter", "Much faster: CC Simulator 12.3 → 7.3 MB, wiki start 3 MB lighter"]];
+  // Übersetzungen der News (ES/FR/PT), Schlüssel = englischer Text. Fehlt einer, wird Englisch gezeigt.
+  const HUBNEWS_TR = {
+    "New page “Videos”: explainer videos on every topic (beginners, F2P, gacha math, lineup mistakes, Match Guess, Club Contest, Peak …)": { es: "Nueva página “Videos”: videos explicativos de cada tema (principiantes, F2P, matemáticas del gacha, errores de alineación, Match Guess, Club Contest, Peak …)", fr: "Nouvelle page « Vidéos » : des vidéos explicatives sur chaque sujet (débutants, F2P, maths du gacha, erreurs d'équipe, Match Guess, Club Contest, Peak …)", pt: "Nova página “Vídeos”: vídeos explicativos sobre cada tema (iniciantes, F2P, matemática do gacha, erros de escalação, Match Guess, Club Contest, Peak …)" },
+    "New: Team Scanner. Upload a lineup screenshot, the hub recognises the cards and the CC Simulator suggests improvements. Plus “My cards” for your own account": { es: "Nuevo: Team Scanner. Sube una captura de tu alineación, el hub reconoce las cartas y el CC Simulator sugiere mejoras. Además “My cards” para tu propia cuenta", fr: "Nouveau : Team Scanner. Envoie une capture de ton équipe, le hub reconnaît les cartes et le CC Simulator propose des améliorations. En plus « My cards » pour ton propre compte", pt: "Novo: Team Scanner. Envie um print da escalação, o hub reconhece as cartas e o CC Simulator sugere melhorias. Além disso “My cards” para a sua própria conta" },
+    "Our own Discord server “Fly High Hub”: new videos, banners and Hub news are posted there automatically, plus the HFH bot": { es: "Nuestro propio servidor de Discord “Fly High Hub”: los nuevos videos, banners y novedades del hub se publican allí automáticamente, además del bot HFH", fr: "Notre propre serveur Discord « Fly High Hub » : nouvelles vidéos, bannières et nouveautés du hub y sont publiées automatiquement, avec le bot HFH", pt: "Nosso próprio servidor no Discord “Fly High Hub”: novos vídeos, banners e novidades do hub são postados lá automaticamente, além do bot HFH" },
+    "Pull planner in the diamond calculator (several banners, pity, tickets) and a “Quick guide” with common questions on every tool page": { es: "Planificador de tiradas en la calculadora de diamantes (varios banners, pity, tickets) y una “Guía rápida” con preguntas frecuentes en cada herramienta", fr: "Planificateur de tirages dans le calculateur de diamants (plusieurs bannières, pity, tickets) et un « En bref » avec questions fréquentes sur chaque outil", pt: "Planejador de giros na calculadora de diamantes (vários banners, pity, tickets) e um “Guia rápido” com perguntas frequentes em cada ferramenta" },
+    "Easier to find your way: main page with “What do you want to do?”, countdown to banner end and reset, new and reruns side by side, grouped menu": { es: "Más fácil de usar: página principal con “¿Qué quieres hacer?”, cuenta atrás hasta el fin del banner y el reinicio, nuevos y reruns separados, menú por grupos", fr: "Plus clair : page d'accueil avec « Que veux-tu faire ? », compte à rebours jusqu'à la fin de la bannière et au reset, nouveautés et reruns séparés, menu par groupes", pt: "Mais fácil de usar: página inicial com “O que você quer fazer?”, contagem até o fim do banner e o reset, novos e reruns separados, menu em grupos" },
+    "Videos with the math: best CC and Peak teams, plus a video for every upcoming SP": { es: "Videos con cálculos: los mejores equipos de CC y Peak, y un video de cada SP que viene", fr: "Vidéos avec calculs : meilleures équipes CC et Peak, et une vidéo pour chaque SP à venir", pt: "Vídeos com cálculos: melhores times de CC e Peak, e um vídeo para cada SP que vem" },
+    "“Download team” button in the Team Builder and the CC Simulator": { es: "Botón “Descargar equipo” en el Team Builder y en el CC Simulator", fr: "Bouton « Télécharger l'équipe » dans le Team Builder et le CC Simulator", pt: "Botão “Baixar time” no Team Builder e no CC Simulator" },
+    "Events with real in-game images, Match Guess with pairings and odds": { es: "Eventos con imágenes reales del juego, Match Guess con emparejamientos y probabilidades", fr: "Événements avec de vraies images du jeu, Match Guess avec affiches et probabilités", pt: "Eventos com imagens reais do jogo, Match Guess com confrontos e chances" },
+    "CC best teams searched again for 4.63.293, Peak meta recalculated": { es: "Mejores equipos de CC buscados de nuevo para 4.63.293, meta de Peak recalculado", fr: "Meilleures équipes CC recherchées à nouveau pour 4.63.293, meta Peak recalculé", pt: "Melhores times de CC buscados de novo para 4.63.293, meta do Peak recalculado" },
+    "Much faster: CC Simulator 12.3 → 7.3 MB, wiki start 3 MB lighter": { es: "Mucho más rápido: CC Simulator 12,3 → 7,3 MB, inicio de la wiki 3 MB más ligero", fr: "Bien plus rapide : CC Simulator 12,3 → 7,3 Mo, accueil du wiki allégé de 3 Mo", pt: "Muito mais rápido: CC Simulator 12,3 → 7,3 MB, início da wiki 3 MB mais leve" }
+  };
   const glT = (s) => Date.parse(s.length <= 10 ? s + "T06:00Z" : s + "Z") + (/:59$/.test(s) ? 6e4 : 0);
   const p2h = (n) => String(n).padStart(2, "0");
   function fmtCd(ms) {
@@ -646,7 +659,7 @@ window.HFH_JPCHG.params = {
     try { const c = parent.document.querySelector(".chatbtn"); if (c) c.click(); } catch (x) {} });
   function homeNews() {
     const h = hm(), de = L() === "de";
-    return `<div class="wk-panel"><h2 class="wk-h2">${h.news}</h2><ul class="wk-news">${HUBNEWS.slice(0, 5).map(([d, tde, ten]) => `<li><span class="nw">${fmtD(dOf(d))}</span>${esc(de ? tde : ten)}</li>`).join("")}</ul></div>`;
+    return `<div class="wk-panel"><h2 class="wk-h2">${h.news}</h2><ul class="wk-news">${HUBNEWS.slice(0, 5).map(([d, tde, ten]) => `<li><span class="nw">${fmtD(dOf(d))}</span>${esc(de ? tde : (HUBNEWS_TR[ten] || {})[L()] || ten)}</li>`).join("")}</ul></div>`;
   }
   // Eigener Discord-Server "Fly High Hub" (13.12.2026): dauerhafter Einladungslink vom Bot (tools/server-setup.js)
   const DISCORD = "https://discord.gg/bn7TNdfJxw";
@@ -708,7 +721,20 @@ window.HFH_JPCHG.params = {
       ${homeDiscord()}
       ${homeFoot()}`;
     { const hv = evVid("home"), slot = root.querySelector(".wk-vidslot"); if (hv && slot) { slot.outerHTML = hv; root.querySelectorAll(".ev-vid[open]").forEach((d) => d.removeAttribute("open")); } }
+    homeClip(root);
     homeTimer(root);
+  }
+  // Handy (13.12.2026): lange Kästen der Startseite erst gekürzt zeigen, „Mehr anzeigen“ klappt sie auf (nichts wird entfernt)
+  function homeClip(root) {
+    if (innerWidth > 760) return;
+    const lab = { de: "Mehr anzeigen", en: "Show more", es: "Ver más", fr: "Voir plus", pt: "Ver mais" }[L()] || "Show more";
+    root.querySelectorAll(".wk-panel:not(.wk-tasks):not(.ev-vid):not(.wk-dc)").forEach((p) => {
+      if (p.getBoundingClientRect().height < 420) return;
+      p.classList.add("wk-clip");
+      const b = document.createElement("button"); b.type = "button"; b.className = "wk-clipb"; b.textContent = lab + " ▾";
+      b.addEventListener("click", () => { p.classList.remove("wk-clip"); b.remove(); });
+      p.appendChild(b);
+    });
   }
 
   /* ---------------------------------------------------------------- Kategorie: Schulen */
