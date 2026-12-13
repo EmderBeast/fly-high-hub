@@ -30,6 +30,12 @@ const T = JSON.parse(fs.readFileSync(tj, "utf8"));
     const fc = f.join(";") + ";" + T.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${T.length}:normalize=0,loudnorm=I=-16:TP=-1.5[out]`;
     const out = path.join(HUB, "wiki/vid", V.id + (tag === "f" ? "-f" : "") + ".mp4");
     execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", silent, ...ins, "-filter_complex", fc, "-map", "0:v", "-map", "[out]", "-c:v", "libx264", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-shortest", "-movflags", "+faststart", out], { stdio: "inherit" });
+    // Cloudflare Pages nimmt höchstens 25 MiB je Datei -> größere Videos als HLS (wiki/vid/<id>/m.m3u8 bzw. f.m3u8 + 6-s-Stücke), mp4 bleibt in build/
+    if (fs.statSync(out).size > 24e6 || process.env.HLS) {
+      const hd = path.join(HUB, "wiki/vid", V.id); fs.mkdirSync(hd, { recursive: true });
+      execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", out, "-c", "copy", "-f", "hls", "-hls_time", "6", "-hls_playlist_type", "vod", "-hls_segment_filename", path.join(hd, tag + "_%03d.ts"), path.join(hd, tag + ".m3u8")], { stdio: "inherit" });
+      fs.renameSync(out, path.join(B, path.basename(out))); console.log("HLS:", hd, "(mp4 in build/)");
+    }
     console.log("fertig:", out);
   }
   execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-ss", String(V.poster ?? 12), "-i", silent, "-frames:v", "1", "-vf", "scale=1280:-1", "-q:v", "4", path.join(HUB, "wiki/vid", V.id + ".jpg")]);

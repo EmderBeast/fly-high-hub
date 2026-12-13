@@ -918,7 +918,18 @@ window.HFH_JPCHG.params = {
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("#tab-videos [data-vplay], #tab-ccvideos [data-vplay], #tab-peakvideos [data-vplay]"); if (!b) return;
     vidCur = b.dataset.vplay; renderVideos(); const vd = document.getElementById("vidMain"); if (vd) { vd.scrollIntoView({ behavior: "smooth", block: "center" }); vd.play().catch(() => {}); } });
-  const evVidSrc = (id, v) => `vid/${id}${v === "f" ? "-f" : ""}.mp4`;
+  // Lange Videos (> 24 MB, Grenze Cloudflare Pages) liegen als HLS in vid/<id>/m.m3u8 bzw. f.m3u8 (EVVID hls: true); abgespielt mit hls.js (lib/hls.light.min.js, Apache-2.0), Safari ohne MSE nativ
+  const evVidSrc = (id, v) => EVVID.some((x) => x.id === id && x.hls) ? `vid/${id}/${v === "f" ? "f" : "m"}.m3u8` : `vid/${id}${v === "f" ? "-f" : ""}.mp4`;
+  let hlsLib = null;
+  const hlsUp = (vd) => { const src = vd.getAttribute("src") || ""; if (!/\.m3u8$/.test(src)) return;
+    if (vd._hls) { vd._hls.destroy(); vd._hls = null; }
+    (hlsLib = hlsLib || new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "lib/hls.light.min.js"; sc.onload = () => ok(window.Hls); sc.onerror = no; document.head.appendChild(sc); })).then((Hls) => {
+      if (!Hls || !Hls.isSupported()) return;   // dann spielt der Browser m3u8 selbst (Safari)
+      if (vd.getAttribute("src") !== src) return; vd.removeAttribute("src"); const h = new Hls(); h.loadSource(src); h.attachMedia(vd); vd._hls = h;
+    }).catch(() => {}); };
+  new MutationObserver((ms) => ms.forEach((m) => { if (m.type === "attributes") { if (m.target.tagName === "VIDEO") hlsUp(m.target); }
+    else m.addedNodes.forEach((n) => { if (n.nodeType === 1) (n.tagName === "VIDEO" ? [n] : n.querySelectorAll("video")).forEach(hlsUp); }); }))
+    .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
   const evVid = (page = "events") => EVVID.filter((x) => (x.page || "events") === page && (!x.reg || page !== "events" || x.reg === evReg) && (!x.until || new Date(x.until + "T23:59Z") >= new Date())).map((v, i) => {
     const de = L() === "de", vl = de ? ["Stimme", "weiblich", "männlich"] : ["Voice", "female", "male"];
     const vb = `<div class="tabs2 ev-voice" style="margin:8px 0 0">${[["f", vl[1]], ["m", vl[2]]].map(([k, l]) => `<button type="button" data-evvoice="${k}" class="${evVoice === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
