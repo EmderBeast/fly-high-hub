@@ -108,18 +108,24 @@
   // ---------- Anpassen (13.12.2026): Aussehen, Menü-Lage, angezeigte und angeheftete Seiten ----------
   // Gespeichert in localStorage "hfh:ui". Die Profi-Ansicht zeigt immer alle Seiten, die Auswahl gilt nur im Einsteiger-Modus.
   const PREF_KEY = "hfh:ui";
-  const PREF_DEF = { theme: "hall", acc: "teal", size: "m", menu: "top", hide: R.filter(r => r[1] === "pro").map(r => r[0]), pins: [] };
+  const BEGIN_HIDE = R.filter(r => r[1] === "pro").map(r => r[0]);   // Vorauswahl "Beginner"
+  // view: "beginner" (Vorauswahl) oder "custom" (eigene Häkchen in hide). "Pro" = Profi-Ansicht hfh:pro, zeigt alles; die eigene Auswahl bleibt dabei erhalten.
+  const PREF_DEF = { theme: "hall", acc: "teal", size: "m", menu: "top", view: "beginner", hide: BEGIN_HIDE.slice(), pins: [] };
   let prefs = loadPrefs();
   function loadPrefs() {
     let p = {}; try { p = JSON.parse(store(PREF_KEY) || "{}") || {}; } catch (e) { p = {}; }
     const o = Object.assign({}, PREF_DEF, p);
     if (!Array.isArray(o.hide)) o.hide = PREF_DEF.hide.slice();
+    if (o.view !== "custom" && o.view !== "beginner") o.view = JSON.stringify([...o.hide].sort()) === JSON.stringify([...BEGIN_HIDE].sort()) ? "beginner" : "custom";
+    if (o.view === "custom") o.customSet = true;
     if (!Array.isArray(o.pins)) o.pins = [];
     o.pins = o.pins.filter(id => ROUTE[id]);
     return o;
   }
   function savePrefs() { store(PREF_KEY, JSON.stringify(prefs)); applyPrefs(); }
-  const hidden = id => !proOn() && prefs.hide.includes(id);
+  const viewMode = () => proOn() ? "pro" : prefs.view;
+  const ownHide = () => prefs.view === "custom" ? prefs.hide : BEGIN_HIDE;   // Häkchen-Stand ohne Pro
+  const hidden = id => !proOn() && ownHide().includes(id);
   const shownR = a => R.filter(r => r[1] === a && !hidden(r[0]));
   const areaShown = a => shownR(a).length > 0;
   function themeDoc(d, app) {
@@ -140,14 +146,14 @@
     if (prefsEl.classList.contains("on")) renderPrefs();
   }
   const PX = {
-    de: { title: "Anpassen", btn: "Anpassen", look: "Aussehen", theme: "Darstellung", themes: { hall: "Halle (Standard)", plain: "Schlicht", light: "Hell (Beta)" }, acc: "Akzentfarbe", accs: { teal: "Türkis", orange: "Orange", green: "Grün", violet: "Violett", pink: "Pink" }, size: "Schriftgröße", sizes: { s: "Klein", m: "Normal", l: "Groß" },
+    de: { mode: "Ansicht", modes: { beginner: "Einsteiger", custom: "Custom", pro: "Pro (alles)" }, modeT: { beginner: "Empfohlene Auswahl für den Anfang", custom: "Deine eigene Auswahl aus ⚙️ Anpassen", pro: "Alle Seiten, mehr Zahlen und Einstellungen in allen Apps" }, title: "Anpassen", btn: "Anpassen", look: "Aussehen", theme: "Darstellung", themes: { hall: "Halle (Standard)", plain: "Schlicht", light: "Hell (Beta)" }, acc: "Akzentfarbe", accs: { teal: "Türkis", orange: "Orange", green: "Grün", violet: "Violett", pink: "Pink" }, size: "Schriftgröße", sizes: { s: "Klein", m: "Normal", l: "Groß" },
       menu: "Menü", menus: { top: "Oben (Standard)", both: "Oben und links", side: "Nur links" },
-      pages: "Was soll angezeigt werden?", pagesD: "Gilt im Einsteiger-Modus. Mit der Profi-Ansicht siehst du immer alles. Ausgeblendete Seiten bleiben über Links und Adressen erreichbar. Mit ★ heftest du eine Seite oben in die Leiste.", proNow: "Die Profi-Ansicht ist an: gerade wird alles angezeigt.",
-      all: "Alle anzeigen", rec: "Empfohlen", pin: "Oben anheften", reset: "Alles zurücksetzen", close: "Fertig", saved: "Wird sofort gespeichert und gilt für Wiki, CC-Simulator, Peak und Team-Scanner." },
-    en: { title: "Customize", btn: "Customize", look: "Look", theme: "Style", themes: { hall: "Arena (default)", plain: "Plain", light: "Light (beta)" }, acc: "Accent colour", accs: { teal: "Teal", orange: "Orange", green: "Green", violet: "Violet", pink: "Pink" }, size: "Text size", sizes: { s: "Small", m: "Normal", l: "Large" },
+      pages: "Was soll angezeigt werden?", pagesD: "Sobald du ein Häkchen änderst, wechselt die Ansicht auf „Custom“. Mit „Pro (alles)“ siehst du jederzeit alles, zurück auf „Custom“ ist deine Auswahl wieder da. Ausgeblendete Seiten bleiben über Links erreichbar. Mit ★ heftest du eine Seite oben in die Leiste.", proNow: "Gerade ist „Pro (alles)“ an: alles wird angezeigt. Die Häkchen zeigen deine Auswahl für „Custom“.",
+      all: "Alle anhaken", rec: "Einsteiger-Auswahl", pin: "Oben anheften", reset: "Alles zurücksetzen", close: "Fertig", saved: "Wird sofort gespeichert und gilt für Wiki, CC-Simulator, Peak und Team-Scanner." },
+    en: { mode: "View", modes: { beginner: "Beginner", custom: "Custom", pro: "Pro (all)" }, modeT: { beginner: "Recommended selection to start with", custom: "Your own selection from ⚙️ Customize", pro: "Every page, more numbers and settings in all apps" }, title: "Customize", btn: "Customize", look: "Look", theme: "Style", themes: { hall: "Arena (default)", plain: "Plain", light: "Light (beta)" }, acc: "Accent colour", accs: { teal: "Teal", orange: "Orange", green: "Green", violet: "Violet", pink: "Pink" }, size: "Text size", sizes: { s: "Small", m: "Normal", l: "Large" },
       menu: "Menu", menus: { top: "Top (default)", both: "Top and left", side: "Left only" },
-      pages: "What should be shown?", pagesD: "Applies in beginner mode. Pro view always shows everything. Hidden pages still open from links and addresses. Use ★ to pin a page to the top bar.", proNow: "Pro view is on: everything is shown right now.",
-      all: "Show all", rec: "Recommended", pin: "Pin to top bar", reset: "Reset everything", close: "Done", saved: "Saved right away and used in the Wiki, CC simulator, Peak and Team scanner." }
+      pages: "What should be shown?", pagesD: "As soon as you change a tick, the view switches to “Custom”. “Pro (all)” shows everything at any time; back on “Custom” your selection returns. Hidden pages still open from links. Use ★ to pin a page to the top bar.", proNow: "“Pro (all)” is on right now: everything is shown. The ticks show your “Custom” selection.",
+      all: "Tick all", rec: "Beginner selection", pin: "Pin to top bar", reset: "Reset everything", close: "Done", saved: "Saved right away and used in the Wiki, CC simulator, Peak and Team scanner." }
   };
   const ACC_HEX = { teal: "#63d4e2", orange: "#f6a53a", green: "#5fd88a", violet: "#ae94ff", pink: "#ff7eb6" };
   const nm = r => r[L()];
@@ -299,6 +305,14 @@
   }
   // Seitenleiste: Handy-Schublade und Menü "links" = alle Bereiche zum Aufklappen.
   // Menü "oben" (Standard am PC): nur die Seiten des aktuellen Bereichs; auf Start und Übersichten keine Leiste.
+  const modeCtl = id => { const P = PX[L()], m = viewMode();
+    return `<div class="mode" role="radiogroup" aria-label="${P.mode}"${id ? ` id="${id}"` : ""}>${["beginner", "custom", "pro"].map(k => `<button type="button" role="radio" data-mode="${k}" aria-checked="${m === k}" title="${P.modeT[k]}">${P.modes[k]}</button>`).join("")}</div>`; };
+  function setMode(k) {
+    if (k === "pro") return setPro(true);
+    if (k === "custom" && prefs.view !== "custom") { prefs.view = "custom"; if (!prefs.customSet) { prefs.hide = BEGIN_HIDE.slice(); store(PREF_KEY, JSON.stringify(prefs)); setPro(false); return openPrefs(); } }
+    if (k === "beginner") prefs.view = "beginner";
+    store(PREF_KEY, JSON.stringify(prefs)); setPro(false);
+  }
   function renderSide() {
     const t = TX[L()], r0 = currentRoute(), act = curArea || (r0 && r0.area), id0 = r0 && r0.id;
     const isHome = !curArea && r0 && r0.id === "wiki/home";
@@ -321,7 +335,7 @@
     const ver = verText();
     h += `<div class="opts">
       <label class="opt"><span>🌐</span><select class="langSel" aria-label="${t.lang}">${langOpts()}</select></label>
-      <div class="opt"><button type="button" class="sw proSw" role="switch" aria-checked="${proOn() ? "true" : "false"}" aria-label="${t.pro}"></button><span>${t.pro}<small>${t.proS}</small></span></div>
+      <div class="opt optm"><span>${PX[L()].mode}</span>${modeCtl()}</div>
       <button type="button" class="ibtn prefOpen">⚙️ ${PX[L()].btn}</button>
       ${ver ? `<div class="ver">${esc(ver)}</div>` : ""}</div>`;
     if (side.__h !== h) { side.__h = h; side.innerHTML = h; bindSide(); }
@@ -336,7 +350,7 @@
   }
   function bindOpts(el) {
     el.querySelectorAll(".langSel").forEach(ls => ls.addEventListener("change", () => setLang(ls.value)));
-    el.querySelectorAll(".proSw").forEach(ps => ps.addEventListener("click", () => setPro(!proOn())));
+    el.querySelectorAll(".mode [data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
     el.querySelectorAll(".prefOpen").forEach(b => b.addEventListener("click", openPrefs));
   }
   // Menüleiste oben (PC/Tablet): Start, Bereiche mit Aufklapp-Menü, angeheftete Seiten, Sprache und Profi-Ansicht
@@ -357,7 +371,7 @@
     if (pins.length) h += `<span class="bsep"></span>` + pins.map(id => `<a class="tab pin${id === id0 ? " cur" : ""}" href="#${id}">★ ${esc(nm(ROUTE[id]))}</a>`).join("");
     h += `<span class="bfill"></span>
       <label class="bopt"><span aria-hidden="true">🌐</span><select id="langSel" class="langSel" aria-label="${t.lang}">${langOpts()}</select></label>
-      <div class="bopt" title="${t.proS}"><button type="button" class="sw proSw" id="proSw" role="switch" aria-checked="${proOn() ? "true" : "false"}" aria-labelledby="proLbl"></button><span id="proLbl">${t.pro}</span></div>`;
+      <div class="bopt">${modeCtl("modeSel")}</div>`;
     if (bar.__h !== h) {
       bar.__h = h; bar.innerHTML = h; bindOpts(bar);
       bar.querySelectorAll(".dd").forEach(dd => {
@@ -382,13 +396,13 @@
       <div class="prow"><span>${P.acc}</span><div class="sw5" role="radiogroup">${Object.keys(ACC_HEX).map(a => `<button type="button" role="radio" data-k="acc" data-v="${a}" aria-checked="${prefs.acc === a}" title="${P.accs[a]}" style="--c:${ACC_HEX[a]}"><i></i>${P.accs[a]}</button>`).join("")}</div></div>
       <div class="prow"><span>${P.size}</span>${seg("size", ["s", "m", "l"], P.sizes)}</div>
       <div class="prow pmenu"><span>${P.menu}</span>${seg("menu", ["top", "both", "side"], P.menus)}</div>
-      <h3>${P.pages}</h3><p class="pnote">${P.pagesD}</p>${proOn() ? `<p class="pwarn">${P.proNow}</p>` : ""}
+      <h3>${P.pages}</h3><div class="prow"><span>${P.mode}</span>${modeCtl()}</div><p class="pnote">${P.pagesD}</p>${proOn() ? `<p class="pwarn">${P.proNow}</p>` : ""}
       <div class="pbtns"><button type="button" class="ibtn" data-act="all">${P.all}</button><button type="button" class="ibtn" data-act="rec">${P.rec}</button></div>
       <div class="plist">`;
     AREA_ORDER.forEach(a => {
       h += `<fieldset><legend>${AREAS[a].ico} ${AREAS[a][L()]}</legend>`;
       R.filter(r => r[1] === a).forEach(r => {
-        const on = !prefs.hide.includes(r[0]), pin = prefs.pins.includes(r[0]);
+        const on = !ownHide().includes(r[0]), pin = prefs.pins.includes(r[0]);
         h += `<div class="pi"><label><input type="checkbox" data-id="${r[0]}"${on ? " checked" : ""}> ${esc(de ? r[3] : r[4])}</label><button type="button" class="star" data-pin="${r[0]}" aria-pressed="${pin}" title="${P.pin}" aria-label="${P.pin}: ${esc(de ? r[3] : r[4])}">${pin ? "★" : "☆"}</button></div>`;
       });
       h += `</fieldset>`;
@@ -397,18 +411,22 @@
     prefsEl.innerHTML = h;
     prefsEl.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => { prefs[b.dataset.k] = b.dataset.v; savePrefs(); }));
     prefsEl.querySelectorAll("input[data-id]").forEach(c => c.addEventListener("change", () => {
-      const id = c.dataset.id; prefs.hide = prefs.hide.filter(x => x !== id); if (!c.checked) prefs.hide.push(id); savePrefs();
+      const id = c.dataset.id, base = ownHide().filter(x => x !== id); if (!c.checked) base.push(id);
+      prefs.hide = base; prefs.view = "custom"; prefs.customSet = true;   // eigene Häkchen = Ansicht "Custom"
+      if (proOn()) { store(PREF_KEY, JSON.stringify(prefs)); setPro(false); } else savePrefs();
     }));
     prefsEl.querySelectorAll("[data-pin]").forEach(b => b.addEventListener("click", () => {
       const id = b.dataset.pin; if (prefs.pins.includes(id)) prefs.pins = prefs.pins.filter(x => x !== id); else prefs.pins.push(id); savePrefs();
     }));
     prefsEl.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
       const k = b.dataset.act;
-      if (k === "all") prefs.hide = [];
-      else if (k === "rec") prefs.hide = PREF_DEF.hide.slice();
-      else prefs = JSON.parse(JSON.stringify(PREF_DEF));
-      savePrefs();
+      if (k === "all") { prefs.hide = []; prefs.view = "custom"; prefs.customSet = true; }
+      else if (k === "rec") { prefs.hide = BEGIN_HIDE.slice(); prefs.view = "beginner"; }
+      else prefs = JSON.parse(JSON.stringify(PREF_DEF));   // Zurücksetzen = Beginner
+      store(PREF_KEY, JSON.stringify(prefs));
+      if (proOn()) setPro(false); else applyPrefs();
     }));
+    prefsEl.querySelectorAll(".mode [data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
     prefsEl.querySelectorAll(".pclose, .pdone").forEach(b => b.addEventListener("click", closePrefs));
   }
   prefsEl.addEventListener("click", e => { if (e.target === prefsEl) closePrefs(); });
