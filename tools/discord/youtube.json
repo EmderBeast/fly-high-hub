@@ -1,18 +1,104 @@
 {
- "note": "YouTube-Kanäle für das Discord-Forum #youtube. lang: English/Japanese/Spanish/French/... (en = Tag English, ja = Japanese, sonst Other). filter: true = nur Videos mit Haikyu/ハイキュー/ハイフラ im Titel (für Kanäle mit vielen Spielen). id = Kanal-ID (UC...); fehlt sie, sucht der Bot sie über den @handle.",
- "keywords": ["haikyu", "haikyuu", "fly high", "flyhigh", "hfh", "ハイキュー", "ハイフラ", "하이큐"],
+ "note": "YouTube-Kanäle für das Discord-Forum #youtube. lang: English/Japanese/Spanish/French/... (en = Tag English, ja = Japanese, sonst Other). filter: true = nur Videos mit einem der keywords im Titel. Emre 13.12.: bei ALLEN Kanälen nur Haikyu-FLY-HIGH-Videos, also überall true. id = Kanal-ID (UC...); fehlt sie, sucht der Bot sie über den @handle.",
+ "keywords": [
+  "fly high",
+  "flyhigh",
+  "haikyu",
+  "haikyu!!",
+  "haikyuu",
+  "hfh",
+  "hq fly high",
+  "ハイキュー",
+  "ハイキュー!!",
+  "ハイキューフライハイ",
+  "ハイフラ",
+  "하이큐",
+  "하이큐 fly high"
+ ],
  "channels": [
-  { "name": "Scorpion", "handle": "@scorpion31__31", "id": "UCEnmb-EPmpXDKTAMy3wh-tg", "lang": "en", "filter": false },
-  { "name": "Omid F2P", "handle": "@OmidF2P", "id": "UCBzG7aXN2pTldFX22qgEq4A", "lang": "en", "filter": true },
-  { "name": "MikLick", "handle": "@MikLick", "id": "UCWJ3myQ4NFvUrh8E86sn_uA", "lang": "en", "filter": true },
-  { "name": "RedPanda Gaming", "handle": "@redpanda-gaming-22", "id": "UCBz53mLoufL4HBOyDunaqPQ", "lang": "en", "filter": true },
-  { "name": "CYCLE", "handle": "@CYCLEONGAMING", "id": "UCU0a2qt83KtnR0h7K263wZQ", "lang": "en", "filter": true },
-  { "name": "mdotHQ", "handle": "@mdotHQ", "id": "UCkx1cBpOI9hXM0-M5Rdc-1g", "lang": "en", "filter": true },
-  { "name": "Ermitaño Zisko", "handle": "@ErmitañoZisko", "id": "UCPm0deSP1WnxPujlk-iwx9Q", "lang": "es", "filter": true },
-  { "name": "IamCarlos", "handle": "@IamCarlosElVerdadero", "id": "UCG4E3_QVjGItDb8rkhsdvKA", "lang": "es", "filter": true },
-  { "name": "LimuluTV", "handle": "@limulutv", "id": "UCoFzxeHatJbMNIf9u5Rs8AQ", "lang": "fr", "filter": true },
-  { "name": "HAIKYU!! FLY HIGH (JP official)", "handle": "@haikyu_haifura", "id": "UCPagCP8lrYHJlCZyWGI8Tng", "lang": "ja", "filter": false },
-  { "name": "つきかわ", "handle": "@tukikawadesu", "id": "UCx-0HT31Y7OdshTDHFWookA", "lang": "ja", "filter": true },
-  { "name": "ひけん", "handle": "@-H1KEN", "lang": "ja", "filter": true }
+  {
+   "name": "Scorpion",
+   "handle": "@scorpion31__31",
+   "id": "UCEnmb-EPmpXDKTAMy3wh-tg",
+   "lang": "en",
+   "filter": true
+  },
+  {
+   "name": "Omid F2P",
+   "handle": "@OmidF2P",
+   "id": "UCBzG7aXN2pTldFX22qgEq4A",
+   "lang": "en",
+   "filter": true
+  },
+  {
+   "name": "MikLick",
+   "handle": "@MikLick",
+   "id": "UCWJ3myQ4NFvUrh8E86sn_uA",
+   "lang": "en",
+   "filter": true
+  },
+  {
+   "name": "RedPanda Gaming",
+   "handle": "@redpanda-gaming-22",
+   "id": "UCBz53mLoufL4HBOyDunaqPQ",
+   "lang": "en",
+   "filter": true
+  },
+  {
+   "name": "CYCLE",
+   "handle": "@CYCLEONGAMING",
+   "id": "UCU0a2qt83KtnR0h7K263wZQ",
+   "lang": "en",
+   "filter": true
+  },
+  {
+   "name": "mdotHQ",
+   "handle": "@mdotHQ",
+   "id": "UCkx1cBpOI9hXM0-M5Rdc-1g",
+   "lang": "en",
+   "filter": true
+  },
+  {
+   "name": "Ermitaño Zisko",
+   "handle": "@ErmitañoZisko",
+   "id": "UCPm0deSP1WnxPujlk-iwx9Q",
+   "lang": "es",
+   "filter": true
+  },
+  {
+   "name": "IamCarlos",
+   "handle": "@IamCarlosElVerdadero",
+   "id": "UCG4E3_QVjGItDb8rkhsdvKA",
+   "lang": "es",
+   "filter": true
+  },
+  {
+   "name": "LimuluTV",
+   "handle": "@limulutv",
+   "id": "UCoFzxeHatJbMNIf9u5Rs8AQ",
+   "lang": "fr",
+   "filter": true
+  },
+  {
+   "name": "HAIKYU!! FLY HIGH (JP official)",
+   "handle": "@haikyu_haifura",
+   "id": "UCPagCP8lrYHJlCZyWGI8Tng",
+   "lang": "ja",
+   "filter": true
+  },
+  {
+   "name": "つきかわ",
+   "handle": "@tukikawadesu",
+   "id": "UCx-0HT31Y7OdshTDHFWookA",
+   "lang": "ja",
+   "filter": true
+  },
+  {
+   "name": "ひけん",
+   "handle": "@-H1KEN",
+   "lang": "ja",
+   "filter": true,
+   "id": "UCFYJ-9GvwzC_dOWOWeiZepQ"
+  }
  ]
 }
