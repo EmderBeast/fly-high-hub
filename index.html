@@ -163,6 +163,14 @@ addEventListener("hashchange", () => { const [id, page] = fromHash(); show(id, p
     es: ["Recargar", "Recargar la pestaña actual", "Simulador CC", "Secciones"], fr: ["Recharger", "Recharger l'onglet actuel", "Simulateur CC", "Sections"],
     pt: ["Recarregar", "Recarregar a aba atual", "Simulador CC", "Seções"]
   };
+  // Kurze Erklärung je Bereich (Tooltip der Tabs), damit Neue wissen, was wo ist
+  const TIP = {
+    de: ["Wiki: Spieler, Banner, Events, Team Builder und Rechner", "CC-Simulator: Club-Contest-Matches simulieren und die besten Teams finden", "Peak Challenge: Meta und beste Teams für den PvP-Modus Peak"],
+    en: ["Wiki: players, banners, events, team builder and calculators", "CC Simulator: simulate Club Contest matches and find the best teams", "Peak Challenge: meta and best teams for the Peak PvP mode"],
+    es: ["Wiki: jugadores, banners, eventos, team builder y calculadoras", "Simulador CC: simula partidos de Club Contest y encuentra los mejores equipos", "Peak Challenge: meta y mejores equipos para el modo PvP Peak"],
+    fr: ["Wiki : joueurs, bannières, événements, team builder et calculateurs", "Simulateur CC : simule des matchs de Club Contest et trouve les meilleures équipes", "Peak Challenge : méta et meilleures équipes du mode PvP Peak"],
+    pt: ["Wiki: jogadores, banners, eventos, team builder e calculadoras", "Simulador CC: simule partidas do Club Contest e encontre os melhores times", "Peak Challenge: meta e melhores times para o modo PvP Peak"]
+  };
   // Seitentitel und Beschreibung je Sprache (Browser-Tab, Lesezeichen, Suchmaschinen, die die Seite mit Skripten lesen)
   const META = {
     de: ["Fly High Hub – HFH Wiki, CC-Simulator und Peak Challenge für Haikyu!! Fly High", "Fly High Hub: Wiki, Club-Contest-Simulator, Peak-Challenge-Simulator, Tierlist und Team Builder für Haikyu!! Fly High (HFH). Spieler, Memories, Bonds, Coaches und Banner aus den Spieldaten."],
@@ -212,6 +220,7 @@ addEventListener("hashchange", () => { const [id, page] = fromHash(); show(id, p
     document.documentElement.lang = l;
     r.title = t[1]; r.setAttribute("aria-label", t[1]); r.querySelector(".lg").textContent = " " + t[0];
     document.querySelector('[data-id="cc"] .lg').textContent = t[2];
+    tabs.forEach((b, i) => { b.title = TIP[l][i] || ""; });
     label();
   }
   apply();
