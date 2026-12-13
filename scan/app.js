@@ -9,7 +9,7 @@
   const ls = {get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
 
   // ---------------------------------------------------------------- Sprache (gemeinsamer Schlüssel des Hubs)
-  const lang = () => { let l = null; try { l = localStorage.getItem('hfh:lang'); } catch (e) {} if (l === 'de' || l === 'en') return l; return /^de/i.test(navigator.language || '') ? 'de' : 'en'; };
+  const lang = () => { let l = null; try { l = localStorage.getItem('hfh:lang'); } catch (e) {} if (l === 'de' || l === 'en') return l; return 'en'; };   // Englisch ist Standard (13.12.2026)
   const EN = {
     brand: 'Team Scanner', brandSub: 'Photo in, team out', navTeam: 'Scan a team', navAcc: 'My cards', privacy: 'Everything happens in your browser. Your picture is not uploaded.',
     h1: 'Team Scanner', lead: 'Upload a screenshot of your lineup. The scanner finds all 7 cards, you check them, and the CC simulator plays your team and shows what makes it better.',

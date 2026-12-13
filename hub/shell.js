@@ -81,8 +81,9 @@
     if (h === "de") return "de";
     if (h === "en") { const w = store("hfhtools:lang"); return ["es", "fr", "pt"].includes(w) ? w : "en"; }
     try { const f = document.querySelector("main iframe.on"), l = f && f.contentDocument && pick(f.contentDocument.documentElement.lang); if (l) return l; } catch (e) {}
-    return pick(navigator.language) || "en";
+    return "en";   // 13.12.2026: Englisch ist Standard der ganzen Seite, andere Sprachen nur per Auswahl (bleibt gespeichert)
   };
+  if (store("hfh:lang") === null) store("hfh:lang", "en");   // vor dem ersten Rahmen: alle Apps starten auf Englisch
   const L = () => window.hfhHubLang() === "de" ? "de" : "en";   // Hülle: Deutsch oder Englisch (ES/FR/PT → Englisch)
   const TX = {
     de: { search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", open: "Öffnen", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche" },
