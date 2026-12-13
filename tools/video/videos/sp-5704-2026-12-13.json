@@ -1,0 +1,220 @@
+{
+ "id": "sp-5704-2026-12-13",
+ "title": "Koshi Sugawara (Winter Sports)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Koshi Sugawara from Winter Sports. A setter who turns lost stamina into team buffs: a setter from Karasuno, specialty set, serve and power. He comes to Japan on January 8, 2027. He is not on Global yet. If Global keeps its usual gap of about 180 days, expect him around July 2027.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 200,
+     "lines": [
+      "Sugawara",
+      "Winter Sports"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 500,
+     "text": "SP · setter · Karasuno",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 620,
+     "head": "Japan (soon)",
+     "text": "January 8, 2027",
+     "color": "k",
+     "atF": 0.5,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 750,
+     "head": "Global (estimate)",
+     "text": "~ July 2027 · Japan + 180 days",
+     "color": "p",
+     "atF": 0.6357142857142857,
+     "anim": "up"
+    },
+    {
+     "kind": "photo",
+     "x": 1080,
+     "y": 240,
+     "w": 680,
+     "h": 400,
+     "src": "mem/235704.webp",
+     "label": "SP MEMORY · SUGAWARA",
+     "rot": 3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Sugawara drains your team's stamina on purpose. Every ten stamina lost gives him a Cooperation stack, and the stacks become Set, Serve, Attack and Defense Technique for the whole team. His ultimate set makes both the set and the spike critical once his stamina is below eighty.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Skills"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 1 · Court Awareness",
+     "text": "Team loses 20 % stamina per round; he gains Cooperation stacks",
+     "color": "",
+     "at": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 2 · Disruptive Serve",
+     "text": "Serve 160 %; receiver −20 % stats; at 10+ stacks team +10 % stats",
+     "color": "g",
+     "atF": 0.17328519855595667
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 500,
+     "w": 800,
+     "head": "Skill 3 · Strong-Willed",
+     "text": "Touch skills use stacks for up to +40 % Techniques; team heals and gains stats",
+     "color": "b",
+     "atF": 0.6678700361010831
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 500,
+     "w": 800,
+     "head": "Ultimate · Careful Set",
+     "text": "Set 320 %; critical set and spike below 80 stamina; +150 % below 40",
+     "color": "r",
+     "atF": 0.6678700361010831
+    },
+    {
+     "kind": "stamp",
+     "x": 1180,
+     "y": 780,
+     "text": "Game tables · max level",
+     "at": 4.5
+    }
+   ]
+  },
+  {
+   "say": "Resonance four gives every player up to thirty percent basic stats from missing stamina and heals those who drop below forty. The Aran bond cuts his ultimate cooldown by eight crossings.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "Below 80 stamina: +1500 Set and more stacks; low team stamina +20 % Techniques",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "Up to +30 % stats from missing stamina; heals players below 40",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "Winter Sports bond with Aran: Ultimate cooldown −8",
+     "color": "b",
+     "atF": 0.7258064516129032
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/235704.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "say": "That is Sugawara from Winter Sports: a setter who turns lost stamina into team buffs. How he does in Club Contest and in Peak Challenge, with all the math, has its own videos in the Club Contest and Peak sections of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "That's",
+      "Sugawara"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "a setter who turns lost stamina into team buffs",
+     "white": true,
+     "cue": "That is"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Teams and math",
+     "text": "Club Contest videos · Peak videos",
+     "color": "b",
+     "cue": "Club Contest",
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "char": 5704,
+  "ver": "4.63.298",
+  "lag": 180,
+  "gl": null,
+  "glEst": "2027-07-07T00:00:00.000Z",
+  "jp": "2027-01-08"
+ }
+}

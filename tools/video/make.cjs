@@ -1,22 +1,23 @@
 // Ein Video bauen: node tools/video/make.cjs <video.json> [KOKORO_DIR]
 // -> wiki/vid/<id>.mp4 (Männerstimme) und wiki/vid/<id>-f.mp4 (Frauenstimme). Standbilder: STILLS=1.5,10 (nur PNGs in build/)
-const fs = require("fs"), path = require("path"), { execFileSync, spawn } = require("child_process");
+const fs = require("fs"), path = require("path"), { execFileSync, spawn } = require("child_process"), { pathToFileURL } = require("url");
+const WIN = process.platform === "win32", PY = process.env.PYTHON || (WIN ? "python" : "python3");   // Windows: python3 ist nur der Store-Platzhalter
 const HERE = __dirname, HUB = path.resolve(HERE, "../.."), [, , vj, kdir] = process.argv;
 const V = JSON.parse(fs.readFileSync(vj, "utf8")), B = path.join(HERE, "build", V.id);
 fs.mkdirSync(path.join(B, "a"), { recursive: true });
-for (const d of ["half", "head", "mem", "ev", "ui", "photo", "mg"]) { const l = path.join(B, "a", d); if (!fs.existsSync(l)) fs.symlinkSync(path.join(HUB, "wiki/img", d), l); }
+for (const d of ["half", "head", "mem", "ev", "ui", "photo", "mg"]) { const l = path.join(B, "a", d); if (!fs.existsSync(l)) fs.symlinkSync(path.join(HUB, "wiki/img", d), l, WIN ? "junction" : "dir"); }   // Windows: Junction braucht keine Admin-Rechte
 fs.copyFileSync(path.join(HUB, "apple-touch-icon.png"), path.join(B, "a/logo.png"));
 for (const f of fs.readdirSync(path.join(HERE, "fonts"))) fs.copyFileSync(path.join(HERE, "fonts", f), path.join(B, "a", f));
 fs.copyFileSync(path.join(HERE, "engine.html"), path.join(B, "page.html"));
 const tj = path.join(B, "timing.json");
-if (!fs.existsSync(tj) || process.env.TTS) execFileSync("python3", [path.join(HERE, "tts.py"), vj, B, kdir || process.env.KOKORO_DIR || "."], { stdio: "inherit" });
+if (!fs.existsSync(tj) || process.env.TTS) execFileSync(PY, [path.join(HERE, "tts.py"), vj, B, kdir || process.env.KOKORO_DIR || "."], { stdio: "inherit", env: { ...process.env, PYTHONUTF8: "1" } });
 const T = JSON.parse(fs.readFileSync(tj, "utf8"));
 (async () => {
   const { chromium } = require("playwright");
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   p.on("pageerror", (e) => { console.error("Seitenfehler:", e.message); process.exitCode = 1; });
   await p.addInitScript(`window.VIDEO=${JSON.stringify(V)};window.TIMING=${JSON.stringify(T)}`);
-  await p.goto("file://" + path.join(B, "page.html")); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
+  await p.goto(pathToFileURL(path.join(B, "page.html")).href); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
   const total = await p.evaluate(() => window.TOTAL), starts = await p.evaluate(() => TIMING.map((s) => s.start));
   if (process.env.STILLS) { for (const t of process.env.STILLS.split(",")) { await p.evaluate((t) => render(t), +t); await p.screenshot({ path: path.join(B, `still-${t}.png`) }); } await b.close(); return; }
   const FPS = 30, n = Math.ceil(total * FPS), silent = path.join(B, "silent.mp4");

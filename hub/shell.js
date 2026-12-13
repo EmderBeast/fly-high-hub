@@ -21,6 +21,8 @@
     ["wiki/team-builder", "teams", "sim", "Team Builder", "Team Builder", "Team wie im Spiel zusammenstellen, mit Bonds und Teilen-Code.", "Build a team like in the game, with bonds and a share code.", 1],
     ["scan/team", "teams", "sim", "Team-Scanner", "Team scanner", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt und im CC-Simulator geprüft. Alles bleibt in deinem Browser.", "Upload a lineup screenshot: the cards are recognised and checked in the CC simulator. Everything stays in your browser.", 1],
     ["peak/lineup", "teams", "sim", "Peak-Simulator", "Peak simulator", "Eigenes Peak-Team gegen die stärksten Gegner spielen lassen.", "Play your own Peak team against the strongest opponents."],
+    ["wiki/cc-videos", "teams", "sim", "CC-Videos", "CC videos", "Erklärvideos zum Club Contest: Bestteams je Boss mit Rechnung, Aufstellungsfehler, kommende SPs.", "Club Contest explainer videos: best teams per boss with the math, lineup mistakes, upcoming SPs."],
+    ["wiki/peak-videos", "teams", "sim", "Peak-Videos", "Peak videos", "Erklärvideos zu Peak Challenge: Guide, Bestteams, Tierliste, kommende SPs.", "Peak Challenge explainer videos: guide, best teams, tier list, upcoming SPs."],
     ["cc/best-team", "teams", "sim", "Bestes Team je Spieler", "Best team per player", "Für jeden Spieler das beste CC-Team mit ihm.", "The best CC team for each player."],
     ["peak/improve", "teams", "sim", "Peak-Team verbessern", "Improve Peak team", "Welcher Tausch dein Peak-Team am meisten stärkt.", "Which swap improves your Peak team the most."],
     ["wiki/tier-list", "teams", "tier", "Tier List", "Tier list", "Alle Spieler nach Stärke sortiert.", "All players ranked by strength."],
@@ -39,6 +41,7 @@
     ["wiki/coaches", "cards", "", "Coaches", "Coaches", "Alle Coaches und was sie bewirken.", "All coaches and what they do."],
     ["wiki/schools", "cards", "", "Schulen", "Schools", "Schulen mit ihren Spielern.", "Schools and their players."],
 
+    ["wiki/videos", "events", "", "Videos", "Videos", "Alle Erklärvideos zu Karten, Events, Gacha und Einstieg.", "All explainer videos on cards, events, gacha and getting started."],
     ["wiki/events", "events", "", "Events & Videos", "Events & videos", "Laufende und kommende Events mit Belohnungen, dazu Erklärvideos.", "Current and upcoming events with rewards, plus explainer videos.", 1],
     ["wiki/banners", "events", "", "Banner", "Banners", "Alle Banner, neu oder Rerun, mit Terminen.", "All banners, new or rerun, with dates.", 1],
     ["wiki/release-plan", "events", "", "Release-Plan", "Release plan", "Wann kommen Japan-Karten nach Global?", "When do Japan cards come to Global?"],
@@ -65,7 +68,7 @@
   const GROUPS = { sim: ["Simulatoren & Meta", "Simulators & meta"], tier: ["Tier Lists", "Tier lists"], acc: ["Mein Konto", "My account"], ex: ["Exercising", "Exercising"] };
   const ROUTE = {}; R.forEach(r => { ROUTE[r[0]] = { id: r[0], area: r[1], grp: r[2], de: r[3], en: r[4], dde: r[5], den: r[6], top: !!r[7] }; });
   // Kurzadressen: "#players" → wiki/players, "#cc-simulator" → cc/lineup usw.
-  const ALIAS = { home: "wiki/home", start: "wiki/home", "cc-simulator": "cc/lineup", "cc-sim": "cc/lineup", simulator: "cc/lineup", "peak-meta": "peak/meta", peak: "peak/meta", "peak-simulator": "peak/lineup", "team-builder": "wiki/team-builder", "tier-list": "wiki/tier-list", calculators: "#tools", rechner: "#tools", karten: "#cards", profis: "#pro", videos: "wiki/events" };
+  const ALIAS = { home: "wiki/home", start: "wiki/home", "cc-simulator": "cc/lineup", "cc-sim": "cc/lineup", simulator: "cc/lineup", "peak-meta": "peak/meta", peak: "peak/meta", "peak-simulator": "peak/lineup", "team-builder": "wiki/team-builder", "tier-list": "wiki/tier-list", calculators: "#tools", rechner: "#tools", karten: "#cards", profis: "#pro", videos: "wiki/videos", "cc-videos": "wiki/cc-videos", "peak-videos": "wiki/peak-videos" };
   ["players", "memories", "coaches", "schools", "bonds", "banners", "release-plan", "codes", "club-contest", "formula", "sources", "diamond-calculator", "gacha-calculator", "exercising-questions", "exercising-bot", "exercising-cards"].forEach(p => { ALIAS[p] = "wiki/" + p; });
   ["best-team", "potential-guide", "potential-calculator"].forEach(p => { ALIAS[p] = "cc/" + p; });
   ALIAS.potentials = "peak/potentials"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account";

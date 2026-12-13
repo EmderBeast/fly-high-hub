@@ -1,0 +1,219 @@
+{
+ "id": "sp-5305-2026-12-13",
+ "title": "Rintaro Suna (Fireworks Festival)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Rintaro Suna from Fireworks Festival. A slow starter who explodes later: a middle blocker from Inarizaki, specialty quick and block. Out in Japan since July 24, 2026. He is not on Global yet. If Global keeps its usual gap of about 180 days, expect him around January 2027.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 200,
+     "lines": [
+      "Suna",
+      "Fireworks Festival"
+     ],
+     "size": 104,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 500,
+     "text": "SP · middle blocker · Inarizaki",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 620,
+     "head": "Japan",
+     "text": "July 24, 2026",
+     "color": "k",
+     "atF": 0.4889705882352941,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 750,
+     "head": "Global (estimate)",
+     "text": "~ January 2027 · Japan + 180 days",
+     "color": "p",
+     "atF": 0.6139705882352942,
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5305,
+     "name": "SUNA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": 3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Suna starts every match with ten stacks of Slacking Off, which lowers his Quick Attack. He loses one per round. Each lost stack raises his Quick Attack, and once he is below three stacks, his ultimate spike ignores blocks. While he still has the debuff, his blocks are always critical.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Skills"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 1 · Slow Starter",
+     "text": "Starts with 10 Slacking Off; each lost stack gives +200 Quick Attack",
+     "color": "",
+     "at": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 250,
+     "w": 800,
+     "head": "Skill 2 · Predictive Block",
+     "text": "Block 200 %, +20 % per Slacking Off stack",
+     "color": "g",
+     "atF": 0.3087719298245614
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 500,
+     "w": 800,
+     "head": "Skill 3 · Feint Attack Posture",
+     "text": "+30 % Quick Attack, +3000 Block; blocks are critical while debuffed",
+     "color": "b",
+     "atF": 0.3929824561403509
+    },
+    {
+     "kind": "chip",
+     "x": 990,
+     "y": 500,
+     "w": 800,
+     "head": "Ultimate · Unexpected Spike",
+     "text": "Quick spike 340 %; below 3 stacks it ignores blocks and gets +60 %",
+     "color": "r",
+     "atF": 0.7824561403508772
+    },
+    {
+     "kind": "stamp",
+     "x": 1180,
+     "y": 780,
+     "text": "Game tables · max level",
+     "at": 4.5
+    }
+   ]
+  },
+  {
+   "say": "Resonance two makes his ultimate always critical, and every lost stack adds fifty percent power to the next spike. Resonance four keeps him at three stacks, so his blocks stay critical and he gets one hundred fifty percent Strength.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "Below 7 stacks: Ultimate always critical; +50 % spike power per lost stack",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "Refills to 3 stacks each round; +150 % Strength while debuffed",
+     "color": "p",
+     "atF": 0.4956896551724138
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "Fireworks bond with Kita: +1000 Quick Attack, Tranquil for the first Ultimate",
+     "color": "b",
+     "atF": 0.9
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/225305.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "say": "That is Suna from Fireworks Festival: a slow starter who explodes later. How he does in Club Contest and in Peak Challenge, with all the math, has its own videos in the Club Contest and Peak sections of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "That's",
+      "Suna"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "a slow starter who explodes later",
+     "white": true,
+     "cue": "That is"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Teams and math",
+     "text": "Club Contest videos · Peak videos",
+     "color": "b",
+     "cue": "Club Contest",
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "char": 5305,
+  "ver": "4.63.298",
+  "lag": 180,
+  "gl": null,
+  "glEst": "2027-01-20T00:00:00.000Z",
+  "jp": "2026-07-24"
+ }
+}

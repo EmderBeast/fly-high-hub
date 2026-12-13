@@ -54,22 +54,19 @@ for (const g of groups) {
     ...g.flatMap((c, i) => { const x = 140 + i * 560, at = f(spoken(c.id));
       return [half(c.id) ? { kind: "card", x: x + 40, y: 200, id: c.id, name: short(c.id).toUpperCase(), sub: `SP · ${setOf(c.id).toUpperCase()}`, rot: i % 2 ? 3 : -3, atF: at }
         : { kind: "photo", x, y: 260, w: 460, h: 270, src: `mem/${mem(c.id).id}.webp`, label: shown(c.id).toUpperCase(), rot: -2, atF: at },
-        { kind: "chip", x, y: 790, head: c.est ? "Estimate" : "Fixed", text: `${md(c.g)} · ${imp[c.id] ? `CC: ${imp[c.id].n}/4 teams` : "no CC best team"}`, color: c.est ? "p" : "g", atF: at + 0.02 }]; })] });
+        { kind: "chip", x, y: 790, head: c.est ? "Estimate" : "Fixed", text: md(c.g), color: c.est ? "p" : "g", atF: at + 0.02 }]; })] });
 }
-// Worauf sparen
-const top = list.filter((c) => imp[c.id]).sort((a, b) => (imp[b.id].n * 100 - imp[b.id].c) - (imp[a.id].n * 100 - imp[a.id].c)).slice(0, 3);
-const say5 = `So what is worth saving for? Our Club Contest simulator, version ${VER.split(".").slice(0, 2).join(" point ")}, tried every character on every spot of the Japan best teams. ` +
-  top.map((c, i) => `${i ? (i === 1 ? "Next is " : "Then ") : "Number one is "}${spoken(c.id)}: in ${imp[c.id].n === 4 ? "all four" : imp[c.id].n} teams, and the best replacement costs up to ${Math.round(-imp[c.id].c)} percent`).join(". ") +
-  `. Everything else is nice to have. Each of these players has its own video on their wiki page.`;
-const f5 = (w) => Math.max(0, say5.indexOf(w)) / say5.length;
+// Worauf sparen: im Wiki keine CC-Rechnung (Emre 13.12.2026) -> Verweis auf die Sammelvideos im CC- und Peak-Bereich
+const say5 = "So which of them are worth saving for? That depends on the mode you play. We answer it in two separate videos with all the math: every upcoming SP in Club Contest, and every upcoming SP in Peak Challenge. You find them in the Club Contest and Peak sections of Fly High Hub.";
 scenes.push({ say: say5, els: [
-  { kind: "tag", x: 120, y: 110, text: "Worth saving for" },
-  ...top.map((c, i) => ({ kind: "chip", x: 140, y: 250 + i * 150, head: `#${i + 1} · ${md(c.g)}${c.est ? " (est.)" : ""}`, text: `${shown(c.id)} · ${imp[c.id].n}/4 teams · −${Math.round(-imp[c.id].c)} % without`, color: ["g", "b", "k"][i], atF: f5(spoken(c.id)) })),
-  ...(half(top[0].id) ? [{ kind: "card", x: 1300, y: 200, id: top[0].id, name: short(top[0].id).toUpperCase(), sub: "#1 TO SAVE FOR", rot: 3, atF: f5(spoken(top[0].id)) }] : [])] });
+  { kind: "tag", x: 120, y: 110, text: "Worth saving for?" },
+  { kind: "chip", x: 140, y: 280, w: 1100, head: "Video", text: "Every upcoming SP in Club Contest", color: "g", cue: "every upcoming SP in Club" },
+  { kind: "chip", x: 140, y: 440, w: 1100, head: "Video", text: "Every upcoming SP in Peak Challenge", color: "b", cue: "every upcoming SP in Peak" },
+  { kind: "logo", x: 1400, y: 560, rot: 4, size: 240, cue: "You find them" }] });
 scenes.push({ say: "The full release plan, with every date and the events, is in the wiki on Fly High Hub. See you on the court!", els: [
   { kind: "big", x: 120, y: 250, lines: ["Release plan", "on Fly High Hub"], size: 110, at: 0.1 },
   { kind: "tag", x: 126, y: 530, text: "fly-high-hub.pages.dev/wiki/release-plan", white: true, at: 1.6 },
   { kind: "chip", x: 126, y: 650, head: "Note", text: "Estimates = Japan + " + LAG + " days · can move", color: "r", at: 3.0, anim: "up" },
   { kind: "logo", x: 1300, y: 260, at: 0.4, rot: 4 }] });
 function POS(p) { return { WS: "wing spiker", MB: "middle blocker", OP: "opposite", S: "setter", Li: "libero" }[p] || p; }
-process.stdout.write(JSON.stringify({ id: `global-6m-${iso(NOW)}`, title: "What Global gets in the next 6 months", poster: 20, scenes, meta: { ver: VER, lag: LAG } }, null, 1));
+process.stdout.write(JSON.stringify({ id: `global-6m-${iso(NOW)}-v2`, title: "What Global gets in the next 6 months", poster: 20, scenes, meta: { ver: VER, lag: LAG } }, null, 1));

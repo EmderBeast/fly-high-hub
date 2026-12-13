@@ -1,8 +1,10 @@
 // SP-Video aus Spieltabellen + CC-Simulator bauen: node tools/video/gen/sp.cjs <karten-id> > tools/video/videos/sp-<id>-<version>.json
 // Texte (Kurzfassung der Skills): gen/sp-text.json, von Hand aus den Skilltexten (wiki/lib/hfh-data.js) geschrieben.
+// MODE=card (Wiki, 13.12.2026 Emre: keine CC-Erklärungen im Wiki): nur Karte (Release, Skills, Resonanz, Bond, Memory), Aufruf mit Datum als 2. Argument.
+// MODE=cc: nur Kopfszene + CC-Rechnung (für gen/sp-cc.cjs, Sammelvideo "Kommende SPs im Club Contest").
 // Zahlen: cc/index.html BEST_WHY (Anteil, beste Alternative, Wert jedes Skills), Termine: wiki/lib/release.js (wie im Wiki: Global = Japan + LAG).
 const fs = require("fs"), path = require("path");
-const HUB = path.resolve(__dirname, "../../.."), ID = +process.argv[2];
+const HUB = path.resolve(__dirname, "../../.."), ID = +process.argv[2], MODE = process.env.MODE || "";
 const html = fs.readFileSync(path.join(HUB, "cc/index.html"), "utf8");
 const grab = (k) => { const i = html.indexOf(k + " = ") + k.length + 3; let d = 0, j = i, str = false, esc = false;
   for (; j < html.length; j++) { const c = html[j]; if (str) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') str = false; continue; }
@@ -46,18 +48,20 @@ scenes.push({ say: say1, els: [
   { kind: "chip", x: 126, y: 750, ...glChip, atF: Math.max(0.05, f(say1, rc.gl ? "He arrives" : "He is not")), anim: "up" },
   hasHalf ? { kind: "card", x: 1250, y: 200, id: ID, name: last.toUpperCase(), sub: `SP · ${set.toUpperCase()}`, rot: 3, at: 0.3 }
     : { kind: "photo", x: 1080, y: 240, w: 680, h: 400, src: `mem/${mem.id}.webp`, label: `SP MEMORY · ${last.toUpperCase()}`, rot: 3, at: 0.3 }] });
-// 2) Skills
+// 2) Skills: Chip i erscheint mit Satz i des Sprechtexts (Gleichlauf-Regel README), mehr Chips als Sätze -> der Rest mit dem letzten Satz
+const sStarts = [0, ...[...TX.sayS.matchAll(/[.!?]\s+(?=\S)/g)].map((m) => m.index + m[0].length)];
+const skAt = (i) => i === 0 ? { at: 0.3 } : { atF: sStarts[Math.min(i, sStarts.length - 1)] / TX.sayS.length };
 const SKN = ["S1", "S2", "S3", "S4"].map((k) => c.skills[k]);
 scenes.push({ say: TX.sayS, els: [
   { kind: "tag", x: 120, y: 110, text: "Skills" },
-  ...SKN.map((s, i) => ({ kind: "chip", x: i % 2 ? 990 : 110, y: i < 2 ? 250 : 500, w: 800, head: `${i === 3 ? "Ultimate" : "Skill " + (i + 1)} · ${title(s.name || "")}`, text: TX.sk[i], color: ["", "g", "b", "r"][i], at: 0.3 + i * 0.9 })),
+  ...SKN.map((s, i) => ({ kind: "chip", x: i % 2 ? 990 : 110, y: i < 2 ? 250 : 500, w: 800, head: `${i === 3 ? "Ultimate" : "Skill " + (i + 1)} · ${title(s.name || "")}`, text: TX.sk[i], color: ["", "g", "b", "r"][i], ...skAt(i) })),
   { kind: "stamp", x: 1180, y: 780, text: "Game tables · max level", at: 4.5 }] });
 // 3) Resonanz + Bond
 scenes.push({ say: TX.sayR, els: [
   { kind: "tag", x: 120, y: 110, text: "Resonance & bond" },
   { kind: "chip", x: 110, y: 240, w: 1050, head: "Resonance 2", text: TX.res[0], color: "p", atF: Math.max(0.02, f(TX.sayR, "Resonance two")) },
   { kind: "chip", x: 110, y: 450, w: 1050, head: "Resonance 4", text: TX.res[1], color: "p", atF: Math.max(0.02, f(TX.sayR, "Resonance four")) },
-  { kind: "chip", x: 110, y: 660, w: 1050, head: "Bond", text: TX.res[2], color: "b", atF: Math.max(0.3, f(TX.sayR, "bond")) },
+  { kind: "chip", x: 110, y: 660, w: 1050, head: "Bond", text: TX.res[2], color: "b", atF: TX.sayR.toLowerCase().includes("bond") ? f(TX.sayR.toLowerCase(), "bond") : 0.9 },
   { kind: "photo", x: 1290, y: 300, w: 500, h: 290, src: `mem/${mem.id}.webp`, label: "SP MEMORY", rot: -2, at: 0.6 }] });
 // 4) Rechnung aus dem CC-Simulator
 const W = grab("BEST_WHY"), OPP = { p: "Power", q: "Quick", r: "Receive", b: "Block" };
@@ -70,7 +74,7 @@ const skS = (s) => s[1] ? title(s[1]) : ({ R2: "resonance two", R4: "resonance f
 const role = (r) => r.r[1].replace(/^Pos (\d), whole match$/, "Starts on pos $1, whole match").replace(/^Pos (\d), out after rally (\d)$/, "Pos $1, out after rally $2").replace(/^comes in on pos (\d) after rally (\d)$/, "Comes in on pos $1 after rally $2").replace(/^bench only$/, "Bench only").replace(/^Libero \(for (\w+)\)$/, "Libero (for $1)");
 const num = (x) => Math.round(Math.abs(x));
 const nWord = ["no", "one", "two", "three", "four"];
-let say4, els4 = [{ kind: "tag", x: 120, y: 110, text: "The math · CC simulator" }];
+let say4, els4 = [{ kind: "tag", x: 120, y: 110, text: MODE === "cc" ? `${last} · CC simulator` : "The math · CC simulator" }];
 if (rows.length) {
   const main = rows.slice().sort((a, b) => a.c - b.c)[0], best = (main.sk || []).slice().sort((a, b) => a[2] - b[2])[0];
   const where = jpRows.length ? `${jpRows.length === 4 ? "all four" : nWord[jpRows.length] + " of the four"} best Japan teams` : "";
@@ -91,12 +95,18 @@ if (rows.length) {
   els4.push({ kind: "stamp", x: 120, y: 580, text: "Other cards scored more", red: true, atF: f(say4, "another card") });
   if (hasHalf) els4.push({ kind: "card", x: 1300, y: 230, id: ID, rot: -3, at: 0.3 });
 }
-scenes.push({ say: say4, els: els4 });
+if (MODE === "cc") { process.stdout.write(JSON.stringify({ say1: `${full} from ${set}, ${TX.hook}. ${say4.replace(/^Now the math\. /, "")}`, els: els4, hook: TX.hook, last, set }, null, 1)); process.exit(0); }
+if (MODE !== "card") scenes.push({ say: say4, els: els4 });
 // 5) Fazit + Outro
-scenes.push({ say: `${TX.sayU} All numbers, skill texts and the full teams are on Fly High Hub. See you on the court!`, els: [
+if (MODE === "card") scenes.push({ say: `That is ${last} from ${set}: ${TX.hook}. How he does in Club Contest and in Peak Challenge, with all the math, has its own videos in the Club Contest and Peak sections of Fly High Hub. See you on the court!`, els: [
+  { kind: "big", x: 120, y: 230, lines: ["That's", last], size: 120, at: 0.1 },
+  { kind: "tag", x: 126, y: 530, text: TX.hook, white: true, cue: "That is" },
+  { kind: "chip", x: 126, y: 650, head: "Teams and math", text: "Club Contest videos · Peak videos", color: "b", cue: "Club Contest", anim: "up" },
+  { kind: "logo", x: 1300, y: 260, at: 0.4, rot: 4 }] });
+else scenes.push({ say: `${TX.sayU} All numbers, skill texts and the full teams are on Fly High Hub. See you on the court!`, els: [
   { kind: "big", x: 120, y: 230, lines: ["Best use", TX.use], size: TX.use.length > 18 ? 92 : 110, at: 0.1 },
   { kind: "tag", x: 126, y: 530, text: "fly-high-hub.pages.dev/wiki/players", white: true, at: 1.6 },
   { kind: "chip", x: 126, y: 650, head: "Note", text: "Simulator averages · real matches vary", color: "r", at: 2.6, anim: "up" },
   { kind: "logo", x: 1300, y: 260, at: 0.4, rot: 4 }] });
-const id = `sp-${ID}-${VER}`;
+const id = MODE === "card" ? `sp-${ID}-${process.argv[3] || new Date().toISOString().slice(0, 10)}` : `sp-${ID}-${VER}`;
 process.stdout.write(JSON.stringify({ id, title: `${full} (${set})`, poster: 4, scenes, meta: { char: ID, ver: VER, lag: LAG, gl: rc.gl || null, glEst, jp: rc.jp } }, null, 1));

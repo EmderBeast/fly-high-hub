@@ -1,0 +1,1797 @@
+{
+ "id": "peak-tier-long-4.63.293",
+ "title": "Peak tier list, every card (long)",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "The long version of the Peak Challenge tier list. Every card in tiers S, A and B, for attack and for defense, on Global and in Japan, with its exact value and the spot where it helps most.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Peak tier list",
+      "every card"
+     ],
+     "size": 112,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Engine 4.63.293 · long version",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "Tiers",
+     "text": "S ≥ 20 · A ≥ 12 · B ≥ 6",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "How we measured it: we took the best attack and defense teams of Global and Japan. Every character was put on every slot of his position, as a starter, a substitute or the libero, and played forty matches against each of the top five opposing teams. His value is how many percentage points of win rate he adds over the best common N or R card on that slot. S tier means plus 20 or more, A tier plus 12, B tier plus 6.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The math"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Each card",
+     "text": "every slot · 40 matches vs each top-5 team",
+     "color": "p",
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Value",
+     "text": "win-rate points above the best N/R card",
+     "color": "b",
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 510,
+     "head": "Tiers",
+     "text": "S ≥ 20 · A ≥ 12 · B ≥ 6",
+     "color": "g",
+     "atF": 0.85
+    }
+   ]
+  },
+  {
+   "say": "Global attack, S tier, part 1: Hoshiumi from Winter Sports, plus 54, as a starter on spot 2. Hinata from Sakura, plus 52, as a starter on spot 5. Kenma from Term-End, plus 40, as a starter on spot 4. Nakashima, plus 32, as a starter on spot 2. Hirugami from Winter Sports, plus 32, as a starter on spot 3. Ginjima from Cleanup, plus 25, as a starter on spot 2. Tanaka from Sakura, plus 25, as a starter on spot 2. Kuroo from Fireworks Festival, plus 23.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · attack · S tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "S · +54",
+     "text": "Hoshiumi WS",
+     "color": "g",
+     "atF": 0.0684326710816777
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "S · +52",
+     "text": "Hinata Sakura",
+     "color": "g",
+     "atF": 0.2052980132450331
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "S · +40",
+     "text": "Kenma TE",
+     "color": "g",
+     "atF": 0.32229580573951433
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "S · +32",
+     "text": "Nakashima",
+     "color": "g",
+     "atF": 0.44150110375275936
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "S · +32",
+     "text": "Hirugami WS",
+     "color": "g",
+     "atF": 0.5386313465783664
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "S · +25",
+     "text": "Ginjima Cleanup",
+     "color": "g",
+     "atF": 0.6754966887417219
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "S · +25",
+     "text": "Tanaka Sakura",
+     "color": "g",
+     "atF": 0.7969094922737306
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 690,
+     "head": "S · +23",
+     "text": "Kuroo FF",
+     "color": "g",
+     "atF": 0.9139072847682119
+    }
+   ]
+  },
+  {
+   "say": "Global attack, S tier, part 2: Nishinoya from Jazz, plus 22, as libero. Koganegawa from Sports Festival, plus 22, as a starter on spot 4.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · attack · S tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "S · +22",
+     "text": "Nishinoya Jazz",
+     "color": "g",
+     "atF": 0.22627737226277372
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "S · +22",
+     "text": "Koganegawa SpF",
+     "color": "g",
+     "atF": 0.5255474452554745
+    }
+   ]
+  },
+  {
+   "say": "Global attack, A tier, part 1: Yamamoto from Sakura, plus 20, as a starter on spot 2. Hoshiumi, plus 17, as a starter on spot 2. Lev from Term-End, plus 17. Sakusa, plus 17, as a starter on spot 2. Tsukishima from Fireworks Festival, plus 16, as a starter on spot 5. Akagi, plus 15, as libero. Yamagata, plus 14, as libero. Oikawa from School Festival, plus 14, as a starter on spot 4.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · attack · A tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "A · +20",
+     "text": "Yamamoto Sakura",
+     "color": "b",
+     "atF": 0.08051948051948052
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "A · +17",
+     "text": "Hoshiumi",
+     "color": "b",
+     "atF": 0.22337662337662337
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "A · +17",
+     "text": "Lev TE",
+     "color": "b",
+     "atF": 0.33506493506493507
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "A · +17",
+     "text": "Sakusa",
+     "color": "b",
+     "atF": 0.4077922077922078
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "A · +16",
+     "text": "Tsukishima FF",
+     "color": "b",
+     "atF": 0.5142857142857142
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "A · +15",
+     "text": "Akagi",
+     "color": "b",
+     "atF": 0.6935064935064935
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "A · +14",
+     "text": "Yamagata",
+     "color": "b",
+     "atF": 0.7636363636363637
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 690,
+     "head": "A · +14",
+     "text": "Oikawa ScF",
+     "color": "b",
+     "atF": 0.8415584415584415
+    }
+   ]
+  },
+  {
+   "say": "Global attack, A tier, part 2: Yaku, plus 13, as libero. Bokuto, plus 13, as a starter on spot 1. Komori, plus 13, as libero. Hirugami, plus 12, as a starter on spot 3. Kageyama, plus 12, as a starter on spot 4. Aran, plus 12, as a starter on spot 1. Hinata from Jazz, plus 12, as a starter on spot 5.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · attack · A tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "A · +13",
+     "text": "Yaku",
+     "color": "b",
+     "atF": 0.10299003322259136
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "A · +13",
+     "text": "Bokuto",
+     "color": "b",
+     "atF": 0.1893687707641196
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "A · +13",
+     "text": "Komori",
+     "color": "b",
+     "atF": 0.32558139534883723
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "A · +12",
+     "text": "Hirugami",
+     "color": "b",
+     "atF": 0.4186046511627907
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "A · +12",
+     "text": "Kageyama",
+     "color": "b",
+     "atF": 0.5614617940199336
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "A · +12",
+     "text": "Aran",
+     "color": "b",
+     "atF": 0.7043189368770764
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "A · +12",
+     "text": "Hinata Jazz",
+     "color": "b",
+     "atF": 0.8338870431893688
+    }
+   ]
+  },
+  {
+   "say": "Global attack, B tier, part 1: Nishinoya from After-School, plus 12, as libero. Kenma, plus 11. Futakuchi from After-School, plus 11, as a starter on spot 2. Tendo from Winter Break, plus 11, as a starter on spot 3. Nishinoya, plus 10, as libero. Bokuto from Blazing Beach, plus 10, as a starter on spot 2. Ohira, plus 8, as a starter on spot 2. Komi, plus 8, as libero.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · attack · B tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "B · +12",
+     "text": "Nishinoya AS",
+     "color": "",
+     "atF": 0.08378378378378379
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "B · +11",
+     "text": "Kenma",
+     "color": "",
+     "atF": 0.21621621621621623
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "B · +11",
+     "text": "Futakuchi AS",
+     "color": "",
+     "atF": 0.2594594594594595
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "B · +11",
+     "text": "Tendo WB",
+     "color": "",
+     "atF": 0.42702702702702705
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "B · +10",
+     "text": "Nishinoya",
+     "color": "",
+     "atF": 0.08378378378378379
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "B · +10",
+     "text": "Bokuto BB",
+     "color": "",
+     "atF": 0.6675675675675675
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "B · +8",
+     "text": "Ohira",
+     "color": "",
+     "atF": 0.8297297297297297
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 690,
+     "head": "B · +8",
+     "text": "Komi",
+     "color": "",
+     "atF": 0.9351351351351351
+    }
+   ]
+  },
+  {
+   "say": "Global attack, B tier, part 2: Higashiyama, plus 8, as a starter on spot 4. Atsumu from Winter Break, plus 8. Tanaka, plus 8, as a starter on spot 2. Oikawa from Practice, plus 7, as a starter on spot 4. Koganegawa, plus 7.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · attack · B tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "B · +8",
+     "text": "Higashiyama",
+     "color": "",
+     "atF": 0.13901345291479822
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "B · +8",
+     "text": "Atsumu WB",
+     "color": "",
+     "atF": 0.34080717488789236
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "B · +8",
+     "text": "Tanaka",
+     "color": "",
+     "atF": 0.49327354260089684
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "B · +7",
+     "text": "Oikawa Practice",
+     "color": "",
+     "atF": 0.672645739910314
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "B · +7",
+     "text": "Koganegawa",
+     "color": "",
+     "atF": 0.9147982062780269
+    }
+   ]
+  },
+  {
+   "say": "Global defense, S tier: Nakashima, plus 39, as a starter on spot 2. Hoshiumi from Winter Sports, plus 38, as a starter on spot 2. Kenma from Term-End, plus 29, as a starter on spot 1. Kuroo from Fireworks Festival, plus 29, as a starter on spot 4. Hirugami from Winter Sports, plus 26, as a starter on spot 3. Nishinoya from Jazz, plus 25, as libero. Ginjima from Cleanup, plus 21, as a starter on spot 2.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · defense · S tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "S · +39",
+     "text": "Nakashima",
+     "color": "g",
+     "atF": 0.05925925925925926
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "S · +38",
+     "text": "Hoshiumi WS",
+     "color": "g",
+     "atF": 0.16790123456790124
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "S · +29",
+     "text": "Kenma TE",
+     "color": "g",
+     "atF": 0.32098765432098764
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "S · +29",
+     "text": "Kuroo FF",
+     "color": "g",
+     "atF": 0.454320987654321
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "S · +26",
+     "text": "Hirugami WS",
+     "color": "g",
+     "atF": 0.6123456790123457
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "S · +25",
+     "text": "Nishinoya Jazz",
+     "color": "g",
+     "atF": 0.7654320987654321
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "S · +21",
+     "text": "Ginjima Cleanup",
+     "color": "g",
+     "atF": 0.8666666666666667
+    }
+   ]
+  },
+  {
+   "say": "Global defense, A tier: Hinata from Sakura, plus 18, as a starter on spot 3. Kenma, plus 17, as a starter on spot 1. Lev from Term-End, plus 16, as a starter on spot 1. Hirugami, plus 16, as a starter on spot 1. Yamamoto from Sakura, plus 14, as a starter on spot 2. Tanaka from Sakura, plus 14, as a starter on spot 2. Sakusa, plus 14, as a starter on spot 2. Tsukishima from Fireworks Festival, plus 12, as a starter on spot 4.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · defense · A tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "A · +18",
+     "text": "Hinata Sakura",
+     "color": "b",
+     "atF": 0.055944055944055944
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "A · +17",
+     "text": "Kenma",
+     "color": "b",
+     "atF": 0.1794871794871795
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "A · +16",
+     "text": "Lev TE",
+     "color": "b",
+     "atF": 0.2727272727272727
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "A · +16",
+     "text": "Hirugami",
+     "color": "b",
+     "atF": 0.3939393939393939
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "A · +14",
+     "text": "Yamamoto Sakura",
+     "color": "b",
+     "atF": 0.49417249417249415
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "A · +14",
+     "text": "Tanaka Sakura",
+     "color": "b",
+     "atF": 0.6223776223776224
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "A · +14",
+     "text": "Sakusa",
+     "color": "b",
+     "atF": 0.745920745920746
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 690,
+     "head": "A · +12",
+     "text": "Tsukishima FF",
+     "color": "b",
+     "atF": 0.8414918414918415
+    }
+   ]
+  },
+  {
+   "say": "Global defense, B tier, part 1: Oikawa from School Festival, plus 11, as a starter on spot 5. Yamagata, plus 10, as libero. Bokuto, plus 10, as a starter on spot 2. Nishinoya from After-School, plus 10, as libero. Hoshiumi, plus 10, as a starter on spot 2. Atsumu from Winter Break, plus 10, as a starter on spot 1. Aran, plus 9, as a starter on spot 2. Akagi, plus 8, as libero.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · defense · B tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "B · +11",
+     "text": "Oikawa ScF",
+     "color": "",
+     "atF": 0.08443271767810026
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "B · +10",
+     "text": "Yamagata",
+     "color": "",
+     "atF": 0.24802110817941952
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "B · +10",
+     "text": "Bokuto",
+     "color": "",
+     "atF": 0.32717678100263853
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "B · +10",
+     "text": "Nishinoya AS",
+     "color": "",
+     "atF": 0.43535620052770446
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "B · +10",
+     "text": "Hoshiumi",
+     "color": "",
+     "atF": 0.5646437994722955
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "B · +10",
+     "text": "Atsumu WB",
+     "color": "",
+     "atF": 0.6781002638522428
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "B · +9",
+     "text": "Aran",
+     "color": "",
+     "atF": 0.8337730870712401
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 690,
+     "head": "B · +8",
+     "text": "Akagi",
+     "color": "",
+     "atF": 0.9340369393139841
+    }
+   ]
+  },
+  {
+   "say": "Global defense, B tier, part 2: Tendo from Winter Break, plus 8, as a starter on spot 4. Kuroo from Practice, plus 8, as a starter on spot 4. Komi, plus 8, as libero. Komori, plus 8, as libero. Akaashi, plus 8, as a starter on spot 5. Yaku, plus 7, as libero. Tanaka, plus 7, as a starter on spot 2. Bokuto from Blazing Beach, plus 6, as a starter on spot 2.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · defense · B tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "B · +8",
+     "text": "Tendo WB",
+     "color": "",
+     "atF": 0.0893854748603352
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "B · +8",
+     "text": "Kuroo Practice",
+     "color": "",
+     "atF": 0.24860335195530725
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "B · +8",
+     "text": "Komi",
+     "color": "",
+     "atF": 0.39664804469273746
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "B · +8",
+     "text": "Komori",
+     "color": "",
+     "atF": 0.4664804469273743
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "B · +8",
+     "text": "Akaashi",
+     "color": "",
+     "atF": 0.5418994413407822
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "B · +7",
+     "text": "Yaku",
+     "color": "",
+     "atF": 0.6564245810055865
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "B · +7",
+     "text": "Tanaka",
+     "color": "",
+     "atF": 0.7262569832402235
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 690,
+     "head": "B · +6",
+     "text": "Bokuto BB",
+     "color": "",
+     "atF": 0.8379888268156425
+    }
+   ]
+  },
+  {
+   "say": "Global defense, B tier, part 3: Azumane, plus 6, as a starter on spot 2. Kuroo, plus 6, as a starter on spot 4.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · defense · B tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "B · +6",
+     "text": "Azumane",
+     "color": "",
+     "atF": 0.2882882882882883
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "B · +6",
+     "text": "Kuroo",
+     "color": "",
+     "atF": 0.6576576576576577
+    }
+   ]
+  },
+  {
+   "say": "Japan attack, S tier, part 1: Hoshiumi from Winter Sports, plus 54, as a starter on spot 2. Hinata from Sakura, plus 52, as a starter on spot 5. Kenma from Term-End, plus 40, as a starter on spot 4. Nakashima, plus 32, as a starter on spot 2. Hirugami from Winter Sports, plus 32, as a starter on spot 3. Ginjima from Cleanup, plus 25, as a starter on spot 2. Tanaka from Sakura, plus 25, as a starter on spot 2. Kuroo from Fireworks Festival, plus 23.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · attack · S tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "S · +54",
+     "text": "Hoshiumi WS",
+     "color": "g",
+     "atF": 0.06637168141592921
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "S · +52",
+     "text": "Hinata Sakura",
+     "color": "g",
+     "atF": 0.20353982300884957
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "S · +40",
+     "text": "Kenma TE",
+     "color": "g",
+     "atF": 0.32079646017699115
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "S · +32",
+     "text": "Nakashima",
+     "color": "g",
+     "atF": 0.44026548672566373
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "S · +32",
+     "text": "Hirugami WS",
+     "color": "g",
+     "atF": 0.5376106194690266
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "S · +25",
+     "text": "Ginjima Cleanup",
+     "color": "g",
+     "atF": 0.6747787610619469
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "S · +25",
+     "text": "Tanaka Sakura",
+     "color": "g",
+     "atF": 0.7964601769911505
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 690,
+     "head": "S · +23",
+     "text": "Kuroo FF",
+     "color": "g",
+     "atF": 0.9137168141592921
+    }
+   ]
+  },
+  {
+   "say": "Japan attack, S tier, part 2: Nishinoya from Jazz, plus 22, as libero. Koganegawa from Sports Festival, plus 22, as a starter on spot 4. Komi from School Festival, plus 21, as libero. Yaku from Fireworks Festival, plus 21, as libero.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · attack · S tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "S · +22",
+     "text": "Nishinoya Jazz",
+     "color": "g",
+     "atF": 0.12875536480686695
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "S · +22",
+     "text": "Koganegawa SpF",
+     "color": "g",
+     "atF": 0.30472103004291845
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "S · +21",
+     "text": "Komi ScF",
+     "color": "g",
+     "atF": 0.5879828326180258
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "S · +21",
+     "text": "Yaku FF",
+     "color": "g",
+     "atF": 0.7896995708154506
+    }
+   ]
+  },
+  {
+   "say": "Japan attack, A tier, part 1: Yamamoto from Sakura, plus 20, as a starter on spot 2. Hoshiumi, plus 17, as a starter on spot 2. Lev from Term-End, plus 17. Sakusa, plus 17, as a starter on spot 2. Tsukishima from Fireworks Festival, plus 16, as a starter on spot 5. Akagi, plus 15, as libero. Komori from Winter Break, plus 15, as libero. Yamagata, plus 14, as libero.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · attack · A tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "A · +20",
+     "text": "Yamamoto Sakura",
+     "color": "b",
+     "atF": 0.08152173913043478
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "A · +17",
+     "text": "Hoshiumi",
+     "color": "b",
+     "atF": 0.23097826086956522
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "A · +17",
+     "text": "Lev TE",
+     "color": "b",
+     "atF": 0.34782608695652173
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "A · +17",
+     "text": "Sakusa",
+     "color": "b",
+     "atF": 0.42391304347826086
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "A · +16",
+     "text": "Tsukishima FF",
+     "color": "b",
+     "atF": 0.5353260869565217
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "A · +15",
+     "text": "Akagi",
+     "color": "b",
+     "atF": 0.7228260869565217
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "A · +15",
+     "text": "Komori WB",
+     "color": "b",
+     "atF": 0.7961956521739131
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 690,
+     "head": "A · +14",
+     "text": "Yamagata",
+     "color": "b",
+     "atF": 0.9211956521739131
+    }
+   ]
+  },
+  {
+   "say": "Japan attack, A tier, part 2: Oikawa from School Festival, plus 14, as a starter on spot 4. Yaku, plus 13, as libero. Bokuto, plus 13, as a starter on spot 1. Komori, plus 13, as libero. Hirugami, plus 12, as a starter on spot 3. Kageyama, plus 12, as a starter on spot 4. Aran, plus 12, as a starter on spot 1. Hinata from Jazz, plus 12, as a starter on spot 5.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · attack · A tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "A · +14",
+     "text": "Oikawa ScF",
+     "color": "b",
+     "atF": 0.08287292817679558
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "A · +13",
+     "text": "Yaku",
+     "color": "b",
+     "atF": 0.2541436464088398
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "A · +13",
+     "text": "Bokuto",
+     "color": "b",
+     "atF": 0.3259668508287293
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "A · +13",
+     "text": "Komori",
+     "color": "b",
+     "atF": 0.43922651933701656
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "A · +12",
+     "text": "Hirugami",
+     "color": "b",
+     "atF": 0.5165745856353591
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "A · +12",
+     "text": "Kageyama",
+     "color": "b",
+     "atF": 0.6353591160220995
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "A · +12",
+     "text": "Aran",
+     "color": "b",
+     "atF": 0.7541436464088398
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 690,
+     "head": "A · +12",
+     "text": "Hinata Jazz",
+     "color": "b",
+     "atF": 0.861878453038674
+    }
+   ]
+  },
+  {
+   "say": "Japan attack, B tier, part 1: Nishinoya from After-School, plus 12, as libero. Kenma, plus 11. Futakuchi from After-School, plus 11, as a starter on spot 2. Tendo from Winter Break, plus 11, as a starter on spot 3. Nishinoya, plus 10, as libero. Bokuto from Blazing Beach, plus 10, as a starter on spot 2. Kuroo from School Flag, plus 10. Konoha from School Festival, plus 9, as a starter on spot 1.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · attack · B tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "B · +12",
+     "text": "Nishinoya AS",
+     "color": "",
+     "atF": 0.07518796992481203
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "B · +11",
+     "text": "Kenma",
+     "color": "",
+     "atF": 0.19799498746867167
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "B · +11",
+     "text": "Futakuchi AS",
+     "color": "",
+     "atF": 0.23809523809523808
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "B · +11",
+     "text": "Tendo WB",
+     "color": "",
+     "atF": 0.39348370927318294
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "B · +10",
+     "text": "Nishinoya",
+     "color": "",
+     "atF": 0.07518796992481203
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "B · +10",
+     "text": "Bokuto BB",
+     "color": "",
+     "atF": 0.6165413533834586
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "B · +10",
+     "text": "Kuroo Flag",
+     "color": "",
+     "atF": 0.7669172932330827
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 690,
+     "head": "B · +9",
+     "text": "Konoha ScF",
+     "color": "",
+     "atF": 0.849624060150376
+    }
+   ]
+  },
+  {
+   "say": "Japan attack, B tier, part 2: Ohira, plus 8, as a starter on spot 2. Komi, plus 8, as libero. Higashiyama, plus 8, as a starter on spot 4. Hanamaki from Blazing Beach, plus 8. Atsumu from Winter Break, plus 8. Tanaka, plus 8, as a starter on spot 2. Oikawa from Practice, plus 7, as a starter on spot 4. Koganegawa, plus 7.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · attack · B tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "B · +8",
+     "text": "Ohira",
+     "color": "",
+     "atF": 0.09287925696594428
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "B · +8",
+     "text": "Komi",
+     "color": "",
+     "atF": 0.21362229102167182
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "B · +8",
+     "text": "Higashiyama",
+     "color": "",
+     "atF": 0.29102167182662536
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "B · +8",
+     "text": "Hanamaki BB",
+     "color": "",
+     "atF": 0.43034055727554177
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "B · +8",
+     "text": "Atsumu WB",
+     "color": "",
+     "atF": 0.544891640866873
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "B · +8",
+     "text": "Tanaka",
+     "color": "",
+     "atF": 0.6501547987616099
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "B · +7",
+     "text": "Oikawa Practice",
+     "color": "",
+     "atF": 0.7739938080495357
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 690,
+     "head": "B · +7",
+     "text": "Koganegawa",
+     "color": "",
+     "atF": 0.9411764705882353
+    }
+   ]
+  },
+  {
+   "say": "Japan attack, B tier, part 3: Suna from Fireworks Festival, plus 7, as a starter on spot 5.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · attack · B tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "B · +7",
+     "text": "Suna FF",
+     "color": "",
+     "atF": 0.32967032967032966
+    }
+   ]
+  },
+  {
+   "say": "Japan defense, S tier, part 1: Bokuto from School Festival, plus 64, as a starter on spot 1. Komi from School Festival, plus 40, as libero. Nakashima, plus 39, as a starter on spot 2. Hoshiumi from Winter Sports, plus 38, as a starter on spot 2. Kenma from Term-End, plus 29, as a starter on spot 1. Kuroo from Fireworks Festival, plus 29, as a starter on spot 4. Hirugami from Winter Sports, plus 26, as a starter on spot 3. Nishinoya from Jazz, plus 25, as libero.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · defense · S tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "S · +64",
+     "text": "Bokuto ScF",
+     "color": "g",
+     "atF": 0.06652360515021459
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "S · +40",
+     "text": "Komi ScF",
+     "color": "g",
+     "atF": 0.19957081545064378
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "S · +39",
+     "text": "Nakashima",
+     "color": "g",
+     "atF": 0.30042918454935624
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "S · +38",
+     "text": "Hoshiumi WS",
+     "color": "g",
+     "atF": 0.3948497854077253
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "S · +29",
+     "text": "Kenma TE",
+     "color": "g",
+     "atF": 0.5278969957081545
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "S · +29",
+     "text": "Kuroo FF",
+     "color": "g",
+     "atF": 0.6437768240343348
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "S · +26",
+     "text": "Hirugami WS",
+     "color": "g",
+     "atF": 0.7811158798283262
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 690,
+     "head": "S · +25",
+     "text": "Nishinoya Jazz",
+     "color": "g",
+     "atF": 0.9141630901287554
+    }
+   ]
+  },
+  {
+   "say": "Japan defense, S tier, part 2: Ginjima from Cleanup, plus 21, as a starter on spot 2.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · defense · S tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "S · +21",
+     "text": "Ginjima Cleanup",
+     "color": "g",
+     "atF": 0.36470588235294116
+    }
+   ]
+  },
+  {
+   "say": "Japan defense, A tier, part 1: Hinata from Sakura, plus 18, as a starter on spot 3. Kenma, plus 17, as a starter on spot 1. Lev from Term-End, plus 16, as a starter on spot 1. Hirugami, plus 16, as a starter on spot 1. Yamamoto from Sakura, plus 14, as a starter on spot 2. Tanaka from Sakura, plus 14, as a starter on spot 2. Yaku from Fireworks Festival, plus 14, as libero. Sakusa, plus 14, as a starter on spot 2.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · defense · A tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "A · +18",
+     "text": "Hinata Sakura",
+     "color": "b",
+     "atF": 0.07434052757793765
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "A · +17",
+     "text": "Kenma",
+     "color": "b",
+     "atF": 0.2014388489208633
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "A · +16",
+     "text": "Lev TE",
+     "color": "b",
+     "atF": 0.2973621103117506
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "A · +16",
+     "text": "Hirugami",
+     "color": "b",
+     "atF": 0.42206235011990406
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "A · +14",
+     "text": "Yamamoto Sakura",
+     "color": "b",
+     "atF": 0.5251798561151079
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "A · +14",
+     "text": "Tanaka Sakura",
+     "color": "b",
+     "atF": 0.657074340527578
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "A · +14",
+     "text": "Yaku FF",
+     "color": "b",
+     "atF": 0.7841726618705036
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 690,
+     "head": "A · +14",
+     "text": "Sakusa",
+     "color": "b",
+     "atF": 0.9040767386091128
+    }
+   ]
+  },
+  {
+   "say": "Japan defense, A tier, part 2: Aran from Winter Sports, plus 13, as a starter on spot 2. Tsukishima from Fireworks Festival, plus 12, as a starter on spot 4.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · defense · A tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "A · +13",
+     "text": "Aran WS",
+     "color": "b",
+     "atF": 0.19745222929936307
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "A · +12",
+     "text": "Tsukishima FF",
+     "color": "b",
+     "atF": 0.5668789808917197
+    }
+   ]
+  },
+  {
+   "say": "Japan defense, B tier, part 1: Terushima from Fireworks Festival, plus 12, as a starter on spot 2. Konoha from School Festival, plus 12, as a starter on spot 4. Oikawa from School Festival, plus 11, as a starter on spot 5. Yamagata, plus 10, as libero. Bokuto, plus 10, as a starter on spot 2. Nishinoya from After-School, plus 10, as libero. Hoshiumi, plus 10, as a starter on spot 2. Atsumu from Winter Break, plus 10, as a starter on spot 1.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · defense · B tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "B · +12",
+     "text": "Terushima FF",
+     "color": "",
+     "atF": 0.06981981981981981
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "B · +12",
+     "text": "Konoha ScF",
+     "color": "",
+     "atF": 0.22297297297297297
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "B · +11",
+     "text": "Oikawa ScF",
+     "color": "",
+     "atF": 0.36261261261261263
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "B · +10",
+     "text": "Yamagata",
+     "color": "",
+     "atF": 0.5022522522522522
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "B · +10",
+     "text": "Bokuto",
+     "color": "",
+     "atF": 0.5698198198198198
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "B · +10",
+     "text": "Nishinoya AS",
+     "color": "",
+     "atF": 0.6621621621621622
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "B · +10",
+     "text": "Hoshiumi",
+     "color": "",
+     "atF": 0.7725225225225225
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 690,
+     "head": "B · +10",
+     "text": "Atsumu WB",
+     "color": "",
+     "atF": 0.8693693693693694
+    }
+   ]
+  },
+  {
+   "say": "Japan defense, B tier, part 2: Aran, plus 9, as a starter on spot 2. Akagi, plus 8, as libero. Tendo from Winter Break, plus 8, as a starter on spot 4. Kuroo from Practice, plus 8, as a starter on spot 4. Komi, plus 8, as libero. Komori, plus 8, as libero. Akaashi, plus 8, as a starter on spot 5. Komori from Winter Break, plus 7, as libero.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · defense · B tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "B · +9",
+     "text": "Aran",
+     "color": "",
+     "atF": 0.09064327485380116
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "B · +8",
+     "text": "Akagi",
+     "color": "",
+     "atF": 0.20175438596491227
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "B · +8",
+     "text": "Tendo WB",
+     "color": "",
+     "atF": 0.2777777777777778
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "B · +8",
+     "text": "Kuroo Practice",
+     "color": "",
+     "atF": 0.4444444444444444
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "B · +8",
+     "text": "Komi",
+     "color": "",
+     "atF": 0.5994152046783626
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "B · +8",
+     "text": "Komori",
+     "color": "",
+     "atF": 0.672514619883041
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 540,
+     "head": "B · +8",
+     "text": "Akaashi",
+     "color": "",
+     "atF": 0.7514619883040936
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 690,
+     "head": "B · +7",
+     "text": "Komori WB",
+     "color": "",
+     "atF": 0.8713450292397661
+    }
+   ]
+  },
+  {
+   "say": "Japan defense, B tier, part 3: Yaku, plus 7, as libero. Tanaka, plus 7, as a starter on spot 2. Shirabu from Blazing Beach, plus 7, as a starter on spot 5. Bokuto from Blazing Beach, plus 6, as a starter on spot 2. Azumane, plus 6, as a starter on spot 2. Kuroo, plus 6, as a starter on spot 4.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · defense · B tier"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "B · +7",
+     "text": "Yaku",
+     "color": "",
+     "atF": 0.1054421768707483
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "B · +7",
+     "text": "Tanaka",
+     "color": "",
+     "atF": 0.19047619047619047
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "B · +7",
+     "text": "Shirabu BB",
+     "color": "",
+     "atF": 0.32653061224489793
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 690,
+     "head": "B · +6",
+     "text": "Bokuto BB",
+     "color": "",
+     "atF": 0.5306122448979592
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 240,
+     "head": "B · +6",
+     "text": "Azumane",
+     "color": "",
+     "atF": 0.7312925170068028
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "B · +6",
+     "text": "Kuroo",
+     "color": "",
+     "atF": 0.8707482993197279
+    }
+   ]
+  },
+  {
+   "say": "The full list with every tier, and the teams behind it, is on the Peak page of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Full tier list",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/peak/tierlist",
+     "white": true,
+     "at": 1.4
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}
