@@ -66,7 +66,11 @@
   function applyVals(A, pl, v) {
     const c = A.ch(pl.id);
     if (v.lv) pl.lv = Math.max(1, Math.min(80, +v.lv));
-    if (v.R != null && c && HFH.resRule && HFH.skillMaxOf) {
+    if (v.sk && c && HFH.skillMaxOf) {   // genaue Skill-Stufen aus dem Screenshot (Texterkennung)
+      const mx = HFH.skillMaxOf(c), sk = {};
+      ['S1', 'S2', 'S3', 'S4'].forEach(k => { sk[k] = c.skills && c.skills[k] ? Math.max(1, Math.min(mx[k] || 1, +v.sk[k] || 1)) : 0; });
+      pl.skill = sk;
+    } else if (v.R != null && c && HFH.resRule && HFH.skillMaxOf) {
       const need = HFH.resRule(c.rarity).need || [], mx = HFH.skillMaxOf(c), R = Math.max(0, Math.min(need.length, +v.R));
       const has = k => c.skills && c.skills[k];
       const sk = {}; ['S1', 'S2', 'S3', 'S4'].forEach(k => { sk[k] = has(k) ? Math.min(1, mx[k]) : 0; });
