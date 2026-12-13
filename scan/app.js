@@ -41,7 +41,27 @@
     ocrLoad: 'Loading text recognition (once, about 7 MB) …', ocrRead: (i, n) => `Reading picture ${i} of ${n} …`, ocrNoPlayer: 'player not found in this team (scan the lineup first)',
     ocrNothing: 'no values on this page', ocrDone: n => `${n} picture(s) read. Please check the values.`,
     est: n => `<b>Estimate with standard values:</b> for ${n} player${n === 1 ? '' : 's'} nothing is set (counted as level 80, R6, no memory, no potentials). Suggestions about memories and potentials then come out too big; take the percentages as a rough direction only.`,
-    estOk: '<b>All players have values.</b> The percentages are based on your settings.'
+    estOk: '<b>All players have values.</b> The percentages are based on your settings.',
+    navApp: 'App: account from the game', appH1: 'The "Fly High Hub" app for Android',
+    appLead: 'At login the app reads your whole account from the game and puts it into the Hub: players with level, star and skills, legendary potentials, memories, coaches, cheers, plus diamonds, SP tickets and your SP pity for the pull planner. No typing, no screenshots.',
+    appDl: '⬇ Download the app (APK, 0.1 MB)', appVer: 'phone or emulator (e.g. LDPlayer)',
+    appNoteT: 'Global only, read only.', appNote: 'The app works with the Global version (Garena). It passes every packet to the game unchanged, sends nothing extra to Garena and changes nothing in the game. Unofficial fan tool, not made by Garena or the developers.',
+    appStepsT: 'How it works',
+    appS1: 'Download the APK and open it. Android asks once whether the browser may install apps: allow it. On LDPlayer just drag the file into the window.',
+    appS2: 'Open the app, choose "Game & account" at the top and tap "Read account now (Garena)".',
+    appS3: 'Android asks about a VPN connection: allow it. The VPN is only for Haikyu Fly High and stays on your device.',
+    appS4: 'The game starts. Log in as usual. If the game is already open, close it completely first, otherwise there is no new login.',
+    appS5: 'As soon as "Account read" shows up, switch back to the app. It opens the CC simulator with your account in "My account". Peak, My cards and the pull planner have the data too.',
+    appS6: 'Want a fresh state later? Just tap "Read account now" again. With "Read along at every login" it also happens on the side.',
+    appWhatT: 'What arrives in the Hub',
+    appW1: 'CC simulator "My account" and Peak "My account": your best card per character (level, star, skills, memory, equipped potentials), free legendary potentials, memories, coaches, cheers.',
+    appW2: '"My cards": which cards you own.',
+    appW3: 'Diamond calculator and pull planner: diamonds, SP tickets and the pity of the SP banners (pulls since your last SP).',
+    appPriv: 'The data stays in your browser or in the app. If you are signed in to the Hub with Discord, the result is synced with your Hub account, the raw capture is not.',
+    appFaqT: 'Good to know', appF1: 'Japan version: not supported yet.',
+    appF2: 'Nothing arrived? Close the game completely and tap "Read account now" in the app again. "Put the last capture into the Hub" brings the last read state over once more.',
+    appF3: 'On a PC without a phone: screenshots in the Team Scanner, or the HFH-Bot scan file under CC simulator → Save & load.',
+    appSha: 'Checksum (SHA-256):'
   };
   const DE = {
     pos: p => p === 'L' ? 'Libero' : 'Pos ' + p, empty: 'leer', unsure: 'unsicher', sure: 'sicher', change: 'ändern',
@@ -121,7 +141,7 @@
 
   // ---------------------------------------------------------------- Oberfläche: Seiten
   function showPage(p) {
-    if (!['team', 'account'].includes(p)) p = 'team';
+    if (!['team', 'account', 'app'].includes(p)) p = 'team';
     $$('.page').forEach(s => { s.hidden = s.id !== 'pg-' + p; });
     $$('.snav [data-tab]').forEach(b => { if (b.dataset.tab === p) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (location.hash.slice(1) !== p) history.replaceState(null, '', '#' + p);

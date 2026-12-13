@@ -7,27 +7,27 @@
   "use strict";
   const KEY = "hfh-pullplan-v1", PULL = 150, CAP = 140;
   const T = {
-    de: { live: "läuft", h: "Pull-Planer: mehrere Banner", intro: "Hak die Banner an, die du willst. Der Planer zieht die Kosten der Reihe nach von deinen Diamanten ab (Stand und Einnahmen von oben) und zeigt, ob es reicht.",
+    de: { game: (d) => `Tickets, Pity und Diamanten aus dem Spiel übernommen (Login ${d}). Wieder lesen: App „Fly High Hub“ → Konto jetzt lesen.`, live: "läuft", h: "Pull-Planer: mehrere Banner", intro: "Hak die Banner an, die du willst. Der Planer zieht die Kosten der Reihe nach von deinen Diamanten ab (Stand und Einnahmen von oben) und zeigt, ob es reicht.",
       tix: "SP-Tickets schon da", pity: "Pity jetzt (Züge seit dem letzten SP)", goal: "Ziel je Banner", g: { mean: "Durchschnitt", p90: "90 % sicher", cap: "Garantie (140)" },
       date: "Start", ban: "Banner", want: "Will ich", pulls: "Züge", cost: "Kosten", bal: "Stand danach", nw: "NEU", rr: "RERUN", est: "geschätzt",
       sum: (a, b) => `Du schaffst ${a} von ${b} Wunsch-Bannern.`, none: "Noch nichts angehakt. Hak oben „Will ich“ an.", end: "Endstand", spend: "Geplante Ausgaben", short: "fehlen",
       flow: "Diamanten-Verlauf (Stand nach jedem Banner)", note: "Regeln aus den Spieldateien: 1 Zug = 150 Diamanten = 1 SP-Ticket, 0,1 % pro Zug, ab Zug 91 +0,32 % je Zug, Zug 140 sicher. Die Pity zählt über alle SP-Banner weiter und beginnt nach jedem SP neu. Gespeichert nur in diesem Browser.", none2: "Keine kommenden SP-Banner in den Daten." },
-    en: { live: "live", h: "Pull planner: several banners", intro: "Tick the banners you want. The planner takes the costs off your diamonds one after another (count and income from above) and shows whether it is enough.",
+    en: { game: (d) => `Tickets, pity and diamonds taken from the game (login ${d}). Read again: app "Fly High Hub" → Read account now.`, live: "live", h: "Pull planner: several banners", intro: "Tick the banners you want. The planner takes the costs off your diamonds one after another (count and income from above) and shows whether it is enough.",
       tix: "SP tickets you have", pity: "Pity now (pulls since your last SP)", goal: "Target per banner", g: { mean: "Average", p90: "90% sure", cap: "Guarantee (140)" },
       date: "Start", ban: "Banner", want: "Want", pulls: "Pulls", cost: "Cost", bal: "Balance after", nw: "NEW", rr: "RERUN", est: "estimate",
       sum: (a, b) => `You can afford ${a} of ${b} wanted banners.`, none: "Nothing ticked yet. Tick “Want” above.", end: "Final balance", spend: "Planned spending", short: "short",
       flow: "Diamond flow (balance after each banner)", note: "Rules from the game files: 1 pull = 150 diamonds = 1 SP ticket, 0.1% per pull, +0.32% per pull from pull 91, pull 140 guaranteed. Pity carries over between SP banners and restarts after every SP. Saved in this browser only.", none2: "No upcoming SP banners in the data." },
-    es: { live: "activo", h: "Planificador de tiradas: varios banners", intro: "Marca los banners que quieres. El planificador resta los costes uno tras otro de tus diamantes (saldo e ingresos de arriba) y muestra si alcanza.",
+    es: { game: (d) => `Tickets, pity y diamantes tomados del juego (login ${d}). Volver a leer: app "Fly High Hub" → Read account now.`, live: "activo", h: "Planificador de tiradas: varios banners", intro: "Marca los banners que quieres. El planificador resta los costes uno tras otro de tus diamantes (saldo e ingresos de arriba) y muestra si alcanza.",
       tix: "Tickets SP que tienes", pity: "Pity actual (tiradas desde tu último SP)", goal: "Objetivo por banner", g: { mean: "Media", p90: "90 % seguro", cap: "Garantía (140)" },
       date: "Inicio", ban: "Banner", want: "Lo quiero", pulls: "Tiradas", cost: "Coste", bal: "Saldo después", nw: "NUEVO", rr: "RERUN", est: "estimado",
       sum: (a, b) => `Te alcanza para ${a} de ${b} banners deseados.`, none: "Aún no marcaste nada. Marca „Lo quiero“ arriba.", end: "Saldo final", spend: "Gasto previsto", short: "faltan",
       flow: "Flujo de diamantes (saldo tras cada banner)", note: "Reglas de los archivos del juego: 1 tirada = 150 diamantes = 1 ticket SP, 0,1 % por tirada, +0,32 % por tirada desde la 91, la 140 garantizada. El pity se mantiene entre banners SP y vuelve a 0 tras cada SP. Se guarda solo en este navegador.", none2: "No hay banners SP próximos en los datos." },
-    fr: { live: "en cours", h: "Planificateur de tirages : plusieurs bannières", intro: "Coche les bannières que tu veux. Le planificateur retire les coûts l'un après l'autre de tes diamants (solde et revenus ci-dessus) et montre si ça suffit.",
+    fr: { game: (d) => `Tickets, pity et diamants repris du jeu (connexion ${d}). Relire : app « Fly High Hub » → Read account now.`, live: "en cours", h: "Planificateur de tirages : plusieurs bannières", intro: "Coche les bannières que tu veux. Le planificateur retire les coûts l'un après l'autre de tes diamants (solde et revenus ci-dessus) et montre si ça suffit.",
       tix: "Tickets SP que tu as", pity: "Pity actuel (tirages depuis ton dernier SP)", goal: "Objectif par bannière", g: { mean: "Moyenne", p90: "90 % sûr", cap: "Garantie (140)" },
       date: "Début", ban: "Bannière", want: "Je veux", pulls: "Tirages", cost: "Coût", bal: "Solde après", nw: "NOUVEAU", rr: "RERUN", est: "estimation",
       sum: (a, b) => `Tu peux te payer ${a} des ${b} bannières voulues.`, none: "Rien de coché. Coche « Je veux » ci-dessus.", end: "Solde final", spend: "Dépenses prévues", short: "manquent",
       flow: "Évolution des diamants (solde après chaque bannière)", note: "Règles des fichiers du jeu : 1 tirage = 150 diamants = 1 ticket SP, 0,1 % par tirage, +0,32 % par tirage dès le 91e, 140e garanti. Le pity continue d'une bannière SP à l'autre et repart à 0 après chaque SP. Enregistré dans ce navigateur uniquement.", none2: "Aucune bannière SP à venir dans les données." },
-    pt: { live: "ativo", h: "Planejador de giros: vários banners", intro: "Marque os banners que você quer. O planejador desconta os custos um após o outro dos seus diamantes (saldo e renda de cima) e mostra se dá.",
+    pt: { game: (d) => `Tickets, pity e diamantes trazidos do jogo (login ${d}). Ler de novo: app "Fly High Hub" → Read account now.`, live: "ativo", h: "Planejador de giros: vários banners", intro: "Marque os banners que você quer. O planejador desconta os custos um após o outro dos seus diamantes (saldo e renda de cima) e mostra se dá.",
       tix: "Tickets SP que você tem", pity: "Pity atual (giros desde o último SP)", goal: "Meta por banner", g: { mean: "Média", p90: "90 % garantido", cap: "Garantia (140)" },
       date: "Início", ban: "Banner", want: "Quero", pulls: "Giros", cost: "Custo", bal: "Saldo depois", nw: "NOVO", rr: "RERUN", est: "estimado",
       sum: (a, b) => `Você consegue ${a} de ${b} banners desejados.`, none: "Nada marcado ainda. Marque „Quero“ acima.", end: "Saldo final", spend: "Gastos previstos", short: "faltam",
@@ -39,6 +39,17 @@
   let P; try { P = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { P = null; }
   if (!P || typeof P !== "object") P = { want: {}, tix: 0, pity: 0, goal: "p90" };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+  // SP-Tickets und Pity aus dem Spiel (App "Fly High Hub" / PC-Mitschnitt, cc/kontotake.js -> "hfh:konto:res", 13.12.2026):
+  // Item 318 Supreme Recruit Ticket, Pity = Züge seit dem letzten SP der SP-Banner-Gruppe 90 (LotteryInfoS2C share_data).
+  function kontoRes() {
+    let k = null; try { k = JSON.parse(localStorage.getItem("hfh:konto:res")); } catch (e) {}
+    if (!k || !k.res || !(+k.t > (+P.kontoT || 0))) return false;
+    if (typeof k.res.spTickets === "number") P.tix = k.res.spTickets;
+    if (typeof k.res.pity === "number") P.pity = Math.min(k.res.pity, CAP - 1);
+    P.kontoT = +k.t; save(); return true;
+  }
+  kontoRes();
+  addEventListener("storage", (e) => { if (e.key === "hfh:konto:res" && kontoRes()) try { render(); } catch (err) {} });
   const clamp = (v, a, b) => { v = Math.floor(Number(v)); return v !== v ? a : Math.min(b, Math.max(a, v)); };
 
   // Züge bis zum SP, wenn die Pity schon bei p steht
@@ -95,7 +106,7 @@
     const sum = wantN ? `<div class="pp-sum ${okN === wantN ? "good" : "badt"}"><b>${x.sum(okN, wantN)}</b><span>${x.spend}: ${N.format(spent)} · ${x.end}: ${N.format(endBal)}</span></div>` : `<p class="hint">${x.none}</p>`;
     box.innerHTML = `<h2>${x.h}</h2><p class="hint" style="margin-top:0">${x.intro}</p>
       <div class="cp-grid"><label class="field"><span>${x.tix}</span><input type="number" min="0" step="1" data-pp="tix" value="${clamp(P.tix, 0, 99999)}"></label>
-        <label class="field"><span>${x.pity}</span><input type="number" min="0" max="139" step="1" data-pp="pity" value="${clamp(P.pity, 0, CAP - 1)}"></label></div>
+        <label class="field"><span>${x.pity}</span><input type="number" min="0" max="139" step="1" data-pp="pity" value="${clamp(P.pity, 0, CAP - 1)}"></label></div>${P.kontoT ? `<p class="hint">${x.game(new Date(P.kontoT).toLocaleString(L(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))}</p>` : ""}
       ${sum}${chart(pts, x)}
       <div class="tablewrap"><table class="bp pp-tbl"><thead><tr><th>${x.date}</th><th>${x.ban}</th><th>${x.want}</th><th class="num">${x.pulls}</th><th class="num">${x.cost}</th><th class="num">${x.bal}</th></tr></thead><tbody>${body}</tbody></table></div>
       <p class="note">${x.note}</p>`;

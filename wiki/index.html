@@ -1677,6 +1677,17 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
   const $ = id => document.getElementById(id);
   // Eingaben begrenzen: leer oder Unsinn = 0, nichts unter 0 (nur Einnahmen dürfen negativ sein), höchstens 1 Mrd. – sonst sprengen die Zahlen die Kästen
   const LIM = 1e9, num = (v, neg) => { v = Number(v); return v !== v ? 0 : Math.min(LIM, Math.max(neg ? -LIM : 0, v)); };
+  // Konto aus dem Spiel (App "Fly High Hub" / PC-Mitschnitt, 13.12.2026): Diamanten-Stand vom Login übernehmen.
+  // cc/kontotake.js legt {t: Login-Zeit, res: {diamonds, spTickets, pity, ...}} in "hfh:konto:res"; neuer als der letzte Stand = übernehmen.
+  // Startdatum = Tag des Logins (die Simulation rechnet von dort weiter), heutige Belohnungen gelten als noch nicht abgeholt.
+  function kontoRes(){
+    let k = null; try { k = JSON.parse(localStorage.getItem('hfh:konto:res')); } catch(e){}
+    if(!k || !k.res || typeof k.res.diamonds !== 'number' || !(+k.t > (+S.kontoT || 0))) return false;
+    S.cur = num(k.res.diamonds); S.startDate = iso(new Date(+k.t)); S.todayDone = false; S.kontoT = +k.t; delete S.rolled;
+    save(); return true;
+  }
+  kontoRes();
+  addEventListener('storage', e => { if(e.key === 'hfh:konto:res' && kontoRes() && window.HFHDiaRe) window.HFHDiaRe(); });
 
   // ---------- Simulation ----------
   function incomeOn(date){
@@ -2446,6 +2457,6 @@ if (S.lang !== "en") document.write('<script src="lib/tr-game.js"><\/script>');
 <script src="lib/wiki.js"></script>
 <script src="lib/search.js"></script>
 <script src="lib/x3-start.js"></script>
-<script src="lib/pullplan.js"></script>
+<script src="lib/pullplan.js?v=2"></script>
 </body>
 </html>
