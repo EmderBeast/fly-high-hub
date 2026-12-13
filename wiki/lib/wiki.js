@@ -585,6 +585,7 @@ window.HFH_JPCHG.params = {
   const hm = () => HM[L()] || HM.en;
   // Neu im Hub: neueste zuerst, höchstens 5 werden gezeigt (Text de/en, andere Sprachen nehmen en)
   const HUBNEWS = [
+    ["2026-12-13", "Eigener Discord-Server „Fly High Hub“: neue Videos, Banner und Hub-News kommen dort automatisch, dazu der HFH-Bot", "Our own Discord server “Fly High Hub”: new videos, banners and Hub news are posted there automatically, plus the HFH bot"],
     ["2026-12-13", "Übersichtlicher: Startseite mit „Was willst du tun?“, Countdown bis Banner-Ende und Reset, Neu/Rerun getrennt, Menü in Gruppen", "Easier to find your way: main page with “What do you want to do?”, countdown to banner end and reset, new and reruns side by side, grouped menu"],
     ["2026-12-12", "Videos mit Rechnung: beste CC- und Peak-Teams, dazu ein Video zu jedem kommenden SP", "Videos with the math: best CC and Peak teams, plus a video for every upcoming SP"],
     ["2026-12-12", "Knopf „Team herunterladen“ im Team Builder und im CC-Simulator", "“Download team” button in the Team Builder and the CC Simulator"],
@@ -643,7 +644,7 @@ window.HFH_JPCHG.params = {
     return `<div class="wk-panel"><h2 class="wk-h2">${h.news}</h2><ul class="wk-news">${HUBNEWS.slice(0, 5).map(([d, tde, ten]) => `<li><span class="nw">${fmtD(dOf(d))}</span>${esc(de ? tde : ten)}</li>`).join("")}</ul></div>`;
   }
   // Eigener Discord-Server "Fly High Hub" (13.12.2026): dauerhafter Einladungslink vom Bot (tools/server-setup.js)
-  const DISCORD = "__DISCORD_INVITE__";
+  const DISCORD = "https://discord.gg/bn7TNdfJxw";
   function homeDiscord() {
     const [ti, d, b] = hm().dc;
     return `<div class="wk-panel wk-dc"><div><h2 class="wk-h2">💬 ${esc(ti)}</h2><p class="hint2" style="margin:0">${esc(d)}</p></div><a class="btn" href="${DISCORD}" target="_blank" rel="noopener">${esc(b)} →</a></div>`;
