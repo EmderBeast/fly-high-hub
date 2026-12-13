@@ -585,6 +585,7 @@ window.HFH_JPCHG.params = {
   const hm = () => HM[L()] || HM.en;
   // Neu im Hub: neueste zuerst, höchstens 5 werden gezeigt (Text de/en, andere Sprachen nehmen en)
   const HUBNEWS = [
+    ["2026-12-13", "Pull-Planer im Diamanten-Rechner (mehrere Banner, Pity, Tickets) und „Kurz erklärt“ mit häufigen Fragen auf jeder Werkzeugseite", "Pull planner in the diamond calculator (several banners, pity, tickets) and a “Quick guide” with common questions on every tool page"],
     ["2026-12-13", "Übersichtlicher: Startseite mit „Was willst du tun?“, Countdown bis Banner-Ende und Reset, Neu/Rerun getrennt, Menü in Gruppen", "Easier to find your way: main page with “What do you want to do?”, countdown to banner end and reset, new and reruns side by side, grouped menu"],
     ["2026-12-12", "Videos mit Rechnung: beste CC- und Peak-Teams, dazu ein Video zu jedem kommenden SP", "Videos with the math: best CC and Peak teams, plus a video for every upcoming SP"],
     ["2026-12-12", "Knopf „Team herunterladen“ im Team Builder und im CC-Simulator", "“Download team” button in the Team Builder and the CC Simulator"],
@@ -616,9 +617,11 @@ window.HFH_JPCHG.params = {
     if (!REL) return "";
     const h = hm(), t = w(), f = firstGl(), tn = +now;
     const dayBox = (ms) => { const d = new Date(ms); return `<span class="wu-d"><b>${d.getDate()}</b><small>${d.toLocaleDateString(LOC(), { month: "short" }).replace(".", "")}</small></span>`; };
-    const inD = (ms) => h.inD(Math.ceil((ms - tn) / 864e5 - 0.01));
+    // Kalendertage in der Zeitzone des Besuchers (passt zum Datum links und zum Countdown oben)
+    const day0 = (x) => { const d = new Date(x); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+    const inD = (ms) => h.inD(Math.round((day0(ms) - day0(tn)) / 864e5));
     const nw = soonList().slice(0, 5).map((c) => { const g = glDate(c), ms = glT(g.slice(0, 10)), est = !c.gl;
-      return `<div class="wu-row">${dayBox(ms)}${relHead(c)}<span class="wu-r"><span class="wn-tag">${est ? "≈ " : ""}${c.r || "SP"}</span><small>${inD(ms)}</small></span></div>`; }).join("");
+      return `<div class="wu-row">${dayBox(ms)}${relHead(c)}<span class="wu-r"><span class="wn-tag">${c.r || "SP"}</span><small>${est ? `<i class="wk-est" title="${esc(t.est)}">≈ ${inD(ms)}</i>` : inD(ms)}</small></span></div>`; }).join("");
     const rr = REL.gl.filter((b) => glT(b.s) > tn && b.c.some((id) => f[id] < glT(b.s))).sort((a, b) => a.s < b.s ? -1 : 1).slice(0, 5).map((b) => { const ms = glT(b.s), id = b.c.find((x) => f[x] < ms), c = RELC[id] || { id };
       return `<div class="wu-row">${dayBox(ms)}${relHead(c)}<span class="wu-r"><span class="wn-tag rr">${h.rr}</span><small>${inD(ms)}</small></span></div>`; }).join("");
     const rt = new Date(+nextReset(now)).toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" });
@@ -1551,6 +1554,6 @@ window.HFH_JPCHG.params = {
     apply(); addEventListener("hashchange", apply);
   })();
 
-  const HFHW = window.HFHW = { route, render: route, jump: null, slug };
+  const HFHW = window.HFHW = { route, render: route, jump: null, slug, relChars: () => Object.values(RELC), charName: (id) => relName(RELC[id] || { id }) };
   route();
 })();
