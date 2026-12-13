@@ -101,11 +101,58 @@
   const dc = () => DC[window.hfhHubLang()] || DC.en;
   const dcCard = () => `<a class="dccard" href="${DISCORD}" target="_blank" rel="noopener"><i>💬</i><span><b>${dc()[0]}</b>${dc()[1]}</span></a>`;
   const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner" };
+
+  // ---------- Anpassen (13.12.2026): Aussehen, Menü-Lage, angezeigte und angeheftete Seiten ----------
+  // Gespeichert in localStorage "hfh:ui". Die Profi-Ansicht zeigt immer alle Seiten, die Auswahl gilt nur im Einsteiger-Modus.
+  const PREF_KEY = "hfh:ui";
+  const PREF_DEF = { theme: "hall", acc: "teal", size: "m", menu: "top", hide: R.filter(r => r[1] === "pro").map(r => r[0]), pins: [] };
+  let prefs = loadPrefs();
+  function loadPrefs() {
+    let p = {}; try { p = JSON.parse(store(PREF_KEY) || "{}") || {}; } catch (e) { p = {}; }
+    const o = Object.assign({}, PREF_DEF, p);
+    if (!Array.isArray(o.hide)) o.hide = PREF_DEF.hide.slice();
+    if (!Array.isArray(o.pins)) o.pins = [];
+    o.pins = o.pins.filter(id => ROUTE[id]);
+    return o;
+  }
+  function savePrefs() { store(PREF_KEY, JSON.stringify(prefs)); applyPrefs(); }
+  const hidden = id => !proOn() && prefs.hide.includes(id);
+  const shownR = a => R.filter(r => r[1] === a && !hidden(r[0]));
+  const areaShown = a => shownR(a).length > 0;
+  function themeDoc(d, app) {
+    if (!d || !d.documentElement) return;
+    const h = d.documentElement;
+    h.setAttribute("data-hub", ""); h.setAttribute("data-hub-app", app);
+    h.setAttribute("data-hub-theme", prefs.theme); h.setAttribute("data-hub-size", prefs.size);
+    if (prefs.acc && prefs.acc !== "teal") h.setAttribute("data-hub-acc", prefs.acc); else h.removeAttribute("data-hub-acc");
+    if (app !== "shell" && d.head && !d.getElementById("hub-theme")) { const l = d.createElement("link"); l.id = "hub-theme"; l.rel = "stylesheet"; l.href = "/hub/theme.css"; d.head.appendChild(l); }
+  }
+  function applyPrefs() {
+    themeDoc(document, "shell");
+    document.body.classList.toggle("m-top", prefs.menu !== "side");
+    document.body.classList.toggle("m-full", prefs.menu !== "top");
+    for (const k in frames) { try { themeDoc(frames[k].contentDocument, k); } catch (e) {} }
+    if (window.HFHSearch && window.HFHSearch.setPageFilter) window.HFHSearch.setPageFilter(h => !hidden(h));
+    side.__h = bar.__h = areaEl.__h = null; paint();
+    if (prefsEl.classList.contains("on")) renderPrefs();
+  }
+  const PX = {
+    de: { title: "Anpassen", btn: "Anpassen", look: "Aussehen", theme: "Darstellung", themes: { hall: "Halle (Standard)", plain: "Schlicht", light: "Hell (Beta)" }, acc: "Akzentfarbe", accs: { teal: "Türkis", orange: "Orange", green: "Grün", violet: "Violett", pink: "Pink" }, size: "Schriftgröße", sizes: { s: "Klein", m: "Normal", l: "Groß" },
+      menu: "Menü", menus: { top: "Oben (Standard)", both: "Oben und links", side: "Nur links" },
+      pages: "Was soll angezeigt werden?", pagesD: "Gilt im Einsteiger-Modus. Mit der Profi-Ansicht siehst du immer alles. Ausgeblendete Seiten bleiben über Links und Adressen erreichbar. Mit ★ heftest du eine Seite oben in die Leiste.", proNow: "Die Profi-Ansicht ist an: gerade wird alles angezeigt.",
+      all: "Alle anzeigen", rec: "Empfohlen", pin: "Oben anheften", reset: "Alles zurücksetzen", close: "Fertig", saved: "Wird sofort gespeichert und gilt für Wiki, CC-Simulator, Peak und Team-Scanner." },
+    en: { title: "Customize", btn: "Customize", look: "Look", theme: "Style", themes: { hall: "Arena (default)", plain: "Plain", light: "Light (beta)" }, acc: "Accent colour", accs: { teal: "Teal", orange: "Orange", green: "Green", violet: "Violet", pink: "Pink" }, size: "Text size", sizes: { s: "Small", m: "Normal", l: "Large" },
+      menu: "Menu", menus: { top: "Top (default)", both: "Top and left", side: "Left only" },
+      pages: "What should be shown?", pagesD: "Applies in beginner mode. Pro view always shows everything. Hidden pages still open from links and addresses. Use ★ to pin a page to the top bar.", proNow: "Pro view is on: everything is shown right now.",
+      all: "Show all", rec: "Recommended", pin: "Pin to top bar", reset: "Reset everything", close: "Done", saved: "Saved right away and used in the Wiki, CC simulator, Peak and Team scanner." }
+  };
+  const ACC_HEX = { teal: "#63d4e2", orange: "#f6a53a", green: "#5fd88a", violet: "#ae94ff", pink: "#ff7eb6" };
   const nm = r => r[L()];
 
   // ---------- Grundgerüst ----------
   const main = document.getElementById("main"), side = document.getElementById("side"), areaEl = document.getElementById("area"),
-    crumbs = document.getElementById("crumbs"), bottom = document.getElementById("bottom"), loadEl = document.getElementById("load");
+    crumbs = document.getElementById("crumbs"), bottom = document.getElementById("bottom"), loadEl = document.getElementById("load"),
+    bar = document.getElementById("bar"), prefsEl = document.getElementById("prefs");
   const frames = {}, sub = {}, want = {}, ready = {};
   let cur = null, curArea = null, langCache = null;
 
@@ -122,6 +169,7 @@
   function embed(id) {
     try {
       const d = frames[id].contentDocument; if (!d || !d.head) return;
+      themeDoc(d, id);
       if (!d.getElementById("hub-embed")) { const st = d.createElement("style"); st.id = "hub-embed"; st.textContent = EMBED_CSS; d.head.appendChild(st); }
       // Ctrl+K in der App öffnet die Hub-Suche
       if (!d.__hubKeys) { d.__hubKeys = 1; d.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "k" || e.key === "K")) { e.preventDefault(); openSearch(); } }, true); }
@@ -234,25 +282,44 @@
     return ROUTE[cur + "/" + s] || null;
   }
   const openAreas = new Set();
+  const mq = matchMedia("(max-width:899px)");
+  const LANGN = { de: "Deutsch", en: "English", es: "Español", fr: "Français", pt: "Português" };
+  const langOpts = () => LANGS.map(l => `<option value="${l}"${l === window.hfhHubLang() ? " selected" : ""}>${LANGN[l]}</option>`).join("");
+  // Liste der Seiten eines Bereichs (mit Gruppen-Überschriften); "keep" bleibt sichtbar, auch wenn ausgeblendet (gerade offen)
+  function pageList(a, id0, only) {
+    let lis = "", g = null;
+    R.filter(r => r[1] === a && (only === undefined || r[2] === only) && (!hidden(r[0]) || r[0] === id0)).forEach(r => {
+      if (r[2] !== g) { g = r[2]; if (g && GROUPS[g]) lis += `<li class="grp">${GROUPS[g][L() === "de" ? 0 : 1]}</li>`; }
+      lis += `<li><a href="#${r[0]}"${r[0] === id0 ? ' aria-current="page"' : ""}>${esc(L() === "de" ? r[3] : r[4])}</a></li>`;
+    });
+    return lis;
+  }
+  // Seitenleiste: Handy-Schublade und Menü "links" = alle Bereiche zum Aufklappen.
+  // Menü "oben" (Standard am PC): nur die Seiten des aktuellen Bereichs; auf Start und Übersichten keine Leiste.
   function renderSide() {
     const t = TX[L()], r0 = currentRoute(), act = curArea || (r0 && r0.area), id0 = r0 && r0.id;
     const isHome = !curArea && r0 && r0.id === "wiki/home";
-    let h = `<a class="home${isHome ? " cur" : ""}" href="#wiki/home"><span class="ico">🏠</span>${t.home}</a>`;
-    AREA_ORDER.forEach((a, n) => {
-      if (a === "pro") h += `<div class="sep"></div>`;
-      const A = AREAS[a], open = a === act || openAreas.has(a);
-      let lis = "", g = null;
-      R.filter(r => r[1] === a).forEach(r => {
-        if (r[2] !== g) { g = r[2]; if (g && GROUPS[g]) lis += `<li class="grp">${GROUPS[g][L() === "de" ? 0 : 1]}</li>`; }
-        lis += `<li><a href="#${r[0]}"${r[0] === id0 ? ' aria-current="page"' : ""}>${esc(L() === "de" ? r[3] : r[4])}</a></li>`;
+    const full = mq.matches || prefs.menu !== "top";
+    let h = "";
+    if (full) {
+      h += `<a class="home${isHome ? " cur" : ""}" href="#wiki/home"><span class="ico">🏠</span>${t.home}</a>`;
+      AREA_ORDER.forEach(a => {
+        if (!areaShown(a) && a !== act) return;
+        if (a === "pro") h += `<div class="sep"></div>`;
+        const A = AREAS[a], open = a === act || openAreas.has(a);
+        h += `<div class="area${open ? " open" : ""}${a === act ? " cur" : ""}" data-a="${a}"><a href="#${a}"><span class="ico">${A.ico}</span>${A[L()]}<i class="chev"></i></a><ul>${pageList(a, id0)}</ul></div>`;
       });
-      h += `<div class="area${open ? " open" : ""}${a === act ? " cur" : ""}" data-a="${a}"><a href="#${a}"><span class="ico">${A.ico}</span>${A[L()]}<i class="chev"></i></a><ul>${lis}</ul></div>`;
-    });
-    h += dcCard();
+      h += dcCard();
+    } else if (act && !curArea) {
+      const A = AREAS[act];
+      h += `<a class="ctx" href="#${act}"><span class="ico">${A.ico}</span>${A[L()]}</a><ul class="ctxl">${pageList(act, id0)}</ul>`;
+    }
+    document.body.classList.toggle("noside", !full && !(act && !curArea));
     const ver = verText();
     h += `<div class="opts">
-      <label class="opt"><span>🌐</span><select id="langSel" aria-label="${t.lang}">${["de", "en", "es", "fr", "pt"].map(l => `<option value="${l}"${l === window.hfhHubLang() ? " selected" : ""}>${{ de: "Deutsch", en: "English", es: "Español", fr: "Français", pt: "Português" }[l]}</option>`).join("")}</select></label>
-      <div class="opt"><button type="button" class="sw" id="proSw" role="switch" aria-checked="${proOn() ? "true" : "false"}" aria-labelledby="proLbl"></button><span id="proLbl">${t.pro}<small>${t.proS}</small></span></div>
+      <label class="opt"><span>🌐</span><select class="langSel" aria-label="${t.lang}">${langOpts()}</select></label>
+      <div class="opt"><button type="button" class="sw proSw" role="switch" aria-checked="${proOn() ? "true" : "false"}" aria-label="${t.pro}"></button><span>${t.pro}<small>${t.proS}</small></span></div>
+      <button type="button" class="ibtn prefOpen">⚙️ ${PX[L()].btn}</button>
       ${ver ? `<div class="ver">${esc(ver)}</div>` : ""}</div>`;
     if (side.__h !== h) { side.__h = h; side.innerHTML = h; bindSide(); }
   }
@@ -262,9 +329,88 @@
       // Klick auf den offenen Bereich (nicht auf seiner Übersicht): nur zuklappen
       if (a.parentNode.classList.contains("open") && curArea !== k && e.offsetX > a.clientWidth - 34) { e.preventDefault(); openAreas.delete(k); a.parentNode.classList.remove("open"); }
     }));
-    const ls = side.querySelector("#langSel"); if (ls) ls.addEventListener("change", () => setLang(ls.value));
-    const ps = side.querySelector("#proSw"); if (ps) ps.addEventListener("click", () => setPro(!proOn()));
+    bindOpts(side);
   }
+  function bindOpts(el) {
+    el.querySelectorAll(".langSel").forEach(ls => ls.addEventListener("change", () => setLang(ls.value)));
+    el.querySelectorAll(".proSw").forEach(ps => ps.addEventListener("click", () => setPro(!proOn())));
+    el.querySelectorAll(".prefOpen").forEach(b => b.addEventListener("click", openPrefs));
+  }
+  // Menüleiste oben (PC/Tablet): Start, Bereiche mit Aufklapp-Menü, angeheftete Seiten, Sprache und Profi-Ansicht
+  function renderBar() {
+    const t = TX[L()], r0 = currentRoute(), act = curArea || (r0 && (r0.id === "wiki/home" ? "home" : r0.area)), id0 = r0 && r0.id;
+    let h = `<a class="tab${act === "home" ? " cur" : ""}" href="#wiki/home"${act === "home" ? ' aria-current="page"' : ""}>🏠 ${t.home}</a>`;
+    AREA_ORDER.forEach(a => {
+      if (!areaShown(a) && a !== act) return;
+      const A = AREAS[a], many = R.filter(r => r[1] === a && !hidden(r[0])).length > 8;
+      // je Gruppe ein eigener Block, damit Überschrift und Seiten in derselben Spalte bleiben
+      const list = [...new Set(R.filter(r => r[1] === a).map(r => r[2]))].map(g => {
+        const li = pageList(a, id0, g); return li ? `<ul>${li}</ul>` : "";
+      }).join("");
+      h += `<div class="dd${a === act ? " cur" : ""}" data-a="${a}"><a class="tab" href="#${a}" aria-haspopup="true"${a === act ? ' aria-current="true"' : ""}>${A.ico} ${A[L()]}<i class="chev"></i></a>
+        <div class="ddp${many ? " two" : ""}"><a class="ddh" href="#${a}"><b>${A[L()]}</b><span>${esc(A.d[L()])}</span></a><div class="ddc">${list}</div></div></div>`;
+    });
+    const pins = prefs.pins.filter(id => ROUTE[id]);
+    if (pins.length) h += `<span class="bsep"></span>` + pins.map(id => `<a class="tab pin${id === id0 ? " cur" : ""}" href="#${id}">★ ${esc(nm(ROUTE[id]))}</a>`).join("");
+    h += `<span class="bfill"></span>
+      <label class="bopt"><span aria-hidden="true">🌐</span><select id="langSel" class="langSel" aria-label="${t.lang}">${langOpts()}</select></label>
+      <div class="bopt" title="${t.proS}"><button type="button" class="sw proSw" id="proSw" role="switch" aria-checked="${proOn() ? "true" : "false"}" aria-labelledby="proLbl"></button><span id="proLbl">${t.pro}</span></div>`;
+    if (bar.__h !== h) {
+      bar.__h = h; bar.innerHTML = h; bindOpts(bar);
+      bar.querySelectorAll(".dd").forEach(dd => {
+        dd.addEventListener("mouseleave", () => dd.classList.remove("open"));
+        dd.addEventListener("keydown", e => { if (e.key === "Escape") { dd.classList.remove("open"); dd.querySelector(".tab").focus(); } });
+        dd.querySelectorAll(".ddp a").forEach(x => x.addEventListener("click", () => { dd.classList.add("shut"); setTimeout(() => dd.classList.remove("shut"), 400); }));
+      });
+    }
+  }
+
+  // ---------- Fenster "Anpassen" ----------
+  function openPrefs() { closeDrawer(); renderPrefs(); prefsEl.classList.add("on"); prefsEl.querySelector(".pclose").focus(); }
+  function closePrefs() { prefsEl.classList.remove("on"); }
+  function renderPrefs() {
+    const P = PX[L()], de = L() === "de";
+    const seg = (key, opts, names) => `<div class="seg" role="radiogroup">${opts.map(o => `<button type="button" role="radio" data-k="${key}" data-v="${o}" aria-checked="${prefs[key] === o}">${names[o]}</button>`).join("")}</div>`;
+    let h = `<div class="pbox" role="dialog" aria-modal="true" aria-labelledby="prefT">
+      <div class="phead"><h2 id="prefT">⚙️ ${P.title}</h2><button type="button" class="ibtn pclose" aria-label="${P.close}">✕</button></div>
+      <p class="pnote">${P.saved}</p>
+      <h3>${P.look}</h3>
+      <div class="prow"><span>${P.theme}</span>${seg("theme", ["hall", "plain", "light"], P.themes)}</div>
+      <div class="prow"><span>${P.acc}</span><div class="sw5" role="radiogroup">${Object.keys(ACC_HEX).map(a => `<button type="button" role="radio" data-k="acc" data-v="${a}" aria-checked="${prefs.acc === a}" title="${P.accs[a]}" style="--c:${ACC_HEX[a]}"><i></i>${P.accs[a]}</button>`).join("")}</div></div>
+      <div class="prow"><span>${P.size}</span>${seg("size", ["s", "m", "l"], P.sizes)}</div>
+      <div class="prow pmenu"><span>${P.menu}</span>${seg("menu", ["top", "both", "side"], P.menus)}</div>
+      <h3>${P.pages}</h3><p class="pnote">${P.pagesD}</p>${proOn() ? `<p class="pwarn">${P.proNow}</p>` : ""}
+      <div class="pbtns"><button type="button" class="ibtn" data-act="all">${P.all}</button><button type="button" class="ibtn" data-act="rec">${P.rec}</button></div>
+      <div class="plist">`;
+    AREA_ORDER.forEach(a => {
+      h += `<fieldset><legend>${AREAS[a].ico} ${AREAS[a][L()]}</legend>`;
+      R.filter(r => r[1] === a).forEach(r => {
+        const on = !prefs.hide.includes(r[0]), pin = prefs.pins.includes(r[0]);
+        h += `<div class="pi"><label><input type="checkbox" data-id="${r[0]}"${on ? " checked" : ""}> ${esc(de ? r[3] : r[4])}</label><button type="button" class="star" data-pin="${r[0]}" aria-pressed="${pin}" title="${P.pin}" aria-label="${P.pin}: ${esc(de ? r[3] : r[4])}">${pin ? "★" : "☆"}</button></div>`;
+      });
+      h += `</fieldset>`;
+    });
+    h += `</div><div class="pfoot"><button type="button" class="ibtn" data-act="reset">↺ ${P.reset}</button><button type="button" class="ibtn pdone">${P.close}</button></div></div>`;
+    prefsEl.innerHTML = h;
+    prefsEl.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => { prefs[b.dataset.k] = b.dataset.v; savePrefs(); }));
+    prefsEl.querySelectorAll("input[data-id]").forEach(c => c.addEventListener("change", () => {
+      const id = c.dataset.id; prefs.hide = prefs.hide.filter(x => x !== id); if (!c.checked) prefs.hide.push(id); savePrefs();
+    }));
+    prefsEl.querySelectorAll("[data-pin]").forEach(b => b.addEventListener("click", () => {
+      const id = b.dataset.pin; if (prefs.pins.includes(id)) prefs.pins = prefs.pins.filter(x => x !== id); else prefs.pins.push(id); savePrefs();
+    }));
+    prefsEl.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.act;
+      if (k === "all") prefs.hide = [];
+      else if (k === "rec") prefs.hide = PREF_DEF.hide.slice();
+      else prefs = JSON.parse(JSON.stringify(PREF_DEF));
+      savePrefs();
+    }));
+    prefsEl.querySelectorAll(".pclose, .pdone").forEach(b => b.addEventListener("click", closePrefs));
+  }
+  prefsEl.addEventListener("click", e => { if (e.target === prefsEl) closePrefs(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && prefsEl.classList.contains("on")) closePrefs(); });
+  document.getElementById("prefBtn").addEventListener("click", openPrefs);
   function renderCrumbs() {
     const t = TX[L()], r = currentRoute();
     let h = "";
@@ -290,7 +436,7 @@
   }
   function renderArea() {
     const a = curArea; if (!a) return;
-    const A = AREAS[a], t = TX[L()], rs = R.filter(r => r[1] === a), de = L() === "de";
+    const A = AREAS[a], t = TX[L()], rs = shownR(a), de = L() === "de";
     const card = r => `<a class="card${r[7] ? " top" : ""}" href="#${r[0]}"><b>${esc(de ? r[3] : r[4])}</b><span>${esc(de ? r[5] : r[6])}</span><em>${APP[r[0].split("/")[0]]}</em></a>`;
     let h = `<h1><span>${A.ico}</span>${A[L()]}</h1><p>${A.d[L()]}</p>`;
     const top = rs.filter(r => r[7]);
@@ -311,11 +457,12 @@
   function paint() {
     const t = TX[L()];
     document.documentElement.lang = window.hfhHubLang();
-    renderSide(); renderCrumbs(); renderBottom(); if (curArea) renderArea();
+    renderSide(); renderBar(); renderCrumbs(); renderBottom(); if (curArea) renderArea();
     const sb = document.getElementById("searchBtn"); document.getElementById("searchLbl").textContent = t.search; sb.title = t.searchS + " (Ctrl+K)"; sb.setAttribute("aria-label", t.searchS);
     const rl = document.getElementById("reload"); rl.title = t.reloadT; rl.setAttribute("aria-label", t.reloadT); rl.querySelector(".lg").textContent = " " + t.reload;
     const mb = document.getElementById("menuBtn"); mb.setAttribute("aria-label", t.menu); mb.title = t.menu;
     bottom.setAttribute("aria-label", t.areas);
+    const pb = document.getElementById("prefBtn"); pb.title = PX[L()].title; pb.setAttribute("aria-label", PX[L()].title); document.getElementById("prefLbl").textContent = " " + PX[L()].btn;
     const db = document.getElementById("dcBtn"); if (db) { db.title = dc()[2]; db.setAttribute("aria-label", dc()[2]); }
     document.getElementById("loadTxt").textContent = t.load;
     if (window.HFHSearch && langCache !== L()) { langCache = L(); window.HFHSearch.setLang(L()); }
@@ -325,7 +472,7 @@
   function setLang(l) {
     store("hfh:lang", l === "de" ? "de" : "en"); store("hfhtools:lang", l);
     for (const id in frames) syncLang(id, true);
-    side.__h = null; paint();
+    side.__h = bar.__h = null; paint(); if (prefsEl.classList.contains("on")) renderPrefs();
   }
   function syncLang(id, force) {
     const l = window.hfhHubLang();
@@ -347,7 +494,7 @@
   }
   function reloadFrame(id) { want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on"); frames[id].src = TABS[id]; }
   function proOn() { return store("hfh:pro") === "1"; }
-  function setPro(on) { store("hfh:pro", on ? "1" : "0"); for (const id in frames) syncPro(id); side.__h = null; paint(); }
+  function setPro(on) { store("hfh:pro", on ? "1" : "0"); for (const id in frames) syncPro(id); applyPrefs(); }
   function syncPro(id) {
     try {
       const sw = frames[id].contentDocument.getElementById("advSw"); if (!sw) return;
@@ -371,6 +518,7 @@
     window.HFHSearch.addPages(R.filter(r => r[1]).map(r => ({ k: "page", h: r[0], de: r[3], en: r[4], s_de: r[5], s_en: r[6], area_de: AREAS[r[1]].de, area_en: AREAS[r[1]].en, x: r[0].replace(/[\/-]/g, " ") + " " + APP[r[0].split("/")[0]] }))
       .concat(AREA_ORDER.map(a => ({ k: "page", h: a, de: AREAS[a].de + " – Übersicht", en: AREAS[a].en + " – overview", s_de: AREAS[a].d.de, s_en: AREAS[a].d.en, area_de: "", area_en: "" }))));
     window.HFHSearch.onPick(h => { if (location.hash.slice(1) === h) route(h); else location.hash = h; });
+    if (window.HFHSearch.setPageFilter) window.HFHSearch.setPageFilter(h => !hidden(h));
     langCache = L(); window.HFHSearch.setLang(L());
   }
   addEventListener("DOMContentLoaded", initSearch); addEventListener("load", initSearch);
@@ -381,7 +529,9 @@
     if (cur && frames[cur]) reloadFrame(cur);
   });
   addEventListener("hashchange", () => route(location.hash));
+  mq.addEventListener("change", () => { side.__h = null; paint(); });
+  applyPrefs();
   route(location.hash);
   setInterval(() => { if (cur && !curArea) syncSub(cur); paint(); }, 1000);   // Sprachwahl/Artikelwechsel in der App mitbekommen
-  addEventListener("storage", e => { if (e.key === "hfh:lang" || e.key === "hfhtools:lang") { side.__h = null; paint(); } });
+  addEventListener("storage", e => { if (e.key === PREF_KEY) { prefs = loadPrefs(); applyPrefs(); } if (e.key === "hfh:lang" || e.key === "hfhtools:lang" || e.key === "hfh:pro") { side.__h = bar.__h = null; paint(); } });
 })();
