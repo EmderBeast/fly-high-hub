@@ -17,7 +17,7 @@
   "use strict";
   const API = "/api/acct/", META = "hfh:acct", MAIN_SITE = "https://fly-high-hub.pages.dev/";
   const MAX_VALUE = 1000000, CHUNK_ITEMS = 200, CHUNK_CHARS = 4000000;
-  const EXCL = [/^hfh:acct/, /^hfh:scan:handoff$/, /^hfh3in1:/, /^hfhchat:/];
+  const EXCL = [/^hfh:acct/, /^hfh:scan:handoff$/, /^hfh:konto:cap/, /^hfh3in1:/, /^hfhchat:/];
   const tracked = k => /^(hfh|peak\.|pk-pts-)/.test(k) && !EXCL.some(r => r.test(k));
   // Einstellungen: beim ersten Login gewinnt still das Konto (Stand des Geräts steht trotzdem in der Sicherung)
   const SOFT = /^(hfh:lang|hfhtools:lang|hfhcc:lang|peak\.lang|hfh:pro|hfh:ui|hfh:vidVoice|hfh:evPred|hfhwiki:|hfhtools:navzu|hfh:guide-off:|hfh-cc-mm|hfh-teamshot-opts|hfh-cc-sim-v1:(tutSeen|tutOff|newsSeen|adv|runs|runs100|invSort|invTab|planTab|potView)$|peak\.(adv|tab|compact|runs|invSort|invTab)$)/;
