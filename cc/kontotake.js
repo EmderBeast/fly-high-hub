@@ -39,11 +39,22 @@
     // scanImport: same as "Scan-Datei laden" (report lines under the button, toast); accountImport throws on errors
     if (A.scanImport) A.scanImport(scan); else A.accountImport(scan);
     if (A.S && A.S.prof !== 'mine') setTimeout(() => A.toast(de() ? 'Gespeichert in „Mein Account“' : 'Saved in "My account"', de() ? 'Oben „Mein Account“ wählen, um es zu sehen' : 'Choose "My account" at the top to see it'), 2600);
-    const msg = [`${info.players} Spieler`, `${info.potsWorn + info.pots} Potentials`, `${info.mems} Memories`, `${info.coaches} Coaches`, `${info.cheers} Cheers`];
+    const sk = info.skipped || {}, other = (sk.lowRare || 0) + (sk.unknown || 0);
+    const msg = de()
+      ? [`${info.players} Spieler`, `${info.potsWorn + info.pots} legendäre Potentials` + (other ? ` (${other} andere übersprungen)` : ''), `${info.mems} Memories (${info.memCopies || info.mems} Exemplare)`, `${info.coaches} Coaches`, `${info.cheers} Cheers`]
+      : [`${info.players} players`, `${info.potsWorn + info.pots} legendary potentials` + (other ? ` (${other} others skipped)` : ''), `${info.mems} memories (${info.memCopies || info.mems} copies)`, `${info.coaches} coaches`, `${info.cheers} cheers`];
+    if (A.toast) setTimeout(() => A.toast(de() ? 'Konto aus dem Spiel übernommen' : 'Account taken from the game', msg.join(' · ')), 1200);
     set('hfh:own', {v: 1, t: Date.now(), chars: scan.players.map(p => p.id).filter(id => A.ch(id)).sort((a, b) => a - b)});
     set('hfh:konto:last', {t: Date.now(), from: from || cap.src || '', capT: +cap.t || 0, info, msg});
     return msg;
   }
+
+  // after an import from the app the result counts, not the page tour (LDPlayer test 13.12.: tour "Step 1 of 16" lay over it)
+  function quietTour() {
+    try { const k = 'hfh-cc-sim-v1:tutSeen', o = JSON.parse(localStorage.getItem(k) || '{}') || {}; o.inv = 1; o.io = 1; localStorage.setItem(k, JSON.stringify(o)); } catch (e) {}
+    let n = 0; const t = setInterval(() => { const b = document.getElementById('tutSkip'); if (b) { b.click(); clearInterval(t); } else if (++n > 12) clearInterval(t); }, 250);
+  }
+  if (get(KEY)) quietTour();
 
   async function check() {
     if (busy) return; const cap = get(KEY); if (!cap) return;

@@ -148,7 +148,7 @@
         const k = id + ':' + tier + ':' + lv; const c = copies.get(k) || {id, tier, lv, n: 0}; c.n++; copies.set(k, c);
       }
       out.memories = tiers; out.memoryCopies = [...copies.values()];
-      info.mems = Object.keys(tiers).length;
+      info.mems = Object.keys(tiers).length; info.memCopies = recs.size;
     }
     if (msgs['5501']) {
       out.coaches = [];
