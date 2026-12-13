@@ -258,6 +258,7 @@
   function resolve(raw) {
     let h = decodeURIComponent(raw || "").replace(/^#/, "").replace(/^\/+|\/+$/g, "");
     if (!h) return null;
+    if (/^account(\?|$)/.test(h)) return { acct: true };   // Konto-Fenster (hub/account.js), darunter die zuletzt offene Seite
     if (AREAS[h]) return { area: h };
     if (ALIAS[h]) { const a = ALIAS[h]; if (a[0] === "#") return { area: a.slice(1) }; h = a; }
     if (ART.test(h)) return { id: "wiki", page: h };
@@ -268,6 +269,7 @@
   }
   function route(raw) {
     const r = resolve(raw);
+    if (r && r.acct) { if (window.HFHAccount) window.HFHAccount.checkHash(); const t = store("hfh3in1:tab"); return cur ? setHash() : show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
     if (!r) { const t = store("hfh3in1:tab"); return show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
     if (r.area) return showArea(r.area);
     show(r.id, r.page);
@@ -531,7 +533,14 @@
   addEventListener("hashchange", () => route(location.hash));
   mq.addEventListener("change", () => { side.__h = null; paint(); });
   applyPrefs();
-  route(location.hash);
+  // Konten (hub/account.js): war das Gerät angemeldet, kurz auf den ersten Abgleich warten, damit die Apps mit den Konto-Daten starten
+  (window.HFHAccount ? window.HFHAccount.ready : Promise.resolve()).then(() => route(location.hash));
+  function reloadFrames() { for (const id in frames) reloadFrame(id); }
+  window.HFHShell = { reloadFrames };
+  addEventListener("hfh:acct-applied", e => {
+    prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint();
+    if (e.detail && e.detail.auto) reloadFrames();
+  });
   setInterval(() => { if (cur && !curArea) syncSub(cur); paint(); }, 1000);   // Sprachwahl/Artikelwechsel in der App mitbekommen
   addEventListener("storage", e => { if (e.key === PREF_KEY) { prefs = loadPrefs(); applyPrefs(); } if (e.key === "hfh:lang" || e.key === "hfhtools:lang" || e.key === "hfh:pro") { side.__h = bar.__h = null; paint(); } });
 })();
