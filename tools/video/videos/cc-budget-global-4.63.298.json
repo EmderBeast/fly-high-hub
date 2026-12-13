@@ -1,0 +1,560 @@
+{
+ "id": "cc-budget-global-4.63.298",
+ "title": "Best CC teams vs every boss + budget swaps (Global)",
+ "poster": 40,
+ "scenes": [
+  {
+   "say": "Best Club Contest teams on Global against every boss type: Power, Receive, Block and Quick. And because nobody owns every card, for each spot: which players you really need, and which ones you can swap for something cheaper.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Every boss type",
+      "+ budget swaps"
+     ],
+     "size": 112,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Global · simulator 4.63.298",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "Per spot",
+     "text": "Must-have or easy to replace?",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "How to read it: every best team played four hundred matches. Then every other character was tried on each spot, and the best eight were checked again with two hundred matches. The number is how much of the team score you lose with the best replacement. Under five percent means: easy to replace. Over fifteen percent: a must-have.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The math"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Team",
+     "text": "400 matches → average score",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Each spot",
+     "text": "Every character tried · best 8 re-checked with 200 matches",
+     "color": "p",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 510,
+     "head": "Easy to replace",
+     "text": "Best replacement loses under 5 %",
+     "color": "g",
+     "atF": 0.75
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 640,
+     "head": "Must-have",
+     "text": "Best replacement loses over 15 %",
+     "color": "r",
+     "atF": 0.88
+    }
+   ]
+  },
+  {
+   "say": "Against Power: 375 million points on average. Must-haves: Hoshiumi from Winter Sports, minus 58 percent without him, Hirugami from Winter Sports, minus 49 percent without him, Oikawa from School Festival, minus 20 percent without him and Aone from After-School, minus 17 percent without him. Easy to replace: Sakunami with Nishinoya, an SSR, with almost no loss, Onagawa with Obara, an SR, only 2 percent and Sugawara from After-School with Koganegawa from Practice, an SR, only 2 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · vs Power"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "BOSS · POWER",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5104,
+       "name": "FUTAKUCHI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5103,
+       "name": "AONE",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 1508,
+       "name": "ONAGAWA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 150,
+     "text": "375 M points",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 280,
+     "w": 680,
+     "head": "Must-have",
+     "text": "Hoshiumi WS −58 % · Hirugami WS −49 % · Oikawa ScF −20 % · Aone AS −17 %",
+     "color": "r",
+     "atF": 0.09406952965235174
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 480,
+     "w": 680,
+     "head": "Easy swap · Sakunami",
+     "text": "Nishinoya (SSR) · ±0 %",
+     "color": "g",
+     "atF": 0.6319018404907976
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 610,
+     "w": 680,
+     "head": "Easy swap · Onagawa",
+     "text": "Obara (SR) · −2 %",
+     "color": "g",
+     "atF": 0.7423312883435583
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 740,
+     "w": 680,
+     "head": "Easy swap · Sugawara AS",
+     "text": "Koganegawa Practice (SR) · −2 %",
+     "color": "g",
+     "atF": 0.83640081799591
+    }
+   ]
+  },
+  {
+   "say": "Against Receive: 354 million points on average. Must-haves: Hoshiumi from Winter Sports, minus 57 percent without him, Hirugami from Winter Sports, minus 49 percent without him and Oikawa from School Festival, minus 17 percent without him. Easy to replace: Watari with Nishinoya, an SSR, with almost no loss and Iwaizumi from School Festival with Hanamaki, an SR, only 1 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · vs Receive"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "BOSS · RECEIVE",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5401,
+       "name": "KUNIMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5103,
+       "name": "AONE",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5104,
+       "name": "FUTAKUCHI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5502,
+       "name": "IWAIZUMI",
+       "hl": false
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 150,
+     "text": "354 M points",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 280,
+     "w": 680,
+     "head": "Must-have",
+     "text": "Hoshiumi WS −57 % · Hirugami WS −49 % · Oikawa ScF −17 %",
+     "color": "r",
+     "atF": 0.1266490765171504
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 480,
+     "w": 680,
+     "head": "Easy swap · Watari",
+     "text": "Nishinoya (SSR) · ±0 %",
+     "color": "g",
+     "atF": 0.6781002638522428
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 610,
+     "w": 680,
+     "head": "Easy swap · Iwaizumi ScF",
+     "text": "Hanamaki (SR) · −1 %",
+     "color": "g",
+     "atF": 0.8232189973614775
+    }
+   ]
+  },
+  {
+   "say": "Against Block: 349 million points on average. Must-haves: Hoshiumi from Winter Sports, minus 58 percent without him, Hirugami from Winter Sports, minus 50 percent without him, Kenma from Term-End, minus 19 percent without him and Oikawa from School Festival, minus 18 percent without him. Easy to replace: Nishinoya with his Practice card, an SR, with almost no loss, Sugawara from After-School with Sawamura, an SSR, only 2 percent and Atsumu from Winter Break with his UR card, only 3 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · vs Block"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "BOSS · BLOCK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5603,
+       "name": "OSAMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5103,
+       "name": "AONE",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5602,
+       "name": "ATSUMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 150,
+     "text": "349 M points",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 280,
+     "w": 680,
+     "head": "Must-have",
+     "text": "Hoshiumi WS −58 % · Hirugami WS −50 % · Kenma TE −19 % · Oikawa ScF −18 %",
+     "color": "r",
+     "atF": 0.09292929292929293
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 480,
+     "w": 680,
+     "head": "Easy swap · Nishinoya",
+     "text": "Nishinoya Practice (SR) · ±0 %",
+     "color": "g",
+     "atF": 0.6181818181818182
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 610,
+     "w": 680,
+     "head": "Easy swap · Sugawara AS",
+     "text": "Sawamura (SSR) · −2 %",
+     "color": "g",
+     "atF": 0.7434343434343434
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 740,
+     "w": 680,
+     "head": "Easy swap · Atsumu WB",
+     "text": "Atsumu (UR) · −3 %",
+     "color": "g",
+     "atF": 0.8828282828282829
+    }
+   ]
+  },
+  {
+   "say": "Against Quick: 317 million points on average. Must-haves: Hoshiumi from Winter Sports, minus 57 percent without him, Hirugami from Winter Sports, minus 48 percent without him and Oikawa from School Festival, minus 18 percent without him. Easy to replace: Nishinoya with his Practice card, an SR, with almost no loss, Ginjima from Cleanup with Sarukui, an SR, only 1 percent and Sugawara from After-School with Kita, an SSR, only 2 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · vs Quick"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "BOSS · QUICK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5504,
+       "name": "GINJIMA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5103,
+       "name": "AONE",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 1508,
+       "name": "ONAGAWA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 1101,
+       "name": "SAWAMURA",
+       "hl": false
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 150,
+     "text": "317 M points",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 280,
+     "w": 680,
+     "head": "Must-have",
+     "text": "Hoshiumi WS −57 % · Hirugami WS −48 % · Oikawa ScF −18 %",
+     "color": "r",
+     "atF": 0.10478359908883828
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 480,
+     "w": 680,
+     "head": "Easy swap · Nishinoya",
+     "text": "Nishinoya Practice (SR) · ±0 %",
+     "color": "g",
+     "atF": 0.5808656036446469
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 610,
+     "w": 680,
+     "head": "Easy swap · Ginjima Cleanup",
+     "text": "Sarukui (SR) · −1 %",
+     "color": "g",
+     "atF": 0.7220956719817767
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 740,
+     "w": 680,
+     "head": "Easy swap · Sugawara AS",
+     "text": "Kita (SSR) · −2 %",
+     "color": "g",
+     "atF": 0.8610478359908884
+    }
+   ]
+  },
+  {
+   "say": "The rule of thumb: spend on the must-haves first. The easy spots can wait, a cheaper card does almost the same job there. Every team, every alternative and the full numbers are in the Club Contest simulator on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Must-haves first",
+      "the rest can wait"
+     ],
+     "size": 104,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/cc/best-team",
+     "white": true,
+     "at": 3.5
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Simulator averages · real matches vary",
+     "color": "r",
+     "at": 5,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "ver": "4.63.298"
+ }
+}

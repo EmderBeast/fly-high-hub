@@ -17,17 +17,17 @@ const spLine = "const SPVID = " + JSON.stringify(spv).replace(/"(\d+)":/g, "$1: 
 if (!/const SPVID = \{[^}]*\};/.test(wk)) { console.error("SPVID nicht in wiki.js gefunden"); process.exit(1); }
 wk = wk.replace(/const SPVID = \{[^}]*\};/, spLine); fs.writeFileSync(WK, wk);
 const list = [];
-for (const m of wk.matchAll(/\{ id: "([\w.-]+)", page: "(\w+)"(?:, reg: "(\w+)")?(?:, until: "([\d-]+)")?/g)) list.push({ id: m[1], page: m[2], reg: m[3], until: m[4] });
+for (const m of wk.matchAll(/\{ id: "([\w.-]+)", page: "(\w+)"(?:, cat: "\w+")?(?:, reg: "(\w+)")?(?:, until: "([\d-]+)")?/g)) list.push({ id: m[1], page: m[2], reg: m[3], until: m[4] });
 const sp = wk.match(/const SPVID = (\{[^}]*\})/);
 if (sp) for (const [c, id] of Object.entries(new Function("return " + sp[1])())) list.push({ id, page: "player", char: +c });
-const PAGE = { events: "/#wiki/events", clubcontest: "/#wiki/club-contest" };
+const PAGE = { events: "/#wiki/events", clubcontest: "/#wiki/club-contest", videos: "/#wiki/videos", home: "/#wiki/home" };
 const chunks = [];
 for (const v of list) {
   const f = path.join(__dirname, "videos", v.id + ".json");
   if (!fs.existsSync(f)) { console.error("fehlt: " + f); continue; }
   const V = JSON.parse(fs.readFileSync(f, "utf8"));
   const url = SITE + (v.char ? "/#wiki/player-" + v.char : PAGE[v.page] || "/#wiki");
-  const where = v.char ? `on the wiki page of ${V.title}` : v.page === "clubcontest" ? "on the wiki page Club Contest" : `on the wiki page Events${v.reg === "gl" ? " (Global)" : ""}`;
+  const where = (v.char ? `on the wiki page of ${V.title}` : v.page === "clubcontest" ? "on the wiki page Club Contest" : v.page === "home" ? "on the wiki home page" : v.page === "videos" ? "on the wiki page Videos" : `on the wiki page Events${v.reg === "gl" ? " (Global)" : ""}`) + (v.page === "videos" ? "" : " and on the wiki page Videos (all videos)");
   const say = V.scenes.map((s) => s.say).join(" ");
   const shown = V.scenes.flatMap((s) => s.els).filter((e) => e.kind === "chip" || e.kind === "stamp")
     .map((e) => e.kind === "chip" ? `${e.head}: ${e.text}` : e.text).join("; ");
@@ -36,6 +36,12 @@ for (const v of list) {
   if (v.page === "clubcontest") keys.push("cc", "club contest", "best team", "best teams", "math", "why", "alternative", "replacement");
   if (/matchguess/.test(v.id)) keys.push("match guess", "prediction", "who wins");
   if (/roadmap/.test(v.id)) keys.push("roadmap", "upcoming", "events", "next banners", "global schedule");
+  const KW = { "mg-guide": ["match guess", "who wins", "counter", "mood", "buff"], gacha: ["gacha", "pity", "pulls", "odds", "rates", "diamonds", "wish banner"], f2p: ["free to play", "f2p", "diamonds", "income", "save"],
+    beginner: ["beginner", "new player", "start", "guide", "rarity", "resonance"], "skills-": ["skills", "ultimate", "every card", "school"], lineup: ["lineup", "libero", "diagonal", "oikawa", "inspired", "substitution", "mistake"],
+    viewer: ["lineup", "libero", "rating", "rate my team", "oikawa", "kunimi"], skilltext: ["skill text", "bench", "on the court", "table", "wrong"], "jp-only": ["japan only", "jp only", "sakusa", "komori", "aran", "sugawara"],
+    files: ["game files", "datamine", "hidden", "kuroo flag", "maintain"], "peak-tier": ["peak", "tier list", "meta", "attack", "defense"], "cc-guide": ["club contest", "boss", "rotation", "stages", "counter"],
+    "cc-budget": ["budget", "cheap", "alternative", "replacement", "must have"], "global-6m": ["next six months", "upcoming", "release", "save for"], "sp-worth": ["worth it", "pull or skip", "should i pull"] };
+  for (const [k, w] of Object.entries(KW)) if (v.id.startsWith(k)) keys.push(...w);
   chunks.push({
     kind: "video", id: v.id, max: 5000,
     title: `Hub video: ${V.title}`,

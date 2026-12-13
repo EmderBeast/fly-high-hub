@@ -1,0 +1,518 @@
+{
+ "id": "global-6m-2026-12-13",
+ "title": "What Global gets in the next 6 months",
+ "poster": 20,
+ "scenes": [
+  {
+   "say": "What does Global get in the next six months? 14 new SP players, from December to June. Here is the order, the dates, and which ones are worth saving for.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Global",
+      "next 6 months"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Dec 13 → Jun 13 2027",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "New SP players",
+     "text": "14 cards · dates + CC simulator check",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1020,
+     "y": 190,
+     "id": 5206,
+     "rot": -4,
+     "at": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 1320,
+     "y": 250,
+     "id": 5303,
+     "rot": 5,
+     "at": 0.7
+    }
+   ]
+  },
+  {
+   "say": "Where the dates come from: Hanamaki, Yaku and Kita are already in the Global game tables, so those dates are fixed. Everyone else is an estimate. Global gets each player about 180 days after Japan, that is the median of the last six releases. So: Japan date plus 180 days.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The math"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "head": "Fixed",
+     "text": "In the Global game tables already",
+     "color": "g",
+     "atF": 0.08
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 400,
+     "head": "Estimate",
+     "text": "Japan date + 180 days",
+     "color": "p",
+     "atF": 0.45
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "Why 180",
+     "text": "Median gap of the last 6 releases: 180, 180, 180, 180, 187, 187 days",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 700,
+     "text": "Estimates can move",
+     "red": true,
+     "atF": 0.85
+    }
+   ]
+  },
+  {
+   "say": "December and January: Hanamaki from Blazing Beach, a wing spiker, on December 23. He is in one of the four Japan best teams. Yaku from Fireworks Festival, a libero, on December 23. He is not in our Japan best teams. Kita from Fireworks Festival, a wing spiker, on January 6. He is in one of the four Japan best teams.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "December · January"
+    },
+    {
+     "kind": "card",
+     "x": 180,
+     "y": 200,
+     "id": 5206,
+     "name": "HANAMAKI",
+     "sub": "SP · BLAZING BEACH",
+     "rot": -3,
+     "atF": 0.0694006309148265
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 790,
+     "head": "Fixed",
+     "text": "Dec 23 · CC: 1/4 teams",
+     "color": "g",
+     "atF": 0.0894006309148265
+    },
+    {
+     "kind": "card",
+     "x": 740,
+     "y": 200,
+     "id": 5303,
+     "name": "YAKU",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": 3,
+     "atF": 0.3943217665615142
+    },
+    {
+     "kind": "chip",
+     "x": 700,
+     "y": 790,
+     "head": "Fixed",
+     "text": "Dec 23 · no CC best team",
+     "color": "g",
+     "atF": 0.4143217665615142
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5304,
+     "name": "KITA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": -3,
+     "atF": 0.6813880126182965
+    },
+    {
+     "kind": "chip",
+     "x": 1260,
+     "y": 790,
+     "head": "Fixed",
+     "text": "Jan 6 · CC: 1/4 teams",
+     "color": "g",
+     "atF": 0.7013880126182965
+    }
+   ]
+  },
+  {
+   "say": "January and February: Suna from Fireworks Festival, a middle blocker, expected around January 20. He is not in our Japan best teams. Terushima from Fireworks Festival, a wing spiker, expected around February 3. He is not in our Japan best teams. Kuroo from School Flag, a middle blocker, expected around February 17. He is in one of the four Japan best teams.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "January · February"
+    },
+    {
+     "kind": "card",
+     "x": 180,
+     "y": 200,
+     "id": 5305,
+     "name": "SUNA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": -3,
+     "atF": 0.06128133704735376
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 790,
+     "head": "Estimate",
+     "text": "Jan 20 · no CC best team",
+     "color": "p",
+     "atF": 0.08128133704735375
+    },
+    {
+     "kind": "card",
+     "x": 740,
+     "y": 200,
+     "id": 5306,
+     "name": "TERUSHIMA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": 3,
+     "atF": 0.37047353760445684
+    },
+    {
+     "kind": "chip",
+     "x": 700,
+     "y": 790,
+     "head": "Estimate",
+     "text": "Feb 3 · no CC best team",
+     "color": "p",
+     "atF": 0.39047353760445686
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 6001,
+     "name": "KUROO",
+     "sub": "SP · SCHOOL FLAG",
+     "rot": -3,
+     "atF": 0.6852367688022284
+    },
+    {
+     "kind": "chip",
+     "x": 1260,
+     "y": 790,
+     "head": "Estimate",
+     "text": "Feb 17 · CC: 1/4 teams",
+     "color": "p",
+     "atF": 0.7052367688022284
+    }
+   ]
+  },
+  {
+   "say": "March: Sawamura from School Flag, an opposite, expected around March 3. He is not in our Japan best teams. Bokuto from School Festival, a wing spiker, expected around March 17. He is in all four Japan best teams, scoring up to 89 percent of the points. Konoha from School Festival, an opposite, expected around March 31. He is in two of the four Japan best teams.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "March"
+    },
+    {
+     "kind": "card",
+     "x": 180,
+     "y": 200,
+     "id": 6002,
+     "name": "SAWAMURA",
+     "sub": "SP · SCHOOL FLAG",
+     "rot": -3,
+     "atF": 0.01928374655647383
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 790,
+     "head": "Estimate",
+     "text": "Mar 3 · no CC best team",
+     "color": "p",
+     "atF": 0.039283746556473834
+    },
+    {
+     "kind": "card",
+     "x": 740,
+     "y": 200,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "rot": 3,
+     "atF": 0.29476584022038566
+    },
+    {
+     "kind": "chip",
+     "x": 700,
+     "y": 790,
+     "head": "Estimate",
+     "text": "Mar 17 · CC: 4/4 teams",
+     "color": "p",
+     "atF": 0.3147658402203857
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5506,
+     "name": "KONOHA",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "rot": -3,
+     "atF": 0.696969696969697
+    },
+    {
+     "kind": "chip",
+     "x": 1260,
+     "y": 790,
+     "head": "Estimate",
+     "text": "Mar 31 · CC: 2/4 teams",
+     "color": "p",
+     "atF": 0.716969696969697
+    }
+   ]
+  },
+  {
+   "say": "April and May: Komi from School Festival, a libero, expected around April 14. He is in all four Japan best teams. Tsukishima from Halloween, a middle blocker, expected around April 28. He is not in our Japan best teams. Yamaguchi from Halloween, a middle blocker, expected around May 12. He is in all four Japan best teams.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "April · May"
+    },
+    {
+     "kind": "card",
+     "x": 180,
+     "y": 200,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "rot": -3,
+     "atF": 0.04643962848297214
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 790,
+     "head": "Estimate",
+     "text": "Apr 14 · CC: 4/4 teams",
+     "color": "p",
+     "atF": 0.06643962848297214
+    },
+    {
+     "kind": "card",
+     "x": 740,
+     "y": 200,
+     "id": 6101,
+     "name": "TSUKISHIMA",
+     "sub": "SP · HALLOWEEN",
+     "rot": 3,
+     "atF": 0.35294117647058826
+    },
+    {
+     "kind": "chip",
+     "x": 700,
+     "y": 790,
+     "head": "Estimate",
+     "text": "Apr 28 · no CC best team",
+     "color": "p",
+     "atF": 0.3729411764705883
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "sub": "SP · HALLOWEEN",
+     "rot": -3,
+     "atF": 0.6811145510835913
+    },
+    {
+     "kind": "chip",
+     "x": 1260,
+     "y": 790,
+     "head": "Estimate",
+     "text": "May 12 · CC: 4/4 teams",
+     "color": "p",
+     "atF": 0.7011145510835913
+    }
+   ]
+  },
+  {
+   "say": "May and June: Sakusa from Winter Break, a wing spiker, expected around May 26. He is not in our Japan best teams. Komori from Winter Break, a libero, expected around June 9. He is not in our Japan best teams.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "May · June"
+    },
+    {
+     "kind": "photo",
+     "x": 140,
+     "y": 260,
+     "w": 460,
+     "h": 270,
+     "src": "mem/215604.webp",
+     "label": "SAKUSA WB",
+     "rot": -2,
+     "atF": 0.0673076923076923
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 790,
+     "head": "Estimate",
+     "text": "May 26 · no CC best team",
+     "color": "p",
+     "atF": 0.08730769230769231
+    },
+    {
+     "kind": "photo",
+     "x": 700,
+     "y": 260,
+     "w": 460,
+     "h": 270,
+     "src": "mem/245605.webp",
+     "label": "KOMORI WB",
+     "rot": -2,
+     "atF": 0.5480769230769231
+    },
+    {
+     "kind": "chip",
+     "x": 700,
+     "y": 790,
+     "head": "Estimate",
+     "text": "Jun 9 · no CC best team",
+     "color": "p",
+     "atF": 0.5680769230769231
+    }
+   ]
+  },
+  {
+   "say": "So what is worth saving for? Our Club Contest simulator, version 4 point 63, tried every character on every spot of the Japan best teams. Number one is Bokuto from School Festival: in all four teams, and the best replacement costs up to 58 percent. Next is Komi from School Festival: in all four teams, and the best replacement costs up to 19 percent. Then Yamaguchi from Halloween: in all four teams, and the best replacement costs up to 4 percent. Everything else is nice to have. Each of these players has its own video on their wiki page.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Worth saving for"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "#1 · Mar 17 (est.)",
+     "text": "Bokuto ScF · 4/4 teams · −58 % without",
+     "color": "g",
+     "atF": 0.28044280442804426
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 400,
+     "head": "#2 · Apr 14 (est.)",
+     "text": "Komi ScF · 4/4 teams · −19 % without",
+     "color": "b",
+     "atF": 0.474169741697417
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 550,
+     "head": "#3 · May 12 (est.)",
+     "text": "Yamaguchi Hw · 4/4 teams · −4 % without",
+     "color": "k",
+     "atF": 0.6586715867158671
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "#1 TO SAVE FOR",
+     "rot": 3,
+     "atF": 0.28044280442804426
+    }
+   ]
+  },
+  {
+   "say": "The full release plan, with every date and the events, is in the wiki on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Release plan",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/release-plan",
+     "white": true,
+     "at": 1.6
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Estimates = Japan + 180 days · can move",
+     "color": "r",
+     "at": 3,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "ver": "4.63.298",
+  "lag": 180
+ }
+}

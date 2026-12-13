@@ -1,0 +1,424 @@
+{
+ "id": "cc-guide-4.63.298",
+ "title": "Club Contest boss guide",
+ "poster": 40,
+ "scenes": [
+  {
+   "say": "Club Contest, explained. Who you play each week, what changes from stage one to ten, and the one rule that decides which team you should bring: the specialty counter.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Club Contest",
+      "boss guide"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Game tables + CC simulator 4.63.298",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "In this video",
+     "text": "Rotation · stages · counter · best teams",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "Every week your club faces another school. There are eight, always in the same order: Karasuno, Aoba Johsai, Nekoma, Date Kogyo, Shiratorizawa, Fukurodani, Johzenji and Inarizaki. After Inarizaki it starts again with Karasuno. So you always know next week's boss in advance.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The weekly rotation"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Week 1",
+     "text": "Karasuno",
+     "color": "",
+     "atF": 0.31386861313868614
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "Week 2",
+     "text": "Aoba Johsai",
+     "color": "b",
+     "atF": 0.35036496350364965
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 530,
+     "head": "Week 3",
+     "text": "Nekoma",
+     "color": "",
+     "atF": 0.3978102189781022
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 670,
+     "head": "Week 4",
+     "text": "Date Kogyo",
+     "color": "b",
+     "atF": 0.42700729927007297
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 250,
+     "head": "Week 5",
+     "text": "Shiratorizawa",
+     "color": "",
+     "atF": 0.4708029197080292
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 390,
+     "head": "Week 6",
+     "text": "Fukurodani",
+     "color": "b",
+     "atF": 0.5255474452554745
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 530,
+     "head": "Week 7",
+     "text": "Johzenji",
+     "color": "",
+     "atF": 0.5693430656934306
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 670,
+     "head": "Week 8",
+     "text": "Inarizaki",
+     "color": "b",
+     "atF": 0.6167883211678832
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 830,
+     "text": "Then it repeats",
+     "atF": 0.75
+    }
+   ]
+  },
+  {
+   "say": "The boss team gets stronger with the stage, from one to ten. The game's tables also change the lineup: Karasuno brings Sugawara, Kinoshita and Yamaguchi on stage one, and from stage 6 on it is Kageyama, Azumane, Tsukishima, Sawamura, Tanaka and Hinata. These are the normal cards of the players, no SP versions.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Stages · Karasuno"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "STAGE 6–10",
+     "tokens": [
+      {
+       "side": "R",
+       "pos": 4,
+       "id": 1109,
+       "name": "KAGEYAMA"
+      },
+      {
+       "side": "R",
+       "pos": 3,
+       "id": 1103,
+       "name": "AZUMANE"
+      },
+      {
+       "side": "R",
+       "pos": 2,
+       "id": 1111,
+       "name": "TSUKISHIMA"
+      },
+      {
+       "side": "R",
+       "pos": 1,
+       "id": 1101,
+       "name": "SAWAMURA"
+      },
+      {
+       "side": "R",
+       "pos": 6,
+       "id": 1105,
+       "name": "TANAKA"
+      },
+      {
+       "side": "R",
+       "pos": 5,
+       "id": 1110,
+       "name": "HINATA"
+      }
+     ],
+     "at": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 280,
+     "head": "Stage 1 → 10",
+     "text": "Stronger boss · new lineup",
+     "color": "k",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 420,
+     "head": "Source",
+     "text": "Global game tables (lineup per stage)",
+     "color": "b",
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 560,
+     "head": "Cards",
+     "text": "Normal versions, no SP",
+     "color": "p",
+     "atF": 0.85
+    }
+   ]
+  },
+  {
+   "say": "The most important rule: the lineup specialty. It is counted from the tags of your seven starters at kick-off, and it stays the whole match. Countering the boss's specialty gives your whole team a bonus. Against Receive, bring Power. Against Quick, bring Receive. Against Block, bring Quick. Against Power, bring Block. That is why our best teams often start with cheap cards that only bring the right tag, and swap them out after the first rally.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The counter"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Boss: Receive",
+     "text": "Bring Power (power 4)",
+     "color": "",
+     "atF": 0.4563758389261745
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "Boss: Quick",
+     "text": "Bring Receive (receive 5)",
+     "color": "g",
+     "atF": 0.5234899328859061
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 530,
+     "head": "Boss: Block",
+     "text": "Bring Quick (quick 5)",
+     "color": "b",
+     "atF": 0.5906040268456376
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 670,
+     "head": "Boss: Power",
+     "text": "Bring Block (block 6)",
+     "color": "p",
+     "atF": 0.6532438478747203
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 250,
+     "w": 800,
+     "head": "Lineup specialty",
+     "text": "Tags of the 7 starters at kick-off · lasts the whole match",
+     "color": "k",
+     "atF": 0.10514541387024609
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 480,
+     "text": "Cheap starter → swap after rally 1",
+     "atF": 0.7158836689038032
+    }
+   ]
+  },
+  {
+   "say": "Our best teams on Global: one player carries all four, Hoshiumi from Winter Sports. Against Receive, 354 million points. Against Quick, 317 million points. Against Block, 349 million points. Against Power, 375 million points.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Best teams · Global"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "w": 900,
+     "head": "vs Receive · 354 M",
+     "text": "power 4 · key: Hoshiumi WS (87 % of points)",
+     "color": "",
+     "atF": 0.37333333333333335
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 400,
+     "w": 900,
+     "head": "vs Quick · 317 M",
+     "text": "receive 5 · key: Hoshiumi WS (86 % of points)",
+     "color": "g",
+     "atF": 0.5377777777777778
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 550,
+     "w": 900,
+     "head": "vs Block · 349 M",
+     "text": "quick 5 · key: Hoshiumi WS (85 % of points)",
+     "color": "b",
+     "atF": 0.6933333333333334
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 700,
+     "w": 900,
+     "head": "vs Power · 375 M",
+     "text": "block 6 · key: Hoshiumi WS (87 % of points)",
+     "color": "p",
+     "atF": 0.8488888888888889
+    }
+   ]
+  },
+  {
+   "say": "Our best teams in Japan: one player carries all four, Bokuto from School Festival. Against Receive, 669 million points. Against Quick, 601 million points. Against Block, 530 million points. Against Power, 575 million points.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Best teams · Japan"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "w": 900,
+     "head": "vs Receive · 669 M",
+     "text": "power 6 · key: Bokuto ScF (88 % of points)",
+     "color": "",
+     "atF": 0.3705357142857143
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 400,
+     "w": 900,
+     "head": "vs Quick · 601 M",
+     "text": "receive 6 · key: Bokuto ScF (89 % of points)",
+     "color": "g",
+     "atF": 0.5357142857142857
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 550,
+     "w": 900,
+     "head": "vs Block · 530 M",
+     "text": "quick 5 · key: Bokuto ScF (83 % of points)",
+     "color": "b",
+     "atF": 0.6919642857142857
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 700,
+     "w": 900,
+     "head": "vs Power · 575 M",
+     "text": "block 4 · key: Bokuto ScF (83 % of points)",
+     "color": "p",
+     "atF": 0.8482142857142857
+    }
+   ]
+  },
+  {
+   "say": "So each week: check the boss, bring the team with the counter specialty, and push the stage as high as your score allows. Every lineup, with subs and potentials, is in the Club Contest simulator on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Check the boss",
+      "bring the counter"
+     ],
+     "size": 104,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/club-contest",
+     "white": true,
+     "at": 3
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Simulator averages · real matches vary",
+     "color": "r",
+     "at": 4.5,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "ver": "4.63.298"
+ }
+}
