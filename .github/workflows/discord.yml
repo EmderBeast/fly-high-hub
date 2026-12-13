@@ -4,7 +4,7 @@ name: Discord content
 on:
   push:
     branches: [main]
-    paths: [cc/index.html, cc/teamshot.js, wiki/lib/hfh-data.js, wiki/lib/wiki.js, tools/discord/**]
+    paths: [cc/index.html, cc/teamshot.js, wiki/lib/hfh-data.js, wiki/lib/wiki.js, wiki/lib/matchguess.js, tools/discord/**]
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,7 +19,9 @@ jobs:
         with:
           node-version: 22
       - name: Texte bauen
-        run: node tools/discord/build.cjs
+        run: |
+          node tools/discord/build.cjs
+          node tools/discord/mg.cjs
       - name: Teambilder (nur geänderte Teams)
         run: |
           if [ "$(node -e 'console.log(require("./discord/img/todo.json").todo.length)')" != "0" ]; then
