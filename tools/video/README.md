@@ -42,7 +42,7 @@ Spulen: `functions/wiki/vid/[[path]].js` beantwortet Range-Anfragen (pages.dev k
 - Neue Sim-Version → Generator erneut laufen lassen (die id enthält die Version, also neue Datei und neues Video).
 
 ## Wissen für Bot und Web-Chat
-Nach jedem neuen Video: `node tools/video/vid-wissen.cjs [Bot-Ordner]`
+Nach jedem neuen Video: `node tools/video/vid-wissen.cjs [Bot-Ordner]` (baut auch `wiki/lib/vidmeta.js`: Länge, Datum, Schulen, Server je Video für Filter und Sortierung der Videoseiten; einzeln: `node tools/video/vid-meta.cjs`)
 - trägt alle fertigen SP-Videos (`wiki/vid/sp-*.mp4`) in `SPVID` in wiki/lib/wiki.js ein (erscheinen auf der Spielerseite),
 - baut `chat-api/vidwissen.json` (je Video ganzer Sprechtext + Zahlen im Bild, search_wiki-Art "video") und tauscht es in `chat-api/daten.js`,
 - mit Bot-Ordner (z. B. `D:\HFH\hfh-discord-bot`) zusätzlich `wissen-hub/videos.json` für den Discord-Bot (lädt src/hub.js mit), danach `deploy\hochladen.bat`.
