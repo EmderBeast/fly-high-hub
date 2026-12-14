@@ -4,10 +4,12 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
 const ROOT = process.argv[2], BASE = process.argv[3] || 'http://localhost:8765', SITE = 'https://fly-high-hub.pages.dev';
 const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const PAGES = eval('(' + src.slice(src.indexOf('const PAGES = {') + 14, src.indexOf('};', src.indexOf('const PAGES = {')) + 1) + ')');
-const TABN = { wiki: 'HFH Wiki', cc: 'CC Simulator', peak: 'Peak Challenge' };
+const TABN = { wiki: 'HFH Wiki', cc: 'CC Simulator', peak: 'Peak Challenge', scan: 'Team Scanner', pot: 'Potentials' };
 const DESC = { wiki: 'Haikyu!! FLY HIGH wiki straight from the game data: players, memories, bonds, banners, events and more.',
   cc: 'Club Contest simulator for Haikyu!! FLY HIGH: build your lineup and simulate matches.',
-  peak: 'Peak Challenge simulator for Haikyu!! FLY HIGH: lineups, meta and tier list.' };
+  peak: 'Peak Challenge simulator for Haikyu!! FLY HIGH: lineups, meta and tier list.',
+  scan: 'Team Scanner for Haikyu!! FLY HIGH: upload a lineup screenshot and check it in the CC simulator.',
+  pot: 'Haikyu!! FLY HIGH: the perfect potentials for every card. Sets, main stats, substats with exact values and the Stat Buff totals to aim for.' };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 function page(tab, pg, title, img) {
   const url = `${SITE}/${tab}/${pg}/`, to = `/#${tab}/${pg}`, t = `${title} – ${TABN[tab]} | Fly High Hub`;
@@ -34,12 +36,13 @@ function page(tab, pg, title, img) {
 (async () => {
   const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 1200, height: 630 }, locale: 'en-US', timezoneId: 'Europe/Berlin' });
   const out = path.join(ROOT, 'img', 'share'); fs.mkdirSync(out, { recursive: true });
-  for (const tab of Object.keys(PAGES)) for (const pg of PAGES[tab]) {
+  // ONLY=pot,scan: nur diese Apps neu erzeugen
+  for (const tab of Object.keys(PAGES).filter(t => !process.env.ONLY || process.env.ONLY.split(',').includes(t))) for (const pg of PAGES[tab]) {
     const p = await c.newPage(); let title = pg;
     try {
       await p.goto(`${BASE}/index.html#${tab}/${pg}`); await p.waitForTimeout(tab === 'wiki' ? 3500 : 6000);
-      const f = p.frames().find((x) => x.url().includes(`/${tab}/index.html`));
-      if (f) title = await f.evaluate((i) => { const nav = document.querySelector('.snav'); const bs = nav ? [...nav.querySelectorAll('button')].filter((b) => !b.id || /^tab/.test(b.id)).filter((b) => !/ld-btn|(^| )sw( |$)|snav-tut/.test(b.className)) : []; return bs[i] ? bs[i].textContent.replace(/\s+/g, ' ').trim() : ''; }, PAGES[tab].indexOf(pg)) || pg;
+      const f = p.frames().find((x) => new URL(x.url()).pathname.replace(/index\.html$/, '') === `/${tab}/`);
+      if (f) title = await f.evaluate((i) => { const nav = document.querySelector('.snav'); const bs = nav ? [...nav.querySelectorAll('button')].filter((b) => !b.id || /^tab/.test(b.id)).filter((b) => !/ld-btn|(^| )sw( |$)|snav-tut/.test(b.className)) : []; return bs[i] ? [...bs[i].childNodes].filter((n) => !(n.classList && n.classList.contains('ic'))).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim() : ''; }, PAGES[tab].indexOf(pg)) || pg;
       await p.screenshot({ path: path.join(out, `${tab}-${pg}.jpg`), type: 'jpeg', quality: 78 });
     } catch (e) { console.log('fail', tab, pg, e.message); }
     await p.close();
