@@ -65,3 +65,6 @@ fs.writeFileSync(dfile, m[1] + JSON.stringify(JSON.stringify(H)) + m[3]);
 // Discord-Bot
 if (process.argv[2]) { const p = path.join(process.argv[2], "wissen-hub", "videos.json"); fs.writeFileSync(p, js); console.log("Bot: " + p); }
 console.log(`${chunks.length} Videos im Chat-Wissen`);
+
+// Filter-/Sortier-Daten der Videoseiten (Länge, Datum, Schulen, Server) gleich mit erneuern
+require("child_process").execFileSync(process.execPath, [require("path").join(__dirname, "vid-meta.cjs")], { stdio: "inherit" });

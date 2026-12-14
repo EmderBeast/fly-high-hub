@@ -1,2 +1,6 @@
 .wrangler/
 node_modules/
+
+# lokale Peak-Sim-Läufe (Symlink + Ergebnisse)
+tools/peak/live
+tools/peak/out/

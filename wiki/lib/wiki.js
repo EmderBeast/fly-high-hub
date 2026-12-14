@@ -909,6 +909,66 @@ window.HFH_JPCHG.params = {
     cc: ["Club Contest · Videos", { de: "Bestteams je Boss, Rechnungen aus dem CC-Simulator, Aufstellungsfehler und alle kommenden SPs im Club Contest. Gesprochen auf Englisch, Stimme umschaltbar.", en: "Best teams per boss, the math from the CC simulator, lineup mistakes and every upcoming SP in Club Contest. Pick a female or male voice." }],
     peak: ["Peak Challenge · Videos", { de: "Peak-Guide, Bestteams, Tierliste und alle kommenden SPs in Peak. Gesprochen auf Englisch, Stimme umschaltbar.", en: "Peak guide, best teams, tier list and every upcoming SP in Peak. Pick a female or male voice." }] };
   let vidMode = "";
+  // ---------- Filtern und Sortieren (Emder 14.12.2026): Server, Kategorie, Schule, Länge, Suche; Sortierung neu/alt/Länge/A–Z/Schule ----------
+  // Daten je Video aus lib/vidmeta.js (tools/video/vid-meta.cjs: Länge, Datum, Schulen, Server), Auswahl steht in der Adresse (#wiki/peak-videos?o=new&s=Nekoma)
+  const VMETA = () => window.HFH_VIDMETA || {};
+  const VF0 = { r: "", c: "", s: "", l: "", o: "", q: "" };
+  let vidF = { ...VF0 };
+  const vfFromQs = (qs) => { const p = new URLSearchParams(qs || ""), f = { ...VF0 }; Object.keys(VF0).forEach((k) => { if (p.get(k)) f[k] = p.get(k).slice(0, 60); }); return f; };
+  const vfQs = () => Object.keys(VF0).filter((k) => vidF[k]).map((k) => k + "=" + encodeURIComponent(vidF[k])).join("&");
+  (function vfInit() { let q = ""; try { const v = localStorage.getItem("hfh:vidQ"); if (v) { const [qs, t] = v.split("|"); if (Date.now() - +t < 60000) q = qs; localStorage.removeItem("hfh:vidQ"); } } catch (e) {}
+    if (!q && location.search) q = location.search.slice(1); if (q) vidF = vfFromQs(q); })();
+  addEventListener("storage", (e) => { if (e.key === "hfh:vidQ" && e.newValue) { vidF = vfFromQs(e.newValue.split("|")[0]); try { localStorage.removeItem("hfh:vidQ"); } catch (x) {} if (/videos$/.test(location.hash)) renderVideos(); } });
+  function vidUrlSync(mode) { const qs = vfQs(), page = mode ? mode + "-videos" : "videos";
+    setTimeout(() => { try { if (parent !== window && parent.location.hash.startsWith("#wiki/")) parent.history.replaceState(null, "", parent.location.pathname + parent.location.search + "#wiki/" + page + (qs ? "?" + qs : ""));
+      else history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch (e) {} }, 80); }
+  const vLen = (v) => (VMETA()[v.id] || {}).len || 0, vDate = (v) => (VMETA()[v.id] || {}).d || "", vSch = (v) => (VMETA()[v.id] || {}).sch || [], vReg = (v) => (VMETA()[v.id] || {}).reg || v.reg || "";
+  const vLenTxt = (n) => n ? Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0") : "";
+  const VLENS = [["short", { de: "Kurz (unter 3 Min.)", en: "Short (under 3 min)" }, (n) => n < 180], ["mid", { de: "Mittel (3–8 Min.)", en: "Medium (3–8 min)" }, (n) => n >= 180 && n <= 480], ["long", { de: "Lang (über 8 Min.)", en: "Long (over 8 min)" }, (n) => n > 480]];
+  const VSORT = [["", { de: "Nach Kategorie", en: "By category" }], ["new", { de: "Neueste zuerst", en: "Newest first" }], ["old", { de: "Älteste zuerst", en: "Oldest first" }], ["short", { de: "Kürzeste zuerst", en: "Shortest first" }], ["long", { de: "Längste zuerst", en: "Longest first" }], ["az", { de: "Titel A–Z", en: "Title A–Z" }], ["school", { de: "Nach Schule", en: "By school" }]];
+  const vTitle = (v) => { const c = v.page && v.page.startsWith("player:") && CHARS.find((x) => String(x.id) === v.page.slice(7)); return c ? cName(c) : (v.t[L()] || v.t.en).replace(/^Video: /, "").replace(/ \(Englisch\)$/, ""); };
+  function vidFiltered(live) {
+    const q = vidF.q.toLowerCase(), lf = VLENS.find((x) => x[0] === vidF.l);
+    return live.filter((v) => (!vidF.r || !vReg(v) || vReg(v) === vidF.r) && (!vidF.c || (v.cat || "guide") === vidF.c) && (!vidF.s || vSch(v).includes(vidF.s)) && (!lf || lf[2](vLen(v)))
+      && (!q || (vTitle(v) + " " + v.id + " " + vSch(v).join(" ")).toLowerCase().includes(q)));
+  }
+  function vidFilterBar(live, mode) {
+    const de = L() === "de", tl = (o) => o[de ? "de" : "en"] || o.en, sel = (k, opts, lab) => `<label class="vf-f"><span>${lab}</span><select data-vf="${k}">${opts.map(([v, t]) => `<option value="${esc(v)}"${vidF[k] === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+    const schools = [...new Set(live.flatMap(vSch))].sort(), cats = VIDCAT.filter(([k]) => live.some((x) => (x.cat || "guide") === k)), all = de ? "Alle" : "All";
+    const n = vidFiltered(live).length, act = Object.keys(VF0).some((k) => k !== "o" && vidF[k]);
+    return `<div class="wk-panel vf-bar"><style>.vf-bar{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 12px;align-items:end}.vf-f{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;opacity:.95}.vf-f select,.vf-f input{font:inherit;font-size:14px;font-weight:600;padding:7px 8px;border-radius:8px;border:1px solid rgba(127,127,127,.4);background:var(--surface,rgba(127,127,127,.08));color:inherit;min-width:0}.vf-n{font-size:13px;opacity:.8;align-self:center}.vf-b{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.75);color:#fff;font-size:12px;font-weight:700;padding:2px 6px;border-radius:5px}.vf-m{display:block;padding:0 10px 8px;font-size:12px;opacity:.75}@media(max-width:600px){.vf-bar{grid-template-columns:1fr 1fr}.vf-q{grid-column:1/-1}}</style>
+      <label class="vf-f vf-q"><span>${de ? "Suchen" : "Search"}</span><input type="search" data-vf="q" value="${esc(vidF.q)}" placeholder="${de ? "Titel, Karte, Schule …" : "Title, card, school …"}"></label>
+      <label class="vf-f"><span>${de ? "Bereich" : "Section"}</span><select data-vfmode>${[["", de ? "Allgemein" : "General"], ["cc", "Club Contest"], ["peak", "Peak Challenge"]].map(([v, t]) => `<option value="${v}"${mode === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+      ${sel("r", [["", de ? "Global + Japan" : "Global + Japan"], ["gl", "Global"], ["jp", de ? "Japan (JP)" : "Japan (JP)"]], "Server")}
+      ${sel("c", [["", all]].concat(cats.map(([k, t]) => [k, tl(t)])), de ? "Kategorie" : "Category")}
+      ${sel("s", [["", all]].concat(schools.map((x) => [x, x])), de ? "Schule" : "School")}
+      ${sel("l", [["", all]].concat(VLENS.map(([k, t]) => [k, tl(t)])), de ? "Länge" : "Length")}
+      ${sel("o", VSORT.map(([k, t]) => [k, tl(t)]), de ? "Sortieren" : "Sort")}
+      <span class="vf-n"><b>${n}</b> ${de ? "von" : "of"} ${live.length} Videos${act ? ` · <button type="button" class="hint2" data-vfreset style="all:unset;cursor:pointer;text-decoration:underline">${de ? "Filter zurücksetzen" : "Reset filters"}</button>` : ""}</span></div>`;
+  }
+  function vidCardHtml(v, k) { const m = VMETA()[v.id] || {}, de = L() === "de", reg = vReg(v);
+    const meta = [m.d ? new Date(m.d + "T12:00Z").toLocaleDateString(de ? "de-DE" : "en-GB", { day: "numeric", month: "short" }) : "", reg === "gl" ? "Global" : reg === "jp" ? "JP" : "", (m.sch || []).slice(0, 2).join(", ") + ((m.sch || []).length > 2 ? " +" + (m.sch.length - 2) : "")].filter(Boolean).join(" · ");
+    return `<button type="button" data-vplay="${v.id}" style="all:unset;cursor:pointer;display:block;border-radius:10px;overflow:hidden;background:rgba(127,127,127,.12);outline:${v.id === vidCur ? "3px solid #f5a524" : "none"}"><span style="position:relative;display:block"><img src="vid/${v.id}.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block">${m.len ? `<span class="vf-b">${vLenTxt(m.len)}</span>` : ""}</span><span style="display:block;padding:8px 10px 4px;font-weight:700;font-size:14px;line-height:1.3">${esc(vTitle(v))}</span>${meta ? `<span class="vf-m">${esc(meta)}</span>` : ""}</button>`; }
+  const vGrid = (vs) => `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">${vs.map((v) => vidCardHtml(v)).join("")}</div>`;
+  function vidListHtml(live, mode) {
+    const de = L() === "de", vs = vidFiltered(live), o = vidF.o;
+    if (!vs.length) return `<div class="wk-panel"><p class="wk-intro" style="margin:0">${de ? "Keine Videos zu dieser Auswahl." : "No videos match these filters."}</p></div>`;
+    const panel = (title, list) => `<div class="wk-panel"><h2 class="wk-h2">${esc(title)} <small class="wk-sm">${list.length}</small></h2>${vGrid(list)}</div>`;
+    if (!o) return VIDCAT.map(([k, n]) => { const l = vs.filter((x) => (x.cat || "guide") === k); return l.length ? panel(n[L()] || n.en, l) : ""; }).join("");
+    if (o === "school") { const by = {}; vs.forEach((v) => (vSch(v).length ? vSch(v) : [de ? "Ohne Schule" : "No school"]).forEach((s) => (by[s] = by[s] || []).push(v)));
+      return Object.keys(by).sort((a, b) => (vidF.s ? (b === vidF.s) - (a === vidF.s) : 0) || by[b].length - by[a].length || a.localeCompare(b)).map((s) => panel(s, by[s])).join(""); }
+    const cmp = { new: (a, b) => vDate(b).localeCompare(vDate(a)) || vLen(b) - vLen(a), old: (a, b) => vDate(a).localeCompare(vDate(b)), short: (a, b) => vLen(a) - vLen(b), long: (a, b) => vLen(b) - vLen(a), az: (a, b) => vTitle(a).localeCompare(vTitle(b)) }[o] || (() => 0);
+    return panel((VSORT.find((x) => x[0] === o) || ["", { de: "", en: "" }])[1][de ? "de" : "en"], vs.slice().sort(cmp));
+  }
+  const vfRoot = () => $("#tab-videos #vidList, #tab-ccvideos #vidList, #tab-peakvideos #vidList");
+  document.addEventListener("change", (e) => { const t = e.target; if (!t.closest || !t.closest(".vf-bar")) return;
+    if (t.matches("[data-vfmode]")) { const m = t.value; location.hash = "#" + (m ? m + "videos" : "videos"); return; }
+    if (t.dataset.vf && t.dataset.vf !== "q") { vidF[t.dataset.vf] = t.value; renderVideos(); } });
+  let vfT = null;
+  document.addEventListener("input", (e) => { const t = e.target; if (!t.matches || !t.matches('.vf-bar [data-vf="q"]')) return; vidF.q = t.value.slice(0, 60);
+    clearTimeout(vfT); vfT = setTimeout(() => { const L0 = vfRoot(); if (!L0) return; const live = vidLive(vidMode); L0.innerHTML = vidListHtml(live, vidMode); const n = document.querySelector(".vf-bar .vf-n b"); if (n) n.textContent = vidFiltered(live).length; vidUrlSync(vidMode); }, 150); });
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-vfreset]")) { vidF = { ...VF0, o: vidF.o }; renderVideos(); } });
+  const vidLive = (mode) => EVVID.filter((x) => (mode ? vMode(x).includes(mode) : !vMode(x).length) && (!x.until || new Date(x.until + "T23:59Z") >= new Date()));
   // Video-Link aus der Hülle (#video/<id>, #wiki/peak-videos/<id>): Merker hfh:vidOpen "<id>|<Zeit>", gilt 60 s
   function vidPending() {
     let v = null; try { v = localStorage.getItem("hfh:vidOpen"); } catch (e) {} if (!v) return null;
@@ -927,14 +987,14 @@ window.HFH_JPCHG.params = {
     const root = $("#tab-" + (mode ? mode + "videos" : "videos")); if (!root) return;
     ["videos", "ccvideos", "peakvideos"].forEach((k) => { const o = $("#tab-" + k); if (o && o !== root) o.innerHTML = ""; });   // nur eine Seite hat #vidMain
     const de = L() === "de", tt = (v) => (v.t[L()] || v.t.en).replace(/^Video: /, "").replace(/ \(Englisch\)$/, "");
-    const live = EVVID.filter((x) => (mode ? vMode(x).includes(mode) : !vMode(x).length) && (!x.until || new Date(x.until + "T23:59Z") >= new Date()));
+    const live = vidLive(mode);
     if (!vidCur || !live.some((x) => x.id === vidCur)) vidCur = (live.find((x) => x.id.startsWith("beginner")) || live.find((x) => x.cat === "guide") || live[0] || {}).id;
     const cur = live.find((x) => x.id === vidCur), vl = de ? ["Stimme", "weiblich", "männlich"] : ["Voice", "female", "male"];
     const spName = (v) => { const c = v.page && v.page.startsWith("player:") && CHARS.find((x) => String(x.id) === v.page.slice(7)); return c ? cName(c) : tt(v); };
     root.innerHTML = `<h1 class="ev-reg">${esc(VIDHEAD[mode][0])}</h1><p class="wk-intro">${VIDHEAD[mode][1][de ? "de" : "en"]}</p>
       ${cur ? `<div class="wk-panel ev-vid"><h2 class="wk-h2">${esc(tt(cur))}</h2><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="hint2" style="margin:8px 0 0">${vl[0]}:</span><div class="tabs2 ev-voice" style="margin:8px 0 0">${[["f", vl[1]], ["m", vl[2]]].map(([k, l]) => `<button type="button" data-evvoice="${k}" class="${evVoice === k ? "on" : ""}">${l}</button>`).join("")}</div>${vidShareBtn(cur.id)}</div>${cur.el ? `<p class="hint2" style="margin:6px 0 0">${de ? "Männliche Stimme" : "Male voice"}: ElevenLabs (<a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>)</p>` : ""}<video id="vidMain" data-vid="${cur.id}" controls preload="none" playsinline poster="vid/${cur.id}.jpg" src="${evVidSrc(cur.id, evVoice)}" style="width:100%;max-width:960px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin-top:8px"></video></div>` : ""}
-      ${VIDCAT.map(([k, n]) => { const vs = live.filter((x) => (x.cat || "guide") === k); if (!vs.length) return "";
-        return `<div class="wk-panel"><h2 class="wk-h2">${esc(n[L()] || n.en)} <small class="wk-sm">${vs.length}</small></h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">${vs.map((v) => `<button type="button" data-vplay="${v.id}" style="all:unset;cursor:pointer;display:block;border-radius:10px;overflow:hidden;background:rgba(127,127,127,.12);outline:${v.id === vidCur ? "3px solid #f5a524" : "none"}"><img src="vid/${v.id}.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block"><span style="display:block;padding:8px 10px;font-weight:700;font-size:14px;line-height:1.3">${esc(k === "sp" ? spName(v) : tt(v))}</span></button>`).join("")}</div></div>`; }).join("")}`;
+      ${vidFilterBar(live, mode)}<div id="vidList">${vidListHtml(live, mode)}</div>`;
+    vidUrlSync(mode);
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("#tab-videos [data-vplay], #tab-ccvideos [data-vplay], #tab-peakvideos [data-vplay]"); if (!b) return;
     vidCur = b.dataset.vplay; renderVideos(); const vd = document.getElementById("vidMain"); if (vd) { vd.scrollIntoView({ behavior: "smooth", block: "center" }); vd.play().catch(() => {}); } });
