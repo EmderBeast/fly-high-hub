@@ -994,7 +994,7 @@ window.HFH_JPCHG.params = {
     const cur = live.find((x) => x.id === vidCur), vl = de ? ["Stimme", "weiblich", "männlich"] : ["Voice", "female", "male"];
     const spName = (v) => { const c = v.page && v.page.startsWith("player:") && CHARS.find((x) => String(x.id) === v.page.slice(7)); return c ? cName(c) : tt(v); };
     root.innerHTML = `<h1 class="ev-reg">${esc(VIDHEAD[mode][0])}</h1><p class="wk-intro">${VIDHEAD[mode][1][de ? "de" : "en"]}</p>
-      ${cur ? `<div class="wk-panel ev-vid"><h2 class="wk-h2">${esc(tt(cur))}</h2><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="hint2" style="margin:8px 0 0">${vl[0]}:</span><div class="tabs2 ev-voice" style="margin:8px 0 0">${[["f", vl[1]], ["m", vl[2]]].map(([k, l]) => `<button type="button" data-evvoice="${k}" class="${evVoice === k ? "on" : ""}">${l}</button>`).join("")}</div>${vidShareBtn(cur.id)}</div>${cur.el ? `<p class="hint2" style="margin:6px 0 0">${de ? "Männliche Stimme" : "Male voice"}: ElevenLabs (<a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>)</p>` : ""}<video id="vidMain" data-vid="${cur.id}" controls preload="none" playsinline poster="vid/${cur.id}.jpg" src="${evVidSrc(cur.id, evVoice)}" style="width:100%;max-width:960px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin-top:8px"></video></div>` : ""}
+      ${cur ? `<div class="wk-panel ev-vid"><h2 class="wk-h2">${esc(tt(cur))}</h2><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="hint2" style="margin:8px 0 0">${vl[0]}:</span><div class="tabs2 ev-voice" style="margin:8px 0 0">${[["f", vl[1]], ["m", vl[2]]].map(([k, l]) => `<button type="button" data-evvoice="${k}" class="${evVoice === k ? "on" : ""}">${l}</button>`).join("")}</div>${vidShareBtn(cur.id)}</div>${cur.el ? `<p class="hint2" style="margin:6px 0 0">${de ? "Männliche Stimme" : "Male voice"}: ElevenLabs (<a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>)</p>` : ""}<video id="vidMain" data-vid="${cur.id}" controls preload="none" playsinline poster="vid/${cur.id}.jpg" src="${evVidSrc(cur.id, evVoice)}" style="width:100%;max-width:960px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin-top:8px"></video><div class="vidCh" data-vch="${cur.id}" style="max-width:960px"></div></div>` : ""}
       ${vidFilterBar(live, mode)}<div id="vidList">${vidListHtml(live, mode)}</div>`;
     vidUrlSync(mode);
   }
@@ -1015,7 +1015,28 @@ window.HFH_JPCHG.params = {
   const evVid = (page = "events") => EVVID.filter((x) => (x.page || "events") === page && (!x.reg || page !== "events" || x.reg === evReg) && (!x.until || new Date(x.until + "T23:59Z") >= new Date())).map((v, i) => {
     const de = L() === "de", vl = de ? ["Stimme", "weiblich", "männlich"] : ["Voice", "female", "male"];
     const vb = `<div class="tabs2 ev-voice" style="margin:8px 0 0">${[["f", vl[1]], ["m", vl[2]]].map(([k, l]) => `<button type="button" data-evvoice="${k}" class="${evVoice === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
-    return `<details class="wk-panel ev-vid"${i ? "" : " open"}><summary class="wk-h2">${esc(v.t[L()] || v.t.en)}</summary><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="hint2" style="margin:8px 0 0">${vl[0]}:</span>${vb}${vidShareBtn(v.id)}</div>${v.el ? `<p class="hint2" style="margin:6px 0 0">${de ? "Männliche Stimme" : "Male voice"}: ElevenLabs (<a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>)</p>` : ""}<video data-vid="${v.id}" controls preload="none" playsinline poster="vid/${v.id}.jpg" src="${evVidSrc(v.id, evVoice)}" style="width:100%;max-width:720px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin-top:8px"></video></details>`; }).join("");
+    return `<details class="wk-panel ev-vid"${i ? "" : " open"}><summary class="wk-h2">${esc(v.t[L()] || v.t.en)}</summary><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="hint2" style="margin:8px 0 0">${vl[0]}:</span>${vb}${vidShareBtn(v.id)}</div>${v.el ? `<p class="hint2" style="margin:6px 0 0">${de ? "Männliche Stimme" : "Male voice"}: ElevenLabs (<a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>)</p>` : ""}<video data-vid="${v.id}" controls preload="none" playsinline poster="vid/${v.id}.jpg" src="${evVidSrc(v.id, evVoice)}" style="width:100%;max-width:720px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin-top:8px"></video><div class="vidCh" data-vch="${v.id}" style="max-width:720px"></div></details>`; }).join("");
+  // Kapitel unter jedem Video wie bei YouTube (14.12.): Zeitstempel aus discord/videos.json (ch, gebaut von tools/discord/dcvid.cjs);
+  // ein Klick springt im Video an die Stelle und spielt ab.
+  let vidChP = null;
+  const vidChData = () => vidChP || (vidChP = fetch("../discord/videos.json").then((r) => (r.ok ? r.json() : {})).then((j) => j.videos || {}).catch(() => ({})));
+  const mmss = (x) => Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0");
+  function vidChFill(root) {
+    const els = [...(root.querySelectorAll ? root.querySelectorAll("[data-vch]:not([data-done])") : [])];
+    if (!els.length) return;
+    vidChData().then((V) => els.forEach((el) => {
+      el.dataset.done = "1"; const ch = (V[el.dataset.vch] || {}).ch || []; if (ch.length < 2) return;
+      const de = L() === "de";
+      el.innerHTML = `<details${ch.length <= 16 ? " open" : ""} style="margin-top:8px"><summary class="hint2" style="cursor:pointer;margin:0">${de ? "Kapitel" : "Chapters"} (${ch.length})</summary><div style="display:grid;gap:2px;margin-top:6px">${ch.map((c) =>
+        `<button type="button" data-vseek="${c.s}" style="display:flex;gap:10px;align-items:baseline;text-align:left;background:none;border:0;padding:3px 4px;border-radius:6px;cursor:pointer;color:inherit;font:inherit"><span style="color:#3b82f6;font-variant-numeric:tabular-nums;min-width:44px">${mmss(c.s)}</span><span>${esc(c.t)}</span></button>`).join("")}</div></details>`;
+    }));
+  }
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) vidChFill(n.matches && n.matches("[data-vch]") ? n.parentNode : n); }))).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-vseek]"); if (!b) return;
+    const box = b.closest(".ev-vid"), vd = box && box.querySelector("video"); if (!vd) return; const t = +b.dataset.vseek;
+    const go = () => { vd.currentTime = t; vd.play().catch(() => {}); };
+    if (vd.readyState >= 1) go(); else { vd.preload = "auto"; vd.addEventListener("loadedmetadata", go, { once: true }); if (!vd.src.endsWith(".m3u8")) vd.load(); else vd.play().catch(() => {}); }
+    vd.scrollIntoView({ behavior: "smooth", block: "center" }); });
   // Teilen-Link /v/<id> (functions/v/[id].js): Discord & Co. zeigen das Video mit Play-Knopf direkt im Chat
   function vidShareBtn(id) { const de = L() === "de"; return `<button type="button" class="hint2" data-vshare="${esc(id)}" title="${de ? "Link kopieren: spielt in Discord, WhatsApp usw. direkt im Chat" : "Copy link: plays right in Discord, WhatsApp and other chats"}" style="margin:8px 0 0;background:none;border:1px solid currentColor;border-radius:8px;padding:3px 10px;cursor:pointer;color:inherit">🔗 ${de ? "Link teilen" : "Share link"}</button>`; }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-vshare]"); if (!b) return;
