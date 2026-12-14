@@ -972,9 +972,9 @@ window.HFH_JPCHG.params = {
   // Video-Link aus der Hülle (#video/<id>, #wiki/peak-videos/<id>): Merker hfh:vidOpen "<id>|<Zeit>", gilt 60 s
   function vidPending() {
     let v = null; try { v = localStorage.getItem("hfh:vidOpen"); } catch (e) {} if (!v) return null;
-    const [id, t] = v.split("|"); if (Date.now() - +t > 60000) { try { localStorage.removeItem("hfh:vidOpen"); } catch (e) {} return null; }
+    const [id, t, seek] = v.split("|"); if (Date.now() - +t > 60000) { try { localStorage.removeItem("hfh:vidOpen"); } catch (e) {} return null; }
     const x = EVVID.find((y) => y.id === id); if (!x) { try { localStorage.removeItem("hfh:vidOpen"); } catch (e) {} return null; }
-    return x;
+    return seek ? Object.assign({}, x, { seek: +seek }) : x;
   }
   addEventListener("storage", (e) => { if (e.key === "hfh:vidOpen" && e.newValue && /videos$/.test(location.hash)) renderVideos(); });
   function renderVideos(mode) {
@@ -983,7 +983,9 @@ window.HFH_JPCHG.params = {
     if (pend) { const want = vMode(pend).includes(mode) || (!mode && !vMode(pend).length) ? mode : vMode(pend)[0];
       if (want !== mode) { location.hash = "#" + want + "videos"; return; }
       try { localStorage.removeItem("hfh:vidOpen"); } catch (e) {} vidCur = pend.id;
-      setTimeout(() => { const vd = document.getElementById("vidMain"); if (vd) vd.scrollIntoView({ block: "center" }); }, 60); }
+      setTimeout(() => { const vd = document.getElementById("vidMain"); if (!vd) return; vd.scrollIntoView({ block: "center" });
+        // Kapitel-Link (#video/<id>/<Sekunde>): an die Stelle springen und, wenn der Browser es erlaubt, abspielen
+        if (pend.seek) { vd.preload = "auto"; vd.addEventListener("loadedmetadata", () => { vd.currentTime = pend.seek; vd.play().catch(() => {}); }, { once: true }); if (!vd.src.endsWith(".m3u8")) vd.load(); } }, 60); }
     const root = $("#tab-" + (mode ? mode + "videos" : "videos")); if (!root) return;
     ["videos", "ccvideos", "peakvideos"].forEach((k) => { const o = $("#tab-" + k); if (o && o !== root) o.innerHTML = ""; });   // nur eine Seite hat #vidMain
     const de = L() === "de", tt = (v) => (v.t[L()] || v.t.en).replace(/^Video: /, "").replace(/ \(Englisch\)$/, "");

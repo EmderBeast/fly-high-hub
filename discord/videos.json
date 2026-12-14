@@ -20,7 +20,37 @@
     "b": 6066456,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Beginner start guide"
+    },
+    {
+     "s": 11,
+     "t": "1 · Cards"
+    },
+    {
+     "s": 31,
+     "t": "2 · Lineup"
+    },
+    {
+     "s": 51,
+     "t": "3 · Specialty counter"
+    },
+    {
+     "s": 67,
+     "t": "4 · Modes"
+    },
+    {
+     "s": 81,
+     "t": "5 · Diamonds"
+    },
+    {
+     "s": 99,
+     "t": "Start here: Fly High Hub"
+    }
+   ]
   },
   "cc-best-global-4.63.298": {
    "t": "Best CC teams on Global, with the math",
@@ -40,7 +70,41 @@
     "b": 8264963,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Best CC teams Global"
+    },
+    {
+     "s": 11,
+     "t": "The math"
+    },
+    {
+     "s": 27,
+     "t": "vs Power"
+    },
+    {
+     "s": 51,
+     "t": "vs Receive"
+    },
+    {
+     "s": 76,
+     "t": "vs Block"
+    },
+    {
+     "s": 100,
+     "t": "vs Quick"
+    },
+    {
+     "s": 123,
+     "t": "The core"
+    },
+    {
+     "s": 132,
+     "t": "Full lineups on Fly High Hub"
+    }
+   ]
   },
   "cc-best-jp-4.63.298": {
    "t": "Best CC teams in Japan, with the math",
@@ -60,7 +124,41 @@
     "b": 7888252,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Best CC teams Japan"
+    },
+    {
+     "s": 11,
+     "t": "The math"
+    },
+    {
+     "s": 27,
+     "t": "vs Power"
+    },
+    {
+     "s": 50,
+     "t": "vs Receive"
+    },
+    {
+     "s": 75,
+     "t": "vs Block"
+    },
+    {
+     "s": 100,
+     "t": "vs Quick"
+    },
+    {
+     "s": 125,
+     "t": "The core"
+    },
+    {
+     "s": 131,
+     "t": "Full lineups on Fly High Hub"
+    }
+   ]
   },
   "cc-budget-global-4.63.298": {
    "t": "Best teams vs every boss + budget swaps, Global",
@@ -80,7 +178,37 @@
     "b": 9553210,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Every boss type + budget swaps"
+    },
+    {
+     "s": 15,
+     "t": "The math"
+    },
+    {
+     "s": 34,
+     "t": "Global · vs Power"
+    },
+    {
+     "s": 69,
+     "t": "Global · vs Receive"
+    },
+    {
+     "s": 95,
+     "t": "Global · vs Block"
+    },
+    {
+     "s": 130,
+     "t": "Global · vs Quick"
+    },
+    {
+     "s": 162,
+     "t": "Must-haves first the rest can wait"
+    }
+   ]
   },
   "cc-budget-jp-4.63.298": {
    "t": "Best teams vs every boss + budget swaps, Japan",
@@ -100,7 +228,37 @@
     "b": 9135381,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Every boss type + budget swaps"
+    },
+    {
+     "s": 14,
+     "t": "The math"
+    },
+    {
+     "s": 34,
+     "t": "Japan · vs Power"
+    },
+    {
+     "s": 60,
+     "t": "Japan · vs Receive"
+    },
+    {
+     "s": 93,
+     "t": "Japan · vs Block"
+    },
+    {
+     "s": 118,
+     "t": "Japan · vs Quick"
+    },
+    {
+     "s": 154,
+     "t": "Must-haves first the rest can wait"
+    }
+   ]
   },
   "cc-guide-4.63.298": {
    "t": "Club Contest boss guide",
@@ -120,7 +278,37 @@
     "b": 6604445,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Club Contest boss guide"
+    },
+    {
+     "s": 11,
+     "t": "The weekly rotation"
+    },
+    {
+     "s": 30,
+     "t": "Stages · Karasuno"
+    },
+    {
+     "s": 50,
+     "t": "The counter"
+    },
+    {
+     "s": 75,
+     "t": "Best teams · Global"
+    },
+    {
+     "s": 94,
+     "t": "Best teams · Japan"
+    },
+    {
+     "s": 113,
+     "t": "Check the boss bring the counter"
+    }
+   ]
   },
   "cc-long-global-4.63.298": {
    "t": "Best teams Global, spot by spot (long)",
@@ -218,7 +406,249 @@
     "b": 24995645,
     "w": 854,
     "h": 480
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Best teams Global spot by spot"
+    },
+    {
+     "s": 24,
+     "t": "How to read it"
+    },
+    {
+     "s": 50,
+     "t": "Global · vs Power"
+    },
+    {
+     "s": 66,
+     "t": "vs Power · Futakuchi AS"
+    },
+    {
+     "s": 93,
+     "t": "vs Power · Hoshiumi WS"
+    },
+    {
+     "s": 127,
+     "t": "vs Power · Hirugami WS"
+    },
+    {
+     "s": 156,
+     "t": "vs Power · Aone AS"
+    },
+    {
+     "s": 182,
+     "t": "vs Power · Onagawa (R)"
+    },
+    {
+     "s": 196,
+     "t": "vs Power · Tendo WB"
+    },
+    {
+     "s": 224,
+     "t": "vs Power · Sakunami (R)"
+    },
+    {
+     "s": 233,
+     "t": "vs Power · Kenma TE"
+    },
+    {
+     "s": 271,
+     "t": "vs Power · Kuroo FF"
+    },
+    {
+     "s": 297,
+     "t": "vs Power · Oikawa ScF"
+    },
+    {
+     "s": 323,
+     "t": "vs Power · Lev TE"
+    },
+    {
+     "s": 358,
+     "t": "vs Power · Kunimi SpF"
+    },
+    {
+     "s": 385,
+     "t": "vs Power · Sugawara AS"
+    },
+    {
+     "s": 407,
+     "t": "Global · vs Receive"
+    },
+    {
+     "s": 424,
+     "t": "vs Receive · Hoshiumi WS"
+    },
+    {
+     "s": 457,
+     "t": "vs Receive · Kunimi SpF"
+    },
+    {
+     "s": 485,
+     "t": "vs Receive · Hirugami WS"
+    },
+    {
+     "s": 514,
+     "t": "vs Receive · Aone AS"
+    },
+    {
+     "s": 540,
+     "t": "vs Receive · Futakuchi AS"
+    },
+    {
+     "s": 567,
+     "t": "vs Receive · Iwaizumi ScF"
+    },
+    {
+     "s": 593,
+     "t": "vs Receive · Watari (SR)"
+    },
+    {
+     "s": 598,
+     "t": "vs Receive · Lev TE"
+    },
+    {
+     "s": 627,
+     "t": "vs Receive · Oikawa ScF"
+    },
+    {
+     "s": 652,
+     "t": "vs Receive · Kenma TE"
+    },
+    {
+     "s": 687,
+     "t": "vs Receive · Koganegawa SpF"
+    },
+    {
+     "s": 762,
+     "t": "vs Receive · Sugawara AS"
+    },
+    {
+     "s": 801,
+     "t": "Global · vs Block"
+    },
+    {
+     "s": 834,
+     "t": "vs Block · Hoshiumi WS"
+    },
+    {
+     "s": 863,
+     "t": "vs Block · Hirugami WS"
+    },
+    {
+     "s": 877,
+     "t": "vs Block · Osamu WB"
+    },
+    {
+     "s": 904,
+     "t": "vs Block · Aone AS"
+    },
+    {
+     "s": 917,
+     "t": "vs Block · Atsumu WB"
+    },
+    {
+     "s": 944,
+     "t": "vs Block · Tendo WB"
+    },
+    {
+     "s": 953,
+     "t": "vs Block · Nishinoya (SSR)"
+    },
+    {
+     "s": 962,
+     "t": "vs Block · Lev TE"
+    },
+    {
+     "s": 993,
+     "t": "vs Block · Oikawa ScF"
+    },
+    {
+     "s": 1023,
+     "t": "vs Block · Kenma TE"
+    },
+    {
+     "s": 1060,
+     "t": "vs Block · Koganegawa SpF"
+    },
+    {
+     "s": 1144,
+     "t": "vs Block · Kunimi SpF"
+    },
+    {
+     "s": 1171,
+     "t": "vs Block · Sugawara AS"
+    },
+    {
+     "s": 1210,
+     "t": "Global · vs Quick"
+    },
+    {
+     "s": 1227,
+     "t": "vs Quick · Ginjima Cleanup"
+    },
+    {
+     "s": 1258,
+     "t": "vs Quick · Hoshiumi WS"
+    },
+    {
+     "s": 1285,
+     "t": "vs Quick · Aone AS"
+    },
+    {
+     "s": 1315,
+     "t": "vs Quick · Hirugami WS"
+    },
+    {
+     "s": 1325,
+     "t": "vs Quick · Onagawa (R)"
+    },
+    {
+     "s": 1334,
+     "t": "vs Quick · Sawamura (SSR)"
+    },
+    {
+     "s": 1344,
+     "t": "vs Quick · Nishinoya (SSR)"
+    },
+    {
+     "s": 1351,
+     "t": "vs Quick · Kenma TE"
+    },
+    {
+     "s": 1379,
+     "t": "vs Quick · Lev TE"
+    },
+    {
+     "s": 1417,
+     "t": "vs Quick · Oikawa ScF"
+    },
+    {
+     "s": 1442,
+     "t": "vs Quick · Koganegawa SpF"
+    },
+    {
+     "s": 1518,
+     "t": "vs Quick · Kunimi SpF"
+    },
+    {
+     "s": 1544,
+     "t": "vs Quick · Sugawara AS"
+    },
+    {
+     "s": 1566,
+     "t": "Peak Global · attack · 66 %"
+    },
+    {
+     "s": 1607,
+     "t": "Peak Global · defense · 71 %"
+    },
+    {
+     "s": 1617,
+     "t": "All lineups on Fly High Hub"
+    }
+   ]
   },
   "cc-long-jp-4.63.298": {
    "t": "Best teams Japan, spot by spot (long)",
@@ -310,7 +740,245 @@
     "b": 24845725,
     "w": 854,
     "h": 480
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Best teams Japan spot by spot"
+    },
+    {
+     "s": 24,
+     "t": "How to read it"
+    },
+    {
+     "s": 49,
+     "t": "Japan · vs Power"
+    },
+    {
+     "s": 66,
+     "t": "vs Power · Bokuto ScF"
+    },
+    {
+     "s": 107,
+     "t": "vs Power · Tendo WB"
+    },
+    {
+     "s": 140,
+     "t": "vs Power · Kuroo Flag"
+    },
+    {
+     "s": 176,
+     "t": "vs Power · Obara (SR)"
+    },
+    {
+     "s": 184,
+     "t": "vs Power · Koganegawa Practice"
+    },
+    {
+     "s": 214,
+     "t": "vs Power · Shirabu BB"
+    },
+    {
+     "s": 218,
+     "t": "vs Power · Komi ScF"
+    },
+    {
+     "s": 247,
+     "t": "vs Power · Lev TE"
+    },
+    {
+     "s": 281,
+     "t": "vs Power · Hirugami WS"
+    },
+    {
+     "s": 317,
+     "t": "vs Power · Oikawa ScF"
+    },
+    {
+     "s": 344,
+     "t": "vs Power · Sugawara WS"
+    },
+    {
+     "s": 385,
+     "t": "vs Power · Kunimi SpF"
+    },
+    {
+     "s": 405,
+     "t": "vs Power · Yamaguchi Hw"
+    },
+    {
+     "s": 425,
+     "t": "Japan · vs Receive"
+    },
+    {
+     "s": 442,
+     "t": "vs Receive · Bokuto ScF"
+    },
+    {
+     "s": 488,
+     "t": "vs Receive · Konoha ScF"
+    },
+    {
+     "s": 503,
+     "t": "vs Receive · Shirabu BB"
+    },
+    {
+     "s": 539,
+     "t": "vs Receive · Aran WS"
+    },
+    {
+     "s": 557,
+     "t": "vs Receive · Sugawara WS"
+    },
+    {
+     "s": 600,
+     "t": "vs Receive · Akaashi (SSR)"
+    },
+    {
+     "s": 607,
+     "t": "vs Receive · Komi ScF"
+    },
+    {
+     "s": 634,
+     "t": "vs Receive · Tanaka (SSR)"
+    },
+    {
+     "s": 664,
+     "t": "vs Receive · Kuroo FF"
+    },
+    {
+     "s": 692,
+     "t": "vs Receive · Hirugami WS"
+    },
+    {
+     "s": 723,
+     "t": "vs Receive · Oikawa ScF"
+    },
+    {
+     "s": 748,
+     "t": "vs Receive · Kunimi SpF"
+    },
+    {
+     "s": 774,
+     "t": "vs Receive · Yamaguchi Hw"
+    },
+    {
+     "s": 816,
+     "t": "Japan · vs Block"
+    },
+    {
+     "s": 825,
+     "t": "vs Block · Bokuto ScF"
+    },
+    {
+     "s": 866,
+     "t": "vs Block · Atsumu WB"
+    },
+    {
+     "s": 899,
+     "t": "vs Block · Tendo WB"
+    },
+    {
+     "s": 917,
+     "t": "vs Block · Kageyama Jazz"
+    },
+    {
+     "s": 947,
+     "t": "vs Block · Hirugami WS"
+    },
+    {
+     "s": 962,
+     "t": "vs Block · Hoshiumi WS"
+    },
+    {
+     "s": 970,
+     "t": "vs Block · Komi ScF"
+    },
+    {
+     "s": 998,
+     "t": "vs Block · Sugawara WS"
+    },
+    {
+     "s": 1032,
+     "t": "vs Block · Kuroo FF"
+    },
+    {
+     "s": 1058,
+     "t": "vs Block · Oikawa ScF"
+    },
+    {
+     "s": 1088,
+     "t": "vs Block · Kunimi SpF"
+    },
+    {
+     "s": 1115,
+     "t": "vs Block · Yamaguchi Hw"
+    },
+    {
+     "s": 1152,
+     "t": "Japan · vs Quick"
+    },
+    {
+     "s": 1162,
+     "t": "vs Quick · Bokuto ScF"
+    },
+    {
+     "s": 1205,
+     "t": "vs Quick · Obara (SR)"
+    },
+    {
+     "s": 1237,
+     "t": "vs Quick · Konoha ScF"
+    },
+    {
+     "s": 1267,
+     "t": "vs Quick · Hanamaki BB"
+    },
+    {
+     "s": 1302,
+     "t": "vs Quick · Kita FF"
+    },
+    {
+     "s": 1329,
+     "t": "vs Quick · Kunimi SpF"
+    },
+    {
+     "s": 1359,
+     "t": "vs Quick · Komi ScF"
+    },
+    {
+     "s": 1369,
+     "t": "vs Quick · Sugawara WS"
+    },
+    {
+     "s": 1396,
+     "t": "vs Quick · Kuroo FF"
+    },
+    {
+     "s": 1433,
+     "t": "vs Quick · Oikawa ScF"
+    },
+    {
+     "s": 1464,
+     "t": "vs Quick · Hirugami WS"
+    },
+    {
+     "s": 1496,
+     "t": "vs Quick · Yamaguchi Hw"
+    },
+    {
+     "s": 1516,
+     "t": "Peak Japan · attack · 78 %"
+    },
+    {
+     "s": 1555,
+     "t": "Peak Japan · defense · 75 %"
+    },
+    {
+     "s": 1565,
+     "t": "All lineups on Fly High Hub"
+    }
+   ]
   },
   "f2p-2026-12-13": {
    "t": "Complete F2P guide",
@@ -330,7 +998,37 @@
     "b": 5536917,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Free to play guide"
+    },
+    {
+     "s": 10,
+     "t": "Your free income"
+    },
+    {
+     "s": 34,
+     "t": "What it buys"
+    },
+    {
+     "s": 54,
+     "t": "Rule 1 · Skip most banners"
+    },
+    {
+     "s": 73,
+     "t": "Rule 2 · Pull to pity or not at all"
+    },
+    {
+     "s": 87,
+     "t": "Rule 3 · Play every event"
+    },
+    {
+     "s": 100,
+     "t": "Diamond calculator on Fly High Hub"
+    }
+   ]
   },
   "files-2026-12-13": {
    "t": "What the game files reveal",
@@ -350,7 +1048,37 @@
     "b": 6115713,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "What the files reveal"
+    },
+    {
+     "s": 12,
+     "t": "1 · Dates before the news"
+    },
+    {
+     "s": 34,
+     "t": "2 · Real gacha odds"
+    },
+    {
+     "s": 55,
+     "t": "3 · Who gets the buff"
+    },
+    {
+     "s": 72,
+     "t": "4 · Match Guess"
+    },
+    {
+     "s": 88,
+     "t": "5 · Global vs Japan"
+    },
+    {
+     "s": 107,
+     "t": "From the files on Fly High Hub"
+    }
+   ]
   },
   "gacha-2026-12-13": {
    "t": "Gacha math",
@@ -370,7 +1098,37 @@
     "b": 6494386,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Gacha math"
+    },
+    {
+     "s": 12,
+     "t": "SP banner rules"
+    },
+    {
+     "s": 33,
+     "t": "One copy"
+    },
+    {
+     "s": 55,
+     "t": "More copies"
+    },
+    {
+     "s": 78,
+     "t": "SSR wish banner"
+    },
+    {
+     "s": 108,
+     "t": "3 tips"
+    },
+    {
+     "s": 125,
+     "t": "Gacha calculator on Fly High Hub"
+    }
+   ]
   },
   "global-6m-2026-12-13": {
    "t": "global-6m-2026-12-13",
@@ -396,7 +1154,45 @@
     "b": 14213813,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Global next 6 months"
+    },
+    {
+     "s": 10,
+     "t": "The math"
+    },
+    {
+     "s": 30,
+     "t": "December · January"
+    },
+    {
+     "s": 51,
+     "t": "January · February"
+    },
+    {
+     "s": 75,
+     "t": "March"
+    },
+    {
+     "s": 99,
+     "t": "April · May"
+    },
+    {
+     "s": 120,
+     "t": "May · June"
+    },
+    {
+     "s": 135,
+     "t": "Worth saving for"
+    },
+    {
+     "s": 171,
+     "t": "Release plan on Fly High Hub"
+    }
+   ]
   },
   "global-6m-2026-12-13-v2": {
    "t": "What Global gets in the next 6 months",
@@ -422,7 +1218,45 @@
     "b": 13635803,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Global next 6 months"
+    },
+    {
+     "s": 10,
+     "t": "The math"
+    },
+    {
+     "s": 30,
+     "t": "December · January"
+    },
+    {
+     "s": 53,
+     "t": "January · February"
+    },
+    {
+     "s": 77,
+     "t": "March"
+    },
+    {
+     "s": 103,
+     "t": "April · May"
+    },
+    {
+     "s": 126,
+     "t": "May · June"
+    },
+    {
+     "s": 141,
+     "t": "Worth saving for?"
+    },
+    {
+     "s": 158,
+     "t": "Release plan on Fly High Hub"
+    }
+   ]
   },
   "global-roadmap-2026-12-v2": {
    "t": "Global roadmap Dec 12 to Jan 20",
@@ -442,7 +1276,33 @@
     "b": 4886186,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Global Roadmap"
+    },
+    {
+     "s": 8,
+     "t": "Right now"
+    },
+    {
+     "s": 19,
+     "t": "Dec 23 · the big day"
+    },
+    {
+     "s": 36,
+     "t": "Dec 23 · winter events"
+    },
+    {
+     "s": 47,
+     "t": "Jan 6"
+    },
+    {
+     "s": 58,
+     "t": "Full calendar on Fly High Hub"
+    }
+   ]
   },
   "jp-only-2026-12-13": {
    "t": "Japan-only cards explained",
@@ -468,7 +1328,41 @@
     "b": 10928346,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Japan-only cards"
+    },
+    {
+     "s": 18,
+     "t": "Sakusa · Winter Break"
+    },
+    {
+     "s": 51,
+     "t": "Komori · Winter Break"
+    },
+    {
+     "s": 83,
+     "t": "Aran · Winter Sports"
+    },
+    {
+     "s": 122,
+     "t": "Sugawara · Winter Sports"
+    },
+    {
+     "s": 158,
+     "t": "Expected on Global"
+    },
+    {
+     "s": 180,
+     "t": "Worth waiting for?"
+    },
+    {
+     "s": 198,
+     "t": "Release plan on Fly High Hub"
+    }
+   ]
   },
   "lineup-2026-12-13": {
    "t": "5 lineup mistakes everyone makes",
@@ -488,7 +1382,37 @@
     "b": 7243888,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "5 lineup mistakes"
+    },
+    {
+     "s": 11,
+     "t": "1 · Oikawa not diagonal"
+    },
+    {
+     "s": 40,
+     "t": "2 · Libero replaces a scorer"
+    },
+    {
+     "s": 58,
+     "t": "3 · No substitutions"
+    },
+    {
+     "s": 79,
+     "t": "4 · One match is luck"
+    },
+    {
+     "s": 97,
+     "t": "5 · Same team every week"
+    },
+    {
+     "s": 114,
+     "t": "Test your lineup on Fly High Hub"
+    }
+   ]
   },
   "matchguess-r6-2026-12": {
    "t": "Match Guess round 6",
@@ -508,7 +1432,33 @@
     "b": 4381047,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Match Guess Round 6"
+    },
+    {
+     "s": 8,
+     "t": "How it works"
+    },
+    {
+     "s": 21,
+     "t": "Power ranking"
+    },
+    {
+     "s": 33,
+     "t": "Dec 12"
+    },
+    {
+     "s": 43,
+     "t": "Results so far"
+    },
+    {
+     "s": 57,
+     "t": "Daily pick on Fly High Hub"
+    }
+   ]
   },
   "mg-guide-2026-12-10": {
    "t": "How to win Match Guess",
@@ -528,7 +1478,37 @@
     "b": 5321976,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Match Guess how to win"
+    },
+    {
+     "s": 12,
+     "t": "The rules"
+    },
+    {
+     "s": 31,
+     "t": "1 · Base strength"
+    },
+    {
+     "s": 49,
+     "t": "2 · Specialty counter"
+    },
+    {
+     "s": 66,
+     "t": "3 · Mood + buff"
+    },
+    {
+     "s": 83,
+     "t": "Track record"
+    },
+    {
+     "s": 96,
+     "t": "Today's pick on Fly High Hub"
+    }
+   ]
   },
   "peak-best-4.63.293": {
    "t": "Best Peak teams Global + Japan, with the math",
@@ -548,7 +1528,37 @@
     "b": 7782563,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Best Peak teams Global + Japan"
+    },
+    {
+     "s": 11,
+     "t": "The math"
+    },
+    {
+     "s": 34,
+     "t": "Global · best attack"
+    },
+    {
+     "s": 65,
+     "t": "Global · best defense"
+    },
+    {
+     "s": 79,
+     "t": "Japan · best attack"
+    },
+    {
+     "s": 112,
+     "t": "Japan · best defense"
+    },
+    {
+     "s": 137,
+     "t": "Full lineups on Fly High Hub"
+    }
+   ]
   },
   "peak-guide-2026-12-13": {
    "t": "Peak Challenge complete guide",
@@ -580,7 +1590,69 @@
     "b": 16102984,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Peak Challenge complete guide"
+    },
+    {
+     "s": 19,
+     "t": "1 · The basics"
+    },
+    {
+     "s": 41,
+     "t": "2 · The match"
+    },
+    {
+     "s": 65,
+     "t": "3 · Points (you at 1,000)"
+    },
+    {
+     "s": 89,
+     "t": "4 · Defense"
+    },
+    {
+     "s": 114,
+     "t": "5 · Season ranks"
+    },
+    {
+     "s": 131,
+     "t": "6 · Quick Win"
+    },
+    {
+     "s": 153,
+     "t": "7 · Counter the defense"
+    },
+    {
+     "s": 178,
+     "t": "8 · The math"
+    },
+    {
+     "s": 200,
+     "t": "Global attack · 66 % wins"
+    },
+    {
+     "s": 228,
+     "t": "Global defense · holds 71 %"
+    },
+    {
+     "s": 249,
+     "t": "Japan · attack 78 % · defense 75 %"
+    },
+    {
+     "s": 274,
+     "t": "9 · Key cards on Global"
+    },
+    {
+     "s": 295,
+     "t": "5 rules to climb"
+    },
+    {
+     "s": 318,
+     "t": "Peak simulator on Fly High Hub"
+    }
+   ]
   },
   "peak-team-nekoma-2026-12-14": {
    "t": "Peak meta team Nekoma with SP Yaku + SP Kuroo School Flag – lineup, rotation, memories, potentials",
@@ -618,7 +1690,65 @@
     "b": 23529088,
     "w": 1280,
     "h": 720
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Peak meta team Nekoma"
+    },
+    {
+     "s": 18,
+     "t": "The lineup · Peak simulator"
+    },
+    {
+     "s": 37,
+     "t": "Starting positions"
+    },
+    {
+     "s": 64,
+     "t": "When does Yaku come in?"
+    },
+    {
+     "s": 90,
+     "t": "Rotation and the libero"
+    },
+    {
+     "s": 125,
+     "t": "Yaku · memory and potentials"
+    },
+    {
+     "s": 157,
+     "t": "Kenma · memory and potentials"
+    },
+    {
+     "s": 187,
+     "t": "Lev · memory and potentials"
+    },
+    {
+     "s": 212,
+     "t": "Korai · memory and potentials"
+    },
+    {
+     "s": 245,
+     "t": "Yamamoto · memory and potentials"
+    },
+    {
+     "s": 273,
+     "t": "Hirugami · memory and potentials"
+    },
+    {
+     "s": 299,
+     "t": "Kuroo · memory and potentials"
+    },
+    {
+     "s": 329,
+     "t": "How it all fits together"
+    },
+    {
+     "s": 368,
+     "t": "Nekoma in Peak"
+    }
+   ]
   },
   "peak-tier-4.63.293": {
    "t": "Peak meta tier list",
@@ -638,7 +1768,37 @@
     "b": 8711819,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Peak tier list attack + defense"
+    },
+    {
+     "s": 10,
+     "t": "The math"
+    },
+    {
+     "s": 36,
+     "t": "Global · attack"
+    },
+    {
+     "s": 59,
+     "t": "Global · defense"
+    },
+    {
+     "s": 83,
+     "t": "Japan · attack"
+    },
+    {
+     "s": 106,
+     "t": "Japan · defense"
+    },
+    {
+     "s": 131,
+     "t": "Full tier list on Fly High Hub"
+    }
+   ]
   },
   "peak-tier-long-4.63.293": {
    "t": "Peak tier list, every card (long)",
@@ -676,7 +1836,69 @@
     "b": 24387746,
     "w": 960,
     "h": 540
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Peak tier list every card"
+    },
+    {
+     "s": 13,
+     "t": "The math"
+    },
+    {
+     "s": 39,
+     "t": "Global · attack · S tier"
+    },
+    {
+     "s": 116,
+     "t": "Global · attack · A tier"
+    },
+    {
+     "s": 169,
+     "t": "Global · attack · B tier"
+    },
+    {
+     "s": 192,
+     "t": "Global · defense · S tier"
+    },
+    {
+     "s": 218,
+     "t": "Global · defense · A tier"
+    },
+    {
+     "s": 252,
+     "t": "Global · defense · B tier"
+    },
+    {
+     "s": 317,
+     "t": "Japan · attack · S tier"
+    },
+    {
+     "s": 371,
+     "t": "Japan · attack · A tier"
+    },
+    {
+     "s": 430,
+     "t": "Japan · attack · B tier"
+    },
+    {
+     "s": 492,
+     "t": "Japan · defense · S tier"
+    },
+    {
+     "s": 535,
+     "t": "Japan · defense · A tier"
+    },
+    {
+     "s": 580,
+     "t": "Japan · defense · B tier"
+    },
+    {
+     "s": 662,
+     "t": "Full tier list on Fly High Hub"
+    }
+   ]
   },
   "skills-1-2026-12-13": {
    "t": "Every card's skills, part 1",
@@ -720,7 +1942,37 @@
     "b": 24447235,
     "w": 960,
     "h": 540
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Every card's skills Part 1"
+    },
+    {
+     "s": 12,
+     "t": "Karasuno · SP"
+    },
+    {
+     "s": 224,
+     "t": "Karasuno · UR"
+    },
+    {
+     "s": 235,
+     "t": "Karasuno · SSR"
+    },
+    {
+     "s": 341,
+     "t": "Karasuno · SR"
+    },
+    {
+     "s": 472,
+     "t": "Karasuno · R"
+    },
+    {
+     "s": 514,
+     "t": "Every card on Fly High Hub"
+    }
+   ]
   },
   "skills-2-2026-12-13": {
    "t": "Every card's skills, part 2",
@@ -758,7 +2010,53 @@
     "b": 24099678,
     "w": 1280,
     "h": 720
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Every card's skills Part 2"
+    },
+    {
+     "s": 14,
+     "t": "Aoba Johsai · SP"
+    },
+    {
+     "s": 116,
+     "t": "Aoba Johsai · UR"
+    },
+    {
+     "s": 126,
+     "t": "Aoba Johsai · SSR"
+    },
+    {
+     "s": 177,
+     "t": "Aoba Johsai · SR"
+    },
+    {
+     "s": 271,
+     "t": "Kitagawa Daiichi · N"
+    },
+    {
+     "s": 282,
+     "t": "Kitagawa Daiichi · SR"
+    },
+    {
+     "s": 292,
+     "t": "Kitagawa Daiichi · N"
+    },
+    {
+     "s": 304,
+     "t": "Kitagawa Daiichi · R"
+    },
+    {
+     "s": 324,
+     "t": "Kitagawa Daiichi · N"
+    },
+    {
+     "s": 337,
+     "t": "Every card on Fly High Hub"
+    }
+   ]
   },
   "skills-3-2026-12-13": {
    "t": "Every card's skills, part 3",
@@ -796,7 +2094,37 @@
     "b": 24968510,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Every card's skills Part 3"
+    },
+    {
+     "s": 12,
+     "t": "Nekoma · SP"
+    },
+    {
+     "s": 170,
+     "t": "Nekoma · UR"
+    },
+    {
+     "s": 196,
+     "t": "Nekoma · SSR"
+    },
+    {
+     "s": 245,
+     "t": "Nekoma · SR"
+    },
+    {
+     "s": 330,
+     "t": "Nekoma · R"
+    },
+    {
+     "s": 332,
+     "t": "Every card on Fly High Hub"
+    }
+   ]
   },
   "skills-4-2026-12-13": {
    "t": "Every card's skills, part 4",
@@ -828,7 +2156,33 @@
     "b": 19807873,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Every card's skills Part 4"
+    },
+    {
+     "s": 12,
+     "t": "Date Kogyo · SP"
+    },
+    {
+     "s": 78,
+     "t": "Date Kogyo · SSR"
+    },
+    {
+     "s": 132,
+     "t": "Date Kogyo · SR"
+    },
+    {
+     "s": 228,
+     "t": "Date Kogyo · R"
+    },
+    {
+     "s": 256,
+     "t": "Every card on Fly High Hub"
+    }
+   ]
   },
   "skills-5-2026-12-13": {
    "t": "Every card's skills, part 5",
@@ -866,7 +2220,53 @@
     "b": 24019781,
     "w": 1280,
     "h": 720
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Every card's skills Part 5"
+    },
+    {
+     "s": 14,
+     "t": "Shiratorizawa · SP"
+    },
+    {
+     "s": 99,
+     "t": "Shiratorizawa · UR"
+    },
+    {
+     "s": 109,
+     "t": "Shiratorizawa · SSR"
+    },
+    {
+     "s": 167,
+     "t": "Shiratorizawa · SR"
+    },
+    {
+     "s": 177,
+     "t": "Fukurodani · SP"
+    },
+    {
+     "s": 265,
+     "t": "Fukurodani · UR"
+    },
+    {
+     "s": 276,
+     "t": "Fukurodani · SSR"
+    },
+    {
+     "s": 312,
+     "t": "Fukurodani · SR"
+    },
+    {
+     "s": 322,
+     "t": "Fukurodani · R"
+    },
+    {
+     "s": 331,
+     "t": "Every card on Fly High Hub"
+    }
+   ]
   },
   "skills-6-2026-12-13": {
    "t": "Every card's skills, part 6",
@@ -898,7 +2298,45 @@
     "b": 21687552,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Every card's skills Part 6"
+    },
+    {
+     "s": 13,
+     "t": "Inarizaki · SP"
+    },
+    {
+     "s": 134,
+     "t": "Inarizaki · UR"
+    },
+    {
+     "s": 158,
+     "t": "Inarizaki · SSR"
+    },
+    {
+     "s": 207,
+     "t": "Inarizaki · SR"
+    },
+    {
+     "s": 216,
+     "t": "Inarizaki · R"
+    },
+    {
+     "s": 233,
+     "t": "Itachiyama · SP"
+    },
+    {
+     "s": 273,
+     "t": "Itachiyama · UR"
+    },
+    {
+     "s": 293,
+     "t": "Every card on Fly High Hub"
+    }
+   ]
   },
   "skills-7-2026-12-13": {
    "t": "Every card's skills, part 7",
@@ -930,7 +2368,49 @@
     "b": 17809066,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Every card's skills Part 7"
+    },
+    {
+     "s": 15,
+     "t": "Johzenji · SP"
+    },
+    {
+     "s": 28,
+     "t": "Johzenji · SSR"
+    },
+    {
+     "s": 39,
+     "t": "Johzenji · SR"
+    },
+    {
+     "s": 59,
+     "t": "Johzenji · R"
+    },
+    {
+     "s": 96,
+     "t": "Kamomedai · SP"
+    },
+    {
+     "s": 157,
+     "t": "Kamomedai · UR"
+    },
+    {
+     "s": 177,
+     "t": "Ogiminami · R"
+    },
+    {
+     "s": 198,
+     "t": "Wakutani Minami · UR"
+    },
+    {
+     "s": 232,
+     "t": "Every card on Fly High Hub"
+    }
+   ]
   },
   "skills-8-2026-12-13": {
    "t": "Every card's skills, part 8",
@@ -956,7 +2436,29 @@
     "b": 11660107,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Every card's skills Part 8"
+    },
+    {
+     "s": 13,
+     "t": "Tokonami · R"
+    },
+    {
+     "s": 81,
+     "t": "Yukigaoka · R"
+    },
+    {
+     "s": 93,
+     "t": "Yukigaoka · N"
+    },
+    {
+     "s": 143,
+     "t": "Every card on Fly High Hub"
+    }
+   ]
   },
   "skilltext-2026-12-13": {
    "t": "The skill text lies",
@@ -976,7 +2478,41 @@
     "b": 7474050,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "The skill text lies"
+    },
+    {
+     "s": 15,
+     "t": "How we checked"
+    },
+    {
+     "s": 31,
+     "t": "1 · Bench or court?"
+    },
+    {
+     "s": 48,
+     "t": "Also bench-ready by the tables"
+    },
+    {
+     "s": 68,
+     "t": "2 · Wrong numbers"
+    },
+    {
+     "s": 93,
+     "t": "Double check"
+    },
+    {
+     "s": 112,
+     "t": "What to trust"
+    },
+    {
+     "s": 129,
+     "t": "Every skill on Fly High Hub"
+    }
+   ]
   },
   "sp-5206-2026-12-13": {
    "t": "Takahiro Hanamaki (Blazing Beach): skills, teams and the math",
@@ -996,7 +2532,25 @@
     "b": 3945854,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Hanamaki Blazing Beach"
+    },
+    {
+     "s": 17,
+     "t": "Skills"
+    },
+    {
+     "s": 33,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 50,
+     "t": "That's Hanamaki"
+    }
+   ]
   },
   "sp-5303-2026-12-13": {
    "t": "Morisuke Yaku (Fireworks Festival): skills, teams and the math",
@@ -1016,7 +2570,25 @@
     "b": 4036227,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Yaku Fireworks Festival"
+    },
+    {
+     "s": 18,
+     "t": "Skills"
+    },
+    {
+     "s": 35,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 46,
+     "t": "That's Yaku"
+    }
+   ]
   },
   "sp-5304-2026-12-13": {
    "t": "Shinsuke Kita (Fireworks Festival): skills, teams and the math",
@@ -1036,7 +2608,25 @@
     "b": 3736222,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Kita Fireworks Festival"
+    },
+    {
+     "s": 17,
+     "t": "Skills"
+    },
+    {
+     "s": 34,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 47,
+     "t": "That's Kita"
+    }
+   ]
   },
   "sp-5305-2026-12-13": {
    "t": "Rintaro Suna (Fireworks Festival): skills, teams and the math",
@@ -1056,7 +2646,25 @@
     "b": 4245046,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Suna Fireworks Festival"
+    },
+    {
+     "s": 23,
+     "t": "Skills"
+    },
+    {
+     "s": 40,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 54,
+     "t": "That's Suna"
+    }
+   ]
   },
   "sp-5306-2026-12-13": {
    "t": "Yuji Terushima (Fireworks Festival): skills, teams and the math",
@@ -1076,7 +2684,25 @@
     "b": 4365225,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Terushima Fireworks Festival"
+    },
+    {
+     "s": 24,
+     "t": "Skills"
+    },
+    {
+     "s": 41,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 55,
+     "t": "That's Terushima"
+    }
+   ]
   },
   "sp-5505-2026-12-13": {
    "t": "Kotaro Bokuto (School Festival): skills, teams and the math",
@@ -1096,7 +2722,25 @@
     "b": 4151278,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Bokuto School Festival"
+    },
+    {
+     "s": 22,
+     "t": "Skills"
+    },
+    {
+     "s": 38,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 51,
+     "t": "That's Bokuto"
+    }
+   ]
   },
   "sp-5506-2026-12-13": {
    "t": "Akinori Konoha (School Festival): skills, teams and the math",
@@ -1116,7 +2760,25 @@
     "b": 4223936,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Konoha School Festival"
+    },
+    {
+     "s": 23,
+     "t": "Skills"
+    },
+    {
+     "s": 41,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 51,
+     "t": "That's Konoha"
+    }
+   ]
   },
   "sp-5507-2026-12-13": {
    "t": "Haruki Komi (School Festival): skills, teams and the math",
@@ -1136,7 +2798,25 @@
     "b": 3784337,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Komi School Festival"
+    },
+    {
+     "s": 22,
+     "t": "Skills"
+    },
+    {
+     "s": 37,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 46,
+     "t": "That's Komi"
+    }
+   ]
   },
   "sp-5604-2026-12-13": {
    "t": "Kiyoomi Sakusa (Winter Break): skills, teams and the math",
@@ -1156,7 +2836,25 @@
     "b": 3756978,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Sakusa Winter Break"
+    },
+    {
+     "s": 24,
+     "t": "Skills"
+    },
+    {
+     "s": 41,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 50,
+     "t": "That's Sakusa"
+    }
+   ]
   },
   "sp-5605-2026-12-13": {
    "t": "Motoya Komori (Winter Break): skills, teams and the math",
@@ -1176,7 +2874,25 @@
     "b": 3515328,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Komori Winter Break"
+    },
+    {
+     "s": 22,
+     "t": "Skills"
+    },
+    {
+     "s": 37,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 48,
+     "t": "That's Komori"
+    }
+   ]
   },
   "sp-5703-2026-12-13": {
    "t": "Aran Ojiro (Winter Sports): skills, teams and the math",
@@ -1196,7 +2912,25 @@
     "b": 3743844,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Aran Winter Sports"
+    },
+    {
+     "s": 24,
+     "t": "Skills"
+    },
+    {
+     "s": 41,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 56,
+     "t": "That's Aran"
+    }
+   ]
   },
   "sp-5704-2026-12-13": {
    "t": "Koshi Sugawara (Winter Sports): skills, teams and the math",
@@ -1216,7 +2950,25 @@
     "b": 3728200,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Sugawara Winter Sports"
+    },
+    {
+     "s": 24,
+     "t": "Skills"
+    },
+    {
+     "s": 41,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 53,
+     "t": "That's Sugawara"
+    }
+   ]
   },
   "sp-6001-2026-12-13": {
    "t": "Tetsuro Kuroo (School Flag): skills, teams and the math",
@@ -1236,7 +2988,25 @@
     "b": 4025299,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Kuroo School Flag"
+    },
+    {
+     "s": 23,
+     "t": "Skills"
+    },
+    {
+     "s": 41,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 48,
+     "t": "That's Kuroo"
+    }
+   ]
   },
   "sp-6002-2026-12-13": {
    "t": "Daichi Sawamura (School Flag): skills, teams and the math",
@@ -1256,7 +3026,25 @@
     "b": 3835539,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Sawamura School Flag"
+    },
+    {
+     "s": 22,
+     "t": "Skills"
+    },
+    {
+     "s": 38,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 46,
+     "t": "That's Sawamura"
+    }
+   ]
   },
   "sp-6101-2026-12-13": {
    "t": "Kei Tsukishima (Halloween): skills, teams and the math",
@@ -1276,7 +3064,25 @@
     "b": 3989584,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Tsukishima Halloween"
+    },
+    {
+     "s": 22,
+     "t": "Skills"
+    },
+    {
+     "s": 38,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 49,
+     "t": "That's Tsukishima"
+    }
+   ]
   },
   "sp-6102-2026-12-13": {
    "t": "Tadashi Yamaguchi (Halloween): skills, teams and the math",
@@ -1296,7 +3102,25 @@
     "b": 3877688,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Yamaguchi Halloween"
+    },
+    {
+     "s": 22,
+     "t": "Skills"
+    },
+    {
+     "s": 37,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 47,
+     "t": "That's Yamaguchi"
+    }
+   ]
   },
   "sp-cc-4.63.298": {
    "t": "sp-cc-4.63.298",
@@ -1328,7 +3152,81 @@
     "b": 24025352,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Upcoming SPs in Club Contest"
+    },
+    {
+     "s": 20,
+     "t": "Hanamaki · CC simulator"
+    },
+    {
+     "s": 48,
+     "t": "Yaku · CC simulator"
+    },
+    {
+     "s": 70,
+     "t": "Kita · CC simulator"
+    },
+    {
+     "s": 99,
+     "t": "Suna · CC simulator"
+    },
+    {
+     "s": 120,
+     "t": "Terushima · CC simulator"
+    },
+    {
+     "s": 142,
+     "t": "Bokuto · CC simulator"
+    },
+    {
+     "s": 173,
+     "t": "Konoha · CC simulator"
+    },
+    {
+     "s": 201,
+     "t": "Komi · CC simulator"
+    },
+    {
+     "s": 229,
+     "t": "Sakusa · CC simulator"
+    },
+    {
+     "s": 250,
+     "t": "Komori · CC simulator"
+    },
+    {
+     "s": 270,
+     "t": "Aran · CC simulator"
+    },
+    {
+     "s": 299,
+     "t": "Sugawara · CC simulator"
+    },
+    {
+     "s": 329,
+     "t": "Kuroo · CC simulator"
+    },
+    {
+     "s": 357,
+     "t": "Sawamura · CC simulator"
+    },
+    {
+     "s": 378,
+     "t": "Tsukishima · CC simulator"
+    },
+    {
+     "s": 398,
+     "t": "Yamaguchi · CC simulator"
+    },
+    {
+     "s": 427,
+     "t": "Summary"
+    }
+   ]
   },
   "sp-cc-4.63.299": {
    "t": "Every upcoming SP in Club Contest, with its own best team",
@@ -1372,7 +3270,129 @@
     "b": 24229763,
     "w": 960,
     "h": 540
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Upcoming SPs in Club Contest"
+    },
+    {
+     "s": 20,
+     "t": "Hanamaki · CC simulator"
+    },
+    {
+     "s": 48,
+     "t": "Hanamaki · own best team vs Receive"
+    },
+    {
+     "s": 71,
+     "t": "Yaku · CC simulator"
+    },
+    {
+     "s": 93,
+     "t": "Yaku · own best team vs Block"
+    },
+    {
+     "s": 114,
+     "t": "Kita · CC simulator"
+    },
+    {
+     "s": 144,
+     "t": "Kita · own best team vs Block"
+    },
+    {
+     "s": 167,
+     "t": "Suna · CC simulator"
+    },
+    {
+     "s": 188,
+     "t": "Suna · own best team vs Power"
+    },
+    {
+     "s": 208,
+     "t": "Terushima · CC simulator"
+    },
+    {
+     "s": 230,
+     "t": "Terushima · own best team vs Block"
+    },
+    {
+     "s": 251,
+     "t": "Bokuto · CC simulator"
+    },
+    {
+     "s": 281,
+     "t": "Konoha · CC simulator"
+    },
+    {
+     "s": 310,
+     "t": "Konoha · own best team vs Block"
+    },
+    {
+     "s": 334,
+     "t": "Komi · CC simulator"
+    },
+    {
+     "s": 362,
+     "t": "Sakusa · CC simulator"
+    },
+    {
+     "s": 382,
+     "t": "Sakusa · own best team vs Block"
+    },
+    {
+     "s": 404,
+     "t": "Komori · CC simulator"
+    },
+    {
+     "s": 424,
+     "t": "Komori · own best team vs Block"
+    },
+    {
+     "s": 445,
+     "t": "Aran · CC simulator"
+    },
+    {
+     "s": 474,
+     "t": "Aran · own best team vs Block"
+    },
+    {
+     "s": 497,
+     "t": "Sugawara · CC simulator"
+    },
+    {
+     "s": 527,
+     "t": "Kuroo · CC simulator"
+    },
+    {
+     "s": 556,
+     "t": "Kuroo · own best team vs Block"
+    },
+    {
+     "s": 579,
+     "t": "Sawamura · CC simulator"
+    },
+    {
+     "s": 600,
+     "t": "Sawamura · own best team vs Quick"
+    },
+    {
+     "s": 620,
+     "t": "Tsukishima · CC simulator"
+    },
+    {
+     "s": 641,
+     "t": "Tsukishima · own best team vs Block"
+    },
+    {
+     "s": 661,
+     "t": "Yamaguchi · CC simulator"
+    },
+    {
+     "s": 690,
+     "t": "Summary"
+    }
+   ]
   },
   "sp-long-2026-12-13": {
    "t": "Every upcoming SP in depth (long)",
@@ -1428,7 +3448,149 @@
     "b": 24736082,
     "w": 960,
     "h": 540
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Every upcoming SP in depth"
+    },
+    {
+     "s": 22,
+     "t": "How to read it"
+    },
+    {
+     "s": 43,
+     "t": "Bokuto ScF · ≈ Mar 17"
+    },
+    {
+     "s": 65,
+     "t": "Bokuto ScF · CC + Peak"
+    },
+    {
+     "s": 104,
+     "t": "Sugawara WS · ≈ Jul 7"
+    },
+    {
+     "s": 129,
+     "t": "Sugawara WS · CC + Peak"
+    },
+    {
+     "s": 167,
+     "t": "Komi ScF · ≈ Apr 14"
+    },
+    {
+     "s": 189,
+     "t": "Komi ScF · CC + Peak"
+    },
+    {
+     "s": 224,
+     "t": "Konoha ScF · ≈ Mar 31"
+    },
+    {
+     "s": 250,
+     "t": "Konoha ScF · CC + Peak"
+    },
+    {
+     "s": 277,
+     "t": "Aran WS · ≈ Jun 23"
+    },
+    {
+     "s": 301,
+     "t": "Aran WS · CC + Peak"
+    },
+    {
+     "s": 330,
+     "t": "Kuroo Flag · ≈ Feb 17"
+    },
+    {
+     "s": 355,
+     "t": "Kuroo Flag · CC + Peak"
+    },
+    {
+     "s": 377,
+     "t": "Kita FF · Jan 6"
+    },
+    {
+     "s": 401,
+     "t": "Kita FF · CC + Peak"
+    },
+    {
+     "s": 429,
+     "t": "Yamaguchi Hw · ≈ May 12"
+    },
+    {
+     "s": 450,
+     "t": "Yamaguchi Hw · CC + Peak"
+    },
+    {
+     "s": 485,
+     "t": "Hanamaki BB · Dec 23"
+    },
+    {
+     "s": 507,
+     "t": "Hanamaki BB · CC + Peak"
+    },
+    {
+     "s": 539,
+     "t": "Tsukishima Hw · ≈ Apr 28"
+    },
+    {
+     "s": 561,
+     "t": "Tsukishima Hw · CC + Peak"
+    },
+    {
+     "s": 584,
+     "t": "Yaku FF · Dec 23"
+    },
+    {
+     "s": 609,
+     "t": "Yaku FF · CC + Peak"
+    },
+    {
+     "s": 631,
+     "t": "Suna FF · ≈ Jan 20"
+    },
+    {
+     "s": 655,
+     "t": "Suna FF · CC + Peak"
+    },
+    {
+     "s": 678,
+     "t": "Terushima FF · ≈ Feb 3"
+    },
+    {
+     "s": 703,
+     "t": "Terushima FF · CC + Peak"
+    },
+    {
+     "s": 727,
+     "t": "Sawamura Flag · ≈ Mar 3"
+    },
+    {
+     "s": 749,
+     "t": "Sawamura Flag · CC + Peak"
+    },
+    {
+     "s": 766,
+     "t": "Sakusa WB · ≈ May 26"
+    },
+    {
+     "s": 790,
+     "t": "Sakusa WB · CC + Peak"
+    },
+    {
+     "s": 810,
+     "t": "Komori WB · ≈ Jun 9"
+    },
+    {
+     "s": 830,
+     "t": "Komori WB · CC + Peak"
+    },
+    {
+     "s": 851,
+     "t": "Summary"
+    }
+   ]
   },
   "sp-peak-4.63.293": {
    "t": "Every upcoming SP in Peak",
@@ -1460,7 +3622,81 @@
     "b": 23555466,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Upcoming SPs in Peak Challenge"
+    },
+    {
+     "s": 23,
+     "t": "Hanamaki BB · Peak"
+    },
+    {
+     "s": 47,
+     "t": "Yaku FF · Peak"
+    },
+    {
+     "s": 72,
+     "t": "Kita FF · Peak"
+    },
+    {
+     "s": 84,
+     "t": "Suna FF · Peak"
+    },
+    {
+     "s": 102,
+     "t": "Terushima FF · Peak"
+    },
+    {
+     "s": 121,
+     "t": "Bokuto ScF · Peak"
+    },
+    {
+     "s": 138,
+     "t": "Konoha ScF · Peak"
+    },
+    {
+     "s": 162,
+     "t": "Komi ScF · Peak"
+    },
+    {
+     "s": 185,
+     "t": "Sakusa WB · Peak"
+    },
+    {
+     "s": 203,
+     "t": "Komori WB · Peak"
+    },
+    {
+     "s": 226,
+     "t": "Aran WS · Peak"
+    },
+    {
+     "s": 244,
+     "t": "Sugawara WS · Peak"
+    },
+    {
+     "s": 256,
+     "t": "Kuroo Flag · Peak"
+    },
+    {
+     "s": 279,
+     "t": "Sawamura Flag · Peak"
+    },
+    {
+     "s": 297,
+     "t": "Tsukishima Hw · Peak"
+    },
+    {
+     "s": 320,
+     "t": "Yamaguchi Hw · Peak"
+    },
+    {
+     "s": 338,
+     "t": "Summary"
+    }
+   ]
   },
   "sp-worth-2026-12-13": {
    "t": "Is the next SP worth pulling?",
@@ -1486,7 +3722,45 @@
     "b": 14185216,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Worth pulling? 16 upcoming SPs"
+    },
+    {
+     "s": 13,
+     "t": "The math"
+    },
+    {
+     "s": 31,
+     "t": "Pull · 1"
+    },
+    {
+     "s": 62,
+     "t": "Pull · 2"
+    },
+    {
+     "s": 74,
+     "t": "Maybe · 1"
+    },
+    {
+     "s": 103,
+     "t": "Maybe · 2"
+    },
+    {
+     "s": 129,
+     "t": "Skip (for CC) · 1"
+    },
+    {
+     "s": 154,
+     "t": "Skip (for CC) · 2"
+    },
+    {
+     "s": 174,
+     "t": "One video per SP player"
+    }
+   ]
   },
   "viewer-1-2026-12-13": {
    "t": "Rating your teams #1",
@@ -1506,7 +3780,33 @@
     "b": 5528885,
     "w": 1920,
     "h": 1080
-   }
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Rating your teams #1"
+    },
+    {
+     "s": 15,
+     "t": "The team"
+    },
+    {
+     "s": 38,
+     "t": "Fix 1 · Libero setting"
+    },
+    {
+     "s": 53,
+     "t": "Keep · Oikawa diagonal"
+    },
+    {
+     "s": 68,
+     "t": "Fix 2 · Kunimi starts"
+    },
+    {
+     "s": 81,
+     "t": "Send us your team!"
+    }
+   ]
   }
  }
 }
