@@ -558,6 +558,217 @@
    ]
   },
   {
+   "say": "Our Discord had questions, so we tested them all. Every number from here is against our plan as one hundred percent, with average potentials and an average coach. First: why not keep Kuroo and Lev both? Put Lev in for Kai, keep Kuroo, and Sugawara never comes in. That is seventy-five percent. Lev for Kai and Sugawara for Kuroo is even lower, seventy-two. Sugawara on spot three stands at the net, where you lose a front-row player.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Your questions · Kuroo and Lev both?"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Our plan",
+     "text": "Lev for Kuroo · Sugawara for Kai = 100 %",
+     "color": "g",
+     "w": 1000,
+     "cue": "one hundred percent"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Lev for Kai · Kuroo stays",
+     "text": "Sugawara never comes in = 75 %",
+     "color": "r",
+     "w": 1000,
+     "cue": "keep Kuroo and Lev both"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Lev for Kai · Sugawara for Kuroo",
+     "text": "72 %",
+     "color": "r",
+     "w": 1000,
+     "cue": "even lower"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 230,
+     "id": 5302,
+     "name": "KUROO",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": 3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Second: Sugawara's fourth resonance works from the bench too. Attack technique on every point, up to twelve percent, and defense technique. That is true, and the simulator already counts it in every version. But his plus ten percent basic stats, his second resonance, his set skill and his memory only work on the court. Leave him on the bench all match and the best you get is ninety-one percent, with Futakuchi or Tanaka for Kai.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Your questions · Sugawara only on the bench?"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 230,
+     "id": 5102,
+     "name": "SUGAWARA",
+     "sub": "SP · AFTER-SCHOOL",
+     "rot": 3,
+     "at": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Resonance 4 · also from the bench",
+     "text": "ATK Technique up to 12 % · DEF Technique",
+     "color": "b",
+     "w": 1000,
+     "cue": "works from the bench too"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Only on the court",
+     "text": "Basic Stats +10 % · Resonance 2 · set skill · memory",
+     "color": "k",
+     "w": 1000,
+     "cue": "only work on the court"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 540,
+     "head": "Sugawara stays on the bench",
+     "text": "Futakuchi or Tanaka for Kai 91 % · Kai stays 86 %",
+     "color": "r",
+     "w": 1000,
+     "cue": "Leave him on the bench"
+    }
+   ]
+  },
+  {
+   "say": "Third: his first skill halves the team's stamina when he comes in. Does that hurt? No. The lost stamina turns into basic stats, he heals the team for four rounds, and the coach still recovers stamina. And what if Lev comes in for Sugawara later, with Kuroo staying? After rally two, sixty-nine percent. After rally three, seventy-five. After rally four, seventy-nine. The longer Sugawara stays, the better.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Your questions · stamina and Lev for Sugawara"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Sugawara · Skill 3",
+     "text": "Stamina halved → Basic Stats · then 4 rounds of healing",
+     "color": "g",
+     "w": 1000,
+     "cue": "halves the team's stamina"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 400,
+     "head": "Lev for Sugawara after rally 2",
+     "text": "69 %",
+     "color": "r",
+     "w": 640,
+     "cue": "After rally two"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 530,
+     "head": "after rally 3",
+     "text": "75 %",
+     "color": "r",
+     "w": 640,
+     "cue": "After rally three"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "after rally 4",
+     "text": "79 %",
+     "color": "r",
+     "w": 640,
+     "cue": "After rally four"
+    },
+    {
+     "kind": "stamp",
+     "x": 900,
+     "y": 560,
+     "text": "Let Sugawara stay",
+     "cue": "The longer Sugawara stays"
+    }
+   ]
+  },
+  {
+   "say": "Last: Futakuchi's second resonance. When his block comes off cooldown, the whole team gets basic stats, and that buff stays after he leaves. Aone's ultimate puts every block on cooldown, so the idea is to keep both on the court. The simulator has that combo. It reaches sixty-three percent, because Futakuchi spikes and both take spots that Oikawa, Lev and Sugawara use better. And subbing Kenma out for Lev, with Kuroo staying, is sixty-nine to seventy-three percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Your questions · Futakuchi + Aone combo"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 230,
+     "id": 5104,
+     "name": "FUTAKUCHI",
+     "sub": "SP · AFTER-SCHOOL",
+     "rot": 3,
+     "at": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Futakuchi · Resonance 2",
+     "text": "Block off cooldown → team Basic Stats (stays)",
+     "color": "b",
+     "w": 1000,
+     "cue": "second resonance"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Futakuchi + Aone stay on court",
+     "text": "63 %",
+     "color": "r",
+     "w": 1000,
+     "cue": "sixty-three percent"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Lev for Kenma · Kuroo stays",
+     "text": "69–73 %",
+     "color": "r",
+     "w": 1000,
+     "cue": "subbing Kenma out"
+    }
+   ]
+  },
+  {
    "say": "Final rating: a strong roster, and the four sub slots were there. The fix is to bring in players who power Hoshiumi instead of spikers who share his balls. Want your team rated? Post it in our Discord, or test it yourself in the Club Contest simulator on Fly High Hub. See you on the court!",
    "els": [
     {
