@@ -129,7 +129,8 @@
   const PREF_KEY = "hfh:ui";
   const BEGIN_HIDE = R.filter(r => r[1] === "pro").map(r => r[0]);   // Vorauswahl "Beginner"
   // view: "beginner" (Vorauswahl) oder "custom" (eigene Häkchen in hide). "Pro" = Profi-Ansicht hfh:pro, zeigt alles; die eigene Auswahl bleibt dabei erhalten.
-  const PREF_DEF = { theme: "hall", acc: "teal", size: "m", menu: "top", view: "beginner", hide: BEGIN_HIDE.slice(), pins: [] };
+  // order (14.12.2026): eigene Reihenfolge der Bereiche (Tabs oben) und der Seiten je Bereich (Seitenleiste), { areas: [...], pages: { teams: [...] } }
+  const PREF_DEF = { theme: "hall", acc: "teal", size: "m", menu: "top", view: "beginner", hide: BEGIN_HIDE.slice(), pins: [], order: {} };
   let prefs = loadPrefs();
   function loadPrefs() {
     let p = {}; try { p = JSON.parse(store(PREF_KEY) || "{}") || {}; } catch (e) { p = {}; }
@@ -139,13 +140,28 @@
     if (o.view === "custom") o.customSet = true;
     if (!Array.isArray(o.pins)) o.pins = [];
     o.pins = o.pins.filter(id => ROUTE[id]);
+    if (!o.order || typeof o.order !== "object" || Array.isArray(o.order)) o.order = {};
+    if (!o.order.pages || typeof o.order.pages !== "object") o.order.pages = {};
     return o;
   }
   function savePrefs() { store(PREF_KEY, JSON.stringify(prefs)); applyPrefs(); }
   const viewMode = () => proOn() ? "pro" : prefs.view;
   const ownHide = () => prefs.view === "custom" ? prefs.hide : BEGIN_HIDE;   // Häkchen-Stand ohne Pro
   const hidden = id => !proOn() && ownHide().includes(id);
-  const shownR = a => R.filter(r => r[1] === a && !hidden(r[0]));
+  // ---------- Eigene Reihenfolge (14.12.2026) ----------
+  // Gespeicherte Liste + Standard: Unbekanntes fällt weg, neue Seiten/Bereiche reihen sich hinter ihren Standard-Vorgänger ein.
+  function mergeOrder(saved, def) {
+    const out = (Array.isArray(saved) ? saved : []).filter((x, i, a) => def.includes(x) && a.indexOf(x) === i);
+    def.forEach((x, i) => { if (out.includes(x)) return; let j = i - 1; while (j >= 0 && !out.includes(def[j])) j--; out.splice(j < 0 ? 0 : out.indexOf(def[j]) + 1, 0, x); });
+    return out;
+  }
+  const RROW = {}; R.forEach(r => { RROW[r[0]] = r; });
+  const areaOrder = () => mergeOrder(prefs.order.areas, AREA_ORDER);
+  const pagesOf = a => mergeOrder(prefs.order.pages[a], R.filter(r => r[1] === a).map(r => r[0])).map(id => RROW[id]);
+  // Gruppen-Überschriften nur, solange jede Gruppe am Stück steht (eigene Reihenfolge kann sie mischen)
+  const grouped = rows => { const seen = []; return rows.every((r, i) => { if (i && rows[i - 1][2] === r[2]) return true; if (seen.includes(r[2])) return false; seen.push(r[2]); return true; }); };
+  const orderCustom = () => !!(prefs.order.areas && prefs.order.areas.length) || Object.keys(prefs.order.pages).some(a => (prefs.order.pages[a] || []).length);
+  const shownR = a => pagesOf(a).filter(r => !hidden(r[0]));
   const areaShown = a => shownR(a).length > 0;
   function themeDoc(d, app) {
     if (!d || !d.documentElement) return;
@@ -168,11 +184,13 @@
     de: { mode: "Ansicht", modes: { beginner: "Einsteiger", custom: "Custom", pro: "Pro (alles)" }, modeT: { beginner: "Empfohlene Auswahl für den Anfang", custom: "Deine eigene Auswahl aus ⚙️ Anpassen", pro: "Alle Seiten, mehr Zahlen und Einstellungen in allen Apps" }, title: "Anpassen", btn: "Anpassen", look: "Aussehen", theme: "Darstellung", themes: { hall: "Halle (Standard)", plain: "Schlicht", light: "Hell (Beta)" }, acc: "Akzentfarbe", accs: { teal: "Türkis", orange: "Orange", green: "Grün", violet: "Violett", pink: "Pink" }, size: "Schriftgröße", sizes: { s: "Klein", m: "Normal", l: "Groß" },
       menu: "Menü", menus: { top: "Oben (Standard)", both: "Oben und links", side: "Nur links" },
       pages: "Was soll angezeigt werden?", pagesD: "Sobald du ein Häkchen änderst, wechselt die Ansicht auf „Custom“. Mit „Pro (alles)“ siehst du jederzeit alles, zurück auf „Custom“ ist deine Auswahl wieder da. Ausgeblendete Seiten bleiben über Links erreichbar. Mit ★ heftest du eine Seite oben in die Leiste.", proNow: "Gerade ist „Pro (alles)“ an: alles wird angezeigt. Die Häkchen zeigen deine Auswahl für „Custom“.",
-      all: "Alle anhaken", rec: "Einsteiger-Auswahl", pin: "Oben anheften", reset: "Alles zurücksetzen", close: "Fertig", saved: "Wird sofort gespeichert und gilt für Wiki, CC-Simulator, Peak und Team-Scanner." },
+      all: "Alle anhaken", rec: "Einsteiger-Auswahl", pin: "Oben anheften", reset: "Alles zurücksetzen",
+      order: "Reihenfolge", orderD: "Ziehe Bereiche (Tabs oben) und Seiten am Griff ⠿ an die Stelle, die du willst – am Handy Griff gedrückt halten und ziehen. Die Pfeile ▲ ▼ gehen auch. Neue Seiten reihen sich von selbst ein.", orderReset: "Reihenfolge zurücksetzen", orderBtn: "Reihenfolge ändern", drag: "Ziehen zum Verschieben", up: "Nach vorne", down: "Nach hinten", pinsH: "Angeheftet (★, Leiste oben)", close: "Fertig", saved: "Wird sofort gespeichert und gilt für Wiki, CC-Simulator, Peak und Team-Scanner." },
     en: { mode: "View", modes: { beginner: "Beginner", custom: "Custom", pro: "Pro (all)" }, modeT: { beginner: "Recommended selection to start with", custom: "Your own selection from ⚙️ Customize", pro: "Every page, more numbers and settings in all apps" }, title: "Customize", btn: "Customize", look: "Look", theme: "Style", themes: { hall: "Arena (default)", plain: "Plain", light: "Light (beta)" }, acc: "Accent colour", accs: { teal: "Teal", orange: "Orange", green: "Green", violet: "Violet", pink: "Pink" }, size: "Text size", sizes: { s: "Small", m: "Normal", l: "Large" },
       menu: "Menu", menus: { top: "Top (default)", both: "Top and left", side: "Left only" },
       pages: "What should be shown?", pagesD: "As soon as you change a tick, the view switches to “Custom”. “Pro (all)” shows everything at any time; back on “Custom” your selection returns. Hidden pages still open from links. Use ★ to pin a page to the top bar.", proNow: "“Pro (all)” is on right now: everything is shown. The ticks show your “Custom” selection.",
-      all: "Tick all", rec: "Beginner selection", pin: "Pin to top bar", reset: "Reset everything", close: "Done", saved: "Saved right away and used in the Wiki, CC simulator, Peak and Team scanner." }
+      all: "Tick all", rec: "Beginner selection", pin: "Pin to top bar", reset: "Reset everything",
+      order: "Order", orderD: "Drag sections (top tabs) and pages by the ⠿ handle to where you want them – on a phone, press and hold the handle, then drag. The ▲ ▼ arrows work too. New pages slot in by themselves.", orderReset: "Reset order", orderBtn: "Change order", drag: "Drag to move", up: "Move earlier", down: "Move later", pinsH: "Pinned (★, top bar)", close: "Done", saved: "Saved right away and used in the Wiki, CC simulator, Peak and Team scanner." }
   };
   const ACC_HEX = { teal: "#63d4e2", orange: "#f6a53a", green: "#5fd88a", violet: "#ae94ff", pink: "#ff7eb6" };
   const nm = r => r[L()];
@@ -333,8 +351,9 @@
   // Liste der Seiten eines Bereichs (mit Gruppen-Überschriften); "keep" bleibt sichtbar, auch wenn ausgeblendet (gerade offen)
   function pageList(a, id0, only) {
     let lis = "", g = null;
-    R.filter(r => r[1] === a && (only === undefined || r[2] === only) && (!hidden(r[0]) || r[0] === id0)).forEach(r => {
-      if (r[2] !== g) { g = r[2]; if (g && GROUPS[g]) lis += `<li class="grp">${GROUPS[g][L() === "de" ? 0 : 1]}</li>`; }
+    const all = pagesOf(a), heads = grouped(all);
+    all.filter(r => (only === undefined || r[2] === only) && (!hidden(r[0]) || r[0] === id0)).forEach(r => {
+      if (heads && r[2] !== g) { g = r[2]; if (g && GROUPS[g]) lis += `<li class="grp">${GROUPS[g][L() === "de" ? 0 : 1]}</li>`; }
       lis += `<li><a href="#${r[0]}"${r[0] === id0 ? ' aria-current="page"' : ""}>${esc(L() === "de" ? r[3] : r[4])}</a></li>`;
     });
     return lis;
@@ -356,9 +375,9 @@
     let h = "";
     if (full) {
       h += `<a class="home${isHome ? " cur" : ""}" href="#wiki/home"><span class="ico">🏠</span>${t.home}</a>`;
-      AREA_ORDER.forEach(a => {
+      areaOrder().forEach((a, i, all) => {
         if (!areaShown(a) && a !== act) return;
-        if (a === "pro") h += `<div class="sep"></div>`;
+        if (a === "pro" && i === all.length - 1) h += `<div class="sep"></div>`;
         const A = AREAS[a], open = a === act || openAreas.has(a);
         h += `<div class="area${open ? " open" : ""}${a === act ? " cur" : ""}" data-a="${a}"><a href="#${a}"><span class="ico">${A.ico}</span>${A[L()]}<i class="chev"></i></a><ul>${pageList(a, id0)}</ul></div>`;
       });
@@ -373,6 +392,7 @@
       <label class="opt"><span>🌐</span><select class="langSel" aria-label="${t.lang}">${langOpts()}</select></label>
       <div class="opt optm"><span>${PX[L()].mode}</span>${modeCtl()}</div>
       <button type="button" class="ibtn prefOpen">⚙️ ${PX[L()].btn}</button>
+      <button type="button" class="ibtn orderOpen">↕ ${PX[L()].orderBtn}</button>
       ${ver ? `<div class="ver">${esc(ver)}</div>` : ""}</div>`;
     if (side.__h !== h) { side.__h = h; side.innerHTML = h; bindSide(); }
   }
@@ -387,21 +407,22 @@
   function bindOpts(el) {
     el.querySelectorAll(".langSel").forEach(ls => ls.addEventListener("change", () => setLang(ls.value)));
     el.querySelectorAll(".mode [data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
-    el.querySelectorAll(".prefOpen").forEach(b => b.addEventListener("click", openPrefs));
+    el.querySelectorAll(".prefOpen").forEach(b => b.addEventListener("click", () => openPrefs()));
+    el.querySelectorAll(".orderOpen").forEach(b => b.addEventListener("click", () => openPrefs("order")));
   }
   // Menüleiste oben (PC/Tablet): Start, Bereiche mit Aufklapp-Menü, angeheftete Seiten, Sprache und Profi-Ansicht
   function renderBar() {
     const t = TX[L()], r0 = currentRoute(), act = curArea || (r0 && (r0.id === "wiki/home" ? "home" : r0.area)), id0 = r0 && r0.id;
     let h = `<a class="tab${act === "home" ? " cur" : ""}" href="#wiki/home"${act === "home" ? ' aria-current="page"' : ""}>🏠 ${t.home}</a>`;
-    AREA_ORDER.forEach(a => {
+    areaOrder().forEach(a => {
       if (!areaShown(a) && a !== act) return;
-      const A = AREAS[a], many = R.filter(r => r[1] === a && !hidden(r[0])).length > 8;
-      // je Gruppe ein eigener Block, damit Überschrift und Seiten in derselben Spalte bleiben
-      const list = [...new Set(R.filter(r => r[1] === a).map(r => r[2]))].map(g => {
+      const A = AREAS[a], all = pagesOf(a), many = all.filter(r => !hidden(r[0])).length > 8;
+      // je Gruppe ein eigener Block, damit Überschrift und Seiten in derselben Spalte bleiben (gemischte eigene Reihenfolge: ein Block)
+      const list = grouped(all) ? [...new Set(all.map(r => r[2]))].map(g => {
         const li = pageList(a, id0, g); return li ? `<ul>${li}</ul>` : "";
-      }).join("");
+      }).join("") : `<ul>${pageList(a, id0)}</ul>`;
       h += `<div class="dd${a === act ? " cur" : ""}" data-a="${a}"><a class="tab" href="#${a}" aria-haspopup="true"${a === act ? ' aria-current="true"' : ""}>${A.ico} ${A[L()]}<i class="chev"></i></a>
-        <div class="ddp${many ? " two" : ""}"><a class="ddh" href="#${a}"><b>${A[L()]}</b><span>${esc(A.d[L()])}</span></a><div class="ddc">${list}</div></div></div>`;
+        <div class="ddp${many ? " two" : ""}"><a class="ddh" href="#${a}"><b>${A[L()]}</b><span>${esc(A.d[L()])}</span></a><div class="ddc">${list}</div><button type="button" class="ddo orderOpen">↕ ${PX[L()].orderBtn}</button></div></div>`;
     });
     const pins = prefs.pins.filter(id => ROUTE[id]);
     if (pins.length) h += `<span class="bsep"></span>` + pins.map(id => `<a class="tab pin${id === id0 ? " cur" : ""}" href="#${id}">★ ${esc(nm(ROUTE[id]))}</a>`).join("");
@@ -419,7 +440,10 @@
   }
 
   // ---------- Fenster "Anpassen" ----------
-  function openPrefs() { closeDrawer(); renderPrefs(); prefsEl.classList.add("on"); prefsEl.querySelector(".pclose").focus(); }
+  function openPrefs(part) {
+    closeDrawer(); renderPrefs(); prefsEl.classList.add("on"); prefsEl.querySelector(".pclose").focus();
+    const h = part === "order" && document.getElementById("prefOrder"); if (h) prefsEl.scrollTop += h.getBoundingClientRect().top - 20;   // direkt zur Reihenfolge
+  }
   function closePrefs() { prefsEl.classList.remove("on"); }
   function renderPrefs() {
     const P = PX[L()], de = L() === "de";
@@ -434,15 +458,24 @@
       <div class="prow pmenu"><span>${P.menu}</span>${seg("menu", ["top", "both", "side"], P.menus)}</div>
       <h3>${P.pages}</h3><div class="prow"><span>${P.mode}</span>${modeCtl()}</div><p class="pnote">${P.pagesD}</p>${proOn() ? `<p class="pwarn">${P.proNow}</p>` : ""}
       <div class="pbtns"><button type="button" class="ibtn" data-act="all">${P.all}</button><button type="button" class="ibtn" data-act="rec">${P.rec}</button></div>
-      <div class="plist">`;
-    AREA_ORDER.forEach(a => {
-      h += `<fieldset><legend>${AREAS[a].ico} ${AREAS[a][L()]}</legend>`;
-      R.filter(r => r[1] === a).forEach(r => {
-        const on = !ownHide().includes(r[0]), pin = prefs.pins.includes(r[0]);
-        h += `<div class="pi"><label><input type="checkbox" data-id="${r[0]}"${on ? " checked" : ""}> ${esc(de ? r[3] : r[4])}</label><button type="button" class="star" data-pin="${r[0]}" aria-pressed="${pin}" title="${P.pin}" aria-label="${P.pin}: ${esc(de ? r[3] : r[4])}">${pin ? "★" : "☆"}</button></div>`;
+      <h3 id="prefOrder">↕ ${P.order}</h3><p class="pnote">${P.orderD}</p>${orderCustom() ? `<div class="pbtns"><button type="button" class="ibtn" data-act="order">↺ ${P.orderReset}</button></div>` : ""}
+      <div class="plist" data-sort="areas">`;
+    const mv = (kind, id, nameTxt) => `<span class="mv"><button type="button" data-mv="${kind}" data-id="${id}" data-d="-1" title="${P.up}" aria-label="${P.up}: ${esc(nameTxt)}">▲</button><button type="button" data-mv="${kind}" data-id="${id}" data-d="1" title="${P.down}" aria-label="${P.down}: ${esc(nameTxt)}">▼</button></span>`;
+    const grip = `<span class="grip" title="${P.drag}" aria-hidden="true">⠿</span>`;
+    areaOrder().forEach(a => {
+      h += `<fieldset data-sid="${a}"><legend>${grip}<span>${AREAS[a].ico} ${AREAS[a][L()]}</span>${mv("area", a, AREAS[a][L()])}</legend><div data-sort="pages" data-a="${a}">`;
+      pagesOf(a).forEach(r => {
+        const on = !ownHide().includes(r[0]), pin = prefs.pins.includes(r[0]), n = de ? r[3] : r[4];
+        h += `<div class="pi" data-sid="${r[0]}">${grip}<label><input type="checkbox" data-id="${r[0]}"${on ? " checked" : ""}> ${esc(n)}</label><button type="button" class="star" data-pin="${r[0]}" aria-pressed="${pin}" title="${P.pin}" aria-label="${P.pin}: ${esc(n)}">${pin ? "★" : "☆"}</button>${mv("page", r[0], n)}</div>`;
       });
-      h += `</fieldset>`;
+      h += `</div></fieldset>`;
     });
+    const pins = prefs.pins.filter(id => ROUTE[id]);
+    if (pins.length > 1) {
+      h += `<fieldset class="pins"><legend><span>★ ${P.pinsH}</span></legend><div data-sort="pins">`;
+      pins.forEach(id => { const n = nm(ROUTE[id]); h += `<div class="pi" data-sid="${id}">${grip}<label>${esc(n)}</label>${mv("pin", id, n)}</div>`; });
+      h += `</div></fieldset>`;
+    }
     h += `</div><div class="pfoot"><button type="button" class="ibtn" data-act="reset">↺ ${P.reset}</button><button type="button" class="ibtn pdone">${P.close}</button></div></div>`;
     prefsEl.innerHTML = h;
     prefsEl.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => { prefs[b.dataset.k] = b.dataset.v; savePrefs(); }));
@@ -458,16 +491,70 @@
       const k = b.dataset.act;
       if (k === "all") { prefs.hide = []; prefs.view = "custom"; prefs.customSet = true; }
       else if (k === "rec") { prefs.hide = BEGIN_HIDE.slice(); prefs.view = "beginner"; }
+      else if (k === "order") { prefs.order = { pages: {} }; }
       else prefs = JSON.parse(JSON.stringify(PREF_DEF));   // Zurücksetzen = Beginner
       store(PREF_KEY, JSON.stringify(prefs));
       if (proOn()) setPro(false); else applyPrefs();
     }));
+    prefsEl.querySelectorAll("[data-mv]").forEach(b => b.addEventListener("click", () => {
+      const kind = b.dataset.mv, id = b.dataset.id, d = +b.dataset.d;
+      const list = kind === "area" ? areaOrder() : kind === "pin" ? prefs.pins.slice() : pagesOf(ROUTE[id].area).map(r => r[0]);
+      const i = list.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= list.length) return;
+      list.splice(i, 1); list.splice(j, 0, id); setOrder(kind, kind === "page" ? ROUTE[id].area : null, list);
+      const again = prefsEl.querySelector(`[data-mv="${kind}"][data-id="${id}"][data-d="${d}"]`); if (again) again.focus();   // Tastatur: Fokus bleibt am Pfeil
+    }));
+    prefsEl.querySelectorAll("[data-sort]").forEach(sortable);
     prefsEl.querySelectorAll(".mode [data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
     prefsEl.querySelectorAll(".pclose, .pdone").forEach(b => b.addEventListener("click", closePrefs));
   }
+  function setOrder(kind, a, list) {
+    if (kind === "area") prefs.order.areas = list;
+    else if (kind === "pin") prefs.pins = list;
+    else prefs.order.pages[a] = list;
+    savePrefs();
+  }
+  // Ziehen am Griff ⠿ (Maus, Stift und Finger über Pointer-Events; der Griff hat touch-action:none, der Rest scrollt normal)
+  function sortable(box) {
+    const kind = box.dataset.sort === "areas" ? "area" : box.dataset.sort === "pins" ? "pin" : "page";
+    const items = () => [...box.children].filter(x => x.dataset.sid);
+    items().forEach(it => {
+      const g = kind === "area" ? it.querySelector("legend > .grip") : it.querySelector(":scope > .grip"); if (!g) return;
+      g.addEventListener("pointerdown", e => {
+        if (e.button > 0) return;
+        e.preventDefault();
+        const start = items().map(x => x.dataset.sid).join();
+        it.classList.add("drag"); box.classList.add("sorting");
+        let px = e.clientX, py = e.clientY;
+        const hit = () => {
+          const el = document.elementFromPoint(px, py), t = el && el.closest("[data-sid]");
+          const tt = t && t.parentNode === box ? t : null;
+          if (!tt || tt === it) return;
+          // erst tauschen, wenn der Zeiger über die Mitte des Ziels ist (sonst springt es bei verschieden hohen Zeilen hin und her)
+          const l = items(), later = l.indexOf(tt) > l.indexOf(it), r = tt.getBoundingClientRect(), ri = it.getBoundingClientRect();
+          const row = Math.abs(r.top - ri.top) < 8, p0 = row ? px : py, mid = row ? r.left + r.width / 2 : r.top + r.height / 2;
+          if (later && p0 > mid) tt.after(it); else if (!later && p0 < mid) tt.before(it);
+        };
+        const move = ev => { px = ev.clientX; py = ev.clientY; hit(); };
+        // Zeiger am oberen/unteren Rand: Fenster läuft weiter, auch wenn der Finger stillhält
+        const auto = setInterval(() => {
+          const h = innerHeight, d = py < 60 ? -Math.ceil((60 - py) / 4) : py > h - 60 ? Math.ceil((py - h + 60) / 4) : 0;
+          if (d) { prefsEl.scrollTop += d; hit(); }
+        }, 16);
+        const end = () => {
+          clearInterval(auto);
+          removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end);
+          it.classList.remove("drag"); box.classList.remove("sorting");
+          const ids = items().map(x => x.dataset.sid);
+          if (ids.join() !== start) setOrder(kind, box.dataset.a, ids);
+        };
+        // am Fenster lauschen, nicht am Griff: Umhängen im DOM beendet sonst die Zeiger-Bindung
+        addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end);
+      });
+    });
+  }
   prefsEl.addEventListener("click", e => { if (e.target === prefsEl) closePrefs(); });
   addEventListener("keydown", e => { if (e.key === "Escape" && prefsEl.classList.contains("on")) closePrefs(); });
-  document.getElementById("prefBtn").addEventListener("click", openPrefs);
+  document.getElementById("prefBtn").addEventListener("click", () => openPrefs());
   function renderCrumbs() {
     const t = TX[L()], r = currentRoute();
     let h = "";
@@ -488,7 +575,7 @@
   function artTitle() { try { const e = frames.wiki.contentDocument.getElementById("pageTitle"); return e && e.textContent.trim(); } catch (e) { return ""; } }
   function renderBottom() {
     const r = currentRoute(), act = curArea || (r && (r.id === "wiki/home" ? "home" : r.area));
-    const items = [["#wiki/home", "home", "🏠", TX[L()].home]].concat(["teams", "cards", "events", "tools"].map(a => ["#" + a, a, AREAS[a].ico, AREAS[a][L()]]));
+    const items = [["#wiki/home", "home", "🏠", TX[L()].home]].concat(areaOrder().filter(a => a !== "pro").map(a => ["#" + a, a, AREAS[a].ico, AREAS[a][L()]]));
     const h = items.map(([href, k, i, n]) => `<a href="${href}"${k === act ? ' class="cur" aria-current="page"' : ""}><i>${i}</i>${esc(n)}</a>`).join("");
     if (bottom.__h !== h) { bottom.__h = h; bottom.innerHTML = h; }
   }
@@ -500,11 +587,12 @@
     const rec = recentList().filter(x => x.a === a).slice(0, 4);
     if (rec.length) h += `<h2>${ux().recent}</h2><div class="recent">${rec.map(x => `<a class="chip" href="#${esc(x.h)}"><i aria-hidden="true">${x.i}</i>${esc(x.n)}</a>`).join("")}</div>`;
     if (!rs.length) h += `<div class="empty"><i aria-hidden="true">🙈</i><b>${ux().emptyT}</b><span>${ux().emptyD}</span><button type="button" class="prefOpen">${ux().emptyB}</button></div>`;
-    const top = rs.filter(r => r[7]);
+    // eigene Reihenfolge für diesen Bereich: Kacheln genau so, ohne "Gut für den Anfang" nach vorn zu ziehen
+    const own = (prefs.order.pages[a] || []).length > 0, top = own ? [] : rs.filter(r => r[7]);
     if (top.length) h += `<h2>${t.start}</h2><div class="cards">${top.map(card).join("")}</div>`;
-    const groups = [...new Set(rs.filter(r => !r[7]).map(r => r[2]))];
+    const heads = grouped(pagesOf(a)), groups = heads ? [...new Set(rs.filter(r => own || !r[7]).map(r => r[2]))] : [""];
     groups.forEach(g => {
-      const list = rs.filter(r => !r[7] && r[2] === g); if (!list.length) return;
+      const list = rs.filter(r => (own || !r[7]) && (!heads || r[2] === g)); if (!list.length) return;
       h += `<h2>${g && GROUPS[g] ? GROUPS[g][de ? 0 : 1] : (top.length ? t.more : "")}</h2><div class="cards">${list.map(card).join("")}</div>`;
     });
     h += dcCard();
