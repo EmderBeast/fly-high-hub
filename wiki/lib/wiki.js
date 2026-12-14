@@ -909,8 +909,21 @@ window.HFH_JPCHG.params = {
     cc: ["Club Contest · Videos", { de: "Bestteams je Boss, Rechnungen aus dem CC-Simulator, Aufstellungsfehler und alle kommenden SPs im Club Contest. Gesprochen auf Englisch, Stimme umschaltbar.", en: "Best teams per boss, the math from the CC simulator, lineup mistakes and every upcoming SP in Club Contest. Pick a female or male voice." }],
     peak: ["Peak Challenge · Videos", { de: "Peak-Guide, Bestteams, Tierliste und alle kommenden SPs in Peak. Gesprochen auf Englisch, Stimme umschaltbar.", en: "Peak guide, best teams, tier list and every upcoming SP in Peak. Pick a female or male voice." }] };
   let vidMode = "";
+  // Video-Link aus der Hülle (#video/<id>, #wiki/peak-videos/<id>): Merker hfh:vidOpen "<id>|<Zeit>", gilt 60 s
+  function vidPending() {
+    let v = null; try { v = localStorage.getItem("hfh:vidOpen"); } catch (e) {} if (!v) return null;
+    const [id, t] = v.split("|"); if (Date.now() - +t > 60000) { try { localStorage.removeItem("hfh:vidOpen"); } catch (e) {} return null; }
+    const x = EVVID.find((y) => y.id === id); if (!x) { try { localStorage.removeItem("hfh:vidOpen"); } catch (e) {} return null; }
+    return x;
+  }
+  addEventListener("storage", (e) => { if (e.key === "hfh:vidOpen" && e.newValue && /videos$/.test(location.hash)) renderVideos(); });
   function renderVideos(mode) {
     if (mode != null) vidMode = mode; mode = vidMode;
+    const pend = vidPending();
+    if (pend) { const want = vMode(pend).includes(mode) || (!mode && !vMode(pend).length) ? mode : vMode(pend)[0];
+      if (want !== mode) { location.hash = "#" + want + "videos"; return; }
+      try { localStorage.removeItem("hfh:vidOpen"); } catch (e) {} vidCur = pend.id;
+      setTimeout(() => { const vd = document.getElementById("vidMain"); if (vd) vd.scrollIntoView({ block: "center" }); }, 60); }
     const root = $("#tab-" + (mode ? mode + "videos" : "videos")); if (!root) return;
     ["videos", "ccvideos", "peakvideos"].forEach((k) => { const o = $("#tab-" + k); if (o && o !== root) o.innerHTML = ""; });   // nur eine Seite hat #vidMain
     const de = L() === "de", tt = (v) => (v.t[L()] || v.t.en).replace(/^Video: /, "").replace(/ \(Englisch\)$/, "");
