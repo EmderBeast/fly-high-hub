@@ -5,7 +5,7 @@ const WIN = process.platform === "win32", PY = process.env.PYTHON || (WIN ? "pyt
 const HERE = __dirname, HUB = path.resolve(HERE, "../.."), [, , vj, kdir] = process.argv;
 const V = JSON.parse(fs.readFileSync(vj, "utf8")), B = path.join(HERE, "build", V.id);
 fs.mkdirSync(path.join(B, "a"), { recursive: true });
-for (const d of ["half", "head", "mem", "ev", "ui", "photo", "mg"]) { const l = path.join(B, "a", d); if (!fs.existsSync(l)) fs.symlinkSync(path.join(HUB, "wiki/img", d), l, WIN ? "junction" : "dir"); }   // Windows: Junction braucht keine Admin-Rechte
+for (const d of ["half", "head", "mem", "ev", "ui", "photo", "mg", "vidx"]) { const l = path.join(B, "a", d); if (!fs.existsSync(l)) fs.symlinkSync(path.join(HUB, "wiki/img", d), l, WIN ? "junction" : "dir"); }   // Windows: Junction braucht keine Admin-Rechte
 fs.copyFileSync(path.join(HUB, "apple-touch-icon.png"), path.join(B, "a/logo.png"));
 for (const f of fs.readdirSync(path.join(HERE, "fonts"))) fs.copyFileSync(path.join(HERE, "fonts", f), path.join(B, "a", f));
 fs.copyFileSync(path.join(HERE, "engine.html"), path.join(B, "page.html"));

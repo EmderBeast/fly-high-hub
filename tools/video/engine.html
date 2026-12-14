@@ -124,6 +124,24 @@ const MAKERS = {
     let h = `<div class="half L"></div><div class="half R"></div><div class="att" style="left:${900 * 0.333}px"></div><div class="att" style="left:${900 * 0.667}px"></div><div class="aw"></div><div class="net"></div>`;
     h += `<div class="lbl" style="left:0">${esc(d.left || "")}</div><div class="lbl" style="right:0">${esc(d.right || "OPPONENTS")}</div>`;
     const r = add(sc, { anim: "pop", ...d }, h, "court"); const c = r.el;
+    const mk = (t, x, y) => { const e = document.createElement("div"); e.className = "tok" + (t.id ? "" : " empty") + (t.hl ? " hl" : "");
+      e.style.left = x + "px"; e.style.top = y + "px"; if (t.id) e.style.backgroundImage = `url(a/head/${t.id}.webp), url(a/ui/circle_${rarOf(t.id)}.webp)`;
+      if (t.name) e.innerHTML = `<b>${esc(t.name)}</b>`; c.appendChild(e); return e; };
+    if (d.steps) {
+      // Rotationen/Wechsel animiert: steps [{cue|atF|at, tokens:[...]}]; Spieler gleiten zur neuen Position, wer fehlt, steht unter dem Feld (Bank)
+      const states = [d.tokens || [], ...d.steps.map((st) => st.tokens)], times = [0, ...d.steps.map((st) => atOf(sc, st))];
+      const keyOf = (t) => t.side + ":" + t.id, all = {};
+      states.forEach((S) => S.forEach((t) => { if (t.id && !all[keyOf(t)]) all[keyOf(t)] = t; }));
+      for (const side of ["R"]) for (const p of [1, 2, 3, 4, 5, 6]) if (!states[0].some((k) => k.side === side && k.pos === p)) { const [x, y] = xy(side, p); mk({}, x, y); }
+      const benchXY = (i) => [70 + i * 140, 540 + 95];
+      const els = Object.entries(all).map(([k, t]) => ({ k, e: mk({ id: t.id, name: t.name }, 0, 0) }));
+      const at = (S, k, i) => { const t = S.find((q) => q.id && keyOf(q) === k); return t ? [...xy(t.side, t.pos), 1, !!t.hl] : [...benchXY(i), 0.45, false]; };
+      r.upd = (lt) => { let j = 0; while (j + 1 < times.length && times[j + 1] <= lt) j++;
+        const f = j === 0 ? 1 : ease((lt - times[j]) / 0.9);
+        els.forEach(({ k, e }, i) => { const a = at(states[Math.max(0, j - 1)], k, i), b = at(states[j], k, i);
+          e.style.left = a[0] + (b[0] - a[0]) * f + "px"; e.style.top = a[1] + (b[1] - a[1]) * f + "px"; e.style.opacity = a[2] + (b[2] - a[2]) * f; e.classList.toggle("hl", f > 0.5 ? b[3] : a[3]); }); };
+      return r;
+    }
     for (const side of ["L", "R"]) for (const p of [1, 2, 3, 4, 5, 6]) {
       const t = (d.tokens || []).find((k) => k.side === side && k.pos === p) || {}; const [x, y] = xy(side, p);
       const e = document.createElement("div"); e.className = "tok" + (t.id ? "" : " empty") + (t.hl ? " hl" : "");
