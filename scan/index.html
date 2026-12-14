@@ -7,7 +7,7 @@
 <title>Team Scanner – Fly High Hub</title>
 <meta name="description" content="Team Scanner for Haikyu!! Fly High: upload a lineup screenshot, the cards are recognised and checked in the CC simulator with improvement tips. Plus: save your own cards.">
 <link rel="canonical" href="https://fly-high-hub.pages.dev/scan/">
-<link rel="stylesheet" href="scan.css?v=3">
+<link rel="stylesheet" href="scan.css?v=4">
 </head>
 <body>
 <div class="app">
@@ -15,6 +15,7 @@
     <div class="brand"><b data-t="brand">Team-Scanner</b><small data-t="brandSub">Foto rein, Team raus</small></div>
     <button type="button" data-tab="team" aria-current="page"><span class="ic" aria-hidden="true">📷</span><span data-t="navTeam">Team scannen</span></button>
     <button type="button" data-tab="account"><span class="ic" aria-hidden="true">🗂️</span><span data-t="navAcc">Meine Karten</span></button>
+    <button type="button" data-tab="app"><span class="ic" aria-hidden="true">📱</span><span data-t="navApp">App: Konto aus dem Spiel</span></button>
     <div class="nav-note" data-t="privacy">Alles passiert in deinem Browser. Dein Bild wird nicht hochgeladen.</div>
   </nav>
 
@@ -135,6 +136,52 @@
         </div>
       </section>
     </section>
+
+    <!-- ======================= App "Fly High Hub" (Download, 13.12.2026) ======================= -->
+    <section id="pg-app" class="page" hidden>
+      <header class="hero">
+        <h1 data-t="appH1">App „Fly High Hub“ für Android</h1>
+        <p data-t="appLead">Die App liest beim Einloggen dein ganzes Konto aus dem Spiel und trägt es im Hub ein: Spieler mit Stufe, Stern und Skills, legendäre Potentials, Memories, Coaches, Cheers, dazu Diamanten, SP-Tickets und deine SP-Pity für den Pull-Planer. Kein Abtippen, keine Screenshots.</p>
+      </header>
+      <div class="app-dl">
+        <a class="btn primary" id="appDl" href="/app/Fly-High-Hub.apk" download="Fly-High-Hub.apk" data-t="appDl">⬇ App herunterladen (APK, 0,1 MB)</a>
+        <span class="app-ver"><b>2.0.3</b> · Android 5+ · <span data-t="appVer">Handy oder Emulator (z. B. LDPlayer)</span></span>
+      </div>
+      <div class="msg app-note"><b data-t="appNoteT">Nur Global, nur lesend.</b> <span data-t="appNote">Die App funktioniert mit der Global-Fassung (Garena). Sie reicht jedes Paket unverändert an das Spiel weiter, schickt nichts zusätzlich an Garena und ändert nichts am Spiel. Inoffizielles Fan-Werkzeug, nicht von Garena oder den Entwicklern.</span></div>
+      <section class="how">
+        <h2 data-t="appStepsT">So geht es</h2>
+        <ol>
+          <li data-t="appS1">APK herunterladen und öffnen. Android fragt einmal, ob der Browser Apps installieren darf: erlauben. Auf dem LDPlayer die Datei einfach ins Fenster ziehen.</li>
+          <li data-t="appS2">App öffnen, oben „Spiel &amp; Konto“ wählen und „Konto jetzt lesen (Garena)“ tippen.</li>
+          <li data-t="appS3">Android fragt nach einer VPN-Verbindung: erlauben. Das VPN gilt nur für Haikyu Fly High und bleibt auf deinem Gerät.</li>
+          <li data-t="appS4">Das Spiel startet. Ganz normal einloggen. Ist das Spiel schon offen, vorher ganz schließen, sonst kommt kein neuer Login.</li>
+          <li data-t="appS5">Sobald „Konto gelesen“ erscheint, zurück in die App wechseln. Sie öffnet den CC-Simulator mit deinem Konto in „Mein Account“. Peak, Meine Karten und der Pull-Planer haben die Daten auch.</li>
+          <li data-t="appS6">Neuer Stand später: einfach wieder „Konto jetzt lesen“. Mit „Bei jedem Login mitlesen“ geht es auch nebenbei.</li>
+        </ol>
+      </section>
+      <section class="how">
+        <h2 data-t="appWhatT">Was im Hub ankommt</h2>
+        <ul>
+          <li data-t="appW1">CC-Simulator „Mein Account“ und Peak „Mein Konto“: je Charakter deine beste Karte (Stufe, Stern, Skills, Memory, angelegte Potentials), freie legendäre Potentials, Memories, Coaches, Cheers.</li>
+          <li data-t="appW2">„Meine Karten“: welche Karten du besitzt.</li>
+          <li data-t="appW3">Diamanten-Rechner und Pull-Planer: Diamanten, SP-Tickets und die Pity der SP-Banner (Züge seit dem letzten SP).</li>
+        </ul>
+        <p class="small" data-t="appPriv">Die Daten bleiben in deinem Browser bzw. in der App. Bist du im Hub mit Discord angemeldet, wird das Ergebnis mit deinem Hub-Konto abgeglichen, der Roh-Mitschnitt nicht.</p>
+      </section>
+      <section class="how">
+        <h2 data-t="appCapT">Matches für die Forschung mitschneiden</h2>
+        <p data-t="appCap">Willst du zeigen, was bei einem Skill, einer Auswechslung oder einem Libero-Wechsel wirklich passiert? In der App unter „Spiel &amp; Konto“ den Schalter „Matches mitschneiden“ einschalten (einmal zustimmen), verbinden und spielen. Kurz notieren, worauf man achten soll, dann „An Emder senden“. Gespeichert werden nur die Match-Pakete (Aufstellungen mit den Namen im Match, Ballwechsel, Skills, Wechsel, Ergebnis), keine Login- oder Kontodaten. Nur Emder kann die Mitschnitte sehen, sie helfen, den Simulator genau wie das Spiel rechnen zu lassen.</p>
+      </section>
+      <section class="how">
+        <h2 data-t="appFaqT">Gut zu wissen</h2>
+        <ul>
+          <li data-t="appF1">Japan-Fassung: noch nicht unterstützt.</li>
+          <li data-t="appF2">Kommt nichts an? Spiel ganz schließen, in der App „Konto jetzt lesen“ erneut tippen. Mit „Letzten Stand in den Hub übernehmen“ holst du den letzten gelesenen Stand noch einmal.</li>
+          <li data-t="appF3">Am PC ohne Handy: Screenshots im Team-Scanner oder die Scan-Datei des HFH-Bots unter CC-Simulator → Speichern &amp; Laden.</li>
+        </ul>
+        <p class="small"><span data-t="appSha">Prüfsumme (SHA-256):</span> <code>aeb240fe5548ef5d4b28dfc8ac658a0ed2119723bbfeadf7f650b4acb56c8d0a</code></p>
+      </section>
+    </section>
   </main>
 </div>
 
@@ -149,6 +196,6 @@
 </div>
 <script src="engine.js?v=2"></script>
 <script src="ocr.js?v=1"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

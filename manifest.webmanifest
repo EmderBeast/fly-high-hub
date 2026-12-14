@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Fly High Hub",
+  "short_name": "Fly High Hub",
+  "description": "Wiki, Club Contest simulator and Peak Challenge for Haikyu!! Fly High.",
+  "start_url": "/?app=1",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0b1c27",
+  "theme_color": "#0b1c27",
+  "categories": ["games", "entertainment", "utilities"],
+  "icons": [
+    { "src": "/img/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/app/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/img/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "CC Simulator", "short_name": "CC", "url": "/?app=1#cc/lineup", "icons": [{ "src": "/img/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Peak Challenge", "short_name": "Peak", "url": "/?app=1#peak/meta", "icons": [{ "src": "/img/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Team Builder", "short_name": "Teams", "url": "/?app=1#wiki/team-builder", "icons": [{ "src": "/img/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Team Scanner", "short_name": "Scan", "url": "/?app=1#scan/team", "icons": [{ "src": "/img/app/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

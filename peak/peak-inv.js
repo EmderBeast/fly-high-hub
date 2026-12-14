@@ -107,6 +107,24 @@ function loadInv() {
 }
 const INVD = loadInv();
 const save = () => store.set('inv', INVD);
+// Konto aus dem Spiel (13.12.2026): a capture of the login packets ({hfhcap: 1}, HFH app or PC relay) -> scan file
+// with ../scan/konto.js; the app leaves it in localStorage "hfh:konto:cap:peak" and this page takes it at the start.
+let kontoLib = null;
+function capToScan(cap) {
+  kontoLib = kontoLib || Promise.all([
+    root.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../scan/konto.js?v=2'; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js')); document.head.appendChild(s); }),
+    fetch('../scan/data/capmap.json?v=1').then(r => { if (!r.ok) throw new Error('capmap.json'); return r.json(); })
+  ]).then(([, map]) => map);
+  kontoLib.catch(() => { kontoLib = null; });
+  return kontoLib.then(map => root.HFHKonto.toScan(cap, map).scan);
+}
+setTimeout(async () => {
+  let cap = null; try { cap = JSON.parse(localStorage.getItem('hfh:konto:cap:peak') || 'null'); } catch (e) { /* none */ }
+  if (!cap) return;
+  try { localStorage.removeItem('hfh:konto:cap:peak'); } catch (e) { /* ignore */ }
+  try { IV.msg = tr('Scan geladen') + ': ' + scanImport(await capToScan(cap)); api.changed(); toast(tr('Scan geladen'), IV.msg); }
+  catch (e) { toast(tr('Das hat nicht geklappt: ' + e.message)); }
+}, 1500);
 const owns = id => INVD.own.includes(+id);
 const ownMem = id => INVD.mems[+id] || 0;
 // a character as the inventory knows him: level, skills, memory (only one you own and that fits his position)
@@ -717,7 +735,7 @@ function bind(root) {
   root.querySelector('#ivScan').addEventListener('click', () => sf.click());
   sf.addEventListener('change', async () => {
     const f = sf.files[0]; sf.value = ''; if (!f) return;
-    try { const o = JSON.parse(await f.text()); IV.msg = tr('Scan geladen') + ': ' + scanImport(o); api.changed(); }
+    try { let o = JSON.parse(await f.text()); if (o && o.hfhcap) o = await capToScan(o); IV.msg = tr('Scan geladen') + ': ' + scanImport(o); api.changed(); }
     catch (e) { IV.msg = tr('Das hat nicht geklappt: ' + e.message); }
     redraw('#ivScan');
   });

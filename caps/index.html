@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Match-Mitschnitte – Fly High Hub</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #0b1220; color: #e7ecf5; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { margin: 0 0 4px; font-size: 26px; } p { color: #a9b4c8; margin: 0 0 16px; }
+  a { color: #46e0dc; } table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #22304a; vertical-align: top; }
+  th { color: #8b97ad; font-weight: 600; font-size: 13px; }
+  td.n { white-space: nowrap; color: #a9b4c8; } td.note { width: 55%; }
+  button, .dl { background: #1a2740; color: #e7ecf5; border: 1px solid #2c3d5e; border-radius: 9px; padding: 6px 11px; cursor: pointer; font: inherit; text-decoration: none; white-space: nowrap; }
+  .dl { background: #46e0dc; color: #0b1d1d; border-color: #46e0dc; font-weight: 700; }
+  .msg { padding: 12px 14px; border-radius: 10px; background: #13213a; border: 1px solid #2c3d5e; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Match-Mitschnitte</h1>
+  <p>Von App-Nutzern hochgeladene Matches (nur Match-Pakete 0x03xx, keine Login- oder Kontodaten). Nur für Emder sichtbar. Die Datei hat dasselbe Format wie <code>captures/garena_relay/*.jsonl</code> am PC, erste Zeile = Notiz.</p>
+  <div id="out" class="msg">Lädt …</div>
+</main>
+<script>
+(async function () {
+  const out = document.getElementById('out');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const kb = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.round(n / 1e3) + ' KB';
+  async function load() {
+    let r;
+    try { r = await fetch('/api/cap/list', {credentials: 'same-origin'}); } catch (e) { out.textContent = 'Keine Verbindung.'; return; }
+    if (r.status === 403) { out.innerHTML = 'Nur für Emder. <a href="/api/acct/login?back=%23home">Mit Discord anmelden</a>, dann diese Seite neu laden.'; return; }
+    if (!r.ok) { out.textContent = 'Fehler ' + r.status; return; }
+    const list = await r.json();
+    if (!list.length) { out.textContent = 'Noch keine Mitschnitte.'; return; }
+    out.className = '';
+    out.innerHTML = '<table><thead><tr><th>#</th><th>Wann</th><th>Notiz</th><th>Matches</th><th>Größe</th><th></th></tr></thead><tbody>' +
+      list.map(c => `<tr><td class="n">${c.id}</td><td class="n">${new Date(c.t).toLocaleString('de-DE')}</td><td class="note">${esc(c.note) || '<i>ohne Notiz</i>'}<br><small style="color:#8b97ad">App ${esc(c.app)}</small></td><td class="n">${c.matches}</td><td class="n">${kb(c.size)}</td>` +
+      `<td class="n"><a class="dl" href="/api/cap/file?id=${c.id}">Laden</a> <button data-del="${c.id}">Löschen</button></td></tr>`).join('') + '</tbody></table>';
+  }
+  document.addEventListener('click', async e => {
+    const id = e.target.dataset && e.target.dataset.del; if (!id) return;
+    if (!confirm('Mitschnitt #' + id + ' löschen?')) return;
+    await fetch('/api/cap/delete', {method: 'POST', credentials: 'same-origin', headers: {'content-type': 'application/json'}, body: JSON.stringify({id: +id})});
+    load();
+  });
+  load();
+})();
+</script>
+</body>
+</html>
