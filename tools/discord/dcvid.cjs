@@ -29,16 +29,18 @@ const TITLE = (() => {
     for (const [c, id] of Object.entries(sp)) { const ch = Object.values(HFH_RAW.characters).find((x) => String(x.id) === c); if (!out[id]) out[id] = `${ch ? tc(ch.name.replace(/ \(.*$/, "")) + (/\((.+)\)/.test(ch.name) ? " (" + ch.name.match(/\((.+)\)/)[1] + ")" : "") : "SP " + c}: skills, teams and the math`; } }
   return out;
 })();
+const AUDIO = "st2:"; // Fassung der Discord-Dateien (Stereo-Ton); Änderung erzwingt Neubau aller Videos
 const EMBED = Math.floor(24 * 1024 * 1024); // Pages: höchstens 25 MiB je Datei
 // Eine einzige Datei fürs Discord-Vorschaufenster (og:video auf /v/<id>): -f.mp4, wenn klein genug, sonst neu kodiert
-function fullFile(id, src) {
-  if (src.mp4 && fs.statSync(src.mp4).size <= EMBED) return { u: rel(src.mp4), b: fs.statSync(src.mp4).size, w: 1920, h: 1080 };
-  const out = path.join(OUT, id, "full.mp4"), input = src.mp4 || path.join(VID, id, `${src.voice}.m3u8`), d = dur(input);
+function fullFile(id, src, master) {
+  const out = path.join(OUT, id, "full.mp4");
+  if (fs.statSync(master).size <= EMBED) { fs.copyFileSync(master, out); return { u: rel(out), b: fs.statSync(out).size, w: 1920, h: 1080 }; }
+  const input = src.mp4 || path.join(VID, id, `${src.voice}.m3u8`), d = dur(input);
   let kb = Math.floor((EMBED * 0.93 * 8) / d / 1000) - 48;
   for (let k = 0; k < 3; k++) {
     const [w, h, fps] = kb >= 380 ? [1280, 720, 30] : kb >= 160 ? [960, 540, 25] : [854, 480, 15];
     run("ffmpeg", ["-v", "error", "-y", "-i", input, "-vf", `scale=${w}:${h}:flags=lanczos,fps=${fps}`, "-c:v", "libx264", "-preset", "veryfast", "-tune", "stillimage",
-      "-b:v", kb + "k", "-maxrate", Math.round(kb * 1.6) + "k", "-bufsize", kb * 4 + "k", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "48k", "-ac", "1", "-movflags", "+faststart", out]);
+      "-b:v", kb + "k", "-maxrate", Math.round(kb * 1.6) + "k", "-bufsize", kb * 4 + "k", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "64k", "-ac", "2", "-ar", "48000", "-movflags", "+faststart", out]);
     const b = fs.statSync(out).size;
     if (b <= EMBED) return { u: rel(out), b, w, h };
     kb = Math.floor(kb * EMBED / b * 0.95);
@@ -116,15 +118,23 @@ const videos = {};
 for (const id of [...ids].sort()) {
   const src = source(id);
   if (!src) continue;
+  src.sig = AUDIO + src.sig;
   const o = old[id];
   if (o && o.sig === src.sig && o.full && [...o.parts, o.full].every((p) => fs.existsSync(path.join(HUB, p.u)))) { videos[id] = { ...o, t: TITLE[id] || o.t || id }; continue; }
+  // Ton für Discord: Stereo AAC-LC 48 kHz (die Seiten-Videos haben Mono-Ton; Discord-Apps spielten den teils stumm ab).
+  // Bild wird nur kopiert. Aus dieser Fassung entstehen die Teile und, wenn klein genug, die Vorschau-Datei.
+  const tmpM = fs.mkdtempSync(path.join(os.tmpdir(), "dcm-")), master = path.join(tmpM, "m.mp4");
+  run("ffmpeg", ["-v", "error", "-y", "-i", src.mp4 || path.join(VID, id, `${src.voice}.m3u8`), "-map", "0:v:0", "-map", "0:a:0", "-c:v", "copy",
+    "-c:a", "aac", "-ac", "2", "-ar", "48000", "-b:a", "128k", "-movflags", "+faststart", master]);
   let parts;
-  if (src.mp4 && fs.statSync(src.mp4).size <= LIMIT) {
-    const d = dur(src.mp4);
-    fs.rmSync(path.join(OUT, id), { recursive: true, force: true });
-    parts = [{ u: rel(src.mp4), b: fs.statSync(src.mp4).size, s: 0, e: Math.round(d) }];
-  } else parts = cutParts(id, src);
-  const full = fullFile(id, src);
+  if (fs.statSync(master).size <= LIMIT) {
+    const dir = path.join(OUT, id), out = path.join(dir, "1.mp4");
+    fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+    fs.copyFileSync(master, out);
+    parts = [{ u: rel(out), b: fs.statSync(out).size, s: 0, e: Math.round(dur(out)) }];
+  } else parts = cutParts(id, { mp4: master });
+  const full = parts.length === 1 ? { u: parts[0].u, b: parts[0].b, w: 1920, h: 1080 } : fullFile(id, src, master);
+  fs.rmSync(tmpM, { recursive: true, force: true });
   videos[id] = { t: TITLE[id] || id, voice: src.voice, sig: src.sig, d: parts[parts.length - 1].e, parts, full };
   console.log(`${id}: ${parts.length} Teil(e), ${(parts.reduce((a, p) => a + p.b, 0) / 1048576).toFixed(1)} MiB`);
 }
