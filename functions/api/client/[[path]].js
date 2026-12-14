@@ -1,0 +1,266 @@
+// Gemeinsamer Dienst für den HFH Client (Desktop-Programm, 14.12.2026).
+// Clients melden sich über das Hub-Konto (Discord) an und veröffentlichen ihre Kosmetik (Rahmen, Titel, Avatar,
+// Namensfarbe, Skins …) zu ihrer Spieler-ID. Andere Clients holen sich die Kosmetik der Spieler, die sie gerade
+// sehen (Rangliste, Freundesliste, Profil …), und zeigen sie bei sich an, dazu das Abzeichen "nutzt HFH Client".
+//
+// Läuft als Cloudflare Pages Function unter /api/client/… und nutzt dieselbe D1-Datenbank wie die Konten
+// (Binding ACCOUNTS_DB, Tabellen legt diese Datei selbst an). Die Anmeldung im Browser kommt aus /api/acct.
+// Ohne ACCOUNTS_DB meldet /api/client/status {on:false}; ohne Discord-Login geht nur das Abrufen (lookup).
+//
+// Anmelden des Desktop-Clients (wie bei Fernseh-Apps):
+//   POST /api/client/link/start                 → {code, secret, url, expires_in}   Client zeigt code + öffnet url
+//   POST /api/client/link/approve {code}         (Browser, angemeldet im Hub) verbindet den Code mit dem Konto
+//   POST /api/client/link/poll {code, secret}    → {status:"pending"} | {status:"ok", token, user}
+// Mit Token (Header  Authorization: Bearer <token>):
+//   GET    /api/client/me                        → {user, profiles:[…]}
+//   PUT    /api/client/profile {region, game_uid, name, cos}   eigene Kosmetik veröffentlichen
+//   DELETE /api/client/profile?region=gl&game_uid=123
+//   POST   /api/client/logout                    Token ungültig machen
+// Öffentlich:
+//   GET  /api/client/status                      → {on, login}
+//   POST /api/client/lookup {region, uids:[…]}   → {profiles:{uid:{name, cos, seen}}}   (höchstens 200 IDs)
+// Im Hub (Cookie):
+//   GET  /api/client/devices                     → verbundene Clients
+//   POST /api/client/devices/revoke {id}
+
+const COOKIE = "hfh_s";
+const LINK_TTL = 10 * 60e3, TOKEN_DAYS = 365, MAX_COS = 4096, MAX_LOOKUP = 200, MAX_PROFILES = 6;
+const REGIONS = new Set(["gl", "jp", "pgl", "pjp"]); // Garena Global, Garena JP, Private Server Global/JP
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS client_links (code TEXT PRIMARY KEY, sh TEXT NOT NULL, uid TEXT, created INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS client_tokens (id INTEGER PRIMARY KEY AUTOINCREMENT, th TEXT UNIQUE NOT NULL, uid TEXT NOT NULL, created INTEGER, seen INTEGER, label TEXT)`,
+  `CREATE INDEX IF NOT EXISTS client_tokens_uid ON client_tokens(uid)`,
+  `CREATE TABLE IF NOT EXISTS client_profiles (region TEXT NOT NULL, game_uid TEXT NOT NULL, uid TEXT NOT NULL, name TEXT, cos TEXT, updated INTEGER, seen INTEGER, PRIMARY KEY (region, game_uid))`,
+  `CREATE INDEX IF NOT EXISTS client_profiles_uid ON client_profiles(uid)`
+];
+let schemaOk = null;
+function ensureSchema(db) {
+  if (!schemaOk) schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; });
+  return schemaOk;
+}
+
+const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
+  status, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, headers)
+});
+const err = (msg, status = 400) => json({ error: msg }, status);
+const loginOn = env => !!(env.ACCOUNTS_DB && env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET && env.ACCT_OFF !== "1");
+
+function cookies(req) {
+  const out = {};
+  (req.headers.get("cookie") || "").split(/;\s*/).forEach(p => { const i = p.indexOf("="); if (i > 0) out[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); });
+  return out;
+}
+function randomToken(n = 32) {
+  const b = crypto.getRandomValues(new Uint8Array(n));
+  return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+async function sha256(s) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+// Kurzer Code zum Abtippen: ohne leicht verwechselbare Zeichen (0/O, 1/I/L)
+function linkCode() {
+  const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", b = crypto.getRandomValues(new Uint8Array(8));
+  const s = [...b].map(x => A[x % A.length]).join("");
+  return s.slice(0, 4) + "-" + s.slice(4);
+}
+async function readJson(req, max) {
+  const len = +(req.headers.get("content-length") || 0);
+  if (len > max) throw new Error("too_big");
+  const t = await req.text();
+  if (t.length > max) throw new Error("too_big");
+  return JSON.parse(t || "{}");
+}
+const sameOrigin = (req, url) => req.headers.get("origin") === url.origin;
+
+// Hub-Sitzung (Cookie aus /api/acct)
+async function cookieUser(req, env) {
+  const tok = cookies(req)[COOKIE]; if (!tok || tok.length > 100) return null;
+  const row = await env.ACCOUNTS_DB.prepare(
+    `SELECT u.id, u.name, u.avatar, s.expires FROM sessions s JOIN users u ON u.id = s.uid WHERE s.th = ?`
+  ).bind(await sha256(tok)).first();
+  return row && row.expires >= Date.now() ? row : null;
+}
+// Desktop-Client (Bearer-Token)
+async function tokenUser(req, env) {
+  const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || "");
+  if (!m) return null;
+  const th = await sha256(m[1]), db = env.ACCOUNTS_DB;
+  const row = await db.prepare(
+    `SELECT t.id AS tid, t.seen, u.id, u.name, u.avatar FROM client_tokens t JOIN users u ON u.id = t.uid WHERE t.th = ?`
+  ).bind(th).first();
+  if (!row) return null;
+  const now = Date.now();
+  if (now - (row.seen || 0) > TOKEN_DAYS * 864e5) { await db.prepare(`DELETE FROM client_tokens WHERE id = ?`).bind(row.tid).run(); return null; }
+  if (now - (row.seen || 0) > 36e5) await db.prepare(`UPDATE client_tokens SET seen = ? WHERE id = ?`).bind(now, row.tid).run();
+  return row;
+}
+const publicUser = u => ({ id: u.id, name: u.name, avatar: u.avatar });
+
+// Kosmetik prüfen: flaches Objekt, kurze Schlüssel, einfache Werte, eine Ebene Unterobjekte (z. B. skins je Charakter)
+function cleanValue(v) {
+  if (typeof v === "boolean") return v;
+  if (typeof v === "number") return Number.isFinite(v) ? v : undefined;
+  if (typeof v === "string") return v.length <= 200 ? v : undefined;
+  return undefined;
+}
+function cleanCos(cos) {
+  if (!cos || typeof cos !== "object" || Array.isArray(cos)) return null;
+  const out = {};
+  for (const k of Object.keys(cos).slice(0, 40)) {
+    if (!/^[a-z][a-z0-9_]{0,23}$/.test(k)) return null;
+    const v = cos[k];
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      const sub = {};
+      for (const sk of Object.keys(v).slice(0, 64)) {
+        if (!/^[\w-]{1,24}$/.test(sk)) return null;
+        const sv = cleanValue(v[sk]); if (sv === undefined) return null;
+        sub[sk] = sv;
+      }
+      out[k] = sub;
+    } else {
+      const cv = cleanValue(v); if (cv === undefined) return null;
+      out[k] = cv;
+    }
+  }
+  if (out.name_color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(String(out.name_color))) return null;
+  const txt = JSON.stringify(out);
+  return txt.length <= MAX_COS ? txt : null;
+}
+const validUid = u => typeof u === "string" && /^\d{1,20}$/.test(u);
+
+// ---------- Anmelden des Clients ----------
+async function linkStart(env, url) {
+  const db = env.ACCOUNTS_DB, now = Date.now();
+  await db.prepare(`DELETE FROM client_links WHERE created < ?`).bind(now - LINK_TTL).run();
+  for (let i = 0; i < 5; i++) {
+    const code = linkCode(), secret = randomToken(24);
+    const r = await db.prepare(`INSERT OR IGNORE INTO client_links (code, sh, uid, created) VALUES (?, ?, NULL, ?)`).bind(code, await sha256(secret), now).run();
+    if (r.meta && r.meta.changes === 0) continue;
+    return json({ code, secret, url: url.origin + "/client/link/?code=" + code, expires_in: LINK_TTL / 1000 });
+  }
+  return err("busy", 503);
+}
+async function linkApprove(req, env, user) {
+  let body; try { body = await readJson(req, 500); } catch (e) { return err("bad_json"); }
+  const code = String(body.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (code.length !== 8) return err("bad_code");
+  const full = code.slice(0, 4) + "-" + code.slice(4);
+  const r = await env.ACCOUNTS_DB.prepare(`UPDATE client_links SET uid = ? WHERE code = ? AND uid IS NULL AND created >= ?`)
+    .bind(user.id, full, Date.now() - LINK_TTL).run();
+  if (!r.meta || r.meta.changes !== 1) return err("expired", 404);
+  return json({ ok: true });
+}
+async function linkPoll(req, env) {
+  let body; try { body = await readJson(req, 500); } catch (e) { return err("bad_json"); }
+  const code = String(body.code || ""), secret = String(body.secret || "");
+  if (!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code) || secret.length < 20 || secret.length > 60) return err("bad_code");
+  const db = env.ACCOUNTS_DB;
+  const row = await db.prepare(`SELECT sh, uid, created FROM client_links WHERE code = ?`).bind(code).first();
+  if (!row || row.sh !== await sha256(secret) || row.created < Date.now() - LINK_TTL) return err("expired", 404);
+  if (!row.uid) return json({ status: "pending" });
+  const tok = randomToken(32), now = Date.now();
+  const label = String(body.label || "HFH Client").slice(0, 60);
+  await db.batch([
+    db.prepare(`INSERT INTO client_tokens (th, uid, created, seen, label) VALUES (?, ?, ?, ?, ?)`).bind(await sha256(tok), row.uid, now, now, label),
+    db.prepare(`DELETE FROM client_links WHERE code = ?`).bind(code)
+  ]);
+  const u = await db.prepare(`SELECT id, name, avatar FROM users WHERE id = ?`).bind(row.uid).first();
+  return json({ status: "ok", token: tok, user: publicUser(u) });
+}
+
+// ---------- Kosmetik ----------
+async function me(env, user) {
+  const rs = await env.ACCOUNTS_DB.prepare(`SELECT region, game_uid, name, cos, updated FROM client_profiles WHERE uid = ? ORDER BY updated DESC`).bind(user.id).all();
+  return json({ user: publicUser(user), profiles: (rs.results || []).map(r => ({ region: r.region, game_uid: r.game_uid, name: r.name, cos: JSON.parse(r.cos || "{}"), updated: r.updated })) });
+}
+async function putProfile(req, env, user) {
+  let body; try { body = await readJson(req, MAX_COS + 2000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
+  const region = String(body.region || ""), game_uid = String(body.game_uid ?? "");
+  if (!REGIONS.has(region)) return err("bad_region");
+  if (!validUid(game_uid)) return err("bad_game_uid");
+  const cos = cleanCos(body.cos); if (cos === null) return err("bad_cos");
+  const name = String(body.name || "").slice(0, 40);
+  const db = env.ACCOUNTS_DB, now = Date.now();
+  const cur = await db.prepare(`SELECT uid FROM client_profiles WHERE region = ? AND game_uid = ?`).bind(region, game_uid).first();
+  // Eine Spieler-ID gehört dem Hub-Konto, das sie zuerst eingetragen hat (gegen Verkleiden als fremder Spieler)
+  if (cur && cur.uid !== user.id) return err("taken", 409);
+  if (!cur) {
+    const n = await db.prepare(`SELECT COUNT(*) AS n FROM client_profiles WHERE uid = ?`).bind(user.id).first();
+    if (n && n.n >= MAX_PROFILES) return err("too_many_profiles", 409);
+  }
+  await db.prepare(`INSERT INTO client_profiles (region, game_uid, uid, name, cos, updated, seen) VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(region, game_uid) DO UPDATE SET name = excluded.name, cos = excluded.cos, updated = excluded.updated, seen = excluded.seen`)
+    .bind(region, game_uid, user.id, name, cos, now, now).run();
+  return json({ ok: true, updated: now });
+}
+async function delProfile(env, user, url) {
+  const region = url.searchParams.get("region") || "", game_uid = url.searchParams.get("game_uid") || "";
+  if (!REGIONS.has(region) || !validUid(game_uid)) return err("bad_profile");
+  await env.ACCOUNTS_DB.prepare(`DELETE FROM client_profiles WHERE region = ? AND game_uid = ? AND uid = ?`).bind(region, game_uid, user.id).run();
+  return json({ ok: true });
+}
+async function lookup(req, env) {
+  let body; try { body = await readJson(req, 10000); } catch (e) { return err("bad_json"); }
+  const region = String(body.region || "");
+  if (!REGIONS.has(region)) return err("bad_region");
+  const uids = [...new Set((Array.isArray(body.uids) ? body.uids : []).map(String))].filter(validUid).slice(0, MAX_LOOKUP);
+  const profiles = {};
+  // D1: höchstens 100 Parameter je Abfrage
+  for (let i = 0; i < uids.length; i += 90) {
+    const part = uids.slice(i, i + 90);
+    const rs = await env.ACCOUNTS_DB.prepare(`SELECT game_uid, name, cos, seen FROM client_profiles WHERE region = ? AND game_uid IN (${part.map(() => "?").join(",")})`)
+      .bind(region, ...part).all();
+    (rs.results || []).forEach(r => { profiles[r.game_uid] = { name: r.name, cos: JSON.parse(r.cos || "{}"), seen: r.seen, client: true }; });
+  }
+  return json({ region, profiles }, 200, { "cache-control": "public, max-age=30" });
+}
+
+// ---------- Verbundene Clients im Hub ----------
+async function devices(env, user) {
+  const rs = await env.ACCOUNTS_DB.prepare(`SELECT id, created, seen, label FROM client_tokens WHERE uid = ? ORDER BY seen DESC`).bind(user.id).all();
+  return json({ devices: rs.results || [] });
+}
+async function revoke(req, env, user) {
+  let body; try { body = await readJson(req, 200); } catch (e) { return err("bad_json"); }
+  await env.ACCOUNTS_DB.prepare(`DELETE FROM client_tokens WHERE id = ? AND uid = ?`).bind(Math.floor(+body.id || 0), user.id).run();
+  return json({ ok: true });
+}
+
+export async function onRequest(ctx) {
+  const { request: req, env } = ctx, url = new URL(req.url);
+  const path = url.pathname.replace(/^\/api\/client\/?/, "").replace(/\/+$/, "");
+  const m = req.method;
+  if (!env.ACCOUNTS_DB) return path === "status" ? json({ on: false, login: false }) : err("off", 503);
+  try {
+    await ensureSchema(env.ACCOUNTS_DB);
+    if (path === "status" && m === "GET") return json({ on: true, login: loginOn(env) });
+    if (path === "lookup" && m === "POST") return lookup(req, env);
+    if (!loginOn(env)) return err("login_off", 503);
+
+    // Vom Desktop-Client (kein Browser → kein Origin-Schutz nötig, dafür Geheimnis bzw. Token)
+    if (path === "link/start" && m === "POST") return linkStart(env, url);
+    if (path === "link/poll" && m === "POST") return linkPoll(req, env);
+    if (path === "me" || path === "profile" || path === "logout") {
+      const user = await tokenUser(req, env);
+      if (!user) return err("token", 401);
+      if (path === "me" && m === "GET") return me(env, user);
+      if (path === "profile" && m === "PUT") return putProfile(req, env, user);
+      if (path === "profile" && m === "DELETE") return delProfile(env, user, url);
+      if (path === "logout" && m === "POST") { await env.ACCOUNTS_DB.prepare(`DELETE FROM client_tokens WHERE id = ?`).bind(user.tid).run(); return json({ ok: true }); }
+      return err("not_found", 404);
+    }
+
+    // Aus dem Hub im Browser (Cookie, nur von dieser Seite)
+    if (m !== "GET" && !sameOrigin(req, url)) return err("origin", 403);
+    const user = await cookieUser(req, env);
+    if (!user) return err("login", 401);
+    if (path === "link/approve" && m === "POST") return linkApprove(req, env, user);
+    if (path === "devices" && m === "GET") return devices(env, user);
+    if (path === "devices/revoke" && m === "POST") return revoke(req, env, user);
+    return err("not_found", 404);
+  } catch (e) {
+    return err("server", 500);
+  }
+}
