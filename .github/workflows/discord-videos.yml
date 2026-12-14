@@ -27,4 +27,18 @@ jobs:
           git add -A wiki/vid/dc discord/videos.json
           if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -m "Discord-Fassungen der Videos neu gebaut"
-          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1
+          # Kam inzwischen ein anderer Commit (z. B. videos.json aus einem anderen PR), nicht rebasen (Konflikt),
+          # sondern auf den neuen Stand gehen, fertige Teile behalten und dcvid noch einmal laufen lassen.
+          for i in 1 2 3 4 5; do
+            git push && exit 0
+            mkdir -p /tmp/dc && cp -a wiki/vid/dc/. /tmp/dc/ && cp discord/videos.json /tmp/dc-videos.json
+            git fetch -q origin main && git reset -q --hard origin/main
+            mkdir -p wiki/vid/dc && cp -an /tmp/dc/. wiki/vid/dc/
+            # schon gebaute Einträge übernehmen (dcvid prüft Signatur + Dateien und baut nur, was fehlt)
+            node -e 'const fs=require("fs"),f="discord/videos.json",a=JSON.parse(fs.readFileSync("/tmp/dc-videos.json")),b=fs.existsSync(f)?JSON.parse(fs.readFileSync(f)):{videos:{}};for(const k in a.videos)if(!b.videos[k])b.videos[k]=a.videos[k];fs.writeFileSync(f,JSON.stringify(b))'
+            node tools/discord/dcvid.cjs
+            git add -A wiki/vid/dc discord/videos.json
+            if git diff --cached --quiet; then echo "nichts mehr zu tun"; exit 0; fi
+            git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -q -m "Discord-Fassungen der Videos neu gebaut"
+            sleep 5
+          done; exit 1
