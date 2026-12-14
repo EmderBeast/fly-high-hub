@@ -5901,6 +5901,92 @@
      "t": "Send us your team!"
     }
    ]
+  },
+  "viewer-2-2026-12-14": {
+   "t": "Rating your teams #2 – planning your subs",
+   "voice": "f",
+   "sig": "st2:f:19995615",
+   "d": 303,
+   "parts": [
+    {
+     "u": "wiki/vid/dc/viewer-2-2026-12-14/1.mp4",
+     "b": 6675222,
+     "s": 0,
+     "e": 114
+    },
+    {
+     "u": "wiki/vid/dc/viewer-2-2026-12-14/2.mp4",
+     "b": 6571351,
+     "s": 114,
+     "e": 210
+    },
+    {
+     "u": "wiki/vid/dc/viewer-2-2026-12-14/3.mp4",
+     "b": 5458619,
+     "s": 210,
+     "e": 303
+    }
+   ],
+   "full": {
+    "u": "wiki/vid/dc/viewer-2-2026-12-14/full.mp4",
+    "b": 18645193,
+    "w": 1920,
+    "h": 1080
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Rating your teams #2"
+    },
+    {
+     "s": 24,
+     "t": "The team"
+    },
+    {
+     "s": 45,
+     "t": "The problem · too many spikers"
+    },
+    {
+     "s": 66,
+     "t": "The fix · 3 subs after rally 1"
+    },
+    {
+     "s": 88,
+     "t": "Oikawa · spot 4 is diagonal"
+    },
+    {
+     "s": 105,
+     "t": "Aone · one rally, then out"
+    },
+    {
+     "s": 127,
+     "t": "Lev and Sugawara"
+    },
+    {
+     "s": 152,
+     "t": "Keep · Hirugami"
+    },
+    {
+     "s": 173,
+     "t": "Your questions · Kuroo and Lev both?"
+    },
+    {
+     "s": 200,
+     "t": "Your questions · Sugawara only on the bench?"
+    },
+    {
+     "s": 226,
+     "t": "Your questions · stamina and Lev for Sugawara"
+    },
+    {
+     "s": 252,
+     "t": "Your questions · Futakuchi + Aone combo"
+    },
+    {
+     "s": 282,
+     "t": "Send us your team!"
+    }
+   ]
   }
  }
 }
