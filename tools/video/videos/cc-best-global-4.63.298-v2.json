@@ -1,0 +1,629 @@
+{
+ "id": "cc-best-global-4.63.298-v2",
+ "title": "Best CC teams Global",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "Club Contest on Global. These are the best teams our simulator found against each boss specialty. And for every key player, you'll see what the next best option would cost.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Best CC teams",
+      "Global"
+     ],
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Simulator 4.63.298",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "With the math",
+     "text": "Why the alternatives are worse",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "How we calculated it: every team played four hundred matches. For each spot, we tried every other character, and the best eight were checked again with two hundred matches against the same team. We also switched off each skill once to see what it is worth.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The math"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Step 1",
+     "text": "400 matches per team → average score",
+     "atF": 0.12
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Step 2",
+     "text": "Every character on each spot · best 8 re-checked with 200 matches",
+     "color": "p",
+     "atF": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 510,
+     "head": "Step 3",
+     "text": "Each skill switched off → what the team loses (300 matches)",
+     "color": "b",
+     "atF": 0.75
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 680,
+     "text": "Same seeds for every test",
+     "atF": 0.9
+    }
+   ]
+  },
+  {
+   "say": "Against Power: 375 million on average. Hoshiumi from Winter Sports is the key player with 87 percent of the points. The best replacement, Ginjima from Cleanup, costs the team 58 percent, mainly because Resonance 4 is missing. Next is Hirugami from Winter Sports: swapping in Tsukishima from Fireworks Festival loses 49 percent, without Stressful Block.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Power"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "BOSS · POWER",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5104,
+       "name": "FUTAKUCHI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5103,
+       "name": "AONE",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 1508,
+       "name": "ONAGAWA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 160,
+     "text": "375 M points",
+     "atF": 0.05397727272727273
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 290,
+     "head": "Key player",
+     "text": "Hoshiumi WS · 87 % of points",
+     "color": "g",
+     "atF": 0.1903409090909091
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 410,
+     "head": "Best replacement",
+     "text": "Ginjima Cleanup · −58 %",
+     "color": "r",
+     "atF": 0.32954545454545453
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 530,
+     "head": "Missing then",
+     "text": "Resonance 4 · −50 %",
+     "color": "p",
+     "atF": 0.53125
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 650,
+     "head": "2nd key · Hirugami WS",
+     "text": "Tsukishima FF instead · −49 %",
+     "color": "r",
+     "atF": 0.6420454545454546
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 860,
+     "head": "Libero · subs",
+     "text": "Sakunami · Kozume, Kuroo, Oikawa, Haiba",
+     "color": "b",
+     "at": 1
+    }
+   ]
+  },
+  {
+   "say": "Against Receive: 354 million on average. Hoshiumi from Winter Sports again scores 87 percent of the points. The big difference here is Oikawa from School Festival. The best replacement, Atsumu from Winter Break, costs the team 17 percent, mainly because Resonance 4 is missing. Next is Kozume from Term-End: swapping in Atsumu from Winter Break loses 13 percent, without Team Core.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Receive"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "BOSS · RECEIVE",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5401,
+       "name": "KUNIMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5103,
+       "name": "AONE",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5104,
+       "name": "FUTAKUCHI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5502,
+       "name": "IWAIZUMI",
+       "hl": false
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 160,
+     "text": "354 M points",
+     "atF": 0.05511811023622047
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 290,
+     "head": "Key here",
+     "text": "Oikawa ScF",
+     "color": "g",
+     "atF": 0
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 410,
+     "head": "Best replacement",
+     "text": "Atsumu WB · −17 %",
+     "color": "r",
+     "atF": 0.4304461942257218
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 530,
+     "head": "Missing then",
+     "text": "Resonance 4 · −17 %",
+     "color": "p",
+     "atF": 0.6272965879265092
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 650,
+     "head": "2nd key · Kozume TE",
+     "text": "Atsumu WB instead · −13 %",
+     "color": "r",
+     "atF": 0.7296587926509186
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 860,
+     "head": "Libero · subs",
+     "text": "Watari · Haiba, Oikawa, Kozume, Koganegawa",
+     "color": "b",
+     "at": 1
+    }
+   ]
+  },
+  {
+   "say": "Against Block: 349 million on average. Hoshiumi from Winter Sports again scores 85 percent of the points. The big difference here is Haiba from Term-End. The best replacement, Kuroo from Fireworks Festival, costs the team 15 percent, mainly because Resonance 4 is missing. Next is Kunimi from Sports Festival: swapping in Sawamura loses 13 percent, without Resonance 2.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Block"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "BOSS · BLOCK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5603,
+       "name": "OSAMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5103,
+       "name": "AONE",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5602,
+       "name": "ATSUMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 160,
+     "text": "349 M points",
+     "atF": 0.051490514905149054
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 290,
+     "head": "Key here",
+     "text": "Haiba TE",
+     "color": "g",
+     "atF": 0
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 410,
+     "head": "Best replacement",
+     "text": "Kuroo FF · −15 %",
+     "color": "r",
+     "atF": 0.4173441734417344
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 530,
+     "head": "Missing then",
+     "text": "Resonance 4 · −14 %",
+     "color": "p",
+     "atF": 0.6341463414634146
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 650,
+     "head": "2nd key · Kunimi SpF",
+     "text": "Sawamura instead · −13 %",
+     "color": "r",
+     "atF": 0.7398373983739838
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 860,
+     "head": "Libero · subs",
+     "text": "Nishinoya · Haiba, Oikawa, Kozume, Koganegawa",
+     "color": "b",
+     "at": 1
+    }
+   ]
+  },
+  {
+   "say": "Against Quick: 317 million on average. Hoshiumi from Winter Sports again scores 86 percent of the points. The big difference here is Aone from After-School. The best replacement, Obara, costs the team 9 percent, mainly because Forged Block is missing. Next is Sugawara from After-School: swapping in Kita loses 2 percent, without Resonance 4.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Quick"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "BOSS · QUICK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5504,
+       "name": "GINJIMA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5103,
+       "name": "AONE",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 1508,
+       "name": "ONAGAWA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 1101,
+       "name": "SAWAMURA",
+       "hl": false
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 160,
+     "text": "317 M points",
+     "atF": 0.05555555555555555
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 290,
+     "head": "Key here",
+     "text": "Aone AS",
+     "color": "g",
+     "atF": 0
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 410,
+     "head": "Best replacement",
+     "text": "Obara · −9 %",
+     "color": "r",
+     "atF": 0.4590643274853801
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 530,
+     "head": "Missing then",
+     "text": "Forged Block · −14 %",
+     "color": "p",
+     "atF": 0.6198830409356725
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 650,
+     "head": "2nd key · Sugawara AS",
+     "text": "Kita instead · −2 %",
+     "color": "r",
+     "atF": 0.7368421052631579
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 860,
+     "head": "Libero · subs",
+     "text": "Nishinoya · Kozume, Haiba, Oikawa, Koganegawa",
+     "color": "b",
+     "at": 1
+    }
+   ]
+  },
+  {
+   "say": "The core in all four teams: Hoshiumi from Winter Sports, Hirugami from Winter Sports, Aone from After-School. Build these first.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The core"
+    },
+    {
+     "kind": "card",
+     "x": 150,
+     "y": 240,
+     "id": 5701,
+     "name": "HOSHIUMI",
+     "sub": "SP · WINTER SPORTS · WS",
+     "at": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 620,
+     "y": 240,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WINTER SPORTS · MB",
+     "at": 1.5
+    },
+    {
+     "kind": "card",
+     "x": 1090,
+     "y": 240,
+     "id": 5103,
+     "name": "AONE",
+     "sub": "SP · AFTER-SCHOOL · MB",
+     "at": 2.6999999999999997
+    },
+    {
+     "kind": "stamp",
+     "x": 1450,
+     "y": 150,
+     "text": "In all 4 teams",
+     "at": 2.5
+    }
+   ]
+  },
+  {
+   "say": "Full lineups with potentials, memories and every alternative are in the Club Contest simulator on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Full lineups",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/cc/best-team",
+     "white": true,
+     "at": 1.6
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Simulator averages · real matches vary",
+     "color": "r",
+     "at": 3,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}
