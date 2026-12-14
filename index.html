@@ -17,6 +17,8 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b1c27">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Fly High Hub">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="hub/theme.css">
 <link rel="stylesheet" href="hub/shell.css">
@@ -38,7 +40,7 @@
 <aside id="side" aria-label="Menü"></aside>
 <div id="prefs"></div>
 <div id="shade"></div>
-<main id="main"><div id="load"><div><i></i><span id="loadTxt"></span></div></div><section id="area" aria-live="polite"></section></main>
+<main id="main"><div id="load"><div class="sk" aria-hidden="true"><b class="sk-h"></b><b class="sk-l"></b><span class="sk-row"><b></b><b></b><b></b><b></b></span><b class="sk-big"></b></div><div class="sk-txt"><i></i><span id="loadTxt"></span></div></div><section id="area" aria-live="polite"></section></main>
 <nav id="bottom" aria-label="Bereiche"></nav>
 <script>
 // Adressen bleiben wie bisher "#<app>/<seite>" (wiki, cc, peak): Bot, Discord-Links, Teilen-Seiten und guide.js hängen daran.
@@ -49,7 +51,7 @@ const PAGES = {
   wiki: ["home","team-builder","videos","cc-videos","peak-videos","players","memories","coaches","schools","bonds","banners","release-plan","codes","events","club-contest","formula","sources","tier-list","diamond-calculator","gacha-calculator","exercising-questions","exercising-bot","exercising-cards"],
   cc:   ["lineup","inventory","ai-coach","potential-guide","potential-calculator","tierlist","best-team","rules","save","new"],
   peak: ["meta","lineup","inventory","improve","ai-coach","tierlist","potentials","hfh-bot","rules"],
-  scan: ["team","account"]
+  scan: ["team","account","app"]
 };
 // Alte deutsche Adressen (bis 10.12.2026) leiten auf die englischen weiter, damit Links aus Bot und Discord weiter gehen
 const OLD = {
@@ -60,6 +62,7 @@ const OLD = {
 </script>
 <script src="hub/account.js"></script>
 <script src="hub/shell.js"></script>
+<script src="hub/pwa.js"></script>
 <script src="chat/chat.js" defer></script>
 <script src="guide/guide.js" defer></script>
 <script src="search/search.js" defer></script>

@@ -40,3 +40,12 @@ html[data-hub-theme="plain"]:not([data-hub-app="shell"]) body { background: line
 html[data-hub-theme="light"]:not([data-hub-app="shell"]) { filter: invert(1) hue-rotate(180deg); background: #07141c; }
 html[data-hub-theme="light"]:not([data-hub-app="shell"]) body { background: #0b1c27 !important; }
 html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(img, video, canvas, picture, iframe, [style*="background-image"], [style*="url("]) { filter: invert(1) hue-rotate(180deg); }
+
+/* ---------- Design-Feinschliff (13.12.2026): Wiki-Startseite hat EINE klare Hauptaktion ----------
+   Tipp „Focal point“ aus „How to Make AI-Generated UI Look Expensive (7 Fixes)“: der wichtigste Knopf ist der kräftigste,
+   der zweite behält den ruhigeren Spiel-Knopf. Vorher waren „Suchen“ und „Zufälliger Artikel“ gleich grau. */
+html[data-hub-app="wiki"] .wk-hero .wk-hero-b .btn:not(.ghost) { border-image: none; border: 1px solid transparent; border-radius: 9px; padding: 9px 16px;
+  background: var(--accent); color: #05212a; font-weight: 800; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px rgba(0,0,0,.35);
+  transition: transform .15s ease-out, filter .15s ease-out; }
+html[data-hub-app="wiki"] .wk-hero .wk-hero-b .btn:not(.ghost):hover { transform: translateY(-1px); filter: brightness(1.06); }
+@media (prefers-reduced-motion: reduce) { html[data-hub-app="wiki"] .wk-hero .wk-hero-b .btn:hover { transform: none !important; } }

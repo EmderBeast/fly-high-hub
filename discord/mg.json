@@ -1,5 +1,5 @@
 {
- "made": "2026-12-13T10:20:52.044Z",
+ "made": "2026-12-13T22:29:49.579Z",
  "posts": [
   {
    "key": "mg-res-2026-12-09",
@@ -150,7 +150,7 @@
      "title": "🏐 Match Guess Sun 13 Dec: Date Kogyo vs Inarizaki",
      "url": "https://fly-high-hub.pages.dev/wiki/events/",
      "color": 9133302,
-     "description": "**Hub prediction:** Inarizaki wins **77 %** of the simulated matches (Date Kogyo 23 % · Inarizaki 77 %).\n**Player support (in game):** Date Kogyo 12.23 % · Inarizaki 87.77 %\n**Guess closes:** <t:1797192000:t> (<t:1797192000:R>)\n\n**Why:**\n• **Quick counters Block:** Inarizaki gets the specialty bonus in every rally (+20 % in the simulator). Its buff only works when it counters, so today it is active in the 1.5× tier.\n• **Card power:** Inarizaki plays 2 UR cards (Atsumu Miya, Osamu Miya), Date Kogyo none.\n• **Mood:** Date Kogyo 2 good / 0 bad, Inarizaki 0 good / 2 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %. That helps Date Kogyo, but not enough to flip it.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/wiki/events/",
+     "description": "**Hub prediction:** Inarizaki wins **77 %** of the simulated matches (Date Kogyo 23 % · Inarizaki 77 %).\n**Player support (in game):** Date Kogyo 12.07 % · Inarizaki 87.93 %\n**Guess closes:** <t:1797192000:t> (<t:1797192000:R>)\n\n**Why:**\n• **Quick counters Block:** Inarizaki gets the specialty bonus in every rally (+20 % in the simulator). Its buff only works when it counters, so today it is active in the 1.5× tier.\n• **Card power:** Inarizaki plays 2 UR cards (Atsumu Miya, Osamu Miya), Date Kogyo none.\n• **Mood:** Date Kogyo 2 good / 0 bad, Inarizaki 0 good / 2 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %. That helps Date Kogyo, but not enough to flip it.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/wiki/events/",
      "fields": [
       {
        "name": "Date Kogyo · Block",
@@ -163,6 +163,21 @@
        "inline": true
       }
      ],
+     "footer": {
+      "text": "Fly High Hub · Match Guess round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-res-2026-12-13",
+   "date": "2026-12-13",
+   "embeds": [
+    {
+     "title": "🏁 Match Guess result Sun 13 Dec: Date Kogyo 4 : 5 Inarizaki",
+     "url": "https://fly-high-hub.pages.dev/wiki/events/",
+     "color": 2278750,
+     "description": "**Inarizaki** won.\nHub prediction was Inarizaki 77 % → ✅ the favourite won.\n\nAll results: https://fly-high-hub.pages.dev/wiki/events/",
      "footer": {
       "text": "Fly High Hub · Match Guess round 6"
      }

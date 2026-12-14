@@ -1,0 +1,206 @@
+// Konto aus dem Spiel-Mitschnitt (13.12.2026, Emders Wunsch): die Login-Pakete des echten Spiels -> Scan-Datei des HFH-Bots.
+//
+// Beim Login schickt Garena das ganze Konto in einzelnen Paketen (entschlüsselt, entpackt, Protobuf):
+//   0x0901 PlayerCardPackS2C   alle Spielerkarten (conf_id = Charakter-ID des Hubs, level, star, skills, specialtys, recalling)
+//   0x1801 PlayerSpecialtyInfoS2C  alle Potentials (conf_id -> Set + Platz + Seltenheit, level, main_attr, vice_attrs, player_inst_id)
+//   0x3C01 RecallingInfoS2C    alle Memories (conf_id -> Skill-ID wie im Hub, stage = Stufe 1-5, level, player_inst_id)
+//   0x5501 CoachInfoS2C        Coaches (conf_id -> Name + Seltenheit, level, job_buffs = Positional Advantages)
+//   0x2501 PlayerSupportInfoS2C  Cheers (star_id = Cheer * 100 + Stern * 10 + Knoten)
+//   0x0407 NotifyCurrencyInfoS2C  Währungen (108 Diamanten, 109 Star Gems, 100 Gold, 250 Player Recruitment Points)
+//   0x0801 PackItemInfoS2C     Rucksack (318 Supreme Recruit Ticket = SP-Ticket, 240/314 Ultra, 111 Recruit, 9901 Memory Recruit)
+//   0x0F01 LotteryInfoS2C      Banner-Zähler: share_data je Pity-Gruppe (90 = alle SP-Banner, 26 = Ultra), Feld 7 = Züge seit dem
+//                              letzten SP (Grenze 140 = URCumulativeMax in cumulativeruleconfig; Feld 2 ist der 80er-Zähler)
+//   -> res {diamonds, starGems, gold, spTickets, ultraTickets, recruitTickets, memoryTickets, pity, ultraPity} für den Pull-Planer
+// Die HFH-Connect-App (Modus "Konto lesen") und das PC-Relay schneiden sie nur mit. Diese Datei macht daraus dasselbe
+// {hfhscan: 1, players, pots, memories, memoryCopies, coaches, cheers}, das der HFH-Bot nach einer Stunde Scannen liefert;
+// cc/index.html (accountImport) übernimmt es unverändert in "Mein Account".
+//
+// Mitschnitt-Datei: {hfhcap: 1, src, t, region, msgs: {"0901": "<base64>", ...}}; je Paket der Körper nach Entschlüsseln und
+// gzip (ein führendes 0-Byte = Fehlercode SUCCESS darf dabei sein). Die Zuordnung der Spieltabellen (Set-Namen, Werte,
+// Memory-/Coach-IDs) steht in scan/data/capmap.json (tools/scan/build_capmap.py am PC aus gamedata/cfg).
+(function (root) {
+  'use strict';
+  const MSGS = ['0901', '1801', '3C01', '5501', '2501', '0407', '0801', '0F01'];
+  const CUR = {diamonds: 108, starGems: 109, gold: 100}, ITEM = {spTickets: [318], ultraTickets: [240, 314], recruitTickets: [111], memoryTickets: [9901]};
+  const PITY_SP = 90, PITY_ULTRA = 26;
+  const SLOTS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+  const STAT = {0: 'Quick', 1: 'Power', 2: 'Set', 3: 'Block', 4: 'Receive', 5: 'Serve', 6: 'Save',
+    9: 'Awareness', 10: 'Strength', 11: 'AtkTech', 12: 'Reflex', 13: 'Spirit', 14: 'DefTech'};
+  const JOB = {1: 'WS', 2: 'MB', 3: 'S', 4: 'Li', 5: 'OP'};
+  const LEGENDARY = 4;
+
+  function bytes(x) {
+    if (x instanceof Uint8Array) return x;
+    if (typeof x !== 'string') throw new Error('Paket fehlt');
+    const bin = typeof atob === 'function' ? atob(x) : Buffer.from(x, 'base64').toString('binary');
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  // protobuf wire format: [[field, wiretype, value]], varints as BigInt (inst ids are 64 bit), length-delimited as Uint8Array
+  function parse(buf) {
+    const out = []; let p = 0;
+    const varint = () => { let v = 0n, s = 0n, b; do { if (p >= buf.length) throw new Error('Paket abgeschnitten'); b = buf[p++]; v |= BigInt(b & 127) << s; s += 7n; } while (b & 128); return v; };
+    while (p < buf.length) {
+      const k = varint(), f = Number(k >> 3n), w = Number(k & 7n);
+      if (w === 0) out.push([f, 0, varint()]);
+      else if (w === 2) { const n = Number(varint()); if (p + n > buf.length) throw new Error('Paket abgeschnitten'); out.push([f, 2, buf.subarray(p, p + n)]); p += n; }
+      else if (w === 5) { p += 4; } else if (w === 1) { p += 8; } else throw new Error('Kein Protobuf (Typ ' + w + ')');
+    }
+    return out;
+  }
+  const body = x => { const b = bytes(x); return b.length && b[0] === 0 ? b.subarray(1) : b; };
+  const num = (f, n, d = 0) => { const x = f.find(y => y[0] === n && y[1] === 0); return x ? Number(x[2]) : d; };
+  const big = (f, n) => { const x = f.find(y => y[0] === n && y[1] === 0); return x ? String(x[2]) : '0'; };
+  const subs = (f, n) => f.filter(y => y[0] === n && y[1] === 2).map(y => parse(y[2]));
+  const sub = (f, n) => subs(f, n)[0] || null;
+  // repeated ints: packed (one length-delimited field) or one varint per entry
+  const ints = (f, n) => {
+    const out = [];
+    for (const y of f) {
+      if (y[0] !== n) continue;
+      if (y[1] === 0) { out.push(y[2]); continue; }
+      const b = y[2]; let p = 0;
+      while (p < b.length) { let v = 0n, s = 0n, c; do { c = b[p++]; v |= BigInt(c & 127) << s; s += 7n; } while (c & 128); out.push(v); }
+    }
+    return out;
+  };
+
+  // one potential -> the hub's piece {slot, set, lv, main, rolls, lock}; null for pieces the hub cannot hold
+  function piece(s, map, why) {
+    const conf = num(s, 2), row = map.spec[conf];
+    if (!row) { why.unknown++; return null; }
+    const [set, pos, rare] = row;
+    if (rare !== LEGENDARY) { why.lowRare++; return null; }
+    const slot = SLOTS[pos]; if (!slot) { why.unknown++; return null; }
+    const ma = sub(s, 7), mainAttr = ma && map.attr[num(ma, 1)];
+    const main = mainAttr ? STAT[mainAttr[1] % 200] || null : null;
+    const rolls = {};
+    for (const v of subs(s, 8)) {
+      const a = map.attr[num(v, 1)]; if (!a) continue;
+      const st = STAT[a[1] % 200]; if (!st) continue;
+      const key = a[1] % 200 <= 6 ? st + (a[1] >= 200 ? 'Pct' : 'Flat') : st;
+      rolls[key] = (rolls[key] || 0) + num(v, 2) + 1;   // attr_lev = extra rolls on that substat
+    }
+    return {slot, set, lv: Math.max(0, Math.min(12, num(s, 3))), main, rolls, lock: num(s, 5) === 1};
+  }
+
+  function toScan(cap, map) {
+    if (!cap || +cap.hfhcap !== 1 || !cap.msgs) throw new Error('Kein Mitschnitt der HFH-App');
+    if (!map || !map.spec) throw new Error('Zuordnung (capmap.json) fehlt');
+    const msgs = {};
+    for (const [k, v] of Object.entries(cap.msgs)) msgs[String(k).replace(/^0x/i, '').toUpperCase().padStart(4, '0')] = v;
+    const out = {hfhscan: 1, src: 'mitschnitt', t: +cap.t || Date.now()}, info = {cards: 0, players: 0, pots: 0, potsWorn: 0, mems: 0, coaches: 0, cheers: 0, skipped: {lowRare: 0, unknown: 0}};
+    if (!msgs['0901']) throw new Error('Im Mitschnitt fehlt das Spieler-Paket (0x0901). Spiel ganz schließen und neu starten, während die App mitliest.');
+
+    // potentials and memories by inst id (the cards point at them)
+    const specs = new Map(), recs = new Map();
+    if (msgs['1801']) for (const s of subs(parse(body(msgs['1801'])), 1)) specs.set(big(s, 1), s);
+    if (msgs['3C01']) for (const r of subs(parse(body(msgs['3C01'])), 1)) recs.set(big(r, 1), r);
+
+    // cards: the hub keeps one entry per character -> the highest copy (level, then star, then skill sum)
+    const best = new Map();
+    for (const ci of subs(parse(body(msgs['0901'])), 1)) {
+      const c = sub(ci, 1); if (!c) continue;
+      info.cards++;
+      const conf = num(c, 3), skillIds = ints(c, 8).map(Number), sk = {S1: 0, S2: 0, S3: 0, S4: 0};
+      for (const id of skillIds) { if (Math.floor(id / 1000) !== conf) continue; const slot = Math.floor(id / 100) % 10, lv = id % 100; if (slot >= 1 && slot <= 4) sk['S' + slot] = Math.max(sk['S' + slot], lv); }
+      const total = sk.S1 + sk.S2 + sk.S3 + sk.S4;
+      const e = {conf, inst: big(c, 1), lv: num(c, 4, 1), star: num(c, 6, 0), sk, total, specs: ints(c, 9).map(String), rec: big(c, 12), card: ci};
+      e.gear = e.specs.filter(x => x !== '0').length + (e.rec !== '0' ? 1 : 0);
+      const o = best.get(conf);
+      // the copy in use: highest level, then star, skill sum, then the one that wears potentials / a memory
+      const rank = x => [x.lv, x.star, x.total, x.gear];
+      const better = (a, b) => { const ra = rank(a), rb = rank(b); for (let i = 0; i < ra.length; i++) if (ra[i] !== rb[i]) return ra[i] > rb[i]; return false; };
+      if (!o || better(e, o)) best.set(conf, e);
+    }
+    const why = info.skipped;
+    out.players = [];
+    for (const e of best.values()) {
+      const x = {id: e.conf, lv: e.lv, skills: e.sk, total: e.total};
+      if (e.star > 0) x.stars = e.star;
+      // memory: the card's recalling (inst id), else the one in PlayerCardInfo.recalling_entity
+      const r = (e.rec !== '0' && recs.get(e.rec)) || sub(e.card, 7);
+      const mid = r && map.mem[num(r, 2)];
+      x.memory = mid ? {id: mid, tier: Math.max(1, num(r, 5, 1)), lv: num(r, 3, 1)} : null;
+      // potentials: slot = index in specialtys (0 = empty); the entity list in PlayerCardInfo as fallback
+      const worn = [];
+      const ent = new Map(subs(e.card, 3).map(s => [big(s, 1), s]));
+      for (const sid of e.specs) {
+        if (sid === '0') continue;
+        const s = specs.get(sid) || ent.get(sid); if (!s) continue;
+        const q = piece(s, map, why); if (q) worn.push(q);
+      }
+      x.pots = worn; info.potsWorn += worn.length;
+      const pw = num(e.card, 4); if (pw > 0) x.power = pw;
+      out.players.push(x);
+    }
+    out.players.sort((a, b) => a.id - b.id);
+    info.players = out.players.length;
+
+    if (msgs['1801']) {
+      out.pots = [];
+      for (const s of specs.values()) {
+        if (big(s, 6) !== '0') continue;            // worn by a card: already with that player
+        const q = piece(s, map, why); if (q) out.pots.push(q);
+      }
+      info.pots = out.pots.length;
+    }
+    if (msgs['3C01']) {
+      const tiers = {}, copies = new Map();
+      for (const r of recs.values()) {
+        const id = map.mem[num(r, 2)]; if (!id) continue;
+        const tier = Math.max(1, num(r, 5, 1)), lv = num(r, 3, 1);
+        tiers[id] = Math.max(tiers[id] || 0, tier);
+        const k = id + ':' + tier + ':' + lv; const c = copies.get(k) || {id, tier, lv, n: 0}; c.n++; copies.set(k, c);
+      }
+      out.memories = tiers; out.memoryCopies = [...copies.values()];
+      info.mems = Object.keys(tiers).length; info.memCopies = recs.size;
+    }
+    if (msgs['5501']) {
+      out.coaches = [];
+      for (const c of subs(parse(body(msgs['5501'])), 1)) {
+        const row = map.coach[num(c, 2)]; if (!row) continue;
+        const pas = [];
+        for (const b of subs(c, 6)) {
+          const pb = map.cbuff[num(b, 2)], pos = JOB[num(b, 1)];
+          if (pb && pb[0] && pos) pas.push({t: pb[0], pos, v: pb[1]});
+        }
+        out.coaches.push({id: row[2] || null, name: row[0], lv: Math.max(1, row[1] - 1), level: num(c, 3, 1), pas});
+      }
+      info.coaches = out.coaches.length;
+    }
+    if (msgs['2501']) {
+      const list = [];
+      for (const d of subs(parse(body(msgs['2501'])), 1)) {
+        const sid = num(d, 1), name = map.cheer[Math.floor(sid / 100)];
+        if (name) list.push({id: name, stars: Math.max(1, Math.floor((sid % 100) / 10)), own: true});
+      }
+      out.cheers = {list};
+      info.cheers = list.length;
+    }
+    // resources (pull planner): only what the capture has; missing packet = field left out
+    const res = {};
+    if (msgs['0407']) {
+      const have = new Map(subs(parse(body(msgs['0407'])), 1).map(c => [num(c, 1), num(c, 2)]));
+      for (const [k, id] of Object.entries(CUR)) res[k] = have.get(id) || 0;
+    }
+    if (msgs['0801']) {
+      const have = new Map();
+      for (const it of subs(parse(body(msgs['0801'])), 1)) have.set(num(it, 2), (have.get(num(it, 2)) || 0) + num(it, 3));
+      for (const [k, ids] of Object.entries(ITEM)) res[k] = ids.reduce((a, id) => a + (have.get(id) || 0), 0);
+    }
+    if (msgs['0F01']) {
+      for (const sh of subs(parse(body(msgs['0F01'])), 2)) {
+        const g = num(sh, 1);
+        if (g === PITY_SP) res.pity = num(sh, 7); else if (g === PITY_ULTRA) res.ultraPity = num(sh, 7);
+      }
+    }
+    if (Object.keys(res).length) { out.res = res; info.res = res; }
+    return {scan: out, info};
+  }
+
+  const api = {MSGS, toScan, parse};
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.HFHKonto = api;
+})(typeof self !== 'undefined' ? self : this);

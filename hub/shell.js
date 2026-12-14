@@ -29,6 +29,7 @@
     ["cc/tierlist", "teams", "tier", "CC-Tierlist", "CC tier list", "Spieler-Rangliste für Club Contest, aus dem Simulator.", "Player ranking for Club Contest, from the simulator."],
     ["peak/tierlist", "teams", "tier", "Peak-Tierlist", "Peak tier list", "Spieler-Rangliste für Peak.", "Player ranking for Peak."],
     ["scan/account", "teams", "acc", "Meine Karten", "My cards", "Deine Karten einmal speichern, Hub-weit nutzen (Konto-Import).", "Save your cards once and use them across the Hub (account import)."],
+    ["scan/app", "teams", "acc", "App: Konto aus dem Spiel", "App: account from the game", "Android-App: liest beim Login dein Konto (Spieler, Potentials, Diamanten, SP-Tickets) und trägt es im Hub ein. Nur Global, nur lesend.", "Android app: reads your account at login (players, potentials, diamonds, SP tickets) and puts it into the Hub. Global only, read only."],
     ["cc/inventory", "teams", "acc", "Mein Konto (CC)", "My account (CC)", "Eintragen, welche Spieler du hast – dann zeigt der Simulator deine besten Teams.", "Enter the players you own – the simulator then shows your best teams."],
     ["peak/inventory", "teams", "acc", "Mein Konto (Peak)", "My account (Peak)", "Deine Spieler für die Peak-Simulation.", "Your players for the Peak simulation."],
     ["cc/ai-coach", "teams", "acc", "AI Coach (CC)", "AI Coach (CC)", "Tipps zu deinem CC-Team.", "Tips for your CC team."],
@@ -71,7 +72,7 @@
   const ALIAS = { home: "wiki/home", start: "wiki/home", "cc-simulator": "cc/lineup", "cc-sim": "cc/lineup", simulator: "cc/lineup", "peak-meta": "peak/meta", peak: "peak/meta", "peak-simulator": "peak/lineup", "team-builder": "wiki/team-builder", "tier-list": "wiki/tier-list", calculators: "#tools", rechner: "#tools", karten: "#cards", profis: "#pro", videos: "wiki/videos", "cc-videos": "wiki/cc-videos", "peak-videos": "wiki/peak-videos" };
   ["players", "memories", "coaches", "schools", "bonds", "banners", "release-plan", "codes", "club-contest", "formula", "sources", "diamond-calculator", "gacha-calculator", "exercising-questions", "exercising-bot", "exercising-cards"].forEach(p => { ALIAS[p] = "wiki/" + p; });
   ["best-team", "potential-guide", "potential-calculator"].forEach(p => { ALIAS[p] = "cc/" + p; });
-  ALIAS.potentials = "peak/potentials"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account";
+  ALIAS.potentials = "peak/potentials"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account"; ALIAS.app = "scan/app"; ALIAS["android-app"] = "scan/app";
   const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
   const ART_LIST = { player: "wiki/players", memory: "wiki/memories", coach: "wiki/coaches", school: "wiki/schools", bond: "wiki/bonds", collection: "wiki/bonds" };
 
@@ -104,6 +105,22 @@
   const dc = () => DC[window.hfhHubLang()] || DC.en;
   const dcCard = () => `<a class="dccard" href="${DISCORD}" target="_blank" rel="noopener"><i>💬</i><span><b>${dc()[0]}</b>${dc()[1]}</span></a>`;
   const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner" };
+  // Design-Feinschliff (13.12.2026, Tipps aus UI-Videos): je Seite ein Symbol, damit man die Übersichts-Kacheln schneller überfliegt
+  const ICO = { "cc/lineup": "🏐", "peak/meta": "🏔️", "wiki/team-builder": "🧩", "scan/team": "📷", "peak/lineup": "⚔️", "wiki/cc-videos": "🎬", "wiki/peak-videos": "🎬",
+    "cc/best-team": "🏆", "peak/improve": "📈", "wiki/tier-list": "🥇", "cc/tierlist": "🥇", "peak/tierlist": "🥇", "scan/account": "🗂️", "scan/app": "📱", "cc/inventory": "🎒", "peak/inventory": "🎒",
+    "cc/ai-coach": "🤖", "peak/ai-coach": "🤖", "cc/save": "💾", "wiki/players": "👤", "wiki/memories": "🖼️", "wiki/bonds": "🔗", "wiki/coaches": "📋", "wiki/schools": "🏫",
+    "wiki/videos": "🎬", "wiki/events": "🎉", "wiki/banners": "🎴", "wiki/release-plan": "🗓️", "wiki/codes": "🎁", "wiki/club-contest": "🏟️",
+    "wiki/diamond-calculator": "💎", "wiki/gacha-calculator": "🎰", "cc/potential-calculator": "🧪", "cc/potential-guide": "📘", "peak/potentials": "🧪",
+    "wiki/exercising-questions": "❓", "wiki/exercising-bot": "💬", "wiki/exercising-cards": "🃏", "wiki/formula": "➗", "wiki/sources": "🔍", "cc/rules": "📜", "peak/rules": "📜",
+    "peak/hfh-bot": "🤖", "cc/new": "🆕" };
+  const ico = id => ICO[id] || (ROUTE[id] && AREAS[ROUTE[id].area] ? AREAS[ROUTE[id].area].ico : "📄");
+  const UX = {
+    de: { recent: "Weitermachen", recentS: "Zuletzt geöffnet", copy: "Link kopieren", copied: "Link kopiert", copyFail: "Kopieren ging nicht – Link steht in der Adresszeile",
+      emptyT: "Hier ist gerade alles ausgeblendet", emptyD: "Du hast unter „Anpassen“ alle Seiten dieses Bereichs abgewählt. Hol sie mit einem Klick zurück.", emptyB: "⚙️ Anpassen öffnen" },
+    en: { recent: "Continue where you left off", recentS: "Recently opened", copy: "Copy link", copied: "Link copied", copyFail: "Could not copy – the link is in the address bar",
+      emptyT: "Everything here is hidden right now", emptyD: "You unticked every page of this area under “Customize”. Bring them back with one click.", emptyB: "⚙️ Open Customize" }
+  };
+  const ux = () => UX[L()];
 
   // ---------- Anpassen (13.12.2026): Aussehen, Menü-Lage, angezeigte und angeheftete Seiten ----------
   // Gespeichert in localStorage "hfh:ui". Die Profi-Ansicht zeigt immer alle Seiten, die Auswahl gilt nur im Einsteiger-Modus.
@@ -444,6 +461,7 @@
       if (cur === "wiki" && ART.test(s)) { h += `<a href="#${r.id}">${esc(nm(r))}</a><span class="sep">›</span><span class="cur">${esc(artTitle() || s)}</span>`; }
       else h += `<span class="cur">${esc(nm(r))}</span>`;
     }
+    if (h) h += `<button type="button" class="cpy" title="${ux().copy}" aria-label="${ux().copy}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>`;
     if (crumbs.__h !== h) { crumbs.__h = h; crumbs.innerHTML = h; }
     document.body.classList.toggle("sub", !!h);
     const r2 = currentRoute(), title = curArea ? AREAS[curArea][L()] : r2 && r2.id !== "wiki/home" ? nm(r2) : null;
@@ -460,8 +478,11 @@
   function renderArea() {
     const a = curArea; if (!a) return;
     const A = AREAS[a], t = TX[L()], rs = shownR(a), de = L() === "de";
-    const card = r => `<a class="card${r[7] ? " top" : ""}" href="#${r[0]}"><b>${esc(de ? r[3] : r[4])}</b><span>${esc(de ? r[5] : r[6])}</span><em>${APP[r[0].split("/")[0]]}</em></a>`;
+    const card = r => `<a class="card${r[7] ? " top" : ""}" href="#${r[0]}"><span class="ch"><i class="cico" aria-hidden="true">${ico(r[0])}</i><b>${esc(de ? r[3] : r[4])}</b></span><span>${esc(de ? r[5] : r[6])}</span><em>${APP[r[0].split("/")[0]]}<s aria-hidden="true">→</s></em></a>`;
     let h = `<h1><span>${A.ico}</span>${A[L()]}</h1><p>${A.d[L()]}</p>`;
+    const rec = recentList().filter(x => x.a === a).slice(0, 4);
+    if (rec.length) h += `<h2>${ux().recent}</h2><div class="recent">${rec.map(x => `<a class="chip" href="#${esc(x.h)}"><i aria-hidden="true">${x.i}</i>${esc(x.n)}</a>`).join("")}</div>`;
+    if (!rs.length) h += `<div class="empty"><i aria-hidden="true">🙈</i><b>${ux().emptyT}</b><span>${ux().emptyD}</span><button type="button" class="prefOpen">${ux().emptyB}</button></div>`;
     const top = rs.filter(r => r[7]);
     if (top.length) h += `<h2>${t.start}</h2><div class="cards">${top.map(card).join("")}</div>`;
     const groups = [...new Set(rs.filter(r => !r[7]).map(r => r[2]))];
@@ -480,7 +501,7 @@
   function paint() {
     const t = TX[L()];
     document.documentElement.lang = window.hfhHubLang();
-    renderSide(); renderBar(); renderCrumbs(); renderBottom(); if (curArea) renderArea();
+    noteRecent(); renderSide(); renderBar(); renderCrumbs(); renderBottom(); if (curArea) renderArea();
     const sb = document.getElementById("searchBtn"); document.getElementById("searchLbl").textContent = t.search; sb.title = t.searchS + " (Ctrl+K)"; sb.setAttribute("aria-label", t.searchS);
     const rl = document.getElementById("reload"); rl.title = t.reloadT; rl.setAttribute("aria-label", t.reloadT); rl.querySelector(".lg").textContent = " " + t.reload;
     const mb = document.getElementById("menuBtn"); mb.setAttribute("aria-label", t.menu); mb.title = t.menu;
@@ -490,6 +511,50 @@
     document.getElementById("loadTxt").textContent = t.load;
     if (window.HFHSearch && langCache !== L()) { langCache = L(); window.HFHSearch.setLang(L()); }
   }
+
+  // ---------- Zuletzt geöffnet (Tipp „Verlauf, damit man wiederfindet“) ----------
+  // Nur dieses Gerät: Schlüssel hfh3in1:* lässt der Konto-Abgleich (hub/account.js EXCL) aus.
+  const REC_KEY = "hfh3in1:recent";
+  function recentRaw() { try { const a = JSON.parse(store(REC_KEY) || "[]"); return Array.isArray(a) ? a.filter(x => x && typeof x.h === "string") : []; } catch (e) { return []; } }
+  function noteRecent() {
+    if (curArea || !cur || !ready[cur]) return;
+    const s = sub[cur] || ""; if (!s) return;
+    const h = cur + "/" + s, art = cur === "wiki" && ART.test(s);
+    if (h === "wiki/home" || (!art && !ROUTE[h])) return;
+    const t = art ? artTitle() : ""; if (art && !t) return;
+    const a = recentRaw(); if (a[0] && a[0].h === h && (a[0].t || "") === t) return;
+    store(REC_KEY, JSON.stringify([{ h, t }].concat(a.filter(x => x.h !== h)).slice(0, 10)));
+  }
+  // [{h, n = Name, i = Symbol, a = Bereich}]; ausgeblendete Seiten nicht vorschlagen
+  function recentList() {
+    return recentRaw().map(x => {
+      const pg = x.h.split("/")[1] || "";
+      if (ART.test(pg)) { const r = ROUTE[ART_LIST[pg.split("-")[0]]]; return r && x.t ? { h: x.h, n: x.t, i: ico(r.id), a: r.area, s: nm(r) } : null; }
+      const r = ROUTE[x.h]; return r && r.area && !hidden(r.id) ? { h: x.h, n: nm(r), i: ico(r.id), a: r.area, s: AREAS[r.area][L()] } : null;
+    }).filter(Boolean);
+  }
+  // ---------- Link kopieren (Tipp „jede Aktion bekommt eine Rückmeldung“) ----------
+  const NO_SHARE = ["wiki/cc-videos", "wiki/peak-videos", "scan/team", "scan/account", "scan/app"];   // ohne eigene Teilen-Seite
+  function shareUrl() {
+    const o = /^https?:/.test(location.origin) ? location.origin : "https://fly-high-hub.pages.dev";
+    if (curArea) return curArea === "tools" ? o + "/#tools" : o + "/" + curArea + "/";
+    const s = sub[cur] || "", h = cur + "/" + s;
+    return PAGES[cur] && PAGES[cur].includes(s) && !NO_SHARE.includes(h) ? o + "/" + h + "/" : o + "/#" + h;
+  }
+  let toastT = 0;
+  function toast(msg) {
+    let el = document.getElementById("toast");
+    if (!el) { el = document.createElement("div"); el.id = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.textContent = msg; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2200);
+  }
+  function copyLink() {
+    const u = shareUrl(), ok = () => toast("✓ " + ux().copied), bad = () => toast(ux().copyFail);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, bad);
+    else { try { const t = document.createElement("textarea"); t.value = u; document.body.appendChild(t); t.select(); const r = document.execCommand("copy"); t.remove(); r ? ok() : bad(); } catch (e) { bad(); } }
+  }
+  crumbs.addEventListener("click", e => { if (e.target.closest(".cpy")) copyLink(); });
+  areaEl.addEventListener("click", e => { if (e.target.closest(".prefOpen")) openPrefs(); });
 
   // ---------- Sprache und Profi-Ansicht an die Apps weitergeben ----------
   function setLang(l) {
@@ -542,6 +607,7 @@
       .concat(AREA_ORDER.map(a => ({ k: "page", h: a, de: AREAS[a].de + " – Übersicht", en: AREAS[a].en + " – overview", s_de: AREAS[a].d.de, s_en: AREAS[a].d.en, area_de: "", area_en: "" }))));
     window.HFHSearch.onPick(h => { if (location.hash.slice(1) === h) route(h); else location.hash = h; });
     if (window.HFHSearch.setPageFilter) window.HFHSearch.setPageFilter(h => !hidden(h));
+    if (window.HFHSearch.setRecent) window.HFHSearch.setRecent(() => recentList().slice(0, 5).map(x => ({ k: "page", h: x.h, de: x.n, en: x.n, s_de: x.s, s_en: x.s })));
     langCache = L(); window.HFHSearch.setLang(L());
   }
   addEventListener("DOMContentLoaded", initSearch); addEventListener("load", initSearch);

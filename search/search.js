@@ -1,6 +1,6 @@
 /* Fly High Hub – global search (command palette). Vanilla JS, no dependencies.
    Index: search/index.json (built by tools/search/build-index.cjs), fetched lazily on first open.
-   API: window.HFHSearch = { open(q?), close(), addPages(list), setPageFilter(fn), onPick(cb), setLang(l) }  – see search/README.md */
+   API: window.HFHSearch = { open(q?), close(), addPages(list), setPageFilter(fn), setRecent(fn), onPick(cb), setLang(l) }  – see search/README.md */
 (function () {
   "use strict";
   if (window.HFHSearch) return;
@@ -18,10 +18,10 @@
   const TX = {
     de: { ph: "Spieler, Memories, Events suchen …", label: "Suche", none: "Nichts gefunden für", load: "Lade Suchindex …", fail: "Suchindex konnte nicht geladen werden.",
       hint: "Tippe einen Namen – z. B. Hinata, Oikawa, Monsterschnell oder Battle Pass.", keys: "↑↓ wählen · Enter öffnen · Esc schließen", close: "Schließen",
-      g: { page: "Seiten", player: "Spieler", memory: "Memories", coach: "Coaches", school: "Schulen", bond: "Bonds", event: "Events", banner: "Banner" }, more: (n) => "+" + n + " weitere" },
+      g: { recent: "Zuletzt geöffnet", page: "Seiten", player: "Spieler", memory: "Memories", coach: "Coaches", school: "Schulen", bond: "Bonds", event: "Events", banner: "Banner" }, more: (n) => "+" + n + " weitere" },
     en: { ph: "Search players, memories, events …", label: "Search", none: "No results for", load: "Loading search index …", fail: "Could not load the search index.",
       hint: "Type a name – e.g. Hinata, Oikawa, Freak Quick or Battle Pass.", keys: "↑↓ select · Enter open · Esc close", close: "Close",
-      g: { page: "Pages", player: "Players", memory: "Memories", coach: "Coaches", school: "Schools", bond: "Bonds", event: "Events", banner: "Banners" }, more: (n) => "+" + n + " more" }
+      g: { recent: "Recently opened", page: "Pages", player: "Players", memory: "Memories", coach: "Coaches", school: "Schools", bond: "Bonds", event: "Events", banner: "Banners" }, more: (n) => "+" + n + " more" }
   };
   const ORDER = ["page", "player", "memory", "coach", "school", "bond", "event", "banner"];
   const BADGE = { page: "≡", player: "P", memory: "M", coach: "C", school: "S", bond: "B", event: "E", banner: "★" };
@@ -92,6 +92,7 @@
   // ---------- data
   let DATA = null, loading = null, failed = false;
   let PAGES = [];
+  let recentFn = null;       // Hülle: zuletzt geöffnete Seiten, oben bei leerem Suchfeld
   let pageOk = () => true;   // Hülle: im Einsteiger-Modus ausgeblendete Seiten nicht vorschlagen
   const shownPages = () => PAGES.filter((e) => pageOk(e.h));
   function load() {
@@ -191,6 +192,7 @@
     let groups;
     if (!norm(q)) {
       { const P = shownPages(); groups = P.length ? [{ k: "page", items: P, total: P.length, all: true }] : []; }
+      { let rec = []; try { rec = recentFn ? recentFn() || [] : []; } catch (e) {} if (rec.length) groups.unshift({ k: "recent", items: rec.map((e) => Object.assign({}, e, { k: "page" })), total: rec.length, all: true }); }
       status.textContent = t.hint;
     } else {
       groups = search(q);
@@ -283,6 +285,7 @@
       });
       if (isOpen) render();
     },
+    setRecent(fn) { recentFn = typeof fn === "function" ? fn : null; if (isOpen) render(); },
     setPageFilter(fn) { pageOk = typeof fn === "function" ? fn : () => true; if (isOpen) render(); },
     onPick(cb) { pickCb = typeof cb === "function" ? cb : null; },
     setLang(l) {

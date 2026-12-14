@@ -49,3 +49,9 @@
   #top .acctbtn { padding:4px; border-color:transparent; }
   #acct { padding:12px 8px; }
 }
+
+/* Kopfleiste bei mittlerer Breite (App im LDPlayer, ~1000-1300 px CSS): Suche schrumpft statt über "Log in" zu laufen,
+   "Ask the bot" bricht nicht um (13.12.2026) */
+@media (min-width:900px) { #searchBtn { min-width:0; flex:0 1 220px; overflow:hidden; } #searchBtn .lg { overflow:hidden; text-overflow:ellipsis; } }
+#top .acctbtn, #prefBtn, #top .dcbtn, #top .chatbtn { flex-shrink:0; white-space:nowrap; }
+@media (max-width:1280px) { #searchBtn kbd { display:none; } }
