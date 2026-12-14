@@ -4,7 +4,7 @@
  "poster": 4,
  "scenes": [
   {
-   "say": "Rating your teams, episode two. A member of our Discord sent us their Club Contest team for Global, with four planned subs. We tested it in our simulator against a quick boss, four hundred to eight hundred matches per version. Their subs reach about seventy-eight percent of what their own cards can do. Three changes take it to ninety-nine.",
+   "say": "Rating your teams, episode two. A member of our Discord sent us their Club Contest team for Global, with four planned subs. We tested it in our simulator against a quick boss, four hundred matches per version, with average potentials and an average coach. Their subs reach about seventy-five percent of what their own cards can do. Three changes take it to ninety-nine.",
    "els": [
     {
      "kind": "big",
@@ -21,7 +21,7 @@
      "kind": "tag",
      "x": 126,
      "y": 520,
-     "text": "Global · vs Quick · CC simulator 4.63.301",
+     "text": "Global · vs Quick · average builds · CC sim 4.63.301",
      "cue": "against a quick boss"
     },
     {
@@ -29,9 +29,9 @@
      "x": 126,
      "y": 640,
      "head": "Their subs",
-     "text": "~78 % of their best",
+     "text": "~75 % of their best",
      "color": "r",
-     "cue": "seventy-eight percent",
+     "cue": "seventy-five percent",
      "anim": "up"
     },
     {
@@ -267,7 +267,7 @@
    ]
   },
   {
-   "say": "Why Oikawa goes on spot four. His first skill makes the player diagonal to him Inspired, with more awareness, reflex and basic stats. Hoshiumi stands on one, and one and four are diagonal. Put Oikawa on spot two instead, and the team loses forty-three percent.",
+   "say": "Why Oikawa goes on spot four. His first skill makes the player diagonal to him Inspired, with more awareness, reflex and basic stats. Hoshiumi stands on one, and one and four are diagonal. Put Oikawa on spot two instead, and the team loses forty-five percent.",
    "els": [
     {
      "kind": "tag",
@@ -350,14 +350,14 @@
      "kind": "stamp",
      "x": 1100,
      "y": 580,
-     "text": "Spot 2: −43 %",
+     "text": "Spot 2: −45 %",
      "red": true,
-     "cue": "forty-three percent"
+     "cue": "forty-five percent"
     }
    ]
   },
   {
-   "say": "Why Aone starts at all. He is only there for one rally. His first skill raises block for every player with a block skill at the start of a round, and buffs he already gave stay after he leaves. Then Oikawa takes his spot, so Aone never takes a ball from Hoshiumi. Starting Tanaka there instead costs eleven percent, even when Tanaka gets the ball.",
+   "say": "Why Aone starts at all. He is only there for one rally. His first skill raises block for every player with a block skill at the start of a round, and buffs he already gave stay after he leaves. Then Oikawa takes his spot, so Aone never takes a ball from Hoshiumi. Starting Tanaka there instead costs twelve percent, even when Tanaka gets the ball.",
    "els": [
     {
      "kind": "tag",
@@ -441,14 +441,14 @@
      "kind": "stamp",
      "x": 1100,
      "y": 580,
-     "text": "Tanaka instead: −11 %",
+     "text": "Tanaka instead: −12 %",
      "red": true,
-     "cue": "eleven percent"
+     "cue": "twelve percent"
     }
    ]
   },
   {
-   "say": "Lev and Sugawara. Lev from Term-End starts with Scoring Ace, and whoever scores, almost always Hoshiumi, gets Scoring Ace and its basic stats. His second resonance adds even more for Scoring Ace players. Keeping Kuroo instead costs nine percent. Sugawara from After-School is a setter: his third skill and fourth resonance give the whole team basic stats and stamina, and he never takes a spike.",
+   "say": "Lev and Sugawara. Lev from Term-End starts with Scoring Ace, and whoever scores, almost always Hoshiumi, gets Scoring Ace and its basic stats. His second resonance adds even more for Scoring Ace players. Keeping Kuroo instead costs eleven percent. Sugawara from After-School is a setter: his third skill and fourth resonance give the whole team basic stats and stamina, and he never takes a spike.",
    "els": [
     {
      "kind": "tag",
@@ -490,9 +490,9 @@
      "kind": "stamp",
      "x": 160,
      "y": 420,
-     "text": "Kuroo stays: −9 %",
+     "text": "Kuroo stays: −11 %",
      "red": true,
-     "cue": "nine percent"
+     "cue": "eleven percent"
     },
     {
      "kind": "chip",
@@ -507,7 +507,7 @@
    ]
   },
   {
-   "say": "What not to touch. Hirugami must start: Hoshiumi and Hirugami share the Winter Sports bond, and Hirugami's Role Swap gives the team attack and defense technique. And what about Kunimi for receive six? A bigger counter bonus, but he only gets there by taking Hirugami's spot, minus sixty-five percent, or Aone's, minus nine.",
+   "say": "What not to touch. Hirugami must start: Hoshiumi and Hirugami share the Winter Sports bond, and Hirugami's Role Swap gives the team attack and defense technique. And what about Kunimi for receive six? A bigger counter bonus, but he only gets there by taking Hirugami's spot, minus sixty-six percent, or Aone's, minus ten.",
    "els": [
     {
      "kind": "tag",
@@ -550,7 +550,7 @@
      "x": 140,
      "y": 560,
      "head": "Kunimi · Receive 6/7",
-     "text": "For Hirugami −65 % · for Aone −9 %",
+     "text": "For Hirugami −66 % · for Aone −10 %",
      "color": "r",
      "w": 820,
      "cue": "What about Kunimi"
