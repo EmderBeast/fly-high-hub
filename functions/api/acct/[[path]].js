@@ -73,7 +73,8 @@ function discordBase(env) {
   return b && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(b) ? b : "https://discord.com";
 }
 // Rücksprung nach dem Login: nur eine Adresse auf dieser Seite (#… oder /…), nie fremde Seiten
-const safeBack = b => (typeof b === "string" && /^#[\w\/\-.]{0,120}$/.test(b)) ? b : "";
+// Ausnahme: die Seite zum Verbinden des HFH Client (/client/link/?code=XXXX-XXXX)
+const safeBack = b => (typeof b === "string" && (/^#[\w\/\-.]{0,120}$/.test(b) || /^\/client\/link\/\?code=[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(b))) ? b : "";
 
 async function currentUser(req, env) {
   const tok = cookies(req)[COOKIE]; if (!tok || tok.length > 100) return null;
@@ -120,7 +121,7 @@ async function login(req, env, url) {
 }
 async function callback(req, env, url) {
   const c = cookies(req)[STATE_COOKIE] || "", [state, back = ""] = c.split("|");
-  const home = (url.origin + "/" + (safeBack(back) || "#account"));
+  const sb = safeBack(back), home = sb.startsWith("/") ? url.origin + sb : url.origin + "/" + (sb || "#account");
   const fail = why => new Response(null, { status: 302, headers: { location: url.origin + "/#account?login=" + why, "set-cookie": setCookie(STATE_COOKIE, "", 0, isSecure(url)), "cache-control": "no-store" } });
   if (url.searchParams.get("error")) return fail("cancel");
   const code = url.searchParams.get("code");

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Connect HFH Client · Fly High Hub</title>
+<link rel="icon" href="/favicon-32.png">
+<style>
+  :root { color-scheme: dark; --accent:#63d4e2; --hot:#f39a2b; --bg:#07141c; --bar:#0b1c27; --line:#24485a; --fg:#c6dbe2; --dim:#97b4bf; --on:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px;
+    background: radial-gradient(circle at 30% 0%, #143140 0, var(--bg) 60%); color:var(--fg);
+    font: 15px/1.5 "Libre Franklin","Segoe UI",Roboto,Arial,sans-serif; }
+  .box { width:min(460px,100%); background:var(--bar); border:1px solid var(--line); border-top:3px solid var(--hot); border-radius:14px; padding:22px 22px 18px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+  h1 { margin:0 0 4px; font-size:22px; font-style:italic; font-weight:800; text-transform:uppercase; color:var(--on); }
+  h1 b { color:var(--hot); }
+  p { margin:8px 0; }
+  .dim { color:var(--dim); font-size:13px; }
+  .code { margin:16px 0; text-align:center; font: 800 32px/1 ui-monospace,Consolas,monospace; letter-spacing:.12em; color:var(--on);
+    background:#07141c; border:1px dashed var(--line); border-radius:10px; padding:14px; }
+  input.code { width:100%; text-transform:uppercase; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; border:0; border-radius:10px; padding:12px 16px;
+    font-weight:700; font-size:15px; cursor:pointer; text-decoration:none; }
+  .go { background:var(--hot); color:#1a0d00; }
+  .go:hover { filter:brightness(1.08); }
+  .dc { background:#5865f2; color:#fff; }
+  .who { display:flex; align-items:center; gap:10px; margin:10px 0; color:var(--on); }
+  .who img, .who .ini { width:36px; height:36px; border-radius:50%; }
+  .who .ini { display:inline-flex; align-items:center; justify-content:center; background:var(--accent); color:#06202a; font-weight:800; }
+  .ok { color:#7ee08a; font-weight:700; }
+  .bad { color:#ff8a80; }
+  ul { margin:6px 0; padding-left:20px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main class="box">
+  <h1>Connect <b>HFH Client</b></h1>
+  <p class="dim">Link the HFH Client on your PC with your Fly High Hub account. Your cosmetics (frame, title, avatar, name color, skins) are then shown to other HFH Client players, together with the HFH Client badge.</p>
+
+  <div id="load" class="dim">Loading…</div>
+
+  <section id="off" hidden><p class="bad">Hub accounts are not available right now. Please try again later.</p></section>
+
+  <section id="login" hidden>
+    <p>First log in to the Hub with Discord.</p>
+    <a id="loginBtn" class="btn dc" href="#">Log in with Discord</a>
+  </section>
+
+  <section id="confirm" hidden>
+    <div class="who" id="who"></div>
+    <p>Does this code match the one shown in your HFH Client?</p>
+    <input id="code" class="code" maxlength="9" autocomplete="off" spellcheck="false" aria-label="Code">
+    <p class="dim">The client gets:</p>
+    <ul class="dim">
+      <li>your Discord name and avatar (to show who you are)</li>
+      <li>the right to publish cosmetics for your game ID</li>
+    </ul>
+    <p class="dim">It never gets your Discord login, and you can disconnect it at any time.</p>
+    <button id="approve" class="btn go">Connect</button>
+    <p id="msg" class="bad" hidden></p>
+  </section>
+
+  <section id="done" hidden>
+    <p class="ok">✓ Connected.</p>
+    <p>You can close this page and go back to the HFH Client.</p>
+  </section>
+
+  <section id="devs" hidden>
+    <p class="dim" style="margin-top:18px">Connected clients:</p>
+    <ul id="devList" class="dim"></ul>
+  </section>
+</main>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const show = id => { ["load", "off", "login", "confirm", "done"].forEach(x => $(x).hidden = x !== id); };
+  const norm = s => { const c = String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); return c.length > 4 ? c.slice(0, 4) + "-" + c.slice(4) : c; };
+  const code0 = norm(new URLSearchParams(location.search).get("code"));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const day = t => t ? new Date(t).toLocaleDateString() : "–";
+
+  async function devices() {
+    try {
+      const r = await fetch("/api/client/devices"); if (!r.ok) return;
+      const d = (await r.json()).devices || []; if (!d.length) return;
+      $("devList").innerHTML = d.map(x => `<li>${esc(x.label || "HFH Client")} · last used ${day(x.seen)} <a href="#" data-id="${x.id}" style="color:var(--accent)">disconnect</a></li>`).join("");
+      $("devs").hidden = false;
+    } catch (e) {}
+  }
+  $("devList").addEventListener("click", async e => {
+    const id = e.target.dataset && e.target.dataset.id; if (!id) return;
+    e.preventDefault();
+    await fetch("/api/client/devices/revoke", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: +id }) });
+    e.target.closest("li").remove();
+  });
+
+  $("code").addEventListener("input", e => { e.target.value = norm(e.target.value); });
+  $("approve").addEventListener("click", async () => {
+    const code = norm($("code").value); $("msg").hidden = true;
+    if (code.length !== 9) { $("msg").textContent = "Please enter the 8-character code from the client."; $("msg").hidden = false; return; }
+    $("approve").disabled = true;
+    try {
+      const r = await fetch("/api/client/link/approve", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code }) });
+      if (r.ok) { show("done"); devices(); return; }
+      $("msg").textContent = r.status === 404 ? "This code is wrong or expired. Click “Connect Hub account” in the client again for a new code." : "Something went wrong. Please try again.";
+      $("msg").hidden = false;
+    } catch (e) { $("msg").textContent = "No connection. Please try again."; $("msg").hidden = false; }
+    $("approve").disabled = false;
+  });
+
+  (async () => {
+    let me;
+    try { me = await (await fetch("/api/acct/me")).json(); } catch (e) { me = { on: false }; }
+    if (!me.on) return show("off");
+    if (!me.user) {
+      const back = code0.length === 9 ? "/client/link/?code=" + code0 : "#account";
+      $("loginBtn").href = "/api/acct/login?back=" + encodeURIComponent(back);
+      return show("login");
+    }
+    const u = me.user, ini = esc((u.name || "?").slice(0, 1).toUpperCase());
+    $("who").innerHTML = (u.avatar ? `<img alt="" src="https://cdn.discordapp.com/avatars/${esc(u.avatar)}.png?size=64">` : `<span class="ini">${ini}</span>`) + `<span>${esc(u.name)}</span>`;
+    $("code").value = code0;
+    show("confirm");
+    devices();
+  })();
+})();
+</script>
+</body>
+</html>
