@@ -1597,9 +1597,29 @@ window.HFH_JPCHG.params = {
   document.addEventListener("click", (e) => { const f = e.target.closest && e.target.closest("#tab-sources [data-srcf]"); if (f) { srcF = f.dataset.srcf; renderSources(); } });
   document.addEventListener("input", (e) => { if (e.target.matches && e.target.matches("#tab-sources [data-srcq]")) { srcQ = e.target.value; const pos = e.target.selectionStart; renderSources(); const i = $("#tab-sources [data-srcq]"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (e2) {} } } });
 
+  /* ---------------------------------------------------------------- Seite: Auswechslung (#wiki/substitutions, 14.12.2026)
+     Was bleibt nach dem Auswechseln? Inhalt in lib/subs.js (EN/DE, andere Sprachen = EN), Quellen-Abzeichen wie auf "Herkunft". */
+  const subT = () => { const S = window.HFH_SUBS; return S ? (S[L()] || S.en) : null; };
+  function renderSubs() {
+    const root = $("#tab-substitutions"); if (!root) return;
+    const S = window.HFH_SUBS, t = subT(); if (!t) { root.innerHTML = ""; return; }
+    const bd = (k) => { const x = t.src[k] || t.src.open; return `<span class="src-b src-${k === "open" ? "txt" : k}" title="${esc(x[1])}">${esc(x[0])}</span>`; };
+    const li = (it) => `<li>${esc(it[0])} ${bd(it[1])}</li>`;
+    const ex = S.rows.map((r, i) => { const c = charBy(r.id); if (!c) return "";
+      return `<tr><td class="nw"><a class="wl" href="#player-${c.id}"><img class="head r-${c.rarity}" src="${img.head(c.id)}" alt="" style="width:26px;height:26px;vertical-align:middle;margin-right:6px">${esc(cName(c))}</a></td><td class="nw">${esc(r.part)}</td><td>${esc(t.ex[i] || "")}</td><td>${bd(r.src)}</td></tr>`; }).join("");
+    root.innerHTML = `<p class="wk-intro">${esc(t.intro)}</p>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.tldrH)}</h2><ul class="sub-ul">${t.tldr.map(li).join("")}</ul></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.readH)}</h2><div class="src-wrap"><table class="wk-tbl"><tr><th>${esc(t.readCols[0])}</th><th>${esc(t.readCols[1])}</th></tr>${t.read.map((r) => `<tr><td class="nw"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join("")}</table></div></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.exH)}</h2><div class="src-wrap"><table class="wk-tbl src-tbl"><tr>${t.exCols.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${ex}</table></div></div>
+      ${t.secs.map((sec) => `<div class="wk-panel"><h2 class="wk-h2">${esc(sec.h)}</h2><ul class="sub-ul">${sec.items.map(li).join("")}</ul></div>`).join("")}
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.openH)}</h2><ul class="sub-ul">${t.open.map((x) => `<li>${esc(x)} ${bd("open")}</li>`).join("")}</ul></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.srcH)}</h2><div class="src-leg">${["cap", "game", "tab", "obs", "open"].map((k) => `<div>${bd(k)} <span class="hint2">${esc(t.src[k][1])}</span></div>`).join("")}</div>
+        <p class="hint2" style="margin-top:10px">${esc(t.more)} ${a("sources", esc(t.moreLink))} · ${esc(S.v)}</p></div>`;
+  }
+
   function labels() {
     const t = w(), set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-    set("secWiki", t.wiki); set("secLook", hm().look); set("secCal", hm().cal); set("secPro", hm().pro); set("tabWiki", t.home); set("tabSch", t.schools); set("tabBo", t.bonds); set("tabBan", t.banners); set("tabRel", t.rel); set("tabCodes", t.codes); set("tabEv", evT().tab); set("tabCC", t.cc); set("tabFx", fxT().tab); set("tabSrc", srT().tab); set("tabVid", "Videos"); set("tabCCVid", L() === "de" ? "CC-Videos" : "CC videos"); set("tabPkVid", L() === "de" ? "Peak-Videos" : "Peak videos");
+    set("secWiki", t.wiki); set("secLook", hm().look); set("secCal", hm().cal); set("secPro", hm().pro); set("tabWiki", t.home); set("tabSch", t.schools); set("tabBo", t.bonds); set("tabBan", t.banners); set("tabRel", t.rel); set("tabCodes", t.codes); set("tabEv", evT().tab); set("tabCC", t.cc); set("tabFx", fxT().tab); set("tabSrc", srT().tab); set("tabSubs", (subT() || { tab: "Substitutions" }).tab); set("tabVid", "Videos"); set("tabCCVid", L() === "de" ? "CC-Videos" : "CC videos"); set("tabPkVid", L() === "de" ? "Peak-Videos" : "Peak videos");
   }
   const AM = /^(player|memory|coach|school|bond|collection)-([a-z0-9-]+)$/;
   let curKey = null;
@@ -1613,7 +1633,7 @@ window.HFH_JPCHG.params = {
       return;
     }
     curKey = null;
-    if (h === "wiki") renderHome(); else if (h === "schools") renderSchools(); else if (h === "bonds") renderBonds(); else if (h === "banners") renderBanners(); else if (h === "releases") renderReleases(); else if (h === "codes") renderCodes(); else if (h === "events") renderEvents(); else if (h === "clubcontest") renderCC(); else if (h === "formula") renderFormula(); else if (h === "sources") renderSources(); else if (h === "videos") renderVideos(""); else if (h === "ccvideos") renderVideos("cc"); else if (h === "peakvideos") renderVideos("peak");
+    if (h === "wiki") renderHome(); else if (h === "schools") renderSchools(); else if (h === "bonds") renderBonds(); else if (h === "banners") renderBanners(); else if (h === "releases") renderReleases(); else if (h === "codes") renderCodes(); else if (h === "events") renderEvents(); else if (h === "clubcontest") renderCC(); else if (h === "formula") renderFormula(); else if (h === "sources") renderSources(); else if (h === "substitutions") renderSubs(); else if (h === "videos") renderVideos(""); else if (h === "ccvideos") renderVideos("cc"); else if (h === "peakvideos") renderVideos("peak");
     const sel = document.querySelector('.tab[aria-selected="true"]'); if (sel) setTitle(sel.textContent);
   }
   function rerenderArt() { const y = scrollY; route(); scrollTo(0, y); }
