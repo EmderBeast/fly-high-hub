@@ -1,0 +1,33 @@
+
+=== 2026-12-14T17:48:56.785Z jazz_def: side d, pool g, engine 4.63.293, 8 opponents, P 12/40/120
+opponents: 74,75,25,24,34,33,22,26
+start: spec auto auto switch off || court USHIJIMA | SAWAMURA | SUGAWARA After-School | OIKAWA School Festival | KAGEYAMA Jazz | HINATA Jazz || Li NISHINOYA Jazz for MB || bench - || coach 1>BOKUTO School Festival lead SAWAMURA School Flag open - set auto || specialty auto
+start value: 0.6 % (margin -4.07)
+sweep 1 player: 466 candidates, 5.7 min; best: player SUGAWARA After-School -> HIGASHIYAMA 37.5 pts (margin +3.36) ; player OIKAWA School Festival -> HIGASHIYAMA 37.5 pts (margin +3.31) ; player OIKAWA School Festival -> TSUKISHIMA Practice 37.3 pts (margin +3.37)
+  -> taken: player SUGAWARA After-School -> HIGASHIYAMA  now ~39.0 %
+  spec auto auto switch off || court USHIJIMA | SAWAMURA | HIGASHIYAMA | OIKAWA School Festival | KAGEYAMA Jazz | HINATA Jazz || Li NISHINOYA Jazz for MB || bench - || coach 1>BOKUTO School Festival lead SAWAMURA School Flag open - set auto
+sweep 1 player #2: 469 candidates, 8.6 min; best: player OIKAWA School Festival -> KOGANEGAWA 36.5 pts (margin +3.34) ; player USHIJIMA -> RISEKI 36.5 pts (margin +3.33) ; player OIKAWA School Festival -> KOZUME 36.3 pts (margin +3.34)
+  -> taken: player OIKAWA School Festival -> KOGANEGAWA  now ~75.4 %
+  spec auto auto switch off || court USHIJIMA | SAWAMURA | HIGASHIYAMA | KOGANEGAWA | KAGEYAMA Jazz | HINATA Jazz || Li NISHINOYA Jazz for MB || bench - || coach 1>BOKUTO School Festival lead SAWAMURA School Flag open - set auto
+sweep 1 player #3: 469 candidates, 10.8 min; best: player SAWAMURA -> TSUKISHIMA Practice -0.2 pts (margin +0.01) ; player SAWAMURA -> KUNIMI -0.2 pts (margin +0.01) ; player USHIJIMA -> TESHIRO -0.2 pts (margin +0.01)
+sweep 1 bond: 23 candidates, 11.7 min; best: bond The Wolf Pack: IWAIZUMI Practice on 3, KYOTANI Practice on 2 -0.2 pts (margin -0.02) ; bond DATE KOGYO's Wing Spiker: SASAYA on 2, OBARA on 3 -0.2 pts (margin +0.00) ; bond DATE KOGYO's Wing Spiker: SASAYA on 1, OBARA on 3 -0.4 pts (margin -0.02)
+sweep 1 pair: 104 candidates, 14.1 min; best: pair SAWAMURA -> KAWASHIMA + USHIJIMA -> HAGA 24.6 pts (margin +2.28) ; pair SAWAMURA -> KAWASHIMA + USHIJIMA -> FUTAMATA 24.6 pts (margin +2.28) ; pair SAWAMURA -> TASHIRO + USHIJIMA -> HAGA 24.6 pts (margin +2.28)
+  -> taken: pair SAWAMURA -> KAWASHIMA + USHIJIMA -> HAGA  now ~100.0 %
+  spec auto auto switch off || court HAGA | KAWASHIMA | HIGASHIYAMA | KOGANEGAWA | KAGEYAMA Jazz | HINATA Jazz || Li NISHINOYA Jazz for MB || bench - || coach 1>BOKUTO School Festival lead SAWAMURA School Flag open - set auto
+sweep 1 bench: 119 candidates, 15.0 min; best: bench (free) -> SAWAMURA 0.0 pts (margin +0.00) ; bench (free) -> SUGAWARA 0.0 pts (margin +0.00) ; bench (free) -> AZUMANE 0.0 pts (margin +0.00)
+sweep 1 place: 15 candidates, 15.1 min; best: places 1 <-> 2 0.0 pts (margin +0.00) ; places 1 <-> 3 0.0 pts (margin +0.00) ; places 1 <-> 4 0.0 pts (margin +0.00)
+sweep 1 libero: 1 candidates, 15.1 min; best: libero for S 0.0 pts (margin +0.00)
+sweep 1 memory: 158 candidates, 15.4 min; best: memory HAGA: Set Boost: S 0.0 pts (margin +0.00) ; memory HAGA: Serve Boost: TOBIO KAGEYAMA (KITAGAWA DAIICHI) 0.0 pts (margin +0.00) ; memory HAGA: Set Boost: KENMA KOZUME (Practice) 0.0 pts (margin +0.00)
+sweep 1 settings: 27 candidates, 15.4 min; best: coach 2 0.0 pts (margin +0.00) ; coach 3 0.0 pts (margin +0.00) ; coach 4 0.0 pts (margin +0.00)
+sweep 1 spec: 1 candidates, 15.4 min; best: auto switch on 0.0 pts (margin +0.00)
+sweep 2 player: 478 candidates, 15.9 min; best: player HAGA -> KINOSHITA 0.0 pts (margin +0.00) ; player HAGA -> TANAKA Practice 0.0 pts (margin +0.00) ; player HAGA -> ENNOSHITA Practice 0.0 pts (margin +0.00)
+sweep 2 bond: 98 candidates, 18.0 min; best: bond DATE KOGYO's Wing Spiker: SASAYA on 4, OBARA on 3 0.0 pts (margin +0.00) ; bond The Wolf Pack: IWAIZUMI Practice on 3, KYOTANI Practice on 4 0.0 pts (margin +0.00) ; bond "Pivot" and "Control Tower": KUROO Practice on 2, KOZUME Practice on 1 -24.4 pts (margin -2.25)
+sweep 2 bench: 119 candidates, 18.6 min; best: bench (free) -> SAWAMURA 0.0 pts (margin +0.00) ; bench (free) -> SUGAWARA 0.0 pts (margin +0.00) ; bench (free) -> AZUMANE 0.0 pts (margin +0.00)
+sweep 2 place: 15 candidates, 18.7 min; best: places 1 <-> 2 0.0 pts (margin +0.00) ; places 1 <-> 3 0.0 pts (margin +0.00) ; places 1 <-> 4 0.0 pts (margin +0.00)
+sweep 2 libero: 1 candidates, 18.7 min; best: libero for S 0.0 pts (margin +0.00)
+sweep 2 memory: 158 candidates, 18.9 min; best: memory HAGA: Set Boost: S 0.0 pts (margin +0.00) ; memory HAGA: Serve Boost: TOBIO KAGEYAMA (KITAGAWA DAIICHI) 0.0 pts (margin +0.00) ; memory HAGA: Set Boost: KENMA KOZUME (Practice) 0.0 pts (margin +0.00)
+sweep 2 settings: 27 candidates, 18.9 min; best: coach 2 0.0 pts (margin +0.00) ; coach 3 0.0 pts (margin +0.00) ; coach 4 0.0 pts (margin +0.00)
+sweep 2 spec: 1 candidates, 18.9 min; best: auto switch on 0.0 pts (margin +0.00)
+sweep 2: nothing better, done
+final (600 matches per opponent, new seeds): 100.0 %  18.9 min
+spec auto auto switch off || court HAGA | KAWASHIMA | HIGASHIYAMA | KOGANEGAWA | KAGEYAMA Jazz | HINATA Jazz || Li NISHINOYA Jazz for MB || bench - || coach 1>BOKUTO School Festival lead SAWAMURA School Flag open - set auto

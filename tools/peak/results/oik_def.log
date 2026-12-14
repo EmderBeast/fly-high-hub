@@ -1,0 +1,33 @@
+
+=== 2026-12-14T17:48:56.769Z oik_def: side d, pool g, engine 4.63.293, 8 opponents, P 12/40/120
+opponents: 74,75,25,24,34,33,22,26
+start: spec auto auto switch off || court HOSHIUMI Winter Sports | KUNIMI Sports Festival | SUGAWARA After-School | OIKAWA School Festival | IWAIZUMI School Festival | USHIJIMA School Festival || Li WATARI for MB || bench - || coach 1>HOSHIUMI Winter Sports lead - open - set auto || specialty auto
+start value: 8.2 % (margin -2.91)
+sweep 1 player: 358 candidates, 6.6 min; best: player SUGAWARA After-School -> HIRUGAMI Winter Sports 12.3 pts (margin +1.20) ; player KUNIMI Sports Festival -> HIRUGAMI Winter Sports 10.1 pts (margin +0.97) ; player SUGAWARA After-School -> KUROO Fireworks Festival 3.4 pts (margin +0.57)
+  -> taken: player SUGAWARA After-School -> HIRUGAMI Winter Sports  now ~19.9 %
+  spec auto auto switch off || court HOSHIUMI Winter Sports | KUNIMI Sports Festival | HIRUGAMI Winter Sports | OIKAWA School Festival | IWAIZUMI School Festival | USHIJIMA School Festival || Li WATARI for MB || bench - || coach 1>HOSHIUMI Winter Sports lead - open - set auto
+sweep 1 player #2: 358 candidates, 13.6 min; best: player KUNIMI Sports Festival -> KOZUME Term-End 10.4 pts (margin +0.64) ; player KUNIMI Sports Festival -> KUROO Fireworks Festival 3.6 pts (margin +0.18) ; player KUNIMI Sports Festival -> TENDO Winter Break 3.3 pts (margin +0.09)
+  -> taken: player KUNIMI Sports Festival -> KOZUME Term-End  now ~30.3 %
+  spec auto auto switch off || court HOSHIUMI Winter Sports | KOZUME Term-End | HIRUGAMI Winter Sports | OIKAWA School Festival | IWAIZUMI School Festival | USHIJIMA School Festival || Li WATARI for MB || bench - || coach 1>HOSHIUMI Winter Sports lead - open - set auto
+sweep 1 player #3: 356 candidates, 20.3 min; best: player KOZUME Term-End -> KUROO Fireworks Festival -6.8 pts (margin -0.46) ; player KOZUME Term-End -> TENDO Winter Break -7.1 pts (margin -0.55) ; player KOZUME Term-End -> HAIBA Term-End -9.4 pts (margin -0.65)
+sweep 1 bond: 27 candidates, 22.0 min; best: bond After-School: NISHINOYA After-School on L, SUGAWARA After-School on 2 -8.7 pts (margin -0.57) ; bond KARASUNO's Prodigies: KAGEYAMA on 2, NISHINOYA After-School on L -13.9 pts (margin -0.94) ; bond Teammates on the Court: KAGEYAMA Practice on 2, HINATA Practice on 3 -14.6 pts (margin -1.21)
+sweep 1 bench: 117 candidates, 35.8 min; best: bench (free) -> KUNIMI Sports Festival 1.1 pts (margin +0.01) ; bench (free) -> KITA 0.0 pts (margin +0.00) ; bench (free) -> SAWAMURA 0.0 pts (margin +0.00)
+sweep 1 place: 20 candidates, 38.6 min; best: rotate by 5 3.2 pts (margin +0.21) ; places 2 <-> 6 0.2 pts (margin +0.01) ; places 2 <-> 5 -0.3 pts (margin -0.03)
+  -> taken: rotate by 5  now ~33.5 %
+  spec auto auto switch off || court USHIJIMA School Festival | HOSHIUMI Winter Sports | KOZUME Term-End | HIRUGAMI Winter Sports | OIKAWA School Festival | IWAIZUMI School Festival || Li WATARI for MB || bench - || coach 1>HOSHIUMI Winter Sports lead - open - set auto
+sweep 1 place #2: 20 candidates, 41.5 min; best: places 1 <-> 3 0.4 pts (margin +0.01) ; places 1 <-> 6 0.3 pts (margin +0.01) ; places 3 <-> 6 0.2 pts (margin +0.06)
+sweep 1 libero: 18 candidates, 44.2 min; best: libero NISHINOYA 0.3 pts (margin +0.01) ; libero NISHINOYA Jazz 0.2 pts (margin +0.01) ; libero NISHINOYA Practice 0.0 pts (margin +0.00)
+sweep 1 memory: 150 candidates, 52.7 min; best: memory KOZUME Term-End: Set Boost: S 0.4 pts (margin +0.05) ; memory KOZUME Term-End: Serve Boost: TOBIO KAGEYAMA (KITAGAWA DAIICHI) 0.4 pts (margin +0.05) ; memory KOZUME Term-End: Serve Boost: EITA SEMI 0.4 pts (margin +0.05)
+sweep 1 settings: 25 candidates, 55.4 min; best: setter slot 5 0.8 pts (margin +0.06) ; block leader KOZUME Term-End 0.3 pts (margin -0.01) ; block leader HOSHIUMI Winter Sports 0.2 pts (margin -0.01)
+sweep 1 spec: 2 candidates, 56.2 min; best: specialty power 0.0 pts (margin +0.00) ; auto switch on 0.0 pts (margin +0.00)
+sweep 2 player: 356 candidates, 65.2 min; best: player KOZUME Term-End -> KUROO Fireworks Festival -7.3 pts (margin -0.37) ; player KOZUME Term-End -> TENDO Winter Break -9.3 pts (margin -0.67) ; player KOZUME Term-End -> AONE After-School -10.0 pts (margin -0.68)
+sweep 2 bond: 27 candidates, 67.5 min; best: bond After-School: NISHINOYA After-School on L, SUGAWARA After-School on 3 -10.0 pts (margin -0.67) ; bond Teammates on the Court: KAGEYAMA Practice on 3, HINATA Practice on 4 -17.3 pts (margin -1.36) ; bond KARASUNO's Prodigies: KAGEYAMA on 3, NISHINOYA After-School on L -17.7 pts (margin -1.30)
+sweep 2 bench: 117 candidates, 77.6 min; best: bench (free) -> SUGAWARA After-School 1.0 pts (margin +0.06) ; bench (free) -> SAWAMURA 0.0 pts (margin +0.00) ; bench (free) -> SUGAWARA 0.0 pts (margin +0.00)
+sweep 2 place: 20 candidates, 79.4 min; best: places 1 <-> 3 0.4 pts (margin +0.01) ; places 1 <-> 6 0.3 pts (margin +0.01) ; places 3 <-> 6 0.2 pts (margin +0.06)
+sweep 2 libero: 18 candidates, 81.2 min; best: libero NISHINOYA 0.3 pts (margin +0.01) ; libero NISHINOYA Jazz 0.2 pts (margin +0.01) ; libero NISHINOYA Practice 0.0 pts (margin +0.00)
+sweep 2 memory: 150 candidates, 87.3 min; best: memory KOZUME Term-End: Set Boost: S 0.4 pts (margin +0.05) ; memory KOZUME Term-End: Serve Boost: TOBIO KAGEYAMA (KITAGAWA DAIICHI) 0.4 pts (margin +0.05) ; memory KOZUME Term-End: Serve Boost: EITA SEMI 0.4 pts (margin +0.05)
+sweep 2 settings: 25 candidates, 89.3 min; best: setter slot 5 0.8 pts (margin +0.06) ; block leader KOZUME Term-End 0.3 pts (margin -0.01) ; block leader HOSHIUMI Winter Sports 0.2 pts (margin -0.01)
+sweep 2 spec: 2 candidates, 89.9 min; best: specialty power 0.0 pts (margin +0.00) ; auto switch on 0.0 pts (margin +0.00)
+sweep 2: nothing better, done
+final (600 matches per opponent, new seeds): 35.3 %  90.6 min
+spec auto auto switch off || court USHIJIMA School Festival | HOSHIUMI Winter Sports | KOZUME Term-End | HIRUGAMI Winter Sports | OIKAWA School Festival | IWAIZUMI School Festival || Li WATARI for MB || bench - || coach 1>HOSHIUMI Winter Sports lead - open - set auto
