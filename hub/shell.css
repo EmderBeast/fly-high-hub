@@ -104,7 +104,7 @@ body.m-top #side .opts { display:none; }
 #side ul.ctxl { list-style:none; margin:0; padding:0; }
 body.noside { --side:0px; }
 body.noside #side { display:none; }
-#side .prefOpen { justify-content:flex-start; border-color:var(--line); }
+#side .prefOpen, #side .orderOpen { justify-content:flex-start; border-color:var(--line); }
 #side .sep { height:1px; background:var(--line); margin:8px 4px; }
 #side .opts { margin-top:auto; padding:10px 6px 0; display:flex; flex-direction:column; gap:10px; border-top:1px solid var(--line); }
 #side .ver { font-size:11px; color:var(--faint); padding:0 4px; }
@@ -144,7 +144,7 @@ html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { backgro
 /* ---------- Fenster "Anpassen" ---------- */
 #prefs { display:none; position:fixed; inset:0; z-index:60; background:rgba(2,8,12,.6); padding:min(6vh,48px) 12px; overflow-y:auto; }
 #prefs.on { display:block; }
-#prefs .pbox { max-width:720px; margin:0 auto; background:var(--bar); border:1px solid var(--line); border-top:3px solid var(--accent); border-radius:14px; padding:16px 18px 14px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+#prefs .pbox { max-width:800px; margin:0 auto; background:var(--bar); border:1px solid var(--line); border-top:3px solid var(--accent); border-radius:14px; padding:16px 18px 14px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
 #prefs .phead { display:flex; align-items:center; }
 #prefs h2 { margin:0; font-size:21px; font-style:italic; font-weight:800; text-transform:uppercase; color:var(--on); }
 #prefs .pclose { margin-left:auto; font-size:16px; }
@@ -172,6 +172,24 @@ html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { backgro
 #prefs .star { appearance:none; border:0; background:transparent; color:var(--faint); font-size:17px; cursor:pointer; padding:2px 5px; border-radius:6px; }
 #prefs .star[aria-pressed="true"] { color:var(--hot); }
 #prefs .star:hover { background:var(--hov); }
+#bar .ddo { appearance:none; display:block; margin:8px 0 0 auto; border:0; background:transparent; color:var(--faint); font:inherit; font-size:12px; cursor:pointer; padding:4px 6px; border-radius:6px; }
+#bar .ddo:hover, #bar .ddo:focus-visible { color:var(--accent); background:var(--hov); }
+/* Reihenfolge (14.12.2026): Griff ⠿ zum Ziehen, Pfeile ▲ ▼ */
+#prefs legend { display:flex; align-items:center; gap:4px; }
+#prefs legend .mv { margin-left:4px; }
+#prefs .grip { flex:none; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; color:var(--faint); font-size:15px; line-height:1; padding:4px 3px; border-radius:6px; font-style:normal; }
+#prefs .grip:hover { color:var(--accent); background:var(--hov); }
+#prefs .sorting, #prefs .sorting * { cursor:grabbing!important; user-select:none; -webkit-user-select:none; }
+#prefs .drag { outline:2px dashed var(--accent); outline-offset:1px; border-radius:8px; background:color-mix(in srgb, var(--accent) 10%, transparent); }
+#prefs .mv { display:inline-flex; flex:none; }
+#prefs .mv button { appearance:none; border:0; background:transparent; color:var(--faint); font-size:10px; line-height:1; padding:5px 4px; cursor:pointer; border-radius:5px; }
+#prefs .mv button:hover, #prefs .mv button:focus-visible { color:var(--accent); background:var(--hov); }
+#prefs [data-sid]:first-child > .mv button[data-d="-1"], #prefs [data-sid]:first-child > legend > .mv button[data-d="-1"],
+#prefs [data-sid]:last-child > .mv button[data-d="1"], #prefs [data-sid]:last-child > legend > .mv button[data-d="1"] { visibility:hidden; }
+#prefs fieldset.pins { grid-column:1/-1; }
+@media (pointer:coarse) { #prefs .grip { font-size:18px; padding:8px 7px; } #prefs .mv button { font-size:12px; padding:8px 6px; } }
+#prefs fieldset.pins [data-sort] { display:flex; flex-wrap:wrap; gap:2px 14px; }
+#prefs fieldset.pins label { cursor:default; }
 #prefs .pfoot { display:flex; justify-content:space-between; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
 #prefs .pdone { background:var(--accent); color:#06202a; font-weight:700; }
 
