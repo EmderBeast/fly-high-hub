@@ -26,6 +26,8 @@ for (const f of ["tiertest.json", "extra.json", "memwissen.json"]) {
 }
 // gemessene Memory-Vergleiche (tools/mem-wissen.cjs), falls der Bot-Ordner sie noch nicht hat
 { const mw = path.join(out, "memwissen.json"); if (fs.existsSync(mw) && !H.chunks.some((c) => c.kind === "cc-memtest")) H.chunks = H.chunks.concat(JSON.parse(fs.readFileSync(mw, "utf8")).chunks); }
+// Auswechsel-Wissen (tools/sub-wissen.cjs, Seite #wiki/substitutions), falls der Bot-Ordner es noch nicht hat
+{ const sw = path.join(out, "subwissen.json"); if (fs.existsSync(sw) && !H.chunks.some((c) => c.kind === "mechanic-subs")) H.chunks = H.chunks.concat(JSON.parse(fs.readFileSync(sw, "utf8")).chunks); }
 // Video-Wissen (tools/video/vid-wissen.cjs), falls der Bot-Ordner es noch nicht hat
 { const vw = path.join(out, "vidwissen.json"); if (fs.existsSync(vw) && !H.chunks.some((c) => c.kind === "video")) H.chunks = H.chunks.concat(JSON.parse(fs.readFileSync(vw, "utf8")).chunks); }
 for (const c of H.chunks) { c.text = fixLinks(String(c.text || "")); }
