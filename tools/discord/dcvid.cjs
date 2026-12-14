@@ -47,6 +47,30 @@ function fullFile(id, src, master) {
   }
   throw new Error(id + ": full.mp4 zu groß");
 }
+// Kapitel (Zeitstempel) aus dem Video-Skript tools/video/videos/<id>.json: je Szene die Überschrift (tag/big oben),
+// Startzeit grob nach Textlänge geschätzt und dann auf den nächsten echten Bildwechsel (ffmpeg scene) gezogen.
+function chapters(id, input, total) {
+  const jf = path.join(HUB, "tools/video/videos", id + ".json");
+  if (!fs.existsSync(jf)) return [];
+  const V = JSON.parse(fs.readFileSync(jf, "utf8")), sc = V.scenes || [];
+  const len = sc.map((x) => String(x.say || "").length + 20), sum = len.reduce((a, b) => a + b, 0) || 1;
+  let acc = 0; const est = len.map((l) => { const t = (acc / sum) * total; acc += l; return t; });
+  let cuts = [];
+  try {
+    const r = require("child_process").spawnSync("ffmpeg", ["-hide_banner", "-i", input, "-an", "-vf", "fps=4,scale=192:-2,select='gt(scene,0.2)',showinfo", "-f", "null", "-"], { maxBuffer: 64 << 20 });
+    cuts = [...String(r.stderr).matchAll(/pts_time:([\d.]+)/g)].map((m) => +m[1]);
+  } catch (e) {}
+  const head = (x) => { const e = (x.els || []).find((e) => (e.kind === "tag" || e.kind === "big") && (e.y || 0) < 260); return e ? String(e.text || (e.lines || []).join(" ")).replace(/\s+/g, " ").trim() : null; };
+  const out = []; let prev = -1;
+  sc.forEach((x, i) => {
+    let t = i ? est[i] : 0;
+    if (i) { const c = cuts.filter((c) => c > prev + 3 && Math.abs(c - est[i]) < 25).sort((a, b) => Math.abs(a - est[i]) - Math.abs(b - est[i]))[0]; if (c != null) t = c; }
+    t = Math.max(prev + 1, Math.round(t)); prev = t;
+    const h = head(x);
+    if (h && (!out.length || out[out.length - 1].t !== h)) out.push({ s: t, t: h.length > 70 ? h.slice(0, 68) + "…" : h });
+  });
+  return out;
+}
 const old = (() => { try { return JSON.parse(fs.readFileSync(MAN, "utf8")).videos || {}; } catch { return {}; } })();
 const ids = new Set();
 for (const f of fs.readdirSync(VID)) {
@@ -120,7 +144,7 @@ for (const id of [...ids].sort()) {
   if (!src) continue;
   src.sig = AUDIO + src.sig;
   const o = old[id];
-  if (o && o.sig === src.sig && o.full && [...o.parts, o.full].every((p) => fs.existsSync(path.join(HUB, p.u)))) { videos[id] = { ...o, t: TITLE[id] || o.t || id }; continue; }
+  if (o && o.sig === src.sig && o.full && [...o.parts, o.full].every((p) => fs.existsSync(path.join(HUB, p.u)))) { videos[id] = { ...o, t: TITLE[id] || o.t || id }; if (!o.ch) { videos[id].ch = chapters(id, path.join(HUB, o.full.u), o.d || dur(path.join(HUB, o.full.u))); console.log(`${id}: ${videos[id].ch.length} Kapitel`); } continue; }
   // Ton für Discord: Stereo AAC-LC 48 kHz (die Seiten-Videos haben Mono-Ton; Discord-Apps spielten den teils stumm ab).
   // Bild wird nur kopiert. Aus dieser Fassung entstehen die Teile und, wenn klein genug, die Vorschau-Datei.
   const tmpM = fs.mkdtempSync(path.join(os.tmpdir(), "dcm-")), master = path.join(tmpM, "m.mp4");
@@ -136,6 +160,7 @@ for (const id of [...ids].sort()) {
   const full = parts.length === 1 ? { u: parts[0].u, b: parts[0].b, w: 1920, h: 1080 } : fullFile(id, src, master);
   fs.rmSync(tmpM, { recursive: true, force: true });
   videos[id] = { t: TITLE[id] || id, voice: src.voice, sig: src.sig, d: parts[parts.length - 1].e, parts, full };
+  videos[id].ch = chapters(id, path.join(HUB, full.u), videos[id].d);
   console.log(`${id}: ${parts.length} Teil(e), ${(parts.reduce((a, p) => a + p.b, 0) / 1048576).toFixed(1)} MiB`);
 }
 // Teile von Videos, die es nicht mehr gibt, entfernen

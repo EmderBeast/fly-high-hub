@@ -7,7 +7,8 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 
 export async function onRequest({ request, env, params }) {
   const url = new URL(request.url), id = String(params.id || "").replace(/[^\w.\-]/g, "");
-  const target = `${url.origin}/#video/${encodeURIComponent(id)}`;
+  const t = /^\d+$/.test(url.searchParams.get("t") || "") ? url.searchParams.get("t") : "";   // ?t=98: Kapitel, springt auf der Seite an die Stelle
+  const target = `${url.origin}/#video/${encodeURIComponent(id)}${t ? "/" + t : ""}`;
   let v = null;
   try {
     const r = await env.ASSETS.fetch(new URL("/discord/videos.json", url.origin));
