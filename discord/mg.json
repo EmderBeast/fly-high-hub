@@ -1,5 +1,5 @@
 {
- "made": "2026-12-13T22:29:49.579Z",
+ "made": "2026-12-14T18:09:35.343Z",
  "posts": [
   {
    "key": "mg-res-2026-12-09",
@@ -178,6 +178,33 @@
      "url": "https://fly-high-hub.pages.dev/wiki/events/",
      "color": 2278750,
      "description": "**Inarizaki** won.\nHub prediction was Inarizaki 77 % → ✅ the favourite won.\n\nAll results: https://fly-high-hub.pages.dev/wiki/events/",
+     "footer": {
+      "text": "Fly High Hub · Match Guess round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-open-2026-12-14",
+   "date": "2026-12-14",
+   "embeds": [
+    {
+     "title": "🏐 Match Guess Mon 14 Dec: Aoba Johsai vs Fukurodani",
+     "url": "https://fly-high-hub.pages.dev/wiki/events/",
+     "color": 9133302,
+     "description": "**Hub prediction:** Fukurodani wins **55 %** of the simulated matches (Aoba Johsai 45 % · Fukurodani 55 %).\n**Player support (in game):** Aoba Johsai 4.61 % · Fukurodani 95.39 %\n**Guess closes:** <t:1797278400:t> (<t:1797278400:R>)\n\n**Why:**\n• **Card power:** Fukurodani plays 1 UR card (Kotaro Bokuto), Aoba Johsai none.\n• **Mood:** Aoba Johsai 1 good / 0 bad, Fukurodani 0 good / 0 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %. That helps Aoba Johsai, but not enough to flip it.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/wiki/events/",
+     "fields": [
+      {
+       "name": "Aoba Johsai · Power",
+       "value": "1. Shigeru Yahaba (SR)\n2. Hajime Iwaizumi (SSR)\n3. Issei Matsukawa (SR)\n4. Akira Kunimi (SR)\n5. Takahiro Hanamaki (SR)\n6. Yutaro Kindaichi (SR)\nL. Shinji Watari (SR) 😄\n**Buff:** Increases all your players' Awareness and Reflex by 10%; when a player on your side performs a Critical touch, increases that player's Basic Stats by 2%, stacking up to 5 times",
+       "inline": true
+      },
+      {
+       "name": "Fukurodani · Power",
+       "value": "1. Kotaro Bokuto (UR)\n2. Tatsuki Washio (SSR)\n3. Keiji Akaashi (SSR)\n4. Yamato Sarukui (SR)\n5. Wataru Onaga (R)\n6. Akinori Konoha (SSR)\nL. Haruki Komi (SSR)\n**Buff:** At the start of each round, receive 30 Morale points; while your side is in [Team Moral Awakening], increases your players' Power stat by 45% and guarantees Critical on Power Spikes",
+       "inline": true
+      }
+     ],
      "footer": {
       "text": "Fly High Hub · Match Guess round 6"
      }
