@@ -207,7 +207,8 @@
   function curId() { return cur ? cur + "/" + (sub[cur] || "") : ""; }
   function setHash() {
     const h = curArea ? curArea : cur + (sub[cur] ? "/" + sub[cur] : "");
-    if (location.hash.slice(1) !== h) history.replaceState(null, "", "#" + h);
+    const hv = location.hash.slice(1), qi = hv.indexOf("?");   // Filter-Teil der Videoseiten (?o=new …) bleibt stehen, solange die Seite gleich ist
+    if ((qi > 0 ? hv.slice(0, qi) : hv) !== h) history.replaceState(null, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : ""));
     paint();
   }
   function syncSub(id) {
@@ -286,6 +287,8 @@
     let h = decodeURIComponent(raw || "").replace(/^#/, "").replace(/^\/+|\/+$/g, "");
     if (!h) return null;
     if (/^account(\?|$)/.test(h)) return { acct: true };   // Konto-Fenster (hub/account.js), darunter die zuletzt offene Seite
+    { const qi = h.indexOf("?"); if (qi > 0) { const qs = h.slice(qi + 1); h = h.slice(0, qi);   // Filter der Videoseiten (#wiki/peak-videos?o=new&s=Nekoma) -> wiki.js über hfh:vidQ
+      if (/videos$/.test(h) && /^[\w=&%.+-]*$/.test(qs)) try { localStorage.setItem("hfh:vidQ", qs + "|" + Date.now()); } catch (e) {} } }
     if (AREAS[h]) return { area: h };
     if (ALIAS[h]) { const a = ALIAS[h]; if (a[0] === "#") return { area: a.slice(1) }; h = a; }
     if (ART.test(h)) return { id: "wiki", page: h };
