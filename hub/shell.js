@@ -288,7 +288,17 @@
     if (AREAS[h]) return { area: h };
     if (ALIAS[h]) { const a = ALIAS[h]; if (a[0] === "#") return { area: a.slice(1) }; h = a; }
     if (ART.test(h)) return { id: "wiki", page: h };
-    let [id, page] = h.split("/");
+    // Video-Links: #video/<id>, #wiki/peak-videos/<id>, #peak-videos/<id> (Video wird auf der Videoseite geöffnet, Merker hfh:vidOpen für wiki.js)
+    const VP = { videos: 1, "cc-videos": 1, "peak-videos": 1 }, vid = (v) => { if (v && /^[a-z0-9.-]+$/i.test(v)) try { localStorage.setItem("hfh:vidOpen", v + "|" + Date.now()); } catch (e) {} };
+    let seg = h.split("/");
+    if ((seg[0] === "video" || seg[0] === "v") && seg[1]) { vid(seg[1]); return { id: "wiki", page: "videos" }; }
+    if (seg.length === 1 && /-(\d{4}-\d{2}(-\d{2})?|4\.\d+\.\d+)(-v\d+)?$/.test(seg[0])) { vid(seg[0]); return { id: "wiki", page: "videos" }; }   // nackte Video-id
+    if (AREAS[seg[0]] && seg[1]) seg = seg.slice(1);   // #teams/peak-videos -> peak-videos
+    if (ALIAS[seg[0]] && ALIAS[seg[0]][0] !== "#" && seg.length > 1) seg = ALIAS[seg[0]].split("/").concat(seg.slice(1));
+    else if (!TABS[seg[0]] && PAGES.wiki.includes(seg[0])) seg = ["wiki"].concat(seg);   // #peak-videos/<id>
+    if (seg[0] === "wiki" && (seg[1] === "peakvideos" || seg[1] === "ccvideos")) seg[1] = seg[1].replace("videos", "-videos");
+    if (seg[0] === "wiki" && VP[seg[1]] && seg[2]) vid(seg[2]);
+    let [id, page] = seg;
     if (!TABS[id]) return { id: "wiki", page: "home" };
     page = (page && OLD[id] && OLD[id][page]) || page || null;
     return { id, page };
