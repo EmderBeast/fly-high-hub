@@ -34,3 +34,24 @@ Beste Reihenfolge für eine neue Meta (Double Oracle):
 2. Verteidigung gegen `top:8` Angriffe suchen, die neuen Angriffe eingeschlossen.
 3. Die neuen Teams mit `mkmetacal10.js a:<tag> d:<tag>` in die Meta aufnehmen, die Rangliste neu bilden.
 4. Schritte 1 bis 3 wiederholen, bis kein Team mehr als 1 Punkt gewinnt.
+
+## Einwechslungen richtig testen (14.12.2026)
+
+Fehler, der bei der Prüfung eines Discord-Teams passiert ist: Ein eingewechselter Spieler (Tanaka für einen Ballwechsel, dann Oikawa
+für ihn) wurde nur „mitgezählt“. In seinem einen Ballwechsel bekam er nie den Ball, seine Erst-Spike-Boni (Tanaka S1/S4) liefen also nie.
+Daraus folgte ein unfairer Vergleich. Seit diesem Stand macht `gsearch4.js` das von selbst:
+
+- **Erzwungener Angreifer:** Jede Wechsel-Variante wird zusätzlich mit dem neuen Spieler als `opening` (erzwungener Angreifer,
+  solange er auf dem Feld steht) getestet. So zählt nicht nur „er war drin“, sondern „er hat auch angegriffen“.
+- **Wechselketten:** Ein eingewechselter Spieler darf ein oder zwei Ballwechsel später wieder für einen reinen Bankspieler raus
+  (z. B. Kunimi > Tanaka nach 1 > Oikawa nach 2). Die Engine spielt das; jede Einwechslung zählt gegen das Limit von 4.
+
+Regel für Hand-Vergleiche (ohne `gsearch4.js`):
+1. Prüfen, ob der eingewechselte Spieler überhaupt Ballkontakte hat (`pvpSeries(...).perA[id].touches`). 0 Kontakte = der Test
+   sagt nichts über ihn.
+2. Dann dieselbe Variante noch einmal mit `team.opening` auf ihn (`opening` zählt Spikes ab Matchbeginn, `null` = frei) rechnen und
+   den besseren Wert nehmen.
+3. Bedenken: Das Spiel lässt nur festlegen, wer angespielt wird, nicht ob er punktet.
+
+Ergebnis des Falls (Global, Top-8-Verteidigungen): Oikawa direkt nach Ballwechsel 1 für Kunimi 51,1 %; mit Tanaka dazwischen
+47,8 % (ohne Zwang) und 42,8–45,4 % (Tanaka erzwungen angespielt), weil er dann Korai Bälle wegnimmt und Oikawas [Inspired] später kommt.

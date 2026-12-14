@@ -85,7 +85,7 @@ if (!isMainThread) {
   // 'libero for OP' and no OP on the court Komori never played)
   // stricter (29.11.2026, second Komori search: libero for OP, the only OP went out after rally 1, Komori 0 touches): the role stands on
   // the court after all subs
-  const endIds = t => Object.values(t.slots).map(p => { const x = (t.subs || []).find(q => +q.out === p.id); return x ? +x.in : p.id; });
+  const endIds = t => Object.values(t.slots).map(p => { let id = p.id; for (let k = 0; k < 5; k++) { const x = (t.subs || []).find(q => +q.out === id); if (!x) break; id = +x.in; } return id; });
   const liPlays = t => t.liberoFor && t.liberoFor !== 'off' && endIds(t).some(id => D.charById[id].pos === t.liberoFor);
   // and he must touch the ball: two test matches against the first opponent (libero for S never came on in the simulator)
   const touchMemo = new Map();
@@ -93,13 +93,16 @@ if (!isMainThread) {
     const r = HFH.pvpSeries(D, t, oppTeams[0], 2, M.rules, 77); const v = !!(r.perA[id] && r.perA[id].touches > 0); touchMemo.set(k, v); return v; };
   const keepOk = t => KEEP.every(id => (Object.values(t.slots).some(p => p.id === id) || (t.libero && t.libero.id === id && liPlays(t) && touches(t, id))) && !(t.subs || []).some(x => +x.out === id));
   const valid0 = t => { if (!keepOk(t)) return false; const ids = members(t), n = ids.map(base); if (new Set(n).size !== n.length) return false;
-    for (const x of t.subs || []) { if (!t.bench.some(p => p.id === +x.in)) return false; if (!Object.values(t.slots).some(p => p.id === +x.out)) return false; }
+    // 14.12.2026: a sub may also take out a player who came in earlier (chain, e.g. Kunimi > Tanaka @1 > Oikawa @2); the engine plays that
+    for (const x of t.subs || []) { if (!t.bench.some(p => p.id === +x.in)) return false;
+      if (!Object.values(t.slots).some(p => p.id === +x.out) && !(t.subs || []).some(y => +y.in === +x.out && +y.afterRally < +x.afterRally)) return false; }
+    { const ins = (t.subs || []).map(x => +x.in), outs = (t.subs || []).map(x => +x.out); if (new Set(ins).size !== ins.length || new Set(outs).size !== outs.length) return false; }
     return (t.subs || []).length <= 4 && t.bench.length <= 6 && Object.values(t.slots).every(p => D.charById[p.id].pos !== 'Li') && t.bench.every(p => D.charById[p.id].pos !== 'Li'); };
   // every id of the team's settings follows a player swap
   const rename = (t, a, b) => { for (const k of ['attackRest', 'blockLead', 'finisher']) if (+t[k] === a) t[k] = b;
     if (Array.isArray(t.opening)) t.opening = t.opening.map(x => +x === a ? b : x); if (t.coach && +t.coach.target === a) t.coach.target = b;
     for (const x of t.subs || []) { if (+x.in === a) x.in = b; if (+x.out === a) x.out = b; } };
-  const show = t => `spec ${t.specialty || 'auto'}${side === 'd' ? ' auto switch ' + (t.autoSwitch ? 'on' : 'off') : ''} || court ${[1, 2, 3, 4, 5, 6].map(s => { const p = t.slots[s], x = (t.subs || []).find(q => +q.out === p.id); return x ? `${nm(p.id)}>${nm(+x.in)}@${x.afterRally}` : nm(p.id); }).join(' | ')} || Li ${nm(t.libero && t.libero.id)} for ${t.liberoFor} || bench ${t.bench.filter(p => !(t.subs || []).some(x => +x.in === p.id)).map(p => nm(p.id)).join(', ') || '-'} || coach ${t.coach.id}>${nm(+t.coach.target) || t.coach.target} lead ${nm(t.blockLead)} open ${(t.opening || []).map(nm).join(',') || '-'} set ${t.setterSlot}`;
+  const show = t => `spec ${t.specialty || 'auto'}${side === 'd' ? ' auto switch ' + (t.autoSwitch ? 'on' : 'off') : ''} || court ${[1, 2, 3, 4, 5, 6].map(s => { const p = t.slots[s], x = (t.subs || []).find(q => +q.out === p.id); if (!x) return nm(p.id); let txt = `${nm(p.id)}>${nm(+x.in)}@${x.afterRally}`, cur = +x.in; for (let k = 0; k < 4; k++) { const y = (t.subs || []).find(q => +q.out === cur); if (!y) break; txt += `>${nm(+y.in)}@${y.afterRally}`; cur = +y.in; } return txt; }).join(' | ')} || Li ${nm(t.libero && t.libero.id)} for ${t.liberoFor} || bench ${t.bench.filter(p => !(t.subs || []).some(x => +x.in === p.id)).map(p => nm(p.id)).join(', ') || '-'} || coach ${t.coach.id}>${nm(+t.coach.target) || t.coach.target} lead ${nm(t.blockLead)} open ${(t.opening || []).map(nm).join(',') || '-'} set ${t.setterSlot}`;
 
   // ---- moves: each returns [{key, team}] ----
   const subIn = t => new Set((t.subs || []).map(x => +x.in));
@@ -181,7 +184,18 @@ if (!isMainThread) {
           q.bench.push(q.slots[s]); q.slots[s] = build(id); q.subs.push({afterRally: 1, out: id, in: occ}); out.push({key: `new sub on ${s}: ${nm(id)} starts, ${nm(occ)} after rally 1`, team: q}); }
         // a pure bench player comes in for him
         for (const b of t.bench.filter(p => !subIn(t).has(p.id))) for (const r of [1, 2]) { const q = clone(t); q.subs.push({afterRally: r, out: occ, in: b.id}); out.push({key: `new sub on ${s}: ${nm(b.id)} for ${nm(occ)} after rally ${r}`, team: q}); } }
-      return out; }
+      // 14.12.2026 (Emder): chain, a player who came in goes out again for a pure bench player one or two rallies later
+      if (t.subs.length < 4) for (const x of t.subs) { const i = +x.in; if (t.subs.some(y => +y.out === i)) continue;
+        for (const b of t.bench.filter(p => !subIn(t).has(p.id))) for (const r of [x.afterRally + 1, x.afterRally + 2]) { const q = clone(t); q.subs.push({afterRally: r, out: i, in: b.id});
+          out.push({key: `chain: ${nm(b.id)} for ${nm(i)} after rally ${r}`, team: q}); } }
+      // 14.12.2026 (Emder): a player who comes in only helps with his first-spike bonuses (Tanaka S1/S4 and the like) when he gets the
+      // ball. So every sub move is also tried with the incoming player as forced attacker (opening): he takes the spikes while he is on court.
+      const twins = [];
+      for (const c of out) { const before = new Set((t.subs || []).map(y => y.in + '>' + y.out + '@' + y.afterRally));
+        for (const y of c.team.subs || []) { if (before.has(y.in + '>' + y.out + '@' + y.afterRally)) continue; const id = +y.in;
+          if ((c.team.opening || []).every(z => +z === id) && (c.team.opening || []).length) continue;
+          const q = clone(c.team); q.opening = [id, id, id, id, id]; twins.push({key: c.key + ` + ${nm(id)} as forced attacker`, team: q}); } }
+      return out.concat(twins); }
   };
 
   // ---- worker pool ----
