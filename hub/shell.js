@@ -294,7 +294,7 @@
     if ((seg[0] === "video" || seg[0] === "v") && seg[1]) { vid(seg[1]); return { id: "wiki", page: "videos" }; }
     if (seg.length === 1 && /-(\d{4}-\d{2}(-\d{2})?|4\.\d+\.\d+)(-v\d+)?$/.test(seg[0])) { vid(seg[0]); return { id: "wiki", page: "videos" }; }   // nackte Video-id
     if (AREAS[seg[0]] && seg[1]) seg = seg.slice(1);   // #teams/peak-videos -> peak-videos
-    if (ALIAS[seg[0]] && ALIAS[seg[0]][0] !== "#" && seg.length > 1) seg = ALIAS[seg[0]].split("/").concat(seg.slice(1));
+    if (!TABS[seg[0]] && ALIAS[seg[0]] && ALIAS[seg[0]][0] !== "#" && seg.length > 1) seg = ALIAS[seg[0]].split("/").concat(seg.slice(1));
     else if (!TABS[seg[0]] && PAGES.wiki.includes(seg[0])) seg = ["wiki"].concat(seg);   // #peak-videos/<id>
     if (seg[0] === "wiki" && (seg[1] === "peakvideos" || seg[1] === "ccvideos")) seg[1] = seg[1].replace("videos", "-videos");
     if (seg[0] === "wiki" && VP[seg[1]] && seg[2]) vid(seg[2]);
