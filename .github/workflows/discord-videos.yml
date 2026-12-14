@@ -1,0 +1,30 @@
+name: Discord videos
+# Baut die Discord-Fassungen der Hub-Videos (wiki/vid/dc/<id>/<n>.mp4 + discord/videos.json), sobald neue oder
+# geänderte Videos in wiki/vid landen. Der Bot hängt sie an seine Beiträge, damit sie direkt im Chat abspielen.
+on:
+  push:
+    branches: [main]
+    paths: ["wiki/vid/**", "!wiki/vid/dc/**", tools/discord/dcvid.cjs]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: discord-videos, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Discord-Fassungen bauen
+        run: node tools/discord/dcvid.cjs
+      - name: Speichern
+        run: |
+          git add -A wiki/vid/dc discord/videos.json
+          if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -m "Discord-Fassungen der Videos neu gebaut"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1
