@@ -1,0 +1,50 @@
+// Teil-Links für Videos: /v/<id> (14.12.2026).
+// Discord, WhatsApp & Co. sehen den Teil nach "#" nicht und zeigten bei #video/<id> nur die Startseite.
+// Diese Seite liefert eigene Vorschau-Tags mit og:video (mp4, Discord spielt es direkt im Chat ab) und
+// schickt Menschen per Weiterleitung auf die Videoseite im Hub (#video/<id>).
+// Daten: discord/videos.json (tools/discord/dcvid.cjs): Titel, Länge, full = eine mp4 <= 24 MiB.
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+export async function onRequest({ request, env, params }) {
+  const url = new URL(request.url), id = String(params.id || "").replace(/[^\w.\-]/g, "");
+  const target = `${url.origin}/#video/${encodeURIComponent(id)}`;
+  let v = null;
+  try {
+    const r = await env.ASSETS.fetch(new URL("/discord/videos.json", url.origin));
+    if (r.ok) v = ((await r.json()).videos || {})[id] || null;
+  } catch (e) {}
+  if (!v || !v.full) return Response.redirect(target, 302);
+  const title = v.t || id, video = `${url.origin}/${v.full.u}`, img = `${url.origin}/wiki/vid/${id}.jpg`;
+  const mins = v.d ? `${Math.floor(v.d / 60)}:${String(v.d % 60).padStart(2, "0")} min · ` : "";
+  const desc = `${mins}Fly High Hub video by Emder. Tap play to watch it right here, or open it on the Hub with a male or female voice.`;
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>${esc(title)} · Fly High Hub</title>
+<meta name="description" content="${esc(desc)}">
+<meta property="og:site_name" content="Fly High Hub">
+<meta property="og:type" content="video.other">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(url.origin + url.pathname)}">
+<meta property="og:image" content="${esc(img)}">
+<meta property="og:image:width" content="1920"><meta property="og:image:height" content="1080">
+<meta property="og:video" content="${esc(video)}">
+<meta property="og:video:url" content="${esc(video)}">
+<meta property="og:video:secure_url" content="${esc(video)}">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="${v.full.w || 1280}"><meta property="og:video:height" content="${v.full.h || 720}">
+<meta name="twitter:card" content="player">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:image" content="${esc(img)}">
+<meta name="twitter:player" content="${esc(video)}">
+<meta name="twitter:player:stream" content="${esc(video)}">
+<meta name="twitter:player:stream:content_type" content="video/mp4">
+<meta name="twitter:player:width" content="${v.full.w || 1280}"><meta name="twitter:player:height" content="${v.full.h || 720}">
+<meta name="theme-color" content="#a855f7">
+<meta http-equiv="refresh" content="0;url=${esc(target)}">
+<link rel="canonical" href="${esc(target)}">
+</head><body style="font-family:system-ui;background:#111;color:#eee;padding:24px">
+<p><a href="${esc(target)}" style="color:#c4b5fd">${esc(title)}</a> – opening the video on the Fly High Hub …</p>
+<script>location.replace(${JSON.stringify(target)});</script>
+</body></html>`;
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+}

@@ -26,7 +26,7 @@ for (const v of list) {
   const f = path.join(__dirname, "videos", v.id + ".json");
   if (!fs.existsSync(f)) { console.error("fehlt: " + f); continue; }
   const V = JSON.parse(fs.readFileSync(f, "utf8"));
-  const url = SITE + (v.char ? "/#wiki/player-" + v.char : PAGE[v.page] || "/#wiki");
+  const url = SITE + "/v/" + v.id; // Teil-Link (functions/v/[id].js): spielt in Discord & Co. direkt im Chat, öffnet sonst die Videoseite
   const where = (v.char ? `on the wiki page of ${V.title}` : v.page === "ccvideos" ? "on the page CC videos" : v.page === "peakvideos" ? "on the page Peak videos" : v.page === "clubcontest" ? "on the wiki page Club Contest" : v.page === "home" ? "on the wiki home page" : v.page === "videos" ? "on the wiki page Videos" : `on the wiki page Events${v.reg === "gl" ? " (Global)" : ""}`) + (v.page === "videos" ? "" : " and on the wiki page Videos (all videos)");
   const say = V.scenes.map((s) => s.say).join(" ");
   const shown = V.scenes.flatMap((s) => s.els).filter((e) => e.kind === "chip" || e.kind === "stamp")
