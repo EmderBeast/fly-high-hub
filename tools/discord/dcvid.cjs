@@ -16,6 +16,35 @@ const run = (cmd, args) => execFileSync(cmd, args, { stdio: ["ignore", "pipe", "
 const dur = (f) => +run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).trim();
 const rel = (f) => path.relative(HUB, f).split(path.sep).join("/");
 
+// Titel für die Teil-Links /v/<id> (functions/v/[id].js): aus EVVID/SPVID in wiki/lib/wiki.js
+const TITLE = (() => {
+  const src = fs.readFileSync(path.join(HUB, "wiki/lib/wiki.js"), "utf8"), vm = require("vm"), out = {};
+  const lit = (name) => { const m = src.match(new RegExp(`const ${name}\\s*=\\s*`)); if (!m) return null; const st = m.index + m[0].length, open = src[st], close = open === "[" ? "]" : "}";
+    let d = 0, q = null; for (let i = st; i < src.length; i++) { const c = src[i]; if (q) { if (c === "\\") i++; else if (c === q) q = null; continue; }
+      if (c === '"' || c === "'" || c === "`") q = c; else if (c === open) d++; else if (c === close && --d === 0) { try { return vm.runInNewContext("(" + src.slice(st, i + 1) + ")", {}); } catch { return null; } } } return null; };
+  for (const v of lit("EVVID") || []) if (v.id && v.t) out[v.id] = (v.t.en || v.t.de || "").replace(/^Video: /, "");
+  const sp = lit("SPVID") || {};
+  if (Object.keys(sp).length) { global.window = global; require(path.join(HUB, "wiki/lib/hfh-data.js"));
+    const tc = (x) => x.toLowerCase().replace(/(^|[\s\-'(])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    for (const [c, id] of Object.entries(sp)) { const ch = Object.values(HFH_RAW.characters).find((x) => String(x.id) === c); if (!out[id]) out[id] = `${ch ? tc(ch.name.replace(/ \(.*$/, "")) + (/\((.+)\)/.test(ch.name) ? " (" + ch.name.match(/\((.+)\)/)[1] + ")" : "") : "SP " + c}: skills, teams and the math`; } }
+  return out;
+})();
+const EMBED = Math.floor(24 * 1024 * 1024); // Pages: höchstens 25 MiB je Datei
+// Eine einzige Datei fürs Discord-Vorschaufenster (og:video auf /v/<id>): -f.mp4, wenn klein genug, sonst neu kodiert
+function fullFile(id, src) {
+  if (src.mp4 && fs.statSync(src.mp4).size <= EMBED) return { u: rel(src.mp4), b: fs.statSync(src.mp4).size, w: 1920, h: 1080 };
+  const out = path.join(OUT, id, "full.mp4"), input = src.mp4 || path.join(VID, id, `${src.voice}.m3u8`), d = dur(input);
+  let kb = Math.floor((EMBED * 0.93 * 8) / d / 1000) - 48;
+  for (let k = 0; k < 3; k++) {
+    const [w, h, fps] = kb >= 380 ? [1280, 720, 30] : kb >= 160 ? [960, 540, 25] : [854, 480, 15];
+    run("ffmpeg", ["-v", "error", "-y", "-i", input, "-vf", `scale=${w}:${h}:flags=lanczos,fps=${fps}`, "-c:v", "libx264", "-preset", "veryfast", "-tune", "stillimage",
+      "-b:v", kb + "k", "-maxrate", Math.round(kb * 1.6) + "k", "-bufsize", kb * 4 + "k", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "48k", "-ac", "1", "-movflags", "+faststart", out]);
+    const b = fs.statSync(out).size;
+    if (b <= EMBED) return { u: rel(out), b, w, h };
+    kb = Math.floor(kb * EMBED / b * 0.95);
+  }
+  throw new Error(id + ": full.mp4 zu groß");
+}
 const old = (() => { try { return JSON.parse(fs.readFileSync(MAN, "utf8")).videos || {}; } catch { return {}; } })();
 const ids = new Set();
 for (const f of fs.readdirSync(VID)) {
@@ -88,18 +117,19 @@ for (const id of [...ids].sort()) {
   const src = source(id);
   if (!src) continue;
   const o = old[id];
-  if (o && o.sig === src.sig && o.parts.every((p) => fs.existsSync(path.join(HUB, p.u)))) { videos[id] = o; continue; }
+  if (o && o.sig === src.sig && o.full && [...o.parts, o.full].every((p) => fs.existsSync(path.join(HUB, p.u)))) { videos[id] = { ...o, t: TITLE[id] || o.t || id }; continue; }
   let parts;
   if (src.mp4 && fs.statSync(src.mp4).size <= LIMIT) {
     const d = dur(src.mp4);
     fs.rmSync(path.join(OUT, id), { recursive: true, force: true });
     parts = [{ u: rel(src.mp4), b: fs.statSync(src.mp4).size, s: 0, e: Math.round(d) }];
   } else parts = cutParts(id, src);
-  videos[id] = { voice: src.voice, sig: src.sig, parts };
+  const full = fullFile(id, src);
+  videos[id] = { t: TITLE[id] || id, voice: src.voice, sig: src.sig, d: parts[parts.length - 1].e, parts, full };
   console.log(`${id}: ${parts.length} Teil(e), ${(parts.reduce((a, p) => a + p.b, 0) / 1048576).toFixed(1)} MiB`);
 }
 // Teile von Videos, die es nicht mehr gibt, entfernen
-if (fs.existsSync(OUT)) for (const d of fs.readdirSync(OUT)) if (!videos[d] || videos[d].parts[0].u.indexOf("/dc/") < 0) fs.rmSync(path.join(OUT, d), { recursive: true, force: true });
+if (fs.existsSync(OUT)) for (const d of fs.readdirSync(OUT)) if (!videos[d] || ![...videos[d].parts, videos[d].full].some((p) => p.u.indexOf("/dc/") >= 0)) fs.rmSync(path.join(OUT, d), { recursive: true, force: true });
 const same = JSON.stringify(old) === JSON.stringify(videos);
 if (!same) fs.writeFileSync(MAN, JSON.stringify({ made: new Date().toISOString().slice(0, 10), limit: LIMIT, videos }, null, 1) + "\n");
 console.log(`${Object.keys(videos).length} Videos in discord/videos.json`);

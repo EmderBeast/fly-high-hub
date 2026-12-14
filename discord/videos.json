@@ -3,8 +3,10 @@
  "limit": 9961472,
  "videos": {
   "beginner-2026-12-13": {
+   "t": "Beginner start guide",
    "voice": "f",
    "sig": "f:6609970",
+   "d": 113,
    "parts": [
     {
      "u": "wiki/vid/beginner-2026-12-13-f.mp4",
@@ -12,11 +14,19 @@
      "s": 0,
      "e": 113
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/beginner-2026-12-13-f.mp4",
+    "b": 6609970,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "cc-best-global-4.63.298": {
+   "t": "Best CC teams on Global, with the math",
    "voice": "f",
    "sig": "f:8937815",
+   "d": 140,
    "parts": [
     {
      "u": "wiki/vid/cc-best-global-4.63.298-f.mp4",
@@ -24,11 +34,19 @@
      "s": 0,
      "e": 140
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/cc-best-global-4.63.298-f.mp4",
+    "b": 8937815,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "cc-best-jp-4.63.298": {
+   "t": "Best CC teams in Japan, with the math",
    "voice": "f",
    "sig": "f:8552695",
+   "d": 140,
    "parts": [
     {
      "u": "wiki/vid/cc-best-jp-4.63.298-f.mp4",
@@ -36,11 +54,19 @@
      "s": 0,
      "e": 140
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/cc-best-jp-4.63.298-f.mp4",
+    "b": 8552695,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "cc-budget-global-4.63.298": {
+   "t": "Best teams vs every boss + budget swaps, Global",
    "voice": "f",
    "sig": "f:10427786",
+   "d": 179,
    "parts": [
     {
      "u": "wiki/vid/dc/cc-budget-global-4.63.298/1.mp4",
@@ -54,11 +80,19 @@
      "s": 95,
      "e": 179
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/cc-budget-global-4.63.298-f.mp4",
+    "b": 10427786,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "cc-budget-jp-4.63.298": {
+   "t": "Best teams vs every boss + budget swaps, Japan",
    "voice": "f",
    "sig": "f:9959400",
+   "d": 169,
    "parts": [
     {
      "u": "wiki/vid/cc-budget-jp-4.63.298-f.mp4",
@@ -66,11 +100,19 @@
      "s": 0,
      "e": 169
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/cc-budget-jp-4.63.298-f.mp4",
+    "b": 9959400,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "cc-guide-4.63.298": {
+   "t": "Club Contest boss guide",
    "voice": "f",
    "sig": "f:7202681",
+   "d": 128,
    "parts": [
     {
      "u": "wiki/vid/cc-guide-4.63.298-f.mp4",
@@ -78,11 +120,19 @@
      "s": 0,
      "e": 128
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/cc-guide-4.63.298-f.mp4",
+    "b": 7202681,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "cc-long-global-4.63.298": {
+   "t": "Best teams Global, spot by spot (long)",
    "voice": "f",
    "sig": "f:hls:218:120330904",
+   "d": 1616,
    "parts": [
     {
      "u": "wiki/vid/dc/cc-long-global-4.63.298/1.mp4",
@@ -162,11 +212,19 @@
      "s": 1509,
      "e": 1616
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/dc/cc-long-global-4.63.298/full.mp4",
+    "b": 23293352,
+    "w": 854,
+    "h": 480
+   }
   },
   "cc-long-jp-4.63.298": {
+   "t": "Best teams Japan, spot by spot (long)",
    "voice": "f",
    "sig": "f:hls:210:116400764",
+   "d": 1565,
    "parts": [
     {
      "u": "wiki/vid/dc/cc-long-jp-4.63.298/1.mp4",
@@ -246,11 +304,19 @@
      "s": 1495,
      "e": 1565
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/dc/cc-long-jp-4.63.298/full.mp4",
+    "b": 23243726,
+    "w": 854,
+    "h": 480
+   }
   },
   "f2p-2026-12-13": {
+   "t": "Complete F2P guide",
    "voice": "f",
    "sig": "f:6059106",
+   "d": 109,
    "parts": [
     {
      "u": "wiki/vid/f2p-2026-12-13-f.mp4",
@@ -258,11 +324,19 @@
      "s": 0,
      "e": 109
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/f2p-2026-12-13-f.mp4",
+    "b": 6059106,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "files-2026-12-13": {
+   "t": "What the game files reveal",
    "voice": "f",
    "sig": "f:6657334",
+   "d": 113,
    "parts": [
     {
      "u": "wiki/vid/files-2026-12-13-f.mp4",
@@ -270,11 +344,19 @@
      "s": 0,
      "e": 113
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/files-2026-12-13-f.mp4",
+    "b": 6657334,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "gacha-2026-12-13": {
+   "t": "Gacha math",
    "voice": "f",
    "sig": "f:7122103",
+   "d": 133,
    "parts": [
     {
      "u": "wiki/vid/gacha-2026-12-13-f.mp4",
@@ -282,11 +364,19 @@
      "s": 0,
      "e": 133
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/gacha-2026-12-13-f.mp4",
+    "b": 7122103,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "global-6m-2026-12-13": {
+   "t": "global-6m-2026-12-13",
    "voice": "f",
    "sig": "f:15073935",
+   "d": 179,
    "parts": [
     {
      "u": "wiki/vid/dc/global-6m-2026-12-13/1.mp4",
@@ -300,11 +390,19 @@
      "s": 92,
      "e": 179
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/global-6m-2026-12-13-f.mp4",
+    "b": 15073935,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "global-6m-2026-12-13-v2": {
+   "t": "What Global gets in the next 6 months",
    "voice": "f",
    "sig": "f:14119261",
+   "d": 166,
    "parts": [
     {
      "u": "wiki/vid/dc/global-6m-2026-12-13-v2/1.mp4",
@@ -318,11 +416,19 @@
      "s": 86,
      "e": 166
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/global-6m-2026-12-13-v2-f.mp4",
+    "b": 14119261,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "global-roadmap-2026-12-v2": {
+   "t": "Global roadmap Dec 12 to Jan 20",
    "voice": "f",
    "sig": "f:5199343",
+   "d": 66,
    "parts": [
     {
      "u": "wiki/vid/global-roadmap-2026-12-v2-f.mp4",
@@ -330,11 +436,19 @@
      "s": 0,
      "e": 66
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/global-roadmap-2026-12-v2-f.mp4",
+    "b": 5199343,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "jp-only-2026-12-13": {
+   "t": "Japan-only cards explained",
    "voice": "f",
    "sig": "f:11930601",
+   "d": 207,
    "parts": [
     {
      "u": "wiki/vid/dc/jp-only-2026-12-13/1.mp4",
@@ -348,11 +462,19 @@
      "s": 100,
      "e": 207
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/jp-only-2026-12-13-f.mp4",
+    "b": 11930601,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "lineup-2026-12-13": {
+   "t": "5 lineup mistakes everyone makes",
    "voice": "f",
    "sig": "f:7843646",
+   "d": 124,
    "parts": [
     {
      "u": "wiki/vid/lineup-2026-12-13-f.mp4",
@@ -360,11 +482,19 @@
      "s": 0,
      "e": 124
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/lineup-2026-12-13-f.mp4",
+    "b": 7843646,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "matchguess-r6-2026-12": {
+   "t": "Match Guess round 6",
    "voice": "f",
    "sig": "f:4679784",
+   "d": 64,
    "parts": [
     {
      "u": "wiki/vid/matchguess-r6-2026-12-f.mp4",
@@ -372,11 +502,19 @@
      "s": 0,
      "e": 64
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/matchguess-r6-2026-12-f.mp4",
+    "b": 4679784,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "mg-guide-2026-12-10": {
+   "t": "How to win Match Guess",
    "voice": "f",
    "sig": "f:5827200",
+   "d": 104,
    "parts": [
     {
      "u": "wiki/vid/mg-guide-2026-12-10-f.mp4",
@@ -384,11 +522,19 @@
      "s": 0,
      "e": 104
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/mg-guide-2026-12-10-f.mp4",
+    "b": 5827200,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "peak-best-4.63.293": {
+   "t": "Best Peak teams Global + Japan, with the math",
    "voice": "f",
    "sig": "f:8484038",
+   "d": 144,
    "parts": [
     {
      "u": "wiki/vid/peak-best-4.63.293-f.mp4",
@@ -396,11 +542,19 @@
      "s": 0,
      "e": 144
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/peak-best-4.63.293-f.mp4",
+    "b": 8484038,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "peak-guide-2026-12-13": {
+   "t": "Peak Challenge complete guide",
    "voice": "f",
    "sig": "f:17091715",
+   "d": 328,
    "parts": [
     {
      "u": "wiki/vid/dc/peak-guide-2026-12-13/1.mp4",
@@ -420,11 +574,19 @@
      "s": 230,
      "e": 328
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/peak-guide-2026-12-13-f.mp4",
+    "b": 17091715,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "peak-team-nekoma-2026-12-14": {
+   "t": "Peak meta team Nekoma with SP Yaku + SP Kuroo School Flag – lineup, rotation, memories, potentials",
    "voice": "f",
    "sig": "f:hls:53:29400944",
+   "d": 394,
    "parts": [
     {
      "u": "wiki/vid/dc/peak-team-nekoma-2026-12-14/1.mp4",
@@ -450,11 +612,19 @@
      "s": 298,
      "e": 394
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/dc/peak-team-nekoma-2026-12-14/full.mp4",
+    "b": 22821986,
+    "w": 1280,
+    "h": 720
+   }
   },
   "peak-tier-4.63.293": {
+   "t": "Peak meta tier list",
    "voice": "f",
    "sig": "f:9402481",
+   "d": 138,
    "parts": [
     {
      "u": "wiki/vid/peak-tier-4.63.293-f.mp4",
@@ -462,11 +632,19 @@
      "s": 0,
      "e": 138
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/peak-tier-4.63.293-f.mp4",
+    "b": 9402481,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "peak-tier-long-4.63.293": {
+   "t": "Peak tier list, every card (long)",
    "voice": "f",
    "sig": "f:hls:92:34174076",
+   "d": 669,
    "parts": [
     {
      "u": "wiki/vid/dc/peak-tier-long-4.63.293/1.mp4",
@@ -492,11 +670,19 @@
      "s": 517,
      "e": 669
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/dc/peak-tier-long-4.63.293/full.mp4",
+    "b": 23231985,
+    "w": 960,
+    "h": 540
+   }
   },
   "skills-1-2026-12-13": {
+   "t": "Every card's skills, part 1",
    "voice": "f",
    "sig": "f:hls:81:44467452",
+   "d": 521,
    "parts": [
     {
      "u": "wiki/vid/dc/skills-1-2026-12-13/1.mp4",
@@ -528,11 +714,19 @@
      "s": 429,
      "e": 521
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/dc/skills-1-2026-12-13/full.mp4",
+    "b": 23520793,
+    "w": 960,
+    "h": 540
+   }
   },
   "skills-2-2026-12-13": {
+   "t": "Every card's skills, part 2",
    "voice": "f",
    "sig": "f:hls:56:28766632",
+   "d": 342,
    "parts": [
     {
      "u": "wiki/vid/dc/skills-2-2026-12-13/1.mp4",
@@ -558,11 +752,19 @@
      "s": 271,
      "e": 342
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/dc/skills-2-2026-12-13/full.mp4",
+    "b": 23493573,
+    "w": 1280,
+    "h": 720
+   }
   },
   "skills-3-2026-12-13": {
+   "t": "Every card's skills, part 3",
    "voice": "f",
    "sig": "f:hls:51:27818736",
+   "d": 337,
    "parts": [
     {
      "u": "wiki/vid/dc/skills-3-2026-12-13/1.mp4",
@@ -588,11 +790,19 @@
      "s": 266,
      "e": 337
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/dc/skills-3-2026-12-13/full.mp4",
+    "b": 23514377,
+    "w": 1280,
+    "h": 720
+   }
   },
   "skills-4-2026-12-13": {
+   "t": "Every card's skills, part 4",
    "voice": "f",
    "sig": "f:20674427",
+   "d": 266,
    "parts": [
     {
      "u": "wiki/vid/dc/skills-4-2026-12-13/1.mp4",
@@ -612,11 +822,19 @@
      "s": 187,
      "e": 266
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/skills-4-2026-12-13-f.mp4",
+    "b": 20674427,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "skills-5-2026-12-13": {
+   "t": "Every card's skills, part 5",
    "voice": "f",
    "sig": "f:hls:54:29090180",
+   "d": 338,
    "parts": [
     {
      "u": "wiki/vid/dc/skills-5-2026-12-13/1.mp4",
@@ -642,11 +860,19 @@
      "s": 265,
      "e": 338
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/dc/skills-5-2026-12-13/full.mp4",
+    "b": 23428819,
+    "w": 1280,
+    "h": 720
+   }
   },
   "skills-6-2026-12-13": {
+   "t": "Every card's skills, part 6",
    "voice": "f",
    "sig": "f:22656351",
+   "d": 302,
    "parts": [
     {
      "u": "wiki/vid/dc/skills-6-2026-12-13/1.mp4",
@@ -666,11 +892,19 @@
      "s": 216,
      "e": 302
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/skills-6-2026-12-13-f.mp4",
+    "b": 22656351,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "skills-7-2026-12-13": {
+   "t": "Every card's skills, part 7",
    "voice": "f",
    "sig": "f:18591330",
+   "d": 241,
    "parts": [
     {
      "u": "wiki/vid/dc/skills-7-2026-12-13/1.mp4",
@@ -690,11 +924,19 @@
      "s": 168,
      "e": 241
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/skills-7-2026-12-13-f.mp4",
+    "b": 18591330,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "skills-8-2026-12-13": {
+   "t": "Every card's skills, part 8",
    "voice": "f",
    "sig": "f:12120244",
+   "d": 151,
    "parts": [
     {
      "u": "wiki/vid/dc/skills-8-2026-12-13/1.mp4",
@@ -708,11 +950,19 @@
      "s": 80,
      "e": 151
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/skills-8-2026-12-13-f.mp4",
+    "b": 12120244,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "skilltext-2026-12-13": {
+   "t": "The skill text lies",
    "voice": "f",
    "sig": "f:8110826",
+   "d": 135,
    "parts": [
     {
      "u": "wiki/vid/skilltext-2026-12-13-f.mp4",
@@ -720,11 +970,19 @@
      "s": 0,
      "e": 135
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/skilltext-2026-12-13-f.mp4",
+    "b": 8110826,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-5206-2026-12-13": {
+   "t": "Takahiro Hanamaki (Blazing Beach): skills, teams and the math",
    "voice": "f",
    "sig": "f:4142942",
+   "d": 65,
    "parts": [
     {
      "u": "wiki/vid/sp-5206-2026-12-13-f.mp4",
@@ -732,11 +990,19 @@
      "s": 0,
      "e": 65
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-5206-2026-12-13-f.mp4",
+    "b": 4142942,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-5303-2026-12-13": {
+   "t": "Morisuke Yaku (Fireworks Festival): skills, teams and the math",
    "voice": "f",
    "sig": "f:4233809",
+   "d": 62,
    "parts": [
     {
      "u": "wiki/vid/sp-5303-2026-12-13-f.mp4",
@@ -744,11 +1010,19 @@
      "s": 0,
      "e": 62
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-5303-2026-12-13-f.mp4",
+    "b": 4233809,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-5304-2026-12-13": {
+   "t": "Shinsuke Kita (Fireworks Festival): skills, teams and the math",
    "voice": "f",
    "sig": "f:3928534",
+   "d": 63,
    "parts": [
     {
      "u": "wiki/vid/sp-5304-2026-12-13-f.mp4",
@@ -756,11 +1030,19 @@
      "s": 0,
      "e": 63
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-5304-2026-12-13-f.mp4",
+    "b": 3928534,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-5305-2026-12-13": {
+   "t": "Rintaro Suna (Fireworks Festival): skills, teams and the math",
    "voice": "f",
    "sig": "f:4457384",
+   "d": 69,
    "parts": [
     {
      "u": "wiki/vid/sp-5305-2026-12-13-f.mp4",
@@ -768,11 +1050,19 @@
      "s": 0,
      "e": 69
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-5305-2026-12-13-f.mp4",
+    "b": 4457384,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-5306-2026-12-13": {
+   "t": "Yuji Terushima (Fireworks Festival): skills, teams and the math",
    "voice": "f",
    "sig": "f:4579638",
+   "d": 70,
    "parts": [
     {
      "u": "wiki/vid/sp-5306-2026-12-13-f.mp4",
@@ -780,11 +1070,19 @@
      "s": 0,
      "e": 70
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-5306-2026-12-13-f.mp4",
+    "b": 4579638,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-5505-2026-12-13": {
+   "t": "Kotaro Bokuto (School Festival): skills, teams and the math",
    "voice": "f",
    "sig": "f:4346958",
+   "d": 65,
    "parts": [
     {
      "u": "wiki/vid/sp-5505-2026-12-13-f.mp4",
@@ -792,11 +1090,19 @@
      "s": 0,
      "e": 65
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-5505-2026-12-13-f.mp4",
+    "b": 4346958,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-5506-2026-12-13": {
+   "t": "Akinori Konoha (School Festival): skills, teams and the math",
    "voice": "f",
    "sig": "f:4423845",
+   "d": 66,
    "parts": [
     {
      "u": "wiki/vid/sp-5506-2026-12-13-f.mp4",
@@ -804,11 +1110,19 @@
      "s": 0,
      "e": 66
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-5506-2026-12-13-f.mp4",
+    "b": 4423845,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-5507-2026-12-13": {
+   "t": "Haruki Komi (School Festival): skills, teams and the math",
    "voice": "f",
    "sig": "f:3960541",
+   "d": 60,
    "parts": [
     {
      "u": "wiki/vid/sp-5507-2026-12-13-f.mp4",
@@ -816,11 +1130,19 @@
      "s": 0,
      "e": 60
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-5507-2026-12-13-f.mp4",
+    "b": 3960541,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-5604-2026-12-13": {
+   "t": "Kiyoomi Sakusa (Winter Break): skills, teams and the math",
    "voice": "f",
    "sig": "f:3958434",
+   "d": 65,
    "parts": [
     {
      "u": "wiki/vid/sp-5604-2026-12-13-f.mp4",
@@ -828,11 +1150,19 @@
      "s": 0,
      "e": 65
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-5604-2026-12-13-f.mp4",
+    "b": 3958434,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-5605-2026-12-13": {
+   "t": "Motoya Komori (Winter Break): skills, teams and the math",
    "voice": "f",
    "sig": "f:3706599",
+   "d": 62,
    "parts": [
     {
      "u": "wiki/vid/sp-5605-2026-12-13-f.mp4",
@@ -840,11 +1170,19 @@
      "s": 0,
      "e": 62
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-5605-2026-12-13-f.mp4",
+    "b": 3706599,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-5703-2026-12-13": {
+   "t": "Aran Ojiro (Winter Sports): skills, teams and the math",
    "voice": "f",
    "sig": "f:3963077",
+   "d": 70,
    "parts": [
     {
      "u": "wiki/vid/sp-5703-2026-12-13-f.mp4",
@@ -852,11 +1190,19 @@
      "s": 0,
      "e": 70
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-5703-2026-12-13-f.mp4",
+    "b": 3963077,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-5704-2026-12-13": {
+   "t": "Koshi Sugawara (Winter Sports): skills, teams and the math",
    "voice": "f",
    "sig": "f:3943050",
+   "d": 68,
    "parts": [
     {
      "u": "wiki/vid/sp-5704-2026-12-13-f.mp4",
@@ -864,11 +1210,19 @@
      "s": 0,
      "e": 68
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-5704-2026-12-13-f.mp4",
+    "b": 3943050,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-6001-2026-12-13": {
+   "t": "Tetsuro Kuroo (School Flag): skills, teams and the math",
    "voice": "f",
    "sig": "f:4213335",
+   "d": 63,
    "parts": [
     {
      "u": "wiki/vid/sp-6001-2026-12-13-f.mp4",
@@ -876,11 +1230,19 @@
      "s": 0,
      "e": 63
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-6001-2026-12-13-f.mp4",
+    "b": 4213335,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-6002-2026-12-13": {
+   "t": "Daichi Sawamura (School Flag): skills, teams and the math",
    "voice": "f",
    "sig": "f:4020136",
+   "d": 61,
    "parts": [
     {
      "u": "wiki/vid/sp-6002-2026-12-13-f.mp4",
@@ -888,11 +1250,19 @@
      "s": 0,
      "e": 61
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-6002-2026-12-13-f.mp4",
+    "b": 4020136,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-6101-2026-12-13": {
+   "t": "Kei Tsukishima (Halloween): skills, teams and the math",
    "voice": "f",
    "sig": "f:4181221",
+   "d": 63,
    "parts": [
     {
      "u": "wiki/vid/sp-6101-2026-12-13-f.mp4",
@@ -900,11 +1270,19 @@
      "s": 0,
      "e": 63
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-6101-2026-12-13-f.mp4",
+    "b": 4181221,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-6102-2026-12-13": {
+   "t": "Tadashi Yamaguchi (Halloween): skills, teams and the math",
    "voice": "f",
    "sig": "f:4070913",
+   "d": 61,
    "parts": [
     {
      "u": "wiki/vid/sp-6102-2026-12-13-f.mp4",
@@ -912,11 +1290,19 @@
      "s": 0,
      "e": 61
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-6102-2026-12-13-f.mp4",
+    "b": 4070913,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "sp-cc-4.63.298": {
+   "t": "sp-cc-4.63.298",
    "voice": "f",
    "sig": "f:hls:63:27337080",
+   "d": 446,
    "parts": [
     {
      "u": "wiki/vid/dc/sp-cc-4.63.298/1.mp4",
@@ -936,11 +1322,19 @@
      "s": 307,
      "e": 446
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/dc/sp-cc-4.63.298/full.mp4",
+    "b": 22793561,
+    "w": 960,
+    "h": 540
+   }
   },
   "sp-cc-4.63.299": {
+   "t": "Every upcoming SP in Club Contest, with its own best team",
    "voice": "f",
    "sig": "f:hls:99:44401652",
+   "d": 709,
    "parts": [
     {
      "u": "wiki/vid/dc/sp-cc-4.63.299/1.mp4",
@@ -972,11 +1366,19 @@
      "s": 596,
      "e": 709
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/dc/sp-cc-4.63.299/full.mp4",
+    "b": 23031957,
+    "w": 960,
+    "h": 540
+   }
   },
   "sp-long-2026-12-13": {
+   "t": "Every upcoming SP in depth (long)",
    "voice": "f",
    "sig": "f:hls:116:55661724",
+   "d": 869,
    "parts": [
     {
      "u": "wiki/vid/dc/sp-long-2026-12-13/1.mp4",
@@ -1020,11 +1422,19 @@
      "s": 757,
      "e": 869
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/dc/sp-long-2026-12-13/full.mp4",
+    "b": 23211020,
+    "w": 960,
+    "h": 540
+   }
   },
   "sp-peak-4.63.293": {
+   "t": "Every upcoming SP in Peak",
    "voice": "f",
    "sig": "f:hls:49:26333912",
+   "d": 352,
    "parts": [
     {
      "u": "wiki/vid/dc/sp-peak-4.63.293/1.mp4",
@@ -1044,11 +1454,19 @@
      "s": 243,
      "e": 352
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/dc/sp-peak-4.63.293/full.mp4",
+    "b": 23226941,
+    "w": 1280,
+    "h": 720
+   }
   },
   "sp-worth-2026-12-13": {
+   "t": "Is the next SP worth pulling?",
    "voice": "f",
    "sig": "f:15054190",
+   "d": 185,
    "parts": [
     {
      "u": "wiki/vid/dc/sp-worth-2026-12-13/1.mp4",
@@ -1062,11 +1480,19 @@
      "s": 104,
      "e": 185
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/sp-worth-2026-12-13-f.mp4",
+    "b": 15054190,
+    "w": 1920,
+    "h": 1080
+   }
   },
   "viewer-1-2026-12-13": {
+   "t": "Rating your teams #1",
    "voice": "f",
    "sig": "f:5994341",
+   "d": 98,
    "parts": [
     {
      "u": "wiki/vid/viewer-1-2026-12-13-f.mp4",
@@ -1074,7 +1500,13 @@
      "s": 0,
      "e": 98
     }
-   ]
+   ],
+   "full": {
+    "u": "wiki/vid/viewer-1-2026-12-13-f.mp4",
+    "b": 5994341,
+    "w": 1920,
+    "h": 1080
+   }
   }
  }
 }
