@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfect potentials – Fly High Hub</title>
+<meta name="description" content="Haikyu!! FLY HIGH: the perfect potentials for every card. Sets, main stat per slot, substats with exact values, the Stat Buff totals to aim for and why, from the CC simulator.">
+<link rel="canonical" href="https://fly-high-hub.pages.dev/#pot/perfect">
+<link rel="stylesheet" href="pot.css?v=1">
+</head>
+<body>
+<div class="app">
+  <nav class="snav" aria-label="Potentials">
+    <div class="brand"><b data-t="brand">Potentials</b><small data-t="brandSub">perfekt je Karte</small></div>
+    <button type="button" data-tab="perfect" aria-current="page"><span class="ic" aria-hidden="true">🎯</span><span data-t="nav">Perfekte Potentials</span></button>
+  </nav>
+  <main class="mainc">
+    <header class="hero">
+      <h1 data-t="h1">Perfekte Potentials</h1>
+      <p data-t="lead">Für jede Karte genau, wie die Potentials aussehen sollen: welche Sets, welcher Hauptwert auf welchem Platz, welche Nebenwerte mit wie vielen Würfen, und welche Zahlen am Ende im Spiel unter „Stat Buff“ stehen sollten. Dazu kurz, warum.</p>
+    </header>
+    <details class="how" id="how">
+      <summary data-t="howT">So liest du die Seite (kurz erklärt)</summary>
+      <div class="how-b" id="howB"></div>
+    </details>
+    <div class="filters">
+      <input type="search" id="q" class="q" data-tp="q" placeholder="Suche: Name, Version, Schule, Set …" autocomplete="off" aria-label="Suche">
+      <div class="chips" id="posChips" role="group" aria-label="Position"></div>
+      <div class="chips" id="roleChips" role="group" aria-label="Rolle"></div>
+      <div class="row2">
+        <label class="sel"><span data-t="school">Schule</span> <select id="school"></select></label>
+        <div class="chips" id="verChips" role="group" aria-label="Version"></div>
+        <div class="chips" id="lvChips" role="group" aria-label="Resonanz"></div>
+      </div>
+    </div>
+    <p class="count muted small" id="count"></p>
+    <div class="list" id="list"></div>
+    <p class="foot muted small" id="foot"></p>
+  </main>
+</div>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

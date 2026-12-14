@@ -30,7 +30,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
   }
   // Hülle (Umbau 13.12.2026): Bereichs-Übersichten, Kurzadressen, alte deutsche Links, Handy + Deutsch
   const ROUTES = [['teams', 'teams'], ['cards', 'cards'], ['events', 'events'], ['tools', 'tools'], ['pro', 'pro'],
-    ['players', 'wiki/players'], ['cc-simulator', 'cc/lineup'], ['peak-meta', 'peak/meta'], ['videos', 'wiki/videos'], ['cc-videos', 'wiki/cc-videos'], ['peak-videos', 'wiki/peak-videos'],
+    ['players', 'wiki/players'], ['perfect-potentials', 'pot/perfect'], ['cc-simulator', 'cc/lineup'], ['peak-meta', 'peak/meta'], ['videos', 'wiki/videos'], ['cc-videos', 'wiki/cc-videos'], ['peak-videos', 'wiki/peak-videos'],
     ['wiki/spieler', 'wiki/players'], ['wiki/kommende-events', 'wiki/events'], ['cc/bestes-team', 'cc/best-team'], ['peak/aufstellung', 'peak/lineup'],
     ['wiki/player-1101', 'wiki/player-1101'], ['', 'wiki/home']];
   if (!process.env.ONLY) for (const [vp, loc] of [[{ width: 1280, height: 900 }, 'en-US'], [{ width: 390, height: 800 }, 'de-DE']]) {

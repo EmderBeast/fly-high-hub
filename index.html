@@ -45,13 +45,14 @@
 <script>
 // Adressen bleiben wie bisher "#<app>/<seite>" (wiki, cc, peak): Bot, Discord-Links, Teilen-Seiten und guide.js hängen daran.
 // Neu dazu: Bereichs-Übersichten "#teams", "#cards", "#events", "#tools", "#pro" und Kurzadressen wie "#players" (siehe hub/shell.js).
-const TABS = { wiki:"wiki/", cc:"cc/", peak:"peak/", scan:"scan/" };
+const TABS = { wiki:"wiki/", cc:"cc/", peak:"peak/", scan:"scan/", pot:"pot/" };
 // Unterseiten-Adressen: #wiki/players, #cc/tierlist, #peak/meta ... (Reihenfolge = Knöpfe in der linken Leiste)
 const PAGES = {
   wiki: ["home","team-builder","videos","cc-videos","peak-videos","players","memories","coaches","schools","bonds","banners","release-plan","codes","events","club-contest","formula","sources","tier-list","diamond-calculator","gacha-calculator","exercising-questions","exercising-bot","exercising-cards"],
   cc:   ["lineup","inventory","ai-coach","potential-guide","potential-calculator","tierlist","best-team","rules","save","new"],
   peak: ["meta","lineup","inventory","improve","ai-coach","tierlist","potentials","hfh-bot","rules"],
-  scan: ["team","account","app"]
+  scan: ["team","account","app"],
+  pot:  ["perfect"]
 };
 // Alte deutsche Adressen (bis 10.12.2026) leiten auf die englischen weiter, damit Links aus Bot und Discord weiter gehen
 const OLD = {
