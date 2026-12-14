@@ -14,7 +14,7 @@ export async function onRequest({ request, env, params }) {
     if (r.ok) v = ((await r.json()).videos || {})[id] || null;
   } catch (e) {}
   if (!v || !v.full) return Response.redirect(target, 302);
-  const title = v.t || id, video = `${url.origin}/${v.full.u}`, img = `${url.origin}/wiki/vid/${id}.jpg`;
+  const title = v.t || id, video = `${url.origin}/${v.full.u}?v=${v.full.b}`, img = `${url.origin}/wiki/vid/${id}.jpg`;
   const mins = v.d ? `${Math.floor(v.d / 60)}:${String(v.d % 60).padStart(2, "0")} min · ` : "";
   const desc = `${mins}Fly High Hub video by Emder. Tap play to watch it right here, or open it on the Hub with a male or female voice.`;
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
