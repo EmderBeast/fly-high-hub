@@ -1,0 +1,14 @@
+Team-Scanner in den Discord-Bot D:\HFH\hfh-discord-bot einbauen. Emre hat entschieden ("ja das auch", "der bot soll das dann auch so erklären", "ja", 17:48–17:49 Berlin): Team-Screenshots liest künftig der Team-Scanner des Hubs (Bildvergleich, keine KI), nicht das Modell. Die ältere Idee "gar keine Screenshots mehr" NICHT umsetzen. Bitte bauen, testen und committen, aber NICHT hochladen (dafür fragt Emre erst im Thread).  Fremde uncommittete Dateien nicht anfassen/committen; bot.js NICHT ändern, alles in src/claude.js + neuen Dateien.
+
+1) Dateien
+- scan/engine.js = Hub scan/engine.js; scan/cards.json, scan/tmpl.json, scan/refs-game.webp, scan/refs-cc.webp = Hub scan/data/ (aus dem lokalen Hub-Klon nach git pull, sonst raw.githubusercontent.com/emderbeast/fly-high-hub/main/scan/...).
+- src/teamscan.js und test/teamscan.test.js genau wie unten. Testbilder test/bilder/emder-cc.png / matim.png sind optional (Test überspringt fehlende); falls du Emres CC-Aufstellungs-Screenshot auf dem PC findest, lege ihn als emder-cc.png ab.
+- Playwright/Chromium: wie src/shot.js; prüfe, dass es auf dem VPS gleich startet.
+
+2) Einbau in src/claude.js (ask): bevor Bilder ans Modell gehen, jedes Bild mit scanTeam(root, buf, mime) prüfen (nur wenn canScan(root)). Wenn ok: dieses Bild NICHT ans Modell schicken, stattdessen scanText(s) an die Nutzerfrage anhängen. Wenn nicht ok: Bild wie bisher weitergeben (z. B. Fehlerbilder, Kartenbilder). Log-Zeile "[teamscan] ok mode=… unsure=… ms=…" bzw. "kein Team". Fehler im Scanner dürfen die Antwort nie verhindern (try/catch, Fallback Bild).
+
+3) Regel 43 ergänzen (TEAM SOURCE):
+"TEAM SOURCE: Best source = the person's connected HFH Client recording (my_team; most exact, knows bench and libero swap). If not connected and they sent a lineup screenshot, the [Team scanner ...] note holds what the image matching read: use it, say briefly which cards were read, and ask them to confirm UNSURE cards in text. Bench and subs never come from a screenshot: ask for them in text (shorthand 'A > B', 'rally 2, ...'). If no recording, no scanner result and no text team: ask for the lineup as text. When you ask, explain the options in one or two lines: the HFH Client reads the team from the game and is most exact (download: https://fly-high-hub.pages.dev/client/download/ , then /link), a lineup screenshot is read by image matching (court + libero only), or they type it. Never guess cards from an image yourself."
+
+4) Tests: node test/teamscan.test.js, test/leereantwort.test.js, wenholen, knoepfe, hub, bewerten, konto. Commit nur unsere Dateien (src/claude.js, src/teamscan.js, scan/*, test/teamscan.test.js, ggf. Bilder). Für den späteren Upload: nur diese Dateien + scan/ einzeln hochladen (wie du es mit claude.js gemacht hast), nicht hochladen.bat. Melde Commit, Testergebnis, Zeit pro Scan.
+
