@@ -105,18 +105,33 @@ class Emu:
         return ok and out.strip() != ""
 
     def redirect(self, on):
-        ok, out = self.su("iptables -t nat -S OUTPUT")
-        for line in out.splitlines():
-            if f"--dport {PORT}" in line and "DNAT" in line and line.startswith("-A "):
-                self.su("iptables -t nat -D " + line[3:])
+        """An: vorhandene Umleitungen der Instanz (z. B. Private-Server-Test eines anderen Threads) merken und für den
+        Lauf entfernen, dann Port 10104 -> Relay. Aus: unsere Regel weg, alles Gemerkte genau so wiederherstellen."""
         if on:
+            ok, out = self.su("iptables -t nat -S OUTPUT")
+            self.saved_rules = [l[3:] for l in out.splitlines() if l.startswith("-A ") and "DNAT" in l]
+            ok, out = self.adb("shell", "settings", "get", "global", "http_proxy")
+            self.saved_proxy = out.strip() if ok else ""
+            ok, out = self.adb("reverse", "--list")
+            self.saved_rev = [l.split()[1:3] for l in out.splitlines() if len(l.split()) >= 3]
+            if self.saved_rules or self.saved_proxy not in ("", "null", ":0"):
+                log(f"Vorhandene Umleitung gemerkt (wird danach wiederhergestellt): {self.saved_rules} proxy={self.saved_proxy}")
+            for r in self.saved_rules:
+                self.su("iptables -t nat -D " + r)
             self.adb("shell", "settings", "put", "global", "http_proxy", ":0")   # Garena braucht keinen Proxy
             self.adb("reverse", f"tcp:{PORT}", f"tcp:{PORT}")
             ok, out = self.su(f"iptables -t nat -A {RULE}")
             if not ok:
                 raise SystemExit(f"iptables fehlgeschlagen (Root an?): {out}")
         else:
+            self.su(f"iptables -t nat -D {RULE}")
             self.adb("reverse", "--remove", f"tcp:{PORT}")
+            for r in getattr(self, "saved_rules", []):
+                self.su("iptables -t nat -A " + r)
+            for remote, local in getattr(self, "saved_rev", []):
+                self.adb("reverse", remote, local)
+            if getattr(self, "saved_proxy", "") not in ("", "null"):
+                self.adb("shell", "settings", "put", "global", "http_proxy", self.saved_proxy)
 
     def tap_center(self):
         ok, out = self.adb("shell", "wm", "size")
