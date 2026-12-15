@@ -1,5 +1,5 @@
 {
- "made": "2026-12-14T18:09:35.343Z",
+ "made": "2026-12-15T01:11:26.213Z",
  "posts": [
   {
    "key": "mg-res-2026-12-09",
@@ -192,7 +192,7 @@
      "title": "🏐 Match Guess Mon 14 Dec: Aoba Johsai vs Fukurodani",
      "url": "https://fly-high-hub.pages.dev/wiki/events/",
      "color": 9133302,
-     "description": "**Hub prediction:** Fukurodani wins **55 %** of the simulated matches (Aoba Johsai 45 % · Fukurodani 55 %).\n**Player support (in game):** Aoba Johsai 4.61 % · Fukurodani 95.39 %\n**Guess closes:** <t:1797278400:t> (<t:1797278400:R>)\n\n**Why:**\n• **Card power:** Fukurodani plays 1 UR card (Kotaro Bokuto), Aoba Johsai none.\n• **Mood:** Aoba Johsai 1 good / 0 bad, Fukurodani 0 good / 0 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %. That helps Aoba Johsai, but not enough to flip it.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/wiki/events/",
+     "description": "**Hub prediction:** Fukurodani wins **55 %** of the simulated matches (Aoba Johsai 45 % · Fukurodani 55 %).\n**Player support (in game):** Aoba Johsai 4.73 % · Fukurodani 95.27 %\n**Guess closes:** <t:1797278400:t> (<t:1797278400:R>)\n\n**Why:**\n• **Card power:** Fukurodani plays 1 UR card (Kotaro Bokuto), Aoba Johsai none.\n• **Mood:** Aoba Johsai 1 good / 0 bad, Fukurodani 0 good / 0 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %. That helps Aoba Johsai, but not enough to flip it.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/wiki/events/",
      "fields": [
       {
        "name": "Aoba Johsai · Power",
@@ -205,6 +205,21 @@
        "inline": true
       }
      ],
+     "footer": {
+      "text": "Fly High Hub · Match Guess round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-res-2026-12-14",
+   "date": "2026-12-14",
+   "embeds": [
+    {
+     "title": "🏁 Match Guess result Mon 14 Dec: Aoba Johsai 4 : 5 Fukurodani",
+     "url": "https://fly-high-hub.pages.dev/wiki/events/",
+     "color": 2278750,
+     "description": "**Fukurodani** won.\nHub prediction was Fukurodani 55 % → ✅ the favourite won.\n\nAll results: https://fly-high-hub.pages.dev/wiki/events/",
      "footer": {
       "text": "Fly High Hub · Match Guess round 6"
      }

@@ -36,7 +36,7 @@ out={'made':'2026-12-10','pairs':[[a,b,pct.get((a,b))] for a,b in lineup],
   '2026-12-13':{'pair':PIDX[(4,8)],'p':23,'res':[4,5],'sup':[12.07,87.93],
      'a':{'lu':[1512,1507,1503,1506,1501,1527,1513],'mood':[1,0,1,0,0,0,0],'buff':1,'spec':'Block'},
      'b':{'lu':[2707,2713,2710,2711,2714,2702,2715],'mood':[0,0,0,-1,0,0,-1],'buff':202,'spec':'Quick'}},
-  '2026-12-14':{'pair':PIDX[(2,6)],'p':45,'sup':[4.61,95.39],
+  '2026-12-14':{'pair':PIDX[(2,6)],'p':45,'res':[4,5],'sup':[4.73,95.27],
      'a':{'lu':[1206,1204,1202,1213,1203,1212,1207],'mood':[0,0,0,0,0,0,1],'buff':3,'spec':'Power'},
      'b':{'lu':[1704,1702,1705,1703,1712,1707,1711],'mood':[0,0,0,0,0,0,0],'buff':236,'spec':'Power'}}}}
 s='/* Match Guess (Global Runde 6, 09.-23.12.2026): Aufstellungen (monsterteam), Laune (matchguessmood), Buffs (matchguessbuff) aus den Spieltabellen,\n   Gewinnchancen aus dem Peak-PvP (Lv 80, Skills Stufe 1, je 3000 Matches), Tagesdaten von Screenshots aus dem Spiel. Erzeugt mit tools/mkmg.py */\nwindow.HFH_MG='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n'
