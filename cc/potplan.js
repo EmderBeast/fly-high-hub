@@ -124,6 +124,32 @@
     return out.join('\n');
   }
 
+  // ------------------------------------------------------------ automatic rebuild in the app (15.12.2026)
+  // Only in Emder's build of the Android app "Fly High Hub": it provides window.HFHApp. The app shows a ban-risk note and a
+  // preview, then its accessibility service taps the plan in the game (app/potbot.html is its brain). Nothing is sent to Garena.
+  const appInfo = () => { try { return window.HFHApp && HFHApp.info ? JSON.parse(HFHApp.info()) : null; } catch (e) { return null; } };
+  function botPiece(p) {
+    const st = HFH.potPieceStats(p);
+    return {set: p.set, slot: p.slot, lv: p.lv, lock: !!p.lock, main: {stat: st[0][0], name: statName(st[0][0]), val: st[0][1], txt: valTxt(st[0][0], st[0][1])},
+      subs: st.slice(1).map(([k, v]) => ({stat: k, name: statName(k), val: v, txt: valTxt(k, v), rolls: Math.round(v / HFH.potSubBase(k))}))};
+  }
+  const who = (A, id) => { const c = A.ch(id); return {id, name: c ? c.name : '#' + id, short: c ? HFH.shortName(c.name) : '#' + id, rarity: c ? c.rarity : '', pos: c ? c.pos : ''}; };
+  function botPlan(A, P) {
+    const steps = [];
+    for (const pl of P.players) for (const m of pl.moves) {
+      if (m.takeOff) steps.push({op: 'off', who: who(A, m.from), slot: m.slot, piece: botPiece(m.piece), emptyAfter: !!m.emptyAfter});
+      steps.push({op: 'equip', who: who(A, pl.id), slot: m.slot, piece: botPiece(m.piece), from: m.from == null ? (m.piece.src === 'locked' ? 'locked' : 'inv') : (m.fromDone ? 'inv' : 'char'),
+        replaces: m.replaces ? botPiece(m.replaces) : null});
+    }
+    return {v: 1, made: Date.now(), lang: de() ? 'de' : 'en', text: planText(A, P), steps};
+  }
+  function lastBotHtml() {
+    let r = null; try { r = JSON.parse(localStorage.getItem('hfh:potbot:last') || 'null'); } catch (e) { /* none */ }
+    if (!r || !r.line) return '';
+    const when = r.end ? new Date(r.end).toLocaleString(LOC(), {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '';
+    return `<p class="pp-note pp-bot-last"><b>${T('Letzter Umbau in der App', 'Last rebuild in the app')}${when ? ' (' + esc(when) + ')' : ''}:</b> ${esc(r.line)}${r.ok ? ' ' + T('Danach in der App „Konto jetzt lesen“, dann stimmt die Seite wieder.', 'Then “Read account now” in the app so the page matches again.') : ''}</p>`;
+  }
+
   // ------------------------------------------------------------ the check in the simulator
   const members = t => [...Object.values(t.slots || {}), t.libero, ...(t.bench || [])].filter(Boolean);
   function teamsFor(A, R, pieces) {
@@ -184,10 +210,11 @@
 
   // ------------------------------------------------------------ into the page
   function sectionHtml(A, R, P) {
-    const sim = R.mode === 'team';
+    const sim = R.mode === 'team', app = appInfo();
     return `<section class="pp scard" data-noi18n><h3>${T('Umbau im Spiel, Schritt für Schritt', 'Rebuild in the game, step by step')}</h3>
       ${planHtml(A, P)}
-      ${P.nMoves ? `<div class="row"><button type="button" class="btn small ghost" id="ppCopy">${T('Plan als Text kopieren', 'Copy the plan as text')}</button></div>` : ''}
+      ${P.nMoves ? `<div class="row">${app && app.potbot ? `<button type="button" class="btn small primary" id="ppBot">${T('In der App automatisch umbauen', 'Rebuild automatically in the app')}</button>` : ''}<button type="button" class="btn small ghost" id="ppCopy">${T('Plan als Text kopieren', 'Copy the plan as text')}</button></div>` : ''}
+      ${app && app.potbot ? lastBotHtml() : ''}
       ${sim ? `<h3>${T('Im Simulator prüfen', 'Check in the simulator')}</h3>
       <p class="pp-note">${T('Dein aktuelles Team mit den Teilen von jetzt gegen dasselbe Team mit dem Plan. Gleiche Regeln und Gegner wie „Simulieren“.', 'Your current team with today’s pieces against the same team with the plan. Same rules and opponent as “Simulate”.')}</p>
       <div class="row pp-run"><button type="button" class="btn small primary" data-ppn="500" ${simBusy ? 'disabled' : ''}>${T('500 Matches (schnell)', '500 matches (quick)')}</button><button type="button" class="btn small" data-ppn="2000" ${simBusy ? 'disabled' : ''}>${T('2000 Matches (genau)', '2000 matches (exact)')}</button><span class="pp-prog" aria-hidden="true"><i></i></span></div>
@@ -195,6 +222,9 @@
     </section>`;
   }
   function bind(A, R, P, sec) {
+    const bot = sec.querySelector('#ppBot'); if (bot) bot.addEventListener('click', () => {
+      try { HFHApp.potUmbau(JSON.stringify(botPlan(A, P))); } catch (e) { A.toast(T('App-Umbau ging nicht', 'App rebuild failed'), e.message); }
+    });
     const cp = sec.querySelector('#ppCopy'); if (cp) cp.addEventListener('click', () => {
       const txt = planText(A, P);
       navigator.clipboard.writeText(txt).then(() => A.toast(T('Plan kopiert', 'Plan copied')), () => { const ta = document.createElement('textarea'); ta.className = 'io field'; ta.value = txt; ta.readOnly = true; cp.parentNode.after(ta); ta.select(); });
@@ -222,6 +252,7 @@
     if (old) old.replaceWith(sec); else { const bot = out.querySelector('.rc-bot'); if (bot) bot.before(sec); else out.appendChild(sec); }
     bind(A, R, P, sec);
   }
+  window.addEventListener('hfh-potbot', () => draw(true));
   const ids = new WeakMap(); let idN = 0;
   const resN = R => { if (!ids.has(R)) ids.set(R, ++idN); return ids.get(R); };
 
