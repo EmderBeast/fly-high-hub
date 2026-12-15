@@ -17,10 +17,11 @@
     de: {link: 'Link teilen', linkWait: 'Link wird erstellt …', linkOk: 'Link kopiert – in Discord einfügen, dort erscheint das Bild als Vorschau:', linkBad: 'Link konnte nicht erstellt werden (nur auf fly-high-hub.pages.dev).', linkLimit: 'Heute schon zu viele Links von hier, bitte morgen wieder.',
       btn: 'Team herunterladen', title: 'Team als Bild herunterladen', pick: 'Was soll ins Bild?', all: 'Alle', none: 'Keine', dl: 'Herunterladen', cancel: 'Abbrechen',
       wait: 'Bild wird erstellt …', ok: 'Bild gespeichert ✓', bad: 'Bild konnte nicht erstellt werden.',
-      parts: {court: 'Aufstellung (Rating, Level/R, Bank)', score: 'Score der letzten Simulation', spec: 'Lineup / Opponent Specialty', subs: 'Wechsel-Liste', libero: 'Libero-Wechsel + Auto-Wechsel', attack: 'Angriff (Spikes, Block, Punktmacher)', serve: 'Aufschlag-Voreinstellung', coach: 'Coach', cheer: 'Cheers', bonds: 'Bonds'},
+      quick: 'Quick share', copy: 'Bild kopieren', copyOk: 'Bild kopiert ✓ – mit Strg+V einfügen', copyNo: 'Kopieren geht in diesem Browser nicht – Bild wurde heruntergeladen', quickBtn: 'Quick share', quickTip: 'Aufstellung mit Wechsel-Pfeilen, Score, Libero und Coach kopieren (zum Einfügen in Discord)',
+      parts: {court: 'Aufstellung (Rating, Level/R, Bank)', arrows: 'Wechsel-Pfeile auf der Aufstellung', score: 'Score der letzten Simulation', spec: 'Lineup / Opponent Specialty', subs: 'Wechsel-Liste', libero: 'Libero-Wechsel + Auto-Wechsel', attack: 'Angriff (Spikes, Block, Punktmacher)', serve: 'Aufschlag-Voreinstellung', coach: 'Coach', cheer: 'Cheers', bonds: 'Bonds'},
       score: 'Score', avg: 'Ø Score', median: 'Median', range: 'Bandbreite (80 %)', minmax: 'Min – Max', games: n => `${n} simulierte Matches`, points: 'Rallyes pro Match', noScore: 'Noch nicht simuliert',
       spec: 'Specialty', lineup: 'Lineup Specialty', opp: 'Opponent Specialty', none0: 'keine',
-      subs: 'Wechsel', noSubs: 'Keine Wechsel geplant', after: n => `nach Rallye ${n}`, pos: s => `Pos ${s}`,
+      subs: 'Wechsel', noSubs: 'Keine Wechsel geplant', after: n => `nach Rallye ${n}`, forX: (a, b) => `${a} für ${b}`, pos: s => `Pos ${s}`,
       li: 'Libero-Wechsel', liFor: x => `Libero für ${x} (hintere Reihe)`, liOff: 'Libero spielt nicht', noLi: 'Kein Libero', auto: 'Auto-Wechsel', on: 'AN', off: 'AUS',
       atk: 'Angriff', who: 'Wer greift an?', pol: {smart: 'Wie im Spiel (Auto)', best: 'Stärkster Angriff gerade', priority: 'Feste Reihenfolge'}, spikes: 'Spikes im Match', free: 'frei',
       rest: 'Danach greift immer an', lead: 'Führt immer den Block', fin: 'Punktmacher', finP: n => `macht unseren ${n}. Punkt`, autoW: 'Auto', nobody: 'keiner', concede: 'Ersten Punkt abgeben (Aufschlag-Trick)', prio: 'Feste Reihenfolge',
@@ -30,10 +31,11 @@
     en: {link: 'Share link', linkWait: 'Making the link …', linkOk: 'Link copied – paste it into Discord, the image shows up as a preview:', linkBad: 'Could not make the link (only on fly-high-hub.pages.dev).', linkLimit: 'Too many links from here today, please try again tomorrow.',
       btn: 'Download team', title: 'Download team as image', pick: 'What goes into the image?', all: 'All', none: 'None', dl: 'Download', cancel: 'Cancel',
       wait: 'Making image …', ok: 'Image saved ✓', bad: 'Could not make the image.',
-      parts: {court: 'Lineup (rating, level/R, bench)', score: 'Score of the last simulation', spec: 'Lineup / opponent specialty', subs: 'Sub list', libero: 'Libero switch + auto switch', attack: 'Attack (spikes, block, point maker)', serve: 'Server pre-setting', coach: 'Coach', cheer: 'Cheers', bonds: 'Bonds'},
+      quick: 'Quick share', copy: 'Copy image', copyOk: 'Image copied ✓ – paste with Ctrl+V', copyNo: 'This browser cannot copy images – the image was downloaded', quickBtn: 'Quick share', quickTip: 'Copy lineup with sub arrows, score, libero and coach (to paste into Discord)',
+      parts: {court: 'Lineup (rating, level/R, bench)', arrows: 'Sub arrows on the lineup', score: 'Score of the last simulation', spec: 'Lineup / opponent specialty', subs: 'Sub list', libero: 'Libero switch + auto switch', attack: 'Attack (spikes, block, point maker)', serve: 'Server pre-setting', coach: 'Coach', cheer: 'Cheers', bonds: 'Bonds'},
       score: 'Score', avg: 'Avg. score', median: 'Median', range: 'Range (80%)', minmax: 'Min – max', games: n => `${n} simulated matches`, points: 'Rallies per match', noScore: 'Not simulated yet',
       spec: 'Specialty', lineup: 'Lineup Specialty', opp: 'Opponent Specialty', none0: 'none',
-      subs: 'Subs', noSubs: 'No subs planned', after: n => `after rally ${n}`, pos: s => `pos ${s}`,
+      subs: 'Subs', noSubs: 'No subs planned', after: n => `after rally ${n}`, forX: (a, b) => `${a} for ${b}`, pos: s => `pos ${s}`,
       li: 'Libero switch', liFor: x => `Libero for ${x} (back row)`, liOff: 'Libero does not play', noLi: 'No libero', auto: 'Auto switch', on: 'ON', off: 'OFF',
       atk: 'Attack', who: 'Who attacks?', pol: {smart: 'Like the game (auto)', best: 'Strongest attack right now', priority: 'Fixed order'}, spikes: 'Spikes of the match', free: 'free',
       rest: 'After that, always attacks', lead: 'Always leads the block', fin: 'Point maker', finP: n => `makes our ${n === 1 ? '1st' : n === 2 ? '2nd' : '3rd'} point`, autoW: 'Auto', nobody: 'nobody', concede: 'Give the first point away (serve trick)', prio: 'Fixed order',
@@ -42,8 +44,10 @@
       cheer: 'Cheers', noCheer: 'No cheers deployed', cheerOff: 'Cheers off', bonds: 'Bonds', noBonds: 'No bonds active', site: 'CC Simulator'}
   };
   const L = () => TX[lang()];
-  const PARTS = ['court', 'score', 'spec', 'subs', 'libero', 'attack', 'serve', 'coach', 'cheer', 'bonds'];
+  const PARTS = ['court', 'arrows', 'score', 'spec', 'subs', 'libero', 'attack', 'serve', 'coach', 'cheer', 'bonds'];
   const opts = () => { let o = null; try { o = JSON.parse(localStorage.getItem(OPT_KEY) || 'null'); } catch (e) { o = null; } const r = {}; PARTS.forEach(k => { r[k] = !o || o[k] !== false; }); return r; };
+  // „Quick share“: nur das Wichtigste für ein schnelles Teambild (Emre 15.12.2026): Aufstellung mit Wechsel-Pfeilen, Score, Libero, Coach
+  const QUICK = {court: true, arrows: true, score: true, spec: false, subs: false, libero: true, attack: false, serve: false, coach: true, cheer: false, bonds: false};
   const saveOpts = o => { try { localStorage.setItem(OPT_KEY, JSON.stringify(o)); } catch (e) {} };
 
   // ---- Daten der Seite
@@ -70,7 +74,7 @@
   const cap = t => `<div class="ts-cap">${esc(t)}</div>`;
   const CSS = `.ts-box{position:fixed;left:-30000px;top:0;width:1280px;padding:18px;box-sizing:border-box;background:#0d1622;color:#fff;font-family:"Libre Franklin",Arial,sans-serif;line-height:1.25}
 .ts-box *{box-sizing:border-box}.ts-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 4px 12px}.ts-head b{font-size:30px;font-weight:800}.ts-head span{font-size:15px;font-weight:600;color:#7fd8e6}
-.ts-court{display:block;width:100%;border-radius:14px}.ts-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;align-items:start}.ts-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ts-court{display:block;width:100%;border-radius:14px}.ts-cw{position:relative}.ts-arr{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.ts-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;align-items:start}.ts-col{display:flex;flex-direction:column;gap:14px;min-width:0}
 .ts-card{background:#152232;border:1px solid rgba(127,216,230,.18);border-radius:14px;padding:14px 16px}.ts-card h3{margin:0 0 10px;font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7fd8e6}
 .ts-muted{color:#9fb3c8;font-size:17px}.ts-cap{color:#9fb3c8;font-size:13px;font-weight:700;margin:10px 0 6px;text-transform:uppercase;letter-spacing:.05em}
 .ts-row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:17px;color:#cfe3ee}.ts-row b{color:#fff;text-align:right}
@@ -161,6 +165,69 @@
       return `<div class="c"><div class="p">${u ? `<img src="${u}" alt="">` : ''}</div><b>${esc(inf ? inf.name : c.id)}</b>${c.stars ? '★'.repeat(Math.min(6, +c.stars)) : ''}</div>`; }).join('')}</div>`);
   }
 
+  // ---- Wechsel-Pfeile: von der Bank (Kopf) zur Feldkarte, die er ersetzt, beschriftet „after rally N / X for Y“ (Emre-Regel 14.12.2026)
+  const ARC = ['#5cf27a', '#4fd3ff', '#ffc23a', '#ff7ad9'];
+  function subArrows(T, stage, outW) {
+    const subs = (T.subs || []).filter(x => x && x.out && x.in).slice().sort((a, b) => (+a.afterRally || 1) - (+b.afterRally || 1));
+    if (!subs.length || !stage) return null;
+    const sr = stage.getBoundingClientRect(); if (!sr.width) return null;
+    const k = outW / sr.width, H0 = sr.height * k;
+    const box = el => { if (!el) return null; const r = el.getBoundingClientRect(); return {x: (r.left - sr.left) * k, y: (r.top - sr.top) * k, w: r.width * k, h: r.height * k}; };
+    const cur = {}; for (let s = 1; s <= 6; s++) { const p = T.slots && T.slots[s]; cur[s] = p ? +p.id : 0; }
+    const bench = (T.bench || []).map(p => p ? +p.id : 0);
+    const out = [];
+    subs.forEach((x, i) => {
+      const s = Object.keys(cur).find(k2 => cur[k2] === +x.out); if (!s) return;
+      cur[s] = +x.in;
+      const bi = bench.indexOf(+x.in);
+      const a = box(stage.querySelector(`.bdot[data-kind="bench"][data-idx="${bi}"]`)), b = box(stage.querySelector(`.bslot[data-kind="slot"][data-idx="${s}"]`));
+      if (!a || !b || bi < 0) return;
+      out.push({a, b, n: +x.afterRally || 1, inn: x.in, out: x.out, col: ARC[out.length % ARC.length]});
+    });
+    if (!out.length) return null;
+    const l = L(), f = v => +v.toFixed(1), FS = 19, used = [], labs = [];
+    // freier Streifen unten im Spielfeld (unter den Positionsnummern): dort stehen die Schilder, damit keine Karte verdeckt wird
+    const low = Math.max(0, ...[...stage.querySelectorAll('.bslot,.pnum')].map(el => { const q = box(el); return q ? q.y + q.h : 0; }));
+    const bandY = (low + H0) / 2, band = H0 - low >= FS * 2.5 + 10;
+    let g = '';
+    out.forEach(r => {
+      const ax = r.a.x + r.a.w / 2, ay = r.a.y + r.a.h / 2, bx = r.b.x + r.b.w / 2, by = r.b.y + r.b.h * 0.45;
+      const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+      const s0 = Math.min(r.a.w, r.a.h) * 0.42, e0 = Math.min(r.b.w * 0.5 / (Math.abs(ux) || 1e-6), r.b.h * 0.5 / (Math.abs(uy) || 1e-6)) * 0.55;
+      const x1 = ax + ux * s0, y1 = ay + uy * s0, x2 = bx - ux * e0, y2 = by - uy * e0;
+      const hl = 24, hw = 13, px = -uy, py = ux, hx = x2 - ux * hl, hy = y2 - uy * hl;
+      const head = `${f(x2)},${f(y2)} ${f(hx + px * hw)},${f(hy + py * hw)} ${f(hx - px * hw)},${f(hy - py * hw)}`;
+      g += `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(hx)}" y2="${f(hy)}" stroke="#061018" stroke-width="11" stroke-linecap="round"/><polygon points="${head}" fill="#061018" stroke="#061018" stroke-width="5" stroke-linejoin="round"/>`
+        + `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(hx)}" y2="${f(hy)}" stroke="${r.col}" stroke-width="6" stroke-linecap="round"/><polygon points="${head}" fill="${r.col}"/>`;
+      labs.push({r, x1, y1, x2, y2, bx, t1: l.after(r.n), t2: l.forX(nm(r.inn), nm(r.out))});
+    });
+    // Schilder: im freien Streifen unten, je unter der Feldkarte, nebeneinander geschoben; passt es nicht, auf den Pfeil
+    labs.forEach(q => { q.w = Math.max(q.t1.length, q.t2.length) * FS * 0.6 + 22; q.h = FS * 2.5; });
+    const right = Math.min(...out.map(r => r.a.x)) - 8, GAP = 10;
+    const tot = labs.reduce((v, q) => v + q.w + GAP, -GAP);
+    if (band && tot <= right - 12) {
+      const row = labs.slice().sort((p1, p2) => p1.bx - p2.bx);
+      let edge = 6; row.forEach(q => { q.cx = Math.max(edge + q.w / 2, q.bx); edge = q.cx + q.w / 2 + GAP; });
+      edge = right; row.slice().reverse().forEach(q => { q.cx = Math.min(q.cx, edge - q.w / 2); edge = q.cx - q.w / 2 - GAP; });
+      row.forEach(q => { q.cy = bandY; });
+    } else {
+      labs.forEach(q => {
+        const hit = (X, Y) => used.some(u => Math.abs(u.x - X) < (u.w + q.w) / 2 + 4 && Math.abs(u.y - Y) < (u.h + q.h) / 2 + 4);
+        let cx = q.x1 + (q.x2 - q.x1) * 0.62, cy = q.y1 + (q.y2 - q.y1) * 0.62;
+        for (let t = 0.62, n = 0; hit(cx, cy) && n < 30; n++) { if (t > 0.3) { t -= 0.08; cx = q.x1 + (q.x2 - q.x1) * t; cy = q.y1 + (q.y2 - q.y1) * t; } else cy += q.h * 0.6; }
+        q.cx = Math.max(q.w / 2 + 6, Math.min(outW - q.w / 2 - 6, cx)); q.cy = Math.max(q.h / 2 + 6, Math.min(H0 - q.h / 2 - 6, cy));
+        used.push({x: q.cx, y: q.cy, w: q.w, h: q.h});
+      });
+    }
+    labs.forEach(q => {
+      const {cx, cy, w, h} = q, col = q.r.col;
+      g += `<g><rect x="${f(cx - w / 2)}" y="${f(cy - h / 2)}" width="${f(w)}" height="${f(h)}" rx="10" fill="#061018" fill-opacity=".9" stroke="${col}" stroke-width="3"/>`
+        + `<text x="${f(cx)}" y="${f(cy - FS * 0.18)}" text-anchor="middle" font-size="${FS}" font-weight="800" fill="${col}" font-family="Libre Franklin,Arial,sans-serif">${esc(q.t1)}</text>`
+        + `<text x="${f(cx)}" y="${f(cy + FS * 0.98)}" text-anchor="middle" font-size="${FS}" font-weight="700" fill="#fff" font-family="Libre Franklin,Arial,sans-serif">${esc(q.t2)}</text></g>`;
+    });
+    return `<svg class="ts-arr" viewBox="0 0 ${f(outW)} ${f(H0)}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+  }
+
   // ---- Bild bauen
   let libP = null;
   const lib = () => libP || (libP = window.htmlToImage ? Promise.resolve(window.htmlToImage) : new Promise((res, rej) => {
@@ -174,6 +241,24 @@
     if (!DLc || !blob) return false;
     try { await DLc.save({filename, data: new Uint8Array(await blob.arrayBuffer())}); return true; } catch (e) { return e && e.code === 'declined' ? null : false; }
   }
+  // Bild in die Zwischenablage (zum Einfügen in Discord ohne Download). Die ClipboardItem bekommt das PNG als Promise,
+  // damit der Aufruf noch im Klick passiert (Safari verlangt das). true = kopiert, false = geht hier nicht.
+  async function copyBlob(blobP) {
+    const C = navigator.clipboard;
+    if (!C || !C.write || typeof window.ClipboardItem !== 'function' || !window.isSecureContext) return false;
+    try { await C.write([new window.ClipboardItem({'image/png': blobP})]); return true; } catch (e) { console.warn('teamshot copy', e); return false; }
+  }
+  // Kopieren, sonst Download. Gibt den Text für die Meldung zurück (oder wirft, wenn das Bild nicht entsteht).
+  async function share(o, mode) {
+    const l = L(), job = build(o), blobP = job.then(r => r.blob);
+    if (mode === 'copy') {
+      if (await copyBlob(blobP)) return l.copyOk;
+      const r = await job, s = await saveBlob(r.blob, fileName(r.name));
+      if (s === false) throw new Error('save'); return s ? l.copyNo : '';
+    }
+    const r = await job, s = await saveBlob(r.blob, fileName(r.name));
+    if (s === false) throw new Error('save'); return s ? l.ok : '';
+  }
   const fileName = n => { const d = new Date(), z = x => String(x).padStart(2, '0'); return 'HFH_CC_Team_' + (String(n || 'Team').normalize('NFKD').replace(/[^\w\-]+/g, '_').replace(/^_+|_+$/g, '') || 'Team') + '_' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '.png'; };
   const W = 1280;
   // ein Teil der Seite als Bild (gleiche Breite am PC und Handy)
@@ -186,12 +271,13 @@
   async function build(o) {
     const l = L(), st = state(), T = st.team, h2i = await lib();
     if (!T) throw new Error('no team');
-    let court = '', bonds = '';
+    let court = '', bonds = '', arrows = '';
     const stage = document.querySelector('#court .bstage');
     if (o.court && stage) {
-      const skip = n => !(n.classList && (n.classList.contains('bs-rot') || n.classList.contains('tshot-b') || n.id === 'tshotMsg'));
+      const skip = n => !(n.classList && (n.classList.contains('bs-rot') || n.classList.contains('tshot-w') || n.id === 'tshotMsg'));
       const sel = [...stage.querySelectorAll('.sel')]; sel.forEach(x => x.classList.remove('sel'));
       try { court = await snap(h2i, stage, W - 36, skip); } finally { sel.forEach(x => x.classList.add('sel')); }
+      if (o.arrows) { try { arrows = subArrows(T, stage, W - 36) || ''; } catch (e) { arrows = ''; } }
     }
     let bondsCard = '';
     if (o.bonds) {
@@ -207,7 +293,7 @@
       : left.length || right.length ? `<div class="ts-col" style="margin-top:14px">${left.concat(right).join('')}</div>` : '';
     const box = document.createElement('div'); box.className = 'ts-box';
     box.innerHTML = `<style>${CSS}</style><div class="ts-head"><b>${esc(st.name)}</b><span>fly-high-hub.pages.dev · ${esc(l.site)}</span></div>
-      ${court ? `<img class="ts-court" src="${court}" alt="">` : ''}${grid}`;
+      ${court ? `<div class="ts-cw"><img class="ts-court" src="${court}" alt="">${arrows}</div>` : ''}${grid}`;
     document.body.appendChild(box);
     try {
       await Promise.all([...box.querySelectorAll('img')].map(im => im.complete ? (im.decode ? im.decode().catch(() => 0) : 0) : new Promise(r => { im.onload = im.onerror = r; })));
@@ -221,9 +307,10 @@
   function css() {
     if (document.getElementById('tshot-css')) return;
     const s = document.createElement('style'); s.id = 'tshot-css';
-    s.textContent = `.tshot-b{position:absolute;z-index:6;top:1.2cqw;right:10.5cqw;display:inline-flex;align-items:center;gap:.5em;padding:.45em .95em;border:0;border-radius:99px;background:rgba(13,22,34,.78);color:#fff;font:700 max(11px,1.05cqw) sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
-@media (max-width:700px){.tshot-b{top:auto;bottom:1.4cqw;right:11cqw;padding:.5em .7em;font-size:13px}.tshot-b span+span{display:none}#tshotMsg{top:auto;bottom:calc(1.4cqw + 3em);right:11cqw}}
-.tshot-b:hover{background:rgba(54,179,198,.92);color:#04161a}
+    s.textContent = `.tshot-w{position:absolute;z-index:6;top:1.2cqw;right:10.5cqw;display:flex;gap:.5em}
+.tshot-b{display:inline-flex;align-items:center;gap:.5em;padding:.45em .95em;border:0;border-radius:99px;background:rgba(13,22,34,.78);color:#fff;font:700 max(11px,1.05cqw) sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+@media (max-width:700px){.tshot-w{top:auto;bottom:1.4cqw;right:11cqw}.tshot-b{padding:.5em .7em;font-size:13px}.tshot-b span+span{display:none}#tshotMsg{top:auto;bottom:calc(1.4cqw + 3em);right:11cqw}}
+.tshot-b:hover{background:rgba(54,179,198,.92);color:#04161a}.tshot-b:disabled{opacity:.6;cursor:progress}.tshot-q{background:rgba(240,122,22,.88)}.tshot-q:hover{background:#ffb04a;color:#1a0d00}
 #tshotMsg{position:absolute;z-index:6;top:calc(1.2cqw + 2.6em);right:10.5cqw;padding:.3em .8em;border-radius:8px;background:rgba(13,22,34,.85);color:#fff;font:600 max(11px,.95cqw) sans-serif}
 .tsd{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px}
 .tsd-box{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#122030;color:#fff;border:1px solid rgba(127,216,230,.3);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);font:15px/1.35 "Libre Franklin",Arial,sans-serif}
@@ -232,9 +319,8 @@
 .tsd-b{padding:12px 16px}.tsd-b p{margin:0 0 8px;color:#9fb3c8;font-size:13px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
 .tsd-l{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:8px;cursor:pointer}.tsd-l:hover{background:rgba(255,255,255,.05)}.tsd-l input{width:20px;height:20px;accent-color:#36b3c6;flex:none;margin:0}
 .tsd-q{display:flex;gap:8px;margin:4px 0 6px}.tsd-q button{border:1px solid rgba(255,255,255,.2);background:none;color:#cfe3ee;border-radius:99px;padding:3px 12px;font:600 13px sans-serif;cursor:pointer}
-.tsd-f{display:flex;justify-content:flex-end;gap:10px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08)}
-.tsd-f button{border:0;border-radius:10px;padding:9px 16px;font:700 15px sans-serif;cursor:pointer}.tsd-c{background:rgba(255,255,255,.1);color:#fff}.tsd-ln{background:#1f6f7c;color:#fff}.tsd-ln:disabled{opacity:.6;cursor:progress}
-@media (max-width:420px){.tsd-f{flex-wrap:wrap}.tsd-f button{flex:1}}.tsd-ok{background:linear-gradient(180deg,#ffb04a,#f07a16);color:#1a0d00}.tsd-ok:disabled{opacity:.6;cursor:progress}
+.tsd-f{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08)}
+.tsd-f button{border:0;border-radius:10px;padding:9px 16px;font:700 15px sans-serif;cursor:pointer}.tsd-c{background:rgba(255,255,255,.1);color:#fff}.tsd-cp{background:#36b3c6;color:#04161a}.tsd-ln{background:#1f6f7c;color:#fff}.tsd-ln:disabled{opacity:.6;cursor:progress}.tsd-cp:disabled{opacity:.6;cursor:progress}.tsd-q .tsd-qs{border-color:#ffb04a;color:#ffd166}.tsd-ok{background:linear-gradient(180deg,#ffb04a,#f07a16);color:#1a0d00}.tsd-ok:disabled{opacity:.6;cursor:progress}
 .tsd-m{padding:0 16px;color:#ffd166;font-size:14px}.tsd-m:empty{display:none}`;
     document.head.appendChild(s);
   }
@@ -243,31 +329,32 @@
     const l = L(), o = opts();
     const d = document.createElement('div'); d.className = 'tsd'; d.setAttribute('data-noi18n', '');
     d.innerHTML = `<div class="tsd-box" role="dialog" aria-modal="true" aria-label="${esc(l.title)}"><div class="tsd-h"><b>${esc(l.title)}</b><button type="button" class="tsd-x" aria-label="${esc(l.cancel)}">×</button></div>
-      <div class="tsd-b"><p>${esc(l.pick)}</p><div class="tsd-q"><button type="button" data-all="1">${esc(l.all)}</button><button type="button" data-all="0">${esc(l.none)}</button></div>
+      <div class="tsd-b"><p>${esc(l.pick)}</p><div class="tsd-q"><button type="button" class="tsd-qs" data-quick="1">⚡ ${esc(l.quick)}</button><button type="button" data-all="1">${esc(l.all)}</button><button type="button" data-all="0">${esc(l.none)}</button></div>
       ${PARTS.map(k => `<label class="tsd-l"><input type="checkbox" data-k="${k}" ${o[k] ? 'checked' : ''}><span>${esc(l.parts[k])}</span></label>`).join('')}</div>
-      <div class="tsd-m" aria-live="polite"></div><div class="tsd-f"><button type="button" class="tsd-c">${esc(l.cancel)}</button><button type="button" class="tsd-ln">🔗 ${esc(l.link)}</button><button type="button" class="tsd-ok">📷 ${esc(l.dl)}</button></div></div>`;
+      <div class="tsd-m" aria-live="polite"></div><div class="tsd-f"><button type="button" class="tsd-c">${esc(l.cancel)}</button><button type="button" class="tsd-ln">🔗 ${esc(l.link)}</button><button type="button" class="tsd-cp" data-mode="copy">📋 ${esc(l.copy)}</button><button type="button" class="tsd-ok" data-mode="dl">📷 ${esc(l.dl)}</button></div></div>`;
     document.body.appendChild(d);
     const onKey = e => { if (e.key === 'Escape') close(); };
     const close = () => { d.remove(); document.removeEventListener('keydown', onKey); btn.focus(); };
     document.addEventListener('keydown', onKey);
     const cur = () => { const r = {}; d.querySelectorAll('[data-k]').forEach(i => { r[i.dataset.k] = i.checked; }); return r; };
-    const ok = d.querySelector('.tsd-ok'), msg = d.querySelector('.tsd-m');
-    const sync = () => { ok.disabled = !PARTS.some(k => cur()[k]); };
+    const ok = d.querySelector('.tsd-ok'), msg = d.querySelector('.tsd-m'), acts = [...d.querySelectorAll('[data-mode]')];
+    const sync = () => { const none = !PARTS.some(k => cur()[k]); acts.forEach(b => { b.disabled = none; }); };
     d.addEventListener('click', e => {
       if (e.target === d || e.target.closest('.tsd-x') || e.target.closest('.tsd-c')) { close(); return; }
+      if (e.target.closest('[data-quick]')) { d.querySelectorAll('[data-k]').forEach(i => { i.checked = !!QUICK[i.dataset.k]; }); saveOpts(cur()); sync(); return; }
       const a = e.target.closest('[data-all]'); if (a) { d.querySelectorAll('[data-k]').forEach(i => { i.checked = a.dataset.all === '1'; }); saveOpts(cur()); sync(); }
     });
     d.addEventListener('change', () => { saveOpts(cur()); sync(); });
-    ok.addEventListener('click', async () => {
+    acts.forEach(b => b.addEventListener('click', async () => {
       const o2 = cur(); saveOpts(o2); if (!PARTS.some(k => o2[k])) return;
-      ok.disabled = true; msg.textContent = l.wait;
-      try { const r = await build(o2); const s = await saveBlob(r.blob, fileName(r.name)); if (s === false) { msg.textContent = l.bad; ok.disabled = false; return; } close(); flash(s ? l.ok : ''); }
-      catch (e) { console.warn('teamshot', e); msg.textContent = l.bad; ok.disabled = false; }
-    });
+      acts.forEach(x => { x.disabled = true; }); msg.textContent = l.wait;
+      try { const t = await share(o2, b.dataset.mode); close(); flash(t); }
+      catch (e) { console.warn('teamshot', e); msg.textContent = l.bad; acts.forEach(x => { x.disabled = false; }); }
+    }));
     // Teams teilen per Kurzlink (15.12.2026): Bild + Team an /api/share, Link /t/<id> in die Zwischenablage
     const ln = d.querySelector('.tsd-ln');
     ln.addEventListener('click', async () => {
-      const o2 = cur(); saveOpts(o2); ln.disabled = ok.disabled = true; msg.textContent = l.linkWait;
+      const o2 = cur(); saveOpts(o2); ln.disabled = true; acts.forEach(x => { x.disabled = true; }); msg.textContent = l.linkWait;
       try {
         const st = state(); if (!st.team) throw new Error('no team');
         let img = null;
@@ -293,18 +380,26 @@
   }
   // Knopf oben im Spielfeld, links neben der Bank; nach jedem Neuzeichnen von #court wieder einsetzen
   function mount() {
-    const stage = document.querySelector('#court .bstage'); if (!stage || stage.querySelector('.tshot-b')) return;
+    const stage = document.querySelector('#court .bstage'); if (!stage || stage.querySelector('.tshot-w')) return;
     css();
-    const l = L(), b = document.createElement('button'); b.type = 'button'; b.className = 'tshot-b'; b.setAttribute('data-noi18n', '');
+    const l = L(), w = document.createElement('div'); w.className = 'tshot-w'; w.setAttribute('data-noi18n', '');
+    // ein Klick: Quick-share-Bild in die Zwischenablage (sonst Download)
+    const q = document.createElement('button'); q.type = 'button'; q.className = 'tshot-b tshot-q'; q.setAttribute('data-noi18n', '');
+    q.innerHTML = `<span aria-hidden="true">📋</span><span>${esc(l.quickBtn)}</span>`; q.title = l.quickTip; q.setAttribute('aria-label', l.quickTip);
+    q.addEventListener('click', async e => {
+      e.stopPropagation(); if (q.disabled) return; q.disabled = true; flash(l.wait);
+      try { flash(await share(Object.assign({}, QUICK), 'copy')); } catch (err) { console.warn('teamshot', err); flash(l.bad); } finally { q.disabled = false; }
+    });
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tshot-b'; b.setAttribute('data-noi18n', '');
     b.innerHTML = `<span aria-hidden="true">📷</span><span>${esc(l.btn)}</span>`; b.title = l.btn; b.setAttribute('aria-label', l.btn); b.setAttribute('aria-haspopup', 'dialog');
     b.addEventListener('click', e => { e.stopPropagation(); openDlg(b); });
     const m = document.createElement('span'); m.id = 'tshotMsg'; m.hidden = true; m.setAttribute('data-noi18n', ''); m.setAttribute('aria-live', 'polite');
-    stage.appendChild(b); stage.appendChild(m);
+    w.appendChild(q); w.appendChild(b); stage.appendChild(w); stage.appendChild(m);
   }
   function start() {
     const court = document.getElementById('court'); if (!court) return;
     mount(); new MutationObserver(mount).observe(court, {childList: true, subtree: true});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.HFH_TEAMSHOT = {build: o => build(Object.assign({}, opts(), o || {})), parts: PARTS};
+  window.HFH_TEAMSHOT = {build: o => build(Object.assign({}, opts(), o || {})), parts: PARTS, quick: QUICK, share: (o, mode) => share(Object.assign({}, opts(), o || {}), mode)};
 })();

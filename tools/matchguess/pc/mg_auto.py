@@ -37,6 +37,7 @@ PORT = 10104
 RULE = f"OUTPUT -p tcp --dport {PORT} -j DNAT --to-destination 127.0.0.1:{PORT}"
 INFO, COMMON = (73 << 8) + 1, (73 << 8) + 5
 LOG = BASE / "captures" / "matchguess" / "auto.log"
+LOCK = BASE / "captures" / "matchguess" / "auto.lock"   # existiert, solange ein Lauf die Instanz benutzt (andere Skripte warten)
 NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
@@ -104,18 +105,36 @@ class Emu:
         return ok and out.strip() != ""
 
     def redirect(self, on):
-        ok, out = self.su("iptables -t nat -S OUTPUT")
-        for line in out.splitlines():
-            if f"--dport {PORT}" in line and "DNAT" in line and line.startswith("-A "):
-                self.su("iptables -t nat -D " + line[3:])
+        """An: vorhandene Umleitungen der Instanz (z. B. Private-Server-Test eines anderen Threads) merken und für den
+        Lauf entfernen, dann Port 10104 -> Relay. Aus: unsere Regel weg, alles Gemerkte genau so wiederherstellen."""
         if on:
+            ok, out = self.su("iptables -t nat -S OUTPUT")
+            self.saved_rules = [l[3:] for l in out.splitlines() if l.startswith("-A ") and "DNAT" in l]
+            ok, out = self.adb("shell", "settings", "get", "global", "http_proxy")
+            self.saved_proxy = out.strip() if ok else ""
+            ok, out = self.adb("reverse", "--list")
+            self.saved_rev = [l.split()[1:3] for l in out.splitlines() if len(l.split()) >= 3]
+            if self.saved_rules or self.saved_proxy not in ("", "null", ":0"):
+                log(f"Vorhandene Umleitung gemerkt (wird danach wiederhergestellt): {self.saved_rules} proxy={self.saved_proxy}")
+            for r in self.saved_rules:
+                self.su("iptables -t nat -D " + r)
             self.adb("shell", "settings", "put", "global", "http_proxy", ":0")   # Garena braucht keinen Proxy
             self.adb("reverse", f"tcp:{PORT}", f"tcp:{PORT}")
             ok, out = self.su(f"iptables -t nat -A {RULE}")
             if not ok:
                 raise SystemExit(f"iptables fehlgeschlagen (Root an?): {out}")
         else:
+            self.su(f"iptables -t nat -D {RULE}")
             self.adb("reverse", "--remove", f"tcp:{PORT}")
+            for r in getattr(self, "saved_rules", []):
+                self.su("iptables -t nat -A " + r)
+            for remote, local in getattr(self, "saved_rev", []):
+                self.adb("reverse", remote, local)
+            if hasattr(self, "saved_proxy"):
+                if self.saved_proxy in ("", "null"):
+                    self.adb("shell", "settings", "delete", "global", "http_proxy")
+                else:
+                    self.adb("shell", "settings", "put", "global", "http_proxy", self.saved_proxy)
 
     def tap_center(self):
         ok, out = self.adb("shell", "wm", "size")
@@ -268,7 +287,15 @@ def publish(cap, dry):
 
 if __name__ == "__main__":
     try:
-        publish(capture(), "--dry" in sys.argv)
+        LOCK.parent.mkdir(parents=True, exist_ok=True)
+        if LOCK.exists() and time.time() - LOCK.stat().st_mtime < 1800:
+            raise SystemExit("Ein anderer Lauf ist aktiv (auto.lock)")
+        LOCK.write_text(str(os.getpid()), encoding="utf-8")
+        try:
+            cap = capture()
+        finally:
+            LOCK.unlink(missing_ok=True)
+        publish(cap, "--dry" in sys.argv)
     except SystemExit as e:
         if e.code not in (None, 0):
             log(f"Abbruch: {e.code}")
