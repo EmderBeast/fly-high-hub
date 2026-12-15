@@ -1,0 +1,28 @@
+Karasuno        53.7%  vs  Aoba Johsai     46.3%   | häufigste: 3:5 14%, 5:3 13%, 5:4 13%
+Karasuno        41.2%  vs  Nekoma          58.8%   | häufigste: 3:5 15%, 2:5 14%, 4:5 13%
+Karasuno        61.5%  vs  Date Kogyo      38.5%   | häufigste: 5:2 15%, 5:3 14%, 5:1 14%
+Karasuno        46.4%  vs  Shiratorizawa   53.6%   | häufigste: 3:5 15%, 4:5 14%, 5:3 13%
+Karasuno        47.7%  vs  Fukurodani      52.3%   | häufigste: 3:5 15%, 4:5 14%, 5:3 13%
+Karasuno        57.1%  vs  Johzenji        42.9%   | häufigste: 5:2 14%, 4:5 13%, 5:4 13%
+Karasuno        31.3%  vs  Inarizaki       68.7%   | häufigste: 2:5 18%, 3:5 16%, 4:5 14%
+Aoba Johsai     50.9%  vs  Nekoma          49.1%   | häufigste: 4:5 14%, 5:3 14%, 3:5 13%
+Aoba Johsai     45.6%  vs  Date Kogyo      54.4%   | häufigste: 3:5 14%, 2:5 13%, 5:4 12%
+Aoba Johsai     44.2%  vs  Shiratorizawa   55.8%   | häufigste: 3:5 15%, 4:5 14%, 2:5 13%
+Aoba Johsai     46.2%  vs  Fukurodani      53.8%   | häufigste: 3:5 15%, 5:3 13%, 4:5 13%
+Aoba Johsai     54.9%  vs  Johzenji        45.1%   | häufigste: 5:3 14%, 5:2 14%, 3:5 13%
+Aoba Johsai     29.3%  vs  Inarizaki       70.7%   | häufigste: 2:5 18%, 3:5 15%, 1:5 15%
+Nekoma          56.9%  vs  Date Kogyo      43.1%   | häufigste: 5:3 14%, 5:2 14%, 5:4 13%
+Nekoma          39.9%  vs  Shiratorizawa   60.1%   | häufigste: 3:5 16%, 2:5 14%, 4:5 12%
+Nekoma          44.9%  vs  Fukurodani      55.1%   | häufigste: 3:5 13%, 2:5 13%, 4:5 13%
+Nekoma          54.1%  vs  Johzenji        45.9%   | häufigste: 5:3 14%, 5:2 13%, 5:4 13%
+Nekoma          38.4%  vs  Inarizaki       61.6%   | häufigste: 3:5 15%, 2:5 15%, 1:5 13%
+Date Kogyo      48.1%  vs  Shiratorizawa   51.9%   | häufigste: 3:5 13%, 4:5 13%, 5:3 12%
+Date Kogyo      51.5%  vs  Fukurodani      48.5%   | häufigste: 5:3 14%, 5:2 13%, 3:5 13%
+Date Kogyo      59.5%  vs  Johzenji        40.5%   | häufigste: 5:2 14%, 5:3 14%, 5:4 13%
+Date Kogyo      19.0%  vs  Inarizaki       81.0%   | häufigste: 1:5 21%, 2:5 20%, 3:5 15%
+Shiratorizawa   53.7%  vs  Fukurodani      46.3%   | häufigste: 5:3 14%, 5:2 14%, 5:4 14%
+Shiratorizawa   62.5%  vs  Johzenji        37.5%   | häufigste: 5:2 16%, 5:3 14%, 5:4 14%
+Shiratorizawa   33.0%  vs  Inarizaki       67.0%   | häufigste: 3:5 16%, 2:5 16%, 1:5 14%
+Fukurodani      59.6%  vs  Johzenji        40.4%   | häufigste: 5:3 15%, 5:2 15%, 4:5 13%
+Fukurodani      30.8%  vs  Inarizaki       69.2%   | häufigste: 2:5 17%, 3:5 15%, 4:5 15%
+Johzenji        23.8%  vs  Inarizaki       76.2%   | häufigste: 2:5 19%, 1:5 18%, 3:5 17%

@@ -1,0 +1,32 @@
+name: Match Guess auto
+# Der PC legt den Match-Guess-Mitschnitt (Login-Paket 0x4901, alle Tage der Runde) als tools/matchguess/capture/term<N>.json
+# ins Repo. Hier: Tagesdaten + Prognose rechnen (auto.py, Peak-PvP-Sim), Wiki-Daten (mkmg.py) und Discord-Beiträge
+# (tools/discord/mg.cjs) neu bauen und speichern. Der Bot postet neue Beiträge von selbst in #match-guess.
+on:
+  push:
+    branches: [main]
+    paths: [tools/matchguess/capture/**]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: matchguess-auto, cancel-in-progress: false }
+jobs:
+  predict:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prognose rechnen
+        run: |
+          python3 tools/matchguess/auto.py
+          python3 tools/matchguess/mkmg.py wiki/lib/matchguess.js
+          node tools/discord/mg.cjs
+      - name: Speichern
+        run: |
+          git add tools/matchguess/data wiki/lib/matchguess.js discord/mg.json
+          if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -m "Match Guess: Tagesdaten und Prognose aus dem Mitschnitt"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push && exit 0; sleep 5; done; exit 1

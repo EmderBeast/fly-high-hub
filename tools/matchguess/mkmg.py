@@ -1,12 +1,13 @@
-import json,re,sys
-X=json.load(open('/mnt/user-data/uploads/2nd Brain/_claude-temp/matchguess-data.json'))
-B=json.load(open('/mnt/user-data/uploads/2nd Brain/_claude-temp/mg-buffs.json'))
+import json,re,sys,os
+HERE=os.path.dirname(os.path.abspath(__file__))
+X=json.load(open(os.path.join(HERE,'data','matchguess-data.json')))
+B=json.load(open(os.path.join(HERE,'data','mg-buffs.json')))
 # every school can meet every other (11.12.: Karasuno-Aoba is not in matchguesslineup) -> all 28 pairs, smaller school ID left
 lineup=[(a,b) for a in range(1,9) for b in range(a+1,9)]
 PIDX={p:i+1 for i,p in enumerate(lineup)}
 pct={}
 names={'Karasuno':1,'Aoba Johsai':2,'Nekoma':3,'Date Kogyo':4,'Shiratorizawa':5,'Fukurodani':6,'Johzenji':7,'Inarizaki':8}
-for ln in open('/home/user/mg/all_r4.txt'):
+for ln in open(os.path.join(HERE,'data','all_r4.txt')):
   m=re.match(r'(.+?)\s+([\d.]+)%\s+vs\s+(.+?)\s+([\d.]+)%',ln)
   if m: pct[(names[m.group(1).strip()],names[m.group(3).strip()])]=round(float(m.group(2)))
 def fill(t,v):
@@ -39,5 +40,20 @@ out={'made':'2026-12-10','pairs':[[a,b,pct.get((a,b))] for a,b in lineup],
   '2026-12-14':{'pair':PIDX[(2,6)],'p':45,'res':[4,5],'sup':[4.73,95.27],
      'a':{'lu':[1206,1204,1202,1213,1203,1212,1207],'mood':[0,0,0,0,0,0,1],'buff':3,'spec':'Power'},
      'b':{'lu':[1704,1702,1705,1703,1712,1707,1711],'mood':[0,0,0,0,0,0,0],'buff':236,'spec':'Power'}}}}
-s='/* Match Guess (Global Runde 6, 09.-23.12.2026): Aufstellungen (monsterteam), Laune (matchguessmood), Buffs (matchguessbuff) aus den Spieltabellen,\n   Gewinnchancen aus dem Peak-PvP (Lv 80, Skills Stufe 1, je 3000 Matches), Tagesdaten von Screenshots aus dem Spiel. Erzeugt mit tools/mkmg.py */\nwindow.HFH_MG='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n'
+# Tage aus dem automatischen Mitschnitt (auto.py -> data/auto-days.json): neue Tage komplett, bei Tagen von Screenshots
+# nur Support und Ergebnis nachtragen (die gezeigte Prognose bleibt)
+AP=os.path.join(HERE,'data','auto-days.json')
+if os.path.exists(AP):
+  for d,e in json.load(open(AP)).items():
+    m=out['days'].get(d)
+    if m is None:
+      m=out['days'][d]={'pair':PIDX[tuple(e['pair'])],'p':e['p'],'auto':1,
+        'a':{k:e['a'][k] for k in ('lu','mood','buff','spec')},'b':{k:e['b'][k] for k in ('lu','mood','buff','spec')}}
+    if e.get('sup'): m['sup']=e['sup']
+    if e.get('res') and not m.get('res'): m['res']=e['res']
+    for k in ('a','b'):
+      bid=e[k]['buff']
+      if bid not in out['buffs'] and str(bid) in B: out['buffs'][bid]=btxt(bid)
+out['days']=dict(sorted(out['days'].items()))
+s='/* Match Guess (Global Runde 6, 09.-23.12.2026): Aufstellungen (monsterteam), Laune (matchguessmood), Buffs (matchguessbuff) aus den Spieltabellen,\n   Gewinnchancen aus dem Peak-PvP (Lv 80, Skills Stufe 1, je 3000 Matches), Tagesdaten von Screenshots aus dem Spiel. Erzeugt mit tools/matchguess/mkmg.py */\nwindow.HFH_MG='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n'
 open(sys.argv[1],'w').write(s); print(len(s), out['pairs'], pools[6], mood)
