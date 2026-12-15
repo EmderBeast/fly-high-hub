@@ -2,6 +2,7 @@ r"""
 scan/data/capmap.json für scan/konto.js (Konto aus dem Spiel-Mitschnitt, 13.12.2026): Spieltabellen -> kleine Zuordnung.
   spec  {potential conf: [Set-Name wie HFH.POT_SETS, Platz 0-5, Seltenheit]}   (specialty + specialtysuitconf)
   attr  {attr id: [1 Haupt / 2 Neben, Wert-Art]}  0-6 fest, 200+ Prozent, 9-14 Awareness ... (specialtyattrconf)
+  aval  {attr id: {Seltenheit: [Wert je Stufe]}}  Haupt: Stufe +0..+12, Neben: attr_lev 0..4 (= 1..5 Rolls); fest /10000, sonst /100 (%)
   mem   {recalling conf: Skill-ID = Memory-ID des Hubs}   coach {conf: [Name, CoachRare]}
   cbuff {coachbuff id: [Positional-Advantage-Kürzel des Hubs, Werte nach Platzhalter {i} des Hub-Texts]}
   cheer {supportconf id: Cheer-ID des Hubs}
@@ -26,6 +27,14 @@ for r in t('specialty'):
 attr = {}
 for r in t('specialtyattrconf'):
     attr.setdefault(r['AttrID'], [r.get('Attrtype'), r.get('Attr', 0)])
+aval = {}
+for r in t('specialtyattrconf'):
+    a = attr[r['AttrID']][1]
+    v = (r.get('Value') or 0) / (10000 if 0 <= a <= 6 else 100)
+    lst = aval.setdefault(r['AttrID'], {}).setdefault(r.get('Rare') or 0, [])
+    lv = r.get('Level') or 0
+    while len(lst) <= lv: lst.append(None)
+    lst[lv] = round(v, 2)
 mem = {r['ID']: r['SkillId'] for r in t('recalling')}
 coaches = {r['ID']: [E(r.get('CoachName')), r.get('CoachRare')] for r in t('coachlist')}
 keys = {(scanimport._pa_key(v), k[0]): k for k, v in scanimport.PA_TEXTS.items()}
@@ -48,6 +57,6 @@ for b, r in coach.BUFFS.items():
     if b in (3111,) or (k in ('o8', 'r8') and b % 7 == 0):
         print(b, k, gt, nums, v)
 cheer = {v: k for k, v in scanimport.CHEERS.items()}
-out = dict(v=1, spec=spec, attr=attr, mem=mem, coach=coaches, cbuff=cbuff, cheer=cheer)
+out = dict(v=2, spec=spec, attr=attr, aval=aval, mem=mem, coach=coaches, cbuff=cbuff, cheer=cheer)
 json.dump(out, open(sys.argv[1], 'w'), separators=(',', ':'))
 print(len(spec), len(attr), len(mem), len(coaches), len(cbuff), sum(1 for v in cbuff.values() if v[0]), 'suits', sorted(set(suit.values())))

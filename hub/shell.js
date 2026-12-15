@@ -30,6 +30,7 @@
     ["cc/tierlist", "teams", "tier", "CC-Tierlist", "CC tier list", "Spieler-Rangliste für Club Contest, aus dem Simulator.", "Player ranking for Club Contest, from the simulator."],
     ["peak/tierlist", "teams", "tier", "Peak-Tierlist", "Peak tier list", "Spieler-Rangliste für Peak.", "Player ranking for Peak."],
     ["scan/account", "teams", "acc", "Meine Karten", "My cards", "Deine Karten einmal speichern, Hub-weit nutzen (Konto-Import).", "Save your cards once and use them across the Hub (account import)."],
+    ["scan/pots", "teams", "acc", "Meine Potentials", "My potentials", "Alle Potentials aus deinem Konto, jede Seltenheit, mit Haupt- und Nebenwerten, Rolls und Spieler.", "Every potential of your account, every rarity, with main and substats, rolls and player."],
     ["scan/app", "teams", "acc", "App: Konto aus dem Spiel", "App: account from the game", "Android-App: liest beim Login dein Konto (Spieler, Potentials, Diamanten, SP-Tickets) und trägt es im Hub ein. Nur Global, nur lesend.", "Android app: reads your account at login (players, potentials, diamonds, SP tickets) and puts it into the Hub. Global only, read only."],
     ["cc/inventory", "teams", "acc", "Mein Konto (CC)", "My account (CC)", "Eintragen, welche Spieler du hast – dann zeigt der Simulator deine besten Teams.", "Enter the players you own – the simulator then shows your best teams."],
     ["peak/inventory", "teams", "acc", "Mein Konto (Peak)", "My account (Peak)", "Deine Spieler für die Peak-Simulation.", "Your players for the Peak simulation."],
@@ -79,7 +80,7 @@
   const ALIAS = { home: "wiki/home", start: "wiki/home", "cc-simulator": "cc/lineup", "cc-sim": "cc/lineup", simulator: "cc/lineup", "peak-meta": "peak/meta", peak: "peak/meta", "peak-simulator": "peak/lineup", "team-builder": "wiki/team-builder", "tier-list": "wiki/tier-list", calculators: "#tools", rechner: "#tools", karten: "#cards", profis: "#pro", videos: "wiki/videos", "cc-videos": "wiki/cc-videos", "peak-videos": "wiki/peak-videos" };
   ["players", "memories", "coaches", "schools", "bonds", "banners", "release-plan", "codes", "club-contest", "formula", "sources", "substitutions", "diamond-calculator", "gacha-calculator", "exercising-questions", "exercising-bot", "exercising-cards"].forEach(p => { ALIAS[p] = "wiki/" + p; });
   ["best-team", "potential-guide", "potential-calculator"].forEach(p => { ALIAS[p] = "cc/" + p; });
-  ALIAS.potentials = "peak/potentials"; ALIAS["perfect-potentials"] = "pot/perfect"; ALIAS.perfect = "pot/perfect"; ALIAS.pot = "pot/perfect"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account"; ALIAS.app = "scan/app"; ALIAS["android-app"] = "scan/app";
+  ALIAS.potentials = "peak/potentials"; ALIAS["perfect-potentials"] = "pot/perfect"; ALIAS.perfect = "pot/perfect"; ALIAS.pot = "pot/perfect"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account"; ALIAS.app = "scan/app"; ALIAS["my-potentials"] = "scan/pots"; ALIAS["android-app"] = "scan/app";
   // "For you" (15.12.2026)
   Object.assign(ALIAS, { "for-you": "me/for-you", me: "me/for-you", foryou: "me/for-you", "banner-worth": "me/banners", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
   const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
@@ -116,7 +117,7 @@
   const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner", pot: "Potentials", me: "For you" };
   // Design-Feinschliff (13.12.2026, Tipps aus UI-Videos): je Seite ein Symbol, damit man die Übersichts-Kacheln schneller überfliegt
   const ICO = { "cc/lineup": "🏐", "peak/meta": "🏔️", "wiki/team-builder": "🧩", "scan/team": "📷", "peak/lineup": "⚔️", "wiki/cc-videos": "🎬", "wiki/peak-videos": "🎬",
-    "cc/best-team": "🏆", "peak/improve": "📈", "wiki/tier-list": "🥇", "cc/tierlist": "🥇", "peak/tierlist": "🥇", "scan/account": "🗂️", "scan/app": "📱", "cc/inventory": "🎒", "peak/inventory": "🎒",
+    "cc/best-team": "🏆", "peak/improve": "📈", "wiki/tier-list": "🥇", "cc/tierlist": "🥇", "peak/tierlist": "🥇", "scan/account": "🗂️", "scan/app": "📱", "scan/pots": "💠", "cc/inventory": "🎒", "peak/inventory": "🎒",
     "cc/ai-coach": "🤖", "peak/ai-coach": "🤖", "cc/save": "💾", "wiki/players": "👤", "wiki/memories": "🖼️", "wiki/bonds": "🔗", "wiki/coaches": "📋", "wiki/schools": "🏫",
     "wiki/videos": "🎬", "wiki/events": "🎉", "wiki/banners": "🎴", "wiki/release-plan": "🗓️", "wiki/codes": "🎁", "wiki/club-contest": "🏟️",
     "wiki/diamond-calculator": "💎", "wiki/gacha-calculator": "🎰", "cc/potential-calculator": "🧪", "cc/potential-guide": "📘", "pot/perfect": "🎯", "peak/potentials": "🧪",
@@ -655,7 +656,7 @@
     }).filter(Boolean);
   }
   // ---------- Link kopieren (Tipp „jede Aktion bekommt eine Rückmeldung“) ----------
-  const NO_SHARE = ["wiki/cc-videos", "wiki/peak-videos", "scan/team", "scan/account", "scan/app"];   // ohne eigene Teilen-Seite
+  const NO_SHARE = ["wiki/cc-videos", "wiki/peak-videos", "scan/team", "scan/account", "scan/app", "scan/pots"];   // ohne eigene Teilen-Seite
   function shareUrl() {
     const o = /^https?:/.test(location.origin) ? location.origin : "https://fly-high-hub.pages.dev";
     if (curArea) return curArea === "tools" ? o + "/#tools" : o + "/" + curArea + "/";

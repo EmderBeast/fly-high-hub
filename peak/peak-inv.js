@@ -112,8 +112,8 @@ const save = () => store.set('inv', INVD);
 let kontoLib = null;
 function capToScan(cap) {
   kontoLib = kontoLib || Promise.all([
-    root.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../scan/konto.js?v=2'; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js')); document.head.appendChild(s); }),
-    fetch('../scan/data/capmap.json?v=1').then(r => { if (!r.ok) throw new Error('capmap.json'); return r.json(); })
+    root.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../scan/konto.js?v=3'; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js')); document.head.appendChild(s); }),
+    fetch('../scan/data/capmap.json?v=2').then(r => { if (!r.ok) throw new Error('capmap.json'); return r.json(); })
   ]).then(([, map]) => map);
   kontoLib.catch(() => { kontoLib = null; });
   return kontoLib.then(map => root.HFHKonto.toScan(cap, map).scan);
