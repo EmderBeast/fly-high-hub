@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // Sparplan ohne Browser (HFH Client, Discord-Bot, 15.12.2026): rechnet "Worauf sparen?" direkt aus einem Konto-Mitschnitt.
 // Aufruf: node sparen-cli.cjs <konto.json> [--data me/data.js] [--capmap scan/data/capmap.json] [--reg gl|jp] [--lang de|en]
-//                            [--perday N] [--goal mean|p90|cap] [--peak-early id,id] [--json]
+//                            [--perday N] [--goal mean|p90|cap] [--peak-early id,id] [--opp-meta p=3,q=5,b=1,r=2] [--json]
 //   konto.json  = Login-Mitschnitt {hfhcap:1, msgs:{"0901":b64,...}} (Client-Upload, App, konto_export.py) – braucht 0901, für
 //                 Aufstellungen 0B01, für Geld 0407/0801/0F01, für Pässe 2001 (Monthly 90/Tag, Premium 100/Tag kommen zu --perday dazu)
+//   --opp-meta   = Gegner-Specialties aus den Peak-Lobby-/Match-Mitschnitten des Clients (Anzahl je Power/Quick/Block/Receive);
+//                  ohne: Verteilung der Peak-Meta-Teams
 //   --peak-early = Peak-Starter, die der Client in gespielten Peak-Matches früh auswechseln sah (Starter-Trick, statt Vermutung)
 // Ausgabe: Text (Sprache --lang) oder mit --json {text, plan} – plan = Ergebnis von HFHSave.plan (siehe me/sparen.js).
 // Dateien me/data.js, me/sparen.js, scan/konto.js, scan/data/capmap.json neben diesem Skript im Hub-Repo oder per Pfad.
@@ -11,7 +13,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..', '..');
 const a = process.argv.slice(2), opt = k => { const i = a.indexOf('--' + k); return i >= 0 ? a[i + 1] : null; };
-const VAL = new Set(['--data', '--capmap', '--reg', '--lang', '--perday', '--goal', '--peak-early']);
+const VAL = new Set(['--data', '--capmap', '--reg', '--lang', '--perday', '--goal', '--peak-early', '--opp-meta']);
 const file = a.find((x, i) => !x.startsWith('--') && !(i > 0 && VAL.has(a[i - 1])));
 if (!file) { console.error('Aufruf: node sparen-cli.cjs <konto.json> [--lang de] [--json]'); process.exit(2); }
 const rd = p => fs.readFileSync(p, 'utf8');
@@ -39,6 +41,8 @@ try {
 const early = opt('peak-early');
 if (early && inp.peakF) inp.peakF = Object.assign({}, inp.peakF, { startOnly: early.split(',').map(Number).filter(Boolean) });
 const reg = opt('reg') || (cap.meta && /jp/i.test(cap.meta.region || '') ? 'jp' : 'gl');
+const om = opt('opp-meta');
+if (om) { inp.oppMeta = { p: 0, q: 0, b: 0, r: 0 }; om.split(',').forEach(x => { const [k, v] = x.split('='); const kk = String(k).trim().toLowerCase()[0]; if (kk in inp.oppMeta) inp.oppMeta[kk] = +v || 0; }); }
 const R = S.plan(D, Object.assign({ reg, perDay, goal: opt('goal') || 'p90' }, inp));
 const text = S.text(D, R, opt('lang') === 'de' ? 'de' : 'en');
 if (a.includes('--json')) process.stdout.write(JSON.stringify({ text, plan: R, link: 'https://fly-high-hub.pages.dev/me/save/' }));

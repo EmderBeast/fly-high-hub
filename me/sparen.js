@@ -25,6 +25,13 @@
   'use strict';
   const PULL = 150, CAP = 140, MAXSK = 14, MINSK = 4, MIN_GAIN = 1, MIN_PEAK = 1;
   const OPPN = { r: 'Receive', p: 'Power', q: 'Quick', b: 'Block' };
+  // Peak-Konter wie die Engine (HFH.COUNTERS): Receive schlägt Quick, Quick schlägt Block, Block schlägt Power, Power schlägt Receive
+  const COUNTER_OF = { q: 'r', b: 'q', p: 'b', r: 'p' };   // gegen Gegner-Specialty X hilft COUNTER_OF[X]
+  const NEED = k => k === 'r' ? 5 : 4;
+  const RNEED = [4, 6, 8, 10, 12, 14];                      // Skill-Summe für R1..R6
+  const rOf = t => RNEED.filter(x => t >= x).length;
+  // Karten, die in CC auch von der Bank wirken (Wiki "Auswechslung", Spieltabellen/Mitschnitte): zählen als genutzt, wenn sie auf der Bank sitzen
+  const BENCH = { 5506: ['S3 +150 % Reflex/Spirit', 'S3 +150% reflex/spirit'], 5401: ['S1/R2 Heilung von der Bank', 'S1/R2 heal from the bench'], 5102: ['ATK/DEF-Tech von der Bank', 'ATK/DEF tech from the bench'], 1109: ['S3-Stapel von der Bank', 'S3 stacks from the bench'], 5901: ['S3 [Yearning] nur auf der Bank', 'S3 [Yearning] only on the bench'], 5501: ['S3 wirkt auf die Bank', 'S3 works on the bench'] };
 
   // Züge bis zum SP, wenn die Pity schon bei p steht (wie wiki/lib/pullplan.js)
   const DIST = {};
@@ -193,25 +200,36 @@
       cj.forEach(r => r.s.forEach(id => id && inC.add(id))); pj.def.concat(pj.atk).forEach(t => t.s.concat(t.e || [], t.bench || [], [t.li]).forEach(id => id && inP.add(id)));
       return { cb, pb, c0: c0 ? c0.v : 0, p0: { def: p0.def ? p0.def.sc : 0, atk: p0.atk ? p0.atk.sc : 0 }, inC, inP };
     })() : null;
-    const ccD = pick => { const b = ccBest(pick), d = (b ? b.v : 0) - baseV; if (!J || [...pick].every(id => inCC.has(id))) return d; const bj = J.cb(pick); return Math.max(d, (bj ? bj.v : 0) - J.c0); };
-    const pkD = (side, pick) => { const d = pv(side, pick) - pBaseV[side]; if (!J || [...pick].every(id => inPeak.has(id))) return d; const bj = J.pb(side, pick); return Math.max(d, (bj ? bj.sc : 0) - J.p0[side]); };
+    // Ohne komplettes Team in der Global-Liste rechnen Global- und JP-Liste auf derselben Skala (bestes Team, das er in einer der
+    // beiden stellen kann) – sonst wirkt "macht ein Global-Team komplett" (ab 0) größer als echte JP-gemessene Gewinne.
+    const ccMix = J && !base && J.c0 > 0, pkMix = side => J && !(pBaseV[side] > 0) && J.p0[side] > 0;
+    const ccD = pick => {
+      const b = ccBest(pick), r = b ? b.v : 0;
+      if (ccMix) { const bj = J.cb(pick); return Math.max(r, bj ? bj.v : 0) - J.c0; }
+      const d = r - baseV; if (!J || [...pick].every(id => inCC.has(id))) return d; const bj = J.cb(pick); return Math.max(d, (bj ? bj.v : 0) - J.c0);
+    };
+    const pkD = (side, pick) => {
+      if (pkMix(side)) { const bj = J.pb(side, pick); return Math.max(pv(side, pick), bj ? bj.sc : 0) - J.p0[side]; }
+      const d = pv(side, pick) - pBaseV[side]; if (!J || [...pick].every(id => inPeak.has(id))) return d; const bj = J.pb(side, pick); return Math.max(d, (bj ? bj.sc : 0) - J.p0[side]);
+    };
     const info = cands.map(c => {
       const x = new Set([c.id]), ccJp = J && !inCC.has(c.id), pkJp = J && !inPeak.has(c.id);
-      const g = ccJp ? (() => { const b = J.cb(x); return { d: Math.max(0, (b ? b.v : 0) - J.c0), r: b }; })() : ccGain(c.id);
+      const g = ccMix ? (() => { const a = ccBest(x), b = J.cb(x), useJ = (b ? b.v : 0) > (a ? a.v : 0); return { d: Math.max(0, ccD(x)), r: useJ ? b : a, j: useJ }; })() : ccJp ? (() => { const b = J.cb(x); return { d: Math.max(0, (b ? b.v : 0) - J.c0), r: b }; })() : ccGain(c.id);
       const pd = pkD('def', x), pa = pkD('atk', x);
-      return Object.assign({}, c, { cc: g.d, ccRow: g.r && g.d > 0 ? g.r : null, ccJp, pkJp, pDef: pd, pAtk: pa,
+      return Object.assign({}, c, { cc: g.d, ccRow: g.r && g.d > 0 ? g.r : null, ccJp: ccMix ? !!g.j : ccJp, pkJp, pDef: pd, pAtk: pa,
         pDefRow: pd > 0 ? (pkJp ? J.pb('def', x) : pkBest('def', x)) : null, pAtkRow: pa > 0 ? (pkJp ? J.pb('atk', x) : pkBest('atk', x)) : null,
         ccMeasured: inCC.has(c.id) || !!(J && J.inC.has(c.id)), peakMeasured: inPeak.has(c.id) || !!(J && J.inP.has(c.id)), cost: dist(money.pity), pair: ccJp ? null : pairOf(c.id, g.r && g.d > 0 ? g.r.v : baseV) });
     });
-    const ccValue = pick => baseV + ccD(pick);
-    const pkValue = pick => (pBaseV.def + pkD('def', pick) + pBaseV.atk + pkD('atk', pick)) / 2;
+    const ccValue = pick => (ccMix ? J.c0 : baseV) + ccD(pick);
+    const pb0 = side => pkMix(side) ? J.p0[side] : pBaseV[side];
+    const pkValue = pick => (pb0('def') + pkD('def', pick) + pb0('atk') + pkD('atk', pick)) / 2;
     const ccPlan = optimize(cands, money, goal, now, ccValue), pkPlan = optimize(cands, money, goal, now, pkValue);
-    const both = optimize(cands, money, goal, now, pick => ccValue(pick) - baseV + pkValue(pick) - (pBaseV.def + pBaseV.atk) / 2);
+    const both = optimize(cands, money, goal, now, pick => ccD(pick) + (pkD('def', pick) + pkD('atk', pick)) / 2);
     const desc = (p, val, b0) => p ? { pick: [...p.pick], v: val(p.pick), d: val(p.pick) - b0, steps: p.sim.steps, spent: p.sim.spent } : null;
     R.cands = info;
     const close = base ? [] : cr.map(r => ({ r, miss: [...new Set(r.s.filter(id => id && !has(id)))] })).sort((a, b) => a.miss.length - b.miss.length || b.r.v - a.r.v).slice(0, 3);
-    R.cc = { base, baseV, complete: !!base, close, plan: desc(ccPlan, ccValue, baseV), best: ccValue(new Set(cands.map(c => c.id))) };
-    R.peak = { base: pBase, baseV: pBaseV, complete: { def: !!pBase.def, atk: !!pBase.atk }, plan: desc(pkPlan, pkValue, (pBaseV.def + pBaseV.atk) / 2) };
+    R.cc = { base, baseV, complete: !!base, close, jpBase: ccMix ? J.c0 : null, plan: desc(ccPlan, ccValue, ccMix ? J.c0 : baseV), best: ccValue(new Set(cands.map(c => c.id))) };
+    R.peak = { base: pBase, baseV: pBaseV, complete: { def: !!pBase.def, atk: !!pBase.atk }, plan: desc(pkPlan, pkValue, (pb0('def') + pb0('atk')) / 2) };
     R.both = both ? { pick: [...both.pick], steps: both.sim.steps, spent: both.sim.spent } : null;
 
     // ---- Wunschliste: SP-Karten, die er nicht hat und die nicht im Plan-Zeitraum kommen (z. B. Rerun Bokuto ScF)
@@ -231,11 +249,21 @@
     R.pullsNow = Math.floor(money.dia / PULL) + money.tix;
 
     // ---- Resonance Swap
-    R.swap = swapPlan(D, o, reg, base, pBase, has);
+    // (1) Zukunft nach dem Plan: wer steht nach den geplanten Bannern im besten Team? (CC und Peak)
+    const fut = { cc: R.cc.plan && R.cc.plan.pick.length ? ccBest(new Set(R.cc.plan.pick)) : base, pk: {} };
+    ['def', 'atk'].forEach(k => { fut.pk[k] = R.peak.plan && R.peak.plan.pick.length ? pkBest(k, new Set(R.peak.plan.pick)) : pBase[k]; });
+    R.swap = swapPlan(D, o, reg, base, pBase, has, fut, R);
+    // (2)+(4) Peak-Konter-Abdeckung je Gegner-Specialty, gewichtet mit der Gegner-Meta (aus Mitschnitten, sonst Peak-Meta)
+    R.cover = coverage(D, o, reg, has, cands, pBase);
+    // (5) Kosten gegen Nutzen: Züge (90 % ab jetziger Pity), Diamanten nach Tickets, Δ je 100 Züge
+    for (const c of R.cands) {
+      const pulls = dist(money.pity)[goal] || dist(money.pity).p90, useT = Math.min(money.tix, pulls);
+      c.price = { pulls, tix: useT, dia: (pulls - useT) * PULL, ccPer100: c.cc / pulls * 100, pkPer100: (c.pDef + c.pAtk) / 2 / pulls * 100 };
+    }
     return R;
   }
 
-  function swapPlan(D, o, reg, base, pBase, has) {
+  function swapPlan(D, o, reg, base, pBase, has, fut, R) {
     const S = D.swap, sk = o.sk;
     if (!S) return { err: 'nodata' };
     if (!sk || !sk.size) return { err: 'noskills' };
@@ -245,6 +273,9 @@
     const usedCC = new Set(), usedPk = new Set();
     if (base) [...base.s, ...base.e, base.li].forEach(id => id && usedCC.add(id));
     if (o.ccF) [...o.ccF.court, o.ccF.libero, ...(o.ccF.bench || [])].forEach(id => id && usedCC.add(id));
+    // (3) Bank-Wert: wirkt von der Bank -> genutzt, wenn er in seiner CC-Aufstellung auf der Bank sitzt (oder im besten Team steht)
+    const benchUse = [];
+    if (o.ccF) (o.ccF.bench || []).forEach(id => { if (BENCH[id]) { usedCC.add(id); benchUse.push({ id, why: BENCH[id][0], whyEn: BENCH[id][1] }); } });
     const core = new Set(); ['def', 'atk'].forEach(k => { const t = pBase[k]; if (t) [...t.s, ...(t.e || []), ...(t.bench || []), t.li].forEach(id => id && core.add(id)); });
     const pu = peakUse(D, o.peakF, core);
     if (pu) pu.used.forEach(id => usedPk.add(id));
@@ -257,8 +288,13 @@
     const frac = (from, to) => Math.max(0, Math.min(MAXSK, to) - Math.max(MINSK, from)) / (MAXSK - MINSK);
     const owned = [...sk.keys()].filter(id => pool[id] && has(id));
     const sources = owned.filter(id => !usedCC.has(id) && !usedPk.has(id) && tot(id) > MINSK).sort((a, b) => tot(b) - tot(a));
+    const futCC = new Set(), futPk = new Set();
+    if (fut && fut.cc) [...fut.cc.s, ...fut.cc.e, fut.cc.li].forEach(id => id && futCC.add(id));
+    if (fut) ['def', 'atk'].forEach(k => { const t = fut.pk[k]; if (t) [...t.s, ...(t.e || []), ...(t.bench || []), t.li].forEach(id => id && futPk.add(id)); });
+    // (1) neue Karten aus dem Plan, die in der Swap-Liste stehen und im künftigen Team spielen: starten mit R1 und brauchen Resonanz
+    const planNew = mode => ((mode === 'cc' ? R.cc.plan : R.peak.plan) || { pick: [] }).pick.filter(id => pool[id] && (mode === 'cc' ? futCC : futPk).has(id));
     const pairs = mode => {
-      const used = mode === 'cc' ? usedCC : usedPk, out = [];
+      const used = mode === 'cc' ? usedCC : usedPk, future = mode === 'cc' ? futCC : futPk, out = [];
       for (const t of owned) {
         if (!used.has(t) || tot(t) >= MAXSK) continue;
         const ld = mode === 'pk' ? pkLoss(t, 'def') : null, la = mode === 'pk' ? pkLoss(t, 'atk') : null;
@@ -266,16 +302,71 @@
         for (const s of sources) {
           if (s === t || pool[s] !== pool[t] || tot(s) <= tot(t)) continue;
           const f = frac(tot(t), tot(s));
-          out.push({ to: t, from: s, rar: pool[t], toSk: tot(t), fromSk: tot(s), d: lossFull != null ? lossFull * f : null, f, measured: lossFull != null,
-            side: mode === 'pk' ? ((pkLoss(t, 'def') || 0) >= (pkLoss(t, 'atk') || 0) ? 'def' : 'atk') : null });
+          const x = { to: t, from: s, rar: pool[t], toSk: tot(t), fromSk: tot(s), d: lossFull != null ? lossFull * f : null, f, measured: lossFull != null,
+            side: mode === 'pk' ? ((ld || 0) >= (la || 0) ? 'def' : 'atk') : null };
+          // (1) nach dem Banner-Plan: Ziel fliegt raus -> lieber warten
+          const pl = mode === 'cc' ? R.cc.plan : R.peak.plan;
+          x.stale = !!(pl && pl.pick.length && future.size && !future.has(t));
+          // (5) Kosten: 1 Swap-Material der Seltenheit (Tabelle: SP 354, UR 355, SSR 356); hat er es? (Rucksack 0x0801)
+          const mat = (D.swap.item || {})[pool[t]], have = o.res && o.res.swapItems ? o.res.swapItems[pool[t]] : null;
+          x.cost = { item: mat, n: 1, have };
+          // (6) Warnung: was wird schwächer
+          const w = [];
+          const rs0 = rOf(tot(s)), rs1 = rOf(tot(t)), rt0 = rOf(tot(t)), rt1 = rOf(tot(s));
+          if (rs1 < rs0) w.push({ k: 'srcR', id: s, from: rs0, to: rs1 });
+          if (rt1 > rt0) w.push({ k: 'dstR', id: t, from: rt0, to: rt1 });
+          if (usedPk.has(s) || usedCC.has(s)) w.push({ k: 'srcUsed', id: s });
+          if (future.has(s) || futCC.has(s) || futPk.has(s)) w.push({ k: 'srcFuture', id: s });
+          const trick = pu && pu.free.find(q => q.id === s); if (trick) w.push({ k: 'srcTrick', id: s, also: trick.also });
+          w.push({ k: 'keep' });   // Bonds und Memories hängen nicht an der Resonanz: bleiben
+          x.warn = w;
+          if (x.measured && x.d < 0.1) continue;   // gemessen ohne Nutzen: nicht vorschlagen
+          out.push(x);
         }
       }
-      // je Ziel nur die beste Quelle, gemessen vor ungemessen
+      // je Ziel nur die beste Quelle; gemessen vor ungemessen, Ziele, die nach dem Plan noch spielen, zuerst
       const best = new Map();
-      out.sort((a, b) => (b.d == null ? -1 : b.d) - (a.d == null ? -1 : a.d) || b.f - a.f).forEach(p => { if (!best.has(p.to)) best.set(p.to, p); });
+      out.sort((a, b) => (a.stale - b.stale) || (b.d == null ? -1 : b.d) - (a.d == null ? -1 : a.d) || b.f - a.f).forEach(p => { if (!best.has(p.to)) best.set(p.to, p); });
       return [...best.values()].slice(0, 4);
     };
-    return { cc: pairs('cc'), pk: pairs('pk'), sources: sources.slice(0, 8).map(id => ({ id, sk: tot(id), rar: pool[id] })), peakUse: pu, last: S.last && S.last[reg], pools: { SSR: (S.SSR || []).length, UR: (S.UR || []).length, SP: (S.SP || []).length } };
+    return { cc: pairs('cc'), pk: pairs('pk'), wait: { cc: planNew('cc'), pk: planNew('pk') }, benchUse, sources: sources.slice(0, 8).map(id => ({ id, sk: tot(id), rar: pool[id] })), peakUse: pu, last: S.last && S.last[reg], pools: { SSR: (S.SSR || []).length, UR: (S.UR || []).length, SP: (S.SP || []).length } };
+  }
+
+  // (2)+(4) Peak: gegen jede Gegner-Specialty die passende Konter-Specialty – kann er sie stellen? Wie oft trifft er den Gegner?
+  // Stellen = mindestens 4 (Receive 5) Starter mit dem Tag aus seinen Peak-Karten (Peak-Aufstellung + Bank, sonst SP/UR/SSR, die er hat).
+  // Gegner-Anteile: o.oppMeta {p,q,b,r: Anzahl} aus den Lobby-/Match-Mitschnitten des Clients, sonst die Abwehr-Teams der Peak-Meta.
+  function coverage(D, o, reg, has, cands, pBase) {
+    const f = o.peakF, pool = new Set();
+    if (f) [...f.court, f.libero, ...(f.bench || [])].forEach(id => id && has(id) && pool.add(id));
+    else for (const id in D.cards) { const r = D.cards[id][1]; if (has(+id) && (r === 'SP' || r === 'UR' || r === 'SSR')) pool.add(+id); }
+    const cnt = { p: 0, q: 0, b: 0, r: 0 }, who = { p: [], q: [], b: [], r: [] };
+    const lib = f && f.libero;
+    pool.forEach(id => { for (const t of tagsOf(D, id)) if (cnt[t] != null && (id !== lib || t === 'r')) { cnt[t]++; who[t].push(id); } });
+    let meta = o.oppMeta, src = 'capture';
+    if (!meta) {
+      src = 'meta'; meta = { p: 0, q: 0, b: 0, r: 0 };
+      const want = reg === 'gl' ? 1 : 0, key = { power: 'p', quick: 'q', block: 'b', receive: 'r' };
+      // Gegner sind Abwehr- und Angriffsteams der Meta; "auto" = Specialty mit den meisten Tags der Starter (Libero nur Receive)
+      const specOf = t => {
+        const k = key[String(t.spec || '').toLowerCase().split(' ')[0]]; if (k) return k;
+        const n = { p: 0, q: 0, b: 0, r: 0 };
+        t.s.forEach(id => id && [...tagsOf(D, id)].forEach(g => { if (n[g] != null) n[g]++; }));
+        if (t.li && tagsOf(D, t.li).includes('r')) n.r++;
+        let bestK = null; for (const g in n) if (n[g] >= NEED(g) && (!bestK || n[g] > n[bestK])) bestK = g;
+        return bestK;
+      };
+      [...(D.peak.def || []), ...(D.peak.atk || [])].filter(t => t.g === want).forEach(t => { const k = specOf(t); if (k) meta[k]++; });
+    }
+    const tot = Object.values(meta).reduce((a, b) => a + (+b || 0), 0) || 1;
+    const rows = Object.keys(OPPN).map(opp => {
+      const k = COUNTER_OF[opp], share = (+meta[opp] || 0) / tot, ok = cnt[k] >= NEED(k);
+      const buy = ok ? [] : cands.filter(c => tagsOf(D, c.id).includes(k)).map(c => c.id);
+      // nicht in der Aufstellung, aber mit eigenen Karten stellbar? -> umstellen statt kaufen
+      const alt = ok || !f ? [] : Object.keys(D.cards).map(Number).filter(id => has(id) && !pool.has(id) && /^(SP|UR|SSR)$/.test(D.cards[id][1]) && tagsOf(D, id).includes(k));
+      const canSwitch = !ok && cnt[k] + alt.length >= NEED(k);
+      return { opp, k, share, n: cnt[k], need: NEED(k), ok, who: who[k], buy: canSwitch ? [] : buy, alt: canSwitch ? alt.slice(0, NEED(k) - cnt[k] + 2) : [], extra: Math.max(0, cnt[k] - NEED(k)) };
+    }).sort((a, b) => b.share - a.share);
+    return { rows, src, pool: pool.size };
   }
 
   // ---------------------------------------------------------------- Konto-Mitschnitt -> Eingaben (Bot, Client, Hub)
@@ -304,7 +395,10 @@
     const line = (x, mode) => {
       const v = mode === 'cc' ? (x.cc >= MIN_GAIN ? (R.cc.complete || x.ccJp ? pc(x.cc) : (de ? 'macht ein Team komplett: ' : 'completes a team: ') + n1(x.ccRow ? x.ccRow.v : x.cc) + (de ? ' %' : '%')) : '±0') + (x.ccJp ? (de ? ' [JP-Liste]' : ' [JP list]') : '') : `${de ? 'Abwehr' : 'defense'} ${pp(x.pDef)}, ${de ? 'Angriff' : 'attack'} ${pp(x.pAtk)}`;
       const why = mode === 'cc' && x.ccRow ? (de ? ` (Bestteam von ${nm(x.ccRow.id)})` : ` (${nm(x.ccRow.id)}'s best team)`) : '';
-      return `${nm(x.id)} ${x.live ? (de ? 'läuft bis ' : 'live until ') + dt(x.e) : (x.est ? '≈' : '') + dt(x.s)}: ${v}${why}`;
+      // (5) beide Modi + Preis: CC- und Peak-Wert stehen immer zusammen, dazu Züge bis 90 % und was das kostet
+      const other = mode === 'cc' ? ` · Peak ${de ? 'Abwehr' : 'def'} ${pp(x.pDef)}/${de ? 'Angriff' : 'atk'} ${pp(x.pAtk)}` : ` · CC ${x.cc >= MIN_GAIN ? pc(x.cc) : '±0'}`;
+      const pr = x.price ? ` · ${de ? 'Preis' : 'cost'} ≤${x.price.pulls} ${de ? 'Züge' : 'pulls'} (${x.price.tix ? x.price.tix + ' Tickets + ' : ''}${x.price.dia.toLocaleString(de ? 'de-DE' : 'en-US')} ${de ? 'Dia' : 'dia'})` : '';
+      return `${nm(x.id)} ${x.live ? (de ? 'läuft bis ' : 'live until ') + dt(x.e) : (x.est ? '≈' : '') + dt(x.s)}: ${v}${why}${other}${pr}`;
     };
     const planTxt = (pl, mode) => {
       if (!pl) return de ? 'kein bezahlbarer Plan' : 'no affordable plan';
@@ -325,11 +419,21 @@
       L.push(de ? 'Falls sie wiederkommen (Rerun):' : 'If they come back (rerun):');
       R.wish.slice(0, 4).forEach(w => L.push(`  • ${nm(w.id)}: CC ${w.cc >= MIN_GAIN ? (R.cc.complete ? pc(w.cc) : '→ ' + n1(w.ccRow ? w.ccRow.v : w.cc) + (de ? ' %' : '%')) : '±0'}, Peak ${de ? 'Abwehr' : 'def'} ${pp(w.pDef)} / ${de ? 'Angriff' : 'atk'} ${pp(w.pAtk)}`));
     }
+    if (R.cover) {
+      L.push('');
+      L.push(de ? `Peak-Konter (Gegner-Anteile aus ${R.cover.src === 'capture' ? 'deinen Matches' : 'der Peak-Meta'}):` : `Peak counters (opponent shares from ${R.cover.src === 'capture' ? 'your matches' : 'the Peak meta'}):`);
+      R.cover.rows.forEach(r => L.push(`  • ${de ? 'gegen' : 'vs'} ${OPPN[r.opp]} (${Math.round(r.share * 100)} %) → ${OPPN[r.k]}: ${r.ok ? (de ? `ja, ${r.n} von ${r.need} Tags` : `yes, ${r.n} of ${r.need} tags`) + (r.extra ? (de ? ` (+${r.extra} doppelt)` : ` (+${r.extra} spare)`) : '') : (de ? `fehlt (${r.n}/${r.need})` : `missing (${r.n}/${r.need})`) + (r.alt.length ? (de ? ', stellbar mit deinen Karten: ' : ', you can field it with: ') + r.alt.map(nm).join(', ') : '') + (r.buy.length ? (r.share < 0.1 ? (de ? ', seltener Gegner, lohnt kaum: ' : ', rare opponent, barely worth it: ') : (de ? ', Kaufgrund: ' : ', reason to pull: ')) + r.buy.map(nm).join(', ') : '')}`));
+    }
+    if (R.swap && R.swap.benchUse && R.swap.benchUse.length) L.push(de ? `CC-Bank zählt als genutzt: ${R.swap.benchUse.map(b => nm(b.id) + ' (' + b.why + ')').join(', ')}.` : `CC bench counts as used: ${R.swap.benchUse.map(b => nm(b.id) + ' (' + b.whyEn + ')').join(', ')}.`);
     const S = R.swap;
     if (S && !S.err && (S.cc.length || S.pk.length)) {
       L.push('');
       L.push(de ? 'Resonance Swap (nächstes Event):' : 'Resonance Swap (next event):');
-      const sw = (x, mode) => `${nm(x.from)} (${de ? 'Stufen' : 'skills'} ${x.fromSk}) → ${nm(x.to)} (${x.toSk})` + (x.d != null ? `: ${mode === 'cc' ? pc(x.d) : pp(x.d)}` : (de ? ': nicht gemessen' : ': not measured'));
+      const sw = (x, mode) => `${nm(x.from)} (${de ? 'Stufen' : 'skills'} ${x.fromSk}) → ${nm(x.to)} (${x.toSk})` + (x.d != null ? `: ${mode === 'cc' ? pc(x.d) : pp(x.d)}` : (de ? ': nicht gemessen' : ': not measured'))
+        + (x.stale ? (de ? ' – erst nach dem Banner-Plan entscheiden, Ziel ist dann nicht mehr im Team' : ' – decide after the banner plan, the target leaves the team') : '')
+        + ` [${de ? 'Kosten' : 'cost'}: 1× ${x.rar}-${de ? 'Tausch-Item' : 'swap item'}${x.cost.have != null ? (de ? `, du hast ${x.cost.have}` : `, you have ${x.cost.have}`) : ''}]`
+        + x.warn.filter(w => w.k === 'srcR').map(w => de ? ` ⚠ ${nm(w.id)} fällt von R${w.from} auf R${w.to}` : ` ⚠ ${nm(w.id)} drops from R${w.from} to R${w.to}`).join('');
+      if (S.wait && S.wait.cc.length) L.push(de ? `  Warte mit dem Swap: ${S.wait.cc.map(nm).join(', ')} aus deinem CC-Plan startet mit R1 und braucht die Resonanz eher.` : `  Hold the swap: ${S.wait.cc.map(nm).join(', ')} from your CC plan starts at R1 and needs the resonance more.`);
       if (S.cc[0]) L.push('  CC: ' + sw(S.cc[0], 'cc'));
       if (S.pk[0]) L.push('  Peak: ' + sw(S.pk[0], 'pk'));
     }
