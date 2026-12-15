@@ -20,7 +20,7 @@
 // Memory-/Coach-IDs) steht in scan/data/capmap.json (tools/scan/build_capmap.py am PC aus gamedata/cfg).
 (function (root) {
   'use strict';
-  const MSGS = ['0901', '1801', '3C01', '5501', '2501', '0407', '0801', '0F01'];
+  const MSGS = ['0901', '1801', '3C01', '5501', '2501', '0407', '0801', '0F01', '0B01'];
   const CUR = {diamonds: 108, starGems: 109, gold: 100}, ITEM = {spTickets: [318], ultraTickets: [240, 314], recruitTickets: [111], memoryTickets: [9901]};
   const PITY_SP = 90, PITY_ULTRA = 26;
   const SLOTS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
@@ -230,7 +230,47 @@
     return {scan: out, info};
   }
 
-  const api = {MSGS, toScan, parse};
+  // Aufstellungen aus 0x0B01 (TeamInfoS2C, wie der Discord-Bot src/konto.js): je Aufstellung 6 Feldspieler (Platz 1-6), Libero,
+  // Bank (bis 6) als Charakter-IDs, Name und die Modi, für die sie gewählt ist (9 Club Contest, 15 Peak …). Das Spiel speichert
+  // keine Wechselzeiten. Für den Sparplan (me/sparen.js: Peak-Starter für die Konter-Specialty, Resonance Swap).
+  const FIGHT = {9: 'Club Contest', 15: 'Peak', 2: 'Arena', 7: 'Specialty Trial', 12: 'Team Competition', 14: 'Match Guess', 18: 'Freedom Match', 19: 'High School Trials', 20: 'Ace Duel', 1: 'Tokyo', 4: 'Contest', 17: 'SP Theme'};
+  function formations(cap) {
+    const msgs = {};
+    for (const [k, v] of Object.entries((cap && cap.msgs) || {})) msgs[String(k).replace(/^0x/i, '').toUpperCase().padStart(4, '0')] = v;
+    if (!msgs['0B01'] || !msgs['0901']) return [];
+    const inst = new Map();
+    for (const ci of subs(parse(body(msgs['0901'])), 1)) { const c = sub(ci, 1); if (c) inst.set(big(c, 1), num(c, 3)); }
+    const t = parse(body(msgs['0B01'])), dec = typeof TextDecoder === 'function' ? new TextDecoder() : null;
+    const str = (f, n) => { const x = f.find(y => y[0] === n && y[1] === 2); return x ? (dec ? dec.decode(x[2]) : Buffer.from(x[2]).toString('utf8')) : ''; };
+    const names = new Map(subs(t, 3).map(f => [num(f, 1), str(f, 2)]));
+    const uses = new Map();
+    for (const ch of subs(t, 4)) { const n = num(ch, 2), ft = num(ch, 1); if (!uses.has(n)) uses.set(n, []); uses.get(n).push(FIGHT[ft] || 'mode ' + ft); }
+    const out = [];
+    for (const f of subs(t, 1)) {
+      const n = num(f, 1), ids = ints(f, 3).map(String), who = i => (i && i !== '0' ? inst.get(i) || null : null);
+      const court = ids.slice(0, 6).map(who); if (!court.some(Boolean)) continue;
+      out.push({n, name: names.get(n) || '', court, libero: who(ids[6]), bench: ids.slice(7, 13).map(who).filter(Boolean), uses: uses.get(n) || []});
+    }
+    return out.sort((a, b) => a.n - b.n);
+  }
+
+  // Skill-Stufen-Summe (Resonanz) je Charakter ohne capmap: höchstes Exemplar wie toScan (Stufe, Stern, Summe)
+  function skillSums(cap) {
+    const msgs = {};
+    for (const [k, v] of Object.entries((cap && cap.msgs) || {})) msgs[String(k).replace(/^0x/i, '').toUpperCase().padStart(4, '0')] = v;
+    const out = {}; if (!msgs['0901']) return out;
+    const rank = {};
+    for (const ci of subs(parse(body(msgs['0901'])), 1)) {
+      const c = sub(ci, 1); if (!c) continue;
+      const conf = num(c, 3), sk = {1: 0, 2: 0, 3: 0, 4: 0};
+      for (const id of ints(c, 8).map(Number)) { if (Math.floor(id / 1000) !== conf) continue; const slot = Math.floor(id / 100) % 10; if (slot >= 1 && slot <= 4) sk[slot] = Math.max(sk[slot], id % 100); }
+      const tot = sk[1] + sk[2] + sk[3] + sk[4], r = [num(c, 4, 1), num(c, 6, 0), tot];
+      const o = rank[conf]; if (!o || r[0] > o[0] || (r[0] === o[0] && (r[1] > o[1] || (r[1] === o[1] && r[2] > o[2])))) { rank[conf] = r; out[conf] = tot; }
+    }
+    return out;
+  }
+
+  const api = {MSGS, toScan, parse, formations, skillSums};
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.HFHKonto = api;
 })(typeof self !== 'undefined' ? self : this);
