@@ -7455,7 +7455,7 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.302';
+HFH.VERSION = '4.63.303';
 // cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page "What's new"
 // or when the window "New since your last visit" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.
 HFH.changelog = lang => (HFH.CHANGELOG || []).map(e => ({v: e.v, date: e.date, items: e[lang] || e.en}));
@@ -12278,7 +12278,7 @@ HFH.POT_GUIDE = {date: '03.12.2026', ver: '4.63.270', tieN: 100, groups: {"Power
 // cc-schlank (tools/cc-schlank.py): big parts that are not needed at the start live in their own files and load on demand:
 // POT_WHY with the Potential guide, CHANGELOG with "What's new", P3D (the 3D view of a match) with the 3D switch.
 // HFH.lazy(key) -> Promise; a failed download can be tried again.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.efb351d756.js', CHANGELOG: 'data/changelog.7d2b1f2803.js', P3D: 'data/play3d.91052956be.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.efb351d756.js', CHANGELOG: 'data/changelog.fb61418806.js', P3D: 'data/play3d.91052956be.js'}, jobs = {};
   return k => jobs[k] || (jobs[k] = HFH[k] ? Promise.resolve(HFH[k]) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = files[k];
     s.onload = () => ok(HFH[k]); s.onerror = () => { delete jobs[k]; s.remove(); no(new Error('load ' + k)); }; document.head.appendChild(s); })); })();
 
@@ -13390,6 +13390,10 @@ const D = {
   'Teamwert': ['Team rating', 'Valeur d’équipe', 'Valor del equipo'], 'Bank': ['Bench', 'Banc', 'Banquillo'], 'Libero für': ['Libero for', 'Libéro pour', 'Líbero por'],
   'Wechsel': ['Subs', 'Remplacements', 'Cambios'], 'Match starten': ['Start match', 'Lancer le match', 'Empezar partido'], 'Gegner': ['Opponent', 'Adversaire', 'Rival'],
   'Wechseln (Switch)': ['Switch', 'Changer (Switch)', 'Cambiar (Switch)'], 'Automatisch: kontert, wenn möglich': ['Automatic: counter if possible', 'Automatique : avantage si possible', 'Automático: ventaja si es posible'],
+  'Quick (Karasuno, Inarizaki)': ['Quick (Karasuno, Inarizaki)', 'Quick (Karasuno, Inarizaki)', 'Quick (Karasuno, Inarizaki)'],
+  'Power (Aoba Johsai, Shiratorizawa, Fukurodani, Johzenji)': ['Power (Aoba Johsai, Shiratorizawa, Fukurodani, Johzenji)', 'Power (Aoba Johsai, Shiratorizawa, Fukurodani, Johzenji)', 'Power (Aoba Johsai, Shiratorizawa, Fukurodani, Johzenji)'],
+  'Block (Date Kogyo)': ['Block (Date Kogyo)', 'Block (Date Kogyo)', 'Block (Date Kogyo)'],
+  'Receive (Nekoma)': ['Receive (Nekoma)', 'Receive (Nekoma)', 'Receive (Nekoma)'],
   'Keine': ['None', 'Aucune', 'Ninguna'], 'Egal: ich kontere immer': ['Any: I always counter', 'Peu importe : j’ai toujours l’avantage', 'Da igual: siempre tengo ventaja'],
   'Kein Konter': ['No counter', 'Pas d’avantage', 'Sin ventaja'], 'kein Konter': ['no counter', 'pas d’avantage', 'sin ventaja'],
   'Ohne Specialty kontert dich jeder Gegner mit Specialty': ['Without a specialty, every opponent with a specialty counters you', 'Sans spécialité, tout adversaire avec une spécialité a l’avantage sur toi', 'Sin especialidad, cualquier rival con especialidad tiene ventaja sobre ti'],
@@ -14070,7 +14074,7 @@ const D = {
   'Gegner': ['Opponent', 'Adversaire', 'Rival'],
   'Schwankung der Pause (± s)': ['Variation of the pause (± s)', 'Variation de la pause (± s)', 'Variación de la pausa (± s)'],
   'Automatisch (nach Specialty des Gegners)': ['Automatic (by the opponent’s specialty)', 'Automatique (selon la spécialité de l’adversaire)', 'Automático (según la especialidad del rival)'],
-  'Welche Schule auf der anderen Seite steht: Name und, in 3D, die Spieler der Schule aus dem Club Contest des Spiels. Die Stärke des Gegners ändert sich dadurch nicht. Automatisch: Receive Aoba Johsai, Power Johzenji, Block Date Kogyo, Quick Karasuno (Inarizaki, wenn bei dir selbst Karasuno-Spieler stehen).': ['Which school stands on the other side: its name and, in 3D, the school’s players from the game’s Club Contest. It does not change how strong the opponent is. Automatic: Receive Aoba Johsai, Power Johzenji, Block Date Kogyo, Quick Karasuno (Inarizaki if you field Karasuno players yourself).', 'Quelle école est en face : son nom et, en 3D, les joueurs de l’école dans le Club Contest du jeu. Cela ne change pas la force de l’adversaire. Automatique : Receive Aoba Johsai, Power Johzenji, Block Date Kogyo, Quick Karasuno (Inarizaki si tu alignes toi-même des joueurs de Karasuno).', 'Qué escuela está al otro lado: su nombre y, en 3D, los jugadores de la escuela en el Club Contest del juego. No cambia la fuerza del rival. Automático: Receive Aoba Johsai, Power Johzenji, Block Date Kogyo, Quick Karasuno (Inarizaki si tú mismo alineas jugadores de Karasuno).'],
+  'Welche Schule auf der anderen Seite steht: Name und, in 3D, die Spieler der Schule aus dem Club Contest des Spiels. Die Stärke des Gegners ändert sich dadurch nicht. Automatisch: Receive Nekoma, Power Johzenji, Block Date Kogyo, Quick Karasuno (Inarizaki, wenn bei dir selbst Karasuno-Spieler stehen). Im Club Contest des Spiels: Power Aoba Johsai, Shiratorizawa, Fukurodani, Johzenji; Quick Karasuno, Inarizaki; Block Date Kogyo; Receive Nekoma.': ['Which school stands on the other side: its name and, in 3D, the school’s players from the game’s Club Contest. It does not change how strong the opponent is. Automatic: Receive Nekoma, Power Johzenji, Block Date Kogyo, Quick Karasuno (Inarizaki if you field Karasuno players yourself). In the game’s Club Contest: Power Aoba Johsai, Shiratorizawa, Fukurodani, Johzenji; Quick Karasuno, Inarizaki; Block Date Kogyo; Receive Nekoma.', 'Quelle école est en face : son nom et, en 3D, les joueurs de l’école dans le Club Contest du jeu. Cela ne change pas la force de l’adversaire. Automatique : Receive Nekoma, Power Johzenji, Block Date Kogyo, Quick Karasuno (Inarizaki si tu alignes toi-même des joueurs de Karasuno).', 'Qué escuela está al otro lado: su nombre y, en 3D, los jugadores de la escuela en el Club Contest del juego. No cambia la fuerza del rival. Automático: Receive Nekoma, Power Johzenji, Block Date Kogyo, Quick Karasuno (Inarizaki si tú mismo alineas jugadores de Karasuno).'],
   // rating calculator and the average-good builds (03.11.2026)
   'Potential-Rechner': ['Potential calculator', 'Calculateur de potentiels', 'Calculadora de potenciales'], 'Bestes Team je Spieler': ['Best team per player', 'Meilleure équipe par joueur', 'Mejor equipo por jugador'],
   'Welche sechs deiner Legendary-Potentials einem Spieler das höchste Player Rating geben.': ['Which six of your Legendary potentials give a player the highest Player Rating.', 'Quelles six de tes potentiels légendaires donnent le meilleur Player Rating à un joueur.', 'Qué seis de tus potenciales legendarios dan a un jugador el mayor Player Rating.'],
@@ -19319,7 +19323,8 @@ const RULES = [
     ['liberoBench', 'Wer für den Libero rausgeht, zählt als Bankspieler', 'b', 'Bank-Effekte wirken auch hinter dem Libero (z. B. Kunimi SpF R2). Rausgehen für den Libero zählt wie eine Auswechslung, Zurückkommen wie eine Einwechslung (z. B. Tendo WB R4, Yamaguchi Halloween R4, Oikawas Inspired, Bokuto ScF). Wer beim Anpfiff hinter dem Libero steht, startet auf der Bank. Aus: wie bis 4.56.']]]
 ];
 const OFF_RULES = ['blockStreak', 'finishLastRally', 'blockTimeOnce', 'subBehindLiberoOtherRole', 'kuS3Spirit', 'koR4Ult', 'korS1Won', 'aoneMemLead', 'memBench', 'amS4This', 'amR2Others', 'amR2Once', 'osS1MemAw', 'blockTagSkills']; // switches that are off when not set
-const SPEC_OPTS = [['quick', 'Quick'], ['power', 'Power'], ['block', 'Block'], ['receive', 'Receive'], ['none', 'Keine'], ['always', 'Egal: ich kontere immer']];
+// 4.63.303: with the CC schools of that specialty (the specialty most of the opponent's six starters have; game screen "Opponent Specialty")
+const SPEC_OPTS = [['quick', 'Quick (Karasuno, Inarizaki)'], ['power', 'Power (Aoba Johsai, Shiratorizawa, Fukurodani, Johzenji)'], ['block', 'Block (Date Kogyo)'], ['receive', 'Receive (Nekoma)'], ['none', 'Keine'], ['always', 'Egal: ich kontere immer']];
 const getPath = (o, path) => path.split('.').reduce((a, k) => a == null ? a : a[k], o);
 const setPath = (o, path, v) => { const ks = path.split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++) a = a[ks[i]] = a[ks[i]] || {}; a[ks[ks.length - 1]] = v; };
 function rulesHtml() {
@@ -25025,7 +25030,7 @@ function buildDom() {
 // the opponent of the Club Contest is a school that goes with its specialty (06.11.2026). Seen in the CC videos: Receive
 // Aoba Johsai (Video2), Power Johzenji (the friend's best run, Block 6 against Power), Quick the "Quick Attack Trial Opponent"
 // (the user's screenshot, 06.11.2026); Block is not known yet
-const OPP_SCHOOL = {receive: 'AOBA JOHSAI\nHIGH SCHOOL', power: 'JOHZENJI\nHIGH SCHOOL', quick: 'Quick Attack\nTrial Opponent'};
+const OPP_SCHOOL = {receive: 'NEKOMA\nHIGH SCHOOL', power: 'JOHZENJI\nHIGH SCHOOL', quick: 'Quick Attack\nTrial Opponent'};
 // their players in the 3D view, as the game's models, by slot (3 sets, 2 3 4 attack, 1 serves): Aoba Johsai with Matsukawa, Kyotani,
 // Oikawa, Iwaizumi, Hanamaki and Watari; Johzenji with Bobata, Numajiri, Futamata, Terushima, Higashiyama and Tsuchiyu. The Quick
 // trial opponent and the one against Block have no school: built figures
@@ -25057,7 +25062,10 @@ const OPP_TEAMS = {
 // Date Kogyo (the user, 11.11.2026: "Date als Block Team"; the school of the block), Quick Karasuno or Inarizaki (the user:
 // "Karasuno, Inarizaki sollten die Quick Teams sein"): Karasuno, and Inarizaki when one of our six is from Karasuno himself, so
 // that the same players do not stand on both sides
-const OPP_AUTO = {receive: 'aoba', power: 'johzenji', block: 'date', quick: 'karasuno'};
+// 4.63.303 (15.12.2026): the CC opponent's specialty is the one most of its six starters have (screen "Opponent Specialty" in the
+// game: Nekoma = Receive; 0x0302 of Fukurodani and Johzenji = Power; the rest from the tables): Aoba Johsai, Shiratorizawa,
+// Fukurodani, Johzenji Power; Karasuno, Inarizaki Quick; Date Kogyo Block; Nekoma Receive. Receive is Nekoma now (was Aoba Johsai)
+const OPP_AUTO = {receive: 'nekoma', power: 'johzenji', block: 'date', quick: 'karasuno'};
 const oppAuto = () => {
   const k = OPP_AUTO[(M && M.opts.cc || {}).oppSpecialty];
   if (k !== 'karasuno') return k;
@@ -26621,7 +26629,7 @@ function openSettings() {
     <label class="check"><input type="checkbox" id="shFx" ${settings.fx !== false ? 'checked' : ''}> Animationen wie im Spiel</label>
     <p class="hint">Punktetafel nach jedem Punkt, Team Morale Awakening und das dunkle Feld bei „Choose Spiker“, auch auf Auto. Antippen überspringt sie. Ab 3× Tempo aus.</p>
     <div class="sh-row"><span class="pl-lab">Gegner</span><select class="pbtn" id="shOpp" aria-label="Gegner"><option value="">Automatisch (nach Specialty des Gegners)</option>${Object.entries(OPP_TEAMS).map(([k, t]) => `<option value="${k}" ${settings.oppSchool === k ? 'selected' : ''} data-noi18n>${esc(t.label)}</option>`).join('')}</select></div>
-    <p class="hint">Welche Schule auf der anderen Seite steht: Name und, in 3D, die Spieler der Schule aus dem Club Contest des Spiels. Die Stärke des Gegners ändert sich dadurch nicht. Automatisch: Receive Aoba Johsai, Power Johzenji, Block Date Kogyo, Quick Karasuno (Inarizaki, wenn bei dir selbst Karasuno-Spieler stehen).</p>
+    <p class="hint">Welche Schule auf der anderen Seite steht: Name und, in 3D, die Spieler der Schule aus dem Club Contest des Spiels. Die Stärke des Gegners ändert sich dadurch nicht. Automatisch: Receive Nekoma, Power Johzenji, Block Date Kogyo, Quick Karasuno (Inarizaki, wenn bei dir selbst Karasuno-Spieler stehen). Im Club Contest des Spiels: Power Aoba Johsai, Shiratorizawa, Fukurodani, Johzenji; Quick Karasuno, Inarizaki; Block Date Kogyo; Receive Nekoma.</p>
     <div class="sh-row"><span class="pl-lab">2D-Ansicht</span><select class="pbtn" id="shLook" aria-label="2D-Ansicht"><option value="game" ${settings.look !== 'hall' ? 'selected' : ''}>Wie im Spiel (von oben)</option><option value="hall" ${settings.look === 'hall' ? 'selected' : ''}>Halle (schräg)</option></select></div>
     <p class="hint">Wie im Spiel: die 2D-Ansicht des Spiels mit Feld, Netz, Köpfen, Ball und Punkteliste aus den Spieldateien. Halle: die Turnhalle mit Zuschauern von der Seite. Mit 3D an spielt immer die Halle.</p>
     <div class="sh-row sh-3d"><span class="pl-lab">3D-Modus</span><button type="button" class="pbtn sh-tog${settings.d3 ? ' on' : ''}" id="shD3" data-noi18n aria-pressed="${settings.d3 ? 'true' : 'false'}">${settings.d3 ? 'An' : 'Aus'}</button></div>
