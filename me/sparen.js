@@ -137,8 +137,10 @@
     if (f.libero && tagsOf(D, f.libero).includes('r')) cnt.r++;
     const active = Object.keys(cnt).filter(k => cnt[k] >= need(k));
     const out = { cnt, active, start: [], used: new Set([f.libero, ...(f.bench || [])].filter(Boolean)), free: [] };
+    // f.startOnly = Starter, die in gespielten Peak-Matches früh ausgewechselt wurden (HFH Client, Match-Mitschnitte) – genauer als die Vermutung
+    const early = Array.isArray(f.startOnly) ? new Set(f.startOnly.map(Number)) : null;
     for (const id of starters) {
-      if (!core || core.has(id)) { out.used.add(id); continue; }
+      if (early ? !early.has(id) : (!core || core.has(id))) { out.used.add(id); continue; }
       const tg = tagsOf(D, id).split('').filter(k => cnt[k] != null);
       const only = tg.filter(k => active.includes(k) && cnt[k] - 1 < need(k));   // ohne ihn fiele die Specialty weg
       if (only.length) { out.used.add(id); out.start.push({ id, keeps: only }); }
