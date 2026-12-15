@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Besucher – Fly High Hub</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+  :root { --bg: #0b1220; --card: #111b2e; --line: #22304a; --ink: #e7ecf5; --mute: #8b97ad; --soft: #a9b4c8; --acc: #46e0dc; --acc2: #2a8f8c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { margin: 0 0 2px; font-size: 26px; } h2 { font-size: 16px; margin: 0 0 10px; }
+  p { color: var(--soft); margin: 0 0 14px; } a { color: var(--acc); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 18px; }
+  button, select, input { background: #1a2740; color: var(--ink); border: 1px solid #2c3d5e; border-radius: 9px; padding: 6px 11px; font: inherit; }
+  button { cursor: pointer; } button[aria-pressed="true"] { background: var(--acc); color: #0b1d1d; border-color: var(--acc); font-weight: 700; }
+  .msg { padding: 12px 14px; border-radius: 10px; background: #13213a; border: 1px solid #2c3d5e; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .tile b { display: block; font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .tile span { color: var(--mute); font-size: 13px; } .tile i { font-style: normal; font-size: 12.5px; color: var(--soft); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+  .card.wide { grid-column: 1 / -1; }
+  .hint { color: var(--mute); font-size: 13px; margin: -4px 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td { padding: 5px 4px; border-bottom: 1px solid #1a2740; vertical-align: middle; }
+  td.n { text-align: right; white-space: nowrap; width: 1%; padding-left: 10px; }
+  td.p { text-align: right; white-space: nowrap; width: 1%; color: var(--mute); font-size: 13px; padding-left: 8px; }
+  .lbl { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .m { height: 6px; border-radius: 0 4px 4px 0; background: var(--acc2); margin-top: 3px; min-width: 2px; }
+  .empty { color: var(--mute); font-size: 14px; }
+  #chart { position: relative; }
+  #chart svg { display: block; width: 100%; height: 220px; }
+  #chart .ax { fill: var(--mute); font-size: 11px; }
+  #chart .gl { stroke: #1d2a42; stroke-width: 1; }
+  #chart rect.b { fill: var(--acc); } #chart rect.b.pv { fill: #2c5d70; }
+  #chart rect.hit { fill: transparent; cursor: default; } #chart g.d:hover rect.b { filter: brightness(1.2); }
+  #tip { position: absolute; pointer-events: none; background: #0f1a2c; border: 1px solid #2c3d5e; border-radius: 8px; padding: 6px 9px; font-size: 13px; white-space: nowrap; display: none; z-index: 2; }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: var(--soft); margin: 0 0 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .lk { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .lk input { flex: 1; min-width: 220px; }
+  .out { margin-top: 8px; padding: 8px 10px; background: #0b1426; border: 1px dashed #2c3d5e; border-radius: 9px; word-break: break-all; font-family: ui-monospace, monospace; font-size: 13px; }
+  ul.tips { margin: 0; padding-left: 18px; color: var(--soft); } ul.tips li { margin-bottom: 6px; } ul.tips b { color: var(--ink); }
+  details summary { cursor: pointer; color: var(--soft); }
+  .sw { display: flex; gap: 8px; align-items: center; color: var(--soft); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Besucher des Hubs</h1>
+  <p>Eigene Zählung ohne Cookies und ohne persönliche Daten: nur Tageszahlen (keine IP, keine Namen, keine Kennung pro Person). Nur für Emder sichtbar. Tage laufen nach UTC (01:00 Uhr deutscher Zeit ist Tageswechsel).</p>
+  <div id="out" class="msg">Lädt …</div>
+  <div id="app" hidden>
+    <div class="bar" role="group" aria-label="Zeitraum">
+      <button type="button" data-d="1">Heute</button>
+      <button type="button" data-d="7">7 Tage</button>
+      <button type="button" data-d="30" aria-pressed="true">30 Tage</button>
+      <button type="button" data-d="90">90 Tage</button>
+      <button type="button" data-d="365">1 Jahr</button>
+      <span style="flex:1"></span>
+      <label class="sw"><input type="checkbox" id="me"> Meine Besuche auf diesem Gerät nicht zählen</label>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="grid">
+      <div class="card wide"><h2>Verlauf</h2>
+        <div class="legend"><span><i style="background:var(--acc)"></i>Besucher</span><span><i style="background:#2c5d70"></i>Seitenaufrufe</span></div>
+        <div id="chart"></div></div>
+      <div class="card"><h2>Woher kommen die Leute?</h2><p class="hint">Je Besuch einmal. <b>direct</b> = Link getippt, Lesezeichen oder App ohne Herkunft.</p><div id="src"></div></div>
+      <div class="card"><h2>Knöpfe und Aktionen</h2><p class="hint">Wie oft etwas angeklickt wurde.</p><div id="ev"></div></div>
+      <div class="card"><h2>Beliebteste Seiten</h2><p class="hint">Seitenaufrufe je Seite.</p><div id="pg"></div></div>
+      <div class="card"><h2>Einstiegsseiten</h2><p class="hint">Auf welcher Seite ein Besuch beginnt (zeigt, welche Links wirken).</p><div id="land"></div></div>
+      <div class="card"><h2>Länder</h2><div id="ctry"></div></div>
+      <div class="card"><h2>Gerät und Sprache</h2><div id="dev"></div><div id="lang" style="margin-top:12px"></div></div>
+      <div class="card wide"><h2>Link-Baukasten für Werbung</h2>
+        <p class="hint">Häng an jeden Link, den du irgendwo postest, ein Kennzeichen an. Dann siehst du oben unter „Woher“, welcher Ort Besucher bringt. Das Kennzeichen verschwindet nach dem Öffnen wieder aus der Adresse.</p>
+        <div class="lk">
+          <select id="lkPage" aria-label="Seite"></select>
+          <input id="lkRef" list="lkRefs" placeholder="Quelle, z. B. youtube, reddit, tiktok" aria-label="Quelle">
+          <datalist id="lkRefs"><option value="discord"><option value="youtube"><option value="reddit"><option value="tiktok"><option value="x"><option value="instagram"><option value="bot"><option value="client"><option value="app"><option value="video"></datalist>
+          <input id="lkCamp" placeholder="Aktion (frei), z. B. dez-video" aria-label="Aktion">
+          <button type="button" id="lkCopy">Kopieren</button>
+        </div>
+        <div class="out" id="lkOut"></div>
+      </div>
+      <div class="card wide"><h2>Marketing kurz erklärt</h2>
+        <ul class="tips">
+          <li><b>Besucher</b> = Geräte, die an einem Tag da waren (jedes Gerät einmal am Tag). <b>Besuche</b> = jedes neue Öffnen des Hubs in einem Tab. <b>Seitenaufrufe</b> = jeder Seitenwechsel.</li>
+          <li><b>Seiten pro Besuch</b> zeigt, ob Leute bleiben. Über 3 ist gut: sie klicken weiter. Nahe 1 heißt: kommen, schauen, gehen. Dann die Einstiegsseite verbessern.</li>
+          <li><b>Neue vs. wiederkehrende</b>: viele neue = deine Werbung erreicht Leute. Viele wiederkehrende = der Hub ist nützlich genug, dass man zurückkommt. Beides will man.</li>
+          <li><b>Herkunft testen</b>: poste denselben Inhalt an zwei Orten mit verschiedenem Kennzeichen und vergleiche nach einer Woche. Was mehr Besuche bringt, machst du öfter.</li>
+          <li><b>Aktionen statt nur Besuche</b>: „Quick share“ und „CC-Teamsuche“ zeigen, ob Leute den Hub wirklich benutzen. Ein Quick share ist dazu Gratis-Werbung im Discord anderer Leute.</li>
+          <li><b>Zeitpunkt</b>: Schau im Verlauf, an welchen Tagen es Spitzen gibt (Banner, Events, Club Contest) und poste neue Inhalte kurz davor.</li>
+          <li>Zusätzlich zählt <b>Cloudflare Web Analytics</b> unabhängig mit (Cloudflare → Workers &amp; Pages → fly-high-hub → Metrics). Die Zahlen weichen etwas ab, weil Cloudflare anders zählt und Ad-Blocker beide unterschiedlich treffen.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const out = $('out'), app = $('app');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const fmt = n => n.toLocaleString('de-DE');
+  const EV = { cc_team_search: 'CC-Teamsuche gestartet', cc_team_search_all4: 'CC-Teamsuche alle 4 Specialties', quick_share: 'Quick share (Teambild kopiert)', team_image: 'Teambild-Fenster geöffnet',
+    app_download: 'App-Download (.apk)', app_install: 'Installieren-Knopf (Web-App)', app_installed: 'Web-App installiert', discord_join: 'Discord-Einladung geklickt', youtube_click: 'YouTube-Link geklickt',
+    chat_open: '„Frag den Bot“ geöffnet', login: 'Login mit Discord', share_link: 'Team-Link geteilt' };
+  const COUNTRY = (() => { try { return new Intl.DisplayNames(['de'], {type: 'region'}); } catch (e) { return null; } })();
+  const PAGES = ['', 'wiki/home', 'cc/lineup', 'cc/best-team', 'cc/tierlist', 'cc/potential-guide', 'peak/meta', 'peak/lineup', 'wiki/events', 'wiki/banners', 'wiki/videos', 'wiki/players', 'wiki/team-builder', 'wiki/tier-list', 'pot/perfect', 'me/for-you'];
+  let days = 30, data = null;
+
+  // eigenes Gerät nicht mitzählen (hub/stats.js liest st:off)
+  const me = $('me');
+  try { me.checked = localStorage.getItem('st:off') === '1'; } catch (e) {}
+  me.addEventListener('change', () => { try { localStorage.setItem('st:off', me.checked ? '1' : '0'); } catch (e) {} });
+
+  async function load() {
+    out.hidden = false; out.textContent = 'Lädt …';
+    let r; try { r = await fetch('/api/stats/sum?days=' + days, {credentials: 'same-origin'}); } catch (e) { out.textContent = 'Keine Verbindung.'; return; }
+    if (r.status === 403) { out.innerHTML = 'Nur für Emder. <a href="/api/acct/login?back=%2Fstats%2F">Mit Discord anmelden</a>, danach kommst du automatisch hierher zurück.'; app.hidden = true; return; }
+    if (!r.ok) { out.textContent = 'Fehler ' + r.status + '. Läuft die Seite auf fly-high-hub.pages.dev?'; return; }
+    data = await r.json(); out.hidden = true; app.hidden = false; render();
+  }
+
+  function render() {
+    const tot = {}, byDay = {};
+    for (const {day, k, n} of data.rows) { tot[k] = (tot[k] || 0) + n; (byDay[day] = byDay[day] || {})[k] = n; }
+    const g = k => tot[k] || 0;
+    const visits = g('visit'), pv = g('pv'), uv = g('uv'), nw = g('new');
+    const tile = (v, l, sub) => `<div class="tile"><span>${l}</span><b>${v}</b>${sub ? `<i>${sub}</i>` : ''}</div>`;
+    $('tiles').innerHTML =
+      tile(fmt(uv), 'Besucher', days > 1 ? `Ø ${fmt(Math.round(uv / daysIn()))} pro Tag` : 'heute') +
+      tile(fmt(visits), 'Besuche') +
+      tile(fmt(pv), 'Seitenaufrufe') +
+      tile(visits ? (pv / visits).toFixed(1).replace('.', ',') : '–', 'Seiten pro Besuch') +
+      tile(fmt(nw), 'Neue Besucher', visits ? `${Math.round(nw / Math.max(1, uv) * 100)} % der Besucher` : '') +
+      tile(fmt(g('ev:quick_share') + g('ev:cc_team_search') + g('ev:cc_team_search_all4')), 'Team-Aktionen', 'Quick share + Teamsuche');
+    chart(byDay);
+    list('src', 'src:', visits, s => s);
+    list('ev', 'ev:', 0, s => EV[s] || (s.startsWith('out_') ? 'Link nach ' + s.slice(4) : s));
+    list('pg', 'pg:', pv, s => s);
+    list('land', 'land:', visits, s => s);
+    list('ctry', 'ctry:', visits, s => (COUNTRY ? COUNTRY.of(s) : s) + ' (' + s + ')');
+    list('dev', 'dev:', visits, s => s === 'mobile' ? 'Handy/Tablet' : 'PC');
+    list('lang', 'lang:', visits, s => ({de: 'Deutsch', en: 'Englisch', es: 'Spanisch', fr: 'Französisch', pt: 'Portugiesisch'}[s] || s));
+    function list(id, pre, base, name) {
+      const rows = Object.keys(tot).filter(k => k.startsWith(pre)).map(k => [k.slice(pre.length), tot[k]]).sort((a, b) => b[1] - a[1]).slice(0, 15);
+      if (!rows.length) { $(id).innerHTML = '<p class="empty">Noch keine Daten.</p>'; return; }
+      const max = rows[0][1], sum = base || rows.reduce((s, r) => s + r[1], 0);
+      $(id).innerHTML = '<table>' + rows.map(([k, n]) => `<tr><td><span class="lbl" title="${esc(k)}">${esc(name(k))}</span><div class="m" style="width:${Math.max(1, n / max * 100)}%"></div></td><td class="n">${fmt(n)}</td><td class="p">${Math.round(n / sum * 100)} %</td></tr>`).join('') + '</table>';
+    }
+  }
+  function daysIn() { return Math.max(1, Math.min(days, Math.round((Date.parse(data.to) - Date.parse(data.from)) / 864e5) + 1)); }
+
+  function chart(byDay) {
+    const list = []; for (let t = Date.parse(data.from); t <= Date.parse(data.to); t += 864e5) list.push(new Date(t).toISOString().slice(0, 10));
+    const W = 1000, H = 220, L = 42, B = 22, T = 8, n = list.length;
+    const max = Math.max(1, ...list.map(d => (byDay[d] || {}).pv || 0));
+    const step = niceStep(max), top = Math.ceil(max / step) * step;
+    const y = v => T + (H - T - B) * (1 - v / top), bw = (W - L) / n, w = Math.max(1, bw * 0.38), gap = 2;
+    let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Besucher und Seitenaufrufe je Tag">`;
+    for (let v = 0; v <= top; v += step) s += `<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+    const every = Math.ceil(n / 10);
+    list.forEach((d, i) => {
+      const r = byDay[d] || {}, x = L + i * bw + bw / 2, u = r.uv || 0, p = r.pv || 0;
+      const bar = (cls, x0, v) => v ? `<rect class="b ${cls}" x="${x0}" y="${y(v)}" width="${w}" height="${Math.max(1, y(0) - y(v))}" rx="${Math.min(4, w / 2)}"/>` : '';
+      s += `<g class="d" data-i="${i}">${bar('', x - w - gap / 2, u)}${bar('pv', x + gap / 2, p)}<rect class="hit" x="${L + i * bw}" y="0" width="${bw}" height="${H - B}"/></g>`;
+      if (i % every === 0 || n === 1) s += `<text class="ax" x="${x}" y="${H - 6}" text-anchor="middle">${d.slice(8, 10)}.${d.slice(5, 7)}.</text>`;
+    });
+    s += '</svg><div id="tip"></div>';
+    const el = $('chart'); el.innerHTML = s;
+    const tip = $('tip');
+    el.querySelectorAll('g.d').forEach(gEl => {
+      gEl.addEventListener('mousemove', ev => {
+        const d = list[+gEl.dataset.i], r = byDay[d] || {};
+        tip.innerHTML = `<b>${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}</b><br>Besucher ${fmt(r.uv || 0)} · Besuche ${fmt(r.visit || 0)} · Seitenaufrufe ${fmt(r.pv || 0)}`;
+        const bx = el.getBoundingClientRect(); tip.style.display = 'block';
+        const tx = ev.clientX - bx.left + 12, maxX = bx.width - tip.offsetWidth - 4;
+        tip.style.left = Math.min(tx, maxX) + 'px'; tip.style.top = Math.max(0, ev.clientY - bx.top - 50) + 'px';
+      });
+      gEl.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+    });
+  }
+  function niceStep(max) { const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 5, 10].map(m => m * p).find(s => s >= raw) || p * 10; }
+
+  // Link-Baukasten
+  const sel = $('lkPage');
+  sel.innerHTML = PAGES.map(p => `<option value="${p}">${p ? '/' + p + '/' : 'Startseite'}</option>`).join('');
+  function link() {
+    const ref = $('lkRef').value.toLowerCase().replace(/[^a-z0-9._\-]/g, '').slice(0, 32) || 'quelle';
+    const c = $('lkCamp').value.toLowerCase().replace(/[^a-z0-9._\-]/g, '').slice(0, 32);
+    const p = sel.value;
+    return 'https://fly-high-hub.pages.dev/' + (p ? p + '/' : '') + '?ref=' + ref + (c ? '&c=' + c : '');
+  }
+  const upd = () => { $('lkOut').textContent = link(); };
+  ['lkPage', 'lkRef', 'lkCamp'].forEach(id => $(id).addEventListener('input', upd)); upd();
+  $('lkCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(link()); $('lkCopy').textContent = 'Kopiert ✓'; setTimeout(() => { $('lkCopy').textContent = 'Kopieren'; }, 1500); } catch (e) {} });
+
+  document.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => {
+    days = +b.dataset.d; document.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', x === b)); load();
+  }));
+  load();
+})();
+</script>
+</body>
+</html>

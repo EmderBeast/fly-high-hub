@@ -73,5 +73,5 @@ for (const [d, x] of Object.entries(DAYS).sort((a, b) => (a[0] < b[0] ? -1 : 1))
   }
 }
 fs.mkdirSync(path.join(HUB, "discord"), { recursive: true });
-fs.writeFileSync(path.join(HUB, "discord/mg.json"), JSON.stringify({ made: new Date().toISOString(), posts: out }, null, 1));
+fs.writeFileSync(path.join(HUB, "discord/mg.json"), JSON.stringify(require("./ref.cjs").tag({ made: new Date().toISOString(), posts: out }, "discord"), null, 1));
 console.log(`mg.json: ${out.length} Beiträge`);

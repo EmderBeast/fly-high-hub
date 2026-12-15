@@ -3,18 +3,24 @@
 // Diese Seite liefert eigene Vorschau-Tags mit og:video (mp4, Discord spielt es direkt im Chat ab) und
 // schickt Menschen per Weiterleitung auf die Videoseite im Hub (#video/<id>).
 // Daten: discord/videos.json (tools/discord/dcvid.cjs): Titel, Länge, full = eine mp4 <= 24 MiB.
+// Herkunft für die Besucherzählung (hub/stats.js) mitgeben: ?ref=… aus dem Link, sonst die Seite, von der man kam
+const refQuery = (req, url) => {
+  let r = (url.searchParams.get("ref") || url.searchParams.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9._\-]/g, "").slice(0, 32);
+  if (!r) { try { const h = new URL(req.headers.get("referer") || "").hostname; if (h && !/fly-high-hub/.test(h)) r = h.replace(/[^a-z0-9._\-]/g, "").slice(0, 32); } catch (e) {} }
+  return r ? "?ref=" + r : "";
+};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 export async function onRequest({ request, env, params }) {
   const url = new URL(request.url), id = String(params.id || "").replace(/[^\w.\-]/g, "");
   const t = /^\d+$/.test(url.searchParams.get("t") || "") ? url.searchParams.get("t") : "";   // ?t=98: Kapitel, springt auf der Seite an die Stelle
-  const target = `${url.origin}/#video/${encodeURIComponent(id)}${t ? "/" + t : ""}`;
+  const target = `${url.origin}/#video/${encodeURIComponent(id)}${t ? "/" + t : ""}`, go = `${url.origin}/${refQuery(request, url)}#video/${encodeURIComponent(id)}${t ? "/" + t : ""}`;
   let v = null;
   try {
     const r = await env.ASSETS.fetch(new URL("/discord/videos.json", url.origin));
     if (r.ok) v = ((await r.json()).videos || {})[id] || null;
   } catch (e) {}
-  if (!v || !v.full) return Response.redirect(target, 302);
+  if (!v || !v.full) return Response.redirect(go, 302);
   const title = v.t || id, video = `${url.origin}/${v.full.u}?v=${v.full.b}`, img = `${url.origin}/wiki/vid/${id}.jpg`;
   const mins = v.d ? `${Math.floor(v.d / 60)}:${String(v.d % 60).padStart(2, "0")} min · ` : "";
   const desc = `${mins}Fly High Hub video by Emder. Tap play to watch it right here, or open it on the Hub with a male or female voice.`;
@@ -41,11 +47,11 @@ export async function onRequest({ request, env, params }) {
 <meta name="twitter:player:stream:content_type" content="video/mp4">
 <meta name="twitter:player:width" content="${v.full.w || 1280}"><meta name="twitter:player:height" content="${v.full.h || 720}">
 <meta name="theme-color" content="#a855f7">
-<meta http-equiv="refresh" content="0;url=${esc(target)}">
+<meta http-equiv="refresh" content="0;url=${esc(go)}">
 <link rel="canonical" href="${esc(target)}">
 </head><body style="font-family:system-ui;background:#111;color:#eee;padding:24px">
-<p><a href="${esc(target)}" style="color:#c4b5fd">${esc(title)}</a> – opening the video on the Fly High Hub …</p>
-<script>location.replace(${JSON.stringify(target)});</script>
+<p><a href="${esc(go)}" style="color:#c4b5fd">${esc(title)}</a> – opening the video on the Fly High Hub …</p>
+<script>location.replace(${JSON.stringify(go)});</script>
 </body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
 }

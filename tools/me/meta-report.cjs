@@ -134,7 +134,7 @@ const embed = { title: `📰 Weekly meta report – ${today}`, url: 'https://fly
   description: rep.sections.map(s => `**${s.ico} ${s.title.en}**\n` + s.items.slice(0, 5).map(x => '• ' + md(x.en)).join('\n')).join('\n\n').slice(0, 3900),
   footer: { text: 'Fly High Hub · fly-high-hub.pages.dev' } };
 fs.mkdirSync(path.join(ROOT, 'discord'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'discord', 'meta.json'), JSON.stringify({ date: today, embeds: [embed] }, null, 1));
+fs.writeFileSync(path.join(ROOT, 'discord', 'meta.json'), JSON.stringify(require('../discord/ref.cjs').tag({ date: today, embeds: [embed] }, "discord"), null, 1));
 const hook = process.env.DISCORD_META_WEBHOOK;
 if (hook && /^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(hook)) {
   fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'Fly High Hub', embeds: [embed] }) })

@@ -237,6 +237,7 @@
     const hv = location.hash.slice(1), qi = hv.indexOf("?");   // Filter-Teil der Videoseiten (?o=new …) bleibt stehen, solange die Seite gleich ist
     if ((qi > 0 ? hv.slice(0, qi) : hv) !== h) history.replaceState(null, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : ""));
     paint();
+    if (window.HFHStat) HFHStat.page(h);   // Besucherzählung (hub/stats.js), ohne persönliche Daten
   }
   function syncSub(id) {
     try {
@@ -271,6 +272,7 @@
         if (want[id]) { const i = PAGES[id].indexOf(want[id]); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = want[id]; } else if (id === "wiki" && ART.test(want[id]) && frameHash(id, want[id])) sub[id] = want[id]; want[id] = null; }
         shownSub(id);
         syncPro(id); syncLang(id); watchPins(id);
+        try { if (window.HFHStat) HFHStat.watch(frames[id].contentDocument, id); } catch (e) {}   // Klicks auf Teamsuche, Quick share … zählen
         if (cur === id && !curArea) { loadEl.classList.remove("on"); setHash(); }
       }
     }, 150);

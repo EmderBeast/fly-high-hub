@@ -73,8 +73,8 @@ function discordBase(env) {
   return b && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(b) ? b : "https://discord.com";
 }
 // Rücksprung nach dem Login: nur eine Adresse auf dieser Seite (#… oder /…), nie fremde Seiten
-// Ausnahmen: Seiten des HFH Client (/client/link/?code=XXXX-XXXX, /client/accounts/)
-const safeBack = b => (typeof b === "string" && (/^#[\w\/\-.]{0,120}$/.test(b) || /^\/client\/link\/\?code=[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(b) || b === "/client/accounts/")) ? b : "";
+// Ausnahmen: Seiten des HFH Client (/client/link/?code=XXXX-XXXX, /client/accounts/) und die Besucher-Übersicht /stats/
+const safeBack = b => (typeof b === "string" && (/^#[\w\/\-.]{0,120}$/.test(b) || /^\/client\/link\/\?code=[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(b) || b === "/client/accounts/" || b === "/stats/")) ? b : "";   // /stats/: Besucher-Übersicht (nur Emder)
 
 async function currentUser(req, env) {
   const tok = cookies(req)[COOKIE]; if (!tok || tok.length > 100) return null;

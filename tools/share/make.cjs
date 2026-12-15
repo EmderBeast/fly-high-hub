@@ -29,7 +29,7 @@ function page(tab, pg, title, img) {
 <meta name="twitter:image" content="${SITE}${img}">
 <meta name="theme-color" content="#f5a524">
 <meta http-equiv="refresh" content="0; url=${to}">
-<script>location.replace("${to}" + "")</script>
+<script>(function(){var q=location.search,r=document.referrer;try{if(r&&!/[?&](ref|utm_source)=/.test(q)){var h=new URL(r).hostname;if(!/fly-high-hub/.test(h))q+=(q?"&":"?")+"ref="+encodeURIComponent(h)}}catch(e){}location.replace("/"+q+"${to.slice(1)}")})()</script>
 </head><body style="background:#0f1115;color:#c9ced8;font-family:sans-serif"><a href="${to}" style="color:#f5a524">${esc(t)}</a></body></html>
 `;
 }
