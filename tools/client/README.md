@@ -34,3 +34,5 @@ sondern in einem Modul (zip), das nur hier im Dienst liegt (`client_extras`, `cl
 - Hochladen: `PUT /api/client/extras {name, ver, data(base64 zip), sig(base64 Ed25519 über die zip-Bytes)}`, nur Emders Token.
   Signieren nur auf dem PC mit dem Schlüssel aus `D:\HFH\client-signing\`.
 - Test: e2e.cjs prüft beide Fälle. Einmal ohne `CLIENT_ADMINS` (Sperre 403), einmal mit `--binding CLIENT_ADMINS=d111111111111111111` (ganzer Weg).
+
+**Freunde (HFH Client):** `functions/api/client/social.js` = `/api/client/social` (Token). `GET` liefert eigenen Freundescode, Freunde mit Status (online = Lebenszeichen in den letzten 150 s, `presence` = Modus/Server/Spieler-ID, nur wenn der Freund Teilen an hat), offene Anfragen und Einladungen (30 Min gültig). `POST op=presence|offline|add|accept|decline|remove|invite|invite_done`. Tabellen `client_social`, `client_friends`, `client_invites`. Höchstens 200 Freunde, 20 Einladungen je 10 Min. Test: `node tools/client/social-test.mjs` (node:sqlite, ohne wrangler).
