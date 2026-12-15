@@ -655,6 +655,17 @@ window.HFH_JPCHG.params = {
     (e.sec || []).forEach((sx) => (sx.rows || []).concat(sx.total ? [[null, sx.total]] : []).forEach(([, r]) => (r || []).forEach(([id]) => { const it = EVD.items[id]; if (it && it.ic && !seen.has(id)) seen.set(id, it.r || 0); })));
     return [...seen].sort((x, y) => y[1] - x[1]).slice(0, 4).map(([id, r]) => `<img class="r${r}" src="img/ev/it/${EVD.items[id].ic.toLowerCase()}.webp" alt="" title="${esc(evItem(id))}" loading="lazy" onerror="this.remove()">`).join("");
   }
+  /* Vorschaubilder 16:9 (Wunsch Emder 15.12.: „bessere Bilder“), gebaut mit tools/events-assets/thumbs.py aus den Spielbildern.
+     Events ohne eigenes Spielbild bekommen ein Bild aus Spiel-Hintergrund + Spiel-Symbolen/Spielern (k-*). */
+  const HEVTH = new Set(["anniv", "bbq", "bp", "canteen", "chain", "diy", "exchange", "fate-concepts", "fate-crowcat", "fate-ksvs", "fate-rivalry", "fate-seagulls", "fate-skies", "fate-strongest", "fate-top", "freedom", "ghost", "guess", "k-duel", "k-gift", "k-national", "k-streak", "luck", "mem", "memgame", "monthly", "newyear", "practice", "pre", "pre-concepts", "pre-crowcat", "pre-seagulls", "pre-skies", "pre-strongest", "pre-top", "pt-benkei", "pt-def", "pt-dominate", "pt-fierce", "pt-mb", "pt-proud", "pt-setter", "pt-urwish", "pt-zeal", "running", "scrim", "spin", "t-beach", "t-gym", "t-winter", "takeda", "training", "wintertrial", "yaku"]);
+  const HEVK = { streak: "k-streak", national: "k-national", aceduel: "k-duel", reserve: "k-duel", rogue: "k-duel", scrim: "k-duel", pre: "pre", chain: "chain", freedom: "freedom", luck: "luck" };
+  function hevThumb(e) {
+    const art = evArt(e);
+    if (art && HEVTH.has(art)) return `img/ev/th/${art}.webp`;
+    if (HEVK[e.k]) return `img/ev/th/${HEVK[e.k]}.webp`;
+    if (e.k === "sp" && e.bg) return `img/ev/bg/sp${e.bg}.webp`;
+    return art ? `img/ev/art/${art}.webp` : e.k === "common" || e.k === "periodic" ? "img/ev/th/k-gift.webp" : `img/ev/bg/${evBg(e)}.webp`;
+  }
   function homeEvents(now) {
     if (!EVD) return "";
     const h = HEV[L()] || HEV.en, t = evT(), tn = +now;
@@ -662,7 +673,7 @@ window.HFH_JPCHG.params = {
       const ls = evList(reg, false).filter((e) => !["banner", "update", "expire"].includes(e.k) && e.e < "2040" && +evD(e.s) <= tn && hevEnd(e) > tn).sort((a, b) => hevEnd(a) - hevEnd(b));
       hevList[reg] = ls;
       const rows = ls.map((e, i) => {
-        const c = e.char && evC(e.char), art = evArt(e), pic = art ? `img/ev/art/${art}.webp` : `img/ev/bg/${evBg(e)}.webp`, end = hevEnd(e);
+        const c = e.char && evC(e.char), pic = hevThumb(e), end = hevEnd(e);
         const nm = e.k === "luck" && c ? evCN(c) : (evTxt(e.n) || t.k[e.k] || e.k);
         const kn = t.k[e.k] || e.k, sub = (kn.toLowerCase() === nm.toLowerCase() ? t.since(evFmt(e.s).slice(0, 5)) : kn) + (c && e.k !== "luck" ? " · " + evCN(c) : "");
         return `<a class="hev-row k-${e.k}" href="#events" data-hev="${reg}:${i}"><span class="hev-pic" style="background-image:url(${pic})">${c ? `<img src="${img.head(c.id)}" alt="">` : ""}</span>
