@@ -1,0 +1,50 @@
+// Test für Bestenlisten (functions/api/client/board.js) und ihre Discord-Seite (/api/bot/rank, /api/bot/board) ohne wrangler.
+// Aufruf: node tools/client/board-test.mjs
+import { DatabaseSync } from "node:sqlite";
+import { onRequest as board, ccWeek } from "../../functions/api/client/board.js";
+import { onRequest as bot } from "../../functions/api/bot/[[path]].js";
+const raw = new DatabaseSync(":memory:");
+const stmt = (sql, args = []) => ({
+  bind: (...a) => stmt(sql, a),
+  first: async () => raw.prepare(sql).get(...args) ?? null,
+  all: async () => ({ results: raw.prepare(sql).all(...args) }),
+  run: async () => { const r = raw.prepare(sql).run(...args); return { meta: { changes: r.changes } }; }
+});
+const db = { prepare: sql => stmt(sql), batch: async l => { const o = []; for (const s of l) o.push(await s.run()); return o; } };
+raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT)`);
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
+const A = "111111111111111111", B = "222222222222222222", KEY = "k".repeat(40);
+const env = { ACCOUNTS_DB: db, HFH_BOT_KEY: KEY };
+let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
+const read = async r => ({ s: r.status, j: await r.json() });
+const put = async (tok, body) => read(await board({ env, request: new Request("https://x/api/client/board", { method: "PUT", headers: { authorization: "Bearer " + tok }, body: JSON.stringify(body) }) }));
+const get = async q => read(await board({ env, request: new Request("https://x/api/client/board" + q) }));
+const b = async (p, body, key = KEY) => read(await bot({ env, request: new Request("https://x/api/bot/" + p, { method: body ? "POST" : "GET", headers: { authorization: "Bearer " + key }, body: body ? JSON.stringify(body) : undefined }) }));
+await get("?kind=cc"); // legt die Tabellen an
+const T = { a: "a".repeat(30), b: "b".repeat(30) };
+for (const [t, d, g, n] of [[T.a, A, "1", "Anna"], [T.a, A, "2", "Anna2"], [T.b, B, "3", "Ben"]]) {
+  if (g !== "2") raw.prepare(`INSERT INTO client_tokens (th, uid) VALUES (?, ?)`).run(await sha(t), "d" + d);
+  raw.prepare(`INSERT INTO client_profiles VALUES ('gl', ?, ?, ?, '{}', 0, 0)`).run(g, "d" + d, n);
+}
+const cc = (u, v, x = {}) => put(T[u === "3" ? "b" : "a"], { kind: "cc", region: "gl", game_uid: u, value: v, ...x }), now = Date.now();
+ok(ccWeek(Date.UTC(2026, 11, 14, 5, 59), "gl") === "2026-12-07" && ccWeek(Date.UTC(2026, 11, 14, 6), "gl") === "2026-12-14", "Woche wechselt Mo 06:00 UTC (Global)");
+ok(ccWeek(Date.UTC(2026, 11, 13, 20), "jp") === "2026-12-14" && ccWeek(Date.UTC(2026, 11, 13, 19, 59), "jp") === "2026-12-07", "Woche Japan");
+ok((await cc("1", 300e6, { t: now - 7 * 864e5 })).s === 200 && (await cc("1", 200e6)).s === 200 && (await cc("1", 150e6)).s === 200, "CC-Scores angenommen");
+await cc("2", 250e6); await cc("3", 220e6);
+ok((await get("?kind=cc")).j.rows[0].value === 300e6, "Gesamtliste behält den Bestwert");
+const w = (await get("?kind=cc&week=now")).j.rows;
+ok(w.length === 3 && w.find(r => r.name === "Anna").value === 200e6, "Woche: Bestwert nur dieser Woche");
+ok((await cc("1", 9, { t: now - 9 * 864e5 })).s === 400 && (await cc("1", 9, { t: now + 36e5 })).s === 400, "zu alte/zukünftige Zeit abgelehnt");
+ok((await get("?kind=peak&week=now")).s === 400, "Woche nur für CC");
+const pd = (value, extra) => put(T.a, { kind: "peakdef", region: "gl", game_uid: "1", value, extra });
+ok((await pd(71.2, "37/52")).s === 200, "Abwehr-Siegquote angenommen");
+ok((await pd(100, "3/3")).s === 400 && (await pd(99, "37/52")).s === 400 && (await pd(50, "")).s === 400, "Abwehr: zu wenige Spiele / falsche Quote abgelehnt");
+ok((await b("board?kind=cc&region=gl")).j.rows.length === 0, "Discord-Liste leer ohne Zustimmung");
+ok((await b("rank", { discord: A, on: true })).j.has === true && (await b("rank", { discord: "333333333333333333", on: true })).j.has === false, "Zustimmung, has sagt ob es Werte gibt");
+let r = (await b("board?kind=cc&region=gl&week=now")).j.rows;
+ok(r.length === 1 && r[0].discord === A && r[0].value === 250e6 && !("name" in r[0]) && !JSON.stringify(r).includes("Anna"), "nur Zugestimmte, bestes Konto, kein Spielname");
+ok((await b("board?kind=peakdef&region=gl")).j.rows[0].extra === "37/52", "Abwehr-Liste für den Bot");
+await b("rank", { discord: A, on: false });
+ok((await b("board?kind=cc&region=gl")).j.rows.length === 0, "Austritt wirkt sofort");
+ok((await b("board?kind=cc", null, "x".repeat(40))).s === 401 && (await b("rank", { discord: A, on: true }, "x".repeat(40))).s === 401, "nur der Bot");
+console.log(fails ? fails + " FEHLER" : "alles ok"); process.exit(fails ? 1 : 0);

@@ -1,17 +1,28 @@
 // Bestenlisten aus HFH-Client-Daten (15.12.2026, Seite #me/leaderboard). Eigene Datei neben [[path]].js (Pages nimmt die
 // genauere Route zuerst), damit der Client-Dienst selbst unberührt bleibt. Nutzt dieselbe D1 (ACCOUNTS_DB) und dieselben
 // Tabellen für Token (client_tokens) und Spieler-Profile (client_profiles, Name + Kosmetik) wie /api/client.
-//   GET /api/client/board?kind=cc|peak|mg&region=gl|jp|pgl|pjp  → {kind, region, at, rows:[{name, cos, value, extra, at}]} (Top 100, öffentlich)
+//   GET /api/client/board?kind=cc|peak|mg|peakdef&region=gl|jp|pgl|pjp  → {kind, region, at, rows:[{name, cos, value, extra, at}]} (Top 100, öffentlich)
 //   PUT /api/client/board {kind, region, game_uid, value, extra}  (Header Authorization: Bearer <Client-Token>)
 // cc = bester Club-Contest-Score (bleibt, bis ein höherer kommt), peak = aktuelle Peak-Punkte, mg = Match-Guess-Trefferquote in %.
+// peakdef = Abwehr-Siegquote in % aus dem Kampfprotokoll (extra "37/52" = gehalten/gesamt, ab 10 Abwehren), aktueller Wert.
+// cc zusätzlich je Club-Contest-Woche (Tabelle client_board_week, Grundlage der Wochen-Bestenliste im Discord): PUT darf t = Zeitpunkt des
+// Matches in ms mitschicken (höchstens 8 Tage alt), GET ?kind=cc&week=YYYY-MM-DD (Montag) oder week=now liefert die Woche.
 // Nur für Spieler-IDs, die das Hub-Konto über PUT /api/client/profile eingetragen hat.
 const REGIONS = new Set(["gl", "jp", "pgl", "pjp"]);
-const BOARD = { cc: { max: 1e11, keep: "max" }, peak: { max: 1e7, keep: "last" }, mg: { max: 100, keep: "last" } };
+const BOARD = { cc: { max: 1e11, keep: "max" }, peak: { max: 1e7, keep: "last" }, mg: { max: 100, keep: "last" }, peakdef: { max: 100, keep: "last" } };
+const PEAKDEF_MIN = 10;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_board (kind TEXT NOT NULL, region TEXT NOT NULL, game_uid TEXT NOT NULL, uid TEXT NOT NULL, value REAL, extra TEXT, at INTEGER, PRIMARY KEY (kind, region, game_uid))`,
   `CREATE INDEX IF NOT EXISTS client_board_rank ON client_board(kind, region, value DESC)`,
+  `CREATE TABLE IF NOT EXISTS client_board_week (kind TEXT NOT NULL, region TEXT NOT NULL, week TEXT NOT NULL, game_uid TEXT NOT NULL, uid TEXT NOT NULL, value REAL, at INTEGER, PRIMARY KEY (kind, region, week, game_uid))`,
   `CREATE TABLE IF NOT EXISTS client_profiles (region TEXT NOT NULL, game_uid TEXT NOT NULL, uid TEXT NOT NULL, name TEXT, cos TEXT, updated INTEGER, seen INTEGER, PRIMARY KEY (region, game_uid))`
 ];
+// Club-Contest-Woche als Datum ihres Montags. Global wechselt Mo 06:00 UTC; Japan mit 05:00 JST angenommen (= So 20:00 UTC).
+export function ccWeek(t, region) {
+  const d = new Date(t + (region === "jp" || region === "pjp" ? 4 : -6) * 36e5);
+  d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);
+  return d.toISOString().slice(0, 10);
+}
 let schemaOk = null;
 const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
@@ -32,16 +43,29 @@ async function put(req, env) {
   const extra = String(body.extra || "").slice(0, 80), db = env.ACCOUNTS_DB;
   const prof = await db.prepare(`SELECT uid FROM client_profiles WHERE region = ? AND game_uid = ?`).bind(region, game_uid).first();
   if (!prof || prof.uid !== user.id) return err("no_profile", 409);
+  if (kind === "peakdef") { const m = /^(\d{1,5})\/(\d{1,5})$/.exec(extra); if (!m || +m[2] < PEAKDEF_MIN || +m[1] > +m[2] || Math.abs(m[1] / m[2] * 100 - value) > 1) return err("bad_extra"); }
+  const now = Date.now(), t = body.t === undefined ? now : +body.t;
+  if (!Number.isFinite(t) || t > now + 10 * 60e3 || t < now - 8 * 864e5) return err("bad_t");
   const better = `excluded.value >= client_board.value`;
   const v = B.keep === "max" ? `CASE WHEN ${better} THEN excluded.value ELSE client_board.value END` : `excluded.value`;
   const x = B.keep === "max" ? `CASE WHEN ${better} THEN excluded.extra ELSE client_board.extra END` : `excluded.extra`;
   await db.prepare(`INSERT INTO client_board (kind, region, game_uid, uid, value, extra, at) VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(kind, region, game_uid) DO UPDATE SET value = ${v}, extra = ${x}, at = excluded.at`).bind(kind, region, game_uid, user.id, value, extra, Date.now()).run();
+  if (kind === "cc") await db.prepare(`INSERT INTO client_board_week (kind, region, week, game_uid, uid, value, at) VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(kind, region, week, game_uid) DO UPDATE SET value = MAX(client_board_week.value, excluded.value), uid = excluded.uid, at = excluded.at`).bind(kind, region, ccWeek(t, region), game_uid, user.id, value, now).run();
   return json({ ok: true });
 }
 async function get(env, url) {
   const kind = url.searchParams.get("kind") || "cc", region = url.searchParams.get("region") || "gl";
   if (!BOARD[kind] || !REGIONS.has(region)) return err("bad_board");
+  let week = url.searchParams.get("week");
+  if (week) {
+    if (week === "now") week = ccWeek(Date.now(), region);
+    if (kind !== "cc" || !/^\d{4}-\d\d-\d\d$/.test(week)) return err("bad_week");
+    const ws = await env.ACCOUNTS_DB.prepare(`SELECT b.value, b.at, p.name, p.cos FROM client_board_week b JOIN client_profiles p ON p.region = b.region AND p.game_uid = b.game_uid
+      WHERE b.kind = ? AND b.region = ? AND b.week = ? ORDER BY b.value DESC, b.at ASC LIMIT 100`).bind(kind, region, week).all();
+    return json({ kind, region, week, at: Date.now(), rows: (ws.results || []).map(r => ({ name: r.name, cos: JSON.parse(r.cos || "{}"), value: r.value, extra: "", at: r.at })) }, 200, { "cache-control": "public, max-age=60" });
+  }
   const rs = await env.ACCOUNTS_DB.prepare(`SELECT b.value, b.extra, b.at, p.name, p.cos FROM client_board b JOIN client_profiles p ON p.region = b.region AND p.game_uid = b.game_uid
     WHERE b.kind = ? AND b.region = ? ORDER BY b.value DESC, b.at ASC LIMIT 100`).bind(kind, region).all();
   const rows = (rs.results || []).map(r => ({ name: r.name, cos: JSON.parse(r.cos || "{}"), value: r.value, extra: r.extra || "", at: r.at }));
