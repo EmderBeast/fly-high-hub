@@ -317,3 +317,17 @@ html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(11,
   #area .card:hover { transform:none; }
   #bar .dd:hover > .ddp, #bar .dd:focus-within > .ddp, #prefs.on, #prefs.on .pbox, #load .sk b { animation:none; }
 }
+
+/* ---------- Anpinnen (15.12.2026): 📌 neben „Link kopieren“, Pins in der Leiste, Liste unter ⚙️ Anpassen ---------- */
+#crumbs .pinb { flex:none; display:inline-flex; align-items:center; gap:5px; height:28px; margin-left:2px; padding:0 9px; border:1px solid var(--line, #24485a); border-radius:8px; background:transparent; color:var(--dim); cursor:pointer; font:inherit; font-size:12.5px; font-weight:600; }
+#crumbs .pinb span[aria-hidden] { filter:grayscale(1) opacity(.75); font-size:13px; }
+#crumbs .pinb:hover { background:var(--bar2); color:var(--on); }
+#crumbs .pinb[aria-pressed="true"] { color:var(--hot, #f6a53a); border-color:currentColor; }
+#crumbs .pinb[aria-pressed="true"] span[aria-hidden] { filter:none; }
+@media (max-width:899px) { #crumbs .pinb { padding:0; width:30px; justify-content:center; } #crumbs .pinb span[aria-hidden] { font-size:15px; } #crumbs .pinb .lg { display:none; } }
+#bar .pinmore .ddp { min-width:240px; }
+#bar .pinmore .ddp a { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#prefs .pins .pi small { color:var(--faint); font-size:11px; margin-left:2px; }
+#prefs .unpin { appearance:none; border:0; background:transparent; color:var(--faint); font-size:12px; cursor:pointer; padding:4px 6px; border-radius:6px; }
+#prefs .unpin:hover, #prefs .unpin:focus-visible { color:#ff7b7b; background:var(--hov); }
+#bar > .tab.pin { min-width:48px; max-width:190px; flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; display:block; line-height:42px; padding:0 9px; }

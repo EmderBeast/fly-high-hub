@@ -52,6 +52,25 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
     }
     await c2.close();
   }
+  // Anpinnen (15.12.2026): 📌 oben pinnt den Artikel, Startseite zeigt ihn unter „Angepinnt“, Leiste oben auch
+  if (!process.env.ONLY) {
+    const c3 = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US' }), p = await c3.newPage(), errs = [];
+    p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
+    try {
+      await p.goto(`${BASE}/index.html#wiki/player-1101`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
+      await p.click('#crumbs .pinb'); await p.waitForTimeout(400);
+      const st = await p.evaluate(() => JSON.parse(localStorage.getItem('hfh:pins') || '[]').map(x => x.id).join());
+      if (st !== 'wiki/player-1101') errs.push('pin store: ' + st);
+      await p.goto(`${BASE}/index.html#wiki/home`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
+      const fr = p.frames().find(f => f.url().includes('/wiki/'));
+      const n = fr ? await fr.evaluate(() => document.querySelectorAll('.hub-pinned [data-pinopen]').length) : 0;
+      if (n !== 1) errs.push('home pinned list: ' + n);
+      if (!(await p.$('#bar [data-pinopen="wiki/player-1101"]'))) errs.push('top bar pin missing');
+    } catch (e) { errs.push('load: ' + e.message.split('\n')[0]); }
+    n++; const u = [...new Set(errs)];
+    console.log((u.length ? 'FAIL ' : 'ok   ') + 'pins' + (u.length ? '\n  ' + u.join('\n  ') : ''));
+    if (u.length) bad.push('pins'); await c3.close();
+  }
   await b.close(); server.close();
   console.log(`\n${n - bad.length}/${n} pages without errors` + (bad.length ? ': failed ' + bad.join(', ') : ''));
   process.exit(bad.length ? 1 : 0);

@@ -190,14 +190,14 @@
   const PX = {
     de: { mode: "Ansicht", modes: { beginner: "Einsteiger", custom: "Custom", pro: "Pro (alles)" }, modeT: { beginner: "Empfohlene Auswahl für den Anfang", custom: "Deine eigene Auswahl aus ⚙️ Anpassen", pro: "Alle Seiten, mehr Zahlen und Einstellungen in allen Apps" }, title: "Anpassen", btn: "Anpassen", look: "Aussehen", theme: "Darstellung", themes: { hall: "Halle (Standard)", plain: "Schlicht", light: "Hell (Beta)" }, acc: "Akzentfarbe", accs: { teal: "Türkis", orange: "Orange", green: "Grün", violet: "Violett", pink: "Pink" }, size: "Schriftgröße", sizes: { s: "Klein", m: "Normal", l: "Groß" },
       menu: "Menü", menus: { top: "Oben (Standard)", both: "Oben und links", side: "Nur links" },
-      pages: "Was soll angezeigt werden?", pagesD: "Sobald du ein Häkchen änderst, wechselt die Ansicht auf „Custom“. Mit „Pro (alles)“ siehst du jederzeit alles, zurück auf „Custom“ ist deine Auswahl wieder da. Ausgeblendete Seiten bleiben über Links erreichbar. Mit ★ heftest du eine Seite oben in die Leiste.", proNow: "Gerade ist „Pro (alles)“ an: alles wird angezeigt. Die Häkchen zeigen deine Auswahl für „Custom“.",
+      pages: "Was soll angezeigt werden?", pagesD: "Sobald du ein Häkchen änderst, wechselt die Ansicht auf „Custom“. Mit „Pro (alles)“ siehst du jederzeit alles, zurück auf „Custom“ ist deine Auswahl wieder da. Ausgeblendete Seiten bleiben über Links erreichbar. Mit ★ heftest du eine Seite an. Spieler, Videos, Teams usw. pinnst du mit 📌 direkt am Inhalt an.", proNow: "Gerade ist „Pro (alles)“ an: alles wird angezeigt. Die Häkchen zeigen deine Auswahl für „Custom“.",
       all: "Alle anhaken", rec: "Einsteiger-Auswahl", pin: "Oben anheften", reset: "Alles zurücksetzen",
-      order: "Reihenfolge", orderD: "Ziehe Bereiche (Tabs oben) und Seiten am Griff ⠿ an die Stelle, die du willst – am Handy Griff gedrückt halten und ziehen. Die Pfeile ▲ ▼ gehen auch. Neue Seiten reihen sich von selbst ein.", orderReset: "Reihenfolge zurücksetzen", orderBtn: "Reihenfolge ändern", drag: "Ziehen zum Verschieben", up: "Nach vorne", down: "Nach hinten", pinsH: "Angeheftet (★, Leiste oben)", close: "Fertig", saved: "Wird sofort gespeichert und gilt für Wiki, CC-Simulator, Peak und Team-Scanner." },
+      order: "Reihenfolge", orderD: "Ziehe Bereiche (Tabs oben) und Seiten am Griff ⠿ an die Stelle, die du willst – am Handy Griff gedrückt halten und ziehen. Die Pfeile ▲ ▼ gehen auch. Neue Seiten reihen sich von selbst ein.", orderReset: "Reihenfolge zurücksetzen", orderBtn: "Reihenfolge ändern", drag: "Ziehen zum Verschieben", up: "Nach vorne", down: "Nach hinten", pinsH: "📌 Angepinnt (Startseite, „Für dich“ und Leiste oben)", unpin: "Lösen", close: "Fertig", saved: "Wird sofort gespeichert und gilt für Wiki, CC-Simulator, Peak und Team-Scanner." },
     en: { mode: "View", modes: { beginner: "Beginner", custom: "Custom", pro: "Pro (all)" }, modeT: { beginner: "Recommended selection to start with", custom: "Your own selection from ⚙️ Customize", pro: "Every page, more numbers and settings in all apps" }, title: "Customize", btn: "Customize", look: "Look", theme: "Style", themes: { hall: "Arena (default)", plain: "Plain", light: "Light (beta)" }, acc: "Accent colour", accs: { teal: "Teal", orange: "Orange", green: "Green", violet: "Violet", pink: "Pink" }, size: "Text size", sizes: { s: "Small", m: "Normal", l: "Large" },
       menu: "Menu", menus: { top: "Top (default)", both: "Top and left", side: "Left only" },
-      pages: "What should be shown?", pagesD: "As soon as you change a tick, the view switches to “Custom”. “Pro (all)” shows everything at any time; back on “Custom” your selection returns. Hidden pages still open from links. Use ★ to pin a page to the top bar.", proNow: "“Pro (all)” is on right now: everything is shown. The ticks show your “Custom” selection.",
+      pages: "What should be shown?", pagesD: "As soon as you change a tick, the view switches to “Custom”. “Pro (all)” shows everything at any time; back on “Custom” your selection returns. Hidden pages still open from links. Use ★ to pin a page. Pin players, videos, teams and more with 📌 right on the content.", proNow: "“Pro (all)” is on right now: everything is shown. The ticks show your “Custom” selection.",
       all: "Tick all", rec: "Beginner selection", pin: "Pin to top bar", reset: "Reset everything",
-      order: "Order", orderD: "Drag sections (top tabs) and pages by the ⠿ handle to where you want them – on a phone, press and hold the handle, then drag. The ▲ ▼ arrows work too. New pages slot in by themselves.", orderReset: "Reset order", orderBtn: "Change order", drag: "Drag to move", up: "Move earlier", down: "Move later", pinsH: "Pinned (★, top bar)", close: "Done", saved: "Saved right away and used in the Wiki, CC simulator, Peak and Team scanner." }
+      order: "Order", orderD: "Drag sections (top tabs) and pages by the ⠿ handle to where you want them – on a phone, press and hold the handle, then drag. The ▲ ▼ arrows work too. New pages slot in by themselves.", orderReset: "Reset order", orderBtn: "Change order", drag: "Drag to move", up: "Move earlier", down: "Move later", pinsH: "📌 Pinned (home, “For you” and top bar)", unpin: "Unpin", close: "Done", saved: "Saved right away and used in the Wiki, CC simulator, Peak and Team scanner." }
   };
   const ACC_HEX = { teal: "#63d4e2", orange: "#f6a53a", green: "#5fd88a", violet: "#ae94ff", pink: "#ff7eb6" };
   const nm = r => r[L()];
@@ -207,7 +207,7 @@
     crumbs = document.getElementById("crumbs"), bottom = document.getElementById("bottom"), loadEl = document.getElementById("load"),
     bar = document.getElementById("bar"), prefsEl = document.getElementById("prefs");
   const frames = {}, sub = {}, want = {}, ready = {};
-  let cur = null, curArea = null, langCache = null;
+  let cur = null, curArea = null, langCache = null, peakSearch = "";
 
   // CSS-Einschub in die Apps: eigene Seitenleiste und Menüknopf aus, Inhalt volle Breite (die Knöpfe bleiben im DOM, die Hülle klickt sie)
   const EMBED_CSS = `.app{grid-template-columns:minmax(0,1fr)!important}.app>.snav,#snav{display:none!important}#navShade,.navshade,#navBtn,.navbtn{display:none!important}
@@ -269,7 +269,7 @@
         }, true); } catch (e) {}
         if (want[id]) { const i = PAGES[id].indexOf(want[id]); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = want[id]; } else if (id === "wiki" && ART.test(want[id]) && frameHash(id, want[id])) sub[id] = want[id]; want[id] = null; }
         shownSub(id);
-        syncPro(id); syncLang(id);
+        syncPro(id); syncLang(id); watchPins(id);
         if (cur === id && !curArea) { loadEl.classList.remove("on"); setHash(); }
       }
     }, 150);
@@ -285,7 +285,8 @@
     curArea = null; areaEl.classList.remove("on");
     if (!frames[id]) {
       const f = document.createElement("iframe");
-      f.src = TABS[id] + (id === "peak" && /[?&]team=/.test(location.search) ? location.search : "");   // Team-Link aus Peak
+      f.src = TABS[id] + (id === "peak" && /[?&]team=/.test(location.search) ? location.search : id === "peak" && peakSearch ? peakSearch : "");   // Team-Link aus Peak (oder angepinntes Peak-Team)
+      if (id === "peak") peakSearch = "";
       f.title = APP[id]; f.id = "panel-" + id;
       f.addEventListener("load", () => hook(id));
       main.appendChild(f);
@@ -433,8 +434,11 @@
       h += `<div class="dd${a === act ? " cur" : ""}" data-a="${a}"><a class="tab" href="#${a}" aria-haspopup="true"${a === act ? ' aria-current="true"' : ""}>${A.ico} ${A[L()]}<i class="chev"></i></a>
         <div class="ddp${many ? " two" : ""}"><a class="ddh" href="#${a}"><b>${A[L()]}</b><span>${esc(A.d[L()])}</span></a><div class="ddc">${list}</div><button type="button" class="ddo orderOpen">↕ ${PX[L()].orderBtn}</button></div></div>`;
     });
-    const pins = prefs.pins.filter(id => ROUTE[id]);
-    if (pins.length) h += `<span class="bsep"></span>` + pins.map(id => `<a class="tab pin${id === id0 ? " cur" : ""}" href="#${id}">★ ${esc(nm(ROUTE[id]))}</a>`).join("");
+    const pins = pinList(), pa = p => `<a class="tab pin${p.h === id0 || p.h === curH() && p.k !== "ccteam" && p.k !== "peakteam" ? " cur" : ""}" href="#${esc(p.h)}" data-pinopen="${esc(p.id)}" title="${esc(pinSub(p))}">${pinIco(p)} ${esc(short(p.t, 20))}</a>`;
+    if (pins.length) {
+      h += `<span class="bsep"></span>` + pins.slice(0, 3).map(pa).join("");
+      if (pins.length > 3) h += `<div class="dd pinmore"><a class="tab pin" href="#wiki/home" aria-haspopup="true">📌 +${pins.length - 3}<i class="chev"></i></a><div class="ddp"><div class="ddc"><ul>${pins.slice(3).map(p => `<li>${pa(p).replace('class="tab pin', 'class="')}</li>`).join("")}</ul></div></div></div>`;
+    }
     h += `<span class="bfill"></span>
       <label class="bopt"><span aria-hidden="true">🌐</span><select id="langSel" class="langSel" aria-label="${t.lang}">${langOpts()}</select></label>
       <div class="bopt">${modeCtl("modeSel")}</div>`;
@@ -451,7 +455,7 @@
   // ---------- Fenster "Anpassen" ----------
   function openPrefs(part) {
     closeDrawer(); renderPrefs(); prefsEl.classList.add("on"); prefsEl.querySelector(".pclose").focus();
-    const h = part === "order" && document.getElementById("prefOrder"); if (h) prefsEl.scrollTop += h.getBoundingClientRect().top - 20;   // direkt zur Reihenfolge
+    const h = document.getElementById(part === "order" ? "prefOrder" : part === "pins" ? "prefPins" : "-"); if (h) prefsEl.scrollTop += h.getBoundingClientRect().top - 20;   // direkt zur Reihenfolge
   }
   function closePrefs() { prefsEl.classList.remove("on"); }
   function renderPrefs() {
@@ -474,15 +478,15 @@
     areaOrder().forEach(a => {
       h += `<fieldset data-sid="${a}"><legend>${grip}<span>${AREAS[a].ico} ${AREAS[a][L()]}</span>${mv("area", a, AREAS[a][L()])}</legend><div data-sort="pages" data-a="${a}">`;
       pagesOf(a).forEach(r => {
-        const on = !ownHide().includes(r[0]), pin = prefs.pins.includes(r[0]), n = de ? r[3] : r[4];
+        const on = !ownHide().includes(r[0]), pin = pinHas(r[0]), n = de ? r[3] : r[4];
         h += `<div class="pi" data-sid="${r[0]}">${grip}<label><input type="checkbox" data-id="${r[0]}"${on ? " checked" : ""}> ${esc(n)}</label><button type="button" class="star" data-pin="${r[0]}" aria-pressed="${pin}" title="${P.pin}" aria-label="${P.pin}: ${esc(n)}">${pin ? "★" : "☆"}</button>${mv("page", r[0], n)}</div>`;
       });
       h += `</div></fieldset>`;
     });
-    const pins = prefs.pins.filter(id => ROUTE[id]);
-    if (pins.length > 1) {
-      h += `<fieldset class="pins"><legend><span>★ ${P.pinsH}</span></legend><div data-sort="pins">`;
-      pins.forEach(id => { const n = nm(ROUTE[id]); h += `<div class="pi" data-sid="${id}">${grip}<label>${esc(n)}</label>${mv("pin", id, n)}</div>`; });
+    const pins = pinList();
+    if (pins.length) {
+      h += `<fieldset class="pins" id="prefPins"><legend><span>${P.pinsH}</span></legend><div data-sort="pins">`;
+      pins.forEach(p => { const n = p.t; h += `<div class="pi" data-sid="${esc(p.id)}">${grip}<label><span aria-hidden="true">${pinIco(p)}</span> ${esc(n)} <small>${esc(pinSub(p))}</small></label>${mv("pin", esc(p.id), n)}<button type="button" class="unpin" data-unpin="${esc(p.id)}" title="${P.unpin}" aria-label="${P.unpin}: ${esc(n)}">✕</button></div>`; });
       h += `</div></fieldset>`;
     }
     h += `</div><div class="pfoot"><button type="button" class="ibtn" data-act="reset">↺ ${P.reset}</button><button type="button" class="ibtn pdone">${P.close}</button></div></div>`;
@@ -494,8 +498,9 @@
       if (proOn()) { store(PREF_KEY, JSON.stringify(prefs)); setPro(false); } else savePrefs();
     }));
     prefsEl.querySelectorAll("[data-pin]").forEach(b => b.addEventListener("click", () => {
-      const id = b.dataset.pin; if (prefs.pins.includes(id)) prefs.pins = prefs.pins.filter(x => x !== id); else prefs.pins.push(id); savePrefs();
+      pinToggle(pagePin(b.dataset.pin));
     }));
+    prefsEl.querySelectorAll("[data-unpin]").forEach(b => b.addEventListener("click", () => pinRemove(b.dataset.unpin)));
     prefsEl.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
       const k = b.dataset.act;
       if (k === "all") { prefs.hide = []; prefs.view = "custom"; prefs.customSet = true; }
@@ -507,7 +512,7 @@
     }));
     prefsEl.querySelectorAll("[data-mv]").forEach(b => b.addEventListener("click", () => {
       const kind = b.dataset.mv, id = b.dataset.id, d = +b.dataset.d;
-      const list = kind === "area" ? areaOrder() : kind === "pin" ? prefs.pins.slice() : pagesOf(ROUTE[id].area).map(r => r[0]);
+      const list = kind === "area" ? areaOrder() : kind === "pin" ? pinList().map(p => p.id) : pagesOf(ROUTE[id].area).map(r => r[0]);
       const i = list.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= list.length) return;
       list.splice(i, 1); list.splice(j, 0, id); setOrder(kind, kind === "page" ? ROUTE[id].area : null, list);
       const again = prefsEl.querySelector(`[data-mv="${kind}"][data-id="${id}"][data-d="${d}"]`); if (again) again.focus();   // Tastatur: Fokus bleibt am Pfeil
@@ -518,7 +523,7 @@
   }
   function setOrder(kind, a, list) {
     if (kind === "area") prefs.order.areas = list;
-    else if (kind === "pin") prefs.pins = list;
+    else if (kind === "pin") return pinOrder(list);
     else prefs.order.pages[a] = list;
     savePrefs();
   }
@@ -575,6 +580,8 @@
       else h += `<span class="cur">${esc(nm(r))}</span>`;
     }
     if (h) h += `<button type="button" class="cpy" title="${ux().copy}" aria-label="${ux().copy}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>`;
+    if (h) { const pt = pinTarget(), on = pt && pinHas(pt.id), P = PN[L()];
+      if (pt) h += `<button type="button" class="pinb" aria-pressed="${!!on}" title="${esc(on ? P.unpinT(pt) : P.pinT(pt))}"><span aria-hidden="true">📌</span><span class="lg">${on ? P.pinned : P.pin}</span></button>`; }
     if (crumbs.__h !== h) { crumbs.__h = h; crumbs.innerHTML = h; }
     document.body.classList.toggle("sub", !!h);
     const r2 = currentRoute(), title = curArea ? AREAS[curArea][L()] : r2 && r2.id !== "wiki/home" ? nm(r2) : null;
@@ -667,8 +674,185 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, bad);
     else { try { const t = document.createElement("textarea"); t.value = u; document.body.appendChild(t); t.select(); const r = document.execCommand("copy"); t.remove(); r ? ok() : bad(); } catch (e) { bad(); } }
   }
-  crumbs.addEventListener("click", e => { if (e.target.closest(".cpy")) copyLink(); });
+  crumbs.addEventListener("click", e => { if (e.target.closest(".cpy")) copyLink(); if (e.target.closest(".pinb")) { const pt = pinTarget(); if (pt) pinToggle(pt, true); } });
   areaEl.addEventListener("click", e => { if (e.target.closest(".prefOpen")) openPrefs(); });
+
+  // ---------- Anpinnen (15.12.2026, Emre: „auf der Seite auch Sachen anpinnen können“) ----------
+  // Ein Speicher für alles Angepinnte: localStorage "hfh:pins" = [{id, h = Adresse, k = Art, t = Titel, img, d = Daten (Teams), at}].
+  // Arten: page (★ Seite), art (Wiki-Artikel: Spieler, Memory, Coach, Schule, Bond), video, pot (Karte in „Perfekte Potentials“),
+  // ccteam / peakteam (Team als Kopie, öffnet als Team-Tab im CC-Simulator bzw. per Team-Link im Peak-Simulator).
+  // Läuft über das Hub-Konto mit (Schlüssel beginnt mit hfh, hub/account.js vereinigt die Listen beim ersten Login).
+  // Angezeigt: Leiste oben, Startseite (Wiki), „Für dich“ und unter ⚙️ Anpassen (Reihenfolge, Lösen).
+  // In den Apps: jedes Element mit data-pin-h (+ data-pin-k, -t, -img) wird zum 📌-Knopf; die Hülle setzt die Knöpfe selbst ein (decorate).
+  const PIN_KEY = "hfh:pins", PIN_MAX = 60;
+  const PN = {
+    de: { pin: "Anpinnen", pinned: "Angepinnt", pinT: p => `„${p.t}“ anpinnen: steht dann oben auf der Startseite, bei „Für dich“ und in der Leiste`, unpinT: p => `„${p.t}“ lösen`,
+      added: t => `📌 Angepinnt: ${t}`, removed: t => `Gelöst: ${t}`, full: `Höchstens ${PIN_MAX} Pins – löse zuerst einen alten`, empty: "Das Team ist noch leer",
+      head: "Angepinnt", edit: "↕ Bearbeiten", done: "Fertig", up: "Nach vorne", down: "Nach hinten", rm: "Lösen", more: "Alle Pins verwalten",
+      k: { video: "Video", pot: "Perfekte Potentials", ccteam: "CC-Team", peakteam: "Peak-Team" }, teamOpen: "Angepinntes Team geöffnet" },
+    en: { pin: "Pin", pinned: "Pinned", pinT: p => `Pin “${p.t}”: it then shows at the top of the home page, in “For you” and in the top bar`, unpinT: p => `Unpin “${p.t}”`,
+      added: t => `📌 Pinned: ${t}`, removed: t => `Unpinned: ${t}`, full: `At most ${PIN_MAX} pins – unpin an old one first`, empty: "The team is still empty",
+      head: "Pinned", edit: "↕ Edit", done: "Done", up: "Move earlier", down: "Move later", rm: "Unpin", more: "Manage all pins",
+      k: { video: "Video", pot: "Perfect potentials", ccteam: "CC team", peakteam: "Peak team" }, teamOpen: "Pinned team opened" }
+  };
+  const short = (s, n) => { s = String(s || ""); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+  function fnv(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); }
+  function pinRaw() {
+    let a = null; try { a = JSON.parse(store(PIN_KEY) || "null"); } catch (e) { a = null; }
+    if (!Array.isArray(a)) {   // erster Start: bisherige ★-Seiten (hfh:ui.pins) übernehmen
+      a = (prefs.pins || []).filter(id => ROUTE[id]).map(id => ({ id, h: id, k: "page", t: "", at: Date.now() }));
+      if (a.length) { store(PIN_KEY, JSON.stringify(a)); prefs.pins = []; store(PREF_KEY, JSON.stringify(prefs)); }
+    }
+    return a.filter(p => p && typeof p.id === "string" && typeof p.h === "string" && (p.k !== "page" || ROUTE[p.h]));
+  }
+  function pinSave(a) { store(PIN_KEY, JSON.stringify(a.slice(0, PIN_MAX))); pinChanged(); }
+  // Seiten-Pins bekommen ihren Namen immer frisch (Sprache)
+  const pinList = () => pinRaw().map(p => p.k === "page" ? Object.assign({}, p, { t: nm(ROUTE[p.h]) }) : p);
+  const pinHas = id => pinRaw().some(p => p.id === id);
+  const pagePin = id => ({ id, h: id, k: "page", t: ROUTE[id] ? nm(ROUTE[id]) : id });
+  const ART_ICO = { player: "👤", memory: "🖼️", coach: "📋", school: "🏫", bond: "🔗", collection: "🔗" };
+  function pinIco(p) {
+    if (p.k === "page") return ico(p.h);
+    if (p.k === "art") return ART_ICO[(p.h.split("/")[1] || "").split("-")[0]] || "📄";
+    return { video: "🎬", pot: "🎯", ccteam: "🏐", peakteam: "🏔️" }[p.k] || "📌";
+  }
+  function pinSub(p) {
+    if (p.k === "page") { const r = ROUTE[p.h]; return r && AREAS[r.area] ? AREAS[r.area][L()] : ""; }
+    if (p.k === "art") { const r = ROUTE[ART_LIST[(p.h.split("/")[1] || "").split("-")[0]]]; return r ? nm(r) : ""; }
+    return PN[L()].k[p.k] || "";
+  }
+  function pinToggle(p, loud) {
+    const a = pinRaw(), i = a.findIndex(x => x.id === p.id), P = PN[L()];
+    if (i >= 0) { a.splice(i, 1); pinSave(a); if (loud) toast(P.removed(p.t)); return false; }
+    if (a.length >= PIN_MAX) { toast(P.full); return true; }
+    a.unshift(Object.assign({}, p, { at: Date.now() })); pinSave(a);   // neu = vorne
+    if (loud) toast(P.added(short(p.t, 40)));
+    return true;
+  }
+  function pinRemove(id) { pinSave(pinRaw().filter(p => p.id !== id)); }
+  function pinOrder(ids) { const a = pinRaw(); pinSave(ids.map(id => a.find(p => p.id === id)).filter(Boolean).concat(a.filter(p => !ids.includes(p.id)))); }
+  function pinMove(id, d) { const ids = pinRaw().map(p => p.id), i = ids.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= ids.length) return; ids.splice(i, 1); ids.splice(j, 0, id); pinOrder(ids); }
+  function pinChanged() { bar.__h = crumbs.__h = null; paint(); for (const k in frames) decorate(k); if (prefsEl.classList.contains("on")) renderPrefs(); }
+  const curH = () => cur && !curArea ? cur + "/" + (sub[cur] || "") : "";
+
+  // Was der 📌-Knopf oben gerade anpinnen würde: Wiki-Artikel, aktuelles CC-/Peak-Team oder die Seite
+  function ccApi() { try { const w = frames.cc.contentWindow; return w.HFH && w.HFH.ccApi ? w.HFH.ccApi() : null; } catch (e) { return null; } }
+  const teamFull = T => !!T && Object.values(T.slots || {}).filter(Boolean).length > 0;
+  function peakTeamNow() {
+    for (const k of ["peak.mine", "peak.lab.mine"]) { try { const v = JSON.parse(store(k) || "null"); if (v && teamFull(v.t)) return { name: v.n || "Peak", team: v.t }; } catch (e) {} }
+    return null;
+  }
+  function pinTarget() {
+    if (curArea || !cur) return null;
+    const s = sub[cur] || "", h = cur + "/" + s;
+    if (cur === "wiki" && ART.test(s)) { const t = artTitle(); return t ? { id: h, h, k: "art", t, img: artImg() } : null; }
+    if (h === "cc/lineup") { const A = ccApi(); if (A && teamFull(A.S.team)) { const team = A.S.team, j = JSON.stringify(team); return { id: "ccteam:" + fnv(j), h, k: "ccteam", t: (A.S.teamName || "Team") + " · CC", d: { name: A.S.teamName || "Team", team: JSON.parse(j) } }; } return ROUTE[h] ? pagePin(h) : null; }
+    if (h === "peak/lineup") { const P = peakTeamNow(); if (P) { const j = JSON.stringify(P.team); return { id: "peakteam:" + fnv(j), h, k: "peakteam", t: P.name.replace(/ \((Link|importiert)\)$/, "") + " · Peak", d: { name: P.name, team: JSON.parse(j) } }; } return ROUTE[h] ? pagePin(h) : null; }
+    return ROUTE[h] ? pagePin(h) : null;
+  }
+  function artImg() { try { const i = frames.wiki.contentDocument.querySelector(".wk-ib-img, img.pc-img"); return i ? new URL(i.src).pathname : ""; } catch (e) { return ""; } }
+
+  // Öffnen: Teams werden eingespielt, alles andere ist eine Adresse
+  function pinOpen(id) {
+    const p = pinRaw().find(x => x.id === id); if (!p) return;
+    if (p.k === "ccteam") return openCcTeam(p);
+    if (p.k === "peakteam") return openPeakTeam(p);
+    if (location.hash.slice(1) === p.h) route(p.h); else location.hash = p.h;
+  }
+  function openCcTeam(p) {
+    location.hash = "cc/lineup";
+    let n = 0;
+    const t = setInterval(() => {
+      const A = ready.cc && ccApi(); if (!A) { if (++n > 200) clearInterval(t); return; }
+      clearInterval(t);
+      try {
+        const j = JSON.stringify(p.d.team), S = A.S, name = String(p.d.name || "Team").slice(0, 40);
+        if (JSON.stringify(S.team) === j) return;
+        const i = S.teams.findIndex(x => x && JSON.stringify(x.team) === j);
+        if (i >= 0) A.switchTeam(i);
+        else {
+          const T = JSON.parse(j); A.migrateTeam(T); A.fixMems(T);
+          let k = S.teams.length;
+          if (k >= A.TEAM_MAX) { k = S.cur; S.teams[k] = { name, team: T }; } else S.teams.push({ name, team: T });
+          A.save();
+          if (k === S.cur) { S.team = T; S.teamName = name; A.save(); A.renderAll(); } else A.switchTeam(k);
+        }
+        A.toast(PN[L()].teamOpen, name);
+      } catch (e) {}
+    }, 150);
+  }
+  // Peak liest Teams über den Team-Link "?team=j<base64url(JSON)>" (teamFromLink in peak/index.html)
+  function openPeakTeam(p) {
+    const u = new TextEncoder().encode(JSON.stringify({ name: p.d.name, side: "mine", team: p.d.team }));
+    let b = ""; u.forEach(x => { b += String.fromCharCode(x); });
+    const code = "j" + btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    if (frames.peak) { want.peak = "lineup"; ready.peak = false; frames.peak.src = TABS.peak + "?team=" + code; }
+    else peakSearch = "?team=" + code;
+    if (location.hash.slice(1) === "peak/lineup") route("peak/lineup"); else location.hash = "peak/lineup";
+  }
+
+  // ---------- 📌 in den Apps: Knöpfe am Inhalt + Liste „Angepinnt“ (Startseite, Für dich) ----------
+  const attrs = p => `data-pin-h="${esc(p.h)}" data-pin-k="${esc(p.k)}" data-pin-t="${esc(p.t)}"${p.img ? ` data-pin-img="${esc(p.img)}"` : ""}`;
+  const pinBtn = (p, cls) => { const on = pinHas(p.id), P = PN[L()]; return `<button type="button" class="hubpin${cls ? " " + cls : ""}" ${attrs(p)} aria-pressed="${on}" title="${esc(on ? P.unpinT(p) : P.pinT(p))}" aria-label="${esc(on ? P.unpinT(p) : P.pinT(p))}">📌</button>`; };
+  const fromEl = b => { const h = b.dataset.pinH, k = b.dataset.pinK || "page"; return { id: h, h, k, t: b.dataset.pinT || h, img: b.dataset.pinImg || "" }; };
+  let pinEdit = false;
+  function panelHtml() {
+    const pins = pinList(), P = PN[L()]; if (!pins.length) return "";
+    const it = (p, i) => `<div class="hp-it" data-pid="${esc(p.id)}"><button type="button" class="hp-go" data-pinopen="${esc(p.id)}" title="${esc(p.t)}">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : `<i aria-hidden="true">${pinIco(p)}</i>`}<span><b>${esc(short(p.t, 48))}</b><small>${esc(pinSub(p))}</small></span></button>${pinEdit ? `<span class="hp-ed"><button type="button" data-pinmv="-1" data-pid="${esc(p.id)}" title="${P.up}" aria-label="${P.up}"${i ? "" : " disabled"}>▲</button><button type="button" data-pinmv="1" data-pid="${esc(p.id)}" title="${P.down}" aria-label="${P.down}"${i < pins.length - 1 ? "" : " disabled"}>▼</button><button type="button" data-pinrm="${esc(p.id)}" title="${P.rm}" aria-label="${P.rm}: ${esc(p.t)}">✕</button></span>` : ""}</div>`;
+    return `<div class="hp-head"><h2>📌 ${P.head} <small>${pins.length}</small></h2><span class="hp-tools"><button type="button" data-pinedit>${pinEdit ? P.done : P.edit}</button>${pinEdit ? `<button type="button" data-pinprefs>⚙️ ${P.more}</button>` : ""}</span></div><div class="hp-grid${pinEdit ? " ed" : ""}">${pins.map(it).join("")}</div>`;
+  }
+  function putPanel(d, after, cls) {
+    const html = panelHtml(); let el = d.querySelector(".hub-pinned");
+    if (!html) { if (el) el.remove(); return; }
+    if (!el) { el = d.createElement("section"); el.className = "hub-pinned " + cls; el.setAttribute("aria-label", PN[L()].head); }
+    if (el.previousElementSibling !== after) after.after(el);
+    if (el.__h !== html) { el.__h = html; el.innerHTML = html; }
+  }
+  function decorate(id) {
+    let d; try { d = frames[id] && frames[id].contentDocument; } catch (e) { return; }
+    if (!d || !d.body) return;
+    if (!d.__hubPin) { d.__hubPin = 1; d.addEventListener("click", pinClick, true); }
+    if (id === "wiki") {
+      const s = sub.wiki || "", h1 = ART.test(s) && d.querySelector("h1.wk-h1");
+      if (h1 && !h1.querySelector(".hubpin")) { const t = artTitle() || h1.textContent.trim(); h1.insertAdjacentHTML("beforeend", pinBtn({ id: "wiki/" + s, h: "wiki/" + s, k: "art", t, img: artImg() }, "big")); }
+      d.querySelectorAll("button[data-vplay]").forEach(b => {
+        if (b.parentNode.classList.contains("hp-vwrap")) return;
+        const v = b.dataset.vplay, spans = b.querySelectorAll(":scope > span"), t = (spans[1] && spans[1].textContent.trim()) || v;
+        const w = d.createElement("div"); w.className = "hp-vwrap"; b.replaceWith(w); w.appendChild(b);
+        w.insertAdjacentHTML("beforeend", pinBtn({ id: "video/" + v, h: "video/" + v, k: "video", t, img: "/wiki/vid/" + v + ".jpg" }, "ov"));
+      });
+      const hero = d.querySelector("#tab-wiki .wk-hero"); if (hero) putPanel(d, hero, "wk-panel");
+    }
+    if (id === "pot") d.querySelectorAll("article.card[data-id]").forEach(a => {
+      if (a.querySelector(":scope > .hubpin")) return;
+      const nmEl = a.querySelector(".nm b"), im = a.querySelector(".hd img"), cid = a.dataset.id;
+      a.insertAdjacentHTML("afterbegin", pinBtn({ id: "pot/perfect/" + cid, h: "pot/perfect/" + cid, k: "pot", t: nmEl ? nmEl.textContent.trim() : cid, img: im ? new URL(im.src).pathname : "" }, "ov"));
+    });
+    if (id === "me") { const hero = d.querySelector("#pg-for-you > header.hero"); if (hero) putPanel(d, hero, "box"); }
+    // Zustand aller Knöpfe auffrischen (nach Lösen woanders)
+    const P = PN[L()], have = new Set(pinRaw().map(p => p.id));
+    d.querySelectorAll(".hubpin[data-pin-h]").forEach(b => { const p = fromEl(b), on = have.has(p.id); if (b.getAttribute("aria-pressed") !== String(on)) { b.setAttribute("aria-pressed", on); b.title = on ? P.unpinT(p) : P.pinT(p); b.setAttribute("aria-label", b.title); } });
+  }
+  function pinClick(e) {
+    const t = e.target.closest && e.target.closest("[data-pin-h], [data-pinopen], [data-pinmv], [data-pinrm], [data-pinedit], [data-pinprefs]"); if (!t) return;
+    e.preventDefault(); e.stopPropagation();
+    if (t.dataset.pinH) { pinToggle(fromEl(t), true); return; }
+    if (t.dataset.pinopen) return pinOpen(t.dataset.pinopen);
+    if (t.dataset.pinmv) return pinMove(t.dataset.pid, +t.dataset.pinmv);
+    if (t.dataset.pinrm) return pinRemove(t.dataset.pinrm);
+    if (t.hasAttribute("data-pinedit")) { pinEdit = !pinEdit; for (const k in frames) decorate(k); return; }
+    if (t.hasAttribute("data-pinprefs")) openPrefs("pins");
+  }
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("#bar [data-pinopen]"); if (!a) return; e.preventDefault(); pinOpen(a.dataset.pinopen); });
+  // Inhalte der Apps ändern sich ohne Adresswechsel (Videofilter, Artikel, Startseite): beobachten und Knöpfe nachsetzen
+  function watchPins(id) {
+    try {
+      const d = frames[id].contentDocument; if (!d || !d.body || d.__hubPinMo) return;
+      let q = 0; d.__hubPinMo = new MutationObserver(() => { if (q) return; q = 1; requestAnimationFrame(() => { q = 0; decorate(id); }); });
+      d.__hubPinMo.observe(d.body, { childList: true, subtree: true });
+      decorate(id);
+    } catch (e) {}
+  }
 
   // ---------- Sprache und Profi-Ansicht an die Apps weitergeben ----------
   function setLang(l) {
@@ -739,9 +923,9 @@
   function reloadFrames() { for (const id in frames) reloadFrame(id); }
   window.HFHShell = { reloadFrames };
   addEventListener("hfh:acct-applied", e => {
-    prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint();
+    prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();
   });
   setInterval(() => { if (cur && !curArea) syncSub(cur); paint(); }, 1000);   // Sprachwahl/Artikelwechsel in der App mitbekommen
-  addEventListener("storage", e => { if (e.key === PREF_KEY) { prefs = loadPrefs(); applyPrefs(); } if (e.key === "hfh:lang" || e.key === "hfhtools:lang" || e.key === "hfh:pro") { side.__h = bar.__h = null; paint(); } });
+  addEventListener("storage", e => { if (e.key === PREF_KEY) { prefs = loadPrefs(); applyPrefs(); } if (e.key === PIN_KEY) pinChanged(); if (e.key === "hfh:lang" || e.key === "hfhtools:lang" || e.key === "hfh:pro") { side.__h = bar.__h = null; paint(); } });
 })();

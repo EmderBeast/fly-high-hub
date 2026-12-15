@@ -28,6 +28,8 @@
     "hfh:own": (a, b) => (a && b && Array.isArray(a.chars) && Array.isArray(b.chars)) ? Object.assign({}, a, { t: Math.max(+a.t || 0, +b.t || 0, Date.now()), chars: [...new Set(a.chars.concat(b.chars))].sort((x, y) => x - y) }) : undefined,
     "hfhtools:codes-done": (a, b) => (a && b && typeof a === "object" && typeof b === "object") ? Object.assign({}, b, a) : undefined,
     "hfhtools:teams": (a, b) => (a && b && Array.isArray(a.list) && Array.isArray(b.list)) ? Object.assign({}, a, { list: uniq(a.list.concat(b.list)) }) : undefined,
+    // Angepinntes (15.12.2026): Reihenfolge vom Konto, Pins nur auf dem Gerät hinten dran
+    "hfh:pins": (a, b) => (Array.isArray(a) && Array.isArray(b)) ? a.concat(b.filter(x => x && !a.some(y => y && y.id === x.id))).slice(0, 60) : undefined,
     "hfh-pullplan-v1": (a, b) => (a && b && a.want && b.want && typeof a.want === "object") ? Object.assign({}, a, { want: Object.assign({}, b.want, a.want) }) : undefined
   };
 

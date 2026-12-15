@@ -49,3 +49,39 @@ html[data-hub-app="wiki"] .wk-hero .wk-hero-b .btn:not(.ghost) { border-image: n
   transition: transform .15s ease-out, filter .15s ease-out; }
 html[data-hub-app="wiki"] .wk-hero .wk-hero-b .btn:not(.ghost):hover { transform: translateY(-1px); filter: brightness(1.06); }
 @media (prefers-reduced-motion: reduce) { html[data-hub-app="wiki"] .wk-hero .wk-hero-b .btn:hover { transform: none !important; } }
+
+/* ---------- Anpinnen (15.12.2026): 📌-Knöpfe am Inhalt und Liste „Angepinnt“ (die Hülle setzt beides in Wiki, Perfekte Potentials und Für dich ein) ---------- */
+html[data-hub] .hubpin { appearance:none; display:inline-grid; place-items:center; width:30px; height:30px; padding:0; border:1px solid rgba(255,255,255,.18); border-radius:50%;
+  background:rgba(7,20,28,.72); color:#fff; font-size:14px; line-height:1; cursor:pointer; vertical-align:middle; font-style:normal; transition:transform .12s, background .12s; }
+html[data-hub] .hubpin:not([aria-pressed="true"]) { filter:grayscale(1); opacity:.8; }
+html[data-hub] .hubpin:hover { transform:scale(1.08); opacity:1; filter:none; }
+html[data-hub] .hubpin[aria-pressed="true"] { background:var(--accent, #63d4e2); border-color:var(--accent, #63d4e2); }
+html[data-hub] .hubpin.big { width:36px; height:36px; font-size:17px; margin-left:12px; position:relative; top:-3px; }
+html[data-hub] .hubpin.ov { position:absolute; top:8px; right:8px; z-index:2; }
+html[data-hub] .hp-vwrap { position:relative; }
+html[data-hub] .hp-vwrap > .hubpin.ov:not([aria-pressed="true"]) { opacity:0; }
+html[data-hub] .hp-vwrap:hover > .hubpin.ov, html[data-hub] .hp-vwrap:focus-within > .hubpin.ov { opacity:.9; }
+@media (hover:none) { html[data-hub] .hp-vwrap > .hubpin.ov { opacity:.85 !important; } }
+html[data-hub] article.card[data-id] { position:relative; }
+html[data-hub] article.card[data-id] > .hubpin.ov { top:auto; bottom:8px; right:10px; width:26px; height:26px; font-size:12px; }
+html[data-hub] .hub-pinned { margin:16px 0; }
+html[data-hub] .hub-pinned .hp-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+html[data-hub] .hub-pinned h2 { margin:0; flex:1; font-size:1.15em; }
+html[data-hub] .hub-pinned h2 small { font-size:.7em; opacity:.6; font-weight:600; margin-left:4px; font-style:normal; }
+html[data-hub] .hub-pinned .hp-tools { display:flex; gap:6px; }
+html[data-hub] .hub-pinned .hp-tools button { appearance:none; border:1px solid rgba(255,255,255,.18); background:transparent; color:inherit; border-radius:8px; padding:4px 10px; font:inherit; font-size:12.5px; cursor:pointer; }
+html[data-hub] .hub-pinned .hp-tools button:hover { border-color:var(--accent, #63d4e2); color:var(--accent, #63d4e2); }
+html[data-hub] .hub-pinned .hp-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:8px; }
+html[data-hub] .hub-pinned .hp-it { display:flex; align-items:stretch; min-width:0; border:1px solid rgba(255,255,255,.12); border-radius:10px; background:rgba(255,255,255,.04); }
+html[data-hub] .hub-pinned .hp-it:hover { border-color:var(--accent, #63d4e2); }
+html[data-hub] .hub-pinned .hp-go { appearance:none; flex:1; min-width:0; display:flex; align-items:center; gap:10px; padding:7px 10px; border:0; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+html[data-hub] .hub-pinned .hp-go img { width:44px; height:44px; object-fit:cover; border-radius:8px; flex:none; background:rgba(0,0,0,.25); }
+html[data-hub] .hub-pinned .hp-go i { width:44px; height:44px; flex:none; display:grid; place-items:center; font-size:22px; font-style:normal; border-radius:8px; background:rgba(255,255,255,.06); }
+html[data-hub] .hub-pinned .hp-go span { min-width:0; display:flex; flex-direction:column; }
+html[data-hub] .hub-pinned .hp-go b { font-size:13.5px; line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html[data-hub] .hub-pinned .hp-go small { font-size:11.5px; opacity:.65; }
+html[data-hub] .hub-pinned .hp-ed { display:flex; align-items:center; padding-right:4px; }
+html[data-hub] .hub-pinned .hp-ed button { appearance:none; border:0; background:transparent; color:inherit; opacity:.7; cursor:pointer; padding:6px 5px; font-size:11px; border-radius:6px; }
+html[data-hub] .hub-pinned .hp-ed button:hover { opacity:1; background:rgba(255,255,255,.08); }
+html[data-hub] .hub-pinned .hp-ed button[disabled] { visibility:hidden; }
+html[data-hub] .hub-pinned .hp-ed [data-pinrm]:hover { color:#ff7b7b; }
