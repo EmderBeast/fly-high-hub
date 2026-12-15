@@ -7,7 +7,7 @@
 <title>Team Scanner – Fly High Hub</title>
 <meta name="description" content="Team Scanner for Haikyu!! Fly High: upload a lineup screenshot, the cards are recognised and checked in the CC simulator with improvement tips. Plus: save your own cards.">
 <link rel="canonical" href="https://fly-high-hub.pages.dev/scan/">
-<link rel="stylesheet" href="scan.css?v=4">
+<link rel="stylesheet" href="scan.css?v=5">
 </head>
 <body>
 <div class="app">
@@ -15,6 +15,7 @@
     <div class="brand"><b data-t="brand">Team-Scanner</b><small data-t="brandSub">Foto rein, Team raus</small></div>
     <button type="button" data-tab="team" aria-current="page"><span class="ic" aria-hidden="true">📷</span><span data-t="navTeam">Team scannen</span></button>
     <button type="button" data-tab="account"><span class="ic" aria-hidden="true">🗂️</span><span data-t="navAcc">Meine Karten</span></button>
+    <button type="button" data-tab="pots"><span class="ic" aria-hidden="true">💠</span><span data-t="navPots">Meine Potentials</span></button>
     <button type="button" data-tab="app"><span class="ic" aria-hidden="true">📱</span><span data-t="navApp">App: Konto aus dem Spiel</span></button>
     <div class="nav-note" data-t="privacy">Alles passiert in deinem Browser. Dein Bild wird nicht hochgeladen.</div>
   </nav>
@@ -137,6 +138,16 @@
       </section>
     </section>
 
+    <!-- ======================= Meine Potentials (15.12.2026) ======================= -->
+    <section id="pg-pots" class="page" hidden>
+      <header class="hero">
+        <h1 data-t="potsH1">Meine Potentials</h1>
+        <p data-t="potsLead">Alle Potentials aus deinem Konto, jede Seltenheit: Set, Platz, Stufe, Hauptwert, jeder Nebenwert mit Art (% oder fest) und Rolls, und an welchem Spieler es steckt.</p>
+      </header>
+      <p class="small muted"><span id="potsNote"></span> <label class="lnk" style="cursor:pointer"><input type="file" id="potsFile" accept=".json,application/json" hidden><span data-t="potsFile">Mitschnitt-Datei laden</span></label></p>
+      <div id="potsBox"></div>
+    </section>
+
     <!-- ======================= App "Fly High Hub" (Download, 13.12.2026) ======================= -->
     <section id="pg-app" class="page" hidden>
       <header class="hero">
@@ -196,6 +207,7 @@
 </div>
 <script src="engine.js?v=2"></script>
 <script src="ocr.js?v=1"></script>
-<script src="app.js?v=4"></script>
+<script src="pots.js?v=1"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
