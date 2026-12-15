@@ -65,5 +65,5 @@ if (out.banners) out.banners.sort((a, b) => (a.sortKey || a.key.slice(7) + "-00"
 HUBNEWS.slice().reverse().forEach(([d, de, en], i) => add("hub-updates", { key: `news-${d}-${i}`, embeds: [{ title: `${LB} · New on the Hub (${day(d)})`, color: 0x22c55e,
   description: `• ${en || de}\n\n🔗 ${SITE}`, footer: { text: "Fly High Hub · look back" } }], match: en || de }));
 
-fs.writeFileSync(path.join(HUB, "discord/backfill.json"), JSON.stringify({ made: today, channels: out }, null, 1));
+fs.writeFileSync(path.join(HUB, "discord/backfill.json"), JSON.stringify(require("./ref.cjs").tag({ made: today, channels: out }, "discord"), null, 1));
 console.log(Object.entries(out).map(([k, v]) => `${k}: ${v.length}`).join(" · "));
