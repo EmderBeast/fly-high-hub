@@ -73,7 +73,10 @@
     const pick = list => {
       const rows = list.filter(t => t.g === want).map(t => Object.assign({}, t, { miss: t.s.filter(id => id && !has(id)), missB: [...new Set(t.e.filter(id => id && !t.s.includes(id) && !has(id)))] }));
       const ok = rows.filter(r => !r.miss.length).sort((a, b) => b.sc - a.sc);
-      return { best: ok[0] || null, close: ok[0] ? null : rows.sort((a, b) => a.miss.length - b.miss.length || b.sc - a.sc)[0] || null, top: rows.slice().sort((a, b) => b.sc - a.sc)[0] || null };
+      const best = ok[0] || null, base = best ? best.sc : 0, gain = new Map();
+      // Emre 15.12.: Vorschläge immer für CC UND Peak -> auch hier die eine Karte, die dein bestes Peak-Team am meisten hebt
+      rows.forEach(r => { if (r.miss.length !== 1) return; const id = r.miss[0], g = gain.get(id); if (r.sc > base + MIN_GAIN && (!g || r.sc > g.r.sc)) gain.set(id, { id, r, d: r.sc - base }); });
+      return { best, base, gains: [...gain.values()].sort((a, b) => b.d - a.d), close: best ? null : rows.sort((a, b) => a.miss.length - b.miss.length || b.sc - a.sc)[0] || null, top: rows.slice().sort((a, b) => b.sc - a.sc)[0] || null };
     };
     return { def: pick(D.peak.def || []), atk: pick(D.peak.atk || []) };
   }
@@ -133,7 +136,7 @@
       h += `<div class="box"><p>${T('Mit deinen Karten geht noch keins der gemessenen Bestteams ganz auf. Am nächsten dran:', 'None of the measured best teams is complete with your cards yet. Closest:')}</p>${cp.close.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="warn small">${T('fehlt', 'missing')}: ${r.miss.map(name).join(', ')}</span><span class="sp"></span><button type="button" class="btn sm" data-cc="close${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O)}</div>`).join('')}</div>`;
     }
     // Karte mit dem größten Gewinn
-    h += `<h2>💎 ${T('Diese Karte bringt dir am meisten', 'This card helps you most')}</h2>`;
+    h += `<h2>💎 ${T('Diese Karte bringt dir am meisten: Club Contest', 'This card helps you most: Club Contest')}</h2>`;
     if (cp.gains.length) {
       const g0 = cp.gains[0];
       h += `<div class="box hi"><div class="li r-${esc(card(g0.id)[1])}" style="border:0;padding:0;background:none"><span class="hd"><img src="${head(g0.id)}" alt=""></span><span class="t"><b>${esc(name(g0.id))}</b><small>${esc(card(g0.id)[1])} · ${esc(card(g0.id)[2])} · ${esc(card(g0.id)[3])}</small></span><span class="v">+${pc(g0.d)}<small>${pc(cp.base)} → ${pc(g0.r.v)}</small></span></div>
@@ -144,6 +147,7 @@
     // Peak
     h += `<h2>⛰️ ${T('Dein bestes Peak-Team', 'Your best Peak team')}</h2><div class="stat" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">${['def', 'atk'].map(k => peakBox(k, pk[k], O)).join('')}</div>
       <p class="small muted">${T('Aus der Peak-Meta des Simulators: Abwehr = wie oft das Team gegen die Angriffs-Teams hält, Angriff = Siegquote gegen die Abwehr-Teams derselben Region.', 'From the simulator’s Peak meta: defense = how often the team holds against the attack teams, attack = win rate against the defenses of the same region.')} <a href="#" data-go="#peak/meta">${T('Zur Peak-Meta', 'Open Peak meta')}</a></p>`;
+    h += `<h2>💎 ${T('Diese Karte bringt dir am meisten: Peak', 'This card helps you most: Peak')}</h2><div class="stat" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">${['def', 'atk'].map(k => peakGainBox(k, pk[k], O)).join('')}</div>`;
     h += `<p class="small muted" style="margin-top:22px">${T('Stand', 'Data')}: CC ${esc(D.cc.date || '')} (Sim ${esc(D.cc.ver || '')}) · Peak ${esc(D.peak.date || '')}.</p>`;
     el.innerHTML = h;
     el._plan = cp;
@@ -151,6 +155,16 @@
   function gainRow(g, base) {
     const c = card(g.id);
     return `<div class="li r-${esc(c[1])}"><span class="hd"><img src="${head(g.id)}" alt="" loading="lazy"></span><span class="t"><b>${esc(c[0])}</b><small>${esc(c[1])} · ${esc(c[2])} · ${T('Bestteam von', 'best team of')} ${esc(name(g.r.id))}${bannerHint(g.id, true)}</small></span><span class="v">+${pc(g.d)}<small>${pc(base)} → ${pc(g.r.v)}</small></span></div>`;
+  }
+  function peakGainBox(k, p, O) {
+    const lab = k === 'def' ? T('Abwehr (Defense)', 'Defense') : T('Angriff (Attack)', 'Attack');
+    const g0 = p.gains[0];
+    if (!g0) return `<div class="box" style="padding:12px"><b>${lab}</b><p class="small muted">${p.best ? T('Keine einzelne Karte hebt dein bestes Team um mehr als 1 Punkt – du hast hier schon ein Top-Team.', 'No single card lifts your best team by more than 1 point – you already have a top team here.') : T('Keine einzelne Karte macht ein Meta-Team komplett. Schau oben, was dir am nächsten fehlt.', 'No single card completes a meta team. See above what you are closest to.')}</p></div>`;
+    const c = card(g0.id), val = k === 'def' ? T('hält', 'holds') : T('gewinnt', 'wins');
+    return `<div class="box hi" style="padding:12px"><div class="row"><b>${lab}</b><span class="sp"></span><span class="good"><b>${p.best ? '+' + pc(g0.d) : T('erstes Team', 'first team')}</b></span></div>
+      <div class="li r-${esc(c[1])}" style="border:0;padding:6px 0;background:none"><span class="hd"><img src="${head(g0.id)}" alt="" loading="lazy"></span><span class="t"><b>${esc(c[0])}</b><small>${esc(c[1])} · ${esc(c[2])} · ${esc(c[3])}</small></span><span class="v">${p.best ? pc(p.base) + ' → ' : ''}${pc(g0.r.sc)}<small>${val}</small></span></div>
+      <p class="small">${T(`Damit kannst du dieses Meta-Team stellen${g0.r.spec ? ' (Specialty ' + esc(g0.r.spec) + ')' : ''}.`, `With it you can field this meta team${g0.r.spec ? ' (specialty ' + esc(g0.r.spec) + ')' : ''}.`)} ${bannerHint(g0.id)}</p>${teamHtml(g0.r.s, g0.r.e, g0.r.li, new Set([...O, g0.id]))}
+      ${p.gains.length > 1 ? `<p class="small muted">${T('Danach', 'Next')}: ${p.gains.slice(1, 4).map(g => `${esc(name(g.id))} ${p.best ? '+' + pc(g.d) : pc(g.r.sc)}`).join(' · ')}</p>` : ''}</div>`;
   }
   function peakBox(k, p, O) {
     const t = p.best || p.close; if (!t) return `<div class="box"><b>${k === 'def' ? T('Abwehr', 'Defense') : T('Angriff', 'Attack')}</b><p class="muted small">${T('Keine Daten', 'No data')}</p></div>`;
@@ -209,10 +223,12 @@
   function renderBanners() {
     const el = $('#pg-banners'), { O, n } = owned(), reg = P.reg === 'jp' ? 'jp' : 'gl';
     const cp = n ? ccPlan(reg, O) : null, gmap = new Map(cp ? cp.gains.map(g => [g.id, g]) : []);
+    const pk = n ? peakPlan(reg, O) : null, pmap = { def: new Map(pk ? pk.def.gains.map(g => [g.id, g]) : []), atk: new Map(pk ? pk.atk.gains.map(g => [g.id, g]) : []) };
+    const peakTxt = id => ['def', 'atk'].filter(k => pmap[k].has(id)).map(k => `${k === 'def' ? T('Peak-Abwehr', 'Peak defense') : T('Peak-Angriff', 'Peak attack')} +${pc(pmap[k].get(id).d)}`).join(' · ');
     const res = ls.get('hfh:konto:res', null), r = res && res.res;
     const now = new Date().toISOString().slice(0, 16);
     const list = (D.rel[reg] || []).filter(b => b[1] >= now).sort((a, b) => a[0] < b[0] ? -1 : 1).slice(0, 12);
-    let h = `<header class="hero"><h1>${T('Banner-Wert', 'Banner worth')}</h1><p>${T('Laufende und kommende Banner: Lohnt sich die Karte für <b>dein</b> Konto? Die Zahl ist, um wie viel dein bestes Club-Contest-Team mit ihr stärker wird (eigenes Bestteam der Karte, mit deinen übrigen Karten).', 'Current and upcoming banners: is the card worth it for <b>your</b> account? The number is how much stronger your best Club Contest team gets with it (the card’s own best team, with the rest of your cards).')}</p></header>
+    let h = `<header class="hero"><h1>${T('Banner-Wert', 'Banner worth')}</h1><p>${T('Laufende und kommende Banner: Lohnt sich die Karte für <b>dein</b> Konto? Die Zahl ist, um wie viel dein bestes Club-Contest-Team mit ihr stärker wird (eigenes Bestteam der Karte, mit deinen übrigen Karten); darunter steht, ob sie dein Peak-Team (Abwehr/Angriff) stärker macht.', 'Current and upcoming banners: is the card worth it for <b>your</b> account? The number is how much stronger your best Club Contest team gets with it (the card’s own best team, with the rest of your cards); below it, whether it makes your Peak team (defense/attack) stronger.')}</p></header>
       <div class="row">${regSeg()}<span class="sp"></span><button type="button" class="btn sm" data-go="#wiki/diamond-calculator">💎 ${T('Diamanten-Rechner & Pull-Planer', 'Diamond calculator & pull planner')}</button></div>`;
     if (r) h += `<div class="stat">${r.diamonds != null ? `<div><span>${T('Diamanten', 'Diamonds')}</span><b>${(+r.diamonds).toLocaleString(de ? 'de-DE' : 'en-US')}</b></div>` : ''}${r.spTickets != null ? `<div><span>${T('SP-Tickets', 'SP tickets')}</span><b>${r.spTickets}</b></div>` : ''}${r.pity != null ? `<div><span>SP pity</span><b>${r.pity} / 140</b></div>` : ''}<div><span>${T('Stand', 'As of')}</span><b style="font-size:15px">${new Date(+res.t).toLocaleDateString(de ? 'de-DE' : 'en-GB')}</b></div></div>`;
     else h += `<p class="small muted">${T('Tipp: Mit der App oder dem HFH Client stehen hier auch deine Diamanten, SP-Tickets und deine Pity.', 'Tip: with the app or the HFH Client your diamonds, SP tickets and pity show up here too.')}</p>`;
@@ -227,11 +243,11 @@
         let v = '';
         if (!n) v = tl ? `<span class="muted">${T('Rang', 'tier')} ${esc(tl[1])}</span>` : '';
         else if (has) v = `<span class="muted">${T('hast du', 'owned')}</span>`;
-        else if (g) v = `+${pc(g.d)}<small>${T('fürs beste Team', 'for your best team')}</small>`;
+        else if (g) v = `CC +${pc(g.d)}<small>${T('fürs beste CC-Team', 'for your best CC team')}</small>`;
         else if (tj) v = `<span class="muted small">${T('in Global noch nicht gemessen', 'not measured in Global yet')}<small>${T('Rang aus JP', 'tier from JP')}</small></span>`;
         else if (tl) v = `<span class="muted">±0<small>${T('unter 1 % für dich', 'under 1% for you')}</small></span>`;
         else v = `<span class="muted small">${T('noch nicht gemessen', 'not measured yet')}</span>`;
-        h += `<div class="li r-${esc(c[1])}"><span class="hd"><img src="${head(id)}" alt="" loading="lazy"></span><span class="t"><b>${tl ? `<span class="tier t-${esc(tl[1])}" title="${tj ? 'JP' : ''}">${esc(tl[1])}${tj ? ' JP' : ''}</span>` : ''}${esc(c[0])}</b><small>${esc(c[1])} · ${esc(c[2])} · ${esc(c[3])}${g ? ' · ' + T('Bestteam von', 'best team of') + ' ' + esc(name(g.r.id)) : ''}</small></span><span class="v">${v}</span></div>`;
+        h += `<div class="li r-${esc(c[1])}"><span class="hd"><img src="${head(id)}" alt="" loading="lazy"></span><span class="t"><b>${tl ? `<span class="tier t-${esc(tl[1])}" title="${tj ? 'JP' : ''}">${esc(tl[1])}${tj ? ' JP' : ''}</span>` : ''}${esc(c[0])}</b><small>${esc(c[1])} · ${esc(c[2])} · ${esc(c[3])}${g ? ' · ' + T('Bestteam von', 'best team of') + ' ' + esc(name(g.r.id)) : ''}${n && !has && peakTxt(id) ? ' · <span class="good">' + peakTxt(id) + '</span>' : ''}</small></span><span class="v">${v}</span></div>`;
       });
       h += `</div></div>`;
     });
