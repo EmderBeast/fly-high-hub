@@ -1,1 +1,552 @@
-{"term": 6, "captured": "2026-12-10T22:49:21.697000Z", "records": [{"day": 0, "team1": {"school": 5, "stage": 141503, "buff": 207, "support": 9971, "score": 4, "players": [{"card": 1603, "mood_id": 14, "mood_val": 10}, {"card": 1608, "mood_id": 16, "mood_val": 240}, {"card": 1605, "mood_id": 14, "mood_val": 40}, {"card": 1601, "mood_id": 17, "mood_val": 160}, {"card": 1604, "mood_id": 14, "mood_val": 0}, {"card": 1612, "mood_id": 12, "mood_val": 190}, {"card": 1614, "mood_id": 13, "mood_val": 170}, {"card": -50000, "mood_id": 0, "mood_val": 0}]}, "team2": {"school": 4, "stage": 141405, "buff": 210, "support": 908, "score": 5, "players": [{"card": 1501, "mood_id": 10, "mood_val": 20}, {"card": 1527, "mood_id": 15, "mood_val": 20}, {"card": 1506, "mood_id": 14, "mood_val": 20}, {"card": 1507, "mood_id": 16, "mood_val": 160}, {"card": 1503, "mood_id": 13, "mood_val": 150}, {"card": 1512, "mood_id": 11, "mood_val": 20}, {"card": 1513, "mood_id": 7, "mood_val": 20}]}}, {"day": 1, "team1": {"school": 6, "stage": 141605, "buff": 136, "support": 8849, "score": 5, "players": [{"card": 1704, "mood_id": 17, "mood_val": 190}, {"card": 1702, "mood_id": 13, "mood_val": 210}, {"card": 1707, "mood_id": 14, "mood_val": 40}, {"card": 1703, "mood_id": 12, "mood_val": 230}, {"card": 1712, "mood_id": 6, "mood_val": 20}, {"card": 1705, "mood_id": 14, "mood_val": 0}, {"card": 1711, "mood_id": 15, "mood_val": 30}]}, "team2": {"school": 3, "stage": 141303, "buff": 105, "support": 1768, "score": 4, "players": [{"card": 1305, "mood_id": 14, "mood_val": 0}, {"card": 1304, "mood_id": 10, "mood_val": 30}, {"card": 1311, "mood_id": 14, "mood_val": 20}, {"card": 1302, "mood_id": 11, "mood_val": 0}, {"card": 1306, "mood_id": 11, "mood_val": 30}, {"card": 1307, "mood_id": 10, "mood_val": 10}, {"card": 1303, "mood_id": 14, "mood_val": 10}]}}]}
+{
+"term": 6,
+"captured": "2026-12-15T02:00:12Z",
+"records": [
+{
+"day": 0,
+"team1": {
+"school": 5,
+"stage": 141503,
+"buff": 207,
+"support": 9971,
+"score": 4,
+"players": [
+{
+"card": 1603,
+"mood_id": 14,
+"mood_val": 10
+},
+{
+"card": 1608,
+"mood_id": 16,
+"mood_val": 240
+},
+{
+"card": 1605,
+"mood_id": 14,
+"mood_val": 40
+},
+{
+"card": 1601,
+"mood_id": 17,
+"mood_val": 160
+},
+{
+"card": 1604,
+"mood_id": 14,
+"mood_val": 0
+},
+{
+"card": 1612,
+"mood_id": 12,
+"mood_val": 190
+},
+{
+"card": 1614,
+"mood_id": 13,
+"mood_val": 170
+}
+]
+},
+"team2": {
+"school": 4,
+"stage": 141405,
+"buff": 210,
+"support": 908,
+"score": 5,
+"players": [
+{
+"card": 1501,
+"mood_id": 10,
+"mood_val": 20
+},
+{
+"card": 1527,
+"mood_id": 15,
+"mood_val": 20
+},
+{
+"card": 1506,
+"mood_id": 14,
+"mood_val": 20
+},
+{
+"card": 1507,
+"mood_id": 16,
+"mood_val": 160
+},
+{
+"card": 1503,
+"mood_id": 13,
+"mood_val": 150
+},
+{
+"card": 1512,
+"mood_id": 11,
+"mood_val": 20
+},
+{
+"card": 1513,
+"mood_id": 7,
+"mood_val": 20
+}
+]
+}
+},
+{
+"day": 1,
+"team1": {
+"school": 6,
+"stage": 141605,
+"buff": 136,
+"support": 8849,
+"score": 5,
+"players": [
+{
+"card": 1704,
+"mood_id": 17,
+"mood_val": 190
+},
+{
+"card": 1702,
+"mood_id": 13,
+"mood_val": 210
+},
+{
+"card": 1707,
+"mood_id": 14,
+"mood_val": 40
+},
+{
+"card": 1703,
+"mood_id": 12,
+"mood_val": 230
+},
+{
+"card": 1712,
+"mood_id": 6,
+"mood_val": 20
+},
+{
+"card": 1705,
+"mood_id": 14,
+"mood_val": 0
+},
+{
+"card": 1711,
+"mood_id": 15,
+"mood_val": 30
+}
+]
+},
+"team2": {
+"school": 3,
+"stage": 141303,
+"buff": 105,
+"support": 1768,
+"score": 4,
+"players": [
+{
+"card": 1305,
+"mood_id": 14,
+"mood_val": 0
+},
+{
+"card": 1304,
+"mood_id": 10,
+"mood_val": 30
+},
+{
+"card": 1311,
+"mood_id": 14,
+"mood_val": 20
+},
+{
+"card": 1302,
+"mood_id": 11,
+"mood_val": 0
+},
+{
+"card": 1306,
+"mood_id": 11,
+"mood_val": 30
+},
+{
+"card": 1307,
+"mood_id": 10,
+"mood_val": 10
+},
+{
+"card": 1303,
+"mood_id": 14,
+"mood_val": 10
+}
+]
+}
+},
+{
+"day": 2,
+"team1": {
+"school": 1,
+"stage": 141104,
+"buff": 106,
+"support": 8023,
+"score": 5,
+"players": [
+{
+"card": 1112,
+"mood_id": 10,
+"mood_val": 0
+},
+{
+"card": 1109,
+"mood_id": 20,
+"mood_val": 230
+},
+{
+"card": 1103,
+"mood_id": 15,
+"mood_val": 20
+},
+{
+"card": 1111,
+"mood_id": 15,
+"mood_val": 10
+},
+{
+"card": 1101,
+"mood_id": 15,
+"mood_val": 0
+},
+{
+"card": 1105,
+"mood_id": 14,
+"mood_val": 40
+},
+{
+"card": 1104,
+"mood_id": 15,
+"mood_val": 20
+}
+]
+},
+"team2": {
+"school": 2,
+"stage": 141205,
+"buff": 5,
+"support": 2469,
+"score": 4,
+"players": [
+{
+"card": 1201,
+"mood_id": 20,
+"mood_val": 230
+},
+{
+"card": 1204,
+"mood_id": 15,
+"mood_val": 40
+},
+{
+"card": 1202,
+"mood_id": 11,
+"mood_val": 20
+},
+{
+"card": 1216,
+"mood_id": 14,
+"mood_val": 10
+},
+{
+"card": 1203,
+"mood_id": 12,
+"mood_val": 240
+},
+{
+"card": 1212,
+"mood_id": 10,
+"mood_val": 0
+},
+{
+"card": 1207,
+"mood_id": 11,
+"mood_val": 30
+}
+]
+}
+},
+{
+"day": 3,
+"team1": {
+"school": 7,
+"stage": 141702,
+"buff": 207,
+"support": 601,
+"score": 4,
+"players": [
+{
+"card": 2201,
+"mood_id": 15,
+"mood_val": 20
+},
+{
+"card": 2202,
+"mood_id": 5,
+"mood_val": 220
+},
+{
+"card": 2207,
+"mood_id": 8,
+"mood_val": 200
+},
+{
+"card": 2204,
+"mood_id": 10,
+"mood_val": 20
+},
+{
+"card": 2205,
+"mood_id": 7,
+"mood_val": 0
+},
+{
+"card": 2203,
+"mood_id": 9,
+"mood_val": 240
+},
+{
+"card": 2211,
+"mood_id": 7,
+"mood_val": 0
+}
+]
+},
+"team2": {
+"school": 5,
+"stage": 141505,
+"buff": 107,
+"support": 10039,
+"score": 5,
+"players": [
+{
+"card": 1610,
+"mood_id": 15,
+"mood_val": 30
+},
+{
+"card": 1608,
+"mood_id": 15,
+"mood_val": 10
+},
+{
+"card": 1605,
+"mood_id": 15,
+"mood_val": 0
+},
+{
+"card": 1601,
+"mood_id": 18,
+"mood_val": 10
+},
+{
+"card": 1604,
+"mood_id": 14,
+"mood_val": 30
+},
+{
+"card": 1612,
+"mood_id": 11,
+"mood_val": 30
+},
+{
+"card": 1614,
+"mood_id": 15,
+"mood_val": 10
+}
+]
+}
+},
+{
+"day": 4,
+"team1": {
+"school": 4,
+"stage": 141404,
+"buff": 1,
+"support": 1318,
+"score": 4,
+"players": [
+{
+"card": 1512,
+"mood_id": 12,
+"mood_val": 160
+},
+{
+"card": 1507,
+"mood_id": 14,
+"mood_val": 10
+},
+{
+"card": 1503,
+"mood_id": 16,
+"mood_val": 160
+},
+{
+"card": 1506,
+"mood_id": 14,
+"mood_val": 40
+},
+{
+"card": 1501,
+"mood_id": 10,
+"mood_val": 20
+},
+{
+"card": 1527,
+"mood_id": 14,
+"mood_val": 20
+},
+{
+"card": 1513,
+"mood_id": 6,
+"mood_val": 10
+}
+]
+},
+"team2": {
+"school": 8,
+"stage": 141801,
+"buff": 202,
+"support": 9596,
+"score": 5,
+"players": [
+{
+"card": 2707,
+"mood_id": 19,
+"mood_val": 10
+},
+{
+"card": 2713,
+"mood_id": 7,
+"mood_val": 30
+},
+{
+"card": 2710,
+"mood_id": 15,
+"mood_val": 40
+},
+{
+"card": 2711,
+"mood_id": 17,
+"mood_val": 190
+},
+{
+"card": 2714,
+"mood_id": 7,
+"mood_val": 0
+},
+{
+"card": 2702,
+"mood_id": 11,
+"mood_val": 0
+},
+{
+"card": 2715,
+"mood_id": 13,
+"mood_val": 160
+}
+]
+}
+},
+{
+"day": 5,
+"team1": {
+"school": 2,
+"stage": 141201,
+"buff": 3,
+"support": 514,
+"score": 4,
+"players": [
+{
+"card": 1206,
+"mood_id": 10,
+"mood_val": 0
+},
+{
+"card": 1204,
+"mood_id": 14,
+"mood_val": 20
+},
+{
+"card": 1202,
+"mood_id": 11,
+"mood_val": 20
+},
+{
+"card": 1213,
+"mood_id": 11,
+"mood_val": 20
+},
+{
+"card": 1203,
+"mood_id": 10,
+"mood_val": 10
+},
+{
+"card": 1212,
+"mood_id": 11,
+"mood_val": 0
+},
+{
+"card": 1207,
+"mood_id": 12,
+"mood_val": 190
+}
+]
+},
+"team2": {
+"school": 6,
+"stage": 141601,
+"buff": 236,
+"support": 10349,
+"score": 5,
+"players": [
+{
+"card": 1704,
+"mood_id": 19,
+"mood_val": 0
+},
+{
+"card": 1702,
+"mood_id": 15,
+"mood_val": 20
+},
+{
+"card": 1705,
+"mood_id": 14,
+"mood_val": 10
+},
+{
+"card": 1703,
+"mood_id": 10,
+"mood_val": 0
+},
+{
+"card": 1712,
+"mood_id": 7,
+"mood_val": 10
+},
+{
+"card": 1707,
+"mood_id": 15,
+"mood_val": 10
+},
+{
+"card": 1711,
+"mood_id": 14,
+"mood_val": 10
+}
+]
+}
+}
+]
+}
