@@ -121,6 +121,9 @@
   // Ablauf und Merkmale kommen aus D:\HFH\ccopt-recon\potentials\ablauf.md (CC-Coach-Thread). Bis sie eingebaut sind, tippt der
   // Umbau gar nichts und meldet das.
   const SCREENS = null;
+  // Ukai-Buff: which position has Ukai's cooldown bonus now (1-6 or 0 = not visible), and how to re-roll it. Filled once Emre
+  // has said where the window is and that re-rolling costs nothing.
+  const UKAI = null;
 
   async function doStep(st) {
     if (!SCREENS) throw new Unsure(T('Die Potential-Bildschirme des Spiels sind noch nicht eingebaut. Es wurde nichts getippt.',
@@ -133,10 +136,41 @@
     ? T(`Bei ${st.who.short} Slot ${st.slot} abnehmen`, `Take off slot ${st.slot} on ${st.who.short}`)
     : T(`${st.who.short}: Slot ${st.slot} ${st.piece.set} +${st.piece.lv} anlegen`, `${st.who.short}: equip slot ${st.slot} ${st.piece.set} +${st.piece.lv}`);
 
+  // ------------------------------------------------------------ Ukai buff search: re-roll until the bonus is on plan.pos, then stay
+  async function ukaiRun(plan, end) {
+    const rep = {v: 1, job: 'ukai', pos: plan.pos, start: Date.now(), tries: 0, ok: false};
+    const fin = line => { rep.end = Date.now(); rep.line = line; try { B.finish(JSON.stringify(rep), line); } catch (e) { /* gone */ } };
+    try {
+      if (!UKAI) throw new Unsure(T('Das Ukai-Fenster ist noch nicht eingebaut. Es wurde nichts getippt.', 'The Ukai window is not built in yet. Nothing was tapped.'));
+      status(T('Warte auf das Spiel …', 'Waiting for the game …'));
+      const until = Date.now() + 120000;
+      while (!B.gameFront()) { checkStop(); if (Date.now() > until) throw new Unsure(T('Spiel kam nicht nach vorne.', 'The game did not come to the front.')); await sleep(1000); }
+      await ocrReady();
+      for (let i = 0; i < (plan.max || 300); i++) {
+        checkStop();
+        const now = await UKAI.position();          // 1-6, 0 = not readable
+        if (now === plan.pos) {
+          rep.ok = true; rep.tries = i;
+          const line = T(`Ukai-Buff liegt auf Position ${plan.pos} (nach ${i} Mal neu würfeln). Fenster bleibt offen.`, `Ukai buff is on position ${plan.pos} (after ${i} re-rolls). The window stays open.`);
+          B.notify(T('Ukai-Buff gefunden!', 'Ukai buff found!'), line);
+          return fin(line);
+        }
+        status(T(`Ukai: Position ${now || '?'} · Versuch ${i + 1} · Ziel ${plan.pos}`, `Ukai: position ${now || '?'} · try ${i + 1} · target ${plan.pos}`));
+        await UKAI.reroll();
+        rep.tries = i + 1;
+      }
+      throw new Unsure(T('Nach vielen Versuchen nicht gefunden.', 'Not found after many tries.'));
+    } catch (e) {
+      rep.error = e && e.message ? e.message : String(e);
+      fin(e instanceof Stop ? T(`Ukai-Suche gestoppt nach ${rep.tries} Versuchen.`, `Ukai search stopped after ${rep.tries} tries.`) : T('Ukai-Suche angehalten: ', 'Ukai search stopped: ') + rep.error);
+    }
+  }
+
   // ------------------------------------------------------------ the run
   async function main() {
     let plan = null;
     try { plan = JSON.parse(B.plan() || 'null'); } catch (e) { /* none */ }
+    if (plan && plan.job === 'ukai') return ukaiRun(plan);
     const rep = {v: 1, start: Date.now(), total: plan && plan.steps ? plan.steps.length : 0, done: 0, ok: false, steps: []};
     const end = line => { rep.end = Date.now(); rep.line = line; try { B.finish(JSON.stringify(rep), line); } catch (e) { /* gone */ } };
     if (!plan || !plan.steps || !plan.steps.length) return end(T('Kein Plan.', 'No plan.'));
