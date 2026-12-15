@@ -412,5 +412,8 @@
     mount(); new MutationObserver(mount).observe(court, {childList: true, subtree: true});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.HFH_TEAMSHOT = {build: o => build(Object.assign({}, opts(), o || {})), parts: PARTS, quick: QUICK, share: (o, mode) => share(Object.assign({}, opts(), o || {}), mode)};
+  // shoot(): Bild sofort als Download, für tools/discord/shots.cjs (Kanal #top-teams, GitHub-Workflow „Discord content“).
+  // Standard = Quick share ohne Score (in der Action wird nicht simuliert): Aufstellung, Wechsel-Pfeile, Wechsel-Ablauf, Libero, Coach.
+  const shoot = o => share(Object.assign({}, QUICK, {score: false}, o || {}), 'dl');
+  window.HFH_TEAMSHOT = {build: o => build(Object.assign({}, opts(), o || {})), parts: PARTS, quick: QUICK, shoot, share: (o, mode) => share(Object.assign({}, opts(), o || {}), mode)};
 })();
