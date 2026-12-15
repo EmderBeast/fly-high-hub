@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>My game accounts · HFH Client · Fly High Hub</title>
+<link rel="icon" href="/favicon-32.png">
+<style>
+  :root { color-scheme: dark; --accent:#63d4e2; --hot:#f39a2b; --bg:#07141c; --bar:#0b1c27; --card:#0f2430; --line:#24485a; --fg:#c6dbe2; --dim:#97b4bf; --on:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; padding:24px 14px; background: radial-gradient(circle at 30% 0%, #143140 0, var(--bg) 60%); color:var(--fg);
+    font: 15px/1.5 "Libre Franklin","Segoe UI",Roboto,Arial,sans-serif; }
+  main { max-width:760px; margin:0 auto; }
+  h1 { margin:0 0 4px; font-size:24px; font-style:italic; font-weight:800; text-transform:uppercase; color:var(--on); }
+  h1 b { color:var(--hot); }
+  .dim { color:var(--dim); font-size:13px; }
+  .bad { color:#ff8a80; }
+  a { color:var(--accent); }
+  .acc { background:var(--bar); border:1px solid var(--line); border-left:3px solid var(--hot); border-radius:12px; padding:14px 16px; margin:14px 0; }
+  .acc h2 { margin:0; font-size:17px; color:var(--on); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .tag { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; border-radius:6px; padding:2px 7px; background:#143140; color:var(--accent); }
+  .tag.p { color:var(--hot); }
+  .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .btn { border:0; border-radius:9px; padding:8px 13px; font-weight:700; font-size:14px; cursor:pointer; text-decoration:none; display:inline-block; }
+  .go { background:var(--hot); color:#1a0d00; }
+  .sec { background:transparent; color:var(--accent); border:1px solid var(--line); }
+  .del { background:transparent; color:#ff8a80; border:1px solid #5a2a2a; }
+  details { margin-top:10px; }
+  summary { cursor:pointer; color:var(--dim); font-size:13px; }
+  ul { list-style:none; padding:0; margin:6px 0 0; }
+  li { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 0; border-top:1px solid var(--line); font-size:14px; }
+  li span { flex:1; min-width:180px; }
+  li .btn { padding:5px 10px; font-size:13px; }
+  .empty { background:var(--card); border:1px dashed var(--line); border-radius:12px; padding:18px; margin-top:16px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>My game <b>accounts</b></h1>
+  <p class="dim">The HFH Client uploads your account after every game login, separately for each LDPlayer instance and game ID. Pick one to load it into the CC Simulator or Peak (“My account”).</p>
+  <p id="msg" class="dim">Loading…</p>
+  <div id="list"></div>
+  <div id="empty" class="empty" hidden>
+    <b>No captures yet.</b>
+    <p class="dim">In the HFH Client open <i>Profile → Connect Hub account</i>, keep <i>Upload account after each login</i> on and log in to the game once.</p>
+  </div>
+</main>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const when = t => new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const REG = { gl: 'Garena Global', jp: 'Garena JP', pgl: 'Private Global', pjp: 'Private JP' };
+  const mb = n => (n / 1e6).toFixed(n < 1e6 ? 2 : 1) + ' MB';
+
+  async function open(id, to, btn) {
+    btn.disabled = true; const old = btn.textContent; btn.textContent = 'Loading…';
+    try {
+      const r = await fetch('/api/client/konto?id=' + id); if (!r.ok) throw new Error('http ' + r.status);
+      const cap = await r.json();
+      localStorage.setItem('hfh:konto:cap', JSON.stringify(cap));
+      localStorage.setItem('hfh:konto:cap:peak', JSON.stringify(cap));
+      localStorage.setItem('hfh:konto:active', JSON.stringify(cap.meta || { id }));
+      location.href = to === 'peak' ? '/#peak/inventory' : '/#cc/inventory';
+    } catch (e) { btn.disabled = false; btn.textContent = old; alert('Could not load this capture.'); }
+  }
+  async function drop(id, li) {
+    if (!confirm('Delete this capture?')) return;
+    await fetch('/api/client/konto/delete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id }) });
+    li.remove(); load();
+  }
+
+  async function load() {
+    let me; try { me = await (await fetch('/api/acct/me')).json(); } catch (e) { me = { on: false }; }
+    if (!me.on) { $('msg').innerHTML = '<span class="bad">Hub accounts are not available right now.</span>'; return; }
+    if (!me.user) { $('msg').innerHTML = 'Please <a href="/api/acct/login?back=%2Fclient%2Faccounts%2F">log in with Discord</a> first.'; return; }
+    const r = await fetch('/api/client/konten'); if (!r.ok) { $('msg').innerHTML = '<span class="bad">Could not load your captures.</span>'; return; }
+    const caps = (await r.json()).caps || [];
+    const active = (() => { try { return JSON.parse(localStorage.getItem('hfh:konto:active') || 'null'); } catch (e) { return null; } })();
+    $('msg').textContent = 'Logged in as ' + me.user.name + '.';
+    $('empty').hidden = caps.length > 0;
+    // group: one card per game ID (region + id), named after the instance
+    const groups = new Map();
+    for (const c of caps) { const k = c.region + ':' + c.game_uid; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
+    $('list').innerHTML = '';
+    for (const [, g] of groups) {
+      const c = g[0], isActive = active && active.region === c.region && active.game_uid === c.game_uid;
+      const box = document.createElement('section'); box.className = 'acc';
+      box.innerHTML = `<h2>${esc(c.instance || 'Instance')}${c.name ? ' · ' + esc(c.name) : ''}
+          <span class="tag ${c.region[0] === 'p' ? 'p' : ''}">${esc(REG[c.region] || c.region)}</span>
+          ${isActive ? '<span class="tag">in CC / Peak now</span>' : ''}</h2>
+        <div class="dim">Game ID ${esc(c.game_uid)} · latest login ${esc(when(c.t))}</div>
+        <div class="row"><button class="btn go" data-to="cc">Load into CC Simulator</button><button class="btn sec" data-to="peak">Load into Peak</button></div>
+        <details><summary>${g.length} capture${g.length > 1 ? 's' : ''}</summary><ul></ul></details>`;
+      box.querySelectorAll('.row .btn').forEach(b => b.onclick = () => open(c.id, b.dataset.to, b));
+      const ul = box.querySelector('ul');
+      g.forEach(x => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${esc(when(x.t))} <small class="dim">${mb(x.size)}</small></span><button class="btn sec">CC</button><button class="btn sec">Peak</button><button class="btn del">Delete</button>`;
+        const [bc, bp, bd] = li.querySelectorAll('button');
+        bc.onclick = () => open(x.id, 'cc', bc); bp.onclick = () => open(x.id, 'peak', bp); bd.onclick = () => drop(x.id, li);
+        ul.appendChild(li);
+      });
+      $('list').appendChild(box);
+    }
+  }
+  load();
+})();
+</script>
+</body>
+</html>
