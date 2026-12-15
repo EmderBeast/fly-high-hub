@@ -14,7 +14,8 @@
   const lang = () => { const l = H().LANG || (document.documentElement.lang || 'en').slice(0, 2); return l === 'de' ? 'de' : 'en'; };
 
   const TX = {
-    de: {btn: 'Team herunterladen', title: 'Team als Bild herunterladen', pick: 'Was soll ins Bild?', all: 'Alle', none: 'Keine', dl: 'Herunterladen', cancel: 'Abbrechen',
+    de: {link: 'Link teilen', linkWait: 'Link wird erstellt …', linkOk: 'Link kopiert – in Discord einfügen, dort erscheint das Bild als Vorschau:', linkBad: 'Link konnte nicht erstellt werden (nur auf fly-high-hub.pages.dev).', linkLimit: 'Heute schon zu viele Links von hier, bitte morgen wieder.',
+      btn: 'Team herunterladen', title: 'Team als Bild herunterladen', pick: 'Was soll ins Bild?', all: 'Alle', none: 'Keine', dl: 'Herunterladen', cancel: 'Abbrechen',
       wait: 'Bild wird erstellt …', ok: 'Bild gespeichert ✓', bad: 'Bild konnte nicht erstellt werden.',
       quick: 'Quick share', copy: 'Bild kopieren', copyOk: 'Bild kopiert ✓ – mit Strg+V einfügen', copyNo: 'Kopieren geht in diesem Browser nicht – Bild wurde heruntergeladen', quickBtn: 'Quick share', quickTip: 'Aufstellung mit Wechsel-Pfeilen, Score, Libero und Coach kopieren (zum Einfügen in Discord)',
       parts: {court: 'Aufstellung (Rating, Level/R, Bank)', arrows: 'Wechsel-Pfeile auf der Aufstellung', score: 'Score der letzten Simulation', spec: 'Lineup / Opponent Specialty', subs: 'Wechsel-Liste', libero: 'Libero-Wechsel + Auto-Wechsel', attack: 'Angriff (Spikes, Block, Punktmacher)', serve: 'Aufschlag-Voreinstellung', coach: 'Coach', cheer: 'Cheers', bonds: 'Bonds'},
@@ -27,7 +28,8 @@
       serve: 'Aufschlag-Voreinstellung', noServe: 'Kein Pinch Server gesetzt',
       coach: 'Coach', noCoach: 'Kein Coach', rating: 'Rating', guide: 'Expert Guidance', pa: 'Positional Advantages', rar: {1: 'Rare', 2: 'Epic', 3: 'Legendary'},
       cheer: 'Cheers', noCheer: 'Keine Cheers eingesetzt', cheerOff: 'Cheers aus', bonds: 'Bonds', noBonds: 'Keine Bonds aktiv', site: 'CC-Simulator'},
-    en: {btn: 'Download team', title: 'Download team as image', pick: 'What goes into the image?', all: 'All', none: 'None', dl: 'Download', cancel: 'Cancel',
+    en: {link: 'Share link', linkWait: 'Making the link …', linkOk: 'Link copied – paste it into Discord, the image shows up as a preview:', linkBad: 'Could not make the link (only on fly-high-hub.pages.dev).', linkLimit: 'Too many links from here today, please try again tomorrow.',
+      btn: 'Download team', title: 'Download team as image', pick: 'What goes into the image?', all: 'All', none: 'None', dl: 'Download', cancel: 'Cancel',
       wait: 'Making image …', ok: 'Image saved ✓', bad: 'Could not make the image.',
       quick: 'Quick share', copy: 'Copy image', copyOk: 'Image copied ✓ – paste with Ctrl+V', copyNo: 'This browser cannot copy images – the image was downloaded', quickBtn: 'Quick share', quickTip: 'Copy lineup with sub arrows, score, libero and coach (to paste into Discord)',
       parts: {court: 'Lineup (rating, level/R, bench)', arrows: 'Sub arrows on the lineup', score: 'Score of the last simulation', spec: 'Lineup / opponent specialty', subs: 'Sub list', libero: 'Libero switch + auto switch', attack: 'Attack (spikes, block, point maker)', serve: 'Server pre-setting', coach: 'Coach', cheer: 'Cheers', bonds: 'Bonds'},
@@ -318,7 +320,7 @@
 .tsd-l{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:8px;cursor:pointer}.tsd-l:hover{background:rgba(255,255,255,.05)}.tsd-l input{width:20px;height:20px;accent-color:#36b3c6;flex:none;margin:0}
 .tsd-q{display:flex;gap:8px;margin:4px 0 6px}.tsd-q button{border:1px solid rgba(255,255,255,.2);background:none;color:#cfe3ee;border-radius:99px;padding:3px 12px;font:600 13px sans-serif;cursor:pointer}
 .tsd-f{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08)}
-.tsd-f button{border:0;border-radius:10px;padding:9px 16px;font:700 15px sans-serif;cursor:pointer}.tsd-c{background:rgba(255,255,255,.1);color:#fff}.tsd-cp{background:#36b3c6;color:#04161a}.tsd-cp:disabled{opacity:.6;cursor:progress}.tsd-q .tsd-qs{border-color:#ffb04a;color:#ffd166}.tsd-ok{background:linear-gradient(180deg,#ffb04a,#f07a16);color:#1a0d00}.tsd-ok:disabled{opacity:.6;cursor:progress}
+.tsd-f button{border:0;border-radius:10px;padding:9px 16px;font:700 15px sans-serif;cursor:pointer}.tsd-c{background:rgba(255,255,255,.1);color:#fff}.tsd-cp{background:#36b3c6;color:#04161a}.tsd-ln{background:#1f6f7c;color:#fff}.tsd-ln:disabled{opacity:.6;cursor:progress}.tsd-cp:disabled{opacity:.6;cursor:progress}.tsd-q .tsd-qs{border-color:#ffb04a;color:#ffd166}.tsd-ok{background:linear-gradient(180deg,#ffb04a,#f07a16);color:#1a0d00}.tsd-ok:disabled{opacity:.6;cursor:progress}
 .tsd-m{padding:0 16px;color:#ffd166;font-size:14px}.tsd-m:empty{display:none}`;
     document.head.appendChild(s);
   }
@@ -329,7 +331,7 @@
     d.innerHTML = `<div class="tsd-box" role="dialog" aria-modal="true" aria-label="${esc(l.title)}"><div class="tsd-h"><b>${esc(l.title)}</b><button type="button" class="tsd-x" aria-label="${esc(l.cancel)}">×</button></div>
       <div class="tsd-b"><p>${esc(l.pick)}</p><div class="tsd-q"><button type="button" class="tsd-qs" data-quick="1">⚡ ${esc(l.quick)}</button><button type="button" data-all="1">${esc(l.all)}</button><button type="button" data-all="0">${esc(l.none)}</button></div>
       ${PARTS.map(k => `<label class="tsd-l"><input type="checkbox" data-k="${k}" ${o[k] ? 'checked' : ''}><span>${esc(l.parts[k])}</span></label>`).join('')}</div>
-      <div class="tsd-m" aria-live="polite"></div><div class="tsd-f"><button type="button" class="tsd-c">${esc(l.cancel)}</button><button type="button" class="tsd-cp" data-mode="copy">📋 ${esc(l.copy)}</button><button type="button" class="tsd-ok" data-mode="dl">📷 ${esc(l.dl)}</button></div></div>`;
+      <div class="tsd-m" aria-live="polite"></div><div class="tsd-f"><button type="button" class="tsd-c">${esc(l.cancel)}</button><button type="button" class="tsd-ln">🔗 ${esc(l.link)}</button><button type="button" class="tsd-cp" data-mode="copy">📋 ${esc(l.copy)}</button><button type="button" class="tsd-ok" data-mode="dl">📷 ${esc(l.dl)}</button></div></div>`;
     document.body.appendChild(d);
     const onKey = e => { if (e.key === 'Escape') close(); };
     const close = () => { d.remove(); document.removeEventListener('keydown', onKey); btn.focus(); };
@@ -349,7 +351,32 @@
       try { const t = await share(o2, b.dataset.mode); close(); flash(t); }
       catch (e) { console.warn('teamshot', e); msg.textContent = l.bad; acts.forEach(x => { x.disabled = false; }); }
     }));
+    // Teams teilen per Kurzlink (15.12.2026): Bild + Team an /api/share, Link /t/<id> in die Zwischenablage
+    const ln = d.querySelector('.tsd-ln');
+    ln.addEventListener('click', async () => {
+      const o2 = cur(); saveOpts(o2); ln.disabled = true; acts.forEach(x => { x.disabled = true; }); msg.textContent = l.linkWait;
+      try {
+        const st = state(); if (!st.team) throw new Error('no team');
+        let img = null;
+        try { const r = await build(PARTS.some(k => o2[k]) ? o2 : {court: true}); img = await toJpeg(r.blob); } catch (e) { img = null; }
+        const res = await fetch('/api/share', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({app: 'cc', name: st.name || 'Team', team: st.team, img})});
+        if (res.status === 429) { msg.textContent = l.linkLimit; return; }
+        const j = await res.json().catch(() => null); if (!res.ok || !j || !j.url) throw new Error('share ' + res.status);
+        try { await navigator.clipboard.writeText(j.url); } catch (e) {}
+        msg.innerHTML = esc(l.linkOk) + ` <a href="${esc(j.url)}" target="_blank" rel="noopener" style="color:#63d4e2;word-break:break-all">${esc(j.url)}</a>`;
+      } catch (e) { console.warn('teamshot share', e); msg.textContent = l.linkBad; }
+      finally { ln.disabled = false; sync(); }
+    });
     sync(); ok.focus();
+  }
+  // PNG -> JPEG, höchstens 1280 px breit (Vorschaubild für Discord, klein genug für den Link-Dienst)
+  async function toJpeg(blob) {
+    const bm = await createImageBitmap(blob), sc = Math.min(1, 1280 / bm.width);
+    const c = document.createElement('canvas'); c.width = Math.round(bm.width * sc); c.height = Math.round(Math.min(bm.height * sc, 2400));
+    c.getContext('2d').drawImage(bm, 0, 0, c.width, bm.height * sc);
+    let q = 0.85, u = c.toDataURL('image/jpeg', q);
+    while (u.length > 1.9e6 && q > 0.4) { q -= 0.15; u = c.toDataURL('image/jpeg', q); }
+    return u;
   }
   // Knopf oben im Spielfeld, links neben der Bank; nach jedem Neuzeichnen von #court wieder einsetzen
   function mount() {

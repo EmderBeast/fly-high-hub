@@ -1,0 +1,34 @@
+name: Weekly meta report
+# Jeden Montag 07:00 UTC: me/data.js neu bauen (For you, Banner-Wert, JP-Vorschau) und den Meta-Bericht der Woche
+# (tools/me/meta-report.cjs, Vergleich mit dem Stand vor 7 Tagen aus der Git-Historie) schreiben und speichern.
+# Discord-Post: Secret DISCORD_META_WEBHOOK (Webhook-URL eines Kanals) im Repo eintragen, sonst nur discord/meta.json.
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: meta-report, cancel-in-progress: false }
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Daten und Bericht bauen
+        env:
+          DISCORD_META_WEBHOOK: ${{ secrets.DISCORD_META_WEBHOOK }}
+        run: |
+          node tools/me/build.cjs
+          node tools/me/meta-report.cjs
+      - name: Speichern
+        run: |
+          git add me/data.js me/reports discord/meta.json
+          if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -m "Meta-Bericht $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push && exit 0; sleep 5; done; exit 1

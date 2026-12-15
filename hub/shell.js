@@ -19,6 +19,7 @@
     ["cc/lineup", "teams", "sim", "CC-Simulator", "CC Simulator", "Club-Contest-Team aufstellen, simulieren und die besten Teams sehen.", "Set up a Club Contest team, simulate it and see the best teams.", 1],
     ["peak/meta", "teams", "sim", "Peak-Meta", "Peak meta", "Die stärksten Teams im PvP-Modus Peak, für Global und Japan.", "The strongest teams in the Peak PvP mode, Global and Japan.", 1],
     ["wiki/team-builder", "teams", "sim", "Team Builder", "Team Builder", "Team wie im Spiel zusammenstellen, mit Bonds und Teilen-Code.", "Build a team like in the game, with bonds and a share code.", 1],
+    ["me/for-you", "teams", "sim", "Für dich", "For you", "Dein bestes CC- und Peak-Team aus deinen Karten und die eine Karte, die dir am meisten bringt.", "Your best CC and Peak team from your cards, and the one card that helps you most.", 1],
     ["scan/team", "teams", "sim", "Team-Scanner", "Team scanner", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt und im CC-Simulator geprüft. Alles bleibt in deinem Browser.", "Upload a lineup screenshot: the cards are recognised and checked in the CC simulator. Everything stays in your browser.", 1],
     ["peak/lineup", "teams", "sim", "Peak-Simulator", "Peak simulator", "Eigenes Peak-Team gegen die stärksten Gegner spielen lassen.", "Play your own Peak team against the strongest opponents."],
     ["wiki/cc-videos", "teams", "sim", "CC-Videos", "CC videos", "Erklärvideos zum Club Contest: Bestteams je Boss mit Rechnung, Aufstellungsfehler, kommende SPs.", "Club Contest explainer videos: best teams per boss with the math, lineup mistakes, upcoming SPs."],
@@ -32,6 +33,7 @@
     ["scan/app", "teams", "acc", "App: Konto aus dem Spiel", "App: account from the game", "Android-App: liest beim Login dein Konto (Spieler, Potentials, Diamanten, SP-Tickets) und trägt es im Hub ein. Nur Global, nur lesend.", "Android app: reads your account at login (players, potentials, diamonds, SP tickets) and puts it into the Hub. Global only, read only."],
     ["cc/inventory", "teams", "acc", "Mein Konto (CC)", "My account (CC)", "Eintragen, welche Spieler du hast – dann zeigt der Simulator deine besten Teams.", "Enter the players you own – the simulator then shows your best teams."],
     ["peak/inventory", "teams", "acc", "Mein Konto (Peak)", "My account (Peak)", "Deine Spieler für die Peak-Simulation.", "Your players for the Peak simulation."],
+    ["me/leaderboard", "teams", "acc", "Bestenlisten", "Leaderboards", "CC-Score, Peak und Match-Guess-Trefferquote echter Spieler, direkt aus dem HFH Client.", "CC score, Peak and Match Guess hit rate of real players, straight from the HFH Client."],
     ["cc/ai-coach", "teams", "acc", "AI Coach (CC)", "AI Coach (CC)", "Tipps zu deinem CC-Team.", "Tips for your CC team."],
     ["peak/ai-coach", "teams", "acc", "AI Coach (Peak)", "AI Coach (Peak)", "Tipps zu deinem Peak-Team.", "Tips for your Peak team."],
     ["cc/save", "teams", "acc", "Speichern & Laden", "Save & load", "Teams und Konto sichern oder auf ein anderes Gerät holen.", "Back up teams and account or move them to another device."],
@@ -42,14 +44,17 @@
     ["wiki/coaches", "cards", "", "Coaches", "Coaches", "Alle Coaches und was sie bewirken.", "All coaches and what they do."],
     ["wiki/schools", "cards", "", "Schulen", "Schools", "Schulen mit ihren Spielern.", "Schools and their players."],
 
+    ["me/meta", "events", "", "Meta-Bericht", "Meta report", "Jeden Montag: was sich geändert hat – Tierlisten, Bestteams, Simulator, Banner, Codes, Videos.", "Every Monday: what changed – tier lists, best teams, simulator, banners, codes, videos.", 1],
     ["wiki/videos", "events", "", "Videos", "Videos", "Alle Erklärvideos zu Karten, Events, Gacha und Einstieg.", "All explainer videos on cards, events, gacha and getting started."],
     ["wiki/events", "events", "", "Events & Videos", "Events & videos", "Laufende und kommende Events mit Belohnungen, dazu Erklärvideos.", "Current and upcoming events with rewards, plus explainer videos.", 1],
     ["wiki/banners", "events", "", "Banner", "Banners", "Alle Banner, neu oder Rerun, mit Terminen.", "All banners, new or rerun, with dates.", 1],
     ["wiki/release-plan", "events", "", "Release-Plan", "Release plan", "Wann kommen Japan-Karten nach Global?", "When do Japan cards come to Global?"],
+    ["me/jp-preview", "events", "", "JP-Vorschau", "JP preview", "JP-Karten vor Global: Stärke, eigenes Bestteam und wann sie kommen.", "JP cards before Global: strength, own best team and when they arrive."],
     ["wiki/codes", "events", "", "Codes", "Codes", "Geschenk-Codes zum Einlösen.", "Gift codes to redeem."],
     ["wiki/club-contest", "events", "", "Club Contest", "Club Contest", "Club Contest erklärt: Ablauf, Bosse, Belohnungen.", "Club Contest explained: schedule, bosses, rewards."],
 
     ["wiki/diamond-calculator", "tools", "", "Diamanten-Rechner & Pull-Planer", "Diamond calculator & pull planner", "Reichen meine Diamanten bis zum Wunsch-Banner?", "Will my diamonds last until the banner I want?", 1],
+    ["me/banners", "tools", "", "Banner-Wert", "Banner worth", "Lohnt sich das Banner für dein Konto? +x % fürs beste Team, dazu Diamanten und Pity.", "Is the banner worth it for your account? +x% for your best team, plus diamonds and pity.", 1],
     ["wiki/gacha-calculator", "tools", "", "Gacha-Rechner", "Gacha calculator", "Chancen und Ziehungen bis zur Wunschkarte.", "Odds and pulls until the card you want.", 1],
     ["cc/potential-calculator", "tools", "", "Potential-Rechner", "Potential calculator", "Was bringt welches Potential?", "What does each potential give?"],
     ["pot/perfect", "tools", "", "Perfekte Potentials", "Perfect potentials", "Für jede Karte genau, wie die Potentials sein sollen: Sets, Hauptwerte, Nebenwerte mit Zahlen und Zielwerte.", "For every card exactly what the potentials should be: sets, main stats, substats with numbers and target values.", 1],
@@ -75,6 +80,8 @@
   ["players", "memories", "coaches", "schools", "bonds", "banners", "release-plan", "codes", "club-contest", "formula", "sources", "substitutions", "diamond-calculator", "gacha-calculator", "exercising-questions", "exercising-bot", "exercising-cards"].forEach(p => { ALIAS[p] = "wiki/" + p; });
   ["best-team", "potential-guide", "potential-calculator"].forEach(p => { ALIAS[p] = "cc/" + p; });
   ALIAS.potentials = "peak/potentials"; ALIAS["perfect-potentials"] = "pot/perfect"; ALIAS.perfect = "pot/perfect"; ALIAS.pot = "pot/perfect"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account"; ALIAS.app = "scan/app"; ALIAS["android-app"] = "scan/app";
+  // "For you" (15.12.2026)
+  Object.assign(ALIAS, { "for-you": "me/for-you", me: "me/for-you", foryou: "me/for-you", "banner-worth": "me/banners", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
   const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
   const ART_LIST = { player: "wiki/players", memory: "wiki/memories", coach: "wiki/coaches", school: "wiki/schools", bond: "wiki/bonds", collection: "wiki/bonds" };
 
@@ -106,7 +113,7 @@
   };
   const dc = () => DC[window.hfhHubLang()] || DC.en;
   const dcCard = () => `<a class="dccard" href="${DISCORD}" target="_blank" rel="noopener"><i>💬</i><span><b>${dc()[0]}</b>${dc()[1]}</span></a>`;
-  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner", pot: "Potentials" };
+  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner", pot: "Potentials", me: "For you" };
   // Design-Feinschliff (13.12.2026, Tipps aus UI-Videos): je Seite ein Symbol, damit man die Übersichts-Kacheln schneller überfliegt
   const ICO = { "cc/lineup": "🏐", "peak/meta": "🏔️", "wiki/team-builder": "🧩", "scan/team": "📷", "peak/lineup": "⚔️", "wiki/cc-videos": "🎬", "wiki/peak-videos": "🎬",
     "cc/best-team": "🏆", "peak/improve": "📈", "wiki/tier-list": "🥇", "cc/tierlist": "🥇", "peak/tierlist": "🥇", "scan/account": "🗂️", "scan/app": "📱", "cc/inventory": "🎒", "peak/inventory": "🎒",
@@ -114,7 +121,7 @@
     "wiki/videos": "🎬", "wiki/events": "🎉", "wiki/banners": "🎴", "wiki/release-plan": "🗓️", "wiki/codes": "🎁", "wiki/club-contest": "🏟️",
     "wiki/diamond-calculator": "💎", "wiki/gacha-calculator": "🎰", "cc/potential-calculator": "🧪", "cc/potential-guide": "📘", "pot/perfect": "🎯", "peak/potentials": "🧪",
     "wiki/exercising-questions": "❓", "wiki/exercising-bot": "💬", "wiki/exercising-cards": "🃏", "wiki/formula": "➗", "wiki/sources": "🔍", "wiki/substitutions": "🔄", "cc/rules": "📜", "peak/rules": "📜",
-    "peak/hfh-bot": "🤖", "cc/new": "🆕" };
+    "peak/hfh-bot": "🤖", "cc/new": "🆕", "me/for-you": "✨", "me/banners": "🎟️", "me/jp-preview": "🗾", "me/meta": "📰", "me/leaderboard": "🏆" };
   const ico = id => ICO[id] || (ROUTE[id] && AREAS[ROUTE[id].area] ? AREAS[ROUTE[id].area].ico : "📄");
   const UX = {
     de: { recent: "Weitermachen", recentS: "Zuletzt geöffnet", copy: "Link kopieren", copied: "Link kopiert", copyFail: "Kopieren ging nicht – Link steht in der Adresszeile",
@@ -323,6 +330,8 @@
     if (seg[0] === "wiki" && VP[seg[1]] && seg[2]) vid(seg[2]);
     // Karten-Link der Seite "Perfekte Potentials": #pot/perfect/<id> klappt die Karte auf (Merker hfhpot:open für pot/app.js)
     if (seg[0] === "pot" && /^\d+$/.test(seg[2] || "")) try { localStorage.setItem("hfhpot:open", seg[2] + "|" + Date.now()); } catch (e) {}
+    // Geteiltes Team (Kurzlink /t/<id>, functions/t/[id].js): cc/sharetake.js holt es und öffnet es als neuen Tab
+    if (seg[0] === "t" && /^[a-z2-9]{7}$/.test(seg[1] || "")) { try { localStorage.setItem("hfh:share:want", seg[1] + "|" + Date.now()); } catch (e) {} return { id: "cc", page: "lineup" }; }
     let [id, page] = seg;
     if (!TABS[id]) return { id: "wiki", page: "home" };
     page = (page && OLD[id] && OLD[id][page]) || page || null;

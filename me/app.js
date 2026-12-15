@@ -1,0 +1,369 @@
+// Fly High Hub – "For you" (#me/…, 15.12.2026). Emder: "Was wären noch gute Ideen, damit Leute nicht HFH Builder oder
+// valkren, sondern meine Seite benutzen?" -> "baue alles". Fünf Seiten, alle im Browser, Daten aus me/data.js
+// (tools/me/build.cjs aus CC-Simulator, Peak und Release-Plan) und aus dem, was der Nutzer im Hub schon eingetragen hat:
+//   for-you      bestes CC-Team aus deinen Karten, die eine Karte, die am meisten bringt, bestes Peak-Team, Konto aus dem HFH Client (Ein-Klick)
+//   banners      laufende/kommende Banner: lohnt sich die Karte für DEIN Konto (+x % fürs beste Team)
+//   jp-preview   JP-only-Karten: Rang, eigenes Bestteam, wann sie nach Global kommen (Plan oder Schätzung)
+//   meta         wöchentlicher Meta-Bericht (me/reports/, GitHub Action jeden Montag)
+//   leaderboard  Bestenlisten aus HFH-Client-Daten (/api/client/board) mit Kosmetik und [HFH]-Abzeichen
+// Regel (Emder 14.12.): Karten nie per Tausch ins Meta-Team bewerten, sondern mit ihrem eigenen Bestteam (Tierliste v2,
+// je Karte das Team, das die Team-Suche um sie herum gebaut hat). Genau diese Teams nimmt die Seite.
+(function () {
+  'use strict';
+  const D = window.HFHME || { cards: {}, cc: { gl: [], jp: [] }, peak: { atk: [], def: [] }, rel: { gl: [], jp: [], chars: [] } };
+  const $ = s => document.querySelector(s);
+  const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    raw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  const lang = () => ls.raw('hfh:lang') === 'de' ? 'de' : 'en';   // Englisch ist Standard (13.12.2026), ES/FR/PT -> Englisch
+  let de = lang() === 'de';
+  const T = (d, e) => de ? d : e;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = (v, d = 1) => { const r = Math.round(v * 10 ** d) / 10 ** d; return (Number.isInteger(r) ? String(r) : r.toFixed(d)).replace('.', de ? ',' : '.'); };
+  const pc = v => num(v) + (de ? ' %' : '%');
+  const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const card = id => D.cards[id] || [String(id), '', '', ''];
+  const name = id => card(id)[0];
+  const head = id => '../wiki/img/head/' + id + '.webp';
+  const inHub = (() => { try { return window.parent !== window && !!window.parent.document.getElementById('main'); } catch (e) { return false; } })();
+  const go = h => { if (inHub) window.parent.location.hash = h; else location.href = '../' + h; };
+  const toast = t => { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 3800); };
+  const OPP = { r: 'Receive', p: 'Power', q: 'Quick', b: 'Block' };
+  const fmtDate = s => { if (!s) return ''; const d = new Date(s.length <= 10 ? s + 'T06:00Z' : s + 'Z'); return d.toLocaleDateString(de ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const days = s => Math.ceil((new Date(s.length <= 10 ? s + 'T06:00Z' : s + 'Z') - Date.now()) / 864e5);
+  const inDays = n => n <= 0 ? T('heute', 'today') : n === 1 ? T('morgen', 'tomorrow') : T(`in ${n} Tagen`, `in ${n} days`);
+
+  // ---------------------------------------------------------------- Einstellungen
+  const P = Object.assign({ reg: 'gl', nr: true }, ls.get('hfhme:prefs', {}));
+  const saveP = () => ls.set('hfhme:prefs', P);
+
+  // ---------------------------------------------------------------- Deine Karten (Meine Karten, CC "Mein Account", Konto-Import)
+  function ownedSources() {
+    const src = { mine: new Set(), cc: new Set() };
+    ((ls.get('hfh:own', {}) || {}).chars || []).forEach(id => src.mine.add(+id));
+    const pr = ls.get('hfh-cc-sim-v1:profiles', null), m = pr && pr.mine;
+    if (m) { ((m.own && m.own.chars) || []).forEach(id => src.cc.add(+id)); Object.keys(m.roster || {}).forEach(id => src.cc.add(+id)); }
+    return src;
+  }
+  function owned() {
+    const s = ownedSources(), O = new Set([...s.mine, ...s.cc]);
+    const n = O.size;
+    if (P.nr) for (const id in D.cards) { const r = D.cards[id][1]; if (r === 'N' || r === 'R') O.add(+id); }
+    return { O, n, src: s };
+  }
+
+  // ---------------------------------------------------------------- Rechnung: bestes CC-Team + Karte mit dem größten Gewinn
+  // Ein Team zählt als spielbar, wenn die 6 Startspieler da sind (Libero und Wechsel verändern den CC-Score kaum bzw. stehen extra).
+  // Unterschiede um 1 % liegen in der Messgenauigkeit der Tierliste -> erst ab 1 % als Gewinn zeigen
+  const MIN_GAIN = 1;
+  function ccPlan(reg, O) {
+    const L = D.cc[reg] || [], has = id => O.has(id);
+    const rows = L.filter(x => x[1] !== 'L').map(x => ({ id: x[0], t: x[1], v: x[2], b: x[3], best: x[4], s: x[5], e: x[6], li: x[7], main: x[8], per: x[9] || {},
+      miss: x[5].filter(id => id && !has(id)), missB: [...new Set(x[6].filter(id => id && !x[5].includes(id) && !has(id)))] }));
+    const ok = rows.filter(r => !r.miss.length).sort((a, b) => b.v - a.v);
+    const best = ok[0] || null, base = best ? best.v : 0;
+    const gain = new Map();
+    rows.forEach(r => { if (r.miss.length !== 1) return; const id = r.miss[0], g = gain.get(id); if (r.v > base + MIN_GAIN && (!g || r.v > g.r.v)) gain.set(id, { id, r, d: r.v - base }); });
+    const gains = [...gain.values()].sort((a, b) => b.d - a.d);
+    const seen = new Set(), near = rows.filter(r => r.miss.length === 2 && r.v > base + 1).sort((a, b) => b.v - a.v).filter(r => { const k = r.miss.slice().sort().join(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4);
+    const close = best ? [] : rows.slice().sort((a, b) => a.miss.length - b.miss.length || b.v - a.v).slice(0, 3);
+    return { best, alt: ok.slice(1).filter(r => r.s.slice().sort().join() !== (best && best.s.slice().sort().join())).slice(0, 2), gains, near, close, base };
+  }
+  function peakPlan(reg, O) {
+    const has = id => O.has(id), want = reg === 'gl' ? 1 : 0;
+    const pick = list => {
+      const rows = list.filter(t => t.g === want).map(t => Object.assign({}, t, { miss: t.s.filter(id => id && !has(id)), missB: [...new Set(t.e.filter(id => id && !t.s.includes(id) && !has(id)))] }));
+      const ok = rows.filter(r => !r.miss.length).sort((a, b) => b.sc - a.sc);
+      return { best: ok[0] || null, close: ok[0] ? null : rows.sort((a, b) => a.miss.length - b.miss.length || b.sc - a.sc)[0] || null, top: rows.slice().sort((a, b) => b.sc - a.sc)[0] || null };
+    };
+    return { def: pick(D.peak.def || []), atk: pick(D.peak.atk || []) };
+  }
+
+  // ---------------------------------------------------------------- Bausteine
+  const pl = (id, sub, miss) => { const c = card(id); return `<span class="pl r-${esc(c[1])}${miss ? ' miss' : ''}" title="${esc(c[0])}"><span class="f"><img src="${head(id)}" alt="" loading="lazy"></span><span>${esc(c[0])}</span>${sub ? `<small class="muted">${esc(sub)}</small>` : ''}</span>`; };
+  // Spielfeld wie im Spiel: vorne 4-3-2, hinten 5-6-1 (Plätze der Aufstellung)
+  function teamHtml(s, e, li, O, opt = {}) {
+    const has = id => !O || O.has(id), order = [3, 2, 1, 4, 5, 0];
+    const court = order.map(i => s[i] ? pl(s[i], '', !has(s[i])) : '<span class="pl"></span>').join('');
+    const subs = [...new Set((e || []).filter(id => id && !s.includes(id)))];
+    return `<div class="team"><div class="court">${court}</div><div class="side">${li ? `<span class="lab">Libero</span>${pl(li, '', !has(li))}` : ''}</div>
+      ${subs.length ? `<div class="bench"><span class="lab">${T('Wechsel (kommen rein)', 'Subs (come in)')}</span><div class="pls">${subs.map(id => pl(id, '', !has(id))).join('')}</div></div>` : ''}</div>
+      ${opt.note ? `<p class="small muted">${opt.note}</p>` : ''}`;
+  }
+  const perHtml = per => Object.keys(OPP).filter(k => per[k] != null).map(k => `${OPP[k]} ${pc(per[k])}`).join(' · ');
+  // Team an den CC-Simulator geben (dieselbe Übergabe wie der Team-Scanner, cc/scantake.js)
+  function toCC(r, label) {
+    const slots = {}; r.s.forEach((id, i) => { slots[i + 1] = id || null; });
+    const bench = [...new Set((r.e || []).filter(id => id && !r.s.includes(id)))].slice(0, 6);
+    ls.set('hfh:scan:handoff', { v: 2, t: Date.now(), name: label || 'For you', run: true, est: 0, team: { slots, libero: r.li || null, bench, coach: null }, vals: {} });
+    toast(T('Team geht an den CC-Simulator …', 'Sending the team to the CC simulator …'));
+    setTimeout(() => go('#cc/lineup'), 300);
+  }
+  const regSeg = () => `<span class="seg" role="group" aria-label="Region"><button type="button" data-reg="gl" class="${P.reg === 'gl' ? 'on' : ''}">Global</button><button type="button" data-reg="jp" class="${P.reg === 'jp' ? 'on' : ''}">JP</button></span>`;
+
+  // ---------------------------------------------------------------- Seite "For you"
+  let acct = null;   // {on, user} aus /api/acct/me; konten = Konto-Mitschnitte vom HFH Client (neueste zuerst)
+  let konten = null;
+  function renderMe() {
+    const el = $('#pg-for-you'), { O, n, src } = owned(), reg = P.reg;
+    const head1 = `<header class="hero"><h1>${T('Für dich', 'For you')}</h1><p>${T('Aus den Karten, die du hast: dein bestes Team für Club Contest und Peak und die eine Karte, die dir am meisten bringt. Gerechnet mit dem eigenen Bestteam jeder Karte aus dem CC-Simulator, nicht mit einem Tausch ins Meta-Team.', 'From the cards you own: your best team for Club Contest and Peak, and the one card that helps you most. Worked out with every card’s own best team from the CC simulator, not by swapping it into a meta team.')}</p></header>`;
+    const srcTxt = [src.mine.size ? T(`${src.mine.size} aus „Meine Karten“`, `${src.mine.size} from “My cards”`) : '', src.cc.size ? T(`${src.cc.size} aus „Mein Account“ im CC-Simulator`, `${src.cc.size} from “My account” in the CC simulator`) : ''].filter(Boolean).join(' · ');
+    const imp = importBox();
+    if (!n) {
+      el.innerHTML = head1 + imp + `<div class="box hi"><h2 style="margin-top:0">${T('Erst deine Karten eintragen', 'First add your cards')}</h2>
+        <p>${T('Die Seite weiß noch nicht, welche Karten du hast. Drei Wege, der schnellste zuerst:', 'The page doesn’t know your cards yet. Three ways, fastest first:')}</p>
+        <ol><li>${T('<b>HFH Client</b> oder <b>Android-App</b>: liest dein Konto beim Login und trägt alles ein.', '<b>HFH Client</b> or <b>Android app</b>: reads your account at login and fills in everything.')}</li>
+        <li>${T('<b>Meine Karten</b>: Karten antippen oder einen Screenshot der Sammlung hochladen.', '<b>My cards</b>: tap your cards or upload a screenshot of your collection.')}</li>
+        <li>${T('<b>Mein Account</b> im CC-Simulator, falls du dort schon Spieler eingestellt hast.', '<b>My account</b> in the CC simulator, if you already set up players there.')}</li></ol>
+        <div class="row"><button type="button" class="btn pri" data-go="#scan/account">🗂️ ${T('Meine Karten öffnen', 'Open My cards')}</button><button type="button" class="btn" data-go="#scan/app">📱 ${T('App: Konto aus dem Spiel', 'App: account from the game')}</button></div></div>`;
+      return;
+    }
+    const cp = ccPlan(reg, O), pk = peakPlan(reg, O);
+    let h = head1 + imp + `<div class="row" style="margin:4px 0 8px">${regSeg()}<label class="chk"><input type="checkbox" id="nrChk"${P.nr ? ' checked' : ''}> ${T('N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned')}</label><span class="sp"></span><span class="small muted">${n} ${T('Karten', 'cards')}${srcTxt ? ' · ' + srcTxt : ''} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>`;
+    // CC
+    h += `<h2>🏐 ${T('Dein bestes Club-Contest-Team', 'Your best Club Contest team')}</h2>`;
+    if (cp.best) {
+      const r = cp.best;
+      h += `<div class="box hi"><div class="row"><div><div class="big">${pc(r.v)}</div><div class="small muted">${T('des stärksten Teams im Spiel', 'of the strongest team in the game')} (${reg === 'gl' ? 'Global' : 'JP'}, ${T('Mittel der 4 Boss-Specialties', 'average of the 4 boss specialties')})</div></div><span class="sp"></span>
+        <button type="button" class="btn pri" data-cc="best">▶ ${T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
+        <div class="bar" style="margin:10px 0 4px"><i style="width:${Math.max(3, Math.min(100, r.v))}%"></i></div>
+        ${teamHtml(r.s, r.e, r.li, O, { note: T(`Das eigene Bestteam von <b>${esc(name(r.id))}</b> (Hauptangreifer ${esc(name(r.main))}). Je Boss: ${perHtml(r.per)}.`, `<b>${esc(name(r.id))}</b>’s own best team (main scorer ${esc(name(r.main))}). Per boss: ${perHtml(r.per)}.`) + (r.missB.length ? ' ' + T(`Für die Wechsel fehlen dir ${r.missB.map(name).join(', ')} – ohne sie etwas weniger.`, `You’re missing ${r.missB.map(name).join(', ')} for the subs – a bit less without them.`) : '') })}
+        <p class="small muted">${T('Der Simulator rechnet mit vollen Werten (Level 80, Potentials nach Guide). Mit deinen echten Werten im CC-Simulator prüfen.', 'The simulator assumes full builds (level 80, potentials from the guide). Check it with your real values in the CC simulator.')}</p></div>`;
+      if (cp.alt.length) h += `<details class="more"><summary>${T('Andere Teams, die du schon stellen kannst', 'Other teams you can already field')}</summary>${cp.alt.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="muted small">${T('Bestteam von', 'best team of')} ${esc(name(r.id))}</span><span class="sp"></span><button type="button" class="btn sm" data-cc="alt${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O)}</div>`).join('')}</details>`;
+    } else {
+      h += `<div class="box"><p>${T('Mit deinen Karten geht noch keins der gemessenen Bestteams ganz auf. Am nächsten dran:', 'None of the measured best teams is complete with your cards yet. Closest:')}</p>${cp.close.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="warn small">${T('fehlt', 'missing')}: ${r.miss.map(name).join(', ')}</span><span class="sp"></span><button type="button" class="btn sm" data-cc="close${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O)}</div>`).join('')}</div>`;
+    }
+    // Karte mit dem größten Gewinn
+    h += `<h2>💎 ${T('Diese Karte bringt dir am meisten', 'This card helps you most')}</h2>`;
+    if (cp.gains.length) {
+      const g0 = cp.gains[0];
+      h += `<div class="box hi"><div class="li r-${esc(card(g0.id)[1])}" style="border:0;padding:0;background:none"><span class="hd"><img src="${head(g0.id)}" alt=""></span><span class="t"><b>${esc(name(g0.id))}</b><small>${esc(card(g0.id)[1])} · ${esc(card(g0.id)[2])} · ${esc(card(g0.id)[3])}</small></span><span class="v">+${pc(g0.d)}<small>${pc(cp.base)} → ${pc(g0.r.v)}</small></span></div>
+        <p class="small">${T(`Mit ${esc(name(g0.id))} kannst du das Bestteam von <b>${esc(name(g0.r.id))}</b> stellen.`, `With ${esc(name(g0.id))} you can field <b>${esc(name(g0.r.id))}</b>’s best team.`)} ${bannerHint(g0.id)}</p>${teamHtml(g0.r.s, g0.r.e, g0.r.li, new Set([...O, g0.id]))}</div>`;
+      if (cp.gains.length > 1) h += `<div class="list">${cp.gains.slice(1, 6).map(g => gainRow(g, cp.base)).join('')}</div>`;
+    } else h += `<div class="box">${cp.best ? T('Keine einzelne Karte macht dein bestes Team um mehr als 1 % stärker (kleinere Unterschiede liegen in der Messgenauigkeit) – du hast schon ein Top-Team. Schau unter „Banner-Wert“, was als Nächstes kommt.', 'No single card makes your best team more than 1% stronger (smaller differences are within measuring accuracy) – you already have a top team. Check “Banner worth” for what comes next.') : T('Dir fehlen für jedes Bestteam noch mindestens zwei Karten (siehe unten).', 'You’re at least two cards away from every best team (see below).')}</div>`;
+    if (cp.near.length) h += `<details class="more"><summary>${T('Zwei Karten entfernt', 'Two cards away')}</summary><div class="list" style="margin-top:8px">${cp.near.map(r => `<div class="li"><span class="hd"><img src="${head(r.id)}" alt=""></span><span class="t"><b>${r.miss.map(name).join(' + ')}</b><small>${T('Bestteam von', 'best team of')} ${esc(name(r.id))}</small></span><span class="v">${pc(r.v)}<small>+${pc(r.v - cp.base)}</small></span></div>`).join('')}</div></details>`;
+    // Peak
+    h += `<h2>⛰️ ${T('Dein bestes Peak-Team', 'Your best Peak team')}</h2><div class="stat" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">${['def', 'atk'].map(k => peakBox(k, pk[k], O)).join('')}</div>
+      <p class="small muted">${T('Aus der Peak-Meta des Simulators: Abwehr = wie oft das Team gegen die Angriffs-Teams hält, Angriff = Siegquote gegen die Abwehr-Teams derselben Region.', 'From the simulator’s Peak meta: defense = how often the team holds against the attack teams, attack = win rate against the defenses of the same region.')} <a href="#" data-go="#peak/meta">${T('Zur Peak-Meta', 'Open Peak meta')}</a></p>`;
+    h += `<p class="small muted" style="margin-top:22px">${T('Stand', 'Data')}: CC ${esc(D.cc.date || '')} (Sim ${esc(D.cc.ver || '')}) · Peak ${esc(D.peak.date || '')}.</p>`;
+    el.innerHTML = h;
+    el._plan = cp;
+  }
+  function gainRow(g, base) {
+    const c = card(g.id);
+    return `<div class="li r-${esc(c[1])}"><span class="hd"><img src="${head(g.id)}" alt="" loading="lazy"></span><span class="t"><b>${esc(c[0])}</b><small>${esc(c[1])} · ${esc(c[2])} · ${T('Bestteam von', 'best team of')} ${esc(name(g.r.id))}${bannerHint(g.id, true)}</small></span><span class="v">+${pc(g.d)}<small>${pc(base)} → ${pc(g.r.v)}</small></span></div>`;
+  }
+  function peakBox(k, p, O) {
+    const t = p.best || p.close; if (!t) return `<div class="box"><b>${k === 'def' ? T('Abwehr', 'Defense') : T('Angriff', 'Attack')}</b><p class="muted small">${T('Keine Daten', 'No data')}</p></div>`;
+    const lab = k === 'def' ? T('Abwehr (Defense)', 'Defense') : T('Angriff (Attack)', 'Attack');
+    const val = k === 'def' ? T('hält', 'holds') : T('gewinnt', 'wins');
+    return `<div class="box${p.best ? ' hi' : ''}" style="padding:12px"><div class="row"><b>${lab}</b><span class="sp"></span><span class="good"><b>${pc(t.sc)}</b> ${val}</span></div>
+      ${p.best ? '' : `<p class="small warn">${T('Fehlt dir noch', 'Still missing')}: ${t.miss.map(name).join(', ')}</p>`}
+      ${teamHtml(t.s, t.e, t.li, O)}${t.spec ? `<p class="small muted">Specialty: ${esc(t.spec)}${p.top && p.top !== t ? ' · ' + T('bestes Team der Meta', 'best meta team') + ': ' + pc(p.top.sc) : ''}</p>` : ''}</div>`;
+  }
+  // läuft/kommt die Karte als Banner? (Global-Plan)
+  function nextBanner(id) {
+    const now = new Date().toISOString().slice(0, 16);
+    return (D.rel.gl || []).filter(b => b[1] >= now && b[4].includes(id)).sort((a, b) => a[0] < b[0] ? -1 : 1)[0] || null;
+  }
+  function bannerHint(id, short) {
+    if (P.reg !== 'gl') return '';
+    const b = nextBanner(id); if (!b) return '';
+    const run = b[0] <= new Date().toISOString().slice(0, 16);
+    const t = run ? T(`Banner läuft noch bis ${fmtDate(b[1])}`, `banner runs until ${fmtDate(b[1])}`) : T(`Banner ${inDays(days(b[0]))} (${fmtDate(b[0])})`, `banner ${inDays(days(b[0]))} (${fmtDate(b[0])})`);
+    return short ? ' · <span class="good">' + t + '</span>' : '<span class="good">' + t + '.</span>';
+  }
+  // Konto aus dem HFH Client: der Client lädt nach jedem Spiel-Login den Mitschnitt je Instanz/Spieler-ID ins Hub-Konto
+  // (Dienst des Client-Threads: GET /api/client/konten, GET /api/client/konto?id=N; aktive Instanz in hfh:konto:active).
+  function importBox() {
+    if (!acct || !acct.on) return '';
+    if (!acct.user) return `<div class="box row"><span>🖥️ ${T('Mit dem <b>HFH Client</b> kommt dein Konto mit einem Klick hierher. Dafür im Hub anmelden.', 'With the <b>HFH Client</b> your account comes here in one click. Log in to the Hub for that.')}</span><span class="sp"></span><button type="button" class="btn sm" data-go="#account">${T('Anmelden', 'Log in')}</button></div>`;
+    if (!konten || !konten.length) return `<div class="box row"><span>🖥️ ${T('Noch kein Konto vom HFH Client. Den Client mit dem Hub verbinden, dann kommt dein Konto nach jedem Spiel-Login von selbst.', 'No account from the HFH Client yet. Connect the client to the Hub and your account arrives after every game login.')}</span></div>`;
+    const act = ls.get('hfh:konto:active', null), sel = konten.find(k => act && k.id === act.id) || konten[0];
+    const mine = ls.get('hfh:konto:last', null), fresh = !mine || +mine.capT < +sel.t;
+    const lab = k => [k.name, k.instance, (k.region || '').toUpperCase()].filter(Boolean).join(' · ') + ' – ' + new Date(+k.t).toLocaleString(de ? 'de-DE' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' });
+    return `<div class="box row${fresh ? ' hi' : ''}"><span>🖥️ ${T('Konto vom HFH Client', 'Account from the HFH Client')}:</span>
+      ${konten.length > 1 ? `<select id="kontoSel" class="btn sm">${konten.map(k => `<option value="${k.id}"${k === sel ? ' selected' : ''}>${esc(lab(k))}</option>`).join('')}</select>` : `<b>${esc(lab(sel))}</b>`}
+      ${fresh ? '' : `<span class="small muted">${T('schon übernommen', 'already imported')}</span>`}<span class="sp"></span>
+      <button type="button" class="btn${fresh ? ' pri' : ''} sm" id="kontoTake">⬇ ${T('Mit einem Klick übernehmen', 'Import in one click')}</button></div>`;
+  }
+  async function takeKonto(btn) {
+    const s = $('#kontoSel'), id = s ? +s.value : konten[0].id, k = konten.find(x => x.id === id) || konten[0];
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/client/konto?id=' + k.id, { credentials: 'same-origin' }); if (!r.ok) throw new Error(r.status);
+      const j = await r.json(); if (!j || !j.msgs) throw new Error('empty');
+      const cap = Object.assign({}, j, { t: +k.t, src: 'HFH Client' + (k.instance ? ' · ' + k.instance : '') });
+      ls.set('hfh:konto:cap', cap); ls.set('hfh:konto:cap:peak', cap);
+      ls.set('hfh:konto:active', { id: k.id, region: k.region, game_uid: k.game_uid, instance: k.instance, name: k.name, t: k.t });
+      toast(T('Konto übernommen – der CC-Simulator trägt alles ein …', 'Account imported – the CC simulator fills everything in …'));
+      setTimeout(() => go('#cc/inventory'), 500);
+    } catch (e) { btn.disabled = false; toast(T('Konto konnte nicht geladen werden.', 'Could not load the account.')); }
+  }
+  async function loadAcct() {
+    try { const r = await fetch('/api/acct/me', { credentials: 'same-origin' }); acct = r.ok ? await r.json() : null; } catch (e) { acct = null; }
+    if (acct && acct.user) { try { const r = await fetch('/api/client/konten', { credentials: 'same-origin' }); konten = r.ok ? ((await r.json()).caps || []) : null; } catch (e) { konten = null; } }
+    if (cur === 'for-you') renderMe();
+  }
+
+  // ---------------------------------------------------------------- Banner-Wert
+  function renderBanners() {
+    const el = $('#pg-banners'), { O, n } = owned(), reg = P.reg === 'jp' ? 'jp' : 'gl';
+    const cp = n ? ccPlan(reg, O) : null, gmap = new Map(cp ? cp.gains.map(g => [g.id, g]) : []);
+    const res = ls.get('hfh:konto:res', null), r = res && res.res;
+    const now = new Date().toISOString().slice(0, 16);
+    const list = (D.rel[reg] || []).filter(b => b[1] >= now).sort((a, b) => a[0] < b[0] ? -1 : 1).slice(0, 12);
+    let h = `<header class="hero"><h1>${T('Banner-Wert', 'Banner worth')}</h1><p>${T('Laufende und kommende Banner: Lohnt sich die Karte für <b>dein</b> Konto? Die Zahl ist, um wie viel dein bestes Club-Contest-Team mit ihr stärker wird (eigenes Bestteam der Karte, mit deinen übrigen Karten).', 'Current and upcoming banners: is the card worth it for <b>your</b> account? The number is how much stronger your best Club Contest team gets with it (the card’s own best team, with the rest of your cards).')}</p></header>
+      <div class="row">${regSeg()}<span class="sp"></span><button type="button" class="btn sm" data-go="#wiki/diamond-calculator">💎 ${T('Diamanten-Rechner & Pull-Planer', 'Diamond calculator & pull planner')}</button></div>`;
+    if (r) h += `<div class="stat">${r.diamonds != null ? `<div><span>${T('Diamanten', 'Diamonds')}</span><b>${(+r.diamonds).toLocaleString(de ? 'de-DE' : 'en-US')}</b></div>` : ''}${r.spTickets != null ? `<div><span>${T('SP-Tickets', 'SP tickets')}</span><b>${r.spTickets}</b></div>` : ''}${r.pity != null ? `<div><span>SP pity</span><b>${r.pity} / 140</b></div>` : ''}<div><span>${T('Stand', 'As of')}</span><b style="font-size:15px">${new Date(+res.t).toLocaleDateString(de ? 'de-DE' : 'en-GB')}</b></div></div>`;
+    else h += `<p class="small muted">${T('Tipp: Mit der App oder dem HFH Client stehen hier auch deine Diamanten, SP-Tickets und deine Pity.', 'Tip: with the app or the HFH Client your diamonds, SP tickets and pity show up here too.')}</p>`;
+    if (!n) h += `<div class="box">${T('Trag erst deine Karten ein, dann steht bei jeder Karte, was sie dir bringt.', 'Add your cards first, then every card shows what it gives you.')} <a href="#" data-go="#scan/account">${T('Meine Karten', 'My cards')}</a></div>`;
+    if (!list.length) h += `<div class="empty">${T('Keine Banner im Plan.', 'No banners in the plan.')}</div>`;
+    list.forEach(b => {
+      const run = b[0] <= now, nm = (b[3] && (de ? b[3].de : b[3].en)) || b[2];
+      h += `<div class="ban${run ? ' now' : ''}"><h3><span class="pill ${run ? 'now' : 'soon'}">${run ? T('läuft', 'live') : inDays(days(b[0]))}</span>${esc(nm)}<span class="small muted">${esc(b[2])} · ${fmtDate(b[0])} – ${fmtDate(b[1])}</span></h3><div class="list">`;
+      b[4].forEach(id => {
+        const c = card(id), g = gmap.get(id), has = O.has(id), tl0 = (D.cc[reg] || []).find(x => x[0] === id);
+        const tj = !tl0 && reg === 'gl' ? (D.cc.jp || []).find(x => x[0] === id) : null, tl = tl0 || tj;
+        let v = '';
+        if (!n) v = tl ? `<span class="muted">${T('Rang', 'tier')} ${esc(tl[1])}</span>` : '';
+        else if (has) v = `<span class="muted">${T('hast du', 'owned')}</span>`;
+        else if (g) v = `+${pc(g.d)}<small>${T('fürs beste Team', 'for your best team')}</small>`;
+        else if (tj) v = `<span class="muted small">${T('in Global noch nicht gemessen', 'not measured in Global yet')}<small>${T('Rang aus JP', 'tier from JP')}</small></span>`;
+        else if (tl) v = `<span class="muted">±0<small>${T('unter 1 % für dich', 'under 1% for you')}</small></span>`;
+        else v = `<span class="muted small">${T('noch nicht gemessen', 'not measured yet')}</span>`;
+        h += `<div class="li r-${esc(c[1])}"><span class="hd"><img src="${head(id)}" alt="" loading="lazy"></span><span class="t"><b>${tl ? `<span class="tier t-${esc(tl[1])}" title="${tj ? 'JP' : ''}">${esc(tl[1])}${tj ? ' JP' : ''}</span>` : ''}${esc(c[0])}</b><small>${esc(c[1])} · ${esc(c[2])} · ${esc(c[3])}${g ? ' · ' + T('Bestteam von', 'best team of') + ' ' + esc(name(g.r.id)) : ''}</small></span><span class="v">${v}</span></div>`;
+      });
+      h += `</div></div>`;
+    });
+    h += `<p class="small muted">${T('Release-Plan aus den Spieltabellen', 'Release plan from the game tables')} (${esc(D.rel.made || '')}). <a href="#" data-go="#wiki/banners">${T('Alle Banner', 'All banners')}</a></p>`;
+    el.innerHTML = h;
+  }
+
+  // ---------------------------------------------------------------- JP-Vorschau
+  function jpList() {
+    const glIds = new Set((D.cc.gl || []).map(x => x[0])), ch = new Map((D.rel.chars || []).map(c => [c[0], c]));
+    const lags = (D.rel.chars || []).filter(c => c[1] && c[2] && c[3]).map(c => (new Date(c[1]) - new Date(c[2])) / 864e5).filter(x => x > 0).sort((a, b) => a - b);
+    const lag = lags.length ? lags[Math.floor(lags.length / 2)] : 300;
+    const now = new Date().toISOString().slice(0, 16);
+    const out = [];
+    (D.cc.jp || []).forEach(x => {
+      const id = x[0], c = ch.get(id); if (glIds.has(id)) return;
+      // schon in Global erschienen (Banner gestartet oder Global-Datum vorbei)? Dann keine JP-Vorschau mehr
+      if ((D.rel.gl || []).some(b => b[4].includes(id) && b[0] <= now) || (c && c[1] && c[1] <= now.slice(0, 10))) return;
+      const b = (D.rel.gl || []).filter(b => b[4].includes(id) && b[0] >= now.slice(0, 10)).sort((a, b) => a[0] < b[0] ? -1 : 1)[0];
+      const jpB = (D.rel.jp || []).filter(b => b[4].includes(id)).sort((a, b) => a[0] < b[0] ? -1 : 1)[0];
+      const jpd = (c && c[2]) || (jpB && jpB[0].slice(0, 10)) || '';
+      let gd = '', how = '';
+      if (b) { gd = b[0]; how = 'plan'; } else if (D.rel.glPlan && D.rel.glPlan[id]) { gd = D.rel.glPlan[id]; how = 'plan'; } else if (c && c[1]) { gd = c[1]; how = 'plan'; }
+      else if (jpd) { gd = new Date(new Date(jpd).getTime() + lag * 864e5).toISOString().slice(0, 10); how = 'est'; }
+      out.push({ x, id, jpd, gd, how });
+    });
+    return { out: out.sort((a, b) => (a.gd || '9') < (b.gd || '9') ? -1 : (a.gd || '9') > (b.gd || '9') ? 1 : b.x[3] - a.x[3]), lag };
+  }
+  let jpSort = 'date';
+  function renderJp() {
+    const el = $('#pg-jp-preview'), { out, lag } = jpList();
+    const L = out.slice().sort(jpSort === 'tier' ? (a, b) => b.x[3] - a.x[3] : () => 0);
+    let h = `<header class="hero"><h1>${T('JP-Vorschau', 'JP preview')}</h1><p>${T('Alle Karten, die es nur in Japan gibt: wie stark sie sind (eigenes Bestteam im JP-CC), wer im Team mit ihnen steht und wann sie nach Global kommen. Ohne festen Termin schätzt die Seite: JP-Start + der übliche Abstand', 'Every card that only exists in Japan so far: how strong it is (its own best team in JP Club Contest), who plays next to it and when it comes to Global. Without a fixed date the page estimates: JP release + the usual gap')} (${Math.round(lag)} ${T('Tage', 'days')}).</p></header>
+      <div class="row"><span class="seg"><button type="button" data-jps="date" class="${jpSort === 'date' ? 'on' : ''}">${T('Nach Termin', 'By date')}</button><button type="button" data-jps="tier" class="${jpSort === 'tier' ? 'on' : ''}">${T('Nach Stärke', 'By strength')}</button></span><span class="sp"></span><button type="button" class="btn sm" data-go="#wiki/release-plan">🗓️ ${T('Release-Plan', 'Release plan')}</button></div>`;
+    if (!L.length) h += `<div class="empty">${T('Gerade keine JP-only-Karten.', 'No JP-only cards right now.')}</div>`;
+    h += '<div class="list" style="margin-top:10px">' + L.map((o, i) => {
+      const x = o.x, c = card(o.id), d = o.gd ? days(o.gd) : null;
+      const when = o.gd ? `<span class="pill ${o.how === 'est' ? 'est' : 'soon'}">${o.how === 'est' ? T('geschätzt', 'estimated') : T('geplant', 'planned')}</span> ${fmtDate(o.gd)}${d != null && d > 0 ? ' · ' + inDays(d) : ''}` : `<span class="muted">${T('unbekannt', 'unknown')}</span>`;
+      return `<details class="box" style="margin:0"><summary style="list-style:none;cursor:pointer"><div class="li r-${esc(c[1])}" style="border:0;padding:0;background:none"><span class="hd"><img src="${head(o.id)}" alt="" loading="lazy"></span>
+        <span class="t"><b><span class="tier t-${esc(x[1])}">${esc(x[1])}</span>${esc(c[0])}</b><small>${esc(c[1])} · ${esc(c[2])} · ${esc(c[3])}${o.jpd ? ' · JP ' + fmtDate(o.jpd) : ''}</small><small style="display:block">Global: ${when}</small></span>
+        <span class="v">+${pc(x[3])}<small>${T('Beitrag', 'contribution')} · ${T('Team', 'team')} ${pc(x[2])}</small></span></div></summary>
+        <p class="small muted">${T('Sein eigenes Bestteam im JP-CC', 'Its own best team in JP Club Contest')} (${T('Hauptangreifer', 'main scorer')} ${esc(name(x[8]))}). ${T('Je Boss', 'Per boss')}: ${perHtml(x[9] || {})}.</p>${teamHtml(x[5], x[6], x[7], null)}
+        <div class="row"><button type="button" class="btn sm" data-go="#cc/tierlist">${T('In der CC-Tierlist', 'In the CC tier list')}</button><button type="button" class="btn sm" data-go="#wiki/player-${o.id}">${T('Karte im Wiki', 'Card in the wiki')}</button></div></details>`;
+    }).join('') + '</div>';
+    h += `<p class="small muted">${T('„Beitrag“ = wie viel schwächer sein Team mit einer N-Karte auf seinem Platz wäre, in % des besten Teams (CC-Tierlist).', '“Contribution” = how much weaker his team would be with an N card on his spot, in % of the best team (CC tier list).')}</p>`;
+    el.innerHTML = h;
+  }
+
+  // ---------------------------------------------------------------- Meta-Bericht
+  let reps = null, repOpen = null;
+  async function renderMeta() {
+    const el = $('#pg-meta');
+    if (!reps) {
+      el.innerHTML = `<header class="hero"><h1>${T('Meta-Bericht', 'Meta report')}</h1></header><div class="empty">…</div>`;
+      try { reps = await (await fetch('reports/index.json', { cache: 'no-cache' })).json(); } catch (e) { reps = { list: [] }; }
+    }
+    const list = reps.list || [];
+    if (!repOpen && list[0]) repOpen = list[0].file;
+    let rep = null; if (repOpen) { try { rep = await (await fetch('reports/' + repOpen)).json(); } catch (e) { rep = null; } }
+    let h = `<header class="hero"><h1>${T('Meta-Bericht', 'Meta report')}</h1><p>${T('Jeden Montag: was sich in der Woche geändert hat – Tierlisten, Bestteams, Simulator, Banner, Codes und Videos. Auch als Post im Discord.', 'Every Monday: what changed during the week – tier lists, best teams, simulator, banners, codes and videos. Also posted on Discord.')}</p></header>`;
+    if (list.length > 1) h += `<div class="row" style="margin-bottom:8px"><label class="small muted">${T('Woche', 'Week')} <select id="repSel" class="btn sm">${list.map(r => `<option value="${esc(r.file)}"${r.file === repOpen ? ' selected' : ''}>${fmtDate(r.date)}</option>`).join('')}</select></label></div>`;
+    if (!rep) h += `<div class="empty">${T('Noch kein Bericht.', 'No report yet.')}</div>`;
+    else {
+      h += `<div class="rep"><p class="muted small">${T('Zeitraum', 'Period')}: ${fmtDate(rep.since)} – ${fmtDate(rep.date)}${rep.sim ? ' · CC-Sim ' + esc(rep.sim[0]) + (rep.sim[0] !== rep.sim[1] ? ' → ' + esc(rep.sim[1]) : '') : ''}</p>`;
+      if (rep.tldr) h += `<div class="box hi">${md(de ? rep.tldr.de : rep.tldr.en)}</div>`;
+      (rep.sections || []).forEach(s => {
+        if (!s.items || !s.items.length) return;
+        h += `<h2>${esc(s.ico || '')} ${esc(de ? s.title.de : s.title.en)}</h2><ul>${s.items.map(it => `<li>${md(de ? it.de : it.en)}</li>`).join('')}</ul>`;
+      });
+      h += '</div>';
+    }
+    el.innerHTML = h;
+    const sel = $('#repSel'); if (sel) sel.addEventListener('change', () => { repOpen = sel.value; renderMeta(); });
+  }
+
+  // ---------------------------------------------------------------- Bestenlisten
+  const LB = { cc: [T('Club Contest', 'Club Contest'), T('bester Score', 'best score')], peak: ['Peak', T('Punkte', 'points')], mg: ['Match Guess', T('Trefferquote', 'hit rate')] };
+  let lbKind = 'cc', lbData = {};
+  async function renderLb() {
+    const el = $('#pg-leaderboard'), reg = P.reg === 'jp' ? 'jp' : 'gl', key = lbKind + ':' + reg;
+    let h = `<header class="hero"><h1>${T('Bestenlisten', 'Leaderboards')}</h1><p>${T('Echte Werte direkt aus dem Spiel: Der <b>HFH Client</b> liest sie mit (nur lesend) und trägt sie hier ein, mit Rahmen, Titel und [HFH]-Abzeichen aus dem Client.', 'Real values straight from the game: the <b>HFH Client</b> reads them (read only) and puts them here, with frame, title and [HFH] badge from the client.')}</p></header>
+      <div class="row"><span class="seg">${Object.keys(LB).map(k => `<button type="button" data-lb="${k}" class="${k === lbKind ? 'on' : ''}">${esc(LB[k][0])}</button>`).join('')}</span>${regSeg()}</div>`;
+    if (!(key in lbData)) {
+      el.innerHTML = h + '<div class="empty">…</div>';
+      try { const r = await fetch(`/api/client/board?kind=${lbKind}&region=${reg}`); lbData[key] = r.ok ? await r.json() : { off: true }; } catch (e) { lbData[key] = { off: true }; }
+    }
+    const d = lbData[key];
+    if (d.off) h += `<div class="empty">${T('Die Bestenlisten sind hier gerade nicht erreichbar (nur auf fly-high-hub.pages.dev).', 'Leaderboards aren’t reachable here right now (only on fly-high-hub.pages.dev).')}</div>`;
+    else if (!d.rows || !d.rows.length) h += `<div class="empty">${T('Noch niemand eingetragen. Wer den HFH Client nutzt, landet nach dem nächsten Match automatisch hier.', 'Nobody yet. Everyone using the HFH Client lands here automatically after their next match.')}</div>`;
+    else {
+      const fmt = v => lbKind === 'mg' ? pc(v) : Math.round(v).toLocaleString(de ? 'de-DE' : 'en-US');
+      h += `<table class="lb"><thead><tr><th>#</th><th>${T('Spieler', 'Player')}</th><th class="hide-s">${T('Info', 'Info')}</th><th style="text-align:right">${esc(LB[lbKind][1])}</th></tr></thead><tbody>${d.rows.map((r, i) => {
+        const av = r.cos && D.cards[r.cos.avatar] ? `<img src="${head(r.cos.avatar)}" alt="" style="width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:6px">` : '';
+        return `<tr><td class="rk">${i + 1}</td><td>${av}${r.cos && r.cos.badge !== false ? '<span class="hfhb">HFH</span>' : ''}<b>${esc(r.name || '?')}</b>${r.cos && r.cos.title_text ? ` <small class="muted">${esc(r.cos.title_text)}</small>` : ''}</td><td class="hide-s small muted">${esc(r.extra || '')}</td><td class="n">${fmt(r.value)}</td></tr>`;
+      }).join('')}</tbody></table><p class="small muted">${T('Stand', 'Updated')}: ${new Date(d.at || Date.now()).toLocaleString(de ? 'de-DE' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</p>`;
+    }
+    el.innerHTML = h;
+  }
+
+  // ---------------------------------------------------------------- Seitenwechsel, Klicks
+  const PAGES = { 'for-you': renderMe, banners: renderBanners, 'jp-preview': renderJp, meta: renderMeta, leaderboard: renderLb };
+  let cur = null;
+  function showPage(p) {
+    if (!PAGES[p]) p = 'for-you';
+    cur = p;
+    document.querySelectorAll('.page').forEach(s => { s.hidden = s.id !== 'pg-' + p; });
+    document.querySelectorAll('.snav [data-tab]').forEach(b => { if (b.dataset.tab === p) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (location.hash.slice(1) !== p) history.replaceState(null, '', '#' + p);
+    PAGES[p]();
+  }
+  function applyLang() {
+    de = lang() === 'de'; document.documentElement.lang = de ? 'de' : 'en';
+    const TX = { brand: ['Für dich', 'For you'], brandSub: ['Tipps für dein Konto', 'tips for your account'], navMe: ['Für dich', 'For you'], navBan: ['Banner-Wert', 'Banner worth'], navJp: ['JP-Vorschau', 'JP preview'], navMeta: ['Meta-Bericht', 'Meta report'], navLb: ['Bestenlisten', 'Leaderboards'] };
+    document.querySelectorAll('[data-t]').forEach(el => { const t = TX[el.dataset.t]; if (t) el.textContent = de ? t[0] : t[1]; });
+    LB.cc[1] = T('bester Score', 'best score'); LB.peak[1] = T('Punkte', 'points'); LB.mg[1] = T('Trefferquote', 'hit rate');
+    if (cur) PAGES[cur]();
+  }
+  document.querySelector('.snav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showPage(b.dataset.tab); });
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
+    const rg = e.target.closest('[data-reg]'); if (rg) { P.reg = rg.dataset.reg; saveP(); PAGES[cur](); return; }
+    const cc = e.target.closest('[data-cc]'); if (cc) { const pl = $('#pg-for-you')._plan; if (!pl) return; const k = cc.dataset.cc;
+      const r = k === 'best' ? pl.best : /^alt/.test(k) ? pl.alt[+k.slice(3)] : pl.close[+k.slice(5)]; if (r) toCC(r, T('Für dich', 'For you') + ' · ' + name(r.id)); return; }
+    const js = e.target.closest('[data-jps]'); if (js) { jpSort = js.dataset.jps; renderJp(); return; }
+    const lb = e.target.closest('[data-lb]'); if (lb) { lbKind = lb.dataset.lb; renderLb(); return; }
+    if (e.target.closest('#kontoTake')) takeKonto(e.target.closest('#kontoTake'));
+  });
+  document.addEventListener('change', e => { if (e.target.id === 'nrChk') { P.nr = e.target.checked; saveP(); renderMe(); } });
+  addEventListener('storage', e => { if (e.key === 'hfh:lang') applyLang(); else if (/^hfh:own$|^hfh-cc-sim-v1:profiles$|^hfh:konto:res$/.test(e.key || '') && cur && cur !== 'meta' && cur !== 'leaderboard') PAGES[cur](); });
+  addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== cur && PAGES[h]) showPage(h); });
+
+  applyLang();
+  showPage(location.hash.slice(1) || 'for-you');
+  if (location.protocol !== 'file:') loadAcct();
+})();
