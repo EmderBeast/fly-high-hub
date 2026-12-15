@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vorschläge aus dem Client – Fly High Hub</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+  :root { --bg: #0b1220; --card: #111b2e; --line: #22304a; --ink: #e7ecf5; --mute: #8b97ad; --soft: #a9b4c8; --acc: #46e0dc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { margin: 0 0 2px; font-size: 26px; } p { color: var(--soft); margin: 0 0 14px; } a { color: var(--acc); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 18px; }
+  button { background: #1a2740; color: var(--ink); border: 1px solid #2c3d5e; border-radius: 9px; padding: 6px 11px; font: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--acc); color: #0b1d1d; border-color: var(--acc); font-weight: 700; }
+  .msg { padding: 12px 14px; border-radius: 10px; background: #13213a; border: 1px solid #2c3d5e; }
+  .fb { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .fb.new { border-color: var(--acc); }
+  .fb .meta { color: var(--mute); font-size: 13px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .fb .text { white-space: pre-wrap; margin: 8px 0; overflow-wrap: anywhere; }
+  .fb .note { color: var(--soft); font-size: 13px; }
+  .k { font-weight: 700; border-radius: 6px; padding: 0 6px; font-size: 12px; }
+  .k.idea { background: #1d4d3c; } .k.bug { background: #5a1f2a; } .k.other { background: #2c3d5e; }
+  .sp { flex: 1; } .fb button { padding: 3px 9px; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Vorschläge aus dem HFH Client</h1>
+  <p>Was Nutzer im Client unter „Feedback“ schreiben. Nur für Emder sichtbar. E-Mail-Adressen und lange Nummern sind schon unkenntlich gemacht.</p>
+  <div id="out" class="msg">Lade …</div>
+  <div id="app" hidden>
+    <div class="bar" id="tabs"></div>
+    <div id="list"></div>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), out = $('#out'), app = $('#app');
+  const KIND = { idea: 'Idee', bug: 'Fehler', other: 'Sonstiges' }, ST = { '': 'Alle', new: 'Neu', read: 'Gelesen', done: 'Erledigt' };
+  let filter = 'new', data = null;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  async function load() {
+    let r; try { r = await fetch('/api/client/feedback' + (filter ? '?status=' + filter : ''), { credentials: 'same-origin' }); } catch (e) { out.textContent = 'Keine Verbindung.'; return; }
+    if (r.status === 403) { out.innerHTML = 'Nur für Emder. <a href="/api/acct/login?back=%2Fclient%2Ffeedback%2F">Mit Discord anmelden</a>, danach kommst du automatisch hierher zurück.'; app.hidden = true; return; }
+    if (!r.ok) { out.textContent = 'Fehler ' + r.status; return; }
+    data = await r.json(); out.hidden = true; app.hidden = false; render();
+  }
+  async function act(body) {
+    const r = await fetch('/api/client/feedback', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) alert('Fehler ' + r.status); else load();
+  }
+  function render() {
+    const c = data.counts || {};
+    $('#tabs').innerHTML = Object.entries(ST).map(([k, v]) => `<button data-f="${k}" aria-pressed="${k === filter}">${v}${k ? ' (' + (c[k] || 0) + ')' : ''}</button>`).join('');
+    $('#list').innerHTML = data.items.length ? data.items.map(x => `<div class="fb ${x.status}">
+      <div class="meta"><span class="k ${esc(x.kind)}">${KIND[x.kind] || x.kind}</span><span>${new Date(x.at).toLocaleString('de-DE')}</span>
+        <span>${x.name ? esc(x.name) : 'ohne Anmeldung'}</span>${x.page ? `<span>Seite ${esc(x.page)}</span>` : ''}${x.version ? `<span>v${esc(x.version)}</span>` : ''}
+        <span class="sp"></span>${['new', 'read', 'done'].filter(s => s !== x.status).map(s => `<button data-id="${x.id}" data-s="${s}">${ST[s]}</button>`).join('')}
+        <button data-id="${x.id}" data-note="1">Notiz</button><button data-id="${x.id}" data-del="1">Löschen</button></div>
+      <div class="text">${esc(x.text)}</div>${x.note ? `<div class="note">Notiz (sieht der Nutzer): ${esc(x.note)}</div>` : ''}</div>`).join('') : '<p>Nichts in dieser Liste.</p>';
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.f != null) { filter = b.dataset.f; load(); }
+    else if (b.dataset.s) act({ op: 'status', id: +b.dataset.id, status: b.dataset.s });
+    else if (b.dataset.note) { const x = data.items.find(i => i.id === +b.dataset.id); const n = prompt('Notiz für den Nutzer (sieht er im Client):', x.note || ''); if (n != null) act({ op: 'status', id: x.id, status: x.status === 'new' ? 'read' : x.status, note: n }); }
+    else if (b.dataset.del && confirm('Vorschlag löschen?')) act({ op: 'delete', id: +b.dataset.id });
+  });
+  load();
+})();
+</script>
+</body>
+</html>
