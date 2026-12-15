@@ -118,7 +118,13 @@ class Emu:
                 log(f"Vorhandene Umleitung gemerkt (wird danach wiederhergestellt): {self.saved_rules} proxy={self.saved_proxy}")
             for r in self.saved_rules:
                 self.su("iptables -t nat -D " + r)
-            self.adb("shell", "settings", "put", "global", "http_proxy", ":0")   # Garena braucht keinen Proxy
+            # Proxy der Instanz (z. B. mitm 127.0.0.1:8092 mit CDN-Cache, ohne den das Spiel beim Laden hängt) stehen
+            # lassen, solange er auf dem PC läuft; zeigt er ins Leere, für den Lauf abschalten (danach wiederhergestellt)
+            px = self.saved_proxy
+            if px in ("", "null", ":0") or not port_in_use(int(px.rsplit(":", 1)[-1]) if px.rsplit(":", 1)[-1].isdigit() else 0):
+                if px not in ("", "null", ":0"):
+                    log(f"Proxy {px} läuft nicht auf dem PC - für den Lauf aus")
+                self.adb("shell", "settings", "put", "global", "http_proxy", ":0")
             self.adb("reverse", f"tcp:{PORT}", f"tcp:{PORT}")
             ok, out = self.su(f"iptables -t nat -A {RULE}")
             if not ok:
@@ -262,6 +268,7 @@ def publish(cap, dry):
     git = lambda *a, t=120: run(["git", "-C", str(repo), *a], timeout=t)
     git("fetch", "-q", "origin", "main")
     git("checkout", "-q", "-B", "main", "origin/main")
+    git("reset", "-q", "--hard", "origin/main")   # eigener Klon nur für diese Läufe: lokale Änderungen nie behalten
     f = repo / "tools" / "matchguess" / "capture" / f"term{cap['term']}.json"
     f.parent.mkdir(parents=True, exist_ok=True)
     old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
