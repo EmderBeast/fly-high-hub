@@ -4477,7 +4477,9 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 // CALIB 34 (04.12.2026, version 4.63.274): Team Morale as in the game: +6 per own touch (skill or not), +10 for a point won, +30 for
 //   a point lost (battleconstant, morale log of the video of 07.11.2026, captures). The awakening lasts 8 boosted touches: the touch
 //   that fills the bar no longer uses one of them up (up to 4.63.273 an awakening from a touch boosted only 7, from a point 8).
-HFH.CALIB = 36;
+// CALIB 37 (15.12.2026, version 4.63.305): Korai S3 Strength/Spirit alternates only when he starts on Platz 1 (rule korS3Pos1,
+//   303 Global captures), not without R4 as in 4.63.302.
+HFH.CALIB = 37;
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   finishLastRally: true, blockTimeOnce: true, pSpikePoint: 1, firstSpikeReceived: 'prob', memBench: false,
@@ -4584,6 +4586,7 @@ HFH.defaultCC = () => ({
   oiR2: 'nc',                 // 4.63.195: Oikawa ScF R2 cuts Synchronized Pass at most once per net crossing ('act': every critical action of a teammate, 37 crossings per match; server: 9.5 Ults instead of 11.5)
   suR4eLoss: true,            // 4.63.195 PROVISIONAL: Sugawara AS R4 extra DEF Technique for a short rally only on a lost point (server: none on 41 blocks, but all reference matches were won 11:0 to 13:0)
   korS3R4: true,              // 4.63.302: with Korai's R4 his S3 Strength/Spirit is renewed at every rally end while Awareness/Reflex are over the limit (Global CC captures 08./09.12.2026, 22 of 22 rallies); false: every other rally as without R4
+  korS3Pos1: true,            // 4.63.305: Korai's S3 Strength/Spirit every other rally only when he starts on Platz 1 (first entry of the lineup, first server), every rally on any other place, with or without R4 (303 Global CC captures 06.-09.12.2026: 372 of 386 vs 946 of 948); false: korS3R4 decides
   korS3R1: true,              // 4.63.302: Korai's S3 Strength/Spirit already in rally 1, from his first touch with Awareness/Reflex over the limit (10 of 10 Global CC captures, 06.-09.12.2026); false: from rally 2
   korS3Round: true,           // 4.63.187: Korai WS S3 Strength/Spirit is checked at the end of a rally and holds for the next one; an active one runs out instead (every other rally, CC capture 17.11.2026)
   kiS4Before: true,           // 4.63.217: Kita FF S4 removes debuffs and gives its buffs before his own receive (JP captures 19.11.2026, 4 of 4); false: after it, up to 4.63.216
@@ -4839,6 +4842,8 @@ HFH.migrateCC = cc => {
   if (v < 35) for (const k of ['osS2Cd', 'hiS2Cd', 'lvS2Cd', 'giS2Cd', 'keMemTable', 'tsMemTable', 'opMemTable', 'ennoMem', 'uaBondGl', 'bbBondTurns']) cc[k] = true;
   // 4.63.302 (CALIB 36): Korai S3 as in the December Global CC captures (rules korS3R4, korS3R1)
   if (v < 36) for (const k of ['korS3R4', 'korS3R1']) if (cc[k] == null) cc[k] = true;
+  // 4.63.305 (CALIB 37): Korai S3 by his place in the lineup (rule korS3Pos1)
+  if (v < 37 && cc.korS3Pos1 == null) cc.korS3Pos1 = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -7455,7 +7460,7 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.304';
+HFH.VERSION = '4.63.305';
 // cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page "What's new"
 // or when the window "New since your last visit" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.
 HFH.changelog = lang => (HFH.CHANGELOG || []).map(e => ({v: e.v, date: e.date, items: e[lang] || e.en}));
@@ -7528,7 +7533,12 @@ K[5701] = k => {
   // buff 57013165 "-+" at every rally end, off only after a rally ending with Awareness 0.33 / 0.15). Without R4 (S3 Lv1, R2) it
   // stays every other rally (10 Global CC captures 06./07.12.2026). Rule korS3R1: in both cases Korai gets it in the middle of
   // rally 1 at the first touch with Awareness/Reflex over the limit (10 of 10 captures, frames 31-58), not only from rally 2.
-  const every = () => sim.cc.korS3R4 !== false && k.has('R4');
+  // 4.63.305 (rule korS3Pos1): it is not R4 but his place in the lineup. 303 Global captures with Korai (06.-09.12.2026): on
+  // Platz 1 (first entry of the formation, the first server) the renewed buff is taken off again at every second rally end
+  // (372 of 386 rally ends with the buff on and Awareness/Reflex over the limit), on any other place it stays (946 of 948), with
+  // or without R4. Tables (Global = JP): 57013162/63 GetProperty 12/9 > 10000, TimePoint 7, CDType 3 (rallies) CDValue 1; buffs
+  // 57013164/65 Time 3/1, OverlayLimit 1; no R4 row touches them. korS3Pos1: false = the rule of 4.63.302 (korS3R4: R4 = every rally).
+  const every = () => sim.cc.korS3Pos1 !== false ? !(p.starter && p.homeSlot === 1) : (sim.cc.korS3R4 !== false && k.has('R4'));
   let s3Next = null, s3Had = {s: false, p: false};
   const liveCheck = () => {
     if (sim.cc.korS3Round === false) return;
@@ -12278,7 +12288,7 @@ HFH.POT_GUIDE = {date: '03.12.2026', ver: '4.63.270', tieN: 100, groups: {"Power
 // cc-schlank (tools/cc-schlank.py): big parts that are not needed at the start live in their own files and load on demand:
 // POT_WHY with the Potential guide, CHANGELOG with "What's new", P3D (the 3D view of a match) with the 3D switch.
 // HFH.lazy(key) -> Promise; a failed download can be tried again.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.efb351d756.js', CHANGELOG: 'data/changelog.4d4f492672.js', P3D: 'data/play3d.91052956be.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.efb351d756.js', CHANGELOG: 'data/changelog.7fd698d56d.js', P3D: 'data/play3d.91052956be.js'}, jobs = {};
   return k => jobs[k] || (jobs[k] = HFH[k] ? Promise.resolve(HFH[k]) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = files[k];
     s.onload = () => ok(HFH[k]); s.onerror = () => { delete jobs[k]; s.remove(); no(new Error('load ' + k)); }; document.head.appendChild(s); })); })();
 
@@ -13688,6 +13698,8 @@ const D = {
   'Kita FF S4 (RALLY THE TROOPS): Mitgeschnittene JP-Challenges (19.11.2026), 4 von 4 Fällen: Beim Auslösen entfernt der Server sofort die Debuff-Stapel, gibt +15 % ATK/DEF Technique, und Kitas S3-[Defense]-Stapel steigen, 6 bis 13 Frames vor seiner S4-Annahme. Die Annahme zählt also schon mit. Aus: erst nach der Annahme (bis 4.63.216).': ['Kita FF S4 (RALLY THE TROOPS): recorded JP challenges (19.11.2026), 4 of 4 cases: when it triggers, the server removes the debuff stacks at once, gives +15 % ATK/DEF Technique, and Kita’s S3 [Defense] stacks rise, 6 to 13 frames before his S4 receive. So the receive already counts. Off: only after the receive (up to 4.63.216).', 'Kita FF S4 (RALLY THE TROOPS) : défis JP enregistrés (19.11.2026), 4 cas sur 4 : au déclenchement, le serveur retire aussitôt les piles de debuff, donne +15 % de Technique ATK/DEF, et les piles S3 [Defense] de Kita montent, 6 à 13 images avant sa réception S4. La réception compte donc déjà. Désactivé : seulement après la réception (jusqu’à 4.63.216).', 'Kita FF S4 (RALLY THE TROOPS): desafíos JP grabados (19.11.2026), 4 de 4 casos: al activarse, el servidor quita al instante las acumulaciones de debuff, da +15 % de Technique ATK/DEF, y suben las acumulaciones S3 [Defense] de Kita, de 6 a 13 fotogramas antes de su recepción S4. Así que la recepción ya cuenta. Desactivado: solo después de la recepción (hasta 4.63.216).'],
   'Kuroos S3-Spirit zählt schon für die Ballberührung, die sie auslöst': ['Kuroo’s S3 Spirit already counts for the ball contact that triggers it', 'Le Spirit S3 de Kuroo compte déjà pour la touche de balle qui le déclenche', 'El Spirit S3 de Kuroo ya cuenta para el toque que lo activa'],
   'Mitgeschnittenes CC-Match (17.11.2026): Kuroo hat bei allen 17 Blocks seine +100 % Spirit, auch beim ersten Block eines Ballwechsels.': ['Recorded CC match (17.11.2026): Kuroo has his +100 % Spirit on all 17 blocks, also on the first block of a rally.', 'Match CC enregistré (17.11.2026) : Kuroo a ses +100 % de Spirit sur les 17 contres, même sur le premier contre d’un échange.', 'Partido CC grabado (17.11.2026): Kuroo tiene su +100 % de Spirit en los 17 bloqueos, también en el primer bloqueo de una jugada.'],
+  'Korais S3-Strength/Spirit nur jeden zweiten Ballwechsel, wenn er auf Platz 1 startet': ['Korai’s S3 Strength/Spirit only every other rally when he starts on Platz 1', 'Strength/Spirit S3 de Korai un échange sur deux seulement s’il commence à la place 1', 'Strength/Spirit S3 de Korai solo una jugada de cada dos si empieza en el puesto 1'],
+  '303 Garena-CC-Mitschnitte mit Korai (06.-09.12.2026): Startet Korai auf Platz 1 der Aufstellung (erster Aufschläger), nimmt das Spiel den erneuerten Buff an jedem zweiten Ballwechsel-Ende gleich wieder weg (372 von 386 Fällen). Auf jedem anderen Platz bleibt er (946 von 948), mit und ohne R4. Aus: R4 entscheidet (Regel aus 4.63.302).': ['303 Garena CC captures with Korai (06-09.12.2026): when Korai starts on place 1 of the lineup (first server), the game takes the renewed buff away again at every second rally end (372 of 386 cases). On any other place it stays (946 of 948), with or without R4. Off: R4 decides (rule of 4.63.302).', '303 captures CC Garena avec Korai (06-09.12.2026) : quand Korai commence à la place 1 de la formation (premier serveur), le jeu retire le buff renouvelé à chaque deuxième fin d’échange (372 cas sur 386). À toute autre place il reste (946 sur 948), avec ou sans R4. Désactivé : le R4 décide (règle de 4.63.302).', '303 capturas CC de Garena con Korai (06-09.12.2026): cuando Korai empieza en el puesto 1 de la alineación (primer sacador), el juego quita de nuevo el buff renovado en cada segundo final de jugada (372 de 386 casos). En cualquier otro puesto se queda (946 de 948), con o sin R4. Desactivado: decide el R4 (regla de 4.63.302).'],
   'Mit Korais R4: S3-Strength/Spirit jeden Ballwechsel': ['With Korai’s R4: S3 Strength/Spirit every rally', 'Avec le R4 de Korai : Strength/Spirit S3 à chaque échange', 'Con el R4 de Korai: Strength/Spirit S3 en cada jugada'],
   'Garena-Mitschnitte (CC, 08./09.12.2026, Korai S3 Lv3 mit R4): Am Ende jedes Ballwechsels läuft der Buff aus und kommt sofort wieder, solange Awareness/Reflex über der Grenze liegen (22 von 22 Ballwechseln). Ohne R4 (Mitschnitte 06./07.12.) bleibt es jeder zweite Ballwechsel. Aus: auch mit R4 nur jeder zweite.': ['Garena captures (CC, 08/09.12.2026, Korai S3 Lv3 with R4): at the end of every rally the buff runs out and comes back at once while Awareness/Reflex are over the limit (22 of 22 rallies). Without R4 (captures 06/07.12.) it stays every other rally. Off: every other rally with R4 too.', 'Captures Garena (CC, 08/09.12.2026, Korai S3 Nv3 avec R4) : à la fin de chaque échange le buff expire et revient aussitôt tant que Awareness/Reflex dépassent la limite (22 échanges sur 22). Sans R4 (captures 06/07.12.) cela reste un échange sur deux. Désactivé : un sur deux aussi avec R4.', 'Capturas de Garena (CC, 08/09.12.2026, Korai S3 Nv3 con R4): al final de cada jugada el buff expira y vuelve enseguida mientras Awareness/Reflex superen el límite (22 de 22 jugadas). Sin R4 (capturas 06/07.12.) sigue siendo una jugada de cada dos. Desactivado: una de cada dos también con R4.'],
   'Korais S3-Strength/Spirit schon in Ballwechsel 1': ['Korai’s S3 Strength/Spirit already in rally 1', 'Strength/Spirit S3 de Korai dès l’échange 1', 'Strength/Spirit S3 de Korai ya en la jugada 1'],
@@ -19301,6 +19313,7 @@ const RULES = [
     ['kiS4Before', 'Kitas S4 wirkt schon vor seiner eigenen Annahme', 'b', 'Kita FF S4 (RALLY THE TROOPS): Mitgeschnittene JP-Challenges (19.11.2026), 4 von 4 Fällen: Beim Auslösen entfernt der Server sofort die Debuff-Stapel, gibt +15 % ATK/DEF Technique, und Kitas S3-[Defense]-Stapel steigen, 6 bis 13 Frames vor seiner S4-Annahme. Die Annahme zählt also schon mit. Aus: erst nach der Annahme (bis 4.63.216).'],
     ['kuS3Pre', 'Kuroos S3-Spirit zählt schon für die Ballberührung, die sie auslöst', 'b', 'Mitgeschnittenes CC-Match (17.11.2026): Kuroo hat bei allen 17 Blocks seine +100 % Spirit, auch beim ersten Block eines Ballwechsels.'],
     ['korRecvMinCd', 'Korais Versatile: Receive kommt frühestens nach so vielen Netzüberquerungen wieder (0 = wie die Tabelle)', 'n', 'Garena-Mitschnitte (6 CC-Matches, 82 Annahmen): Die erste Annahme eines Ballwechsels war 58 von 60 Mal Versatile, eine zweite im selben Ballwechsel nie (22 von 22). Mit Hirugamis S1 (−4) wäre die Abklingzeit laut Tabelle 2.'],
+    ['korS3Pos1', 'Korais S3-Strength/Spirit nur jeden zweiten Ballwechsel, wenn er auf Platz 1 startet', 'b', '303 Garena-CC-Mitschnitte mit Korai (06.-09.12.2026): Startet Korai auf Platz 1 der Aufstellung (erster Aufschläger), nimmt das Spiel den erneuerten Buff an jedem zweiten Ballwechsel-Ende gleich wieder weg (372 von 386 Fällen). Auf jedem anderen Platz bleibt er (946 von 948), mit und ohne R4. Aus: R4 entscheidet (Regel aus 4.63.302).'],
     ['korS3R4', 'Mit Korais R4: S3-Strength/Spirit jeden Ballwechsel', 'b', 'Garena-Mitschnitte (CC, 08./09.12.2026, Korai S3 Lv3 mit R4): Am Ende jedes Ballwechsels läuft der Buff aus und kommt sofort wieder, solange Awareness/Reflex über der Grenze liegen (22 von 22 Ballwechseln). Ohne R4 (Mitschnitte 06./07.12.) bleibt es jeder zweite Ballwechsel. Aus: auch mit R4 nur jeder zweite.'],
     ['korS3R1', 'Korais S3-Strength/Spirit schon in Ballwechsel 1', 'b', 'Garena-Mitschnitte (10 CC-Matches, 06.-09.12.2026): Korai bekommt den Buff mitten in Ballwechsel 1, sobald Awareness/Reflex nach seiner ersten Ballberührung über der Grenze liegen. Aus: erst ab Ballwechsel 2.'],
     ['korS3Round', 'Korais S3-Strength/Spirit nur jeden zweiten Ballwechsel', 'b', 'Mitgeschnittenes CC-Match (17.11.2026): Die Prüfung läuft am Ende eines Ballwechsels und gilt für den nächsten; ist der Buff noch aktiv, läuft er stattdessen aus. Aus: bei jedem Skill geprüft (bis 4.63.186).'],
