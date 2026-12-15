@@ -38,6 +38,7 @@ Spulen: `functions/wiki/vid/[[path]].js` beantwortet Range-Anfragen (pages.dev k
 ## Generatoren (Videos aus Daten, gleicher Stil)
 - `gen/cc-best.cjs g|jp` → Bestteam-Video CC (cc/index.html: BEST_B_*, BEST_WHY, HFH.VERSION). Rechnung: 400 Spiele je Team, jede Karte auf jedem Platz (16 Spiele, beste 8 mit 200 Spielen), jeder Skill aus (300 Spiele), gleiche Seeds. Je Gegner: Schlüsselspieler, beste Alternative mit Verlust in %, fehlender Skill.
 - `gen/sp.cjs <karten-id>` → SP-Video (Skills/Resonanz/Bond aus wiki/lib/hfh-data.js, Kurzfassung von Hand in `gen/sp-text.json`; CC-Zahlen aus BEST_WHY; Termin aus wiki/lib/release.js, Global-Schätzung = Japan + LAG wie im Wiki).
+- `gen/client.cjs [version] [datum]` → Vorstellungsvideo HFH Client (nur Funktionen der öffentlichen Fassung laut client/download/; Bilder wiki/img/vidx/client-*.webp; neue Version = Szenen/NEXT anpassen, neue id, Link in client/download/index.html umstellen).
 - `gen/peak-best.cjs` → Peak-Bestteam-Video (lädt peak/index.html mit Playwright, Rangliste wie die Meta-Seite; Abstand zum zweitbesten Team und was es anders macht).
 - Neue Sim-Version → Generator erneut laufen lassen (die id enthält die Version, also neue Datei und neues Video).
 

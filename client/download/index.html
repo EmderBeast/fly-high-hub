@@ -33,6 +33,11 @@
   .shots figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
   .shots img { width:100%; display:block; cursor:zoom-in; }
   .shots figcaption { padding:8px 12px; font-size:13px; color:var(--dim); }
+  .vid { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .vid video { width:100%; display:block; background:#000; aspect-ratio:16/9; }
+  .vid .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:8px 12px; font-size:13px; color:var(--dim); }
+  .vid button { background:transparent; color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:3px 10px; cursor:pointer; font:inherit; }
+  .vid button.on { background:var(--hot); color:#1a0d00; border-color:var(--hot); }
   ol, ul { padding-left:20px; }
   li { margin:4px 0; }
   .safe { background:#0d2a22; border:1px solid #1f5a47; border-left:4px solid #3ecf8e; border-radius:12px; padding:14px 18px; }
@@ -57,6 +62,24 @@
     </div>
     <img src="../img/shot-1.webp" alt="HFH Client home screen" onerror="this.remove()">
   </section>
+
+  <h2>Video: the client in 4 minutes</h2>
+  <div class="vid" id="vid" data-id="client-1.0-2026-12-15">
+    <video id="vidEl" controls preload="none" playsinline poster="/wiki/vid/client-1.0-2026-12-15.jpg" src="/wiki/vid/client-1.0-2026-12-15-f.mp4"></video>
+    <div class="bar">Voice: <button data-v="f">Female</button><button data-v="m">Male</button> · <a href="/#video/client-1.0-2026-12-15">open in the Hub</a> · <a href="/v/client-1.0-2026-12-15">share link</a></div>
+  </div>
+  <script>
+  (function () {
+    var box = document.getElementById("vid"), v = document.getElementById("vidEl"), id = box.dataset.id, voice = "f";
+    try { voice = localStorage.getItem("hfh:vidVoice") === "m" ? "m" : "f"; } catch (e) {}
+    function set(x) { voice = x; try { localStorage.setItem("hfh:vidVoice", x); } catch (e) {}
+      var t = v.currentTime, play = !v.paused; v.src = "/wiki/vid/" + id + (x === "f" ? "-f" : "") + ".mp4";
+      if (t) v.addEventListener("loadedmetadata", function f() { v.removeEventListener("loadedmetadata", f); v.currentTime = t; }); if (play) v.play();
+      box.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === x); }); }
+    box.querySelectorAll("button").forEach(function (b) { b.onclick = function () { set(b.dataset.v); }; });
+    set(voice);
+  })();
+  </script>
 
   <h2>What it does</h2>
   <div class="grid">
