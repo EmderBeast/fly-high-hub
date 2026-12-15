@@ -24,16 +24,23 @@ execFileSync(process.execPath, [path.join(HERE, "check-rar.cjs"), vj], { stdio: 
   await p.goto(pathToFileURL(path.join(B, "page.html")).href); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
   const total = await p.evaluate(() => window.TOTAL), starts = await p.evaluate(() => TIMING.map((s) => s.start));
   if (process.env.STILLS) { for (const t of process.env.STILLS.split(",")) { await p.evaluate((t) => render(t), +t); await p.screenshot({ path: path.join(B, `still-${t}.png`) }); } await b.close(); return; }
-  const FPS = 30, n = Math.ceil(total * FPS), silent = path.join(B, "silent.mp4");
+  const FPS = V.fps || (V.hq ? 60 : 30), n = Math.ceil(total * FPS), silent = path.join(B, "silent.mp4");
   const ff = spawn("ffmpeg", ["-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", silent], { stdio: ["pipe", "inherit", "inherit"] });
   for (let i = 0; i < n; i++) { await p.evaluate((t) => render(t), i / FPS); const buf = await p.screenshot({ type: "jpeg", quality: 92 }); if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once("drain", r)); if (i % 300 === 0) console.log(i, "/", n); }
+  const SFX = await p.evaluate(() => window.SFX || []);
   ff.stdin.end(); await new Promise((r) => ff.on("close", r)); await b.close();
+  // HQ (V.hq): eigene Musik + Geräusche (music.py), Musik duckt unter der Stimme (sidechain)
+  if (V.hq) { fs.writeFileSync(path.join(B, "sfx.json"), JSON.stringify(SFX)); execFileSync(PY, [path.join(HERE, "music.py"), String(total), path.join(B, "sfx.json"), B], { stdio: "inherit" }); }
   for (const tag of ["m", "f"]) {
     const ins = [], f = [];
     T.forEach((s, i) => { ins.push("-i", path.join(B, `s${i}_${tag}.wav`)); f.push(`[${i + 1}]adelay=${Math.round(starts[i] * 1000)}:all=1[a${i}]`); });
-    const fc = f.join(";") + ";" + T.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${T.length}:normalize=0,loudnorm=I=-16:TP=-1.5[out]`;
+    let fc = f.join(";") + ";" + T.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${T.length}:normalize=0,loudnorm=I=-16:TP=-1.5[out]`;
+    if (V.hq) { const k = T.length + 1; ins.push("-i", path.join(B, "music.wav"), "-i", path.join(B, "sfx.wav"));
+      fc = f.join(";") + ";" + T.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${T.length}:normalize=0,aformat=channel_layouts=stereo,asplit=2[vo][sc];` +
+        `[${k}]volume=0.22[mu];[mu][sc]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=600[mud];[${k + 1}]volume=0.55[fx];` +
+        `[vo][mud][fx]amix=inputs=3:normalize=0,loudnorm=I=-16:TP=-1.5[out]`; }
     const out = path.join(HUB, "wiki/vid", V.id + (tag === "f" ? "-f" : "") + ".mp4");
-    execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", silent, ...ins, "-filter_complex", fc, "-map", "0:v", "-map", "[out]", "-c:v", "libx264", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-shortest", "-movflags", "+faststart", out], { stdio: "inherit" });
+    execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", silent, ...ins, "-filter_complex", fc, "-map", "0:v", "-map", "[out]", "-c:v", "libx264", "-crf", V.hq ? "22" : "24", "-preset", "slow", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-shortest", "-movflags", "+faststart", out], { stdio: "inherit" });
     // Cloudflare Pages nimmt höchstens 25 MiB je Datei -> größere Videos als HLS (wiki/vid/<id>/m.m3u8 bzw. f.m3u8 + 6-s-Stücke), mp4 bleibt in build/
     if (fs.statSync(out).size > 24e6 || process.env.HLS) {
       const hd = path.join(HUB, "wiki/vid", V.id); fs.mkdirSync(hd, { recursive: true });
