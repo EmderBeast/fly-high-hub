@@ -21,3 +21,16 @@ Keine neue Einrichtung nötig: läuft, sobald die Konten laufen (`ACCOUNTS_DB`, 
 Test lokal: wie `tools/acct/README.md` (wrangler pages dev aus einer Kopie ohne `wrangler.jsonc`, **im Kopie-Ordner starten**, mit `chat-api/`), dann `node tools/client/e2e.cjs http://127.0.0.1:8788 shots/`.
 
 **Konto-Mitschnitte:** `PUT /api/client/konto` (Token) nach jedem Login, je Hub-Konto und Spieler-ID die letzten 10, höchstens 8 MB je Mitschnitt und 120 MB je Konto, in D1 in Stücken zu 0,9 MB (`client_caps`, `client_cap_parts`). Die Spieler-ID darf keinem anderen Hub-Konto gehören.
+
+## Extras nur für Emder (15.12.2026)
+
+Alle bekommen dieselbe exe. Timer stoppen, CC-KI, Trust-Tools und ähnliche Werkzeuge stecken **nicht** in der exe,
+sondern in einem Modul (zip), das nur hier im Dienst liegt (`client_extras`, `client_extra_parts`) und nur an Emders Hub-Konto geht.
+
+- Wer Emder ist, entscheidet nur der Discord-Login des Hubs: sha256 der Hub-Konto-ID in `ADMIN_H` (wie `/api/cap`) oder Variable `CLIENT_ADMINS`.
+  Spieler-IDs, Relay-Pakete oder Garena-Daten spielen dabei keine Rolle, deshalb kann sie niemand über ein Relay fälschen.
+- Der Client fragt `GET /api/client/extras` mit seinem Token. Nur bei `extras:true` lädt er `extras/get?name=…`, prüft die
+  Ed25519-Signatur mit dem eingebauten öffentlichen Schlüssel und lädt das Modul erst dann.
+- Hochladen: `PUT /api/client/extras {name, ver, data(base64 zip), sig(base64 Ed25519 über die zip-Bytes)}`, nur Emders Token.
+  Signieren nur auf dem PC mit dem Schlüssel aus `D:\HFH\client-signing\`.
+- Test: e2e.cjs prüft beide Fälle. Einmal ohne `CLIENT_ADMINS` (Sperre 403), einmal mit `--binding CLIENT_ADMINS=d111111111111111111` (ganzer Weg).

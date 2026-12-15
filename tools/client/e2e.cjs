@@ -74,6 +74,29 @@ const api = async (m, p, body, tok) => {
   p.once('dialog', d => d.accept()); await wcy().locator('summary').click(); await wcy().locator('li .del').last().click(); await p.waitForTimeout(800);
   ok((await p.evaluate(() => fetch('/api/client/konten').then(r => r.json()))).caps.length === 2, 'Mitschnitt gelöscht');
 
+  // Extras nur für Emder: läuft der Dienst mit CLIENT_ADMINS=<Test-Konto>, wird der ganze Weg geprüft, sonst die Sperre
+  const ex = await api('GET', 'extras', null, tok);
+  ok(ex.s === 200 && typeof ex.j.extras === 'boolean', 'extras: Antwort ' + JSON.stringify(ex.j));
+  ok((await api('GET', 'extras')).s === 401, 'extras ohne Token abgelehnt');
+  const { generateKeyPairSync, sign, verify, createHash } = require('crypto');
+  const kp = generateKeyPairSync('ed25519'), zip = Buffer.from('PK' + 'x'.repeat(1_500_000));
+  const sig = sign(null, zip, kp.privateKey).toString('base64');
+  const putX = (o, t = tok) => api('PUT', 'extras', Object.assign({ name: 'emder_tools', ver: '1.0.0', data: zip.toString('base64'), sig }, o), t);
+  if (!ex.j.extras) {
+    ok((await putX({})).s === 403, 'Nicht-Emder: Hochladen gesperrt');
+    ok((await api('GET', 'extras/get?name=emder_tools', null, tok)).s === 403, 'Nicht-Emder: Abrufen gesperrt');
+  } else {
+    const r = await putX({});
+    ok(r.s === 200 && r.j.sha === createHash('sha256').update(zip).digest('hex'), 'Emder: Modul (1,5 MB, mehrere Stücke) hochgeladen');
+    ok((await putX({ name: '../x' })).s === 400 && (await putX({ sig: 'abc' })).s === 400 && (await putX({ data: '***' })).s === 400, 'Emder: kaputte Namen/Signatur/Daten abgelehnt');
+    const l = await api('GET', 'extras', null, tok);
+    ok(l.j.list.length === 1 && l.j.list[0].ver === '1.0.0' && !('data' in l.j.list[0]), 'Emder: Liste ohne Daten');
+    const g = await api('GET', 'extras/get?name=emder_tools', null, tok), back = Buffer.from(g.j.data, 'base64');
+    ok(back.equals(zip) && verify(null, back, kp.publicKey, Buffer.from(g.j.sig, 'base64')), 'Emder: Modul vollständig zurück, Signatur gültig');
+    ok((await putX({ ver: '1.0.1', data: Buffer.from('PK2').toString('base64') })).s === 200 && (await api('GET', 'extras', null, tok)).j.list[0].ver === '1.0.1', 'Emder: neue Fassung ersetzt alte');
+    ok((await api('GET', 'extras/get?name=nix', null, tok)).s === 404, 'Emder: unbekanntes Modul 404');
+  }
+
   // Geräteliste im Hub + Trennen
   await p.goto(st.j.url); await p.waitForSelector('#devs:not([hidden])');
   ok((await p.textContent('#devList')).includes('Test-PC'), 'Hub zeigt verbundenen Client'); await shot(p, '4-geraete.png');

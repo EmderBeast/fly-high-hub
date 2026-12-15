@@ -26,10 +26,20 @@
 //   GET  /api/client/konten                      → Mitschnitte je Instanz/Spieler-ID (neueste zuerst)
 //   GET  /api/client/konto?id=N                  → ein Mitschnitt {hfhcap, msgs, …}
 //   POST /api/client/konto/delete {id}
+// Extras nur für Emder (15.12.2026: eine Client-Fassung für alle, Zusatzwerkzeuge nur für sein Konto):
+//   GET  /api/client/extras                      (Token) → {extras:false} | {extras:true, list:[{name, ver, sha, sig, size, t}]}
+//   GET  /api/client/extras/get?name=X           (Token, nur Emder) → {name, ver, sha, sig, data}   data = base64 (zip)
+//   PUT  /api/client/extras {name, ver, data, sig} (Token, nur Emder) Modul hochladen; ersetzt den alten Stand
+// Der Code der Extras steckt NICHT in der öffentlichen exe. Er liegt nur hier und wird nur an Emders Konto ausgeliefert.
+// Der Client prüft die Ed25519-Signatur (sig über die Bytes von data) mit dem eingebauten öffentlichen Schlüssel,
+// bevor er ein Modul lädt. Der Server prüft nur, wer fragt; den privaten Schlüssel kennt er nicht.
 
 const COOKIE = "hfh_s";
 const LINK_TTL = 10 * 60e3, TOKEN_DAYS = 365, MAX_COS = 4096, MAX_LOOKUP = 200, MAX_PROFILES = 6;
 const CAP_PART = 900_000, CAP_MAX = 8_000_000, CAPS_KEEP = 10, CAPS_USER_MAX = 120_000_000;
+const EXTRA_MAX = 8_000_000;
+// Wer Emder ist: sha256 der Hub-Konto-ID (wie /api/cap) oder Variable CLIENT_ADMINS (Konto-IDs, mit Komma getrennt)
+const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const REGIONS = new Set(["gl", "jp", "pgl", "pjp"]); // Garena Global, Garena JP, Private Server Global/JP
 
 const SCHEMA = [
@@ -40,7 +50,9 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS client_profiles_uid ON client_profiles(uid)`,
   `CREATE TABLE IF NOT EXISTS client_caps (id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, region TEXT, game_uid TEXT, instance TEXT, name TEXT, t INTEGER, size INTEGER, parts INTEGER)`,
   `CREATE INDEX IF NOT EXISTS client_caps_uid ON client_caps(uid, region, game_uid, t)`,
-  `CREATE TABLE IF NOT EXISTS client_cap_parts (cap_id INTEGER NOT NULL, n INTEGER NOT NULL, data TEXT, PRIMARY KEY (cap_id, n))`
+  `CREATE TABLE IF NOT EXISTS client_cap_parts (cap_id INTEGER NOT NULL, n INTEGER NOT NULL, data TEXT, PRIMARY KEY (cap_id, n))`,
+  `CREATE TABLE IF NOT EXISTS client_extras (name TEXT PRIMARY KEY, ver TEXT, sha TEXT, sig TEXT, size INTEGER, parts INTEGER, t INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS client_extra_parts (name TEXT NOT NULL, n INTEGER NOT NULL, data TEXT, PRIMARY KEY (name, n))`
 ];
 let schemaOk = null;
 function ensureSchema(db) {
@@ -225,6 +237,47 @@ async function lookup(req, env) {
   return json({ region, profiles }, 200, { "cache-control": "public, max-age=30" });
 }
 
+// ---------- Extras (nur Emder) ----------
+async function isAdmin(env, user) {
+  const extra = String(env.CLIENT_ADMINS || env.CAP_ADMINS || "").split(",").map(x => x.trim()).filter(Boolean);
+  return extra.includes(user.id) || ADMIN_H.includes(await sha256(user.id));
+}
+const EXTRA_NAME = /^[a-z][a-z0-9_]{0,31}$/;
+async function listExtras(env, user) {
+  if (!(await isAdmin(env, user))) return json({ extras: false });
+  const rs = await env.ACCOUNTS_DB.prepare(`SELECT name, ver, sha, sig, size, t FROM client_extras ORDER BY name`).all();
+  return json({ extras: true, list: rs.results || [] });
+}
+async function getExtra(env, user, url) {
+  if (!(await isAdmin(env, user))) return err("forbidden", 403);
+  const name = url.searchParams.get("name") || "";
+  if (!EXTRA_NAME.test(name)) return err("bad_name");
+  const db = env.ACCOUNTS_DB;
+  const row = await db.prepare(`SELECT name, ver, sha, sig, size, parts FROM client_extras WHERE name = ?`).bind(name).first();
+  if (!row) return err("not_found", 404);
+  const ps = await db.prepare(`SELECT data FROM client_extra_parts WHERE name = ? ORDER BY n`).bind(name).all();
+  const data = (ps.results || []).map(r => r.data).join("");
+  if (data.length !== row.size) return err("incomplete", 500);
+  return json({ name: row.name, ver: row.ver, sha: row.sha, sig: row.sig, data });
+}
+async function putExtra(req, env, user) {
+  if (!(await isAdmin(env, user))) return err("forbidden", 403);
+  let body; try { body = await readJson(req, EXTRA_MAX + 4000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
+  const name = String(body.name || ""), ver = String(body.ver || "").slice(0, 32), data = body.data, sig = String(body.sig || "");
+  if (!EXTRA_NAME.test(name)) return err("bad_name");
+  if (typeof data !== "string" || !data || data.length > EXTRA_MAX || !/^[A-Za-z0-9+/]+=*$/.test(data)) return err("bad_data");
+  if (!/^[A-Za-z0-9+/]{86}==$/.test(sig)) return err("bad_sig"); // Ed25519 = 64 Bytes, base64
+  let bytes; try { bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0)); } catch (e) { return err("bad_data"); }
+  const d = await crypto.subtle.digest("SHA-256", bytes);
+  const sha = [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join("");
+  const db = env.ACCOUNTS_DB, parts = Math.ceil(data.length / CAP_PART), now = Date.now();
+  const stmts = [db.prepare(`DELETE FROM client_extra_parts WHERE name = ?`).bind(name)];
+  for (let i = 0; i < parts; i++) stmts.push(db.prepare(`INSERT INTO client_extra_parts (name, n, data) VALUES (?, ?, ?)`).bind(name, i, data.slice(i * CAP_PART, (i + 1) * CAP_PART)));
+  stmts.push(db.prepare(`INSERT OR REPLACE INTO client_extras (name, ver, sha, sig, size, parts, t) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(name, ver, sha, sig, data.length, parts, now));
+  await db.batch(stmts);
+  return json({ ok: true, name, ver, sha, t: now });
+}
+
 // ---------- Konto-Mitschnitte je Instanz ----------
 // Der Client lädt nach jedem Login im Spiel den Mitschnitt der Login-Pakete hoch ({hfhcap:1, t, msgs:{"0901":b64,…}}).
 // Je Hub-Konto und Spieler-ID bleiben die letzten CAPS_KEEP, gespeichert in Stücken (D1: höchstens ~1 MB je Wert).
@@ -308,6 +361,14 @@ export async function onRequest(ctx) {
     if (path === "konto" && m === "PUT") {
       const user = await tokenUser(req, env);
       return user ? putKonto(req, env, user) : err("token", 401);
+    }
+    if (path === "extras" || path === "extras/get") {
+      const user = await tokenUser(req, env);
+      if (!user) return err("token", 401);
+      if (path === "extras" && m === "GET") return listExtras(env, user);
+      if (path === "extras" && m === "PUT") return putExtra(req, env, user);
+      if (path === "extras/get" && m === "GET") return getExtra(env, user, url);
+      return err("not_found", 404);
     }
     if (path === "me" || path === "profile" || path === "logout") {
       const user = await tokenUser(req, env);
