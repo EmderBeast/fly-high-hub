@@ -37,6 +37,7 @@ PORT = 10104
 RULE = f"OUTPUT -p tcp --dport {PORT} -j DNAT --to-destination 127.0.0.1:{PORT}"
 INFO, COMMON = (73 << 8) + 1, (73 << 8) + 5
 LOG = BASE / "captures" / "matchguess" / "auto.log"
+LOCK = BASE / "captures" / "matchguess" / "auto.lock"   # existiert, solange ein Lauf die Instanz benutzt (andere Skripte warten)
 NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
@@ -268,7 +269,15 @@ def publish(cap, dry):
 
 if __name__ == "__main__":
     try:
-        publish(capture(), "--dry" in sys.argv)
+        LOCK.parent.mkdir(parents=True, exist_ok=True)
+        if LOCK.exists() and time.time() - LOCK.stat().st_mtime < 1800:
+            raise SystemExit("Ein anderer Lauf ist aktiv (auto.lock)")
+        LOCK.write_text(str(os.getpid()), encoding="utf-8")
+        try:
+            cap = capture()
+        finally:
+            LOCK.unlink(missing_ok=True)
+        publish(cap, "--dry" in sys.argv)
     except SystemExit as e:
         if e.code not in (None, 0):
             log(f"Abbruch: {e.code}")
