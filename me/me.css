@@ -84,6 +84,8 @@ details.more { margin-top: 6px; } details.more summary { cursor: pointer; color:
 /* Worauf sparen? (15.12.2026) */
 .stat input.num, .stat select.num { width: 100%; background: transparent; border: 0; border-bottom: 1px dashed var(--line); color: var(--gold); font-size: 20px; font-weight: 800; padding: 2px 0; }
 .stat select.num { font-size: 15px; } .stat select.num option { background: var(--surface); color: var(--ink); }
+.li.nohd { grid-template-columns: minmax(0, 1fr) auto; }
+@media (max-width: 640px) { .li.nohd { grid-template-columns: minmax(0, 1fr); } .li.nohd .v { grid-column: 1; } }
 .li.hi { border-color: var(--good); box-shadow: 0 0 0 1px rgba(75,211,123,.25) inset; }
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; align-items: start; }
 .cols > .box { margin: 0; }

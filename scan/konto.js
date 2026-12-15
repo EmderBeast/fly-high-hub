@@ -219,6 +219,8 @@
       const have = new Map();
       for (const it of subs(parse(body(msgs['0801'])), 1)) have.set(num(it, 2), (have.get(num(it, 2)) || 0) + num(it, 3));
       for (const [k, ids] of Object.entries(ITEM)) res[k] = ids.reduce((a, id) => a + (have.get(id) || 0), 0);
+      // Resonance-Swap-Material (Tabelle resonancereplacementconf): SP 354, UR 355, SSR 356
+      res.swapItems = { SP: have.get(354) || 0, UR: have.get(355) || 0, SSR: have.get(356) || 0 };
     }
     if (msgs['0F01']) {
       for (const sh of subs(parse(body(msgs['0F01'])), 2)) {
