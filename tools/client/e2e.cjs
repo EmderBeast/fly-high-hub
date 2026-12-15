@@ -50,8 +50,32 @@ const api = async (m, p, body, tok) => {
   ok(lk.j.profiles['123456789'] && lk.j.profiles['123456789'].cos.name_color === '#f39a2b' && lk.j.profiles['123456789'].client === true && !lk.j.profiles['555'], 'lookup (ohne Login): Kosmetik + Client-Abzeichen sichtbar, Unbekannte fehlen');
   ok(!(await api('POST', 'lookup', { region: 'jp', uids: ['123456789'] })).j.profiles['123456789'], 'lookup: Regionen getrennt');
 
+  // Konto-Mitschnitte je Instanz: zwei Instanzen, eine mit zwei Logins; groß genug für mehrere D1-Stücke
+  const big = 'A'.repeat(2_100_000);
+  const up = (uid, inst, t, extra) => api('PUT', 'konto', { region: 'gl', game_uid: uid, instance: inst, name: 'Emder', cap: { hfhcap: 1, t, msgs: Object.assign({ '0901': 'AAEC' }, extra || {}) } }, tok);
+  ok((await up('123456789', 'WCYgarch', 1, { '1801': big })).s === 200, 'Mitschnitt 1 (2,1 MB, mehrere Stücke) hochgeladen');
+  ok((await up('123456789', 'WCYgarch', 2)).s === 200, 'Mitschnitt 2 derselben Instanz');
+  ok((await up('987654321', 'Dizzy', 3)).s === 200, 'Mitschnitt einer zweiten Instanz');
+  ok((await api('PUT', 'konto', { region: 'gl', game_uid: '1', cap: { hfhcap: 1, msgs: { 'zz': 1 } } }, tok)).s === 400, 'kaputter Mitschnitt abgelehnt');
+  ok((await api('PUT', 'konto', { region: 'gl', game_uid: '1', cap: { hfhcap: 1, msgs: {} } })).s === 401, 'Mitschnitt ohne Token abgelehnt');
+  await p.goto(BASE + '/client/accounts/'); await p.waitForSelector('.acc');
+  ok(await p.locator('.acc').count() === 2, 'Seite: zwei Instanzen getrennt');
+  ok((await p.textContent('#list')).includes('WCYgarch') && (await p.textContent('#list')).includes('Dizzy'), 'Seite: Instanznamen sichtbar');
+  const wcy = () => p.locator('.acc', { hasText: 'WCYgarch' });
+  ok((await wcy().locator('li').count()) === 2, 'Seite: zwei Logins unter WCYgarch'); await shot(p, '5-konten.png');
+  const oldId = (await p.evaluate(() => fetch('/api/client/konten').then(r => r.json()))).caps.find(c => c.size > 2e6).id;
+  const full = await p.evaluate(id => fetch('/api/client/konto?id=' + id).then(r => r.json()), oldId);
+  ok(full.msgs['1801'].length === 2_100_000 && full.meta.instance === 'WCYgarch', 'großer Mitschnitt vollständig zurück');
+  await Promise.all([p.waitForURL(/#cc\/inventory/), wcy().locator('.row .go').click()]);
+  const ls = await p.evaluate(() => JSON.parse(localStorage.getItem('hfh:konto:active') || 'null'));
+  ok(ls && ls.instance === 'WCYgarch', 'Laden in CC merkt die aktive Instanz');
+  await p.goto(BASE + '/client/accounts/'); await p.waitForSelector('.acc');
+  ok((await wcy().textContent()).includes('in CC / Peak now') && !(await p.locator('.acc', { hasText: 'Dizzy' }).textContent()).includes('in CC / Peak now'), 'nur aktive Instanz markiert');
+  p.once('dialog', d => d.accept()); await wcy().locator('summary').click(); await wcy().locator('li .del').last().click(); await p.waitForTimeout(800);
+  ok((await p.evaluate(() => fetch('/api/client/konten').then(r => r.json()))).caps.length === 2, 'Mitschnitt gelöscht');
+
   // Geräteliste im Hub + Trennen
-  await p.reload(); await p.waitForSelector('#devs:not([hidden])');
+  await p.goto(st.j.url); await p.waitForSelector('#devs:not([hidden])');
   ok((await p.textContent('#devList')).includes('Test-PC'), 'Hub zeigt verbundenen Client'); await shot(p, '4-geraete.png');
   await p.click('#devList a'); await p.waitForTimeout(800);
   ok((await api('GET', 'me', null, tok)).s === 401, 'nach Trennen ist Token ungültig');
