@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+// Baut me/data.js für die Seiten "For you", Banner-Rechner und JP-Vorschau (15.12.2026).
+// Quelle: cc/index.html (Tierliste v2 = eigenes Bestteam je Karte, Bestteams, Kartenliste), peak/ (Peak-Meta + Ergebnisse),
+// wiki/lib/release.js (Banner Global/JP). Nach jedem neuen CC-/Peak-Stand oder Release-Plan neu laufen lassen:
+//   node tools/me/build.cjs
+'use strict';
+const fs = require('fs'), path = require('path');
+const L = require('./lib.cjs');
+const ROOT = path.resolve(__dirname, '..', '..');
+const rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
+
+const C = L.cc(rd('cc/index.html'));
+const short = L.shortNamer(C.vcode, C.given);
+const OPP = ['receive', 'power', 'quick', 'block'];
+const r1 = v => Math.round(v * 10) / 10;
+
+// ---- Karten
+const cards = {};
+for (const c of C.chars) cards[c.id] = [short(c.name), c.rarity, c.pos, c.school || ''];
+
+// ---- CC: je Karte ihr eigenes Bestteam (Tierliste v2). [id, Rang, Team %, Beitrag %, beste Specialty, Start, Ende, Libero, Hauptangreifer, {opp: Team %}]
+function tierList(list) {
+  return (list || []).filter(x => x.team && x.team.s).map(x => [x.id, x.t, r1(x.v), r1(x.b), x.best || '', x.team.s, x.team.e || x.team.s, x.team.li || null, x.team.main || null,
+    Object.fromEntries(OPP.filter(o => x.per && x.per[o]).map(o => [o[0], r1(x.per[o][0])]))]);
+}
+const T2 = C.tier2 || {};
+const ccOut = { date: T2.date, ver: T2.ver, sim: C.version, gl: tierList(T2.gl), jp: tierList(T2.jp), best: C.best };
+
+// ---- Peak: Angriffs- und Abwehr-Teams der Meta mit einfachem Wert (Siegquote gegen die Teams derselben Region)
+const pf = {}; for (const f of L.PEAK_FILES) { try { pf[f] = rd('peak/' + f); } catch (e) {} }
+const P = L.peak(rd('peak/index.html'), pf);
+const peakOut = { date: P.meta.timeDate || P.meta.date, atk: [], def: [] };
+{
+  const M = P.meta, ids = o => [1, 2, 3, 4, 5, 6].map(k => o && o[k] ? +o[k] : null);
+  const win = {}; (M.res || []).forEach(r => { win[r[0] + ':' + r[1]] = r[2]; });
+  const reg = t => t.global ? 'g' : 'jp';
+  const team = (t, k, i) => ({ k, i, g: t.global ? 1 : 0, s: ids(t.start), e: ids(t.end), li: t.li ? +t.li : null,
+    bench: ((t.team && t.team.bench) || []).map(b => b && +b.id).filter(Boolean),
+    subs: ((t.team && t.team.subs) || []).filter(x => x && x.in).map(x => ({ r: x.afterRally, out: +x.out, in: +x.in })),
+    spec: (t.team && t.team.specialty) || '', coach: t.coach || null });
+  M.atk.forEach((t, i) => {
+    const ws = M.def.map((d, j) => reg(d) === reg(t) || !t.global ? win[i + ':' + j] : undefined).filter(v => v != null);
+    if (!ws.length) return; const x = team(t, 'atk', i); x.sc = r1(100 * ws.reduce((a, b) => a + b, 0) / ws.length); peakOut.atk.push(x);
+  });
+  M.def.forEach((d, j) => {
+    const ws = M.atk.map((t, i) => reg(d) === reg(t) || !d.global ? win[i + ':' + j] : undefined).filter(v => v != null);
+    if (!ws.length) return; const x = team(d, 'def', j); x.sc = r1(100 * (1 - ws.reduce((a, b) => a + b, 0) / ws.length)); peakOut.def.push(x);
+  });
+  peakOut.atk.sort((a, b) => b.sc - a.sc); peakOut.def.sort((a, b) => b.sc - a.sc);
+  // Kurznamen aus der Peak-Meta für Karten ohne Eintrag
+  M.atk.concat(M.def).forEach(t => { const s = t.start || {}; (t.startNames || []).forEach((n, k) => { const id = s[k + 1]; if (id && !cards[id]) cards[id] = [n, '', '', '']; }); });
+}
+
+// ---- Banner (Global + JP), Termine je SP/UR-Karte
+const REL = L.wikiVar(rd('wiki/lib/release.js'), 'HFH_REL') || { gl: [], jp: [], chars: [] };
+const now = new Date(), iso = d => d.toISOString().slice(0, 16);
+const from = iso(new Date(now - 45 * 864e5));
+const ban = b => [b.s, b.e, b.kind, { de: b.name && b.name.de, en: b.name && b.name.en }, b.c || []];
+const relOut = {
+  made: REL.made,
+  gl: (REL.gl || []).filter(b => b.e >= from).map(ban),
+  jp: (REL.jp || []).map(ban),
+  chars: (REL.chars || []).map(c => [c.id, c.gl || '', c.jp || '', c.inGl ? 1 : 0]),
+  glPlan: C.glRelease
+};
+
+const out = { made: iso(now).slice(0, 10), cards, cc: ccOut, peak: peakOut, rel: relOut };
+const js = '// erzeugt von tools/me/build.cjs – nicht von Hand ändern\nwindow.HFHME = ' + JSON.stringify(out) + ';\n';
+fs.mkdirSync(path.join(ROOT, 'me'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'me', 'data.js'), js);
+console.log('me/data.js', (js.length / 1024).toFixed(0) + ' KB', '| CC gl', ccOut.gl.length, 'jp', ccOut.jp.length, '| Peak atk', peakOut.atk.length, 'def', peakOut.def.length, '| Banner gl', relOut.gl.length, 'jp', relOut.jp.length);

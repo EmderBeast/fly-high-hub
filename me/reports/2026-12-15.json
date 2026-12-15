@@ -1,0 +1,241 @@
+{
+ "date": "2026-12-15",
+ "since": "2026-12-08",
+ "base": "681a6ee",
+ "sim": [
+  "4.63.283",
+  "4.63.301"
+ ],
+ "tldr": {
+  "de": "Keine Änderung. Rang S in Global: Korai WS, Hirugami WS, Lev TE. Global · Receive: neu **Iwaizumi ScF** für Tanaka. Läuft (Global): **Hauptsache Spaß! Schulfest** mit Oikawa ScF – bis 2026-12-16.",
+  "en": "No change. Tier S in Global: Korai WS, Hirugami WS, Lev TE. Global · Receive: **Iwaizumi ScF** in for Tanaka. Live (Global): **Enjoy the Fun! School Festival** with Oikawa ScF – until 2026-12-16."
+ },
+ "sections": [
+  {
+   "id": "cc-tier",
+   "ico": "🥇",
+   "title": {
+    "de": "CC-Tierliste",
+    "en": "CC tier list"
+   },
+   "items": [
+    {
+     "de": "Keine Änderung. Rang S in Global: Korai WS, Hirugami WS, Lev TE.",
+     "en": "No change. Tier S in Global: Korai WS, Hirugami WS, Lev TE."
+    }
+   ]
+  },
+  {
+   "id": "cc-best",
+   "ico": "🏐",
+   "title": {
+    "de": "CC-Bestteams",
+    "en": "CC best teams"
+   },
+   "items": [
+    {
+     "de": "Global · Receive: neu **Iwaizumi ScF** für Tanaka.",
+     "en": "Global · Receive: **Iwaizumi ScF** in for Tanaka."
+    },
+    {
+     "de": "JP · Power: neu **Kuroo Flag** für Onagawa (Score +4,8 %).",
+     "en": "JP · Power: **Kuroo Flag** in for Onagawa (score +4.8%)."
+    },
+    {
+     "de": "JP · Quick: neu **Kuroo Flag** für Shirabu BB (Score -4,1 %).",
+     "en": "JP · Quick: **Kuroo Flag** in for Shirabu BB (score -4.1%)."
+    },
+    {
+     "de": "JP · Block: neu **Osamu WB, Korai WS** für Kageyama Jazz, Shirabu BB (Score -8,8 %).",
+     "en": "JP · Block: **Osamu WB, Korai WS** in for Kageyama Jazz, Shirabu BB (score -8.8%)."
+    }
+   ]
+  },
+  {
+   "id": "peak",
+   "ico": "⛰️",
+   "title": {
+    "de": "Peak",
+    "en": "Peak"
+   },
+   "items": [
+    {
+     "de": "Peak-Tierliste neu: Stand **11.12.2026** (vorher 22.11.2026).",
+     "en": "New Peak tier list: as of **11.12.2026** (before 22.11.2026)."
+    },
+    {
+     "de": "**Korai WS** Abwehr: B → **S**.",
+     "en": "**Korai WS** defense: B → **S**."
+    },
+    {
+     "de": "**Hinata Sakura** Abwehr: S → **A**.",
+     "en": "**Hinata Sakura** defense: S → **A**."
+    },
+    {
+     "de": "**Komi ScF** Angriff: A → **S**.",
+     "en": "**Komi ScF** attack: A → **S**."
+    },
+    {
+     "de": "**Hirugami WS** Abwehr: A → **S**.",
+     "en": "**Hirugami WS** defense: A → **S**."
+    },
+    {
+     "de": "**Kuroo FF** Abwehr: B → **S**.",
+     "en": "**Kuroo FF** defense: B → **S**."
+    },
+    {
+     "de": "**Kuroo FF** Angriff: A → **S**.",
+     "en": "**Kuroo FF** attack: A → **S**."
+    },
+    {
+     "de": "**Ginjima Cl** Abwehr: A → **S**.",
+     "en": "**Ginjima Cl** defense: A → **S**."
+    },
+    {
+     "de": "**Tanaka Sakura** Abwehr: B → **A**.",
+     "en": "**Tanaka Sakura** defense: B → **A**."
+    },
+    {
+     "de": "**Tanaka Sakura** Angriff: A → **S**.",
+     "en": "**Tanaka Sakura** attack: A → **S**."
+    },
+    {
+     "de": "… und 73 weitere.",
+     "en": "… and 73 more."
+    }
+   ]
+  },
+  {
+   "id": "sim",
+   "ico": "🛠️",
+   "title": {
+    "de": "Simulator",
+    "en": "Simulator"
+   },
+   "items": [
+    {
+     "de": "**4.63.301**: Die zehn Regeln aus 4.63.300 sind jetzt eingeschaltet: Der Simulator rechnet diese Skills, Memories und Bonds jetzt so, wie sie in den Spieltabellen stehen (Abklingzeiten S2 von Osamu Miya (Winter Break), Hirugami (Winter Sports), …",
+     "en": "**4.63.301**: The ten rules of 4.63.300 are now on: the simulator now computes these skills, memories and bonds as the game tables have them (S2 cooldowns of Osamu Miya (Winter Break), Hirugami (Winter Sports), Lev (Term-End) and Ginjima …"
+    },
+    {
+     "de": "**4.63.300**: Kompletter Abgleich aller Skills, Resonanzen, Bonds und Memories mit den Spieltabellen (Global und JP). Zehn Abweichungen gefunden, jede als eigene Regel eingebaut und zunächst AUS (bisheriges Verhalten): Abklingzeit S2 von Osamu …",
+     "en": "**4.63.300**: Full check of all skills, resonances, bonds and memories against the game tables (Global and JP). Ten differences found, each added as its own rule and OFF for now (previous behaviour): S2 cooldown of Osamu Miya (Winter Break), …"
+    },
+    {
+     "de": "**4.63.299**: Beste Teams JP · Quick und JP · Block neu, gefunden mit der neuen Teamsuche: Sie sortiert Kandidaten in Runden aus (mehr Spiele nur für die Aussichtsreichen), übernimmt eine Änderung nur, wenn sie auch auf neuen Spielen besser …",
+     "en": "**4.63.299**: New best teams for JP · Quick and JP · Block, found with the new team search: it drops candidates in rounds (more matches only for the promising ones), keeps a change only if it is also better on fresh matches, and restarts from …"
+    },
+    {
+     "de": "**4.63.298**: Die Aufschlüsselung im Match-Fenster (Pfeil im Spielprotokoll) änderte in seltenen Fällen das Ergebnis des Matches: Sie liest mehr Werte als ein normales Match, und Kuroo (School Flag) R4 (ein Anteil seiner eigenen Strength für …",
+     "en": "**4.63.298**: The breakdown in the match window (arrow in the match log) changed the match result in rare cases: it reads more values than a plain match, and Kuroo (School Flag) R4 (a share of his own Strength for the others) was counted once …"
+    },
+    {
+     "de": "**4.63.297**: Kageyama (Jazz) S2 SHARP SERVE je Spielfassung wie in den Spieltabellen: In JP stärkt der Buff 59022111-13 den Aufschlag selbst (160/180/200 % Serve), in Global zielt derselbe Buff auf Receive. Global und „Global Zukunft“ schlagen …",
+     "en": "**4.63.297**: Kageyama (Jazz) S2 SHARP SERVE per game version as in the game tables: in JP buff 59022111-13 boosts the serve itself (160/180/200 % Serve), in Global the same buff targets Receive. Global and “Global future” therefore serve with …"
+    },
+    {
+     "de": "**4.63.296**: Shirabu (Blazing Beach): Garena hat den R4-Bonus nach dem Awakening (+40 % Strength und Spirit für alle, wenn sein S3 das Awakening beendet) geändert. Bisher kam er schon ab R1, jetzt erst ab R2. Der Simulator rechnet das jetzt so …",
+     "en": "**4.63.296**: Shirabu (Blazing Beach): Garena changed his R4 bonus after the awakening (+40 % Strength and Spirit for everyone when his S3 ends the awakening). Before it came from R1, now only from R2. The simulator now works the same way …"
+    },
+    {
+     "de": "**4.63.295**: Beste Teams nach den Korrekturen von Kuroo (School Flag), Shirabu und den Regeln laut Spieltabelle neu gesucht (alle acht Tabs, je 400 Spiele auf denselben Seeds verglichen). Neu: JP · Power mit Obara statt Aone (Blazing Beach) …",
+     "en": "**4.63.295**: Best teams searched again after the fixes of Kuroo (School Flag), Shirabu and the rules as in the game tables (all eight tabs, each compared over 400 matches on the same seeds). New: JP · Power with Obara instead of Aone (Blazing …"
+    },
+    {
+     "de": "**4.63.294**: „Bald in Global“ geht jetzt von selbst weiter: Die Seite liest den Release-Plan des Wikis (Spieldateien), und jede SP-Karte, deren erstes Global-Banner begonnen hat, zählt ab da als in Global erschienen. Sie wandert aus „Bald in …",
+     "en": "**4.63.294**: “Soon in Global” now moves on by itself: the page reads the wiki’s release plan (game files), and every SP card whose first Global banner has started counts as released from then on. It moves out of “Soon in Global” into the …"
+    },
+    {
+     "de": "… und 8 weitere.",
+     "en": "… and 8 more."
+    }
+   ]
+  },
+  {
+   "id": "banners",
+   "ico": "🎴",
+   "title": {
+    "de": "Banner",
+    "en": "Banners"
+   },
+   "items": [
+    {
+     "de": "Läuft (Global): **Hauptsache Spaß! Schulfest** mit Oikawa ScF – bis 2026-12-16.",
+     "en": "Live (Global): **Enjoy the Fun! School Festival** with Oikawa ScF – until 2026-12-16."
+    },
+    {
+     "de": "Läuft (Global): **Feurig heißer Sommerkampf** mit Shirabu BB – bis 2026-12-23.",
+     "en": "Live (Global): **Blazing Hot Summer Battle** with Shirabu BB – until 2026-12-23."
+    },
+    {
+     "de": "Kommt (Global) am 2026-12-16: **Hauptsache Spaß! Schulfest** mit Iwaizumi ScF.",
+     "en": "Coming (Global) on 2026-12-16: **Enjoy the Fun! School Festival** with Iwaizumi ScF."
+    },
+    {
+     "de": "Kommt (Global) am 2026-12-23: **Feurig heißer Sommerkampf** mit Hanamaki BB.",
+     "en": "Coming (Global) on 2026-12-23: **Blazing Hot Summer Battle** with Hanamaki BB."
+    },
+    {
+     "de": "Kommt (Global) am 2026-12-23: **Feuerwerksnacht** mit Yaku FF.",
+     "en": "Coming (Global) on 2026-12-23: **Fireworks Night** with Yaku FF."
+    },
+    {
+     "de": "Neu in JP: **SP** mit Komori WB.",
+     "en": "New in JP: **SP** with Komori WB."
+    }
+   ]
+  },
+  {
+   "id": "videos",
+   "ico": "🎬",
+   "title": {
+    "de": "Neue Videos",
+    "en": "New videos"
+   },
+   "items": [
+    {
+     "de": "53 neue Erklärvideos, z. B. skills-1, skills-2, skills-3, skills-4.",
+     "en": "53 new explainer videos, e.g. skills-1, skills-2, skills-3, skills-4."
+    }
+   ]
+  },
+  {
+   "id": "hub",
+   "ico": "✨",
+   "title": {
+    "de": "Neu im Hub",
+    "en": "New in the Hub"
+   },
+   "items": [
+    {
+     "de": "Neu: die Android-App „Fly High Hub“. Sie liest beim Login dein Konto (Spieler, Potentials, Memories, Coaches, Diamanten, SP-Tickets, Pity) und füllt CC-Simulator, Peak und Pull-Planer. Nur Global, nur lesend: Teams → App",
+     "en": "New: the “Fly High Hub” Android app. It reads your account at login (players, potentials, memories, coaches, diamonds, SP tickets, pity) and fills the CC simulator, Peak and the pull planner. Global only, read only: Teams → App"
+    },
+    {
+     "de": "Hub feiner gemacht: „Weitermachen“ mit zuletzt geöffneten Seiten auf jeder Übersicht und in der Suche, 🔗 Link jeder Seite kopieren, Symbole auf den Kacheln und eine Lade-Vorschau statt leerem Bildschirm",
+     "en": "Smoother Hub: “Continue where you left off” on every overview and in search, 🔗 copy the link of any page, icons on the overview tiles and a loading preview instead of a blank screen"
+    },
+    {
+     "de": "Neue Seiten „CC-Videos“ und „Peak-Videos“ (unter Teams): lange Videos mit allen Bestteams Platz für Platz, Peak-Guide, Tierliste und alle kommenden SPs je Modus. Bild und Stimme laufen jetzt synchron",
+     "en": "New pages “CC videos” and “Peak videos” (under Teams): long videos with every best team spot by spot, Peak guide, tier list and every upcoming SP per mode. Visuals now appear right as they are said"
+    },
+    {
+     "de": "Neue Menüleiste oben mit allen Bereichen, ein einheitlicher Look für Wiki, Simulatoren und Scanner, und ⚙️ Anpassen: Farbe, Hell/Dunkel, Schriftgröße, Menü-Lage und welche Seiten du siehst",
+     "en": "New menu bar at the top with every section, one look for the wiki, simulators and scanner, and ⚙️ Customize: colour, light/dark, text size, menu position and which pages you see"
+    },
+    {
+     "de": "Neue Seite „Videos“: Erklärvideos zu jedem Thema (Einsteiger, F2P, Gacha-Mathe, Aufstellungsfehler, Match Guess, Club Contest, Peak …)",
+     "en": "New page “Videos”: explainer videos on every topic (beginners, F2P, gacha math, lineup mistakes, Match Guess, Club Contest, Peak …)"
+    },
+    {
+     "de": "Neu: Team-Scanner. Screenshot der Aufstellung hochladen, der Hub erkennt die Karten und der CC-Simulator schlägt Verbesserungen vor. Dazu „Meine Karten“ für dein eigenes Konto",
+     "en": "New: Team Scanner. Upload a lineup screenshot, the hub recognises the cards and the CC Simulator suggests improvements. Plus “My cards” for your own account"
+    },
+    {
+     "de": "… und 8 weitere.",
+     "en": "… and 8 more."
+    }
+   ]
+  }
+ ]
+}
