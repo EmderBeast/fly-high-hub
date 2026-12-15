@@ -1,5 +1,5 @@
 {
- "made": "2026-12-15T02:08:53.955Z",
+ "made": "2026-12-15T11:22:47.112Z",
  "posts": [
   {
    "key": "mg-res-2026-12-09",
@@ -220,6 +220,33 @@
      "url": "https://fly-high-hub.pages.dev/wiki/events/",
      "color": 2278750,
      "description": "**Fukurodani** won.\nHub prediction was Fukurodani 55 % → ✅ the favourite won.\n\nAll results: https://fly-high-hub.pages.dev/wiki/events/",
+     "footer": {
+      "text": "Fly High Hub · Match Guess round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-open-2026-12-15",
+   "date": "2026-12-15",
+   "embeds": [
+    {
+     "title": "🏐 Match Guess Tue 15 Dec: Johzenji vs Inarizaki",
+     "url": "https://fly-high-hub.pages.dev/wiki/events/",
+     "color": 9133302,
+     "description": "**Hub prediction:** Inarizaki wins **73 %** of the simulated matches (Johzenji 27 % · Inarizaki 73 %).\n**Player support (in game):** Johzenji 5.36 % · Inarizaki 94.64 %\n**Guess closes:** <t:1797364800:t> (<t:1797364800:R>)\n\n**Why:**\n• **Card power:** Inarizaki plays 2 UR cards (Atsumu Miya, Osamu Miya), Johzenji none.\n• **Mood:** Johzenji 0 good / 0 bad, Inarizaki 1 good / 1 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/wiki/events/",
+     "fields": [
+      {
+       "name": "Johzenji · Power",
+       "value": "1. Kazuma Bobata (R)\n2. Rintaro Numajiri (R)\n3. Katsumichi Higashiyama (SR)\n4. Nobuyoshi Izaka (R)\n5. Takeharu Futamata (SR)\n6. Yuji Terushima (SSR)\nL. Arata Tsuchiyu (R)\n**Buff:** After your side loses a point, increases all players' Basic Stats by 15% lasting for 4 net crossings; after your side scores a point, increases Team Morale by 10 points",
+       "inline": true
+      },
+      {
+       "name": "Inarizaki · Quick",
+       "value": "1. Atsumu Miya (UR)\n2. Yuto Kosaku (R)\n3. Rintaro Suna (SSR)\n4. Osamu Miya (UR)\n5. Heisuke Riseki (R)\n6. Ren Omimi (SR) 😄\nL. Michinari Akagi (SSR) 😞\n**Buff:** Increases Attack Technique of all players on your side by 7% and Defense Technique by 7%",
+       "inline": true
+      }
+     ],
      "footer": {
       "text": "Fly High Hub · Match Guess round 6"
      }
