@@ -159,3 +159,16 @@ h2 { font-size: 19px; margin: 0 0 8px; }
 .app-ver { color: var(--ink-2); font-size: 14px; }
 .app-note { max-width: 860px; }
 #pg-app code { word-break: break-all; font-size: 12px; color: var(--ink-3); }
+/* Meine Potentials (15.12.2026) */
+.ptab { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.ptab table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ptab th, .ptab td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ptab th { font-size: 12px; color: var(--ink-3); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+.ptab tr:last-child td { border-bottom: 0; }
+.ptab .rb { color: var(--rc); letter-spacing: -2px; white-space: nowrap; font-size: 13px; }
+.ptab .lvl { color: var(--ink-3); font-size: 12px; }
+.ptab .mv { white-space: nowrap; font-weight: 600; }
+.ptab .sv span { display: inline-block; margin: 0 10px 2px 0; white-space: nowrap; }
+.ptab .sv small, .ptab .who { color: var(--ink-2); }
+.ptab .who { white-space: nowrap; }
+.chip small { opacity: .75; margin-left: 3px; }

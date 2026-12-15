@@ -85,6 +85,25 @@
     return {slot, set, lv: Math.max(0, Math.min(12, num(s, 3))), main, rolls, lock: num(s, 5) === 1};
   }
 
+  // every potential, all rarities (Emre 15.12.2026: "auch die rein"), with the game's numbers from capmap.aval:
+  // {r: rarity 1-4, s: slot, set, lv, m: {st, p: percent?, v}, sub: [{st, p, n: rolls, v}], c: hub character wearing it (0 = free), k: locked}
+  // Main value = aval[main attr][rarity][level]; substat value = aval[attr][rarity][attr_lev] (attr_lev 0..4 = 1..5 rolls).
+  function full(s, map, wearer) {
+    const conf = num(s, 2), row = map.spec[conf]; if (!row) return null;
+    const [set, pos, rare] = row, slot = SLOTS[pos]; if (!slot) return null;
+    const lv = Math.max(0, Math.min(12, num(s, 3)));
+    const val = (id, l) => { const t = map.aval && map.aval[id] && map.aval[id][rare]; return t && t[l] != null ? t[l] : null; };
+    const stat = id => { const a = map.attr[id]; if (!a) return null; const st = STAT[a[1] % 200]; return st ? {st, p: a[1] >= 9} : null; };
+    const ma = sub(s, 7), mid = ma ? num(ma, 1) : 0, mst = stat(mid);
+    const out = {r: rare, s: slot, set, lv, m: mst ? {st: mst.st, p: mst.p, v: val(mid, lv)} : null, sub: [], c: wearer || 0, k: num(s, 5) === 1};
+    for (const v of subs(s, 8)) {
+      const id = num(v, 1), st = stat(id); if (!st) continue;
+      const al = num(v, 2);
+      out.sub.push({st: st.st, p: st.p, n: al + 1, v: val(id, al)});
+    }
+    return out;
+  }
+
   function toScan(cap, map) {
     if (!cap || +cap.hfhcap !== 1 || !cap.msgs) throw new Error('Kein Mitschnitt der HFH-App');
     if (!map || !map.spec) throw new Error('Zuordnung (capmap.json) fehlt');
@@ -99,13 +118,14 @@
     if (msgs['3C01']) for (const r of subs(parse(body(msgs['3C01'])), 1)) recs.set(big(r, 1), r);
 
     // cards: the hub keeps one entry per character -> the highest copy (level, then star, then skill sum)
-    const best = new Map();
+    const best = new Map(), instConf = new Map();
     for (const ci of subs(parse(body(msgs['0901'])), 1)) {
       const c = sub(ci, 1); if (!c) continue;
       info.cards++;
       const conf = num(c, 3), skillIds = ints(c, 8).map(Number), sk = {S1: 0, S2: 0, S3: 0, S4: 0};
       for (const id of skillIds) { if (Math.floor(id / 1000) !== conf) continue; const slot = Math.floor(id / 100) % 10, lv = id % 100; if (slot >= 1 && slot <= 4) sk['S' + slot] = Math.max(sk['S' + slot], lv); }
       const total = sk.S1 + sk.S2 + sk.S3 + sk.S4;
+      instConf.set(big(c, 1), conf);
       const e = {conf, inst: big(c, 1), lv: num(c, 4, 1), star: num(c, 6, 0), sk, total, specs: ints(c, 9).map(String), rec: big(c, 12), card: ci};
       e.gear = e.specs.filter(x => x !== '0').length + (e.rec !== '0' ? 1 : 0);
       const o = best.get(conf);
@@ -145,6 +165,16 @@
         const q = piece(s, map, why); if (q) out.pots.push(q);
       }
       info.pots = out.pots.length;
+    }
+    // all potentials of every rarity for the list "Meine Potentials" (the CC/Peak keep the legendary ones above)
+    if (msgs['1801']) {
+      out.potsAll = [];
+      const byRare = {};
+      for (const sp of specs.values()) {
+        const q = full(sp, map, instConf.get(big(sp, 6)) || 0); if (!q) continue;
+        out.potsAll.push(q); byRare[q.r] = (byRare[q.r] || 0) + 1;
+      }
+      info.potsAll = out.potsAll.length; info.potsByRare = byRare;
     }
     if (msgs['3C01']) {
       const tiers = {}, copies = new Map();

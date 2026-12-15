@@ -20,8 +20,8 @@
   function load() {
     if (lib) return lib;
     lib = Promise.all([
-      window.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL('../scan/konto.js?v=2', here).href; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js fehlt')); document.head.appendChild(s); }),
-      fetch(new URL('../scan/data/capmap.json?v=1', here).href).then(r => { if (!r.ok) throw new Error('capmap.json fehlt'); return r.json(); })
+      window.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL('../scan/konto.js?v=3', here).href; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js fehlt')); document.head.appendChild(s); }),
+      fetch(new URL('../scan/data/capmap.json?v=2', here).href).then(r => { if (!r.ok) throw new Error('capmap.json fehlt'); return r.json(); })
     ]).then(([, map]) => map);
     lib.catch(() => { lib = null; });
     return lib;
@@ -43,10 +43,12 @@
     // otherwise the inventory page shows the profile that was open before ("0 marked") and the import looks failed.
     if (A.S && A.S.prof !== 'mine' && from !== 'datei' && typeof A.switchProfile === 'function') A.switchProfile('mine');
     else if (A.S && A.S.prof !== 'mine') setTimeout(() => A.toast(de() ? 'Gespeichert in „Mein Account“' : 'Saved in "My account"', de() ? 'Oben „Mein Account“ wählen, um es zu sehen' : 'Choose "My account" at the top to see it'), 2600);
+    // every potential of every rarity -> page "Meine Potentials" (scan/pots.js); the CC keeps calculating with the legendary ones
+    if (Array.isArray(scan.potsAll)) set('hfh:konto:pots', {v: 1, t: +cap.t || Date.now(), list: scan.potsAll});
     const sk = info.skipped || {}, other = (sk.lowRare || 0) + (sk.unknown || 0);
     const msg = de()
-      ? [`${info.players} Spieler`, `${info.potsWorn + info.pots} legendäre Potentials` + (other ? ` (${other} andere übersprungen)` : ''), `${info.mems} Memories (${info.memCopies || info.mems} Exemplare)`, `${info.coaches} Coaches`, `${info.cheers} Cheers`]
-      : [`${info.players} players`, `${info.potsWorn + info.pots} legendary potentials` + (other ? ` (${other} others skipped)` : ''), `${info.mems} memories (${info.memCopies || info.mems} copies)`, `${info.coaches} coaches`, `${info.cheers} cheers`];
+      ? [`${info.players} Spieler`, `${info.potsWorn + info.pots} legendäre Potentials` + (other ? ` (${other} andere unter „Meine Potentials“)` : ''), `${info.mems} Memories (${info.memCopies || info.mems} Exemplare)`, `${info.coaches} Coaches`, `${info.cheers} Cheers`]
+      : [`${info.players} players`, `${info.potsWorn + info.pots} legendary potentials` + (other ? ` (${other} others under "My potentials")` : ''), `${info.mems} memories (${info.memCopies || info.mems} copies)`, `${info.coaches} coaches`, `${info.cheers} cheers`];
     // resources -> Diamanten-Rechner + Pull-Planer (wiki/index.html + wiki/lib/pullplan.js lesen "hfh:konto:res")
     const r = scan.res;
     if (r) {
