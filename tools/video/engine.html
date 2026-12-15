@@ -114,7 +114,17 @@ const MAKERS = {
   chip: (sc, d) => add(sc, { anim: "right", ...d }, `<small>${esc(d.head)}</small><div>${esc(d.text)}</div>`, "chip " + (d.color || "") + (d.w ? " wrap" : "")),
   stamp: (sc, d) => add(sc, { anim: "stamp", rot: -6, ...d }, esc(d.text), "stamp" + (d.red ? " r" : "")),
   card: (sc, d) => add(sc, { anim: "pop", float: true, ...d }, `<div class="hex" style="background-image:url(a/ui/hex_${rarOf(d.id)}.webp)"></div><div class="art" style="background-image:url(a/${(window.HALF || {})[d.id] === false ? "head" : "half"}/${d.id}.webp)${(window.HALF || {})[d.id] === false ? ";background-size:80% auto;background-position:50% 35%" : ""}"></div>${d.name ? `<div class="plate"><div>${esc(d.name)}</div>${d.sub ? `<span>${esc(d.sub)}</span>` : ""}</div>` : ""}`, "card"),
-  photo: (sc, d) => add(sc, { anim: "pop", rot: d.rot ?? 2, ...d }, `<div class="im" style="background-image:url(a/${d.src})"></div>${d.label ? `<i>${esc(d.label)}</i>` : ""}<div class="tape"></div>`, "photo"),
+  photo: (sc, d) => {
+    const r = add(sc, { anim: "pop", rot: d.rot ?? 2, ...d }, `<div class="imw" style="width:100%;height:100%;overflow:hidden"><div class="im" style="background-image:url(a/${d.src})"></div></div>${d.label ? `<i>${esc(d.label)}</i>` : ""}<div class="tape"></div>`, "photo");
+    // HQ: Kamerafahrt im Bild. zoom: [{cue|atF|at, x, y (0-1 = Bildstelle), s (Vergrößerung)}]; dazwischen langsames Hineinfahren (Ken Burns)
+    const Z = (d.zoom || []).map((z) => ({ t: atOf(sc, z), x: z.x ?? 0.5, y: z.y ?? 0.5, s: z.s || 1.6 })).sort((a, b) => a.t - b.t), im = r.el.querySelector(".im");
+    if (Z.length || window.VIDEO.hq) r.upd = (lt) => {
+      let x = 0.5, y = 0.5, s = 1;
+      for (const z of Z) { const f = ease((lt - z.t) / 1.1); if (f <= 0) break; x += (z.x - x) * f; y += (z.y - y) * f; s += (z.s - s) * f; }
+      if (window.VIDEO.hq) s *= 1 + 0.035 * clamp((lt - r.at) / 14);
+      im.style.transformOrigin = `${x * 100}% ${y * 100}%`; im.style.transform = `scale(${s})`; };
+    return r;
+  },
   img: (sc, d) => add(sc, { anim: "pop", ...d }, `<img src="a/${d.src}" style="width:${d.size || 200}px;display:block;filter:drop-shadow(6px 6px 0 rgba(21,19,15,.2))">`, ""),
   logo: (sc, d) => add(sc, { anim: "pop", ...d }, `<img src="a/logo.png" style="width:${d.size || 340}px;height:${d.size || 340}px;border-radius:22%;border:6px solid var(--ink);box-shadow:14px 14px 0 var(--org)">`, ""),
   court: (sc, d) => {
@@ -191,12 +201,15 @@ window.render = (t) => {
     r.el.style.opacity = op; r.el.style.transform = tr;
     if (r.upd) r.upd(lt);
   }
+  if (window.VIDEO.hq) { const i = T.findIndex((s) => t >= s.start && t < s.start + s.len), s = T[Math.max(0, i)], q = clamp((t - s.start) / Math.max(1, s.len));
+    $("els").style.transformOrigin = i % 2 ? "30% 40%" : "70% 45%"; $("els").style.transform = `scale(${1 + 0.025 * q})`; }
   // Wischblende zwischen Szenen
   let w = -1; for (const s of T.slice(1)) { const d = t - s.start + 0.35; if (d >= 0 && d < 0.7) w = d / 0.7; }
   wipes.forEach((el, i) => { const x = w < 0 ? -3000 : (ease(w + i * 0.08) * 2 - 1) * 2600 - 400 + i * 300; el.style.left = x + "px"; el.style.opacity = w < 0 ? 0 : 1; });
   const c = CAP.find(([a, b]) => t >= a && t < b), txt = c ? c[2] : "";
   if (txt !== lastCap) { $("capt").textContent = txt; $("cap").style.visibility = txt ? "visible" : "hidden"; lastCap = txt; }
 };
+window.SFX = EL.map((r) => ({ t: T[r.sc].start + r.at, k: r.anim })).concat(T.slice(1).map((s) => ({ t: s.start - 0.35, k: "wipe" })));
 window.render(0);
 </script>
 </body></html>
