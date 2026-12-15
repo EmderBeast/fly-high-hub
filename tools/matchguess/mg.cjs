@@ -1,10 +1,10 @@
 // Match Guess: win chances between the event's school teams (matchguessschool / monsterteam / matchguessmood / matchguessbuff)
 const fs = require('fs'), vm = require('vm'), path = require('path');
-const W = '/mnt/project-files/discord-bot-hub/sim/peak';
+const W = process.env.MG_SIM || path.join(__dirname, 'sim');   // Peak-PvP engine (copy from 28.11.2026, as used for all round-6 predictions)
 const c = {console}; c.window = c; c.globalThis = c; c.navigator = {}; vm.createContext(c);
 for (const f of JSON.parse(fs.readFileSync(path.join(W, 'files.json'), 'utf8'))) vm.runInContext(fs.readFileSync(path.join(W, f), 'utf8'), c, {filename: f});
 const H = c.HFH, D = H.loadData(c.HFH_RAW);
-const X = JSON.parse(fs.readFileSync('/mnt/user-data/uploads/2nd Brain/_claude-temp/matchguess-data.json', 'utf8'));
+const X = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'matchguess-data.json'), 'utf8'));
 const NAMES = {1: 'Karasuno', 2: 'Aoba Johsai', 3: 'Nekoma', 4: 'Date Kogyo', 5: 'Shiratorizawa', 6: 'Fukurodani', 7: 'Johzenji', 8: 'Inarizaki'};
 // lineup specialty per school as in the Club Contest (Emder 10.12.: "specialties are the same as in CC"):
 // Aoba Johsai Receive and Johzenji Power from CC videos, Nekoma Receive and Fukurodani Power from the Match Guess team info,
@@ -143,5 +143,6 @@ for (const [a, b] of pairs) {
   let wa = 0, sc = {};
   for (let i = 0; i < N; i++) { const r = match(a, b, 1 + i); if (r.win) wa++; const k = r.score.join(':'); sc[k] = (sc[k] || 0) + 1; }
   const top = Object.entries(sc).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k, v]) => `${k} ${(100 * v / N).toFixed(0)}%`).join(', ');
+  if (process.env.JSON_OUT) { console.log(JSON.stringify({a, b, n: N, pa: 100 * wa / N, scores: sc})); continue; }
   console.log(`${NAMES[a].padEnd(14)} ${(100 * wa / N).toFixed(1).padStart(5)}%  vs  ${NAMES[b].padEnd(14)} ${(100 - 100 * wa / N).toFixed(1).padStart(5)}%   | häufigste: ${top}`);
 }
