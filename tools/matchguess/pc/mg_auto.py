@@ -39,7 +39,6 @@ ADB, CONSOLE = str(LD / "adb.exe"), str(LD / "ldconsole.exe")
 PKG, ACT = "com.garena.game.haikyu", "com.garena.game.haikyu/.icon_2_Activity"
 PORT = 10104            # Spielport im Emulator
 OWN = 10124             # eigener Relay-Port: läuft parallel zum Launcher-Relay auf 10104 (15.12.)
-RULE = f"OUTPUT -p tcp --dport {PORT} -j DNAT --to-destination 127.0.0.1:{OWN}"
 INFO, COMMON = (73 << 8) + 1, (73 << 8) + 5
 LOG = BASE / "captures" / "matchguess" / "auto.log"
 LOCK = BASE / "captures" / "matchguess" / "auto.lock"   # existiert, solange ein Lauf die Instanz benutzt (andere Skripte warten)
@@ -70,7 +69,8 @@ def port_in_use(port):
 
 
 class Emu:
-    def __init__(self):
+    def __init__(self, port=None):
+        self.port = port or OWN   # eigener Relay-Port (der Garena-Prüflauf nimmt einen anderen)
         ok, out = run([CONSOLE, "list2"])
         rows = [l.split(",") for l in out.splitlines() if l[:1].isdigit()]
         want = CFG["instance"].lower()
@@ -80,6 +80,9 @@ class Emu:
         self.index, self.name = int(hits[0][0]), hits[0][1]
         self.serial = f"emulator-{5554 + 2 * self.index}"
         self.started = False
+
+    def rule(self):
+        return f"OUTPUT -p tcp --dport {PORT} -j DNAT --to-destination 127.0.0.1:{self.port}"
 
     def running(self):
         return run([CONSOLE, "isrunning", "--index", str(self.index)])[1].strip() == "running"
@@ -130,13 +133,13 @@ class Emu:
                 if px not in ("", "null", ":0"):
                     log(f"Proxy {px} läuft nicht auf dem PC - für den Lauf aus")
                 self.adb("shell", "settings", "put", "global", "http_proxy", ":0")
-            self.adb("reverse", f"tcp:{OWN}", f"tcp:{OWN}")
-            ok, out = self.su(f"iptables -t nat -A {RULE}")
+            self.adb("reverse", f"tcp:{self.port}", f"tcp:{self.port}")
+            ok, out = self.su(f"iptables -t nat -A {self.rule()}")
             if not ok:
                 raise SystemExit(f"iptables fehlgeschlagen (Root an?): {out}")
         else:
-            self.su(f"iptables -t nat -D {RULE}")
-            self.adb("reverse", "--remove", f"tcp:{OWN}")
+            self.su(f"iptables -t nat -D {self.rule()}")
+            self.adb("reverse", "--remove", f"tcp:{self.port}")
             for r in getattr(self, "saved_rules", []):
                 self.su("iptables -t nat -A " + r)
             for remote, local in getattr(self, "saved_rev", []):
