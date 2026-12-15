@@ -1,0 +1,6 @@
+Start page: pick your LDPlayer instance and server, then press PLAY
+Mods: switch every overlay module on or off
+Club Contest: overlays for blocks, attacks, defence and score
+Performance: FPS, CPU and RAM profiles for each LDPlayer instance
+HUD: profiles, size and opacity for every module
+The HUD over a match (example values)
