@@ -8676,7 +8676,8 @@ K[5701] = k => {
   // buff 57013165 "-+" at every rally end, off only after a rally ending with Awareness 0.33 / 0.15). Without R4 (S3 Lv1, R2) it
   // stays every other rally (10 Global CC captures 06./07.12.2026). Rule korS3R1: in both cases Korai gets it in the middle of
   // rally 1 at the first touch with Awareness/Reflex over the limit (10 of 10 captures, frames 31-58), not only from rally 2.
-  const every = () => sim.cc.korS3R4 !== false && k.has('R4');
+  // 4.63.305 (rule korS3Pos1): not R4 but his place: on Platz 1 (first server) every other rally, on any other place every rally (303 Global captures)
+  const every = () => sim.cc.korS3Pos1 !== false ? !(p.starter && p.homeSlot === 1) : (sim.cc.korS3R4 !== false && k.has('R4'));
   let s3Next = null, s3Had = {s: false, p: false};
   const liveCheck = () => {
     if (sim.cc.korS3Round === false) return;
