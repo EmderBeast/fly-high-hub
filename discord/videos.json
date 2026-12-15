@@ -1,5 +1,5 @@
 {
- "made": "2026-12-14",
+ "made": "2026-12-15",
  "limit": 9961472,
  "videos": {
   "beginner-2026-12-13": {
@@ -1955,6 +1955,90 @@
     {
      "s": 1565,
      "t": "All lineups on Fly High Hub"
+    }
+   ]
+  },
+  "client-1.0-2026-12-15": {
+   "t": "HFH Client 1.0 – download, HUD, clips, CC Coach, Hub account",
+   "voice": "f",
+   "sig": "st2:f:14345534",
+   "d": 239,
+   "parts": [
+    {
+     "u": "wiki/vid/dc/client-1.0-2026-12-15/1.mp4",
+     "b": 6930056,
+     "s": 0,
+     "e": 121
+    },
+    {
+     "u": "wiki/vid/dc/client-1.0-2026-12-15/2.mp4",
+     "b": 6427727,
+     "s": 121,
+     "e": 239
+    }
+   ],
+   "full": {
+    "u": "wiki/vid/dc/client-1.0-2026-12-15/full.mp4",
+    "b": 13311067,
+    "w": 1920,
+    "h": 1080
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "HFH Client version 1.0"
+    },
+    {
+     "s": 20,
+     "t": "1 · Download + install"
+    },
+    {
+     "s": 47,
+     "t": "2 · Start"
+    },
+    {
+     "s": 61,
+     "t": "3 · Live HUD"
+    },
+    {
+     "s": 77,
+     "t": "4 · Auto layout + mods"
+    },
+    {
+     "s": 94,
+     "t": "5 · HUD profiles"
+    },
+    {
+     "s": 106,
+     "t": "6 · Clips"
+    },
+    {
+     "s": 120,
+     "t": "7 · For Club Contest"
+    },
+    {
+     "s": 138,
+     "t": "8 · For Peak Challenge"
+    },
+    {
+     "s": 156,
+     "t": "9 · Hub account"
+    },
+    {
+     "s": 175,
+     "t": "10 · More"
+    },
+    {
+     "s": 195,
+     "t": "11 · Safety"
+    },
+    {
+     "s": 212,
+     "t": "12 · Coming next"
+    },
+    {
+     "s": 231,
+     "t": "Download free on Fly High Hub"
     }
    ]
   },
