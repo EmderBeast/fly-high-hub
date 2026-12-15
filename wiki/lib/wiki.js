@@ -1388,11 +1388,15 @@ window.HFH_JPCHG.params = {
       <details class="ev-sec"><summary>${t.pool(pool.length)}</summary>${pool.map(mgBuff).join("")}<p class="hint2">${t.tier}</p></details></div>`;
   }
   let mgCtx = null;
-  const mgDays = () => { const o = {}; Object.entries(MG.days).forEach(([d, x]) => { o[x.pair] = d; }); return o; };
+  // Server: Global (Garena) oder NA (North America, eigene Paarungen) – getrennte Tageslisten
+  let mgSrv = "gl";
+  const mgD = () => (mgSrv === "na" ? (MG.na && MG.na.days) || {} : MG.days);
+  const mgSrvN = (v) => (v === "na" ? "NA (North America)" : "Global");
+  const mgDays = () => { const o = {}; Object.entries(mgD()).forEach(([d, x]) => { o[x.pair] = d; }); return o; };
   const mgToday = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`; };
   // eine kompakte Zeile je Paarung: Tag, Wappen, Namen, Chance bzw. Ergebnis; Klick öffnet das Popup
   function mgRow(n) {
-    const t = mgT(), { e, sch } = mgCtx, [a, b, p] = MG.pairs[n - 1], dk = mgDays()[n], D0 = dk ? MG.days[dk] : null, isT = dk === mgToday();
+    const t = mgT(), { e, sch } = mgCtx, [a, b, p] = MG.pairs[n - 1], dk = mgDays()[n], D0 = dk ? mgD()[dk] : null, isT = dk === mgToday();
     const na = mgSch(a) || sch(e.pairs[n - 1][0]), nb = mgSch(b) || sch(e.pairs[n - 1][1]);
     const dl = dk ? new Date(dk + "T12:00").toLocaleDateString(LOC(), { day: "2-digit", month: "2-digit" }) + (isT ? ` · ${t.today}` : "") : "#" + n;
     const pv = D0 && D0.p != null ? D0.p : p;
@@ -1400,21 +1404,22 @@ window.HFH_JPCHG.params = {
     let tip = "";
     if (D0 && D0.res && pv != null && pv !== 50) { const fa = pv > 50, ok = (D0.res[0] > D0.res[1]) === fa; tip = `<span class="mg-tip ${ok ? "ok" : "no"}">${t.tip}: ${esc(fa ? na : nb)} ${fa ? pv : 100 - pv} % ${ok ? "✓" : "✗"}</span>`; }
     const mid = D0 && D0.res ? `<span class="mg-rp"><span class="mg-res">${D0.res[0]}:${D0.res[1]}</span>${tip}</span>` : pv == null ? "" : `<span class="mg-bar"><span style="width:${pv}%">${pv} %</span><span>${100 - pv} %</span></span>`;
-    return `<button type="button" class="mg-row2${isT ? " on" : ""}" data-mg="${n}"><span class="mg-d">${esc(dl)}</span><span class="mg-s" title="${esc(na)}"><img src="${MGI("s" + a)}" alt="">${esc(na)}</span>${mid}<span class="mg-s r" title="${esc(nb)}">${esc(nb)}<img src="${MGI("s" + b)}" alt=""></span></button>`;
+    return `<button type="button" class="mg-row2${isT ? " on" : ""}" data-mg="${n}" data-mgsrv="${mgSrv}"><span class="mg-d">${esc(dl)}</span><span class="mg-s" title="${esc(na)}"><img src="${MGI("s" + a)}" alt="">${esc(na)}</span>${mid}<span class="mg-s r" title="${esc(nb)}">${esc(nb)}<img src="${MGI("s" + b)}" alt=""></span></button>`;
   }
   function mgDetail(n) {
-    const t = mgT(), { e, sch } = mgCtx, [a, b] = MG.pairs[n - 1], dk = mgDays()[n], D0 = dk ? MG.days[dk] : null;
+    const t = mgT(), { e, sch } = mgCtx, [a, b] = MG.pairs[n - 1], dk = mgDays()[n], D0 = dk ? mgD()[dk] : null;
     const na = mgSch(a) || sch(e.pairs[n - 1][0]), nb = mgSch(b) || sch(e.pairs[n - 1][1]);
     const body = D0 && D0.a ? `<p class="hint2">${esc(t.pDay(D0.p, na, nb))}</p><div class="mg-vs">${mgTeam(a, D0.a, na)}<img class="mg-vsi" src="${MGI("vs")}" alt="VS">${mgTeam(b, D0.b, nb)}</div>`
       : `<div class="mg-vs">${mgTeam(a, null, na)}<img class="mg-vsi" src="${MGI("vs")}" alt="VS">${mgTeam(b, null, nb)}</div>`;
     const rn = ["N", "R", "SR", "SSR", "UR"];
     const moodT = `<details class="ev-sec"><summary>${t.moodH}</summary><p class="hint2">${t.moodTxt}</p><table class="wk-tbl ev-tbl mg-mt"><tr><td>${t.rar}</td>${MGM.map((m) => `<td><img src="${MGI(m)}" alt=""></td>`).join("")}</tr>${rn.map((r, i) => { const w = MG.mood[i + 1], s = w[0] + w[1] + w[2]; return `<tr><td>${r}</td>${[0, 1, 2].map((k) => `<td>${Math.round(100 * w[k] / s)} %</td>`).join("")}</tr>`; }).join("")}</table></details>`;
-    return `<button type="button" class="btn small mg-back" data-mgall>← ${t.all}</button><div class="mg-list">${mgRow(n).replace(`data-mg="${n}"`, `data-mgall title="${esc(t.all)}"`)}</div>${body}${moodT}<p class="hint2">${t.how}</p>`;
+    return `<button type="button" class="btn small mg-back" data-mgall data-mgsrv="${mgSrv}">← ${t.all}</button><p class="hint2"><b>${mgSrvN(mgSrv)}</b></p><div class="mg-list">${mgRow(n).replace(`data-mg="${n}"`, `data-mgall title="${esc(t.all)}"`)}</div>${body}${moodT}<p class="hint2">${t.how}</p>`;
   }
   function mgAllList() {
     const t = mgT(), dk = mgDays();
     const order = MG.pairs.map((p, i) => i + 1).sort((x, y) => (dk[y] || "") > (dk[x] || "") ? 1 : (dk[y] || "") < (dk[x] || "") ? -1 : x - y);
-    return `<h3 class="mg-h">${t.h}</h3><div class="mg-list">${order.map(mgRow).join("")}</div><p class="hint2">${t.how}</p>`;
+    const sw = MG.na ? `<div class="mg-srv">${["gl", "na"].map((v) => `<button type="button" class="btn small${v === mgSrv ? " on" : ""}" data-mgall data-mgsrv="${v}"${v === mgSrv ? ' aria-pressed="true"' : ""}>${mgSrvN(v)}</button>`).join(" ")}</div>` : "";
+    return `<h3 class="mg-h">${t.h} · ${mgSrvN(mgSrv)}</h3>${sw}<div class="mg-list">${order.map(mgRow).join("")}</div><p class="hint2">${t.how}</p>`;
   }
   function mgPop(html) {
     // eigenes .wk-Gefäß im body: der Knopf steckt auch im Event-Popup (body), nicht nur in #tab-events
@@ -1426,14 +1431,21 @@ window.HFH_JPCHG.params = {
   // auf der Karte nur die bekannten Tage (heute, gestern …), alle 28 Paarungen und Details im Popup
   function mgBlock(e, sch) {
     const t = mgT(); mgCtx = { e, sch };
-    const known = Object.values(MG.days).map((x) => x.pair).filter((v, i, a2) => a2.indexOf(v) === i);
-    const dk = mgDays(); known.sort((x, y) => dk[y] > dk[x] ? 1 : -1);
-    return `<div class="mg-list mg-short">${known.slice(0, 2).map(mgRow).join("")}</div><button type="button" class="btn small mg-more" data-mgall>${t.allN(MG.pairs.length)}</button>`;
+    const sec = (v) => {
+      mgSrv = v;
+      const known = Object.values(mgD()).map((x) => x.pair).filter((q, i, a2) => a2.indexOf(q) === i);
+      const dk = mgDays(); known.sort((x, y) => dk[y] > dk[x] ? 1 : -1);
+      if (!known.length) return "";
+      return `${MG.na ? `<p class="hint2"><b>${mgSrvN(v)}</b></p>` : ""}<div class="mg-list mg-short">${known.slice(0, 2).map(mgRow).join("")}</div>`;
+    };
+    const html = sec("gl") + (MG.na ? sec("na") : ""); mgSrv = "gl";
+    return `${html}<button type="button" class="btn small mg-more" data-mgall data-mgsrv="gl">${t.allN(MG.pairs.length)}</button>`;
   }
   document.addEventListener("click", (ev) => {
     if (!MG || !mgCtx) return;
     const x = ev.target.closest(".mg-pop [data-mgclose]"), pop = ev.target.closest(".mg-pop");
     if (x || (pop && ev.target === pop)) { pop.hidden = true; return; }
+    const sv = ev.target.closest("[data-mgsrv]"); if (sv) mgSrv = sv.dataset.mgsrv === "na" ? "na" : "gl";
     const r = ev.target.closest("[data-mg]"); if (r) { ev.stopPropagation(); mgPop(mgDetail(+r.dataset.mg)); return; }
     const all = ev.target.closest("[data-mgall]"); if (all) { ev.stopPropagation(); mgPop(mgAllList()); }
   }, true);

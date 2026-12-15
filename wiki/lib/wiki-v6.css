@@ -627,3 +627,5 @@
 @media (max-width: 900px) { .wk .hev-cols { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .wk .hev-it { display: none; } }
 @media (max-width: 520px) { .wk .hev-row { grid-template-columns: 80px minmax(0, 1fr) auto; } .wk .hev-pic { width: 80px; height: 45px; } }
+.wk .mg-srv { display: flex; gap: 6px; margin: 4px 0 8px; }
+.wk .mg-srv .btn.on { background: var(--accent, #8b5cf6); color: #fff; }
