@@ -130,8 +130,11 @@ class Emu:
                 self.su("iptables -t nat -A " + r)
             for remote, local in getattr(self, "saved_rev", []):
                 self.adb("reverse", remote, local)
-            if getattr(self, "saved_proxy", "") not in ("", "null"):
-                self.adb("shell", "settings", "put", "global", "http_proxy", self.saved_proxy)
+            if hasattr(self, "saved_proxy"):
+                if self.saved_proxy in ("", "null"):
+                    self.adb("shell", "settings", "delete", "global", "http_proxy")
+                else:
+                    self.adb("shell", "settings", "put", "global", "http_proxy", self.saved_proxy)
 
     def tap_center(self):
         ok, out = self.adb("shell", "wm", "size")
