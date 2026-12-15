@@ -2042,6 +2042,114 @@
     }
    ]
   },
+  "client-1.0-2026-12-15-hq": {
+   "t": "HFH Client 1.0 – download, HUD, clips, CC Coach, Hub account",
+   "voice": "f",
+   "sig": "st2:f:hls:40:48427672",
+   "d": 239,
+   "parts": [
+    {
+     "u": "wiki/vid/dc/client-1.0-2026-12-15-hq/1.mp4",
+     "b": 7809314,
+     "s": 0,
+     "e": 37
+    },
+    {
+     "u": "wiki/vid/dc/client-1.0-2026-12-15-hq/2.mp4",
+     "b": 7834931,
+     "s": 37,
+     "e": 73
+    },
+    {
+     "u": "wiki/vid/dc/client-1.0-2026-12-15-hq/3.mp4",
+     "b": 8109851,
+     "s": 73,
+     "e": 110
+    },
+    {
+     "u": "wiki/vid/dc/client-1.0-2026-12-15-hq/4.mp4",
+     "b": 8180234,
+     "s": 110,
+     "e": 146
+    },
+    {
+     "u": "wiki/vid/dc/client-1.0-2026-12-15-hq/5.mp4",
+     "b": 7690982,
+     "s": 146,
+     "e": 195
+    },
+    {
+     "u": "wiki/vid/dc/client-1.0-2026-12-15-hq/6.mp4",
+     "b": 5236013,
+     "s": 195,
+     "e": 239
+    }
+   ],
+   "full": {
+    "u": "wiki/vid/dc/client-1.0-2026-12-15-hq/full.mp4",
+    "b": 23848264,
+    "w": 1280,
+    "h": 720
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "HFH Client version 1.0"
+    },
+    {
+     "s": 20,
+     "t": "1 · Download + install"
+    },
+    {
+     "s": 47,
+     "t": "2 · Start"
+    },
+    {
+     "s": 61,
+     "t": "3 · Live HUD"
+    },
+    {
+     "s": 77,
+     "t": "4 · Auto layout + mods"
+    },
+    {
+     "s": 94,
+     "t": "5 · HUD profiles"
+    },
+    {
+     "s": 106,
+     "t": "6 · Clips"
+    },
+    {
+     "s": 120,
+     "t": "7 · For Club Contest"
+    },
+    {
+     "s": 138,
+     "t": "8 · For Peak Challenge"
+    },
+    {
+     "s": 156,
+     "t": "9 · Hub account"
+    },
+    {
+     "s": 175,
+     "t": "10 · More"
+    },
+    {
+     "s": 195,
+     "t": "11 · Safety"
+    },
+    {
+     "s": 212,
+     "t": "12 · Coming next"
+    },
+    {
+     "s": 231,
+     "t": "Download free on Fly High Hub"
+    }
+   ]
+  },
   "f2p-2026-12-13": {
    "t": "Complete F2P guide",
    "voice": "f",
@@ -2363,6 +2471,102 @@
     {
      "s": 58,
      "t": "Full calendar on Fly High Hub"
+    }
+   ]
+  },
+  "hub-tour-2026-12-15": {
+   "t": "Welcome to Fly High Hub – tour, HFH Client, Discord + bot",
+   "voice": "f",
+   "sig": "st2:f:hls:34:50562036",
+   "d": 201,
+   "parts": [
+    {
+     "u": "wiki/vid/dc/hub-tour-2026-12-15/1.mp4",
+     "b": 6867128,
+     "s": 0,
+     "e": 24
+    },
+    {
+     "u": "wiki/vid/dc/hub-tour-2026-12-15/2.mp4",
+     "b": 8420980,
+     "s": 24,
+     "e": 52
+    },
+    {
+     "u": "wiki/vid/dc/hub-tour-2026-12-15/3.mp4",
+     "b": 6791551,
+     "s": 52,
+     "e": 73
+    },
+    {
+     "u": "wiki/vid/dc/hub-tour-2026-12-15/4.mp4",
+     "b": 8895877,
+     "s": 73,
+     "e": 109
+    },
+    {
+     "u": "wiki/vid/dc/hub-tour-2026-12-15/5.mp4",
+     "b": 8203853,
+     "s": 109,
+     "e": 146
+    },
+    {
+     "u": "wiki/vid/dc/hub-tour-2026-12-15/6.mp4",
+     "b": 8161202,
+     "s": 146,
+     "e": 201
+    }
+   ],
+   "full": {
+    "u": "wiki/vid/dc/hub-tour-2026-12-15/full.mp4",
+    "b": 23448977,
+    "w": 1280,
+    "h": 720
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Welcome to Fly High Hub"
+    },
+    {
+     "s": 16,
+     "t": "1 · Wiki"
+    },
+    {
+     "s": 34,
+     "t": "2 · What's coming"
+    },
+    {
+     "s": 48,
+     "t": "3 · For Club Contest"
+    },
+    {
+     "s": 65,
+     "t": "4 · For Peak Challenge"
+    },
+    {
+     "s": 82,
+     "t": "5 · Your cards"
+    },
+    {
+     "s": 97,
+     "t": "6 · Your hub"
+    },
+    {
+     "s": 110,
+     "t": "7 · HFH Client"
+    },
+    {
+     "s": 138,
+     "t": "8 · Discord"
+    },
+    {
+     "s": 161,
+     "t": "9 · The bot"
+    },
+    {
+     "s": 187,
+     "t": "Have fun on Fly High Hub"
     }
    ]
   },
