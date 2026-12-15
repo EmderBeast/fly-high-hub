@@ -39,7 +39,10 @@
     }
     // scanImport: same as "Scan-Datei laden" (report lines under the button, toast); accountImport throws on errors
     if (A.scanImport) A.scanImport(scan); else A.accountImport(scan);
-    if (A.S && A.S.prof !== 'mine') setTimeout(() => A.toast(de() ? 'Gespeichert in „Mein Account“' : 'Saved in "My account"', de() ? 'Oben „Mein Account“ wählen, um es zu sehen' : 'Choose "My account" at the top to see it'), 2600);
+    // From the app or the HFH Client (not a file chosen on purpose in another profile): show "Mein Account" right away,
+    // otherwise the inventory page shows the profile that was open before ("0 marked") and the import looks failed.
+    if (A.S && A.S.prof !== 'mine' && from !== 'datei' && typeof A.switchProfile === 'function') A.switchProfile('mine');
+    else if (A.S && A.S.prof !== 'mine') setTimeout(() => A.toast(de() ? 'Gespeichert in „Mein Account“' : 'Saved in "My account"', de() ? 'Oben „Mein Account“ wählen, um es zu sehen' : 'Choose "My account" at the top to see it'), 2600);
     const sk = info.skipped || {}, other = (sk.lowRare || 0) + (sk.unknown || 0);
     const msg = de()
       ? [`${info.players} Spieler`, `${info.potsWorn + info.pots} legendäre Potentials` + (other ? ` (${other} andere übersprungen)` : ''), `${info.mems} Memories (${info.memCopies || info.mems} Exemplare)`, `${info.coaches} Coaches`, `${info.cheers} Cheers`]
