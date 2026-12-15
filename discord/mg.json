@@ -1,5 +1,5 @@
 {
- "made": "2026-12-15T18:59:04.593Z",
+ "made": "2026-12-15T20:02:05.862Z",
  "posts": [
   {
    "key": "mg-res-2026-12-09",
@@ -234,7 +234,7 @@
      "title": "🏐 Match Guess Global Tue 15 Dec: Johzenji vs Inarizaki",
      "url": "https://fly-high-hub.pages.dev/wiki/events/?ref=discord",
      "color": 9133302,
-     "description": "**Hub prediction:** Inarizaki wins **73 %** of the simulated matches (Johzenji 27 % · Inarizaki 73 %).\n**Player support (in game):** Johzenji 5.36 % · Inarizaki 94.64 %\n**Guess closes:** <t:1797364800:t> (<t:1797364800:R>)\n\n**Why:**\n• **Card power:** Inarizaki plays 2 UR cards (Atsumu Miya, Osamu Miya), Johzenji none.\n• **Mood:** Johzenji 0 good / 0 bad, Inarizaki 1 good / 1 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/wiki/events/?ref=discord",
+     "description": "**Hub prediction:** Inarizaki wins **73 %** of the simulated matches (Johzenji 27 % · Inarizaki 73 %).\n**Player support (in game):** Johzenji 5.01 % · Inarizaki 94.99 %\n**Guess closes:** <t:1797364800:t> (<t:1797364800:R>)\n\n**Why:**\n• **Card power:** Inarizaki plays 2 UR cards (Atsumu Miya, Osamu Miya), Johzenji none.\n• **Mood:** Johzenji 0 good / 0 bad, Inarizaki 1 good / 1 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/wiki/events/?ref=discord",
      "fields": [
       {
        "name": "Johzenji · Power",
@@ -247,6 +247,21 @@
        "inline": true
       }
      ],
+     "footer": {
+      "text": "Fly High Hub · Match Guess Global round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-res-2026-12-15",
+   "date": "2026-12-15",
+   "embeds": [
+    {
+     "title": "🏁 Match Guess Global result Tue 15 Dec: Johzenji 4 : 5 Inarizaki",
+     "url": "https://fly-high-hub.pages.dev/wiki/events/?ref=discord",
+     "color": 2278750,
+     "description": "**Inarizaki** won.\nHub prediction was Inarizaki 73 % → ✅ the favourite won.\n\nAll results: https://fly-high-hub.pages.dev/wiki/events/?ref=discord",
      "footer": {
       "text": "Fly High Hub · Match Guess Global round 6"
      }
