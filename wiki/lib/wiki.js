@@ -585,6 +585,7 @@ window.HFH_JPCHG.params = {
   const hm = () => HM[L()] || HM.en;
   // Neu im Hub: neueste zuerst, höchstens 5 werden gezeigt (Text de/en, andere Sprachen nehmen en)
   const HUBNEWS = [
+    ["2026-12-15", "Startseite zeigt jetzt alle laufenden Events in Global und Japan mit Restzeit und Belohnungen. Klick öffnet die Details", "The main page now shows every running event in Global and Japan with time left and rewards. Click one for the details"],
     ["2026-12-13", "Neu: die Android-App „Fly High Hub“. Sie liest beim Login dein Konto (Spieler, Potentials, Memories, Coaches, Diamanten, SP-Tickets, Pity) und füllt CC-Simulator, Peak und Pull-Planer. Nur Global, nur lesend: Teams → App", "New: the “Fly High Hub” Android app. It reads your account at login (players, potentials, memories, coaches, diamonds, SP tickets, pity) and fills the CC simulator, Peak and the pull planner. Global only, read only: Teams → App"],
     ["2026-12-13", "Hub feiner gemacht: „Weitermachen“ mit zuletzt geöffneten Seiten auf jeder Übersicht und in der Suche, 🔗 Link jeder Seite kopieren, Symbole auf den Kacheln und eine Lade-Vorschau statt leerem Bildschirm", "Smoother Hub: “Continue where you left off” on every overview and in search, 🔗 copy the link of any page, icons on the overview tiles and a loading preview instead of a blank screen"],
     ["2026-12-13", "Neue Seiten „CC-Videos“ und „Peak-Videos“ (unter Teams): lange Videos mit allen Bestteams Platz für Platz, Peak-Guide, Tierliste und alle kommenden SPs je Modus. Bild und Stimme laufen jetzt synchron", "New pages “CC videos” and “Peak videos” (under Teams): long videos with every best team spot by spot, Peak guide, tier list and every upcoming SP per mode. Visuals now appear right as they are said"],
@@ -601,6 +602,7 @@ window.HFH_JPCHG.params = {
     ["2026-12-10", "Deutlich schneller: CC-Simulator 12,3 → 7,3 MB, Wiki-Start 3 MB leichter", "Much faster: CC Simulator 12.3 → 7.3 MB, wiki start 3 MB lighter"]];
   // Übersetzungen der News (ES/FR/PT), Schlüssel = englischer Text. Fehlt einer, wird Englisch gezeigt.
   const HUBNEWS_TR = {
+    "The main page now shows every running event in Global and Japan with time left and rewards. Click one for the details": { es: "La página principal muestra ahora todos los eventos activos de Global y Japón con el tiempo restante y las recompensas. Haz clic en uno para ver los detalles", fr: "La page d'accueil affiche maintenant tous les événements en cours sur Global et au Japon, avec le temps restant et les récompenses. Clique sur l'un d'eux pour les détails", pt: "A página inicial agora mostra todos os eventos ativos no Global e no Japão com tempo restante e recompensas. Clique em um para ver os detalhes" },
     "New: the “Fly High Hub” Android app. It reads your account at login (players, potentials, memories, coaches, diamonds, SP tickets, pity) and fills the CC simulator, Peak and the pull planner. Global only, read only: Teams → App": { es: "Nuevo: la app de Android “Fly High Hub”. Lee tu cuenta al iniciar sesión (jugadores, potentials, memories, coaches, diamantes, tickets SP, pity) y rellena el CC simulator, Peak y el planificador de tiradas. Solo Global, solo lectura: Teams → App", fr: "Nouveau : l'app Android « Fly High Hub ». Elle lit ton compte à la connexion (joueurs, potentials, memories, coaches, diamants, tickets SP, pity) et remplit le CC simulator, Peak et le planificateur de tirages. Global uniquement, lecture seule : Teams → App", pt: "Novo: o app Android “Fly High Hub”. Ele lê sua conta no login (jogadores, potentials, memories, coaches, diamantes, tickets SP, pity) e preenche o CC simulator, o Peak e o planejador de giros. Só Global, só leitura: Teams → App" },
     "Smoother Hub: “Continue where you left off” on every overview and in search, 🔗 copy the link of any page, icons on the overview tiles and a loading preview instead of a blank screen": { es: "Hub más pulido: “Continuar donde lo dejaste” en cada resumen y en la búsqueda, 🔗 copiar el enlace de cualquier página, iconos en las tarjetas y una vista de carga en vez de una pantalla vacía", fr: "Hub plus soigné : « Reprendre où tu t'es arrêté » sur chaque aperçu et dans la recherche, 🔗 copier le lien de n'importe quelle page, des icônes sur les tuiles et un aperçu de chargement au lieu d'un écran vide", pt: "Hub mais caprichado: “Continuar de onde parou” em cada visão geral e na busca, 🔗 copiar o link de qualquer página, ícones nos cartões e uma prévia de carregamento em vez de tela vazia" },
     "New menu bar at the top with every section, one look for the wiki, simulators and scanner, and ⚙️ Customize: colour, light/dark, text size, menu position and which pages you see": { es: "Nueva barra de menú arriba con todas las secciones, un mismo aspecto para wiki, simuladores y escáner, y ⚙️ Customize: color, claro/oscuro, tamaño de letra, posición del menú y qué páginas ves", fr: "Nouvelle barre de menu en haut avec toutes les sections, un même style pour le wiki, les simulateurs et le scanner, et ⚙️ Customize : couleur, clair/sombre, taille du texte, position du menu et pages affichées", pt: "Nova barra de menu no topo com todas as seções, um visual único para wiki, simuladores e scanner, e ⚙️ Customize: cor, claro/escuro, tamanho do texto, posição do menu e quais páginas você vê" },
@@ -636,6 +638,41 @@ window.HFH_JPCHG.params = {
       <div class="wn-mid"><small>${h.reset}</small><b data-cd="${rs}">${fmtCd(rs - tn)}</b><small class="hint2">${new Date(rs).toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" })}</small></div>
       <div class="wn-col"><div class="wn-h nx">${h.next}</div>${nx.map((x) => row(x, x.s, h.starts)).join("") || `<p class="hint2">–</p>`}</div></div>`;
   }
+  /* Laufende Events auf der Startseite (Wunsch Emder 15.12.2026): Global + Japan nebeneinander, Restzeit live, Belohnungs-Symbole,
+     Klick öffnet dasselbe Popup wie auf der Events-Seite. Banner stehen schon in der Leiste darüber, dauerhafte Events und App-Updates fehlen hier. */
+  const HEV = { de: { h: "Laufende Events", jp: "Japan", ends: "endet in", all: "Alle Events", none: "Gerade läuft kein Event.", hint: "Klick auf ein Event zeigt Ablauf und Belohnungen." },
+    en: { h: "Events right now", jp: "Japan", ends: "ends in", all: "All events", none: "No event running right now.", hint: "Click an event for how it works and its rewards." },
+    es: { h: "Eventos activos", jp: "Japón", ends: "termina en", all: "Todos los eventos", none: "Ahora no hay ningún evento.", hint: "Haz clic en un evento para ver cómo funciona y sus recompensas." },
+    fr: { h: "Événements en cours", jp: "Japon", ends: "se termine dans", all: "Tous les événements", none: "Aucun événement en ce moment.", hint: "Clique sur un événement pour voir son déroulement et ses récompenses." },
+    pt: { h: "Eventos agora", jp: "Japão", ends: "termina em", all: "Todos os eventos", none: "Nenhum evento agora.", hint: "Clique em um evento para ver como funciona e as recompensas." } };
+  let hevList = { gl: [], jp: [] };
+  const hevEnd = (e) => { const d = evD(e.e); return +d + (/:59$/.test(e.e) ? 6e4 : 0); };
+  function hevIcons(e) {
+    const seen = new Map();
+    (e.sec || []).forEach((sx) => (sx.rows || []).concat(sx.total ? [[null, sx.total]] : []).forEach(([, r]) => (r || []).forEach(([id]) => { const it = EVD.items[id]; if (it && it.ic && !seen.has(id)) seen.set(id, it.r || 0); })));
+    return [...seen].sort((x, y) => y[1] - x[1]).slice(0, 4).map(([id, r]) => `<img class="r${r}" src="img/ev/it/${EVD.items[id].ic.toLowerCase()}.webp" alt="" title="${esc(evItem(id))}" loading="lazy" onerror="this.remove()">`).join("");
+  }
+  function homeEvents(now) {
+    if (!EVD) return "";
+    const h = HEV[L()] || HEV.en, t = evT(), tn = +now;
+    const col = (reg) => {
+      const ls = evList(reg, false).filter((e) => !["banner", "update", "expire"].includes(e.k) && e.e < "2040" && +evD(e.s) <= tn && hevEnd(e) > tn).sort((a, b) => hevEnd(a) - hevEnd(b));
+      hevList[reg] = ls;
+      const rows = ls.map((e, i) => {
+        const c = e.char && evC(e.char), art = evArt(e), pic = art ? `img/ev/art/${art}.webp` : `img/ev/bg/${evBg(e)}.webp`, end = hevEnd(e);
+        const nm = e.k === "luck" && c ? evCN(c) : (evTxt(e.n) || t.k[e.k] || e.k);
+        const kn = t.k[e.k] || e.k, sub = (kn.toLowerCase() === nm.toLowerCase() ? t.since(evFmt(e.s).slice(0, 5)) : kn) + (c && e.k !== "luck" ? " · " + evCN(c) : "");
+        return `<a class="hev-row k-${e.k}" href="#events" data-hev="${reg}:${i}"><span class="hev-pic" style="background-image:url(${pic})">${c ? `<img src="${img.head(c.id)}" alt="">` : ""}</span>
+          <span class="wn-n"><b>${esc(nm)}</b><small>${esc(sub)}</small></span><span class="hev-it">${hevIcons(e)}</span>
+          <span class="wn-t"><small>${h.ends}</small><b data-cd="${end}">${fmtCd(end - tn)}</b></span></a>`; }).join("");
+      return `<div class="hev-col"><div class="wn-h"><i></i>${reg === "jp" ? "🇯🇵 " + h.jp : "🌍 Global"} <small>${ls.length}</small></div>${rows || `<p class="hint2">${h.none}</p>`}</div>`;
+    };
+    return `<div class="wk-panel hev"><h2 class="wk-h2">${h.h}</h2><p class="hint2" style="margin-top:0">${h.hint} ${esc(t.tz(evTz()))}</p>
+      <div class="hev-cols">${col("gl")}${col("jp")}</div><p>${a("events", h.all + " →")}</p></div>`;
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("#tab-wiki [data-hev]"); if (!b) return; e.preventDefault();
+    const [reg, i] = b.dataset.hev.split(":"), ev = hevList[reg] && hevList[reg][+i]; if (!ev) return;
+    const keep = evReg; evReg = reg; try { evPopup([ev]); } finally { evReg = keep; } });
   function homeUpcoming(now) {
     if (!REL) return "";
     const h = hm(), t = w(), f = firstGl(), tn = +now;
@@ -708,6 +745,7 @@ window.HFH_JPCHG.params = {
         <img class="wk-hero-img" src="${img.half(fp.id)}" alt=""></div>
       ${homeTools(u0)}
       ${homeLive(now)}
+      ${homeEvents(now)}
       ${homeUpcoming(now)}
       <div class="wk-vidslot"></div>
       <h2 class="wk-h2">${t.cats}</h2>
