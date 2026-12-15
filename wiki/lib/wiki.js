@@ -1764,9 +1764,35 @@ window.HFH_JPCHG.params = {
         <p class="hint2" style="margin-top:10px">${esc(t.more)} ${a("sources", esc(t.moreLink))} · ${esc(S.v)}</p></div>`;
   }
 
+  /* ---------------------------------------------------------------- Seite: Sim vs. echtes Spiel (#wiki/sim-accuracy, 15.12.2026)
+     Wie nah liegt der CC-Simulator an echten Garena-Matches? Inhalt + Zahlen in lib/simacc.js (EN/DE, andere Sprachen = EN). */
+  const saT = () => { const S = window.HFH_SIMACC; return S ? (S[L()] || S.en) : null; };
+  function renderSimAcc() {
+    const root = $("#tab-simacc"); if (!root) return;
+    const S = window.HFH_SIMACC, t = saT(); if (!t) { root.innerHTML = ""; return; }
+    const de = L() === "de", nf = (x, d) => x.toLocaleString(de ? "de-DE" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+    const pct = (x) => (x > 0 ? "+" : x < 0 ? "−" : "±") + nf(Math.abs(x), 1) + " %";
+    const rows = S.rows.map((r) => {
+      const dev = (r.sim / r.real - 1) * 100, inn = r.real >= r.lo && r.real <= r.hi, col = Math.abs(dev) <= 5 ? "#5ad18a" : Math.abs(dev) <= 15 ? "#f5c451" : "#f07a6a";
+      return `<tr><td class="nw">${esc(t.teams[r.team] || r.team)}${r.note ? `<sup>${r.note}</sup>` : ""}</td><td class="r">${nf(r.real, 1)} ${esc(t.unit)}</td><td class="r">${nf(r.sim, 1)} ${esc(t.unit)}</td>
+        <td class="r">${nf(r.lo, 1)}–${nf(r.hi, 1)} · <span style="color:${inn ? "#5ad18a" : "#f07a6a"}">${esc(inn ? t.inside : t.outside)}</span></td><td class="r" style="color:${col};font-weight:700">${pct(dev)}</td><td class="r">${r.r[0]} / ${nf(r.r[1], 1)}</td></tr>`;
+    }).join("");
+    const li = (x) => `<li>${esc(x)}</li>`, fx = S.fixes[0];
+    root.innerHTML = `<p class="wk-intro">${esc(t.intro)}</p>
+      <div class="wk-panel" style="border-color:rgba(245,196,81,.55)"><h2 class="wk-h2">⚠️ ${esc(t.estH)}</h2><p style="margin:0;line-height:1.55">${esc(t.est)}</p></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.sumH)}</h2><div class="src-wrap"><table class="wk-tbl">${t.sum.map((r) => `<tr><td class="nw"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join("")}</table></div></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.tblH)}</h2><div class="src-wrap"><table class="wk-tbl"><tr>${t.cols.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${rows}</table></div>
+        <p class="hint2" style="margin-top:8px">${Object.entries(t.notes).map(([k, v]) => `<sup>${k}</sup> ${esc(v)}`).join("<br>")}</p></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.exclH)}</h2><p style="margin:0;line-height:1.55">${esc(t.excl)}</p></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.fixH)}</h2><p style="margin:0;line-height:1.55">${esc(t.fix)} ${esc(fx.before)} ${esc(t.fixTo)} ${esc(fx.after)}.</p></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.limH)}</h2><ul class="sub-ul">${t.lim.map(li).join("")}</ul></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.howH)}</h2><ul class="sub-ul">${t.how.map(li).join("")}</ul>
+        <p class="hint2" style="margin-top:10px">${esc(t.more)} ${a("sources", esc(t.moreLink))} · ${esc(S.v)}</p></div>`;
+  }
+
   function labels() {
     const t = w(), set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-    set("secWiki", t.wiki); set("secLook", hm().look); set("secCal", hm().cal); set("secPro", hm().pro); set("tabWiki", t.home); set("tabSch", t.schools); set("tabBo", t.bonds); set("tabBan", t.banners); set("tabRel", t.rel); set("tabCodes", t.codes); set("tabEv", evT().tab); set("tabCC", t.cc); set("tabFx", fxT().tab); set("tabSrc", srT().tab); set("tabSubs", (subT() || { tab: "Substitutions" }).tab); set("tabVid", "Videos"); set("tabCCVid", L() === "de" ? "CC-Videos" : "CC videos"); set("tabPkVid", L() === "de" ? "Peak-Videos" : "Peak videos");
+    set("secWiki", t.wiki); set("secLook", hm().look); set("secCal", hm().cal); set("secPro", hm().pro); set("tabWiki", t.home); set("tabSch", t.schools); set("tabBo", t.bonds); set("tabBan", t.banners); set("tabRel", t.rel); set("tabCodes", t.codes); set("tabEv", evT().tab); set("tabCC", t.cc); set("tabFx", fxT().tab); set("tabSrc", srT().tab); set("tabSubs", (subT() || { tab: "Substitutions" }).tab); set("tabSimAcc", (saT() || { tab: "Sim vs. real game" }).tab); set("tabVid", "Videos"); set("tabCCVid", L() === "de" ? "CC-Videos" : "CC videos"); set("tabPkVid", L() === "de" ? "Peak-Videos" : "Peak videos");
   }
   const AM = /^(player|memory|coach|school|bond|collection)-([a-z0-9-]+)$/;
   let curKey = null;
@@ -1780,7 +1806,7 @@ window.HFH_JPCHG.params = {
       return;
     }
     curKey = null;
-    if (h === "wiki") renderHome(); else if (h === "schools") renderSchools(); else if (h === "bonds") renderBonds(); else if (h === "banners") renderBanners(); else if (h === "releases") renderReleases(); else if (h === "codes") renderCodes(); else if (h === "events") renderEvents(); else if (h === "clubcontest") renderCC(); else if (h === "formula") renderFormula(); else if (h === "sources") renderSources(); else if (h === "substitutions") renderSubs(); else if (h === "videos") renderVideos(""); else if (h === "ccvideos") renderVideos("cc"); else if (h === "peakvideos") renderVideos("peak");
+    if (h === "wiki") renderHome(); else if (h === "schools") renderSchools(); else if (h === "bonds") renderBonds(); else if (h === "banners") renderBanners(); else if (h === "releases") renderReleases(); else if (h === "codes") renderCodes(); else if (h === "events") renderEvents(); else if (h === "clubcontest") renderCC(); else if (h === "formula") renderFormula(); else if (h === "sources") renderSources(); else if (h === "substitutions") renderSubs(); else if (h === "simacc") renderSimAcc(); else if (h === "videos") renderVideos(""); else if (h === "ccvideos") renderVideos("cc"); else if (h === "peakvideos") renderVideos("peak");
     const sel = document.querySelector('.tab[aria-selected="true"]'); if (sel) setTitle(sel.textContent);
   }
   function rerenderArt() { const y = scrollY; route(); scrollTo(0, y); }

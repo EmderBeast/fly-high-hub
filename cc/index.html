@@ -7455,7 +7455,7 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.303';
+HFH.VERSION = '4.63.304';
 // cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page "What's new"
 // or when the window "New since your last visit" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.
 HFH.changelog = lang => (HFH.CHANGELOG || []).map(e => ({v: e.v, date: e.date, items: e[lang] || e.en}));
@@ -12278,7 +12278,7 @@ HFH.POT_GUIDE = {date: '03.12.2026', ver: '4.63.270', tieN: 100, groups: {"Power
 // cc-schlank (tools/cc-schlank.py): big parts that are not needed at the start live in their own files and load on demand:
 // POT_WHY with the Potential guide, CHANGELOG with "What's new", P3D (the 3D view of a match) with the 3D switch.
 // HFH.lazy(key) -> Promise; a failed download can be tried again.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.efb351d756.js', CHANGELOG: 'data/changelog.fb61418806.js', P3D: 'data/play3d.91052956be.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.efb351d756.js', CHANGELOG: 'data/changelog.4d4f492672.js', P3D: 'data/play3d.91052956be.js'}, jobs = {};
   return k => jobs[k] || (jobs[k] = HFH[k] ? Promise.resolve(HFH[k]) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = files[k];
     s.onload = () => ok(HFH[k]); s.onerror = () => { delete jobs[k]; s.remove(); no(new Error('load ' + k)); }; document.head.appendChild(s); })); })();
 
@@ -13946,6 +13946,8 @@ const D = {
   'Kritische Annahmen und Blocks': ['Critical receives and blocks', 'Réceptions et contres critiques', 'Recepciones y bloqueos críticos'], 'PERFECT-Annahmen': ['PERFECT receives', 'Réceptions PERFECT', 'Recepciones PERFECT'],
   'gegen Quick-Spikes': ['against quick spikes', 'contre des smashes rapides', 'contra remates rápidos'], 'Aufschläge': ['Serves', 'Services', 'Saques'], 'Zuspiele': ['Sets', 'Passes', 'Colocaciones'], 'Setter Dumps': ['Setter dumps', 'Feintes de passeur', 'Fintas de colocador'],
   '% des Team-Scores': ['% of the team score', '% du score de l’équipe', '% de la puntuación del equipo'], 'Eigene Punkte': ['Own points', 'Points pour nous', 'Puntos propios'], 'Punkte durch Block': ['Points from blocks', 'Points sur contre', 'Puntos de bloqueo'], 'Freie Bälle': ['Free balls', 'Balles gratuites', 'Balones libres'],
+  'Schätzung (Schnitt vieler Matches)': ['Estimate (average of many matches)', 'Estimation (moyenne de nombreux matchs)', 'Estimación (media de muchos partidos)'],
+  'Wie genau ist der Simulator?': ['How accurate is the simulator?', 'Quelle est la précision du simulateur ?', '¿Qué tan preciso es el simulador?'],
   'Ø Score': ['Avg. score', 'Score moyen', 'Puntuación media'], 'Bandbreite': ['Range', 'Fourchette', 'Rango'], 'Rallyes pro Match': ['Rallies per match', 'Échanges par match', 'Rallies por partido'],
   'Score-Verteilung': ['Score distribution', 'Répartition des scores', 'Distribución de puntuaciones'], 'Verteilung der Scores': ['Distribution of scores', 'Répartition des scores', 'Distribución de las puntuaciones'],
   'Beitrag pro Spieler': ['Contribution per player', 'Contribution par joueur', 'Aportación por jugador'], 'Spieler': ['Player', 'Joueur', 'Jugador'], 'Ø Stärke': ['Avg. power', 'Puissance moy.', 'Potencia media'],
@@ -23627,7 +23629,7 @@ function renderResults() {
     <div class="panel">
       <div class="row" style="justify-content:space-between;margin-bottom:10px"><div><div class="eyebrow">${R.N} simulierte Matches</div><h2>${esc(R.teamName)}</h2></div><button class="btn small adv-only" id="tocmp">Zum Vergleich speichern</button></div>
       <div class="tiles">
-        <div class="tile hero"><div class="k">Ø Score</div><div class="v">${fmtM(R.avg)}${mmBtn('score')}</div><div class="d">Median ${fmtM(R.median)}</div>${mmLine('score', [['', {min: R.min, max: R.max}, fmtM]])}</div>
+        <div class="tile hero"><div class="k">Ø Score</div><div class="v">${fmtM(R.avg)}${mmBtn('score')}</div><div class="d">Median ${fmtM(R.median)}</div>${mmLine('score', [['', {min: R.min, max: R.max}, fmtM]])}<div class="d est-note"><span>Schätzung (Schnitt vieler Matches)</span> · <a href="https://fly-high-hub.pages.dev/#wiki/sim-accuracy" target="_top" rel="noopener">Wie genau ist der Simulator?</a></div></div>
         <div class="tile"><div class="k">Bandbreite</div><div class="v">${fmtM(R.p10)}</div><div class="d">bis ${fmtM(R.p90)} (80 % der Matches)</div></div>
         <div class="tile"><div class="k">Rallyes pro Match</div><div class="v">${R.rallies.toLocaleString(LOC(), {maximumFractionDigits: 1})}${mm.rallies ? mmBtn('rallies') : ''}</div><div class="d">Punkte ${R.us.toLocaleString(LOC(), {maximumFractionDigits: 1})} : ${R.opp.toLocaleString(LOC(), {maximumFractionDigits: 1})}</div>${mmLine('rallies', [['', mm.rallies, nInt], ['Eigene Punkte', mm.us, nInt], ['Gegner', mm.opp, nInt]])}</div>
         ${R.morale ? `<div class="tile adv-only"><div class="k">Team Morale pro Match</div><div class="v">${Math.round(R.morale.total).toLocaleString(LOC())}${mm.morale ? mmBtn('morale') : ''}</div><div class="d" title="Alle Team Morale, die im Match gesammelt wurde, auch im Awakening. Dort füllt sie den Balken nicht, zählt aber für Skills, die gesammelte Morale zählen.">Ø ${R.morale.awakenings.toLocaleString(LOC(), {maximumFractionDigits: 1})} Awakenings · ${pct(R.morale.total ? R.morale.awake / R.morale.total : 0)} davon im Awakening</div>${mmLine('morale', [['', mm.morale, nInt], ['Awakenings', mm.awakenings, nInt]])}</div>` : ''}
