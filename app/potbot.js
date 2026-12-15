@@ -121,9 +121,122 @@
   // Ablauf und Merkmale kommen aus D:\HFH\ccopt-recon\potentials\ablauf.md (CC-Coach-Thread). Bis sie eingebaut sind, tippt der
   // Umbau gar nichts und meldet das.
   const SCREENS = null;
-  // Ukai-Buff: which position has Ukai's cooldown bonus now (1-6 or 0 = not visible), and how to re-roll it. Filled once Emre
-  // has said where the window is and that re-rolling costs nothing.
-  const UKAI = null;
+  // places on the screen, measured on 1920x1080 (LDPlayer, Emre's CC script ccmatch.py + his screenshots 15.12.); the game scales
+  // with the screen height: 'l' = kept from the left edge, 'r' = from the right edge, 'c' = from the middle (windows)
+  function G(anchor, x, y) {
+    const a = info.w && info.h ? Math.max(info.w, info.h) / Math.min(info.w, info.h) : 16 / 9;
+    const fx = anchor === 'l' ? (x / 1080) / a : anchor === 'r' ? 1 - ((1920 - x) / 1080) / a : 0.5 + ((x - 960) / 1080) / a;
+    return [fx, y / 1080];
+  }
+  const GB = (anchor, x0, y0, x1, y1) => { const [a, b] = G(anchor, x0, y0), [c, d] = G(anchor, x1, y1); return [a, b, c, d]; };
+
+  // ------------------------------------------------------------ Ukai buff (CC match): the buff window "Your Side Buffs"
+  // Left column = the players on court (portraits), right = "Effect Info" of the chosen one. Ukai's bonus shows as
+  // "Skill Cooldown Reduction / Source: KEISHIN UKAI" on the player who got it. Re-roll = restart the match (menu top right ->
+  // "Confirmation" -> "Restart"), as in Emre's ccmatch.py.
+  const UK = {
+    open: G('l', 68, 66), close: G('c', 1595, 104), menu: G('r', 1880, 66),
+    list: GB('c', 414, 223, 1478, 1022), tabs: GB('c', 420, 170, 1000, 250),
+    col: [333, 448, 565, 681, 797, 913].map(y => G('c', 250, y)), colR: 39 / 1080,
+  };
+  // the CC line-up from the account capture in this app (localStorage hfh:konto:cap, "Konto jetzt lesen"): position 1-6 -> card id
+  async function ccLineup() {
+    let cap = null; try { cap = JSON.parse(localStorage.getItem('hfh:konto:cap') || 'null'); } catch (e) { /* none */ }
+    if (!cap || !cap.msgs || !cap.msgs['0B01'] || !cap.msgs['0901']) return null;
+    if (!window.HFHKonto) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/scan/konto.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    const K = window.HFHKonto, b64 = x => { const bin = atob(x), o = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) o[i] = bin.charCodeAt(i); return o.length && o[0] === 0 ? o.subarray(1) : o; };
+    const P = x => K.parse(x), num = (f, n) => { const x = f.find(y => y[0] === n && y[1] === 0); return x ? Number(x[2]) : 0; };
+    const big = (f, n) => { const x = f.find(y => y[0] === n && y[1] === 0); return x ? String(x[2]) : '0'; };
+    const subs = (f, n) => f.filter(y => y[0] === n && y[1] === 2).map(y => P(y[2]));
+    const ints = (f, n) => { const out = []; for (const y of f) { if (y[0] !== n) continue; if (y[1] === 0) out.push(String(y[2])); else if (y[1] === 2) { let p = 0; const buf = y[2]; while (p < buf.length) { let v = 0n, sh = 0n, c; do { c = buf[p++]; v |= BigInt(c & 127) << sh; sh += 7n; } while (c & 128); out.push(String(v)); } } } return out; };
+    const conf = new Map();
+    for (const ci of subs(P(b64(cap.msgs['0901'])), 1)) { const c = subs(ci, 1)[0]; if (c) conf.set(big(c, 1), num(c, 3)); }
+    const t = P(b64(cap.msgs['0B01']));
+    const chosen = subs(t, 4).map(x => [num(x, 1), num(x, 2)]).find(x => x[0] === 9);   // FIGHT_ASSOC_BOSS = club contest
+    const form = subs(t, 1).find(f => num(f, 1) === (chosen ? chosen[1] : 0));
+    if (!form) return null;
+    const ids = ints(form, 3), who = i => (i && i !== '0' ? conf.get(i) || null : null);
+    return {court: ids.slice(0, 6).map(who), li: who(ids[6]), bench: ids.slice(7, 13).map(who).filter(Boolean), t: cap.t || 0};
+  }
+  // portraits in the left column against the round head pictures of the Hub (wiki/img/head/<card>.webp); measured on Emre's
+  // screenshots: the right card wins with error 4-12 against 10-17 for the next of all 167 heads
+  const S = 48, headCache = new Map();
+  const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(src)); i.src = src; });
+  function px48(draw) { const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', {willReadFrequently: true}); draw(g); return g.getImageData(0, 0, S, S).data; }
+  async function headVariants(id) {
+    if (headCache.has(id)) return headCache.get(id);
+    let out = [];
+    try {
+      const h = await loadImg(`/wiki/img/head/${id}.webp`);
+      for (const sc of [0.9, 1.0, 1.1, 1.2]) for (const dx of [-3, 0, 3]) for (const dy of [-4, 0, 4]) out.push(px48(g => {
+        g.fillStyle = 'rgb(128,128,160)'; g.fillRect(0, 0, S, S);
+        const w = Math.round(sc * S), hh = Math.round(h.height * w / h.width); g.drawImage(h, Math.round((S - w) / 2 + dx), dy, w, hh);
+      }));
+    } catch (e) { log('head ' + id + ' ' + e.message); }
+    headCache.set(id, out); return out;
+  }
+  const MASK = (() => { const m = []; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if ((x - S / 2 + 0.5) ** 2 + (y - S / 2 + 0.5) ** 2 < (S * 0.42) ** 2) m.push((y * S + x) * 4); return m; })();
+  function err(a, b) { const e = MASK.map(i => (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])) / 3).sort((x, y) => x - y); const n = Math.floor(e.length * 0.72); let s = 0; for (let i = 0; i < n; i++) s += e[i]; return s / n; }
+  async function columnCards(img, cands) {
+    const W = img.width, H = img.height, r = UK.colR * H, out = [];
+    for (const [fx, fy] of UK.col) {
+      const p = px48(g => g.drawImage(img, fx * W - r, fy * H - r, 2 * r, 2 * r, 0, 0, S, S));
+      let best = null;
+      for (const id of cands) for (const v of await headVariants(id)) { const e = err(p, v); if (!best || e < best.e) best = {id, e}; }
+      out.push(best);
+    }
+    return out;
+  }
+  async function bufWindowOpen(timeout) { return !!(await waitFor(['Your Side Buffs', 'Side Buffs'], UK.tabs, timeout || 2500, 0.7)); }
+  async function openBuffs() {
+    for (let i = 0; i < 25; i++) {
+      checkStop();
+      if (await bufWindowOpen(1200)) return true;
+      await tap(...UK.open, 'buff window');
+      if (await bufWindowOpen(2500)) return true;
+      await sleep(1500);
+    }
+    throw new Unsure(T('Buff-Fenster ging nicht auf (ist ein CC-Match offen?).', 'The buff window did not open (is a CC match open?).'));
+  }
+  // is Ukai's bonus on the player at portrait index k? scrolls the effect list (max 10 pages) like ccmatch.py
+  async function ukaiOn(k) {
+    await tap(...UK.col[k], 'portrait ' + (k + 1));
+    let lastTxt = '';
+    for (let page = 0; page < 10; page++) {
+      const img = await shot(), R = await read(img, UK.list);
+      if (findIn(R, 'KEISHIN UKAI', 0.75) || (/UKAI/i.test(R.text) && /cooldown/i.test(R.text))) return true;
+      if (R.text === lastTxt) break; lastTxt = R.text;
+      const [x0, y0, x1, y1] = UK.list, cx = (x0 + x1) / 2;
+      await swipe(cx, y0 + (y1 - y0) * 0.8, cx, y0 + (y1 - y0) * 0.35, 500);
+    }
+    return false;
+  }
+  async function restartMatch() {
+    await tap(...UK.close, 'close buffs'); await human(0.6, 1.0);
+    await tap(...UK.menu, 'menu');
+    if (!(await waitFor(['Confirmation'], null, 6000, 0.75))) throw new Unsure(T('„Confirmation“ kam nicht.', '"Confirmation" did not show.'));
+    await tapText('Restart', null, 'restart');
+    await sleep(4000);
+  }
+  const UKAI = {
+    lineup: null, idx: null,
+    async prepare(pos, plan) {
+      this.lineup = plan && plan.testLineup ? plan.testLineup : await ccLineup();
+      if (!this.lineup || !this.lineup.court[pos - 1]) throw new Unsure(T('Keine CC-Aufstellung bekannt: erst in der App „Konto jetzt lesen“.', 'No CC line-up known: first "Read account now" in the app.'));
+      return this.lineup.court[pos - 1];
+    },
+    // true = Ukai is on the wanted player, false = elsewhere
+    async check(pos) {
+      await openBuffs();
+      const want = this.lineup.court[pos - 1], cands = [...new Set([...this.lineup.court, this.lineup.li, ...this.lineup.bench].filter(Boolean))];
+      const img = await shot(), col = await columnCards(img, cands);
+      log('column ' + JSON.stringify(col));
+      let k = col.findIndex(c => c && c.id === want && c.e < 22);
+      if (k < 0) throw new Unsure(T(`Spieler auf Position ${pos} steht nicht in der Leiste (Libero getauscht oder Aufstellung geändert?).`, `The player on position ${pos} is not in the column (libero swap or line-up changed?).`));
+      return ukaiOn(k);
+    },
+    reroll: restartMatch,
+  };
 
   async function doStep(st) {
     if (!SCREENS) throw new Unsure(T('Die Potential-Bildschirme des Spiels sind noch nicht eingebaut. Es wurde nichts getippt.',
@@ -141,21 +254,22 @@
     const rep = {v: 1, job: 'ukai', pos: plan.pos, start: Date.now(), tries: 0, ok: false};
     const fin = line => { rep.end = Date.now(); rep.line = line; try { B.finish(JSON.stringify(rep), line); } catch (e) { /* gone */ } };
     try {
-      if (!UKAI) throw new Unsure(T('Das Ukai-Fenster ist noch nicht eingebaut. Es wurde nichts getippt.', 'The Ukai window is not built in yet. Nothing was tapped.'));
       status(T('Warte auf das Spiel …', 'Waiting for the game …'));
       const until = Date.now() + 120000;
       while (!B.gameFront()) { checkStop(); if (Date.now() > until) throw new Unsure(T('Spiel kam nicht nach vorne.', 'The game did not come to the front.')); await sleep(1000); }
       await ocrReady();
-      for (let i = 0; i < (plan.max || 300); i++) {
+      const card = await UKAI.prepare(plan.pos, plan);
+      rep.card = card;
+      for (let i = 0; i < (plan.max || 40); i++) {
         checkStop();
-        const now = await UKAI.position();          // 1-6, 0 = not readable
-        if (now === plan.pos) {
+        status(T(`Ukai: Versuch ${i + 1} · prüfe Position ${plan.pos}`, `Ukai: try ${i + 1} · checking position ${plan.pos}`));
+        if (await UKAI.check(plan.pos)) {
           rep.ok = true; rep.tries = i;
           const line = T(`Ukai-Buff liegt auf Position ${plan.pos} (nach ${i} Mal neu würfeln). Fenster bleibt offen.`, `Ukai buff is on position ${plan.pos} (after ${i} re-rolls). The window stays open.`);
           B.notify(T('Ukai-Buff gefunden!', 'Ukai buff found!'), line);
           return fin(line);
         }
-        status(T(`Ukai: Position ${now || '?'} · Versuch ${i + 1} · Ziel ${plan.pos}`, `Ukai: position ${now || '?'} · try ${i + 1} · target ${plan.pos}`));
+        status(T(`Ukai nicht auf Position ${plan.pos} · Neustart ${i + 1}`, `Ukai not on position ${plan.pos} · restart ${i + 1}`));
         await UKAI.reroll();
         rep.tries = i + 1;
       }
