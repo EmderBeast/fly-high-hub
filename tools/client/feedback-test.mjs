@@ -47,5 +47,20 @@ for (let i = 0; i < 5; i++) await call(null, { text: "Idee Nummer " + i }, "", "
 ok((await call(null, { text: "Idee zu viel" }, "", "9.9.9.9")).s === 429, "ohne Anmeldung höchstens 5 am Tag");
 ok((await call(null, { text: "andere IP geht" }, "", "8.8.8.8")).s === 200, "andere IP eigener Zähler");
 ok((await call("boss", { op: "delete", id: bug.id })).s === 200 && (await call("u", null, "?mine=1")).j.items.length === 0, "löschen");
+// Discord-Bot (Knopf "Wrong?"): echter Discord-Token-Check über einen Test-Server auf localhost (DISCORD_API_BASE)
+{
+  const http = await import("node:http");
+  const BOTTOK = "x".repeat(40);
+  const srv = http.createServer((q, r) => { const ok = q.headers.authorization === "Bot " + BOTTOK; r.writeHead(ok ? 200 : 401, { "content-type": "application/json" }); r.end(JSON.stringify(ok ? { id: "777", bot: true } : { message: "401" })); });
+  await new Promise((res) => srv.listen(0, "127.0.0.1", res));
+  env.DISCORD_API_BASE = "http://127.0.0.1:" + srv.address().port; env.DISCORD_CLIENT_ID = "777";
+  const bot = async (tok, body, ip = "5.5.5.5") => { const r = await onRequest({ env, request: new Request("https://x/api/client/feedback", { method: "POST", headers: { authorization: "Bot " + tok, "cf-connecting-ip": ip }, body: JSON.stringify(body) }) }); return { s: r.status, j: await r.json() }; };
+  for (let i = 0; i < 6; i++) await bot(BOTTOK, { text: "Wrong? Bot-Antwort Nummer " + i, kind: "bug", page: "discord-bot" });
+  const B = (await call("boss")).j.items.filter((x) => x.page === "discord-bot");
+  ok(B.length === 6 && B.every((x) => x.name === "Discord bot"), "Bot darf mehr als 5 am Tag, Name Discord bot");
+  for (let i = 0; i < 5; i++) await bot("y".repeat(40), { text: "falscher Token " + i }, "6.6.6.6");
+  ok((await bot("y".repeat(40), { text: "falscher Token zu viel" }, "6.6.6.6")).s === 429, "falscher Bot-Token zählt wie ohne Anmeldung");
+  srv.close();
+}
 console.log(fails ? `${fails} FEHLER` : "alles ok");
 process.exit(fails ? 1 : 0);

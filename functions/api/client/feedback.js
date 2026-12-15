@@ -9,10 +9,13 @@
 //   GET  /api/client/feedback?who=1    {admin} – darf dieses Konto die Liste sehen?
 //   GET  /api/client/feedback[?status=new|read|done]   alle Vorschläge (nur Emder: Token oder Hub-Sitzung)
 //   POST /api/client/feedback {op:"status", id, status, note?} / {op:"delete", id}   (nur Emder)
+//   POST /api/client/feedback mit  Authorization: Bot <Discord-Bot-Token>  (oder Bearer <HFH_BOT_KEY>): Knopf "Wrong?" unter
+//        Antworten des HFH-Discord-Bots (15.12.2026). Geprüft wie /api/bot (Discord sagt, ob der Token zur Hub-App gehört);
+//        Name "Discord bot", 200 am Tag. Der Bot schickt keine Discord-Namen oder -IDs mit.
 // Emder = sha256 der Hub-Konto-ID wie /api/cap und /api/client/extras, oder Variable CLIENT_ADMINS / CAP_ADMINS.
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const KINDS = new Set(["idea", "bug", "other"]), STATUS = new Set(["new", "read", "done"]);
-const MAX_TEXT = 2000, MIN_TEXT = 5, DAY_ANON = 5, DAY_USER = 20, LIST_MAX = 500;
+const MAX_TEXT = 2000, MIN_TEXT = 5, DAY_ANON = 5, DAY_USER = 20, DAY_BOT = 200, LIST_MAX = 500;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT, text TEXT NOT NULL,
      page TEXT, version TEXT, lang TEXT, uid TEXT, name TEXT, src TEXT, status TEXT NOT NULL DEFAULT 'new', note TEXT)`,
@@ -28,6 +31,36 @@ async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new T
 const str = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, " ").trim().slice(0, n) : "";
 // keine privaten Daten in der Liste: E-Mail-Adressen und lange Ziffernfolgen (Telefon, Konto) werden unkenntlich gemacht
 const scrub = t => t.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]").replace(/\+?\d[\d \-/]{8,}\d/g, "[number]");
+
+// ---------- Discord-Bot (wie functions/api/bot) ----------
+function discordBase(env) {
+  const b = env.DISCORD_API_BASE;
+  return b && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(b) ? b : "https://discord.com";
+}
+function same(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return x === 0;
+}
+const botOk = new Map(); // sha256(Token) -> gültig bis
+async function isBot(req, env) {
+  const h = req.headers.get("authorization") || "";
+  const key = /^Bearer\s+(\S{24,200})$/.exec(h);
+  if (key && env.HFH_BOT_KEY) return same(key[1], String(env.HFH_BOT_KEY));
+  const m = /^Bot\s+([\w.\-]{30,120})$/.exec(h);
+  if (!m || !env.DISCORD_CLIENT_ID) return false;
+  const th = await sha256(m[1]), now = Date.now();
+  if ((botOk.get(th) || 0) > now) return true;
+  let me = null;
+  try {
+    const r = await fetch(discordBase(env) + "/api/users/@me", { headers: { authorization: "Bot " + m[1] } });
+    if (r.ok) me = await r.json();
+  } catch (e) { /* Discord nicht erreichbar */ }
+  if (!me || !me.bot || String(me.id) !== String(env.DISCORD_CLIENT_ID)) return false;
+  if (botOk.size > 50) botOk.clear();
+  botOk.set(th, now + 10 * 60e3);
+  return true;
+}
 
 async function tokenUser(req, db) {
   const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
@@ -96,15 +129,17 @@ export async function onRequest({ request: req, env }) {
   if (text.length < MIN_TEXT) return err("Text zu kurz");
   const kind = KINDS.has(b.kind) ? b.kind : "other";
   const day = Math.floor(now / 864e5);
+  const bot = !user && req.method === "POST" && /^(Bot|Bearer)\s/.test(req.headers.get("authorization") || "") && await isBot(req, env);
   let src;
-  if (user) src = "u:" + user.id;
+  if (bot) src = "bot";
+  else if (user) src = "u:" + user.id;
   else src = "a:" + (await sha256((req.headers.get("cf-connecting-ip") || "?") + "|" + day + "|" + (env.FEEDBACK_SALT || "hfh-fb"))).slice(0, 24);
   const since = day * 864e5;
   const n = await db.prepare(`SELECT COUNT(*) AS n FROM client_feedback WHERE src = ? AND at >= ?`).bind(src, since).first();
-  if ((n && n.n) >= (user ? DAY_USER : DAY_ANON)) return err("Für heute genug Vorschläge – morgen wieder", 429);
+  if ((n && n.n) >= (bot ? DAY_BOT : user ? DAY_USER : DAY_ANON)) return err("Für heute genug Vorschläge – morgen wieder", 429);
   const dup = await db.prepare(`SELECT id FROM client_feedback WHERE src = ? AND text = ? AND at >= ?`).bind(src, text, now - 864e5).first();
   if (dup) return json({ ok: true, id: dup.id, dup: true });
   const r = await db.prepare(`INSERT INTO client_feedback (at, kind, text, page, version, lang, uid, name, src, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new')`)
-    .bind(now, kind, text, str(b.page, 40), str(b.version, 30), str(b.lang, 8), user ? user.id : null, user ? str(user.name, 60) : "", src).run();
+    .bind(now, kind, text, str(b.page, 40), str(b.version, 30), str(b.lang, 8), user ? user.id : null, bot ? "Discord bot" : user ? str(user.name, 60) : "", src).run();
   return json({ ok: true, id: r.meta && r.meta.last_row_id });
 }
