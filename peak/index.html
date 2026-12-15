@@ -8671,8 +8671,24 @@ K[5701] = k => {
   // 4.63.187 (rule korS3Round): the Strength/Spirit check runs at the end of a rally (skill table: once per round) and the buff
   // holds for the next rally; an active one runs out at that moment instead, so it is there every other rally (CC capture
   // 17.11.2026, all 12 rallies). Up to 4.63.186 it was checked at every skill.
+  // 4.63.302 (rule korS3R4): with R4 the check finds no alternation: in 22 of 22 rallies after the first the buff was renewed at
+  // the end of the rally whenever Awareness/Reflex were still above the limit (Global CC captures 08./09.12.2026, Korai S3 Lv3 R4:
+  // buff 57013165 "-+" at every rally end, off only after a rally ending with Awareness 0.33 / 0.15). Without R4 (S3 Lv1, R2) it
+  // stays every other rally (10 Global CC captures 06./07.12.2026). Rule korS3R1: in both cases Korai gets it in the middle of
+  // rally 1 at the first touch with Awareness/Reflex over the limit (10 of 10 captures, frames 31-58), not only from rally 2.
+  const every = () => sim.cc.korS3R4 !== false && k.has('R4');
   let s3Next = null, s3Had = {s: false, p: false};
-  k.on('turnEnd', () => { if (sim.cc.korS3Round === false) return; s3Next = {s: !s3Had.s && p.sec('Awareness') > P('S3', 8), p: !s3Had.p && p.sec('Reflex') > P('S3', 11)}; });
+  const liveCheck = () => {
+    if (sim.cc.korS3Round === false) return;
+    if (!every() && !(sim.cc.korS3R1 !== false && sim.rally === 1)) return;
+    if (!sim.stacks(p, 'korS3s') && p.sec('Awareness') > P('S3', 8)) { k.self('korS3s', 'Strength', P('S3', 9), {stackless: true}); s3Had.s = true; }
+    if (!sim.stacks(p, 'korS3p') && p.sec('Reflex') > P('S3', 11)) { k.self('korS3p', 'Spirit', P('S3', 12), {stackless: true}); s3Had.p = true; }
+  };
+  k.on('turnEnd', () => {
+    if (sim.cc.korS3Round === false) return;
+    const e = every();
+    s3Next = {s: (e || !s3Had.s) && p.sec('Awareness') > P('S3', 8), p: (e || !s3Had.p) && p.sec('Reflex') > P('S3', 11)};
+  });
   k.on('turnStart', () => { if (sim.cc.korS3Round === false || !s3Next) return; sim.removeBuff(p, 'korS3s'); sim.removeBuff(p, 'korS3p'); if (s3Next.s) k.self('korS3s', 'Strength', P('S3', 9), {stackless: true}); if (s3Next.p) k.self('korS3p', 'Spirit', P('S3', 12), {stackless: true}); s3Had = {s: s3Next.s, p: s3Next.p}; s3Next = null; });
   // 4.63.247: R4 makes every serve, receive and block of his critical (57018111-13, formulas 1, 2, 6, 7), skill or not
   if (k.has('R4')) k.on('preAction', a => { if (a.actor === p && ['serve', 'receive', 'block'].includes(a.type)) a.forceCrit = true; });
@@ -8689,9 +8705,9 @@ K[5701] = k => {
     if (r4 && a.skill && a.skill.slot === 'S2') a.forceCrit = true;
     // 4.63.202: at most 4 stacks (buff 57018131 OverlayLimit 4; server, match team2b: never more than 4 at once), the text says 200 % = 5
     if (r4 && a.isUlt) k.self('korR4', ['Strength', 'Spirit'], P('R4', 0), {max: Math.min(4, P('R4', 1) / P('R4', 0)), dur: {turn: P('R4', 2)}, own: k.sim.cc.stackTimers !== false});
-    if (sim.cc.korS3Round === false) strCheck();
+    if (sim.cc.korS3Round === false) strCheck(); else liveCheck();
   });
-  k.on('preAction', a => { if (a.actor === p && !a.isSkill && sim.cc.korS3Round === false) strCheck(); });
+  k.on('preAction', a => { if (a.actor !== p || a.isSkill) return; if (sim.cc.korS3Round === false) strCheck(); else liveCheck(); });
   // S4 Scoring Machine
   const sm = k.sk('S4');
   if (sm) sm.before = (a) => {
