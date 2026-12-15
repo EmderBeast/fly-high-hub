@@ -15,15 +15,22 @@
 //   GET  /api/bot/user?discord=ID                 → {hub, linked, compare, caps:n, newest, accounts:[…] (nur wenn linked)}
 //   POST /api/bot/link {discord, on, compare?}    /link bzw. /unlink aus Discord
 //   GET  /api/bot/konto?discord=ID[&id=N][&region=gl|jp|pgl|pjp][&purpose=compare]   → Mitschnitt {hfhcap, msgs, meta}
+//   POST /api/bot/rank {discord, on}                        Knopf „Join the ranking“ in #leaderboards (Discord-Server)
+//   GET  /api/bot/board?kind=cc|peak|peakdef&region=…[&week=YYYY-MM-DD|now]  → {rows:[{discord, value, extra, at}]}: nur Leute, die
+//        dort zugestimmt haben (Tabelle bot_rank, Standard aus), je Person der beste Wert; ohne Spielname und Spieler-ID
 // Im Hub (Cookie, nur eigene Daten):
 //   GET  /api/bot/me                              → {linked, compare}
 //   POST /api/bot/me {on, compare}
 
+import { ccWeek } from "../client/board.js";
+
 const COOKIE = "hfh_s";
 const REGIONS = new Set(["gl", "jp", "pgl", "pjp"]);
 const SCHEMA = [
-  `CREATE TABLE IF NOT EXISTS bot_links (uid TEXT PRIMARY KEY, linked INTEGER NOT NULL DEFAULT 0, compare INTEGER NOT NULL DEFAULT 0, t INTEGER)`
+  `CREATE TABLE IF NOT EXISTS bot_links (uid TEXT PRIMARY KEY, linked INTEGER NOT NULL DEFAULT 0, compare INTEGER NOT NULL DEFAULT 0, t INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS bot_rank (uid TEXT PRIMARY KEY, joined INTEGER NOT NULL DEFAULT 0, t INTEGER)`
 ];
+const BOARDS = new Set(["cc", "peak", "peakdef"]);
 let schemaOk = null;
 function ensureSchema(db) {
   if (!schemaOk) schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; });
@@ -94,7 +101,8 @@ async function setLink(db, uid, on, compare) {
     .bind(uid, on ? 1 : 0, cmp, Date.now()).run();
   return { linked: !!on, compare: !!cmp };
 }
-const hasCaps = db => db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'client_caps'`).first();
+const hasTable = (db, name) => db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?`).bind(name).first();
+const hasCaps = db => hasTable(db, "client_caps");
 
 // ---------- für den Bot ----------
 async function botUser(env, url) {
@@ -121,6 +129,30 @@ async function botLink(req, env) {
   if (!validDiscord(did)) return err("bad_discord");
   const r = await setLink(env.ACCOUNTS_DB, "d" + did, !!body.on, body.compare);
   return json(Object.assign({ ok: true }, r));
+}
+async function botRank(req, env) {
+  let body; try { body = await readJson(req, 300); } catch (e) { return err("bad_json"); }
+  const did = String(body.discord || "");
+  if (!validDiscord(did)) return err("bad_discord");
+  const db = env.ACCOUNTS_DB, uid = "d" + did, on = body.on ? 1 : 0;
+  await db.prepare(`INSERT INTO bot_rank (uid, joined, t) VALUES (?, ?, ?) ON CONFLICT(uid) DO UPDATE SET joined = excluded.joined, t = excluded.t`).bind(uid, on, Date.now()).run();
+  // has = gibt es schon einen Eintrag vom Client? (sonst sagt der Bot, was im HFH Client noch fehlt)
+  let has = false;
+  if (on && await hasTable(db, "client_board")) has = !!(await db.prepare(`SELECT 1 AS x FROM client_board WHERE uid = ? LIMIT 1`).bind(uid).first());
+  return json({ ok: true, joined: !!on, has });
+}
+async function botBoard(env, url) {
+  const kind = url.searchParams.get("kind") || "cc", region = url.searchParams.get("region") || "gl", db = env.ACCOUNTS_DB;
+  let week = url.searchParams.get("week") || "";
+  if (!BOARDS.has(kind) || !REGIONS.has(region)) return err("bad_board");
+  if (week === "now") week = ccWeek(Date.now(), region);
+  if (week && (kind !== "cc" || !/^\d{4}-\d\d-\d\d$/.test(week))) return err("bad_week");
+  const table = week ? "client_board_week" : "client_board";
+  if (!(await hasTable(db, table))) return json({ kind, region, week, rows: [] });
+  // MAX() mit einfachen Spalten: SQLite nimmt extra/at aus der Zeile mit dem höchsten Wert
+  const rs = await db.prepare(`SELECT b.uid, MAX(b.value) AS value, ${week ? "'' AS extra" : "b.extra"}, b.at FROM ${table} b JOIN bot_rank r ON r.uid = b.uid AND r.joined = 1
+    WHERE b.kind = ? AND b.region = ?${week ? " AND b.week = ?" : ""} GROUP BY b.uid ORDER BY value DESC, b.at ASC LIMIT 100`).bind(...[kind, region, ...(week ? [week] : [])]).all();
+  return json({ kind, region, week, rows: (rs.results || []).filter(r => /^d\d{15,21}$/.test(r.uid)).map(r => ({ discord: r.uid.slice(1), value: r.value, extra: r.extra || "", at: r.at })) });
 }
 async function botKonto(env, url) {
   const did = url.searchParams.get("discord") || "";
@@ -173,6 +205,8 @@ export async function onRequest(ctx) {
     if (!(await isBot(req, env))) return err("bot_only", 401);
     if (path === "user" && m === "GET") return botUser(env, url);
     if (path === "link" && m === "POST") return botLink(req, env);
+    if (path === "rank" && m === "POST") return botRank(req, env);
+    if (path === "board" && m === "GET") return botBoard(env, url);
     if (path === "konto" && m === "GET") return botKonto(env, url);
     return err("not_found", 404);
   } catch (e) {
