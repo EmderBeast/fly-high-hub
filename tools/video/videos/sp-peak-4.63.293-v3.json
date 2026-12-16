@@ -1,0 +1,890 @@
+{
+ "id": "sp-peak-4.63.293-v3",
+ "title": "Every upcoming SP in Peak Challenge",
+ "poster": 20,
+ "scenes": [
+  {
+   "say": "Every upcoming SP in Peak Challenge. Our Peak tier list puts every card on its best spot in Japan's strongest attack and defense teams and compares it with the best free N or R card on that spot. The difference, in percentage points of win rate or held attacks, is the number you see. S tier starts at 20, A tier starts at 12, B tier starts at 6.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Upcoming SPs",
+      "in Peak Challenge"
+     ],
+     "size": 108,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Peak tier list · 16 players",
+     "cue": "Our Peak tier list"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "S tier",
+     "text": "+20 points or more",
+     "color": "g",
+     "cue": "S tier starts",
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 546,
+     "y": 650,
+     "head": "A tier",
+     "text": "+12 points or more",
+     "color": "b",
+     "cue": "A tier starts",
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 966,
+     "y": 650,
+     "head": "B tier",
+     "text": "+6 points or more",
+     "color": "p",
+     "cue": "B tier starts",
+     "anim": "up"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Hanamaki from Blazing Beach, a morale engine that also receives. In attack, on the sub spot of Japan's third best attack team, he adds 8 points of win rate over the best free card there, Kinoshita. That is tier B. In defense, on position 2 of Japan's second best defense team, he adds 3 points of held attacks over the best free card there, Sekimukai. That is tier C.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Hanamaki BB · Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "w": 1000,
+     "head": "Peak attack",
+     "text": "+8 · tier B · the sub spot",
+     "color": "b",
+     "cue": "In attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 430,
+     "w": 1000,
+     "head": "Peak defense",
+     "text": "+3 · tier C · position 2",
+     "color": "g",
+     "cue": "In defense"
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 620,
+     "text": "Best: tier B",
+     "red": false,
+     "cue": "That is tier"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5206,
+     "name": "HANAMAKI",
+     "sub": "SP · BLAZING BEACH",
+     "rot": 3,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Yaku from Fireworks Festival, a libero who turns normal receives into perfect ones. In attack, on libero of Japan's first best attack team, he adds 21 points of win rate over the best free card there, Sakunami. That is tier S. In defense, on libero of Japan's first best defense team, he adds 14 points of held attacks over the best free card there, Sakunami. That is tier A.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Yaku FF · Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "w": 1000,
+     "head": "Peak attack",
+     "text": "+21 · tier S · libero",
+     "color": "b",
+     "cue": "In attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 430,
+     "w": 1000,
+     "head": "Peak defense",
+     "text": "+14 · tier A · libero",
+     "color": "g",
+     "cue": "In defense"
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 620,
+     "text": "Best: tier S",
+     "red": false,
+     "cue": "That is tier"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5303,
+     "name": "YAKU",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": 3,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Kita from Fireworks Festival, a debuff captain who turns Tranquil stacks into strength. In attack he adds almost nothing over a free card. In defense he adds almost nothing over a free card.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Kita FF · Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "w": 1000,
+     "head": "Peak attack",
+     "text": "—",
+     "color": "",
+     "cue": "In attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 430,
+     "w": 1000,
+     "head": "Peak defense",
+     "text": "—",
+     "color": "",
+     "cue": "In defense"
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 620,
+     "text": "Not a Peak card",
+     "red": true,
+     "cue": "In defense"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5304,
+     "name": "KITA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": 3,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Suna from Fireworks Festival, a slow starter who explodes later. In attack, on position 5 of Japan's second best attack team, he adds 7 points of win rate over the best free card there, Izaka. That is tier B. In defense he adds almost nothing over a free card.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Suna FF · Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "w": 1000,
+     "head": "Peak attack",
+     "text": "+7 · tier B · position 5",
+     "color": "b",
+     "cue": "In attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 430,
+     "w": 1000,
+     "head": "Peak defense",
+     "text": "—",
+     "color": "",
+     "cue": "In defense"
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 620,
+     "text": "Best: tier B",
+     "red": false,
+     "cue": "That is tier"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5305,
+     "name": "SUNA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": 3,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Terushima from Fireworks Festival, a power spiker who feeds on perfect touches. In attack he adds almost nothing over a free card. In defense, on position 2 of Japan's second best defense team, he adds 12 points of held attacks over the best free card there, Sekimukai. That is tier B.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Terushima FF · Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "w": 1000,
+     "head": "Peak attack",
+     "text": "—",
+     "color": "",
+     "cue": "In attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 430,
+     "w": 1000,
+     "head": "Peak defense",
+     "text": "+12 · tier B · position 2",
+     "color": "g",
+     "cue": "In defense"
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 620,
+     "text": "Best: tier B",
+     "red": false,
+     "cue": "That is tier"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5306,
+     "name": "TERUSHIMA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": 3,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Bokuto from School Festival, the Awakening ace. In attack he adds almost nothing over a free card. In defense, on position 1 of Japan's first best defense team, he adds 64 points of held attacks over the best free card there, Kosaku. That is tier S.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Bokuto ScF · Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "w": 1000,
+     "head": "Peak attack",
+     "text": "—",
+     "color": "",
+     "cue": "In attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 430,
+     "w": 1000,
+     "head": "Peak defense",
+     "text": "+64 · tier S · position 1",
+     "color": "g",
+     "cue": "In defense"
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 620,
+     "text": "Best: tier S",
+     "red": false,
+     "cue": "That is tier"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "rot": 3,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Konoha from School Festival, an opposite who supports defense and attack. In attack, on position 1 of Japan's third best attack team, he adds 9 points of win rate over the best free card there, Suzuki. That is tier B. In defense, on position 4 of Japan's first best defense team, he adds 12 points of held attacks over the best free card there, Numajiri. That is tier B.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Konoha ScF · Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "w": 1000,
+     "head": "Peak attack",
+     "text": "+9 · tier B · position 1",
+     "color": "b",
+     "cue": "In attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 430,
+     "w": 1000,
+     "head": "Peak defense",
+     "text": "+12 · tier B · position 4",
+     "color": "g",
+     "cue": "In defense"
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 620,
+     "text": "Best: tier B",
+     "red": false,
+     "cue": "That is tier"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5506,
+     "name": "KONOHA",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "rot": 3,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Komi from School Festival, the libero for morale teams. In attack, on libero of Japan's first best attack team, he adds 21 points of win rate over the best free card there, Sakunami. That is tier S. In defense, on libero of Japan's first best defense team, he adds 40 points of held attacks over the best free card there, Sakunami. That is tier S.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Komi ScF · Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "w": 1000,
+     "head": "Peak attack",
+     "text": "+21 · tier S · libero",
+     "color": "b",
+     "cue": "In attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 430,
+     "w": 1000,
+     "head": "Peak defense",
+     "text": "+40 · tier S · libero",
+     "color": "g",
+     "cue": "In defense"
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 620,
+     "text": "Best: tier S",
+     "red": false,
+     "cue": "That is tier"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "rot": 3,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Sakusa from Winter Break, a perfectionist who grows from debuffs. In attack, on position 2 of Japan's third best attack team, he adds 5 points of win rate over the best free card there, Kinoshita. That is tier C. In defense he adds almost nothing over a free card.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Sakusa WB · Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "w": 1000,
+     "head": "Peak attack",
+     "text": "+5 · tier C · position 2",
+     "color": "b",
+     "cue": "In attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 430,
+     "w": 1000,
+     "head": "Peak defense",
+     "text": "—",
+     "color": "",
+     "cue": "In defense"
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 620,
+     "text": "Best: tier C",
+     "red": false,
+     "cue": "That is tier"
+    },
+    {
+     "kind": "photo",
+     "x": 1300,
+     "y": 220,
+     "w": 460,
+     "h": 520,
+     "src": "photo/5604.webp",
+     "label": "Sakusa",
+     "rot": 3,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Komori from Winter Break, a setting libero for debuff teams. In attack, on libero of Japan's first best attack team, he adds 15 points of win rate over the best free card there, Sakunami. That is tier A. In defense, on libero of Japan's first best defense team, he adds 7 points of held attacks over the best free card there, Sakunami. That is tier B.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Komori WB · Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "w": 1000,
+     "head": "Peak attack",
+     "text": "+15 · tier A · libero",
+     "color": "b",
+     "cue": "In attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 430,
+     "w": 1000,
+     "head": "Peak defense",
+     "text": "+7 · tier B · libero",
+     "color": "g",
+     "cue": "In defense"
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 620,
+     "text": "Best: tier A",
+     "red": false,
+     "cue": "That is tier"
+    },
+    {
+     "kind": "photo",
+     "x": 1300,
+     "y": 220,
+     "w": 460,
+     "h": 520,
+     "src": "photo/5605.webp",
+     "label": "Komori",
+     "rot": 3,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Aran from Winter Sports, a power ace who trades stamina for strength. In attack he adds almost nothing over a free card. In defense, on position 2 of Japan's second best defense team, he adds 13 points of held attacks over the best free card there, Sekimukai. That is tier A.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Aran WS · Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "w": 1000,
+     "head": "Peak attack",
+     "text": "—",
+     "color": "",
+     "cue": "In attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 430,
+     "w": 1000,
+     "head": "Peak defense",
+     "text": "+13 · tier A · position 2",
+     "color": "g",
+     "cue": "In defense"
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 620,
+     "text": "Best: tier A",
+     "red": false,
+     "cue": "That is tier"
+    },
+    {
+     "kind": "photo",
+     "x": 1300,
+     "y": 220,
+     "w": 460,
+     "h": 520,
+     "src": "photo/5703.webp",
+     "label": "Aran",
+     "rot": 3,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Sugawara from Winter Sports, a setter who turns lost stamina into team buffs. In attack he adds almost nothing over a free card. In defense he adds almost nothing over a free card.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Sugawara WS · Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "w": 1000,
+     "head": "Peak attack",
+     "text": "—",
+     "color": "",
+     "cue": "In attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 430,
+     "w": 1000,
+     "head": "Peak defense",
+     "text": "—",
+     "color": "",
+     "cue": "In defense"
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 620,
+     "text": "Not a Peak card",
+     "red": true,
+     "cue": "In defense"
+    },
+    {
+     "kind": "photo",
+     "x": 1300,
+     "y": 220,
+     "w": 460,
+     "h": 520,
+     "src": "photo/5704.webp",
+     "label": "Sugawara",
+     "rot": 3,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Kuroo from School Flag, Nekoma's captain with MAINTAIN stacks. In attack, on the sub spot of Japan's first best attack team, he adds 10 points of win rate over the best free card there, Chaya. That is tier B. In defense, on position 4 of Japan's second best defense team, he adds 5 points of held attacks over the best free card there, Narita. That is tier C.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Kuroo Flag · Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "w": 1000,
+     "head": "Peak attack",
+     "text": "+10 · tier B · the sub spot",
+     "color": "b",
+     "cue": "In attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 430,
+     "w": 1000,
+     "head": "Peak defense",
+     "text": "+5 · tier C · position 4",
+     "color": "g",
+     "cue": "In defense"
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 620,
+     "text": "Best: tier B",
+     "red": false,
+     "cue": "That is tier"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 6001,
+     "name": "KUROO",
+     "sub": "SP · SCHOOL FLAG",
+     "rot": 3,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Sawamura from School Flag, Karasuno's captain with Fly stacks. In attack he adds almost nothing over a free card. In defense, on position 4 of Japan's first best defense team, he adds 3 points of held attacks over the best free card there, Numajiri. That is tier D.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Sawamura Flag · Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "w": 1000,
+     "head": "Peak attack",
+     "text": "—",
+     "color": "",
+     "cue": "In attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 430,
+     "w": 1000,
+     "head": "Peak defense",
+     "text": "+3 · tier D · position 4",
+     "color": "g",
+     "cue": "In defense"
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 620,
+     "text": "Best: tier D",
+     "red": false,
+     "cue": "That is tier"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 6002,
+     "name": "SAWAMURA",
+     "sub": "SP · SCHOOL FLAG",
+     "rot": 3,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Tsukishima from Halloween, a blocker who collects intel. In attack, on position 5 of Japan's second best attack team, he adds 5 points of win rate over the best free card there, Izaka. That is tier C. In defense, on position 3 of Japan's first best defense team, he adds 6 points of held attacks over the best free card there, Onaga. That is tier C.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Tsukishima Hw · Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "w": 1000,
+     "head": "Peak attack",
+     "text": "+5 · tier C · position 5",
+     "color": "b",
+     "cue": "In attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 430,
+     "w": 1000,
+     "head": "Peak defense",
+     "text": "+6 · tier C · position 3",
+     "color": "g",
+     "cue": "In defense"
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 620,
+     "text": "Best: tier C",
+     "red": false,
+     "cue": "That is tier"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 6101,
+     "name": "TSUKISHIMA",
+     "sub": "SP · HALLOWEEN",
+     "rot": 3,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Yamaguchi from Halloween, a pinch server who powers up from the bench. In attack he adds almost nothing over a free card. In defense, on position 3 of Japan's second best defense team, he adds 4 points of held attacks over the best free card there, Yamaguchi Practice. That is tier C.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Yamaguchi Hw · Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "w": 1000,
+     "head": "Peak attack",
+     "text": "—",
+     "color": "",
+     "cue": "In attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 430,
+     "w": 1000,
+     "head": "Peak defense",
+     "text": "+4 · tier C · position 3",
+     "color": "g",
+     "cue": "In defense"
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 620,
+     "text": "Best: tier C",
+     "red": false,
+     "cue": "That is tier"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "sub": "SP · HALLOWEEN",
+     "rot": 3,
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "say": "Summary. Best upcoming SPs for Peak attack: Yaku, Komi and Komori. For defense: Bokuto, Komi and Yaku. Full teams and the tier list are in the Peak section of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Summary"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Attack",
+     "text": "Yaku · Komi · Komori",
+     "color": "b",
+     "w": 1400,
+     "cue": "Peak attack"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 420,
+     "head": "Defense",
+     "text": "Bokuto · Komi · Yaku",
+     "color": "g",
+     "w": 1400,
+     "cue": "For defense"
+    },
+    {
+     "kind": "logo",
+     "x": 1400,
+     "y": 600,
+     "at": 0.4,
+     "rot": 4,
+     "size": 260
+    }
+   ]
+  }
+ ],
+ "style": "v3",
+ "from": "sp-peak-4.63.293"
+}

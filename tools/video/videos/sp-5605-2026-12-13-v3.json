@@ -1,0 +1,258 @@
+{
+ "id": "sp-5605-2026-12-13-v3",
+ "style": "v3",
+ "title": "Motoya Komori (Winter Break)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Motoya Komori from Winter Break. A setting libero for debuff teams: a libero from Itachiyama, specialty set and receive. Out in Japan since December 11, 2026. He is not on Global yet. If Global keeps its usual gap of about 180 days, expect him around June 2027.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 220,
+     "lines": [
+      "Komori",
+      "Winter Break"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "SP · libero · Itachiyama",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 660,
+     "head": "Japan",
+     "text": "December 11, 2026",
+     "color": "k",
+     "atF": 0.46360153256704983,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 790,
+     "head": "Global (estimate)",
+     "text": "~ June 2027 · Japan + 180 days",
+     "color": "p",
+     "atF": 0.6091954022988506,
+     "anim": "up"
+    },
+    {
+     "kind": "photo",
+     "x": 1080,
+     "y": 240,
+     "w": 680,
+     "h": 400,
+     "src": "mem/245605.webp",
+     "label": "SP MEMORY · KOMORI",
+     "rot": 3,
+     "at": 0.3
+    }
+   ],
+   "chapter": false
+  },
+  {
+   "say": "Komori is a libero who sets. After his set, a spiker with a debuff always lands a critical. His receive and his passive constantly add and remove debuffs, and every debuffed player who touches the ball gets Strength and Spirit.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 210,
+     "y": 70,
+     "text": "Skills",
+     "icon": "5605_1"
+    },
+    {
+     "kind": "morale",
+     "x": 60,
+     "y": 205,
+     "from": 0.15,
+     "to": 0.7,
+     "at": 0.4
+    },
+    {
+     "kind": "court",
+     "x": 60,
+     "y": 345,
+     "left": "YOUR TEAM",
+     "right": "OPPONENTS",
+     "at": 0.2,
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5605,
+       "name": "KOMORI",
+       "hl": true
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 300,
+     "w": 850,
+     "head": "Skill 1 · Key To The Team",
+     "text": "+3000 Set and Receive; debuffed spikers get critical spikes after his set",
+     "color": "",
+     "at": 0.3,
+     "icon": "5605_1",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 460,
+     "w": 850,
+     "head": "Skill 2 · All-Around Defensive Guardian",
+     "text": "Receive 200 %; removes one debuff and adds Germaphobe",
+     "color": "",
+     "atF": 0.1277533039647577,
+     "icon": "5605_2",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 620,
+     "w": 850,
+     "head": "Skill 3 · Team Support",
+     "text": "+5000 Set; debuffed allies get Strength and Spirit and lose a debuff",
+     "color": "",
+     "atF": 0.4052863436123348,
+     "icon": "5605_3",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 780,
+     "w": 850,
+     "head": "Ultimate · Game-Changing Set",
+     "text": "Set 300 %; if he has a debuff: debuffs removed, cooldown reset, +80 %",
+     "color": "g",
+     "atF": 0.4052863436123348,
+     "icon": "5605_4",
+     "anim": "right"
+    }
+   ],
+   "focus": true,
+   "chapter": false
+  },
+  {
+   "say": "Resonance four gives your team sixty percent Spirit at round start and sixty percent Strength at round end. Resonance two adds spike power for every debuff your players received.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "+60 % Strength; spikes gain power per debuff stack received",
+     "color": "p",
+     "atF": 0.6067415730337079
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "Each round +60 % Spirit and Germaphobe, then +60 % Strength when it is removed",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "Winter Break bond with Sakusa",
+     "color": "b",
+     "atF": 0.9
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/245605.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ],
+   "focus": true,
+   "chapter": false
+  },
+  {
+   "say": "That is Komori from Winter Break: a setting libero for debuff teams. How he does in Club Contest and in Peak Challenge, with all the math, has its own videos in the Club Contest and Peak sections of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "That's",
+      "Komori"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "a setting libero for debuff teams",
+     "white": true,
+     "cue": "That is"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Teams and math",
+     "text": "Club Contest videos · Peak videos",
+     "color": "b",
+     "cue": "Club Contest",
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 260,
+     "w": 430,
+     "h": 610,
+     "id": 5605,
+     "name": "KOMORI",
+     "sub": "SP · WINTER BREAK",
+     "at": 0.4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "meta": {
+  "char": 5605,
+  "ver": "4.63.305",
+  "lag": 180,
+  "gl": null,
+  "glEst": "2027-06-09T00:00:00.000Z",
+  "jp": "2026-12-11"
+ }
+}

@@ -108,5 +108,20 @@ else scenes.push({ say: `${TX.sayU} All numbers, skill texts and the full teams 
   { kind: "tag", x: 126, y: 530, text: "fly-high-hub.pages.dev/wiki/players", white: true, at: 1.6 },
   { kind: "chip", x: 126, y: 650, head: "Note", text: "Simulator averages · real matches vary", color: "r", at: 2.6, anim: "up" },
   { kind: "logo", x: 1300, y: 260, at: 0.4, rot: 4 }] });
+// Look v3 (Valkren-Stil, Emre 16.12.2026): Chibi statt Karte, Skills neben dem Feld mit Skill-Icons und Fokus, Moral-Balken
+const V3 = process.env.STYLE === "v3";
+if (V3) {
+  const POSN = { WS: 4, OP: 2, MB: 3, S: 1, Li: 5 }, PSHORT = { WS: "WS", OP: "OP", MB: "MB", S: "S", Li: "LI" };
+  const s1 = scenes[0]; s1.els = s1.els.map((e) => e.kind === "card" ? { ...e, x: 1300, y: 260, w: 430, h: 610, rot: 0 } : e.kind === "big" ? { ...e, y: 220 } : e.kind === "tag" ? { ...e, y: 520 } : e.kind === "chip" ? { ...e, y: e.y + 40 } : e);
+  const s2 = scenes[1]; s2.focus = true;
+  const sk = s2.els.filter((e) => e.kind === "chip");
+  s2.els = [{ kind: "tag", x: 210, y: 70, text: "Skills", icon: `${ID}_1` },
+    { kind: "morale", x: 60, y: 205, from: 0.15, to: 0.7, toCue: (TX.sayS.match(/morale/i) || [])[0] ? "morale" : undefined, at: 0.4 },
+    { kind: "court", x: 60, y: 345, left: "YOUR TEAM", right: "OPPONENTS", at: 0.2, tokens: [{ side: "L", pos: POSN[c.pos] || 4, id: ID, name: last.toUpperCase(), hl: true }] },
+    ...sk.map((e, i) => ({ ...e, x: 1010, y: 300 + i * 160, w: 850, icon: `${ID}_${i + 1}`, color: i === 3 ? "g" : "", anim: "right" }))];
+  const s3 = scenes[2]; s3.focus = true;
+  const last3 = scenes[scenes.length - 1]; last3.els = last3.els.map((e) => e.kind === "logo" ? { kind: "card", x: 1300, y: 260, w: 430, h: 610, id: ID, name: last.toUpperCase(), sub: `SP · ${set.toUpperCase()}`, at: 0.4 } : e);
+  scenes[0].chapter = false; scenes.slice(1).forEach((x, i) => { x.chapter = i === scenes.length - 2; });
+}
 const id = MODE === "card" ? `sp-${ID}-${process.argv[3] || new Date().toISOString().slice(0, 10)}` : `sp-${ID}-${VER}`;
-process.stdout.write(JSON.stringify({ id, title: `${full} (${set})`, poster: 4, scenes, meta: { char: ID, ver: VER, lag: LAG, gl: rc.gl || null, glEst, jp: rc.jp } }, null, 1));
+process.stdout.write(JSON.stringify({ id: V3 ? id + "-v3" : id, ...(V3 ? { style: "v3" } : {}), title: `${full} (${set})`, poster: 4, scenes, meta: { char: ID, ver: VER, lag: LAG, gl: rc.gl || null, glEst, jp: rc.jp } }, null, 1));

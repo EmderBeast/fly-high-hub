@@ -32,6 +32,16 @@ Alle Hub-Videos sehen gleich aus und klingen gleich. Vorbild ist der Stil gängi
 - **Ablauf:** 1. Szene Titel (`big` + `tag` mit Zeitraum + Karten), Mittelteil, letzte Szene Outro (`big` „… on Fly High Hub“, `tag` weiß mit Adresse, `chip` rot „Note“, `logo`). Satz am Ende: „See you on the court!“.
 - **Stimme:** Englisch, Männerstimme Kokoro `bm_george` (britisch, Tempo 1,12), Frauenstimme `af_heart` (Tempo 1,05). Beide Fassungen werden immer gebaut; auf der Seite schaltet man um (Standard weiblich, localStorage `hfh:vidVoice`).
 
+## Look v3 (Valkren-Stil, Emre 16.12.2026)
+`"style": "v3"` im Video-JSON schaltet den neuen Look ein; ohne das Feld bleibt alles wie bisher (alte Videos rendern gleich).
+- Graues, wolkiges Papier mit Punktraster-Flecken, Titel in Archivo Black (`fonts/archivo.ttf`), Infotexte in Space Mono Bold (`fonts/spacemono.ttf`, beide OFL), Großbuchstaben.
+- `card` zeigt die Chibi-Ganzkörperfigur aus dem Spiel (`wiki/img/q/<id>.webp`, Feld `Qpicture` in playerlist) mit weißem Aufkleberrand. Ohne Chibi (JP-only-Karten) bleibt der Rang-Rahmen.
+- Skill-Icons der Karte: `wiki/img/skic/<id>_<1-4>.webp` (skilllist `skillicon`, ID = Karte·1000 + Skill·100 + 1). `tag` und `chip` nehmen `icon: "<id>_<n>"`.
+- `chip`: `color: "g"`/`"r"` = volle grüne/rote Box, `num: 1` = nummerierter Schritt. Neuer Baustein `morale` (Moral-Balken, `from`/`to` 0–1, `toCue`, `marks`). `court`-Token können `buff` tragen (grünes Schildchen).
+- Szene `focus: true`: sobald der nächste Chip kommt, werden die vorherigen blasser (alle paar Sekunden ändert sich etwas). `keep: true` am Chip verhindert das.
+- Wischblende nur bei Szenen mit `chapter: true`, sonst weicher Übergang. Untertitel kleiner (Space Mono), Wasserzeichen klein unten rechts.
+- Generator: `STYLE=v3 MODE=card node gen/sp.cjs <id> <datum>` → id endet auf `-v3`.
+
 ## Bauen
 1. Neue Datei `videos/<id>.json` (Vorlage: `videos/global-roadmap-2026-12-v2.json`). Je Szene `say` (Sprechtext) und `els`.
 2. Kokoro-Modell (`kokoro-v1.0.onnx`, `voices-v1.0.bin` aus den Releases von [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx)) in einen Ordner legen, `pip install kokoro-onnx soundfile`.

@@ -1,0 +1,283 @@
+{
+ "id": "f2p-2026-12-13-v3",
+ "title": "Complete F2P guide",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "The complete free to play guide. How many diamonds you really get without paying, how many SP players that buys, and how to spend them so your team keeps up.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Free to play",
+      "guide"
+     ],
+     "size": 130,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 540,
+     "text": "Diamond + gacha calculator",
+     "at": 0.9
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 660,
+     "head": "In this video",
+     "text": "Income · what it buys · what to skip",
+     "color": "k",
+     "at": 1.8,
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 230,
+     "id": 5601,
+     "name": "TENDO",
+     "sub": "SP · WINTER BREAK · WB",
+     "at": 0.4,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "An active free player gets about 585 diamonds a day. The daily tasks alone give 210. The big chunks come from Match Streak 2v2, 960 every two weeks; Character Event, 775 every two weeks; Match Streak 3v3, 720 every two weeks. These are typical values from our diamond calculator, your rank and club change them.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Your free income"
+    },
+    {
+     "kind": "stamp",
+     "x": 140,
+     "y": 230,
+     "text": "≈ 585 / day",
+     "atF": 0.08
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 400,
+     "head": "Daily tasks",
+     "text": "210 diamonds a day",
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 530,
+     "head": "Match Streak 2v2",
+     "text": "960 every two weeks",
+     "color": "p",
+     "atF": 0.3536977491961415
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Character Event",
+     "text": "775 every two weeks",
+     "color": "b",
+     "atF": 0.4790996784565916
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 790,
+     "head": "Match Streak 3v3",
+     "text": "720 every two weeks",
+     "color": "g",
+     "atF": 0.6012861736334405
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "What does that buy? To be ninety percent sure of a new SP you need 126 pulls, that is 18,900 diamonds. With 585 a day, that takes about 32 days. But Global gets around 12 new SP players in the next six months. Free, you can afford about 5 of them.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "What it buys"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "One SP · 90 % sure",
+     "text": "126 pulls · 18,900 diamonds",
+     "atF": 0.08
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Saving time",
+     "text": "≈ 32 days",
+     "color": "p",
+     "atF": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 510,
+     "head": "Next 6 months",
+     "text": "≈ 12 new SP players",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 680,
+     "text": "Free: about 5 of 12",
+     "red": true,
+     "atF": 0.85
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "So the rule is simple: skip most banners. Pull only for players that are in many best teams, and save everything else. A card that is in all four Japan best teams will still matter when Global gets the next ones, a card in one team will not. Our video on the next six months shows which ones are worth saving for.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Rule 1 · Skip most banners"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 270,
+     "head": "Pull",
+     "text": "Players in many best teams",
+     "color": "g",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 400,
+     "head": "Skip",
+     "text": "Nice-to-have cards",
+     "color": "r",
+     "atF": 0.35
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 570,
+     "text": "Save, then go to pity",
+     "atF": 0.7
+    }
+   ]
+  },
+  {
+   "say": "Rule two: never stop halfway. The SP chance is tiny until pull ninety-one, so a hundred pulls without the card are a hundred pulls of pity you can still use on that banner. Start pulling only when you can reach pity.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Rule 2 · Pull to pity or not at all"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 270,
+     "head": "Pulls 1–90",
+     "text": "0.1 % per pull",
+     "color": "r",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 400,
+     "head": "Pull 140",
+     "text": "guaranteed",
+     "color": "g",
+     "atF": 0.45
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 570,
+     "text": "Have 21,000 ready",
+     "atF": 0.75
+    }
+   ]
+  },
+  {
+   "say": "Rule three: collect every free source. The two-week Match Streaks and the character events alone are over a hundred and fifty diamonds a day. Missing one event costs more than skipping your daily tasks for a week.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Rule 3 · Play every event"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 270,
+     "head": "Every 2 weeks",
+     "text": "Match Streak 2v2 + 3v3 + character event",
+     "color": "p",
+     "atF": 0.15
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 450,
+     "text": "Events > daily tasks",
+     "atF": 0.7
+    }
+   ]
+  },
+  {
+   "say": "Put in your own income in the diamond calculator on Fly High Hub, and it tells you the day you reach pity for the next banner. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Diamond calculator",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki",
+     "white": true,
+     "at": 1.4
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "f2p-2026-12-13"
+}

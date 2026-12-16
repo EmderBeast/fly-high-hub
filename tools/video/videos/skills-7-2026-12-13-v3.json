@@ -1,0 +1,1004 @@
+{
+ "id": "skills-7-2026-12-13-v3",
+ "title": "Every card's skills · Part 7",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "Every card's skills, part 7: Johzenji, Kamomedai, Ogiminami and Wakutani Minami. 15 cards, strongest first. For each card you see all four skills, and we explain the ultimate. Values are at the highest skill level.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Every card's skills",
+      "Part 7"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Johzenji · Kamomedai · Ogiminami · Wakutani Minami",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "In this part",
+     "text": "15 cards · all 4 skills",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "Johzenji. Yuji Terushima from Fireworks Festival, SP wing spiker. Ultimate, Instant Judgment Spike: Terushima performs a Rebound with power equal to 300 percent of his Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Johzenji · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5306,
+     "name": "TERUSHIMA",
+     "sub": "SP · FIREWORKS FESTIVAL · FF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Enjoy The Fun",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Athletic Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Passion Ignited",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Instant Judgment Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Yuji Terushima, SSR wing spiker. Ultimate, Smash & Uplift: Terushima performs a Power Spike with 295 percent of his Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Johzenji · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2201,
+     "name": "TERUSHIMA",
+     "sub": "SSR · JOHZENJI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Free Spirit",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Leap Of Joy",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Playground Guardian",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Smash & Uplift",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Takeharu Futamata, SR setter. Ultimate, Varied Setting: Futamata performs a Set with 280 percent of his Set stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Johzenji · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2203,
+     "name": "FUTAMATA",
+     "sub": "SR · JOHZENJI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Stylish Control",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Casual Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Free-Spirited Flow",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Varied Setting",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Katsumichi Higashiyama, SR wing spiker. Ultimate, Freestyle Spike: Higashiyama performs a Power Spike with 280 percent of his Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Johzenji · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2204,
+     "name": "HIGASHIYAMA",
+     "sub": "SR · JOHZENJI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Reaction Trigger",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Instant Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Agile Sync",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Freestyle Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Kazuma Bobata, R middle blocker. Ultimate, Hearty Block: Bobata performs a Block with 185 percent of his Block stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Johzenji · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2202,
+     "name": "BOBATA",
+     "sub": "R · JOHZENJI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Blocking",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hearty Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Basic Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Block",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Nobuyoshi Izaka, R middle blocker. Ultimate, Hearty Spike: Izaka performs a Quick Spike with 220 percent of his Quick Spike stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Johzenji · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2205,
+     "name": "IZAKA",
+     "sub": "R · JOHZENJI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Blocking",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hearty Block",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Basic Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Rintaro Numajiri, R opposite. Ultimate, Hearty Serve: Numajiri performs an Overhand Serve with 220 percent of his Serve stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Johzenji · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2207,
+     "name": "NUMAJIRI",
+     "sub": "R · JOHZENJI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hearty Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Basic Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Serve",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Arata Tsuchiyu, R libero. Ultimate, Hearty Receive: TSUCHIYO ARATA performs a Receive with 220 percent of his Receive stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Johzenji · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2211,
+     "name": "TSUCHIYU",
+     "sub": "R · JOHZENJI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Save",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hearty Save",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Basic Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Receive",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Kamomedai. Korai Hoshiumi from Winter Sports, SP wing spiker. Ultimate, Scoring Machine: Hoshiumi performs a Power Spike with 335 percent Power Attack stat power;\\nWhen your Lineup Specialty is Block or Quick Attack, for every 500 Quick Attack stat point(s) Hoshiumi has, Power Attack stats increase by 5 percent, stacking up to 60 percent, lasting 2 net crossing(s), Scoring Machine is also treated as a Quick Spike skill;\\nWhen your Lineup Specialty is Power Attack or Receive, Scoring Machine's power increases by 50 percent of Power Attack stats, and it can increase by an additional 50 percent of Power Attack stats when performing Critical plays.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Kamomedai · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5701,
+     "name": "HOSHIUMI",
+     "sub": "SP · WINTER SPORTS · WS",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Dominant Player",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Versatile Attacks",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "All-Rounder",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Scoring Machine",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Sachiro Hirugami from Winter Sports, SP middle blocker. Ultimate, Unassailable Wall: Hirugami performs a Block with 335 percent Block stat power; when the opponent performs a Critical Spike, Hirugami's Reflex increases by 100 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Kamomedai · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WINTER SPORTS · WS",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Stressful Block",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Follow-Up Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Unwavering Block",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Unassailable Wall",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Korai Hoshiumi, UR wing spiker. Ultimate, Frontline Spear: Hoshiumi performs a Power Spike with 325 percent of his Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Kamomedai · UR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2605,
+     "name": "HOSHIUMI",
+     "sub": "UR · KAMOMEDAI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Chain Breaker",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Omni Motion",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "All-Round Player",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Frontline Spear",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Sachiro Hirugami, UR middle blocker. Ultimate, Immovable Hirugami: Hirugami performs a Block with 320 percent of his Block stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Kamomedai · UR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2606,
+     "name": "HIRUGAMI",
+     "sub": "UR · KAMOMEDAI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "System Core",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Morale Breaker",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "The Best Defense Is A Good Offense",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Immovable Hirugami",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Ogiminami. Yoshiki Towada, R wing spiker. Ultimate, Hearty Spike: Towada performs a Power Spike with 220 percent of Power Attack stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Ogiminami · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2001,
+     "name": "TOWADA",
+     "sub": "R · OGIMINAMI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hearty Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Basic Save",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Noboru Akimiya, R wing spiker. Ultimate, Hearty Receive: Akimiya performs a Receive with 220 percent of Receive stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Ogiminami · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2021,
+     "name": "AKIMIYA",
+     "sub": "R · OGIMINAMI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Hearty Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Basic Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Team Rally",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Receive",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Wakutani Minami. Takeru Nakashima, UR wing spiker. Ultimate, Varied Attack Methods: Nakashima performs a Power Spike with 300 percent of his Power Attack stat; when Nakashima spikes, all Agility stacks are consumed and for every 1 stack of Agility consumed this way, the power of the spike increases by 20 percent of his Power Attack stat; when Nakashima casts the spike skill, if the number of Agility stacks is greater than 4, the maximum cooldown of VARIED ATTACK METHODS is reduced by 4 net crossings, lasting for 1 round.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Wakutani Minami · UR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 2301,
+     "name": "NAKASHIMA",
+     "sub": "UR · WAKUTANI MINAMI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Honed Skills",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "High Level Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Little Giant",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Varied Attack Methods",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Full skill texts, resonances and bonds for every card are in the wiki on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Every card",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/players",
+     "white": true,
+     "at": 1.4
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "skills-7-2026-12-13-v2"
+}

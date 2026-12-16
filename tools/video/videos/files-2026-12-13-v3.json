@@ -1,0 +1,282 @@
+{
+ "id": "files-2026-12-13-v3",
+ "title": "What the game files reveal",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "What the game files reveal. Everything the game does is written in its tables: release dates, gacha odds, who gets a buff. We read them, and some of it is not what the game tells you.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "What the files",
+      "reveal"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Global + Japan game tables",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "In this video",
+     "text": "Dates · odds · hidden rules",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "First: release dates. New players are in the Global files before they show up in the game. Right now the files already have Hanamaki from Blazing Beach on December 23, Yaku from Fireworks Festival on December 23 and Kita from Fireworks Festival on January 6. And 4 more SP players exist only in the Japan files so far.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Dates before the news"
+    },
+    {
+     "kind": "photo",
+     "x": 140,
+     "y": 240,
+     "w": 360,
+     "h": 420,
+     "src": "photo/5206.webp",
+     "label": "Hanamaki · December 23",
+     "atF": 0.389937106918239,
+     "rot": -2
+    },
+    {
+     "kind": "photo",
+     "x": 560,
+     "y": 240,
+     "w": 360,
+     "h": 420,
+     "src": "photo/5303.webp",
+     "label": "Yaku · December 23",
+     "atF": 0.5283018867924528,
+     "rot": 3
+    },
+    {
+     "kind": "photo",
+     "x": 980,
+     "y": 240,
+     "w": 360,
+     "h": 420,
+     "src": "photo/5304.webp",
+     "label": "Kita · January 6",
+     "atF": 0.6792452830188679,
+     "rot": -2
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 780,
+     "text": "+ 4 Japan-only SPs",
+     "atF": 0.85
+    }
+   ]
+  },
+  {
+   "say": "Second: the real gacha odds. The game shows one overall chance of zero point nine nine percent for an SP. Behind it, the table says 0.1 percent per pull, rising from pull 91, and a guarantee at pull 140. So almost nobody gets the card early, and almost everyone needs over a hundred pulls.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Real gacha odds"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "head": "Game shows",
+     "text": "0.992 % overall",
+     "color": "r",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "Table says",
+     "text": "0.1 % per pull · rises from 91 · sure at 140",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.35
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 560,
+     "text": "Over 100 pulls is normal",
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Third: who really gets a buff. Kuroo from School Flag gives Maintain at the start of each rally. Many think the whole team gets it. The table gives it to Kuroo and one other target, and our Japan match recordings confirm it: every rally exactly Kuroo plus one random teammate.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "3 · Who gets the buff"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 230,
+     "id": 6001,
+     "name": "KUROO",
+     "sub": "SP · SCHOOL FLAG · Flag",
+     "atF": 0.05,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 270,
+     "head": "Belief",
+     "text": "Maintain for everyone",
+     "color": "r",
+     "atF": 0.25
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 400,
+     "head": "Table + recordings",
+     "text": "Kuroo + 1 random teammate",
+     "color": "g",
+     "atF": 0.6
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 570,
+     "text": "Changes every rally",
+     "atF": 0.85
+    }
+   ]
+  },
+  {
+   "say": "Fourth: Match Guess is not fixed. The files have only 28 pairings per round and no stored results. Both teams play at level eighty with level one skills, and mood and buffs are rolled each day. That is why we give a chance, not a sure winner.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "4 · Match Guess"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 270,
+     "head": "Pairings",
+     "text": "28 per round · no stored result",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 400,
+     "head": "Teams",
+     "text": "Lv 80 · skills Lv 1 · random mood + buff",
+     "color": "b",
+     "atF": 0.45
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 570,
+     "text": "A chance, not a winner",
+     "atF": 0.8
+    }
+   ]
+  },
+  {
+   "say": "Fifth: Global does not copy Japan's events. Comparing both calendars, new players come to Global about one hundred eighty days after Japan, very regularly. But events like Match Streak or Treasure Hunt follow their own Global rhythm, and festivals stay on the same calendar day every year.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "5 · Global vs Japan"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 270,
+     "head": "Players",
+     "text": "Japan + ~180 days",
+     "color": "g",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 400,
+     "head": "Events",
+     "text": "own Global rhythm",
+     "color": "p",
+     "atF": 0.5
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 530,
+     "head": "Festivals",
+     "text": "same calendar day each year",
+     "color": "b",
+     "atF": 0.8
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "All of this, the release plan, every event and the real odds, is in the wiki on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "From the files",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/events",
+     "white": true,
+     "at": 1.4
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "files-2026-12-13"
+}
