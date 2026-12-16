@@ -272,7 +272,7 @@ if (!isMainThread) {
       played += total * oppTeams.length; };
     const pd = (eb, e, f, a, b) => { const n = b - a; let s = 0, q = 0; for (let i = a; i < b; i++) { const d = e[f][i] - eb[f][i]; s += d; q += d * d; } const d = s / n, v = n > 1 ? Math.max(0, (q - n * d * d) / (n - 1)) : 0; return {d, v, se: Math.sqrt(v / n)}; };
     // selection: returns the moves in order (the best first; a move dropped earlier stands behind the ones dropped later)
-    const select = async (c, nsel) => { const eb = ent(cur), seen = new Set([JSON.stringify(cur)]); let S = c.filter(x => { const k = JSON.stringify(x.team); if (seen.has(k)) return false; seen.add(k); return true; }), n = FIRST, out = []; const C0 = S.length, CAP0 = +(process.env.CAP0 || 8);
+    const select = async (c, nsel) => { const eb = ent(cur), seen = new Set([JSON.stringify(cur)]); let S = c.filter(x => { const k = JSON.stringify(x.team); if (seen.has(k)) return false; seen.add(k); return true; }), n = FIRST, out = []; const C0 = S.length, CAP0 = +(process.env.CAP0 || FIRST);
       const rounds = [];
       for (;;) { await ensure([cur, ...S.map(x => x.team)], n);
         S = S.filter(x => !ent(x.team).bad); if (!S.length) break;
@@ -281,7 +281,7 @@ if (!isMainThread) {
         const vp = S.reduce((a, x) => a + x.vm, 0) / S.length, alive = x => x.dm + ZE * Math.sqrt((x.vm * (n - 1) + vp * K0) / (n - 1 + K0) / n) >= 0;
         const keep = S.filter(alive); out = S.filter(x => !alive(x)).concat(out); S = keep;
         if (S.length <= 1 || n >= nsel) break;
-        // at most a third of all moves goes on per doubling from CAP0 (8) seeds on; below that only the dropping thins them out
+        // at most a third of all moves goes on per doubling from the first look on (CAP0 = FIRST), like the old stage 1 (which kept 60 of all moves after 6 seeds)
         if (n >= CAP0) { const k = Math.max(1, Math.ceil(C0 / Math.pow(RATE, Math.round(Math.log2(n / CAP0)) + 1))); out = S.slice(k).concat(out); S = S.slice(0, k); }
         n = Math.min(nsel, n * 2); }
       return {alive: S, order: S.concat(out), rounds: rounds.join(' ')}; };

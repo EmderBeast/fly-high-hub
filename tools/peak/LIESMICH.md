@@ -27,7 +27,12 @@ So sucht sie:
 - **Lineup Specialty** wird mitgesucht (Gruppe `spec`): auto, Receive, Power, Quick oder Block, und bei der Verteidigung Auto Switch an oder aus. Der Angreifer darf vor dem Anpfiff auf einen Konter wechseln, die Verteidigung nicht.
 - **Quick Win**: Ist das Team-Rating mindestens 1,15-mal so hoch wie das des Gegners, zählt das Match als gewonnen (5:0).
 - **Gegnerfeld** `top:N`: die N stärksten Teams der anderen Seite im Pool, wie die Seite sie reiht. So wird gegen die Meta gesucht und nicht gegen einen einzelnen Gegner.
-- **Rauschen**: In drei Stufen mit gepaarten Seeds (alle Kandidaten kurz, die besten 40 länger, die besten 5 mit 300 Matches pro Gegner). Ein Tausch wird nur übernommen, wenn er mindestens 2,5 Punkte bringt. Am Ende wird mit 600 Matches pro Gegner auf neuen Seeds gemessen.
+- **Rauschen** (neu seit 16.12.2026): Jeder Schritt ist ein Rennen mit Seed-Cache, wie in der CC-Suche (`race.js`).
+  1. *Auswahl* nach Punktdifferenz: alle Kandidaten 4 Seeds je Gegner, dann wird verdoppelt (8, 16, 32, 64) und je Runde geht höchstens ein Drittel weiter. Wer das aktuelle Team statistisch nicht mehr schlagen kann (gepaarte Differenz + 3 Standardfehler unter 0), fliegt sofort raus.
+  2. *Bestätigung* auf frischen Seeds, die die Auswahl nie gesehen hat (64, 128 … bis `FMAX` = 8 × P3): Der Tausch wird nur übernommen, wenn die Siegrate um mehr als 1 Punkt (`MINW`) **und** um 1,64 Standardfehler besser ist und die Punktdifferenz auch. Sobald das nicht mehr erreichbar ist, wird abgebrochen.
+  3. Jedes gespielte Match bleibt im Cache (Team × Seed), das aktuelle Team wird also nur einmal je Änderung gespielt.
+  Am Ende wird wie bisher mit 600 Matches pro Gegner auf neuen Seeds gemessen. `OLDSTAGE=1` schaltet auf die alte Stufe vom 08.12. zurück (alle kurz, die besten 40 länger, die besten 5 mit P3 Matches, Übernahme ab 2,5 Punkten).
+  Warum: gemessen am besten JP-Angriffsteam gegen die Top-5-Abwehr (2000 Seeds × 5 Gegner) schwankt die Siegrate desselben Teams bei 120 Matches je Gegner um ±2,5 Punkte, die gepaarte Differenz zweier ähnlicher Teams um 2,2–2,8 Punkte (gleiche Seeds helfen: Korrelation 0,4–0,7). Die alte Regel nahm den besten von 3 (leichte Einstellung von `tier3peak.js`) bzw. 5 Finalisten ab +2,5 Punkten, also in etwa 4 von 10 bzw. 1 von 8 Schritten einen Zufallstausch, wenn es nichts Besseres gab.
 
 Beste Reihenfolge für eine neue Meta (Double Oracle):
 1. Angriff gegen `top:8` Verteidigungen suchen, für jeden Pool.
