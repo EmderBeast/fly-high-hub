@@ -15,6 +15,8 @@
 //   GET  /api/bot/user?discord=ID                 → {hub, linked, compare, caps:n, newest, accounts:[…] (nur wenn linked)}
 //   POST /api/bot/link {discord, on, compare?}    /link bzw. /unlink aus Discord
 //   GET  /api/bot/konto?discord=ID[&id=N][&region=gl|jp|pgl|pjp][&purpose=compare]   → Mitschnitt {hfhcap, msgs, meta}
+//   GET  /api/bot/coach?discord=ID[&id=N][&region=…]  → {v, region, instance, t, engine, teams:[…]}   neuestes Team-Coach-Ergebnis
+//        aus dem HFH Client (Tabelle client_coach); id = Mitschnitt-id aus /user accounts (wählt das Spielkonto), nur nach /link
 //   POST /api/bot/rank {discord, on}                        Knopf „Join the ranking“ in #leaderboards (Discord-Server)
 //   GET  /api/bot/board?kind=cc|peak|peakdef&region=…[&week=YYYY-MM-DD|now]  → {rows:[{discord, value, extra, at}]}: nur Leute, die
 //        dort zugestimmt haben (Tabelle bot_rank, Standard aus), je Person der beste Wert; ohne Spielname und Spieler-ID
@@ -175,6 +177,27 @@ async function botKonto(env, url) {
   return json(cap);
 }
 
+async function botCoach(env, url) {
+  const did = url.searchParams.get("discord") || "";
+  if (!validDiscord(did)) return err("bad_discord");
+  const db = env.ACCOUNTS_DB, uid = "d" + did;
+  if (!(await linkOf(db, uid)).linked) return err("not_linked", 403);
+  if (!(await hasTable(db, "client_coach"))) return err("no_coach", 404);
+  const id = Math.floor(+url.searchParams.get("id") || 0), region = url.searchParams.get("region") || "";
+  const cols = `region, instance, t, data FROM client_coach`;
+  let c;
+  if (id) {
+    // Spielkonto wie bei /konto über die Mitschnitt-id wählen (der Bot kennt keine Spieler-ID)
+    const cap = (await hasCaps(db)) && await db.prepare(`SELECT region, game_uid FROM client_caps WHERE id = ? AND uid = ?`).bind(id, uid).first();
+    if (!cap) return err("no_account", 404);
+    c = await db.prepare(`SELECT ${cols} WHERE uid = ? AND region = ? AND game_uid = ?`).bind(uid, cap.region, cap.game_uid).first();
+  } else if (REGIONS.has(region)) c = await db.prepare(`SELECT ${cols} WHERE uid = ? AND region = ? ORDER BY t DESC LIMIT 1`).bind(uid, region).first();
+  else c = await db.prepare(`SELECT ${cols} WHERE uid = ? ORDER BY t DESC LIMIT 1`).bind(uid).first();
+  if (!c) return err("no_coach", 404);
+  let d; try { d = JSON.parse(c.data); } catch (e) { return err("broken_coach", 500); }
+  return json({ v: d.v, region: c.region, instance: c.instance, t: c.t, engine: d.engine, teams: d.teams || [] });
+}
+
 // ---------- im Hub (eigenes Konto) ----------
 async function cookieUser(req, env) {
   const tok = cookies(req)[COOKIE]; if (!tok || tok.length > 100) return null;
@@ -208,6 +231,7 @@ export async function onRequest(ctx) {
     if (path === "rank" && m === "POST") return botRank(req, env);
     if (path === "board" && m === "GET") return botBoard(env, url);
     if (path === "konto" && m === "GET") return botKonto(env, url);
+    if (path === "coach" && m === "GET") return botCoach(env, url);
     return err("not_found", 404);
   } catch (e) {
     return err("server", 500);
