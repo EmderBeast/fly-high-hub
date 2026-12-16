@@ -33,6 +33,9 @@ So sucht sie:
   3. Jedes gespielte Match bleibt im Cache (Team × Seed), das aktuelle Team wird also nur einmal je Änderung gespielt.
   Am Ende wird wie bisher mit 600 Matches pro Gegner auf neuen Seeds gemessen. `OLDSTAGE=1` schaltet auf die alte Stufe vom 08.12. zurück (alle kurz, die besten 40 länger, die besten 5 mit P3 Matches, Übernahme ab 2,5 Punkten).
   Warum: gemessen am besten JP-Angriffsteam gegen die Top-5-Abwehr (2000 Seeds × 5 Gegner) schwankt die Siegrate desselben Teams bei 120 Matches je Gegner um ±2,5 Punkte, die gepaarte Differenz zweier ähnlicher Teams um 2,2–2,8 Punkte (gleiche Seeds helfen: Korrelation 0,4–0,7). Die alte Regel nahm den besten von 3 (leichte Einstellung von `tier3peak.js`) bzw. 5 Finalisten ab +2,5 Punkten, also in etwa 4 von 10 bzw. 1 von 8 Schritten einen Zufallstausch, wenn es nichts Besseres gab.
+  Vorher/Nachher (16.12.2026, leichte Einstellung P 12/48/120, JP-Angriff gegen die Top-5-Abwehr, Endteams auf 2000 frischen Seeds × 5 Gegnern gepaart gemessen):
+  - `tier3peak.js 5206 jp a` (Hanamaki Blazing Beach): alt 39 Min und rund 128 Tsd. Matches, übernimmt einen Bond-Tausch („+3,8 Punkte“) und endet 2,7 ± 0,7 Punkte **unter** dem Startteam; neu 13 Min und 65 Tsd. Matches, lehnt denselben Tausch ab und behält das Startteam.
+  - Start = Meta-Angriff Nr. 24 (43 %), `SWEEPS=2`, alt und neu nebeneinander mit je 2 Workern: beide 32 Min; alt findet nichts, neu einen bestätigten Tausch (Miya → Tsukishima Halloween) und ist 1,9 ± 0,5 Punkte besser. Der zweite Durchgang der neuen Suche kostet nichts mehr, weil alles im Cache liegt.
 
 Beste Reihenfolge für eine neue Meta (Double Oracle):
 1. Angriff gegen `top:8` Verteidigungen suchen, für jeden Pool.
