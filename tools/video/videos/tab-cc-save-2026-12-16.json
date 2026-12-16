@@ -1,0 +1,181 @@
+{
+ "id": "tab-cc-save-2026-12-16",
+ "title": "Save & load: how it works",
+ "tab": "cc/save",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Save and load. Here you back up your teams and account, move them to another device, and connect the HFH bot for your PC.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Save & load"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_save.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "The page walks you through five steps: set up the HFH bot once, bring your account to this page, improve your team, transfer potentials and memories into the game, and set the rest by hand. Import account loads a saved file.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · How it works"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_save.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "five steps",
+       "x": 0.3,
+       "y": 0.62,
+       "s": 1.7
+      },
+      {
+       "cue": "Import account",
+       "x": 0.3,
+       "y": 0.85,
+       "s": 2.2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Steps",
+     "text": "bot · account · improve · transfer",
+     "color": "",
+     "cue": "five steps"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Import",
+     "text": "load a saved file",
+     "color": "b",
+     "cue": "Import account"
+    },
+    {
+     "kind": "stamp",
+     "x": 1240,
+     "y": 550,
+     "text": "Pick My account first",
+     "cue": "Import account"
+    }
+   ]
+  },
+  {
+   "say": "My account must be selected at the top of the simulator, not Test lab or Best teams. Only there do the inventory, the AI coach and the potential calculator use your loaded data.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Important"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_save.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "My account must be selected",
+       "x": 0.55,
+       "y": 0.97,
+       "s": 1.8
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Note",
+     "text": "select My account",
+     "color": "r",
+     "cue": "My account must be selected"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open My account in the CC simulator. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/cc/save",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "My account (CC)",
+     "color": "g",
+     "cue": "My account in the CC simulator"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}
