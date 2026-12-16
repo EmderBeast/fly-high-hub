@@ -50,4 +50,5 @@ Nach Club Contest (pvp_type 9, kind `cc`), Peak Challenge/Arena (2, `peak`) oder
 - Kopfzeilen `Content-Type: application/gzip`, `X-HFH-Kind` (cc|peak|tc), `X-HFH-Match` (64 hex, gegen doppelte Uploads), `X-HFH-Version`.
 - Grenzen: 3 MB gzip / 40 MB entpackt je Match, 40 am Tag je Anschluss, 2 GB gesamt. `SIMDATA_OFF=1` schaltet ab.
 - `GET ?stats=1` öffentlich (Anzahl), Liste `GET [?since=ID&kind=&limit=]`, Datei `GET ?id=N`, `POST {op:"delete",id}` nur Emder.
+- Inhalt nach Anonymisierung (Emre 16.12.: im Text nennen, Hinweis nicht neu zeigen): je Karte ID, Level, Sterne, Training, Skills, Resonanz, fertige Werte, alle angelegten Potentials (Stufe, Haupt-/Nebenwerte), Memory (Stufe/Ausbau), Coach, Support, Bonds, Taktiken, Kampfkraft; Peak beide Seiten, CC Gegner = Boss.
 - Test: `node tools/client/simdata-test.mjs`.
