@@ -1,0 +1,213 @@
+{
+ "id": "tab-wiki-release-plan-2026-12-16",
+ "title": "Release plan: how it works",
+ "tab": "wiki/release-plan",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is the Release plan: when each player comes out on Global and in Japan, from the game files of both versions.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Release plan"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Events · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_release-plan.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Pick Comparison, Global or Japan, and tick Upcoming only to see just the next cards. The Japan date is on the left, the Global date next to it, and the gap in days. A wavy sign means estimate: Global has no fixed date yet, so we use the usual gap of about one hundred eighty days.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Read the plan"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_release-plan.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Comparison, Global or Japan",
+       "x": 0.28,
+       "y": 0.71,
+       "s": 2.4
+      },
+      {
+       "cue": "Upcoming only",
+       "x": 0.45,
+       "y": 0.71,
+       "s": 2.6
+      },
+      {
+       "cue": "The Japan date",
+       "x": 0.65,
+       "y": 0.85,
+       "s": 2
+      },
+      {
+       "cue": "A wavy sign",
+       "x": 0.78,
+       "y": 0.85,
+       "s": 2.2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "View",
+     "text": "comparison · Global · Japan",
+     "color": "k",
+     "cue": "Comparison, Global or Japan"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Upcoming",
+     "text": "only next cards",
+     "color": "",
+     "cue": "Upcoming only"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Dates",
+     "text": "Japan · Global · gap",
+     "color": "b",
+     "cue": "The Japan date"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "≈ estimate",
+     "text": "usual gap ~180 days",
+     "color": "p",
+     "cue": "A wavy sign"
+    }
+   ]
+  },
+  {
+   "say": "Tap a name to open the player page. Want to know if saving is worth it? The pull planner in the Diamond calculator shows whether your diamonds last until then.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Plan ahead"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_release-plan.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Tap a name",
+       "x": 0.3,
+       "y": 0.85,
+       "s": 2.2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Tap",
+     "text": "player page",
+     "color": "",
+     "cue": "Tap a name"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Save?",
+     "text": "Diamond calculator",
+     "color": "g",
+     "cue": "Diamond calculator"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open JP preview to see how strong those cards are. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/release-plan",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "JP preview",
+     "color": "g",
+     "cue": "JP preview"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

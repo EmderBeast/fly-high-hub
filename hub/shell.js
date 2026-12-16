@@ -77,6 +77,8 @@
     ["wiki/home", "", "", "Start", "Home", "", ""]
   ];
   const GROUPS = { sim: ["Simulatoren & Meta", "Simulators & meta"], tier: ["Tier Lists", "Tier lists"], acc: ["Mein Konto", "My account"], ex: ["Exercising", "Exercising"] };
+  // Erklärvideo je Tab (16.12.2026), gefüllt aus discord/tabs.json
+  const TABVID = {}, TVX = { de: ["So funktioniert's", "Kurzes Video: so funktioniert diese Seite", "Stimme", "weiblich", "männlich", "Schließen"], en: ["How it works", "Short video: how this page works", "Voice", "female", "male", "Close"] };
   const ROUTE = {}; R.forEach(r => { ROUTE[r[0]] = { id: r[0], area: r[1], grp: r[2], de: r[3], en: r[4], dde: r[5], den: r[6], top: !!r[7] }; });
   // Kurzadressen: "#players" → wiki/players, "#cc-simulator" → cc/lineup usw.
   const ALIAS = { home: "wiki/home", start: "wiki/home", "cc-simulator": "cc/lineup", "cc-sim": "cc/lineup", simulator: "cc/lineup", "peak-meta": "peak/meta", peak: "peak/meta", "peak-simulator": "peak/lineup", "team-builder": "wiki/team-builder", "tier-list": "wiki/tier-list", calculators: "#tools", rechner: "#tools", karten: "#cards", profis: "#pro", videos: "wiki/videos", "cc-videos": "wiki/cc-videos", "peak-videos": "wiki/peak-videos" };
@@ -584,6 +586,8 @@
       if (cur === "wiki" && ART.test(s)) { h += `<a href="#${r.id}">${esc(nm(r))}</a><span class="sep">›</span><span class="cur">${esc(artTitle() || s)}</span>`; }
       else h += `<span class="cur">${esc(nm(r))}</span>`;
     }
+    const tv = !curArea && r && TABVID[r.id];
+    if (h && tv) h += `<button type="button" class="tvid" title="${esc(TVX[L()][1])}"><span aria-hidden="true">▶</span><span class="lg">${esc(TVX[L()][0])}</span></button>`;
     if (h) h += `<button type="button" class="cpy" title="${ux().copy}" aria-label="${ux().copy}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>`;
     if (h) { const pt = pinTarget(), on = pt && pinHas(pt.id), P = PN[L()];
       if (pt) h += `<button type="button" class="pinb" aria-pressed="${!!on}" title="${esc(on ? P.unpinT(pt) : P.pinT(pt))}"><span aria-hidden="true">📌</span><span class="lg">${on ? P.pinned : P.pin}</span></button>`; }
@@ -665,6 +669,7 @@
     const o = /^https?:/.test(location.origin) ? location.origin : "https://fly-high-hub.pages.dev";
     if (curArea) return curArea === "tools" ? o + "/#tools" : o + "/" + curArea + "/";
     const s = sub[cur] || "", h = cur + "/" + s;
+    if (ROUTE[h] && h !== "wiki/home") return o + "/p/" + h;   // 16.12.2026: /p/<tab> (functions/p) zeigt in Discord das Erklärvideo genau dieses Tabs
     return PAGES[cur] && PAGES[cur].includes(s) && !NO_SHARE.includes(h) ? o + "/" + h + "/" : o + "/#" + h;
   }
   let toastT = 0;
@@ -679,7 +684,20 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, bad);
     else { try { const t = document.createElement("textarea"); t.value = u; document.body.appendChild(t); t.select(); const r = document.execCommand("copy"); t.remove(); r ? ok() : bad(); } catch (e) { bad(); } }
   }
-  crumbs.addEventListener("click", e => { if (e.target.closest(".cpy")) copyLink(); if (e.target.closest(".pinb")) { const pt = pinTarget(); if (pt) pinToggle(pt, true); } });
+  // ---------- Erklärvideo je Tab (16.12.2026): discord/tabs.json (tools/video/tab/tabs-json.cjs), Video im Overlay, Stimme wie Videoseiten (hfh:vidVoice) ----------
+  fetch("/discord/tabs.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.tabs) return; for (const k in j.tabs) if (j.tabs[k].vid) TABVID[k] = j.tabs[k].vid; crumbs.__h = null; renderCrumbs(); }).catch(() => {});
+  function tabVideo() {
+    const r = currentRoute(), id = r && TABVID[r.id]; if (!id) return;
+    let voice = store("hfh:vidVoice") === "m" ? "m" : "f", el = document.getElementById("tvbox"); const t = TVX[L()];
+    if (!el) { el = document.createElement("div"); el.id = "tvbox"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); document.body.appendChild(el);
+      el.addEventListener("click", e => { if (e.target === el || e.target.closest(".x")) { el.classList.remove("on"); const v = el.querySelector("video"); v && v.pause(); }
+        const b = e.target.closest("[data-voice]"); if (b) { voice = b.dataset.voice; store("hfh:vidVoice", voice); const v = el.querySelector("video"), at = v.currentTime; v.src = src(); v.currentTime = at; v.play().catch(() => {}); el.querySelectorAll("[data-voice]").forEach(x => x.setAttribute("aria-pressed", x.dataset.voice === voice)); } });
+      addEventListener("keydown", e => { if (e.key === "Escape" && el.classList.contains("on")) { el.classList.remove("on"); const v = el.querySelector("video"); v && v.pause(); } }); }
+    const src = () => "/wiki/vid/" + id + (voice === "f" ? "-f" : "") + ".mp4";
+    el.innerHTML = `<div class="in"><div class="hd"><b>▶ ${esc(nm(r))}</b><span>${esc(t[2])}:</span><button type="button" data-voice="f" aria-pressed="${voice === "f"}">${esc(t[3])}</button><button type="button" data-voice="m" aria-pressed="${voice === "m"}">${esc(t[4])}</button><button type="button" class="x" aria-label="${esc(t[5])}">×</button></div><video controls autoplay playsinline preload="metadata" poster="/wiki/vid/${id}.jpg" src="${src()}"></video></div>`;
+    el.classList.add("on");
+  }
+  crumbs.addEventListener("click", e => { if (e.target.closest(".tvid")) tabVideo(); if (e.target.closest(".cpy")) copyLink(); if (e.target.closest(".pinb")) { const pt = pinTarget(); if (pt) pinToggle(pt, true); } });
   areaEl.addEventListener("click", e => { if (e.target.closest(".prefOpen")) openPrefs(); });
 
   // ---------- Anpinnen (15.12.2026, Emre: „auf der Seite auch Sachen anpinnen können“) ----------

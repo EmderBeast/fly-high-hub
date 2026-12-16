@@ -1,0 +1,206 @@
+{
+ "id": "tab-cc-tierlist-2026-12-16",
+ "title": "CC tier list: how it works",
+ "tab": "cc/tierlist",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is the CC tier list: which players help most in Club Contest, ranked by the simulator.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "CC tier list"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_tierlist.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Pick Global or JP, then filter by rarity or position. Each tier shows its players in order. Open Why rank S for the reasoning behind a tier, and tap a star to read the note for that player.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Read the list"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_tierlist.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Pick Global or JP",
+       "x": 0.25,
+       "y": 0.68,
+       "s": 2.4
+      },
+      {
+       "cue": "filter by rarity",
+       "x": 0.45,
+       "y": 0.68,
+       "s": 2.2
+      },
+      {
+       "cue": "Each tier",
+       "x": 0.3,
+       "y": 0.79,
+       "s": 1.8
+      },
+      {
+       "cue": "Why rank S",
+       "x": 0.32,
+       "y": 0.87,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Server",
+     "text": "Global · JP",
+     "color": "k",
+     "cue": "Pick Global or JP"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Filter",
+     "text": "rarity · position",
+     "color": "",
+     "cue": "filter by rarity"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Why?",
+     "text": "reasoning per tier",
+     "color": "p",
+     "cue": "Why rank S"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "★",
+     "text": "note for that player",
+     "color": "b",
+     "cue": "a star"
+    }
+   ]
+  },
+  {
+   "say": "A C player is not always bad: in the right team he can still be good, the list shows the average. Every card is measured with its own best team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Good to know"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_tierlist.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": []
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "C tier",
+     "text": "can still fit a team",
+     "color": "r",
+     "cue": "not always bad"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Fair",
+     "text": "own best team per card",
+     "color": "g",
+     "cue": "its own best team"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open Best team per player. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/cc/tierlist",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Best team per player",
+     "color": "g",
+     "cue": "Best team per player"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

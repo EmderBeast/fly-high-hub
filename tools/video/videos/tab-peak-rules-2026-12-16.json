@@ -1,0 +1,213 @@
+{
+ "id": "tab-peak-rules-2026-12-16",
+ "title": "Peak rules: how it works",
+ "tab": "peak/rules",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Peak rules: how Peak Challenge works, from the game files.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Peak rules"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "For pros · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_rules.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Every season starts with one thousand points. Wins earn points: the more points the opponent has, the more you earn, and a loss as challenger costs nothing. As defender you only lose points when your defense loses. Quick Win: when your team rating is fifteen percent above the opponent's, you win with one tap.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · The rules"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_rules.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "one thousand points",
+       "x": 0.5,
+       "y": 0.28,
+       "s": 2
+      },
+      {
+       "cue": "As defender",
+       "x": 0.5,
+       "y": 0.35,
+       "s": 2
+      },
+      {
+       "cue": "Quick Win",
+       "x": 0.5,
+       "y": 0.43,
+       "s": 2.2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Season",
+     "text": "start: 1,000 points",
+     "color": "",
+     "cue": "one thousand points"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Attack",
+     "text": "a loss costs nothing",
+     "color": "g",
+     "cue": "loss as challenger"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Defense",
+     "text": "lose only if defense loses",
+     "color": "b",
+     "cue": "As defender"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Quick Win",
+     "text": "+15 % rating = one tap",
+     "color": "p",
+     "cue": "Quick Win"
+    }
+   ]
+  },
+  {
+   "say": "Enter your points and the opponent's, and the points calculator shows what a win gives.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Points calculator"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_rules.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "points calculator",
+       "x": 0.3,
+       "y": 0.8,
+       "s": 2
+      },
+      {
+       "cue": "what a win gives",
+       "x": 0.4,
+       "y": 0.88,
+       "s": 2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Calculator",
+     "text": "your vs opponent points",
+     "color": "",
+     "cue": "points calculator"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "A win gives",
+     "text": "points per win",
+     "color": "g",
+     "cue": "what a win gives"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open the Peak simulator. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/peak/rules",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Peak simulator",
+     "color": "g",
+     "cue": "Peak simulator"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

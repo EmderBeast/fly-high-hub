@@ -74,6 +74,7 @@ function chapters(id, input, total) {
 const old = (() => { try { return JSON.parse(fs.readFileSync(MAN, "utf8")).videos || {}; } catch { return {}; } })();
 const ids = new Set();
 for (const f of fs.readdirSync(VID)) {
+  if (/^tab-/.test(f)) continue;   // Tab-Erklärvideos (16.12.2026): Discord-Vorschau über /p/<tab> direkt mit <id>-f.mp4 (< 24 MiB), keine Extra-Kopien
   const st = fs.statSync(path.join(VID, f));
   if (st.isDirectory() && f !== "dc" && fs.existsSync(path.join(VID, f, "m.m3u8"))) ids.add(f);
   else if (/\.mp4$/.test(f)) ids.add(f.replace(/-f\.mp4$|\.mp4$/, ""));

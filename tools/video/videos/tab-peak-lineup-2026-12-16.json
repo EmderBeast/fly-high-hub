@@ -1,0 +1,249 @@
+{
+ "id": "tab-peak-lineup-2026-12-16",
+ "title": "Peak simulator: how it works",
+ "tab": "peak/lineup",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is the Peak simulator. You set up your own Peak Challenge team and let it play against the strongest opponents, so you know your win chance before you queue.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Peak simulator"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_lineup.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Choose My team for your own lineup, Test lab to try anything freely, or Best teams to load a meta team from Japan or Global. Below, switch between You attack and Opponent defense. Then put your players on the court, positions one to six plus the libero.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Set up your team"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_lineup.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "My team",
+       "x": 0.25,
+       "y": 0.44,
+       "s": 2
+      },
+      {
+       "cue": "Best teams",
+       "x": 0.8,
+       "y": 0.44,
+       "s": 2
+      },
+      {
+       "cue": "You attack",
+       "x": 0.55,
+       "y": 0.53,
+       "s": 1.7
+      },
+      {
+       "cue": "put your players",
+       "x": 0.6,
+       "y": 0.82,
+       "s": 1.5
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "My team",
+     "text": "your own lineup",
+     "color": "b",
+     "cue": "My team"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Test lab",
+     "text": "try anything freely",
+     "color": "k",
+     "cue": "Test lab"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Best teams",
+     "text": "Japan and Global meta",
+     "color": "p",
+     "cue": "Best teams"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Attack / Defense",
+     "text": "both sides of a match",
+     "color": "",
+     "cue": "You attack"
+    }
+   ]
+  },
+  {
+   "say": "In the bar at the bottom you add bonds, cheers and the coach. Press Simulate and the simulator plays hundreds of matches: the result is your win chance in percent. Below you see the active bonds and the specialty of both teams, because in Peak the specialty matchup decides a lot.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Simulate"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_lineup-2.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "bonds, cheers",
+       "x": 0.3,
+       "y": 0.52,
+       "s": 1.9
+      },
+      {
+       "cue": "Press Simulate",
+       "x": 0.63,
+       "y": 0.52,
+       "s": 2.2
+      },
+      {
+       "cue": "active bonds",
+       "x": 0.4,
+       "y": 0.75,
+       "s": 1.7
+      },
+      {
+       "cue": "specialty of both",
+       "x": 0.8,
+       "y": 0.78,
+       "s": 1.8
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Bottom bar",
+     "text": "bonds · cheers · coach",
+     "color": "b",
+     "cue": "bonds, cheers"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Simulate",
+     "text": "win chance in %",
+     "color": "g",
+     "cue": "Press Simulate"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Bonds",
+     "text": "which are active",
+     "color": "",
+     "cue": "active bonds"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Specialty",
+     "text": "your team vs opponent",
+     "color": "p",
+     "cue": "specialty of both"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, try Improve Peak team, it finds the one swap that helps you most. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/peak/lineup",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Improve Peak team",
+     "color": "g",
+     "cue": "Improve Peak team"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,207 @@
+{
+ "id": "tab-peak-hfh-bot-2026-12-16",
+ "title": "HFH bot (Peak): how it works",
+ "tab": "peak/hfh-bot",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is the HFH bot: a program for Windows and LD Player. It equips the potentials and memories your players have here, and reads your account. It never taps Buy, Max, Enhance or Dismantle.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "HFH bot (Peak)"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "For pros · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_hfh-bot.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Download the bot and unzip it. In LD Player, turn on ADB debugging and keep a sixteen by nine resolution. Start it, type t to test the connection, then k to read your account. Load the scan file in Inventory, and the AI coach and Improve play with your real players.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · How to use it"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_hfh-bot.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Download the bot",
+       "x": 0.25,
+       "y": 0.36,
+       "s": 2.4
+      },
+      {
+       "cue": "ADB debugging",
+       "x": 0.38,
+       "y": 0.62,
+       "s": 2
+      },
+      {
+       "cue": "read your account",
+       "x": 0.38,
+       "y": 0.88,
+       "s": 2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Download",
+     "text": "unzip",
+     "color": "",
+     "cue": "Download the bot"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "LDPlayer",
+     "text": "ADB · 16:9",
+     "color": "k",
+     "cue": "ADB debugging"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Test",
+     "text": "t = connection",
+     "color": "b",
+     "cue": "type t"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Use",
+     "text": "Inventory → scan file",
+     "color": "g",
+     "cue": "Load the scan file"
+    }
+   ]
+  },
+  {
+   "say": "The bot only equips real pieces from your inventory. For the meta teams, it equips only the memories when you have no matching pieces.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · What it equips"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_hfh-bot.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "only equips real pieces",
+       "x": 0.78,
+       "y": 0.65,
+       "s": 1.8
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Real pieces",
+     "text": "from your inventory",
+     "color": "",
+     "cue": "only equips real pieces"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Else",
+     "text": "memories only",
+     "color": "p",
+     "cue": "only the memories"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open the Peak AI coach. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/peak/hfh-bot",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "AI Coach (Peak)",
+     "color": "g",
+     "cue": "the Peak AI coach"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

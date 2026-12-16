@@ -1,0 +1,204 @@
+{
+ "id": "tab-peak-ai-coach-2026-12-16",
+ "title": "AI Coach (Peak): how it works",
+ "tab": "peak/ai-coach",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is the AI coach for Peak Challenge. It checks your Peak team for attack or defense and tells you what to change.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "AI Coach (Peak)"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_ai-coach.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Step one: choose Attack, where you challenge others and may sub up to four times, or Defense, your saved team that others play against, with no sub plan. Then pick whom to test against and the server.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Pick the goal"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_ai-coach.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "choose Attack",
+       "x": 0.38,
+       "y": 0.77,
+       "s": 2.2
+      },
+      {
+       "cue": "or Defense",
+       "x": 0.76,
+       "y": 0.77,
+       "s": 2.2
+      },
+      {
+       "cue": "whom to test against",
+       "x": 0.3,
+       "y": 0.9,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Attack",
+     "text": "up to 4 subs",
+     "color": "",
+     "cue": "choose Attack"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Defense",
+     "text": "saved team · no sub plan",
+     "color": "b",
+     "cue": "or Defense"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Test against",
+     "text": "opponents · server",
+     "color": "k",
+     "cue": "whom to test against"
+    }
+   ]
+  },
+  {
+   "say": "Use Next to enter team, subs, players, memories, potentials and coaches. At the end, the analysis shows the most important improvements.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Steps"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_ai-coach.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Use Next",
+       "x": 0.9,
+       "y": 0.95,
+       "s": 2.6
+      },
+      {
+       "cue": "the analysis",
+       "x": 0.93,
+       "y": 0.57,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Steps 2–7",
+     "text": "team · subs · memories …",
+     "color": "",
+     "cue": "Use Next"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Analysis",
+     "text": "most important changes",
+     "color": "g",
+     "cue": "the analysis"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open Improve Peak team. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/peak/ai-coach",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Improve Peak team",
+     "color": "g",
+     "cue": "Improve Peak team"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,191 @@
+{
+ "id": "tab-wiki-club-contest-2026-12-16",
+ "title": "Club Contest: how it works",
+ "tab": "wiki/club-contest",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Club Contest. In Club Contest your club faces a different school every week, and here you see who is up this week and next week.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Club Contest"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Events · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_club-contest.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "At the top you see this week's opponent and next week's, each with its lineup on stage ten. Below is the order of all eight schools with dates. The order never changes: after Inarizaki it starts again with Karasuno.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · This week"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_club-contest.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "this week's opponent",
+       "x": 0.38,
+       "y": 0.7,
+       "s": 1.9
+      },
+      {
+       "cue": "next week's",
+       "x": 0.8,
+       "y": 0.7,
+       "s": 1.9
+      },
+      {
+       "cue": "order of all eight",
+       "x": 0.3,
+       "y": 0.96,
+       "s": 2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "This week",
+     "text": "opponent + lineup",
+     "color": "",
+     "cue": "this week's opponent"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Next week",
+     "text": "plan ahead",
+     "color": "b",
+     "cue": "next week's"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Order",
+     "text": "8 schools, fixed",
+     "color": "k",
+     "cue": "order of all eight"
+    }
+   ]
+  },
+  {
+   "say": "The right team for each opponent is in the CC simulator under Best teams, and the CC videos explain each one.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · The right team"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_club-contest.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": []
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Best teams",
+     "text": "CC simulator",
+     "color": "g",
+     "cue": "Best teams"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Videos",
+     "text": "one per boss",
+     "color": "p",
+     "cue": "CC videos"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open the CC simulator. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/club-contest",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "CC simulator",
+     "color": "g",
+     "cue": "CC simulator"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,234 @@
+{
+ "id": "tab-wiki-gacha-calculator-2026-12-16",
+ "title": "Gacha calculator: how it works",
+ "tab": "wiki/gacha-calculator",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is the Gacha calculator. It shows the odds for SP, UR and SSR banners, with pity, so you know how many pulls a card really costs.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Gacha calculator"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Calculators · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_gacha-calculator.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Search for the character you want and pick the card. You see when it was available and its past banners on Global. Pity, copies and your diamonds go in below, and diamonds can come straight from the diamond calculator.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Pick a card"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_gacha-calculator.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Search for the character",
+       "x": 0.6,
+       "y": 0.68,
+       "s": 2
+      },
+      {
+       "cue": "pick the card",
+       "x": 0.5,
+       "y": 0.79,
+       "s": 2
+      },
+      {
+       "cue": "past banners",
+       "x": 0.5,
+       "y": 0.96,
+       "s": 2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Search",
+     "text": "the card you want",
+     "color": "",
+     "cue": "Search for the character"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "History",
+     "text": "past banners",
+     "color": "k",
+     "cue": "past banners"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Linked",
+     "text": "diamonds from the calculator",
+     "color": "p",
+     "cue": "diamond calculator"
+    }
+   ]
+  },
+  {
+   "say": "Under Your banner progress, enter how many copies you want, your pity, the copies you own, recruit tickets and coffee milk. What it costs then shows the diamonds you need on average, Lucky means half of all players need less, and Unlucky at ninety percent means nine out of ten players get it with that many pulls.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Read the odds"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_gacha-calculator-2.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Your banner progress",
+       "x": 0.35,
+       "y": 0.37,
+       "s": 1.8
+      },
+      {
+       "cue": "your pity",
+       "x": 0.43,
+       "y": 0.4,
+       "s": 2.4
+      },
+      {
+       "cue": "What it costs",
+       "x": 0.4,
+       "y": 0.8,
+       "s": 1.8
+      },
+      {
+       "cue": "Unlucky at ninety percent",
+       "x": 0.82,
+       "y": 0.93,
+       "s": 2.2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Your progress",
+     "text": "copies · pity · tickets · milk",
+     "color": "b",
+     "cue": "Your banner progress"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Average",
+     "text": "diamonds + pulls",
+     "color": "",
+     "cue": "on average"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Lucky 50 %",
+     "text": "half need less",
+     "color": "g",
+     "cue": "Lucky means"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Unlucky 90 %",
+     "text": "9 of 10 get it",
+     "color": "r",
+     "cue": "Unlucky at ninety percent"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, the Diamond calculator plans several banners at once. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/gacha-calculator",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Diamond calculator",
+     "color": "g",
+     "cue": "Diamond calculator"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

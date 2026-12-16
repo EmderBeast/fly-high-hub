@@ -1,0 +1,151 @@
+{
+ "id": "tab-cc-rules-2026-12-16",
+ "title": "CC simulator rules: how it works",
+ "tab": "cc/rules",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is CC simulator rules: the assumptions and settings the CC simulator works with.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "CC simulator rules"
+     ],
+     "size": 84,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "For pros · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_rules.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Choose Global or JP at the top. Each rule has a slider with its value, like how often the block gets the ball, or how often a block scores a direct point. The question mark next to a rule explains where the value comes from.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Read the rules"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_rules.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Choose Global or JP",
+       "x": 0.92,
+       "y": 0.16,
+       "s": 2.6
+      },
+      {
+       "cue": "slider",
+       "x": 0.55,
+       "y": 0.4,
+       "s": 1.8
+      },
+      {
+       "cue": "direct point",
+       "x": 0.55,
+       "y": 0.58,
+       "s": 1.8
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Server",
+     "text": "Global · JP",
+     "color": "k",
+     "cue": "Choose Global or JP"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Rules",
+     "text": "value per rule",
+     "color": "",
+     "cue": "slider"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "?",
+     "text": "where it comes from",
+     "color": "b",
+     "cue": "question mark"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open Sim versus real game. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/cc/rules",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Sim vs. real game",
+     "color": "g",
+     "cue": "Sim versus real game"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}
