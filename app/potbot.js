@@ -322,7 +322,7 @@
   }
   // On "Player Potential" the arrows at the bottom go to the previous / next player of the list (the grid names are a running text
   // and cannot be read reliably, see the live test 16.12.). Like Emre's potbot.py: step through until the name on the left fits.
-  const ARROW = {prev: G('c', 140, 940), next: G('c', 1860, 940)};
+  const ARROW = {prev: G('c', 130, 948), next: G('c', 1860, 948)};   // from potbot.py 1.20
   async function nameNow() { const img = await shot(); const a = await read(img, PZ.leftTight, {psm: '7', scale: 2}), b = await read(img, PZ.leftName, {psm: '7', scale: 1.5}); return a.text + ' ' + b.text; }
   async function toPotential(who) {
     const here = await title();
@@ -455,6 +455,41 @@
     await tap(...mid(hits[0].box), word); return true;
   }
 
+  // Filter in "Potential Inventory": only this set and Legendary (Emre's potbot.py 1.20, live 11./12.11.; 1920x1080). Fewer tiles =
+  // fewer windows to read. If anything does not look as expected: close the filter and read all tiles instead (slower, still safe).
+  const FZ = {open: G('c', 1722, 952), up: [G('c', 984, 384), G('c', 984, 780)], reset: G('c', 329, 870), setTap: G('c', 548, 355),
+    selBox: GB('c', 840, 816, 1200, 924), setReset: G('c', 1226, 871), setList: GB('c', 360, 240, 1572, 792), setScroll: [G('c', 960, 672), G('c', 960, 360)],
+    setOk: G('c', 1459, 871), setX: G('c', 1552, 179), ok: G('c', 1439, 870), x: G('c', 1675, 167), dlg: GB('c', 240, 100, 1700, 1000)};
+  async function setFilter(set) {
+    try {
+      await tap(...FZ.open, 'Filter Potential');
+      if (!(await waitFor(['Filter Rules', 'Filter Potential'], FZ.dlg, 6000, 0.75))) throw new Unsure('filter');
+      await swipe(FZ.up[0][0], FZ.up[0][1], FZ.up[1][0], FZ.up[1][1], 400);
+      await tap(...FZ.reset, 'filter reset');
+      await tap(...FZ.setTap, 'Tap to Select');
+      let sel = await read(await shot(), FZ.selBox, {psm: '7'});
+      const n0 = +((sel.text.match(/(\d+)/) || [])[1] || 0);
+      if (n0 > 0) await tap(...FZ.setReset, 'set reset');
+      let hit = null;
+      for (let i = 0; i < 4 && !hit; i++) {
+        const R = await read(await shot(), FZ.setList); hit = findIn(R, set, 0.8);
+        if (hit) await tap(...mid(hit.box), 'set ' + set); else await swipe(FZ.setScroll[0][0], FZ.setScroll[0][1], FZ.setScroll[1][0], FZ.setScroll[1][1], 500);
+      }
+      sel = await read(await shot(), FZ.selBox, {psm: '7'});
+      if (!hit || !/1/.test(sel.text)) { await tap(...FZ.setX, 'set X'); throw new Unsure('set'); }
+      await tap(...FZ.setOk, 'set OK');
+      const f = await waitFor(['Legendary'], FZ.dlg, 4000, 0.8);
+      if (f) await tap(...mid(f.hit.box), 'Legendary');
+      await tap(...FZ.ok, 'filter OK');
+      log('filter set ' + set);
+    } catch (e) {
+      if (e instanceof Stop) throw e;
+      log('filter skipped: ' + (e && e.message));
+      const still = await waitFor(['Filter Rules', 'Filter Potential'], FZ.dlg, 1500, 0.75);
+      if (still) await tap(...FZ.x, 'filter X');
+    }
+  }
+
   const SCREENS = {
     async takeOff(st) {
       await toPotential(st.who);
@@ -481,6 +516,7 @@
       }
       // inventory with this slot's tab: tap the tiles one by one, read the window, equip the one that matches
       if ((await activeTab()) !== ROMAN.indexOf(st.slot)) await tap(...PZ.tabs[ROMAN.indexOf(st.slot)], 'tab ' + st.slot);
+      await setFilter(st.piece.set);
       const [lx0, ly0, lx1, ly1] = PZ.list, seen = new Set();
       for (let page = 0; page < 30; page++) {
         let fresh = 0;
