@@ -3646,6 +3646,14 @@ body.ps-open .mainc { padding-bottom: calc(var(--psH, 220px) + 16px); }
 .pscard .psc-nm { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 26px; display: grid; place-items: center; padding: 0 4px; background: #fff; color: #23242a; font: 800 12px/1.1 var(--f-display); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pscard .psc-in { position: absolute; left: 0; right: 0; top: 42%; z-index: 3; padding: 3px 0; background: rgba(20, 18, 24, .8); font: 700 12px var(--f-display); text-align: center; }
 .pscard.dup { cursor: default; filter: grayscale(.7) brightness(.75); }
+/* "Mein Account" from the game (16.12.2026): the switch "Nur meine" and the mark on cards the account does not have */
+.ps-own { min-height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .22); background: #2d2c33; color: #fff; font: 600 14.5px var(--f-display); white-space: nowrap; }
+.ps-own:hover { background: #3a3942; }
+.ps-own.on { background: var(--accent); border-color: var(--accent); color: #05302f; }
+.pscard.noown:not(.dup) { filter: saturate(.45) brightness(.8); }
+.pscard .psc-no { position: absolute; left: 0; right: 0; top: 42%; z-index: 3; padding: 3px 0; background: rgba(20, 18, 24, .8); font: 700 11px var(--f-display); text-align: center; }
+.pcw.noown > .pcard:not(:disabled) { filter: saturate(.45) brightness(.8); }
+.pcw > .pc-no { position: absolute; left: 0; right: 0; top: 46%; z-index: 3; padding: 2px 0; background: rgba(20, 18, 24, .8); color: #fff; font: 700 11px var(--f-display); text-align: center; pointer-events: none; }
 .pscard:not(.dup):hover { transform: translateY(-3px); }
 .pscard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pscard.drag-src { opacity: .45; }
@@ -3656,6 +3664,7 @@ body.ps-open .mainc { padding-bottom: calc(var(--psH, 220px) + 16px); }
   .ps-tools { width: 100%; }
   .ps-q { flex: 1 1 0; width: 0; min-width: 70px; }
   .ps-close { padding: 0 12px; }
+  .ps-own { padding: 0 8px; font-size: 13px; }
   .ps-sort { min-width: 0; }
   .pscard { width: 92px; height: 122px; }
   .pscard .psc-nm { font-size: 10.5px; }
@@ -13467,7 +13476,9 @@ const D = {
   'Speichere die Einstellungen dieses Charakters (Level, Skills, Memory und Potentials) unter einem Namen und lade sie später mit einem Tipp. Presets gehören zum Profil.': ['Save this character’s settings (level, skills, memory and potentials) under a name and load them later with one tap. Presets belong to the profile.', 'Enregistre les réglages de ce personnage (niveau, skills, memory et potentiels) sous un nom et recharge-les plus tard d’un seul geste. Les presets appartiennent au profil.', 'Guarda los ajustes de este personaje (nivel, skills, memory y potenciales) con un nombre y cárgalos después con un toque. Los presets pertenecen al perfil.'],
   'Preset gespeichert': ['Preset saved', 'Preset enregistré', 'Preset guardado'], 'Preset überschrieben': ['Preset overwritten', 'Preset écrasé', 'Preset sobrescrito'], 'Preset geladen': ['Preset loaded', 'Preset chargé', 'Preset cargado'], 'Preset gelöscht': ['Preset deleted', 'Preset supprimé', 'Preset borrado'],
   'Suche: Korai, Jazz, Receive …': ['Search: Korai, Jazz, Receive …', 'Recherche : Korai, Jazz, Receive …', 'Buscar: Korai, Jazz, Receive …'], 'Tag entfernen': ['Remove tag', 'Retirer le tag', 'Quitar etiqueta'], 'Spieler suchen': ['Search players', 'Chercher des joueurs', 'Buscar jugadores'],
-  'SR, R und N zeigen': ['Show SR, R and N', 'Afficher SR, R et N', 'Mostrar SR, R y N'], 'Nur Global': ['Global only', 'Global uniquement', 'Solo Global'],
+  'SR, R und N zeigen': ['Show SR, R and N', 'Afficher SR, R et N', 'Mostrar SR, R y N'], 'Nur Global': ['Global only', 'Global uniquement', 'Solo Global'], 'nicht im Besitz': ['not owned', 'non possédé', 'no la tienes'],
+  'Nur die Charaktere deines Accounts zeigen. Aus: alle Karten, fremde sind markiert': ['Show only the characters of your account. Off: all cards, the ones you do not own are marked', 'Afficher uniquement les personnages de ton compte. Désactivé : toutes les cartes, celles que tu n’as pas sont marquées', 'Mostrar solo los personajes de tu cuenta. Desactivado: todas las cartas, las que no tienes están marcadas'],
+  'Dein Account hat hier keine Karte. „Nur meine“ ausschalten zeigt alle.': ['Your account has no card here. Turn off “Mine only” to see all.', 'Ton compte n’a aucune carte ici. Désactive « Les miennes » pour tout voir.', 'Tu cuenta no tiene ninguna carta aquí. Desactiva «Solo las mías» para ver todas.'],
   'Position': ['Position', 'Poste', 'Posición'], 'Passend': ['Matching', 'Adaptés', 'Adecuados'], 'Alle': ['All', 'Tous', 'Todos'], 'Seltenheit': ['Rarity', 'Rareté', 'Rareza'],
   'voll umgesetzt': ['fully simulated', 'entièrement simulé', 'simulado por completo'], 'alle Skills simuliert ·': ['all skills simulated ·', 'toutes les compétences simulées ·', 'todas las habilidades simuladas ·'],
   'vereinfacht': ['simplified', 'simplifié', 'simplificado'], 'nur aktive Skills und einfache Werte ·': ['only active skills and simple values ·', 'seulement les compétences actives et des valeurs simples ·', 'solo habilidades activas y valores simples ·'],
@@ -16568,6 +16579,35 @@ function renderModal() {
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || document.getElementById('play')) return; if (gwOpen) { e.preventDefault(); closeGW(); return; } if (subsOpen) { e.preventDefault(); subsMenu(false); return; } if (qsOpen) { e.preventDefault(); if (apick) { const k = apick; apick = null; renderQs(false, `[data-ap="${k}"]`); } else closeQs(); return; } if (planOpen) { e.preventDefault(); if (subPick) { const f = subPick; subPick = null; renderPlanWin(false, `[data-sbp="${f.i}"][data-f="${f.f}"]`); } else if (apick) { const k = apick; apick = null; renderPlanWin(false, `[data-ap="${k}"]`); } else closePlan(); } else if (coachOpen) { e.preventDefault(); closeCoach(); } else if (S.modal && S.memPick) { e.preventDefault(); memScreen(false); } else if (S.modal) { e.preventDefault(); closeModal(); } });
 const selLabel = () => S.sel.kind === 'roster' ? 'Kader' : S.sel.kind === 'slot' ? `Position ${S.sel.idx} (${SLOT_ROLE[S.sel.idx]})` : S.sel.kind === 'libero' ? 'Libero' : `Bankplatz ${S.sel.idx + 1}`;
 // picker: filter chips and player cards
+// ---------------------------------------------------------------- "Mein Account" from the game: only the account's cards (16.12.2026)
+// Seen in a player's stream: the profile held his account read from the game (118 characters), but the player selection still
+// offered every card of the version, the ones he does not have with a new card's defaults. Now the player lists of "Mein
+// Account" offer only the account's cards once it came from the game (HFH Client, app or scan file). The switch "Nur meine"
+// shows all again; cards the account does not have are then marked "nicht im Besitz". Test lab and "Beste Teams" stay free.
+// own.game = time of the last import with players (accountImport), own.gameRar = the rarities that import covered (a scan of
+// "only SP, UR and SSR" says nothing about the others, so they stay on offer). Imports before this change left no mark: for
+// them the result note of cc/kontotake.js ("hfh:konto:last") stands in once, if its player count fits the marked cards.
+// own.only = the switch, per account (not set: on for an account from the game, off for marks made by hand).
+function ownFromGame() {
+  const o = S.profiles.mine && S.profiles.mine.own; if (!o || !Array.isArray(o.chars) || !o.chars.length) return false;
+  if (o.game == null) {
+    o.game = 0;
+    try { const l = JSON.parse(localStorage.getItem('hfh:konto:last') || 'null'), n = l && l.info ? +l.info.players : 0;
+      if (n > 0 && o.chars.length >= n * .8 && o.chars.length <= n * 1.25) o.game = +l.t || 1; } catch (e) {}
+  }
+  return !!o.game;
+}
+const pickOwnCan = () => { if (S.prof !== 'mine') return false; const o = S.profiles.mine.own; return !!(o && Array.isArray(o.chars) && o.chars.length); };
+const pickOwnOn = () => { if (!pickOwnCan()) return false; const o = S.profiles.mine.own; return typeof o.only === 'boolean' ? o.only : ownFromGame(); };
+// does the account have this card: its cards, whoever stands in the open team, and rarities the import did not cover
+function pickOwnHas() {
+  const o = S.profiles.mine.own, ids = new Set(o.chars.map(Number)), rar = o.game && Array.isArray(o.gameRar) ? new Set(o.gameRar) : null;
+  allMembers().forEach(p => ids.add(p.id));
+  return c => ids.has(c.id) || !!(rar && !rar.has(c.rarity));
+}
+function pickOwnToggle() { const o = S.profiles.mine.own; o.only = !pickOwnOn(); save(); }
+// the cards to mark "nicht im Besitz": only with all cards shown, and only when the account came from the game
+const pickOwnMark = () => { if (!pickOwnCan() || pickOwnOn() || !ownFromGame()) return null; const has = pickOwnHas(); return c => !has(c); };
 let pickQ = '', pickPos = 'auto', pickGlobal = false, pickLow = true;
 const pickRar = new Set(), pickSpec = new Set(), pickSchool = new Set(), pickTags = new Set();
 const pickSt = {get q() { return pickQ; }, set q(v) { pickQ = v; }, tags: pickTags};
@@ -16576,11 +16616,11 @@ const POS_CHIPS = [['auto', 'Passend'], ['Li', 'Libero'], ['MB', 'Middle Blocker
 const RAR_CHIPS = ['SP', 'UR', 'SSR', 'SR', 'R', 'N'];
 const SPEC_CHIPS = [['Block', 'Block'], ['Power', 'Power Attack'], ['Quick', 'Quick Attack'], ['Receive', 'Receive'], ['Serve', 'Serve'], ['Set', 'Set']];
 const SCHOOLS = ['Karasuno', 'Aoba Johsai', 'Nekoma', 'Date Kogyo', 'Shiratorizawa', 'Fukurodani', 'Johzenji', 'Inarizaki', 'Kamomedai', 'Itachiyama', 'Tokonami', 'Ogiminami', 'Yukigaoka', 'Kitagawa Daiichi', 'Wakutani Minami'];
-const chipOn = (g, v) => g === 'pos' ? pickPos === v : g === 'glob' ? pickGlobal : g === 'low' ? pickLow : (g === 'rar' ? pickRar : g === 'spec' ? pickSpec : pickSchool).has(v);
+const chipOn = (g, v) => g === 'pos' ? pickPos === v : g === 'glob' ? pickGlobal : g === 'low' ? pickLow : g === 'own' ? pickOwnOn() : (g === 'rar' ? pickRar : g === 'spec' ? pickSpec : pickSchool).has(v);
 const chip = (g, v, label) => { const on = chipOn(g, v); return `<button type="button" class="chip ${on ? 'on' : ''}" data-g="${g}" data-v="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`; };
 function pickerHtml(mode) {
   return `<div class="picker ${mode}">
-    <div class="pk-top">${tqWrap(`<input class="pk-q" type="search" placeholder="Suche: Korai, Jazz, Receive …" value="${esc(pickQ)}" aria-label="Spieler suchen" autocomplete="off">`)}${chip('low', '1', 'SR, R und N zeigen')}${chip('glob', '1', 'Nur Global')}</div>
+    <div class="pk-top">${tqWrap(`<input class="pk-q" type="search" placeholder="Suche: Korai, Jazz, Receive …" value="${esc(pickQ)}" aria-label="Spieler suchen" autocomplete="off">`)}${chip('low', '1', 'SR, R und N zeigen')}${chip('glob', '1', 'Nur Global')}${pickOwnCan() ? chip('own', '1', 'Nur meine') : ''}</div>
     <div class="tchips" hidden></div>
     <div class="fgroup"><p>Position</p><div class="chips">${POS_CHIPS.map(([v, l]) => chip('pos', v, l)).join('')}</div></div>
     <div class="fgroup"><p>Seltenheit</p><div class="chips">${RAR_CHIPS.map(v => chip('rar', v, v)).join('')}</div></div>
@@ -16753,8 +16793,10 @@ function bindPicker(root, mode) {
     const liMove = S.sel.kind === 'slot', othersLi = liMove ? allMembers().filter(p => p !== S.team.libero) : others;
     const taken = new Set(others.map(p => baseName(ch(p.id).name))), ownIds = new Set(others.map(p => p.id));
     const takenLi = new Set(othersLi.map(p => baseName(ch(p.id).name))), ownLi = new Set(othersLi.map(p => p.id));
+    const mine = pickOwnOn() ? pickOwnHas() : null, noOwn = pickOwnMark();
     const keep = (c, posOk) => {
       if (!posOk(c)) return false;
+      if (mine && !mine(c)) return false;
       if (!pickLow && ['SR', 'R', 'N'].includes(c.rarity)) return false;
       if (pickRar.size && !pickRar.has(c.rarity)) return false;
       if (pickSpec.size && !c.specialty.some(s => pickSpec.has(s))) return false;
@@ -16771,7 +16813,9 @@ function bindPicker(root, mode) {
       const n = vChars().filter(c => keep(c, x => x.pos !== 'Li')).length;
       if (n) more = `<p class="hint pk-more">${n === 1 ? '1 weiterer Spieler passt, er spielt aber nicht als Libero.' : `${n} weitere Spieler passen, sie spielen aber nicht als Libero.`}</p>`;
     }
-    grid.innerHTML = more + (items.map(c => { const li = liMove && c.pos === 'Li'; return pcardFav(c, (li ? takenLi : taken).has(baseName(c.name)), (li ? ownLi : ownIds).has(c.id)); }).join('') || '<p class="muted" style="padding:10px">Keine Treffer.</p>');
+    grid.innerHTML = more + (items.map(c => { const li = liMove && c.pos === 'Li', dup = (li ? takenLi : taken).has(baseName(c.name)), h = pcardFav(c, dup, (li ? ownLi : ownIds).has(c.id));
+      return noOwn && !dup && noOwn(c) ? h.replace('<div class="pcw">', '<div class="pcw noown">').replace(/<\/div>$/, '<span class="pc-no">nicht im Besitz</span></div>') : h; }).join('')
+      || `<p class="muted" style="padding:10px">${mine ? 'Dein Account hat hier keine Karte. „Nur meine“ ausschalten zeigt alle.' : 'Keine Treffer.'}</p>`);
     bindFav(grid, draw);
     // in the player bank the cards can also be dragged onto a spot on the court
     if (mode === 'bank') grid.querySelectorAll('.pcard:not(:disabled)').forEach(b => { b.addEventListener('pointerdown', dragDown); b.addEventListener('contextmenu', e => { if (drag) e.preventDefault(); }); });
@@ -16785,12 +16829,13 @@ function bindPicker(root, mode) {
     }));
   };
   // the cards before the search, for the numbers in the tag suggestions
-  const base = () => { const pos = pickPos === 'auto' ? 'all' : pickPos; return vChars().filter(c => (pos === 'all' || c.pos === pos) && (pickLow || !['SR', 'R', 'N'].includes(c.rarity)) && (!pickRar.size || pickRar.has(c.rarity)) && (!pickSpec.size || c.specialty.some(s => pickSpec.has(s))) && (!pickSchool.size || pickSchool.has(c.school)) && (!pickGlobal || HFH.isGlobal(c.id))); };
+  const base = () => { const pos = pickPos === 'auto' ? 'all' : pickPos, mine = pickOwnOn() ? pickOwnHas() : null; return vChars().filter(c => (!mine || mine(c)) && (pos === 'all' || c.pos === pos) && (pickLow || !['SR', 'R', 'N'].includes(c.rarity)) && (!pickRar.size || pickRar.has(c.rarity)) && (!pickSpec.size || c.specialty.some(s => pickSpec.has(s))) && (!pickSchool.size || pickSchool.has(c.school)) && (!pickGlobal || HFH.isGlobal(c.id))); };
   bindTagSearch(root.querySelector('.pk-q'), root.querySelector('.tchips'), pickSt, base, draw);
   root.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
     const g = b.dataset.g, v = b.dataset.v;
     if (g === 'pos') pickPos = v;
     else if (g === 'glob') pickGlobal = !pickGlobal;
+    else if (g === 'own') pickOwnToggle();
     else if (g === 'low') pickLow = !pickLow;
     else { const set = g === 'rar' ? pickRar : g === 'spec' ? pickSpec : pickSchool; if (set.has(v)) set.delete(v); else set.add(v); }
     root.querySelectorAll('.chip').forEach(x => { const on = chipOn(x.dataset.g, x.dataset.v); x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
@@ -19798,9 +19843,12 @@ function accountImport(o) {
     }
     rcSave(); rcRes = null;
     pr.own = Object.assign({chars: [], mems: {}}, pr.own || {});
-    const rs = scanned(o.players, x => (ch(+x.id) || {}).rarity);
+    // the login capture (HFH Client, app) holds every card of the account, so it covers every rarity
+    const rs = o.src === 'mitschnitt' ? new Set(RARS) : scanned(o.players, x => (ch(+x.id) || {}).rarity);
     const keep = (pr.own.chars || []).filter(id => { const c = ch(id); return c && !rs.has(c.rarity) && !own.has(id); });
     pr.own.chars = [...new Set([...keep, ...own])];
+    // from the game: the player lists of "Mein Account" now offer only these cards (ownFromGame, pickOwnOn)
+    if (own.size) { pr.own.game = Date.now(); pr.own.gameRar = RARS.filter(r => rs.has(r)); }
     if (keep.length) msg.push(`${keep.length} Spieler (${RARS.filter(r => !rs.has(r)).join(', ')}) unverändert`);
     for (const [k, v] of Object.entries(mems)) pr.own.mems[k] = Math.max(+pr.own.mems[k] || 0, v);
     msg.push(`${n} Spieler`);
@@ -23760,19 +23808,20 @@ function psClose() {
 }
 function psList() {
   const q = PS.q.trim().toLowerCase();
-  const items = vChars().filter(c => (PS.pos === 'all' || c.pos === PS.pos) && (!PS.rar.size || PS.rar.has(c.rarity)) && (!PS.glob || HFH.isGlobal(c.id)) && matchQ(c, q, new Set()));
+  const mine = pickOwnOn() ? pickOwnHas() : null;
+  const items = vChars().filter(c => (!mine || mine(c)) && (PS.pos === 'all' || c.pos === PS.pos) && (!PS.rar.size || PS.rar.has(c.rarity)) && (!PS.glob || HFH.isGlobal(c.id)) && matchQ(c, q, new Set()));
   const lv = c => +((S.roster[c.id] || {}).lv) || 80;
   const key = PS.sort === 'level' ? c => lv(c) : PS.sort === 'rarity' ? c => -RAR_ORDER[c.rarity] : c => psRate(c);
   return items.map(c => ({c, k: key(c), r: psRate(c)})).sort((a, b) => PS.dir * (a.k - b.k) || b.r - a.r || a.c.id - b.c.id);
 }
-function psCardHtml(c, rt, dup) {
+function psCardHtml(c, rt, dup, no) {
   const lv = +((S.roster[c.id] || {}).lv) || 80;
-  return `<button type="button" class="pscard r-${c.rarity.toLowerCase()}${dup ? ' dup' : ''}" data-id="${c.id}" style="--rc:${ROLE_COL[c.pos]};--sc:${SCHOOL_COL[c.school] || '#777'}" ${dup ? 'aria-disabled="true"' : ''} aria-label="${esc(c.name)}, Lv ${lv}, Rating ${fmt(rt)}${dup ? ', im Team' : ''}">
+  return `<button type="button" class="pscard r-${c.rarity.toLowerCase()}${dup ? ' dup' : ''}${no ? ' noown' : ''}" data-id="${c.id}" style="--rc:${ROLE_COL[c.pos]};--sc:${SCHOOL_COL[c.school] || '#777'}" ${dup ? 'aria-disabled="true"' : ''} aria-label="${esc(c.name)}, Lv ${lv}, Rating ${fmt(rt)}${dup ? ', im Team' : ''}">
     <span class="art psc-art">${HFH.ART.pic(c)}</span>
     <span class="psc-lv">${lv}</span><span class="psc-rt"><i aria-hidden="true"></i>${fmt(rt)}</span>
     <span class="psc-pos">${posIcon(c.pos)}</span>
     <span class="psc-nm">${esc(baseName(c.name))}</span>
-    ${dup ? '<span class="psc-in">im Team</span>' : ''}
+    ${dup ? '<span class="psc-in">im Team</span>' : no ? '<span class="psc-no">nicht im Besitz</span>' : ''}
   </button>`;
 }
 function psMenuHtml() {
@@ -23790,9 +23839,11 @@ function psRender() {
   const taken = new Set(allMembers().map(p => baseName(ch(p.id).name)));
   const list = psList(), sortL = (PS_SORT.find(x => x[0] === PS.sort) || PS_SORT[0])[1];
   const nf = PS.rar.size + (PS.glob ? 1 : 0);
+  const ownOn = pickOwnOn(), noOwn = pickOwnMark();
   el.innerHTML = `<div class="ps-head">
       <div class="ps-tabs" role="tablist" aria-label="Position">${PS_TABS.map(([v, l]) => `<button type="button" role="tab" class="ps-tab ${PS.pos === v ? 'on' : ''}" data-pos="${v}" aria-selected="${PS.pos === v}" title="${l}">${v === 'all' ? '<i class="ps-all" aria-hidden="true"></i>' : posIcon(v)}<span>${l}</span></button>`).join('')}</div>
       <div class="ps-tools">
+        ${pickOwnCan() ? `<button type="button" class="ps-own ${ownOn ? 'on' : ''}" id="psOwn" aria-pressed="${ownOn}" title="Nur die Charaktere deines Accounts zeigen. Aus: alle Karten, fremde sind markiert">Nur meine</button>` : ''}
         <input class="ps-q" type="search" placeholder="Suche" value="${esc(PS.q)}" aria-label="Spieler suchen" autocomplete="off">
         <div class="ps-sw">
           <button type="button" class="ps-sort" id="psSort" aria-expanded="${PS.menu}" aria-haspopup="dialog"><i class="ps-mic ${PS.sort}" aria-hidden="true">${PS.sort === 'level' ? 'LV' : ''}</i><span>${sortL}</span>${nf ? `<b class="ps-nf">${nf}</b>` : ''}</button>
@@ -23802,7 +23853,7 @@ function psRender() {
         <button type="button" class="ps-close" id="psClose">Schließen</button>
       </div>
     </div>
-    <div class="ps-row" role="list">${list.length ? list.map(x => psCardHtml(x.c, x.r, taken.has(baseName(x.c.name)))).join('') : '<p class="ps-none">Keine Spieler für diesen Filter.</p>'}</div>`;
+    <div class="ps-row" role="list">${list.length ? list.map(x => psCardHtml(x.c, x.r, taken.has(baseName(x.c.name)), !!(noOwn && noOwn(x.c)))).join('') : `<p class="ps-none">${ownOn ? 'Dein Account hat hier keine Karte. „Nur meine“ ausschalten zeigt alle.' : 'Keine Spieler für diesen Filter.'}</p>`}</div>`;
   document.body.classList.add('ps-open');
   document.body.style.setProperty('--psH', el.offsetHeight + 'px');
   fitCourt();
@@ -23820,6 +23871,7 @@ function psRender() {
   el.querySelector('#psSort').addEventListener('click', () => { PS.menu = !PS.menu; psRender(); const f = $(PS.menu ? '#psel .ps-mi.on' : '#psSort'); if (f) f.focus(); });
   el.querySelector('#psDir').addEventListener('click', () => { PS.dir = -PS.dir; psRender(); $('#psDir').focus(); });
   el.querySelector('#psClose').addEventListener('click', psClose);
+  const po = el.querySelector('#psOwn'); if (po) po.addEventListener('click', () => { pickOwnToggle(); psRender(); const f = $('#psOwn'); if (f) f.focus(); });
   el.querySelectorAll('.ps-mi').forEach(b => b.addEventListener('click', () => { PS.sort = b.dataset.sort; PS.menu = false; psRender(); $('#psSort').focus(); }));
   el.querySelectorAll('.ps-chip').forEach(b => b.addEventListener('click', () => { const r = b.dataset.rar; if (PS.rar.has(r)) PS.rar.delete(r); else PS.rar.add(r); psRender(); const f = $(`#psel .ps-chip[data-rar="${r}"]`); if (f) f.focus(); }));
   const g = el.querySelector('#psGlob'); if (g) g.addEventListener('change', () => { PS.glob = g.checked; psRender(); const f = $('#psGlob'); if (f) f.focus(); });
