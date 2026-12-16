@@ -320,11 +320,28 @@
     }
     throw new Unsure(T(`Spieler ${who.name} nicht gefunden.`, `Player ${who.name} not found.`));
   }
+  // On "Player Potential" the arrows at the bottom go to the previous / next player of the list (the grid names are a running text
+  // and cannot be read reliably, see the live test 16.12.). Like Emre's potbot.py: step through until the name on the left fits.
+  const ARROW = {prev: G('c', 140, 940), next: G('c', 1860, 940)};
+  async function nameNow() { const img = await shot(); const a = await read(img, PZ.leftTight, {psm: '7', scale: 2}), b = await read(img, PZ.leftName, {psm: '7', scale: 1.5}); return a.text + ' ' + b.text; }
   async function toPotential(who) {
-    await pickPlayer(who);
-    await tap(...PZ.potBtn, 'Potential');
-    if (!(await waitFor(['Player Potential'], PZ.title, 8000, 0.75))) throw new Unsure(T('„Player Potential“ ging nicht auf.', '"Player Potential" did not open.'));
-    if (!(await leftNameIs(who))) throw new Unsure(T('Falscher Spieler auf „Player Potential“.', 'Wrong player on "Player Potential".'));
+    const here = await title();
+    if (!/player\s*potential/i.test(here.R.text)) { await toManage(); await tap(...PZ.potBtn, 'Potential'); }
+    if (!(await waitFor(['Player Potential'], PZ.title, 10000, 0.75))) throw new Unsure(T('„Player Potential“ ging nicht auf.', '"Player Potential" did not open.'));
+    let first = null;
+    for (let i = 0; i < 260; i++) {
+      checkStop();
+      const now = await nameNow(), bn = clean(baseName(who.name));
+      // quick look first (two readings); only a likely hit gets the careful check of base name + variant
+      if (common(now, bn) >= Math.min(6, bn.length - 1) && await leftNameIs(who)) { log(`player ${who.name} after ${i} steps`); return; }
+      const key = clean(now);
+      if (first == null) first = key; else if (i > 3 && like(key, first) >= 0.9) break;   // once round the whole list
+      if (i % 10 === 0) status(T(`Suche ${who.short} … (${i})`, `Looking for ${who.short} … (${i})`));
+      await tap(...ARROW.next, 'next player');
+      // wait until the name changed (slow pages)
+      for (let w = 0; w < 6 && like(clean(await nameNow()), key) >= 0.95; w++) await sleep(500);
+    }
+    throw new Unsure(T(`Spieler ${who.name} nicht gefunden.`, `Player ${who.name} not found.`));
   }
   // the piece window: name (set + roman slot), +level, "Main Stats" (1 line), "Sub Stats" (4 lines), "Set Effect". The window sits right
   // (Player Potential) or left (Inventory): find "Main Stats" in a wide read, then read a tight box around it.
