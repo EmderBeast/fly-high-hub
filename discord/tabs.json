@@ -8,6 +8,8 @@
    "dde": "Club-Contest-Team aufstellen, simulieren und die besten Teams sehen.",
    "area": "teams",
    "vid": "tab-cc-lineup-2026-12-16",
+   "d": 75,
+   "b": 15312778,
    "img": "wiki/vid/tab-cc-lineup-2026-12-16.jpg"
   },
   "peak/meta": {
@@ -16,8 +18,10 @@
    "den": "The strongest teams in the Peak PvP mode, Global and Japan.",
    "dde": "Die stärksten Teams im PvP-Modus Peak, für Global und Japan.",
    "area": "teams",
-   "vid": null,
-   "img": "wiki/img/vidx/tab-peak_meta.webp"
+   "vid": "tab-peak-meta-2026-12-16",
+   "d": 54,
+   "b": 11519515,
+   "img": "wiki/vid/tab-peak-meta-2026-12-16.jpg"
   },
   "wiki/team-builder": {
    "en": "Team Builder",
@@ -25,8 +29,10 @@
    "den": "Build a team like in the game, with bonds and a share code.",
    "dde": "Team wie im Spiel zusammenstellen, mit Bonds und Teilen-Code.",
    "area": "teams",
-   "vid": null,
-   "img": "wiki/img/vidx/tab-wiki_team-builder.webp"
+   "vid": "tab-wiki-team-builder-2026-12-16",
+   "d": 60,
+   "b": 11212242,
+   "img": "wiki/vid/tab-wiki-team-builder-2026-12-16.jpg"
   },
   "me/for-you": {
    "en": "For you",
@@ -34,8 +40,10 @@
    "den": "Your best CC and Peak team from your cards, and the one card that helps you most.",
    "dde": "Dein bestes CC- und Peak-Team aus deinen Karten und die eine Karte, die dir am meisten bringt.",
    "area": "teams",
-   "vid": null,
-   "img": "wiki/img/vidx/tab-me_for-you.webp"
+   "vid": "tab-me-for-you-2026-12-16",
+   "d": 51,
+   "b": 10684942,
+   "img": "wiki/vid/tab-me-for-you-2026-12-16.jpg"
   },
   "scan/team": {
    "en": "Team scanner",
@@ -43,8 +51,10 @@
    "den": "Upload a lineup screenshot: the cards are recognised and checked in the CC simulator. Everything stays in your browser.",
    "dde": "Screenshot deiner Aufstellung hochladen: Karten werden erkannt und im CC-Simulator geprüft. Alles bleibt in deinem Browser.",
    "area": "teams",
-   "vid": null,
-   "img": "wiki/img/vidx/tab-scan_team.webp"
+   "vid": "tab-scan-team-2026-12-16",
+   "d": 55,
+   "b": 10694947,
+   "img": "wiki/vid/tab-scan-team-2026-12-16.jpg"
   },
   "peak/lineup": {
    "en": "Peak simulator",
@@ -52,8 +62,10 @@
    "den": "Play your own Peak team against the strongest opponents.",
    "dde": "Eigenes Peak-Team gegen die stärksten Gegner spielen lassen.",
    "area": "teams",
-   "vid": null,
-   "img": "wiki/img/vidx/tab-peak_lineup.webp"
+   "vid": "tab-peak-lineup-2026-12-16",
+   "d": 52,
+   "b": 11382587,
+   "img": "wiki/vid/tab-peak-lineup-2026-12-16.jpg"
   },
   "wiki/cc-videos": {
    "en": "CC videos",
@@ -61,8 +73,10 @@
    "den": "Club Contest explainer videos: best teams per boss with the math, lineup mistakes, upcoming SPs.",
    "dde": "Erklärvideos zum Club Contest: Bestteams je Boss mit Rechnung, Aufstellungsfehler, kommende SPs.",
    "area": "teams",
-   "vid": null,
-   "img": null
+   "vid": "tab-wiki-cc-videos-2026-12-16",
+   "d": 33,
+   "b": 6722544,
+   "img": "wiki/vid/tab-wiki-cc-videos-2026-12-16.jpg"
   },
   "wiki/peak-videos": {
    "en": "Peak videos",
@@ -70,8 +84,10 @@
    "den": "Peak Challenge explainer videos: guide, best teams, tier list, upcoming SPs.",
    "dde": "Erklärvideos zu Peak Challenge: Guide, Bestteams, Tierliste, kommende SPs.",
    "area": "teams",
-   "vid": null,
-   "img": null
+   "vid": "tab-wiki-peak-videos-2026-12-16",
+   "d": 30,
+   "b": 6430762,
+   "img": "wiki/vid/tab-wiki-peak-videos-2026-12-16.jpg"
   },
   "cc/best-team": {
    "en": "Best team per player",
@@ -79,8 +95,10 @@
    "den": "The best CC team for each player.",
    "dde": "Für jeden Spieler das beste CC-Team mit ihm.",
    "area": "teams",
-   "vid": null,
-   "img": null
+   "vid": "tab-cc-best-team-2026-12-16",
+   "d": 42,
+   "b": 11100200,
+   "img": "wiki/vid/tab-cc-best-team-2026-12-16.jpg"
   },
   "peak/improve": {
    "en": "Improve Peak team",
@@ -88,8 +106,10 @@
    "den": "Which swap improves your Peak team the most.",
    "dde": "Welcher Tausch dein Peak-Team am meisten stärkt.",
    "area": "teams",
-   "vid": null,
-   "img": null
+   "vid": "tab-peak-improve-2026-12-16",
+   "d": 31,
+   "b": 5767236,
+   "img": "wiki/vid/tab-peak-improve-2026-12-16.jpg"
   },
   "wiki/tier-list": {
    "en": "Tier list",
@@ -98,7 +118,9 @@
    "dde": "Alle Spieler nach Stärke sortiert.",
    "area": "teams",
    "vid": null,
-   "img": null
+   "d": 0,
+   "b": 0,
+   "img": "wiki/img/vidx/tab-wiki_tier-list.webp"
   },
   "cc/tierlist": {
    "en": "CC tier list",
@@ -106,8 +128,10 @@
    "den": "Player ranking for Club Contest, from the simulator.",
    "dde": "Spieler-Rangliste für Club Contest, aus dem Simulator.",
    "area": "teams",
-   "vid": null,
-   "img": null
+   "vid": "tab-cc-tierlist-2026-12-16",
+   "d": 36,
+   "b": 7145578,
+   "img": "wiki/vid/tab-cc-tierlist-2026-12-16.jpg"
   },
   "peak/tierlist": {
    "en": "Peak tier list",
@@ -116,7 +140,9 @@
    "dde": "Spieler-Rangliste für Peak.",
    "area": "teams",
    "vid": null,
-   "img": null
+   "d": 0,
+   "b": 0,
+   "img": "wiki/img/vidx/tab-peak_tierlist.webp"
   },
   "scan/account": {
    "en": "My cards",
@@ -125,7 +151,9 @@
    "dde": "Deine Karten einmal speichern, Hub-weit nutzen (Konto-Import).",
    "area": "teams",
    "vid": null,
-   "img": null
+   "d": 0,
+   "b": 0,
+   "img": "wiki/img/vidx/tab-scan_account.webp"
   },
   "scan/pots": {
    "en": "My potentials",
@@ -134,7 +162,9 @@
    "dde": "Alle Potentials aus deinem Konto, jede Seltenheit, mit Haupt- und Nebenwerten, Rolls und Spieler.",
    "area": "teams",
    "vid": null,
-   "img": null
+   "d": 0,
+   "b": 0,
+   "img": "wiki/img/vidx/tab-scan_pots.webp"
   },
   "scan/app": {
    "en": "App: account from the game",
@@ -143,7 +173,9 @@
    "dde": "Android-App: liest beim Login dein Konto (Spieler, Potentials, Diamanten, SP-Tickets) und trägt es im Hub ein. Nur Global, nur lesend.",
    "area": "teams",
    "vid": null,
-   "img": null
+   "d": 0,
+   "b": 0,
+   "img": "wiki/img/vidx/tab-scan_app.webp"
   },
   "cc/inventory": {
    "en": "My account (CC)",
@@ -152,7 +184,9 @@
    "dde": "Eintragen, welche Spieler du hast – dann zeigt der Simulator deine besten Teams.",
    "area": "teams",
    "vid": null,
-   "img": null
+   "d": 0,
+   "b": 0,
+   "img": "wiki/img/vidx/tab-cc_inventory.webp"
   },
   "peak/inventory": {
    "en": "My account (Peak)",
@@ -161,7 +195,9 @@
    "dde": "Deine Spieler für die Peak-Simulation.",
    "area": "teams",
    "vid": null,
-   "img": null
+   "d": 0,
+   "b": 0,
+   "img": "wiki/img/vidx/tab-peak_inventory.webp"
   },
   "me/leaderboard": {
    "en": "Leaderboards",
@@ -170,7 +206,9 @@
    "dde": "CC-Score, Peak und Match-Guess-Trefferquote echter Spieler, direkt aus dem HFH Client.",
    "area": "teams",
    "vid": null,
-   "img": null
+   "d": 0,
+   "b": 0,
+   "img": "wiki/img/vidx/tab-me_leaderboard.webp"
   },
   "cc/ai-coach": {
    "en": "AI Coach (CC)",
@@ -179,7 +217,9 @@
    "dde": "Tipps zu deinem CC-Team.",
    "area": "teams",
    "vid": null,
-   "img": null
+   "d": 0,
+   "b": 0,
+   "img": "wiki/img/vidx/tab-cc_ai-coach.webp"
   },
   "peak/ai-coach": {
    "en": "AI Coach (Peak)",
@@ -188,7 +228,9 @@
    "dde": "Tipps zu deinem Peak-Team.",
    "area": "teams",
    "vid": null,
-   "img": null
+   "d": 0,
+   "b": 0,
+   "img": "wiki/img/vidx/tab-peak_ai-coach.webp"
   },
   "cc/save": {
    "en": "Save & load",
@@ -197,7 +239,9 @@
    "dde": "Teams und Konto sichern oder auf ein anderes Gerät holen.",
    "area": "teams",
    "vid": null,
-   "img": null
+   "d": 0,
+   "b": 0,
+   "img": "wiki/img/vidx/tab-cc_save.webp"
   },
   "wiki/players": {
    "en": "Players",
@@ -205,8 +249,10 @@
    "den": "All cards with skills, stats, potentials and videos.",
    "dde": "Alle Karten mit Skills, Werten, Potentialen und Videos.",
    "area": "cards",
-   "vid": null,
-   "img": "wiki/img/vidx/tab-wiki_players.webp"
+   "vid": "tab-wiki-players-2026-12-16",
+   "d": 45,
+   "b": 12800406,
+   "img": "wiki/vid/tab-wiki-players-2026-12-16.jpg"
   },
   "wiki/memories": {
    "en": "Memories",
@@ -214,8 +260,10 @@
    "den": "All memories and their effects.",
    "dde": "Alle Memories und ihre Effekte.",
    "area": "cards",
-   "vid": null,
-   "img": "wiki/img/vidx/tab-wiki_memories.webp"
+   "vid": "tab-wiki-memories-2026-12-16",
+   "d": 38,
+   "b": 8850063,
+   "img": "wiki/vid/tab-wiki-memories-2026-12-16.jpg"
   },
   "wiki/bonds": {
    "en": "Bonds",
@@ -224,7 +272,9 @@
    "dde": "Bonds und Sammlungen: wer mit wem zusammen stärker wird.",
    "area": "cards",
    "vid": null,
-   "img": null
+   "d": 0,
+   "b": 0,
+   "img": "wiki/img/vidx/tab-wiki_bonds.webp"
   },
   "wiki/coaches": {
    "en": "Coaches",
@@ -233,7 +283,9 @@
    "dde": "Alle Coaches und was sie bewirken.",
    "area": "cards",
    "vid": null,
-   "img": null
+   "d": 0,
+   "b": 0,
+   "img": "wiki/img/vidx/tab-wiki_coaches.webp"
   },
   "wiki/schools": {
    "en": "Schools",
@@ -242,7 +294,9 @@
    "dde": "Schulen mit ihren Spielern.",
    "area": "cards",
    "vid": null,
-   "img": null
+   "d": 0,
+   "b": 0,
+   "img": "wiki/img/vidx/tab-wiki_schools.webp"
   },
   "me/meta": {
    "en": "Meta report",
@@ -250,8 +304,10 @@
    "den": "Every Monday: what changed – tier lists, best teams, simulator, banners, codes, videos.",
    "dde": "Jeden Montag: was sich geändert hat – Tierlisten, Bestteams, Simulator, Banner, Codes, Videos.",
    "area": "events",
-   "vid": null,
-   "img": "wiki/img/vidx/tab-me_meta.webp"
+   "vid": "tab-me-meta-2026-12-16",
+   "d": 38,
+   "b": 8298067,
+   "img": "wiki/vid/tab-me-meta-2026-12-16.jpg"
   },
   "wiki/videos": {
    "en": "Videos",
@@ -259,8 +315,10 @@
    "den": "All explainer videos on cards, events, gacha and getting started.",
    "dde": "Alle Erklärvideos zu Karten, Events, Gacha und Einstieg.",
    "area": "events",
-   "vid": null,
-   "img": null
+   "vid": "tab-wiki-videos-2026-12-16",
+   "d": 27,
+   "b": 5847001,
+   "img": "wiki/vid/tab-wiki-videos-2026-12-16.jpg"
   },
   "wiki/events": {
    "en": "Events & videos",
@@ -268,8 +326,10 @@
    "den": "Current and upcoming events with rewards, plus explainer videos.",
    "dde": "Laufende und kommende Events mit Belohnungen, dazu Erklärvideos.",
    "area": "events",
-   "vid": null,
-   "img": "wiki/img/vidx/tab-wiki_events.webp"
+   "vid": "tab-wiki-events-2026-12-16",
+   "d": 47,
+   "b": 9682146,
+   "img": "wiki/vid/tab-wiki-events-2026-12-16.jpg"
   },
   "wiki/banners": {
    "en": "Banners",
@@ -277,8 +337,10 @@
    "den": "All banners, new or rerun, with dates.",
    "dde": "Alle Banner, neu oder Rerun, mit Terminen.",
    "area": "events",
-   "vid": null,
-   "img": "wiki/img/vidx/tab-wiki_banners.webp"
+   "vid": "tab-wiki-banners-2026-12-16",
+   "d": 39,
+   "b": 7499459,
+   "img": "wiki/vid/tab-wiki-banners-2026-12-16.jpg"
   },
   "wiki/release-plan": {
    "en": "Release plan",
@@ -286,8 +348,10 @@
    "den": "When do Japan cards come to Global?",
    "dde": "Wann kommen Japan-Karten nach Global?",
    "area": "events",
-   "vid": null,
-   "img": null
+   "vid": "tab-wiki-release-plan-2026-12-16",
+   "d": 46,
+   "b": 9302301,
+   "img": "wiki/vid/tab-wiki-release-plan-2026-12-16.jpg"
   },
   "me/jp-preview": {
    "en": "JP preview",
@@ -295,8 +359,10 @@
    "den": "JP cards before Global: strength, own best team and when they arrive.",
    "dde": "JP-Karten vor Global: Stärke, eigenes Bestteam und wann sie kommen.",
    "area": "events",
-   "vid": null,
-   "img": null
+   "vid": "tab-me-jp-preview-2026-12-16",
+   "d": 30,
+   "b": 5343642,
+   "img": "wiki/vid/tab-me-jp-preview-2026-12-16.jpg"
   },
   "wiki/codes": {
    "en": "Codes",
@@ -304,8 +370,10 @@
    "den": "Gift codes to redeem.",
    "dde": "Geschenk-Codes zum Einlösen.",
    "area": "events",
-   "vid": null,
-   "img": null
+   "vid": "tab-wiki-codes-2026-12-16",
+   "d": 37,
+   "b": 7190990,
+   "img": "wiki/vid/tab-wiki-codes-2026-12-16.jpg"
   },
   "wiki/club-contest": {
    "en": "Club Contest",
@@ -313,8 +381,10 @@
    "den": "Club Contest explained: schedule, bosses, rewards.",
    "dde": "Club Contest erklärt: Ablauf, Bosse, Belohnungen.",
    "area": "events",
-   "vid": null,
-   "img": null
+   "vid": "tab-wiki-club-contest-2026-12-16",
+   "d": 38,
+   "b": 8872254,
+   "img": "wiki/vid/tab-wiki-club-contest-2026-12-16.jpg"
   },
   "wiki/diamond-calculator": {
    "en": "Diamond calculator & pull planner",
@@ -322,8 +392,10 @@
    "den": "Will my diamonds last until the banner I want?",
    "dde": "Reichen meine Diamanten bis zum Wunsch-Banner?",
    "area": "tools",
-   "vid": null,
-   "img": "wiki/img/vidx/tab-wiki_diamond-calculator.webp"
+   "vid": "tab-wiki-diamond-calculator-2026-12-16",
+   "d": 68,
+   "b": 12808528,
+   "img": "wiki/vid/tab-wiki-diamond-calculator-2026-12-16.jpg"
   },
   "me/save": {
    "en": "What to save for?",
@@ -331,8 +403,10 @@
    "den": "What to get next – CC and Peak separately, with diamonds, pity and Resonance Swap.",
    "dde": "Was du als Nächstes holst – CC und Peak getrennt, mit Diamanten, Pity und Resonance Swap.",
    "area": "tools",
-   "vid": null,
-   "img": "wiki/img/vidx/tab-me_save.webp"
+   "vid": "tab-me-save-2026-12-16",
+   "d": 44,
+   "b": 7980559,
+   "img": "wiki/vid/tab-me-save-2026-12-16.jpg"
   },
   "me/banners": {
    "en": "Banner worth",
@@ -340,8 +414,10 @@
    "den": "Is the banner worth it for your account? +x% for your best team, plus diamonds and pity.",
    "dde": "Lohnt sich das Banner für dein Konto? +x % fürs beste Team, dazu Diamanten und Pity.",
    "area": "tools",
-   "vid": null,
-   "img": "wiki/img/vidx/tab-me_banners.webp"
+   "vid": "tab-me-banners-2026-12-16",
+   "d": 49,
+   "b": 8791488,
+   "img": "wiki/vid/tab-me-banners-2026-12-16.jpg"
   },
   "wiki/gacha-calculator": {
    "en": "Gacha calculator",
@@ -349,8 +425,10 @@
    "den": "Odds and pulls until the card you want.",
    "dde": "Chancen und Ziehungen bis zur Wunschkarte.",
    "area": "tools",
-   "vid": null,
-   "img": "wiki/img/vidx/tab-wiki_gacha-calculator.webp"
+   "vid": "tab-wiki-gacha-calculator-2026-12-16",
+   "d": 51,
+   "b": 9899852,
+   "img": "wiki/vid/tab-wiki-gacha-calculator-2026-12-16.jpg"
   },
   "cc/potential-calculator": {
    "en": "Potential calculator",
@@ -358,8 +436,10 @@
    "den": "What does each potential give?",
    "dde": "Was bringt welches Potential?",
    "area": "tools",
-   "vid": null,
-   "img": null
+   "vid": "tab-cc-potential-calculator-2026-12-16",
+   "d": 36,
+   "b": 6365552,
+   "img": "wiki/vid/tab-cc-potential-calculator-2026-12-16.jpg"
   },
   "pot/perfect": {
    "en": "Perfect potentials",
@@ -367,8 +447,10 @@
    "den": "For every card exactly what the potentials should be: sets, main stats, substats with numbers and target values.",
    "dde": "Für jede Karte genau, wie die Potentials sein sollen: Sets, Hauptwerte, Nebenwerte mit Zahlen und Zielwerte.",
    "area": "tools",
-   "vid": null,
-   "img": "wiki/img/vidx/tab-pot_perfect.webp"
+   "vid": "tab-pot-perfect-2026-12-16",
+   "d": 51,
+   "b": 10512626,
+   "img": "wiki/vid/tab-pot-perfect-2026-12-16.jpg"
   },
   "cc/potential-guide": {
    "en": "Potential guide",
@@ -376,8 +458,10 @@
    "den": "Recommended potentials per player.",
    "dde": "Empfohlene Potentiale je Spieler.",
    "area": "tools",
-   "vid": null,
-   "img": null
+   "vid": "tab-cc-potential-guide-2026-12-16",
+   "d": 27,
+   "b": 6851327,
+   "img": "wiki/vid/tab-cc-potential-guide-2026-12-16.jpg"
   },
   "peak/potentials": {
    "en": "Peak potentials",
@@ -385,8 +469,10 @@
    "den": "Potentials for Peak teams.",
    "dde": "Potentiale für Peak-Teams.",
    "area": "tools",
-   "vid": null,
-   "img": null
+   "vid": "tab-peak-potentials-2026-12-16",
+   "d": 36,
+   "b": 7847806,
+   "img": "wiki/vid/tab-peak-potentials-2026-12-16.jpg"
   },
   "wiki/exercising-questions": {
    "en": "Exercising: questions",
@@ -394,8 +480,10 @@
    "den": "All Exercising questions with answers.",
    "dde": "Alle Exercising-Fragen mit Antworten.",
    "area": "tools",
-   "vid": null,
-   "img": null
+   "vid": "tab-wiki-exercising-questions-2026-12-16",
+   "d": 29,
+   "b": 6034783,
+   "img": "wiki/vid/tab-wiki-exercising-questions-2026-12-16.jpg"
   },
   "wiki/exercising-bot": {
    "en": "Exercising: bot",
@@ -403,8 +491,10 @@
    "den": "Type a question, get the answer.",
    "dde": "Frage eintippen, Antwort bekommen.",
    "area": "tools",
-   "vid": null,
-   "img": null
+   "vid": "tab-wiki-exercising-bot-2026-12-16",
+   "d": 43,
+   "b": 11524702,
+   "img": "wiki/vid/tab-wiki-exercising-bot-2026-12-16.jpg"
   },
   "wiki/exercising-cards": {
    "en": "Exercising: cards",
@@ -412,8 +502,10 @@
    "den": "Exercising cards at a glance.",
    "dde": "Exercising-Karten im Überblick.",
    "area": "tools",
-   "vid": null,
-   "img": null
+   "vid": "tab-wiki-exercising-cards-2026-12-16",
+   "d": 25,
+   "b": 4695429,
+   "img": "wiki/vid/tab-wiki-exercising-cards-2026-12-16.jpg"
   },
   "wiki/formula": {
    "en": "Formulas",
@@ -421,8 +513,10 @@
    "den": "How the game calculates the stats.",
    "dde": "Wie die Werte im Spiel berechnet werden.",
    "area": "pro",
-   "vid": null,
-   "img": null
+   "vid": "tab-wiki-formula-2026-12-16",
+   "d": 44,
+   "b": 12841181,
+   "img": "wiki/vid/tab-wiki-formula-2026-12-16.jpg"
   },
   "wiki/sources": {
    "en": "Data sources",
@@ -430,8 +524,10 @@
    "den": "Where each mechanic comes from: capture, table or skill text.",
    "dde": "Woher jede Mechanik stammt: Mitschnitt, Tabelle oder Skilltext.",
    "area": "pro",
-   "vid": null,
-   "img": null
+   "vid": "tab-wiki-sources-2026-12-16",
+   "d": 35,
+   "b": 8790015,
+   "img": "wiki/vid/tab-wiki-sources-2026-12-16.jpg"
   },
   "wiki/substitutions": {
    "en": "Substitutions: what stays?",
@@ -439,8 +535,10 @@
    "den": "Which skill, resonance, bond and memory effects keep working after a sub-out.",
    "dde": "Welche Skill-, Resonanz-, Bond- und Memory-Effekte nach dem Auswechseln weiterwirken.",
    "area": "pro",
-   "vid": null,
-   "img": null
+   "vid": "tab-wiki-substitutions-2026-12-16",
+   "d": 32,
+   "b": 7234269,
+   "img": "wiki/vid/tab-wiki-substitutions-2026-12-16.jpg"
   },
   "wiki/sim-accuracy": {
    "en": "Sim vs. real game",
@@ -448,8 +546,10 @@
    "den": "How close the CC simulator is to real Garena matches: gap in %, matches, limits.",
    "dde": "Wie nah der CC-Simulator an echten Garena-Matches liegt: Abweichung in %, Matches, Grenzen.",
    "area": "pro",
-   "vid": null,
-   "img": null
+   "vid": "tab-wiki-sim-accuracy-2026-12-16",
+   "d": 39,
+   "b": 10104708,
+   "img": "wiki/vid/tab-wiki-sim-accuracy-2026-12-16.jpg"
   },
   "cc/rules": {
    "en": "CC simulator rules",
@@ -457,8 +557,10 @@
    "den": "Assumptions and settings of the CC simulator.",
    "dde": "Annahmen und Einstellungen des CC-Simulators.",
    "area": "pro",
-   "vid": null,
-   "img": null
+   "vid": "tab-cc-rules-2026-12-16",
+   "d": 28,
+   "b": 4510130,
+   "img": "wiki/vid/tab-cc-rules-2026-12-16.jpg"
   },
   "peak/rules": {
    "en": "Peak rules",
@@ -466,8 +568,10 @@
    "den": "Rules and assumptions of the Peak simulation.",
    "dde": "Regeln und Annahmen der Peak-Simulation.",
    "area": "pro",
-   "vid": null,
-   "img": null
+   "vid": "tab-peak-rules-2026-12-16",
+   "d": 36,
+   "b": 10132821,
+   "img": "wiki/vid/tab-peak-rules-2026-12-16.jpg"
   },
   "peak/hfh-bot": {
    "en": "HFH bot (Peak)",
@@ -475,8 +579,10 @@
    "den": "The Peak opponent bot and how it plays.",
    "dde": "Der Peak-Gegner-Bot und wie er spielt.",
    "area": "pro",
-   "vid": null,
-   "img": null
+   "vid": "tab-peak-hfh-bot-2026-12-16",
+   "d": 47,
+   "b": 11936904,
+   "img": "wiki/vid/tab-peak-hfh-bot-2026-12-16.jpg"
   },
   "cc/new": {
    "en": "What's new (CC)",
@@ -484,8 +590,10 @@
    "den": "Change log of the CC simulator.",
    "dde": "Änderungsliste des CC-Simulators.",
    "area": "pro",
-   "vid": null,
-   "img": null
+   "vid": "tab-cc-new-2026-12-16",
+   "d": 27,
+   "b": 6466279,
+   "img": "wiki/vid/tab-cc-new-2026-12-16.jpg"
   }
  }
 }

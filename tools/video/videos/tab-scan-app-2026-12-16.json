@@ -14,17 +14,17 @@
      "x": 110,
      "y": 200,
      "lines": [
-      "How it works:",
-      "App: account from the game"
+      "App: account from",
+      "the game"
      ],
-     "size": 84,
+     "size": 96,
      "at": 0.1
     },
     {
      "kind": "tag",
      "x": 116,
      "y": 500,
-     "text": "Teams · Fly High Hub",
+     "text": "How it works · Teams",
      "at": 0.3
     },
     {

@@ -15,9 +15,13 @@ const need = (say, cue) => { if (cue && !say.includes(cue)) { console.error(`cue
 const P = (src, x, y, w, extra = {}) => ({ kind: "photo", src, x, y, w, h: Math.round(w * 9 / 16), rot: -1.2, ...extra });
 const scenes = [];
 // 1) Titel: Tab-Name + Bereich + Screenshot
+// lange Namen umbrechen (max. 18 Zeichen je Zeile bei Größe 96), damit nichts hinter dem Screenshot verschwindet
+const wrap = (t, n) => t.split(" ").reduce((a, w) => { const l = a[a.length - 1]; if (l && (l + " " + w).length <= n) a[a.length - 1] = l + " " + w; else a.push(w); return a; }, []);
+const nameLines = tab.en.length <= 16 ? [tab.en] : wrap(tab.en, 18), bigSize = tab.en.length <= 16 ? 110 : 96;
 scenes.push({ say: tx.intro, els: [
-  { kind: "big", x: 110, y: 200, lines: ["How it works:", tab.en], size: tab.en.length > 16 ? 84 : 110, at: 0.1 },
-  { kind: "tag", x: 116, y: 500, text: `${AREA[tab.area]} · Fly High Hub`, at: 0.3 },
+  // kurze Namen: "How it works:" + Name (orange); lange: nur der Name (letzte Zeile orange), "How it works" steht dann im Etikett
+  { kind: "big", x: 110, y: 200, lines: nameLines.length > 1 ? nameLines : ["How it works:", tab.en], size: bigSize, at: 0.1 },
+  { kind: "tag", x: 116, y: 500, text: nameLines.length > 1 ? `How it works · ${AREA[tab.area]}` : `${AREA[tab.area]} · Fly High Hub`, at: 0.3 },
   P(shot(1), 980, 260, 820, { at: 0.5, rot: 2 })] });
 // 2) Bedienung Schritt für Schritt: Screenshot links mit Kamerafahrt, Aufkleber rechts
 tx.scenes.forEach((s, i) => {

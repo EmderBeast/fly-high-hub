@@ -2,7 +2,7 @@
 // Discord & Co. sehen den Teil nach "#" nicht: https://fly-high-hub.pages.dev/#cc/lineup zeigte nur die Startseiten-Vorschau.
 // Diese Seite liefert eigene Vorschau-Tags für genau diesen Tab (Titel, Kurztext, Screenshot) und, wenn es das Erklärvideo
 // des Tabs schon gibt, og:video (Discord spielt es direkt im Chat ab). Menschen werden sofort auf /#<app>/<seite> weitergeleitet.
-// Daten: discord/tabs.json (tools/video/tab/tabs-json.cjs), Video-Dateien: discord/videos.json (tools/discord/dcvid.cjs).
+// Daten: discord/tabs.json (tools/video/tab/tabs-json.cjs: Name, Text, Video-id, Länge d, Größe b, Bild).
 const refQuery = (req, url) => {
   let r = (url.searchParams.get("ref") || url.searchParams.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9._\-]/g, "").slice(0, 32);
   if (!r) { try { const h = new URL(req.headers.get("referer") || "").hostname; if (h && !/fly-high-hub/.test(h)) r = h.replace(/[^a-z0-9._\-]/g, "").slice(0, 32); } catch (e) {} }
@@ -17,8 +17,8 @@ export async function onRequest({ request, env, params }) {
   const hash = "#" + (tab || "") + (rest ? "/" + rest : ""), go = `${url.origin}/${refQuery(request, url)}${tab ? hash : ""}`;
   const tabs = (await json(env, url.origin, "/discord/tabs.json")) || {}, t = tabs.tabs && tabs.tabs[tab];
   if (!t) return Response.redirect(go, 302);
-  let v = null;
-  if (t.vid) { const vs = await json(env, url.origin, "/discord/videos.json"); v = vs && vs.videos && vs.videos[t.vid]; if (v && !v.full) v = null; }
+  // Tab-Videos sind klein genug (< 24 MiB) für Discords Vorschaufenster: direkt die Fassung mit Frauenstimme (Standard auf der Seite)
+  const v = t.vid ? { d: t.d || 0, full: { u: `wiki/vid/${t.vid}-f.mp4`, b: t.b || 0, w: 1920, h: 1080 } } : null;
   const title = `${t.en} – Fly High Hub`, img = `${url.origin}/${t.img || "img/share/wiki-home.jpg"}`;
   const mins = v && v.d ? ` · ${Math.floor(v.d / 60)}:${String(v.d % 60).padStart(2, "0")} min video` : "";
   const desc = `${t.den}${v ? " Tap play to see how this page works" + mins + "." : ""}`;
