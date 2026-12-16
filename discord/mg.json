@@ -1,5 +1,5 @@
 {
- "made": "2026-12-15T20:04:17.221Z",
+ "made": "2026-12-16T06:51:33.067Z",
  "posts": [
   {
    "key": "mg-res-2026-12-09",
@@ -262,6 +262,33 @@
      "url": "https://fly-high-hub.pages.dev/wiki/events/?ref=discord",
      "color": 2278750,
      "description": "**Inarizaki** won.\nHub prediction was Inarizaki 73 % → ✅ the favourite won.\n\nAll results: https://fly-high-hub.pages.dev/wiki/events/?ref=discord",
+     "footer": {
+      "text": "Fly High Hub · Match Guess Global round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-open-2026-12-16",
+   "date": "2026-12-16",
+   "embeds": [
+    {
+     "title": "🏐 Match Guess Global Wed 16 Dec: Karasuno vs Nekoma",
+     "url": "https://fly-high-hub.pages.dev/wiki/events/?ref=discord",
+     "color": 9133302,
+     "description": "**Hub prediction:** Nekoma wins **63 %** of the simulated matches (Karasuno 37 % · Nekoma 63 %).\n**Player support (in game):** Karasuno 62.71 % · Nekoma 37.29 %\n**Guess closes:** <t:1797451200:t> (<t:1797451200:R>)\n\n**Why:**\n• **Receive counters Quick:** Nekoma gets the specialty bonus in every rally (+20 % in the simulator).\n• Karasuno's buff triggers because it is countered, which softens the gap a bit.\n• **Card power:** Nekoma plays 1 UR card (Tetsuro Kuroo), Karasuno 1.\n• **Mood:** Karasuno 1 good / 2 bad, Nekoma 1 good / 0 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/wiki/events/?ref=discord",
+     "fields": [
+      {
+       "name": "Karasuno · Quick",
+       "value": "1. Tadashi Yamaguchi (SR)\n2. Tobio Kageyama (UR)\n3. Asahi Azumane (SSR)\n4. Kei Tsukishima (SSR) 😞\n5. Daichi Sawamura (SSR) 😄\n6. Ryunosuke Tanaka (SSR) 😞\nL. Yu Nishinoya (SSR)\n**Buff:** When your lineup specialty is countered by the opponent's, increases Basic Stats by 10%; at the start of your turn, increases Basic Stats by 2%, stacking up to 5 time(s)",
+       "inline": true
+      },
+      {
+       "name": "Nekoma · Receive",
+       "value": "1. Kenma Kozume (SSR)\n2. Taketora Yamamoto (SR)\n3. Tetsuro Kuroo (UR)\n4. Nobuyuki Kai (SR)\n5. Shohei Fukunaga (SR)\n6. Lev Haiba (SSR)\nL. Morisuke Yaku (SSR) 😄\n**Buff:** At the start of each turn, receive 3 stack(s) of \"Keep It Alive\"; when your side performs a perfect receive, receive an additional 5 stack(s) of \"Keep It Alive\"",
+       "inline": true
+      }
+     ],
      "footer": {
       "text": "Fly High Hub · Match Guess Global round 6"
      }
