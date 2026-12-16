@@ -1,0 +1,160 @@
+{
+ "id": "tab-me-jp-preview-2026-12-16",
+ "title": "JP preview: how it works",
+ "tab": "me/jp-preview",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is JP preview: every card that so far only exists in Japan, how strong it is, who plays next to it, and when it comes to Global.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "JP preview"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Events · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-me_jp-preview.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Sort by date or by strength. Each card shows its Japan date and the Global date: Planned if it is in the files, Estimated if not. The green number is what the card adds in its own best team in JP Club Contest.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Read a card"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-me_jp-preview.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Sort by date",
+       "x": 0.27,
+       "y": 0.33,
+       "s": 2.4
+      },
+      {
+       "cue": "Global date",
+       "x": 0.33,
+       "y": 0.46,
+       "s": 2.4
+      },
+      {
+       "cue": "The green number",
+       "x": 0.9,
+       "y": 0.43,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Sort",
+     "text": "date · strength",
+     "color": "k",
+     "cue": "Sort by date"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Planned",
+     "text": "date in the files",
+     "color": "g",
+     "cue": "Planned"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Estimated",
+     "text": "usual gap",
+     "color": "",
+     "cue": "Estimated"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Strength",
+     "text": "own best team, JP CC",
+     "color": "b",
+     "cue": "The green number"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open the Release plan. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/me/jp-preview",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Release plan",
+     "color": "g",
+     "cue": "Release plan"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

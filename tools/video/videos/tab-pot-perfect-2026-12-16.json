@@ -1,0 +1,234 @@
+{
+ "id": "tab-pot-perfect-2026-12-16",
+ "title": "Perfect potentials: how it works",
+ "tab": "pot/perfect",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Perfect potentials. For every card it shows exactly what its potentials should look like: which sets, which main stat on which slot, and which substats.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Perfect potentials"
+     ],
+     "size": 84,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Calculators · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-pot_perfect.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Search by name, version, school or set. Filter by position and by role, like power attacker or receiver, choose Global and JP, and pick your resonance level, because the best build can change with it.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Find your card"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-pot_perfect.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Search by name",
+       "x": 0.5,
+       "y": 0.3,
+       "s": 2
+      },
+      {
+       "cue": "by role",
+       "x": 0.45,
+       "y": 0.42,
+       "s": 1.9
+      },
+      {
+       "cue": "resonance level",
+       "x": 0.6,
+       "y": 0.48,
+       "s": 2.2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Search",
+     "text": "name · version · school · set",
+     "color": "",
+     "cue": "Search by name"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Filter",
+     "text": "position · role",
+     "color": "b",
+     "cue": "by role"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Resonance",
+     "text": "R4+ · R2–R3 · R0–R1",
+     "color": "p",
+     "cue": "resonance level"
+    }
+   ]
+  },
+  {
+   "say": "Each row shows the sets, for example four Assist Receive and two Forceful Guard, then the main stat for slots two, four and six, and the substats in order. Open a row for how many rolls you want, the numbers you should see under Stat Buff in the game, and a short why. How to read this page explains every part.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Read a build"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-pot_perfect.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "four Assist Receive",
+       "x": 0.55,
+       "y": 0.7,
+       "s": 2.2
+      },
+      {
+       "cue": "slots two, four and six",
+       "x": 0.55,
+       "y": 0.73,
+       "s": 2.2
+      },
+      {
+       "cue": "Open a row",
+       "x": 0.95,
+       "y": 0.73,
+       "s": 2.4
+      },
+      {
+       "cue": "How to read this page",
+       "x": 0.3,
+       "y": 0.23,
+       "s": 2.2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Sets",
+     "text": "e.g. 4× + 2×",
+     "color": "",
+     "cue": "four Assist Receive"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Main stats",
+     "text": "slots II · IV · VI",
+     "color": "b",
+     "cue": "slots two, four and six"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Target",
+     "text": "numbers under Stat Buff",
+     "color": "g",
+     "cue": "Stat Buff"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Why",
+     "text": "short reason",
+     "color": "k",
+     "cue": "short why"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, the Potential calculator shows what each potential gives. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/pot/perfect",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Potential calculator",
+     "color": "g",
+     "cue": "Potential calculator"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

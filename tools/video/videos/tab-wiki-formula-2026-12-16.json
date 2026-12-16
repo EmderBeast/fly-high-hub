@@ -1,0 +1,189 @@
+{
+ "id": "tab-wiki-formula-2026-12-16",
+ "title": "Formulas: how it works",
+ "tab": "wiki/formula",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Formula: how the game computes the value of every action, serve, receive, set, attack, block and save, rebuilt in the CC simulator and checked against server captures.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Formulas"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "For pros · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_formula.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Value equals base stat times skill percent, plus extra power, times crit, times one plus technique, times two times counter and specialty. Each colour stands for one part, and the cards below explain each one, like base stat and crit chance.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · The formula"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_formula.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Value equals",
+       "x": 0.55,
+       "y": 0.64,
+       "s": 1.8
+      },
+      {
+       "cue": "base stat",
+       "x": 0.32,
+       "y": 0.9,
+       "s": 2
+      },
+      {
+       "cue": "crit chance",
+       "x": 0.85,
+       "y": 0.9,
+       "s": 2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Formula",
+     "text": "value of every action",
+     "color": "",
+     "cue": "Value equals"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Colours",
+     "text": "one part each",
+     "color": "p",
+     "cue": "Each colour"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Cards",
+     "text": "each part explained",
+     "color": "b",
+     "cue": "base stat"
+    }
+   ]
+  },
+  {
+   "say": "Tick Show colours in the skill texts, and the same colours appear in the skill texts of players, memories, coaches and bonds, so you see at a glance where a skill works in the calculation.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Colours in skill texts"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_formula.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Show colours",
+       "x": 0.3,
+       "y": 0.41,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Switch",
+     "text": "colours in skill texts",
+     "color": "g",
+     "cue": "Show colours"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open Data sources. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/formula",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Data sources",
+     "color": "g",
+     "cue": "Data sources"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

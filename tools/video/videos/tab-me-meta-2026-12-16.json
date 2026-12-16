@@ -1,0 +1,181 @@
+{
+ "id": "tab-me-meta-2026-12-16",
+ "title": "Meta report: how it works",
+ "tab": "me/meta",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is the Meta report. Every Monday it sums up what changed during the week, so you don't have to check every page yourself. It is also posted on our Discord.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Meta report"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Events · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-me_meta.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "At the top you see the period and the simulator versions. The box gives the short version. Then come the details: changes in the CC tier list, new CC best teams for Global and Japan with how much the score moved, and the Peak tier list. Further down follow banners, codes and new videos.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Read the report"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-me_meta.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "the period",
+       "x": 0.3,
+       "y": 0.33,
+       "s": 2.4
+      },
+      {
+       "cue": "The box",
+       "x": 0.6,
+       "y": 0.4,
+       "s": 1.6
+      },
+      {
+       "cue": "CC tier list",
+       "x": 0.4,
+       "y": 0.55,
+       "s": 1.8
+      },
+      {
+       "cue": "CC best teams",
+       "x": 0.45,
+       "y": 0.7,
+       "s": 1.7
+      },
+      {
+       "cue": "Peak tier list",
+       "x": 0.4,
+       "y": 0.92,
+       "s": 1.8
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Week",
+     "text": "period · sim versions",
+     "color": "k",
+     "cue": "the period"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Short",
+     "text": "the summary",
+     "color": "",
+     "cue": "The box"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Club Contest",
+     "text": "tier list · best teams",
+     "color": "b",
+     "cue": "CC best teams"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Peak",
+     "text": "tier list",
+     "color": "p",
+     "cue": "Peak tier list"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 770,
+     "head": "More",
+     "text": "banners · codes · videos",
+     "color": "g",
+     "cue": "banners, codes"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open For you to see what the changes mean for your own cards. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/me/meta",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "For you",
+     "color": "g",
+     "cue": "For you"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

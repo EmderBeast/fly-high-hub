@@ -1,0 +1,166 @@
+{
+ "id": "tab-peak-improve-2026-12-16",
+ "title": "Improve Peak team: how it works",
+ "tab": "peak/improve",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Improve Peak team. It finds automatically which player swap makes your Peak team stronger.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Improve Peak team"
+     ],
+     "size": 84,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_improve.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "First set your team in the Peak simulator lineup. Here, choose whom to test against and which candidates to try: players from the meta teams or from your inventory. Press Test swaps and wait. With many candidates it takes one to two minutes, and the best swaps are at the top.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Test swaps"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_improve.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "whom to test against",
+       "x": 0.27,
+       "y": 0.56,
+       "s": 2.4
+      },
+      {
+       "cue": "which candidates",
+       "x": 0.45,
+       "y": 0.56,
+       "s": 2.4
+      },
+      {
+       "cue": "Press Test swaps",
+       "x": 0.6,
+       "y": 0.55,
+       "s": 2.4
+      },
+      {
+       "cue": "best swaps",
+       "x": 0.4,
+       "y": 0.86,
+       "s": 1.8
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Your team",
+     "text": "from the Peak lineup",
+     "color": "k",
+     "cue": "set your team"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Test against",
+     "text": "opponent",
+     "color": "",
+     "cue": "whom to test against"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Candidates",
+     "text": "meta teams · inventory",
+     "color": "b",
+     "cue": "which candidates"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Test swaps",
+     "text": "best swaps on top",
+     "color": "g",
+     "cue": "Press Test swaps"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open the Peak tier list. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/peak/improve",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Peak tier list",
+     "color": "g",
+     "cue": "Peak tier list"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}
