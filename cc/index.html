@@ -2664,7 +2664,8 @@ html[lang="pt"] .pgl-de, html[lang="pt"] .pgl-en, html[lang="pt"] .pgl-es, html[
 .ap-row .sbp-nm { font-size: 10.5px; }
 .ap-one { gap: 12px 16px; }
 .apf { display: grid; gap: 6px; justify-items: start; width: 112px; }
-.apf-p { flex: 0 1 150px; }
+/* 4.63.306: wide enough for the long choices (point as soon as he is on the court) */
+.apf-p { flex: 1 1 150px; max-width: 380px; }
 .sbp-o.none .sbp-art { border: 1px dashed #5a5a6a; border-radius: 7px; }
 /* Coach Ukai: who gets the −2 cooldown bonus, with pictures like the subs (06.11.2026) */
 .ukp { display: grid; gap: 6px; }
@@ -5004,7 +5005,7 @@ class Sim {
     this.regSrc = null; this.curSrc = null;
     this.handlers = {}; this.auras = []; this.time = 0; this.score = 0; this.rally = 0; this.ncTotal = 0; this.ncRally = 0;
     this.blockStats = {n: 0, kill: 0, back: 0, touch: 0, miss: 0, first: 0, firstHit: 0, later: 0, laterHit: 0}; this.blocksThisRally = 0; this.firstBlockHit = false;
-    this.points = {us: 0, opp: 0}; this.subsUsed = 0; this.rotated = false; this.rotatePending = false; this.firstPointDone = false; this.spikesThisMatch = 0; this.spikesThisRally = 0; this.oppAtkRally = 0;
+    this.points = {us: 0, opp: 0}; this.subsUsed = 0; this.rotated = false; this.rotatePending = false; this.firstPointDone = false; this.finisherScored = false; this.spikesThisMatch = 0; this.spikesThisRally = 0; this.oppAtkRally = 0;
     this.morale = 0; this.awakening = 0; this.permanentAwakening = false;
     this.opp = {debuffs: [], morale: 0, noMoraleTurns: 0};
     this.team = team; this.players = []; this.byId = {};
@@ -5646,10 +5647,25 @@ class Sim {
     if (this.concedeK == null) { const c = this.team.concedeSpikes; this.concedeK = c === 0 || c === 1 || c === 2 || c === '0' || c === '1' || c === '2' ? +c : Math.floor(this.rng() * 3); }
     return this.concedeK;
   }
+  // is our next spike expected to score (no roll)? Under the rule firstSpikeReceived the first spike of a rally is returned
+  // (rule 'prob': it scores 4 %), a later one scores (100 %, or 92 % once the opponent has attacked twice)
+  spikeLikely() {
+    const f = this.cc.firstSpikeReceived;
+    if (f === 'prob') { const ps = this.cc.pSpikeScore || {first: 0.04, later: 1, opp2: 0.92}; return ((this.oppRealAtk || 0) >= 2 ? ps.opp2 : this.spikesThisRally === 0 ? ps.first : ps.later) >= 0.5; }
+    if (f === 'opp2') return this.oppAtkRally >= 2;
+    if (f === 'rally') return this.spikesThisRally > 0;
+    return !((f === true || f === 'match') && this.spikesThisMatch === 0);
+  }
   // the point maker of the plan (e.g. Tanaka makes our 1st or 2nd point): he takes the spike that is going to score
+  // 4.63.306 (the user: Tanaka scores whenever he is on the court, so that his R4 comes): finishPoint 'first' = his first
+  // spike point, whichever of our points that is (he just has to be on the court), 'court' = every point while he is on the
+  // court. Both leave the first spike of a rally to the others and take the one that is expected to score (spikeLikely, no
+  // roll: in the match nobody knows the roll either). Who is not on the court is no attack candidate, so nothing happens then
   finisherNow() {
     const T = this.team, id = +T.finisher; if (!id) return 0;
-    if (this.points.us + 1 !== (+T.finishPoint || 1) || this.conceding() || this.spikeReturned(this.spikesThisMatch === 0)) return 0;
+    const fp = T.finishPoint;
+    if (fp === 'first' || fp === 'court') return this.conceding() || (fp === 'first' && this.finisherScored) || !this.spikeLikely() ? 0 : id;
+    if (this.points.us + 1 !== (+fp || 1) || this.conceding() || this.spikeReturned(this.spikesThisMatch === 0)) return 0;
     return id;
   }
   oppAttack() {
@@ -5821,7 +5837,7 @@ class Sim {
     if (returned || this.conceding()) { this.emit('spikeResult', {a, scored: false}); return this.oppReturn(); }
     let scored = this.chance(clamp(this.cc.pSpikePoint * (a.extra.pointMult || 1), 0, 1));
     this.emit('spikeResult', {a, scored});
-    if (scored) { this.lastScorer = atk; this.lastScoreAction = a; this.lastDig(); return 'us'; }
+    if (scored) { this.lastScorer = atk; this.lastScoreAction = a; if (atk.id === +this.team.finisher) this.finisherScored = true; this.lastDig(); return 'us'; }
     return this.oppReturn();
   }
   // setter dump: replaces set + spike
@@ -7469,7 +7485,7 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.305';
+HFH.VERSION = '4.63.306';
 // cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page "What's new"
 // or when the window "New since your last visit" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.
 HFH.changelog = lang => (HFH.CHANGELOG || []).map(e => ({v: e.v, date: e.date, items: e[lang] || e.en}));
@@ -12297,7 +12313,7 @@ HFH.POT_GUIDE = {date: '03.12.2026', ver: '4.63.270', tieN: 100, groups: {"Power
 // cc-schlank (tools/cc-schlank.py): big parts that are not needed at the start live in their own files and load on demand:
 // POT_WHY with the Potential guide, CHANGELOG with "What's new", P3D (the 3D view of a match) with the 3D switch.
 // HFH.lazy(key) -> Promise; a failed download can be tried again.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.efb351d756.js', CHANGELOG: 'data/changelog.7fd698d56d.js', P3D: 'data/play3d.91052956be.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.efb351d756.js', CHANGELOG: 'data/changelog.33a61e9035.js', P3D: 'data/play3d.91052956be.js'}, jobs = {};
   return k => jobs[k] || (jobs[k] = HFH[k] ? Promise.resolve(HFH[k]) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = files[k];
     s.onload = () => ok(HFH[k]); s.onerror = () => { delete jobs[k]; s.remove(); no(new Error('load ' + k)); }; document.head.appendChild(s); })); })();
 
@@ -13672,6 +13688,10 @@ const D = {
   'Zufall (0, 1 oder 2)': ['random (0, 1 or 2)', 'au hasard (0, 1 ou 2)', 'al azar (0, 1 o 2)'], '0: der Gegner punktet sofort': ['0: the opponent scores at once', '0 : l’adversaire marque tout de suite', '0: el rival puntúa enseguida'],
   '2: das Maximum': ['2: the maximum', '2 : le maximum', '2: el máximo'],
   'bis der Gegner zweimal angegriffen hat': ['until the opponent has attacked twice', 'jusqu’à ce que l’adversaire ait attaqué deux fois', 'hasta que el rival haya atacado dos veces'],
+  'Punkt, sobald er auf dem Feld ist (einmal)': ['point as soon as he is on the court (once)', 'point dès qu’il est sur le terrain (une fois)', 'punto en cuanto está en la cancha (una vez)'],
+  'Punkt immer, solange er auf dem Feld ist': ['point every time while he is on the court', 'point à chaque fois tant qu’il est sur le terrain', 'punto siempre mientras está en la cancha'],
+  'Punktet, sobald auf dem Feld': ['Scores once he is on court', 'Marque dès qu’il est sur le terrain', 'Anota en cuanto está en la cancha'],
+  'Punktet immer auf dem Feld': ['Always scores while on court', 'Marque toujours sur le terrain', 'Anota siempre en la cancha'],
   'Punktmacher': ['Point maker', 'Marqueur', 'Quien hace el punto'], 'keiner': ['nobody', 'personne', 'nadie'], 'Er macht unseren': ['He makes our', 'Il marque notre', 'Hace nuestro'],
   'Setter nutzen bereite Setter-Dump-Skills (außer ein Angreifer hat seine Spike-Ult bereit)': ['Setters use ready setter dump skills (unless an attacker has his spike ultimate ready)', 'Les passeurs utilisent leurs compétences de feinte prêtes (sauf si un attaquant a son Ult de smash prête)', 'Los colocadores usan sus habilidades de finta listas (salvo que un atacante tenga lista su Ult de remate)'],
   'Punktchance eigener Spike (%)': ['Point chance of own spike (%)', 'Chance de point sur notre smash (%)', 'Probabilidad de punto del remate propio (%)'], 'Chance Punkt durch Block (%)': ['Chance of a point by block (%)', 'Chance de point au contre (%)', 'Probabilidad de punto de bloqueo (%)'],
@@ -15508,6 +15528,9 @@ function simTeam() { return simTeamOf(S.team); }
 const liberoOn = T => T && T.liberoFor !== 'off' ? T.libero || null : null;
 const LI_FOR = [['MB', 'MB'], ['WS', 'WS'], ['OP', 'OP'], ['S', 'S'], ['off', 'Aus']];
 const liForOpts = T => LI_FOR.map(([v, l]) => `<option value="${v}" ${(T.liberoFor || 'MB') === v ? 'selected' : ''}>${l}</option>`).join('');
+// the point maker's modes besides "our 1st, 2nd or 3rd point" (4.63.306): 'first' = his first spike point once he is on the
+// court, 'court' = every point while he is on the court (engine: finisherNow)
+const FIN_MODES = ['first', 'court'];
 // the engine's team from a team of the page (the active one, or a changed copy for the improvement search)
 function simTeamOf(T) {
   // the setter is picked like in the game: a ready set Ult first, between several the highest Set; without one the highest Set
@@ -15515,7 +15538,7 @@ function simTeamOf(T) {
     // the spike list keeps its places: "frei" at the 1st spike and Korai at the 2nd means the 2nd spike is Korai's
     priority: (T.priority || []).filter(Boolean).map(Number), opening: (T.opening || []).slice(0, OPEN_MAX).map(id => id ? +id : null),
     attackRest: +T.attackRest || null, blockLead: +T.blockLead || null, concedeFirst: !!T.concedeFirst,
-    concedeSpikes: [0, 1, 2].includes(T.concedeSpikes) ? T.concedeSpikes : 'rand', finisher: +T.finisher || null, finishPoint: [1, 2, 3].includes(+T.finishPoint) ? +T.finishPoint : 1,
+    concedeSpikes: [0, 1, 2].includes(T.concedeSpikes) ? T.concedeSpikes : 'rand', finisher: +T.finisher || null, finishPoint: FIN_MODES.includes(T.finishPoint) ? T.finishPoint : [1, 2, 3].includes(+T.finishPoint) ? +T.finishPoint : 1,
     subs: (T.subs || []).filter(s => s.out && s.in).map(s => ({afterRally: +s.afterRally || 1, out: +s.out, in: +s.in})),
     // the substitution settings (06.11.2026): the server from the bench (both on the team, same position) and Auto-Wechsel
     serveSub: serveSubOk(T) ? {out: +T.serveSub.out, in: +T.serveSub.in} : null, autoSwitch: !!T.autoSwitch,
@@ -19122,7 +19145,7 @@ function planAttackHtml(T, all) {
       ${one('rest', 'Danach greift immer an', 'Auto', all ? '' : advCls(!!T.attackRest))}
       ${one('lead', 'Den Block führt immer an', 'Auto', all ? '' : advCls(!!T.blockLead))}
       ${one('fin', 'Punktmacher', 'keiner', '')}
-      <label class="field apf-p"><span>Er macht unseren</span><select id="finP" ${T.finisher ? '' : 'disabled'}>${[1, 2, 3].map(n => `<option value="${n}" ${(+T.finishPoint || 1) === n ? 'selected' : ''}>${n}. Punkt</option>`).join('')}</select></label>
+      <label class="field apf-p"><span>Er macht unseren</span><select id="finP" ${T.finisher ? '' : 'disabled'}>${[1, 2, 3].map(n => `<option value="${n}" ${!FIN_MODES.includes(T.finishPoint) && (+T.finishPoint || 1) === n ? 'selected' : ''}>${n}. Punkt</option>`).join('')}<option value="first" ${T.finishPoint === 'first' ? 'selected' : ''}>Punkt, sobald er auf dem Feld ist (einmal)</option><option value="court" ${T.finishPoint === 'court' ? 'selected' : ''}>Punkt immer, solange er auf dem Feld ist</option></select></label>
     </div>
     ${pick(['rest', 'lead', 'fin'])}
     ${T.attackPolicy === 'priority' ? `<div class="apg"><span class="apf-l" id="apl-prio">Feste Reihenfolge</span><div class="ap-row">${prioKeys.map((k, i) => apCardHtml(k, `${i + 1}.`, prio[i], '–', 'apl-prio')).join('')}</div></div>${pick(prioKeys)}` : ''}
@@ -19171,7 +19194,7 @@ function bindPlanAttack(root, T, re, keep) {
   const on = (sel, f, redraw) => { const x = q(sel); if (x) x.addEventListener('change', e => { f(e.target); redraw ? re(sel) : keep(); }); };
   on('#apol', t => { T.attackPolicy = t.value; apick = null; }, true);
   { const x = q('#openNum'); if (x) x.addEventListener('change', e => { if (openNumSet(e.target.value)) re(`[data-ap="open${openExtra}"]`); }); }
-  on('#finP', t => { T.finishPoint = +t.value || 1; });
+  on('#finP', t => { T.finishPoint = FIN_MODES.includes(t.value) ? t.value : +t.value || 1; });
   on('#concede1', t => { T.concedeFirst = t.checked; }, true);
   on('#concedeK', t => { const v = t.value; T.concedeSpikes = v === 'rand' ? 'rand' : +v; });
   // the pictures: a card opens its chooser (a second tap closes it), a choice sets the player and closes it
@@ -19190,7 +19213,8 @@ function bindPlanAttack(root, T, re, keep) {
 
 // ---------------------------------------------------------------- match settings in the lineup (11.11.2026)
 // The small gear in the bar under the court. One small window with four plan fields and the pictures of the plan window's tab
-// "Angriff". It writes the same fields: concedeFirst, finisher (a choice here means our 1st point, finishPoint 1), blockLead
+// "Angriff". It writes the same fields: concedeFirst, finisher (a choice here means our 1st point, finishPoint 1; the modes
+// 'first' and 'court' of the plan window stay), blockLead
 // and attackRest. So the plan window, the AI Coach and this window always agree.
 let qsOpen = false, qsBusy = false;
 // who can be chosen (like planAttackHtml) and the stored player, as long as he can still be chosen
@@ -19210,7 +19234,7 @@ function qsBtnHtml(T) {
   return `<button type="button" class="gb-set${n ? ' set' : ''}" id="sbSet" aria-haspopup="dialog" title="Match-Einstellungen" aria-label="Match-Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3 1a7.6 7.6 0 0 0-2.6-1.5L14.1 2.6H9.9l-.4 2.5A7.6 7.6 0 0 0 6.9 6.6l-2.3-1-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4.2l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3 1 2-3.4z"/></svg>${n ? `<b class="gb-n" data-noi18n>${n}</b>` : ''}</button>`;
 }
 function qsHtml(T) {
-  const st = qsState(T), on = !!T.concedeFirst, fp = [2, 3].includes(+T.finishPoint) && st.val.fin ? +T.finishPoint : 1;
+  const st = qsState(T), on = !!T.concedeFirst, fp = st.val.fin && FIN_MODES.includes(T.finishPoint) ? T.finishPoint : [2, 3].includes(+T.finishPoint) && st.val.fin ? +T.finishPoint : 1;
   const one = (k, label) => `<div class="apf"><span class="apf-l" id="apl-${k}">${label}</span>${apCardHtml(k, '', st.val[k], 'Auto', 'apl-' + k)}</div>`;
   const openKeys = openIdx(T).map(i => 'open' + i);
   return `<section class="scard">
@@ -19219,7 +19243,7 @@ function qsHtml(T) {
     <section class="scard">
       <div class="apg"><span class="apf-l" id="apl-open">Spikes im Match</span><div class="ap-row">${openKeys.map(k => apCardHtml(k, `${+k.slice(4) + 1}.`, st.val[k], 'frei', 'apl-open')).join('')}</div>${openNumHtml()}</div>
       ${openKeys.includes(apick) ? apPickHtml(apick, st.list[apick], st.val[apick], 'frei', 'apl-open') : ''}
-      <div class="ap-row ap-one qs-row">${one('fin', fp === 1 ? 'Ersten Punkt macht' : fp === 2 ? '2. Punkt macht' : '3. Punkt macht')}${one('lead', 'Block-Anführer immer')}${one('rest', 'Spikt immer')}</div>
+      <div class="ap-row ap-one qs-row">${one('fin', fp === 1 ? 'Ersten Punkt macht' : fp === 2 ? '2. Punkt macht' : fp === 3 ? '3. Punkt macht' : fp === 'first' ? 'Punktet, sobald auf dem Feld' : 'Punktet immer auf dem Feld')}${one('lead', 'Block-Anführer immer')}${one('rest', 'Spikt immer')}</div>
       ${st.list[apick] && !openKeys.includes(apick) ? apPickHtml(apick, st.list[apick], st.val[apick], 'Auto', 'apl-' + apick) : ''}
       <p class="hint basic">Auto und frei: Das Spiel wählt selbst. Dieselben Felder stehen unter „Wechsel“ im „Wechsel-Plan“, dort auch die Wechsel.</p>
     </section>`;
@@ -19255,7 +19279,7 @@ function renderQs(first, focusSel) {
     const k = b.dataset.apc, id = b.dataset.id ? +b.dataset.id : null;
     const m = /^open(\d+)$/.exec(k);
     if (m) { T.opening = (T.opening || []).slice(0, OPEN_MAX); T.opening[+m[1]] = id; openExtra = null; }
-    else if (k === 'fin') { T.finisher = id; if (id) T.finishPoint = 1; }
+    else if (k === 'fin') { T.finisher = id; if (id && !FIN_MODES.includes(T.finishPoint)) T.finishPoint = 1; }
     else if (k === 'lead') T.blockLead = id;
     else if (k === 'rest') T.attackRest = id;
     apick = null; re(`[data-ap="${k}"]`);
