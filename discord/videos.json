@@ -4862,6 +4862,44 @@
     }
    ]
   },
+  "sp-5206-2026-12-16-v3": {
+   "t": "sp-5206-2026-12-16-v3",
+   "voice": "f",
+   "sig": "st2:f:5814992",
+   "d": 65,
+   "parts": [
+    {
+     "u": "wiki/vid/dc/sp-5206-2026-12-16-v3/1.mp4",
+     "b": 5524583,
+     "s": 0,
+     "e": 65
+    }
+   ],
+   "full": {
+    "u": "wiki/vid/dc/sp-5206-2026-12-16-v3/1.mp4",
+    "b": 5524583,
+    "w": 1920,
+    "h": 1080
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Hanamaki Blazing Beach"
+    },
+    {
+     "s": 14,
+     "t": "Skills"
+    },
+    {
+     "s": 50,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 51,
+     "t": "That's Hanamaki"
+    }
+   ]
+  },
   "sp-5303-2026-12-13": {
    "t": "Morisuke Yaku (Fireworks Festival): skills, teams and the math",
    "voice": "f",
