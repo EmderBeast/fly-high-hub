@@ -1,5 +1,5 @@
-// "Help improve the simulator" (15.12.2026, Emders Wunsch, Schalter im HFH Client standardmäßig AN):
-// Der Client liest auf Garena nur mit und schickt nach einem CC- (pvp_type 9) oder Peak-Match (pvp_type 15) die Match-Pakete
+// "Help improve the simulator" (15.12.2026, Emders Wunsch, Schalter im HFH Client standardmäßig AN; 16.12. auch Peak Challenge):
+// Der Client liest auf Garena nur mit und schickt nach Club Contest (pvp_type 9), Peak Challenge/Arena (2) oder Triple Clash (15) die Match-Pakete
 // anonymisiert hierher. Sie fließen in den Abgleich Simulator gegen echtes Spiel (#wiki/sim-accuracy).
 //
 // Was ankommt (der Client anonymisiert VOR dem Senden): nur Match-Pakete 0x03xx (Aufstellungen, Karten, Level, Skills,
@@ -7,18 +7,18 @@
 // zufälligen Wert je Match ersetzt, kein Chat, keine Login-/Konto-Pakete. Erste Zeile {hfhsim:1, kind, ver, n}.
 // Hier wird nichts zugeordnet: kein Konto, keine IP. Nur ein Tageshash der IP für das Limit.
 //
-//   POST /api/client/simdata             Körper = gzip(.jsonl), Kopfzeilen X-HFH-Kind (cc|peak), X-HFH-Match (64 hex,
+//   POST /api/client/simdata             Körper = gzip(.jsonl), Kopfzeilen X-HFH-Kind (cc|peak|tc), X-HFH-Match (64 hex,
 //                                        Prüfwert des Matches gegen doppelte Uploads), X-HFH-Version
-//   GET  /api/client/simdata?stats=1     {total, cc, peak} – öffentlich (für "x Matches gespendet" im Client)
+//   GET  /api/client/simdata?stats=1     {total, cc, peak, tc} – öffentlich (für "x Matches gespendet" im Client)
 //   GET  /api/client/simdata?who=1       {admin}
-//   GET  /api/client/simdata[?since=ID&kind=cc|peak&limit=N]   Liste (nur Emder: Client-Token oder Hub-Sitzung)
+//   GET  /api/client/simdata[?since=ID&kind=cc|peak|tc&limit=N]   Liste (nur Emder: Client-Token oder Hub-Sitzung)
 //   GET  /api/client/simdata?id=N        die .jsonl (nur Emder)
 //   POST /api/client/simdata {op:"delete", id}                  (nur Emder)
 // Emder = sha256 der Hub-Konto-ID wie /api/cap und /api/client/feedback, oder Variable CLIENT_ADMINS / CAP_ADMINS.
 // SIMDATA_OFF=1 schaltet das Annehmen ab (Client zeigt dann nichts an, er versucht es beim nächsten Match wieder).
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_UP = 3_000_000, MAX_RAW = 40_000_000, PART = 1_500_000, MAX_TOTAL = 2_000_000_000, PER_DAY = 40, LIST_MAX = 500;
-const KINDS = new Set(["cc", "peak"]);
+const KINDS = new Set(["cc", "peak", "tc"]); // Club Contest (pvp_type 9), Peak Challenge/Arena (2), Triple Clash (15)
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_simdata (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, kind TEXT NOT NULL,
      mh TEXT NOT NULL UNIQUE, ver TEXT, size INTEGER, lines INTEGER, parts INTEGER)`,
@@ -125,7 +125,7 @@ export async function onRequest({ request: req, env }) {
     if (req.method === "POST" && /gzip/.test(req.headers.get("content-type") || "") ) return upload(req, env, db);
     if (req.method === "GET" && q.get("stats")) {
       const r = await db.prepare(`SELECT kind, COUNT(*) AS n FROM client_simdata GROUP BY kind`).all();
-      const o = { total: 0, cc: 0, peak: 0 }; (r.results || []).forEach(x => { o[x.kind] = x.n; o.total += x.n; });
+      const o = { total: 0, cc: 0, peak: 0, tc: 0 }; (r.results || []).forEach(x => { o[x.kind] = x.n; o.total += x.n; });
       return json(o);
     }
     const admin = (await adminUid(await tokenUid(req, db), env)) || (await adminUid(await sessionUid(req, db), env));

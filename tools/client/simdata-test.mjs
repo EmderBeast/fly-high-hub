@@ -31,6 +31,7 @@ const get = async (who, q = "") => {
 const H = c => c.repeat(64);
 ok((await up("cc", match("cc"), H("a"))).j.ok, "CC-Match ohne Anmeldung angenommen");
 ok((await up("peak", match("peak"), H("b"))).j.ok, "Peak-Match angenommen");
+ok((await up("tc", match("tc"), H("7"))).j.ok, "Triple-Clash-Match angenommen");
 ok((await up("cc", match("cc"), H("a"))).j.dup === true, "gleiches Match nur einmal");
 ok((await up("cc", match("cc", 2, 0x0101), H("c"))).s === 400, "Login-Paket (0x0101) abgelehnt");
 ok((await up("cc", gzipSync('{"x":1}\n'), H("d"))).s === 400, "ohne Kopfzeile abgelehnt");
@@ -40,7 +41,7 @@ ok((await up("cc", match("cc"), "123")).s === 400, "falscher Match-Prüfwert abg
 let last; for (let i = 0; i < 41; i++) last = await up("cc", match("cc"), (i + 1000).toString(16).padStart(64, "0"), "9.9.9.9");
 ok(last.s === 429, "Tageslimit je Anschluss (40)");
 const st = await (await get(null, "?stats=1")).json();
-ok(st.cc === 41 && st.peak === 1 && st.total === 42, "öffentliche Zahlen " + JSON.stringify(st));
+ok(st.cc === 41 && st.peak === 1 && st.tc === 1 && st.total === 43, "öffentliche Zahlen " + JSON.stringify(st));
 ok((await get(null)).status === 403 && (await get("u")).status === 403, "Liste nur für Emder");
 ok((await (await get("u", "?who=1")).json()).admin === false && (await (await get("boss", "?who=1")).json()).admin === true, "who");
 const L = await (await get("boss", "?kind=peak")).json();
