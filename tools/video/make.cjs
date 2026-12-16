@@ -5,7 +5,7 @@ const WIN = process.platform === "win32", PY = process.env.PYTHON || (WIN ? "pyt
 const HERE = __dirname, HUB = path.resolve(HERE, "../.."), [, , vj, kdir] = process.argv;
 const V = JSON.parse(fs.readFileSync(vj, "utf8")), B = path.join(HERE, "build", V.id);
 fs.mkdirSync(path.join(B, "a"), { recursive: true });
-for (const d of ["half", "head", "mem", "ev", "ui", "photo", "mg", "vidx"]) { const l = path.join(B, "a", d); if (!fs.existsSync(l)) fs.symlinkSync(path.join(HUB, "wiki/img", d), l, WIN ? "junction" : "dir"); }   // Windows: Junction braucht keine Admin-Rechte
+for (const d of ["half", "head", "mem", "ev", "ui", "photo", "mg", "vidx", "q", "skic"]) { const l = path.join(B, "a", d); if (!fs.existsSync(l)) fs.symlinkSync(path.join(HUB, "wiki/img", d), l, WIN ? "junction" : "dir"); }   // Windows: Junction braucht keine Admin-Rechte
 fs.copyFileSync(path.join(HUB, "apple-touch-icon.png"), path.join(B, "a/logo.png"));
 for (const f of fs.readdirSync(path.join(HERE, "fonts"))) fs.copyFileSync(path.join(HERE, "fonts", f), path.join(B, "a", f));
 fs.copyFileSync(path.join(HERE, "engine.html"), path.join(B, "page.html"));
@@ -14,13 +14,13 @@ if (!fs.existsSync(tj) || process.env.TTS) execFileSync(PY, [path.join(HERE, "tt
 const T = JSON.parse(fs.readFileSync(tj, "utf8"));
 // Seltenheit je Karte (Kartenrahmen/Kreis-Hintergrund im Video) + welche Karten ein Halbbild haben; vorher Prüfung (check-rar.cjs), bei Abweichung Abbruch
 global.window = global; require(path.join(HUB, "wiki/lib/hfh-data.js"));
-const RAR = {}, HALF = {}; for (const c of Object.values(HFH_RAW.characters)) { RAR[c.id] = c.rarity; HALF[c.id] = fs.existsSync(path.join(HUB, "wiki/img/half", c.id + ".webp")); }
+const RAR = {}, HALF = {}, QF = {}; for (const c of Object.values(HFH_RAW.characters)) { RAR[c.id] = c.rarity; HALF[c.id] = fs.existsSync(path.join(HUB, "wiki/img/half", c.id + ".webp")); QF[c.id] = fs.existsSync(path.join(HUB, "wiki/img/q", c.id + ".webp")); }   // QF: Chibi-Ganzkörperfigur aus dem Spiel (Look v3)
 execFileSync(process.execPath, [path.join(HERE, "check-rar.cjs"), vj], { stdio: "inherit" });
 (async () => {
   const { chromium } = require("playwright");
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   p.on("pageerror", (e) => { console.error("Seitenfehler:", e.message); process.exitCode = 1; });
-  await p.addInitScript(`window.VIDEO=${JSON.stringify(V)};window.TIMING=${JSON.stringify(T)};window.RAR=${JSON.stringify(RAR)};window.HALF=${JSON.stringify(HALF)}`);
+  await p.addInitScript(`window.VIDEO=${JSON.stringify(V)};window.TIMING=${JSON.stringify(T)};window.RAR=${JSON.stringify(RAR)};window.HALF=${JSON.stringify(HALF)};window.QF=${JSON.stringify(QF)}`);
   await p.goto(pathToFileURL(path.join(B, "page.html")).href); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
   const total = await p.evaluate(() => window.TOTAL), starts = await p.evaluate(() => TIMING.map((s) => s.start));
   if (process.env.STILLS) { for (const t of process.env.STILLS.split(",")) { await p.evaluate((t) => render(t), +t); await p.screenshot({ path: path.join(B, `still-${t}.png`) }); } await b.close(); return; }
