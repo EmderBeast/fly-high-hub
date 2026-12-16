@@ -42,12 +42,12 @@ sondern in einem Modul (zip), das nur hier im Dienst liegt (`client_extras`, `cl
 ## Help improve the simulator (15.12.2026)
 
 Schalter im Client, **standardmäßig an** (Emders Entscheidung, Hinweis beim ersten Start nach dem Update, Ausschalten unter Settings).
-Nach einem CC- (pvp_type 9) oder Peak-Match (pvp_type 15) schickt der Client die Match-Pakete anonymisiert an
+Nach Club Contest (pvp_type 9, kind `cc`), Peak Challenge/Arena (2, `peak`) oder Triple Clash (15, `tc`) schickt der Client die Match-Pakete anonymisiert an
 `POST /api/client/simdata` (`functions/api/client/simdata.js`, Tabellen `client_simdata`, `client_simdata_parts`, `client_simdata_rate`).
 
 - Körper: gzip einer .jsonl wie `captures/garena_relay`, erste Zeile `{hfhsim:1, kind:"cc"|"peak", ver, n}`, danach nur Pakete 0x0300–0x03FF.
   Der Client entfernt Namen und ersetzt Spieler-IDs je Match durch Zufallswerte, bevor er sendet. Kein Konto, keine IP (nur Tageshash fürs Limit).
-- Kopfzeilen `Content-Type: application/gzip`, `X-HFH-Kind`, `X-HFH-Match` (64 hex, gegen doppelte Uploads), `X-HFH-Version`.
+- Kopfzeilen `Content-Type: application/gzip`, `X-HFH-Kind` (cc|peak|tc), `X-HFH-Match` (64 hex, gegen doppelte Uploads), `X-HFH-Version`.
 - Grenzen: 3 MB gzip / 40 MB entpackt je Match, 40 am Tag je Anschluss, 2 GB gesamt. `SIMDATA_OFF=1` schaltet ab.
 - `GET ?stats=1` öffentlich (Anzahl), Liste `GET [?since=ID&kind=&limit=]`, Datei `GET ?id=N`, `POST {op:"delete",id}` nur Emder.
 - Test: `node tools/client/simdata-test.mjs`.
