@@ -1,0 +1,615 @@
+{
+ "id": "cc-best-jp-4.63.298-v3",
+ "title": "Best CC teams Japan",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "Club Contest on Japan. These are the best teams our simulator found against each boss specialty. And for every key player, you'll see what the next best option would cost.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Best CC teams",
+      "Japan"
+     ],
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Simulator 4.63.298",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "With the math",
+     "text": "Why the alternatives are worse",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "How we calculated it: every team played four hundred matches. For each spot, we tried every other character, and the best eight were checked again with two hundred matches against the same team. We also switched off each skill once to see what it is worth.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The math"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Step 1",
+     "text": "400 matches per team → average score",
+     "atF": 0.12
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Step 2",
+     "text": "Every character on each spot · best 8 re-checked with 200 matches",
+     "color": "p",
+     "atF": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 510,
+     "head": "Step 3",
+     "text": "Each skill switched off → what the team loses (300 matches)",
+     "color": "b",
+     "atF": 0.75
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 680,
+     "text": "Same seeds for every test",
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Against Power: 575 million on average. Bokuto from School Festival is the key player with 83 percent of the points. The best replacement, Aran from Winter Sports, costs the team 49 percent, mainly because Resonance 4 is missing. Next is Sugawara from Winter Sports: swapping in Atsumu from Winter Break loses 18 percent, without Strong-Willed.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Power"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "BOSS · POWER",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "BOKUTO",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 6001,
+       "name": "KUROO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 1512,
+       "name": "OBARA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 1557,
+       "name": "KOGANEGAWA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5205,
+       "name": "SHIRABU",
+       "hl": false
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 160,
+     "text": "575 M points",
+     "atF": 0.05539358600583091
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 290,
+     "head": "Key player",
+     "text": "Bokuto ScF · 83 % of points",
+     "color": "g",
+     "atF": 0.19533527696793002
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 410,
+     "head": "Best replacement",
+     "text": "Aran WS · −49 %",
+     "color": "r",
+     "atF": 0.33819241982507287
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 530,
+     "head": "Missing then",
+     "text": "Resonance 4 · −39 %",
+     "color": "p",
+     "atF": 0.5539358600583091
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 650,
+     "head": "2nd key · Sugawara WS",
+     "text": "Atsumu WB instead · −18 %",
+     "color": "r",
+     "atF": 0.6676384839650146
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 860,
+     "head": "Libero · subs",
+     "text": "Komi · Haiba, Hirugami, Oikawa, Sugawara",
+     "color": "b",
+     "at": 1
+    }
+   ]
+  },
+  {
+   "say": "Against Receive: 669 million on average. Bokuto from School Festival again scores 88 percent of the points. The big difference here is Komi from School Festival. The best replacement, Nishinoya from Jazz, costs the team 16 percent, mainly because Resonance 4 is missing. Next is Oikawa from School Festival: swapping in Kita from Fireworks Festival loses 14 percent, without Resonance 4.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Receive"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "BOSS · RECEIVE",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "BOKUTO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5506,
+       "name": "KONOHA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5205,
+       "name": "SHIRABU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5703,
+       "name": "ARAN",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5704,
+       "name": "SUGAWARA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 1705,
+       "name": "AKAASHI",
+       "hl": false
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 160,
+     "text": "669 M points",
+     "atF": 0.05426356589147287
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 290,
+     "head": "Key here",
+     "text": "Komi ScF · 6 % of points",
+     "color": "g",
+     "atF": 0
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 410,
+     "head": "Best replacement",
+     "text": "Nishinoya Jazz · −16 %",
+     "color": "r",
+     "atF": 0.4186046511627907
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 530,
+     "head": "Missing then",
+     "text": "Resonance 4 · −10 %",
+     "color": "p",
+     "atF": 0.599483204134367
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 650,
+     "head": "2nd key · Oikawa ScF",
+     "text": "Kita FF instead · −14 %",
+     "color": "r",
+     "atF": 0.7002583979328165
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 860,
+     "head": "Libero · subs",
+     "text": "Komi · Kuroo, Hirugami, Oikawa, Tanaka",
+     "color": "b",
+     "at": 1
+    }
+   ]
+  },
+  {
+   "say": "Against Block: 530 million on average. Bokuto from School Festival again scores 83 percent of the points. The big difference here is Hirugami from Winter Sports. The best replacement, Haiba from Term-End, costs the team 13 percent, mainly because Unwavering Block is missing. Next is Hoshiumi from Winter Sports: swapping in Terushima from Fireworks Festival loses 4 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Block"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "BOSS · BLOCK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "BOKUTO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5602,
+       "name": "ATSUMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5902,
+       "name": "KAGEYAMA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5701,
+       "name": "HOSHIUMI",
+       "hl": false
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 160,
+     "text": "530 M points",
+     "atF": 0.050666666666666665
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 290,
+     "head": "Key here",
+     "text": "Hirugami WS",
+     "color": "g",
+     "atF": 0
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 410,
+     "head": "Best replacement",
+     "text": "Haiba TE · −13 %",
+     "color": "r",
+     "atF": 0.432
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 530,
+     "head": "Missing then",
+     "text": "Unwavering Block · −13 %",
+     "color": "p",
+     "atF": 0.6186666666666667
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 650,
+     "head": "2nd key · Hoshiumi WS",
+     "text": "Terushima FF instead · −4 %",
+     "color": "r",
+     "atF": 0.736
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 860,
+     "head": "Libero · subs",
+     "text": "Komi · Sugawara, Kuroo, Oikawa",
+     "color": "b",
+     "at": 1
+    }
+   ]
+  },
+  {
+   "say": "Against Quick: 601 million on average. Bokuto from School Festival again scores 89 percent of the points. The big difference here is Konoha from School Festival. The best replacement, Kozume from Sakura, costs the team 12 percent, mainly because Show Your Skills is missing. Next is Kita from Fireworks Festival: swapping in Iwaizumi from School Festival loses 7 percent, without Resonance 4.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "vs Quick"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "YOUR TEAM",
+     "right": "BOSS · QUICK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "BOKUTO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 1512,
+       "name": "OBARA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5506,
+       "name": "KONOHA",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5206,
+       "name": "HANAMAKI",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5304,
+       "name": "KITA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5401,
+       "name": "KUNIMI",
+       "hl": false
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 160,
+     "text": "601 M points",
+     "atF": 0.04846938775510204
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 290,
+     "head": "Key here",
+     "text": "Konoha ScF",
+     "color": "g",
+     "atF": 0
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 410,
+     "head": "Best replacement",
+     "text": "Kozume Sakura · −12 %",
+     "color": "r",
+     "atF": 0.413265306122449
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 530,
+     "head": "Missing then",
+     "text": "Show Your Skills · −5 %",
+     "color": "p",
+     "atF": 0.5892857142857143
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 650,
+     "head": "2nd key · Kita FF",
+     "text": "Iwaizumi ScF instead · −7 %",
+     "color": "r",
+     "atF": 0.701530612244898
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 860,
+     "head": "Libero · subs",
+     "text": "Komi · Sugawara, Kuroo, Oikawa, Hirugami",
+     "color": "b",
+     "at": 1
+    }
+   ]
+  },
+  {
+   "say": "The one player in all four teams: Bokuto from School Festival. Build around him first.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The core"
+    },
+    {
+     "kind": "card",
+     "x": 150,
+     "y": 240,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · SCHOOL FESTIVAL · WS",
+     "at": 0.3
+    },
+    {
+     "kind": "stamp",
+     "x": 1450,
+     "y": 150,
+     "text": "In all 4 teams",
+     "at": 2.5
+    }
+   ]
+  },
+  {
+   "say": "Full lineups with potentials, memories and every alternative are in the Club Contest simulator on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Full lineups",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/cc/best-team",
+     "white": true,
+     "at": 1.6
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Simulator averages · real matches vary",
+     "color": "r",
+     "at": 3,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "cc-best-jp-4.63.298-v2"
+}

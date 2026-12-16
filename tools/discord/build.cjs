@@ -170,5 +170,5 @@ const hf = path.join(HUB, "discord/img/hashes.json"), old = (() => { try { retur
 const todo = Object.keys(IMG).filter((k) => old[k] !== IMG[k] || !fs.existsSync(path.join(HUB, "discord/img", k + ".png")));
 fs.writeFileSync(path.join(HUB, "discord/img/todo.json"), JSON.stringify({ todo, hashes: IMG }, null, 1));
 if (todo.length) console.log("Bilder neu nötig:", todo.join(", "));
-fs.writeFileSync(path.join(HUB, "discord/content.json"), JSON.stringify(content, null, 1));
+fs.writeFileSync(path.join(HUB, "discord/content.json"), JSON.stringify(require("./ref.cjs").tag(content, "discord"), null, 1));
 console.log(`discord/content.json: ${teams.length} Teams, ${tips.length} Tipps, YouTube ${youtube ? youtube.channels.length : 0} Kanäle`);

@@ -41,6 +41,14 @@
   <h1>My game <b>accounts</b></h1>
   <p class="dim">The HFH Client uploads your account after every game login, separately for each LDPlayer instance and game ID. Pick one to load it into the CC Simulator or Peak (“My account”).</p>
   <p id="msg" class="dim">Loading…</p>
+  <section id="bot" class="acc" hidden>
+    <h2>🤖 Discord bot <span id="botTag" class="tag">off</span></h2>
+    <p class="dim" style="margin:6px 0 0">With this on, the Fly High Hub bot on Discord knows <b>your own</b> account from your latest login: write <i>“rate my team 1”</i> or <i>“rate my player Oikawa”</i> in #rate-my-team, or use <code>/afford</code>. Only you can ask for your data (the bot checks your Discord ID). Diamonds, tickets and passes are only ever shown to you (DM or “only you can see this”). Same as <code>/link</code> and <code>/unlink</code> on Discord.</p>
+    <div class="row">
+      <label><input type="checkbox" id="botOn"> Let the bot read my account</label>
+      <label><input type="checkbox" id="botCmp"> Allow <code>/compare</code> with friends who allowed it too</label>
+    </div>
+  </section>
   <div id="list"></div>
   <div id="empty" class="empty" hidden>
     <b>No captures yet.</b>
@@ -106,7 +114,20 @@
       $('list').appendChild(box);
     }
   }
-  load();
+  // Discord bot: /link and /unlink as switches (/api/bot/me)
+  async function botBox() {
+    let st; try { const r = await fetch('/api/bot/me'); if (!r.ok) return; st = await r.json(); } catch (e) { return; }
+    const show = x => { $('botOn').checked = x.linked; $('botCmp').checked = x.compare; $('botCmp').disabled = !x.linked; $('botTag').textContent = x.linked ? 'on' : 'off'; };
+    show(st); $('bot').hidden = false;
+    const save = async () => {
+      try {
+        const r = await fetch('/api/bot/me', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ on: $('botOn').checked, compare: $('botCmp').checked }) });
+        if (!r.ok) throw new Error(r.status); show(await r.json());
+      } catch (e) { alert('Could not save, please try again.'); show(st); }
+    };
+    $('botOn').onchange = save; $('botCmp').onchange = save;
+  }
+  load().then(botBox);
 })();
 </script>
 </body>

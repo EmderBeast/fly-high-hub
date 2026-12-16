@@ -48,20 +48,21 @@
 const TABS = { wiki:"wiki/", cc:"cc/", peak:"peak/", scan:"scan/", pot:"pot/", me:"me/" };
 // Unterseiten-Adressen: #wiki/players, #cc/tierlist, #peak/meta ... (Reihenfolge = Knöpfe in der linken Leiste)
 const PAGES = {
-  wiki: ["home","team-builder","videos","cc-videos","peak-videos","players","memories","coaches","schools","bonds","banners","release-plan","codes","events","club-contest","formula","sources","substitutions","tier-list","diamond-calculator","gacha-calculator","exercising-questions","exercising-bot","exercising-cards"],
+  wiki: ["home","team-builder","videos","cc-videos","peak-videos","players","memories","coaches","schools","bonds","banners","release-plan","codes","events","club-contest","formula","sources","substitutions","sim-accuracy","tier-list","diamond-calculator","gacha-calculator","exercising-questions","exercising-bot","exercising-cards"],
   cc:   ["lineup","inventory","ai-coach","potential-guide","potential-calculator","tierlist","best-team","rules","save","new"],
   peak: ["meta","lineup","inventory","improve","ai-coach","tierlist","potentials","hfh-bot","rules"],
-  scan: ["team","account","app"],
+  scan: ["team","account","pots","app"],
   pot:  ["perfect"],
-  me:   ["for-you","banners","jp-preview","meta","leaderboard"]
+  me:   ["for-you","save","banners","jp-preview","meta","leaderboard"]
 };
 // Alte deutsche Adressen (bis 10.12.2026) leiten auf die englischen weiter, damit Links aus Bot und Discord weiter gehen
 const OLD = {
-  wiki: { "startseite":"home", "spieler":"players", "schulen":"schools", "banner":"banners", "kommende-events":"events", "formel":"formula", "herkunft":"sources", "auswechslung":"substitutions", "diamanten-rechner":"diamond-calculator", "gacha-rechner":"gacha-calculator", "exercising-fragen":"exercising-questions", "exercising-karten":"exercising-cards" },
+  wiki: { "startseite":"home", "spieler":"players", "schulen":"schools", "banner":"banners", "kommende-events":"events", "formel":"formula", "herkunft":"sources", "auswechslung":"substitutions", "sim-genauigkeit":"sim-accuracy", "diamanten-rechner":"diamond-calculator", "gacha-rechner":"gacha-calculator", "exercising-fragen":"exercising-questions", "exercising-karten":"exercising-cards" },
   cc:   { "inventar":"inventory", "potential-rechner":"potential-calculator", "bestes-team":"best-team", "regeln":"rules", "speichern":"save", "neu":"new" },
   peak: { "aufstellung":"lineup", "inventar":"inventory", "verbessern":"improve", "regeln":"rules" }
 };
 </script>
+<script src="hub/stats.js"></script>
 <script src="hub/account.js"></script>
 <script src="hub/shell.js"></script>
 <script src="hub/pwa.js"></script>

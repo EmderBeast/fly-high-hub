@@ -16,7 +16,9 @@ const r1 = v => Math.round(v * 10) / 10;
 
 // ---- Karten
 const cards = {};
-for (const c of C.chars) cards[c.id] = [short(c.name), c.rarity, c.pos, c.school || ''];
+// [Kurzname, Seltenheit, Position, Schule, Specialty-Tags (p/q/b/r = Power/Quick/Block/Receive, für Peak-Konter und Resonance Swap)]
+const TAG = { Power: 'p', Quick: 'q', Block: 'b', Receive: 'r' };
+for (const c of C.chars) cards[c.id] = [short(c.name), c.rarity, c.pos, c.school || '', (c.spec || []).map(t => TAG[t] || '').join('')];
 
 // ---- CC: je Karte ihr eigenes Bestteam (Tierliste v2). [id, Rang, Team %, Beitrag %, beste Specialty, Start, Ende, Libero, Hauptangreifer, {opp: Team %}]
 function tierList(list) {
@@ -64,7 +66,21 @@ const relOut = {
   glPlan: C.glRelease
 };
 
-const out = { made: iso(now).slice(0, 10), cards, cc: ccOut, peak: peakOut, rel: relOut };
+// JP-only-Karten ohne Global-Termin: geschätzter Global-Start = JP-Start + mittlerer Abstand (wie die JP-Vorschau)
+{
+  const lags = relOut.chars.filter(c => c[1] && c[2] && c[3]).map(c => (new Date(c[1]) - new Date(c[2])) / 864e5).filter(x => x > 0).sort((a, b) => a - b);
+  const lag = lags.length ? lags[Math.floor(lags.length / 2)] : 300;
+  relOut.est = relOut.chars.filter(c => !c[3] && !c[1] && c[2] && !relOut.glPlan[c[0]]).map(c => [c[0], new Date(new Date(c[2]).getTime() + lag * 864e5).toISOString().slice(0, 10)]);
+  relOut.lag = Math.round(lag);
+}
+
+// ---- Sparplan (15.12.2026): Resonance-Swap-Listen aus den Spieltabellen + Resonanz-Wert je Spieler in jedem Bestteam
+// tools/me/resswap.json = resonancereplacementconf.json; tools/me/reso.json = tools/me/reso.cjs (CC) + tools/me/preso.cjs (Peak)
+const opt = p => { try { return JSON.parse(rd(p)); } catch (e) { return null; } };
+const swap = opt('tools/me/resswap.json');
+const reso = opt('tools/me/reso.json');
+
+const out = { made: iso(now).slice(0, 10), cards, cc: ccOut, peak: peakOut, rel: relOut, swap, reso };
 const js = '// erzeugt von tools/me/build.cjs – nicht von Hand ändern\nwindow.HFHME = ' + JSON.stringify(out) + ';\n';
 fs.mkdirSync(path.join(ROOT, 'me'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'me', 'data.js'), js);

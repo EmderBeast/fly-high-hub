@@ -43,15 +43,18 @@ function reasons(A, B, ta, tb, p) {
 }
 
 const out = [];
-for (const [d, x] of Object.entries(MG.days || {}).sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+// Global (Garena) und NA (North America) getrennt: eigene keys (mg-na-…) und Titel
+const SRV = [["", "Global", MG.days || {}], ["na-", "NA", (MG.na && MG.na.days) || {}]];
+for (const [kp, sn, DAYS] of SRV)
+for (const [d, x] of Object.entries(DAYS).sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
   const [a, b] = MG.pairs[x.pair - 1], p = x.p;
   if (p == null) continue;
   const fav = p >= 50 ? a : b, fp = p >= 50 ? p : 100 - p;
   if (x.a && x.b) {
-    const A = side(x.a, a), B = side(x.b, b), close = Math.floor(new Date(d + CLOSE_UTC) / 1000);
+    const A = side(x.a, a), B = side(x.b, b), close = Math.floor(new Date(x.close || d + CLOSE_UTC) / 1000);
     const sup = x.sup ? `\n**Player support (in game):** ${SCH[a]} ${pct(x.sup[0])} % · ${SCH[b]} ${pct(x.sup[1])} %` : "";
-    out.push({ key: "mg-open-" + d, date: d, embeds: [{
-      title: `🏐 Match Guess ${day(d)}: ${SCH[a]} vs ${SCH[b]}`, url: `${SITE}/wiki/events/`, color: 0x8b5cf6,
+    out.push({ key: "mg-" + kp + "open-" + d, date: d, embeds: [{
+      title: `🏐 Match Guess ${sn} ${day(d)}: ${SCH[a]} vs ${SCH[b]}`, url: `${SITE}/wiki/events/`, color: 0x8b5cf6,
       description: `**Hub prediction:** ${SCH[fav]} wins **${fp} %** of the simulated matches (${SCH[a]} ${p} % · ${SCH[b]} ${100 - p} %).${sup}\n` +
         `**Guess closes:** <t:${close}:t> (<t:${close}:R>)\n\n**Why:**\n${reasons(A, B, x.a, x.b, p).map((r) => "• " + r).join("\n")}\n\n` +
         `Simulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: ${SITE}/wiki/events/`,
@@ -59,16 +62,16 @@ for (const [d, x] of Object.entries(MG.days || {}).sort((a, b) => (a[0] < b[0] ?
         { name: `${SCH[a]} · ${A.spec}`, value: A.lines + (A.buff ? `\n**Buff:** ${A.buff}` : ""), inline: true },
         { name: `${SCH[b]} · ${B.spec}`, value: B.lines + (B.buff ? `\n**Buff:** ${B.buff}` : ""), inline: true },
       ].map((f) => ({ ...f, value: f.value.slice(0, 1024) })),
-      footer: { text: "Fly High Hub · Match Guess round 6" } }] });
+      footer: { text: `Fly High Hub · Match Guess ${sn}${sn === "NA" ? " (North America server)" : " round 6"}` } }] });
   }
   if (x.res) {
     const wa = x.res[0] > x.res[1], right = (p >= 50) === wa;
-    out.push({ key: "mg-res-" + d, date: d, embeds: [{
-      title: `🏁 Match Guess result ${day(d)}: ${SCH[a]} ${x.res[0]} : ${x.res[1]} ${SCH[b]}`, url: `${SITE}/wiki/events/`, color: right ? 0x22c55e : 0xef4444,
+    out.push({ key: "mg-" + kp + "res-" + d, date: d, embeds: [{
+      title: `🏁 Match Guess ${sn} result ${day(d)}: ${SCH[a]} ${x.res[0]} : ${x.res[1]} ${SCH[b]}`, url: `${SITE}/wiki/events/`, color: right ? 0x22c55e : 0xef4444,
       description: `**${wa ? SCH[a] : SCH[b]}** won.\nHub prediction was ${SCH[fav]} ${fp} % → ${right ? "✅ the favourite won." : "❌ upset, the underdog won."}\n\nAll results: ${SITE}/wiki/events/`,
-      footer: { text: "Fly High Hub · Match Guess round 6" } }] });
+      footer: { text: `Fly High Hub · Match Guess ${sn}${sn === "NA" ? " (North America server)" : " round 6"}` } }] });
   }
 }
 fs.mkdirSync(path.join(HUB, "discord"), { recursive: true });
-fs.writeFileSync(path.join(HUB, "discord/mg.json"), JSON.stringify({ made: new Date().toISOString(), posts: out }, null, 1));
+fs.writeFileSync(path.join(HUB, "discord/mg.json"), JSON.stringify(require("./ref.cjs").tag({ made: new Date().toISOString(), posts: out }, "discord"), null, 1));
 console.log(`mg.json: ${out.length} Beiträge`);

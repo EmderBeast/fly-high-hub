@@ -1,0 +1,2120 @@
+{
+ "id": "skills-1-2026-12-13-v3",
+ "title": "Every card's skills · Part 1",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "Every card's skills, part 1: Karasuno. 33 cards, strongest first. For each card you see all four skills, and we explain the ultimate. Values are at the highest skill level.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Every card's skills",
+      "Part 1"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Karasuno",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "In this part",
+     "text": "33 cards · all 4 skills",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "Shoyo Hinata from Sakura, SP middle blocker. Ultimate, Soaring Strike: Hinata performs a Quick Spike with 320 percent of his Quick Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5001,
+     "name": "HINATA",
+     "sub": "SP · SAKURA · Sakura",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Moment Of Control",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Stable Landing",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Defense Into Flight",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Soaring Strike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Ryunosuke Tanaka from Sakura, SP wing spiker. Ultimate, Ultimate Straight Spike: Tanaka performs one Power Spike with power equal to 305 percent of Power Attack stats; when Tanaka spikes for the first time each round, this spike's power increases by 100 percent of Power Attack stats; when opposing players have their stats reduced by Tanaka's skill effects more than 15 times, Tanaka's spike power increases by 100 percent of Power Attack stats.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5004,
+     "name": "TANAKA",
+     "sub": "SP · SAKURA · Sakura",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Imposing Presence",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Relentless Pursuit",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Ace-Level Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Ultimate Straight Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Yu Nishinoya from After-School, SP libero. Ultimate, Kick Save: Nishinoya performs a Receive with Power equal to 320 percent of his Receive stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5101,
+     "name": "NISHINOYA",
+     "sub": "SP · AFTER-SCHOOL · AS",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Peak Explosiveness",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "A-Set",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Clutch Player",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Kick Save",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Koshi Sugawara from After-School, SP setter. Ultimate, Confirmed Signal: Sugawara consumes 15 additional stamina to perform a Set skill with 340 percent of his Set stat as power, and the spiker gains 20 percent Attack Technique for 2 net crossings.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5102,
+     "name": "SUGAWARA",
+     "sub": "SP · AFTER-SCHOOL · AS",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Strategic Support",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Ambush Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Cautious Set",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Confirmed Signal",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Kei Tsukishima from Fireworks Festival, SP middle blocker. Ultimate, Towering Spike: Tsukishima performs a Quick Spike with 340 percent of his Quick Attack stat; when there are players with Debuffs on the opponent's court, this Spike's power increases by an additional 60 percent of his Quick Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5301,
+     "name": "TSUKISHIMA",
+     "sub": "SP · FIREWORKS FESTIVAL · FF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Sharp Mind",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Block System",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Rational Analysis",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Towering Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Koshi Sugawara from Winter Sports, SP setter. Ultimate, Careful Set: Sugawara performs a Set with 320 percent of his Set stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5704,
+     "name": "SUGAWARA",
+     "sub": "SP · WINTER SPORTS · WS",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Court Awareness",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Disruptive Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Strong-Willed",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Careful Set",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Shoyo Hinata from Jazz, SP middle blocker. Ultimate, Evolved Quick Attack: Hinata performs a Quick Spike with power equal to 320 percent of his Quick Attack stat that ignores blocks; when his Attack Technique exceeds 40 percent, this spike's power increases by 60 percent of Quick Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5901,
+     "name": "HINATA",
+     "sub": "SP · JAZZ · Jazz",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Focus Enhancement",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Unwavering Block",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Hunger",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Evolved Quick Attack",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Tobio Kageyama from Jazz, SP setter. Ultimate, Optimal Set: Kageyama performs a Set with power equal to 330 percent of his Set stat; for every 1 stacks of Domination Buff your side has consumed, your players' Strength increases by 4 percent, up to 40 percent, for 2 net crossings.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5902,
+     "name": "KAGEYAMA",
+     "sub": "SP · JAZZ · Jazz",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "At Will",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Sharp Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Peak Enhancement",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Optimal Set",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Yu Nishinoya from Jazz, SP libero. Ultimate, Divine Assistance: Nishinoya performs a Receive with power equal to 320 percent of his Receive stat; for every 1 stacks of Focus Buff the opposing spiker has, Nishinoya's Defense Technique increases by 3 percent; when his Defense Technique exceeds 40 percent, this receive is always a Critical.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5903,
+     "name": "NISHINOYA",
+     "sub": "SP · JAZZ · Jazz",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Walk The Talk",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Libero's Set",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Cushioned Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Divine Assistance",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Daichi Sawamura from School Flag, SP opposite. Ultimate, Stable Receive: Sawamura performs a Receive with 340 percent of his Receive stat; each stack of Fly increases this receive's power by 20 percent of Receive stat; when Fly stacks exceed 4, this receive is guaranteed to be Critical.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 6002,
+     "name": "SAWAMURA",
+     "sub": "SP · SCHOOL FLAG · Flag",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Team's Foundation",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Explosive Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Captain's Rally",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Stable Receive",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Kei Tsukishima from Halloween, SP middle blocker. Ultimate, Rapidly Improving Block: Tsukishima performs a Block with 340 percent of his Block stat; when other teammates cast a Block Ultimate, the cooldown of RAPIDLY IMPROVING BLOCK is reset, and Tsukishima's Block stat increases by 2000 points for 1 round.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 6101,
+     "name": "TSUKISHIMA",
+     "sub": "SP · HALLOWEEN · Hw",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Intel Gathering",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "High Hit Point Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Unleash Your Talent",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Rapidly Improving Block",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Tadashi Yamaguchi from Halloween, SP middle blocker. Ultimate, Unique Weapon: Yamaguchi performs a jump float serve that is guaranteed to be Critical with 320 percent of his Serve stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "sub": "SP · HALLOWEEN · Hw",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Substitute Ace",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Safe Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Key Server",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Unique Weapon",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Tobio Kageyama, UR setter. Ultimate, Dump And Dominate: Kageyama performs an unblockable Setter Dump with 310 percent of his Set stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · UR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1109,
+     "name": "KAGEYAMA",
+     "sub": "UR · KARASUNO",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Genius Setter",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Power Jump Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Calm Dominance",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Dump And Dominate",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Daichi Sawamura, SSR opposite. Ultimate, Reliable Defense: Sawamura performs a Receive with 280 percent of his Receive stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1101,
+     "name": "SAWAMURA",
+     "sub": "SSR · KARASUNO",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Steady Reception",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Sledgehammer Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Team Backbone",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Reliable Defense",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Asahi Azumane, SSR wing spiker. Ultimate, Charged Spike: Azumane consumes 30 additional Stamina to perform a Power Spike with 295 percent of Power Attack stat as power, receives 1 stacks of \"Power Charge\"; when casting Charged Spike skill, each stack of \"Power Charge\" increases Power Spike power by 50 percent of Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1103,
+     "name": "AZUMANE",
+     "sub": "SSR · KARASUNO",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Proficient Defense",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Bullet Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Ace's Aura",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Charged Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Yu Nishinoya, SSR libero. Ultimate, Rolling Thunder: Nishinoya consumes 20 additional Stamina to perform a Receive with 280 percent of Receive stat power; if the Receive result is not BAD, reduces the cooldown of your side's next Power Spike skill by 6 net crossings.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1104,
+     "name": "NISHINOYA",
+     "sub": "SSR · KARASUNO",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Guardian Deity",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Libero Supreme",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Inspire Morale",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Rolling Thunder",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Ryunosuke Tanaka, SSR wing spiker. Ultimate, Super Inner Cross: Tanaka consumes 5 extra Stamina to perform a Short Diagonal Spike with 305 percent of Power Attack stat as power; when this is TANAKA's first spike in this set, increases spike power by an additional 30 percent of TANAKA's Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1105,
+     "name": "TANAKA",
+     "sub": "SSR · KARASUNO",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "The Ace Arrives",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Tenacious Spirit",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Burning Passion",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Super Inner Cross",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Shoyo Hinata, SSR middle blocker. Ultimate, Soaring Teen: Hinata performs a Quick Spike with 295 percent of his Quick Attack stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1110,
+     "name": "HINATA",
+     "sub": "SSR · KARASUNO",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "The Greatest Decoy",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Quick Duo",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "On The Ball",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Soaring Teen",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Kei Tsukishima, SSR middle blocker. Ultimate, Kei's Retort: Tsukishima performs a Block with 255 percent of his Block stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1111,
+     "name": "TSUKISHIMA",
+     "sub": "SSR · KARASUNO",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Karasuno's Composure",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Tactical Quick Attack",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Moonrise",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Kei's Retort",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Tobio Kageyama from Practice, SSR setter. Ultimate, Surprise Dump: Kageyama performs an unblockable Setter Dump with 285 percent of Set stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1139,
+     "name": "KAGEYAMA",
+     "sub": "SSR · PRACTICE · Practice",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Tricky Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Sharp Observer",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "The King Awakens",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Surprise Dump",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Koshi Sugawara, SR setter. Ultimate, Senpai's Worth: Sugawara performs a Set that increases your side's next spike power by 160 percent of his Power/Quick Attack stat; when performing a Power Spike, additionally increases this spike's power by 15 percent of his Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1102,
+     "name": "SUGAWARA",
+     "sub": "SR · KARASUNO",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Senpai's Prowess",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Offensive Tactics",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Rallying Spirit",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Senpai's Worth",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Chikara Ennoshita, SR wing spiker. Ultimate, Fighting Spirit: Ennoshita performs a Receive with 280 percent of his Receive stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1106,
+     "name": "ENNOSHITA",
+     "sub": "SR · KARASUNO",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Forceful Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Carry The Torch",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Rising Leader",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Fighting Spirit",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Tadashi Yamaguchi, SR middle blocker. Ultimate, Defiant Float: Yamaguchi performs a Jump Float Serve with 270 percent of his Serve stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1112,
+     "name": "YAMAGUCHI",
+     "sub": "SR · KARASUNO",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Serve Stability",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Spotlight Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Point By Point",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Defiant Float",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Daichi Sawamura from Practice, SR opposite. Ultimate, Precision Reception: Sawamura performs a Receive with 275 percent of Receive stat as power; when your side's player next casts an attack skill, increases the power of this touch by 10 percent of the player's corresponding stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1131,
+     "name": "SAWAMURA",
+     "sub": "SR · PRACTICE · Practice",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Solid Defense",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Captain's Strength",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Captain's Coverage",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Precision Reception",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Asahi Azumane from Practice, SR wing spiker. Ultimate, Exhaust Spike: Azumane consumes 3 additional Stamina to perform a Power Spike with 285 percent of Power Attack stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1133,
+     "name": "AZUMANE",
+     "sub": "SR · PRACTICE · Practice",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Cannon Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Pressure Field",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Advantage Pressure",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Exhaust Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Yu Nishinoya from Practice, SR libero. Ultimate, Genius Defense: Nishinoya performs a Receive with 275 percent of Receive stat as power; when receiving an opponent's Quick Spike, increases this receive's power by 8 percent of Receive stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1134,
+     "name": "NISHINOYA",
+     "sub": "SR · PRACTICE · Practice",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Primal Instinct",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Elite Libero",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Team's Lifeblood",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Genius Defense",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Ryunosuke Tanaka from Practice, SR wing spiker. Ultimate, Stalwart Receive: Tanaka performs a Receive with 275 percent of Receive stat as power; when receiving an opponent's Quick Attack, TANAKA (Practice)'s Reflex increases by 5 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1135,
+     "name": "TANAKA",
+     "sub": "SR · PRACTICE · Practice",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Saving Spirit",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Provocative Nature",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Continuous Growth",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Stalwart Receive",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Shoyo Hinata from Practice, SR middle blocker. Ultimate, Super Quick Attack: Hinata performs a Quick Spike with 275 percent of Quick Attack stat as power; for this Spike, HINATA (Practice)'s Strength increases by 10 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1140,
+     "name": "HINATA",
+     "sub": "SR · PRACTICE · Practice",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Relentless Runner",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Undying Spirit",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Above The Block",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Super Quick Attack",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Kei Tsukishima from Practice, SR middle blocker. Ultimate, Delayed Block: Tsukishima performs a Block with 240 percent of Block stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1141,
+     "name": "TSUKISHIMA",
+     "sub": "SR · PRACTICE · Practice",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Elevated Strike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Block Tactician",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Quick Attack Strategy",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Delayed Block",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Hisashi Kinoshita, R wing spiker. Ultimate, Tension Serve: Kinoshita performs a Jump Float Serve with 220 percent of his Serve stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1107,
+     "name": "KINOSHITA",
+     "sub": "R · KARASUNO",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Sharp Focus",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Resolute Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Clutch Arrival",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Tension Serve",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Kazuhito Narita, R middle blocker. Ultimate, Hearty Spike: Narita performs a Quick Spike with 220 percent of Quick Attack stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1108,
+     "name": "NARITA",
+     "sub": "R · KARASUNO",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Basic Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Basic Blocking",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Chikara Ennoshita from Practice, R wing spiker. Ultimate, Tenacious Successor: Ennoshita performs a Receive with 220 percent of Receive stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1136,
+     "name": "ENNOSHITA",
+     "sub": "R · PRACTICE · Practice",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Face Your Fears",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Skilled Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Defender's Duty",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Tenacious Successor",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Tadashi Yamaguchi from Practice, R middle blocker. Ultimate, Signature Serve: Yamaguchi performs a Jump Float Serve with 220 percent of Serve stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Karasuno · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1142,
+     "name": "YAMAGUCHI",
+     "sub": "R · PRACTICE · Practice",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Practice Mastery",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hard Work",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Will And Power",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Signature Serve",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Full skill texts, resonances and bonds for every card are in the wiki on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Every card",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/players",
+     "white": true,
+     "at": 1.4
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "skills-1-2026-12-13-v2"
+}

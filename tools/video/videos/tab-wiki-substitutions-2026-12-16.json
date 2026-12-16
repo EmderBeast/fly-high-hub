@@ -1,0 +1,166 @@
+{
+ "id": "tab-wiki-substitutions-2026-12-16",
+ "title": "Substitutions: what stays?: how it works",
+ "tab": "wiki/substitutions",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Substitutions: which skill, resonance, bond and memory effects keep working after a player leaves the court, and which stop.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "Substitutions:",
+      "what stays?"
+     ],
+     "size": 96,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "How it works · For pros",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_substitutions.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Buffs he already gave stay until they run out. Anything worded while he is on the court stops at once. Bonds are checked again from the next rally, and a memory works only while its wearer is on the court. Every line says where it comes from, like capture or game table.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Short answer"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_substitutions.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Buffs he already gave",
+       "x": 0.55,
+       "y": 0.4,
+       "s": 1.9
+      },
+      {
+       "cue": "while he is on the court",
+       "x": 0.55,
+       "y": 0.48,
+       "s": 1.9
+      },
+      {
+       "cue": "Bonds are checked again",
+       "x": 0.55,
+       "y": 0.62,
+       "s": 1.9
+      },
+      {
+       "cue": "where it comes from",
+       "x": 0.55,
+       "y": 0.43,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Buffs",
+     "text": "stay until they run out",
+     "color": "g",
+     "cue": "Buffs he already gave"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "On court",
+     "text": "stops at once",
+     "color": "r",
+     "cue": "while he is on the court"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Bonds",
+     "text": "next rally",
+     "color": "b",
+     "cue": "Bonds are checked again"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Source",
+     "text": "capture · table · test",
+     "color": "k",
+     "cue": "where it comes from"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open Data sources. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/substitutions",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Data sources",
+     "color": "g",
+     "cue": "Data sources"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

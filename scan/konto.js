@@ -20,7 +20,7 @@
 // Memory-/Coach-IDs) steht in scan/data/capmap.json (tools/scan/build_capmap.py am PC aus gamedata/cfg).
 (function (root) {
   'use strict';
-  const MSGS = ['0901', '1801', '3C01', '5501', '2501', '0407', '0801', '0F01'];
+  const MSGS = ['0901', '1801', '3C01', '5501', '2501', '0407', '0801', '0F01', '0B01'];
   const CUR = {diamonds: 108, starGems: 109, gold: 100}, ITEM = {spTickets: [318], ultraTickets: [240, 314], recruitTickets: [111], memoryTickets: [9901]};
   const PITY_SP = 90, PITY_ULTRA = 26;
   const SLOTS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
@@ -85,6 +85,25 @@
     return {slot, set, lv: Math.max(0, Math.min(12, num(s, 3))), main, rolls, lock: num(s, 5) === 1};
   }
 
+  // every potential, all rarities (Emre 15.12.2026: "auch die rein"), with the game's numbers from capmap.aval:
+  // {r: rarity 1-4, s: slot, set, lv, m: {st, p: percent?, v}, sub: [{st, p, n: rolls, v}], c: hub character wearing it (0 = free), k: locked}
+  // Main value = aval[main attr][rarity][level]; substat value = aval[attr][rarity][attr_lev] (attr_lev 0..4 = 1..5 rolls).
+  function full(s, map, wearer) {
+    const conf = num(s, 2), row = map.spec[conf]; if (!row) return null;
+    const [set, pos, rare] = row, slot = SLOTS[pos]; if (!slot) return null;
+    const lv = Math.max(0, Math.min(12, num(s, 3)));
+    const val = (id, l) => { const t = map.aval && map.aval[id] && map.aval[id][rare]; return t && t[l] != null ? t[l] : null; };
+    const stat = id => { const a = map.attr[id]; if (!a) return null; const st = STAT[a[1] % 200]; return st ? {st, p: a[1] >= 9} : null; };
+    const ma = sub(s, 7), mid = ma ? num(ma, 1) : 0, mst = stat(mid);
+    const out = {r: rare, s: slot, set, lv, m: mst ? {st: mst.st, p: mst.p, v: val(mid, lv)} : null, sub: [], c: wearer || 0, k: num(s, 5) === 1};
+    for (const v of subs(s, 8)) {
+      const id = num(v, 1), st = stat(id); if (!st) continue;
+      const al = num(v, 2);
+      out.sub.push({st: st.st, p: st.p, n: al + 1, v: val(id, al)});
+    }
+    return out;
+  }
+
   function toScan(cap, map) {
     if (!cap || +cap.hfhcap !== 1 || !cap.msgs) throw new Error('Kein Mitschnitt der HFH-App');
     if (!map || !map.spec) throw new Error('Zuordnung (capmap.json) fehlt');
@@ -99,13 +118,14 @@
     if (msgs['3C01']) for (const r of subs(parse(body(msgs['3C01'])), 1)) recs.set(big(r, 1), r);
 
     // cards: the hub keeps one entry per character -> the highest copy (level, then star, then skill sum)
-    const best = new Map();
+    const best = new Map(), instConf = new Map();
     for (const ci of subs(parse(body(msgs['0901'])), 1)) {
       const c = sub(ci, 1); if (!c) continue;
       info.cards++;
       const conf = num(c, 3), skillIds = ints(c, 8).map(Number), sk = {S1: 0, S2: 0, S3: 0, S4: 0};
       for (const id of skillIds) { if (Math.floor(id / 1000) !== conf) continue; const slot = Math.floor(id / 100) % 10, lv = id % 100; if (slot >= 1 && slot <= 4) sk['S' + slot] = Math.max(sk['S' + slot], lv); }
       const total = sk.S1 + sk.S2 + sk.S3 + sk.S4;
+      instConf.set(big(c, 1), conf);
       const e = {conf, inst: big(c, 1), lv: num(c, 4, 1), star: num(c, 6, 0), sk, total, specs: ints(c, 9).map(String), rec: big(c, 12), card: ci};
       e.gear = e.specs.filter(x => x !== '0').length + (e.rec !== '0' ? 1 : 0);
       const o = best.get(conf);
@@ -145,6 +165,16 @@
         const q = piece(s, map, why); if (q) out.pots.push(q);
       }
       info.pots = out.pots.length;
+    }
+    // all potentials of every rarity for the list "Meine Potentials" (the CC/Peak keep the legendary ones above)
+    if (msgs['1801']) {
+      out.potsAll = [];
+      const byRare = {};
+      for (const sp of specs.values()) {
+        const q = full(sp, map, instConf.get(big(sp, 6)) || 0); if (!q) continue;
+        out.potsAll.push(q); byRare[q.r] = (byRare[q.r] || 0) + 1;
+      }
+      info.potsAll = out.potsAll.length; info.potsByRare = byRare;
     }
     if (msgs['3C01']) {
       const tiers = {}, copies = new Map();
@@ -189,6 +219,8 @@
       const have = new Map();
       for (const it of subs(parse(body(msgs['0801'])), 1)) have.set(num(it, 2), (have.get(num(it, 2)) || 0) + num(it, 3));
       for (const [k, ids] of Object.entries(ITEM)) res[k] = ids.reduce((a, id) => a + (have.get(id) || 0), 0);
+      // Resonance-Swap-Material (Tabelle resonancereplacementconf): SP 354, UR 355, SSR 356
+      res.swapItems = { SP: have.get(354) || 0, UR: have.get(355) || 0, SSR: have.get(356) || 0 };
     }
     if (msgs['0F01']) {
       for (const sh of subs(parse(body(msgs['0F01'])), 2)) {
@@ -200,7 +232,47 @@
     return {scan: out, info};
   }
 
-  const api = {MSGS, toScan, parse};
+  // Aufstellungen aus 0x0B01 (TeamInfoS2C, wie der Discord-Bot src/konto.js): je Aufstellung 6 Feldspieler (Platz 1-6), Libero,
+  // Bank (bis 6) als Charakter-IDs, Name und die Modi, für die sie gewählt ist (9 Club Contest, 15 Peak …). Das Spiel speichert
+  // keine Wechselzeiten. Für den Sparplan (me/sparen.js: Peak-Starter für die Konter-Specialty, Resonance Swap).
+  const FIGHT = {9: 'Club Contest', 15: 'Peak', 2: 'Arena', 7: 'Specialty Trial', 12: 'Team Competition', 14: 'Match Guess', 18: 'Freedom Match', 19: 'High School Trials', 20: 'Ace Duel', 1: 'Tokyo', 4: 'Contest', 17: 'SP Theme'};
+  function formations(cap) {
+    const msgs = {};
+    for (const [k, v] of Object.entries((cap && cap.msgs) || {})) msgs[String(k).replace(/^0x/i, '').toUpperCase().padStart(4, '0')] = v;
+    if (!msgs['0B01'] || !msgs['0901']) return [];
+    const inst = new Map();
+    for (const ci of subs(parse(body(msgs['0901'])), 1)) { const c = sub(ci, 1); if (c) inst.set(big(c, 1), num(c, 3)); }
+    const t = parse(body(msgs['0B01'])), dec = typeof TextDecoder === 'function' ? new TextDecoder() : null;
+    const str = (f, n) => { const x = f.find(y => y[0] === n && y[1] === 2); return x ? (dec ? dec.decode(x[2]) : Buffer.from(x[2]).toString('utf8')) : ''; };
+    const names = new Map(subs(t, 3).map(f => [num(f, 1), str(f, 2)]));
+    const uses = new Map();
+    for (const ch of subs(t, 4)) { const n = num(ch, 2), ft = num(ch, 1); if (!uses.has(n)) uses.set(n, []); uses.get(n).push(FIGHT[ft] || 'mode ' + ft); }
+    const out = [];
+    for (const f of subs(t, 1)) {
+      const n = num(f, 1), ids = ints(f, 3).map(String), who = i => (i && i !== '0' ? inst.get(i) || null : null);
+      const court = ids.slice(0, 6).map(who); if (!court.some(Boolean)) continue;
+      out.push({n, name: names.get(n) || '', court, libero: who(ids[6]), bench: ids.slice(7, 13).map(who).filter(Boolean), uses: uses.get(n) || []});
+    }
+    return out.sort((a, b) => a.n - b.n);
+  }
+
+  // Skill-Stufen-Summe (Resonanz) je Charakter ohne capmap: höchstes Exemplar wie toScan (Stufe, Stern, Summe)
+  function skillSums(cap) {
+    const msgs = {};
+    for (const [k, v] of Object.entries((cap && cap.msgs) || {})) msgs[String(k).replace(/^0x/i, '').toUpperCase().padStart(4, '0')] = v;
+    const out = {}; if (!msgs['0901']) return out;
+    const rank = {};
+    for (const ci of subs(parse(body(msgs['0901'])), 1)) {
+      const c = sub(ci, 1); if (!c) continue;
+      const conf = num(c, 3), sk = {1: 0, 2: 0, 3: 0, 4: 0};
+      for (const id of ints(c, 8).map(Number)) { if (Math.floor(id / 1000) !== conf) continue; const slot = Math.floor(id / 100) % 10; if (slot >= 1 && slot <= 4) sk[slot] = Math.max(sk[slot], id % 100); }
+      const tot = sk[1] + sk[2] + sk[3] + sk[4], r = [num(c, 4, 1), num(c, 6, 0), tot];
+      const o = rank[conf]; if (!o || r[0] > o[0] || (r[0] === o[0] && (r[1] > o[1] || (r[1] === o[1] && r[2] > o[2])))) { rank[conf] = r; out[conf] = tot; }
+    }
+    return out;
+  }
+
+  const api = {MSGS, toScan, parse, formations, skillSums};
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.HFHKonto = api;
 })(typeof self !== 'undefined' ? self : this);

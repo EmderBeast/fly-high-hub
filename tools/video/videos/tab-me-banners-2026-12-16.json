@@ -1,0 +1,222 @@
+{
+ "id": "tab-me-banners-2026-12-16",
+ "title": "Banner worth: how it works",
+ "tab": "me/banners",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Banner worth. For every current and upcoming banner, it shows whether the card is worth it for your account.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Banner worth"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Calculators · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-me_banners.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Choose Global or JP. Each banner shows its dates and a badge: Live, or in how many days it starts. The number is how much stronger your best Club Contest team gets with the card, measured with the card's own best team and the rest of your cards. Below it, you see whether it makes your Peak team stronger, in defense or attack.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Read a banner"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-me_banners.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Global or JP",
+       "x": 0.24,
+       "y": 0.36,
+       "s": 2.6
+      },
+      {
+       "cue": "a badge",
+       "x": 0.3,
+       "y": 0.55,
+       "s": 2.2
+      },
+      {
+       "cue": "The number",
+       "x": 0.55,
+       "y": 0.64,
+       "s": 1.8
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Server",
+     "text": "Global · JP",
+     "color": "k",
+     "cue": "Global or JP"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Badge",
+     "text": "Live · in N days",
+     "color": "",
+     "cue": "a badge"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Club Contest",
+     "text": "+ % for your best team",
+     "color": "g",
+     "cue": "The number"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Peak",
+     "text": "defense · attack",
+     "color": "p",
+     "cue": "Peak team"
+    }
+   ]
+  },
+  {
+   "say": "Add your cards first, then every card shows what it gives you. With the app or the HFH Client, your diamonds, SP tickets and pity show up here too, and the button on the right opens the Diamond calculator.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Your diamonds"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-me_banners.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Add your cards first",
+       "x": 0.4,
+       "y": 0.48,
+       "s": 2
+      },
+      {
+       "cue": "button on the right",
+       "x": 0.88,
+       "y": 0.36,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "First",
+     "text": "add your cards",
+     "color": "",
+     "cue": "Add your cards first"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Synced",
+     "text": "diamonds · tickets · pity",
+     "color": "b",
+     "cue": "SP tickets"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Plan",
+     "text": "Diamond calculator",
+     "color": "g",
+     "cue": "Diamond calculator"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open What to save for to plan your next pulls. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/me/banners",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "What to save for?",
+     "color": "g",
+     "cue": "What to save for"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

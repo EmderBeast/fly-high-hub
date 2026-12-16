@@ -1,0 +1,402 @@
+{
+ "id": "skilltext-2026-12-13-v3",
+ "title": "The skill text lies",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "The skill text lies. Not always, but more often than you think. We compared the skill text of every card with the game's own skill tables, the numbers the game really uses. Here is what we found, and what it means for your team.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "The skill text",
+      "lies"
+     ],
+     "size": 130,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 540,
+     "text": "Every card · text vs game tables",
+     "at": 0.9
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 660,
+     "head": "In this video",
+     "text": "Bench vs court · wrong numbers · what to trust",
+     "color": "k",
+     "at": 1.8,
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 230,
+     "id": 5506,
+     "name": "KONOHA",
+     "sub": "SP · SCHOOL FESTIVAL · ScF",
+     "at": 0.4,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "How we checked: every skill, resonance and bond has a row in the game tables, with its trigger, its condition and its numbers. We read all of them for every card and put them next to the text you see in the game. Global and Japan use the same tables here.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "How we checked"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "head": "Text",
+     "text": "What the skill screen says",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "Table",
+     "text": "Trigger · condition · numbers the game uses",
+     "color": "b",
+     "atF": 0.25
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Checked",
+     "text": "All cards · skills, resonances, bonds",
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 680,
+     "text": "Global = Japan",
+     "atF": 0.85
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "The biggest group: the text says the skill works on the court, but the table has no court check at all. By the files, it also works from the bench. That is 9 cards, for example Konoha from School Festival, Oikawa from School Festival and Shirabu from Blazing Beach, each with skill three.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Bench or court?"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Text",
+     "text": "“while on the court”",
+     "color": "r",
+     "atF": 0.08
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 370,
+     "head": "Table",
+     "text": "no court check → also from the bench",
+     "color": "g",
+     "atF": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 1000,
+     "y": 300,
+     "w": 300,
+     "h": 427,
+     "id": 5506,
+     "name": "KONOHA",
+     "sub": "ScF · S3",
+     "atF": 0.6145833333333334,
+     "rot": -1
+    },
+    {
+     "kind": "card",
+     "x": 1270,
+     "y": 360,
+     "w": 300,
+     "h": 427,
+     "id": 5501,
+     "name": "OIKAWA",
+     "sub": "ScF · S3",
+     "atF": 0.7152777777777778,
+     "rot": 0
+    },
+    {
+     "kind": "card",
+     "x": 1540,
+     "y": 300,
+     "w": 300,
+     "h": 427,
+     "id": 5205,
+     "name": "SHIRABU",
+     "sub": "BB · S3",
+     "atF": 0.8263888888888888,
+     "rot": 1
+    }
+   ]
+  },
+  {
+   "say": "The other ones: Aone from Blazing Beach, skill 3; Kageyama UR, skill 3; Yaku from Fireworks Festival, resonance 4; Koganegawa from Practice, resonance 4; Hoshiumi UR, resonance 2; Sugawara from After-School, resonance 4. If you own one of them, try it on the bench in the simulator before you decide.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Also bench-ready by the tables"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "head": "S3",
+     "text": "Aone BB",
+     "color": "",
+     "atF": 0.05333333333333334
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 410,
+     "head": "S3",
+     "text": "Kageyama",
+     "color": "b",
+     "atF": 0.16666666666666666
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 560,
+     "head": "R4",
+     "text": "Yaku FF",
+     "color": "",
+     "atF": 0.24
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 260,
+     "head": "R4",
+     "text": "Koganegawa Practice",
+     "color": "b",
+     "atF": 0.38333333333333336
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 410,
+     "head": "R2",
+     "text": "Hoshiumi",
+     "color": "",
+     "atF": 0.5133333333333333
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 560,
+     "head": "R4",
+     "text": "Sugawara AS",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 760,
+     "text": "Test it on the bench",
+     "atF": 0.85
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Second group: wrong numbers. Akaashi SSR: text and table of skill three disagree, twelve versus ten percent. Terushima SSR: skill one has a twelve percent part that the text never mentions. Aone from Blazing Beach: resonance two says once per match, the table says once per set. Futakuchi SSR: the effects of skill one and skill two are swapped. And Akimiya R has two numbers swapped.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Wrong numbers"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 230,
+     "head": "Akaashi · S3",
+     "text": "text and table disagree: 12 % vs 10 %",
+     "w": 1500,
+     "color": "",
+     "atF": 0.07552083333333333
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 365,
+     "head": "Terushima · S1",
+     "text": "the table has a 12 % part the text never mentions",
+     "w": 1500,
+     "color": "b",
+     "atF": 0.2838541666666667
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 500,
+     "head": "Aone BB · R2",
+     "text": "text: once per match · table: once per set",
+     "w": 1500,
+     "color": "",
+     "atF": 0.4947916666666667
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 635,
+     "head": "Futakuchi · S1 + S2",
+     "text": "the effect lists of the two skills are swapped",
+     "w": 1500,
+     "color": "b",
+     "atF": 0.7265625
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 770,
+     "head": "Akimiya · Skills",
+     "text": "two numbers swapped between text and table",
+     "w": 1500,
+     "color": "",
+     "atF": 0.9114583333333334
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Not every suspicion holds up. Ennoshita SR's skill two says sixty percent chance, and at first the table seemed to have no chance at all. It does, in a separate column: thirty, forty-five and sixty percent by skill level. So that one is correct. This is why we always check the tables, not just the text.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Double check"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 260,
+     "head": "Ennoshita · S2",
+     "text": "“60 % chance” → table: 30 / 45 / 60 %",
+     "color": "g",
+     "atF": 0.15
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 430,
+     "text": "Text correct",
+     "atF": 0.6
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 250,
+     "id": 1106,
+     "name": "ENNOSHITA",
+     "sub": "SR · KARASUNO",
+     "atF": 0.1,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "What does it mean for you? The game plays by the tables, not by the text. Our Club Contest simulator follows the tables too, so its results already include all of this. When a skill text sounds too good or too weak, test the card in the simulator instead of trusting the text.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "What to trust"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 270,
+     "head": "The game",
+     "text": "plays by the tables",
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 400,
+     "head": "Our simulator",
+     "text": "follows the tables too",
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 570,
+     "text": "Test it, don't trust the text",
+     "atF": 0.75
+    }
+   ]
+  },
+  {
+   "say": "Every card's skills, with where each effect comes from, are in the wiki on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Every skill",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/players",
+     "white": true,
+     "at": 1.4
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "skilltext-2026-12-13-v2"
+}

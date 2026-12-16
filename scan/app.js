@@ -61,6 +61,7 @@
     appFaqT: 'Good to know', appF1: 'Japan version: not supported yet.',
     appF2: 'Nothing arrived? Close the game completely and tap "Read account now" in the app again. "Put the last capture into the Hub" brings the last read state over once more.',
     appF3: 'On a PC without a phone: screenshots in the Team Scanner, or the HFH-Bot scan file under CC simulator → Save & load.',
+    navPots: 'My potentials', potsH1: 'My potentials', potsLead: 'Every potential of your account, every rarity: set, slot, level, main stat, each substat with its kind (% or flat) and rolls, and which player wears it.', potsFile: 'Load capture file',
     appSha: 'Checksum (SHA-256):',
     appCapT: 'Record matches for research', appCap: 'Want to show what really happens on a skill, a substitution or a libero swap? In the app under "Game & account" switch on "Record matches" (agree once), connect and play. Note briefly what to look for, then "Send to Emder". Only the match packets are kept (lineups with the names in the match, rallies, skills, substitutions, result), no login or account data. Only Emder can see the recordings; they help make the simulator calculate exactly like the game.'
   };
@@ -142,11 +143,12 @@
 
   // ---------------------------------------------------------------- Oberfläche: Seiten
   function showPage(p) {
-    if (!['team', 'account', 'app'].includes(p)) p = 'team';
+    if (!['team', 'account', 'pots', 'app'].includes(p)) p = 'team';
     $$('.page').forEach(s => { s.hidden = s.id !== 'pg-' + p; });
     $$('.snav [data-tab]').forEach(b => { if (b.dataset.tab === p) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (location.hash.slice(1) !== p) history.replaceState(null, '', '#' + p);
     if (p === 'account') { loadMeta().then(renderAcc); }
+    if (p === 'pots' && window.HFHPots) HFHPots.render();
     window.scrollTo(0, 0);
   }
   $$('.snav [data-tab]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.tab)));

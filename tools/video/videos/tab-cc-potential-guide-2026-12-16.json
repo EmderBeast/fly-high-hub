@@ -1,0 +1,166 @@
+{
+ "id": "tab-cc-potential-guide-2026-12-16",
+ "title": "Potential guide: how it works",
+ "tab": "cc/potential-guide",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is the Potential guide: the recommended Club Contest potentials for every player.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Potential guide"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Calculators · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_potential-guide.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Search a name, or filter by position and role, like power attacker or receiver. Saved only shows the players you saved. Tap a card for its recommended sets, main stats and substats.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Find a player"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_potential-guide.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Search a name",
+       "x": 0.57,
+       "y": 0.32,
+       "s": 2
+      },
+      {
+       "cue": "filter by position",
+       "x": 0.42,
+       "y": 0.38,
+       "s": 2.2
+      },
+      {
+       "cue": "role",
+       "x": 0.42,
+       "y": 0.42,
+       "s": 2.2
+      },
+      {
+       "cue": "Tap a card",
+       "x": 0.25,
+       "y": 0.58,
+       "s": 2.2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Search",
+     "text": "by name",
+     "color": "",
+     "cue": "Search a name"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Filter",
+     "text": "position · role",
+     "color": "b",
+     "cue": "filter by position"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Saved",
+     "text": "your saved players",
+     "color": "k",
+     "cue": "Saved only"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Build",
+     "text": "sets · main · substats",
+     "color": "g",
+     "cue": "Tap a card"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open Perfect potentials for the exact numbers. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/cc/potential-guide",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Perfect potentials",
+     "color": "g",
+     "cue": "Perfect potentials"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

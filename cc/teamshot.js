@@ -17,11 +17,11 @@
     de: {link: 'Link teilen', linkWait: 'Link wird erstellt …', linkOk: 'Link kopiert – in Discord einfügen, dort erscheint das Bild als Vorschau:', linkBad: 'Link konnte nicht erstellt werden (nur auf fly-high-hub.pages.dev).', linkLimit: 'Heute schon zu viele Links von hier, bitte morgen wieder.',
       btn: 'Team herunterladen', title: 'Team als Bild herunterladen', pick: 'Was soll ins Bild?', all: 'Alle', none: 'Keine', dl: 'Herunterladen', cancel: 'Abbrechen',
       wait: 'Bild wird erstellt …', ok: 'Bild gespeichert ✓', bad: 'Bild konnte nicht erstellt werden.',
-      quick: 'Quick share', copy: 'Bild kopieren', copyOk: 'Bild kopiert ✓ – mit Strg+V einfügen', copyNo: 'Kopieren geht in diesem Browser nicht – Bild wurde heruntergeladen', quickBtn: 'Quick share', quickTip: 'Aufstellung mit Wechsel-Pfeilen, Score, Libero und Coach kopieren (zum Einfügen in Discord)',
+      quick: 'Quick share', copy: 'Bild kopieren', copyOk: 'Bild kopiert ✓ – mit Strg+V einfügen', copyNo: 'Kopieren geht in diesem Browser nicht – Bild wurde heruntergeladen', quickBtn: 'Quick share', quickTip: 'Aufstellung mit Wechsel-Pfeilen, Wechsel-Ablauf, Score, Libero und Coach kopieren (zum Einfügen in Discord)',
       parts: {court: 'Aufstellung (Rating, Level/R, Bank)', arrows: 'Wechsel-Pfeile auf der Aufstellung', score: 'Score der letzten Simulation', spec: 'Lineup / Opponent Specialty', subs: 'Wechsel-Liste', libero: 'Libero-Wechsel + Auto-Wechsel', attack: 'Angriff (Spikes, Block, Punktmacher)', serve: 'Aufschlag-Voreinstellung', coach: 'Coach', cheer: 'Cheers', bonds: 'Bonds'},
       score: 'Score', avg: 'Ø Score', median: 'Median', range: 'Bandbreite (80 %)', minmax: 'Min – Max', games: n => `${n} simulierte Matches`, points: 'Rallyes pro Match', noScore: 'Noch nicht simuliert',
       spec: 'Specialty', lineup: 'Lineup Specialty', opp: 'Opponent Specialty', none0: 'keine',
-      subs: 'Wechsel', noSubs: 'Keine Wechsel geplant', after: n => `nach Rallye ${n}`, forX: (a, b) => `${a} für ${b}`, pos: s => `Pos ${s}`,
+      subs: 'Wechsel', noSubs: 'Keine Wechsel geplant', after: n => `nach Rallye ${n}`, forX: (a, b) => `${a} für ${b}`, forW: 'für', inTxt: 'kommt rein', pos: s => `Pos ${s}`,
       li: 'Libero-Wechsel', liFor: x => `Libero für ${x} (hintere Reihe)`, liOff: 'Libero spielt nicht', noLi: 'Kein Libero', auto: 'Auto-Wechsel', on: 'AN', off: 'AUS',
       atk: 'Angriff', who: 'Wer greift an?', pol: {smart: 'Wie im Spiel (Auto)', best: 'Stärkster Angriff gerade', priority: 'Feste Reihenfolge'}, spikes: 'Spikes im Match', free: 'frei',
       rest: 'Danach greift immer an', lead: 'Führt immer den Block', fin: 'Punktmacher', finP: n => `macht unseren ${n}. Punkt`, autoW: 'Auto', nobody: 'keiner', concede: 'Ersten Punkt abgeben (Aufschlag-Trick)', prio: 'Feste Reihenfolge',
@@ -31,11 +31,11 @@
     en: {link: 'Share link', linkWait: 'Making the link …', linkOk: 'Link copied – paste it into Discord, the image shows up as a preview:', linkBad: 'Could not make the link (only on fly-high-hub.pages.dev).', linkLimit: 'Too many links from here today, please try again tomorrow.',
       btn: 'Download team', title: 'Download team as image', pick: 'What goes into the image?', all: 'All', none: 'None', dl: 'Download', cancel: 'Cancel',
       wait: 'Making image …', ok: 'Image saved ✓', bad: 'Could not make the image.',
-      quick: 'Quick share', copy: 'Copy image', copyOk: 'Image copied ✓ – paste with Ctrl+V', copyNo: 'This browser cannot copy images – the image was downloaded', quickBtn: 'Quick share', quickTip: 'Copy lineup with sub arrows, score, libero and coach (to paste into Discord)',
+      quick: 'Quick share', copy: 'Copy image', copyOk: 'Image copied ✓ – paste with Ctrl+V', copyNo: 'This browser cannot copy images – the image was downloaded', quickBtn: 'Quick share', quickTip: 'Copy lineup with sub arrows, sub timeline, score, libero and coach (to paste into Discord)',
       parts: {court: 'Lineup (rating, level/R, bench)', arrows: 'Sub arrows on the lineup', score: 'Score of the last simulation', spec: 'Lineup / opponent specialty', subs: 'Sub list', libero: 'Libero switch + auto switch', attack: 'Attack (spikes, block, point maker)', serve: 'Server pre-setting', coach: 'Coach', cheer: 'Cheers', bonds: 'Bonds'},
       score: 'Score', avg: 'Avg. score', median: 'Median', range: 'Range (80%)', minmax: 'Min – max', games: n => `${n} simulated matches`, points: 'Rallies per match', noScore: 'Not simulated yet',
       spec: 'Specialty', lineup: 'Lineup Specialty', opp: 'Opponent Specialty', none0: 'none',
-      subs: 'Subs', noSubs: 'No subs planned', after: n => `after rally ${n}`, forX: (a, b) => `${a} for ${b}`, pos: s => `pos ${s}`,
+      subs: 'Subs', noSubs: 'No subs planned', after: n => `after rally ${n}`, forX: (a, b) => `${a} for ${b}`, forW: 'for', inTxt: 'comes in', pos: s => `pos ${s}`,
       li: 'Libero switch', liFor: x => `Libero for ${x} (back row)`, liOff: 'Libero does not play', noLi: 'No libero', auto: 'Auto switch', on: 'ON', off: 'OFF',
       atk: 'Attack', who: 'Who attacks?', pol: {smart: 'Like the game (auto)', best: 'Strongest attack right now', priority: 'Fixed order'}, spikes: 'Spikes of the match', free: 'free',
       rest: 'After that, always attacks', lead: 'Always leads the block', fin: 'Point maker', finP: n => `makes our ${n === 1 ? '1st' : n === 2 ? '2nd' : '3rd'} point`, autoW: 'Auto', nobody: 'nobody', concede: 'Give the first point away (serve trick)', prio: 'Fixed order',
@@ -46,8 +46,8 @@
   const L = () => TX[lang()];
   const PARTS = ['court', 'arrows', 'score', 'spec', 'subs', 'libero', 'attack', 'serve', 'coach', 'cheer', 'bonds'];
   const opts = () => { let o = null; try { o = JSON.parse(localStorage.getItem(OPT_KEY) || 'null'); } catch (e) { o = null; } const r = {}; PARTS.forEach(k => { r[k] = !o || o[k] !== false; }); return r; };
-  // „Quick share“: nur das Wichtigste für ein schnelles Teambild (Emre 15.12.2026): Aufstellung mit Wechsel-Pfeilen, Score, Libero, Coach
-  const QUICK = {court: true, arrows: true, score: true, spec: false, subs: false, libero: true, attack: false, serve: false, coach: true, cheer: false, bonds: false};
+  // „Quick share“: nur das Wichtigste für ein schnelles Teambild (Emre 15.12.2026): Aufstellung mit Wechsel-Pfeilen, Wechsel-Ablauf je Rallye, Score, Libero, Coach
+  const QUICK = {court: true, arrows: true, score: true, spec: false, subs: true, libero: true, attack: false, serve: false, coach: true, cheer: false, bonds: false};
   const saveOpts = o => { try { localStorage.setItem(OPT_KEY, JSON.stringify(o)); } catch (e) {} };
 
   // ---- Daten der Seite
@@ -89,6 +89,8 @@
 .ts-co{display:flex;gap:12px;align-items:center}.ts-co .pic{width:78px;height:78px;border-radius:12px;overflow:hidden;background:#1b2a3a;flex:none;position:relative}.ts-co .pic img{width:100%;height:100%;object-fit:cover}.ts-co .pic i{position:absolute;right:3px;bottom:3px;background:#0d1622;color:#fff;font:800 13px sans-serif;font-style:normal;border-radius:8px;padding:1px 6px}
 .ts-desc{font-size:15px;color:#cfe3ee;border-left:3px solid #7fd8e6;padding-left:10px}.ts-desc b{color:#ffd166}.ts-pa{font-size:15px;color:#cfe3ee;padding:3px 0}.ts-pa b{display:inline-block;min-width:34px;color:#ffd166}
 .ts-ch{display:flex;gap:12px}.ts-ch .c{flex:1;min-width:0;text-align:center;font-size:14px;color:#ffd166}.ts-ch .c .p{width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#0f1a27;margin-bottom:6px}.ts-ch .c .p img{width:100%;height:100%;object-fit:cover}.ts-ch .c b{display:block;color:#fff;font-size:14px}
+.ts-rh{margin:12px 0 4px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font-size:16px;color:#ffd166;text-transform:uppercase;letter-spacing:.05em}.ts-rh:first-child{margin-top:0;padding-top:0;border-top:0}
+.ts-sub2{display:flex;align-items:center;gap:12px;padding:6px 0 6px 10px;border-left:5px solid var(--c);border-radius:3px;margin:4px 0}.ts-sub2 .ts-dot{display:none}.ts-for{font-size:15px;font-weight:700;color:#9fb3c8;flex:none}
 .ts-bonds{display:block;width:100%;border-radius:10px}.ts-on{color:#7ee787 !important}.ts-offc{color:#9fb3c8 !important}`;
 
   // ---- die Teile
@@ -113,12 +115,21 @@
     return card(l.spec, `<div class="ts-spec"><span class="k">${esc(l.lineup)}</span>${ic(first)}<b>${esc(txt(first) || l.none0)}</b></div>
       <div class="ts-spec"><span class="k">${esc(l.opp)}</span>${ic(oppEl)}<b>${esc(oppTxt || l.none0)}</b></div>${cnt && txt(cnt) ? `<div class="ts-muted" style="margin-top:6px;font-size:15px">${esc(txt(cnt))}</div>` : ''}`);
   }
+  const ARC = ['#5cf27a', '#4fd3ff', '#ffc23a', '#ff7ad9'];   // Farben der Wechsel-Pfeile, gleiche Reihenfolge wie die Wechsel-Liste
   const slotOf = (T, id) => { for (let s = 1; s <= 6; s++) { const p = T.slots && T.slots[s]; if (p && +p.id === +id) return s; } return 0; };
-  function partSubs(T, l) {
+  // Wechsel-Ablauf (Emre 15.12.2026): nach Rallye gruppiert, „X für Y“ mit Köpfen und Feldplatz, Farbe wie der Pfeil im Bild
+  function partSubs(T, l, arrows) {
     const subs = (T.subs || []).filter(x => x && x.out && x.in).slice().sort((a, b) => (+a.afterRally || 1) - (+b.afterRally || 1));
-    const rows = subs.length ? subs.map(x => { const ps = slotOf(T, x.out);
-      return `<div class="ts-sub"><span class="ts-rl">${esc(l.after(+x.afterRally || 1))}${ps ? `<small>${esc(l.pos(ps))}</small>` : ''}</span>${who(x.out)}<span class="ts-ar">→</span>${who(x.in)}</div>`; }).join('') : muted(l.noSubs);
-    return card(l.subs + ' (' + subs.length + '/4)', rows);
+    if (!subs.length) return card(l.subs + ' (0/4)', muted(l.noSubs));
+    const cur = {}; for (let s2 = 1; s2 <= 6; s2++) { const p = T.slots && T.slots[s2]; cur[s2] = p ? +p.id : 0; }
+    let html = '', last = null;
+    subs.forEach((x, i) => {
+      const n = +x.afterRally || 1, ps = +Object.keys(cur).find(k => cur[k] === +x.out) || 0; if (ps) cur[ps] = +x.in;
+      const col = ARC[i % ARC.length];
+      if (n !== last) { html += `<div class="ts-rh"><b>${esc(l.after(n))}</b></div>`; last = n; }
+      html += `<div class="ts-sub2" style="--c:${col}">${arrows ? '<i class="ts-dot"></i>' : ''}${who(x.in, l.inTxt, 50)}<span class="ts-for">${esc(l.forW)}</span>${who(x.out, ps ? l.pos(ps) : '', 50)}</div>`;
+    });
+    return card(l.subs + ' (' + subs.length + '/4)', html);
   }
   function partLibero(T, l) {
     const id = T.libero && T.libero.id, lf = T.liberoFor || 'MB';
@@ -166,7 +177,6 @@
   }
 
   // ---- Wechsel-Pfeile: von der Bank (Kopf) zur Feldkarte, die er ersetzt, beschriftet „after rally N / X for Y“ (Emre-Regel 14.12.2026)
-  const ARC = ['#5cf27a', '#4fd3ff', '#ffc23a', '#ff7ad9'];
   function subArrows(T, stage, outW) {
     const subs = (T.subs || []).filter(x => x && x.out && x.in).slice().sort((a, b) => (+a.afterRally || 1) - (+b.afterRally || 1));
     if (!subs.length || !stage) return null;
@@ -182,7 +192,7 @@
       const bi = bench.indexOf(+x.in);
       const a = box(stage.querySelector(`.bdot[data-kind="bench"][data-idx="${bi}"]`)), b = box(stage.querySelector(`.bslot[data-kind="slot"][data-idx="${s}"]`));
       if (!a || !b || bi < 0) return;
-      out.push({a, b, n: +x.afterRally || 1, inn: x.in, out: x.out, col: ARC[out.length % ARC.length]});
+      out.push({a, b, n: +x.afterRally || 1, inn: x.in, out: x.out, col: ARC[i % ARC.length]});
     });
     if (!out.length) return null;
     const l = L(), f = v => +v.toFixed(1), FS = 19, used = [], labs = [];
@@ -275,8 +285,8 @@
     const stage = document.querySelector('#court .bstage');
     if (o.court && stage) {
       const skip = n => !(n.classList && (n.classList.contains('bs-rot') || n.classList.contains('tshot-w') || n.id === 'tshotMsg'));
-      const sel = [...stage.querySelectorAll('.sel')]; sel.forEach(x => x.classList.remove('sel'));
-      try { court = await snap(h2i, stage, W - 36, skip); } finally { sel.forEach(x => x.classList.add('sel')); }
+      const sel = [...stage.querySelectorAll('.sel')]; sel.forEach(x => x.classList.remove('sel')); stage.classList.add('tshot-snap');
+      try { court = await snap(h2i, stage, W - 36, skip); } finally { sel.forEach(x => x.classList.add('sel')); stage.classList.remove('tshot-snap'); }
       if (o.arrows) { try { arrows = subArrows(T, stage, W - 36) || ''; } catch (e) { arrows = ''; } }
     }
     let bondsCard = '';
@@ -286,7 +296,7 @@
       if (has) { const skipB = n => !(n.tagName === 'P' || (n.classList && n.classList.contains('hint'))); try { bonds = await snap(h2i, bl, (W - 36 - 14) / 2 - 34, skipB); } catch (e) { bonds = ''; } }
       bondsCard = card(l.bonds, bonds ? `<img class="ts-bonds" src="${bonds}" alt="">` : muted(l.noBonds));
     }
-    const left = [o.score && partScore(st, l), o.subs && partSubs(T, l), o.attack && partAttack(T, l), bondsCard].filter(Boolean);
+    const left = [o.score && partScore(st, l), o.subs && partSubs(T, l, o.arrows && o.court), o.attack && partAttack(T, l), bondsCard].filter(Boolean);
     const right = [o.spec && partSpec(l), o.libero && partLibero(T, l), o.serve && partServe(T, l), o.coach && partCoach(T, l), o.cheer && partCheer(st, l)].filter(Boolean);
     // nur eine Spalte belegt: alles in eine volle Breite
     const grid = left.length && right.length ? `<div class="ts-grid"><div class="ts-col">${left.join('')}</div><div class="ts-col">${right.join('')}</div></div>`
@@ -307,11 +317,12 @@
   function css() {
     if (document.getElementById('tshot-css')) return;
     const s = document.createElement('style'); s.id = 'tshot-css';
-    s.textContent = `.tshot-w{position:absolute;z-index:6;top:1.2cqw;right:10.5cqw;display:flex;gap:.5em}
+    s.textContent = `.tshot-w{position:absolute;z-index:6;bottom:1.4cqw;left:11cqw;display:flex;gap:.5em}
+.tshot-snap .memf{opacity:0 !important;transition:none !important}
 .tshot-b{display:inline-flex;align-items:center;gap:.5em;padding:.45em .95em;border:0;border-radius:99px;background:rgba(13,22,34,.78);color:#fff;font:700 max(11px,1.05cqw) sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
-@media (max-width:700px){.tshot-w{top:auto;bottom:1.4cqw;right:11cqw}.tshot-b{padding:.5em .7em;font-size:13px}.tshot-b span+span{display:none}#tshotMsg{top:auto;bottom:calc(1.4cqw + 3em);right:11cqw}}
+@media (max-width:700px){.tshot-w{left:auto;right:11cqw}.tshot-b{padding:.5em .7em;font-size:13px}.tshot-b span+span{display:none}#tshotMsg{left:auto;right:11cqw}}
 .tshot-b:hover{background:rgba(54,179,198,.92);color:#04161a}.tshot-b:disabled{opacity:.6;cursor:progress}.tshot-q{background:rgba(240,122,22,.88)}.tshot-q:hover{background:#ffb04a;color:#1a0d00}
-#tshotMsg{position:absolute;z-index:6;top:calc(1.2cqw + 2.6em);right:10.5cqw;padding:.3em .8em;border-radius:8px;background:rgba(13,22,34,.85);color:#fff;font:600 max(11px,.95cqw) sans-serif}
+#tshotMsg{position:absolute;z-index:6;bottom:calc(1.4cqw + 3em);left:11cqw;padding:.3em .8em;border-radius:8px;background:rgba(13,22,34,.85);color:#fff;font:600 max(11px,.95cqw) sans-serif}
 .tsd{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px}
 .tsd-box{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#122030;color:#fff;border:1px solid rgba(127,216,230,.3);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);font:15px/1.35 "Libre Franklin",Arial,sans-serif}
 .tsd-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)}.tsd-h b{font-size:17px;font-weight:800;font-style:italic}
@@ -401,5 +412,8 @@
     mount(); new MutationObserver(mount).observe(court, {childList: true, subtree: true});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.HFH_TEAMSHOT = {build: o => build(Object.assign({}, opts(), o || {})), parts: PARTS, quick: QUICK, share: (o, mode) => share(Object.assign({}, opts(), o || {}), mode)};
+  // shoot(): Bild sofort als Download, für tools/discord/shots.cjs (Kanal #top-teams, GitHub-Workflow „Discord content“).
+  // Standard = Quick share ohne Score (in der Action wird nicht simuliert): Aufstellung, Wechsel-Pfeile, Wechsel-Ablauf, Libero, Coach.
+  const shoot = o => share(Object.assign({}, QUICK, {score: false}, o || {}), 'dl');
+  window.HFH_TEAMSHOT = {build: o => build(Object.assign({}, opts(), o || {})), parts: PARTS, quick: QUICK, shoot, share: (o, mode) => share(Object.assign({}, opts(), o || {}), mode)};
 })();

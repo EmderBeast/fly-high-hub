@@ -1,0 +1,2183 @@
+{
+ "id": "sp-cc-4.63.299-v3",
+ "title": "Every upcoming SP in Club Contest",
+ "poster": 20,
+ "scenes": [
+  {
+   "say": "Every upcoming SP in Club Contest. For all 16 players we checked the four best teams of each region in our simulator: how many points he scores, what the best replacement costs, and which part of his kit matters most. Skills and release dates are in the player videos on the wiki, here it is only Club Contest.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Upcoming SPs",
+      "in Club Contest"
+     ],
+     "size": 112,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "CC simulator 4.63.298 · 16 players",
+     "cue": "For all"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "Per player",
+     "text": "Points share · best replacement · key skill",
+     "color": "k",
+     "cue": "how many points",
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "Takahiro Hanamaki from Blazing Beach, a morale engine that also receives. Our Club Contest simulator, version 4 point 63, played every best team four hundred times. Hanamaki is in one of the four best Japan teams. The clearest case is the Quick team with 601 million points. The best replacement there, Kenma from Practice, costs 2 percent. His most valuable part is resonance four: switched off, the team loses 2 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Hanamaki · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "head": "Japan · vs Quick · 601 M",
+     "text": "Pos 4, out after rally 1",
+     "color": "g",
+     "at": 0.4
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 230,
+     "text": "601 M points",
+     "atF": 0.425414364640884
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 380,
+     "head": "Best replacement",
+     "text": "Kenma Practice · −2 %",
+     "color": "r",
+     "atF": 0.5939226519337016
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 520,
+     "head": "Most valuable part",
+     "text": "Resonance 4 · −2 % without",
+     "color": "p",
+     "atF": 0.787292817679558
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 660,
+     "head": "Method",
+     "text": "400 matches · alternatives 200 · skills off 300",
+     "color": "b",
+     "at": 1.2
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Now a team built around Hanamaki. Against Quick he is already in the best team. Our team search tried the best team with him in it against Receive: 633 million points, 5.2 percent below the best team without him. The lineup: Sugawara, Konoha, Bokuto, Aran, Shirabu, with Komi as libero. So he is playable there, just not the strongest choice.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Hanamaki · own best team vs Receive"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "BUILT AROUND HANAMAKI",
+     "right": "BOSS · RECEIVE",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5704,
+       "name": "Sugawara",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5506,
+       "name": "Konoha",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5505,
+       "name": "Bokuto",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5703,
+       "name": "Aran",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5206,
+       "name": "Hanamaki",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5205,
+       "name": "Shirabu",
+       "hl": false
+      }
+     ],
+     "cue": "The lineup"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 160,
+     "head": "Already in the best team",
+     "text": "Quick",
+     "color": "g",
+     "cue": "he is already"
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 300,
+     "text": "633 M points",
+     "cue": "million points"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 430,
+     "head": "vs best team",
+     "text": "−5.2 %",
+     "color": "r",
+     "cue": "percent below"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 560,
+     "head": "Libero",
+     "text": "Komi",
+     "color": "b",
+     "cue": "as libero"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 690,
+     "head": "Method",
+     "text": "Team search · 1000 matches · sim 4.63.299",
+     "color": "k",
+     "cue": "Our team search"
+    }
+   ]
+  },
+  {
+   "say": "Morisuke Yaku from Fireworks Festival, a libero who turns normal receives into perfect ones. Our Club Contest simulator, version 4 point 63, tried every character on every spot of the four best Japan teams. Yaku did not make any of them: on each spot, another card scored more. That can change with new players or a new boss rotation.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Yaku · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "head": "Japan best teams",
+     "text": "Not in any of the 4 teams",
+     "color": "r",
+     "atF": 0.5215686274509804
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 400,
+     "head": "Method",
+     "text": "Every character on every spot · 400 matches per team",
+     "color": "b",
+     "atF": 0.24313725490196078
+    },
+    {
+     "kind": "stamp",
+     "x": 120,
+     "y": 580,
+     "text": "Other cards scored more",
+     "red": true,
+     "atF": 0.6784313725490196
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 230,
+     "id": 5303,
+     "rot": -3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Now a team built around Yaku. Our team search tried the best team with him in it against Block: 525 million points, 5.2 percent below the best team without him. He plays libero. The lineup: Atsumu, Tendo, Aran, Bokuto, Kuroo, Hoshiumi. So he is playable there, just not the strongest choice.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Yaku · own best team vs Block"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "BUILT AROUND YAKU",
+     "right": "BOSS · BLOCK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5602,
+       "name": "Atsumu",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5601,
+       "name": "Tendo",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5703,
+       "name": "Aran",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5505,
+       "name": "Bokuto",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 6001,
+       "name": "Kuroo",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5701,
+       "name": "Hoshiumi",
+       "hl": false
+      }
+     ],
+     "cue": "The lineup"
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 300,
+     "text": "525 M points",
+     "cue": "million points"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 430,
+     "head": "vs best team",
+     "text": "−5.2 %",
+     "color": "r",
+     "cue": "percent below"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 690,
+     "head": "Method",
+     "text": "Team search · 1000 matches · sim 4.63.299",
+     "color": "k",
+     "cue": "Our team search"
+    }
+   ]
+  },
+  {
+   "say": "Shinsuke Kita from Fireworks Festival, a debuff captain who turns Tranquil stacks into strength. Our Club Contest simulator, version 4 point 63, played every best team four hundred times. Kita is in one of the four best Japan teams. The clearest case is the Quick team with 601 million points. The best replacement there, Iwaizumi from School Festival, costs 7 percent. His most valuable part is resonance four: switched off, the team loses 9 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Kita · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "head": "Japan · vs Quick · 601 M",
+     "text": "Pos 5, out after rally 2",
+     "color": "g",
+     "at": 0.4
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 230,
+     "text": "601 M points",
+     "atF": 0.4076086956521739
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 380,
+     "head": "Best replacement",
+     "text": "Iwaizumi ScF · −7 %",
+     "color": "r",
+     "atF": 0.5733695652173914
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 520,
+     "head": "Most valuable part",
+     "text": "Resonance 4 · −9 % without",
+     "color": "p",
+     "atF": 0.7907608695652174
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 660,
+     "head": "Method",
+     "text": "400 matches · alternatives 200 · skills off 300",
+     "color": "b",
+     "at": 1.2
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Now a team built around Kita. Against Quick he is already in the best team. Our team search tried the best team with him in it against Block: 527 million points, 4.8 percent below the best team without him. The lineup: Kageyama, Kuroo, Tendo, Bokuto, Atsumu, with Komi as libero. So he is playable there, just not the strongest choice.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Kita · own best team vs Block"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "BUILT AROUND KITA",
+     "right": "BOSS · BLOCK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5902,
+       "name": "Kageyama",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 6001,
+       "name": "Kuroo",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5601,
+       "name": "Tendo",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5505,
+       "name": "Bokuto",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 2707,
+       "name": "Atsumu",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5304,
+       "name": "Kita",
+       "hl": true
+      }
+     ],
+     "cue": "The lineup"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 160,
+     "head": "Already in the best team",
+     "text": "Quick",
+     "color": "g",
+     "cue": "he is already"
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 300,
+     "text": "527 M points",
+     "cue": "million points"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 430,
+     "head": "vs best team",
+     "text": "−4.8 %",
+     "color": "r",
+     "cue": "percent below"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 560,
+     "head": "Libero",
+     "text": "Komi",
+     "color": "b",
+     "cue": "as libero"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 690,
+     "head": "Method",
+     "text": "Team search · 1000 matches · sim 4.63.299",
+     "color": "k",
+     "cue": "Our team search"
+    }
+   ]
+  },
+  {
+   "say": "Rintaro Suna from Fireworks Festival, a slow starter who explodes later. Our Club Contest simulator, version 4 point 63, tried every character on every spot of the four best Japan teams. Suna did not make any of them: on each spot, another card scored more. That can change with new players or a new boss rotation.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Suna · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "head": "Japan best teams",
+     "text": "Not in any of the 4 teams",
+     "color": "r",
+     "atF": 0.5215686274509804
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 400,
+     "head": "Method",
+     "text": "Every character on every spot · 400 matches per team",
+     "color": "b",
+     "atF": 0.24313725490196078
+    },
+    {
+     "kind": "stamp",
+     "x": 120,
+     "y": 580,
+     "text": "Other cards scored more",
+     "red": true,
+     "atF": 0.6784313725490196
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 230,
+     "id": 5305,
+     "rot": -3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Now a team built around Suna. Our team search tried the best team with him in it against Power: 539 million points, 6.7 percent below the best team without him. The lineup: Aone, Tendo, Kuroo, Bokuto, Sugawara, with Komi as libero. So he is playable there, just not the strongest choice.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Suna · own best team vs Power"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "BUILT AROUND SUNA",
+     "right": "BOSS · POWER",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5203,
+       "name": "Aone",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5601,
+       "name": "Tendo",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 6001,
+       "name": "Kuroo",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5505,
+       "name": "Bokuto",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5704,
+       "name": "Sugawara",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5305,
+       "name": "Suna",
+       "hl": true
+      }
+     ],
+     "cue": "The lineup"
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 300,
+     "text": "539 M points",
+     "cue": "million points"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 430,
+     "head": "vs best team",
+     "text": "−6.7 %",
+     "color": "r",
+     "cue": "percent below"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 560,
+     "head": "Libero",
+     "text": "Komi",
+     "color": "b",
+     "cue": "as libero"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 690,
+     "head": "Method",
+     "text": "Team search · 1000 matches · sim 4.63.299",
+     "color": "k",
+     "cue": "Our team search"
+    }
+   ]
+  },
+  {
+   "say": "Yuji Terushima from Fireworks Festival, a power spiker who feeds on perfect touches. Our Club Contest simulator, version 4 point 63, tried every character on every spot of the four best Japan teams. Terushima did not make any of them: on each spot, another card scored more. That can change with new players or a new boss rotation.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Terushima · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "head": "Japan best teams",
+     "text": "Not in any of the 4 teams",
+     "color": "r",
+     "atF": 0.5307692307692308
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 400,
+     "head": "Method",
+     "text": "Every character on every spot · 400 matches per team",
+     "color": "b",
+     "atF": 0.23846153846153847
+    },
+    {
+     "kind": "stamp",
+     "x": 120,
+     "y": 580,
+     "text": "Other cards scored more",
+     "red": true,
+     "atF": 0.6846153846153846
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 230,
+     "id": 5306,
+     "rot": -3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Now a team built around Terushima. Our team search tried the best team with him in it against Block: 532 million points, 3.8 percent below the best team without him. The lineup: Kageyama, Kuroo, Tendo, Bokuto, Hirugami, with Komi as libero. So he is playable there, just not the strongest choice.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Terushima · own best team vs Block"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "BUILT AROUND TERUSHIMA",
+     "right": "BOSS · BLOCK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5902,
+       "name": "Kageyama",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 6001,
+       "name": "Kuroo",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5601,
+       "name": "Tendo",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5505,
+       "name": "Bokuto",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5702,
+       "name": "Hirugami",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5306,
+       "name": "Terushima",
+       "hl": true
+      }
+     ],
+     "cue": "The lineup"
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 300,
+     "text": "532 M points",
+     "cue": "million points"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 430,
+     "head": "vs best team",
+     "text": "−3.8 %",
+     "color": "r",
+     "cue": "percent below"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 560,
+     "head": "Libero",
+     "text": "Komi",
+     "color": "b",
+     "cue": "as libero"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 690,
+     "head": "Method",
+     "text": "Team search · 1000 matches · sim 4.63.299",
+     "color": "k",
+     "cue": "Our team search"
+    }
+   ]
+  },
+  {
+   "say": "Kotaro Bokuto from School Festival, the Awakening ace. Our Club Contest simulator, version 4 point 63, played every best team four hundred times. Bokuto is in all four best Japan teams. The clearest case is the Receive team with 669 million points, where he scores 88 percent of them. The best replacement there, Hoshiumi from Winter Sports, costs 58 percent. His most valuable part is resonance four: switched off, the team loses 42 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Bokuto · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "head": "Japan · vs Receive · 669 M",
+     "text": "Starts on pos 1, whole match · 88 % of points",
+     "color": "g",
+     "at": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 395,
+     "head": "Japan · vs Quick · 601 M",
+     "text": "Starts on pos 1, whole match · 89 % of points",
+     "color": "k",
+     "at": 0.9
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 560,
+     "head": "Japan · vs Block · 530 M",
+     "text": "Starts on pos 1, whole match · 83 % of points",
+     "color": "k",
+     "at": 1.4
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 725,
+     "head": "Japan · vs Power · 575 M",
+     "text": "Starts on pos 1, whole match · 83 % of points",
+     "color": "k",
+     "at": 1.9
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 230,
+     "text": "669 M points",
+     "atF": 0.36159600997506236
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 380,
+     "head": "Best replacement",
+     "text": "Hoshiumi WS · −58 %",
+     "color": "r",
+     "atF": 0.6084788029925187
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 520,
+     "head": "Most valuable part",
+     "text": "Resonance 4 · −42 % without",
+     "color": "p",
+     "atF": 0.8054862842892768
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 660,
+     "head": "Method",
+     "text": "400 matches · alternatives 200 · skills off 300",
+     "color": "b",
+     "at": 1.2
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Akinori Konoha from School Festival, an opposite who supports defense and attack. Our Club Contest simulator, version 4 point 63, played every best team four hundred times. Konoha is in two of the four best Japan teams. The clearest case is the Quick team with 601 million points. The best replacement there, Kenma from Sakura, costs 12 percent. His most valuable part is Show Your Skills: switched off, the team loses 5 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Konoha · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "head": "Japan · vs Quick · 601 M",
+     "text": "Pos 3, out after rally 3",
+     "color": "g",
+     "at": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 395,
+     "head": "Japan · vs Receive · 669 M",
+     "text": "Pos 2, out after rally 4",
+     "color": "k",
+     "at": 0.9
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 230,
+     "text": "601 M points",
+     "atF": 0.42105263157894735
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 380,
+     "head": "Best replacement",
+     "text": "Kenma Sakura · −12 %",
+     "color": "r",
+     "atF": 0.590027700831025
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 520,
+     "head": "Most valuable part",
+     "text": "Show Your Skills · −5 % without",
+     "color": "p",
+     "atF": 0.7811634349030471
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 660,
+     "head": "Method",
+     "text": "400 matches · alternatives 200 · skills off 300",
+     "color": "b",
+     "at": 1.2
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Now a team built around Konoha. Against Receive and Quick he is already in the best team. Our team search tried the best team with him in it against Block: 499 million points, 9.9 percent below the best team without him. The lineup: Tendo, Kuroo, Bokuto, Hirugami, Hoshiumi, with Komi as libero. So he is playable there, just not the strongest choice.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Konoha · own best team vs Block"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "BUILT AROUND KONOHA",
+     "right": "BOSS · BLOCK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5601,
+       "name": "Tendo",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 6001,
+       "name": "Kuroo",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5506,
+       "name": "Konoha",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5505,
+       "name": "Bokuto",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5702,
+       "name": "Hirugami",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5701,
+       "name": "Hoshiumi",
+       "hl": false
+      }
+     ],
+     "cue": "The lineup"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 160,
+     "head": "Already in the best team",
+     "text": "Receive · Quick",
+     "color": "g",
+     "cue": "he is already"
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 300,
+     "text": "499 M points",
+     "cue": "million points"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 430,
+     "head": "vs best team",
+     "text": "−9.9 %",
+     "color": "r",
+     "cue": "percent below"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 560,
+     "head": "Libero",
+     "text": "Komi",
+     "color": "b",
+     "cue": "as libero"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 690,
+     "head": "Method",
+     "text": "Team search · 1000 matches · sim 4.63.299",
+     "color": "k",
+     "cue": "Our team search"
+    }
+   ]
+  },
+  {
+   "say": "Haruki Komi from School Festival, the libero for morale teams. Our Club Contest simulator, version 4 point 63, played every best team four hundred times. Komi is in all four best Japan teams. The clearest case is the Quick team with 601 million points. The best replacement there, Nishinoya from Jazz, costs 19 percent. His most valuable part is Defensive Expert: switched off, the team loses 11 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Komi · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "head": "Japan · vs Quick · 601 M",
+     "text": "Libero (for OP) · 7 % of points",
+     "color": "g",
+     "at": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 395,
+     "head": "Japan · vs Receive · 669 M",
+     "text": "Libero (for S) · 6 % of points",
+     "color": "k",
+     "at": 0.9
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 560,
+     "head": "Japan · vs Power · 575 M",
+     "text": "Libero (for S) · 8 % of points",
+     "color": "k",
+     "at": 1.4
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 725,
+     "head": "Japan · vs Block · 530 M",
+     "text": "Libero (for WS) · 9 % of points",
+     "color": "k",
+     "at": 1.9
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 230,
+     "text": "601 M points",
+     "atF": 0.4028169014084507
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 380,
+     "head": "Best replacement",
+     "text": "Nishinoya Jazz · −19 %",
+     "color": "r",
+     "atF": 0.5746478873239437
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 520,
+     "head": "Most valuable part",
+     "text": "Defensive Expert · −11 % without",
+     "color": "p",
+     "atF": 0.7746478873239436
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 660,
+     "head": "Method",
+     "text": "400 matches · alternatives 200 · skills off 300",
+     "color": "b",
+     "at": 1.2
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Kiyoomi Sakusa from Winter Break, a perfectionist who grows from debuffs. Our Club Contest simulator, version 4 point 63, tried every character on every spot of the four best Japan teams. Sakusa did not make any of them: on each spot, another card scored more. That can change with new players or a new boss rotation.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Sakusa · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "head": "Japan best teams",
+     "text": "Not in any of the 4 teams",
+     "color": "r",
+     "atF": 0.5252918287937743
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 400,
+     "head": "Method",
+     "text": "Every character on every spot · 400 matches per team",
+     "color": "b",
+     "atF": 0.24124513618677043
+    },
+    {
+     "kind": "stamp",
+     "x": 120,
+     "y": 580,
+     "text": "Other cards scored more",
+     "red": true,
+     "atF": 0.6809338521400778
+    }
+   ]
+  },
+  {
+   "say": "Now a team built around Sakusa. Our team search tried the best team with him in it against Block: 524 million points, 5.3 percent below the best team without him. The lineup: Bokuto, Hirugami, Tendo, Osamu, Atsumu, with Komi as libero. So he is playable there, just not the strongest choice.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Sakusa · own best team vs Block"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "BUILT AROUND SAKUSA",
+     "right": "BOSS · BLOCK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "Bokuto",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5702,
+       "name": "Hirugami",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5601,
+       "name": "Tendo",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5603,
+       "name": "Osamu",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5602,
+       "name": "Atsumu",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5604,
+       "name": "Sakusa",
+       "hl": true
+      }
+     ],
+     "cue": "The lineup"
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 300,
+     "text": "524 M points",
+     "cue": "million points"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 430,
+     "head": "vs best team",
+     "text": "−5.3 %",
+     "color": "r",
+     "cue": "percent below"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 560,
+     "head": "Libero",
+     "text": "Komi",
+     "color": "b",
+     "cue": "as libero"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 690,
+     "head": "Method",
+     "text": "Team search · 1000 matches · sim 4.63.299",
+     "color": "k",
+     "cue": "Our team search"
+    }
+   ]
+  },
+  {
+   "say": "Motoya Komori from Winter Break, a setting libero for debuff teams. Our Club Contest simulator, version 4 point 63, tried every character on every spot of the four best Japan teams. Komori did not make any of them: on each spot, another card scored more. That can change with new players or a new boss rotation.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Komori · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "head": "Japan best teams",
+     "text": "Not in any of the 4 teams",
+     "color": "r",
+     "atF": 0.5252918287937743
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 400,
+     "head": "Method",
+     "text": "Every character on every spot · 400 matches per team",
+     "color": "b",
+     "atF": 0.24124513618677043
+    },
+    {
+     "kind": "stamp",
+     "x": 120,
+     "y": 580,
+     "text": "Other cards scored more",
+     "red": true,
+     "atF": 0.6809338521400778
+    }
+   ]
+  },
+  {
+   "say": "Now a team built around Komori. Our team search tried the best team with him in it against Block: 514 million points, 7.1 percent below the best team without him. He plays libero. The lineup: Bokuto, Atsumu, Tendo, Osamu, Kita, Hoshiumi. So he is playable there, just not the strongest choice.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Komori · own best team vs Block"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "BUILT AROUND KOMORI",
+     "right": "BOSS · BLOCK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "Bokuto",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5602,
+       "name": "Atsumu",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5601,
+       "name": "Tendo",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5603,
+       "name": "Osamu",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5304,
+       "name": "Kita",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5701,
+       "name": "Hoshiumi",
+       "hl": false
+      }
+     ],
+     "cue": "The lineup"
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 300,
+     "text": "514 M points",
+     "cue": "million points"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 430,
+     "head": "vs best team",
+     "text": "−7.1 %",
+     "color": "r",
+     "cue": "percent below"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 690,
+     "head": "Method",
+     "text": "Team search · 1000 matches · sim 4.63.299",
+     "color": "k",
+     "cue": "Our team search"
+    }
+   ]
+  },
+  {
+   "say": "Aran Ojiro from Winter Sports, a power ace who trades stamina for strength. Our Club Contest simulator, version 4 point 63, played every best team four hundred times. Aran is in one of the four best Japan teams. The clearest case is the Receive team with 669 million points. The best replacement there, Ushijima from Blazing Beach, costs 10 percent. His most valuable part is Ultimate Offense: switched off, the team loses 1 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Aran · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "head": "Japan · vs Receive · 669 M",
+     "text": "Pos 4, out after rally 2",
+     "color": "g",
+     "at": 0.4
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 230,
+     "text": "669 M points",
+     "atF": 0.40431266846361186
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 380,
+     "head": "Best replacement",
+     "text": "Ushijima BB · −10 %",
+     "color": "r",
+     "atF": 0.5741239892183289
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 520,
+     "head": "Most valuable part",
+     "text": "Ultimate Offense · −1 % without",
+     "color": "p",
+     "atF": 0.7870619946091644
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 660,
+     "head": "Method",
+     "text": "400 matches · alternatives 200 · skills off 300",
+     "color": "b",
+     "at": 1.2
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Now a team built around Aran. Against Receive he is already in the best team. Our team search tried the best team with him in it against Block: 524 million points, 5.3 percent below the best team without him. The lineup: Bokuto, Hirugami, Tendo, Atsumu, Osamu, with Komi as libero. So he is playable there, just not the strongest choice.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Aran · own best team vs Block"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "BUILT AROUND ARAN",
+     "right": "BOSS · BLOCK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "Bokuto",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5702,
+       "name": "Hirugami",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5601,
+       "name": "Tendo",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5602,
+       "name": "Atsumu",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5603,
+       "name": "Osamu",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5703,
+       "name": "Aran",
+       "hl": true
+      }
+     ],
+     "cue": "The lineup"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 160,
+     "head": "Already in the best team",
+     "text": "Receive",
+     "color": "g",
+     "cue": "he is already"
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 300,
+     "text": "524 M points",
+     "cue": "million points"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 430,
+     "head": "vs best team",
+     "text": "−5.3 %",
+     "color": "r",
+     "cue": "percent below"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 560,
+     "head": "Libero",
+     "text": "Komi",
+     "color": "b",
+     "cue": "as libero"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 690,
+     "head": "Method",
+     "text": "Team search · 1000 matches · sim 4.63.299",
+     "color": "k",
+     "cue": "Our team search"
+    }
+   ]
+  },
+  {
+   "say": "Koshi Sugawara from Winter Sports, a setter who turns lost stamina into team buffs. Our Club Contest simulator, version 4 point 63, played every best team four hundred times. Sugawara is in all four best Japan teams. The clearest case is the Receive team with 669 million points. The best replacement there, Lev from Term-End, costs 28 percent. His most valuable part is Strong-Willed: switched off, the team loses 14 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Sugawara · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "head": "Japan · vs Receive · 669 M",
+     "text": "Starts on pos 5, whole match · 3 % of points",
+     "color": "g",
+     "at": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 395,
+     "head": "Japan · vs Block · 530 M",
+     "text": "Comes in on pos 2 after rally 1 · 2 % of points",
+     "color": "k",
+     "at": 0.9
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 560,
+     "head": "Japan · vs Power · 575 M",
+     "text": "Comes in on pos 6 after rally 1 · 2 % of points",
+     "color": "k",
+     "at": 1.4
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 725,
+     "head": "Japan · vs Quick · 601 M",
+     "text": "Comes in on pos 2 after rally 1 · 1 % of points",
+     "color": "k",
+     "at": 1.9
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 230,
+     "text": "669 M points",
+     "atF": 0.41292134831460675
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 380,
+     "head": "Best replacement",
+     "text": "Lev TE · −28 %",
+     "color": "r",
+     "atF": 0.5898876404494382
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 520,
+     "head": "Most valuable part",
+     "text": "Strong-Willed · −14 % without",
+     "color": "p",
+     "atF": 0.7837078651685393
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 660,
+     "head": "Method",
+     "text": "400 matches · alternatives 200 · skills off 300",
+     "color": "b",
+     "at": 1.2
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Tetsuro Kuroo from School Flag, Nekoma's captain with MAINTAIN stacks. Our Club Contest simulator, version 4 point 63, played every best team four hundred times. Kuroo is in one of the four best Japan teams. The clearest case is the Power team with 575 million points. The best replacement there, Aone from Blazing Beach, costs 8 percent. His most valuable part is resonance four: switched off, the team loses 8 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Kuroo · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "head": "Japan · vs Power · 575 M",
+     "text": "Pos 3, out after rally 1",
+     "color": "g",
+     "at": 0.4
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 230,
+     "text": "575 M points",
+     "atF": 0.41597796143250687
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 380,
+     "head": "Best replacement",
+     "text": "Aone BB · −8 %",
+     "color": "r",
+     "atF": 0.5840220385674931
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 520,
+     "head": "Most valuable part",
+     "text": "Resonance 4 · −8 % without",
+     "color": "p",
+     "atF": 0.7878787878787878
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 660,
+     "head": "Method",
+     "text": "400 matches · alternatives 200 · skills off 300",
+     "color": "b",
+     "at": 1.2
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Now a team built around Kuroo. Against Power and Quick he is already in the best team. Our team search tried the best team with him in it against Block: 494 million points, 10.7 percent below the best team without him. The lineup: Tendo, Shirabu, Bokuto, Hirugami, Hoshiumi, with Komi as libero. So he is playable there, just not the strongest choice.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Kuroo · own best team vs Block"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "BUILT AROUND KUROO",
+     "right": "BOSS · BLOCK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5601,
+       "name": "Tendo",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5205,
+       "name": "Shirabu",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 6001,
+       "name": "Kuroo",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5505,
+       "name": "Bokuto",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5702,
+       "name": "Hirugami",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5701,
+       "name": "Hoshiumi",
+       "hl": false
+      }
+     ],
+     "cue": "The lineup"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 160,
+     "head": "Already in the best team",
+     "text": "Power · Quick",
+     "color": "g",
+     "cue": "he is already"
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 300,
+     "text": "494 M points",
+     "cue": "million points"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 430,
+     "head": "vs best team",
+     "text": "−10.7 %",
+     "color": "r",
+     "cue": "percent below"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 560,
+     "head": "Libero",
+     "text": "Komi",
+     "color": "b",
+     "cue": "as libero"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 690,
+     "head": "Method",
+     "text": "Team search · 1000 matches · sim 4.63.299",
+     "color": "k",
+     "cue": "Our team search"
+    }
+   ]
+  },
+  {
+   "say": "Daichi Sawamura from School Flag, Karasuno's captain with Fly stacks. Our Club Contest simulator, version 4 point 63, tried every character on every spot of the four best Japan teams. Sawamura did not make any of them: on each spot, another card scored more. That can change with new players or a new boss rotation.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Sawamura · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "head": "Japan best teams",
+     "text": "Not in any of the 4 teams",
+     "color": "r",
+     "atF": 0.528957528957529
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 400,
+     "head": "Method",
+     "text": "Every character on every spot · 400 matches per team",
+     "color": "b",
+     "atF": 0.23938223938223938
+    },
+    {
+     "kind": "stamp",
+     "x": 120,
+     "y": 580,
+     "text": "Other cards scored more",
+     "red": true,
+     "atF": 0.6833976833976834
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 230,
+     "id": 6002,
+     "rot": -3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Now a team built around Sawamura. Our team search tried the best team with him in it against Quick: 590 million points, 3.5 percent below the best team without him. The lineup: Bokuto, Shirabu, Konoha, Kuroo, Kita, with Komi as libero. So he is playable there, just not the strongest choice.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Sawamura · own best team vs Quick"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "BUILT AROUND SAWAMURA",
+     "right": "BOSS · QUICK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "Bokuto",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5205,
+       "name": "Shirabu",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5506,
+       "name": "Konoha",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 6001,
+       "name": "Kuroo",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5304,
+       "name": "Kita",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 6002,
+       "name": "Sawamura",
+       "hl": true
+      }
+     ],
+     "cue": "The lineup"
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 300,
+     "text": "590 M points",
+     "cue": "million points"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 430,
+     "head": "vs best team",
+     "text": "−3.5 %",
+     "color": "r",
+     "cue": "percent below"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 560,
+     "head": "Libero",
+     "text": "Komi",
+     "color": "b",
+     "cue": "as libero"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 690,
+     "head": "Method",
+     "text": "Team search · 1000 matches · sim 4.63.299",
+     "color": "k",
+     "cue": "Our team search"
+    }
+   ]
+  },
+  {
+   "say": "Kei Tsukishima from Halloween, a blocker who collects intel. Our Club Contest simulator, version 4 point 63, tried every character on every spot of the four best Japan teams. Tsukishima did not make any of them: on each spot, another card scored more. That can change with new players or a new boss rotation.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Tsukishima · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 250,
+     "head": "Japan best teams",
+     "text": "Not in any of the 4 teams",
+     "color": "r",
+     "atF": 0.5325670498084292
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 400,
+     "head": "Method",
+     "text": "Every character on every spot · 400 matches per team",
+     "color": "b",
+     "atF": 0.23754789272030652
+    },
+    {
+     "kind": "stamp",
+     "x": 120,
+     "y": 580,
+     "text": "Other cards scored more",
+     "red": true,
+     "atF": 0.685823754789272
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 230,
+     "id": 6101,
+     "rot": -3,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Now a team built around Tsukishima. Our team search tried the best team with him in it against Block: 507 million points, 8.4 percent below the best team without him. The lineup: Atsumu, Tendo, Bokuto, Osamu, Kuroo, with Komi as libero. So he is playable there, just not the strongest choice.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Tsukishima · own best team vs Block"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "BUILT AROUND TSUKISHIMA",
+     "right": "BOSS · BLOCK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5602,
+       "name": "Atsumu",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5601,
+       "name": "Tendo",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 6101,
+       "name": "Tsukishima",
+       "hl": true
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5505,
+       "name": "Bokuto",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5603,
+       "name": "Osamu",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 6001,
+       "name": "Kuroo",
+       "hl": false
+      }
+     ],
+     "cue": "The lineup"
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 300,
+     "text": "507 M points",
+     "cue": "million points"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 430,
+     "head": "vs best team",
+     "text": "−8.4 %",
+     "color": "r",
+     "cue": "percent below"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 560,
+     "head": "Libero",
+     "text": "Komi",
+     "color": "b",
+     "cue": "as libero"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 690,
+     "head": "Method",
+     "text": "Team search · 1000 matches · sim 4.63.299",
+     "color": "k",
+     "cue": "Our team search"
+    }
+   ]
+  },
+  {
+   "say": "Tadashi Yamaguchi from Halloween, a pinch server who powers up from the bench. Our Club Contest simulator, version 4 point 63, played every best team four hundred times. Yamaguchi is in all four best Japan teams. The clearest case is the Power team with 575 million points. The best replacement there, the regular Kita card, costs 4 percent. His most valuable part is resonance two: switched off, the team loses 4 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Yamaguchi · CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "head": "Japan · vs Power · 575 M",
+     "text": "Bench only",
+     "color": "g",
+     "at": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 395,
+     "head": "Japan · vs Block · 530 M",
+     "text": "Bench only",
+     "color": "k",
+     "at": 0.9
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 560,
+     "head": "Japan · vs Receive · 669 M",
+     "text": "Bench only",
+     "color": "k",
+     "at": 1.4
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 725,
+     "head": "Japan · vs Quick · 601 M",
+     "text": "Bench only",
+     "color": "k",
+     "at": 1.9
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 230,
+     "text": "575 M points",
+     "atF": 0.41456582633053224
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 380,
+     "head": "Best replacement",
+     "text": "Kita (base card) · −4 %",
+     "color": "r",
+     "atF": 0.5854341736694678
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 520,
+     "head": "Most valuable part",
+     "text": "Resonance 2 · −4 % without",
+     "color": "p",
+     "atF": 0.7871148459383753
+    },
+    {
+     "kind": "chip",
+     "x": 1080,
+     "y": 660,
+     "head": "Method",
+     "text": "400 matches · alternatives 200 · skills off 300",
+     "color": "b",
+     "at": 1.2
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Summary. In every best team of a region: Bokuto, Komi, Sugawara and Yamaguchi. In no best team: Yaku, Suna, Terushima, Sakusa, Komori, Sawamura and Tsukishima. The full teams with subs and libero are in the Club Contest simulator on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Summary"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "In every best team",
+     "text": "Bokuto · Komi · Sugawara · Yamaguchi",
+     "color": "g",
+     "w": 1500,
+     "cue": "In every"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 420,
+     "head": "In no best team",
+     "text": "Yaku · Suna · Terushima · Sakusa · Komori · Sawamura · Tsukishima",
+     "color": "r",
+     "w": 1500,
+     "cue": "In no best"
+    },
+    {
+     "kind": "logo",
+     "x": 1400,
+     "y": 600,
+     "at": 0.4,
+     "rot": 4,
+     "size": 260
+    }
+   ]
+  }
+ ],
+ "style": "v3",
+ "from": "sp-cc-4.63.299-v2"
+}

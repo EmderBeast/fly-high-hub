@@ -1,0 +1,880 @@
+{
+ "id": "skills-8-2026-12-13-v3",
+ "title": "Every card's skills · Part 8",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "Every card's skills, part 8: Tokonami and Yukigaoka. 13 cards, strongest first. For each card you see all four skills, and we explain the ultimate. Values are at the highest skill level.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Every card's skills",
+      "Part 8"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Tokonami · Yukigaoka",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "In this part",
+     "text": "13 cards · all 4 skills",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "Tokonami. Hikaru Komaki, R wing spiker. Ultimate, Hearty Receive: Komaki performs a Receive with 220 percent of Receive stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Tokonami · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1401,
+     "name": "KOMAKI",
+     "sub": "R · TOKONAMI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hearty Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Basic Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Receive",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Kazuma Chaya, R middle blocker. Ultimate, Hearty Block: Chaya performs a Block with 185 percent of Block stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Tokonami · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1403,
+     "name": "CHAYA",
+     "sub": "R · TOKONAMI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hearty Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Basic Blocking",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Block",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Hayato Ikejiri, R wing spiker. Ultimate, Hearty Spike: Ikejiri performs a Power Spike with 220 percent of Power Attack stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Tokonami · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1404,
+     "name": "IKEJIRI",
+     "sub": "R · TOKONAMI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hearty Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Indomitable",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Hiroki Tamagawa, R opposite. Ultimate, Hearty Spike: Tamagawa performs a Power Spike with 220 percent of Power Attack stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Tokonami · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1405,
+     "name": "TAMAGAWA",
+     "sub": "R · TOKONAMI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hearty Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Momentum Rush",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Yoshiharu Haga, R setter. Ultimate, Hearty Setting: Haga performs a Set with 220 percent of Set stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Tokonami · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1409,
+     "name": "HAGA",
+     "sub": "R · TOKONAMI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hearty Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Basic Setting",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Setting",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Rikuto Shibuya, R middle blocker. Ultimate, Hearty Block: Shibuya performs a Block with 185 percent of Block stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Tokonami · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1410,
+     "name": "SHIBUYA",
+     "sub": "R · TOKONAMI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hearty Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Basic Blocking",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Block",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Taiga Sakurai, R libero. Ultimate, Hearty Receive: Sakurai performs a Receive with 220 percent of Receive stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Tokonami · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1412,
+     "name": "SAKURAI",
+     "sub": "R · TOKONAMI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Save",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hearty Save",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Basic Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Receive",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Yukigaoka. Shoyo Hinata from Yukigaoka, R middle blocker. Ultimate, Thirst For Victory: Hinata performs a Quick Spike with 220 percent of Quick Attack stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Yukigaoka · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 3101,
+     "name": "HINATA",
+     "sub": "R · YUKIGAOKA · Y",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Jump Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Still Fighting",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Running Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Thirst For Victory",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Saiya Suzuki, N opposite. Ultimate, Hearty Receive: Suzuki performs a Receive with 195 percent of Receive stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Yukigaoka · N"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 3102,
+     "name": "SUZUKI",
+     "sub": "N · YUKIGAOKA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Entry Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Entry Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Entry Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Receive",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Yuki Kawashima, N middle blocker. Ultimate, Hearty Block: Kawashima performs a Block with 165 percent of Block stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Yukigaoka · N"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 3103,
+     "name": "KAWASHIMA",
+     "sub": "N · YUKIGAOKA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Entry Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Entry Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Entry Blocking",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Block",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Tatsuya Mori, N wing spiker. Ultimate, Hearty Spike: Mori performs a Power Spike with 195 percent of Power Attack stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Yukigaoka · N"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 3104,
+     "name": "MORI",
+     "sub": "N · YUKIGAOKA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Entry Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Entry Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Entry Blocking",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Koji Sekimukai, N wing spiker. Ultimate, Hearty Receive: Sekimukai performs a Receive with 195 percent of Receive stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Yukigaoka · N"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 3105,
+     "name": "SEKIMUKAI",
+     "sub": "N · YUKIGAOKA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Entry Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hearty Save",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Entry Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Receive",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Yukitaka Izumi, N setter. Ultimate, Hearty Setting: Izumi performs a Set with 195 percent of Set stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Yukigaoka · N"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 3106,
+     "name": "IZUMI",
+     "sub": "N · YUKIGAOKA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Entry Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Entry Setting",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Entry Blocking",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Setting",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Full skill texts, resonances and bonds for every card are in the wiki on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Every card",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/players",
+     "white": true,
+     "at": 1.4
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "skills-8-2026-12-13-v2"
+}

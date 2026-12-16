@@ -1,14 +1,17 @@
 """Match Guess täglich automatisch mitschneiden (Emders PC, Windows-Aufgabe; 15.12.2026).
 
 Ablauf (dauert ~2-4 Min., nichts wird verbraucht oder verändert):
- 1. Abbruch, wenn Port 10104 belegt ist (Launcher/Relay läuft schon) oder das Spiel in der Instanz gerade offen ist.
+ 0. Hat in den letzten 2,5 h (nach 06:00 UTC) schon jemand eingeloggt, z. B. Emder über den Launcher-Relay, der
+    auch mitschneidet, wird dieses Paket genommen und nichts gestartet.
+ 1. Abbruch, wenn das Spiel in der Instanz gerade offen ist (jemand spielt dort).
  2. LDPlayer-Instanz (Standard: Name enthält "wcygarch", NIE Emder) starten, falls aus.
- 3. Relay-Schalter relay_passive.json auf {"on": true}: der Relay reicht jedes Paket byte-gleich durch und sendet
-    nichts Eigenes (kein Timer, keine KI, kein Inject, kein Minigame-Boost). Nur Mitlesen.
- 4. Relay starten, im Emulator die Umleitung Port 10104 -> Relay (iptables + adb reverse) setzen, Spiel starten.
+ 3. Eigener Relay auf Port 10124 mit RELAY_PASSIVE=1: reicht jedes Paket byte-gleich durch und sendet nichts
+    Eigenes (kein Timer, keine KI, kein Inject, kein Minigame-Boost). Läuft neben einem offenen Launcher-Relay (10104).
+ 4. Im Emulator Umleitung Spielport 10104 -> 127.0.0.1:10124 (iptables + adb reverse) setzen, Spiel starten.
+    Vorhandene Umleitungen/Proxy der Instanz werden gemerkt und danach wiederhergestellt.
  5. Bis zum Login-Paket MatchGuessInfoS2C (0x4901) alle 8 s in die Bildmitte tippen ("Tippen zum Starten").
     Das Paket kommt im Login-Schwall mit, Match Guess muss nicht geöffnet werden.
- 6. Spiel schließen, Umleitung entfernen, Relay beenden, Schalter zurück, Instanz wieder aus (wenn wir sie gestartet haben).
+ 6. Spiel schließen, Umleitung zurück, Relay beenden, Instanz wieder aus (wenn wir sie gestartet haben).
  7. Paket auslesen -> tools/matchguess/capture/term<N>.json im Hub-Repo, commit + push. Die GitHub Action
     "Match Guess auto" rechnet die Prognose und baut Wiki + Discord-Beitrag.
 
@@ -28,13 +31,15 @@ DEFAULTS = {
     "repo": r"D:\HFH\mg-auto\fly-high-hub",          # Klon von EmderBeast/fly-high-hub (wird angelegt)
     "remote": "https://github.com/EmderBeast/fly-high-hub.git",
     "login_timeout": 420,
+    "also_captures": [r"D:\HFH\HFH-FlyHigh"],     # weitere Launcher-Ordner, deren Relay-Mitschnitte mitzählen
 }
 CFG = dict(DEFAULTS, **(json.loads((HERE / "mg_auto.json").read_text(encoding="utf-8")) if (HERE / "mg_auto.json").exists() else {}))
 BASE, LD = Path(CFG["base"]), Path(CFG["ldplayer"])
 ADB, CONSOLE = str(LD / "adb.exe"), str(LD / "ldconsole.exe")
 PKG, ACT = "com.garena.game.haikyu", "com.garena.game.haikyu/.icon_2_Activity"
-PORT = 10104
-RULE = f"OUTPUT -p tcp --dport {PORT} -j DNAT --to-destination 127.0.0.1:{PORT}"
+PORT = 10104            # Spielport im Emulator
+OWN = 10124             # eigener Relay-Port: läuft parallel zum Launcher-Relay auf 10104 (15.12.)
+RULE = f"OUTPUT -p tcp --dport {PORT} -j DNAT --to-destination 127.0.0.1:{OWN}"
 INFO, COMMON = (73 << 8) + 1, (73 << 8) + 5
 LOG = BASE / "captures" / "matchguess" / "auto.log"
 LOCK = BASE / "captures" / "matchguess" / "auto.lock"   # existiert, solange ein Lauf die Instanz benutzt (andere Skripte warten)
@@ -125,13 +130,13 @@ class Emu:
                 if px not in ("", "null", ":0"):
                     log(f"Proxy {px} läuft nicht auf dem PC - für den Lauf aus")
                 self.adb("shell", "settings", "put", "global", "http_proxy", ":0")
-            self.adb("reverse", f"tcp:{PORT}", f"tcp:{PORT}")
+            self.adb("reverse", f"tcp:{OWN}", f"tcp:{OWN}")
             ok, out = self.su(f"iptables -t nat -A {RULE}")
             if not ok:
                 raise SystemExit(f"iptables fehlgeschlagen (Root an?): {out}")
         else:
             self.su(f"iptables -t nat -D {RULE}")
-            self.adb("reverse", "--remove", f"tcp:{PORT}")
+            self.adb("reverse", "--remove", f"tcp:{OWN}")
             for r in getattr(self, "saved_rules", []):
                 self.su("iptables -t nat -A " + r)
             for remote, local in getattr(self, "saved_rev", []):
@@ -163,7 +168,10 @@ class Emu:
 def info_packets(since):
     """Alle 0x4901/0x4905 aus den heutigen Relay-Mitschnitten nach `since`."""
     out = []
-    for f in sorted(glob.glob(str(BASE / "captures" / "garena_relay" / "*.jsonl")))[-2:]:
+    files = []
+    for b in [BASE] + [Path(x) for x in CFG["also_captures"]]:
+        files += sorted(glob.glob(str(b / "captures" / "garena_relay" / "*.jsonl")))[-2:]
+    for f in files:
         with open(f, encoding="utf-8") as fh:
             for ln in fh:
                 if '"mid": 18689' not in ln and '"mid": 18693' not in ln:
@@ -190,26 +198,40 @@ def decode(r):
             "records": sorted(recs, key=lambda x: x["day"])}
 
 
+def fresh_capture(max_age_h=2.5):
+    """Hat schon jemand heute eingeloggt (z. B. Emder über den Launcher-Relay, der auch mitschneidet)? Dann reicht
+    dieses Paket, wenn es jünger als max_age_h ist und nach 06:00 UTC kam (dann ist der heutige Tag drin)."""
+    now = time.time()
+    t6 = dt.datetime.now(dt.timezone.utc).replace(hour=6, minute=0, second=0, microsecond=0).timestamp()
+    got = info_packets(max(now - max_age_h * 3600, t6))
+    return got
+
+
 def capture():
-    if port_in_use(PORT):
-        raise SystemExit(f"Port {PORT} ist belegt (Launcher/Relay läuft) - heute nichts gemacht")
+    got = fresh_capture()
+    if got:
+        log("Frisches Match-Guess-Paket aus einem anderen Login gefunden - kein eigener Login nötig")
+        return pick(got)
+    if port_in_use(OWN):
+        raise SystemExit(f"Port {OWN} ist belegt (läuft schon ein Match-Guess-Lauf?)")
+    if "RELAY_PASSIVE" not in (BASE / "server" / "garena_relay.py").read_text(encoding="utf-8"):
+        raise SystemExit("garena_relay.py kennt RELAY_PASSIVE nicht - ohne sicheren Passiv-Modus kein Lauf")
     emu = Emu()
     if any(f in emu.name.lower() for f in CFG["forbidden"]):
         raise SystemExit("verbotene Instanz")
     emu.boot()
     if emu.game_running() and not emu.started:
         raise SystemExit(f"Spiel läuft gerade in {emu.name} - nicht stören, später nochmal")
-    switch = BASE / "server" / "accounts" / "relay_passive.json"
-    old = switch.read_text(encoding="utf-8") if switch.exists() else None
-    switch.write_text('{"on": true}', encoding="utf-8")
     relay, got = None, []
     try:
-        env = dict(os.environ, RELAY_ADB=ADB, RELAY_SERIAL=emu.serial, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
-        relay = subprocess.Popen([sys.executable, str(BASE / "server" / "garena_relay.py")], cwd=str(BASE / "server"), env=env,
+        # RELAY_PASSIVE=1: nur dieser Relay-Prozess ist passiv (nur mitlesen); relay_passive.json bleibt unberührt,
+        # damit ein gleichzeitig laufender Launcher-Relay (CC-KI, Timer) nicht umgeschaltet wird
+        env = dict(os.environ, RELAY_ADB=ADB, RELAY_SERIAL=emu.serial, RELAY_PASSIVE="1", PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
+        relay = subprocess.Popen([sys.executable, str(BASE / "server" / "garena_relay.py"), "--listen", str(OWN)], cwd=str(BASE / "server"), env=env,
                                  stdout=open(LOG.with_name("auto-relay.log"), "a", encoding="utf-8"), stderr=subprocess.STDOUT,
                                  creationflags=NOWIN)
         for _ in range(60):
-            if port_in_use(PORT):
+            if port_in_use(OWN):
                 break
             time.sleep(0.5)
         else:
@@ -243,14 +265,14 @@ def capture():
                 relay.wait(10)
             except subprocess.TimeoutExpired:
                 relay.kill()
-        if old is None:
-            switch.unlink(missing_ok=True)
-        else:
-            switch.write_text(old, encoding="utf-8")
         if emu.started:
             run([CONSOLE, "quit", "--index", str(emu.index)])
     if not got:
         raise SystemExit(1)
+    return pick(got)
+
+
+def pick(got):
     caps = [decode(r) for r in got]
     best = max(caps, key=lambda c: (len(c["records"]), c["captured"]))
     log(f"Runde {best['term']}: {len(best['records'])} Tage, " + " | ".join(

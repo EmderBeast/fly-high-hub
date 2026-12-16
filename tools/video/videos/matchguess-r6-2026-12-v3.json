@@ -1,0 +1,429 @@
+{
+ "id": "matchguess-r6-2026-12-v3",
+ "title": "Match Guess round 6",
+ "poster": 40,
+ "scenes": [
+  {
+   "say": "Match Guess, round six on Global. It runs until December twenty-third. Here's who our simulator expects to win.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Match Guess",
+      "Round 6"
+     ],
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Dec 9 → Dec 23",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "Global",
+     "text": "One pick per day",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1020,
+     "y": 190,
+     "id": 2707,
+     "rot": -4,
+     "at": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 1320,
+     "y": 250,
+     "id": 1601,
+     "rot": 5,
+     "at": 0.7
+    }
+   ]
+  },
+  {
+   "say": "Every day you pick the winner of one school match. Both teams are level eighty with level one skills, but each school gets a random mood and a buff, and countering the other team's specialty gives a real edge.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "How it works"
+    },
+    {
+     "kind": "chip",
+     "x": 820,
+     "y": 240,
+     "head": "Every day",
+     "text": "Pick the winner of one school match",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 820,
+     "y": 370,
+     "head": "Teams",
+     "text": "Level 80 · skills level 1 · no potentials",
+     "color": "b",
+     "at": 3.2
+    },
+    {
+     "kind": "chip",
+     "x": 820,
+     "y": 500,
+     "head": "Random",
+     "text": "Mood + one buff per school",
+     "color": "p",
+     "at": 6.6
+    },
+    {
+     "kind": "stamp",
+     "x": 840,
+     "y": 660,
+     "text": "Specialty counter matters",
+     "at": 9.6
+    },
+    {
+     "kind": "img",
+     "x": 170,
+     "y": 300,
+     "src": "mg/s5.webp",
+     "size": 240,
+     "at": 0.3
+    },
+    {
+     "kind": "img",
+     "x": 420,
+     "y": 330,
+     "src": "mg/vs.webp",
+     "size": 130,
+     "at": 0.6,
+     "anim": "stamp"
+    },
+    {
+     "kind": "img",
+     "x": 560,
+     "y": 300,
+     "src": "mg/s7.webp",
+     "size": 240,
+     "at": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Across all pairings, Inarizaki is the clear favourite and wins about seventy percent of its matches in the simulator. Shiratorizawa comes second. Johzenji is the underdog.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Power ranking"
+    },
+    {
+     "kind": "card",
+     "x": 170,
+     "y": 230,
+     "id": 2707,
+     "name": "INARIZAKI",
+     "sub": "QUICK · AVG. 71 % WIN",
+     "at": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 720,
+     "y": 230,
+     "head": "1st",
+     "text": "Inarizaki · 71 %",
+     "color": "g",
+     "at": 1.2
+    },
+    {
+     "kind": "chip",
+     "x": 720,
+     "y": 350,
+     "head": "2nd",
+     "text": "Shiratorizawa · 53 %",
+     "color": "g",
+     "at": 6.2
+    },
+    {
+     "kind": "chip",
+     "x": 720,
+     "y": 470,
+     "head": "3rd – 6th",
+     "text": "Nekoma, Fukurodani, Karasuno, Aoba Johsai · 45–49 %",
+     "color": "k",
+     "at": 7.4
+    },
+    {
+     "kind": "chip",
+     "x": 720,
+     "y": 590,
+     "head": "Last",
+     "text": "Johzenji · 39 %",
+     "color": "r",
+     "at": 8.6
+    },
+    {
+     "kind": "stamp",
+     "x": 1400,
+     "y": 180,
+     "text": "Favourite",
+     "at": 2
+    },
+    {
+     "kind": "img",
+     "x": 1460,
+     "y": 560,
+     "src": "mg/s8.webp",
+     "size": 240,
+     "at": 1.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Today, December twelfth, it's Shiratorizawa against Johzenji. With today's moods and buffs, Shiratorizawa wins sixty-three percent of our simulations.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Dec 12"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "SHIRATORIZAWA",
+     "right": "JOHZENJI",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 1610,
+       "name": "SHIRABU"
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 1608,
+       "name": "GOSHIKI"
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 1605,
+       "name": "TENDO"
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 1601,
+       "name": "USHIJIMA"
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 1604,
+       "name": "OHIRA"
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 1612,
+       "name": "KAWANISHI"
+      },
+      {
+       "side": "R",
+       "pos": 1,
+       "id": 2201,
+       "name": "TERUSHIMA"
+      },
+      {
+       "side": "R",
+       "pos": 2,
+       "id": 2202,
+       "name": "BOBATA"
+      },
+      {
+       "side": "R",
+       "pos": 3,
+       "id": 2207,
+       "name": "NUMAJIRI"
+      },
+      {
+       "side": "R",
+       "pos": 4,
+       "id": 2204,
+       "name": "HIGASHIYAMA"
+      },
+      {
+       "side": "R",
+       "pos": 5,
+       "id": 2205,
+       "name": "IZAKA"
+      },
+      {
+       "side": "R",
+       "pos": 6,
+       "id": 2203,
+       "name": "FUTAMATA"
+      }
+     ],
+     "at": 0.3
+    },
+    {
+     "kind": "stamp",
+     "x": 1180,
+     "y": 250,
+     "text": "63 % Shiratorizawa",
+     "at": 3
+    },
+    {
+     "kind": "chip",
+     "x": 1180,
+     "y": 390,
+     "head": "Libero",
+     "text": "Yamagata vs Tsuchiyu",
+     "color": "b",
+     "at": 4
+    },
+    {
+     "kind": "chip",
+     "x": 1180,
+     "y": 510,
+     "head": "Specialty",
+     "text": "Power vs Power",
+     "color": "k",
+     "at": 5
+    }
+   ]
+  },
+  {
+   "say": "So far the simulator called both clear matches right: Date Kogyo over Shiratorizawa, and Fukurodani over Nekoma. Karasuno against Aoba Johsai was a coin flip, and Karasuno took it five to four.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Results so far"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Dec 9 · sim 57 %",
+     "text": "Date Kogyo 5 : 4 Shiratorizawa ✓",
+     "color": "g",
+     "at": 1.6
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Dec 10 · sim 56 %",
+     "text": "Nekoma 4 : 5 Fukurodani ✓",
+     "color": "g",
+     "at": 4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 510,
+     "head": "Dec 11 · sim 50 %",
+     "text": "Karasuno 5 : 4 Aoba Johsai",
+     "color": "k",
+     "at": 7.4
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 680,
+     "text": "2 of 2 clear calls right",
+     "at": 5.4
+    },
+    {
+     "kind": "img",
+     "x": 1150,
+     "y": 250,
+     "src": "mg/s4.webp",
+     "size": 200,
+     "at": 1.6
+    },
+    {
+     "kind": "img",
+     "x": 1450,
+     "y": 250,
+     "src": "mg/s6.webp",
+     "size": 200,
+     "at": 4
+    },
+    {
+     "kind": "img",
+     "x": 1300,
+     "y": 500,
+     "src": "mg/s1.webp",
+     "size": 200,
+     "at": 7.4
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "The daily pick with live odds is on the Events page of Fly High Hub. Good luck with your guesses, and see you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Daily pick",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/events",
+     "white": true,
+     "at": 1.6
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Simulation · moods and buffs change daily",
+     "color": "r",
+     "at": 3,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "matchguess-r6-2026-12-v2"
+}

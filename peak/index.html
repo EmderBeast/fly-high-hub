@@ -8671,8 +8671,25 @@ K[5701] = k => {
   // 4.63.187 (rule korS3Round): the Strength/Spirit check runs at the end of a rally (skill table: once per round) and the buff
   // holds for the next rally; an active one runs out at that moment instead, so it is there every other rally (CC capture
   // 17.11.2026, all 12 rallies). Up to 4.63.186 it was checked at every skill.
+  // 4.63.302 (rule korS3R4): with R4 the check finds no alternation: in 22 of 22 rallies after the first the buff was renewed at
+  // the end of the rally whenever Awareness/Reflex were still above the limit (Global CC captures 08./09.12.2026, Korai S3 Lv3 R4:
+  // buff 57013165 "-+" at every rally end, off only after a rally ending with Awareness 0.33 / 0.15). Without R4 (S3 Lv1, R2) it
+  // stays every other rally (10 Global CC captures 06./07.12.2026). Rule korS3R1: in both cases Korai gets it in the middle of
+  // rally 1 at the first touch with Awareness/Reflex over the limit (10 of 10 captures, frames 31-58), not only from rally 2.
+  // 4.63.305 (rule korS3Pos1): not R4 but his place: on Platz 1 (first server) every other rally, on any other place every rally (303 Global captures)
+  const every = () => sim.cc.korS3Pos1 !== false ? !(p.starter && p.homeSlot === 1) : (sim.cc.korS3R4 !== false && k.has('R4'));
   let s3Next = null, s3Had = {s: false, p: false};
-  k.on('turnEnd', () => { if (sim.cc.korS3Round === false) return; s3Next = {s: !s3Had.s && p.sec('Awareness') > P('S3', 8), p: !s3Had.p && p.sec('Reflex') > P('S3', 11)}; });
+  const liveCheck = () => {
+    if (sim.cc.korS3Round === false) return;
+    if (!every() && !(sim.cc.korS3R1 !== false && sim.rally === 1)) return;
+    if (!sim.stacks(p, 'korS3s') && p.sec('Awareness') > P('S3', 8)) { k.self('korS3s', 'Strength', P('S3', 9), {stackless: true}); s3Had.s = true; }
+    if (!sim.stacks(p, 'korS3p') && p.sec('Reflex') > P('S3', 11)) { k.self('korS3p', 'Spirit', P('S3', 12), {stackless: true}); s3Had.p = true; }
+  };
+  k.on('turnEnd', () => {
+    if (sim.cc.korS3Round === false) return;
+    const e = every();
+    s3Next = {s: (e || !s3Had.s) && p.sec('Awareness') > P('S3', 8), p: (e || !s3Had.p) && p.sec('Reflex') > P('S3', 11)};
+  });
   k.on('turnStart', () => { if (sim.cc.korS3Round === false || !s3Next) return; sim.removeBuff(p, 'korS3s'); sim.removeBuff(p, 'korS3p'); if (s3Next.s) k.self('korS3s', 'Strength', P('S3', 9), {stackless: true}); if (s3Next.p) k.self('korS3p', 'Spirit', P('S3', 12), {stackless: true}); s3Had = {s: s3Next.s, p: s3Next.p}; s3Next = null; });
   // 4.63.247: R4 makes every serve, receive and block of his critical (57018111-13, formulas 1, 2, 6, 7), skill or not
   if (k.has('R4')) k.on('preAction', a => { if (a.actor === p && ['serve', 'receive', 'block'].includes(a.type)) a.forceCrit = true; });
@@ -8689,9 +8706,9 @@ K[5701] = k => {
     if (r4 && a.skill && a.skill.slot === 'S2') a.forceCrit = true;
     // 4.63.202: at most 4 stacks (buff 57018131 OverlayLimit 4; server, match team2b: never more than 4 at once), the text says 200 % = 5
     if (r4 && a.isUlt) k.self('korR4', ['Strength', 'Spirit'], P('R4', 0), {max: Math.min(4, P('R4', 1) / P('R4', 0)), dur: {turn: P('R4', 2)}, own: k.sim.cc.stackTimers !== false});
-    if (sim.cc.korS3Round === false) strCheck();
+    if (sim.cc.korS3Round === false) strCheck(); else liveCheck();
   });
-  k.on('preAction', a => { if (a.actor === p && !a.isSkill && sim.cc.korS3Round === false) strCheck(); });
+  k.on('preAction', a => { if (a.actor !== p || a.isSkill) return; if (sim.cc.korS3Round === false) strCheck(); else liveCheck(); });
   // S4 Scoring Machine
   const sm = k.sk('S4');
   if (sm) sm.before = (a) => {
@@ -13748,6 +13765,7 @@ const EN = {
   'Meta-Team wählen': 'Pick a meta team', 'Team verbessern': 'Improve team', 'Match-Einstellungen': 'Match settings', 'Aufstellung': 'Lineup',
   'Laut Spieldatei gametype ein Satz bis 5 Punkte. Dein Team darf wechseln, der Gegner nicht.': 'Per the game file gametype one set to 5 points. Your team may substitute, the opponent may not.',
   'Keine Wechsel geplant.': 'No substitutions planned.', 'Der Gegner spielt seine Verteidigungs-Aufstellung ohne Wechsel.': 'The opponent plays his defense lineup without substitutions.',
+  'Schätzung (Schnitt vieler Matches)': 'Estimate (average of many matches)', 'Wie genau ist der Simulator?': 'How accurate is the simulator?',
   'Ergebnis': 'Result', 'Siegquote': 'Win rate', 'Punkte im Schnitt': 'Average points', 'du : Gegner': 'you : opponent', 'Ballwechsel': 'Rallies', 'pro Match': 'per match',
   'Schneller Sieg': 'Quick Win', 'Ja': 'Yes', 'Nein': 'No', 'Woher die Punkte kommen (pro Match)': 'Where the points come from (per match)',
   'Angriff': 'Attack', 'Block': 'Block', 'Ass': 'Ace', 'Fehler': 'Errors', 'Endstände': 'Final scores', 'Beispiel-Match': 'Sample match',
@@ -13868,6 +13886,7 @@ const X = {
     'Pelo arquivo do jogo gametype, um set até 5 pontos. Seu time pode substituir, o adversário não.'],
   'No substitutions planned.': ['Aucun remplacement prévu.', 'No hay cambios planeados.', 'Nenhuma substituição planejada.'],
   'The opponent plays his defense lineup without substitutions.': ['L’adversaire joue sa composition de défense sans remplacement.', 'El rival juega su alineación defensiva sin cambios.', 'O adversário joga a escalação de defesa sem substituições.'],
+  'Estimate (average of many matches)': ['Estimation (moyenne de nombreux matchs)', 'Estimación (media de muchos partidos)', 'Estimativa (média de muitas partidas)'], 'How accurate is the simulator?': ['Quelle est la précision du simulateur ?', '¿Qué tan preciso es el simulador?', 'Quão preciso é o simulador?'],
   'Result': ['Résultat', 'Resultado', 'Resultado'], 'Win rate': ['Taux de victoire', 'Tasa de victorias', 'Taxa de vitória'], 'Average points': ['Points en moyenne', 'Puntos de media', 'Pontos em média'],
   'you : opponent': ['toi : adversaire', 'tú : rival', 'você : adversário'], 'Rallies': ['Échanges', 'Rallies', 'Rallies'], 'per match': ['par match', 'por partido', 'por partida'],
   'Quick Win': ['Victoire rapide', 'Victoria rápida', 'Vitória rápida'], 'Yes': ['Oui', 'Sí', 'Sim'], 'No': ['Non', 'No', 'Não'],
@@ -14955,7 +14974,7 @@ function resultHtml() {
   const how = s => [['Angriff', src(s, 'spikePts') + src(s, 'dumpPts')], ['Block', src(s, 'blockPts')], ['Ass', src(s, 'aces')], ['Fehler', src(s, 'oppErrors')]];
   return `<div class="panel"><h2>Ergebnis</h2>
       <div class="tiles">
-        <div class="tile hero"><div class="k">Siegquote</div><div class="v pk-${w >= .6 ? 'good' : w >= .4 ? 'mid' : 'bad'}">${pct(w)}</div><div class="d">${a.wins} von ${a.n} Matches</div><div class="d pk-ci" data-noi18n title="95 %">± ${Math.max(1, Math.round(196 * Math.sqrt(w * (1 - w) / a.n)))} %</div></div>
+        <div class="tile hero"><div class="k">Siegquote</div><div class="v pk-${w >= .6 ? 'good' : w >= .4 ? 'mid' : 'bad'}">${pct(w)}</div><div class="d">${a.wins} von ${a.n} Matches</div><div class="d pk-ci" data-noi18n title="95 %">± ${Math.max(1, Math.round(196 * Math.sqrt(w * (1 - w) / a.n)))} %</div><div class="d pk-est"><span>Schätzung (Schnitt vieler Matches)</span> · <a href="/#wiki/sim-accuracy" target="_top">Wie genau ist der Simulator?</a></div></div>
         <div class="tile"><div class="k">Punkte im Schnitt</div><div class="v">${(a.pf / a.n).toFixed(1)} : ${(a.pa / a.n).toFixed(1)}</div><div class="d">du : Gegner</div></div>
         <div class="tile"><div class="k">Ballwechsel</div><div class="v">${(a.rallies / a.n).toFixed(1)}</div><div class="d">pro Match</div></div>
         <div class="tile"><div class="k">Schneller Sieg</div><div class="v">${quick}</div><div class="d">Team-Rating ${fmt(rA)} gegen ${fmt(rB)} (nötig +15 %)</div></div>

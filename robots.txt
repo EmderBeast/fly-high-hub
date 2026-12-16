@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 Sitemap: https://fly-high-hub.pages.dev/sitemap.xml

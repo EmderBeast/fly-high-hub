@@ -50,3 +50,9 @@ Emder: „Was wären gute Ideen, damit Leute nicht HFH Builder oder valkren, son
 - Bestenlisten: `functions/api/client/board.js` (`GET /api/client/board?kind=cc|peak|mg&region=gl`, `PUT` mit Client-Token; nur Spieler-IDs mit Client-Profil; cc behält den besten Wert). Der HFH Client muss die Werte schicken.
 - Ein-Klick-Import nutzt den Konto-Dienst des HFH Clients (`GET /api/client/konten`, `GET /api/client/konto?id=N`, `hfh:konto:active`), keine eigene Speicherung.
 - Teilen-Seiten `me/<seite>/index.html` + Bilder `img/share/me-*.jpg`.
+
+## Anpinnen 📌 (15.12.2026)
+- Emder: „auf der Seite auch Sachen anpinnen können“. Ein Speicher für alles: localStorage `hfh:pins` (Liste `{id, h, k, t, img, d}`), läuft übers Hub-Konto mit (`MERGE` in `hub/account.js` vereinigt beim ersten Login). Die alten ★-Seiten aus `hfh:ui.pins` werden beim ersten Start übernommen.
+- Arten: `page` (★ unter ⚙️ Anpassen), `art` (Wiki-Artikel), `video`, `pot` (Karte in Perfekte Potentials), `ccteam`/`peakteam` (Kopie des Teams; öffnet als Team-Tab im CC-Simulator über `HFH.ccApi()` bzw. per Team-Link `?team=j…` im Peak-Simulator).
+- Knöpfe: 📌 „Anpinnen“ neben „Link kopieren“ oben (pinnt Artikel, aktuelles CC-/Peak-Team oder die Seite), dazu 📌 direkt am Inhalt (Artikel-Überschrift, Video-Kacheln, Karten in Perfekte Potentials). Die Hülle setzt sie selbst ein (`decorate` in `hub/shell.js`, MutationObserver), die Apps bleiben unverändert. Aussehen in `hub/theme.css`.
+- Anzeige: Kasten „📌 Angepinnt“ auf der Wiki-Startseite und bei „Für dich“ (↕ Bearbeiten: ▲ ▼ ✕), die ersten 3 in der Leiste oben, Rest unter „📌 +n“, alles unter ⚙️ Anpassen (Ziehen, Lösen). Höchstens 60 Pins.

@@ -1,0 +1,260 @@
+{
+ "id": "sp-5505-2026-12-13-v3",
+ "style": "v3",
+ "title": "Kotaro Bokuto (School Festival)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Kotaro Bokuto from School Festival. The Awakening ace: a wing spiker from Fukurodani, specialty serve and power. Out in Japan since September 18, 2026. He is not on Global yet. If Global keeps its usual gap of about 180 days, expect him around March 2027.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 220,
+     "lines": [
+      "Bokuto",
+      "School Festival"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "SP · wing spiker · Fukurodani",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 660,
+     "head": "Japan",
+     "text": "September 18, 2026",
+     "color": "k",
+     "atF": 0.44313725490196076,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 790,
+     "head": "Global (estimate)",
+     "text": "~ March 2027 · Japan + 180 days",
+     "color": "p",
+     "atF": 0.596078431372549,
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 260,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "rot": 0,
+     "at": 0.3,
+     "w": 430,
+     "h": 610
+    }
+   ],
+   "chapter": false
+  },
+  {
+   "say": "Bokuto is built around Team Morale Awakening. Both teams gain sixty morale every round, and when your side awakens, the opponent awakens too. In return, Awakening gives your players thirty percent basic stats, and his Strength keeps climbing while it lasts.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 210,
+     "y": 70,
+     "text": "Skills",
+     "icon": "5505_1"
+    },
+    {
+     "kind": "morale",
+     "x": 60,
+     "y": 205,
+     "from": 0.15,
+     "to": 0.7,
+     "toCue": "morale",
+     "at": 0.4
+    },
+    {
+     "kind": "court",
+     "x": 60,
+     "y": 345,
+     "left": "YOUR TEAM",
+     "right": "OPPONENTS",
+     "at": 0.2,
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5505,
+       "name": "BOKUTO",
+       "hl": true
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 300,
+     "w": 850,
+     "head": "Skill 1 · High Spirits",
+     "text": "+50 Power Attack per 10 morale; in Awakening +100 % Awareness and team stats +30 %",
+     "color": "",
+     "at": 0.3,
+     "icon": "5505_1",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 460,
+     "w": 850,
+     "head": "Skill 2 · Outstanding Serve",
+     "text": "Serve 180 %; +200 % if both sides awaken; Ultimate cooldowns −2",
+     "color": "",
+     "atF": 0.17898832684824903,
+     "icon": "5505_2",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 620,
+     "w": 850,
+     "head": "Skill 3 · Ace Spirit",
+     "text": "Both teams +60 morale per round; opponent awakens too; Strength up to +200 %",
+     "color": "",
+     "atF": 0.5525291828793775,
+     "icon": "5505_3",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 780,
+     "w": 850,
+     "head": "Ultimate · Full Energy Spike",
+     "text": "Power spike 330 %, +100 % in Awakening",
+     "color": "g",
+     "atF": 0.5525291828793775,
+     "icon": "5505_4",
+     "anim": "right"
+    }
+   ],
+   "focus": true,
+   "chapter": false
+  },
+  {
+   "say": "His resonances are why he dominates. Resonance two removes all his cooldowns during Awakening. Resonance four adds one hundred percent spike power with every spike, up to one thousand percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "In Awakening: both sides +40 % stats, his skills have no cooldown, +40 % Strength",
+     "color": "p",
+     "atF": 0.19270833333333334
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "In Awakening every spike adds +100 % power, up to 1000 %; removes debuffs",
+     "color": "p",
+     "atF": 0.4947916666666667
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "School Festival bond with Konoha and Komi: +20 % stats for them when he spikes",
+     "color": "b",
+     "atF": 0.9
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/215505.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ],
+   "focus": true,
+   "chapter": false
+  },
+  {
+   "say": "That is Bokuto from School Festival: the Awakening ace. How he does in Club Contest and in Peak Challenge, with all the math, has its own videos in the Club Contest and Peak sections of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "That's",
+      "Bokuto"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "the Awakening ace",
+     "white": true,
+     "cue": "That is"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Teams and math",
+     "text": "Club Contest videos · Peak videos",
+     "color": "b",
+     "cue": "Club Contest",
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 260,
+     "w": 430,
+     "h": 610,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "at": 0.4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "meta": {
+  "char": 5505,
+  "ver": "4.63.305",
+  "lag": 180,
+  "gl": null,
+  "glEst": "2027-03-17T00:00:00.000Z",
+  "jp": "2026-09-18"
+ }
+}

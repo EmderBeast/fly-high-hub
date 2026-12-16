@@ -1,0 +1,529 @@
+{
+ "id": "peak-best-4.63.293-v3",
+ "title": "Best Peak teams",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "Peak Challenge: the strongest attack and defense teams on Global and in Japan. And for each one, how far behind the next best team is, and what it does differently.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Best Peak teams",
+      "Global + Japan"
+     ],
+     "size": 112,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Peak engine 4.63.293",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "With the math",
+     "text": "Win rate against every team of the other side",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "How we calculated it: sets go to five points. Every attack team played every defense team of its pool, 96 matches per pairing, with the same seeds. On Global that is 18 attacks against 10 defenses, in Japan 64 against 36. An attack's win rate is its average against all defenses. A defense's hold rate is how often it stops the attacks.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The math"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Rules",
+     "text": "Peak PvP · sets to 5 · same seeds for every test",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Every pairing",
+     "text": "96 matches · attack vs defense",
+     "color": "p",
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 510,
+     "head": "Global pool",
+     "text": "18 attacks × 10 defenses",
+     "color": "g",
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 640,
+     "head": "Japan pool",
+     "text": "64 attacks × 36 defenses",
+     "color": "b",
+     "atF": 0.5
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 800,
+     "text": "Win rate = average vs all",
+     "atF": 0.7
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Global, best attack: it wins 66 percent of its matches. It kicks off with Haga, Higashiyama, Tendo from Winter Break and Hinata from Sakura for the lineup specialty, and they make room after rally one. The libero never comes in. The next best attack reaches 58 percent, 8 points less. Same final six, but it starts with Sugawara from After-School, Koganegawa from Sports Festival and Hinata from Jazz instead of Haga, Higashiyama and Hinata from Sakura.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · best attack"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "ATTACK",
+     "right": "ANY DEFENSE",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5801,
+       "name": "KOZUME"
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5701,
+       "name": "HOSHIUMI"
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI"
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5302,
+       "name": "KUROO"
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5501,
+       "name": "OIKAWA"
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5802,
+       "name": "HAIBA"
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 160,
+     "text": "66 % wins",
+     "atF": 0.052980132450331126
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 270,
+     "w": 680,
+     "head": "Kick-off only",
+     "text": "Haga, Higashiyama, Tendo WB, Hinata Sakura",
+     "color": "k",
+     "atF": 0.13024282560706402
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 410,
+     "head": "Libero · coach",
+     "text": "never comes in · Keishin Ukai",
+     "color": "b",
+     "atF": 0.45474613686534215
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 550,
+     "head": "Next best · 58 %",
+     "text": "−8 points",
+     "color": "r",
+     "atF": 0.5055187637969095
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 670,
+     "w": 680,
+     "head": "What it does differently",
+     "text": "starts Sugawara AS, Koganegawa SpF, Hinata Jazz instead of Haga, Higashiyama, Hinata Sakura",
+     "color": "p",
+     "atF": 0.6291390728476821
+    }
+   ]
+  },
+  {
+   "say": "Global, best defense: it holds 71 percent of the time. The libero never comes in. The next best defense reaches 69 percent, 2 points less. It plays Haiba from Term-End instead of Hinata from Sakura.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Global · best defense"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "DEFENSE",
+     "right": "ANY ATTACK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5702,
+       "name": "HIRUGAMI"
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5701,
+       "name": "HOSHIUMI"
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5801,
+       "name": "KOZUME"
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5302,
+       "name": "KUROO"
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5501,
+       "name": "OIKAWA"
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5001,
+       "name": "HINATA"
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 160,
+     "text": "71 % held",
+     "atF": 0.12626262626262627
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 410,
+     "head": "Libero · coach",
+     "text": "never comes in · Keishin Ukai",
+     "color": "b",
+     "atF": 0.29797979797979796
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 550,
+     "head": "Next best · 69 %",
+     "text": "−2 points",
+     "color": "r",
+     "atF": 0.41414141414141414
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 670,
+     "w": 680,
+     "head": "What it does differently",
+     "text": "Haiba TE instead of Hinata Sakura",
+     "color": "p",
+     "atF": 0.702020202020202
+    }
+   ]
+  },
+  {
+   "say": "Japan, best attack: it wins 78 percent of its matches. It kicks off with Higashiyama and Tendo from Winter Break for the lineup specialty, and they make room after rally one. Libero Nishinoya comes in for the MB. The next best attack reaches 70 percent, 8 points less. It plays Iwaizumi from School Festival, Bokuto from School Festival, Kuroo from School Flag and Oikawa from School Festival instead of Atsumu from Winter Break, Haiba from Term-End, Hinata from Sakura and Kuroo from Fireworks Festival.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · best attack"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "ATTACK",
+     "right": "ANY DEFENSE",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5602,
+       "name": "ATSUMU"
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5802,
+       "name": "HAIBA"
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI"
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5801,
+       "name": "KOZUME"
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5001,
+       "name": "HINATA"
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5302,
+       "name": "KUROO"
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 160,
+     "text": "78 % wins",
+     "atF": 0.04563492063492063
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 270,
+     "w": 680,
+     "head": "Kick-off only",
+     "text": "Higashiyama, Tendo WB",
+     "color": "k",
+     "atF": 0.11507936507936507
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 410,
+     "head": "Libero · coach",
+     "text": "Nishinoya for MB · Takuro Oiwake",
+     "color": "b",
+     "atF": 0.3472222222222222
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 550,
+     "head": "Next best · 70 %",
+     "text": "−8 points",
+     "color": "r",
+     "atF": 0.4226190476190476
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 670,
+     "w": 680,
+     "head": "What it does differently",
+     "text": "Iwaizumi ScF, Bokuto ScF, Kuroo Flag, Oikawa ScF instead of Atsumu WB, Haiba TE, Hinata Sakura, Kuroo FF",
+     "color": "p",
+     "atF": 0.5337301587301587
+    }
+   ]
+  },
+  {
+   "say": "Japan, best defense: it holds 75 percent of the time. Libero Komi comes in for the MB. The next best defense reaches 71 percent, 4 points less. It plays Hoshiumi from Winter Sports, Kuroo from Fireworks Festival, Oikawa from School Festival and Haiba from Term-End instead of Bokuto from School Festival, Tendo from Winter Break, Konoha from School Festival and Kuroo from School Flag.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Japan · best defense"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "DEFENSE",
+     "right": "ANY ATTACK",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5505,
+       "name": "BOKUTO"
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5601,
+       "name": "TENDO"
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI"
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5506,
+       "name": "KONOHA"
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5801,
+       "name": "KOZUME"
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 6001,
+       "name": "KUROO"
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "stamp",
+     "x": 1170,
+     "y": 160,
+     "text": "75 % held",
+     "atF": 0.06233766233766234
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 410,
+     "head": "Libero · coach",
+     "text": "Komi for MB · Takeyuki Yamiji",
+     "color": "b",
+     "atF": 0.14025974025974025
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 550,
+     "head": "Next best · 71 %",
+     "text": "−4 points",
+     "color": "r",
+     "atF": 0.22597402597402597
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 670,
+     "w": 680,
+     "head": "What it does differently",
+     "text": "Hoshiumi WS, Kuroo FF, Oikawa ScF, Haiba TE instead of Bokuto ScF, Tendo WB, Konoha ScF, Kuroo Flag",
+     "color": "p",
+     "atF": 0.37402597402597404
+    }
+   ]
+  },
+  {
+   "say": "Full lineups, potentials, memories and why each team is strong are on the Peak page of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Full lineups",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/peak/meta",
+     "white": true,
+     "at": 1.6
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Simulator averages · real matches vary",
+     "color": "r",
+     "at": 3,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "meta": {
+  "ver": "4.63.293"
+ },
+ "style": "v3",
+ "from": "peak-best-4.63.293-v2"
+}

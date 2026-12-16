@@ -21,8 +21,26 @@ Alle Hub-Videos sehen gleich aus und klingen gleich. Vorbild ist der Stil gängi
   - So geht es: `tts.py` spricht jede Szene Satz für Satz (lange Teilsätze an Komma/Semikolon getrennt), nimmt je Teilsatz die längere Stimme und füllt die kürzere mit Stille auf. Beide Stimmen haben dadurch dieselben Startzeiten (`timing.json` → `cues` [{c Zeichen, t Start, d Dauer}]), ein Bild passt für beide Fassungen. `CHUNK_SPEED` (Standard 1,08) gleicht aus, dass Kokoro einzelne Sätze langsamer spricht; die Länge bleibt wie früher.
 - **Rang-Farben (Emre 13.12.2026):** Kartenrahmen (`card`) und Kreis hinter dem Kopf (`court`-Token) kommen immer aus der Seltenheit der Karte laut Spieltabelle (`hex_<Rang>`/`circle_<Rang>` aus wiki/img/ui: UR rot, SSR orange, SR lila, R blau, N grün, SP bunt), nie fest. `make.cjs` gibt `RAR` an die Engine und startet vorher `check-rar.cjs` (Karte bekannt, Bild da, Name passt zur Karte, Rang im Untertitel stimmt); bei Abweichung bricht der Render ab. Ohne Halbbild zeigt die Karte den Kopf.
 - **Wiki ohne CC (Emre 13.12.2026):** Videos im Wiki (Spielerseiten, Events, Allgemeines) erklären nur die Karte bzw. das Thema, keine CC-Teams oder CC-Rechnungen. Club Contest und Peak haben eigene Videos (`mode: "cc"`/`"peak"` in `EVVID`, Seiten CC-Videos und Peak-Videos).
+- **Team-Videos: Pflichtteile (Emre 16.12.2026):** Jedes Team-Video (CC und Peak, getrennt) zeigt mit Sim-Zahlen (Δ Punkte, Spielanzahl):
+  1. je Spieler die beste Memory bei **Tier 1 und Tier 5** (und sagt, wenn es nur Rauschen ist),
+  2. **Resonanz-Fokus** (wen zuerst hochziehen, ab welcher Stufe es reicht),
+  3. **Potentials nach Wichtigkeit** (wo Max-Potential zählt, wo „gut genug“ reicht),
+  4. **Bond-Stufen**, 5. **Libero-Wahl** bei niedriger und hoher Investition + wen er wann ersetzt,
+  6. **Budget-Fassung** (fehlt eine SP: bester Ersatz und Verlust), 7. **Konter** (Peak: Specialty je Gegner, CC: Aufstellung je Bosstyp),
+  8. **Upgrade-Reihenfolge** (Reso, Memory, Potential, Bond).
+  Peak-Rechnung: `tools/peak/teamvid/` (LIESMICH.md), Peak-Teams immer als Abwehr. Vorlage: `gen/peak-nekoma.cjs` (v2, 16.12.).
 - **Ablauf:** 1. Szene Titel (`big` + `tag` mit Zeitraum + Karten), Mittelteil, letzte Szene Outro (`big` „… on Fly High Hub“, `tag` weiß mit Adresse, `chip` rot „Note“, `logo`). Satz am Ende: „See you on the court!“.
 - **Stimme:** Englisch, Männerstimme Kokoro `bm_george` (britisch, Tempo 1,12), Frauenstimme `af_heart` (Tempo 1,05). Beide Fassungen werden immer gebaut; auf der Seite schaltet man um (Standard weiblich, localStorage `hfh:vidVoice`).
+
+## Look v3 (Valkren-Stil, Emre 16.12.2026)
+`"style": "v3"` im Video-JSON schaltet den neuen Look ein; ohne das Feld bleibt alles wie bisher (alte Videos rendern gleich).
+- Graues, wolkiges Papier mit Punktraster-Flecken, Titel in Archivo Black (`fonts/archivo.ttf`), Infotexte in Space Mono Bold (`fonts/spacemono.ttf`, beide OFL), Großbuchstaben.
+- `card` zeigt die Chibi-Ganzkörperfigur aus dem Spiel (`wiki/img/q/<id>.webp`, Feld `Qpicture` in playerlist) mit weißem Aufkleberrand. Ohne Chibi (JP-only-Karten) bleibt der Rang-Rahmen.
+- Skill-Icons der Karte: `wiki/img/skic/<id>_<1-4>.webp` (skilllist `skillicon`, ID = Karte·1000 + Skill·100 + 1). `tag` und `chip` nehmen `icon: "<id>_<n>"`.
+- `chip`: `color: "g"`/`"r"` = volle grüne/rote Box, `num: 1` = nummerierter Schritt. Neuer Baustein `morale` (Moral-Balken, `from`/`to` 0–1, `toCue`, `marks`). `court`-Token können `buff` tragen (grünes Schildchen).
+- Szene `focus: true`: sobald der nächste Chip kommt, werden die vorherigen blasser (alle paar Sekunden ändert sich etwas). `keep: true` am Chip verhindert das.
+- Wischblende nur bei Szenen mit `chapter: true`, sonst weicher Übergang. Untertitel kleiner (Space Mono), Wasserzeichen klein unten rechts.
+- Generator: `STYLE=v3 MODE=card node gen/sp.cjs <id> <datum>` → id endet auf `-v3`.
 
 ## Bauen
 1. Neue Datei `videos/<id>.json` (Vorlage: `videos/global-roadmap-2026-12-v2.json`). Je Szene `say` (Sprechtext) und `els`.
@@ -38,6 +56,9 @@ Spulen: `functions/wiki/vid/[[path]].js` beantwortet Range-Anfragen (pages.dev k
 ## Generatoren (Videos aus Daten, gleicher Stil)
 - `gen/cc-best.cjs g|jp` → Bestteam-Video CC (cc/index.html: BEST_B_*, BEST_WHY, HFH.VERSION). Rechnung: 400 Spiele je Team, jede Karte auf jedem Platz (16 Spiele, beste 8 mit 200 Spielen), jeder Skill aus (300 Spiele), gleiche Seeds. Je Gegner: Schlüsselspieler, beste Alternative mit Verlust in %, fehlender Skill.
 - `gen/sp.cjs <karten-id>` → SP-Video (Skills/Resonanz/Bond aus wiki/lib/hfh-data.js, Kurzfassung von Hand in `gen/sp-text.json`; CC-Zahlen aus BEST_WHY; Termin aus wiki/lib/release.js, Global-Schätzung = Japan + LAG wie im Wiki).
+- `gen/tour.cjs [datum]` → Willkommensvideo/Hub-Rundgang (Startseite oben, EVVID page "home-top"; Screenshots wiki/img/vidx/tour-*.webp).
+- **HQ (`"hq": true` im Video-JSON):** 60 fps, `zoom: [{cue, x, y, s}]` an `photo` (Kamerafahrt auf eine Bildstelle, x/y 0–1), langsames Hineinfahren, eigene Musik + Geräusche aus `music.py` (selbst erzeugt, keine Lizenz), Musik duckt unter der Stimme. Fast immer > 24 MB → HLS.
+- `gen/client.cjs [version] [datum]` → Vorstellungsvideo HFH Client (nur Funktionen der öffentlichen Fassung laut client/download/; Bilder wiki/img/vidx/client-*.webp; neue Version = Szenen/NEXT anpassen, neue id, Link in client/download/index.html umstellen).
 - `gen/peak-best.cjs` → Peak-Bestteam-Video (lädt peak/index.html mit Playwright, Rangliste wie die Meta-Seite; Abstand zum zweitbesten Team und was es anders macht).
 - Neue Sim-Version → Generator erneut laufen lassen (die id enthält die Version, also neue Datei und neues Video).
 

@@ -617,12 +617,15 @@
 /* Startseite 15.12.2026: Laufende Events (Global + Japan) */
 .wk .hev-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
 .wk .hev-col .wn-h small { color: var(--ink-3); font-weight: 700; }
-.wk .hev-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 6px 0; text-decoration: none; color: #fff; border-radius: 8px; }
+.wk .hev-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 6px 0; text-decoration: none; color: #fff; border-radius: 8px; }
 .wk .hev-row + .hev-row { border-top: 1px solid rgba(99,212,226,.12); }
 .wk .hev-row:hover .wn-n b { color: var(--g-orange, #f39a2b); }
-.wk .hev-pic { position: relative; width: 64px; height: 36px; border-radius: 6px; background: #0a2837 center/cover no-repeat; border: 1px solid rgba(99,212,226,.25); overflow: hidden; }
-.wk .hev-pic img { position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; border-radius: 5px 0 0 0; object-fit: cover; }
+.wk .hev-pic { position: relative; width: 96px; height: 54px; border-radius: 6px; background: #0a2837 center/cover no-repeat; border: 1px solid rgba(99,212,226,.25); overflow: hidden; }
+.wk .hev-pic img { position: absolute; right: 0; bottom: 0; width: 30px; height: 30px; border-radius: 5px 0 0 0; object-fit: cover; }
 .wk .hev-it { display: flex; gap: 2px; }
 .wk .hev-it img { width: 24px; height: 24px; object-fit: contain; }
 @media (max-width: 900px) { .wk .hev-cols { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .wk .hev-it { display: none; } }
+@media (max-width: 520px) { .wk .hev-row { grid-template-columns: 80px minmax(0, 1fr) auto; } .wk .hev-pic { width: 80px; height: 45px; } }
+.wk .mg-srv { display: flex; gap: 6px; margin: 4px 0 8px; }
+.wk .mg-srv .btn.on { background: var(--accent, #8b5cf6); color: #fff; }

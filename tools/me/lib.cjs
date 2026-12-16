@@ -49,7 +49,7 @@ function cc(html) {
     tier2: jsonAfter(html, 'HFH.TIER2 =') || null,
     bestAvg: jsonAfter(html, 'HFH.BEST_AVG =') || null,
     glRelease: jsAfter(html, 'HFH.GL_RELEASE =') || {},
-    chars: (data.characters || []).map(c => ({ id: c.id, name: c.name, pos: c.pos, rarity: c.rarity, school: c.school })),
+    chars: (data.characters || []).map(c => ({ id: c.id, name: c.name, pos: c.pos, rarity: c.rarity, school: c.school, spec: c.specialty || [] })),
     best
   };
 }

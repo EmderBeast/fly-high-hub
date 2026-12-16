@@ -1,0 +1,145 @@
+{
+ "id": "tab-me-leaderboard-2026-12-16",
+ "title": "Leaderboards: how it works",
+ "tab": "me/leaderboard",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Leaderboards: real values straight from the game. The HFH Client reads them, read only, and puts them here with frame, title and HFH badge.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Leaderboards"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-me_leaderboard.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Choose Club Contest score, Peak, or Match Guess hit rate, and switch between Global and JP. To appear here yourself, use the HFH Client and connect your Hub account once.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Pick a board"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-me_leaderboard.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Club Contest score",
+       "x": 0.3,
+       "y": 0.33,
+       "s": 2.4
+      },
+      {
+       "cue": "Global and JP",
+       "x": 0.47,
+       "y": 0.33,
+       "s": 2.6
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Boards",
+     "text": "CC · Peak · Match Guess",
+     "color": "",
+     "cue": "Club Contest score"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Server",
+     "text": "Global · JP",
+     "color": "k",
+     "cue": "Global and JP"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Join",
+     "text": "HFH Client + Hub account",
+     "color": "g",
+     "cue": "HFH Client"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open For you for your own tips. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/me/leaderboard",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "For you",
+     "color": "g",
+     "cue": "For you"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

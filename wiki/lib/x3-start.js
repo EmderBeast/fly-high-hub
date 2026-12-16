@@ -9,7 +9,7 @@
   document.head.appendChild(st);
   var ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
   var ALIAS = { "home": "wiki", "startseite": "wiki", "team-builder": "teambuilder", "spieler": "players", "schulen": "schools", "banner": "banners", "release-plan": "releases",
-    "kommende-events": "events", "club-contest": "clubcontest", "formel": "formula", "herkunft": "sources", "auswechslung": "substitutions", "tier-list": "tierlist", "diamond-calculator": "diamanten", "diamanten-rechner": "diamanten",
+    "kommende-events": "events", "club-contest": "clubcontest", "formel": "formula", "herkunft": "sources", "auswechslung": "substitutions", "sim-accuracy": "simacc", "sim-genauigkeit": "simacc", "tier-list": "tierlist", "diamond-calculator": "diamanten", "diamanten-rechner": "diamanten",
     "gacha-calculator": "gacha", "gacha-rechner": "gacha", "exercising-questions": "exercising", "exercising-fragen": "exercising", "exercising-cards": "exercising-karten" };
   function init() {
     var home = document.getElementById("tabWiki"), tb = document.getElementById("tabTB");

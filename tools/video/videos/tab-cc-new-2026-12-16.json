@@ -1,0 +1,151 @@
+{
+ "id": "tab-cc-new-2026-12-16",
+ "title": "What's new (CC): how it works",
+ "tab": "cc/new",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is What's new for the CC simulator: every change, newest first, with version and date.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "What's new (CC)"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "For pros · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_new.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Each entry shows the version, the date and what changed, for example a skill that now works like in real Garena matches, and how much the scores moved. Switch Global or JP at the top.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Read it"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_new.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "the version",
+       "x": 0.3,
+       "y": 0.34,
+       "s": 2.4
+      },
+      {
+       "cue": "what changed",
+       "x": 0.55,
+       "y": 0.45,
+       "s": 1.7
+      },
+      {
+       "cue": "Global or JP",
+       "x": 0.92,
+       "y": 0.16,
+       "s": 2.6
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Version",
+     "text": "newest first",
+     "color": "",
+     "cue": "the version"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Change",
+     "text": "what and why",
+     "color": "b",
+     "cue": "what changed"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Effect",
+     "text": "score change in %",
+     "color": "g",
+     "cue": "how much the scores moved"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open the Meta report for the weekly summary. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/cc/new",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Meta report",
+     "color": "g",
+     "cue": "Meta report"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

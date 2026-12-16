@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HFH Client + Discord bot · Fly High Hub</title>
+<meta name="description" content="Haikyu!! FLY HIGH: connect the HFH Client to the Fly High Hub and the Discord bot knows your teams, cards and diamonds. Just write “rate my team 1”.">
+<link rel="icon" href="/favicon-32.png">
+<style>
+  :root { color-scheme: dark; --accent:#63d4e2; --hot:#f39a2b; --bg:#07141c; --bar:#0b1c27; --line:#24485a; --fg:#c6dbe2; --dim:#97b4bf; --on:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; padding:24px 14px; background: radial-gradient(circle at 30% 0%, #143140 0, var(--bg) 60%); color:var(--fg);
+    font: 15px/1.55 "Libre Franklin","Segoe UI",Roboto,Arial,sans-serif; }
+  main { max-width:720px; margin:0 auto; }
+  h1 { margin:0 0 6px; font-size:26px; font-style:italic; font-weight:800; text-transform:uppercase; color:var(--on); }
+  h1 b { color:var(--hot); }
+  h2 { font-size:17px; color:var(--on); margin:0 0 6px; }
+  .dim { color:var(--dim); font-size:13.5px; }
+  a { color:var(--accent); }
+  .step { background:var(--bar); border:1px solid var(--line); border-left:3px solid var(--hot); border-radius:12px; padding:14px 16px; margin:14px 0; }
+  code { background:#143140; border-radius:5px; padding:1px 6px; color:var(--on); }
+  ul { margin:6px 0 0; padding-left:20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>HFH Client <b>+ Discord bot</b></h1>
+  <p class="dim">Connect once and the Fly High Hub bot on Discord knows your own account from your latest game login: your line-ups, cards with level, skills, memory and potentials, and your diamonds, SP tickets and pity.</p>
+
+  <section class="step">
+    <h2>1 · HFH Client</h2>
+    <p>The HFH Client reads your account when you log in to the game (read only, nothing is changed in the game). <a href="/client/download/"><b>Download the HFH Client</b></a> (free, Windows 10/11, LDPlayer 9 or 14).</p>
+  </section>
+  <section class="step">
+    <h2>2 · Connect it to your Hub account</h2>
+    <p>In the client: <i>Profile → Connect Hub account</i>, log in with Discord and confirm the code. Keep <i>Upload account after each login</i> on, then log in to the game once. Your uploads are on <a href="/client/accounts/">My game accounts</a>.</p>
+  </section>
+  <section class="step">
+    <h2>3 · Allow the bot</h2>
+    <p>On Discord type <code>/link</code> (or switch it on at <a href="/client/accounts/">My game accounts</a>). <code>/unlink</code> takes it back at once.</p>
+  </section>
+  <section class="step">
+    <h2>What you can do then</h2>
+    <ul>
+      <li>In <b>#rate-my-team</b>: <i>“rate my team 1”</i>, <i>“rate my team Bokuto”</i> (team name from the game) or <i>“rate my player Oikawa”</i></li>
+      <li><code>/rate team</code> shows your teams as buttons, <code>/rate player</code> suggests your cards while you type</li>
+      <li><code>/afford</code> or <i>“can I afford the next banner?”</i>: your diamonds, tickets, pity and passes against the next banner</li>
+      <li><code>/compare @friend</code>: your CC teams against each other in the simulator, only if both of you allowed it</li>
+    </ul>
+    <p class="dim">Privacy: only you can ask for your data (the bot checks your Discord ID, not your name). Ratings can be public; diamonds, tickets, passes and your full card list are only shown to you (DM or “only you can see this”). Your game ID is never shown.</p>
+  </section>
+</main>
+</body>
+</html>
