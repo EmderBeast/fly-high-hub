@@ -1,0 +1,227 @@
+{
+ "id": "tab-peak-inventory-2026-12-16-v3",
+ "title": "My account (Peak): how it works",
+ "tab": "peak/inventory",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is My account for Peak: the players, memories and potentials you own, for the Peak simulation. Everything you enter here also counts for the AI coach.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "My account (Peak)"
+     ],
+     "size": 96,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_inventory.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Mark every character you own, or press Mark everyone from your team. Search by name, filter by position and rarity. Without gear set up, a player counts at level eighty with full skills.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Enter your account"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_inventory.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Mark every character",
+       "x": 0.55,
+       "y": 0.95,
+       "s": 1.6
+      },
+      {
+       "cue": "Mark everyone from your team",
+       "x": 0.28,
+       "y": 0.63,
+       "s": 2.4
+      },
+      {
+       "cue": "Search by name",
+       "x": 0.5,
+       "y": 0.69,
+       "s": 2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Mark",
+     "text": "characters you own",
+     "color": "",
+     "cue": "Mark every character"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Shortcut",
+     "text": "everyone from your team",
+     "color": "b",
+     "cue": "Mark everyone from your team"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Find",
+     "text": "name · position · rarity",
+     "color": "k",
+     "cue": "Search by name"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Default",
+     "text": "Lv 80 · full skills",
+     "color": "p",
+     "cue": "level eighty"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Load scan file reads a file from the HFH bot, and Take your team copies the players of your match team with their values. Memories and Potentials have their own tabs.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Load it"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_inventory.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Load scan file",
+       "x": 0.27,
+       "y": 0.32,
+       "s": 2.4
+      },
+      {
+       "cue": "Memories and Potentials",
+       "x": 0.3,
+       "y": 0.44,
+       "s": 2.2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Scan file",
+     "text": "from the HFH bot",
+     "color": "b",
+     "cue": "Load scan file"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Take your team",
+     "text": "from the match team",
+     "color": "",
+     "cue": "Take your team"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Tabs",
+     "text": "memories · potentials",
+     "color": "k",
+     "cue": "Memories and Potentials"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Share this page with the link below. Next, open Improve Peak team. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/peak/inventory",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Improve Peak team",
+     "color": "g",
+     "cue": "Improve Peak team"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "tab-peak-inventory-2026-12-16"
+}

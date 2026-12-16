@@ -1,0 +1,155 @@
+{
+ "id": "tab-wiki-peak-videos-2026-12-16-v3",
+ "title": "Peak videos: how it works",
+ "tab": "wiki/peak-videos",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Peak videos: every Hub video about Peak Challenge, the PvP mode, from the beginner guide to the best teams, the tier list and every upcoming SP.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Peak videos"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_peak-videos.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Pick a video, choose a female or a male voice, and use Share link to post it on Discord, where it plays right in the chat. Team videos always show the defense team and its specialty.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Watch"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_peak-videos.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "female or a male voice",
+       "x": 0.27,
+       "y": 0.45,
+       "s": 2.3
+      },
+      {
+       "cue": "Share link",
+       "x": 0.39,
+       "y": 0.45,
+       "s": 2.4
+      },
+      {
+       "cue": "defense team",
+       "x": 0.55,
+       "y": 0.75,
+       "s": 1.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Voice",
+     "text": "female · male",
+     "color": "",
+     "cue": "female or a male voice"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Share",
+     "text": "plays in Discord",
+     "color": "b",
+     "cue": "Share link"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Team videos",
+     "text": "defense + specialty",
+     "color": "p",
+     "cue": "defense team"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Share this page with the link below. Next, open Peak meta for the strongest teams right now. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/peak-videos",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Peak meta",
+     "color": "g",
+     "cue": "Peak meta"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "tab-wiki-peak-videos-2026-12-16"
+}

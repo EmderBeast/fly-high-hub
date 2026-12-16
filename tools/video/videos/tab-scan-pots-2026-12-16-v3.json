@@ -1,0 +1,156 @@
+{
+ "id": "tab-scan-pots-2026-12-16-v3",
+ "title": "My potentials: how it works",
+ "tab": "scan/pots",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is My potentials: every potential of your account, every rarity, with set, slot, level, main stat, each substat with its rolls, and which player wears it.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "My potentials"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-scan_pots.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "The page fills itself when you read your account with the Fly High Hub app, or when you load a capture file from the HFH Client on PC. The values are shown exactly as in the game for each rarity. The simulators still only use legendary potentials.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Fill it"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-scan_pots.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Fly High Hub app",
+       "x": 0.5,
+       "y": 0.41,
+       "s": 1.8
+      },
+      {
+       "cue": "capture file",
+       "x": 0.6,
+       "y": 0.34,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Android app",
+     "text": "Read account now",
+     "color": "",
+     "cue": "Fly High Hub app"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "PC",
+     "text": "capture file from the Client",
+     "color": "b",
+     "cue": "capture file"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Values",
+     "text": "as in the game",
+     "color": "g",
+     "cue": "exactly as in the game"
+    },
+    {
+     "kind": "stamp",
+     "x": 1240,
+     "y": 680,
+     "text": "Sims: legendary only",
+     "cue": "simulators still only use legendary"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Share this page with the link below. Next, open Perfect potentials to see what each card should have. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/scan/pots",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Perfect potentials",
+     "color": "g",
+     "cue": "Perfect potentials"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "tab-scan-pots-2026-12-16"
+}

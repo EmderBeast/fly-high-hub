@@ -1,0 +1,210 @@
+{
+ "id": "tab-cc-inventory-2026-12-16-v3",
+ "title": "My account (CC): how it works",
+ "tab": "cc/inventory",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is My account in the CC simulator. Enter which players, memories and potentials you own, so the simulator works with your account.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "My account (CC)"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_inventory.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Tap the players you own and set their level like in the game. Under Memories and Potentials you add the rest. For potentials, just drag screenshots of the piece window onto the page, or add a piece by hand.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Enter your account"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_inventory.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Tap the players",
+       "x": 0.32,
+       "y": 0.56,
+       "s": 2.2
+      },
+      {
+       "cue": "Potentials you add",
+       "x": 0.4,
+       "y": 0.56,
+       "s": 2.4
+      },
+      {
+       "cue": "drag screenshots",
+       "x": 0.68,
+       "y": 0.76,
+       "s": 1.8
+      },
+      {
+       "cue": "add a piece by hand",
+       "x": 0.55,
+       "y": 0.92,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Players",
+     "text": "tap + level",
+     "color": "",
+     "cue": "Tap the players"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "More",
+     "text": "memories · potentials",
+     "color": "b",
+     "cue": "Memories and Potentials"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Screenshots",
+     "text": "piece window",
+     "color": "p",
+     "cue": "drag screenshots"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "By hand",
+     "text": "+ Add a piece",
+     "color": "k",
+     "cue": "add a piece by hand"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Then go to the lineup and press Best teams from my inventory: the simulator finds your best team with only your cards. Faster than typing: the Fly High Hub app or the HFH Client read everything at login.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Use it"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_inventory.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": []
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Lineup",
+     "text": "★ my inventory",
+     "color": "g",
+     "cue": "Best teams from my inventory"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Faster",
+     "text": "app · HFH Client",
+     "color": "b",
+     "cue": "Fly High Hub app"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open the CC simulator lineup. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/cc/inventory",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "CC simulator",
+     "color": "g",
+     "cue": "CC simulator"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "tab-cc-inventory-2026-12-16"
+}

@@ -1,0 +1,217 @@
+{
+ "id": "tab-wiki-codes-2026-12-16-v3",
+ "title": "Codes: how it works",
+ "tab": "wiki/codes",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Codes: gift codes for the Global version. Each code works once per account.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Codes"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Events · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_codes.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Tap Copy next to a code, then redeem it in the game: tap the gear in the top left, the yellow Gift Code button at the bottom, paste the code and confirm. The reward lands in your mailbox. Tick Redeemed, and Hide redeemed keeps your list short.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Redeem"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_codes.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Tap Copy",
+       "x": 0.58,
+       "y": 0.46,
+       "s": 2.4
+      },
+      {
+       "cue": "tap the gear",
+       "x": 0.85,
+       "y": 0.55,
+       "s": 2
+      },
+      {
+       "cue": "Tick Redeemed",
+       "x": 0.65,
+       "y": 0.46,
+       "s": 2.4
+      },
+      {
+       "cue": "Hide redeemed",
+       "x": 0.24,
+       "y": 0.33,
+       "s": 2.6
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Copy",
+     "text": "the code",
+     "color": "",
+     "cue": "Tap Copy"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "In game",
+     "text": "⚙ → Gift Code → paste",
+     "color": "b",
+     "cue": "tap the gear"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Reward",
+     "text": "in your mailbox",
+     "color": "g",
+     "cue": "mailbox"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Tidy",
+     "text": "tick · hide redeemed",
+     "color": "k",
+     "cue": "Hide redeemed"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Older codes are listed below. Codes are case sensitive, and you only find out whether one still works when you redeem it, so just try them.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Older codes"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_codes.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Older codes",
+       "x": 0.45,
+       "y": 0.83,
+       "s": 1.9
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Older",
+     "text": "just try them",
+     "color": "p",
+     "cue": "Older codes"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Tip",
+     "text": "case sensitive",
+     "color": "r",
+     "cue": "case sensitive"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open Events. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/codes",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Events & videos",
+     "color": "g",
+     "cue": "Events"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "tab-wiki-codes-2026-12-16"
+}

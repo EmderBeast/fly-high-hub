@@ -1,0 +1,205 @@
+{
+ "id": "tab-cc-ai-coach-2026-12-16-v3",
+ "title": "AI Coach (CC): how it works",
+ "tab": "cc/ai-coach",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is the AI coach for Club Contest. It checks your own team step by step and tells you what to improve.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "AI Coach (CC)"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_ai-coach.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Step one: enter your six starters, the libero and the bench. Then use Next to go through subs, attack, players, memories, potentials, coaches and bonds. At the end, the analysis shows what helps most.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Step by step"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_ai-coach.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Step one",
+       "x": 0.22,
+       "y": 0.72,
+       "s": 2.4
+      },
+      {
+       "cue": "use Next",
+       "x": 0.9,
+       "y": 0.95,
+       "s": 2.6
+      },
+      {
+       "cue": "the analysis",
+       "x": 0.93,
+       "y": 0.72,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Step 1",
+     "text": "starters · libero · bench",
+     "color": "",
+     "cue": "Step one"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Steps 2–8",
+     "text": "subs · memories · potentials …",
+     "color": "b",
+     "cue": "use Next"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Analysis",
+     "text": "what helps most",
+     "color": "g",
+     "cue": "the analysis"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Only step one is needed, but the more you enter, the more precise the advice. Best teams shows finished top teams, the coach works with exactly your team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Good to know"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_ai-coach.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": []
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Minimum",
+     "text": "just the team",
+     "color": "k",
+     "cue": "Only step one"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "More input",
+     "text": "better advice",
+     "color": "p",
+     "cue": "more precise"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Coach",
+     "text": "your exact team",
+     "color": "g",
+     "cue": "exactly your team"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Share this page with the link below. Next, open the AI coach for Peak. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/cc/ai-coach",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "AI Coach (Peak)",
+     "color": "g",
+     "cue": "the AI coach for Peak"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "tab-cc-ai-coach-2026-12-16"
+}

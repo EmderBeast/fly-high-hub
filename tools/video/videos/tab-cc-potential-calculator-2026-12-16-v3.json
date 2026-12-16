@@ -1,0 +1,224 @@
+{
+ "id": "tab-cc-potential-calculator-2026-12-16-v3",
+ "title": "Potential calculator: how it works",
+ "tab": "cc/potential-calculator",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is the Potential calculator. It works out which of your legendary potentials give your Club Contest team the most.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Potential calculator"
+     ],
+     "size": 84,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Calculators · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_potential-calculator.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "First enter your legendary pieces in the AI coach under Potentials. Then choose a mode: each player on his own, the whole team with no piece twice, or teams by rating, and whether to aim for the score or for the rating.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Set it up"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_potential-calculator.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "AI coach",
+       "x": 0.57,
+       "y": 0.34,
+       "s": 2.2
+      },
+      {
+       "cue": "choose a mode",
+       "x": 0.4,
+       "y": 0.43,
+       "s": 2.2
+      },
+      {
+       "cue": "for the score",
+       "x": 0.27,
+       "y": 0.47,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "First",
+     "text": "pieces in the AI coach",
+     "color": "b",
+     "cue": "AI coach"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Mode",
+     "text": "each · whole team · by rating",
+     "color": "",
+     "cue": "choose a mode"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Goal",
+     "text": "score · rating",
+     "color": "k",
+     "cue": "for the score"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Add players by name, or take the current team, then press Calculate. Lock players keeps a piece where it is.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Calculate"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_potential-calculator.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Add players by name",
+       "x": 0.57,
+       "y": 0.68,
+       "s": 2
+      },
+      {
+       "cue": "press Calculate",
+       "x": 0.25,
+       "y": 0.74,
+       "s": 2.4
+      },
+      {
+       "cue": "Lock players",
+       "x": 0.25,
+       "y": 0.62,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Players",
+     "text": "name or current team",
+     "color": "",
+     "cue": "Add players by name"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Calculate",
+     "text": "best pieces",
+     "color": "g",
+     "cue": "press Calculate"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Lock",
+     "text": "keep a piece",
+     "color": "k",
+     "cue": "Lock players"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Share this page with the link below. Next, open the Potential guide. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/cc/potential-calculator",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Potential guide",
+     "color": "g",
+     "cue": "Potential guide"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "tab-cc-potential-calculator-2026-12-16"
+}

@@ -1,0 +1,215 @@
+{
+ "id": "tab-me-save-2026-12-16-v3",
+ "title": "What to save for?: how it works",
+ "tab": "me/save",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is What to save for. From your cards and the upcoming banners, it tells you what to get next, separately for Club Contest and for Peak.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "What to save for?"
+     ],
+     "size": 84,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Calculators · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-me_save.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Choose Global or JP at the top. Every card is measured with its own best team, together with your other cards, never by swapping it into a meta team. The page also checks whether your diamonds last until the banner, and what a Resonance Swap would give you.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · How it decides"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-me_save.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Global or JP",
+       "x": 0.24,
+       "y": 0.24,
+       "s": 2.6
+      },
+      {
+       "cue": "its own best team",
+       "x": 0.5,
+       "y": 0.15,
+       "s": 1.7
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Server",
+     "text": "Global · JP",
+     "color": "k",
+     "cue": "Global or JP"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Fair",
+     "text": "each card's own best team",
+     "color": "g",
+     "cue": "its own best team"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Diamonds",
+     "text": "enough until the banner?",
+     "color": "b",
+     "cue": "diamonds last"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Resonance Swap",
+     "text": "what it gives",
+     "color": "p",
+     "cue": "Resonance Swap"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "It only works with your cards. Add them once with the HFH Client, the Android app, or My cards, and the page works out your plan, for Club Contest and for Peak separately.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Add your cards"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-me_save.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Add them once",
+       "x": 0.5,
+       "y": 0.32,
+       "s": 1.9
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "First",
+     "text": "Client · app · My cards",
+     "color": "",
+     "cue": "Add them once"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Club Contest",
+     "text": "what to get",
+     "color": "b",
+     "cue": "for Club Contest"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Peak",
+     "text": "what to get",
+     "color": "p",
+     "cue": "for Peak"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Share this page with the link below. Next, open Banner worth for the number behind each banner. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/me/save",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Banner worth",
+     "color": "g",
+     "cue": "Banner worth"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "tab-me-save-2026-12-16"
+}

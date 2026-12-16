@@ -1,0 +1,254 @@
+{
+ "id": "tab-peak-meta-2026-12-16-v3",
+ "title": "Peak meta: how it works",
+ "tab": "peak/meta",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Peak meta, the list of the strongest teams in Peak Challenge, the PvP mode. It shows which attack teams win most often and which defenses hold best.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Peak meta"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_meta.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "First pick the version at the top. Global shows only cards that are out in Global, Soon in Global adds what comes next from Japan, and Japan uses every card. Then you see two lists: the strongest defenses on the left and the strongest attack teams on the right.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Pick a version"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_meta.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Global shows",
+       "x": 0.32,
+       "y": 0.55,
+       "s": 2
+      },
+      {
+       "cue": "Japan uses",
+       "x": 0.8,
+       "y": 0.55,
+       "s": 2
+      },
+      {
+       "cue": "strongest defenses",
+       "x": 0.38,
+       "y": 0.82,
+       "s": 1.6
+      },
+      {
+       "cue": "attack teams",
+       "x": 0.8,
+       "y": 0.82,
+       "s": 1.6
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Global",
+     "text": "cards out in Global",
+     "color": "",
+     "cue": "Global shows"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Soon in Global",
+     "text": "what comes next",
+     "color": "p",
+     "cue": "Soon in Global"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Defenses",
+     "text": "left · % held",
+     "color": "b",
+     "cue": "strongest defenses"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Attacks",
+     "text": "right · % wins",
+     "color": "r",
+     "cue": "attack teams"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Each team shows its seven players, the specialty and its score. Held means how many tested attacks this defense stopped, wins means how often this attack won. Open Why is this team strong to see what makes it work. As my team copies the lineup into the Peak simulator, so you can try it yourself.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Read a team"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_meta-2.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "seven players",
+       "x": 0.3,
+       "y": 0.47,
+       "s": 1.9
+      },
+      {
+       "cue": "Held means",
+       "x": 0.27,
+       "y": 0.37,
+       "s": 2.3
+      },
+      {
+       "cue": "Why is this team strong",
+       "x": 0.3,
+       "y": 0.26,
+       "s": 2.1
+      },
+      {
+       "cue": "As my team",
+       "x": 0.89,
+       "y": 0.38,
+       "s": 2.3
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Team",
+     "text": "7 players · specialty · score",
+     "color": "k",
+     "cue": "seven players"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "held / wins",
+     "text": "defense stopped · attack won",
+     "color": "b",
+     "cue": "Held means"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Why?",
+     "text": "what makes it work",
+     "color": "p",
+     "cue": "Why is this team strong"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "As my team",
+     "text": "try it in the Peak simulator",
+     "color": "g",
+     "cue": "As my team"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Share this page with the link below. Next, open the Peak simulator and test any team against the meta. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/peak/meta",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Peak simulator",
+     "color": "g",
+     "cue": "Peak simulator"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "tab-peak-meta-2026-12-16"
+}

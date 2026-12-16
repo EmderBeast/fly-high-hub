@@ -1,0 +1,217 @@
+{
+ "id": "tab-peak-potentials-2026-12-16-v3",
+ "title": "Peak potentials: how it works",
+ "tab": "peak/potentials",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Peak potentials: for every Global character, the best potential build in Peak matches.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Peak potentials"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Calculators · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_potentials.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Each row shows the four set and the two set, the main stats on slots two, four and six, and the order of the substats. The green number is how many points per set the potentials add. Potentials matter most for attackers: power attackers gain the most.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Read it"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_potentials.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "four set",
+       "x": 0.45,
+       "y": 0.8,
+       "s": 2.2
+      },
+      {
+       "cue": "The green number",
+       "x": 0.93,
+       "y": 0.79,
+       "s": 2.6
+      },
+      {
+       "cue": "matter most for attackers",
+       "x": 0.45,
+       "y": 0.43,
+       "s": 2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Sets",
+     "text": "4-set + 2-set",
+     "color": "",
+     "cue": "four set"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Main stats",
+     "text": "II · IV · VI",
+     "color": "b",
+     "cue": "slots two, four and six"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Points",
+     "text": "per set from potentials",
+     "color": "g",
+     "cue": "The green number"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Attackers",
+     "text": "gain the most",
+     "color": "p",
+     "cue": "matter most for attackers"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Search a name, filter by position, rarity and role, and tap a character for the details.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Find a card"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_potentials.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Search a name",
+       "x": 0.34,
+       "y": 0.55,
+       "s": 2.4
+      },
+      {
+       "cue": "filter by position",
+       "x": 0.35,
+       "y": 0.66,
+       "s": 2.2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Search",
+     "text": "by name",
+     "color": "",
+     "cue": "Search a name"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Filter",
+     "text": "position · rarity · role",
+     "color": "b",
+     "cue": "filter by position"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open the Peak simulator to test them. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/peak/potentials",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Peak simulator",
+     "color": "g",
+     "cue": "Peak simulator"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "tab-peak-potentials-2026-12-16"
+}

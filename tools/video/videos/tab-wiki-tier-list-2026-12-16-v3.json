@@ -1,0 +1,171 @@
+{
+ "id": "tab-wiki-tier-list-2026-12-16-v3",
+ "title": "Tier list: how it works",
+ "tab": "wiki/tier-list",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is the Tier list maker. Sort players into your own tiers, S, A, B and so on, and share the list as a picture.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Tier list"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_tier-list.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Tap a player, then a row, or drag the player into a tier. Tapping a player in the pool puts it back. With the buttons on the right you rename a tier, change its colour or move it. Save as image when you want to share it.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Make your list"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_tier-list.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Tap a player",
+       "x": 0.35,
+       "y": 0.53,
+       "s": 2
+      },
+      {
+       "cue": "into a tier",
+       "x": 0.55,
+       "y": 0.62,
+       "s": 1.6
+      },
+      {
+       "cue": "buttons on the right",
+       "x": 0.97,
+       "y": 0.62,
+       "s": 2.6
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Tap",
+     "text": "player, then row",
+     "color": "",
+     "cue": "Tap a player"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Drag",
+     "text": "into a tier",
+     "color": "b",
+     "cue": "into a tier"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Tiers",
+     "text": "name · colour · order",
+     "color": "k",
+     "cue": "buttons on the right"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Share",
+     "text": "Save as image",
+     "color": "g",
+     "cue": "Save as image"
+    },
+    {
+     "kind": "stamp",
+     "x": 1240,
+     "y": 810,
+     "text": "Your own opinion",
+     "cue": "Save as image"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "This is your own list, not an official ranking. Rankings by the numbers are in the CC and Peak tier lists. Share this page with the link below. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/tier-list",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "By the numbers",
+     "text": "CC tier list · Peak tier list",
+     "color": "g",
+     "cue": "CC and Peak tier lists"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "tab-wiki-tier-list-2026-12-16"
+}

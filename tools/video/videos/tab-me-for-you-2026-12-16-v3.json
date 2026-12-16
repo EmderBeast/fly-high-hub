@@ -1,0 +1,221 @@
+{
+ "id": "tab-me-for-you-2026-12-16-v3",
+ "title": "For you: how it works",
+ "tab": "me/for-you",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is For you, your personal page. From the cards you own, it works out your best team for Club Contest, your best team for Peak, and the one card that would help you most.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "For you"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-me_for-you.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "First the page needs your cards. There are three ways, fastest first. The HFH Client or the Android app reads your account when you log in. Or open My cards and tap your cards, or upload a screenshot of your collection. Or use My account in the CC simulator.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Add your cards"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-me_for-you.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "three ways",
+       "x": 0.55,
+       "y": 0.45,
+       "s": 1.6
+      },
+      {
+       "cue": "HFH Client",
+       "x": 0.4,
+       "y": 0.45,
+       "s": 2.3
+      },
+      {
+       "cue": "open My cards",
+       "x": 0.27,
+       "y": 0.58,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Fastest",
+     "text": "HFH Client · Android app",
+     "color": "g",
+     "cue": "HFH Client"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "My cards",
+     "text": "tap cards · screenshot",
+     "color": "b",
+     "cue": "open My cards"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "CC simulator",
+     "text": "My account",
+     "color": "k",
+     "cue": "My account in"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Then you get tips for your account: your best Club Contest team and your best Peak team. Every card is measured with its own best team, not by swapping it into a meta team. You also see which banner is worth it, a JP preview and the weekly meta report.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · What you get"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-me_for-you.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "best Club Contest team",
+       "x": 0.5,
+       "y": 0.2,
+       "s": 1.6
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Club Contest",
+     "text": "your best team",
+     "color": "",
+     "cue": "best Club Contest team"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Peak",
+     "text": "your best team",
+     "color": "p",
+     "cue": "best Peak team"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Fair",
+     "text": "each card's own best team",
+     "color": "g",
+     "cue": "its own best team"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Plus",
+     "text": "banner worth · JP preview · meta",
+     "color": "k",
+     "cue": "banner is worth it"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Share this page with the link below. Next, open My cards and add your collection. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/me/for-you",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "My cards",
+     "color": "g",
+     "cue": "My cards"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "tab-me-for-you-2026-12-16"
+}

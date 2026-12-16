@@ -1,0 +1,236 @@
+{
+ "id": "tab-cc-best-team-2026-12-16-v3",
+ "title": "Best team per player: how it works",
+ "tab": "cc/best-team",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Best team per player. For every card it shows the strongest Club Contest team built around that card, worked out with many simulations.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "Best team per",
+      "player"
+     ],
+     "size": 96,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "How it works · Teams",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_best-team.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Choose Global or JP, filter by rarity and position, or search a name. Every card shows its rank letter, so you see at a glance which cards carry a team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Find a card"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_best-team.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Choose Global or JP",
+       "x": 0.25,
+       "y": 0.59,
+       "s": 2.4
+      },
+      {
+       "cue": "filter by rarity",
+       "x": 0.45,
+       "y": 0.59,
+       "s": 2.2
+      },
+      {
+       "cue": "search a name",
+       "x": 0.85,
+       "y": 0.59,
+       "s": 2.4
+      },
+      {
+       "cue": "rank letter",
+       "x": 0.4,
+       "y": 0.82,
+       "s": 2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Server",
+     "text": "Global · JP",
+     "color": "k",
+     "cue": "Choose Global or JP"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Filter",
+     "text": "rarity · position",
+     "color": "",
+     "cue": "filter by rarity"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Search",
+     "text": "by name",
+     "color": "b",
+     "cue": "search a name"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Rank",
+     "text": "S · A · B · C",
+     "color": "p",
+     "cue": "rank letter"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Tap a card to see its own best team. Why? explains what makes the team strong, and one click takes the team over into your lineup in the CC simulator. Don't own all players? Then use Best teams from my inventory in the lineup.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Use the team"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-cc_best-team.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Why? explains",
+       "x": 0.45,
+       "y": 0.3,
+       "s": 1.6
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Tap",
+     "text": "its own best team",
+     "color": "",
+     "cue": "Tap a card"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Why?",
+     "text": "what makes it strong",
+     "color": "p",
+     "cue": "Why? explains"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Take over",
+     "text": "into your lineup",
+     "color": "g",
+     "cue": "one click"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Own cards",
+     "text": "★ my inventory",
+     "color": "b",
+     "cue": "Best teams from my inventory"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Share this page with the link below. Next, open the CC tier list. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/cc/best-team",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "CC tier list",
+     "color": "g",
+     "cue": "CC tier list"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "tab-cc-best-team-2026-12-16"
+}

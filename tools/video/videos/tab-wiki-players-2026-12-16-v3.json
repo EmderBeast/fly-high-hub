@@ -1,0 +1,229 @@
+{
+ "id": "tab-wiki-players-2026-12-16-v3",
+ "title": "Players: how it works",
+ "tab": "wiki/players",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Players, the list of every card in the game, with stats, skills, memories and bonds, for Global and Japan. The numbers come straight from the game files.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Players"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Cards · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_players.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Use the filters at the top: position, rarity, specialty and school. Skill tag finds players with a similar effect, like Block Power Up, and the search box finds a name or any word from a skill text. Reset clears everything.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Find a card"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_players.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "position, rarity",
+       "x": 0.55,
+       "y": 0.58,
+       "s": 1.9
+      },
+      {
+       "cue": "school",
+       "x": 0.6,
+       "y": 0.73,
+       "s": 1.7
+      },
+      {
+       "cue": "Skill tag",
+       "x": 0.5,
+       "y": 0.81,
+       "s": 2.2
+      },
+      {
+       "cue": "search box",
+       "x": 0.68,
+       "y": 0.81,
+       "s": 2.2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Filters",
+     "text": "position · rarity · specialty · school",
+     "color": "",
+     "cue": "position, rarity"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Skill tag",
+     "text": "similar effect",
+     "color": "p",
+     "cue": "Skill tag"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Search",
+     "text": "name or skill text",
+     "color": "b",
+     "cue": "search box"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Reset",
+     "text": "clear all",
+     "color": "k",
+     "cue": "Reset"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Tap a card to open the player page: skills, resonance, bonds, memories and stats, and for many cards a short video. For Japan cards, the player page also shows when the card should come to Global.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Open a player"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_players-2.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": []
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Tap",
+     "text": "player page",
+     "color": "",
+     "cue": "Tap a card"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Inside",
+     "text": "skills · resonance · bonds · stats",
+     "color": "b",
+     "cue": "skills, resonance"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Video",
+     "text": "for many cards",
+     "color": "p",
+     "cue": "short video"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "JP cards",
+     "text": "when they reach Global",
+     "color": "g",
+     "cue": "come to Global"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Share this page with the link below. Next, look at Memories, the other half of every team. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/players",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Memories",
+     "color": "g",
+     "cue": "Memories"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "tab-wiki-players-2026-12-16"
+}

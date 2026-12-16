@@ -1,0 +1,224 @@
+{
+ "id": "tab-scan-account-2026-12-16-v3",
+ "title": "My cards: how it works",
+ "tab": "scan/account",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is My cards. Mark the cards you own once, and the whole Hub uses them: the CC simulator, the AI coach, improvements and your personal tips.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "My cards"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-scan_account.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Tap every card you own. Filter by rarity or school, search a name, or tick only mine. Faster: Add cards from a screenshot reads your collection from a picture.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Mark your cards"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-scan_account.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Tap every card",
+       "x": 0.55,
+       "y": 0.8,
+       "s": 1.5
+      },
+      {
+       "cue": "Filter by rarity",
+       "x": 0.4,
+       "y": 0.43,
+       "s": 2.2
+      },
+      {
+       "cue": "only mine",
+       "x": 0.81,
+       "y": 0.43,
+       "s": 2.6
+      },
+      {
+       "cue": "Add cards from a screenshot",
+       "x": 0.76,
+       "y": 0.32,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Tap",
+     "text": "cards you own",
+     "color": "",
+     "cue": "Tap every card"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Filter",
+     "text": "rarity · school · name",
+     "color": "b",
+     "cue": "Filter by rarity"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Screenshot",
+     "text": "reads your collection",
+     "color": "p",
+     "cue": "Add cards from a screenshot"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Send to the CC simulator puts your cards into My account there, and Load from the CC simulator brings them back. Log in with Discord, and your cards follow you to every device.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Use them"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-scan_account.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Send to the CC simulator",
+       "x": 0.39,
+       "y": 0.32,
+       "s": 2.4
+      },
+      {
+       "cue": "Load from the CC simulator",
+       "x": 0.57,
+       "y": 0.32,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Send",
+     "text": "to the CC simulator",
+     "color": "g",
+     "cue": "Send to the CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Load",
+     "text": "from the CC simulator",
+     "color": "k",
+     "cue": "Load from the CC simulator"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Sync",
+     "text": "every device",
+     "color": "b",
+     "cue": "Log in with Discord"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Share this page with the link below. Next, open For you for tips from your cards. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/scan/account",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "For you",
+     "color": "g",
+     "cue": "For you"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "tab-scan-account-2026-12-16"
+}

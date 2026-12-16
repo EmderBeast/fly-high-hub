@@ -1,0 +1,162 @@
+{
+ "id": "tab-wiki-bonds-2026-12-16-v3",
+ "title": "Bonds: how it works",
+ "tab": "wiki/bonds",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Bonds. Deployment bonds trigger when all their members are in your team. Collection bonds raise stats as soon as you own the players.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Bonds"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Cards · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_bonds.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Switch between Deployment bonds and Collection bonds, or search a name. Each bond shows its name and the faces of the players it needs. Tap a bond for its effect.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Browse"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_bonds.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Deployment bonds and Collection",
+       "x": 0.33,
+       "y": 0.34,
+       "s": 2.4
+      },
+      {
+       "cue": "search a name",
+       "x": 0.73,
+       "y": 0.34,
+       "s": 2.4
+      },
+      {
+       "cue": "faces of the players",
+       "x": 0.4,
+       "y": 0.5,
+       "s": 2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Two kinds",
+     "text": "deployment · collection",
+     "color": "",
+     "cue": "Deployment bonds and Collection"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Search",
+     "text": "by name",
+     "color": "b",
+     "cue": "search a name"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Tap",
+     "text": "its effect",
+     "color": "g",
+     "cue": "Tap a bond"
+    },
+    {
+     "kind": "stamp",
+     "x": 1240,
+     "y": 680,
+     "text": "Deployment: all on court",
+     "cue": "Tap a bond"
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Share this page with the link below. Next, open Schools for the school bonus. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/bonds",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Schools",
+     "color": "g",
+     "cue": "Schools"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "tab-wiki-bonds-2026-12-16"
+}
