@@ -21,6 +21,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await page.click('#pwTab-attack'); await page.waitForTimeout(500);
   const has = await page.evaluate(() => !!document.querySelector('#finP'));
   ok(has, 'plan window shows the point maker choice');
+  ok(await page.evaluate(() => /almost only meant for Tanaka/.test(document.querySelector('#pmodal .pm-body').innerText)), 'the hint says the point maker is almost only for Tanaka (R4)');
   // choose a point maker if none
   if (await page.evaluate(() => document.querySelector('#finP').disabled)) {
     await page.click('[data-ap="fin"]'); await page.waitForTimeout(300);
