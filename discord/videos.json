@@ -1,5 +1,5 @@
 {
- "made": "2026-12-15",
+ "made": "2026-12-16",
  "limit": 9961472,
  "videos": {
   "beginner-2026-12-13": {
@@ -3252,6 +3252,146 @@
     },
     {
      "s": 368,
+     "t": "Nekoma in Peak"
+    }
+   ]
+  },
+  "peak-team-nekoma-2026-12-16": {
+   "t": "Peak team Nekoma with SP Yaku + SP Kuroo School Flag – lineup, Kuroo Maintain behind Yaku, memories tier 1/5, resonance, potentials, budget, counters, upgrade order",
+   "voice": "f",
+   "sig": "st2:f:hls:93:48835632",
+   "d": 708,
+   "parts": [
+    {
+     "u": "wiki/vid/dc/peak-team-nekoma-2026-12-16/1.mp4",
+     "b": 7443449,
+     "s": 0,
+     "e": 113
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-nekoma-2026-12-16/2.mp4",
+     "b": 7383531,
+     "s": 113,
+     "e": 226
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-nekoma-2026-12-16/3.mp4",
+     "b": 7389096,
+     "s": 226,
+     "e": 337
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-nekoma-2026-12-16/4.mp4",
+     "b": 7463300,
+     "s": 337,
+     "e": 447
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-nekoma-2026-12-16/5.mp4",
+     "b": 7236475,
+     "s": 447,
+     "e": 590
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-nekoma-2026-12-16/6.mp4",
+     "b": 5405780,
+     "s": 590,
+     "e": 708
+    }
+   ],
+   "full": {
+    "u": "wiki/vid/dc/peak-team-nekoma-2026-12-16/full.mp4",
+    "b": 24168883,
+    "w": 960,
+    "h": 540
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Peak meta team Nekoma"
+    },
+    {
+     "s": 18,
+     "t": "The lineup · Peak simulator"
+    },
+    {
+     "s": 47,
+     "t": "Starting positions"
+    },
+    {
+     "s": 74,
+     "t": "When does Yaku come in?"
+    },
+    {
+     "s": 103,
+     "t": "Rotation and the libero"
+    },
+    {
+     "s": 139,
+     "t": "Yaku in for Kuroo: what happens to Maintain?"
+    },
+    {
+     "s": 183,
+     "t": "Yaku · memory and potentials"
+    },
+    {
+     "s": 233,
+     "t": "Kenma · memory and potentials"
+    },
+    {
+     "s": 270,
+     "t": "Lev · memory and potentials"
+    },
+    {
+     "s": 301,
+     "t": "Korai · memory and potentials"
+    },
+    {
+     "s": 343,
+     "t": "Yamamoto · memory and potentials"
+    },
+    {
+     "s": 381,
+     "t": "Hirugami · memory and potentials"
+    },
+    {
+     "s": 410,
+     "t": "Kuroo · memory and potentials"
+    },
+    {
+     "s": 448,
+     "t": "How it all fits together"
+    },
+    {
+     "s": 488,
+     "t": "Resonance: who first?"
+    },
+    {
+     "s": 517,
+     "t": "Potentials by importance"
+    },
+    {
+     "s": 541,
+     "t": "Bond levels"
+    },
+    {
+     "s": 560,
+     "t": "Libero: low and high investment"
+    },
+    {
+     "s": 588,
+     "t": "Budget: one SP missing"
+    },
+    {
+     "s": 625,
+     "t": "Counters · lineup specialty"
+    },
+    {
+     "s": 649,
+     "t": "Upgrade order"
+    },
+    {
+     "s": 675,
      "t": "Nekoma in Peak"
     }
    ]
