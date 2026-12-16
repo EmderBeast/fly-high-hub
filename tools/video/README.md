@@ -21,6 +21,14 @@ Alle Hub-Videos sehen gleich aus und klingen gleich. Vorbild ist der Stil gängi
   - So geht es: `tts.py` spricht jede Szene Satz für Satz (lange Teilsätze an Komma/Semikolon getrennt), nimmt je Teilsatz die längere Stimme und füllt die kürzere mit Stille auf. Beide Stimmen haben dadurch dieselben Startzeiten (`timing.json` → `cues` [{c Zeichen, t Start, d Dauer}]), ein Bild passt für beide Fassungen. `CHUNK_SPEED` (Standard 1,08) gleicht aus, dass Kokoro einzelne Sätze langsamer spricht; die Länge bleibt wie früher.
 - **Rang-Farben (Emre 13.12.2026):** Kartenrahmen (`card`) und Kreis hinter dem Kopf (`court`-Token) kommen immer aus der Seltenheit der Karte laut Spieltabelle (`hex_<Rang>`/`circle_<Rang>` aus wiki/img/ui: UR rot, SSR orange, SR lila, R blau, N grün, SP bunt), nie fest. `make.cjs` gibt `RAR` an die Engine und startet vorher `check-rar.cjs` (Karte bekannt, Bild da, Name passt zur Karte, Rang im Untertitel stimmt); bei Abweichung bricht der Render ab. Ohne Halbbild zeigt die Karte den Kopf.
 - **Wiki ohne CC (Emre 13.12.2026):** Videos im Wiki (Spielerseiten, Events, Allgemeines) erklären nur die Karte bzw. das Thema, keine CC-Teams oder CC-Rechnungen. Club Contest und Peak haben eigene Videos (`mode: "cc"`/`"peak"` in `EVVID`, Seiten CC-Videos und Peak-Videos).
+- **Team-Videos: Pflichtteile (Emre 16.12.2026):** Jedes Team-Video (CC und Peak, getrennt) zeigt mit Sim-Zahlen (Δ Punkte, Spielanzahl):
+  1. je Spieler die beste Memory bei **Tier 1 und Tier 5** (und sagt, wenn es nur Rauschen ist),
+  2. **Resonanz-Fokus** (wen zuerst hochziehen, ab welcher Stufe es reicht),
+  3. **Potentials nach Wichtigkeit** (wo Max-Potential zählt, wo „gut genug“ reicht),
+  4. **Bond-Stufen**, 5. **Libero-Wahl** bei niedriger und hoher Investition + wen er wann ersetzt,
+  6. **Budget-Fassung** (fehlt eine SP: bester Ersatz und Verlust), 7. **Konter** (Peak: Specialty je Gegner, CC: Aufstellung je Bosstyp),
+  8. **Upgrade-Reihenfolge** (Reso, Memory, Potential, Bond).
+  Peak-Rechnung: `tools/peak/teamvid/` (LIESMICH.md), Peak-Teams immer als Abwehr. Vorlage: `gen/peak-nekoma.cjs` (v2, 16.12.).
 - **Ablauf:** 1. Szene Titel (`big` + `tag` mit Zeitraum + Karten), Mittelteil, letzte Szene Outro (`big` „… on Fly High Hub“, `tag` weiß mit Adresse, `chip` rot „Note“, `logo`). Satz am Ende: „See you on the court!“.
 - **Stimme:** Englisch, Männerstimme Kokoro `bm_george` (britisch, Tempo 1,12), Frauenstimme `af_heart` (Tempo 1,05). Beide Fassungen werden immer gebaut; auf der Seite schaltet man um (Standard weiblich, localStorage `hfh:vidVoice`).
 
