@@ -29,6 +29,16 @@ if (!isMainThread) {
   let OPPS = [];
   parentPort.on('message', j => {
     if (j.opps) { OPPS = j.opps; return; }
+    // 16.12.2026 (race): seed indices a..b-1 (seed 1000 + i against every opponent); per index the win rate and the point
+    // margin over the opponents, for the seed cache and paired differences
+    if (j.rng) { const w = [], m = [], rt = NOQW ? 0 : rate(j.team), ro = OPPS.map(o => NOQW ? 0 : rate(o)), T = wc(j.team), O = OPPS.map(wc);
+      for (let i = j.rng[0]; i < j.rng[1]; i++) { let sw = 0, sm = 0;
+        OPPS.forEach((o, x) => { const A = j.side === 'a' ? rt : ro[x], B = j.side === 'a' ? ro[x] : rt;
+          if (A && B && A >= B * QW) { if (j.side === 'a') { sw++; sm += 5; } else sm -= 5; return; }
+          const r = j.side === 'a' ? new HFH.PvP(D, T, O[x], M.rules, 1000 + i).run() : new HFH.PvP(D, O[x], T, M.rules, 1000 + i).run();
+          const win = j.side === 'a' ? r.win : !r.win, mg = (r.score[0] - r.score[1]) * (j.side === 'a' ? 1 : -1); if (win) sw++; sm += mg; });
+        w.push(sw / OPPS.length); m.push(sm / OPPS.length); }
+      parentPort.postMessage({k: j.k, w, m}); return; }
     let w = 0, n = 0, mg = 0;
     const rt = NOQW ? 0 : rate(j.team);
     for (const o of OPPS) {
@@ -225,7 +235,7 @@ if (!isMainThread) {
       return keep.sort((x, y) => y.s1 - x.s1); };
     // two player swaps at once, from the best single swaps of the race (a single swap may break the specialty, the pair must keep it)
     const pairs = async () => { const sg = moves.player(cur).filter(x => valid0(x.team) && Object.values(cur.slots).some(p => p.id === x.occ));
-      const best = (await race(sg)).slice(0, +(process.env.KP || 30)), out = [];
+      const best = (NEWST ? (await select(sg, Math.min(NSEL, FIRST * 4))).order : await race(sg)).slice(0, +(process.env.KP || 30)), out = [];
       for (let i = 0; i < best.length; i++) for (let j = i + 1; j < best.length; j++) { const a = best[i], b = best[j]; if (a.occ === b.occ || a.id === b.id || base(a.id) === base(b.id)) continue;
         const q = clone(a.team), p = build(b.id); for (const s in q.slots) if (q.slots[s].id === b.occ) q.slots[s] = p; rename(q, b.occ, b.id);
         out.push({key: `pair ${nm(a.occ)} -> ${nm(a.id)} + ${nm(b.occ)} -> ${nm(b.id)}`, team: q}); }
@@ -238,6 +248,52 @@ if (!isMainThread) {
       const b3 = await evalTeam(cur, P3, 6000), r3 = await Promise.all(fin.map(x => evalTeam(x.team, P3, 6000)));
       fin.forEach((x, i) => { x.w3 = r3[i].win - b3.win; x.m3 = r3[i].mg - b3.mg; x.v3 = r3[i]; });
       return fin.sort((x, y) => y.w3 - x.w3); };
+    // 16.12.2026 (Emder: "kannst du die Suche für die Teams verbessern?"): stage as a race with a seed cache, like the CC search
+    // (hfh-sim-repo tools/teamsearch/race.js). Measured (best JP attack team, top 5 defenses, 2000 seeds x 5 opponents): the win
+    // rate of one team over 120 matches per opponent scatters by +-2.5 points and the paired difference of two near teams by
+    // 2.2-2.8 points, so the old rule (the best of K3 finalists is taken from +2.5 points at P3 matches) took a random move in
+    // about 4 of 10 steps with nothing to find (light settings of tier3peak.js), and still in about 1 of 8 at P3 = 300.
+    //  1. selection on the point margin: all moves FIRST seeds, doubled up to NSEL; a move is dropped when its paired margin
+    //     difference to the current team plus ZE standard errors is below 0, and at most the best third goes on
+    //  2. acceptance on fresh seeds (not seen by the selection), doubled up to FMAX: taken only when the win rate is better
+    //     by more than MINW and by Z standard errors, and the margin is better; dropped as soon as it can no longer be
+    // Every seed of every team is cached (the current team is played once per change). OLDSTAGE=1 = the stage of 08.12.
+    const NEWST = !process.env.OLDSTAGE, FIRST = +(process.env.FIRST || 4), NSEL = +(process.env.NSEL || Math.max(64, P2)), FMIN = +(process.env.FMIN || 64), FMAX = +(process.env.FMAX || 8 * P3);
+    const MINW = +(process.env.MINW || 0.01), Z = +(process.env.Z || 1.64), ZE = +(process.env.ZE || 3), RATE = +(process.env.RATE || 3), K0 = 4;
+    const cache = new Map(); let played = 0;
+    const ent = t => { const k = JSON.stringify(t); let e = cache.get(k); if (!e) { e = {w: [], m: []}; cache.set(k, e); } return e; };
+    const ensure = async (teams, n) => { const need = [], seen = new Set();
+      for (const t of teams) { const e = ent(t); if (seen.has(e) || e.w.length >= n) continue; seen.add(e); need.push([t, e]); }
+      if (!need.length) return;
+      const total = need.reduce((s, x) => s + n - x[1].w.length, 0), ch = Math.max(1, Math.min(16, Math.ceil(total / (NW * 3)))), parts = [];
+      for (const [t, e] of need) for (let a = e.w.length; a < n; a += ch) { const b = Math.min(n, a + ch), k = ++jobId; parts.push(new Promise(res => { waiting.set(k, r => res([e, a, r])); queue.push({k, side, team: t, rng: [a, b]}); })); }
+      pump(); const res = await Promise.all(parts); res.sort((x, y) => x[1] - y[1]);
+      for (const [e, a, r] of res) { if (!r.w) { e.bad = true; continue; } if (a === e.w.length) { e.w.push(...r.w); e.m.push(...r.m); } }
+      played += total * oppTeams.length; };
+    const pd = (eb, e, f, a, b) => { const n = b - a; let s = 0, q = 0; for (let i = a; i < b; i++) { const d = e[f][i] - eb[f][i]; s += d; q += d * d; } const d = s / n, v = n > 1 ? Math.max(0, (q - n * d * d) / (n - 1)) : 0; return {d, v, se: Math.sqrt(v / n)}; };
+    // selection: returns the moves in order (the best first; a move dropped earlier stands behind the ones dropped later)
+    const select = async (c, nsel) => { const eb = ent(cur), seen = new Set([JSON.stringify(cur)]); let S = c.filter(x => { const k = JSON.stringify(x.team); if (seen.has(k)) return false; seen.add(k); return true; }), n = FIRST, out = []; const C0 = S.length, CAP0 = +(process.env.CAP0 || 8);
+      const rounds = [];
+      for (;;) { await ensure([cur, ...S.map(x => x.team)], n);
+        S = S.filter(x => !ent(x.team).bad); if (!S.length) break;
+        for (const x of S) { const t = pd(eb, ent(x.team), 'm', 0, n); x.dm = t.d; x.vm = t.v; x.n = n; }
+        S.sort((x, y) => y.dm - x.dm); rounds.push(S.length + '@' + n);
+        const vp = S.reduce((a, x) => a + x.vm, 0) / S.length, alive = x => x.dm + ZE * Math.sqrt((x.vm * (n - 1) + vp * K0) / (n - 1 + K0) / n) >= 0;
+        const keep = S.filter(alive); out = S.filter(x => !alive(x)).concat(out); S = keep;
+        if (S.length <= 1 || n >= nsel) break;
+        // at most a third of all moves goes on per doubling from CAP0 (8) seeds on; below that only the dropping thins them out
+        if (n >= CAP0) { const k = Math.max(1, Math.ceil(C0 / Math.pow(RATE, Math.round(Math.log2(n / CAP0)) + 1))); out = S.slice(k).concat(out); S = S.slice(0, k); }
+        n = Math.min(nsel, n * 2); }
+      return {alive: S, order: S.concat(out), rounds: rounds.join(' ')}; };
+    const stageNew = async c => { const sel = await select(c, NSEL), best = sel.alive[0], eb = ent(cur);
+      if (!best || !(best.dm > 0)) return {fin: [], note: `${sel.rounds}; nothing can beat the current team` + (sel.order[0] ? ` (best: ${sel.order[0].key}, margin ${sel.order[0].dm >= 0 ? '+' : ''}${sel.order[0].dm.toFixed(2)} at ${sel.order[0].n})` : '')};
+      const e = ent(best.team), n0 = best.n;
+      for (let f = Math.max(n0, FMIN); ; f = Math.min(FMAX, f * 2)) { const m = n0 + f; await ensure([cur, best.team], m);
+        const w = pd(eb, e, 'w', n0, m), g = pd(eb, e, 'm', n0, m); best.w3 = w.d; best.m3 = g.d; best.se = w.se; best.f = f;
+        const mean = a => a.reduce((s, x) => s + x, 0) / a.length; best.v3 = {win: mean(e.w.slice(0, m)), mg: mean(e.m.slice(0, m))};
+        if (w.d >= MINW && w.d > Z * w.se && g.d > 0) { best.ok = true; break; }
+        if (w.d + Z * w.se < MINW || g.d + Z * g.se < 0 || f >= FMAX) break; }
+      return {fin: [best], note: `${sel.rounds} | fresh ${best.f}: ${(best.w3 * 100).toFixed(1)} pts ±${(best.se * 100).toFixed(1)}`}; };
     while (SPEC && !specOk(cur)) {
       const n = specCnt(cur, SPEC), c = [...moves.player(cur), ...moves.bench(cur), ...moves.libero(cur)].filter(x => valid0(x.team) && specCnt(x.team, SPEC) > n);
       if (!c.length) { log('no way to specialty ' + SPEC); process.exit(1); }
@@ -251,10 +307,10 @@ if (!isMainThread) {
         // repeat a group while it still finds something (at most 4 times)
         for (let rep = 0; rep < 4; rep++) {
           const c = (g === 'pair' ? await pairs() : moves[g](cur)).filter(x => valid(x.team)); if (!c.length) break;
-          const fin = await stage(c);
-          log(`sweep ${sweep} ${g}${rep ? ' #' + (rep + 1) : ''}: ${c.length} candidates, ${mins()}; best: ` + fin.slice(0, 3).map(x => `${x.key} ${(x.w3 * 100).toFixed(1)} pts (margin ${x.m3 >= 0 ? '+' : ''}${x.m3.toFixed(2)})`).join(' ; '));
+          const st = NEWST ? await stageNew(c) : {fin: await stage(c)}, fin = st.fin;
+          log(`sweep ${sweep} ${g}${rep ? ' #' + (rep + 1) : ''}: ${c.length} candidates, ${mins()}; ${st.note ? st.note + '; ' : ''}best: ` + fin.slice(0, 3).map(x => `${x.key} ${(x.w3 * 100).toFixed(1)} pts (margin ${x.m3 >= 0 ? '+' : ''}${x.m3.toFixed(2)})`).join(' ; '));
           const best = fin[0];
-          if (best && best.w3 >= MIN && best.m3 > 0) { cur = best.team; curV = best.v3; any = true; log(`  -> taken: ${best.key}  now ~${(best.v3.win * 100).toFixed(1)} %\n  ${show(cur)}`); save(); }
+          if (best && (NEWST ? best.ok : best.w3 >= MIN && best.m3 > 0)) { cur = best.team; curV = best.v3; any = true; log(`  -> taken: ${best.key}  now ~${(best.v3.win * 100).toFixed(1)} %\n  ${show(cur)}`); save(); }
           else break;
         }
       }
@@ -264,7 +320,8 @@ if (!isMainThread) {
     { const ins = subIn(cur), b0 = await evalTeam(cur, P1 * 2, 1000);
       for (const b of cur.bench.filter(p => !ins.has(p.id))) { const q = clone(cur); q.bench = q.bench.filter(p => p.id !== b.id); const r = await evalTeam(q, P1 * 2, 1000);
         if (r.win === b0.win && r.mg === b0.mg) { cur = q; log('bench: ' + nm(b.id) + ' does nothing, removed'); } } }
-    const fv = await evalTeam(cur, 600, 20000);
+    if (NEWST) log(`race cache: ${cache.size} teams, ${played} matches played`);
+    const fv = await evalTeam(cur, +(process.env.PFIN || 600), 20000);
     log(`final (600 matches per opponent, new seeds): ${(fv.win * 100).toFixed(1)} %  ${mins()}\n${show(cur)}`);
     curV = fv; save(); process.exit(0);
   })();
