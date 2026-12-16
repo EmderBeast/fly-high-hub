@@ -20,6 +20,9 @@
 //   GET  /api/client/status                      → {on, login}
 //   POST /api/client/lookup {region, uids:[…]}   → {profiles:{uid:{name, cos, seen}}}   (höchstens 200 IDs)
 //   PUT    /api/client/konto {region, game_uid, instance, name, cap}   Konto-Mitschnitt nach jedem Login hochladen
+//   PUT    /api/client/coach {v:1, region, game_uid, instance, t, engine, teams:[…]}   (Token) Ergebnis des Team Coach,
+//          nur das neueste je Hub-Konto + Spielkonto; der Discord-Bot zeigt es nach /link ("Coach für mein Team 1")
+//   DELETE /api/client/coach?region=gl&game_uid=123   (Token) Coach-Ergebnis wieder entfernen (Schalter im Client aus)
 // Im Hub (Cookie):
 //   GET  /api/client/devices                     → verbundene Clients
 //   POST /api/client/devices/revoke {id}
@@ -37,7 +40,7 @@
 const COOKIE = "hfh_s";
 const LINK_TTL = 10 * 60e3, TOKEN_DAYS = 365, MAX_COS = 4096, MAX_LOOKUP = 200, MAX_PROFILES = 6;
 const CAP_PART = 900_000, CAP_MAX = 8_000_000, CAPS_KEEP = 10, CAPS_USER_MAX = 120_000_000;
-const EXTRA_MAX = 8_000_000;
+const EXTRA_MAX = 8_000_000, COACH_MAX = 200_000, COACH_TEAMS = 12, COACH_CHANGES = 40;
 // Wer Emder ist: sha256 der Hub-Konto-ID (wie /api/cap) oder Variable CLIENT_ADMINS (Konto-IDs, mit Komma getrennt)
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const REGIONS = new Set(["gl", "jp", "pgl", "pjp"]); // Garena Global, Garena JP, Private Server Global/JP
@@ -51,6 +54,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_caps (id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, region TEXT, game_uid TEXT, instance TEXT, name TEXT, t INTEGER, size INTEGER, parts INTEGER)`,
   `CREATE INDEX IF NOT EXISTS client_caps_uid ON client_caps(uid, region, game_uid, t)`,
   `CREATE TABLE IF NOT EXISTS client_cap_parts (cap_id INTEGER NOT NULL, n INTEGER NOT NULL, data TEXT, PRIMARY KEY (cap_id, n))`,
+  `CREATE TABLE IF NOT EXISTS client_coach (uid TEXT NOT NULL, region TEXT NOT NULL, game_uid TEXT NOT NULL, instance TEXT, t INTEGER, data TEXT, PRIMARY KEY (uid, region, game_uid))`,
   `CREATE TABLE IF NOT EXISTS client_extras (name TEXT PRIMARY KEY, ver TEXT, sha TEXT, sig TEXT, size INTEGER, parts INTEGER, t INTEGER)`,
   `CREATE TABLE IF NOT EXISTS client_extra_parts (name TEXT NOT NULL, n INTEGER NOT NULL, data TEXT, PRIMARY KEY (name, n))`
 ];
@@ -333,6 +337,69 @@ async function delKonto(req, env, user) {
   return json({ ok: true });
 }
 
+// ---------- Team Coach (16.12.2026) ----------
+// Der Client lädt nach jedem Coach-Lauf das Ergebnis hoch (Vorher/Nachher je Team, Änderungen mit Gewinn und ci95).
+// Es bleibt nur das neueste je Spielkonto. Der Bot liest es über /api/bot/coach (nur nach /link, ohne Spieler-ID).
+const MODES = new Set(["cc", "peak_att", "peak_def", "peak_att_lobby"]);
+const OPPS = new Set(["quick", "power", "block", "receive"]);
+const KINDS = new Set(["swap", "sub", "pot", "memory", "coach", "cheer", "lineup"]);
+const SOURCES = new Set(["skill", "resonance", "bond", "memory", "tag", "morale"]);
+const num = x => (typeof x === "number" && isFinite(x) ? x : null);
+const ci = x => (Array.isArray(x) && x.length === 2 && x.every(v => typeof v === "number" && isFinite(v)) ? [x[0], x[1]] : null);
+const cid = x => (Number.isInteger(x) && x >= 0 && x < 1e10 ? x : null);
+const score = x => (x && typeof x === "object" && num(x.score) !== null ? { score: x.score, unit: x.unit === "winrate" ? "winrate" : "M" } : null);
+// Nur bekannte Felder übernehmen (der Bot gibt die Texte an Discord weiter)
+function cleanCoachTeam(t) {
+  if (!t || typeof t !== "object" || !MODES.has(t.mode)) return null;
+  const out = {
+    n: Number.isInteger(t.n) && t.n >= 1 && t.n <= 20 ? t.n : null, name: String(t.name || "").slice(0, 40), mode: t.mode,
+    opp: OPPS.has(t.opp) ? t.opp : null, before: score(t.before), after: score(t.after),
+    matches: Number.isInteger(t.matches) && t.matches > 0 ? t.matches : null, ci95: ci(t.ci95), changes: []
+  };
+  if (!out.before || !out.after) return null;
+  for (const c of (Array.isArray(t.changes) ? t.changes : []).slice(0, COACH_CHANGES)) {
+    if (!c || !KINDS.has(c.kind)) continue;
+    const slot = Number.isInteger(c.slot) && c.slot >= 1 && c.slot <= 6 ? c.slot : c.slot === "L" ? "L" : null;
+    out.changes.push({ kind: c.kind, out: cid(c.out), in: cid(c.in), slot, rally: Number.isInteger(c.rally) && c.rally >= 0 && c.rally < 100 ? c.rally : null,
+      gain_pct: num(c.gain_pct), ci95: ci(c.ci95), source: SOURCES.has(c.source) ? c.source : null, text: String(c.text || "").slice(0, 200) });
+  }
+  const la = t.lineup_after;
+  if (la && typeof la === "object") {
+    out.lineup_after = {
+      court: (Array.isArray(la.court) ? la.court : []).slice(0, 6).map(cid), libero: cid(la.libero),
+      bench: (Array.isArray(la.bench) ? la.bench : []).slice(0, 12).map(cid).filter(x => x !== null),
+      subs: (Array.isArray(la.subs) ? la.subs : []).slice(0, 12).filter(s => s && cid(s.out) !== null && cid(s.in) !== null)
+        .map(s => ({ out: s.out, in: s.in, after_rally: Number.isInteger(s.after_rally) && s.after_rally >= 0 && s.after_rally < 100 ? s.after_rally : 1, after_score: !!s.after_score }))
+    };
+  }
+  return out;
+}
+async function putCoach(req, env, user) {
+  let body; try { body = await readJson(req, COACH_MAX); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
+  if (body.v !== 1) return err("bad_version");
+  const region = String(body.region || ""), game_uid = String(body.game_uid ?? "");
+  if (!REGIONS.has(region)) return err("bad_region");
+  if (!validUid(game_uid)) return err("bad_game_uid");
+  if (!Array.isArray(body.teams) || !body.teams.length || body.teams.length > COACH_TEAMS) return err("bad_teams");
+  const teams = body.teams.map(cleanCoachTeam);
+  if (teams.some(t => !t)) return err("bad_teams");
+  const db = env.ACCOUNTS_DB, now = Date.now();
+  const owner = await db.prepare(`SELECT uid FROM client_profiles WHERE region = ? AND game_uid = ?`).bind(region, game_uid).first();
+  if (owner && owner.uid !== user.id) return err("taken", 409);
+  const t = Number.isInteger(body.t) && body.t > 0 && body.t <= now + 3600e3 ? body.t : now;
+  const data = JSON.stringify({ v: 1, t, engine: String(body.engine || "").slice(0, 30), teams });
+  await db.prepare(`INSERT INTO client_coach (uid, region, game_uid, instance, t, data) VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(uid, region, game_uid) DO UPDATE SET instance = excluded.instance, t = excluded.t, data = excluded.data`)
+    .bind(user.id, region, game_uid, cleanInstance(body.instance), t, data).run();
+  return json({ ok: true, t });
+}
+async function delCoach(env, user, url) {
+  const region = url.searchParams.get("region") || "", game_uid = url.searchParams.get("game_uid") || "";
+  if (!REGIONS.has(region) || !validUid(game_uid)) return err("bad_account");
+  await env.ACCOUNTS_DB.prepare(`DELETE FROM client_coach WHERE uid = ? AND region = ? AND game_uid = ?`).bind(user.id, region, game_uid).run();
+  return json({ ok: true });
+}
+
 // ---------- Verbundene Clients im Hub ----------
 async function devices(env, user) {
   const rs = await env.ACCOUNTS_DB.prepare(`SELECT id, created, seen, label FROM client_tokens WHERE uid = ? ORDER BY seen DESC`).bind(user.id).all();
@@ -361,6 +428,11 @@ export async function onRequest(ctx) {
     if (path === "konto" && m === "PUT") {
       const user = await tokenUser(req, env);
       return user ? putKonto(req, env, user) : err("token", 401);
+    }
+    if (path === "coach" && (m === "PUT" || m === "DELETE")) {
+      const user = await tokenUser(req, env);
+      if (!user) return err("token", 401);
+      return m === "PUT" ? putCoach(req, env, user) : delCoach(env, user, url);
     }
     if (path === "extras" || path === "extras/get") {
       const user = await tokenUser(req, env);
