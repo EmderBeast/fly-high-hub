@@ -1,0 +1,512 @@
+{
+ "id": "sp-worth-2026-12-13-v3",
+ "title": "Is the next SP worth pulling?",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "Is the next SP worth pulling? We checked all 16 SP players that Japan already has and Global does not, in the Club Contest simulator and in the Peak meta. Here is the verdict for each one.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Worth pulling?",
+      "16 upcoming SPs"
+     ],
+     "size": 112,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "CC simulator 4.63.298 · Peak meta",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "Verdict",
+     "text": "Pull · Maybe · Skip",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "The rules: pull means he is in at least two of the four Japan best teams for Club Contest, and losing him costs ten percent or more, or he also makes a top Peak team. Maybe means he shows up somewhere. Skip means the simulator tried him on every spot and always found something better.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The math"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Pull",
+     "text": "2+ CC best teams and −10 % without him (or top Peak team)",
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 390,
+     "head": "Maybe",
+     "text": "In one CC team or one Peak team",
+     "color": "p",
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 530,
+     "head": "Skip",
+     "text": "Tried on every spot · always beaten",
+     "color": "r",
+     "atF": 0.72
+    },
+    {
+     "kind": "stamp",
+     "x": 160,
+     "y": 690,
+     "text": "Same seeds for every test",
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Pull. Bokuto from School Festival, expected on Global around March: all four Japan CC best teams, best replacement costs 58 percent, and in a top Peak team. Sugawara from Winter Sports, expected on Global around July: all four Japan CC best teams, best replacement costs 28 percent. Komi from School Festival, expected on Global around April: all four Japan CC best teams, best replacement costs 19 percent, and in a top Peak team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Pull · 1"
+    },
+    {
+     "kind": "card",
+     "x": 180,
+     "y": 200,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "rot": -3,
+     "atF": 0.013921113689095127
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 790,
+     "head": "PULL · ~Mar 2027",
+     "text": "CC 4/4 · −58 % · Peak",
+     "color": "g",
+     "atF": 0.03392111368909513
+    },
+    {
+     "kind": "photo",
+     "x": 700,
+     "y": 260,
+     "w": 460,
+     "h": 270,
+     "src": "mem/235704.webp",
+     "label": "SUGAWARA WS",
+     "rot": -2,
+     "atF": 0.3642691415313225
+    },
+    {
+     "kind": "chip",
+     "x": 700,
+     "y": 790,
+     "head": "PULL · ~Jul 2027",
+     "text": "CC 4/4 · −28 %",
+     "color": "g",
+     "atF": 0.3842691415313225
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "rot": -3,
+     "atF": 0.6566125290023201
+    },
+    {
+     "kind": "chip",
+     "x": 1260,
+     "y": 790,
+     "head": "PULL · ~Apr 2027",
+     "text": "CC 4/4 · −19 % · Peak",
+     "color": "g",
+     "atF": 0.6766125290023202
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Konoha from School Festival, expected on Global around March: two of the four Japan CC best teams, best replacement costs 12 percent, and in a top Peak team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Pull · 2"
+    },
+    {
+     "kind": "card",
+     "x": 180,
+     "y": 200,
+     "id": 5506,
+     "name": "KONOHA",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "rot": -3,
+     "atF": 0
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 790,
+     "head": "PULL · ~Mar 2027",
+     "text": "CC 2/4 · −12 % · Peak",
+     "color": "g",
+     "atF": 0.02
+    }
+   ]
+  },
+  {
+   "say": "Maybe. Aran from Winter Sports, expected on Global around June: one of the four Japan CC best teams, best replacement costs 10 percent. Kuroo from School Flag, expected on Global around February: one of the four Japan CC best teams, best replacement costs 8 percent, and in a top Peak team. Kita from Fireworks Festival, out on Global on January 6: one of the four Japan CC best teams, best replacement costs 7 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Maybe · 1"
+    },
+    {
+     "kind": "photo",
+     "x": 140,
+     "y": 260,
+     "w": 460,
+     "h": 270,
+     "src": "mem/215703.webp",
+     "label": "ARAN WS",
+     "rot": -2,
+     "atF": 0.016706443914081145
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 790,
+     "head": "MAYBE · ~Jun 2027",
+     "text": "CC 1/4 · −10 %",
+     "color": "p",
+     "atF": 0.03670644391408115
+    },
+    {
+     "kind": "card",
+     "x": 740,
+     "y": 200,
+     "id": 6001,
+     "name": "KUROO",
+     "sub": "SP · SCHOOL FLAG",
+     "rot": 3,
+     "atF": 0.324582338902148
+    },
+    {
+     "kind": "chip",
+     "x": 700,
+     "y": 790,
+     "head": "MAYBE · ~Feb 2027",
+     "text": "CC 1/4 · −8 % · Peak",
+     "color": "p",
+     "atF": 0.344582338902148
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5304,
+     "name": "KITA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": -3,
+     "atF": 0.6945107398568019
+    },
+    {
+     "kind": "chip",
+     "x": 1260,
+     "y": 790,
+     "head": "MAYBE · Jan 2027",
+     "text": "CC 1/4 · −7 %",
+     "color": "p",
+     "atF": 0.7145107398568019
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Yamaguchi from Halloween, expected on Global around May: all four Japan CC best teams, best replacement costs 4 percent, and in a top Peak team. Hanamaki from Blazing Beach, out on Global on December 23: one of the four Japan CC best teams, best replacement costs 2 percent, and in a top Peak team. Tsukishima from Halloween, expected on Global around April: no CC best team, but in a top Peak team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Maybe · 2"
+    },
+    {
+     "kind": "card",
+     "x": 180,
+     "y": 200,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "sub": "SP · HALLOWEEN",
+     "rot": -3,
+     "atF": 0
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 790,
+     "head": "MAYBE · ~May 2027",
+     "text": "CC 4/4 · −4 % · Peak",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "card",
+     "x": 740,
+     "y": 200,
+     "id": 5206,
+     "name": "HANAMAKI",
+     "sub": "SP · BLAZING BEACH",
+     "rot": 3,
+     "atF": 0.3634085213032581
+    },
+    {
+     "kind": "chip",
+     "x": 700,
+     "y": 790,
+     "head": "MAYBE · Dec 2026",
+     "text": "CC 1/4 · −2 % · Peak",
+     "color": "p",
+     "atF": 0.38340852130325814
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 6101,
+     "name": "TSUKISHIMA",
+     "sub": "SP · HALLOWEEN",
+     "rot": -3,
+     "atF": 0.7493734335839599
+    },
+    {
+     "kind": "chip",
+     "x": 1260,
+     "y": 790,
+     "head": "MAYBE · ~Apr 2027",
+     "text": "Peak top team",
+     "color": "p",
+     "atF": 0.7693734335839599
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Skip, at least for Club Contest. Yaku from Fireworks Festival, out on Global on December 23: no CC best team and no top Peak team. Suna from Fireworks Festival, expected on Global around January: no CC best team and no top Peak team. Terushima from Fireworks Festival, expected on Global around February: no CC best team and no top Peak team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Skip (for CC) · 1"
+    },
+    {
+     "kind": "card",
+     "x": 180,
+     "y": 200,
+     "id": 5303,
+     "name": "YAKU",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": -3,
+     "atF": 0.09649122807017543
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 790,
+     "head": "SKIP · Dec 2026",
+     "text": "no best team",
+     "color": "r",
+     "atF": 0.11649122807017544
+    },
+    {
+     "kind": "card",
+     "x": 740,
+     "y": 200,
+     "id": 5305,
+     "name": "SUNA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": 3,
+     "atF": 0.3830409356725146
+    },
+    {
+     "kind": "chip",
+     "x": 700,
+     "y": 790,
+     "head": "SKIP · ~Jan 2027",
+     "text": "no best team",
+     "color": "r",
+     "atF": 0.40304093567251464
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5306,
+     "name": "TERUSHIMA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": -3,
+     "atF": 0.6842105263157895
+    },
+    {
+     "kind": "chip",
+     "x": 1260,
+     "y": 790,
+     "head": "SKIP · ~Feb 2027",
+     "text": "no best team",
+     "color": "r",
+     "atF": 0.7042105263157895
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Sawamura from School Flag, expected on Global around March: no CC best team and no top Peak team. Sakusa from Winter Break, expected on Global around May: no CC best team and no top Peak team. Komori from Winter Break, expected on Global around June: no CC best team and no top Peak team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Skip (for CC) · 2"
+    },
+    {
+     "kind": "card",
+     "x": 180,
+     "y": 200,
+     "id": 6002,
+     "name": "SAWAMURA",
+     "sub": "SP · SCHOOL FLAG",
+     "rot": -3,
+     "atF": 0
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 790,
+     "head": "SKIP · ~Mar 2027",
+     "text": "no best team",
+     "color": "r",
+     "atF": 0.02
+    },
+    {
+     "kind": "photo",
+     "x": 700,
+     "y": 260,
+     "w": 460,
+     "h": 270,
+     "src": "mem/215604.webp",
+     "label": "SAKUSA WB",
+     "rot": -2,
+     "atF": 0.3402777777777778
+    },
+    {
+     "kind": "chip",
+     "x": 700,
+     "y": 790,
+     "head": "SKIP · ~May 2027",
+     "text": "no best team",
+     "color": "r",
+     "atF": 0.3602777777777778
+    },
+    {
+     "kind": "photo",
+     "x": 1260,
+     "y": 260,
+     "w": 460,
+     "h": 270,
+     "src": "mem/245605.webp",
+     "label": "KOMORI WB",
+     "rot": -2,
+     "atF": 0.6701388888888888
+    },
+    {
+     "kind": "chip",
+     "x": 1260,
+     "y": 790,
+     "head": "SKIP · ~Jun 2027",
+     "text": "no best team",
+     "color": "r",
+     "atF": 0.6901388888888889
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Every one of these players has a full video on his wiki page, with skills, resonance and all the numbers. Find them on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "One video",
+      "per SP player"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/players",
+     "white": true,
+     "at": 1.6
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Note",
+     "text": "Simulator averages · meta can change",
+     "color": "r",
+     "at": 3,
+     "anim": "up"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "meta": {
+  "ver": "4.63.298"
+ },
+ "style": "v3",
+ "from": "sp-worth-2026-12-13"
+}

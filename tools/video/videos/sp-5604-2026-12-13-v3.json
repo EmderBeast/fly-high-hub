@@ -1,0 +1,258 @@
+{
+ "id": "sp-5604-2026-12-13-v3",
+ "style": "v3",
+ "title": "Kiyoomi Sakusa (Winter Break)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Kiyoomi Sakusa from Winter Break. A perfectionist who grows from debuffs: a wing spiker from Itachiyama, specialty receive and power. Out in Japan since November 27, 2026. He is not on Global yet. If Global keeps its usual gap of about 180 days, expect him around May 2027.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 220,
+     "lines": [
+      "Sakusa",
+      "Winter Break"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "SP · wing spiker · Itachiyama",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 660,
+     "head": "Japan",
+     "text": "November 27, 2026",
+     "color": "k",
+     "atF": 0.4908424908424908,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 790,
+     "head": "Global (estimate)",
+     "text": "~ May 2027 · Japan + 180 days",
+     "color": "p",
+     "atF": 0.63003663003663,
+     "anim": "up"
+    },
+    {
+     "kind": "photo",
+     "x": 1080,
+     "y": 240,
+     "w": 680,
+     "h": 400,
+     "src": "mem/215604.webp",
+     "label": "SP MEMORY · SAKUSA",
+     "rot": 3,
+     "at": 0.3
+    }
+   ],
+   "chapter": false
+  },
+  {
+   "say": "Sakusa puts the Germaphobe debuff on both teams whenever a touch is not perfect. Each debuff he loses gives him a Self-Discipline stack. With more than ten stacks his spike becomes an ultimate with three hundred percent extra power, and above twenty he gains six thousand Power Attack.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 210,
+     "y": 70,
+     "text": "Skills",
+     "icon": "5604_1"
+    },
+    {
+     "kind": "morale",
+     "x": 60,
+     "y": 205,
+     "from": 0.15,
+     "to": 0.7,
+     "at": 0.4
+    },
+    {
+     "kind": "court",
+     "x": 60,
+     "y": 345,
+     "left": "YOUR TEAM",
+     "right": "OPPONENTS",
+     "at": 0.2,
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5604,
+       "name": "SAKUSA",
+       "hl": true
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 300,
+     "w": 850,
+     "head": "Skill 1 · Perfectionist",
+     "text": "+24 % Power Attack and Receive; every non-perfect touch gives Germaphobe to everyone",
+     "color": "",
+     "at": 0.3,
+     "icon": "5604_1",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 460,
+     "w": 850,
+     "head": "Skill 2 · Advantageous Spike",
+     "text": "Power spike 240 %; Self-Discipline adds Power Attack",
+     "color": "",
+     "atF": 0.28421052631578947,
+     "icon": "5604_2",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 620,
+     "w": 850,
+     "head": "Skill 3 · No Regrets",
+     "text": "Each lost debuff = Self-Discipline stack; at 10+ his spike is an Ultimate with +300 %",
+     "color": "",
+     "atF": 0.4807017543859649,
+     "icon": "5604_3",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 780,
+     "w": 850,
+     "head": "Ultimate · Powerful Receive",
+     "text": "Receive 320 %; critical and +60 % if he got a debuff this rally",
+     "color": "g",
+     "atF": 0.4807017543859649,
+     "icon": "5604_4",
+     "anim": "right"
+    }
+   ],
+   "focus": true,
+   "chapter": false
+  },
+  {
+   "say": "Resonance four turns every Self-Discipline stack into receive power and Strength. His bond partner is Komori, who removes debuffs all the time.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "Debuffs give up to +100 % Spirit; losing one resets his receive Ultimate",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "Receive +20 % and Strength +7.5 % per Self-Discipline stack",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "Winter Break bond with Komori: they share Attack and Defense Technique",
+     "color": "b",
+     "atF": 0.6013986013986014
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/215604.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ],
+   "focus": true,
+   "chapter": false
+  },
+  {
+   "say": "That is Sakusa from Winter Break: a perfectionist who grows from debuffs. How he does in Club Contest and in Peak Challenge, with all the math, has its own videos in the Club Contest and Peak sections of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "That's",
+      "Sakusa"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "a perfectionist who grows from debuffs",
+     "white": true,
+     "cue": "That is"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Teams and math",
+     "text": "Club Contest videos · Peak videos",
+     "color": "b",
+     "cue": "Club Contest",
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 260,
+     "w": 430,
+     "h": 610,
+     "id": 5604,
+     "name": "SAKUSA",
+     "sub": "SP · WINTER BREAK",
+     "at": 0.4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "meta": {
+  "char": 5604,
+  "ver": "4.63.305",
+  "lag": 180,
+  "gl": null,
+  "glEst": "2027-05-26T00:00:00.000Z",
+  "jp": "2026-11-27"
+ }
+}

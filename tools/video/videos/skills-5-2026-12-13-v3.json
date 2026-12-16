@@ -1,0 +1,1562 @@
+{
+ "id": "skills-5-2026-12-13-v3",
+ "title": "Every card's skills · Part 5",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "Every card's skills, part 5: Shiratorizawa and Fukurodani. 24 cards, strongest first. For each card you see all four skills, and we explain the ultimate. Values are at the highest skill level.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Every card's skills",
+      "Part 5"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Shiratorizawa · Fukurodani",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "In this part",
+     "text": "24 cards · all 4 skills",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "Shiratorizawa. Wakatoshi Ushijima from Blazing Beach, SP opposite. Ultimate, Dominating Presence: Ushijima performs a Power Spike with power equal to 320 percent of his Power Attack stat; while your side is not in Team Morale Awakening, this spike is always a Critical.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Shiratorizawa · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5204,
+     "name": "USHIJIMA",
+     "sub": "SP · BLAZING BEACH · BB",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Absolute Strength",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Cannon Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Power Ace",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Dominating Presence",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Kenjiro Shirabu from Blazing Beach, SP setter. Ultimate, Focused Set: Shirabu performs a Set with power equal to 310 percent of his Set stat; while your side is in Team Morale Awakening, your next Power Spike's power increases by 150 percent of the spiking player's Power Attack stat; while your side is not in Team Morale Awakening, Focused Set's cooldown drops by 4 net crossings.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Shiratorizawa · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5205,
+     "name": "SHIRABU",
+     "sub": "SP · BLAZING BEACH · BB",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Absolute Trust",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Tactical Setter Dump",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "High-Level Coordination",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Focused Set",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Wakatoshi Ushijima from School Festival, SP opposite. Ultimate, Big Guns: Ushijima performs a Power Spike with 320 percent of his Power Attack stat; if the opponent's receiving player this time is not the same player who received Ushijima's last spike, this receive's power decreases by 50 percent of their Receive stat, lasting 2 net crossing(s).",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Shiratorizawa · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5503,
+     "name": "USHIJIMA",
+     "sub": "SP · SCHOOL FESTIVAL · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Power Of Kings",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Destructive Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Utter Defeat",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Big Guns",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Satori Tendo from Winter Break, SP middle blocker. Ultimate, Towering Blockade: Tendo performs a Block with 300 percent of his Block stat; each time an Ultimate is cast, Ultimate power increases by 20 percent of Block stat, maximum cooldown increases by 2 net crossing(s).",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Shiratorizawa · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5601,
+     "name": "TENDO",
+     "sub": "SP · WINTER BREAK · WB",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Instinct Block",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Sharp Offense",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Unorthodox Style",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Towering Blockade",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Wakatoshi Ushijima, UR opposite. Ultimate, Undisputed Ace: Ushijima performs a Power Spike with 310 percent of his Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Shiratorizawa · UR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1601,
+     "name": "USHIJIMA",
+     "sub": "UR · SHIRATORIZAWA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "In The Groove",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Dominating Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Ace Style",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Undisputed Ace",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Eita Semi, SSR setter. Ultimate, Inspiring Serve: Semi performs a Jump Serve with 280 percent of his Serve stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Shiratorizawa · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1603,
+     "name": "SEMI",
+     "sub": "SSR · SHIRATORIZAWA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Serve Control",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Deceptive Set",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Unleashed Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Inspiring Serve",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Reon Ohira, SSR wing spiker. Ultimate, Devastating Spike: Ohira performs a Power Spike with 300 percent of his Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Shiratorizawa · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1604,
+     "name": "OHIRA",
+     "sub": "SSR · SHIRATORIZAWA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Forceful Guard",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Turning Point Defense",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Benevolent Benkei",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Devastating Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Satori Tendo, SSR middle blocker. Ultimate, Wild Instinct: Tendo performs a Block with 280 percent of his Block stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Shiratorizawa · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1605,
+     "name": "TENDO",
+     "sub": "SSR · SHIRATORIZAWA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Maverick",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Surprise Quick Attack",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Mind Game Block",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Wild Instinct",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Tsutomu Goshiki, SSR wing spiker. Ultimate, Miracle Maker: Goshiki performs a Power Spike with 285 percent of his Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Shiratorizawa · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1608,
+     "name": "GOSHIKI",
+     "sub": "SSR · SHIRATORIZAWA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Rising To The Occasion",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Simple Reception",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Future Ace",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Miracle Maker",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Kenjiro Shirabu, SSR setter. Ultimate, Activating The Ace: Shirabu performs a Set with 270 percent of his Set stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Shiratorizawa · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1610,
+     "name": "SHIRABU",
+     "sub": "SSR · SHIRATORIZAWA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Unwavering",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Calculated Dump",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Corrective Instinct",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Activating The Ace",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Hayato Yamagata, SSR libero. Ultimate, Solid Reception: Yamagata performs a Receive with 295 percent of his Receive stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Shiratorizawa · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1614,
+     "name": "YAMAGATA",
+     "sub": "SSR · SHIRATORIZAWA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Steady Performance",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Wide Defense",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Quick Reflexes",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Solid Reception",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Taichi Kawanishi, SR middle blocker. Ultimate, Adaptive Move: Kawanishi performs a Block with 280 percent of Block stat as power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Shiratorizawa · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1612,
+     "name": "KAWANISHI",
+     "sub": "SR · SHIRATORIZAWA",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Versatile Block",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Speed Breakthrough",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Perfect Timing",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Adaptive Move",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Fukurodani. Kotaro Bokuto from Blazing Beach, SP wing spiker. Ultimate, Miracle Spike: Bokuto performs a Power Spike with 340 percent of his Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Fukurodani · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5201,
+     "name": "BOKUTO",
+     "sub": "SP · BLAZING BEACH · BB",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Blazing Inspiration",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Joining The Defense",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "High Spirits",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Miracle Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Keiji Akaashi from Blazing Beach, SP setter. Ultimate, Decisive Blow: Akaashi performs an unblockable Setter Dump with 340 percent of his Set stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Fukurodani · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5202,
+     "name": "AKAASHI",
+     "sub": "SP · BLAZING BEACH · BB",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Cohesive Team",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "100% Rating",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Initiating Set",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Decisive Blow",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Kotaro Bokuto from School Festival, SP wing spiker. Ultimate, Full Energy Spike: Bokuto performs a Power Spike with 330 percent of his Power Attack stat; if your side is in the Team Morale Awakening state, the power of the spike increases by 100 percent of his Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Fukurodani · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · SCHOOL FESTIVAL · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "High Spirits",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Outstanding Serve",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Ace Spirit",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Full Energy Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Akinori Konoha from School Festival, SP opposite. Ultimate, Adaptive Spike : Konoha performs a Power Spike with 310 percent of his Power Attack stat; if the number of Spirited buff stacks is at least 4, this spike is guaranteed to be Critical, ADAPTIVE SPIKE will not enter cooldown after activation, and 4 stacks of the Spirited buff are removed.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Fukurodani · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5506,
+     "name": "KONOHA",
+     "sub": "SP · SCHOOL FESTIVAL · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "All-Around Player",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Remarkable Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Show Your Skills",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Adaptive Spike ",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Haruki Komi from School Festival, SP libero. Ultimate, Defensive Expert: Komi performs a Receive with 310 percent of his Receive stat; if the opponent performed a Power Spike, the power of this Receive increases by 120 percent of his Receive stat; if the opponent performed a Quick Spike, the power of this Receive increases by 60 percent of his Receive stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Fukurodani · SP"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · SCHOOL FESTIVAL · ScF",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Lubricant",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Steady Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Liven Up The Atmosphere",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Defensive Expert",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Kotaro Bokuto, UR wing spiker. Ultimate, Team-Built Ace: Bokuto performs a Power Spike with 320 percent of his Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Fukurodani · UR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1704,
+     "name": "BOKUTO",
+     "sub": "UR · FUKURODANI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Hype Engine",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Big Server",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Mood Swing",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Team-Built Ace",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Tatsuki Washio, SSR middle blocker. Ultimate, Tower Block: Washio performs a Block with 280 percent of his Block stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Fukurodani · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1702,
+     "name": "WASHIO",
+     "sub": "SSR · FUKURODANI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Pressure Block",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Tower Strike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Silent Counter",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Tower Block",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Keiji Akaashi, SSR setter. Ultimate, Consistent Set: Akaashi performs a Set with 300 percent of his Set stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Fukurodani · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1705,
+     "name": "AKAASHI",
+     "sub": "SSR · FUKURODANI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Clarity In Motion",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Tactical Counterset",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Selfless Flow",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Consistent Set",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Akinori Konoha, SSR opposite. Ultimate, Jack Of All Trades: Konoha performs a Receive with 285 percent of his Receive stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Fukurodani · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1707,
+     "name": "KONOHA",
+     "sub": "SSR · FUKURODANI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Enhanced Reception",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Coordinated Save",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Positional Boost",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Jack Of All Trades",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Haruki Komi, SSR libero. Ultimate, Steady Receive: Komi performs a Receive with 295 percent of his Receive stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Fukurodani · SSR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1711,
+     "name": "KOMI",
+     "sub": "SSR · FUKURODANI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Defensive Maestro",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Team Enabler",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Trusted Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Steady Receive",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Yamato Sarukui, SR wing spiker. Ultimate, Unexpected Strike: Sarukui performs a Power Spike with 280 percent of his Power Attack stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Fukurodani · SR"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1703,
+     "name": "SARUKUI",
+     "sub": "SR · FUKURODANI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Reactive Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Versatile Receive",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Calm Under Pressure",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Unexpected Strike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Wataru Onaga, R middle blocker. Ultimate, Hearty Spike: Onaga performs a Quick Spike with 220 percent of his Quick Spike stat.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Fukurodani · R"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 1712,
+     "name": "ONAGA",
+     "sub": "R · FUKURODANI",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "Skill 1",
+     "text": "Basic Blocking",
+     "w": 1000,
+     "color": "",
+     "atF": 0.03
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 380,
+     "head": "Skill 2",
+     "text": "Hearty Block",
+     "w": 1000,
+     "color": "",
+     "atF": 0.09
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 520,
+     "head": "Skill 3",
+     "text": "Basic Spike",
+     "w": 1000,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 660,
+     "head": "Skill 4 · Ultimate",
+     "text": "Hearty Spike",
+     "w": 1000,
+     "color": "p",
+     "atF": 0.21
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Full skill texts, resonances and bonds for every card are in the wiki on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 250,
+     "lines": [
+      "Every card",
+      "on Fly High Hub"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "fly-high-hub.pages.dev/wiki/players",
+     "white": true,
+     "at": 1.4
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "style": "v3",
+ "from": "skills-5-2026-12-13-v2"
+}

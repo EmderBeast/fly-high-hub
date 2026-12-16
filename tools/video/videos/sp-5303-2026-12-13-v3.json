@@ -1,0 +1,259 @@
+{
+ "id": "sp-5303-2026-12-13-v3",
+ "style": "v3",
+ "title": "Morisuke Yaku (Fireworks Festival)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Morisuke Yaku from Fireworks Festival. A libero who turns normal receives into perfect ones: a libero from Nekoma, specialty set and receive. Out in Japan since June 26, 2026. He arrives on Global on December 23.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 220,
+     "lines": [
+      "Yaku",
+      "Fireworks Festival"
+     ],
+     "size": 104,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "SP · libero · Nekoma",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 660,
+     "head": "Japan",
+     "text": "June 26, 2026",
+     "color": "k",
+     "atF": 0.6698113207547169,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 790,
+     "head": "Global",
+     "text": "December 23, 2026",
+     "color": "g",
+     "atF": 0.8301886792452831,
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 260,
+     "id": 5303,
+     "name": "YAKU",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": 0,
+     "at": 0.3,
+     "w": 430,
+     "h": 610
+    }
+   ],
+   "chapter": false
+  },
+  {
+   "say": "Yaku's key skill is Gap-Filling Receive: while he is on court, every normal receive of your team becomes perfect, and the first save of each round is always perfect. Perfect touches give him Analysis stacks, and his ultimate cashes them in for stamina and two thousand Receive for the whole team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 210,
+     "y": 70,
+     "text": "Skills",
+     "icon": "5303_1"
+    },
+    {
+     "kind": "morale",
+     "x": 60,
+     "y": 205,
+     "from": 0.15,
+     "to": 0.7,
+     "at": 0.4
+    },
+    {
+     "kind": "court",
+     "x": 60,
+     "y": 345,
+     "left": "YOUR TEAM",
+     "right": "OPPONENTS",
+     "at": 0.2,
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5303,
+       "name": "YAKU",
+       "hl": true
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 300,
+     "w": 850,
+     "head": "Skill 1 · Predictive Receive",
+     "text": "+15 % Receive; Analysis stacks on every perfect touch",
+     "color": "",
+     "at": 0.3,
+     "icon": "5303_1",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 460,
+     "w": 850,
+     "head": "Skill 2 · A-Set",
+     "text": "Set 190 %, always critical after a perfect receive; +30 % Spirit while ready",
+     "color": "",
+     "atF": 0.5608108108108109,
+     "icon": "5303_2",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 620,
+     "w": 850,
+     "head": "Skill 3 · Gap-Filling Receive",
+     "text": "Normal receives become PERFECT; first save each round is PERFECT",
+     "color": "",
+     "atF": 0.5608108108108109,
+     "icon": "5303_3",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 780,
+     "w": 850,
+     "head": "Ultimate · Defensive Core",
+     "text": "Receive 310 %; at 3+ Analysis: team heals 10 Stamina and gets +2000 Receive",
+     "color": "g",
+     "atF": 0.5608108108108109,
+     "icon": "5303_4",
+     "anim": "right"
+    }
+   ],
+   "focus": true,
+   "chapter": false
+  },
+  {
+   "say": "Resonance four starts him with five stacks, and later gives the whole team thirty percent Defense and then Attack Technique. His bond partner is Terushima from Fireworks Festival.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "Every 5 Analysis: next receive is critical; extra save skill 390 %",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "Starts with 5 Analysis; at 10 stacks +30 % Defense, at 20 stacks +30 % Attack Technique",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "Fireworks bond with Terushima: +2000 Save for Yaku, Terushima gets a receive skill",
+     "color": "b",
+     "atF": 0.7206703910614525
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/245303.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ],
+   "focus": true,
+   "chapter": false
+  },
+  {
+   "say": "That is Yaku from Fireworks Festival: a libero who turns normal receives into perfect ones. How he does in Club Contest and in Peak Challenge, with all the math, has its own videos in the Club Contest and Peak sections of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "That's",
+      "Yaku"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "a libero who turns normal receives into perfect ones",
+     "white": true,
+     "cue": "That is"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Teams and math",
+     "text": "Club Contest videos · Peak videos",
+     "color": "b",
+     "cue": "Club Contest",
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 260,
+     "w": 430,
+     "h": 610,
+     "id": 5303,
+     "name": "YAKU",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "at": 0.4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "meta": {
+  "char": 5303,
+  "ver": "4.63.305",
+  "lag": 180,
+  "gl": "2026-12-23",
+  "glEst": null,
+  "jp": "2026-06-26"
+ }
+}

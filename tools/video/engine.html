@@ -74,7 +74,7 @@ body.v3{--paper:#ece5d9;--ink:#191714;--grn:#1d8a4c;--court:#e8b98e;--cline:#fbf
 .v3 #tex{position:absolute;inset:0}
 .v3 .dots{position:absolute;width:520px;height:420px;background:radial-gradient(circle,rgba(60,50,40,.16) 2.4px,transparent 3px) 0 0/15px 15px;-webkit-mask:radial-gradient(ellipse at center,#000 10%,transparent 70%)}
 .v3 #dune path:first-child{fill:#d9c6a3}.v3 #dune path:last-child{fill:#cfb78f}
-.v3 .tag{font-family:Archivo;font-size:50px;letter-spacing:1px;padding:10px 28px 8px;border:0;box-shadow:6px 6px 0 rgba(25,23,20,.18)}
+.v3 .tag{font-family:Archivo;font-size:46px;letter-spacing:1px;padding:10px 28px 8px;border:0;box-shadow:6px 6px 0 rgba(25,23,20,.18)}
 .v3 .tag.w{background:#fff;color:var(--ink);font-family:Mono;font-weight:700;font-size:34px;border:3px solid var(--ink)}
 .v3 .tag .sic{position:absolute;left:-150px;top:50%;width:124px;height:124px;margin-top:-62px;border-radius:50%;border:6px solid #fff;box-shadow:0 0 0 4px var(--ink);background:center/cover no-repeat}
 .v3 .big{font-family:Archivo;font-size:104px;letter-spacing:0;line-height:1.08}
@@ -236,6 +236,12 @@ const MAKERS = {
   },
 };
 V.scenes.forEach((s, i) => (s.els || []).forEach((d) => MAKERS[d.kind](i, d)));
+// v3: breitere Schrift -> zu lange Titel/Etiketten/Chips auf die Bildbreite schrumpfen (rechter Rand 1860 px)
+if (V3) EL.forEach((r) => { const k = r.d.kind; if (!["tag", "big", "chip", "stamp"].includes(k)) return;
+  if (r.d.w) { if (r.d.x + r.el.offsetWidth > 1870) r.el.style.width = (1870 - r.d.x) + "px"; return; }
+  const el = r.el, w = el.offsetWidth, room = (k === "stamp" ? 1760 : 1860) - (r.d.x || 0); if (w <= room || w < 10) return;
+  const f = room / w, fs = parseFloat(getComputedStyle(el).fontSize); el.style.fontSize = Math.floor(fs * f) + "px";
+  el.querySelectorAll("small,div,b").forEach((c) => { const cf = parseFloat(getComputedStyle(c).fontSize); c.style.fontSize = Math.floor(cf * f) + "px"; }); });
 // v3 Fokus (Szene focus:true): sobald der nächste Chip erscheint, treten die vorherigen zurück (blasser), damit sich alle paar Sekunden etwas tut
 if (V3) EL.forEach((r) => { if (!(V.scenes[r.sc] || {}).focus || r.d.kind !== "chip" || r.d.keep) return;
   const nx = EL.filter((q) => q.sc === r.sc && q.d.kind === "chip" && q.at > r.at + 0.05).map((q) => q.at); if (nx.length) r.nextAt = Math.min(...nx); });

@@ -1,0 +1,259 @@
+{
+ "id": "sp-6001-2026-12-13-v3",
+ "style": "v3",
+ "title": "Tetsuro Kuroo (School Flag)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Tetsuro Kuroo from School Flag. Nekoma's captain with MAINTAIN stacks: a middle blocker from Nekoma, specialty quick, block and receive. Out in Japan since August 21, 2026. He is not on Global yet. If Global keeps its usual gap of about 180 days, expect him around February 2027.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 220,
+     "lines": [
+      "Kuroo",
+      "School Flag"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "SP · middle blocker · Nekoma",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 660,
+     "head": "Japan",
+     "text": "August 21, 2026",
+     "color": "k",
+     "atF": 0.4910394265232975,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 790,
+     "head": "Global (estimate)",
+     "text": "~ February 2027 · Japan + 180 days",
+     "color": "p",
+     "atF": 0.6200716845878136,
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 260,
+     "id": 6001,
+     "name": "KUROO",
+     "sub": "SP · SCHOOL FLAG",
+     "rot": 0,
+     "at": 0.3,
+     "w": 430,
+     "h": 610
+    }
+   ],
+   "chapter": false
+  },
+  {
+   "say": "Kuroo gains MAINTAIN stacks for every Nekoma player on court, and each stack adds twenty percent touch power. In the game, one random teammate shares the stacks with him. With four or more, his defense is always critical, and his ultimate block resets its own cooldown when it is not perfect.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 210,
+     "y": 70,
+     "text": "Skills",
+     "icon": "6001_1"
+    },
+    {
+     "kind": "morale",
+     "x": 60,
+     "y": 205,
+     "from": 0.15,
+     "to": 0.7,
+     "at": 0.4
+    },
+    {
+     "kind": "court",
+     "x": 60,
+     "y": 345,
+     "left": "YOUR TEAM",
+     "right": "OPPONENTS",
+     "at": 0.2,
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 6001,
+       "name": "KUROO",
+       "hl": true
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 300,
+     "w": 850,
+     "head": "Skill 1 · Reliable Captain",
+     "text": "MAINTAIN stacks per Nekoma player: +20 % touch power each",
+     "color": "",
+     "at": 0.3,
+     "icon": "6001_1",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 460,
+     "w": 850,
+     "head": "Skill 2 · Steadfast Receive",
+     "text": "Receive 180 %; perfect receives give the team +2000 Set",
+     "color": "",
+     "atF": 0.3767123287671233,
+     "icon": "6001_2",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 620,
+     "w": 850,
+     "head": "Skill 3 · Leadership",
+     "text": "MAINTAIN adds Techniques; 4+ stacks: critical defense; extra save skill 350 %",
+     "color": "",
+     "atF": 0.5856164383561644,
+     "icon": "6001_3",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 780,
+     "w": 850,
+     "head": "Ultimate · Skilled Block",
+     "text": "Block 340 %; if not perfect: cooldown reset and +60 %",
+     "color": "g",
+     "atF": 0.5856164383561644,
+     "icon": "6001_4",
+     "anim": "right"
+    }
+   ],
+   "focus": true,
+   "chapter": false
+  },
+  {
+   "say": "Resonance four lends half of his Strength and Spirit to the team, up to sixty percent, and makes his own attacks critical.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "Result-changing skills give Strength and Spirit; 5+ Nekoma: extra stack",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "Team Strength and Spirit from his stats, up to 60 %; critical attacks at 2+ stacks",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "School Flag bond with Daichi",
+     "color": "b",
+     "atF": 0.9
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/226001.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ],
+   "focus": true,
+   "chapter": false
+  },
+  {
+   "say": "That is Kuroo from School Flag: Nekoma's captain with MAINTAIN stacks. How he does in Club Contest and in Peak Challenge, with all the math, has its own videos in the Club Contest and Peak sections of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "That's",
+      "Kuroo"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "Nekoma's captain with MAINTAIN stacks",
+     "white": true,
+     "cue": "That is"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Teams and math",
+     "text": "Club Contest videos · Peak videos",
+     "color": "b",
+     "cue": "Club Contest",
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 260,
+     "w": 430,
+     "h": 610,
+     "id": 6001,
+     "name": "KUROO",
+     "sub": "SP · SCHOOL FLAG",
+     "at": 0.4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "meta": {
+  "char": 6001,
+  "ver": "4.63.305",
+  "lag": 180,
+  "gl": null,
+  "glEst": "2027-02-17T00:00:00.000Z",
+  "jp": "2026-08-21"
+ }
+}

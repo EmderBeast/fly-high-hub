@@ -1,0 +1,259 @@
+{
+ "id": "sp-6102-2026-12-13-v3",
+ "style": "v3",
+ "title": "Tadashi Yamaguchi (Halloween)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Tadashi Yamaguchi from Halloween. A pinch server who powers up from the bench: a middle blocker from Karasuno, specialty serve. Out in Japan since November 13, 2026. He is not on Global yet. If Global keeps its usual gap of about 180 days, expect him around May 2027.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 220,
+     "lines": [
+      "Yamaguchi",
+      "Halloween"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "SP · middle blocker · Karasuno",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 660,
+     "head": "Japan",
+     "text": "November 13, 2026",
+     "color": "k",
+     "atF": 0.4794007490636704,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 790,
+     "head": "Global (estimate)",
+     "text": "~ May 2027 · Japan + 180 days",
+     "color": "p",
+     "atF": 0.6217228464419475,
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 260,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "sub": "SP · HALLOWEEN",
+     "rot": 0,
+     "at": 0.3,
+     "w": 430,
+     "h": 610
+    }
+   ],
+   "chapter": false
+  },
+  {
+   "say": "Yamaguchi collects Effort stacks on the bench every time anyone uses an ultimate. When he comes in, they become serve power. His ultimate serve is always critical, and the player who receives it cannot use ultimates while he stays on court.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 210,
+     "y": 70,
+     "text": "Skills",
+     "icon": "6102_1"
+    },
+    {
+     "kind": "morale",
+     "x": 60,
+     "y": 205,
+     "from": 0.15,
+     "to": 0.7,
+     "at": 0.4
+    },
+    {
+     "kind": "court",
+     "x": 60,
+     "y": 345,
+     "left": "YOUR TEAM",
+     "right": "OPPONENTS",
+     "at": 0.2,
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 6102,
+       "name": "YAMAGUCHI",
+       "hl": true
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 300,
+     "w": 850,
+     "head": "Skill 1 · Substitute Ace",
+     "text": "+24 % Serve and Receive; Effort stacks from the bench",
+     "color": "",
+     "at": 0.3,
+     "icon": "6102_1",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 460,
+     "w": 850,
+     "head": "Skill 2 · Safe Receive",
+     "text": "Receive 180 %",
+     "color": "",
+     "atF": 0.3416666666666667,
+     "icon": "6102_2",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 620,
+     "w": 850,
+     "head": "Skill 3 · Key Server",
+     "text": "Effort turns into Serve power; scoring on his serve: +20 % Techniques for the match",
+     "color": "",
+     "atF": 0.5208333333333334,
+     "icon": "6102_3",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 780,
+     "w": 850,
+     "head": "Ultimate · Unique Weapon",
+     "text": "Jump float serve 320 %, always critical; receiver can't use Ultimates",
+     "color": "g",
+     "atF": 0.5208333333333334,
+     "icon": "6102_4",
+     "anim": "right"
+    }
+   ],
+   "focus": true,
+   "chapter": false
+  },
+  {
+   "say": "Resonance two is why he sits on the bench in our teams: while his serve skill is ready, even from the bench, your players get ten percent Attack and Defense Technique.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "Serve ready (even from the bench): team +10 % Techniques",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "+4000 Serve or Ultimate reset each round; Effort gives up to +20 % Techniques",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "Halloween bond with Tsukishima",
+     "color": "b",
+     "atF": 0.9
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/226102.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ],
+   "focus": true,
+   "chapter": false
+  },
+  {
+   "say": "That is Yamaguchi from Halloween: a pinch server who powers up from the bench. How he does in Club Contest and in Peak Challenge, with all the math, has its own videos in the Club Contest and Peak sections of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "That's",
+      "Yamaguchi"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "a pinch server who powers up from the bench",
+     "white": true,
+     "cue": "That is"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Teams and math",
+     "text": "Club Contest videos · Peak videos",
+     "color": "b",
+     "cue": "Club Contest",
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 260,
+     "w": 430,
+     "h": 610,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "sub": "SP · HALLOWEEN",
+     "at": 0.4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "meta": {
+  "char": 6102,
+  "ver": "4.63.305",
+  "lag": 180,
+  "gl": null,
+  "glEst": "2027-05-12T00:00:00.000Z",
+  "jp": "2026-11-13"
+ }
+}

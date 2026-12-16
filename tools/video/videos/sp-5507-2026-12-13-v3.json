@@ -1,0 +1,260 @@
+{
+ "id": "sp-5507-2026-12-13-v3",
+ "style": "v3",
+ "title": "Haruki Komi (School Festival)",
+ "poster": 4,
+ "scenes": [
+  {
+   "say": "Haruki Komi from School Festival. The libero for morale teams: a libero from Fukurodani, specialty receive. Out in Japan since October 16, 2026. He is not on Global yet. If Global keeps its usual gap of about 180 days, expect him around April 2027.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 220,
+     "lines": [
+      "Komi",
+      "School Festival"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "SP · libero · Fukurodani",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 660,
+     "head": "Japan",
+     "text": "October 16, 2026",
+     "color": "k",
+     "atF": 0.43548387096774194,
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 790,
+     "head": "Global (estimate)",
+     "text": "~ April 2027 · Japan + 180 days",
+     "color": "p",
+     "atF": 0.5846774193548387,
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 260,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "rot": 0,
+     "at": 0.3,
+     "w": 430,
+     "h": 610
+    }
+   ],
+   "chapter": false
+  },
+  {
+   "say": "Komi profits from every Team Morale player in your lineup: more morale, more Receive and Save, and with four or more of them, his receives are always critical. In Awakening his ultimate receive has no cooldown, and it is extra strong against power spikes.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 210,
+     "y": 70,
+     "text": "Skills",
+     "icon": "5507_1"
+    },
+    {
+     "kind": "morale",
+     "x": 60,
+     "y": 205,
+     "from": 0.15,
+     "to": 0.7,
+     "toCue": "morale",
+     "at": 0.4
+    },
+    {
+     "kind": "court",
+     "x": 60,
+     "y": 345,
+     "left": "YOUR TEAM",
+     "right": "OPPONENTS",
+     "at": 0.2,
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5507,
+       "name": "KOMI",
+       "hl": true
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 300,
+     "w": 850,
+     "head": "Skill 1 · Lubricant",
+     "text": "+10 morale and +7 % Receive and Save per Team Morale player; critical receives at 4+",
+     "color": "",
+     "at": 0.3,
+     "icon": "5507_1",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 460,
+     "w": 850,
+     "head": "Skill 2 · Steady Receive",
+     "text": "Save 200 %, critical in Awakening; first save after a block is PERFECT",
+     "color": "",
+     "atF": 0.6274509803921569,
+     "icon": "5507_2",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 620,
+     "w": 850,
+     "head": "Skill 3 · Liven Up The Atmosphere",
+     "text": "Leaving Awakening resets his Ultimate; in Awakening no cooldown; Spirit up to +180 %",
+     "color": "",
+     "atF": 0.6274509803921569,
+     "icon": "5507_3",
+     "anim": "right"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 780,
+     "w": 850,
+     "head": "Ultimate · Defensive Expert",
+     "text": "Receive 310 %; +120 % against power spikes, +60 % against quick spikes",
+     "color": "g",
+     "atF": 0.6274509803921569,
+     "icon": "5507_4",
+     "anim": "right"
+    }
+   ],
+   "focus": true,
+   "chapter": false
+  },
+  {
+   "say": "Resonance four is his most valuable part: every time he touches the ball, the next spiker gets two hundred percent extra power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance & bond"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 240,
+     "w": 1050,
+     "head": "Resonance 2",
+     "text": "In Awakening +2000 Receive, +1000 more if the opponent awakens too",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 450,
+     "w": 1050,
+     "head": "Resonance 4",
+     "text": "Every touch: next spiker +200 % power; in Awakening his touches +200 %",
+     "color": "p",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 660,
+     "w": 1050,
+     "head": "Bond",
+     "text": "School Festival bond with Bokuto and Konoha",
+     "color": "b",
+     "atF": 0.9
+    },
+    {
+     "kind": "photo",
+     "x": 1290,
+     "y": 300,
+     "w": 500,
+     "h": 290,
+     "src": "mem/245507.webp",
+     "label": "SP MEMORY",
+     "rot": -2,
+     "at": 0.6
+    }
+   ],
+   "focus": true,
+   "chapter": false
+  },
+  {
+   "say": "That is Komi from School Festival: the libero for morale teams. How he does in Club Contest and in Peak Challenge, with all the math, has its own videos in the Club Contest and Peak sections of Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "That's",
+      "Komi"
+     ],
+     "size": 120,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 530,
+     "text": "the libero for morale teams",
+     "white": true,
+     "cue": "That is"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Teams and math",
+     "text": "Club Contest videos · Peak videos",
+     "color": "b",
+     "cue": "Club Contest",
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 260,
+     "w": 430,
+     "h": 610,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "at": 0.4
+    }
+   ],
+   "chapter": true
+  }
+ ],
+ "meta": {
+  "char": 5507,
+  "ver": "4.63.305",
+  "lag": 180,
+  "gl": null,
+  "glEst": "2027-04-14T00:00:00.000Z",
+  "jp": "2026-10-16"
+ }
+}
