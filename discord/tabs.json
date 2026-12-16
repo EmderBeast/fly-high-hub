@@ -117,10 +117,10 @@
    "den": "All players ranked by strength.",
    "dde": "Alle Spieler nach Stärke sortiert.",
    "area": "teams",
-   "vid": null,
-   "d": 0,
-   "b": 0,
-   "img": "wiki/img/vidx/tab-wiki_tier-list.webp"
+   "vid": "tab-wiki-tier-list-2026-12-16",
+   "d": 34,
+   "b": 6040898,
+   "img": "wiki/vid/tab-wiki-tier-list-2026-12-16.jpg"
   },
   "cc/tierlist": {
    "en": "CC tier list",
@@ -139,10 +139,10 @@
    "den": "Player ranking for Peak.",
    "dde": "Spieler-Rangliste für Peak.",
    "area": "teams",
-   "vid": null,
-   "d": 0,
-   "b": 0,
-   "img": "wiki/img/vidx/tab-peak_tierlist.webp"
+   "vid": "tab-peak-tierlist-2026-12-16",
+   "d": 39,
+   "b": 9024469,
+   "img": "wiki/vid/tab-peak-tierlist-2026-12-16.jpg"
   },
   "scan/account": {
    "en": "My cards",
@@ -150,10 +150,10 @@
    "den": "Save your cards once and use them across the Hub (account import).",
    "dde": "Deine Karten einmal speichern, Hub-weit nutzen (Konto-Import).",
    "area": "teams",
-   "vid": null,
-   "d": 0,
-   "b": 0,
-   "img": "wiki/img/vidx/tab-scan_account.webp"
+   "vid": "tab-scan-account-2026-12-16",
+   "d": 40,
+   "b": 7489046,
+   "img": "wiki/vid/tab-scan-account-2026-12-16.jpg"
   },
   "scan/pots": {
    "en": "My potentials",
@@ -161,10 +161,10 @@
    "den": "Every potential of your account, every rarity, with main and substats, rolls and player.",
    "dde": "Alle Potentials aus deinem Konto, jede Seltenheit, mit Haupt- und Nebenwerten, Rolls und Spieler.",
    "area": "teams",
-   "vid": null,
-   "d": 0,
-   "b": 0,
-   "img": "wiki/img/vidx/tab-scan_pots.webp"
+   "vid": "tab-scan-pots-2026-12-16",
+   "d": 35,
+   "b": 6497280,
+   "img": "wiki/vid/tab-scan-pots-2026-12-16.jpg"
   },
   "scan/app": {
    "en": "App: account from the game",
@@ -172,10 +172,10 @@
    "den": "Android app: reads your account at login (players, potentials, diamonds, SP tickets) and puts it into the Hub. Global only, read only.",
    "dde": "Android-App: liest beim Login dein Konto (Spieler, Potentials, Diamanten, SP-Tickets) und trägt es im Hub ein. Nur Global, nur lesend.",
    "area": "teams",
-   "vid": null,
-   "d": 0,
-   "b": 0,
-   "img": "wiki/img/vidx/tab-scan_app.webp"
+   "vid": "tab-scan-app-2026-12-16",
+   "d": 50,
+   "b": 12523613,
+   "img": "wiki/vid/tab-scan-app-2026-12-16.jpg"
   },
   "cc/inventory": {
    "en": "My account (CC)",
@@ -183,10 +183,10 @@
    "den": "Enter the players you own – the simulator then shows your best teams.",
    "dde": "Eintragen, welche Spieler du hast – dann zeigt der Simulator deine besten Teams.",
    "area": "teams",
-   "vid": null,
-   "d": 0,
-   "b": 0,
-   "img": "wiki/img/vidx/tab-cc_inventory.webp"
+   "vid": "tab-cc-inventory-2026-12-16",
+   "d": 43,
+   "b": 8609470,
+   "img": "wiki/vid/tab-cc-inventory-2026-12-16.jpg"
   },
   "peak/inventory": {
    "en": "My account (Peak)",
@@ -194,10 +194,10 @@
    "den": "Your players for the Peak simulation.",
    "dde": "Deine Spieler für die Peak-Simulation.",
    "area": "teams",
-   "vid": null,
-   "d": 0,
-   "b": 0,
-   "img": "wiki/img/vidx/tab-peak_inventory.webp"
+   "vid": "tab-peak-inventory-2026-12-16",
+   "d": 40,
+   "b": 8457934,
+   "img": "wiki/vid/tab-peak-inventory-2026-12-16.jpg"
   },
   "me/leaderboard": {
    "en": "Leaderboards",
@@ -205,10 +205,10 @@
    "den": "CC score, Peak and Match Guess hit rate of real players, straight from the HFH Client.",
    "dde": "CC-Score, Peak und Match-Guess-Trefferquote echter Spieler, direkt aus dem HFH Client.",
    "area": "teams",
-   "vid": null,
-   "d": 0,
-   "b": 0,
-   "img": "wiki/img/vidx/tab-me_leaderboard.webp"
+   "vid": "tab-me-leaderboard-2026-12-16",
+   "d": 30,
+   "b": 4814544,
+   "img": "wiki/vid/tab-me-leaderboard-2026-12-16.jpg"
   },
   "cc/ai-coach": {
    "en": "AI Coach (CC)",
@@ -216,10 +216,10 @@
    "den": "Tips for your CC team.",
    "dde": "Tipps zu deinem CC-Team.",
    "area": "teams",
-   "vid": null,
-   "d": 0,
-   "b": 0,
-   "img": "wiki/img/vidx/tab-cc_ai-coach.webp"
+   "vid": "tab-cc-ai-coach-2026-12-16",
+   "d": 37,
+   "b": 6997349,
+   "img": "wiki/vid/tab-cc-ai-coach-2026-12-16.jpg"
   },
   "peak/ai-coach": {
    "en": "AI Coach (Peak)",
@@ -227,10 +227,10 @@
    "den": "Tips for your Peak team.",
    "dde": "Tipps zu deinem Peak-Team.",
    "area": "teams",
-   "vid": null,
-   "d": 0,
-   "b": 0,
-   "img": "wiki/img/vidx/tab-peak_ai-coach.webp"
+   "vid": "tab-peak-ai-coach-2026-12-16",
+   "d": 36,
+   "b": 6096653,
+   "img": "wiki/vid/tab-peak-ai-coach-2026-12-16.jpg"
   },
   "cc/save": {
    "en": "Save & load",
@@ -238,10 +238,10 @@
    "den": "Back up teams and account or move them to another device.",
    "dde": "Teams und Konto sichern oder auf ein anderes Gerät holen.",
    "area": "teams",
-   "vid": null,
-   "d": 0,
-   "b": 0,
-   "img": "wiki/img/vidx/tab-cc_save.webp"
+   "vid": "tab-cc-save-2026-12-16",
+   "d": 44,
+   "b": 6892295,
+   "img": "wiki/vid/tab-cc-save-2026-12-16.jpg"
   },
   "wiki/players": {
    "en": "Players",
@@ -271,10 +271,10 @@
    "den": "Bonds and collections: who gets stronger together.",
    "dde": "Bonds und Sammlungen: wer mit wem zusammen stärker wird.",
    "area": "cards",
-   "vid": null,
-   "d": 0,
-   "b": 0,
-   "img": "wiki/img/vidx/tab-wiki_bonds.webp"
+   "vid": "tab-wiki-bonds-2026-12-16",
+   "d": 28,
+   "b": 5552833,
+   "img": "wiki/vid/tab-wiki-bonds-2026-12-16.jpg"
   },
   "wiki/coaches": {
    "en": "Coaches",
@@ -282,10 +282,10 @@
    "den": "All coaches and what they do.",
    "dde": "Alle Coaches und was sie bewirken.",
    "area": "cards",
-   "vid": null,
-   "d": 0,
-   "b": 0,
-   "img": "wiki/img/vidx/tab-wiki_coaches.webp"
+   "vid": "tab-wiki-coaches-2026-12-16",
+   "d": 24,
+   "b": 3638888,
+   "img": "wiki/vid/tab-wiki-coaches-2026-12-16.jpg"
   },
   "wiki/schools": {
    "en": "Schools",
@@ -293,10 +293,10 @@
    "den": "Schools and their players.",
    "dde": "Schulen mit ihren Spielern.",
    "area": "cards",
-   "vid": null,
-   "d": 0,
-   "b": 0,
-   "img": "wiki/img/vidx/tab-wiki_schools.webp"
+   "vid": "tab-wiki-schools-2026-12-16",
+   "d": 29,
+   "b": 5933135,
+   "img": "wiki/vid/tab-wiki-schools-2026-12-16.jpg"
   },
   "me/meta": {
    "en": "Meta report",
