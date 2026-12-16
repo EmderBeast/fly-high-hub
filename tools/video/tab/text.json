@@ -1,0 +1,4684 @@
+{
+ "cc/lineup": {
+  "intro": "This is the CC Simulator, the heart of the Hub for Club Contest. You set up a team, and the simulator plays it against the boss many times, so you see how strong it really is.",
+  "scenes": [
+   {
+    "t": "Pick your players",
+    "shot": 3,
+    "say": "At the top, choose where your players come from. My account uses only the cards you own, Soon in Global adds cards that are coming from Japan, and Best teams loads the strongest lineups we found. Below that you get four team slots, so you can compare teams side by side.",
+    "zoom": [
+     [
+      "My account",
+      0.32,
+      0.17,
+      1.9
+     ],
+     [
+      "Best teams loads",
+      0.8,
+      0.17,
+      1.9
+     ],
+     [
+      "four team slots",
+      0.5,
+      0.25,
+      1.7
+     ]
+    ],
+    "chips": [
+     [
+      "My account",
+      "My account",
+      "only the cards you own",
+      "b"
+     ],
+     [
+      "Soon in Global",
+      "Soon in Global",
+      "cards coming from Japan",
+      "p"
+     ],
+     [
+      "Best teams loads",
+      "Best teams",
+      "strongest lineups found",
+      ""
+     ],
+     [
+      "four team slots",
+      "Team 1–4",
+      "compare side by side",
+      "k"
+     ]
+    ]
+   },
+   {
+    "t": "Simulate",
+    "shot": 2,
+    "say": "Tap a plus on the court to place a player on positions one to six, and add the libero. In the bar at the bottom, pick bonds and the coach. Then press Simulate. The team rating shows how strong the lineup is: higher is better. With Start match you can even watch a single match.",
+    "zoom": [
+     [
+      "Tap a plus",
+      0.57,
+      0.42,
+      1.4
+     ],
+     [
+      "pick bonds",
+      0.25,
+      0.83,
+      2.1
+     ],
+     [
+      "press Simulate",
+      0.6,
+      0.83,
+      2.3
+     ],
+     [
+      "Start match",
+      0.9,
+      0.83,
+      2.1
+     ]
+    ],
+    "chips": [
+     [
+      "Tap a plus",
+      "Court",
+      "positions 1–6 + libero",
+      ""
+     ],
+     [
+      "pick bonds",
+      "Bottom bar",
+      "bonds · coach · subs",
+      "b"
+     ],
+     [
+      "press Simulate",
+      "Simulate",
+      "rating: higher is better",
+      "g"
+     ],
+     [
+      "Start match",
+      "Start match",
+      "watch one match",
+      "p"
+     ]
+    ]
+   },
+   {
+    "t": "Your own cards",
+    "shot": 1,
+    "say": "The orange button, Best teams from my inventory, finds the best team using only your own cards. Switch between Global and JP at the top right: Global is our game version, Japan is about half a year ahead. Stuck? The Quick guide and Ask the bot are always on the page.",
+    "zoom": [
+     [
+      "Best teams from my inventory",
+      0.845,
+      0.84,
+      1.9
+     ],
+     [
+      "Global and JP",
+      0.91,
+      0.16,
+      2.4
+     ],
+     [
+      "Quick guide",
+      0.45,
+      0.35,
+      1.4
+     ]
+    ],
+    "chips": [
+     [
+      "Best teams from my inventory",
+      "★ My inventory",
+      "best team from your cards",
+      "g"
+     ],
+     [
+      "Global and JP",
+      "Global or JP",
+      "Japan ≈ half a year ahead",
+      "k"
+     ],
+     [
+      "Ask the bot",
+      "Help",
+      "Quick guide · Ask the bot",
+      "r"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below, and your friends see this video right in Discord. Next, watch the CC videos for the best team against every boss. See you on the court!",
+  "next": [
+   "CC videos",
+   "Next",
+   "CC videos · best team per boss"
+  ]
+ },
+ "peak/meta": {
+  "intro": "This is Peak meta, the list of the strongest teams in Peak Challenge, the PvP mode. It shows which attack teams win most often and which defenses hold best.",
+  "scenes": [
+   {
+    "t": "Pick a version",
+    "shot": 1,
+    "say": "First pick the version at the top. Global shows only cards that are out in Global, Soon in Global adds what comes next from Japan, and Japan uses every card. Then you see two lists: the strongest defenses on the left and the strongest attack teams on the right.",
+    "zoom": [
+     [
+      "Global shows",
+      0.32,
+      0.55,
+      2.0
+     ],
+     [
+      "Japan uses",
+      0.8,
+      0.55,
+      2.0
+     ],
+     [
+      "strongest defenses",
+      0.38,
+      0.82,
+      1.6
+     ],
+     [
+      "attack teams",
+      0.8,
+      0.82,
+      1.6
+     ]
+    ],
+    "chips": [
+     [
+      "Global shows",
+      "Global",
+      "cards out in Global",
+      ""
+     ],
+     [
+      "Soon in Global",
+      "Soon in Global",
+      "what comes next",
+      "p"
+     ],
+     [
+      "strongest defenses",
+      "Defenses",
+      "left · % held",
+      "b"
+     ],
+     [
+      "attack teams",
+      "Attacks",
+      "right · % wins",
+      "r"
+     ]
+    ]
+   },
+   {
+    "t": "Read a team",
+    "shot": 2,
+    "say": "Each team shows its seven players, the specialty and its score. Held means how many tested attacks this defense stopped, wins means how often this attack won. Open Why is this team strong to see what makes it work. As my team copies the lineup into the Peak simulator, so you can try it yourself.",
+    "zoom": [
+     [
+      "seven players",
+      0.3,
+      0.47,
+      1.9
+     ],
+     [
+      "Held means",
+      0.27,
+      0.37,
+      2.3
+     ],
+     [
+      "Why is this team strong",
+      0.3,
+      0.26,
+      2.1
+     ],
+     [
+      "As my team",
+      0.89,
+      0.38,
+      2.3
+     ]
+    ],
+    "chips": [
+     [
+      "seven players",
+      "Team",
+      "7 players · specialty · score",
+      "k"
+     ],
+     [
+      "Held means",
+      "held / wins",
+      "defense stopped · attack won",
+      "b"
+     ],
+     [
+      "Why is this team strong",
+      "Why?",
+      "what makes it work",
+      "p"
+     ],
+     [
+      "As my team",
+      "As my team",
+      "try it in the Peak simulator",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open the Peak simulator and test any team against the meta. See you on the court!",
+  "next": [
+   "Peak simulator",
+   "Next",
+   "Peak simulator"
+  ]
+ },
+ "peak/lineup": {
+  "intro": "This is the Peak simulator. You set up your own Peak Challenge team and let it play against the strongest opponents, so you know your win chance before you queue.",
+  "scenes": [
+   {
+    "t": "Set up your team",
+    "shot": 1,
+    "say": "Choose My team for your own lineup, Test lab to try anything freely, or Best teams to load a meta team from Japan or Global. Below, switch between You attack and Opponent defense. Then put your players on the court, positions one to six plus the libero.",
+    "zoom": [
+     [
+      "My team",
+      0.25,
+      0.44,
+      2.0
+     ],
+     [
+      "Best teams",
+      0.8,
+      0.44,
+      2.0
+     ],
+     [
+      "You attack",
+      0.55,
+      0.53,
+      1.7
+     ],
+     [
+      "put your players",
+      0.6,
+      0.82,
+      1.5
+     ]
+    ],
+    "chips": [
+     [
+      "My team",
+      "My team",
+      "your own lineup",
+      "b"
+     ],
+     [
+      "Test lab",
+      "Test lab",
+      "try anything freely",
+      "k"
+     ],
+     [
+      "Best teams",
+      "Best teams",
+      "Japan and Global meta",
+      "p"
+     ],
+     [
+      "You attack",
+      "Attack / Defense",
+      "both sides of a match",
+      ""
+     ]
+    ]
+   },
+   {
+    "t": "Simulate",
+    "shot": 2,
+    "say": "In the bar at the bottom you add bonds, cheers and the coach. Press Simulate and the simulator plays hundreds of matches: the result is your win chance in percent. Below you see the active bonds and the specialty of both teams, because in Peak the specialty matchup decides a lot.",
+    "zoom": [
+     [
+      "bonds, cheers",
+      0.3,
+      0.52,
+      1.9
+     ],
+     [
+      "Press Simulate",
+      0.63,
+      0.52,
+      2.2
+     ],
+     [
+      "active bonds",
+      0.4,
+      0.75,
+      1.7
+     ],
+     [
+      "specialty of both",
+      0.8,
+      0.78,
+      1.8
+     ]
+    ],
+    "chips": [
+     [
+      "bonds, cheers",
+      "Bottom bar",
+      "bonds · cheers · coach",
+      "b"
+     ],
+     [
+      "Press Simulate",
+      "Simulate",
+      "win chance in %",
+      "g"
+     ],
+     [
+      "active bonds",
+      "Bonds",
+      "which are active",
+      ""
+     ],
+     [
+      "specialty of both",
+      "Specialty",
+      "your team vs opponent",
+      "p"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, try Improve Peak team, it finds the one swap that helps you most. See you on the court!",
+  "next": [
+   "Improve Peak team",
+   "Next",
+   "Improve Peak team"
+  ]
+ },
+ "wiki/team-builder": {
+  "intro": "This is the Team Builder. Here you build a lineup exactly like in the game and see right away which bonds are active. You don't need to own the cards, so you can try anything.",
+  "scenes": [
+   {
+    "t": "Build a lineup",
+    "shot": 2,
+    "say": "Tap a slot on the court, then tap a player in the player bank below, or simply drag players onto the court. Filter the bank by position, like wing spiker or setter, to find cards faster.",
+    "zoom": [
+     [
+      "Tap a slot",
+      0.55,
+      0.3,
+      1.6
+     ],
+     [
+      "player bank",
+      0.3,
+      0.92,
+      2.0
+     ],
+     [
+      "Filter the bank",
+      0.3,
+      0.95,
+      2.3
+     ]
+    ],
+    "chips": [
+     [
+      "Tap a slot",
+      "Court",
+      "tap a slot",
+      ""
+     ],
+     [
+      "player bank",
+      "Player bank",
+      "tap or drag",
+      "b"
+     ],
+     [
+      "Filter the bank",
+      "Filter",
+      "WS · MB · S · OP · Li",
+      "k"
+     ]
+    ]
+   },
+   {
+    "t": "Bonds and sharing",
+    "shot": 2,
+    "say": "Below the court, Deployment bonds lists every active bond, and four or more players from the same school give an extra bonus. To share your team, press Copy code and send it to a friend, who pastes it and presses Load code.",
+    "zoom": [
+     [
+      "Deployment bonds",
+      0.35,
+      0.72,
+      1.9
+     ],
+     [
+      "same school",
+      0.35,
+      0.77,
+      2.0
+     ],
+     [
+      "Copy code",
+      0.78,
+      0.74,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "Deployment bonds",
+      "Bonds",
+      "every active bond",
+      ""
+     ],
+     [
+      "same school",
+      "School bonus",
+      "4+ from one school",
+      "g"
+     ],
+     [
+      "Copy code",
+      "Share",
+      "Copy code · Load code",
+      "b"
+     ]
+    ]
+   },
+   {
+    "t": "Keep your teams",
+    "shot": 1,
+    "say": "At the top you keep several teams with New, Rename, Clear and Delete. Download team saves a picture of your lineup, and Copy image puts it on the clipboard for Discord. Want to know which team is the strongest? That is what the CC Simulator is for.",
+    "zoom": [
+     [
+      "New, Rename",
+      0.37,
+      0.6,
+      2.3
+     ],
+     [
+      "Download team",
+      0.6,
+      0.6,
+      2.4
+     ],
+     [
+      "CC Simulator",
+      0.45,
+      0.38,
+      1.6
+     ]
+    ],
+    "chips": [
+     [
+      "New, Rename",
+      "Teams",
+      "New · Rename · Clear · Delete",
+      "k"
+     ],
+     [
+      "Download team",
+      "Picture",
+      "Download · Copy image",
+      "p"
+     ],
+     [
+      "CC Simulator",
+      "Strongest?",
+      "CC Simulator",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, test your lineup in the CC Simulator. See you on the court!",
+  "next": [
+   "CC Simulator",
+   "Next",
+   "CC Simulator"
+  ]
+ },
+ "me/for-you": {
+  "intro": "This is For you, your personal page. From the cards you own, it works out your best team for Club Contest, your best team for Peak, and the one card that would help you most.",
+  "scenes": [
+   {
+    "t": "Add your cards",
+    "shot": 1,
+    "say": "First the page needs your cards. There are three ways, fastest first. The HFH Client or the Android app reads your account when you log in. Or open My cards and tap your cards, or upload a screenshot of your collection. Or use My account in the CC simulator.",
+    "zoom": [
+     [
+      "three ways",
+      0.55,
+      0.45,
+      1.6
+     ],
+     [
+      "HFH Client",
+      0.4,
+      0.45,
+      2.3
+     ],
+     [
+      "open My cards",
+      0.27,
+      0.58,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "HFH Client",
+      "Fastest",
+      "HFH Client · Android app",
+      "g"
+     ],
+     [
+      "open My cards",
+      "My cards",
+      "tap cards · screenshot",
+      "b"
+     ],
+     [
+      "My account in",
+      "CC simulator",
+      "My account",
+      "k"
+     ]
+    ]
+   },
+   {
+    "t": "What you get",
+    "shot": 1,
+    "say": "Then you get tips for your account: your best Club Contest team and your best Peak team. Every card is measured with its own best team, not by swapping it into a meta team. You also see which banner is worth it, a JP preview and the weekly meta report.",
+    "zoom": [
+     [
+      "best Club Contest team",
+      0.5,
+      0.2,
+      1.6
+     ]
+    ],
+    "chips": [
+     [
+      "best Club Contest team",
+      "Club Contest",
+      "your best team",
+      ""
+     ],
+     [
+      "best Peak team",
+      "Peak",
+      "your best team",
+      "p"
+     ],
+     [
+      "its own best team",
+      "Fair",
+      "each card's own best team",
+      "g"
+     ],
+     [
+      "banner is worth it",
+      "Plus",
+      "banner worth · JP preview · meta",
+      "k"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open My cards and add your collection. See you on the court!",
+  "next": [
+   "My cards",
+   "Next",
+   "My cards"
+  ]
+ },
+ "scan/team": {
+  "intro": "This is the Team scanner. Upload a screenshot of your lineup, and the Hub finds all seven cards and checks the team in the CC simulator. Everything stays in your browser.",
+  "scenes": [
+   {
+    "t": "Drop a screenshot",
+    "shot": 1,
+    "say": "Drop a screenshot into the box, paste it with Control V, or tap to pick a file. It works with the Team Lineup screen in the game, the Match Guess lineup and the CC simulator, on phone and PC. No picture at hand? Try one of the examples below.",
+    "zoom": [
+     [
+      "Drop a screenshot",
+      0.45,
+      0.4,
+      1.7
+     ],
+     [
+      "Team Lineup screen",
+      0.45,
+      0.46,
+      2.2
+     ],
+     [
+      "examples below",
+      0.3,
+      0.5,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "Drop a screenshot",
+      "Upload",
+      "drop · paste · tap",
+      ""
+     ],
+     [
+      "Team Lineup screen",
+      "Works with",
+      "game · Match Guess · CC sim",
+      "b"
+     ],
+     [
+      "examples below",
+      "No picture?",
+      "try an example",
+      "k"
+     ]
+    ]
+   },
+   {
+    "t": "Check and improve",
+    "shot": 1,
+    "say": "The scanner looks for the three plus four cards of the lineup and compares each one with every card picture from the game files. You check the result, then the CC simulator plays your team two thousand times and tries swaps, libero, positions, memories and potentials. Every suggestion shows how many percent it adds.",
+    "zoom": [
+     [
+      "three plus four cards",
+      0.45,
+      0.78,
+      1.8
+     ],
+     [
+      "two thousand times",
+      0.5,
+      0.84,
+      1.8
+     ]
+    ],
+    "chips": [
+     [
+      "three plus four cards",
+      "Finds",
+      "3 + 4 cards",
+      ""
+     ],
+     [
+      "every card picture",
+      "Compares",
+      "with the game files",
+      "b"
+     ],
+     [
+      "two thousand times",
+      "Simulates",
+      "2000 matches",
+      "p"
+     ],
+     [
+      "how many percent",
+      "Suggestions",
+      "+ % each",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, save your whole collection in My cards. See you on the court!",
+  "next": [
+   "My cards",
+   "Next",
+   "My cards"
+  ]
+ },
+ "wiki/players": {
+  "intro": "This is Players, the list of every card in the game, with stats, skills, memories and bonds, for Global and Japan. The numbers come straight from the game files.",
+  "scenes": [
+   {
+    "t": "Find a card",
+    "shot": 1,
+    "say": "Use the filters at the top: position, rarity, specialty and school. Skill tag finds players with a similar effect, like Block Power Up, and the search box finds a name or any word from a skill text. Reset clears everything.",
+    "zoom": [
+     [
+      "position, rarity",
+      0.55,
+      0.58,
+      1.9
+     ],
+     [
+      "school",
+      0.6,
+      0.73,
+      1.7
+     ],
+     [
+      "Skill tag",
+      0.5,
+      0.81,
+      2.2
+     ],
+     [
+      "search box",
+      0.68,
+      0.81,
+      2.2
+     ]
+    ],
+    "chips": [
+     [
+      "position, rarity",
+      "Filters",
+      "position · rarity · specialty · school",
+      ""
+     ],
+     [
+      "Skill tag",
+      "Skill tag",
+      "similar effect",
+      "p"
+     ],
+     [
+      "search box",
+      "Search",
+      "name or skill text",
+      "b"
+     ],
+     [
+      "Reset",
+      "Reset",
+      "clear all",
+      "k"
+     ]
+    ]
+   },
+   {
+    "t": "Open a player",
+    "shot": 2,
+    "say": "Tap a card to open the player page: skills, resonance, bonds, memories and stats, and for many cards a short video. For Japan cards, the player page also shows when the card should come to Global.",
+    "chips": [
+     [
+      "Tap a card",
+      "Tap",
+      "player page",
+      ""
+     ],
+     [
+      "skills, resonance",
+      "Inside",
+      "skills · resonance · bonds · stats",
+      "b"
+     ],
+     [
+      "short video",
+      "Video",
+      "for many cards",
+      "p"
+     ],
+     [
+      "come to Global",
+      "JP cards",
+      "when they reach Global",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, look at Memories, the other half of every team. See you on the court!",
+  "next": [
+   "Memories",
+   "Next",
+   "Memories"
+  ]
+ },
+ "wiki/memories": {
+  "intro": "This is Memories: every memory card in the game and what it does. Memories add stats and effects to the player who equips them.",
+  "scenes": [
+   {
+    "t": "Find a memory",
+    "shot": 1,
+    "say": "Filter by position, like wing spiker or libero, and by rarity, from SP down to R. Or type a name in the search box. The counter on the right shows how many memories match.",
+    "zoom": [
+     [
+      "Filter by position",
+      0.45,
+      0.27,
+      2.0
+     ],
+     [
+      "by rarity",
+      0.35,
+      0.32,
+      2.2
+     ],
+     [
+      "search box",
+      0.5,
+      0.38,
+      1.8
+     ],
+     [
+      "counter",
+      0.88,
+      0.38,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "Filter by position",
+      "Position",
+      "WS · MB · S · OP · Li",
+      ""
+     ],
+     [
+      "by rarity",
+      "Rarity",
+      "SP · UR · SSR · SR · R",
+      "p"
+     ],
+     [
+      "search box",
+      "Search",
+      "by name",
+      "b"
+     ]
+    ]
+   },
+   {
+    "t": "Open a memory",
+    "shot": 2,
+    "say": "Tap a memory to see its stats and its effect. Which memory is best depends on the whole lineup, so test it in the simulator, for Club Contest or for Peak.",
+    "chips": [
+     [
+      "Tap a memory",
+      "Tap",
+      "stats + effect",
+      ""
+     ],
+     [
+      "whole lineup",
+      "Best choice?",
+      "depends on the lineup",
+      "k"
+     ],
+     [
+      "for Club Contest",
+      "Test it",
+      "CC sim · Peak sim",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, see Bonds: who gets stronger together. See you on the court!",
+  "next": [
+   "Bonds",
+   "Next",
+   "Bonds"
+  ]
+ },
+ "me/meta": {
+  "intro": "This is the Meta report. Every Monday it sums up what changed during the week, so you don't have to check every page yourself. It is also posted on our Discord.",
+  "scenes": [
+   {
+    "t": "Read the report",
+    "shot": 1,
+    "say": "At the top you see the period and the simulator versions. The box gives the short version. Then come the details: changes in the CC tier list, new CC best teams for Global and Japan with how much the score moved, and the Peak tier list. Further down follow banners, codes and new videos.",
+    "zoom": [
+     [
+      "the period",
+      0.3,
+      0.33,
+      2.4
+     ],
+     [
+      "The box",
+      0.6,
+      0.4,
+      1.6
+     ],
+     [
+      "CC tier list",
+      0.4,
+      0.55,
+      1.8
+     ],
+     [
+      "CC best teams",
+      0.45,
+      0.7,
+      1.7
+     ],
+     [
+      "Peak tier list",
+      0.4,
+      0.92,
+      1.8
+     ]
+    ],
+    "chips": [
+     [
+      "the period",
+      "Week",
+      "period · sim versions",
+      "k"
+     ],
+     [
+      "The box",
+      "Short",
+      "the summary",
+      ""
+     ],
+     [
+      "CC best teams",
+      "Club Contest",
+      "tier list · best teams",
+      "b"
+     ],
+     [
+      "Peak tier list",
+      "Peak",
+      "tier list",
+      "p"
+     ],
+     [
+      "banners, codes",
+      "More",
+      "banners · codes · videos",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open For you to see what the changes mean for your own cards. See you on the court!",
+  "next": [
+   "For you",
+   "Next",
+   "For you"
+  ]
+ },
+ "wiki/events": {
+  "intro": "This is Events and videos. Every event from the game files with dates and rewards, for Global and Japan, plus explainer videos for the big events.",
+  "scenes": [
+   {
+    "t": "Pick what to see",
+    "shot": 1,
+    "say": "Choose Global or Japan, then Timeline or List. The Predictions switch adds estimated dates; dates from the game files are fixed. The menu on the right filters by type. Japan is about half a year ahead, so it shows what is coming to Global.",
+    "zoom": [
+     [
+      "Global or Japan",
+      0.25,
+      0.59,
+      2.4
+     ],
+     [
+      "Timeline or List",
+      0.47,
+      0.59,
+      2.4
+     ],
+     [
+      "Predictions switch",
+      0.6,
+      0.59,
+      2.4
+     ],
+     [
+      "half a year ahead",
+      0.27,
+      0.66,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "Global or Japan",
+      "Server",
+      "Global · Japan",
+      ""
+     ],
+     [
+      "Timeline or List",
+      "View",
+      "Timeline · List",
+      "k"
+     ],
+     [
+      "Predictions switch",
+      "Predictions",
+      "estimated dates",
+      "p"
+     ],
+     [
+      "half a year ahead",
+      "Japan",
+      "≈ half a year ahead",
+      "b"
+     ]
+    ]
+   },
+   {
+    "t": "Details and videos",
+    "shot": 2,
+    "say": "Important shows what expires soon, like event coins. Tap an event for every detail and reward. Big events have their own video right on the page, with a female or a male voice, chapters, and a Share link button.",
+    "zoom": [
+     [
+      "female or a male voice",
+      0.28,
+      0.18,
+      2.4
+     ],
+     [
+      "chapters",
+      0.25,
+      0.85,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "Important",
+      "Important",
+      "what expires soon",
+      "r"
+     ],
+     [
+      "Tap an event",
+      "Tap",
+      "details + rewards",
+      ""
+     ],
+     [
+      "female or a male voice",
+      "Videos",
+      "female · male voice",
+      "p"
+     ],
+     [
+      "Share link",
+      "Share",
+      "Share link",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Banners to see every SP banner. See you on the court!",
+  "next": [
+   "Banners",
+   "Next",
+   "Banners"
+  ]
+ },
+ "wiki/banners": {
+  "intro": "This is Banners: every known SP and UR banner from the game files, newest first, for Global and Japan.",
+  "scenes": [
+   {
+    "t": "Read the list",
+    "shot": 1,
+    "say": "Switch between Global and Japan, and pick a year. Each row shows the start and end date, the banner title and the players on it. Upcoming means it has not started yet, Running means you can pull right now.",
+    "zoom": [
+     [
+      "Global and Japan",
+      0.23,
+      0.31,
+      2.4
+     ],
+     [
+      "start and end",
+      0.2,
+      0.45,
+      2.0
+     ],
+     [
+      "players on it",
+      0.7,
+      0.5,
+      1.8
+     ],
+     [
+      "Running means",
+      0.4,
+      0.88,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "Global and Japan",
+      "Server",
+      "Global · Japan · year",
+      ""
+     ],
+     [
+      "start and end",
+      "Row",
+      "dates · title · players",
+      "k"
+     ],
+     [
+      "Upcoming means",
+      "Upcoming",
+      "not started yet",
+      "b"
+     ],
+     [
+      "Running means",
+      "Running",
+      "pull right now",
+      "g"
+     ]
+    ]
+   },
+   {
+    "t": "Plan your pulls",
+    "shot": 1,
+    "say": "Tap a player to open the card. To check if a banner is worth it for your account, use Banner worth, and the Diamond calculator tells you whether your diamonds will last.",
+    "zoom": [
+     [
+      "Tap a player",
+      0.7,
+      0.42,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "Tap a player",
+      "Tap",
+      "open the card",
+      ""
+     ],
+     [
+      "Banner worth",
+      "Worth it?",
+      "Banner worth",
+      "p"
+     ],
+     [
+      "Diamond calculator",
+      "Enough?",
+      "Diamond calculator",
+      "b"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Banner worth to see what each banner gives your account. See you on the court!",
+  "next": [
+   "Banner worth",
+   "Next",
+   "Banner worth"
+  ]
+ },
+ "wiki/diamond-calculator": {
+  "intro": "This is the Diamond calculator and pull planner. It adds up, day by day, what you earn, and shows when you have enough diamonds for your goal. You can also plan several banners at once.",
+  "scenes": [
+   {
+    "t": "Set it up",
+    "shot": 1,
+    "say": "The first time, a short setup with six steps asks for your numbers, starting with how many diamonds you have right now. Then it loads the usual diamond sources and asks about monthly passes, your ranks, club and events, because those differ from player to player.",
+    "zoom": [
+     [
+      "six steps",
+      0.5,
+      0.42,
+      1.8
+     ],
+     [
+      "right now",
+      0.5,
+      0.62,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "six steps",
+      "Setup",
+      "6 short steps",
+      ""
+     ],
+     [
+      "right now",
+      "Start",
+      "diamonds right now",
+      "b"
+     ],
+     [
+      "monthly passes",
+      "Your account",
+      "passes · ranks · club · events",
+      "k"
+     ]
+    ]
+   },
+   {
+    "t": "Your count",
+    "shot": "1b",
+    "say": "Afterwards you see your count: diamonds now and the date. Start tutorial runs the setup again. Below it, the quick guide answers the big questions: an SP takes about one hundred and one pulls on average, guaranteed by pull one hundred forty, and pity counts across all SP banners.",
+    "zoom": [
+     [
+      "your count",
+      0.28,
+      0.84,
+      2.0
+     ],
+     [
+      "Start tutorial",
+      0.92,
+      0.6,
+      2.4
+     ],
+     [
+      "one hundred and one pulls",
+      0.6,
+      0.38,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "your count",
+      "Your count",
+      "diamonds now · date",
+      ""
+     ],
+     [
+      "Start tutorial",
+      "Tutorial",
+      "run the setup again",
+      "k"
+     ],
+     [
+      "one hundred and one pulls",
+      "SP",
+      "≈101 pulls · max 140",
+      "p"
+     ],
+     [
+      "pity counts",
+      "Pity",
+      "across all SP banners",
+      "b"
+     ]
+    ]
+   },
+   {
+    "t": "Plan",
+    "shot": 2,
+    "say": "Choose When will I have X, or How many on day X. Enter your goal, and the result shows the exact day, plus your average per day, per week and per thirty days. In the character planner, pick who you are saving for and how sure you want to be.",
+    "zoom": [
+     [
+      "When will I have X",
+      0.4,
+      0.09,
+      2.2
+     ],
+     [
+      "Enter your goal",
+      0.15,
+      0.31,
+      2.4
+     ],
+     [
+      "the exact day",
+      0.3,
+      0.55,
+      1.8
+     ],
+     [
+      "character planner",
+      0.5,
+      0.9,
+      1.7
+     ]
+    ],
+    "chips": [
+     [
+      "When will I have X",
+      "Mode",
+      "when? · how many?",
+      "k"
+     ],
+     [
+      "the exact day",
+      "Result",
+      "exact day + averages",
+      "g"
+     ],
+     [
+      "character planner",
+      "Planner",
+      "who · how sure",
+      "p"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, the Gacha calculator shows your odds for a card. See you on the court!",
+  "next": [
+   "Gacha calculator",
+   "Next",
+   "Gacha calculator"
+  ]
+ },
+ "me/save": {
+  "intro": "This is What to save for. From your cards and the upcoming banners, it tells you what to get next, separately for Club Contest and for Peak.",
+  "scenes": [
+   {
+    "t": "How it decides",
+    "shot": 1,
+    "say": "Choose Global or JP at the top. Every card is measured with its own best team, together with your other cards, never by swapping it into a meta team. The page also checks whether your diamonds last until the banner, and what a Resonance Swap would give you.",
+    "zoom": [
+     [
+      "Global or JP",
+      0.24,
+      0.24,
+      2.6
+     ],
+     [
+      "its own best team",
+      0.5,
+      0.15,
+      1.7
+     ]
+    ],
+    "chips": [
+     [
+      "Global or JP",
+      "Server",
+      "Global · JP",
+      "k"
+     ],
+     [
+      "its own best team",
+      "Fair",
+      "each card's own best team",
+      "g"
+     ],
+     [
+      "diamonds last",
+      "Diamonds",
+      "enough until the banner?",
+      "b"
+     ],
+     [
+      "Resonance Swap",
+      "Resonance Swap",
+      "what it gives",
+      "p"
+     ]
+    ]
+   },
+   {
+    "t": "Add your cards",
+    "shot": 1,
+    "say": "It only works with your cards. Add them once with the HFH Client, the Android app, or My cards, and the page works out your plan, for Club Contest and for Peak separately.",
+    "zoom": [
+     [
+      "Add them once",
+      0.5,
+      0.32,
+      1.9
+     ]
+    ],
+    "chips": [
+     [
+      "Add them once",
+      "First",
+      "Client · app · My cards",
+      ""
+     ],
+     [
+      "for Club Contest",
+      "Club Contest",
+      "what to get",
+      "b"
+     ],
+     [
+      "for Peak",
+      "Peak",
+      "what to get",
+      "p"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Banner worth for the number behind each banner. See you on the court!",
+  "next": [
+   "Banner worth",
+   "Next",
+   "Banner worth"
+  ]
+ },
+ "me/banners": {
+  "intro": "This is Banner worth. For every current and upcoming banner, it shows whether the card is worth it for your account.",
+  "scenes": [
+   {
+    "t": "Read a banner",
+    "shot": 1,
+    "say": "Choose Global or JP. Each banner shows its dates and a badge: Live, or in how many days it starts. The number is how much stronger your best Club Contest team gets with the card, measured with the card's own best team and the rest of your cards. Below it, you see whether it makes your Peak team stronger, in defense or attack.",
+    "zoom": [
+     [
+      "Global or JP",
+      0.24,
+      0.36,
+      2.6
+     ],
+     [
+      "a badge",
+      0.3,
+      0.55,
+      2.2
+     ],
+     [
+      "The number",
+      0.55,
+      0.64,
+      1.8
+     ]
+    ],
+    "chips": [
+     [
+      "Global or JP",
+      "Server",
+      "Global · JP",
+      "k"
+     ],
+     [
+      "a badge",
+      "Badge",
+      "Live · in N days",
+      ""
+     ],
+     [
+      "The number",
+      "Club Contest",
+      "+ % for your best team",
+      "g"
+     ],
+     [
+      "Peak team",
+      "Peak",
+      "defense · attack",
+      "p"
+     ]
+    ]
+   },
+   {
+    "t": "Your diamonds",
+    "shot": 1,
+    "say": "Add your cards first, then every card shows what it gives you. With the app or the HFH Client, your diamonds, SP tickets and pity show up here too, and the button on the right opens the Diamond calculator.",
+    "zoom": [
+     [
+      "Add your cards first",
+      0.4,
+      0.48,
+      2.0
+     ],
+     [
+      "button on the right",
+      0.88,
+      0.36,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "Add your cards first",
+      "First",
+      "add your cards",
+      ""
+     ],
+     [
+      "SP tickets",
+      "Synced",
+      "diamonds · tickets · pity",
+      "b"
+     ],
+     [
+      "Diamond calculator",
+      "Plan",
+      "Diamond calculator",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open What to save for to plan your next pulls. See you on the court!",
+  "next": [
+   "What to save for",
+   "Next",
+   "What to save for?"
+  ]
+ },
+ "wiki/gacha-calculator": {
+  "intro": "This is the Gacha calculator. It shows the odds for SP, UR and SSR banners, with pity, so you know how many pulls a card really costs.",
+  "scenes": [
+   {
+    "t": "Pick a card",
+    "shot": 1,
+    "say": "Search for the character you want and pick the card. You see when it was available and its past banners on Global. Pity, copies and your diamonds go in below, and diamonds can come straight from the diamond calculator.",
+    "zoom": [
+     [
+      "Search for the character",
+      0.6,
+      0.68,
+      2.0
+     ],
+     [
+      "pick the card",
+      0.5,
+      0.79,
+      2.0
+     ],
+     [
+      "past banners",
+      0.5,
+      0.96,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "Search for the character",
+      "Search",
+      "the card you want",
+      ""
+     ],
+     [
+      "past banners",
+      "History",
+      "past banners",
+      "k"
+     ],
+     [
+      "diamond calculator",
+      "Linked",
+      "diamonds from the calculator",
+      "p"
+     ]
+    ]
+   },
+   {
+    "t": "Read the odds",
+    "shot": 2,
+    "say": "Under Your banner progress, enter how many copies you want, your pity, the copies you own, recruit tickets and coffee milk. What it costs then shows the diamonds you need on average, Lucky means half of all players need less, and Unlucky at ninety percent means nine out of ten players get it with that many pulls.",
+    "zoom": [
+     [
+      "Your banner progress",
+      0.35,
+      0.37,
+      1.8
+     ],
+     [
+      "your pity",
+      0.43,
+      0.4,
+      2.4
+     ],
+     [
+      "What it costs",
+      0.4,
+      0.8,
+      1.8
+     ],
+     [
+      "Unlucky at ninety percent",
+      0.82,
+      0.93,
+      2.2
+     ]
+    ],
+    "chips": [
+     [
+      "Your banner progress",
+      "Your progress",
+      "copies · pity · tickets · milk",
+      "b"
+     ],
+     [
+      "on average",
+      "Average",
+      "diamonds + pulls",
+      ""
+     ],
+     [
+      "Lucky means",
+      "Lucky 50 %",
+      "half need less",
+      "g"
+     ],
+     [
+      "Unlucky at ninety percent",
+      "Unlucky 90 %",
+      "9 of 10 get it",
+      "r"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, the Diamond calculator plans several banners at once. See you on the court!",
+  "next": [
+   "Diamond calculator",
+   "Next",
+   "Diamond calculator"
+  ]
+ },
+ "pot/perfect": {
+  "intro": "This is Perfect potentials. For every card it shows exactly what its potentials should look like: which sets, which main stat on which slot, and which substats.",
+  "scenes": [
+   {
+    "t": "Find your card",
+    "shot": 1,
+    "say": "Search by name, version, school or set. Filter by position and by role, like power attacker or receiver, choose Global and JP, and pick your resonance level, because the best build can change with it.",
+    "zoom": [
+     [
+      "Search by name",
+      0.5,
+      0.3,
+      2.0
+     ],
+     [
+      "by role",
+      0.45,
+      0.42,
+      1.9
+     ],
+     [
+      "resonance level",
+      0.6,
+      0.48,
+      2.2
+     ]
+    ],
+    "chips": [
+     [
+      "Search by name",
+      "Search",
+      "name · version · school · set",
+      ""
+     ],
+     [
+      "by role",
+      "Filter",
+      "position · role",
+      "b"
+     ],
+     [
+      "resonance level",
+      "Resonance",
+      "R4+ · R2–R3 · R0–R1",
+      "p"
+     ]
+    ]
+   },
+   {
+    "t": "Read a build",
+    "shot": 1,
+    "say": "Each row shows the sets, for example four Assist Receive and two Forceful Guard, then the main stat for slots two, four and six, and the substats in order. Open a row for how many rolls you want, the numbers you should see under Stat Buff in the game, and a short why. How to read this page explains every part.",
+    "zoom": [
+     [
+      "four Assist Receive",
+      0.55,
+      0.7,
+      2.2
+     ],
+     [
+      "slots two, four and six",
+      0.55,
+      0.73,
+      2.2
+     ],
+     [
+      "Open a row",
+      0.95,
+      0.73,
+      2.4
+     ],
+     [
+      "How to read this page",
+      0.3,
+      0.23,
+      2.2
+     ]
+    ],
+    "chips": [
+     [
+      "four Assist Receive",
+      "Sets",
+      "e.g. 4× + 2×",
+      ""
+     ],
+     [
+      "slots two, four and six",
+      "Main stats",
+      "slots II · IV · VI",
+      "b"
+     ],
+     [
+      "Stat Buff",
+      "Target",
+      "numbers under Stat Buff",
+      "g"
+     ],
+     [
+      "short why",
+      "Why",
+      "short reason",
+      "k"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, the Potential calculator shows what each potential gives. See you on the court!",
+  "next": [
+   "Potential calculator",
+   "Next",
+   "Potential calculator"
+  ]
+ },
+ "wiki/cc-videos": {
+  "intro": "This is CC videos: every Hub video about Club Contest in one place, from the best team against each boss to common lineup mistakes and every upcoming SP.",
+  "scenes": [
+   {
+    "t": "Watch",
+    "shot": 1,
+    "say": "Each video has a title, a voice switch for a female or a male voice, and a Share link button. Shared links play right inside Discord. Many videos also show the math from the CC simulator, so you see why a team wins.",
+    "zoom": [
+     [
+      "voice switch",
+      0.3,
+      0.48,
+      2.3
+     ],
+     [
+      "Share link",
+      0.4,
+      0.48,
+      2.4
+     ],
+     [
+      "the math",
+      0.55,
+      0.75,
+      1.4
+     ]
+    ],
+    "chips": [
+     [
+      "voice switch",
+      "Voice",
+      "female · male",
+      ""
+     ],
+     [
+      "Share link",
+      "Share",
+      "plays in Discord",
+      "b"
+     ],
+     [
+      "the math",
+      "Math",
+      "from the CC simulator",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Peak videos, the same for Peak Challenge. See you on the court!",
+  "next": [
+   "Peak videos",
+   "Next",
+   "Peak videos"
+  ]
+ },
+ "wiki/peak-videos": {
+  "intro": "This is Peak videos: every Hub video about Peak Challenge, the PvP mode, from the beginner guide to the best teams, the tier list and every upcoming SP.",
+  "scenes": [
+   {
+    "t": "Watch",
+    "shot": 1,
+    "say": "Pick a video, choose a female or a male voice, and use Share link to post it on Discord, where it plays right in the chat. Team videos always show the defense team and its specialty.",
+    "zoom": [
+     [
+      "female or a male voice",
+      0.27,
+      0.45,
+      2.3
+     ],
+     [
+      "Share link",
+      0.39,
+      0.45,
+      2.4
+     ],
+     [
+      "defense team",
+      0.55,
+      0.75,
+      1.4
+     ]
+    ],
+    "chips": [
+     [
+      "female or a male voice",
+      "Voice",
+      "female · male",
+      ""
+     ],
+     [
+      "Share link",
+      "Share",
+      "plays in Discord",
+      "b"
+     ],
+     [
+      "defense team",
+      "Team videos",
+      "defense + specialty",
+      "p"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Peak meta for the strongest teams right now. See you on the court!",
+  "next": [
+   "Peak meta",
+   "Next",
+   "Peak meta"
+  ]
+ },
+ "cc/best-team": {
+  "intro": "This is Best team per player. For every card it shows the strongest Club Contest team built around that card, worked out with many simulations.",
+  "scenes": [
+   {
+    "t": "Find a card",
+    "shot": 1,
+    "say": "Choose Global or JP, filter by rarity and position, or search a name. Every card shows its rank letter, so you see at a glance which cards carry a team.",
+    "zoom": [
+     [
+      "Choose Global or JP",
+      0.25,
+      0.59,
+      2.4
+     ],
+     [
+      "filter by rarity",
+      0.45,
+      0.59,
+      2.2
+     ],
+     [
+      "search a name",
+      0.85,
+      0.59,
+      2.4
+     ],
+     [
+      "rank letter",
+      0.4,
+      0.82,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "Choose Global or JP",
+      "Server",
+      "Global · JP",
+      "k"
+     ],
+     [
+      "filter by rarity",
+      "Filter",
+      "rarity · position",
+      ""
+     ],
+     [
+      "search a name",
+      "Search",
+      "by name",
+      "b"
+     ],
+     [
+      "rank letter",
+      "Rank",
+      "S · A · B · C",
+      "p"
+     ]
+    ]
+   },
+   {
+    "t": "Use the team",
+    "shot": 1,
+    "say": "Tap a card to see its own best team. Why? explains what makes the team strong, and one click takes the team over into your lineup in the CC simulator. Don't own all players? Then use Best teams from my inventory in the lineup.",
+    "zoom": [
+     [
+      "Why? explains",
+      0.45,
+      0.3,
+      1.6
+     ]
+    ],
+    "chips": [
+     [
+      "Tap a card",
+      "Tap",
+      "its own best team",
+      ""
+     ],
+     [
+      "Why? explains",
+      "Why?",
+      "what makes it strong",
+      "p"
+     ],
+     [
+      "one click",
+      "Take over",
+      "into your lineup",
+      "g"
+     ],
+     [
+      "Best teams from my inventory",
+      "Own cards",
+      "★ my inventory",
+      "b"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open the CC tier list. See you on the court!",
+  "next": [
+   "CC tier list",
+   "Next",
+   "CC tier list"
+  ]
+ },
+ "peak/improve": {
+  "intro": "This is Improve Peak team. It finds automatically which player swap makes your Peak team stronger.",
+  "scenes": [
+   {
+    "t": "Test swaps",
+    "shot": 1,
+    "say": "First set your team in the Peak simulator lineup. Here, choose whom to test against and which candidates to try: players from the meta teams or from your inventory. Press Test swaps and wait. With many candidates it takes one to two minutes, and the best swaps are at the top.",
+    "zoom": [
+     [
+      "whom to test against",
+      0.27,
+      0.56,
+      2.4
+     ],
+     [
+      "which candidates",
+      0.45,
+      0.56,
+      2.4
+     ],
+     [
+      "Press Test swaps",
+      0.6,
+      0.55,
+      2.4
+     ],
+     [
+      "best swaps",
+      0.4,
+      0.86,
+      1.8
+     ]
+    ],
+    "chips": [
+     [
+      "set your team",
+      "Your team",
+      "from the Peak lineup",
+      "k"
+     ],
+     [
+      "whom to test against",
+      "Test against",
+      "opponent",
+      ""
+     ],
+     [
+      "which candidates",
+      "Candidates",
+      "meta teams · inventory",
+      "b"
+     ],
+     [
+      "Press Test swaps",
+      "Test swaps",
+      "best swaps on top",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open the Peak tier list. See you on the court!",
+  "next": [
+   "Peak tier list",
+   "Next",
+   "Peak tier list"
+  ]
+ },
+ "wiki/tier-list": {
+  "intro": "This is the Tier list maker. Sort players into your own tiers, S, A, B and so on, and share the list as a picture.",
+  "scenes": [
+   {
+    "t": "Make your list",
+    "shot": 1,
+    "say": "Tap a player, then a row, or drag the player into a tier. Tapping a player in the pool puts it back. With the buttons on the right you rename a tier, change its colour or move it. Save as image when you want to share it.",
+    "zoom": [
+     [
+      "Tap a player",
+      0.35,
+      0.53,
+      2.0
+     ],
+     [
+      "into a tier",
+      0.55,
+      0.62,
+      1.6
+     ],
+     [
+      "buttons on the right",
+      0.97,
+      0.62,
+      2.6
+     ]
+    ],
+    "chips": [
+     [
+      "Tap a player",
+      "Tap",
+      "player, then row",
+      ""
+     ],
+     [
+      "into a tier",
+      "Drag",
+      "into a tier",
+      "b"
+     ],
+     [
+      "buttons on the right",
+      "Tiers",
+      "name · colour · order",
+      "k"
+     ],
+     [
+      "Save as image",
+      "Share",
+      "Save as image",
+      "g"
+     ]
+    ],
+    "stamp": [
+     "Save as image",
+     "Your own opinion"
+    ]
+   }
+  ],
+  "outro": "This is your own list, not an official ranking. Rankings by the numbers are in the CC and Peak tier lists. Share this page with the link below. See you on the court!",
+  "next": [
+   "CC and Peak tier lists",
+   "By the numbers",
+   "CC tier list · Peak tier list"
+  ]
+ },
+ "cc/tierlist": {
+  "intro": "This is the CC tier list: which players help most in Club Contest, ranked by the simulator.",
+  "scenes": [
+   {
+    "t": "Read the list",
+    "shot": 1,
+    "say": "Pick Global or JP, then filter by rarity or position. Each tier shows its players in order. Open Why rank S for the reasoning behind a tier, and tap a star to read the note for that player.",
+    "zoom": [
+     [
+      "Pick Global or JP",
+      0.25,
+      0.68,
+      2.4
+     ],
+     [
+      "filter by rarity",
+      0.45,
+      0.68,
+      2.2
+     ],
+     [
+      "Each tier",
+      0.3,
+      0.79,
+      1.8
+     ],
+     [
+      "Why rank S",
+      0.32,
+      0.87,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "Pick Global or JP",
+      "Server",
+      "Global · JP",
+      "k"
+     ],
+     [
+      "filter by rarity",
+      "Filter",
+      "rarity · position",
+      ""
+     ],
+     [
+      "Why rank S",
+      "Why?",
+      "reasoning per tier",
+      "p"
+     ],
+     [
+      "a star",
+      "★",
+      "note for that player",
+      "b"
+     ]
+    ]
+   },
+   {
+    "t": "Good to know",
+    "shot": 1,
+    "say": "A C player is not always bad: in the right team he can still be good, the list shows the average. Every card is measured with its own best team.",
+    "zoom": [],
+    "chips": [
+     [
+      "not always bad",
+      "C tier",
+      "can still fit a team",
+      "r"
+     ],
+     [
+      "its own best team",
+      "Fair",
+      "own best team per card",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Best team per player. See you on the court!",
+  "next": [
+   "Best team per player",
+   "Next",
+   "Best team per player"
+  ]
+ },
+ "peak/tierlist": {
+  "intro": "This is the Peak tier list: which players help most in Peak Challenge, split into attack and defense.",
+  "scenes": [
+   {
+    "t": "Read the list",
+    "shot": 1,
+    "say": "Pick attack and defense, only attack or only defense at the top. Filter by rarity, position, or Global only. Every player is tested with a full build: level eighty, all skills at maximum, his own memory and guide potentials.",
+    "zoom": [
+     [
+      "only attack",
+      0.35,
+      0.66,
+      2.2
+     ],
+     [
+      "Filter by rarity",
+      0.6,
+      0.66,
+      2.0
+     ],
+     [
+      "Global only",
+      0.62,
+      0.72,
+      2.4
+     ],
+     [
+      "full build",
+      0.5,
+      0.55,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "only attack",
+      "Mode",
+      "attack · defense",
+      ""
+     ],
+     [
+      "Filter by rarity",
+      "Filter",
+      "rarity · position · Global only",
+      "b"
+     ],
+     [
+      "full build",
+      "Full build",
+      "Lv 80 · max skills · own memory",
+      "k"
+     ]
+    ]
+   },
+   {
+    "t": "How exact?",
+    "shot": 1,
+    "say": "Differences up to about two percentage points are within measuring accuracy, so players close together are about equally strong. Open Why rank S for the reasoning.",
+    "zoom": [
+     [
+      "Why rank S",
+      0.5,
+      0.9,
+      1.8
+     ]
+    ],
+    "chips": [
+     [
+      "two percentage points",
+      "Accuracy",
+      "± 2 points",
+      "r"
+     ],
+     [
+      "Why rank S",
+      "Why?",
+      "reasoning per tier",
+      "p"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Peak meta. See you on the court!",
+  "next": [
+   "Peak meta",
+   "Next",
+   "Peak meta"
+  ]
+ },
+ "scan/account": {
+  "intro": "This is My cards. Mark the cards you own once, and the whole Hub uses them: the CC simulator, the AI coach, improvements and your personal tips.",
+  "scenes": [
+   {
+    "t": "Mark your cards",
+    "shot": 1,
+    "say": "Tap every card you own. Filter by rarity or school, search a name, or tick only mine. Faster: Add cards from a screenshot reads your collection from a picture.",
+    "zoom": [
+     [
+      "Tap every card",
+      0.55,
+      0.8,
+      1.5
+     ],
+     [
+      "Filter by rarity",
+      0.4,
+      0.43,
+      2.2
+     ],
+     [
+      "only mine",
+      0.81,
+      0.43,
+      2.6
+     ],
+     [
+      "Add cards from a screenshot",
+      0.76,
+      0.32,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "Tap every card",
+      "Tap",
+      "cards you own",
+      ""
+     ],
+     [
+      "Filter by rarity",
+      "Filter",
+      "rarity · school · name",
+      "b"
+     ],
+     [
+      "Add cards from a screenshot",
+      "Screenshot",
+      "reads your collection",
+      "p"
+     ]
+    ]
+   },
+   {
+    "t": "Use them",
+    "shot": 1,
+    "say": "Send to the CC simulator puts your cards into My account there, and Load from the CC simulator brings them back. Log in with Discord, and your cards follow you to every device.",
+    "zoom": [
+     [
+      "Send to the CC simulator",
+      0.39,
+      0.32,
+      2.4
+     ],
+     [
+      "Load from the CC simulator",
+      0.57,
+      0.32,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "Send to the CC simulator",
+      "Send",
+      "to the CC simulator",
+      "g"
+     ],
+     [
+      "Load from the CC simulator",
+      "Load",
+      "from the CC simulator",
+      "k"
+     ],
+     [
+      "Log in with Discord",
+      "Sync",
+      "every device",
+      "b"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open For you for tips from your cards. See you on the court!",
+  "next": [
+   "For you",
+   "Next",
+   "For you"
+  ]
+ },
+ "scan/pots": {
+  "intro": "This is My potentials: every potential of your account, every rarity, with set, slot, level, main stat, each substat with its rolls, and which player wears it.",
+  "scenes": [
+   {
+    "t": "Fill it",
+    "shot": 1,
+    "say": "The page fills itself when you read your account with the Fly High Hub app, or when you load a capture file from the HFH Client on PC. The values are shown exactly as in the game for each rarity. The simulators still only use legendary potentials.",
+    "zoom": [
+     [
+      "Fly High Hub app",
+      0.5,
+      0.41,
+      1.8
+     ],
+     [
+      "capture file",
+      0.6,
+      0.34,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "Fly High Hub app",
+      "Android app",
+      "Read account now",
+      ""
+     ],
+     [
+      "capture file",
+      "PC",
+      "capture file from the Client",
+      "b"
+     ],
+     [
+      "exactly as in the game",
+      "Values",
+      "as in the game",
+      "g"
+     ]
+    ],
+    "stamp": [
+     "simulators still only use legendary",
+     "Sims: legendary only"
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Perfect potentials to see what each card should have. See you on the court!",
+  "next": [
+   "Perfect potentials",
+   "Next",
+   "Perfect potentials"
+  ]
+ },
+ "scan/app": {
+  "intro": "This is the Fly High Hub app for Android. At login it reads your whole account from the game and puts it into the Hub: players, potentials, memories, coaches, cheers, diamonds, SP tickets and your pity.",
+  "scenes": [
+   {
+    "t": "How it works",
+    "shot": 1,
+    "say": "Download the APK, on a phone or in LD Player. Open the app, choose Game and account and tap Read account now. Allow the VPN connection: it is only for Haikyu Fly High and stays on your device. Log in as usual, and as soon as Account read shows up, the Hub has your data.",
+    "zoom": [
+     [
+      "Download the APK",
+      0.32,
+      0.39,
+      2.4
+     ],
+     [
+      "Read account now",
+      0.5,
+      0.74,
+      1.8
+     ],
+     [
+      "VPN connection",
+      0.5,
+      0.77,
+      1.9
+     ]
+    ],
+    "chips": [
+     [
+      "Download the APK",
+      "Download",
+      "phone or LDPlayer",
+      ""
+     ],
+     [
+      "Read account now",
+      "Read",
+      "Read account now",
+      "b"
+     ],
+     [
+      "VPN connection",
+      "VPN",
+      "only for HFH, on your device",
+      "k"
+     ],
+     [
+      "Account read",
+      "Done",
+      "CC · Peak · My cards",
+      "g"
+     ]
+    ]
+   },
+   {
+    "t": "Safe",
+    "shot": 1,
+    "say": "Global only, and read only: the app passes every packet to the game unchanged, sends nothing extra to Garena and changes nothing in the game. It is an unofficial fan tool.",
+    "zoom": [
+     [
+      "read only",
+      0.53,
+      0.49,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "Global only",
+      "Global only",
+      "Garena version",
+      "k"
+     ],
+     [
+      "read only",
+      "Read only",
+      "changes nothing",
+      "g"
+     ],
+     [
+      "unofficial fan tool",
+      "Fan tool",
+      "unofficial",
+      "r"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open For you to see your tips. See you on the court!",
+  "next": [
+   "For you",
+   "Next",
+   "For you"
+  ]
+ },
+ "cc/inventory": {
+  "intro": "This is My account in the CC simulator. Enter which players, memories and potentials you own, so the simulator works with your account.",
+  "scenes": [
+   {
+    "t": "Enter your account",
+    "shot": 1,
+    "say": "Tap the players you own and set their level like in the game. Under Memories and Potentials you add the rest. For potentials, just drag screenshots of the piece window onto the page, or add a piece by hand.",
+    "zoom": [
+     [
+      "Tap the players",
+      0.32,
+      0.56,
+      2.2
+     ],
+     [
+      "Potentials you add",
+      0.4,
+      0.56,
+      2.4
+     ],
+     [
+      "drag screenshots",
+      0.68,
+      0.76,
+      1.8
+     ],
+     [
+      "add a piece by hand",
+      0.55,
+      0.92,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "Tap the players",
+      "Players",
+      "tap + level",
+      ""
+     ],
+     [
+      "Memories and Potentials",
+      "More",
+      "memories · potentials",
+      "b"
+     ],
+     [
+      "drag screenshots",
+      "Screenshots",
+      "piece window",
+      "p"
+     ],
+     [
+      "add a piece by hand",
+      "By hand",
+      "+ Add a piece",
+      "k"
+     ]
+    ]
+   },
+   {
+    "t": "Use it",
+    "shot": 1,
+    "say": "Then go to the lineup and press Best teams from my inventory: the simulator finds your best team with only your cards. Faster than typing: the Fly High Hub app or the HFH Client read everything at login.",
+    "zoom": [],
+    "chips": [
+     [
+      "Best teams from my inventory",
+      "Lineup",
+      "★ my inventory",
+      "g"
+     ],
+     [
+      "Fly High Hub app",
+      "Faster",
+      "app · HFH Client",
+      "b"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open the CC simulator lineup. See you on the court!",
+  "next": [
+   "CC simulator",
+   "Next",
+   "CC simulator"
+  ]
+ },
+ "peak/inventory": {
+  "intro": "This is My account for Peak: the players, memories and potentials you own, for the Peak simulation. Everything you enter here also counts for the AI coach.",
+  "scenes": [
+   {
+    "t": "Enter your account",
+    "shot": 1,
+    "say": "Mark every character you own, or press Mark everyone from your team. Search by name, filter by position and rarity. Without gear set up, a player counts at level eighty with full skills.",
+    "zoom": [
+     [
+      "Mark every character",
+      0.55,
+      0.95,
+      1.6
+     ],
+     [
+      "Mark everyone from your team",
+      0.28,
+      0.63,
+      2.4
+     ],
+     [
+      "Search by name",
+      0.5,
+      0.69,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "Mark every character",
+      "Mark",
+      "characters you own",
+      ""
+     ],
+     [
+      "Mark everyone from your team",
+      "Shortcut",
+      "everyone from your team",
+      "b"
+     ],
+     [
+      "Search by name",
+      "Find",
+      "name · position · rarity",
+      "k"
+     ],
+     [
+      "level eighty",
+      "Default",
+      "Lv 80 · full skills",
+      "p"
+     ]
+    ]
+   },
+   {
+    "t": "Load it",
+    "shot": 1,
+    "say": "Load scan file reads a file from the HFH bot, and Take your team copies the players of your match team with their values. Memories and Potentials have their own tabs.",
+    "zoom": [
+     [
+      "Load scan file",
+      0.27,
+      0.32,
+      2.4
+     ],
+     [
+      "Memories and Potentials",
+      0.3,
+      0.44,
+      2.2
+     ]
+    ],
+    "chips": [
+     [
+      "Load scan file",
+      "Scan file",
+      "from the HFH bot",
+      "b"
+     ],
+     [
+      "Take your team",
+      "Take your team",
+      "from the match team",
+      ""
+     ],
+     [
+      "Memories and Potentials",
+      "Tabs",
+      "memories · potentials",
+      "k"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Improve Peak team. See you on the court!",
+  "next": [
+   "Improve Peak team",
+   "Next",
+   "Improve Peak team"
+  ]
+ },
+ "me/leaderboard": {
+  "intro": "This is Leaderboards: real values straight from the game. The HFH Client reads them, read only, and puts them here with frame, title and HFH badge.",
+  "scenes": [
+   {
+    "t": "Pick a board",
+    "shot": 1,
+    "say": "Choose Club Contest score, Peak, or Match Guess hit rate, and switch between Global and JP. To appear here yourself, use the HFH Client and connect your Hub account once.",
+    "zoom": [
+     [
+      "Club Contest score",
+      0.3,
+      0.33,
+      2.4
+     ],
+     [
+      "Global and JP",
+      0.47,
+      0.33,
+      2.6
+     ]
+    ],
+    "chips": [
+     [
+      "Club Contest score",
+      "Boards",
+      "CC · Peak · Match Guess",
+      ""
+     ],
+     [
+      "Global and JP",
+      "Server",
+      "Global · JP",
+      "k"
+     ],
+     [
+      "HFH Client",
+      "Join",
+      "HFH Client + Hub account",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open For you for your own tips. See you on the court!",
+  "next": [
+   "For you",
+   "Next",
+   "For you"
+  ]
+ },
+ "cc/ai-coach": {
+  "intro": "This is the AI coach for Club Contest. It checks your own team step by step and tells you what to improve.",
+  "scenes": [
+   {
+    "t": "Step by step",
+    "shot": 1,
+    "say": "Step one: enter your six starters, the libero and the bench. Then use Next to go through subs, attack, players, memories, potentials, coaches and bonds. At the end, the analysis shows what helps most.",
+    "zoom": [
+     [
+      "Step one",
+      0.22,
+      0.72,
+      2.4
+     ],
+     [
+      "use Next",
+      0.9,
+      0.95,
+      2.6
+     ],
+     [
+      "the analysis",
+      0.93,
+      0.72,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "Step one",
+      "Step 1",
+      "starters · libero · bench",
+      ""
+     ],
+     [
+      "use Next",
+      "Steps 2–8",
+      "subs · memories · potentials …",
+      "b"
+     ],
+     [
+      "the analysis",
+      "Analysis",
+      "what helps most",
+      "g"
+     ]
+    ]
+   },
+   {
+    "t": "Good to know",
+    "shot": 1,
+    "say": "Only step one is needed, but the more you enter, the more precise the advice. Best teams shows finished top teams, the coach works with exactly your team.",
+    "zoom": [],
+    "chips": [
+     [
+      "Only step one",
+      "Minimum",
+      "just the team",
+      "k"
+     ],
+     [
+      "more precise",
+      "More input",
+      "better advice",
+      "p"
+     ],
+     [
+      "exactly your team",
+      "Coach",
+      "your exact team",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open the AI coach for Peak. See you on the court!",
+  "next": [
+   "the AI coach for Peak",
+   "Next",
+   "AI Coach (Peak)"
+  ]
+ },
+ "peak/ai-coach": {
+  "intro": "This is the AI coach for Peak Challenge. It checks your Peak team for attack or defense and tells you what to change.",
+  "scenes": [
+   {
+    "t": "Pick the goal",
+    "shot": 1,
+    "say": "Step one: choose Attack, where you challenge others and may sub up to four times, or Defense, your saved team that others play against, with no sub plan. Then pick whom to test against and the server.",
+    "zoom": [
+     [
+      "choose Attack",
+      0.38,
+      0.77,
+      2.2
+     ],
+     [
+      "or Defense",
+      0.76,
+      0.77,
+      2.2
+     ],
+     [
+      "whom to test against",
+      0.3,
+      0.9,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "choose Attack",
+      "Attack",
+      "up to 4 subs",
+      ""
+     ],
+     [
+      "or Defense",
+      "Defense",
+      "saved team · no sub plan",
+      "b"
+     ],
+     [
+      "whom to test against",
+      "Test against",
+      "opponents · server",
+      "k"
+     ]
+    ]
+   },
+   {
+    "t": "Steps",
+    "shot": 1,
+    "say": "Use Next to enter team, subs, players, memories, potentials and coaches. At the end, the analysis shows the most important improvements.",
+    "zoom": [
+     [
+      "Use Next",
+      0.9,
+      0.95,
+      2.6
+     ],
+     [
+      "the analysis",
+      0.93,
+      0.57,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "Use Next",
+      "Steps 2–7",
+      "team · subs · memories …",
+      ""
+     ],
+     [
+      "the analysis",
+      "Analysis",
+      "most important changes",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Improve Peak team. See you on the court!",
+  "next": [
+   "Improve Peak team",
+   "Next",
+   "Improve Peak team"
+  ]
+ },
+ "cc/save": {
+  "intro": "This is Save and load. Here you back up your teams and account, move them to another device, and connect the HFH bot for your PC.",
+  "scenes": [
+   {
+    "t": "How it works",
+    "shot": 1,
+    "say": "The page walks you through five steps: set up the HFH bot once, bring your account to this page, improve your team, transfer potentials and memories into the game, and set the rest by hand. Import account loads a saved file.",
+    "zoom": [
+     [
+      "five steps",
+      0.3,
+      0.62,
+      1.7
+     ],
+     [
+      "Import account",
+      0.3,
+      0.85,
+      2.2
+     ]
+    ],
+    "chips": [
+     [
+      "five steps",
+      "Steps",
+      "bot · account · improve · transfer",
+      ""
+     ],
+     [
+      "Import account",
+      "Import",
+      "load a saved file",
+      "b"
+     ]
+    ],
+    "stamp": [
+     "Import account",
+     "Pick My account first"
+    ]
+   },
+   {
+    "t": "Important",
+    "shot": 1,
+    "say": "My account must be selected at the top of the simulator, not Test lab or Best teams. Only there do the inventory, the AI coach and the potential calculator use your loaded data.",
+    "zoom": [
+     [
+      "My account must be selected",
+      0.55,
+      0.97,
+      1.8
+     ]
+    ],
+    "chips": [
+     [
+      "My account must be selected",
+      "Note",
+      "select My account",
+      "r"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open My account in the CC simulator. See you on the court!",
+  "next": [
+   "My account in the CC simulator",
+   "Next",
+   "My account (CC)"
+  ]
+ },
+ "wiki/bonds": {
+  "intro": "This is Bonds. Deployment bonds trigger when all their members are in your team. Collection bonds raise stats as soon as you own the players.",
+  "scenes": [
+   {
+    "t": "Browse",
+    "shot": 1,
+    "say": "Switch between Deployment bonds and Collection bonds, or search a name. Each bond shows its name and the faces of the players it needs. Tap a bond for its effect.",
+    "zoom": [
+     [
+      "Deployment bonds and Collection",
+      0.33,
+      0.34,
+      2.4
+     ],
+     [
+      "search a name",
+      0.73,
+      0.34,
+      2.4
+     ],
+     [
+      "faces of the players",
+      0.4,
+      0.5,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "Deployment bonds and Collection",
+      "Two kinds",
+      "deployment · collection",
+      ""
+     ],
+     [
+      "search a name",
+      "Search",
+      "by name",
+      "b"
+     ],
+     [
+      "Tap a bond",
+      "Tap",
+      "its effect",
+      "g"
+     ]
+    ],
+    "stamp": [
+     "Tap a bond",
+     "Deployment: all on court"
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Schools for the school bonus. See you on the court!",
+  "next": [
+   "Schools",
+   "Next",
+   "Schools"
+  ]
+ },
+ "wiki/coaches": {
+  "intro": "This is Coaches: every coach in the game and what he does for your team.",
+  "scenes": [
+   {
+    "t": "Browse",
+    "shot": 1,
+    "say": "Each card shows the coach and his school. Tap a coach to see his skills and numbers from the game files. Which coach is best depends on your lineup, so test it in the CC or Peak simulator.",
+    "zoom": [
+     [
+      "Each card",
+      0.4,
+      0.45,
+      1.6
+     ],
+     [
+      "Tap a coach",
+      0.12,
+      0.45,
+      2.2
+     ]
+    ],
+    "chips": [
+     [
+      "Each card",
+      "Coach",
+      "name + school",
+      ""
+     ],
+     [
+      "Tap a coach",
+      "Tap",
+      "skills + numbers",
+      "b"
+     ],
+     [
+      "CC or Peak simulator",
+      "Best one?",
+      "test in CC · Peak",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Schools. See you on the court!",
+  "next": [
+   "Schools",
+   "Next",
+   "Schools"
+  ]
+ },
+ "wiki/schools": {
+  "intro": "This is Schools: every school in the game with its school bonus, coach and players.",
+  "scenes": [
+   {
+    "t": "Read a school",
+    "shot": 1,
+    "say": "Each card shows the school, how many players it has and its coach, then the faces of all players. Below is the school bonus: when you deploy four or more players of that school, the whole team gets a stat boost, for example ten percent Power and Quick Attack for Karasuno.",
+    "zoom": [
+     [
+      "how many players",
+      0.32,
+      0.32,
+      2.4
+     ],
+     [
+      "faces of all players",
+      0.32,
+      0.37,
+      2.2
+     ],
+     [
+      "school bonus",
+      0.32,
+      0.44,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "how many players",
+      "School",
+      "players · coach",
+      ""
+     ],
+     [
+      "faces of all players",
+      "Players",
+      "tap a face",
+      "b"
+     ],
+     [
+      "four or more players",
+      "School bonus",
+      "4+ players deployed",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Bonds. See you on the court!",
+  "next": [
+   "Bonds",
+   "Next",
+   "Bonds"
+  ]
+ },
+ "wiki/videos": {
+  "intro": "This is Videos: all Hub explainer videos about cards, events, gacha and getting started. Club Contest and Peak have their own video pages.",
+  "scenes": [
+   {
+    "t": "Watch",
+    "shot": 1,
+    "say": "Every video has a voice switch, female or male, and a Share link that plays right inside Discord. Start with the welcome tour if you are new to the Hub.",
+    "zoom": [
+     [
+      "voice switch",
+      0.28,
+      0.47,
+      2.3
+     ],
+     [
+      "Share link",
+      0.4,
+      0.47,
+      2.4
+     ],
+     [
+      "welcome tour",
+      0.55,
+      0.8,
+      1.5
+     ]
+    ],
+    "chips": [
+     [
+      "voice switch",
+      "Voice",
+      "female · male",
+      ""
+     ],
+     [
+      "Share link",
+      "Share",
+      "plays in Discord",
+      "b"
+     ],
+     [
+      "welcome tour",
+      "New here?",
+      "welcome tour",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open CC videos and Peak videos. See you on the court!",
+  "next": [
+   "CC videos and Peak videos",
+   "Next",
+   "CC videos · Peak videos"
+  ]
+ },
+ "wiki/release-plan": {
+  "intro": "This is the Release plan: when each player comes out on Global and in Japan, from the game files of both versions.",
+  "scenes": [
+   {
+    "t": "Read the plan",
+    "shot": 1,
+    "say": "Pick Comparison, Global or Japan, and tick Upcoming only to see just the next cards. The Japan date is on the left, the Global date next to it, and the gap in days. A wavy sign means estimate: Global has no fixed date yet, so we use the usual gap of about one hundred eighty days.",
+    "zoom": [
+     [
+      "Comparison, Global or Japan",
+      0.28,
+      0.71,
+      2.4
+     ],
+     [
+      "Upcoming only",
+      0.45,
+      0.71,
+      2.6
+     ],
+     [
+      "The Japan date",
+      0.65,
+      0.85,
+      2.0
+     ],
+     [
+      "A wavy sign",
+      0.78,
+      0.85,
+      2.2
+     ]
+    ],
+    "chips": [
+     [
+      "Comparison, Global or Japan",
+      "View",
+      "comparison · Global · Japan",
+      "k"
+     ],
+     [
+      "Upcoming only",
+      "Upcoming",
+      "only next cards",
+      ""
+     ],
+     [
+      "The Japan date",
+      "Dates",
+      "Japan · Global · gap",
+      "b"
+     ],
+     [
+      "A wavy sign",
+      "≈ estimate",
+      "usual gap ~180 days",
+      "p"
+     ]
+    ]
+   },
+   {
+    "t": "Plan ahead",
+    "shot": 1,
+    "say": "Tap a name to open the player page. Want to know if saving is worth it? The pull planner in the Diamond calculator shows whether your diamonds last until then.",
+    "zoom": [
+     [
+      "Tap a name",
+      0.3,
+      0.85,
+      2.2
+     ]
+    ],
+    "chips": [
+     [
+      "Tap a name",
+      "Tap",
+      "player page",
+      ""
+     ],
+     [
+      "Diamond calculator",
+      "Save?",
+      "Diamond calculator",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open JP preview to see how strong those cards are. See you on the court!",
+  "next": [
+   "JP preview",
+   "Next",
+   "JP preview"
+  ]
+ },
+ "me/jp-preview": {
+  "intro": "This is JP preview: every card that so far only exists in Japan, how strong it is, who plays next to it, and when it comes to Global.",
+  "scenes": [
+   {
+    "t": "Read a card",
+    "shot": 1,
+    "say": "Sort by date or by strength. Each card shows its Japan date and the Global date: Planned if it is in the files, Estimated if not. The green number is what the card adds in its own best team in JP Club Contest.",
+    "zoom": [
+     [
+      "Sort by date",
+      0.27,
+      0.33,
+      2.4
+     ],
+     [
+      "Global date",
+      0.33,
+      0.46,
+      2.4
+     ],
+     [
+      "The green number",
+      0.82,
+      0.43,
+      1.7
+     ]
+    ],
+    "chips": [
+     [
+      "Sort by date",
+      "Sort",
+      "date · strength",
+      "k"
+     ],
+     [
+      "Planned",
+      "Planned",
+      "date in the files",
+      "g"
+     ],
+     [
+      "Estimated",
+      "Estimated",
+      "usual gap",
+      ""
+     ],
+     [
+      "The green number",
+      "Strength",
+      "own best team, JP CC",
+      "b"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open the Release plan. See you on the court!",
+  "next": [
+   "Release plan",
+   "Next",
+   "Release plan"
+  ]
+ },
+ "wiki/codes": {
+  "intro": "This is Codes: gift codes for the Global version. Each code works once per account.",
+  "scenes": [
+   {
+    "t": "Redeem",
+    "shot": 1,
+    "say": "Tap Copy next to a code, then redeem it in the game: tap the gear in the top left, the yellow Gift Code button at the bottom, paste the code and confirm. The reward lands in your mailbox. Tick Redeemed, and Hide redeemed keeps your list short.",
+    "zoom": [
+     [
+      "Tap Copy",
+      0.58,
+      0.46,
+      2.4
+     ],
+     [
+      "tap the gear",
+      0.85,
+      0.55,
+      2.0
+     ],
+     [
+      "Tick Redeemed",
+      0.65,
+      0.46,
+      2.4
+     ],
+     [
+      "Hide redeemed",
+      0.24,
+      0.33,
+      2.6
+     ]
+    ],
+    "chips": [
+     [
+      "Tap Copy",
+      "Copy",
+      "the code",
+      ""
+     ],
+     [
+      "tap the gear",
+      "In game",
+      "⚙ → Gift Code → paste",
+      "b"
+     ],
+     [
+      "mailbox",
+      "Reward",
+      "in your mailbox",
+      "g"
+     ],
+     [
+      "Hide redeemed",
+      "Tidy",
+      "tick · hide redeemed",
+      "k"
+     ]
+    ]
+   },
+   {
+    "t": "Older codes",
+    "shot": 1,
+    "say": "Older codes are listed below. Codes are case sensitive, and you only find out whether one still works when you redeem it, so just try them.",
+    "zoom": [
+     [
+      "Older codes",
+      0.45,
+      0.83,
+      1.9
+     ]
+    ],
+    "chips": [
+     [
+      "Older codes",
+      "Older",
+      "just try them",
+      "p"
+     ],
+     [
+      "case sensitive",
+      "Tip",
+      "case sensitive",
+      "r"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Events. See you on the court!",
+  "next": [
+   "Events",
+   "Next",
+   "Events & videos"
+  ]
+ },
+ "wiki/club-contest": {
+  "intro": "This is Club Contest. In Club Contest your club faces a different school every week, and here you see who is up this week and next week.",
+  "scenes": [
+   {
+    "t": "This week",
+    "shot": 1,
+    "say": "At the top you see this week's opponent and next week's, each with its lineup on stage ten. Below is the order of all eight schools with dates. The order never changes: after Inarizaki it starts again with Karasuno.",
+    "zoom": [
+     [
+      "this week's opponent",
+      0.38,
+      0.7,
+      1.9
+     ],
+     [
+      "next week's",
+      0.8,
+      0.7,
+      1.9
+     ],
+     [
+      "order of all eight",
+      0.3,
+      0.96,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "this week's opponent",
+      "This week",
+      "opponent + lineup",
+      ""
+     ],
+     [
+      "next week's",
+      "Next week",
+      "plan ahead",
+      "b"
+     ],
+     [
+      "order of all eight",
+      "Order",
+      "8 schools, fixed",
+      "k"
+     ]
+    ]
+   },
+   {
+    "t": "The right team",
+    "shot": 1,
+    "say": "The right team for each opponent is in the CC simulator under Best teams, and the CC videos explain each one.",
+    "zoom": [],
+    "chips": [
+     [
+      "Best teams",
+      "Best teams",
+      "CC simulator",
+      "g"
+     ],
+     [
+      "CC videos",
+      "Videos",
+      "one per boss",
+      "p"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open the CC simulator. See you on the court!",
+  "next": [
+   "CC simulator",
+   "Next",
+   "CC simulator"
+  ]
+ },
+ "cc/potential-calculator": {
+  "intro": "This is the Potential calculator. It works out which of your legendary potentials give your Club Contest team the most.",
+  "scenes": [
+   {
+    "t": "Set it up",
+    "shot": 1,
+    "say": "First enter your legendary pieces in the AI coach under Potentials. Then choose a mode: each player on his own, the whole team with no piece twice, or teams by rating, and whether to aim for the score or for the rating.",
+    "zoom": [
+     [
+      "AI coach",
+      0.57,
+      0.34,
+      2.2
+     ],
+     [
+      "choose a mode",
+      0.4,
+      0.43,
+      2.2
+     ],
+     [
+      "for the score",
+      0.27,
+      0.47,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "AI coach",
+      "First",
+      "pieces in the AI coach",
+      "b"
+     ],
+     [
+      "choose a mode",
+      "Mode",
+      "each · whole team · by rating",
+      ""
+     ],
+     [
+      "for the score",
+      "Goal",
+      "score · rating",
+      "k"
+     ]
+    ]
+   },
+   {
+    "t": "Calculate",
+    "shot": 1,
+    "say": "Add players by name, or take the current team, then press Calculate. Lock players keeps a piece where it is.",
+    "zoom": [
+     [
+      "Add players by name",
+      0.57,
+      0.68,
+      2.0
+     ],
+     [
+      "press Calculate",
+      0.25,
+      0.74,
+      2.4
+     ],
+     [
+      "Lock players",
+      0.25,
+      0.62,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "Add players by name",
+      "Players",
+      "name or current team",
+      ""
+     ],
+     [
+      "press Calculate",
+      "Calculate",
+      "best pieces",
+      "g"
+     ],
+     [
+      "Lock players",
+      "Lock",
+      "keep a piece",
+      "k"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open the Potential guide. See you on the court!",
+  "next": [
+   "Potential guide",
+   "Next",
+   "Potential guide"
+  ]
+ },
+ "cc/potential-guide": {
+  "intro": "This is the Potential guide: the recommended Club Contest potentials for every player.",
+  "scenes": [
+   {
+    "t": "Find a player",
+    "shot": 1,
+    "say": "Search a name, or filter by position and role, like power attacker or receiver. Saved only shows the players you saved. Tap a card for its recommended sets, main stats and substats.",
+    "zoom": [
+     [
+      "Search a name",
+      0.57,
+      0.32,
+      2.0
+     ],
+     [
+      "filter by position",
+      0.42,
+      0.38,
+      2.2
+     ],
+     [
+      "role",
+      0.42,
+      0.42,
+      2.2
+     ],
+     [
+      "Tap a card",
+      0.25,
+      0.58,
+      2.2
+     ]
+    ],
+    "chips": [
+     [
+      "Search a name",
+      "Search",
+      "by name",
+      ""
+     ],
+     [
+      "filter by position",
+      "Filter",
+      "position · role",
+      "b"
+     ],
+     [
+      "Saved only",
+      "Saved",
+      "your saved players",
+      "k"
+     ],
+     [
+      "Tap a card",
+      "Build",
+      "sets · main · substats",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Perfect potentials for the exact numbers. See you on the court!",
+  "next": [
+   "Perfect potentials",
+   "Next",
+   "Perfect potentials"
+  ]
+ },
+ "peak/potentials": {
+  "intro": "This is Peak potentials: for every Global character, the best potential build in Peak matches.",
+  "scenes": [
+   {
+    "t": "Read it",
+    "shot": 1,
+    "say": "Each row shows the four set and the two set, the main stats on slots two, four and six, and the order of the substats. The green number is how many points per set the potentials add. Potentials matter most for attackers: power attackers gain the most.",
+    "zoom": [
+     [
+      "four set",
+      0.45,
+      0.8,
+      2.2
+     ],
+     [
+      "The green number",
+      0.93,
+      0.79,
+      2.6
+     ],
+     [
+      "matter most for attackers",
+      0.45,
+      0.43,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "four set",
+      "Sets",
+      "4-set + 2-set",
+      ""
+     ],
+     [
+      "slots two, four and six",
+      "Main stats",
+      "II · IV · VI",
+      "b"
+     ],
+     [
+      "The green number",
+      "Points",
+      "per set from potentials",
+      "g"
+     ],
+     [
+      "matter most for attackers",
+      "Attackers",
+      "gain the most",
+      "p"
+     ]
+    ]
+   },
+   {
+    "t": "Find a card",
+    "shot": 1,
+    "say": "Search a name, filter by position, rarity and role, and tap a character for the details.",
+    "zoom": [
+     [
+      "Search a name",
+      0.34,
+      0.55,
+      2.4
+     ],
+     [
+      "filter by position",
+      0.35,
+      0.66,
+      2.2
+     ]
+    ],
+    "chips": [
+     [
+      "Search a name",
+      "Search",
+      "by name",
+      ""
+     ],
+     [
+      "filter by position",
+      "Filter",
+      "position · rarity · role",
+      "b"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open the Peak simulator to test them. See you on the court!",
+  "next": [
+   "Peak simulator",
+   "Next",
+   "Peak simulator"
+  ]
+ },
+ "wiki/exercising-questions": {
+  "intro": "This is Exercising questions: every question from Exercising, with what each answer gives.",
+  "scenes": [
+   {
+    "t": "Look it up",
+    "shot": 1,
+    "say": "Type the question or a keyword into the search. Filter by course, like Sprint Training or Marathon, and choose what you mainly want: diamonds, gold or items. The best answer for that is marked Pick. Click an answer to set it as your own pick for the bot.",
+    "zoom": [
+     [
+      "into the search",
+      0.57,
+      0.5,
+      2.0
+     ],
+     [
+      "Filter by course",
+      0.45,
+      0.6,
+      2.2
+     ],
+     [
+      "what you mainly want",
+      0.38,
+      0.66,
+      2.4
+     ],
+     [
+      "marked Pick",
+      0.88,
+      0.87,
+      2.2
+     ]
+    ],
+    "chips": [
+     [
+      "into the search",
+      "Search",
+      "question or answer",
+      ""
+     ],
+     [
+      "Filter by course",
+      "Course",
+      "Sprint · Jogging · Run · Marathon",
+      "k"
+     ],
+     [
+      "what you mainly want",
+      "I want",
+      "diamonds · gold · items",
+      "b"
+     ],
+     [
+      "marked Pick",
+      "Pick",
+      "best answer",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open the Exercising bot. See you on the court!",
+  "next": [
+   "the Exercising bot",
+   "Next",
+   "Exercising: bot"
+  ]
+ },
+ "wiki/exercising-bot": {
+  "intro": "This is the Exercising bot: a program for your PC that plays Exercising for you in LD Player, or only answers the questions.",
+  "scenes": [
+   {
+    "t": "Set it up",
+    "shot": 1,
+    "say": "First choose what the bot should take: diamonds, gold or items. Copy the code, then download the bot. Install Python once, turn on ADB debugging in LD Player, and unzip the download.",
+    "zoom": [
+     [
+      "what the bot should take",
+      0.4,
+      0.3,
+      1.9
+     ],
+     [
+      "Copy the code",
+      0.4,
+      0.7,
+      2.2
+     ],
+     [
+      "download the bot",
+      0.8,
+      0.4,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "what the bot should take",
+      "1 · Take",
+      "diamonds · gold · items",
+      ""
+     ],
+     [
+      "Copy the code",
+      "2 · Code",
+      "copy, paste at start",
+      "b"
+     ],
+     [
+      "download the bot",
+      "3 · Download",
+      "zip · Python · ADB",
+      "k"
+     ]
+    ]
+   },
+   {
+    "t": "Start it",
+    "shot": 1,
+    "say": "For a whole run, start the player file: it moves, picks forks, items and answers. For questions only, start the question bot and let the game's auto exercising do the moving. Use test mode the first time.",
+    "zoom": [
+     [
+      "whole run",
+      0.8,
+      0.8,
+      2.0
+     ],
+     [
+      "test mode",
+      0.8,
+      0.96,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "whole run",
+      "Whole run",
+      "plays everything",
+      ""
+     ],
+     [
+      "questions only",
+      "Questions",
+      "only answers",
+      "p"
+     ],
+     [
+      "test mode",
+      "First time",
+      "test mode",
+      "r"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Exercising questions. See you on the court!",
+  "next": [
+   "Exercising questions",
+   "Next",
+   "Exercising: questions"
+  ]
+ },
+ "wiki/exercising-cards": {
+  "intro": "This is Exercising maps: the map of every Exercising course, tile by tile.",
+  "scenes": [
+   {
+    "t": "Read a map",
+    "shot": 1,
+    "say": "Pick a course: Sprint Training, Jogging, Distance Run or Marathon. The map shows every tile from above; in the game it is rotated. Colours mark the kind of tile, so you can plan your route.",
+    "zoom": [
+     [
+      "Pick a course",
+      0.32,
+      0.26,
+      2.4
+     ],
+     [
+      "every tile",
+      0.6,
+      0.7,
+      1.5
+     ]
+    ],
+    "chips": [
+     [
+      "Pick a course",
+      "Course",
+      "4 courses",
+      ""
+     ],
+     [
+      "every tile",
+      "Map",
+      "top view",
+      "b"
+     ],
+     [
+      "Colours",
+      "Colours",
+      "kind of tile",
+      "k"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Exercising questions. See you on the court!",
+  "next": [
+   "Exercising questions",
+   "Next",
+   "Exercising: questions"
+  ]
+ },
+ "wiki/formula": {
+  "intro": "This is Formula: how the game computes the value of every action, serve, receive, set, attack, block and save, rebuilt in the CC simulator and checked against server captures.",
+  "scenes": [
+   {
+    "t": "The formula",
+    "shot": 1,
+    "say": "Value equals base stat times skill percent, plus extra power, times crit, times one plus technique, times two times counter and specialty. Each colour stands for one part, and the cards below explain each one, like base stat and crit chance.",
+    "zoom": [
+     [
+      "Value equals",
+      0.55,
+      0.64,
+      1.8
+     ],
+     [
+      "base stat",
+      0.32,
+      0.9,
+      2.0
+     ],
+     [
+      "crit chance",
+      0.85,
+      0.9,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "Value equals",
+      "Formula",
+      "value of every action",
+      ""
+     ],
+     [
+      "Each colour",
+      "Colours",
+      "one part each",
+      "p"
+     ],
+     [
+      "base stat",
+      "Cards",
+      "each part explained",
+      "b"
+     ]
+    ]
+   },
+   {
+    "t": "Colours in skill texts",
+    "shot": 1,
+    "say": "Tick Show colours in the skill texts, and the same colours appear in the skill texts of players, memories, coaches and bonds, so you see at a glance where a skill works in the calculation.",
+    "zoom": [
+     [
+      "Show colours",
+      0.3,
+      0.41,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "Show colours",
+      "Switch",
+      "colours in skill texts",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Data sources. See you on the court!",
+  "next": [
+   "Data sources",
+   "Next",
+   "Data sources"
+  ]
+ },
+ "wiki/sources": {
+  "intro": "This is Data sources: for every skill, resonance, bond and memory it shows what the CC simulator, and with it the wiki, tier list and Peak, are based on.",
+  "scenes": [
+   {
+    "t": "Read the legend",
+    "shot": 1,
+    "say": "The strongest source comes first. Capture means seen in recorded real matches. Confirmed in game, game table, and skill text follow. Anything not certain is marked unconfirmed.",
+    "zoom": [
+     [
+      "The strongest source",
+      0.5,
+      0.4,
+      1.7
+     ],
+     [
+      "Capture means",
+      0.2,
+      0.43,
+      2.6
+     ],
+     [
+      "unconfirmed",
+      0.25,
+      0.62,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "Capture means",
+      "Capture",
+      "real match recordings",
+      "g"
+     ],
+     [
+      "game table",
+      "Game table",
+      "matches the tables",
+      "b"
+     ],
+     [
+      "skill text",
+      "Skill text",
+      "built from the text",
+      "k"
+     ],
+     [
+      "unconfirmed",
+      "Unconfirmed",
+      "not certain yet",
+      "r"
+     ]
+    ]
+   },
+   {
+    "t": "Find a player",
+    "shot": 1,
+    "say": "Search a player, or filter by source. Each row shows the source of every skill.",
+    "zoom": [
+     [
+      "Search a player",
+      0.5,
+      0.73,
+      2.0
+     ],
+     [
+      "filter by source",
+      0.55,
+      0.79,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "Search a player",
+      "Search",
+      "by player",
+      ""
+     ],
+     [
+      "filter by source",
+      "Filter",
+      "by source",
+      "b"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Sim versus real game. See you on the court!",
+  "next": [
+   "Sim versus real game",
+   "Next",
+   "Sim vs. real game"
+  ]
+ },
+ "wiki/substitutions": {
+  "intro": "This is Substitutions: which skill, resonance, bond and memory effects keep working after a player leaves the court, and which stop.",
+  "scenes": [
+   {
+    "t": "Short answer",
+    "shot": 1,
+    "say": "Buffs he already gave stay until they run out. Anything worded while he is on the court stops at once. Bonds are checked again from the next rally, and a memory works only while its wearer is on the court. Every line says where it comes from, like capture or game table.",
+    "zoom": [
+     [
+      "Buffs he already gave",
+      0.55,
+      0.4,
+      1.9
+     ],
+     [
+      "while he is on the court",
+      0.55,
+      0.48,
+      1.9
+     ],
+     [
+      "Bonds are checked again",
+      0.55,
+      0.62,
+      1.9
+     ],
+     [
+      "where it comes from",
+      0.55,
+      0.43,
+      2.4
+     ]
+    ],
+    "chips": [
+     [
+      "Buffs he already gave",
+      "Buffs",
+      "stay until they run out",
+      "g"
+     ],
+     [
+      "while he is on the court",
+      "On court",
+      "stops at once",
+      "r"
+     ],
+     [
+      "Bonds are checked again",
+      "Bonds",
+      "next rally",
+      "b"
+     ],
+     [
+      "where it comes from",
+      "Source",
+      "capture · table · test",
+      "k"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Data sources. See you on the court!",
+  "next": [
+   "Data sources",
+   "Next",
+   "Data sources"
+  ]
+ },
+ "wiki/sim-accuracy": {
+  "intro": "This is Sim versus real game. The CC simulator is a calculation, not a guarantee, so we recorded real Club Contest matches on Garena and ran the same teams through the simulator.",
+  "scenes": [
+   {
+    "t": "The result",
+    "shot": 1,
+    "say": "Every simulator number is an estimate: a single real match can land about fifteen percent higher or lower. In short: across all compared matches the simulator was about two percent below the real points, with a typical gap of a few percent per match. Below, you see every match one by one.",
+    "zoom": [
+     [
+      "an estimate",
+      0.55,
+      0.42,
+      1.8
+     ],
+     [
+      "In short",
+      0.55,
+      0.67,
+      1.6
+     ],
+     [
+      "every match one by one",
+      0.55,
+      0.93,
+      1.8
+     ]
+    ],
+    "chips": [
+     [
+      "an estimate",
+      "Estimate",
+      "± about 15 % per match",
+      "r"
+     ],
+     [
+      "In short",
+      "Total",
+      "≈ 2 % below real points",
+      "g"
+     ],
+     [
+      "every match one by one",
+      "Match by match",
+      "real vs sim",
+      "b"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open the CC simulator rules. See you on the court!",
+  "next": [
+   "CC simulator rules",
+   "Next",
+   "CC simulator rules"
+  ]
+ },
+ "cc/rules": {
+  "intro": "This is CC simulator rules: the assumptions and settings the CC simulator works with.",
+  "scenes": [
+   {
+    "t": "Read the rules",
+    "shot": 1,
+    "say": "Choose Global or JP at the top. Each rule has a slider with its value, like how often the block gets the ball, or how often a block scores a direct point. The question mark next to a rule explains where the value comes from.",
+    "zoom": [
+     [
+      "Choose Global or JP",
+      0.92,
+      0.16,
+      2.6
+     ],
+     [
+      "slider",
+      0.55,
+      0.4,
+      1.8
+     ],
+     [
+      "direct point",
+      0.55,
+      0.58,
+      1.8
+     ]
+    ],
+    "chips": [
+     [
+      "Choose Global or JP",
+      "Server",
+      "Global · JP",
+      "k"
+     ],
+     [
+      "slider",
+      "Rules",
+      "value per rule",
+      ""
+     ],
+     [
+      "question mark",
+      "?",
+      "where it comes from",
+      "b"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open Sim versus real game. See you on the court!",
+  "next": [
+   "Sim versus real game",
+   "Next",
+   "Sim vs. real game"
+  ]
+ },
+ "peak/rules": {
+  "intro": "This is Peak rules: how Peak Challenge works, from the game files.",
+  "scenes": [
+   {
+    "t": "The rules",
+    "shot": 1,
+    "say": "Every season starts with one thousand points. Wins earn points: the more points the opponent has, the more you earn, and a loss as challenger costs nothing. As defender you only lose points when your defense loses. Quick Win: when your team rating is fifteen percent above the opponent's, you win with one tap.",
+    "zoom": [
+     [
+      "one thousand points",
+      0.5,
+      0.28,
+      2.0
+     ],
+     [
+      "As defender",
+      0.5,
+      0.35,
+      2.0
+     ],
+     [
+      "Quick Win",
+      0.5,
+      0.43,
+      2.2
+     ]
+    ],
+    "chips": [
+     [
+      "one thousand points",
+      "Season",
+      "start: 1,000 points",
+      ""
+     ],
+     [
+      "loss as challenger",
+      "Attack",
+      "a loss costs nothing",
+      "g"
+     ],
+     [
+      "As defender",
+      "Defense",
+      "lose only if defense loses",
+      "b"
+     ],
+     [
+      "Quick Win",
+      "Quick Win",
+      "+15 % rating = one tap",
+      "p"
+     ]
+    ]
+   },
+   {
+    "t": "Points calculator",
+    "shot": 1,
+    "say": "Enter your points and the opponent's, and the points calculator shows what a win gives.",
+    "zoom": [
+     [
+      "points calculator",
+      0.3,
+      0.8,
+      2.0
+     ],
+     [
+      "what a win gives",
+      0.4,
+      0.88,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "points calculator",
+      "Calculator",
+      "your vs opponent points",
+      ""
+     ],
+     [
+      "what a win gives",
+      "A win gives",
+      "points per win",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open the Peak simulator. See you on the court!",
+  "next": [
+   "Peak simulator",
+   "Next",
+   "Peak simulator"
+  ]
+ },
+ "peak/hfh-bot": {
+  "intro": "This is the HFH bot: a program for Windows and LD Player. It equips the potentials and memories your players have here, and reads your account. It never taps Buy, Max, Enhance or Dismantle.",
+  "scenes": [
+   {
+    "t": "How to use it",
+    "shot": 1,
+    "say": "Download the bot and unzip it. In LD Player, turn on ADB debugging and keep a sixteen by nine resolution. Start it, type t to test the connection, then k to read your account. Load the scan file in Inventory, and the AI coach and Improve play with your real players.",
+    "zoom": [
+     [
+      "Download the bot",
+      0.25,
+      0.36,
+      2.4
+     ],
+     [
+      "ADB debugging",
+      0.38,
+      0.62,
+      2.0
+     ],
+     [
+      "read your account",
+      0.38,
+      0.88,
+      2.0
+     ]
+    ],
+    "chips": [
+     [
+      "Download the bot",
+      "Download",
+      "unzip",
+      ""
+     ],
+     [
+      "ADB debugging",
+      "LDPlayer",
+      "ADB · 16:9",
+      "k"
+     ],
+     [
+      "type t",
+      "Test",
+      "t = connection",
+      "b"
+     ],
+     [
+      "Load the scan file",
+      "Use",
+      "Inventory → scan file",
+      "g"
+     ]
+    ]
+   },
+   {
+    "t": "What it equips",
+    "shot": 1,
+    "say": "The bot only equips real pieces from your inventory. For the meta teams, it equips only the memories when you have no matching pieces.",
+    "zoom": [
+     [
+      "only equips real pieces",
+      0.78,
+      0.65,
+      1.8
+     ]
+    ],
+    "chips": [
+     [
+      "only equips real pieces",
+      "Real pieces",
+      "from your inventory",
+      ""
+     ],
+     [
+      "only the memories",
+      "Else",
+      "memories only",
+      "p"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open the Peak AI coach. See you on the court!",
+  "next": [
+   "the Peak AI coach",
+   "Next",
+   "AI Coach (Peak)"
+  ]
+ },
+ "cc/new": {
+  "intro": "This is What's new for the CC simulator: every change, newest first, with version and date.",
+  "scenes": [
+   {
+    "t": "Read it",
+    "shot": 1,
+    "say": "Each entry shows the version, the date and what changed, for example a skill that now works like in real Garena matches, and how much the scores moved. Switch Global or JP at the top.",
+    "zoom": [
+     [
+      "the version",
+      0.3,
+      0.34,
+      2.4
+     ],
+     [
+      "what changed",
+      0.55,
+      0.45,
+      1.7
+     ],
+     [
+      "Global or JP",
+      0.92,
+      0.16,
+      2.6
+     ]
+    ],
+    "chips": [
+     [
+      "the version",
+      "Version",
+      "newest first",
+      ""
+     ],
+     [
+      "what changed",
+      "Change",
+      "what and why",
+      "b"
+     ],
+     [
+      "how much the scores moved",
+      "Effect",
+      "score change in %",
+      "g"
+     ]
+    ]
+   }
+  ],
+  "outro": "Share this page with the link below. Next, open the Meta report for the weekly summary. See you on the court!",
+  "next": [
+   "Meta report",
+   "Next",
+   "Meta report"
+  ]
+ }
+}

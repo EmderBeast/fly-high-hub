@@ -1,0 +1,151 @@
+{
+ "id": "tab-wiki-sim-accuracy-2026-12-16",
+ "title": "Sim vs. real game: how it works",
+ "tab": "wiki/sim-accuracy",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Sim versus real game. The CC simulator is a calculation, not a guarantee, so we recorded real Club Contest matches on Garena and ran the same teams through the simulator.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Sim vs. real game"
+     ],
+     "size": 84,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "For pros · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_sim-accuracy.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Every simulator number is an estimate: a single real match can land about fifteen percent higher or lower. In short: across all compared matches the simulator was about two percent below the real points, with a typical gap of a few percent per match. Below, you see every match one by one.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · The result"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_sim-accuracy.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "an estimate",
+       "x": 0.55,
+       "y": 0.42,
+       "s": 1.8
+      },
+      {
+       "cue": "In short",
+       "x": 0.55,
+       "y": 0.67,
+       "s": 1.6
+      },
+      {
+       "cue": "every match one by one",
+       "x": 0.55,
+       "y": 0.93,
+       "s": 1.8
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Estimate",
+     "text": "± about 15 % per match",
+     "color": "r",
+     "cue": "an estimate"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Total",
+     "text": "≈ 2 % below real points",
+     "color": "g",
+     "cue": "In short"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Match by match",
+     "text": "real vs sim",
+     "color": "b",
+     "cue": "every match one by one"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open the CC simulator rules. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/sim-accuracy",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "CC simulator rules",
+     "color": "g",
+     "cue": "CC simulator rules"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,151 @@
+{
+ "id": "tab-wiki-schools-2026-12-16",
+ "title": "Schools: how it works",
+ "tab": "wiki/schools",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Schools: every school in the game with its school bonus, coach and players.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Schools"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Cards · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_schools.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Each card shows the school, how many players it has and its coach, then the faces of all players. Below is the school bonus: when you deploy four or more players of that school, the whole team gets a stat boost, for example ten percent Power and Quick Attack for Karasuno.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Read a school"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_schools.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "how many players",
+       "x": 0.32,
+       "y": 0.32,
+       "s": 2.4
+      },
+      {
+       "cue": "faces of all players",
+       "x": 0.32,
+       "y": 0.37,
+       "s": 2.2
+      },
+      {
+       "cue": "school bonus",
+       "x": 0.32,
+       "y": 0.44,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "School",
+     "text": "players · coach",
+     "color": "",
+     "cue": "how many players"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Players",
+     "text": "tap a face",
+     "color": "b",
+     "cue": "faces of all players"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "School bonus",
+     "text": "4+ players deployed",
+     "color": "g",
+     "cue": "four or more players"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open Bonds. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/schools",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Bonds",
+     "color": "g",
+     "cue": "Bonds"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

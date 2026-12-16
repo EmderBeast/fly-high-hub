@@ -1,0 +1,151 @@
+{
+ "id": "tab-wiki-videos-2026-12-16",
+ "title": "Videos: how it works",
+ "tab": "wiki/videos",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Videos: all Hub explainer videos about cards, events, gacha and getting started. Club Contest and Peak have their own video pages.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Videos"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Events · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_videos.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Every video has a voice switch, female or male, and a Share link that plays right inside Discord. Start with the welcome tour if you are new to the Hub.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Watch"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_videos.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "voice switch",
+       "x": 0.28,
+       "y": 0.47,
+       "s": 2.3
+      },
+      {
+       "cue": "Share link",
+       "x": 0.4,
+       "y": 0.47,
+       "s": 2.4
+      },
+      {
+       "cue": "welcome tour",
+       "x": 0.55,
+       "y": 0.8,
+       "s": 1.5
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Voice",
+     "text": "female · male",
+     "color": "",
+     "cue": "voice switch"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Share",
+     "text": "plays in Discord",
+     "color": "b",
+     "cue": "Share link"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "New here?",
+     "text": "welcome tour",
+     "color": "g",
+     "cue": "welcome tour"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open CC videos and Peak videos. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/videos",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "CC videos · Peak videos",
+     "color": "g",
+     "cue": "CC videos and Peak videos"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

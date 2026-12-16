@@ -1,0 +1,206 @@
+{
+ "id": "tab-wiki-memories-2026-12-16",
+ "title": "Memories: how it works",
+ "tab": "wiki/memories",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Memories: every memory card in the game and what it does. Memories add stats and effects to the player who equips them.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Memories"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Cards · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_memories.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Filter by position, like wing spiker or libero, and by rarity, from SP down to R. Or type a name in the search box. The counter on the right shows how many memories match.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Find a memory"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_memories.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Filter by position",
+       "x": 0.45,
+       "y": 0.27,
+       "s": 2
+      },
+      {
+       "cue": "by rarity",
+       "x": 0.35,
+       "y": 0.32,
+       "s": 2.2
+      },
+      {
+       "cue": "search box",
+       "x": 0.5,
+       "y": 0.38,
+       "s": 1.8
+      },
+      {
+       "cue": "counter",
+       "x": 0.88,
+       "y": 0.38,
+       "s": 2.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Position",
+     "text": "WS · MB · S · OP · Li",
+     "color": "",
+     "cue": "Filter by position"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Rarity",
+     "text": "SP · UR · SSR · SR · R",
+     "color": "p",
+     "cue": "by rarity"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Search",
+     "text": "by name",
+     "color": "b",
+     "cue": "search box"
+    }
+   ]
+  },
+  {
+   "say": "Tap a memory to see its stats and its effect. Which memory is best depends on the whole lineup, so test it in the simulator, for Club Contest or for Peak.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Open a memory"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_memories-2.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": []
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Tap",
+     "text": "stats + effect",
+     "color": "",
+     "cue": "Tap a memory"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Best choice?",
+     "text": "depends on the lineup",
+     "color": "k",
+     "cue": "whole lineup"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Test it",
+     "text": "CC sim · Peak sim",
+     "color": "g",
+     "cue": "for Club Contest"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, see Bonds: who gets stronger together. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/memories",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Bonds",
+     "color": "g",
+     "cue": "Bonds"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,287 @@
+{
+ "id": "tab-wiki-team-builder-2026-12-16",
+ "title": "Team Builder: how it works",
+ "tab": "wiki/team-builder",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is the Team Builder. Here you build a lineup exactly like in the game and see right away which bonds are active. You don't need to own the cards, so you can try anything.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Team Builder"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_team-builder.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Tap a slot on the court, then tap a player in the player bank below, or simply drag players onto the court. Filter the bank by position, like wing spiker or setter, to find cards faster.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Build a lineup"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_team-builder-2.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Tap a slot",
+       "x": 0.55,
+       "y": 0.3,
+       "s": 1.6
+      },
+      {
+       "cue": "player bank",
+       "x": 0.3,
+       "y": 0.92,
+       "s": 2
+      },
+      {
+       "cue": "Filter the bank",
+       "x": 0.3,
+       "y": 0.95,
+       "s": 2.3
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Court",
+     "text": "tap a slot",
+     "color": "",
+     "cue": "Tap a slot"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Player bank",
+     "text": "tap or drag",
+     "color": "b",
+     "cue": "player bank"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Filter",
+     "text": "WS · MB · S · OP · Li",
+     "color": "k",
+     "cue": "Filter the bank"
+    }
+   ]
+  },
+  {
+   "say": "Below the court, Deployment bonds lists every active bond, and four or more players from the same school give an extra bonus. To share your team, press Copy code and send it to a friend, who pastes it and presses Load code.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Bonds and sharing"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_team-builder-2.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Deployment bonds",
+       "x": 0.35,
+       "y": 0.72,
+       "s": 1.9
+      },
+      {
+       "cue": "same school",
+       "x": 0.35,
+       "y": 0.77,
+       "s": 2
+      },
+      {
+       "cue": "Copy code",
+       "x": 0.78,
+       "y": 0.74,
+       "s": 2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Bonds",
+     "text": "every active bond",
+     "color": "",
+     "cue": "Deployment bonds"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "School bonus",
+     "text": "4+ from one school",
+     "color": "g",
+     "cue": "same school"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Share",
+     "text": "Copy code · Load code",
+     "color": "b",
+     "cue": "Copy code"
+    }
+   ]
+  },
+  {
+   "say": "At the top you keep several teams with New, Rename, Clear and Delete. Download team saves a picture of your lineup, and Copy image puts it on the clipboard for Discord. Want to know which team is the strongest? That is what the CC Simulator is for.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "3 · Keep your teams"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_team-builder.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "New, Rename",
+       "x": 0.37,
+       "y": 0.6,
+       "s": 2.3
+      },
+      {
+       "cue": "Download team",
+       "x": 0.6,
+       "y": 0.6,
+       "s": 2.4
+      },
+      {
+       "cue": "CC Simulator",
+       "x": 0.45,
+       "y": 0.38,
+       "s": 1.6
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Teams",
+     "text": "New · Rename · Clear · Delete",
+     "color": "k",
+     "cue": "New, Rename"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Picture",
+     "text": "Download · Copy image",
+     "color": "p",
+     "cue": "Download team"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Strongest?",
+     "text": "CC Simulator",
+     "color": "g",
+     "cue": "CC Simulator"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, test your lineup in the CC Simulator. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/team-builder",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "CC Simulator",
+     "color": "g",
+     "cue": "CC Simulator"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

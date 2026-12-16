@@ -1,0 +1,204 @@
+{
+ "id": "tab-peak-tierlist-2026-12-16",
+ "title": "Peak tier list: how it works",
+ "tab": "peak/tierlist",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is the Peak tier list: which players help most in Peak Challenge, split into attack and defense.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Peak tier list"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Teams · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_tierlist.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Pick attack and defense, only attack or only defense at the top. Filter by rarity, position, or Global only. Every player is tested with a full build: level eighty, all skills at maximum, his own memory and guide potentials.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Read the list"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_tierlist.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "only attack",
+       "x": 0.35,
+       "y": 0.66,
+       "s": 2.2
+      },
+      {
+       "cue": "Filter by rarity",
+       "x": 0.6,
+       "y": 0.66,
+       "s": 2
+      },
+      {
+       "cue": "Global only",
+       "x": 0.62,
+       "y": 0.72,
+       "s": 2.4
+      },
+      {
+       "cue": "full build",
+       "x": 0.5,
+       "y": 0.55,
+       "s": 2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Mode",
+     "text": "attack · defense",
+     "color": "",
+     "cue": "only attack"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Filter",
+     "text": "rarity · position · Global only",
+     "color": "b",
+     "cue": "Filter by rarity"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Full build",
+     "text": "Lv 80 · max skills · own memory",
+     "color": "k",
+     "cue": "full build"
+    }
+   ]
+  },
+  {
+   "say": "Differences up to about two percentage points are within measuring accuracy, so players close together are about equally strong. Open Why rank S for the reasoning.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · How exact?"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-peak_tierlist.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Why rank S",
+       "x": 0.5,
+       "y": 0.9,
+       "s": 1.8
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Accuracy",
+     "text": "± 2 points",
+     "color": "r",
+     "cue": "two percentage points"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Why?",
+     "text": "reasoning per tier",
+     "color": "p",
+     "cue": "Why rank S"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open Peak meta. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/peak/tierlist",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Peak meta",
+     "color": "g",
+     "cue": "Peak meta"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}
