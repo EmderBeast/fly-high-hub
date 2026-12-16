@@ -13692,6 +13692,7 @@ const D = {
   'Punkt immer, solange er auf dem Feld ist': ['point every time while he is on the court', 'point à chaque fois tant qu’il est sur le terrain', 'punto siempre mientras está en la cancha'],
   'Punktet, sobald auf dem Feld': ['Scores once he is on court', 'Marque dès qu’il est sur le terrain', 'Anota en cuanto está en la cancha'],
   'Punktet immer auf dem Feld': ['Always scores while on court', 'Marque toujours sur le terrain', 'Anota siempre en la cancha'],
+  'Punktmacher: fast nur für Tanaka (SSR) gedacht. Sein R4 gibt dem ganzen Team +40 % Power ATK, sobald er mit seinem Ult (oder danach) einen Spike-Punkt macht.': ['Point maker: almost only meant for Tanaka (SSR). His R4 gives the whole team +40 % Power ATK as soon as he scores a spike point with his Ult (or after it).', 'Marqueur : presque uniquement pour Tanaka (SSR). Son R4 donne à toute l’équipe +40 % de Power ATK dès qu’il marque un point en attaque avec son Ult (ou après).', 'Quien hace el punto: casi solo para Tanaka (SSR). Su R4 da a todo el equipo +40 % de Power ATK en cuanto anota un punto de remate con su Ult (o después).'],
   'Punktmacher': ['Point maker', 'Marqueur', 'Quien hace el punto'], 'keiner': ['nobody', 'personne', 'nadie'], 'Er macht unseren': ['He makes our', 'Il marque notre', 'Hace nuestro'],
   'Setter nutzen bereite Setter-Dump-Skills (außer ein Angreifer hat seine Spike-Ult bereit)': ['Setters use ready setter dump skills (unless an attacker has his spike ultimate ready)', 'Les passeurs utilisent leurs compétences de feinte prêtes (sauf si un attaquant a son Ult de smash prête)', 'Los colocadores usan sus habilidades de finta listas (salvo que un atacante tenga lista su Ult de remate)'],
   'Punktchance eigener Spike (%)': ['Point chance of own spike (%)', 'Chance de point sur notre smash (%)', 'Probabilidad de punto del remate propio (%)'], 'Chance Punkt durch Block (%)': ['Chance of a point by block (%)', 'Chance de point au contre (%)', 'Probabilidad de punto de bloqueo (%)'],
@@ -19148,6 +19149,7 @@ function planAttackHtml(T, all) {
       <label class="field apf-p"><span>Er macht unseren</span><select id="finP" ${T.finisher ? '' : 'disabled'}>${[1, 2, 3].map(n => `<option value="${n}" ${!FIN_MODES.includes(T.finishPoint) && (+T.finishPoint || 1) === n ? 'selected' : ''}>${n}. Punkt</option>`).join('')}<option value="first" ${T.finishPoint === 'first' ? 'selected' : ''}>Punkt, sobald er auf dem Feld ist (einmal)</option><option value="court" ${T.finishPoint === 'court' ? 'selected' : ''}>Punkt immer, solange er auf dem Feld ist</option></select></label>
     </div>
     ${pick(['rest', 'lead', 'fin'])}
+    <p class="hint basic">Punktmacher: fast nur für Tanaka (SSR) gedacht. Sein R4 gibt dem ganzen Team +40 % Power ATK, sobald er mit seinem Ult (oder danach) einen Spike-Punkt macht.</p>
     ${T.attackPolicy === 'priority' ? `<div class="apg"><span class="apf-l" id="apl-prio">Feste Reihenfolge</span><div class="ap-row">${prioKeys.map((k, i) => apCardHtml(k, `${i + 1}.`, prio[i], '–', 'apl-prio')).join('')}</div></div>${pick(prioKeys)}` : ''}
     </section>`;
 }
@@ -19246,6 +19248,7 @@ function qsHtml(T) {
       <div class="ap-row ap-one qs-row">${one('fin', fp === 1 ? 'Ersten Punkt macht' : fp === 2 ? '2. Punkt macht' : fp === 3 ? '3. Punkt macht' : fp === 'first' ? 'Punktet, sobald auf dem Feld' : 'Punktet immer auf dem Feld')}${one('lead', 'Block-Anführer immer')}${one('rest', 'Spikt immer')}</div>
       ${st.list[apick] && !openKeys.includes(apick) ? apPickHtml(apick, st.list[apick], st.val[apick], 'Auto', 'apl-' + apick) : ''}
       <p class="hint basic">Auto und frei: Das Spiel wählt selbst. Dieselben Felder stehen unter „Wechsel“ im „Wechsel-Plan“, dort auch die Wechsel.</p>
+      <p class="hint basic">Punktmacher: fast nur für Tanaka (SSR) gedacht. Sein R4 gibt dem ganzen Team +40 % Power ATK, sobald er mit seinem Ult (oder danach) einen Spike-Punkt macht.</p>
     </section>`;
 }
 function openQs() { if (S.modal) closeModal(); if (planOpen) closePlan(true); if (coachOpen) closeCoach(true); if (gwOpen) closeGW(true); if (subsOpen) subsMenu(false, true); qsOpen = true; apick = null; openExtra = null; renderQs(true); }
