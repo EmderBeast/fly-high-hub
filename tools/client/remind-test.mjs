@@ -88,6 +88,11 @@ ok(msgs() === DAY_MAX && (await botCall({ op: "claim" })).j.items.length === 0, 
 ok((await call("a", "PUT", plan([E("x:1", now + 50)], { game_uid: "999", region: "jp" }))).j.planned === 1, "zweites Spielkonto");
 for (let i = 0; i < 6; i++) await call("a", "PUT", plan([E("x:1", now + 50)], { game_uid: "5000" + i }));
 ok((await call("a", "PUT", plan([E("x:1", now + 50)], { game_uid: "60000" }))).s === 409, "höchstens 6 Spielkonten");
+// Hub-Konto im Client getrennt (Token weg), ohne vorher auszuschalten: der liegengebliebene Plan wird nicht mehr verschickt
+raw.prepare(`INSERT INTO client_remind (uid, region, game_uid, k, at, title, text, sent) VALUES (?, 'gl', '777', 'gone:1', ?, '', 'kommt nicht mehr', 0)`).run(UID.b, now - 1);
+raw.prepare(`UPDATE client_remind SET sent = -1 WHERE uid = ? AND sent = 0 AND k != 'gone:1'`).run(UID.b);
+raw.prepare(`DELETE FROM client_tokens WHERE uid = ?`).run(UID.b);
+ok((await botCall({ op: "claim" })).j.items.length === 0 && raw.prepare(`SELECT sent FROM client_remind WHERE k = 'gone:1'`).get().sent === -1, "ohne verbundenen Client: nichts mehr verschickt");
 // Schalter aus löscht alles
 ok((await call("a", "DELETE")).s === 200 && (await call("a")).j.on === false && raw.prepare(`SELECT COUNT(*) AS n FROM client_remind WHERE uid = ?`).get(UID.a).n === 0, "Schalter aus: alles gelöscht");
 ok(raw.prepare(`SELECT COUNT(*) AS n FROM client_remind WHERE uid = ?`).get(UID.b).n > 0, "andere Konten unberührt");
