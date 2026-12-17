@@ -330,8 +330,18 @@
         const tb = e.target.closest("[data-tab2]"); if (tb) { tab = tb.dataset.tab2; draw(mb); return; }
         const lv = e.target.closest("[data-lv]"); if (lv) { lvIdx[tab] = +lv.dataset.lv; draw(mb); }
       };
-      mb.oninput = (e) => { if (e.target.matches("[data-slv]")) { statLv = +e.target.value; draw(mb); const r = mb.querySelector("[data-slv]"); if (r) r.focus(); } };
+      mb.oninput = (e) => { if (e.target.matches("[data-slv]")) { statLv = +e.target.value; const f = document.createElement("div"); draw(f); if (!slidePatch(mb, f, "[data-slv]")) { draw(mb); const r = mb.querySelector("[data-slv]"); if (r) r.focus(); } } };
     });
+  }
+  // Schieberegler beim Ziehen nicht neu bauen (sonst bricht das Ziehen nach 1 Schritt ab): nur Beschriftung + Inhalt daneben tauschen.
+  function slidePatch(live, fresh, sel) {
+    const a = live.querySelector(sel), b = fresh.querySelector(sel); if (!a || !b) return false;
+    const boxA = a.parentElement, boxB = b.parentElement, la = boxA.querySelector("b"), lb = boxB.querySelector("b");
+    if (la && lb) la.textContent = lb.textContent;
+    [...boxA.parentElement.childNodes].forEach((n) => { if (n !== boxA) n.remove(); });
+    const kids = [...boxB.parentElement.childNodes], i = kids.indexOf(boxB);
+    boxA.before(...kids.slice(0, i)); boxA.after(...kids.slice(i + 1));
+    return true;
   }
   function radar(pairs) {
     const W = 380, Hh = 300, cx = W / 2, cy = Hh / 2 + 6, R = 100, n = pairs.length, mx = Math.max(2000, ...pairs.map((p) => p[1]));
@@ -373,7 +383,7 @@
         <img class="art" src="${img.mem(m.id)}" alt="" style="max-height:260px;object-fit:cover;margin-bottom:8px">
         <div class="tabs2"><button type="button" data-tab2="D" class="${tab === "D" ? "on" : ""}">${t.desc}</button><button type="button" data-tab2="S" class="${tab === "S" ? "on" : ""}">${t.stats}</button></div>${body}`;
       mb.onclick = (e) => { const tb = e.target.closest("[data-tab2]"); if (tb) { tab = tb.dataset.tab2; draw(mb); return; } const lv = e.target.closest("[data-lv]"); if (lv) { tier = +lv.dataset.lv; draw(mb); } };
-      mb.oninput = (e) => { if (e.target.matches("[data-slv]")) { mlv = +e.target.value; draw(mb); const r = mb.querySelector("[data-slv]"); if (r) r.focus(); } };
+      mb.oninput = (e) => { if (e.target.matches("[data-slv]")) { mlv = +e.target.value; const f = document.createElement("div"); draw(f); if (!slidePatch(mb, f, "[data-slv]")) { draw(mb); const r = mb.querySelector("[data-slv]"); if (r) r.focus(); } } };
     });
   }
 
