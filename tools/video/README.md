@@ -30,7 +30,7 @@ Alle Hub-Videos sehen gleich aus und klingen gleich. Vorbild ist der Stil gängi
   8. **Upgrade-Reihenfolge** (Reso, Memory, Potential, Bond).
   Peak-Rechnung: `tools/peak/teamvid/` (LIESMICH.md), Peak-Teams immer als Abwehr. Vorlage: `gen/peak-nekoma.cjs` (v2, 16.12.).
 - **Ablauf:** 1. Szene Titel (`big` + `tag` mit Zeitraum + Karten), Mittelteil, letzte Szene Outro (`big` „… on Fly High Hub“, `tag` weiß mit Adresse, `chip` rot „Note“, `logo`). Satz am Ende: „See you on the court!“.
-- **Stimme:** Englisch, Männerstimme Kokoro `bm_george` (britisch, Tempo 1,12), Frauenstimme `af_heart` (Tempo 1,05). Beide Fassungen werden immer gebaut; auf der Seite schaltet man um (Standard weiblich, localStorage `hfh:vidVoice`).
+- **Stimme:** Englisch, nur Frauenstimme Kokoro `af_heart` (Tempo 1,05). Die Männerstimme (`bm_george`) und die Stimmenwahl auf der Seite sind seit 17.12.2026 entfernt (Emder: Seite minimalistischer, spart ~1/3 Renderzeit). Datei heißt weiter `<id>-f.mp4` bzw. `<id>/f.m3u8`, damit alte Links gehen.
 
 ## Look v3 (Valkren-Stil, Emder 16.12.2026)
 `"style": "v3"` im Video-JSON schaltet den neuen Look ein; ohne das Feld bleibt alles wie bisher (alte Videos rendern gleich).
@@ -46,7 +46,7 @@ Alle Hub-Videos sehen gleich aus und klingen gleich. Vorbild ist der Stil gängi
 1. Neue Datei `videos/<id>.json` (Vorlage: `videos/global-roadmap-2026-12-v2.json`). Je Szene `say` (Sprechtext) und `els`.
 2. Kokoro-Modell (`kokoro-v1.0.onnx`, `voices-v1.0.bin` aus den Releases von [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx)) in einen Ordner legen, `pip install kokoro-onnx soundfile`.
 3. Standbilder prüfen: `STILLS=2,15,30 node tools/video/make.cjs tools/video/videos/<id>.json <kokoro-ordner>` → `tools/video/build/<id>/still-*.png`.
-4. Video: dasselbe ohne `STILLS` (Playwright + ffmpeg, ~3 Min). Schreibt `wiki/vid/<id>.mp4` (Mann), `<id>-f.mp4` (Frau), `<id>.jpg` (Vorschau, Sekunde `poster`). Neuer Text → `TTS=1` setzen, sonst wird die alte Stimme wiederverwendet. Lange Videos: `PAR=4` rendert die Bilder in 4 Seiten nebeneinander und fügt die Teile ohne neues Kodieren zusammen (nicht für HQ-Videos).
+4. Video: dasselbe ohne `STILLS` (Playwright + ffmpeg, ~3 Min). Schreibt `wiki/vid/<id>-f.mp4`, `<id>.jpg` (Vorschau, Sekunde `poster`). Neuer Text → `TTS=1` setzen, sonst wird die alte Stimme wiederverwendet. Lange Videos: `PAR=4` rendert die Bilder in 4 Seiten nebeneinander und fügt die Teile ohne neues Kodieren zusammen (nicht für HQ-Videos).
 5. Auf der Seite eintragen: `EVVID` in `wiki/lib/wiki.js`.
 6. Windows (Render-Station auf dem PC): `make.cjs` nimmt dort `python` (oder `PYTHON`), legt Junctions statt Symlinks an und setzt `PYTHONUTF8=1`. ffmpeg muss im PATH sein.
 7. Ein geändertes Video bekommt eine neue `id` (z. B. `-v2`), weil Browser `/wiki/vid/*` 7 Tage zwischenspeichern.

@@ -17,7 +17,7 @@ module.exports = ({ SITE, VER }) => {
 
   const vids = [["cc-guide-4.63.298", "Club Contest guide: everything that matters"], ["lineup-2026-12-13", "Lineup mistakes that cost you points"]]
     .filter(([id]) => fs.existsSync(path.join(HUB, "wiki/vid", id + ".mp4")));
-  if (vids.length) posts.push({ key: "tip-videos", title: "📺 Watch first: CC videos", tags: ["Video", "Basics"], messages: vids.map(([id, t]) => ({ content: `**${t}**\n${SITE}/wiki/vid/${id}-f.mp4`, embeds: [{ title: "▶️ " + t, url: `${SITE}/wiki/videos/`, color, description: `Female voice: [watch](${SITE}/wiki/vid/${id}-f.mp4) · Male voice: [watch](${SITE}/wiki/vid/${id}.mp4)\nAll videos: ${link("wiki/videos", "Hub video page")}`, image: { url: `${SITE}/wiki/vid/${id}.jpg` }, footer: foot }] })) });
+  if (vids.length) posts.push({ key: "tip-videos", title: "📺 Watch first: CC videos", tags: ["Video", "Basics"], messages: vids.map(([id, t]) => ({ content: `**${t}**\n${SITE}/wiki/vid/${id}-f.mp4`, embeds: [{ title: "▶️ " + t, url: `${SITE}/wiki/videos/`, color, description: `[Watch](${SITE}/wiki/vid/${id}-f.mp4)\nAll videos: ${link("wiki/videos", "Hub video page")}`, image: { url: `${SITE}/wiki/vid/${id}.jpg` }, footer: foot }] })) });
 
   posts.push(post("tip-boss", "1 · Build a team for the boss, not one team for all", ["Basics", "Lineup"], [
     "The boss has a specialty (Power, Receive, Quick or Block) and the best team changes with it. Average points of the best teams in the simulator:",

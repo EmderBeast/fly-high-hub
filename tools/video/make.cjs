@@ -1,5 +1,5 @@
 // Ein Video bauen: node tools/video/make.cjs <video.json> [KOKORO_DIR]
-// -> wiki/vid/<id>.mp4 (Männerstimme) und wiki/vid/<id>-f.mp4 (Frauenstimme). Standbilder: STILLS=1.5,10 (nur PNGs in build/)
+// -> wiki/vid/<id>-f.mp4 (nur Frauenstimme; Männerstimme entfernt, Emder 17.12.2026). Standbilder: STILLS=1.5,10 (nur PNGs in build/)
 // PAR=4: Bilder in 4 Seiten nebeneinander rendern (schneller auf mehreren Kernen, nicht für HQ-Videos)
 const fs = require("fs"), path = require("path"), { execFileSync, spawn } = require("child_process"), { pathToFileURL } = require("url");
 const WIN = process.platform === "win32", PY = process.env.PYTHON || (WIN ? "python" : "python3");   // Windows: python3 ist nur der Store-Platzhalter
@@ -47,7 +47,7 @@ execFileSync(process.execPath, [path.join(HERE, "check-rar.cjs"), vj], { stdio: 
   await b.close();
   // HQ (V.hq): eigene Musik + Geräusche (music.py), Musik duckt unter der Stimme (sidechain)
   if (V.hq) { fs.writeFileSync(path.join(B, "sfx.json"), JSON.stringify(SFX)); execFileSync(PY, [path.join(HERE, "music.py"), String(total), path.join(B, "sfx.json"), B], { stdio: "inherit" }); }
-  for (const tag of ["m", "f"]) {
+  for (const tag of ["f"]) {
     const ins = [], f = [];
     T.forEach((s, i) => { ins.push("-i", path.join(B, `s${i}_${tag}.wav`)); f.push(`[${i + 1}]adelay=${Math.round(starts[i] * 1000)}:all=1[a${i}]`); });
     let fc = f.join(";") + ";" + T.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${T.length}:normalize=0,loudnorm=I=-16:TP=-1.5[out]`;
