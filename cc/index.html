@@ -13992,7 +13992,12 @@ const D = {
   '% des Team-Scores': ['% of the team score', '% du score de l’équipe', '% de la puntuación del equipo'], 'Eigene Punkte': ['Own points', 'Points pour nous', 'Puntos propios'], 'Punkte durch Block': ['Points from blocks', 'Points sur contre', 'Puntos de bloqueo'], 'Freie Bälle': ['Free balls', 'Balles gratuites', 'Balones libres'],
   'Schätzung (Schnitt vieler Matches)': ['Estimate (average of many matches)', 'Estimation (moyenne de nombreux matchs)', 'Estimación (media de muchos partidos)'],
   'Wie genau ist der Simulator?': ['How accurate is the simulator?', 'Quelle est la précision du simulateur ?', '¿Qué tan preciso es el simulador?'],
-  'Ø Score': ['Avg. score', 'Score moyen', 'Puntuación media'], 'Bandbreite': ['Range', 'Fourchette', 'Rango'], 'Rallyes pro Match': ['Rallies per match', 'Échanges par match', 'Rallies por partido'],
+  'Ø Score': ['Avg. score', 'Score moyen', 'Puntuación media'], 'Höchster Score': ['Highest score', 'Score le plus haut', 'Puntuación más alta'], 'Niedrigster Score': ['Lowest score', 'Score le plus bas', 'Puntuación más baja'],
+  'Achtung: keine Auswechslungen eingestellt': ['Warning: no substitutions set', 'Attention : aucun remplacement réglé', 'Atención: no hay cambios configurados'],
+  'Ohne Wechsel und Libero fällt der Score niedriger aus als im Spiel. Einstellen über den Knopf „Auswechslungen“.': ['Without subs and libero the score comes out lower than in the game. Set them with the “Substitutions” button.', 'Sans remplacements ni libéro, le score est plus bas que dans le jeu. Règle-les avec le bouton « Remplacements ».', 'Sin cambios ni líbero la puntuación sale más baja que en el juego. Configúralos con el botón «Cambios».'],
+  'Achtung: In diesem Team sind keine Auswechslungen eingestellt (kein Wechsel-Plan, kein Libero, kein Auto-Wechsel). Im Spiel bringen Wechsel meist deutlich mehr Score.': ['Warning: this team has no substitutions set (no sub plan, no libero, no auto switch). In the game, subs usually add a lot of score.', 'Attention : cette équipe n’a aucun remplacement réglé (pas de plan, pas de libéro, pas de changement auto). En jeu, les remplacements rapportent souvent beaucoup de score.', 'Atención: este equipo no tiene cambios configurados (sin plan, sin líbero, sin cambio automático). En el juego, los cambios suelen dar mucha más puntuación.'],
+  'Auswechslungen einstellen': ['Set up substitutions', 'Régler les remplacements', 'Configurar cambios'],
+  'Bandbreite': ['Range', 'Fourchette', 'Rango'], 'Rallyes pro Match': ['Rallies per match', 'Échanges par match', 'Rallies por partido'],
   'Score-Verteilung': ['Score distribution', 'Répartition des scores', 'Distribución de puntuaciones'], 'Verteilung der Scores': ['Distribution of scores', 'Répartition des scores', 'Distribución de las puntuaciones'],
   'Beitrag pro Spieler': ['Contribution per player', 'Contribution par joueur', 'Aportación por jugador'], 'Spieler': ['Player', 'Joueur', 'Jugador'], 'Ø Stärke': ['Avg. power', 'Puissance moy.', 'Potencia media'],
   'Spike': ['Spike', 'Smash', 'Remate'], 'Werte pro Aktion': ['Values per action', 'Valeurs par action', 'Valores por acción'], 'Aktionen pro Spieler': ['Actions per player', 'Actions par joueur', 'Acciones por jugador'],
@@ -14424,6 +14429,8 @@ const R = [
   [/^Pos (\d) · Ausdauer (\d+)$/, (m, a, b) => `Pos ${a} · ${w('stamina')} ${b}`], [/^(S|WS|MB|OP|Li) · Ausdauer (\d+)$/, (m, a, b) => `${a} · ${w('stamina')} ${b}`],
   [/^(\d+) simulierte Matches$/, '$1 simulated matches', '$1 matchs simulés', '$1 partidos simulados'],
   [/^bis (.+) \(80 % der Matches\)$/, 'up to $1 (80% of matches)', 'jusqu’à $1 (80 % des matchs)', 'hasta $1 (80 % de los partidos)'],
+  [/^9 von 10 Matches bleiben unter (.+)$/, '9 of 10 matches stay below $1', '9 matchs sur 10 restent sous $1', '9 de cada 10 partidos quedan por debajo de $1'],
+  [/^9 von 10 Matches liegen über (.+)$/, '9 of 10 matches are above $1', '9 matchs sur 10 dépassent $1', '9 de cada 10 partidos superan $1'],
   // values per action in the result (05.11.2026): one line each under the average
   [/^größter (.+)$/, 'largest $1', 'le plus fort $1', 'mayor $1'], [/^kleinster (.+)$/, 'smallest $1', 'le plus faible $1', 'menor $1'],
   [/^(<?[\d.,]+) pro Match$/, '$1 per match', '$1 par match', '$1 por partido'], [/^(<?[\d.,]+)× pro Match$/, '$1× per match', '$1× par match', '$1× por partido'],
@@ -15247,7 +15254,7 @@ const STATDE = {Power: 'Power ATK', Quick: 'Quick ATK', Set: 'Set', Serve: 'Serv
 // ---------------------------------------------------------------- team presets
 const PL = (id, mem, pot, extra) => Object.assign({id, lv: 80, R: 4, skill: {S1: 3, S2: 3, S3: 3, S4: 5}, memory: mem ? {id: mem, lv: 5} : null, pot: pot ? JSON.parse(JSON.stringify(POT[pot].pot)) : null}, extra || {});
 const PRESETS = {
-  empty: {name: 'Leeres Team', team: () => ({slots: {1: null, 2: null, 3: null, 4: null, 5: null, 6: null}, libero: null, bench: [null, null, null, null, null, null], liberoFor: 'MB', setterSlot: 'auto', attackPolicy: 'smart', priority: [], opening: [], subs: [], coach: {id: null, target: 'random'}, bondStar: 5, specialty: 'auto'})}
+  empty: {name: 'Leeres Team', team: () => ({slots: {1: null, 2: null, 3: null, 4: null, 5: null, 6: null}, libero: null, bench: [null, null, null, null, null, null], liberoFor: 'off', setterSlot: 'auto', attackPolicy: 'smart', priority: [], opening: [], subs: [], coach: {id: null, target: 'random'}, bondStar: 5, specialty: 'auto'})}
 };
 
 // ---------------------------------------------------------------- the best JP team, a fixed team in the test lab (06.11.2026)
@@ -15361,7 +15368,7 @@ fixMems(S.team); S.saved.forEach(t => fixMems(t.team)); migrateTeam(S.team); S.s
 // kept even when the character is in no lineup), cheers, collection bond levels and coach settings.
 // The roster is the source of truth: a character placed in any team of the profile gets its roster settings,
 // and editing it in one team updates the roster and every other team of that profile.
-const TEAM_MAX = 8;
+const TEAM_MAX = 12;   // 17.12.2026: the game's own lineups come in as tabs (cc/konten.js), so there is room for extra teams next to them
 // four teams in every profile like the game's four lineups (06.11.2026, the user: "4 stück sind standart aber man kann mit einem
 // plus daneben noch welche extra einfügen"); "+" adds more up to TEAM_MAX, deleting one of the last four empties it
 const TEAM_MIN = 4;
@@ -15493,7 +15500,9 @@ loadProfile();
 // read-only access for the add-on teamshot.js (Team herunterladen, 12.12.2026)
 HFH.ccState = () => ({team: S.team, teamName: S.teamName});
 // Zugriff für das Zusatzskript scantake.js (Team-Scanner + Meine Karten, 13.12.2026); erst beim Aufruf auswerten
-HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, fixMems, fixRes, save, renderAll, runSim, impStart, switchTeam, toast, clone, ch, syncRoster, TEAM_MAX, guidePresets, potCalc, potSlotsFromPreset, accountImport, scanImport, switchProfile, D: () => D, rcRes: () => rcRes, rcPieces: aiPiecesRC, aiPotOf, simTeam});
+HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, fixMems, fixRes, save, renderAll, runSim, impStart, switchTeam, toast, clone, ch, syncRoster, TEAM_MAX, guidePresets, potCalc, potSlotsFromPreset, accountImport, scanImport, switchProfile, D: () => D, rcRes: () => rcRes, rcPieces: aiPiecesRC, aiPotOf, simTeam,
+  // cc/konten.js (game accounts, captures, the game's lineups as tabs) and cc/comtake.js (community: help requests and suggestions)
+  loadProfile, newPlayer, prepProfile, newAccountProfile, switchAccount, saveAccounts, accCur, accName, renderCourt, isFixedTab, teamMembers, applyRoster, linkCoach, setNav, store});
 // after every change: the active team's characters go into the roster, and from there into the other teams of the profile
 function syncRoster() {
   // a character joins the roster with the first change you make for him ("fresh" = untouched defaults)
@@ -15755,8 +15764,8 @@ function teamTabsHtml() {
         return S.prof === 'best' && (BEST_WHY[t.fixed] || (SOONV && SOONV.why[t.fixed])) ? `<div class="tt-wrap${i === S.cur ? ' fit' : ''}">${b}${i === S.cur ? FIT_BTN() : ''}<button type="button" class="tt-why" data-why="${t.fixed}" aria-label="Warum dieses Team?" title="Warum dieses Team?">?</button></div>` : b; })())
     : i === S.cur && teamEdit
     ? (teamDelAsk ? `<div class="tt on edit ask"><span class="tt-q">Löschen?</span><button type="button" class="tt-x yes" id="ttDelY">Ja, löschen</button><button type="button" class="tt-x no" id="ttDelN">Abbrechen</button></div>`
-      : `<div class="tt on edit">${PEN}<input id="ttName" value="${esc(t.name)}" maxlength="24" aria-label="Teamname"><button type="button" class="tt-x" id="ttOk" aria-label="Name übernehmen">✓</button><button type="button" class="tt-x del" id="ttDel" aria-label="Team löschen" title="Team löschen">🗑</button></div>`)
-    : (b => i === S.cur && S.prof !== 'best' && !validate().length ? `<div class="tt-wrap fit">${b}${FIT_BTN()}<button type="button" class="tt-why" data-mwhy aria-label="Warum diese Spieler?" title="Warum diese Spieler?">?</button></div>` : b)(`<button type="button" class="tt ${i === S.cur ? 'on' : ''}" data-team="${i}" ${i === S.cur ? 'aria-current="true" title="Umbenennen"' : ''}>${i === S.cur ? PEN : ''}<span>${esc(t.name)}</span></button>`))).join('');
+      : `<div class="tt on edit">${PEN}<input id="ttName" value="${esc(t.name)}" maxlength="24" aria-label="Teamname"><button type="button" class="tt-x" id="ttOk" aria-label="Name übernehmen">✓</button>${t.game && t.game.orig ? `<button type="button" class="tt-x" id="ttGameRes" aria-label="Aufstellung aus dem Spiel neu laden" title="Aufstellung aus dem Spiel neu laden">↺</button>` : ''}<button type="button" class="tt-x del" id="ttDel" aria-label="Team löschen" title="Team löschen">🗑</button></div>`)
+    : (b => i === S.cur && S.prof !== 'best' && !validate().length ? `<div class="tt-wrap fit">${b}${FIT_BTN()}<button type="button" class="tt-why" data-mwhy aria-label="Warum diese Spieler?" title="Warum diese Spieler?">?</button></div>` : b)(`<button type="button" class="tt ${i === S.cur ? 'on' : ''}${t.game ? ' game' : ''}" data-team="${i}" ${i === S.cur ? 'aria-current="true" title="Umbenennen"' : ''}>${i === S.cur ? PEN : ''}<span${t.game ? ' data-noi18n' : ''}>${esc(t.name)}</span>${t.game ? '<i class="tt-g" aria-hidden="true" title="Aufstellung aus dem Spiel">🎮</i>' : ''}</button>`))).join('');
   const add = S.prof !== 'best' && normalTeams() < TEAM_MAX ? `<button type="button" class="tt add" id="ttAdd" aria-label="Neues Team" title="Neues Team">+</button>` : '';
   // 17.11.2026 (the user: "einen Knopf, wo dann die bestmöglichen Teams in My Account berechnet werden mit den Sachen aus dem Inventar"):
   // starts the AI Coach's "All 4 specialties" (one tab each for Receive, Power, Quick and Block, built from the inventory)
@@ -16009,6 +16018,7 @@ function switchAccount(id) {
   S.sel = {kind: 'slot', idx: 1}; S.picking = false; S.result = null; S.resultKey = null; teamEdit = false; AI.res = null;
   accOpen = false; accDelAsk = null;
   save(); saveAccounts(); renderAll(); toast(accName(accCur()), HFH.tr('Account gewechselt'), true);
+  if (HFH.kontenSwitched) HFH.kontenSwitched();
 }
 function addAccount() {
   save();
@@ -16032,9 +16042,9 @@ function accMenuHtml() {
     const del = !on && S.accounts.list.length > 1 ? (accDelAsk === a.id
       ? `<button type="button" class="acc-del yes" data-accdel="${a.id}">Löschen?</button><button type="button" class="acc-del no" data-accno="1">Nein</button>`
       : `<button type="button" class="acc-del" data-accask="${a.id}" aria-label="Account löschen" title="Account löschen">×</button>`) : '';
-    return `<div class="acc-row ${on ? 'on' : ''}"><button type="button" class="acc-pick" data-acc="${a.id}" ${on ? 'aria-current="true"' : ''}><span class="acc-check">${on ? '✓' : ''}</span><span data-noi18n>${esc(accName(a))}</span></button>${del}</div>`;
+    return `<div class="acc-row ${on ? 'on' : ''}"><button type="button" class="acc-pick" data-acc="${a.id}" ${on ? 'aria-current="true"' : ''}><span class="acc-check">${on ? '✓' : ''}</span><span data-noi18n>${esc(accName(a))}</span></button>${del}</div>${HFH.kontenRow ? HFH.kontenRow(a, on) : ''}`;
   }).join('');
-  return `<div class="acc-menu" role="menu">${rows}
+  return `<div class="acc-menu" role="menu">${rows}${HFH.kontenFoot ? HFH.kontenFoot() : ''}
     <form class="acc-ren" id="accRen"><label for="accName">Name dieses Accounts</label><div><input id="accName" maxlength="24" value="${esc(accCur().name || '')}" placeholder="${esc(HFH.tr('Mein Account'))}" data-noi18n><button type="submit">OK</button></div></form>
     <button type="button" class="acc-new" id="accNew">+ Neuer Account</button></div>`;
 }
@@ -16047,6 +16057,7 @@ function bindAccMenu(root) {
   root.querySelectorAll('[data-accno]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); accDelAsk = null; renderCourt(); }));
   const f = root.querySelector('#accRen'); if (f) f.addEventListener('submit', e => { e.preventDefault(); renameAccount($('#accName').value); });
   const nw = root.querySelector('#accNew'); if (nw) nw.addEventListener('click', addAccount);
+  if (HFH.kontenBind) HFH.kontenBind(root);
   const m = root.querySelector('.acc-menu');
   if (m) { const close = e => { if (!e.target.closest('.pf-wrap')) { accOpen = false; accDelAsk = null; document.removeEventListener('click', close); renderCourt(); } }; setTimeout(() => document.addEventListener('click', close), 0);
     m.addEventListener('keydown', e => { if (e.key === 'Escape') { accOpen = false; renderCourt(); const b = $('#accBtn'); if (b) b.focus(); } }); }
@@ -20095,9 +20106,17 @@ function validate() {
   for (let i = 1; i <= 6; i++) if (!T.slots[i]) msgs.push(`Position ${i} ist leer.`);
   return msgs;
 }
-function runSim() {
+// 17.12.2026 (Emder): "wenn jemand auf simulate drückt aber keine subs gemacht hat soll eine warnung kommen".
+// No substitution plan, no Server Pre-Setting, no auto switch and the libero never comes on = a team as nobody plays it in the game.
+const noSubsSet = T => !!T && !(T.subs || []).some(x => x && x.out && x.in) && !serveSubOk(T) && !T.autoSwitch && (T.liberoFor === 'off' || !T.libero);
+let subWarnKey = '';
+function runSim(why) {
   if (S.running) return;
   const errs = validate(); if (errs.length) { toast(errs[0]); return; }
+  if (why !== 'auto' && S.prof !== 'best' && noSubsSet(S.team)) {
+    const k = S.prof + '|' + S.cur;
+    if (subWarnKey !== k) { subWarnKey = k; toast('Achtung: keine Auswechslungen eingestellt', 'Ohne Wechsel und Libero fällt der Score niedriger aus als im Spiel. Einstellen über den Knopf „Auswechslungen“.'); }
+  }
   S.running = true; SKV.run = null; SKV.res = null; renderRunbar();
   const team = simTeam(), cc = JSON.parse(JSON.stringify(S.cc)), N = Math.max(10, Math.min(3000, +S.runs || 100));
   const acc = {key: JSON.stringify([team, cc]), team, cc, scores: [], rallies: 0, pointsUs: 0, pointsOpp: 0, per: {}, sample: null, meta: null, time: 0, blocks: {}, morale: {total: 0, awake: 0, awakenings: 0}, mm: {}, spikes: {n: 0, sum: 0, min: Infinity, max: 0}};
@@ -23714,15 +23733,16 @@ function renderResults() {
   const log = (R.sample.log || []).map((l, i) => { const e = esc(l), c = /Punkt für/.test(l) ? 'pt' : /Ult\]/.test(l) ? 'ult' : ''; const t = c ? `<span class="${c}">${e}</span>` : e; return whyL[i] && HFH.whyHtml ? `<span class="wy-ln"><button type="button" class="wy-tg" data-wyl="${i}" aria-expanded="false" aria-label="${HFH.LANG === 'de' ? 'Warum dieser Wert?' : 'Why this value?'}" title="${HFH.LANG === 'de' ? 'Buffs und Stats in diesem Moment' : 'Buffs and stats at that moment'}">▾</button><span>${t}</span></span><span class="wy-box" data-wyb="${i}" hidden></span>` : t; }).join('\n');
   const cmp = S.compare.length ? `<div class="tablewrap" style="margin-top:8px"><table class="cmp"><thead><tr><th class="l">Team</th><th>Ø Score ${mmBtn('k-score')}</th><th class="l">Vergleich</th><th>Δ zum ersten</th><th>Ø Rallyes ${mmBtn('k-rallies')}</th><th></th></tr></thead><tbody>${S.compare.map((c, i) => { const m = Math.max(...S.compare.map(x => x.avg)); const d = (c.avg / S.compare[0].avg - 1); return `<tr><td class="l">${esc(c.name)}</td><td>${fmtM(c.avg)}${mmCell('k-score', c.min != null ? {min: c.min, max: c.max} : null, fmtM)}</td><td class="l"><span class="bar" style="width:${c.avg / m * 140}px"></span></td><td>${i === 0 ? '–' : (d >= 0 ? '+' : '') + pct(d)}</td><td>${c.rallies.toLocaleString(LOC(), {maximumFractionDigits: 1})}${mmCell('k-rallies', c.rmm || null, nInt)}</td><td><button class="btn small ghost" data-cdel="${i}" aria-label="Aus Vergleich entfernen">✕</button></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted small">Speichere Ergebnisse, um Teams nebeneinander zu sehen.</p>';
   el.innerHTML = `<div class="stack"><div class="stale" id="staleNote" ${isStale() ? '' : 'hidden'}><span>Die Aufstellung oder die Regeln haben sich geändert. Das Ergebnis gilt noch für den alten Stand.</span><button class="btn small primary" id="reSim" type="button">Neu simulieren</button></div>
+    ${S.prof !== 'best' && noSubsSet(S.team) ? `<div class="stale subwarn" id="subWarn"><span>Achtung: In diesem Team sind keine Auswechslungen eingestellt (kein Wechsel-Plan, kein Libero, kein Auto-Wechsel). Im Spiel bringen Wechsel meist deutlich mehr Score.</span><button class="btn small primary" id="subWarnBtn" type="button">Auswechslungen einstellen</button></div>` : ''}
     <div class="panel">
       <div class="row" style="justify-content:space-between;margin-bottom:10px"><div><div class="eyebrow">${R.N} simulierte Matches</div><h2>${esc(R.teamName)}</h2></div><button class="btn small adv-only" id="tocmp">Zum Vergleich speichern</button></div>
       <div class="tiles">
         <div class="tile hero"><div class="k">Ø Score</div><div class="v">${fmtM(R.avg)}${mmBtn('score')}</div><div class="d">Median ${fmtM(R.median)}</div>${mmLine('score', [['', {min: R.min, max: R.max}, fmtM]])}<div class="d est-note"><span>Schätzung (Schnitt vieler Matches)</span> · <a href="https://fly-high-hub.pages.dev/#wiki/sim-accuracy" target="_top" rel="noopener">Wie genau ist der Simulator?</a></div></div>
-        <div class="tile"><div class="k">Bandbreite</div><div class="v">${fmtM(R.p10)}</div><div class="d">bis ${fmtM(R.p90)} (80 % der Matches)</div></div>
+        <div class="tile"><div class="k">Höchster Score</div><div class="v">${fmtM(R.max)}</div><div class="d">9 von 10 Matches bleiben unter ${fmtM(R.p90)}</div></div>
+        <div class="tile"><div class="k">Niedrigster Score</div><div class="v">${fmtM(R.min)}</div><div class="d">9 von 10 Matches liegen über ${fmtM(R.p10)}</div></div>
         <div class="tile"><div class="k">Rallyes pro Match</div><div class="v">${R.rallies.toLocaleString(LOC(), {maximumFractionDigits: 1})}${mm.rallies ? mmBtn('rallies') : ''}</div><div class="d">Punkte ${R.us.toLocaleString(LOC(), {maximumFractionDigits: 1})} : ${R.opp.toLocaleString(LOC(), {maximumFractionDigits: 1})}</div>${mmLine('rallies', [['', mm.rallies, nInt], ['Eigene Punkte', mm.us, nInt], ['Gegner', mm.opp, nInt]])}</div>
         ${R.morale ? `<div class="tile adv-only"><div class="k">Team Morale pro Match</div><div class="v">${Math.round(R.morale.total).toLocaleString(LOC())}${mm.morale ? mmBtn('morale') : ''}</div><div class="d" title="Alle Team Morale, die im Match gesammelt wurde, auch im Awakening. Dort füllt sie den Balken nicht, zählt aber für Skills, die gesammelte Morale zählen.">Ø ${R.morale.awakenings.toLocaleString(LOC(), {maximumFractionDigits: 1})} Awakenings · ${pct(R.morale.total ? R.morale.awake / R.morale.total : 0)} davon im Awakening</div>${mmLine('morale', [['', mm.morale, nInt], ['Awakenings', mm.awakenings, nInt]])}</div>` : ''}
         ${R.blocks && R.blocks.n ? `<div class="tile adv-only"><div class="k">Blocks pro Match</div><div class="v">${(R.blocks.n / R.N).toLocaleString(LOC(), {maximumFractionDigits: 1})}${mm.blocks ? mmBtn('blocks') : ''}</div><div class="d">${pct((R.blocks.n - R.blocks.miss) / R.blocks.n)} am Ball (1. Angriff ${R.blocks.first ? pct(R.blocks.firstHit / R.blocks.first) : '–'}, danach ${R.blocks.later ? pct(R.blocks.laterHit / R.blocks.later) : '–'}) · ${(R.blocks.kill / R.N).toLocaleString(LOC(), {maximumFractionDigits: 1})} Punkte durch Block${R.blocks.free ? ` · ${(R.blocks.free / R.N).toLocaleString(LOC(), {maximumFractionDigits: 1})} freie Bälle` : ''}</div>${mmLine('blocks', [['', mm.blocks, nInt], ['Punkte durch Block', mm.blockKill, nInt], ['Freie Bälle', R.blocks.free ? mm.free : null, nInt]])}</div>` : ''}
-        <div class="tile"><div class="k">Specialty</div><div class="v">${HFH.specVs(R.meta.specialty, R.meta.specLevel, R.meta.opp || S.cc.oppSpecialty)}</div><div class="d">${R.meta.counterSpec ? 'Konter +' + R.meta.counterPct + ' %' : 'kein Konter'}${(R.meta.specialties || []).length > 1 ? ' · auch möglich: ' + R.meta.specialties.filter(k => k !== R.meta.specialty).map(k => SPEC_DE[k] + ' ' + R.meta.specLevels[k]).join(', ') : ''} · ${R.meta.school ? 'Schulbonus ' + esc(R.meta.school) : 'kein Schulbonus'}</div></div>
       </div>
       ${actTiles ? `<h3 class="acth">Werte pro Aktion</h3><div class="tiles acts">${actTiles}</div>` : ''}
       <div class="adv-only"><h3 style="margin:16px 0 4px">Score-Verteilung</h3>
@@ -23757,6 +23777,7 @@ function renderResults() {
   el.querySelectorAll('[data-cdel]').forEach(b => b.addEventListener('click', () => { S.compare.splice(+b.dataset.cdel, 1); save(); renderResults(); }));
   el.querySelectorAll('[data-wyl]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.wyl, box = el.querySelector(`[data-wyb="${i}"]`), w = R.sample.why && R.sample.why[i]; if (!box || !w) return; const on = box.hidden; if (on && !box.innerHTML) box.innerHTML = HFH.whyHtml(w); box.hidden = !on; b.setAttribute('aria-expanded', String(on)); }));
   const rs = document.getElementById('reSim'); if (rs) rs.addEventListener('click', runSim);
+  const sw = document.getElementById('subWarnBtn'); if (sw) sw.addEventListener('click', () => { setNav('lineup'); openPlan(); });
   // replay of one of the best matches: same team, rules and seed as in the simulation, played on auto (play.js opts.replay)
   el.querySelectorAll('[data-replay]').forEach(b => b.addEventListener('click', () => { const x = R.top[+b.dataset.replay];
     HFH.PLAY.open({D, team: clone(R.replay.team), cc: clone(R.replay.cc), name: R.teamName, seed: x.seed, replay: true, onClose: () => { const n = document.querySelector(`[data-replay="${b.dataset.replay}"]`); if (n) n.focus(); }}); }));
@@ -24190,7 +24211,7 @@ try { let n = potUnique(S.team); for (const pr of Object.values(S.profiles)) for
 // 100 matches (12.11.2026, the owner's wish: less lag while the page loads; before 300). The old default 300 became 100 once
 // ('runs100'); a number chosen by hand after that stays, the first run on load takes at most 100 of it
 store.set('runs100', true);
-setTimeout(() => { if (!S.result) { const keep = S.runs; S.runs = Math.min(+S.runs || 100, 100); runSim(); S.runs = keep; } }, 50);
+setTimeout(() => { if (!S.result) { const keep = S.runs; S.runs = Math.min(+S.runs || 100, 100); runSim('auto'); S.runs = keep; } }, 50);
 // the tour at the start, unless switched off with its box (and not in automated browsers, so the tests see the page)
 tutAuto(S.tab);
 // what is new since the last visit (after the tour check, so a first visit gets the tour and no popup)
@@ -27052,5 +27073,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=2"></script><script src="scantake.js?v=3" defer></script><script src="kontotake.js?v=4" defer></script><script src="sharetake.js?v=1" defer></script><script src="potplan.js?v=2" defer></script>
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=2"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=1" defer></script><script src="kontotake.js?v=4" defer></script><script src="sharetake.js?v=1" defer></script><script src="potplan.js?v=2" defer></script>
 </body></html>

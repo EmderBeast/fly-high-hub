@@ -585,6 +585,7 @@ window.HFH_JPCHG.params = {
   const hm = () => HM[L()] || HM.en;
   // Neu im Hub: neueste zuerst, höchstens 5 werden gezeigt (Text de/en, andere Sprachen nehmen en)
   const HUBNEWS = [
+    ["2026-12-17", "Hub neu geordnet: Team Builder ganz oben, Simulator / Inventory / Videos / AI Coach / Tierlist je eine Seite mit Schalter CC | Peak, Banner und Release-Plan zusammen (Schalter „Predictions“), Startseite zeigt die aktuelle Club-Contest-Schule. CC-Simulator: dein Spielkonto aus dem HFH Client bringt die Aufstellungen aus dem Spiel als Team-Tabs mit (gleicher Name, gleicher Coach), ältere Mitschnitte wählbar, Warnung ohne Wechsel", "Hub reorganised: Team Builder at the top, Simulator / Inventory / Videos / AI Coach / Tierlist are one page each with a CC | Peak switch, Banners and Release plan merged (switch “Predictions”), the main page shows the current Club Contest school. CC simulator: your game account from the HFH Client brings the lineups from the game as team tabs (same name, same coach), older captures selectable, warning when no substitutions are set"],
     ["2026-12-16", "Pull-Planer im Diamanten-Rechner simuliert jetzt deine Züge: mehrere Kopien je Banner, Pity läuft über alle SP-Banner weiter, Banner-Belohnungen (Zug 10 und 50 = SP-Tickets, Zug 200 = Gratis-Kopie), Reserve und ein 🎲 Probelauf", "The pull planner in the diamond calculator now simulates your pulls: several copies per banner, pity carrying over between SP banners, banner rewards (pulls 10 and 50 = SP tickets, pull 200 = free copy), a reserve and a 🎲 test run"],
     ["2026-12-15", "Neu: Sachen mit 📌 anpinnen – Spieler, Memories, Videos, dein CC- und Peak-Team, Perfekte Potentials oder ganze Seiten. Angepinntes steht oben auf der Startseite, bei „Für dich“ und in der Leiste, Reihenfolge änderbar, läuft übers Hub-Konto mit", "New: pin anything with 📌 – players, memories, videos, your CC and Peak team, perfect potentials or whole pages. Pins show at the top of the main page, in “For you” and in the top bar, can be reordered and sync with your Hub account"],
     ["2026-12-15", "Neu: „Für dich“ – dein bestes CC- und Peak-Team aus deinen Karten und die eine Karte, die dir am meisten bringt. Dazu Banner-Wert (lohnt sich das Banner für dein Konto?), JP-Vorschau, wöchentlicher Meta-Bericht, Bestenlisten und Teams per Kurzlink mit Bild teilen", "New: “For you” – your best CC and Peak team from your cards and the one card that helps you most. Plus Banner worth (is the banner worth it for your account?), JP preview, a weekly meta report, leaderboards and sharing teams as a short link with an image"],
@@ -605,6 +606,7 @@ window.HFH_JPCHG.params = {
     ["2026-12-10", "Deutlich schneller: CC-Simulator 12,3 → 7,3 MB, Wiki-Start 3 MB leichter", "Much faster: CC Simulator 12.3 → 7.3 MB, wiki start 3 MB lighter"]];
   // Übersetzungen der News (ES/FR/PT), Schlüssel = englischer Text. Fehlt einer, wird Englisch gezeigt.
   const HUBNEWS_TR = {
+    "Hub reorganised: Team Builder at the top, Simulator / Inventory / Videos / AI Coach / Tierlist are one page each with a CC | Peak switch, Banners and Release plan merged (switch “Predictions”), the main page shows the current Club Contest school. CC simulator: your game account from the HFH Client brings the lineups from the game as team tabs (same name, same coach), older captures selectable, warning when no substitutions are set": { es: "Hub reorganizado: Team Builder arriba del todo, Simulator / Inventory / Videos / AI Coach / Tierlist son una sola página cada uno con interruptor CC | Peak, Banners y Release plan unidos (interruptor “Predictions”), la página principal muestra la escuela actual del Club Contest. Simulador CC: tu cuenta del juego desde el HFH Client trae las alineaciones del juego como pestañas de equipo (mismo nombre, mismo Coach), capturas anteriores seleccionables, aviso si no hay sustituciones", fr: "Hub réorganisé : Team Builder tout en haut, Simulator / Inventory / Videos / AI Coach / Tierlist sont une seule page chacun avec un interrupteur CC | Peak, Banners et Release plan réunis (interrupteur « Predictions »), la page d’accueil montre l’école actuelle du Club Contest. Simulateur CC : ton compte de jeu depuis le HFH Client apporte les compositions du jeu comme onglets d’équipe (même nom, même Coach), anciennes captures sélectionnables, avertissement sans remplacements", pt: "Hub reorganizado: Team Builder no topo, Simulator / Inventory / Videos / AI Coach / Tierlist são uma página cada com interruptor CC | Peak, Banners e Release plan juntos (interruptor “Predictions”), a página inicial mostra a escola atual do Club Contest. Simulador CC: a tua conta do jogo a partir do HFH Client traz as formações do jogo como separadores de equipa (mesmo nome, mesmo Coach), capturas antigas selecionáveis, aviso quando não há substituições" },
     "The pull planner in the diamond calculator now simulates your pulls: several copies per banner, pity carrying over between SP banners, banner rewards (pulls 10 and 50 = SP tickets, pull 200 = free copy), a reserve and a 🎲 test run": { es: "El planificador de tiradas de la calculadora de diamantes ahora simula tus tiradas: varias copias por banner, pity que sigue entre banners SP, recompensas del banner (tiradas 10 y 50 = tickets SP, tirada 200 = copia gratis), reserva y una 🎲 prueba", fr: "Le planificateur de tirages du calculateur de diamants simule maintenant tes tirages : plusieurs copies par bannière, pity qui continue entre bannières SP, récompenses de bannière (tirages 10 et 50 = tickets SP, tirage 200 = copie gratuite), réserve et un 🎲 essai", pt: "O planejador de giros da calculadora de diamantes agora simula seus giros: várias cópias por banner, pity que continua entre banners SP, recompensas do banner (giros 10 e 50 = tickets SP, giro 200 = cópia grátis), reserva e um 🎲 teste" },
     "New: pin anything with 📌 – players, memories, videos, your CC and Peak team, perfect potentials or whole pages. Pins show at the top of the main page, in “For you” and in the top bar, can be reordered and sync with your Hub account": { es: "Nuevo: fija lo que quieras con 📌 – jugadores, memorias, vídeos, tu equipo de CC y de Peak, potenciales perfectos o páginas enteras. Lo fijado aparece arriba en la página principal, en “For you” y en la barra superior, se puede reordenar y se sincroniza con tu cuenta del Hub", fr: "Nouveau : épingle ce que tu veux avec 📌 – joueurs, souvenirs, vidéos, ton équipe CC et Peak, potentiels parfaits ou pages entières. Les épingles apparaissent en haut de la page d’accueil, dans « For you » et dans la barre du haut, se réordonnent et se synchronisent avec ton compte Hub", pt: "Novo: fixe o que quiser com 📌 – jogadores, memórias, vídeos, seu time de CC e de Peak, potenciais perfeitos ou páginas inteiras. O que estiver fixado aparece no topo da página inicial, em “For you” e na barra superior, pode ser reordenado e sincroniza com sua conta do Hub" },
     "The main page now shows every running event in Global and Japan with time left and rewards. Click one for the details": { es: "La página principal muestra ahora todos los eventos activos de Global y Japón con el tiempo restante y las recompensas. Haz clic en uno para ver los detalles", fr: "La page d'accueil affiche maintenant tous les événements en cours sur Global et au Japon, avec le temps restant et les récompenses. Clique sur l'un d'eux pour les détails", pt: "A página inicial agora mostra todos os eventos ativos no Global e no Japão com tempo restante e recompensas. Clique em um para ver os detalhes" },
@@ -705,6 +707,25 @@ window.HFH_JPCHG.params = {
       <div class="wk-cols wk-up"><div><div class="wu-h">${h.newC}</div>${nw}</div><div><div class="wu-h rr">${h.rrC}</div>${rr || `<p class="hint2">${h.noRr}</p>`}</div></div>
       <p>${a("releases", t.rel + " →")} · ${a("banners", t.allBan + " →")}</p></div>`;
   }
+  /* Club Contest auf der Startseite (17.12.2026, Emder: „auf der Startseite anzeigen, welche Schule gerade in CC Global ist“):
+     Gegner-Schule dieser Woche mit Stufe-10-Aufstellung, dazu die nächste. Rechnung wie renderCC (CC_ORDER, ccAt, Wechsel montags). */
+  const HCC = { de: { h: "Club Contest diese Woche (Global)", vs: "Gegner", next: "Danach", from: "ab", all: "Reihenfolge & Aufstellungen", sim: "Im Simulator testen" },
+    en: { h: "Club Contest this week (Global)", vs: "Opponent", next: "Up next", from: "from", all: "Order & lineups", sim: "Test in the simulator" },
+    es: { h: "Club Contest esta semana (Global)", vs: "Rival", next: "Después", from: "desde", all: "Orden y alineaciones", sim: "Probar en el simulador" },
+    fr: { h: "Club Contest cette semaine (Global)", vs: "Adversaire", next: "Ensuite", from: "dès le", all: "Ordre et compositions", sim: "Tester dans le simulateur" },
+    pt: { h: "Club Contest nesta semana (Global)", vs: "Adversário", next: "Depois", from: "a partir de", all: "Ordem e escalações", sim: "Testar no simulador" } };
+  function homeCC(now) {
+    try {
+      const x = HCC[L()] || HCC.en, cur = ccAt(now), nx = (cur + 1) % 8, ws = ccWeekStart(now), nd = new Date(ws); nd.setDate(nd.getDate() + 7);
+      const s = CC_ORDER[cur], co = D.coaches.find((c) => c.school === s), top = CC_BOSS[cur][CC_BOSS[cur].length - 1][2].map((id) => charBy(id)).filter(Boolean);
+      const days = Math.max(0, Math.round((nd - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5));
+      return `<div class="wk-homecc"><a class="hc-now" href="#clubcontest"><span class="hc-l">🏟️ ${x.h}</span>
+          <span class="hc-s">${co ? `<img src="${img.coach(co.id)}" alt="">` : ""}<span><small>${x.vs}</small><b>${esc(sName(s))}</b></span></span>
+          <span class="wk-sch-heads">${top.map((c) => `<img class="head r-${c.rarity}" src="${img.head(c.id)}" alt="" title="${esc(cName(c))}">`).join("")}</span></a>
+        <div class="hc-side"><span><small>${x.next} · ${x.from} ${fmtD(nd)} (${hm().inD(days)})</small><b>${esc(sName(CC_ORDER[nx]))}</b></span>
+          <span class="hc-links"><a class="chip" href="#clubcontest">${x.all} →</a><a class="chip" href="/#cc/lineup" target="_top">${x.sim} →</a></span></div></div>`;
+    } catch (e) { return ""; }
+  }
   function homeTools(u0) {
     const h = hm(), k = h.tk, lab = (id, d) => { const el = document.getElementById(id); return el ? el.textContent : d; };
     const nx = soonList()[0], nxN = nx ? relName(nx) : "";
@@ -776,6 +797,7 @@ window.HFH_JPCHG.params = {
     root.innerHTML = `<div class="wk-hero"><div><div class="eyebrow">HAIKYU!! FLY HIGH</div><h1>${t.welcome}</h1><p>${t.intro} <b>${hm().intro2}</b></p>
         <div class="wk-hero-b"><button type="button" class="btn" data-wsearch>⌕ ${t.searchHint}</button><button type="button" class="btn ghost" data-random>🎲 ${t.random}</button><span class="hint2" style="margin:0">${t.articles(total)}</span></div></div>
         <img class="wk-hero-img" src="${img.half(fp.id)}" alt=""></div>
+      ${homeCC(now)}
       ${homeClient()}
       <div class="wk-vidtop"></div>
       ${homeTools(u0)}
@@ -846,13 +868,40 @@ window.HFH_JPCHG.params = {
   /* ---------------------------------------------------------------- Kategorie: Banner */
   let byear = "", breg = "gl";
   const regTabs = (cur, attr, withCmp) => `<div class="tabs2">${(withCmp ? [["cmp", w().cmp]] : []).concat([["gl", w().gl], ["jp", w().jp]]).map(([k, l]) => `<button type="button" data-${attr}="${k}" class="${cur === k ? "on" : ""}">${esc(l)}</button>`).join("")}</div>`;
+  // Banner & Release-Plan auf einer Seite (17.12.2026, Emder: „banners und release plan weiß ich nicht wirklich was der unterschied
+  // ist … soll das wie bei events auch einen schalter bekommen der predictions anzeigt“). Der Release-Plan war dieselbe Bannerliste
+  // plus Schätzungen (JP-Datum + Abstand): die stehen jetzt hinter dem Schalter „Predictions“. #releases leitet hierher.
+  let bpred = (() => { try { return localStorage.getItem("hfh:banPred") === "1"; } catch (x) { return false; } })();
+  const BPT = { de: { pred: "Predictions", tip: (l) => `Zeigt, wann Japan-Karten voraussichtlich nach Global kommen (japanisches Datum + ${l} Tage)`, soonH: "Kommt nach Global", all: "Alle Charaktere: Japan und Global im Vergleich", ban: "Banner", none: "Gerade ist nichts angekündigt oder geschätzt." },
+    en: { pred: "Predictions", tip: (l) => `Shows when Japan cards are expected on Global (Japanese date + ${l} days)`, soonH: "Coming to Global", all: "All characters: Japan and Global compared", ban: "Banners", none: "Nothing announced or estimated right now." },
+    es: { pred: "Predicciones", tip: (l) => `Muestra cuándo se esperan en Global las cartas de Japón (fecha japonesa + ${l} días)`, soonH: "Llegan a Global", all: "Todos los personajes: Japón y Global comparados", ban: "Banners", none: "Ahora mismo no hay nada anunciado ni estimado." },
+    fr: { pred: "Prévisions", tip: (l) => `Montre quand les cartes du Japon sont attendues sur Global (date japonaise + ${l} jours)`, soonH: "Bientôt sur Global", all: "Tous les personnages : Japon et Global comparés", ban: "Bannières", none: "Rien d'annoncé ni d'estimé pour l'instant." },
+    pt: { pred: "Previsões", tip: (l) => `Mostra quando as cartas do Japão devem chegar ao Global (data japonesa + ${l} dias)`, soonH: "Chegando ao Global", all: "Todos os personagens: Japão e Global comparados", ban: "Banners", none: "Nada anunciado ou estimado no momento." } };
+  const bpT = () => BPT[L()] || BPT.en;
+  function relTable(ls, now) {
+    const t = w();
+    return `<table class="wk-tbl wk-rel"><tr><th>${t.players}</th><th>${t.rarity}</th><th>🇯🇵 ${t.jp}</th><th>🌍 ${t.gl}</th><th>${t.lag}</th></tr>${ls.map((c) => {
+      const g = glDate(c), fut = g && g >= now; return `<tr class="${fut ? "fut" : ""}"><td>${relHead(c)}</td><td>${orb(c.r, "orb-s")} ${c.r}</td><td class="nw">${relDateCell(c, "jp")}</td><td class="nw">${relDateCell(c, "gl")}</td><td class="nw">${c.jp && g ? t.days(daysBetween(c.jp, g)) : "–"}</td></tr>`; }).join("")}</table>`;
+  }
   function renderBanners() {
     const root = $("#tab-banners"); if (!root) return;
-    const t = w(), now = new Date(), all = banners(breg), years = [...new Set(all.map((b) => b.s.getFullYear()))];
+    const t = w(), p = bpT(), now = new Date(), all = banners(breg), years = [...new Set(all.map((b) => b.s.getFullYear()))];
     const ls = all.filter((b) => !byear || b.s.getFullYear() === +byear);
-    root.innerHTML = `<p class="wk-intro">${t.bannersIntro}</p><div class="wk-bar">${REL ? regTabs(breg, "breg") : ""}<select class="fselect" data-by><option value="">${t.allYears}</option>${years.map((y) => `<option${String(y) === byear ? " selected" : ""}>${y}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
+    const sw = REL && breg === "gl" ? `<button type="button" class="ev-predsw${bpred ? " on" : ""}" data-bpred title="${esc(p.tip(LAG))}" aria-pressed="${bpred}"><span class="sw"></span>${p.pred}</button>` : "";
+    let pred = "";
+    if (REL && bpred && breg === "gl") {
+      const day = now.toISOString().slice(0, 10), cmp = Object.values(RELC).filter((c) => c.jp || c.gl);
+      const soon = cmp.filter((c) => (glDate(c) || "") >= day).sort((x, y) => glDate(x) < glDate(y) ? -1 : 1);
+      const rest = cmp.slice().sort((x, y) => (glDate(y) || "9") < (glDate(x) || "9") ? -1 : 1);
+      pred = `<div class="wk-panel wk-pred" style="padding:0;overflow-x:auto"><h2 class="wk-h2" style="margin:12px 14px 4px">🔮 ${p.soonH} <small class="wk-sm">${soon.length}</small></h2>${soon.length ? relTable(soon, day) : `<p class="hint2" style="margin:8px 14px">${p.none}</p>`}
+        <p class="hint2" style="margin:8px 14px">${t.relNote(fmtD(dOf(REL.made)), LAG)}</p>
+        <details class="wk-predall" style="margin:0 14px 12px"><summary>${p.all} (${rest.length})</summary><div style="overflow-x:auto">${relTable(rest, day)}</div></details></div>
+        <h2 class="wk-h2">${p.ban}</h2>`;
+    }
+    root.innerHTML = `<p class="wk-intro">${t.bannersIntro}</p><div class="wk-bar">${REL ? regTabs(breg, "breg") : ""}${sw}<select class="fselect" data-by><option value="">${t.allYears}</option>${years.map((y) => `<option${String(y) === byear ? " selected" : ""}>${y}</option>`).join("")}</select><span class="count">${ls.length}</span></div>${pred}
       <div class="wk-panel" style="padding:0"><table class="wk-tbl wk-ban"><tr><th>${t.from} – ${t.to}</th><th>${t.title}</th><th>${t.players}</th></tr>${ls.map((b) => banRow(b, now)).join("")}</table></div>`;
   }
+  document.addEventListener("click", (e) => { const b = e.target.closest("#tab-banners [data-bpred]"); if (!b) return; bpred = !bpred; try { localStorage.setItem("hfh:banPred", bpred ? "1" : "0"); } catch (x) {} renderBanners(); });
 
   /* ---------------------------------------------------------------- Release-Plan Global / Japan */
   let rreg = "cmp", rnew = false;
@@ -866,22 +915,10 @@ window.HFH_JPCHG.params = {
   const glDate = (c) => c.gl || c.glEst || "";
   function relHead(c) { const x = charBy(c.id); return x ? `<a class="wk-bc" href="#player-${c.id}"><img src="${img.head(c.id)}" alt="">${esc(cName(x))}</a>` : `<span>${esc(relName(c))}</span>`; }
   function renderReleases() {
-    const root = $("#tab-releases"); if (!root) return;
-    const t = w(), now = new Date().toISOString().slice(0, 10);
-    if (!REL) { root.innerHTML = `<p class="hint2">${t.none}</p>`; return; }
-    let body;
-    if (rreg === "cmp") {
-      let ls = Object.values(RELC).filter((c) => c.jp || c.gl).sort((x, y) => (glDate(y) || "9") < (glDate(x) || "9") ? -1 : 1);
-      if (rnew) ls = ls.filter((c) => (glDate(c) || "9") >= now);
-      body = `<table class="wk-tbl wk-rel"><tr><th>${t.players}</th><th>${t.rarity}</th><th>🇯🇵 ${t.jp}</th><th>🌍 ${t.gl}</th><th>${t.lag}</th></tr>${ls.map((c) => {
-        const g = glDate(c), fut = g && g >= now; return `<tr class="${fut ? "fut" : ""}"><td>${relHead(c)}</td><td>${orb(c.r, "orb-s")} ${c.r}</td><td class="nw">${relDateCell(c, "jp")}</td><td class="nw">${relDateCell(c, "gl")}</td><td class="nw">${c.jp && g ? t.days(daysBetween(c.jp, g)) : "–"}</td></tr>`; }).join("")}</table>`;
-    } else {
-      const now2 = new Date(); let ls = banners(rreg);
-      if (rnew) ls = ls.filter((b) => b.e >= now2);
-      body = `<table class="wk-tbl wk-ban"><tr><th>${t.from} – ${t.to}</th><th>${t.title}</th><th>${t.players}</th></tr>${ls.map((b) => banRow(b, now2)).join("")}</table>`;
-    }
-    root.innerHTML = `<p class="wk-intro">${t.relIntro}</p><div class="wk-bar">${regTabs(rreg, "rreg", true)}<label class="wk-chk"><input type="checkbox" data-rnew${rnew ? " checked" : ""}> ${t.onlyNew}</label></div>
-      <div class="wk-panel" style="padding:0;overflow-x:auto">${body}</div><p class="hint2">${t.relNote(fmtD(dOf(REL.made)), LAG)}</p>`;
+    // alte Adresse #releases (Release-Plan): dieselbe Seite wie Banner, Schalter „Predictions“ an, Global
+    bpred = true; breg = "gl"; byear = ""; try { localStorage.setItem("hfh:banPred", "1"); } catch (x) {}
+    const root = $("#tab-releases"); if (root) root.innerHTML = "";
+    setTimeout(() => { const tb = document.getElementById("tabBan"); if (tb) tb.click(); else location.hash = "banners"; }, 0);
   }
   function soonList() {
     if (!REL) return [];
@@ -1595,9 +1632,9 @@ window.HFH_JPCHG.params = {
     const viewTabs = `<div class="tabs2">${[["tl", t.vTl], ["list", t.vList]].map(([k, l]) => `<button type="button" data-evview="${k}" class="${evView === k ? "on" : ""}">${l}</button>`).join("")}</div>` + (evReg === "gl" ? `<button type="button" class="ev-predsw${evPred ? " on" : ""}" data-evpred title="${esc(t.predTip(LAG))}" aria-pressed="${evPred}"><span class="sw"></span>${t.pred}</button>` : "");
     if (evView === "tl") {
       root.innerHTML = `<p class="wk-intro">${t.intro}</p><div class="wk-bar">${regTabs(evReg, "evreg")}${viewTabs}<select class="fselect" data-evk><option value="">${t.all}</option>${kinds.map((k) => `<option value="${k}"${k === evKind ? " selected" : ""}>${esc(t.k[k] || k)}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
-        <h1 class="ev-reg">${flag}</h1>${expH}${evVid()}<p class="hint2">${t.tlHint} ${t.tz(evTz())}${EVOLD ? "" : " " + t.loading}</p>
+        <h1 class="ev-reg">${flag}</h1>${expH}<p class="hint2">${t.tlHint} ${t.tz(evTz())}${EVOLD ? "" : " " + t.loading}</p>
         <div class="ev-tlnav"><button type="button" class="btn small" data-evscroll="-1">←</button><button type="button" class="btn small" data-evscroll="0">${t.today}</button><button type="button" class="btn small" data-evscroll="1">→</button></div>
-        ${evRoadmap(ls, now)}<p class="hint2">${t.note(fmtD(dOf(EVD.made)))}</p>`;
+        ${evRoadmap(ls, now)}<p class="hint2">${t.note(fmtD(dOf(EVD.made)))}</p>${evVid()}`;
       const tl = root.querySelector(".ev-tl"), c = tl.querySelector(".ev-mh.now") || tl.querySelector(".ev-mh.fut") || tl.querySelector(".ev-mh:last-of-type");
       if (c) tl.scrollLeft = Math.max(0, c.offsetLeft - 2 * c.offsetWidth);
       return;
@@ -1607,9 +1644,9 @@ window.HFH_JPCHG.params = {
     const col = (m) => { const arr = g[m], cls = m === cur ? " now" : m < cur ? " old" : " fut", c = EVMC[(+m.slice(5, 7) - 1) % EVMC.length];
       return `<div class="ev-col${cls}" style="--mc:${c}"><div class="ev-colh"><b>${esc(mH(m))}</b><span>${m === cur ? t.nowMonth + " · " : ""}${t.nEv(arr.length)}</span></div><div class="ev-colb">${arr.map((e) => evCard(e, now)).join("")}</div></div>`; };
     root.innerHTML = `<p class="wk-intro">${t.intro}</p><div class="wk-bar">${regTabs(evReg, "evreg")}${viewTabs}<select class="fselect" data-evk><option value="">${t.all}</option>${kinds.map((k) => `<option value="${k}"${k === evKind ? " selected" : ""}>${esc(t.k[k] || k)}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
-      <h1 class="ev-reg">${flag}</h1>${expH}${evVid()}<p class="hint2">${t.listHint} ${t.tz(evTz())}${EVOLD ? "" : " " + t.loading}</p>
+      <h1 class="ev-reg">${flag}</h1>${expH}<p class="hint2">${t.listHint} ${t.tz(evTz())}${EVOLD ? "" : " " + t.loading}</p>
       <div class="ev-tlnav"><button type="button" class="btn small" data-evscroll="-1">←</button><button type="button" class="btn small" data-evscroll="0">${t.today}</button><button type="button" class="btn small" data-evscroll="1">→</button></div>
-      <div class="ev-tl ev-cols">${ks.map(col).join("")}</div><p class="hint2">${t.note(fmtD(dOf(EVD.made)))}</p>`;
+      <div class="ev-tl ev-cols">${ks.map(col).join("")}</div><p class="hint2">${t.note(fmtD(dOf(EVD.made)))}</p>${evVid()}`;
     const tl = root.querySelector(".ev-tl"), c0 = tl.querySelector(".ev-col.now") || tl.querySelector(".ev-col.fut") || tl.lastElementChild;
     if (c0) tl.scrollLeft = Math.max(0, c0.offsetLeft - tl.offsetLeft - 320);
   }

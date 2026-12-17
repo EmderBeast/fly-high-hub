@@ -8,6 +8,8 @@
   H.loadData(window.HFH_RAW);
   const D = H.DATA; let GTR = window.HFH_GTR || {}; // bei Englisch wird lib/tr-game.js erst beim Sprachwechsel geladen (siehe HFHB.gtr)
   const L = () => { try { return S.lang || "de"; } catch (e) { return "de"; } };
+  let bondMissOpen = false;   // Team Builder: „fehlt noch“-Bonds aufgeklappt? (bleibt über das Neuzeichnen)
+  document.addEventListener("toggle", (e) => { if (e.target && e.target.classList && e.target.classList.contains("bondmiss")) bondMissOpen = e.target.open; }, true);
   const LOC = () => ({ de: "de-DE", en: "en-US", es: "es-ES", fr: "fr-FR", pt: "pt-BR" })[L()] || "en-US";
   const nf = (n) => Math.round(n).toLocaleString(LOC());
   const $ = (s, r) => (r || document).querySelector(s);
@@ -476,7 +478,14 @@
       <p class="hint2" style="margin-top:8px">${t.tapHint}</p>
       <div class="info-grid">
         <div class="panel"><h3 class="sec" style="margin-top:0">${t.depBonds}</h3>${schoolOn.map(([s, n]) => `<div class="bondline"><span><b>${esc(s)} (${n})</b><small>${esc(gt(D.schools[s]))}</small></span></div>`).join("")}
-          ${relBonds.length ? relBonds.map((b) => { const on = b.chars.every((i) => depIds.has(i)); return `<div class="bondline${on ? "" : " off"}"><span class="heads">${b.chars.map((i) => charBy(i)).filter(Boolean).map((x) => `<img class="head r-${x.rarity}" src="${img.head(x.id)}" alt="" title="${esc(cName(x))}" style="${depIds.has(x.id) ? "" : "filter:grayscale(1);opacity:.5"}">`).join("")}</span><span><b>${esc(gt(b.name))}</b><small>${on ? t.active : t.inactive}</small></span></div>`; }).join("") : (schoolOn.length ? "" : `<p class="hint2">${t.noBonds}</p>`)}
+          ${(() => {
+            // 17.12.2026 (Emder): Bonds, für die noch Spieler fehlen, stehen eingeklappt hinter einem Pfeil
+            const line = (b, on) => `<div class="bondline${on ? "" : " off"}"><span class="heads">${b.chars.map((i) => charBy(i)).filter(Boolean).map((x) => `<img class="head r-${x.rarity}" src="${img.head(x.id)}" alt="" title="${esc(cName(x))}" style="${depIds.has(x.id) ? "" : "filter:grayscale(1);opacity:.5"}">`).join("")}</span><span><b>${esc(gt(b.name))}</b><small>${on ? t.active : t.inactive}</small></span></div>`;
+            const on = relBonds.filter((b) => b.chars.every((i) => depIds.has(i))), off = relBonds.filter((b) => !on.includes(b));
+            const mt = ({ de: (n) => `${n} weitere, für die noch Spieler fehlen`, en: (n) => `${n} more that still need players`, es: (n) => `${n} más a los que les faltan jugadores`, fr: (n) => `${n} autres auxquelles il manque des joueurs`, pt: (n) => `${n} a mais que ainda precisam de jogadores` })[L()] || ((n) => `${n} more that still need players`);
+            return (on.length ? on.map((b) => line(b, true)).join("") : (schoolOn.length || off.length ? "" : `<p class="hint2">${t.noBonds}</p>`))
+              + (off.length ? `<details class="bondmiss"${bondMissOpen ? " open" : ""}><summary>${esc(mt(off.length))}</summary>${off.map((b) => line(b, false)).join("")}</details>` : "");
+          })()}
           ${schoolOn.length ? "" : `<p class="hint2" style="margin-top:8px">${t.schoolNone}</p>`}</div>
         <div class="panel adv-only blk"><h3 class="sec" style="margin-top:0">${t.acc}</h3><div class="cfg">
           <label>${t.collLv}<input type="number" min="0" max="5" data-acc="collLv" value="${ACC.collLv}"></label>
