@@ -27,13 +27,15 @@ ok(LIST.items.some((x) => x.k === "c5506:S3:bench") && LIST.items.some((x) => x.
 // Karten: 5205 SP (Shirabu BB), 5501 SP (Oikawa ScF, bleibt auf der Bank), 5401 (wird eingewechselt), 5506 SP (Konoha ScF, nur JP),
 // 1101 SSR, dazu eine SR-Karte für den Ausschluss
 const low = D.characters.find((c) => c.rarity === "SR").id;
-const home = [5205, 1101, low, 1102, 1103, 1104, 1105, 5501, 5401, 5506];   // 7-9 = Bank
+const home = [5205, 1101, low, 1102, 1103, 1104, 1105, 5501, 5401, 5506, 5103];   // 7-10 = Bank
 const away = [1601, 1301, 1201, 1704, 2707, 2711, 1109];
-const text = F.match({ home, away, rallies: [
-  [{ court: [0, 1, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18], cast: [52051101, 11012001], buffs: [55013111, 55063111, 110010001, 221110501, low * 10000 + 1001], failed: [11014001], cd: [11013001] }],
+const PLAY = [0, 1, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18];   // Ballkontakte: das Match wurde ausgespielt
+const rallies = (hits) => [
+  [{ court: [0, 1, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18], hits, cast: [52051101, 11012001], buffs: [55013111, 55063111, 51031001, 110010001, 221110501, low * 10000 + 1001, 11051001], failed: [11014001], cd: [11013001] }],
   [{ court: [0, 1, 2, 3, 4, 8, 13, 14, 15, 16, 17, 18], buffs: [52055212, 54015201] }],      // 5401 jetzt eingewechselt (Platz 8)
   [{ court: [0, 1, 2, 3, 4, 8, 13, 14, 15, 16, 17, 18], buffs: [54011001, 55015401] }],
-] });
+];
+const text = F.match({ home, away, rallies: rallies(PLAY) });
 const r = S.scanText(text);
 ok(r.ok && r.kind === "cc" && r.pvp === 9 && r.frames === 3, "Match gelesen (3 Frames, CC)");
 ok(r.keys.includes("c5205:S1") && r.keys.includes("c1101:S2") && r.keys.includes("c5205:R2"), "Skills und Resonanz erkannt");
@@ -42,6 +44,21 @@ ok(!r.keys.includes("c1101:S4") && !r.keys.includes("c1101:S3"), "fehlgeschlagen
 ok(r.keys.includes("c5501:S3:bench") && r.keys.includes("c5501:R4:bench") && r.keys.includes("c5506:S3:bench"), "von der Bank: Karte stand nie auf dem Feld");
 ok(r.keys.includes("c5401:R2") && r.keys.includes("c5401:S1") && !r.keys.includes("c5401:R2:bench") && !r.keys.includes("c5401:S1:bench"), "eingewechselte Karte zählt nicht als Bank");
 ok(!r.keys.includes("c5205:S1:bench"), "Feldspieler zählt nicht als Bank");
+ok(r.keys.includes("c1105:S1") && !r.keys.includes("c1105:S1:bench"), "Libero (Platz 6), der noch nicht auf dem Feld stand, zählt nicht als Bank");
+const skipped = S.scanText(F.match({ home, away, rallies: rallies([]) }));
+ok(skipped.ok && !skipped.watched && skipped.keys.includes("c5501:S3") && !skipped.keys.some((k) => k.endsWith(":bench")) && skipped.benchSkipped > 0,
+  "Match fast ohne Ballkontakte (abgebrochen/übersprungen): Skills zählen, Bank-Belege nicht");
+const hitIn = S.scanText(F.match({ home, away, rallies: [[{ court: PLAY, hits: [...PLAY, 7] }], [{ court: PLAY, buffs: [55013111] }]] }));
+ok(hitIn.watched && hitIn.keys.includes("c5501:S3") && !hitIn.keys.includes("c5501:S3:bench"), "wer den Ball gespielt hat, stand auf dem Feld (auch ohne Positionsdaten)");
+// genaue Zuordnung laut Spieltabellen (IDMAP): das Ziffernmuster stimmt nicht bei jeder Karte
+const korai = S.scanText(F.match({ home: [5701, 1109, 5301], away, rallies: [[{ court: PLAY, hits: PLAY, cast: [57016111, 57015111, 11091111, 53015411], buffs: [57018121, 11091111, 52011151] }]] }));
+ok(korai.keys.includes("c5701:R2") && korai.keys.includes("c5701:R4") && korai.keys.includes("c5701:S4"), "Korai SP: Resonanz 2/4 liegen auf 57016/57018, 57015 gehört zu Skill 4");
+ok(korai.keys.includes("c1109:S2") && korai.keys.includes("c1109:S1"), "Skill- und Buff-Nummern getrennt: Skill 11091111 = Oikawa Skill 2, Buff 11091111 = Skill 1");
+ok(korai.keys.includes("c5301:R2") && !korai.keys.includes("c5301:R4"), "Tsukishima SP: 53015411 ist Resonanz 2");
+ok(!korai.keys.some((k) => k.startsWith("c5201:")), "Buff, den mehrere Teile verteilen, ist kein Beleg");
+const IDM = JSON.parse(fs.readFileSync(new URL("./idmap.json", import.meta.url), "utf8"));
+const inScan = JSON.parse(/\/\* IDMAP-ANFANG \*\/\s*const IDMAP = (.*);\s*\/\* IDMAP-ENDE \*\//.exec(fs.readFileSync(new URL("../../client/tests/scan.cjs", import.meta.url), "utf8"))[1]);
+ok(JSON.stringify(inScan) === JSON.stringify(IDM) && Object.keys(IDM.s).length > 30, "Zuordnung im Prüfer = tools/tests/idmap.json");
 ok(S.scanText("kaputt").ok === false && S.scanGzip(Buffer.from("x")).ok === false, "kaputte Datei wird sauber abgelehnt");
 ok(S.scanGzip(F.gz(text)).keys.length === r.keys.length, "gzip-Weg");
 
@@ -91,9 +108,11 @@ const expect = r.keys.filter((k) => by.has(k) && by.get(k).g !== null && by.get(
 ok(res.length === 1 && res[0].discord === "111111111111111111" && res[0].srv === "gl", "Bot prüft den Upload und erfährt, wem er gehört");
 ok(res[0].credited.length === expect.length && expect.length > 0, `Gutschrift für genau die offenen Einträge (${expect.length})`);
 ok(!res[0].credited.some((c) => c.k.startsWith("c" + low)), "SR-Karte gibt keine Punkte");
-const BK = "c5501:S3:bench";
+// ein Bank-Test, der auf Global noch ganz offen ist (hängt nicht am Grundstock: wird aus der Liste gesucht)
+const BK = expect.find((k) => k.endsWith(":bench") && !(by.get(k).base || {}).gl);
+ok(!!BK, "das Test-Match enthält einen offenen Bank-Test");
 const c1 = res[0].credited.find((c) => c.k === BK);
-ok(c1 && c1.first && c1.pts === by.get(BK).pts && /Oikawa/.test(c1.name), "erster Beleg = volle Punkte, mit Namen");
+ok(c1 && c1.first && c1.pts === by.get(BK).pts && c1.name.startsWith(by.get(BK).nm), "erster Beleg = volle Punkte, mit Namen");
 ok(!res[0].credited.some((c) => c.k.startsWith("c5506")), "Karte, die es auf dem Server noch nicht gibt, zählt dort nicht");
 ok((await botRun()).length === 0, "jeder Upload wird nur einmal geprüft");
 let me = (await call(client, U + "?me=1", { headers: asUser(A) })).j;

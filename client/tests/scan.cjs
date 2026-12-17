@@ -67,9 +67,11 @@ function lineup(body) {
 }
 
 // ---------- ein Frame ----------
-// liefert {court:[player_id], ids:[Skill-/Buff-ID], bonds:[aktive Bond-IDs]}
+// liefert {court:[player_id], ids:[Skill-IDs], bids:[Buff-IDs], bonds:[aktive Bond-IDs], hits: Anzahl Ballkontakte}
+// Skill- und Buff-Nummern sind getrennte Nummernkreise (Skill 11091111 gehört zu Oikawas Skill 2, Buff 11091111 zu Skill 1).
 function frame(b) {
-  const court = [], ids = [], bonds = [];
+  const court = [], ids = [], bids = [], bonds = [];
+  let hits = 0;
   each(b, (n, v) => {
     if (typeof v === "number") return;
     if (n === 3) court.push(num(v, 1));                                   // player_data.player_id
@@ -77,24 +79,39 @@ function frame(b) {
       if (m === 7) ints(w, bonds);                                        //   trammel_ids (nur zur Anzeige, zählt nicht als Beleg)
       else if (m === 8 && typeof w !== "number") ids.push(num(w, 3));     //   morale_skill.skill_id
     });
-    else if (n === 5) each(v, (m, w) => { if ((m === 5 || m === 6) && typeof w !== "number") ids.push(num(w, 4)); }); // round_data.action_data/hit_data.skill_id
-    else if (n === 10) each(v, (m, w) => { if (m === 1 && typeof w !== "number") ids.push(num(w, 4)); });             // property_data.changed_property.buff_id
+    else if (n === 5) each(v, (m, w) => {                                 // round_data.action_data/hit_data (HitBallData)
+      if ((m !== 5 && m !== 6) || typeof w === "number") return;
+      ids.push(num(w, 4));                                                //   skill_id
+      court.push(num(w, 1)); hits++;                                      //   hit_player: wer den Ball spielt, steht auf dem Feld
+    });
+    else if (n === 10) each(v, (m, w) => { if (m === 1 && typeof w !== "number") bids.push(num(w, 4)); });            // property_data.changed_property.buff_id
     else if (n === 11) each(v, (m, w) => { if (m !== 3 && m !== 9 && typeof w !== "number") ids.push(num(w, 1)); });  // skill_data.*.skill_id (ohne failed, ohne record_cd)
-    else if (n === 12) each(v, (m, w) => { if (m === 1 && typeof w !== "number") ids.push(num(w, 2)); });             // buff_data.changed_buffs.buff_id
-    else if (n === 15) ids.push(num(v, 2));                               // buff_modified_data.buff_id
+    else if (n === 12) each(v, (m, w) => { if (m === 1 && typeof w !== "number") bids.push(num(w, 2)); });            // buff_data.changed_buffs.buff_id
+    else if (n === 15) bids.push(num(v, 2));                              // buff_modified_data.buff_id
   });
-  return { court, ids: ids.filter((x) => x > 1000000), bonds };
+  const big = (x) => x > 1000000;
+  return { court, ids: ids.filter(big), bids: bids.filter(big), bonds, hits };
 }
 // Nachricht -> Feldnummer der Frames (S2C)
 const FRAMES = { 0x0303: 1, 0x0307: 3, 0x030a: 4, 0x030b: 3 };
 const CREATE = 0x0302;
+const WATCHED = 10;   // so viele Ballkontakte muss ein Match zeigen, damit ein Bank-Beleg zählt
 
 // ---------- ID -> Schlüssel der Testliste ----------
-// 8 Stellen: Karte(4) + Teil (1-4 = S1-S4, 52/54 = R2/R4); 9 Stellen mit 1 vorn: Bond(4); 9 Stellen mit 2 vorn: Memory(6)
-function keyOf(id) {
+// Muster: 8 Stellen = Karte(4) + Teil (1-4 = S1-S4, 52/54 = R2/R4); 9 Stellen mit 1 vorn: Bond(4); 9 Stellen mit 2 vorn: Memory(6).
+// Das Muster stimmt nicht bei jeder Karte (Korai SP: Resonanz auf 57016/57017/57018, Tsukishima SP: 52/54 vertauscht,
+// Oikawa: Skill 11091111 gehört zu Skill 2). IDMAP nennt deshalb die Abweichungen laut Spieltabellen, getrennt nach
+// Skill-Nummern (s) und Buff-Nummern (b); "" = mehrere Teile verteilen die Nummer, also kein eindeutiger Beleg.
+// Erzeugt mit tools/tests/basis/idmap.py (auf dem PC, braucht die Spieltabellen), Kopie in tools/tests/idmap.json. Nicht von Hand ändern.
+/* IDMAP-ANFANG */
+const IDMAP = {"s":{"11031111":"S2","11032111":"S1","11032211":"S1","11032212":"S1","11091111":"S2","11091112":"S2","11091113":"S2","15271111":"S2","15272121":"S1","15571111":"S2","15571121":"S2","15572111":"S1","17052111":"S4","17052121":"S4","17054111":"S2","17054121":"S2","22011101":"S2","22011111":"S2","22012101":"S3","22012201":"S3","22013101":"S1","22013111":"S1","22013121":"S1","22013131":"S1","22013141":"S1","22052101":"S3","22053101":"S2","22074101":"S2","22074201":"S2","22074301":"S2","32021111":"S2","32022111":"S1","52055411":"R2","53015211":"R4","53015411":"R2","53015421":"R2","53025211":"R4","53025241":"R4","53025251":"R4","53025411":"R2","53025431":"R2","57015111":"S4","57015121":"S4","57016111":"R2","57016112":"R2","57017111":"R2","57017121":"R2","57017122":"R2","57017123":"R2","57017124":"R2","57018111":"R4","57018112":"R4","57018113":"R4","57018121":"R4","57018131":"R4"},"b":{"11031111":"S2","11031112":"S2","11031113":"S2","11032111":"S1","11032112":"S1","11032113":"S1","11090000":"S3","11090001":"S3","15271111":"S2","15271112":"S2","15271113":"S2","15272121":"S1","15272122":"S1","15272123":"S1","15571111":"S2","15571112":"S2","15571113":"S2","15571121":"S2","15571122":"S2","15571123":"S2","15572111":"S1","15572112":"S1","15572113":"S1","17052111":"S4","17052112":"S4","17052113":"S4","17052114":"S4","17052115":"S4","17054111":"S2","17054112":"S2","17054113":"S2","17054116":"S2","17054121":"S2","17054122":"S2","17054123":"S2","17054126":"S2","17054127":"S2","17054128":"S2","22011101":"S2","22011102":"S2","22011103":"S2","22012101":"S3","22012102":"S3","22012103":"S3","22012201":"S3","22013100":"S1","22013101":"S1","22052101":"S3","22052102":"S3","22053101":"S2","22053102":"S2","22074101":"S2","22074102":"S2","22074103":"S2","32021111":"S2","32021112":"S2","32021113":"S2","32021121":"S2","32021122":"S2","32021123":"S2","32021141":"S2","32021142":"S2","32021143":"S2","32022111":"S1","32022112":"S1","32022113":"S1","50043311":"R4","50044311":"S1","50045221":"R4","52011151":"","52011181":"","52022171":"S1","52025514":"R4","52035431":"R2","52055411":"R2","52055422":"R2","53015211":"R4","53015411":"R2","53015412":"R2","53015421":"R2","53015422":"R2","53025211":"R4","53025221":"R4","53025231":"R4","53025241":"R4","53025251":"R4","53025411":"R2","53025431":"R2","53025432":"R2","57015111":"S4","57015121":"S4","57016111":"R2","57017111":"R2","57017121":"R2","57017122":"R2","57017123":"R2","57017124":"R2","57018111":"R4","57018121":"R4","57018131":"R4","58021121":"S3","59023121":"R2","60011111":"R2","60011112":"R2","60021111":"R2"}};
+/* IDMAP-ENDE */
+function keyOf(id, buff) {
   const s = String(id);
   if (s.length === 8) {
-    const d = s[4], p = d >= "1" && d <= "4" ? "S" + d : d === "5" && (s[5] === "2" || s[5] === "4") ? "R" + s[5] : "";
+    const fix = (buff ? IDMAP.b : IDMAP.s)[s];
+    if (fix === "") return null;
+    const d = s[4], p = fix || (d >= "1" && d <= "4" ? "S" + d : d === "5" && (s[5] === "2" || s[5] === "4") ? "R" + s[5] : "");
     return p ? { k: `c${s.slice(0, 4)}:${p}`, card: +s.slice(0, 4) } : null;
   }
   if (s.length === 9 && s[0] === "1") return { k: "b" + s.slice(1, 5) };
@@ -116,7 +133,7 @@ function scanText(text) {
   let head;
   try { head = JSON.parse(lines[0]); } catch (e) { return { ok: false, error: "head" }; }
   if (!head || head.hfhsim !== 1) return { ok: false, error: "head" };
-  let lu = null, frames = 0, bad = 0;
+  let lu = null, frames = 0, bad = 0, hits = 0;
   const slotCard = new Map();          // player_id -> Karte
   const everOn = new Set();            // player_ids, die schon einmal auf dem Feld standen
   const keys = new Set(), bench = new Set(), tram = new Set();
@@ -134,17 +151,18 @@ function scanText(text) {
       if (!fno || !lu) continue;
       each(bodyOf(o), (n, v) => {
         if (n !== fno || typeof v === "number") return;
-        const f = frame(v); frames++;
+        const f = frame(v); frames++; hits += f.hits;
         for (const p of f.court) everOn.add(p);
         for (const b of f.bonds) if (b > 0) tram.add(b);
-        for (const id of f.ids) {
-          const key = keyOf(id);
+        const all = f.ids.map((id) => keyOf(id, false)).concat(f.bids.map((id) => keyOf(id, true)));
+        for (const key of all) {
           if (!key) continue;
           keys.add(key.k);
           if (key.card && everOn.size) {
             const slots = [...slotCard].filter(([, c]) => c === key.card).map(([p]) => p);
-            // von der Bank: die Karte ist im Match, aber keiner ihrer Plätze stand bisher auf dem Feld
-            if (slots.length && !slots.some((p) => everOn.has(p))) bench.add(key.k + ":bench");
+            // von der Bank: die Karte sitzt auf einem Bankplatz (7-12 je Seite) und keiner ihrer Plätze stand bisher auf dem Feld.
+            // Ein Libero oder Startspieler, der noch nicht im Bild war, ist KEINE Bank (17.12.: 164 Fehltreffer in Emders Mitschnitten).
+            if (slots.length && slots.every((p) => p % 13 >= 7) && !slots.some((p) => everOn.has(p))) bench.add(key.k + ":bench");
           }
         }
       });
@@ -153,7 +171,11 @@ function scanText(text) {
   if (!lu) return { ok: false, error: "no_lineup", kind: head.kind };
   const cards = [];
   for (const [side, t, off] of [["home", lu.home, 0], ["away", lu.away, 13]]) t.slots.forEach((s, j) => { if (s.card) cards.push({ card: s.card, reso: s.reso, mem: s.mem, side, bench: j >= 7, on: everOn.has(off + j) }); });
-  return { ok: true, kind: head.kind, ver: head.ver || "", pvp: lu.pvp, cards, keys: [...keys, ...bench].sort(), trammel: [...tram].sort(), frames, bad };
+  // Abgebrochene oder übersprungene Matches mit kaum Ballkontakten sagen zu wenig darüber, wer auf dem Feld stand.
+  // Bank-Belege zählen deshalb nur in Matches mit mindestens WATCHED Ballkontakten (in Emders 306 Matches fallen 5 heraus).
+  const watched = hits >= WATCHED;
+  return { ok: true, kind: head.kind, ver: head.ver || "", pvp: lu.pvp, cards, keys: [...keys, ...(watched ? bench : [])].sort(), trammel: [...tram].sort(), frames, bad, hits, watched,
+    benchSkipped: watched ? 0 : bench.size };
 }
 function scanGzip(buf) {
   let raw;
