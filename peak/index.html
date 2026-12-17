@@ -4038,7 +4038,7 @@ body {
 .qs-row .apf-l { align-self: end; }
 .qs-row .sbp { width: 100%; max-width: 86px; }
 </style>
-<link rel="stylesheet" href="/hub/portrait.css?v=1"><script src="/hub/portrait.js?v=1"></script><!-- 17.12.2026: round portraits like the game -->
+<link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=1"></script><!-- 17.12.2026: round portraits like the game -->
 <div class="app" id="app" data-tab="pk-meta">
   <nav class="snav" id="snav" aria-label="Bereiche"></nav>
   <div class="navshade" id="navShade" hidden></div>
@@ -14684,7 +14684,7 @@ function benchHtml(T) {
   return list.map((p, i) => {
     const c = ch(p.id); if (!c) return ''; const rt = ratingOf(p);
     // 17.12.2026 (the user: "die Hintergründe … genauso wie im Spiel"): the game's own bench portrait (hub/portrait.js + .css); the old circle stays for a page without that file
-    if (window.HFH_GP) return `<button type="button" data-kind="bench" data-idx="${i}" class="bdot gp r-${c.rarity.toLowerCase()}" title="${esc(c.name)}" aria-label="Bank ${i + 1}: ${esc(c.name)}, tauschen">${HFH_GP.bench({c, lv: p.lv || 80, power: rt ? fmt(rt.total) : '', alt: HFH.ART.head(c)})}</button>`;
+    if (window.HFH_GP) return `<button type="button" data-kind="bench" data-idx="${i}" class="bdot gp r-${c.rarity.toLowerCase()}" title="${esc(c.name)}" aria-label="Bank ${i + 1}: ${esc(c.name)}, tauschen">${HFH_GP.bench({c, lv: p.lv || 80, power: rt ? String(Math.round(rt.total)) : '', alt: HFH.ART.head(c)})}</button>`;
     return `<button type="button" data-kind="bench" data-idx="${i}" class="bdot r-${c.rarity.toLowerCase()}" style="--rc:${ROLE_COL[c.pos]};--sc:${SCHOOL_COL[c.school] || '#777'}" title="${esc(c.name)}" aria-label="Bank ${i + 1}: ${esc(c.name)}, tauschen"><span class="m">${initials(c.name)}</span>${HFH.ART.head(c) || `<span class="pk-bface art">${HFH.ART.half(c)}</span>`}<img class="ring" src="${HFH.PH.ring}" alt="" draggable="false">${posIcon(c.pos)}<b class="blv" aria-hidden="true">${p.lv || 80}</b>${rt ? `<span class="brt" aria-hidden="true"><i></i>${fmt(rt.total)}</span>` : ''}</button>`;
   }).join('') + add;
 }

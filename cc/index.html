@@ -4344,7 +4344,7 @@ body {
 .cs-tl-note { margin-top: 10px; }
 @media (max-width: 640px) { .cs-tl-n { min-width: 100%; } }
 </style>
-<link rel="stylesheet" href="/hub/portrait.css?v=1"><script src="/hub/portrait.js?v=1"></script><!-- 17.12.2026 (hub only): round portraits like the game -->
+<link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=1"></script><!-- 17.12.2026 (hub only): round portraits like the game -->
 <div class="app" id="app">
   <nav class="snav" id="snav" aria-label="Bereiche"></nav>
   <div class="navshade" id="navShade" hidden></div>
@@ -15786,7 +15786,7 @@ function benchHtml() {
     // in a circle, the level top left, the position on the right, the rating with the bolt below
     const c = ch(p.id), rt = ratingOf(p);
     // 17.12.2026 (hub only, the user: "die Hintergründe … genauso wie im Spiel"): the game's own bench portrait (hub/portrait.js + .css); the old circle stays for a page without that file
-    if (window.HFH_GP) return `<button class="bdot gp r-${c.rarity.toLowerCase()} ${sel ? 'sel' : ''}" data-kind="bench" data-idx="${i}" title="${esc(c.name)} · Lv ${p.lv} · R${p.R}" aria-label="Bankplatz ${i + 1}: ${esc(c.name)}, Level ${p.lv}, Rating ${rt ? fmt(rt.total) : '–'}. Einstellen">${HFH_GP.bench({c, lv: p.lv, power: rt ? fmt(rt.total) : '', alt: HFH.ART.head(c)})}</button>`;
+    if (window.HFH_GP) return `<button class="bdot gp r-${c.rarity.toLowerCase()} ${sel ? 'sel' : ''}" data-kind="bench" data-idx="${i}" title="${esc(c.name)} · Lv ${p.lv} · R${p.R}" aria-label="Bankplatz ${i + 1}: ${esc(c.name)}, Level ${p.lv}, Rating ${rt ? fmt(rt.total) : '–'}. Einstellen">${HFH_GP.bench({c, lv: p.lv, power: rt ? String(Math.round(rt.total)) : '', alt: HFH.ART.head(c)})}</button>`;
     return `<button class="bdot r-${c.rarity.toLowerCase()} ${sel ? 'sel' : ''}" style="--rc:${ROLE_COL[c.pos]};--sc:${SCHOOL_COL[c.school] || '#777'}" data-kind="bench" data-idx="${i}" title="${esc(c.name)} · Lv ${p.lv} · R${p.R}" aria-label="Bankplatz ${i + 1}: ${esc(c.name)}, Level ${p.lv}, Rating ${rt ? fmt(rt.total) : '–'}. Einstellen"><span class="m">${initials(c.name)}</span>${HFH.ART.head(c)}<img class="ring" src="${HFH.PH.ring}" alt="" draggable="false">${posIcon(c.pos)}<b class="blv" aria-hidden="true">${p.lv}</b>${rt ? `<span class="brt" aria-hidden="true"><i></i>${fmt(rt.total)}</span>` : ''}</button>`;
   }).join('');
 }

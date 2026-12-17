@@ -8,7 +8,8 @@
      ring        ui_team_head                -1.0 / -1.0, 104        (thin white line, white segment at the bottom)
      position    B-bzgn_juese_<pos>          +68.74 / +47.9, 31.2
      level       ui_team_bg02                -1.39 / +9.51, 27 x 26, number 19 units, white
-     power       ui_team_strength            +8.81 / +76.25, 22.7 x 25.46; number 18 units, rgb(255,236,162), 1 unit dark outline
+     power       ui_team_strength            +8.81 / +76.25, 22.7 x 25.46; number 18 units, rgb(255,236,162), 1 unit dark outline,
+                 written like the game without a thousands separator (30345)
    The game draws no ring in the colour of the position. */
 
 /* ---- bench place (CC: #court .bs-bench, Peak: the same markup) ---- */
@@ -42,6 +43,10 @@
   .bdot.gp { --gp-pw: none; }
   .bdot.gp.sel { box-shadow: none; }
 }
+
+/* the places stand as close as in the game: 111 units from one place to the next, so 9 units (8.8 % of a portrait) between two */
+.gp-on .bs-bench { gap: 0; }
+.gp-on .bs-bench > .bdot + .bdot { margin-top: 8.8%; }
 
 /* an empty place: the game's grey disc (grxx_di_4, 105.28 units at -1.78 / -3.14) and its plus (grxx_jia, 41.6 units), the blue disc (grxx_di_3) while chosen */
 .gp-on .bdot.empty > img { display: none; }
