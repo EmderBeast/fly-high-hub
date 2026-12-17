@@ -16,27 +16,29 @@
   const AREA_ORDER = ["teams", "cards", "events", "tools", "pro"];
   // [Adresse, Bereich, Gruppe, Name DE, Name EN, Beschreibung DE, Beschreibung EN, top = auf der Übersicht hervorheben]
   const R = [
-    ["wiki/team-builder", "teams", "sim", "Team Builder", "Team Builder", "Team wie im Spiel zusammenstellen, mit Bonds und Teilen-Code.", "Build a team like in the game, with bonds and a share code.", 1],
-    ["cc/lineup", "teams", "sim", "Simulator", "Simulator", "Team aufstellen und simulieren, oben umschalten zwischen Club Contest und Peak.", "Set up a team and simulate it. Switch between Club Contest and Peak at the top.", 1],
-    ["peak/lineup", "teams", "sim", "Peak-Simulator", "Peak simulator", "Eigenes Peak-Team gegen die stärksten Gegner spielen lassen.", "Play your own Peak team against the strongest opponents."],
-    ["cc/inventory", "teams", "sim", "Inventar", "Inventory", "Deine Spieler, Memories, Potentials und Coaches – für Club Contest und Peak, oben umschalten.", "Your players, memories, potentials and coaches – for Club Contest and Peak, switch at the top.", 1],
-    ["peak/inventory", "teams", "sim", "Inventar (Peak)", "Inventory (Peak)", "Deine Spieler für die Peak-Simulation.", "Your players for the Peak simulation."],
-    ["com/feed", "teams", "sim", "Community: Teams & Hilfe", "Community: teams & help", "Teams teilen, um Hilfe fragen und Verbesserungen bekommen: andere sehen dein Team und Inventar und schicken dir ihren Vorschlag.", "Share teams, ask for help and get improvements: others see your team and inventory and send you their suggestion.", 1],
-    ["peak/meta", "teams", "sim", "Peak-Meta", "Peak meta", "Die stärksten Teams im PvP-Modus Peak, für Global und Japan.", "The strongest teams in the Peak PvP mode, Global and Japan.", 1],
-    ["me/for-you", "teams", "sim", "Für dich", "For you", "Dein bestes CC- und Peak-Team aus deinen Karten und die eine Karte, die dir am meisten bringt.", "Your best CC and Peak team from your cards, and the one card that helps you most.", 1],
-    ["scan/team", "teams", "sim", "Team-Scanner", "Team scanner", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt und im CC-Simulator geprüft. Alles bleibt in deinem Browser.", "Upload a lineup screenshot: the cards are recognised and checked in the CC simulator. Everything stays in your browser."],
-    ["wiki/cc-videos", "teams", "sim", "CC- & Peak-Videos", "CC & Peak videos", "Erklärvideos zu Club Contest und Peak: Bestteams mit Rechnung, Guides, kommende SPs. Oben umschalten.", "Explainer videos for Club Contest and Peak: best teams with the math, guides, upcoming SPs. Switch at the top."],
-    ["wiki/peak-videos", "teams", "sim", "Peak-Videos", "Peak videos", "Erklärvideos zu Peak Challenge: Guide, Bestteams, Tierliste, kommende SPs.", "Peak Challenge explainer videos: guide, best teams, tier list, upcoming SPs."],
-    ["peak/improve", "teams", "sim", "Peak-Team verbessern", "Improve Peak team", "Welcher Tausch dein Peak-Team am meisten stärkt.", "Which swap improves your Peak team the most."],
-    ["cc/ai-coach", "teams", "sim", "Team Coach", "Team Coach", "Tipps zu deinem Team, für Club Contest und Peak.", "Tips for your team, for Club Contest and Peak.", 0, "ai coach ki-coach ki coach improve team verbessern improvements"],
-    ["peak/ai-coach", "teams", "sim", "Team Coach (Peak)", "Team Coach (Peak)", "Tipps zu deinem Peak-Team.", "Tips for your Peak team.", 0, "ai coach ki-coach ki coach improve team verbessern"],
-    ["cc/tierlist", "teams", "tier", "Tierlist CC / Peak", "Tier list CC / Peak", "Spieler-Rangliste aus den Simulatoren, für Club Contest und Peak.", "Player ranking from the simulators, for Club Contest and Peak."],
-    ["peak/tierlist", "teams", "tier", "Peak-Tierlist", "Peak tier list", "Spieler-Rangliste für Peak.", "Player ranking for Peak."],
-    ["wiki/tier-list", "teams", "tier", "Eigene Tier List", "Your own tier list", "Spieler selbst einsortieren und die Liste teilen.", "Rank the players yourself and share your list."],
+    // Bereich Teams (17.12.2026, Emder: „wo ist der Peak-Simulator, wo der CC-Simulator?“): links alles für Club Contest, rechts alles für Peak,
+    // darunter der Rest. Jede Fassung hat ihren eigenen Eintrag; der Schalter CC | Peak oben in der Kopfzeile bleibt (TWIN).
+    ["cc/lineup", "teams", "cc", "CC-Simulator", "CC simulator", "Club-Contest-Team aufstellen und viele Matches simulieren: Wie viele Punkte macht dein Team?", "Set up your Club Contest team and simulate many matches: how much does your team score?", 1],
+    ["cc/inventory", "teams", "cc", "Inventar (CC)", "Inventory (CC)", "Deine Spieler, Memories, Potentials und Coaches für den CC-Simulator.", "Your players, memories, potentials and coaches for the CC simulator."],
+    ["cc/ai-coach", "teams", "cc", "Team Coach (CC)", "Team Coach (CC)", "Tipps, wie dein Club-Contest-Team mehr Punkte macht.", "Tips on how your Club Contest team scores more.", 0, "ai coach ki-coach ki coach improve team verbessern improvements"],
+    ["cc/tierlist", "teams", "cc", "CC-Tierlist", "CC tier list", "Spieler-Rangliste für Club Contest, aus dem Simulator.", "Player ranking for Club Contest, from the simulator."],
+    ["wiki/cc-videos", "teams", "cc", "CC-Videos", "CC videos", "Erklärvideos zu Club Contest: Bestteams mit Rechnung, Guides, kommende SPs.", "Club Contest explainer videos: best teams with the math, guides, upcoming SPs."],
+    ["scan/team", "teams", "cc", "Team-Scanner", "Team scanner", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt und im CC-Simulator geprüft. Alles bleibt in deinem Browser.", "Upload a lineup screenshot: the cards are recognised and checked in the CC simulator. Everything stays in your browser."],
+    ["peak/lineup", "teams", "peak", "Peak-Simulator", "Peak simulator", "Eigenes Peak-Team gegen die stärksten Gegner spielen lassen.", "Play your own Peak team against the strongest opponents.", 1],
+    ["peak/meta", "teams", "peak", "Peak-Meta", "Peak meta", "Die stärksten Teams im PvP-Modus Peak, für Global und Japan.", "The strongest teams in the Peak PvP mode, Global and Japan.", 1],
+    ["peak/inventory", "teams", "peak", "Inventar (Peak)", "Inventory (Peak)", "Deine Spieler für die Peak-Simulation.", "Your players for the Peak simulation."],
+    ["peak/improve", "teams", "peak", "Peak-Team verbessern", "Improve Peak team", "Welcher Tausch dein Peak-Team am meisten stärkt.", "Which swap improves your Peak team the most."],
+    ["peak/ai-coach", "teams", "peak", "Team Coach (Peak)", "Team Coach (Peak)", "Tipps zu deinem Peak-Team.", "Tips for your Peak team.", 0, "ai coach ki-coach ki coach improve team verbessern"],
+    ["peak/tierlist", "teams", "peak", "Peak-Tierlist", "Peak tier list", "Spieler-Rangliste für Peak.", "Player ranking for Peak."],
+    ["wiki/peak-videos", "teams", "peak", "Peak-Videos", "Peak videos", "Erklärvideos zu Peak Challenge: Guide, Bestteams, Tierliste, kommende SPs.", "Peak Challenge explainer videos: guide, best teams, tier list, upcoming SPs."],
+    ["wiki/team-builder", "teams", "both", "Team Builder", "Team Builder", "Team wie im Spiel zusammenstellen, mit Bonds und Teilen-Code.", "Build a team like in the game, with bonds and a share code.", 1],
+    ["me/for-you", "teams", "both", "Für dich", "For you", "Dein bestes CC- und Peak-Team aus deinen Karten und die eine Karte, die dir am meisten bringt.", "Your best CC and Peak team from your cards, and the one card that helps you most.", 1],
+    ["com/feed", "teams", "both", "Community: Teams & Hilfe", "Community: teams & help", "Teams teilen, um Hilfe fragen und Verbesserungen bekommen: andere sehen dein Team und Inventar und schicken dir ihren Vorschlag.", "Share teams, ask for help and get improvements: others see your team and inventory and send you their suggestion.", 1],
+    ["wiki/tier-list", "teams", "both", "Eigene Tier List", "Your own tier list", "Spieler selbst einsortieren und die Liste teilen.", "Rank the players yourself and share your list."],
     // 17.12.2026 (Hikenplays-Stream: Download nicht gefunden, Suche "client" zeigte nur die Bestenlisten): eigene Seite außerhalb der Rahmen, siehe EXT
-    ["client/download", "teams", "acc", "HFH Client (PC-Download)", "HFH Client (PC download)", "Kostenloses PC-Programm für LDPlayer: holt dein Konto und deine Teams aus dem Spiel in den Hub, dazu Live-HUD, Clips und Team Coach.", "Free PC app for LDPlayer: brings your account and teams from the game into the Hub, plus live HUD, clips and Team Coach.", 1, "download herunterladen launcher installieren install windows exe ldplayer emulator hud overlay capture mitschnitt konto account import desktop programm app"],
-    ["scan/app", "teams", "acc", "App: Konto aus dem Spiel", "App: account from the game", "Android-App: liest beim Login dein Konto (Spieler, Potentials, Diamanten, SP-Tickets) und trägt es im Hub ein. Nur Global, nur lesend.", "Android app: reads your account at login (players, potentials, diamonds, SP tickets) and puts it into the Hub. Global only, read only."],
-    ["me/leaderboard", "teams", "acc", "Bestenlisten", "Leaderboards", "CC-Score, Peak und Match-Guess-Trefferquote echter Spieler, direkt aus dem HFH Client.", "CC score, Peak and Match Guess hit rate of real players, straight from the HFH Client."],
+    ["client/download", "teams", "both", "HFH Client (PC-Download)", "HFH Client (PC download)", "Kostenloses PC-Programm für LDPlayer: holt dein Konto und deine Teams aus dem Spiel in den Hub, dazu Live-HUD, Clips und Team Coach.", "Free PC app for LDPlayer: brings your account and teams from the game into the Hub, plus live HUD, clips and Team Coach.", 1, "download herunterladen launcher installieren install windows exe ldplayer emulator hud overlay capture mitschnitt konto account import desktop programm app"],
+    ["scan/app", "teams", "both", "App: Konto aus dem Spiel", "App: account from the game", "Android-App: liest beim Login dein Konto (Spieler, Potentials, Diamanten, SP-Tickets) und trägt es im Hub ein. Nur Global, nur lesend.", "Android app: reads your account at login (players, potentials, diamonds, SP tickets) and puts it into the Hub. Global only, read only."],
+    ["me/leaderboard", "teams", "both", "Bestenlisten", "Leaderboards", "CC-Score, Peak und Match-Guess-Trefferquote echter Spieler, direkt aus dem HFH Client.", "CC score, Peak and Match Guess hit rate of real players, straight from the HFH Client."],
 
     ["wiki/players", "cards", "", "Spieler", "Players", "Alle Karten mit Skills, Werten, Potentialen und Videos.", "All cards with skills, stats, potentials and videos.", 1],
     ["wiki/memories", "cards", "", "Memories", "Memories", "Alle Memories und ihre Effekte.", "All memories and their effects.", 1],
@@ -85,15 +87,22 @@
   // (Bot, Discord, alte Links). Zweite Adresse -> erste. Der Banner-Eintrag zeigt den Release-Plan gleich mit (Schalter „Predictions“).
   const TWIN = { "peak/lineup": "cc/lineup", "peak/inventory": "cc/inventory", "wiki/peak-videos": "wiki/cc-videos", "peak/ai-coach": "cc/ai-coach", "peak/tierlist": "cc/tierlist", "peak/rules": "cc/rules" };
   const TWIN2 = {}; Object.keys(TWIN).forEach(k => { TWIN2[TWIN[k]] = k; });
-  const MERGED = Object.assign({ "wiki/release-plan": "wiki/banners" }, TWIN);   // nicht im Menü, gehört zu …
+  // Im Menü zusammengelegt (nur ein Eintrag) sind seit dem 17.12.2026 abends nur noch Release-Plan und die Peak-Regeln; die Team-Seiten
+  // stehen im Bereich Teams wieder einzeln, links CC und rechts Peak (COLS).
+  const MERGED = { "wiki/release-plan": "wiki/banners", "peak/rules": "cc/rules" };   // nicht im Menü, gehört zu …
+  // Bereiche mit festen Spalten: Seiten bleiben immer nach diesen Gruppen sortiert (eigene Reihenfolge gilt innerhalb der Gruppe)
+  const COLS = { teams: ["cc", "peak", "both"] };
   const head = id => MERGED[id] || id;
   // Seiten, die nicht in einem Rahmen der Hülle laufen, sondern eine eigene Adresse haben (Menü, Übersicht, Suche und "#client/download" führen dorthin)
   const EXT = { "client/download": "/client/download/" };
-  const GROUPS = { sim: ["Teams bauen & simulieren", "Build & simulate teams"], tier: ["Tier Lists", "Tier lists"], acc: ["Konto & Werkzeuge", "Account & tools"], ex: ["Exercising", "Exercising"], bg: ["Hintergrund & Regeln", "Background & rules"] };
+  const GROUPS = { cc: ["Club Contest (CC)", "Club Contest (CC)"], peak: ["Peak Challenge", "Peak Challenge"], both: ["Für beide & mehr", "For both & more"], acc: ["Konto & Werkzeuge", "Account & tools"], ex: ["Exercising", "Exercising"], bg: ["Hintergrund & Regeln", "Background & rules"] };
   // Erklärvideo je Tab (16.12.2026), gefüllt aus discord/tabs.json
   const TABVID = {}, TVX = { de: ["So funktioniert's", "Kurzes Video: so funktioniert diese Seite", "Schließen"], en: ["How it works", "Short video: how this page works", "Close"] };
+  const GDESC = { cc: ["Jede Woche gegen das Boss-Team einer Schule: Es zählt die höchste Punktzahl.", "Every week against a school's boss team: the highest score counts."], peak: ["PvP: dein Team gegen die Teams anderer Spieler.", "PvP: your team against other players' teams."] };
   const ROUTE = {}; R.forEach(r => { ROUTE[r[0]] = { id: r[0], area: r[1], grp: r[2], de: r[3], en: r[4], dde: r[5], den: r[6], top: !!r[7] }; });
   // Kurzadressen: "#players" → wiki/players, "#cc-simulator" → cc/lineup usw.
+  const CL = "client/download";     // fester Reiter "Client" in der Leiste oben (führt auf die Download-Seite)
+  const TB = "wiki/team-builder";   // fester Platz in der Leiste oben und unten am Handy
   const ALIAS = { home: "wiki/home", start: "wiki/home", "cc-simulator": "cc/lineup", "cc-sim": "cc/lineup", simulator: "cc/lineup", "peak-meta": "peak/meta", peak: "peak/meta", "peak-simulator": "peak/lineup", "team-builder": "wiki/team-builder", "tier-list": "wiki/tier-list", calculators: "#tools", rechner: "#tools", karten: "#cards", profis: "#pro", videos: "wiki/videos", "cc-videos": "wiki/cc-videos", "peak-videos": "wiki/peak-videos" };
   ["players", "memories", "coaches", "schools", "bonds", "banners", "release-plan", "codes", "club-contest", "formula", "sources", "substitutions", "sim-accuracy", "diamond-calculator", "gacha-calculator", "exercising-questions", "exercising-bot", "exercising-cards"].forEach(p => { ALIAS[p] = "wiki/" + p; });
   ["best-team", "potential-guide", "potential-calculator"].forEach(p => { ALIAS[p] = "cc/" + p; });
@@ -119,8 +128,8 @@
   if (store("hfh:lang") === null) store("hfh:lang", "en");   // vor dem ersten Rahmen: alle Apps starten auf Englisch
   const L = () => window.hfhHubLang() === "de" ? "de" : "en";   // Hülle: Deutsch oder Englisch (ES/FR/PT → Englisch)
   const TX = {
-    de: { search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", open: "Öffnen", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche" },
-    en: { search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", open: "Open", more: "More pages", start: "Good to start with", areas: "Sections" }
+    de: { search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", open: "Öffnen", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche", tbShort: "Builder", client: "Client" },
+    en: { search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", open: "Open", more: "More pages", start: "Good to start with", areas: "Sections", tbShort: "Builder", client: "Client" }
   };
   // Discord-Einladung (wie wiki.js DISCORD); Texte auch ES/FR/PT, weil der Knopf überall steht.
   // 4. Text = Beschriftung in der Kopfleiste (17.12.2026): „Join Discord“ statt nur „Discord“, weil ein Streamer dort die Anmeldung
@@ -171,6 +180,8 @@
     o.pins = o.pins.filter(id => ROUTE[id]);
     if (!o.order || typeof o.order !== "object" || Array.isArray(o.order)) o.order = {};
     if (!o.order.pages || typeof o.order.pages !== "object") o.order.pages = {};
+    // Teams hat seit dem 17.12.2026 Spalten und wieder eigene Einträge je Fassung: eine davor gespeicherte Reihenfolge passt nicht mehr (Peak-Simulator stünde ganz unten)
+    if (Array.isArray(o.order.pages.teams) && !o.order.pages.teams.includes("peak/lineup")) delete o.order.pages.teams;
     return o;
   }
   function savePrefs() { store(PREF_KEY, JSON.stringify(prefs)); applyPrefs(); }
@@ -186,7 +197,7 @@
   }
   const RROW = {}; R.forEach(r => { RROW[r[0]] = r; });
   const areaOrder = () => mergeOrder(prefs.order.areas, AREA_ORDER);
-  const pagesOf = a => mergeOrder(prefs.order.pages[a], R.filter(r => r[1] === a && !MERGED[r[0]]).map(r => r[0])).map(id => RROW[id]);
+  const pagesOf = a => { const l = mergeOrder(prefs.order.pages[a], R.filter(r => r[1] === a && !MERGED[r[0]]).map(r => r[0])).map(id => RROW[id]); return COLS[a] ? COLS[a].flatMap(g => l.filter(r => r[2] === g)) : l; };
   // Gruppen-Überschriften nur, solange jede Gruppe am Stück steht (eigene Reihenfolge kann sie mischen)
   const grouped = rows => { const seen = []; return rows.every((r, i) => { if (i && rows[i - 1][2] === r[2]) return true; if (seen.includes(r[2])) return false; seen.push(r[2]); return true; }); };
   const orderCustom = () => !!(prefs.order.areas && prefs.order.areas.length) || Object.keys(prefs.order.pages).some(a => (prefs.order.pages[a] || []).length);
@@ -214,12 +225,12 @@
       menu: "Menü", menus: { top: "Oben (Standard)", both: "Oben und links", side: "Nur links" },
       pages: "Was soll angezeigt werden?", pagesD: "Sobald du ein Häkchen änderst, wechselt die Ansicht auf „Custom“. Mit „Pro (alles)“ siehst du jederzeit alles, zurück auf „Custom“ ist deine Auswahl wieder da. Ausgeblendete Seiten bleiben über Links erreichbar. Mit ★ heftest du eine Seite an. Spieler, Videos, Teams usw. pinnst du mit 📌 direkt am Inhalt an.", proNow: "Gerade ist „Pro (alles)“ an: alles wird angezeigt. Die Häkchen zeigen deine Auswahl für „Custom“.",
       all: "Alle anhaken", rec: "Einsteiger-Auswahl", pin: "Oben anheften", reset: "Alles zurücksetzen",
-      order: "Reihenfolge", orderD: "Ziehe Bereiche (Tabs oben) und Seiten am Griff ⠿ an die Stelle, die du willst – am Handy Griff gedrückt halten und ziehen. Die Pfeile ▲ ▼ gehen auch. Neue Seiten reihen sich von selbst ein.", orderReset: "Reihenfolge zurücksetzen", orderBtn: "Reihenfolge ändern", drag: "Ziehen zum Verschieben", up: "Nach vorne", down: "Nach hinten", pinsH: "📌 Angepinnt (Startseite, „Für dich“ und Leiste oben)", unpin: "Lösen", close: "Fertig", saved: "Wird sofort gespeichert und gilt für Wiki, CC-Simulator, Peak und Team-Scanner." },
+      order: "Reihenfolge", orderD: "Ziehe Bereiche (Tabs oben) und Seiten am Griff ⠿ an die Stelle, die du willst – am Handy Griff gedrückt halten und ziehen. Die Pfeile ▲ ▼ gehen auch. Neue Seiten reihen sich von selbst ein. Bei Teams bleiben die Seiten in ihrer Spalte (Club Contest, Peak, beide).", orderReset: "Reihenfolge zurücksetzen", orderBtn: "Reihenfolge ändern", drag: "Ziehen zum Verschieben", up: "Nach vorne", down: "Nach hinten", pinsH: "📌 Angepinnt (Startseite, „Für dich“ und Leiste oben)", unpin: "Lösen", close: "Fertig", saved: "Wird sofort gespeichert und gilt für Wiki, CC-Simulator, Peak und Team-Scanner." },
     en: { mode: "View", modes: { beginner: "Beginner", custom: "Custom", pro: "Pro (all)" }, modeT: { beginner: "Recommended selection to start with", custom: "Your own selection from ⚙️ Customize", pro: "Every page, more numbers and settings in all apps" }, title: "Customize", btn: "Customize", look: "Look", theme: "Style", themes: { hall: "Arena (default)", plain: "Plain", light: "Light (beta)" }, acc: "Accent colour", accs: { teal: "Teal", orange: "Orange", green: "Green", violet: "Violet", pink: "Pink" }, size: "Text size", sizes: { s: "Small", m: "Normal", l: "Large" },
       menu: "Menu", menus: { top: "Top (default)", both: "Top and left", side: "Left only" },
       pages: "What should be shown?", pagesD: "As soon as you change a tick, the view switches to “Custom”. “Pro (all)” shows everything at any time; back on “Custom” your selection returns. Hidden pages still open from links. Use ★ to pin a page. Pin players, videos, teams and more with 📌 right on the content.", proNow: "“Pro (all)” is on right now: everything is shown. The ticks show your “Custom” selection.",
       all: "Tick all", rec: "Beginner selection", pin: "Pin to top bar", reset: "Reset everything",
-      order: "Order", orderD: "Drag sections (top tabs) and pages by the ⠿ handle to where you want them – on a phone, press and hold the handle, then drag. The ▲ ▼ arrows work too. New pages slot in by themselves.", orderReset: "Reset order", orderBtn: "Change order", drag: "Drag to move", up: "Move earlier", down: "Move later", pinsH: "📌 Pinned (home, “For you” and top bar)", unpin: "Unpin", close: "Done", saved: "Saved right away and used in the Wiki, CC simulator, Peak and Team scanner." }
+      order: "Order", orderD: "Drag sections (top tabs) and pages by the ⠿ handle to where you want them – on a phone, press and hold the handle, then drag. The ▲ ▼ arrows work too. New pages slot in by themselves. In Teams, pages stay in their column (Club Contest, Peak, both).", orderReset: "Reset order", orderBtn: "Change order", drag: "Drag to move", up: "Move earlier", down: "Move later", pinsH: "📌 Pinned (home, “For you” and top bar)", unpin: "Unpin", close: "Done", saved: "Saved right away and used in the Wiki, CC simulator, Peak and Team scanner." }
   };
   const ACC_HEX = { teal: "#63d4e2", orange: "#f6a53a", green: "#5fd88a", violet: "#ae94ff", pink: "#ff7eb6" };
   const nm = r => r[L()];
@@ -385,7 +396,7 @@
   // CC oder Peak: was der Schalter oben zuletzt gewählt hat; Menü-Einträge zusammengelegter Seiten öffnen diese Fassung
   const MODE_KEY = "hfh:mode";
   const mode = () => store(MODE_KEY) === "peak" ? "peak" : "cc";
-  const modeId = id => TWIN2[id] && mode() === "peak" ? TWIN2[id] : id;
+  const modeId = id => TWIN2[id] && MERGED[TWIN2[id]] && mode() === "peak" ? TWIN2[id] : id;
   const openAreas = new Set();
   const mq = matchMedia("(max-width:899px)");
   const LANGN = { de: "Deutsch", en: "English", es: "Español", fr: "Français", pt: "Português" };
@@ -456,17 +467,22 @@
   function renderBar() {
     const t = TX[L()], r0 = currentRoute(), act = curArea || (r0 && (r0.id === "wiki/home" ? "home" : r0.area)), id0 = r0 && r0.id;
     let h = `<a class="tab${act === "home" ? " cur" : ""}" href="#wiki/home"${act === "home" ? ' aria-current="page"' : ""}>🏠 ${t.home}</a>`;
+    // Team Builder steht fest neben Start (Emder 17.12.2026: meistgenutzte Seite, soll sofort zu finden sein)
+    const tbOn = id0 === TB && !curArea;
+    if (ROUTE[TB] && (!hidden(TB) || tbOn)) h += `<a class="tab tb${tbOn ? " cur" : ""}" href="#${TB}"${tbOn ? ' aria-current="page"' : ""} title="${esc(ROUTE[TB]["d" + L()])}">${ICO[TB]} <span class="tbl">${esc(nm(ROUTE[TB]))}</span><span class="tbs">${t.tbShort}</span></a>`;
     areaOrder().forEach(a => {
       if (!areaShown(a) && a !== act) return;
-      const A = AREAS[a], all = pagesOf(a), many = all.filter(r => !hidden(r[0])).length > 8;
+      const A = AREAS[a], all = pagesOf(a), many = !!COLS[a] || all.filter(r => !hidden(r[0])).length > 8;
       // je Gruppe ein eigener Block, damit Überschrift und Seiten in derselben Spalte bleiben (gemischte eigene Reihenfolge: ein Block)
       const list = grouped(all) ? [...new Set(all.map(r => r[2]))].map(g => {
-        const li = pageList(a, id0, g); return li ? `<ul>${li}</ul>` : "";
+        const li = pageList(a, id0, g); return li ? `<ul data-g="${g}">${li}</ul>` : "";
       }).join("") : `<ul>${pageList(a, id0)}</ul>`;
-      h += `<div class="dd${a === act ? " cur" : ""}" data-a="${a}"><a class="tab" href="#${a}" aria-haspopup="true"${a === act ? ' aria-current="true"' : ""}>${A.ico} ${A[L()]}<i class="chev"></i></a>
-        <div class="ddp${many ? " two" : ""}"><a class="ddh" href="#${a}"><b>${A[L()]}</b><span>${esc(A.d[L()])}</span></a><div class="ddc">${list}</div><button type="button" class="ddo orderOpen">↕ ${PX[L()].orderBtn}</button></div></div>`;
+      h += `<div class="dd${a === act && !tbOn ? " cur" : ""}" data-a="${a}"><a class="tab" href="#${a}" aria-haspopup="true"${a === act && !tbOn ? ' aria-current="true"' : ""}>${A.ico} ${A[L()]}<i class="chev"></i></a>
+        <div class="ddp${many ? " two" : ""}${COLS[a] ? " cols" : ""}"><a class="ddh" href="#${a}"><b>${A[L()]}</b><span>${esc(A.d[L()])}</span></a><div class="ddc">${list}</div><button type="button" class="ddo orderOpen">↕ ${PX[L()].orderBtn}</button></div></div>`;
     });
-    const pins = pinList(), pa = p => `<a class="tab pin${p.h === id0 || p.h === curH() && p.k !== "ccteam" && p.k !== "peakteam" ? " cur" : ""}" href="#${esc(p.h)}" data-pinopen="${esc(p.id)}" title="${esc(pinSub(p))}">${pinIco(p)} ${esc(short(p.t, 20))}</a>`;
+    // HFH Client (eigene Seite außerhalb der Rahmen) als fester Reiter hinter den Bereichen (Emder 17.12.2026)
+    if (ROUTE[CL] && !hidden(CL)) h += `<a class="tab cl" href="${EXT[CL]}" title="${esc(ROUTE[CL]["d" + L()])}">${ICO[CL] || "🖥️"} <span>${t.client}</span></a>`;
+    const pins = pinList().filter(p => !(p.k === "page" && (p.h === TB || p.h === CL))), pa = p => `<a class="tab pin${p.h === id0 || p.h === curH() && p.k !== "ccteam" && p.k !== "peakteam" ? " cur" : ""}" href="#${esc(p.h)}" data-pinopen="${esc(p.id)}" title="${esc(pinSub(p))}">${pinIco(p)} ${esc(short(p.t, 20))}</a>`;
     if (pins.length) {
       h += `<span class="bsep"></span>` + pins.slice(0, 3).map(pa).join("");
       if (pins.length > 3) h += `<div class="dd pinmore"><a class="tab pin" href="#wiki/home" aria-haspopup="true">📌 +${pins.length - 3}<i class="chev"></i></a><div class="ddp"><div class="ddc"><ul>${pins.slice(3).map(p => `<li>${pa(p).replace('class="tab pin', 'class="')}</li>`).join("")}</ul></div></div></div>`;
@@ -509,8 +525,10 @@
     const grip = `<span class="grip" title="${P.drag}" aria-hidden="true">⠿</span>`;
     areaOrder().forEach(a => {
       h += `<fieldset data-sid="${a}"><legend>${grip}<span>${AREAS[a].ico} ${AREAS[a][L()]}</span>${mv("area", a, AREAS[a][L()])}</legend><div data-sort="pages" data-a="${a}">`;
+      let pg = null;
       pagesOf(a).forEach(r => {
         const on = !ownHide().includes(r[0]), pin = pinHas(r[0]), n = de ? r[3] : r[4];
+        if (COLS[a] && r[2] !== pg) { pg = r[2]; h += `<div class="pgh">${GROUPS[pg][de ? 0 : 1]}</div>`; }
         h += `<div class="pi" data-sid="${r[0]}">${grip}<label><input type="checkbox" data-id="${r[0]}"${on ? " checked" : ""}> ${esc(n)}</label><button type="button" class="star" data-pin="${r[0]}" aria-pressed="${pin}" title="${P.pin}" aria-label="${P.pin}: ${esc(n)}">${pin ? "★" : "☆"}</button>${mv("page", r[0], n)}</div>`;
       });
       h += `</div></fieldset>`;
@@ -546,6 +564,7 @@
       const kind = b.dataset.mv, id = b.dataset.id, d = +b.dataset.d;
       const list = kind === "area" ? areaOrder() : kind === "pin" ? pinList().map(p => p.id) : pagesOf(ROUTE[id].area).map(r => r[0]);
       const i = list.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= list.length) return;
+      if (kind === "page" && COLS[ROUTE[id].area] && ROUTE[list[j]].grp !== ROUTE[id].grp) return;   // Spalten: nur innerhalb der eigenen Gruppe
       list.splice(i, 1); list.splice(j, 0, id); setOrder(kind, kind === "page" ? ROUTE[id].area : null, list);
       const again = prefsEl.querySelector(`[data-mv="${kind}"][data-id="${id}"][data-d="${d}"]`); if (again) again.focus();   // Tastatur: Fokus bleibt am Pfeil
     }));
@@ -610,9 +629,9 @@
       h = `<a class="lvl1" href="#${r.area}">${A[L()]}</a><span class="sep sep1">›</span>`;
       if (cur === "wiki" && ART.test(s)) { h += `<a href="#${r.id}">${esc(nm(r))}</a><span class="sep">›</span><span class="cur">${esc(artTitle() || s)}</span>`; }
       else h += `<span class="cur">${esc(nm(r))}</span>`;
-      const tw = TWIN2[r.id];
-      if (tw) { const real = curId(), T2 = L() === "de" ? "Zwischen Club Contest und Peak umschalten" : "Switch between Club Contest and Peak";
-        h += `<span class="twsw" role="radiogroup" aria-label="${T2}" title="${T2}">${[[r.id, "CC"], [tw, "Peak"]].map(([id, n]) => `<button type="button" role="radio" data-tw="${id}" aria-checked="${real === id}">${n}</button>`).join("")}</span>`; }
+      const pair = TWIN2[r.id] ? [r.id, TWIN2[r.id]] : TWIN[r.id] ? [TWIN[r.id], r.id] : null;
+      if (pair) { const real = curId(), T2 = L() === "de" ? "Zwischen Club Contest und Peak umschalten" : "Switch between Club Contest and Peak";
+        h += `<span class="twsw" role="radiogroup" aria-label="${T2}" title="${T2}">${[[pair[0], "CC"], [pair[1], "Peak"]].map(([id, n]) => `<button type="button" role="radio" data-tw="${id}" aria-checked="${real === id}">${n}</button>`).join("")}</span>`; }
     }
     const tv = !curArea && r && (TABVID[curId()] || TABVID[r.id]);
     if (h && tv) h += `<button type="button" class="tvid" title="${esc(TVX[L()][1])}"><span aria-hidden="true">▶</span><span class="lg">${esc(TVX[L()][0])}</span></button>`;
@@ -627,24 +646,33 @@
   }
   function artTitle() { try { const e = frames.wiki.contentDocument.getElementById("pageTitle"); return e && e.textContent.trim(); } catch (e) { return ""; } }
   function renderBottom() {
-    const r = currentRoute(), act = curArea || (r && (r.id === "wiki/home" ? "home" : r.area));
-    const items = [["#wiki/home", "home", "🏠", TX[L()].home]].concat(areaOrder().filter(a => a !== "pro").map(a => ["#" + a, a, AREAS[a].ico, AREAS[a][L()]]));
+    const r = currentRoute(), act0 = curArea || (r && (r.id === "wiki/home" ? "home" : r.area)), act = !curArea && r && r.id === TB ? "tb" : act0;
+    const tbOn = !!r && r.id === TB && !curArea, tb = ROUTE[TB] && (!hidden(TB) || tbOn) ? [["#" + TB, "tb", ICO[TB], TX[L()].tbShort]] : [];
+    const items = [["#wiki/home", "home", "🏠", TX[L()].home]].concat(tb, areaOrder().filter(a => a !== "pro").map(a => ["#" + a, tbOn ? "" : a, AREAS[a].ico, AREAS[a][L()]]));
     const h = items.map(([href, k, i, n]) => `<a href="${href}"${k === act ? ' class="cur" aria-current="page"' : ""}><i>${i}</i>${esc(n)}</a>`).join("");
     if (bottom.__h !== h) { bottom.__h = h; bottom.innerHTML = h; }
   }
   function renderArea() {
     const a = curArea; if (!a) return;
     const A = AREAS[a], t = TX[L()], rs = shownR(a), de = L() === "de";
-    const card = r => `<a class="card${r[7] ? " top" : ""}" href="${EXT[r[0]] || "#" + modeId(r[0])}"><span class="ch"><i class="cico" aria-hidden="true">${ico(r[0])}</i><b>${esc(de ? r[3] : r[4])}</b></span><span>${esc(de ? r[5] : r[6])}</span><em>${TWIN2[r[0]] ? "CC · Peak" : APP[r[0].split("/")[0]]}<s aria-hidden="true">→</s></em></a>`;
+    const card = r => `<a class="card${r[7] ? " top" : ""}" href="${EXT[r[0]] || "#" + modeId(r[0])}"><span class="ch"><i class="cico" aria-hidden="true">${ico(r[0])}</i><b>${esc(de ? r[3] : r[4])}</b></span><span>${esc(de ? r[5] : r[6])}</span><em>${TWIN2[r[0]] && MERGED[TWIN2[r[0]]] ? "CC · Peak" : APP[r[0].split("/")[0]]}<s aria-hidden="true">→</s></em></a>`;
     let h = `<h1><span>${A.ico}</span>${A[L()]}</h1><p>${A.d[L()]}</p>`;
     const rec = recentList().filter(x => x.a === a).slice(0, 4);
     if (rec.length) h += `<h2>${ux().recent}</h2><div class="recent">${rec.map(x => `<a class="chip" href="#${esc(x.h)}"><i aria-hidden="true">${x.i}</i>${esc(x.n)}</a>`).join("")}</div>`;
     if (!rs.length) h += `<div class="empty"><i aria-hidden="true">🙈</i><b>${ux().emptyT}</b><span>${ux().emptyD}</span><button type="button" class="prefOpen">${ux().emptyB}</button></div>`;
     // eigene Reihenfolge für diesen Bereich: Kacheln genau so, ohne "Gut für den Anfang" nach vorn zu ziehen
-    const own = (prefs.order.pages[a] || []).length > 0, top = own ? [] : rs.filter(r => r[7]);
+    // Bereiche mit Spalten (Teams): links Club Contest, rechts Peak, darunter kleiner der Rest
+    const colsA = COLS[a] && rs.length ? COLS[a] : null;
+    if (colsA) {
+      const col = g => { const list = rs.filter(r => r[2] === g); return `<section class="col col-${g}"><h2>${g === "cc" ? "🏐" : "🏔️"} ${GROUPS[g][de ? 0 : 1]}</h2><p>${GDESC[g][de ? 0 : 1]}</p><div class="cards">${list.map(card).join("")}</div></section>`; };
+      h += `<div class="cols2">${colsA.slice(0, 2).map(col).join("")}</div>`;
+      const rest = rs.filter(r => colsA.indexOf(r[2]) > 1);
+      if (rest.length) h += `<h2>${GROUPS[colsA[2]][de ? 0 : 1]}</h2><div class="cards sm">${rest.map(card).join("")}</div>`;
+    }
+    const own = !!colsA || (prefs.order.pages[a] || []).length > 0, top = own ? [] : rs.filter(r => r[7]);
     if (top.length) h += `<h2>${t.start}</h2><div class="cards">${top.map(card).join("")}</div>`;
     const heads = grouped(pagesOf(a)), groups = heads ? [...new Set(rs.filter(r => own || !r[7]).map(r => r[2]))] : [""];
-    groups.forEach(g => {
+    if (!colsA) groups.forEach(g => {
       const list = rs.filter(r => (own || !r[7]) && (!heads || r[2] === g)); if (!list.length) return;
       h += `<h2>${g && GROUPS[g] ? GROUPS[g][de ? 0 : 1] : (top.length ? t.more : "")}</h2><div class="cards">${list.map(card).join("")}</div>`;
     });
