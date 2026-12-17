@@ -716,13 +716,17 @@ window.HFH_JPCHG.params = {
     es: { h: "Club Contest esta semana (Global)", vs: "Rival", next: "Después", from: "desde", all: "Orden y alineaciones", sim: "Probar en el simulador" },
     fr: { h: "Club Contest cette semaine (Global)", vs: "Adversaire", next: "Ensuite", from: "dès le", all: "Ordre et compositions", sim: "Tester dans le simulateur" },
     pt: { h: "Club Contest nesta semana (Global)", vs: "Adversário", next: "Depois", from: "a partir de", all: "Ordem e escalações", sim: "Testar no simulador" } };
+  // Coach-Bilder zeigen die ganze Figur. Für runde Bildchen: Ausschnitt um das Gesicht (Breite, links, oben in % des Kreises).
+  // Neue Coaches ohne Eintrag bekommen den Ausschnitt oben Mitte.
+  const COACH_FACE = { 1: [181, -44, 0], 2: [181, -38, -28], 3: [163, -33, -43], 4: [181, -40, 0], 5: [181, -39, -21], 6: [180, -53, -31], 7: [188, -27, 0], 8: [146, -22, 0] };
+  function coachFace(id) { const f = COACH_FACE[id] || [180, -40, -8]; return `width:${f[0]}%;left:${f[1]}%;top:${f[2]}%`; }
   function homeCC(now) {
     try {
       const x = HCC[L()] || HCC.en, cur = ccAt(now), nx = (cur + 1) % 8, ws = ccWeekStart(now), nd = new Date(ws); nd.setDate(nd.getDate() + 7);
       const s = CC_ORDER[cur], co = D.coaches.find((c) => c.school === s), top = CC_BOSS[cur][CC_BOSS[cur].length - 1][2].map((id) => charBy(id)).filter(Boolean);
       const days = Math.max(0, Math.round((nd - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5));
       return `<div class="wk-homecc"><a class="hc-now" href="#clubcontest"><span class="hc-l">🏟️ ${x.h}</span>
-          <span class="hc-s">${co ? `<img src="${img.coach(co.id)}" alt="">` : ""}<span><small>${x.vs}</small><b>${esc(sName(s))}</b></span></span>
+          <span class="hc-s">${co ? `<span class="hc-co"><img src="${img.coach(co.id)}" alt="" style="${coachFace(co.id)}"></span>` : ""}<span><small>${x.vs}</small><b>${esc(sName(s))}</b></span></span>
           <span class="wk-sch-heads">${top.map((c) => `<img class="head r-${c.rarity}" src="${img.head(c.id)}" alt="" title="${esc(cName(c))}">`).join("")}</span></a>
         <div class="hc-side"><span><small>${x.next} · ${x.from} ${fmtD(nd)} (${hm().inD(days)})</small><b>${esc(sName(CC_ORDER[nx]))}</b></span>
           <span class="hc-links"><a class="chip" href="#clubcontest">${x.all} →</a><a class="chip" href="/#cc/lineup" target="_top">${x.sim} →</a></span></div></div>`;

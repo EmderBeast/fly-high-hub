@@ -647,7 +647,8 @@
 .wk .wk-homecc .hc-now:hover { transform: translateY(-2px); }
 .wk .wk-homecc .hc-l { flex: 1 0 100%; font: 800 11px var(--f-display); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
 .wk .wk-homecc .hc-s { display: flex; align-items: center; gap: 10px; }
-.wk .wk-homecc .hc-s img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: #13303e; }
+.wk .wk-homecc .hc-co { position: relative; flex: 0 0 auto; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; background: #13303e; box-shadow: 0 0 0 2px rgba(99,212,226,.35); }
+.wk .wk-homecc .hc-co img { position: absolute; max-width: none; height: auto; }
 .wk .wk-homecc .hc-s b { display: block; font: 800 24px var(--f-display); line-height: 1.05; }
 .wk .wk-homecc small { display: block; font-size: 11.5px; color: var(--ink-2, #9bb7c4); }
 .wk .wk-homecc .wk-sch-heads { margin: 0; }
