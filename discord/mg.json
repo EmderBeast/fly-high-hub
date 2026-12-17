@@ -1,5 +1,5 @@
 {
- "made": "2026-12-17T06:44:18.646Z",
+ "made": "2026-12-17T06:45:06.315Z",
  "posts": [
   {
    "key": "mg-res-2026-12-09",
@@ -276,7 +276,7 @@
      "title": "🏐 Match Guess Global Wed 16 Dec: Karasuno vs Nekoma",
      "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
      "color": 9133302,
-     "description": "**Hub prediction:** Nekoma wins **63 %** of the simulated matches (Karasuno 37 % · Nekoma 63 %).\n**Player support (in game):** Karasuno 62.71 % · Nekoma 37.29 %\n**Guess closes:** <t:1797451200:t> (<t:1797451200:R>)\n\n**Why:**\n• **Receive counters Quick:** Nekoma gets the specialty bonus in every rally (+20 % in the simulator).\n• Karasuno's buff triggers because it is countered, which softens the gap a bit.\n• **Card power:** Nekoma plays 1 UR card (Tetsuro Kuroo), Karasuno 1.\n• **Mood:** Karasuno 1 good / 2 bad, Nekoma 1 good / 0 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "description": "**Hub prediction:** Nekoma wins **63 %** of the simulated matches (Karasuno 37 % · Nekoma 63 %).\n**Player support (in game):** Karasuno 64.93 % · Nekoma 35.07 %\n**Guess closes:** <t:1797451200:t> (<t:1797451200:R>)\n\n**Why:**\n• **Receive counters Quick:** Nekoma gets the specialty bonus in every rally (+20 % in the simulator).\n• Karasuno's buff triggers because it is countered, which softens the gap a bit.\n• **Card power:** Nekoma plays 1 UR card (Tetsuro Kuroo), Karasuno 1.\n• **Mood:** Karasuno 1 good / 2 bad, Nekoma 1 good / 0 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
      "fields": [
       {
        "name": "Karasuno · Quick",
@@ -289,6 +289,21 @@
        "inline": true
       }
      ],
+     "footer": {
+      "text": "Fly High Hub · Match Guess Global round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-res-2026-12-16",
+   "date": "2026-12-16",
+   "embeds": [
+    {
+     "title": "🏁 Match Guess Global result Wed 16 Dec: Karasuno 3 : 5 Nekoma",
+     "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "color": 2278750,
+     "description": "**Nekoma** won.\nHub prediction was Nekoma 63 % → ✅ the favourite won.\n\nAll results: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
      "footer": {
       "text": "Fly High Hub · Match Guess Global round 6"
      }
