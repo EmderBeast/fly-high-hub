@@ -50,7 +50,11 @@ const latest = (cards, reg) => cards.reduce((a, c) => { const s = since(c, reg);
 
 const CH = new Map(D.characters.map((c) => [c.id, c]));
 const items = [];
-const baseOf = (rec) => { const o = {}; if (rec && rec[1]) o.jp = rec[1]; if (rec && rec[2]) o.gl = rec[2]; return o; };
+// Grundstock: in wie vielen von Emders eigenen Matches kam der Schlüssel vor, je Server [Global, Japan]. Gezählt mit demselben
+// Prüfer wie beim Bot (client/tests/scan.cjs) über alle Mitschnitte auf dem PC. Die Zahlen in herkunft.js taugen dafür nicht:
+// sie kennen keine Bank-Belege und zählen 18 von 20 "hfa_"-Dateien als Japan, obwohl es Emders Global-Konto ist (17.12.2026).
+const BASE = JSON.parse(fs.readFileSync(path.join(__dirname, "base.json"), "utf8"));
+const baseOf = (key) => { const r = BASE.k[key], o = {}; if (r && r[1]) o.jp = r[1]; if (r && r[0]) o.gl = r[0]; return o; };
 const WANT = new Set(["txt", "obs", "tabx"]);   // Herkunft-Stufen ohne Beleg aus Match oder abgeglichener Tabelle
 const BENCH_TEXT = /\bbench\b|not on the court|from the bench/i, BENCH_NOTE = /\bBank\b|Feld-Prüfung/;
 
@@ -60,16 +64,23 @@ for (const c of D.characters) {
   const av = { g: since(c.id, "gl"), j: since(c.id, "jp") };
   for (const p of ["S1", "S2", "S3", "S4", "R2", "R4"]) {
     const s = c.skills[p]; if (!s) continue;
-    const rec = src[p], cls = rec ? rec[0] : "txt", want = WANT.has(cls) ? 1 : 0;
+    const b = baseOf(`c${c.id}:${p}`), seen = Object.keys(b).length > 0;
+    // "wanted" = der Simulator folgt nur Text/Beobachtung UND es gibt noch keinen einzigen Beleg aus einem echten Match
+    const rec = src[p], cls = rec ? rec[0] : "txt", want = WANT.has(cls) && !seen ? 1 : 0;
     const t = p[0] === "S" ? "s" : "r";
     const it = { k: `c${c.id}:${p}`, t, c: c.id, p, nm: name, ti: s.name ? nice(s.name) : p === "R2" ? "Resonance 2" : "Resonance 4", r: c.rarity,
       pts: (t === "s" ? PTS.s : p === "R2" ? PTS.r2 : PTS.r4) + want * WANTED, src: cls, ...av };
-    const b = baseOf(rec); if (Object.keys(b).length) it.base = b;
+    if (seen) it.base = b;
     if (want) it.w = 1;
     items.push(it);
     // "wirkt es von der Bank?": Skilltext nennt die Bank oder die Herkunft-Notiz nennt den Unterschied Text/Tabelle
-    if (BENCH_TEXT.test(s.desc || "") || BENCH_NOTE.test((rec && rec[5]) || ""))
-      items.push({ k: `c${c.id}:${p}:bench`, t: "n", c: c.id, p, nm: name, ti: (s.name ? nice(s.name) : it.ti) + " from the bench", r: c.rarity, pts: PTS.n, src: cls, w: 1, ...av });
+    // Der Grundstock zählt auch hier (Bank-Belege gibt es nur aus ausgespielten Matches, siehe scan.cjs).
+    const bb = baseOf(`c${c.id}:${p}:bench`), bseen = Object.keys(bb).length > 0;
+    if (BENCH_TEXT.test(s.desc || "") || BENCH_NOTE.test((rec && rec[5]) || "")) {
+      const bi = { k: `c${c.id}:${p}:bench`, t: "n", c: c.id, p, nm: name, ti: (s.name ? nice(s.name) : it.ti) + " from the bench", r: c.rarity, pts: PTS.n, src: bseen ? "cap" : cls, ...av };
+      if (bseen) bi.base = bb; else bi.w = 1;
+      items.push(bi);
+    }
   }
 }
 for (const b of D.bonds) {
@@ -77,18 +88,18 @@ for (const b of D.bonds) {
   if (!cards.some((id) => KEEP.has(CH.get(id).rarity))) continue;   // nur Bonds mit mindestens einer SSR/UR/SP-Karte
   const rec = (H.b || {})[b.id], it = { k: "b" + b.id, t: "b", c: cards[0] || 0, cs: cards, nm: cards.map((id) => nice(CH.get(id).name)).join(" + "), ti: nice(b.name).replace(/"/g, ""),
     r: cards.map((id) => CH.get(id).rarity).sort((x, y) => "SP UR SSR SR R N".indexOf(x) - "SP UR SSR SR R N".indexOf(y))[0], pts: PTS.b, src: rec ? rec[0] : "txt", g: latest(cards, "gl"), j: latest(cards, "jp") };
-  const base = baseOf(rec); if (Object.keys(base).length) it.base = base;
+  const base = baseOf("b" + b.id); if (Object.keys(base).length) it.base = base;
   items.push(it);
 }
 for (const m of D.memories) {
   if (!KEEP.has(m.rarity)) continue;
   const card = m.id % 10000, own = CH.has(card) ? card : 0, rec = (H.m || {})[m.id];
   const it = { k: "m" + m.id, t: "m", c: own, nm: nice(m.name), ti: "Memory", r: m.rarity, pts: PTS.m, src: rec ? rec[0] : "txt", g: own ? since(own, "gl") : "", j: own ? since(own, "jp") : "" };
-  const base = baseOf(rec); if (Object.keys(base).length) it.base = base;
+  const base = baseOf("m" + m.id); if (Object.keys(base).length) it.base = base;
   items.push(it);
 }
 
-const out = { v: new Date().toISOString().slice(0, 10), data: D.version, sim: H.sim, need: NEED, half: 0.5, servers: SERVERS, tiers: TIERS,
+const out = { v: new Date().toISOString().slice(0, 10), data: D.version, sim: H.sim, need: NEED, half: 0.5, own: BASE.matches, servers: SERVERS, tiers: TIERS,
   kinds: { s: "Skill", r: "Resonance", n: "From the bench", b: "Bond", m: "Memory" },
   // Hinweis je Art, den Seite, Bot und Client an jedem Eintrag dieser Art zeigen
   hints: { n: "Keep this card on the bench for the whole match. Do not sub it in." }, items };

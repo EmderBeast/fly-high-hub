@@ -7,6 +7,9 @@ eine Liste: was ist je Spielserver schon in echten Matches gesehen worden, was n
 |---|---|
 | `build.cjs` | baut `client/tests/list.json` aus `wiki/lib/hfh-data.js`, `herkunft.js`, `release.js` (nur SSR/UR/SP, Punkte, Server, Rollen-Stufen). Läuft auch als Action `tests-list.yml`. |
 | `client/tests/scan.cjs` | (liegt bei der Seite, damit der Bot sie laden kann) liest ein hochgeladenes Match (.jsonl, anonymisiert) und nennt die Schlüssel, die darin gewirkt haben (`c5501:S3`, `c5501:S3:bench`, `b1001`, `m221110`). Der Discord-Bot holt sich diese Datei. |
+| `base.json` | Grundstock: in wie vielen von Emders eigenen Matches jeder Schlüssel gesehen wurde, getrennt `[Global, Japan]`. Nur Zählungen. Erzeugt auf dem PC, siehe "Grundstock neu zählen". |
+| `idmap.json` | Skill- und Buff-Nummern, deren Teil (S1-S4, R2, R4) nicht dem Ziffernmuster folgt, laut Spieltabellen. Steht wortgleich in `scan.cjs` (der Bot lädt nur diese eine Datei); der Test vergleicht beide. |
+| `basis/` | Skripte für den PC: `basis.cjs` (jedes Match einer Mitschnitt-Datei durch `scan.cjs`), `agg.py` (zusammenzählen, Server je Match aus dem Bestand), `idmap.py` (Zuordnung aus den Spieltabellen). |
 | `fake.cjs` | baut künstliche Matches für Tests. Echte Mitschnitte gehören nie ins Repo (die Seite ist öffentlich). |
 | `test.mjs` | Tests für Liste, Prüfer und Dienst: `node tools/tests/test.mjs` |
 
@@ -27,7 +30,29 @@ Dienst: `functions/api/client/tests.js` (Liste, Zählung, eigener Stand, Melden)
 
 - N, R und SR stehen nicht in der Liste und geben nichts. Bonds zählen, wenn mindestens eine SSR/UR/SP-Karte dabei ist.
 - Ein Eintrag ist nach `need` (3) Matches auf dem Server bestätigt. Erster Beleg volle Punkte, weitere halbe, danach nichts.
-- Je Konto, Server und Eintrag nur einmal. Emders eigene Mitschnitte (Herkunft-Zahlen) zählen als Grundstock (`base`).
-- "Von der Bank": die Karte stand bis zu dem Moment nie auf dem Feld (auch nicht eingewechselt).
+- Je Konto, Server und Eintrag nur einmal. Emders eigene Mitschnitte zählen als Grundstock (`base`, aus `base.json`).
+- "Von der Bank": die Karte sitzt auf einem Bankplatz (7-12) und stand bis zu dem Moment nie auf dem Feld (auch nicht
+  eingewechselt, kein Ballkontakt). Ein Libero oder Startspieler, der noch nicht im Bild war, ist keine Bank. Bank-Belege
+  zählen nur in Matches mit mindestens 10 Ballkontakten (abgebrochene und übersprungene Matches sagen zu wenig).
+- Fehlgeschlagene Skills (`failed_skill_infos`: Abklingzeit, Bedingung nicht erfüllt) und die Abklingzeiten-Liste zählen nicht.
+- Skill- und Buff-Nummern sind getrennte Nummernkreise. Welcher Teil einer Karte eine Nummer ist, sagt zuerst `idmap.json`
+  (Spieltabellen), sonst das Ziffernmuster.
 - Punkte von Hand vergibt nur Emder über den Bot (`op:"grant"`, auch negativ zum Zurücknehmen).
 - Server ohne Kennung (`srv` leer) geben keine Punkte (`no_server`); Private Server haben nie eine Kennung.
+
+## Grundstock neu zählen (PC)
+
+Die Zahlen aus `wiki/lib/herkunft.js` taugen nicht als Grundstock: dort gibt es keine Bank-Belege, fehlgeschlagene Skills
+zählen mit, und die alten `hfa_*`-Aufnahmen gelten als Japan, obwohl 18 von 20 vom Global-Konto stammen (17.12.2026:
+Kunimi SP Resonanz 2 von der Bank stand als ungetestet in der Liste, obwohl sie in 260 Global-Matches wirkt).
+Deshalb läuft derselbe Prüfer wie beim Bot über alle Mitschnitte auf dem PC:
+
+1. Je Mitschnitt-Datei (`decoded/*match_msgs.json`, `captures/garena_relay/*.jsonl`, `captures/peakodds/*.jsonl`):
+   `node basis.cjs out/<datei>.out <datei>` (ein Lauf je Datei, große Dateien brauchen ein paar Minuten).
+2. `python3 agg.py` zählt je Schlüssel die Matches, getrennt nach Server (aus `mitschnitt-bestand/bestand.json`:
+   Japan sind nur `hfa_ch1911` und `hfa_runs4`), ohne Wiedergaben und ohne Matches ohne Frames. Ergebnis `base.json`.
+3. `k` und `matches` nach `tools/tests/base.json` übernehmen, `node tools/tests/build.cjs`, `node tools/tests/test.mjs`.
+
+Nach neuen Karten oder einem Tabellen-Update: `PYTHONPATH=. python3 idmap.py idmap.json` aus `game-capture-setup/server`,
+Ergebnis nach `tools/tests/idmap.json` und zwischen `IDMAP-ANFANG`/`IDMAP-ENDE` in `client/tests/scan.cjs`.
+Stand 17.12.2026: 306 Matches (276 Global, 30 Japan), 785 Schlüssel, davon 108 von der Bank.
