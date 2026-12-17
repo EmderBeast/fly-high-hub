@@ -382,7 +382,7 @@
   function accList() {
     const q = ($('#accQ').value || '').trim().toLowerCase(), sc = $('#accSchool').value;
     return S.meta.cards.filter(c => (!accRar.size || accRar.has(c.rarity)) && (!sc || c.school === sc) && (!accOnly || S.own.has(c.id)) && (!q || c.name.toLowerCase().includes(q)))
-      .sort((a, b) => RARS.indexOf(a.rarity) - RARS.indexOf(b.rarity) || a.id - b.id);
+      .sort((a, b) => RARS.indexOf(a.rarity) - RARS.indexOf(b.rarity) || (window.hfhRelIdx ? window.hfhRelIdx(a.id) - window.hfhRelIdx(b.id) : 0) || a.id - b.id);
   }
   function renderAcc() {
     if (!S.meta) return;

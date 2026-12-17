@@ -4038,7 +4038,7 @@ body {
 .qs-row .apf-l { align-self: end; }
 .qs-row .sbp { width: 100%; max-width: 86px; }
 </style>
-<link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><!-- 17.12.2026: round portraits like the game -->
+<script src="../wiki/lib/release.js"></script><script src="../wiki/lib/relorder.js"></script><link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><!-- 17.12.2026: round portraits like the game -->
 <div class="app" id="app" data-tab="pk-meta">
   <nav class="snav" id="snav" aria-label="Bereiche"></nav>
   <div class="navshade" id="navShade" hidden></div>
@@ -7081,6 +7081,8 @@ HFH.SP_ORDER = [5001, 5003, 5101, 5102, 5201, 5202, 5203, 5301, 5302, 5401, 5402
 HFH.GLOBAL_LAST = 5204;
 // order of the player bank on hfh-builder (all 163 cards, with 'Load Low Rarity Players' on), read on 30.10.2026
 HFH.BUILDER_ORDER = [5001,5003,5101,5102,5201,5202,5203,5301,5302,5401,5402,5501,5502,5503,5504,5601,5602,5603,5701,5702,5801,5802,5004,5005,5901,5902,5903,5103,5104,5204,5205,5206,5303,5304,5305,5306,6001,6002,5505,5506,5507,6101,6102,5604,5605,5703,5704,2301,1601,1301,1201,1704,2707,2711,2605,2606,2510,2513,1109,1110,1139,1101,1103,1104,1105,1111,1605,1608,1610,1603,1604,1614,1231,1204,1216,1305,1331,1303,1311,1507,1506,1527,1503,1705,1707,1711,1702,2201,2701,2710,2704,2715,2705,1140,1131,1102,1133,1134,1135,1141,1112,1106,1234,1202,1203,1206,1207,1212,1213,1246,1335,1333,1341,1304,1302,1306,1307,1309,1537,1536,1557,1501,1502,1533,1512,1612,1703,2203,2204,2702,3202,1142,1136,1107,1108,1312,1513,1508,1511,1712,2202,2207,2205,2211,2713,2714,1404,1401,1403,1405,1409,1410,1412,2001,2021,3101,3205,3206,3106,3105,3103,3104,3102,3201,3210,3203,3212];
+// 17.12.2026: characters with a banner date re-sorted by release (Global first by Global date, then JP-only by JP date), wiki/lib/relorder.js
+if (typeof window !== 'undefined' && window.hfhRelOrder) HFH.BUILDER_ORDER = window.hfhRelOrder(HFH.BUILDER_ORDER);
 HFH.isGlobal = function (id) { const i = HFH.SP_ORDER.indexOf(id); if (i < 0) return true; return i <= HFH.SP_ORDER.indexOf(HFH.GLOBAL_LAST); };
 // 4.63.245 (26.11.2026): values per game version. The JP update of 26.11.2026 changed cards that Global already has; Global
 // (1.1.9) still has the old values. data/hfh_data.json carries the Global values of those cards, HFH.JP_VALUES the JP ones
@@ -13790,7 +13792,7 @@ const EN = {
   'Deine Spieler': 'Your players', 'Gegner': 'Opponent', 'Spieler': 'Player', 'Ø Stärke': 'Ø power', 'Anteil': 'Share', 'Ø Ults': 'Ø Ults',
   'Stell beide Teams zusammen und klick auf „Simulieren“. Jede Simulation spielt ein ganzes Peak-Challenge-Match: dein Team mit Wechseln gegen die Verteidigung des Gegners.': 'Set up both teams and click “Simulate”. Each simulation plays a full Peak Challenge match: your team with substitutions against the opponent’s defense.',
   'Schließen': 'Close', 'Alle': 'All', 'Libero': 'Libero', 'Dein Team': 'Your team', 'Position': 'Position',
-  'Vorne die Spieler mit vollem Build aus den Meta-Teams (Potentials, Erinnerung). Alle anderen spielen mit Lv 80 und maximalen Skills, ohne Potentials.': 'First the players with a full build from the meta teams (potentials, memory). All others play at Lv 80 with maximum skills, without potentials.',
+  'Spieler mit ★ haben den vollen Build aus den Meta-Teams (Potentials, Erinnerung). Alle anderen spielen mit Lv 80 und maximalen Skills, ohne Potentials.': 'Players with ★ have the full build from the meta teams (potentials, memory). All others play at Lv 80 with maximum skills, without potentials.',
   'schon im Team': 'already in the team',
   'Im CC-Simulator: Speichern → „Export / Import“ → „Kopieren“, dann hier einfügen und „Laden“ drücken. Oder den Text kopieren, um dieses Team mitzunehmen.': 'In the CC-Simulator: Save → “Export / Import” → “Copy”, then paste here and press “Load”. Or copy the text to take this team with you.',
   'Laden': 'Load', 'Kopieren': 'Copy', 'Kopiert.': 'Copied.', 'Kompakt': 'Compact', 'Satz-Regeln, Beispiel-Match, Wer schlägt wen, Spieler-Tabellen': 'Set rules, sample match, who beats whom, player tables', 'Du': 'You', 'Schneller Sieg möglich': 'Quick win possible', 'Schneller Sieg ab': 'Quick win from', 'Spielfelder': 'Courts', 'Spielfeld zeigen': 'Show court', 'Link kopieren': 'Copy link', 'Link kopiert. Wer ihn öffnet, hat dein Team in der Aufstellung.': 'Link copied. Whoever opens it gets your team in the lineup.', 'Team aus dem Link geladen': 'Team loaded from the link', 'Der Team-Link ist kaputt.': 'The team link is broken.', 'Text ist markiert: mit Strg+C kopieren.': 'Text is selected: copy it with Ctrl+C.', 'Team als Text': 'Team as text',
@@ -13919,7 +13921,7 @@ const X = {
     'Monte os dois times e clique em “Simular”. Cada simulação joga uma partida completa do Peak Challenge: seu time com substituições contra a defesa do adversário.'],
   'Close': ['Fermer', 'Cerrar', 'Fechar'], 'All': ['Tous', 'Todos', 'Todos'], 'Libero': ['Libéro', 'Líbero', 'Líbero'], 'Your team': ['Ton équipe', 'Tu equipo', 'Seu time'],
   'Position': ['Poste', 'Posición', 'Posição'],
-  'First the players with a full build from the meta teams (potentials, memory). All others play at Lv 80 with maximum skills, without potentials.': [
+  'Players with ★ have the full build from the meta teams (potentials, memory). All others play at Lv 80 with maximum skills, without potentials.': [
     'D’abord les joueurs avec un build complet issu des équipes méta (potentiels, souvenir). Tous les autres jouent au Nv 80 avec les skills au maximum, sans potentiels.',
     'Primero los jugadores con build completo de los equipos meta (potenciales, recuerdo). Todos los demás juegan a Nv 80 con skills al máximo, sin potenciales.',
     'Primeiro os jogadores com build completo dos times meta (potenciais, memória). Todos os outros jogam no Nv 80 com skills no máximo, sem potenciais.'],
@@ -15028,16 +15030,18 @@ function closeModal(silent) {
 }
 function drawPicker() {
   const P = S.pick; if (!P) { closeModal(); return; }
+  // release order like the CC-Simulator (HFH.BUILDER_ORDER, re-sorted by wiki/lib/relorder.js)
+  const PK_REL = {}; (HFH.BUILDER_ORDER || []).forEach((id, i) => { PK_REL[id] = i; });
   const T = S[S.side], isLi = P.kind === 'libero', isBench = P.kind === 'bench';
   const have = new Set([...Object.values(T.slots), T.libero, ...(T.bench || [])].filter(Boolean).map(p => baseUp(p.id)));
   const cur = memberAt(T, P.kind, P.idx);
   const mineInv = S.side === 'mine' && S.prof === 'acc' && INVM.count() > 0, onlyOwn = mineInv && S.pickOwn !== false;
   const list = D.characters.filter(c => okChar(c) && (isLi ? c.pos === 'Li' : c.pos !== 'Li' && (P.pos === 'all' || c.pos === P.pos)) && (!onlyOwn || INVM.owns(c.id)))
-    .sort((a, b) => (mineInv ? INVM.owns(b.id) - INVM.owns(a.id) : 0) || (META.builds[b.id] ? 1 : 0) - (META.builds[a.id] ? 1 : 0) || RAR.indexOf(a.rarity) - RAR.indexOf(b.rarity) || a.name.localeCompare(b.name));
+    .sort((a, b) => (mineInv ? INVM.owns(b.id) - INVM.owns(a.id) : 0) || RAR.indexOf(a.rarity) - RAR.indexOf(b.rarity) || (PK_REL[a.id] ?? 9999) - (PK_REL[b.id] ?? 9999) || a.name.localeCompare(b.name));
   const ownRow = mineInv ? `<div class="row" role="group" aria-label="Inventar"><button type="button" class="chip ${onlyOwn ? 'on' : ''}" id="pkOwn" aria-pressed="${onlyOwn}">Nur meine</button></div><p class="hint basic">Deine Spieler (✓) spielen mit den Werten aus deinem Inventar.</p>` : '';
   const tabs = isLi ? '' : `<div class="row" role="group" aria-label="Position">${['all', 'WS', 'MB', 'S', 'OP'].map(k => `<button type="button" class="chip ${P.pos === k ? 'on' : ''}" data-ppos="${k}" aria-pressed="${P.pos === k}">${k === 'all' ? 'Alle' : k}</button>`).join('')}</div>`;
   const title = `${isLi ? 'Libero' : isBench ? 'Bank ' + (P.idx + 1) : 'Position ' + P.idx} · ${S.side === 'mine' ? 'Dein Team' : 'Gegner'}`;
-  const html = `${ownRow}${tabs}<p class="hint basic adv-only">Vorne die Spieler mit vollem Build aus den Meta-Teams (Potentials, Erinnerung). Alle anderen spielen mit Lv 80 und maximalen Skills, ohne Potentials.</p>
+  const html = `${ownRow}${tabs}<p class="hint basic adv-only">Spieler mit ★ haben den vollen Build aus den Meta-Teams (Potentials, Erinnerung). Alle anderen spielen mit Lv 80 und maximalen Skills, ohne Potentials.</p>
     ${isBench && cur ? `<div class="row"><button type="button" class="btn warnb" id="pkDel">${esc(short(cur.id))} von der Bank nehmen</button></div>` : ''}
     <div class="pk-grid">${list.map(c => { const taken = have.has(baseUp(c.id)) && !(cur && baseUp(cur.id) === baseUp(c.id));
       return `<button type="button" class="pcard r-${c.rarity.toLowerCase()} ${cur && cur.id === c.id ? 'pg-on' : ''}" style="--sc:${SCHOOL_COL[c.school] || '#777'};--rc:${ROLE_COL[c.pos]}" data-pid="${c.id}" ${taken ? 'disabled title="schon im Team"' : ''}>
