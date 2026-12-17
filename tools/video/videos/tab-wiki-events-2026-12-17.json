@@ -1,0 +1,215 @@
+{
+ "id": "tab-wiki-events-2026-12-17",
+ "title": "Events & videos: how it works",
+ "tab": "wiki/events",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Events and videos. Every event from the game files with dates and rewards, for Global and Japan, plus explainer videos for the big events.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Events & videos"
+     ],
+     "size": 110,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "Events · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_events.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Choose Global or Japan, then Timeline or List. The Predictions switch adds estimated dates; dates from the game files are fixed. The menu on the right filters by type. Japan is about half a year ahead, so it shows what is coming to Global.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · Pick what to see"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_events.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Global or Japan",
+       "x": 0.25,
+       "y": 0.59,
+       "s": 2.4
+      },
+      {
+       "cue": "Timeline or List",
+       "x": 0.47,
+       "y": 0.59,
+       "s": 2.4
+      },
+      {
+       "cue": "Predictions switch",
+       "x": 0.6,
+       "y": 0.59,
+       "s": 2.4
+      },
+      {
+       "cue": "half a year ahead",
+       "x": 0.27,
+       "y": 0.66,
+       "s": 2
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Server",
+     "text": "Global · Japan",
+     "color": "",
+     "cue": "Global or Japan"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "View",
+     "text": "Timeline · List",
+     "color": "k",
+     "cue": "Timeline or List"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Predictions",
+     "text": "estimated dates",
+     "color": "p",
+     "cue": "Predictions switch"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 640,
+     "head": "Japan",
+     "text": "≈ half a year ahead",
+     "color": "b",
+     "cue": "half a year ahead"
+    }
+   ]
+  },
+  {
+   "say": "Important shows what expires soon, like event coins. Tap an event for every detail and reward. Big events have their own video right on the page, with chapters and a Share link button.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Details and videos"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_events-2.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": []
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Important",
+     "text": "what expires soon",
+     "color": "r",
+     "cue": "Important"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Tap",
+     "text": "details + rewards",
+     "color": "",
+     "cue": "Tap an event"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Share",
+     "text": "Share link",
+     "color": "g",
+     "cue": "Share link"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open Banners to see every SP banner. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/events",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "Banners",
+     "color": "g",
+     "cue": "Banners"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}

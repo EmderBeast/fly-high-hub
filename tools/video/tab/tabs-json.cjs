@@ -1,8 +1,8 @@
 // discord/tabs.json für die Teilen-Links /p/<tab> (functions/p/[[path]].js), den Knopf "So funktioniert diese Seite" und den Bot.
 // node tools/video/tab/tabs-json.cjs   (nach neuen Tab-Videos oder Screenshots erneut laufen lassen)
-// Video je Tab = neueste wiki/vid/tab-<app>-<seite>-<datum>[-vN].mp4, Bild = wiki/img/vidx/tab-<app>_<seite>.webp (sonst Video-Vorschau).
+// Video je Tab = neueste wiki/vid/tab-<app>-<seite>-<datum>[-vN]-f.mp4 (nur Frauenstimme seit 17.12.2026), Bild = wiki/img/vidx/tab-<app>_<seite>.webp (sonst Video-Vorschau).
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process"), ROOT = path.resolve(__dirname, "../../..");
-const TABS = require("./tabs.cjs"), vids = fs.readdirSync(path.join(ROOT, "wiki/vid")).filter(f => /^tab-.*\.mp4$/.test(f) && !/-f\.mp4$/.test(f)).sort();
+const TABS = require("./tabs.cjs"), vids = fs.readdirSync(path.join(ROOT, "wiki/vid")).filter(f => /^tab-.*-f\.mp4$/.test(f)).map(f => f.replace(/-f\.mp4$/, ".mp4")).sort();
 const out = { made: new Date().toISOString().slice(0, 10), tabs: {} };
 for (const t of TABS) {
   const key = "tab-" + t.id.replace("/", "-") + "-", vf = vids.filter(f => f.startsWith(key) && /^\d{4}-\d\d-\d\d/.test(f.slice(key.length))).pop();

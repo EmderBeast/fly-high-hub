@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, "..", ".."), SITE = "https://fly-high-hub.page
 const WK = path.join(ROOT, "wiki/lib/wiki.js"), VID = path.join(ROOT, "wiki/vid");
 const spv = {};
 for (const f of fs.readdirSync(VID).sort()) { const m = f.match(/^(sp-(\d+)-([\d.-]+))-f\.mp4$/);
-  if (m && fs.existsSync(path.join(VID, m[1] + ".mp4")) && fs.existsSync(path.join(VID, m[1] + ".jpg"))) spv[m[2]] = m[1]; }
+  if (m && fs.existsSync(path.join(VID, m[1] + ".jpg"))) spv[m[2]] = m[1]; }
 let wk = fs.readFileSync(WK, "utf8");
 const spLine = "const SPVID = " + JSON.stringify(spv).replace(/"(\d+)":/g, "$1: ").replace(/,/g, ", ").replace(/^\{/, "{ ").replace(/\}$/, " }") + ";";
 if (!/const SPVID = \{[^}]*\};/.test(wk)) { console.error("SPVID nicht in wiki.js gefunden"); process.exit(1); }
