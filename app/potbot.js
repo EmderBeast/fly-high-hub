@@ -350,9 +350,40 @@
     return out;
   }
   const sigDiff = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); return d / a.length; };
+  // Filter of "Manage Players": Filter -> Rarity -> one rarity (recon 17.12., 1920x1080). The arrows on "Player Potential" follow
+  // the filter, so with SP only ~11 steps instead of over 1000. It resets itself on the home screen; we reset it anyway (Deploy).
+  const RF = {btn: G('c', 1640, 962), rarity: G('c', 1580, 807), deploy: G('c', 1580, 567), count: GB('c', 1240, 945, 1330, 987),
+    opt: {N: 535, R: 594, SR: 653, SSR: 714, UR: 773, SP: 833}};
+  const RAR = {1: 'N', 2: 'R', 3: 'SR', 4: 'SSR', 5: 'UR', 6: 'SP', N: 'N', R: 'R', SR: 'SR', SSR: 'SSR', UR: 'UR', SP: 'SP'};
+  let rarSet = null;
+  async function ownedCount() { const img = await shot(); const R = await read(img, RF.count, {psm: '7', scale: 3, chars: '0123456789'}); return parseInt(R.text, 10) || 0; }
+  async function setRarity(r) {
+    const key = RAR[String(r || '').toUpperCase()] || RAR[r];
+    if (!key) return false;
+    const before = await ownedCount();
+    await tap(...RF.btn, 'filter'); await sleep(700);
+    await tap(...RF.rarity, 'rarity'); await sleep(700);
+    await tap(...G('c', 1300, RF.opt[key]), 'rarity ' + key); await sleep(1200);
+    const after = await ownedCount();
+    log(`rarity filter ${key}: ${before} -> ${after}`);
+    if (after > 0 && (!before || after < before)) { rarSet = key; return true; }
+    await clearRarity(); return false;
+  }
+  async function clearRarity() {
+    await tap(...RF.btn, 'filter'); await sleep(700);
+    await tap(...RF.deploy, 'Deploy'); await sleep(900);
+    // the menu may stay open: one tap on an empty place of the list header closes it
+    const {R} = await title(); if (!/manage\s*players/i.test(R.text)) { await tap(...G('c', 700, 960), 'close menu'); await sleep(600); }
+    rarSet = null;
+  }
   async function toPotential(who) {
     const here = await title();
-    if (!/player\s*potential/i.test(here.R.text)) { await toManage(); await tap(...PZ.potBtn, 'Potential'); }
+    const want = RAR[String(who.rarity || '').toUpperCase()] || RAR[who.rarity];
+    if (!/player\s*potential/i.test(here.R.text) || (want && rarSet !== want)) {
+      await toManage();
+      if (want && rarSet !== want) { try { if (!(await setRarity(want))) log('rarity filter not set, all players'); } catch (e) { if (e instanceof Stop) throw e; log('rarity filter: ' + e.message); } }
+      await tap(...PZ.potBtn, 'Potential');
+    }
     if (!(await waitFor(['Player Potential'], PZ.title, 10000, 0.75))) throw new Unsure(T('„Player Potential“ ging nicht auf.', '"Player Potential" did not open.'));
     const bn = clean(baseName(who.name)), need = Math.min(6, bn.length - 1), t0 = Date.now();
     let firstSig = null, img = await shot();
@@ -710,7 +741,7 @@
       if (!plan) await sleep(250);
     }
     if (plan && plan.job === 'ukai') return ukaiRun(plan);
-    if (plan && plan.job === 'selftest') { window.__pb = {readTitle, redButton, read, readPiece, pieceScore, pieceCheck, PZ, UK, shot, activeTab, tileRows, filterOn, findIn, leftNameIs, sameName, sig, sigDiff, nameNow}; return; }
+    if (plan && plan.job === 'selftest') { window.__pb = {readTitle, redButton, read, readPiece, pieceScore, pieceCheck, PZ, UK, shot, activeTab, tileRows, filterOn, findIn, leftNameIs, sameName, sig, sigDiff, nameNow, ownedCount, RF}; return; }
     const rep = {v: 1, start: Date.now(), total: plan && plan.steps ? plan.steps.length : 0, done: 0, ok: false, steps: []};
     const end = line => { rep.end = Date.now(); rep.line = line; try { B.finish(JSON.stringify(rep), line); } catch (e) { /* gone */ } };
     if (!plan || !plan.steps || !plan.steps.length) return end(T('Kein Plan.', 'No plan.'));
@@ -728,6 +759,7 @@
         await doStep(st);
         rep.done = i + 1; rep.steps.push({i, ok: true, txt: stepTxt(st)});
       }
+      if (rarSet) { try { await toManage(); await clearRarity(); } catch (e) { log('rarity reset: ' + e.message); } }
       rep.ok = true;
       end(T(`Fertig: alle ${rep.total} Schritte umgebaut.`, `Done: all ${rep.total} steps rebuilt.`));
     } catch (e) {
