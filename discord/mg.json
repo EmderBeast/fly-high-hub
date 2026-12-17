@@ -1,5 +1,5 @@
 {
- "made": "2026-12-16T19:41:57.500Z",
+ "made": "2026-12-17T06:44:18.646Z",
  "posts": [
   {
    "key": "mg-res-2026-12-09",
@@ -286,6 +286,33 @@
       {
        "name": "Nekoma · Receive",
        "value": "1. Kenma Kozume (SSR)\n2. Taketora Yamamoto (SR)\n3. Tetsuro Kuroo (UR)\n4. Nobuyuki Kai (SR)\n5. Shohei Fukunaga (SR)\n6. Lev Haiba (SSR)\nL. Morisuke Yaku (SSR) 😄\n**Buff:** At the start of each turn, receive 3 stack(s) of \"Keep It Alive\"; when your side performs a perfect receive, receive an additional 5 stack(s) of \"Keep It Alive\"",
+       "inline": true
+      }
+     ],
+     "footer": {
+      "text": "Fly High Hub · Match Guess Global round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-open-2026-12-17",
+   "date": "2026-12-17",
+   "embeds": [
+    {
+     "title": "🏐 Match Guess Global Thu 17 Dec: Date Kogyo vs Johzenji",
+     "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "color": 9133302,
+     "description": "**Hub prediction:** Date Kogyo wins **55 %** of the simulated matches (Date Kogyo 55 % · Johzenji 45 %).\n**Player support (in game):** Date Kogyo 95.29 % · Johzenji 4.71 %\n**Guess closes:** <t:1797537600:t> (<t:1797537600:R>)\n\n**Why:**\n• **Block counters Power:** Date Kogyo gets the specialty bonus in every rally (+20 % in the simulator).\n• **Mood:** Date Kogyo 1 good / 1 bad, Johzenji 2 good / 1 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %. That helps Johzenji, but not enough to flip it.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "fields": [
+      {
+       "name": "Date Kogyo · Block",
+       "value": "1. Kaname Moniwa (SR) 😞\n2. Kenji Futakuchi (SSR)\n3. Takanobu Aone (SSR)\n4. Takehito Sasaya (SSR) 😄\n5. Yutaka Obara (SR)\n6. Yasushi Kamasaki (SR)\nL. Kosuke Sakunami (R)\n**Buff:** Decreases all your players' Awareness stat by 2.5%, increases Power Attack and Quick Attack stats by 14%; decreases Strength stat by 5%, increases Attack Technique by 7.5%",
+       "inline": true
+      },
+      {
+       "name": "Johzenji · Power",
+       "value": "1. Kazuma Bobata (R)\n2. Rintaro Numajiri (R) 😄\n3. Katsumichi Higashiyama (SR)\n4. Nobuyoshi Izaka (R) 😄\n5. Takeharu Futamata (SR) 😞\n6. Yuji Terushima (SSR)\nL. Arata Tsuchiyu (R)\n**Buff:** When lineup specialty counters the opponent's, increases Basic Stats by 10%; reduces opponent's front row Block stat by 10% and opponent's back row Receive and Save stats by 10%",
        "inline": true
       }
      ],
