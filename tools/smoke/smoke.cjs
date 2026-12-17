@@ -31,7 +31,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
   // Hülle (Umbau 13.12.2026): Bereichs-Übersichten, Kurzadressen, alte deutsche Links, Handy + Deutsch
   const ROUTES = [['cc-home', 'cc-home'], ['peak-home', 'peak-home'], ['pulls', 'pulls'], ['cards', 'cards'], ['events', 'events'], ['more', 'more'], ['pro', 'pro'],
     ['teams', 'cc-home'], ['tools', 'pulls'], ['calculators', 'pulls'],   // alte Bereichs-Adressen (bis 17.12.2026)
-    ['players', 'wiki/players'], ['perfect-potentials', 'pot/perfect'], ['cc-simulator', 'cc/lineup'], ['peak-meta', 'peak/meta'], ['videos', 'wiki/videos'], ['cc-videos', 'wiki/cc-videos'], ['peak-videos', 'wiki/peak-videos'],
+    ['players', 'wiki/players'], ['perfect-potentials', 'pot/perfect'], ['cc-simulator', 'cc/lineup'], ['peak-meta', 'peak/meta'], ['cc/meta', 'cc/meta'], ['videos', 'wiki/videos'], ['cc-videos', 'wiki/cc-videos'], ['peak-videos', 'wiki/peak-videos'],
     ['wiki/spieler', 'wiki/players'], ['wiki/kommende-events', 'wiki/events'], ['cc/bestes-team', 'cc/best-team'], ['peak/aufstellung', 'peak/lineup'],
     ['wiki/player-1101', 'wiki/player-1101'], ['', 'wiki/home']];
   if (!process.env.ONLY) for (const [vp, loc] of [[{ width: 1280, height: 900 }, 'en-US'], [{ width: 390, height: 800 }, 'de-DE']]) {
@@ -136,6 +136,11 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
         if (await p.evaluate(() => { const e = document.getElementById('bar'); return e.scrollWidth > e.clientWidth; })) errs.push('top bar overflows');
         for (const [a, id] of [['cc-home', 'cc/lineup'], ['cc-home', 'cc/ai-coach'], ['peak-home', 'peak/lineup'], ['peak-home', 'peak/meta'], ['pulls', 'wiki/diamond-calculator'], ['pulls', 'me/save'], ['cards', 'wiki/players'], ['events', 'wiki/codes'], ['more', 'scan/account'], ['more', 'wiki/team-builder']])
           if (!(await p.$(`#bar .dd[data-a="${a}"] a[href="#${id}"]`))) errs.push(`menu: ${id} not under ${a}`);
+        // CC und Peak haben dieselben sechs Punkte in derselben Reihenfolge (Emder 17.12.2026), erst danach kommt, was es nur auf einer Seite gibt
+        const six = a => p.evaluate(a => [...new Set([...document.querySelectorAll(`#bar .dd[data-a="${a}"] a[href^="#"]`)].map(e => e.getAttribute('href').slice(1)).filter(h => h.includes('/')))].slice(0, 6).join(' '), a);
+        const ccSix = await six('cc-home'), pkSix = await six('peak-home');
+        if (ccSix !== 'cc/lineup cc/meta cc/ai-coach cc/tierlist cc/inventory wiki/cc-videos') errs.push('CC menu order: ' + ccSix);
+        if (pkSix !== 'peak/lineup peak/meta peak/ai-coach peak/tierlist peak/inventory wiki/peak-videos') errs.push('Peak menu order: ' + pkSix);
       } else {
         const bot = await p.evaluate(() => [...document.getElementById('bottom').children].map(e => e.getAttribute('href') || '.' + e.className.split(' ')[0]).join(' '));
         if (bot !== '#wiki/home #cc-home #peak-home #wiki/team-builder .bmore') errs.push('bottom bar: ' + bot);
@@ -164,6 +169,18 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
         if (!(await p.$('#bar .dd.cur[data-a="cc-home"]'))) errs.push('CC tab not marked on #cc/lineup');
         await p.click('#crumbs .twsw [data-tw="peak/lineup"]'); await p.waitForTimeout(1500);
         const got2 = await p.evaluate(() => location.hash); if (got2 !== '#peak/lineup') errs.push('switch to Peak: ' + got2);
+        // „CC meta“ = CC-Simulator im Profil „Best teams“; „CC simulator“ führt zurück ins eigene Profil, die Adresse folgt dem Profil
+        const ccProf = () => p.frames().find(f => /\/cc\/(index\.html)?(#.*)?$/.test(f.url())).evaluate(() => HFH.ccApi().S.prof);
+        const sideCur = () => p.evaluate(() => { const e = document.querySelector('#side [aria-current="page"]'); return (e ? e.getAttribute('href') : '') + ' ' + location.hash; });
+        await p.goto(`${BASE}/index.html#cc/meta`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(1500);
+        if (await ccProf() !== 'best') errs.push('#cc/meta does not open “Best teams”');
+        if (await sideCur() !== '#cc/meta #cc/meta') errs.push('#cc/meta: menu and address show ' + await sideCur());
+        await p.click('#side a[href="#cc/lineup"]'); await p.waitForTimeout(1200);
+        if (await ccProf() === 'best' || await sideCur() !== '#cc/lineup #cc/lineup') errs.push('“CC simulator” after CC meta: ' + await ccProf() + ' ' + await sideCur());
+        await p.frames().find(f => /\/cc\/(index\.html)?(#.*)?$/.test(f.url())).click('[data-prof="best"]'); await p.waitForTimeout(600);
+        if (await sideCur() !== '#cc/meta #cc/meta') errs.push('“Best teams” inside the simulator: menu and address show ' + await sideCur());
+        await p.click('#crumbs .twsw [data-tw="peak/meta"]'); await p.waitForTimeout(1500);
+        if (await p.evaluate(() => location.hash) !== '#peak/meta') errs.push('CC meta: switch to Peak meta failed');
       }
     } catch (e) { errs.push('load: ' + e.message.split('\n')[0]); }
     n++; const u = [...new Set(errs)];

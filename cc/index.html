@@ -15563,7 +15563,9 @@ HFH.ccState = () => ({team: S.team, teamName: S.teamName});
 // Zugriff für das Zusatzskript scantake.js (Team-Scanner + Meine Karten, 13.12.2026); erst beim Aufruf auswerten
 HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, fixMems, fixRes, save, renderAll, runSim, impStart, switchTeam, toast, clone, ch, syncRoster, TEAM_MAX, guidePresets, potCalc, potSlotsFromPreset, accountImport, scanImport, switchProfile, D: () => D, rcRes: () => rcRes, rcPieces: aiPiecesRC, aiPotOf, simTeam,
   // cc/konten.js (game accounts, captures, the game's lineups as tabs) and cc/comtake.js (community: help requests and suggestions)
-  loadProfile, newPlayer, prepProfile, newAccountProfile, switchAccount, saveAccounts, accCur, accName, renderCourt, isFixedTab, teamMembers, applyRoster, linkCoach, setNav, store});
+  loadProfile, newPlayer, prepProfile, newAccountProfile, switchAccount, saveAccounts, accCur, accName, renderCourt, isFixedTab, teamMembers, applyRoster, linkCoach, setNav, store,
+  // hub/shell.js: "CC meta" (#cc/meta) opens the profile "Best teams" on the tab against this week's opponent (17.12.2026)
+  ccWeekBoss});
 // after every change: the active team's characters go into the roster, and from there into the other teams of the profile
 function syncRoster() {
   // a character joins the roster with the first change you make for him ("fresh" = untouched defaults)

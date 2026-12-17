@@ -26,21 +26,24 @@
   // [Adresse, Bereich, Gruppe, Name DE, Name EN, Beschreibung DE, Beschreibung EN, top = auf der Übersicht hervorheben]
   const R = [
     // CC: alles für Club Contest
+    // CC und Peak (Emder 17.12.2026: "immer gleich"): beide Listen haben dieselben sechs Punkte in derselben Reihenfolge (Simulator, Meta,
+    // Team Coach, Tierlist, Inventar, Videos). Darunter steht, was es nur auf einer Seite gibt. Neue Seite für eine Seite = Gegenstück prüfen.
     ["cc/lineup", "cc-home", "", "CC-Simulator", "CC simulator", "Club-Contest-Team aufstellen und viele Matches simulieren: Wie viele Punkte macht dein Team?", "Set up your Club Contest team and simulate many matches: how much does your team score?", 1],
+    ["cc/meta", "cc-home", "", "CC-Meta", "CC meta", "Die stärksten Club-Contest-Teams, für Global und Japan. Öffnet gleich das beste Team gegen den Gegner dieser Woche.", "The strongest Club Contest teams, Global and Japan. Opens the best team against this week's opponent right away.", 1, "best teams beste teams bestes team best team meta this week diese woche strongest"],
     ["cc/ai-coach", "cc-home", "", "Team Coach (CC)", "Team Coach (CC)", "Tipps, wie dein Club-Contest-Team mehr Punkte macht.", "Tips on how your Club Contest team scores more.", 1, "ai coach ki-coach ki coach improve team verbessern improvements"],
     ["cc/tierlist", "cc-home", "", "CC-Tierlist", "CC tier list", "Spieler-Rangliste für Club Contest, aus dem Simulator.", "Player ranking for Club Contest, from the simulator."],
     ["cc/inventory", "cc-home", "", "Inventar (CC)", "Inventory (CC)", "Deine Spieler, Memories, Potentials und Coaches für den CC-Simulator.", "Your players, memories, potentials and coaches for the CC simulator."],
-    ["scan/team", "cc-home", "", "Team-Scanner", "Team scanner", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt und im CC-Simulator geprüft. Alles bleibt in deinem Browser.", "Upload a lineup screenshot: the cards are recognised and checked in the CC simulator. Everything stays in your browser."],
     ["wiki/cc-videos", "cc-home", "", "CC-Videos", "CC videos", "Erklärvideos zu Club Contest: Bestteams mit Rechnung, Guides, kommende SPs.", "Club Contest explainer videos: best teams with the math, guides, upcoming SPs."],
+    ["scan/team", "cc-home", "", "Team-Scanner", "Team scanner", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt und im CC-Simulator geprüft. Alles bleibt in deinem Browser.", "Upload a lineup screenshot: the cards are recognised and checked in the CC simulator. Everything stays in your browser."],
     ["wiki/club-contest", "cc-home", "", "Club-Contest-Plan", "Club Contest schedule", "Welche Schule ist diese Woche dran? Ablauf, Bosse, Reihenfolge.", "Which school is up this week? Schedule, bosses, order."],
     // Peak: alles für Peak Challenge
     ["peak/lineup", "peak-home", "", "Peak-Simulator", "Peak simulator", "Eigenes Peak-Team gegen die stärksten Gegner spielen lassen.", "Play your own Peak team against the strongest opponents.", 1],
     ["peak/meta", "peak-home", "", "Peak-Meta", "Peak meta", "Die stärksten Teams im PvP-Modus Peak, für Global und Japan.", "The strongest teams in the Peak PvP mode, Global and Japan.", 1],
-    ["peak/improve", "peak-home", "", "Peak-Team verbessern", "Improve Peak team", "Welcher Tausch dein Peak-Team am meisten stärkt.", "Which swap improves your Peak team the most."],
-    ["peak/ai-coach", "peak-home", "", "Team Coach (Peak)", "Team Coach (Peak)", "Tipps zu deinem Peak-Team.", "Tips for your Peak team.", 0, "ai coach ki-coach ki coach improve team verbessern"],
+    ["peak/ai-coach", "peak-home", "", "Team Coach (Peak)", "Team Coach (Peak)", "Tipps zu deinem Peak-Team.", "Tips for your Peak team.", 1, "ai coach ki-coach ki coach improve team verbessern"],
     ["peak/tierlist", "peak-home", "", "Peak-Tierlist", "Peak tier list", "Spieler-Rangliste für Peak.", "Player ranking for Peak."],
     ["peak/inventory", "peak-home", "", "Inventar (Peak)", "Inventory (Peak)", "Deine Spieler für die Peak-Simulation.", "Your players for the Peak simulation."],
     ["wiki/peak-videos", "peak-home", "", "Peak-Videos", "Peak videos", "Erklärvideos zu Peak Challenge: Guide, Bestteams, Tierliste, kommende SPs.", "Peak Challenge explainer videos: guide, best teams, tier list, upcoming SPs."],
+    ["peak/improve", "peak-home", "", "Peak-Team verbessern", "Improve Peak team", "Welcher Tausch dein Peak-Team am meisten stärkt.", "Which swap improves your Peak team the most."],
     // Diamanten & Pulls: reichen die Diamanten, lohnt das Banner, wen als Nächstes
     ["wiki/diamond-calculator", "pulls", "", "Diamanten-Rechner & Pull-Planer", "Diamond calculator & pull planner", "Reichen meine Diamanten bis zum Wunsch-Banner?", "Will my diamonds last until the banner I want?", 1],
     ["me/save", "pulls", "", "Worauf sparen?", "What to save for?", "Was du als Nächstes holst – CC und Peak getrennt, mit Diamanten, Pity und Resonance Swap.", "What to get next – CC and Peak separately, with diamonds, pity and Resonance Swap.", 1],
@@ -94,7 +97,7 @@
   // Zusammengelegte Seiten (17.12.2026, Emder: „My account (CC) und (Peak) zusammenfassen, oben ein Schalter mit Peak und CC“):
   // im Menü steht nur die erste Adresse, oben in der Brotkrumen-Zeile schaltet man um. Beide Adressen bleiben gültig
   // (Bot, Discord, alte Links). Zweite Adresse -> erste. Der Banner-Eintrag zeigt den Release-Plan gleich mit (Schalter „Predictions“).
-  const TWIN = { "peak/lineup": "cc/lineup", "peak/inventory": "cc/inventory", "wiki/peak-videos": "wiki/cc-videos", "peak/ai-coach": "cc/ai-coach", "peak/tierlist": "cc/tierlist", "peak/rules": "cc/rules" };
+  const TWIN = { "peak/lineup": "cc/lineup", "peak/inventory": "cc/inventory", "wiki/peak-videos": "wiki/cc-videos", "peak/ai-coach": "cc/ai-coach", "peak/tierlist": "cc/tierlist", "peak/rules": "cc/rules", "peak/meta": "cc/meta" };
   const TWIN2 = {}; Object.keys(TWIN).forEach(k => { TWIN2[TWIN[k]] = k; });
   // Im Menü zusammengelegt (nur ein Eintrag) sind seit dem 17.12.2026 abends nur noch Release-Plan und die Peak-Regeln; die Team-Seiten
   // stehen einzeln in ihrem Bereich CC bzw. Peak.
@@ -156,7 +159,7 @@
   const dcCard = () => `<a class="dccard" href="${DISCORD}" target="_blank" rel="noopener"><i>💬</i><span><b>${dc()[0]}</b>${dc()[1]}</span></a>`;
   const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner", pot: "Potentials", me: "For you", com: "Community", client: "HFH Client" };
   // Design-Feinschliff (13.12.2026, Tipps aus UI-Videos): je Seite ein Symbol, damit man die Übersichts-Kacheln schneller überfliegt
-  const ICO = { "cc/lineup": "🏐", "peak/meta": "🏔️", "wiki/team-builder": "🧩", "scan/team": "📷", "peak/lineup": "⚔️", "wiki/cc-videos": "🎬", "wiki/peak-videos": "🎬",
+  const ICO = { "cc/lineup": "🏐", "cc/meta": "👑", "peak/meta": "🏔️", "wiki/team-builder": "🧩", "scan/team": "📷", "peak/lineup": "⚔️", "wiki/cc-videos": "🎬", "wiki/peak-videos": "🎬",
     "cc/best-team": "🏆", "peak/improve": "📈", "wiki/tier-list": "🥇", "cc/tierlist": "🥇", "peak/tierlist": "🥇", "scan/account": "🗂️", "scan/app": "📱", "scan/pots": "💠", "cc/inventory": "🎒", "peak/inventory": "🎒",
     "cc/ai-coach": "🤖", "peak/ai-coach": "🤖", "cc/save": "💾", "wiki/players": "👤", "wiki/memories": "🖼️", "wiki/bonds": "🔗", "wiki/coaches": "📋", "wiki/schools": "🏫",
     "wiki/videos": "🎬", "wiki/events": "🎉", "wiki/banners": "🎴", "wiki/release-plan": "🗓️", "wiki/codes": "🎁", "wiki/club-contest": "🏟️",
@@ -273,9 +276,43 @@
   }
 
   // ---------- Adresse ----------
-  function curId() { return cur ? cur + "/" + (sub[cur] || "") : ""; }
+  // "CC meta" (17.12.2026, Emder: CC und Peak sollen dieselben Punkte haben). Peak hat die eigene Seite "Peak meta"; bei CC stehen die
+  // stärksten Teams im Simulator, im Profil "Best teams" (ein Reiter je Gegner-Specialty). "#cc/meta" ist deshalb keine Seite der App
+  // (steht nicht in PAGES), sondern: Simulator öffnen, Profil "Best teams" wählen, Reiter gegen den Gegner dieser Woche zeigen (ccWant).
+  // Solange dieses Profil offen ist, heißt die Seite in Menü, Brotkrumen und Adresse "CC meta" (subOf); "CC simulator" führt zurück
+  // ins zuletzt offene andere Profil. Wechselt jemand das Profil im Simulator selbst, zieht die Hülle nach (ccMetaSync).
+  let ccMeta = false, ccProf = "mine", ccWantT = 0, ccPending = false;
+  const subOf = id => id === "cc" && sub.cc === "lineup" && ccMeta ? "meta" : sub[id] || "";
+  function ccMetaSync(force) {
+    const A = !ccPending && ready.cc && ccApi(); if (!A) return;
+    const b = A.S.prof === "best"; if (!b && A.S.prof) ccProf = A.S.prof;
+    if (b !== ccMeta || force === true) { ccMeta = b; if (cur === "cc" && !curArea) setHash(); }
+  }
+  function ccWant(meta) {
+    clearInterval(ccWantT); let n = 0; ccPending = true;
+    const go = () => {
+      const A = ready.cc && ccApi(); if (!A) return false;
+      try {
+        const S = A.S;
+        if (!meta) { if (S.prof === "best") A.switchProfile(S.profiles[ccProf] ? ccProf : "mine"); }
+        else {
+          if (S.prof !== "best" && S.profiles.best) A.switchProfile("best");
+          // Gegner dieser Woche gibt es nur für Global: die Global-Reiter stehen nur in der Fassung Global in der Leiste
+          const wk = A.ccWeekBoss ? A.ccWeekBoss() : null, i = wk ? S.teams.findIndex(t => t && t.fixed === "b_g_" + wk.spec[0]) : -1;
+          if (S.prof === "best" && i >= 0 && frames.cc.contentDocument.querySelector('.tt[data-team="' + i + '"]')) {
+            if (i !== S.cur) A.switchTeam(i);
+            const sp = wk.spec[0].toUpperCase() + wk.spec.slice(1), de = L() === "de";
+            A.toast(de ? "CC-Meta" : "CC meta", de ? `Diese Woche: ${wk.school} (${sp}). Das ist das stärkste Team dagegen.` : `This week: ${wk.school} (${sp}). This is the strongest team against it.`, true);
+          }
+        }
+      } catch (e) {}
+      ccPending = false; ccMetaSync(true); return true;
+    };
+    if (!go()) ccWantT = setInterval(() => { if (go() || ++n > 200) { clearInterval(ccWantT); ccPending = false; } }, 150);
+  }
+  function curId() { return cur ? cur + "/" + subOf(cur) : ""; }
   function setHash() {
-    const h = curArea ? curArea : cur + (sub[cur] ? "/" + sub[cur] : "");
+    const h = curArea ? curArea : cur + (subOf(cur) ? "/" + subOf(cur) : "");
     const hv = location.hash.slice(1), qi = hv.indexOf("?");   // Filter-Teil der Videoseiten (?o=new …) bleibt stehen, solange die Seite gleich ist
     if ((qi > 0 ? hv.slice(0, qi) : hv) !== h) history.replaceState(null, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : ""));
     paint();
@@ -311,6 +348,7 @@
           const i = navButtons(id).indexOf(b); if (i < 0 || !PAGES[id][i]) return;
           sub[id] = PAGES[id][i]; if (cur === id && !curArea) setHash();
         }, true); } catch (e) {}
+        if (id === "cc") { try { ["click", "keyup"].forEach(ev => frames.cc.contentDocument.addEventListener(ev, () => setTimeout(ccMetaSync, 60), true)); } catch (e) {} ccMetaSync(); }
         if (want[id]) { const i = PAGES[id].indexOf(want[id]); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = want[id]; } else if (id === "wiki" && ART.test(want[id]) && frameHash(id, want[id])) sub[id] = want[id]; want[id] = null; }
         shownSub(id);
         syncPro(id); syncLang(id); watchPins(id);
@@ -384,6 +422,7 @@
     let [id, page] = seg;
     if (!TABS[id]) return { id: "wiki", page: "home" };
     page = (page && OLD[id] && OLD[id][page]) || page || null;
+    if (id === "cc" && page === "meta") return { id, page: "lineup", ccMeta: true };   // "CC meta" = Simulator im Profil "Best teams"
     return { id, page };
   }
   function route(raw) {
@@ -392,14 +431,16 @@
     if (r && r.acct) { if (window.HFHAccount) window.HFHAccount.checkHash(); const t = store("hfh3in1:tab"); return cur ? setHash() : show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
     if (!r) { const t = store("hfh3in1:tab"); return show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
     if (r.area) return showArea(r.area);
+    if (r.id === "cc" && r.page === "lineup") ccMeta = !!r.ccMeta;   // Adresse und Menü zeigen gleich die gewünschte Seite, ccWant stellt den Simulator um
     show(r.id, r.page);
+    if (r.id === "cc" && r.page === "lineup") ccWant(!!r.ccMeta);
   }
 
   // ---------- Zeichnen: Seitenleiste, Brotkrumen, Leiste unten, Übersicht ----------
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
   function currentRoute() {
     if (curArea || !cur) return null;
-    const s = sub[cur] || "";
+    const s = subOf(cur);
     if (cur === "wiki" && ART.test(s)) return ROUTE[ART_LIST[s.split("-")[0]]];
     return ROUTE[head(cur + "/" + s)] || null;
   }
@@ -723,7 +764,7 @@
   function recentRaw() { try { const a = JSON.parse(store(REC_KEY) || "[]"); return Array.isArray(a) ? a.filter(x => x && typeof x.h === "string") : []; } catch (e) { return []; } }
   function noteRecent() {
     if (curArea || !cur || !ready[cur]) return;
-    const s = sub[cur] || ""; if (!s) return;
+    const s = subOf(cur); if (!s) return;
     const h = cur + "/" + s, art = cur === "wiki" && ART.test(s);
     if (h === "wiki/home" || (!art && !ROUTE[h])) return;
     const t = art ? artTitle() : ""; if (art && !t) return;
@@ -743,7 +784,7 @@
   function shareUrl() {
     const o = /^https?:/.test(location.origin) ? location.origin : "https://fly-high-hub.pages.dev";
     if (curArea) return ["cards", "events", "pro"].includes(curArea) ? o + "/" + curArea + "/" : o + "/#" + curArea;   // eigene Teilen-Seiten gibt es nur für diese drei
-    const s = sub[cur] || "", h = cur + "/" + s;
+    const s = subOf(cur), h = cur + "/" + s;
     if (ROUTE[h] && h !== "wiki/home") return o + "/p/" + h;   // 16.12.2026: /p/<tab> (functions/p) zeigt in Discord das Erklärvideo genau dieses Tabs
     return PAGES[cur] && PAGES[cur].includes(s) && !NO_SHARE.includes(h) ? o + "/" + h + "/" : o + "/#" + h;
   }
@@ -830,7 +871,7 @@
   function pinOrder(ids) { const a = pinRaw(); pinSave(ids.map(id => a.find(p => p.id === id)).filter(Boolean).concat(a.filter(p => !ids.includes(p.id)))); }
   function pinMove(id, d) { const ids = pinRaw().map(p => p.id), i = ids.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= ids.length) return; ids.splice(i, 1); ids.splice(j, 0, id); pinOrder(ids); }
   function pinChanged() { bar.__h = crumbs.__h = null; paint(); for (const k in frames) decorate(k); if (prefsEl.classList.contains("on")) renderPrefs(); }
-  const curH = () => cur && !curArea ? cur + "/" + (sub[cur] || "") : "";
+  const curH = () => cur && !curArea ? cur + "/" + subOf(cur) : "";
 
   // Was der 📌-Knopf oben gerade anpinnen würde: Wiki-Artikel, aktuelles CC-/Peak-Team oder die Seite
   function ccApi() { try { const w = frames.cc.contentWindow; return w.HFH && w.HFH.ccApi ? w.HFH.ccApi() : null; } catch (e) { return null; } }
