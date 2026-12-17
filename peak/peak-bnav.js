@@ -3,7 +3,7 @@
  * work as before; the labels are the menu's own (already translated). */
 (function () {
   'use strict';
-  const PICK = [0, 1, 3, 5];   // order of #snav: Meta, Aufstellung, Inventar, Verbessern, AI Coach, Tierliste, ...
+  const PICK = [0, 1, 3, 5];   // order of #snav: Meta, Aufstellung, Inventar, Verbessern, Team Coach, Tierliste, ...
   const ICON = [
     '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>',
     '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18M12 4v16"/>',

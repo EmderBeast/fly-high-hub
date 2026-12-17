@@ -480,7 +480,7 @@ body:not(.mode-adv) .mmb, body:not(.mode-adv) .mmline, body:not(.mode-adv) .mmc 
 .bstar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, .1); }
 .bstar .k { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
 .bstar select { min-height: 30px; min-width: 64px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; font: 500 13.5px var(--f-display); padding: 2px 6px; }
-/* every team bond with its own stars (05.11.2026): under the court, in the player window and in the AI Coach the same buttons 1 to 5 */
+/* every team bond with its own stars (05.11.2026): under the court, in the player window and in the Team Coach the same buttons 1 to 5 */
 .blist .bl { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; }
 .bl-n { display: grid; min-width: 0; }
 .bl-n b { font-weight: 500; overflow-wrap: anywhere; }
@@ -585,6 +585,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; -webkit-user-selec
 .stale { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 12px; background: rgba(243, 179, 61, .13); border: 1px solid rgba(243, 179, 61, .5); color: #ffdca6; font-size: 14px; }
 .stale[hidden] { display: none; }
 .stale.info { background: rgba(99, 212, 226, .09); border-color: rgba(99, 212, 226, .4); color: var(--ink-2); }
+.ai-full { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.ai-full input { margin-top: 3px; flex: none; }
 
 /* ---------- own card art: generic position pictograms, memory icons, shimmer for SP/UR */
 .art { position: relative; display: block; overflow: hidden; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .07) 0 6px, transparent 6px 14px), radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--sc) 55%, #fff), var(--sc) 48%, color-mix(in srgb, var(--sc) 50%, #000)); }
@@ -2276,7 +2278,7 @@ html[lang="pt"] .pgl-de, html[lang="pt"] .pgl-en, html[lang="pt"] .pgl-es, html[
   #side { position: relative; top: 0; max-height: none; contain: size; min-height: min(560px, calc(100dvh - 24px)); }
 }
 
-/* ---------- AI Coach (05.11.2026) ---------- */
+/* ---------- Team Coach (05.11.2026) ---------- */
 /* A wizard in the side panel: header with the steps as numbered dots, the step, and a footer with "Zurück" and
    "Weiter" that stays at the bottom of the panel (desktop) or of the screen (phone) while the step scrolls. */
 .ai { display: flex; flex-direction: column; gap: 14px; min-height: 100%; }
@@ -2324,7 +2326,7 @@ html[lang="pt"] .pgl-de, html[lang="pt"] .pgl-en, html[lang="pt"] .pgl-es, html[
 .ai-f .ai-next span, .ai-f .ai-prev span { display: inline-block; transition: transform .15s; }
 .ai-f .ai-next:hover span { transform: translateX(3px); }
 .ai-f .ai-prev:hover span { transform: translateX(-3px); }
-/* The AI Coach is a page of its own (like a window): no court and no result below it, the wizard gets the width
+/* The Team Coach is a page of its own (like a window): no court and no result below it, the wizard gets the width
    (up to 980 px) and the page scrolls; the footer with "Weiter" stays at the bottom of the screen. */
 .app[data-tab="coach"] #court, .app[data-tab="coach"] #results, .app[data-tab="coach"] .foot { display: none; }
 .app[data-tab="coach"] .mainc > .grid { grid-template-columns: minmax(0, 1fr); }
@@ -2497,6 +2499,9 @@ html[lang="pt"] .pgl-de, html[lang="pt"] .pgl-en, html[lang="pt"] .pgl-es, html[
 .ai-ok { font: 700 12.5px var(--f-display); color: var(--good); white-space: nowrap; }
 .imp-cat.k-coach { --kc: #ffd166; }
 .ai-sgp { grid-column: 1 / -1; }
+.ai-alt { grid-column: 1 / -1; margin: -2px 0 10px 12px; padding-left: 10px; border-left: 2px solid var(--line, rgba(255,255,255,.14)); }
+.ai-alt > summary { cursor: pointer; font-size: 13px; color: var(--accent); padding: 4px 0; }
+.ai-apn { font-size: 13px; color: var(--ink-2); margin: 6px 0 10px; }
 .ai-sgp summary { cursor: pointer; font-size: 13px; color: var(--accent); }
 .ai-sgt { display: grid; gap: 6px; margin-top: 8px; }
 .ai-sgr { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; align-items: center; gap: 4px 10px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
@@ -2678,7 +2683,7 @@ html[lang="pt"] .pgl-de, html[lang="pt"] .pgl-en, html[lang="pt"] .pgl-es, html[
 /* 4.63.97: coach window, Ukai picker: the row wraps inside the window instead of widening it (auto-fill with max-width gave a 640px minimum) */
 .cm-det > *, .ukp, .ukp-row { min-width: 0; }
 .cm-det .ukp-row { max-width: none; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
-/* AI Coach, coaches: change the team's coach with one tap (06.11.2026) */
+/* Team Coach, coaches: change the team's coach with one tap (06.11.2026) */
 .ai-cpick { display: grid; gap: 6px; margin: 4px 0 12px; }
 .ai-cpks { display: flex; flex-wrap: wrap; gap: 8px; }
 .ai-cpk { display: grid; justify-items: center; align-content: start; gap: 4px; width: 66px; padding: 7px 4px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink-2); font: 600 11px/1.2 var(--f-display); text-align: center; cursor: pointer; }
@@ -2687,7 +2692,7 @@ html[lang="pt"] .pgl-de, html[lang="pt"] .pgl-en, html[lang="pt"] .pgl-es, html[
 .ai-cpk:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ai-cpk .cav { width: 44px; height: 44px; }
 .ai-cpk0 { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px dashed #5a5a6a; font-size: 20px; color: var(--ink-3); }
-/* AI Coach, the end: potentials from the inventory to equip or swap (06.11.2026) */
+/* Team Coach, the end: potentials from the inventory to equip or swap (06.11.2026) */
 .ai-psug { display: grid; gap: 8px; }
 .ai-ps { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
 .ai-ps p { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
@@ -3176,7 +3181,7 @@ html:has(.iv-dlg[open]) { overflow: hidden; }
 /* at most 4 substats in a filter, like a piece (06.11.2026): the others wait greyed out */
 .iv-opt[aria-disabled="true"] { opacity: .4; cursor: default; }
 .iv-opt[aria-disabled="true"]:hover { border-color: #3a4452; }
-/* AI Coach, potentials: the substats like in the game, chips and a window to choose up to 4 */
+/* Team Coach, potentials: the substats like in the game, chips and a window to choose up to 4 */
 .ai-psubf { display: grid; gap: 6px; }
 .iv-pre { display: grid; gap: 8px; }
 .iv-prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
@@ -3203,7 +3208,7 @@ html:has(.iv-dlg[open]) { overflow: hidden; }
 .pw-body .check { font-weight: 600; }
 @media (max-width: 640px) { .pw-tabs { margin: 0 12px 6px; max-width: calc(100% - 24px); } .pw-tabs button { padding: 6px 12px; font-size: 14px; } }
 
-/* the test lab's inventory switch on the inventory page and in the AI Coach (05.11.2026): orange like the test lab */
+/* the test lab's inventory switch on the inventory page and in the Team Coach (05.11.2026): orange like the test lab */
 .labinv { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 6px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #ff9a3d 10%, transparent); border: 1px solid rgba(255, 154, 61, .45); }
 .labinv .li-ic { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: rgba(255, 154, 61, .18); color: #ffc58f; }
 .labinv .li-ic svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -13404,7 +13409,7 @@ const L = () => HFH.LANG;
 // exact texts (whitespace collapsed): German → [English, French, Spanish]
 const D = {
   // navigation, header, footer
-  'Aufstellung': ['Lineup', 'Composition', 'Alineación'], 'AI Coach': ['AI Coach', 'Coach IA', 'Coach IA'],
+  'Aufstellung': ['Lineup', 'Composition', 'Alineación'], 'Team Coach': ['Team Coach', 'Team Coach', 'Team Coach'],
   // Club Contest / Specialty Trial (4.63.151)
   'Spielmodus': ['Game mode', 'Mode de jeu', 'Modo de juego'], 'Specialty Trial der Woche': ['Specialty Trial of the week', 'Specialty Trial de la semaine', 'Specialty Trial de la semana'],
   "Specialty Trial: Der Gegner hat die Specialty, die vom Trial der Woche gekontert wird. Kontert deine Lineup Specialty ihn, gibt der Wochen-Buff allen Aktionen +30 % ihres Werts und der Aktion des Trials (beim Block Trial den Blocks) zusätzlich +60 %. Dort gibt es nur Auto x1, darum rechnet der Simulator langsamer als im CC (x1,2). Ziele im Spiel: 0,8 / 1,3 / 2 / 4 / 6 / 12 Mio. Noch nicht mit echten Matches im Specialty Trial abgeglichen.": ["Specialty Trial: the opponent has the specialty that the trial of the week counters. If your lineup specialty counters it, the weekly buff gives all actions +30 % of their stat and the trial’s own action (blocks in the Block Trial) another +60 %. There is only Auto x1 there, so the simulator plays slower than in the CC (x1.2). Goals in the game: 0.8 / 1.3 / 2 / 4 / 6 / 12 M. Not yet matched with real Specialty Trial matches.", "Specialty Trial : l’adversaire a la spécialité que le trial de la semaine contre. Si ta spécialité de formation le contre, le buff de la semaine donne à toutes les actions +30 % de leur stat et à l’action du trial (les contres dans le Block Trial) encore +60 %. Il n’y a que l’Auto x1, le simulateur joue donc plus lentement qu’en CC (x1,2). Objectifs dans le jeu : 0,8 / 1,3 / 2 / 4 / 6 / 12 M. Pas encore comparé à de vrais matchs du Specialty Trial.", "Specialty Trial: el rival tiene la especialidad que contrarresta el trial de la semana. Si tu especialidad de alineación lo contrarresta, el buff semanal da a todas las acciones +30 % de su stat y a la acción del trial (los bloqueos en el Block Trial) otro +60 %. Allí solo hay Auto x1, por eso el simulador juega más lento que en el CC (x1,2). Objetivos en el juego: 0,8 / 1,3 / 2 / 4 / 6 / 12 M. Aún no comparado con partidos reales del Specialty Trial."],
@@ -13423,8 +13428,8 @@ const D = {
   'Jeder trägt seine eigenen Potentials, Cheers und Charaktere ein. Sie bleiben in seinem Browser und mischen sich mit niemandem. Die Daten des Seiten-Besitzers lädst du nur mit seinem Passwort.': ['Everyone enters their own potentials, cheers and characters. They stay in their browser and never mix with anyone else’s. The page owner’s data only loads with his password.', 'Chacun saisit ses propres potentiels, cheers et personnages. Ils restent dans son navigateur et ne se mélangent avec personne. Les données du propriétaire de la page ne se chargent qu’avec son mot de passe.', 'Cada uno introduce sus propios potenciales, cheers y personajes. Se quedan en su navegador y no se mezclan con los de nadie. Los datos del dueño de la página solo se cargan con su contraseña.'],
   'Passwort': ['Password', 'Mot de passe', 'Contraseña'], 'Freischalten': ['Unlock', 'Déverrouiller', 'Desbloquear'], 'Falsches Passwort.': ['Wrong password.', 'Mot de passe incorrect.', 'Contraseña incorrecta.'],
   'Besitzer-Daten freigeschaltet': ['Owner data unlocked', 'Données du propriétaire déverrouillées', 'Datos del dueño desbloqueados'], 'Besitzer-Modus beendet': ['Owner mode ended', 'Mode propriétaire terminé', 'Modo dueño terminado'],
-  'Deine gespeicherten Daten bleiben': ['Your saved data stays', 'Tes données enregistrées restent', 'Tus datos guardados se quedan'], 'Zum AI Coach': ['To the AI Coach', 'Vers le coach IA', 'Al coach IA'],
-  'Noch keine Teile. Trag deine Legendary-Teile im AI Coach unter „Potentials“ ein, dann rechnet der Potential-Rechner mit ihnen.': ['No pieces yet. Enter your Legendary pieces in the AI Coach under “Potentials”, then the potential calculator works with them.', 'Pas encore de pièce. Saisis tes pièces Légendaires dans le coach IA sous « Potentiels », le calculateur de potentiels les utilisera.', 'Aún no hay piezas. Introduce tus piezas Legendarias en el coach IA, en «Potenciales», y la calculadora de potenciales las usará.'],
+  'Deine gespeicherten Daten bleiben': ['Your saved data stays', 'Tes données enregistrées restent', 'Tus datos guardados se quedan'], 'Zum Team Coach': ['To the Team Coach', 'Vers le Team Coach', 'Al Team Coach'],
+  'Noch keine Teile. Trag deine Legendary-Teile im Team Coach unter „Potentials“ ein, dann rechnet der Potential-Rechner mit ihnen.': ['No pieces yet. Enter your Legendary pieces in the Team Coach under “Potentials”, then the potential calculator works with them.', 'Pas encore de pièce. Saisis tes pièces Légendaires dans le Team Coach sous « Potentiels », le calculateur de potentiels les utilisera.', 'Aún no hay piezas. Introduce tus piezas Legendarias en el Team Coach, en «Potenciales», y la calculadora de potenciales las usará.'],
   // potential preset dropdown (05.11.2026)
   'bestes laut Guide': ['best per guide', 'meilleur selon le guide', 'la mejor según la guía'], 'mit perfekten Nebenwerten': ['with perfect substats', 'avec des stats secondaires parfaites', 'con secundarias perfectas'],
   // memory screen (05.11.2026)
@@ -13459,6 +13464,8 @@ const D = {
   'Receive (Nekoma)': ['Receive (Nekoma)', 'Receive (Nekoma)', 'Receive (Nekoma)'],
   'Keine': ['None', 'Aucune', 'Ninguna'], 'Egal: ich kontere immer': ['Any: I always counter', 'Peu importe : j’ai toujours l’avantage', 'Da igual: siempre tengo ventaja'],
   'Auf Club Contest umstellen': ['Switch to Club Contest', 'Passer en Club Contest', 'Cambiar a Club Contest'],
+  'Dieses Team verbessern': ['Improve this team', 'Améliorer cette équipe', 'Mejorar este equipo'],
+  'Mehr aus diesem Team holen? Der Team Coach geht genau dieses Team Schritt für Schritt durch und zeigt, was am meisten bringt.': ['Want more from this team? The Team Coach goes through exactly this team step by step and shows what gains the most.', 'Tu veux tirer plus de cette équipe ? Le Team Coach passe cette équipe en revue étape par étape et montre ce qui rapporte le plus.', '¿Quieres sacar más de este equipo? El Team Coach revisa este mismo equipo paso a paso y muestra qué aporta más.'],
   'Kein Konter': ['No counter', 'Pas d’avantage', 'Sin ventaja'], 'kein Konter': ['no counter', 'pas d’avantage', 'sin ventaja'],
   'Ohne Specialty kontert dich jeder Gegner mit Specialty': ['Without a specialty, every opponent with a specialty counters you', 'Sans spécialité, tout adversaire avec une spécialité a l’avantage sur toi', 'Sin especialidad, cualquier rival con especialidad tiene ventaja sobre ti'],
   'Deine Specialty': ['Your specialty', 'Ta spécialité', 'Tu especialidad'], 'Specialty des Gegners': ['Opponent specialty', 'Spécialité adverse', 'Especialidad del rival'],
@@ -14200,7 +14207,7 @@ const D = {
   'schwächstes Team': ['weakest team', 'équipe la plus faible', 'equipo más débil'],
   'Welche sechs deiner Legendary-Potentials ein Spieler tragen sollte.': ['Which six of your Legendary potentials a player should wear.', 'Quelles six de tes potentiels Légendaires un joueur devrait porter.', 'Qué seis de tus potenciales Legendarios debería llevar un jugador.'],
   'Für den Score': ['For the score', 'Pour le score', 'Para el score'], 'Fürs Rating': ['For the rating', 'Pour le rating', 'Para el rating'],
-  'Was im Match Punkte bringt, nach dem Potential-Guide wie im AI Coach. Für den höchsten Score und für den Schnitt sind es dieselben Teile.': ['What scores points in a match, by the potential guide like in the AI Coach. The highest score and the average need the same pieces.', 'Ce qui rapporte des points en match, selon le guide des potentiels comme dans le coach IA. Le meilleur score et la moyenne demandent les mêmes pièces.', 'Lo que da puntos en el partido, según la guía de potenciales como en el coach IA. Para el score más alto y para la media son las mismas piezas.'],
+  'Was im Match Punkte bringt, nach dem Potential-Guide wie im Team Coach. Für den höchsten Score und für den Schnitt sind es dieselben Teile.': ['What scores points in a match, by the potential guide like in the Team Coach. The highest score and the average need the same pieces.', 'Ce qui rapporte des points en match, selon le guide des potentiels comme dans le Team Coach. Le meilleur score et la moyenne demandent les mêmes pièces.', 'Lo que da puntos en el partido, según la guía de potenciales como en el Team Coach. Para el score más alto y para la media son las mismas piezas.'],
   'Kein Teil doppelt; wer am meisten davon hat, wählt zuerst.': ['No piece twice; whoever gains most chooses first.', 'Aucune pièce en double ; celui qui y gagne le plus choisit en premier.', 'Ninguna pieza dos veces; quien más gana elige primero.'],
   'Jeder bekommt seine besten Teile, auch wenn ein anderer sie trägt.': ['Everyone gets his best pieces, even if someone else wears them.', 'Chacun reçoit ses meilleures pièces, même si un autre les porte.', 'Cada uno recibe sus mejores piezas, aunque otro las lleve.'],
   'Spieler sperren': ['Lock players', 'Verrouiller des joueurs', 'Bloquear jugadores'], 'Fertig': ['Done', 'Terminé', 'Listo'],
@@ -14239,7 +14246,7 @@ const D = {
   'Spikes im Match': ['Spikes of the match', 'Smashs du match', 'Remates del partido'],
   'Spike Nr.': ['Spike no.', 'Smash n°', 'Remate n.º'],
   'Gestartet, wirkt aber nicht, solange er hinter dem Libero steht:': ['Started, but does not work while he stands behind the libero:', 'Lancé, mais sans effet tant qu’il est derrière le libéro :', 'Activado, pero no funciona mientras esté detrás del líbero:'],
-  'Achtung: Oben muss „Mein Account“ gewählt sein (nicht „Testlabor“ oder „Beste Teams“). Nur dort zeigen das Inventar, der AI Coach und der Potential-Rechner die geladenen Spieler, Potentials und Memories.': ['Note: “My account” must be selected at the top (not “Test lab” or “Best teams”). Only there do the inventory, the AI Coach and the potential calculator show the loaded players, potentials and memories.', 'Attention : « Mon compte » doit être sélectionné en haut (pas « Labo de test » ni « Meilleures équipes »). Ce n’est que là que l’inventaire, l’AI Coach et le calculateur de potentiels affichent les joueurs, potentiels et memories chargés.', 'Atención: arriba tiene que estar elegido «Mi cuenta» (no «Laboratorio» ni «Mejores equipos»). Solo ahí el inventario, el AI Coach y la calculadora de potenciales muestran los jugadores, potenciales y memories cargados.'],
+  'Achtung: Oben muss „Mein Account“ gewählt sein (nicht „Testlabor“ oder „Beste Teams“). Nur dort zeigen das Inventar, der Team Coach und der Potential-Rechner die geladenen Spieler, Potentials und Memories.': ['Note: “My account” must be selected at the top (not “Test lab” or “Best teams”). Only there do the inventory, the Team Coach and the potential calculator show the loaded players, potentials and memories.', 'Attention : « Mon compte » doit être sélectionné en haut (pas « Labo de test » ni « Meilleures équipes »). Ce n’est que là que l’inventaire, le Team Coach et le calculateur de potentiels affichent les joueurs, potentiels et memories chargés.', 'Atención: arriba tiene que estar elegido «Mi cuenta» (no «Laboratorio» ni «Mejores equipos»). Solo ahí el inventario, el Team Coach y la calculadora de potenciales muestran los jugadores, potenciales y memories cargados.'],
   '1. Einmal einrichten': ['1. Set up once', '1. Configurer une fois', '1. Configurar una vez'],
   'Den Bot oben herunterladen und den Ordner entpacken (z. B. nach „Downloads“).': ['Download the bot above and unpack the folder (e.g. into “Downloads”).', 'Télécharge le bot ci-dessus et décompresse le dossier (p. ex. dans « Téléchargements »).', 'Descarga el bot de arriba y descomprime la carpeta (p. ej. en «Descargas»).'],
   'LDPlayer: Einstellungen → Andere Einstellungen → ADB-Debugging → „Lokale Verbindung öffnen“, danach den LDPlayer neu starten. Die Auflösung bleibt 16:9 (z. B. 1600 × 900 oder 1920 × 1080).': ['LDPlayer: Settings → Other settings → ADB debugging → “Open local connection”, then restart LDPlayer. Keep the resolution at 16:9 (e.g. 1600 × 900 or 1920 × 1080).', 'LDPlayer : Paramètres → Autres paramètres → Débogage ADB → « Ouvrir la connexion locale », puis redémarre LDPlayer. Garde une résolution 16:9 (p. ex. 1600 × 900 ou 1920 × 1080).', 'LDPlayer: Ajustes → Otros ajustes → Depuración ADB → «Abrir conexión local» y reinicia LDPlayer. Deja la resolución en 16:9 (p. ej. 1600 × 900 o 1920 × 1080).'],
@@ -14251,7 +14258,7 @@ const D = {
   'Oben „Mein Account“ wählen, dann hier „Scan-Datei laden“ und die neueste Datei aus dem Ordner „scans“ im Bot-Ordner nehmen. Unter dem Knopf steht danach, was übernommen wurde.': ['Select “My account” at the top, then press “Load scan file” here and pick the newest file from the “scans” folder in the bot folder. Below the button it then lists what was taken over.', 'Choisis « Mon compte » en haut, puis appuie ici sur « Charger le fichier du scan » et prends le fichier le plus récent du dossier « scans » du bot. Sous le bouton s’affiche ensuite ce qui a été repris.', 'Elige «Mi cuenta» arriba, luego pulsa aquí «Cargar archivo de escaneo» y elige el archivo más nuevo de la carpeta «scans» del bot. Debajo del botón aparece lo que se ha cargado.'],
   'Nur ein Teil neu (z. B. nur die Spieler)? „k“ und dann nur die Nummer eingeben (1 Spieler, 2 Potentials, 3 Memories, 4 Bonds, 5 Cheers, 6 Coaches). Die Datei ändert hier nur diesen Teil.': ['Only one part new (e.g. only the players)? Type “k” and then just its number (1 players, 2 potentials, 3 memories, 4 bonds, 5 cheers, 6 coaches). The file then changes only that part here.', 'Seulement une partie à jour (p. ex. les joueurs) ? Tape « k » puis seulement son numéro (1 joueurs, 2 potentiels, 3 memories, 4 bonds, 5 cheers, 6 coachs). Le fichier ne change alors que cette partie ici.', '¿Solo una parte nueva (p. ej. solo los jugadores)? Escribe «k» y luego solo su número (1 jugadores, 2 potenciales, 3 memories, 4 bonds, 5 cheers, 6 entrenadores). El archivo solo cambia esa parte aquí.'],
   '3. Dein Team verbessern': ['3. Improve your team', '3. Améliorer ton équipe', '3. Mejorar tu equipo'],
-  'Im AI Coach Schritt für Schritt Team, Coach, Wechsel und Angriff festlegen; er arbeitet mit dem, was du wirklich besitzt.': ['Set team, coach, substitutions and attack step by step in the AI Coach; it works with what you really own.', 'Règle pas à pas l’équipe, le coach, les remplacements et l’attaque dans l’AI Coach ; il utilise ce que tu possèdes vraiment.', 'Define paso a paso equipo, entrenador, cambios y ataque en el AI Coach; trabaja con lo que de verdad tienes.'],
+  'Im Team Coach Schritt für Schritt Team, Coach, Wechsel und Angriff festlegen; er arbeitet mit dem, was du wirklich besitzt.': ['Set team, coach, substitutions and attack step by step in the Team Coach; it works with what you really own.', 'Règle pas à pas l’équipe, le coach, les remplacements et l’attaque dans le Team Coach ; il utilise ce que tu possèdes vraiment.', 'Define paso a paso equipo, entrenador, cambios y ataque en el Team Coach; trabaja con lo que de verdad tienes.'],
   'Potentials: im Potential-Rechner „Ganzes Team, kein Teil doppelt“, Ziel „Fürs Rating“ oder „Für den Score“, „Berechnen“, dann „Alle anziehen“.': ['Potentials: in the potential calculator choose “Whole team, no piece twice”, goal “For the rating” or “For the score”, “Calculate”, then “Equip all”.', 'Potentiels : dans le calculateur, choisis « Toute l’équipe, aucune pièce en double », objectif « Pour le rating » ou « Pour le score », « Calculer », puis « Tout équiper ».', 'Potenciales: en la calculadora elige «Todo el equipo, ninguna pieza repetida», objetivo «Para el rating» o «Para la puntuación», «Calcular» y luego «Equipar todo».'],
   '4. Potentials und Memories ins Spiel übertragen': ['4. Transfer the potentials and memories into the game', '4. Transférer les potentiels et les memories dans le jeu', '4. Pasar los potenciales y las memories al juego'],
   'Hier: Speichern → „Export / Import“ → „Kopieren“. Das kopiert das offene Team mit seinen Potentials und Memories.': ['Here: Save → “Export / import” → “Copy”. This copies the open team with its potentials and memories.', 'Ici : Enregistrer → « Export / import » → « Copier ». Cela copie l’équipe ouverte avec ses potentiels et ses memories.', 'Aquí: Guardar → «Exportar / importar» → «Copiar». Esto copia el equipo abierto con sus potenciales y memories.'],
@@ -14261,7 +14268,7 @@ const D = {
   'Memories: Sollen zwei Spieler dieselbe Memory tragen, nimmt der Bot nur freie Kopien. Hast du sie nur einmal, bekommt sie einer, beim anderen steht im Ergebnis „keine freie Kopie“.': ['Memories: if two players should wear the same memory, the bot only takes free copies. If you own it only once, one gets it and the other shows “no free copy” in the result.', 'Memories : si deux joueurs doivent porter la même memory, le bot ne prend que des copies libres. Si tu ne l’as qu’une fois, l’un l’obtient et l’autre affiche « no free copy » dans le résultat.', 'Memories: si dos jugadores deben llevar la misma memory, el bot solo toma copias libres. Si la tienes una sola vez, uno la recibe y el otro muestra «no free copy» en el resultado.'],
   '5. Den Rest im Spiel von Hand einstellen': ['5. Set the rest by hand in the game', '5. Régler le reste à la main dans le jeu', '5. Ajustar el resto a mano en el juego'],
   'Memories: Player → Spieler → Memory → „Replace“, die Memory wählen, die hier beim Spieler steht.': ['Memories: Player → player → Memory → “Replace”, pick the memory shown for the player here.', 'Memories : Player → joueur → Memory → « Replace », choisis la memory indiquée ici pour le joueur.', 'Memories: Player → jugador → Memory → «Replace», elige la memory que aparece aquí para el jugador.'],
-  'Aufstellung, Libero, Bank und Coach im Spiel unter „Team“ so setzen wie unter „Aufstellung“ hier; die Wechsel wie im Plan des AI Coach.': ['Set line-up, libero, bench and coach in the game under “Team” as under “Lineup” here; substitutions as in the AI Coach’s plan.', 'Règle la composition, le libéro, le banc et le coach dans le jeu sous « Team » comme sous « Composition » ici ; les remplacements comme dans le plan de l’AI Coach.', 'Coloca alineación, líbero, banquillo y entrenador en el juego en «Team» como en «Alineación» aquí; los cambios como en el plan del AI Coach.'],
+  'Aufstellung, Libero, Bank und Coach im Spiel unter „Team“ so setzen wie unter „Aufstellung“ hier; die Wechsel wie im Plan des Team Coach.': ['Set line-up, libero, bench and coach in the game under “Team” as under “Lineup” here; substitutions as in the Team Coach’s plan.', 'Règle la composition, le libéro, le banc et le coach dans le jeu sous « Team » comme sous « Composition » ici ; les remplacements comme dans le plan du Team Coach.', 'Coloca alineación, líbero, banquillo y entrenador en el juego en «Team» como en «Alineación» aquí; los cambios como en el plan del Team Coach.'],
   'Den Angriffsplan (Spike 1 bis 5, Punktmacher, Block) setzt du im Match selbst um; dafür gibt es im Spiel keine Einstellung.': ['You carry out the attack plan (spikes 1 to 5, point maker, block) yourself in the match; the game has no setting for it.', 'Tu appliques toi-même le plan d’attaque (smashs 1 à 5, marqueur, contre) pendant le match ; le jeu n’a pas de réglage pour cela.', 'El plan de ataque (remates 1 a 5, quien hace el punto, bloqueo) lo aplicas tú en el partido; el juego no tiene ajuste para eso.'],
   'So gehst du vor': ['How it works', 'Comment faire', 'Cómo se hace'],
   'Der Bot überträgt bisher nur die Potentials. Memories, Aufstellung und Wechselplan stellst du vorerst im Spiel von Hand ein.': ['So far the bot transfers only the potentials. Set memories, line-up and substitutions by hand in the game for now.', 'Pour l’instant, le bot ne transfère que les potentiels. Règle pour l’instant les memories, la composition et les remplacements à la main dans le jeu.', 'Por ahora el bot solo transfiere los potenciales. Por ahora ajusta a mano en el juego las memories, la alineación y los cambios.'],
@@ -14369,10 +14376,10 @@ const R = [
   [/^(\d+) Sammlungs-Bonds$/, '$1 collection bonds', '$1 bonds de collection', '$1 bonds de colección'], [/^(\d+) Bond-Sterne$/, '$1 bond stars', '$1 étoiles de bonds', '$1 estrellas de bonds'],
   [/^(\d+) Cheers$/, '$1 cheers', '$1 cheers', '$1 cheers'], [/^(\d+) Coaches$/, '$1 coaches', '$1 coachs', '$1 entrenadores'], [/^(\d+) Spieler · im Bot „n“$/, '$1 players · in the bot “n”', '$1 joueurs · dans le bot « n »', '$1 jugadores · en el bot «n»'],
   [/^(\d+) Memories$/, '$1 memories', '$1 Memories', '$1 Memories'], [/^Hast du, Stufe (\d)$/, 'You own it, tier $1', 'Tu l’as, rang $1', 'La tienes, rango $1'],
-  [/^Die Teile kommen aus deinem Potential-Inventar im AI Coach: ([\d.,]+) Teile, ([\d.,]+) im Inventar und ([\d.,]+) an (\d+) Spielern\.$/, 'The pieces come from your potential inventory in the AI Coach: $1 pieces, $2 in the inventory and $3 on $4 players.', 'Les pièces viennent de ton inventaire de potentiels dans le coach IA : $1 pièces, $2 dans l’inventaire et $3 sur $4 joueurs.', 'Las piezas vienen de tu inventario de potenciales en el coach IA: $1 piezas, $2 en el inventario y $3 en $4 jugadores.'],
+  [/^Die Teile kommen aus deinem Potential-Inventar im Team Coach: ([\d.,]+) Teile, ([\d.,]+) im Inventar und ([\d.,]+) an (\d+) Spielern\.$/, 'The pieces come from your potential inventory in the Team Coach: $1 pieces, $2 in the inventory and $3 on $4 players.', 'Les pièces viennent de ton inventaire de potentiels dans le Team Coach : $1 pièces, $2 dans l’inventaire et $3 sur $4 joueurs.', 'Las piezas vienen de tu inventario de potenciales en el Team Coach: $1 piezas, $2 en el inventario y $3 en $4 jugadores.'],
   [/^Auf diesem Gerät sind deine eigenen Daten freigeschaltet: dein Scan vom (.+) mit deinen Ratings im Spiel, deine Cheers vom 30\.10\. und Korais echte Teile\.$/, 'Your own data is unlocked on this device: your scan of $1 with your in-game ratings, your cheers of 30 Oct and Korai’s real pieces.', 'Tes propres données sont déverrouillées sur cet appareil : ton scan du $1 avec tes ratings du jeu, tes cheers du 30/10 et les vraies pièces de Korai.', 'Tus propios datos están desbloqueados en este dispositivo: tu escaneo del $1 con tus ratings del juego, tus cheers del 30/10 y las piezas reales de Korai.'],
   [/^([\d.,]+) Teile aus dem Scan übernommen$/, '$1 pieces taken from the scan', '$1 pièces reprises du scan', '$1 piezas tomadas del escaneo'],
-  [/^Die Teile kommen aus deinem Potential-Inventar im AI Coach \(Scan vom (.+) und deine Änderungen\): ([\d.,]+) Teile, ([\d.,]+) im Inventar und ([\d.,]+) an (\d+) Spielern\.$/, 'The pieces come from your potential inventory in the AI Coach (scan of $1 and your changes): $2 pieces, $3 in the inventory and $4 on $5 players.', 'Les pièces viennent de ton inventaire de potentiels dans le coach IA (scan du $1 et tes modifications) : $2 pièces, $3 dans l’inventaire et $4 sur $5 joueurs.', 'Las piezas vienen de tu inventario de potenciales en el coach IA (escaneo del $1 y tus cambios): $2 piezas, $3 en el inventario y $4 en $5 jugadores.'],
+  [/^Die Teile kommen aus deinem Potential-Inventar im Team Coach \(Scan vom (.+) und deine Änderungen\): ([\d.,]+) Teile, ([\d.,]+) im Inventar und ([\d.,]+) an (\d+) Spielern\.$/, 'The pieces come from your potential inventory in the Team Coach (scan of $1 and your changes): $2 pieces, $3 in the inventory and $4 on $5 players.', 'Les pièces viennent de ton inventaire de potentiels dans le Team Coach (scan du $1 et tes modifications) : $2 pièces, $3 dans l’inventaire et $4 sur $5 joueurs.', 'Las piezas vienen de tu inventario de potenciales en el Team Coach (escaneo del $1 y tus cambios): $2 piezas, $3 en el inventario y $4 en $5 jugadores.'],
   [/^(\d+) ausgewählt$/, '$1 selected', '$1 sélectionnés', '$1 seleccionados'],
   [/^Alle mit Potentials \((\d+)\)$/, 'All with potentials ($1)', 'Tous avec potentiels ($1)', 'Todos con potenciales ($1)'],
   [/^Team · (\d+) Spieler$/, 'Team · $1 players', 'Équipe · $1 joueurs', 'Equipo · $1 jugadores'],
@@ -15173,7 +15180,7 @@ const SLOT_ROLE = {1: 'Hinten rechts · Aufschlag', 2: 'Vorne rechts', 3: 'Vorne
 const TYPES = [['serve', 'Aufschlag', 1], ['receive', 'Annahme', 2], ['set', 'Zuspiel', 3], ['spike', 'Spike', 4], ['dump', 'Setter Dump', 7], ['block', 'Block', 5], ['save', 'Save', 6]];
 const baseName = n => n.replace(/\s*\(.*\)\s*$/, '').trim();
 // 4.63.264 (the user: "eine Global version und eine JP version … mit einem switch … Global als standart"): the game version of the page.
-// It sets the values of every run (cc.region), the skill texts, the best teams shown and whom the AI Coach and the inventory know.
+// It sets the values of every run (cc.region), the skill texts, the best teams shown and whom the Team Coach and the inventory know.
 // us (Global only): Ushijima and Shirabu (Blazing Beach) already with their JP values
 const VER = {v: store.get('gameVer', 'gl') === 'jp' ? 'jp' : 'gl', us: store.get('gameVerUS', false) === true};
 let VD = null;
@@ -15252,7 +15259,7 @@ const migrateTeam = T => { if (T) { [...Object.values(T.slots || {}), T.libero, 
 // A potential piece is in a team only once (11.11.2026, the owner's report: "Alle 4 Specialties" put a player into the team with
 // the pieces of his roster copy, and two players of one team wore the same piece; the HFH-Bot cannot equip that). A piece is
 // known by its uid; own pieces without one by their values. The first wearer in the order court, libero, bench keeps it, the
-// others play without it until the AI Coach gives them another one. Returns how many pieces it took away.
+// others play without it until the Team Coach gives them another one. Returns how many pieces it took away.
 let potUniqueOn = false;   // off while the page starts: potCommit needs tables that are defined further down (4.63.106)
 function potUnique(T) {
   if (!T || !potUniqueOn) return 0;
@@ -15273,7 +15280,7 @@ function potUnique(T) {
   }
   return n;
 }
-// The same for memories in the AI Coach: a memory is worn in a team as often as you own it (the scan file's count, else once).
+// The same for memories in the Team Coach: a memory is worn in a team as often as you own it (the scan file's count, else once).
 // The first wearer keeps it. Returns how many memories it took away.
 function memUnique(T) {
   if (!T) return 0;
@@ -15380,7 +15387,7 @@ const pageCC = () => verCC(Object.assign(HFH.defaultCC(), {oppSpecialty: 'always
 // Order and anchor as in wiki/lib/wiki.js (CC_ORDER, CC_ANCHOR: Monday 09.11.2026 = Nekoma; the school changes on Monday),
 // specialty per school as in SPEC_OPTS below. Global only (VER.v 'gl'); the JP order is not known.
 // S.cc.oppWeek = the user's CC opponent is "this week": set at the start for a visitor without saved rules, by the choice
-// "Diese Woche" in the opponent lists and by "Standardwerte"; any other choice there turns it off. Fixed tabs, the AI Coach's
+// "Diese Woche" in the opponent lists and by "Standardwerte"; any other choice there turns it off. Fixed tabs, the Team Coach's
 // opponent runs and the Specialty Trial still set S.cc.oppSpecialty themselves (setOpp).
 const CC_WEEK = [['Karasuno', 'quick'], ['Aoba Johsai', 'power'], ['Nekoma', 'receive'], ['Date Kogyo', 'block'], ['Shiratorizawa', 'power'], ['Fukurodani', 'power'], ['Johzenji', 'power'], ['Inarizaki', 'quick']];
 function ccWeekBoss(d) {
@@ -15402,7 +15409,7 @@ const S = {
   // plan settings. The switch "Erweiterter Modus" in the menu shows everything (feedback 03.11.2026: "keep it basic")
   adv: store.get('adv', false)
 };
-// basic mode keeps Aufstellung, AI Coach, Inventar, Speichern and Was ist neu in the menu (the plan is a window: "Wechsel" under the court)
+// basic mode keeps Aufstellung, Team Coach, Inventar, Speichern and Was ist neu in the menu (the plan is a window: "Wechsel" under the court)
 const ADV_TABS = ['pots', 'rcalc', 'rules'];
 const applyAdv = () => document.body.classList.toggle('mode-adv', !!S.adv);
 applyAdv();
@@ -15621,7 +15628,7 @@ function bondStarsFor(T) {
 // a bond works when all partners stand on the court (the bond 1183 needs Futakuchi AS and one more), like support.js
 const bondPossible = (b, has) => b.id === 1183 ? has(5402) && b.chars.filter(has).length >= 2 : b.chars.every(has);
 const bondMates = b => (b.chars || []).map(id => ch(id)).filter(Boolean).map(c => HFH.shortName(c.name)).join(' · ');
-// the stars of one bond: buttons 1 to 5 with its level lit; the same in the lineup, the player window and the AI Coach
+// the stars of one bond: buttons 1 to 5 with its level lit; the same in the lineup, the player window and the Team Coach
 const bstarCtl = b => { const lv = bondLv(b.id); return `<span class="bst" role="group" aria-label="${esc(b.name)}: Sterne">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-bst="${b.id}" data-bsv="${i}" class="${lv === i ? 'on' : ''}" aria-pressed="${lv === i}">${i}</button>`).join('')}</span>`; };
 // a click sets that bond's stars; after(sel) draws the place again and puts the focus back on the same button
 function bindBstar(root, after) {
@@ -15630,7 +15637,7 @@ function bindBstar(root, after) {
     S.bstar[id] = v; save(); after(`[data-bst="${id}"][data-bsv="${v}"]`);
   }));
 }
-// one active bond under the court and in the AI Coach's team step: name, partners and its stars
+// one active bond under the court and in the Team Coach's team step: name, partners and its stars
 const bondRowHtml = a => { const b = D.bondById[a.id] || {id: a.id, name: a.name, chars: []};
   return `<div class="bl"><div class="bl-n"><b><span class="badge adv-only ${a.kind === 'full' ? 'full' : 'gen'}">${a.kind === 'full' ? 'umgesetzt' : 'nur Text'}</span> ${esc(a.name)}</b><small data-noi18n>${esc(bondMates(b))}</small>${a.liBehind ? `<small class="bl-off"><span>Gestartet, wirkt aber nicht, solange er hinter dem Libero steht:</span> <span data-noi18n>${esc(HFH.shortName(a.liBehind))}</span></small>` : ''}</div>${bstarCtl(b)}</div>`; };
 
@@ -15698,7 +15705,7 @@ function memPickHtml(m, on) {
 }
 // ---------------------------------------------------------------- memory screen (05.11.2026)
 // A tap on the memory card in the player window opens this screen: all memories of his position, his own memory first,
-// with search, rarity and "Nur meine" (the memories you marked in the AI Coach, which also bring their tier along).
+// with search, rarity and "Nur meine" (the memories you marked in the Team Coach, which also bring their tier along).
 let memQ = '', memOwnOnly = false; const memRar = new Set();
 function memScreen(on) {
   S.memPick = !!on; renderModal();
@@ -15822,7 +15829,7 @@ function teamTabsHtml() {
     : (b => i === S.cur && S.prof !== 'best' && !validate().length ? `<div class="tt-wrap fit">${b}${FIT_BTN()}<button type="button" class="tt-why" data-mwhy aria-label="Warum diese Spieler?" title="Warum diese Spieler?">?</button></div>` : b)(`<button type="button" class="tt ${i === S.cur ? 'on' : ''}${t.game ? ' game' : ''}" data-team="${i}" ${i === S.cur ? 'aria-current="true" title="Umbenennen"' : ''}>${i === S.cur ? PEN : ''}<span${t.game ? ' data-noi18n' : ''}>${esc(t.name)}</span>${t.game ? '<i class="tt-g" aria-hidden="true" title="Aufstellung aus dem Spiel">🎮</i>' : ''}</button>`))).join('');
   const add = S.prof !== 'best' && normalTeams() < TEAM_MAX ? `<button type="button" class="tt add" id="ttAdd" aria-label="Neues Team" title="Neues Team">+</button>` : '';
   // 17.11.2026 (the user: "einen Knopf, wo dann die bestmöglichen Teams in My Account berechnet werden mit den Sachen aus dem Inventar"):
-  // starts the AI Coach's "All 4 specialties" (one tab each for Receive, Power, Quick and Block, built from the inventory)
+  // starts the Team Coach's "All 4 specialties" (one tab each for Receive, Power, Quick and Block, built from the inventory)
   const best = S.prof === 'mine' ? `<button type="button" class="tt calc" id="ttBest" data-ttbest data-noi18n ${aiAll || AI.run || S.running ? 'disabled' : ''} title="${HFH.LANG === 'de' ? 'Baut mit deinem Inventar das beste Team gegen jede Gegner-Specialty (je ein Tab), mit Potentials und Memories' : 'Builds the best team against each opponent specialty from your inventory (one tab each), with potentials and memories'}">${aiAll ? (HFH.LANG === 'de' ? `Berechne … ${aiAll.i}/${aiAll.n || 4}` : `Computing … ${aiAll.i}/${aiAll.n || 4}`) : (HFH.LANG === 'de' ? '★ Beste Teams aus meinem Inventar' : '★ Best teams from my inventory')}</button>` : '';
   const pf = (k, icon, name, sub) => `<button type="button" class="pf pf-${k} ${S.prof === k ? 'on' : ''}${k === 'lab' ? advCls(S.prof === 'lab') : ''}" data-prof="${k}" aria-pressed="${S.prof === k}">${icon}<span><b>${name}</b><small>${sub}</small></span><i>${Object.keys(S.profiles[k].roster).length}</i></button>`;
   return `<div class="profbar" role="group" aria-label="Profil"><div class="pf-wrap">${pf('mine', PF_ICON.mine, accCur().name ? `<span data-noi18n>${esc(accCur().name)}</span>` : 'Mein Account', S.accounts.list.length > 1 ? `Account ${S.accounts.list.indexOf(accCur()) + 1} ${HFH.LANG === 'de' ? 'von' : HFH.LANG === 'fr' ? 'sur' : HFH.LANG === 'es' || HFH.LANG === 'pt' ? 'de' : 'of'} ${S.accounts.list.length}` : 'Charaktere wie im Spiel')}<button type="button" class="pf-acc" id="accBtn" aria-haspopup="menu" aria-expanded="${accOpen}" aria-label="Accounts" title="Accounts wechseln, umbenennen, anlegen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${accMenuHtml()}</div>${pf('lab', PF_ICON.lab, 'Testlabor', 'frei ausprobieren')}${pf('best', PF_ICON.best, 'Beste Teams', `<span data-noi18n>${VER.v === 'jp' ? 'JP' : 'Global'} · v7</span>`)}</div>
@@ -15951,7 +15958,7 @@ function memFitHtml(k, pl) {
   return `<div class="cf-h">${V ? (de ? 'Warum diese Memory' : 'Why this memory') : 'Memory'}</div><p class="mem-why"><b>${esc(memNm(m))}</b><br>${esc(memEffect(m.id, de ? 0 : 1))}${V ? `<br><b class="mv-${V.kind}">${esc(V.head)}.</b> ${esc(V.text)}` : ''}</p>`;
 }
 // the explanation of one "Beste Teams" team (08.11.2026)
-// a memory's name with its rarity (the AI Coach and the team explanation), e.g. two Tendo memories exist, SSR and SP
+// a memory's name with its rarity (the Team Coach and the team explanation), e.g. two Tendo memories exist, SSR and SP
 function memNm(m) { return m ? m.name + (m.rarity ? ` (${m.rarity})` : '') : ''; }
 // 16.11.2026: also for the teams of "Bald in Global" (src/soon.js): HFH.openWhy(why, title, from) with the same fields as BEST_WHY;
 // why.foot [de, en] replaces the footnote (other match counts)
@@ -16120,7 +16127,7 @@ function switchProfile(k) {
   if (k === S.prof || !S.profiles[k]) return;
   save(); S.prof = k; loadProfile(); fixedOpp(); if (k !== 'best') syncWeekOpp();
   S.sel = {kind: 'slot', idx: 1}; S.picking = false; S.result = null; S.resultKey = null; teamEdit = false;
-  AI.res = null; // the AI Coach's suggestions were made for the other profile's team and inventory
+  AI.res = null; // the Team Coach's suggestions were made for the other profile's team and inventory
   save(); renderAll(); toast(k === 'lab' ? 'Testlabor' : k === 'best' ? 'Beste Teams' : 'Mein Account', k === 'lab' ? 'Teams und Charaktere hier betreffen deinen Account nicht' : k === 'best' ? 'Die besten Teams aus „Bestes CC-Team v7“, jeder Reiter mit seiner Gegner-Specialty' : 'Deine Charaktere wie im Spiel');
 }
 // delete a team (05.11.2026: also the last one). The profile's very last team becomes a new empty one; in the test lab
@@ -16380,7 +16387,7 @@ function startMatch() {
 // ---------------------------------------------------------------- side panel
 // ---------------------------------------------------------------- navigation, side panel and player window
 // 04.12.2026 (the owner): tab "Tierlist" hidden until the new ranking (team built around each character + his role) was ready; back with v2 (HFH.TIER2)
-const NAV = [['lineup', 'Aufstellung'], ['inv', 'Inventar'], ['coach', 'AI Coach'], ['pots', 'Potential-Guide'], ['rcalc', 'Potential-Rechner'], ['tier', 'Tierlist'], ['pteam', 'Bestes Team je Spieler'], ['rules', 'Regeln'], ['io', 'Speichern'], ['news', 'Was ist neu']];
+const NAV = [['lineup', 'Aufstellung'], ['inv', 'Inventar'], ['coach', 'Team Coach'], ['pots', 'Potential-Guide'], ['rcalc', 'Potential-Rechner'], ['tier', 'Tierlist'], ['pteam', 'Bestes Team je Spieler'], ['rules', 'Regeln'], ['io', 'Speichern'], ['news', 'Was ist neu']];
 // ---------------------------------------------------------------- drag and drop on the court
 // Players can be dragged between positions 1-6, the libero slot and the bench. Mouse: drag right away. Touch: hold
 // for a moment, then drag (so the page still scrolls normally). Libero slot only takes liberos, positions 1-6 no liberos.
@@ -16604,7 +16611,7 @@ function renderSide() {
 }
 // a character not yet in the roster opens as a draft; it joins the roster with the first change (see syncRoster)
 // The window can step through the list it was opened from (06.11.2026, the owner's wish): the inventory's "Spieler" (also the
-// AI Coach's) pass the characters you own in the order of the grid; the arrows in the head go one to the left or right
+// Team Coach's) pass the characters you own in the order of the grid; the arrows in the head go one to the left or right
 // (at the end of the list it starts again), also with the arrow keys outside of fields.
 let rosterNav = null;
 function openRoster(id, nav) {
@@ -18582,7 +18589,7 @@ function bindPotGuide(root) {
 // + what the new pieces give, so skills, memory and everything else stay as in the game.
 // mode 'teams' (06.11.2026, the owner's wish): for the game mode where only the rating counts, nT teams (3, or 2 because two wins
 // are enough), each a full lineup: six players on the court and a libero, the bench does not count
-// goal (06.11.2026, the owner's wish): 'score' = the pieces for the match (potential guide, like the AI Coach), 'rating' = the
+// goal (06.11.2026, the owner's wish): 'score' = the pieces for the match (potential guide, like the Team Coach), 'rating' = the
 // highest Player Rating; teams by rating always go by the rating. keep: locked players (the owner's wish): they keep their pieces,
 // nobody else gets them, in every following calculation.
 // order (12.11.2026, the owner's wish): in "Ganzes Team" 'best' = the pieces for the best total (as before), 'prio' = by priority:
@@ -18666,7 +18673,7 @@ function rcCompute() {
   rcRes = {mode: RC.mode, goal: 'rating', sets: RC.sets, others: RC.others, key: rcKey(), ids, lv: ids.map(rcLv), cur: ids.map((id, i) => HFH.potRatingOf(ctxs[i], all.filter(p => p.char === id))), cfg, keep: [...keep]};
 }
 // For the score (06.11.2026, the owner's wish: for Korai the rating took a piece that is worth as much in the rating as his own, but
-// costs 1.8 % of the score): the pieces for the match like the AI Coach, from the potential guide's test (aiBuilds: the guide's 4-set
+// costs 1.8 % of the score): the pieces for the match like the Team Coach, from the potential guide's test (aiBuilds: the guide's 4-set
 // and 2-set group, each piece worth its rolls times the guide's gain per roll, in % of the score). What he wears now on the same scale
 // (aiBuildVal); with less than 0.1 % more he keeps his pieces. Characters without a guide entry go by the rating (scale 'rating').
 // "Ganzes Team": who gains most chooses first, no piece twice. The highest score and the average need the same pieces: potentials
@@ -18952,14 +18959,14 @@ function rcHtml() {
   const chip = (g, v, label, on) => `<button type="button" class="chip ${on ? 'on' : ''}" data-rcg="${g}" data-rcv="${v}" aria-pressed="${on}">${esc(label)}</button>`;
   const selHtml = ids.map(id => { const c = ch(id); return `<span class="rc-pick"><span class="rh">${HFH.ART.head(c)}</span><span data-noi18n>${esc(HFH.shortName(c.name))}</span><button type="button" data-rcdel="${id}" aria-label="Aus der Auswahl nehmen: ${esc(c.name)}">×</button></span>`; }).join('');
   return `<div class="picker pguide rcalc"><h2>Potential-Rechner</h2>
-    <div class="pg-s1"><p>Welche sechs deiner Legendary-Potentials ein Spieler tragen sollte. <span>${isOwner() ? `Die Teile kommen aus deinem Potential-Inventar im AI Coach (Scan vom ${esc(M ? M.date : '–')} und deine Änderungen): ` : 'Die Teile kommen aus deinem Potential-Inventar im AI Coach: '}${fmt(all.length)} Teile, ${fmt(nInv)} im Inventar und ${fmt(all.length - nInv)} an ${owners.length} Spielern.</span></p>
+    <div class="pg-s1"><p>Welche sechs deiner Legendary-Potentials ein Spieler tragen sollte. <span>${isOwner() ? `Die Teile kommen aus deinem Potential-Inventar im Team Coach (Scan vom ${esc(M ? M.date : '–')} und deine Änderungen): ` : 'Die Teile kommen aus deinem Potential-Inventar im Team Coach: '}${fmt(all.length)} Teile, ${fmt(nInv)} im Inventar und ${fmt(all.length - nInv)} an ${owners.length} Spielern.</span></p>
       ${rcGoal() === 'rating' ? '<p class="hint">Die Rating-Formel der Potentials ist im Spiel nachgemessen: 18 Tests an 15 Spielern, jeder auf ±2 genau. Das neue Rating ist dein Rating im Spiel minus das, was seine Teile jetzt geben, plus das, was die neuen geben. Skills, Memory und alles andere bleiben wie im Spiel.</p>' : ''}</div>
-    ${all.length ? '' : '<div class="rc-empty"><p class="hint basic">Noch keine Teile. Trag deine Legendary-Teile im AI Coach unter „Potentials“ ein, dann rechnet der Potential-Rechner mit ihnen.</p><div class="row"><button class="btn small primary" id="rcToAi" type="button">Zum AI Coach</button></div></div>'}
+    ${all.length ? '' : '<div class="rc-empty"><p class="hint basic">Noch keine Teile. Trag deine Legendary-Teile im Team Coach unter „Potentials“ ein, dann rechnet der Potential-Rechner mit ihnen.</p><div class="row"><button class="btn small primary" id="rcToAi" type="button">Zum Team Coach</button></div></div>'}
     <div class="chips" role="group" aria-label="Modus">${chip('mode', 'single', 'Jeder für sich', RC.mode === 'single')}${chip('mode', 'team', 'Ganzes Team, kein Teil doppelt', RC.mode === 'team')}${chip('mode', 'teams', 'Teams nach Rating', RC.mode === 'teams')}</div>
     ${RC.mode === 'teams' ? `<div class="chips" role="group" aria-label="Teams">${chip('nT', '3', '3 Teams', rcNT() === 3)}${chip('nT', '2', '2 Teams (2 Siege reichen)', rcNT() === 2)}</div>
       <p class="hint">Für den Spielmodus, in dem nur das Rating zählt, keine Buffs: Jedes Team ist eine volle Aufstellung, sechs Spieler auf dem Feld und ein Libero, die Bank zählt nicht. Die besten Spieler aus deiner Auswahl kommen in die Teams, mit den Potentials, die ihnen zusammen das höchste Rating geben. Die Teams sind so verteilt, dass das schwächste möglichst stark ist${rcNT() === 2 ? '; mit 2 Teams kommt alle Stärke in die beiden, die gewinnen sollen' : ''}.</p>` : ''}
     ${RC.mode !== 'teams' ? `<div class="chips" role="group" aria-label="Ziel">${chip('goal', 'score', 'Für den Score', rcGoal() === 'score')}${chip('goal', 'rating', 'Fürs Rating', rcGoal() === 'rating')}</div>
-      ${rcGoal() === 'score' ? '<p class="hint">Was im Match Punkte bringt, nach dem Potential-Guide wie im AI Coach. Für den höchsten Score und für den Schnitt sind es dieselben Teile.</p>' : ''}` : ''}
+      ${rcGoal() === 'score' ? '<p class="hint">Was im Match Punkte bringt, nach dem Potential-Guide wie im Team Coach. Für den höchsten Score und für den Schnitt sind es dieselben Teile.</p>' : ''}` : ''}
     ${rcGoal() === 'rating' ? `<div class="chips" role="group" aria-label="Sets">${Object.entries(RC_SETS).map(([k, l]) => chip('sets', k, l, RC.sets === k)).join('')}</div>
     <p class="hint">${RC.sets === 'free' ? 'Das Rating zählt alle sechs Grundwerte gleich, auch die, die ein Spieler kaum braucht. Darum liegen bei freien Sets oft Power Vibe oder Sharp Sense vorne: Ihr 4er-Set gibt +15 % Awareness (450 Rating) und dazu den festen Wert für den Set-Effekt. Für Matches ist der Potential-Guide besser.' : RC.sets === 'guide' ? 'Jeder Spieler bekommt das 4er-Set aus dem Potential-Guide und ein 2er-Set aus dessen Gruppe, mit den Teilen, die dafür das höchste Rating geben.' : 'Jeder Spieler behält seine Sets von jetzt (4er- und 2er-Set), bekommt aber die besten Teile dafür.'}</p>` : ''}
     ${RC.mode !== 'single' ? `<label class="rc-chk"><input type="checkbox" id="rcOth" ${RC.others ? 'checked' : ''}> Teile von Spielern außerhalb der Auswahl nutzen</label>` : ''}
@@ -19046,7 +19053,7 @@ function bindRcOut(root) {
 }
 
 // ---------------------------------------------------------------- sub plan editor (05.11.2026)
-// Shared by "Plan & Wechsel" and the AI Coach. Up to four subs, the players as pictures like in the game (tap one to choose;
+// Shared by "Plan & Wechsel" and the Team Coach. Up to four subs, the players as pictures like in the game (tap one to choose;
 // since 06.11.2026 the only view, the lists with names are gone). Subs with the same rally number happen at the same time,
 // so a player can only be in one of them.
 let subPick = null; // {i, f: 'out' | 'in'}, the open chooser
@@ -19160,7 +19167,7 @@ function closePlan(silent) {
 function planSubsHtml(T) {
   return `<section class="scard">${subsEditorHtml(T)}</section>`;
 }
-// all: every field even in the basic mode (the AI Coach's step "Angriff"); the plan window hides the rarely used ones there
+// all: every field even in the basic mode (the Team Coach's step "Angriff"); the plan window hides the rarely used ones there
 // the attack settings with pictures like the subs (06.11.2026): who hits the 1st to 5th spike, who keeps attacking, who leads
 // the block, who makes the point, the fixed order. A tap on a card opens the chooser under its group, a second tap closes it.
 let apick = null; // the open chooser: 'open0'..'open4', 'rest', 'lead', 'fin', 'prio0'..'prio3'
@@ -19268,7 +19275,7 @@ function bindPlanWin(root, T) {
   bindPlanAttack(root, T, re, keep);
   bindSubsEditor(root, T, sel => re(sel));
 }
-// the attack settings (plan window, tab Angriff, and the AI Coach's step Angriff): re(sel) draws again with the focus on sel,
+// the attack settings (plan window, tab Angriff, and the Team Coach's step Angriff): re(sel) draws again with the focus on sel,
 // keep() saves and updates the court
 function bindPlanAttack(root, T, re, keep) {
   const q = sel => root.querySelector(sel);
@@ -19296,7 +19303,7 @@ function bindPlanAttack(root, T, re, keep) {
 // The small gear in the bar under the court. One small window with four plan fields and the pictures of the plan window's tab
 // "Angriff". It writes the same fields: concedeFirst, finisher (a choice here means our 1st point, finishPoint 1; the modes
 // 'first' and 'court' of the plan window stay), blockLead
-// and attackRest. So the plan window, the AI Coach and this window always agree.
+// and attackRest. So the plan window, the Team Coach and this window always agree.
 let qsOpen = false, qsBusy = false;
 // who can be chosen (like planAttackHtml) and the stored player, as long as he can still be chosen
 function qsState(T) {
@@ -19949,11 +19956,11 @@ function botBoxHtml() {
     <h4>So gehst du vor</h4>
     <h5 class="botsub">1. Einmal einrichten</h5><ol class="hint botsteps"><li>Den Bot über den GitHub-Link oben herunterladen und den Ordner entpacken (z. B. nach „Downloads“).</li><li>LDPlayer: Einstellungen → Andere Einstellungen → ADB-Debugging → „Lokale Verbindung öffnen“, danach den LDPlayer neu starten. Die Auflösung bleibt 16:9 (z. B. 1600 × 900 oder 1920 × 1080).</li><li>Im Bot-Ordner „start.bat“ doppelklicken. Beim ersten Start richtet er sich ein (1 bis 3 Minuten); fehlt Python, fragt er, ob er es installieren soll.</li><li>Im Bot „t“ eingeben: Er zeigt, was er im Spiel sieht. So weißt du, dass die Verbindung steht.</li></ol>
     <h5 class="botsub">2. Deinen Account auf die Seite holen</h5><ol class="hint botsteps"><li>Im Spiel den Startbildschirm öffnen; in „Manage Players“ darf kein Filter an sein.</li><li>Im Bot „k“ eingeben, Enter (alles lesen). Bei der Frage nach der Mindeststufe Enter drücken oder eine Stufe bis 70 eingeben: Der Bot liest dann alle Spieler ab dieser Stufe, egal welche Seltenheit, und hört bei der ersten Karte darunter auf. Wer darunter liegt, steht im Protokoll; erst hochleveln, dann neu scannen. Der ganze Scan dauert etwa eine Stunde; währenddessen nichts im Emulator anklicken.</li><li>Oben „Mein Account“ wählen, dann hier „Scan-Datei laden“ und die neueste Datei aus dem Ordner „scans“ im Bot-Ordner nehmen. Unter dem Knopf steht danach, was übernommen wurde.</li><li>Nur ein Teil neu (z. B. nur die Spieler)? „k“ und dann nur die Nummer eingeben (1 Spieler, 2 Potentials, 3 Memories, 4 Bonds, 5 Cheers, 6 Coaches). Die Datei ändert hier nur diesen Teil.</li></ol>
-    <h5 class="botsub">3. Dein Team verbessern</h5><ol class="hint botsteps"><li>Im AI Coach Schritt für Schritt Team, Coach, Wechsel und Angriff festlegen; er arbeitet mit dem, was du wirklich besitzt.</li><li>Potentials: im Potential-Rechner „Ganzes Team, kein Teil doppelt“, Ziel „Fürs Rating“ oder „Für den Score“, „Berechnen“, dann „Alle anziehen“.</li></ol>
+    <h5 class="botsub">3. Dein Team verbessern</h5><ol class="hint botsteps"><li>Im Team Coach Schritt für Schritt Team, Coach, Wechsel und Angriff festlegen; er arbeitet mit dem, was du wirklich besitzt.</li><li>Potentials: im Potential-Rechner „Ganzes Team, kein Teil doppelt“, Ziel „Fürs Rating“ oder „Für den Score“, „Berechnen“, dann „Alle anziehen“.</li></ol>
     <h5 class="botsub">4. Potentials und Memories ins Spiel übertragen</h5><ol class="hint botsteps"><li>Hier: Speichern → „Export / Import“ → „Kopieren“. Das kopiert das offene Team mit seinen Potentials und Memories.</li><li>Im Bot „n“ eingeben und Enter drücken. Einfügen musst du nichts: Der Bot liest den kopierten Text selbst aus der Zwischenablage, sobald er „Enter drücken“ sagt und du Enter drückst. Dann der Aufstellung einen Namen geben (z. B. „Score“). Mehrere Teams: bei „Noch ein Team dazunehmen?“ „j“, hier das nächste Team öffnen und wieder „Kopieren“. Das machst du für jede Aufstellung nur einmal; danach steht sie im Bot-Menü mit einer Nummer.</li><li>Im Spiel: Player → irgendeinen Spieler antippen → Potential. Die Seite „Player Potential“ muss offen sein.</li><li>Im Bot zuerst „p“ (Probelauf: er schreibt auf, was er tun würde, ändert aber nichts). Passt das, die Nummer der Aufstellung eingeben: Jetzt zieht er die Potentials an, danach die Memories (10 bis 30 Minuten; nichts im Emulator anklicken, abbrechen mit Strg+C).</li><li>Memories: Sollen zwei Spieler dieselbe Memory tragen, nimmt der Bot nur freie Kopien. Hast du sie nur einmal, bekommt sie einer, beim anderen steht im Ergebnis „keine freie Kopie“.</li></ol>
-    <h5 class="botsub">5. Den Rest im Spiel von Hand einstellen</h5><ol class="hint botsteps"><li>Aufstellung, Libero, Bank und Coach im Spiel unter „Team“ so setzen wie unter „Aufstellung“ hier; die Wechsel wie im Plan des AI Coach.</li><li>Den Angriffsplan (Spike 1 bis 5, Punktmacher, Block) setzt du im Match selbst um; dafür gibt es im Spiel keine Einstellung.</li></ol>
+    <h5 class="botsub">5. Den Rest im Spiel von Hand einstellen</h5><ol class="hint botsteps"><li>Aufstellung, Libero, Bank und Coach im Spiel unter „Team“ so setzen wie unter „Aufstellung“ hier; die Wechsel wie im Plan des Team Coach.</li><li>Den Angriffsplan (Spike 1 bis 5, Punktmacher, Block) setzt du im Match selbst um; dafür gibt es im Spiel keine Einstellung.</li></ol>
     <h4>Account importieren</h4>
-    <p class="botwarn attn">Achtung: Oben muss „Mein Account“ gewählt sein (nicht „Testlabor“ oder „Beste Teams“). Nur dort zeigen das Inventar, der AI Coach und der Potential-Rechner die geladenen Spieler, Potentials und Memories.</p>
+    <p class="botwarn attn">Achtung: Oben muss „Mein Account“ gewählt sein (nicht „Testlabor“ oder „Beste Teams“). Nur dort zeigen das Inventar, der Team Coach und der Potential-Rechner die geladenen Spieler, Potentials und Memories.</p>
     <p class="hint">Die Datei aus dem Scan des Bots kommt in „Mein Account“: Spieler mit Stufe, Skills, Memory und Potentials, deine übrigen Potentials, Memories, Sammlungs-Bonds, Bond-Sterne, Cheers und Coaches. Was die Datei nicht enthält, bleibt, wie es ist. Deine Teams bleiben.</p>
     <div class="row"><button class="btn small" id="scanPick">Scan-Datei laden</button><input type="file" id="scanFile" accept=".json,application/json" hidden></div>
     ${scanMsg ? `<ul class="scanmsg hint">${scanMsg.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
@@ -20043,7 +20050,7 @@ function accountImport(o) {
     msg.push(`${list.length} Potentials im Inventar`);
   }
   // Teams keep the pieces they had before the scan. A piece the scan found again (same slot, set, level, main stat and
-  // rolls) gets the new piece's uid, so it is the same piece for the inventory and the AI Coach; a piece on +12 that
+  // rolls) gets the new piece's uid, so it is the same piece for the inventory and the Team Coach; a piece on +12 that
   // the scan did not find anywhere (not in the inventory, not on a scanned player) does not exist in the account and is
   // taken out of the team (11.11.2026: a team had three Assist Receive pieces with the same rolls that the game does
   // not have, and the HFH-Bot looked for them in vain). Only when the file has both the players and the inventory.
@@ -20084,7 +20091,7 @@ function accountImport(o) {
     const rm = scanned(Object.keys(o.memories), k => (D.memById[+k] || {}).rarity);
     for (const [k, v] of Object.entries(pr.own.mems || {})) { const m = D.memById[+k]; if (m && !rm.has(m.rarity) && mm[k] == null) mm[k] = v; }
     pr.own.mems = mm;
-    // how often you own each memory (scan files from bot 1.12 on); the AI Coach gives a memory to that many players of a team
+    // how often you own each memory (scan files from bot 1.12 on); the Team Coach gives a memory to that many players of a team
     if (Array.isArray(o.memoryCopies)) { const cn = {}; for (const x of o.memoryCopies) if (x && D.memById[+x.id]) cn[+x.id] = (cn[+x.id] || 0) + Math.max(1, Math.round(+x.n || 1)); pr.own.memN = cn; }
     msg.push(`${Object.keys(mm).length} Memories`);
   }
@@ -20347,7 +20354,7 @@ const IMP_T = { // German, English, French, Spanish
   goal: ['Ziel im Spiel', 'goal in the game', 'objectif dans le jeu', 'objetivo en el juego'],
   applied: ['Übernommen. Simulier neu für die genaue Zahl.', 'Applied. Simulate again for the exact number.', 'Appliqué. Relance la simulation pour le chiffre exact.', 'Aplicado. Vuelve a simular para el número exacto.'],
   memNote: ['Memories übernehmen nur, wenn du sie hast. Potentials, Skills und neue Charaktere sind Ziele für das Spiel und ändern dein Team hier nicht.', 'Apply memories only if you own them. Potentials, skills and new characters are goals for the game and do not change your team here.', 'N’applique une memory que si tu l’as. Potentiels, skills et nouveaux personnages sont des objectifs dans le jeu et ne changent pas ton équipe ici.', 'Aplica memories solo si las tienes. Potenciales, skills y personajes nuevos son objetivos en el juego y no cambian tu equipo aquí.'],
-  emptyRoster: ['In deinem Kader steht niemand, der nicht schon im Team ist. Stell im AI Coach unter „Spieler“ die Charaktere ein, die du hast, dann probiert der Simulator sie auch aus.', 'Your roster has nobody who is not already in the team. Set up the characters you own in the AI Coach under “Players”, then the simulator tries them too.', 'Ton effectif ne contient personne qui ne soit déjà dans l’équipe. Règle les personnages que tu as dans le coach IA sous « Joueurs », le simulateur les essaiera aussi.', 'Tu plantilla no tiene a nadie que no esté ya en el equipo. Ajusta en el coach IA, en «Jugadores», los personajes que tienes, y el simulador también los probará.'],
+  emptyRoster: ['In deinem Kader steht niemand, der nicht schon im Team ist. Stell im Team Coach unter „Spieler“ die Charaktere ein, die du hast, dann probiert der Simulator sie auch aus.', 'Your roster has nobody who is not already in the team. Set up the characters you own in the Team Coach under “Players”, then the simulator tries them too.', 'Ton effectif ne contient personne qui ne soit déjà dans l’équipe. Règle les personnages que tu as dans le Team Coach sous « Joueurs », le simulateur les essaiera aussi.', 'Tu plantilla no tiene a nadie que no esté ya en el equipo. Ajusta en el Team Coach, en «Jugadores», los personajes que tienes, y el simulador también los probará.'],
   kPot: ['Potentials', 'Potentials', 'Potentiels', 'Potenciales'], kMem: ['Memory', 'Memory', 'Memory', 'Memory'], kSkill: ['Skill', 'Skill', 'Skill', 'Skill'],
   kRoster: ['Kader', 'Roster', 'Effectif', 'Plantilla'], kFresh: ['Neu holen', 'New', 'Nouveau', 'Nuevo'], kPlan: ['Plan', 'Plan', 'Plan', 'Plan'],
   dPotOwn: ['{0}: deine Sets ({1}) mit Hauptwerten und Nebenwerten wie im Guide (alles +12)', '{0}: your sets ({1}) with main stats and substats as in the guide (all +12)', '{0} : tes sets ({1}) avec statistiques principales et secondaires comme dans le guide (tout à +12)', '{0}: tus sets ({1}) con estadísticas principales y secundarias como en la guía (todo +12)'],
@@ -20615,7 +20622,7 @@ function bindImp() {
 
 // ---------------------------------------------------------------- why a suggestion helps (23.11.2026)
 // Players asked why the page suggests a change (a position swap they could not explain). "Why?" under every suggestion of
-// "Verbesserungen finden" and of the AI Coach: the page plays the team of the search and the team with the change again
+// "Verbesserungen finden" and of the Team Coach: the page plays the team of the search and the team with the change again
 // (WHY_N matches, the same random seeds as the search) and shows what is different in the matches: who starts in the other
 // row, who is new, bonds and specialty, every player's average score before and after, how often he blocks, spikes and uses
 // his ultimate, awakenings and rallies, and how sure the gain is (standard error of the paired differences).
@@ -20736,7 +20743,7 @@ function whyToggle(id) {
 }
 document.addEventListener('click', e => { const b = e.target && e.target.closest ? e.target.closest('[data-whybtn]') : null; if (b && !b.disabled) whyToggle(+b.dataset.whybtn); });
 
-// ---------------------------------------------------------------- AI Coach (05.11.2026)
+// ---------------------------------------------------------------- Team Coach (05.11.2026)
 // A tab of its own, also in basic mode, step by step with a "Weiter" arrow: the team with its bench, the subs and the
 // libero, then everything you own (characters, memories with their tier, potential pieces, coaches, collection bond
 // levels). At the end the simulator tries every change that only uses what you own and shows what to change in the CC
@@ -20786,10 +20793,10 @@ const AI_T = { // German, English, French, Spanish
   delSub: ['Wechsel entfernen', 'Remove sub', 'Retirer le remplacement', 'Quitar cambio'],
   noSubs: ['Keine Wechsel geplant.', 'No subs planned.', 'Aucun remplacement prévu.', 'No hay cambios previstos.'],
   // 4 characters
-  charsIntro: ['Markier alle Charaktere, die du im Spiel hast. Der AI Coach probiert sie in deinem Team aus. Mit dem Regler-Knopf stellst du Level, Skills, Memory und Potentials ein; ohne das rechnet er mit einer neuen Karte (Level 80, Skills auf 1, Skill 3 gesperrt, ohne Memory und Potentials).',
-    'Mark every character you own in the game. The AI Coach tries them in your team. The slider button sets level, skills, memory and potentials; without that he counts a new card (level 80, skills on 1, skill 3 locked, no memory and no potentials).',
-    'Coche tous les personnages que tu as dans le jeu. Le coach IA les essaie dans ton équipe. Le bouton à curseurs règle niveau, skills, memory et potentiels ; sinon il compte une nouvelle carte (niveau 80, skills au 1, skill 3 verrouillé, sans memory ni potentiels).',
-    'Marca todos los personajes que tienes en el juego. El coach IA los prueba en tu equipo. El botón de controles ajusta nivel, skills, memory y potenciales; sin eso cuenta una carta nueva (nivel 80, skills en 1, skill 3 bloqueado, sin memory ni potenciales).'],
+  charsIntro: ['Markier alle Charaktere, die du im Spiel hast. Der Team Coach probiert sie in deinem Team aus. Mit dem Regler-Knopf stellst du Level, Skills, Memory und Potentials ein; ohne das rechnet er mit einer neuen Karte (Level 80, Skills auf 1, Skill 3 gesperrt, ohne Memory und Potentials).',
+    'Mark every character you own in the game. The Team Coach tries them in your team. The slider button sets level, skills, memory and potentials; without that he counts a new card (level 80, skills on 1, skill 3 locked, no memory and no potentials).',
+    'Coche tous les personnages que tu as dans le jeu. Le Team Coach les essaie dans ton équipe. Le bouton à curseurs règle niveau, skills, memory et potentiels ; sinon il compte une nouvelle carte (niveau 80, skills au 1, skill 3 verrouillé, sans memory ni potentiels).',
+    'Marca todos los personajes que tienes en el juego. El Team Coach los prueba en tu equipo. El botón de controles ajusta nivel, skills, memory y potenciales; sin eso cuenta una carta nueva (nivel 80, skills en 1, skill 3 bloqueado, sin memory ni potenciales).'],
   charSum: ['<b>{0}</b> markiert, davon <b>{1}</b> eingestellt', '<b>{0}</b> marked, <b>{1}</b> of them set up', '<b>{0}</b> cochés, dont <b>{1}</b> réglés', '<b>{0}</b> marcados, <b>{1}</b> de ellos ajustados'],
   allRoster: ['Alle aus dem Kader markieren', 'Mark everyone from the roster', 'Cocher tout l’effectif', 'Marcar toda la plantilla'],
   clearAll: ['Alle Markierungen entfernen', 'Clear all marks', 'Tout décocher', 'Quitar todas las marcas'],
@@ -20914,6 +20921,9 @@ const AI_T = { // German, English, French, Spanish
   comboD: ['Diese {0} Änderungen zusammen: Ø {1}', 'These {0} changes together: avg {1}', 'Ces {0} changements ensemble : moy. {1}', 'Estos {0} cambios juntos: media {1}'],
   applyAll: ['Alle übernehmen', 'Apply all', 'Tout appliquer', 'Aplicar todo'], single: ['Einzeln', 'One by one', 'Un par un', 'Uno a uno'],
   apply: ['Übernehmen', 'Apply', 'Appliquer', 'Aplicar'], applied: ['Übernommen', 'Applied', 'Appliqué', 'Aplicado'],
+  alt: ['Weitere Varianten dieses Vorschlags: {0} (bis +{1})', 'More variants of this suggestion: {0} (up to +{1})', 'Autres variantes de cette suggestion : {0} (jusqu’à +{1})', 'Más variantes de esta sugerencia: {0} (hasta +{1})'],
+  applyNote: ['„Übernehmen“ ändert nur das Team hier im Simulator, nichts im Spiel. Im Spiel stellst du es von Hand um, oder der Team Coach im HFH Client macht es für dich.', '“Apply” only changes the team here in the simulator, nothing in your game. In the game you change it by hand, or the Team Coach in the HFH Client does it for you.', '« Appliquer » ne change que l’équipe ici dans le simulateur, rien dans ton jeu. Dans le jeu, tu le fais à la main, ou le Team Coach du HFH Client le fait pour toi.', '“Aplicar” solo cambia el equipo aquí en el simulador, nada en tu juego. En el juego lo cambias a mano, o el Team Coach del HFH Client lo hace por ti.'],
+  applyTip: ['Ändert nur den Simulator, nichts im Spiel', 'Only changes the simulator, nothing in your game', 'Ne change que le simulateur, rien dans ton jeu', 'Solo cambia el simulador, nada en tu juego'],
   simNow: ['Team simulieren', 'Simulate the team', 'Simuler l’équipe', 'Simular el equipo'],
   appliedT: ['Übernommen. Simulier neu für die genaue Zahl.', 'Applied. Simulate again for the exact number.', 'Appliqué. Relance la simulation pour le chiffre exact.', 'Aplicado. Vuelve a simular para el número exacto.'],
   none: ['Mit dem, was du hast, bringt keine Änderung mehr als 0,3 %. Dein Team ist schon gut aufgestellt.', 'With what you own, no change gains more than 0.3%. Your team is already set up well.', 'Avec ce que tu as, aucun changement n’apporte plus de 0,3 %. Ton équipe est déjà bien réglée.', 'Con lo que tienes, ningún cambio aporta más del 0,3 %. Tu equipo ya está bien montado.'],
@@ -20985,7 +20995,7 @@ const AI_N = AI_ORDER.length;
 const AI_TK = {team: 0, subs: 1, atk: 'A', chars: 2, mems: 3, pots: 4, coaches: 5, coll: 6, eval: 7};
 const aiTk = i => AI_TK[AI_ORDER[i]];
 const aiStepStart = () => { const k = store.get('aiStepK', null); if (AI_ORDER.includes(k)) return AI_ORDER.indexOf(k); return Math.max(0, AI_ORDER.indexOf(AI_OLD[+store.get('aiStep', 0) || 0] || 'team')); };
-// effort of the AI Coach (08.11.2026): 0 Niedrig, 1 Mittel (recommended, standard), 2 Hoch, 3 Extra hoch, 4 Maximal
+// effort of the Team Coach (08.11.2026): 0 Niedrig, 1 Mittel (recommended, standard), 2 Hoch, 3 Extra hoch, 4 Maximal
 const aiDeep = () => { const v = +store.get('aiEffort', 1); return [0, 1, 2, 3, 4].includes(v) ? v : 1; };
 const AI_PAIRS_N = [0, 20, 60, 120, Infinity];
 const AI = {step: aiStepStart(), cats: Object.assign({plan: true, chars: true, mem: true, pot: true, coach: true, upg: true}, store.get('aiCats', {}) || {}),
@@ -21000,7 +21010,7 @@ const aiMean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 // ---------------------------------------------------------------- what you own
 // Whose inventory (05.11.2026): the test lab uses the inventory of "Mein Account", or with the switch "Eigenes
 // Inventar" one of its own where you pick what counts. Teams of the test lab, also "Bestes JP-Team", never count.
-// Inventory page and AI Coach read and change it through these helpers.
+// Inventory page and Team Coach read and change it through these helpers.
 const labOwnInv = () => !!(S.profiles.lab && S.profiles.lab.ownInv);
 const invProf = () => S.prof === 'lab' && !labOwnInv() ? S.profiles.mine : S.profiles[S.prof];
 // the inventory belongs to another profile than the open one (the test lab without its own inventory shows the account's)
@@ -21015,7 +21025,7 @@ const invRoster = () => invAway() ? (invProf().roster || {}) : S.roster;
 // only the account's team counts by itself (its players and the memories they wear)
 const invTeamCounts = () => invProf() === S.profiles.mine;
 const invTeamIds = () => new Set(invTeamCounts() ? teamMembers(invTeam()).map(p => p.id) : []);
-// "Übernehmen" in the AI Coach moves no pieces when the team is not the inventory's (the test lab with the account's
+// "Übernehmen" in the Team Coach moves no pieces when the team is not the inventory's (the test lab with the account's
 // inventory, or the fixed "Bestes JP-Team"): its players get copies, the inventory stays as it is
 const invNoMove = () => invAway() || isFixedTab(S.teams[S.cur]);
 function aiOwn() {
@@ -21040,7 +21050,7 @@ function aiOwnMems() {
   if (invTeamCounts()) teamMembers(invTeam()).forEach(p => { if (p.memory && p.memory.id && D.memById[p.memory.id] && !m.has(p.memory.id)) m.set(p.memory.id, Math.max(1, Math.min(5, +p.memory.lv || 5))); });
   return m;
 }
-// who wears which memory: in the team the AI Coach works on, and (for the lists of what you own) in the counted team
+// who wears which memory: in the team the Team Coach works on, and (for the lists of what you own) in the counted team
 const aiMemWearers = () => { const m = new Map(); teamMembers(S.team).forEach(p => { if (p.memory && p.memory.id) m.set(p.memory.id, p.id); }); return m; };
 const invWearers = () => { const m = new Map(); if (invTeamCounts()) teamMembers(invTeam()).forEach(p => { if (p.memory && p.memory.id) m.set(p.memory.id, p.id); }); return m; };
 // the test lab's own inventory: a copy of what the account has right now (its marks and team, its pieces; worn pieces
@@ -21082,7 +21092,7 @@ function ownerUnlock(pw) {
   save(); return {added};
 }
 function ownerLock() { store.set('owner', false); save(); }
-// the box for it (Save page and the AI Coach's potentials when the inventory is empty)
+// the box for it (Save page and the Team Coach's potentials when the inventory is empty)
 function ownerBoxHtml() {
   if (isOwner()) return `<p class="hint basic">Auf diesem Gerät sind deine eigenen Daten freigeschaltet: dein Scan vom ${esc(HFH.MY_POTS ? HFH.MY_POTS.date : '–')} mit deinen Ratings im Spiel, deine Cheers vom 30.10. und Korais echte Teile.</p>
     <div class="row"><button class="btn small ghost" id="ownOff" type="button">Besitzer-Modus beenden</button></div>`;
@@ -21283,7 +21293,7 @@ const SKV_T = { // German, English, French, Spanish
 const skt = (k, ...a) => { const r = SKV_T[k]; let s = r ? HFH.ptS(r[impL()] || r[1]) : k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(String(v)); }); return s; };
 // every skill a member really has: S1 to S4 from level 1, R2 and R4 from their Resonance (the libero only when he plays)
 // 17.11.2026 (the user: "außerdem soll er sagen, warum jeder Spieler da ist, wie beim Best Team mit dem ?"): the "?" of an own tab
-// (also the AI Coach's tabs). Computed in the browser with the match pool: one base run (who makes how much of the score), then
+// (also the Team Coach's tabs). Computed in the browser with the match pool: one base run (who makes how much of the score), then
 // for every member all his skills off (what the team loses without what he does) and each skill off on its own (his most
 // important skills). 40 matches each, the same seeds for all; the result is kept for the same team and rules.
 const MYWHY = {key: null, res: null, run: null};
@@ -21486,6 +21496,11 @@ function spEngineSrc() {
   const t = sc.textContent, a = t.indexOf('// ---- engine.js'), z = t.indexOf('// ---- art.js');
   return a >= 0 && z > a ? t.slice(a, z) : null;
 }
+// 17.12.2026 (hub only, keep with the next build; stream of 16.12.: the Team Coach's analysis made the PC and the game's sound
+// stutter): as a standard only about a quarter of the processor's threads play matches (half the cores of a processor with two
+// threads per core), at least 2 and at most 4 workers. "Volle Geschwindigkeit" (store 'spFull') feeds every worker as before.
+const spFull = () => !!store.get('spFull', false);
+const spUse = () => { const n = SPOOL.ws.length; return spFull() ? n : Math.min(n, Math.max(2, Math.min(4, Math.floor((navigator.hardwareConcurrency || 2) / 4)))); };
 function spStart() {
   if (SPOOL.state === 'on') return Promise.resolve(SPOOL.ws.length);
   if (SPOOL.state === 'off') return Promise.resolve(0);
@@ -21531,7 +21546,7 @@ function spRun(tasks, cc, tick, stopped) {
       const c = chunks[next++]; live++; w._c = c;
       w.postMessage({t: 'run', team: c.tj, cc, a: c.a, b: c.b, per: c.per});
     };
-    SPOOL.ws.forEach(w => {
+    SPOOL.ws.slice(0, spUse()).forEach(w => {
       w.onmessage = e => { const m = e.data || {}; if (m.t !== 'done' || !w._c) return; const c = w._c; w._c = null; live--; put(c, m); feed(w); };
       // a worker that breaks: its chunk and the rest run on the page
       w.onerror = ev => {
@@ -21546,7 +21561,7 @@ function spRun(tasks, cc, tick, stopped) {
   }));
 }
 
-// ---------------------------------------------------------------- AI Coach: the changes it tries
+// ---------------------------------------------------------------- Team Coach: the changes it tries
 // Potentials: the guide's build (4-set and 2-set group it tested, the sets' distance to the best) filled with your best
 // pieces. A piece is worth its substat rolls times the guide's gain per roll; its main stat counts as rolls of the same stat
 // (+35 % Power at +12 = 17.5 rolls of 2 %) plus how the guide ranks that main stat on its slot. Characters without a guide
@@ -21777,7 +21792,7 @@ function aiCands(T, share) {
   return out;
 }
 
-// Potentials in your own team (06.11.2026, the owner's wish; UI_TODO "Potentials im AI Coach im eigenen Team testen"): one player of
+// Potentials in your own team (06.11.2026, the owner's wish; UI_TODO "Potentials im Team Coach im eigenen Team testen"): one player of
 // the match after the other in the Rating-Rechner's order (HFH.rcPriority): first who is on the court at the end of the match, by his
 // share of the score, then the others; players without points (those whose stats help the others) by the guide's value of their build. Each tries the two best guide builds from the pieces nobody before him took, in the team as it is by then and with the same
 // matches; a build stays when it brings at least 0.3 %, otherwise he keeps what he wears. A piece goes to one player only: what a
@@ -21816,7 +21831,7 @@ async function aiPotTeam(T0, cc, share, stays, baseS, n, R, stopped) {
   return {acc, none, scores: uS, avg: uAvg};
 }
 
-// ---------------------------------------------------------------- AI Coach: the analysis
+// ---------------------------------------------------------------- Team Coach: the analysis
 // 0: your team, 40 matches, with every player's share of the score (who matters first for potentials, memories and Ukai)
 // P: potentials for the whole team, one player after the other in your team (aiPotTeam), 100 matches per variant
 // 1: every other change with a few matches (more when the browser runs them in parallel), all with the same seeds
@@ -21836,7 +21851,7 @@ function aiStart() {
   const teamOf = muts => { try { const U = clone(T0); muts.forEach(m => m(U)); aiFix(U); return {U, t: simTeamOf(U)}; } catch (e) { return null; } };
   const n2 = 100, nP = n2;
   (async () => {
-    R.nw = await spStart(); aiProgress();
+    R.nw = await spStart(); if (R.nw) R.nw = spUse(); aiProgress();
     const r0 = await spRun([{team: base, from: 0, to: 40, per: true}], cc, tick(0), stopped); if (!r0) return quit();
     // every player's share of the score, and whether he is on the court at the end of the match (like the Rating-Rechner's order)
     const per = {}, ends = {}; for (const [k, v] of Object.entries(r0[0].per || {})) { if (k[0] === 'e') ends[k.slice(1)] = v; else per[k] = v; }
@@ -21983,7 +21998,7 @@ function aiStart() {
     AI.res = Object.assign(done0(), {list, base: bAvg, n: n2, tested: C, ref,
       combo: combo.length > 1 ? {items: combo, avg: cAvg, gain: cAvg - bAvg, pct: bAvg ? (cAvg - bAvg) / bAvg : 0} : null});
     AI.run = null; aiEvalDraw('#aiGo');
-  })().catch(e => { console.error(e); AI.run = null; aiEvalDraw('#aiGo'); toast('AI Coach: ' + (e && e.message || e)); });
+  })().catch(e => { console.error(e); AI.run = null; aiEvalDraw('#aiGo'); toast('Team Coach: ' + (e && e.message || e)); });
 }
 // apply suggestions: first what happens to the inventory (pieces change hands), then the team
 function aiApply(items) {
@@ -21995,11 +22010,11 @@ function aiApply(items) {
   renderAll(); toast(at('appliedT'));
 }
 
-// ---------------------------------------------------------------- AI Coach: the steps
+// ---------------------------------------------------------------- Team Coach: the steps
 function aiHtml() {
   const st = AI.step, body = {team: aiTeamHtml, subs: aiSubsHtml, atk: aiAtkHtml, chars: aiCharsHtml, mems: aiMemsHtml, pots: aiPotsHtml, coaches: aiCoachesHtml, coll: aiCollHtml, eval: aiEvalHtml}[AI_ORDER[st]]();
   return `<div class="ai" id="ai" data-step="${st}">
-    <header class="ai-h"><p class="ai-eb"><span>AI Coach</span><span>${esc(at('stepOf', st + 1, AI_N))}</span></p>
+    <header class="ai-h"><p class="ai-eb"><span>Team Coach</span><span>${esc(at('stepOf', st + 1, AI_N))}</span></p>
       <h2 id="aiT" tabindex="-1">${esc(at('t' + aiTk(st)))}</h2>
       <ol class="ai-steps">${Array.from({length: AI_N}, (_, i) => `<li class="${i < st ? 'done' : ''}${i === st ? ' on' : ''}"><button type="button" data-aistep="${i}" ${i === st ? 'aria-current="step"' : ''} title="${esc(at('n' + aiTk(i)))}" aria-label="${esc(at('stepOf', i + 1, AI_N) + ': ' + at('n' + aiTk(i)))}">${i + 1}</button><span class="ai-sl" aria-hidden="true">${esc(at('n' + aiTk(i)))}</span></li>`).join('')}</ol>
     </header>
@@ -22448,7 +22463,7 @@ function bindAiPots(root) {
   }, () => { AI.pdraft = null; aiRedraw('#aiPadd'); });
   draw();
 }
-// the form for one piece (AI Coach and inventory): d is the draft, re(sel) draws it again and focuses sel,
+// the form for one piece (Team Coach and inventory): d is the draft, re(sel) draws it again and focuses sel,
 // onSave(d) when "Teil speichern" is pressed with a set chosen, onCancel() for "Abbrechen"
 function bindAiForm(root, d, re, onSave, onCancel) {
   root.querySelector('#aiFx').addEventListener('click', onCancel);
@@ -22471,19 +22486,19 @@ function bindAiForm(root, d, re, onSave, onCancel) {
 
 // ---------------------------------------------------------------- inventory (05.11.2026)
 // Players, memories and potentials you own in one place, like the game's inventories. The three tabs write the same
-// data as the AI Coach (aiOwn().chars, aiOwn().mems and aiPotStore()), so a change here counts for the AI Coach right
+// data as the Team Coach (aiOwn().chars, aiOwn().mems and aiPotStore()), so a change here counts for the Team Coach right
 // away, and the other way round. The potentials look like the game's Potential Inventory (looked at in the game on
 // 05.11.2026): the players with the potential wheel of the chosen one, slot tabs I to VI, tiles with +level and lock,
 // sorting, the filter window (set, main stats on positions II, IV and VI, substats with "contains at least N of them",
 // locked or not) with saved filters, and the piece window next to the piece the chosen player wears on that slot.
-// the test lab's switch "Eigenes Inventar" on the inventory page and in the AI Coach (only while the test lab is open)
+// the test lab's switch "Eigenes Inventar" on the inventory page and in the Team Coach (only while the test lab is open)
 Object.assign(AI_T, {
   labT: ['Testlabor', 'Test lab', 'Labo d’essai', 'Laboratorio'],
   labOwn: ['Eigenes Inventar', 'Own inventory', 'Inventaire propre', 'Inventario propio'],
-  labOff: ['Inventar und AI Coach nutzen deinen Account. Teams im Testlabor zählen nicht dazu, auch nicht „Bestes JP-Team“. Was du hier änderst, gilt für deinen Account.',
-    'Inventory and AI Coach use your account. Teams in the test lab do not count, not even “Best JP team”. What you change here applies to your account.',
-    'L’inventaire et l’AI Coach utilisent ton compte. Les équipes du labo d’essai ne comptent pas, même pas « Meilleure équipe JP ». Ce que tu changes ici s’applique à ton compte.',
-    'El inventario y el AI Coach usan tu cuenta. Los equipos del laboratorio no cuentan, tampoco «Mejor equipo JP». Lo que cambies aquí se aplica a tu cuenta.'],
+  labOff: ['Inventar und Team Coach nutzen deinen Account. Teams im Testlabor zählen nicht dazu, auch nicht „Bestes JP-Team“. Was du hier änderst, gilt für deinen Account.',
+    'Inventory and Team Coach use your account. Teams in the test lab do not count, not even “Best JP team”. What you change here applies to your account.',
+    'L’inventaire et le Team Coach utilisent ton compte. Les équipes du labo d’essai ne comptent pas, même pas « Meilleure équipe JP ». Ce que tu changes ici s’applique à ton compte.',
+    'El inventario y el Team Coach usan tu cuenta. Los equipos del laboratorio no cuentan, tampoco «Mejor equipo JP». Lo que cambies aquí se aplica a tu cuenta.'],
   labOn: ['Das Testlabor hat ein eigenes Inventar: Wähle hier aus, was im Testlabor zählt. Teams im Testlabor zählen nicht von selbst dazu, dein Account bleibt unverändert.',
     'The test lab has its own inventory: pick here what counts in the test lab. Teams in the test lab do not count by themselves, your account stays as it is.',
     'Le labo d’essai a son propre inventaire : choisis ici ce qui compte dans le labo. Ses équipes ne comptent pas d’elles-mêmes, ton compte ne change pas.',
@@ -22508,7 +22523,7 @@ function labInvHtml() {
     ${on && labAsk === S.tab ? `<div class="li-ask" role="group" aria-label="${esc(at('labCopy'))}"><span>${esc(at('labCopyQ'))}</span><button type="button" class="btn small warnb" id="labInvY">${esc(at('labCopyY'))}</button><button type="button" class="btn small ghost" id="labInvN">${esc(at('cancel'))}</button></div>` : ''}
   </div>`;
 }
-// redraw(sel): the page draws itself again and focuses sel; the AI Coach's last analysis was for the other inventory
+// redraw(sel): the page draws itself again and focuses sel; the Team Coach's last analysis was for the other inventory
 function bindLabInv(root, redraw) {
   const sw = root.querySelector('#labInvSw'); if (!sw) return;
   sw.addEventListener('click', () => {
@@ -22523,7 +22538,7 @@ function bindLabInv(root, redraw) {
 // Screenshots of the game's piece window can be dropped anywhere on the page, pasted or picked (src/potread.js):
 // pieces read cleanly are saved right away, the rest waits in a list to check.
 Object.assign(AI_T, {
-  ivIntro: ['Alles, was du hier einträgst, gilt auch für den AI Coach, und umgekehrt.', 'Everything you enter here also counts for the AI Coach, and the other way round.', 'Tout ce que tu saisis ici compte aussi pour l’AI Coach, et inversement.', 'Todo lo que introduces aquí cuenta también para el AI Coach, y al revés.'],
+  ivIntro: ['Alles, was du hier einträgst, gilt auch für den Team Coach, und umgekehrt.', 'Everything you enter here also counts for the Team Coach, and the other way round.', 'Tout ce que tu saisis ici compte aussi pour le Team Coach, et inversement.', 'Todo lo que introduces aquí cuenta también para el Team Coach, y al revés.'],
   ivPrev: ['Vorheriger Spieler', 'Previous player', 'Joueur précédent', 'Jugador anterior'], ivNext: ['Nächster Spieler', 'Next player', 'Joueur suivant', 'Jugador siguiente'],
   ivTChars: ['Spieler', 'Players', 'Joueurs', 'Jugadores'], ivTMems: ['Memories', 'Memories', 'Memories', 'Memories'], ivTPots: ['Potentials', 'Potentials', 'Potentiels', 'Potenciales'],
   ivFind: ['Spieler suchen', 'Find a player', 'Chercher un joueur', 'Buscar jugador'],
@@ -22662,7 +22677,7 @@ function invFSum(f) {
 }
 const invPresets = () => { const v = store.get('invPresets', []); return Array.isArray(v) ? v.filter(x => x && typeof x.name === 'string' && x.f) : []; };
 
-// ------- equip, unequip, lock, edit: the same pieces the AI Coach uses
+// ------- equip, unequip, lock, edit: the same pieces the Team Coach uses
 // Equip like in the game: what the player wore on that slot goes back into the inventory, the piece leaves the
 // inventory or the player who wore it. A player who is not set up keeps his pieces in the inventory list (like the
 // scan); a set-up player gets them as his circle. mode 'keep': a player who uses a template keeps its other slots.
@@ -23324,7 +23339,7 @@ function bindAiCoaches(root) {
 // 8 bonds: the team bonds with their stars and the collection bonds with their levels
 const aiBondName = b => (b.name && (b.name[HFH.LANG] || b.name.en)) || String(b.id);
 function aiCollHtml() {
-  // "your team" is the AI Coach's team like in the inventory: in the test lab without its own inventory the account's team,
+  // "your team" is the Team Coach's team like in the inventory: in the test lab without its own inventory the account's team,
   // never a lab team or the fixed "Bestes JP-Team" (report 06.11.2026: the JP team's bonds showed up under "Mit deinem Team")
   const B = (HFH.DATA && HFH.DATA.collections) || [], team = new Set(teamMembers(invTeam()).map(p => p.id)), own = aiOwnChars();
   const inTeam = b => Object.keys(b.chars).some(id => team.has(+id)), mine = b => Object.keys(b.chars).some(id => own.has(+id));
@@ -23336,7 +23351,7 @@ function aiCollHtml() {
     <div class="chips">${[['team', at('showTeam')], ['mine', at('showMine')], ['all', at('all')]].map(([v, l]) => aiChip('bshow', v, l, AI.bshow === v)).join('')}</div>`;
   if (kind === 'team') {
     // a team bond counts with your team when all partners are in it (bench included), with your players when you own them all;
-    // "Alle" lists the bonds that exist in Global (the AI Coach only knows Global characters)
+    // "Alle" lists the bonds that exist in Global (the Team Coach only knows Global characters)
     const tIn = b => bondPossible(b, id => team.has(id)), tMine = b => bondPossible(b, id => team.has(id) || own.has(id)), tGlob = b => bondPossible(b, id => inVer(id));
     const tl = D.bonds.filter(b => (AI.bshow === 'all' ? tGlob(b) || tIn(b) : AI.bshow === 'team' ? tIn(b) : tMine(b)) && (!q || b.name.toLowerCase().includes(q) || b.chars.some(id => ch(id) && ch(id).name.toLowerCase().includes(q))))
       .sort((a, b) => (tIn(b) - tIn(a)) || a.name.localeCompare(b.name));
@@ -23377,7 +23392,7 @@ const AI_CATS = [['plan', 'cPlan'], ['chars', 'cChars'], ['mem', 'cMem'], ['pot'
 const AI_CATK = {plan: 'plan', chars: 'roster', mem: 'mem', pot: 'pot', coach: 'coach', upg: 'skill'};
 // the order of the groups in the list of single suggestions
 const AI_GRP = [['chars', 'gChars'], ['pot', 'gPot'], ['mem', 'gMem'], ['plan', 'gPlan'], ['coach', 'gCoach']];
-// The end of the AI Coach (06.11.2026): potentials from your inventory for every player of the match who matters. Without an analysis
+// The end of the Team Coach (06.11.2026): potentials from your inventory for every player of the match who matters. Without an analysis
 // from the guide (aiPotPlan): the players by what the guide's best build is worth for the team (scorers, and the players whose stats
 // pass on to the others), each takes the guide's build filled with your best pieces that nobody before him took (aiBuilds), against
 // what he wears on the same scale (aiBuildVal: the guide's distance of his 4-set and 2-set plus the value of each piece); a swap from
@@ -23470,7 +23485,7 @@ function aiEvalHtml() {
     <div id="aiPsug">${AI.run ? '' : aiPotSugHtml()}</div>`;
 }
 function aiPhase(R) { return R.phase === 'D' ? at('phD', fmt(R.n)) : R.phase === 0 ? at('ph0') : R.phase === 'P' ? at('phP', R.who) : R.phase === 1 ? at('ph1', fmt(R.n)) : R.phase === 2 ? at('ph2', fmt(R.n)) : R.phase === 'L' ? at('phL', R.n) : R.phase === 'R' ? at('phRef') : at('ph3'); }
-// ---- AI Coach "Alle 4 Specialties" (08.11.2026): every tab named after a lineup specialty gets a team with exactly that
+// ---- Team Coach "Alle 4 Specialties" (08.11.2026): every tab named after a lineup specialty gets a team with exactly that
 // lineup specialty, optimized against the opponent it counters; a free team without that rule is calculated next to it
 const AI_ALL = [['receive', /^(receive|annahme)$/i, 'Receive', 'quick'], ['power', /^power( ?attack)?$/i, 'Power Attack', 'receive'],
   ['quick', /^quick( ?attack)?$/i, 'Quick Attack', 'block'], ['block', /^block$/i, 'Block', 'power']];
@@ -23549,7 +23564,7 @@ async function aiForceSchool(sc, k, cc) {
 }
 // schools you could field: at least 4 owned players (libero included), the engine's exception Kamomedai left out
 function aiSchools() { const c = {}; for (const p of aiChars().values()) { const x = ch(p.id); if (x && x.school && x.school !== 'Kamomedai') c[x.school] = (c[x.school] || 0) + 1; } return Object.keys(c).filter(k => c[k] >= 4); }
-// up to n rounds of the AI Coach; keep(U) decides which suggestions may be taken
+// up to n rounds of the Team Coach; keep(U) decides which suggestions may be taken
 async function aiRounds(n, keep) {
   for (let round = 1; round <= n && !aiAll.stop; round++) {
     aiAll.round = round; AI.res = null; aiEvalDraw('#aiStop');
@@ -23563,10 +23578,10 @@ async function aiRounds(n, keep) {
     aiApply(items);
   }
 }
-// 17.11.2026 (the user: "Best teams from my inventory verbessern … die Specialties oder wie gut es berechnet werden soll, wie beim AI Coach
-// mit dem Effort"): a settings window before the run: which specialties (one tab each), the effort (the AI Coach's, shared) and
+// 17.11.2026 (the user: "Best teams from my inventory verbessern … die Specialties oder wie gut es berechnet werden soll, wie beim Team Coach
+// mit dem Effort"): a settings window before the run: which specialties (one tab each), the effort (the Team Coach's, shared) and
 // potentials/memories per tab; the time estimate follows the choice
-const BT_MIN = [[4, 6], [12, 15], [60, 75], [240, 300], [360, 1440]];   // minutes per specialty and effort (the AI Coach's "All 4" times / 4)
+const BT_MIN = [[4, 6], [12, 15], [60, 75], [240, 300], [360, 1440]];   // minutes per specialty and effort (the Team Coach's "All 4" times / 4)
 function bestDlg() {
   if (AI.run || S.running || aiAll) return;
   const de = HFH.LANG === 'de', saved = store.get('btSel', null), sel = new Set(Array.isArray(saved) && saved.length ? saved : AI_ALL.map(a => a[0]));
@@ -23577,7 +23592,7 @@ function bestDlg() {
     const ef = aiDeep(), n = sel.size, r = BT_MIN[ef];
     el.innerHTML = `<div class="why-box bt-box" role="dialog" aria-modal="true" aria-labelledby="btT"><button type="button" class="why-x" aria-label="${de ? 'Schließen' : 'Close'}">×</button>
       <h3 id="btT">${de ? 'Beste Teams aus meinem Inventar' : 'Best teams from my inventory'}</h3>
-      <p class="why-sub">${de ? 'Der AI Coach baut mit deinen Charakteren, Potentials und Memories für jede gewählte Specialty ein eigenes Team (je ein Tab) gegen den Gegner, den sie kontert.' : 'The AI Coach builds one team for each chosen specialty (one tab each) from your characters, potentials and memories, against the opponent it counters.'}</p>
+      <p class="why-sub">${de ? 'Der Team Coach baut mit deinen Charakteren, Potentials und Memories für jede gewählte Specialty ein eigenes Team (je ein Tab) gegen den Gegner, den sie kontert.' : 'The Team Coach builds one team for each chosen specialty (one tab each) from your characters, potentials and memories, against the opponent it counters.'}</p>
       <h4 class="bt-h">${de ? 'Specialties' : 'Specialties'}</h4>
       <div class="bt-specs">${AI_ALL.map(([k, , name, opp]) => `<label class="bt-sp${sel.has(k) ? ' on' : ''}"><input type="checkbox" data-btk="${k}" ${sel.has(k) ? 'checked' : ''}>${HFH.specVs(k, '', opp, {mini: true})}<span><b>${esc(name)}</b><small>${de ? 'gegen' : 'vs'} ${esc(SPEC_DE[opp] || opp)}</small></span></label>`).join('')}</div>
       <h4 class="bt-h">${de ? 'Aufwand' : 'Effort'}</h4>
@@ -23690,6 +23705,7 @@ function aiEvalBody() {
     <div class="ai-deep" data-noi18n><label class="ai-dsw" for="aiDeepLv">${HFH.LANG === 'de' ? 'Aufwand' : 'Effort'}</label>
       <select id="aiDeepLv">${(HFH.LANG === 'de' ? ['Niedrig · ca. 1 Min.', 'Mittel (empfohlen) · ca. 2–3 Min.', 'Hoch · ca. 15 Min.', 'Extra hoch · ca. 45–60 Min.', 'Maximal ⚠ 1–5 Std.'] : ['Low · about 1 min', 'Medium (recommended) · about 2–3 min', 'High · about 15 min', 'Extra high · about 45–60 min', 'Maximum ⚠ 1–5 h']).map((t, i) => `<option value="${i}" ${aiDeep() === i ? 'selected' : ''}>${t}</option>`).join('')}</select>
       <span class="ai-time">${(HFH.LANG === 'de' ? ['Nur einzelne Änderungen, wie früher. Laufzeit: ein Lauf ca. 1 Min., „Alle 4 Specialties“ ca. 15–25 Min.', 'Dazu die besten 20 Änderungen paarweise (etwa 190 Paare), so findet er zwei, die nur zusammen helfen. Laufzeit: ein Lauf ca. 2–3 Min., „Alle 4 Specialties“ ca. 45–60 Min.', 'Paare aus den besten 60 Änderungen (etwa 1.800 Paare), jede Änderung mit 30 Matches. Laufzeit: ein Lauf ca. 15 Min., „Alle 4 Specialties“ ca. 4–5 Std.', 'Paare aus den besten 120 (etwa 7.100 Paare), bis zu 6 Täusche im Lineup, Kombination aus den besten 30. Laufzeit: ein Lauf ca. 45–60 Min., „Alle 4 Specialties“ ca. 15–20 Std.', 'Paare aus allen Änderungen (bei 100 bis 300 Änderungen 5.000 bis 45.000 Paare). Laufzeit: ein Lauf ca. 1–5 Std., „Alle 4 Specialties“ 1–4 Tage. Der Tab muss so lange offen bleiben.'] : ['Single changes only, as before. Run time: one run about 1 min, “All 4 specialties” about 15–25 min.', 'Plus the best 20 changes in pairs (about 190 pairs), so it finds two that only help together. Run time: one run about 2–3 min, “All 4 specialties” about 45–60 min.', 'Pairs from the best 60 changes (about 1,800 pairs), every change with 30 matches. Run time: one run about 15 min, “All 4 specialties” about 4–5 h.', 'Pairs from the best 120 (about 7,100 pairs), up to 6 swaps in the lineup, combination from the best 30. Run time: one run about 45–60 min, “All 4 specialties” about 15–20 h.', 'Pairs from all changes (with 100 to 300 changes 5,000 to 45,000 pairs). Run time: one run about 1–5 h, “All 4 specialties” 1–4 days. The tab has to stay open.'])[aiDeep()]} ${HFH.LANG === 'de' ? 'Geschätzt auf einem PC mit 4 Kernen; mehr Spieler im Inventar und ein langsamerer Rechner dauern länger.' : 'Estimated on a PC with 4 cores; more players in the inventory and a slower computer take longer.'}</span></div>
+    <label class="ai-full" data-noi18n><input type="checkbox" id="aiFull" ${spFull() ? 'checked' : ''}> <span><b>${HFH.LANG === 'de' ? 'Volle Geschwindigkeit' : 'Full speed'}</b> ${HFH.LANG === 'de' ? '(nutzt alle Kerne; der PC kann dabei ruckeln). Aus = schont den PC, damit Spiel oder Stream nebenher flüssig bleiben, dauert dafür länger.' : '(uses all cores; your PC may stutter meanwhile). Off = goes easy on the PC so a game or a stream keeps running smoothly, but takes longer.'}</span></label>
     ${bad ? `<p class="ai-warn">${esc(at('need6'))}</p>` : ''}${aiAllHtml()}${res ? aiResHtml(res) : ''}`;
 }
 function aiProgress() {
@@ -23730,7 +23746,7 @@ function aiResHtml(res) {
       <span class="imp-cat k-${AI_CATK[x.c.cat]}">${esc(x.c.lineup ? at('kline') : at('k' + x.c.cat))}</span>
       <span class="ai-sgd" data-noi18n>${esc(x.c.txt())} ${whyBtn(x.c, res)}</span>
       <span class="imp-gain">+${esc(fmtM(x.gain))}<small>+${esc(pct(x.pct))}</small></span>
-      ${done ? `<span class="ai-ok">✓ ${esc(at('applied'))}</span>` : `<button type="button" class="btn small" ${u ? `data-aiupg="${i}"` : `data-aiapply="${i}"`} ${ok(x) ? '' : 'disabled'}>${esc(at(u ? 'upgApply' : 'apply'))}</button>`}
+      ${done ? `<span class="ai-ok">✓ ${esc(at('applied'))}</span>` : `<button type="button" class="btn small" ${u ? `data-aiupg="${i}"` : `data-aiapply="${i}"`} ${ok(x) ? '' : 'disabled'} title="${esc(at('applyTip'))}">${esc(at(u ? 'upgApply' : 'apply'))}</button>`}
       ${m ? `<p class="ai-warn sm">${esc(at('missing'))}</p>` : cl ? `<p class="ai-note">${esc(at('clash'))}</p>` : ''}
       ${x.c.pieces ? piecesHtml(x, (u ? 'u' : 's') + i) : ''}${whyBox(x.c)}
     </div>`;
@@ -23738,14 +23754,25 @@ function aiResHtml(res) {
   const C = res.combo, comboOk = C && !stale && C.items.some(x => !res.applied.has(x.c)) && C.items.every(x => res.applied.has(x.c) || (!clash(x) && !miss(x)));
   const noGain = res.cats.filter(k => k !== 'upg' && !good.some(x => x.c.cat === k));
   const groups = AI_GRP.map(([k, l]) => [l, good.map((x, i) => [x, i]).filter(([x]) => x.c.cat === k)]).filter(([, xs]) => xs.length);
+  // 17.12.2026 (hub only, keep with the next build; stream of 16.12.: five nearly equal rows for the Ukai bonus): suggestions that
+  // change the same thing (same category and first key: the coach, one player's memory, one spot …) are one suggestion. The best
+  // one (or the one you applied) is shown, the others open under it.
+  const gk = x => x.c.pair || x.c.lineup || !x.c.keys || !x.c.keys.length ? null : x.c.cat + '|' + x.c.keys[0];
+  const fold = xs => { const out = [], by = new Map();
+    for (const e of xs) { const k = gk(e[0]); let g = k && by.get(k);
+      if (!g) { g = {k, main: e, alt: []}; if (k) by.set(k, g); out.push(g); }
+      else if (res.applied.has(e[0].c) && !res.applied.has(g.main[0].c)) { g.alt.unshift(g.main); g.main = e; } else g.alt.push(e); }
+    return out; };
+  const grpHtml = g => row(g.main[0], g.main[1], false) + (g.alt.length ? `<details class="ai-alt" data-aiopen="alt:${esc(g.k)}" ${AI.open.has('alt:' + g.k) ? 'open' : ''}><summary>${esc(at('alt', g.alt.length, fmtM(Math.max(...g.alt.map(e => e[0].gain)))))}</summary><div class="ai-sgl">${g.alt.map(([x, i]) => row(x, i, false)).join('')}</div></details>` : '');
   const up = res.ref && res.base ? (res.ref - res.base) / res.base : 0;
   return `<div class="ai-base"><span>${esc(at('your'))}</span><b>${esc(fmtM(res.base))}</b><small>${esc(at('avgN', res.n))}</small>${res.applied.size ? `<button type="button" class="btn small primary" id="aiSim">${esc(at('simNow'))}</button>` : ''}</div>
     ${stale ? `<p class="ai-warn">${esc(at('stale'))}</p>` : ''}
+    ${C || good.length || upg.length ? `<p class="ai-p ai-apn">ℹ️ ${esc(at('applyNote'))}</p>` : ''}
     ${C ? `<div class="ai-combo"><div class="ai-ch"><b>${esc(at('comboT'))}</b><span class="imp-gain">+${esc(fmtM(C.gain))}<small>+${esc(pct(C.pct))}</small></span></div>
       <p class="ai-p">${esc(at('comboD', C.items.length, fmtM(C.avg)))}</p>
       <ol>${C.items.map(x => `<li class="${res.applied.has(x.c) ? 'done' : ''}" data-noi18n>${esc(x.c.txt())}</li>`).join('')}</ol>
       <div class="ai-qb"><button type="button" class="btn primary" id="aiAll" ${comboOk ? '' : 'disabled'}>${esc(at('applyAll'))}</button></div></div>` : ''}
-    ${res.nothing ? `<p class="ai-none">${esc(at('nothing'))}</p>` : good.length ? `${C ? `<p class="ai-tsh">${esc(at('single'))}</p>` : ''}${groups.map(([l, xs]) => `<h4 class="ai-gh">${esc(at(l))}</h4><div class="ai-sgl">${xs.map(([x, i]) => row(x, i, false)).join('')}</div>`).join('')}` : `<p class="ai-none">${esc(at('none'))}</p>`}
+    ${res.nothing ? `<p class="ai-none">${esc(at('nothing'))}</p>` : good.length ? `${C ? `<p class="ai-tsh">${esc(at('single'))}</p>` : ''}${groups.map(([l, xs]) => `<h4 class="ai-gh">${esc(at(l))}</h4><div class="ai-sgl">${fold(xs).map(grpHtml).join('')}</div>`).join('')}` : `<p class="ai-none">${esc(at('none'))}</p>`}
     ${!res.nothing && noGain.length && good.length ? `<p class="ai-p muted">${esc(at('noGain', noGain.map(k => at('k' + k)).join(', ')))}</p>` : ''}
     ${res.cats.includes('upg') ? `<section class="ai-upg"><h4 class="ai-gh">${esc(at('upgT'))}</h4><p class="ai-p muted">${esc(at('upgD'))}</p>
       ${upg.length ? `<div class="ai-sgl">${upg.map((x, i) => row(x, i, true)).join('')}</div>` : `<p class="ai-p">${esc(at('upgNone'))}</p>`}</section>` : ''}
@@ -23758,10 +23785,11 @@ function bindAiEval(root) {
   root.querySelectorAll('[data-aicat]').forEach(b => b.addEventListener('change', e => { AI.cats[b.dataset.aicat] = e.target.checked; store.set('aiCats', AI.cats); aiRedraw(`[data-aicat="${b.dataset.aicat}"]`); }));
   const go = root.querySelector('#aiGo'); if (go) go.addEventListener('click', aiStart);
   const ga = root.querySelector('#aiAll'); if (ga) ga.addEventListener('click', aiStartAll);
+  const fu = root.querySelector('#aiFull'); if (fu) fu.addEventListener('change', () => { store.set('spFull', fu.checked); });
   const dl = root.querySelector('#aiDeepLv'); if (dl) dl.addEventListener('change', () => { store.set('aiEffort', +dl.value); aiRedraw('#aiDeepLv'); });
   const tb = root.querySelector('#aiTabBot'); if (tb) tb.addEventListener('click', () => {
     const de = HFH.LANG === 'de', r = aiTabBot();
-    if (!r.o.players.length) { toast(de ? 'Keine Potentials in diesem Tab' : 'No potentials in this tab', de ? 'Erst im AI Coach oder Potential-Rechner Teile anziehen.' : 'Equip pieces in the AI Coach or the potential calculator first.'); return; }
+    if (!r.o.players.length) { toast(de ? 'Keine Potentials in diesem Tab' : 'No potentials in this tab', de ? 'Erst im Team Coach oder Potential-Rechner Teile anziehen.' : 'Equip pieces in the Team Coach or the potential calculator first.'); return; }
     const txt = JSON.stringify(r.o), ok = () => { r.done(); toast(de ? 'Für den Bot kopiert' : 'Copied for the bot', `${r.o.players.length} ${de ? 'Spieler · im Bot „n“. Bricht er ab: neu scannen.' : 'players · in the bot "n". If it stops: scan again.'}`, true); };
     navigator.clipboard.writeText(txt).then(ok, () => { const ta = document.createElement('textarea'); ta.className = 'io field'; ta.value = txt; ta.readOnly = true; tb.after(ta); ta.select(); ok(); });
   });
@@ -23769,7 +23797,7 @@ function bindAiEval(root) {
     S.potShared = !pt.checked; store.set('potShared', S.potShared); save(); renderAll();
     const de = HFH.LANG === 'de';
     toast(pt.checked ? (de ? 'Potentials und Memories je Tab' : 'Potentials and memories per tab') : (de ? 'Potentials und Memories für alle Tabs gleich' : 'Potentials and memories shared by all tabs'),
-      pt.checked ? (de ? 'Jeder Tab behält seine eigenen, der AI Coach nutzt in jedem Tab dein ganzes Inventar' : 'Every tab keeps its own; the AI Coach uses your whole inventory in every tab') : (de ? 'Wie im Spiel: Die anderen Tabs bekommen die des offenen Tabs' : 'Like in the game: the other tabs get those of the open tab'));
+      pt.checked ? (de ? 'Jeder Tab behält seine eigenen, der Team Coach nutzt in jedem Tab dein ganzes Inventar' : 'Every tab keeps its own; the Team Coach uses your whole inventory in every tab') : (de ? 'Wie im Spiel: Die anderen Tabs bekommen die des offenen Tabs' : 'Like in the game: the other tabs get those of the open tab'));
   });
   const st = root.querySelector('#aiStop'); if (st) st.addEventListener('click', () => { if (AI.run) AI.run.stop = true; if (aiAll) aiAll.stop = true; });
   const res = AI.res; if (!res) return;
@@ -23906,6 +23934,7 @@ function renderResults() {
       <div class="adv-only"><h3 style="margin:16px 0 4px">Score-Verteilung</h3>
       <div class="chart" id="hist">${histogram(R.scores)}</div></div>
     </div>
+    ${S.prof !== 'best' ? `<div class="stale info impcta" id="impCta"><span>Mehr aus diesem Team holen? Der Team Coach geht genau dieses Team Schritt für Schritt durch und zeigt, was am meisten bringt.</span><button class="btn small primary" id="impCtaBtn" type="button">Dieses Team verbessern</button></div>` : ''}
     <div class="panel">
       <h2 style="margin-bottom:8px">Beitrag pro Spieler</h2>
       <div class="legend" style="margin-bottom:8px">${TYPES.map(([t, l, col]) => `<span><i style="background:var(--s${col})"></i>${l}</span>`).join('')}</div>
@@ -23936,6 +23965,8 @@ function renderResults() {
   el.querySelectorAll('[data-wyl]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.wyl, box = el.querySelector(`[data-wyb="${i}"]`), w = R.sample.why && R.sample.why[i]; if (!box || !w) return; const on = box.hidden; if (on && !box.innerHTML) box.innerHTML = HFH.whyHtml(w); box.hidden = !on; b.setAttribute('aria-expanded', String(on)); }));
   const rs = document.getElementById('reSim'); if (rs) rs.addEventListener('click', runSim);
   const sw = document.getElementById('subWarnBtn'); if (sw) sw.addEventListener('click', () => { setNav('lineup'); openPlan(); });
+  // 17.12.2026 (hub only, keep with the next build): "Dieses Team verbessern" under the result opens the Team Coach with this team
+  const icb = document.getElementById('impCtaBtn'); if (icb) icb.addEventListener('click', () => { AI.step = 0; store.set('aiStepK', AI_ORDER[0]); setNav('coach'); });
   const mwb = document.getElementById('modeWarnBtn'); if (mwb) mwb.addEventListener('click', () => { if (mwb.dataset.act === 'cc') setMode('cc'); else setOppPick('week'); save(); renderAll(); runSim(); });
   // replay of one of the best matches: same team, rules and seed as in the simulation, played on auto (play.js opts.replay)
   el.querySelectorAll('[data-replay]').forEach(b => b.addEventListener('click', () => { const x = R.top[+b.dataset.replay];
@@ -24126,10 +24157,10 @@ const TUT_T = {
   L16t: ["Mehr Seiten", "More pages", "Plus de pages", "Más páginas"],
   L16: ["Tierlist, Potentials und mehr findest du im Menü. „Tutorial“ dort zeigt diese Tour wieder.", "Tier list, potentials and more are in the menu. “Tutorial” there shows this tour again.", "Tier list, potentiels et plus sont dans le menu. « Tutoriel » y relance cette visite.", "Tier list, potenciales y más están en el menú. «Tutorial» allí repite este recorrido."],
   I0t: ["Inventar", "Inventory", "Inventaire", "Inventario"],
-  I0: ["Trag ein, was du im Spiel besitzt. AI Coach und Potential-Rechner nutzen das.", "Enter what you own in the game. The AI Coach and the potential calculator use it.", "Indique ce que tu possèdes dans le jeu. L’AI Coach et le calculateur de potentiels s’en servent.", "Anota lo que tienes en el juego. El AI Coach y la calculadora de potenciales lo usan."],
+  I0: ["Trag ein, was du im Spiel besitzt. Team Coach und Potential-Rechner nutzen das.", "Enter what you own in the game. The Team Coach and the potential calculator use it.", "Indique ce que tu possèdes dans le jeu. Le Team Coach et le calculateur de potentiels s’en servent.", "Anota lo que tienes en el juego. El Team Coach y la calculadora de potenciales lo usan."],
   I4t: ["Eintragen", "Add", "Ajouter", "Añadir"],
   I4: ["Wähl oben Spieler, Memories oder Potentials und trag sie hier ein.", "Pick Players, Memories or Potentials above and add them here.", "Choisis Joueurs, Memories ou Potentiels en haut et ajoute-les ici.", "Elige Jugadores, Memories o Potenciales arriba y añádelos aquí."],
-  C0t: ["AI Coach", "AI Coach", "Coach IA", "Coach IA"],
+  C0t: ["Team Coach", "Team Coach", "Team Coach", "Team Coach"],
   C0: ["Verbessert dein Team mit deinen eigenen Karten und prüft jede Änderung im Simulator.", "Improves your team with your own cards and checks every change in the simulator.", "Améliore ton équipe avec tes propres cartes et vérifie chaque changement dans le simulateur.", "Mejora tu equipo con tus propias cartas y comprueba cada cambio en el simulador."],
   C2t: ["Vorschläge", "Suggestions", "Suggestions", "Sugerencias"],
   C2: ["Jeder Vorschlag zeigt, wie viel er bringt. Übernimm nur, was dir passt.", "Each suggestion shows how much it gains. Take only what you like.", "Chaque proposition montre ce qu’elle rapporte. Ne prends que ce qui te convient.", "Cada sugerencia muestra cuánto aporta. Acepta solo lo que te guste."],
@@ -26986,7 +27017,7 @@ function toastP(msg) { const t = document.createElement('div'); t.className = 't
 .qh-hid { display: none !important; }
 .cine3 .plate { opacity: 0 !important; }
 #play.m3d .tok.off3 { visibility: hidden; } /* 3D: a player outside the picture has no tag at its edge */
-/* AI Coach, coaches: the coach with the Ukai bonus picker takes the whole row, the pictures wrap inside the card (08.11.2026) */
+/* Team Coach, coaches: the coach with the Ukai bonus picker takes the whole row, the pictures wrap inside the card (08.11.2026) */
 .ai-colist .ai-co:has(.ukp) { grid-column: 1 / -1; }
 .ai-co > *, .ai-co .ukp { min-width: 0; }
 .ai-co .ukp-row { max-width: none; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }

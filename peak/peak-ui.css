@@ -101,7 +101,7 @@ body:not(.mode-adv) #view .adv-only, body:not(.mode-adv) #pmodal .adv-only { dis
 /* ---- 12.11.2026: Bugfix-Runde ---- */
 /* dunkle Schrift auf den türkisen Haupt-Knöpfen (weiß auf #46e0dc war kaum lesbar) */
 .btn.primary.btn, .btn.primary.btn span { color: #04161a; }
-/* Wechsel-Plan im AI Coach: Text und Gesichter auf einer Linie */
+/* Wechsel-Plan im Team Coach: Text und Gesichter auf einer Linie */
 p.pk-subs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 /* Namen in den Tabellen „Deine Spieler“ / „Gegner“ */
 .pk-plname { display: inline-flex; align-items: center; gap: 8px; }
