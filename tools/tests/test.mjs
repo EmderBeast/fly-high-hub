@@ -50,6 +50,23 @@ ok(skipped.ok && !skipped.watched && skipped.keys.includes("c5501:S3") && !skipp
   "Match fast ohne Ballkontakte (abgebrochen/übersprungen): Skills zählen, Bank-Belege nicht");
 const hitIn = S.scanText(F.match({ home, away, rallies: [[{ court: PLAY, hits: [...PLAY, 7] }], [{ court: PLAY, buffs: [55013111] }]] }));
 ok(hitIn.watched && hitIn.keys.includes("c5501:S3") && !hitIn.keys.includes("c5501:S3:bench"), "wer den Ball gespielt hat, stand auf dem Feld (auch ohne Positionsdaten)");
+// Bank-Belege gelten für das ganze Match und nur, wenn der Effekt zur Bank-Karte gehören kann (17.12.2026: von 108
+// Bank-Schlüsseln in Emders Mitschnitten waren 27 Fehltreffer)
+const later = S.scanText(F.match({ home, away, rallies: [[{ court: PLAY, hits: PLAY, buffs: [54015221, 55013111] }], [{ court: [0, 1, 2, 3, 4, 8, 13, 14, 15, 16, 17, 18] }]] }));
+ok(later.keys.includes("c5401:R2") && !later.keys.includes("c5401:R2:bench") && later.keys.includes("c5501:S3:bench"), "später eingewechselte Karte: auch ihr Effekt vor der Einwechslung ist kein Bank-Beleg");
+const npcOn = S.scanText(F.match({ home, away: [55501, 51301, 51201, 51704, 52707, 52711, 51109], rallies: [[{ court: PLAY, hits: PLAY, buffs: [[55013111, 13], 54015221] }]] }));
+ok(npcOn.keys.includes("c5501:S3") && !npcOn.keys.includes("c5501:S3:bench") && npcOn.keys.includes("c5401:R2:bench"), "dieselbe Karte steht beim Computer-Gegner auf dem Feld (50000 + Karte): kein Bank-Beleg");
+const oppOn = S.scanText(F.match({ pvp: 21, home, away: [5501, 1301, 1201, 1704, 2707, 2711, 1109], rallies: [[{ court: PLAY, hits: PLAY, buffs: [55013111] }]] }));
+ok(!oppOn.keys.includes("c5501:S3:bench"), "dieselbe Karte steht beim Gegner auf dem Feld: kein Bank-Beleg");
+const bothBench = S.scanText(F.match({ pvp: 21, home, away: [...away, 5501], rallies: [[{ court: PLAY, hits: PLAY, buffs: [[55013111, 14]] }]] }));
+ok(bothBench.keys.includes("c5501:S3:bench"), "dieselbe Karte sitzt bei beiden auf der Bank: Bank-Beleg");
+const npcBench = S.scanText(F.match({ home, away: [51601, 51301, 51201, 51704, 52707, 52711, 51109, 51608], rallies: [[{ court: PLAY, hits: PLAY, buffs: [[16083111, 20]] }]] }));
+ok(npcBench.keys.includes("c1608:S3") && !npcBench.keys.includes("c1608:S3:bench"), "Computer-Fassung auf der Bank des Gegners belegt nichts für die Karte");
+const npcAway = [51601, 51301, 51201, 51704, 52707, 52711, 51109];
+const borrowed = S.scanText(F.match({ home, away: npcAway, rallies: [[{ court: PLAY, hits: PLAY, cast: [[55013111, 14]], buffs: [[55014116, 15], [55012111, "T", 1]] }]] }));
+ok(borrowed.keys.includes("c5501:S3") && !borrowed.keys.some((k) => k.endsWith(":bench")), "Computer-Gegner benutzt die Nummern einer Karte, die bei mir auf der Bank sitzt: kein Bank-Beleg");
+const debuff = S.scanText(F.match({ pvp: 21, home, away, rallies: [[{ court: PLAY, hits: PLAY, cast: [[55012111, 14]], buffs: [[55014116, 15], [55013111, "T", 0]] }]] }));
+ok(debuff.keys.includes("c5501:S4:bench") && debuff.keys.includes("c5501:S3:bench") && !debuff.keys.includes("c5501:S2:bench"), "gegen echte Spieler: Buff auf dem Gegner und Team-Buff der eigenen Seite zählen, ein Skill-Einsatz des Gegners nicht");
 // genaue Zuordnung laut Spieltabellen (IDMAP): das Ziffernmuster stimmt nicht bei jeder Karte
 const korai = S.scanText(F.match({ home: [5701, 1109, 5301], away, rallies: [[{ court: PLAY, hits: PLAY, cast: [57016111, 57015111, 11091111, 53015411], buffs: [57018121, 11091111, 52011151] }]] }));
 ok(korai.keys.includes("c5701:R2") && korai.keys.includes("c5701:R4") && korai.keys.includes("c5701:S4"), "Korai SP: Resonanz 2/4 liegen auf 57016/57018, 57015 gehört zu Skill 4");

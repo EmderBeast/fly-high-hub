@@ -7,12 +7,21 @@ Eingaben (lokal, nicht im Repo):
   --audit  audit.json (kit_audit.mjs mit paired-Ausgabe, gegen cc/index.html)
   --data   wiki/lib/hfh-data.js
   --reso   resonanceskilldetail.json (Resonanz-Stufen je Karte)
-Mitschnitte: hfa_* = JP (hq_capture_*), alle anderen = Global (Garena-Konto).
+Mitschnitte: Welcher Server ein Match war, entscheidet das Konto im Match, NICHT der Dateiname. Bis 17.12.2026 galt
+"hfa_* = JP". Das war falsch: 18 von 20 hfa-Dateien sind Emders Global-Konto, nur hfa_ch1911 und hfa_runs4 sind Japan.
+
+Neuer Weg (ab 17.12.2026), läuft ohne die Eingaben vom PC:
+  --base   tools/tests/base.json  (Zählung mit dem Prüfer des Bots client/tests/scan.cjs über alle Mitschnitte: je Schlüssel
+           [Global, Japan] Matches, Server je Match aus dem Konto, fehlgeschlagene Skills zählen nicht, Bank-Belege eigens)
+  --prev   wiki/lib/herkunft.js   (die Tabellen-Angaben je Teil bleiben wie im letzten Stand: Tabelle Global/JP vorhanden,
+           Zahl der abgeglichenen Tabellenwerte; nur die Mitschnitt-Zahlen und die Einstufung werden neu gerechnet)
+  python build.py --base tools/tests/base.json --prev wiki/lib/herkunft.js --data wiki/lib/hfh-data.js --out wiki/lib/herkunft.js --csv herkunft.csv
+Der alte Weg (--caps/--gl/--jp/--audit/--reso) geht weiter, zählt aber nur noch hfa_ch1911 und hfa_runs4 als Japan.
 """
 import argparse, json, re, csv, collections, datetime
 
 ap = argparse.ArgumentParser()
-for k in ('caps', 'gl', 'jp', 'audit', 'data', 'out', 'csv', 'sim', 'reso'): ap.add_argument('--' + k)
+for k in ('caps', 'gl', 'jp', 'audit', 'data', 'out', 'csv', 'sim', 'reso', 'base', 'prev'): ap.add_argument('--' + k)
 A = ap.parse_args()
 
 raw = open(A.data, encoding='utf-8').read()
@@ -21,63 +30,82 @@ CH = {c['id']: c for c in D['characters']}
 BONDS = {b['id']: b for b in D['bonds']}
 MEMS = {m['id']: m for m in D['memories']}
 
-# ---- Tabellen: IDs je Karte und Teil (Global und JP getrennt)
-def tables(path):
-    t = collections.defaultdict(set); idl = collections.defaultdict(set)
-    for x in json.load(open(path, encoding='utf-8')):
-        lab = x['label'][:2]
-        ids = x['skills'] + x['buffs']
-        cards = {i // 10000 for i in ids if len(str(i)) == 8}
-        for c in cards: t[(c, lab)].update(ids)
-        for i in ids: idl[i].add(lab)
-    return t, idl
-TGL, IDL_GL = tables(A.gl); TJP, IDL_JP = tables(A.jp)
-IDL = collections.defaultdict(set)
-for d in (IDL_GL, IDL_JP):
-    for k, v in d.items(): IDL[k] |= v
-
-def part_of(i):
-    s = str(i); d = s[4]
-    p = 'S' + d if d in '1234' else ('R' + s[5] if d == '5' and s[5] in '24' else None)
-    labs = IDL.get(i)
-    if labs:
-        if p in labs: return [p]
-        return sorted(labs)
-    return [p] if p else []
-
-# Resonanz-Stufen aus resonanceskilldetail (ID = Karte*100+Stufe oder Karte*1000+500+Stufe)
-RESO = set()
-_r = json.load(open(A.reso, encoding='utf-8')); _r = _r['rows'] if isinstance(_r, dict) else _r
-for r in _r:
-    i = r['ID']; c, l = (i // 100, i % 100) if i < 1000000 else (i // 1000, i % 1000 % 500)
-    if l in (2, 4): RESO.add((c, 'R%d' % l))
-
-# ---- Mitschnitte
-caps = json.load(open(A.caps, encoding='utf-8'))
-seen = collections.defaultdict(lambda: {'JP': 0, 'GL': 0})   # key -> Matches je Region
+JP_FILES = ('hfa_ch1911', 'hfa_runs4')   # die einzigen Aufnahmen vom Japan-Konto (Bestand 17.12.2026)
+seen = collections.defaultdict(lambda: {'JP': 0, 'GL': 0})    # key -> Matches je Region
+benchs = collections.defaultdict(lambda: {'JP': 0, 'GL': 0})  # key -> Matches, in denen der Teil von der Bank wirkte
 nmatch = {'JP': 0, 'GL': 0}; nfiles = {'JP': 0, 'GL': 0}
-for fname, rec in caps.items():
-    reg = 'JP' if fname.startswith('hfa_') else 'GL'
-    nfiles[reg] += 1
-    for ids in rec['matches']:
-        nmatch[reg] += 1
-        keys = set()
-        for i in ids:
-            s = str(i)
-            if len(s) == 8 and int(s[:4]) in CH:
-                for p in part_of(i): keys.add(('c', int(s[:4]), p))
-            elif len(s) == 9 and s[0] == '1' and int(s[1:5]) in BONDS: keys.add(('b', int(s[1:5])))
-            elif len(s) == 9 and s[0] == '2' and int(s[:6]) in MEMS: keys.add(('m', int(s[:6])))
-        for k in keys: seen[k][reg] += 1
+PREV = None
+if A.prev:
+    # ---- neuer Weg: Mitschnitt-Zahlen aus base.json, Tabellen-Angaben aus dem letzten Stand
+    raw = open(A.prev, encoding='utf-8').read()
+    PREV = json.loads(raw[raw.index('{'):raw.rstrip().rstrip(';').rindex('}') + 1])
+    B = json.load(open(A.base, encoding='utf-8'))
+    nmatch = {'JP': B['matches']['jp'], 'GL': B['matches']['gl']}; nfiles = {'JP': B['files']['jp'], 'GL': B['files']['gl']}
+    for key, (gl, jp) in B['k'].items():
+        m = re.fullmatch(r'c(\d+):([SR]\d)(:bench)?', key)
+        if m: k = ('c', int(m.group(1)), m.group(2))
+        elif key[0] == 'b': k = ('b', int(key[1:]))
+        elif key[0] == 'm': k = ('m', int(key[1:]))
+        else: continue
+        d = benchs if (m and m.group(3)) else seen
+        d[k]['GL'] += gl; d[k]['JP'] += jp
+    pairs = {}
+else:
+    # ---- Tabellen: IDs je Karte und Teil (Global und JP getrennt)
+    def tables(path):
+        t = collections.defaultdict(set); idl = collections.defaultdict(set)
+        for x in json.load(open(path, encoding='utf-8')):
+            lab = x['label'][:2]
+            ids = x['skills'] + x['buffs']
+            cards = {i // 10000 for i in ids if len(str(i)) == 8}
+            for c in cards: t[(c, lab)].update(ids)
+            for i in ids: idl[i].add(lab)
+        return t, idl
+    TGL, IDL_GL = tables(A.gl); TJP, IDL_JP = tables(A.jp)
+    IDL = collections.defaultdict(set)
+    for d in (IDL_GL, IDL_JP):
+        for k, v in d.items(): IDL[k] |= v
 
-# ---- Kit-Audit: Tabellenwerte, die der Simulator genauso hat
-aud = json.load(open(A.audit, encoding='utf-8'))
-pairs = collections.Counter(); pissue = collections.defaultdict(list)
-for p in aud['paired']:
-    s = str(p['buff']); parts = part_of(p['buff'])
-    for part in parts:
-        pairs[(p['ch'], part)] += 1
-        if p['issues']: pissue[(p['ch'], part)].append(p['issues'][0])
+    def part_of(i):
+        s = str(i); d = s[4]
+        p = 'S' + d if d in '1234' else ('R' + s[5] if d == '5' and s[5] in '24' else None)
+        labs = IDL.get(i)
+        if labs:
+            if p in labs: return [p]
+            return sorted(labs)
+        return [p] if p else []
+
+    # Resonanz-Stufen aus resonanceskilldetail (ID = Karte*100+Stufe oder Karte*1000+500+Stufe)
+    RESO = set()
+    _r = json.load(open(A.reso, encoding='utf-8')); _r = _r['rows'] if isinstance(_r, dict) else _r
+    for r in _r:
+        i = r['ID']; c, l = (i // 100, i % 100) if i < 1000000 else (i // 1000, i % 1000 % 500)
+        if l in (2, 4): RESO.add((c, 'R%d' % l))
+
+    # ---- Mitschnitte
+    caps = json.load(open(A.caps, encoding='utf-8'))
+    for fname, rec in caps.items():
+        reg = 'JP' if fname.startswith(JP_FILES) else 'GL'
+        nfiles[reg] += 1
+        for ids in rec['matches']:
+            nmatch[reg] += 1
+            keys = set()
+            for i in ids:
+                s = str(i)
+                if len(s) == 8 and int(s[:4]) in CH:
+                    for p in part_of(i): keys.add(('c', int(s[:4]), p))
+                elif len(s) == 9 and s[0] == '1' and int(s[1:5]) in BONDS: keys.add(('b', int(s[1:5])))
+                elif len(s) == 9 and s[0] == '2' and int(s[:6]) in MEMS: keys.add(('m', int(s[:6])))
+            for k in keys: seen[k][reg] += 1
+
+    # ---- Kit-Audit: Tabellenwerte, die der Simulator genauso hat
+    aud = json.load(open(A.audit, encoding='utf-8'))
+    pairs = collections.Counter(); pissue = collections.defaultdict(list)
+    for p in aud['paired']:
+        s = str(p['buff']); parts = part_of(p['buff'])
+        for part in parts:
+            pairs[(p['ch'], part)] += 1
+            if p['issues']: pissue[(p['ch'], part)].append(p['issues'][0])
 
 # ---- Von Hand gepflegt: bekannte Abweichungen Text <-> Tabelle und wie der Simulator entscheidet
 # cls: tab = Simulator folgt der Tabelle, txt = folgt dem Skilltext (unbestaetigt), obs = Spielerbeobachtung (unbestaetigt),
@@ -98,7 +126,7 @@ CUR = {
     (5104, 'R2'): ('cap', 'fuR2 bleibt bei allen, wenn Futakuchi das Feld verlässt: JP-Mitschnitt (4.63.220)'),
     (5205, 'S3'): ('obs', 'Moral-Teile (600/1200) nur auf dem Feld: Entscheidung nach Spielerbeobachtung (shMorCourt); Tabelle gibt 600er auch von der Bank. Grundteil bleibt wie Tabelle'),
     (5205, 'R2'): ('game', '+100 % Strength ab 600 Moral wirkt schon ab R2 (steht so in der Tabelle 5205502), von Emder im Spiel bestätigt'),
-    (5205, 'R4'): ('obs', 'Exit-Buff auch unter R4: Spieler-Screenshot; Entfernen wie Tabelle (shR4Bench/shR4Any)'),
+    (5205, 'R4'): ('game', 'Exit-Buff ab R2: so von Garena am 12.12.2026 geändert (vorher schon ab R1, Spieler-Screenshot), von Emder im Spiel gemeldet; Tabelle prüft erst ab R4. Unter R4 bleibt er den Satz über, Entfernen wie Tabelle (shR4From/shR4Bench)'),
     (5402, 'R2'): ('game', 'DEF-Technik +10 % "1 Set(s)": im Spiel bestätigt (Effect Info 18.11.2026); Text hat recht, Tabelle (2 Netzüberquerungen) nicht'),
     (5901, 'R2'): ('txt', 'Offener Widerspruch: Text "bis 20 %" (4 Stapel), Tabelle Limit 8. Simulator folgt dem Text'),
     (1506, 'R2'): ('txt', 'Offener Widerspruch: Text Serve +10 % dauerhaft, Tabelle 2 Netzüberquerungen. Simulator folgt dem Text'),
@@ -119,21 +147,29 @@ BCUR = {
     1163: ('cap', 'Set-Buff geht an Akaashi (5202) wie Text: Mitschnitt hfa_peak2111c'),
 }
 
+BENCH_MIN = 3
+RNOTE = 'Resonanz-Zeile vorhanden; sie ändert nur Werte eines Skills, die nicht automatisch abgeglichen sind'
 def slot_rec(cid, part):
-    tg, tj = bool(TGL.get((cid, part))), bool(TJP.get((cid, part)))
     s = seen.get(('c', cid, part), {'JP': 0, 'GL': 0})
-    np = pairs.get((cid, part), 0)
     cur = CUR.get((cid, part))
+    if PREV is not None:
+        p = (PREV['c'].get(str(cid)) or {}).get(part) or ['txt', 0, 0, 0, 0, '']
+        tg, tj, np, reso = bool(p[3] & 1), bool(p[3] & 2), p[4], p[5] == RNOTE
+    else:
+        tg, tj = bool(TGL.get((cid, part))), bool(TJP.get((cid, part)))
+        np = pairs.get((cid, part), 0); reso = (cid, part) in RESO
     if cur and cur[0] in ('txt', 'obs', 'game'): cls, note = cur
     elif s['JP'] or s['GL']: cls, note = 'cap', (cur[1] if cur else '')
     elif cur: cls, note = cur
     elif np: cls, note = 'tab', ''
     elif tg or tj: cls, note = 'tabx', ''
-    elif (cid, part) in RESO: cls, note = 'tabx', 'Resonanz-Zeile vorhanden; sie ändert nur Werte eines Skills, die nicht automatisch abgeglichen sind'
+    elif reso: cls, note = 'tabx', RNOTE
     else: cls, note = 'txt', 'Keine Tabellenzeilen im ausgewerteten Tabellenstand (Karte evtl. neuer)'
-    return [cls, s['JP'], s['GL'], int(tg) + 2 * int(tj), np, note]
+    bn = benchs.get(('c', cid, part))
+    # 7. Feld nur, wenn der Teil in mindestens BENCH_MIN Matches von der Bank gesehen wurde (wie "bestätigt" in der Testliste): [JP, Global]
+    return [cls, s['JP'], s['GL'], int(tg) + 2 * int(tj), np, note] + ([[bn['JP'], bn['GL']]] if bn and bn['JP'] + bn['GL'] >= BENCH_MIN else [])
 
-out = {'v': datetime.date.today().isoformat(), 'sim': A.sim, 'caps': {'JP': [nfiles['JP'], nmatch['JP']], 'GL': [nfiles['GL'], nmatch['GL']]}, 'c': {}, 'b': {}, 'm': {}}
+out = {'v': datetime.date.today().isoformat(), 'sim': A.sim or (PREV or {}).get('sim', ''), 'caps': {'JP': [nfiles['JP'], nmatch['JP']], 'GL': [nfiles['GL'], nmatch['GL']]}, 'c': {}, 'b': {}, 'm': {}}
 for cid, c in CH.items():
     out['c'][cid] = {k: slot_rec(cid, k) for k in ('S1', 'S2', 'S3', 'S4', 'R2', 'R4') if k in c['skills']}
 for bid in BONDS:
@@ -151,9 +187,9 @@ with open(A.out, 'w', encoding='utf-8', newline='\n') as f:
 LAB = {'cap': 'Mitschnitt', 'tab': 'Spieltabelle', 'tabx': 'Skilltext (Tabelle vorhanden, Werte nicht abgeglichen)', 'txt': 'Nur Skilltext (unbestätigt)', 'obs': 'Spielerbeobachtung (unbestätigt)', 'game': 'Im Spiel bestätigt (Screenshot)'}
 with open(A.csv, 'w', encoding='utf-8-sig', newline='') as f:
     w = csv.writer(f, delimiter=';')
-    w.writerow(['Art', 'ID', 'Name', 'Teil', 'Herkunft', 'Mitschnitt JP (Matches)', 'Mitschnitt Global (Matches)', 'Tabelle Global', 'Tabelle JP', 'Tabellenwerte = Simulator', 'Hinweis'])
+    w.writerow(['Art', 'ID', 'Name', 'Teil', 'Herkunft', 'Mitschnitt JP (Matches)', 'Mitschnitt Global (Matches)', 'Tabelle Global', 'Tabelle JP', 'Tabellenwerte = Simulator', 'Hinweis', 'Von der Bank JP (Matches)', 'Von der Bank Global (Matches)'])
     for cid, d in sorted(out['c'].items()):
-        for k, r in d.items(): w.writerow(['Spieler', cid, CH[cid]['name'], k, LAB[r[0]], r[1], r[2], 'ja' if r[3] & 1 else 'nein', 'ja' if r[3] & 2 else 'nein', r[4], r[5]])
+        for k, r in d.items(): w.writerow(['Spieler', cid, CH[cid]['name'], k, LAB[r[0]], r[1], r[2], 'ja' if r[3] & 1 else 'nein', 'ja' if r[3] & 2 else 'nein', r[4], r[5]] + (r[6] if len(r) > 6 else ['', '']))
     for bid, r in sorted(out['b'].items()): w.writerow(['Bond', bid, BONDS[bid]['name'], '', LAB[r[0]], r[1], r[2], '', '', '', r[5]])
     for mid, r in sorted(out['m'].items()): w.writerow(['Memory', mid, MEMS[mid]['name'], '', LAB[r[0]], r[1], r[2], '', '', '', r[5]])
 cnt = collections.Counter(r[0] for d in out['c'].values() for r in d.values())

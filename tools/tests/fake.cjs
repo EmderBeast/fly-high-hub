@@ -11,12 +11,17 @@ const team = (cards) => B(5, cat(cards.map((c) => B(2, Array.isArray(c) ? player
 // home/away = je bis zu 13 Karten (0-6 Feld mit Libero, 7-12 Bank); Karte als Zahl oder [Karte, Resonanz, Memory]
 const create = (pvp, home, away) => B(2, cat(B(1, V(1, pvp)), B(2, team(home)), B(3, team(away))));
 // court = player_ids auf dem Feld; cast/buffs/failed/cd = IDs; hits = player_ids, die den Ball spielen (Ballkontakte:
-// ohne sie gilt ein Match als übersprungen und Bank-Belege zählen nicht)
+// ohne sie gilt ein Match als übersprungen und Bank-Belege zählen nicht).
+// Wer es auslöst oder wen es trifft: cast als [id, player_id], buffs als [id, player_id] oder [id, "T", team] (Team-Buff,
+// team 0 = Heim, 1 = Gast). Ohne Angabe ist es Spieler 0 (Heim), wie in echten Paketen, in denen die 0 weggelassen wird.
+const who = (x) => (Array.isArray(x) ? x : [x, 0]);
+const castOf = (x) => { const [id, p] = who(x); return B(2, cat(V(1, id), p ? V(2, p) : [])); };
+const buffOf = (x) => { const [id, p, t] = who(x); return B(1, cat(p === "T" ? B(1, cat(V(1, 1), t ? V(2, t) : [])) : p ? B(1, V(2, p)) : [], V(2, id))); };
 const frame = ({ court = [], cast = [], buffs = [], failed = [], cd = [], hits = [] }) => cat(
   court.map((p) => B(3, V(1, p))),
   hits.length ? B(5, cat(hits.map((p) => B(6, V(1, p))))) : [],
-  cast.length || failed.length || cd.length ? B(11, cat(cast.map((id) => B(2, V(1, id))), failed.map((id) => B(3, V(1, id))), cd.map((id) => B(9, V(1, id))))) : [],
-  buffs.length ? B(12, cat(buffs.map((id) => B(1, V(2, id))))) : []);
+  cast.length || failed.length || cd.length ? B(11, cat(cast.map(castOf), failed.map((id) => B(3, V(1, id))), cd.map((id) => B(9, V(1, id))))) : [],
+  buffs.length ? B(12, cat(buffs.map(buffOf))) : []);
 const line = (mid, body, d = "G") => JSON.stringify({ t: 0, d, mid, flags: 0, body: Buffer.concat([Buffer.from([0]), body]).toString("base64") });
 // rallies = [[frame, …], …]
 function match({ kind = "cc", pvp = 9, home, away, rallies }) {

@@ -67,30 +67,34 @@ function lineup(body) {
 }
 
 // ---------- ein Frame ----------
-// liefert {court:[player_id], ids:[Skill-IDs], bids:[Buff-IDs], bonds:[aktive Bond-IDs], hits: Anzahl Ballkontakte}
+// liefert {court:[player_id], ids:[Skill-IDs], bids:[Buff-IDs], ev:[{id, buff, side}], bonds:[aktive Bond-IDs], hits: Anzahl Ballkontakte}
 // Skill- und Buff-Nummern sind getrennte Nummernkreise (Skill 11091111 gehört zu Oikawas Skill 2, Buff 11091111 zu Skill 1).
+// ev nennt je Ereignis die Seite, auf der es wirkt (0 = Heim, 1 = Gast): Spieler 0-12 sind Heim, 13-25 Gast; ein Team-Buff
+// trägt die Team-Nummer (TeamMember entity_type 1, entity_id 0/1). Daran hängt, ob ein Bank-Beleg zählt (siehe scanText).
 function frame(b) {
-  const court = [], ids = [], bids = [], bonds = [];
+  const court = [], ev = [], bonds = [];
   let hits = 0;
+  const sideOf = (p) => (p >= 13 ? 1 : 0);
+  const member = (t) => (t ? (num(t, 1) === 0 ? sideOf(num(t, 2)) : num(t, 2) ? 1 : 0) : 0);   // TeamMember {entity_type 1, entity_id 2}
   each(b, (n, v) => {
     if (typeof v === "number") return;
     if (n === 3) court.push(num(v, 1));                                   // player_data.player_id
-    else if (n === 4) each(v, (m, w) => {                                 // team_data
+    else if (n === 4) each(v, (m, w) => {                                 // team_data {team 1, …}
       if (m === 7) ints(w, bonds);                                        //   trammel_ids (nur zur Anzeige, zählt nicht als Beleg)
-      else if (m === 8 && typeof w !== "number") ids.push(num(w, 3));     //   morale_skill.skill_id
+      else if (m === 8 && typeof w !== "number") ev.push({ id: num(w, 3), buff: false, side: num(v, 1) ? 1 : 0 });   //   morale_skill.skill_id
     });
     else if (n === 5) each(v, (m, w) => {                                 // round_data.action_data/hit_data (HitBallData)
       if ((m !== 5 && m !== 6) || typeof w === "number") return;
-      ids.push(num(w, 4));                                                //   skill_id
+      ev.push({ id: num(w, 4), buff: false, side: sideOf(num(w, 1)) });   //   skill_id
       court.push(num(w, 1)); hits++;                                      //   hit_player: wer den Ball spielt, steht auf dem Feld
     });
-    else if (n === 10) each(v, (m, w) => { if (m === 1 && typeof w !== "number") bids.push(num(w, 4)); });            // property_data.changed_property.buff_id
-    else if (n === 11) each(v, (m, w) => { if (m !== 3 && m !== 9 && typeof w !== "number") ids.push(num(w, 1)); });  // skill_data.*.skill_id (ohne failed, ohne record_cd)
-    else if (n === 12) each(v, (m, w) => { if (m === 1 && typeof w !== "number") bids.push(num(w, 2)); });            // buff_data.changed_buffs.buff_id
-    else if (n === 15) bids.push(num(v, 2));                              // buff_modified_data.buff_id
+    else if (n === 10) each(v, (m, w) => { if (m === 1 && typeof w !== "number") ev.push({ id: num(w, 4), buff: true, side: sideOf(num(w, 1)) }); });            // property_data.changed_property {player_id 1, buff_id 4}
+    else if (n === 11) each(v, (m, w) => { if (m !== 3 && m !== 9 && typeof w !== "number") ev.push({ id: num(w, 1), buff: false, side: sideOf(num(w, 2)) }); });  // skill_data.* {skill_id 1, player_id 2} (ohne failed, ohne record_cd)
+    else if (n === 12) each(v, (m, w) => { if (m === 1 && typeof w !== "number") ev.push({ id: num(w, 2), buff: true, side: member(sub(w, 1)) }); });            // buff_data.changed_buffs {target 1, buff_id 2}
+    else if (n === 15) ev.push({ id: num(v, 2), buff: true, side: member(sub(v, 1)) });                                                                          // buff_modified_data {team_member 1, buff_id 2}
   });
-  const big = (x) => x > 1000000;
-  return { court, ids: ids.filter(big), bids: bids.filter(big), bonds, hits };
+  const big = (e) => e.id > 1000000, live = ev.filter(big);
+  return { court, ids: live.filter((e) => !e.buff).map((e) => e.id), bids: live.filter((e) => e.buff).map((e) => e.id), ev: live, bonds, hits };
 }
 // Nachricht -> Feldnummer der Frames (S2C)
 const FRAMES = { 0x0303: 1, 0x0307: 3, 0x030a: 4, 0x030b: 3 };
@@ -136,7 +140,11 @@ function scanText(text) {
   let lu = null, frames = 0, bad = 0, hits = 0;
   const slotCard = new Map();          // player_id -> Karte
   const everOn = new Set();            // player_ids, die schon einmal auf dem Feld standen
-  const keys = new Set(), bench = new Set(), tram = new Set();
+  const keys = new Set(), tram = new Set();
+  const cand = new Map();              // möglicher Bank-Beleg -> Karte; entschieden wird erst am Ende des Matches
+  const npc = [false, false];          // Seite ist ein Computer-Team (Karten-Nummern 50000 + Karte)
+  // alle Plätze einer Karte, auf beiden Seiten, auch als Computer-Fassung (gleiche Skill- und Buff-Nummern)
+  const copies = (card) => [...slotCard].filter(([, c]) => c === card || c === 50000 + card).map(([p]) => p);
   for (let i = 1; i < lines.length; i++) {
     let o; try { o = JSON.parse(lines[i]); } catch (e) { bad++; continue; }
     if (o.d !== "G") continue;
@@ -144,7 +152,10 @@ function scanText(text) {
     try {
       if (mid === CREATE && !lu) {
         lu = lineup(bodyOf(o));
-        if (lu) { lu.home.slots.forEach((s, j) => slotCard.set(j, s.card)); lu.away.slots.forEach((s, j) => slotCard.set(13 + j, s.card)); }
+        if (lu) {
+          lu.home.slots.forEach((s, j) => slotCard.set(j, s.card)); lu.away.slots.forEach((s, j) => slotCard.set(13 + j, s.card));
+          npc[0] = lu.home.slots.some((s) => s.card >= 50000); npc[1] = lu.away.slots.some((s) => s.card >= 50000);
+        }
         continue;
       }
       const fno = FRAMES[mid];
@@ -154,21 +165,31 @@ function scanText(text) {
         const f = frame(v); frames++; hits += f.hits;
         for (const p of f.court) everOn.add(p);
         for (const b of f.bonds) if (b > 0) tram.add(b);
-        const all = f.ids.map((id) => keyOf(id, false)).concat(f.bids.map((id) => keyOf(id, true)));
-        for (const key of all) {
+        for (const e of f.ev) {
+          const key = keyOf(e.id, e.buff);
           if (!key) continue;
           keys.add(key.k);
-          if (key.card && everOn.size) {
-            const slots = [...slotCard].filter(([, c]) => c === key.card).map(([p]) => p);
-            // von der Bank: die Karte sitzt auf einem Bankplatz (7-12 je Seite) und keiner ihrer Plätze stand bisher auf dem Feld.
-            // Ein Libero oder Startspieler, der noch nicht im Bild war, ist KEINE Bank (17.12.: 164 Fehltreffer in Emders Mitschnitten).
-            if (slots.length && slots.every((p) => p % 13 >= 7) && !slots.some((p) => everOn.has(p))) bench.add(key.k + ":bench");
-          }
+          if (!key.card) continue;
+          // von der Bank: die Karte sitzt bei einem Spieler, und jeder ihrer Plätze (auch beim Gegner) ist ein Bankplatz (7-12 je
+          // Seite). Ein Libero oder Startspieler, der noch nicht im Bild war, ist KEINE Bank (17.12.: 164 Fehltreffer in Emders
+          // Mitschnitten). Die Computer-Fassung allein (50000 + Karte) belegt nichts: sie zählt nur als Gegenbeweis (unten).
+          const slots = [...slotCard].filter(([, c]) => c === key.card).map(([p]) => p);
+          if (!slots.length || !slots.every((p) => p % 13 >= 7)) continue;
+          // Das Ereignis muss zur Bank-Karte gehören können: es wirkt auf der Seite, auf der sie sitzt. Auf der anderen Seite
+          // zählt nur ein Buff (Schwächung des Gegners), und nur gegen echte Spieler: Computer-Gegner benutzen auch Skills
+          // fremder Karten (17.12.: Tanaka-Skill 11054121 beim Computer-Gegner, während Tanaka auf Emders Bank saß).
+          const own = slots.some((p) => (p >= 13 ? 1 : 0) === e.side);
+          if (own || (e.buff && !npc[e.side])) cand.set(key.k + ":bench", key.card);
         }
       });
     } catch (e) { bad++; }
   }
   if (!lu) return { ok: false, error: "no_lineup", kind: head.kind };
+  // Ein Bank-Beleg zählt nur, wenn die Karte im GANZEN Match nie auf dem Feld stand, auch nicht später eingewechselt:
+  // manche Effekte kommen einen Frame, bevor der eingewechselte Spieler im Bild ist (17.12.: 3 solche Fehltreffer), und
+  // steht dieselbe Karte beim Gegner auf dem Feld, kommen ihre Effekte von dort (17.12.: 24 Fehltreffer durch Computer-Gegner).
+  const bench = new Set();
+  for (const [k, card] of cand) if (!copies(card).some((p) => everOn.has(p))) bench.add(k);
   const cards = [];
   for (const [side, t, off] of [["home", lu.home, 0], ["away", lu.away, 13]]) t.slots.forEach((s, j) => { if (s.card) cards.push({ card: s.card, reso: s.reso, mem: s.mem, side, bench: j >= 7, on: everOn.has(off + j) }); });
   // Abgebrochene oder übersprungene Matches mit kaum Ballkontakten sagen zu wenig darüber, wer auf dem Feld stand.
