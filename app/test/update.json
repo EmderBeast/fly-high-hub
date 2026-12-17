@@ -2,8 +2,8 @@
   "versionCode": 11,
   "versionName": "2.2.2",
   "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.2.2.apk",
-  "sha256": "6568c52fbdff01caecff7b505c626aea44914c893a69d5e4238fb4f7a68c2ce7",
-  "size": 1214218,
-  "de": "Die Gewinnchance in Peak Challenge bleibt jetzt 5 Minuten stehen (✕ schließt sie vorher). Neu für Tester: Knopf „Diagnose kopieren“ im Kasten „Anzeige im Spiel“.",
-  "en": "The win chance in Peak Challenge now stays for 5 minutes (✕ closes it sooner). New for testers: the “Copy diagnostics” button in the “Overlay in the game” box."
+  "sha256": "1dee3aee003765d1a2f4bf2b7f64d9906973e27505fe8ef9e5bfa10bee2814cb",
+  "size": 1214283,
+  "de": "Der Ukai-Buff wird jetzt auch in Specialty Trial angezeigt, mit dem Namen des Spielers. Die Gewinnchance in Peak Challenge bleibt 5 Minuten stehen (✕ schließt sie vorher). Neu für Tester: Knopf „Diagnose kopieren“.",
+  "en": "The Ukai buff now also shows in Specialty Trial, with the player's name. The win chance in Peak Challenge stays for 5 minutes (✕ closes it sooner). New for testers: the “Copy diagnostics” button."
 }
