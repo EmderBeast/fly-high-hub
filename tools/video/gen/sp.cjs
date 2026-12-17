@@ -1,6 +1,6 @@
 // SP-Video aus Spieltabellen + CC-Simulator bauen: node tools/video/gen/sp.cjs <karten-id> > tools/video/videos/sp-<id>-<version>.json
 // Texte (Kurzfassung der Skills): gen/sp-text.json, von Hand aus den Skilltexten (wiki/lib/hfh-data.js) geschrieben.
-// MODE=card (Wiki, 13.12.2026 Emre: keine CC-Erklärungen im Wiki): nur Karte (Release, Skills, Resonanz, Bond, Memory), Aufruf mit Datum als 2. Argument.
+// MODE=card (Wiki, 13.12.2026 Emder: keine CC-Erklärungen im Wiki): nur Karte (Release, Skills, Resonanz, Bond, Memory), Aufruf mit Datum als 2. Argument.
 // MODE=cc: nur Kopfszene + CC-Rechnung (für gen/sp-cc.cjs, Sammelvideo "Kommende SPs im Club Contest").
 // Zahlen: cc/index.html BEST_WHY (Anteil, beste Alternative, Wert jedes Skills), Termine: wiki/lib/release.js (wie im Wiki: Global = Japan + LAG).
 const fs = require("fs"), path = require("path");
@@ -108,7 +108,7 @@ else scenes.push({ say: `${TX.sayU} All numbers, skill texts and the full teams 
   { kind: "tag", x: 126, y: 530, text: "fly-high-hub.pages.dev/wiki/players", white: true, at: 1.6 },
   { kind: "chip", x: 126, y: 650, head: "Note", text: "Simulator averages · real matches vary", color: "r", at: 2.6, anim: "up" },
   { kind: "logo", x: 1300, y: 260, at: 0.4, rot: 4 }] });
-// Look v3 (Valkren-Stil, Emre 16.12.2026): Chibi statt Karte, Skills neben dem Feld mit Skill-Icons und Fokus, Moral-Balken
+// Look v3 (Valkren-Stil, Emder 16.12.2026): Chibi statt Karte, Skills neben dem Feld mit Skill-Icons und Fokus, Moral-Balken
 const V3 = process.env.STYLE === "v3";
 if (V3) {
   const POSN = { WS: 4, OP: 2, MB: 3, S: 1, Li: 5 }, PSHORT = { WS: "WS", OP: "OP", MB: "MB", S: "S", Li: "LI" };

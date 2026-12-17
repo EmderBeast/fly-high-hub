@@ -88,7 +88,7 @@
     return {slot, set, lv: Math.max(0, Math.min(12, num(s, 3))), main, rolls, lock: num(s, 5) === 1};
   }
 
-  // every potential, all rarities (Emre 15.12.2026: "auch die rein"), with the game's numbers from capmap.aval:
+  // every potential, all rarities (Emder 15.12.2026: "auch die rein"), with the game's numbers from capmap.aval:
   // {r: rarity 1-4, s: slot, set, lv, m: {st, p: percent?, v}, sub: [{st, p, n: rolls, v}], c: hub character wearing it (0 = free), k: locked}
   // Main value = aval[main attr][rarity][level]; substat value = aval[attr][rarity][attr_lev] (attr_lev 0..4 = 1..5 rolls).
   function full(s, map, wearer) {

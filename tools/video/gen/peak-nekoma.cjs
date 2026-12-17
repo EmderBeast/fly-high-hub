@@ -1,10 +1,10 @@
-// Peak-Meta-Team-Video "Nekoma mit SP Yaku und SP Kuroo School Flag" (Emre 14.12.2026).
+// Peak-Meta-Team-Video "Nekoma mit SP Yaku und SP Kuroo School Flag" (Emder 14.12.2026).
 // Wünsche: keine Sim-Zahlen; Aufstellung wie im Simulator; warum jeder wo startet, Rotation, wann Yaku reinkommt;
 // je Spieler Memory + Potentials einfach erklärt (mit Quelle) und wie alles zusammenpasst.
 // Team: Peak-Sim-Teamsuche (tools/peak/gsearch4.js a jp, KEEP = die 7 Karten, Start /tmp/nek-start.json) -> tools/peak/out/nek_atk.json,
 // Builds (Memories/Potentials) = Meta-Builds der Peak-Seite (Yaku: Libero-Build wie Komi ScF). Bild der Aufstellung: Peak-Seite, Tab Lineup
 // (wiki/img/vidx/peak-nekoma-lineup.webp). Libero-Regel aus wiki/lib/engine.js applyLibero (nur Pos 5/6, Rolle MB, schwächster Receive zuerst).
-// v2 (Emre 16.12.2026, Discord-Frage NoN4me1234): Kuroo-MAINTAIN hinter Yaku erklärt, je Spieler beste Memory Tier 1 + Tier 5,
+// v2 (Emder 16.12.2026, Discord-Frage NoN4me1234): Kuroo-MAINTAIN hinter Yaku erklärt, je Spieler beste Memory Tier 1 + Tier 5,
 // Resonanz-Fokus, Potentials nach Wichtigkeit, Bond-Stufen, Libero-Wahl, Budget, Konter, Upgrade-Reihenfolge (Pflichtteile aller
 // Team-Videos, siehe tools/video/README.md). Zahlen: tools/peak/teamvid (Abwehr gegen die 8 stärksten JP-Angriffe, out/oA|oB|oC.json).
 // Aufruf: node tools/video/gen/peak-nekoma.cjs > tools/video/videos/peak-team-nekoma-2026-12-16.json
@@ -131,7 +131,7 @@ scenes.push({ say: "How it all fits together. Yaku makes the receive perfect. Th
   { kind: "chip", x: 1010, y: 540, head: "Bond · Term-End", text: "Kenma + Lev: Awareness and Reflex +20 %", color: "b", w: 820, cue: "Term-End bond" },
   { kind: "chip", x: 1010, y: 690, head: "Bond · Winter Sports", text: "Korai + Hirugami: more stats when the specialty counters", color: "g", w: 820, cue: "Winter Sports bond" }] });
 
-// 13b–13h) Pflichtteile Team-Video (Emre 16.12.2026), Zahlen tools/peak/teamvid/out (Abwehr, Basis 29,2 %, 1.200 Matches je Test)
+// 13b–13h) Pflichtteile Team-Video (Emder 16.12.2026), Zahlen tools/peak/teamvid/out (Abwehr, Basis 29,2 %, 1.200 Matches je Test)
 const C = (x, y, head, text, color, cue, w) => ({ kind: "chip", x, y, w: w || 840, head, text, color, cue });
 scenes.push({ say: "Which resonance matters most? We dropped one player at a time to resonance one, two or four and kept everyone else full. Korai is the big one: at resonance one or two the team loses about sixteen points, and only resonance four brings it back. Next come Yaku, Yamamoto and Lev, about eight points each at resonance one. Kuroo, Kenma and Hirugami cost about six. The good news: resonance four is enough for everyone. From four to six the sim shows no real gain.", els: [
   { kind: "tag", x: 120, y: 110, text: "Resonance: who first?" },

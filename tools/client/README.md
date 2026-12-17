@@ -50,7 +50,7 @@ Nach Club Contest (pvp_type 9, kind `cc`), Peak Challenge/Arena (2, `peak`) oder
 - Kopfzeilen `Content-Type: application/gzip`, `X-HFH-Kind` (cc|peak|tc), `X-HFH-Match` (64 hex, gegen doppelte Uploads), `X-HFH-Version`.
 - Grenzen: 3 MB gzip / 40 MB entpackt je Match, 40 am Tag je Anschluss, 2 GB gesamt. `SIMDATA_OFF=1` schaltet ab.
 - `GET ?stats=1` öffentlich (Anzahl), Liste `GET [?since=ID&kind=&limit=]`, Datei `GET ?id=N`, `POST {op:"delete",id}` nur Emder.
-- Inhalt nach Anonymisierung (Emre 16.12.: im Text nennen, Hinweis nicht neu zeigen): je Karte ID, Level, Sterne, Training, Skills, Resonanz, fertige Werte, alle angelegten Potentials (Stufe, Haupt-/Nebenwerte), Memory (Stufe/Ausbau), Coach, Support, Bonds, Taktiken, Kampfkraft; Peak beide Seiten, CC Gegner = Boss.
+- Inhalt nach Anonymisierung (Emder 16.12.: im Text nennen, Hinweis nicht neu zeigen): je Karte ID, Level, Sterne, Training, Skills, Resonanz, fertige Werte, alle angelegten Potentials (Stufe, Haupt-/Nebenwerte), Memory (Stufe/Ausbau), Coach, Support, Bonds, Taktiken, Kampfkraft; Peak beide Seiten, CC Gegner = Boss.
 - Spielserver (17.12.2026): Kopfzeilen `X-HFH-Server` (Kürzel `gl|na|jp|tw|sea|kr|cn`) und `X-HFH-LS` (Rohwert `<operator>:<ls_id>` aus dem
   Login-Paket 0x0101, z. B. `garena:3019`). Der Hub entscheidet das Kürzel selbst aus dem Rohwert (Tabelle `client_seen_srv`), Spalten `srv`, `ls`.
   `?stats=1` zählt zusätzlich je Server (`srv`), die Liste filtert mit `?srv=gl` (`?srv=?` = ohne Server).
@@ -58,7 +58,7 @@ Nach Club Contest (pvp_type 9, kind `cc`), Peak Challenge/Arena (2, `peak`) oder
 
 ## Teams anderer Spieler je Server (17.12.2026)
 
-Emre: „aus den Mitschnitten andere Leute auch sehen, z. B. beim Match Guess welche Charaktere da sind, und das je Server trennen“
+Emder: „aus den Mitschnitten andere Leute auch sehen, z. B. beim Match Guess welche Charaktere da sind, und das je Server trennen“
 (NA-Spieler haben im selben Match Guess andere Teams). Gehört zum Schalter „Help improve the simulator“.
 
 Der Client (`hfh_client_seen.py`, `hfh_client_server.py`) schickt an `POST /api/client/seen` (`functions/api/client/seen.js`):

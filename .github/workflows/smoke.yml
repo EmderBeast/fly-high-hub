@@ -14,6 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Name check (only "Emder" in public texts)
+        run: node tools/smoke/name-check.cjs .
       - name: Install Playwright
         run: |
           npm install --no-save --no-package-lock playwright@1

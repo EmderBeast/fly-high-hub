@@ -1,4 +1,4 @@
-// Erklärvideo für EINEN Hub-Tab (Emre 16.12.2026: "für jeden Link der Seite ein Video, das genau diesen Tab erklärt").
+// Erklärvideo für EINEN Hub-Tab (Emder 16.12.2026: "für jeden Link der Seite ein Video, das genau diesen Tab erklärt").
 // node tools/video/tab/tab.cjs <app/seite> [YYYY-MM-DD] > tools/video/videos/tab-<app>-<seite>-<datum>.json
 // Texte + Kamerafahrten von Hand in tools/video/tab/text.json, Bilder = echte Screenshots (tools/video/tab/shots.cjs,
 // wiki/img/vidx/tab-<app>_<seite>[-2|-3].webp). Stil wie alle Hub-Videos (README), 40–70 s, Englisch, CC und Peak getrennt.

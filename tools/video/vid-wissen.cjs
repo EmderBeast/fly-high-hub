@@ -53,7 +53,7 @@ for (const v of list) {
 }
 const out = { made: new Date().toISOString().slice(0, 10), chunks };
 const js = JSON.stringify(out, null, 1);
-if (/\bEmre\b/.test(js)) { console.error("Abbruch: echter Name in den Daten."); process.exit(1); }
+if (/\bE[m]re\b/.test(js)) { console.error("Abbruch: echter Name in den Daten."); process.exit(1); }
 fs.writeFileSync(path.join(ROOT, "chat-api", "vidwissen.json"), js);
 // Web-Chat: in chat-api/daten.js tauschen
 const dfile = path.join(ROOT, "chat-api", "daten.js"), src = fs.readFileSync(dfile, "utf8");

@@ -3,8 +3,8 @@
    Simuliert die Züge (Monte Carlo, fester Seed): SP-Tickets zuerst, Pity läuft über alle SP-Banner weiter und fängt nach jedem SP-Treffer bei 0 an.
    Banner-Meilensteine aus lotterytimerewardconfig (Global, SP-Banner Typ 13): Zug 10 = 2 SP-Tickets, Zug 50 = 5 SP-Tickets,
    Zug 200 = Gratis-Kopie des Banner-Spielers (setzt die Pity nicht zurück), Kaffeemilch-Gutscheine bei 160/240/280/320/360.
-   17.12.2026 (Emre): ALLE kumulativen Banner-Belohnungen je Banner-Art (Tabelle lotterytimerewardconfig, Global 16.11., deckt sich mit
-   Emres Screenshot vom SP-Banner): SP (Typ 13) bis Zug 600, UR (Typ 9) bis Zug 400 mit zweiter Gratis-Kopie. Zieh-Tickets gehen sofort in
+   17.12.2026 (Emder): ALLE kumulativen Banner-Belohnungen je Banner-Art (Tabelle lotterytimerewardconfig, Global 16.11., deckt sich mit
+   Emders Screenshot vom SP-Banner): SP (Typ 13) bis Zug 600, UR (Typ 9) bis Zug 400 mit zweiter Gratis-Kopie. Zieh-Tickets gehen sofort in
    den Vorrat ihrer Banner-Art (SP-Tickets nur SP, UR-Tickets nur UR), Milch-Gutscheine werden gesammelt: 20 = 1 Milch = +1 Resonanz-Stufe
    (Kaffeemilch für SP-Spieler aus SP-Bannern, Bananenmilch für UR-Spieler aus UR-Bannern). Dazu Memory-Tickets, SSR-Auswahlpakete, Boost-Pakete.
    Diamanten am letzten Banner-Tag kommen aus dem Diamanten-Rechner (Stand + Einnahmen), davon gehen die Ausgaben des Laufs ab.

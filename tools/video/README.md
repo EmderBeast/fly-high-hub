@@ -16,12 +16,12 @@ Alle Hub-Videos sehen gleich aus und klingen gleich. Vorbild ist der Stil gängi
   - `img`: freies Spielbild (`src` relativ zu wiki/img, `size` Breite), z. B. Schulwappen `mg/s1`–`s8`, `mg/vs`.
   - `logo`: Hub-Logo.
   - Für jedes Element: `x`, `y` (1920×1080), `at` = Sekunde in der Szene, zu der es erscheint (passend zum gesprochenen Wort), oder `atF` = Anteil der Sprechzeit (0–1, z. B. Position des Worts im Text), optional `anim` (left/right/up/pop/stamp), `rot`.
-- **Gleichlauf Bild und Ton (Regel, Emre 13.12.2026):** Was gesagt wird, erscheint auch auf dem Bild, und zwar kurz BEVOR es gesagt wird (Standard 0,4 s, `lead` im Video-JSON). Nichts zeigen, was (noch) nicht gesprochen wird; Skills, Bonds, Memories, Karten, Zahlen und Teams kommen genau mit ihrem Satz.
+- **Gleichlauf Bild und Ton (Regel, Emder 13.12.2026):** Was gesagt wird, erscheint auch auf dem Bild, und zwar kurz BEVOR es gesagt wird (Standard 0,4 s, `lead` im Video-JSON). Nichts zeigen, was (noch) nicht gesprochen wird; Skills, Bonds, Memories, Karten, Zahlen und Teams kommen genau mit ihrem Satz.
   - Am besten `cue: "Wort oder Satzteil"` (muss genau so im `say` stehen) statt fester `at`-Sekunden. `atF` (Anteil am Text) geht auch: die Engine rechnet es über die echten Satz-Zeiten um. `at` nur für Titel, Logo und Elemente, die ab Szenenbeginn stehen.
   - So geht es: `tts.py` spricht jede Szene Satz für Satz (lange Teilsätze an Komma/Semikolon getrennt), nimmt je Teilsatz die längere Stimme und füllt die kürzere mit Stille auf. Beide Stimmen haben dadurch dieselben Startzeiten (`timing.json` → `cues` [{c Zeichen, t Start, d Dauer}]), ein Bild passt für beide Fassungen. `CHUNK_SPEED` (Standard 1,08) gleicht aus, dass Kokoro einzelne Sätze langsamer spricht; die Länge bleibt wie früher.
-- **Rang-Farben (Emre 13.12.2026):** Kartenrahmen (`card`) und Kreis hinter dem Kopf (`court`-Token) kommen immer aus der Seltenheit der Karte laut Spieltabelle (`hex_<Rang>`/`circle_<Rang>` aus wiki/img/ui: UR rot, SSR orange, SR lila, R blau, N grün, SP bunt), nie fest. `make.cjs` gibt `RAR` an die Engine und startet vorher `check-rar.cjs` (Karte bekannt, Bild da, Name passt zur Karte, Rang im Untertitel stimmt); bei Abweichung bricht der Render ab. Ohne Halbbild zeigt die Karte den Kopf.
-- **Wiki ohne CC (Emre 13.12.2026):** Videos im Wiki (Spielerseiten, Events, Allgemeines) erklären nur die Karte bzw. das Thema, keine CC-Teams oder CC-Rechnungen. Club Contest und Peak haben eigene Videos (`mode: "cc"`/`"peak"` in `EVVID`, Seiten CC-Videos und Peak-Videos).
-- **Team-Videos: Pflichtteile (Emre 16.12.2026):** Jedes Team-Video (CC und Peak, getrennt) zeigt mit Sim-Zahlen (Δ Punkte, Spielanzahl):
+- **Rang-Farben (Emder 13.12.2026):** Kartenrahmen (`card`) und Kreis hinter dem Kopf (`court`-Token) kommen immer aus der Seltenheit der Karte laut Spieltabelle (`hex_<Rang>`/`circle_<Rang>` aus wiki/img/ui: UR rot, SSR orange, SR lila, R blau, N grün, SP bunt), nie fest. `make.cjs` gibt `RAR` an die Engine und startet vorher `check-rar.cjs` (Karte bekannt, Bild da, Name passt zur Karte, Rang im Untertitel stimmt); bei Abweichung bricht der Render ab. Ohne Halbbild zeigt die Karte den Kopf.
+- **Wiki ohne CC (Emder 13.12.2026):** Videos im Wiki (Spielerseiten, Events, Allgemeines) erklären nur die Karte bzw. das Thema, keine CC-Teams oder CC-Rechnungen. Club Contest und Peak haben eigene Videos (`mode: "cc"`/`"peak"` in `EVVID`, Seiten CC-Videos und Peak-Videos).
+- **Team-Videos: Pflichtteile (Emder 16.12.2026):** Jedes Team-Video (CC und Peak, getrennt) zeigt mit Sim-Zahlen (Δ Punkte, Spielanzahl):
   1. je Spieler die beste Memory bei **Tier 1 und Tier 5** (und sagt, wenn es nur Rauschen ist),
   2. **Resonanz-Fokus** (wen zuerst hochziehen, ab welcher Stufe es reicht),
   3. **Potentials nach Wichtigkeit** (wo Max-Potential zählt, wo „gut genug“ reicht),
@@ -32,7 +32,7 @@ Alle Hub-Videos sehen gleich aus und klingen gleich. Vorbild ist der Stil gängi
 - **Ablauf:** 1. Szene Titel (`big` + `tag` mit Zeitraum + Karten), Mittelteil, letzte Szene Outro (`big` „… on Fly High Hub“, `tag` weiß mit Adresse, `chip` rot „Note“, `logo`). Satz am Ende: „See you on the court!“.
 - **Stimme:** Englisch, Männerstimme Kokoro `bm_george` (britisch, Tempo 1,12), Frauenstimme `af_heart` (Tempo 1,05). Beide Fassungen werden immer gebaut; auf der Seite schaltet man um (Standard weiblich, localStorage `hfh:vidVoice`).
 
-## Look v3 (Valkren-Stil, Emre 16.12.2026)
+## Look v3 (Valkren-Stil, Emder 16.12.2026)
 `"style": "v3"` im Video-JSON schaltet den neuen Look ein; ohne das Feld bleibt alles wie bisher (alte Videos rendern gleich).
 - Graues, wolkiges Papier mit Punktraster-Flecken, Titel in Archivo Black (`fonts/archivo.ttf`), Infotexte in Space Mono Bold (`fonts/spacemono.ttf`, beide OFL), Großbuchstaben.
 - `card` zeigt die Chibi-Ganzkörperfigur aus dem Spiel (`wiki/img/q/<id>.webp`, Feld `Qpicture` in playerlist) mit weißem Aufkleberrand. Ohne Chibi (JP-only-Karten) bleibt der Rang-Rahmen.
