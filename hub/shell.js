@@ -91,7 +91,7 @@
   const EXT = { "client/download": "/client/download/" };
   const GROUPS = { sim: ["Teams bauen & simulieren", "Build & simulate teams"], tier: ["Tier Lists", "Tier lists"], acc: ["Konto & Werkzeuge", "Account & tools"], ex: ["Exercising", "Exercising"], bg: ["Hintergrund & Regeln", "Background & rules"] };
   // Erklärvideo je Tab (16.12.2026), gefüllt aus discord/tabs.json
-  const TABVID = {}, TVX = { de: ["So funktioniert's", "Kurzes Video: so funktioniert diese Seite", "Stimme", "weiblich", "männlich", "Schließen"], en: ["How it works", "Short video: how this page works", "Voice", "female", "male", "Close"] };
+  const TABVID = {}, TVX = { de: ["So funktioniert's", "Kurzes Video: so funktioniert diese Seite", "Schließen"], en: ["How it works", "Short video: how this page works", "Close"] };
   const ROUTE = {}; R.forEach(r => { ROUTE[r[0]] = { id: r[0], area: r[1], grp: r[2], de: r[3], en: r[4], dde: r[5], den: r[6], top: !!r[7] }; });
   // Kurzadressen: "#players" → wiki/players, "#cc-simulator" → cc/lineup usw.
   const ALIAS = { home: "wiki/home", start: "wiki/home", "cc-simulator": "cc/lineup", "cc-sim": "cc/lineup", simulator: "cc/lineup", "peak-meta": "peak/meta", peak: "peak/meta", "peak-simulator": "peak/lineup", "team-builder": "wiki/team-builder", "tier-list": "wiki/tier-list", calculators: "#tools", rechner: "#tools", karten: "#cards", profis: "#pro", videos: "wiki/videos", "cc-videos": "wiki/cc-videos", "peak-videos": "wiki/peak-videos" };
@@ -712,17 +712,15 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, bad);
     else { try { const t = document.createElement("textarea"); t.value = u; document.body.appendChild(t); t.select(); const r = document.execCommand("copy"); t.remove(); r ? ok() : bad(); } catch (e) { bad(); } }
   }
-  // ---------- Erklärvideo je Tab (16.12.2026): discord/tabs.json (tools/video/tab/tabs-json.cjs), Video im Overlay, Stimme wie Videoseiten (hfh:vidVoice) ----------
+  // ---------- Erklärvideo je Tab (16.12.2026): discord/tabs.json (tools/video/tab/tabs-json.cjs), Video im Overlay, nur Frauenstimme (17.12.2026) ----------
   fetch("/discord/tabs.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.tabs) return; for (const k in j.tabs) if (j.tabs[k].vid) TABVID[k] = j.tabs[k].vid; crumbs.__h = null; renderCrumbs(); }).catch(() => {});
   function tabVideo() {
     const r = currentRoute(), id = r && (TABVID[curId()] || TABVID[r.id]); if (!id) return;
-    let voice = store("hfh:vidVoice") === "m" ? "m" : "f", el = document.getElementById("tvbox"); const t = TVX[L()];
+    let el = document.getElementById("tvbox"); const t = TVX[L()];
     if (!el) { el = document.createElement("div"); el.id = "tvbox"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); document.body.appendChild(el);
-      el.addEventListener("click", e => { if (e.target === el || e.target.closest(".x")) { el.classList.remove("on"); const v = el.querySelector("video"); v && v.pause(); }
-        const b = e.target.closest("[data-voice]"); if (b) { voice = b.dataset.voice; store("hfh:vidVoice", voice); const v = el.querySelector("video"), at = v.currentTime; v.src = src(); v.currentTime = at; v.play().catch(() => {}); el.querySelectorAll("[data-voice]").forEach(x => x.setAttribute("aria-pressed", x.dataset.voice === voice)); } });
+      el.addEventListener("click", e => { if (e.target === el || e.target.closest(".x")) { el.classList.remove("on"); const v = el.querySelector("video"); v && v.pause(); } });
       addEventListener("keydown", e => { if (e.key === "Escape" && el.classList.contains("on")) { el.classList.remove("on"); const v = el.querySelector("video"); v && v.pause(); } }); }
-    const src = () => "/wiki/vid/" + id + (voice === "f" ? "-f" : "") + ".mp4";
-    el.innerHTML = `<div class="in"><div class="hd"><b>▶ ${esc(nm(r))}</b><span>${esc(t[2])}:</span><button type="button" data-voice="f" aria-pressed="${voice === "f"}">${esc(t[3])}</button><button type="button" data-voice="m" aria-pressed="${voice === "m"}">${esc(t[4])}</button><button type="button" class="x" aria-label="${esc(t[5])}">×</button></div><video controls autoplay playsinline preload="metadata" poster="/wiki/vid/${id}.jpg" src="${src()}"></video></div>`;
+    el.innerHTML = `<div class="in"><div class="hd"><b>▶ ${esc(nm(r))}</b><button type="button" class="x" aria-label="${esc(t[2])}">×</button></div><video controls autoplay playsinline preload="metadata" poster="/wiki/vid/${id}.jpg" src="/wiki/vid/${id}-f.mp4"></video></div>`;
     el.classList.add("on");
   }
   crumbs.addEventListener("click", e => { const tw = e.target.closest("[data-tw]"); if (tw) { store(MODE_KEY, /^peak\/|peak-videos$/.test(tw.dataset.tw) ? "peak" : "cc"); side.__h = bar.__h = areaEl.__h = null; location.hash = "#" + tw.dataset.tw; return; }

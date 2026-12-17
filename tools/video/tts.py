@@ -1,5 +1,5 @@
 # Stimmen für ein Video: python3 tts.py <video.json> <out-dir> [MODEL_DIR]
-# Je Szene eine Männer- (_m) und eine Frauenstimme (_f), dazu timing.json (Szenenlänge = längere Stimme).
+# Je Szene die Frauenstimme (_f), dazu timing.json. Männerstimme entfernt (Emder 17.12.2026); "voices" im Video-JSON kann weitere Stimmen setzen.
 # ElevenLabs: Stimme als "el:<voice_id>" (z. B. "el:JBFqnCBsd6RMkjVDRZzb" = George), Modell aus ELEVEN_MODEL (Standard eleven_flash_v2_5).
 # Schlüssel: Network secret für api.elevenlabs.io (Header xi-api-key) oder Umgebungsvariable ELEVEN_KEY. Free-Plan: Namensnennung nötig (V["credit"]).
 import json, sys, os, urllib.request, numpy as np, soundfile as sf
@@ -14,7 +14,7 @@ def eleven(text, vid, speed):
 md = sys.argv[3] if len(sys.argv) > 3 else os.environ.get("KOKORO_DIR", ".")
 k = Kokoro(os.path.join(md, "kokoro-v1.0.onnx"), os.path.join(md, "voices-v1.0.bin"))
 V = json.load(open(sys.argv[1], encoding="utf-8")); out = sys.argv[2]
-VOICES = V.get("voices", {"m": ["bm_george", "en-gb", 1.12], "f": ["af_heart", "en-us", 1.05]})
+VOICES = V.get("voices", {"f": ["af_heart", "en-us", 1.05]})
 import re
 # Gleichlauf Bild/Ton: jede Szene wird Satz- bzw. Teilsatzweise gesprochen. Je Teilsatz zählt die längere Stimme,
 # die kürzere bekommt Stille dazu -> beide Stimmen haben dieselben Startzeiten, ein Bild passt für beide.

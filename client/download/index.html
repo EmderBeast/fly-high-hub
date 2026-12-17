@@ -67,21 +67,13 @@
   <h2>Video: the client in 4 minutes</h2>
   <div class="vid" id="vid" data-id="client-1.0-2026-12-15-hq">
     <video id="vidEl" controls preload="none" playsinline poster="/wiki/vid/client-1.0-2026-12-15-hq.jpg" ></video>
-    <div class="bar">Voice: <button data-v="f">Female</button><button data-v="m">Male</button> · <a href="/#video/client-1.0-2026-12-15-hq">open in the Hub</a> · <a href="/v/client-1.0-2026-12-15-hq">share link</a></div>
+    <div class="bar"><a href="/#video/client-1.0-2026-12-15-hq">open in the Hub</a> · <a href="/v/client-1.0-2026-12-15-hq">share link</a></div>
   </div>
   <script src="/wiki/lib/hls.light.min.js"></script>
   <script>
   (function () {
-    var box = document.getElementById("vid"), v = document.getElementById("vidEl"), id = box.dataset.id, voice = "f";
-    try { voice = localStorage.getItem("hfh:vidVoice") === "m" ? "m" : "f"; } catch (e) {}
-    function set(x) { voice = x; try { localStorage.setItem("hfh:vidVoice", x); } catch (e) {}
-      var t = v.currentTime, play = !v.paused, src = "/wiki/vid/" + id + "/" + x + ".m3u8";   // HLS (Datei > 25 MiB), Safari spielt es selbst
-      if (v._hls) { v._hls.destroy(); v._hls = null; }
-      if (window.Hls && Hls.isSupported()) { v._hls = new Hls(); v._hls.loadSource(src); v._hls.attachMedia(v); } else v.src = src;
-      if (t) v.addEventListener("loadedmetadata", function f() { v.removeEventListener("loadedmetadata", f); v.currentTime = t; }); if (play) v.play();
-      box.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === x); }); }
-    box.querySelectorAll("button").forEach(function (b) { b.onclick = function () { set(b.dataset.v); }; });
-    set(voice);
+    var box = document.getElementById("vid"), v = document.getElementById("vidEl"), src = "/wiki/vid/" + box.dataset.id + "/f.m3u8";   // HLS (Datei > 25 MiB), Safari spielt es selbst; nur Frauenstimme (17.12.2026)
+    if (window.Hls && Hls.isSupported()) { v._hls = new Hls(); v._hls.loadSource(src); v._hls.attachMedia(v); } else v.src = src;
   })();
   </script>
 

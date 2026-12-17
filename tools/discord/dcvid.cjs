@@ -76,13 +76,13 @@ const ids = new Set();
 for (const f of fs.readdirSync(VID)) {
   if (/^tab-/.test(f)) continue;   // Tab-Erklärvideos (16.12.2026): Discord-Vorschau über /p/<tab> direkt mit <id>-f.mp4 (< 24 MiB), keine Extra-Kopien
   const st = fs.statSync(path.join(VID, f));
-  if (st.isDirectory() && f !== "dc" && fs.existsSync(path.join(VID, f, "m.m3u8"))) ids.add(f);
+  if (st.isDirectory() && f !== "dc" && fs.existsSync(path.join(VID, f, "f.m3u8"))) ids.add(f);
   else if (/\.mp4$/.test(f)) ids.add(f.replace(/-f\.mp4$|\.mp4$/, ""));
 }
 
-// Quelle: weibliche Stimme bevorzugt, sonst männliche; mp4 oder HLS-Ordner
+// Quelle: Frauenstimme (einzige Stimme seit 17.12.2026); mp4 oder HLS-Ordner
 function source(id) {
-  for (const v of ["f", "m"]) {
+  for (const v of ["f"]) {
     const mp4 = path.join(VID, v === "f" ? `${id}-f.mp4` : `${id}.mp4`);
     if (fs.existsSync(mp4)) return { voice: v, mp4, sig: `${v}:${fs.statSync(mp4).size}` };
     const m3u = path.join(VID, id, `${v}.m3u8`);
