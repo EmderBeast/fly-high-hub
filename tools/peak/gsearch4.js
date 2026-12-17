@@ -153,7 +153,30 @@ if (!isMainThread) {
           out.push({key: `bench ${b ? nm(b.id) : '(free)'} -> ${nm(id)}`, team: q}); } if (!b) break; }
       for (const b of pure) { const q = clone(t); q.bench = q.bench.filter(p => p.id !== b.id); out.push({key: `bench without ${nm(b.id)}`, team: q}); }
       return out; },
-    place(t) { const out = []; for (let a = 1; a <= 6; a++) for (let b = a + 1; b <= 6; b++) { const q = clone(t); const x = q.slots[a]; q.slots[a] = q.slots[b]; q.slots[b] = x; out.push({key: `places ${a} <-> ${b}`, team: q}); }
+    // 17.12.2026 (team video Inarizaki): potentials are searched too (GRP 'pot'). Per court player and libero: another 4-piece set,
+    // another 2-piece set, another main stat on I / II / IV / VI, the 30 rolls on another sub stat, one 6-roll sub stat swapped.
+    pot(t) { const out = [], ins = subIn(t), SETS = HFH.POT_SETS, MAIN = {I: ['Power', 'Quick', 'Set', 'Block', 'Receive'], II: ['Power', 'Quick', 'Set', 'Serve', 'Awareness', 'Strength'], IV: ['Block', 'Receive', 'Save', 'Reflex', 'Spirit'], VI: ['Power', 'Quick', 'Set', 'Block', 'Receive', 'Serve', 'Save', 'AtkTech', 'DefTech']};
+      const SUBS = ['Strength', 'Spirit', 'AtkTech', 'DefTech', 'Awareness', 'Reflex', ...['Power', 'Quick', 'Set', 'Block', 'Receive', 'Serve'].flatMap(x => [x + 'Pct', x + 'Flat'])];
+      const ps = [...Object.values(t.slots), ...t.bench.filter(p => ins.has(p.id)), ...(t.libero ? [t.libero] : [])].filter(p => p.pot && p.pot.set4);
+      const put = (id, f, key) => { const q = clone(t); for (const x of [...Object.values(q.slots), ...q.bench, q.libero]) if (x && x.id === id) f(x.pot); out.push({key: `pot ${nm(id)}: ${key}`, team: q}); };
+      for (const p of ps) { const c = p.pot, rolls = c.rolls || {}, big = Object.keys(rolls).sort((a, b) => rolls[b] - rolls[a])[0];
+        for (const s of SETS) if (s !== c.set4) put(p.id, x => { if (s === x.set2) x.set2 = x.set4; x.set4 = s; }, `4-piece ${s}`);
+        for (const s of SETS) if (s !== c.set2 && s !== c.set4) put(p.id, x => { x.set2 = s; }, `2-piece ${s}`);
+        for (const sl in MAIN) for (const o of MAIN[sl]) if (c[sl] !== o) put(p.id, x => { x[sl] = o; }, `main ${sl} ${o}`);
+        if (big) { for (const k of SUBS.slice(0, 6)) if (k !== big) put(p.id, x => { const r = Object.assign({}, x.rolls), v = r[big]; if (r[k]) { r[big] = r[k]; r[k] = v; } else { delete r[big]; r[k] = v; } x.rolls = r; }, `30 rolls on ${k}`);
+          for (const k0 of Object.keys(rolls)) if (k0 !== big) for (const k of SUBS) if (!rolls[k]) put(p.id, x => { const r = Object.assign({}, x.rolls); r[k] = r[k0]; delete r[k0]; x.rolls = r; }, `sub ${k0} -> ${k}`); } }
+      return out; },
+    // 17.12.2026: the coach's five Positional Advantages (GRP 'coachpa'): every slot with every Mythic PA for every position
+    coachpa(t) { const out = [], pas = (t.coach && t.coach.pas) || []; if (pas.length < 5) return out;
+      const R = HFH.COACH_PA.filter(d => d.t === 'r');
+      for (let i = 0; i < pas.length; i++) for (const d of R) for (const pos of HFH.PA_POS) { if (pas.some((x, j) => j !== i && x.t === d.id && x.pos === pos) || (pas[i].t === d.id && pas[i].pos === pos)) continue;
+        const q = clone(t); q.coach.pas[i] = {pos, t: d.id, v: d.max.slice()}; out.push({key: `coach PA ${i + 1}: ${pos} ${d.id}`, team: q}); }
+      return out; },
+    place(t) { const out = [];
+      // PLACEALL=1: every order of the six starters (720), for a team whose players are fixed
+      if (process.env.PLACEALL) { const ids = [1, 2, 3, 4, 5, 6], perm = (a, n = a.length) => n <= 1 ? [a.slice()] : Array.from({length: n}, (_, i) => { const r = perm(a, n - 1); if (n % 2) [a[0], a[n - 1]] = [a[n - 1], a[0]]; else [a[i], a[n - 1]] = [a[n - 1], a[i]]; return r; }).flat();
+        for (const o of perm(ids)) { if (o.every((x, i) => x === i + 1)) continue; const q = clone(t); o.forEach((from, i) => { q.slots[i + 1] = clone(t.slots[from]); }); out.push({key: `order ${o.join('')}`, team: q}); } return out; }
+      for (let a = 1; a <= 6; a++) for (let b = a + 1; b <= 6; b++) { const q = clone(t); const x = q.slots[a]; q.slots[a] = q.slots[b]; q.slots[b] = x; out.push({key: `places ${a} <-> ${b}`, team: q}); }
       // rotate the whole lineup
       for (let r = 1; r <= 5; r++) { const q = clone(t); for (let s = 1; s <= 6; s++) q.slots[s] = clone(t.slots[(s - 1 + r) % 6 + 1]); out.push({key: `rotate by ${r}`, team: q}); }
       return out; },

@@ -37,6 +37,11 @@ So sucht sie:
   - `tier3peak.js 5206 jp a` (Hanamaki Blazing Beach): alt 39 Min und rund 128 Tsd. Matches, übernimmt einen Bond-Tausch („+3,8 Punkte“) und endet 2,7 ± 0,7 Punkte **unter** dem Startteam; neu 13 Min und 65 Tsd. Matches, lehnt denselben Tausch ab und behält das Startteam.
   - Start = Meta-Angriff Nr. 24 (43 %), `SWEEPS=2`, alt und neu nebeneinander mit je 2 Workern: beide 32 Min; alt findet nichts, neu einen bestätigten Tausch (Miya → Tsukishima Halloween) und ist 1,9 ± 0,5 Punkte besser. Der zweite Durchgang der neuen Suche kostet nichts mehr, weil alles im Cache liegt.
 
+Weitere Gruppen für `GRP` (17.12.2026, nicht im Standard, weil groß):
+- `pot`: je Spieler jedes andere 4er- und 2er-Set, jeder Hauptwert auf I/II/IV/VI, die 30 Würfe auf einen anderen Wert, jeder 6er-Nebenwert getauscht (rund 95 Kandidaten je Spieler).
+- `coachpa`: jeder der 5 Positional Advantages des Coaches mit jedem Mythic-Vorteil für jede Position (rund 225 Kandidaten).
+- `PLACEALL=1` lässt `place` alle 720 Reihenfolgen der 6 Feldspieler prüfen statt nur Paartausch und Drehen.
+
 Beste Reihenfolge für eine neue Meta (Double Oracle):
 1. Angriff gegen `top:8` Verteidigungen suchen, für jeden Pool.
 2. Verteidigung gegen `top:8` Angriffe suchen, die neuen Angriffe eingeschlossen.

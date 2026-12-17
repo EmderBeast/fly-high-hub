@@ -1,5 +1,5 @@
 {
- "made": "2026-12-16",
+ "made": "2026-12-17",
  "limit": 9961472,
  "videos": {
   "beginner-2026-12-13": {
@@ -3157,6 +3157,190 @@
     {
      "s": 318,
      "t": "Peak simulator on Fly High Hub"
+    }
+   ]
+  },
+  "peak-team-inarizaki-2026-12-17": {
+   "t": "Peak team check Inarizaki + Itachiyama (SP Sakusa, SP Komori) – lineup, rotation, memories tier 1/5, resonance, potentials, budget, counters, upgrade order",
+   "voice": "f",
+   "sig": "st2:f:hls:130:92302172",
+   "d": 1081,
+   "parts": [
+    {
+     "u": "wiki/vid/dc/peak-team-inarizaki-2026-12-17/1.mp4",
+     "b": 8456890,
+     "s": 0,
+     "e": 109
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-inarizaki-2026-12-17/2.mp4",
+     "b": 8610050,
+     "s": 109,
+     "e": 227
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-inarizaki-2026-12-17/3.mp4",
+     "b": 8427917,
+     "s": 227,
+     "e": 336
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-inarizaki-2026-12-17/4.mp4",
+     "b": 8511835,
+     "s": 336,
+     "e": 436
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-inarizaki-2026-12-17/5.mp4",
+     "b": 8389771,
+     "s": 436,
+     "e": 529
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-inarizaki-2026-12-17/6.mp4",
+     "b": 8669683,
+     "s": 529,
+     "e": 629
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-inarizaki-2026-12-17/7.mp4",
+     "b": 8489475,
+     "s": 629,
+     "e": 747
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-inarizaki-2026-12-17/8.mp4",
+     "b": 8188483,
+     "s": 747,
+     "e": 864
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-inarizaki-2026-12-17/9.mp4",
+     "b": 8291788,
+     "s": 864,
+     "e": 990
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-inarizaki-2026-12-17/10.mp4",
+     "b": 5930885,
+     "s": 990,
+     "e": 1081
+    }
+   ],
+   "full": {
+    "u": "wiki/vid/dc/peak-team-inarizaki-2026-12-17/full.mp4",
+    "b": 24863732,
+    "w": 854,
+    "h": 480
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Peak team check Inarizaki + Itachiyama"
+    },
+    {
+     "s": 21,
+     "t": "Where the idea comes from · how we tested"
+    },
+    {
+     "s": 66,
+     "t": "The three ideas behind the team"
+    },
+    {
+     "s": 117,
+     "t": "The lineup · Peak simulator"
+    },
+    {
+     "s": 143,
+     "t": "Screenshot order vs. the order we found"
+    },
+    {
+     "s": 196,
+     "t": "The start · first rally"
+    },
+    {
+     "s": 238,
+     "t": "Rotation and the libero"
+    },
+    {
+     "s": 277,
+     "t": "Is a set to 5 long enough?"
+    },
+    {
+     "s": 327,
+     "t": "Sakusa · his build"
+    },
+    {
+     "s": 384,
+     "t": "Komori · his build"
+    },
+    {
+     "s": 427,
+     "t": "Kita · his build"
+    },
+    {
+     "s": 469,
+     "t": "Atsumu · his build"
+    },
+    {
+     "s": 518,
+     "t": "Osamu · his build"
+    },
+    {
+     "s": 550,
+     "t": "Tendo · his build"
+    },
+    {
+     "s": 580,
+     "t": "Suna · his build"
+    },
+    {
+     "s": 612,
+     "t": "Coach and positional advantages"
+    },
+    {
+     "s": 655,
+     "t": "The bench"
+    },
+    {
+     "s": 693,
+     "t": "Resonance: who first?"
+    },
+    {
+     "s": 742,
+     "t": "Potentials by importance"
+    },
+    {
+     "s": 776,
+     "t": "Bond levels"
+    },
+    {
+     "s": 818,
+     "t": "Libero: low and high investment"
+    },
+    {
+     "s": 859,
+     "t": "Budget: one card missing"
+    },
+    {
+     "s": 903,
+     "t": "Counters · lineup specialty"
+    },
+    {
+     "s": 943,
+     "t": "The same cards as an attack"
+    },
+    {
+     "s": 983,
+     "t": "Upgrade order"
+    },
+    {
+     "s": 1018,
+     "t": "Is it worth it?"
+    },
+    {
+     "s": 1056,
+     "t": "Inarizaki in Peak"
     }
    ]
   },

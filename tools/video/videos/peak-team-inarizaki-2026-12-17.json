@@ -1,0 +1,2757 @@
+{
+ "id": "peak-team-inarizaki-2026-12-17",
+ "title": "Peak team check: Inarizaki + Itachiyama, the Winter Break debuff team",
+ "style": "v3",
+ "poster": 6,
+ "scenes": [
+  {
+   "say": "Peak Challenge team check: the Winter Break debuff team. SP Sakusa and SP Komori from Itachiyama, together with Inarizaki: Atsumu, Osamu, Kita and Suna, plus Tendo. Sakusa, Komori and Suna are only in Japan so far. Kita from Fireworks Festival comes to Global on January 6. Atsumu, Osamu and Tendo are already on Global.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 150,
+     "lines": [
+      "Peak team check",
+      "Inarizaki",
+      "+ Itachiyama"
+     ],
+     "size": 88,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 500,
+     "text": "The Winter Break debuff team",
+     "cue": "the Winter Break debuff team"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "w": 760,
+     "head": "Japan only so far",
+     "text": "Sakusa WB · Komori WB · Suna FF",
+     "color": "r",
+     "cue": "Sakusa, Komori and Suna are only",
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 735,
+     "w": 760,
+     "head": "Global from January 6",
+     "text": "Kita Fireworks Festival",
+     "color": "",
+     "cue": "Kita from Fireworks Festival comes",
+     "anim": "up"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 860,
+     "w": 760,
+     "head": "Already on Global",
+     "text": "Atsumu WB · Osamu WB · Tendo WB",
+     "color": "g",
+     "cue": "Atsumu, Osamu and Tendo are already",
+     "anim": "up"
+    },
+    {
+     "kind": "card",
+     "x": 1150,
+     "y": 190,
+     "id": 5604,
+     "name": "SAKUSA",
+     "sub": "SP · WINTER BREAK",
+     "rot": -3,
+     "cue": "SP Sakusa"
+    },
+    {
+     "kind": "card",
+     "x": 1480,
+     "y": 270,
+     "id": 5605,
+     "name": "KOMORI",
+     "sub": "SP · WINTER BREAK",
+     "rot": 4,
+     "cue": "SP Komori"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "The idea comes from a video by the YouTuber Python. He planned this team, but he could not test it, because his cards are spread over different accounts. So we tested it. We rebuilt the lineup from the builder in our Peak simulator, as a defense team against the eight strongest attack teams in Japan. Everyone is level eighty, resonance six, with full potentials. Every number in this video is a win rate from twelve hundred matches per test, more than a million matches in total. Differences below two points are noise. One note: Sakusa and Komori are brand new. Our simulator follows the Japanese game tables, including today's fix for how Komori removes debuffs, and a few details are still being checked against real matches.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Where the idea comes from · how we tested"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 220,
+     "w": 1000,
+     "head": "The idea",
+     "text": "A team plan by the YouTuber Python · planned, never tested",
+     "color": "p",
+     "cue": "The idea comes from"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 370,
+     "w": 1000,
+     "head": "Our test",
+     "text": "Peak simulator · defense vs the 8 strongest JP attack teams",
+     "color": "b",
+     "cue": "So we tested it"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 520,
+     "w": 1000,
+     "head": "Builds",
+     "text": "Level 80 · Resonance 6 · full potentials",
+     "color": "",
+     "cue": "Everyone is level eighty"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 650,
+     "w": 1000,
+     "head": "Numbers",
+     "text": "Win rate · 1,200 matches per test · over 1 million in total",
+     "color": "k",
+     "cue": "Every number in this video"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 800,
+     "w": 1000,
+     "head": "New cards",
+     "text": "Sim follows the JP game tables · fix of December 17 included · details still open",
+     "color": "r",
+     "cue": "One note"
+    },
+    {
+     "kind": "stamp",
+     "x": 1230,
+     "y": 420,
+     "text": "Under 2 points = noise",
+     "cue": "Differences below two points"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "The plan rests on three ideas, and all three are real. One: debuffs that go on and come off again. Sakusa's first skill puts Germaphobe on everyone whenever a touch is not perfect. Komori's third skill removes one debuff after each touch of a debuffed teammate. And every debuff Sakusa loses gives him one stack of Self-Discipline. Above ten stacks his spike counts as an ultimate and hits with three hundred percent extra power. Two: low awareness, high technique. Coach Kurosu and Kita's Tranquil push awareness down, and Atsumu rewards exactly that: players at thirty percent awareness or less get attack and defense technique. Three: guaranteed criticals. After a set from Komori, a spiker with a debuff always lands a critical. Atsumu's ultimate set does the same for a spiker above sixty percent attack technique.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The three ideas behind the team"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 220,
+     "w": 1060,
+     "head": "1 · Debuffs on and off",
+     "text": "Sakusa (Skill 1): Germaphobe on everyone after a touch that is not PERFECT",
+     "color": "r",
+     "cue": "One: debuffs"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 390,
+     "w": 1060,
+     "head": "Komori (Skill 3) · Sakusa (Skill 3)",
+     "text": "Komori removes debuffs · each one lost = 1 Self-Discipline · over 10: spike +300 % Power",
+     "color": "g",
+     "cue": "Komori's third skill removes"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 580,
+     "w": 1060,
+     "head": "2 · Low Awareness, high Technique",
+     "text": "Kurosu −30 % · Kita Tranquil −10 % per stack · Atsumu (Skill 1): ≤ 30 % Awareness → ATK/DEF Technique",
+     "color": "b",
+     "cue": "Two: low awareness",
+     "icon": "5602_1"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 790,
+     "w": 1060,
+     "head": "3 · Guaranteed criticals",
+     "text": "Komori (Skill 1): spiker with a debuff · Atsumu (Skill 3): spiker over 60 % ATK Technique",
+     "color": "p",
+     "cue": "Three: guaranteed criticals",
+     "icon": "5602_3"
+    },
+    {
+     "kind": "card",
+     "x": 1250,
+     "y": 200,
+     "id": 5602,
+     "name": "ATSUMU",
+     "sub": "SP · WINTER BREAK",
+     "rot": -3,
+     "cue": "Atsumu rewards"
+    },
+    {
+     "kind": "card",
+     "x": 1570,
+     "y": 260,
+     "id": 5304,
+     "name": "KITA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": 3,
+     "cue": "Kita's Tranquil"
+    }
+   ]
+  },
+  {
+   "say": "Here is the lineup our team search found, as the Peak simulator shows it. Atsumu sets. Sakusa and Kita are the wing spikers, Tendo and Suna the middles, Osamu is the opposite. Komori is the libero, and the coach is Kurosu. On the bench sit Kunimi from Sports Festival, Aone from Blazing Beach and Yamaguchi from Halloween. Nobody is subbed in: they are there for their bench effects. The lineup specialty is quick.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The lineup · Peak simulator"
+    },
+    {
+     "kind": "photo",
+     "x": 110,
+     "y": 210,
+     "w": 1090,
+     "h": 700,
+     "src": "vidx/peak-inarizaki-lineup.webp",
+     "label": "PEAK SIMULATOR · LINEUP",
+     "rot": -1,
+     "at": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 1270,
+     "y": 210,
+     "w": 560,
+     "head": "Setter",
+     "text": "Atsumu WB",
+     "color": "",
+     "cue": "Atsumu sets"
+    },
+    {
+     "kind": "chip",
+     "x": 1270,
+     "y": 330,
+     "w": 560,
+     "head": "Wings · Middles · Opposite",
+     "text": "Sakusa, Kita · Tendo, Suna · Osamu",
+     "color": "b",
+     "cue": "Sakusa and Kita are the wing spikers"
+    },
+    {
+     "kind": "chip",
+     "x": 1270,
+     "y": 490,
+     "w": 560,
+     "head": "Libero · Coach",
+     "text": "Komori WB · Kurosu",
+     "color": "p",
+     "cue": "Komori is the libero"
+    },
+    {
+     "kind": "chip",
+     "x": 1270,
+     "y": 620,
+     "w": 560,
+     "head": "Bench (never subbed in)",
+     "text": "Kunimi SpF · Aone BB · Yamaguchi Halloween",
+     "color": "g",
+     "cue": "On the bench"
+    },
+    {
+     "kind": "stamp",
+     "x": 1290,
+     "y": 850,
+     "text": "Specialty: Quick",
+     "cue": "The lineup specialty is quick"
+    }
+   ]
+  },
+  {
+   "say": "The seven cards are the ones from the builder screenshot, but the order is new. In the screenshot, Atsumu starts on two, Suna on three, Osamu on four, Kita on five and Tendo on six. As a defense, that lineup wins ten percent. Our search tried all seven hundred and twenty orders together with the builds. The best one keeps Sakusa on one, then Tendo, Atsumu, Kita, Osamu, and Suna on six. It wins twenty-two percent. The new order alone is worth one point, the build changes alone five, both together twelve. Why? In the old order Komori is on the court in only eighty percent of the rallies, and many balls go to Suna and to Kita, who can never land a critical. In the new order Komori plays practically every rally. Sakusa gets twenty-two touches per match instead of twelve, and ninety-six percent of them are critical instead of seventy-six.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Screenshot order vs. the order we found"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "SCREENSHOT",
+     "right": " ",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5604,
+       "name": "SAKUSA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5602,
+       "name": "ATSUMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5305,
+       "name": "SUNA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5603,
+       "name": "OSAMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5304,
+       "name": "KITA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      }
+     ],
+     "steps": [
+      {
+       "cue": "The best one keeps",
+       "tokens": [
+        {
+         "side": "L",
+         "pos": 1,
+         "id": 5604,
+         "name": "SAKUSA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 2,
+         "id": 5601,
+         "name": "TENDO",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 3,
+         "id": 5602,
+         "name": "ATSUMU",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 4,
+         "id": 5304,
+         "name": "KITA",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 5,
+         "id": 5603,
+         "name": "OSAMU",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 6,
+         "id": 5305,
+         "name": "SUNA",
+         "hl": true
+        }
+       ]
+      },
+      {
+       "cue": "In the new order Komori plays",
+       "tokens": [
+        {
+         "side": "L",
+         "pos": 1,
+         "id": 5604,
+         "name": "SAKUSA",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 2,
+         "id": 5601,
+         "name": "TENDO",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 3,
+         "id": 5602,
+         "name": "ATSUMU",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 4,
+         "id": 5304,
+         "name": "KITA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 5,
+         "id": 5603,
+         "name": "OSAMU",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 6,
+         "id": 5605,
+         "name": "KOMORI",
+         "hl": true
+        }
+       ]
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 220,
+     "w": 660,
+     "head": "Screenshot order",
+     "text": "10 % wins as a defense",
+     "color": "r",
+     "cue": "that lineup wins ten percent"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 350,
+     "w": 660,
+     "head": "Our order + builds",
+     "text": "22 % · order alone +1 · builds alone +5",
+     "color": "g",
+     "cue": "It wins twenty-two percent"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 520,
+     "w": 660,
+     "head": "Komori on the court",
+     "text": "80 % → 99 % of the rallies",
+     "color": "p",
+     "cue": "In the old order Komori"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 650,
+     "w": 660,
+     "head": "Sakusa per match",
+     "text": "12 → 22 touches · critical 76 % → 96 %",
+     "color": "b",
+     "cue": "Sakusa gets twenty-two touches"
+    },
+    {
+     "kind": "stamp",
+     "x": 1200,
+     "y": 850,
+     "text": "720 orders tested",
+     "cue": "all seven hundred and twenty orders"
+    }
+   ]
+  },
+  {
+   "say": "What happens at the start. A defense receives first. In the back row stand Sakusa on one, Osamu on five, and Komori, who comes in for Suna on six. In front: Tendo, Atsumu and Kita. The twins start in different rows, and for that the Winter Break bond gives both of them thirty percent strength. Kita enters with five stacks of Tranquil for everyone, Sakusa adds Germaphobe, and Komori starts removing debuffs, one stack at a time. When the first rally ends, Kita's resonance four clears every debuff on your side at once. Each debuff stack Sakusa loses is one stack of Self-Discipline. With Kita at resonance four he ends the first rally with thirteen stacks, without it with five.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The start · first rally",
+     "icon": "5304_1"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "DEFENSE",
+     "right": " ",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5604,
+       "name": "SAKUSA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5602,
+       "name": "ATSUMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5304,
+       "name": "KITA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5603,
+       "name": "OSAMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5305,
+       "name": "SUNA",
+       "hl": false
+      }
+     ],
+     "steps": [
+      {
+       "cue": "In the back row stand",
+       "tokens": [
+        {
+         "side": "L",
+         "pos": 1,
+         "id": 5604,
+         "name": "SAKUSA",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 2,
+         "id": 5601,
+         "name": "TENDO",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 3,
+         "id": 5602,
+         "name": "ATSUMU",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 4,
+         "id": 5304,
+         "name": "KITA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 5,
+         "id": 5603,
+         "name": "OSAMU",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 6,
+         "id": 5605,
+         "name": "KOMORI",
+         "hl": true
+        }
+       ]
+      },
+      {
+       "cue": "In front: Tendo",
+       "tokens": [
+        {
+         "side": "L",
+         "pos": 1,
+         "id": 5604,
+         "name": "SAKUSA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 2,
+         "id": 5601,
+         "name": "TENDO",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 3,
+         "id": 5602,
+         "name": "ATSUMU",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 4,
+         "id": 5304,
+         "name": "KITA",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 5,
+         "id": 5603,
+         "name": "OSAMU",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 6,
+         "id": 5605,
+         "name": "KOMORI",
+         "hl": false
+        }
+       ]
+      },
+      {
+       "cue": "The twins start",
+       "tokens": [
+        {
+         "side": "L",
+         "pos": 1,
+         "id": 5604,
+         "name": "SAKUSA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 2,
+         "id": 5601,
+         "name": "TENDO",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 3,
+         "id": 5602,
+         "name": "ATSUMU",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 4,
+         "id": 5304,
+         "name": "KITA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 5,
+         "id": 5603,
+         "name": "OSAMU",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 6,
+         "id": 5605,
+         "name": "KOMORI",
+         "hl": false
+        }
+       ]
+      },
+      {
+       "cue": "Kita enters",
+       "tokens": [
+        {
+         "side": "L",
+         "pos": 1,
+         "id": 5604,
+         "name": "SAKUSA",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 2,
+         "id": 5601,
+         "name": "TENDO",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 3,
+         "id": 5602,
+         "name": "ATSUMU",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 4,
+         "id": 5304,
+         "name": "KITA",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 5,
+         "id": 5603,
+         "name": "OSAMU",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 6,
+         "id": 5605,
+         "name": "KOMORI",
+         "hl": true
+        }
+       ]
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 220,
+     "w": 660,
+     "head": "Back row",
+     "text": "Sakusa 1 · Komori (for Suna) 6 · Osamu 5",
+     "color": "",
+     "cue": "In the back row stand"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 370,
+     "w": 660,
+     "head": "Bond · Winter Break",
+     "text": "Twins in different rows: Strength +30 % each",
+     "color": "b",
+     "cue": "The twins start"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 520,
+     "w": 660,
+     "head": "Kita (Skill 1) · Sakusa (Skill 1)",
+     "text": "5 stacks of Tranquil + Germaphobe on everyone",
+     "color": "r",
+     "cue": "Kita enters"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 670,
+     "w": 660,
+     "head": "Kita (Resonance 4)",
+     "text": "End of rally 1: all debuffs cleared",
+     "color": "g",
+     "cue": "Kita's resonance four clears"
+    },
+    {
+     "kind": "stamp",
+     "x": 1200,
+     "y": 850,
+     "text": "13 stacks after rally 1",
+     "cue": "thirteen stacks"
+    }
+   ]
+  },
+  {
+   "say": "Now the libero and the rotation. Komori may only stand on five or six, and he always comes in for a middle blocker. At the start that is Suna on six. Every time you win the serve back, everyone moves one spot. After the first rotation Komori slides to five and stays. After the second, Suna comes back in at the net on four, and Komori goes straight back in for Tendo on six. One more rotation and he is on five again. A Peak set only goes to five points, about seven rallies. So Komori is on the court in practically every rally, Tendo in three of four, and Suna in only one of four. Remember that for later.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Rotation and the libero"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "DEFENSE",
+     "right": " ",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5604,
+       "name": "SAKUSA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5602,
+       "name": "ATSUMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5304,
+       "name": "KITA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5603,
+       "name": "OSAMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5305,
+       "name": "SUNA",
+       "hl": false
+      }
+     ],
+     "steps": [
+      {
+       "cue": "At the start that is Suna",
+       "tokens": [
+        {
+         "side": "L",
+         "pos": 1,
+         "id": 5604,
+         "name": "SAKUSA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 2,
+         "id": 5601,
+         "name": "TENDO",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 3,
+         "id": 5602,
+         "name": "ATSUMU",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 4,
+         "id": 5304,
+         "name": "KITA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 5,
+         "id": 5603,
+         "name": "OSAMU",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 6,
+         "id": 5605,
+         "name": "KOMORI",
+         "hl": true
+        }
+       ]
+      },
+      {
+       "cue": "After the first rotation",
+       "tokens": [
+        {
+         "side": "L",
+         "pos": 1,
+         "id": 5601,
+         "name": "TENDO",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 2,
+         "id": 5602,
+         "name": "ATSUMU",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 3,
+         "id": 5304,
+         "name": "KITA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 4,
+         "id": 5603,
+         "name": "OSAMU",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 5,
+         "id": 5605,
+         "name": "KOMORI",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 6,
+         "id": 5604,
+         "name": "SAKUSA",
+         "hl": false
+        }
+       ]
+      },
+      {
+       "cue": "After the second",
+       "tokens": [
+        {
+         "side": "L",
+         "pos": 1,
+         "id": 5602,
+         "name": "ATSUMU",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 2,
+         "id": 5304,
+         "name": "KITA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 3,
+         "id": 5603,
+         "name": "OSAMU",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 4,
+         "id": 5305,
+         "name": "SUNA",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 5,
+         "id": 5604,
+         "name": "SAKUSA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 6,
+         "id": 5605,
+         "name": "KOMORI",
+         "hl": true
+        }
+       ]
+      },
+      {
+       "cue": "One more rotation",
+       "tokens": [
+        {
+         "side": "L",
+         "pos": 1,
+         "id": 5304,
+         "name": "KITA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 2,
+         "id": 5603,
+         "name": "OSAMU",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 3,
+         "id": 5305,
+         "name": "SUNA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 4,
+         "id": 5604,
+         "name": "SAKUSA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 5,
+         "id": 5605,
+         "name": "KOMORI",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 6,
+         "id": 5602,
+         "name": "ATSUMU",
+         "hl": false
+        }
+       ]
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 220,
+     "w": 660,
+     "head": "Libero rule",
+     "text": "Only on 5 or 6 · always for a middle",
+     "color": "p",
+     "cue": "Komori may only stand"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 370,
+     "w": 660,
+     "head": "Rotation 1",
+     "text": "Komori slides 6 → 5 and stays",
+     "color": "",
+     "cue": "After the first rotation"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 490,
+     "w": 660,
+     "head": "Rotation 2",
+     "text": "Suna back on 4 · Komori in for Tendo on 6",
+     "color": "b",
+     "cue": "After the second"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 640,
+     "w": 660,
+     "head": "On the court",
+     "text": "Komori 99 % · Tendo 75 % · Suna 26 % of rallies",
+     "color": "k",
+     "cue": "So Komori is on the court"
+    },
+    {
+     "kind": "stamp",
+     "x": 1200,
+     "y": 850,
+     "text": "A set = about 7 rallies",
+     "cue": "about seven rallies"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "Is a set to five long enough for a stacking team? Yes. After the first rally Sakusa holds thirteen stacks of Self-Discipline, after the second eighteen, after the third twenty-two, and by the end of the set thirty-eight on average. He passed ten and twenty stacks in every single match we tracked. Above ten, his spike counts as an ultimate with three hundred percent extra power. Above twenty, his third skill adds six thousand power attack. The guaranteed criticals work too: ninety-six percent of Sakusa's touches are critical, ninety-seven for Komori, ninety-nine for Suna, eighty-nine for Osamu. Kita never crits: his first skill forbids it. And the ball goes where it should: Sakusa takes twenty-two of the team's forty-eight touches per match. So the engine runs. The open question is how much it wins.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Is a set to 5 long enough?"
+    },
+    {
+     "kind": "card",
+     "x": 1420,
+     "y": 150,
+     "id": 5604,
+     "name": "SAKUSA",
+     "sub": "SP · WINTER BREAK",
+     "rot": 3,
+     "at": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "w": 1150,
+     "head": "Self-Discipline (Sakusa, Skill 3)",
+     "text": "Rally 1: 13 stacks · Rally 2: 18 · Rally 3: 22 · end of the set: 38",
+     "color": "g",
+     "cue": "After the first rally Sakusa holds"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 400,
+     "w": 1150,
+     "head": "Over 10 and over 20 stacks",
+     "text": "In 100 % of 320 tracked matches · over 10: spike +300 % · over 20: Power ATK +6,000",
+     "color": "",
+     "cue": "He passed ten and twenty"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 570,
+     "w": 1150,
+     "head": "Critical touches",
+     "text": "Sakusa 96 % · Komori 97 % · Suna 99 % · Osamu 89 % · Kita 0 %",
+     "color": "p",
+     "cue": "The guaranteed criticals work"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 740,
+     "w": 1150,
+     "head": "Touches per match",
+     "text": "Sakusa 22 of 48 · Komori 8 · Atsumu 7 · Osamu 4 · Tendo 3 · Suna 3 · Kita 1",
+     "color": "b",
+     "cue": "And the ball goes where it should"
+    },
+    {
+     "kind": "stamp",
+     "x": 1330,
+     "y": 880,
+     "text": "The engine runs",
+     "cue": "So the engine runs"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "Player by player, starting with Sakusa. He is the whole attack: almost every second touch of the team is his. He wears his own memory: more receive while he has a debuff, and three percent power attack every time he receives a debuff, up to fifteen times. In this team that is full after the first rally. Potentials: four pieces of Forceful Guard. That gives spirit, and after every critical receive his next action is twenty percent stronger. Add two pieces of Assist Receive, and power on slot six. Power Rise or Power Vibe as the four-piece set are just as good. Without potentials the team loses eight points. The memory test: without any memory the team loses eight and a half points, the biggest memory effect in this team. His own memory and Tanaka's from Sakura are equally good. Tier one instead of tier five costs almost two points. Kita's memory on Sakusa, an idea from the original video, is four points worse.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Sakusa · his build"
+    },
+    {
+     "kind": "card",
+     "x": 1400,
+     "y": 150,
+     "id": 5604,
+     "name": "SAKUSA",
+     "sub": "SP · WINTER BREAK",
+     "rot": 3,
+     "at": 0.2
+    },
+    {
+     "kind": "photo",
+     "x": 1340,
+     "y": 705,
+     "w": 440,
+     "h": 265,
+     "src": "mem/215604.webp",
+     "label": "MEMORY",
+     "rot": -2,
+     "cue": "his own memory"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "w": 1100,
+     "head": "Memory · his own (Winter Break)",
+     "text": "With a debuff: Receive +30 % · each debuff received: Power ATK +3 %, up to 15×",
+     "color": "p",
+     "cue": "his own memory"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 440,
+     "w": 1100,
+     "head": "Potentials · 4× Forceful Guard",
+     "text": "Spirit +15 % · after a critical receive: next action +20 %",
+     "color": "g",
+     "cue": "four pieces of Forceful Guard"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 620,
+     "w": 1100,
+     "head": "2× Assist Receive · main stats",
+     "text": "Receive +15 % · Block, Strength, Reflex, Power",
+     "color": "b",
+     "cue": "two pieces of Assist Receive"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 810,
+     "w": 1100,
+     "head": "Memory test · Tier 1 vs Tier 5",
+     "text": "No memory −8.5 · own = Tanaka Sakura · Tier 1: −2 · Kita's memory −4",
+     "color": "k",
+     "cue": "The memory test",
+     "keep": true
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "Komori is the second half of the engine. The search gave him the memory of the normal Komori card: every teammate who uses a receive skill gets stamina back and fifteen percent power or quick attack. But the closer test shows that the choice hardly matters. His own SP memory and even an SR libero memory are only about one point behind, and tier one is exactly as good as tier five. What matters is that he has one at all: no memory costs six points. Potentials: Komori sets a lot in this team, his first and fourth skill are sets. So he takes four pieces of Precise Set and two of Precise Serve, with set as the main stat. Without potentials the team loses two and a half points.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Komori · his build"
+    },
+    {
+     "kind": "card",
+     "x": 1400,
+     "y": 150,
+     "id": 5605,
+     "name": "KOMORI",
+     "sub": "SP · WINTER BREAK",
+     "rot": 3,
+     "at": 0.2
+    },
+    {
+     "kind": "photo",
+     "x": 1340,
+     "y": 705,
+     "w": 440,
+     "h": 265,
+     "src": "mem/242513.webp",
+     "label": "MEMORY",
+     "rot": -2,
+     "cue": "the memory of the normal Komori card"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "w": 1100,
+     "head": "Memory · normal Komori (UR card)",
+     "text": "Receive +24 % · receive skill used → that player +2 stamina, +15 % Power/Quick ATK",
+     "color": "p",
+     "cue": "the memory of the normal Komori card"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 440,
+     "w": 1100,
+     "head": "Potentials · 4× Precise Set",
+     "text": "Set power +15 % of Set",
+     "color": "g",
+     "cue": "four pieces of Precise Set"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 620,
+     "w": 1100,
+     "head": "2× Precise Serve · main stats",
+     "text": "Set +15 % · Set, Strength, Block, ATK Technique",
+     "color": "b",
+     "cue": "two of Precise Serve"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 810,
+     "w": 1100,
+     "head": "Memory test · Tier 1 vs Tier 5",
+     "text": "Tier 1 = Tier 5 · own SP memory −1 · SR memory −1 · no memory −6",
+     "color": "k",
+     "cue": "But the closer test",
+     "keep": true
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "Kita touches the ball about once per match, and he can never crit. He is here for his resonance four: it clears all debuffs after the first rally, which hands Sakusa his first big batch of stacks. It also drops your team's awareness to zero and adds sixty percent strength while he is on the court. He wears his own memory, with Supreme Receive and Assist Receive and receive main stats. But the memory test is flat: every wing spiker memory we tried, at tier one or tier five, lands within one point, and so does no memory at all. Potentials are worth less than one point. So put nothing rare on Kita. Just get him to resonance four: below that the team loses eight to ten points.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Kita · his build"
+    },
+    {
+     "kind": "card",
+     "x": 1400,
+     "y": 150,
+     "id": 5304,
+     "name": "KITA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": 3,
+     "at": 0.2
+    },
+    {
+     "kind": "photo",
+     "x": 1340,
+     "y": 705,
+     "w": 440,
+     "h": 265,
+     "src": "mem/215304.webp",
+     "label": "MEMORY",
+     "rot": -2,
+     "cue": "his own memory"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "w": 1100,
+     "head": "Memory · his own (Fireworks Festival)",
+     "text": "Receive +24 % · your serve: debuffed players' next touch +60 % power",
+     "color": "p",
+     "cue": "his own memory"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 440,
+     "w": 1100,
+     "head": "Potentials · 4× Supreme Receive",
+     "text": "Receive vs quick spikes +30 % of Receive",
+     "color": "g",
+     "cue": "Supreme Receive"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 620,
+     "w": 1100,
+     "head": "2× Assist Receive · main stats",
+     "text": "Receive +15 % · Receive (I, IV, VI), Strength",
+     "color": "b",
+     "cue": "Assist Receive"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 810,
+     "w": 1100,
+     "head": "Memory test · Tier 1 vs Tier 5",
+     "text": "All within 1 point, even no memory · noise",
+     "color": "k",
+     "cue": "the memory test is flat",
+     "keep": true
+    },
+    {
+     "kind": "stamp",
+     "x": 820,
+     "y": 85,
+     "text": "Resonance 4 is his job",
+     "cue": "He is here for his resonance four"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "Atsumu sets, and his resonance four is the big technique buff: players above forty percent attack technique get thirty-five percent more attack technique and twenty-five defense technique. For the memory, the search took Sugawara's from After-School. In the closer test his own Winter Break memory comes out two points ahead, at tier one and at tier five alike. It rewards low awareness, and this whole team plays at low awareness. Two points is right at the noise line, so take his own, and tier one is enough. Without any memory the team loses one point. Potentials are the same story: Precise Set and Precise Serve, but without them the team loses only one point. What counts is the resonance: at resonance two the team loses five points, at resonance one seven. Resonance four is enough.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Atsumu · his build"
+    },
+    {
+     "kind": "card",
+     "x": 1400,
+     "y": 150,
+     "id": 5602,
+     "name": "ATSUMU",
+     "sub": "SP · WINTER BREAK",
+     "rot": 3,
+     "at": 0.2
+    },
+    {
+     "kind": "photo",
+     "x": 1340,
+     "y": 705,
+     "w": 440,
+     "h": 265,
+     "src": "mem/235602.webp",
+     "label": "MEMORY",
+     "rot": -2,
+     "cue": "his own Winter Break memory"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "w": 1100,
+     "head": "Memory · his own (Winter Break)",
+     "text": "Set +24 % · Awareness ≤ 50 %: base stats +7 % · ≤ 30 %: Power/Quick ATK +10 %",
+     "color": "p",
+     "cue": "his own Winter Break memory"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 440,
+     "w": 1100,
+     "head": "Potentials · 4× Precise Set",
+     "text": "Set power +15 % of Set",
+     "color": "g",
+     "cue": "Precise Set"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 620,
+     "w": 1100,
+     "head": "2× Precise Serve · main stats",
+     "text": "Set +15 % · Set, Strength, Block, ATK Technique",
+     "color": "b",
+     "cue": "Precise Serve"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 810,
+     "w": 1100,
+     "head": "Memory test · Tier 1 vs Tier 5",
+     "text": "His own +2 (Tier 1 = Tier 5) · Sugawara AS 0 · none −1 · Akaashi −1",
+     "color": "k",
+     "cue": "In the closer test",
+     "keep": true
+    },
+    {
+     "kind": "stamp",
+     "x": 820,
+     "y": 85,
+     "text": "R4: ATK Technique +35 %",
+     "cue": "thirty-five percent more attack technique"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "Osamu is the quiet one. As a defense in a set to five he touches the ball only four times per match. His own memory, any other memory, no memory at all: the sim cannot tell them apart. His potentials do count: Sharp Sense and Rapid Quick Attack are worth three and a half points, and resonance one instead of six costs four. And replacing him with Suzuki, a normal N card, costs four points. So Osamu is worth about four points to this team. He is the last card in line for resources, but not a free one.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Osamu · his build"
+    },
+    {
+     "kind": "card",
+     "x": 1400,
+     "y": 150,
+     "id": 5603,
+     "name": "OSAMU",
+     "sub": "SP · WINTER BREAK",
+     "rot": 3,
+     "at": 0.2
+    },
+    {
+     "kind": "photo",
+     "x": 1340,
+     "y": 705,
+     "w": 440,
+     "h": 265,
+     "src": "mem/255603.webp",
+     "label": "MEMORY",
+     "rot": -2,
+     "cue": "His own memory"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "w": 1100,
+     "head": "Memory · his own (Winter Break)",
+     "text": "Quick ATK +24 % · Strength +2 % per set of your team, up to 15×",
+     "color": "p",
+     "cue": "His own memory"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 440,
+     "w": 1100,
+     "head": "Potentials · 4× Sharp Sense",
+     "text": "Awareness +15 % · stronger quick criticals",
+     "color": "g",
+     "cue": "Sharp Sense"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 620,
+     "w": 1100,
+     "head": "2× Rapid Quick Attack · main stats",
+     "text": "Quick ATK +15 % · Quick, Strength, Spirit, ATK Technique",
+     "color": "b",
+     "cue": "Rapid Quick Attack"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 810,
+     "w": 1100,
+     "head": "Memory test · Tier 1 vs Tier 5",
+     "text": "Every memory and no memory within about 1 point · noise",
+     "color": "k",
+     "cue": "any other memory",
+     "keep": true
+    },
+    {
+     "kind": "stamp",
+     "x": 820,
+     "y": 85,
+     "text": "4 touches per match",
+     "cue": "only four times per match"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "Tendo is on the court in three of four rallies, and the Winter Break bond makes his first touch each turn critical. He wears Aone's After-School block memory. But everything is within half a point: his own memory, SR memories, tier one or five, even none. His potentials, Forceful Guard and Precise Block, show no measurable effect either. The resonance does: below resonance four the team loses four points. Kuroo from Fireworks Festival in his place is only one point behind.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Tendo · his build"
+    },
+    {
+     "kind": "card",
+     "x": 1400,
+     "y": 150,
+     "id": 5601,
+     "name": "TENDO",
+     "sub": "SP · WINTER BREAK",
+     "rot": 3,
+     "at": 0.2
+    },
+    {
+     "kind": "photo",
+     "x": 1340,
+     "y": 705,
+     "w": 440,
+     "h": 265,
+     "src": "mem/225103.webp",
+     "label": "MEMORY",
+     "rot": -2,
+     "cue": "Aone's After-School block memory"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "w": 1100,
+     "head": "Memory · Aone (After-School)",
+     "text": "Block +24 % · Block ultimate: ATK/DEF Technique +10 %, up to 2×",
+     "color": "p",
+     "cue": "Aone's After-School block memory"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 440,
+     "w": 1100,
+     "head": "Potentials · 4× Forceful Guard",
+     "text": "Spirit +15 % · after a critical block, next action +20 %",
+     "color": "g",
+     "cue": "Forceful Guard"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 620,
+     "w": 1100,
+     "head": "2× Precise Block · main stats",
+     "text": "Block +15 % · Block, Strength, Spirit, DEF Technique",
+     "color": "b",
+     "cue": "Precise Block"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 810,
+     "w": 1100,
+     "head": "Memory test · Tier 1 vs Tier 5",
+     "text": "Aone AS = his own = SR memories = none · within 0.5 points",
+     "color": "k",
+     "cue": "But everything is within half a point",
+     "keep": true
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "Suna is the weakest piece. Komori replaces him first, so he plays only one rally in four, with fewer than three touches per match. His own memory, other memories, no memory: no difference. Potentials are worth three points, and resonance below four costs two to four. And here is the uncomfortable result: Kuroo from Fireworks Festival in Suna's spot is three and a half points better, and the normal UR Hirugami almost three. Suna is not on Global yet anyway, so that is the easiest swap in the team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Suna · his build"
+    },
+    {
+     "kind": "card",
+     "x": 1400,
+     "y": 150,
+     "id": 5305,
+     "name": "SUNA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "rot": 3,
+     "at": 0.2
+    },
+    {
+     "kind": "photo",
+     "x": 1340,
+     "y": 705,
+     "w": 440,
+     "h": 265,
+     "src": "mem/225305.webp",
+     "label": "MEMORY",
+     "rot": -2,
+     "cue": "His own memory"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "w": 1100,
+     "head": "Memory · his own (Fireworks Festival)",
+     "text": "With a debuff: Block +30 % · each debuff lost: Quick ATK +4 %, up to 10×",
+     "color": "p",
+     "cue": "His own memory"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 440,
+     "w": 1100,
+     "head": "Potentials · 4× Sharp Sense",
+     "text": "Awareness +15 % · stronger quick criticals",
+     "color": "g",
+     "cue": "Potentials are worth three points"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 620,
+     "w": 1100,
+     "head": "2× Rapid Quick Attack · main stats",
+     "text": "Quick ATK +15 % · Quick, Strength, Spirit, ATK Technique",
+     "color": "b",
+     "cue": "Potentials are worth three points"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 810,
+     "w": 1100,
+     "head": "Memory test · Tier 1 vs Tier 5",
+     "text": "Every memory and no memory within 1 point · noise",
+     "color": "k",
+     "cue": "other memories",
+     "keep": true
+    },
+    {
+     "kind": "stamp",
+     "x": 820,
+     "y": 85,
+     "text": "Kuroo FF: +3.5 points",
+     "cue": "Kuroo from Fireworks Festival in Suna's spot"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "The coach. The original video calls Kurosu massive for this team, and the sim agrees that he is the best choice. He fits the theme: thirty percent less awareness, which is exactly what Atsumu wants, thirty percent strength, and extra touch power above forty percent attack technique. Yamiji, Nekomata and Washijo land two and a half to three points behind, Irihata almost four, and Ukai six. So Kurosu helps, but a different coach does not break the team. The search also set his positional advantages. Three of the five go to the wing spikers, which means Sakusa: attack technique, more attack every time the ball crosses the net, and strength for the next spiker after a receive.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Coach and positional advantages"
+    },
+    {
+     "kind": "img",
+     "x": 1480,
+     "y": 170,
+     "src": "coach/7.webp",
+     "size": 300,
+     "at": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 220,
+     "w": 1200,
+     "head": "Kurosu · best coach here",
+     "text": "Awareness −30 % · Strength +30 % · touch power +50 % above 40 % ATK Technique",
+     "color": "g",
+     "cue": "He fits the theme"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 390,
+     "w": 1200,
+     "head": "2.5 to 3 points behind",
+     "text": "Yamiji · Nekomata · Washijo · Oiwake",
+     "color": "b",
+     "cue": "Yamiji, Nekomata and Washijo"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 520,
+     "w": 1200,
+     "head": "Worse",
+     "text": "Irihata −4 · Takeda −4 · Ukai −6",
+     "color": "r",
+     "cue": "Irihata almost four"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 650,
+     "w": 1200,
+     "head": "Positional advantages · 3× Wing Spiker",
+     "text": "ATK Technique +11 % · Power ATK +11 % per net crossing · after a receive: spiker Strength +11 %",
+     "color": "",
+     "cue": "Three of the five"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 820,
+     "w": 1200,
+     "head": "2× Setter",
+     "text": "Set → spiker ATK Technique and attack +11 % · stamina",
+     "color": "k",
+     "cue": "strength for the next spiker"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "The bench. Nobody gets subbed in, but two bench players matter. Kunimi from Sports Festival: his resonance four gives the whole team five percent base stats just for being in the formation, and from the bench his resonance two gives everyone eight stamina back at the end of every rally. Without Kunimi the team loses four points. Yamaguchi from Halloween: while his serve skill is ready, even on the bench, everyone gets ten percent attack and defense technique. Without him the team loses almost three points. Aone from Blazing Beach shows nothing measurable. With an empty bench the team loses six points.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The bench"
+    },
+    {
+     "kind": "card",
+     "x": 1420,
+     "y": 150,
+     "id": 5401,
+     "name": "KUNIMI",
+     "sub": "SP · SPORTS FESTIVAL",
+     "rot": 3,
+     "at": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 220,
+     "w": 1150,
+     "head": "Kunimi SpF · Resonance 4 and 2",
+     "text": "In the formation: base stats +5 % · on the bench: +8 stamina after every rally",
+     "color": "g",
+     "cue": "Kunimi from Sports Festival"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 390,
+     "w": 1150,
+     "head": "Without Kunimi",
+     "text": "−4 points",
+     "color": "r",
+     "cue": "Without Kunimi"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 520,
+     "w": 1150,
+     "head": "Yamaguchi Halloween · Resonance 2",
+     "text": "Serve skill ready (also on the bench): team ATK/DEF Technique +10 %",
+     "color": "g",
+     "cue": "Yamaguchi from Halloween"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 690,
+     "w": 1150,
+     "head": "Without Yamaguchi · without Aone BB",
+     "text": "−3 points · nothing measurable",
+     "color": "k",
+     "cue": "Without him the team loses"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 820,
+     "w": 1150,
+     "head": "Empty bench",
+     "text": "−6 points",
+     "color": "r",
+     "cue": "With an empty bench"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "Resonance: who first? We dropped one player at a time and left everyone else at six. Sakusa is the big one: resonance one costs seventeen points, resonance two twelve, and even resonance four still four. Komori: twelve points at resonance one, six at two, two at four. Then Kita: almost ten points at resonance one and eight at two, because without his resonance four Sakusa starts with five stacks instead of thirteen. Atsumu: seven points at one, five at two. For Kita and Atsumu, resonance four is the same as six. Tendo, Osamu and Suna lose three to four points at resonance one. The check: Sakusa and Komori at six with everyone else at four is two points behind the full team, which is inside the noise. Everyone at four loses seven points, and with everyone at two the team wins almost nothing.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Resonance: who first?"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 220,
+     "w": 840,
+     "head": "1 · Sakusa WB",
+     "text": "R1 −17 · R2 −12 · R4 −4 · wants R6",
+     "color": "r",
+     "cue": "Sakusa is the big one"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 370,
+     "w": 840,
+     "head": "2 · Komori WB",
+     "text": "R1 −12 · R2 −6 · R4 −2",
+     "color": "r",
+     "cue": "Komori: twelve points"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 520,
+     "w": 840,
+     "head": "3 · Kita FF",
+     "text": "R1 −10 · R2 −8 · R4 = full",
+     "color": "",
+     "cue": "Then Kita"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 670,
+     "w": 840,
+     "head": "4 · Atsumu WB",
+     "text": "R1 −7 · R2 −5 · R4 = full",
+     "color": "",
+     "cue": "Atsumu: seven points"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 820,
+     "w": 840,
+     "head": "5 · Tendo · Osamu · Suna",
+     "text": "R1 −3 to −4 · R4 about full",
+     "color": "b",
+     "cue": "Tendo, Osamu and Suna"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 220,
+     "w": 820,
+     "head": "Sakusa + Komori R6 · rest R4",
+     "text": "−2 points (noise)",
+     "color": "g",
+     "cue": "The check"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 370,
+     "w": 820,
+     "head": "Everyone R4",
+     "text": "−7 points",
+     "color": "r",
+     "cue": "Everyone at four"
+    },
+    {
+     "kind": "stamp",
+     "x": 1060,
+     "y": 600,
+     "text": "Two at R6, the rest at R4",
+     "cue": "inside the noise"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "Potentials, by importance. Without potentials on Sakusa the team loses eight points. Osamu and Suna, the two quick spikers, cost three to four points each, Komori two and a half. Atsumu and Kita about one point, Tendo nothing. Is level six enough? Almost: with every potential at level six the team loses three and a half points, and most of that comes from Sakusa and Osamu, about two points each. Everyone else is fine at level six. And do not skip the small ones: if only Sakusa and Komori have potentials, the team is seven points down.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Potentials by importance"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 220,
+     "w": 840,
+     "head": "1 · Sakusa",
+     "text": "No potentials: −8 points · level 6: −2",
+     "color": "r",
+     "cue": "Without potentials on Sakusa"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 350,
+     "w": 840,
+     "head": "2 · Osamu · Suna",
+     "text": "−3.5 / −3 points · Osamu level 6: −2",
+     "color": "",
+     "cue": "Osamu and Suna"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 480,
+     "w": 840,
+     "head": "3 · Komori",
+     "text": "−2.5 points",
+     "color": "",
+     "cue": "Komori two and a half"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 610,
+     "w": 840,
+     "head": "4 · Atsumu · Kita",
+     "text": "about −1 point",
+     "color": "b",
+     "cue": "Atsumu and Kita about one"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 740,
+     "w": 840,
+     "head": "5 · Tendo",
+     "text": "no measurable loss",
+     "color": "k",
+     "cue": "Tendo nothing"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 220,
+     "w": 820,
+     "head": "Everything at level 6",
+     "text": "−3.5 points",
+     "color": "",
+     "cue": "with every potential at level six"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 350,
+     "w": 820,
+     "head": "Only Sakusa + Komori have potentials",
+     "text": "−7 points",
+     "color": "r",
+     "cue": "if only Sakusa and Komori"
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 560,
+     "text": "Level 12: Sakusa first",
+     "cue": "Everyone else is fine at level six"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "Bonds. The team runs four: Winter Break for Tendo and the twins, Strongest High School Twins, Fireworks Festival for Kita and Suna, and the second Winter Break bond of Sakusa and Komori. With all bonds at three stars instead of five the sim shows no difference, and at one star less than two points. So bonds come last. One correction to the original video. The Winter Break bond gives two percent attack and defense technique for every Winter Break player on your court, and the video counts five players for ten percent. In the Japanese game tables only Tendo, Atsumu and Osamu carry that marker. Sakusa and Komori have their own bond. So it is six percent, not ten.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Bond levels"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 220,
+     "w": 840,
+     "head": "Winter Break",
+     "text": "Tendo + Atsumu + Osamu",
+     "color": "b",
+     "cue": "Winter Break for Tendo"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 350,
+     "w": 840,
+     "head": "Strongest High School Twins",
+     "text": "Atsumu + Osamu",
+     "color": "",
+     "cue": "Strongest High School Twins"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 480,
+     "w": 840,
+     "head": "Fireworks Festival",
+     "text": "Kita + Suna",
+     "color": "p",
+     "cue": "Fireworks Festival for Kita"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 610,
+     "w": 840,
+     "head": "Winter Break (Itachiyama)",
+     "text": "Sakusa + Komori",
+     "color": "b",
+     "cue": "the second Winter Break bond"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 220,
+     "w": 820,
+     "head": "3 stars / 1 star",
+     "text": "no difference / under 2 points",
+     "color": "k",
+     "cue": "With all bonds at three stars"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 400,
+     "w": 820,
+     "head": "Winter Break bond · game table",
+     "text": "Counts Tendo, Atsumu, Osamu only: 3 × 2 % = 6 %",
+     "color": "g",
+     "cue": "In the Japanese game tables"
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 640,
+     "text": "6 %, not 10 %",
+     "cue": "So it is six percent"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "The libero is not a choice in this team: it has to be SP Komori. With Komi from School Festival, Nishinoya from Jazz or Yaku from Fireworks Festival the team wins between two and four percent, the same as with no libero at all. The reason: without Komori, Sakusa's stacks freeze at thirteen after the first rally, so he almost never passes twenty. He gets eight touches per match instead of twenty-two, and only a third of them are critical. Komori's own resonance matters too: resonance one costs twelve points, resonance two six, resonance four two. And he has to come in for the middles. Set him to replace the opposite, and the team loses seventeen points.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Libero: low and high investment"
+    },
+    {
+     "kind": "card",
+     "x": 1420,
+     "y": 150,
+     "id": 5605,
+     "name": "KOMORI",
+     "sub": "SP · WINTER BREAK",
+     "rot": 3,
+     "at": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 230,
+     "w": 1150,
+     "head": "Komori WB",
+     "text": "R6: 22 % · R4 −2 · R2 −6 · R1 −12",
+     "color": "g",
+     "cue": "it has to be SP Komori"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 380,
+     "w": 1150,
+     "head": "Komi ScF · Nishinoya Jazz · Yaku FF",
+     "text": "2 to 4 % wins · same as no libero",
+     "color": "r",
+     "cue": "With Komi from School Festival"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 530,
+     "w": 1150,
+     "head": "Without Komori",
+     "text": "Sakusa: stacks stop at 13 · 8 touches instead of 22 · 36 % critical",
+     "color": "k",
+     "cue": "The reason"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 700,
+     "w": 1150,
+     "head": "Who he replaces",
+     "text": "The middles (Suna first, then Tendo) · for the opposite: −17",
+     "color": "p",
+     "cue": "he has to come in for the middles"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "Budget: what if a card is missing? Sakusa and Komori cannot be replaced: the best substitutes for Sakusa lose twelve points. For Atsumu, Sugawara from Winter Sports is almost as good, less than two points behind, but Kenma from Term-End loses ten. For Tendo, Kuroo from Fireworks Festival is one point behind. For Osamu, the best replacement is Suzuki, a normal N card, four points behind. Suna is the weak spot: Kuroo from Fireworks Festival in his place is three and a half points better, and the normal UR Hirugami almost three. And Kita? Bokuto from School Festival in his spot is seven points better. With both swaps, Hirugami for Suna and Bokuto for Kita, the team jumps to thirty-six percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Budget: one card missing"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 220,
+     "w": 840,
+     "head": "No Sakusa WB / no Komori WB",
+     "text": "no replacement · −12 points or worse",
+     "color": "r",
+     "cue": "Sakusa and Komori cannot be replaced"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 370,
+     "w": 840,
+     "head": "No Atsumu WB",
+     "text": "Sugawara Winter Sports −1.6 · Kenma TE −10",
+     "color": "",
+     "cue": "For Atsumu"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 500,
+     "w": 840,
+     "head": "No Tendo WB",
+     "text": "Kuroo FF −1 · Hirugami Winter Sports −2",
+     "color": "b",
+     "cue": "For Tendo"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 630,
+     "w": 840,
+     "head": "No Osamu WB",
+     "text": "Suzuki (N) −4 · Daichi School Flag −5",
+     "color": "b",
+     "cue": "For Osamu"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 220,
+     "w": 820,
+     "head": "No Suna FF",
+     "text": "Kuroo FF +3.5 · Hirugami (UR) +3",
+     "color": "g",
+     "cue": "Suna is the weak spot"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 350,
+     "w": 820,
+     "head": "No Kita FF",
+     "text": "Bokuto ScF +7 · Aran Winter Sports −5",
+     "color": "g",
+     "cue": "And Kita?"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 500,
+     "w": 820,
+     "head": "Both swaps",
+     "text": "Hirugami for Suna + Bokuto ScF for Kita: 36 %",
+     "color": "",
+     "cue": "With both swaps"
+    },
+    {
+     "kind": "stamp",
+     "x": 1080,
+     "y": 700,
+     "text": "22 % → 36 %",
+     "cue": "thirty-six percent"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "Counters. A lineup specialty needs four matching tags. This team has four quick tags, three receive, two power and two block. So quick is the only specialty it can run. Every other setting falls back to the same result, and auto switch does not help. Quick beats block lineups, but receive lineups beat quick. Against the eight strongest attacks in Japan, the best match-up is the Atsumu quick attack with Kuroo from Fireworks Festival: forty-one percent. The worst are the Atsumu and Hinata quick attack, the quick attack with Konoha and Kuroo School Flag, and the Bokuto and Oikawa School Festival attack: fifteen to seventeen percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Counters · lineup specialty"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 220,
+     "w": 1000,
+     "head": "Tags in this lineup",
+     "text": "Quick 4 · Receive 3 · Power 2 · Block 2",
+     "color": "",
+     "cue": "This team has four quick tags"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 370,
+     "w": 1000,
+     "head": "Specialty",
+     "text": "Quick is the only one possible · auto switch: no gain",
+     "color": "b",
+     "cue": "So quick is the only specialty"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 530,
+     "w": 1000,
+     "head": "Best match-up",
+     "text": "Atsumu WB quick attack with Kuroo FF · 41 %",
+     "color": "g",
+     "cue": "the best match-up"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 680,
+     "w": 1000,
+     "head": "Worst match-ups · 15 to 17 %",
+     "text": "Atsumu WB + Hinata Sakura · Konoha ScF + Kuroo Flag · Bokuto ScF + Oikawa ScF",
+     "color": "r",
+     "cue": "The worst are"
+    },
+    {
+     "kind": "stamp",
+     "x": 1250,
+     "y": 420,
+     "text": "Quick < Receive",
+     "cue": "receive lineups beat quick"
+    }
+   ]
+  },
+  {
+   "say": "And as an attack? An attacker serves first, so the best order is a different one. Our attack search moved Tendo to one, Sakusa to two, Osamu to three, Suna to four, Kita to five and Atsumu to six. Against the eight strongest defenses in Japan, that order wins thirty-one percent. The defense order from before wins twenty-eight as an attack, and the screenshot order twenty-two. The hardest opponent is the block defense around Bokuto from School Festival: sixteen percent. The best match-ups reach forty. An attacker may switch the specialty before the match to counter the defense, but with only quick available, this team cannot use that.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "The same cards as an attack"
+    },
+    {
+     "kind": "court",
+     "x": 110,
+     "y": 260,
+     "left": "ATTACK",
+     "right": " ",
+     "tokens": [
+      {
+       "side": "L",
+       "pos": 1,
+       "id": 5604,
+       "name": "SAKUSA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 2,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 3,
+       "id": 5602,
+       "name": "ATSUMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 4,
+       "id": 5304,
+       "name": "KITA",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 5,
+       "id": 5603,
+       "name": "OSAMU",
+       "hl": false
+      },
+      {
+       "side": "L",
+       "pos": 6,
+       "id": 5605,
+       "name": "KOMORI",
+       "hl": false
+      }
+     ],
+     "steps": [
+      {
+       "cue": "Our attack search moved",
+       "tokens": [
+        {
+         "side": "L",
+         "pos": 1,
+         "id": 5601,
+         "name": "TENDO",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 2,
+         "id": 5604,
+         "name": "SAKUSA",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 3,
+         "id": 5603,
+         "name": "OSAMU",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 4,
+         "id": 5305,
+         "name": "SUNA",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 5,
+         "id": 5304,
+         "name": "KITA",
+         "hl": true
+        },
+        {
+         "side": "L",
+         "pos": 6,
+         "id": 5602,
+         "name": "ATSUMU",
+         "hl": true
+        }
+       ]
+      },
+      {
+       "cue": "that order wins thirty-one",
+       "tokens": [
+        {
+         "side": "L",
+         "pos": 1,
+         "id": 5601,
+         "name": "TENDO",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 2,
+         "id": 5604,
+         "name": "SAKUSA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 3,
+         "id": 5603,
+         "name": "OSAMU",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 4,
+         "id": 5305,
+         "name": "SUNA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 5,
+         "id": 5304,
+         "name": "KITA",
+         "hl": false
+        },
+        {
+         "side": "L",
+         "pos": 6,
+         "id": 5602,
+         "name": "ATSUMU",
+         "hl": false
+        }
+       ]
+      }
+     ],
+     "at": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 220,
+     "w": 660,
+     "head": "Attack order",
+     "text": "31 % vs the 8 strongest JP defenses",
+     "color": "g",
+     "cue": "that order wins thirty-one"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 370,
+     "w": 660,
+     "head": "Defense order as an attack",
+     "text": "28 % · screenshot order 22 %",
+     "color": "r",
+     "cue": "The defense order from before"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 490,
+     "w": 660,
+     "head": "Match-ups",
+     "text": "16 % (Bokuto ScF block defense) up to 40 %",
+     "color": "",
+     "cue": "The hardest opponent"
+    },
+    {
+     "kind": "chip",
+     "x": 1170,
+     "y": 640,
+     "w": 660,
+     "head": "Specialty",
+     "text": "Only Quick · no counter pick as an attacker",
+     "color": "k",
+     "cue": "An attacker may switch"
+    },
+    {
+     "kind": "stamp",
+     "x": 1200,
+     "y": 850,
+     "text": "Attacker serves first",
+     "cue": "An attacker serves first"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "So where do your resources go? First, get SP Sakusa and SP Komori: nobody replaces them. Second, Sakusa to resonance six, with level twelve potentials and his own memory. Third, Komori to resonance six, with potentials and any libero memory, tier one is fine. Fourth, Kita and Atsumu to resonance four. Fifth, the bench: Kunimi from Sports Festival and Yamaguchi from Halloween. Sixth, Tendo, Osamu and Suna to resonance four, and potentials at level six for everyone. Last, and only with spare resources: memories for the other five and bond stars.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Upgrade order"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 210,
+     "w": 840,
+     "head": "1",
+     "text": "Get Sakusa WB + Komori WB",
+     "color": "r",
+     "cue": "First"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 330,
+     "w": 840,
+     "head": "2",
+     "text": "Sakusa: R6 · potentials level 12 · own memory",
+     "color": "",
+     "cue": "Second"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 480,
+     "w": 840,
+     "head": "3",
+     "text": "Komori: R6 · potentials · any libero memory (Tier 1 is fine)",
+     "color": "",
+     "cue": "Third"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 630,
+     "w": 840,
+     "head": "4",
+     "text": "Kita + Atsumu: R4",
+     "color": "b",
+     "cue": "Fourth"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 210,
+     "w": 820,
+     "head": "5",
+     "text": "Bench: Kunimi SpF + Yamaguchi Halloween",
+     "color": "b",
+     "cue": "Fifth"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 330,
+     "w": 820,
+     "head": "6",
+     "text": "Tendo, Osamu, Suna: R4 · potentials level 6 for all",
+     "color": "g",
+     "cue": "Sixth"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 480,
+     "w": 820,
+     "head": "7",
+     "text": "Other memories · bond stars",
+     "color": "k",
+     "cue": "Last"
+    }
+   ]
+  },
+  {
+   "focus": true,
+   "say": "Is it worth it? The original video says: really good, but not really worth it. Our numbers agree with the second half. The engine is real: Sakusa is stacked after three rallies and nearly every touch is critical. But as a defense the team wins twenty-two percent. In the same kind of test, Nekoma with Yaku and Kuroo School Flag wins twenty-nine, the best defense without the Bokuto trio forty-seven, and the Bokuto School Festival trio sixty-one. Three things hold it back. One specialty only. A whole attack that runs through one player. And no plan B: without SP Sakusa or SP Komori nothing is left. If you love Inarizaki, it works. If you want wins, keep Sakusa and Komori and put stronger cards around them, starting with Bokuto for Kita.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Is it worth it?"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 220,
+     "w": 800,
+     "head": "This team · defense",
+     "text": "22 %",
+     "color": "",
+     "cue": "the team wins twenty-two percent"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 350,
+     "w": 800,
+     "head": "Nekoma (Yaku FF + Kuroo Flag)",
+     "text": "29 %",
+     "color": "b",
+     "cue": "Nekoma with Yaku"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 480,
+     "w": 800,
+     "head": "Best defense without the Bokuto trio",
+     "text": "47 %",
+     "color": "b",
+     "cue": "the best defense without"
+    },
+    {
+     "kind": "chip",
+     "x": 110,
+     "y": 610,
+     "w": 800,
+     "head": "Bokuto School Festival trio",
+     "text": "61 %",
+     "color": "g",
+     "cue": "the Bokuto School Festival trio sixty-one"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 220,
+     "w": 820,
+     "head": "1 · One specialty",
+     "text": "Quick only · no counter pick",
+     "color": "r",
+     "cue": "One specialty only"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 350,
+     "w": 820,
+     "head": "2 · One attacker",
+     "text": "Sakusa takes almost half of all touches",
+     "color": "r",
+     "cue": "A whole attack"
+    },
+    {
+     "kind": "chip",
+     "x": 1010,
+     "y": 480,
+     "w": 820,
+     "head": "3 · No plan B",
+     "text": "Without Sakusa WB or Komori WB: 2 to 10 %",
+     "color": "r",
+     "cue": "And no plan B"
+    },
+    {
+     "kind": "stamp",
+     "x": 1060,
+     "y": 700,
+     "text": "Keep Sakusa + Komori",
+     "cue": "keep Sakusa and Komori"
+    }
+   ]
+  },
+  {
+   "say": "Sakusa, Komori and Suna are not on Global yet. Until then you can load this lineup in our Peak simulator with the Japan pool and try your own version. Thanks to Python for the idea. All lineups, potentials and memories are on Fly High Hub. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 200,
+     "lines": [
+      "Inarizaki",
+      "in Peak"
+     ],
+     "size": 118,
+     "at": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 470,
+     "w": 900,
+     "head": "Build first",
+     "text": "Sakusa WB · Komori WB · both to Resonance 6",
+     "color": "g",
+     "cue": "Sakusa, Komori and Suna are not"
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "w": 900,
+     "head": "Note",
+     "text": "Simulator numbers · Japan pool · defense vs the top 8 attacks",
+     "color": "r",
+     "cue": "Until then"
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 780,
+     "text": "fly-high-hub.pages.dev · Peak simulator",
+     "white": true,
+     "cue": "Peak simulator"
+    },
+    {
+     "kind": "logo",
+     "x": 1350,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ],
+   "chapter": true
+  }
+ ]
+}
