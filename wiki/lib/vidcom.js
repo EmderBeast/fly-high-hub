@@ -12,7 +12,7 @@
     d.style.cssText = "max-width:" + (ch.style.maxWidth || "960px") + ";margin-top:10px";
     d.innerHTML = `<summary style="cursor:pointer;font-weight:700;color:var(--accent,#63d4e2)">💬 ${C().tx("Kommentare", "Comments")} <span class="vidComN"></span></summary><div class="vidComB" style="margin-top:10px"></div>`;
     let done = false;
-    const load = () => { if (done) return; done = true; C().comments(d.querySelector(".vidComB"), { target: "v:" + id, onCount: n => { d.querySelector(".vidComN").textContent = "(" + n + ")"; } }); d.querySelector("summary").style.display = "none"; };
+    const load = () => { if (done) return; done = true; C().comments(d.querySelector(".vidComB"), { target: "v:" + id, onCount: n => { d.querySelector(".vidComN").textContent = "(" + n + ")"; } }); };
     d.addEventListener("toggle", () => { if (d.open) load(); });
     ch.insertAdjacentElement("afterend", d);
     if (main) { d.open = true; load(); }

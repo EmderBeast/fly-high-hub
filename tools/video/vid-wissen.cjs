@@ -48,7 +48,7 @@ for (const v of list) {
     kind: "video", id: v.id, max: 5000,
     title: `Hub video: ${V.title}`,
     keys: keys.join(" "),
-    text: `Video "${V.title}" on Fly High Hub, ${where}: ${url} (English voice, male or female; made by Emder's Fly High Hub with the game tables and the CC simulator${(V.meta && V.meta.ver) || (v.id.match(/\d+\.\d+\.\d+/) || [])[0] ? " " + ((V.meta && V.meta.ver) || v.id.match(/\d+\.\d+\.\d+/)[0]) : ""}${v.until ? `; shown until ${v.until}` : ""}). Numbers are simulator averages, real matches vary.\nFull script: ${say}\nOn screen: ${shown}`,
+    text: `Video "${V.title}" on Fly High Hub, ${where}: ${url} (English, female voice; made by Emder's Fly High Hub with the game tables and the CC simulator${(V.meta && V.meta.ver) || (v.id.match(/\d+\.\d+\.\d+/) || [])[0] ? " " + ((V.meta && V.meta.ver) || v.id.match(/\d+\.\d+\.\d+/)[0]) : ""}${v.until ? `; shown until ${v.until}` : ""}). Numbers are simulator averages, real matches vary.\nFull script: ${say}\nOn screen: ${shown}`,
   });
 }
 const out = { made: new Date().toISOString().slice(0, 10), chunks };
