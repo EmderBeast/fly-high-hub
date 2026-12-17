@@ -4,3 +4,5 @@ node_modules/
 # lokale Peak-Sim-Läufe (Symlink + Ergebnisse)
 tools/peak/live
 tools/peak/out/
+tools/peak/out3/
+tools/peak/pg/
