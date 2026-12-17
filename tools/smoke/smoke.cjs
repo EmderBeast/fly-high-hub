@@ -90,6 +90,11 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
       if (!/HFH Client/.test(first)) errs.push('search "client": first hit is ' + JSON.stringify(first.slice(0, 60)));
       await p.keyboard.press('Enter'); await p.waitForURL('**/client/download/', { timeout: 15000 });
       await p.goto(`${BASE}/index.html#client`, { waitUntil: 'load', timeout: 60000 }); await p.waitForURL('**/client/download/', { timeout: 15000 });
+      // Ältere Versionen (17.12.2026): Tabelle mit mindestens einer Zeile, nur Versionen ab 1.2.10
+      const old = await p.evaluate(() => [...document.querySelectorAll('#oldTab tbody tr td.v')].map(e => e.textContent));
+      if (!old.length) errs.push('download page: no older versions listed');
+      const cmp = v => v.split('.').map(Number), lt = (a, b) => { a = cmp(a); b = cmp(b); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
+      old.filter(v => lt(v, '1.2.10')).forEach(v => errs.push('download page: version ' + v + ' must not be offered (only 1.2.10 and newer)'));
     } catch (e) { errs.push('load: ' + e.message.split('\n')[0]); }
     n++; const u = [...new Set(errs)];
     console.log((u.length ? 'FAIL ' : 'ok   ') + 'client download findable' + (u.length ? '\n  ' + u.join('\n  ') : ''));
@@ -105,6 +110,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
       if (!(await p.$(sel))) errs.push('team builder tab missing');
       else {
         if (vp.width >= 900 && await p.evaluate(() => { const e = document.getElementById('bar'); return e.scrollWidth > e.clientWidth; })) errs.push('top bar overflows');
+        if (vp.width >= 900 && !(await p.$('#bar > a.tab.cl[href="/client/download/"]'))) errs.push('client tab missing');
         await p.click(sel); await p.waitForTimeout(1500);
         const got = await p.evaluate(s => location.hash + ' ' + (document.querySelector(s).classList.contains('cur') ? 'cur' : 'not-cur'), sel);
         if (got !== '#wiki/team-builder cur') errs.push('after click: ' + got);

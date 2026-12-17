@@ -101,6 +101,7 @@
   const GDESC = { cc: ["Jede Woche gegen das Boss-Team einer Schule: Es zählt die höchste Punktzahl.", "Every week against a school's boss team: the highest score counts."], peak: ["PvP: dein Team gegen die Teams anderer Spieler.", "PvP: your team against other players' teams."] };
   const ROUTE = {}; R.forEach(r => { ROUTE[r[0]] = { id: r[0], area: r[1], grp: r[2], de: r[3], en: r[4], dde: r[5], den: r[6], top: !!r[7] }; });
   // Kurzadressen: "#players" → wiki/players, "#cc-simulator" → cc/lineup usw.
+  const CL = "client/download";     // fester Reiter "Client" in der Leiste oben (führt auf die Download-Seite)
   const TB = "wiki/team-builder";   // fester Platz in der Leiste oben und unten am Handy
   const ALIAS = { home: "wiki/home", start: "wiki/home", "cc-simulator": "cc/lineup", "cc-sim": "cc/lineup", simulator: "cc/lineup", "peak-meta": "peak/meta", peak: "peak/meta", "peak-simulator": "peak/lineup", "team-builder": "wiki/team-builder", "tier-list": "wiki/tier-list", calculators: "#tools", rechner: "#tools", karten: "#cards", profis: "#pro", videos: "wiki/videos", "cc-videos": "wiki/cc-videos", "peak-videos": "wiki/peak-videos" };
   ["players", "memories", "coaches", "schools", "bonds", "banners", "release-plan", "codes", "club-contest", "formula", "sources", "substitutions", "sim-accuracy", "diamond-calculator", "gacha-calculator", "exercising-questions", "exercising-bot", "exercising-cards"].forEach(p => { ALIAS[p] = "wiki/" + p; });
@@ -127,8 +128,8 @@
   if (store("hfh:lang") === null) store("hfh:lang", "en");   // vor dem ersten Rahmen: alle Apps starten auf Englisch
   const L = () => window.hfhHubLang() === "de" ? "de" : "en";   // Hülle: Deutsch oder Englisch (ES/FR/PT → Englisch)
   const TX = {
-    de: { search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", open: "Öffnen", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche", tbShort: "Builder" },
-    en: { search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", open: "Open", more: "More pages", start: "Good to start with", areas: "Sections", tbShort: "Builder" }
+    de: { search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", open: "Öffnen", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche", tbShort: "Builder", client: "Client" },
+    en: { search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", open: "Open", more: "More pages", start: "Good to start with", areas: "Sections", tbShort: "Builder", client: "Client" }
   };
   // Discord-Einladung (wie wiki.js DISCORD); Texte auch ES/FR/PT, weil der Knopf überall steht.
   // 4. Text = Beschriftung in der Kopfleiste (17.12.2026): „Join Discord“ statt nur „Discord“, weil ein Streamer dort die Anmeldung
@@ -479,7 +480,9 @@
       h += `<div class="dd${a === act && !tbOn ? " cur" : ""}" data-a="${a}"><a class="tab" href="#${a}" aria-haspopup="true"${a === act && !tbOn ? ' aria-current="true"' : ""}>${A.ico} ${A[L()]}<i class="chev"></i></a>
         <div class="ddp${many ? " two" : ""}${COLS[a] ? " cols" : ""}"><a class="ddh" href="#${a}"><b>${A[L()]}</b><span>${esc(A.d[L()])}</span></a><div class="ddc">${list}</div><button type="button" class="ddo orderOpen">↕ ${PX[L()].orderBtn}</button></div></div>`;
     });
-    const pins = pinList().filter(p => !(p.k === "page" && p.h === TB)), pa = p => `<a class="tab pin${p.h === id0 || p.h === curH() && p.k !== "ccteam" && p.k !== "peakteam" ? " cur" : ""}" href="#${esc(p.h)}" data-pinopen="${esc(p.id)}" title="${esc(pinSub(p))}">${pinIco(p)} ${esc(short(p.t, 20))}</a>`;
+    // HFH Client (eigene Seite außerhalb der Rahmen) als fester Reiter hinter den Bereichen (Emder 17.12.2026)
+    if (ROUTE[CL] && !hidden(CL)) h += `<a class="tab cl" href="${EXT[CL]}" title="${esc(ROUTE[CL]["d" + L()])}">${ICO[CL] || "🖥️"} <span>${t.client}</span></a>`;
+    const pins = pinList().filter(p => !(p.k === "page" && (p.h === TB || p.h === CL))), pa = p => `<a class="tab pin${p.h === id0 || p.h === curH() && p.k !== "ccteam" && p.k !== "peakteam" ? " cur" : ""}" href="#${esc(p.h)}" data-pinopen="${esc(p.id)}" title="${esc(pinSub(p))}">${pinIco(p)} ${esc(short(p.t, 20))}</a>`;
     if (pins.length) {
       h += `<span class="bsep"></span>` + pins.slice(0, 3).map(pa).join("");
       if (pins.length > 3) h += `<div class="dd pinmore"><a class="tab pin" href="#wiki/home" aria-haspopup="true">📌 +${pins.length - 3}<i class="chev"></i></a><div class="ddp"><div class="ddc"><ul>${pins.slice(3).map(p => `<li>${pa(p).replace('class="tab pin', 'class="')}</li>`).join("")}</ul></div></div></div>`;

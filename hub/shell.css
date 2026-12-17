@@ -53,8 +53,9 @@ body.m-top #bar { position:fixed; top:var(--head); left:0; right:0; height:var(-
 #bar .tab.cur, #bar .dd.cur > .tab { color:var(--on); border-bottom-color:var(--accent); }
 #bar .tab.pin { font-weight:600; color:var(--dim); }
 #bar .tab.tb .tbs { display:none; }
-@media (max-width:1149px) { #bar .tab.tb .tbl { display:none; } #bar .tab.tb .tbs { display:inline; } #bar .tab { padding:0 9px; } }
-@media (max-width:999px) { #bar .chev, #bar .bopt > span[aria-hidden] { display:none; } #bar .tab { padding:0 7px; } }
+@media (max-width:1279px) { #bar .tab.tb .tbl { display:none; } #bar .tab.tb .tbs { display:inline; } #bar .tab { padding:0 9px; } }
+@media (max-width:1099px) { #bar .chev, #bar .bopt > span[aria-hidden] { display:none; } #bar .tab { padding:0 7px; } }
+@media (max-width:979px) { #bar .tab.cl span { display:none; } }
 #bar .tab.pin.cur, #bar .tab.pin:hover { color:var(--on); }
 #bar .chev { width:6px; height:6px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg) translate(-2px,-2px); opacity:.55; margin-left:2px; }
 #bar .dd { position:relative; }
