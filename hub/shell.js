@@ -94,6 +94,7 @@
   const TABVID = {}, TVX = { de: ["So funktioniert's", "Kurzes Video: so funktioniert diese Seite", "Stimme", "weiblich", "männlich", "Schließen"], en: ["How it works", "Short video: how this page works", "Voice", "female", "male", "Close"] };
   const ROUTE = {}; R.forEach(r => { ROUTE[r[0]] = { id: r[0], area: r[1], grp: r[2], de: r[3], en: r[4], dde: r[5], den: r[6], top: !!r[7] }; });
   // Kurzadressen: "#players" → wiki/players, "#cc-simulator" → cc/lineup usw.
+  const TB = "wiki/team-builder";   // fester Platz in der Leiste oben und unten am Handy
   const ALIAS = { home: "wiki/home", start: "wiki/home", "cc-simulator": "cc/lineup", "cc-sim": "cc/lineup", simulator: "cc/lineup", "peak-meta": "peak/meta", peak: "peak/meta", "peak-simulator": "peak/lineup", "team-builder": "wiki/team-builder", "tier-list": "wiki/tier-list", calculators: "#tools", rechner: "#tools", karten: "#cards", profis: "#pro", videos: "wiki/videos", "cc-videos": "wiki/cc-videos", "peak-videos": "wiki/peak-videos" };
   ["players", "memories", "coaches", "schools", "bonds", "banners", "release-plan", "codes", "club-contest", "formula", "sources", "substitutions", "sim-accuracy", "diamond-calculator", "gacha-calculator", "exercising-questions", "exercising-bot", "exercising-cards"].forEach(p => { ALIAS[p] = "wiki/" + p; });
   ["best-team", "potential-guide", "potential-calculator"].forEach(p => { ALIAS[p] = "cc/" + p; });
@@ -119,8 +120,8 @@
   if (store("hfh:lang") === null) store("hfh:lang", "en");   // vor dem ersten Rahmen: alle Apps starten auf Englisch
   const L = () => window.hfhHubLang() === "de" ? "de" : "en";   // Hülle: Deutsch oder Englisch (ES/FR/PT → Englisch)
   const TX = {
-    de: { search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", open: "Öffnen", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche" },
-    en: { search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", open: "Open", more: "More pages", start: "Good to start with", areas: "Sections" }
+    de: { search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", open: "Öffnen", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche", tbShort: "Builder" },
+    en: { search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", open: "Open", more: "More pages", start: "Good to start with", areas: "Sections", tbShort: "Builder" }
   };
   // Discord-Einladung (wie wiki.js DISCORD); Texte auch ES/FR/PT, weil der Knopf überall steht.
   // 4. Text = Beschriftung in der Kopfleiste (17.12.2026): „Join Discord“ statt nur „Discord“, weil ein Streamer dort die Anmeldung
@@ -456,6 +457,9 @@
   function renderBar() {
     const t = TX[L()], r0 = currentRoute(), act = curArea || (r0 && (r0.id === "wiki/home" ? "home" : r0.area)), id0 = r0 && r0.id;
     let h = `<a class="tab${act === "home" ? " cur" : ""}" href="#wiki/home"${act === "home" ? ' aria-current="page"' : ""}>🏠 ${t.home}</a>`;
+    // Team Builder steht fest neben Start (Emder 17.12.2026: meistgenutzte Seite, soll sofort zu finden sein)
+    const tbOn = id0 === TB && !curArea;
+    if (ROUTE[TB] && (!hidden(TB) || tbOn)) h += `<a class="tab tb${tbOn ? " cur" : ""}" href="#${TB}"${tbOn ? ' aria-current="page"' : ""} title="${esc(ROUTE[TB]["d" + L()])}">${ICO[TB]} <span class="tbl">${esc(nm(ROUTE[TB]))}</span><span class="tbs">${t.tbShort}</span></a>`;
     areaOrder().forEach(a => {
       if (!areaShown(a) && a !== act) return;
       const A = AREAS[a], all = pagesOf(a), many = all.filter(r => !hidden(r[0])).length > 8;
@@ -463,10 +467,10 @@
       const list = grouped(all) ? [...new Set(all.map(r => r[2]))].map(g => {
         const li = pageList(a, id0, g); return li ? `<ul>${li}</ul>` : "";
       }).join("") : `<ul>${pageList(a, id0)}</ul>`;
-      h += `<div class="dd${a === act ? " cur" : ""}" data-a="${a}"><a class="tab" href="#${a}" aria-haspopup="true"${a === act ? ' aria-current="true"' : ""}>${A.ico} ${A[L()]}<i class="chev"></i></a>
+      h += `<div class="dd${a === act && !tbOn ? " cur" : ""}" data-a="${a}"><a class="tab" href="#${a}" aria-haspopup="true"${a === act && !tbOn ? ' aria-current="true"' : ""}>${A.ico} ${A[L()]}<i class="chev"></i></a>
         <div class="ddp${many ? " two" : ""}"><a class="ddh" href="#${a}"><b>${A[L()]}</b><span>${esc(A.d[L()])}</span></a><div class="ddc">${list}</div><button type="button" class="ddo orderOpen">↕ ${PX[L()].orderBtn}</button></div></div>`;
     });
-    const pins = pinList(), pa = p => `<a class="tab pin${p.h === id0 || p.h === curH() && p.k !== "ccteam" && p.k !== "peakteam" ? " cur" : ""}" href="#${esc(p.h)}" data-pinopen="${esc(p.id)}" title="${esc(pinSub(p))}">${pinIco(p)} ${esc(short(p.t, 20))}</a>`;
+    const pins = pinList().filter(p => !(p.k === "page" && p.h === TB)), pa = p => `<a class="tab pin${p.h === id0 || p.h === curH() && p.k !== "ccteam" && p.k !== "peakteam" ? " cur" : ""}" href="#${esc(p.h)}" data-pinopen="${esc(p.id)}" title="${esc(pinSub(p))}">${pinIco(p)} ${esc(short(p.t, 20))}</a>`;
     if (pins.length) {
       h += `<span class="bsep"></span>` + pins.slice(0, 3).map(pa).join("");
       if (pins.length > 3) h += `<div class="dd pinmore"><a class="tab pin" href="#wiki/home" aria-haspopup="true">📌 +${pins.length - 3}<i class="chev"></i></a><div class="ddp"><div class="ddc"><ul>${pins.slice(3).map(p => `<li>${pa(p).replace('class="tab pin', 'class="')}</li>`).join("")}</ul></div></div></div>`;
@@ -627,8 +631,9 @@
   }
   function artTitle() { try { const e = frames.wiki.contentDocument.getElementById("pageTitle"); return e && e.textContent.trim(); } catch (e) { return ""; } }
   function renderBottom() {
-    const r = currentRoute(), act = curArea || (r && (r.id === "wiki/home" ? "home" : r.area));
-    const items = [["#wiki/home", "home", "🏠", TX[L()].home]].concat(areaOrder().filter(a => a !== "pro").map(a => ["#" + a, a, AREAS[a].ico, AREAS[a][L()]]));
+    const r = currentRoute(), act0 = curArea || (r && (r.id === "wiki/home" ? "home" : r.area)), act = !curArea && r && r.id === TB ? "tb" : act0;
+    const tbOn = !!r && r.id === TB && !curArea, tb = ROUTE[TB] && (!hidden(TB) || tbOn) ? [["#" + TB, "tb", ICO[TB], TX[L()].tbShort]] : [];
+    const items = [["#wiki/home", "home", "🏠", TX[L()].home]].concat(tb, areaOrder().filter(a => a !== "pro").map(a => ["#" + a, tbOn ? "" : a, AREAS[a].ico, AREAS[a][L()]]));
     const h = items.map(([href, k, i, n]) => `<a href="${href}"${k === act ? ' class="cur" aria-current="page"' : ""}><i>${i}</i>${esc(n)}</a>`).join("");
     if (bottom.__h !== h) { bottom.__h = h; bottom.innerHTML = h; }
   }

@@ -95,6 +95,25 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
     console.log((u.length ? 'FAIL ' : 'ok   ') + 'client download findable' + (u.length ? '\n  ' + u.join('\n  ') : ''));
     if (u.length) bad.push('client'); await c4.close();
   }
+  // Team Builder fest in der Leiste oben und unten am Handy (17.12.2026, Emder: meistgenutzte Seite)
+  if (!process.env.ONLY) for (const vp of [{ width: 1280, height: 900 }, { width: 1000, height: 800 }, { width: 390, height: 800 }]) {
+    const c5 = await b.newContext({ viewport: vp, locale: 'en-US', isMobile: vp.width < 600, hasTouch: vp.width < 600 }), p = await c5.newPage(), errs = [];
+    p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
+    try {
+      await p.goto(`${BASE}/index.html`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
+      const sel = vp.width < 900 ? '#bottom a[href="#wiki/team-builder"]' : '#bar > a.tab.tb';
+      if (!(await p.$(sel))) errs.push('team builder tab missing');
+      else {
+        if (vp.width >= 900 && await p.evaluate(() => { const e = document.getElementById('bar'); return e.scrollWidth > e.clientWidth; })) errs.push('top bar overflows');
+        await p.click(sel); await p.waitForTimeout(1500);
+        const got = await p.evaluate(s => location.hash + ' ' + (document.querySelector(s).classList.contains('cur') ? 'cur' : 'not-cur'), sel);
+        if (got !== '#wiki/team-builder cur') errs.push('after click: ' + got);
+      }
+    } catch (e) { errs.push('load: ' + e.message.split('\n')[0]); }
+    n++; const u = [...new Set(errs)];
+    console.log((u.length ? 'FAIL ' : 'ok   ') + `team builder tab (${vp.width}px)` + (u.length ? '\n  ' + u.join('\n  ') : ''));
+    if (u.length) bad.push('team-builder-tab'); await c5.close();
+  }
   await b.close(); server.close();
   console.log(`\n${n - bad.length}/${n} pages without errors` + (bad.length ? ': failed ' + bad.join(', ') : ''));
   process.exit(bad.length ? 1 : 0);
