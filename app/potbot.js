@@ -121,7 +121,7 @@
   // Ablauf und Merkmale kommen aus D:\HFH\ccopt-recon\potentials\ablauf.md (CC-Coach-Thread). Bis sie eingebaut sind, tippt der
   // Umbau gar nichts und meldet das.
 
-  // places on the screen, measured on 1920x1080 (LDPlayer, Emre's CC script ccmatch.py + his screenshots 15.12.); the game scales
+  // places on the screen, measured on 1920x1080 (LDPlayer, Emder's CC script ccmatch.py + his screenshots 15.12.); the game scales
   // with the screen height: 'l' = kept from the left edge, 'r' = from the right edge, 'c' = from the middle (windows)
   function G(anchor, x, y) {
     const a = info.w && info.h ? Math.max(info.w, info.h) / Math.min(info.w, info.h) : 16 / 9;
@@ -133,7 +133,7 @@
   // ------------------------------------------------------------ Ukai buff (CC match): the buff window "Your Side Buffs"
   // Left column = the players on court (portraits), right = "Effect Info" of the chosen one. Ukai's bonus shows as
   // "Skill Cooldown Reduction / Source: KEISHIN UKAI" on the player who got it. Re-roll = restart the match (menu top right ->
-  // "Confirmation" -> "Restart"), as in Emre's ccmatch.py.
+  // "Confirmation" -> "Restart"), as in Emder's ccmatch.py.
   const UK = {
     open: G('l', 68, 66), close: G('c', 1595, 104), menu: G('r', 1880, 66),
     list: GB('c', 414, 223, 1478, 1022), tabs: GB('c', 420, 170, 1000, 250),
@@ -158,7 +158,7 @@
     const ids = ints(form, 3), who = i => (i && i !== '0' ? conf.get(i) || null : null);
     return {court: ids.slice(0, 6).map(who), li: who(ids[6]), bench: ids.slice(7, 13).map(who).filter(Boolean), t: cap.t || 0};
   }
-  // portraits in the left column against the round head pictures of the Hub (wiki/img/head/<card>.webp); measured on Emre's
+  // portraits in the left column against the round head pictures of the Hub (wiki/img/head/<card>.webp); measured on Emder's
   // screenshots: the right card wins with error 4-12 against 10-17 for the next of all 167 heads
   const S = 48, headCache = new Map();
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(src)); i.src = src; });
@@ -321,7 +321,7 @@
     throw new Unsure(T(`Spieler ${who.name} nicht gefunden.`, `Player ${who.name} not found.`));
   }
   // On "Player Potential" the arrows at the bottom go to the previous / next player of the list (the grid names are a running text
-  // and cannot be read reliably, see the live test 16.12.). Like Emre's potbot.py: step through until the name on the left fits.
+  // and cannot be read reliably, see the live test 16.12.). Like Emder's potbot.py: step through until the name on the left fits.
   const ARROW = {prev: G('c', 130, 948), next: G('c', 1860, 948)};   // from potbot.py 1.20
   async function nameNow() { const img = await shot(); const a = await read(img, PZ.leftTight, {psm: '7', scale: 2}), b = await read(img, PZ.leftName, {psm: '7', scale: 1.5}); return a.text + ' ' + b.text; }
   async function toPotential(who) {
@@ -455,7 +455,7 @@
     await tap(...mid(hits[0].box), word); return true;
   }
 
-  // Filter in "Potential Inventory": only this set and Legendary (Emre's potbot.py 1.20, live 11./12.11.; 1920x1080). Fewer tiles =
+  // Filter in "Potential Inventory": only this set and Legendary (Emder's potbot.py 1.20, live 11./12.11.; 1920x1080). Fewer tiles =
   // fewer windows to read. If anything does not look as expected: close the filter and read all tiles instead (slower, still safe).
   const FZ = {open: G('c', 1722, 952), up: [G('c', 984, 384), G('c', 984, 780)], reset: G('c', 329, 870), setTap: G('c', 548, 355),
     selBox: GB('c', 840, 816, 1200, 924), setReset: G('c', 1226, 871), setList: GB('c', 360, 240, 1572, 792), setScroll: [G('c', 960, 672), G('c', 960, 360)],
