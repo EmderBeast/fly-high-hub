@@ -22,10 +22,11 @@
   const log = s => { try { B.log(String(s)); } catch (e) { /* gone */ } };
 
   // ------------------------------------------------------------ eyes: screenshot + text recognition (Tesseract.js from scan/ocr)
-  const SHOT_W = 1600;   // screenshots are scaled to this width; all places are shares (0..1) of the screen
-  function shot() {
+  const SHOT_W = Math.round(900 * Math.max(16 / 9, info.w && info.h ? Math.max(info.w, info.h) / Math.min(info.w, info.h) : 0));   // always 900 lines, so text is equally big at 16:9 (1600) and 20:9 (2000); live test 17.12.
+  // screenshots are scaled to this width; all places are shares (0..1) of the screen
+  async function shot() {
     checkStop();
-    const url = B.shot(SHOT_W);
+    const url = await B.shot(SHOT_W);
     if (!url) throw new Unsure(T('Kein Bildschirmfoto möglich.', 'No screenshot possible.'));
     return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Unsure('image')); i.src = url; });
   }
@@ -88,7 +89,7 @@
   async function tap(x, y, why) {
     checkStop();
     if (inPanel(x, y)) throw new Unsure(T('Ziel liegt unter dem STOP-Feld.', 'Target is under the STOP panel.'));
-    const r = B.tap(x, y);
+    const r = await B.tap(x, y);
     log(`tap ${x.toFixed(3)},${y.toFixed(3)} ${why || ''} -> ${r}`);
     if (r === 'stopped') throw new Stop(T('Gestoppt.', 'Stopped.'));
     if (r !== 'ok') throw new Unsure(T('Tippen ging nicht: ', 'Tap failed: ') + r);
@@ -96,17 +97,17 @@
   }
   async function swipe(x1, y1, x2, y2, ms) {
     checkStop();
-    const r = B.swipe(x1, y1, x2, y2, ms || 450);
+    const r = await B.swipe(x1, y1, x2, y2, ms || 450);
     if (r !== 'ok') throw new Unsure(T('Wischen ging nicht: ', 'Swipe failed: ') + r);
     await human(0.8, 1.4);
   }
   // wait until one of the phrases is on screen (in box); returns {img, R, hit, phrase}
   async function waitFor(phrases, box, timeout, min) {
     const end = Date.now() + (timeout || 12000);
-    for (;;) {
+    for (let look = 1; ; look++) {   // a busy device needs seconds per picture: always look at least 3 times
       const img = await shot(), R = await read(img, box);
       for (const p of [].concat(phrases)) { const hit = findIn(R, p, min); if (hit) return {img, R, hit, phrase: p}; }
-      if (Date.now() > end) return null;
+      if (Date.now() > end && look >= 3) return null;
       await sleep(700);
     }
   }
@@ -120,7 +121,7 @@
   // ------------------------------------------------------------ the game's screens (filled from the exploration on WCYgarch)
   // Ablauf und Merkmale kommen aus D:\HFH\ccopt-recon\potentials\ablauf.md (CC-Coach-Thread). Bis sie eingebaut sind, tippt der
   // Umbau gar nichts und meldet das.
-  const SCREENS = null;
+
   // places on the screen, measured on 1920x1080 (LDPlayer, Emder's CC script ccmatch.py + his screenshots 15.12.); the game scales
   // with the screen height: 'l' = kept from the left edge, 'r' = from the right edge, 'c' = from the middle (windows)
   function G(anchor, x, y) {
@@ -129,6 +130,14 @@
     return [fx, y / 1080];
   }
   const GB = (anchor, x0, y0, x1, y1) => { const [a, b] = G(anchor, x0, y0), [c, d] = G(anchor, x1, y1); return [a, b, c, d]; };
+  // On wide screens the menus keep a margin left and right: 70 px (of 1080 lines) at 20:9, none at 16:9 (measured 17.12. on WCYgarch,
+  // log-lauf7/koordinaten.md). Between the two it is NOT measured: straight line. Only for the menus, the match screen (UK) is not measured.
+  function E(anchor, x, y) {
+    const a = info.w && info.h ? Math.max(info.w, info.h) / Math.min(info.w, info.h) : 16 / 9;
+    const m = 70 * Math.min(1, Math.max(0, (a - 16 / 9) / (20 / 9 - 16 / 9)));
+    return G(anchor, anchor === 'l' ? x + m : anchor === 'r' ? x - m : x, y);
+  }
+  const EB = (anchor, x0, y0, x1, y1) => { const [a, b] = E(anchor, x0, y0), [c, d] = E(anchor, x1, y1); return [a, b, c, d]; };
 
   // ------------------------------------------------------------ Ukai buff (CC match): the buff window "Your Side Buffs"
   // Left column = the players on court (portraits), right = "Effect Info" of the chosen one. Ukai's bonus shows as
@@ -238,6 +247,392 @@
     reroll: restartMatch,
   };
 
+  // ------------------------------------------------------------ potential screens (D:\HFH\ccopt-recon\potentials\ablauf.md, 1920x1080)
+  // Weg: Home -> "Player" -> "Manage Players" (Raster rechts, Name des gewählten Spielers links oben) -> "Potential" -> "Player Potential"
+  // (Rad mit 6 Slots). Teil antippen -> Fenster (Name = Set + römischer Slot, +Stufe, Main Stats, 4 Sub Stats) -> "Unequip" (kostenlos, ohne
+  // Rückfrage). Leeren Slot antippen -> "Potential Inventory" mit diesem Slot-Reiter -> Kachel antippen -> gleiches Fenster -> "Equip".
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+  const PZ = {
+    back: E('l', 70, 58), title: EB('l', 125, 32, 480, 90), home: E('r', 1416, 700),
+    leftName: GB('c', 240, 80, 860, 140), leftTight: GB('c', 255, 92, 830, 132), grid: GB('c', 1130, 100, 1810, 860), gridSwipe: [G('c', 1470, 700), G('c', 1470, 300)],
+    potBtn: G('c', 104, 740),
+    homeRow1: EB('r', 1360, 735, 1880, 780), homeRow2: EB('r', 1215, 990, 1860, 1040), homePlayer: E('r', 1420, 720),
+    // wheel on "Player Potential", slot I-VI: top, then COUNTER-clockwise (upper left, left, bottom, lower right, right); from potbot.py
+    wheel: [[1446, 168], [1283, 244], [1214, 401], [1438, 635], [1590, 571], [1664, 425]].map(([x, y]) => G('c', x, y)),
+    // free spots that close the piece window: on "Player Potential" / in "Potential Inventory" (under "Owned")
+    popup: GB('c', 560, 60, 1520, 1070), popClose: G('c', 1817, 322), invClose: E('r', 1308, 1042),
+    invPopup: EB('r', 24, 36, 1278, 1074), cols: [1244, 1434, 1625, 1814], rows: [318, 518, 719],
+    tabs: [1208, 1332, 1462, 1588, 1710, 1838].map(x => E('r', x, 166)), list: EB('r', 1150, 230, 1910, 860),
+  };
+  const baseName = n => String(n || '').replace(/\s*\(.*$/, '');
+  // longest common piece of two cleaned texts (grid names are cut on both sides)
+  function common(a, b) { a = clean(a); b = clean(b); let best = 0; for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) { let k = 0; while (a[i + k] && a[i + k] === b[j + k]) k++; if (k > best) best = k; } return best; }
+  // "SHOYO HINATA (YUKIGAOKA)" read as "[SHOYO HINATAVUKI CAC KA)": base name must be there, the variant close enough
+  function sameName(txt, name) {
+    const t = clean(txt), b = clean(baseName(name)), v = clean((String(name).match(/\(([^)]*)\)/) || [])[1] || '');
+    if (!t || !b) return false;
+    const ib = t.indexOf(b.slice(0, Math.max(4, b.length - 2)));
+    const baseOk = ib >= 0 || like(t.slice(0, b.length + 2), b) >= 0.8;
+    if (!baseOk) return false;
+    if (!v) return t.length <= b.length + 4;
+    const rest = t.slice((ib >= 0 ? ib : 0) + b.length);
+    return like(rest.slice(0, v.length + 2), v) >= 0.55 || common(rest, v) >= Math.min(4, v.length);
+  }
+  // the outlined title is read differently at every picture size ("Potential Inventory" gives nothing at 1600x900 with the first
+  // reading, live test 17.12.): several readings, the first with a known title counts
+  const TITLES = /manage\s*players|player\W*\s*potential|potential\s*inventory/i;
+  async function readTitle(img) {
+    let first = null;
+    for (const o of [{psm: '11'}, {psm: '7', scale: 3}, {psm: '7', scale: 2}, {psm: '11', scale: 3}]) { const R = await read(img, PZ.title, o); if (TITLES.test(R.text)) return R; first = first || R; }
+    return first;
+  }
+  async function title() { const img = await shot(); return {img, R: await readTitle(img)}; }
+  async function toManage() {
+    for (let i = 0; i < 8; i++) {
+      checkStop();
+      const {img, R} = await title();
+      if (/manage\s*players/i.test(R.text)) return;
+      if (/player\s*potential|potential\s*inventory/i.test(R.text)) { await tap(...PZ.back, 'back'); await sleep(1500); continue; }
+      // home screen: its two label rows, each read as one line (reading the whole colourful picture finds nothing)
+      const row1 = await read(img, PZ.homeRow1, {psm: '7', scale: 3}), row2 = await read(img, PZ.homeRow2, {psm: '7', scale: 3});
+      log('home? ' + row1.text + ' | ' + row2.text);
+      if (['Player', 'Team', 'Club'].filter(x => findIn(row1, x, 0.8)).length >= 2 && (findIn(row2, 'Inventory', 0.8) || findIn(row2, 'Gallery', 0.8))) { await tap(...PZ.homePlayer, 'home Player'); await waitFor(['Manage Players'], PZ.title, 15000, 0.75); continue; }   // wait, never tap twice into a page that is just opening
+      // unknown page: it may still be fading in, so look again before going back
+      if (i % 2 === 0) await sleep(1500); else await tap(...PZ.back, 'back');
+    }
+    throw new Unsure(T('„Manage Players“ nicht erreicht. Bitte im Spiel auf den Startbildschirm gehen.', 'Did not reach "Manage Players". Please go to the home screen in the game.'));
+  }
+  // the outlined name is read differently at every size: several readings of the same picture, one full match is enough
+  // (base name AND variant must fit, so another card of the same player does not pass)
+  async function leftNameIs(who) {
+    for (let i = 0; i < 2; i++) {   // the page fades in slowly: look twice
+      const img = await shot(), seen = [];
+      for (const [box, scale] of [[PZ.leftTight, 2], [PZ.leftName, 1.5], [PZ.leftName, 2], [PZ.leftTight, 3], [PZ.leftName, 1]]) {
+        const R = await read(img, box, {psm: '7', scale}); seen.push(R.text.replace(/\n/g, ' '));
+        if (sameName(R.text, who.name)) { log('left name ok: ' + R.text); return true; }
+      }
+      log('left name no: ' + seen.join(' || ')); if (!i) await sleep(1200);
+    }
+    return false;
+  }
+  // choose the player in the grid of "Manage Players": names are cut, so match a long common piece, then check the full name left
+  async function pickPlayer(who) {
+    await toManage();
+    if (await leftNameIs(who)) return;
+    for (let i = 0; i < 4; i++) await swipe(PZ.gridSwipe[1][0], PZ.gridSwipe[1][1], PZ.gridSwipe[0][0], PZ.gridSwipe[0][1], 250);   // to the top
+    const tried = new Set(), want = baseName(who.name), need = Math.min(6, clean(want).length - 1);
+    let last = '';
+    for (let page = 0; page < 70; page++) {
+      const img = await shot(), R = await read(img, PZ.grid);
+      const lines = [...new Set(R.words.map(w => w.line))];
+      const hits = R.words.map(w => ({w, k: common(w.line, want)})).filter(h => h.k >= need && !tried.has(clean(h.w.line) + '|' + page)).sort((a, b) => b.k - a.k);
+      for (const h of hits.slice(0, 3)) {
+        tried.add(clean(h.w.line) + '|' + page);
+        await tap(...mid(h.w.box), 'grid ' + h.w.line);
+        if (await leftNameIs(who)) return;
+      }
+      const sig = lines.join('|');
+      if (sig === last) break; last = sig;
+      await swipe(PZ.gridSwipe[0][0], PZ.gridSwipe[0][1], PZ.gridSwipe[1][0], PZ.gridSwipe[1][1], 600);
+    }
+    throw new Unsure(T(`Spieler ${who.name} nicht gefunden.`, `Player ${who.name} not found.`));
+  }
+  // On "Player Potential" the arrows at the bottom go to the previous / next player of the list (the grid names are a running text
+  // and cannot be read reliably, see the live test 16.12.). Like Emder's potbot.py: step through until the name on the left fits.
+  const ARROW = {prev: G('c', 130, 948), next: G('c', 1860, 948)};   // from potbot.py 1.20
+  async function nameNow() { const img = await shot(); const a = await read(img, PZ.leftTight, {psm: '7', scale: 2}), b = await read(img, PZ.leftName, {psm: '7', scale: 1.5}); return a.text + ' ' + b.text; }
+  async function toPotential(who) {
+    const here = await title();
+    if (!/player\s*potential/i.test(here.R.text)) { await toManage(); await tap(...PZ.potBtn, 'Potential'); }
+    if (!(await waitFor(['Player Potential'], PZ.title, 10000, 0.75))) throw new Unsure(T('„Player Potential“ ging nicht auf.', '"Player Potential" did not open.'));
+    let first = null;
+    for (let i = 0; i < 260; i++) {
+      checkStop();
+      const now = await nameNow(), bn = clean(baseName(who.name));
+      // quick look first (two readings); only a likely hit gets the careful check of base name + variant
+      if (common(now, bn) >= Math.min(6, bn.length - 1) && await leftNameIs(who)) { log(`player ${who.name} after ${i} steps`); return; }
+      const key = clean(now);
+      if (first == null) first = key; else if (i > 3 && like(key, first) >= 0.9) break;   // once round the whole list
+      if (i % 10 === 0) status(T(`Suche ${who.short} … (${i})`, `Looking for ${who.short} … (${i})`));
+      await tap(...ARROW.next, 'next player');
+      // wait until the name changed (slow pages)
+      for (let w = 0; w < 6 && like(clean(await nameNow()), key) >= 0.95; w++) await sleep(500);
+    }
+    throw new Unsure(T(`Spieler ${who.name} nicht gefunden.`, `Player ${who.name} not found.`));
+  }
+  // the piece window: name (set + roman slot), +level, "Main Stats" (1 line), "Sub Stats" (4 lines), "Set Effect". The window sits right
+  // (Player Potential) or left (Inventory): find "Main Stats" in a wide read, then read a tight box around it.
+  const GSTAT = {Quick: 'Quick Attack', Power: 'Power Attack', Set: 'Set', Serve: 'Serve', Receive: 'Receive', Block: 'Block', Save: 'Save', Awareness: 'Awareness',
+    Reflex: 'Reflex', Strength: 'Strength', Spirit: 'Spirit', AtkTech: 'Attack Technique', DefTech: 'Defense Technique', Stamina: 'Stamina'};
+  const SETS = ['Status EnH.', 'Morale Surge', 'Power Vibe', 'Power Rise', 'Rapid Quick Attack', 'Sharp Sense', 'Precise Set', 'Precise Block', 'Block Movement',
+    'Assist Receive', 'Forceful Guard', 'Supreme Receive', 'Precise Serve', 'Setter Dump', 'Strong Serve', 'Swift Save', 'Sturdy Save'];
+  const STAT_RE = new RegExp('(' + Object.values(GSTAT).sort((x, y) => y.length - x.length).join('|') + ')\\W{0,4}\\+\\s?([\\d.,]+)\\s*(%?)', 'i');
+  async function readPiece(img, box) {
+    const wide = await read(img, box || PZ.popup, {psm: '11'});
+    const txt = wide.words.map(w => w.text).join(' ');
+    const out = {found: false, text: txt, stats: [], subs: [], main: null, set: null, lines: [txt]};
+    const iM = txt.search(/main\s*stats/i);
+    if (iM < 0) return out;
+    out.found = true;
+    const head = txt.slice(0, iM), iS = txt.search(/sub\s*stats/i), iE = txt.search(/set\s*e?ffect/i);
+    // set name: the best known set name in the head (the slot's roman numeral after it is too small to read reliably)
+    const hw = head.split(/\s+/);
+    for (const st of SETS) { const n = st.split(' ').length; for (let i = 0; i + n <= hw.length; i++) { const v = like(hw.slice(i, i + n).join(' '), st); if (v >= 0.75 && (!out.set || v > out.setV)) { out.set = st; out.setV = v; } } }
+    const lv = head.match(/\+\s?(\d{1,2})\b/); if (lv) out.lv = +lv[1];
+    const grab = (a, b, n) => { const res = []; const re = new RegExp(STAT_RE.source, 'ig'); const part = txt.slice(a, b < 0 ? undefined : b); let m; while ((m = re.exec(part)) && res.length < n) res.push({name: m[1], val: parseFloat(m[2].replace(',', '.')), pct: !!m[3]});
+      // psm 11 sometimes puts the value before the name ("+24 Receive"): take those from what is left
+      const rest = part.replace(re, ' '), rv = new RegExp('\\+\\s?([\\d.,]+)\\s*(%?)\\s+(' + Object.values(GSTAT).sort((x, y) => y.length - x.length).join('|') + ')\\b', 'ig');
+      while ((m = rv.exec(rest)) && res.length < n) res.push({name: m[3], val: parseFloat(m[1].replace(',', '.')), pct: !!m[2]});
+      return res; };
+    out.main = grab(iM, iS > iM ? iS : -1, 1)[0] || null;
+    if (iS > iM) out.subs = grab(iS, iE > iS ? iE : -1, 4);
+    out.equipped = wide.words.some(w => !/^un/i.test(w.text) && like(w.text, 'Equipped') >= 0.7);
+    return out;
+  }
+  const valOk = (a, b) => Math.abs(a - b) <= Math.max(0.6, Math.abs(b) * 0.02);
+  const statOk = (s, want) => s && like(s.name, GSTAT[want.stat.replace(/(Flat|Pct)$/, '')] || want.name) >= 0.8 && (/Pct$/.test(want.stat) === s.pct) && valOk(s.val, want.val);
+  // how sure is it the planned piece? set + main stat (its value follows from the level) + the 4 sub stats (3 of 4 if OCR missed one)
+  function pieceScore(P, want) {
+    const r = {set: !!P.set && P.set === want.set, main: statOk(P.main, want.main), lv: P.lv == null || P.lv === want.lv};
+    r.subs = want.subs.filter(w => P.subs.some(s => statOk(s, w))).length;
+    r.ok = r.set && r.main && r.lv && r.subs >= Math.min(want.subs.length, 3);
+    r.sure = r.ok && r.subs === want.subs.length;
+    return r;
+  }
+  // taps a place and waits for what opens (slow devices need seconds): the piece window, or the inventory (empty slot)
+  async function openWheel(k) {
+    for (let t = 0; t < 2; t++) {
+      // second tap only if this is surely still "Player Potential": in the open inventory wheel I lies on tab III (live test 17.12.)
+      if (t && !/player\W*\s*potential/i.test((await title()).R.text)) return null;
+      await tap(...PZ.wheel[k], 'wheel ' + ROMAN[k]);
+      const end = Date.now() + 6000; let look = 0;
+      do {
+        const img = await shot();
+        if (/potential\s*inventory/i.test((await readTitle(img)).text)) return {img, inv: true};
+        const P = await readPiece(img); if (P.found) return {img, P};
+        await sleep(400);
+      } while (Date.now() < end || ++look < 3);
+    }
+    return null;
+  }
+  async function closePopup() { await tap(...PZ.popClose, 'close'); }
+  async function closeInv() { await tap(...PZ.invClose, 'close inv'); }
+  // slot I-VI = PZ.wheel in that order (checked on WCYgarch 16.12.); an empty slot opens the inventory with its tab
+  async function wheelOf(slot) {
+    const k = ROMAN.indexOf(slot), w = await openWheel(k);
+    if (!w) throw new Unsure(T(`Slot ${slot} am Rad ließ sich nicht öffnen.`, `Slot ${slot} on the wheel did not open.`));
+    if (!w.inv) return {k, empty: false, win: w};
+    await human(0.8, 1.2);
+    const tabOn = await activeTab();
+    if (tabOn != null && tabOn !== k) throw new Unsure(T(`Rad und Reiter passen nicht zusammen (Slot ${slot}).`, `Wheel and tab do not match (slot ${slot}).`));
+    return {k, empty: true};
+  }
+  // which slot tab is active in the inventory (the active one is orange): brightest orange under the tabs
+  async function activeTab() {
+    const img = await shot(), c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0);
+    let best = null;
+    PZ.tabs.forEach(([fx, fy], i) => { const d = g.getImageData(Math.round(fx * img.width) - 20, Math.round(fy * img.height) - 8, 40, 16).data; let o = 0; for (let p = 0; p < d.length; p += 4) if (d[p] > 225 && d[p + 1] > 160 && d[p + 1] < 228 && d[p + 2] > 80 && d[p + 2] < 180 && d[p] - d[p + 2] > 70) o++; if (!best || o > best.o) best = {i, o}; });
+    return best && best.o > 40 ? best.i : null;
+  }
+  // the red button of the piece window ("Unequip" / "Equip"; "MAX" next to it is grey and never a candidate). Tesseract skips
+  // text on round buttons, so: find the red area by colour, then read only the white word inside it.
+  async function redButton(img, box) {
+    const W = img.width, H = img.height, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0);
+    const st = Math.max(2, Math.round(H / 270)), X0 = Math.round(box[0] * W), Y0 = Math.round(box[1] * H), nx = Math.floor((box[2] - box[0]) * W / st), ny = Math.floor((box[3] - box[1]) * H / st);
+    const d = g.getImageData(0, 0, W, H).data, red = new Uint8Array(nx * ny);
+    for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const p = ((Y0 + y * st) * W + X0 + x * st) * 4; if (d[p] > 160 && d[p + 1] < 110 && d[p + 2] < 130 && d[p] - d[p + 1] > 80 && d[p + 2] > d[p + 1]) red[y * nx + x] = 1; }
+    const out = [];
+    for (let i = 0; i < red.length; i++) {
+      if (red[i] !== 1) continue;
+      const q = [i]; red[i] = 2; let x0 = nx, x1 = 0, y0 = ny, y1 = 0, n = 0;
+      while (q.length) { const j = q.pop(), x = j % nx, y = (j - x) / nx; n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+        for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = x + a, v = y + b; if (u >= 0 && v >= 0 && u < nx && v < ny && red[v * nx + u] === 1) { red[v * nx + u] = 2; q.push(v * nx + u); } } }
+      const w = (x1 - x0 + 1) * st * 1080 / H, h = (y1 - y0 + 1) * st * 1080 / H;   // button: about 160 x 56 on 1080 lines
+      if (w > 110 && w < 230 && h > 38 && h < 80 && n > (x1 - x0) * (y1 - y0) * 0.45) out.push([X0 + x0 * st, Y0 + y0 * st, X0 + x1 * st, Y0 + y1 * st]);
+    }
+    const res = [], w = out.length ? await ocrReady() : null;
+    for (const [x0, y0, x1, y1] of out) {
+      const ix = (x1 - x0) * 0.1, iy = (y1 - y0) * 0.14, cw = x1 - x0 - 2 * ix, ch = y1 - y0 - 2 * iy, f = 3, pad = 30;
+      const k = document.createElement('canvas'); k.width = Math.round(cw * f + 2 * pad); k.height = Math.round(ch * f + 2 * pad);
+      const kg = k.getContext('2d', {willReadFrequently: true}); kg.drawImage(img, x0 + ix, y0 + iy, cw, ch, pad, pad, cw * f, ch * f);
+      const kd = kg.getImageData(0, 0, k.width, k.height), e = kd.data;   // white word -> black on white
+      for (let i = 0; i < e.length; i += 4) { const v = e[i + 3] < 200 ? 255 : 255 - Math.min(e[i], e[i + 1], e[i + 2]); e[i] = e[i + 1] = e[i + 2] = v; e[i + 3] = 255; }
+      kg.putImageData(kd, 0, 0);
+      await w.setParameters({tessedit_char_whitelist: '', tessedit_pageseg_mode: '7'});
+      const t = clean((await w.recognize(k)).data.text);
+      const word = t[0] === 'U' && lev(t, 'UNEQUIP') <= 1 ? 'Unequip' : t[0] === 'E' && lev(t, 'EQUIP') <= 1 ? 'Equip' : null;
+      res.push({text: t, word, box: [x0 / W, y0 / H, x1 / W, y1 / H]});
+    }
+    return res;
+  }
+  async function tapButton(img, word, box) {
+    const all = await redButton(img, box || PZ.popup), hits = all.filter(b => b.word === word);
+    log('red buttons ' + JSON.stringify(all));
+    if (hits.length !== 1) return false;   // none or not clear which one: never guess
+    await tap(...mid(hits[0].box), word); return true;
+  }
+
+  // Filter in "Potential Inventory": only this set and Legendary (Emder's potbot.py 1.20, live 11./12.11.; 1920x1080). Fewer tiles =
+  // fewer windows to read. If anything does not look as expected: close the filter and read all tiles instead (slower, still safe).
+  const FZ = {open: E('r', 1722, 952), up: [G('c', 984, 384), G('c', 984, 780)], reset: G('c', 329, 870), setTap: G('c', 548, 355),
+    selBox: GB('c', 840, 816, 1200, 924), setReset: G('c', 1226, 871), setList: GB('c', 360, 240, 1572, 792), setScroll: [G('c', 960, 672), G('c', 960, 360)],
+    setOk: G('c', 1459, 871), setX: G('c', 1552, 179), ok: G('c', 1439, 870), x: G('c', 1675, 167), btn: EB('r', 1600, 914, 1840, 930), legendary: G('c', 916, 510), names: GB('c', 655, 240, 985, 765), dlg: GB('c', 240, 100, 1700, 1000)};
+  // the outlined title "Filter Potential" is not readable (live test 17.12.): the dialog is known by these two texts instead
+  const FDLG = ['Tap to Select', 'Main Stats'];
+  async function setFilter(set) {
+    try {
+      await tap(...FZ.open, 'Filter Potential');
+      if (!(await waitFor(FDLG, FZ.dlg, 6000, 0.75))) throw new Unsure('filter');
+      await swipe(FZ.up[0][0], FZ.up[0][1], FZ.up[1][0], FZ.up[1][1], 400);
+      await tap(...FZ.reset, 'filter reset');
+      // the tap can get lost right after the reset (live run 8, 17.12.): go on only when the set list shows "Selected: n"
+      let sel = {text: ''};
+      for (let i = 0; i < 2 && !/select/i.test(sel.text); i++) {
+        await tap(...FZ.setTap, 'Tap to Select');
+        for (let k = 0; k < 4 && !/select/i.test(sel.text); k++) { if (k) await sleep(400); sel = await read(await shot(), FZ.selBox, {psm: '7'}); }
+      }
+      if (!/select/i.test(sel.text)) throw new Unsure('set list');
+      const n0 = +((sel.text.match(/(\d+)/) || [])[1] || 0);
+      if (n0 > 0) await tap(...FZ.setReset, 'set reset');
+      let hit = null;
+      // 17 sets, about 1.5 per swipe; white names on dark labels: no single reading finds all of them, so try three
+      for (let i = 0; i < 14 && !hit; i++) {
+        const img = await shot();
+        for (const psm of ['4', '11', '6']) { hit = findIn(await read(img, FZ.names, {psm}), set, 0.8); if (hit) break; }
+        if (hit) await tap(...mid(hit.box), 'set ' + set); else await swipe(FZ.setScroll[0][0], FZ.setScroll[0][1], FZ.setScroll[1][0], FZ.setScroll[1][1], 500);
+      }
+      sel = await read(await shot(), FZ.selBox, {psm: '7'});
+      if (!hit || !/1/.test(sel.text)) { await tap(...FZ.setX, 'set X'); throw new Unsure('set'); }
+      await tap(...FZ.setOk, 'set OK');
+      if (!(await waitFor(FDLG, FZ.dlg, 4000, 0.75))) throw new Unsure('filter 2');
+      await tap(...FZ.legendary, 'Legendary');
+      await tap(...FZ.ok, 'filter OK');
+      log('filter set ' + set);
+      return true;
+    } catch (e) {
+      if (e instanceof Stop) throw e;
+      log('filter skipped: ' + (e && e.message));
+      if (await waitFor(FDLG, FZ.dlg, 1500, 0.75)) await tap(...FZ.x, 'filter X');
+      // never tap tiles while a dialog may still be open: the inventory tabs must be visible again
+      if ((await activeTab()) == null) throw new Unsure(T('Der Filter ließ sich nicht schließen.', 'The filter could not be closed.'));
+      return false;
+    }
+  }
+  // the button "Filter Potential" is red while a filter is active and teal without one (screenshots of run 6): true / false / null = not clear
+  function filterOn(img) {
+    const W = img.width, H = img.height, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0);
+    const [x0, y0, x1, y1] = FZ.btn, w = Math.round((x1 - x0) * W), h = Math.round((y1 - y0) * H);
+    const d = g.getImageData(Math.round(x0 * W), Math.round(y0 * H), w, h).data; let red = 0, teal = 0;
+    for (let p = 0; p < d.length; p += 4) { if (d[p] - d[p + 1] > 60) red++; else if (d[p + 1] - d[p] > 60) teal++; }
+    return red > w * h * 0.7 ? true : teal > w * h * 0.7 ? false : null;
+  }
+  // after equipping: take the filter out again (open -> Reset -> OK), so the player finds the full inventory.
+  // A filter that stays on does no harm, so that is only logged; an open dialog is not safe to go on with: false.
+  async function resetFilter() {
+    try {
+      let open = null;
+      for (let i = 0; i < 2 && !open; i++) { await tap(...FZ.open, 'Filter Potential'); open = await waitFor(FDLG, FZ.dlg, 6000, 0.75); }
+      if (!open) throw new Unsure('filter');
+      await tap(...FZ.reset, 'filter reset');
+      await tap(...FZ.ok, 'filter OK');
+      let on = null;
+      for (let i = 0; i < 4 && on !== false; i++) { if (i) await sleep(700); on = filterOn(await shot()); }
+      if (on !== false) throw new Unsure(on ? 'still on' : 'button not seen');
+      log('filter cleared');
+      return true;
+    } catch (e) {
+      if (e instanceof Stop) throw e;
+      log('filter not cleared: ' + (e && e.message));
+      if (await waitFor(FDLG, FZ.dlg, 1500, 0.75)) await tap(...FZ.x, 'filter X');
+      return (await activeTab()) != null;
+    }
+  }
+
+  // rows of tiles as they stand now: after scrolling they are shifted, a fixed place can lie between two rows.
+  // Tiles (Legendary: yellow/orange) against the pale blue background, looked at in a strip of the first column.
+  function tileRows(img) {
+    const W = img.width, H = img.height, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0);
+    const u = H / 1080, x0 = Math.round(E('r', PZ.cols[0] - 70, 0)[0] * W), n = Math.round(140 * u);
+    const y0 = Math.round(PZ.list[1] * H), y1 = Math.round(PZ.list[3] * H) + Math.round(20 * u), out = [];
+    const d = g.getImageData(x0, y0, n, y1 - y0).data; let a = -1;
+    for (let y = 0; y <= y1 - y0; y++) {
+      let k = 0; if (y < y1 - y0) for (let x = 0; x < n; x++) { const q = (y * n + x) * 4; if (d[q] - d[q + 2] > 60) k++; }
+      const on = k > n * 0.3;
+      if (on && a < 0) a = y;
+      if (!on && a >= 0) { if (y - a > 80 * u) out.push((y0 + (a + y) / 2) / H); a = -1; }
+    }
+    return out;
+  }
+  const pieceKey = P => JSON.stringify([P.set, P.lv, P.main && P.main.val, P.subs.map(s => [s.name.toLowerCase(), s.val, s.pct])]);
+
+  const SCREENS = {
+    async takeOff(st) {
+      await toPotential(st.who);
+      const at = await wheelOf(st.slot);
+      if (at.empty) { await tap(...PZ.back, 'back'); return; }   // already empty
+      const sc = pieceScore(at.win.P, st.piece);
+      log('off check ' + JSON.stringify(sc) + ' ' + at.win.P.text.replace(/\n/g, ' / '));
+      if (!sc.ok) { await closePopup(); throw new Unsure(T(`Bei ${st.who.short} steckt in Slot ${st.slot} nicht das erwartete Teil.`, `${st.who.short} does not wear the expected piece in slot ${st.slot}.`)); }
+      if (!(await tapButton(at.win.img, 'Unequip'))) { await closePopup(); throw new Unsure(T('„Unequip“ nicht gefunden.', '"Unequip" not found.')); }
+      await human(0.8, 1.4);
+      if (!(await wheelOf(st.slot)).empty) { await closePopup(); throw new Unsure(T('Slot wurde nicht frei.', 'The slot did not become empty.')); }
+      await tap(...PZ.back, 'back');
+    },
+    async equip(st) {
+      await toPotential(st.who);
+      let at = await wheelOf(st.slot);
+      if (!at.empty) {
+        const sc = pieceScore(at.win.P, st.piece);
+        if (sc.sure) { await closePopup(); return; }   // already worn
+        if (!(await tapButton(at.win.img, 'Unequip'))) { await closePopup(); throw new Unsure(T('„Unequip“ nicht gefunden.', '"Unequip" not found.')); }
+        await human(0.8, 1.4);
+        at = await wheelOf(st.slot);
+        if (!at.empty) throw new Unsure(T('Slot wurde nicht frei.', 'The slot did not become empty.'));
+      }
+      // inventory with this slot's tab: tap the tiles one by one, read the window, equip the one that matches
+      if ((await activeTab()) !== ROMAN.indexOf(st.slot)) await tap(...PZ.tabs[ROMAN.indexOf(st.slot)], 'tab ' + st.slot);
+      const filtered = await setFilter(st.piece.set);
+      const seen = new Set(); let stale = 0;
+      for (let page = 0; page < 60; page++) {
+        let fresh = 0;
+        const found = tileRows(await shot()), rows = found.length ? found : PZ.rows.map(y => y / 1080);
+        log('rows ' + rows.map(y => Math.round(y * 1080)).join(' '));
+        for (let r = 0; r < rows.length; r++) for (let c = 0; c < PZ.cols.length; c++) {
+          const x = E('r', PZ.cols[c], 0)[0], y = rows[r];
+          await tap(x, y, `tile ${page}.${r}.${c}`);
+          let img = null, P = null, look = 0; const until = Date.now() + 4000;
+          do { img = await shot(); P = await readPiece(img, PZ.invPopup); if (!P.found) await sleep(300); } while (!P.found && (Date.now() < until || ++look < 2));
+          if (!P.found) continue;   // no tile there
+          const key = pieceKey(P); if (seen.has(key)) { await closeInv(); continue; } seen.add(key); fresh++;
+          const sc = pieceScore(P, st.piece);
+          log('tile ' + JSON.stringify(sc) + ' ' + P.text.replace(/\n/g, ' / '));
+          if (sc.sure && !P.equipped && (await tapButton(img, 'Equip', PZ.invPopup))) {
+            await human(0.8, 1.4);
+            if (filtered && !(await resetFilter())) throw new Unsure(T('Teil angelegt, aber der Filter ließ sich nicht schließen.', 'Piece equipped, but the filter could not be closed.'));
+            await tap(...PZ.back, 'back');
+            if (!(await waitFor(['Player Potential'], PZ.title, 8000, 0.75))) throw new Unsure(T('Zurück zu „Player Potential“ ging nicht.', 'Could not go back to "Player Potential".'));
+            const chk = await wheelOf(st.slot);
+            if (chk.empty) throw new Unsure(T('Anlegen hat nicht geklappt.', 'Equipping did not work.'));
+            const ok = pieceScore(chk.win.P, st.piece); await closePopup();
+            if (!ok.ok) throw new Unsure(T('Nach dem Anlegen steckt ein anderes Teil im Slot.', 'After equipping another piece is in the slot.'));
+            return;
+          }
+          await closeInv();
+        }
+        // equal pieces exist, so only two pages without anything new mean the end of the list
+        stale = fresh ? 0 : stale + 1; if (stale >= 2) break;
+        // the list only moves when the swipe starts ON a tile, never between two (live test 17.12.); slow = no coasting
+        const sx = E('r', PZ.cols[1], 0)[0], sy = rows[rows.length - 1];
+        await swipe(sx, sy, sx, Math.max(sy - 400 / 1080, 0.2), 1500);
+      }
+      if (filtered) await resetFilter();
+      throw new Unsure(T(`Teil ${st.piece.set} ${st.slot} +${st.piece.lv} nicht im Inventar gefunden.`, `Piece ${st.piece.set} ${st.slot} +${st.piece.lv} not found in the inventory.`));
+    },
+  };
   async function doStep(st) {
     if (!SCREENS) throw new Unsure(T('Die Potential-Bildschirme des Spiels sind noch nicht eingebaut. Es wurde nichts getippt.',
       'The game\'s potential screens are not built in yet. Nothing was tapped.'));
@@ -256,7 +651,7 @@
     try {
       status(T('Warte auf das Spiel …', 'Waiting for the game …'));
       const until = Date.now() + 120000;
-      while (!B.gameFront()) { checkStop(); if (Date.now() > until) throw new Unsure(T('Spiel kam nicht nach vorne.', 'The game did not come to the front.')); await sleep(1000); }
+      while (!(await B.gameFront())) { checkStop(); if (Date.now() > until) throw new Unsure(T('Spiel kam nicht nach vorne.', 'The game did not come to the front.')); await sleep(1000); }
       await ocrReady();
       const card = await UKAI.prepare(plan.pos, plan);
       rep.card = card;
@@ -285,6 +680,7 @@
     let plan = null;
     try { plan = JSON.parse(B.plan() || 'null'); } catch (e) { /* none */ }
     if (plan && plan.job === 'ukai') return ukaiRun(plan);
+    if (plan && plan.job === 'selftest') { window.__pb = {readTitle, redButton, read, readPiece, pieceScore, PZ, UK, shot, activeTab, tileRows, filterOn, findIn, leftNameIs, sameName}; return; }
     const rep = {v: 1, start: Date.now(), total: plan && plan.steps ? plan.steps.length : 0, done: 0, ok: false, steps: []};
     const end = line => { rep.end = Date.now(); rep.line = line; try { B.finish(JSON.stringify(rep), line); } catch (e) { /* gone */ } };
     if (!plan || !plan.steps || !plan.steps.length) return end(T('Kein Plan.', 'No plan.'));
@@ -292,7 +688,7 @@
     try {
       status(T('Warte auf das Spiel …', 'Waiting for the game …'));
       const until = Date.now() + 120000;
-      while (!B.gameFront()) { checkStop(); if (Date.now() > until) throw new Unsure(T('Spiel kam nicht nach vorne.', 'The game did not come to the front.')); await sleep(1000); }
+      while (!(await B.gameFront())) { checkStop(); if (Date.now() > until) throw new Unsure(T('Spiel kam nicht nach vorne.', 'The game did not come to the front.')); await sleep(1000); }
       status(T('Texterkennung lädt …', 'Loading text recognition …'));
       await ocrReady();
       for (let i = 0; i < plan.steps.length; i++) {
