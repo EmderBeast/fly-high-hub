@@ -459,11 +459,13 @@
   // fewer windows to read. If anything does not look as expected: close the filter and read all tiles instead (slower, still safe).
   const FZ = {open: G('c', 1722, 952), up: [G('c', 984, 384), G('c', 984, 780)], reset: G('c', 329, 870), setTap: G('c', 548, 355),
     selBox: GB('c', 840, 816, 1200, 924), setReset: G('c', 1226, 871), setList: GB('c', 360, 240, 1572, 792), setScroll: [G('c', 960, 672), G('c', 960, 360)],
-    setOk: G('c', 1459, 871), setX: G('c', 1552, 179), ok: G('c', 1439, 870), x: G('c', 1675, 167), dlg: GB('c', 240, 100, 1700, 1000)};
+    setOk: G('c', 1459, 871), setX: G('c', 1552, 179), ok: G('c', 1439, 870), x: G('c', 1675, 167), btn: GB('c', 1600, 914, 1840, 930), legendary: G('c', 916, 510), names: GB('c', 655, 240, 985, 765), dlg: GB('c', 240, 100, 1700, 1000)};
+  // the outlined title "Filter Potential" is not readable (live test 17.12.): the dialog is known by these two texts instead
+  const FDLG = ['Tap to Select', 'Main Stats'];
   async function setFilter(set) {
     try {
       await tap(...FZ.open, 'Filter Potential');
-      if (!(await waitFor(['Filter Rules', 'Filter Potential'], FZ.dlg, 6000, 0.75))) throw new Unsure('filter');
+      if (!(await waitFor(FDLG, FZ.dlg, 6000, 0.75))) throw new Unsure('filter');
       await swipe(FZ.up[0][0], FZ.up[0][1], FZ.up[1][0], FZ.up[1][1], 400);
       await tap(...FZ.reset, 'filter reset');
       await tap(...FZ.setTap, 'Tap to Select');
@@ -471,24 +473,77 @@
       const n0 = +((sel.text.match(/(\d+)/) || [])[1] || 0);
       if (n0 > 0) await tap(...FZ.setReset, 'set reset');
       let hit = null;
-      for (let i = 0; i < 4 && !hit; i++) {
-        const R = await read(await shot(), FZ.setList); hit = findIn(R, set, 0.8);
+      // 17 sets, about 1.5 per swipe; white names on dark labels: no single reading finds all of them, so try three
+      for (let i = 0; i < 14 && !hit; i++) {
+        const img = await shot();
+        for (const psm of ['4', '11', '6']) { hit = findIn(await read(img, FZ.names, {psm}), set, 0.8); if (hit) break; }
         if (hit) await tap(...mid(hit.box), 'set ' + set); else await swipe(FZ.setScroll[0][0], FZ.setScroll[0][1], FZ.setScroll[1][0], FZ.setScroll[1][1], 500);
       }
       sel = await read(await shot(), FZ.selBox, {psm: '7'});
       if (!hit || !/1/.test(sel.text)) { await tap(...FZ.setX, 'set X'); throw new Unsure('set'); }
       await tap(...FZ.setOk, 'set OK');
-      const f = await waitFor(['Legendary'], FZ.dlg, 4000, 0.8);
-      if (f) await tap(...mid(f.hit.box), 'Legendary');
+      if (!(await waitFor(FDLG, FZ.dlg, 4000, 0.75))) throw new Unsure('filter 2');
+      await tap(...FZ.legendary, 'Legendary');
       await tap(...FZ.ok, 'filter OK');
       log('filter set ' + set);
+      return true;
     } catch (e) {
       if (e instanceof Stop) throw e;
       log('filter skipped: ' + (e && e.message));
-      const still = await waitFor(['Filter Rules', 'Filter Potential'], FZ.dlg, 1500, 0.75);
-      if (still) await tap(...FZ.x, 'filter X');
+      if (await waitFor(FDLG, FZ.dlg, 1500, 0.75)) await tap(...FZ.x, 'filter X');
+      // never tap tiles while a dialog may still be open: the inventory tabs must be visible again
+      if ((await activeTab()) == null) throw new Unsure(T('Der Filter ließ sich nicht schließen.', 'The filter could not be closed.'));
+      return false;
     }
   }
+  // the button "Filter Potential" is red while a filter is active and teal without one (screenshots of run 6): true / false / null = not clear
+  function filterOn(img) {
+    const W = img.width, H = img.height, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0);
+    const [x0, y0, x1, y1] = FZ.btn, w = Math.round((x1 - x0) * W), h = Math.round((y1 - y0) * H);
+    const d = g.getImageData(Math.round(x0 * W), Math.round(y0 * H), w, h).data; let red = 0, teal = 0;
+    for (let p = 0; p < d.length; p += 4) { if (d[p] - d[p + 1] > 60) red++; else if (d[p + 1] - d[p] > 60) teal++; }
+    return red > w * h * 0.7 ? true : teal > w * h * 0.7 ? false : null;
+  }
+  // after equipping: take the filter out again (open -> Reset -> OK), so the player finds the full inventory.
+  // A filter that stays on does no harm, so that is only logged; an open dialog is not safe to go on with: false.
+  async function resetFilter() {
+    try {
+      let open = null;
+      for (let i = 0; i < 2 && !open; i++) { await tap(...FZ.open, 'Filter Potential'); open = await waitFor(FDLG, FZ.dlg, 6000, 0.75); }
+      if (!open) throw new Unsure('filter');
+      await tap(...FZ.reset, 'filter reset');
+      await tap(...FZ.ok, 'filter OK');
+      let on = null;
+      for (let i = 0; i < 4 && on !== false; i++) { if (i) await sleep(700); on = filterOn(await shot()); }
+      if (on !== false) throw new Unsure(on ? 'still on' : 'button not seen');
+      log('filter cleared');
+      return true;
+    } catch (e) {
+      if (e instanceof Stop) throw e;
+      log('filter not cleared: ' + (e && e.message));
+      if (await waitFor(FDLG, FZ.dlg, 1500, 0.75)) await tap(...FZ.x, 'filter X');
+      return (await activeTab()) != null;
+    }
+  }
+
+  // rows of tiles as they stand now: after scrolling they are shifted, a fixed place can lie between two rows.
+  // Tiles (Legendary: yellow/orange) against the pale blue background, looked at in a strip of the first column.
+  function tileRows(img) {
+    const W = img.width, H = img.height, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0);
+    const u = H / 1080, x0 = Math.round(G('r', PZ.cols[0] - 70, 0)[0] * W), n = Math.round(140 * u);
+    const y0 = Math.round(PZ.list[1] * H), y1 = Math.round(PZ.list[3] * H) + Math.round(20 * u), out = [];
+    const d = g.getImageData(x0, y0, n, y1 - y0).data; let a = -1;
+    for (let y = 0; y <= y1 - y0; y++) {
+      let k = 0; if (y < y1 - y0) for (let x = 0; x < n; x++) { const q = (y * n + x) * 4; if (d[q] - d[q + 2] > 60) k++; }
+      const on = k > n * 0.3;
+      if (on && a < 0) a = y;
+      if (!on && a >= 0) { if (y - a > 80 * u) out.push((y0 + (a + y) / 2) / H); a = -1; }
+    }
+    return out;
+  }
+  const pieceKey = P => JSON.stringify([P.set, P.lv, P.main && P.main.val, P.subs.map(s => [s.name.toLowerCase(), s.val, s.pct])]);
 
   const SCREENS = {
     async takeOff(st) {
@@ -516,21 +571,24 @@
       }
       // inventory with this slot's tab: tap the tiles one by one, read the window, equip the one that matches
       if ((await activeTab()) !== ROMAN.indexOf(st.slot)) await tap(...PZ.tabs[ROMAN.indexOf(st.slot)], 'tab ' + st.slot);
-      await setFilter(st.piece.set);
-      const [lx0, ly0, lx1, ly1] = PZ.list, seen = new Set();
-      for (let page = 0; page < 30; page++) {
+      const filtered = await setFilter(st.piece.set);
+      const seen = new Set(); let stale = 0;
+      for (let page = 0; page < 60; page++) {
         let fresh = 0;
-        for (let r = 0; r < PZ.rows.length; r++) for (let c = 0; c < PZ.cols.length; c++) {
-          const [x, y] = G('r', PZ.cols[c], PZ.rows[r]);
+        const found = tileRows(await shot()), rows = found.length ? found : PZ.rows.map(y => y / 1080);
+        log('rows ' + rows.map(y => Math.round(y * 1080)).join(' '));
+        for (let r = 0; r < rows.length; r++) for (let c = 0; c < PZ.cols.length; c++) {
+          const x = G('r', PZ.cols[c], 0)[0], y = rows[r];
           await tap(x, y, `tile ${page}.${r}.${c}`);
           let img = null, P = null, look = 0; const until = Date.now() + 4000;
           do { img = await shot(); P = await readPiece(img, PZ.invPopup); if (!P.found) await sleep(300); } while (!P.found && (Date.now() < until || ++look < 2));
           if (!P.found) continue;   // no tile there
-          const key = P.text; if (seen.has(key)) { await closeInv(); continue; } seen.add(key); fresh++;
+          const key = pieceKey(P); if (seen.has(key)) { await closeInv(); continue; } seen.add(key); fresh++;
           const sc = pieceScore(P, st.piece);
           log('tile ' + JSON.stringify(sc) + ' ' + P.text.replace(/\n/g, ' / '));
           if (sc.sure && !P.equipped && (await tapButton(img, 'Equip', PZ.invPopup))) {
             await human(0.8, 1.4);
+            if (filtered && !(await resetFilter())) throw new Unsure(T('Teil angelegt, aber der Filter ließ sich nicht schließen.', 'Piece equipped, but the filter could not be closed.'));
             await tap(...PZ.back, 'back');
             if (!(await waitFor(['Player Potential'], PZ.title, 8000, 0.75))) throw new Unsure(T('Zurück zu „Player Potential“ ging nicht.', 'Could not go back to "Player Potential".'));
             const chk = await wheelOf(st.slot);
@@ -541,9 +599,13 @@
           }
           await closeInv();
         }
-        if (!fresh) break;
-        await swipe((lx0 + lx1) / 2, ly1 - 0.05, (lx0 + lx1) / 2, ly0 + 0.05, 700);
+        // equal pieces exist, so only two pages without anything new mean the end of the list
+        stale = fresh ? 0 : stale + 1; if (stale >= 2) break;
+        // the list only moves when the swipe starts ON a tile, never between two (live test 17.12.); slow = no coasting
+        const sx = G('r', PZ.cols[1], 0)[0], sy = rows[rows.length - 1];
+        await swipe(sx, sy, sx, Math.max(sy - 400 / 1080, 0.2), 1500);
       }
+      if (filtered) await resetFilter();
       throw new Unsure(T(`Teil ${st.piece.set} ${st.slot} +${st.piece.lv} nicht im Inventar gefunden.`, `Piece ${st.piece.set} ${st.slot} +${st.piece.lv} not found in the inventory.`));
     },
   };
@@ -594,7 +656,7 @@
     let plan = null;
     try { plan = JSON.parse(B.plan() || 'null'); } catch (e) { /* none */ }
     if (plan && plan.job === 'ukai') return ukaiRun(plan);
-    if (plan && plan.job === 'selftest') { window.__pb = {redButton, read, readPiece, pieceScore, PZ, UK, shot, activeTab, findIn, leftNameIs, sameName}; return; }
+    if (plan && plan.job === 'selftest') { window.__pb = {redButton, read, readPiece, pieceScore, PZ, UK, shot, activeTab, tileRows, filterOn, findIn, leftNameIs, sameName}; return; }
     const rep = {v: 1, start: Date.now(), total: plan && plan.steps ? plan.steps.length : 0, done: 0, ok: false, steps: []};
     const end = line => { rep.end = Date.now(); rep.line = line; try { B.finish(JSON.stringify(rep), line); } catch (e) { /* gone */ } };
     if (!plan || !plan.steps || !plan.steps.length) return end(T('Kein Plan.', 'No plan.'));
