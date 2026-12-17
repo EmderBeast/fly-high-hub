@@ -124,6 +124,12 @@ ok(late.state === 1 && late.pts > 0, "späte Meldung wird nachgetragen");
 const u7 = upload(""); await call(client, U, { headers: asUser(C), body: { op: "claim", mh: u7.mh, kind: "cc", srv: "" } });
 res = await botRun();
 ok(res[0].why === "no_server" && res[0].credited.length === 0, "unbekannter Server: keine Punkte, Grund no_server");
+// der Server wird später benannt (Emder ordnet die Nummer zu): das Match zählt nachträglich, genau einmal
+ok((await botRun()).length === 0, "Match ohne Server liegt nicht dauernd in der Warteschlange");
+raw.prepare(`UPDATE client_simdata SET srv = 'na' WHERE id = ?`).run(u7.id);
+res = await botRun();
+ok(res.length === 1 && res[0].srv === "na" && res[0].credited.length > 0 && res[0].discord === "333333333333333333", "Server nachträglich benannt: Match zählt und gibt Punkte");
+ok((await botRun()).length === 0 && (await call(client, U + "?server=na")).j.n[BK] === 1, "nachträglich gezählt, genau einmal");
 // kaputte Datei
 const u8 = upload("gl", "kaputt"); await call(client, U, { headers: asUser(C), body: { op: "claim", mh: u8.mh, kind: "cc", srv: "gl" } });
 res = await botRun();
@@ -137,7 +143,7 @@ d = (await call(bot, UB + "?op=user&discord=999999999999999999", { headers: BOT 
 ok(!d.hub && !d.client && d.status === null && d.points === 0 && d.rank === null, "Auskunft: unbekannte Person");
 // Rangliste, Vergabe von Hand
 const board = (await call(bot, UB + "?op=board", { headers: BOT })).j.rows;
-ok(board.length === 3 && board[0].discord === "111111111111111111" && board[0].pts >= board[1].pts, "Rangliste");
+ok(board.length === 3 && board[0].pts >= board[1].pts && board[1].pts >= board[2].pts && board.some((r) => r.discord === "111111111111111111" && r.firsts > 0), "Rangliste, höchste Punkte zuerst");
 const g = (await call(bot, UB, { headers: BOT, body: { op: "grant", discord: "333333333333333333", pts: 500, note: "video proof, Emder said so" } })).j;
 ok(g.ok && g.total >= 500 && (await call(bot, UB + "?op=board", { headers: BOT })).j.rows[0].discord === "333333333333333333", "Vergabe von Hand");
 ok((await call(bot, UB, { headers: BOT, body: { op: "grant", discord: "333333333333333333", pts: 0 } })).s === 400, "Vergabe ohne Punkte abgelehnt");

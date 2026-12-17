@@ -1,7 +1,8 @@
 // Testliste und Belohnungen für Mitschnitte, Teil für den Discord-Bot (17.12.2026). Erklärung und Tabellen: ../client/tests.js.
 // Der Bot prüft die Uploads selbst (client/tests/scan.cjs läuft bei ihm, hier wäre es zu viel Rechenzeit) und meldet das Ergebnis.
 // Nur der Bot (wie /api/bot: Authorization: Bot <Discord-Bot-Token> oder Bearer <HFH_BOT_KEY>):
-//   GET  /api/bot/tests?op=queue                      → {items:[{id, t, kind}]}  Uploads, die noch nicht geprüft sind (älter als 90 s)
+//   GET  /api/bot/tests?op=queue                      → {items:[{id, t, kind, again?}]}  Uploads, die noch nicht geprüft sind (älter als 90 s),
+//                                                       und solche, deren Server erst nachträglich benannt wurde (again)
 //   GET  /api/bot/tests?op=file&id=N                  → die anonymisierte .jsonl.gz
 //   POST /api/bot/tests {op:"result", id, scan}       → Ergebnis des Prüfers; zählt die Einträge und schreibt Punkte gut
 //                                                       → {ok, srv, discord, credited:[{k, name, pts, first}], why}
@@ -38,7 +39,14 @@ export async function onRequest({ request: req, env }) {
         if (!(await hasTable(db, "client_simdata"))) return json({ items: [] });
         const rs = await db.prepare(`SELECT s.id, s.t, s.kind FROM client_simdata s LEFT JOIN st_scans x ON x.sid = s.id
           WHERE x.sid IS NULL AND s.t < ? ORDER BY s.id LIMIT 15`).bind(Date.now() - 90e3).all();
-        return json({ items: rs.results || [] });
+        const items = rs.results || [];
+        // Server erst später benannt (Spalte srv aus /api/client/seen nachgetragen): noch einmal vorlegen, dann zählt das Match
+        if (items.length < 15) {
+          const late = await db.prepare(`SELECT s.id, s.t, s.kind FROM client_simdata s JOIN st_scans x ON x.sid = s.id
+            WHERE x.srv = '' AND x.err = '' AND s.srv != '' ORDER BY s.id LIMIT ?`).bind(15 - items.length).all().catch(() => ({ results: [] }));
+          for (const r of late.results || []) items.push({ ...r, again: 1 });
+        }
+        return json({ items });
       }
       if (op === "file") return file(db, Math.floor(+q.get("id") || 0));
       if (op === "user") {

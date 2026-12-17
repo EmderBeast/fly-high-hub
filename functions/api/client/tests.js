@@ -115,12 +115,15 @@ async function credit(db, L, { srv, keys, uid, mh, t, counted }) {
 export async function applyScan(db, L, sid, scan) {
   const up = await db.prepare(`SELECT * FROM client_simdata WHERE id = ?`).bind(sid).first();
   if (!up) return { error: "not_found" };
-  if (await db.prepare(`SELECT sid FROM st_scans WHERE sid = ?`).bind(sid).first()) return { ok: true, dup: true, credited: [] };
   const claim = await db.prepare(`SELECT mh, uid, srv FROM st_claims WHERE mh = ?`).bind(up.mh).first();
   const srvRaw = String(up.srv || (claim && claim.srv) || ""), srv = SERVERS.has(srvRaw) ? srvRaw : "";
-  const keys = scan && scan.ok && Array.isArray(scan.keys) ? scan.keys.filter(k => typeof k === "string" && k.length < 40).slice(0, 400) : [];
-  const bad = !scan || !scan.ok ? String((scan && scan.error) || "unreadable").slice(0, 40) : "";
-  await db.prepare(`INSERT INTO st_scans (sid, t, srv, kind, keys, err) VALUES (?, ?, ?, ?, ?, ?)`).bind(sid, Date.now(), srv, up.kind, JSON.stringify(keys), bad).run();
+  const old = await db.prepare(`SELECT srv, keys, err FROM st_scans WHERE sid = ?`).bind(sid).first();
+  // Schon geprüft. Ausnahme: der Server war damals unbekannt und ist inzwischen benannt (z. B. North America), dann zählt das Match jetzt.
+  if (old && (old.srv || old.err || !srv)) return { ok: true, dup: true, credited: [] };
+  let keys = scan && scan.ok && Array.isArray(scan.keys) ? scan.keys.filter(k => typeof k === "string" && k.length < 40).slice(0, 400) : [];
+  const bad = old ? "" : !scan || !scan.ok ? String((scan && scan.error) || "unreadable").slice(0, 40) : "";
+  if (old) { try { keys = JSON.parse(old.keys || "[]"); } catch (e) { keys = []; } await db.prepare(`UPDATE st_scans SET srv = ? WHERE sid = ?`).bind(srv, sid).run(); }
+  else await db.prepare(`INSERT INTO st_scans (sid, t, srv, kind, keys, err) VALUES (?, ?, ?, ?, ?, ?)`).bind(sid, Date.now(), srv, up.kind, JSON.stringify(keys), bad).run();
   let res = { valid: 0, credited: [], why: bad ? "unreadable" : "no_server" };
   if (!bad && srv) res = await credit(db, L, { srv, keys, uid: claim ? claim.uid : null, mh: up.mh, t: up.t, counted: false });
   if (claim) await db.prepare(`UPDATE st_claims SET state = 1, sid = ?, srv = ?, pts = ?, why = ? WHERE mh = ?`)
