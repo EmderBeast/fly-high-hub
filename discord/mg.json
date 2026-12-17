@@ -1,5 +1,5 @@
 {
- "made": "2026-12-17T22:15:10.546Z",
+ "made": "2026-12-17T22:42:43.891Z",
  "posts": [
   {
    "key": "mg-res-2026-12-09",
@@ -370,6 +370,33 @@
       {
        "name": "Fukurodani · Power",
        "value": "1. Kotaro Bokuto (UR) 😞\n2. Tatsuki Washio (SSR)\n3. Akinori Konoha (SSR)\n4. Yamato Sarukui (SR) 😄\n5. Wataru Onaga (R)\n6. Keiji Akaashi (SSR) 😄\nL. Haruki Komi (SSR) 😞\n**Buff:** Decreases all your players' Awareness stat by 7.5%, increases Power Attack and Quick Attack stats by 42%; decreases Strength stat by 15%, increases Attack Technique by 22.5%",
+       "inline": true
+      }
+     ],
+     "footer": {
+      "text": "Fly High Hub · Match Guess NA (North America server)"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-na-open-2026-12-17",
+   "date": "2026-12-17",
+   "embeds": [
+    {
+     "title": "🏐 Match Guess NA Thu 17 Dec: Karasuno vs Fukurodani",
+     "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "color": 9133302,
+     "description": "**Hub prediction:** Fukurodani wins **55 %** of the simulated matches (Karasuno 45 % · Fukurodani 55 %).\n**Player support (in game):** Karasuno 62.43 % · Fukurodani 37.57 %\n**Guess closes:** <t:1797555600:t> (<t:1797555600:R>)\n\n**Why:**\n• **Card power:** Fukurodani plays 1 UR card (Kotaro Bokuto), Karasuno none.\n• **Mood:** Karasuno 0 good / 0 bad, Fukurodani 0 good / 1 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %. That helps Karasuno, but not enough to flip it.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "fields": [
+      {
+       "name": "Karasuno · Power",
+       "value": "1. Koshi Sugawara (SR)\n2. Ryunosuke Tanaka (SSR)\n3. Shoyo Hinata (SSR)\n4. Daichi Sawamura (SSR)\n5. Chikara Ennoshita (SR)\n6. Kei Tsukishima (SSR)\nL. Yu Nishinoya (SSR)\n**Buff:** Increases all your players' Power Attack and Quick Attack stats by 15%; at the end of each round, all your players recover 3 Stamina",
+       "inline": true
+      },
+      {
+       "name": "Fukurodani · Power",
+       "value": "1. Akinori Konoha (SSR)\n2. Kotaro Bokuto (UR)\n3. Wataru Onaga (R)\n4. Keiji Akaashi (SSR) 😞\n5. Yamato Sarukui (SR)\n6. Tatsuki Washio (SSR)\nL. Haruki Komi (SSR)\n**Buff:** Increases all your players' Awareness and Reflex by 10%; when a player on your side performs a Critical touch, increases that player's Basic Stats by 2%, stacking up to 5 times",
        "inline": true
       }
      ],
