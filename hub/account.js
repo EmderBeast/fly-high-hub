@@ -77,7 +77,9 @@
       confNote: "Der andere Stand wird als Sicherung im Konto gespeichert und lässt sich unter „Sicherungen“ zurückholen.",
       bkDev: "Dieses Gerät vor dem ersten Login", bkAcc: "Konto-Stand vor dem Zusammenführen", bkRestore: "Vor dem Zurückholen", bkImport: "Vor dem Laden aus Datei",
       err: { cancel: "Login abgebrochen.", state: "Login abgelaufen, bitte noch einmal versuchen.", token: "Discord hat den Login nicht bestätigt. Bitte noch einmal versuchen.", user: "Discord-Profil konnte nicht gelesen werden.", off: "Konten sind auf dieser Seite noch nicht eingeschaltet." },
-      full: "Dein Konto ist voll (10 MB). Einige Daten bleiben nur in diesem Browser."
+      full: "Dein Konto ist voll (10 MB). Einige Daten bleiben nur in diesem Browser.",
+      nextH: "Nächster Schritt: dein Spielkonto in den Hub holen", nextD: "Der HFH Client (PC, LDPlayer) liest beim Login im Spiel deine Spieler, Potentials und Teams und legt sie hier ab. Danach rechnen Simulator und AI Coach mit deinem echten Konto. Sichern oder Laden aus Datei brauchst du dafür nicht.",
+      nextB: "HFH Client herunterladen", nextApp: "Android-App", gameH: n => n === 1 ? "1 Spielkonto aus dem HFH Client" : `${n} Spielkonten aus dem HFH Client`, gameB: "Im Simulator öffnen", gameAll: "Alle Mitschnitte"
     },
     en: {
       btn: "Log in", title: "Your account", login: "Log in with Discord", why: "Log in and your cards, teams and settings are the same on every device: PC, phone and any browser.",
@@ -95,7 +97,9 @@
       confNote: "The other version is saved as a backup in your account and can be restored under “Backups”.",
       bkDev: "This device before first login", bkAcc: "Account before merging", bkRestore: "Before restoring", bkImport: "Before loading from file",
       err: { cancel: "Login cancelled.", state: "Login expired, please try again.", token: "Discord did not confirm the login. Please try again.", user: "Could not read your Discord profile.", off: "Accounts are not switched on for this site yet." },
-      full: "Your account is full (10 MB). Some data stays in this browser only."
+      full: "Your account is full (10 MB). Some data stays in this browser only.",
+      nextH: "Next step: bring your game account into the Hub", nextD: "The HFH Client (PC, LDPlayer) reads your players, potentials and teams when you log in to the game and puts them here. After that the simulator and the AI Coach work with your real account. You do not need Export or Load from file for this.",
+      nextB: "Download the HFH Client", nextApp: "Android app", gameH: n => n === 1 ? "1 game account from the HFH Client" : `${n} game accounts from the HFH Client`, gameB: "Open in the simulator", gameAll: "All captures"
     }
   };
   const T = () => TX[lang()];
@@ -214,8 +218,9 @@
   const panel = document.createElement("div"); panel.id = "acct";
   const toastEl = document.createElement("div"); toastEl.id = "acctToast"; toastEl.setAttribute("role", "status");
   function mount() {
-    const top = document.getElementById("top"), pref = document.getElementById("prefBtn");
-    if (top && !btn.isConnected) top.insertBefore(btn, pref || null);
+    const top = document.getElementById("top");
+    // 17.12.2026: ganz rechts (übliche Stelle für die Anmeldung) und weg vom Knopf „Join Discord“ (Server-Einladung), mit dem sie verwechselt wurde
+    if (top && !btn.isConnected) top.appendChild(btn);
     if (!panel.isConnected) document.body.appendChild(panel);
     if (!toastEl.isConnected) document.body.appendChild(toastEl);
   }
@@ -225,13 +230,13 @@
     const t = T();
     if (on === null) { btn.hidden = true; return; }
     if (on === false && isMain()) { btn.hidden = true; return; }
-    btn.hidden = false;
+    btn.hidden = false; btn.classList.toggle("login", !user);
     if (user) {
       const a = avatarUrl(user);
       btn.innerHTML = (a ? `<img src="${a}" alt="" referrerpolicy="no-referrer">` : `<span class="ini">${esc((user.name || "?")[0].toUpperCase())}</span>`) + `<span class="lg">${esc(user.name)}</span>`;
       btn.title = t.title; btn.setAttribute("aria-label", t.title + ": " + user.name);
     } else {
-      btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg><span class="lg">${t.btn}</span>`;
+      btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg><span class="lg">${t.login}</span>`;
       btn.title = t.login; btn.setAttribute("aria-label", t.login);
     }
   }
@@ -246,8 +251,14 @@
     clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("on"), action ? 20000 : 5000);
   }
 
-  let delAsk = false, restoreAsk = null, backups = null, info = "";
-  function open(msg) { mount(); info = msg || ""; delAsk = false; restoreAsk = null; backups = null; renderPanel(); panel.classList.add("on"); const c = panel.querySelector(".pclose"); if (c) c.focus(); if (user) loadBackups(); }
+  let delAsk = false, restoreAsk = null, backups = null, info = "", games = null;
+  function open(msg) { mount(); info = msg || ""; delAsk = false; restoreAsk = null; backups = null; renderPanel(); panel.classList.add("on"); const c = panel.querySelector(".pclose"); if (c) c.focus(); if (user) { loadBackups(); loadGames(); } }
+  // Spielkonten aus dem HFH Client (GET /api/client/konten): 0 = „Nächster Schritt“ zeigen (17.12.2026, nach der Anmeldung wusste ein neuer Nutzer nicht weiter
+  // und hielt „Export“ für den nächsten Schritt). null = unbekannt (ohne Functions, Fehler): dann ebenfalls den nächsten Schritt zeigen.
+  async function loadGames() {
+    try { const r = await fetch("/api/client/konten", { credentials: "same-origin" }); if (!r.ok) return; const caps = (await r.json()).caps || []; games = new Set(caps.map(c => c.region + ":" + c.game_uid)).size; } catch (e) { return; }
+    if (panel.classList.contains("on") && user) renderPanel();
+  }
   function close() { if (panel.querySelector("[data-c]")) return; panel.classList.remove("on"); }   // Konfliktfrage nur per Knopf beantworten
   async function loadBackups() { try { backups = (await api("backups")).backups; } catch (e) { backups = []; } if (panel.classList.contains("on")) renderPanel(); }
   function renderPanel() {
@@ -264,6 +275,8 @@
       const a = avatarUrl(user), snap = snapshot(), n = Object.keys(snap).length, kb = Math.round(Object.values(snap).reduce((s, v) => s + v.length, 0) / 1024);
       h += `<div class="who">${a ? `<img src="${a}" alt="" referrerpolicy="no-referrer">` : `<span class="ini">${esc((user.name || "?")[0].toUpperCase())}</span>`}<div><div>${t.hi(esc(user.name))}</div><small>${meta.t ? t.synced(new Date(meta.t).toLocaleString(loc)) : t.never} · ${t.items(n, kb)}</small></div></div>`;
       if (status) h += `<p class="pnote st">${esc(status)}</p>`;
+      h += games ? `<div class="pnext has"><b>🎮 ${t.gameH(games)}</b><span class="pbtns"><a class="ibtn" href="#cc/inventory" data-a="go">${t.gameB}</a><a class="ibtn" href="/client/accounts/">${t.gameAll}</a></span></div>`
+        : `<div class="pnext"><b>➡️ ${t.nextH}</b><span>${t.nextD}</span><span class="pbtns"><a class="ibtn hot" href="/client/download/">🖥️ ${t.nextB}</a><a class="ibtn" href="#scan/app" data-a="go">📱 ${t.nextApp}</a></span></div>`;
       h += `<div class="pbtns"><button type="button" class="ibtn" data-a="sync">⟳ ${t.syncNow}</button><a class="ibtn" href="${API}export" download>⬇ ${t.export}</a><label class="ibtn">⬆ ${t.import}<input type="file" accept="application/json,.json" hidden data-a="import"></label></div>`;
       h += `<p class="pnote">${t.what}</p>`;
       h += `<h3>${t.backups}</h3>`;
@@ -286,10 +299,11 @@
 
   async function action(a, el) {
     const t = T();
+    if (a === "go") { close(); return; }   // Link im Fenster (Simulator, App-Seite): Fenster zu, die Hülle wechselt die Seite
     if (a === "sync") { status = t.syncing; renderPanel(); await sync(false); status = lastErr ? t.fail : t.ok; renderPanel(); loadBackups(); }
     else if (a === "logout") {
       try { await api("logout", {}); } catch (e) {}
-      user = null; status = ""; paintBtn(); renderPanel();
+      user = null; status = ""; games = null; paintBtn(); renderPanel();
     }
     else if (a === "del") { delAsk = true; renderPanel(); }
     else if (a === "nodel") { delAsk = false; renderPanel(); }
