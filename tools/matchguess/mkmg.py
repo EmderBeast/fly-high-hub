@@ -16,7 +16,7 @@ def btxt(i): b=B[str(i)]; return {'de':fill(b['de'],b['v']),'en':fill(b['en'],b[
 pools={}
 for s in range(1,9):
   pools[s]=[int(k) for k,b in B.items() if int(k)<=50 and (s in b['sg'] if isinstance(b['sg'],list) else b['sg']==s)]
-used=set(i for p in pools.values() for i in p)|{136,105,106,5,107,207,1,202,3,236,204,210,110}
+used=set(i for p in pools.values() for i in p)|{136,105,106,5,107,207,1,202,3,236,204,210,110,111}
 mood={}
 for r in X['mood']:
   mood.setdefault(r['Rare'],[0,0,0])[r['Mood']-1]+=r['Weight']
@@ -63,7 +63,10 @@ out['days']=dict(sorted(out['days'].items()))
 out['na']={'days':{
   '2026-12-15':{'pair':PIDX[(2,6)],'p':55,'sup':[18.51,81.49],'close':'2026-12-16T01:30:00Z',
      'a':{'lu':[1201,1203,1212,1216,1204,1202,1207],'mood':[0,1,0,1,0,0,0],'buff':204,'spec':'Power'},
-     'b':{'lu':[1704,1702,1707,1703,1712,1705,1711],'mood':[-1,0,0,1,0,1,-1],'buff':210,'spec':'Power'}}}}
+     'b':{'lu':[1704,1702,1707,1703,1712,1705,1711],'mood':[-1,0,0,1,0,1,-1],'buff':210,'spec':'Power'}},
+  '2026-12-17':{'pair':PIDX[(1,6)],'p':45,'sup':[62.43,37.57],'close':'2026-12-18T01:00:00Z',
+     'a':{'lu':[1102,1105,1110,1101,1106,1111,1104],'mood':[0,0,0,0,0,0,0],'buff':111,'spec':'Power'},
+     'b':{'lu':[1707,1704,1712,1705,1703,1702,1711],'mood':[0,0,0,-1,0,0,0],'buff':3,'spec':'Power'}}}}
 # NA-Tage aus den Meldungen der HFH-Client-Nutzer (hubcaps.py -> auto.py -> data/auto-days-na.json): wie bei Global
 AN=os.path.join(HERE,'data','auto-days-na.json')
 if os.path.exists(AN):
