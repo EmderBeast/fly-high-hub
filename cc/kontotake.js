@@ -20,7 +20,7 @@
   function load() {
     if (lib) return lib;
     lib = Promise.all([
-      window.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL('../scan/konto.js?v=3', here).href; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js fehlt')); document.head.appendChild(s); }),
+      window.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL('../scan/konto.js?v=6', here).href; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js fehlt')); document.head.appendChild(s); }),
       fetch(new URL('../scan/data/capmap.json?v=2', here).href).then(r => { if (!r.ok) throw new Error('capmap.json fehlt'); return r.json(); })
     ]).then(([, map]) => map);
     lib.catch(() => { lib = null; });
@@ -39,6 +39,8 @@
     }
     // scanImport: same as "Scan-Datei laden" (report lines under the button, toast); accountImport throws on errors
     if (A.scanImport) A.scanImport(scan); else A.accountImport(scan);
+    // the game's own lineups as team tabs with their in-game names, coach and cheers (cc/konten.js, 17.12.2026)
+    let lineups = 0; try { if (window.HFHKonten) lineups = HFHKonten.applyTeams(cap, map, scan) || 0; } catch (e) { console.warn('konten', e); }
     // From the app or the HFH Client (not a file chosen on purpose in another profile): show "Mein Account" right away,
     // otherwise the inventory page shows the profile that was open before ("0 marked") and the import looks failed.
     if (A.S && A.S.prof !== 'mine' && from !== 'datei' && typeof A.switchProfile === 'function') A.switchProfile('mine');
@@ -49,6 +51,7 @@
     const msg = de()
       ? [`${info.players} Spieler`, `${info.potsWorn + info.pots} legendäre Potentials` + (other ? ` (${other} andere unter „Meine Potentials“)` : ''), `${info.mems} Memories (${info.memCopies || info.mems} Exemplare)`, `${info.coaches} Coaches`, `${info.cheers} Cheers`]
       : [`${info.players} players`, `${info.potsWorn + info.pots} legendary potentials` + (other ? ` (${other} others under "My potentials")` : ''), `${info.mems} memories (${info.memCopies || info.mems} copies)`, `${info.coaches} coaches`, `${info.cheers} cheers`];
+    if (lineups) msg.push(de() ? `${lineups} Teams aus dem Spiel als Tabs` : `${lineups} teams from the game as tabs`);
     // resources -> Diamanten-Rechner + Pull-Planer (wiki/index.html + wiki/lib/pullplan.js lesen "hfh:konto:res")
     const r = scan.res;
     if (r) {

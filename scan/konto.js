@@ -199,7 +199,7 @@
           const pb = map.cbuff[num(b, 2)], pos = JOB[num(b, 1)];
           if (pb && pb[0] && pos) pas.push({t: pb[0], pos, v: pb[1]});
         }
-        out.coaches.push({id: row[2] || null, name: row[0], lv: Math.max(1, row[1] - 1), level: num(c, 3, 1), pas});
+        out.coaches.push({id: row[2] || null, name: row[0], lv: Math.max(1, row[1] - 1), level: num(c, 3, 1), pas, inst: big(c, 1)});   // inst: welcher Coach in welcher Aufstellung steht (formations)
       }
       info.coaches = out.coaches.length;
     }
@@ -254,7 +254,8 @@
     for (const f of subs(t, 1)) {
       const n = num(f, 1), ids = ints(f, 3).map(String), who = i => (i && i !== '0' ? inst.get(i) || null : null);
       const court = ids.slice(0, 6).map(who); if (!court.some(Boolean)) continue;
-      out.push({n, name: names.get(n) || '', court, libero: who(ids[6]), bench: ids.slice(7, 13).map(who).filter(Boolean), uses: uses.get(n) || []});
+      // 17.12.2026: Feld 12 = Instanz-ID des Coaches dieser Aufstellung (wie 0x5501 Feld 1), Feld 6 = die drei eingesetzten Cheers (Nummern wie capmap cheer)
+      out.push({n, name: names.get(n) || '', court, libero: who(ids[6]), bench: ids.slice(7, 13).map(who).filter(Boolean), uses: uses.get(n) || [], coachInst: big(f, 12), cheerNos: ints(f, 6).map(Number)});
     }
     return out.sort((a, b) => a.n - b.n);
   }

@@ -1,0 +1,136 @@
+// CC-Sim: Spielkonten, Mitschnitte je Konto und die Aufstellungen aus dem Spiel als Team-Tabs (cc/konten.js, 17.12.2026).
+// Run: node tools/cc/konten-test.cjs [hub-root]   (braucht playwright). Ohne private Daten: zwei erfundene Spielkonten mit
+// je zwei Mitschnitten (Protobuf hier gebaut), /api/client/konten und /api/client/konto?id=N werden im Browser nachgestellt.
+const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
+const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const server = http.createServer((q, r) => {
+  let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+});
+let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };
+
+// ---- kleiner Protobuf-Schreiber ----
+const vint = v => { v = BigInt(v); const o = []; do { let b = Number(v & 127n); v >>= 7n; if (v) b |= 128; o.push(b); } while (v); return Buffer.from(o); };
+const fv = (n, v) => Buffer.concat([vint((n << 3) | 0), vint(v)]);
+const fb = (n, buf) => Buffer.concat([vint((n << 3) | 2), vint(buf.length), buf]);
+const INST = id => 1500000000000000000n + BigInt(id);            // Instanz-ID einer Karte = erfundene große Zahl + Charakter-ID
+// cards: [id, level]; lineups: [{n, name, court[6], libero, bench[], coach (conf), use (fight type)}]
+function capOf(cards, lineups, t) {
+  const m0901 = Buffer.concat(cards.map(([id, lv]) => fb(1, fb(1, Buffer.concat([fv(1, INST(id)), fv(3, id), fv(4, lv), fv(6, 5)])))));
+  const coaches = [...new Set(lineups.map(l => l.coach).filter(Boolean))];
+  const m5501 = Buffer.concat(coaches.map(c => fb(1, Buffer.concat([fv(1, 1600000000000000000n + BigInt(c)), fv(2, c), fv(3, 15)]))));
+  const m0B01 = Buffer.concat([
+    ...lineups.map(l => fb(1, Buffer.concat([fv(1, l.n), fb(3, Buffer.concat([...l.court, l.libero, ...l.bench, ...Array(6 - l.bench.length).fill(0)].map(id => vint(id ? INST(id) : 0)))), ...(l.coach ? [fv(12, 1600000000000000000n + BigInt(l.coach))] : [])]))),
+    ...lineups.map(l => fb(3, Buffer.concat([fv(1, l.n), fb(2, Buffer.from(l.name, 'utf8'))]))),
+    ...lineups.filter(l => l.use).map(l => fb(4, Buffer.concat([fv(1, l.use), fv(2, l.n)])))]);
+  return { hfhcap: 1, src: 'client', t, msgs: { '0901': m0901.toString('base64'), '5501': m5501.toString('base64'), '0B01': m0B01.toString('base64') } };
+}
+
+(async () => {
+  await new Promise(k => server.listen(0, '127.0.0.1', k)); const BASE = `http://127.0.0.1:${server.address().port}`;
+  const capmap = JSON.parse(fs.readFileSync(path.join(ROOT, 'scan/data/capmap.json'), 'utf8'));
+  const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 1400, height: 900 }, locale: 'en-US' });
+  const p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(String(e.message || e)));
+  await p.addInitScript(() => { try { localStorage.setItem('hfh-cc-sim-v1:tutOff', 'true'); localStorage.setItem('hfh:lang', 'en'); } catch (e) {} });
+
+  // Karten der Seite: je Position genug für zwei Aufstellungen
+  await p.goto(BASE + '/cc/index.html#lineup', { waitUntil: 'load' });
+  await p.waitForFunction(() => window.HFH && HFH.ccApi && HFH.ccApi().S && window.HFHKonten, null, { timeout: 60000 });
+  const pos = await p.evaluate(() => { const D = HFH.ccApi().D(), o = {}; D.characters.forEach(x => { (o[x.pos] = o[x.pos] || []).push(x.id); }); return o; });
+  const cn = await p.evaluate(() => HFH.ccApi().D().coaches.map(x => String(x.name).toLowerCase().replace(/[^a-z]/g, '')));
+  const coachConf = []; for (const k of Object.keys(capmap.coach).map(Number)) { const n = String(capmap.coach[k][0]).toLowerCase().replace(/[^a-z]/g, ''); if (cn.includes(n) && !coachConf.some(x => capmap.coach[x][0] === capmap.coach[k][0])) coachConf.push(k); if (coachConf.length === 2) break; }
+  const P = k => pos[k], li = P('Li'), ws = P('WS'), mb = P('MB'), st = P('S'), op = P('OP');
+  const A1 = { n: 0, name: 'Main', court: [st[0], ws[0], mb[0], op[0], ws[1], mb[1]], libero: li[0], bench: [ws[2], mb[2], st[1]], coach: coachConf[0], use: 2 };
+  const A2 = { n: 1, name: 'SiTest', court: [st[1], ws[2], mb[2], op[1], ws[3], mb[3]], libero: li[1], bench: [ws[0]], coach: coachConf[1], use: 7 };
+  const A3 = { n: 2, name: 'CC', court: [st[0], ws[3], mb[1], op[0], ws[0], mb[2]], libero: li[0], bench: [ws[1], mb[0]], coach: coachConf[0], use: 9 };
+  const A4 = { n: 3, name: 'Attack', court: [st[1], ws[1], mb[0], op[1], ws[2], mb[3]], libero: li[1], bench: [], use: 15 };
+  const A3b = Object.assign({}, A3, { court: [st[0], ws[4], mb[1], op[0], ws[0], mb[2]] });   // im Spiel geändert
+  const cards = [...new Set([A1, A2, A3, A4, A3b].flatMap(l => [...l.court, l.libero, ...l.bench]))].map(id => [id, 80]);
+  const B1 = { n: 0, name: 'Zweit', court: [st[2], ws[5], mb[4], op[2], ws[6], mb[5]], libero: li[2], bench: [], use: 9 };
+  const cardsB = [...B1.court, B1.libero].map(id => [id, 60]);
+  const NOW = Date.now();
+  const CAPS = { 11: capOf(cards, [A1, A2, A3, A4], NOW - 86400e3), 12: capOf(cards, [A1, A2, A3b, A4], NOW - 3600e3), 21: capOf(cardsB, [B1], NOW - 7200e3) };
+  let LIST = [{ id: 11, region: 'gl', game_uid: '1001', instance: 'LD-Main', name: 'Emder', t: NOW - 86400e3, size: 1 }, { id: 21, region: 'gl', game_uid: '2002', instance: 'WCYgarch', name: 'WCYGREN', t: NOW - 7200e3, size: 1 }];
+  let loggedIn = false;
+  await p.route('**/api/client/konten', r => loggedIn ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ caps: LIST.slice().sort((x, y) => y.t - x.t) }) }) : r.fulfill({ status: 401, contentType: 'application/json', body: '{"error":"login"}' }));
+  await p.route('**/api/client/konto?id=*', r => { const id = +new URL(r.request().url()).searchParams.get('id'); return CAPS[id] ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(CAPS[id]) }) : r.fulfill({ status: 404, body: '{}' }); });
+
+  const open = async () => {
+    await p.goto('about:blank'); await p.goto(BASE + '/cc/index.html#lineup', { waitUntil: 'load' });
+    await p.waitForFunction(() => window.HFH && HFH.ccApi && HFH.ccApi().S && window.HFHKonten && document.querySelector('.teamtabs'), null, { timeout: 60000 });
+    await p.waitForTimeout(2500); await p.evaluate(() => { const s = document.getElementById('tutSkip'); if (s) s.click(); });
+  };
+  const state = () => p.evaluate(() => { const A = HFH.ccApi(), S = A.S; const ids = T => [1, 2, 3, 4, 5, 6].map(i => T.slots[i] ? T.slots[i].id : 0);
+    return { prof: S.prof, accs: S.accounts.list.map(a => ({ name: a.name, game: a.game ? a.game.key : '', cap: a.game ? a.game.capId : 0, cur: a.id === S.accounts.cur })),
+      tabs: S.teams.map(t => ({ name: t.name, game: !!t.game, ids: ids(t.team), li: t.team.libero ? t.team.libero.id : 0, bench: (t.team.bench || []).filter(Boolean).map(x => x.id), coach: t.team.coach && t.team.coach.id || 0, lf: t.team.liberoFor })),
+      cur: S.cur, own: (S.profiles.mine.own && S.profiles.mine.own.chars || []).length }; });
+
+  // 1) nicht eingeloggt: alles wie bisher, vier leere Teams, Libero-Wechsel aus
+  await open(); let s = await state();
+  ok(s.accs.length === 1 && !s.accs[0].game && s.tabs.length === 4 && s.tabs.every(t => !t.game), 'ohne Login: ein Account, vier eigene Teams');
+  ok(s.tabs.every(t => t.lf === 'off'), 'neue Teams: Libero-Wechsel steht auf Aus');
+
+  // 2) eingeloggt, zwei Spielkonten: der neueste Mitschnitt des ersten kommt von selbst, das zweite steht zur Auswahl
+  loggedIn = true; await open(); s = await state();
+  ok(s.accs.length === 2 && s.accs.every(a => a.game), `zwei Spielkonten als Accounts: ${s.accs.map(a => a.name).join(', ')}`);
+  const curA = s.accs.find(a => a.cur);
+  ok(curA && curA.cap && s.own > 0, `aktiver Account „${curA && curA.name}“: Mitschnitt ${curA && curA.cap} übernommen (${s.own} Karten)`);
+  // welches Konto zuerst aktiv ist, hängt an der Reihenfolge (neuestes zuerst): hier WCYGREN (2 h alt) vor Emder (1 Tag alt)
+  const wantFirst = curA.game === 'gl:2002' ? [B1] : [A1, A2, A3, A4];
+  ok(s.tabs.filter(t => t.game).length === wantFirst.length && s.tabs.filter(t => t.game).every((t, i) => t.name === wantFirst[i].name), `Team-Tabs heißen wie im Spiel: ${s.tabs.filter(t => t.game).map(t => t.name).join(', ')}`);
+
+  // 3) auf das andere Spielkonto wechseln: dessen neuester Mitschnitt und seine Teams
+  await p.evaluate(() => { const A = HFH.ccApi(); const o = A.S.accounts.list.find(a => a.game && a.game.key === 'gl:1001'); A.switchAccount(o.id); });
+  await p.waitForTimeout(2500); s = await state();
+  const em = s.accs.find(a => a.cur);
+  ok(em.game === 'gl:1001' && em.cap === 11, 'Wechsel auf „Emder“: Mitschnitt 11 geladen');
+  const g = s.tabs.filter(t => t.game);
+  ok(g.length === 4 && ['Main', 'SiTest', 'CC', 'Attack'].every((n, i) => g[i].name === n), 'vier Tabs: Main, SiTest, CC, Attack');
+  ok(JSON.stringify(g[0].ids) === JSON.stringify(A1.court) && g[0].li === A1.libero && JSON.stringify(g[0].bench) === JSON.stringify(A1.bench), 'Aufstellung „Main“ 1:1 (Feld, Libero, Bank)');
+  ok(g[0].coach > 0 && g[1].coach > 0 && g[0].coach !== g[1].coach && g[3].coach === 0, 'Coach je Aufstellung wie im Spiel (Attack ohne Coach)');
+  ok(s.tabs[s.cur].name === 'CC', 'geöffnet ist die Aufstellung, die im Spiel für Club Contest gewählt ist');
+  ok(s.tabs.length === 4, 'leere Standard-Teams sind weg, „+“ legt eigene an');
+
+  // 4) eigenes Team dazu, dann „Main“ ändern und zurücksetzen
+  await p.click('#ttAdd'); await p.waitForTimeout(400);
+  await p.evaluate(() => { const A = HFH.ccApi(); A.switchTeam(0); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { const A = HFH.ccApi(), S = A.S; const a = S.team.slots[2]; S.team.slots[2] = S.team.slots[5]; S.team.slots[5] = a; A.save(); A.renderAll(); });
+  s = await state(); ok(JSON.stringify(s.tabs[0].ids) !== JSON.stringify(A1.court), '„Main“ von Hand geändert');
+  await p.click('.tt.on'); await p.waitForSelector('#ttGameRes'); await p.click('#ttGameRes');
+  const q = await p.evaluate(() => document.querySelector('.tt.edit.ask .tt-q').textContent);
+  ok(/Load the original\?/.test(q), 'Rückfrage „Load the original?“');
+  await p.click('#ttGameY'); await p.waitForTimeout(400); s = await state();
+  ok(JSON.stringify(s.tabs[0].ids) === JSON.stringify(A1.court), 'zurückgesetzt: wieder die Aufstellung aus dem Spiel');
+  ok(s.tabs.length === 5 && !s.tabs[4].game, 'das eigene Team bleibt daneben stehen');
+
+  // 5) neuer Mitschnitt (CC im Spiel geändert): unveränderter Tab zieht mit; älteren wieder auswählen
+  LIST.push({ id: 12, region: 'gl', game_uid: '1001', instance: 'LD-Main', name: 'Emder', t: NOW - 3600e3, size: 1 });
+  await open(); s = await state();
+  ok(s.accs.find(a => a.cur).cap === 12 && JSON.stringify(s.tabs[2].ids) === JSON.stringify(A3b.court), 'neuer Mitschnitt 12 von selbst: Tab „CC“ hat die neue Aufstellung');
+  await p.click('#accBtn'); await p.waitForSelector('#accCap');
+  const opts = await p.evaluate(() => [...document.querySelectorAll('#accCap option')].length);
+  ok(opts === 2, 'Account-Menü: Auswahl mit neuestem und älterem Mitschnitt');
+  const menu = await p.evaluate(() => document.querySelector('.acc-menu').innerText);
+  ok(/WCYGREN/.test(menu) && /Emder/.test(menu), 'beide Spielkonten stehen im Menü');
+  await p.screenshot({ path: path.join(require('os').tmpdir(), 'konten-menu.png') });
+  await p.selectOption('#accCap', '11'); await p.waitForTimeout(2500); s = await state();
+  ok(s.accs.find(a => a.cur).cap === 11 && JSON.stringify(s.tabs[2].ids) === JSON.stringify(A3.court), 'älterer Mitschnitt 11 gewählt: Tab „CC“ wieder wie damals');
+  await open(); s = await state();
+  ok(s.accs.find(a => a.cur).cap === 11, 'der gewählte ältere Mitschnitt bleibt nach dem Neuladen (angeheftet)');
+
+  // 6) ohne Wechsel simulieren: Warnung
+  await p.evaluate(() => { const A = HFH.ccApi(); A.switchTeam(0); }); await p.waitForTimeout(300);
+  await p.click('#sbSim'); await p.waitForFunction(() => HFH.ccApi().S.result && !HFH.ccApi().S.running, null, { timeout: 120000 }); await p.waitForTimeout(300);
+  const w = await p.evaluate(() => { const e = document.getElementById('subWarn'); return e ? e.innerText : ''; });
+  ok(/no substitutions set/i.test(w), 'Simulieren ohne Wechsel: Warnung über dem Ergebnis');
+  const tiles = await p.evaluate(() => [...document.querySelectorAll('#results .tiles:not(.acts) .tile .k')].filter(e => e.offsetParent).map(e => e.textContent.trim()));
+  ok(JSON.stringify(tiles.slice(0, 4)) === JSON.stringify(['Avg. score', 'Highest score', 'Lowest score', 'Rallies per match']) && !tiles.includes('Specialty'), `Kacheln: ${tiles.join(' | ')}`);
+  await p.screenshot({ path: path.join(require('os').tmpdir(), 'konten-result.png'), fullPage: false });
+
+  ok(!errs.length, 'keine JavaScript-Fehler' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
+  await b.close(); server.close();
+  console.log(fail ? `\n${fail} Prüfung(en) fehlgeschlagen` : '\nalles ok');
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
