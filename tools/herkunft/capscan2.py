@@ -18,7 +18,8 @@ def walk(msg, acc):
             elif isinstance(v, int) and fd.name in ('skill_id', 'buff_id') and v > 1000000: acc.add(v)
 out = {}
 for path in sorted(Path('../decoded').glob('*match_msgs.json')):
-    reg = 'JP' if path.name.startswith('hfa_') else 'GL'
+    # Japan sind nur diese beiden Aufnahmen (Zweit-Konto); alle anderen hfa_*-Dateien sind Emders Global-Konto (Bestand 17.12.2026)
+    reg = 'JP' if path.name.startswith(('hfa_ch1911', 'hfa_runs4')) else 'GL'
     rec = []
     for info, rallies in C.matches_in(path):
         acc = set()

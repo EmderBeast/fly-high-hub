@@ -338,7 +338,7 @@ window.HFH_JPCHG.params = {
         obs: ["Spielerbeobachtung · unbestätigt", "Nach Beobachtung im Spiel (Discord/Screenshots) umgesetzt, nicht durch Mitschnitt belegt."], game: ["Im Spiel bestätigt", "Im Spiel geprüft (z. B. Effect-Info-Screenshot)."] },
       jp: "JP", gl: "Global", m: (n) => `${n} Match${n === 1 ? "" : "es"}`, tbl: "Tabelle", tGL: "Global", tJP: "JP", pairs: (n) => `${n} Tabellenwert${n === 1 ? "" : "e"} = Simulator`,
       caps: (o) => `Ausgewertet: ${o.caps.JP[1]} JP-Matches aus ${o.caps.JP[0]} Mitschnitten und ${o.caps.GL[1]} Global-Matches aus ${o.caps.GL[0]} Mitschnitten. Stand ${o.v}, Simulator ${o.sim}.`,
-      note: "Hinweis", player: "Spieler", part: "Teil", all: "Alle", only: "Nur", search: "Spieler suchen…", bonds: "Bonds", mems: "Memories", legend: "Legende", more: "Alle Spieler als Liste",
+      note: "Hinweis", bench: "Wirkt auch von der Bank (Karte stand nie auf dem Feld)", player: "Spieler", part: "Teil", all: "Alle", only: "Nur", search: "Spieler suchen…", bonds: "Bonds", mems: "Memories", legend: "Legende", more: "Alle Spieler als Liste",
       sum: "Übersicht", none: "Keine Daten", miss: "Für diesen Teil gibt es keinen Eintrag." },
     en: { tab: "Sources", h: "Where do the mechanics come from?", sec: "Where the mechanics come from",
       intro: "For every skill, resonance, bond and memory this shows what the CC simulator (and so the wiki, tier list and Peak) is based on. The strongest source comes first. Anything not certain is marked unconfirmed.",
@@ -347,7 +347,7 @@ window.HFH_JPCHG.params = {
         obs: ["Player observation · unconfirmed", "Built from observations in the game (Discord/screenshots), not backed by a capture."], game: ["Confirmed in game", "Checked in the game (e.g. Effect Info screenshot)."] },
       jp: "JP", gl: "Global", m: (n) => `${n} match${n === 1 ? "" : "es"}`, tbl: "Table", tGL: "Global", tJP: "JP", pairs: (n) => `${n} table value${n === 1 ? "" : "s"} = simulator`,
       caps: (o) => `Analysed: ${o.caps.JP[1]} JP matches from ${o.caps.JP[0]} captures and ${o.caps.GL[1]} Global matches from ${o.caps.GL[0]} captures. As of ${o.v}, simulator ${o.sim}.`,
-      note: "Note", player: "Player", part: "Part", all: "All", only: "Only", search: "Search player…", bonds: "Bonds", mems: "Memories", legend: "Legend", more: "All players as a list",
+      note: "Note", bench: "Also works from the bench (card never on the court)", player: "Player", part: "Part", all: "All", only: "Only", search: "Search player…", bonds: "Bonds", mems: "Memories", legend: "Legend", more: "All players as a list",
       sum: "Overview", none: "No data", miss: "No entry for this part." },
     fr: { tab: "Sources", h: "D'où viennent les mécaniques ?", sec: "Origine des mécaniques",
       intro: "Pour chaque compétence, résonance, liaison et souvenir, on voit ici sur quoi s'appuie le simulateur CC (et donc le wiki, la tier list et Peak). La source la plus solide vient en premier. Ce qui n'est pas sûr est marqué non confirmé.",
@@ -356,7 +356,7 @@ window.HFH_JPCHG.params = {
         obs: ["Observation de joueurs · non confirmé", "Fait d'après des observations en jeu (Discord/captures d'écran), sans capture à l'appui."], game: ["Confirmé en jeu", "Vérifié en jeu (p. ex. capture d'écran Effect Info)."] },
       jp: "JP", gl: "Global", m: (n) => `${n} match${n === 1 ? "" : "s"}`, tbl: "Table", tGL: "Global", tJP: "JP", pairs: (n) => `${n} valeur${n === 1 ? "" : "s"} de table = simulateur`,
       caps: (o) => `Analysé : ${o.caps.JP[1]} matchs JP issus de ${o.caps.JP[0]} captures et ${o.caps.GL[1]} matchs Global issus de ${o.caps.GL[0]} captures. État au ${o.v}, simulateur ${o.sim}.`,
-      note: "Remarque", player: "Joueur", part: "Partie", all: "Tous", only: "Seulement", search: "Chercher un joueur…", bonds: "Liaisons", mems: "Souvenirs", legend: "Légende", more: "Tous les joueurs en liste",
+      note: "Remarque", bench: "Agit aussi depuis le banc (carte jamais sur le terrain)", player: "Joueur", part: "Partie", all: "Tous", only: "Seulement", search: "Chercher un joueur…", bonds: "Liaisons", mems: "Souvenirs", legend: "Légende", more: "Tous les joueurs en liste",
       sum: "Vue d'ensemble", none: "Pas de données", miss: "Pas d'entrée pour cette partie." },
     es: { tab: "Fuentes", h: "¿De dónde salen las mecánicas?", sec: "Origen de las mecánicas",
       intro: "Para cada habilidad, resonancia, vínculo y recuerdo se ve aquí en qué se basa el simulador CC (y con él la wiki, la tier list y Peak). La fuente más sólida va primero. Lo que no es seguro está marcado como no confirmado.",
@@ -365,7 +365,7 @@ window.HFH_JPCHG.params = {
         obs: ["Observación de jugadores · no confirmado", "Hecho según observaciones en el juego (Discord/capturas de pantalla), sin captura que lo respalde."], game: ["Confirmado en el juego", "Comprobado en el juego (p. ej. captura de pantalla de Effect Info)."] },
       jp: "JP", gl: "Global", m: (n) => `${n} partido${n === 1 ? "" : "s"}`, tbl: "Tabla", tGL: "Global", tJP: "JP", pairs: (n) => `${n} valor${n === 1 ? "" : "es"} de tabla = simulador`,
       caps: (o) => `Analizado: ${o.caps.JP[1]} partidos JP de ${o.caps.JP[0]} capturas y ${o.caps.GL[1]} partidos Global de ${o.caps.GL[0]} capturas. Estado del ${o.v}, simulador ${o.sim}.`,
-      note: "Nota", player: "Jugador", part: "Parte", all: "Todos", only: "Solo", search: "Buscar jugador…", bonds: "Vínculos", mems: "Recuerdos", legend: "Leyenda", more: "Todos los jugadores en lista",
+      note: "Nota", bench: "También actúa desde el banquillo (carta nunca en la cancha)", player: "Jugador", part: "Parte", all: "Todos", only: "Solo", search: "Buscar jugador…", bonds: "Vínculos", mems: "Recuerdos", legend: "Leyenda", more: "Todos los jugadores en lista",
       sum: "Resumen", none: "Sin datos", miss: "No hay entrada para esta parte." },
     pt: { tab: "Fontes", h: "De onde vêm as mecânicas?", sec: "Origem das mecânicas",
       intro: "Para cada habilidade, ressonância, vínculo e memória, aqui se vê em que o simulador CC (e com ele a wiki, a tier list e o Peak) se baseia. A fonte mais sólida vem primeiro. O que não é certo está marcado como não confirmado.",
@@ -374,7 +374,7 @@ window.HFH_JPCHG.params = {
         obs: ["Observação de jogadores · não confirmado", "Feito a partir de observações no jogo (Discord/capturas de tela), sem captura que comprove."], game: ["Confirmado no jogo", "Verificado no jogo (p. ex. captura de tela do Effect Info)."] },
       jp: "JP", gl: "Global", m: (n) => `${n} partida${n === 1 ? "" : "s"}`, tbl: "Tabela", tGL: "Global", tJP: "JP", pairs: (n) => `${n} valor${n === 1 ? "" : "es"} de tabela = simulador`,
       caps: (o) => `Analisado: ${o.caps.JP[1]} partidas JP de ${o.caps.JP[0]} capturas e ${o.caps.GL[1]} partidas Global de ${o.caps.GL[0]} capturas. Situação em ${o.v}, simulador ${o.sim}.`,
-      note: "Nota", player: "Jogador", part: "Parte", all: "Todos", only: "Só", search: "Buscar jogador…", bonds: "Vínculos", mems: "Memórias", legend: "Legenda", more: "Todos os jogadores em lista",
+      note: "Nota", bench: "Também age do banco (carta nunca em quadra)", player: "Jogador", part: "Parte", all: "Todos", only: "Só", search: "Buscar jogador…", bonds: "Vínculos", mems: "Memórias", legend: "Legenda", more: "Todos os jogadores em lista",
       sum: "Resumo", none: "Sem dados", miss: "Não há entrada para esta parte." }
   };
   const srT = () => SRCT[L()] || SRCT.en;
@@ -415,21 +415,24 @@ window.HFH_JPCHG.params = {
     "Set-Buff geht an Akaashi (5202) wie Text: Mitschnitt hfa_peak2111c": "The Set buff goes to Akaashi (5202) as in the text: capture hfa_peak2111c",
     "Aktiv nur mit allen 3 in der Startaufstellung; nach Einwechslung ab der nächsten Rally (Mitschnitte garena/hfa_peak2111)": "Active only with all 3 in the starting lineup; after a substitution from the next rally on (captures garena/hfa_peak2111)" };
   const srcNote = (r) => { const n = (r && r[5]) || ""; return L() === "de" ? n : SRC_NOTE_EN[n] || n; };
+  // r[6] = [JP, Global] Matches, in denen der Teil wirkte, während die Karte nur auf der Bank saß (Prüfer client/tests/scan.cjs)
+  const srcBench = (r) => { const t = srT(), b = (r && r[6]) || [0, 0]; return b[0] || b[1] ? `${t.bench}: ${[b[0] ? `${t.jp} ${t.m(b[0])}` : "", b[1] ? `${t.gl} ${t.m(b[1])}` : ""].filter(Boolean).join(" · ")}` : ""; };
   const srcTip = (r) => { const t = srT(), x = t.cls[r[0]]; const bits = [x[1]];
     if (r[1] || r[2]) bits.push([r[1] ? `${t.jp}: ${t.m(r[1])}` : "", r[2] ? `${t.gl}: ${t.m(r[2])}` : ""].filter(Boolean).join(", "));
     if (r[3]) bits.push(`${t.tbl}: ${[r[3] & 1 ? t.tGL : "", r[3] & 2 ? t.tJP : ""].filter(Boolean).join(" + ")}`);
     if (r[4]) bits.push(t.pairs(r[4]));
+    if (r[6]) bits.push(srcBench(r));
     if (r[5]) bits.push(`${t.note}: ${srcNote(r)}`);
     return bits.join("\n"); };
   const srcLabel = (r) => { const t = srT(); let l = t.cls[r[0]][0]; if (r[0] === "cap") l += " " + [r[1] ? t.jp : "", r[2] ? t.gl : ""].filter(Boolean).join(" + "); return l; };
-  const srcB = (r) => r ? `<span class="src-b src-${r[0]}" title="${esc(srcTip(r))}">${esc(srcLabel(r))}${r[5] ? " ⓘ" : ""}</span>` : "";
+  const srcB = (r) => r ? `<span class="src-b src-${r[0]}" title="${esc(srcTip(r))}">${esc(srcLabel(r))}${r[6] ? " 🪑" : ""}${r[5] ? " ⓘ" : ""}</span>` : "";
   const srcLegend = () => { const t = srT(); return `<div class="src-leg">${SRC_ORDER.map((k) => `<div><span class="src-b src-${k}">${esc(t.cls[k][0])}</span> <span class="hint2">${esc(t.cls[k][1])}</span></div>`).join("")}</div>`; };
   function srcPlayerSec(c) {
     const g = srcRec("c", c.id); if (!g) return "";
     const t = srT(), u0 = u();
     const rows = ["S1", "S2", "S3", "S4", "R2", "R4"].filter((k) => g[k]).map((k) => { const r = g[k], s = c.skills[k];
       const nm = k[0] === "S" ? `${u0.skill} ${k.slice(1)}${s && s.name ? " · " + esc(gt(s.name)) : ""}` : `${w().res} ${k.slice(1)}`;
-      return `<tr><td class="nw">${nm}</td><td>${srcB(r)}</td><td class="hint2">${esc([r[1] ? `${t.jp} ${t.m(r[1])}` : "", r[2] ? `${t.gl} ${t.m(r[2])}` : ""].filter(Boolean).join(" · "))}${r[5] ? `<div>${esc(srcNote(r))}</div>` : ""}</td></tr>`; });
+      return `<tr><td class="nw">${nm}</td><td>${srcB(r)}</td><td class="hint2">${esc([r[1] ? `${t.jp} ${t.m(r[1])}` : "", r[2] ? `${t.gl} ${t.m(r[2])}` : ""].filter(Boolean).join(" · "))}${r[6] ? `<div>🪑 ${esc(srcBench(r))}</div>` : ""}${r[5] ? `<div>${esc(srcNote(r))}</div>` : ""}</td></tr>`; });
     const bonds = (c.bonds || []).map((b) => D.bondById[b]).filter(Boolean).map((b) => { const r = srcRec("b", b.id); return r ? `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r)}</td><td class="hint2">${esc([r[1] ? `${t.jp} ${t.m(r[1])}` : "", r[2] ? `${t.gl} ${t.m(r[2])}` : ""].filter(Boolean).join(" · "))}${r[5] ? `<div>${esc(srcNote(r))}</div>` : ""}</td></tr>` : ""; });
     return `<div class="src-wrap"><table class="wk-tbl src-tbl">${rows.join("")}${bonds.join("")}</table></div><p class="hint2" style="margin-top:8px">${esc(t.caps(SRC))} <a class="wl" href="#sources">${esc(t.more)} ›</a></p>`;
   }

@@ -19,7 +19,8 @@ use=[m for m in M if m['ok'] and m['frames']>0 and not m['pb']]
 for m in use:
     for k in set(m['keys']): cnt[k][m['srv']]+=1
 tot=collections.Counter(m['srv'] for m in use)
-json.dump({'matches':dict(tot),'k':{k:[v['gl'],v['jp']] for k,v in sorted(cnt.items())}},open('base.json','w'),separators=(',',':'))
+files={v:len(set(m['src'] for m in use if m['srv']==v)) for v in ('gl','jp')}  # Mitschnitt-Dateien je Server (für die Wiki-Seite Herkunft)
+json.dump({'matches':dict(tot),'files':files,'k':{k:[v['gl'],v['jp']] for k,v in sorted(cnt.items())}},open('base.json','w'),separators=(',',':'))
 print('used',dict(tot),'keys',len(cnt),'bench keys',{k:v for k,v in cnt.items() if k.endswith(':bench')})
 card=sys.argv[1] if len(sys.argv)>1 else '5401'
 st=collections.Counter()
