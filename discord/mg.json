@@ -1,5 +1,5 @@
 {
- "made": "2026-12-16T11:16:35.434Z",
+ "made": "2026-12-17T17:11:44.705Z",
  "posts": [
   {
    "key": "mg-res-2026-12-09",
@@ -276,7 +276,7 @@
      "title": "🏐 Match Guess Global Wed 16 Dec: Karasuno vs Nekoma",
      "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
      "color": 9133302,
-     "description": "**Hub prediction:** Nekoma wins **63 %** of the simulated matches (Karasuno 37 % · Nekoma 63 %).\n**Player support (in game):** Karasuno 62.71 % · Nekoma 37.29 %\n**Guess closes:** <t:1797451200:t> (<t:1797451200:R>)\n\n**Why:**\n• **Receive counters Quick:** Nekoma gets the specialty bonus in every rally (+20 % in the simulator).\n• Karasuno's buff triggers because it is countered, which softens the gap a bit.\n• **Card power:** Nekoma plays 1 UR card (Tetsuro Kuroo), Karasuno 1.\n• **Mood:** Karasuno 1 good / 2 bad, Nekoma 1 good / 0 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "description": "**Hub prediction:** Nekoma wins **63 %** of the simulated matches (Karasuno 37 % · Nekoma 63 %).\n**Player support (in game):** Karasuno 64.93 % · Nekoma 35.07 %\n**Guess closes:** <t:1797451200:t> (<t:1797451200:R>)\n\n**Why:**\n• **Receive counters Quick:** Nekoma gets the specialty bonus in every rally (+20 % in the simulator).\n• Karasuno's buff triggers because it is countered, which softens the gap a bit.\n• **Card power:** Nekoma plays 1 UR card (Tetsuro Kuroo), Karasuno 1.\n• **Mood:** Karasuno 1 good / 2 bad, Nekoma 1 good / 0 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
      "fields": [
       {
        "name": "Karasuno · Quick",
@@ -286,6 +286,48 @@
       {
        "name": "Nekoma · Receive",
        "value": "1. Kenma Kozume (SSR)\n2. Taketora Yamamoto (SR)\n3. Tetsuro Kuroo (UR)\n4. Nobuyuki Kai (SR)\n5. Shohei Fukunaga (SR)\n6. Lev Haiba (SSR)\nL. Morisuke Yaku (SSR) 😄\n**Buff:** At the start of each turn, receive 3 stack(s) of \"Keep It Alive\"; when your side performs a perfect receive, receive an additional 5 stack(s) of \"Keep It Alive\"",
+       "inline": true
+      }
+     ],
+     "footer": {
+      "text": "Fly High Hub · Match Guess Global round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-res-2026-12-16",
+   "date": "2026-12-16",
+   "embeds": [
+    {
+     "title": "🏁 Match Guess Global result Wed 16 Dec: Karasuno 3 : 5 Nekoma",
+     "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "color": 2278750,
+     "description": "**Nekoma** won.\nHub prediction was Nekoma 63 % → ✅ the favourite won.\n\nAll results: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "footer": {
+      "text": "Fly High Hub · Match Guess Global round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-open-2026-12-17",
+   "date": "2026-12-17",
+   "embeds": [
+    {
+     "title": "🏐 Match Guess Global Thu 17 Dec: Date Kogyo vs Johzenji",
+     "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "color": 9133302,
+     "description": "**Hub prediction:** Date Kogyo wins **55 %** of the simulated matches (Date Kogyo 55 % · Johzenji 45 %).\n**Player support (in game):** Date Kogyo 95.29 % · Johzenji 4.71 %\n**Guess closes:** <t:1797537600:t> (<t:1797537600:R>)\n\n**Why:**\n• **Block counters Power:** Date Kogyo gets the specialty bonus in every rally (+20 % in the simulator).\n• **Mood:** Date Kogyo 1 good / 1 bad, Johzenji 2 good / 1 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %. That helps Johzenji, but not enough to flip it.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "fields": [
+      {
+       "name": "Date Kogyo · Block",
+       "value": "1. Kaname Moniwa (SR) 😞\n2. Kenji Futakuchi (SSR)\n3. Takanobu Aone (SSR)\n4. Takehito Sasaya (SSR) 😄\n5. Yutaka Obara (SR)\n6. Yasushi Kamasaki (SR)\nL. Kosuke Sakunami (R)\n**Buff:** Decreases all your players' Awareness stat by 2.5%, increases Power Attack and Quick Attack stats by 14%; decreases Strength stat by 5%, increases Attack Technique by 7.5%",
+       "inline": true
+      },
+      {
+       "name": "Johzenji · Power",
+       "value": "1. Kazuma Bobata (R)\n2. Rintaro Numajiri (R) 😄\n3. Katsumichi Higashiyama (SR)\n4. Nobuyoshi Izaka (R) 😄\n5. Takeharu Futamata (SR) 😞\n6. Yuji Terushima (SSR)\nL. Arata Tsuchiyu (R)\n**Buff:** When lineup specialty counters the opponent's, increases Basic Stats by 10%; reduces opponent's front row Block stat by 10% and opponent's back row Receive and Save stats by 10%",
        "inline": true
       }
      ],

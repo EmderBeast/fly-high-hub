@@ -24,7 +24,7 @@
       subs: 'Wechsel', noSubs: 'Keine Wechsel geplant', after: n => `nach Rallye ${n}`, forX: (a, b) => `${a} für ${b}`, forW: 'für', inTxt: 'kommt rein', pos: s => `Pos ${s}`,
       li: 'Libero-Wechsel', liFor: x => `Libero für ${x} (hintere Reihe)`, liOff: 'Libero spielt nicht', noLi: 'Kein Libero', auto: 'Auto-Wechsel', on: 'AN', off: 'AUS',
       atk: 'Angriff', who: 'Wer greift an?', pol: {smart: 'Wie im Spiel (Auto)', best: 'Stärkster Angriff gerade', priority: 'Feste Reihenfolge'}, spikes: 'Spikes im Match', free: 'frei',
-      rest: 'Danach greift immer an', lead: 'Führt immer den Block', fin: 'Punktmacher', finP: n => `macht unseren ${n}. Punkt`, autoW: 'Auto', nobody: 'keiner', concede: 'Ersten Punkt abgeben (Aufschlag-Trick)', prio: 'Feste Reihenfolge',
+      rest: 'Danach greift immer an', lead: 'Führt immer den Block', fin: 'Punktmacher', finP: n => n === 'first' ? 'punktet, sobald er auf dem Feld ist (einmal)' : n === 'court' ? 'punktet immer, solange er auf dem Feld ist' : `macht unseren ${n}. Punkt`, autoW: 'Auto', nobody: 'keiner', concede: 'Ersten Punkt abgeben (Aufschlag-Trick)', prio: 'Feste Reihenfolge',
       serve: 'Aufschlag-Voreinstellung', noServe: 'Kein Pinch Server gesetzt',
       coach: 'Coach', noCoach: 'Kein Coach', rating: 'Rating', guide: 'Expert Guidance', pa: 'Positional Advantages', rar: {1: 'Rare', 2: 'Epic', 3: 'Legendary'},
       cheer: 'Cheers', noCheer: 'Keine Cheers eingesetzt', cheerOff: 'Cheers aus', bonds: 'Bonds', noBonds: 'Keine Bonds aktiv', site: 'CC-Simulator'},
@@ -38,7 +38,7 @@
       subs: 'Subs', noSubs: 'No subs planned', after: n => `after rally ${n}`, forX: (a, b) => `${a} for ${b}`, forW: 'for', inTxt: 'comes in', pos: s => `pos ${s}`,
       li: 'Libero switch', liFor: x => `Libero for ${x} (back row)`, liOff: 'Libero does not play', noLi: 'No libero', auto: 'Auto switch', on: 'ON', off: 'OFF',
       atk: 'Attack', who: 'Who attacks?', pol: {smart: 'Like the game (auto)', best: 'Strongest attack right now', priority: 'Fixed order'}, spikes: 'Spikes of the match', free: 'free',
-      rest: 'After that, always attacks', lead: 'Always leads the block', fin: 'Point maker', finP: n => `makes our ${n === 1 ? '1st' : n === 2 ? '2nd' : '3rd'} point`, autoW: 'Auto', nobody: 'nobody', concede: 'Give the first point away (serve trick)', prio: 'Fixed order',
+      rest: 'After that, always attacks', lead: 'Always leads the block', fin: 'Point maker', finP: n => n === 'first' ? 'scores as soon as he is on the court (once)' : n === 'court' ? 'scores every time while he is on the court' : `makes our ${n === 1 ? '1st' : n === 2 ? '2nd' : '3rd'} point`, autoW: 'Auto', nobody: 'nobody', concede: 'Give the first point away (serve trick)', prio: 'Fixed order',
       serve: 'Server pre-setting', noServe: 'No pinch server set',
       coach: 'Coach', noCoach: 'No coach', rating: 'Rating', guide: 'Expert Guidance', pa: 'Positional Advantages', rar: {1: 'Rare', 2: 'Epic', 3: 'Legendary'},
       cheer: 'Cheers', noCheer: 'No cheers deployed', cheerOff: 'Cheers off', bonds: 'Bonds', noBonds: 'No bonds active', site: 'CC Simulator'}
@@ -46,7 +46,7 @@
   const L = () => TX[lang()];
   const PARTS = ['court', 'arrows', 'score', 'spec', 'subs', 'libero', 'attack', 'serve', 'coach', 'cheer', 'bonds'];
   const opts = () => { let o = null; try { o = JSON.parse(localStorage.getItem(OPT_KEY) || 'null'); } catch (e) { o = null; } const r = {}; PARTS.forEach(k => { r[k] = !o || o[k] !== false; }); return r; };
-  // „Quick share“: nur das Wichtigste für ein schnelles Teambild (Emre 15.12.2026): Aufstellung mit Wechsel-Pfeilen, Wechsel-Ablauf je Rallye, Score, Libero, Coach
+  // „Quick share“: nur das Wichtigste für ein schnelles Teambild (Emder 15.12.2026): Aufstellung mit Wechsel-Pfeilen, Wechsel-Ablauf je Rallye, Score, Libero, Coach
   const QUICK = {court: true, arrows: true, score: true, spec: false, subs: true, libero: true, attack: false, serve: false, coach: true, cheer: false, bonds: false};
   const saveOpts = o => { try { localStorage.setItem(OPT_KEY, JSON.stringify(o)); } catch (e) {} };
 
@@ -67,7 +67,8 @@
 
   // ---- Bausteine im Look der Seite (dunkle Karten, türkise Überschriften)
   const RC = {SP: '#c06bff', UR: '#ff6a3d', SSR: '#e3a21a', SR: '#9fadbd', R: '#3c78c8', N: '#7d838c'};
-  const face = (id, sz) => { const c = chr(id), u = img('head', id); return `<span class="ts-face" style="width:${sz}px;height:${sz}px;border-color:${RC[c && c.rarity] || '#7d838c'}">${u ? `<img src="${u}" alt="">` : ''}</span>`; };
+  // 17.12.2026 (Emder: Porträts wie im Spiel): hinter dem Kopf der runde Hintergrund der Seltenheit aus dem Spiel (hub/portrait.js), dünner weißer Rand wie der Ring im Spiel
+  const face = (id, sz) => { const c = chr(id), u = img('head', id), gp = window.HFH_GP && c ? `background:url(${HFH_GP.base}portrait/bg${HFH_GP.rare(c.rarity)}.png) center/100% 100% no-repeat;border:2px solid #fff` : `border-color:${RC[c && c.rarity] || '#7d838c'}`; return `<span class="ts-face" style="width:${sz}px;height:${sz}px;${gp}">${u ? `<img src="${u}" alt="">` : ''}</span>`; };
   const who = (id, sub, sz) => `<span class="ts-who">${face(id, sz || 50)}<span class="ts-wt"><b>${esc(nm(id))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></span>`;
   const card = (title, body) => `<section class="ts-card"><h3>${esc(title)}</h3>${body}</section>`;
   const muted = t => `<div class="ts-muted">${esc(t)}</div>`;
@@ -117,7 +118,7 @@
   }
   const ARC = ['#5cf27a', '#4fd3ff', '#ffc23a', '#ff7ad9'];   // Farben der Wechsel-Pfeile, gleiche Reihenfolge wie die Wechsel-Liste
   const slotOf = (T, id) => { for (let s = 1; s <= 6; s++) { const p = T.slots && T.slots[s]; if (p && +p.id === +id) return s; } return 0; };
-  // Wechsel-Ablauf (Emre 15.12.2026): nach Rallye gruppiert, „X für Y“ mit Köpfen und Feldplatz, Farbe wie der Pfeil im Bild
+  // Wechsel-Ablauf (Emder 15.12.2026): nach Rallye gruppiert, „X für Y“ mit Köpfen und Feldplatz, Farbe wie der Pfeil im Bild
   function partSubs(T, l, arrows) {
     const subs = (T.subs || []).filter(x => x && x.out && x.in).slice().sort((a, b) => (+a.afterRally || 1) - (+b.afterRally || 1));
     if (!subs.length) return card(l.subs + ' (0/4)', muted(l.noSubs));
@@ -150,7 +151,7 @@
     const one = (lab, id, empty, extra) => `<span class="n w"><b>${esc(lab)}</b>${pic(id)}<span>${esc(id ? nm(id) : empty)}${extra ? `<br><small style="color:#9fb3c8">${esc(extra)}</small>` : ''}</span></span>`;
     return card(l.atk, `<div class="ts-row"><span>${esc(l.who)}</span><b>${esc(pol)}</b></div>${prio}
       ${cap(l.spikes)}<div class="ts-spk">${spikes}</div>
-      <div class="ts-spk" style="margin-top:10px">${one(l.rest, T.attackRest, l.autoW)}${one(l.lead, T.blockLead, l.autoW)}${one(l.fin, T.finisher, l.nobody, T.finisher ? l.finP(+T.finishPoint || 1) : '')}</div>
+      <div class="ts-spk" style="margin-top:10px">${one(l.rest, T.attackRest, l.autoW)}${one(l.lead, T.blockLead, l.autoW)}${one(l.fin, T.finisher, l.nobody, T.finisher ? l.finP(['first', 'court'].includes(T.finishPoint) ? T.finishPoint : +T.finishPoint || 1) : '')}</div>
       <div class="ts-row" style="margin-top:8px"><span>${esc(l.concede)}</span><b class="${T.concedeFirst ? 'ts-on' : 'ts-offc'}">${esc(T.concedeFirst ? l.on : l.off)}</b></div>`);
   }
   function partCoach(T, l) {
@@ -176,7 +177,7 @@
       return `<div class="c"><div class="p">${u ? `<img src="${u}" alt="">` : ''}</div><b>${esc(inf ? inf.name : c.id)}</b>${c.stars ? '★'.repeat(Math.min(6, +c.stars)) : ''}</div>`; }).join('')}</div>`);
   }
 
-  // ---- Wechsel-Pfeile: von der Bank (Kopf) zur Feldkarte, die er ersetzt, beschriftet „after rally N / X for Y“ (Emre-Regel 14.12.2026)
+  // ---- Wechsel-Pfeile: von der Bank (Kopf) zur Feldkarte, die er ersetzt, beschriftet „after rally N / X for Y“ (Emder-Regel 14.12.2026)
   function subArrows(T, stage, outW) {
     const subs = (T.subs || []).filter(x => x && x.out && x.in).slice().sort((a, b) => (+a.afterRally || 1) - (+b.afterRally || 1));
     if (!subs.length || !stage) return null;

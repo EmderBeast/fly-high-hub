@@ -72,6 +72,29 @@ async function clientToken(cookie) {
   ok((await call('POST', '/api/bot/link', { auth: BOT, body: { discord: U1, on: true } })).j.compare === false, 'erneutes /link: Vergleichen wieder aus');
   ok((await call('GET', '/api/bot/me', { cookie: c1 })).j.linked === true, 'Hub zeigt den Stand aus Discord');
 
+  // Team Coach: Client lädt Ergebnis hoch, Bot liest es (nur nach /link, ohne Spieler-ID)
+  const team = (n, after) => ({ n, name: 'CC', mode: 'cc', opp: 'quick', before: { score: 144.7, unit: 'M' }, after: { score: after, unit: 'M' }, matches: 400, ci95: [170.1, 190.2],
+    changes: [{ kind: 'sub', out: 101, in: 202, slot: 4, rally: 1, gain_pct: 12.3, ci95: [8.1, 16.4], source: 'skill', text: 'Tanaka out after scoring', evil: 'x' }],
+    lineup_after: { court: [1, 2, 3, 4, 5, 6], libero: 7, bench: [8], subs: [{ out: 4, in: 8, after_rally: 1, after_score: true }] } });
+  const coach = (region, gu, after, extra = {}) => call('PUT', '/api/client/coach', { auth: 'Bearer ' + tok, body: Object.assign({ v: 1, region, instance: 'WCYgarch', game_uid: gu, t: Date.now(), engine: '4.63.305', teams: [team(2, after)] }, extra) });
+  ok((await call('PUT', '/api/client/coach', { body: { v: 1 } })).s === 401, 'coach: ohne Token abgelehnt');
+  ok((await coach('gl', '55551', 1, { v: 2 })).s === 400, 'coach: falsche Version abgelehnt');
+  ok((await coach('gl', '55551', 1, { teams: [{ mode: 'chess' }] })).s === 400, 'coach: kaputtes Team abgelehnt');
+  ok((await call('PUT', '/api/client/coach', { auth: 'Bearer ' + tok, body: { v: 1, region: 'gl', game_uid: '1', teams: [team(1, 1)], pad: 'x'.repeat(210000) } })).s === 413, 'coach: zu groß abgelehnt');
+  ok((await coach('gl', '55551', 170)).s === 200 && (await coach('gl', '55551', 181.9)).s === 200 && (await coach('jp', '55552', 99)).s === 200, 'coach: drei Uploads (gl zweimal, jp)');
+  ok((await call('GET', '/api/bot/coach?discord=' + U2, { auth: BOT })).s === 403, 'coach: ohne /link verweigert');
+  let cc = await call('GET', '/api/bot/coach?discord=' + U1, { auth: BOT });
+  ok(cc.s === 200 && cc.j.region === 'jp' && cc.j.teams[0].after.score === 99 && !('game_uid' in cc.j), 'coach: neuestes Ergebnis, ohne Spieler-ID');
+  u = await call('GET', '/api/bot/user?discord=' + U1, { auth: BOT });
+  const glId = u.j.accounts.find(a => a.region === 'gl').id;
+  cc = await call('GET', '/api/bot/coach?discord=' + U1 + '&id=' + glId, { auth: BOT });
+  const t0 = cc.j && cc.j.teams[0];
+  ok(cc.s === 200 && t0.after.score === 181.9 && t0.ci95[0] === 170.1 && t0.changes[0].source === 'skill' && !('evil' in t0.changes[0]) && t0.lineup_after.subs[0].after_score === true && cc.j.engine === '4.63.305', 'coach: Spielkonto per id, nur neuestes, Felder gesäubert');
+  ok((await call('GET', '/api/bot/coach?discord=' + U1 + '&id=999999', { auth: BOT })).s === 404, 'coach: fremde/unbekannte id -> 404');
+  ok((await call('DELETE', '/api/client/coach?region=jp&game_uid=55552', { auth: 'Bearer ' + tok })).s === 200, 'coach: löschen');
+  cc = await call('GET', '/api/bot/coach?discord=' + U1, { auth: BOT });
+  ok(cc.j.region === 'gl', 'coach: nach Löschen nur noch gl');
+
   console.log(fails ? `\n${fails} FEHLER` : '\nalles ok');
   process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

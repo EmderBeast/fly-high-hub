@@ -1,0 +1,87 @@
+// Testliste und Belohnungen für Mitschnitte, Teil für den Discord-Bot (17.12.2026). Erklärung und Tabellen: ../client/tests.js.
+// Der Bot prüft die Uploads selbst (client/tests/scan.cjs läuft bei ihm, hier wäre es zu viel Rechenzeit) und meldet das Ergebnis.
+// Nur der Bot (wie /api/bot: Authorization: Bot <Discord-Bot-Token> oder Bearer <HFH_BOT_KEY>):
+//   GET  /api/bot/tests?op=queue                      → {items:[{id, t, kind, again?}]}  Uploads, die noch nicht geprüft sind (älter als 90 s),
+//                                                       und solche, deren Server erst nachträglich benannt wurde (again)
+//   GET  /api/bot/tests?op=file&id=N                  → die anonymisierte .jsonl.gz
+//   POST /api/bot/tests {op:"result", id, scan}       → Ergebnis des Prüfers; zählt die Einträge und schreibt Punkte gut
+//                                                       → {ok, srv, discord, credited:[{k, name, pts, first}], why}
+//   GET  /api/bot/tests?op=user&discord=ID            → Stand einer Person (Punkte, Rang, Client-Status, letzte Matches mit Grund)
+//   GET  /api/bot/tests?op=board[&since=ms][&limit=N] → {rows:[{discord, pts, n, firsts}]}
+//   POST /api/bot/tests {op:"grant", discord, pts, note, k?, srv?}   Punkte von Hand (der Bot lässt das nur Emder auslösen)
+import { isBot } from "./[[path]].js";
+import { ensure, json, err, loadList, applyScan, diag } from "../client/tests.js";
+
+const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
+const discordOf = uid => (/^d\d{15,21}$/.test(uid || "") ? uid.slice(1) : null);
+const hasTable = (db, name) => db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?`).bind(name).first();
+
+async function file(db, id) {
+  const c = await db.prepare(`SELECT id FROM client_simdata WHERE id = ?`).bind(id).first();
+  if (!c) return err("not_found", 404);
+  const rs = await db.prepare(`SELECT data FROM client_simdata_parts WHERE id = ? ORDER BY n`).bind(id).all();
+  const chunks = (rs.results || []).map(x => new Uint8Array(x.data));
+  const out = new Uint8Array(chunks.reduce((a, b) => a + b.length, 0));
+  let p = 0; for (const ch of chunks) { out.set(ch, p); p += ch.length; }
+  return new Response(out, { headers: { "content-type": "application/gzip", "cache-control": "no-store" } });
+}
+
+export async function onRequest({ request: req, env }) {
+  const db = env.ACCOUNTS_DB; if (!db) return err("off", 503);
+  try {
+    if (!(await isBot(req, env))) return err("bot_only", 401);
+    await ensure(db);
+    const url = new URL(req.url), q = url.searchParams, L = await loadList(env, req);
+    const named = c => ({ k: c.k, name: L.by.has(c.k) ? `${L.by.get(c.k).nm}: ${L.by.get(c.k).ti}` : c.k, pts: c.pts, first: c.first });
+    if (req.method === "GET") {
+      const op = q.get("op") || "";
+      if (op === "queue") {
+        if (!(await hasTable(db, "client_simdata"))) return json({ items: [] });
+        const rs = await db.prepare(`SELECT s.id, s.t, s.kind FROM client_simdata s LEFT JOIN st_scans x ON x.sid = s.id
+          WHERE x.sid IS NULL AND s.t < ? ORDER BY s.id LIMIT 15`).bind(Date.now() - 90e3).all();
+        const items = rs.results || [];
+        // Server erst später benannt (Spalte srv aus /api/client/seen nachgetragen): noch einmal vorlegen, dann zählt das Match
+        if (items.length < 15) {
+          const late = await db.prepare(`SELECT s.id, s.t, s.kind FROM client_simdata s JOIN st_scans x ON x.sid = s.id
+            WHERE x.srv = '' AND x.err = '' AND s.srv != '' ORDER BY s.id LIMIT ?`).bind(15 - items.length).all().catch(() => ({ results: [] }));
+          for (const r of late.results || []) items.push({ ...r, again: 1 });
+        }
+        return json({ items });
+      }
+      if (op === "file") return file(db, Math.floor(+q.get("id") || 0));
+      if (op === "user") {
+        const did = q.get("discord") || ""; if (!validDiscord(did)) return err("bad_discord");
+        return json(await diag(db, L, "d" + did));
+      }
+      if (op === "board") {
+        const since = Math.max(0, +q.get("since") || 0), limit = Math.max(1, Math.min(1000, +q.get("limit") || 100));
+        const rs = await db.prepare(`SELECT uid, SUM(pts) AS p, COUNT(*) AS n, SUM(first) AS f, MIN(t) AS t0 FROM st_ledger WHERE t >= ?
+          GROUP BY uid HAVING p > 0 ORDER BY p DESC, t0 ASC LIMIT ?`).bind(since, limit).all();
+        return json({ since, rows: (rs.results || []).filter(r => discordOf(r.uid)).map(r => ({ discord: discordOf(r.uid), pts: r.p, n: r.n, firsts: r.f })) });
+      }
+      return err("op");
+    }
+    if (req.method === "POST") {
+      let b; try { const t = await req.text(); if (t.length > 60000) return err("too_big", 413); b = JSON.parse(t || "{}"); } catch (e) { return err("bad_json"); }
+      if (b.op === "result") {
+        const r = await applyScan(db, L, Math.floor(+b.id || 0), b.scan);
+        if (r.error) return err(r.error, 404);
+        return json({ ok: true, dup: !!r.dup, srv: r.srv || "", discord: discordOf(r.uid), valid: r.valid || 0, why: r.why || "", credited: (r.credited || []).map(named) });
+      }
+      if (b.op === "grant") {
+        const did = String(b.discord || ""); if (!validDiscord(did)) return err("bad_discord");
+        const pts = Math.round(+b.pts);
+        if (!Number.isFinite(pts) || pts === 0 || Math.abs(pts) > 5000) return err("bad_pts");
+        const k = typeof b.k === "string" && L.by.has(b.k) ? b.k : "", srv = L.srv.has(String(b.srv || "")) ? b.srv : "";
+        const note = String(b.note || "").replace(/\s+/g, " ").slice(0, 200);
+        const ins = await db.prepare(`INSERT INTO st_ledger (uid, srv, k, pts, t, src, mh, note, first) VALUES (?, ?, ?, ?, ?, 'grant', '', ?, 0)`)
+          .bind("d" + did, srv, k, pts, Date.now(), note).run();
+        return json({ ok: true, id: ins.meta.last_row_id, total: (await diag(db, L, "d" + did)).points });
+      }
+      return err("op");
+    }
+    return err("method", 405);
+  } catch (e) {
+    return err("server", 500);
+  }
+}

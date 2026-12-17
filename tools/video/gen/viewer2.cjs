@@ -1,7 +1,7 @@
 // "Rating your teams" Folge 2: node tools/video/gen/viewer2.cjs [YYYY-MM-DD] > tools/video/videos/viewer-2-<date>.json
 // CC-Team eines Discord-Mitglieds (14.12.2026, Global, Gegner Quick, CC-Sim 4.63.301, Builds Lv 80, Average-Potentials + Average-Coach Ukai per HFH.avgTeam/avgCoachOf).
-// Zahlen: 400 Spiele je Variante (Emre: average, nicht perfekt), Score in % des besten Plans aus seinen 13 Karten (Doku /mnt/project-files/peak-illg3/illg3-cc-analysis-en.md).
-// Bild: wiki/img/vidx/cc-viewer2-subs.webp = CC-Sim "Team herunterladen" + Wechsel-Pfeile (Emre 14.12.: Wechsel immer mit Pfeilen + Ballwechsel).
+// Zahlen: 400 Spiele je Variante (Emder: average, nicht perfekt), Score in % des besten Plans aus seinen 13 Karten (Doku /mnt/project-files/peak-illg3/illg3-cc-analysis-en.md).
+// Bild: wiki/img/vidx/cc-viewer2-subs.webp = CC-Sim "Team herunterladen" + Wechsel-Pfeile (Emder 14.12.: Wechsel immer mit Pfeilen + Ballwechsel).
 const date = process.argv[2] || new Date().toISOString().slice(0, 10);
 const T = (pos, id, name, hl) => ({ side: "L", pos, id, name, hl: !!hl });
 const ID = { korai: 5701, hiru: 5702, kuroo: 5302, tanaka: 1105, kai: 1302, kenma: 5801, aone: 5103, oikawa: 5501, lev: 5802, suga: 5102, futa: 5104, kunimi: 5401 };

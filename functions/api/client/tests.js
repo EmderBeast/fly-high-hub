@@ -1,0 +1,248 @@
+// "Help test the simulator": Testliste je Spielserver, Gutschriften und Belohnungs-Punkte (17.12.2026, Emders Auftrag).
+//
+// Die Liste selbst ist statisch (client/tests/list.json, tools/tests/build.cjs): jede Mechanik der SSR/UR/SP-Karten (Skill 1-4,
+// Resonanz 2/4, "von der Bank"), Bonds und Memories; N/R/SR zählen nicht. Hier liegt nur, was dazukommt:
+//   st_items   wie viele hochgeladene Matches einen Eintrag auf einem Server zeigen (zusätzlich zu "base" in der Liste)
+//   st_scans   Ergebnis des Prüfers je Upload (client/tests/scan.cjs, läuft im Discord-Bot, nicht hier: zu viel Rechenzeit)
+//   st_claims  "dieses Match war von mir": nur wer im Client "Join the rewards" einschaltet, schickt nach dem anonymen Upload
+//              den Prüfwert des Matches mit seinem Hub-Token hinterher. Ohne das bleibt der Upload wie bisher ohne Konto.
+//   st_ledger  Punkte je Hub-Konto (auto = aus einem geprüften Mitschnitt, grant = von Emder von Hand)
+//   st_status  was der Client zuletzt gemeldet hat (Mitschnitt an/aus, Senden an/aus, Belohnungen an/aus, Server, Version)
+//
+// Punkte: erster Beleg eines Eintrags auf einem Server = volle Punkte, jeder weitere bis "need" (3) = die Hälfte, danach 0.
+// Je Konto, Server und Eintrag höchstens einmal. Behauptungen ohne Mitschnitt geben nichts (nur Emder kann von Hand vergeben).
+//
+// Öffentlich:
+//   GET  /api/client/tests?server=gl        → {srv, need, n:{key: Matches aus Uploads}}
+//   GET  /api/client/tests?summary=1        → {servers:[{id, total, done, part}], testers, credits}
+// Mit Client-Token (Authorization: Bearer …) oder Hub-Sitzung (Cookie):
+//   GET  /api/client/tests?me=1             → eigener Stand (Punkte, Rang, letzte Gutschriften, letzte Matches mit Grund)
+// Nur mit Client-Token:
+//   POST /api/client/tests {op:"status", capture, simdata, rewards, srv, ver}
+//   POST /api/client/tests {op:"claim", mh, kind, srv}
+// Für den Bot: functions/api/bot/tests.js (benutzt die Funktionen von hier).
+const SERVERS = new Set(["gl", "na", "sea", "jp", "tw", "kr", "cn"]);
+const KINDS = new Set(["cc", "peak", "tc"]);
+const CLAIMS_PER_DAY = 60;
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS st_scans (sid INTEGER PRIMARY KEY, t INTEGER, srv TEXT, kind TEXT, keys TEXT, err TEXT)`,
+  `CREATE TABLE IF NOT EXISTS st_claims (mh TEXT PRIMARY KEY, uid TEXT NOT NULL, srv TEXT, kind TEXT, t INTEGER, sid INTEGER, state INTEGER NOT NULL DEFAULT 0, pts INTEGER NOT NULL DEFAULT 0, why TEXT)`,
+  `CREATE INDEX IF NOT EXISTS st_claims_uid ON st_claims(uid, t)`,
+  `CREATE INDEX IF NOT EXISTS st_claims_sid ON st_claims(sid)`,
+  `CREATE TABLE IF NOT EXISTS st_items (srv TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, t0 INTEGER, uid0 TEXT, PRIMARY KEY (srv, k))`,
+  `CREATE TABLE IF NOT EXISTS st_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, srv TEXT, k TEXT, pts INTEGER NOT NULL, t INTEGER, src TEXT, mh TEXT, note TEXT, first INTEGER NOT NULL DEFAULT 0)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS st_ledger_once ON st_ledger(uid, srv, k) WHERE src = 'auto'`,
+  `CREATE INDEX IF NOT EXISTS st_ledger_uid ON st_ledger(uid)`,
+  `CREATE TABLE IF NOT EXISTS st_status (uid TEXT PRIMARY KEY, capture INTEGER, simdata INTEGER, rewards INTEGER, srv TEXT, ver TEXT, t INTEGER)`
+];
+let schemaOk = null;
+export const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
+export const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
+export const err = (m, s = 400) => json({ error: m }, s);
+async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+const hasTable = (db, name) => db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?`).bind(name).first();
+
+// ---------- die Liste (statische Datei der Seite), 5 Minuten im Speicher ----------
+let listCache = null;
+export async function loadList(env, req) {
+  if (listCache && Date.now() - listCache.at < 300e3) return listCache.L;
+  const r = await env.ASSETS.fetch(new Request(new URL("/client/tests/list.json", req.url)));
+  if (!r.ok) throw new Error("list " + r.status);
+  const L = await r.json();
+  L.by = new Map(L.items.map(it => [it.k, it]));
+  L.srv = new Map(L.servers.map(s => [s.id, s]));
+  listCache = { at: Date.now(), L };
+  return L;
+}
+export const resetList = () => { listCache = null; };
+// gibt es den Eintrag auf dem Server schon? (g/j = Start des ersten Banners, "" = immer, null = nicht geplant)
+export function available(it, s, today) {
+  if (!s) return false;
+  if (s.pool === "all") return true;
+  const a = it[s.pool === "gl" ? "g" : "j"];
+  return a !== null && a !== undefined && a <= today;
+}
+const baseOf = (it, s) => (s.base && it.base && it.base[s.base]) || 0;
+const day = (t = Date.now()) => new Date(t).toISOString().slice(0, 10);
+
+// ---------- wer fragt? ----------
+async function tokenUid(req, db) {
+  const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
+  const r = await db.prepare(`SELECT uid FROM client_tokens WHERE th = ?`).bind(await sha256(m[1])).first().catch(() => null);
+  return r ? r.uid : null;
+}
+async function sessionUid(req, db) {
+  let tok = "";
+  for (const p of (req.headers.get("cookie") || "").split(/;\s*/)) { const i = p.indexOf("="); if (i > 0 && p.slice(0, i) === "hfh_s") tok = decodeURIComponent(p.slice(i + 1)); }
+  if (!tok || tok.length > 100) return null;
+  const row = await db.prepare(`SELECT uid, expires FROM sessions WHERE th = ?`).bind(await sha256(tok)).first().catch(() => null);
+  return row && row.expires >= Date.now() ? row.uid : null;
+}
+
+// ---------- Zählen und Gutschreiben ----------
+// keys eines geprüften Matches auf den Server anwenden. first = dieser Upload wird gerade zum ersten Mal gezählt
+// (dann steigt st_items.n); sonst kam nur die Gutschrift nach dem Prüfen (das Match steckt schon in n).
+async function credit(db, L, { srv, keys, uid, mh, t, counted }) {
+  const s = L.srv.get(srv), today = day(t);
+  const valid = [...new Set(keys)].filter(k => L.by.has(k) && available(L.by.get(k), s, today));
+  if (!valid.length) return { valid: 0, credited: [], why: "no_items" };
+  const have = new Map();
+  for (let i = 0; i < valid.length; i += 90) {
+    const part = valid.slice(i, i + 90);
+    const rs = await db.prepare(`SELECT k, n FROM st_items WHERE srv = ? AND k IN (${part.map(() => "?").join(",")})`).bind(srv, ...part).all();
+    for (const r of rs.results || []) have.set(r.k, r.n);
+  }
+  if (!counted) await db.prepare(`INSERT INTO st_items (srv, k, n, t0, uid0) SELECT ?1, value, 1, ?2, ?3 FROM json_each(?4) WHERE true
+    ON CONFLICT(srv, k) DO UPDATE SET n = n + 1`).bind(srv, t, uid || null, JSON.stringify(valid)).run();
+  if (!uid) return { valid: valid.length, credited: [], why: "" };
+  // Stand VOR diesem Match: beim Nachtrag steckt es schon in n
+  const rows = [];
+  for (const k of valid) {
+    const it = L.by.get(k), before = baseOf(it, s) + (have.get(k) || 0) - (counted ? 1 : 0);
+    if (before >= L.need) continue;
+    rows.push({ k, p: before <= 0 ? it.pts : Math.ceil(it.pts * (L.half || 0.5)), f: before <= 0 ? 1 : 0 });
+  }
+  if (!rows.length) return { valid: valid.length, credited: [], why: "all_confirmed" };
+  await db.prepare(`INSERT OR IGNORE INTO st_ledger (uid, srv, k, pts, t, src, mh, note, first)
+    SELECT ?1, ?2, json_extract(value, '$.k'), json_extract(value, '$.p'), ?3, 'auto', ?4, '', json_extract(value, '$.f') FROM json_each(?5)`)
+    .bind(uid, srv, t, mh, JSON.stringify(rows)).run();
+  const rs = await db.prepare(`SELECT id, k, pts, first FROM st_ledger WHERE uid = ? AND mh = ? AND src = 'auto'`).bind(uid, mh).all();
+  const credited = (rs.results || []).map(r => ({ id: r.id, k: r.k, pts: r.pts, first: !!r.first }));
+  return { valid: valid.length, credited, why: credited.length ? "ok" : "already_yours" };
+}
+
+// Ergebnis des Prüfers für einen Upload (vom Bot). Einmal je Upload; ein zweiter Aufruf ändert nichts.
+export async function applyScan(db, L, sid, scan) {
+  const up = await db.prepare(`SELECT * FROM client_simdata WHERE id = ?`).bind(sid).first();
+  if (!up) return { error: "not_found" };
+  const claim = await db.prepare(`SELECT mh, uid, srv FROM st_claims WHERE mh = ?`).bind(up.mh).first();
+  const srvRaw = String(up.srv || (claim && claim.srv) || ""), srv = SERVERS.has(srvRaw) ? srvRaw : "";
+  const old = await db.prepare(`SELECT srv, keys, err FROM st_scans WHERE sid = ?`).bind(sid).first();
+  // Schon geprüft. Ausnahme: der Server war damals unbekannt und ist inzwischen benannt (z. B. North America), dann zählt das Match jetzt.
+  if (old && (old.srv || old.err || !srv)) return { ok: true, dup: true, credited: [] };
+  let keys = scan && scan.ok && Array.isArray(scan.keys) ? scan.keys.filter(k => typeof k === "string" && k.length < 40).slice(0, 400) : [];
+  const bad = old ? "" : !scan || !scan.ok ? String((scan && scan.error) || "unreadable").slice(0, 40) : "";
+  if (old) { try { keys = JSON.parse(old.keys || "[]"); } catch (e) { keys = []; } await db.prepare(`UPDATE st_scans SET srv = ? WHERE sid = ?`).bind(srv, sid).run(); }
+  else await db.prepare(`INSERT INTO st_scans (sid, t, srv, kind, keys, err) VALUES (?, ?, ?, ?, ?, ?)`).bind(sid, Date.now(), srv, up.kind, JSON.stringify(keys), bad).run();
+  let res = { valid: 0, credited: [], why: bad ? "unreadable" : "no_server" };
+  if (!bad && srv) res = await credit(db, L, { srv, keys, uid: claim ? claim.uid : null, mh: up.mh, t: up.t, counted: false });
+  if (claim) await db.prepare(`UPDATE st_claims SET state = 1, sid = ?, srv = ?, pts = ?, why = ? WHERE mh = ?`)
+    .bind(sid, srv, res.credited.reduce((a, c) => a + c.pts, 0), res.why || "no_items", up.mh).run();
+  return { ok: true, sid, srv, uid: claim ? claim.uid : null, valid: res.valid, credited: res.credited, why: res.why };
+}
+
+// "dieses Match war von mir" (Client, nach dem anonymen Upload)
+async function claim(req, db, L, uid, b) {
+  const mh = String(b.mh || "").toLowerCase(), kind = String(b.kind || ""), srvIn = String(b.srv || "");
+  if (!/^[0-9a-f]{64}$/.test(mh)) return err("match");
+  if (!KINDS.has(kind)) return err("kind");
+  const old = await db.prepare(`SELECT uid, state, pts, why FROM st_claims WHERE mh = ?`).bind(mh).first();
+  if (old) return old.uid === uid ? json({ ok: true, dup: true, state: old.state, pts: old.pts, why: old.why }) : err("taken", 409);
+  const up = await db.prepare(`SELECT * FROM client_simdata WHERE mh = ?`).bind(mh).first().catch(() => null);
+  if (!up) return err("no_upload", 404);   // erst hochladen, dann melden (der Client versucht es später wieder)
+  const since = Date.now() - 864e5;
+  const n = await db.prepare(`SELECT COUNT(*) AS n FROM st_claims WHERE uid = ? AND t > ?`).bind(uid, since).first();
+  if (n && n.n >= CLAIMS_PER_DAY) return err("limit", 429);
+  const srv = SERVERS.has(String(up.srv || "")) ? up.srv : SERVERS.has(srvIn) ? srvIn : "";
+  try { await db.prepare(`INSERT INTO st_claims (mh, uid, srv, kind, t, sid, state) VALUES (?, ?, ?, ?, ?, ?, 0)`).bind(mh, uid, srv, kind, Date.now(), up.id).run(); }
+  catch (e) { return json({ ok: true, dup: true }); }
+  // schon geprüft (die Meldung kam spät): jetzt nachtragen
+  const sc = await db.prepare(`SELECT keys, err, srv FROM st_scans WHERE sid = ?`).bind(up.id).first();
+  if (!sc) return json({ ok: true, state: 0 });
+  let res = { credited: [], why: sc.err ? "unreadable" : "no_server" };
+  const s2 = sc.srv || srv;
+  if (!sc.err && s2) {
+    let keys = []; try { keys = JSON.parse(sc.keys || "[]"); } catch (e) { /* leer */ }
+    res = await credit(db, L, { srv: s2, keys, uid, mh, t: up.t, counted: !!sc.srv });
+    if (!sc.srv) await db.prepare(`UPDATE st_scans SET srv = ? WHERE sid = ?`).bind(s2, up.id).run(); // Server war beim Prüfen noch unbekannt: jetzt gezählt
+  }
+  const pts = res.credited.reduce((a, c) => a + c.pts, 0);
+  await db.prepare(`UPDATE st_claims SET state = 1, srv = ?, pts = ?, why = ? WHERE mh = ?`).bind(s2, pts, res.why || "no_items", mh).run();
+  return json({ ok: true, state: 1, pts, why: res.why });
+}
+
+async function status(db, uid, b) {
+  const f = v => (v === true || v === 1 ? 1 : v === false || v === 0 ? 0 : null);
+  const srv = SERVERS.has(String(b.srv || "")) ? b.srv : "", ver = String(b.ver || "").replace(/[^\w.\-]/g, "").slice(0, 20);
+  await db.prepare(`INSERT INTO st_status (uid, capture, simdata, rewards, srv, ver, t) VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(uid) DO UPDATE SET capture = excluded.capture, simdata = excluded.simdata, rewards = excluded.rewards,
+      srv = CASE WHEN excluded.srv = '' THEN st_status.srv ELSE excluded.srv END, ver = excluded.ver, t = excluded.t`)
+    .bind(uid, f(b.capture), f(b.simdata), f(b.rewards), srv, ver, Date.now()).run();
+  return json({ ok: true });
+}
+
+// ---------- Auskunft ----------
+export async function points(db, uid) {
+  const month = Date.parse(day().slice(0, 7) + "-01T00:00:00Z");
+  const a = await db.prepare(`SELECT COALESCE(SUM(pts), 0) AS p, COUNT(*) AS n, COALESCE(SUM(first), 0) AS f, COALESCE(SUM(CASE WHEN t >= ? THEN pts ELSE 0 END), 0) AS m FROM st_ledger WHERE uid = ?`).bind(month, uid).first();
+  const p = a ? a.p : 0;
+  const r = p > 0 ? await db.prepare(`SELECT COUNT(*) AS n FROM (SELECT uid FROM st_ledger GROUP BY uid HAVING SUM(pts) > ?)`).bind(p).first() : null;
+  return { points: p, month: a ? a.m : 0, credits: a ? a.n : 0, firsts: a ? a.f : 0, rank: r ? r.n + 1 : null };
+}
+// alles, was der Bot/Client braucht, um "warum keine Belohnung?" zu beantworten
+export async function diag(db, L, uid) {
+  const u = await db.prepare(`SELECT id FROM users WHERE id = ?`).bind(uid).first().catch(() => null);
+  const tok = await db.prepare(`SELECT MAX(seen) AS seen, COUNT(*) AS n FROM client_tokens WHERE uid = ?`).bind(uid).first().catch(() => null);
+  const st = await db.prepare(`SELECT capture, simdata, rewards, srv, ver, t FROM st_status WHERE uid = ?`).bind(uid).first();
+  const cl = await db.prepare(`SELECT COUNT(*) AS n, MAX(t) AS t, COALESCE(SUM(CASE WHEN state = 0 THEN 1 ELSE 0 END), 0) AS open FROM st_claims WHERE uid = ?`).bind(uid).first();
+  const last = await db.prepare(`SELECT t, srv, kind, state, pts, why FROM st_claims WHERE uid = ? ORDER BY t DESC LIMIT 8`).bind(uid).all();
+  const led = await db.prepare(`SELECT id, srv, k, pts, t, src, note, first FROM st_ledger WHERE uid = ? ORDER BY id DESC LIMIT 12`).bind(uid).all();
+  const name = k => { const it = L.by.get(k); return it ? `${it.nm}: ${it.ti}` : k || ""; };
+  return Object.assign({ hub: !!u, client: !!(tok && tok.n), client_seen: tok ? tok.seen : null,
+    status: st ? { capture: st.capture, simdata: st.simdata, rewards: st.rewards, srv: st.srv, ver: st.ver, t: st.t } : null,
+    claims: { n: cl ? cl.n : 0, t: cl ? cl.t : null, open: cl ? cl.open : 0 },
+    matches: (last.results || []).map(r => ({ t: r.t, srv: r.srv, kind: r.kind, state: r.state, pts: r.pts, why: r.why })),
+    ledger: (led.results || []).map(r => ({ id: r.id, srv: r.srv, k: r.k, name: name(r.k), pts: r.pts, t: r.t, src: r.src, note: r.note || "", first: !!r.first })) },
+  await points(db, uid));
+}
+export async function counts(db, srv) {
+  const rs = await db.prepare(`SELECT k, n FROM st_items WHERE srv = ?`).bind(srv).all();
+  const n = {}; for (const r of rs.results || []) n[r.k] = r.n;
+  return n;
+}
+export async function summary(db, L) {
+  const today = day(), by = {};
+  const rs = await db.prepare(`SELECT srv, k, n FROM st_items`).all();
+  for (const r of rs.results || []) (by[r.srv] ||= {})[r.k] = r.n;
+  const servers = L.servers.map(s => {
+    let total = 0, done = 0, part = 0;
+    for (const it of L.items) {
+      if (!available(it, s, today)) continue;
+      const n = baseOf(it, s) + ((by[s.id] || {})[it.k] || 0);
+      total++; if (n >= L.need) done++; else if (n > 0) part++;
+    }
+    return { id: s.id, name: s.name, flag: s.flag, cap: s.cap, total, done, part };
+  });
+  const t = await db.prepare(`SELECT COUNT(DISTINCT uid) AS u, COUNT(*) AS n FROM st_ledger WHERE pts > 0`).first();
+  return { need: L.need, servers, testers: t ? t.u : 0, credits: t ? t.n : 0 };
+}
+
+export async function onRequest({ request: req, env }) {
+  const db = env.ACCOUNTS_DB; if (!db) return err("off", 503);
+  try {
+    await ensure(db);
+    const url = new URL(req.url), q = url.searchParams, L = await loadList(env, req);
+    if (req.method === "GET") {
+      if (q.get("summary")) return json(await summary(db, L), 200, { "cache-control": "public, max-age=60" });
+      if (q.get("me")) {
+        const uid = (await tokenUid(req, db)) || (await sessionUid(req, db));
+        if (!uid) return err("login", 401);
+        return json(await diag(db, L, uid));
+      }
+      const srv = q.get("server") || "gl";
+      if (!L.srv.has(srv)) return err("server");
+      return json({ srv, need: L.need, n: await counts(db, srv) }, 200, { "cache-control": "public, max-age=60" });
+    }
+    if (req.method === "POST") {
+      if (!(await hasTable(db, "client_tokens"))) return err("token", 401);
+      const uid = await tokenUid(req, db); if (!uid) return err("token", 401);
+      let b; try { const t = await req.text(); if (t.length > 2000) return err("too_big", 413); b = JSON.parse(t || "{}"); } catch (e) { return err("bad_json"); }
+      if (b.op === "status") return status(db, uid, b);
+      if (b.op === "claim") return claim(req, db, L, uid, b);
+      return err("op");
+    }
+    return err("method", 405);
+  } catch (e) {
+    return err("server", 500);
+  }
+}

@@ -1,0 +1,104 @@
+// Testliste "Was ist im Simulator noch nicht durch echte Matches belegt?" (17.12.2026, Emders Auftrag).
+// Erzeugt client/tests/list.json aus wiki/lib/hfh-data.js (Karten, Bonds, Memories), wiki/lib/herkunft.js (was Emders eigene
+// Mitschnitte schon zeigen, je Global/JP) und wiki/lib/release.js (welche Karte es auf welchem Server schon gibt).
+// Aufruf: node tools/tests/build.cjs   (nach jedem neuen herkunft.js / hfh-data.js / release.js)
+//
+// Regeln (Emder 17.12.2026): N-, R- und SR-Karten stehen nicht in der Liste und zählen nicht für Belohnungen.
+// Ein Eintrag gilt als bestätigt, wenn NEED verschiedene Matches ihn zeigen (eigene Mitschnitte in "base" + Uploads der Spieler).
+// Die Liste lesen: Hub-Seite /client/tests/, der HFH Client (Seite "Help improve the sim"), der Discord-Bot (#help-the-sim)
+// und functions/api/client/tests.js (Punkte je Eintrag).
+"use strict";
+const fs = require("fs"), path = require("path");
+const ROOT = path.resolve(__dirname, "..", "..");
+const load = (f) => { const raw = fs.readFileSync(path.join(ROOT, f), "utf8"); return JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)); };
+
+const NEED = 3;                      // so viele Matches, bis ein Eintrag als bestätigt gilt
+const KEEP = new Set(["SSR", "UR", "SP"]);
+// Punkte: erster Beleg auf einem Server = volle Punkte, jeder weitere bis NEED = die Hälfte. "wanted" (Simulator folgt bisher
+// nur dem Text oder einer Beobachtung) gibt WANTED Punkte extra.
+const PTS = { s: 10, r2: 15, r4: 20, n: 40, b: 15, m: 10 }, WANTED = 10;
+// Server. pool = welche Karten es dort gibt (gl = wie Garena Global, jp = wie Japan, all = unbekannt: alle zeigen).
+// cap = kann der HFH Client dort heute mitschneiden? yes | untested | no
+const SERVERS = [
+  { id: "gl", name: "Global", flag: "🌍", pool: "gl", base: "gl", cap: "yes" },
+  { id: "na", name: "North America", flag: "🌎", pool: "gl", cap: "untested" },
+  { id: "sea", name: "SEA", flag: "🌏", pool: "gl", cap: "untested" },
+  { id: "jp", name: "Japan", flag: "🇯🇵", pool: "jp", base: "jp", cap: "no" },
+  { id: "tw", name: "Taiwan / HK / Macau", flag: "🇹🇼", pool: "all", cap: "no" },
+  { id: "kr", name: "Korea", flag: "🇰🇷", pool: "all", cap: "no" },
+  { id: "cn", name: "China", flag: "🇨🇳", pool: "all", cap: "no" },
+];
+// Rollen-Stufen (Punkte insgesamt). Der Bot legt die Rollen an und vergibt sie.
+const TIERS = [
+  { key: "helper", name: "Sim Helper", pts: 10, color: 0x94a3b8 },
+  { key: "tester", name: "Sim Tester", pts: 100, color: 0x22c55e },
+  { key: "analyst", name: "Sim Analyst", pts: 300, color: 0x3b82f6 },
+  { key: "expert", name: "Sim Expert", pts: 750, color: 0xa855f7 },
+  { key: "legend", name: "Sim Legend", pts: 2000, color: 0xffc83d },
+];
+
+const D = load("wiki/lib/hfh-data.js"), H = load("wiki/lib/herkunft.js"), R = load("wiki/lib/release.js");
+const nice = (s) => String(s || "").replace(/[A-ZÀ-Ý][A-ZÀ-Ý'’.-]+/g, (w) => (/^(SP|UR|SSR|II|III|IV)$/.test(w) ? w : w[0] + w.slice(1).toLowerCase()));
+
+// seit wann gibt es die Karte auf dem Server? "" = schon immer (kein Banner), Datum = Start des ersten Banners, null = (noch) nicht
+const first = { gl: {}, jp: {} };
+for (const reg of ["gl", "jp"]) for (const b of R[reg] || []) for (const c of b.c || []) { const s = String(b.s).slice(0, 10); if (!first[reg][c] || s < first[reg][c]) first[reg][c] = s; }
+const limited = new Set([...Object.keys(first.gl), ...Object.keys(first.jp)].map(Number));
+const since = (card, reg) => (first[reg][card] ? first[reg][card] : limited.has(card) ? null : "");
+// späteste Verfügbarkeit mehrerer Karten (Bond): null schlägt alles
+const latest = (cards, reg) => cards.reduce((a, c) => { const s = since(c, reg); return a === null || s === null ? null : s > a ? s : a; }, "");
+
+const CH = new Map(D.characters.map((c) => [c.id, c]));
+const items = [];
+const baseOf = (rec) => { const o = {}; if (rec && rec[1]) o.jp = rec[1]; if (rec && rec[2]) o.gl = rec[2]; return o; };
+const WANT = new Set(["txt", "obs", "tabx"]);   // Herkunft-Stufen ohne Beleg aus Match oder abgeglichener Tabelle
+const BENCH_TEXT = /\bbench\b|not on the court|from the bench/i, BENCH_NOTE = /\bBank\b|Feld-Prüfung/;
+
+for (const c of D.characters) {
+  if (!KEEP.has(c.rarity)) continue;
+  const src = (H.c || {})[c.id] || {}, name = nice(c.name);
+  const av = { g: since(c.id, "gl"), j: since(c.id, "jp") };
+  for (const p of ["S1", "S2", "S3", "S4", "R2", "R4"]) {
+    const s = c.skills[p]; if (!s) continue;
+    const rec = src[p], cls = rec ? rec[0] : "txt", want = WANT.has(cls) ? 1 : 0;
+    const t = p[0] === "S" ? "s" : "r";
+    const it = { k: `c${c.id}:${p}`, t, c: c.id, p, nm: name, ti: s.name ? nice(s.name) : p === "R2" ? "Resonance 2" : "Resonance 4", r: c.rarity,
+      pts: (t === "s" ? PTS.s : p === "R2" ? PTS.r2 : PTS.r4) + want * WANTED, src: cls, ...av };
+    const b = baseOf(rec); if (Object.keys(b).length) it.base = b;
+    if (want) it.w = 1;
+    items.push(it);
+    // "wirkt es von der Bank?": Skilltext nennt die Bank oder die Herkunft-Notiz nennt den Unterschied Text/Tabelle
+    if (BENCH_TEXT.test(s.desc || "") || BENCH_NOTE.test((rec && rec[5]) || ""))
+      items.push({ k: `c${c.id}:${p}:bench`, t: "n", c: c.id, p, nm: name, ti: (s.name ? nice(s.name) : it.ti) + " from the bench", r: c.rarity, pts: PTS.n, src: cls, w: 1, ...av });
+  }
+}
+for (const b of D.bonds) {
+  const cards = (b.chars || []).filter((id) => CH.has(id));
+  if (!cards.some((id) => KEEP.has(CH.get(id).rarity))) continue;   // nur Bonds mit mindestens einer SSR/UR/SP-Karte
+  const rec = (H.b || {})[b.id], it = { k: "b" + b.id, t: "b", c: cards[0] || 0, cs: cards, nm: cards.map((id) => nice(CH.get(id).name)).join(" + "), ti: nice(b.name).replace(/"/g, ""),
+    r: cards.map((id) => CH.get(id).rarity).sort((x, y) => "SP UR SSR SR R N".indexOf(x) - "SP UR SSR SR R N".indexOf(y))[0], pts: PTS.b, src: rec ? rec[0] : "txt", g: latest(cards, "gl"), j: latest(cards, "jp") };
+  const base = baseOf(rec); if (Object.keys(base).length) it.base = base;
+  items.push(it);
+}
+for (const m of D.memories) {
+  if (!KEEP.has(m.rarity)) continue;
+  const card = m.id % 10000, own = CH.has(card) ? card : 0, rec = (H.m || {})[m.id];
+  const it = { k: "m" + m.id, t: "m", c: own, nm: nice(m.name), ti: "Memory", r: m.rarity, pts: PTS.m, src: rec ? rec[0] : "txt", g: own ? since(own, "gl") : "", j: own ? since(own, "jp") : "" };
+  const base = baseOf(rec); if (Object.keys(base).length) it.base = base;
+  items.push(it);
+}
+
+const out = { v: new Date().toISOString().slice(0, 10), data: D.version, sim: H.sim, need: NEED, half: 0.5, servers: SERVERS, tiers: TIERS,
+  kinds: { s: "Skill", r: "Resonance", n: "From the bench", b: "Bond", m: "Memory" },
+  // Hinweis je Art, den Seite, Bot und Client an jedem Eintrag dieser Art zeigen
+  hints: { n: "Keep this card on the bench for the whole match. Do not sub it in." }, items };
+const file = path.join(ROOT, "client", "tests", "list.json");
+fs.mkdirSync(path.dirname(file), { recursive: true });
+// Datum nur ändern, wenn sich der Inhalt geändert hat (sonst entsteht bei jedem Lauf ein Diff)
+let old = null; try { old = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { /* neu */ }
+if (old && JSON.stringify({ ...old, v: "" }) === JSON.stringify({ ...out, v: "" })) out.v = old.v;
+fs.writeFileSync(file, JSON.stringify(out) + "\n");
+const cnt = {}; for (const it of items) cnt[it.t] = (cnt[it.t] || 0) + 1;
+const open = (srv) => { const s = SERVERS.find((x) => x.id === srv), today = new Date().toISOString().slice(0, 10); let n = 0, done = 0;
+  for (const it of items) { const a = s.pool === "all" ? "" : it[s.pool === "gl" ? "g" : "j"]; if (a === null || a > today) continue; n++; if (((it.base || {})[s.base] || 0) >= NEED) done++; } return `${done}/${n}`; };
+console.log(`list.json: ${items.length} Einträge`, cnt, "| bestätigt Global", open("gl"), "| Japan", open("jp"), "| China", open("cn"));

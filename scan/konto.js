@@ -10,7 +10,9 @@
 //   0x0801 PackItemInfoS2C     Rucksack (318 Supreme Recruit Ticket = SP-Ticket, 240/314 Ultra, 111 Recruit, 9901 Memory Recruit)
 //   0x0F01 LotteryInfoS2C      Banner-Zähler: share_data je Pity-Gruppe (90 = alle SP-Banner, 26 = Ultra), Feld 7 = Züge seit dem
 //                              letzten SP (Grenze 140 = URCumulativeMax in cumulativeruleconfig; Feld 2 ist der 80er-Zähler)
-//   -> res {diamonds, starGems, gold, spTickets, ultraTickets, recruitTickets, memoryTickets, pity, ultraPity} für den Pull-Planer
+//                              204000005/204000003 Kaffee-/Bananenmilch-Gutscheine (20 = 1 Milch = +1 Resonanz SP/UR), 204000006/204000004 Milch
+//   -> res {diamonds, starGems, gold, spTickets, ultraTickets, recruitTickets, memoryTickets, coffeeVouchers, bananaVouchers,
+//           coffeeMilk, bananaMilk, pity, ultraPity} für den Pull-Planer
 // Die HFH-Connect-App (Modus "Konto lesen") und das PC-Relay schneiden sie nur mit. Diese Datei macht daraus dasselbe
 // {hfhscan: 1, players, pots, memories, memoryCopies, coaches, cheers}, das der HFH-Bot nach einer Stunde Scannen liefert;
 // cc/index.html (accountImport) übernimmt es unverändert in "Mein Account".
@@ -21,7 +23,8 @@
 (function (root) {
   'use strict';
   const MSGS = ['0901', '1801', '3C01', '5501', '2501', '0407', '0801', '0F01', '0B01'];
-  const CUR = {diamonds: 108, starGems: 109, gold: 100}, ITEM = {spTickets: [318], ultraTickets: [240, 314], recruitTickets: [111], memoryTickets: [9901]};
+  const CUR = {diamonds: 108, starGems: 109, gold: 100}, ITEM = {spTickets: [318], ultraTickets: [240, 314], recruitTickets: [111], memoryTickets: [9901],
+    coffeeVouchers: [204000005], bananaVouchers: [204000003], coffeeMilk: [204000006], bananaMilk: [204000004]};
   const PITY_SP = 90, PITY_ULTRA = 26;
   const SLOTS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const STAT = {0: 'Quick', 1: 'Power', 2: 'Set', 3: 'Block', 4: 'Receive', 5: 'Serve', 6: 'Save',
@@ -85,7 +88,7 @@
     return {slot, set, lv: Math.max(0, Math.min(12, num(s, 3))), main, rolls, lock: num(s, 5) === 1};
   }
 
-  // every potential, all rarities (Emre 15.12.2026: "auch die rein"), with the game's numbers from capmap.aval:
+  // every potential, all rarities (Emder 15.12.2026: "auch die rein"), with the game's numbers from capmap.aval:
   // {r: rarity 1-4, s: slot, set, lv, m: {st, p: percent?, v}, sub: [{st, p, n: rolls, v}], c: hub character wearing it (0 = free), k: locked}
   // Main value = aval[main attr][rarity][level]; substat value = aval[attr][rarity][attr_lev] (attr_lev 0..4 = 1..5 rolls).
   function full(s, map, wearer) {
@@ -196,7 +199,7 @@
           const pb = map.cbuff[num(b, 2)], pos = JOB[num(b, 1)];
           if (pb && pb[0] && pos) pas.push({t: pb[0], pos, v: pb[1]});
         }
-        out.coaches.push({id: row[2] || null, name: row[0], lv: Math.max(1, row[1] - 1), level: num(c, 3, 1), pas});
+        out.coaches.push({id: row[2] || null, name: row[0], lv: Math.max(1, row[1] - 1), level: num(c, 3, 1), pas, inst: big(c, 1)});   // inst: welcher Coach in welcher Aufstellung steht (formations)
       }
       info.coaches = out.coaches.length;
     }
@@ -251,7 +254,8 @@
     for (const f of subs(t, 1)) {
       const n = num(f, 1), ids = ints(f, 3).map(String), who = i => (i && i !== '0' ? inst.get(i) || null : null);
       const court = ids.slice(0, 6).map(who); if (!court.some(Boolean)) continue;
-      out.push({n, name: names.get(n) || '', court, libero: who(ids[6]), bench: ids.slice(7, 13).map(who).filter(Boolean), uses: uses.get(n) || []});
+      // 17.12.2026: Feld 12 = Instanz-ID des Coaches dieser Aufstellung (wie 0x5501 Feld 1), Feld 6 = die drei eingesetzten Cheers (Nummern wie capmap cheer)
+      out.push({n, name: names.get(n) || '', court, libero: who(ids[6]), bench: ids.slice(7, 13).map(who).filter(Boolean), uses: uses.get(n) || [], coachInst: big(f, 12), cheerNos: ints(f, 6).map(Number)});
     }
     return out.sort((a, b) => a.n - b.n);
   }

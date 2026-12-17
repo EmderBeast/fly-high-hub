@@ -20,11 +20,35 @@
   function load() {
     if (lib) return lib;
     lib = Promise.all([
-      window.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL('../scan/konto.js?v=3', here).href; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js fehlt')); document.head.appendChild(s); }),
+      window.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL('../scan/konto.js?v=6', here).href; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js fehlt')); document.head.appendChild(s); }),
       fetch(new URL('../scan/data/capmap.json?v=2', here).href).then(r => { if (!r.ok) throw new Error('capmap.json fehlt'); return r.json(); })
     ]).then(([, map]) => map);
     lib.catch(() => { lib = null; });
     return lib;
+  }
+
+  // Coach-Liste aufräumen (17.12.2026, Hikenplays-Stream: neunmal „Keishin Ukai, Legendary, Lv 15“ untereinander, das Konto hatte 376 Coaches).
+  // Das Spiel schickt jede Kopie einzeln, auch alle, die nur Aufwert-Material sind. In die Liste des Simulators kommen:
+  //   - jeder Coach, der im Spiel in einer Aufstellung steht (used = Instanz-IDs aus den Aufstellungen),
+  //   - je Coach die Kopien mit der höchsten Seltenheit und dort dem höchsten Level,
+  //   - genau gleiche Kopien (Art, Seltenheit, Level, wirksame Positional Advantages) nur einmal.
+  // Die ganze Liste bleibt in scan.coachesAll (cc/konten.js findet darüber den Coach einer Aufstellung).
+  function tidyCoaches(list, used) {
+    const lvl = c => Math.max(1, Math.min(15, Math.round(+c.level || 1))), rar = c => Math.max(1, Math.min(3, Math.round(+c.lv || 3)));
+    const pas = c => (Array.isArray(c.pas) ? c.pas : []).filter(p => p && p.t && p.pos).slice(0, 5).slice(0, Math.floor(lvl(c) / 3));   // wie HFH.coachPAs: je 3 Level ein PA
+    const key = c => [c.id, rar(c), lvl(c), JSON.stringify(pas(c).map(p => [p.t, p.pos, (p.v || []).map(Number)]))].join('|');
+    const isUsed = c => !!(c.inst && used.has(String(c.inst)));
+    const best = {};
+    for (const c of list) { const b = best[c.id]; if (!b || rar(c) > b.r || (rar(c) === b.r && lvl(c) > b.l)) best[c.id] = {r: rar(c), l: lvl(c)}; }
+    const seen = new Set(), out = [];
+    // Kopien aus den Aufstellungen zuerst, damit von gleichen Kopien die eingesetzte bleibt
+    for (const c of list.filter(isUsed).concat(list.filter(c => !isUsed(c)))) {
+      const b = best[c.id];
+      if (!isUsed(c) && !(rar(c) === b.r && lvl(c) === b.l)) continue;
+      const k = key(c); if (seen.has(k)) continue;
+      seen.add(k); out.push(c);
+    }
+    return out;
   }
 
   async function take(cap, from) {
@@ -36,19 +60,24 @@
     if (Array.isArray(scan.coaches) && D && Array.isArray(D.coaches)) {
       for (const c of scan.coaches) { const h = D.coaches.find(x => norm(x.name) === norm(c.name)); c.id = h ? h.id : null; }
       scan.coaches = scan.coaches.filter(c => c.id);
+      const used = new Set(); try { for (const f of HFHKonto.formations ? HFHKonto.formations(cap) : []) if (f.coachInst && f.coachInst !== '0') used.add(String(f.coachInst)); } catch (e) {}
+      scan.coachesAll = scan.coaches; scan.coaches = tidyCoaches(scan.coaches, used);
     }
     // scanImport: same as "Scan-Datei laden" (report lines under the button, toast); accountImport throws on errors
     if (A.scanImport) A.scanImport(scan); else A.accountImport(scan);
+    // the game's own lineups as team tabs with their in-game names, coach and cheers (cc/konten.js, 17.12.2026)
+    let lineups = 0; try { if (window.HFHKonten) lineups = HFHKonten.applyTeams(cap, map, scan) || 0; } catch (e) { console.warn('konten', e); }
     // From the app or the HFH Client (not a file chosen on purpose in another profile): show "Mein Account" right away,
     // otherwise the inventory page shows the profile that was open before ("0 marked") and the import looks failed.
     if (A.S && A.S.prof !== 'mine' && from !== 'datei' && typeof A.switchProfile === 'function') A.switchProfile('mine');
     else if (A.S && A.S.prof !== 'mine') setTimeout(() => A.toast(de() ? 'Gespeichert in „Mein Account“' : 'Saved in "My account"', de() ? 'Oben „Mein Account“ wählen, um es zu sehen' : 'Choose "My account" at the top to see it'), 2600);
     // every potential of every rarity -> page "Meine Potentials" (scan/pots.js); the CC keeps calculating with the legendary ones
     if (Array.isArray(scan.potsAll)) set('hfh:konto:pots', {v: 1, t: +cap.t || Date.now(), list: scan.potsAll});
-    const sk = info.skipped || {}, other = (sk.lowRare || 0) + (sk.unknown || 0);
+    const sk = info.skipped || {}, other = (sk.lowRare || 0) + (sk.unknown || 0), nCo = Array.isArray(scan.coaches) ? scan.coaches.length : 0;
     const msg = de()
-      ? [`${info.players} Spieler`, `${info.potsWorn + info.pots} legendäre Potentials` + (other ? ` (${other} andere unter „Meine Potentials“)` : ''), `${info.mems} Memories (${info.memCopies || info.mems} Exemplare)`, `${info.coaches} Coaches`, `${info.cheers} Cheers`]
-      : [`${info.players} players`, `${info.potsWorn + info.pots} legendary potentials` + (other ? ` (${other} others under "My potentials")` : ''), `${info.mems} memories (${info.memCopies || info.mems} copies)`, `${info.coaches} coaches`, `${info.cheers} cheers`];
+      ? [`${info.players} Spieler`, `${info.potsWorn + info.pots} legendäre Potentials` + (other ? ` (${other} andere unter „Meine Potentials“)` : ''), `${info.mems} Memories (${info.memCopies || info.mems} Exemplare)`, `${info.coaches} Coaches` + (nCo && nCo < info.coaches ? ` (${nCo} in der Liste: je Coach die beste Kopie und die aus deinen Aufstellungen)` : ''), `${info.cheers} Cheers`]
+      : [`${info.players} players`, `${info.potsWorn + info.pots} legendary potentials` + (other ? ` (${other} others under "My potentials")` : ''), `${info.mems} memories (${info.memCopies || info.mems} copies)`, `${info.coaches} coaches` + (nCo && nCo < info.coaches ? ` (${nCo} in the list: the best copy of each and the ones in your lineups)` : ''), `${info.cheers} cheers`];
+    if (lineups) msg.push(de() ? `${lineups} Teams aus dem Spiel als Tabs` : `${lineups} teams from the game as tabs`);
     // resources -> Diamanten-Rechner + Pull-Planer (wiki/index.html + wiki/lib/pullplan.js lesen "hfh:konto:res")
     const r = scan.res;
     if (r) {
@@ -97,7 +126,7 @@
     rd.readAsText(f);
   }, true);
 
-  window.HFHKontoTake = {take, check};
+  window.HFHKontoTake = {take, check, tidyCoaches};
   addEventListener('storage', e => { if (e.key === KEY && e.newValue) setTimeout(check, 50); });
   addEventListener('focus', check);
   let n = 0; const t = setInterval(() => { if (api() || ++n > 80) { clearInterval(t); check(); } }, 250);

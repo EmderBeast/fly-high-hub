@@ -16,28 +16,27 @@
   const AREA_ORDER = ["teams", "cards", "events", "tools", "pro"];
   // [Adresse, Bereich, Gruppe, Name DE, Name EN, Beschreibung DE, Beschreibung EN, top = auf der Übersicht hervorheben]
   const R = [
-    ["cc/lineup", "teams", "sim", "CC-Simulator", "CC Simulator", "Club-Contest-Team aufstellen, simulieren und die besten Teams sehen.", "Set up a Club Contest team, simulate it and see the best teams.", 1],
-    ["peak/meta", "teams", "sim", "Peak-Meta", "Peak meta", "Die stärksten Teams im PvP-Modus Peak, für Global und Japan.", "The strongest teams in the Peak PvP mode, Global and Japan.", 1],
     ["wiki/team-builder", "teams", "sim", "Team Builder", "Team Builder", "Team wie im Spiel zusammenstellen, mit Bonds und Teilen-Code.", "Build a team like in the game, with bonds and a share code.", 1],
-    ["me/for-you", "teams", "sim", "Für dich", "For you", "Dein bestes CC- und Peak-Team aus deinen Karten und die eine Karte, die dir am meisten bringt.", "Your best CC and Peak team from your cards, and the one card that helps you most.", 1],
-    ["scan/team", "teams", "sim", "Team-Scanner", "Team scanner", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt und im CC-Simulator geprüft. Alles bleibt in deinem Browser.", "Upload a lineup screenshot: the cards are recognised and checked in the CC simulator. Everything stays in your browser.", 1],
+    ["cc/lineup", "teams", "sim", "Simulator", "Simulator", "Team aufstellen und simulieren, oben umschalten zwischen Club Contest und Peak.", "Set up a team and simulate it. Switch between Club Contest and Peak at the top.", 1],
     ["peak/lineup", "teams", "sim", "Peak-Simulator", "Peak simulator", "Eigenes Peak-Team gegen die stärksten Gegner spielen lassen.", "Play your own Peak team against the strongest opponents."],
-    ["wiki/cc-videos", "teams", "sim", "CC-Videos", "CC videos", "Erklärvideos zum Club Contest: Bestteams je Boss mit Rechnung, Aufstellungsfehler, kommende SPs.", "Club Contest explainer videos: best teams per boss with the math, lineup mistakes, upcoming SPs."],
+    ["cc/inventory", "teams", "sim", "Inventar", "Inventory", "Deine Spieler, Memories, Potentials und Coaches – für Club Contest und Peak, oben umschalten.", "Your players, memories, potentials and coaches – for Club Contest and Peak, switch at the top.", 1],
+    ["peak/inventory", "teams", "sim", "Inventar (Peak)", "Inventory (Peak)", "Deine Spieler für die Peak-Simulation.", "Your players for the Peak simulation."],
+    ["com/feed", "teams", "sim", "Community: Teams & Hilfe", "Community: teams & help", "Teams teilen, um Hilfe fragen und Verbesserungen bekommen: andere sehen dein Team und Inventar und schicken dir ihren Vorschlag.", "Share teams, ask for help and get improvements: others see your team and inventory and send you their suggestion.", 1],
+    ["peak/meta", "teams", "sim", "Peak-Meta", "Peak meta", "Die stärksten Teams im PvP-Modus Peak, für Global und Japan.", "The strongest teams in the Peak PvP mode, Global and Japan.", 1],
+    ["me/for-you", "teams", "sim", "Für dich", "For you", "Dein bestes CC- und Peak-Team aus deinen Karten und die eine Karte, die dir am meisten bringt.", "Your best CC and Peak team from your cards, and the one card that helps you most.", 1],
+    ["scan/team", "teams", "sim", "Team-Scanner", "Team scanner", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt und im CC-Simulator geprüft. Alles bleibt in deinem Browser.", "Upload a lineup screenshot: the cards are recognised and checked in the CC simulator. Everything stays in your browser."],
+    ["wiki/cc-videos", "teams", "sim", "CC- & Peak-Videos", "CC & Peak videos", "Erklärvideos zu Club Contest und Peak: Bestteams mit Rechnung, Guides, kommende SPs. Oben umschalten.", "Explainer videos for Club Contest and Peak: best teams with the math, guides, upcoming SPs. Switch at the top."],
     ["wiki/peak-videos", "teams", "sim", "Peak-Videos", "Peak videos", "Erklärvideos zu Peak Challenge: Guide, Bestteams, Tierliste, kommende SPs.", "Peak Challenge explainer videos: guide, best teams, tier list, upcoming SPs."],
-    ["cc/best-team", "teams", "sim", "Bestes Team je Spieler", "Best team per player", "Für jeden Spieler das beste CC-Team mit ihm.", "The best CC team for each player."],
     ["peak/improve", "teams", "sim", "Peak-Team verbessern", "Improve Peak team", "Welcher Tausch dein Peak-Team am meisten stärkt.", "Which swap improves your Peak team the most."],
-    ["wiki/tier-list", "teams", "tier", "Tier List", "Tier list", "Alle Spieler nach Stärke sortiert.", "All players ranked by strength."],
-    ["cc/tierlist", "teams", "tier", "CC-Tierlist", "CC tier list", "Spieler-Rangliste für Club Contest, aus dem Simulator.", "Player ranking for Club Contest, from the simulator."],
+    ["cc/ai-coach", "teams", "sim", "AI Coach", "AI Coach", "Tipps zu deinem Team, für Club Contest und Peak.", "Tips for your team, for Club Contest and Peak."],
+    ["peak/ai-coach", "teams", "sim", "AI Coach (Peak)", "AI Coach (Peak)", "Tipps zu deinem Peak-Team.", "Tips for your Peak team."],
+    ["cc/tierlist", "teams", "tier", "Tierlist CC / Peak", "Tier list CC / Peak", "Spieler-Rangliste aus den Simulatoren, für Club Contest und Peak.", "Player ranking from the simulators, for Club Contest and Peak."],
     ["peak/tierlist", "teams", "tier", "Peak-Tierlist", "Peak tier list", "Spieler-Rangliste für Peak.", "Player ranking for Peak."],
-    ["scan/account", "teams", "acc", "Meine Karten", "My cards", "Deine Karten einmal speichern, Hub-weit nutzen (Konto-Import).", "Save your cards once and use them across the Hub (account import)."],
-    ["scan/pots", "teams", "acc", "Meine Potentials", "My potentials", "Alle Potentials aus deinem Konto, jede Seltenheit, mit Haupt- und Nebenwerten, Rolls und Spieler.", "Every potential of your account, every rarity, with main and substats, rolls and player."],
+    ["wiki/tier-list", "teams", "tier", "Eigene Tier List", "Your own tier list", "Spieler selbst einsortieren und die Liste teilen.", "Rank the players yourself and share your list."],
+    // 17.12.2026 (Hikenplays-Stream: Download nicht gefunden, Suche "client" zeigte nur die Bestenlisten): eigene Seite außerhalb der Rahmen, siehe EXT
+    ["client/download", "teams", "acc", "HFH Client (PC-Download)", "HFH Client (PC download)", "Kostenloses PC-Programm für LDPlayer: holt dein Konto und deine Teams aus dem Spiel in den Hub, dazu Live-HUD, Clips und Team Coach.", "Free PC app for LDPlayer: brings your account and teams from the game into the Hub, plus live HUD, clips and Team Coach.", 1, "download herunterladen launcher installieren install windows exe ldplayer emulator hud overlay capture mitschnitt konto account import desktop programm app"],
     ["scan/app", "teams", "acc", "App: Konto aus dem Spiel", "App: account from the game", "Android-App: liest beim Login dein Konto (Spieler, Potentials, Diamanten, SP-Tickets) und trägt es im Hub ein. Nur Global, nur lesend.", "Android app: reads your account at login (players, potentials, diamonds, SP tickets) and puts it into the Hub. Global only, read only."],
-    ["cc/inventory", "teams", "acc", "Mein Konto (CC)", "My account (CC)", "Eintragen, welche Spieler du hast – dann zeigt der Simulator deine besten Teams.", "Enter the players you own – the simulator then shows your best teams."],
-    ["peak/inventory", "teams", "acc", "Mein Konto (Peak)", "My account (Peak)", "Deine Spieler für die Peak-Simulation.", "Your players for the Peak simulation."],
     ["me/leaderboard", "teams", "acc", "Bestenlisten", "Leaderboards", "CC-Score, Peak und Match-Guess-Trefferquote echter Spieler, direkt aus dem HFH Client.", "CC score, Peak and Match Guess hit rate of real players, straight from the HFH Client."],
-    ["cc/ai-coach", "teams", "acc", "AI Coach (CC)", "AI Coach (CC)", "Tipps zu deinem CC-Team.", "Tips for your CC team."],
-    ["peak/ai-coach", "teams", "acc", "AI Coach (Peak)", "AI Coach (Peak)", "Tipps zu deinem Peak-Team.", "Tips for your Peak team."],
-    ["cc/save", "teams", "acc", "Speichern & Laden", "Save & load", "Teams und Konto sichern oder auf ein anderes Gerät holen.", "Back up teams and account or move them to another device."],
 
     ["wiki/players", "cards", "", "Spieler", "Players", "Alle Karten mit Skills, Werten, Potentialen und Videos.", "All cards with skills, stats, potentials and videos.", 1],
     ["wiki/memories", "cards", "", "Memories", "Memories", "Alle Memories und ihre Effekte.", "All memories and their effects.", 1],
@@ -45,38 +44,52 @@
     ["wiki/coaches", "cards", "", "Coaches", "Coaches", "Alle Coaches und was sie bewirken.", "All coaches and what they do."],
     ["wiki/schools", "cards", "", "Schulen", "Schools", "Schulen mit ihren Spielern.", "Schools and their players."],
 
-    ["me/meta", "events", "", "Meta-Bericht", "Meta report", "Jeden Montag: was sich geändert hat – Tierlisten, Bestteams, Simulator, Banner, Codes, Videos.", "Every Monday: what changed – tier lists, best teams, simulator, banners, codes, videos.", 1],
-    ["wiki/videos", "events", "", "Videos", "Videos", "Alle Erklärvideos zu Karten, Events, Gacha und Einstieg.", "All explainer videos on cards, events, gacha and getting started."],
-    ["wiki/events", "events", "", "Events & Videos", "Events & videos", "Laufende und kommende Events mit Belohnungen, dazu Erklärvideos.", "Current and upcoming events with rewards, plus explainer videos.", 1],
-    ["wiki/banners", "events", "", "Banner", "Banners", "Alle Banner, neu oder Rerun, mit Terminen.", "All banners, new or rerun, with dates.", 1],
+    ["wiki/events", "events", "", "Events & Videos", "Events & videos", "Laufende und kommende Events als Timeline mit Belohnungen, darunter die Erklärvideos.", "Current and upcoming events as a timeline with rewards, explainer videos below.", 1],
+    ["wiki/banners", "events", "", "Banner & Release-Plan", "Banners & release plan", "Alle Banner, neu oder Rerun, mit Terminen. Schalter „Predictions“ zeigt, wann Japan-Karten nach Global kommen.", "All banners, new or rerun, with dates. The “Predictions” switch shows when Japan cards come to Global.", 1],
     ["wiki/release-plan", "events", "", "Release-Plan", "Release plan", "Wann kommen Japan-Karten nach Global?", "When do Japan cards come to Global?"],
+    ["wiki/club-contest", "events", "", "Club Contest", "Club Contest", "Welche Schule ist diese Woche dran? Ablauf, Bosse, Reihenfolge.", "Which school is up this week? Schedule, bosses, order.", 1],
+    ["me/meta", "events", "", "Meta-Bericht", "Meta report", "Jeden Montag: was sich geändert hat – Tierlisten, Bestteams, Simulator, Banner, Codes, Videos.", "Every Monday: what changed – tier lists, best teams, simulator, banners, codes, videos."],
+    ["wiki/videos", "events", "", "Videos", "Videos", "Alle Erklärvideos zu Karten, Events, Gacha und Einstieg, mit Kommentaren.", "All explainer videos on cards, events, gacha and getting started, with comments."],
     ["me/jp-preview", "events", "", "JP-Vorschau", "JP preview", "JP-Karten vor Global: Stärke, eigenes Bestteam und wann sie kommen.", "JP cards before Global: strength, own best team and when they arrive."],
     ["wiki/codes", "events", "", "Codes", "Codes", "Geschenk-Codes zum Einlösen.", "Gift codes to redeem."],
-    ["wiki/club-contest", "events", "", "Club Contest", "Club Contest", "Club Contest erklärt: Ablauf, Bosse, Belohnungen.", "Club Contest explained: schedule, bosses, rewards."],
 
     ["wiki/diamond-calculator", "tools", "", "Diamanten-Rechner & Pull-Planer", "Diamond calculator & pull planner", "Reichen meine Diamanten bis zum Wunsch-Banner?", "Will my diamonds last until the banner I want?", 1],
     ["me/save", "tools", "", "Worauf sparen?", "What to save for?", "Was du als Nächstes holst – CC und Peak getrennt, mit Diamanten, Pity und Resonance Swap.", "What to get next – CC and Peak separately, with diamonds, pity and Resonance Swap.", 1],
     ["me/banners", "tools", "", "Banner-Wert", "Banner worth", "Lohnt sich das Banner für dein Konto? +x % fürs beste Team, dazu Diamanten und Pity.", "Is the banner worth it for your account? +x% for your best team, plus diamonds and pity.", 1],
     ["wiki/gacha-calculator", "tools", "", "Gacha-Rechner", "Gacha calculator", "Chancen und Ziehungen bis zur Wunschkarte.", "Odds and pulls until the card you want.", 1],
-    ["cc/potential-calculator", "tools", "", "Potential-Rechner", "Potential calculator", "Was bringt welches Potential?", "What does each potential give?"],
     ["pot/perfect", "tools", "", "Perfekte Potentials", "Perfect potentials", "Für jede Karte genau, wie die Potentials sein sollen: Sets, Hauptwerte, Nebenwerte mit Zahlen und Zielwerte.", "For every card exactly what the potentials should be: sets, main stats, substats with numbers and target values.", 1],
     ["cc/potential-guide", "tools", "", "Potential-Guide", "Potential guide", "Empfohlene Potentiale je Spieler.", "Recommended potentials per player."],
-    ["peak/potentials", "tools", "", "Peak-Potentiale", "Peak potentials", "Potentiale für Peak-Teams.", "Potentials for Peak teams."],
     ["wiki/exercising-questions", "tools", "ex", "Exercising: Fragen", "Exercising: questions", "Alle Exercising-Fragen mit Antworten.", "All Exercising questions with answers."],
     ["wiki/exercising-bot", "tools", "ex", "Exercising: Bot", "Exercising: bot", "Frage eintippen, Antwort bekommen.", "Type a question, get the answer."],
     ["wiki/exercising-cards", "tools", "ex", "Exercising: Karten", "Exercising: cards", "Exercising-Karten im Überblick.", "Exercising cards at a glance."],
 
-    ["wiki/formula", "pro", "", "Formeln", "Formulas", "Wie die Werte im Spiel berechnet werden.", "How the game calculates the stats."],
-    ["wiki/sources", "pro", "", "Herkunft der Daten", "Data sources", "Woher jede Mechanik stammt: Mitschnitt, Tabelle oder Skilltext.", "Where each mechanic comes from: capture, table or skill text."],
-    ["wiki/substitutions", "pro", "", "Auswechslung: was bleibt?", "Substitutions: what stays?", "Welche Skill-, Resonanz-, Bond- und Memory-Effekte nach dem Auswechseln weiterwirken.", "Which skill, resonance, bond and memory effects keep working after a sub-out."],
-    ["wiki/sim-accuracy", "pro", "", "Sim vs. echtes Spiel", "Sim vs. real game", "Wie nah der CC-Simulator an echten Garena-Matches liegt: Abweichung in %, Matches, Grenzen.", "How close the CC simulator is to real Garena matches: gap in %, matches, limits."],
-    ["cc/rules", "pro", "", "Regeln CC-Simulator", "CC simulator rules", "Annahmen und Einstellungen des CC-Simulators.", "Assumptions and settings of the CC simulator."],
-    ["peak/rules", "pro", "", "Regeln Peak", "Peak rules", "Regeln und Annahmen der Peak-Simulation.", "Rules and assumptions of the Peak simulation."],
-    ["peak/hfh-bot", "pro", "", "HFH-Bot (Peak)", "HFH bot (Peak)", "Der Peak-Gegner-Bot und wie er spielt.", "The Peak opponent bot and how it plays."],
-    ["cc/new", "pro", "", "Was ist neu (CC)", "What's new (CC)", "Änderungsliste des CC-Simulators.", "Change log of the CC simulator."],
+    // Für Profis (17.12.2026, Emder: „sortiere viel mehr noch bei For pros ein“): Konto-Listen, Bestteam je Spieler, Sichern, Potential-Rechner
+    ["scan/account", "pro", "acc", "Meine Karten", "My cards", "Deine Karten einmal speichern, Hub-weit nutzen (Konto-Import).", "Save your cards once and use them across the Hub (account import)."],
+    ["scan/pots", "pro", "acc", "Meine Potentials", "My potentials", "Alle Potentials aus deinem Konto, jede Seltenheit, mit Haupt- und Nebenwerten, Rolls und Spieler.", "Every potential of your account, every rarity, with main and substats, rolls and player."],
+    ["cc/best-team", "pro", "acc", "Bestes Team je Spieler", "Best team per player", "Für jeden Spieler das beste CC-Team mit ihm.", "The best CC team for each player."],
+    ["cc/save", "pro", "acc", "Speichern & Laden", "Save & load", "Teams und Konto sichern oder auf ein anderes Gerät holen.", "Back up teams and account or move them to another device."],
+    ["cc/potential-calculator", "pro", "acc", "Potential-Rechner", "Potential calculator", "Was bringt welches Potential?", "What does each potential give?"],
+    ["peak/potentials", "pro", "acc", "Peak-Potentiale", "Peak potentials", "Potentiale für Peak-Teams.", "Potentials for Peak teams."],
+    ["wiki/formula", "pro", "bg", "Formeln", "Formulas", "Wie die Werte im Spiel berechnet werden.", "How the game calculates the stats."],
+    ["wiki/sources", "pro", "bg", "Herkunft der Daten", "Data sources", "Woher jede Mechanik stammt: Mitschnitt, Tabelle oder Skilltext.", "Where each mechanic comes from: capture, table or skill text."],
+    ["wiki/substitutions", "pro", "bg", "Auswechslung: was bleibt?", "Substitutions: what stays?", "Welche Skill-, Resonanz-, Bond- und Memory-Effekte nach dem Auswechseln weiterwirken.", "Which skill, resonance, bond and memory effects keep working after a sub-out."],
+    ["wiki/sim-accuracy", "pro", "bg", "Sim vs. echtes Spiel", "Sim vs. real game", "Wie nah der CC-Simulator an echten Garena-Matches liegt: Abweichung in %, Matches, Grenzen.", "How close the CC simulator is to real Garena matches: gap in %, matches, limits."],
+    ["cc/rules", "pro", "bg", "Simulator-Regeln", "Simulator rules", "Annahmen und Einstellungen der Simulatoren, für Club Contest und Peak.", "Assumptions and settings of the simulators, for Club Contest and Peak."],
+    ["peak/rules", "pro", "bg", "Regeln Peak", "Peak rules", "Regeln und Annahmen der Peak-Simulation.", "Rules and assumptions of the Peak simulation."],
+    ["peak/hfh-bot", "pro", "bg", "HFH-Bot (Peak)", "HFH bot (Peak)", "Der Peak-Gegner-Bot und wie er spielt.", "The Peak opponent bot and how it plays."],
+    ["cc/new", "pro", "bg", "Was ist neu (CC)", "What's new (CC)", "Änderungsliste des CC-Simulators.", "Change log of the CC simulator."],
     ["wiki/home", "", "", "Start", "Home", "", ""]
   ];
-  const GROUPS = { sim: ["Simulatoren & Meta", "Simulators & meta"], tier: ["Tier Lists", "Tier lists"], acc: ["Mein Konto", "My account"], ex: ["Exercising", "Exercising"] };
+  // Zusammengelegte Seiten (17.12.2026, Emder: „My account (CC) und (Peak) zusammenfassen, oben ein Schalter mit Peak und CC“):
+  // im Menü steht nur die erste Adresse, oben in der Brotkrumen-Zeile schaltet man um. Beide Adressen bleiben gültig
+  // (Bot, Discord, alte Links). Zweite Adresse -> erste. Der Banner-Eintrag zeigt den Release-Plan gleich mit (Schalter „Predictions“).
+  const TWIN = { "peak/lineup": "cc/lineup", "peak/inventory": "cc/inventory", "wiki/peak-videos": "wiki/cc-videos", "peak/ai-coach": "cc/ai-coach", "peak/tierlist": "cc/tierlist", "peak/rules": "cc/rules" };
+  const TWIN2 = {}; Object.keys(TWIN).forEach(k => { TWIN2[TWIN[k]] = k; });
+  const MERGED = Object.assign({ "wiki/release-plan": "wiki/banners" }, TWIN);   // nicht im Menü, gehört zu …
+  const head = id => MERGED[id] || id;
+  // Seiten, die nicht in einem Rahmen der Hülle laufen, sondern eine eigene Adresse haben (Menü, Übersicht, Suche und "#client/download" führen dorthin)
+  const EXT = { "client/download": "/client/download/" };
+  const GROUPS = { sim: ["Teams bauen & simulieren", "Build & simulate teams"], tier: ["Tier Lists", "Tier lists"], acc: ["Konto & Werkzeuge", "Account & tools"], ex: ["Exercising", "Exercising"], bg: ["Hintergrund & Regeln", "Background & rules"] };
   // Erklärvideo je Tab (16.12.2026), gefüllt aus discord/tabs.json
   const TABVID = {}, TVX = { de: ["So funktioniert's", "Kurzes Video: so funktioniert diese Seite", "Stimme", "weiblich", "männlich", "Schließen"], en: ["How it works", "Short video: how this page works", "Voice", "female", "male", "Close"] };
   const ROUTE = {}; R.forEach(r => { ROUTE[r[0]] = { id: r[0], area: r[1], grp: r[2], de: r[3], en: r[4], dde: r[5], den: r[6], top: !!r[7] }; });
@@ -85,8 +98,10 @@
   ["players", "memories", "coaches", "schools", "bonds", "banners", "release-plan", "codes", "club-contest", "formula", "sources", "substitutions", "sim-accuracy", "diamond-calculator", "gacha-calculator", "exercising-questions", "exercising-bot", "exercising-cards"].forEach(p => { ALIAS[p] = "wiki/" + p; });
   ["best-team", "potential-guide", "potential-calculator"].forEach(p => { ALIAS[p] = "cc/" + p; });
   ALIAS.potentials = "peak/potentials"; ALIAS["perfect-potentials"] = "pot/perfect"; ALIAS.perfect = "pot/perfect"; ALIAS.pot = "pot/perfect"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account"; ALIAS.app = "scan/app"; ALIAS["my-potentials"] = "scan/pots"; ALIAS["android-app"] = "scan/app";
+  Object.assign(ALIAS, { inventory: "cc/inventory", "my-account": "cc/inventory", community: "com/feed", com: "com/feed", help: "com/feed", "team-help": "com/feed" });
   // "For you" (15.12.2026)
   Object.assign(ALIAS, { "for-you": "me/for-you", me: "me/for-you", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
+  Object.assign(ALIAS, { client: "client/download", "hfh-client": "client/download", download: "client/download", launcher: "client/download", "client-download": "client/download" });
   const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
   const ART_LIST = { player: "wiki/players", memory: "wiki/memories", coach: "wiki/coaches", school: "wiki/schools", bond: "wiki/bonds", collection: "wiki/bonds" };
 
@@ -107,18 +122,20 @@
     de: { search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", open: "Öffnen", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche" },
     en: { search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", open: "Open", more: "More pages", start: "Good to start with", areas: "Sections" }
   };
-  // Discord-Einladung (wie wiki.js DISCORD); Texte auch ES/FR/PT, weil der Knopf überall steht
+  // Discord-Einladung (wie wiki.js DISCORD); Texte auch ES/FR/PT, weil der Knopf überall steht.
+  // 4. Text = Beschriftung in der Kopfleiste (17.12.2026): „Join Discord“ statt nur „Discord“, weil ein Streamer dort die Anmeldung
+  // gesucht hat und in der Server-Einladung gelandet ist. Die Anmeldung heißt „Log in with Discord“ und steht ganz rechts (hub/account.js).
   const DISCORD = "https://discord.gg/bn7TNdfJxw";
   const DC = {
-    de: ["Komm auf unseren Discord", "Fragen zu Teams, neue Videos, Banner und der HFH-Bot.", "Discord-Server beitreten"],
-    en: ["Join our Discord", "Team questions, new videos, banners and the HFH bot.", "Join the Discord server"],
-    es: ["Únete a nuestro Discord", "Preguntas de equipos, vídeos nuevos, banners y el bot de HFH.", "Unirse al servidor de Discord"],
-    fr: ["Rejoins notre Discord", "Questions d'équipe, nouvelles vidéos, bannières et le bot HFH.", "Rejoindre le serveur Discord"],
-    pt: ["Entre no nosso Discord", "Dúvidas de times, vídeos novos, banners e o bot do HFH.", "Entrar no servidor do Discord"]
+    de: ["Komm auf unseren Discord", "Fragen zu Teams, neue Videos, Banner und der HFH-Bot.", "Discord-Server beitreten", "Discord beitreten"],
+    en: ["Join our Discord", "Team questions, new videos, banners and the HFH bot.", "Join the Discord server", "Join Discord"],
+    es: ["Únete a nuestro Discord", "Preguntas de equipos, vídeos nuevos, banners y el bot de HFH.", "Unirse al servidor de Discord", "Unirse a Discord"],
+    fr: ["Rejoins notre Discord", "Questions d'équipe, nouvelles vidéos, bannières et le bot HFH.", "Rejoindre le serveur Discord", "Rejoindre Discord"],
+    pt: ["Entre no nosso Discord", "Dúvidas de times, vídeos novos, banners e o bot do HFH.", "Entrar no servidor do Discord", "Entrar no Discord"]
   };
   const dc = () => DC[window.hfhHubLang()] || DC.en;
   const dcCard = () => `<a class="dccard" href="${DISCORD}" target="_blank" rel="noopener"><i>💬</i><span><b>${dc()[0]}</b>${dc()[1]}</span></a>`;
-  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner", pot: "Potentials", me: "For you" };
+  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner", pot: "Potentials", me: "For you", com: "Community", client: "HFH Client" };
   // Design-Feinschliff (13.12.2026, Tipps aus UI-Videos): je Seite ein Symbol, damit man die Übersichts-Kacheln schneller überfliegt
   const ICO = { "cc/lineup": "🏐", "peak/meta": "🏔️", "wiki/team-builder": "🧩", "scan/team": "📷", "peak/lineup": "⚔️", "wiki/cc-videos": "🎬", "wiki/peak-videos": "🎬",
     "cc/best-team": "🏆", "peak/improve": "📈", "wiki/tier-list": "🥇", "cc/tierlist": "🥇", "peak/tierlist": "🥇", "scan/account": "🗂️", "scan/app": "📱", "scan/pots": "💠", "cc/inventory": "🎒", "peak/inventory": "🎒",
@@ -126,7 +143,7 @@
     "wiki/videos": "🎬", "wiki/events": "🎉", "wiki/banners": "🎴", "wiki/release-plan": "🗓️", "wiki/codes": "🎁", "wiki/club-contest": "🏟️",
     "wiki/diamond-calculator": "💎", "wiki/gacha-calculator": "🎰", "cc/potential-calculator": "🧪", "cc/potential-guide": "📘", "pot/perfect": "🎯", "peak/potentials": "🧪",
     "wiki/exercising-questions": "❓", "wiki/exercising-bot": "💬", "wiki/exercising-cards": "🃏", "wiki/formula": "➗", "wiki/sources": "🔍", "wiki/substitutions": "🔄", "wiki/sim-accuracy": "🎯", "cc/rules": "📜", "peak/rules": "📜",
-    "peak/hfh-bot": "🤖", "cc/new": "🆕", "me/for-you": "✨", "me/banners": "🎟️", "me/save": "🐷", "me/jp-preview": "🗾", "me/meta": "📰", "me/leaderboard": "🏆" };
+    "peak/hfh-bot": "🤖", "cc/new": "🆕", "me/for-you": "✨", "me/banners": "🎟️", "me/save": "🐷", "me/jp-preview": "🗾", "me/meta": "📰", "me/leaderboard": "🏆", "com/feed": "🤝", "client/download": "🖥️" };
   const ico = id => ICO[id] || (ROUTE[id] && AREAS[ROUTE[id].area] ? AREAS[ROUTE[id].area].ico : "📄");
   const UX = {
     de: { recent: "Weitermachen", recentS: "Zuletzt geöffnet", copy: "Link kopieren", copied: "Link kopiert", copyFail: "Kopieren ging nicht – Link steht in der Adresszeile",
@@ -139,7 +156,7 @@
   // ---------- Anpassen (13.12.2026): Aussehen, Menü-Lage, angezeigte und angeheftete Seiten ----------
   // Gespeichert in localStorage "hfh:ui". Die Profi-Ansicht zeigt immer alle Seiten, die Auswahl gilt nur im Einsteiger-Modus.
   const PREF_KEY = "hfh:ui";
-  const BEGIN_HIDE = R.filter(r => r[1] === "pro").map(r => r[0]);   // Vorauswahl "Beginner"
+  const BEGIN_HIDE = R.filter(r => r[1] === "pro" && !MERGED[r[0]]).map(r => r[0]);   // Vorauswahl "Beginner"
   // view: "beginner" (Vorauswahl) oder "custom" (eigene Häkchen in hide). "Pro" = Profi-Ansicht hfh:pro, zeigt alles; die eigene Auswahl bleibt dabei erhalten.
   // order (14.12.2026): eigene Reihenfolge der Bereiche (Tabs oben) und der Seiten je Bereich (Seitenleiste), { areas: [...], pages: { teams: [...] } }
   const PREF_DEF = { theme: "hall", acc: "teal", size: "m", menu: "top", view: "beginner", hide: BEGIN_HIDE.slice(), pins: [], order: {} };
@@ -159,7 +176,7 @@
   function savePrefs() { store(PREF_KEY, JSON.stringify(prefs)); applyPrefs(); }
   const viewMode = () => proOn() ? "pro" : prefs.view;
   const ownHide = () => prefs.view === "custom" ? prefs.hide : BEGIN_HIDE;   // Häkchen-Stand ohne Pro
-  const hidden = id => !proOn() && ownHide().includes(id);
+  const hidden = id => !proOn() && ownHide().includes(head(id));
   // ---------- Eigene Reihenfolge (14.12.2026) ----------
   // Gespeicherte Liste + Standard: Unbekanntes fällt weg, neue Seiten/Bereiche reihen sich hinter ihren Standard-Vorgänger ein.
   function mergeOrder(saved, def) {
@@ -169,7 +186,7 @@
   }
   const RROW = {}; R.forEach(r => { RROW[r[0]] = r; });
   const areaOrder = () => mergeOrder(prefs.order.areas, AREA_ORDER);
-  const pagesOf = a => mergeOrder(prefs.order.pages[a], R.filter(r => r[1] === a).map(r => r[0])).map(id => RROW[id]);
+  const pagesOf = a => mergeOrder(prefs.order.pages[a], R.filter(r => r[1] === a && !MERGED[r[0]]).map(r => r[0])).map(id => RROW[id]);
   // Gruppen-Überschriften nur, solange jede Gruppe am Stück steht (eigene Reihenfolge kann sie mischen)
   const grouped = rows => { const seen = []; return rows.every((r, i) => { if (i && rows[i - 1][2] === r[2]) return true; if (seen.includes(r[2])) return false; seen.push(r[2]); return true; }); };
   const orderCustom = () => !!(prefs.order.areas && prefs.order.areas.length) || Object.keys(prefs.order.pages).some(a => (prefs.order.pages[a] || []).length);
@@ -325,6 +342,7 @@
       if (/videos$/.test(h) && /^[\w=&%.+-]*$/.test(qs)) try { localStorage.setItem("hfh:vidQ", qs + "|" + Date.now()); } catch (e) {} } }
     if (AREAS[h]) return { area: h };
     if (ALIAS[h]) { const a = ALIAS[h]; if (a[0] === "#") return { area: a.slice(1) }; h = a; }
+    if (EXT[h]) return { ext: EXT[h] };
     if (ART.test(h)) return { id: "wiki", page: h };
     // Video-Links: #video/<id>, #wiki/peak-videos/<id>, #peak-videos/<id> (Video wird auf der Videoseite geöffnet, Merker hfh:vidOpen für wiki.js)
     const VP = { videos: 1, "cc-videos": 1, "peak-videos": 1 }, vid = (v, t) => { if (v && /^[a-z0-9.-]+$/i.test(v)) try { localStorage.setItem("hfh:vidOpen", v + "|" + Date.now() + (/^\d+$/.test(t || "") ? "|" + t : "")); } catch (e) {} };   // #video/<id>/<Sekunde>: Kapitel-Sprung
@@ -337,6 +355,8 @@
     if (seg[0] === "wiki" && (seg[1] === "peakvideos" || seg[1] === "ccvideos")) seg[1] = seg[1].replace("videos", "-videos");
     if (seg[0] === "wiki" && VP[seg[1]] && seg[2]) vid(seg[2]);
     // Karten-Link der Seite "Perfekte Potentials": #pot/perfect/<id> klappt die Karte auf (Merker hfhpot:open für pot/app.js)
+    // Beitrag der Community: #com/feed/<id> öffnet ihn (Merker hfh:com:open für com/app.js)
+    if (seg[0] === "com" && /^[a-z2-9]{8}$/.test(seg[2] || "")) try { localStorage.setItem("hfh:com:open", seg[2] + "|" + Date.now()); } catch (e) {}
     if (seg[0] === "pot" && /^\d+$/.test(seg[2] || "")) try { localStorage.setItem("hfhpot:open", seg[2] + "|" + Date.now()); } catch (e) {}
     // Geteiltes Team (Kurzlink /t/<id>, functions/t/[id].js): cc/sharetake.js holt es und öffnet es als neuen Tab
     if (seg[0] === "t" && /^[a-z2-9]{7}$/.test(seg[1] || "")) { try { localStorage.setItem("hfh:share:want", seg[1] + "|" + Date.now()); } catch (e) {} return { id: "cc", page: "lineup" }; }
@@ -347,6 +367,7 @@
   }
   function route(raw) {
     const r = resolve(raw);
+    if (r && r.ext) return location.replace(r.ext);   // eigene Seite; die Adresse "#client/download" bleibt nicht im Verlauf stehen
     if (r && r.acct) { if (window.HFHAccount) window.HFHAccount.checkHash(); const t = store("hfh3in1:tab"); return cur ? setHash() : show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
     if (!r) { const t = store("hfh3in1:tab"); return show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
     if (r.area) return showArea(r.area);
@@ -359,8 +380,12 @@
     if (curArea || !cur) return null;
     const s = sub[cur] || "";
     if (cur === "wiki" && ART.test(s)) return ROUTE[ART_LIST[s.split("-")[0]]];
-    return ROUTE[cur + "/" + s] || null;
+    return ROUTE[head(cur + "/" + s)] || null;
   }
+  // CC oder Peak: was der Schalter oben zuletzt gewählt hat; Menü-Einträge zusammengelegter Seiten öffnen diese Fassung
+  const MODE_KEY = "hfh:mode";
+  const mode = () => store(MODE_KEY) === "peak" ? "peak" : "cc";
+  const modeId = id => TWIN2[id] && mode() === "peak" ? TWIN2[id] : id;
   const openAreas = new Set();
   const mq = matchMedia("(max-width:899px)");
   const LANGN = { de: "Deutsch", en: "English", es: "Español", fr: "Français", pt: "Português" };
@@ -371,7 +396,7 @@
     const all = pagesOf(a), heads = grouped(all);
     all.filter(r => (only === undefined || r[2] === only) && (!hidden(r[0]) || r[0] === id0)).forEach(r => {
       if (heads && r[2] !== g) { g = r[2]; if (g && GROUPS[g]) lis += `<li class="grp">${GROUPS[g][L() === "de" ? 0 : 1]}</li>`; }
-      lis += `<li><a href="#${r[0]}"${r[0] === id0 ? ' aria-current="page"' : ""}>${esc(L() === "de" ? r[3] : r[4])}</a></li>`;
+      lis += `<li><a href="${EXT[r[0]] || "#" + modeId(r[0])}"${r[0] === id0 ? ' aria-current="page"' : ""}>${esc(L() === "de" ? r[3] : r[4])}</a></li>`;
     });
     return lis;
   }
@@ -585,8 +610,11 @@
       h = `<a class="lvl1" href="#${r.area}">${A[L()]}</a><span class="sep sep1">›</span>`;
       if (cur === "wiki" && ART.test(s)) { h += `<a href="#${r.id}">${esc(nm(r))}</a><span class="sep">›</span><span class="cur">${esc(artTitle() || s)}</span>`; }
       else h += `<span class="cur">${esc(nm(r))}</span>`;
+      const tw = TWIN2[r.id];
+      if (tw) { const real = curId(), T2 = L() === "de" ? "Zwischen Club Contest und Peak umschalten" : "Switch between Club Contest and Peak";
+        h += `<span class="twsw" role="radiogroup" aria-label="${T2}" title="${T2}">${[[r.id, "CC"], [tw, "Peak"]].map(([id, n]) => `<button type="button" role="radio" data-tw="${id}" aria-checked="${real === id}">${n}</button>`).join("")}</span>`; }
     }
-    const tv = !curArea && r && TABVID[r.id];
+    const tv = !curArea && r && (TABVID[curId()] || TABVID[r.id]);
     if (h && tv) h += `<button type="button" class="tvid" title="${esc(TVX[L()][1])}"><span aria-hidden="true">▶</span><span class="lg">${esc(TVX[L()][0])}</span></button>`;
     if (h) h += `<button type="button" class="cpy" title="${ux().copy}" aria-label="${ux().copy}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>`;
     if (h) { const pt = pinTarget(), on = pt && pinHas(pt.id), P = PN[L()];
@@ -607,7 +635,7 @@
   function renderArea() {
     const a = curArea; if (!a) return;
     const A = AREAS[a], t = TX[L()], rs = shownR(a), de = L() === "de";
-    const card = r => `<a class="card${r[7] ? " top" : ""}" href="#${r[0]}"><span class="ch"><i class="cico" aria-hidden="true">${ico(r[0])}</i><b>${esc(de ? r[3] : r[4])}</b></span><span>${esc(de ? r[5] : r[6])}</span><em>${APP[r[0].split("/")[0]]}<s aria-hidden="true">→</s></em></a>`;
+    const card = r => `<a class="card${r[7] ? " top" : ""}" href="${EXT[r[0]] || "#" + modeId(r[0])}"><span class="ch"><i class="cico" aria-hidden="true">${ico(r[0])}</i><b>${esc(de ? r[3] : r[4])}</b></span><span>${esc(de ? r[5] : r[6])}</span><em>${TWIN2[r[0]] ? "CC · Peak" : APP[r[0].split("/")[0]]}<s aria-hidden="true">→</s></em></a>`;
     let h = `<h1><span>${A.ico}</span>${A[L()]}</h1><p>${A.d[L()]}</p>`;
     const rec = recentList().filter(x => x.a === a).slice(0, 4);
     if (rec.length) h += `<h2>${ux().recent}</h2><div class="recent">${rec.map(x => `<a class="chip" href="#${esc(x.h)}"><i aria-hidden="true">${x.i}</i>${esc(x.n)}</a>`).join("")}</div>`;
@@ -637,7 +665,7 @@
     const mb = document.getElementById("menuBtn"); mb.setAttribute("aria-label", t.menu); mb.title = t.menu;
     bottom.setAttribute("aria-label", t.areas);
     const pb = document.getElementById("prefBtn"); pb.title = PX[L()].title; pb.setAttribute("aria-label", PX[L()].title); document.getElementById("prefLbl").textContent = " " + PX[L()].btn;
-    const db = document.getElementById("dcBtn"); if (db) { db.title = dc()[2]; db.setAttribute("aria-label", dc()[2]); }
+    const db = document.getElementById("dcBtn"); if (db) { db.title = dc()[2]; db.setAttribute("aria-label", dc()[2]); const dl = document.getElementById("dcLbl"); if (dl) dl.textContent = dc()[3]; }
     document.getElementById("loadTxt").textContent = t.load;
     if (window.HFHSearch && langCache !== L()) { langCache = L(); window.HFHSearch.setLang(L()); }
   }
@@ -687,7 +715,7 @@
   // ---------- Erklärvideo je Tab (16.12.2026): discord/tabs.json (tools/video/tab/tabs-json.cjs), Video im Overlay, Stimme wie Videoseiten (hfh:vidVoice) ----------
   fetch("/discord/tabs.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.tabs) return; for (const k in j.tabs) if (j.tabs[k].vid) TABVID[k] = j.tabs[k].vid; crumbs.__h = null; renderCrumbs(); }).catch(() => {});
   function tabVideo() {
-    const r = currentRoute(), id = r && TABVID[r.id]; if (!id) return;
+    const r = currentRoute(), id = r && (TABVID[curId()] || TABVID[r.id]); if (!id) return;
     let voice = store("hfh:vidVoice") === "m" ? "m" : "f", el = document.getElementById("tvbox"); const t = TVX[L()];
     if (!el) { el = document.createElement("div"); el.id = "tvbox"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); document.body.appendChild(el);
       el.addEventListener("click", e => { if (e.target === el || e.target.closest(".x")) { el.classList.remove("on"); const v = el.querySelector("video"); v && v.pause(); }
@@ -697,10 +725,11 @@
     el.innerHTML = `<div class="in"><div class="hd"><b>▶ ${esc(nm(r))}</b><span>${esc(t[2])}:</span><button type="button" data-voice="f" aria-pressed="${voice === "f"}">${esc(t[3])}</button><button type="button" data-voice="m" aria-pressed="${voice === "m"}">${esc(t[4])}</button><button type="button" class="x" aria-label="${esc(t[5])}">×</button></div><video controls autoplay playsinline preload="metadata" poster="/wiki/vid/${id}.jpg" src="${src()}"></video></div>`;
     el.classList.add("on");
   }
-  crumbs.addEventListener("click", e => { if (e.target.closest(".tvid")) tabVideo(); if (e.target.closest(".cpy")) copyLink(); if (e.target.closest(".pinb")) { const pt = pinTarget(); if (pt) pinToggle(pt, true); } });
+  crumbs.addEventListener("click", e => { const tw = e.target.closest("[data-tw]"); if (tw) { store(MODE_KEY, /^peak\/|peak-videos$/.test(tw.dataset.tw) ? "peak" : "cc"); side.__h = bar.__h = areaEl.__h = null; location.hash = "#" + tw.dataset.tw; return; }
+    if (e.target.closest(".tvid")) tabVideo(); if (e.target.closest(".cpy")) copyLink(); if (e.target.closest(".pinb")) { const pt = pinTarget(); if (pt) pinToggle(pt, true); } });
   areaEl.addEventListener("click", e => { if (e.target.closest(".prefOpen")) openPrefs(); });
 
-  // ---------- Anpinnen (15.12.2026, Emre: „auf der Seite auch Sachen anpinnen können“) ----------
+  // ---------- Anpinnen (15.12.2026, Emder: „auf der Seite auch Sachen anpinnen können“) ----------
   // Ein Speicher für alles Angepinnte: localStorage "hfh:pins" = [{id, h = Adresse, k = Art, t = Titel, img, d = Daten (Teams), at}].
   // Arten: page (★ Seite), art (Wiki-Artikel: Spieler, Memory, Coach, Schule, Bond), video, pot (Karte in „Perfekte Potentials“),
   // ccteam / peakteam (Team als Kopie, öffnet als Team-Tab im CC-Simulator bzw. per Team-Link im Peak-Simulator).
@@ -924,7 +953,7 @@
   document.getElementById("searchBtn").addEventListener("click", openSearch);
   function initSearch() {
     if (!window.HFHSearch || initSearch.done) return; initSearch.done = 1;
-    window.HFHSearch.addPages(R.filter(r => r[1]).map(r => ({ k: "page", h: r[0], de: r[3], en: r[4], s_de: r[5], s_en: r[6], area_de: AREAS[r[1]].de, area_en: AREAS[r[1]].en, x: r[0].replace(/[\/-]/g, " ") + " " + APP[r[0].split("/")[0]] }))
+    window.HFHSearch.addPages(R.filter(r => r[1]).map(r => ({ k: "page", h: r[0], de: r[3], en: r[4], s_de: r[5], s_en: r[6], area_de: AREAS[r[1]].de, area_en: AREAS[r[1]].en, x: r[0].replace(/[\/-]/g, " ") + " " + APP[r[0].split("/")[0]] + (r[8] ? " " + r[8] : "") }))
       .concat(AREA_ORDER.map(a => ({ k: "page", h: a, de: AREAS[a].de + " – Übersicht", en: AREAS[a].en + " – overview", s_de: AREAS[a].d.de, s_en: AREAS[a].d.en, area_de: "", area_en: "" }))));
     window.HFHSearch.onPick(h => { if (location.hash.slice(1) === h) route(h); else location.hash = h; });
     if (window.HFHSearch.setPageFilter) window.HFHSearch.setPageFilter(h => !hidden(h));
@@ -949,6 +978,35 @@
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();
   });
+  // Community (com/): 🤝 mit Zahl oben in der Leiste, sobald jemand einen Vorschlag oder Kommentar zu den eigenen Beiträgen geschickt hat
+  (function comBadge() {
+    const btn = document.getElementById("comBtn"), num = document.getElementById("comN"); if (!btn || !num) return;
+    let last = -1, wait = 0;
+    async function check() {
+      if (document.hidden || !(window.HFHAccount && window.HFHAccount.user)) { if (!(window.HFHAccount && window.HFHAccount.user)) { btn.hidden = true; last = -1; } return; }
+      try {
+        const r = await fetch("/api/com/inbox", { credentials: "same-origin" }); if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) return;
+        const j = await r.json(), n = +j.n || 0;
+        btn.hidden = !n; num.textContent = n ? String(n) : "";
+        btn.title = L() === "de" ? n + " neu in der Community: Vorschläge und Kommentare zu deinen Beiträgen" : n + " new in the community: suggestions and comments on your posts";
+        btn.setAttribute("aria-label", btn.title);
+        if (n > last && last >= 0 && j.items && j.items[0]) note(j.items[0]);
+        last = n;
+      } catch (e) {}
+    }
+    // kurzer Hinweis unten, wenn während des Besuchs etwas Neues ankommt
+    function note(x) {
+      const d = document.createElement("div"); d.className = "comnote"; d.setAttribute("role", "status");
+      const who = document.createElement("b"); who.textContent = x.from || "";
+      d.append(x.kind === "sug" ? "💡 " + (L() === "de" ? "Neuer Vorschlag von " : "New suggestion from ") : "💬 " + (L() === "de" ? "Neuer Kommentar von " : "New comment from "), who);
+      const a = document.createElement("a"); a.href = "#com/feed/" + x.post; a.textContent = L() === "de" ? "Ansehen" : "Show"; d.append(a);
+      a.addEventListener("click", () => d.remove()); document.body.appendChild(d); setTimeout(() => d.remove(), 15000);
+    }
+    window.HFHComBadge = check;
+    setTimeout(check, 2500); setInterval(() => { if (++wait % 2 === 0 || last > 0) check(); }, 60000);
+    addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+    addEventListener("hfh:acct-applied", () => setTimeout(check, 500));
+  })();
   setInterval(() => { if (cur && !curArea) syncSub(cur); paint(); }, 1000);   // Sprachwahl/Artikelwechsel in der App mitbekommen
   addEventListener("storage", e => { if (e.key === PREF_KEY) { prefs = loadPrefs(); applyPrefs(); } if (e.key === PIN_KEY) pinChanged(); if (e.key === "hfh:lang" || e.key === "hfhtools:lang" || e.key === "hfh:pro") { side.__h = bar.__h = null; paint(); } });
 })();

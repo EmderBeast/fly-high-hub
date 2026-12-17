@@ -303,3 +303,10 @@ body.adv .hb .adv-only.grd, body.adv .hbm .adv-only.grd { display: grid !importa
 /* Spieler-Suche: Treffer in einer Fähigkeit */
 .hb .filters .fsearch[data-f="q"] { flex: 1 1 260px; min-width: 200px; }
 .pcard3 .pc-hit { position: absolute; z-index: 4; left: 4%; right: 4%; top: 3%; padding: 2px 5px; border-radius: 6px; background: rgba(6,20,28,.86); color: #ffd166; font: 700 10.5px/1.25 var(--f-display); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Team Builder: Bonds, für die noch Spieler fehlen, eingeklappt (17.12.2026) */
+.hb details.bondmiss { margin-top: 6px; border-top: 1px solid rgba(99,212,226,.12); }
+.hb details.bondmiss > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 13px; font-weight: 700; color: var(--ink-2, #9bb7c4); }
+.hb details.bondmiss > summary::-webkit-details-marker { display: none; }
+.hb details.bondmiss > summary::before { content: "▸"; display: inline-block; transition: transform .15s; color: var(--accent); font-size: 15px; }
+.hb details.bondmiss[open] > summary::before { transform: rotate(90deg); }
+.hb details.bondmiss > summary:hover { color: var(--ink); }

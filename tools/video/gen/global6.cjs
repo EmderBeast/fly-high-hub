@@ -56,7 +56,7 @@ for (const g of groups) {
         : { kind: "photo", x, y: 260, w: 460, h: 270, src: `mem/${mem(c.id).id}.webp`, label: shown(c.id).toUpperCase(), rot: -2, atF: at },
         { kind: "chip", x, y: 790, head: c.est ? "Estimate" : "Fixed", text: md(c.g), color: c.est ? "p" : "g", atF: at + 0.02 }]; })] });
 }
-// Worauf sparen: im Wiki keine CC-Rechnung (Emre 13.12.2026) -> Verweis auf die Sammelvideos im CC- und Peak-Bereich
+// Worauf sparen: im Wiki keine CC-Rechnung (Emder 13.12.2026) -> Verweis auf die Sammelvideos im CC- und Peak-Bereich
 const say5 = "So which of them are worth saving for? That depends on the mode you play. We answer it in two separate videos with all the math: every upcoming SP in Club Contest, and every upcoming SP in Peak Challenge. You find them in the Club Contest and Peak sections of Fly High Hub.";
 scenes.push({ say: say5, els: [
   { kind: "tag", x: 120, y: 110, text: "Worth saving for?" },

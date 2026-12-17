@@ -49,6 +49,8 @@ for (const [kp, sn, DAYS] of SRV)
 for (const [d, x] of Object.entries(DAYS).sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
   const [a, b] = MG.pairs[x.pair - 1], p = x.p;
   if (p == null) continue;
+  // Meldet ein Server zum ersten Mal, stehen auf einen Schlag alle Tage der Runde da: alte Tage nicht nachträglich posten
+  if (kp && x.auto && Date.parse(d + "T00:00Z") < Date.now() - 3 * 864e5) continue;
   const fav = p >= 50 ? a : b, fp = p >= 50 ? p : 100 - p;
   if (x.a && x.b) {
     const A = side(x.a, a), B = side(x.b, b), close = Math.floor(new Date(x.close || d + CLOSE_UTC) / 1000);

@@ -36,7 +36,7 @@ H.simChars = fs.existsSync(simFile)
   ? (JSON.parse(fs.readFileSync(simFile, "utf8")).characters || []).map((c) => ({ id: c.id, name: c.name, rarity: c.rarity }))
   : [];
 const json = JSON.stringify(H);
-if (/\bEmre\b/.test(json)) { console.error("Abbruch: echter Name in den Daten gefunden."); process.exit(1); }
+if (/\bE[m]re\b/.test(json)) { console.error("Abbruch: echter Name in den Daten gefunden."); process.exit(1); }
 // JSON.parse auf einen String ist beim Start schneller als ein riesiges Objekt-Literal
 fs.writeFileSync(path.join(out, "daten.js"), `// Erzeugt mit tools/chat-wissen.cjs am ${new Date().toISOString().slice(0, 10)}. Nicht von Hand ändern.\nexport default JSON.parse(${JSON.stringify(json)});\n`);
 

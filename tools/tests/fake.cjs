@@ -1,0 +1,26 @@
+// Künstliches Match im Format der anonymisierten Uploads (für Tests von scan.cjs, dem Hub-Dienst und dem Bot).
+// Keine echten Mitschnitte im Repo: die Seite ist öffentlich.
+"use strict";
+const zlib = require("node:zlib");
+const vi = (n) => { const o = []; while (n > 127) { o.push((n % 128) | 128); n = Math.floor(n / 128); } o.push(n); return Buffer.from(o); };
+const V = (num, n) => Buffer.concat([vi(num * 8), vi(n)]);
+const B = (num, buf) => Buffer.concat([vi(num * 8 + 2), vi(buf.length), buf]);
+const cat = (...a) => Buffer.concat(a.flat());
+const player = (card, reso = 0, mem = 0) => cat(B(1, cat(V(3, card), V(4, 80), V(11, reso))), mem ? B(7, V(2, mem)) : []);
+const team = (cards) => B(5, cat(cards.map((c) => B(2, Array.isArray(c) ? player(...c) : player(c)))));
+// home/away = je bis zu 13 Karten (0-6 Feld mit Libero, 7-12 Bank); Karte als Zahl oder [Karte, Resonanz, Memory]
+const create = (pvp, home, away) => B(2, cat(B(1, V(1, pvp)), B(2, team(home)), B(3, team(away))));
+// court = player_ids auf dem Feld; cast/buffs/failed/cd = IDs
+const frame = ({ court = [], cast = [], buffs = [], failed = [], cd = [] }) => cat(
+  court.map((p) => B(3, V(1, p))),
+  cast.length || failed.length || cd.length ? B(11, cat(cast.map((id) => B(2, V(1, id))), failed.map((id) => B(3, V(1, id))), cd.map((id) => B(9, V(1, id))))) : [],
+  buffs.length ? B(12, cat(buffs.map((id) => B(1, V(2, id))))) : []);
+const line = (mid, body, d = "G") => JSON.stringify({ t: 0, d, mid, flags: 0, body: Buffer.concat([Buffer.from([0]), body]).toString("base64") });
+// rallies = [[frame, …], …]
+function match({ kind = "cc", pvp = 9, home, away, rallies }) {
+  const L = [JSON.stringify({ hfhsim: 1, kind, ver: "9.9.9", n: rallies.length + 1 }), line(0x0302, create(pvp, home, away))];
+  for (const r of rallies) L.push(line(0x0303, cat(r.map((f) => B(1, frame(f))))));
+  return L.join("\n") + "\n";
+}
+const gz = (text) => zlib.gzipSync(Buffer.from(text));
+module.exports = { match, gz, create, frame, line };
