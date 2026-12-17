@@ -38,7 +38,7 @@ try{new MutationObserver(function(){var b=document.getElementById('x3nav');if(b)
 </script><script src="_pack/img0.js"></script><script src="_pack/img1.js"></script><script src="_pack/img2.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><script src="../wiki/lib/release.js"></script><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="botbox-extra">.ai-bdauto { flex: none; padding: 6px 10px; border-radius: 8px; background: var(--surface-2, rgba(255,255,255,.06)); font-weight: 700; white-space: nowrap; } .botbox h5.botsub { margin: 12px 0 2px; font-size: .95em; } .botbox .botwarn { margin: 6px 0 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(245,180,0,.55); background: rgba(245,180,0,.12); font-size: .92em; line-height: 1.45; } .botbox .attn::before { content: "\26A0\FE0E"; color: #f5b400; font-size: 1.25em; font-weight: 700; margin-right: 6px; vertical-align: -1px; } .botbox ol.botsteps { padding-left: 22px; margin: 4px 0; } .botbox ol.botsteps li { margin: 3px 0; }</style></head><body>
 
-<script src="i18n/pt.js"></script>
+<script src="i18n/pt.js?v=2"></script>
 <meta charset="utf-8">
 <title>HFH CC-Simulator</title>
 <meta name="description" content="Club Contest simulator for Haikyu!! FLY HIGH: build your lineup, simulate matches and see the best teams for Global and Japan.">
@@ -584,6 +584,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; -webkit-user-selec
 
 .stale { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 12px; background: rgba(243, 179, 61, .13); border: 1px solid rgba(243, 179, 61, .5); color: #ffdca6; font-size: 14px; }
 .stale[hidden] { display: none; }
+.stale.info { background: rgba(99, 212, 226, .09); border-color: rgba(99, 212, 226, .4); color: var(--ink-2); }
 
 /* ---------- own card art: generic position pictograms, memory icons, shimmer for SP/UR */
 .art { position: relative; display: block; overflow: hidden; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .07) 0 6px, transparent 6px 14px), radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--sc) 55%, #fff), var(--sc) 48%, color-mix(in srgb, var(--sc) 50%, #000)); }
@@ -730,6 +731,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; -webkit-user-selec
 .cm-it > span:last-child { display: grid; line-height: 1.25; min-width: 0; }
 .cm-it b { font-weight: 600; font-size: 13.5px; }
 .cm-it small { color: var(--ink-3); font-size: 11.5px; }
+.cm-it .cm-use { color: var(--accent, #63d4e2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cm-it .cav { width: 40px; }
 .cm-det { min-width: 0; display: grid; gap: 12px; }
 .cm-top { display: flex; align-items: center; gap: 14px; }
@@ -13455,6 +13457,7 @@ const D = {
   'Block (Date Kogyo)': ['Block (Date Kogyo)', 'Block (Date Kogyo)', 'Block (Date Kogyo)'],
   'Receive (Nekoma)': ['Receive (Nekoma)', 'Receive (Nekoma)', 'Receive (Nekoma)'],
   'Keine': ['None', 'Aucune', 'Ninguna'], 'Egal: ich kontere immer': ['Any: I always counter', 'Peu importe : j’ai toujours l’avantage', 'Da igual: siempre tengo ventaja'],
+  'Auf Club Contest umstellen': ['Switch to Club Contest', 'Passer en Club Contest', 'Cambiar a Club Contest'],
   'Kein Konter': ['No counter', 'Pas d’avantage', 'Sin ventaja'], 'kein Konter': ['no counter', 'pas d’avantage', 'sin ventaja'],
   'Ohne Specialty kontert dich jeder Gegner mit Specialty': ['Without a specialty, every opponent with a specialty counters you', 'Sans spécialité, tout adversaire avec une spécialité a l’avantage sur toi', 'Sin especialidad, cualquier rival con especialidad tiene ventaja sobre ti'],
   'Deine Specialty': ['Your specialty', 'Ta spécialité', 'Tu especialidad'], 'Specialty des Gegners': ['Opponent specialty', 'Spécialité adverse', 'Especialidad del rival'],
@@ -14330,6 +14333,11 @@ const WORD = {front: ['front', 'avant', 'delante'], back: ['back', 'arrière', '
 const w = k => pick(WORD[k]);
 // whole-text rules: [regex, English, French, Spanish]
 const R = [
+  // 17.12.2026: opponent of the CC week and the note above the result (CC_WEEK, modeWarn)
+  [/^Diese Woche: (.+) \((Power|Quick|Block|Receive)\)$/, 'This week: $1 ($2)', 'Cette semaine : $1 ($2)', 'Esta semana: $1 ($2)'],
+  [/^Das ist ein Ergebnis im Modus Specialty Trial \((Power|Quick|Block|Receive) Trial\), nicht im Club Contest\. Für deinen CC-Score stell auf Club Contest um\.$/, 'This result is for the Specialty Trial mode ($1 Trial), not for Club Contest. For your CC score, switch to Club Contest.', 'Ce résultat est en mode Specialty Trial ($1 Trial), pas en Club Contest. Pour ton score CC, passe en Club Contest.', 'Este resultado es del modo Specialty Trial ($1 Trial), no de Club Contest. Para tu puntuación de CC, cambia a Club Contest.'],
+  [/^Gegner dieser Woche: (.+) \((Power|Quick|Block|Receive)\)\. Deine (Power|Quick|Block|Receive)-Specialty kontert ihn nicht, darum fehlt der Konter-Bonus, wie im Spiel\.$/, 'This week’s opponent: $1 ($2). Your $3 specialty does not counter it, so there is no counter bonus, just like in the game.', 'Adversaire de la semaine : $1 ($2). Ta spécialité $3 n’a pas l’avantage, donc pas de bonus d’avantage, comme dans le jeu.', 'Rival de esta semana: $1 ($2). Tu especialidad $3 no tiene ventaja, así que no hay bono de ventaja, igual que en el juego.'],
+  [/^Der eingestellte Gegner hat (Power|Quick|Block|Receive)\. Deine (Power|Quick|Block|Receive)-Specialty kontert ihn nicht, darum fehlt der Konter-Bonus\.$/, 'The opponent is set to $1. Your $2 specialty does not counter it, so there is no counter bonus.', 'L’adversaire est réglé sur $1. Ta spécialité $2 n’a pas l’avantage, donc pas de bonus d’avantage.', 'El rival está puesto en $1. Tu especialidad $2 no tiene ventaja, así que no hay bono de ventaja.'],
   // the lineup's windows (06.11.2026)
   [/^Platz (\d): leer$/, 'Place $1: empty', 'Place $1 : vide', 'Lugar $1: vacío'], [/^Platz (\d): (.+)$/, 'Place $1: $2', 'Place $1 : $2', 'Lugar $1: $2'],
   [/^(.+) abnehmen$/, 'Take $1 off', 'Retirer $1', 'Quitar a $1'],
@@ -15366,6 +15374,20 @@ function ensureFixed(pr) {
 // the page's own default rules: the opponent specialty is "Any: I always counter" (14.11.2026, the user). The engine's default
 // (HFH.defaultCC, Receive) stays for the tests, the team search and the fixed best teams.
 const pageCC = () => verCC(Object.assign(HFH.defaultCC(), {oppSpecialty: 'always'}));
+// 17.12.2026 (hub only, keep with the next build): the opponent of the running Club Contest week as the page's default for new
+// visitors. A streamer's first result was 41 % too low because the page stood on another opponent/mode than his real CC.
+// Order and anchor as in wiki/lib/wiki.js (CC_ORDER, CC_ANCHOR: Monday 09.11.2026 = Nekoma; the school changes on Monday),
+// specialty per school as in SPEC_OPTS below. Global only (VER.v 'gl'); the JP order is not known.
+// S.cc.oppWeek = the user's CC opponent is "this week": set at the start for a visitor without saved rules, by the choice
+// "Diese Woche" in the opponent lists and by "Standardwerte"; any other choice there turns it off. Fixed tabs, the AI Coach's
+// opponent runs and the Specialty Trial still set S.cc.oppSpecialty themselves (setOpp).
+const CC_WEEK = [['Karasuno', 'quick'], ['Aoba Johsai', 'power'], ['Nekoma', 'receive'], ['Date Kogyo', 'block'], ['Shiratorizawa', 'power'], ['Fukurodani', 'power'], ['Johzenji', 'power'], ['Inarizaki', 'quick']];
+function ccWeekBoss(d) {
+  d = d || new Date(); const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  const wk = Math.round((x - new Date(2026, 10, 9)) / (7 * 864e5)), e = CC_WEEK[((2 + wk) % 8 + 8) % 8];
+  return {school: e[0], spec: e[1]};
+}
+const CC_FRESH = store.get('cc', null) == null;
 const S = {
   team: store.get('team', null) || PRESETS.empty.team(),
   teamName: store.get('teamName', 'Team 1'),
@@ -16093,7 +16115,7 @@ function bindAccMenu(root) {
 }
 function switchProfile(k) {
   if (k === S.prof || !S.profiles[k]) return;
-  save(); S.prof = k; loadProfile(); fixedOpp();
+  save(); S.prof = k; loadProfile(); fixedOpp(); if (k !== 'best') syncWeekOpp();
   S.sel = {kind: 'slot', idx: 1}; S.picking = false; S.result = null; S.resultKey = null; teamEdit = false;
   AI.res = null; // the AI Coach's suggestions were made for the other profile's team and inventory
   save(); renderAll(); toast(k === 'lab' ? 'Testlabor' : k === 'best' ? 'Beste Teams' : 'Mein Account', k === 'lab' ? 'Teams und Charaktere hier betreffen deinen Account nicht' : k === 'best' ? 'Die besten Teams aus „Bestes CC-Team v7“, jeder Reiter mit seiner Gegner-Specialty' : 'Deine Charaktere wie im Spiel');
@@ -16229,7 +16251,7 @@ function renderCourt() {
           <div><span class="k">Lineup Specialty</span><b class="${chosen ? '' : 'none'}">${chosen ? `<span class="si" aria-hidden="true">${SPEC_ICON[chosen]}</span>` : ''}${I.specTxt}</b></div>
           ${act.length > 1 ? `<label><span class="k">Wechseln (Switch)</span><select id="specPick" aria-label="Lineup Specialty wählen"><option value="auto" ${pickVal === 'auto' ? 'selected' : ''}>Automatisch: kontert, wenn möglich</option>${act.map(k => `<option value="${k}" ${pickVal === k ? 'selected' : ''}>${SPEC_DE[k]} ${pv.specLevels[k]}/${I.max(k)}</option>`).join('')}</select></label>` : ''}
           ${S.cc.mode === 'st' ? `<label><span class="k">Specialty Trial</span><span class="ssel">${SPEC_ICON[S.cc.stTrial || 'block'] ? `<span class="si" aria-hidden="true">${SPEC_ICON[S.cc.stTrial || 'block']}</span>` : ''}<select id="stTrial" aria-label="Specialty Trial der Woche">${ST_TRIALS.map(k => `<option value="${k}" ${(S.cc.stTrial || 'block') === k ? 'selected' : ''}>${SPEC_DE[k]} Trial</option>`).join('')}</select></span></label>
-          <div><span class="k">Gegner</span><b>${SPEC_ICON[opp] ? `<span class="si" aria-hidden="true">${SPEC_ICON[opp]}</span>` : ''}${SPEC_DE[opp] || opp}</b></div>` : `<label><span class="k">Gegner</span><span class="ssel">${SPEC_ICON[opp] ? `<span class="si" aria-hidden="true">${SPEC_ICON[opp]}</span>` : ''}<select id="oppSpec" aria-label="Specialty des Gegners">${SPEC_OPTS.map(([k, l]) => `<option value="${k}" ${opp === k ? 'selected' : ''}>${l}</option>`).join('')}</select></span></label>`}
+          <div><span class="k">Gegner</span><b>${SPEC_ICON[opp] ? `<span class="si" aria-hidden="true">${SPEC_ICON[opp]}</span>` : ''}${SPEC_DE[opp] || opp}</b></div>` : `<label><span class="k">Gegner</span><span class="ssel">${SPEC_ICON[opp] ? `<span class="si" aria-hidden="true">${SPEC_ICON[opp]}</span>` : ''}<select id="oppSpec" aria-label="Specialty des Gegners">${oppOpts().map(([k, l]) => `<option value="${k}" ${oppPickVal() === k ? 'selected' : ''}>${l}</option>`).join('')}</select></span></label>`}
           <div class="cnt ${I.counter ? 'yes' : I.theyCounter ? 'bad' : ''}">${cntIcons}<span>${I.cntTxt}</span></div>
         </div>
       </div>
@@ -16241,7 +16263,7 @@ function renderCourt() {
   bindTeamTabs(root);
   root.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => { if (Date.now() - dragEnd < dragQuiet) return; const k = b.dataset.kind, i = +b.dataset.idx; if (memberAt(k, i)) openModal(k, i); else psOpen({kind: k, idx: i}); }));
   bindDrag(root);
-  const os = $('#oppSpec'); if (os) os.addEventListener('change', e => { setOpp(e.target.value); save(); renderAll(); });
+  const os = $('#oppSpec'); if (os) os.addEventListener('change', e => { setOppPick(e.target.value); save(); renderAll(); });
   root.querySelectorAll('.mode-tabs [data-mode]').forEach(b => b.addEventListener('click', () => { setMode(b.dataset.mode); save(); renderAll(); }));
   const stt = $('#stTrial'); if (stt) stt.addEventListener('change', e => { S.cc.stTrial = e.target.value; setOpp(HFH.COUNTERS[e.target.value]); save(); renderAll(); });
   const sp = $('#specPick'); if (sp) sp.addEventListener('change', e => { S.team.specialty = e.target.value; save(); renderAll(); });
@@ -16273,8 +16295,16 @@ const ST_TRIALS = ['block', 'power', 'quick', 'receive'];
 function setMode(m) {
   if ((S.cc.mode || 'cc') === m) return;
   if (m === 'st') { S.cc.ccOpp = S.cc.oppSpecialty || 'always'; S.cc.mode = 'st'; S.cc.stTrial = S.cc.stTrial || 'block'; setOpp(HFH.COUNTERS[S.cc.stTrial]); }
-  else { S.cc.mode = 'cc'; setOpp(S.cc.ccOpp || 'always'); }
+  else { S.cc.mode = 'cc'; setOpp(S.cc.ccOpp || 'always'); syncWeekOpp(); }
 }
+// "Diese Woche" (17.12.2026, see CC_WEEK): the opponent follows the school of the running CC week
+const weekCan = () => VER.v !== 'jp';
+function syncWeekOpp() { if (S.cc.oppWeek && (S.cc.mode || 'cc') === 'cc' && weekCan()) setOpp(ccWeekBoss().spec); }
+const weekShown = () => !!S.cc.oppWeek && (S.cc.mode || 'cc') === 'cc' && weekCan() && S.cc.oppSpecialty === ccWeekBoss().spec;
+const weekLabel = () => { const b = ccWeekBoss(); return `Diese Woche: ${b.school} (${SPEC_DE[b.spec]})`; };
+const oppOpts = () => weekCan() ? [['week', weekLabel()]].concat(SPEC_OPTS) : SPEC_OPTS;
+const oppPickVal = () => weekShown() ? 'week' : S.cc.oppSpecialty || 'always';
+function setOppPick(v) { if (v === 'week') { S.cc.oppWeek = true; syncWeekOpp(); } else { S.cc.oppWeek = false; setOpp(v); } }
 function setOpp(k) {
   if ((S.cc.oppSpecialty || 'always') === k) return;
   S.cc.oppSpecialty = k;
@@ -17936,7 +17966,7 @@ GW.spec = {
     return `<div class="ls-grid">
       <div class="ls-left">${wheelSvg(I.chosen ? [I.chosen] : [], I.opp === 'always' || I.opp === 'none' ? null : I.opp)}
         <ul class="ls-leg"><li class="a">Aktiv</li><li class="o">Gegner</li></ul>
-        <label class="ls-opp"><span>Gegner-Specialty</span><select id="lsOpp">${SPEC_OPTS.map(([k, l]) => `<option value="${k}" ${I.opp === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="ls-opp"><span>Gegner-Specialty</span><select id="lsOpp">${oppOpts().map(([k, l]) => `<option value="${k}" ${oppPickVal() === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <p class="ls-cnt ${I.counter ? 'yes' : I.theyCounter ? 'bad' : ''}">${I.cntTxt}</p>
         <p class="ls-help">Konter: Power schlägt Receive, Receive schlägt Quick, Quick schlägt Block, Block schlägt Power. +15/20/25 % auf alle Aktionen (4/5/6 Tags, Receive 5/6/7).</p>
       </div>
@@ -17952,7 +17982,7 @@ GW.spec = {
       S.team.specialty = k; gwRe(`[data-ls="${k}"]`);
     }));
     box.querySelector('#lsAuto').addEventListener('click', () => { S.team.specialty = 'auto'; gwRe('#lsAuto'); });
-    box.querySelector('#lsOpp').addEventListener('change', e => { setOpp(e.target.value); gwRe('#lsOpp'); });
+    box.querySelector('#lsOpp').addEventListener('change', e => { setOppPick(e.target.value); gwRe('#lsOpp'); });
   }
 };
 
@@ -18031,8 +18061,13 @@ function coachModalHtml() {
   const T = S.team, c = T.coach || {}, co = coachOf(c);
   // left: the profile's saved coaches (several of the same coach possible), below them buttons to add one
   const item = (inst, on) => { const x = inst && coachOf(inst), cf = inst && c.uid === inst.uid ? c : inst;
-    return `<button type="button" class="cm-it ${on ? 'on' : ''}" data-cuid="${inst ? inst.uid : ''}" aria-pressed="${on}">${coachAvHtml(x, cf, false, true)}<span><b>${x ? esc(x.name) : 'Kein Coach'}</b>${x ? `<small data-noi18n>${CO_RAR[+cf.lv || 3]} · Lv ${HFH.coachLevel(cf)} · ${HFH.coachPAs(cf).length} PA</small>` : ''}</span></button>`; };
-  const saved = S.coaches.slice().sort(coachSort);
+    // 17.12.2026 (hub only, keep with the next build): several copies of one coach looked the same in the list (a streamer had
+    // nine "Keishin Ukai, Legendary, Lv 15"). Each row now says where its Positional Advantages sit, its rating and which teams use it.
+    const pos = x ? HFH.coachPAs(cf).map(p => p.pos) : [], posTxt = HFH.PA_POS.filter(k => pos.includes(k)).map(k => { const n = pos.filter(q => q === k).length; return (n > 1 ? n + '× ' : '') + k; }).join(', ');
+    const use = inst ? coachUsedIn(inst.uid) : [];
+    return `<button type="button" class="cm-it ${on ? 'on' : ''}" data-cuid="${inst ? inst.uid : ''}" aria-pressed="${on}">${coachAvHtml(x, cf, false, true)}<span><b>${x ? esc(x.name) : 'Kein Coach'}</b>${x ? `<small data-noi18n>${CO_RAR[+cf.lv || 3]} · Lv ${HFH.coachLevel(cf)} · ${pos.length} PA${posTxt ? ` (${posTxt})` : ''}</small><small data-noi18n>Rating ${coachRateTxt(cf)}</small>${use.length ? `<small class="cm-use" data-noi18n>Team: ${esc(use.slice(0, 3).join(', '))}${use.length > 3 ? ' +' + (use.length - 3) : ''}</small>` : ''}` : ''}</span></button>`; };
+  const usedN = {}; S.teams.forEach(t => { const u = t.team && t.team.coach && t.team.coach.uid; if (u) usedN[u] = 1; });
+  const saved = S.coaches.slice().sort((a, b) => (a.id - b.id) || ((usedN[b.uid] || 0) - (usedN[a.uid] || 0)) || coachSort(a, b));
   const list = `<div class="cm-list" role="group" aria-label="Coach wählen">${item(null, !co)}${saved.map(inst => item(inst, !!(co && c.uid === inst.uid))).join('')}
     <div class="cm-add"><span>Coach hinzufügen</span><div>${D.coaches.map(x => `<button type="button" data-addc="${x.id}" title="${esc(x.name)}" aria-label="${esc(x.name)} hinzufügen">${coachAvHtml(x, {lv: 3}, false, true)}</button>`).join('')}</div></div></div>`;
   if (!co) return `<div class="cm">${list}<div class="cm-det"><p class="muted">${saved.length ? 'Kein Coach eingesetzt. Wähle einen deiner Coaches aus der Liste.' : 'Noch keine Coaches gespeichert. Füge unten links einen Coach hinzu und stell ihn so ein wie im Spiel.'}</p></div></div>`;
@@ -19478,7 +19513,7 @@ function rulesHtml() {
 }
 function bindRules() {
   $('#side').querySelectorAll('[data-rule]').forEach(inp => inp.addEventListener('change', e => {
-    const t = inp.dataset.t; if (t === 's') { if (inp.dataset.rule === 'oppSpecialty') setOpp(inp.value); else setPath(S.cc, inp.dataset.rule, inp.value); save(); return; }
+    const t = inp.dataset.t; if (t === 's') { if (inp.dataset.rule === 'oppSpecialty') setOppPick(inp.value); else setPath(S.cc, inp.dataset.rule, inp.value); save(); return; }
     let v = t === 'b' ? inp.checked : parseFloat(inp.value);
     if (t !== 'b' && isNaN(v)) return; if (t === 'p' || t === 'r') v = Math.max(0, Math.min(100, v)) / 100;
     setPath(S.cc, inp.dataset.rule, v); save();
@@ -19489,7 +19524,7 @@ function bindRules() {
   const ob2 = $('#rblockbest'); if (ob2) ob2.addEventListener('click', () => { S.cc.blockKill = 0.11; S.cc.blockKill1 = 0; save(); renderSide(); toast('Block-Punkte wie im Bestlauf deines Freundes: 1 von 9 ab dem 2. Angriff'); });
   const ob = $('#rblockobs'); if (ob) ob.addEventListener('click', () => { const c = HFH.calibCC(); for (const k of ['blockHit1', 'blockHit2', 'blockKill1', 'blockKill', 'blockBack', 'blockBack1', 'blockKillCrit', 'blockStreak', 'pOppFreeBall', 'pSpikePoint', 'firstSpikeReceived', 'blockScore', 'blockFollowTouch', 'oppBlockTouch']) S.cc[k] = c[k]; delete S.cc.blockLeadOnly; S.cc.blockers = c.blockers.slice(); save(); renderSide(); toast('Block-Werte aus deinem Video gesetzt'); });
   const ot = $('#rtimeobs'); if (ot) ot.addEventListener('click', () => { const c = HFH.calibCC(); S.cc.time = Object.assign({}, c.time); S.cc.finishLastRally = true; S.cc.blockTimeOnce = true; save(); renderSide(); toast('Zeit-Werte aus deinem Video gesetzt'); });
-  $('#rreset').addEventListener('click', () => { S.cc = pageCC(); const g = (S.profiles.mine || {}).gallery; if (g != null) S.cc.gallery = g; save(); renderSide(); toast('Regeln zurückgesetzt'); });
+  $('#rreset').addEventListener('click', () => { S.cc = pageCC(); S.cc.oppWeek = true; syncWeekOpp(); const g = (S.profiles.mine || {}).gallery; if (g != null) S.cc.gallery = g; save(); renderSide(); toast('Regeln zurückgesetzt'); });
 }
 
 // update log (src/changelog.js, written with every release): newest first, bigger steps collected. German or English;
@@ -23737,6 +23772,17 @@ const teamActs = per => { const o = {}; for (const p of per) for (const [t, v] o
 // how often per match: rare actions keep two decimals, and below 0.01 it says "<0,01" instead of a plain 0
 const perMatch = (n, N) => { const v = n / N; return v > 0 && v < 0.01 ? '<' + (0.01).toLocaleString(LOC()) : v.toLocaleString(LOC(), {maximumFractionDigits: v < 0.1 ? 2 : 1}); };
 const actCell = (a, N) => a && a.n ? `<td><b>${fmtM(a.sum / a.n)}</b><small class="avm"><i class="up" aria-label="Max">▲</i>${fmtM(a.max)} <i class="dn" aria-label="Min">▼</i>${fmtM(a.min)}</small><small class="avn">${perMatch(a.n, N)}× pro Match</small></td>` : '<td class="na">–</td>';
+// 17.12.2026 (hub only, keep with the next build): say above the result when it is not a Club Contest result (Specialty Trial
+// chosen, often without noticing) or when the lineup specialty does not counter the opponent, so there is no counter bonus.
+function modeWarn(R) {
+  const cc = (R.replay && R.replay.cc) || S.cc, m = R.meta || {};
+  if (cc.mode === 'st') return {txt: `Das ist ein Ergebnis im Modus Specialty Trial (${SPEC_DE[cc.stTrial || 'block']} Trial), nicht im Club Contest. Für deinen CC-Score stell auf Club Contest um.`, btn: 'Auf Club Contest umstellen', act: 'cc'};
+  const opp = cc.oppSpecialty || 'always', sp = m.specialty;
+  if (!sp || m.counterSpec || !['power', 'quick', 'block', 'receive'].includes(opp) || S.prof === 'best') return null;
+  const wk = ccWeekBoss();
+  if (cc.oppWeek && weekCan() && wk.spec === opp) return {txt: `Gegner dieser Woche: ${wk.school} (${SPEC_DE[opp]}). Deine ${SPEC_DE[sp]}-Specialty kontert ihn nicht, darum fehlt der Konter-Bonus, wie im Spiel.`};
+  return {txt: `Der eingestellte Gegner hat ${SPEC_DE[opp]}. Deine ${SPEC_DE[sp]}-Specialty kontert ihn nicht, darum fehlt der Konter-Bonus.`, btn: weekCan() && wk.spec !== opp ? weekLabel() : '', act: 'week'};
+}
 function renderResults() {
   const R = S.result, el = $('#results');
   mmWire(document.body);
@@ -23764,6 +23810,7 @@ function renderResults() {
   const log = (R.sample.log || []).map((l, i) => { const e = esc(l), c = /Punkt für/.test(l) ? 'pt' : /Ult\]/.test(l) ? 'ult' : ''; const t = c ? `<span class="${c}">${e}</span>` : e; return whyL[i] && HFH.whyHtml ? `<span class="wy-ln"><button type="button" class="wy-tg" data-wyl="${i}" aria-expanded="false" aria-label="${HFH.LANG === 'de' ? 'Warum dieser Wert?' : 'Why this value?'}" title="${HFH.LANG === 'de' ? 'Buffs und Stats in diesem Moment' : 'Buffs and stats at that moment'}">▾</button><span>${t}</span></span><span class="wy-box" data-wyb="${i}" hidden></span>` : t; }).join('\n');
   const cmp = S.compare.length ? `<div class="tablewrap" style="margin-top:8px"><table class="cmp"><thead><tr><th class="l">Team</th><th>Ø Score ${mmBtn('k-score')}</th><th class="l">Vergleich</th><th>Δ zum ersten</th><th>Ø Rallyes ${mmBtn('k-rallies')}</th><th></th></tr></thead><tbody>${S.compare.map((c, i) => { const m = Math.max(...S.compare.map(x => x.avg)); const d = (c.avg / S.compare[0].avg - 1); return `<tr><td class="l">${esc(c.name)}</td><td>${fmtM(c.avg)}${mmCell('k-score', c.min != null ? {min: c.min, max: c.max} : null, fmtM)}</td><td class="l"><span class="bar" style="width:${c.avg / m * 140}px"></span></td><td>${i === 0 ? '–' : (d >= 0 ? '+' : '') + pct(d)}</td><td>${c.rallies.toLocaleString(LOC(), {maximumFractionDigits: 1})}${mmCell('k-rallies', c.rmm || null, nInt)}</td><td><button class="btn small ghost" data-cdel="${i}" aria-label="Aus Vergleich entfernen">✕</button></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted small">Speichere Ergebnisse, um Teams nebeneinander zu sehen.</p>';
   el.innerHTML = `<div class="stack"><div class="stale" id="staleNote" ${isStale() ? '' : 'hidden'}><span>Die Aufstellung oder die Regeln haben sich geändert. Das Ergebnis gilt noch für den alten Stand.</span><button class="btn small primary" id="reSim" type="button">Neu simulieren</button></div>
+    ${(mw => mw ? `<div class="stale modewarn${mw.btn ? '' : ' info'}" id="modeWarn"><span>${mw.txt}</span>${mw.btn ? `<button class="btn small primary" id="modeWarnBtn" type="button" data-act="${mw.act}">${mw.btn}</button>` : ''}</div>` : '')(modeWarn(R))}
     ${S.prof !== 'best' && noSubsSet(S.team) ? `<div class="stale subwarn" id="subWarn"><span>Achtung: In diesem Team sind keine Auswechslungen eingestellt (kein Wechsel-Plan, kein Libero, kein Auto-Wechsel). Im Spiel bringen Wechsel meist deutlich mehr Score.</span><button class="btn small primary" id="subWarnBtn" type="button">Auswechslungen einstellen</button></div>` : ''}
     <div class="panel">
       <div class="row" style="justify-content:space-between;margin-bottom:10px"><div><div class="eyebrow">${R.N} simulierte Matches</div><h2>${esc(R.teamName)}</h2></div><button class="btn small adv-only" id="tocmp">Zum Vergleich speichern</button></div>
@@ -23809,6 +23856,7 @@ function renderResults() {
   el.querySelectorAll('[data-wyl]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.wyl, box = el.querySelector(`[data-wyb="${i}"]`), w = R.sample.why && R.sample.why[i]; if (!box || !w) return; const on = box.hidden; if (on && !box.innerHTML) box.innerHTML = HFH.whyHtml(w); box.hidden = !on; b.setAttribute('aria-expanded', String(on)); }));
   const rs = document.getElementById('reSim'); if (rs) rs.addEventListener('click', runSim);
   const sw = document.getElementById('subWarnBtn'); if (sw) sw.addEventListener('click', () => { setNav('lineup'); openPlan(); });
+  const mwb = document.getElementById('modeWarnBtn'); if (mwb) mwb.addEventListener('click', () => { if (mwb.dataset.act === 'cc') setMode('cc'); else setOppPick('week'); save(); renderAll(); runSim(); });
   // replay of one of the best matches: same team, rules and seed as in the simulation, played on auto (play.js opts.replay)
   el.querySelectorAll('[data-replay]').forEach(b => b.addEventListener('click', () => { const x = R.top[+b.dataset.replay];
     HFH.PLAY.open({D, team: clone(R.replay.team), cc: clone(R.replay.cc), name: R.teamName, seed: x.seed, replay: true, onClose: () => { const n = document.querySelector(`[data-replay="${b.dataset.replay}"]`); if (n) n.focus(); }}); }));
@@ -24160,6 +24208,8 @@ $('#navShade').addEventListener('click', () => closeNav(true));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('navopen')) { e.preventDefault(); closeNav(true); } });
 if (window.matchMedia) { const mq = window.matchMedia('(min-width: 861px)'); const f = e => { if (e.matches) closeNav(); }; if (mq.addEventListener) mq.addEventListener('change', f); }
 if (HFH.i18nInit) HFH.i18nInit();
+if (CC_FRESH && S.cc.oppWeek === undefined) S.cc.oppWeek = true;   // new visitor: the opponent of the running CC week (see CC_WEEK)
+if (S.prof !== 'best') syncWeekOpp();
 renderAll();
 // teams saved with a potential piece on two players: clean them once everything is defined
 potUniqueOn = true;
@@ -27030,5 +27080,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=2"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=2" defer></script><script src="../com/lib.js?v=1" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=5" defer></script><script src="sharetake.js?v=1" defer></script><script src="potplan.js?v=2" defer></script>
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=2"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=3" defer></script><script src="../com/lib.js?v=1" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=6" defer></script><script src="sharetake.js?v=1" defer></script><script src="potplan.js?v=2" defer></script>
 </body></html>

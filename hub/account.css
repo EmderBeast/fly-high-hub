@@ -55,3 +55,15 @@
 @media (min-width:900px) { #searchBtn { min-width:0; flex:0 1 220px; overflow:hidden; } #searchBtn .lg { overflow:hidden; text-overflow:ellipsis; } }
 #top .acctbtn, #prefBtn, #top .dcbtn, #top .chatbtn { flex-shrink:0; white-space:nowrap; }
 @media (max-width:1280px) { #searchBtn kbd { display:none; } }
+
+/* 17.12.2026: Anmeldung ganz rechts und klar benannt („Log in with Discord“); im Konto-Fenster der nächste Schritt (Spielkonto holen) */
+#top .acctbtn { margin-left:8px; }
+#top .acctbtn.login { border-color:var(--accent); color:var(--on); font-weight:700; padding:5px 12px 5px 8px; }
+#top .acctbtn.login svg { color:var(--accent); }
+#top .acctbtn.login:hover { background:color-mix(in srgb, var(--accent) 16%, transparent); }
+@media (max-width:899px) { #top .acctbtn { margin-left:2px; } #top .acctbtn.login { padding:4px; border-color:transparent; } }
+#acct .pnext { display:grid; gap:6px; margin:12px 0; padding:12px 14px; border:1px solid var(--line); border-left:4px solid var(--hot); border-radius:12px; background:color-mix(in srgb, var(--hot) 8%, transparent); }
+#acct .pnext.has { border-left-color:var(--accent); background:color-mix(in srgb, var(--accent) 7%, transparent); }
+#acct .pnext b { color:var(--on); font-size:15px; }
+#acct .pnext > span { color:var(--fg); font-size:13.5px; line-height:1.45; }
+#acct .pnext .pbtns { margin:4px 0 0; }

@@ -120,7 +120,7 @@
   }
   // Coach einer Aufstellung: der gespeicherte Coach des Profils, der dem aus dem Mitschnitt entspricht (Art, Seltenheit, Level, PAs)
   function coachFor(A, pr, f, scan) {
-    const sc = f.coachInst && f.coachInst !== '0' && scan && Array.isArray(scan.coaches) ? scan.coaches.find(c => c.inst === f.coachInst && c.id) : null;
+    const sc = f.coachInst && f.coachInst !== '0' && scan && Array.isArray(scan.coaches) ? (scan.coachesAll || scan.coaches).find(c => c.inst === f.coachInst && c.id) : null;   // coachesAll: alle Kopien, scan.coaches ist seit 17.12. aufgeräumt (kontotake.js tidyCoaches)
     if (!sc) return null;
     const list = (pr.coaches || []).filter(y => +y.id === +sc.id); if (!list.length) return null;
     const pk = pas => JSON.stringify((pas || []).filter(p => p && HFH.paById && HFH.paById(p.t) && HFH.PA_POS.includes(p.pos)).slice(0, 5).map(p => [p.t, p.pos, (p.v || []).map(Number)]));

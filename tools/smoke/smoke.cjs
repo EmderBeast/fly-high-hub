@@ -71,6 +71,30 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
     console.log((u.length ? 'FAIL ' : 'ok   ') + 'pins' + (u.length ? '\n  ' + u.join('\n  ') : ''));
     if (u.length) bad.push('pins'); await c3.close();
   }
+  // HFH Client auffindbar (17.12.2026, Hikenplays-Stream): Menü, Übersicht, Suche und "#client" führen auf /client/download/;
+  // in der Kopfleiste heißt die Server-Einladung „Join Discord“ und die Anmeldung „Log in with Discord“ (ganz rechts)
+  if (!process.env.ONLY) {
+    const c4 = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US' }), p = await c4.newPage(), errs = [];
+    p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
+    await p.route('**/api/acct/me', r => r.fulfill({ json: { on: true, user: null } }));
+    try {
+      await p.goto(`${BASE}/index.html#teams`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
+      if (!(await p.$('#bar .dd[data-a="teams"] a[href="/client/download/"]'))) errs.push('menu entry missing');
+      if (!(await p.$('#area a.card[href="/client/download/"]'))) errs.push('overview card missing');
+      const hd = await p.evaluate(() => [...document.querySelectorAll('#top > *')].filter(e => !e.hidden).map(e => e.id || e.className).join(' '));
+      if (!/dcBtn.*acctBtn$/.test(hd)) errs.push('header order: ' + hd);
+      const lbl = await p.evaluate(() => [document.getElementById('dcLbl').textContent, document.querySelector('#acctBtn .lg').textContent].join(' | '));
+      if (lbl !== 'Join Discord | Log in with Discord') errs.push('header labels: ' + lbl);
+      await p.evaluate(() => window.HFHSearch.open('client')); await p.waitForTimeout(1500);
+      const first = await p.evaluate(() => { const e = document.querySelector('#hfhs-list [role="option"]'); return e ? e.textContent : ''; });
+      if (!/HFH Client/.test(first)) errs.push('search "client": first hit is ' + JSON.stringify(first.slice(0, 60)));
+      await p.keyboard.press('Enter'); await p.waitForURL('**/client/download/', { timeout: 15000 });
+      await p.goto(`${BASE}/index.html#client`, { waitUntil: 'load', timeout: 60000 }); await p.waitForURL('**/client/download/', { timeout: 15000 });
+    } catch (e) { errs.push('load: ' + e.message.split('\n')[0]); }
+    n++; const u = [...new Set(errs)];
+    console.log((u.length ? 'FAIL ' : 'ok   ') + 'client download findable' + (u.length ? '\n  ' + u.join('\n  ') : ''));
+    if (u.length) bad.push('client'); await c4.close();
+  }
   await b.close(); server.close();
   console.log(`\n${n - bad.length}/${n} pages without errors` + (bad.length ? ': failed ' + bad.join(', ') : ''));
   process.exit(bad.length ? 1 : 0);

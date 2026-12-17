@@ -33,6 +33,8 @@
     ["cc/tierlist", "teams", "tier", "Tierlist CC / Peak", "Tier list CC / Peak", "Spieler-Rangliste aus den Simulatoren, für Club Contest und Peak.", "Player ranking from the simulators, for Club Contest and Peak."],
     ["peak/tierlist", "teams", "tier", "Peak-Tierlist", "Peak tier list", "Spieler-Rangliste für Peak.", "Player ranking for Peak."],
     ["wiki/tier-list", "teams", "tier", "Eigene Tier List", "Your own tier list", "Spieler selbst einsortieren und die Liste teilen.", "Rank the players yourself and share your list."],
+    // 17.12.2026 (Hikenplays-Stream: Download nicht gefunden, Suche "client" zeigte nur die Bestenlisten): eigene Seite außerhalb der Rahmen, siehe EXT
+    ["client/download", "teams", "acc", "HFH Client (PC-Download)", "HFH Client (PC download)", "Kostenloses PC-Programm für LDPlayer: holt dein Konto und deine Teams aus dem Spiel in den Hub, dazu Live-HUD, Clips und Team Coach.", "Free PC app for LDPlayer: brings your account and teams from the game into the Hub, plus live HUD, clips and Team Coach.", 1, "download herunterladen launcher installieren install windows exe ldplayer emulator hud overlay capture mitschnitt konto account import desktop programm app"],
     ["scan/app", "teams", "acc", "App: Konto aus dem Spiel", "App: account from the game", "Android-App: liest beim Login dein Konto (Spieler, Potentials, Diamanten, SP-Tickets) und trägt es im Hub ein. Nur Global, nur lesend.", "Android app: reads your account at login (players, potentials, diamonds, SP tickets) and puts it into the Hub. Global only, read only."],
     ["me/leaderboard", "teams", "acc", "Bestenlisten", "Leaderboards", "CC-Score, Peak und Match-Guess-Trefferquote echter Spieler, direkt aus dem HFH Client.", "CC score, Peak and Match Guess hit rate of real players, straight from the HFH Client."],
 
@@ -85,6 +87,8 @@
   const TWIN2 = {}; Object.keys(TWIN).forEach(k => { TWIN2[TWIN[k]] = k; });
   const MERGED = Object.assign({ "wiki/release-plan": "wiki/banners" }, TWIN);   // nicht im Menü, gehört zu …
   const head = id => MERGED[id] || id;
+  // Seiten, die nicht in einem Rahmen der Hülle laufen, sondern eine eigene Adresse haben (Menü, Übersicht, Suche und "#client/download" führen dorthin)
+  const EXT = { "client/download": "/client/download/" };
   const GROUPS = { sim: ["Teams bauen & simulieren", "Build & simulate teams"], tier: ["Tier Lists", "Tier lists"], acc: ["Konto & Werkzeuge", "Account & tools"], ex: ["Exercising", "Exercising"], bg: ["Hintergrund & Regeln", "Background & rules"] };
   // Erklärvideo je Tab (16.12.2026), gefüllt aus discord/tabs.json
   const TABVID = {}, TVX = { de: ["So funktioniert's", "Kurzes Video: so funktioniert diese Seite", "Stimme", "weiblich", "männlich", "Schließen"], en: ["How it works", "Short video: how this page works", "Voice", "female", "male", "Close"] };
@@ -97,6 +101,7 @@
   Object.assign(ALIAS, { inventory: "cc/inventory", "my-account": "cc/inventory", community: "com/feed", com: "com/feed", help: "com/feed", "team-help": "com/feed" });
   // "For you" (15.12.2026)
   Object.assign(ALIAS, { "for-you": "me/for-you", me: "me/for-you", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
+  Object.assign(ALIAS, { client: "client/download", "hfh-client": "client/download", download: "client/download", launcher: "client/download", "client-download": "client/download" });
   const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
   const ART_LIST = { player: "wiki/players", memory: "wiki/memories", coach: "wiki/coaches", school: "wiki/schools", bond: "wiki/bonds", collection: "wiki/bonds" };
 
@@ -117,18 +122,20 @@
     de: { search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", open: "Öffnen", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche" },
     en: { search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", open: "Open", more: "More pages", start: "Good to start with", areas: "Sections" }
   };
-  // Discord-Einladung (wie wiki.js DISCORD); Texte auch ES/FR/PT, weil der Knopf überall steht
+  // Discord-Einladung (wie wiki.js DISCORD); Texte auch ES/FR/PT, weil der Knopf überall steht.
+  // 4. Text = Beschriftung in der Kopfleiste (17.12.2026): „Join Discord“ statt nur „Discord“, weil ein Streamer dort die Anmeldung
+  // gesucht hat und in der Server-Einladung gelandet ist. Die Anmeldung heißt „Log in with Discord“ und steht ganz rechts (hub/account.js).
   const DISCORD = "https://discord.gg/bn7TNdfJxw";
   const DC = {
-    de: ["Komm auf unseren Discord", "Fragen zu Teams, neue Videos, Banner und der HFH-Bot.", "Discord-Server beitreten"],
-    en: ["Join our Discord", "Team questions, new videos, banners and the HFH bot.", "Join the Discord server"],
-    es: ["Únete a nuestro Discord", "Preguntas de equipos, vídeos nuevos, banners y el bot de HFH.", "Unirse al servidor de Discord"],
-    fr: ["Rejoins notre Discord", "Questions d'équipe, nouvelles vidéos, bannières et le bot HFH.", "Rejoindre le serveur Discord"],
-    pt: ["Entre no nosso Discord", "Dúvidas de times, vídeos novos, banners e o bot do HFH.", "Entrar no servidor do Discord"]
+    de: ["Komm auf unseren Discord", "Fragen zu Teams, neue Videos, Banner und der HFH-Bot.", "Discord-Server beitreten", "Discord beitreten"],
+    en: ["Join our Discord", "Team questions, new videos, banners and the HFH bot.", "Join the Discord server", "Join Discord"],
+    es: ["Únete a nuestro Discord", "Preguntas de equipos, vídeos nuevos, banners y el bot de HFH.", "Unirse al servidor de Discord", "Unirse a Discord"],
+    fr: ["Rejoins notre Discord", "Questions d'équipe, nouvelles vidéos, bannières et le bot HFH.", "Rejoindre le serveur Discord", "Rejoindre Discord"],
+    pt: ["Entre no nosso Discord", "Dúvidas de times, vídeos novos, banners e o bot do HFH.", "Entrar no servidor do Discord", "Entrar no Discord"]
   };
   const dc = () => DC[window.hfhHubLang()] || DC.en;
   const dcCard = () => `<a class="dccard" href="${DISCORD}" target="_blank" rel="noopener"><i>💬</i><span><b>${dc()[0]}</b>${dc()[1]}</span></a>`;
-  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner", pot: "Potentials", me: "For you", com: "Community" };
+  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner", pot: "Potentials", me: "For you", com: "Community", client: "HFH Client" };
   // Design-Feinschliff (13.12.2026, Tipps aus UI-Videos): je Seite ein Symbol, damit man die Übersichts-Kacheln schneller überfliegt
   const ICO = { "cc/lineup": "🏐", "peak/meta": "🏔️", "wiki/team-builder": "🧩", "scan/team": "📷", "peak/lineup": "⚔️", "wiki/cc-videos": "🎬", "wiki/peak-videos": "🎬",
     "cc/best-team": "🏆", "peak/improve": "📈", "wiki/tier-list": "🥇", "cc/tierlist": "🥇", "peak/tierlist": "🥇", "scan/account": "🗂️", "scan/app": "📱", "scan/pots": "💠", "cc/inventory": "🎒", "peak/inventory": "🎒",
@@ -136,7 +143,7 @@
     "wiki/videos": "🎬", "wiki/events": "🎉", "wiki/banners": "🎴", "wiki/release-plan": "🗓️", "wiki/codes": "🎁", "wiki/club-contest": "🏟️",
     "wiki/diamond-calculator": "💎", "wiki/gacha-calculator": "🎰", "cc/potential-calculator": "🧪", "cc/potential-guide": "📘", "pot/perfect": "🎯", "peak/potentials": "🧪",
     "wiki/exercising-questions": "❓", "wiki/exercising-bot": "💬", "wiki/exercising-cards": "🃏", "wiki/formula": "➗", "wiki/sources": "🔍", "wiki/substitutions": "🔄", "wiki/sim-accuracy": "🎯", "cc/rules": "📜", "peak/rules": "📜",
-    "peak/hfh-bot": "🤖", "cc/new": "🆕", "me/for-you": "✨", "me/banners": "🎟️", "me/save": "🐷", "me/jp-preview": "🗾", "me/meta": "📰", "me/leaderboard": "🏆", "com/feed": "🤝" };
+    "peak/hfh-bot": "🤖", "cc/new": "🆕", "me/for-you": "✨", "me/banners": "🎟️", "me/save": "🐷", "me/jp-preview": "🗾", "me/meta": "📰", "me/leaderboard": "🏆", "com/feed": "🤝", "client/download": "🖥️" };
   const ico = id => ICO[id] || (ROUTE[id] && AREAS[ROUTE[id].area] ? AREAS[ROUTE[id].area].ico : "📄");
   const UX = {
     de: { recent: "Weitermachen", recentS: "Zuletzt geöffnet", copy: "Link kopieren", copied: "Link kopiert", copyFail: "Kopieren ging nicht – Link steht in der Adresszeile",
@@ -335,6 +342,7 @@
       if (/videos$/.test(h) && /^[\w=&%.+-]*$/.test(qs)) try { localStorage.setItem("hfh:vidQ", qs + "|" + Date.now()); } catch (e) {} } }
     if (AREAS[h]) return { area: h };
     if (ALIAS[h]) { const a = ALIAS[h]; if (a[0] === "#") return { area: a.slice(1) }; h = a; }
+    if (EXT[h]) return { ext: EXT[h] };
     if (ART.test(h)) return { id: "wiki", page: h };
     // Video-Links: #video/<id>, #wiki/peak-videos/<id>, #peak-videos/<id> (Video wird auf der Videoseite geöffnet, Merker hfh:vidOpen für wiki.js)
     const VP = { videos: 1, "cc-videos": 1, "peak-videos": 1 }, vid = (v, t) => { if (v && /^[a-z0-9.-]+$/i.test(v)) try { localStorage.setItem("hfh:vidOpen", v + "|" + Date.now() + (/^\d+$/.test(t || "") ? "|" + t : "")); } catch (e) {} };   // #video/<id>/<Sekunde>: Kapitel-Sprung
@@ -359,6 +367,7 @@
   }
   function route(raw) {
     const r = resolve(raw);
+    if (r && r.ext) return location.replace(r.ext);   // eigene Seite; die Adresse "#client/download" bleibt nicht im Verlauf stehen
     if (r && r.acct) { if (window.HFHAccount) window.HFHAccount.checkHash(); const t = store("hfh3in1:tab"); return cur ? setHash() : show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
     if (!r) { const t = store("hfh3in1:tab"); return show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
     if (r.area) return showArea(r.area);
@@ -387,7 +396,7 @@
     const all = pagesOf(a), heads = grouped(all);
     all.filter(r => (only === undefined || r[2] === only) && (!hidden(r[0]) || r[0] === id0)).forEach(r => {
       if (heads && r[2] !== g) { g = r[2]; if (g && GROUPS[g]) lis += `<li class="grp">${GROUPS[g][L() === "de" ? 0 : 1]}</li>`; }
-      lis += `<li><a href="#${modeId(r[0])}"${r[0] === id0 ? ' aria-current="page"' : ""}>${esc(L() === "de" ? r[3] : r[4])}</a></li>`;
+      lis += `<li><a href="${EXT[r[0]] || "#" + modeId(r[0])}"${r[0] === id0 ? ' aria-current="page"' : ""}>${esc(L() === "de" ? r[3] : r[4])}</a></li>`;
     });
     return lis;
   }
@@ -626,7 +635,7 @@
   function renderArea() {
     const a = curArea; if (!a) return;
     const A = AREAS[a], t = TX[L()], rs = shownR(a), de = L() === "de";
-    const card = r => `<a class="card${r[7] ? " top" : ""}" href="#${modeId(r[0])}"><span class="ch"><i class="cico" aria-hidden="true">${ico(r[0])}</i><b>${esc(de ? r[3] : r[4])}</b></span><span>${esc(de ? r[5] : r[6])}</span><em>${TWIN2[r[0]] ? "CC · Peak" : APP[r[0].split("/")[0]]}<s aria-hidden="true">→</s></em></a>`;
+    const card = r => `<a class="card${r[7] ? " top" : ""}" href="${EXT[r[0]] || "#" + modeId(r[0])}"><span class="ch"><i class="cico" aria-hidden="true">${ico(r[0])}</i><b>${esc(de ? r[3] : r[4])}</b></span><span>${esc(de ? r[5] : r[6])}</span><em>${TWIN2[r[0]] ? "CC · Peak" : APP[r[0].split("/")[0]]}<s aria-hidden="true">→</s></em></a>`;
     let h = `<h1><span>${A.ico}</span>${A[L()]}</h1><p>${A.d[L()]}</p>`;
     const rec = recentList().filter(x => x.a === a).slice(0, 4);
     if (rec.length) h += `<h2>${ux().recent}</h2><div class="recent">${rec.map(x => `<a class="chip" href="#${esc(x.h)}"><i aria-hidden="true">${x.i}</i>${esc(x.n)}</a>`).join("")}</div>`;
@@ -656,7 +665,7 @@
     const mb = document.getElementById("menuBtn"); mb.setAttribute("aria-label", t.menu); mb.title = t.menu;
     bottom.setAttribute("aria-label", t.areas);
     const pb = document.getElementById("prefBtn"); pb.title = PX[L()].title; pb.setAttribute("aria-label", PX[L()].title); document.getElementById("prefLbl").textContent = " " + PX[L()].btn;
-    const db = document.getElementById("dcBtn"); if (db) { db.title = dc()[2]; db.setAttribute("aria-label", dc()[2]); }
+    const db = document.getElementById("dcBtn"); if (db) { db.title = dc()[2]; db.setAttribute("aria-label", dc()[2]); const dl = document.getElementById("dcLbl"); if (dl) dl.textContent = dc()[3]; }
     document.getElementById("loadTxt").textContent = t.load;
     if (window.HFHSearch && langCache !== L()) { langCache = L(); window.HFHSearch.setLang(L()); }
   }
@@ -944,7 +953,7 @@
   document.getElementById("searchBtn").addEventListener("click", openSearch);
   function initSearch() {
     if (!window.HFHSearch || initSearch.done) return; initSearch.done = 1;
-    window.HFHSearch.addPages(R.filter(r => r[1]).map(r => ({ k: "page", h: r[0], de: r[3], en: r[4], s_de: r[5], s_en: r[6], area_de: AREAS[r[1]].de, area_en: AREAS[r[1]].en, x: r[0].replace(/[\/-]/g, " ") + " " + APP[r[0].split("/")[0]] }))
+    window.HFHSearch.addPages(R.filter(r => r[1]).map(r => ({ k: "page", h: r[0], de: r[3], en: r[4], s_de: r[5], s_en: r[6], area_de: AREAS[r[1]].de, area_en: AREAS[r[1]].en, x: r[0].replace(/[\/-]/g, " ") + " " + APP[r[0].split("/")[0]] + (r[8] ? " " + r[8] : "") }))
       .concat(AREA_ORDER.map(a => ({ k: "page", h: a, de: AREAS[a].de + " – Übersicht", en: AREAS[a].en + " – overview", s_de: AREAS[a].d.de, s_en: AREAS[a].d.en, area_de: "", area_en: "" }))));
     window.HFHSearch.onPick(h => { if (location.hash.slice(1) === h) route(h); else location.hash = h; });
     if (window.HFHSearch.setPageFilter) window.HFHSearch.setPageFilter(h => !hidden(h));
