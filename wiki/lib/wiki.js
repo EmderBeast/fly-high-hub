@@ -1036,9 +1036,9 @@ window.HFH_JPCHG.params = {
   let vidF = { ...VF0 };
   const vfFromQs = (qs) => { const p = new URLSearchParams(qs || ""), f = { ...VF0 }; Object.keys(VF0).forEach((k) => { if (p.get(k)) f[k] = p.get(k).slice(0, 60); }); return f; };
   const vfQs = () => Object.keys(VF0).filter((k) => vidF[k]).map((k) => k + "=" + encodeURIComponent(vidF[k])).join("&");
-  (function vfInit() { let q = ""; try { const v = localStorage.getItem("hfh:vidQ"); if (v) { const [qs, t] = v.split("|"); if (Date.now() - +t < 60000) q = qs; localStorage.removeItem("hfh:vidQ"); } } catch (e) {}
+  (function vfInit() { let q = ""; try { const v = sessionStorage.getItem("hfh:vidQ"); if (v) { const [qs, t] = v.split("|"); if (Date.now() - +t < 60000) q = qs; sessionStorage.removeItem("hfh:vidQ"); } } catch (e) {}
     if (!q && location.search) q = location.search.slice(1); if (q) vidF = vfFromQs(q); })();
-  addEventListener("storage", (e) => { if (e.key === "hfh:vidQ" && e.newValue) { vidF = vfFromQs(e.newValue.split("|")[0]); try { localStorage.removeItem("hfh:vidQ"); } catch (x) {} if (/videos$/.test(location.hash)) renderVideos(); } });
+  addEventListener("storage", (e) => { if (e.key === "hfh:vidQ" && e.newValue) { vidF = vfFromQs(e.newValue.split("|")[0]); try { sessionStorage.removeItem("hfh:vidQ"); } catch (x) {} if (/videos$/.test(location.hash)) renderVideos(); } });
   function vidUrlSync(mode) { const qs = vfQs(), page = mode ? mode + "-videos" : "videos";
     setTimeout(() => { try { if (parent !== window && parent.location.hash.startsWith("#wiki/")) parent.history.replaceState(null, "", parent.location.pathname + parent.location.search + "#wiki/" + page + (qs ? "?" + qs : ""));
       else history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch (e) {} }, 80); }
@@ -1093,18 +1093,18 @@ window.HFH_JPCHG.params = {
   // Alte Video-ids (schon geteilte Links) -> neue Fassung
   const VIDALIAS = { "client-1.0-2026-12-15": "client-1.0-2026-12-15-hq", "peak-team-nekoma-2026-12-14": "peak-team-nekoma-2026-12-16" };
   function vidPending() {
-    let v = null; try { v = localStorage.getItem("hfh:vidOpen"); } catch (e) {} if (!v) return null;
-    const [id, t, seek] = v.split("|"); if (Date.now() - +t > 60000) { try { localStorage.removeItem("hfh:vidOpen"); } catch (e) {} return null; }
-    const x = EVVID.find((y) => y.id === (VIDALIAS[id] || id)); if (!x) { try { localStorage.removeItem("hfh:vidOpen"); } catch (e) {} return null; }
+    let v = null; try { v = sessionStorage.getItem("hfh:vidOpen"); } catch (e) {} if (!v) return null;
+    const [id, t, seek] = v.split("|"); if (Date.now() - +t > 60000) { try { sessionStorage.removeItem("hfh:vidOpen"); } catch (e) {} return null; }
+    const x = EVVID.find((y) => y.id === (VIDALIAS[id] || id)); if (!x) { try { sessionStorage.removeItem("hfh:vidOpen"); } catch (e) {} return null; }
     return seek ? Object.assign({}, x, { seek: +seek }) : x;
   }
   addEventListener("storage", (e) => { if (e.key === "hfh:vidOpen" && e.newValue && /videos$/.test(location.hash)) renderVideos(); });
   function renderVideos(mode) {
     if (mode != null) vidMode = mode; mode = vidMode;
     const pend = vidPending();
-    if (pend) { const want = vMode(pend).includes(mode) || (!mode && !vMode(pend).length) ? mode : vMode(pend)[0];
-      if (want !== mode) { location.hash = "#" + want + "videos"; return; }
-      try { localStorage.removeItem("hfh:vidOpen"); } catch (e) {} vidCur = pend.id;
+    if (pend) { const want = vMode(pend).includes(mode) || (!mode && !vMode(pend).length) ? mode : (vMode(pend)[0] || "");
+      if (want !== (mode || "")) { location.hash = "#" + want + "videos"; return; }
+      try { sessionStorage.removeItem("hfh:vidOpen"); } catch (e) {} vidCur = pend.id;
       setTimeout(() => { const vd = document.getElementById("vidMain"); if (!vd) return; vd.scrollIntoView({ block: "center" });
         // Kapitel-Link (#video/<id>/<Sekunde>): an die Stelle springen und, wenn der Browser es erlaubt, abspielen
         if (pend.seek) { vd.preload = "auto"; vd.addEventListener("loadedmetadata", () => { vd.currentTime = pend.seek; vd.play().catch(() => {}); }, { once: true }); if (!vd.src.endsWith(".m3u8")) vd.load(); } }, 60); }

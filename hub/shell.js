@@ -398,13 +398,14 @@
     if (!h) return null;
     if (/^account(\?|$)/.test(h)) return { acct: true };   // Konto-Fenster (hub/account.js), darunter die zuletzt offene Seite
     { const qi = h.indexOf("?"); if (qi > 0) { const qs = h.slice(qi + 1); h = h.slice(0, qi);   // Filter der Videoseiten (#wiki/peak-videos?o=new&s=Nekoma) -> wiki.js über hfh:vidQ
-      if (/videos$/.test(h) && /^[\w=&%.+-]*$/.test(qs)) try { localStorage.setItem("hfh:vidQ", qs + "|" + Date.now()); } catch (e) {} } }
+      if (/videos$/.test(h) && /^[\w=&%.+-]*$/.test(qs)) try { sessionStorage.setItem("hfh:vidQ", qs + "|" + Date.now()); } catch (e) {} } }
     if (AREAS[h]) return { area: h };
     if (ALIAS[h]) { const a = ALIAS[h]; if (a[0] === "#") return { area: a.slice(1) }; h = a; }
     if (EXT[h]) return { ext: EXT[h] };
     if (ART.test(h)) return { id: "wiki", page: h };
-    // Video-Links: #video/<id>, #wiki/peak-videos/<id>, #peak-videos/<id> (Video wird auf der Videoseite geöffnet, Merker hfh:vidOpen für wiki.js)
-    const VP = { videos: 1, "cc-videos": 1, "peak-videos": 1 }, vid = (v, t) => { if (v && /^[a-z0-9.-]+$/i.test(v)) try { localStorage.setItem("hfh:vidOpen", v + "|" + Date.now() + (/^\d+$/.test(t || "") ? "|" + t : "")); } catch (e) {} };   // #video/<id>/<Sekunde>: Kapitel-Sprung
+    // Video-Links: #video/<id>, #wiki/peak-videos/<id>, #peak-videos/<id> (Video wird auf der Videoseite geöffnet, Merker hfh:vidOpen für wiki.js;
+    // sessionStorage statt localStorage (17.12.2026): sonst schnappte ein anderer offener Hub-Tab auf einer Videoseite den Merker weg und hier lief das Rundgang-Video)
+    const VP = { videos: 1, "cc-videos": 1, "peak-videos": 1 }, vid = (v, t) => { if (v && /^[a-z0-9.-]+$/i.test(v)) try { sessionStorage.setItem("hfh:vidOpen", v + "|" + Date.now() + (/^\d+$/.test(t || "") ? "|" + t : "")); } catch (e) {} };   // #video/<id>/<Sekunde>: Kapitel-Sprung
     let seg = h.split("/");
     if ((seg[0] === "video" || seg[0] === "v") && seg[1]) { vid(seg[1], seg[2]); return { id: "wiki", page: "videos" }; }
     if (seg.length === 1 && /-(\d{4}-\d{2}(-\d{2})?|4\.\d+\.\d+)(-v\d+)?$/.test(seg[0])) { vid(seg[0]); return { id: "wiki", page: "videos" }; }   // nackte Video-id
