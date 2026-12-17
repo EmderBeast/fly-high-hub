@@ -75,7 +75,7 @@ for (const c of D.characters) {
 for (const b of D.bonds) {
   const cards = (b.chars || []).filter((id) => CH.has(id));
   if (!cards.some((id) => KEEP.has(CH.get(id).rarity))) continue;   // nur Bonds mit mindestens einer SSR/UR/SP-Karte
-  const rec = (H.b || {})[b.id], it = { k: "b" + b.id, t: "b", c: cards[0] || 0, cs: cards, nm: cards.map((id) => nice(CH.get(id).name)).join(" + "), ti: nice(b.name).replace(/^"|"$/g, ""),
+  const rec = (H.b || {})[b.id], it = { k: "b" + b.id, t: "b", c: cards[0] || 0, cs: cards, nm: cards.map((id) => nice(CH.get(id).name)).join(" + "), ti: nice(b.name).replace(/"/g, ""),
     r: cards.map((id) => CH.get(id).rarity).sort((x, y) => "SP UR SSR SR R N".indexOf(x) - "SP UR SSR SR R N".indexOf(y))[0], pts: PTS.b, src: rec ? rec[0] : "txt", g: latest(cards, "gl"), j: latest(cards, "jp") };
   const base = baseOf(rec); if (Object.keys(base).length) it.base = base;
   items.push(it);
