@@ -20,6 +20,7 @@ ok(LIST.items.filter((x) => x.t === "b").every((x) => x.cs.some((c) => ["SSR", "
 ok(LIST.items.filter((x) => x.t === "m").every((x) => ["SSR", "UR", "SP"].includes(x.r)), "Memories nur SSR/UR/SP");
 ok(["gl", "na", "sea", "jp", "tw", "kr", "cn"].every((s) => LIST.servers.some((x) => x.id === s)), "alle 7 Server");
 ok(LIST.items.every((x) => x.pts >= 10 && x.pts <= 40 && x.nm && x.ti), "jeder Eintrag hat Punkte, Name, Titel");
+ok(/bench for the whole match/.test((LIST.hints || {}).n || "") && /do not sub it in/i.test(LIST.hints.n) && LIST.items.some((x) => x.t === "n"), "Bank-Tests tragen den Hinweis: ganz auf der Bank lassen, nicht einwechseln");
 ok(LIST.items.some((x) => x.k === "c5506:S3:bench") && LIST.items.some((x) => x.k === "c5501:S3:bench"), "Bank-Tests stehen drin (Konoha und Oikawa School Festival S3)");
 
 // ---------- Prüfer ----------
