@@ -4,7 +4,8 @@
 //   POST /api/bot/remind {op:"claim"[, limit]}   → {items:[{id, discord, lang, title, text, at, seen, was_fail}]}
 //        Fällige Einträge; sie gelten damit als verschickt (kommen kein zweites Mal). Alle Einträge einer Person aus einem
 //        Abruf gehören in EINE Nachricht (höchstens 10 Zeilen). Zu alte (Bot war länger aus) und solche über der
-//        Tagesgrenze je Person (12 Nachrichten in 24 Stunden) werden still verworfen. Wer Direktnachrichten zu hat, wird 6 Stunden ausgelassen.
+//        Tagesgrenze je Person (12 Nachrichten in 24 Stunden) werden still verworfen, ebenso Einträge von Leuten, die
+//        keinen verbundenen Client mehr haben (Hub-Konto im Client getrennt). Wer Direktnachrichten zu hat, wird 6 Stunden ausgelassen.
 //   POST /api/bot/remind {op:"fail", discord}    Direktnachricht ging nicht (DMs zu / kein gemeinsamer Server); der Client zeigt das an
 //   POST /api/bot/remind {op:"ok", discord}      Direktnachricht ging wieder: Fehlermerker löschen
 import { isBot } from "./[[path]].js";
@@ -18,13 +19,15 @@ async function claim(db, limit) {
   // zu alt: verwerfen (sent = -1 heißt "nicht geschickt, erledigt")
   await db.prepare(`UPDATE client_remind SET sent = -1 WHERE sent = 0 AND at < ?`).bind(now - LATE_S).run();
   const rs = await db.prepare(
-    `SELECT r.rowid AS id, r.uid, r.k, r.at, r.title, r.text, u.lang, u.seen, u.fail FROM client_remind r
+    `SELECT r.rowid AS id, r.uid, r.k, r.at, r.title, r.text, u.lang, u.seen, u.fail,
+            EXISTS (SELECT 1 FROM client_tokens t WHERE t.uid = r.uid) AS linked FROM client_remind r
      LEFT JOIN client_remind_user u ON u.uid = r.uid WHERE r.sent = 0 AND r.at <= ? ORDER BY r.at LIMIT ?`).bind(now, limit).all();
   // Alles, was für eine Person gleichzeitig fällig ist, wird EINE Nachricht (der Bot fasst die Einträge je discord zusammen).
   const items = [], drop = [], count = new Map(), inMsg = new Map();
   for (const r of rs.results || []) {
     const discord = discordOf(r.uid);
-    if (!discord || (r.fail && now - r.fail < FAIL_PAUSE_S)) { drop.push(r.id); continue; }
+    // kein verbundener Client mehr (Hub-Konto im Client getrennt, ohne vorher auszuschalten): nichts mehr schicken
+    if (!discord || !r.linked || (r.fail && now - r.fail < FAIL_PAUSE_S)) { drop.push(r.id); continue; }
     if (!count.has(r.uid)) {
       const c = await db.prepare(`SELECT COUNT(DISTINCT sent) AS n FROM client_remind WHERE uid = ? AND sent > ?`).bind(r.uid, now - 86400).first();
       count.set(r.uid, c ? c.n : 0);

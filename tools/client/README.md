@@ -87,6 +87,7 @@ Der Client (`hfh_client_seen.py`, `hfh_client_server.py`) schickt an `POST /api/
 - Der Bot holt mit `POST {op:"claim"}` Fälliges ab und schreibt eine Direktnachricht. Ein Eintrag kommt nie zweimal; älter als
   3 Stunden wird verworfen; gleichzeitig Fälliges einer Person gehört in eine Nachricht (höchstens 10 Zeilen); höchstens
   12 Nachrichten je Person in 24 Stunden; `@` und `://` werden entschärft.
+  Wer keinen verbundenen Client mehr hat (Hub-Konto im Client getrennt), bekommt nichts mehr.
   `{op:"fail", discord}` = Direktnachricht ging nicht (6 Stunden Pause, der Client zeigt es an), `{op:"ok", discord}` hebt das auf.
 - `GET` zeigt dem Client `{on, planned, next, sent:[k…], dm_fail}`; verschickte Schlüssel zeigt der Client nicht noch einmal.
   `DELETE` (Schalter aus) löscht Plan und Einstellungen sofort. Tabellen `client_remind`, `client_remind_user`.
