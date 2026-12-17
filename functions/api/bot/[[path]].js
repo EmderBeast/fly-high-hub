@@ -23,6 +23,7 @@
 // Im Hub (Cookie, nur eigene Daten):
 //   GET  /api/bot/me                              → {linked, compare}
 //   POST /api/bot/me {on, compare}
+// Testliste und Belohnungen für Mitschnitte: eigene Datei functions/api/bot/tests.js (/api/bot/tests, benutzt isBot von hier).
 
 import { ccWeek } from "../client/board.js";
 
@@ -72,7 +73,7 @@ function same(a, b) {
 
 // ---------- Ist das der Bot? ----------
 const botOk = new Map(); // sha256(Token) -> gültig bis
-async function isBot(req, env) {
+export async function isBot(req, env) {
   const h = req.headers.get("authorization") || "";
   const key = /^Bearer\s+(\S{24,200})$/.exec(h);
   if (key) return !!env.HFH_BOT_KEY && same(key[1], String(env.HFH_BOT_KEY));
