@@ -340,23 +340,33 @@
   // On "Player Potential" the arrows at the bottom go to the previous / next player of the list (the grid names are a running text
   // and cannot be read reliably, see the live test 16.12.). Like Emder's potbot.py: step through until the name on the left fits.
   const ARROW = {prev: G('c', 130, 948), next: G('c', 1860, 948)};   // from potbot.py 1.20
-  async function nameNow() { const img = await shot(); const a = await read(img, PZ.leftTight, {psm: '7', scale: 2}), b = await read(img, PZ.leftName, {psm: '7', scale: 1.5}); return a.text + ' ' + b.text; }
+  async function nameNow(img) { img = img || await shot(); return (await read(img, PZ.leftTight, {psm: '7', scale: 2})).text; }
+  // cheap look at the name strip without text recognition: 48x8 grey thumbnail, to see that the page changed
+  function sig(img, box) {
+    const [x0, y0, x1, y1] = box, c = document.createElement('canvas'); c.width = 48; c.height = 8;
+    const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(img, x0 * img.width, y0 * img.height, (x1 - x0) * img.width, (y1 - y0) * img.height, 0, 0, 48, 8);
+    const p = g.getImageData(0, 0, 48, 8).data, out = new Uint8Array(384);
+    for (let i = 0; i < 384; i++) out[i] = (p[i * 4] * 299 + p[i * 4 + 1] * 587 + p[i * 4 + 2] * 114) / 1000;
+    return out;
+  }
+  const sigDiff = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); return d / a.length; };
   async function toPotential(who) {
     const here = await title();
     if (!/player\s*potential/i.test(here.R.text)) { await toManage(); await tap(...PZ.potBtn, 'Potential'); }
     if (!(await waitFor(['Player Potential'], PZ.title, 10000, 0.75))) throw new Unsure(T('„Player Potential“ ging nicht auf.', '"Player Potential" did not open.'));
-    let first = null;
-    for (let i = 0; i < 260; i++) {
+    const bn = clean(baseName(who.name)), need = Math.min(6, bn.length - 1), t0 = Date.now();
+    let firstSig = null, img = await shot();
+    for (let i = 0; i < 1500; i++) {
       checkStop();
-      const now = await nameNow(), bn = clean(baseName(who.name));
-      // quick look first (two readings); only a likely hit gets the careful check of base name + variant
-      if (common(now, bn) >= Math.min(6, bn.length - 1) && await leftNameIs(who)) { log(`player ${who.name} after ${i} steps`); return; }
-      const key = clean(now);
-      if (first == null) first = key; else if (i > 3 && like(key, first) >= 0.9) break;   // once round the whole list
+      // one reading per step; only a likely hit gets the careful check of base name + variant
+      const now = await nameNow(img), s = sig(img, PZ.leftName);
+      if (common(now, bn) >= need && await leftNameIs(who)) { log(`player ${who.name} after ${i} steps, ${Math.round((Date.now() - t0) / 1000)} s`); return; }
+      if (firstSig == null) firstSig = s; else if (i > 3 && sigDiff(s, firstSig) < 3) break;   // once round the whole list
       if (i % 10 === 0) status(T(`Suche ${who.short} … (${i})`, `Looking for ${who.short} … (${i})`));
       await tap(...ARROW.next, 'next player');
-      // wait until the name changed (slow pages)
-      for (let w = 0; w < 6 && like(clean(await nameNow()), key) >= 0.95; w++) await sleep(500);
+      // wait until the name strip changed (no text recognition, ~0.2 s per look), then a short pause for the fade
+      for (let w = 0; w < 20; w++) { await sleep(200); img = await shot(); if (sigDiff(sig(img, PZ.leftName), s) >= 6) break; }
+      await sleep(150); img = await shot();
     }
     throw new Unsure(T(`Spieler ${who.name} nicht gefunden.`, `Player ${who.name} not found.`));
   }
@@ -680,7 +690,7 @@
     let plan = null;
     try { plan = JSON.parse(B.plan() || 'null'); } catch (e) { /* none */ }
     if (plan && plan.job === 'ukai') return ukaiRun(plan);
-    if (plan && plan.job === 'selftest') { window.__pb = {readTitle, redButton, read, readPiece, pieceScore, PZ, UK, shot, activeTab, tileRows, filterOn, findIn, leftNameIs, sameName}; return; }
+    if (plan && plan.job === 'selftest') { window.__pb = {readTitle, redButton, read, readPiece, pieceScore, PZ, UK, shot, activeTab, tileRows, filterOn, findIn, leftNameIs, sameName, sig, sigDiff, nameNow}; return; }
     const rep = {v: 1, start: Date.now(), total: plan && plan.steps ? plan.steps.length : 0, done: 0, ok: false, steps: []};
     const end = line => { rep.end = Date.now(); rep.line = line; try { B.finish(JSON.stringify(rep), line); } catch (e) { /* gone */ } };
     if (!plan || !plan.steps || !plan.steps.length) return end(T('Kein Plan.', 'No plan.'));
