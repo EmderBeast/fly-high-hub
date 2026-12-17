@@ -102,10 +102,10 @@
     await human(0.8, 1.4);
   }
   // wait until one of the phrases is on screen (in box); returns {img, R, hit, phrase}
-  async function waitFor(phrases, box, timeout, min) {
+  async function waitFor(phrases, box, timeout, min, opt) {
     const end = Date.now() + (timeout || 12000);
     for (let look = 1; ; look++) {   // a busy device needs seconds per picture: always look at least 3 times
-      const img = await shot(), R = await read(img, box);
+      const img = await shot(), R = await read(img, box, opt);
       for (const p of [].concat(phrases)) { const hit = findIn(R, p, min); if (hit) return {img, R, hit, phrase: p}; }
       if (Date.now() > end && look >= 3) return null;
       await sleep(700);
@@ -353,27 +353,48 @@
   // Filter of "Manage Players": Filter -> Rarity -> one rarity (recon 17.12., 1920x1080). The arrows on "Player Potential" follow
   // the filter, so with SP only ~11 steps instead of over 1000. It resets itself on the home screen; we reset it anyway (Deploy).
   const RF = {btn: G('c', 1640, 962), rarity: G('c', 1580, 807), deploy: G('c', 1580, 567), count: GB('c', 1240, 945, 1330, 987),
+    menu: GB('c', 1485, 866, 1625, 910) /* row "Position" */, line: {psm: '7', scale: 3}, sub: GB('c', 1255, 872, 1450, 920),
     opt: {N: 535, R: 594, SR: 653, SSR: 714, UR: 773, SP: 833}};
   const RAR = {1: 'N', 2: 'R', 3: 'SR', 4: 'SSR', 5: 'UR', 6: 'SP', N: 'N', R: 'R', SR: 'SR', SSR: 'SSR', UR: 'UR', SP: 'SP'};
   let rarSet = null;
   async function ownedCount() { const img = await shot(); const R = await read(img, RF.count, {psm: '7', scale: 3, chars: '0123456789'}); return parseInt(R.text, 10) || 0; }
+  // Wait for what is on the screen, never for a fixed time: on a busy device the menu needs over a second, and blind taps then
+  // went into the page behind it (live test 17.12., 1194 -> 1194).
+  async function openFilter() {
+    for (let t = 0; t < 2; t++) {
+      await tap(...RF.btn, 'filter');
+      if (await waitFor(['Position'], RF.menu, 3000, 0.75, RF.line)) return;
+    }
+    throw new Unsure('filter menu did not open');
+  }
+  async function countWhen(ok, ms) {
+    const end = Date.now() + ms; let n = await ownedCount();
+    for (let look = 1; !ok(n) && (look < 3 || Date.now() < end); look++) { await sleep(400); n = await ownedCount(); }
+    return n;
+  }
   async function setRarity(r) {
     const key = RAR[String(r || '').toUpperCase()] || RAR[r];
     if (!key) return false;
-    const before = await ownedCount();
-    await tap(...RF.btn, 'filter'); await sleep(700);
-    await tap(...RF.rarity, 'rarity'); await sleep(700);
-    await tap(...G('c', 1300, RF.opt[key]), 'rarity ' + key); await sleep(1200);
-    const after = await ownedCount();
-    log(`rarity filter ${key}: ${before} -> ${after}`);
-    if (after > 0 && (!before || after < before)) { rarSet = key; return true; }
-    await clearRarity(); return false;
+    for (let t = 0; t < 2; t++) {   // second try from the full list: a filter left over from a stopped run shows no change
+      const before = await ownedCount();
+      await openFilter();
+      await tap(...RF.rarity, 'rarity');
+      if (!(await waitFor(['High to Low'], RF.sub, 3000, 0.75))) { log('rarity list did not open'); await clearRarity(); continue; }
+      await tap(...G('c', 1300, RF.opt[key]), 'rarity ' + key);
+      const good = n => n > 0 && before > 0 && n < before, after = await countWhen(good, 4000);
+      log(`rarity filter ${key}: ${before} -> ${after}`);
+      if (good(after)) { rarSet = key; return true; }
+      await clearRarity();
+    }
+    return false;
   }
   async function clearRarity() {
-    await tap(...RF.btn, 'filter'); await sleep(700);
-    await tap(...RF.deploy, 'Deploy'); await sleep(900);
-    // the menu may stay open: one tap on an empty place of the list header closes it
-    const {R} = await title(); if (!/manage\s*players/i.test(R.text)) { await tap(...G('c', 700, 960), 'close menu'); await sleep(600); }
+    const before = await ownedCount();
+    // the menu may still be open from a try that failed: then "Filter" would only close it
+    if (!(findIn(await read(await shot(), RF.menu, RF.line), 'Position', 0.75))) await openFilter();
+    await tap(...RF.deploy, 'Deploy');
+    const after = await countWhen(n => n > before || (!rarSet && n > 0), 4000);
+    log(`rarity filter off: ${before} -> ${after}`);
     rarSet = null;
   }
   async function toPotential(who) {
@@ -383,6 +404,8 @@
       await toManage();
       if (want && rarSet !== want) { try { if (!(await setRarity(want))) log('rarity filter not set, all players'); } catch (e) { if (e instanceof Stop) throw e; log('rarity filter: ' + e.message); } }
       await tap(...PZ.potBtn, 'Potential');
+      // a tap while the list is still rebuilding gets lost: once more, but only if "Manage Players" is surely still there
+      if (!(await waitFor(['Player Potential'], PZ.title, 5000, 0.75)) && /manage\s*players/i.test((await title()).R.text)) await tap(...PZ.potBtn, 'Potential again');
     }
     if (!(await waitFor(['Player Potential'], PZ.title, 10000, 0.75))) throw new Unsure(T('„Player Potential“ ging nicht auf.', '"Player Potential" did not open.'));
     const bn = clean(baseName(who.name)), need = Math.min(6, bn.length - 1), t0 = Date.now();
