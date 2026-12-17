@@ -9,8 +9,8 @@
 //
 // Anmelden des Desktop-Clients (wie bei Fernseh-Apps):
 //   POST /api/client/link/start [{v:2}]         → {code, secret, url, expires_in}   Client zeigt code + öffnet url
-//          url enthält &k=<Bestätigungsschlüssel> (aus dem Geheimnis abgeleitet, nie angezeigt). Mit v:2 (ab Client 1.2.7)
-//          ist k Pflicht: wer nur den sichtbaren Code kennt (z. B. aus einem Stream), kann ihn nicht an sein Konto binden.
+//          url enthält &k=<Bestätigungsschlüssel> (aus dem Geheimnis abgeleitet, nie angezeigt), k ist für approve Pflicht.
+//          v:2 (ab Client 1.2.7) wird nur noch mitgemerkt.
 //   POST /api/client/link/approve {code, k}      (Browser, angemeldet im Hub) verbindet den Code mit dem Konto
 //   POST /api/client/link/poll {code, secret}    → {status:"pending"} | {status:"ok", token, user}
 // Mit Token (Header  Authorization: Bearer <token>):
@@ -184,8 +184,9 @@ async function linkApprove(req, env, user) {
   const row = await db.prepare(`SELECT l.sh, s.code AS strict FROM client_links l LEFT JOIN client_link_strict s ON s.code = l.code WHERE l.code = ? AND l.uid IS NULL AND l.created >= ?`)
     .bind(full, Date.now() - LINK_TTL).first();
   if (!row) return err("expired", 404);
-  // k mitgeschickt → muss stimmen; Pflicht bei Codes von Clients ab 1.2.7 (v:2)
-  if ((k || row.strict) && k !== await approveKey(row.sh)) return err("key", 403);
+  // k ist immer Pflicht: alle Clients (1.2.3 bis 1.2.6 geprüft) öffnen genau die url aus link/start, die k enthält.
+  // Wer nur den sichtbaren Code kennt (z. B. aus einem Stream), kann ihn so nicht an sein eigenes Konto binden.
+  if (k !== await approveKey(row.sh)) return err("key", 403);
   const r = await db.prepare(`UPDATE client_links SET uid = ? WHERE code = ? AND uid IS NULL AND created >= ?`)
     .bind(user.id, full, Date.now() - LINK_TTL).run();
   if (!r.meta || r.meta.changes !== 1) return err("expired", 404);
