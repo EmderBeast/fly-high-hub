@@ -64,7 +64,7 @@
     de: {
       btn: "Login", title: "Dein Konto", login: "Mit Discord anmelden", why: "Melde dich an, dann sind deine Karten, Teams und Einstellungen auf jedem Gerät gleich: am PC, am Handy und im Browser deiner Wahl.",
       what: "Was mitläuft: Meine Karten und Team-Scanner, CC-Simulator (Teams, Profile, Konten, Inventar), Peak (Inventar, Teams), Team Builder, Diamanten-, Gacha- und Pull-Planer, Codes-Häkchen, Anpassen, Sprache und Profi-Ansicht.",
-      privacy: "Gespeichert werden nur deine Discord-ID, dein Anzeigename, dein Avatar und deine Hub-Daten. Kein Passwort, keine E-Mail. Du kannst alles jederzeit exportieren oder löschen.",
+      privacy: "Gespeichert werden nur deine Discord-ID, dein Anzeigename, dein Avatar und deine Hub-Daten. Kein Passwort, keine E-Mail. Du kannst alles jederzeit exportieren oder löschen. <a href=\"/legal/#privacy\" target=\"_blank\" rel=\"noopener\">Datenschutz</a>",
       without: "Ohne Login bleibt alles wie bisher nur in diesem Browser.",
       off: "Konten sind auf dieser Seite noch nicht eingeschaltet.", other: "Login gibt es auf der Hauptadresse:",
       hi: n => `Angemeldet als <b>${n}</b>`, synced: t => `Zuletzt abgeglichen: ${t}`, never: "Noch nicht abgeglichen", items: (n, kb) => `${n} gespeicherte Einträge (${kb} KB)`,
@@ -82,7 +82,7 @@
     en: {
       btn: "Log in", title: "Your account", login: "Log in with Discord", why: "Log in and your cards, teams and settings are the same on every device: PC, phone and any browser.",
       what: "What syncs: My cards and Team scanner, CC simulator (teams, profiles, accounts, inventory), Peak (inventory, teams), Team Builder, diamond, gacha and pull planners, code check marks, Customize, language and Pro view.",
-      privacy: "We only store your Discord ID, display name, avatar and your Hub data. No password, no email. You can export or delete everything at any time.",
+      privacy: "We only store your Discord ID, display name, avatar and your Hub data. No password, no email. You can export or delete everything at any time. <a href=\"/legal/#privacy\" target=\"_blank\" rel=\"noopener\">Privacy</a>",
       without: "Without logging in everything stays in this browser only, like before.",
       off: "Accounts are not switched on for this site yet.", other: "Login is available on the main address:",
       hi: n => `Logged in as <b>${n}</b>`, synced: t => `Last synced: ${t}`, never: "Not synced yet", items: (n, kb) => `${n} saved entries (${kb} KB)`,

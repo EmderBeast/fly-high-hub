@@ -77,7 +77,14 @@ ok((await call(null, "GET", "counts?targets=v:cc-inarizaki,v:leer")).j.counts["v
 // Melden und Löschen
 for (const w of ["a", "c"]) await call(w, "POST", "report", { target: "c:" + C1.id });
 ok((await call(null, "GET", "posts/" + P.id)).j.comments.length === 1, "zwei Meldungen: noch sichtbar");
-await call("d", "POST", "report", { target: "c:" + C1.id });
+await call("d", "POST", "report", { target: "c:" + C1.id, reason: "copyright", note: "Bild von meiner Seite kopiert" });
+{ // Meldungen mit Grund (17.12.2026): nur der Admin sieht die Liste, ohne wer gemeldet hat
+  ok((await call("c", "GET", "reports")).s === 403 && (await call(null, "GET", "reports")).s === 403, "Meldeliste: nur Admin");
+  const L = (await call("e", "GET", "reports")).j.items, x = L.find(i => i.target === "c:" + C1.id);
+  ok(x && x.n === 3 && x.reasons.other === 2 && x.reasons.copyright === 1 && x.notes[0] === "Bild von meiner Seite kopiert" && x.post === P.id && !JSON.stringify(x).includes("\"dd\""), "Meldeliste: Anzahl, Gründe, Notiz, Beitrag, ohne Melder");
+  await call("d", "POST", "report", { target: "c:" + C1.id, reason: "quatsch" });
+  ok((await call("e", "GET", "reports")).j.items.find(i => i.target === "c:" + C1.id).reasons.other === 3, "unbekannter Grund wird 'other', erneute Meldung zählt nicht doppelt");
+}
 ok((await call(null, "GET", "posts/" + P.id)).j.comments.length === 0 && (await call("b", "GET", "posts/" + P.id)).j.comments[0].hidden, "drei Meldungen: ausgeblendet, Verfasser sieht es noch");
 ok((await call("c", "POST", "hide", { target: "c:" + C1.id, on: 0 })).s === 403 && (await call("e", "POST", "hide", { target: "c:" + C1.id, on: 0 })).s === 200 && (await call(null, "GET", "posts/" + P.id)).j.comments.length === 1, "nur der Admin blendet wieder ein");
 ok((await call("c", "DELETE", "comments/" + C1.id)).s === 403, "Fremder löscht keinen Kommentar");

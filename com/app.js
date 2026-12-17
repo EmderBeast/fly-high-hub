@@ -5,7 +5,7 @@
   'use strict';
   const C = window.HFHCom, tx = C.tx, esc = C.esc, $ = s => document.querySelector(s);
   const main = $('#main');
-  const S = { view: 'list', mode: 'all', kind: 'all', mine: false, posts: null, more: false, me: undefined, off: false, inbox: null, post: null, err: '' };
+  const S = { view: 'list', mode: 'all', kind: 'all', mine: false, posts: null, more: false, me: undefined, off: false, inbox: null, post: null, err: '', reps: null };
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
   const tags = p => `<span class="tag ${p.kind === 'help' ? 'help' : ''}">${p.kind === 'help' ? '🙋 ' + tx('Hilfe gesucht', 'Help wanted') : '📣 Team'}</span><span class="tag ${p.mode}">${p.mode === 'peak' ? 'Peak' : 'CC'}</span>${p.ver === 'jp' ? '<span class="tag">JP</span>' : ''}${p.solved ? `<span class="tag ok">✓ ${tx('gelöst', 'solved')}</span>` : ''}${p.hidden ? `<span class="tag">${tx('ausgeblendet', 'hidden')}</span>` : ''}`;
@@ -14,6 +14,17 @@
   function chrome() {
     document.documentElement.lang = C.de() ? 'de' : 'en';
     document.querySelectorAll('[data-t="nav"],[data-t="brandSub"]').forEach(e => { e.textContent = tx('Teams & Hilfe', 'Teams & help'); });
+  }
+  // ---- Meldungen (nur Emder, 17.12.2026): Grund, Notizen, Ausschnitt; Ein-/Ausblenden direkt hier
+  const RN = { spam: ['Spam', 'Spam'], abuse: ['Beleidigung/Hass', 'Abuse/hate'], copyright: ['Urheberrecht', 'Copyright'], personal: ['Persönliche Daten', 'Personal data'], illegal: ['Rechtswidrig', 'Illegal'], other: ['Anderes', 'Other'] };
+  function repHtml() {
+    if (!(S.me && S.me.admin)) return '';
+    if (!S.reps) return `<p class="note"><button type="button" class="btn sm gh" data-reps>🚩 ${tx('Meldungen ansehen', 'Show reports')}</button></p>`;
+    const L = S.reps.items || [];
+    return `<section class="inbox"><h2>🚩 ${tx('Meldungen', 'Reports')} (${L.length})</h2>${L.length ? `<ul>${L.map(x => `<li><span><b>${x.n}×</b> ${Object.entries(x.reasons).map(([k, n]) => esc(tx(...(RN[k] || RN.other))) + (n > 1 ? ' ' + n + '×' : '')).join(', ')}
+        · ${x.gone ? tx('schon gelöscht', 'already deleted') : `${esc(x.name || '')}: „${esc(x.preview || '')}“${x.hidden ? ' · <i>' + tx('ausgeblendet', 'hidden') + '</i>' : ''}`}
+        ${x.notes.map(n => `<br><small>✎ ${esc(n)}</small>`).join('')}</span>
+        ${x.gone ? '' : `${x.post ? `<button type="button" class="btn sm gh" data-open="${esc(x.post)}">${tx('Öffnen', 'Open')}</button>` : x.video ? `<small>Video ${esc(x.video)}</small>` : ''}<button type="button" class="btn sm gh" data-hide="${esc(x.target)}" data-on="${x.hidden ? 0 : 1}" data-inlist="1">${x.hidden ? tx('Einblenden', 'Show') : tx('Ausblenden', 'Hide')}</button>`}</li>`).join('')}</ul>` : `<p class="muted">${tx('Keine Meldungen.', 'No reports.')}</p>`}</section>`;
   }
   // ---- Liste
   function listHtml() {
@@ -28,8 +39,8 @@
         <li>${tx('Öffne den Simulator (CC oder Peak) und stell dein Team auf. Mit dem HFH Client kommt dein Konto samt Aufstellungen von selbst.', 'Open the simulator (CC or Peak) and set up your team. With the HFH Client your account and lineups arrive on their own.')}</li>
         <li>${tx('Am Spielfeld auf „🤝 Share & get help“ tippen, Titel schreiben, veröffentlichen. Dafür brauchst du den Discord-Login.', 'Tap “🤝 Share & get help” at the court, write a title, post. You need the Discord login for that.')}</li>
         <li>${tx('Helfer öffnen deinen Beitrag im Simulator, ändern Spieler, Wechsel, Libero oder Coach und drücken „Send suggestion“.', 'Helpers open your post in the simulator, change players, subs, libero or coach and press “Send suggestion”.')}</li>
-        <li>${tx('Oben in der Leiste erscheint 🤝 mit einer Zahl. Ein Klick zeigt dir den Vorschlag, mit „Copy to my account“ wird er ein Team bei dir.', 'A 🤝 with a number appears in the top bar. One click shows you the suggestion, “Copy to my account” turns it into a team of yours.')}</li></ol></details>
-      ${inbox}
+        <li>${tx('Oben in der Leiste erscheint 🤝 mit einer Zahl. Ein Klick zeigt dir den Vorschlag, mit „Copy to my account“ wird er ein Team bei dir.', 'A 🤝 with a number appears in the top bar. One click shows you the suggestion, “Copy to my account” turns it into a team of yours.')}</li><li>${tx('Bleib fair: keine Beleidigungen, kein Spam, keine fremden Bilder oder persönlichen Daten. Alles Weitere in den <a href="/legal/#terms" target="_blank" rel="noopener">Nutzungsbedingungen</a>. Unpassendes über „Melden“ unter dem Beitrag melden.', 'Be fair: no insults, no spam, no images you don\'t own, no personal data. Everything else is in the <a href="/legal/#terms" target="_blank" rel="noopener">terms of use</a>. Report anything inappropriate with “Report” below the post.')}</li></ol></details>
+      ${inbox}${repHtml()}
       <div class="chips" role="group" aria-label="Filter">${chip('mode', 'all', tx('Alle', 'All'))}${chip('mode', 'cc', 'CC')}${chip('mode', 'peak', 'Peak')}<span class="sep"></span>${chip('kind', 'all', tx('Alles', 'Everything'))}${chip('kind', 'help', '🙋 ' + tx('Hilfe gesucht', 'Help wanted'))}${chip('kind', 'team', '📣 Teams')}<span class="sep"></span><button type="button" class="chip${S.mine ? ' on' : ''}" data-mine aria-pressed="${S.mine}">${tx('Meine Beiträge', 'My posts')}</button></div>
       ${S.off ? `<div class="empty">${tx('Die Community ist hier gerade nicht erreichbar.', 'The community is not available here right now.')}</div>`
         : L === null ? `<div class="empty">${tx('Lädt …', 'Loading …')}</div>`
@@ -88,6 +99,8 @@
     if ('mine' in d) { S.mine = !S.mine; S.posts = null; draw(); return load(); }
     if ('more' in d) { t.disabled = true; return load(true); }
     if ('login' in d) return C.login();
+    if ('reps' in d) { try { S.reps = await C.get('reports'); } catch (x) { S.reps = { items: [] }; } draw(); return; }
+    if (d.hide && d.inlist) { try { await C.post('hide', { target: d.hide, on: +d.on }); S.reps = await C.get('reports'); } catch (x) {} draw(); return; }
     if (d.go) { try { window.top.location.hash = '#' + d.go + '/lineup'; } catch (x) { location.href = '/#' + d.go + '/lineup'; } return; }
     if (d.opensug) return C.open(d.mode, d.post, +d.opensug);
     if (d.open) return openPost(d.open);
@@ -102,7 +115,7 @@
       try { if (d.delsug) { await C.del('sugs/' + d.delsug); openPost(p.id, true); } else { await C.del('posts/' + p.id); S.view = 'list'; S.post = null; S.posts = null; draw(); load(); } } catch (x) { say(C.errText(x)); }
       return;
     }
-    if (d.rep) { try { await C.post('report', { target: d.rep }); t.textContent = tx('Gemeldet', 'Reported'); t.disabled = true; } catch (x) { say(C.errText(x)); } return; }
+    if (d.rep) { C.reportDlg(d.rep, () => { t.textContent = tx('Gemeldet', 'Reported'); t.disabled = true; }); return; }
     if (d.hide) { try { await C.post('hide', { target: d.hide, on: +d.on }); openPost(p.id, true); } catch (x) { say(C.errText(x)); } }
   });
   // der Zähler oben in der Leiste (Hülle) soll nach „gelesen“ gleich stimmen
