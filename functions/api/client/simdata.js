@@ -8,16 +8,22 @@
 // Hier wird nichts zugeordnet: kein Konto, keine IP. Nur ein Tageshash der IP für das Limit.
 //
 //   POST /api/client/simdata             Körper = gzip(.jsonl), Kopfzeilen X-HFH-Kind (cc|peak|tc), X-HFH-Match (64 hex,
-//                                        Prüfwert des Matches gegen doppelte Uploads), X-HFH-Version
-//   GET  /api/client/simdata?stats=1     {total, cc, peak, tc} – öffentlich (für "x Matches gespendet" im Client)
+//                                        Prüfwert des Matches gegen doppelte Uploads), X-HFH-Version,
+//                                        X-HFH-LS (Spielserver roh, "<operator>:<Logik-Server>", z. B. garena:3019) und
+//                                        X-HFH-Server (Kürzel gl|na|jp|tw|sea|kr|cn, darf leer sein)
+//   GET  /api/client/simdata?stats=1     {total, cc, peak, tc, srv:{gl:{…}}} – öffentlich (für "x Matches gespendet" im Client)
 //   GET  /api/client/simdata?who=1       {admin}
-//   GET  /api/client/simdata[?since=ID&kind=cc|peak|tc&limit=N]   Liste (nur Emder: Client-Token oder Hub-Sitzung)
+//   GET  /api/client/simdata[?since=ID&kind=cc|peak|tc&srv=gl&limit=N]   Liste mit srv und ls (nur Emder: Client-Token oder Hub-Sitzung)
 //   GET  /api/client/simdata?id=N        die .jsonl (nur Emder)
 //   POST /api/client/simdata {op:"delete", id}                  (nur Emder)
 // Emder = sha256 der Hub-Konto-ID wie /api/cap und /api/client/feedback, oder Variable CLIENT_ADMINS / CAP_ADMINS.
+// Spielserver (17.12.2026): Spalte srv = Kürzel (leer = unbekannt oder alter Client), Spalte ls = Rohwert. Das Kürzel bestimmt der Hub
+// aus dem Rohwert (KNOWN oder client_seen_srv, siehe seen.js); wird ein Server später benannt, zieht seen.js die alten Zeilen nach.
+// Private Server kommen nie an: der Client liest nur den Garena-Mitschnitt.
 // SIMDATA_OFF=1 schaltet das Annehmen ab (Client zeigt dann nichts an, er versucht es beim nächsten Match wieder).
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_UP = 3_000_000, MAX_RAW = 40_000_000, PART = 1_500_000, MAX_TOTAL = 2_000_000_000, PER_DAY = 40, LIST_MAX = 500;
+const CODES = ["gl", "na", "jp", "tw", "sea", "kr", "cn"], KNOWN = { "garena:3019": "gl" }, LS = /^[a-z0-9]{1,16}:\d{1,9}$/; // wie seen.js
 const KINDS = new Set(["cc", "peak", "tc"]); // Club Contest (pvp_type 9), Peak Challenge/Arena (2), Triple Clash (15)
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_simdata (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, kind TEXT NOT NULL,
@@ -26,7 +32,19 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_simdata_rate (k TEXT PRIMARY KEY, n INTEGER, day TEXT)`
 ];
 let schemaOk = null;
-const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
+const ensure = db => schemaOk || (schemaOk = (async () => {
+  await db.batch(SCHEMA.map(s => db.prepare(s)));
+  // Spalten für den Spielserver nachrüsten (Tabellen von vor dem 17.12.2026)
+  const has = await db.prepare(`SELECT srv, ls FROM client_simdata LIMIT 1`).all().then(() => true, () => false);
+  if (!has) for (const c of ["srv", "ls"]) await db.prepare(`ALTER TABLE client_simdata ADD COLUMN ${c} TEXT DEFAULT ''`).run().catch(() => null);
+})().catch(e => { schemaOk = null; throw e; }));
+async function server(req, db) {
+  const ls = String(req.headers.get("x-hfh-ls") || "").toLowerCase(), code = String(req.headers.get("x-hfh-server") || "").toLowerCase();
+  if (!LS.test(ls)) return { ls: "", srv: CODES.includes(code) ? code : "" };
+  if (KNOWN[ls]) return { ls, srv: KNOWN[ls] };
+  const r = await db.prepare(`SELECT code FROM client_seen_srv WHERE ls = ?`).bind(ls).first().catch(() => null);
+  return { ls, srv: r && CODES.includes(r.code) ? r.code : "" };
+}
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const err = (m, s = 400) => json({ error: m }, s);
 async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
@@ -94,16 +112,16 @@ async function upload(req, env, db) {
   const tot = await db.prepare(`SELECT COALESCE(SUM(size), 0) AS s FROM client_simdata`).first();
   if (tot.s + buf.length > MAX_TOTAL) return err("full", 507);
   const ver = String(req.headers.get("x-hfh-version") || "").replace(/[^\w.\-]/g, "").slice(0, 20);
-  const parts = Math.ceil(buf.length / PART);
+  const parts = Math.ceil(buf.length / PART), sv = await server(req, db);
   let ins;
   try {
-    ins = await db.prepare(`INSERT INTO client_simdata (t, kind, mh, ver, size, lines, parts) VALUES (?, ?, ?, ?, ?, ?, ?)`)
-      .bind(Date.now(), kind, mh, ver, buf.length, chk.lines, parts).run();
+    ins = await db.prepare(`INSERT INTO client_simdata (t, kind, mh, ver, size, lines, parts, srv, ls) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(Date.now(), kind, mh, ver, buf.length, chk.lines, parts, sv.srv, sv.ls).run();
   } catch (e) { return json({ ok: true, dup: true }); } // gleichzeitiger Upload desselben Matches
   const id = ins.meta.last_row_id;
   for (let n = 0; n < parts; n++) await db.prepare(`INSERT INTO client_simdata_parts (id, n, data) VALUES (?, ?, ?)`).bind(id, n, buf.subarray(n * PART, (n + 1) * PART)).run();
   await db.prepare(`INSERT INTO client_simdata_rate (k, n, day) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN day = excluded.day THEN n + 1 ELSE 1 END, day = excluded.day`).bind(k, day).run();
-  return json({ ok: true, id });
+  return json({ ok: true, id, srv: sv.srv });
 }
 
 async function file(db, id) {
@@ -124,8 +142,12 @@ export async function onRequest({ request: req, env }) {
     const url = new URL(req.url), q = url.searchParams;
     if (req.method === "POST" && /gzip/.test(req.headers.get("content-type") || "") ) return upload(req, env, db);
     if (req.method === "GET" && q.get("stats")) {
-      const r = await db.prepare(`SELECT kind, COUNT(*) AS n FROM client_simdata GROUP BY kind`).all();
-      const o = { total: 0, cc: 0, peak: 0, tc: 0 }; (r.results || []).forEach(x => { o[x.kind] = x.n; o.total += x.n; });
+      const r = await db.prepare(`SELECT kind, COALESCE(srv, '') AS srv, COUNT(*) AS n FROM client_simdata GROUP BY kind, COALESCE(srv, '')`).all();
+      const o = { total: 0, cc: 0, peak: 0, tc: 0, srv: {} };
+      (r.results || []).forEach(x => {
+        o[x.kind] += x.n; o.total += x.n;
+        const s = o.srv[x.srv || "?"] = o.srv[x.srv || "?"] || { total: 0, cc: 0, peak: 0, tc: 0 }; s[x.kind] += x.n; s.total += x.n; // "?" = Server unbekannt
+      });
       return json(o);
     }
     const admin = (await adminUid(await tokenUid(req, db), env)) || (await adminUid(await sessionUid(req, db), env));
@@ -134,10 +156,11 @@ export async function onRequest({ request: req, env }) {
     if (req.method === "GET") {
       if (q.get("id")) return file(db, +q.get("id"));
       const since = Math.max(0, +q.get("since") || 0), limit = Math.max(1, Math.min(LIST_MAX, +q.get("limit") || LIST_MAX));
-      const kind = KINDS.has(q.get("kind")) ? q.get("kind") : null;
-      const rs = kind
-        ? await db.prepare(`SELECT id, t, kind, ver, size, lines FROM client_simdata WHERE id > ? AND kind = ? ORDER BY id LIMIT ?`).bind(since, kind, limit).all()
-        : await db.prepare(`SELECT id, t, kind, ver, size, lines FROM client_simdata WHERE id > ? ORDER BY id LIMIT ?`).bind(since, limit).all();
+      const kind = KINDS.has(q.get("kind")) ? q.get("kind") : null, srv = CODES.includes(q.get("srv")) ? q.get("srv") : q.get("srv") === "?" ? "" : null;
+      const wh = ["id > ?"], bind = [since];
+      if (kind) { wh.push("kind = ?"); bind.push(kind); }
+      if (srv !== null) { wh.push("COALESCE(srv, '') = ?"); bind.push(srv); }
+      const rs = await db.prepare(`SELECT id, t, kind, ver, size, lines, COALESCE(srv, '') AS srv, COALESCE(ls, '') AS ls FROM client_simdata WHERE ${wh.join(" AND ")} ORDER BY id LIMIT ?`).bind(...bind, limit).all();
       return json({ items: rs.results || [] });
     }
     if (req.method === "POST") {

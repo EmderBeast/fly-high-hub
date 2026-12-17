@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live meta by server · Fly High Hub</title>
+<meta name="description" content="Haikyu!! FLY HIGH: which cards real players use in Peak Challenge and Triple Clash, and the Match Guess teams of every game server (Global, North America). Collected by HFH Client users, without names.">
+<link rel="icon" href="/favicon-32.png">
+<style>
+  :root { color-scheme: dark; --accent:#63d4e2; --hot:#f39a2b; --bg:#07141c; --bar:#0b1c27; --card:#0f2430; --line:#24485a; --fg:#c6dbe2; --dim:#97b4bf; --on:#fff; --good:#7bd88f; --bad:#ff8a80; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; padding:24px 14px 60px; background: radial-gradient(circle at 30% 0%, #143140 0, var(--bg) 60%); color:var(--fg);
+    font: 15px/1.5 "Libre Franklin","Segoe UI",Roboto,Arial,sans-serif; }
+  main { max-width:980px; margin:0 auto; }
+  h1 { margin:0 0 4px; font-size:26px; font-style:italic; font-weight:800; text-transform:uppercase; color:var(--on); }
+  h1 b { color:var(--hot); }
+  h2 { margin:0 0 4px; font-size:18px; color:var(--on); }
+  .dim { color:var(--dim); font-size:13.5px; }
+  a { color:var(--accent); }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin:16px 0 4px; }
+  .tab { border:1px solid var(--line); background:var(--bar); color:var(--fg); border-radius:999px; padding:7px 14px; font:inherit; font-weight:700; cursor:pointer; }
+  .tab small { font-weight:400; color:var(--dim); margin-left:4px; }
+  .tab[aria-pressed="true"] { background:var(--hot); border-color:var(--hot); color:#1a0d00; }
+  .tab[aria-pressed="true"] small { color:#4a2a00; }
+  .tab:focus-visible, select:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  section { background:var(--bar); border:1px solid var(--line); border-left:3px solid var(--hot); border-radius:12px; padding:16px; margin:16px 0; }
+  .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; }
+  .seg button { border:0; background:transparent; color:var(--fg); font:inherit; font-weight:700; padding:6px 12px; cursor:pointer; }
+  .seg button[aria-pressed="true"] { background:var(--accent); color:#04222a; }
+  select { background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:9px; padding:6px 8px; font:inherit; }
+  .mg { display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:start; margin-top:12px; }
+  .side { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px; min-width:0; }
+  .side h3 { margin:0 0 2px; font-size:16px; color:var(--on); }
+  .vs { align-self:center; font-weight:800; font-size:20px; color:var(--on); text-align:center; }
+  .vs small { display:block; font-size:12px; font-weight:400; color:var(--dim); }
+  .lu { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:4px; margin-top:8px; }
+  .pc { position:relative; text-align:center; font-size:10.5px; line-height:1.2; color:var(--dim); min-width:0; }
+  .pc img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px; background:#143140; display:block; }
+  .pc .m { position:absolute; top:-4px; right:-2px; font-size:13px; }
+  .pc span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar { height:8px; border-radius:99px; background:#143140; overflow:hidden; margin:6px 0 2px; }
+  .bar i { display:block; height:100%; background:var(--accent); }
+  .win { color:var(--good); font-weight:700; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:14px; }
+  th { text-align:left; color:var(--dim); font-weight:600; font-size:12px; padding:4px 6px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:5px 6px; border-bottom:1px solid #16303d; vertical-align:middle; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  td .who { display:flex; align-items:center; gap:8px; min-width:0; }
+  td .who img { width:34px; height:34px; border-radius:7px; object-fit:cover; background:#143140; flex:none; }
+  td .who b { color:var(--on); font-weight:600; }
+  .use { display:flex; align-items:center; gap:6px; justify-content:flex-end; }
+  .use .bar { width:90px; margin:0; }
+  .tag { font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; border-radius:6px; padding:1px 6px; background:#143140; color:var(--accent); }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .chip { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:4px 9px; font-size:13px; }
+  .chip b { color:var(--on); }
+  .past { margin-top:10px; font-size:13.5px; }
+  .past div { padding:4px 0; border-top:1px solid #16303d; display:flex; gap:8px; flex-wrap:wrap; }
+  .empty { background:var(--card); border:1px dashed var(--line); border-radius:10px; padding:14px; margin-top:10px; }
+  .adm { margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); }
+  [hidden] { display:none !important; }
+  @media (max-width:700px) { .mg { grid-template-columns:1fr; } .vs { order:0; } th.h, td.h { display:none; } .use .bar { width:50px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Live meta <b>by server</b></h1>
+  <p class="dim">What players of the <a href="/client/download/">HFH Client</a> meet in the game: the Match Guess teams of their server and the teams of the opponents in Peak Challenge and Triple Clash.
+    Every game server is counted on its own, because the servers have different pairings, opponents and release dates. No player names or IDs are collected.</p>
+  <div id="tabs" class="tabs" role="group" aria-label="Game server"></div>
+  <p id="msg" class="dim">Loading…</p>
+
+  <section id="mgBox" hidden>
+    <h2>Match Guess <span id="mgTerm" class="tag"></span></h2>
+    <p class="dim" id="mgNote"></p>
+    <div id="mg"></div>
+  </section>
+
+  <section id="useBox" hidden>
+    <h2>Most played cards</h2>
+    <p class="dim">Counted over the teams of opponents that the lobbies offered to HFH Client users. Every opponent counts once with the newest team seen.</p>
+    <div class="row" style="margin-top:8px">
+      <div class="seg" role="group" aria-label="Mode"><button type="button" data-mode="peak" aria-pressed="true">Peak Challenge</button><button type="button" data-mode="tc" aria-pressed="false">Triple Clash</button></div>
+      <label class="dim">Rank <select id="tier"><option value="">all</option><option value="1">top 100</option><option value="2">101 – 1,000</option><option value="3">1,001 – 5,000</option><option value="4">5,001 – 20,000</option><option value="5">below 20,000</option></select></label>
+      <span id="useInfo" class="dim"></span>
+    </div>
+    <div id="use"></div>
+  </section>
+
+  <section id="admBox" hidden>
+    <h2>Name this server</h2>
+    <p class="dim">Only you see this. A server nobody named yet is listed by its number until you say which one it is. A server that reports the same Match Guess day as a named one is sorted in by itself.</p>
+    <div id="adm" class="row"></div>
+  </section>
+  <p class="dim">Share your own matches and lobbies: HFH Client → Settings → “Help improve the simulator”. The Match Guess prediction of the Hub is on the <a href="/#wiki/events">Events page</a>.</p>
+</main>
+<script src="/wiki/lib/hfh-data.js" defer></script>
+<script src="/wiki/lib/matchguess.js" defer></script>
+<script>
+window.addEventListener("DOMContentLoaded", async function () {
+  const $ = id => document.getElementById(id), API = "/api/client/seen";
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const NAMES = { gl: "Global", na: "North America", jp: "Japan", tw: "Taiwan", sea: "South East Asia", kr: "Korea", cn: "China" };
+  const SCH = { 1: "Karasuno", 2: "Aoba Johsai", 3: "Nekoma", 4: "Date Kogyo", 5: "Shiratorizawa", 6: "Fukurodani", 7: "Johzenji", 8: "Inarizaki" };
+  const GENRE = { 0: "Power", 1: "Quick", 2: "Block", 3: "Receive" }, RAR = { 2: "SR", 3: "SSR", 4: "UR" };
+  const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json(); };
+  const RAW = window.HFH_RAW || { characters: [], memories: [] }, MG = window.HFH_MG || {};
+  const CH = {}, MEM = {}; RAW.characters.forEach(c => { CH[c.id] = c; }); RAW.memories.forEach(m => { MEM[m.id] = m; });
+  const tc = s => String(s).toLowerCase().replace(/(^|[\s\-'(])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  const cname = id => (CH[id] ? tc(CH[id].name) : "Card " + id);
+  const head = id => `<img src="/wiki/img/head/${id}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+  const pct = (a, b) => (b ? Math.round(1000 * a / b) / 10 : 0);
+  let cap = { mem: {}, coach: {} }, servers, mgAll = {}, srv = "", mode = "peak", admin = false;
+  try { cap = await get("/scan/data/capmap.json"); } catch (e) { /* names of memories and coaches fall back to numbers */ }
+  try { [servers, mgAll] = await Promise.all([get(API + "?servers=1"), get(API + "?mg=1").then(x => x.servers || {})]); }
+  catch (e) { $("msg").textContent = "The data cannot be loaded right now. Please try again later."; return; }
+  fetch("/api/client/simdata?who=1", { credentials: "same-origin" }).then(r => r.json()).then(j => { admin = !!j.admin; drawAdmin(); }).catch(() => {});
+
+  const keyOf = x => x.code || x.ls, label = k => NAMES[k] || "Server " + k.replace(/^.*:/, "") + " (not named yet)";
+  const groups = {};
+  for (const x of servers.list) { const g = groups[keyOf(x)] = groups[keyOf(x)] || { key: keyOf(x), days: 0, teams: 0, ls: [] }; g.days = Math.max(g.days, x.days); g.teams += x.teams; g.ls.push(x.ls); }
+  const order = Object.values(groups).filter(g => g.days || g.teams).sort((a, b) => (NAMES[b.key] ? 1 : 0) - (NAMES[a.key] ? 1 : 0) || b.teams - a.teams);
+  if (!order.length) { $("msg").textContent = "No data yet. It fills up as soon as HFH Client users log in to the game with sharing switched on."; return; }
+  const want = new URLSearchParams(location.search).get("srv");
+  srv = order.some(g => g.key === want) ? want : order[0].key;
+  $("msg").hidden = true;
+
+  function drawTabs() {
+    $("tabs").innerHTML = order.map(g => `<button type="button" class="tab" data-srv="${esc(g.key)}" aria-pressed="${g.key === srv}">${esc(label(g.key))}<small>${g.teams.toLocaleString("en-US")} teams</small></button>`).join("");
+  }
+  $("tabs").addEventListener("click", e => { const b = e.target.closest("[data-srv]"); if (!b) return; srv = b.dataset.srv; history.replaceState(null, "", "?srv=" + encodeURIComponent(srv)); drawTabs(); drawMg(); drawUse(); });
+
+  // ---- Match Guess
+  const mood = id => [-1, 0, 0, 1][(id - 1) % 4] || 0;   // matchguessmood: 4 rows per rarity (bad, normal, normal, good)
+  function side(t, other, done) {
+    const tot = t.support + other.support, won = done && t.score > other.score, buff = MG.buffs && MG.buffs[t.buff] ? MG.buffs[t.buff].en : "";
+    return `<div class="side"><h3>${esc(SCH[t.school] || "School " + t.school)} ${won ? '<span class="win">won</span>' : ""}</h3>
+      <div class="dim">${tot ? `Support ${pct(t.support, tot)} % (${t.support.toLocaleString("en-US")})` : "No support numbers yet"}${GENRE[t.genre] ? " · " + GENRE[t.genre] : ""}</div>
+      <div class="bar" aria-hidden="true"><i style="width:${pct(t.support, tot)}%"></i></div>
+      <div class="lu">${t.players.map((p, i) => `<div class="pc" title="${esc(cname(p.card))}">${head(p.card)}${mood(p.mood_id) ? `<span class="m" title="${mood(p.mood_id) > 0 ? "good mood" : "bad mood"}">${mood(p.mood_id) > 0 ? "😄" : "😞"}</span>` : ""}<span>${i === 6 ? "L · " : ""}${esc(cname(p.card).split(" ")[0])}</span></div>`).join("")}</div>
+      ${buff ? `<p class="dim" style="margin:8px 0 0">Buff: ${esc(buff)}</p>` : ""}</div>`;
+  }
+  function drawMg() {
+    const m = mgAll[srv], box = $("mgBox");
+    box.hidden = !m; if (!m) return;
+    const recs = m.records.slice().sort((a, b) => b.day - a.day), cur = recs[0], done = r => r.team1.score + r.team2.score > 0;
+    $("mgTerm").textContent = "Round " + m.term;
+    $("mgNote").textContent = `Day ${cur.day + 1} of this round on ${label(srv)}, as the game showed it to ${cur.reports} client user${cur.reports === 1 ? "" : "s"} (last update ${new Date(m.captured).toLocaleString()}).`;
+    $("mg").innerHTML = `<div class="mg">${side(cur.team1, cur.team2, done(cur))}<div class="vs">${done(cur) ? cur.team1.score + " : " + cur.team2.score : "VS"}<small>${done(cur) ? "result" : "open"}</small></div>${side(cur.team2, cur.team1, done(cur))}</div>` +
+      (recs.length > 1 ? `<div class="past"><b>Earlier days</b>${recs.slice(1).map(r => { const a = r.team1, b = r.team2, tot = a.support + b.support, fav = a.support >= b.support ? a : b, w = a.score > b.score ? a : b;
+        return `<div><span>Day ${r.day + 1}:</span><span>${esc(SCH[a.school] || a.school)} <b>${a.score} : ${b.score}</b> ${esc(SCH[b.school] || b.school)}</span>${tot && done(r) ? `<span class="dim">${pct(fav.support, tot)} % backed ${esc(SCH[fav.school] || fav.school)} ${fav === w ? "✓" : "✗"}</span>` : ""}</div>`; }).join("")}</div>` : "");
+  }
+
+  // ---- usage
+  async function drawUse() {
+    const box = $("useBox"); box.hidden = false;
+    document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+    $("use").innerHTML = '<p class="dim">Loading…</p>';
+    const tier = $("tier").value, key = srv;
+    let u; try { u = await get(`${API}?usage=1&srv=${encodeURIComponent(srv)}&mode=${mode}${tier ? "&tier=" + tier : ""}`); } catch (e) { $("use").innerHTML = '<div class="empty">The numbers cannot be loaded right now.</div>'; return; }
+    if (key !== srv) return;
+    if (!u.teams) { $("useInfo").textContent = ""; $("use").innerHTML = `<div class="empty"><b>No teams yet for this choice.</b><p class="dim" style="margin:4px 0 0">They appear when HFH Client users on ${esc(label(srv))} open the ${mode === "tc" ? "Triple Clash" : "Peak Challenge"} lobby.</p></div>`; return; }
+    $("useInfo").textContent = `Season ${u.season} · ${u.teams.toLocaleString("en-US")} teams of ${u.players.toLocaleString("en-US")} opponents${u.teams < 30 ? " · small sample, read with care" : ""}`;
+    const coaches = {}; for (const c of u.coaches) { const [n, r] = cap.coach[c.id] || ["Coach " + c.id, 0], k = tc(n) + (RAR[r] ? " (" + RAR[r] + ")" : ""); coaches[k] = (coaches[k] || 0) + c.n; }
+    const gsum = Object.values(u.genres).reduce((a, b) => a + b, 0);
+    const mem = c => { const id = cap.mem[c.mem]; return c.mem ? esc(MEM[id] ? MEM[id].name.replace(/^.*?:\s*/, m => m) : "Memory " + (id || c.mem)) + ` <span class="dim">${pct(c.memN, c.n)} %</span>` : '<span class="dim">–</span>'; };
+    $("use").innerHTML = `<div class="chips">${Object.entries(u.genres).sort((a, b) => b[1] - a[1]).map(([g, n]) => `<span class="chip">${GENRE[g] || "No specialty"} <b>${pct(n, gsum)} %</b></span>`).join("")}</div>
+      <div class="chips">${Object.entries(coaches).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `<span class="chip">${esc(k)} <b>${pct(n, u.teams)} %</b></span>`).join("")}</div>
+      <table><thead><tr><th>#</th><th>Card</th><th class="n">In teams</th><th class="n h">Starter</th><th class="n h">Avg. level</th><th class="h">Most used memory</th></tr></thead><tbody>
+      ${u.cards.slice(0, 60).map((c, i) => `<tr><td class="n">${i + 1}</td><td><div class="who">${head(c.id)}<span><b>${CH[c.id] ? `<a href="/#wiki/player-${c.id}">${esc(cname(c.id))}</a>` : esc(cname(c.id))}</b>${CH[c.id] ? ` <span class="tag">${esc(CH[c.id].rarity)}</span>` : ""}</span></div></td>
+        <td class="n"><div class="use"><div class="bar" aria-hidden="true"><i style="width:${pct(c.n, u.teams)}%"></i></div>${pct(c.n, u.teams)} %</div></td><td class="n h">${pct(c.st, c.n)} %</td><td class="n h">${c.lv}</td><td class="h">${mem(c)}</td></tr>`).join("")}
+      </tbody></table>`;
+  }
+  document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (!b) return; mode = b.dataset.mode; drawUse(); });
+  $("tier").addEventListener("change", drawUse);
+
+  // ---- Emder: name servers
+  function drawAdmin() {
+    const open = servers.list.filter(x => !x.code && (x.days || x.teams));
+    $("admBox").hidden = !(admin && open.length); if ($("admBox").hidden) return;
+    $("adm").innerHTML = open.map(x => `<label>${esc(x.ls)} (${x.days} Match Guess days, ${x.teams} teams) <select data-ls="${esc(x.ls)}"><option value="">choose…</option>${servers.codes.map(c => `<option value="${c}">${esc(NAMES[c] || c)}</option>`).join("")}</select></label>`).join("");
+  }
+  $("adm").addEventListener("change", async e => {
+    const s = e.target.closest("select[data-ls]"); if (!s || !s.value) return;
+    if (!confirm(`Name ${s.dataset.ls} "${NAMES[s.value]}"? Its data then counts for that server.`)) { s.value = ""; return; }
+    const r = await fetch(API, { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "label", ls: s.dataset.ls, code: s.value }) });
+    if (r.ok) location.reload(); else { s.value = ""; alert("That did not work (" + r.status + ")."); }
+  });
+
+  drawTabs(); drawMg(); drawUse();
+});
+</script>
+</body>
+</html>

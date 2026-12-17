@@ -61,5 +61,19 @@ out['na']={'days':{
   '2026-12-15':{'pair':PIDX[(2,6)],'p':55,'sup':[18.51,81.49],'close':'2026-12-16T01:30:00Z',
      'a':{'lu':[1201,1203,1212,1216,1204,1202,1207],'mood':[0,1,0,1,0,0,0],'buff':204,'spec':'Power'},
      'b':{'lu':[1704,1702,1707,1703,1712,1705,1711],'mood':[-1,0,0,1,0,1,-1],'buff':210,'spec':'Power'}}}}
+# NA-Tage aus den Meldungen der HFH-Client-Nutzer (hubcaps.py -> auto.py -> data/auto-days-na.json): wie bei Global
+AN=os.path.join(HERE,'data','auto-days-na.json')
+if os.path.exists(AN):
+  for d,e in json.load(open(AN)).items():
+    m=out['na']['days'].get(d)
+    if m is None:
+      m=out['na']['days'][d]={'pair':PIDX[tuple(e['pair'])],'p':e['p'],'auto':1,'close':e['close'],
+        'a':{k:e['a'][k] for k in ('lu','mood','buff','spec')},'b':{k:e['b'][k] for k in ('lu','mood','buff','spec')}}
+    if e.get('sup'): m['sup']=e['sup']
+    if e.get('res') and not m.get('res'): m['res']=e['res']
+    for k in ('a','b'):
+      bid=e[k]['buff']
+      if bid not in out['buffs'] and str(bid) in B: out['buffs'][bid]=btxt(bid)
+  out['na']['days']=dict(sorted(out['na']['days'].items()))
 s='/* Match Guess (Global Runde 6, 09.-23.12.2026): Aufstellungen (monsterteam), Laune (matchguessmood), Buffs (matchguessbuff) aus den Spieltabellen,\n   Gewinnchancen aus dem Peak-PvP (Lv 80, Skills Stufe 1, je 3000 Matches), Tagesdaten von Screenshots aus dem Spiel. Erzeugt mit tools/matchguess/mkmg.py */\nwindow.HFH_MG='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n'
 open(sys.argv[1],'w').write(s); print(len(s), out['pairs'], pools[6], mood)

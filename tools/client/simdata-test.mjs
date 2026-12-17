@@ -51,5 +51,17 @@ const f = await get("boss", "?id=1");
 ok(f.status === 200 && f.headers.get("content-type") === "application/gzip" && (await f.arrayBuffer()).byteLength > 20, "Datei herunterladen");
 const del = await onRequest({ env, request: new Request(U, { method: "POST", headers: { authorization: "Bearer " + TOK.boss, "content-type": "application/json" }, body: JSON.stringify({ op: "delete", id: 1 }) }) });
 ok(del.status === 200 && (await get("boss", "?id=1")).status === 404, "löschen");
+// Spielserver (17.12.2026): Kürzel aus dem Rohwert, unbekannte Server bleiben leer und werden später nachgezogen
+const upS = async (mh, h) => { const r = await onRequest({ env, request: new Request(U, { method: "POST", headers: { "content-type": "application/gzip", "x-hfh-kind": "peak", "x-hfh-match": mh, "cf-connecting-ip": "7.7.7.7", ...h }, body: match("peak") }) }); return r.json(); };
+ok((await upS(H("1"), { "x-hfh-ls": "garena:3019", "x-hfh-server": "na" })).srv === "gl", "bekannter Server: der Hub bestimmt das Kürzel (gl), nicht der Client");
+ok((await upS(H("2"), { "x-hfh-ls": "garena:4001", "x-hfh-server": "na" })).srv === "", "unbekannter Rohwert: kein Kürzel");
+ok((await upS(H("3"), { "x-hfh-ls": "garena:4001; DROP", "x-hfh-server": "jp" })).srv === "jp" && (await upS(H("4"), { "x-hfh-server": "xx" })).srv === "", "ohne gültigen Rohwert zählt nur ein gültiges Kürzel");
+raw.exec(`CREATE TABLE IF NOT EXISTS client_seen_srv (ls TEXT PRIMARY KEY, code TEXT NOT NULL, t INTEGER, auto INTEGER DEFAULT 0); INSERT INTO client_seen_srv VALUES ('garena:4001', 'na', 0, 0)`);
+ok((await upS(H("5"), { "x-hfh-ls": "garena:4001" })).srv === "na", "von Emder benannter Server");
+const LS2 = await (await get("boss", "?srv=gl")).json(), LU = await (await get("boss", "?srv=?&kind=peak")).json();
+ok(LS2.items.length === 1 && LS2.items[0].ls === "garena:3019" && LS2.items[0].srv === "gl", "Liste nach Server");
+ok(LU.items.some(x => x.ls === "garena:4001" && x.srv === "") && LU.items.every(x => x.srv === ""), "Liste: unbekannte Server (?srv=?)");
+const st2 = await (await get(null, "?stats=1")).json();
+ok(st2.srv.gl.peak === 1 && st2.srv.na.peak === 1 && st2.srv.jp.peak === 1 && st2.srv["?"].total === st2.total - 3, "öffentliche Zahlen je Server " + JSON.stringify(st2.srv));
 env.SIMDATA_OFF = "1"; ok((await up("cc", match("cc"), H("9"))).s === 503, "SIMDATA_OFF schaltet ab");
 console.log(fails ? `${fails} FEHLER` : "alles ok"); process.exit(fails ? 1 : 0);
