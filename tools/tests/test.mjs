@@ -1,0 +1,153 @@
+// Tests für die Testliste und die Belohnungen: Prüfer (scan.cjs), Liste (list.json), Hub-Dienst (functions/api/client/tests.js,
+// functions/api/bot/tests.js). Ohne wrangler (node:sqlite statt D1). Aufruf: node tools/tests/test.mjs
+import { DatabaseSync } from "node:sqlite";
+import { createRequire } from "node:module";
+import fs from "node:fs";
+const require = createRequire(import.meta.url);
+const S = require("./scan.cjs"), F = require("./fake.cjs");
+const { onRequest: client, resetList } = await import("../../functions/api/client/tests.js");
+const { onRequest: bot } = await import("../../functions/api/bot/tests.js");
+let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
+
+// ---------- Liste ----------
+const LIST = JSON.parse(fs.readFileSync(new URL("../../client/tests/list.json", import.meta.url), "utf8"));
+const data = fs.readFileSync(new URL("../../wiki/lib/hfh-data.js", import.meta.url), "utf8");
+const D = JSON.parse(data.slice(data.indexOf("{"), data.lastIndexOf("}") + 1));
+const rar = new Map(D.characters.map((c) => [c.id, c.rarity]));
+ok(LIST.items.length > 500 && new Set(LIST.items.map((x) => x.k)).size === LIST.items.length, `Liste: ${LIST.items.length} Einträge, Schlüssel eindeutig`);
+ok(LIST.items.filter((x) => x.t !== "b" && x.t !== "m").every((x) => ["SSR", "UR", "SP"].includes(rar.get(x.c))), "keine N/R/SR-Karte in der Liste");
+ok(LIST.items.filter((x) => x.t === "b").every((x) => x.cs.some((c) => ["SSR", "UR", "SP"].includes(rar.get(c)))), "Bonds nur mit mindestens einer SSR/UR/SP-Karte");
+ok(LIST.items.filter((x) => x.t === "m").every((x) => ["SSR", "UR", "SP"].includes(x.r)), "Memories nur SSR/UR/SP");
+ok(["gl", "na", "sea", "jp", "tw", "kr", "cn"].every((s) => LIST.servers.some((x) => x.id === s)), "alle 7 Server");
+ok(LIST.items.every((x) => x.pts >= 10 && x.pts <= 40 && x.nm && x.ti), "jeder Eintrag hat Punkte, Name, Titel");
+ok(LIST.items.some((x) => x.k === "c5506:S3:bench") && LIST.items.some((x) => x.k === "c5501:S3:bench"), "Bank-Tests stehen drin (Konoha und Oikawa School Festival S3)");
+
+// ---------- Prüfer ----------
+// Karten: 5205 SP (Shirabu BB), 5501 SP (Oikawa ScF, bleibt auf der Bank), 5401 (wird eingewechselt), 5506 SP (Konoha ScF, nur JP),
+// 1101 SSR, dazu eine SR-Karte für den Ausschluss
+const low = D.characters.find((c) => c.rarity === "SR").id;
+const home = [5205, 1101, low, 1102, 1103, 1104, 1105, 5501, 5401, 5506];   // 7-9 = Bank
+const away = [1601, 1301, 1201, 1704, 2707, 2711, 1109];
+const text = F.match({ home, away, rallies: [
+  [{ court: [0, 1, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18], cast: [52051101, 11012001], buffs: [55013111, 55063111, 110010001, 221110501, low * 10000 + 1001], failed: [11014001], cd: [11013001] }],
+  [{ court: [0, 1, 2, 3, 4, 8, 13, 14, 15, 16, 17, 18], buffs: [52055212, 54015201] }],      // 5401 jetzt eingewechselt (Platz 8)
+  [{ court: [0, 1, 2, 3, 4, 8, 13, 14, 15, 16, 17, 18], buffs: [54011001, 55015401] }],
+] });
+const r = S.scanText(text);
+ok(r.ok && r.kind === "cc" && r.pvp === 9 && r.frames === 3, "Match gelesen (3 Frames, CC)");
+ok(r.keys.includes("c5205:S1") && r.keys.includes("c1101:S2") && r.keys.includes("c5205:R2"), "Skills und Resonanz erkannt");
+ok(r.keys.includes("b1001") && r.keys.includes("m221110"), "Bond und Memory erkannt");
+ok(!r.keys.includes("c1101:S4") && !r.keys.includes("c1101:S3"), "fehlgeschlagener Skill und Abklingzeiten-Liste zählen nicht");
+ok(r.keys.includes("c5501:S3:bench") && r.keys.includes("c5501:R4:bench") && r.keys.includes("c5506:S3:bench"), "von der Bank: Karte stand nie auf dem Feld");
+ok(r.keys.includes("c5401:R2") && r.keys.includes("c5401:S1") && !r.keys.includes("c5401:R2:bench") && !r.keys.includes("c5401:S1:bench"), "eingewechselte Karte zählt nicht als Bank");
+ok(!r.keys.includes("c5205:S1:bench"), "Feldspieler zählt nicht als Bank");
+ok(S.scanText("kaputt").ok === false && S.scanGzip(Buffer.from("x")).ok === false, "kaputte Datei wird sauber abgelehnt");
+ok(S.scanGzip(F.gz(text)).keys.length === r.keys.length, "gzip-Weg");
+
+// ---------- Dienst ----------
+const raw = new DatabaseSync(":memory:");
+const stmt = (sql, args = []) => ({
+  bind: (...a) => stmt(sql, a),
+  first: async () => raw.prepare(sql).get(...args) ?? null,
+  all: async () => ({ results: raw.prepare(sql).all(...args) }),
+  run: async () => { const x = raw.prepare(sql).run(...args); return { meta: { changes: Number(x.changes), last_row_id: Number(x.lastInsertRowid) } }; }
+});
+const db = { prepare: (sql) => stmt(sql), batch: async (list) => { const out = []; for (const s of list) out.push(await s.run()); return out; } };
+raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT); CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, expires INTEGER);
+  CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER);
+  CREATE TABLE client_simdata (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, kind TEXT NOT NULL, mh TEXT NOT NULL UNIQUE, ver TEXT, size INTEGER, lines INTEGER, parts INTEGER, srv TEXT DEFAULT '', ls TEXT DEFAULT '');
+  CREATE TABLE client_simdata_parts (id INTEGER NOT NULL, n INTEGER NOT NULL, data BLOB, PRIMARY KEY (id, n))`);
+const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, "0")).join("");
+const A = "d111111111111111111", Bu = "d222222222222222222", C = "d333333333333333333";
+const TOK = { [A]: "a".repeat(30), [Bu]: "b".repeat(30), [C]: "c".repeat(30) };
+for (const [uid, t] of Object.entries(TOK)) { raw.prepare(`INSERT INTO users VALUES (?, 'x')`).run(uid); raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, 1)`).run(await sha(t), uid); }
+const env = { ACCOUNTS_DB: db, HFH_BOT_KEY: "k".repeat(32), ASSETS: { fetch: async () => new Response(JSON.stringify(LIST)) } };
+const U = "https://x/api/client/tests", UB = "https://x/api/bot/tests", BOT = { authorization: "Bearer " + "k".repeat(32) };
+const call = async (fn, url, { headers = {}, body } = {}) => { const x = await fn({ env, request: new Request(url, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", ...headers }, body: body ? JSON.stringify(body) : undefined }) }); return { s: x.status, j: x.headers.get("content-type").startsWith("application/json") ? await x.json() : null, raw: x }; };
+const asUser = (uid) => ({ authorization: "Bearer " + TOK[uid] });
+let seq = 0;
+const upload = (srv, txt = text, age = 200e3) => { const mh = (++seq).toString(16).padStart(64, "0"), g = F.gz(txt);
+  const id = Number(raw.prepare(`INSERT INTO client_simdata (t, kind, mh, ver, size, lines, parts, srv) VALUES (?, 'cc', ?, '9', ?, 4, 1, ?)`).run(Date.now() - age, mh, g.length, srv).lastInsertRowid);
+  raw.prepare(`INSERT INTO client_simdata_parts VALUES (?, 0, ?)`).run(id, g); return { id, mh }; };
+// der Bot: Warteschlange holen, Datei prüfen, Ergebnis melden
+const botRun = async () => { const out = []; const q = (await call(bot, UB + "?op=queue", { headers: BOT })).j.items;
+  for (const it of q) { const f = await bot({ env, request: new Request(UB + "?op=file&id=" + it.id, { headers: BOT }) });
+    const scan = S.scanGzip(Buffer.from(await f.arrayBuffer())); out.push((await call(bot, UB, { headers: BOT, body: { op: "result", id: it.id, scan: { ok: scan.ok, keys: scan.keys, error: scan.error } } })).j); }
+  return out; };
+
+ok((await call(bot, UB + "?op=queue")).s === 401, "Bot-Dienst nur für den Bot");
+ok((await call(client, U, { body: { op: "claim", mh: "0".repeat(64), kind: "cc" } })).s === 401, "Melden nur mit Client-Token");
+ok((await call(client, U, { headers: asUser(A), body: { op: "claim", mh: "f".repeat(64), kind: "cc", srv: "gl" } })).s === 404, "Behauptung ohne angekommenen Mitschnitt: nichts (no_upload)");
+
+// A spielt auf Global, meldet sein Match, der Bot prüft
+const u1 = upload("gl");
+ok((await call(client, U, { headers: asUser(A), body: { op: "claim", mh: u1.mh, kind: "cc", srv: "gl" } })).j.state === 0, "Meldung angenommen, wartet auf die Prüfung");
+ok((await call(client, U, { headers: asUser(Bu), body: { op: "claim", mh: u1.mh, kind: "cc", srv: "gl" } })).s === 409, "fremdes Match kann man nicht für sich melden");
+let res = await botRun();
+const by = new Map(LIST.items.map((x) => [x.k, x]));
+const openGl = (k) => ((by.get(k).base || {}).gl || 0) < LIST.need;
+const expect = r.keys.filter((k) => by.has(k) && by.get(k).g !== null && by.get(k).g <= new Date().toISOString().slice(0, 10) && openGl(k));
+ok(res.length === 1 && res[0].discord === "111111111111111111" && res[0].srv === "gl", "Bot prüft den Upload und erfährt, wem er gehört");
+ok(res[0].credited.length === expect.length && expect.length > 0, `Gutschrift für genau die offenen Einträge (${expect.length})`);
+ok(!res[0].credited.some((c) => c.k.startsWith("c" + low)), "SR-Karte gibt keine Punkte");
+const BK = "c5501:S3:bench";
+const c1 = res[0].credited.find((c) => c.k === BK);
+ok(c1 && c1.first && c1.pts === by.get(BK).pts && /Oikawa/.test(c1.name), "erster Beleg = volle Punkte, mit Namen");
+ok(!res[0].credited.some((c) => c.k.startsWith("c5506")), "Karte, die es auf dem Server noch nicht gibt, zählt dort nicht");
+ok((await botRun()).length === 0, "jeder Upload wird nur einmal geprüft");
+let me = (await call(client, U + "?me=1", { headers: asUser(A) })).j;
+ok(me.points === res[0].credited.reduce((a, c) => a + c.pts, 0) && me.rank === 1 && me.matches[0].why === "ok", "eigener Stand: Punkte, Rang 1, Grund ok");
+
+// B spielt dasselbe: bekommt die halben Punkte (Bestätigung), A für ein zweites Match nichts mehr (je Eintrag einmal)
+const u2 = upload("gl"); await call(client, U, { headers: asUser(Bu), body: { op: "claim", mh: u2.mh, kind: "cc", srv: "gl" } });
+const u3 = upload("gl"); await call(client, U, { headers: asUser(A), body: { op: "claim", mh: u3.mh, kind: "cc", srv: "gl" } });
+res = await botRun();
+const c2 = res[0].credited.find((c) => c.k === BK);
+ok(c2 && !c2.first && c2.pts === Math.ceil(by.get(BK).pts / 2), "zweiter Beleg = halbe Punkte");
+ok(res[1].credited.length === 0 && res[1].why === "already_yours", "derselbe Spieler bekommt einen Eintrag nur einmal");
+// jetzt 3 Matches: bestätigt. C kommt zu spät.
+const u4 = upload("gl"); await call(client, U, { headers: asUser(C), body: { op: "claim", mh: u4.mh, kind: "cc", srv: "gl" } });
+res = await botRun();
+ok(!res[0].credited.some((c) => c.k === BK), "nach 3 Matches ist der Eintrag bestätigt und gibt nichts mehr");
+const n = (await call(client, U + "?server=gl")).j.n;
+ok(n[BK] === 4 && !("c" + low + ":S1" in n), "öffentliche Zählung je Server, ohne SR");
+ok(Object.keys((await call(client, U + "?server=jp")).j.n).length === 0, "anderer Server bleibt unberührt");
+
+// anonymer Upload (niemand meldet ihn): zählt für die Liste, gibt niemandem Punkte
+upload("jp"); res = await botRun();
+ok(res[0].discord === null && res[0].credited.length === 0 && res[0].valid > 0, "anonymer Upload zählt für die Liste, ohne Punkte");
+// späte Meldung: erst geprüft, dann gemeldet
+const u6 = upload("jp"); await botRun();
+const late = (await call(client, U, { headers: asUser(C), body: { op: "claim", mh: u6.mh, kind: "cc", srv: "jp" } })).j;
+ok(late.state === 1 && late.pts > 0, "späte Meldung wird nachgetragen");
+// Server unbekannt
+const u7 = upload(""); await call(client, U, { headers: asUser(C), body: { op: "claim", mh: u7.mh, kind: "cc", srv: "" } });
+res = await botRun();
+ok(res[0].why === "no_server" && res[0].credited.length === 0, "unbekannter Server: keine Punkte, Grund no_server");
+// kaputte Datei
+const u8 = upload("gl", "kaputt"); await call(client, U, { headers: asUser(C), body: { op: "claim", mh: u8.mh, kind: "cc", srv: "gl" } });
+res = await botRun();
+ok(res[0].why === "unreadable", "unlesbarer Upload: Grund unreadable");
+
+// Status des Clients und Auskunft für den Bot
+await call(client, U, { headers: asUser(Bu), body: { op: "status", capture: false, simdata: true, rewards: true, srv: "gl", ver: "1.2.5" } });
+let d = (await call(bot, UB + "?op=user&discord=222222222222222222", { headers: BOT })).j;
+ok(d.hub && d.client && d.status.capture === 0 && d.status.simdata === 1 && d.status.ver === "1.2.5" && d.points > 0, "Auskunft: Mitschnitt aus, Senden an, Punkte");
+d = (await call(bot, UB + "?op=user&discord=999999999999999999", { headers: BOT })).j;
+ok(!d.hub && !d.client && d.status === null && d.points === 0 && d.rank === null, "Auskunft: unbekannte Person");
+// Rangliste, Vergabe von Hand
+const board = (await call(bot, UB + "?op=board", { headers: BOT })).j.rows;
+ok(board.length === 3 && board[0].discord === "111111111111111111" && board[0].pts >= board[1].pts, "Rangliste");
+const g = (await call(bot, UB, { headers: BOT, body: { op: "grant", discord: "333333333333333333", pts: 500, note: "video proof, Emder said so" } })).j;
+ok(g.ok && g.total >= 500 && (await call(bot, UB + "?op=board", { headers: BOT })).j.rows[0].discord === "333333333333333333", "Vergabe von Hand");
+ok((await call(bot, UB, { headers: BOT, body: { op: "grant", discord: "333333333333333333", pts: 0 } })).s === 400, "Vergabe ohne Punkte abgelehnt");
+me = (await call(client, U + "?me=1", { headers: asUser(C) })).j;
+ok(me.ledger[0].src === "grant" && me.ledger[0].note.includes("Emder"), "Vergabe steht im eigenen Stand");
+const sum = (await call(client, U + "?summary=1")).j;
+const gl = sum.servers.find((s) => s.id === "gl"), cn = sum.servers.find((s) => s.id === "cn");
+ok(gl.total > 400 && gl.done > 100 && cn.done === 0 && cn.total === LIST.items.length && sum.testers === 3, `Übersicht: Global ${gl.done}/${gl.total}, China ${cn.done}/${cn.total}`);
+// Tageslimit
+resetList();
+for (let i = 0; i < 61; i++) { const u = upload("gl"); d = await call(client, U, { headers: asUser(A), body: { op: "claim", mh: u.mh, kind: "cc", srv: "gl" } }); }
+ok(d.s === 429, "höchstens 60 Meldungen am Tag je Konto");
+console.log(fails ? `${fails} FEHLER` : "alles ok"); process.exit(fails ? 1 : 0);
