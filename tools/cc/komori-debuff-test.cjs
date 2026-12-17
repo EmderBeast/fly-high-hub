@@ -31,9 +31,9 @@ const pace = () => {
     ok(r.now.t10 > r.old.t10 * 1.4 && r.now.end < r.old.end, `${name}: [Self-Discipline] over 10 after ${r.now.t10.toFixed(0)} s (rules off: ${r.old.t10.toFixed(0)} s), at the end ${r.now.end.toFixed(1)} (off: ${r.old.end.toFixed(1)})`);
     ok(r.now.m2 > 0, `${name}: a [Tranquil] stack is counted once (${r.now.m2} events)`);
     if (name === 'CC') {
-      ok(await page.evaluate(() => HFH.VERSION === '4.63.307' && HFH.CALIB === 38), 'CC: version 4.63.307, CALIB 38');
+      ok(await page.evaluate(() => HFH.VERSION.localeCompare('4.63.307', undefined, {numeric: true}) >= 0 && HFH.CALIB >= 38), 'CC: version 4.63.307 or newer, CALIB 38 or newer');
       ok(await page.evaluate(() => { const d = HFH.defaultCC(); return d.koRandomType === true && d.sakSdOnce === true && HFH.migrateCC({calib: 37}).koRandomType === true; }), 'CC: both rules are on, also for saved rules');
-      const log = await page.evaluate(async () => { await HFH.lazy('CHANGELOG'); const e = HFH.changelog('de')[0]; return e.v + ' ' + e.items[0].slice(0, 60); });
+      const log = await page.evaluate(async () => { await HFH.lazy('CHANGELOG'); const e = HFH.changelog('de').find(x => x.v === '4.63.307'); return e.v + ' ' + e.items[0].slice(0, 60); });
       ok(/^4\.63\.307 Motoya Komori/.test(log), 'CC: "Was ist neu" has the entry: ' + log);
     }
     ok(!errs.length, `${name}: no script errors` + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));

@@ -9204,9 +9204,17 @@ K[5203] = k => {
   };
   const addLock = i => { if (i < 0) return; locks[i]++; if (locks[i] >= P('S3', 3)) { locks[i] = 0; gainRB(); } };
   k.on('matchStart', () => { locks.fill(P('S3', 2)); });   // 4.63.247: from the bench too (52033211)
+  // rule aoS3Round (4.63.308, Garena captures 06.-09.12.2026, 63 CC and Specialty Trial matches with Aone on the court): the start
+  // stack comes at the start of EVERY rally while he is on the court (52033211, cast once per rally), and [Lock Down] (52033111,
+  // Time 2 = 1 round) ends with the rally, so every opponent starts each rally with 1 stack. R2 (52035211, rally end when the
+  // opponent scores, target 200) gives the stack to ALL six opponents, so every one still at 1 stack turns into [Resilient Block]
+  // (bursts of 5-6 in the captures). Game: 4.0 [Resilient Block] per rally (389 in 98 rallies). false: start stack once per match,
+  // stacks kept for the match, R2 only for the last attacker (up to 4.63.307)
+  const perRally = () => sim.cc.aoS3Round !== false;
+  k.on('turnStart', () => { if (perRally() && p.onCourt) locks.fill(P('S3', 2)); });
   // the opponent's attacker: one of five (setter and libero do not spike), drawn with the match's random numbers
   k.on('oppSpike', () => { lastAtk = Math.floor(sim.rng() * 5); if (p.onCourt) addLock(lastAtk); });
-  if (k.has('R2')) k.on('concede', () => { if (p.onCourt) addLock(lastAtk >= 0 ? lastAtk : 0); });
+  if (k.has('R2')) k.on('concede', () => { if (!p.onCourt) return; if (perRally()) for (let i = 0; i < locks.length; i++) addLock(i); else addLock(lastAtk >= 0 ? lastAtk : 0); });
   sim.addPB(p, 'aoS3b', P('S3', 8), {filter: a => a.type === 'block' && sim.stacks(p, 'aoRB') > P('S3', 7), ref: 'Block'});
   k.aura({stat: 'Spirit', val: P('S3', 12), who: q => q === p && sim.stacks(p, 'aoRB') >= P('S3', 11)});
   if (sab) sab.after = () => sim.addMorale(P('S4', 2));
