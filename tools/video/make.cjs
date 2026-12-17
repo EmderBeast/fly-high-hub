@@ -1,11 +1,12 @@
 // Ein Video bauen: node tools/video/make.cjs <video.json> [KOKORO_DIR]
 // -> wiki/vid/<id>.mp4 (Männerstimme) und wiki/vid/<id>-f.mp4 (Frauenstimme). Standbilder: STILLS=1.5,10 (nur PNGs in build/)
+// PAR=4: Bilder in 4 Seiten nebeneinander rendern (schneller auf mehreren Kernen, nicht für HQ-Videos)
 const fs = require("fs"), path = require("path"), { execFileSync, spawn } = require("child_process"), { pathToFileURL } = require("url");
 const WIN = process.platform === "win32", PY = process.env.PYTHON || (WIN ? "python" : "python3");   // Windows: python3 ist nur der Store-Platzhalter
 const HERE = __dirname, HUB = path.resolve(HERE, "../.."), [, , vj, kdir] = process.argv;
 const V = JSON.parse(fs.readFileSync(vj, "utf8")), B = path.join(HERE, "build", V.id);
 fs.mkdirSync(path.join(B, "a"), { recursive: true });
-for (const d of ["half", "head", "mem", "ev", "ui", "photo", "mg", "vidx", "q", "skic"]) { const l = path.join(B, "a", d); if (!fs.existsSync(l)) fs.symlinkSync(path.join(HUB, "wiki/img", d), l, WIN ? "junction" : "dir"); }   // Windows: Junction braucht keine Admin-Rechte
+for (const d of ["half", "head", "mem", "ev", "ui", "photo", "mg", "vidx", "q", "skic", "coach"]) { const l = path.join(B, "a", d); if (!fs.existsSync(l)) fs.symlinkSync(path.join(HUB, "wiki/img", d), l, WIN ? "junction" : "dir"); }   // Windows: Junction braucht keine Admin-Rechte
 fs.copyFileSync(path.join(HUB, "apple-touch-icon.png"), path.join(B, "a/logo.png"));
 for (const f of fs.readdirSync(path.join(HERE, "fonts"))) fs.copyFileSync(path.join(HERE, "fonts", f), path.join(B, "a", f));
 fs.copyFileSync(path.join(HERE, "engine.html"), path.join(B, "page.html"));
@@ -25,10 +26,25 @@ execFileSync(process.execPath, [path.join(HERE, "check-rar.cjs"), vj], { stdio: 
   const total = await p.evaluate(() => window.TOTAL), starts = await p.evaluate(() => TIMING.map((s) => s.start));
   if (process.env.STILLS) { for (const t of process.env.STILLS.split(",")) { await p.evaluate((t) => render(t), +t); await p.screenshot({ path: path.join(B, `still-${t}.png`) }); } await b.close(); return; }
   const FPS = V.fps || (V.hq ? 60 : 30), n = Math.ceil(total * FPS), silent = path.join(B, "silent.mp4");
-  const ff = spawn("ffmpeg", ["-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", silent], { stdio: ["pipe", "inherit", "inherit"] });
-  for (let i = 0; i < n; i++) { await p.evaluate((t) => render(t), i / FPS); const buf = await p.screenshot({ type: "jpeg", quality: 92 }); if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once("drain", r)); if (i % 300 === 0) console.log(i, "/", n); }
-  const SFX = await p.evaluate(() => window.SFX || []);
-  ff.stdin.end(); await new Promise((r) => ff.on("close", r)); await b.close();
+  const enc = (out) => spawn("ffmpeg", ["-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", out], { stdio: ["pipe", "inherit", "inherit"] });
+  const shoot = async (pg, ff, a, z) => { for (let i = a; i < z; i++) { await pg.evaluate((t) => render(t), i / FPS); const buf = await pg.screenshot({ type: "jpeg", quality: 92 }); if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once("drain", r)); if (i % 300 === 0) console.log(i, "/", n); }
+    ff.stdin.end(); await new Promise((r) => ff.on("close", r)); };
+  // PAR=4: several pages render their part of the frames side by side (render(t) only depends on t), the parts are joined without
+  // re-encoding. Not for HQ videos: their sounds (window.SFX) are collected while the frames run in order.
+  const PAR = V.hq ? 1 : Math.max(1, Math.min(+process.env.PAR || 1, Math.ceil(n / FPS / 10)));
+  let SFX = [];
+  if (PAR === 1) { await shoot(p, enc(silent), 0, n); SFX = await p.evaluate(() => window.SFX || []); }
+  else {
+    const cut = (k) => Math.round(n * k / PAR), parts = [];
+    await Promise.all([...Array(PAR)].map(async (_, k) => { const pg = k ? await b.newPage({ viewport: { width: 1920, height: 1080 } }) : p;
+      if (k) { await pg.addInitScript(`window.VIDEO=${JSON.stringify(V)};window.TIMING=${JSON.stringify(T)};window.RAR=${JSON.stringify(RAR)};window.HALF=${JSON.stringify(HALF)};window.QF=${JSON.stringify(QF)}`);
+        await pg.goto(pathToFileURL(path.join(B, "page.html")).href); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(800); }
+      parts[k] = path.join(B, `silent_${k}.mp4`); await shoot(pg, enc(parts[k]), cut(k), cut(k + 1)); }));
+    fs.writeFileSync(path.join(B, "parts.txt"), parts.map((f) => `file '${f.replace(/\\/g, "/").replace(/'/g, "'\\''")}'`).join("\n"));
+    execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", path.join(B, "parts.txt"), "-c", "copy", silent], { stdio: "inherit" });
+    for (const f of parts) fs.unlinkSync(f);
+  }
+  await b.close();
   // HQ (V.hq): eigene Musik + Geräusche (music.py), Musik duckt unter der Stimme (sidechain)
   if (V.hq) { fs.writeFileSync(path.join(B, "sfx.json"), JSON.stringify(SFX)); execFileSync(PY, [path.join(HERE, "music.py"), String(total), path.join(B, "sfx.json"), B], { stdio: "inherit" }); }
   for (const tag of ["m", "f"]) {

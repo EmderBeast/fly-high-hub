@@ -1,0 +1,24 @@
+
+=== 2026-12-17T06:11:47.115Z inz_def: side d, pool jp, engine 4.63.293, 8 opponents, P 12/48/120
+opponents: 76,72,73,66,68,71,74,75
+start: spec quick auto switch off || court SAKUSA Winter Break | MIYA Winter Break | SUNA Fireworks Festival | MIYA Winter Break | KITA Fireworks Festival | TENDO Winter Break || Li KOMORI Winter Break for MB || bench KUNIMI Sports Festival, AONE Blazing Beach, YAMAGUCHI Halloween || coach 7>MIYA Winter Break lead - open - set auto || specialty quick
+start value: 12.9 % (margin -2.23)
+sweep 1 place: 19 candidates, 0.6 min; 19@4 7@8 3@16 1@32 | fresh 64: 5.1 pts ±2.7; best: rotate by 5 5.1 pts (margin +0.02)
+  -> taken: rotate by 5  now ~18.6 %
+  spec quick auto switch off || court TENDO Winter Break | SAKUSA Winter Break | MIYA Winter Break | SUNA Fireworks Festival | MIYA Winter Break | KITA Fireworks Festival || Li KOMORI Winter Break for MB || bench KUNIMI Sports Festival, AONE Blazing Beach, YAMAGUCHI Halloween || coach 7>MIYA Winter Break lead - open - set auto
+sweep 1 place #2: 19 candidates, 3.1 min; 19@4 7@8 3@16 1@32 | fresh 960: 0.5 pts ±0.3; best: places 3 <-> 5 0.5 pts (margin +0.03)
+sweep 1 libero: 2 candidates, 3.1 min; 2@4; nothing can beat the current team (best: libero for OP, margin -0.53 at 4); best: 
+sweep 1 spec: 2 candidates, 3.2 min; 2@4 1@8; nothing can beat the current team (best: specialty auto, margin +0.00 at 8); best: 
+sweep 1 settings: 25 candidates, 3.7 min; 25@4 9@8 3@16 1@32 | fresh 128: -2.7 pts ±1.4; best: attack policy best -2.7 pts (margin -0.06)
+sweep 1 memory: 178 candidates, 7.0 min; 178@4 60@8 20@16 7@32 3@64 | fresh 960: 1.0 pts ±0.6; best: memory SUNA Fireworks Festival: Block & Quick ATK Boost: KEI TSUKISHIMA (Halloween) 1.0 pts (margin +0.12)
+sweep 1 bench: 514 candidates, 11.9 min; 514@4 172@8 58@16 20@32 7@64; nothing can beat the current team (best: bench AONE Blazing Beach -> SAWAMURA, margin -0.09 at 64); best: 
+sweep 2 place: 19 candidates, 11.9 min; 19@4 7@8 3@16 1@32 | fresh 960: 0.5 pts ±0.3; best: places 3 <-> 5 0.5 pts (margin +0.03)
+sweep 2 libero: 2 candidates, 11.9 min; 2@4; nothing can beat the current team (best: libero for OP, margin -0.53 at 4); best: 
+sweep 2 spec: 2 candidates, 11.9 min; 2@4 1@8; nothing can beat the current team (best: specialty auto, margin +0.00 at 8); best: 
+sweep 2 settings: 25 candidates, 11.9 min; 25@4 9@8 3@16 1@32 | fresh 128: -2.7 pts ±1.4; best: attack policy best -2.7 pts (margin -0.06)
+sweep 2 memory: 178 candidates, 11.9 min; 178@4 60@8 20@16 7@32 3@64 | fresh 960: 1.0 pts ±0.6; best: memory SUNA Fireworks Festival: Block & Quick ATK Boost: KEI TSUKISHIMA (Halloween) 1.0 pts (margin +0.12)
+sweep 2 bench: 514 candidates, 11.9 min; 514@4 172@8 58@16 20@32 7@64; nothing can beat the current team (best: bench AONE Blazing Beach -> SAWAMURA, margin -0.09 at 64); best: 
+sweep 2: nothing better, done
+race cache: 755 teams, 69344 matches played
+final (600 matches per opponent, new seeds): 17.2 %  12.7 min
+spec quick auto switch off || court TENDO Winter Break | SAKUSA Winter Break | MIYA Winter Break | SUNA Fireworks Festival | MIYA Winter Break | KITA Fireworks Festival || Li KOMORI Winter Break for MB || bench KUNIMI Sports Festival, AONE Blazing Beach, YAMAGUCHI Halloween || coach 7>MIYA Winter Break lead - open - set auto
