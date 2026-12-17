@@ -516,6 +516,17 @@
     el.querySelectorAll(".orderOpen").forEach(b => b.addEventListener("click", () => openPrefs("order")));
   }
   // Menüleiste oben (PC/Tablet): Start, Bereiche mit Aufklapp-Menü, angeheftete Seiten, Sprache und Profi-Ansicht
+  // Leiste passt sich an (17.12.2026, Emder wollte die Emojis vor den Reitern zurück): erst kurze Namen (f1), dann enger und ohne
+  // Pfeilchen (f2), erst ganz zuletzt ohne Emoji (f3). Gemessen wird die echte Leiste, damit Ansicht, Sprache und Pins mitzählen.
+  function fitBar() {
+    if (!bar || mq.matches) return;
+    bar.classList.remove("f1", "f2", "f3");
+    const over = () => bar.scrollWidth > bar.clientWidth + 1;
+    for (const f of ["f1", "f2", "f3"]) { if (!over()) break; bar.classList.add(f); }
+  }
+  let fitT = 0;
+  addEventListener("resize", () => { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(fitBar); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBar);
   function renderBar() {
     const t = TX[L()], r0 = currentRoute(), act = curArea || (r0 && (r0.id === "wiki/home" ? "home" : r0.area)), id0 = r0 && r0.id;
     let h = `<a class="tab${act === "home" ? " cur" : ""}" href="#wiki/home"${act === "home" ? ' aria-current="page"' : ""}><i class="ti" aria-hidden="true">🏠</i> ${t.home}</a>`;
@@ -748,7 +759,7 @@
   function paint() {
     const t = TX[L()];
     document.documentElement.lang = window.hfhHubLang();
-    noteRecent(); renderSide(); renderBar(); renderCrumbs(); renderBottom(); if (curArea) renderArea();
+    noteRecent(); renderSide(); renderBar(); fitBar(); renderCrumbs(); renderBottom(); if (curArea) renderArea();
     const sb = document.getElementById("searchBtn"); document.getElementById("searchLbl").textContent = t.search; sb.title = t.searchS + " (Ctrl+K)"; sb.setAttribute("aria-label", t.searchS);
     const rl = document.getElementById("reload"); rl.title = t.reloadT; rl.setAttribute("aria-label", t.reloadT); rl.querySelector(".lg").textContent = " " + t.reload;
     const mb = document.getElementById("menuBtn"); mb.setAttribute("aria-label", t.menu); mb.title = t.menu;
