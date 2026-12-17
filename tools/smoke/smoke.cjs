@@ -29,8 +29,9 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
     if (u.length) bad.push(where); await p.close();
   }
   // Hülle (Umbau 13.12.2026): Bereichs-Übersichten, Kurzadressen, alte deutsche Links, Handy + Deutsch
-  const ROUTES = [['teams', 'teams'], ['cards', 'cards'], ['events', 'events'], ['tools', 'tools'], ['pro', 'pro'],
-    ['players', 'wiki/players'], ['perfect-potentials', 'pot/perfect'], ['cc-simulator', 'cc/lineup'], ['peak-meta', 'peak/meta'], ['videos', 'wiki/videos'], ['cc-videos', 'wiki/cc-videos'], ['peak-videos', 'wiki/peak-videos'],
+  const ROUTES = [['cc-home', 'cc-home'], ['peak-home', 'peak-home'], ['pulls', 'pulls'], ['cards', 'cards'], ['events', 'events'], ['more', 'more'], ['pro', 'pro'],
+    ['teams', 'cc-home'], ['tools', 'pulls'], ['calculators', 'pulls'],   // alte Bereichs-Adressen (bis 17.12.2026)
+    ['players', 'wiki/players'], ['perfect-potentials', 'pot/perfect'], ['cc-simulator', 'cc/lineup'], ['peak-meta', 'peak/meta'], ['cc/meta', 'cc/meta'], ['videos', 'wiki/videos'], ['cc-videos', 'wiki/cc-videos'], ['peak-videos', 'wiki/peak-videos'],
     ['wiki/spieler', 'wiki/players'], ['wiki/kommende-events', 'wiki/events'], ['cc/bestes-team', 'cc/best-team'], ['peak/aufstellung', 'peak/lineup'],
     ['wiki/player-1101', 'wiki/player-1101'], ['', 'wiki/home']];
   if (!process.env.ONLY) for (const [vp, loc] of [[{ width: 1280, height: 900 }, 'en-US'], [{ width: 390, height: 800 }, 'de-DE']]) {
@@ -78,8 +79,8 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
     p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
     await p.route('**/api/acct/me', r => r.fulfill({ json: { on: true, user: null } }));
     try {
-      await p.goto(`${BASE}/index.html#teams`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
-      if (!(await p.$('#bar .dd[data-a="teams"] a[href="/client/download/"]'))) errs.push('menu entry missing');
+      await p.goto(`${BASE}/index.html#more`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
+      if (!(await p.$('#bar .dd[data-a="more"] a[href="/client/download/"]'))) errs.push('menu entry missing');
       if (!(await p.$('#area a.card[href="/client/download/"]'))) errs.push('overview card missing');
       const hd = await p.evaluate(() => [...document.querySelectorAll('#top > *')].filter(e => !e.hidden).map(e => e.id || e.className).join(' '));
       if (!/dcBtn.*acctBtn$/.test(hd)) errs.push('header order: ' + hd);
@@ -120,38 +121,71 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
     console.log((u.length ? 'FAIL ' : 'ok   ') + `team builder tab (${vp.width}px)` + (u.length ? '\n  ' + u.join('\n  ') : ''));
     if (u.length) bad.push('team-builder-tab'); await c5.close();
   }
-  // Bereich Teams in Spalten (17.12.2026, Emder: „wo ist der Peak-Simulator, wo der CC-Simulator?“): links CC, rechts Peak, Rest darunter;
-  // Aufklapp-Menü genauso, Anpassen zeigt die Spalten als Zwischenüberschriften, der Schalter CC | Peak oben geht in beide Richtungen
-  if (!process.env.ONLY) for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 800 }]) {
+  // Hauptleiste nach Spielerfragen (17.12.2026, von Emder gewählt): Home, CC, Peak, Team Builder, Diamonds & pulls, Characters,
+  // Events & codes, Client, More. Am Handy unten: Home, CC, Peak, Builder, More (öffnet das Menü). „My cards“ ist für Einsteiger sichtbar.
+  if (!process.env.ONLY) for (const [vp, pro] of [[{ width: 1440, height: 900 }, 0], [{ width: 1280, height: 900 }, 1], [{ width: 1000, height: 800 }, 1], [{ width: 900, height: 800 }, 1], [{ width: 390, height: 800 }, 0]]) {
     const c6 = await b.newContext({ viewport: vp, locale: 'en-US', isMobile: vp.width < 600, hasTouch: vp.width < 600 }), p = await c6.newPage(), errs = [];
     p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
+    if (pro) await p.addInitScript(() => { try { localStorage.setItem('hfh:pro', '1'); } catch (e) {} });
     try {
-      await p.goto(`${BASE}/index.html#teams`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
-      for (const [g, id] of [['cc', 'cc/lineup'], ['cc', 'cc/inventory'], ['peak', 'peak/lineup'], ['peak', 'peak/meta'], ['peak', 'peak/inventory']])
-        if (!(await p.$(`#area .cols2 .col-${g} a.card[href="#${id}"]`))) errs.push(`overview: ${id} not in column ${g}`);
-      if (!(await p.$('#area .cards.sm a.card[href="#wiki/team-builder"]'))) errs.push('overview: team builder not below the columns');
-      const side = await p.evaluate(() => { const r = g => { const a = document.querySelector('#area .col-' + g).getBoundingClientRect(); return a.left; }; return r('cc') < r('peak'); });
-      if (!side) errs.push('overview: CC is not left of Peak');
+      await p.goto(`${BASE}/index.html`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
       if (vp.width >= 900) {
-        for (const [g, id] of [['cc', 'cc/lineup'], ['peak', 'peak/lineup'], ['both', 'wiki/team-builder']])
-          if (!(await p.$(`#bar .dd[data-a="teams"] ul[data-g="${g}"] a[href="#${id}"]`))) errs.push(`menu: ${id} not under ${g}`);
+        const seq = await p.evaluate(() => { const o = []; for (const e of document.getElementById('bar').children) { if (e.classList.contains('bfill') || e.classList.contains('bsep')) break; o.push(e.dataset.a || (e.classList.contains('tb') ? 'tb' : e.classList.contains('cl') ? 'cl' : 'home')); } return o.join(' '); });
+        const want = 'home cc-home peak-home tb pulls cards events cl more' + (pro ? ' pro' : '');
+        if (seq !== want) errs.push('top bar order: ' + seq);
+        if (await p.evaluate(() => { const e = document.getElementById('bar'); return e.scrollWidth > e.clientWidth; })) errs.push('top bar overflows');
+        for (const [a, id] of [['cc-home', 'cc/lineup'], ['cc-home', 'cc/ai-coach'], ['peak-home', 'peak/lineup'], ['peak-home', 'peak/meta'], ['pulls', 'wiki/diamond-calculator'], ['pulls', 'me/save'], ['cards', 'wiki/players'], ['events', 'wiki/codes'], ['more', 'scan/account'], ['more', 'wiki/team-builder']])
+          if (!(await p.$(`#bar .dd[data-a="${a}"] a[href="#${id}"]`))) errs.push(`menu: ${id} not under ${a}`);
+        // CC und Peak haben dieselben sechs Punkte in derselben Reihenfolge (Emder 17.12.2026), erst danach kommt, was es nur auf einer Seite gibt
+        const six = a => p.evaluate(a => [...new Set([...document.querySelectorAll(`#bar .dd[data-a="${a}"] a[href^="#"]`)].map(e => e.getAttribute('href').slice(1)).filter(h => h.includes('/')))].slice(0, 6).join(' '), a);
+        const ccSix = await six('cc-home'), pkSix = await six('peak-home');
+        if (ccSix !== 'cc/lineup cc/meta cc/ai-coach cc/tierlist cc/inventory wiki/cc-videos') errs.push('CC menu order: ' + ccSix);
+        if (pkSix !== 'peak/lineup peak/meta peak/ai-coach peak/tierlist peak/inventory wiki/peak-videos') errs.push('Peak menu order: ' + pkSix);
+      } else {
+        const bot = await p.evaluate(() => [...document.getElementById('bottom').children].map(e => e.getAttribute('href') || '.' + e.className.split(' ')[0]).join(' '));
+        if (bot !== '#wiki/home #cc-home #peak-home #wiki/team-builder .bmore') errs.push('bottom bar: ' + bot);
+        const fit = await p.evaluate(() => [...document.getElementById('bottom').children].every(e => e.scrollWidth <= e.clientWidth + 1));
+        if (!fit) errs.push('bottom bar: a label does not fit');
+        await p.click('#bottom .bmore'); await p.waitForTimeout(500);
+        if (!(await p.evaluate(() => document.body.classList.contains('drawer')))) errs.push('“More” does not open the menu');
+        for (const a of ['pulls', 'cards', 'events', 'more']) if (!(await p.$(`#side .area[data-a="${a}"]`))) errs.push('menu: section ' + a + ' missing');
+        await p.click('#shade', { position: { x: 380, y: 300 } }); await p.waitForTimeout(300);
+        await p.click('#bottom a[href="#cc-home"]'); await p.waitForTimeout(1500);
+        if (!(await p.$('#area.on a.card[href="#cc/lineup"]'))) errs.push('CC overview: simulator card missing');
+        await p.click('#bottom a[href="#peak-home"]'); await p.waitForTimeout(1500);
+        if (!(await p.$('#area.on a.card[href="#peak/lineup"]')) || !(await p.$('#area.on a.card[href="#peak/meta"]'))) errs.push('Peak overview: simulator or meta card missing');
+      }
+      if (vp.width === 1440) {
         await p.click('#prefBtn'); await p.waitForTimeout(500);
-        const heads = await p.evaluate(() => [...document.querySelectorAll('#prefs [data-a="teams"] .pgh')].length);
-        if (heads !== 3) errs.push('customize: expected 3 column headings in Teams, got ' + heads);
-        if (!(await p.$('#prefs input[data-id="peak/lineup"]')) || !(await p.$('#prefs input[data-id="cc/lineup"]'))) errs.push('customize: CC and Peak simulator need their own tick box');
+        for (const id of ['peak/lineup', 'cc/lineup', 'scan/account']) if (!(await p.$(`#prefs input[data-id="${id}"]`))) errs.push('customize: no tick box for ' + id);
+        if (!(await p.evaluate(() => { const e = document.querySelector('#prefs input[data-id="scan/account"]'); return e && e.checked; }))) errs.push('customize: “My cards” must be ticked in the beginner view');
         await p.keyboard.press('Escape');
         await p.goto(`${BASE}/index.html#peak/lineup`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
         const cur = await p.evaluate(() => { const e = document.querySelector('#side [aria-current="page"]'); return e ? e.getAttribute('href') : ''; });
         if (cur !== '#peak/lineup') errs.push('side menu marks ' + cur + ' on #peak/lineup');
+        if (!(await p.$('#bar .dd.cur[data-a="peak-home"]'))) errs.push('Peak tab not marked on #peak/lineup');
         await p.click('#crumbs .twsw [data-tw="cc/lineup"]'); await p.waitForTimeout(1500);
         const got = await p.evaluate(() => location.hash); if (got !== '#cc/lineup') errs.push('switch to CC: ' + got);
+        if (!(await p.$('#bar .dd.cur[data-a="cc-home"]'))) errs.push('CC tab not marked on #cc/lineup');
         await p.click('#crumbs .twsw [data-tw="peak/lineup"]'); await p.waitForTimeout(1500);
         const got2 = await p.evaluate(() => location.hash); if (got2 !== '#peak/lineup') errs.push('switch to Peak: ' + got2);
+        // „CC meta“ = CC-Simulator im Profil „Best teams“; „CC simulator“ führt zurück ins eigene Profil, die Adresse folgt dem Profil
+        const ccProf = () => p.frames().find(f => /\/cc\/(index\.html)?(#.*)?$/.test(f.url())).evaluate(() => HFH.ccApi().S.prof);
+        const sideCur = () => p.evaluate(() => { const e = document.querySelector('#side [aria-current="page"]'); return (e ? e.getAttribute('href') : '') + ' ' + location.hash; });
+        await p.goto(`${BASE}/index.html#cc/meta`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(1500);
+        if (await ccProf() !== 'best') errs.push('#cc/meta does not open “Best teams”');
+        if (await sideCur() !== '#cc/meta #cc/meta') errs.push('#cc/meta: menu and address show ' + await sideCur());
+        await p.click('#side a[href="#cc/lineup"]'); await p.waitForTimeout(1200);
+        if (await ccProf() === 'best' || await sideCur() !== '#cc/lineup #cc/lineup') errs.push('“CC simulator” after CC meta: ' + await ccProf() + ' ' + await sideCur());
+        await p.frames().find(f => /\/cc\/(index\.html)?(#.*)?$/.test(f.url())).click('[data-prof="best"]'); await p.waitForTimeout(600);
+        if (await sideCur() !== '#cc/meta #cc/meta') errs.push('“Best teams” inside the simulator: menu and address show ' + await sideCur());
+        await p.click('#crumbs .twsw [data-tw="peak/meta"]'); await p.waitForTimeout(1500);
+        if (await p.evaluate(() => location.hash) !== '#peak/meta') errs.push('CC meta: switch to Peak meta failed');
       }
     } catch (e) { errs.push('load: ' + e.message.split('\n')[0]); }
     n++; const u = [...new Set(errs)];
-    console.log((u.length ? 'FAIL ' : 'ok   ') + `teams columns (${vp.width}px)` + (u.length ? '\n  ' + u.join('\n  ') : ''));
-    if (u.length) bad.push('teams-columns'); await c6.close();
+    console.log((u.length ? 'FAIL ' : 'ok   ') + `main bar (${vp.width}px${pro ? ', pro view' : ''})` + (u.length ? '\n  ' + u.join('\n  ') : ''));
+    if (u.length) bad.push('main-bar'); await c6.close();
   }
   await b.close(); server.close();
   console.log(`\n${n - bad.length}/${n} pages without errors` + (bad.length ? ': failed ' + bad.join(', ') : ''));
