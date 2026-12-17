@@ -230,12 +230,15 @@ def capture():
         relay = subprocess.Popen([sys.executable, str(BASE / "server" / "garena_relay.py"), "--listen", str(OWN)], cwd=str(BASE / "server"), env=env,
                                  stdout=open(LOG.with_name("auto-relay.log"), "a", encoding="utf-8"), stderr=subprocess.STDOUT,
                                  creationflags=NOWIN)
-        for _ in range(60):
-            if port_in_use(OWN):
-                break
+        # nach Standby/Emulator-Start ist der PC träge: der Relay brauchte am 17.12. länger als 30 s -> bis 3 Min. warten
+        t0 = time.time()
+        while not port_in_use(OWN):
+            if relay.poll() is not None:
+                raise SystemExit(f"Relay beendet mit Code {relay.returncode} (auto-relay.log)")
+            if time.time() - t0 > 180:
+                raise SystemExit("Relay startet nicht in 3 Min. (auto-relay.log)")
             time.sleep(0.5)
-        else:
-            raise SystemExit("Relay startet nicht (auto-relay.log)")
+        log(f"Relay bereit nach {time.time() - t0:.0f} s")
         emu.redirect(True)
         start = time.time()
         emu.adb("shell", "am", "force-stop", PKG)
