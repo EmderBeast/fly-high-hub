@@ -359,14 +359,17 @@
     for (let i = 0; i < 1500; i++) {
       checkStop();
       // one reading per step; only a likely hit gets the careful check of base name + variant
-      const now = await nameNow(img), s = sig(img, PZ.leftName);
+      let now = await nameNow(img);
+      if (clean(now).length < 6) { await sleep(300); img = await shot(); now = await nameNow(img); }   // still fading in
+      const s = sig(img, PZ.leftName);
       if (common(now, bn) >= need && await leftNameIs(who)) { log(`player ${who.name} after ${i} steps, ${Math.round((Date.now() - t0) / 1000)} s`); return; }
       if (firstSig == null) firstSig = s; else if (i > 3 && sigDiff(s, firstSig) < 3) break;   // once round the whole list
       if (i % 10 === 0) status(T(`Suche ${who.short} … (${i})`, `Looking for ${who.short} … (${i})`));
       await tap(...ARROW.next, 'next player');
       // wait until the name strip changed (no text recognition, ~0.2 s per look), then a short pause for the fade
-      for (let w = 0; w < 20; w++) { await sleep(200); img = await shot(); if (sigDiff(sig(img, PZ.leftName), s) >= 6) break; }
-      await sleep(150); img = await shot();
+      const tw = Date.now(); let chg = false;
+      while (Date.now() - tw < 4000) { await sleep(200); img = await shot(); if (sigDiff(sig(img, PZ.leftName), s) >= 6) { chg = true; break; } }
+      if (!chg) log('page did not change, tap again');
     }
     throw new Unsure(T(`Spieler ${who.name} nicht gefunden.`, `Player ${who.name} not found.`));
   }
@@ -377,8 +380,8 @@
   const SETS = ['Status EnH.', 'Morale Surge', 'Power Vibe', 'Power Rise', 'Rapid Quick Attack', 'Sharp Sense', 'Precise Set', 'Precise Block', 'Block Movement',
     'Assist Receive', 'Forceful Guard', 'Supreme Receive', 'Precise Serve', 'Setter Dump', 'Strong Serve', 'Swift Save', 'Sturdy Save'];
   const STAT_RE = new RegExp('(' + Object.values(GSTAT).sort((x, y) => y.length - x.length).join('|') + ')\\W{0,4}\\+\\s?([\\d.,]+)\\s*(%?)', 'i');
-  async function readPiece(img, box) {
-    const wide = await read(img, box || PZ.popup, {psm: '11'});
+  async function readPiece(img, box, opt) {
+    const wide = await read(img, box || PZ.popup, opt || {psm: '11'});
     const txt = wide.words.map(w => w.text).join(' ');
     const out = {found: false, text: txt, stats: [], subs: [], main: null, set: null, lines: [txt]};
     const iM = txt.search(/main\s*stats/i);
@@ -408,6 +411,18 @@
     r.ok = r.set && r.main && r.lv && r.subs >= Math.min(want.subs.length, 3);
     r.sure = r.ok && r.subs === want.subs.length;
     return r;
+  }
+  // Not surely the planned piece after one reading? Look again with other settings before giving up: the app's pictures are JPEG, and
+  // there one reading lost a "+" and read "%" as "Be" (live test 17.12.). Every reading must pass pieceScore on its own, nothing is mixed.
+  async function pieceCheck(P, want, box) {
+    let sc = pieceScore(P, want);
+    for (const opt of [{psm: '4', scale: 2}, {psm: '4', scale: 3}, {psm: '11', scale: 2.5}]) {
+      if (sc.sure || !((sc.set || sc.main) && P.found)) break;   // sure, or plainly another piece
+      const Q = await readPiece(await shot(), box, opt); if (!Q.found) continue;
+      const s2 = pieceScore(Q, want);
+      if (s2.sure || (s2.ok && !sc.ok) || (s2.ok === sc.ok && s2.subs > sc.subs)) { sc = s2; P = Q; }
+    }
+    return {sc, P};
   }
   // taps a place and waits for what opens (slow devices need seconds): the piece window, or the inventory (empty slot)
   async function openWheel(k) {
@@ -584,8 +599,8 @@
       await toPotential(st.who);
       const at = await wheelOf(st.slot);
       if (at.empty) { await tap(...PZ.back, 'back'); return; }   // already empty
-      const sc = pieceScore(at.win.P, st.piece);
-      log('off check ' + JSON.stringify(sc) + ' ' + at.win.P.text.replace(/\n/g, ' / '));
+      const {sc, P} = await pieceCheck(at.win.P, st.piece);
+      log('off check ' + JSON.stringify(sc) + ' ' + P.text.replace(/\n/g, ' / '));
       if (!sc.ok) { await closePopup(); throw new Unsure(T(`Bei ${st.who.short} steckt in Slot ${st.slot} nicht das erwartete Teil.`, `${st.who.short} does not wear the expected piece in slot ${st.slot}.`)); }
       if (!(await tapButton(at.win.img, 'Unequip'))) { await closePopup(); throw new Unsure(T('„Unequip“ nicht gefunden.', '"Unequip" not found.')); }
       await human(0.8, 1.4);
@@ -596,7 +611,7 @@
       await toPotential(st.who);
       let at = await wheelOf(st.slot);
       if (!at.empty) {
-        const sc = pieceScore(at.win.P, st.piece);
+        const {sc} = await pieceCheck(at.win.P, st.piece);
         if (sc.sure) { await closePopup(); return; }   // already worn
         if (!(await tapButton(at.win.img, 'Unequip'))) { await closePopup(); throw new Unsure(T('„Unequip“ nicht gefunden.', '"Unequip" not found.')); }
         await human(0.8, 1.4);
@@ -618,7 +633,7 @@
           do { img = await shot(); P = await readPiece(img, PZ.invPopup); if (!P.found) await sleep(300); } while (!P.found && (Date.now() < until || ++look < 2));
           if (!P.found) continue;   // no tile there
           const key = pieceKey(P); if (seen.has(key)) { await closeInv(); continue; } seen.add(key); fresh++;
-          const sc = pieceScore(P, st.piece);
+          const re = await pieceCheck(P, st.piece, PZ.invPopup), sc = re.sc; P = Object.assign(re.P, {equipped: P.equipped || re.P.equipped});
           log('tile ' + JSON.stringify(sc) + ' ' + P.text.replace(/\n/g, ' / '));
           if (sc.sure && !P.equipped && (await tapButton(img, 'Equip', PZ.invPopup))) {
             await human(0.8, 1.4);
@@ -627,7 +642,7 @@
             if (!(await waitFor(['Player Potential'], PZ.title, 8000, 0.75))) throw new Unsure(T('Zurück zu „Player Potential“ ging nicht.', 'Could not go back to "Player Potential".'));
             const chk = await wheelOf(st.slot);
             if (chk.empty) throw new Unsure(T('Anlegen hat nicht geklappt.', 'Equipping did not work.'));
-            const ok = pieceScore(chk.win.P, st.piece); await closePopup();
+            const ok = (await pieceCheck(chk.win.P, st.piece)).sc; await closePopup();
             if (!ok.ok) throw new Unsure(T('Nach dem Anlegen steckt ein anderes Teil im Slot.', 'After equipping another piece is in the slot.'));
             return;
           }
@@ -687,10 +702,15 @@
 
   // ------------------------------------------------------------ the run
   async function main() {
+    // The app hands out the plan only after onPageFinished, and this script runs before that: ask again until it is there.
+    // Without this the real app got "no plan", its finish() was dropped too and the run hung at "startet …" (live test 17.12.).
     let plan = null;
-    try { plan = JSON.parse(B.plan() || 'null'); } catch (e) { /* none */ }
+    for (let i = 0; i < 80 && !plan; i++) {
+      try { plan = JSON.parse(B.plan() || 'null'); } catch (e) { /* none */ }
+      if (!plan) await sleep(250);
+    }
     if (plan && plan.job === 'ukai') return ukaiRun(plan);
-    if (plan && plan.job === 'selftest') { window.__pb = {readTitle, redButton, read, readPiece, pieceScore, PZ, UK, shot, activeTab, tileRows, filterOn, findIn, leftNameIs, sameName, sig, sigDiff, nameNow}; return; }
+    if (plan && plan.job === 'selftest') { window.__pb = {readTitle, redButton, read, readPiece, pieceScore, pieceCheck, PZ, UK, shot, activeTab, tileRows, filterOn, findIn, leftNameIs, sameName, sig, sigDiff, nameNow}; return; }
     const rep = {v: 1, start: Date.now(), total: plan && plan.steps ? plan.steps.length : 0, done: 0, ok: false, steps: []};
     const end = line => { rep.end = Date.now(); rep.line = line; try { B.finish(JSON.stringify(rep), line); } catch (e) { /* gone */ } };
     if (!plan || !plan.steps || !plan.steps.length) return end(T('Kein Plan.', 'No plan.'));
