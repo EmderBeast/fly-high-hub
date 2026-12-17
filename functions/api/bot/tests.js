@@ -1,5 +1,5 @@
 // Testliste und Belohnungen für Mitschnitte, Teil für den Discord-Bot (17.12.2026). Erklärung und Tabellen: ../client/tests.js.
-// Der Bot prüft die Uploads selbst (tools/tests/scan.cjs läuft bei ihm, hier wäre es zu viel Rechenzeit) und meldet das Ergebnis.
+// Der Bot prüft die Uploads selbst (client/tests/scan.cjs läuft bei ihm, hier wäre es zu viel Rechenzeit) und meldet das Ergebnis.
 // Nur der Bot (wie /api/bot: Authorization: Bot <Discord-Bot-Token> oder Bearer <HFH_BOT_KEY>):
 //   GET  /api/bot/tests?op=queue                      → {items:[{id, t, kind}]}  Uploads, die noch nicht geprüft sind (älter als 90 s)
 //   GET  /api/bot/tests?op=file&id=N                  → die anonymisierte .jsonl.gz

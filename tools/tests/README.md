@@ -6,7 +6,7 @@ eine Liste: was ist je Spielserver schon in echten Matches gesehen worden, was n
 | Datei | Aufgabe |
 |---|---|
 | `build.cjs` | baut `client/tests/list.json` aus `wiki/lib/hfh-data.js`, `herkunft.js`, `release.js` (nur SSR/UR/SP, Punkte, Server, Rollen-Stufen). Läuft auch als Action `tests-list.yml`. |
-| `scan.cjs` | liest ein hochgeladenes Match (.jsonl, anonymisiert) und nennt die Schlüssel, die darin gewirkt haben (`c5501:S3`, `c5501:S3:bench`, `b1001`, `m221110`). Der Discord-Bot holt sich diese Datei. |
+| `client/tests/scan.cjs` | (liegt bei der Seite, damit der Bot sie laden kann) liest ein hochgeladenes Match (.jsonl, anonymisiert) und nennt die Schlüssel, die darin gewirkt haben (`c5501:S3`, `c5501:S3:bench`, `b1001`, `m221110`). Der Discord-Bot holt sich diese Datei. |
 | `fake.cjs` | baut künstliche Matches für Tests. Echte Mitschnitte gehören nie ins Repo (die Seite ist öffentlich). |
 | `test.mjs` | Tests für Liste, Prüfer und Dienst: `node tools/tests/test.mjs` |
 

@@ -3,7 +3,7 @@
 // Die Liste selbst ist statisch (client/tests/list.json, tools/tests/build.cjs): jede Mechanik der SSR/UR/SP-Karten (Skill 1-4,
 // Resonanz 2/4, "von der Bank"), Bonds und Memories; N/R/SR zählen nicht. Hier liegt nur, was dazukommt:
 //   st_items   wie viele hochgeladene Matches einen Eintrag auf einem Server zeigen (zusätzlich zu "base" in der Liste)
-//   st_scans   Ergebnis des Prüfers je Upload (tools/tests/scan.cjs, läuft im Discord-Bot, nicht hier: zu viel Rechenzeit)
+//   st_scans   Ergebnis des Prüfers je Upload (client/tests/scan.cjs, läuft im Discord-Bot, nicht hier: zu viel Rechenzeit)
 //   st_claims  "dieses Match war von mir": nur wer im Client "Join the rewards" einschaltet, schickt nach dem anonymen Upload
 //              den Prüfwert des Matches mit seinem Hub-Token hinterher. Ohne das bleibt der Upload wie bisher ohne Konto.
 //   st_ledger  Punkte je Hub-Konto (auto = aus einem geprüften Mitschnitt, grant = von Emder von Hand)

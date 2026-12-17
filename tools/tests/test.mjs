@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 const require = createRequire(import.meta.url);
-const S = require("./scan.cjs"), F = require("./fake.cjs");
+const S = require("../../client/tests/scan.cjs"), F = require("./fake.cjs");
 const { onRequest: client, resetList } = await import("../../functions/api/client/tests.js");
 const { onRequest: bot } = await import("../../functions/api/bot/tests.js");
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };

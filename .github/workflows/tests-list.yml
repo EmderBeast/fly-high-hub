@@ -4,7 +4,7 @@ name: Sim test list
 on:
   push:
     branches: [main]
-    paths: [wiki/lib/hfh-data.js, wiki/lib/herkunft.js, wiki/lib/release.js, "tools/tests/**", functions/api/client/tests.js, functions/api/bot/tests.js]
+    paths: [wiki/lib/hfh-data.js, wiki/lib/herkunft.js, wiki/lib/release.js, "tools/tests/**", client/tests/scan.cjs, functions/api/client/tests.js, functions/api/bot/tests.js]
   workflow_dispatch:
 permissions:
   contents: write
