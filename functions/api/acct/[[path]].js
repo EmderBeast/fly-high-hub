@@ -232,6 +232,26 @@ async function getBackup(env, user, url) {
   if (!r) return err("not_found", 404);
   return json({ id: r.id, t: r.t, label: r.label, data: JSON.parse(r.data) });
 }
+// Konto löschen = auch alles, was andere Teile des Hubs zu diesem Konto gespeichert haben (17.12.2026, Seite /legal/#privacy:
+// "Konto samt Daten löschen"). Jede Zeile einzeln und still: Tabellen, die es (noch) nicht gibt, sind kein Fehler.
+// Vorschläge aus dem Client bleiben für Emder lesbar, aber ohne Konto und Namen. Neue Tabellen mit uid hier eintragen.
+const WIPE = [
+  [`DELETE FROM client_board WHERE uid = ?`, 1], [`DELETE FROM client_board_week WHERE uid = ?`, 1],
+  [`DELETE FROM client_cap_parts WHERE cap_id IN (SELECT id FROM client_caps WHERE uid = ?)`, 1], [`DELETE FROM client_caps WHERE uid = ?`, 1],
+  [`DELETE FROM client_coach WHERE uid = ?`, 1], [`DELETE FROM client_profiles WHERE uid = ?`, 1],
+  [`DELETE FROM client_tokens WHERE uid = ?`, 1], [`DELETE FROM client_links WHERE uid = ?`, 1],
+  [`DELETE FROM client_social WHERE uid = ?`, 1], [`DELETE FROM client_friends WHERE a = ? OR b = ?`, 2], [`DELETE FROM client_invites WHERE src = ? OR dst = ?`, 2],
+  [`UPDATE client_feedback SET uid = NULL, name = NULL WHERE uid = ?`, 1],
+  [`DELETE FROM bot_links WHERE uid = ?`, 1], [`DELETE FROM bot_rank WHERE uid = ?`, 1],
+  [`DELETE FROM st_claims WHERE uid = ?`, 1], [`DELETE FROM st_ledger WHERE uid = ?`, 1], [`DELETE FROM st_status WHERE uid = ?`, 1],
+  [`DELETE FROM com_comments WHERE uid = ? OR target IN (SELECT 'p:' || id FROM com_posts WHERE uid = ?)`, 2],
+  [`DELETE FROM com_sugs WHERE uid = ? OR post IN (SELECT id FROM com_posts WHERE uid = ?)`, 2],
+  [`DELETE FROM com_posts WHERE uid = ?`, 1], [`DELETE FROM com_reports WHERE uid = ?`, 1], [`DELETE FROM com_rate WHERE uid = ?`, 1], [`DELETE FROM com_seen WHERE uid = ?`, 1],
+  [`UPDATE com_posts SET n_com = (SELECT COUNT(*) FROM com_comments c WHERE c.target = 'p:' || com_posts.id), n_sug = (SELECT COUNT(*) FROM com_sugs s WHERE s.post = com_posts.id)`, 0]
+];
+async function wipeElsewhere(db, uid) {
+  for (const [q, n] of WIPE) await db.prepare(q).bind(...Array(n).fill(uid)).run().catch(() => null);
+}
 async function deleteAccount(req, env, url, user) {
   let body; try { body = await readJson(req, 1000); } catch (e) { return err("bad_json"); }
   if (!body || body.confirm !== "DELETE") return err("confirm");
@@ -242,6 +262,7 @@ async function deleteAccount(req, env, url, user) {
     db.prepare(`DELETE FROM sessions WHERE uid = ?`).bind(user.id),
     db.prepare(`DELETE FROM users WHERE id = ?`).bind(user.id)
   ]);
+  await wipeElsewhere(db, user.id);
   return json({ ok: true }, 200, { "set-cookie": setCookie(COOKIE, "", 0, isSecure(url)) });
 }
 

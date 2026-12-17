@@ -14,7 +14,9 @@
 //   GET    /api/com/comments?target=v:<video>  → {comments, me}      POST /api/com/comments {target, body}
 //   GET    /api/com/counts?targets=v:a,v:b   → {counts:{…}}
 //   DELETE /api/com/posts/<id> | /api/com/comments/<nr> | /api/com/sugs/<nr>    eigener Beitrag, eigener Thread oder Emder
-//   POST   /api/com/report {target:"p:<id>"|"c:<nr>"|"s:<nr>"}      ab 3 Meldungen ausgeblendet, bis Emder entscheidet
+//   POST   /api/com/report {target:"p:<id>"|"c:<nr>"|"s:<nr>", reason?, note?}   ab 3 Meldungen ausgeblendet, bis Emder entscheidet
+//          reason = spam|abuse|copyright|personal|illegal|other (17.12.2026, Seite /legal/#report), note = Freitext bis 500 Zeichen
+//   GET    /api/com/reports                  → {items:[{target, n, last, hidden, reasons:{…}, notes:[…], preview, post}]}   nur Emder
 //   POST   /api/com/hide {target, on}                                nur Emder
 //   GET    /api/com/inbox                    → {n, items}  neue Vorschläge und Kommentare zu den eigenen Beiträgen
 //   POST   /api/com/inbox/seen
@@ -38,8 +40,12 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS com_reports (target TEXT NOT NULL, uid TEXT NOT NULL, created INTEGER, PRIMARY KEY (target, uid))`,
   `CREATE TABLE IF NOT EXISTS com_seen (uid TEXT PRIMARY KEY, t INTEGER)`
 ];
+// Spalten, die nach dem ersten Anlegen dazukamen: ALTER schlägt fehl, wenn es sie schon gibt, darum einzeln und still.
+const LATER = [`ALTER TABLE com_reports ADD COLUMN reason TEXT`, `ALTER TABLE com_reports ADD COLUMN note TEXT`];
 let schemaOk = null;
-const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
+const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s)))
+  .then(() => Promise.all(LATER.map(q => db.prepare(q).run().catch(() => null))))
+  .catch(e => { schemaOk = null; throw e; }));
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 const err = (m, s = 400) => json({ error: m }, s);
 async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
@@ -217,13 +223,41 @@ async function setHidden(db, target, on) {
   return true;
 }
 async function report(req, env, u) {
-  let body; try { body = await readJson(req, 2000); } catch (e) { return err("bad_json"); }
+  let body; try { body = await readJson(req, 4000); } catch (e) { return err("bad_json"); }
   const target = String(body.target || ""); if (!TGT.test(target)) return err("bad_target");
   const db = env.ACCOUNTS_DB; if (!(await rate(db, u.id, "report"))) return err("limit", 429);
-  await db.prepare(`INSERT OR IGNORE INTO com_reports (target, uid, created) VALUES (?, ?, ?)`).bind(target, u.id, Date.now()).run();
+  const reason = REASONS.includes(body.reason) ? body.reason : "other", note = clean(body.note, 500);
+  await db.prepare(`INSERT INTO com_reports (target, uid, created, reason, note) VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(target, uid) DO UPDATE SET reason = excluded.reason, note = excluded.note, created = excluded.created`).bind(target, u.id, Date.now(), reason, note || null).run();
   const n = await db.prepare(`SELECT COUNT(*) AS n FROM com_reports WHERE target = ?`).bind(target).first();
   if (u.admin || (n && n.n >= HIDE_AT)) await setHidden(db, target, 1);
   return json({ ok: true });
+}
+const REASONS = ["spam", "abuse", "copyright", "personal", "illegal", "other"];
+// Meldungen für Emder: je Ziel Anzahl, Gründe, Notizen (ohne wer gemeldet hat), Ausschnitt und ob schon ausgeblendet.
+async function reportList(env) {
+  const db = env.ACCOUNTS_DB;
+  const rs = await db.prepare(`SELECT target, uid, created, reason, note FROM com_reports ORDER BY created DESC LIMIT 500`).all();
+  const by = new Map();
+  for (const r of rs.results || []) {
+    let x = by.get(r.target);
+    if (!x) by.set(r.target, x = { target: r.target, n: 0, last: r.created, reasons: {}, notes: [] });
+    x.n++; x.reasons[r.reason || "other"] = (x.reasons[r.reason || "other"] || 0) + 1;
+    if (r.note && x.notes.length < 5) x.notes.push(r.note);
+  }
+  const items = [...by.values()].slice(0, 100);
+  for (const x of items) {
+    const m = TGT.exec(x.target);
+    let row = null;
+    if (m[1]) row = await db.prepare(`SELECT id AS post, title AS preview, uname, hidden FROM com_posts WHERE id = ?`).bind(m[2]).first();
+    else if (m[3] === "s") row = await db.prepare(`SELECT post, body AS preview, uname, hidden FROM com_sugs WHERE id = ?`).bind(+m[4]).first();
+    else row = await db.prepare(`SELECT target AS ctarget, body AS preview, uname, hidden FROM com_comments WHERE id = ?`).bind(+m[4]).first();
+    if (!row) { x.gone = true; continue; }
+    x.hidden = !!row.hidden; x.name = row.uname || ""; x.preview = String(row.preview || "").slice(0, 200);
+    x.post = row.post || (row.ctarget && row.ctarget.startsWith("p:") ? row.ctarget.slice(2) : "");
+    if (row.ctarget && row.ctarget.startsWith("v:")) x.video = row.ctarget.slice(2);
+  }
+  return json({ items });
 }
 async function inbox(env, u, markSeen) {
   const db = env.ACCOUNTS_DB;
@@ -274,6 +308,7 @@ export async function onRequest({ request: req, env, params }) {
     if (a === "comments" && /^\d{1,12}$/.test(b || "") && m === "DELETE") return del(env, u, "comments", b);
     if (a === "counts" && m === "GET") return counts(env, url);
     if (a === "report" && m === "POST") return report(req, env, u);
+    if (a === "reports" && m === "GET") return u && u.admin ? reportList(env) : err("forbidden", 403);
     if (a === "hide" && m === "POST") {
       if (!u.admin) return err("forbidden", 403);
       const body = await readJson(req, 500).catch(() => ({}));

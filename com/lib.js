@@ -157,7 +157,7 @@
         if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = tx('Wirklich löschen?', 'Really delete?'); return; }
         try { await del('comments/' + id); st.list = st.list.filter(c => c.id !== id); } catch (x) { st.err = errText(x); }
         draw();
-      } else { try { await post('report', { target: 'c:' + id }); t.textContent = tx('Gemeldet', 'Reported'); t.disabled = true; } catch (x) { t.textContent = errText(x); } }
+      } else reportDlg('c:' + id, () => { t.textContent = tx('Gemeldet', 'Reported'); t.disabled = true; });
     });
     (async () => {
       draw();
@@ -208,8 +208,9 @@
 .com-dlg{width:min(560px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#0f2430;border:1px solid #24485a;border-radius:18px;padding:18px 20px;color:#fff;font:15px/1.45 "Libre Franklin",Arial,system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:left}
 .com-dlg h2{margin:0 0 4px;font-size:20px}.com-dlg p{margin:0 0 12px;color:#c6dbe2;font-size:14px}
 .com-dlg label{display:block;font-size:13px;font-weight:700;color:#97b4bf;margin:10px 0 4px}
-.com-dlg input[type=text],.com-dlg textarea{width:100%;box-sizing:border-box;background:#07141c;border:1px solid #24485a;border-radius:12px;padding:9px 12px;color:#fff;font:inherit;outline:none}
+.com-dlg input[type=text],.com-dlg textarea,.com-dlg select{width:100%;box-sizing:border-box;background:#07141c;border:1px solid #24485a;border-radius:12px;padding:9px 12px;color:#fff;font:inherit;outline:none}
 .com-dlg textarea{min-height:92px;resize:vertical}.com-dlg input:focus,.com-dlg textarea:focus{border-color:#63d4e2}
+.com-dlg a{color:#63d4e2}
 .com-kind{display:grid;grid-template-columns:1fr 1fr;gap:8px}.com-kind button{text-align:left;border:1px solid #24485a;background:#07141c;color:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit}
 .com-kind button b{display:block}.com-kind button small{color:#97b4bf}.com-kind button[aria-checked=true]{border-color:#63d4e2;background:rgba(99,212,226,.14)}
 .com-chk{display:flex!important;gap:10px;align-items:flex-start;margin:12px 0 0!important;font-size:14px!important;color:#c6dbe2!important;font-weight:400!important}.com-chk input{margin-top:3px;width:18px;height:18px;flex:none}
@@ -231,6 +232,26 @@
     document.addEventListener('keydown', key); document.body.appendChild(ov);
     bind(ov.firstChild, close); const f = ov.querySelector('input[type=text],textarea,button'); if (f) f.focus();
     return close;
+  }
+  // Melden mit Grund (17.12.2026, Seite /legal/#report). done() läuft nach dem Senden (Knopf auf „Gemeldet“ stellen).
+  const REASONS = [['spam', 'Spam oder Werbung', 'Spam or advertising'], ['abuse', 'Beleidigung, Hass oder Belästigung', 'Insults, hate or harassment'],
+    ['copyright', 'Urheberrecht verletzt', 'Copyright infringement'], ['personal', 'Persönliche Daten von jemandem', 'Someone\'s personal data'],
+    ['illegal', 'Sonst rechtswidrig', 'Otherwise illegal'], ['other', 'Anderes', 'Other']];
+  function reportDlg(target, done) {
+    let busy = false;
+    dialog(`<h2>🚩 ${tx('Beitrag melden', 'Report this')}</h2>
+      <p>${tx('Emder sieht jede Meldung. Ab 3 Meldungen wird der Beitrag ausgeblendet, bis Emder entschieden hat. Wer gemeldet hat, wird niemandem gezeigt, auch Emder sieht nur Grund und Text.', 'Emder sees every report. After 3 reports the post is hidden until Emder decides. Nobody is shown who reported it, Emder only sees the reason and your text.')}</p>
+      <label for="comRr">${tx('Grund', 'Reason')}</label><select id="comRr">${REASONS.map(r => `<option value="${r[0]}">${esc(tx(r[1], r[2]))}</option>`).join('')}</select>
+      <label for="comRn">${tx('Was genau ist das Problem? (optional)', 'What exactly is the problem? (optional)')}</label><textarea id="comRn" maxlength="500" placeholder="${esc(tx('z. B. Das Bild ist von meiner Seite kopiert: <Link>', 'e.g. The image was copied from my site: <link>'))}"></textarea>
+      <p class="com-err" aria-live="polite"></p>
+      <div class="com-act"><button type="button" data-send>${tx('Melden', 'Report')}</button><button type="button" class="gh" data-x>${tx('Abbrechen', 'Cancel')}</button></div>
+      <p><small><a href="/legal/#report" target="_blank" rel="noopener">${tx('Regeln und andere Wege zu melden', 'Rules and other ways to report')}</a></small></p>`, (d, close) => {
+      d.querySelector('[data-send]').addEventListener('click', async () => {
+        if (busy) return; busy = true;
+        try { await post('report', { target, reason: d.querySelector('#comRr').value, note: d.querySelector('#comRn').value }); close(); if (done) done(); }
+        catch (x) { d.querySelector('.com-err').textContent = errText(x); busy = false; }
+      });
+    });
   }
   // o = {mode:"cc"|"peak", name, build: async withSnap => ({ver, heads, team, snap})}
   async function shareDlg(o) {
@@ -322,5 +343,5 @@
       coach: co ? { i: co.id, n: shortName(co.name) } : null, notes, score: score || '', name: String(name || '').slice(0, 40) };
   }
 
-  window.HFHCom = { de, tx, esc, text, ago, face, avatar, get, post, del, errText, me, login, gz, snap, css, lineup, comments, open, takeWant, goFeed, WANT, safe, dialog, shareDlg, sugDlg, bar, shareBtn, headsOf, shortName, uiCss, get on() { return on; } };
+  window.HFHCom = { de, tx, esc, text, ago, face, avatar, get, post, del, errText, me, login, gz, snap, css, lineup, comments, open, takeWant, goFeed, WANT, safe, dialog, reportDlg, shareDlg, sugDlg, bar, shareBtn, headsOf, shortName, uiCss, get on() { return on; } };
 })();
