@@ -1872,6 +1872,16 @@ window.HFH_JPCHG.params = {
     if (h === "wiki") renderHome(); else if (h === "schools") renderSchools(); else if (h === "bonds") renderBonds(); else if (h === "banners") renderBanners(); else if (h === "releases") renderReleases(); else if (h === "codes") renderCodes(); else if (h === "events") renderEvents(); else if (h === "clubcontest") renderCC(); else if (h === "formula") renderFormula(); else if (h === "sources") renderSources(); else if (h === "substitutions") renderSubs(); else if (h === "simacc") renderSimAcc(); else if (h === "videos") renderVideos(""); else if (h === "ccvideos") renderVideos("cc"); else if (h === "peakvideos") renderVideos("peak");
     const sel = document.querySelector('.tab[aria-selected="true"]'); if (sel) setTitle(sel.textContent);
   }
+  // Schieberegler beim Ziehen nicht neu bauen (sonst bricht das Ziehen nach 1 Schritt ab): nur Beschriftung + Inhalt daneben tauschen.
+  function slidePatch(live, fresh, sel) {
+    const a = live.querySelector(sel), b = fresh.querySelector(sel); if (!a || !b) return false;
+    const boxA = a.parentElement, boxB = b.parentElement, la = boxA.querySelector("b"), lb = boxB.querySelector("b");
+    if (la && lb) la.textContent = lb.textContent;
+    [...boxA.parentElement.childNodes].forEach((n) => { if (n !== boxA) n.remove(); });
+    const kids = [...boxB.parentElement.childNodes], i = kids.indexOf(boxB);
+    boxA.before(...kids.slice(0, i)); boxA.after(...kids.slice(i + 1));
+    return true;
+  }
   function rerenderArt() { const y = scrollY; route(); scrollTo(0, y); }
 
   document.addEventListener("click", (e) => {
@@ -1890,7 +1900,14 @@ window.HFH_JPCHG.params = {
   });
   document.addEventListener("input", (e) => {
     if (!e.target.closest(".wk")) return;
-    if (e.target.matches("[data-wslv]")) { st.slv = +e.target.value; rerenderArt(); const r = $("#tab-article [data-wslv]"); if (r) r.focus(); return; }
+    if (e.target.matches("[data-wslv]")) {
+      st.slv = +e.target.value;
+      const sec = e.target.closest(".wk-sec"), m = AM.exec(location.hash.slice(1)), o = m && ART[m[1]] && ART[m[1]](m[2]);
+      const fresh = document.createElement("div"); if (o) fresh.innerHTML = article(o);
+      const fsec = sec && sec.id && fresh.querySelector("#" + sec.id);
+      if (!(sec && fsec && slidePatch(sec, fsec, "[data-wslv]"))) { rerenderArt(); const r = $("#tab-article [data-wslv]"); if (r) r.focus(); }
+      return;
+    }
     if (e.target.matches("[data-bq]")) { bq = e.target.value; const p = e.target.selectionStart; renderBonds(); const n = $("#tab-bonds [data-bq]"); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (er) {} } }
   });
   document.addEventListener("change", (e) => { if (e.target.matches("#tab-banners [data-by]")) { byear = e.target.value; renderBanners(); } if (e.target.matches("#tab-releases [data-rnew]")) { rnew = e.target.checked; renderReleases(); } });
