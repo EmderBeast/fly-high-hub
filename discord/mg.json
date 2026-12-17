@@ -1,5 +1,5 @@
 {
- "made": "2026-12-17T20:29:04.727Z",
+ "made": "2026-12-17T21:07:35.301Z",
  "posts": [
   {
    "key": "mg-res-2026-12-09",
@@ -318,7 +318,7 @@
      "title": "🏐 Match Guess Global Thu 17 Dec: Date Kogyo vs Johzenji",
      "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
      "color": 9133302,
-     "description": "**Hub prediction:** Date Kogyo wins **55 %** of the simulated matches (Date Kogyo 55 % · Johzenji 45 %).\n**Player support (in game):** Date Kogyo 95.29 % · Johzenji 4.71 %\n**Guess closes:** <t:1797537600:t> (<t:1797537600:R>)\n\n**Why:**\n• **Block counters Power:** Date Kogyo gets the specialty bonus in every rally (+20 % in the simulator).\n• **Mood:** Date Kogyo 1 good / 1 bad, Johzenji 2 good / 1 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %. That helps Johzenji, but not enough to flip it.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "description": "**Hub prediction:** Date Kogyo wins **55 %** of the simulated matches (Date Kogyo 55 % · Johzenji 45 %).\n**Player support (in game):** Date Kogyo 93.19 % · Johzenji 6.81 %\n**Guess closes:** <t:1797537600:t> (<t:1797537600:R>)\n\n**Why:**\n• **Block counters Power:** Date Kogyo gets the specialty bonus in every rally (+20 % in the simulator).\n• **Mood:** Date Kogyo 1 good / 1 bad, Johzenji 2 good / 1 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %. That helps Johzenji, but not enough to flip it.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
      "fields": [
       {
        "name": "Date Kogyo · Block",
@@ -331,6 +331,21 @@
        "inline": true
       }
      ],
+     "footer": {
+      "text": "Fly High Hub · Match Guess Global round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-res-2026-12-17",
+   "date": "2026-12-17",
+   "embeds": [
+    {
+     "title": "🏁 Match Guess Global result Thu 17 Dec: Date Kogyo 5 : 4 Johzenji",
+     "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "color": 2278750,
+     "description": "**Date Kogyo** won.\nHub prediction was Date Kogyo 55 % → ✅ the favourite won.\n\nAll results: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
      "footer": {
       "text": "Fly High Hub · Match Guess Global round 6"
      }
