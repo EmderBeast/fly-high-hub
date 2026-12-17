@@ -14,6 +14,9 @@
 /peak/img/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 
+/img/game/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
 /cc/models/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 

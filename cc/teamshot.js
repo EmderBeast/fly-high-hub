@@ -67,7 +67,8 @@
 
   // ---- Bausteine im Look der Seite (dunkle Karten, türkise Überschriften)
   const RC = {SP: '#c06bff', UR: '#ff6a3d', SSR: '#e3a21a', SR: '#9fadbd', R: '#3c78c8', N: '#7d838c'};
-  const face = (id, sz) => { const c = chr(id), u = img('head', id); return `<span class="ts-face" style="width:${sz}px;height:${sz}px;border-color:${RC[c && c.rarity] || '#7d838c'}">${u ? `<img src="${u}" alt="">` : ''}</span>`; };
+  // 17.12.2026 (Emder: Porträts wie im Spiel): hinter dem Kopf der runde Hintergrund der Seltenheit aus dem Spiel (hub/portrait.js), dünner weißer Rand wie der Ring im Spiel
+  const face = (id, sz) => { const c = chr(id), u = img('head', id), gp = window.HFH_GP && c ? `background:url(${HFH_GP.base}portrait/bg${HFH_GP.rare(c.rarity)}.png) center/100% 100% no-repeat;border:2px solid #fff` : `border-color:${RC[c && c.rarity] || '#7d838c'}`; return `<span class="ts-face" style="width:${sz}px;height:${sz}px;${gp}">${u ? `<img src="${u}" alt="">` : ''}</span>`; };
   const who = (id, sub, sz) => `<span class="ts-who">${face(id, sz || 50)}<span class="ts-wt"><b>${esc(nm(id))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></span>`;
   const card = (title, body) => `<section class="ts-card"><h3>${esc(title)}</h3>${body}</section>`;
   const muted = t => `<div class="ts-muted">${esc(t)}</div>`;

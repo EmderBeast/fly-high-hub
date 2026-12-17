@@ -4038,6 +4038,7 @@ body {
 .qs-row .apf-l { align-self: end; }
 .qs-row .sbp { width: 100%; max-width: 86px; }
 </style>
+<link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><!-- 17.12.2026: round portraits like the game -->
 <div class="app" id="app" data-tab="pk-meta">
   <nav class="snav" id="snav" aria-label="Bereiche"></nav>
   <div class="navshade" id="navShade" hidden></div>
@@ -13361,7 +13362,7 @@ HFH.ART = {
     return `<span class="hp" style="left:${f(L)}%;top:${f(T)}%;width:${f(W)}%;height:${f(Ht)}%;background-image:url('${H.base}${file}');background-size:${f(AW / w * 100)}% ${f(AH / h * 100)}%;background-position:${f(x / (AW - w) * 100)}% ${f(y / (AH - h) * 100)}%"></span>` + HFH.ART.fig(c.pos);
   },
   pic(c) { const u = HFH.imgUrl('photo', c.id); return (u ? `<img class="pic" src="${u}" alt="" loading="lazy" decoding="async" ${IMG_ERR}>` : '') + HFH.ART.fig(c.pos); },
-  head(c) { const u = HFH.imgUrl('head', c.id); return u ? `<img class="hd" src="${u}" alt="" loading="lazy" decoding="async" ${IMG_ERR}>` : ''; },
+  head(c) { const u = HFH.imgUrl('head', c.id); return u ? `<img class="hd" data-r="${c.rarity || ''}" src="${u}" alt="" loading="lazy" decoding="async" ${IMG_ERR}>` : ''; },   // data-r: hub/portrait.css puts the game's round background of the rarity behind small round heads
   memPic(m) { const u = m && HFH.imgUrl('mem', m.id); return u ? `<img class="mimg" src="${u}" alt="" loading="lazy" decoding="async" ${IMG_ERR}>` : ''; },
   coachPic(co) { const u = co && HFH.imgUrl('coach', co.id); return (u ? `<img class="hd" src="${u}" alt="" loading="lazy" decoding="async" ${IMG_ERR}>` : '') + HFH.ART.coach(); },
   // coach: standing, pointing with one arm, clipboard under the other, whistle on a cord (generic pictogram)
@@ -14682,6 +14683,8 @@ function benchHtml(T) {
   const add = list.length < 6 ? `<button class="bdot empty" data-kind="bench" data-idx="${list.length}" aria-label="Bankplatz ${list.length + 1}: leer, Spieler wählen"><img class="ring-bg" src="${HFH.PH.ringBg}" alt="" draggable="false"><img class="ring" src="${HFH.PH.ring}" alt="" draggable="false"><img class="ring-add" src="${HFH.PH.ringAdd}" alt="" draggable="false"></button>` : '';
   return list.map((p, i) => {
     const c = ch(p.id); if (!c) return ''; const rt = ratingOf(p);
+    // 17.12.2026 (the user: "die Hintergründe … genauso wie im Spiel"): the game's own bench portrait (hub/portrait.js + .css); the old circle stays for a page without that file
+    if (window.HFH_GP) return `<button type="button" data-kind="bench" data-idx="${i}" class="bdot gp r-${c.rarity.toLowerCase()}" title="${esc(c.name)}" aria-label="Bank ${i + 1}: ${esc(c.name)}, tauschen">${HFH_GP.bench({c, lv: p.lv || 80, power: rt ? String(Math.round(rt.total)) : '', alt: HFH.ART.head(c)})}</button>`;
     return `<button type="button" data-kind="bench" data-idx="${i}" class="bdot r-${c.rarity.toLowerCase()}" style="--rc:${ROLE_COL[c.pos]};--sc:${SCHOOL_COL[c.school] || '#777'}" title="${esc(c.name)}" aria-label="Bank ${i + 1}: ${esc(c.name)}, tauschen"><span class="m">${initials(c.name)}</span>${HFH.ART.head(c) || `<span class="pk-bface art">${HFH.ART.half(c)}</span>`}<img class="ring" src="${HFH.PH.ring}" alt="" draggable="false">${posIcon(c.pos)}<b class="blv" aria-hidden="true">${p.lv || 80}</b>${rt ? `<span class="brt" aria-hidden="true"><i></i>${fmt(rt.total)}</span>` : ''}</button>`;
   }).join('') + add;
 }
@@ -15088,7 +15091,7 @@ function openCoach() {
 function openBonds() {
   const T = S[S.side], other = S[S.side === 'mine' ? 'opp' : 'mine'], pv = pvOf(T, other ? specOf(other) : null), bonds = pv.bonds || [];
   const bond = a => { const b = (D.bondById && D.bondById[a.id]) || {id: a.id, name: a.name, chars: []};
-    return `<div class="bd-b"><div class="bd-bn"><b>${esc(a.name)}</b></div><div class="bd-m">${bondMates(b).map(c => `<span class="bd-mm" title="${esc(c.name)}"><span class="bd-hd pk-hd" style="--rc:${ROLE_COL[c.pos]}"><span class="art">${HFH.ART.half(c)}</span></span><small data-noi18n>${esc(HFH.shortName(c.name))}</small></span>`).join('')}</div></div>`; };
+    return `<div class="bd-b"><div class="bd-bn"><b>${esc(a.name)}</b></div><div class="bd-m">${bondMates(b).map(c => `<span class="bd-mm" title="${esc(c.name)}"><span class="bd-hd pk-hd" style="--rc:${ROLE_COL[c.pos]}">${HFH.ART.head(c) || `<span class="art">${HFH.ART.half(c)}</span>`}</span><small data-noi18n>${esc(HFH.shortName(c.name))}</small></span>`).join('')}</div></div>`; };
   openWin('bond', 'Bonds', `<section class="bd-sec"><h3>Spieler-Schulbindung</h3><p class="bd-hint">4 Startspieler aus einer Schule: Bonus für alle auf dem Feld.</p>${pv.school ? `<div class="bd-s on" style="--sc:${SCHOOL_COL[pv.school] || '#777'}"><span class="bd-em" aria-hidden="true"><i></i></span><span class="bd-sn"><b data-noi18n>${esc(pv.school)}</b></span><span class="bd-sv">Aktiv</span></div>` : '<p class="muted small">Keine Schule mit 4 Startspielern.</p>'}</section>
     <section class="bd-sec"><h3>Spieler-Einsatzbindung <span class="cnt" data-noi18n>${bonds.length}</span></h3><div class="bd-list">${bonds.length ? bonds.map(bond).join('') : '<p class="muted small">Keine Bonds aktiv. Bonds zählen, wenn alle Partner auf dem Feld stehen.</p>'}</div></section>`, null, '#sbBond');
 }

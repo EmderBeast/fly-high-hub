@@ -4344,6 +4344,7 @@ body {
 .cs-tl-note { margin-top: 10px; }
 @media (max-width: 640px) { .cs-tl-n { min-width: 100%; } }
 </style>
+<link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><!-- 17.12.2026 (hub only): round portraits like the game -->
 <div class="app" id="app">
   <nav class="snav" id="snav" aria-label="Bereiche"></nav>
   <div class="navshade" id="navShade" hidden></div>
@@ -12263,7 +12264,7 @@ HFH.ART = {
     return `<span class="hp" style="left:${f(L)}%;top:${f(T)}%;width:${f(W)}%;height:${f(Ht)}%;background-image:url('${H.base}${file}');background-size:${f(AW / w * 100)}% ${f(AH / h * 100)}%;background-position:${f(x / (AW - w) * 100)}% ${f(y / (AH - h) * 100)}%"></span>` + HFH.ART.fig(c.pos);
   },
   pic(c) { const u = HFH.imgUrl('photo', c.id); return (u ? `<img class="pic" src="${u}" alt="" loading="lazy" decoding="async" ${IMG_ERR}>` : '') + HFH.ART.fig(c.pos); },
-  head(c) { const u = HFH.imgUrl('head', c.id); return u ? `<img class="hd" src="${u}" alt="" loading="lazy" decoding="async" ${IMG_ERR}>` : ''; },
+  head(c) { const u = HFH.imgUrl('head', c.id); return u ? `<img class="hd" data-r="${c.rarity || ''}" src="${u}" alt="" loading="lazy" decoding="async" ${IMG_ERR}>` : ''; },   // data-r: hub/portrait.css puts the game's round background of the rarity behind small round heads
   memPic(m) { const u = m && HFH.imgUrl('mem', m.id); return u ? `<img class="mimg" src="${u}" alt="" loading="lazy" decoding="async" ${IMG_ERR}>` : ''; },
   coachPic(co) { const u = co && HFH.imgUrl('coach', co.id); return (u ? `<img class="hd" src="${u}" alt="" loading="lazy" decoding="async" ${IMG_ERR}>` : '') + HFH.ART.coach(); },
   // coach: standing, pointing with one arm, clipboard under the other, whistle on a cord (generic pictogram)
@@ -15784,6 +15785,8 @@ function benchHtml() {
     // like the game's bench (06.11.2026, the user: "die Spieler auf der Bank sollen auch Bilder haben … in so einem Design"): the face
     // in a circle, the level top left, the position on the right, the rating with the bolt below
     const c = ch(p.id), rt = ratingOf(p);
+    // 17.12.2026 (hub only, the user: "die Hintergründe … genauso wie im Spiel"): the game's own bench portrait (hub/portrait.js + .css); the old circle stays for a page without that file
+    if (window.HFH_GP) return `<button class="bdot gp r-${c.rarity.toLowerCase()} ${sel ? 'sel' : ''}" data-kind="bench" data-idx="${i}" title="${esc(c.name)} · Lv ${p.lv} · R${p.R}" aria-label="Bankplatz ${i + 1}: ${esc(c.name)}, Level ${p.lv}, Rating ${rt ? fmt(rt.total) : '–'}. Einstellen">${HFH_GP.bench({c, lv: p.lv, power: rt ? String(Math.round(rt.total)) : '', alt: HFH.ART.head(c)})}</button>`;
     return `<button class="bdot r-${c.rarity.toLowerCase()} ${sel ? 'sel' : ''}" style="--rc:${ROLE_COL[c.pos]};--sc:${SCHOOL_COL[c.school] || '#777'}" data-kind="bench" data-idx="${i}" title="${esc(c.name)} · Lv ${p.lv} · R${p.R}" aria-label="Bankplatz ${i + 1}: ${esc(c.name)}, Level ${p.lv}, Rating ${rt ? fmt(rt.total) : '–'}. Einstellen"><span class="m">${initials(c.name)}</span>${HFH.ART.head(c)}<img class="ring" src="${HFH.PH.ring}" alt="" draggable="false">${posIcon(c.pos)}<b class="blv" aria-hidden="true">${p.lv}</b>${rt ? `<span class="brt" aria-hidden="true"><i></i>${fmt(rt.total)}</span>` : ''}</button>`;
   }).join('');
 }
@@ -16412,6 +16415,7 @@ function dragStart() {
   const c = ch(drag.p.id); drag.on = true;
   const g = document.createElement('div'); g.className = `dragghost r-${c.rarity.toLowerCase()}`; g.style.setProperty('--rc', ROLE_COL[c.pos]);
   g.innerHTML = `<b>${initials(c.name)}</b>${HFH.ART.head(c)}<small>${esc(HFH.shortName(c.name))}</small>`;
+  if (window.HFH_GP) { g.classList.add('gp'); g.innerHTML = `${HFH_GP.bench({c, alt: HFH.ART.head(c)})}<small>${esc(HFH.shortName(c.name))}</small>`; }   // 17.12.2026 (hub only): the game's portrait while dragging
   document.body.appendChild(g); drag.ghost = g; drag.el.classList.add('drag-src'); document.body.classList.add('dragging');
   // near the top or bottom edge the page scrolls along, so a bank card below the court can still reach it
   drag.scroll = setInterval(() => {
@@ -27080,5 +27084,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=2"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=3" defer></script><script src="../com/lib.js?v=1" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=6" defer></script><script src="sharetake.js?v=1" defer></script><script src="potplan.js?v=2" defer></script>
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=3"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=3" defer></script><script src="../com/lib.js?v=1" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=6" defer></script><script src="sharetake.js?v=1" defer></script><script src="potplan.js?v=2" defer></script>
 </body></html>
