@@ -102,10 +102,10 @@
     await human(0.8, 1.4);
   }
   // wait until one of the phrases is on screen (in box); returns {img, R, hit, phrase}
-  async function waitFor(phrases, box, timeout, min) {
+  async function waitFor(phrases, box, timeout, min, opt) {
     const end = Date.now() + (timeout || 12000);
     for (let look = 1; ; look++) {   // a busy device needs seconds per picture: always look at least 3 times
-      const img = await shot(), R = await read(img, box);
+      const img = await shot(), R = await read(img, box, opt);
       for (const p of [].concat(phrases)) { const hit = findIn(R, p, min); if (hit) return {img, R, hit, phrase: p}; }
       if (Date.now() > end && look >= 3) return null;
       await sleep(700);
@@ -340,23 +340,90 @@
   // On "Player Potential" the arrows at the bottom go to the previous / next player of the list (the grid names are a running text
   // and cannot be read reliably, see the live test 16.12.). Like Emder's potbot.py: step through until the name on the left fits.
   const ARROW = {prev: G('c', 130, 948), next: G('c', 1860, 948)};   // from potbot.py 1.20
-  async function nameNow() { const img = await shot(); const a = await read(img, PZ.leftTight, {psm: '7', scale: 2}), b = await read(img, PZ.leftName, {psm: '7', scale: 1.5}); return a.text + ' ' + b.text; }
+  async function nameNow(img) { img = img || await shot(); return (await read(img, PZ.leftTight, {psm: '7', scale: 2})).text; }
+  // cheap look at the name strip without text recognition: 48x8 grey thumbnail, to see that the page changed
+  function sig(img, box) {
+    const [x0, y0, x1, y1] = box, c = document.createElement('canvas'); c.width = 48; c.height = 8;
+    const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(img, x0 * img.width, y0 * img.height, (x1 - x0) * img.width, (y1 - y0) * img.height, 0, 0, 48, 8);
+    const p = g.getImageData(0, 0, 48, 8).data, out = new Uint8Array(384);
+    for (let i = 0; i < 384; i++) out[i] = (p[i * 4] * 299 + p[i * 4 + 1] * 587 + p[i * 4 + 2] * 114) / 1000;
+    return out;
+  }
+  const sigDiff = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); return d / a.length; };
+  // Filter of "Manage Players": Filter -> Rarity -> one rarity (recon 17.12., 1920x1080). The arrows on "Player Potential" follow
+  // the filter, so with SP only ~11 steps instead of over 1000. It resets itself on the home screen; we reset it anyway (Deploy).
+  const RF = {btn: G('c', 1640, 962), rarity: G('c', 1580, 807), deploy: G('c', 1580, 567), count: GB('c', 1240, 945, 1330, 987),
+    menu: GB('c', 1485, 866, 1625, 910) /* row "Position" */, line: {psm: '7', scale: 3}, sub: GB('c', 1255, 872, 1450, 920),
+    opt: {N: 535, R: 594, SR: 653, SSR: 714, UR: 773, SP: 833}};
+  const RAR = {1: 'N', 2: 'R', 3: 'SR', 4: 'SSR', 5: 'UR', 6: 'SP', N: 'N', R: 'R', SR: 'SR', SSR: 'SSR', UR: 'UR', SP: 'SP'};
+  let rarSet = null;
+  async function ownedCount() { const img = await shot(); const R = await read(img, RF.count, {psm: '7', scale: 3, chars: '0123456789'}); return parseInt(R.text, 10) || 0; }
+  // Wait for what is on the screen, never for a fixed time: on a busy device the menu needs over a second, and blind taps then
+  // went into the page behind it (live test 17.12., 1194 -> 1194).
+  async function openFilter() {
+    for (let t = 0; t < 2; t++) {
+      await tap(...RF.btn, 'filter');
+      if (await waitFor(['Position'], RF.menu, 3000, 0.75, RF.line)) return;
+    }
+    throw new Unsure('filter menu did not open');
+  }
+  async function countWhen(ok, ms) {
+    const end = Date.now() + ms; let n = await ownedCount();
+    for (let look = 1; !ok(n) && (look < 3 || Date.now() < end); look++) { await sleep(400); n = await ownedCount(); }
+    return n;
+  }
+  async function setRarity(r) {
+    const key = RAR[String(r || '').toUpperCase()] || RAR[r];
+    if (!key) return false;
+    for (let t = 0; t < 2; t++) {   // second try from the full list: a filter left over from a stopped run shows no change
+      const before = await ownedCount();
+      await openFilter();
+      await tap(...RF.rarity, 'rarity');
+      if (!(await waitFor(['High to Low'], RF.sub, 3000, 0.75))) { log('rarity list did not open'); await clearRarity(); continue; }
+      await tap(...G('c', 1300, RF.opt[key]), 'rarity ' + key);
+      const good = n => n > 0 && before > 0 && n < before, after = await countWhen(good, 4000);
+      log(`rarity filter ${key}: ${before} -> ${after}`);
+      if (good(after)) { rarSet = key; return true; }
+      await clearRarity();
+    }
+    return false;
+  }
+  async function clearRarity() {
+    const before = await ownedCount();
+    // the menu may still be open from a try that failed: then "Filter" would only close it
+    if (!(findIn(await read(await shot(), RF.menu, RF.line), 'Position', 0.75))) await openFilter();
+    await tap(...RF.deploy, 'Deploy');
+    const after = await countWhen(n => n > before || (!rarSet && n > 0), 4000);
+    log(`rarity filter off: ${before} -> ${after}`);
+    rarSet = null;
+  }
   async function toPotential(who) {
     const here = await title();
-    if (!/player\s*potential/i.test(here.R.text)) { await toManage(); await tap(...PZ.potBtn, 'Potential'); }
+    const want = RAR[String(who.rarity || '').toUpperCase()] || RAR[who.rarity];
+    if (!/player\s*potential/i.test(here.R.text) || (want && rarSet !== want)) {
+      await toManage();
+      if (want && rarSet !== want) { try { if (!(await setRarity(want))) log('rarity filter not set, all players'); } catch (e) { if (e instanceof Stop) throw e; log('rarity filter: ' + e.message); } }
+      await tap(...PZ.potBtn, 'Potential');
+      // a tap while the list is still rebuilding gets lost: once more, but only if "Manage Players" is surely still there
+      if (!(await waitFor(['Player Potential'], PZ.title, 5000, 0.75)) && /manage\s*players/i.test((await title()).R.text)) await tap(...PZ.potBtn, 'Potential again');
+    }
     if (!(await waitFor(['Player Potential'], PZ.title, 10000, 0.75))) throw new Unsure(T('„Player Potential“ ging nicht auf.', '"Player Potential" did not open.'));
-    let first = null;
-    for (let i = 0; i < 260; i++) {
+    const bn = clean(baseName(who.name)), need = Math.min(6, bn.length - 1), t0 = Date.now();
+    let firstSig = null, img = await shot();
+    for (let i = 0; i < 1500; i++) {
       checkStop();
-      const now = await nameNow(), bn = clean(baseName(who.name));
-      // quick look first (two readings); only a likely hit gets the careful check of base name + variant
-      if (common(now, bn) >= Math.min(6, bn.length - 1) && await leftNameIs(who)) { log(`player ${who.name} after ${i} steps`); return; }
-      const key = clean(now);
-      if (first == null) first = key; else if (i > 3 && like(key, first) >= 0.9) break;   // once round the whole list
+      // one reading per step; only a likely hit gets the careful check of base name + variant
+      let now = await nameNow(img);
+      if (clean(now).length < 6) { await sleep(300); img = await shot(); now = await nameNow(img); }   // still fading in
+      const s = sig(img, PZ.leftName);
+      if (common(now, bn) >= need && await leftNameIs(who)) { log(`player ${who.name} after ${i} steps, ${Math.round((Date.now() - t0) / 1000)} s`); return; }
+      if (firstSig == null) firstSig = s; else if (i > 3 && sigDiff(s, firstSig) < 3) break;   // once round the whole list
       if (i % 10 === 0) status(T(`Suche ${who.short} … (${i})`, `Looking for ${who.short} … (${i})`));
       await tap(...ARROW.next, 'next player');
-      // wait until the name changed (slow pages)
-      for (let w = 0; w < 6 && like(clean(await nameNow()), key) >= 0.95; w++) await sleep(500);
+      // wait until the name strip changed (no text recognition, ~0.2 s per look), then a short pause for the fade
+      const tw = Date.now(); let chg = false;
+      while (Date.now() - tw < 4000) { await sleep(200); img = await shot(); if (sigDiff(sig(img, PZ.leftName), s) >= 6) { chg = true; break; } }
+      if (!chg) log('page did not change, tap again');
     }
     throw new Unsure(T(`Spieler ${who.name} nicht gefunden.`, `Player ${who.name} not found.`));
   }
@@ -367,8 +434,8 @@
   const SETS = ['Status EnH.', 'Morale Surge', 'Power Vibe', 'Power Rise', 'Rapid Quick Attack', 'Sharp Sense', 'Precise Set', 'Precise Block', 'Block Movement',
     'Assist Receive', 'Forceful Guard', 'Supreme Receive', 'Precise Serve', 'Setter Dump', 'Strong Serve', 'Swift Save', 'Sturdy Save'];
   const STAT_RE = new RegExp('(' + Object.values(GSTAT).sort((x, y) => y.length - x.length).join('|') + ')\\W{0,4}\\+\\s?([\\d.,]+)\\s*(%?)', 'i');
-  async function readPiece(img, box) {
-    const wide = await read(img, box || PZ.popup, {psm: '11'});
+  async function readPiece(img, box, opt) {
+    const wide = await read(img, box || PZ.popup, opt || {psm: '11'});
     const txt = wide.words.map(w => w.text).join(' ');
     const out = {found: false, text: txt, stats: [], subs: [], main: null, set: null, lines: [txt]};
     const iM = txt.search(/main\s*stats/i);
@@ -398,6 +465,18 @@
     r.ok = r.set && r.main && r.lv && r.subs >= Math.min(want.subs.length, 3);
     r.sure = r.ok && r.subs === want.subs.length;
     return r;
+  }
+  // Not surely the planned piece after one reading? Look again with other settings before giving up: the app's pictures are JPEG, and
+  // there one reading lost a "+" and read "%" as "Be" (live test 17.12.). Every reading must pass pieceScore on its own, nothing is mixed.
+  async function pieceCheck(P, want, box) {
+    let sc = pieceScore(P, want);
+    for (const opt of [{psm: '4', scale: 2}, {psm: '4', scale: 3}, {psm: '11', scale: 2.5}]) {
+      if (sc.sure || !((sc.set || sc.main) && P.found)) break;   // sure, or plainly another piece
+      const Q = await readPiece(await shot(), box, opt); if (!Q.found) continue;
+      const s2 = pieceScore(Q, want);
+      if (s2.sure || (s2.ok && !sc.ok) || (s2.ok === sc.ok && s2.subs > sc.subs)) { sc = s2; P = Q; }
+    }
+    return {sc, P};
   }
   // taps a place and waits for what opens (slow devices need seconds): the piece window, or the inventory (empty slot)
   async function openWheel(k) {
@@ -574,8 +653,8 @@
       await toPotential(st.who);
       const at = await wheelOf(st.slot);
       if (at.empty) { await tap(...PZ.back, 'back'); return; }   // already empty
-      const sc = pieceScore(at.win.P, st.piece);
-      log('off check ' + JSON.stringify(sc) + ' ' + at.win.P.text.replace(/\n/g, ' / '));
+      const {sc, P} = await pieceCheck(at.win.P, st.piece);
+      log('off check ' + JSON.stringify(sc) + ' ' + P.text.replace(/\n/g, ' / '));
       if (!sc.ok) { await closePopup(); throw new Unsure(T(`Bei ${st.who.short} steckt in Slot ${st.slot} nicht das erwartete Teil.`, `${st.who.short} does not wear the expected piece in slot ${st.slot}.`)); }
       if (!(await tapButton(at.win.img, 'Unequip'))) { await closePopup(); throw new Unsure(T('„Unequip“ nicht gefunden.', '"Unequip" not found.')); }
       await human(0.8, 1.4);
@@ -586,7 +665,7 @@
       await toPotential(st.who);
       let at = await wheelOf(st.slot);
       if (!at.empty) {
-        const sc = pieceScore(at.win.P, st.piece);
+        const {sc} = await pieceCheck(at.win.P, st.piece);
         if (sc.sure) { await closePopup(); return; }   // already worn
         if (!(await tapButton(at.win.img, 'Unequip'))) { await closePopup(); throw new Unsure(T('„Unequip“ nicht gefunden.', '"Unequip" not found.')); }
         await human(0.8, 1.4);
@@ -608,7 +687,7 @@
           do { img = await shot(); P = await readPiece(img, PZ.invPopup); if (!P.found) await sleep(300); } while (!P.found && (Date.now() < until || ++look < 2));
           if (!P.found) continue;   // no tile there
           const key = pieceKey(P); if (seen.has(key)) { await closeInv(); continue; } seen.add(key); fresh++;
-          const sc = pieceScore(P, st.piece);
+          const re = await pieceCheck(P, st.piece, PZ.invPopup), sc = re.sc; P = Object.assign(re.P, {equipped: P.equipped || re.P.equipped});
           log('tile ' + JSON.stringify(sc) + ' ' + P.text.replace(/\n/g, ' / '));
           if (sc.sure && !P.equipped && (await tapButton(img, 'Equip', PZ.invPopup))) {
             await human(0.8, 1.4);
@@ -617,7 +696,7 @@
             if (!(await waitFor(['Player Potential'], PZ.title, 8000, 0.75))) throw new Unsure(T('Zurück zu „Player Potential“ ging nicht.', 'Could not go back to "Player Potential".'));
             const chk = await wheelOf(st.slot);
             if (chk.empty) throw new Unsure(T('Anlegen hat nicht geklappt.', 'Equipping did not work.'));
-            const ok = pieceScore(chk.win.P, st.piece); await closePopup();
+            const ok = (await pieceCheck(chk.win.P, st.piece)).sc; await closePopup();
             if (!ok.ok) throw new Unsure(T('Nach dem Anlegen steckt ein anderes Teil im Slot.', 'After equipping another piece is in the slot.'));
             return;
           }
@@ -677,10 +756,15 @@
 
   // ------------------------------------------------------------ the run
   async function main() {
+    // The app hands out the plan only after onPageFinished, and this script runs before that: ask again until it is there.
+    // Without this the real app got "no plan", its finish() was dropped too and the run hung at "startet …" (live test 17.12.).
     let plan = null;
-    try { plan = JSON.parse(B.plan() || 'null'); } catch (e) { /* none */ }
+    for (let i = 0; i < 80 && !plan; i++) {
+      try { plan = JSON.parse(B.plan() || 'null'); } catch (e) { /* none */ }
+      if (!plan) await sleep(250);
+    }
     if (plan && plan.job === 'ukai') return ukaiRun(plan);
-    if (plan && plan.job === 'selftest') { window.__pb = {readTitle, redButton, read, readPiece, pieceScore, PZ, UK, shot, activeTab, tileRows, filterOn, findIn, leftNameIs, sameName}; return; }
+    if (plan && plan.job === 'selftest') { window.__pb = {readTitle, redButton, read, readPiece, pieceScore, pieceCheck, PZ, UK, shot, activeTab, tileRows, filterOn, findIn, leftNameIs, sameName, sig, sigDiff, nameNow, ownedCount, RF}; return; }
     const rep = {v: 1, start: Date.now(), total: plan && plan.steps ? plan.steps.length : 0, done: 0, ok: false, steps: []};
     const end = line => { rep.end = Date.now(); rep.line = line; try { B.finish(JSON.stringify(rep), line); } catch (e) { /* gone */ } };
     if (!plan || !plan.steps || !plan.steps.length) return end(T('Kein Plan.', 'No plan.'));
@@ -698,6 +782,7 @@
         await doStep(st);
         rep.done = i + 1; rep.steps.push({i, ok: true, txt: stepTxt(st)});
       }
+      if (rarSet) { try { await toManage(); await clearRarity(); } catch (e) { log('rarity reset: ' + e.message); } }
       rep.ok = true;
       end(T(`Fertig: alle ${rep.total} Schritte umgebaut.`, `Done: all ${rep.total} steps rebuilt.`));
     } catch (e) {
