@@ -53,8 +53,13 @@ body.m-top #bar { position:fixed; top:var(--head); left:0; right:0; height:var(-
 #bar .tab.cur, #bar .dd.cur > .tab { color:var(--on); border-bottom-color:var(--accent); }
 #bar .tab.pin { font-weight:600; color:var(--dim); }
 #bar .tab.tb .tbs, #bar .tab .as { display:none; }
-/* Reiter ohne Emoji-Symbol (17.12.2026: neun bis zehn Reiter, die Namen sagen genug; das Symbol bleibt im Aufklapp-Menü, in der Seitenleiste und am Handy) */
-#bar .tab .ti { display:none; font-style:normal; }
+/* Emoji vor jedem Reiter (Emder 17.12.2026: „das war schön“, kam nach dem Umbau zurück). Wird die Leiste zu eng, fallen erst die
+   langen Namen, dann die Abstände und erst ganz zuletzt die Emojis weg (Stufen unten, gemessen mit Pro + Deutsch, zehn Reiter). */
+#bar .tab .ti { font-style:normal; }
+#bar.f1 .tab .al { display:none; } #bar.f1 .tab .as { display:inline; } #bar.f1 .tab.tb .tbl { display:none; } #bar.f1 .tab.tb .tbs { display:inline; }
+#bar.f2 .chev, #bar.f2 .bopt > span[aria-hidden] { display:none; } #bar.f2 .tab { gap:4px; }
+@media (min-width:1200px) { #bar.f2 .tab { padding-left:8px; padding-right:8px; } }   /* darunter gelten die engeren Abstände der Stufen oben */
+#bar.f3 .tab .ti { display:none; }
 /* kurze Namen, sobald die Leiste eng wird. Breiten gemessen mit der breitesten Fassung: Ansicht „Pro (alles)“ auf Deutsch, zehn Reiter */
 @media (max-width:1439px) { #bar .tab .al { display:none; } #bar .tab .as { display:inline; } }
 @media (max-width:1299px) { #bar .tab.tb .tbl { display:none; } #bar .tab.tb .tbs { display:inline; } #bar .tab { padding:0 9px; } }
