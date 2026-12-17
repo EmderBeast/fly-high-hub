@@ -53,7 +53,7 @@
       const com = { post: post.id, sug: sug ? sug.id : 0, title: post.title, from: post.name, by: sug ? sug.name : '', own: !!post.mine, kind: post.kind, full: !!snap, t: Date.now(), prev: (comOf(A) && comOf(A).prev) || acc.cur };
       A.save();
       let a = acc.list.find(x => x.id === id);
-      if (a && acc.cur === id) { S.profiles.mine = pr; a.com = com; A.loadProfile(); S.result = null; S.resultKey = null; A.save(); A.saveAccounts(); A.renderAll(); }
+      if (a && acc.cur === id) { S.profiles.mine = pr; S.prof = 'mine'; a.com = com; A.loadProfile(); S.result = null; S.resultKey = null; A.save(); A.saveAccounts(); A.renderAll(); }
       else {
         if (!a) { a = { id, name: ((sug ? '💡 ' + sug.name : '🤝 ' + post.name)).slice(0, 24), com }; acc.list.push(a); } else a.com = com;
         acc.data[id] = pr;
