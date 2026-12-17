@@ -78,3 +78,16 @@ Der Client (`hfh_client_seen.py`, `hfh_client_server.py`) schickt an `POST /api/
 - Seite: `/client/meta/` (Reiter je Server). Match Guess anderer Server: `tools/matchguess/hubcaps.py` holt `?mg=1` alle 30 Minuten
   (Workflow „Match Guess auto“), `auto.py` rechnet je Server nach `data/auto-days-<srv>.json`, `mkmg.py` trägt NA ins Wiki ein.
 - Test: `node tools/client/seen-test.mjs`.
+
+**Erinnerungen bei geschlossenem Client (17.12.2026):** `functions/api/client/remind.js` = `/api/client/remind` (Token) und
+`functions/api/bot/remind.js` = `/api/bot/remind` (nur der Bot).
+- Der Client (Seite „Reminders“, Schalter „Discord message when the client is closed“, ab Werk aus) rechnet aus dem zuletzt
+  gesehenen Spielstand aus, wann welche Erinnerung fällig wird, und legt den Plan mit `PUT` ab (`list:[{k, at, title, text}]`,
+  `at` in Unix-Sekunden, höchstens 40 Einträge je Spielkonto, 6 Spielkonten, 8 Tage voraus). Gespeichert werden nur fertige Texte.
+- Der Bot holt mit `POST {op:"claim"}` Fälliges ab und schreibt eine Direktnachricht. Ein Eintrag kommt nie zweimal; älter als
+  3 Stunden wird verworfen; gleichzeitig Fälliges einer Person gehört in eine Nachricht (höchstens 10 Zeilen); höchstens
+  12 Nachrichten je Person in 24 Stunden; `@` und `://` werden entschärft.
+  `{op:"fail", discord}` = Direktnachricht ging nicht (6 Stunden Pause, der Client zeigt es an), `{op:"ok", discord}` hebt das auf.
+- `GET` zeigt dem Client `{on, planned, next, sent:[k…], dm_fail}`; verschickte Schlüssel zeigt der Client nicht noch einmal.
+  `DELETE` (Schalter aus) löscht Plan und Einstellungen sofort. Tabellen `client_remind`, `client_remind_user`.
+- Test: `node tools/client/remind-test.mjs`.

@@ -41,9 +41,7 @@ window.addEventListener('storage',function(e){if(e.key===K)apply(e.newValue==='1
 <title>Peak Challenge Simulator</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@600;700;800;900&family=Lato:wght@400;700&display=swap">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>/* Look: dark team-builder style. Dark page with light streaks, wooden court with hexagonal slots, purple filter chips,
    gray and navy buttons. Everything is drawn here, no external images. The side panel uses a light token set. */
 :root {
@@ -5086,13 +5084,23 @@ class Sim {
     const n = Math.max(0, this.stacks(p, Array.isArray(stat) && stat.length > 1 ? key + ':' + stat[0] : key) - before) || (o && o.max ? 0 : 1);
     if (n > 0) { p.debuffsGot = (p.debuffsGot || 0) + n; p.debuffRally = this.rally; this.emit('debuffGained', {p, key, n}); }
   }
+  // n of the event: the stacks taken, summed over the entries. A debuff on several stats is kept as one entry per stat
+  // (Kita's [Tranquil]: kiTr:Awareness and kiTr:Reflex), so one of its stacks counts once per stat there. m (4.63.307): the same
+  // with every debuff counted once, as the game counts it (one buff id, e.g. 53041121 with ModifyTarget [9, 12]).
+  debuffBase(b) { const i = b.key.lastIndexOf(':'); return i > 0 && b.key.slice(i + 1) === b.stat ? b.key.slice(0, i) : b.key; }
   removeDebuff(p, key, n) {
     const bs = p.buffs.filter(b => b.debuff && (!key || b.key === key || b.key.startsWith(key + ':')));
-    let lost = 0;
-    for (const b of bs) { const take = n == null ? (b.stacks || 1) : Math.min(n, b.stacks || 1); b.stacks = (b.stacks || 1) - take; lost += take; }
+    let lost = 0; const per = {};
+    for (const b of bs) { const take = n == null ? (b.stacks || 1) : Math.min(n, b.stacks || 1); b.stacks = (b.stacks || 1) - take; lost += take; const base = this.debuffBase(b); per[base] = Math.max(per[base] || 0, take); }
     p.buffs = p.buffs.filter(b => !(b.debuff && b.stacks <= 0));
-    if (lost > 0) this.emit('debuffLost', {p, key, n: lost});
+    if (lost > 0) this.emit('debuffLost', {p, key, n: lost, m: Object.values(per).reduce((a, b) => a + b, 0)});
     return lost;
+  }
+  // n stacks of ONE of the player's debuffs, picked at random (game: RemoveRandomTypeBuff; RemoveAllTypeBuff = removeDebuff with
+  // no key). Without a debuff nothing happens and no random number is drawn.
+  removeRandomDebuff(p, n) {
+    const bases = [...new Set(p.buffs.filter(b => b.debuff && (b.stacks || 1) > 0).map(b => this.debuffBase(b)))];
+    return bases.length ? this.removeDebuff(p, bases.length > 1 ? this.pick(bases) : bases[0], n) : 0;
   }
   hasDebuff(p) { return p.buffs.some(b => b.debuff && (b.stacks || 1) > 0); }
   stacks(p, key) { const b = p.buffs.find(x => x.key === key); return b ? (b.stacks || 1) : 0; }
@@ -9980,7 +9988,9 @@ K[5604] = k => {
   // S3 NO REGRETS: every debuff stack he loses gives him a [Self-Discipline] stack (Receive +2 % each, up to 50, for the match);
   // over 10 stacks [ADVANTAGEOUS SPIKE] counts as an Ultimate with 4 net crossings more cooldown, and his spikes get +300 % of
   // Power ATK; over 20 stacks Power ATK +2400/4200/6000 for the match
-  k.on('debuffLost', e => { if (e.p === p && k.has('S3')) k.self(SD, 'Receive', P('S3', 3), {max: P('S3', 4), add: e.n * P('S3', 2) / P('S3', 1)}); });
+  // 4.63.307 (rule sakSdOnce): e.m = the stacks with a debuff on two stats ([Tranquil]) counted once; skill 56043111 (ILoseDeBuff,
+  // no cooldown) adds one stack of buff 56043111 (limit 50)
+  k.on('debuffLost', e => { if (e.p === p && k.has('S3')) k.self(SD, 'Receive', P('S3', 3), {max: P('S3', 4), add: (sim.cc.sakSdOnce !== false && e.m != null ? e.m : e.n) * P('S3', 2) / P('S3', 1)}); });
   const as = k.sk('S2');
   if (as) {
     as.ultIf = () => k.has('S3') && sd() > P('S3', 6);
@@ -10023,9 +10033,16 @@ K[5605] = k => {
     if (a.actor === p && a.type === 'set' && setCrit) { setCrit = false; a.forceCrit = true; }
     if (isSpike(a) && own(sim, a) && spikeCrit && sim.hasDebuff(a.actor)) a.forceCrit = true;
   });
+  // 4.63.307 (rule koRandomType): S2 and S3 take the stack from ONE debuff of the player, picked at random, not from each of his
+  // debuffs. Text: "randomly have 1 Debuff stack(s) removed" / "1 Debuff stack(s) are randomly removed from that player". JP
+  // table 167475: skills 56052131 (S2) and 56053141 (S3) use RemoveRandomTypeBuff (1 = debuff, 1 stack, target 100 = our players
+  // on the court / 1 = the player); Kita FF S4 53044131 has RemoveAllTypeBuff 1, 1 = a stack of every debuff, his own S4
+  // 56054121 RemoveAllTypeBuff with all stacks. A CC video with Sakusa WB and Komori WB (all R1): Sakusa's [Self-Discipline]
+  // over 10 after about 140 s and 27 at the end; with a stack of every debuff the simulator had over 10 after 66 s.
+  const rmRandom = (q, n) => sim.cc.koRandomType !== false ? sim.removeRandomDebuff(q, n) : sim.removeDebuff(q, null, n);
   // S2 ALL-AROUND DEFENSIVE GUARDIAN: after the receive every player on our court loses 1 debuff stack and gets 1 [Germaphobe]
   const dg = k.sk('S2');
-  if (dg) dg.after = () => { for (const q of sim.court()) { sim.removeDebuff(q, null, P('S2', 2)); germ(sim, q, P('S2', 3), P('S2', 4), P('S2', 5)); } };
+  if (dg) dg.after = () => { for (const q of sim.court()) { rmRandom(q, P('S2', 2)); germ(sim, q, P('S2', 3), P('S2', 4), P('S2', 5)); } };
   // S3 TEAM SUPPORT: Set +2000/3500/5000; a teammate with a debuff who touches the ball: Strength and Spirit +12/21/30 %, up to
   // 60 %, for 1 round, then 1 of his debuff stacks goes; after [GAME-CHANGING SET]: Set -7000 (1 stack, 2 rounds) and his set power
   // +50 % of Set, up to 150 %, for the match
@@ -10033,7 +10050,7 @@ K[5605] = k => {
   k.on('action', a => {
     if (!p.onCourt || !own(sim, a) || !TOUCH[a.type] || !sim.hasDebuff(a.actor)) return;
     k.buff(a.actor, 'koS3', ['Strength', 'Spirit'], P('S3', 2), {max: P('S3', 3) / P('S3', 2), dur: {turn: P('S3', 4)}});
-    sim.removeDebuff(a.actor, null, P('S3', 5));
+    rmRandom(a.actor, P('S3', 5));
   });
   // S4 GAME-CHANGING SET: with a debuff on him all his debuffs go, its cooldown is reset and the set gets +80 % of Set
   const gc = k.sk('S4');
@@ -14286,7 +14303,9 @@ const pct = x => Math.round(x * 100) + ' %';
 const nf = new Intl.NumberFormat('de-DE');
 const fmt = v => nf.format(Math.round(v));
 const fmtM = v => v >= 1e6 ? (v / 1e6).toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' Mio.' : v >= 1e3 ? Math.round(v / 1e3) + ' Tsd.' : String(Math.round(v));
-const store = {get(k, d) { try { const v = localStorage.getItem('peak.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('peak.' + k, JSON.stringify(v)); } catch (e) { /* no storage */ } }};
+// Community (peak/comtake.js, 17.12.2026): solange ein fremder Beitrag oder Vorschlag offen ist (Merker "peakh:on"), liegt alles unter "peakh." – das eigene Team und Inventar unter "peak." bleiben unberührt
+const PEAK_PFX = (() => { try { return localStorage.getItem('peakh:on') ? 'peakh.' : 'peak.'; } catch (e) { return 'peak.'; } })(); window.PEAK_PFX = PEAK_PFX;
+const store = {get(k, d) { try { const v = localStorage.getItem(PEAK_PFX + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(PEAK_PFX + k, JSON.stringify(v)); } catch (e) { /* no storage */ } }};
 
 // ------------------------------------------------------------- pieces of the CC-Simulator's look (ui.js)
 const ROLE_COL = {S: '#3f9f48', WS: '#25a9c6', MB: '#d03a38', OP: '#a64cac', Li: '#e59a2f'};
@@ -15782,7 +15801,7 @@ init();
 </script>
 <link rel="stylesheet" href="peak-why.css"><script src="peak-why.js"></script><script src="peak-fit-data.js"></script><script src="peak-fit.js"></script><link rel="stylesheet" href="peak-up-v3.css">
 <link rel="stylesheet" href="peak-mobile.css"><script src="peak-up-v3.js"></script>
-<script src="peak-bnav.js"></script><script src="memcond-data.js"></script><script src="memwhy.js"></script><script src="teamwhy.js"></script>
+<script src="peak-bnav.js"></script><script src="memcond-data.js"></script><script src="memwhy.js"></script><script src="teamwhy.js"></script><script src="../com/lib.js?v=1"></script><script src="comtake.js?v=1"></script>
 <script>/* 28.11.2026: texts of the team rating like the game (bonds, cheers) */
 if (window.HFH && HFH.peakAdd) HFH.peakAdd({
   'Einsatz-Bonds': 'Deployment bonds', 'Cheers': 'Cheers',

@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap");
+@import url("/fonts/fonts.css");
 /* Fly High Hub – gemeinsames Aussehen (13.12.2026).
    Die Hülle (index.html) und jede App im Rahmen (Wiki, CC, Peak, Scanner) laden diese Datei.
    Die Hülle setzt am <html> der Seiten: data-hub-app (wiki|cc|peak|scan|shell), data-hub-theme (hall|plain|light),

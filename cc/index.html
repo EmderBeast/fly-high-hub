@@ -45,9 +45,7 @@ try{new MutationObserver(function(){var b=document.getElementById('x3nav');if(b)
 <link rel="canonical" href="https://fly-high-hub.pages.dev/cc/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@600;700;800;900&family=Lato:wght@400;700&display=swap">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>/* Look: dark team-builder style. Dark page with light streaks, wooden court with hexagonal slots, purple filter chips,
    gray and navy buttons. Everything is drawn here, no external images. The side panel uses a light token set. */
 :root {
@@ -4489,7 +4487,11 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   that fills the bar no longer uses one of them up (up to 4.63.273 an awakening from a touch boosted only 7, from a point 8).
 // CALIB 37 (15.12.2026, version 4.63.305): Korai S3 Strength/Spirit alternates only when he starts on Platz 1 (rule korS3Pos1,
 //   303 Global captures), not without R4 as in 4.63.302.
-HFH.CALIB = 37;
+// CALIB 38 (17.12.2026, version 4.63.307): Komori WB S2/S3 take 1 stack of one random debuff, not of each (rule koRandomType),
+//   and Sakusa WB's [Self-Discipline] counts a debuff on two stats once (rule sakSdOnce). Skill text, JP tables 167475 and a
+//   CC video with both (20.0 Mio., all R1): over 10 stacks after about 140 s, over 20 after about 260 s, 27 at the end; the
+//   simulator before: 66 s, 132 s, 32.5.
+HFH.CALIB = 38;
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   finishLastRally: true, blockTimeOnce: true, pSpikePoint: 1, firstSpikeReceived: 'prob', memBench: false,
@@ -4597,6 +4599,8 @@ HFH.defaultCC = () => ({
   suR4eLoss: true,            // 4.63.195 PROVISIONAL: Sugawara AS R4 extra DEF Technique for a short rally only on a lost point (server: none on 41 blocks, but all reference matches were won 11:0 to 13:0)
   korS3R4: true,              // 4.63.302: with Korai's R4 his S3 Strength/Spirit is renewed at every rally end while Awareness/Reflex are over the limit (Global CC captures 08./09.12.2026, 22 of 22 rallies); false: every other rally as without R4
   korS3Pos1: true,            // 4.63.305: Korai's S3 Strength/Spirit every other rally only when he starts on Platz 1 (first entry of the lineup, first server), every rally on any other place, with or without R4 (303 Global CC captures 06.-09.12.2026: 372 of 386 vs 946 of 948); false: korS3R4 decides
+  koRandomType: true,         // 4.63.307: Komori WB S2 and S3 take 1 stack of ONE random debuff of the player (text "1 Debuff stack(s) are randomly removed"; JP table: skills 56052131/56053141 RemoveRandomTypeBuff 1, 1 stack, while Kita FF S4 53044131 has RemoveAllTypeBuff = a stack of every debuff); false: 1 stack of every debuff (up to 4.63.306)
+  sakSdOnce: true,            // 4.63.307: Sakusa WB S3 [Self-Discipline] +1 for each debuff stack he loses, a debuff on two stats ([Tranquil]: Awareness and Reflex, one buff 53041121 in the game) counted once; false: once per stat (up to 4.63.306)
   korS3R1: true,              // 4.63.302: Korai's S3 Strength/Spirit already in rally 1, from his first touch with Awareness/Reflex over the limit (10 of 10 Global CC captures, 06.-09.12.2026); false: from rally 2
   korS3Round: true,           // 4.63.187: Korai WS S3 Strength/Spirit is checked at the end of a rally and holds for the next one; an active one runs out instead (every other rally, CC capture 17.11.2026)
   kiS4Before: true,           // 4.63.217: Kita FF S4 removes debuffs and gives its buffs before his own receive (JP captures 19.11.2026, 4 of 4); false: after it, up to 4.63.216
@@ -4854,6 +4858,8 @@ HFH.migrateCC = cc => {
   if (v < 36) for (const k of ['korS3R4', 'korS3R1']) if (cc[k] == null) cc[k] = true;
   // 4.63.305 (CALIB 37): Korai S3 by his place in the lineup (rule korS3Pos1)
   if (v < 37 && cc.korS3Pos1 == null) cc.korS3Pos1 = true;
+  // 4.63.307 (CALIB 38): Komori WB S2/S3 one random debuff, Sakusa WB [Self-Discipline] once per debuff (rules koRandomType, sakSdOnce)
+  if (v < 38) for (const k of ['koRandomType', 'sakSdOnce']) if (cc[k] == null) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -5254,13 +5260,23 @@ class Sim {
     const n = Math.max(0, this.stacks(p, Array.isArray(stat) && stat.length > 1 ? key + ':' + stat[0] : key) - before) || (o && o.max ? 0 : 1);
     if (n > 0) { p.debuffsGot = (p.debuffsGot || 0) + n; p.debuffRally = this.rally; this.emit('debuffGained', {p, key, n}); }
   }
+  // n of the event: the stacks taken, summed over the entries. A debuff on several stats is kept as one entry per stat
+  // (Kita's [Tranquil]: kiTr:Awareness and kiTr:Reflex), so one of its stacks counts once per stat there. m (4.63.307): the same
+  // with every debuff counted once, as the game counts it (one buff id, e.g. 53041121 with ModifyTarget [9, 12]).
+  debuffBase(b) { const i = b.key.lastIndexOf(':'); return i > 0 && b.key.slice(i + 1) === b.stat ? b.key.slice(0, i) : b.key; }
   removeDebuff(p, key, n) {
     const bs = p.buffs.filter(b => b.debuff && (!key || b.key === key || b.key.startsWith(key + ':')));
-    let lost = 0;
-    for (const b of bs) { const take = n == null ? (b.stacks || 1) : Math.min(n, b.stacks || 1); b.stacks = (b.stacks || 1) - take; lost += take; }
+    let lost = 0; const per = {};
+    for (const b of bs) { const take = n == null ? (b.stacks || 1) : Math.min(n, b.stacks || 1); b.stacks = (b.stacks || 1) - take; lost += take; const base = this.debuffBase(b); per[base] = Math.max(per[base] || 0, take); }
     p.buffs = p.buffs.filter(b => !(b.debuff && b.stacks <= 0));
-    if (lost > 0) this.emit('debuffLost', {p, key, n: lost});
+    if (lost > 0) this.emit('debuffLost', {p, key, n: lost, m: Object.values(per).reduce((a, b) => a + b, 0)});
     return lost;
+  }
+  // n stacks of ONE of the player's debuffs, picked at random (game: RemoveRandomTypeBuff; RemoveAllTypeBuff = removeDebuff with
+  // no key). Without a debuff nothing happens and no random number is drawn.
+  removeRandomDebuff(p, n) {
+    const bases = [...new Set(p.buffs.filter(b => b.debuff && (b.stacks || 1) > 0).map(b => this.debuffBase(b)))];
+    return bases.length ? this.removeDebuff(p, bases.length > 1 ? this.pick(bases) : bases[0], n) : 0;
   }
   hasDebuff(p) { return p.buffs.some(b => b.debuff && (b.stacks || 1) > 0); }
   stacks(p, key) { const b = p.buffs.find(x => x.key === key); return b ? (b.stacks || 1) : 0; }
@@ -7485,7 +7501,7 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.306';
+HFH.VERSION = '4.63.307';
 // cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page "What's new"
 // or when the window "New since your last visit" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.
 HFH.changelog = lang => (HFH.CHANGELOG || []).map(e => ({v: e.v, date: e.date, items: e[lang] || e.en}));
@@ -8866,7 +8882,9 @@ K[5604] = k => {
   // S3 NO REGRETS: every debuff stack he loses gives him a [Self-Discipline] stack (Receive +2 % each, up to 50, for the match);
   // over 10 stacks [ADVANTAGEOUS SPIKE] counts as an Ultimate with 4 net crossings more cooldown, and his spikes get +300 % of
   // Power ATK; over 20 stacks Power ATK +2400/4200/6000 for the match
-  k.on('debuffLost', e => { if (e.p === p && k.has('S3')) k.self(SD, 'Receive', P('S3', 3), {max: P('S3', 4), add: e.n * P('S3', 2) / P('S3', 1)}); });
+  // 4.63.307 (rule sakSdOnce): e.m = the stacks with a debuff on two stats ([Tranquil]) counted once; skill 56043111 (ILoseDeBuff,
+  // no cooldown) adds one stack of buff 56043111 (limit 50)
+  k.on('debuffLost', e => { if (e.p === p && k.has('S3')) k.self(SD, 'Receive', P('S3', 3), {max: P('S3', 4), add: (sim.cc.sakSdOnce !== false && e.m != null ? e.m : e.n) * P('S3', 2) / P('S3', 1)}); });
   const as = k.sk('S2');
   if (as) {
     as.ultIf = () => k.has('S3') && sd() > P('S3', 6);
@@ -8909,9 +8927,16 @@ K[5605] = k => {
     if (a.actor === p && a.type === 'set' && setCrit) { setCrit = false; a.forceCrit = true; }
     if (isSpike(a) && own(sim, a) && spikeCrit && sim.hasDebuff(a.actor)) a.forceCrit = true;
   });
+  // 4.63.307 (rule koRandomType): S2 and S3 take the stack from ONE debuff of the player, picked at random, not from each of his
+  // debuffs. Text: "randomly have 1 Debuff stack(s) removed" / "1 Debuff stack(s) are randomly removed from that player". JP
+  // table 167475: skills 56052131 (S2) and 56053141 (S3) use RemoveRandomTypeBuff (1 = debuff, 1 stack, target 100 = our players
+  // on the court / 1 = the player); Kita FF S4 53044131 has RemoveAllTypeBuff 1, 1 = a stack of every debuff, his own S4
+  // 56054121 RemoveAllTypeBuff with all stacks. A CC video with Sakusa WB and Komori WB (all R1): Sakusa's [Self-Discipline]
+  // over 10 after about 140 s and 27 at the end; with a stack of every debuff the simulator had over 10 after 66 s.
+  const rmRandom = (q, n) => sim.cc.koRandomType !== false ? sim.removeRandomDebuff(q, n) : sim.removeDebuff(q, null, n);
   // S2 ALL-AROUND DEFENSIVE GUARDIAN: after the receive every player on our court loses 1 debuff stack and gets 1 [Germaphobe]
   const dg = k.sk('S2');
-  if (dg) dg.after = () => { for (const q of sim.court()) { sim.removeDebuff(q, null, P('S2', 2)); germ(sim, q, P('S2', 3), P('S2', 4), P('S2', 5)); } };
+  if (dg) dg.after = () => { for (const q of sim.court()) { rmRandom(q, P('S2', 2)); germ(sim, q, P('S2', 3), P('S2', 4), P('S2', 5)); } };
   // S3 TEAM SUPPORT: Set +2000/3500/5000; a teammate with a debuff who touches the ball: Strength and Spirit +12/21/30 %, up to
   // 60 %, for 1 round, then 1 of his debuff stacks goes; after [GAME-CHANGING SET]: Set -7000 (1 stack, 2 rounds) and his set power
   // +50 % of Set, up to 150 %, for the match
@@ -8919,7 +8944,7 @@ K[5605] = k => {
   k.on('action', a => {
     if (!p.onCourt || !own(sim, a) || !TOUCH[a.type] || !sim.hasDebuff(a.actor)) return;
     k.buff(a.actor, 'koS3', ['Strength', 'Spirit'], P('S3', 2), {max: P('S3', 3) / P('S3', 2), dur: {turn: P('S3', 4)}});
-    sim.removeDebuff(a.actor, null, P('S3', 5));
+    rmRandom(a.actor, P('S3', 5));
   });
   // S4 GAME-CHANGING SET: with a debuff on him all his debuffs go, its cooldown is reset and the set gets +80 % of Set
   const gc = k.sk('S4');
@@ -12313,7 +12338,7 @@ HFH.POT_GUIDE = {date: '03.12.2026', ver: '4.63.270', tieN: 100, groups: {"Power
 // cc-schlank (tools/cc-schlank.py): big parts that are not needed at the start live in their own files and load on demand:
 // POT_WHY with the Potential guide, CHANGELOG with "What's new", P3D (the 3D view of a match) with the 3D switch.
 // HFH.lazy(key) -> Promise; a failed download can be tried again.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.efb351d756.js', CHANGELOG: 'data/changelog.33a61e9035.js', P3D: 'data/play3d.91052956be.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.efb351d756.js', CHANGELOG: 'data/changelog.1b02e8e548.js', P3D: 'data/play3d.91052956be.js'}, jobs = {};
   return k => jobs[k] || (jobs[k] = HFH[k] ? Promise.resolve(HFH[k]) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = files[k];
     s.onload = () => ok(HFH[k]); s.onerror = () => { delete jobs[k]; s.remove(); no(new Error('load ' + k)); }; document.head.appendChild(s); })); })();
 
@@ -13730,6 +13755,10 @@ const D = {
   'Kita FF S4 (RALLY THE TROOPS): Mitgeschnittene JP-Challenges (19.11.2026), 4 von 4 Fällen: Beim Auslösen entfernt der Server sofort die Debuff-Stapel, gibt +15 % ATK/DEF Technique, und Kitas S3-[Defense]-Stapel steigen, 6 bis 13 Frames vor seiner S4-Annahme. Die Annahme zählt also schon mit. Aus: erst nach der Annahme (bis 4.63.216).': ['Kita FF S4 (RALLY THE TROOPS): recorded JP challenges (19.11.2026), 4 of 4 cases: when it triggers, the server removes the debuff stacks at once, gives +15 % ATK/DEF Technique, and Kita’s S3 [Defense] stacks rise, 6 to 13 frames before his S4 receive. So the receive already counts. Off: only after the receive (up to 4.63.216).', 'Kita FF S4 (RALLY THE TROOPS) : défis JP enregistrés (19.11.2026), 4 cas sur 4 : au déclenchement, le serveur retire aussitôt les piles de debuff, donne +15 % de Technique ATK/DEF, et les piles S3 [Defense] de Kita montent, 6 à 13 images avant sa réception S4. La réception compte donc déjà. Désactivé : seulement après la réception (jusqu’à 4.63.216).', 'Kita FF S4 (RALLY THE TROOPS): desafíos JP grabados (19.11.2026), 4 de 4 casos: al activarse, el servidor quita al instante las acumulaciones de debuff, da +15 % de Technique ATK/DEF, y suben las acumulaciones S3 [Defense] de Kita, de 6 a 13 fotogramas antes de su recepción S4. Así que la recepción ya cuenta. Desactivado: solo después de la recepción (hasta 4.63.216).'],
   'Kuroos S3-Spirit zählt schon für die Ballberührung, die sie auslöst': ['Kuroo’s S3 Spirit already counts for the ball contact that triggers it', 'Le Spirit S3 de Kuroo compte déjà pour la touche de balle qui le déclenche', 'El Spirit S3 de Kuroo ya cuenta para el toque que lo activa'],
   'Mitgeschnittenes CC-Match (17.11.2026): Kuroo hat bei allen 17 Blocks seine +100 % Spirit, auch beim ersten Block eines Ballwechsels.': ['Recorded CC match (17.11.2026): Kuroo has his +100 % Spirit on all 17 blocks, also on the first block of a rally.', 'Match CC enregistré (17.11.2026) : Kuroo a ses +100 % de Spirit sur les 17 contres, même sur le premier contre d’un échange.', 'Partido CC grabado (17.11.2026): Kuroo tiene su +100 % de Spirit en los 17 bloqueos, también en el primer bloqueo de una jugada.'],
+  'Komoris (Winter Break) S2 und S3 entfernen 1 Stapel von einem zufälligen Debuff': ['Komori’s (Winter Break) S2 and S3 remove 1 stack of one random debuff', 'Les S2 et S3 de Komori (Winter Break) retirent 1 cumul d’un malus au hasard', 'Los S2 y S3 de Komori (Winter Break) quitan 1 acumulación de un debuff al azar'],
+  'Skilltext („1 Debuff stack(s) are randomly removed“) und JP-Spieltabelle (Skills 56052131 und 56053141: RemoveRandomTypeBuff, 1 Stapel; Kitas S4 hat dagegen RemoveAllTypeBuff = 1 Stapel von jedem Debuff). Ein CC-Video mit Sakusa und Komori (alle R1): Sakusas [Self-Discipline] über 10 nach etwa 140 s, am Ende 27. Aus: 1 Stapel von jedem Debuff des Spielers (bis 4.63.306, über 10 schon nach 66 s).': ['Skill text (“1 Debuff stack(s) are randomly removed”) and the JP game table (skills 56052131 and 56053141: RemoveRandomTypeBuff, 1 stack; Kita’s S4 has RemoveAllTypeBuff = 1 stack of every debuff). A CC video with Sakusa and Komori (all R1): Sakusa’s [Self-Discipline] over 10 after about 140 s, 27 at the end. Off: 1 stack of every debuff of the player (up to 4.63.306, over 10 after only 66 s).', 'Texte de la compétence (« 1 Debuff stack(s) are randomly removed ») et table du jeu JP (compétences 56052131 et 56053141 : RemoveRandomTypeBuff, 1 cumul ; le S4 de Kita a RemoveAllTypeBuff = 1 cumul de chaque malus). Une vidéo CC avec Sakusa et Komori (tous R1) : [Self-Discipline] de Sakusa au-dessus de 10 après environ 140 s, 27 à la fin. Désactivé : 1 cumul de chaque malus du joueur (jusqu’à 4.63.306, au-dessus de 10 après seulement 66 s).', 'Texto de la habilidad (“1 Debuff stack(s) are randomly removed”) y tabla del juego JP (habilidades 56052131 y 56053141: RemoveRandomTypeBuff, 1 acumulación; el S4 de Kita tiene RemoveAllTypeBuff = 1 acumulación de cada debuff). Un vídeo de CC con Sakusa y Komori (todos R1): [Self-Discipline] de Sakusa por encima de 10 tras unos 140 s, 27 al final. Desactivado: 1 acumulación de cada debuff del jugador (hasta 4.63.306, por encima de 10 tras solo 66 s).'],
+  'Sakusas (Winter Break) [Self-Discipline] zählt einen Debuff auf zwei Werten einmal': ['Sakusa’s (Winter Break) [Self-Discipline] counts a debuff on two stats once', '[Self-Discipline] de Sakusa (Winter Break) compte une fois un malus sur deux stats', '[Self-Discipline] de Sakusa (Winter Break) cuenta una vez un debuff sobre dos atributos'],
+  'Kitas [Tranquil] (Awareness und Reflex) ist im Spiel ein einziger Debuff (Buff 53041121). Verliert Sakusa davon einen Stapel, gibt sein S3 (Skill 56043111, „wenn ich einen Debuff verliere“) einen Stapel [Self-Discipline]. Aus: zwei Stapel, einer je Wert (bis 4.63.306).': ['Kita’s [Tranquil] (Awareness and Reflex) is a single debuff in the game (buff 53041121). When Sakusa loses a stack of it, his S3 (skill 56043111, “when I lose a debuff”) gives one stack of [Self-Discipline]. Off: two stacks, one per stat (up to 4.63.306).', 'Le [Tranquil] de Kita (Awareness et Reflex) est un seul malus dans le jeu (buff 53041121). Quand Sakusa en perd un cumul, son S3 (compétence 56043111, « quand je perds un malus ») donne un cumul de [Self-Discipline]. Désactivé : deux cumuls, un par stat (jusqu’à 4.63.306).', 'El [Tranquil] de Kita (Awareness y Reflex) es un solo debuff en el juego (buff 53041121). Cuando Sakusa pierde una acumulación, su S3 (habilidad 56043111, “cuando pierdo un debuff”) da una acumulación de [Self-Discipline]. Desactivado: dos acumulaciones, una por atributo (hasta 4.63.306).'],
   'Korais S3-Strength/Spirit nur jeden zweiten Ballwechsel, wenn er auf Platz 1 startet': ['Korai’s S3 Strength/Spirit only every other rally when he starts on Platz 1', 'Strength/Spirit S3 de Korai un échange sur deux seulement s’il commence à la place 1', 'Strength/Spirit S3 de Korai solo una jugada de cada dos si empieza en el puesto 1'],
   '303 Garena-CC-Mitschnitte mit Korai (06.-09.12.2026): Startet Korai auf Platz 1 der Aufstellung (erster Aufschläger), nimmt das Spiel den erneuerten Buff an jedem zweiten Ballwechsel-Ende gleich wieder weg (372 von 386 Fällen). Auf jedem anderen Platz bleibt er (946 von 948), mit und ohne R4. Aus: R4 entscheidet (Regel aus 4.63.302).': ['303 Garena CC captures with Korai (06-09.12.2026): when Korai starts on place 1 of the lineup (first server), the game takes the renewed buff away again at every second rally end (372 of 386 cases). On any other place it stays (946 of 948), with or without R4. Off: R4 decides (rule of 4.63.302).', '303 captures CC Garena avec Korai (06-09.12.2026) : quand Korai commence à la place 1 de la formation (premier serveur), le jeu retire le buff renouvelé à chaque deuxième fin d’échange (372 cas sur 386). À toute autre place il reste (946 sur 948), avec ou sans R4. Désactivé : le R4 décide (règle de 4.63.302).', '303 capturas CC de Garena con Korai (06-09.12.2026): cuando Korai empieza en el puesto 1 de la alineación (primer sacador), el juego quita de nuevo el buff renovado en cada segundo final de jugada (372 de 386 casos). En cualquier otro puesto se queda (946 de 948), con o sin R4. Desactivado: decide el R4 (regla de 4.63.302).'],
   'Mit Korais R4: S3-Strength/Spirit jeden Ballwechsel': ['With Korai’s R4: S3 Strength/Spirit every rally', 'Avec le R4 de Korai : Strength/Spirit S3 à chaque échange', 'Con el R4 de Korai: Strength/Spirit S3 en cada jugada'],
@@ -19396,6 +19425,8 @@ const RULES = [
     ['kiS4Before', 'Kitas S4 wirkt schon vor seiner eigenen Annahme', 'b', 'Kita FF S4 (RALLY THE TROOPS): Mitgeschnittene JP-Challenges (19.11.2026), 4 von 4 Fällen: Beim Auslösen entfernt der Server sofort die Debuff-Stapel, gibt +15 % ATK/DEF Technique, und Kitas S3-[Defense]-Stapel steigen, 6 bis 13 Frames vor seiner S4-Annahme. Die Annahme zählt also schon mit. Aus: erst nach der Annahme (bis 4.63.216).'],
     ['kuS3Pre', 'Kuroos S3-Spirit zählt schon für die Ballberührung, die sie auslöst', 'b', 'Mitgeschnittenes CC-Match (17.11.2026): Kuroo hat bei allen 17 Blocks seine +100 % Spirit, auch beim ersten Block eines Ballwechsels.'],
     ['korRecvMinCd', 'Korais Versatile: Receive kommt frühestens nach so vielen Netzüberquerungen wieder (0 = wie die Tabelle)', 'n', 'Garena-Mitschnitte (6 CC-Matches, 82 Annahmen): Die erste Annahme eines Ballwechsels war 58 von 60 Mal Versatile, eine zweite im selben Ballwechsel nie (22 von 22). Mit Hirugamis S1 (−4) wäre die Abklingzeit laut Tabelle 2.'],
+    ['koRandomType', 'Komoris (Winter Break) S2 und S3 entfernen 1 Stapel von einem zufälligen Debuff', 'b', 'Skilltext („1 Debuff stack(s) are randomly removed“) und JP-Spieltabelle (Skills 56052131 und 56053141: RemoveRandomTypeBuff, 1 Stapel; Kitas S4 hat dagegen RemoveAllTypeBuff = 1 Stapel von jedem Debuff). Ein CC-Video mit Sakusa und Komori (alle R1): Sakusas [Self-Discipline] über 10 nach etwa 140 s, am Ende 27. Aus: 1 Stapel von jedem Debuff des Spielers (bis 4.63.306, über 10 schon nach 66 s).'],
+    ['sakSdOnce', 'Sakusas (Winter Break) [Self-Discipline] zählt einen Debuff auf zwei Werten einmal', 'b', 'Kitas [Tranquil] (Awareness und Reflex) ist im Spiel ein einziger Debuff (Buff 53041121). Verliert Sakusa davon einen Stapel, gibt sein S3 (Skill 56043111, „wenn ich einen Debuff verliere“) einen Stapel [Self-Discipline]. Aus: zwei Stapel, einer je Wert (bis 4.63.306).'],
     ['korS3Pos1', 'Korais S3-Strength/Spirit nur jeden zweiten Ballwechsel, wenn er auf Platz 1 startet', 'b', '303 Garena-CC-Mitschnitte mit Korai (06.-09.12.2026): Startet Korai auf Platz 1 der Aufstellung (erster Aufschläger), nimmt das Spiel den erneuerten Buff an jedem zweiten Ballwechsel-Ende gleich wieder weg (372 von 386 Fällen). Auf jedem anderen Platz bleibt er (946 von 948), mit und ohne R4. Aus: R4 entscheidet (Regel aus 4.63.302).'],
     ['korS3R4', 'Mit Korais R4: S3-Strength/Spirit jeden Ballwechsel', 'b', 'Garena-Mitschnitte (CC, 08./09.12.2026, Korai S3 Lv3 mit R4): Am Ende jedes Ballwechsels läuft der Buff aus und kommt sofort wieder, solange Awareness/Reflex über der Grenze liegen (22 von 22 Ballwechseln). Ohne R4 (Mitschnitte 06./07.12.) bleibt es jeder zweite Ballwechsel. Aus: auch mit R4 nur jeder zweite.'],
     ['korS3R1', 'Korais S3-Strength/Spirit schon in Ballwechsel 1', 'b', 'Garena-Mitschnitte (10 CC-Matches, 06.-09.12.2026): Korai bekommt den Buff mitten in Ballwechsel 1, sobald Awareness/Reflex nach seiner ersten Ballberührung über der Grenze liegen. Aus: erst ab Ballwechsel 2.'],
@@ -27073,5 +27104,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=2"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=1" defer></script><script src="kontotake.js?v=5" defer></script><script src="sharetake.js?v=1" defer></script><script src="potplan.js?v=2" defer></script>
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=2"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=2" defer></script><script src="../com/lib.js?v=1" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=5" defer></script><script src="sharetake.js?v=1" defer></script><script src="potplan.js?v=2" defer></script>
 </body></html>
