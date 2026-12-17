@@ -134,8 +134,8 @@
    "img": "wiki/vid/tab-peak-improve-2026-12-16.jpg"
   },
   "cc/ai-coach": {
-   "en": "AI Coach",
-   "de": "AI Coach",
+   "en": "Team Coach",
+   "de": "Team Coach",
    "den": "Tips for your team, for Club Contest and Peak.",
    "dde": "Tipps zu deinem Team, für Club Contest und Peak.",
    "area": "teams",
@@ -145,8 +145,8 @@
    "img": "wiki/vid/tab-cc-ai-coach-2026-12-16.jpg"
   },
   "peak/ai-coach": {
-   "en": "AI Coach (Peak)",
-   "de": "AI Coach (Peak)",
+   "en": "Team Coach (Peak)",
+   "de": "Team Coach (Peak)",
    "den": "Tips for your Peak team.",
    "dde": "Tipps zu deinem Peak-Team.",
    "area": "teams",

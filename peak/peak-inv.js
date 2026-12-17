@@ -234,7 +234,7 @@ function html() {
   const tabs = [['chars', 'Spieler'], ['mems', 'Memories'], ['pot', 'Potentials']];
   const body = IV.tab === 'chars' ? `<div class="ai iv-ai">${charsHtml()}</div>` : IV.tab === 'mems' ? `<div class="ai iv-ai">${memsHtml()}</div>` : potHtml();
   return `<div class="iv" data-ivt="${IV.tab}">
-    <div class="iv-h"><h2 id="ivT" tabindex="-1">Inventar</h2><p class="hint basic">Was du im Spiel besitzt: Spieler, Memories und Potentials. Dein Team im Match spielt mit diesen Werten, und „Verbessern“ kann nur deine Spieler testen.</p><p class="hint basic">Alles, was du hier einträgst, gilt auch für den AI Coach.</p>
+    <div class="iv-h"><h2 id="ivT" tabindex="-1">Inventar</h2><p class="hint basic">Was du im Spiel besitzt: Spieler, Memories und Potentials. Dein Team im Match spielt mit diesen Werten, und „Verbessern“ kann nur deine Spieler testen.</p><p class="hint basic">Alles, was du hier einträgst, gilt auch für den Team Coach.</p>
       <div class="ai-qb pk-ivimp"><button type="button" class="btn small" id="ivScan">Scan-Datei laden</button><button type="button" class="btn small" id="ivTeam">Dein Team übernehmen</button><button type="button" class="btn small ghost" id="ivWipe">Inventar leeren</button>
         <input type="file" id="ivScanF" accept=".json,application/json" hidden></div>
       <p class="hint basic">Die Scan-Datei schreibt der HFH-Bot aus dem CC-Simulator („Speichern & Laden“ → HFH-Bot → „k“). „Dein Team übernehmen“ nimmt die Spieler deines Teams im Match mit ihren Werten und Potentials, z. B. nach „Export / Import“ aus dem CC-Simulator.${INVD.scan ? ` <span data-noi18n>Scan: ${esc(INVD.scan)}</span>` : ''}</p>
@@ -253,7 +253,7 @@ const POSCH = [['all', 'Alle'], ['WS', 'WS'], ['MB', 'MB'], ['S', 'S'], ['OP', '
 const teamUnmarked = () => [...new Set((api.teamIds() || []).map(Number))].filter(id => ch(id) && !owns(id) && (api.pool() === 'japan' || HFH.isGlobal(id)));
 function charsHtml() {
   const cfg = INVD.own.filter(id => INVD.roster[id]).length, tm = teamUnmarked().length;
-  return `<p class="ai-p">Markier alle Charaktere, die du im Spiel hast. Der AI Coach probiert sie in deinem Team aus. Mit dem Zahnrad stellst du Level, Skills und Memory ein; ohne das rechnet er mit Lv 80 und vollen Skills.</p>
+  return `<p class="ai-p">Markier alle Charaktere, die du im Spiel hast. Der Team Coach probiert sie in deinem Team aus. Mit dem Zahnrad stellst du Level, Skills und Memory ein; ohne das rechnet er mit Lv 80 und vollen Skills.</p>
     <p class="ai-sum"><b data-noi18n>${fmt(INVD.own.length)}</b> <span>markiert, davon</span> <b data-noi18n>${fmt(cfg)}</b> <span>eingestellt</span></p>
     <div class="ai-qb">${tm ? `<button type="button" class="btn small" id="aiCteam">Alle aus deinem Team markieren</button>` : ''}<button type="button" class="btn small ghost" id="aiCnone">Alle Markierungen entfernen</button></div>
     <div class="pk-top"><div class="tq"><input class="pk-q" id="aiCq" type="search" placeholder="Suche: Korai, Jazz, Receive …" value="${esc(IV.cq)}" aria-label="Suche: Korai, Jazz, Receive …" autocomplete="off"><div class="tsug" role="listbox" aria-label="Skill-Tags" hidden></div></div></div>

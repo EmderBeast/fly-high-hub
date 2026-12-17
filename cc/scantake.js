@@ -3,7 +3,7 @@
 //    Profils behalten ihre Einstellungen (Stufen, Memory, Potentials), alle anderen kommen mit den Standardwerten (Level 80).
 //    Danach auf Wunsch Simulation + "Verbesserungen finden".
 // 2) "hfh:own" + "hfh:own:push" (Seite Meine Karten): die Karten zählen im Profil "Mein Account" als deine (own.chars),
-//    fehlende kommen mit Standardwerten in den Kader, damit AI Coach und Verbesserungs-Suche sie einsetzen können.
+//    fehlende kommen mit Standardwerten in den Kader, damit Team Coach und Verbesserungs-Suche sie einsetzen können.
 // Braucht in cc/index.html die Zeile HFH.ccApi = () => ({...}) nach HFH.ccState (bei Hub-Updates aus hfh-sim-repo erhalten).
 (function () {
   'use strict';

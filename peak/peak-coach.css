@@ -1,4 +1,4 @@
-/* Peak Challenge – AI Coach (12.11.2026): the CC-Simulator's wizard (.ai, .ai-h, .ai-steps, .ai-sg … from its CSS) as a page
+/* Peak Challenge – Team Coach (12.11.2026): the CC-Simulator's wizard (.ai, .ai-h, .ai-steps, .ai-sg … from its CSS) as a page
    of its own, plus the few parts the Peak coach has in addition. */
 .app[data-tab="pk-coach"] .grid.pk-aigrid { grid-template-columns: minmax(0, 1fr); }
 .app[data-tab="pk-coach"] #side { position: static; top: auto; max-height: none; min-height: 0; contain: none; overflow: visible; width: 100%; max-width: 980px; }
