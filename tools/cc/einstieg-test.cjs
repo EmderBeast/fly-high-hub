@@ -116,6 +116,18 @@ function capOf(cards, coaches, lineup) {
   ok(/opponent is set to Block\. Your Power specialty does not counter it/.test(r.warn) && r.avg < base, 'Gegner ohne Konter: Hinweis, Ergebnis niedriger (' + Math.round(r.avg / 1e6) + ' statt ' + Math.round(base / 1e6) + ' Mio.)');
   ok(!p.errs.length, 'keine JS-Fehler' + (p.errs.length ? ': ' + p.errs[0] : ''));
 
+  // ---------- 4) Team Coach: Knopf unter dem Ergebnis, Name, PC schonen, Hinweis zu „Apply“ (17.12.2026, Stream-Punkte 25, 31, 33) ----------
+  const cta = await p.evaluate(() => { const c = document.querySelector('#impCta'); return c ? c.innerText.replace(/\s+/g, ' ') : ''; });
+  ok(/Team Coach/.test(cta) && /Improve this team/.test(cta), 'unter dem Ergebnis steht „Improve this team“');
+  await p.click('#impCtaBtn'); await p.waitForTimeout(500);
+  const co = await p.evaluate(() => ({ tab: HFH.ccApi().S.tab, head: (document.querySelector('.ai-eb') || {}).innerText || '', stat: (document.querySelector('#ai') || {}).innerText || '', old: /AI Coach/.test(document.body.innerText) }));
+  ok(co.tab === 'coach' && /team coach/i.test(co.head) && /6 of 6 starters/.test(co.stat), 'der Knopf öffnet den Team Coach mit genau diesem Team (6 of 6 starters)');
+  ok(!co.old, 'nirgends auf der Seite steht noch „AI Coach“');
+  const last = await p.evaluate(() => document.querySelectorAll('[data-aistep]').length - 1); await p.click(`[data-aistep="${last}"]`); await p.waitForTimeout(500);
+  const full = await p.evaluate(() => { const c = document.querySelector("#aiFull"); return c ? { on: c.checked, txt: c.closest('label').innerText } : null; });
+  ok(full && full.on === false && /Full speed/.test(full.txt), 'Schalter „Full speed“ ist da und ab Werk aus');
+  ok(!p.errs.length, 'keine JS-Fehler' + (p.errs.length ? ': ' + p.errs[0] : ''));
+
   await b.close(); server.close();
   console.log(fail ? `\n${fail} FEHLER` : '\nalles ok'); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

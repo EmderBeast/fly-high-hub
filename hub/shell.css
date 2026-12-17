@@ -52,6 +52,10 @@ body.m-top #bar { position:fixed; top:var(--head); left:0; right:0; height:var(-
 #bar .tab:hover, #bar .dd:hover > .tab, #bar .dd:focus-within > .tab { color:var(--on); background:var(--hov); }
 #bar .tab.cur, #bar .dd.cur > .tab { color:var(--on); border-bottom-color:var(--accent); }
 #bar .tab.pin { font-weight:600; color:var(--dim); }
+#bar .tab.tb .tbs { display:none; }
+@media (max-width:1279px) { #bar .tab.tb .tbl { display:none; } #bar .tab.tb .tbs { display:inline; } #bar .tab { padding:0 9px; } }
+@media (max-width:1099px) { #bar .chev, #bar .bopt > span[aria-hidden] { display:none; } #bar .tab { padding:0 7px; } }
+@media (max-width:979px) { #bar .tab.cl span { display:none; } }
 #bar .tab.pin.cur, #bar .tab.pin:hover { color:var(--on); }
 #bar .chev { width:6px; height:6px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg) translate(-2px,-2px); opacity:.55; margin-left:2px; }
 #bar .dd { position:relative; }
@@ -345,7 +349,7 @@ html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(11,
 #tvbox .hd .x { font-size:18px; line-height:1; padding:2px 9px; }
 #tvbox video { display:block; width:100%; aspect-ratio:16/9; background:#000; }
 
-/* Schalter CC | Peak für zusammengelegte Seiten (17.12.2026): Simulator, Inventory, Videos, AI Coach, Tierlist, Regeln */
+/* Schalter CC | Peak für zusammengelegte Seiten (17.12.2026): Simulator, Inventory, Videos, Team Coach, Tierlist, Regeln */
 #crumbs .twsw { flex:none; display:inline-flex; margin-left:8px; padding:2px; border-radius:9px; background:var(--bar2, #12303f); border:1px solid var(--line, #24485a); }
 #crumbs .twsw button { height:26px; min-width:52px; padding:0 12px; border:0; border-radius:7px; background:transparent; color:var(--dim); cursor:pointer; font:inherit; font-size:13px; font-weight:800; letter-spacing:.02em; }
 #crumbs .twsw button:hover { color:var(--on); }
@@ -358,3 +362,38 @@ html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(11,
 #top .combtn:hover { background:#ffd65e; color:#1a1300; }
 .comnote { position:fixed; z-index:90; left:50%; bottom:76px; transform:translateX(-50%); max-width:calc(100vw - 24px); display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#1a1300; color:#fff; border:1px solid #f5c542; border-radius:999px; padding:9px 16px; box-shadow:0 8px 30px rgba(0,0,0,.45); font-size:14px; }
 .comnote a { color:#f5c542; font-weight:800; margin-left:4px; }
+
+/* ---------- Bereich Teams in Spalten (17.12.2026): links Club Contest, rechts Peak, darunter kleiner der Rest ---------- */
+#area .cols2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:6px; align-items:start; max-width:1180px; }
+#area .col { border:1px solid var(--line); border-radius:16px; padding:14px; background:color-mix(in srgb, var(--card) 55%, transparent); border-top:3px solid var(--colc); }
+#area .col-cc { --colc:var(--hot, #f6a53a); }
+#area .col-peak { --colc:var(--accent); }
+#area .col h2 { margin:0 0 2px; font-size:17px; letter-spacing:0; text-transform:none; font-style:italic; font-weight:800; color:var(--on); }
+#area .col > p { margin:0 0 12px; color:var(--dim); font-size:13px; }
+#area .col .cards { grid-template-columns:1fr; gap:8px; }
+#area .col .card { min-height:0; padding:11px 12px; }
+#area .col .card em { display:none; }
+#area .col .card.top { border-color:color-mix(in srgb, var(--colc) 55%, var(--line)); background:linear-gradient(135deg, color-mix(in srgb, var(--colc) 16%, var(--card)), var(--card) 60%); }
+#area .col .card.top .cico { background:color-mix(in srgb, var(--colc) 28%, var(--bar2)); }
+#area .cards.sm { max-width:1180px; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); }
+#area .cards.sm .card { min-height:0; padding:11px 12px; }
+#area .cards.sm .card em { display:none; }
+#area .cards.sm .card > span:not(.ch) { font-size:12.5px; }
+@media (max-width:899px) {
+  #area .cols2 { gap:8px; }
+  #area .col { padding:9px; border-radius:13px; }
+  #area .col h2 { font-size:14.5px; }
+  #area .col > p { font-size:11.5px; line-height:1.35; margin-bottom:9px; }
+  #area .col .card { padding:9px; }
+  #area .col .card .ch { gap:7px; }
+  #area .col .card .cico { width:26px; height:26px; font-size:14px; }
+  #area .col .card b { font-size:13px; }
+}
+@media (max-width:599px) { #area .col .card > span:not(.ch) { display:none; } #area .cards.sm .card > span:not(.ch) { display:none; } }
+@media (max-width:599px) { #area .cards.sm { grid-template-columns:1fr 1fr; gap:8px; } }
+/* Aufklapp-Menü Teams: CC links, Peak rechts, der Rest darunter über beide Spalten */
+#bar .ddp.cols ul[data-g="both"] { grid-column:1 / -1; columns:2; column-gap:8px; border-top:1px solid var(--line); margin-top:6px; padding-top:2px; }
+#bar .ddp.cols ul[data-g="both"] li.grp { column-span:all; }
+#bar .ddp.cols ul[data-g="cc"] li.grp { color:var(--hot, #f6a53a); }
+/* Anpassen: Zwischenüberschriften der Spalten */
+#prefs .pgh { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); opacity:.9; padding:9px 4px 3px; }

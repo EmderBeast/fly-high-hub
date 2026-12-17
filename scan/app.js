@@ -20,9 +20,9 @@
     goCC: 'Check and improve in the CC simulator', optRun: 'Start the simulation and the improvement search right away', optOwn: 'Add these cards to "My cards"', again: 'Another picture',
     ccNote: 'The team arrives in the simulator as a new team tab. Cards you already set up there (levels, memory, potentials) are used; all others start at level 80 with the standard skills.',
     howT: 'How it works', how1: 'The scanner looks for the 3 + 4 cards of the lineup (top: positions 1, 6, 5; bottom: libero, 2, 3, 4).', how2: 'Each card is compared with the pictures of every card from the game files, variants like Halloween or Winter Sports included.', how3: 'The CC simulator plays your team 2000 times and tries swaps, libero, positions, memories and potentials. Every suggestion shows how many percent it adds.',
-    accH1: 'My cards', accLead: 'Mark the cards you own in the game. The CC simulator (AI Coach, improvements, characters from your roster) then only uses your cards.',
+    accH1: 'My cards', accLead: 'Mark the cards you own in the game. The CC simulator (Team Coach, improvements, characters from your roster) then only uses your cards.',
     ownOf: 'of 167 cards', accToCC: 'Send to the CC simulator', accFromCC: 'Load from the CC simulator', accScan: 'Add cards from a screenshot', accClear: 'Unselect all', onlyMine: 'only mine', search: 'Search a name …',
-    nextT: 'What you can do with your cards', t1: 'Your best team', t1d: 'AI Coach in the CC simulator: tries every change with your cards.', t2: 'Find improvements', t2d: 'Below the simulation result: which of your cards lifts your team most.', t3: 'Is a banner worth it?', t3d: 'The wiki shows the banners; the list below shows which strong cards you are missing.',
+    nextT: 'What you can do with your cards', t1: 'Your best team', t1d: 'Team Coach in the CC simulator: tries every change with your cards.', t2: 'Find improvements', t2d: 'Below the simulation result: which of your cards lifts your team most.', t3: 'Is a banner worth it?', t3d: 'The wiki shows the banners; the list below shows which strong cards you are missing.',
     pickT: 'Pick a card', pickEmpty: 'Slot is empty',
     pos: p => p === 'L' ? 'Libero' : 'Pos ' + p, empty: 'empty', unsure: 'unsure', sure: 'sure', change: 'change',
     loadingData: 'Loading card pictures …', reading: 'Reading picture …', scanning: 'Finding cards …', notFound: 'No lineup found. Use a screenshot of the Team Lineup screen (all 7 cards visible).',
@@ -382,7 +382,7 @@
   function accList() {
     const q = ($('#accQ').value || '').trim().toLowerCase(), sc = $('#accSchool').value;
     return S.meta.cards.filter(c => (!accRar.size || accRar.has(c.rarity)) && (!sc || c.school === sc) && (!accOnly || S.own.has(c.id)) && (!q || c.name.toLowerCase().includes(q)))
-      .sort((a, b) => RARS.indexOf(a.rarity) - RARS.indexOf(b.rarity) || a.id - b.id);
+      .sort((a, b) => RARS.indexOf(a.rarity) - RARS.indexOf(b.rarity) || (window.hfhRelIdx ? window.hfhRelIdx(a.id) - window.hfhRelIdx(b.id) : 0) || a.id - b.id);
   }
   function renderAcc() {
     if (!S.meta) return;
