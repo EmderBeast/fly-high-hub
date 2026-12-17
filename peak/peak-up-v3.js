@@ -23,7 +23,7 @@ const CH = {}; for (const c of window.HFH_RAW.characters || []) CH[c.id] = c;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const short = id => CH[id] ? (H.shortName ? H.shortName(CH[id].name) : CH[id].name) : '?';
 const lang = () => { try { const v = JSON.parse(localStorage.getItem('peak.lang') || 'null'); if (v) return v; } catch (e) { /* no storage */ } return (document.documentElement.lang || 'de').slice(0, 2); };
-const store = {get(k, d) { try { const v = localStorage.getItem('peak.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('peak.' + k, JSON.stringify(v)); } catch (e) { /* no storage */ } }};
+const store = {get(k, d) { try { const v = localStorage.getItem((window.PEAK_PFX || 'peak.') + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem((window.PEAK_PFX || 'peak.') + k, JSON.stringify(v)); } catch (e) { /* no storage */ } }};
 const sig = (side, c) => side + '|' + Object.values(c.end).map(Number).sort((a, b) => a - b).join(',') + '|' + (c.liOrig || c.li) + '|' + (c.subs || 0) + '|' + c.coach;
 const isGlobal = id => H.isGlobal ? H.isGlobal(+id) : (ORDER.indexOf(+id) < 0 || ORDER.indexOf(+id) <= ORDER.indexOf(LAST));
 

@@ -14286,7 +14286,9 @@ const pct = x => Math.round(x * 100) + ' %';
 const nf = new Intl.NumberFormat('de-DE');
 const fmt = v => nf.format(Math.round(v));
 const fmtM = v => v >= 1e6 ? (v / 1e6).toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' Mio.' : v >= 1e3 ? Math.round(v / 1e3) + ' Tsd.' : String(Math.round(v));
-const store = {get(k, d) { try { const v = localStorage.getItem('peak.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('peak.' + k, JSON.stringify(v)); } catch (e) { /* no storage */ } }};
+// Community (peak/comtake.js, 17.12.2026): solange ein fremder Beitrag oder Vorschlag offen ist (Merker "peakh:on"), liegt alles unter "peakh." – das eigene Team und Inventar unter "peak." bleiben unberührt
+const PEAK_PFX = (() => { try { return localStorage.getItem('peakh:on') ? 'peakh.' : 'peak.'; } catch (e) { return 'peak.'; } })(); window.PEAK_PFX = PEAK_PFX;
+const store = {get(k, d) { try { const v = localStorage.getItem(PEAK_PFX + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(PEAK_PFX + k, JSON.stringify(v)); } catch (e) { /* no storage */ } }};
 
 // ------------------------------------------------------------- pieces of the CC-Simulator's look (ui.js)
 const ROLE_COL = {S: '#3f9f48', WS: '#25a9c6', MB: '#d03a38', OP: '#a64cac', Li: '#e59a2f'};
@@ -15782,7 +15784,7 @@ init();
 </script>
 <link rel="stylesheet" href="peak-why.css"><script src="peak-why.js"></script><script src="peak-fit-data.js"></script><script src="peak-fit.js"></script><link rel="stylesheet" href="peak-up-v3.css">
 <link rel="stylesheet" href="peak-mobile.css"><script src="peak-up-v3.js"></script>
-<script src="peak-bnav.js"></script><script src="memcond-data.js"></script><script src="memwhy.js"></script><script src="teamwhy.js"></script>
+<script src="peak-bnav.js"></script><script src="memcond-data.js"></script><script src="memwhy.js"></script><script src="teamwhy.js"></script><script src="../com/lib.js?v=1"></script><script src="comtake.js?v=1"></script>
 <script>/* 28.11.2026: texts of the team rating like the game (bonds, cheers) */
 if (window.HFH && HFH.peakAdd) HFH.peakAdd({
   'Einsatz-Bonds': 'Deployment bonds', 'Cheers': 'Cheers',
