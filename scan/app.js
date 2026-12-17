@@ -44,7 +44,7 @@
     estOk: '<b>All players have values.</b> The percentages are based on your settings.',
     navApp: 'App: account from the game', appH1: 'The "Fly High Hub" app for Android',
     appLead: 'At login the app reads your whole account from the game and puts it into the Hub: players with level, star and skills, legendary potentials, memories, coaches, cheers, plus diamonds, SP tickets and your SP pity for the pull planner. No typing, no screenshots.',
-    appDl: '⬇ Download the app (APK, 0.1 MB)', appVer: 'phone or emulator (e.g. LDPlayer)',
+    appDl: '⬇ Download the app (APK, 1.2 MB)', appVer: 'phone or emulator (e.g. LDPlayer)',
     appNoteT: 'Global only, read only.', appNote: 'The app works with the Global version (Garena). It passes every packet to the game unchanged, sends nothing extra to Garena and changes nothing in the game. Unofficial fan tool, not made by Garena or the developers.',
     appStepsT: 'How it works',
     appS1: 'Download the APK and open it. Android asks once whether the browser may install apps: allow it. On LDPlayer just drag the file into the window.',
@@ -62,6 +62,14 @@
     appF2: 'Nothing arrived? Close the game completely and tap "Read account now" in the app again. "Put the last capture into the Hub" brings the last read state over once more.',
     appF3: 'On a PC without a phone: screenshots in the Team Scanner, or the HFH-Bot scan file under CC simulator → Save & load.',
     navPots: 'My potentials', potsH1: 'My potentials', potsLead: 'Every potential of your account, every rarity: set, slot, level, main stat, each substat with its kind (% or flat) and rolls, and which player wears it.', potsFile: 'Load capture file',
+    appHudT: 'New in 2.2: overlay in the game (HFH Client on your phone)',
+    appHud: 'The app can now keep count on top of the game, like the HFH Client on PC. In the app under "Game & account", switch it on in the box "HFH Client: overlay in the game", grant the "Display over other apps" permission and connect. "Show an example" lets you see what it looks like first.',
+    appHud1: 'In a match: score, rally, serve, ping and morale of both teams. In Club Contest also your points with a projection and your blocks. In Club Contest and Specialty Trial also which player got the Ukai buff.',
+    appHud2: 'Peak: win chance against all four opponents in Peak Challenge and for your teams in Triple Clash, as soon as you open the lobby. The number is an estimate from the simulator.',
+    appHud3: 'Read only: the overlay gets a copy of the packets and does the maths on your device. It taps nothing in the game and sends nothing to Garena. Touches pass through the overlay; use the "HFH" grip to move or fold it, ✕ hides it.',
+    appHud4: 'Android 15 and 16: if "Display over other apps" is greyed out, open the app info of the app, tap ⋮ at the top right and then "Allow restricted settings". The app also shows you the way itself.',
+    appUpdT: 'Updates',
+    appUpd: 'From 2.2 on the app fetches new versions itself: it tells you about an update when you open it, or you tap "Check for updates" at the bottom of "Game & account". Still on an older version? Download the APK from here once and install it over the old app. Your settings and the last read state are kept.',
     appSha: 'Checksum (SHA-256):',
     appCapT: 'Record matches for research', appCap: 'Want to show what really happens on a skill, a substitution or a libero swap? In the app under "Game & account" switch on "Record matches" (agree once), connect and play. Note briefly what to look for, then "Send to Emder". Only the match packets are kept (lineups with the names in the match, rallies, skills, substitutions, result), no login or account data. Only Emder can see the recordings; they help make the simulator calculate exactly like the game.'
   };
