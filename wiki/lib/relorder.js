@@ -1,4 +1,4 @@
-/* Reihenfolge der Charaktere nach Erscheinen (Emre 17.12.2026):
+/* Reihenfolge der Charaktere nach Erscheinen (Emder 17.12.2026):
    je Seltenheit (SP, UR, SSR, SR, R, N) zuerst alle Charaktere mit Global-Termin nach Global-Datum,
    danach die nur-JP-Charaktere nach JP-Datum. Daten aus wiki/lib/release.js (window.HFH_REL.chars).
    Karten ohne Banner-Datum (SSR/SR/R/N, Event-UR) behalten ihren Platz aus der hfh-builder-Liste.
