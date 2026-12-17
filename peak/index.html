@@ -9215,6 +9215,23 @@ K[5203] = k => {
   // the opponent's attacker: one of five (setter and libero do not spike), drawn with the match's random numbers
   k.on('oppSpike', () => { lastAtk = Math.floor(sim.rng() * 5); if (p.onCourt) addLock(lastAtk); });
   if (k.has('R2')) k.on('concede', () => { if (!p.onCourt) return; if (perRally()) for (let i = 0; i < locks.length; i++) addLock(i); else addLock(lastAtk >= 0 ? lastAtk : 0); });
+  // rule aoS3Exch (4.63.309, CC only): in the game a CC rally holds about 5 ball rounds (22 full CC matches: 1095 serves in 216
+  // rallies, 5.07), each ends when one side drops the ball, and the next starts with our serve. 52033211 fires at the start of every
+  // ball round and R2 (52035211, Score Args 1 = our side lost the ball) at the end of every lost one: in 88 ball rounds with Aone on
+  // the court R2 came after all 41 that ended with our failed touch and after 2 of 47 others. The simulator plays a CC rally as one
+  // ball round and our side never drops the ball, so the other four are added here: each starts with 1 stack per opponent, about
+  // 1.8 opponent spikes (game 1.81 per ball round), and in 41 of 88 we lose it (R2: a stack for every opponent). Peak plays every
+  // point as its own rally and R2 comes with the lost point there, so the rule is off in Peak (no entry in its rules).
+  if (sim.cc.aoS3Exch === true) k.on('turnStart', () => {
+    if (!p.onCourt || !perRally()) return;
+    for (let x = 0; x < 4; x++) {
+      locks.fill(P('S3', 2));
+      const n = 1 + (sim.rng() < 0.81 ? 1 : 0);
+      for (let j = 0; j < n; j++) addLock(Math.floor(sim.rng() * 5));
+      if (k.has('R2') && sim.rng() < 41 / 88) for (let i = 0; i < locks.length; i++) addLock(i);
+    }
+    locks.fill(P('S3', 2));
+  });
   sim.addPB(p, 'aoS3b', P('S3', 8), {filter: a => a.type === 'block' && sim.stacks(p, 'aoRB') > P('S3', 7), ref: 'Block'});
   k.aura({stat: 'Spirit', val: P('S3', 12), who: q => q === p && sim.stacks(p, 'aoRB') >= P('S3', 11)});
   if (sab) sab.after = () => sim.addMorale(P('S4', 2));
