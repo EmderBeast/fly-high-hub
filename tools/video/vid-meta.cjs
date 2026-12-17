@@ -18,9 +18,9 @@ const sp = wk.match(/const SPVID = (\{[^}]*\})/);
 if (sp) for (const [c, id] of Object.entries(new Function("return " + sp[1])())) list.push({ id, char: +c });
 const jsonOf = (id) => [id, id.replace(/-v\d+$/, ""), id + "-v2"].map((x) => path.join(__dirname, "videos", x + ".json")).find((f) => fs.existsSync(f));
 const lenOf = (id) => {
-  const hls = path.join(VID, id, "m.m3u8");
+  const hls = path.join(VID, id, "f.m3u8");
   if (fs.existsSync(hls)) return Math.round([...fs.readFileSync(hls, "utf8").matchAll(/#EXTINF:([\d.]+)/g)].reduce((a, m) => a + +m[1], 0));
-  const mp4 = path.join(VID, id + ".mp4"); if (!fs.existsSync(mp4)) return 0;
+  const mp4 = path.join(VID, id + "-f.mp4"); if (!fs.existsSync(mp4)) return 0;
   try { return Math.round(+execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp4]).toString().trim()); } catch (e) { return 0; }
 };
 const dateOf = (id) => {

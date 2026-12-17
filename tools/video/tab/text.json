@@ -1084,21 +1084,8 @@
    {
     "t": "Details and videos",
     "shot": 2,
-    "say": "Important shows what expires soon, like event coins. Tap an event for every detail and reward. Big events have their own video right on the page, with a female or a male voice, chapters, and a Share link button.",
-    "zoom": [
-     [
-      "female or a male voice",
-      0.28,
-      0.18,
-      2.4
-     ],
-     [
-      "chapters",
-      0.25,
-      0.85,
-      2.0
-     ]
-    ],
+    "say": "Important shows what expires soon, like event coins. Tap an event for every detail and reward. Big events have their own video right on the page, with chapters and a Share link button.",
+    "zoom": [],
     "chips": [
      [
       "Important",
@@ -1111,12 +1098,6 @@
       "Tap",
       "details + rewards",
       ""
-     ],
-     [
-      "female or a male voice",
-      "Videos",
-      "female · male voice",
-      "p"
      ],
      [
       "Share link",
@@ -1809,18 +1790,12 @@
    {
     "t": "Watch",
     "shot": 1,
-    "say": "Each video has a title, a voice switch for a female or a male voice, and a Share link button. Shared links play right inside Discord. Many videos also show the math from the CC simulator, so you see why a team wins.",
+    "say": "Each video has a title and a Share link button. Shared links play right inside Discord. Many videos also show the math from the CC simulator, so you see why a team wins.",
     "zoom": [
      [
-      "voice switch",
-      0.3,
-      0.48,
-      2.3
-     ],
-     [
       "Share link",
-      0.4,
-      0.48,
+      0.19,
+      0.345,
       2.4
      ],
      [
@@ -1831,12 +1806,6 @@
      ]
     ],
     "chips": [
-     [
-      "voice switch",
-      "Voice",
-      "female · male",
-      ""
-     ],
      [
       "Share link",
       "Share",
@@ -1865,18 +1834,12 @@
    {
     "t": "Watch",
     "shot": 1,
-    "say": "Pick a video, choose a female or a male voice, and use Share link to post it on Discord, where it plays right in the chat. Team videos always show the defense team and its specialty.",
+    "say": "Pick a video and use Share link to post it on Discord, where it plays right in the chat. Team videos always show the defense team and its specialty.",
     "zoom": [
      [
-      "female or a male voice",
-      0.27,
-      0.45,
-      2.3
-     ],
-     [
       "Share link",
-      0.39,
-      0.45,
+      0.19,
+      0.345,
       2.4
      ],
      [
@@ -1887,12 +1850,6 @@
      ]
     ],
     "chips": [
-     [
-      "female or a male voice",
-      "Voice",
-      "female · male",
-      ""
-     ],
      [
       "Share link",
       "Share",
@@ -3234,18 +3191,12 @@
    {
     "t": "Watch",
     "shot": 1,
-    "say": "Every video has a voice switch, female or male, and a Share link that plays right inside Discord. Start with the welcome tour if you are new to the Hub.",
+    "say": "Every video has a Share link that plays right inside Discord. Start with the welcome tour if you are new to the Hub.",
     "zoom": [
      [
-      "voice switch",
-      0.28,
-      0.47,
-      2.3
-     ],
-     [
       "Share link",
-      0.4,
-      0.47,
+      0.19,
+      0.345,
       2.4
      ],
      [
@@ -3256,12 +3207,6 @@
      ]
     ],
     "chips": [
-     [
-      "voice switch",
-      "Voice",
-      "female · male",
-      ""
-     ],
      [
       "Share link",
       "Share",
