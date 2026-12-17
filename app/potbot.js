@@ -22,7 +22,8 @@
   const log = s => { try { B.log(String(s)); } catch (e) { /* gone */ } };
 
   // ------------------------------------------------------------ eyes: screenshot + text recognition (Tesseract.js from scan/ocr)
-  const SHOT_W = 1600;   // screenshots are scaled to this width; all places are shares (0..1) of the screen
+  const SHOT_W = Math.round(900 * Math.max(16 / 9, info.w && info.h ? Math.max(info.w, info.h) / Math.min(info.w, info.h) : 0));   // always 900 lines, so text is equally big at 16:9 (1600) and 20:9 (2000); live test 17.12.
+  // screenshots are scaled to this width; all places are shares (0..1) of the screen
   async function shot() {
     checkStop();
     const url = await B.shot(SHOT_W);
@@ -129,6 +130,14 @@
     return [fx, y / 1080];
   }
   const GB = (anchor, x0, y0, x1, y1) => { const [a, b] = G(anchor, x0, y0), [c, d] = G(anchor, x1, y1); return [a, b, c, d]; };
+  // On wide screens the menus keep a margin left and right: 70 px (of 1080 lines) at 20:9, none at 16:9 (measured 17.12. on WCYgarch,
+  // log-lauf7/koordinaten.md). Between the two it is NOT measured: straight line. Only for the menus, the match screen (UK) is not measured.
+  function E(anchor, x, y) {
+    const a = info.w && info.h ? Math.max(info.w, info.h) / Math.min(info.w, info.h) : 16 / 9;
+    const m = 70 * Math.min(1, Math.max(0, (a - 16 / 9) / (20 / 9 - 16 / 9)));
+    return G(anchor, anchor === 'l' ? x + m : anchor === 'r' ? x - m : x, y);
+  }
+  const EB = (anchor, x0, y0, x1, y1) => { const [a, b] = E(anchor, x0, y0), [c, d] = E(anchor, x1, y1); return [a, b, c, d]; };
 
   // ------------------------------------------------------------ Ukai buff (CC match): the buff window "Your Side Buffs"
   // Left column = the players on court (portraits), right = "Effect Info" of the chosen one. Ukai's bonus shows as
@@ -244,16 +253,16 @@
   // Rückfrage). Leeren Slot antippen -> "Potential Inventory" mit diesem Slot-Reiter -> Kachel antippen -> gleiches Fenster -> "Equip".
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const PZ = {
-    back: G('l', 70, 58), title: GB('l', 125, 32, 480, 90), home: G('r', 1416, 700),
+    back: E('l', 70, 58), title: EB('l', 125, 32, 480, 90), home: E('r', 1416, 700),
     leftName: GB('c', 240, 80, 860, 140), leftTight: GB('c', 255, 92, 830, 132), grid: GB('c', 1130, 100, 1810, 860), gridSwipe: [G('c', 1470, 700), G('c', 1470, 300)],
-    potBtn: G('l', 104, 740),
-    homeRow1: GB('r', 1360, 735, 1880, 780), homeRow2: GB('r', 1215, 990, 1860, 1040), homePlayer: G('r', 1420, 720),
+    potBtn: G('c', 104, 740),
+    homeRow1: EB('r', 1360, 735, 1880, 780), homeRow2: EB('r', 1215, 990, 1860, 1040), homePlayer: E('r', 1420, 720),
     // wheel on "Player Potential", slot I-VI: top, then COUNTER-clockwise (upper left, left, bottom, lower right, right); from potbot.py
     wheel: [[1446, 168], [1283, 244], [1214, 401], [1438, 635], [1590, 571], [1664, 425]].map(([x, y]) => G('c', x, y)),
     // free spots that close the piece window: on "Player Potential" / in "Potential Inventory" (under "Owned")
-    popup: GB('c', 560, 60, 1520, 1070), popClose: G('c', 1817, 322), invClose: G('c', 1308, 1042),
-    invPopup: GB('c', 24, 36, 1278, 1074), cols: [1244, 1434, 1625, 1814], rows: [318, 518, 719],
-    tabs: [1208, 1332, 1462, 1588, 1710, 1838].map(x => G('r', x, 166)), list: GB('r', 1150, 230, 1910, 860),
+    popup: GB('c', 560, 60, 1520, 1070), popClose: G('c', 1817, 322), invClose: E('r', 1308, 1042),
+    invPopup: EB('r', 24, 36, 1278, 1074), cols: [1244, 1434, 1625, 1814], rows: [318, 518, 719],
+    tabs: [1208, 1332, 1462, 1588, 1710, 1838].map(x => E('r', x, 166)), list: EB('r', 1150, 230, 1910, 860),
   };
   const baseName = n => String(n || '').replace(/\s*\(.*$/, '');
   // longest common piece of two cleaned texts (grid names are cut on both sides)
@@ -269,7 +278,15 @@
     const rest = t.slice((ib >= 0 ? ib : 0) + b.length);
     return like(rest.slice(0, v.length + 2), v) >= 0.55 || common(rest, v) >= Math.min(4, v.length);
   }
-  async function title() { const img = await shot(); return {img, R: await read(img, PZ.title, {psm: '11'})}; }
+  // the outlined title is read differently at every picture size ("Potential Inventory" gives nothing at 1600x900 with the first
+  // reading, live test 17.12.): several readings, the first with a known title counts
+  const TITLES = /manage\s*players|player\W*\s*potential|potential\s*inventory/i;
+  async function readTitle(img) {
+    let first = null;
+    for (const o of [{psm: '11'}, {psm: '7', scale: 3}, {psm: '7', scale: 2}, {psm: '11', scale: 3}]) { const R = await read(img, PZ.title, o); if (TITLES.test(R.text)) return R; first = first || R; }
+    return first;
+  }
+  async function title() { const img = await shot(); return {img, R: await readTitle(img)}; }
   async function toManage() {
     for (let i = 0; i < 8; i++) {
       checkStop();
@@ -279,7 +296,7 @@
       // home screen: its two label rows, each read as one line (reading the whole colourful picture finds nothing)
       const row1 = await read(img, PZ.homeRow1, {psm: '7', scale: 3}), row2 = await read(img, PZ.homeRow2, {psm: '7', scale: 3});
       log('home? ' + row1.text + ' | ' + row2.text);
-      if (findIn(row1, 'Player', 0.8) && (findIn(row2, 'Inventory', 0.8) || findIn(row2, 'Gallery', 0.8))) { await tap(...PZ.homePlayer, 'home Player'); await waitFor(['Manage Players'], PZ.title, 15000, 0.75); continue; }   // wait, never tap twice into a page that is just opening
+      if (['Player', 'Team', 'Club'].filter(x => findIn(row1, x, 0.8)).length >= 2 && (findIn(row2, 'Inventory', 0.8) || findIn(row2, 'Gallery', 0.8))) { await tap(...PZ.homePlayer, 'home Player'); await waitFor(['Manage Players'], PZ.title, 15000, 0.75); continue; }   // wait, never tap twice into a page that is just opening
       // unknown page: it may still be fading in, so look again before going back
       if (i % 2 === 0) await sleep(1500); else await tap(...PZ.back, 'back');
     }
@@ -385,11 +402,13 @@
   // taps a place and waits for what opens (slow devices need seconds): the piece window, or the inventory (empty slot)
   async function openWheel(k) {
     for (let t = 0; t < 2; t++) {
+      // second tap only if this is surely still "Player Potential": in the open inventory wheel I lies on tab III (live test 17.12.)
+      if (t && !/player\W*\s*potential/i.test((await title()).R.text)) return null;
       await tap(...PZ.wheel[k], 'wheel ' + ROMAN[k]);
       const end = Date.now() + 6000; let look = 0;
       do {
         const img = await shot();
-        if (/potential\s*inventory/i.test((await read(img, PZ.title, {psm: '11'})).text)) return {img, inv: true};
+        if (/potential\s*inventory/i.test((await readTitle(img)).text)) return {img, inv: true};
         const P = await readPiece(img); if (P.found) return {img, P};
         await sleep(400);
       } while (Date.now() < end || ++look < 3);
@@ -457,9 +476,9 @@
 
   // Filter in "Potential Inventory": only this set and Legendary (Emder's potbot.py 1.20, live 11./12.11.; 1920x1080). Fewer tiles =
   // fewer windows to read. If anything does not look as expected: close the filter and read all tiles instead (slower, still safe).
-  const FZ = {open: G('c', 1722, 952), up: [G('c', 984, 384), G('c', 984, 780)], reset: G('c', 329, 870), setTap: G('c', 548, 355),
+  const FZ = {open: E('r', 1722, 952), up: [G('c', 984, 384), G('c', 984, 780)], reset: G('c', 329, 870), setTap: G('c', 548, 355),
     selBox: GB('c', 840, 816, 1200, 924), setReset: G('c', 1226, 871), setList: GB('c', 360, 240, 1572, 792), setScroll: [G('c', 960, 672), G('c', 960, 360)],
-    setOk: G('c', 1459, 871), setX: G('c', 1552, 179), ok: G('c', 1439, 870), x: G('c', 1675, 167), btn: GB('c', 1600, 914, 1840, 930), legendary: G('c', 916, 510), names: GB('c', 655, 240, 985, 765), dlg: GB('c', 240, 100, 1700, 1000)};
+    setOk: G('c', 1459, 871), setX: G('c', 1552, 179), ok: G('c', 1439, 870), x: G('c', 1675, 167), btn: EB('r', 1600, 914, 1840, 930), legendary: G('c', 916, 510), names: GB('c', 655, 240, 985, 765), dlg: GB('c', 240, 100, 1700, 1000)};
   // the outlined title "Filter Potential" is not readable (live test 17.12.): the dialog is known by these two texts instead
   const FDLG = ['Tap to Select', 'Main Stats'];
   async function setFilter(set) {
@@ -468,8 +487,13 @@
       if (!(await waitFor(FDLG, FZ.dlg, 6000, 0.75))) throw new Unsure('filter');
       await swipe(FZ.up[0][0], FZ.up[0][1], FZ.up[1][0], FZ.up[1][1], 400);
       await tap(...FZ.reset, 'filter reset');
-      await tap(...FZ.setTap, 'Tap to Select');
-      let sel = await read(await shot(), FZ.selBox, {psm: '7'});
+      // the tap can get lost right after the reset (live run 8, 17.12.): go on only when the set list shows "Selected: n"
+      let sel = {text: ''};
+      for (let i = 0; i < 2 && !/select/i.test(sel.text); i++) {
+        await tap(...FZ.setTap, 'Tap to Select');
+        for (let k = 0; k < 4 && !/select/i.test(sel.text); k++) { if (k) await sleep(400); sel = await read(await shot(), FZ.selBox, {psm: '7'}); }
+      }
+      if (!/select/i.test(sel.text)) throw new Unsure('set list');
       const n0 = +((sel.text.match(/(\d+)/) || [])[1] || 0);
       if (n0 > 0) await tap(...FZ.setReset, 'set reset');
       let hit = null;
@@ -532,7 +556,7 @@
   function tileRows(img) {
     const W = img.width, H = img.height, c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0);
-    const u = H / 1080, x0 = Math.round(G('r', PZ.cols[0] - 70, 0)[0] * W), n = Math.round(140 * u);
+    const u = H / 1080, x0 = Math.round(E('r', PZ.cols[0] - 70, 0)[0] * W), n = Math.round(140 * u);
     const y0 = Math.round(PZ.list[1] * H), y1 = Math.round(PZ.list[3] * H) + Math.round(20 * u), out = [];
     const d = g.getImageData(x0, y0, n, y1 - y0).data; let a = -1;
     for (let y = 0; y <= y1 - y0; y++) {
@@ -578,7 +602,7 @@
         const found = tileRows(await shot()), rows = found.length ? found : PZ.rows.map(y => y / 1080);
         log('rows ' + rows.map(y => Math.round(y * 1080)).join(' '));
         for (let r = 0; r < rows.length; r++) for (let c = 0; c < PZ.cols.length; c++) {
-          const x = G('r', PZ.cols[c], 0)[0], y = rows[r];
+          const x = E('r', PZ.cols[c], 0)[0], y = rows[r];
           await tap(x, y, `tile ${page}.${r}.${c}`);
           let img = null, P = null, look = 0; const until = Date.now() + 4000;
           do { img = await shot(); P = await readPiece(img, PZ.invPopup); if (!P.found) await sleep(300); } while (!P.found && (Date.now() < until || ++look < 2));
@@ -602,7 +626,7 @@
         // equal pieces exist, so only two pages without anything new mean the end of the list
         stale = fresh ? 0 : stale + 1; if (stale >= 2) break;
         // the list only moves when the swipe starts ON a tile, never between two (live test 17.12.); slow = no coasting
-        const sx = G('r', PZ.cols[1], 0)[0], sy = rows[rows.length - 1];
+        const sx = E('r', PZ.cols[1], 0)[0], sy = rows[rows.length - 1];
         await swipe(sx, sy, sx, Math.max(sy - 400 / 1080, 0.2), 1500);
       }
       if (filtered) await resetFilter();
@@ -656,7 +680,7 @@
     let plan = null;
     try { plan = JSON.parse(B.plan() || 'null'); } catch (e) { /* none */ }
     if (plan && plan.job === 'ukai') return ukaiRun(plan);
-    if (plan && plan.job === 'selftest') { window.__pb = {redButton, read, readPiece, pieceScore, PZ, UK, shot, activeTab, tileRows, filterOn, findIn, leftNameIs, sameName}; return; }
+    if (plan && plan.job === 'selftest') { window.__pb = {readTitle, redButton, read, readPiece, pieceScore, PZ, UK, shot, activeTab, tileRows, filterOn, findIn, leftNameIs, sameName}; return; }
     const rep = {v: 1, start: Date.now(), total: plan && plan.steps ? plan.steps.length : 0, done: 0, ok: false, steps: []};
     const end = line => { rep.end = Date.now(); rep.line = line; try { B.finish(JSON.stringify(rep), line); } catch (e) { /* gone */ } };
     if (!plan || !plan.steps || !plan.steps.length) return end(T('Kein Plan.', 'No plan.'));
