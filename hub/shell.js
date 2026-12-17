@@ -21,6 +21,7 @@
     ["peak/lineup", "teams", "sim", "Peak-Simulator", "Peak simulator", "Eigenes Peak-Team gegen die stärksten Gegner spielen lassen.", "Play your own Peak team against the strongest opponents."],
     ["cc/inventory", "teams", "sim", "Inventar", "Inventory", "Deine Spieler, Memories, Potentials und Coaches – für Club Contest und Peak, oben umschalten.", "Your players, memories, potentials and coaches – for Club Contest and Peak, switch at the top.", 1],
     ["peak/inventory", "teams", "sim", "Inventar (Peak)", "Inventory (Peak)", "Deine Spieler für die Peak-Simulation.", "Your players for the Peak simulation."],
+    ["com/feed", "teams", "sim", "Community: Teams & Hilfe", "Community: teams & help", "Teams teilen, um Hilfe fragen und Verbesserungen bekommen: andere sehen dein Team und Inventar und schicken dir ihren Vorschlag.", "Share teams, ask for help and get improvements: others see your team and inventory and send you their suggestion.", 1],
     ["peak/meta", "teams", "sim", "Peak-Meta", "Peak meta", "Die stärksten Teams im PvP-Modus Peak, für Global und Japan.", "The strongest teams in the Peak PvP mode, Global and Japan.", 1],
     ["me/for-you", "teams", "sim", "Für dich", "For you", "Dein bestes CC- und Peak-Team aus deinen Karten und die eine Karte, die dir am meisten bringt.", "Your best CC and Peak team from your cards, and the one card that helps you most.", 1],
     ["scan/team", "teams", "sim", "Team-Scanner", "Team scanner", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt und im CC-Simulator geprüft. Alles bleibt in deinem Browser.", "Upload a lineup screenshot: the cards are recognised and checked in the CC simulator. Everything stays in your browser."],
@@ -93,7 +94,7 @@
   ["players", "memories", "coaches", "schools", "bonds", "banners", "release-plan", "codes", "club-contest", "formula", "sources", "substitutions", "sim-accuracy", "diamond-calculator", "gacha-calculator", "exercising-questions", "exercising-bot", "exercising-cards"].forEach(p => { ALIAS[p] = "wiki/" + p; });
   ["best-team", "potential-guide", "potential-calculator"].forEach(p => { ALIAS[p] = "cc/" + p; });
   ALIAS.potentials = "peak/potentials"; ALIAS["perfect-potentials"] = "pot/perfect"; ALIAS.perfect = "pot/perfect"; ALIAS.pot = "pot/perfect"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account"; ALIAS.app = "scan/app"; ALIAS["my-potentials"] = "scan/pots"; ALIAS["android-app"] = "scan/app";
-  Object.assign(ALIAS, { inventory: "cc/inventory", "my-account": "cc/inventory" });
+  Object.assign(ALIAS, { inventory: "cc/inventory", "my-account": "cc/inventory", community: "com/feed", com: "com/feed", help: "com/feed", "team-help": "com/feed" });
   // "For you" (15.12.2026)
   Object.assign(ALIAS, { "for-you": "me/for-you", me: "me/for-you", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
   const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
@@ -346,6 +347,8 @@
     if (seg[0] === "wiki" && (seg[1] === "peakvideos" || seg[1] === "ccvideos")) seg[1] = seg[1].replace("videos", "-videos");
     if (seg[0] === "wiki" && VP[seg[1]] && seg[2]) vid(seg[2]);
     // Karten-Link der Seite "Perfekte Potentials": #pot/perfect/<id> klappt die Karte auf (Merker hfhpot:open für pot/app.js)
+    // Beitrag der Community: #com/feed/<id> öffnet ihn (Merker hfh:com:open für com/app.js)
+    if (seg[0] === "com" && /^[a-z2-9]{8}$/.test(seg[2] || "")) try { localStorage.setItem("hfh:com:open", seg[2] + "|" + Date.now()); } catch (e) {}
     if (seg[0] === "pot" && /^\d+$/.test(seg[2] || "")) try { localStorage.setItem("hfhpot:open", seg[2] + "|" + Date.now()); } catch (e) {}
     // Geteiltes Team (Kurzlink /t/<id>, functions/t/[id].js): cc/sharetake.js holt es und öffnet es als neuen Tab
     if (seg[0] === "t" && /^[a-z2-9]{7}$/.test(seg[1] || "")) { try { localStorage.setItem("hfh:share:want", seg[1] + "|" + Date.now()); } catch (e) {} return { id: "cc", page: "lineup" }; }
@@ -966,6 +969,35 @@
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();
   });
+  // Community (com/): 🤝 mit Zahl oben in der Leiste, sobald jemand einen Vorschlag oder Kommentar zu den eigenen Beiträgen geschickt hat
+  (function comBadge() {
+    const btn = document.getElementById("comBtn"), num = document.getElementById("comN"); if (!btn || !num) return;
+    let last = -1, wait = 0;
+    async function check() {
+      if (document.hidden || !(window.HFHAccount && window.HFHAccount.user)) { if (!(window.HFHAccount && window.HFHAccount.user)) { btn.hidden = true; last = -1; } return; }
+      try {
+        const r = await fetch("/api/com/inbox", { credentials: "same-origin" }); if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) return;
+        const j = await r.json(), n = +j.n || 0;
+        btn.hidden = !n; num.textContent = n ? String(n) : "";
+        btn.title = L() === "de" ? n + " neu in der Community: Vorschläge und Kommentare zu deinen Beiträgen" : n + " new in the community: suggestions and comments on your posts";
+        btn.setAttribute("aria-label", btn.title);
+        if (n > last && last >= 0 && j.items && j.items[0]) note(j.items[0]);
+        last = n;
+      } catch (e) {}
+    }
+    // kurzer Hinweis unten, wenn während des Besuchs etwas Neues ankommt
+    function note(x) {
+      const d = document.createElement("div"); d.className = "comnote"; d.setAttribute("role", "status");
+      const who = document.createElement("b"); who.textContent = x.from || "";
+      d.append(x.kind === "sug" ? "💡 " + (L() === "de" ? "Neuer Vorschlag von " : "New suggestion from ") : "💬 " + (L() === "de" ? "Neuer Kommentar von " : "New comment from "), who);
+      const a = document.createElement("a"); a.href = "#com/feed/" + x.post; a.textContent = L() === "de" ? "Ansehen" : "Show"; d.append(a);
+      a.addEventListener("click", () => d.remove()); document.body.appendChild(d); setTimeout(() => d.remove(), 15000);
+    }
+    window.HFHComBadge = check;
+    setTimeout(check, 2500); setInterval(() => { if (++wait % 2 === 0 || last > 0) check(); }, 60000);
+    addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+    addEventListener("hfh:acct-applied", () => setTimeout(check, 500));
+  })();
   setInterval(() => { if (cur && !curArea) syncSub(cur); paint(); }, 1000);   // Sprachwahl/Artikelwechsel in der App mitbekommen
   addEventListener("storage", e => { if (e.key === PREF_KEY) { prefs = loadPrefs(); applyPrefs(); } if (e.key === PIN_KEY) pinChanged(); if (e.key === "hfh:lang" || e.key === "hfhtools:lang" || e.key === "hfh:pro") { side.__h = bar.__h = null; paint(); } });
 })();

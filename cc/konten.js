@@ -47,11 +47,11 @@
       if (a) { if (a.game.name !== g.name || a.game.instance !== g.instance) { a.game.name = g.name; a.game.instance = g.instance; changed = true; } continue; }
       const cur = A.accCur(), pr = A.S.profiles.mine, fromGame = !!(pr.own && pr.own.game), norm = s => String(s || '').trim().toLowerCase();
       // 1) der offene Account wurde zuletzt mit einem Mitschnitt dieses Spielkontos gefüllt
-      if (!cur.game && act && act.region + ':' + act.game_uid === g.key && fromGame) { a = cur; a.game = {key: g.key, capId: +act.id || null, capT: +act.t || 0}; }
+      if (!cur.game && !cur.com && act && act.region + ':' + act.game_uid === g.key && fromGame) { a = cur; a.game = {key: g.key, capId: +act.id || null, capT: +act.t || 0}; }
       // 2) ein Account heißt wie das Spielkonto oder die Instanz
-      if (!a) { a = acc.list.find(x => !x.game && x.name && (norm(x.name) === norm(g.name) || norm(x.name) === norm(g.instance))) || null; if (a) a.game = {key: g.key, capId: null, capT: 0}; }
+      if (!a) { a = acc.list.find(x => !x.game && !x.com && x.name && (norm(x.name) === norm(g.name) || norm(x.name) === norm(g.instance))) || null; if (a) a.game = {key: g.key, capId: null, capT: 0}; }
       // 3) ganz neuer Nutzer: der einzige, noch leere Account
-      if (!a && !cur.game && acc.list.length === 1 && !fromGame && !Object.keys(pr.roster || {}).length) { a = cur; a.game = {key: g.key, capId: null, capT: 0}; }
+      if (!a && !cur.game && !cur.com && acc.list.length === 1 && !fromGame && !Object.keys(pr.roster || {}).length) { a = cur; a.game = {key: g.key, capId: null, capT: 0}; }
       // 4) sonst ein neuer Account für dieses Spielkonto (steht dann im Menü zur Auswahl)
       if (!a) {
         let id = 'g' + (acc.list.length + 1); while (acc.list.some(x => x.id === id)) id += 'x';
@@ -157,7 +157,7 @@
         if (t.name === t.game.name) t.name = nm;
         t.game = g;
       } else {
-        let name = nm, k = 2; while (pr.teams.some(x => x.name === name)) name = (nm + ' ' + k++).slice(0, 24);
+        let name = nm, k = 2; while (pr.teams.some(x => x.name === name && (x.game || A.isFixedTab(x) || A.teamMembers(x.team).length))) name = (nm + ' ' + k++).slice(0, 24);
         pr.teams.push({name, team: build(A, o, pr, fc || coach), game: g}); added++;
       }
     }

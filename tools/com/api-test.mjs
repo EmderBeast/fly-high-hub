@@ -1,0 +1,91 @@
+// Test für functions/api/com/[[path]].js ohne wrangler: D1-Nachbau auf node:sqlite, drei Nutzer mit Hub-Sitzung (Cookie).
+// Aufruf: node tools/com/api-test.mjs
+import { DatabaseSync } from "node:sqlite";
+import { gzipSync, gunzipSync } from "node:zlib";
+import { onRequest } from "../../functions/api/com/[[path]].js";
+const raw = new DatabaseSync(":memory:");
+const stmt = (sql, args = []) => ({
+  bind: (...a) => stmt(sql, a),
+  first: async () => raw.prepare(sql).get(...args) ?? null,
+  all: async () => ({ results: raw.prepare(sql).all(...args) }),
+  run: async () => { const r = raw.prepare(sql).run(...args); return { meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } }; }
+});
+const db = { prepare: sql => stmt(sql), batch: async list => { const out = []; for (const s of list) out.push(await s.run()); return out; } };
+raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT); CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, created INTEGER, expires INTEGER)`);
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
+const TOK = { a: "a".repeat(30), b: "b".repeat(30), c: "c".repeat(30), d: "d".repeat(30), e: "e".repeat(30) };
+for (const [u, n] of [["a", "Fragender"], ["b", "Helfer"], ["c", "Dritter"], ["d", "Vierter"], ["e", "Chef"]]) {
+  raw.prepare(`INSERT INTO users VALUES (?, ?, '')`).run("d" + u, n);
+  raw.prepare(`INSERT INTO sessions VALUES (?, ?, 0, ?)`).run(await sha(TOK[u]), "d" + u, Date.now() + 1e6);
+}
+let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
+const call = async (who, method, path, body, origin = "https://x") => {
+  const seg = path.split("?")[0].split("/").filter(Boolean);
+  const h = {}; if (who) h.cookie = "hfh_s=" + TOK[who]; if (origin && method !== "GET") h.origin = origin;
+  const r = await onRequest({ env: { ACCOUNTS_DB: db, COM_ADMINS: "de" }, params: { path: seg }, request: new Request("https://x/api/com/" + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined }) });
+  const ct = r.headers.get("content-type") || "";
+  return { s: r.status, j: ct.includes("json") ? await r.json() : null, bin: ct.includes("gzip") ? new Uint8Array(await r.arrayBuffer()) : null };
+};
+const heads = { court: [1, 2, 3, 4, 5, 6].map(s => ({ i: 1100 + s, n: "Spieler " + s, p: "WS", r: "SSR", s })), libero: { i: 1110, n: "Libero", p: "Li", r: "SR" }, bench: [{ i: 1120, n: "Bank" }], coach: { i: 1, n: "Coach" }, notes: ["after rally 3: A for B", "<b>frech</b>"], score: "292.7M", name: "CC" };
+const team = { slots: { 1: { id: 1101 } }, subs: [{ out: 1101, in: 1120 }] };
+const snapObj = { roster: { 1101: { id: 1101, lv: 80 } }, own: { chars: [1101, 1120] } };
+const snap = gzipSync(JSON.stringify(snapObj)).toString("base64");
+
+ok((await call(null, "GET", "posts")).j.posts.length === 0, "leere Liste ohne Login lesbar");
+ok((await call(null, "POST", "posts", { title: "x" })).s === 401, "schreiben ohne Login abgelehnt");
+ok((await call("a", "POST", "posts", { title: "Hilfe", heads, team }, "https://böse.example")).s === 403, "fremde Herkunft abgelehnt");
+ok((await call("a", "POST", "posts", { title: "Hi", heads, team })).s === 400, "zu kurzer Titel");
+ok((await call("a", "POST", "posts", { title: "Hilfe bitte", heads, team: null })).s === 400, "ohne Team abgelehnt");
+ok((await call("a", "POST", "posts", { title: "Hilfe bitte", heads, team, snap: "AAAA" })).s === 400, "Konto muss gzip sein");
+const P = (await call("a", "POST", "posts", { kind: "help", mode: "cc", ver: "gl", title: "  Brauche Hilfe\nfür CC  ", body: "Was kann ich besser machen?\u0000", heads, team, snap })).j;
+ok(/^[a-z2-9]{8}$/.test(P.id), "Hilfe-Beitrag angelegt " + P.id);
+const P2 = (await call("b", "POST", "posts", { kind: "team", mode: "peak", title: "Mein Peak-Team", heads, team })).j;
+let L = (await call("b", "GET", "posts")).j;
+ok(L.posts.length === 2 && L.posts[0].id === P2.id && L.me.name === "Helfer", "Liste: neueste zuerst, eigener Name");
+ok(L.posts[1].title === "Brauche Hilfe für CC" && L.posts[1].snap === true && !L.posts[1].mine && L.posts[0].mine && L.posts[1].team === undefined, "Liste: Titel bereinigt, Konto-Marke, mine, kein Team in der Liste");
+ok(!("uid" in L.posts[0]) && !JSON.stringify(L).includes('"da"'), "keine Konto-IDs in der Antwort");
+ok((await call(null, "GET", "posts?mode=peak")).j.posts.length === 1 && (await call(null, "GET", "posts?kind=help")).j.posts[0].id === P.id, "Filter mode und kind");
+ok((await call("a", "GET", "posts?mine=1")).j.posts.length === 1, "meine Beiträge");
+let G = (await call("b", "GET", "posts/" + P.id)).j;
+ok(G.post.team.subs[0].in === 1120 && G.post.heads.court.length === 6 && G.post.heads.notes[1] === "<b>frech</b>" && G.post.body === "Was kann ich besser machen?", "Beitrag mit Team, Übersicht, Text ohne Steuerzeichen");
+const S = await call("b", "GET", "posts/" + P.id + "/snap");
+ok(S.s === 200 && JSON.parse(gunzipSync(S.bin)).own.chars.length === 2, "Konto des Fragenden kommt als gzip zurück");
+ok((await call("b", "GET", "posts/" + P2.id + "/snap")).s === 404, "ohne Konto: 404");
+// Kommentare
+ok((await call("b", "POST", "posts/" + P.id + "/comments", { body: "x" })).s === 400, "leerer Kommentar abgelehnt");
+const C1 = (await call("b", "POST", "posts/" + P.id + "/comments", { body: "Nimm den Libero für MB" })).j.comment;
+ok(C1.id > 0 && C1.mine, "Kommentar von B");
+// Vorschlag
+const team2 = { slots: { 1: { id: 1102 } }, subs: [] };
+const SG = (await call("b", "POST", "posts/" + P.id + "/sugs", { body: "So ist es besser", heads, team: team2 })).j;
+ok(SG.id > 0, "Vorschlag von B");
+let IN = (await call("a", "GET", "inbox")).j;
+ok(IN.n === 2 && IN.items.some(x => x.kind === "sug" && x.from === "Helfer") && IN.items.some(x => x.kind === "com"), "Fragender sieht Vorschlag und Kommentar sofort im Eingang");
+ok((await call("b", "GET", "inbox")).j.n === 0 && (await call(null, "GET", "inbox")).j.n === 0, "andere haben nichts im Eingang");
+G = (await call("a", "GET", "posts/" + P.id)).j;
+ok(G.sugs.length === 1 && G.sugs[0].fresh && G.comments.length === 1 && G.post.sugs === 1 && G.post.comments === 1 && G.sugs[0].team === undefined, "Beitrag zeigt Vorschlag (neu) und Kommentar, Zähler stimmen");
+const SD = (await call("a", "GET", "sugs/" + SG.id)).j;
+ok(SD.sug.team.slots[1].id === 1102 && SD.post.id === P.id, "Vorschlag samt Team abrufbar");
+ok((await call("a", "GET", "posts/" + P.id)).j.sugs[0].fresh === false, "nach dem Öffnen nicht mehr neu");
+ok((await call("a", "POST", "inbox/seen")).s === 200 && (await call("a", "GET", "inbox")).j.n === 0, "Eingang gelesen");
+ok((await call("c", "POST", "posts/" + P.id + "/solved", { on: 1 })).s === 403 && (await call("a", "POST", "posts/" + P.id + "/solved", { on: 1 })).s === 200 && (await call(null, "GET", "posts/" + P.id)).j.post.solved, "gelöst setzt nur der Fragende");
+// Videos
+ok((await call("c", "POST", "comments", { target: "v:../x", body: "hallo" })).s === 400, "falsches Ziel abgelehnt");
+ok((await call("c", "POST", "comments", { target: "v:cc-inarizaki", body: "Gutes Video" })).s === 200, "Kommentar unter einem Video");
+ok((await call(null, "GET", "comments?target=v:cc-inarizaki")).j.comments[0].name === "Dritter", "Video-Kommentare lesbar");
+ok((await call(null, "GET", "counts?targets=v:cc-inarizaki,v:leer")).j.counts["v:cc-inarizaki"] === 1, "Zähler je Video");
+// Melden und Löschen
+for (const w of ["a", "c"]) await call(w, "POST", "report", { target: "c:" + C1.id });
+ok((await call(null, "GET", "posts/" + P.id)).j.comments.length === 1, "zwei Meldungen: noch sichtbar");
+await call("d", "POST", "report", { target: "c:" + C1.id });
+ok((await call(null, "GET", "posts/" + P.id)).j.comments.length === 0 && (await call("b", "GET", "posts/" + P.id)).j.comments[0].hidden, "drei Meldungen: ausgeblendet, Verfasser sieht es noch");
+ok((await call("c", "POST", "hide", { target: "c:" + C1.id, on: 0 })).s === 403 && (await call("e", "POST", "hide", { target: "c:" + C1.id, on: 0 })).s === 200 && (await call(null, "GET", "posts/" + P.id)).j.comments.length === 1, "nur der Admin blendet wieder ein");
+ok((await call("c", "DELETE", "comments/" + C1.id)).s === 403, "Fremder löscht keinen Kommentar");
+ok((await call("a", "DELETE", "comments/" + C1.id)).s === 200 && (await call(null, "GET", "posts/" + P.id)).j.post.comments === 0, "Fragender löscht Kommentar im eigenen Beitrag, Zähler sinkt");
+ok((await call("c", "DELETE", "posts/" + P.id)).s === 403 && (await call("e", "DELETE", "posts/" + P2.id)).s === 200, "Beitrag löschen: Fremder nein, Admin ja");
+ok((await call("a", "DELETE", "posts/" + P.id)).s === 200 && (await call(null, "GET", "posts")).j.posts.length === 0 && (await call(null, "GET", "sugs/" + SG.id)).s === 404, "eigenen Beitrag löschen nimmt Vorschläge mit");
+for (let i = 0; i < 10; i++) await call("c", "POST", "posts", { title: "Team " + i, heads, team });
+ok((await call("c", "POST", "posts", { title: "noch eins", heads, team })).s === 429, "höchstens 10 Beiträge am Tag");
+ok((await call("a", "POST", "posts", { title: "zu groß", heads, team: { x: "y".repeat(230 * 1024) } })).s === 400, "zu großes Team abgelehnt");
+console.log(fails ? `${fails} FEHLER` : "alles ok");
+process.exit(fails ? 1 : 0);
