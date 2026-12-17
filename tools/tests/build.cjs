@@ -16,7 +16,7 @@ const NEED = 3;                      // so viele Matches, bis ein Eintrag als be
 const KEEP = new Set(["SSR", "UR", "SP"]);
 // Punkte: erster Beleg auf einem Server = volle Punkte, jeder weitere bis NEED = die Hälfte. "wanted" (Simulator folgt bisher
 // nur dem Text oder einer Beobachtung) gibt WANTED Punkte extra.
-const PTS = { s: 10, r2: 15, r4: 20, n: 25, b: 15, m: 10 }, WANTED = 10;
+const PTS = { s: 10, r2: 15, r4: 20, n: 40, b: 15, m: 10 }, WANTED = 10;
 // Server. pool = welche Karten es dort gibt (gl = wie Garena Global, jp = wie Japan, all = unbekannt: alle zeigen).
 // cap = kann der HFH Client dort heute mitschneiden? yes | untested | no
 const SERVERS = [
