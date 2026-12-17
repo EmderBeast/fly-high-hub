@@ -1147,7 +1147,7 @@ window.HFH_JPCHG.params = {
     vidChData().then((V) => els.forEach((el) => {
       el.dataset.done = "1"; const ch = (V[el.dataset.vch] || {}).ch || []; if (ch.length < 2) return;
       const de = L() === "de";
-      el.innerHTML = `<details${ch.length <= 16 ? " open" : ""} style="margin-top:8px"><summary class="hint2" style="cursor:pointer;margin:0">${de ? "Kapitel" : "Chapters"} (${ch.length})</summary><div style="display:grid;gap:2px;margin-top:6px">${ch.map((c) =>
+      el.innerHTML = `<details style="margin-top:8px"><summary class="hint2" style="cursor:pointer;margin:0">${de ? "Kapitel" : "Chapters"} (${ch.length})</summary><div style="display:grid;gap:2px;margin-top:6px">${ch.map((c) =>
         `<button type="button" data-vseek="${c.s}" style="display:flex;gap:10px;align-items:baseline;text-align:left;background:none;border:0;padding:3px 4px;border-radius:6px;cursor:pointer;color:inherit;font:inherit"><span style="color:#3b82f6;font-variant-numeric:tabular-nums;min-width:44px">${mmss(c.s)}</span><span>${esc(c.t)}</span></button>`).join("")}</div></details>`;
     }));
   }
