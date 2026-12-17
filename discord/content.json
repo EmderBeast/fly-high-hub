@@ -845,51 +845,6 @@
    ],
    "posts": [
     {
-     "key": "tip-videos",
-     "title": "📺 Watch first: CC videos",
-     "tags": [
-      "Video",
-      "Basics"
-     ],
-     "messages": [
-      {
-       "content": "**Club Contest guide: everything that matters**\nhttps://fly-high-hub.pages.dev/wiki/vid/cc-guide-4.63.298-f.mp4",
-       "embeds": [
-        {
-         "title": "▶️ Club Contest guide: everything that matters",
-         "url": "https://fly-high-hub.pages.dev/p/wiki/videos?ref=discord",
-         "color": 16347926,
-         "description": "[Watch](https://fly-high-hub.pages.dev/wiki/vid/cc-guide-4.63.298-f.mp4)\nAll videos: [Hub video page](https://fly-high-hub.pages.dev/p/wiki/videos?ref=discord)",
-         "image": {
-          "url": "https://fly-high-hub.pages.dev/wiki/vid/cc-guide-4.63.298.jpg"
-         },
-         "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.307 · auto-updated"
-         }
-        }
-       ]
-      },
-      {
-       "content": "**Lineup mistakes that cost you points**\nhttps://fly-high-hub.pages.dev/wiki/vid/lineup-2026-12-13-f.mp4",
-       "embeds": [
-        {
-         "title": "▶️ Lineup mistakes that cost you points",
-         "url": "https://fly-high-hub.pages.dev/p/wiki/videos?ref=discord",
-         "color": 16347926,
-         "description": "[Watch](https://fly-high-hub.pages.dev/wiki/vid/lineup-2026-12-13-f.mp4)\nAll videos: [Hub video page](https://fly-high-hub.pages.dev/p/wiki/videos?ref=discord)",
-         "image": {
-          "url": "https://fly-high-hub.pages.dev/wiki/vid/lineup-2026-12-13.jpg"
-         },
-         "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.307 · auto-updated"
-         }
-        }
-       ]
-      }
-     ],
-     "hash": "2913d5051baa"
-    },
-    {
      "key": "tip-boss",
      "title": "1 · Build a team for the boss, not one team for all",
      "tags": [
