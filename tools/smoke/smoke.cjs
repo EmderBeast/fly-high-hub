@@ -114,6 +114,39 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
     console.log((u.length ? 'FAIL ' : 'ok   ') + `team builder tab (${vp.width}px)` + (u.length ? '\n  ' + u.join('\n  ') : ''));
     if (u.length) bad.push('team-builder-tab'); await c5.close();
   }
+  // Bereich Teams in Spalten (17.12.2026, Emder: „wo ist der Peak-Simulator, wo der CC-Simulator?“): links CC, rechts Peak, Rest darunter;
+  // Aufklapp-Menü genauso, Anpassen zeigt die Spalten als Zwischenüberschriften, der Schalter CC | Peak oben geht in beide Richtungen
+  if (!process.env.ONLY) for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 800 }]) {
+    const c6 = await b.newContext({ viewport: vp, locale: 'en-US', isMobile: vp.width < 600, hasTouch: vp.width < 600 }), p = await c6.newPage(), errs = [];
+    p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
+    try {
+      await p.goto(`${BASE}/index.html#teams`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
+      for (const [g, id] of [['cc', 'cc/lineup'], ['cc', 'cc/inventory'], ['peak', 'peak/lineup'], ['peak', 'peak/meta'], ['peak', 'peak/inventory']])
+        if (!(await p.$(`#area .cols2 .col-${g} a.card[href="#${id}"]`))) errs.push(`overview: ${id} not in column ${g}`);
+      if (!(await p.$('#area .cards.sm a.card[href="#wiki/team-builder"]'))) errs.push('overview: team builder not below the columns');
+      const side = await p.evaluate(() => { const r = g => { const a = document.querySelector('#area .col-' + g).getBoundingClientRect(); return a.left; }; return r('cc') < r('peak'); });
+      if (!side) errs.push('overview: CC is not left of Peak');
+      if (vp.width >= 900) {
+        for (const [g, id] of [['cc', 'cc/lineup'], ['peak', 'peak/lineup'], ['both', 'wiki/team-builder']])
+          if (!(await p.$(`#bar .dd[data-a="teams"] ul[data-g="${g}"] a[href="#${id}"]`))) errs.push(`menu: ${id} not under ${g}`);
+        await p.click('#prefBtn'); await p.waitForTimeout(500);
+        const heads = await p.evaluate(() => [...document.querySelectorAll('#prefs [data-a="teams"] .pgh')].length);
+        if (heads !== 3) errs.push('customize: expected 3 column headings in Teams, got ' + heads);
+        if (!(await p.$('#prefs input[data-id="peak/lineup"]')) || !(await p.$('#prefs input[data-id="cc/lineup"]'))) errs.push('customize: CC and Peak simulator need their own tick box');
+        await p.keyboard.press('Escape');
+        await p.goto(`${BASE}/index.html#peak/lineup`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
+        const cur = await p.evaluate(() => { const e = document.querySelector('#side [aria-current="page"]'); return e ? e.getAttribute('href') : ''; });
+        if (cur !== '#peak/lineup') errs.push('side menu marks ' + cur + ' on #peak/lineup');
+        await p.click('#crumbs .twsw [data-tw="cc/lineup"]'); await p.waitForTimeout(1500);
+        const got = await p.evaluate(() => location.hash); if (got !== '#cc/lineup') errs.push('switch to CC: ' + got);
+        await p.click('#crumbs .twsw [data-tw="peak/lineup"]'); await p.waitForTimeout(1500);
+        const got2 = await p.evaluate(() => location.hash); if (got2 !== '#peak/lineup') errs.push('switch to Peak: ' + got2);
+      }
+    } catch (e) { errs.push('load: ' + e.message.split('\n')[0]); }
+    n++; const u = [...new Set(errs)];
+    console.log((u.length ? 'FAIL ' : 'ok   ') + `teams columns (${vp.width}px)` + (u.length ? '\n  ' + u.join('\n  ') : ''));
+    if (u.length) bad.push('teams-columns'); await c6.close();
+  }
   await b.close(); server.close();
   console.log(`\n${n - bad.length}/${n} pages without errors` + (bad.length ? ': failed ' + bad.join(', ') : ''));
   process.exit(bad.length ? 1 : 0);
