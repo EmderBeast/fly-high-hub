@@ -1,6 +1,6 @@
 // "Welcome to Fly High Hub" (Hub-Tour für die Wiki-Startseite): node tools/video/gen/tour.cjs [YYYY-MM-DD] > tools/video/videos/hub-tour-<date>.json
 // Bilder: echte Screenshots der Hub-Seiten (wiki/img/vidx/tour-*.webp, 1280x720, Playwright vom lokalen Stand),
-// Client-Bilder wiki/img/vidx/client-*.webp. CC und Peak getrennt (Emre-Regel 15.12.). Discord + Client ausführlich (Emre 15.12.).
+// Client-Bilder wiki/img/vidx/client-*.webp. CC und Peak getrennt (Emder-Regel 15.12.). Discord + Client ausführlich (Emder 15.12.).
 const date = process.argv[2] || new Date().toISOString().slice(0, 10);
 const INVITE = "discord.gg/bn7TNdfJxw";
 const T = (n) => `vidx/tour-${n}.webp`;

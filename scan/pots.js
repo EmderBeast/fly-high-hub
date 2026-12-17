@@ -1,4 +1,4 @@
-// Seite "Meine Potentials" (#scan/pots, 15.12.2026, Emre: alle Potentials aus dem Mitschnitt, nicht nur die legendären).
+// Seite "Meine Potentials" (#scan/pots, 15.12.2026, Emder: alle Potentials aus dem Mitschnitt, nicht nur die legendären).
 // Quelle: localStorage "hfh:konto:pots" {v, t, list} = HFHKonto.toScan(...).scan.potsAll, abgelegt von cc/kontotake.js
 // (App "Fly High Hub", HFH Client) oder hier über "Mitschnitt-Datei laden" (konto-*.json vom PC).
 // Eintrag {r Seltenheit 1-4, s Platz, set, lv, m {st, p, v}, sub [{st, p, n Rolls, v}], c Spieler-ID (0 = frei), k gesperrt}.

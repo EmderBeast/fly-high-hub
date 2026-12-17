@@ -1,4 +1,4 @@
-// Peak-Team-Video "Inarizaki + Itachiyama: das Winter-Break-Debuff-Team" (Emre 17.12.2026, Builder-Screenshot + YouTube-Video
+// Peak-Team-Video "Inarizaki + Itachiyama: das Winter-Break-Debuff-Team" (Emder 17.12.2026, Builder-Screenshot + YouTube-Video
 // eZWOMxTxh6g von Python, der das Team geplant, aber nicht getestet hat).
 // Team: Peak-Sim-Teamsuche (tools/peak/gsearch4.js d jp, KEEP = die 7 Karten, Gruppen pot, coachpa, place mit PLACEALL=1, settings, memory,
 // libero, spec, bench) -> tools/peak/teamvid/inz/out/def.json. Bild der Aufstellung: Peak-Seite (wiki/img/vidx/peak-inarizaki-lineup.webp).

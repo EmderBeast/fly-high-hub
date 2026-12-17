@@ -111,6 +111,6 @@ if (!m) { console.error("daten.js: Format nicht erkannt"); process.exit(1); }
 const H = JSON.parse(JSON.parse(m[2]));
 H.chunks = H.chunks.filter((c) => c.kind !== "cc-memtest").concat(chunks);
 const json = JSON.stringify(H);
-if (/\bEmre\b/.test(json)) { console.error("Abbruch: echter Name in den Daten gefunden."); process.exit(1); }
+if (/\bE[m]re\b/.test(json)) { console.error("Abbruch: echter Name in den Daten gefunden."); process.exit(1); }
 fs.writeFileSync(dfile, m[1] + JSON.stringify(json) + m[3]);
 console.log(`${chunks.length} Charaktere mit Memory-Test, ${[...per.values()].reduce((s, l) => s + l.length, 0)} Team-Einträge`);

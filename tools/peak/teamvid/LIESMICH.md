@@ -1,6 +1,6 @@
 # Team-Video-Rechnung (Peak)
 
-Rechnet für ein Peak-Team alles, was ein Team-Video laut Regel (Emre 16.12.2026) zeigen muss. Erstes Beispiel: Nekoma
+Rechnet für ein Peak-Team alles, was ein Team-Video laut Regel (Emder 16.12.2026) zeigen muss. Erstes Beispiel: Nekoma
 (SP Yaku + SP Kuroo School Flag), Video `peak-team-nekoma-2026-12-16`.
 
 Pflichtteile jedes Team-Videos (je für CC und Peak getrennt):

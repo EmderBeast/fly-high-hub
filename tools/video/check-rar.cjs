@@ -1,4 +1,4 @@
-// Prüfung Seltenheit/Karten in Videos (Emre 13.12.2026: Hintergrund muss zum Rang der Karte passen).
+// Prüfung Seltenheit/Karten in Videos (Emder 13.12.2026: Hintergrund muss zum Rang der Karte passen).
 // node tools/video/check-rar.cjs [video.json ...]  (ohne Argument: alle videos/*.json). Exit 1 bei Abweichungen.
 // Prüft je card/court-Token: Karte bekannt + Seltenheit in der Spieltabelle, Bild vorhanden, angezeigter Name passt zur Karte,
 // Rang im Untertitel (z. B. "SP · …") = Seltenheit der Karte. Die Farbe selbst setzt engine.html immer aus der Seltenheit (hex_/circle_<Rang>).

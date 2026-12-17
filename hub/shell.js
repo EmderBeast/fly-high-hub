@@ -729,7 +729,7 @@
     if (e.target.closest(".tvid")) tabVideo(); if (e.target.closest(".cpy")) copyLink(); if (e.target.closest(".pinb")) { const pt = pinTarget(); if (pt) pinToggle(pt, true); } });
   areaEl.addEventListener("click", e => { if (e.target.closest(".prefOpen")) openPrefs(); });
 
-  // ---------- Anpinnen (15.12.2026, Emre: „auf der Seite auch Sachen anpinnen können“) ----------
+  // ---------- Anpinnen (15.12.2026, Emder: „auf der Seite auch Sachen anpinnen können“) ----------
   // Ein Speicher für alles Angepinnte: localStorage "hfh:pins" = [{id, h = Adresse, k = Art, t = Titel, img, d = Daten (Teams), at}].
   // Arten: page (★ Seite), art (Wiki-Artikel: Spieler, Memory, Coach, Schule, Bond), video, pot (Karte in „Perfekte Potentials“),
   // ccteam / peakteam (Team als Kopie, öffnet als Team-Tab im CC-Simulator bzw. per Team-Link im Peak-Simulator).

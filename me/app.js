@@ -74,7 +74,7 @@
       const rows = list.filter(t => t.g === want).map(t => Object.assign({}, t, { miss: t.s.filter(id => id && !has(id)), missB: [...new Set(t.e.filter(id => id && !t.s.includes(id) && !has(id)))] }));
       const ok = rows.filter(r => !r.miss.length).sort((a, b) => b.sc - a.sc);
       const best = ok[0] || null, base = best ? best.sc : 0, gain = new Map();
-      // Emre 15.12.: Vorschläge immer für CC UND Peak -> auch hier die eine Karte, die dein bestes Peak-Team am meisten hebt
+      // Emder 15.12.: Vorschläge immer für CC UND Peak -> auch hier die eine Karte, die dein bestes Peak-Team am meisten hebt
       rows.forEach(r => { if (r.miss.length !== 1) return; const id = r.miss[0], g = gain.get(id); if (r.sc > base + MIN_GAIN && (!g || r.sc > g.r.sc)) gain.set(id, { id, r, d: r.sc - base }); });
       return { best, base, gains: [...gain.values()].sort((a, b) => b.d - a.d), close: best ? null : rows.sort((a, b) => a.miss.length - b.miss.length || b.sc - a.sc)[0] || null, top: rows.slice().sort((a, b) => b.sc - a.sc)[0] || null };
     };

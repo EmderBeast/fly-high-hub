@@ -121,7 +121,7 @@
   // Ablauf und Merkmale kommen aus D:\HFH\ccopt-recon\potentials\ablauf.md (CC-Coach-Thread). Bis sie eingebaut sind, tippt der
   // Umbau gar nichts und meldet das.
   const SCREENS = null;
-  // places on the screen, measured on 1920x1080 (LDPlayer, Emre's CC script ccmatch.py + his screenshots 15.12.); the game scales
+  // places on the screen, measured on 1920x1080 (LDPlayer, Emder's CC script ccmatch.py + his screenshots 15.12.); the game scales
   // with the screen height: 'l' = kept from the left edge, 'r' = from the right edge, 'c' = from the middle (windows)
   function G(anchor, x, y) {
     const a = info.w && info.h ? Math.max(info.w, info.h) / Math.min(info.w, info.h) : 16 / 9;
@@ -133,7 +133,7 @@
   // ------------------------------------------------------------ Ukai buff (CC match): the buff window "Your Side Buffs"
   // Left column = the players on court (portraits), right = "Effect Info" of the chosen one. Ukai's bonus shows as
   // "Skill Cooldown Reduction / Source: KEISHIN UKAI" on the player who got it. Re-roll = restart the match (menu top right ->
-  // "Confirmation" -> "Restart"), as in Emre's ccmatch.py.
+  // "Confirmation" -> "Restart"), as in Emder's ccmatch.py.
   const UK = {
     open: G('l', 68, 66), close: G('c', 1595, 104), menu: G('r', 1880, 66),
     list: GB('c', 414, 223, 1478, 1022), tabs: GB('c', 420, 170, 1000, 250),
@@ -158,7 +158,7 @@
     const ids = ints(form, 3), who = i => (i && i !== '0' ? conf.get(i) || null : null);
     return {court: ids.slice(0, 6).map(who), li: who(ids[6]), bench: ids.slice(7, 13).map(who).filter(Boolean), t: cap.t || 0};
   }
-  // portraits in the left column against the round head pictures of the Hub (wiki/img/head/<card>.webp); measured on Emre's
+  // portraits in the left column against the round head pictures of the Hub (wiki/img/head/<card>.webp); measured on Emder's
   // screenshots: the right card wins with error 4-12 against 10-17 for the next of all 167 heads
   const S = 48, headCache = new Map();
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(src)); i.src = src; });

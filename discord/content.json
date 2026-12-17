@@ -1117,7 +1117,7 @@
   }
  },
  "youtube": {
-  "note": "YouTube-Kanäle für das Discord-Forum #youtube. lang: English/Japanese/Spanish/French/... (en = Tag English, ja = Japanese, sonst Other). filter: true = nur Videos mit einem der keywords im Titel. Emre 13.12.: bei ALLEN Kanälen nur Haikyu-FLY-HIGH-Videos, also überall true. id = Kanal-ID (UC...); fehlt sie, sucht der Bot sie über den @handle. Emre 15.12.: Titel mit einem exclude-Begriff (Haikyu!! TOUCH THE DREAM, anderes Spiel) werden nie gepostet, außer der Titel nennt auch einen flyhigh-Begriff (Bot src/ytfilter.js).",
+  "note": "YouTube-Kanäle für das Discord-Forum #youtube. lang: English/Japanese/Spanish/French/... (en = Tag English, ja = Japanese, sonst Other). filter: true = nur Videos mit einem der keywords im Titel. Emder 13.12.: bei ALLEN Kanälen nur Haikyu-FLY-HIGH-Videos, also überall true. id = Kanal-ID (UC...); fehlt sie, sucht der Bot sie über den @handle. Emder 15.12.: Titel mit einem exclude-Begriff (Haikyu!! TOUCH THE DREAM, anderes Spiel) werden nie gepostet, außer der Titel nennt auch einen flyhigh-Begriff (Bot src/ytfilter.js).",
   "keywords": [
    "fly high",
    "flyhigh",

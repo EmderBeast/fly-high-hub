@@ -46,7 +46,7 @@
   const L = () => TX[lang()];
   const PARTS = ['court', 'arrows', 'score', 'spec', 'subs', 'libero', 'attack', 'serve', 'coach', 'cheer', 'bonds'];
   const opts = () => { let o = null; try { o = JSON.parse(localStorage.getItem(OPT_KEY) || 'null'); } catch (e) { o = null; } const r = {}; PARTS.forEach(k => { r[k] = !o || o[k] !== false; }); return r; };
-  // „Quick share“: nur das Wichtigste für ein schnelles Teambild (Emre 15.12.2026): Aufstellung mit Wechsel-Pfeilen, Wechsel-Ablauf je Rallye, Score, Libero, Coach
+  // „Quick share“: nur das Wichtigste für ein schnelles Teambild (Emder 15.12.2026): Aufstellung mit Wechsel-Pfeilen, Wechsel-Ablauf je Rallye, Score, Libero, Coach
   const QUICK = {court: true, arrows: true, score: true, spec: false, subs: true, libero: true, attack: false, serve: false, coach: true, cheer: false, bonds: false};
   const saveOpts = o => { try { localStorage.setItem(OPT_KEY, JSON.stringify(o)); } catch (e) {} };
 
@@ -117,7 +117,7 @@
   }
   const ARC = ['#5cf27a', '#4fd3ff', '#ffc23a', '#ff7ad9'];   // Farben der Wechsel-Pfeile, gleiche Reihenfolge wie die Wechsel-Liste
   const slotOf = (T, id) => { for (let s = 1; s <= 6; s++) { const p = T.slots && T.slots[s]; if (p && +p.id === +id) return s; } return 0; };
-  // Wechsel-Ablauf (Emre 15.12.2026): nach Rallye gruppiert, „X für Y“ mit Köpfen und Feldplatz, Farbe wie der Pfeil im Bild
+  // Wechsel-Ablauf (Emder 15.12.2026): nach Rallye gruppiert, „X für Y“ mit Köpfen und Feldplatz, Farbe wie der Pfeil im Bild
   function partSubs(T, l, arrows) {
     const subs = (T.subs || []).filter(x => x && x.out && x.in).slice().sort((a, b) => (+a.afterRally || 1) - (+b.afterRally || 1));
     if (!subs.length) return card(l.subs + ' (0/4)', muted(l.noSubs));
@@ -176,7 +176,7 @@
       return `<div class="c"><div class="p">${u ? `<img src="${u}" alt="">` : ''}</div><b>${esc(inf ? inf.name : c.id)}</b>${c.stars ? '★'.repeat(Math.min(6, +c.stars)) : ''}</div>`; }).join('')}</div>`);
   }
 
-  // ---- Wechsel-Pfeile: von der Bank (Kopf) zur Feldkarte, die er ersetzt, beschriftet „after rally N / X for Y“ (Emre-Regel 14.12.2026)
+  // ---- Wechsel-Pfeile: von der Bank (Kopf) zur Feldkarte, die er ersetzt, beschriftet „after rally N / X for Y“ (Emder-Regel 14.12.2026)
   function subArrows(T, stage, outW) {
     const subs = (T.subs || []).filter(x => x && x.out && x.in).slice().sort((a, b) => (+a.afterRally || 1) - (+b.afterRally || 1));
     if (!subs.length || !stage) return null;

@@ -1,4 +1,4 @@
-// Inarizaki + Itachiyama "Winter Break" debuff team (Emre 17.12.2026, builder screenshot + YouTube video eZWOMxTxh6g by Python).
+// Inarizaki + Itachiyama "Winter Break" debuff team (Emder 17.12.2026, builder screenshot + YouTube video eZWOMxTxh6g by Python).
 // Same method as ../lib.js (Nekoma): JP pool, full builds, every cheer at 6 stars, the 8 strongest JP teams of the other side.
 const L = require(__dirname + '/../lib.js');
 const {HFH, D, M, clone} = L;
