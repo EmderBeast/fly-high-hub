@@ -78,7 +78,7 @@
       bkDev: "Dieses Gerät vor dem ersten Login", bkAcc: "Konto-Stand vor dem Zusammenführen", bkRestore: "Vor dem Zurückholen", bkImport: "Vor dem Laden aus Datei",
       err: { cancel: "Login abgebrochen.", state: "Login abgelaufen, bitte noch einmal versuchen.", token: "Discord hat den Login nicht bestätigt. Bitte noch einmal versuchen.", user: "Discord-Profil konnte nicht gelesen werden.", off: "Konten sind auf dieser Seite noch nicht eingeschaltet." },
       full: "Dein Konto ist voll (10 MB). Einige Daten bleiben nur in diesem Browser.",
-      nextH: "Nächster Schritt: dein Spielkonto in den Hub holen", nextD: "Der HFH Client (PC, LDPlayer) liest beim Login im Spiel deine Spieler, Potentials und Teams und legt sie hier ab. Danach rechnen Simulator und AI Coach mit deinem echten Konto. Sichern oder Laden aus Datei brauchst du dafür nicht.",
+      nextH: "Nächster Schritt: dein Spielkonto in den Hub holen", nextD: "Der HFH Client (PC, LDPlayer) liest beim Login im Spiel deine Spieler, Potentials und Teams und legt sie hier ab. Danach rechnen Simulator und Team Coach mit deinem echten Konto. Sichern oder Laden aus Datei brauchst du dafür nicht.",
       nextB: "HFH Client herunterladen", nextApp: "Android-App", gameH: n => n === 1 ? "1 Spielkonto aus dem HFH Client" : `${n} Spielkonten aus dem HFH Client`, gameB: "Im Simulator öffnen", gameAll: "Alle Mitschnitte"
     },
     en: {
@@ -98,7 +98,7 @@
       bkDev: "This device before first login", bkAcc: "Account before merging", bkRestore: "Before restoring", bkImport: "Before loading from file",
       err: { cancel: "Login cancelled.", state: "Login expired, please try again.", token: "Discord did not confirm the login. Please try again.", user: "Could not read your Discord profile.", off: "Accounts are not switched on for this site yet." },
       full: "Your account is full (10 MB). Some data stays in this browser only.",
-      nextH: "Next step: bring your game account into the Hub", nextD: "The HFH Client (PC, LDPlayer) reads your players, potentials and teams when you log in to the game and puts them here. After that the simulator and the AI Coach work with your real account. You do not need Export or Load from file for this.",
+      nextH: "Next step: bring your game account into the Hub", nextD: "The HFH Client (PC, LDPlayer) reads your players, potentials and teams when you log in to the game and puts them here. After that the simulator and the Team Coach work with your real account. You do not need Export or Load from file for this.",
       nextB: "Download the HFH Client", nextApp: "Android app", gameH: n => n === 1 ? "1 game account from the HFH Client" : `${n} game accounts from the HFH Client`, gameB: "Open in the simulator", gameAll: "All captures"
     }
   };

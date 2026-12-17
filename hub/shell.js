@@ -20,7 +20,7 @@
     // darunter der Rest. Jede Fassung hat ihren eigenen Eintrag; der Schalter CC | Peak oben in der Kopfzeile bleibt (TWIN).
     ["cc/lineup", "teams", "cc", "CC-Simulator", "CC simulator", "Club-Contest-Team aufstellen und viele Matches simulieren: Wie viele Punkte macht dein Team?", "Set up your Club Contest team and simulate many matches: how much does your team score?", 1],
     ["cc/inventory", "teams", "cc", "Inventar (CC)", "Inventory (CC)", "Deine Spieler, Memories, Potentials und Coaches für den CC-Simulator.", "Your players, memories, potentials and coaches for the CC simulator."],
-    ["cc/ai-coach", "teams", "cc", "AI Coach (CC)", "AI Coach (CC)", "Tipps, wie dein Club-Contest-Team mehr Punkte macht.", "Tips on how your Club Contest team scores more."],
+    ["cc/ai-coach", "teams", "cc", "Team Coach (CC)", "Team Coach (CC)", "Tipps, wie dein Club-Contest-Team mehr Punkte macht.", "Tips on how your Club Contest team scores more.", 0, "ai coach ki-coach ki coach improve team verbessern improvements"],
     ["cc/tierlist", "teams", "cc", "CC-Tierlist", "CC tier list", "Spieler-Rangliste für Club Contest, aus dem Simulator.", "Player ranking for Club Contest, from the simulator."],
     ["wiki/cc-videos", "teams", "cc", "CC-Videos", "CC videos", "Erklärvideos zu Club Contest: Bestteams mit Rechnung, Guides, kommende SPs.", "Club Contest explainer videos: best teams with the math, guides, upcoming SPs."],
     ["scan/team", "teams", "cc", "Team-Scanner", "Team scanner", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt und im CC-Simulator geprüft. Alles bleibt in deinem Browser.", "Upload a lineup screenshot: the cards are recognised and checked in the CC simulator. Everything stays in your browser."],
@@ -28,7 +28,7 @@
     ["peak/meta", "teams", "peak", "Peak-Meta", "Peak meta", "Die stärksten Teams im PvP-Modus Peak, für Global und Japan.", "The strongest teams in the Peak PvP mode, Global and Japan.", 1],
     ["peak/inventory", "teams", "peak", "Inventar (Peak)", "Inventory (Peak)", "Deine Spieler für die Peak-Simulation.", "Your players for the Peak simulation."],
     ["peak/improve", "teams", "peak", "Peak-Team verbessern", "Improve Peak team", "Welcher Tausch dein Peak-Team am meisten stärkt.", "Which swap improves your Peak team the most."],
-    ["peak/ai-coach", "teams", "peak", "AI Coach (Peak)", "AI Coach (Peak)", "Tipps zu deinem Peak-Team.", "Tips for your Peak team."],
+    ["peak/ai-coach", "teams", "peak", "Team Coach (Peak)", "Team Coach (Peak)", "Tipps zu deinem Peak-Team.", "Tips for your Peak team.", 0, "ai coach ki-coach ki coach improve team verbessern"],
     ["peak/tierlist", "teams", "peak", "Peak-Tierlist", "Peak tier list", "Spieler-Rangliste für Peak.", "Player ranking for Peak."],
     ["wiki/peak-videos", "teams", "peak", "Peak-Videos", "Peak videos", "Erklärvideos zu Peak Challenge: Guide, Bestteams, Tierliste, kommende SPs.", "Peak Challenge explainer videos: guide, best teams, tier list, upcoming SPs."],
     ["wiki/team-builder", "teams", "both", "Team Builder", "Team Builder", "Team wie im Spiel zusammenstellen, mit Bonds und Teilen-Code.", "Build a team like in the game, with bonds and a share code.", 1],

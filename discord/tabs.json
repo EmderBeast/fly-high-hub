@@ -211,8 +211,8 @@
    "img": "wiki/vid/tab-me-leaderboard-2026-12-16.jpg"
   },
   "cc/ai-coach": {
-   "en": "AI Coach (CC)",
-   "de": "AI Coach (CC)",
+   "en": "Team Coach (CC)",
+   "de": "Team Coach (CC)",
    "den": "Tips for your CC team.",
    "dde": "Tipps zu deinem CC-Team.",
    "area": "teams",
@@ -222,8 +222,8 @@
    "img": "wiki/vid/tab-cc-ai-coach-2026-12-16.jpg"
   },
   "peak/ai-coach": {
-   "en": "AI Coach (Peak)",
-   "de": "AI Coach (Peak)",
+   "en": "Team Coach (Peak)",
+   "de": "Team Coach (Peak)",
    "den": "Tips for your Peak team.",
    "dde": "Tipps zu deinem Peak-Team.",
    "area": "teams",

@@ -1,4 +1,4 @@
-/* Peak Challenge – AI Coach (12.11.2026), like the CC-Simulator's AI Coach: a wizard with 8 steps (goal, team, subs and
+/* Peak Challenge – Team Coach (12.11.2026), like the CC-Simulator's Team Coach: a wizard with 8 steps (goal, team, subs and
  * libero, players, memories, potentials, coaches, analysis). At the end the coach tries every change that only uses what
  * you have (or the meta builds), measures each with the Peak Challenge engine against the chosen opponents and shows the
  * single suggestions with their gain, the best combination of them and upgrades for later, each with one tap to apply.
@@ -186,7 +186,7 @@ const AT = {
   kpot: ['Potentials', 'Potentials', 'Potentiels', 'Potenciales', 'Potenciais'], kcoach: ['Coach', 'Coach', 'Coach', 'Entrenador', 'Treinador'], kupg: ['Upgrade', 'Upgrade', 'Amélioration', 'Mejora', 'Melhoria'],
   pieces: ['Teile ansehen', 'See the pieces', 'Voir les pièces', 'Ver las piezas', 'Ver as peças'], fromInv: ['Inventar', 'inventory', 'inventaire', 'inventario', 'inventário'],
   fromChar: ['von {0}', 'from {0}', 'de {0}', 'de {0}', 'de {0}'], hasIt: ['trägt er schon', 'he wears it', 'il la porte', 'ya la lleva', 'ele já usa'],
-  teamName: ['{0} (AI Coach)', '{0} (AI Coach)', '{0} (AI Coach)', '{0} (AI Coach)', '{0} (AI Coach)']
+  teamName: ['{0} (Team Coach)', '{0} (Team Coach)', '{0} (Team Coach)', '{0} (Team Coach)', '{0} (Team Coach)']
 };
 const LI = {de: 0, en: 1, fr: 2, es: 3, pt: 4};
 const at = (k, ...a) => { const r = AT[k]; let s = r ? (r[LI[S.lang]] != null ? r[LI[S.lang]] : r[1]) : k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(String(v)); }); return s; };
@@ -525,7 +525,7 @@ function applyItems(items) {
   if (S[side] && S[side].cheer) T.cheer = S[side].cheer;
   S[side] = T; res.key = keyOf(T);
   const k = side === 'mine' ? 'mineName' : 'oppName';
-  S[k] = at('teamName', String(S[k] || '').replace(/ \((geändert|AI Coach)\)$/, '') || (side === 'mine' ? 'Team' : 'Team'));
+  S[k] = at('teamName', String(S[k] || '').replace(/ \((geändert|Team Coach)\)$/, '') || (side === 'mine' ? 'Team' : 'Team'));
   S.result = null; saveTeams(); draw();
   toast(at('applied'), items.map(x => x.c.txt()).join(' · ').slice(0, 140));
 }
@@ -535,8 +535,8 @@ const chip = (g, v, l, on, dis) => `<button type="button" class="chip ${on ? 'on
 function html() {
   const st = AC.step, k = ORDER[st], N = ORDER.length;
   const body = {goal: goalHtml, team: teamHtml, subs: subsHtml, chars: charsHtml, mems: memsHtml, pots: potsHtml, coach: coachHtml, eval: evalHtml}[k]();
-  return `<div class="grid pk-aigrid"><section class="panel" id="side" aria-label="AI Coach"><div class="ai pk-ai" id="pcAi" data-noi18n lang="${esc(S.lang)}">
-    <header class="ai-h"><p class="ai-eb"><span>AI Coach · Peak Challenge</span><span>${esc(at('stepOf', st + 1, N))}</span></p>
+  return `<div class="grid pk-aigrid"><section class="panel" id="side" aria-label="Team Coach"><div class="ai pk-ai" id="pcAi" data-noi18n lang="${esc(S.lang)}">
+    <header class="ai-h"><p class="ai-eb"><span>Team Coach · Peak Challenge</span><span>${esc(at('stepOf', st + 1, N))}</span></p>
       <h2 id="pcT" tabindex="-1">${esc(at(TITLES[k]))}</h2>
       <ol class="ai-steps">${ORDER.map((s, i) => `<li class="${i < st ? 'done' : ''}${i === st ? ' on' : ''}"><button type="button" data-pcstep="${i}" ${i === st ? 'aria-current="step"' : ''} title="${esc(at(NAMES[s]))}" aria-label="${esc(at('stepOf', i + 1, N) + ': ' + at(NAMES[s]))}">${i + 1}</button><span class="ai-sl" aria-hidden="true">${esc(at(NAMES[s]))}</span></li>`).join('')}</ol>
     </header>
