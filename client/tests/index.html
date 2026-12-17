@@ -27,6 +27,7 @@
   .tag { font-size: 12px; border-radius: 6px; padding: 0 6px; background: #2c3d5e; white-space: nowrap; }
   .tag.n { background: #5b3a0c; } .tag.w { background: #5a1f2a; } .tag.r { background: #27375e; } .tag.b { background: #1d4d3c; } .tag.m { background: #432a5e; }
   .dots { letter-spacing: 2px; color: var(--mute); } .dots b { color: var(--ok); } .done { color: var(--ok); font-weight: 700; }
+  .hint { color: #f5b942; font-size: 13px; }
   .sub { color: var(--mute); font-size: 13px; } .pts { color: var(--hot); font-weight: 700; }
   .note { border-left: 3px solid var(--hot); padding-left: 10px; }
   ol { margin: 0; padding-left: 20px; color: var(--soft); } li { margin: 3px 0; }
@@ -61,7 +62,7 @@
       <li>Install the <a href="/client/download/">HFH Client</a> and connect it to your Hub account: <i>Profile → Connect Hub account</i> (Discord login).</li>
       <li>Switch on <i>Mods → HUD on Garena + capture</i> and keep <i>Settings → Help improve the simulator</i> on.</li>
       <li>Open <i>Help improve the sim</i> in the client and switch on <i>Join the rewards</i>. Without it your matches stay anonymous and help the list, but nobody can be credited.</li>
-      <li>Pick an open test, put that card in your team (for “from the bench” tests on the bench, and never sub it in) and play Club Boss, Peak Challenge or Triple Clash.</li>
+      <li>Pick an open test, put that card in your team (for “From the bench” tests: keep it on the bench for the whole match and do not sub it in) and play Club Boss, Peak Challenge or Triple Clash.</li>
       <li>After the match the client sends it. The bot checks it within a few minutes and posts the result on Discord.</li>
     </ol>
   </div>
@@ -104,7 +105,7 @@
     list.sort((a, b) => (a.h >= need) - (b.h >= need) || (b.it.w || 0) - (a.it.w || 0) || b.it.pts - a.it.pts || a.it.nm.localeCompare(b.it.nm));
     $('#count').textContent = `${s.name}: ${open} open tests, ${list.length} shown.`;
     $('#rows').innerHTML = list.slice(0, shown).map(({ it, h }) => { const d = h >= need, left = Math.min(h, need);
-      return `<tr><td><b>${esc(it.nm)}</b> <span class="sub">${esc(it.r || '')}</span><br><span class="sub">${esc(it.ti)}${it.p && it.t !== 'r' ? ' · ' + esc(it.p) : ''}</span></td>
+      return `<tr><td><b>${esc(it.nm)}</b> <span class="sub">${esc(it.r || '')}</span><br><span class="sub">${esc(it.ti)}${it.p && it.t !== 'r' ? ' · ' + esc(it.p) : ''}</span>${(L.hints || {})[it.t] && !d ? '<br><span class="hint">' + esc(L.hints[it.t]) + '</span>' : ''}</td>
         <td class="h"><span class="tag ${it.t}">${esc(L.kinds[it.t] || it.t)}</span>${it.w ? ' <span class="tag w">wanted</span>' : ''}</td>
         <td class="n">${d ? '<span class="sub">done</span>' : `<span class="pts">${h > 0 ? Math.ceil(it.pts * L.half) : it.pts}</span> <span class="sub">pts</span>`}</td>
         <td class="n">${d ? '<span class="done">✓ confirmed</span>' : `<span class="dots"><b>${'●'.repeat(left)}</b>${'○'.repeat(need - left)}</span>`}</td></tr>`; }).join('') || '<tr><td colspan="4">Nothing in this view.</td></tr>';

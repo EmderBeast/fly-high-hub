@@ -8,8 +8,10 @@
 // Ohne ACCOUNTS_DB meldet /api/client/status {on:false}; ohne Discord-Login geht nur das Abrufen (lookup).
 //
 // Anmelden des Desktop-Clients (wie bei Fernseh-Apps):
-//   POST /api/client/link/start                 → {code, secret, url, expires_in}   Client zeigt code + öffnet url
-//   POST /api/client/link/approve {code}         (Browser, angemeldet im Hub) verbindet den Code mit dem Konto
+//   POST /api/client/link/start [{v:2}]         → {code, secret, url, expires_in}   Client zeigt code + öffnet url
+//          url enthält &k=<Bestätigungsschlüssel> (aus dem Geheimnis abgeleitet, nie angezeigt), k ist für approve Pflicht.
+//          v:2 (ab Client 1.2.7) wird nur noch mitgemerkt.
+//   POST /api/client/link/approve {code, k}      (Browser, angemeldet im Hub) verbindet den Code mit dem Konto
 //   POST /api/client/link/poll {code, secret}    → {status:"pending"} | {status:"ok", token, user}
 // Mit Token (Header  Authorization: Bearer <token>):
 //   GET    /api/client/me                        → {user, profiles:[…]}
@@ -47,6 +49,7 @@ const REGIONS = new Set(["gl", "jp", "pgl", "pjp"]); // Garena Global, Garena JP
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_links (code TEXT PRIMARY KEY, sh TEXT NOT NULL, uid TEXT, created INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS client_link_strict (code TEXT PRIMARY KEY)`,
   `CREATE TABLE IF NOT EXISTS client_tokens (id INTEGER PRIMARY KEY AUTOINCREMENT, th TEXT UNIQUE NOT NULL, uid TEXT NOT NULL, created INTEGER, seen INTEGER, label TEXT)`,
   `CREATE INDEX IF NOT EXISTS client_tokens_uid ON client_tokens(uid)`,
   `CREATE TABLE IF NOT EXISTS client_profiles (region TEXT NOT NULL, game_uid TEXT NOT NULL, uid TEXT NOT NULL, name TEXT, cos TEXT, updated INTEGER, seen INTEGER, PRIMARY KEY (region, game_uid))`,
@@ -155,14 +158,20 @@ function cleanCos(cos) {
 const validUid = u => typeof u === "string" && /^\d{1,20}$/.test(u);
 
 // ---------- Anmelden des Clients ----------
-async function linkStart(env, url) {
+// Bestätigungsschlüssel: aus dem gespeicherten Hash des Client-Geheimnisses abgeleitet (der Hash verlässt den Server nie)
+async function approveKey(sh) { return (await sha256("approve:" + sh)).slice(0, 24); }
+async function linkStart(req, env, url) {
+  let body = {}; try { body = await readJson(req, 200); } catch (e) {}
+  const strict = Number(body && body.v) >= 2;
   const db = env.ACCOUNTS_DB, now = Date.now();
   await db.prepare(`DELETE FROM client_links WHERE created < ?`).bind(now - LINK_TTL).run();
+  await db.prepare(`DELETE FROM client_link_strict WHERE code NOT IN (SELECT code FROM client_links)`).run();
   for (let i = 0; i < 5; i++) {
-    const code = linkCode(), secret = randomToken(24);
-    const r = await db.prepare(`INSERT OR IGNORE INTO client_links (code, sh, uid, created) VALUES (?, ?, NULL, ?)`).bind(code, await sha256(secret), now).run();
+    const code = linkCode(), secret = randomToken(24), sh = await sha256(secret);
+    const r = await db.prepare(`INSERT OR IGNORE INTO client_links (code, sh, uid, created) VALUES (?, ?, NULL, ?)`).bind(code, sh, now).run();
     if (r.meta && r.meta.changes === 0) continue;
-    return json({ code, secret, url: url.origin + "/client/link/?code=" + code, expires_in: LINK_TTL / 1000 });
+    if (strict) await db.prepare(`INSERT OR REPLACE INTO client_link_strict (code) VALUES (?)`).bind(code).run();
+    return json({ code, secret, url: url.origin + "/client/link/?code=" + code + "&k=" + await approveKey(sh), expires_in: LINK_TTL / 1000 });
   }
   return err("busy", 503);
 }
@@ -170,8 +179,15 @@ async function linkApprove(req, env, user) {
   let body; try { body = await readJson(req, 500); } catch (e) { return err("bad_json"); }
   const code = String(body.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (code.length !== 8) return err("bad_code");
-  const full = code.slice(0, 4) + "-" + code.slice(4);
-  const r = await env.ACCOUNTS_DB.prepare(`UPDATE client_links SET uid = ? WHERE code = ? AND uid IS NULL AND created >= ?`)
+  const full = code.slice(0, 4) + "-" + code.slice(4), k = String(body.k || "");
+  const db = env.ACCOUNTS_DB;
+  const row = await db.prepare(`SELECT l.sh, s.code AS strict FROM client_links l LEFT JOIN client_link_strict s ON s.code = l.code WHERE l.code = ? AND l.uid IS NULL AND l.created >= ?`)
+    .bind(full, Date.now() - LINK_TTL).first();
+  if (!row) return err("expired", 404);
+  // k ist immer Pflicht: alle Clients (1.2.3 bis 1.2.6 geprüft) öffnen genau die url aus link/start, die k enthält.
+  // Wer nur den sichtbaren Code kennt (z. B. aus einem Stream), kann ihn so nicht an sein eigenes Konto binden.
+  if (k !== await approveKey(row.sh)) return err("key", 403);
+  const r = await db.prepare(`UPDATE client_links SET uid = ? WHERE code = ? AND uid IS NULL AND created >= ?`)
     .bind(user.id, full, Date.now() - LINK_TTL).run();
   if (!r.meta || r.meta.changes !== 1) return err("expired", 404);
   return json({ ok: true });
@@ -188,7 +204,8 @@ async function linkPoll(req, env) {
   const label = String(body.label || "HFH Client").slice(0, 60);
   await db.batch([
     db.prepare(`INSERT INTO client_tokens (th, uid, created, seen, label) VALUES (?, ?, ?, ?, ?)`).bind(await sha256(tok), row.uid, now, now, label),
-    db.prepare(`DELETE FROM client_links WHERE code = ?`).bind(code)
+    db.prepare(`DELETE FROM client_links WHERE code = ?`).bind(code),
+    db.prepare(`DELETE FROM client_link_strict WHERE code = ?`).bind(code)
   ]);
   const u = await db.prepare(`SELECT id, name, avatar FROM users WHERE id = ?`).bind(row.uid).first();
   return json({ status: "ok", token: tok, user: publicUser(u) });
@@ -423,7 +440,7 @@ export async function onRequest(ctx) {
     if (!loginOn(env)) return err("login_off", 503);
 
     // Vom Desktop-Client (kein Browser → kein Origin-Schutz nötig, dafür Geheimnis bzw. Token)
-    if (path === "link/start" && m === "POST") return linkStart(env, url);
+    if (path === "link/start" && m === "POST") return linkStart(req, env, url);
     if (path === "link/poll" && m === "POST") return linkPoll(req, env);
     if (path === "konto" && m === "PUT") {
       const user = await tokenUser(req, env);
