@@ -16598,7 +16598,7 @@ function renderSide() {
   else if (S.tab === 'coach') { side.innerHTML = back + aiHtml(); bindAi(side); }
   else if (S.tab === 'inv') { side.innerHTML = back + invHtml(); bindInv(side); }
   else if (S.tab === 'pteam' && HFH.PTEAM) { side.innerHTML = back + pteamHtml(); bindPteam(side); }
-  else if (S.tab === 'tier') { if (HFH.TIER2) { side.innerHTML = back + tier2Html(); bindTier2(side); } else { side.innerHTML = back + tierHtml(); bindTier(side); } }
+  else if (S.tab === 'tier') { if (HFH.TIER2) { side.innerHTML = back + (HFH.TIER2.m === 3 ? tier3Html() : tier2Html()); bindTier2(side); } else { side.innerHTML = back + tierHtml(); bindTier(side); } }
   else side.innerHTML = ''; // the lineup page: no player bank any more, the players come from the player selection under the court
   const sb = $('#sBack'); if (sb) sb.addEventListener('click', () => setNav('lineup'));
 }
@@ -19705,6 +19705,79 @@ function tier2Html() {
     <div class="sp-head" data-noi18n><h2>${T.title}</h2><p class="hint">${esc(T.hint)}</p><p class="hint">${esc(T.stand(D2.date, D2.ver))}</p></div>
     <div class="tl-f" data-noi18n>
       <div class="chips" role="group" aria-label="Region">${chip('reg', 'gl', T.gl)}${chip('reg', 'jp', T.jp)}</div>
+      <div class="chips" role="group" aria-label="Rarity">${chip('rar', 'all', HFH.LANG === 'de' ? 'Alle Seltenheiten' : 'All rarities')}${['SP', 'UR', 'SSR', 'SR'].map(r => chip('rar', r, r)).join('')}</div>
+      <div class="chips" role="group" aria-label="Position">${chip('pos', 'all', HFH.LANG === 'de' ? 'Alle Positionen' : 'All positions')}${['WS', 'MB', 'S', 'Li', 'OP'].map(r => chip('pos', r, r)).join('')}</div>
+    </div>
+    <div class="tl-tab">${rows}</div>
+  </div>`;
+}
+// ---------------------------------------------------------------- Tierlist v3 (14.12.2026, the owner: never rate a card by only
+// putting him into a best team, "du hast ja schon die besten Teams pro Charakter und nimmst das dann als Beispiel", "auch für die
+// Tierlisten"; rank = "Score des eigenen Bestteams"). From tools/tier3 (HFH.TIER2 with m: 3): per region every SR+ character with
+// his OWN best team (the team search builds the team around him, he plays the whole match). The big number is that team's score in
+// % of the best team (average of the four opponent specialties); next to it what he adds over an N card in his team and what he
+// would reach only put on his best slot of the page team (spot, never his value).
+const TL3_T = {
+  de: {own: 'Eigenes Bestteam', spot: 'Nur eingesetzt', ownN: 'Beitrag', share: 'Anteil', role: 'Rolle', bench: 'Bank', team: 'Sein eigenes Bestteam', vs: 'gegen', start: 'Start', end: 'Ende', li: 'Libero', show: 'Team', showT: sp => `Sein Team gegen ${sp} als Aufstellung zeigen`,
+    hint: 'Jede Karte ab SR wird nur mit ihrem eigenen Bestteam bewertet: Die Team-Suche baut um sie herum ein ganzes Team (sie spielt das ganze Match, auf den anderen Plätzen dürfen alle starken Karten, ihre Schulkameraden und Bond-Partner stehen, mit Wechseln, Libero, Bank und Aufschlag-Trick). Die große Zahl ist der Score dieses Teams in % des besten Teams der Seite, als Mittelwert gegen Receive, Power, Quick und Block. Eine Karte wird NIE nur in ein fertiges Bestteam getauscht und das als Wert genommen. Tippe auf eine Karte für ihr Team, die Zahlen je Gegner und die Begründung.',
+    stand: (d, v) => `Stand ${d} · Simulator ${v}. Je Wert 1000 Matches auf denselben Seeds wie das beste Team (Abweichung meist unter ±0,5 %). Alle Spieler Lv. 80, Skills max, eigene Memory, Potentials nach dem Potential-Guide.`,
+    rank: {S: 'Ein Team um ihn ist Meta: 97 % oder mehr des besten Teams.', A: 'Sehr stark: Sein Team kommt auf 93 bis 97 % des besten Teams.', B: 'Stark: 88 bis 93 %.', C: 'Gut spielbar: 82 bis 88 %.', D: 'Brauchbar: 75 bis 82 %.', E: 'Schwach: 65 bis 75 %.', F: 'Selbst das beste Team um ihn bleibt unter 65 % des besten Teams.', L: 'Liberos stehen extra: Im CC ändert der Libero den Score kaum. Ihr Wert ist hier der Score des besten Teams mit ihnen als Libero.'},
+    m: 'Hauptangreifer', s: 'spielt das ganze Match', w: 'Wechselspieler', l: 'Libero'},
+  en: {own: 'Own best team', spot: 'Only put in', ownN: 'Adds', share: 'Share', role: 'Role', bench: 'Bench', team: 'His own best team', vs: 'vs', start: 'Start', end: 'End', li: 'Libero', show: 'Team', showT: sp => `Show his team vs ${sp} as a lineup`,
+    hint: 'Every card from SR up is rated only by its own best team: the team search builds a whole team around it (it plays the whole match; the other slots may take any strong card, its school mates and bond partners, with subs, libero, bench and serve trick). The big number is that team\'s score in % of the site\'s best team, averaged over Receive, Power, Quick and Block. A card is NEVER just swapped into a finished best team and rated by that. Tap a card for its team, the numbers per opponent and the reason.',
+    stand: (d, v) => `As of ${d} · simulator ${v}. 1000 matches per value on the same seeds as the best team (error mostly below ±0.5 %). All players Lv 80, skills max, own memory, potentials from the Potential Guide.`,
+    rank: {S: 'A team around him is meta: 97 % or more of the best team.', A: 'Very strong: his team reaches 93 to 97 % of the best team.', B: 'Strong: 88 to 93 %.', C: 'Good: 82 to 88 %.', D: 'Usable: 75 to 82 %.', E: 'Weak: 65 to 75 %.', F: 'Even the best team around him stays below 65 % of the best team.', L: 'Liberos stand apart: in CC the libero hardly changes the score. Their value here is the score of the best team with them as libero.'},
+    m: 'main scorer', s: 'plays the whole match', w: 'substitute', l: 'libero'}
+};
+const tl3L = () => TL3_T[HFH.LANG === 'de' ? 'de' : 'en'];
+function tl3Why(x) {
+  const de = HFH.LANG === 'de', T = tl3L(), c = ch(x.id), P = Object.entries(x.per), nm = id => { const d = ch(id); return d ? HFH.shortName(d.name) : id; };
+  const b = x.per[x.best], out = [];
+  out.push(de ? `Bewertet mit seinem eigenen Bestteam: Die Team-Suche hat um ${HFH.shortName(c.name)} herum ein Team gebaut, in dem er das ganze Match spielt. Gemittelt über die ${P.length} Gegner kommt es auf ${tl2P(x.v)} des besten Teams.`
+    : `Rated by his own best team: the team search built a team around ${HFH.shortName(c.name)} in which he plays the whole match. Averaged over the ${P.length} opponents it reaches ${tl2P(x.v)} of the best team.`);
+  const rl = b[1] === 'm' ? (de ? 'als Hauptangreifer' : 'as the main scorer') : b[1] === 'l' ? (de ? 'als Libero' : 'as the libero') : b[1] === 'w' ? (de ? 'als Wechselspieler' : 'as a substitute') : (de ? `das ganze Match (Hauptangreifer: ${nm(x.team.main)})` : `the whole match (main scorer: ${nm(x.team.main)})`);
+  out.push(de ? `Am besten gegen ${TL2_SP[x.best]}: ${tl2P(b[0])} des besten Teams, er spielt ${rl} und macht ${tl2P(b[3])} des Scores.` : `Best vs ${TL2_SP[x.best]}: ${tl2P(b[0])} of the best team; he plays ${rl} and makes ${tl2P(b[3])} of the score.`);
+  const sch = c.school && [...new Set([...x.team.s, ...x.team.e])].filter(id => id !== x.id && ch(id) && ch(id).school === c.school).length;
+  if (sch >= 2) out.push(de ? `Das Team ist um ihn gebaut: ${sch} weitere Spieler aus ${c.school} stehen mit ihm auf dem Feld (Schulbonus, gemeinsame Bonds).` : `The team is built around him: ${sch} more ${c.school} players stand on court with him (school bonus, shared bonds).`);
+  if (x.spot != null && x.v - x.spot >= 1) out.push(de ? `Hätte man ihn nur auf seinen besten Platz im Bestteam der Seite gesetzt, wären es nur ${tl2P(x.spot)} gewesen: Sein eigenes Team holt ${tl2P(x.v - x.spot)} mehr heraus. Deshalb zählt nur das eigene Team.` : `Only put on his best slot of the site's best team he would reach just ${tl2P(x.spot)}: his own team gets ${tl2P(x.v - x.spot)} more. That is why only the own team counts.`);
+  if (b[2] != null && b[1] !== 'l') out.push(b[2] < 1 ? (de ? `Sein eigener Anteil daran ist klein: Mit einer N-Karte auf seinem Platz wäre dieses Team weniger als 1 % schwächer, der Score kommt von den Mitspielern.` : `His own part in it is small: with an N card on his slot this team would be less than 1 % weaker; the score comes from the team mates.`)
+    : (de ? `Er selbst trägt dazu ${tl2P(b[2])} bei: So viel schwächer wäre dieses Team mit einer N-Karte auf seinem Platz.` : `He himself adds ${tl2P(b[2])}: that much weaker this team would be with an N card on his slot.`));
+  const lo = P.slice().sort((p, q) => p[1][0] - q[1][0])[0];
+  if (P.length > 1 && b[0] - lo[1][0] >= 5) out.push(de ? `Am schwächsten gegen ${TL2_SP[lo[0]]} (${tl2P(lo[1][0])}).` : `Weakest vs ${TL2_SP[lo[0]]} (${tl2P(lo[1][0])}).`);
+  if (P.length < 4) out.push(de ? `Nur gegen ${P.map(p => TL2_SP[p[0]]).join(', ')} gerechnet.` : `Only rated vs ${P.map(p => TL2_SP[p[0]]).join(', ')}.`);
+  return out.join(' ');
+}
+function tl3Det(x, t, rk) {
+  const T = tl3L(), T2 = tl2L(), c = ch(x.id), de = HFH.LANG === 'de';
+  const hd = id => { const d = id && ch(id); return d ? `<span class="tl2-h${id === x.id ? ' me' : ''}" title="${esc(d.name)}">${HFH.ART.head(d)}</span>` : ''; };
+  const R2 = HFH.PTEAM && HFH.PTEAM[TL2.reg], has = k => !!(R2 && R2.T[x.id] && R2.T[x.id][k]);
+  const rl = r => r === 'm' ? T2.m : r === 'l' ? T2.l : r === 'w' ? T2.w : T2.s;
+  const per = Object.keys(TL2_SP).map(k => { const p = x.per[k]; return `<tr${k === x.best ? ' class="on"' : ''}><td class="tl2-tb">${p && has(k) ? `<button type="button" class="btn small" data-tl2team="${x.id}" data-tl2sp="${k}" title="${esc(T.showT(TL2_SP[k]))}">${T.show}</button>` : ''}</td><th>${T.vs} ${TL2_SP[k]}</th>`
+    + (p ? `<td class="num"><b>${tl2P(p[0])}</b></td><td class="num">${p[4] != null ? tl2P(p[4]) : '–'}</td><td>${esc(rl(p[1]))}</td><td class="num">${p[2] != null && p[1] !== 'l' ? tl2P(p[2]) : '–'}</td><td class="num">${tl2P(p[3])}</td>` : '<td colspan="5" class="muted">–</td>') + '</tr>'; }).join('');
+  const head = `<tr><th></th><th></th><th class="num">${T.own}</th><th class="num">${T.spot}</th><th>${T.role}</th><th class="num">${T.ownN}</th><th class="num">${T.share}</th></tr>`;
+  const sub = x.team.s.some((id, i) => id !== x.team.e[i]), bench = (x.team.bench || []).filter(id => !x.team.e.includes(id) && !x.team.s.includes(id));
+  const team = `<div class="tl2-team"><b>${T.team} (${T.vs} ${TL2_SP[x.best]}: ${tl2P(x.per[x.best][0])} ${T2.of})</b><div class="tl2-row"><small>${sub ? T.start : ''}</small>${x.team.s.map(hd).join('')}${x.team.li ? `<small>${T.li}</small>${hd(x.team.li)}` : ''}</div>`
+    + (sub ? `<div class="tl2-row"><small>${T.end}</small>${x.team.e.map(hd).join('')}</div>` : '') + (bench.length ? `<div class="tl2-row"><small>${T.bench}</small>${bench.map(hd).join('')}</div>` : '') + '</div>';
+  return `<div class="tl-det tl2-det" data-noi18n>${tl2Card(x, rk, 'div')}<div><h3>${esc(c.name)} <small>· ${t === 'L' ? 'Li' : t} #${rk} · ${T.own} ${tl2P(x.v)} ${T2.of}</small></h3>
+    <p class="tl2-tags"><span class="tl2-tag r-${x.role}">${T2[x.role]}</span></p>
+    <p>${esc(tl3Why(x))}</p><div class="tl2-perw"><table class="tl2-per"><thead>${head}</thead><tbody>${per}</tbody></table></div>${team}
+    ${has(x.best) ? `<div class="row"><button type="button" class="btn small" data-tl2team="${x.id}" data-tl2sp="${x.best}">${de ? 'Aufstellung mit Wechseln zeigen' : 'Show lineup with subs'}</button></div>` : ''}</div></div>`;
+}
+function tier3Html() {
+  const D2 = HFH.TIER2, T = tl3L(), T2 = tl2L(), L2 = D2[TL2.reg] || [];
+  const chip = (k, v, lab) => `<button type="button" data-tl2f="${k}" data-tl2v="${v}" aria-pressed="${TL2[k] === v}">${esc(lab)}</button>`;
+  const card = (x, rk, tag) => tl2Card(Object.assign({}, x, {b: x.v}), rk, tag);
+  const rows = 'SABCDEFL'.split('').map(t => {
+    const all = L2.filter(x => x.t === t), vis = all.filter(tl2Show), sel = vis.find(x => x.id === TL2.sel);
+    if (t === 'L' && !all.length) return '';
+    const why = `<details class="tl-why" data-noi18n><summary>${t === 'L' ? T2.l : T2.why(t)} · ${T2.n(vis.length)}</summary><p>${esc(T.rank[t])}</p>`
+      + (vis.length ? `<ol>${vis.map(x => `<li><b>${esc(ch(x.id).name)}</b> <span class="num">${tl2P(x.v)}</span> – ${esc(tl3Why(x))}</li>`).join('')}</ol>` : '') + '</details>';
+    return `<div class="tl-row"><div class="tl-l" style="background:${TL_COL[t] || '#b8c7d9'}" data-noi18n>${t === 'L' ? 'Li' : t}</div><div class="tl-cs">${vis.map(x => card(x, all.indexOf(x) + 1)).join('')}</div></div>${sel ? tl3Det(sel, t, all.indexOf(sel) + 1) : ''}${why}`;
+  }).join('');
+  return `<div class="stack spage tl" style="gap:12px">
+    <div class="sp-head" data-noi18n><h2>${T2.title}</h2><p class="hint">${esc(T.hint)}</p><p class="hint">${esc(T.stand(D2.date, D2.ver))}</p></div>
+    <div class="tl-f" data-noi18n>
+      <div class="chips" role="group" aria-label="Region">${chip('reg', 'gl', T2.gl)}${chip('reg', 'jp', T2.jp)}</div>
       <div class="chips" role="group" aria-label="Rarity">${chip('rar', 'all', HFH.LANG === 'de' ? 'Alle Seltenheiten' : 'All rarities')}${['SP', 'UR', 'SSR', 'SR'].map(r => chip('rar', r, r)).join('')}</div>
       <div class="chips" role="group" aria-label="Position">${chip('pos', 'all', HFH.LANG === 'de' ? 'Alle Positionen' : 'All positions')}${['WS', 'MB', 'S', 'Li', 'OP'].map(r => chip('pos', r, r)).join('')}</div>
     </div>
