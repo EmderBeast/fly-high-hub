@@ -51,4 +51,30 @@ Nach Club Contest (pvp_type 9, kind `cc`), Peak Challenge/Arena (2, `peak`) oder
 - Grenzen: 3 MB gzip / 40 MB entpackt je Match, 40 am Tag je Anschluss, 2 GB gesamt. `SIMDATA_OFF=1` schaltet ab.
 - `GET ?stats=1` öffentlich (Anzahl), Liste `GET [?since=ID&kind=&limit=]`, Datei `GET ?id=N`, `POST {op:"delete",id}` nur Emder.
 - Inhalt nach Anonymisierung (Emre 16.12.: im Text nennen, Hinweis nicht neu zeigen): je Karte ID, Level, Sterne, Training, Skills, Resonanz, fertige Werte, alle angelegten Potentials (Stufe, Haupt-/Nebenwerte), Memory (Stufe/Ausbau), Coach, Support, Bonds, Taktiken, Kampfkraft; Peak beide Seiten, CC Gegner = Boss.
+- Spielserver (17.12.2026): Kopfzeilen `X-HFH-Server` (Kürzel `gl|na|jp|tw|sea|kr|cn`) und `X-HFH-LS` (Rohwert `<operator>:<ls_id>` aus dem
+  Login-Paket 0x0101, z. B. `garena:3019`). Der Hub entscheidet das Kürzel selbst aus dem Rohwert (Tabelle `client_seen_srv`), Spalten `srv`, `ls`.
+  `?stats=1` zählt zusätzlich je Server (`srv`), die Liste filtert mit `?srv=gl` (`?srv=?` = ohne Server).
 - Test: `node tools/client/simdata-test.mjs`.
+
+## Teams anderer Spieler je Server (17.12.2026)
+
+Emre: „aus den Mitschnitten andere Leute auch sehen, z. B. beim Match Guess welche Charaktere da sind, und das je Server trennen“
+(NA-Spieler haben im selben Match Guess andere Teams). Gehört zum Schalter „Help improve the simulator“.
+
+Der Client (`hfh_client_seen.py`, `hfh_client_server.py`) schickt an `POST /api/client/seen` (`functions/api/client/seen.js`):
+
+- `kind:"mg"`: Match-Guess-Stand des Spielservers (0x4901/0x4905): Runde, je Tag beide Schulen mit Aufstellung, Laune, Buff, Support, Ergebnis.
+- `kind:"opp"`: die Gegner, die die Lobby von Peak Challenge (0x1401, `mode:"peak"`) und Triple Clash (0x4A01, `mode:"tc"`) anbietet:
+  je Team Karten (ID, Level, Sterne, Resonanz, Training, Memory), Coach, Support, Bonds, Specialty, Kampfkraft auf 1000 gerundet.
+  Kein Name, keine Spieler-ID: `who` = 5 Hex-Zeichen eines Hashes (nur damit derselbe Gegner nicht doppelt zählt), Rang nur als Stufe 1–5.
+- Immer dabei: `ls` (Rohwert des Spielservers) und `srv` (Kürzel, falls der Client es kennt). Der Hub trennt alles nach `ls`.
+- Server-Namen: `garena:3019` = Global ist fest. Ein unbekannter Server steht unter seiner Nummer, bis Emder ihn auf `/client/meta/` benennt
+  (`POST {op:"label", ls, code}`), oder er meldet denselben Match-Guess-Tag wie ein benannter Server, dann übernimmt er dessen Namen.
+  `POST {op:"forget", ls}` verwirft die Daten eines Servers (nur Emder).
+- Lesen (öffentlich): `GET ?servers=1` (Liste + Kürzel-Tabelle, die der Client einmal am Tag holt), `GET ?mg=1[&srv=]` (je Server der
+  Match-Guess-Stand im Format von `tools/matchguess/capture/term<N>.json`; je Tag gilt die Fassung, die die meisten Anschlüsse melden),
+  `GET ?usage=1&srv=&mode=peak|tc[&season=&tier=]` (meistgespielte Karten, Coaches, Specialties).
+- Grenzen: 300 Meldungen am Tag je Anschluss, 300 KB je Meldung. `SEEN_OFF=1` schaltet ab.
+- Seite: `/client/meta/` (Reiter je Server). Match Guess anderer Server: `tools/matchguess/hubcaps.py` holt `?mg=1` alle 30 Minuten
+  (Workflow „Match Guess auto“), `auto.py` rechnet je Server nach `data/auto-days-<srv>.json`, `mkmg.py` trägt NA ins Wiki ein.
+- Test: `node tools/client/seen-test.mjs`.
