@@ -10,7 +10,9 @@
 //   0x0801 PackItemInfoS2C     Rucksack (318 Supreme Recruit Ticket = SP-Ticket, 240/314 Ultra, 111 Recruit, 9901 Memory Recruit)
 //   0x0F01 LotteryInfoS2C      Banner-Zähler: share_data je Pity-Gruppe (90 = alle SP-Banner, 26 = Ultra), Feld 7 = Züge seit dem
 //                              letzten SP (Grenze 140 = URCumulativeMax in cumulativeruleconfig; Feld 2 ist der 80er-Zähler)
-//   -> res {diamonds, starGems, gold, spTickets, ultraTickets, recruitTickets, memoryTickets, pity, ultraPity} für den Pull-Planer
+//                              204000005/204000003 Kaffee-/Bananenmilch-Gutscheine (20 = 1 Milch = +1 Resonanz SP/UR), 204000006/204000004 Milch
+//   -> res {diamonds, starGems, gold, spTickets, ultraTickets, recruitTickets, memoryTickets, coffeeVouchers, bananaVouchers,
+//           coffeeMilk, bananaMilk, pity, ultraPity} für den Pull-Planer
 // Die HFH-Connect-App (Modus "Konto lesen") und das PC-Relay schneiden sie nur mit. Diese Datei macht daraus dasselbe
 // {hfhscan: 1, players, pots, memories, memoryCopies, coaches, cheers}, das der HFH-Bot nach einer Stunde Scannen liefert;
 // cc/index.html (accountImport) übernimmt es unverändert in "Mein Account".
@@ -21,7 +23,8 @@
 (function (root) {
   'use strict';
   const MSGS = ['0901', '1801', '3C01', '5501', '2501', '0407', '0801', '0F01', '0B01'];
-  const CUR = {diamonds: 108, starGems: 109, gold: 100}, ITEM = {spTickets: [318], ultraTickets: [240, 314], recruitTickets: [111], memoryTickets: [9901]};
+  const CUR = {diamonds: 108, starGems: 109, gold: 100}, ITEM = {spTickets: [318], ultraTickets: [240, 314], recruitTickets: [111], memoryTickets: [9901],
+    coffeeVouchers: [204000005], bananaVouchers: [204000003], coffeeMilk: [204000006], bananaMilk: [204000004]};
   const PITY_SP = 90, PITY_ULTRA = 26;
   const SLOTS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const STAT = {0: 'Quick', 1: 'Power', 2: 'Set', 3: 'Block', 4: 'Receive', 5: 'Serve', 6: 'Save',
