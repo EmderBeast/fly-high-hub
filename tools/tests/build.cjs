@@ -89,7 +89,9 @@ for (const m of D.memories) {
 }
 
 const out = { v: new Date().toISOString().slice(0, 10), data: D.version, sim: H.sim, need: NEED, half: 0.5, servers: SERVERS, tiers: TIERS,
-  kinds: { s: "Skill", r: "Resonance", n: "From the bench", b: "Bond", m: "Memory" }, items };
+  kinds: { s: "Skill", r: "Resonance", n: "From the bench", b: "Bond", m: "Memory" },
+  // Hinweis je Art, den Seite, Bot und Client an jedem Eintrag dieser Art zeigen
+  hints: { n: "Keep this card on the bench for the whole match. Do not sub it in." }, items };
 const file = path.join(ROOT, "client", "tests", "list.json");
 fs.mkdirSync(path.dirname(file), { recursive: true });
 // Datum nur ändern, wenn sich der Inhalt geändert hat (sonst entsteht bei jedem Lauf ein Diff)
