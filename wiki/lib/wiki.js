@@ -1928,6 +1928,8 @@ window.HFH_JPCHG.params = {
     apply(); addEventListener("hashchange", apply);
   })();
 
-  const HFHW = window.HFHW = { route, render: route, jump: null, slug, relChars: () => Object.values(RELC), charName: (id) => relName(RELC[id] || { id }) };
+  const HFHW = window.HFHW = { route, render: route, jump: null, slug, relChars: () => Object.values(RELC), charName: (id) => relName(RELC[id] || { id }),
+    // Events wie auf der Events-Seite (mit Prognosen 🔮), für den Diamanten-Rechner (lib/diaev.js, 18.12.2026)
+    evList: (reg, withPred) => evList(reg === "jp" ? "jp" : "gl", !!withPred) };
   route();
 })();
