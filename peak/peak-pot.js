@@ -1,4 +1,6 @@
-/* Peak Challenge – tab "Potentials" (12.11.2026): the best potential build per Global character in Peak matches.
+/* Peak Challenge – tab "Potentials" (12.11.2026, new calculation 18.12.2026 with tools/peak/pot/peakpot.js: Global and JP cards,
+ * each in the best meta team of his region that really plays him, see P.method; the text below is the old method of 12.11.):
+ * the best potential build per Global character in Peak matches.
  * Data: window.PEAK_POT (peak-pot-data.js), made with the page's match engine (HFH.PvP, first to 5 points). Each character
  * takes the spot of his position in the best Global meta team (lineup after its substitutions; a spiker is the attacker his
  * team plays for, a setter is the one who sets): half of the matches as challenger against the top 5 Global defenses, half as the defense against the top 5
@@ -23,7 +25,11 @@ const mainName = k => STAT[k] + (basic(k) ? ' %' : '');
 const T = {
   de: {loc: 'de-DE', title: 'Potentials für die Peak Challenge',
     mode: 'Nur für Peak. Im Club Contest ist oft ein anderer Aufbau besser: oben auf „CC“ umschalten.', cc: 'CC-Fassung', perfect: 'Perfekte Potentials (Peak)',
-    intro: 'Für jeden Global-Charakter der beste Potential-Aufbau in Peak-Matches (ein Satz bis 5 Punkte): 4er- und 2er-Set, das Teil für Platz I, die Hauptwerte auf II, IV und VI und die Reihenfolge der Nebenwerte. Tippe auf einen Charakter für die Details.',
+    intro: 'Für jeden Charakter (Global und JP) der beste Potential-Aufbau in Peak-Matches (ein Satz bis 5 Punkte): 4er- und 2er-Set, das Teil für Platz I, die Hauptwerte auf II, IV und VI und die Reihenfolge der Nebenwerte. Tippe auf einen Charakter für die Details.',
+    how2: (d, v, hi, lo) => `Stand ${d} · Engine ${v}. Jeder Charakter spielt im besten Angriffs-Team und im besten Verteidigungs-Team seiner Region, das ihn wirklich einsetzt (Global-Karten in Global-Teams, JP-Karten in allen Teams), gegen die Top 5 der Gegenseite. Spielt ihn kein Meta-Team, oder nur als Starter-Trick (nach Ballwechsel 1 ausgewechselt) bzw. ungenutzt auf der Bank, übernimmt er den Platz seiner Position im besten Team. SP, UR und SSR: ${hi} Matches pro Aufbau, alle anderen ${lo}. Alle Teile auf +12.`,
+    xn: {aw: 'Awareness bringt ihm nichts: Seine Angriffs-Crits sind durch Skills erzwungen.', rf: 'Reflex bringt ihm nichts: Seine Abwehr-Crits sind durch Skills erzwungen.'},
+    jp: 'JP', spot: 'Kein Meta-Team spielt ihn: auf dem Platz seiner Position im besten Team getestet.', trick: 'Die Meta-Teams nutzen ihn nur als Starter-Trick oder lassen ihn auf der Bank: auf dem Platz seiner Position im besten Team getestet.',
+    t3: (sets, d, v) => `2+2+2 (${sets}): ${d} gegenüber 4+2 (${v}). Drei 2er-Boni, aber kein 4er-Effekt.`, t3v: ['besser', 'fast gleich', '4+2 ist besser'],
     how: (d, v) => `Stand ${d} · Engine ${v}. Jeder Charakter übernimmt den Platz seiner Position im besten Global-Meta-Team (Aufstellung nach den Wechseln; ein Angreifer bekommt die Bälle, ein Zuspieler stellt). Die Hälfte der Matches spielt er als Herausforderer gegen die Top 5 Verteidigungen, die andere Hälfte als Verteidigung gegen die Top 5 Angriffsteams. SP, UR und SSR: 200 Matches pro Aufbau, alle anderen 100. Alle Teile auf +12.`,
     noise: 'Die Zahlen sind Punkte pro Satz. Ein Satz ist kurz, deshalb schwankt das Ergebnis: Unterschiede bis etwa 0,1 Punkte liegen im Rahmen der Messgenauigkeit. Was so nah beieinander liegt, steht als „fast gleich“ oder „egal“ da.',
     slotI: 'Platz I hat immer den Hauptwert des Sets, aus dem das Teil kommt. Den Hauptwert wählst du nur auf II, IV und VI.',
@@ -38,7 +44,11 @@ const T = {
     sides: {a: 'Nur als Herausforderer getestet.', d: 'Nur als Verteidigung getestet.'}},
   en: {loc: 'en-US', title: 'Potentials for the Peak Challenge',
     mode: 'Peak only. In Club Contest another build is often better: switch to “CC” at the top.', cc: 'CC version', perfect: 'Perfect potentials (Peak)',
-    intro: 'For every Global character the best potential build in Peak matches (one set to 5 points): 4-set and 2-set, the piece for slot I, the main stats on II, IV and VI and the order of the substats. Tap a character for the details.',
+    intro: 'For every character (Global and JP) the best potential build in Peak matches (one set to 5 points): 4-set and 2-set, the piece for slot I, the main stats on II, IV and VI and the order of the substats. Tap a character for the details.',
+    how2: (d, v, hi, lo) => `As of ${d} · Engine ${v}. Each character plays in the best attack team and the best defense team of his region that really uses him (Global cards in Global teams, JP cards in all teams), against the other side’s top 5. If no meta team plays him, or only as a starter trick (subbed out after rally 1) or unused on the bench, he takes his position’s spot in the best team. SP, UR and SSR: ${hi} matches per build, all others ${lo}. All pieces on +12.`,
+    xn: {aw: 'Awareness does nothing for him: his attack crits are forced by skills.', rf: 'Reflex does nothing for him: his defence crits are forced by skills.'},
+    jp: 'JP', spot: 'No meta team plays him: tested on his position’s spot in the best team.', trick: 'The meta teams only use him as a starter trick or leave him on the bench: tested on his position’s spot in the best team.',
+    t3: (sets, d, v) => `2+2+2 (${sets}): ${d} vs. 4+2 (${v}). Three 2-piece bonuses but no 4-set effect.`, t3v: ['better', 'nearly equal', '4+2 is better'],
     how: (d, v) => `As of ${d} · Engine ${v}. Each character takes the spot of his position in the best Global meta team (lineup after its substitutions; a spiker gets the balls, a setter sets). He plays half of the matches as challenger against the top 5 defenses and the other half as the defense against the top 5 attack teams. SP, UR and SSR: 200 matches per build, all others 100. All pieces on +12.`,
     noise: 'The numbers are points per set. A set is short, so results vary: differences up to about 0.1 points are within measurement accuracy. Options that close are shown as “nearly equal” or “any”.',
     slotI: 'Slot I always has the main stat of the set its piece comes from. You only choose the main stat on II, IV and VI.',
@@ -86,9 +96,10 @@ function card(c, g) {
   const good = g.subs.filter(x => x[1] > Math.max(0.03, 1.5 * (x[2] || 0)));
   const low = !(g.g > Math.max(0.1, 2 * (g.gs || 0)));
   const t4 = ties(g.f4).filter(x => x !== g.s4), eq4 = !t4.length ? '' : `<br><small>${g.f4 && t4.length === g.f4.length - 1 ? L.all4 : L.near + ': ' + esc(t4.join(', '))}</small>`;
-  const sideNote = g.sd === 'a' || g.sd === 'd' ? `<small>${L.sides[g.sd]}</small>` : '';
+  const sideNote = (g.sd === 'a' || g.sd === 'd' ? `<small>${L.sides[g.sd]}</small> ` : '') + (g.own === 0 ? `<small>${g.st ? L.trick : L.spot}</small>` : '') + (g.x || []).map(k => L.xn && L.xn[k] ? ` <small>${L.xn[k]}</small>` : '').join('');
+  const t3 = g.t3 ? (() => { const [sets, , d, se] = g.t3, lim = Math.max(0.05, 2 * (se || 0)); return `<div class="pp-tl">2+2+2</div><p class="pp-t"><span class="${d > -lim ? 'eq' : ''}">${esc(L.t3(sets.join(' / '), Math.abs(d) < 0.005 ? '±0' : sgn(d), L.t3v[d > lim ? 0 : d > -lim ? 1 : 2]))}</span></p>`; })() : '';
   return `<details class="pp-c" data-pp="${c.id}" ${St.open.has(c.id) ? 'open' : ''}><summary>${face(c)}
-      <span class="pp-nm"><b>${esc(c.name)}</b><small>${c.rarity} · ${c.pos} · ${L.role[g.r] || g.r}</small><span class="pp-sets"><b>4×</b> ${esc(g.s4)} <b>+ 2×</b> ${esc(two.join(' / '))}</span></span>
+      <span class="pp-nm"><b>${esc(c.name)}</b><small>${c.rarity} · ${c.pos} · ${L.role[g.r] || g.r}${g.gl === 0 ? ' · ' + L.jp : ''}</small><span class="pp-sets"><b>4×</b> ${esc(g.s4)} <b>+ 2×</b> ${esc(two.join(' / '))}</span></span>
       <span class="pp-g${low ? ' low' : ''}"><b>${low ? L.gainLow : sgn(g.g)}</b>${low ? '' : L.gain}</span></summary>
     <dl class="pp-b">
       <dt>${L.sets}</dt><dd><b>4×</b> ${esc(g.s4)} <b>+ 2×</b> ${esc(two.join(' / '))} <small>(${esc(L.sameBonus(bonus(g.b2)))})</small>${eq4}</dd>
@@ -99,7 +110,7 @@ function card(c, g) {
         <div class="pp-tl">${L.l4}</div>${cmp(g.f4, x => x)}
         <div class="pp-tl">${L.l2}</div>${cmp(g.f2, x => bonus(x))}
         <div class="pp-tl">II</div>${cmp(g.fII, mainName)}<div class="pp-tl">IV</div>${cmp(g.fIV, mainName)}<div class="pp-tl">VI</div>${cmp(g.fVI, mainName)}
-        <div class="pp-tl">${L.lsub}</div><p class="pp-t">${g.subs.map(x => `<span>${esc(subName(x[0]))} ${Math.abs(x[1]) < 0.005 ? '±0' : sgn(x[1])}</span>`).join('')}</p></dd>
+        ${t3}<div class="pp-tl">${L.lsub}</div><p class="pp-t">${g.subs.map(x => `<span>${esc(subName(x[0]))} ${Math.abs(x[1]) < 0.005 ? '±0' : sgn(x[1])}</span>`).join('')}</p></dd>
     </dl></details>`;
 }
 function items() {
@@ -126,7 +137,7 @@ function html() {
       <div class="chips" role="group">${chip('role', 'all', L.allRole)}${roles.map(r => chip('role', r, L.role[r])).join('')}</div></div>
     <p class="pp-cnt" id="ppCnt" aria-live="polite">${L.count(l.n)}</p>
     <div class="pp-list" id="ppList">${l.html}</div>
-    <p class="hint basic">${esc(L.how(P.date, P.ver))}</p></div></div>`;
+    <p class="hint basic">${esc(P.method ? L.how2(P.date, P.ver, P.seeds.hi, P.seeds.lo) : L.how(P.date, P.ver))}</p></div></div>`;
 }
 function bind(root) {
   if (!P || !root) return;
