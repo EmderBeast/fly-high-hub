@@ -5,9 +5,12 @@
 // 40 % Strength/Spirit, 20 % Awareness/Reflex, 15 % ATK/DEF Technique, I/III/V flach +300; je Nebenwert-Wurf immer derselbe Wert.
 // "Perfekt" wie guidePresets im CC (jedes Teil: bester Nebenwert 5×, die nächsten drei je 1×), "Gut" wie die
 // "durchschnittlich guten" Teile (HFH.AVG_PAT, Scan von 180 echten +12-Teilen: 30 von 45 Würfen auf den vier guten Werten).
+// 18.12.2026 (Emder: „Potential Guide ist nicht in CC und Peak unterteilt, das kann sich ganz stark unterscheiden“): zwei Fassungen,
+// #pot/perfect = Club Contest, #pot/perfect-peak = Peak (Daten: Peak-Potential-Guide window.PEAK_POT aus peak/peak-pot-data.js).
+// Dazu (Emder): sind Resonanz-Stufen gleich, stehen sie zusammengefasst da („Gleich bei jeder Resonanz“, „R0–R3“ …).
 (function () {
   'use strict';
-  const P = window.POTP;
+  const P = window.POTP, PK = window.PEAK_POT || null;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   const lang = () => ls.get('hfh:lang', 'en') === 'de' ? 'de' : 'en';   // Englisch ist Standard (13.12.2026), ES/FR/PT -> Englisch
@@ -17,6 +20,12 @@
   const num = (v, d = 1) => { const r = Math.round(v * 10 ** d) / 10 ** d; return (Number.isInteger(r) ? String(r) : r.toFixed(d)).replace('.', de ? ',' : '.'); };
   const PC = () => de ? ' %' : '%';
   const TIE = 0.3;   // wie im CC-Guide: Unterschiede unter 0,3 % zählen als gleich
+  // Fassung: 'cc' oder 'peak'. Peak-Zahlen sind Punkte pro Satz mit Standardfehler [Option, Abstand, SE]: gleich gut, wenn der Abstand
+  // im Rauschen liegt (wie peak/peak-pot.js: tied / good)
+  let M = /^#perfect-peak/.test(location.hash) ? 'peak' : 'cc';
+  const isTie = x => M === 'peak' ? x[1] > -Math.max(0.05, 2 * (x[2] || 0)) : x[1] > -TIE;
+  const subOk = x => M === 'peak' ? x[1] > Math.max(0.03, 1.5 * (x[2] || 0)) : x[1] > 0.005;
+  const unit = v => M === 'peak' ? num(v, 2) + ' ' + T('Pkt. pro Satz', 'pts per set') : num(v) + PC();
 
   // ---------------------------------------------------------------- Spielbegriffe (bleiben in allen Sprachen englisch)
   const STAT = { Power: 'Power Attack', Quick: 'Quick Attack', Set: 'Set', Serve: 'Serve', Block: 'Block', Receive: 'Receive', Save: 'Save',
@@ -72,6 +81,7 @@
   };
   const statWhy = st => STATWHY[st] ? STATWHY[st][de ? 0 : 1] : T(`mehr ${STAT[st]} (+35 % auf den Grundwert)`, `more ${STAT[st]} (+35% on the base stat)`);
   const LVL = { r4: 'R4+', r2: 'R2–R3', r0: 'R0–R1' };
+  const LVNUM = { r0: 0, r2: 2, r4: 4 };
   const POS = [['all', ['Alle', 'All']], ['WS', 'Wing Spiker'], ['MB', 'Middle Blocker'], ['S', 'Setter'], ['OP', 'Opposite Hitter'], ['Li', 'Libero']];
   const RAR = { SP: 0, UR: 1, SSR: 2, SR: 3, R: 4, N: 5 };
 
@@ -96,9 +106,21 @@
   function ties(c, b, k) {
     if (b !== c.b.r4 || (b.d && b.d[k] != null)) return { list: [b[k]], any: false };
     if ((c.z || []).includes(k)) return { list: [b[k]], any: true };
-    const alt = c['f' + k] || [], t = [b[k], ...alt.filter(([o, d]) => o !== b[k] && d > -TIE).map(([o]) => o)];
+    const alt = c['f' + k] || [], t = [b[k], ...alt.filter(x => x[0] !== b[k] && isTie(x)).map(([o]) => o)];
     return { list: t, any: alt.length > 2 && t.length === alt.length };
   }
+  // Resonanz-Stufen mit gleichem Aufbau zusammenfassen (18.12.2026, Emder): gleiche Sets, Hauptwerte und Nebenwert-Reihenfolge = eine Stufe.
+  // Ergebnis: [{lv: ['r0', 'r2'], key: 'r2', label: 'R0–R3'}, …] von unten nach oben; eine Gruppe = gleich bei jeder Resonanz.
+  const sig = b => [b.s4, b.two, b.I, b.II, b.IV, b.VI, top4(b).filter(subOk).map(([k]) => k).join(',')].join('|');
+  const levels = c => ['r0', 'r2', 'r4'].filter(k => k === 'r4' || (k === 'r2' && c.R4) || (k === 'r0' && (c.R2 || c.R4)));
+  function resGroups(c) {
+    if (M === 'peak') return [{ lv: ['r0', 'r2', 'r4'], key: 'r4', label: '' }];
+    const g = [];
+    for (const k of levels(c)) { const s = sig(buildAt(c, k)), last = g[g.length - 1]; if (last && last.s === s) last.lv.push(k); else g.push({ s, lv: [k] }); }
+    return g.map((x, i) => { const lo = LVNUM[x.lv[0]], nx = g[i + 1];
+      return { lv: x.lv, key: x.lv.includes(S.lv) ? S.lv : x.lv[x.lv.length - 1], label: nx ? (LVNUM[nx.lv[0]] - 1 === lo ? 'R' + lo : 'R' + lo + '–R' + (LVNUM[nx.lv[0]] - 1)) : 'R' + lo + '+' }; });
+  }
+  const sameAll = c => resGroups(c).length === 1;
   // the totals the game lists under Player Potential -> Stat Buff (main stats + substats, without set bonuses)
   function totals(c, b) {
     const t = {}, add = (k, p, g) => { const o = t[k] || (t[k] = { k, p: 0, g: 0, main: 0 }); o.p += p; o.g += g; };
@@ -115,6 +137,12 @@
   const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const hay = c => fold([c.n, c.v, c.sch, c.pos, c.rar, ...(ROLE[c.r] || []), c.b.r4.s4, ...(P.groups[c.b.r4.two] || []), c.gl ? 'global' : 'jp'].join(' '));
   CH.forEach(c => { c._h = hay(c); });
+  // Peak: dieselben Karten, Aufbau aus dem Peak-Potential-Guide (nur Global, eine Fassung für jede Resonanz)
+  const CHP = PK ? CH.filter(c => PK.chars[c.id]).map(c => { const p = PK.chars[c.id];
+    const o = Object.assign({}, c, { r: p.r, R2: false, R4: false, pk: p, b: { r4: { s4: p.s4, two: p.b2, I: p.I, II: p.II, IV: p.IV, VI: p.VI, subs: p.subs || [] } },
+      f4: p.f4, f2: p.f2, fI: p.fI, fII: p.fII, fIV: p.fIV, fVI: p.fVI, z: [], tip: {} });
+    o._h = hay(o); return o; }) : [];
+  const ALL = () => M === 'peak' ? CHP : CH;
   const tc = s => String(s || '').replace(/\b([A-Z][A-Z'’-]+)\b/g, w => w[0] + w.slice(1).toLowerCase());
   const img = c => c.img ? '../cc/' + c.img : '';
 
@@ -123,24 +151,29 @@
   function renderFilters() {
     $('#posChips').innerHTML = POS.map(([k, l]) => chip('pos', k, Array.isArray(l) ? l[de ? 0 : 1] : l, S.pos === k)).join('');
     $('#roleChips').innerHTML = chip('role', 'all', T('Alle Rollen', 'All roles'), S.role === 'all') + Object.entries(ROLE).map(([k, l]) => chip('role', k, l[de ? 0 : 1], S.role === k)).join('');
+    $('#modeChips').innerHTML = `<span class="lab">${T('Spielmodus', 'Game mode')}</span>` + [['cc', 'Club Contest (CC)'], ['peak', 'Peak Challenge']].map(([k, l]) => `<button type="button" class="chip${M === k ? ' on' : ''}" data-mode="${k}" aria-pressed="${M === k}"${k === 'peak' && !PK ? ' disabled' : ''}>${l}</button>`).join('');
+    $('#verChips').hidden = M === 'peak'; $('#lvChips').hidden = M === 'peak';
     $('#verChips').innerHTML = [['all', T('Global + JP', 'Global + JP')], ['gl', T('nur Global', 'Global only')], ['jp', T('nur JP', 'JP only')]].map(([k, l]) => chip('ver', k, l, S.ver === k)).join('');
     $('#lvChips').innerHTML = `<span class="lab">${T('Resonanz', 'Resonance')}</span>` + Object.entries(LVL).map(([k, l]) => chip('lv', k, l, S.lv === k)).join('');
-    const schools = [...new Set(CH.map(c => c.sch))].sort();
+    const schools = [...new Set(ALL().map(c => c.sch))].sort();
     $('#school').innerHTML = `<option value="">${T('alle', 'all')}</option>` + schools.map(s => `<option${S.school === s ? ' selected' : ''}>${esc(s)}</option>`).join('');
   }
   const shown = () => { const q = fold(S.q).split(/\s+/).filter(Boolean);
-    return CH.filter(c => (S.pos === 'all' || c.pos === S.pos) && (S.role === 'all' || c.r === S.role) && (!S.school || c.sch === S.school)
-      && (S.ver === 'all' || (S.ver === 'gl') === c.gl) && q.every(w => c._h.includes(w))); };
+    return ALL().filter(c => (S.pos === 'all' || c.pos === S.pos) && (S.role === 'all' || c.r === S.role) && (!S.school || c.sch === S.school)
+      && (M === 'peak' || S.ver === 'all' || (S.ver === 'gl') === c.gl) && q.every(w => c._h.includes(w))); };
 
   const mainsTxt = (c, b) => ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k); return `<span class="ms"><i>${k}</i>${t.any ? T('egal', 'any') : esc(t.list.map(mainName).join(' / '))}</span>`; }).join('');
   function rowHtml(c) {
     const b = buildAt(c, S.lv), two = (P.groups[b.two] || []).filter(s => s !== b.s4);
-    const subs = top4(b).filter(([, v]) => v > 0.005).map(([k]) => esc(keyName(k)));
-    const open = S.open.has(c.id);
+    const subs = top4(b).filter(subOk).map(([k]) => esc(keyName(k)));
+    const open = S.open.has(c.id), rg = resGroups(c);
+    // Resonanz auf einen Blick: gleich bei jeder Stufe oder welche Stufen sich unterscheiden
+    const resTag = M === 'peak' ? '' : rg.length === 1 ? `<span class="rs eq" title="${T('Sets, Hauptwerte und Nebenwerte ändern sich mit der Resonanz nicht.', 'Sets, main stats and substats do not change with resonance.')}">= ${T('jede Resonanz', 'every resonance')}</span>`
+      : `<span class="rs df" title="${T('Der Aufbau hängt von der Resonanz ab. Gezeigt: ', 'The build depends on resonance. Shown: ')}${rg.find(x => x.lv.includes(S.lv)).label}">${T('je Resonanz', 'by resonance')}: ${rg.slice().reverse().map(x => x.lv.includes(S.lv) ? '<b>' + x.label + '</b>' : x.label).join(' · ')}</span>`;
     return `<article class="card r-${c.rar.toLowerCase()}${open ? ' open' : ''}" data-id="${c.id}">
       <button type="button" class="sum" aria-expanded="${open}" aria-controls="d${c.id}">
         <span class="hd">${img(c) ? `<img src="${img(c)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>
-        <span class="nm"><b>${esc(tc(c.n))}</b><small>${c.v ? esc(c.v) + ' · ' : ''}<span class="rb">${c.rar}</span> ${c.pos} · ${esc(ROLE[c.r][de ? 0 : 1])}${c.gl ? '' : ' <span class="jp">JP</span>'}</small></span>
+        <span class="nm"><b>${esc(tc(c.n))}</b><small>${c.v ? esc(c.v) + ' · ' : ''}<span class="rb">${c.rar}</span> ${c.pos} · ${esc(ROLE[c.r][de ? 0 : 1])}${c.gl ? '' : ' <span class="jp">JP</span>'}</small>${resTag}</span>
         <span class="bl">
           <span class="sets"><b>4×</b> ${esc(b.s4)} <b>+ 2×</b> ${esc(two.join(' / '))}</span>
           <span class="mains">${mainsTxt(c, b)}</span>
@@ -153,8 +186,11 @@
   }
   function detHtml(c) {
     const b = buildAt(c, S.lv), r4 = c.b.r4, two = (P.groups[b.two] || []).filter(s => s !== b.s4), T4 = top4(b);
-    const lvNote = S.lv !== 'r4' && !((S.lv === 'r2' && c.R4) || (S.lv === 'r0' && (c.R2 || c.R4)))
-      ? `<p class="note">${T('Diese Karte hat keine Resonanz-Skills, die den Aufbau ändern: gleich wie R4+.', 'This card has no resonance skills that change the build: same as R4+.')}</p>`
+    const rg = resGroups(c), gNow = rg.find(x => x.lv.includes(S.lv)) || rg[rg.length - 1];
+    const pk = c.pk, low = pk && !(pk.g > Math.max(0.1, 2 * (pk.gs || 0)));
+    const lvNote = M === 'peak'
+      ? `<p class="note">${T(`<b>Peak Challenge.</b> Potentials bringen dieser Karte ${low ? 'kaum messbar etwas' : '<b>' + (pk.g > 0 ? '+' : '') + unit(pk.g) + '</b>'} (gegen keine Potentials). Ein Aufbau für jede Resonanz.`, `<b>Peak Challenge.</b> Potentials give this card ${low ? 'hardly anything measurable' : '<b>' + (pk.g > 0 ? '+' : '') + unit(pk.g) + '</b>'} (vs. no potentials). One build for every resonance.`)}${pk.sd === 'a' ? ' ' + T('Nur als Herausforderer getestet.', 'Only tested as challenger.') : pk.sd === 'd' ? ' ' + T('Nur als Verteidigung getestet.', 'Only tested as defense.') : ''}</p>`
+      : rg.length === 1 ? `<p class="note eq">= ${T('<b>Gleich bei jeder Resonanz.</b> Sets, Hauptwerte und Nebenwerte ändern sich mit der Resonanz nicht, du musst nichts umbauen.', '<b>Same at every resonance.</b> Sets, main stats and substats do not change with resonance, nothing to rebuild.')}</p>`
       : b !== r4 && b.d ? `<p class="note">${T('Anders als bei R4+', 'Different from R4+')}: ${Object.entries(b.d).map(([k, d]) => `<b>${k === 's4' ? T('4er-Set', '4-set') : k === 'two' ? T('2er-Set', '2-set') : T('Platz ', 'slot ') + k}</b> ${esc(k === 's4' ? b.s4 : k === 'two' ? twoTxt(b.two) : mainName(b[k]))} (+${num(d)}${PC()})`).join(', ')}</p>` : '';
     // 1) die sechs Teile
     const rows = pieces(c, b).map(pc => {
@@ -166,7 +202,7 @@
       return `<tr><th scope="row">${pc.slot}</th><td>${esc(pc.set.join(' / '))}<small>${pc.four ? T('4er-Set', '4-set') : T('2er-Set', '2-set')}</small></td><td>${mainCell}${why ? `<small class="blk">${why}</small>` : ''}</td></tr>`;
     }).join('');
     // 2) Nebenwerte je Teil
-    const subRows = T4.map(([k, v], i) => `<tr${v > 0.005 ? '' : ' class="meh"'}><th scope="row">${i + 1}.</th><td><b>${esc(keyName(k))}</b>${v > 0.005 ? '' : ` <small>${T('bringt kaum etwas', 'hardly matters')}</small>`}</td>
+    const subRows = T4.map(([k, v, se], i) => `<tr${subOk([k, v, se]) ? '' : ' class="meh"'}><th scope="row">${i + 1}.</th><td><b>${esc(keyName(k))}</b>${subOk([k, v, se]) ? '' : ` <small>${T('bringt kaum etwas', 'hardly matters')}</small>`}</td>
       <td>${i ? '1×' : '5×'}</td><td>${val(k, subVal(k) * (i ? 1 : 5))}</td><td class="muted">${T('1 Wurf', '1 roll')} = ${val(k, subVal(k))}</td></tr>`).join('');
     // 3) Stat Buff im Spiel
     const tot = totals(c, b).map(o => `<tr><th scope="row">${esc(keyName(o.k))}</th><td class="p">${val(o.k, o.p)}</td><td class="g">${val(o.k, o.g)}</td><td class="muted small">${o.main ? T('davon Hauptwert ', 'main stat ') + val(o.k, o.main) : ''}</td></tr>`).join('');
@@ -174,14 +210,15 @@
     const good = T4.map(([k]) => esc(keyName(k))).join(', ');
     // 5) warum
     const next4 = (c.f4 || []).find(([o]) => o !== b.s4);
-    const set4Why = `${esc((SET4[b.s4] || ['', ''])[de ? 0 : 1])}${next4 && b === r4 ? ' ' + (next4[1] > -TIE ? T(`Fast gleich gut: ${dot(esc(next4[0]))}`, `Almost as good: ${dot(esc(next4[0]))}`) : T(`Im Simulator ${num(-next4[1])} % vor ${dot(esc(next4[0]))}`, `In the simulator ${num(-next4[1])}% ahead of ${dot(esc(next4[0]))}`)) : ''}`;
-    const alt2 = b === r4 ? (c.f2 || []).filter(([o, d]) => o !== b.two && d > -TIE).map(([o]) => twoTxt(o)) : [];
+    const set4Why = `${esc((SET4[b.s4] || ['', ''])[de ? 0 : 1])}${next4 && b === r4 ? ' ' + (isTie(next4) ? T(`Fast gleich gut: ${dot(esc(next4[0]))}`, `Almost as good: ${dot(esc(next4[0]))}`) : T(`Im Simulator ${unit(-next4[1])} vor ${dot(esc(next4[0]))}`, `In the simulator ${unit(-next4[1])} ahead of ${dot(esc(next4[0]))}`)) : ''}`;
+    const alt2 = b === r4 ? (c.f2 || []).filter(x => x[0] !== b.two && isTie(x)).map(([o]) => twoTxt(o)) : [];
     const mainWhy = ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k);
-      return `<li><b>${k}</b> ${t.any ? T('Alle Hauptwerte liegen hier unter 0,3 % auseinander, nimm, was du hast.', 'All main stats are less than 0.3% apart here, use what you have.') : `${esc(mainName(b[k]))}: ${statWhy(b[k])}.${t.list.length > 1 ? ' ' + T('Fast gleich gut: ', 'Almost as good: ') + dot(esc(t.list.slice(1).map(mainName).join(', '))) : ''}`}</li>`; }).join('');
-    const gains = (b.subs || []).slice().sort((x, y) => y[1] - x[1]).map(([k, v]) => `${esc(keyName(k))} ${v >= 0.01 ? '+' + num(v, 2) + PC() : '≈ 0' + PC()}`).join(' · ');
-    const tips = [c.tip.all, c.tip[S.lv]].filter(Boolean).map(t => `<li>${esc(t[de ? 0 : 1])}</li>`).join('');
-    const lv = Object.keys(LVL).filter(k => k === 'r4' || (k === 'r2' && c.R4) || (k === 'r0' && (c.R2 || c.R4)));
-    return `${lv.length > 1 ? `<div class="chips lvin">${lv.map(k => chip('clv', k, LVL[k], S.lv === k)).join('')}</div>` : ''}${lvNote}
+      return `<li><b>${k}</b> ${t.any ? (M === 'peak' ? T('Alle Hauptwerte liegen hier im Rahmen der Messgenauigkeit, nimm, was du hast.', 'All main stats are within the measuring accuracy here, use what you have.') : T('Alle Hauptwerte liegen hier unter 0,3 % auseinander, nimm, was du hast.', 'All main stats are less than 0.3% apart here, use what you have.')) : `${esc(mainName(b[k]))}: ${statWhy(b[k])}.${t.list.length > 1 ? ' ' + T('Fast gleich gut: ', 'Almost as good: ') + dot(esc(t.list.slice(1).map(mainName).join(', '))) : ''}`}</li>`; }).join('');
+    const gains = (b.subs || []).slice().sort((x, y) => y[1] - x[1]).map(([k, v]) => `${esc(keyName(k))} ${v >= 0.01 ? '+' + (M === 'peak' ? num(v, 2) + ' ' + T('Pkt.', 'pts') : num(v, 2) + PC()) : '≈ 0'}`).join(' · ');
+    // Tipps aller Stufen, die hier zusammengefasst sind (ohne doppelte)
+    const tips = [...new Set([c.tip.all, ...gNow.lv.map(k => c.tip[k])].filter(Boolean))].map(t => `<li>${esc(t[de ? 0 : 1])}</li>`).join('');
+    // Resonanz-Knöpfe nur, wenn sich der Aufbau wirklich ändert; gleiche Stufen sind ein Knopf („R0–R3“)
+    return `${rg.length > 1 ? `<div class="chips lvin"><span class="lab">${T('Resonanz', 'Resonance')}</span>${rg.slice().reverse().map(x => chip('clv', x.key, x.label, x.lv.includes(S.lv))).join('')}</div>` : ''}${lvNote}
     <div class="grid">
       <section class="box"><h3>${T('1. Die sechs Teile (Legendary, +12)', '1. The six pieces (Legendary, +12)')}</h3>
         <table class="t"><thead><tr><th>${T('Platz', 'Slot')}</th><th>Set</th><th>${T('Hauptwert', 'Main stat')}</th></tr></thead><tbody>${rows}</tbody></table>
@@ -207,11 +244,15 @@
           ${tips}
         </ul></section>
     </div>
-    <p class="small muted">${T('Ausprobieren mit deinen eigenen Teilen:', 'Try it with your own pieces:')} <a href="/#cc/potential-calculator" target="_top">${T('Potential-Rechner', 'Potential calculator')}</a> · ${T('alle Test-Zahlen:', 'all test numbers:')} <a href="/#cc/potential-guide" target="_top">${T('Potential-Guide', 'Potential guide')}</a></p>`;
+    ${M === 'peak' ? `<p class="small muted">${T('Alle Test-Zahlen:', 'All test numbers:')} <a href="/#peak/potentials" target="_top">${T('Potential-Guide (Peak)', 'Potential guide (Peak)')}</a> · ${T('Für den Club Contest:', 'For Club Contest:')} <a href="/#pot/perfect/${c.id}" target="_top">CC</a></p>`
+      : `<p class="small muted">${T('Ausprobieren mit deinen eigenen Teilen:', 'Try it with your own pieces:')} <a href="/#cc/potential-calculator" target="_top">${T('Potential-Rechner', 'Potential calculator')}</a> · ${T('alle Test-Zahlen:', 'all test numbers:')} <a href="/#cc/potential-guide" target="_top">${T('Potential-Guide (CC)', 'Potential guide (CC)')}</a>${PK && PK.chars[c.id] ? ` · ${T('Für Peak:', 'For Peak:')} <a href="/#pot/perfect-peak/${c.id}" target="_top">Peak</a>` : ''}</p>`}`;
   }
   function render() {
     const list = shown();
-    $('#count').textContent = de ? `${list.length} von ${CH.length} Karten` : `${list.length} of ${CH.length} cards`;
+    $('#modeNote').innerHTML = M === 'peak' && PK ? T(`<b>Peak Challenge:</b> eigene Rechnung mit der Peak-Engine, nicht aus dem CC übernommen. Stand ${esc(PK.date)} (Engine ${esc(PK.ver)}), nur Global-Karten.`, `<b>Peak Challenge:</b> its own calculation with the Peak engine, not copied from CC. As of ${esc(PK.date)} (engine ${esc(PK.ver)}), Global cards only.`)
+      : T(`<b>Club Contest:</b> Rechnung mit dem CC-Simulator, Stand ${esc(P.date)} (Regeln ${esc(P.ver)}). Für Peak oben umschalten, dort ist oft etwas anderes besser.`, `<b>Club Contest:</b> calculated with the CC simulator, as of ${esc(P.date)} (rules ${esc(P.ver)}). Switch to Peak above, something else is often better there.`);
+    const n = ALL().length, same = M === 'peak' ? 0 : list.filter(sameAll).length;
+    $('#count').textContent = (de ? `${list.length} von ${n} Karten` : `${list.length} of ${n} cards`) + (M === 'peak' ? T(' · Peak, nur Global', ' · Peak, Global only') : list.length ? T(` · ${same} davon gleich bei jeder Resonanz`, ` · ${same} of them the same at every resonance`) : '');
     $('#list').innerHTML = list.length ? list.map(rowHtml).join('') : `<p class="empty">${T('Keine Karte passt zu Suche und Filtern.', 'No card matches the search and filters.')}</p>`;
   }
   function howHtml() {
@@ -222,26 +263,42 @@
       <li>${T('<b>Nebenwerte:</b> Bis +12 hat jedes Teil 4 Nebenwerte und 8 Würfe (4 zum Start, dann je einer auf +3, +6, +9 und +12). Ein Wurf gibt immer genau gleich viel:', '<b>Substats:</b> by +12 every piece has 4 substats and 8 rolls (4 at the start, then one each on +3, +6, +9 and +12). A roll always gives exactly the same:')}
         ${T('Grundwert', 'basic stat')} % +${num(P.sub.pct)}${PC()}, ${T('Grundwert flach', 'basic stat flat')} +${P.sub.flat}, ${ex.map(([a, b2]) => `${STAT[a]}/${STAT[b2]} +${num(P.sub[a])}${PC()}`).join(', ')}.</li>
       <li>${T('<b>„egal“</b> heißt: Alle Möglichkeiten liegen im Simulator weniger als 0,3 % auseinander.', '<b>“any”</b> means: all options are less than 0.3% apart in the simulator.')}</li>
-      <li>${T('<b>Resonanz:</b> Manche Karten brauchen ohne R2 oder R4 etwas anderes. Oben R4+, R2–R3 oder R0–R1 wählen.', '<b>Resonance:</b> some cards need something else without R2 or R4. Pick R4+, R2–R3 or R0–R1 above.')}</li>
-      <li>${T('<b>Gilt für den Club Contest.</b> Für Peak können andere Werte besser sein: ', '<b>Made for Club Contest.</b> For Peak other stats can be better: ')}<a href="/#peak/potentials" target="_top">${T('Peak-Potentiale', 'Peak potentials')}</a>.</li>
+      ${M === 'peak' ? `<li>${T('<b>Peak:</b> Die Zahlen sind Punkte pro Satz (Satz bis 5). Ein Satz ist kurz, deshalb zählt alles im Rahmen der Messgenauigkeit als „fast gleich“ oder „egal“.', '<b>Peak:</b> the numbers are points per set (set to 5). A set is short, so anything within the measuring accuracy counts as “almost as good” or “any”.')}</li>`
+        : `<li>${T('<b>Resonanz:</b> „= jede Resonanz“ heißt, der Aufbau ist bei jeder Stufe gleich. Nur wo „je Resonanz“ steht, braucht die Karte ohne R2 oder R4 etwas anderes; gleiche Stufen sind zusammengefasst (z. B. R0–R3).', '<b>Resonance:</b> “= every resonance” means the build is the same at every level. Only where it says “by resonance” the card needs something else without R2 or R4; equal levels are merged (e.g. R0–R3).')}</li>`}
+      <li>${M === 'peak' ? T('<b>Gilt für die Peak Challenge.</b> Im Club Contest ist oft etwas anderes besser: oben auf „Club Contest“ umschalten.', '<b>Made for the Peak Challenge.</b> In Club Contest something else is often better: switch to “Club Contest” above.') : T('<b>Gilt für den Club Contest.</b> In Peak ist oft etwas anderes besser: oben auf „Peak“ umschalten.', '<b>Made for Club Contest.</b> In Peak something else is often better: switch to “Peak” above.')}</li>
     </ul>`;
   }
-  const STATIC = { de: {}, en: { brand: 'Potentials', brandSub: 'perfect per card', nav: 'Perfect potentials', h1: 'Perfect potentials',
+  const STATIC = { de: {}, en: { brand: 'Potentials', brandSub: 'perfect per card', nav: 'Perfect potentials', nav2: 'Perfect potentials', h1: 'Perfect potentials',
     lead: 'For every card exactly what its potentials should look like: which sets, which main stat on which slot, which substats with how many rolls, and which numbers you should see under “Stat Buff” in the game. Plus a short why.',
     howT: 'How to read this page (short)', school: 'School' } };
   function applyLang() {
     de = lang() === 'de'; document.documentElement.lang = de ? 'de' : 'en';
     $$('[data-t]').forEach(el => { const k = el.dataset.t; if (!(k in STATIC.de)) STATIC.de[k] = el.textContent; el.textContent = de ? STATIC.de[k] : (STATIC.en[k] || STATIC.de[k]); });
     $('#q').placeholder = T('Suche: Name, Version, Schule, Set …', 'Search: name, version, school, set …');
-    document.title = T('Perfekte Potentials', 'Perfect potentials') + ' – Fly High Hub';
+    document.title = T('Perfekte Potentials', 'Perfect potentials') + (M === 'peak' ? ' (Peak)' : ' (CC)') + ' – Fly High Hub';
+    $('#h1m').textContent = M === 'peak' ? 'Peak Challenge' : 'Club Contest';
+    document.body.dataset.pm = M;
+    $$('.snav [data-tab]').forEach(b => { if ((b.dataset.tab === 'perfect-peak') === (M === 'peak')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     $('#howB').innerHTML = howHtml();
-    $('#foot').innerHTML = T(`Grundlage: Potential-Guide des CC-Simulators (Stand ${esc(P.date)}, Regeln ${esc(P.ver)}). Jede Variante im Simulator mit 100 Matches und gleichen Seeds getestet, alle Teile Legendary +12. Von Emder für den Fly High Hub.`,
+    $('#foot').innerHTML = M === 'peak' && PK ? T(`Grundlage: Potential-Guide der Peak-Seite (Stand ${esc(PK.date)}, Engine ${esc(PK.ver)}). Jede Karte auf dem Platz ihrer Position im besten Global-Meta-Team, halb als Herausforderer gegen die Top 5 Verteidigungen, halb als Verteidigung gegen die Top 5 Angriffe; SP, UR und SSR je ${PK.seeds.hi} Matches pro Variante, sonst ${PK.seeds.lo}. Von Emder für den Fly High Hub.`,
+      `Based on the Peak page’s potential guide (as of ${esc(PK.date)}, engine ${esc(PK.ver)}). Every card on its position’s spot in the best Global meta team, half as challenger against the top 5 defenses, half as defense against the top 5 attacks; SP, UR and SSR ${PK.seeds.hi} matches per option, others ${PK.seeds.lo}. By Emder for the Fly High Hub.`)
+      : T(`Grundlage: Potential-Guide des CC-Simulators (Stand ${esc(P.date)}, Regeln ${esc(P.ver)}). Jede Variante im Simulator mit 100 Matches und gleichen Seeds getestet, alle Teile Legendary +12. Von Emder für den Fly High Hub.`,
       `Based on the CC simulator’s potential guide (as of ${esc(P.date)}, rules ${esc(P.ver)}). Every option tested in the simulator with 100 matches and the same seeds, all pieces Legendary +12. By Emder for the Fly High Hub.`);
     renderFilters(); render();
   }
 
   // ---------------------------------------------------------------- Bedienung
+  function setMode(m, push) {
+    if (m === 'peak' && !PK) m = 'cc';
+    if (m === M) return;
+    M = m;
+    if (push !== false) { const h = '#' + (M === 'peak' ? 'perfect-peak' : 'perfect'); if (location.hash !== h) location.hash = h; }   // die Hülle liest die Unterseite aus dem Hash
+    applyLang();
+  }
+  addEventListener('hashchange', () => { const m = /^#perfect-peak/.test(location.hash) ? 'peak' : 'cc'; if (m !== M) setMode(m, false); });
   document.addEventListener('click', e => {
+    const md = e.target.closest('[data-mode], .snav [data-tab]');
+    if (md) { setMode(md.dataset.mode || (md.dataset.tab === 'perfect-peak' ? 'peak' : 'cc')); return; }
     const ch = e.target.closest('.chip[data-g]');
     if (ch) {
       const g = ch.dataset.g, v = ch.dataset.v;
@@ -250,7 +307,7 @@
     }
     const sum = e.target.closest('.sum');
     if (sum) {
-      const card = sum.closest('.card'), id = +card.dataset.id, c = CH.find(x => x.id === id), det = card.querySelector('.det');
+      const card = sum.closest('.card'), id = +card.dataset.id, c = ALL().find(x => x.id === id), det = card.querySelector('.det');
       const open = !S.open.has(id);
       if (open) { S.open.add(id); det.innerHTML = detHtml(c); det.hidden = false; } else { S.open.delete(id); det.hidden = true; det.innerHTML = ''; }
       card.classList.toggle('open', open); sum.setAttribute('aria-expanded', open);
@@ -261,14 +318,15 @@
   addEventListener('storage', e => { if (e.key === 'hfh:lang') applyLang(); });
   // Link auf eine Karte: Hub-Adresse #pot/perfect/<id> (die Hülle legt den Merker hfhpot:open ab), pot/?c=<id> oder pot/#perfect/<id>
   function openCard(id) {
-    const c = CH.find(x => x.id === id); if (!c) return;
+    const c = ALL().find(x => x.id === id); if (!c) return;
     S.open.add(id);
     if (!shown().includes(c)) { S.q = ''; S.pos = 'all'; S.role = 'all'; S.school = ''; S.ver = 'all'; $('#q').value = ''; renderFilters(); }
     render();
     const el = document.querySelector(`.card[data-id="${id}"]`); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 50);
   }
   const fresh = () => { const m = /^(\d+)\|(\d+)$/.exec(ls.get('hfhpot:open', '') || ''); if (!m || Date.now() - +m[2] > 60000) return 0; ls.set('hfhpot:open', ''); return +m[1]; };
-  const want = +((/[?&]c=(\d+)/.exec(location.search) || /#perfect\/(\d+)/.exec(location.hash) || [])[1]) || fresh();
+  const want = +((/[?&]c=(\d+)/.exec(location.search) || /#perfect(?:-peak)?\/(\d+)/.exec(location.hash) || [])[1]) || fresh();
+  if (/[?&]m=peak/.test(location.search) && PK) M = 'peak';
   applyLang();
   if (want) openCard(want);
   addEventListener('storage', e => { if (e.key === 'hfhpot:open' && e.newValue) { const id = fresh(); if (id) openCard(id); } });

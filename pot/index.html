@@ -13,11 +13,12 @@
 <div class="app">
   <nav class="snav" aria-label="Potentials">
     <div class="brand"><b data-t="brand">Potentials</b><small data-t="brandSub">perfekt je Karte</small></div>
-    <button type="button" data-tab="perfect" aria-current="page"><span class="ic" aria-hidden="true">🎯</span><span data-t="nav">Perfekte Potentials</span></button>
+    <button type="button" data-tab="perfect" aria-current="page"><span class="ic" aria-hidden="true">🎯</span><span data-t="nav">Perfekte Potentials</span> <small>CC</small></button>
+    <button type="button" data-tab="perfect-peak"><span class="ic" aria-hidden="true">🏔️</span><span data-t="nav2">Perfekte Potentials</span> <small>Peak</small></button>
   </nav>
   <main class="mainc">
     <header class="hero">
-      <h1 data-t="h1">Perfekte Potentials</h1>
+      <h1><span data-t="h1">Perfekte Potentials</span> <span class="h1m" id="h1m">Club Contest</span></h1>
       <p data-t="lead">Für jede Karte genau, wie die Potentials aussehen sollen: welche Sets, welcher Hauptwert auf welchem Platz, welche Nebenwerte mit wie vielen Würfen, und welche Zahlen am Ende im Spiel unter „Stat Buff“ stehen sollten. Dazu kurz, warum.</p>
     </header>
     <details class="how" id="how">
@@ -25,6 +26,7 @@
       <div class="how-b" id="howB"></div>
     </details>
     <div class="filters">
+      <div class="chips mode" id="modeChips" role="group" aria-label="Spielmodus"></div>
       <input type="search" id="q" class="q" data-tp="q" placeholder="Suche: Name, Version, Schule, Set …" autocomplete="off" aria-label="Suche">
       <div class="chips" id="posChips" role="group" aria-label="Position"></div>
       <div class="chips" id="roleChips" role="group" aria-label="Rolle"></div>
@@ -34,12 +36,14 @@
         <div class="chips" id="lvChips" role="group" aria-label="Resonanz"></div>
       </div>
     </div>
+    <p class="note mnote" id="modeNote"></p>
     <p class="count muted small" id="count"></p>
     <div class="list" id="list"></div>
     <p class="foot muted small" id="foot"></p>
   </main>
 </div>
 <script src="data.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="../peak/peak-pot-data.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

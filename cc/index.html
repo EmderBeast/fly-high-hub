@@ -1782,6 +1782,8 @@ body.dragging .bslot .memf { opacity: 0; }
 .pk-legend .svl, .pgc .svl, .kst .svl { display: inline-grid; place-items: center; width: 14px; height: 14px; margin-right: 5px; border-radius: 50%; background: #2ec27e; color: #fff; font: 800 9px/1 var(--f-display); font-style: normal; box-shadow: 0 0 0 1.5px #fff; vertical-align: -2px; }
 /* potential guide */
 .pguide .pg-s1 { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface); }
+.pguide .pg-mode { margin: 4px 0 10px; padding: 6px 10px; border-radius: 8px; background: var(--surface); border-left: 3px solid #f5a524; font-size: 13px; }
+.pg-dlg .pg-same { margin: 2px 0 8px; color: var(--muted, #9aa3ad); }
 .pguide .pg-s1 p { margin: 0 0 6px; }
 .pguide .pg-note { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--surface); }
 .pguide .pg-s1 dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; margin: 0 0 6px; font-size: 13px; }
@@ -18504,6 +18506,17 @@ const PGD_T = {
 const PG_LVLAB = {r4: 'R4+', r2: 'R2–R3', r0: 'R0–R1'};
 const pgLevels = c => { const L = ['r4']; if (c.skills.R4) L.push('r2'); if (c.skills.R2) L.push('r0'); return L; };
 const pgBuildAt = (c, g, lv) => (lv !== 'r4' && HFH.POT_RES && HFH.POT_RES.st[lv] && HFH.POT_RES.st[lv][c.id]) || g;
+// 18.12.2026 (Emder): resonance levels with the same build are one button ("R0–R3"); all the same = no buttons, only
+// "Same at every resonance". Same = same sets, main stats and order of the substats that count.
+const PG_N = {r0: 0, r2: 2, r4: 4};
+const PG_SAME = ['Gleich bei jeder Resonanz: nichts umbauen.', 'Same at every resonance: nothing to rebuild.', 'Igual en cada resonancia: no hay que cambiar nada.', 'Identique à chaque résonance : rien à changer.', 'Igual em cada ressonância: nada a trocar.'];
+const pgSig = (g, b) => [b.s4, b.two, b.I, b.II, b.IV, b.VI, (b.subs || g.subs || []).filter(([, v]) => v > 0.005).slice(0, 4).map(([k]) => k).join(',')].join('|');
+function pgGroups(c, g) {
+  const out = [];
+  for (const k of pgLevels(c).slice().reverse()) { const s = pgSig(g, pgBuildAt(c, g, k)), last = out[out.length - 1]; if (last && last.s === s) last.lv.push(k); else out.push({s, lv: [k]}); }
+  return out.map((x, i) => { const lo = i ? PG_N[x.lv[0]] : 0, nx = out[i + 1], hi = nx ? PG_N[nx.lv[0]] - 1 : null;
+    return {lv: x.lv, top: x.lv[x.lv.length - 1], label: hi == null ? 'R' + lo + '+' : lo === hi ? 'R' + lo : 'R' + lo + '–R' + hi}; }).reverse();   // R4 first
+}
 function pgShortHtml(c, g, lv, j) {
   const b = pgBuildAt(c, g, lv), d = b === g ? {} : b.d || {}, grp = HFH.POT_GUIDE.groups, two = (grp[b.two] || []).filter(x => x !== b.s4);
   const mk = (k, t) => d[k] != null ? '<mark>' + t + '</mark>' : t;
@@ -18525,10 +18538,11 @@ function pgShortHtml(c, g, lv, j) {
   </dl>${Object.keys(d).length ? `<p class="muted small">${PGD_T.chg[j]}</p>` : ''}`;
 }
 function pgDlgHtml(c, g) {
-  const L = pgLevels(c); if (!L.includes(pgLv)) pgLv = 'r4';
+  const L = pgLevels(c), G = pgGroups(c, g); if (!L.includes(pgLv)) pgLv = 'r4';
   const my = S.roster[c.id] && S.roster[c.id].R != null ? +S.roster[c.id].R : null, myLv = my == null ? null : my >= 4 ? 'r4' : my >= 2 ? 'r2' : 'r0';
   const five = f => PGR_L.map((l, j) => `<div class="pgl-${l}" data-noi18n>${f(j)}</div>`).join('');
-  const chips = L.length > 1 ? `<div class="chips pgd-lv" role="group" aria-label="Resonanz">${L.map(k => `<button type="button" class="chip ${pgLv === k ? 'on' : ''}" data-pglv="${k}" aria-pressed="${pgLv === k}" data-noi18n>${PG_LVLAB[k]}${myLv === k ? ' ●' : ''}</button>`).join('')}</div>${my != null ? five(j => `<p class="muted small">● ${PGD_T.mine[j]}: R${my}</p>`) : ''}` : '';
+  const chips = G.length > 1 ? `<div class="chips pgd-lv" role="group" aria-label="Resonanz">${G.map(x => { const on = x.lv.includes(pgLv); return `<button type="button" class="chip ${on ? 'on' : ''}" data-pglv="${on ? pgLv : x.top}" aria-pressed="${on}" data-noi18n>${x.label}${x.lv.includes(myLv) ? ' ●' : ''}</button>`; }).join('')}</div>${my != null ? five(j => `<p class="muted small">● ${PGD_T.mine[j]}: R${my}</p>`) : ''}`
+    : five(j => `<p class="small pg-same">= ${PG_SAME[j]}</p>`);
   const card = pgCardHtml(c, g).replace('<details class="pgwhy">', '<details class="pgwhy" open>');
   return `<div class="iv-dh"><span class="rh">${HFH.ART.head(c)}</span><h3 id="pgDlgT" data-noi18n>${esc(c.name)}</h3><button type="button" class="iv-x" data-pgx aria-label="${esc(at('ivClose'))}">${AI_X}</button></div>
   <div class="iv-db">${chips}${five(j => pgShortHtml(c, g, pgLv, j))}
@@ -18558,6 +18572,7 @@ function potGuideHtml() {
   const byStat = {}; for (const s of HFH.POT_SETS) (byStat[HFH.setStat(s)] = byStat[HFH.setStat(s)] || []).push(s);
   const chipG = (g, v, label, on) => `<button type="button" class="chip ${on ? 'on' : ''}" data-pg="${g}" data-pv="${v}" aria-pressed="${on}">${esc(label)}</button>`;
   return `<div class="picker pguide"><h2>Potential-Guide</h2>
+    ${PGR_L.map((l, j) => `<p class="pg-mode pgl-${l}" data-noi18n>${['<b>Club Contest.</b> In Peak ist oft ein anderer Aufbau besser: oben auf „Peak“ umschalten.', '<b>Club Contest.</b> In Peak another build is often better: switch to “Peak” at the top.', '<b>Club Contest.</b> En Peak suele ser mejor otra configuración: cambia a “Peak” arriba.', '<b>Club Contest.</b> En Peak, une autre configuration est souvent meilleure : passe sur « Peak » en haut.', '<b>Club Contest.</b> No Peak outra configuração costuma ser melhor: mude para “Peak” no topo.'][j]} <a href="/#peak/potentials" target="_top">Peak →</a></p>`).join('')}
     <div class="pg-s1"><p>Für jeden Charakter der beste Potential-Aufbau laut Simulator: 4er- und 2er-Set, das Teil für Platz I, die Hauptwerte auf II, IV und VI und die Reihenfolge der Nebenwerte.</p>
       <p><b>Platz I hat immer den Hauptwert des Sets, aus dem das Teil kommt:</b></p>
       <dl>${['Power', 'Quick', 'Set', 'Block', 'Receive'].map(k => `<dt>${esc(PG_STAT[k])}</dt><dd>${esc((byStat[k] || []).join(', '))}</dd>`).join('')}</dl>
