@@ -825,6 +825,8 @@ img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44p
         <p class="note">Die Banner kommen direkt aus deinen Spieldateien (cardlotteryconfig). Mit „Bis dahin sparen“ rechnet der Rechner bis zum letzten Tag des Banners.</p>
       </section>
 
+      <section class="panel full" id="evPanel"><!-- Events einrechnen (wird von lib/diaev.js gefüllt) --></section>
+
       <section class="panel full">
         <h2>Einnahmen</h2>
         <div class="tablewrap">
@@ -1674,6 +1676,10 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ S = null; }
   if(!S || !Array.isArray(S.sources)) S = JSON.parse(JSON.stringify(defaults));
+  // Pauschalen, die die Events (lib/diaev.js) bis zum letzten bekannten Event ersetzen (18.12.2026)
+  const EVSRC = {'Match Streak 2v2':'streak2','Match Streak 3v3':'streak3','Character Event':'sp'};
+  S.sources.forEach(s=>{ if(s && s.ev===undefined && EVSRC[s.name]) s.ev = EVSRC[s.name]; });
+  const EVX = ()=> window.HFHDiaEv || null;
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
   const $ = id => document.getElementById(id);
@@ -1696,9 +1702,11 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
     let sum = 0;
     const dow = date.getDay(), dom = date.getDate();
     const lastDom = new Date(date.getFullYear(), date.getMonth()+1, 0).getDate();
-    const ds = iso(date);
+    const ds = iso(date), ev = EVX();
+    if(ev) sum += ev.dia(ds);
     for(const s of S.sources){
       if(!s.on) continue;
+      if(ev && s.ev && ev.covers(s.ev, ds)) continue;
       const a = num(s.amount, 1);
       if(s.freq==='daily') sum += a;
       else if(s.freq==='weekly' && dow===Number(s.day)) sum += a;
@@ -1740,7 +1748,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
       else if(s.freq==='once' || s.freq==='biweekly') when = '<input type="date" data-k="date" value="'+(s.date||today)+'">';
       else when = _t('<span class="hint">jeden Tag</span>');
       tr.innerHTML =
-        '<td><span class="srcn"><input data-k="name" value="'+String(s.name).replace(/"/g,'&quot;')+'">'+(s.v?'<i class="vbadge" title="'+_t('bei jedem anders')+'">≠</i>':'')+'</span></td>'+
+        '<td><span class="srcn"><input data-k="name" value="'+String(s.name).replace(/"/g,'&quot;')+'">'+(s.v?'<i class="vbadge" title="'+_t('bei jedem anders')+'">≠</i>':'')+'</span>'+(s.ev&&EVX()&&EVX().srcHint(s.ev)?'<div class="hint">🎪 '+esc(EVX().srcHint(s.ev))+'</div>':'')+'</td>'+
         '<td><input data-k="amount" type="number" step="1" class="num" value="'+s.amount+'"></td>'+
         '<td><select data-k="freq">'+[['daily',_t('täglich')],['weekly',_t('wöchentlich')],['biweekly',_t('alle 2 Wochen')],['monthly',_t('monatlich')],['once',_t('einmalig')]].map(([v,t])=>'<option value="'+v+'"'+(s.freq===v?' selected':'')+'>'+t+'</option>').join('')+'</select></td>'+
         '<td>'+when+'</td>'+
@@ -1815,6 +1823,12 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
 
   // ---------- Update ----------
   function daysBetween(a,b){ return Math.round((parse(b)-parse(a))/86400000); }
+  // Tickets aus Events bis zu diesem Tag (Diamanten stehen schon im Stand)
+  function evTixHint(isoD){
+    const ev = EVX(); if(!ev || !window.HFHDia) return '';
+    const k = window.HFHDia.ticketsOn(isoD); if(!k.sp && !k.ur) return '';
+    return '<div class="hint">🎪 '+ev.t().resTix(nf.format(k.sp), k.ur?nf.format(k.ur):0, nf.format((k.sp+k.ur)*150))+'</div>';
+  }
   function pullsTxt(bal){
     const p = num(S.pull); if(p<=0) return '';
     const k = Math.floor(Math.max(0,bal)/p); return _t(' · reicht für <b>')+nf.format(k)+'</b> '+_pulls(k);
@@ -1828,6 +1842,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
     save();
     if(diaHidden()){ lazyUpd = true; if(window.HFHGacha) window.HFHGacha.refresh(); return; }
     lazyUpd = false;
+    if(EVX()){ try{ EVX().render(); }catch(e){ console.warn('diaev', e); } }
     if(window.HFHcp) window.HFHcp();
     if(window.HFHGacha) window.HFHGacha.refresh();
     document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on', b.dataset.m===S.mode));
@@ -1858,6 +1873,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
         : _t('<div class="hint">Du hast <b>')+nf.format(goal)+_t('</b> <span class="gem"></span>Diamanten am</div>')+
           '<div class="result">'+df.format(date)+'</div>'+
           '<div class="hint">'+(fromToday>0?_inDays(fromToday):fromToday===0?_t('heute'):'')+_t(' · dann genau ')+nf.format(series[hit].bal)+_t(' Diamanten')+pullsTxt(series[hit].bal)+'</div>';
+      out.innerHTML += evTixHint(iso(date));
       const span = Math.max(hit+Math.ceil(hit*0.15), 14);
       drawChart(series.slice(0,Math.min(span,MAX)+1), goal, hit);
 
@@ -1891,7 +1907,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
       const end = series[series.length-1];
       out.innerHTML = (S.tLabel && S.tLabel.d===S.target ? _t('<div class="hint">Letzter Tag für <b>')+esc(S.tLabel.text)+'</b></div>' : '')+_t('<div class="hint">Am ')+df.format(end.d)+_t(' hast du</div>')+
         '<div class="result"><span class="gem"></span><span class="d">'+nf.format(end.bal)+'</span></div>'+
-        _t('<div class="hint">das sind ')+(end.bal-cur>=0?'+':'')+nf.format(end.bal-cur)+_t(' gegenüber jetzt')+pullsTxt(end.bal)+'</div>';
+        _t('<div class="hint">das sind ')+(end.bal-cur>=0?'+':'')+nf.format(end.bal-cur)+_t(' gegenüber jetzt')+pullsTxt(end.bal)+'</div>'+evTixHint(iso(end.d));
       drawChart(series.length>1?series:simulate(1), null, series.length-1);
       // weekly milestones
       $('msCard').hidden = false; $('msTitle').textContent = _t('Stand pro Woche');
@@ -1904,6 +1920,9 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
 
   window.HFHDia = {
     state: ()=>S,
+    update: ()=>{ renderSources(); update(); },
+    // SP-/UR-Tickets aus Events vom Stand bis einschließlich isoD (für Pull-Planer und Charakter-Planer)
+    ticketsOn(isoD){ const ev = EVX(); return ev ? ev.tickets(S.startDate||today, isoD, !!S.todayDone) : {sp:0, ur:0}; },
     // Stand am Ende des Tages iso (für den Pull-Planer)
     balanceOn(isoD){ const n = Math.max(0, daysBetween(S.startDate||today, isoD)); return simulate(n)[n].bal; },
     // erstes Datum, an dem der Stand >= amount ist (null, wenn nicht in 10 Jahren)
@@ -2035,10 +2054,13 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
       const n = daysBetween(S.startDate||today, d);
       if(n<0) html += _t('<div class="hint">Das Datum liegt vor deinem Stand.</div>');
       else {
-        const bal = simulate(n)[n].bal, diff = bal-need;
+        const evT = (c.rare==='SP'||c.rare==='UR') && window.HFHDia.ticketsOn ? window.HFHDia.ticketsOn(d)[c.rare==='UR'?'ur':'sp'] : 0;
+        const needD = evT ? Math.max(0, g[2] - num(S.cp.tix) - evT) * PULL : need;
+        const bal = simulate(n)[n].bal, diff = bal-needD;
         out.classList.add(diff>=0?'good':'badt');
         html += _t('<div class="hint" style="margin-top:6px">Am ')+df.format(parse(d))+(nb&&d===lastDay(nb)?_t(' (letzter Tag von „')+esc(nb.name)+'“)':'')+_t(' hast du <b>')+nf.format(bal)+'</b></div>'+
-          '<div class="result" style="font-size:24px">'+(diff>=0?_t('✓ Reicht – ')+nf.format(diff)+_t(' übrig'):_t('✗ Es fehlen ')+nf.format(-diff))+'</div>';
+          '<div class="result" style="font-size:24px">'+(diff>=0?_t('✓ Reicht – ')+nf.format(diff)+_t(' übrig'):_t('✗ Es fehlen ')+nf.format(-diff))+'</div>'+
+          (evT && EVX() ? '<div class="hint">🎪 '+esc(EVX().t().cpTix(nf.format(evT), c.rare))+'</div>' : '');
       }
     } else html += _t('<div class="hint" style="margin-top:6px">Kein Datum bekannt – trag bei „Bis wann“ ein, bis wann du sparen willst.</div>');
     html += _t('<div class="hint">Genug Diamanten hast du ')+enough+'.</div>';
@@ -2461,9 +2483,10 @@ if (S.lang !== "en") document.write('<script src="lib/tr-game.js"><\/script>');
 <script src="lib/simacc.js"></script>
 <script src="lib/vidmeta.js"></script>
 <script src="lib/wiki.js"></script>
+<script src="lib/diaev.js?v=1"></script>
 <script src="lib/search.js"></script>
 <script src="lib/x3-start.js"></script>
-<script src="lib/pullplan.js?v=4"></script>
+<script src="lib/pullplan.js?v=5"></script>
 <script src="../com/lib.js?v=1"></script>
 <script src="lib/vidcom.js?v=2"></script>
 </body>
