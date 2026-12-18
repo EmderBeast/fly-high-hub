@@ -156,6 +156,11 @@ class Emu:
         w, h = max(w, h), min(w, h)   # Spiel läuft quer
         self.adb("shell", "input", "tap", str(w // 2), str(int(h * 0.72)))
 
+    def anr(self):
+        """True, wenn Android "App reagiert nicht" zeigt (18.12.: Spiel hing nach dem Login, Lauf lief ins Timeout)."""
+        ok, out = self.adb("shell", "dumpsys", "window", "windows")
+        return "Application Not Responding" in (out or "") or "Application Error" in (out or "")
+
     def screenshot(self, path):
         try:
             data = subprocess.run([ADB, "-s", self.serial, "exec-out", "screencap", "-p"], capture_output=True,
@@ -245,13 +250,23 @@ def capture():
         time.sleep(1)
         emu.adb("shell", "am", "start", "-n", ACT)
         log(f"Spiel gestartet in {emu.name} ({emu.serial}), Relay passiv")
-        while time.time() - start < CFG["login_timeout"]:
+        restarts = 0
+        while time.time() - start < CFG["login_timeout"] + restarts * 240:
             time.sleep(8)
             got = info_packets(start - 5)
             if got:
                 time.sleep(6)   # CommonInfo kann direkt danach kommen
                 got = info_packets(start - 5)
                 break
+            if emu.anr() and restarts < 2:
+                # hängendes Spiel neu starten statt in den ANR-Dialog zu tippen (zählt nicht gegen das Timeout)
+                restarts += 1
+                emu.screenshot(LOG.with_name(f"auto-anr{restarts}.png"))
+                log(f"Spiel reagiert nicht - Neustart {restarts}/2")
+                emu.adb("shell", "am", "force-stop", PKG)
+                time.sleep(2)
+                emu.adb("shell", "am", "start", "-n", ACT)
+                continue
             emu.tap_center()
         if not got:
             emu.screenshot(LOG.with_name("auto-timeout.png"))
