@@ -103,10 +103,12 @@
       main: s === 'I' ? b.I : s === 'III' ? 'Serve' : s === 'V' ? 'Receive' : b[s] }));
   }
   // options of a main stat that are practically as good (only where the R4 test has them, like the CC guide)
+  // a value the audit marked as useless for the card (forced crits) is never offered as "almost as good"
+  const useless = (c, o) => ((c.x || []).includes('aw') && o === 'Awareness') || ((c.x || []).includes('rf') && o === 'Reflex');
   function ties(c, b, k) {
     if (b !== c.b.r4 || (b.d && b.d[k] != null)) return { list: [b[k]], any: false };
     if ((c.z || []).includes(k)) return { list: [b[k]], any: true };
-    const alt = c['f' + k] || [], t = [b[k], ...alt.filter(x => x[0] !== b[k] && isTie(x)).map(([o]) => o)];
+    const alt = c['f' + k] || [], t = [b[k], ...alt.filter(x => x[0] !== b[k] && isTie(x) && !useless(c, x[0])).map(([o]) => o)];
     return { list: t, any: alt.length > 2 && t.length === alt.length };
   }
   // Resonanz-Stufen mit gleichem Aufbau zusammenfassen (18.12.2026, Emder): gleiche Sets, Hauptwerte und Nebenwert-Reihenfolge = eine Stufe.
@@ -140,7 +142,7 @@
   // Peak: dieselben Karten, Aufbau aus dem Peak-Potential-Guide (nur Global, eine Fassung für jede Resonanz)
   const CHP = PK ? CH.filter(c => PK.chars[c.id]).map(c => { const p = PK.chars[c.id];
     const o = Object.assign({}, c, { r: p.r, R2: false, R4: false, pk: p, b: { r4: { s4: p.s4, two: p.b2, I: p.I, II: p.II, IV: p.IV, VI: p.VI, subs: p.subs || [] } },
-      f4: p.f4, f2: p.f2, fI: p.fI, fII: p.fII, fIV: p.fIV, fVI: p.fVI, z: [], tip: {} });
+      f4: p.f4, f2: p.f2, fI: p.fI, fII: p.fII, fIV: p.fIV, fVI: p.fVI, z: [], tip: {}, x: p.x || [], t3: p.t3 ? [p.t3[0], p.t3[2], p.t3[3]] : null });
     o._h = hay(o); return o; }) : [];
   const ALL = () => M === 'peak' ? CHP : CH;
   const tc = s => String(s || '').replace(/\b([A-Z][A-Z'’-]+)\b/g, w => w[0] + w.slice(1).toLowerCase());
@@ -152,7 +154,7 @@
     $('#posChips').innerHTML = POS.map(([k, l]) => chip('pos', k, Array.isArray(l) ? l[de ? 0 : 1] : l, S.pos === k)).join('');
     $('#roleChips').innerHTML = chip('role', 'all', T('Alle Rollen', 'All roles'), S.role === 'all') + Object.entries(ROLE).map(([k, l]) => chip('role', k, l[de ? 0 : 1], S.role === k)).join('');
     $('#modeChips').innerHTML = `<span class="lab">${T('Spielmodus', 'Game mode')}</span>` + [['cc', 'Club Contest (CC)'], ['peak', 'Peak Challenge']].map(([k, l]) => `<button type="button" class="chip${M === k ? ' on' : ''}" data-mode="${k}" aria-pressed="${M === k}"${k === 'peak' && !PK ? ' disabled' : ''}>${l}</button>`).join('');
-    $('#verChips').hidden = M === 'peak'; $('#lvChips').hidden = M === 'peak';
+    $('#verChips').hidden = M === 'peak' && !(PK && PK.method); $('#lvChips').hidden = M === 'peak';
     $('#verChips').innerHTML = [['all', T('Global + JP', 'Global + JP')], ['gl', T('nur Global', 'Global only')], ['jp', T('nur JP', 'JP only')]].map(([k, l]) => chip('ver', k, l, S.ver === k)).join('');
     $('#lvChips').innerHTML = `<span class="lab">${T('Resonanz', 'Resonance')}</span>` + Object.entries(LVL).map(([k, l]) => chip('lv', k, l, S.lv === k)).join('');
     const schools = [...new Set(ALL().map(c => c.sch))].sort();
@@ -160,7 +162,7 @@
   }
   const shown = () => { const q = fold(S.q).split(/\s+/).filter(Boolean);
     return ALL().filter(c => (S.pos === 'all' || c.pos === S.pos) && (S.role === 'all' || c.r === S.role) && (!S.school || c.sch === S.school)
-      && (M === 'peak' || S.ver === 'all' || (S.ver === 'gl') === c.gl) && q.every(w => c._h.includes(w))); };
+      && (S.ver === 'all' || (S.ver === 'gl') === c.gl) && q.every(w => c._h.includes(w))); };
 
   const mainsTxt = (c, b) => ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k); return `<span class="ms"><i>${k}</i>${t.any ? T('egal', 'any') : esc(t.list.map(mainName).join(' / '))}</span>`; }).join('');
   function rowHtml(c) {
@@ -184,12 +186,24 @@
       <div class="det" id="d${c.id}"${open ? '' : ' hidden'}>${open ? detHtml(c) : ''}</div>
     </article>`;
   }
+  // 18.12.2026: values that cannot work for the card (audit of the guide) and the best 2+2+2 (three 2-sets, no 4-set effect)
+  const XN = { aw: ['Awareness bringt bei ihm nichts: Seine Angriffs-Crits sind durch Skills erzwungen. Deshalb kein Awareness, wo etwas anderes gleich gut ist.', 'Awareness does nothing for him: his attack crits are forced by skills. So no Awareness where something else is just as good.'],
+    rf: ['Reflex bringt bei ihm nichts: Seine Abwehr-Crits sind durch Skills erzwungen.', 'Reflex does nothing for him: his defence crits are forced by skills.'],
+    s4: ['Der Sondereffekt des 4er-Sets kam im Test bei ihm nie zum Zug, es wirkt nur der 2er-Bonus des Sets.', 'The 4-set’s special effect never triggered for him in the test, only the set’s 2-piece bonus works.'],
+    few: ['In seinem eigenen Bestteam spielt er kaum selbst den Ball, deshalb in einer festen Test-Rolle gerechnet.', 'In his own best team he hardly plays the ball himself, so he was calculated in a fixed test role.'] };
+  const xNotes = c => (c.x || []).filter(k => XN[k]).map(k => `<li><b>${T('Hinweis', 'Note')}</b> ${esc(XN[k][de ? 0 : 1])}</li>`).join('');
+  function t3Html(c) {
+    if (!c.t3) return '';
+    const [sets, d, se] = c.t3, tie = M === 'peak' ? d > -Math.max(0.05, 2 * (se || 0)) : d > -0.3;
+    const verdict = d > (M === 'peak' ? Math.max(0.05, 2 * (se || 0)) : 0.3) ? T('besser als 4+2', 'better than 4+2') : tie ? T('fast gleich gut wie 4+2', 'about as good as 4+2') : T('4+2 ist besser', '4+2 is better');
+    return `<li><b>2+2+2</b> ${esc(sets.join(' / '))}: ${d > 0 ? '+' : d < 0 ? '−' : '±'}${M === 'peak' ? num(Math.abs(d), 2) + ' ' + T('Pkt.', 'pts') : num(Math.abs(d)) + PC()} ${T('gegenüber 4+2', 'vs. 4+2')} (${verdict}). ${T('Drei 2er-Sets geben drei 2er-Boni, aber keinen 4er-Effekt.', 'Three 2-sets give three 2-piece bonuses but no 4-set effect.')}</li>`;
+  }
   function detHtml(c) {
     const b = buildAt(c, S.lv), r4 = c.b.r4, two = (P.groups[b.two] || []).filter(s => s !== b.s4), T4 = top4(b);
     const rg = resGroups(c), gNow = rg.find(x => x.lv.includes(S.lv)) || rg[rg.length - 1];
     const pk = c.pk, low = pk && !(pk.g > Math.max(0.1, 2 * (pk.gs || 0)));
     const lvNote = M === 'peak'
-      ? `<p class="note">${T(`<b>Peak Challenge.</b> Potentials bringen dieser Karte ${low ? 'kaum messbar etwas' : '<b>' + (pk.g > 0 ? '+' : '') + unit(pk.g) + '</b>'} (gegen keine Potentials). Ein Aufbau für jede Resonanz.`, `<b>Peak Challenge.</b> Potentials give this card ${low ? 'hardly anything measurable' : '<b>' + (pk.g > 0 ? '+' : '') + unit(pk.g) + '</b>'} (vs. no potentials). One build for every resonance.`)}${pk.sd === 'a' ? ' ' + T('Nur als Herausforderer getestet.', 'Only tested as challenger.') : pk.sd === 'd' ? ' ' + T('Nur als Verteidigung getestet.', 'Only tested as defense.') : ''}</p>`
+      ? `<p class="note">${T(`<b>Peak Challenge.</b> Potentials bringen dieser Karte ${low ? 'kaum messbar etwas' : '<b>' + (pk.g > 0 ? '+' : '') + unit(pk.g) + '</b>'} (gegen keine Potentials). Ein Aufbau für jede Resonanz.`, `<b>Peak Challenge.</b> Potentials give this card ${low ? 'hardly anything measurable' : '<b>' + (pk.g > 0 ? '+' : '') + unit(pk.g) + '</b>'} (vs. no potentials). One build for every resonance.`)}${pk.sd === 'a' ? ' ' + T('Nur als Herausforderer getestet.', 'Only tested as challenger.') : pk.sd === 'd' ? ' ' + T('Nur als Verteidigung getestet.', 'Only tested as defense.') : ''}${pk.own === 0 ? ' ' + (pk.st ? T('Die Meta-Teams nutzen ihn nur als Starter-Trick (nach Ballwechsel 1 ausgewechselt) oder lassen ihn auf der Bank, deshalb auf dem Platz seiner Position im besten Team getestet.', 'The meta teams only use him as a starter trick (subbed out after rally 1) or leave him on the bench, so he was tested on his position’s spot in the best team.') : T('Kein Meta-Team spielt ihn, deshalb auf dem Platz seiner Position im besten Team getestet.', 'No meta team plays him, so he was tested on his position’s spot in the best team.')) : pk.own === 1 ? ' ' + T('Getestet im besten Meta-Team, das ihn wirklich spielt.', 'Tested in the best meta team that really plays him.') : ''}</p>`
       : rg.length === 1 ? `<p class="note eq">= ${T('<b>Gleich bei jeder Resonanz.</b> Sets, Hauptwerte und Nebenwerte ändern sich mit der Resonanz nicht, du musst nichts umbauen.', '<b>Same at every resonance.</b> Sets, main stats and substats do not change with resonance, nothing to rebuild.')}</p>`
       : b !== r4 && b.d ? `<p class="note">${T('Anders als bei R4+', 'Different from R4+')}: ${Object.entries(b.d).map(([k, d]) => `<b>${k === 's4' ? T('4er-Set', '4-set') : k === 'two' ? T('2er-Set', '2-set') : T('Platz ', 'slot ') + k}</b> ${esc(k === 's4' ? b.s4 : k === 'two' ? twoTxt(b.two) : mainName(b[k]))} (+${num(d)}${PC()})`).join(', ')}</p>` : '';
     // 1) die sechs Teile
@@ -211,7 +225,7 @@
     // 5) warum
     const next4 = (c.f4 || []).find(([o]) => o !== b.s4);
     const set4Why = `${esc((SET4[b.s4] || ['', ''])[de ? 0 : 1])}${next4 && b === r4 ? ' ' + (isTie(next4) ? T(`Fast gleich gut: ${dot(esc(next4[0]))}`, `Almost as good: ${dot(esc(next4[0]))}`) : T(`Im Simulator ${unit(-next4[1])} vor ${dot(esc(next4[0]))}`, `In the simulator ${unit(-next4[1])} ahead of ${dot(esc(next4[0]))}`)) : ''}`;
-    const alt2 = b === r4 ? (c.f2 || []).filter(x => x[0] !== b.two && isTie(x)).map(([o]) => twoTxt(o)) : [];
+    const alt2 = b === r4 ? (c.f2 || []).filter(x => x[0] !== b.two && isTie(x) && !useless(c, x[0])).map(([o]) => twoTxt(o)) : [];
     const mainWhy = ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k);
       return `<li><b>${k}</b> ${t.any ? (M === 'peak' ? T('Alle Hauptwerte liegen hier im Rahmen der Messgenauigkeit, nimm, was du hast.', 'All main stats are within the measuring accuracy here, use what you have.') : T('Alle Hauptwerte liegen hier unter 0,3 % auseinander, nimm, was du hast.', 'All main stats are less than 0.3% apart here, use what you have.')) : `${esc(mainName(b[k]))}: ${statWhy(b[k])}.${t.list.length > 1 ? ' ' + T('Fast gleich gut: ', 'Almost as good: ') + dot(esc(t.list.slice(1).map(mainName).join(', '))) : ''}`}</li>`; }).join('');
     const gains = (b.subs || []).slice().sort((x, y) => y[1] - x[1]).map(([k, v]) => `${esc(keyName(k))} ${v >= 0.01 ? '+' + (M === 'peak' ? num(v, 2) + ' ' + T('Pkt.', 'pts') : num(v, 2) + PC()) : '≈ 0'}`).join(' · ');
@@ -241,6 +255,7 @@
           <li><b>${T('2er-Set', '2-set')}</b> ${esc(twoTxt(b.two))}${BASIC.includes(b.two) ? ' ' + T('(auf den Grundwert)', '(on the base stat)') : ''}${alt2.length ? ' · ' + T('fast gleich gut: ', 'almost as good: ') + esc(alt2.join(', ')) : ''}</li>
           ${mainWhy}
           <li><b>${T('Nebenwerte', 'Substats')}</b> ${T('Gewinn je Wurf im Simulator', 'gain per roll in the simulator')}: ${gains}</li>
+          ${xNotes(c)}${t3Html(c)}
           ${tips}
         </ul></section>
     </div>
@@ -249,7 +264,7 @@
   }
   function render() {
     const list = shown();
-    $('#modeNote').innerHTML = M === 'peak' && PK ? T(`<b>Peak Challenge:</b> eigene Rechnung mit der Peak-Engine, nicht aus dem CC übernommen. Stand ${esc(PK.date)} (Engine ${esc(PK.ver)}), nur Global-Karten.`, `<b>Peak Challenge:</b> its own calculation with the Peak engine, not copied from CC. As of ${esc(PK.date)} (engine ${esc(PK.ver)}), Global cards only.`)
+    $('#modeNote').innerHTML = M === 'peak' && PK ? T(`<b>Peak Challenge:</b> eigene Rechnung mit der Peak-Engine, nicht aus dem CC übernommen. Stand ${esc(PK.date)} (Engine ${esc(PK.ver)})${PK.method ? ', Global- und JP-Karten' : ', nur Global-Karten'}.`, `<b>Peak Challenge:</b> its own calculation with the Peak engine, not copied from CC. As of ${esc(PK.date)} (engine ${esc(PK.ver)})${PK.method ? ', Global and JP cards' : ', Global cards only'}.`)
       : T(`<b>Club Contest:</b> Rechnung mit dem CC-Simulator, Stand ${esc(P.date)} (Regeln ${esc(P.ver)}). Für Peak oben umschalten, dort ist oft etwas anderes besser.`, `<b>Club Contest:</b> calculated with the CC simulator, as of ${esc(P.date)} (rules ${esc(P.ver)}). Switch to Peak above, something else is often better there.`);
     const n = ALL().length, same = M === 'peak' ? 0 : list.filter(sameAll).length;
     $('#count').textContent = (de ? `${list.length} von ${n} Karten` : `${list.length} of ${n} cards`) + (M === 'peak' ? T(' · Peak, nur Global', ' · Peak, Global only') : list.length ? T(` · ${same} davon gleich bei jeder Resonanz`, ` · ${same} of them the same at every resonance`) : '');
@@ -280,10 +295,12 @@
     document.body.dataset.pm = M;
     $$('.snav [data-tab]').forEach(b => { if ((b.dataset.tab === 'perfect-peak') === (M === 'peak')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     $('#howB').innerHTML = howHtml();
-    $('#foot').innerHTML = M === 'peak' && PK ? T(`Grundlage: Potential-Guide der Peak-Seite (Stand ${esc(PK.date)}, Engine ${esc(PK.ver)}). Jede Karte auf dem Platz ihrer Position im besten Global-Meta-Team, halb als Herausforderer gegen die Top 5 Verteidigungen, halb als Verteidigung gegen die Top 5 Angriffe; SP, UR und SSR je ${PK.seeds.hi} Matches pro Variante, sonst ${PK.seeds.lo}. Von Emder für den Fly High Hub.`,
-      `Based on the Peak page’s potential guide (as of ${esc(PK.date)}, engine ${esc(PK.ver)}). Every card on its position’s spot in the best Global meta team, half as challenger against the top 5 defenses, half as defense against the top 5 attacks; SP, UR and SSR ${PK.seeds.hi} matches per option, others ${PK.seeds.lo}. By Emder for the Fly High Hub.`)
-      : T(`Grundlage: Potential-Guide des CC-Simulators (Stand ${esc(P.date)}, Regeln ${esc(P.ver)}). Jede Variante im Simulator mit 100 Matches und gleichen Seeds getestet, alle Teile Legendary +12. Von Emder für den Fly High Hub.`,
-      `Based on the CC simulator’s potential guide (as of ${esc(P.date)}, rules ${esc(P.ver)}). Every option tested in the simulator with 100 matches and the same seeds, all pieces Legendary +12. By Emder for the Fly High Hub.`);
+    $('#foot').innerHTML = M === 'peak' && PK ? (PK.method ? T(`Grundlage: Potential-Guide der Peak-Seite (Stand ${esc(PK.date)}, Engine ${esc(PK.ver)}). Jede Karte im besten Angriffs- und im besten Verteidigungs-Team ihrer Region, das sie wirklich spielt (gegen die Top 5 der Gegenseite). Spielt sie kein Meta-Team (oder nur als Starter-Trick), auf dem Platz ihrer Position im besten Team. SP, UR und SSR je ${PK.seeds.hi} Matches pro Variante, sonst ${PK.seeds.lo}. Von Emder für den Fly High Hub.`,
+      `Based on the Peak page’s potential guide (as of ${esc(PK.date)}, engine ${esc(PK.ver)}). Every card in the best attack and the best defense team of its region that really plays it (against the other side’s top 5). If no meta team plays it (or only as a starter trick), on its position’s spot in the best team. SP, UR and SSR ${PK.seeds.hi} matches per option, others ${PK.seeds.lo}. By Emder for the Fly High Hub.`)
+      : T(`Grundlage: Potential-Guide der Peak-Seite (Stand ${esc(PK.date)}, Engine ${esc(PK.ver)}). Jede Karte auf dem Platz ihrer Position im besten Global-Meta-Team, halb als Herausforderer gegen die Top 5 Verteidigungen, halb als Verteidigung gegen die Top 5 Angriffe; SP, UR und SSR je ${PK.seeds.hi} Matches pro Variante, sonst ${PK.seeds.lo}. Von Emder für den Fly High Hub.`,
+      `Based on the Peak page’s potential guide (as of ${esc(PK.date)}, engine ${esc(PK.ver)}). Every card on its position’s spot in the best Global meta team, half as challenger against the top 5 defenses, half as defense against the top 5 attacks; SP, UR and SSR ${PK.seeds.hi} matches per option, others ${PK.seeds.lo}. By Emder for the Fly High Hub.`))
+      : T(`Grundlage: Potential-Guide des CC-Simulators (Stand ${esc(P.date)}, Regeln ${esc(P.ver)}). Jede Karte in ihrem eigenen Bestteam (gegen Receive, Power, Quick und Block je 50 Matches mit gleichen Seeds); spielt sie dort kaum selbst den Ball, in einer festen Test-Rolle mit 200 Matches. Alle Teile Legendary +12. Von Emder für den Fly High Hub.`,
+      `Based on the CC simulator’s potential guide (as of ${esc(P.date)}, rules ${esc(P.ver)}). Every card in its own best team (50 matches each against Receive, Power, Quick and Block with the same seeds); if it hardly plays the ball there itself, in a fixed test role with 200 matches. All pieces Legendary +12. By Emder for the Fly High Hub.`);
     renderFilters(); render();
   }
 
