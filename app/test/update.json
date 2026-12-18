@@ -1,9 +1,9 @@
 {
-  "versionCode": 11,
-  "versionName": "2.2.2",
-  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.2.2.apk",
-  "sha256": "1dee3aee003765d1a2f4bf2b7f64d9906973e27505fe8ef9e5bfa10bee2814cb",
-  "size": 1214283,
-  "de": "Der Ukai-Buff wird jetzt auch in Specialty Trial angezeigt, mit dem Namen des Spielers. Die Gewinnchance in Peak Challenge bleibt 5 Minuten stehen (✕ schließt sie vorher). Neu für Tester: Knopf „Diagnose kopieren“.",
-  "en": "The Ukai buff now also shows in Specialty Trial, with the player's name. The win chance in Peak Challenge stays for 5 minutes (✕ closes it sooner). New for testers: the “Copy diagnostics” button."
+  "versionCode": 12,
+  "versionName": "2.3.0",
+  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.3.0.apk",
+  "sha256": "6f96d32e784670a8b609cd4df01f9431f9ad7b989930e8174654b4925afa10ac",
+  "size": 1235023,
+  "de": "Neu: Reiter „Matches“. Die App merkt sich jedes Match (CC, Peak, Specialty Trial und mehr) und zeigt Siegquote, Serien, CC-Punkte je Match, Peak-Punkte, Morale je Ballwechsel und was jeder deiner Spieler gemacht hat. Ausschalten unter Spiel & Konto. Außerdem: kein ± mehr bei fertiger Gewinnchance.",
+  "en": "New: the “Matches” tab. The app keeps every match (CC, Peak, Specialty Trial and more) and shows win rate, streaks, CC score per match, Peak points, morale per rally and what each of your players did. Switch it off under Game & account. Also: no more ± once the win chance is final."
 }
