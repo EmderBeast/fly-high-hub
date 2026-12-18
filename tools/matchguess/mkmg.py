@@ -16,7 +16,7 @@ def btxt(i): b=B[str(i)]; return {'de':fill(b['de'],b['v']),'en':fill(b['en'],b[
 pools={}
 for s in range(1,9):
   pools[s]=[int(k) for k,b in B.items() if int(k)<=50 and (s in b['sg'] if isinstance(b['sg'],list) else b['sg']==s)]
-used=set(i for p in pools.values() for i in p)|{136,105,106,5,107,207,1,202,3,236,204,210,110,111}
+used=set(i for p in pools.values() for i in p)|{136,105,106,5,107,207,1,202,3,236,204,210,110,111,50}
 mood={}
 for r in X['mood']:
   mood.setdefault(r['Rare'],[0,0,0])[r['Mood']-1]+=r['Weight']
@@ -42,7 +42,10 @@ out={'made':'2026-12-10','pairs':[[a,b,pct.get((a,b))] for a,b in lineup],
      'b':{'lu':[1704,1702,1705,1703,1712,1707,1711],'mood':[0,0,0,0,0,0,0],'buff':236,'spec':'Power'}},
   '2026-12-17':{'pair':PIDX[(4,7)],'p':55,'res':[5,4],'sup':[93.19,6.81],
      'a':{'lu':[1502,1506,1507,1503,1512,1501,1513],'mood':[-1,0,0,1,0,0,0],'buff':110,'spec':'Block'},
-     'b':{'lu':[2202,2207,2204,2205,2203,2201,2211],'mood':[0,1,0,1,-1,0,0],'buff':1,'spec':'Power'}}}}
+     'b':{'lu':[2202,2207,2204,2205,2203,2201,2211],'mood':[0,1,0,1,-1,0,0],'buff':1,'spec':'Power'}},
+  '2026-12-18':{'pair':PIDX[(5,8)],'p':28,'sup':[8.52,91.48],
+     'a':{'lu':[1603,1608,1605,1601,1604,1612,1614],'mood':[0,0,-1,0,0,0,0],'buff':207,'spec':'Power'},
+     'b':{'lu':[2707,2704,2710,2711,2705,2702,2715],'mood':[0,0,0,0,0,0,1],'buff':50,'spec':'Quick'}}}}
 # Tage aus dem automatischen Mitschnitt (auto.py -> data/auto-days.json): neue Tage komplett, bei Tagen von Screenshots
 # nur Support und Ergebnis nachtragen (die gezeigte Prognose bleibt)
 AP=os.path.join(HERE,'data','auto-days.json')
