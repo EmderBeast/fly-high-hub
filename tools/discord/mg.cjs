@@ -42,6 +42,16 @@ function reasons(A, B, ta, tb, p) {
   return out;
 }
 
+// ein kurzer Grund: Konter, sonst UR-Karten, sonst Laune
+function short(A, B, ta, tb, p) {
+  const fav = p >= 50 ? A : B, und = p >= 50 ? B : A;
+  if (COUNTERS[A.spec] === B.spec) return `${A.spec} counters ${B.spec} (bonus for ${A.name}).`;
+  if (COUNTERS[B.spec] === A.spec) return `${B.spec} counters ${A.spec} (bonus for ${B.name}).`;
+  if (fav.ur.length > und.ur.length) return `${fav.name} has ${fav.ur.length} UR card${fav.ur.length > 1 ? "s" : ""} (${fav.ur.join(", ")}), ${und.name} ${und.ur.length || "none"}.`;
+  const ms = (X) => X.good - X.bad;
+  if (ms(fav) > ms(und)) return `Better mood on ${fav.name}'s side.`;
+  return `Stronger lineup overall.`;
+}
 const out = [];
 // Global (Garena) und NA (North America) getrennt: eigene keys (mg-na-…) und Titel
 const SRV = [["", "Global", MG.days || {}], ["na-", "NA", (MG.na && MG.na.days) || {}]];
@@ -54,16 +64,12 @@ for (const [d, x] of Object.entries(DAYS).sort((a, b) => (a[0] < b[0] ? -1 : 1))
   const fav = p >= 50 ? a : b, fp = p >= 50 ? p : 100 - p;
   if (x.a && x.b) {
     const A = side(x.a, a), B = side(x.b, b), close = Math.floor(new Date(x.close || d + CLOSE_UTC) / 1000);
-    const sup = x.sup ? `\n**Player support (in game):** ${SCH[a]} ${pct(x.sup[0])} % · ${SCH[b]} ${pct(x.sup[1])} %` : "";
+    // Emder 18.12.: kurz halten (Handy, Weiterleiten) – wer gewinnt, Prozente, Tipp-Schluss, ein kurzer Grund; Rest im Wiki
+    const sup = x.sup ? `\n👥 Players: ${SCH[a]} ${Math.round(x.sup[0])} % · ${SCH[b]} ${Math.round(x.sup[1])} %` : "";
     out.push({ key: "mg-" + kp + "open-" + d, date: d, embeds: [{
       title: `🏐 Match Guess ${sn} ${day(d)}: ${SCH[a]} vs ${SCH[b]}`, url: `${SITE}/wiki/events/`, color: 0x8b5cf6,
-      description: `**Hub prediction:** ${SCH[fav]} wins **${fp} %** of the simulated matches (${SCH[a]} ${p} % · ${SCH[b]} ${100 - p} %).${sup}\n` +
-        `**Guess closes:** <t:${close}:t> (<t:${close}:R>)\n\n**Why:**\n${reasons(A, B, x.a, x.b, p).map((r) => "• " + r).join("\n")}\n\n` +
-        `Simulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: ${SITE}/wiki/events/`,
-      fields: [
-        { name: `${SCH[a]} · ${A.spec}`, value: A.lines + (A.buff ? `\n**Buff:** ${A.buff}` : ""), inline: true },
-        { name: `${SCH[b]} · ${B.spec}`, value: B.lines + (B.buff ? `\n**Buff:** ${B.buff}` : ""), inline: true },
-      ].map((f) => ({ ...f, value: f.value.slice(0, 1024) })),
+      description: `**Tip: ${SCH[fav]} (${fp} %)**\n📊 ${SCH[a]} ${p} % · ${SCH[b]} ${100 - p} %${sup}\n` +
+        `⏰ Closes <t:${close}:t> (<t:${close}:R>)\n💡 ${x.why || short(A, B, x.a, x.b, p)}\n\n[Lineups & details](${SITE}/wiki/events/)`,
       footer: { text: `Fly High Hub · Match Guess ${sn}${sn === "NA" ? " (North America server)" : " round 6"}` } }] });
   }
   if (x.res) {
