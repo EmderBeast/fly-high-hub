@@ -1,6 +1,6 @@
 {
 "term": 6,
-"captured": "2026-12-16T06:45:14Z",
+"captured": "2026-12-18T10:35:41Z",
 "records": [
 {
 "day": 0,
@@ -645,8 +645,8 @@
 "school": 3,
 "stage": 141305,
 "buff": 125,
-"support": 239,
-"score": 0,
+"support": 3853,
+"score": 5,
 "players": [
 {
 "card": 1305,
@@ -689,8 +689,8 @@
 "school": 1,
 "stage": 141104,
 "buff": 7,
-"support": 402,
-"score": 0,
+"support": 7131,
+"score": 3,
 "players": [
 {
 "card": 1112,
@@ -726,6 +726,188 @@
 "card": 1104,
 "mood_id": 15,
 "mood_val": 0
+}
+]
+}
+},
+{
+"day": 8,
+"team1": {
+"school": 7,
+"stage": 141703,
+"buff": 1,
+"support": 698,
+"score": 4,
+"players": [
+{
+"card": 2202,
+"mood_id": 7,
+"mood_val": 0
+},
+{
+"card": 2207,
+"mood_id": 8,
+"mood_val": 170
+},
+{
+"card": 2204,
+"mood_id": 11,
+"mood_val": 20
+},
+{
+"card": 2205,
+"mood_id": 8,
+"mood_val": 210
+},
+{
+"card": 2203,
+"mood_id": 9,
+"mood_val": 190
+},
+{
+"card": 2201,
+"mood_id": 14,
+"mood_val": 10
+},
+{
+"card": 2211,
+"mood_id": 7,
+"mood_val": 30
+}
+]
+},
+"team2": {
+"school": 4,
+"stage": 141402,
+"buff": 110,
+"support": 9547,
+"score": 5,
+"players": [
+{
+"card": 1502,
+"mood_id": 9,
+"mood_val": 170
+},
+{
+"card": 1506,
+"mood_id": 14,
+"mood_val": 10
+},
+{
+"card": 1507,
+"mood_id": 14,
+"mood_val": 40
+},
+{
+"card": 1503,
+"mood_id": 16,
+"mood_val": 190
+},
+{
+"card": 1512,
+"mood_id": 11,
+"mood_val": 40
+},
+{
+"card": 1501,
+"mood_id": 11,
+"mood_val": 40
+},
+{
+"card": 1513,
+"mood_id": 6,
+"mood_val": 40
+}
+]
+}
+},
+{
+"day": 9,
+"team1": {
+"school": 8,
+"stage": 141804,
+"buff": 50,
+"support": 2612,
+"score": 0,
+"players": [
+{
+"card": 2707,
+"mood_id": 18,
+"mood_val": 0
+},
+{
+"card": 2704,
+"mood_id": 14,
+"mood_val": 40
+},
+{
+"card": 2710,
+"mood_id": 15,
+"mood_val": 30
+},
+{
+"card": 2711,
+"mood_id": 18,
+"mood_val": 20
+},
+{
+"card": 2705,
+"mood_id": 14,
+"mood_val": 40
+},
+{
+"card": 2702,
+"mood_id": 10,
+"mood_val": 20
+},
+{
+"card": 2715,
+"mood_id": 16,
+"mood_val": 240
+}
+]
+},
+"team2": {
+"school": 5,
+"stage": 141503,
+"buff": 207,
+"support": 246,
+"score": 0,
+"players": [
+{
+"card": 1603,
+"mood_id": 14,
+"mood_val": 40
+},
+{
+"card": 1608,
+"mood_id": 15,
+"mood_val": 20
+},
+{
+"card": 1605,
+"mood_id": 13,
+"mood_val": 240
+},
+{
+"card": 1601,
+"mood_id": 19,
+"mood_val": 30
+},
+{
+"card": 1604,
+"mood_id": 14,
+"mood_val": 20
+},
+{
+"card": 1612,
+"mood_id": 10,
+"mood_val": 30
+},
+{
+"card": 1614,
+"mood_id": 15,
+"mood_val": 10
 }
 ]
 }
