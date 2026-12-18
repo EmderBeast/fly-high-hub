@@ -1,5 +1,5 @@
 {
- "made": "2026-12-18T08:07:30.575Z",
+ "made": "2026-12-18T10:54:22.799Z",
  "posts": [
   {
    "key": "mg-res-2026-12-09",
@@ -346,6 +346,33 @@
      "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
      "color": 2278750,
      "description": "**Date Kogyo** won.\nHub prediction was Date Kogyo 55 % → ✅ the favourite won.\n\nAll results: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "footer": {
+      "text": "Fly High Hub · Match Guess Global round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-open-2026-12-18",
+   "date": "2026-12-18",
+   "embeds": [
+    {
+     "title": "🏐 Match Guess Global Fri 18 Dec: Shiratorizawa vs Inarizaki",
+     "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "color": 9133302,
+     "description": "**Hub prediction:** Inarizaki wins **72 %** of the simulated matches (Shiratorizawa 28 % · Inarizaki 72 %).\n**Player support (in game):** Shiratorizawa 8.52 % · Inarizaki 91.48 %\n**Guess closes:** <t:1797624000:t> (<t:1797624000:R>)\n\n**Why:**\n• **Card power:** Inarizaki plays 2 UR cards (Atsumu Miya, Osamu Miya), Shiratorizawa 1.\n• **Mood:** Shiratorizawa 0 good / 1 bad, Inarizaki 1 good / 0 bad. Good mood = +15 to 25 % stats, bad = −15 to 25 %.\n\nSimulator: Peak PvP rules, level 80, skills level 1, with today's lineups, mood and buffs. Details and all pairings: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "fields": [
+      {
+       "name": "Shiratorizawa · Power",
+       "value": "1. Eita Semi (SSR)\n2. Tsutomu Goshiki (SSR)\n3. Satori Tendo (SSR) 😞\n4. Wakatoshi Ushijima (UR)\n5. Reon Ohira (SSR)\n6. Taichi Kawanishi (SR)\nL. Hayato Yamagata (SSR)\n**Buff:** When your lineup specialty is countered by the opponent's, increases Basic Stats by 15%; at the start of your turn, increases Basic Stats by 3%, stacking up to 5 time(s)",
+       "inline": true
+      },
+      {
+       "name": "Inarizaki · Quick",
+       "value": "1. Atsumu Miya (UR)\n2. Aran Ojiro (SSR)\n3. Rintaro Suna (SSR)\n4. Osamu Miya (UR)\n5. Hitoshi Ginjima (SSR)\n6. Ren Omimi (SR)\nL. Michinari Akagi (SSR) 😄\n**Buff:** Increases Attack Technique of all players on your side by 16%; when your side performs Spikes, increases Quick Attack and Power Attack stats by 15%",
+       "inline": true
+      }
+     ],
      "footer": {
       "text": "Fly High Hub · Match Guess Global round 6"
      }
