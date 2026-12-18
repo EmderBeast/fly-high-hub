@@ -22,6 +22,7 @@ const basic = k => ['Power', 'Quick', 'Set', 'Serve', 'Block', 'Receive', 'Save'
 const mainName = k => STAT[k] + (basic(k) ? ' %' : '');
 const T = {
   de: {loc: 'de-DE', title: 'Potentials für die Peak Challenge',
+    mode: 'Nur für Peak. Im Club Contest ist oft ein anderer Aufbau besser: oben auf „CC“ umschalten.', cc: 'CC-Fassung', perfect: 'Perfekte Potentials (Peak)',
     intro: 'Für jeden Global-Charakter der beste Potential-Aufbau in Peak-Matches (ein Satz bis 5 Punkte): 4er- und 2er-Set, das Teil für Platz I, die Hauptwerte auf II, IV und VI und die Reihenfolge der Nebenwerte. Tippe auf einen Charakter für die Details.',
     how: (d, v) => `Stand ${d} · Engine ${v}. Jeder Charakter übernimmt den Platz seiner Position im besten Global-Meta-Team (Aufstellung nach den Wechseln; ein Angreifer bekommt die Bälle, ein Zuspieler stellt). Die Hälfte der Matches spielt er als Herausforderer gegen die Top 5 Verteidigungen, die andere Hälfte als Verteidigung gegen die Top 5 Angriffsteams. SP, UR und SSR: 200 Matches pro Aufbau, alle anderen 100. Alle Teile auf +12.`,
     noise: 'Die Zahlen sind Punkte pro Satz. Ein Satz ist kurz, deshalb schwankt das Ergebnis: Unterschiede bis etwa 0,1 Punkte liegen im Rahmen der Messgenauigkeit. Was so nah beieinander liegt, steht als „fast gleich“ oder „egal“ da.',
@@ -36,6 +37,7 @@ const T = {
     egal: 'egal', near: 'fast gleich', all4: 'Alle getesteten 4er-Sets sind fast gleich gut.', subNone: 'kein Nebenwert hebt sich messbar ab', flat: 'flach', pts: 'Pkt.', l4: '4er-Set', l2: '2er-Bonus', lsub: 'Nebenwerte (+15 Würfe)',
     sides: {a: 'Nur als Herausforderer getestet.', d: 'Nur als Verteidigung getestet.'}},
   en: {loc: 'en-US', title: 'Potentials for the Peak Challenge',
+    mode: 'Peak only. In Club Contest another build is often better: switch to “CC” at the top.', cc: 'CC version', perfect: 'Perfect potentials (Peak)',
     intro: 'For every Global character the best potential build in Peak matches (one set to 5 points): 4-set and 2-set, the piece for slot I, the main stats on II, IV and VI and the order of the substats. Tap a character for the details.',
     how: (d, v) => `As of ${d} · Engine ${v}. Each character takes the spot of his position in the best Global meta team (lineup after its substitutions; a spiker gets the balls, a setter sets). He plays half of the matches as challenger against the top 5 defenses and the other half as the defense against the top 5 attack teams. SP, UR and SSR: 200 matches per build, all others 100. All pieces on +12.`,
     noise: 'The numbers are points per set. A set is short, so results vary: differences up to about 0.1 points are within measurement accuracy. Options that close are shown as “nearly equal” or “any”.',
@@ -115,6 +117,7 @@ function html() {
   const roles = [...new Set(Object.values(P.chars).map(g => g.r))].filter(r => L.role[r]);
   const l = listHtml();
   return `<div class="pk-page pp" data-noi18n><div class="panel"><h2>${L.title}</h2>
+    <p class="hint basic pp-mode"><b>${esc(L.mode)}</b> <a href="/#cc/potential-guide" target="_top">${esc(L.cc)} →</a> · <a href="/#pot/perfect-peak" target="_top">${esc(L.perfect)} →</a></p>
     <p class="hint basic">${L.intro}</p><p class="hint basic">${L.slotI}</p><p class="hint basic">${L.noise}</p>
     <p class="hint basic">${L.avg}</p><p class="pp-t">${roleAvg().map(([r, v, n]) => `<span>${esc(L.role[r] || r)} ${sgn(v)} <small>(${n})</small></span>`).join('')}</p><p class="hint basic">${L.avgNote}</p>
     <div class="pp-f"><input class="pp-q" id="ppQ" type="search" placeholder="${esc(L.search)}" value="${esc(St.q)}" aria-label="${esc(L.search)}" autocomplete="off">

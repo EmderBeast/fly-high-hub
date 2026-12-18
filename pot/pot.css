@@ -79,3 +79,13 @@ a { color: var(--accent); }
   .grid { grid-template-columns: minmax(0, 1fr); }
 }
 .t.subs td:nth-child(5) { font-weight: 400; }
+/* 18.12.2026: CC | Peak und Resonanz auf einen Blick */
+.h1m { font-size: .55em; font-weight: 800; color: var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 2px 8px; vertical-align: middle; }
+.chips.mode { margin-bottom: 4px; }
+.chips.mode .chip { font-weight: 700; }
+.rs { display: inline-block; align-self: flex-start; margin-top: 3px; font-size: 11px; border-radius: 6px; padding: 0 6px; }
+.rs.eq { color: var(--ink-3); border: 1px solid var(--line); }
+.rs.df { color: #201400; background: #f5c451; font-weight: 600; }
+.rs.df b { font-weight: 900; text-decoration: underline; }
+.note.eq { background: transparent; }
+.snav button small { margin-left: auto; font-size: 11px; color: var(--ink-3); }

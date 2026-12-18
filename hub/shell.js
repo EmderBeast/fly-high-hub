@@ -97,11 +97,13 @@
   // Zusammengelegte Seiten (17.12.2026, Emder: „My account (CC) und (Peak) zusammenfassen, oben ein Schalter mit Peak und CC“):
   // im Menü steht nur die erste Adresse, oben in der Brotkrumen-Zeile schaltet man um. Beide Adressen bleiben gültig
   // (Bot, Discord, alte Links). Zweite Adresse -> erste. Der Banner-Eintrag zeigt den Release-Plan gleich mit (Schalter „Predictions“).
-  const TWIN = { "peak/lineup": "cc/lineup", "peak/inventory": "cc/inventory", "wiki/peak-videos": "wiki/cc-videos", "peak/ai-coach": "cc/ai-coach", "peak/tierlist": "cc/tierlist", "peak/rules": "cc/rules", "peak/meta": "cc/meta" };
+  // 18.12.2026 (Emder: „Potential Guide ist nicht in CC und Peak unterteilt“): Potential-Guide und Perfekte Potentials haben je eine
+  // CC- und eine Peak-Fassung, ein Menü-Eintrag mit Schalter oben (peak/potentials stand vorher allein unter „For pros“)
+  const TWIN = { "peak/lineup": "cc/lineup", "peak/inventory": "cc/inventory", "wiki/peak-videos": "wiki/cc-videos", "peak/ai-coach": "cc/ai-coach", "peak/tierlist": "cc/tierlist", "peak/rules": "cc/rules", "peak/meta": "cc/meta", "peak/potentials": "cc/potential-guide", "pot/perfect-peak": "pot/perfect" };
   const TWIN2 = {}; Object.keys(TWIN).forEach(k => { TWIN2[TWIN[k]] = k; });
   // Im Menü zusammengelegt (nur ein Eintrag) sind seit dem 17.12.2026 abends nur noch Release-Plan und die Peak-Regeln; die Team-Seiten
   // stehen einzeln in ihrem Bereich CC bzw. Peak.
-  const MERGED = { "wiki/release-plan": "wiki/banners", "peak/rules": "cc/rules" };   // nicht im Menü, gehört zu …
+  const MERGED = { "wiki/release-plan": "wiki/banners", "peak/rules": "cc/rules", "peak/potentials": "cc/potential-guide", "pot/perfect-peak": "pot/perfect" };   // nicht im Menü, gehört zu …
   // Bereiche mit festen Spalten: Seiten bleiben immer nach diesen Gruppen sortiert (eigene Reihenfolge gilt innerhalb der Gruppe)
   // (17.12.2026 kurz für "Teams" genutzt: links CC, rechts Peak. Seit CC und Peak eigene Reiter sind, hat kein Bereich mehr Spalten.)
   const COLS = {};
@@ -823,7 +825,7 @@
     el.innerHTML = `<div class="in"><div class="hd"><b>▶ ${esc(nm(r))}</b><button type="button" class="x" aria-label="${esc(t[2])}">×</button></div><video controls autoplay playsinline preload="metadata" poster="/wiki/vid/${id}.jpg" src="/wiki/vid/${id}-f.mp4"></video></div>`;
     el.classList.add("on");
   }
-  crumbs.addEventListener("click", e => { const tw = e.target.closest("[data-tw]"); if (tw) { store(MODE_KEY, /^peak\/|peak-videos$/.test(tw.dataset.tw) ? "peak" : "cc"); side.__h = bar.__h = areaEl.__h = null; location.hash = "#" + tw.dataset.tw; return; }
+  crumbs.addEventListener("click", e => { const tw = e.target.closest("[data-tw]"); if (tw) { store(MODE_KEY, /^peak\/|peak-videos$|-peak$/.test(tw.dataset.tw) ? "peak" : "cc"); side.__h = bar.__h = areaEl.__h = null; location.hash = "#" + tw.dataset.tw; return; }
     if (e.target.closest(".tvid")) tabVideo(); if (e.target.closest(".cpy")) copyLink(); if (e.target.closest(".pinb")) { const pt = pinTarget(); if (pt) pinToggle(pt, true); } });
   areaEl.addEventListener("click", e => { if (e.target.closest(".prefOpen")) openPrefs(); });
 
@@ -975,8 +977,8 @@
     }
     if (id === "pot") d.querySelectorAll("article.card[data-id]").forEach(a => {
       if (a.querySelector(":scope > .hubpin")) return;
-      const nmEl = a.querySelector(".nm b"), im = a.querySelector(".hd img"), cid = a.dataset.id;
-      a.insertAdjacentHTML("afterbegin", pinBtn({ id: "pot/perfect/" + cid, h: "pot/perfect/" + cid, k: "pot", t: nmEl ? nmEl.textContent.trim() : cid, img: im ? new URL(im.src).pathname : "" }, "ov"));
+      const nmEl = a.querySelector(".nm b"), im = a.querySelector(".hd img"), cid = a.dataset.id, pk = d.body.dataset.pm === "peak", pg = pk ? "pot/perfect-peak/" : "pot/perfect/";
+      a.insertAdjacentHTML("afterbegin", pinBtn({ id: pg + cid, h: pg + cid, k: "pot", t: (nmEl ? nmEl.textContent.trim() : cid) + (pk ? " (Peak)" : " (CC)"), img: im ? new URL(im.src).pathname : "" }, "ov"));
     });
     if (id === "me") { const hero = d.querySelector("#pg-for-you > header.hero"); if (hero) putPanel(d, hero, "box"); }
     // Zustand aller Knöpfe auffrischen (nach Lösen woanders)

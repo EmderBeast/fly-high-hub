@@ -111,7 +111,7 @@
     app_download: 'App-Download (.apk)', app_install: 'Installieren-Knopf (Web-App)', app_installed: 'Web-App installiert', discord_join: 'Discord-Einladung geklickt', youtube_click: 'YouTube-Link geklickt',
     chat_open: '„Frag den Bot“ geöffnet', login: 'Login mit Discord', share_link: 'Team-Link geteilt' };
   const COUNTRY = (() => { try { return new Intl.DisplayNames(['de'], {type: 'region'}); } catch (e) { return null; } })();
-  const PAGES = ['', 'wiki/home', 'cc/lineup', 'cc/best-team', 'cc/tierlist', 'cc/potential-guide', 'peak/meta', 'peak/lineup', 'wiki/events', 'wiki/banners', 'wiki/videos', 'wiki/players', 'wiki/team-builder', 'wiki/tier-list', 'pot/perfect', 'me/for-you'];
+  const PAGES = ['', 'wiki/home', 'cc/lineup', 'cc/best-team', 'cc/tierlist', 'cc/potential-guide', 'peak/meta', 'peak/lineup', 'wiki/events', 'wiki/banners', 'wiki/videos', 'wiki/players', 'wiki/team-builder', 'wiki/tier-list', 'pot/perfect', 'pot/perfect-peak', 'me/for-you'];
   let days = 30, data = null;
 
   // eigenes Gerät nicht mitzählen (hub/stats.js liest st:off)
