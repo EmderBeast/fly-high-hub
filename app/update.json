@@ -1,9 +1,9 @@
 {
-  "versionCode": 11,
-  "versionName": "2.2.2",
+  "versionCode": 20,
+  "versionName": "2.6.3",
   "url": "https://fly-high-hub.pages.dev/app/Fly-High-Hub.apk",
-  "sha256": "1dee3aee003765d1a2f4bf2b7f64d9906973e27505fe8ef9e5bfa10bee2814cb",
-  "size": 1214283,
-  "de": "Version 2.2.2 ist jetzt für alle da: Anzeige im Spiel für Club Contest, Specialty Trial und Peak (Gewinnchance), Ukai-Buff mit Spielername und Updates direkt aus der App.",
-  "en": "Version 2.2.2 is now out for everyone: the overlay in the game for Club Contest, Specialty Trial and Peak (win chance), the Ukai buff with the player's name, and updates from inside the app."
+  "sha256": "5cf41e69740c1fefdb12ad4b8321608a47469434944daae68a5b7b52d3fe9b66",
+  "size": 1432249,
+  "de": "Version 2.6.3 ist jetzt für alle da: installiert ohne Play-Protect-Warnung, Match-Verlauf und Statistik, Erinnerungen, Team Coach, Sim verbessern helfen, Specialty-Symbole in der Peak-Lobby und einstellbare Anzeigedauer der Gewinnchance. Updates lädt jetzt der Browser.",
+  "en": "Version 2.6.3 is now out for everyone: installs without a Play Protect warning, match history and stats, reminders, Team Coach, help improve the sim, specialty icons in the Peak lobby and a choice how long the win chance stays. Updates are now downloaded by the browser."
 }

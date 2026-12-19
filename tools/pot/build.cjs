@@ -28,11 +28,14 @@ const server = http.createServer((q, r) => {
       chars.push({ id: c.id, n: m ? m[1] : c.name, v: m ? m[2] : '', pos: c.pos, rar: c.rarity, sch: c.school, img: img(c), gl: !!HFH.isGlobal(c.id),
         r: g.r, R2: !!c.skills.R2, R4: !!c.skills.R4,
         b: { r4: pick(g), r2: c.skills.R4 ? pick(RES.st.r2 && RES.st.r2[c.id]) : null, r0: c.skills.R2 ? pick(RES.st.r0 && RES.st.r0[c.id]) : null },
-        f4: g.f4, f2: g.f2, fII: g.fII, fIV: g.fIV, fVI: g.fVI, z: g.z || [], w: g.w ? { a: g.w.a, sh: g.w.sh } : null, tip });
+        f4: g.f4, f2: g.f2, fI: g.fI || null, fII: g.fII, fIV: g.fIV, fVI: g.fVI, z: g.z || [], w: g.w ? { a: g.w.a, sh: g.w.sh, cO: g.w.cO, cD: g.w.cD } : null, tip, x: g.x || [], t3: g.t3 || null });
     }
     return { date: G.date, ver: G.ver, tieN: G.tieN, groups: G.groups, setMain: HFH.POT_SET_MAIN, mainVal: HFH.POT_MAINVAL, sub: HFH.POT_SUB, avg: HFH.AVG_PAT, chars };
   });
   await b.close(); server.close();
+  // 19.12.2026 (Emder: Perfect potentials und Potential guide zusammen, je CC und Peak): die „Warum?“-Texte des CC-Guides (HFH.POT_WHY,
+  // 2 MB, eigene Datei mit Prüfsumme im Namen) lädt pot/app.js erst beim Aufklappen einer Karte nach; hier nur der Dateiname
+  { const m = /POT_WHY:\s*'(data\/potguide_why\.[0-9a-f]+\.js)'/.exec(fs.readFileSync(path.join(ROOT, 'cc', 'index.html'), 'utf8')); data.why = m ? 'cc/' + m[1] : null; }
   const out = path.join(ROOT, 'pot', 'data.js');
   fs.writeFileSync(out, '// Erzeugt von tools/pot/build.cjs aus cc/index.html (Potential-Guide ' + data.date + ', ' + data.ver + '). Nicht von Hand ändern.\nwindow.POTP = ' + JSON.stringify(data) + ';\n');
   console.log('pot/data.js:', data.chars.length, 'Karten,', fs.statSync(out).size, 'Bytes');

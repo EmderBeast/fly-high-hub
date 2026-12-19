@@ -1,9 +1,9 @@
 {
-  "versionCode": 11,
-  "versionName": "2.2.2",
-  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.2.2.apk",
-  "sha256": "1dee3aee003765d1a2f4bf2b7f64d9906973e27505fe8ef9e5bfa10bee2814cb",
-  "size": 1214283,
-  "de": "Der Ukai-Buff wird jetzt auch in Specialty Trial angezeigt, mit dem Namen des Spielers. Die Gewinnchance in Peak Challenge bleibt 5 Minuten stehen (✕ schließt sie vorher). Neu für Tester: Knopf „Diagnose kopieren“.",
-  "en": "The Ukai buff now also shows in Specialty Trial, with the player's name. The win chance in Peak Challenge stays for 5 minutes (✕ closes it sooner). New for testers: the “Copy diagnostics” button."
+  "versionCode": 20,
+  "versionName": "2.6.3",
+  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.6.3.apk",
+  "sha256": "5cf41e69740c1fefdb12ad4b8321608a47469434944daae68a5b7b52d3fe9b66",
+  "size": 1432249,
+  "de": "Neu: Wie lange Gewinnchance-Liste und Specialty-Symbole der Peak-Lobby bleiben, stellst du jetzt selbst ein (1, 2, 5 oder 10 Minuten, im Kasten „HFH Client: Anzeige im Spiel“). Das Spiel meldet nicht, wann man die Lobby verlässt; ✕ blendet sofort aus. Seit 2.6.1: weniger Berechtigungen (keine Play-Protect-Sperre), Updates lädt der Browser, Clips sind raus.",
+  "en": "New: you choose how long the Peak Challenge win chance list and specialty icons stay (1, 2, 5 or 10 minutes, in the box “HFH Client: overlay in the game”). The game does not say when you leave the lobby; ✕ hides them at once. Since 2.6.1: fewer permissions (no Play Protect block), updates are downloaded by the browser, clips are gone."
 }

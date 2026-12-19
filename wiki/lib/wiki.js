@@ -768,6 +768,26 @@ window.HFH_JPCHG.params = {
       <p class="wk-cl-m hint2" data-clmeta>${esc(clientMeta || "Windows 10/11 · LDPlayer 9/14")}</p></div>
       <div class="wk-cl-b"><a class="btn" href="${CLIENT_ZIP}" rel="noopener">⬇ ${esc(b)}</a><a class="btn ghost" href="/client/download/" target="_top">${esc(m)} →</a></div></div>`;
   }
+  // Handy-App direkt unter dem Windows-Client (Emder 19.12.2026): Version/Größe aus /app/update.json, Text de/en (andere Sprachen nehmen en)
+  const APP_TXT = {
+    de: ["Fly High Hub App für Android", "Für alle ohne PC: Anzeige im Spiel (Peak-Gewinnchance, CC-Punkte, Ukai-Buff, Specialty-Symbole), Match-Verlauf, Erinnerungen und dein Konto im Hub.", "Herunterladen", "Einrichtung & Hilfe"],
+    en: ["Fly High Hub app for Android", "For everyone without a PC: overlay in the game (Peak win chance, CC score, Ukai buff, specialty icons), match history, reminders and your account in the Hub.", "Download", "Setup & help"] };
+  let appMeta = null;
+  function homeApp() {
+    const [ti, d, b, m] = APP_TXT[L()] || APP_TXT.en;
+    return `<div class="wk-panel wk-cl wk-ap"><div class="wk-cl-t"><h2 class="wk-h2">📱 ${esc(ti)}</h2><p class="hint2" style="margin:0">${esc(d)}</p>
+      <p class="wk-cl-m hint2" data-apmeta>${esc(appMeta || "APK · Android 5+")}</p></div>
+      <div class="wk-cl-b"><a class="btn" href="/app/Fly-High-Hub.apk" download="Fly-High-Hub.apk">⬇ ${esc(b)}</a><a class="btn ghost" href="/scan/" target="_top">${esc(m)} →</a></div></div>`;
+  }
+  function homeAppMeta(root) {
+    const put = () => root.querySelectorAll("[data-apmeta]").forEach((el) => { el.textContent = appMeta; });
+    if (appMeta) return put();
+    fetch("/app/update.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((j) => {
+      if (!j || !j.versionName) return;
+      const v = String(j.versionName).replace(/[^\w.]/g, ""), mb = +j.size > 0 ? " · " + (j.size / 1048576).toFixed(1) + " MB" : "";
+      appMeta = `v${v}${mb} · APK · Android 5+`; put();
+    }).catch(() => {});
+  }
   function homeClientMeta(root) {
     const put = () => root.querySelectorAll("[data-clmeta]").forEach((el) => { el.textContent = clientMeta; });
     if (clientMeta) return put();
@@ -810,6 +830,7 @@ window.HFH_JPCHG.params = {
         <img class="wk-hero-img" src="${img.half(fp.id)}" alt=""></div>
       ${homeCC(now)}
       ${homeClient()}
+      ${homeApp()}
       <div class="wk-vidtop"></div>
       ${homeTools(u0)}
       ${homeLive(now)}
@@ -836,6 +857,7 @@ window.HFH_JPCHG.params = {
     { const hv = evVid("home"), slot = root.querySelector(".wk-vidslot"); if (hv && slot) { slot.outerHTML = hv; root.querySelectorAll(".ev-vid[open]").forEach((d) => d.removeAttribute("open")); } }
     { const tv = evVid("home-top"), top = root.querySelector(".wk-vidtop"); if (top) top.outerHTML = tv || ""; }   // Willkommensvideo gleich unter dem Kopf, offen
     homeClientMeta(root);
+    homeAppMeta(root);
     homeClip(root);
     homeTimer(root);
   }

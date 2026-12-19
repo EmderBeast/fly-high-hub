@@ -31,6 +31,7 @@
 //   GET  /api/client/konten                      → Mitschnitte je Instanz/Spieler-ID (neueste zuerst)
 //   GET  /api/client/konto?id=N                  → ein Mitschnitt {hfhcap, msgs, …}
 //   POST /api/client/konto/delete {id}
+//   GET  /api/client/konto/own[?id=N]  (Client-Token)   eigenes Spielkonto lesen, wenn am PC kein Mitschnitt liegt
 // Extras nur für Emder (15.12.2026: eine Client-Fassung für alle, Zusatzwerkzeuge nur für sein Konto):
 //   GET  /api/client/extras                      (Token) → {extras:false} | {extras:true, list:[{name, ver, sha, sig, size, t}]}
 //   GET  /api/client/extras/get?name=X           (Token, nur Emder) → {name, ver, sha, sig, data}   data = base64 (zip)
@@ -347,6 +348,25 @@ async function getKonto(env, user, url) {
   cap.meta = { id: c.id, region: c.region, game_uid: c.game_uid, instance: c.instance, name: c.name, t: c.t };
   return json(cap);
 }
+// Das eigene Spielkonto für den Desktop-Client (19.12.2026): am PC gibt es noch keinen Mitschnitt, aber ein anderer PC oder die
+// Handy-App hat das Konto schon in den Hub gebracht. Nur lesen, nur das Hub-Konto, dem der Client-Token gehört.
+//   ohne id → {caps: [neuester Mitschnitt je Spieler-ID], app: {t, name, own, roster} | null}; ?id=N → ein Mitschnitt wie getKonto
+// app = „Mein Account“ des CC-Simulators aus dem Konto-Abgleich (/api/acct/sync), nur wenn es aus dem Spiel kam (own.game).
+async function ownKonto(env, user, url) {
+  if (url.searchParams.has("id")) return getKonto(env, user, url);
+  const db = env.ACCOUNTS_DB, seen = new Set();
+  const rs = await db.prepare(`SELECT id, region, game_uid, instance, name, t FROM client_caps WHERE uid = ? ORDER BY t DESC, id DESC LIMIT 300`).bind(user.id).all();
+  const caps = (rs.results || []).filter(c => { const k = c.region + ":" + c.game_uid; if (seen.has(k)) return false; seen.add(k); return true; });
+  const item = k => db.prepare(`SELECT json_extract(v, '$.mine.own') AS own, json_extract(v, '$.mine.roster') AS roster, json_extract(v, '$.list') AS list, json_extract(v, '$.cur') AS cur
+    FROM items WHERE uid = ? AND k = ? AND v IS NOT NULL AND json_valid(v)`).bind(user.id, "hfh-cc-sim-v1:" + k).first().catch(() => null);   // ohne Abgleich gibt es die Tabelle evtl. nicht
+  const p = await item("profiles"), own = p && p.own ? JSON.parse(p.own) : null;
+  let app = null;
+  if (own && own.game && Array.isArray(own.chars) && own.chars.length) {
+    const a = await item("accounts"), hit = a && a.list ? JSON.parse(a.list).find(x => x && x.id === a.cur) : null;
+    app = { t: +own.game || 0, name: String((hit && hit.name) || "").slice(0, 40), own, roster: p.roster ? JSON.parse(p.roster) : {} };
+  }
+  return json({ caps, app });
+}
 async function delKonto(req, env, user) {
   let body; try { body = await readJson(req, 200); } catch (e) { return err("bad_json"); }
   const c = await env.ACCOUNTS_DB.prepare(`SELECT id FROM client_caps WHERE id = ? AND uid = ?`).bind(Math.floor(+body.id || 0), user.id).first();
@@ -445,6 +465,10 @@ export async function onRequest(ctx) {
     if (path === "konto" && m === "PUT") {
       const user = await tokenUser(req, env);
       return user ? putKonto(req, env, user) : err("token", 401);
+    }
+    if (path === "konto/own" && m === "GET") {
+      const user = await tokenUser(req, env);
+      return user ? ownKonto(env, user, url) : err("token", 401);
     }
     if (path === "coach" && (m === "PUT" || m === "DELETE")) {
       const user = await tokenUser(req, env);
