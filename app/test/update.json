@@ -1,9 +1,9 @@
 {
-  "versionCode": 13,
-  "versionName": "2.3.1",
-  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.3.1.apk",
-  "sha256": "c1e41bbedb13a7af4f7a47b3ed08e42a9d541c9d4cd2a012704ccbbc31072eb8",
-  "size": 1395037,
-  "de": "Neu in der Lobby von Peak Challenge: Neben dem Team-Knopf jedes Gegners steht das Symbol seiner Specialty. Sitzt es auf deinem Handy daneben, kannst du es unter Spiel & Konto verschieben. Dazu der Reiter „Matches“ mit Match-Verlauf und Statistik (seit 2.3.0).",
-  "en": "New in the Peak Challenge lobby: next to each opponent's team button you see the icon of their specialty. If it sits off on your phone, move it under Game & account. Plus the “Matches” tab with match history and statistics (since 2.3.0)."
+  "versionCode": 14,
+  "versionName": "2.4.0",
+  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.4.0.apk",
+  "sha256": "2d697101c6aa6cbfbc6c1c2309faff17400415b4680dcdd2ad272f47fe2c154a",
+  "size": 1419823,
+  "de": "Neu: Erinnerungen wie im HFH Client am PC. Der Reiter heißt jetzt „Client“ und zeigt oben Erinnerungen oder Matches. Die App liest beim Spielen mit, was heute noch offen ist (Exercising, Peak Challenge, Triple Clash, Club Contest, Missionen, Match Guess und mehr), und schickt dir eine Benachrichtigung, auch wenn das Spiel zu ist. Was sie zeigt, stellst du unter Erinnerungen, Einstellungen ein. Dazu die Specialty-Symbole in der Peak-Lobby (seit 2.3.1).",
+  "en": "New: Reminders as in the HFH Client on the PC. The tab is now called “Client” and shows Reminders or Matches at the top. While you play, the app reads along what is still open today (Exercising, Peak Challenge, Triple Clash, Club Contest, missions, Match Guess and more) and sends you a notification, also when the game is closed. Choose what it shows under Reminders, Settings. Plus the specialty icons in the Peak lobby (since 2.3.1)."
 }
