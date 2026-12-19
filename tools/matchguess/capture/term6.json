@@ -1,6 +1,6 @@
 {
 "term": 6,
-"captured": "2026-12-18T16:16:00Z",
+"captured": "2026-12-19T06:12:10Z",
 "records": [
 {
 "day": 0,
@@ -827,8 +827,8 @@
 "school": 8,
 "stage": 141804,
 "buff": 50,
-"support": 6669,
-"score": 0,
+"support": 9225,
+"score": 5,
 "players": [
 {
 "card": 2707,
@@ -871,8 +871,8 @@
 "school": 5,
 "stage": 141503,
 "buff": 207,
-"support": 652,
-"score": 0,
+"support": 921,
+"score": 3,
 "players": [
 {
 "card": 1603,
@@ -908,6 +908,97 @@
 "card": 1614,
 "mood_id": 15,
 "mood_val": 10
+}
+]
+}
+},
+{
+"day": 10,
+"team1": {
+"school": 6,
+"stage": 141605,
+"buff": 210,
+"support": 100,
+"score": 0,
+"players": [
+{
+"card": 1704,
+"mood_id": 18,
+"mood_val": 10
+},
+{
+"card": 1702,
+"mood_id": 13,
+"mood_val": 190
+},
+{
+"card": 1707,
+"mood_id": 14,
+"mood_val": 30
+},
+{
+"card": 1703,
+"mood_id": 11,
+"mood_val": 10
+},
+{
+"card": 1712,
+"mood_id": 6,
+"mood_val": 10
+},
+{
+"card": 1705,
+"mood_id": 15,
+"mood_val": 20
+},
+{
+"card": 1711,
+"mood_id": 13,
+"mood_val": 160
+}
+]
+},
+"team2": {
+"school": 2,
+"stage": 141202,
+"buff": 102,
+"support": 5,
+"score": 0,
+"players": [
+{
+"card": 1206,
+"mood_id": 10,
+"mood_val": 30
+},
+{
+"card": 1203,
+"mood_id": 11,
+"mood_val": 40
+},
+{
+"card": 1212,
+"mood_id": 11,
+"mood_val": 0
+},
+{
+"card": 1213,
+"mood_id": 11,
+"mood_val": 0
+},
+{
+"card": 1204,
+"mood_id": 14,
+"mood_val": 10
+},
+{
+"card": 1202,
+"mood_id": 10,
+"mood_val": 20
+},
+{
+"card": 1207,
+"mood_id": 12,
+"mood_val": 160
 }
 ]
 }
