@@ -1,9 +1,9 @@
 {
-  "versionCode": 14,
-  "versionName": "2.4.0",
-  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.4.0.apk",
-  "sha256": "2d697101c6aa6cbfbc6c1c2309faff17400415b4680dcdd2ad272f47fe2c154a",
-  "size": 1419823,
-  "de": "Neu: Erinnerungen wie im HFH Client am PC. Der Reiter heißt jetzt „Client“ und zeigt oben Erinnerungen oder Matches. Die App liest beim Spielen mit, was heute noch offen ist (Exercising, Peak Challenge, Triple Clash, Club Contest, Missionen, Match Guess und mehr), und schickt dir eine Benachrichtigung, auch wenn das Spiel zu ist. Was sie zeigt, stellst du unter Erinnerungen, Einstellungen ein. Dazu die Specialty-Symbole in der Peak-Lobby (seit 2.3.1).",
-  "en": "New: Reminders as in the HFH Client on the PC. The tab is now called “Client” and shows Reminders or Matches at the top. While you play, the app reads along what is still open today (Exercising, Peak Challenge, Triple Clash, Club Contest, missions, Match Guess and more) and sends you a notification, also when the game is closed. Choose what it shows under Reminders, Settings. Plus the specialty icons in the Peak lobby (since 2.3.1)."
+  "versionCode": 15,
+  "versionName": "2.4.1",
+  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.4.1.apk",
+  "sha256": "510abc53cc0ee0385ebd0b708a3dcd1e8b5b62a550c71927d480160db63e5e8a",
+  "size": 1423919,
+  "de": "Neu im Reiter „Client“: Team Coach für Club Contest und Peak Challenge. Ein Tipp öffnet den Team Coach im Hub mit deinem Konto aus dem Spiel, er schlägt vor, was dein Team besser macht. Dazu die Erinnerungen wie im HFH Client am PC (seit 2.4.0): die App liest beim Spielen mit, was heute offen ist, und schickt dir eine Benachrichtigung, auch wenn das Spiel zu ist.",
+  "en": "New in the “Client” tab: Team Coach for Club Contest and Peak Challenge. One tap opens the Team Coach in the Hub with your account from the game, it suggests what makes your team better. Plus the Reminders as in the HFH Client on the PC (since 2.4.0): while you play, the app reads along what is open today and sends you a notification, also when the game is closed."
 }
