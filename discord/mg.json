@@ -1,5 +1,5 @@
 {
- "made": "2026-12-19T16:31:57.950Z",
+ "made": "2026-12-19T20:28:49.261Z",
  "posts": [
   {
    "key": "mg-res-2026-12-09",
@@ -295,6 +295,21 @@
      "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
      "color": 9133302,
      "description": "**Tip: Fukurodani (58 %)**\n📊 Aoba Johsai 42 % · Fukurodani 58 %\n👥 Players: Aoba Johsai 6 % · Fukurodani 94 %\n⏰ Closes <t:1797710400:t> (<t:1797710400:R>)\n💡 Fukurodani has 1 UR card (Kotaro Bokuto), Aoba Johsai none.\n\n[Lineups & details](https://fly-high-hub.pages.dev/p/wiki/events?ref=discord)",
+     "footer": {
+      "text": "Fly High Hub · Match Guess Global round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-res-2026-12-19",
+   "date": "2026-12-19",
+   "embeds": [
+    {
+     "title": "🏁 Match Guess Global result Sat 19 Dec: Aoba Johsai 5 : 4 Fukurodani",
+     "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "color": 15680580,
+     "description": "**Aoba Johsai** won.\nHub prediction was Fukurodani 58 % → ❌ upset, the underdog won.\n\nAll results: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
      "footer": {
       "text": "Fly High Hub · Match Guess Global round 6"
      }
