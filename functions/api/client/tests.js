@@ -22,7 +22,9 @@
 //   POST /api/client/tests {op:"claim", mh, kind, srv}
 // Für den Bot: functions/api/bot/tests.js (benutzt die Funktionen von hier).
 const SERVERS = new Set(["gl", "na", "sea", "jp", "tw", "kr", "cn"]);
-const KINDS = new Set(["cc", "peak", "tc"]);
+const KINDS = new Set(["cc", "peak", "tc", "pm", "fr"]);   // pm = Practice Match, fr = Friend Challenge (19.12.2026, nur Testliste)
+// pvp_type, den der Prüfer für diese Arten sehen muss (sonst wurde ein anderes Match als Test-Match hochgeladen)
+const PVP_OF = { pm: 3, fr: 21 };
 const CLAIMS_PER_DAY = 60;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS st_scans (sid INTEGER PRIMARY KEY, t INTEGER, srv TEXT, kind TEXT, keys TEXT, err TEXT)`,
@@ -120,6 +122,8 @@ export async function applyScan(db, L, sid, scan) {
   const old = await db.prepare(`SELECT srv, keys, err FROM st_scans WHERE sid = ?`).bind(sid).first();
   // Schon geprüft. Ausnahme: der Server war damals unbekannt und ist inzwischen benannt (z. B. North America), dann zählt das Match jetzt.
   if (old && (old.srv || old.err || !srv)) return { ok: true, dup: true, credited: [] };
+  const wrongPvp = scan && scan.ok && PVP_OF[up.kind] && scan.pvp !== undefined && +scan.pvp !== PVP_OF[up.kind];
+  if (wrongPvp) scan = { ok: false, error: "kind_pvp" };
   let keys = scan && scan.ok && Array.isArray(scan.keys) ? scan.keys.filter(k => typeof k === "string" && k.length < 40).slice(0, 400) : [];
   const bad = old ? "" : !scan || !scan.ok ? String((scan && scan.error) || "unreadable").slice(0, 40) : "";
   if (old) { try { keys = JSON.parse(old.keys || "[]"); } catch (e) { keys = []; } await db.prepare(`UPDATE st_scans SET srv = ? WHERE sid = ?`).bind(srv, sid).run(); }

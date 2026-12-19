@@ -172,6 +172,24 @@ const u8 = upload("gl", "kaputt"); await call(client, U, { headers: asUser(C), b
 res = await botRun();
 ok(res[0].why === "unreadable", "unlesbarer Upload: Grund unreadable");
 
+// 19.12.2026: Test-Matches aus "My list" (Practice Match = pm, Friend Challenge = fr) geben genauso Punkte
+const upKind = (kind, srv) => { const u = upload(srv); raw.prepare(`UPDATE client_simdata SET kind = ? WHERE id = ?`).run(kind, u.id); return u; };
+const u9 = upKind("fr", "jp");
+ok((await call(client, U, { headers: asUser(Bu), body: { op: "claim", mh: u9.mh, kind: "fr", srv: "jp" } })).j.state === 0, "Freundschaftsspiel melden");
+res = await botRun();
+ok(res[0].credited.length > 0 && res[0].discord === "222222222222222222", "Freundschaftsspiel gibt Punkte");
+const pvpRun = async (pvp) => { const q = (await call(bot, UB + "?op=queue", { headers: BOT })).j.items; const out = [];
+  for (const it of q) { const f = await bot({ env, request: new Request(UB + "?op=file&id=" + it.id, { headers: BOT }) });
+    const scan = S.scanGzip(Buffer.from(await f.arrayBuffer()));
+    out.push((await call(bot, UB, { headers: BOT, body: { op: "result", id: it.id, scan: { ok: scan.ok, keys: scan.keys, pvp } } })).j); }
+  return out; };
+const u10 = upKind("pm", "jp"); await call(client, U, { headers: asUser(Bu), body: { op: "claim", mh: u10.mh, kind: "pm", srv: "jp" } });
+res = await pvpRun(9);
+ok(res[0].credited.length === 0 && res[0].why === "unreadable", "Practice Match, dessen Mitschnitt ein anderes Match zeigt (pvp 9): keine Punkte");
+const u11 = upKind("pm", "sea"); await call(client, U, { headers: asUser(A), body: { op: "claim", mh: u11.mh, kind: "pm", srv: "sea" } });
+res = await pvpRun(3);
+ok(res[0].credited.length > 0, "Practice Match mit pvp 3 gibt Punkte");
+
 // Status des Clients und Auskunft für den Bot
 await call(client, U, { headers: asUser(Bu), body: { op: "status", capture: false, simdata: true, rewards: true, srv: "gl", ver: "1.2.5" } });
 let d = (await call(bot, UB + "?op=user&discord=222222222222222222", { headers: BOT })).j;

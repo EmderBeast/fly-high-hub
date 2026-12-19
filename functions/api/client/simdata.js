@@ -7,13 +7,14 @@
 // zufälligen Wert je Match ersetzt, kein Chat, keine Login-/Konto-Pakete. Erste Zeile {hfhsim:1, kind, ver, n}.
 // Hier wird nichts zugeordnet: kein Konto, keine IP. Nur ein Tageshash der IP für das Limit.
 //
-//   POST /api/client/simdata             Körper = gzip(.jsonl), Kopfzeilen X-HFH-Kind (cc|peak|tc), X-HFH-Match (64 hex,
+//   POST /api/client/simdata             Körper = gzip(.jsonl), Kopfzeilen X-HFH-Kind (cc|peak|tc, nur Testliste: pm|fr), X-HFH-Match (64 hex,
 //                                        Prüfwert des Matches gegen doppelte Uploads), X-HFH-Version,
 //                                        X-HFH-LS (Spielserver roh, "<operator>:<Logik-Server>", z. B. garena:3019) und
 //                                        X-HFH-Server (Kürzel gl|na|jp|tw|sea|kr|cn, darf leer sein)
 //   GET  /api/client/simdata?stats=1     {total, cc, peak, tc, srv:{gl:{…}}} – öffentlich (für "x Matches gespendet" im Client)
 //   GET  /api/client/simdata?who=1       {admin}
-//   GET  /api/client/simdata[?since=ID&kind=cc|peak|tc&srv=gl&limit=N]   Liste mit srv und ls (nur Emder: Client-Token oder Hub-Sitzung)
+//   GET  /api/client/simdata[?since=ID&kind=cc|peak|tc|pm|fr&srv=gl&limit=N&all=1]   Liste mit srv und ls (nur Emder: Client-Token oder
+//                                        Hub-Sitzung); ohne kind nur cc/peak/tc, mit all=1 alles
 //   GET  /api/client/simdata?id=N        die .jsonl (nur Emder)
 //   POST /api/client/simdata {op:"delete", id}                  (nur Emder)
 // Emder = sha256 der Hub-Konto-ID wie /api/cap und /api/client/feedback, oder Variable CLIENT_ADMINS / CAP_ADMINS.
@@ -24,7 +25,12 @@
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_UP = 3_000_000, MAX_RAW = 40_000_000, PART = 1_500_000, MAX_TOTAL = 2_000_000_000, PER_DAY = 40, LIST_MAX = 500;
 const CODES = ["gl", "na", "jp", "tw", "sea", "kr", "cn"], KNOWN = { "garena:3019": "gl" }, LS = /^[a-z0-9]{1,16}:\d{1,9}$/; // wie seen.js
-const KINDS = new Set(["cc", "peak", "tc"]); // Club Contest (pvp_type 9), Peak Challenge/Arena (2), Triple Clash (15)
+const SIM_KINDS = ["cc", "peak", "tc"]; // Club Contest (pvp_type 9), Peak Challenge/Arena (2), Triple Clash (15)
+// 19.12.2026 (Emre: Tests aus "My list" sollen Punkte geben): Practice Match (FIGHT_SOURCE 3) und Friend Challenge (pvp_type 21)
+// kommen nur für die Testliste ("Help improve the sim", Punkte) an. Sie fließen NICHT in den Sim-Abgleich: die Liste ohne
+// ?kind= und die öffentliche Gesamtzahl lassen sie weg.
+const TEST_KINDS = ["pm", "fr"];
+const KINDS = new Set([...SIM_KINDS, ...TEST_KINDS]);
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_simdata (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, kind TEXT NOT NULL,
      mh TEXT NOT NULL UNIQUE, ver TEXT, size INTEGER, lines INTEGER, parts INTEGER)`,
@@ -143,10 +149,12 @@ export async function onRequest({ request: req, env }) {
     if (req.method === "POST" && /gzip/.test(req.headers.get("content-type") || "") ) return upload(req, env, db);
     if (req.method === "GET" && q.get("stats")) {
       const r = await db.prepare(`SELECT kind, COALESCE(srv, '') AS srv, COUNT(*) AS n FROM client_simdata GROUP BY kind, COALESCE(srv, '')`).all();
-      const o = { total: 0, cc: 0, peak: 0, tc: 0, srv: {} };
+      const o = { total: 0, cc: 0, peak: 0, tc: 0, pm: 0, fr: 0, srv: {} };
       (r.results || []).forEach(x => {
-        o[x.kind] += x.n; o.total += x.n;
-        const s = o.srv[x.srv || "?"] = o.srv[x.srv || "?"] || { total: 0, cc: 0, peak: 0, tc: 0 }; s[x.kind] += x.n; s.total += x.n; // "?" = Server unbekannt
+        if (!KINDS.has(x.kind)) return;
+        const sim = SIM_KINDS.includes(x.kind);   // total = gespendet für den Sim; pm/fr nur für die Testliste
+        o[x.kind] += x.n; if (sim) o.total += x.n;
+        const s = o.srv[x.srv || "?"] = o.srv[x.srv || "?"] || { total: 0, cc: 0, peak: 0, tc: 0, pm: 0, fr: 0 }; s[x.kind] += x.n; if (sim) s.total += x.n; // "?" = Server unbekannt
       });
       return json(o);
     }
@@ -159,6 +167,7 @@ export async function onRequest({ request: req, env }) {
       const kind = KINDS.has(q.get("kind")) ? q.get("kind") : null, srv = CODES.includes(q.get("srv")) ? q.get("srv") : q.get("srv") === "?" ? "" : null;
       const wh = ["id > ?"], bind = [since];
       if (kind) { wh.push("kind = ?"); bind.push(kind); }
+      else if (q.get("all") !== "1") { wh.push(`kind IN (${SIM_KINDS.map(() => "?").join(",")})`); bind.push(...SIM_KINDS); }
       if (srv !== null) { wh.push("COALESCE(srv, '') = ?"); bind.push(srv); }
       const rs = await db.prepare(`SELECT id, t, kind, ver, size, lines, COALESCE(srv, '') AS srv, COALESCE(ls, '') AS ls FROM client_simdata WHERE ${wh.join(" AND ")} ORDER BY id LIMIT ?`).bind(...bind, limit).all();
       return json({ items: rs.results || [] });
