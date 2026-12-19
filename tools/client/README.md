@@ -21,6 +21,7 @@ Keine neue Einrichtung nötig: läuft, sobald die Konten laufen (`ACCOUNTS_DB`, 
 Test lokal: wie `tools/acct/README.md` (wrangler pages dev aus einer Kopie ohne `wrangler.jsonc`, **im Kopie-Ordner starten**, mit `chat-api/`), dann `node tools/client/e2e.cjs http://127.0.0.1:8788 shots/`.
 
 **Konto-Mitschnitte:** `PUT /api/client/konto` (Token) nach jedem Login, je Hub-Konto und Spieler-ID die letzten 10, höchstens 8 MB je Mitschnitt und 120 MB je Konto, in D1 in Stücken zu 0,9 MB (`client_caps`, `client_cap_parts`). Die Spieler-ID darf keinem anderen Hub-Konto gehören.
+`GET /api/client/konto/own` (Token) gibt dem Client das eigene Konto zurück: den neuesten Mitschnitt je Spieler-ID und „Mein Account“ aus dem Konto-Abgleich (Handy-App), wenn es aus dem Spiel kam; `?id=N` einen Mitschnitt. Nur das Hub-Konto des Tokens. Test: `node tools/client/konto-own-test.mjs`.
 
 ## Extras nur für Emder (15.12.2026)
 
