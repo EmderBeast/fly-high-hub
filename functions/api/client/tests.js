@@ -10,6 +10,8 @@
 //   st_status  was der Client zuletzt gemeldet hat (Mitschnitt an/aus, Senden an/aus, Belohnungen an/aus, Server, Version)
 //
 // Punkte: erster Beleg eines Eintrags auf einem Server = volle Punkte, jeder weitere bis "need" (3) = die Hälfte, danach 0.
+// Gezählt wird ein Beleg von beiden Seiten des Netzes; Punkte gibt es seit 19.12.2026 nur für das eigene Team ("own" vom Prüfer),
+// sonst bekäme jemand Punkte für Karten, die nur sein Gegner hat. Schon vergebene Punkte bleiben.
 // Je Konto, Server und Eintrag höchstens einmal. Behauptungen ohne Mitschnitt geben nichts (nur Emder kann von Hand vergeben).
 //
 // Öffentlich:
@@ -37,8 +39,15 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS st_ledger_uid ON st_ledger(uid)`,
   `CREATE TABLE IF NOT EXISTS st_status (uid TEXT PRIMARY KEY, capture INTEGER, simdata INTEGER, rewards INTEGER, srv TEXT, ver TEXT, t INTEGER)`
 ];
+// own = Schlüssel aus dem eigenen Team (19.12.2026); leer (NULL) bei allem, was vorher geprüft wurde
+async function ownColumn(db) {
+  const cols = await db.prepare(`PRAGMA table_info(st_scans)`).all();
+  if (!(cols.results || []).some(c => c.name === "own")) await db.prepare(`ALTER TABLE st_scans ADD COLUMN own TEXT`).run()
+    .catch(e => { if (!/duplicate column/i.test(String(e && e.message))) throw e; });   // zwei Aufrufe zugleich
+}
+const parseKeys = s => { try { const a = JSON.parse(s); return Array.isArray(a) ? a : null; } catch (e) { return null; } };
 let schemaOk = null;
-export const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
+export const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).then(() => ownColumn(db)).catch(e => { schemaOk = null; throw e; }));
 export const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 export const err = (m, s = 400) => json({ error: m }, s);
 async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
@@ -84,7 +93,8 @@ async function sessionUid(req, db) {
 // ---------- Zählen und Gutschreiben ----------
 // keys eines geprüften Matches auf den Server anwenden. first = dieser Upload wird gerade zum ersten Mal gezählt
 // (dann steigt st_items.n); sonst kam nur die Gutschrift nach dem Prüfen (das Match steckt schon in n).
-async function credit(db, L, { srv, keys, uid, mh, t, counted }) {
+// own = Schlüssel aus dem eigenen Team: nur sie geben Punkte. null = vor dem 19.12.2026 geprüft, da galten beide Seiten.
+async function credit(db, L, { srv, keys, own, uid, mh, t, counted }) {
   const s = L.srv.get(srv), today = day(t);
   const valid = [...new Set(keys)].filter(k => L.by.has(k) && available(L.by.get(k), s, today));
   if (!valid.length) return { valid: 0, credited: [], why: "no_items" };
@@ -99,12 +109,15 @@ async function credit(db, L, { srv, keys, uid, mh, t, counted }) {
   if (!uid) return { valid: valid.length, credited: [], why: "" };
   // Stand VOR diesem Match: beim Nachtrag steckt es schon in n
   const rows = [];
+  const mine = own ? new Set(own) : null;
+  let others = 0;
   for (const k of valid) {
     const it = L.by.get(k), before = baseOf(it, s) + (have.get(k) || 0) - (counted ? 1 : 0);
     if (before >= L.need) continue;
+    if (mine && !mine.has(k)) { others++; continue; }
     rows.push({ k, p: before <= 0 ? it.pts : Math.ceil(it.pts * (L.half || 0.5)), f: before <= 0 ? 1 : 0 });
   }
-  if (!rows.length) return { valid: valid.length, credited: [], why: "all_confirmed" };
+  if (!rows.length) return { valid: valid.length, credited: [], why: others ? "not_yours" : "all_confirmed" };
   await db.prepare(`INSERT OR IGNORE INTO st_ledger (uid, srv, k, pts, t, src, mh, note, first)
     SELECT ?1, ?2, json_extract(value, '$.k'), json_extract(value, '$.p'), ?3, 'auto', ?4, '', json_extract(value, '$.f') FROM json_each(?5)`)
     .bind(uid, srv, t, mh, JSON.stringify(rows)).run();
@@ -119,17 +132,19 @@ export async function applyScan(db, L, sid, scan) {
   if (!up) return { error: "not_found" };
   const claim = await db.prepare(`SELECT mh, uid, srv FROM st_claims WHERE mh = ?`).bind(up.mh).first();
   const srvRaw = String(up.srv || (claim && claim.srv) || ""), srv = SERVERS.has(srvRaw) ? srvRaw : "";
-  const old = await db.prepare(`SELECT srv, keys, err FROM st_scans WHERE sid = ?`).bind(sid).first();
+  const old = await db.prepare(`SELECT srv, keys, err, own FROM st_scans WHERE sid = ?`).bind(sid).first();
   // Schon geprüft. Ausnahme: der Server war damals unbekannt und ist inzwischen benannt (z. B. North America), dann zählt das Match jetzt.
   if (old && (old.srv || old.err || !srv)) return { ok: true, dup: true, credited: [] };
   const wrongPvp = scan && scan.ok && PVP_OF[up.kind] && scan.pvp !== undefined && +scan.pvp !== PVP_OF[up.kind];
   if (wrongPvp) scan = { ok: false, error: "kind_pvp" };
-  let keys = scan && scan.ok && Array.isArray(scan.keys) ? scan.keys.filter(k => typeof k === "string" && k.length < 40).slice(0, 400) : [];
+  const list = a => (Array.isArray(a) ? a.filter(k => typeof k === "string" && k.length < 40).slice(0, 400) : []);
+  let keys = scan && scan.ok ? list(scan.keys) : [];
+  let own = scan && scan.ok && Array.isArray(scan.own) ? list(scan.own) : null;
   const bad = old ? "" : !scan || !scan.ok ? String((scan && scan.error) || "unreadable").slice(0, 40) : "";
-  if (old) { try { keys = JSON.parse(old.keys || "[]"); } catch (e) { keys = []; } await db.prepare(`UPDATE st_scans SET srv = ? WHERE sid = ?`).bind(srv, sid).run(); }
-  else await db.prepare(`INSERT INTO st_scans (sid, t, srv, kind, keys, err) VALUES (?, ?, ?, ?, ?, ?)`).bind(sid, Date.now(), srv, up.kind, JSON.stringify(keys), bad).run();
+  if (old) { keys = parseKeys(old.keys) || []; own = parseKeys(old.own); await db.prepare(`UPDATE st_scans SET srv = ? WHERE sid = ?`).bind(srv, sid).run(); }
+  else await db.prepare(`INSERT INTO st_scans (sid, t, srv, kind, keys, err, own) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(sid, Date.now(), srv, up.kind, JSON.stringify(keys), bad, own ? JSON.stringify(own) : null).run();
   let res = { valid: 0, credited: [], why: bad ? "unreadable" : "no_server" };
-  if (!bad && srv) res = await credit(db, L, { srv, keys, uid: claim ? claim.uid : null, mh: up.mh, t: up.t, counted: false });
+  if (!bad && srv) res = await credit(db, L, { srv, keys, own, uid: claim ? claim.uid : null, mh: up.mh, t: up.t, counted: false });
   if (claim) await db.prepare(`UPDATE st_claims SET state = 1, sid = ?, srv = ?, pts = ?, why = ? WHERE mh = ?`)
     .bind(sid, srv, res.credited.reduce((a, c) => a + c.pts, 0), res.why || "no_items", up.mh).run();
   return { ok: true, sid, srv, uid: claim ? claim.uid : null, valid: res.valid, credited: res.credited, why: res.why };
@@ -151,13 +166,12 @@ async function claim(req, db, L, uid, b) {
   try { await db.prepare(`INSERT INTO st_claims (mh, uid, srv, kind, t, sid, state) VALUES (?, ?, ?, ?, ?, ?, 0)`).bind(mh, uid, srv, kind, Date.now(), up.id).run(); }
   catch (e) { return json({ ok: true, dup: true }); }
   // schon geprüft (die Meldung kam spät): jetzt nachtragen
-  const sc = await db.prepare(`SELECT keys, err, srv FROM st_scans WHERE sid = ?`).bind(up.id).first();
+  const sc = await db.prepare(`SELECT keys, err, srv, own FROM st_scans WHERE sid = ?`).bind(up.id).first();
   if (!sc) return json({ ok: true, state: 0 });
   let res = { credited: [], why: sc.err ? "unreadable" : "no_server" };
   const s2 = sc.srv || srv;
   if (!sc.err && s2) {
-    let keys = []; try { keys = JSON.parse(sc.keys || "[]"); } catch (e) { /* leer */ }
-    res = await credit(db, L, { srv: s2, keys, uid, mh, t: up.t, counted: !!sc.srv });
+    res = await credit(db, L, { srv: s2, keys: parseKeys(sc.keys) || [], own: parseKeys(sc.own), uid, mh, t: up.t, counted: !!sc.srv });
     if (!sc.srv) await db.prepare(`UPDATE st_scans SET srv = ? WHERE sid = ?`).bind(s2, up.id).run(); // Server war beim Prüfen noch unbekannt: jetzt gezählt
   }
   const pts = res.credited.reduce((a, c) => a + c.pts, 0);
