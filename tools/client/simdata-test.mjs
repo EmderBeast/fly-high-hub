@@ -63,5 +63,13 @@ ok(LS2.items.length === 1 && LS2.items[0].ls === "garena:3019" && LS2.items[0].s
 ok(LU.items.some(x => x.ls === "garena:4001" && x.srv === "") && LU.items.every(x => x.srv === ""), "Liste: unbekannte Server (?srv=?)");
 const st2 = await (await get(null, "?stats=1")).json();
 ok(st2.srv.gl.peak === 1 && st2.srv.na.peak === 1 && st2.srv.jp.peak === 1 && st2.srv["?"].total === st2.total - 3, "öffentliche Zahlen je Server " + JSON.stringify(st2.srv));
+// 19.12.2026: Practice Match (pm) und Friend Challenge (fr) nur für die Testliste: angenommen, aber nicht im Sim-Abgleich
+const T = c => c.repeat(32);
+ok((await up("pm", match("pm"), T("0a"))).s === 200 && (await up("fr", match("fr"), T("0b"))).s === 200, "Test-Matches pm/fr angenommen");
+ok((await up("xx", match("xx"), T("0c"))).s === 400, "unbekannte Art abgelehnt");
+const st3 = await (await get(null, "?stats=1")).json();
+ok(st3.pm === 1 && st3.fr === 1 && st3.total === st2.total, "pm/fr zählen nicht als für den Sim gespendet " + JSON.stringify(st3));
+const LA = await (await get("boss", "?limit=500")).json(), LP = await (await get("boss", "?kind=fr")).json(), LX = await (await get("boss", "?all=1&limit=500")).json();
+ok(LA.items.every(x => ["cc", "peak", "tc"].includes(x.kind)) && LP.items.length === 1 && LX.items.length === LA.items.length + 2, "Liste ohne kind nur Sim-Arten, kind=fr bzw. all=1 mit Test-Matches");
 env.SIMDATA_OFF = "1"; ok((await up("cc", match("cc"), H("9"))).s === 503, "SIMDATA_OFF schaltet ab");
 console.log(fails ? `${fails} FEHLER` : "alles ok"); process.exit(fails ? 1 : 0);
