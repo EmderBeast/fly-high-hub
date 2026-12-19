@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Perfect potentials – Fly High Hub</title>
-<meta name="description" content="Haikyu!! FLY HIGH: the perfect potentials for every card. Sets, main stat per slot, substats with exact values, the Stat Buff totals to aim for and why, from the CC simulator.">
+<title>Potentials – Fly High Hub</title>
+<meta name="description" content="Haikyu!! FLY HIGH: the potential guide and the perfect potentials for every card, separately for Club Contest and Peak. Sets, main stat per slot, substats with exact values, the Stat Buff totals to aim for, every tested option and why.">
 <link rel="canonical" href="https://fly-high-hub.pages.dev/#pot/perfect">
-<link rel="stylesheet" href="pot.css?v=1">
+<link rel="stylesheet" href="pot.css?v=2">
 </head>
 <body>
 <div class="app">
   <nav class="snav" aria-label="Potentials">
-    <div class="brand"><b data-t="brand">Potentials</b><small data-t="brandSub">perfekt je Karte</small></div>
-    <button type="button" data-tab="perfect" aria-current="page"><span class="ic" aria-hidden="true">🎯</span><span data-t="nav">Perfekte Potentials</span> <small>CC</small></button>
-    <button type="button" data-tab="perfect-peak"><span class="ic" aria-hidden="true">🏔️</span><span data-t="nav2">Perfekte Potentials</span> <small>Peak</small></button>
+    <div class="brand"><b data-t="brand">Potentials</b><small data-t="brandSub">Guide + perfekt je Karte</small></div>
+    <button type="button" data-tab="perfect" aria-current="page"><span class="ic" aria-hidden="true">🎯</span><span data-t="nav">Potentials</span> <small>CC</small></button>
+    <button type="button" data-tab="perfect-peak"><span class="ic" aria-hidden="true">🏔️</span><span data-t="nav2">Potentials</span> <small>Peak</small></button>
   </nav>
   <main class="mainc">
     <header class="hero">
-      <h1><span data-t="h1">Perfekte Potentials</span> <span class="h1m" id="h1m">Club Contest</span></h1>
-      <p data-t="lead">Für jede Karte genau, wie die Potentials aussehen sollen: welche Sets, welcher Hauptwert auf welchem Platz, welche Nebenwerte mit wie vielen Würfen, und welche Zahlen am Ende im Spiel unter „Stat Buff“ stehen sollten. Dazu kurz, warum.</p>
+      <h1><span data-t="h1">Potentials</span> <span class="h1m" id="h1m">Club Contest</span></h1>
+      <p data-t="lead">Alles zu den Potentials jeder Karte auf einer Seite: welche Sets, welcher Hauptwert auf welchem Platz und welche Nebenwerte (auch je Resonanz), wie perfekte Teile aussehen und woran du ein gutes Teil erkennst, dazu die genaue Rechnung des Simulators.</p>
     </header>
     <details class="how" id="how">
       <summary data-t="howT">So liest du die Seite (kurz erklärt)</summary>
@@ -34,6 +34,7 @@
         <label class="sel"><span data-t="school">Schule</span> <select id="school"></select></label>
         <div class="chips" id="verChips" role="group" aria-label="Version"></div>
         <div class="chips" id="lvChips" role="group" aria-label="Resonanz"></div>
+        <div class="chips" id="sortChips" role="group" aria-label="Reihenfolge" hidden></div>
       </div>
     </div>
     <p class="note mnote" id="modeNote"></p>
@@ -42,8 +43,8 @@
     <p class="foot muted small" id="foot"></p>
   </main>
 </div>
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <script src="../peak/peak-pot-data.js?v=2"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

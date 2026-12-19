@@ -34,6 +34,8 @@
     ["cc/tierlist", "cc-home", "", "CC-Tierlist", "CC tier list", "Spieler-Rangliste für Club Contest, aus dem Simulator.", "Player ranking for Club Contest, from the simulator."],
     ["cc/inventory", "cc-home", "", "Inventar (CC)", "Inventory (CC)", "Deine Spieler, Memories, Potentials und Coaches für den CC-Simulator.", "Your players, memories, potentials and coaches for the CC simulator."],
     ["wiki/cc-videos", "cc-home", "", "CC-Videos", "CC videos", "Erklärvideos zu Club Contest: Bestteams mit Rechnung, Guides, kommende SPs.", "Club Contest explainer videos: best teams with the math, guides, upcoming SPs."],
+    // 19.12.2026 (Emder: „die sollen dann im Reiter CC und Peak stehen“): Potentials (CC) / (Peak), beide an 7. Stelle nach den Videos
+    ["pot/perfect", "cc-home", "", "Potentials (CC)", "Potentials (CC)", "Für jede Karte die besten Potentials im Club Contest: Sets, Hauptwerte, Nebenwerte (auch je Resonanz), perfekte Zielwerte und alle getesteten Möglichkeiten.", "For every card the best potentials in Club Contest: sets, main stats, substats (also per resonance), perfect target values and every tested option.", 1],
     ["scan/team", "cc-home", "", "Team-Scanner", "Team scanner", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt und im CC-Simulator geprüft. Alles bleibt in deinem Browser.", "Upload a lineup screenshot: the cards are recognised and checked in the CC simulator. Everything stays in your browser."],
     ["wiki/club-contest", "cc-home", "", "Club-Contest-Plan", "Club Contest schedule", "Welche Schule ist diese Woche dran? Ablauf, Bosse, Reihenfolge.", "Which school is up this week? Schedule, bosses, order."],
     // Peak: alles für Peak Challenge
@@ -43,6 +45,7 @@
     ["peak/tierlist", "peak-home", "", "Peak-Tierlist", "Peak tier list", "Spieler-Rangliste für Peak.", "Player ranking for Peak."],
     ["peak/inventory", "peak-home", "", "Inventar (Peak)", "Inventory (Peak)", "Deine Spieler für die Peak-Simulation.", "Your players for the Peak simulation."],
     ["wiki/peak-videos", "peak-home", "", "Peak-Videos", "Peak videos", "Erklärvideos zu Peak Challenge: Guide, Bestteams, Tierliste, kommende SPs.", "Peak Challenge explainer videos: guide, best teams, tier list, upcoming SPs."],
+    ["pot/perfect-peak", "peak-home", "", "Potentials (Peak)", "Potentials (Peak)", "Für jede Karte die besten Potentials in der Peak Challenge, eigene Rechnung mit der Peak-Engine: Sets, Hauptwerte, Nebenwerte, Wirkung und alle getesteten Möglichkeiten.", "For every card the best potentials in Peak Challenge, calculated with the Peak engine: sets, main stats, substats, effect and every tested option.", 1],
     ["peak/improve", "peak-home", "", "Peak-Team verbessern", "Improve Peak team", "Welcher Tausch dein Peak-Team am meisten stärkt.", "Which swap improves your Peak team the most."],
     // Diamanten & Pulls: reichen die Diamanten, lohnt das Banner, wen als Nächstes
     ["wiki/diamond-calculator", "pulls", "", "Diamanten-Rechner & Pull-Planer", "Diamond calculator & pull planner", "Reichen meine Diamanten bis zum Wunsch-Banner?", "Will my diamonds last until the banner I want?", 1],
@@ -54,11 +57,6 @@
     ["wiki/gacha-calculator", "pulls", "", "Gacha-Rechner", "Gacha calculator", "Chancen und Ziehungen bis zur Wunschkarte.", "Odds and pulls until the card you want."],
     // Charaktere
     ["wiki/players", "cards", "", "Spieler", "Players", "Alle Karten mit Skills, Werten, Potentialen und Videos.", "All cards with skills, stats, potentials and videos.", 1],
-    // 19.12.2026 (Emder: „Perfect potentials und Potential guide je nach CC und Peak geteilt“): je ein Menü-Eintrag für CC und für Peak
-    ["pot/perfect", "cards", "", "Perfekte Potentials (CC)", "Perfect potentials (CC)", "Für jede Karte genau, wie die Potentials im Club Contest sein sollen: Sets, Hauptwerte, Nebenwerte mit Zahlen und Zielwerte.", "For every card exactly what the potentials should be in Club Contest: sets, main stats, substats with numbers and target values.", 1],
-    ["pot/perfect-peak", "cards", "", "Perfekte Potentials (Peak)", "Perfect potentials (Peak)", "Für jede Karte genau, wie die Potentials in der Peak Challenge sein sollen, eigene Rechnung mit der Peak-Engine.", "For every card exactly what the potentials should be in Peak Challenge, calculated with the Peak engine.", 1],
-    ["cc/potential-guide", "cards", "", "Potential-Guide (CC)", "Potential guide (CC)", "Empfohlene Potentiale je Spieler für den Club Contest.", "Recommended potentials per player for Club Contest."],
-    ["peak/potentials", "cards", "", "Potential-Guide (Peak)", "Potential guide (Peak)", "Empfohlene Potentiale je Spieler für die Peak Challenge.", "Recommended potentials per player for Peak Challenge."],
     ["wiki/memories", "cards", "", "Memories", "Memories", "Alle Memories und ihre Effekte.", "All memories and their effects."],
     ["wiki/coaches", "cards", "", "Coaches", "Coaches", "Alle Coaches und was sie bewirken.", "All coaches and what they do."],
     ["wiki/bonds", "cards", "", "Bonds", "Bonds", "Bonds und Sammlungen: wer mit wem zusammen stärker wird.", "Bonds and collections: who gets stronger together."],
@@ -101,7 +99,9 @@
   // (Bot, Discord, alte Links). Zweite Adresse -> erste. Der Banner-Eintrag zeigt den Release-Plan gleich mit (Schalter „Predictions“).
   // 18.12.2026 (Emder: „Potential Guide ist nicht in CC und Peak unterteilt“): Potential-Guide und Perfekte Potentials haben je eine
   // CC- und eine Peak-Fassung, ein Menü-Eintrag mit Schalter oben (peak/potentials stand vorher allein unter „For pros“)
-  const TWIN = { "peak/lineup": "cc/lineup", "peak/inventory": "cc/inventory", "wiki/peak-videos": "wiki/cc-videos", "peak/ai-coach": "cc/ai-coach", "peak/tierlist": "cc/tierlist", "peak/rules": "cc/rules", "peak/meta": "cc/meta", "peak/potentials": "cc/potential-guide", "pot/perfect-peak": "pot/perfect" };
+  const TWIN = { "peak/lineup": "cc/lineup", "peak/inventory": "cc/inventory", "wiki/peak-videos": "wiki/cc-videos", "peak/ai-coach": "cc/ai-coach", "peak/tierlist": "cc/tierlist", "peak/rules": "cc/rules", "peak/meta": "cc/meta", "pot/perfect-peak": "pot/perfect" };
+  // 19.12.2026: alte Potential-Guide-Seiten -> die zusammengelegte Seite (Links aus Bot, Discord, Videos gehen weiter, auch mit /<Karten-id>)
+  const MOVED = { "cc/potential-guide": "pot/perfect", "peak/potentials": "pot/perfect-peak" };
   const TWIN2 = {}; Object.keys(TWIN).forEach(k => { TWIN2[TWIN[k]] = k; });
   // Im Menü zusammengelegt (nur ein Eintrag) sind seit dem 17.12.2026 abends nur noch Release-Plan und die Peak-Regeln; die Team-Seiten
   // stehen einzeln in ihrem Bereich CC bzw. Peak.
@@ -117,13 +117,17 @@
   const TABVID = {}, TVX = { de: ["So funktioniert's", "Kurzes Video: so funktioniert diese Seite", "Schließen"], en: ["How it works", "Short video: how this page works", "Close"] };
   const GDESC = { cc: ["Jede Woche gegen das Boss-Team einer Schule: Es zählt die höchste Punktzahl.", "Every week against a school's boss team: the highest score counts."], peak: ["PvP: dein Team gegen die Teams anderer Spieler.", "PvP: your team against other players' teams."] };
   const ROUTE = {}; R.forEach(r => { ROUTE[r[0]] = { id: r[0], area: r[1], grp: r[2], de: r[3], en: r[4], dde: r[5], den: r[6], top: !!r[7] }; });
+  // 19.12.2026 (Emder: „man soll selber Seiten umbenennen und die Unterpunkte verschieben können, z. B. Potentials wieder zu Characters“):
+  // Standard-Bereich und -Name je Seite; eigene Werte aus ⚙️ Anpassen (prefs.move / prefs.names) schreibt applyCustom() in R und ROUTE
+  const DEF = {}; R.forEach(r => { DEF[r[0]] = [r[1], r[3], r[4]]; });
   // Kurzadressen: "#players" → wiki/players, "#cc-simulator" → cc/lineup usw.
   const CL = "client/download";     // fester Reiter "Client" in der Leiste oben (führt auf die Download-Seite)
   const TB = "wiki/team-builder";   // fester Platz in der Leiste oben und unten am Handy
   const ALIAS = { home: "wiki/home", start: "wiki/home", "cc-simulator": "cc/lineup", "cc-sim": "cc/lineup", simulator: "cc/lineup", "peak-meta": "peak/meta", peak: "peak/meta", "peak-simulator": "peak/lineup", "team-builder": "wiki/team-builder", "tier-list": "wiki/tier-list", teams: "#cc-home", tools: "#pulls", calculators: "#pulls", rechner: "#pulls", diamonds: "#pulls", diamanten: "#pulls", karten: "#cards", characters: "#cards", charaktere: "#cards", profis: "#pro", mehr: "#more", "club-contest-home": "#cc-home", videos: "wiki/videos", "cc-videos": "wiki/cc-videos", "peak-videos": "wiki/peak-videos" };
   ["players", "memories", "coaches", "schools", "bonds", "banners", "release-plan", "codes", "club-contest", "formula", "sources", "substitutions", "sim-accuracy", "diamond-calculator", "gacha-calculator", "exercising-questions", "exercising-bot", "exercising-cards"].forEach(p => { ALIAS[p] = "wiki/" + p; });
-  ["best-team", "potential-guide", "potential-calculator"].forEach(p => { ALIAS[p] = "cc/" + p; });
-  ALIAS.potentials = "peak/potentials"; ALIAS["perfect-potentials"] = "pot/perfect"; ALIAS.perfect = "pot/perfect"; ALIAS.pot = "pot/perfect"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account"; ALIAS.app = "scan/app"; ALIAS["my-potentials"] = "scan/pots"; ALIAS["android-app"] = "scan/app";
+  ["best-team", "potential-calculator"].forEach(p => { ALIAS[p] = "cc/" + p; });
+  ALIAS["potential-guide"] = "pot/perfect";
+  ALIAS.potentials = "pot/perfect-peak"; ALIAS["perfect-potentials"] = "pot/perfect"; ALIAS.perfect = "pot/perfect"; ALIAS.pot = "pot/perfect"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account"; ALIAS.app = "scan/app"; ALIAS["my-potentials"] = "scan/pots"; ALIAS["android-app"] = "scan/app";
   Object.assign(ALIAS, { inventory: "cc/inventory", "my-account": "cc/inventory", community: "com/feed", com: "com/feed", help: "com/feed", "team-help": "com/feed" });
   // "For you" (15.12.2026)
   Object.assign(ALIAS, { "for-you": "me/for-you", me: "me/for-you", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
@@ -187,6 +191,7 @@
   // order (14.12.2026): eigene Reihenfolge der Bereiche (Tabs oben) und der Seiten je Bereich (Seitenleiste), { areas: [...], pages: { teams: [...] } }
   const PREF_DEF = { theme: "hall", acc: "teal", size: "m", menu: "top", view: "beginner", hide: BEGIN_HIDE.slice(), pins: [], order: {} };
   let prefs = loadPrefs();
+  applyCustom();
   function loadPrefs() {
     let p = {}; try { p = JSON.parse(store(PREF_KEY) || "{}") || {}; } catch (e) { p = {}; }
     const o = Object.assign({}, PREF_DEF, p);
@@ -199,9 +204,19 @@
     if (!o.order.pages || typeof o.order.pages !== "object") o.order.pages = {};
     // Bereiche Teams und Rechner gibt es seit dem Umbau vom 17.12.2026 nicht mehr: ihre gespeicherte Seiten-Reihenfolge fällt weg
     delete o.order.pages.teams; delete o.order.pages.tools;
+    // eigene Menüs und Namen: nur bekannte Seiten mit eigenem Bereich (nicht die Startseite), nur Bereiche der Leiste
+    const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+    o.move = obj(o.move); o.names = obj(o.names);
+    for (const k of Object.keys(o.move)) if (!DEF[k] || !DEF[k][0] || !AREA_ORDER.includes(o.move[k]) || o.move[k] === DEF[k][0]) delete o.move[k];
+    for (const k of Object.keys(o.names)) { const v = typeof o.names[k] === "string" ? o.names[k].trim().slice(0, 40) : ""; if (!DEF[k] || !v) delete o.names[k]; else o.names[k] = v; }
     return o;
   }
-  function savePrefs() { store(PREF_KEY, JSON.stringify(prefs)); applyPrefs(); }
+  function applyCustom() {
+    R.forEach(r => { const d = DEF[r[0]], a = prefs.move[r[0]] || d[0], n = prefs.names[r[0]];
+      r[1] = a; r[3] = n || d[1]; r[4] = n || d[2]; const q = ROUTE[r[0]]; q.area = a; q.de = r[3]; q.en = r[4]; });
+  }
+  const customized = () => Object.keys(prefs.move).length + Object.keys(prefs.names).length > 0;
+  function savePrefs() { store(PREF_KEY, JSON.stringify(prefs)); applyCustom(); applyPrefs(); }
   const viewMode = () => proOn() ? "pro" : prefs.view;
   const ownHide = () => prefs.view === "custom" ? prefs.hide : BEGIN_HIDE;   // Häkchen-Stand ohne Pro
   const hidden = id => !proOn() && ownHide().includes(head(id));
@@ -214,7 +229,8 @@
   }
   const RROW = {}; R.forEach(r => { RROW[r[0]] = r; });
   const areaOrder = () => mergeOrder(prefs.order.areas, AREA_ORDER);
-  const pagesOf = a => { const l = mergeOrder(prefs.order.pages[a], R.filter(r => r[1] === a && !MERGED[r[0]]).map(r => r[0])).map(id => RROW[id]); return COLS[a] ? COLS[a].flatMap(g => l.filter(r => r[2] === g)) : l; };
+  // Seiten, die jemand in dieses Menü verschoben hat, stehen ohne eigene Reihenfolge hinten (nicht an ihrer Stelle in R)
+  const pagesOf = a => { const rows = R.filter(r => r[1] === a && !MERGED[r[0]]), l = mergeOrder(prefs.order.pages[a], rows.filter(r => !prefs.move[r[0]]).concat(rows.filter(r => prefs.move[r[0]])).map(r => r[0])).map(id => RROW[id]); return COLS[a] ? COLS[a].flatMap(g => l.filter(r => r[2] === g)) : l; };
   // Gruppen-Überschriften nur, solange jede Gruppe am Stück steht (eigene Reihenfolge kann sie mischen)
   const grouped = rows => { const seen = []; return rows.every((r, i) => { if (i && rows[i - 1][2] === r[2]) return true; if (seen.includes(r[2])) return false; seen.push(r[2]); return true; }); };
   const orderCustom = () => !!(prefs.order.areas && prefs.order.areas.length) || Object.keys(prefs.order.pages).some(a => (prefs.order.pages[a] || []).length);
@@ -242,11 +258,15 @@
       menu: "Menü", menus: { top: "Oben (Standard)", both: "Oben und links", side: "Nur links" },
       pages: "Was soll angezeigt werden?", pagesD: "Sobald du ein Häkchen änderst, wechselt die Ansicht auf „Custom“. Mit „Pro (alles)“ siehst du jederzeit alles, zurück auf „Custom“ ist deine Auswahl wieder da. Ausgeblendete Seiten bleiben über Links erreichbar. Mit ★ heftest du eine Seite an. Spieler, Videos, Teams usw. pinnst du mit 📌 direkt am Inhalt an.", proNow: "Gerade ist „Pro (alles)“ an: alles wird angezeigt. Die Häkchen zeigen deine Auswahl für „Custom“.",
       all: "Alle anhaken", rec: "Einsteiger-Auswahl", pin: "Oben anheften", reset: "Alles zurücksetzen",
+      ren: "Umbenennen", moveT: "In welchem Menü", std: "Standard", origT: "Ursprünglicher Name", custReset: "Namen und Menüs zurücksetzen",
+      custD: "Mit ✏️ gibst du einer Seite einen eigenen Namen (leer lassen = wieder der normale Name). Mit der Auswahl daneben schiebst du sie in ein anderes Menü, zum Beispiel „Potentials (CC)“ zu „Charaktere“.",
       order: "Reihenfolge", orderD: "Ziehe Bereiche (Tabs oben) und Seiten am Griff ⠿ an die Stelle, die du willst – am Handy Griff gedrückt halten und ziehen. Die Pfeile ▲ ▼ gehen auch. Neue Seiten reihen sich von selbst ein.", orderReset: "Reihenfolge zurücksetzen", orderBtn: "Reihenfolge ändern", drag: "Ziehen zum Verschieben", up: "Nach vorne", down: "Nach hinten", pinsH: "📌 Angepinnt (Startseite, „Für dich“ und Leiste oben)", unpin: "Lösen", close: "Fertig", saved: "Wird sofort gespeichert und gilt für Wiki, CC-Simulator, Peak und Team-Scanner." },
     en: { mode: "View", modes: { beginner: "Beginner", custom: "Custom", pro: "Pro (all)" }, modeT: { beginner: "Recommended selection to start with", custom: "Your own selection from ⚙️ Customize", pro: "Every page, more numbers and settings in all apps" }, title: "Customize", btn: "Customize", look: "Look", theme: "Style", themes: { hall: "Arena (default)", plain: "Plain", light: "Light (beta)" }, acc: "Accent colour", accs: { teal: "Teal", orange: "Orange", green: "Green", violet: "Violet", pink: "Pink" }, size: "Text size", sizes: { s: "Small", m: "Normal", l: "Large" },
       menu: "Menu", menus: { top: "Top (default)", both: "Top and left", side: "Left only" },
       pages: "What should be shown?", pagesD: "As soon as you change a tick, the view switches to “Custom”. “Pro (all)” shows everything at any time; back on “Custom” your selection returns. Hidden pages still open from links. Use ★ to pin a page. Pin players, videos, teams and more with 📌 right on the content.", proNow: "“Pro (all)” is on right now: everything is shown. The ticks show your “Custom” selection.",
       all: "Tick all", rec: "Beginner selection", pin: "Pin to top bar", reset: "Reset everything",
+      ren: "Rename", moveT: "Which menu", std: "default", origT: "Original name", custReset: "Reset names and menus",
+      custD: "With ✏️ you give a page your own name (leave it empty for the normal name again). The list next to it moves the page to another menu, for example “Potentials (CC)” to “Characters”.",
       order: "Order", orderD: "Drag sections (top tabs) and pages by the ⠿ handle to where you want them – on a phone, press and hold the handle, then drag. The ▲ ▼ arrows work too. New pages slot in by themselves.", orderReset: "Reset order", orderBtn: "Change order", drag: "Drag to move", up: "Move earlier", down: "Move later", pinsH: "📌 Pinned (home, “For you” and top bar)", unpin: "Unpin", close: "Done", saved: "Saved right away and used in the Wiki, CC simulator, Peak and Team scanner." }
   };
   const ACC_HEX = { teal: "#63d4e2", orange: "#f6a53a", green: "#5fd88a", violet: "#ae94ff", pink: "#ff7eb6" };
@@ -411,6 +431,7 @@
     // sessionStorage statt localStorage (17.12.2026): sonst schnappte ein anderer offener Hub-Tab auf einer Videoseite den Merker weg und hier lief das Rundgang-Video)
     const VP = { videos: 1, "cc-videos": 1, "peak-videos": 1 }, vid = (v, t) => { if (v && /^[a-z0-9.-]+$/i.test(v)) try { sessionStorage.setItem("hfh:vidOpen", v + "|" + Date.now() + (/^\d+$/.test(t || "") ? "|" + t : "")); } catch (e) {} };   // #video/<id>/<Sekunde>: Kapitel-Sprung
     let seg = h.split("/");
+    { const mv = MOVED[seg.slice(0, 2).join("/")]; if (mv) seg = mv.split("/").concat(seg.slice(2)); }
     if ((seg[0] === "video" || seg[0] === "v") && seg[1]) { vid(seg[1], seg[2]); return { id: "wiki", page: "videos" }; }
     if (seg.length === 1 && /-(\d{4}-\d{2}(-\d{2})?|4\.\d+\.\d+)(-v\d+)?$/.test(seg[0])) { vid(seg[0]); return { id: "wiki", page: "videos" }; }   // nackte Video-id
     if ((AREAS[seg[0]] || OLD_AREAS[seg[0]]) && seg[1]) seg = seg.slice(1);   // #teams/peak-videos -> peak-videos
@@ -590,7 +611,7 @@
       <div class="prow pmenu"><span>${P.menu}</span>${seg("menu", ["top", "both", "side"], P.menus)}</div>
       <h3>${P.pages}</h3><div class="prow"><span>${P.mode}</span>${modeCtl()}</div><p class="pnote">${P.pagesD}</p>${proOn() ? `<p class="pwarn">${P.proNow}</p>` : ""}
       <div class="pbtns"><button type="button" class="ibtn" data-act="all">${P.all}</button><button type="button" class="ibtn" data-act="rec">${P.rec}</button></div>
-      <h3 id="prefOrder">↕ ${P.order}</h3><p class="pnote">${P.orderD}</p>${orderCustom() ? `<div class="pbtns"><button type="button" class="ibtn" data-act="order">↺ ${P.orderReset}</button></div>` : ""}
+      <h3 id="prefOrder">↕ ${P.order}</h3><p class="pnote">${P.orderD}</p><p class="pnote">${P.custD}</p>${orderCustom() || customized() ? `<div class="pbtns">${orderCustom() ? `<button type="button" class="ibtn" data-act="order">↺ ${P.orderReset}</button>` : ""}${customized() ? `<button type="button" class="ibtn" data-act="cust">↺ ${P.custReset}</button>` : ""}</div>` : ""}
       <div class="plist" data-sort="areas">`;
     const mv = (kind, id, nameTxt) => `<span class="mv"><button type="button" data-mv="${kind}" data-id="${id}" data-d="-1" title="${P.up}" aria-label="${P.up}: ${esc(nameTxt)}">▲</button><button type="button" data-mv="${kind}" data-id="${id}" data-d="1" title="${P.down}" aria-label="${P.down}: ${esc(nameTxt)}">▼</button></span>`;
     const grip = `<span class="grip" title="${P.drag}" aria-hidden="true">⠿</span>`;
@@ -600,7 +621,9 @@
       pagesOf(a).forEach(r => {
         const on = !ownHide().includes(r[0]), pin = pinHas(r[0]), n = de ? r[3] : r[4];
         if (COLS[a] && r[2] !== pg) { pg = r[2]; h += `<div class="pgh">${GROUPS[pg][de ? 0 : 1]}</div>`; }
-        h += `<div class="pi" data-sid="${r[0]}">${grip}<label><input type="checkbox" data-id="${r[0]}"${on ? " checked" : ""}> ${esc(n)}</label><button type="button" class="star" data-pin="${r[0]}" aria-pressed="${pin}" title="${P.pin}" aria-label="${P.pin}: ${esc(n)}">${pin ? "★" : "☆"}</button>${mv("page", r[0], n)}</div>`;
+        const own = prefs.names[r[0]], dn = DEF[r[0]][de ? 1 : 2], moved = prefs.move[r[0]];
+        const sel = `<select class="pmv" data-move="${r[0]}" title="${P.moveT}" aria-label="${P.moveT}: ${esc(n)}">${AREA_ORDER.map(x => `<option value="${x}"${x === a ? " selected" : ""}>${esc(AREAS[x][L()])}${x === DEF[r[0]][0] && moved ? " (" + P.std + ")" : ""}</option>`).join("")}</select>`;
+        h += `<div class="pi" data-sid="${r[0]}">${grip}<label><input type="checkbox" data-id="${r[0]}"${on ? " checked" : ""}> <span class="pn">${esc(n)}</span>${own ? ` <small title="${P.origT}">(${esc(dn)})</small>` : ""}</label><button type="button" class="ren" data-ren="${r[0]}" title="${P.ren}" aria-label="${P.ren}: ${esc(n)}">✏️</button>${sel}<button type="button" class="star" data-pin="${r[0]}" aria-pressed="${pin}" title="${P.pin}" aria-label="${P.pin}: ${esc(n)}">${pin ? "★" : "☆"}</button>${mv("page", r[0], n)}</div>`;
       });
       h += `</div></fieldset>`;
     });
@@ -627,8 +650,9 @@
       if (k === "all") { prefs.hide = []; prefs.view = "custom"; prefs.customSet = true; }
       else if (k === "rec") { prefs.hide = BEGIN_HIDE.slice(); prefs.view = "beginner"; }
       else if (k === "order") { prefs.order = { pages: {} }; }
+      else if (k === "cust") { prefs.move = {}; prefs.names = {}; }
       else prefs = JSON.parse(JSON.stringify(PREF_DEF));   // Zurücksetzen = Beginner
-      store(PREF_KEY, JSON.stringify(prefs));
+      store(PREF_KEY, JSON.stringify(prefs)); applyCustom();
       if (proOn()) setPro(false); else applyPrefs();
     }));
     prefsEl.querySelectorAll("[data-mv]").forEach(b => b.addEventListener("click", () => {
@@ -638,6 +662,23 @@
       if (kind === "page" && COLS[ROUTE[id].area] && ROUTE[list[j]].grp !== ROUTE[id].grp) return;   // Spalten: nur innerhalb der eigenen Gruppe
       list.splice(i, 1); list.splice(j, 0, id); setOrder(kind, kind === "page" ? ROUTE[id].area : null, list);
       const again = prefsEl.querySelector(`[data-mv="${kind}"][data-id="${id}"][data-d="${d}"]`); if (again) again.focus();   // Tastatur: Fokus bleibt am Pfeil
+    }));
+    // eigenes Menü je Seite: der Bereich ändert sich sofort, Fokus bleibt auf der Auswahl der Seite
+    prefsEl.querySelectorAll("select[data-move]").forEach(sl => sl.addEventListener("change", () => {
+      const id = sl.dataset.move; if (sl.value === DEF[id][0]) delete prefs.move[id]; else prefs.move[id] = sl.value;
+      savePrefs(); const again = prefsEl.querySelector(`select[data-move="${id}"]`); if (again) again.focus();
+    }));
+    // umbenennen: der Name wird zum Eingabefeld (Enter oder Klick daneben speichert, Esc bricht ab, leer = Standardname)
+    prefsEl.querySelectorAll("[data-ren]").forEach(b => b.addEventListener("click", () => {
+      const id = b.dataset.ren, row = b.closest(".pi"), lab = row.querySelector("label"), dn = DEF[id][de ? 1 : 2];
+      if (row.querySelector("input.pren")) return;
+      const inp = document.createElement("input"); inp.type = "text"; inp.className = "pren"; inp.maxLength = 40; inp.value = prefs.names[id] || ""; inp.placeholder = dn;
+      inp.setAttribute("aria-label", P.ren + ": " + dn); lab.hidden = true; lab.after(inp); inp.focus(); inp.select();
+      let done = false;
+      const fin = ok => { if (done) return; done = true; if (ok) { const v = inp.value.trim().slice(0, 40); if (!v || v === dn) delete prefs.names[id]; else prefs.names[id] = v; savePrefs(); } else renderPrefs();
+        const again = prefsEl.querySelector(`[data-ren="${id}"]`); if (again) again.focus(); };
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); fin(true); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fin(false); } });
+      inp.addEventListener("blur", () => fin(true));
     }));
     prefsEl.querySelectorAll("[data-sort]").forEach(sortable);
     prefsEl.querySelectorAll(".mode [data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));

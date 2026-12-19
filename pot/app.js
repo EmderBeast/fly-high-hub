@@ -8,6 +8,10 @@
 // 18.12.2026 (Emder: „Potential Guide ist nicht in CC und Peak unterteilt, das kann sich ganz stark unterscheiden“): zwei Fassungen,
 // #pot/perfect = Club Contest, #pot/perfect-peak = Peak (Daten: Peak-Potential-Guide window.PEAK_POT aus peak/peak-pot-data.js).
 // Dazu (Emder): sind Resonanz-Stufen gleich, stehen sie zusammengefasst da („Gleich bei jeder Resonanz“, „R0–R3“ …).
+// 19.12.2026 (Emder: „das perfect und guide zusammen gelegt, aber nach Peak und CC getrennt“): diese Seite ersetzt die beiden
+// Potential-Guide-Seiten (#cc/potential-guide, #peak/potentials leiten hierher). Neu von dort: Teil 6 „Genaue Rechnung“ je Karte
+// (alle getesteten Möglichkeiten mit Abstand, CC: Aktionen im Test + „Warum?“-Texte HFH.POT_WHY, erst beim Aufklappen geladen),
+// Peak: Wirkung der Potentials je Karte in der Zeile, Sortierung danach und der Schnitt je Rolle.
 (function () {
   'use strict';
   const P = window.POTP, PK = window.PEAK_POT || null;
@@ -133,7 +137,7 @@
   }
 
   // ---------------------------------------------------------------- Zustand
-  const S = { q: '', pos: ls.get('hfhpot:pos', 'all'), role: ls.get('hfhpot:role', 'all'), school: ls.get('hfhpot:school', ''), ver: ls.get('hfhpot:ver', 'all'), lv: ls.get('hfhpot:lv', 'r4'), open: new Set() };
+  const S = { q: '', pos: ls.get('hfhpot:pos', 'all'), role: ls.get('hfhpot:role', 'all'), school: ls.get('hfhpot:school', ''), ver: ls.get('hfhpot:ver', 'all'), lv: ls.get('hfhpot:lv', 'r4'), sort: ls.get('hfhpot:sort', 'std'), open: new Set(), calc: new Set() };
   if (!LVL[S.lv]) S.lv = 'r4';
   const CH = P.chars.slice().sort((a, b) => (RAR[a.rar] - RAR[b.rar]) || (b.gl - a.gl) || (b.id - a.id));   // je Seltenheit erst Global, dann JP, neueste zuerst
   const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -157,12 +161,15 @@
     $('#verChips').hidden = M === 'peak' && !(PK && PK.method); $('#lvChips').hidden = M === 'peak';
     $('#verChips').innerHTML = [['all', T('Global + JP', 'Global + JP')], ['gl', T('nur Global', 'Global only')], ['jp', T('nur JP', 'JP only')]].map(([k, l]) => chip('ver', k, l, S.ver === k)).join('');
     $('#lvChips').innerHTML = `<span class="lab">${T('Resonanz', 'Resonance')}</span>` + Object.entries(LVL).map(([k, l]) => chip('lv', k, l, S.lv === k)).join('');
+    $('#sortChips').hidden = M !== 'peak';
+    $('#sortChips').innerHTML = `<span class="lab">${T('Reihenfolge', 'Order')}</span>` + chip('sort', 'std', T('nach Seltenheit', 'by rarity'), S.sort !== 'gain') + chip('sort', 'gain', T('größte Wirkung zuerst', 'biggest effect first'), S.sort === 'gain');
     const schools = [...new Set(ALL().map(c => c.sch))].sort();
     $('#school').innerHTML = `<option value="">${T('alle', 'all')}</option>` + schools.map(s => `<option${S.school === s ? ' selected' : ''}>${esc(s)}</option>`).join('');
   }
   const shown = () => { const q = fold(S.q).split(/\s+/).filter(Boolean);
     return ALL().filter(c => (S.pos === 'all' || c.pos === S.pos) && (S.role === 'all' || c.r === S.role) && (!S.school || c.sch === S.school)
-      && (S.ver === 'all' || (S.ver === 'gl') === c.gl) && q.every(w => c._h.includes(w))); };
+      && (S.ver === 'all' || (S.ver === 'gl') === c.gl) && q.every(w => c._h.includes(w)))
+      .sort((a, b) => M === 'peak' && S.sort === 'gain' ? (b.pk.g - a.pk.g) : 0); };
 
   const mainsTxt = (c, b) => ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k); return `<span class="ms"><i>${k}</i>${t.any ? T('egal', 'any') : esc(t.list.map(mainName).join(' / '))}</span>`; }).join('');
   function rowHtml(c) {
@@ -170,7 +177,7 @@
     const subs = top4(b).filter(subOk).map(([k]) => esc(keyName(k)));
     const open = S.open.has(c.id), rg = resGroups(c);
     // Resonanz auf einen Blick: gleich bei jeder Stufe oder welche Stufen sich unterscheiden
-    const resTag = M === 'peak' ? '' : rg.length === 1 ? `<span class="rs eq" title="${T('Sets, Hauptwerte und Nebenwerte ändern sich mit der Resonanz nicht.', 'Sets, main stats and substats do not change with resonance.')}">= ${T('jede Resonanz', 'every resonance')}</span>`
+    const resTag = M === 'peak' ? gainTag(c) : rg.length === 1 ? `<span class="rs eq" title="${T('Sets, Hauptwerte und Nebenwerte ändern sich mit der Resonanz nicht.', 'Sets, main stats and substats do not change with resonance.')}">= ${T('jede Resonanz', 'every resonance')}</span>`
       : `<span class="rs df" title="${T('Der Aufbau hängt von der Resonanz ab. Gezeigt: ', 'The build depends on resonance. Shown: ')}${rg.find(x => x.lv.includes(S.lv)).label}">${T('je Resonanz', 'by resonance')}: ${rg.slice().reverse().map(x => x.lv.includes(S.lv) ? '<b>' + x.label + '</b>' : x.label).join(' · ')}</span>`;
     return `<article class="card r-${c.rar.toLowerCase()}${open ? ' open' : ''}" data-id="${c.id}">
       <button type="button" class="sum" aria-expanded="${open}" aria-controls="d${c.id}">
@@ -197,6 +204,59 @@
     const [sets, d, se] = c.t3, tie = M === 'peak' ? d > -Math.max(0.05, 2 * (se || 0)) : d > -0.3;
     const verdict = d > (M === 'peak' ? Math.max(0.05, 2 * (se || 0)) : 0.3) ? T('besser als 4+2', 'better than 4+2') : tie ? T('fast gleich gut wie 4+2', 'about as good as 4+2') : T('4+2 ist besser', '4+2 is better');
     return `<li><b>2+2+2</b> ${esc(sets.join(' / '))}: ${d > 0 ? '+' : d < 0 ? '−' : '±'}${M === 'peak' ? num(Math.abs(d), 2) + ' ' + T('Pkt.', 'pts') : num(Math.abs(d)) + PC()} ${T('gegenüber 4+2', 'vs. 4+2')} (${verdict}). ${T('Drei 2er-Sets geben drei 2er-Boni, aber keinen 4er-Effekt.', 'Three 2-sets give three 2-piece bonuses but no 4-set effect.')}</li>`;
+  }
+  // ---------------------------------------------------------------- 6. Genaue Rechnung (19.12.2026, vorher auf den Potential-Guide-Seiten)
+  // Peak: Wirkung der Potentials je Karte (Punkte pro Satz gegen keine Potentials), wie auf der alten Peak-Guide-Seite
+  const lowGain = pk => !(pk.g > Math.max(0.1, 2 * (pk.gs || 0)));
+  const gainTag = c => c.pk ? (lowGain(c.pk) ? `<span class="rs gn low">${T('Potentials: kaum messbar', 'Potentials: hardly measurable')}</span>`
+    : `<span class="rs gn" title="${T('So viel bringen die Potentials dieser Karte in Peak (gegen keine Potentials).', 'What this card’s potentials bring in Peak (vs. no potentials).')}">${c.pk.g > 0 ? '+' : '−'}${num(Math.abs(c.pk.g), 2)} ${T('Pkt. pro Satz', 'pts per set')}</span>`) : '';
+  const dl = v => Math.abs(v) < 0.005 ? '±0' : (v > 0 ? '+' : '−') + num(Math.abs(v), 2) + (M === 'peak' ? '' : PC());
+  // all tested options of one choice, best first; the ones inside the noise are marked as equal
+  function cmpHtml(list, label) {
+    if (!list || list.length < 2) return '';
+    return `<p class="cmp">${list.map((x, i) => `<span class="${i === 0 ? 'on' : isTie(x) ? 'eq' : ''}">${esc(label(x[0]))}${i === 0 ? '' : ' ' + dl(x[1])}</span>`).join('')}</p>`;
+  }
+  const ACT = { spike: ['Spikes', 'spikes'], serve: ['Aufschläge', 'serves'], set: ['Zuspiele', 'sets'], dump: ['Setter Dumps', 'setter dumps'], receive: ['Annahmen', 'receives'], block: ['Blocks', 'blocks'], save: ['Saves', 'saves'] };
+  // CC: "Warum?"-Texte des Guides (HFH.POT_WHY, 2 MB) erst laden, wenn jemand die Rechnung aufklappt
+  let whyP = null;
+  const WHY = () => window.HFH && window.HFH.POT_WHY;
+  function ensureWhy() {
+    if (M !== 'cc' || !P.why || WHY() || whyP) return;
+    window.HFH = window.HFH || {};
+    whyP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../' + P.why; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+    whyP.then(() => { if (M !== 'cc') return; S.open.forEach(id => { const el = document.querySelector(`.card[data-id="${id}"] .det`), c = ALL().find(x => x.id === id); if (el && c && !el.hidden) el.innerHTML = detHtml(c); }); },
+      () => { whyP = null; $$('.calc .wl').forEach(el => { el.textContent = T('Die ausführliche Erklärung konnte nicht geladen werden.', 'The detailed explanation could not be loaded.'); }); });
+  }
+  function calcHtml(c) {
+    const b = c.b.r4, W = M === 'cc' && WHY() ? WHY().chars[c.id] : null;
+    const para = k => W ? W.filter(p => p[0] === k).map(p => `<p>${esc(p[de ? 1 : 2] || p[2] || '').replace(/^(II|IV|VI|I):/, '<b>$1</b>')}</p>`).join('') : '';
+    const blk = (k, title, list, label) => { const t = para(k), l = cmpHtml(list, label); return t || l ? `<div class="cb"><h4>${title}</h4>${t}${l}</div>` : ''; };
+    let head = '';
+    if (M === 'peak') {
+      const pk = c.pk;
+      head = `<p>${T('Wirkung aller Potentials dieser Karte', 'Effect of all this card’s potentials')}: <b>${lowGain(pk) ? T('kaum messbar', 'hardly measurable') : dl(pk.g) + ' ' + T('Punkte pro Satz', 'points per set')}</b> (± ${num(pk.gs || 0, 2)}, ${pk.n || ''} ${T('Matches je Variante', 'matches per option')}).${pk.sd === 'a' ? ' ' + T('Nur als Herausforderer getestet.', 'Only tested as challenger.') : pk.sd === 'd' ? ' ' + T('Nur als Verteidigung getestet.', 'Only tested as defense.') : ''}</p>
+        <p class="small muted">${T('Die Zahlen sind Punkte pro Satz (Satz bis 5) gegenüber der besten Wahl. Ein Satz ist kurz, deshalb schwankt das Ergebnis: Unterschiede bis etwa 0,1 Punkte liegen im Rahmen der Messgenauigkeit (hell markiert = fast gleich).', 'The numbers are points per set (set to 5) compared with the best choice. A set is short, so results vary: differences up to about 0.1 points are within measurement accuracy (light = nearly equal).')}</p>`;
+    } else {
+      const w = c.w || {}, acts = Object.entries(w.a || {}).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${num(v)} ${(ACT[k] || [k, k])[de ? 0 : 1]}`).join(', ');
+      const off = ['spike', 'serve', 'set', 'dump'].some(k => (w.a || {})[k]), dfn = ['receive', 'block', 'save'].some(k => (w.a || {})[k]);
+      const nums = [acts ? T('je Match ', 'per match ') + acts : '', w.sh != null ? num(w.sh) + PC() + ' ' + T('des Team-Scores', 'of the team score') : '', off && w.cO != null ? T('Krit-Quote im Angriff ', 'crit rate in attack ') + w.cO + PC() : '', dfn && w.cD != null ? T('Krit-Quote in der Abwehr ', 'crit rate in defence ') + w.cD + PC() : ''].filter(Boolean).join(' · ');
+      head = `${nums ? `<p><b>${T('Im Test', 'In the test')}</b> ${esc(nums)}.</p>` : ''}
+        <p class="small muted">${T('Die Prozentzahlen sind der Abstand zur besten Wahl im Team-Score (gleiche Seeds). Unter 0,3 % zählt als gleich gut (hell markiert).', 'The percentages are the distance to the best choice in team score (same seeds). Below 0.3% counts as equally good (light).')}</p>
+        ${W ? para('note') + para('act') + para('crit') : P.why ? `<p class="small muted wl">${T('Lade die ausführliche Erklärung …', 'Loading the detailed explanation …')}</p>` : ''}`;
+    }
+    const subs = (b.subs || []).slice().sort((x, y) => y[1] - x[1]);
+    const subL = subs.length ? `<p class="cmp">${subs.map(([k, v]) => `<span>${esc(keyName(k))} ${M === 'peak' ? dl(v) : v >= 0.005 ? '+' + num(v, 2) + PC() : '≈ 0'}</span>`).join('')}</p>` : '';
+    const intro = W && WHY().intro ? `<details class="intro"><summary>${T('So ist gerechnet', 'How it is calculated')}</summary>${String(WHY().intro[de ? 0 : 1] || '').split('\n').map(t => `<p>${esc(t)}</p>`).join('')}</details>` : '';
+    return `<details class="box wide calc" data-calc="${c.id}"${S.calc.has(c.id) ? ' open' : ''}><summary><h3>${T('6. Genaue Rechnung (alle getesteten Möglichkeiten)', '6. Exact calculation (every tested option)')}</h3></summary>
+      ${head}
+      <div class="cgrid">
+        ${blk('s4', T('4er-Set', '4-set'), c.f4, x => x)}
+        ${blk('two', T('2er-Set (Bonus)', '2-set (bonus)'), c.f2, twoTxt)}
+        ${blk('I', T('Platz I', 'Slot I'), c.fI, x => STAT[x] || x)}
+        ${blk('II', 'II', c.fII, mainName)}${blk('IV', 'IV', c.fIV, mainName)}${blk('VI', 'VI', c.fVI, mainName)}
+        <div class="cb"><h4>${T('Nebenwerte (Gewinn je Wurf)', 'Substats (gain per roll)')}</h4>${para('subs')}${subL}</div>
+        ${para('R') ? `<div class="cb"><h4>${T('Resonanz', 'Resonance')}</h4>${para('R')}</div>` : ''}
+      </div>${intro}</details>`;
   }
   function detHtml(c) {
     const b = buildAt(c, S.lv), r4 = c.b.r4, two = (P.groups[b.two] || []).filter(s => s !== b.s4), T4 = top4(b);
@@ -258,39 +318,44 @@
           ${xNotes(c)}${t3Html(c)}
           ${tips}
         </ul></section>
+      ${calcHtml(c)}
     </div>
-    ${M === 'peak' ? `<p class="small muted">${T('Alle Test-Zahlen:', 'All test numbers:')} <a href="/#peak/potentials" target="_top">${T('Potential-Guide (Peak)', 'Potential guide (Peak)')}</a> · ${T('Für den Club Contest:', 'For Club Contest:')} <a href="/#pot/perfect/${c.id}" target="_top">CC</a></p>`
-      : `<p class="small muted">${T('Ausprobieren mit deinen eigenen Teilen:', 'Try it with your own pieces:')} <a href="/#cc/potential-calculator" target="_top">${T('Potential-Rechner', 'Potential calculator')}</a> · ${T('alle Test-Zahlen:', 'all test numbers:')} <a href="/#cc/potential-guide" target="_top">${T('Potential-Guide (CC)', 'Potential guide (CC)')}</a>${PK && PK.chars[c.id] ? ` · ${T('Für Peak:', 'For Peak:')} <a href="/#pot/perfect-peak/${c.id}" target="_top">Peak</a>` : ''}</p>`}`;
+    ${M === 'peak' ? `<p class="small muted">${T('Dieselbe Karte im Club Contest:', 'The same card in Club Contest:')} <a href="/#pot/perfect/${c.id}" target="_top">Potentials (CC)</a></p>`
+      : `<p class="small muted">${T('Ausprobieren mit deinen eigenen Teilen:', 'Try it with your own pieces:')} <a href="/#cc/potential-calculator" target="_top">${T('Potential-Rechner', 'Potential calculator')}</a>${PK && PK.chars[c.id] ? ` · ${T('Dieselbe Karte in Peak:', 'The same card in Peak:')} <a href="/#pot/perfect-peak/${c.id}" target="_top">Potentials (Peak)</a>` : ''}</p>`}`;
   }
   function render() {
     const list = shown();
     $('#modeNote').innerHTML = M === 'peak' && PK ? T(`<b>Peak Challenge:</b> eigene Rechnung mit der Peak-Engine, nicht aus dem CC übernommen. Stand ${esc(PK.date)} (Engine ${esc(PK.ver)})${PK.method ? ', Global- und JP-Karten' : ', nur Global-Karten'}.`, `<b>Peak Challenge:</b> its own calculation with the Peak engine, not copied from CC. As of ${esc(PK.date)} (engine ${esc(PK.ver)})${PK.method ? ', Global and JP cards' : ', Global cards only'}.`)
       : T(`<b>Club Contest:</b> Rechnung mit dem CC-Simulator, Stand ${esc(P.date)} (Regeln ${esc(P.ver)}). Für Peak oben umschalten, dort ist oft etwas anderes besser.`, `<b>Club Contest:</b> calculated with the CC simulator, as of ${esc(P.date)} (rules ${esc(P.ver)}). Switch to Peak above, something else is often better there.`);
     const n = ALL().length, same = M === 'peak' ? 0 : list.filter(sameAll).length;
-    $('#count').textContent = (de ? `${list.length} von ${n} Karten` : `${list.length} of ${n} cards`) + (M === 'peak' ? T(' · Peak, nur Global', ' · Peak, Global only') : list.length ? T(` · ${same} davon gleich bei jeder Resonanz`, ` · ${same} of them the same at every resonance`) : '');
+    $('#count').textContent = (de ? `${list.length} von ${n} Karten` : `${list.length} of ${n} cards`) + (M === 'peak' ? T(' · Peak, ein Aufbau für jede Resonanz', ' · Peak, one build for every resonance') : list.length ? T(` · ${same} davon gleich bei jeder Resonanz`, ` · ${same} of them the same at every resonance`) : '');
     $('#list').innerHTML = list.length ? list.map(rowHtml).join('') : `<p class="empty">${T('Keine Karte passt zu Suche und Filtern.', 'No card matches the search and filters.')}</p>`;
   }
+  const roleAvg = () => { const m = {}; for (const g of Object.values(PK.chars)) { const o = m[g.r] = m[g.r] || [0, 0]; o[0] += g.g; o[1]++; } return Object.entries(m).map(([r, o]) => [r, o[0] / o[1], o[1]]).sort((x, y) => y[1] - x[1]); };
   function howHtml() {
+    const six = `<li>${T('<b>Teil 6 „Genaue Rechnung“</b> (in jeder Karte zum Aufklappen) zeigt alle getesteten Möglichkeiten mit ihrem Abstand zur besten, so wie früher im Potential-Guide.', '<b>Part 6 “Exact calculation”</b> (in every card, tap to open) lists every tested option with its distance to the best one, like the old potential guide.')}</li>`;
     const ex = [['Strength', 'Spirit'], ['Awareness', 'Reflex'], ['AtkTech', 'DefTech']];
     return `<ul>
       <li>${T('<b>Platz I, III und V haben feste Hauptwerte.</b> I kommt vom Set des Teils (z. B. Power Rise → Power Attack), III ist immer Serve, V immer Receive, je +300. Aussuchen kannst du nur II, IV und VI.', '<b>Slots I, III and V have fixed main stats.</b> I comes from the piece’s set (e.g. Power Rise → Power Attack), III is always Serve, V always Receive, +300 each. You only choose II, IV and VI.')}</li>
       <li>${T('<b>Hauptwert auf +12 (Legendary):</b>', '<b>Main stat at +12 (Legendary):</b>')} Power/Quick/Set/Serve/Block/Receive/Save +35${PC()}, Strength/Spirit +40${PC()}, Awareness/Reflex +20${PC()}, ATK/DEF Technique +15${PC()}.</li>
       <li>${T('<b>Nebenwerte:</b> Bis +12 hat jedes Teil 4 Nebenwerte und 8 Würfe (4 zum Start, dann je einer auf +3, +6, +9 und +12). Ein Wurf gibt immer genau gleich viel:', '<b>Substats:</b> by +12 every piece has 4 substats and 8 rolls (4 at the start, then one each on +3, +6, +9 and +12). A roll always gives exactly the same:')}
         ${T('Grundwert', 'basic stat')} % +${num(P.sub.pct)}${PC()}, ${T('Grundwert flach', 'basic stat flat')} +${P.sub.flat}, ${ex.map(([a, b2]) => `${STAT[a]}/${STAT[b2]} +${num(P.sub[a])}${PC()}`).join(', ')}.</li>
+      ${six}
       <li>${T('<b>„egal“</b> heißt: Alle Möglichkeiten liegen im Simulator weniger als 0,3 % auseinander.', '<b>“any”</b> means: all options are less than 0.3% apart in the simulator.')}</li>
+      ${M === 'peak' && PK ? `<li>${T('<b>Was Potentials in Peak im Schnitt bringen</b>, in Punkten pro Satz (in Klammern: Zahl der Karten):', '<b>What potentials bring in Peak on average</b>, in points per set (in brackets: number of cards):')} ${roleAvg().map(([r, v, n]) => `${esc((ROLE[r] || [r, r])[de ? 0 : 1])} ${v > 0 ? '+' : '−'}${num(Math.abs(v), 2)} (${n})`).join(' · ')}. ${T('Bei Angreifern entscheiden Potentials am meisten. Bei Zuspielern, Aufschlägern und den meisten Annahme-Spielern ändern die eigenen Potentials das Ergebnis kaum, dort ist die Wahl des Sets fast egal.', 'Potentials matter most for attackers. For setters, servers and most receivers their own potentials hardly change the result, so the choice of set barely matters there.')}</li>` : ''}
       ${M === 'peak' ? `<li>${T('<b>Peak:</b> Die Zahlen sind Punkte pro Satz (Satz bis 5). Ein Satz ist kurz, deshalb zählt alles im Rahmen der Messgenauigkeit als „fast gleich“ oder „egal“.', '<b>Peak:</b> the numbers are points per set (set to 5). A set is short, so anything within the measuring accuracy counts as “almost as good” or “any”.')}</li>`
         : `<li>${T('<b>Resonanz:</b> „= jede Resonanz“ heißt, der Aufbau ist bei jeder Stufe gleich. Nur wo „je Resonanz“ steht, braucht die Karte ohne R2 oder R4 etwas anderes; gleiche Stufen sind zusammengefasst (z. B. R0–R3).', '<b>Resonance:</b> “= every resonance” means the build is the same at every level. Only where it says “by resonance” the card needs something else without R2 or R4; equal levels are merged (e.g. R0–R3).')}</li>`}
       <li>${M === 'peak' ? T('<b>Gilt für die Peak Challenge.</b> Im Club Contest ist oft etwas anderes besser: oben auf „Club Contest“ umschalten.', '<b>Made for the Peak Challenge.</b> In Club Contest something else is often better: switch to “Club Contest” above.') : T('<b>Gilt für den Club Contest.</b> In Peak ist oft etwas anderes besser: oben auf „Peak“ umschalten.', '<b>Made for Club Contest.</b> In Peak something else is often better: switch to “Peak” above.')}</li>
     </ul>`;
   }
-  const STATIC = { de: {}, en: { brand: 'Potentials', brandSub: 'perfect per card', nav: 'Perfect potentials', nav2: 'Perfect potentials', h1: 'Perfect potentials',
-    lead: 'For every card exactly what its potentials should look like: which sets, which main stat on which slot, which substats with how many rolls, and which numbers you should see under “Stat Buff” in the game. Plus a short why.',
+  const STATIC = { de: {}, en: { brand: 'Potentials', brandSub: 'guide + perfect per card', nav: 'Potentials', nav2: 'Potentials', h1: 'Potentials',
+    lead: 'Everything about every card’s potentials on one page: which sets, which main stat on which slot and which substats (also per resonance level), what perfect pieces look like and how to tell a good piece, plus the simulator’s exact calculation behind it.',
     howT: 'How to read this page (short)', school: 'School' } };
   function applyLang() {
     de = lang() === 'de'; document.documentElement.lang = de ? 'de' : 'en';
     $$('[data-t]').forEach(el => { const k = el.dataset.t; if (!(k in STATIC.de)) STATIC.de[k] = el.textContent; el.textContent = de ? STATIC.de[k] : (STATIC.en[k] || STATIC.de[k]); });
     $('#q').placeholder = T('Suche: Name, Version, Schule, Set …', 'Search: name, version, school, set …');
-    document.title = T('Perfekte Potentials', 'Perfect potentials') + (M === 'peak' ? ' (Peak)' : ' (CC)') + ' – Fly High Hub';
+    document.title = 'Potentials' + (M === 'peak' ? ' (Peak)' : ' (CC)') + ' – Fly High Hub';
     $('#h1m').textContent = M === 'peak' ? 'Peak Challenge' : 'Club Contest';
     document.body.dataset.pm = M;
     $$('.snav [data-tab]').forEach(b => { if ((b.dataset.tab === 'perfect-peak') === (M === 'peak')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -330,6 +395,8 @@
       card.classList.toggle('open', open); sum.setAttribute('aria-expanded', open);
     }
   });
+  document.addEventListener('toggle', e => { const d = e.target; if (!d || !d.dataset || !d.dataset.calc) return; const id = +d.dataset.calc;
+    if (d.open) { S.calc.add(id); ensureWhy(); } else S.calc.delete(id); }, true);
   $('#q').addEventListener('input', e => { S.q = e.target.value; render(); });
   $('#school').addEventListener('change', e => { S.school = e.target.value; ls.set('hfhpot:school', S.school); render(); });
   addEventListener('storage', e => { if (e.key === 'hfh:lang') applyLang(); });

@@ -89,3 +89,23 @@ a { color: var(--accent); }
 .rs.df b { font-weight: 900; text-decoration: underline; }
 .note.eq { background: transparent; }
 .snav button small { margin-left: auto; font-size: 11px; color: var(--ink-3); }
+/* 19.12.2026: Teil 6 „Genaue Rechnung“ (vorher Potential-Guide-Seiten) + Peak-Wirkung in der Zeile */
+.rs.gn { color: #062026; background: var(--good); font-weight: 700; }
+.rs.gn.low { color: var(--ink-3); background: transparent; border: 1px solid var(--line); font-weight: 400; }
+.calc > summary { cursor: pointer; list-style: none; }
+.calc > summary::-webkit-details-marker { display: none; }
+.calc > summary h3 { display: inline; margin: 0; }
+.calc > summary::before { content: '▸ '; color: var(--accent); }
+.calc[open] > summary::before { content: '▾ '; }
+.calc[open] > summary { margin-bottom: 8px; }
+.calc p { font-size: 13px; color: var(--ink-2); margin: 4px 0; }
+.cgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; margin-top: 6px; }
+.cb { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; min-width: 0; }
+.cb h4 { margin: 0 0 4px; font-size: 13px; color: var(--accent); }
+.cmp { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.cmp span { font-size: 12px; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; color: var(--ink-3); }
+.cmp span.on { background: var(--accent); border-color: var(--accent); color: #062026; font-weight: 700; }
+.cmp span.eq { color: var(--ink); border-color: rgba(99,212,226,.55); }
+.calc .intro { margin-top: 8px; font-size: 13px; }
+.calc .intro summary { cursor: pointer; color: var(--accent); }
+.chips[hidden], [hidden] { display: none !important; }
