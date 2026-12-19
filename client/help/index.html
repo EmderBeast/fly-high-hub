@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Client-Probleme („What's wrong?“) – Fly High Hub</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+  :root { --bg: #0b1220; --card: #111b2e; --line: #22304a; --ink: #e7ecf5; --mute: #8b97ad; --soft: #a9b4c8; --acc: #46e0dc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { margin: 0 0 2px; font-size: 26px; } p { color: var(--soft); margin: 0 0 14px; } a { color: var(--acc); }
+  button { background: #1a2740; color: var(--ink); border: 1px solid #2c3d5e; border-radius: 9px; padding: 6px 11px; font: inherit; cursor: pointer; }
+  .msg { padding: 12px 14px; border-radius: 10px; background: #13213a; border: 1px solid #2c3d5e; }
+  .fb { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .fb.bad { border-color: #a5404f; }
+  .meta { color: var(--mute); font-size: 13px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .q { margin: 6px 0; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .find { margin: 6px 0; padding-left: 18px; color: #f3c969; font-size: 14px; }
+  .ans { white-space: pre-wrap; color: var(--soft); font-size: 14px; margin: 6px 0; overflow-wrap: anywhere; }
+  details { margin-top: 6px; } pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; background: #0d1628; padding: 10px; border-radius: 8px; max-height: 420px; overflow: auto; }
+  .tag { border-radius: 6px; padding: 0 6px; font-size: 12px; font-weight: 700; background: #2c3d5e; } .tag.bot { background: #3b2a6b; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Client-Probleme („What's wrong?“)</h1>
+  <p>Berichte aus dem Knopf „What's wrong?“ im HFH Client und Fragen an den Bot dazu, mit der Antwort der KI. Nur für Emder sichtbar. Namen, IDs, Mails, Pfade mit Benutzernamen und öffentliche IPs sind schon entfernt.</p>
+  <div id="out" class="msg">Lade …</div>
+  <div id="list"></div>
+  <p><button id="more" hidden>Ältere laden</button></p>
+</main>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), out = $('#out'), list = $('#list'), more = $('#more');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let last = 0;
+  async function load(before) {
+    let r; try { r = await fetch('/api/client/help?all=1' + (before ? '&before=' + before : ''), { credentials: 'same-origin' }); } catch (e) { out.textContent = 'Keine Verbindung.'; return; }
+    if (r.status === 403) { out.innerHTML = 'Nur für Emder. <a href="/api/acct/login?back=%2Fclient%2Fhelp%2F">Mit Discord anmelden</a>, danach kommst du automatisch hierher zurück.'; return; }
+    if (!r.ok) { out.textContent = 'Fehler ' + r.status; return; }
+    const d = await r.json();
+    out.textContent = before ? out.textContent : `Heute ${d.today} KI-Antworten.` + (d.items.length ? '' : ' Noch keine Berichte.');
+    list.insertAdjacentHTML('beforeend', d.items.map(x => {
+      const s = x.summary || {}, m = s.mylist || {};
+      return `<div class="fb ${x.ok ? '' : 'bad'}">
+        <div class="meta"><span class="tag ${x.via === 'bot' ? 'bot' : ''}">${x.via === 'bot' ? 'Bot' : 'Client'}</span><span>${new Date(x.at).toLocaleString('de-DE')}</span>
+          ${x.version ? `<span>v${esc(x.version)} ${esc(s.channel || '')}</span>` : ''}${x.lang ? `<span>${esc(x.lang)}</span>` : ''}<span>${x.hub ? 'mit Hub-Konto' : 'ohne Anmeldung'}</span>${s.page ? `<span>Seite ${esc(s.page)}</span>` : ''}</div>
+        <div class="q">${x.question ? esc(x.question) : '<i>(keine Frage, nur Knopf)</i>'}</div>
+        ${m.status || m.ready_reason ? `<div class="meta">My list: ${esc(m.status)} ${m.ready_reason ? '· ' + esc(m.ready_reason) : ''}</div>` : ''}
+        ${x.findings.length ? `<ul class="find">${x.findings.map(f => `<li>${esc(f.title)}</li>`).join('')}</ul>` : ''}
+        <div class="ans">${x.answer ? esc(x.answer) : '<i>keine KI-Antwort (Fehler)</i>'}</div>
+        <details data-id="${x.id}"><summary>Ganzer Bericht</summary><pre>Lade …</pre></details>
+      </div>`;
+    }).join(''));
+    if (d.items.length) last = d.items[d.items.length - 1].id;
+    more.hidden = d.items.length < 100;
+  }
+  list.addEventListener('toggle', async e => {
+    const det = e.target; if (!det.open || det.dataset.done) return;
+    det.dataset.done = 1;
+    const r = await fetch('/api/client/help?id=' + det.dataset.id, { credentials: 'same-origin' });
+    det.querySelector('pre').textContent = r.ok ? JSON.stringify((await r.json()).report, null, 2) : 'Fehler ' + r.status;
+  }, true);
+  more.addEventListener('click', () => load(last));
+  load();
+})();
+</script>
+</body>
+</html>

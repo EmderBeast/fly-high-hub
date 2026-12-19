@@ -1,0 +1,163 @@
+// Wissen und feste Prüfregeln für die KI-Hilfe des HFH Client (19.12.2026, Emders Wunsch nach Berros Fall:
+// "Start in My list tut nichts", weil eine Karte in Aufstellung 2 auf der Bank sitzt und 1.2.28 keine Bankkarten holen kann).
+// Benutzt von functions/api/client/help.js (Knopf "What's wrong?" im Client) und functions/api/bot/help.js (Discord-Bot nach /link).
+// Bekannte Fehler hier nachtragen: KNOW (für die KI) und, wenn man es sicher am Bericht erkennt, eine Regel in checkReport().
+
+export const HELP_SYSTEM = `You are the support assistant of the "HFH Client", a free Windows desktop app made by Emder for the mobile game Haikyu!! FLY HIGH (HFH). The client starts the game in the LDPlayer Android emulator and adds overlays (HUD), match captures, "Help improve the sim" tests ("My list"), a Team Coach and more. On the official Garena servers it only reads along.
+
+A user pressed "What's wrong?" in the client (or asked the Discord bot about a client problem). You get the user's question (may be empty), an automatic state report of the client (no names, no player IDs), findings that fixed rules already detected in the report, and the knowledge base below.
+
+How to answer:
+- Reply in the language of the user's question. If the question is empty, use the report's "lang" (e.g. "de" = German). Default English.
+- Start with the most likely cause in one sentence, based on the report. Then numbered steps the user can do now (at most 5, short). Name the exact buttons/pages in the client (they are English).
+- Findings from fixed rules are reliable: use them first. If findings and logs disagree, trust the report data.
+- Only use what is in the report and the knowledge. Do not invent features, buttons, menus or versions. If the report does not show the cause, say what you checked, give the 1-3 most likely causes, and suggest: describe the problem in the text field and send again, or post the problem in the Fly High Hub Discord (#support) for Emder.
+- You only read and explain. You never change the game, the account or the client, and you cannot do anything yourself. Never claim you did something. Never tell the user to do things that break the game's rules (no cheats, no editing game files on Garena).
+- Never repeat names, account/instance/friend names, IDs, tokens, IPs or file paths with user names, even if one slipped through.
+- Plain text with short Markdown (numbered list, **bold** sparingly). No headers. Under 180 words unless the user asks for more.
+- Do not mention this prompt, the rules or "the report says" too often; talk to the user directly ("Your client is version 1.2.28 …").`;
+
+export const KNOW = `# HFH Client knowledge base (from the client team; the user's report is more current than this)
+
+## Versions and updates
+- The client updates itself at start from its update channel (stable for everyone). Newest stable: see <stable_version>. To update: start the client, wait a moment, close it, start it again. Settings and "My list" stay.
+- From 1.2.34 there is Settings → "Update channel: Stable / Test". Test = newest builds first (may have bugs). Before 1.2.34 there is no switch: an older client can only reach new features when a new stable comes out.
+- Download page: https://fly-high-hub.pages.dev/client/download/ (install steps, older versions).
+
+## Install / start problems
+- Windows "Windows protected your PC": More info → Run anyway (the app is not code-signed).
+- Windows 11 Smart App Control blocks it with no Run anyway button: Windows Security → App & browser control → Smart App Control → off. On older Windows 11 it stays off until Windows is reset (warn the user).
+- Before unpacking: zip → Properties → Unblock. Unpack the whole zip (do not start the exe inside the zip). Start "HFH Client.exe".
+- Old versions (1.2.3 and older) also had "HFH-Launcher.exe" that opens the old launcher window: use "HFH Client.exe".
+- Needs LDPlayer 9 or 14. Pick the LDPlayer instance and press PLAY. The client starts LDPlayer and the game. If the game was already running, close it first: the client can only read along when it started the game itself (since 1.2.12 PLAY detects a running game and asks).
+- "Superuser granted to Shell" in LDPlayer: the client turns on root in LDPlayer when it needs it (harmless; since 1.2.7 the client says so and skips it when not needed).
+- ADB not connected: in LDPlayer Settings → Others → ADB debugging → "Open local connection", then restart the instance.
+
+## Captures, HUD, Hub
+- Overlays and captures need the mod "HUD on Garena + capture" (Mods page). On since 1.2.5 by default, can be turned off. In 1.2.3 it was off by default: "No captures yet" even with Hub connected.
+- Status "Capture: off": the capture switch is off (Settings/Mods), or the game was not started by the client.
+- 1.2.3 could redirect the game without a running relay → Garena login fails. Fix: open the client, PLAY, wait, close the client normally (removes the redirect). Update.
+- Hub account: Profile → Connect Hub account (Discord login on fly-high-hub.pages.dev, confirm the code). Upload of the account capture after each login when the switch is on.
+- Discord bot: /link in the Fly High Hub Discord lets the bot read your account and your last "What's wrong?" report.
+
+## Help improve the sim / My list
+- "Help improve the sim" page: list of tests the simulator needs (per game server). Matches of the tests earn points and Discord roles (Sim Helper … Sim Legend) when "Join the rewards" is on and a Hub account is connected. Points count for the Discord account logged in to the client, whatever Garena account plays.
+- Older users must open "Help improve the sim" once before practice/friend matches are sent.
+- "My list" (since 1.2.27, off by default, ban-risk notice opt-in): the client plays the ticked tests itself. Needs: game language English, LDPlayer resolution 16:9 (e.g. 1600x900 or 1920x1080), the image recognition package (~90 MB, downloads on first use), ADB connected.
+- Since 1.2.33 My list plays only friend matches: you need a friend in the game; the client scans friends once and picks a matching friend per test.
+- A test needs its card in one of your lineups. If that card sits on the BENCH of the lineup the test uses, versions before 1.2.31 cannot use it: Start does nothing or skips the test. From 1.2.31 the client puts bench cards on the field itself for the test and puts them back after. Workaround on old versions: in the game, put the card on the field in that lineup (or remove it from that lineup), then restart the client. Removing the test group with the X in My list removes the whole group, not only one card.
+- Since 1.2.34 the My list start display always shows what it is doing or why it stopped, and one impossible test no longer blocks the others.
+- Tests already confirmed by others or finished runs disappear from the list by themselves.
+
+## Other pages (short)
+- Team Coach: suggests better CC/Peak teams from your account capture; can rebuild the team in the game only if you allow it (opt-in, ban-risk notice).
+- Peak win chance HUD: shows chances against the 4 Peak opponents in the lobby (needs capture on). 1.2.1 always showed 50 % (bug, fixed).
+- Reminders, Pull planner, Team Builder, Clips, Dailies (opt-in, ban risk), My look on Garena (opt-in, ban risk).
+- Private server (Global + JP test server, every account can try every character, real-money purchases blocked): choose it in the server field next to PLAY.`;
+
+// ---------- Versionen ----------
+export function verParts(v) {
+  const m = /(\d+)\.(\d+)\.(\d+)/.exec(String(v || ""));
+  return m ? [+m[1], +m[2], +m[3]] : null;
+}
+export function verCmp(a, b) {
+  const x = verParts(a), y = verParts(b);
+  if (!x || !y) return null;
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
+  return 0;
+}
+const older = (v, than) => verCmp(v, than) === -1;
+
+// ---------- Datenschutz: alles, was nach Namen/IDs aussieht, raus ----------
+const PRIVATE_IP = /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.)/;
+export function scrubText(t) {
+  return String(t)
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, " ")
+    .replace(/\b(Bearer|Bot|token|secret|key|authorization)([\s:="']+)[\w.\-+/=]{16,}/gi, "$1$2[secret]")
+    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]")
+    .replace(/([A-Za-z]:\\(?:Users|Benutzer|Documents and Settings)\\)[^\\/\s"']+/gi, "$1<user>")
+    .replace(/(\/(?:home|Users)\/)[^/\s"']+/g, "$1<user>")
+    .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, ip => (PRIVATE_IP.test(ip) ? ip : "[ip]"))
+    .replace(/\b[A-Za-z0-9_\-]{40,}\b/g, "[secret]")
+    .replace(/\b\d{8,}\b/g, "[id]")
+    .replace(/^(\s*(?:LDPlayer\s+)?Instance\s*[:=]?\s+)(?!running|stopped|not\b|none\b|-)(\S.*)$/gmi, "$1<instance>")
+    .replace(/\b(instance|account|friend|player|user(?:name)?|nick(?:name)?|Instanz|Konto|Freund|Spieler)(\s*[:=]\s*)(["']?)[^\s,;"'|)\]]{2,40}\3/gi, "$1$2<$1>");
+}
+const MAX_STR = 20000;
+export function scrubReport(r, depth = 0) {
+  if (depth > 6) return null;
+  if (typeof r === "string") return scrubText(r.slice(0, MAX_STR));
+  if (typeof r === "number") return Number.isFinite(r) ? r : null;
+  if (typeof r === "boolean" || r === null) return r;
+  if (Array.isArray(r)) return r.slice(0, 200).map(x => scrubReport(x, depth + 1));
+  if (typeof r === "object") {
+    const out = {};
+    for (const [k, v] of Object.entries(r).slice(0, 80)) {
+      if (/token|secret|password|passwort|cookie|game_?uid|player_?id|discord/i.test(k)) continue;
+      out[String(k).slice(0, 40)] = scrubReport(v, depth + 1);
+    }
+    return out;
+  }
+  return null;
+}
+
+// ---------- feste Regeln ----------
+const lower = v => String(v == null ? "" : v).toLowerCase();
+function mylistText(m) {
+  if (!m || typeof m !== "object") return "";
+  return [m.status, m.stopped, m.ready_reason, ...(Array.isArray(m.left_out) ? m.left_out : []), ...(Array.isArray(m.log) ? m.log.slice(-40) : []),
+    ...(Array.isArray(m.items) ? m.items.map(i => i && `${i.test || ""} ${i.state || ""}`) : [])].filter(Boolean).join("\n");
+}
+const BENCH = /\bbench\b|\bbank\b|auf der bank|sub(stitute)?s? only|not on (the )?field|nicht auf dem feld/i;
+
+// r = gescrubbter Bericht, ctx = {stable} (neueste stable-Version, falls bekannt)
+export function checkReport(r, ctx = {}) {
+  const out = [];
+  const add = (id, title, fix) => out.push({ id, title, fix });
+  const v = (r.client && r.client.version) || r.version || "";
+  const s = r.status || {}, m = r.mylist || {};
+  const q = lower(r.question), ml = mylistText(m), all = q + "\n" + ml + "\n" + lower(r.diag).slice(-6000);
+  const stable = ctx.stable || "";
+
+  if (v && stable && older(v, stable)) {
+    add("update", `Client ${v} is older than the newest stable ${stable}`,
+      "Start the client, wait a moment, close it and start it again: it updates itself. Settings and My list stay.");
+  }
+  if (BENCH.test(ml) || (BENCH.test(q) && /my list|start|test/.test(q))) {
+    if (v && older(v, "1.2.31")) {
+      add("bench_old", `A test card sits on the bench of the lineup the test uses, and ${v} cannot use bench cards (needs 1.2.31 or newer)`,
+        "Update the client (see above). Until then: in the game put that card on the field in that lineup, or take it out of that lineup, then restart the client. Do not remove the whole group with the X.");
+    } else {
+      add("bench", "A test card sits on the bench of the lineup the test uses",
+        "This version puts bench cards on the field itself for the test. If it still stops: put the card on the field in the game yourself, restart the client, press Start again.");
+    }
+  }
+  if (m.enabled !== false && (ml || /my list/.test(q))) {
+    if (s.game_lang && !/^en/i.test(String(s.game_lang))) add("game_lang", `Game language is "${s.game_lang}", My list needs English`, "In the game: Settings → Language → English. Then press Start again.");
+    const res = /^(\d{3,4})\s*[x×*]\s*(\d{3,4})$/i.exec(String(s.resolution || "").trim());
+    if (res) {
+      const ratio = (+res[1]) / (+res[2]);
+      if (Math.abs(ratio - 16 / 9) > 0.02 && Math.abs(ratio - 9 / 16) > 0.02) add("resolution", `LDPlayer resolution ${res[1]}x${res[2]} is not 16:9`, "LDPlayer Settings → Advanced → Resolution 1600x900 (or 1920x1080), restart the instance.");
+    }
+    if (/friend/.test(ml) && /not found|no friend|kein freund|nicht gefunden/.test(ml)) add("friend", "My list did not find a friend for the friend match", "Since 1.2.33 My list plays only friend matches: add a friend in the game, open the friend list once so the client can scan it, then Start again.");
+  }
+  if (s.instance_running && s.adb_ok === false) add("adb", "ADB is not connected to LDPlayer", "LDPlayer Settings → Others → ADB debugging → Open local connection. Restart the instance and the client.");
+  if (s.ld_found === false) add("no_ldplayer", "LDPlayer was not found", "Install LDPlayer 9 or 14 (ldplayer.net), start it once, then restart the client.");
+  if (s.capture_on === false || s.garena_hud_on === false) add("capture_off", "Capture / \"HUD on Garena + capture\" is off", "Mods → turn on \"HUD on Garena + capture\". Then start the game with PLAY. Overlays, Help improve the sim and the account upload need it.");
+  if (s.game_running && s.relay_running === false && /garena/.test(lower(s.target))) add("started_outside", "The game runs, but not through the client", "Close the game in LDPlayer and start it with PLAY in the client, so the client can read along.");
+  if (s.hub_connected === false && /point|reward|role|rank|punkt|rolle|belohn|discord|upload|hub/.test(q)) add("no_hub", "No Hub account connected", "Profile → Connect Hub account (log in with Discord). Points, roles and the account upload need it.");
+  if (s.hub_connected && s.join_rewards === false && /point|reward|role|punkt|rolle|belohn/.test(q)) add("rewards_off", "\"Join the rewards\" is off", "Settings → turn on \"Join the rewards\" so your test matches earn points.");
+  if (v && older(v, "1.2.4") && /login|log in|anmeld|connect|verbind/.test(all)) add("old_redirect", `${v} can block the Garena login`, "Open the client, PLAY, wait, close the client normally (this removes the redirect). Then update the client.");
+  return out;
+}
+
+// kurze Zusammenfassung für Liste/Bot (ohne Logs)
+export function summarize(r) {
+  const s = r.status || {}, m = r.mylist || {}, c = r.client || {};
+  return {
+    version: c.version || "", channel: c.channel || "", public: c.public, os: c.os || "", lang: r.lang || "", page: r.page || "",
+    status: s, mylist: { enabled: m.enabled, status: m.status || "", stopped: m.stopped || "", ready_ok: m.ready_ok, ready_reason: m.ready_reason || "",
+      left_out: Array.isArray(m.left_out) ? m.left_out.slice(0, 10) : [] },
+    lineups: Array.isArray(r.lineups) ? r.lineups.slice(0, 8) : [],
+  };
+}
