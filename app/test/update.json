@@ -1,9 +1,9 @@
 {
-  "versionCode": 18,
-  "versionName": "2.6.1",
-  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.6.1.apk",
-  "sha256": "d7f2847a49a06823b9fa3f1763dd9d0ecae79dda5964ba3b9ae4d45fc84ea867",
+  "versionCode": 19,
+  "versionName": "2.6.2",
+  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.6.2.apk",
+  "sha256": "b724189adac602ce37a7be0f384e17024a7aee2e150c70c540e28ec66e1f6888",
   "size": 1432249,
-  "de": "Weniger Berechtigungen, damit Google Play Protect die App nicht mehr sperrt: Clips sind raus, und Updates lädt jetzt der Browser (Datei danach öffnen und installieren, deine Daten bleiben). Sonst wie 2.6.0: Sim verbessern helfen, Team Coach für Club Contest und Peak Challenge, Erinnerungen und Match-Verlauf wie im HFH Client am PC.",
-  "en": "Fewer permissions so that Google Play Protect no longer blocks the app: clips are gone, and updates are now downloaded by the browser (then open the file and install it, your data stays). Otherwise like 2.6.0: Help improve the sim, Team Coach for Club Contest and Peak Challenge, Reminders and match history as in the HFH Client on the PC."
+  "de": "Fix: Gewinnchance-Liste und Specialty-Symbole verschwinden jetzt kurz nach dem Verlassen der Peak-Lobby, statt 5 Minuten auf dem Startbildschirm zu bleiben. Seit 2.6.1: weniger Berechtigungen (keine Play-Protect-Sperre mehr), Updates lädt der Browser, Clips sind raus.",
+  "en": "Fix: the win chance list and the specialty icons now go away shortly after you leave the Peak Challenge lobby instead of staying on the home screen for 5 minutes. Since 2.6.1: fewer permissions (no more Play Protect block), updates are downloaded by the browser, clips are gone."
 }
