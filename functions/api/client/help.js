@@ -180,6 +180,9 @@ export async function onRequest({ request: req, env }) {
       return json({ items: (rs.results || []).map(x => listRow(x, false)), today: await allToday(db, now) });
     }
     if (req.method !== "POST") return err("method", 405);
+    // Der Client schickt keinen Origin-Header; fremde Webseiten dürfen das KI-Kontingent nicht über Browser verbrauchen
+    const origin = req.headers.get("origin");
+    if (origin && origin !== url.origin) return err("origin", 403);
     if (env.HELP_OFF === "1") return err("off", 503);
     if (!env.ANTHROPIC_API_KEY) return err("not_configured", 503);
     const raw = await req.text();

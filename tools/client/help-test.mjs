@@ -97,6 +97,8 @@ ok(r.s === 200 && big.length <= 64000 && /ERROR here/.test(big), "großer Berich
 r = await call("u", { ...berro, question: "Warum macht Start nichts?", history: [{ q: "hi", a: "hallo" }] });
 ok(r.s === 200 && /earlier_in_this_help_chat/.test(JSON.stringify(seen.at(-1))) && /Warum macht Start nichts/.test(JSON.stringify(seen.at(-1))), "Rückfrage mit Verlauf");
 
+{ const rq = new Request("https://x/api/client/help", { method: "POST", headers: { origin: "https://evil.example", "content-type": "text/plain" }, body: JSON.stringify(berro) });
+  ok((await help({ env, request: rq })).status === 403, "fremde Webseite (Origin) abgelehnt"); }
 // ohne Hub-Konto: 3 am Tag
 for (let i = 0; i < 3; i++) await call(null, { client: { version: "1.2.34" }, question: "test " + i }, "", "9.9.9.9");
 r = await call(null, { client: { version: "1.2.34" }, question: "noch eine" }, "", "9.9.9.9");
