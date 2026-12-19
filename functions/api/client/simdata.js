@@ -26,7 +26,7 @@ const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d7
 const MAX_UP = 3_000_000, MAX_RAW = 40_000_000, PART = 1_500_000, MAX_TOTAL = 2_000_000_000, PER_DAY = 40, LIST_MAX = 500;
 const CODES = ["gl", "na", "jp", "tw", "sea", "kr", "cn"], KNOWN = { "garena:3019": "gl" }, LS = /^[a-z0-9]{1,16}:\d{1,9}$/; // wie seen.js
 const SIM_KINDS = ["cc", "peak", "tc"]; // Club Contest (pvp_type 9), Peak Challenge/Arena (2), Triple Clash (15)
-// 19.12.2026 (Emre: Tests aus "My list" sollen Punkte geben): Practice Match (FIGHT_SOURCE 3) und Friend Challenge (pvp_type 21)
+// 19.12.2026 (Emder: Tests aus "My list" sollen Punkte geben): Practice Match (FIGHT_SOURCE 3) und Friend Challenge (pvp_type 21)
 // kommen nur für die Testliste ("Help improve the sim", Punkte) an. Sie fließen NICHT in den Sim-Abgleich: die Liste ohne
 // ?kind= und die öffentliche Gesamtzahl lassen sie weg.
 const TEST_KINDS = ["pm", "fr"];
