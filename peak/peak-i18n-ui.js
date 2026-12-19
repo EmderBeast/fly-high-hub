@@ -51,7 +51,11 @@ HFH.peakAdd(
   [/^(.+) von der Bank genommen$/, (m, a) => `${a} taken off the bench`],
   [/^(.+) ersetzt (.+)$/, (m, a, b) => `${a} replaces ${b}`],
   [/^(.+) → Position (\d)$/, (m, a, b) => `${a} → position ${b}`],
-  [/^(.+) → Bank$/, (m, a) => `${a} → bench`]
+  [/^(.+) → Bank$/, (m, a) => `${a} → bench`],
+  [/^Getauscht: (.+) ⇄ (.+)$/, (m, a, b) => `Swapped: ${a} ⇄ ${b}`],
+  [/^(.+) → Libero$/, (m, a) => `${a} → libero`],
+  [/^Auf den Libero-Platz passt nur ein Libero\.$/, () => 'Only a libero fits the libero spot.'],
+  [/^Ein Libero kann nur auf dem Libero-Platz spielen\.$/, () => 'A libero can only play on the libero spot.']
 ],
 {
   'Advanced mode': ['Mode avancé', 'Modo avanzado', 'Modo avançado'], 'Advanced mode on': ['Mode avancé activé', 'Modo avanzado activado', 'Modo avançado ativado'],
