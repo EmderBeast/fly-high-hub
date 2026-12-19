@@ -1,6 +1,6 @@
 {
 "term": 6,
-"captured": "2026-12-19T06:12:10Z",
+"captured": "2026-12-19T12:13:02Z",
 "records": [
 {
 "day": 0,
@@ -918,7 +918,7 @@
 "school": 6,
 "stage": 141605,
 "buff": 210,
-"support": 100,
+"support": 3719,
 "score": 0,
 "players": [
 {
@@ -962,7 +962,7 @@
 "school": 2,
 "stage": 141202,
 "buff": 102,
-"support": 5,
+"support": 254,
 "score": 0,
 "players": [
 {
