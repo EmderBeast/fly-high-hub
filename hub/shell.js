@@ -54,11 +54,10 @@
     ["wiki/gacha-calculator", "pulls", "", "Gacha-Rechner", "Gacha calculator", "Chancen und Ziehungen bis zur Wunschkarte.", "Odds and pulls until the card you want."],
     // Charaktere
     ["wiki/players", "cards", "", "Spieler", "Players", "Alle Karten mit Skills, Werten, Potentialen und Videos.", "All cards with skills, stats, potentials and videos.", 1],
-    // 19.12.2026 (Emder: „Perfect potentials und Potential guide je nach CC und Peak geteilt“): je ein Menü-Eintrag für CC und für Peak
-    ["pot/perfect", "cards", "", "Perfekte Potentials (CC)", "Perfect potentials (CC)", "Für jede Karte genau, wie die Potentials im Club Contest sein sollen: Sets, Hauptwerte, Nebenwerte mit Zahlen und Zielwerte.", "For every card exactly what the potentials should be in Club Contest: sets, main stats, substats with numbers and target values.", 1],
-    ["pot/perfect-peak", "cards", "", "Perfekte Potentials (Peak)", "Perfect potentials (Peak)", "Für jede Karte genau, wie die Potentials in der Peak Challenge sein sollen, eigene Rechnung mit der Peak-Engine.", "For every card exactly what the potentials should be in Peak Challenge, calculated with the Peak engine.", 1],
-    ["cc/potential-guide", "cards", "", "Potential-Guide (CC)", "Potential guide (CC)", "Empfohlene Potentiale je Spieler für den Club Contest.", "Recommended potentials per player for Club Contest."],
-    ["peak/potentials", "cards", "", "Potential-Guide (Peak)", "Potential guide (Peak)", "Empfohlene Potentiale je Spieler für die Peak Challenge.", "Recommended potentials per player for Peak Challenge."],
+    // 19.12.2026 (Emder: „das perfect und guide zusammen gelegt, aber nach Peak und CC getrennt“): Perfekte Potentials und Potential-Guide
+    // sind eine Seite (pot/), je ein Menü-Eintrag für CC und für Peak; #cc/potential-guide und #peak/potentials leiten hierher (MOVED)
+    ["pot/perfect", "cards", "", "Potentials (CC)", "Potentials (CC)", "Für jede Karte die besten Potentials im Club Contest: Sets, Hauptwerte, Nebenwerte (auch je Resonanz), perfekte Zielwerte und alle getesteten Möglichkeiten.", "For every card the best potentials in Club Contest: sets, main stats, substats (also per resonance), perfect target values and every tested option.", 1],
+    ["pot/perfect-peak", "cards", "", "Potentials (Peak)", "Potentials (Peak)", "Für jede Karte die besten Potentials in der Peak Challenge, eigene Rechnung mit der Peak-Engine: Sets, Hauptwerte, Nebenwerte, Wirkung und alle getesteten Möglichkeiten.", "For every card the best potentials in Peak Challenge, calculated with the Peak engine: sets, main stats, substats, effect and every tested option.", 1],
     ["wiki/memories", "cards", "", "Memories", "Memories", "Alle Memories und ihre Effekte.", "All memories and their effects."],
     ["wiki/coaches", "cards", "", "Coaches", "Coaches", "Alle Coaches und was sie bewirken.", "All coaches and what they do."],
     ["wiki/bonds", "cards", "", "Bonds", "Bonds", "Bonds und Sammlungen: wer mit wem zusammen stärker wird.", "Bonds and collections: who gets stronger together."],
@@ -101,7 +100,9 @@
   // (Bot, Discord, alte Links). Zweite Adresse -> erste. Der Banner-Eintrag zeigt den Release-Plan gleich mit (Schalter „Predictions“).
   // 18.12.2026 (Emder: „Potential Guide ist nicht in CC und Peak unterteilt“): Potential-Guide und Perfekte Potentials haben je eine
   // CC- und eine Peak-Fassung, ein Menü-Eintrag mit Schalter oben (peak/potentials stand vorher allein unter „For pros“)
-  const TWIN = { "peak/lineup": "cc/lineup", "peak/inventory": "cc/inventory", "wiki/peak-videos": "wiki/cc-videos", "peak/ai-coach": "cc/ai-coach", "peak/tierlist": "cc/tierlist", "peak/rules": "cc/rules", "peak/meta": "cc/meta", "peak/potentials": "cc/potential-guide", "pot/perfect-peak": "pot/perfect" };
+  const TWIN = { "peak/lineup": "cc/lineup", "peak/inventory": "cc/inventory", "wiki/peak-videos": "wiki/cc-videos", "peak/ai-coach": "cc/ai-coach", "peak/tierlist": "cc/tierlist", "peak/rules": "cc/rules", "peak/meta": "cc/meta", "pot/perfect-peak": "pot/perfect" };
+  // 19.12.2026: alte Potential-Guide-Seiten -> die zusammengelegte Seite (Links aus Bot, Discord, Videos gehen weiter, auch mit /<Karten-id>)
+  const MOVED = { "cc/potential-guide": "pot/perfect", "peak/potentials": "pot/perfect-peak" };
   const TWIN2 = {}; Object.keys(TWIN).forEach(k => { TWIN2[TWIN[k]] = k; });
   // Im Menü zusammengelegt (nur ein Eintrag) sind seit dem 17.12.2026 abends nur noch Release-Plan und die Peak-Regeln; die Team-Seiten
   // stehen einzeln in ihrem Bereich CC bzw. Peak.
@@ -122,8 +123,9 @@
   const TB = "wiki/team-builder";   // fester Platz in der Leiste oben und unten am Handy
   const ALIAS = { home: "wiki/home", start: "wiki/home", "cc-simulator": "cc/lineup", "cc-sim": "cc/lineup", simulator: "cc/lineup", "peak-meta": "peak/meta", peak: "peak/meta", "peak-simulator": "peak/lineup", "team-builder": "wiki/team-builder", "tier-list": "wiki/tier-list", teams: "#cc-home", tools: "#pulls", calculators: "#pulls", rechner: "#pulls", diamonds: "#pulls", diamanten: "#pulls", karten: "#cards", characters: "#cards", charaktere: "#cards", profis: "#pro", mehr: "#more", "club-contest-home": "#cc-home", videos: "wiki/videos", "cc-videos": "wiki/cc-videos", "peak-videos": "wiki/peak-videos" };
   ["players", "memories", "coaches", "schools", "bonds", "banners", "release-plan", "codes", "club-contest", "formula", "sources", "substitutions", "sim-accuracy", "diamond-calculator", "gacha-calculator", "exercising-questions", "exercising-bot", "exercising-cards"].forEach(p => { ALIAS[p] = "wiki/" + p; });
-  ["best-team", "potential-guide", "potential-calculator"].forEach(p => { ALIAS[p] = "cc/" + p; });
-  ALIAS.potentials = "peak/potentials"; ALIAS["perfect-potentials"] = "pot/perfect"; ALIAS.perfect = "pot/perfect"; ALIAS.pot = "pot/perfect"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account"; ALIAS.app = "scan/app"; ALIAS["my-potentials"] = "scan/pots"; ALIAS["android-app"] = "scan/app";
+  ["best-team", "potential-calculator"].forEach(p => { ALIAS[p] = "cc/" + p; });
+  ALIAS["potential-guide"] = "pot/perfect";
+  ALIAS.potentials = "pot/perfect-peak"; ALIAS["perfect-potentials"] = "pot/perfect"; ALIAS.perfect = "pot/perfect"; ALIAS.pot = "pot/perfect"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account"; ALIAS.app = "scan/app"; ALIAS["my-potentials"] = "scan/pots"; ALIAS["android-app"] = "scan/app";
   Object.assign(ALIAS, { inventory: "cc/inventory", "my-account": "cc/inventory", community: "com/feed", com: "com/feed", help: "com/feed", "team-help": "com/feed" });
   // "For you" (15.12.2026)
   Object.assign(ALIAS, { "for-you": "me/for-you", me: "me/for-you", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
@@ -411,6 +413,7 @@
     // sessionStorage statt localStorage (17.12.2026): sonst schnappte ein anderer offener Hub-Tab auf einer Videoseite den Merker weg und hier lief das Rundgang-Video)
     const VP = { videos: 1, "cc-videos": 1, "peak-videos": 1 }, vid = (v, t) => { if (v && /^[a-z0-9.-]+$/i.test(v)) try { sessionStorage.setItem("hfh:vidOpen", v + "|" + Date.now() + (/^\d+$/.test(t || "") ? "|" + t : "")); } catch (e) {} };   // #video/<id>/<Sekunde>: Kapitel-Sprung
     let seg = h.split("/");
+    { const mv = MOVED[seg.slice(0, 2).join("/")]; if (mv) seg = mv.split("/").concat(seg.slice(2)); }
     if ((seg[0] === "video" || seg[0] === "v") && seg[1]) { vid(seg[1], seg[2]); return { id: "wiki", page: "videos" }; }
     if (seg.length === 1 && /-(\d{4}-\d{2}(-\d{2})?|4\.\d+\.\d+)(-v\d+)?$/.test(seg[0])) { vid(seg[0]); return { id: "wiki", page: "videos" }; }   // nackte Video-id
     if ((AREAS[seg[0]] || OLD_AREAS[seg[0]]) && seg[1]) seg = seg.slice(1);   // #teams/peak-videos -> peak-videos
