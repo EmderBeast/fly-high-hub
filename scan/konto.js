@@ -6,6 +6,10 @@
 //   0x3C01 RecallingInfoS2C    alle Memories (conf_id -> Skill-ID wie im Hub, stage = Stufe 1-5, level, player_inst_id)
 //   0x5501 CoachInfoS2C        Coaches (conf_id -> Name + Seltenheit, level, job_buffs = Positional Advantages)
 //   0x2501 PlayerSupportInfoS2C  Cheers (star_id = Cheer * 100 + Stern * 10 + Knoten)
+//   0x1D01 IllustratedInfoS2C   Player Gallery: collect_awarded (Feld 5) = abgeholte Belohnungen 1..400, Belohnung n bei
+//                              Collection Value 50 x n (playergalleryrewardconf) -> gallery = 50 x (Belohnungen 1..k ohne Lücke)
+//   0x0408 Statistik           Feld 2 je Charakter {1: Charakter, 2: bester Stern}: daraus die Stufen der Sammlungs-Bonds
+//                              (Spiel: alle Mitglieder erfasst, Stufe = niedrigster Stern - 1; power.py collection_bonds)
 //   0x0407 NotifyCurrencyInfoS2C  Währungen (108 Diamanten, 109 Star Gems, 100 Gold, 250 Player Recruitment Points)
 //   0x0801 PackItemInfoS2C     Rucksack (318 Supreme Recruit Ticket = SP-Ticket, 240/314 Ultra, 111 Recruit, 9901 Memory Recruit)
 //   0x0F01 LotteryInfoS2C      Banner-Zähler: share_data je Pity-Gruppe (90 = alle SP-Banner, 26 = Ultra), Feld 7 = Züge seit dem
@@ -22,7 +26,7 @@
 // Memory-/Coach-IDs) steht in scan/data/capmap.json (tools/scan/build_capmap.py am PC aus gamedata/cfg).
 (function (root) {
   'use strict';
-  const MSGS = ['0901', '1801', '3C01', '5501', '2501', '0407', '0801', '0F01', '0B01'];
+  const MSGS = ['0901', '1801', '3C01', '5501', '2501', '0407', '0801', '0F01', '0B01', '1D01', '0408'];
   const CUR = {diamonds: 108, starGems: 109, gold: 100}, ITEM = {spTickets: [318], ultraTickets: [240, 314], recruitTickets: [111], memoryTickets: [9901],
     coffeeVouchers: [204000005], bananaVouchers: [204000003], coffeeMilk: [204000006], bananaMilk: [204000004]};
   const PITY_SP = 90, PITY_ULTRA = 26;
@@ -207,10 +211,22 @@
       const list = [];
       for (const d of subs(parse(body(msgs['2501'])), 1)) {
         const sid = num(d, 1), name = map.cheer[Math.floor(sid / 100)];
-        if (name) list.push({id: name, stars: Math.max(1, Math.floor((sid % 100) / 10)), own: true});
+        if (name) list.push({id: name, stars: Math.max(1, Math.floor((sid % 100) / 10)), sid, own: true});   // sid: genauer Knoten für die Werte (HFH.cheerSetSid)
       }
       out.cheers = {list};
       info.cheers = list.length;
+    }
+    // Player Gallery and the collection bonds' records (19.12.2026: the Team Rating counts both on every card; without them the
+    // hub took Collection Value 10000 and the levels from the cards' stars, Emder's starters were +290 each above the game)
+    if (msgs['1D01']) {
+      const got = new Set(ints(parse(body(msgs['1D01'])), 5).map(Number));
+      let k = 0; while (got.has(k + 1)) k++;
+      out.gallery = 50 * k; info.gallery = out.gallery;
+    }
+    if (msgs['0408']) {
+      const rec = {};
+      for (const r of subs(parse(body(msgs['0408'])), 2)) { const id = num(r, 1), st = num(r, 2); if (id > 0 && st > 0) rec[id] = Math.max(rec[id] || 0, st); }
+      out.records = rec; info.records = Object.keys(rec).length;
     }
     // resources (pull planner): only what the capture has; missing packet = field left out
     const res = {};

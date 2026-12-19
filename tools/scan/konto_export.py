@@ -22,7 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 CAP = ROOT / "captures" / "garena_relay"
 OUT = ROOT / "export"
 WANT = {0x0901: "0901", 0x1801: "1801", 0x3C01: "3C01", 0x5501: "5501", 0x2501: "2501", 0x0B01: "0B01",
-        0x0407: "0407", 0x0801: "0801", 0x0F01: "0F01"}  # + Ressourcen für den Pull-Planer (Diamanten, SP-Tickets, Pity)
+        0x0407: "0407", 0x0801: "0801", 0x0F01: "0F01",  # + Ressourcen für den Pull-Planer (Diamanten, SP-Tickets, Pity)
+        0x1D01: "1D01", 0x0408: "0408"}  # + Player Gallery und Sammlungs-Bond-Sterne fürs Team-Rating (19.12.2026)
 
 
 def last_login(path: Path):
