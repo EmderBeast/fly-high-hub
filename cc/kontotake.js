@@ -20,7 +20,7 @@
   function load() {
     if (lib) return lib;
     lib = Promise.all([
-      window.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL('../scan/konto.js?v=6', here).href; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js fehlt')); document.head.appendChild(s); }),
+      window.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL('../scan/konto.js?v=7', here).href; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js fehlt')); document.head.appendChild(s); }),
       fetch(new URL('../scan/data/capmap.json?v=2', here).href).then(r => { if (!r.ok) throw new Error('capmap.json fehlt'); return r.json(); })
     ]).then(([, map]) => map);
     lib.catch(() => { lib = null; });

@@ -26,6 +26,7 @@
   const REG = {gl: 'Global', jp: 'Japan', pgl: 'Private Server', pjp: 'Private Server JP'};
   const when = t => { try { return new Date(+t).toLocaleString(de() ? 'de-DE' : 'en-GB', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}); } catch (e) { return ''; } };
   let caps = null, login = null, busy = false, last = 0, note = '';
+  const IMPORT_V = 2;
 
   // ---------- Mitschnitte je Spielkonto ----------
   const gkey = c => c.region + ':' + c.game_uid;
@@ -78,11 +79,12 @@
     const a = A.accCur(), g = groupOf(a); if (!g || !g.caps.length) return false;
     if (A.S.prof !== 'mine') return false;   // nie von selbst das Profil wechseln
     const want = capId ? g.caps.find(c => c.id === capId) : (a.game.pin && g.caps.find(c => c.id === a.game.pin)) || g.caps[0];
-    if (!want || want.id === a.game.capId) return false;
+    // IMPORT_V: a capture already taken is taken once more when the import changed (19.12.2026: exact cheer values, gallery, records)
+    if (!want || (want.id === a.game.capId && (+a.game.capV || 0) >= IMPORT_V)) return false;
     const cap = await fetchCap(want.id);
     if (A.accCur() !== a || A.S.prof !== 'mine') return false;   // inzwischen gewechselt
     await HFHKontoTake.take(cap, 'konto');
-    a.game.capId = want.id; a.game.capT = want.t; A.saveAccounts();
+    a.game.capId = want.id; a.game.capT = want.t; a.game.capV = IMPORT_V; A.saveAccounts();
     set('hfh:konto:cap:peak', cap);
     set('hfh:konto:active', {id: want.id, region: want.region, game_uid: want.game_uid, instance: want.instance, name: want.name, t: want.t});
     redraw();
