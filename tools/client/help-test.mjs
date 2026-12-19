@@ -1,0 +1,138 @@
+// Test für functions/api/client/help.js + functions/api/bot/help.js ohne wrangler (node:sqlite statt D1, Anthropic als
+// Test-Server auf localhost). Aufruf: node tools/client/help-test.mjs
+// Echte KI (kostet ein paar Cent, braucht ANTHROPIC_API_KEY): node tools/client/help-test.mjs --live
+import { DatabaseSync } from "node:sqlite";
+import http from "node:http";
+import { onRequest as help } from "../../functions/api/client/help.js";
+import { onRequest as botHelp } from "../../functions/api/bot/help.js";
+import { scrubText, checkReport, verCmp } from "../../chat-api/clienthelp.js";
+
+const LIVE = process.argv.includes("--live");
+const raw = new DatabaseSync(":memory:");
+const stmt = (sql, args = []) => ({
+  bind: (...a) => stmt(sql, a),
+  first: async () => raw.prepare(sql).get(...args) ?? null,
+  all: async () => ({ results: raw.prepare(sql).all(...args) }),
+  run: async () => { const r = raw.prepare(sql).run(...args); return { meta: { changes: r.changes, last_row_id: Number(r.lastInsertRowid) } }; }
+});
+const db = { prepare: (sql) => stmt(sql), batch: async (list) => { const out = []; for (const s of list) out.push(await s.run()); return out; } };
+raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER);
+  CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, expires INTEGER);
+  CREATE TABLE bot_links (uid TEXT PRIMARY KEY, linked INTEGER NOT NULL DEFAULT 0, compare INTEGER NOT NULL DEFAULT 0, t INTEGER)`);
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
+const DID = "123456789012345678", TOK = { boss: "b".repeat(30), u: "u".repeat(30) };
+for (const [k, id] of [["boss", "dBOSS"], ["u", "d" + DID]]) {
+  raw.prepare(`INSERT INTO users VALUES (?, 'x', '')`).run(id);
+  raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, 0)`).run(await sha(TOK[k]), id);
+}
+raw.prepare(`INSERT INTO sessions VALUES (?, 'dBOSS', ?)`).run(await sha("s".repeat(40)), Date.now() + 1e6);
+
+// Anthropic-Ersatz: merkt sich die Anfragen, antwortet mit festem Text (oder Fehler)
+const seen = []; let mode = "ok";
+const srv = http.createServer((q, r) => {
+  let body = ""; q.on("data", c => body += c); q.on("end", () => {
+    seen.push(JSON.parse(body));
+    if (mode === "fail") { r.writeHead(500); r.end("boom"); return; }
+    r.writeHead(200, { "content-type": "application/json" });
+    r.end(JSON.stringify({ stop_reason: "end_turn", content: [{ type: "text", text: "Deine Version 1.2.28 kann keine Bankkarten holen. Mail test@x.de" }] }));
+  });
+});
+await new Promise(res => srv.listen(0, "127.0.0.1", res));
+const env = { ACCOUNTS_DB: db, CLIENT_ADMINS: "dBOSS", HELP_STABLE: "1.2.34", HFH_BOT_KEY: "k".repeat(32),
+  ANTHROPIC_API_KEY: LIVE ? process.env.ANTHROPIC_API_KEY : "test", ...(LIVE ? {} : { ANTHROPIC_API_BASE: "http://127.0.0.1:" + srv.address().port }) };
+
+let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
+const call = async (who, body, q = "", ip = "1.2.3.4") => {
+  const headers = { "cf-connecting-ip": ip };
+  if (who === "cookie") headers.cookie = "hfh_s=" + "s".repeat(40); else if (who) headers.authorization = "Bearer " + TOK[who];
+  const r = await help({ env, request: new Request("https://x/api/client/help" + q, { method: body ? "POST" : "GET", headers, body: body ? JSON.stringify(body) : undefined }) });
+  return { s: r.status, j: await r.json() };
+};
+const bot = async (method, q, body, key = env.HFH_BOT_KEY) => {
+  const r = await botHelp({ env, request: new Request("https://x/api/bot/help" + q, { method, headers: { authorization: "Bearer " + key }, body: body ? JSON.stringify(body) : undefined }) });
+  return { s: r.status, j: await r.json() };
+};
+
+// Berros Fall (Fake-Daten, Namen erfunden)
+const berro = {
+  v: 1, question: "", lang: "de", page: "tests",
+  client: { version: "1.2.28", channel: "stable", public: true, os: "Windows 10.0.22631" },
+  status: { launcher_state: "running", target: "garena", ld_found: true, instance_running: true, game_running: true, adb_ok: true, garena_hud_on: true, capture_on: true, relay_running: true, hub_connected: true, join_rewards: true, game_lang: "en", resolution: "1600x900" },
+  mylist: { enabled: true, status: "Start: nothing to play", stopped: "no test could start", ready_ok: false, ready_reason: "Tanaka (2) is on the bench in lineup 2",
+    left_out: ["Lineup 2 left out: Tanaka on the bench"], log: ["22:30:01 Start pressed", "22:30:02 Instance: Fakeacc1 ready", "22:30:02 Lineup 2 left out: Tanaka on the bench", "22:30:03 friend: Fakefriend99 not needed"] },
+  lineups: [{ n: 2, mode: "cc", field: [5703, 1101, 2201, 3301, 4401, 1501], libero: 3105, bench: [1205] }],
+  diag: "HFH Client 1.2.28\nInstance Fakeacc1\nLDPlayer D:\\LDPlayer\\LDPlayer9\nLog C:\\Users\\Fakeperson\\AppData\\HFH\\client.log\nPublic IP 85.12.34.56 local 192.168.0.12\nplayer_id=987654321\nAuthorization: Bearer abcdefghijklmnopqrstuvwxyz123456\nmail fake@example.com",
+  logs: { client: "ERROR queue: Tanaka bench\n".repeat(50), launcher: "relay ok" },
+  token: "should-never-be-stored", game_uid: "987654321",
+};
+
+// --- Regeln ---
+const f0 = checkReport({ ...berro, question: "" }, { stable: "1.2.34" });
+ok(f0.some(f => f.id === "update") && f0.some(f => f.id === "bench_old"), "Regeln: Berro = Update + Bank (alt): " + f0.map(f => f.id).join(","));
+ok(!checkReport({ ...berro, client: { version: "1.2.33" } }, { stable: "1.2.34" }).some(f => f.id === "bench_old"), "ab 1.2.31 kein bench_old");
+ok(checkReport({ client: { version: "1.2.34" }, status: { capture_on: false, instance_running: true, adb_ok: false } }).map(f => f.id).join() === "adb,capture_off", "ADB + Capture aus");
+ok(checkReport({ client: { version: "1.2.34" }, status: { game_lang: "de", resolution: "1280x1024" }, mylist: { enabled: true, status: "x" } }).map(f => f.id).join() === "game_lang,resolution", "Sprache + Auflösung");
+ok(verCmp("1.2.9", "1.2.31") === -1 && verCmp("1.2.34", "1.2.34") === 0 && verCmp("2.0.0", "1.9.9") === 1, "Versionsvergleich");
+
+// --- Scrub ---
+const sc = scrubText(berro.diag + "\n" + berro.mylist.log.join("\n"));
+ok(!/Fakeacc1|Fakeperson|Fakefriend99|85\.12|987654321|fake@example|abcdefghijklmnop/.test(sc), "Scrub entfernt Instanz, Benutzerpfad, Freund, IP, ID, Token, Mail");
+ok(/192\.168\.0\.12/.test(sc) && /LDPlayer9/.test(sc) && /1\.2\.28/.test(sc), "Scrub lässt lokale IP, LDPlayer-Pfad, Version");
+
+// --- Client-Knopf ---
+let r = await call("u", berro);
+ok(r.s === 200 && /1\.2\.28/.test(r.j.answer) && r.j.left === 9, "Antwort mit Token, 9 übrig");
+ok(!/test@x\.de/.test(r.j.answer), "Antwort wird auch gescrubbt");
+ok(r.j.findings.some(f => f.id === "bench_old"), "Findings in der Antwort");
+const sent = JSON.stringify(seen.at(-1));
+ok(!/Fakeacc1|Fakeperson|Fakefriend99|85\.12\.34|987654321|should-never|fake@example/.test(sent), "an die KI geht nichts Privates");
+ok(/bench_old/.test(sent) && /<stable_version>1\.2\.34/.test(sent) && seen.at(-1).system[0].cache_control, "KI bekommt Findings, stable, gecachten System-Prompt");
+ok(/lang \\"de\\"|lang \\"de"|"de"/.test(sent), "leere Frage -> Sprache aus lang");
+const stored = raw.prepare(`SELECT report FROM client_help WHERE id = ?`).get(r.j.id).report;
+ok(!/should-never|game_uid|Fakeacc1|987654321/.test(stored), "gespeicherter Bericht ohne Token/ID/Namen");
+ok((await call("u", { ...berro, logs: { client: "x".repeat(120000) } })).s === 413, "zu großer Bericht abgelehnt (413)");
+r = await call("u", { ...berro, logs: { client: "log line 1 ok\n".repeat(5000), launcher: "end of log ERROR here" } });
+const big = raw.prepare(`SELECT report FROM client_help WHERE id = ?`).get(r.j.id).report;
+ok(r.s === 200 && big.length <= 64000 && /ERROR here/.test(big), "großer Bericht gekürzt, Log-Ende bleibt (" + big.length + " Zeichen)");
+r = await call("u", { ...berro, question: "Warum macht Start nichts?", history: [{ q: "hi", a: "hallo" }] });
+ok(r.s === 200 && /earlier_in_this_help_chat/.test(JSON.stringify(seen.at(-1))) && /Warum macht Start nichts/.test(JSON.stringify(seen.at(-1))), "Rückfrage mit Verlauf");
+
+{ const rq = new Request("https://x/api/client/help", { method: "POST", headers: { origin: "https://evil.example", "content-type": "text/plain" }, body: JSON.stringify(berro) });
+  ok((await help({ env, request: rq })).status === 403, "fremde Webseite (Origin) abgelehnt"); }
+// ohne Hub-Konto: 3 am Tag
+for (let i = 0; i < 3; i++) await call(null, { client: { version: "1.2.34" }, question: "test " + i }, "", "9.9.9.9");
+r = await call(null, { client: { version: "1.2.34" }, question: "noch eine" }, "", "9.9.9.9");
+ok(r.s === 429 && r.j.error === "limit" && Array.isArray(r.j.findings) && r.j.hub === false, "ohne Konto 3/Tag, danach 429 mit Findings");
+mode = "fail";
+const before = (await call("boss", null, "?all=1")).j.today;
+r = await call("u", berro);
+ok(r.s === 502 && r.j.findings.length > 0, "KI-Fehler -> 502 mit Findings");
+ok((await call("boss", null, "?all=1")).j.today === before, "KI-Fehler zählt nicht");
+mode = "ok";
+
+// Listen
+ok((await call("u", null, "?all=1")).s === 403, "Liste aller nur für Emder");
+const all = (await call("cookie", null, "?all=1")).j;
+ok(all.items.length >= 5 && all.items[0].summary && !("report" in all.items[0]) && !("uid" in all.items[0]), "Emder sieht Liste (Sitzung), ohne Konto-ID");
+const one = (await call("boss", null, "?id=" + all.items.at(-1).id)).j;
+ok(one.report && one.report.client, "Emder sieht einen Bericht ganz");
+ok((await call("u", null, "?mine=1")).j.items.length >= 2, "eigene Berichte");
+
+// --- Bot ---
+ok((await bot("GET", "?discord=" + DID, null, "z".repeat(32))).s === 401, "Bot: falscher Schlüssel 401");
+ok((await bot("GET", "?discord=" + DID)).j.error === "not_linked", "Bot: ohne /link nichts");
+raw.prepare(`INSERT INTO bot_links VALUES (?, 1, 0, 0)`).run("d" + DID);
+r = await bot("GET", "?discord=" + DID);
+ok(r.s === 200 && r.j.has && r.j.version === "1.2.28" && r.j.summary.mylist.ready_reason && r.j.findings.length, "Bot liest letzten Bericht + Findings");
+ok(!/Fakeacc1|987654321/.test(JSON.stringify(r.j)), "Bot bekommt nichts Privates");
+r = await bot("POST", "", { discord: DID, question: "why does My list not start?" });
+ok(r.s === 200 && r.j.answer && /asked_via>Discord bot/.test(JSON.stringify(seen.at(-1))) && /why does My list/.test(JSON.stringify(seen.at(-1))), "Bot fragt KI mit Discord-Frage auf letztem Bericht");
+ok((await bot("GET", "?discord=" + DID)).j.version === "1.2.28", "Bot-Antworten verdrängen den Client-Bericht nicht");
+ok((await bot("GET", "?discord=111111111111111111")).j.error === "not_linked", "Bot: fremde Person ohne /link nichts");
+raw.prepare(`INSERT INTO bot_links VALUES (?, 1, 0, 0)`).run("d222222222222222222");
+ok((await bot("GET", "?discord=222222222222222222")).s === 404, "Bot: gelinkt, aber kein Bericht -> 404");
+
+if (LIVE) { console.log("\n--- echte Antwort (leer, de) ---\n" + (await call("u", berro)).j.answer); console.log("\n--- echte Antwort (en Frage) ---\n" + (await call("u", { ...berro, question: "Start in My list does nothing, why?" })).j.answer); }
+srv.close();
+console.log(fails ? `${fails} FEHLER` : "alles ok");
+process.exit(fails ? 1 : 0);

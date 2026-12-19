@@ -93,3 +93,17 @@ Der Client (`hfh_client_seen.py`, `hfh_client_server.py`) schickt an `POST /api/
 - `GET` zeigt dem Client `{on, planned, next, sent:[k…], dm_fail}`; verschickte Schlüssel zeigt der Client nicht noch einmal.
   `DELETE` (Schalter aus) löscht Plan und Einstellungen sofort. Tabellen `client_remind`, `client_remind_user`.
 - Test: `node tools/client/remind-test.mjs`.
+
+## KI-Hilfe „What's wrong?“ (19.12.2026)
+
+Knopf „What's wrong?“ im HFH Client: Der Client schickt einen Zustandsbericht ohne Namen/IDs (Version, Kanal, LDPlayer/ADB/Spiel/Relay/Mitschnitt, My-list-Status mit Gründen, Aufstellungen als Karten-IDs, Log-Enden) an `POST /api/client/help` (Token optional). Der Dienst scrubbt noch einmal (Instanz-/Konto-/Freundesnamen, Pfade mit Benutzernamen, öffentliche IPs, lange Zahlen, Schlüssel, Mails), prüft bekannte Fehler mit festen Regeln und lässt dieselbe KI wie den Web-Chat antworten (Sprache der Frage, sonst `lang`). Die KI liest und erklärt nur.
+
+| Datei | Aufgabe |
+|---|---|
+| `chat-api/clienthelp.js` | Prompt, Wissen über den Client (`KNOW`), feste Regeln (`checkReport`), Scrub. **Neue bekannte Fehler hier nachtragen.** |
+| `functions/api/client/help.js` | `/api/client/help`: Bericht annehmen, Limits, KI, Speichern (`client_help`, je Konto letzte 10, alles 30 Tage). `?mine=1` eigene, `?all=1` / `?id=N` nur Emder. |
+| `functions/api/bot/help.js` | `/api/bot/help` für den Discord-Bot, nur nach `/link`: `GET ?discord=ID` letzter Bericht, `POST {discord, question}` KI-Antwort auf den letzten Bericht. |
+| `client/help/` | Übersicht aller Berichte mit Antwort (nur Emder). |
+
+Limits: 10/Tag mit Hub-Konto, 3/Tag ohne, 200/Tag alle (`HELP_PER_USER`, `HELP_PER_ANON`, `HELP_PER_DAY`), `HELP_OFF=1` aus, Modell `HELP_MODEL` (Standard `claude-haiku-5-5`). Neueste stable liest der Dienst von `/client/download/` (`id="ver"`), sonst `HELP_STABLE`. Bei Limit/KI-Fehler kommen die Regel-Funde trotzdem mit (`findings`), damit der Knopf nie leer bleibt.
+Test: `node tools/client/help-test.mjs` (node:sqlite, Anthropic-Ersatz auf localhost, Berros Fall als Beispiel); mit echter KI `--live` (braucht `ANTHROPIC_API_KEY`).
