@@ -1,5 +1,5 @@
 {
- "made": "2026-12-19T03:21:37.649Z",
+ "made": "2026-12-19T06:44:35.554Z",
  "posts": [
   {
    "key": "mg-res-2026-12-09",
@@ -265,6 +265,36 @@
      "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
      "color": 9133302,
      "description": "**Tip: Inarizaki (72 %)**\n📊 Shiratorizawa 28 % · Inarizaki 72 %\n👥 Players: Shiratorizawa 9 % · Inarizaki 91 %\n⏰ Closes <t:1797624000:t> (<t:1797624000:R>)\n💡 Inarizaki has 2 UR cards (Atsumu Miya, Osamu Miya), Shiratorizawa 1.\n\n[Lineups & details](https://fly-high-hub.pages.dev/p/wiki/events?ref=discord)",
+     "footer": {
+      "text": "Fly High Hub · Match Guess Global round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-res-2026-12-18",
+   "date": "2026-12-18",
+   "embeds": [
+    {
+     "title": "🏁 Match Guess Global result Fri 18 Dec: Shiratorizawa 3 : 5 Inarizaki",
+     "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "color": 2278750,
+     "description": "**Inarizaki** won.\nHub prediction was Inarizaki 72 % → ✅ the favourite won.\n\nAll results: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "footer": {
+      "text": "Fly High Hub · Match Guess Global round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-open-2026-12-19",
+   "date": "2026-12-19",
+   "embeds": [
+    {
+     "title": "🏐 Match Guess Global Sat 19 Dec: Aoba Johsai vs Fukurodani",
+     "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "color": 9133302,
+     "description": "**Tip: Fukurodani (58 %)**\n📊 Aoba Johsai 42 % · Fukurodani 58 %\n👥 Players: Aoba Johsai 5 % · Fukurodani 95 %\n⏰ Closes <t:1797710400:t> (<t:1797710400:R>)\n💡 Fukurodani has 1 UR card (Kotaro Bokuto), Aoba Johsai none.\n\n[Lineups & details](https://fly-high-hub.pages.dev/p/wiki/events?ref=discord)",
      "footer": {
       "text": "Fly High Hub · Match Guess Global round 6"
      }
