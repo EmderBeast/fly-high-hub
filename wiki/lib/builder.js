@@ -712,10 +712,12 @@
     });
     root.addEventListener("dragover", (e) => { const sl = e.target.closest("[data-slot]"); if (sl && dragId) { e.preventDefault(); $$("[data-slot].drop", root).forEach((x) => x !== sl && x.classList.remove("drop")); sl.classList.add("drop"); } });
     root.addEventListener("dragleave", (e) => { const sl = e.target.closest("[data-slot]"); if (sl && !sl.contains(e.relatedTarget)) sl.classList.remove("drop"); });
-    root.addEventListener("drop", (e) => { const sl = e.target.closest("[data-slot]"); if (sl && dragId) { e.preventDefault(); dropped = true; place(dragId, sl.dataset.slot); } dragId = null; });
+    // 19.12.2026 (Emder): Ziehen auf einen besetzten Platz tauscht. Vorher lief das Drop-Ereignis nach dem Neuzeichnen weiter bis zum
+    // document-Handler "rausziehen = entfernen" (Ziel hing nicht mehr im Baum) und löschte den getauschten Spieler.
+    root.addEventListener("drop", (e) => { const sl = e.target.closest("[data-slot]"); if (sl && dragId) { e.preventDefault(); e.stopPropagation(); dropped = true; const id = dragId; dragId = null; dragFrom = null; place(id, sl.dataset.slot); } dragId = null; });
     // Spieler aus dem Feld/der Bank herausziehen = aus dem Team entfernen
     const outOver = (e) => { if (dragFrom && !e.target.closest("#tab-teambuilder [data-slot]")) { e.preventDefault(); try { e.dataTransfer.dropEffect = "move"; } catch (er) {} } };
-    const outDrop = (e) => { if (dragFrom && !e.target.closest("#tab-teambuilder [data-slot]")) { e.preventDefault(); dropped = true; const k = dragFrom; dragFrom = null; dragId = null; if (selSlot === k) selSlot = null; setP(team(), k, null); saveTB(); renderTB(); } };
+    const outDrop = (e) => { if (dragFrom && e.target.isConnected && !e.target.closest("#tab-teambuilder [data-slot]")) { e.preventDefault(); dropped = true; const k = dragFrom; dragFrom = null; dragId = null; if (selSlot === k) selSlot = null; setP(team(), k, null); saveTB(); renderTB(); } };
     document.addEventListener("dragover", outOver); document.addEventListener("drop", outDrop);
     root.addEventListener("dragend", (e) => {
       // außerhalb des Fensters losgelassen → ebenfalls entfernen

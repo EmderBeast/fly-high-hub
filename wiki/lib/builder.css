@@ -235,19 +235,19 @@ body.adv .hb .adv-only.grd, body.adv .hbm .adv-only.grd { display: grid !importa
 .hb .cc-bottom { display: none; }
 .hb .cc-name { position: absolute; bottom: 10%; width: 85%; z-index: 2; color: #1a1818; font: 700 clamp(5px, .95cqw, 12px)/1.05 "Arial Narrow", var(--f-display); text-align: center; text-transform: uppercase; }
 .hb .cc-pos { position: absolute; z-index: 2; right: 7%; bottom: 25%; width: 20%; }
-.hb .cc-spec { position: absolute; z-index: 2; left: 8%; bottom: 25%; width: 16%; display: flex; flex-direction: column; }
-.hb .cc-sp { width: 100%; }
+/* Specialty-Symbole größer (Emder 19.12.2026): ab 4 Stück zweite Spalte statt über die Karte hinaus */
+.hb .cc-spec { position: absolute; z-index: 2; left: 6%; bottom: 44%; height: 45%; display: flex; flex-direction: column-reverse; flex-wrap: wrap; align-content: flex-start; gap: 2% 3%; }
+.hb .cc-spec .cc-sp { width: auto; height: 31%; aspect-ratio: 1; }
 /* Memory unten links auf der Karte wie im Spiel (Team Lineup), antippen = Auswahlfenster (19.12.2026) */
 .hb .cc-mem { position: absolute; z-index: 4; left: 6%; bottom: 22%; width: 60%; padding: 0; border: 2px solid #fff; border-radius: 3px; background: #0b1c27; line-height: 0; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.5); overflow: hidden; }
 .hb .cc-mem img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
 .hb .cc-mem:hover { filter: brightness(1.12); }
 .hb .cc-mtier { position: absolute; right: 0; bottom: 0; padding: 1px 4px; background: rgba(8,22,31,.85); color: #ffd166; font: 800 clamp(6px, .8cqw, 10px)/1.2 var(--f-display); border-top-left-radius: 4px; }
-.hb .cc.hasmem .cc-spec, .hb .cc.full:hover .cc-spec, .hb .cc.full.sel .cc-spec { bottom: 47%; }
 .hb .cc-memadd { position: absolute; z-index: 4; left: 6%; bottom: 22%; width: 60%; aspect-ratio: 16 / 9; padding: 0; border: 2px dashed rgba(255,255,255,.85); border-radius: 4px; background: rgba(8,22,31,.45); color: #fff; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: 700 clamp(6px, .8cqw, 10px)/1 var(--f-display); text-transform: uppercase; opacity: 0; transition: opacity .15s; }
 .hb .cc-memadd span { font-size: 1.9em; line-height: .9; }
 .hb .cc:hover .cc-memadd, .hb .cc.sel .cc-memadd, .hb .cc-memadd:focus-visible { opacity: 1; }
-@media (hover: none) { .hb .cc-memadd { opacity: .8; } .hb .cc.full .cc-spec { bottom: 47%; } }
+@media (hover: none) { .hb .cc-memadd { opacity: .8; } }
 .hbm .mp-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
 .hbm .mp-bar .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .hbm .mp-q { flex: 1 1 180px; border: 1px solid #24485a; background: #0d2632; color: var(--ink); border-radius: 99px; padding: 7px 14px; }
