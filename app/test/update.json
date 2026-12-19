@@ -1,9 +1,9 @@
 {
-  "versionCode": 15,
-  "versionName": "2.4.1",
-  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.4.1.apk",
-  "sha256": "510abc53cc0ee0385ebd0b708a3dcd1e8b5b62a550c71927d480160db63e5e8a",
-  "size": 1423919,
-  "de": "Neu im Reiter „Client“: Team Coach für Club Contest und Peak Challenge. Ein Tipp öffnet den Team Coach im Hub mit deinem Konto aus dem Spiel, er schlägt vor, was dein Team besser macht. Dazu die Erinnerungen wie im HFH Client am PC (seit 2.4.0): die App liest beim Spielen mit, was heute offen ist, und schickt dir eine Benachrichtigung, auch wenn das Spiel zu ist.",
-  "en": "New in the “Client” tab: Team Coach for Club Contest and Peak Challenge. One tap opens the Team Coach in the Hub with your account from the game, it suggests what makes your team better. Plus the Reminders as in the HFH Client on the PC (since 2.4.0): while you play, the app reads along what is open today and sends you a notification, also when the game is closed."
+  "versionCode": 17,
+  "versionName": "2.6.0",
+  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.6.0.apk",
+  "sha256": "56559543a2e6e72b2f73ed2e1e90339ad0400c99425224ae859d81713358df03",
+  "size": 1448633,
+  "de": "Neu: Clips und Sim verbessern helfen. Clips: ein runder Knopf am Rand speichert die letzten 30 Sekunden vom Bildschirm als Video (ohne Ton, Android fragt bei jedem Start um Erlaubnis). Sim verbessern helfen: deine Matches gehen anonym an den Hub, damit der Simulator genauer wird, mit Hub-Konto sammelst du Punkte in der Testliste. Seit 2.4: Team Coach für Club Contest und Peak Challenge und Erinnerungen wie im HFH Client am PC.",
+  "en": "New: Clips and Help improve the sim. Clips: a round button at the edge saves the last 30 seconds of the screen as a video (no sound, Android asks for permission at every start). Help improve the sim: your matches go to the Hub anonymously so the simulator gets more accurate, with a Hub account you collect points in the test list. Since 2.4: Team Coach for Club Contest and Peak Challenge and Reminders as in the HFH Client on the PC."
 }
