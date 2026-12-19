@@ -54,8 +54,11 @@
     ["wiki/gacha-calculator", "pulls", "", "Gacha-Rechner", "Gacha calculator", "Chancen und Ziehungen bis zur Wunschkarte.", "Odds and pulls until the card you want."],
     // Charaktere
     ["wiki/players", "cards", "", "Spieler", "Players", "Alle Karten mit Skills, Werten, Potentialen und Videos.", "All cards with skills, stats, potentials and videos.", 1],
-    ["pot/perfect", "cards", "", "Perfekte Potentials", "Perfect potentials", "Für jede Karte genau, wie die Potentials sein sollen: Sets, Hauptwerte, Nebenwerte mit Zahlen und Zielwerte.", "For every card exactly what the potentials should be: sets, main stats, substats with numbers and target values.", 1],
-    ["cc/potential-guide", "cards", "", "Potential-Guide", "Potential guide", "Empfohlene Potentiale je Spieler.", "Recommended potentials per player."],
+    // 19.12.2026 (Emder: „Perfect potentials und Potential guide je nach CC und Peak geteilt“): je ein Menü-Eintrag für CC und für Peak
+    ["pot/perfect", "cards", "", "Perfekte Potentials (CC)", "Perfect potentials (CC)", "Für jede Karte genau, wie die Potentials im Club Contest sein sollen: Sets, Hauptwerte, Nebenwerte mit Zahlen und Zielwerte.", "For every card exactly what the potentials should be in Club Contest: sets, main stats, substats with numbers and target values.", 1],
+    ["pot/perfect-peak", "cards", "", "Perfekte Potentials (Peak)", "Perfect potentials (Peak)", "Für jede Karte genau, wie die Potentials in der Peak Challenge sein sollen, eigene Rechnung mit der Peak-Engine.", "For every card exactly what the potentials should be in Peak Challenge, calculated with the Peak engine.", 1],
+    ["cc/potential-guide", "cards", "", "Potential-Guide (CC)", "Potential guide (CC)", "Empfohlene Potentiale je Spieler für den Club Contest.", "Recommended potentials per player for Club Contest."],
+    ["peak/potentials", "cards", "", "Potential-Guide (Peak)", "Potential guide (Peak)", "Empfohlene Potentiale je Spieler für die Peak Challenge.", "Recommended potentials per player for Peak Challenge."],
     ["wiki/memories", "cards", "", "Memories", "Memories", "Alle Memories und ihre Effekte.", "All memories and their effects."],
     ["wiki/coaches", "cards", "", "Coaches", "Coaches", "Alle Coaches und was sie bewirken.", "All coaches and what they do."],
     ["wiki/bonds", "cards", "", "Bonds", "Bonds", "Bonds und Sammlungen: wer mit wem zusammen stärker wird.", "Bonds and collections: who gets stronger together."],
@@ -83,7 +86,6 @@
     ["cc/best-team", "pro", "acc", "Bestes Team je Spieler", "Best team per player", "Für jeden Spieler das beste CC-Team mit ihm.", "The best CC team for each player."],
     ["cc/save", "pro", "acc", "Speichern & Laden", "Save & load", "Teams und Konto sichern oder auf ein anderes Gerät holen.", "Back up teams and account or move them to another device."],
     ["cc/potential-calculator", "pro", "acc", "Potential-Rechner", "Potential calculator", "Was bringt welches Potential?", "What does each potential give?"],
-    ["peak/potentials", "pro", "acc", "Peak-Potentiale", "Peak potentials", "Potentiale für Peak-Teams.", "Potentials for Peak teams."],
     ["wiki/formula", "pro", "bg", "Formeln", "Formulas", "Wie die Werte im Spiel berechnet werden.", "How the game calculates the stats."],
     ["wiki/sources", "pro", "bg", "Herkunft der Daten", "Data sources", "Woher jede Mechanik stammt: Mitschnitt, Tabelle oder Skilltext.", "Where each mechanic comes from: capture, table or skill text."],
     ["wiki/substitutions", "pro", "bg", "Auswechslung: was bleibt?", "Substitutions: what stays?", "Welche Skill-, Resonanz-, Bond- und Memory-Effekte nach dem Auswechseln weiterwirken.", "Which skill, resonance, bond and memory effects keep working after a sub-out."],
@@ -103,7 +105,7 @@
   const TWIN2 = {}; Object.keys(TWIN).forEach(k => { TWIN2[TWIN[k]] = k; });
   // Im Menü zusammengelegt (nur ein Eintrag) sind seit dem 17.12.2026 abends nur noch Release-Plan und die Peak-Regeln; die Team-Seiten
   // stehen einzeln in ihrem Bereich CC bzw. Peak.
-  const MERGED = { "wiki/release-plan": "wiki/banners", "peak/rules": "cc/rules", "peak/potentials": "cc/potential-guide", "pot/perfect-peak": "pot/perfect" };   // nicht im Menü, gehört zu …
+  const MERGED = { "wiki/release-plan": "wiki/banners", "peak/rules": "cc/rules" };   // 19.12.: Potential-Seiten wieder einzeln (CC und Peak), Schalter oben bleibt (TWIN)   // nicht im Menü, gehört zu …
   // Bereiche mit festen Spalten: Seiten bleiben immer nach diesen Gruppen sortiert (eigene Reihenfolge gilt innerhalb der Gruppe)
   // (17.12.2026 kurz für "Teams" genutzt: links CC, rechts Peak. Seit CC und Peak eigene Reiter sind, hat kein Bereich mehr Spalten.)
   const COLS = {};
@@ -165,7 +167,7 @@
     "cc/best-team": "🏆", "peak/improve": "📈", "wiki/tier-list": "🥇", "cc/tierlist": "🥇", "peak/tierlist": "🥇", "scan/account": "🗂️", "scan/app": "📱", "scan/pots": "💠", "cc/inventory": "🎒", "peak/inventory": "🎒",
     "cc/ai-coach": "🤖", "peak/ai-coach": "🤖", "cc/save": "💾", "wiki/players": "👤", "wiki/memories": "🖼️", "wiki/bonds": "🔗", "wiki/coaches": "📋", "wiki/schools": "🏫",
     "wiki/videos": "🎬", "wiki/events": "🎉", "wiki/banners": "🎴", "wiki/release-plan": "🗓️", "wiki/codes": "🎁", "wiki/club-contest": "🏟️",
-    "wiki/diamond-calculator": "💎", "wiki/gacha-calculator": "🎰", "cc/potential-calculator": "🧪", "cc/potential-guide": "📘", "pot/perfect": "🎯", "peak/potentials": "🧪",
+    "wiki/diamond-calculator": "💎", "wiki/gacha-calculator": "🎰", "cc/potential-calculator": "🧪", "cc/potential-guide": "📘", "pot/perfect": "🎯", "pot/perfect-peak": "🎯", "peak/potentials": "📘",
     "wiki/exercising-questions": "❓", "wiki/exercising-bot": "💬", "wiki/exercising-cards": "🃏", "wiki/formula": "➗", "wiki/sources": "🔍", "wiki/substitutions": "🔄", "wiki/sim-accuracy": "🎯", "cc/rules": "📜", "peak/rules": "📜",
     "peak/hfh-bot": "🤖", "cc/new": "🆕", "me/for-you": "✨", "me/banners": "🎟️", "me/save": "🐷", "me/jp-preview": "🗾", "me/meta": "📰", "me/leaderboard": "🏆", "com/feed": "🤝", "client/download": "🖥️" };
   const ico = id => ICO[id] || (ROUTE[id] && AREAS[ROUTE[id].area] ? AREAS[ROUTE[id].area].ico : "📄");
