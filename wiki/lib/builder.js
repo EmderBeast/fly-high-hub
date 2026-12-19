@@ -354,6 +354,15 @@
   }
 
   /* ================================================================ Memories */
+  // 19.12.2026 (Emder): Memory im Team Builder direkt am Spieler wählen, Auswahlfenster wie im Spiel ("Choose a memory")
+  const MTX = {
+    de: { mem: "Memory", pick: "Memory wählen", pickFor: (n) => `Memory wählen: ${n}`, all: "Alle", none: "Kein Memory", close: "Schließen", count: (n) => `${n} Memories`, used: (n) => `bei ${n}`, fit: "Passt zur Position", search: "Suchen …" },
+    en: { mem: "Memory", pick: "Choose a memory", pickFor: (n) => `Choose a memory: ${n}`, all: "All", none: "No memory", close: "Close", count: (n) => `${n} memories`, used: (n) => `on ${n}`, fit: "Fits the position", search: "Search …" },
+    es: { mem: "Recuerdo", pick: "Elegir recuerdo", pickFor: (n) => `Elegir recuerdo: ${n}`, all: "Todos", none: "Sin recuerdo", close: "Cerrar", count: (n) => `${n} recuerdos`, used: (n) => `en ${n}`, fit: "Encaja con la posición", search: "Buscar …" },
+    fr: { mem: "Souvenir", pick: "Choisir un souvenir", pickFor: (n) => `Choisir un souvenir : ${n}`, all: "Tous", none: "Aucun souvenir", close: "Fermer", count: (n) => `${n} souvenirs`, used: (n) => `sur ${n}`, fit: "Correspond au poste", search: "Rechercher …" },
+    pt: { mem: "Memória", pick: "Escolher memória", pickFor: (n) => `Escolher memória: ${n}`, all: "Todas", none: "Sem memória", close: "Fechar", count: (n) => `${n} memórias`, used: (n) => `em ${n}`, fit: "Combina com a posição", search: "Buscar …" },
+  };
+  const MT = () => MTX[L()] || MTX.en;
   // Reihenfolge wie im HFH-Builder: nach Seltenheit, dann nach dem Charakter der Memory (Erscheinungsreihenfolge)
   const MEMS = D.memories.slice().sort((a, b) => RAR.indexOf(a.rarity) - RAR.indexOf(b.rarity) || bIdx(a.id % 10000) - bIdx(b.id % 10000) || a.id - b.id);
   const FM = store.get("fMem", { pos: [], rar: [], q: "" });
@@ -441,10 +450,10 @@
     const [n, v] = nameParts(c), r = adv() ? pRating(p) : null, m = p.memory && p.memory.id ? D.memById[p.memory.id] : null;
     const off = LINEUP_IDS.has(String(c.id)) ? null : HALF_XY[c.id], tr = off ? `transform:translate(${off[0]},${off[1]})` : "";   // Aufstellungsbilder (img/lineup/) liegen schon wie im Spiel
     const wrong = k === "L" ? c.pos !== "Li" : c.pos === "Li";
-    return `<div class="cc full ${posCls}${sel}" data-slot="${k}" draggable="true" tabindex="0" role="button" title="${esc(cName(c))}">${frame}
+    return `<div class="cc full ${posCls}${sel}${m ? " hasmem" : ""}" data-slot="${k}" draggable="true" tabindex="0" role="button" title="${esc(cName(c))}">${frame}
       <img class="cc-bg" src="${ui("hex_" + c.rarity)}" alt="" draggable="false"><div class="cc-imgw"><img class="cc-img${LINEUP_IDS.has(String(c.id)) ? " lu" : ""}" src="${img.lineup(c.id)}" alt="" draggable="false" style="${tr}"></div>
       <span class="cc-bottom"></span><span class="cc-name">${esc(n)}${v ? `<br>(${esc(v)})` : ""}</span>${posIc(c.pos, "cc-pos")}<span class="cc-spec">${c.specialty.map((sp) => specIc(sp, "cc-sp")).join("")}</span>
-      ${m ? `<img class="cc-mem adv-only" src="${img.mem(m.id)}" alt="" title="${esc(gt(m.name))}">` : ""}${wrong ? `<span class="cc-warn">${t.wrongPos}</span>` : ""}
+      ${m ? `<button type="button" class="cc-mem" data-memslot="${k}" title="${esc(gt(m.name))}"><img src="${img.mem(m.id)}" alt="" draggable="false">${p.memory.lv ? `<span class="cc-mtier">${"I II III IV V".split(" ")[Math.max(0, Math.min(4, (+p.memory.lv || 5) - 1))]}</span>` : ""}</button>` : `<button type="button" class="cc-memadd" data-memslot="${k}" title="${esc(MT().pick)}"><span>+</span>${esc(MT().mem)}</button>`}${wrong ? `<span class="cc-warn">${t.wrongPos}</span>` : ""}
       ${r ? `<span class="cc-rt adv-only">≈ ${nf(r.total)}</span>` : ""}<button type="button" class="cc-rm" data-rm="${k}" aria-label="${t.remove}">×</button>
       ${adv() ? `<button type="button" class="cc-edit adv-only" data-cfg="${k}" aria-label="${t.edit}" title="${t.edit}">✎</button>` : ""}</div>`;
   }
@@ -576,19 +585,43 @@
         if (e.target.closest("[data-nomem]")) { delete p.memory; commit(); return; }
         if (e.target.closest("[data-badd]")) { const b = Object.assign({}, buff); let k = "PowerFlat"; let i = 0; while (b[k] != null) k = ["ReceiveFlat", "BlockFlat", "SetFlat", "ServeFlat", "SaveFlat", "QuickFlat", "Awareness"][i++] || "Reflex"; b[k] = 0; p.pot = Object.assign({}, pot, { buff: b }); commit(); return; }
         const bd = e.target.closest("[data-bdel]"); if (bd) { const b = readBuff(); delete b[Object.keys(b)[+bd.dataset.bdel]]; p.pot = Object.assign({}, pot, { buff: b }); commit(); return; }
-        if (e.target.closest("[data-pickmem]")) memPicker(c, (mid) => { p.memory = { id: mid, lv: 5, level: 80 }; saveTB(); renderTB(); cfgModal(key); });
+        if (e.target.closest("[data-pickmem]")) memPicker(c, (mid) => { setMem(key, mid); saveTB(); renderTB(); cfgModal(key); }, key);
       };
     });
   }
-  function memPicker(c, done) {
-    let q = "";
+  // Auswahlfenster wie im Spiel: Reiter Alle/WS/MB/S/OP/L (Start = Position des Spielers), Suche, Anzahl, Kein Memory / Schließen.
+  // key = Platz im Team: aktuelles Memory ist markiert, Memories anderer Spieler zeigen deren Kopf (Wählen nimmt es dort weg, wie im Spiel).
+  function memPicker(c, done, key) {
+    let q = "", fp = c.pos;
     openModal(function draw(mb) {
-      const t = u(), list = MEMS.filter((m) => (!m.pos || m.pos === c.pos) && (!q || (m.name + gt(m.name)).toLowerCase().includes(q.toLowerCase())));
-      mb.innerHTML = `<h2>${t.pickMem}</h2><div class="frow" style="margin-bottom:8px"><input class="fsearch" type="search" data-q value="${esc(q)}" placeholder="${t.search}" style="border:1px solid #24485a;background:#0d2632;color:var(--ink);border-radius:99px;padding:7px 14px;flex:1"></div>
-        <div class="pick-grid hb">${list.map((m) => memCard(m, `data-pm="${m.id}"`)).join("")}</div>`;
-      mb.oninput = (e) => { if (e.target.matches("[data-q]")) { q = e.target.value; draw(mb); const s = mb.querySelector("[data-q]"); s.focus(); s.setSelectionRange(q.length, q.length); } };
-      mb.onclick = (e) => { const b = e.target.closest("[data-pm]"); if (b) done(+b.dataset.pm); };
+      const t = u(), x = MT(), tm = team(), me = key ? getP(tm, key) : null, curId = me && me.memory ? me.memory.id : 0;
+      const owner = {}; allKeys.forEach((k) => { const p2 = getP(tm, k); if (k !== key && p2 && p2.memory && p2.memory.id) owner[p2.memory.id] = charBy(p2.id); });
+      const list = MEMS.filter((m) => (fp === "all" || m.pos === fp) && (!q || (m.name + " " + gt(m.name)).toLowerCase().includes(q.toLowerCase())));
+      mb.innerHTML = `<h2>${esc(x.pickFor(cName(c)))}</h2>
+        <div class="mp-bar"><div class="chips">${["all", ...POS].map((ps) => `<button type="button" class="chip${fp === ps ? " on" : ""}" data-mpos="${ps}">${ps === "all" ? esc(x.all) : ps === "Li" ? "L" : ps}</button>`).join("")}</div>
+          <input class="fsearch mp-q" type="search" data-q value="${esc(q)}" placeholder="${esc(x.search)}"></div>
+        <div class="pick-grid hb mp-grid">${list.map((m) => { const o = owner[m.id]; return `<div class="mp-it${m.id === curId ? " cur" : ""}${o ? " used" : ""}">${memCard(m, `data-pm="${m.id}"`).replace('class="mcard2', 'class="mcard2' + (m.id === curId ? " sel" : ""))}${o ? `<span class="mp-own" title="${esc(x.used(cName(o)))}"><img src="${img.head(o.id)}" alt=""></span>` : ""}</div>`; }).join("")}</div>
+        <div class="mp-foot"><span>${esc(x.count(list.length))}</span><span class="mp-btns">${done.none !== false ? `<button type="button" class="btn small" data-mnone>${esc(x.none)}</button>` : ""}<button type="button" class="btn small primary" data-mclose>${esc(x.close)}</button></span></div>`;
+      mb.oninput = (e) => { if (e.target.matches("[data-q]")) { q = e.target.value; draw(mb); const s2 = mb.querySelector("[data-q]"); s2.focus(); s2.setSelectionRange(q.length, q.length); } };
+      mb.onclick = (e) => {
+        const ps = e.target.closest("[data-mpos]"); if (ps) { fp = ps.dataset.mpos; draw(mb); return; }
+        if (e.target.closest("[data-mclose]")) { closeModal(); return; }
+        if (e.target.closest("[data-mnone]")) { done(null); return; }
+        const b = e.target.closest("[data-pm]"); if (b) done(+b.dataset.pm);
+      };
     });
+  }
+  // Memory an einen Platz hängen (null = abnehmen). Hatte ein anderer Spieler dasselbe Memory, verliert er es (ein Memory = ein Spieler).
+  function setMem(key, mid) {
+    const tm = team(), p = getP(tm, key); if (!p) return;
+    if (!mid) { delete p.memory; return; }
+    allKeys.forEach((k) => { const o = getP(tm, k); if (k !== key && o && o.memory && o.memory.id === mid) delete o.memory; });
+    const old = p.memory || {};
+    p.memory = { id: mid, lv: old.lv || 5, level: old.level || 80 };
+  }
+  function memSlot(key) {
+    const p = getP(team(), key), c = p && charBy(p.id); if (!c) return;
+    memPicker(c, (mid) => { setMem(key, mid); saveTB(); renderTB(); closeModal(); }, key);
   }
   function coachPicker() {
     openModal(function draw(mb) {
@@ -646,6 +679,7 @@
       if (e.target.closest(".bank2 [data-reset]")) { for (const k of Object.keys(FB)) FB[k] = Array.isArray(FB[k]) ? [] : ""; store.set("fBank", FB); renderTB(); return; }
       const rm = e.target.closest("[data-rm]"); if (rm) { setP(team(), rm.dataset.rm, null); saveTB(); renderTB(); return; }
       const cf = e.target.closest("[data-cfg]"); if (cf) { cfgModal(cf.dataset.cfg); return; }
+      const ms = e.target.closest("[data-memslot]"); if (ms) { memSlot(ms.dataset.memslot); return; }
       if (e.target.closest("[data-coachslot]")) { coachPicker(); return; }
       const pk = e.target.closest("[data-pick]"); if (pk) { place(pk.dataset.pick, selSlot); return; }
       const sl = e.target.closest("[data-slot]"); if (sl) {
@@ -762,7 +796,7 @@
     head.style.cssText = "display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:#eaf6f8;margin:0 4px 10px;font:800 26px var(--f-display,sans-serif)";
     head.innerHTML = `<span>${esc(tm.name || "")}</span><span style="font:600 15px var(--f-display,sans-serif);color:#9fd3dc">fly-high-hub.pages.dev · Team Builder</span>`;
     const cl = court.cloneNode(true); cl.classList.add("tshot");
-    cl.querySelectorAll(".bench2,.rot,.cc-rm,.cc-edit").forEach((x) => x.remove());
+    cl.querySelectorAll(".bench2,.rot,.cc-rm,.cc-edit,.cc-memadd").forEach((x) => x.remove());
     cl.querySelectorAll(".sel,.drop").forEach((x) => x.classList.remove("sel", "drop"));
     cl.querySelectorAll(".cc:not(.full)").forEach((x) => x.style.visibility = "hidden");
     box.appendChild(head); box.appendChild(cl); root.appendChild(box);
