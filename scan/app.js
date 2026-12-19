@@ -163,7 +163,7 @@
   $$('.snav [data-tab]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.tab)));
   // test channel (app/test/update.json): only shown while it is newer than the released app
   fetch('/app/test/update.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(t => {
-    const rel = 11; // versionCode of /app/Fly-High-Hub.apk
+    const rel = 20; // versionCode of /app/Fly-High-Hub.apk
     if (!t || !(t.versionCode > rel) || !/^https:\/\/fly-high-hub\.pages\.dev\/app\/test\/[\w.-]+\.apk$/.test(t.url || '')) return;
     const a = document.getElementById('appTestDl'); a.href = new URL(t.url).pathname; a.setAttribute('download', a.href.split('/').pop());
     document.getElementById('appTestVer').textContent = String(t.versionName || '').replace(/[^\w.]/g, '');
