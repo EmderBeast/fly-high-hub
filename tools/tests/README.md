@@ -45,6 +45,10 @@ Dienst: `functions/api/client/tests.js` (Liste, Zählung, eigener Stand, Melden)
 - Skill- und Buff-Nummern sind getrennte Nummernkreise. Welcher Teil einer Karte eine Nummer ist, sagt zuerst `idmap.json`
   (Spieltabellen), sonst das Ziffernmuster.
 - Punkte von Hand vergibt nur Emder über den Bot (`op:"grant"`, auch negativ zum Zurücknehmen).
+- Punkte gibt es seit 19.12.2026 nur für das eigene Team (`own` vom Prüfer; wer aufnimmt, ist immer Heim). Ein Beleg vom Gegner
+  bestätigt den Test weiter für die Liste, der Grund heißt dann `not_yours`. Bei einer Wiederholung ist die Seite nicht sicher:
+  keine Punkte. Schon vergebene Punkte bleiben. Meldet ein älterer Bot kein `own`, gilt die alte Regel.
+- Ein Ultimate, das nur bereit wird oder verfällt (`ultimate_skills`, `deactived_ultimate_skills`), ist kein Beleg.
 - Server ohne Kennung (`srv` leer) geben keine Punkte (`no_server`); Private Server haben nie eine Kennung.
 
 ## Grundstock neu zählen (PC)

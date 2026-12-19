@@ -5,6 +5,7 @@
 //
 // Gleiche Regel wie tools/herkunft/capscan2.py: nur Frame-Daten zählen (gewirkte Skills, Buffs, Treffer), nicht die
 // Aufstellung und nicht die Abklingzeiten-Liste. Fehlgeschlagene Skills (failed_skill_infos) zählen nicht.
+// Ein Ultimate, das nur bereit wird oder verfällt, zählt auch nicht (19.12.2026): erst der Einsatz oder sein Effekt.
 // Feldnummern aus haikyuu.proto (FrameData, PVPRoomInfo). Unbekannte Felder werden übersprungen.
 //
 // Benutzt vom Discord-Bot (holt die Datei mit tools/tests-holen.cjs) und von tools/tests/test.mjs.
@@ -59,14 +60,19 @@ function team(b) {
   });
   return out;
 }
+// fetter_id_levels -> vierstellige Bond-Nummer wie in der Testliste
+const bondOf = (b) => String(b).slice(0, 4);
 function lineup(body) {
   const info = sub(body, 2);
   if (!info) return null;
   const args = sub(info, 1);
-  return { pvp: args ? num(args, 1) : 0, home: team(sub(info, 2)), away: team(sub(info, 3)) };
+  return { replay: num(info, 12) > 0, pvp: args ? num(args, 1) : 0, home: team(sub(info, 2)), away: team(sub(info, 3)) };
 }
 
 // ---------- ein Frame ----------
+// skill_data-Listen, die keinen Einsatz zeigen: 1 ultimate_skills (bereit), 3 failed_skill_infos, 5 deactived_ultimate_skills
+// (verfallen), 9 record_cd_info_skills (Abklingzeiten)
+const NOT_USED = new Set([1, 3, 5, 9]);
 // liefert {court:[player_id], ids:[Skill-IDs], bids:[Buff-IDs], ev:[{id, buff, side}], bonds:[aktive Bond-IDs], hits: Anzahl Ballkontakte}
 // Skill- und Buff-Nummern sind getrennte Nummernkreise (Skill 11091111 gehört zu Oikawas Skill 2, Buff 11091111 zu Skill 1).
 // ev nennt je Ereignis die Seite, auf der es wirkt (0 = Heim, 1 = Gast): Spieler 0-12 sind Heim, 13-25 Gast; ein Team-Buff
@@ -89,7 +95,7 @@ function frame(b) {
       court.push(num(w, 1)); hits++;                                      //   hit_player: wer den Ball spielt, steht auf dem Feld
     });
     else if (n === 10) each(v, (m, w) => { if (m === 1 && typeof w !== "number") ev.push({ id: num(w, 4), buff: true, side: sideOf(num(w, 1)) }); });            // property_data.changed_property {player_id 1, buff_id 4}
-    else if (n === 11) each(v, (m, w) => { if (m !== 3 && m !== 9 && typeof w !== "number") ev.push({ id: num(w, 1), buff: false, side: sideOf(num(w, 2)) }); });  // skill_data.* {skill_id 1, player_id 2} (ohne failed, ohne record_cd)
+    else if (n === 11) each(v, (m, w) => { if (!NOT_USED.has(m) && typeof w !== "number") ev.push({ id: num(w, 1), buff: false, side: sideOf(num(w, 2)) }); });  // skill_data.* {skill_id 1, player_id 2} (ohne NOT_USED)
     else if (n === 12) each(v, (m, w) => { if (m === 1 && typeof w !== "number") ev.push({ id: num(w, 2), buff: true, side: member(sub(w, 1)) }); });            // buff_data.changed_buffs {target 1, buff_id 2}
     else if (n === 15) ev.push({ id: num(v, 2), buff: true, side: member(sub(v, 1)) });                                                                          // buff_modified_data {team_member 1, buff_id 2}
   });
@@ -110,6 +116,11 @@ const WATCHED = 10;   // so viele Ballkontakte muss ein Match zeigen, damit ein 
 /* IDMAP-ANFANG */
 const IDMAP = {"s":{"11031111":"S2","11032111":"S1","11032211":"S1","11032212":"S1","11091111":"S2","11091112":"S2","11091113":"S2","15271111":"S2","15272121":"S1","15571111":"S2","15571121":"S2","15572111":"S1","17052111":"S4","17052121":"S4","17054111":"S2","17054121":"S2","22011101":"S2","22011111":"S2","22012101":"S3","22012201":"S3","22013101":"S1","22013111":"S1","22013121":"S1","22013131":"S1","22013141":"S1","22052101":"S3","22053101":"S2","22074101":"S2","22074201":"S2","22074301":"S2","32021111":"S2","32022111":"S1","52055411":"R2","53015211":"R4","53015411":"R2","53015421":"R2","53025211":"R4","53025241":"R4","53025251":"R4","53025411":"R2","53025431":"R2","57015111":"S4","57015121":"S4","57016111":"R2","57016112":"R2","57017111":"R2","57017121":"R2","57017122":"R2","57017123":"R2","57017124":"R2","57018111":"R4","57018112":"R4","57018113":"R4","57018121":"R4","57018131":"R4"},"b":{"11031111":"S2","11031112":"S2","11031113":"S2","11032111":"S1","11032112":"S1","11032113":"S1","11090000":"S3","11090001":"S3","15271111":"S2","15271112":"S2","15271113":"S2","15272121":"S1","15272122":"S1","15272123":"S1","15571111":"S2","15571112":"S2","15571113":"S2","15571121":"S2","15571122":"S2","15571123":"S2","15572111":"S1","15572112":"S1","15572113":"S1","17052111":"S4","17052112":"S4","17052113":"S4","17052114":"S4","17052115":"S4","17054111":"S2","17054112":"S2","17054113":"S2","17054116":"S2","17054121":"S2","17054122":"S2","17054123":"S2","17054126":"S2","17054127":"S2","17054128":"S2","22011101":"S2","22011102":"S2","22011103":"S2","22012101":"S3","22012102":"S3","22012103":"S3","22012201":"S3","22013100":"S1","22013101":"S1","22052101":"S3","22052102":"S3","22053101":"S2","22053102":"S2","22074101":"S2","22074102":"S2","22074103":"S2","32021111":"S2","32021112":"S2","32021113":"S2","32021121":"S2","32021122":"S2","32021123":"S2","32021141":"S2","32021142":"S2","32021143":"S2","32022111":"S1","32022112":"S1","32022113":"S1","50043311":"R4","50044311":"S1","50045221":"R4","52011151":"","52011181":"","52022171":"S1","52025514":"R4","52035431":"R2","52055411":"R2","52055422":"R2","53015211":"R4","53015411":"R2","53015412":"R2","53015421":"R2","53015422":"R2","53025211":"R4","53025221":"R4","53025231":"R4","53025241":"R4","53025251":"R4","53025411":"R2","53025431":"R2","53025432":"R2","57015111":"S4","57015121":"S4","57016111":"R2","57017111":"R2","57017121":"R2","57017122":"R2","57017123":"R2","57017124":"R2","57018111":"R4","57018121":"R4","57018131":"R4","58021121":"S3","59023121":"R2","60011111":"R2","60011112":"R2","60021111":"R2"}};
 /* IDMAP-ENDE */
+// Memory-Nummer der Aufstellung (recalling_entity.conf_id) -> Nummer in der Testliste (recalling.json: ID -> SkillId).
+// Eine neue Memory, die hier noch fehlt, gilt als meine, wenn auch in meinem Team eine unbekannte Memory steckt.
+const MEMORY = {"1":"220005","2":"230005","3":"220006","4":"230006","5":"250005","6":"210005","7":"240005","8":"250006","9":"240006","10":"240003","11":"210002","12":"250003","13":"230004","14":"230003","15":"210004","16":"220003","17":"220004","18":"240004","19":"221110","20":"221111","21":"241104","22":"211105","23":"251101","24":"211103","25":"231305","26":"221331","27":"241303","28":"221311","29":"231231","30":"211204","31":"251216","32":"221507","33":"211506","34":"231527","35":"251503","36":"231139","37":"210003","38":"220002","39":"230002","40":"240002","41":"250002","42":"250004","43":"210001","44":"220001","45":"230001","46":"240001","47":"250001","48":"210006","49":"251601","50":"221301","51":"231603","52":"211604","53":"221605","54":"211608","55":"231610","56":"241614","57":"221702","58":"211704","59":"231705","60":"251707","61":"241711","62":"212201","63":"231201","64":"212605","65":"222606","66":"232707","67":"252711","68":"212701","69":"212704","70":"242715","71":"222710","72":"212705","73":"225001","74":"235003","75":"231109","76":"245101","77":"235102","78":"215201","79":"235202","80":"225203","81":"212510","82":"242513","83":"225301","84":"225302","85":"255401","86":"235402","87":"235501","88":"215502","89":"255503","90":"215504","91":"225601","92":"235602","93":"255603","94":"215701","95":"225702","96":"235801","97":"225802","98":"215004","99":"215005","100":"225901","101":"235902","102":"245903","103":"225103","104":"215104","105":"255204","106":"235205","107":"215206","108":"245303","109":"215304","110":"225305","111":"215306","112":"226001","113":"256002","114":"215505","115":"255506","116":"245507","117":"226101","118":"226102","119":"212301"};
+const MEMORY_KEYS = new Set(Object.values(MEMORY));
+const hasMemory = (mem, k) => mem > 0 && (MEMORY[mem] ? MEMORY[mem] === k : !MEMORY_KEYS.has(k));
 function keyOf(id, buff) {
   const s = String(id);
   if (s.length === 8) {
@@ -130,8 +141,10 @@ function bodyOf(line) {
   return b.subarray(1); // führendes Statusbyte
 }
 // text = Inhalt der .jsonl (erste Zeile {hfhsim:1, kind, ver, n}). Ergebnis:
-//   {ok, kind, ver, pvp, cards:[{card, reso, side, bench}], keys:[…], bench:[…], frames, error?}
-// keys = Schlüssel wie in client/tests/list.json ("c5205:S3", "b1001", "m210005", "c5506:S3:bench")
+//   {ok, kind, ver, pvp, cards:[{card, reso, side, bench}], keys:[…], own:[…], bench:[…], frames, error?}
+// keys = Schlüssel wie in client/tests/list.json ("c5205:S3", "b1001", "m210005", "c5506:S3:bench"), von beiden Seiten
+// own  = der Teil davon, der aus dem eigenen Team kam (19.12.2026, Emders Auftrag: Punkte nur noch für eigene Karten).
+//        Wer aufnimmt, ist immer Heim. Bei einer Wiederholung (is_play_back) ist das nicht sicher: own bleibt leer.
 function scanText(text) {
   const lines = String(text).split("\n").filter(Boolean);
   let head;
@@ -140,9 +153,18 @@ function scanText(text) {
   let lu = null, frames = 0, bad = 0, hits = 0;
   const slotCard = new Map();          // player_id -> Karte
   const everOn = new Set();            // player_ids, die schon einmal auf dem Feld standen
-  const keys = new Set(), tram = new Set();
+  const keys = new Set(), mine = new Set(), tram = new Set();
   const cand = new Map();              // möglicher Bank-Beleg -> Karte; entschieden wird erst am Ende des Matches
   const npc = [false, false];          // Seite ist ein Computer-Team (Karten-Nummern 50000 + Karte)
+  // Kommt dieser Beleg aus dem eigenen Team? Ein Einsatz nur von einem eigenen Spieler. Ein Buff kann auch beim Gegner wirken
+  // (Schwächung): er gehört mir, wenn nur mein Team die Karte oder Memory hat; haben sie beide, zählt er nur auf meiner Seite.
+  // Ein Bond zählt, wenn er bei mir an ist und auf meiner Seite wirkt.
+  const ownEvent = (key, e) => {
+    if (lu.replay || (!e.buff && e.side !== 0)) return false;
+    if (key.k[0] === "b") return e.side === 0 && lu.home.bonds.some((b) => bondOf(b) === key.k.slice(1));
+    const has = key.card ? (s) => s.card === key.card || s.card === 50000 + key.card : (s) => hasMemory(s.mem, key.k.slice(1));
+    return lu.home.slots.some(has) && (e.side === 0 || !lu.away.slots.some(has));
+  };
   // alle Plätze einer Karte, auf beiden Seiten, auch als Computer-Fassung (gleiche Skill- und Buff-Nummern)
   const copies = (card) => [...slotCard].filter(([, c]) => c === card || c === 50000 + card).map(([p]) => p);
   for (let i = 1; i < lines.length; i++) {
@@ -169,6 +191,7 @@ function scanText(text) {
           const key = keyOf(e.id, e.buff);
           if (!key) continue;
           keys.add(key.k);
+          if (ownEvent(key, e)) mine.add(key.k);
           if (!key.card) continue;
           // von der Bank: die Karte sitzt bei einem Spieler, und jeder ihrer Plätze (auch beim Gegner) ist ein Bankplatz (7-12 je
           // Seite). Ein Libero oder Startspieler, der noch nicht im Bild war, ist KEINE Bank (17.12.: 164 Fehltreffer in Emders
@@ -195,7 +218,8 @@ function scanText(text) {
   // Abgebrochene oder übersprungene Matches mit kaum Ballkontakten sagen zu wenig darüber, wer auf dem Feld stand.
   // Bank-Belege zählen deshalb nur in Matches mit mindestens WATCHED Ballkontakten (in Emders 306 Matches fallen 5 heraus).
   const watched = hits >= WATCHED;
-  return { ok: true, kind: head.kind, ver: head.ver || "", pvp: lu.pvp, cards, keys: [...keys, ...(watched ? bench : [])].sort(), trammel: [...tram].sort(), frames, bad, hits, watched,
+  const all = [...keys, ...(watched ? bench : [])].sort();
+  return { ok: true, kind: head.kind, ver: head.ver || "", pvp: lu.pvp, cards, keys: all, own: all.filter((k) => mine.has(k.replace(/:bench$/, ""))), trammel: [...tram].sort(), frames, bad, hits, watched,
     benchSkipped: watched ? 0 : bench.size };
 }
 function scanGzip(buf) {

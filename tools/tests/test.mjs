@@ -73,6 +73,16 @@ ok(korai.keys.includes("c5701:R2") && korai.keys.includes("c5701:R4") && korai.k
 ok(korai.keys.includes("c1109:S2") && korai.keys.includes("c1109:S1"), "Skill- und Buff-Nummern getrennt: Skill 11091111 = Oikawa Skill 2, Buff 11091111 = Skill 1");
 ok(korai.keys.includes("c5301:R2") && !korai.keys.includes("c5301:R4"), "Tsukishima SP: 53015411 ist Resonanz 2");
 ok(!korai.keys.some((k) => k.startsWith("c5201:")), "Buff, den mehrere Teile verteilen, ist kein Beleg");
+// ---------- eigenes Team (19.12.2026): der Test zählt von beiden Seiten, Punkte gibt es nur für eigene Karten ----------
+const teamText = (extra = {}) => F.match({ kind: "fr", pvp: 21, home: [[5205, 2, 6], 1101], away: [[5601, 4, 1], 1101], bonds: [100105], awayBonds: [100205], ...extra,
+  rallies: [[{ court: PLAY, hits: PLAY, cast: [52051101, [56011101, 13], [11011101, 14]], buffs: [[52055212, 14], [56015401, 0], 210005001, 220005001, 110010001, [110020001, 13]], ready: [52052101], expired: [52053101] }]] });
+const ot = S.scanText(teamText());
+ok(["c5205:S1", "c5205:R2", "c5601:S1", "c5601:R4", "c1101:S1", "b1001", "b1002", "m210005", "m220005"].every((k) => ot.keys.includes(k)), "beide Teams: alle Belege zählen für die Liste");
+ok(JSON.stringify(ot.own) === JSON.stringify(["b1001", "c5205:R2", "c5205:S1", "m210005"]), "own nennt nur das eigene Team: " + ot.own);
+ok(!ot.own.includes("c1101:S1"), "dieselbe Karte in beiden Teams, gewirkt hat sie beim Gegner: nicht meine");
+ok(!ot.keys.includes("c5205:S2") && !ot.keys.includes("c5205:S3"), "ein Ultimate, das nur bereit ist oder verfällt, ist kein Beleg");
+ok(S.scanText(teamText({ replay: true })).own.length === 0, "Wiederholung: eigenes Team nicht sicher, keine eigenen Belege");
+ok(r.own.includes("c5501:S3:bench"), "Bank-Beleg der eigenen Karte gehört zum eigenen Team");
 const IDM = JSON.parse(fs.readFileSync(new URL("./idmap.json", import.meta.url), "utf8"));
 const inScan = JSON.parse(/\/\* IDMAP-ANFANG \*\/\s*const IDMAP = (.*);\s*\/\* IDMAP-ENDE \*\//.exec(fs.readFileSync(new URL("../../client/tests/scan.cjs", import.meta.url), "utf8"))[1]);
 ok(JSON.stringify(inScan) === JSON.stringify(IDM) && Object.keys(IDM.s).length > 30, "Zuordnung im Prüfer = tools/tests/idmap.json");
@@ -107,7 +117,7 @@ const upload = (srv, txt = text, age = 200e3) => { const mh = (++seq).toString(1
 // der Bot: Warteschlange holen, Datei prüfen, Ergebnis melden
 const botRun = async () => { const out = []; const q = (await call(bot, UB + "?op=queue", { headers: BOT })).j.items;
   for (const it of q) { const f = await bot({ env, request: new Request(UB + "?op=file&id=" + it.id, { headers: BOT }) });
-    const scan = S.scanGzip(Buffer.from(await f.arrayBuffer())); out.push((await call(bot, UB, { headers: BOT, body: { op: "result", id: it.id, scan: { ok: scan.ok, keys: scan.keys, error: scan.error } } })).j); }
+    const scan = S.scanGzip(Buffer.from(await f.arrayBuffer())); out.push((await call(bot, UB, { headers: BOT, body: { op: "result", id: it.id, scan: { ok: scan.ok, keys: scan.keys, own: scan.own, error: scan.error } } })).j); }
   return out; };
 
 ok((await call(bot, UB + "?op=queue")).s === 401, "Bot-Dienst nur für den Bot");
@@ -121,7 +131,7 @@ ok((await call(client, U, { headers: asUser(Bu), body: { op: "claim", mh: u1.mh,
 let res = await botRun();
 const by = new Map(LIST.items.map((x) => [x.k, x]));
 const openGl = (k) => ((by.get(k).base || {}).gl || 0) < LIST.need;
-const expect = r.keys.filter((k) => by.has(k) && by.get(k).g !== null && by.get(k).g <= new Date().toISOString().slice(0, 10) && openGl(k));
+const expect = r.own.filter((k) => by.has(k) && by.get(k).g !== null && by.get(k).g <= new Date().toISOString().slice(0, 10) && openGl(k));
 ok(res.length === 1 && res[0].discord === "111111111111111111" && res[0].srv === "gl", "Bot prüft den Upload und erfährt, wem er gehört");
 ok(res[0].credited.length === expect.length && expect.length > 0, `Gutschrift für genau die offenen Einträge (${expect.length})`);
 ok(!res[0].credited.some((c) => c.k.startsWith("c" + low)), "SR-Karte gibt keine Punkte");
@@ -178,6 +188,21 @@ const u9 = upKind("fr", "jp");
 ok((await call(client, U, { headers: asUser(Bu), body: { op: "claim", mh: u9.mh, kind: "fr", srv: "jp" } })).j.state === 0, "Freundschaftsspiel melden");
 res = await botRun();
 ok(res[0].credited.length > 0 && res[0].discord === "222222222222222222", "Freundschaftsspiel gibt Punkte");
+// Punkte nur für das eigene Team, auch bei später Meldung; alte Ergebnisse ohne "own" wie bisher
+const t1 = upload("kr", teamText()); await call(client, U, { headers: asUser(A), body: { op: "claim", mh: t1.mh, kind: "cc", srv: "kr" } });
+res = await botRun();
+const krN = (await call(client, U + "?server=kr")).j.n;
+ok(res[0].credited.length > 0 && res[0].credited.every((c) => ot.own.includes(c.k)) && krN["c5601:R4"] === 1, "Karte des Gegners: Test zählt, aber ohne Punkte");
+const t2 = upload("kr", teamText()); await botRun();
+const lateOwn = (await call(client, U, { headers: asUser(C), body: { op: "claim", mh: t2.mh, kind: "cc", srv: "kr" } })).j;
+const lateKeys = raw.prepare(`SELECT k FROM st_ledger WHERE uid = ? AND mh = ?`).all(C, t2.mh).map((x) => x.k);
+ok(lateOwn.pts > 0 && lateKeys.every((k) => ot.own.includes(k)), "späte Meldung: auch nur das eigene Team");
+const onlyOpp = F.match({ kind: "fr", pvp: 21, home: [5205], away: [5601], rallies: [[{ court: PLAY, hits: PLAY, cast: [[56011101, 13]] }]] });
+const t3 = upload("tw", onlyOpp); await call(client, U, { headers: asUser(A), body: { op: "claim", mh: t3.mh, kind: "cc", srv: "tw" } });
+res = await botRun();
+ok(res[0].credited.length === 0 && res[0].why === "not_yours", "nur der Gegner hat etwas gezeigt: Grund not_yours");
+const t4 = upload("tw", onlyOpp); raw.prepare(`INSERT INTO st_scans (sid, t, srv, kind, keys, err) VALUES (?, 1, 'tw', 'cc', '["c5601:S1"]', '')`).run(t4.id);
+ok((await call(client, U, { headers: asUser(C), body: { op: "claim", mh: t4.mh, kind: "cc", srv: "tw" } })).j.pts > 0, "vor dem 19.12.2026 geprüft (ohne own): alte Regel");
 const pvpRun = async (pvp) => { const q = (await call(bot, UB + "?op=queue", { headers: BOT })).j.items; const out = [];
   for (const it of q) { const f = await bot({ env, request: new Request(UB + "?op=file&id=" + it.id, { headers: BOT }) });
     const scan = S.scanGzip(Buffer.from(await f.arrayBuffer()));
