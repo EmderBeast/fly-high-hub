@@ -1,9 +1,9 @@
 {
-  "versionCode": 17,
-  "versionName": "2.6.0",
-  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.6.0.apk",
-  "sha256": "56559543a2e6e72b2f73ed2e1e90339ad0400c99425224ae859d81713358df03",
-  "size": 1448633,
-  "de": "Neu: Clips und Sim verbessern helfen. Clips: ein runder Knopf am Rand speichert die letzten 30 Sekunden vom Bildschirm als Video (ohne Ton, Android fragt bei jedem Start um Erlaubnis). Sim verbessern helfen: deine Matches gehen anonym an den Hub, damit der Simulator genauer wird, mit Hub-Konto sammelst du Punkte in der Testliste. Seit 2.4: Team Coach für Club Contest und Peak Challenge und Erinnerungen wie im HFH Client am PC.",
-  "en": "New: Clips and Help improve the sim. Clips: a round button at the edge saves the last 30 seconds of the screen as a video (no sound, Android asks for permission at every start). Help improve the sim: your matches go to the Hub anonymously so the simulator gets more accurate, with a Hub account you collect points in the test list. Since 2.4: Team Coach for Club Contest and Peak Challenge and Reminders as in the HFH Client on the PC."
+  "versionCode": 18,
+  "versionName": "2.6.1",
+  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.6.1.apk",
+  "sha256": "d7f2847a49a06823b9fa3f1763dd9d0ecae79dda5964ba3b9ae4d45fc84ea867",
+  "size": 1432249,
+  "de": "Weniger Berechtigungen, damit Google Play Protect die App nicht mehr sperrt: Clips sind raus, und Updates lädt jetzt der Browser (Datei danach öffnen und installieren, deine Daten bleiben). Sonst wie 2.6.0: Sim verbessern helfen, Team Coach für Club Contest und Peak Challenge, Erinnerungen und Match-Verlauf wie im HFH Client am PC.",
+  "en": "Fewer permissions so that Google Play Protect no longer blocks the app: clips are gone, and updates are now downloaded by the browser (then open the file and install it, your data stays). Otherwise like 2.6.0: Help improve the sim, Team Coach for Club Contest and Peak Challenge, Reminders and match history as in the HFH Client on the PC."
 }
