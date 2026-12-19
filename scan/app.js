@@ -44,7 +44,7 @@
     estOk: '<b>All players have values.</b> The percentages are based on your settings.',
     navApp: 'App: account from the game', appH1: 'The "Fly High Hub" app for Android',
     appLead: 'At login the app reads your whole account from the game and puts it into the Hub: players with level, star and skills, legendary potentials, memories, coaches, cheers, plus diamonds, SP tickets and your SP pity for the pull planner. No typing, no screenshots.',
-    appDl: '⬇ Download the app (APK, 1.2 MB)', appVer: 'phone or emulator (e.g. LDPlayer)',
+    appDl: '⬇ Download the app (APK, 1.4 MB)', appVer: 'phone or emulator (e.g. LDPlayer)',
     appTestDl: '⬇ Test version for testers', appFail: 'Android says “App not installed”? Then a newer version is already on the phone (for example a test version): take the test version. If that does not help, the old app was signed differently: uninstall the old app first, then install again.',
     appNoteT: 'Global only, read only.', appNote: 'The app works with the Global version (Garena). It passes every packet to the game unchanged, sends nothing extra to Garena and changes nothing in the game. Unofficial fan tool, not made by Garena or the developers.',
     appStepsT: 'How it works',
@@ -70,7 +70,7 @@
     appHud3: 'Read only: the overlay gets a copy of the packets and does the maths on your device. It taps nothing in the game and sends nothing to Garena. Touches pass through the overlay; use the "HFH" grip to move or fold it, ✕ hides it.',
     appHud4: 'Android 15 and 16: if "Display over other apps" is greyed out, open the app info of the app, tap ⋮ at the top right and then "Allow restricted settings". The app also shows you the way itself.',
     appUpdT: 'Updates',
-    appUpd: 'From 2.2 on the app fetches new versions itself: it tells you about an update when you open it, or you tap "Check for updates" at the bottom of "Game & account". Still on an older version? Download the APK from here once and install it over the old app. Your settings and the last read state are kept.',
+    appUpd: 'The app tells you about new versions when you open it, or you tap "Check for updates" at the bottom of "Game & account". From 2.6.1 on the browser then downloads the new APK: open the file and install it. Still on an older version? Download the APK from here once and install it over the old app. Your settings and the last read state are kept.',
     appSha: 'Checksum (SHA-256):',
     appCapT: 'Record matches for research', appCap: 'Want to show what really happens on a skill, a substitution or a libero swap? In the app under "Game & account" switch on "Record matches" (agree once), connect and play. Note briefly what to look for, then "Send to Emder". Only the match packets are kept (lineups with the names in the match, rallies, skills, substitutions, result), no login or account data. Only Emder can see the recordings; they help make the simulator calculate exactly like the game.'
   };
@@ -163,7 +163,7 @@
   $$('.snav [data-tab]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.tab)));
   // test channel (app/test/update.json): only shown while it is newer than the released app
   fetch('/app/test/update.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(t => {
-    const rel = 11; // versionCode of /app/Fly-High-Hub.apk
+    const rel = 20; // versionCode of /app/Fly-High-Hub.apk
     if (!t || !(t.versionCode > rel) || !/^https:\/\/fly-high-hub\.pages\.dev\/app\/test\/[\w.-]+\.apk$/.test(t.url || '')) return;
     const a = document.getElementById('appTestDl'); a.href = new URL(t.url).pathname; a.setAttribute('download', a.href.split('/').pop());
     document.getElementById('appTestVer').textContent = String(t.versionName || '').replace(/[^\w.]/g, '');
