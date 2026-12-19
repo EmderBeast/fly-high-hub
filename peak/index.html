@@ -15811,12 +15811,14 @@ function init() {
   render();
   teamFromLink();
 }
+// 19.12.2026 (hub only): peak-drag.js (Spieler auf dem Spielfeld ziehen und tauschen) braucht den Seitenzustand
+HFH.peakDrag = {S, memberAt, ch, short, markChanged, render, toast};
 init();
 })();
 </script>
 <link rel="stylesheet" href="peak-why.css"><script src="peak-why.js"></script><script src="peak-fit-data.js"></script><script src="peak-fit.js"></script><link rel="stylesheet" href="peak-up-v3.css">
 <link rel="stylesheet" href="peak-mobile.css"><script src="peak-up-v3.js"></script>
-<script src="peak-bnav.js"></script><script src="memcond-data.js"></script><script src="memwhy.js"></script><script src="teamwhy.js"></script><script src="../com/lib.js?v=1"></script><script src="comtake.js?v=1"></script>
+<script src="peak-bnav.js"></script><script src="peak-drag.js?v=1"></script><script src="memcond-data.js"></script><script src="memwhy.js"></script><script src="teamwhy.js"></script><script src="../com/lib.js?v=1"></script><script src="comtake.js?v=1"></script>
 <script>/* 28.11.2026: texts of the team rating like the game (bonds, cheers) */
 if (window.HFH && HFH.peakAdd) HFH.peakAdd({
   'Einsatz-Bonds': 'Deployment bonds', 'Cheers': 'Cheers',

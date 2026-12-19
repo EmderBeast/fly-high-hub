@@ -7,7 +7,7 @@
 //   /wiki/vid/* (Videos, Range-Anfragen), alles außer GET, fremde Seiten (Schriften, Discord), Anfragen mit Range-Kopf.
 // - Vorab geladen wird nur die kleine Hülle. Wiki/CC/Peak landen erst nach dem ersten Besuch im Cache (CC ist mehrere MB groß).
 // Neue Fassung: VERSION hochzählen, dann räumt "activate" die alten Caches weg.
-const VERSION = "2026-12-19d";
+const VERSION = "2026-12-19m";
 const SHELL = "hub-shell-" + VERSION, PAGES = "hub-pages-" + VERSION, IMG = "hub-img-" + VERSION;
 const IMG_MAX = 1500;            // so viele Bilder/Modelle höchstens, die ältesten fliegen raus
 const BIG = 12 * 1024 * 1024;    // größere Antworten nicht speichern
