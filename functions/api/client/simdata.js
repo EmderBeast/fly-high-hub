@@ -24,6 +24,9 @@
 // SIMDATA_OFF=1 schaltet das Annehmen ab (Client zeigt dann nichts an, er versucht es beim nächsten Match wieder).
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_UP = 3_000_000, MAX_RAW = 40_000_000, PART = 1_500_000, MAX_TOTAL = 2_000_000_000, PER_DAY = 40, LIST_MAX = 500;
+// Test-Matches aus "My list" (pm/fr) spielt der Bot die ganze Nacht: eigenes, höheres Tageslimit je Anschluss (20.12.2026,
+// 132 Freundschaftsspiele in einer Nacht blieben sonst nach 40 tagelang im Client liegen)
+const PER_DAY_TEST = 200;
 const CODES = ["gl", "na", "jp", "tw", "sea", "kr", "cn"], KNOWN = { "garena:3019": "gl" }, LS = /^[a-z0-9]{1,16}:\d{1,9}$/; // wie seen.js
 const SIM_KINDS = ["cc", "peak", "tc"]; // Club Contest (pvp_type 9), Peak Challenge/Arena (2), Triple Clash (15)
 // 19.12.2026 (Emder: Tests aus "My list" sollen Punkte geben): Practice Match (FIGHT_SOURCE 3) und Friend Challenge (pvp_type 21)
@@ -112,9 +115,10 @@ async function upload(req, env, db) {
   if (chk.error) return err(chk.error);
   if (chk.head.kind !== kind || chk.lines < 1) return err("kind");
   const day = new Date().toISOString().slice(0, 10);
-  const k = await sha256((req.headers.get("cf-connecting-ip") || "?") + "|" + day + "|" + (env.SIMDATA_SALT || "hfh-sim"));
+  const test = TEST_KINDS.includes(kind);
+  const k = await sha256((req.headers.get("cf-connecting-ip") || "?") + "|" + day + "|" + (env.SIMDATA_SALT || "hfh-sim") + (test ? "|test" : ""));
   const r = await db.prepare(`SELECT n, day FROM client_simdata_rate WHERE k = ?`).bind(k).first();
-  if (r && r.day === day && r.n >= PER_DAY) return err("limit", 429);
+  if (r && r.day === day && r.n >= (test ? PER_DAY_TEST : PER_DAY)) return err("limit", 429);
   const tot = await db.prepare(`SELECT COALESCE(SUM(size), 0) AS s FROM client_simdata`).first();
   if (tot.s + buf.length > MAX_TOTAL) return err("full", 507);
   const ver = String(req.headers.get("x-hfh-version") || "").replace(/[^\w.\-]/g, "").slice(0, 20);

@@ -32,6 +32,7 @@ const KINDS = new Set(["cc", "peak", "tc", "pm", "fr"]);   // pm = Practice Matc
 // pvp_type, den der Prüfer für diese Arten sehen muss (sonst wurde ein anderes Match als Test-Match hochgeladen)
 const PVP_OF = { pm: 3, fr: 21 };
 const CLAIMS_PER_DAY = 60;
+const CLAIMS_PER_DAY_TEST = 200;   // pm/fr aus "My list" (der Bot spielt viele Matches am Stück), eigene Zählung
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS st_scans (sid INTEGER PRIMARY KEY, t INTEGER, srv TEXT, kind TEXT, keys TEXT, err TEXT)`,
   `CREATE TABLE IF NOT EXISTS st_claims (mh TEXT PRIMARY KEY, uid TEXT NOT NULL, srv TEXT, kind TEXT, t INTEGER, sid INTEGER, state INTEGER NOT NULL DEFAULT 0, pts INTEGER NOT NULL DEFAULT 0, why TEXT)`,
@@ -241,8 +242,9 @@ async function claim(req, db, L, uid, b, verify) {
   const up = await db.prepare(`SELECT * FROM client_simdata WHERE mh = ?`).bind(mh).first().catch(() => null);
   if (!up) return err("no_upload", 404);   // erst hochladen, dann melden (der Client versucht es später wieder)
   const since = Date.now() - 864e5;
-  const n = await db.prepare(`SELECT COUNT(*) AS n FROM st_claims WHERE uid = ? AND t > ?`).bind(uid, since).first();
-  if (n && n.n >= CLAIMS_PER_DAY) return err("limit", 429);
+  const test = kind === "pm" || kind === "fr";
+  const n = await db.prepare(`SELECT COUNT(*) AS n FROM st_claims WHERE uid = ? AND t > ? AND (kind IN ('pm', 'fr')) = ?`).bind(uid, since, test ? 1 : 0).first();
+  if (n && n.n >= (test ? CLAIMS_PER_DAY_TEST : CLAIMS_PER_DAY)) return err("limit", 429);
   const srv = SERVERS.has(String(up.srv || "")) ? up.srv : SERVERS.has(srvIn) ? srvIn : "";
   try { await db.prepare(`INSERT INTO st_claims (mh, uid, srv, kind, t, sid, state) VALUES (?, ?, ?, ?, ?, ?, 0)`).bind(mh, uid, srv, kind, Date.now(), up.id).run(); }
   catch (e) { return json({ ok: true, dup: true }); }
