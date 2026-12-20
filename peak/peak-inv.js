@@ -16,6 +16,7 @@ const RAR_ORDER = {SP: 0, UR: 1, SSR: 2, SR: 3, R: 4, N: 5};
 // release order (hfh-builder's player bank, oldest first), as in the CC-Simulator's player selection
 const REL_IDX = {}; (HFH.BUILDER_ORDER || []).forEach((id, i) => { REL_IDX[id] = i; });
 const relIdx = id => REL_IDX[id] ?? 9999;
+const memRel = m => relIdx(m.id % 10000);   // Memories nach Erscheinen ihres Charakters (20.12.2026)
 const short = id => ch(id) ? HFH.shortName(ch(id).name) : '?';
 
 // ---------------------------------------------------------------- potentials: the CC-Simulator's helpers
@@ -370,7 +371,7 @@ function bindChars(root) {
 function playerDlgHtml(id) {
   const c = ch(id); if (!c) return '';
   const r = rosterOf(id), mx = HFH.skillMaxOf(c), wear = memWearers();
-  const mems = D.memories.filter(m => m.pos === c.pos && ownMem(m.id)).sort((a, b) => (RAR_ORDER[a.rarity] - RAR_ORDER[b.rarity]) || a.name.localeCompare(b.name));
+  const mems = D.memories.filter(m => m.pos === c.pos && ownMem(m.id)).sort((a, b) => (RAR_ORDER[a.rarity] - RAR_ORDER[b.rarity]) || (memRel(a) - memRel(b)) || a.id - b.id);
   const sk = k => c.skills && c.skills[k] ? `<label class="field"><span>${k}</span><select data-ivsk="${k}">${Array.from({length: mx[k] + 1}, (_, v) => `<option value="${v}" ${v === r.skill[k] ? 'selected' : ''}>${v}</option>`).join('')}</select></label>` : '';
   const pcs = worn(id), pot = potOf(pcs);
   return `<dialog class="iv-dlg iv-dpiece" id="ivPdlg" aria-labelledby="ivPdT">
@@ -431,7 +432,7 @@ function bindMems(root) {
   const draw = () => {
     const wear = memWearers(), w = words(IV.mq);
     const items = D.memories.filter(m => memOk(m) && (!IV.monly || ownMem(m.id)) && (IV.mpos === 'all' || m.pos === IV.mpos) && (!IV.mrar.size || IV.mrar.has(m.rarity)) && w.every(x => (m.name + ' ' + m.pos + ' ' + m.rarity).toLowerCase().includes(x)))
-      .sort((a, b) => ((ownMem(b.id) ? 1 : 0) - (ownMem(a.id) ? 1 : 0)) || (RAR_ORDER[a.rarity] - RAR_ORDER[b.rarity]) || (b.id - a.id));
+      .sort((a, b) => ((ownMem(b.id) ? 1 : 0) - (ownMem(a.id) ? 1 : 0)) || (RAR_ORDER[a.rarity] - RAR_ORDER[b.rarity]) || (memRel(a) - memRel(b)) || (a.id - b.id));
     count.innerHTML = `<span data-noi18n>${fmt(items.length)}</span> <span>Memories</span>`;
     grid.innerHTML = items.map(m => memCardHtml(m, ownMem(m.id), wear.get(m.id))).join('') || '<p class="ai-p muted">Keine Treffer.</p>';
     grid.querySelectorAll('.ai-mw > .mpc').forEach(b => b.addEventListener('click', () => {

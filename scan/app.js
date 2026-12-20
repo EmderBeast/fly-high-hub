@@ -290,7 +290,7 @@
     const ids = teamIds(), benchIds = new Set(r.bench.map(b => b.id));
     $('#vals').innerHTML = ids.map(id => {
       const c = S.byId[id], v = S.vals[id]; if (!c || !v) return '';
-      const ml = mems.filter(m => m.p === c.pos).sort((a, b) => RO.indexOf(a.r) - RO.indexOf(b.r) || a.id - b.id);
+      const ml = mems.filter(m => m.p === c.pos).sort((a, b) => RO.indexOf(a.r) - RO.indexOf(b.r) || (window.hfhRelIdx ? window.hfhRelIdx(a.id % 10000) - window.hfhRelIdx(b.id % 10000) : 0) || a.id - b.id);   // nach Erscheinen (relorder.js)
       const src = v.src === 'cc' ? tx('srcCC') : v.src === 'user' ? tx('srcUser') : v.src === 'ocr' ? tx('srcOcr') : tx('srcDef');
       const slot = r.slots.find(s => s.id === id), where = slot ? tx('pos')(slot.pos) : tx('benchSlot');
       return `<div class="vr src-${v.src}" data-v="${id}">
