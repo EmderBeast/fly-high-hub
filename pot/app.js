@@ -94,6 +94,17 @@
   const buildAt = (c, lv) => (lv === 'r0' && (c.b.r0 || c.b.r2)) || (lv === 'r2' && c.b.r2) || c.b.r4;   // unter R2 ohne eigenen Eintrag: wie R2–R3
   // the four substats of the perfect piece (like guidePresets in the CC: the best four by gain per roll)
   const top4 = b => (b.subs || []).slice().sort((x, y) => y[1] - x[1]).slice(0, 4);
+  // Nebenwerte zum Anzeigen (Emder 20.12.2026: in Peak nicht nur "fast egal", sondern trotzdem die wahrscheinlich beste Reihenfolge):
+  // messbar besser -> diese; Peak ohne messbaren Wert -> die CC-Reihenfolge derselben Karte (dort genau messbar; Emder: "aus CC Anhaltspunkte nehmen").
+  // tiny: Wirkung winzig; cc: Reihenfolge aus Club Contest
+  const subPick = (c, b) => {
+    const t = top4(b), ok = t.filter(subOk);
+    if (ok.length || M !== 'peak') return { list: ok.map(([k]) => k), tiny: false, cc: false };
+    const cc = CH.find(x => x.id === c.id), cl = cc ? top4(cc.b.r4).filter(x => x[1] > 0.005).slice(0, 3).map(([k]) => k) : [];
+    return { list: cl, tiny: !!cl.length, cc: !!cl.length };
+  };
+  const subNote = (sp, en) => !sp.tiny ? '' : en ? (sp.cc ? 'tiny in Peak, order from Club Contest' : 'tiny in Peak')
+    : T(sp.cc ? 'winzig in Peak, Reihenfolge aus CC' : 'winzig in Peak', sp.cc ? 'tiny in Peak, order from CC' : 'tiny in Peak');
   // rolls of the four good substats over the six "average good" pieces (11 / 9 / 6 / 4)
   const AVG = (() => { const n = [0, 0, 0, 0]; for (const piece of P.avg) for (const r of piece) if (r[0] !== 'b') n[r[0]] += r[1]; return n; })();
   const AVG_ALL = P.avg.reduce((a, piece) => a + piece.reduce((s, r) => s + r[r.length - 1], 0), 0);
@@ -178,7 +189,7 @@
   const mainsTxt = (c, b) => ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k); return `<span class="ms"><i>${k}</i>${t.any ? T('egal', 'any') : esc(t.list.map(mainName).join(' / '))}</span>`; }).join('');
   function rowHtml(c) {
     const b = buildAt(c, S.lv), two = (P.groups[b.two] || []).filter(s => s !== b.s4);
-    const subs = top4(b).filter(subOk).map(([k]) => esc(keyName(k)));
+    const sp = subPick(c, b), subs = sp.list.map(k => esc(keyName(k)));
     const open = S.open.has(c.id), rg = resGroups(c);
     // Resonanz auf einen Blick: gleich bei jeder Stufe oder welche Stufen sich unterscheiden
     const resTag = M === 'peak' ? gainTag(c) : rg.length === 1 ? `<span class="rs eq" title="${T('Sets, Hauptwerte und Nebenwerte ändern sich mit der Resonanz nicht.', 'Sets, main stats and substats do not change with resonance.')}">= ${T('jede Resonanz', 'every resonance')}</span>`
@@ -190,7 +201,7 @@
         <span class="bl">
           <span class="sets"><b>4×</b> ${esc(b.s4)} <b>+ 2×</b> ${esc(two.join(' / '))}</span>
           <span class="mains">${mainsTxt(c, b)}</span>
-          <span class="subs">${subs.length ? subs.join(' <i>›</i> ') : T('Nebenwerte fast egal', 'substats barely matter')}</span>
+          <span class="subs">${subs.length ? subs.join(' <i>›</i> ') + (sp.tiny ? ` <small>(${esc(subNote(sp))})</small>` : '') : T('Nebenwerte fast egal', 'substats barely matter')}</span>
           ${memRow(c)}
         </span>
         <span class="chev" aria-hidden="true">▾</span>
@@ -264,7 +275,9 @@
       </div>${intro}</details>`;
   }
   function detHtml(c) {
-    const b = buildAt(c, S.lv), r4 = c.b.r4, two = (P.groups[b.two] || []).filter(s => s !== b.s4), T4 = top4(b);
+    const b = buildAt(c, S.lv), r4 = c.b.r4, two = (P.groups[b.two] || []).filter(s => s !== b.s4), sp4 = subPick(c, b);
+    // Peak ohne messbaren Nebenwert: Reihenfolge der Tabelle aus CC (alle als "bringt kaum etwas" markiert)
+    const T4 = sp4.cc ? (() => { const cc = CH.find(x => x.id === c.id), t = top4(cc.b.r4).map(([k]) => k), pk = new Map((b.subs || []).map(x => [x[0], x])); return t.map(k => pk.get(k) || [k, 0, 0]); })() : top4(b);
     const rg = resGroups(c), gNow = rg.find(x => x.lv.includes(S.lv)) || rg[rg.length - 1];
     const pk = c.pk, low = pk && !(pk.g > Math.max(0.1, 2 * (pk.gs || 0)));
     const lvNote = M === 'peak'
@@ -303,7 +316,7 @@
         <table class="t"><thead><tr><th>${T('Platz', 'Slot')}</th><th>Set</th><th>${T('Hauptwert', 'Main stat')}</th></tr></thead><tbody>${rows}</tbody></table>
         <p class="small muted">${T('Welche der übrigen Plätze aus dem 4er- und welche aus dem 2er-Set kommen, ist egal. Nur Platz I hängt am Set.', 'Which of the other slots come from the 4-set or the 2-set does not matter. Only slot I depends on the set.')}</p></section>
       <section class="box"><h3>${T('2. Nebenwerte auf jedem Teil', '2. Substats on every piece')}</h3>
-        <table class="t subs"><thead><tr><th></th><th>${T('Nebenwert', 'Substat')}</th><th>${T('Würfe', 'Rolls')}</th><th>${T('Wert', 'Value')}</th><th></th></tr></thead><tbody>${subRows}</tbody></table>
+        <table class="t subs"><thead><tr><th></th><th>${T('Nebenwert', 'Substat')}</th><th>${T('Würfe', 'Rolls')}</th><th>${T('Wert', 'Value')}</th><th></th></tr></thead><tbody>${subRows}</tbody></table>${sp4.cc ? `<p class="small muted">${T('In Peak bringt kein Nebenwert messbar mehr Punkte (im Rauschen von 200 Matches). Warum so wenig: Ein Wurf gibt nur ein paar Punkte oder Prozent auf einen Wert. In Peak entscheiden vor allem Skills, Ults, Specialty und die Mitspieler über einen Ballwechsel, ein paar Prozent mehr drehen sehr selten einen Punkt. Bei Blockern, Liberos und Zuspielern ist es noch weniger, weil ihre eigenen Aktionen kaum direkt punkten. Die Reihenfolge oben ist deshalb die aus Club Contest, wo sie genau messbar ist.', 'In Peak no substat gives measurably more points (within the noise of 200 matches). Why so little: one roll adds only a few points or percent to one stat. In Peak, skills, ults, specialty and teammates decide most rallies, and a few % more rarely flips a point. For blockers, liberos and setters it is even less, because their own actions rarely score directly. So the order above is the one from Club Contest, where it can be measured precisely.')}</p>` : ''}
         <p class="small muted">${T('Perfekt: 4 Nebenwerte genau aus dieser Liste und alle 4 Extra-Würfe (+3, +6, +9, +12) auf Nr. 1. Gleich auf allen sechs Teilen.', 'Perfect: exactly these 4 substats and all 4 extra rolls (+3, +6, +9, +12) on no. 1. The same on all six pieces.')}</p></section>
       ${memHtml(c)}
       <section class="box wide"><h3>${T('4. So sollte es im Spiel aussehen', '4. What it should look like in the game')}</h3>
@@ -399,7 +412,7 @@
   // /b/<cc|peak>/<id> (functions/b) zeigt es in Discord unter dem Link.
   function ogHtml(c) {
     const b = c.b.r4, two = (P.groups[b.two] || []).filter(s => s !== b.s4), d = memOf(c);
-    const subs = top4(b).filter(subOk).map(([k]) => esc(keyName(k)));
+    const sp = subPick(c, b), subs = sp.list.map(k => esc(keyName(k)));
     const mains = ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k); return `<div class="os"><i>${k}</i><span>${t.any ? 'any' : t.list.map(x => esc(mainName(x))).join('<small> or </small>')}</span></div>`; }).join('');
     const pk = c.pk, low = M === 'peak' && pk && lowGain(pk);
     let mem = '';
@@ -425,8 +438,8 @@
         <h2>Potentials${low ? ' <small>(hardly measurable in Peak)</small>' : ''}</h2>
         <p class="osets"><b>4×</b> ${esc(b.s4)} <b>+ 2×</b> ${esc(two.join(' / '))}</p>
         <div class="oslots"><div class="os"><i>I</i><span>${esc(STAT[b.I] || b.I || '')} <small>(from the set)</small></span></div>${mains}</div>
-        <p class="osubs"><b>Substats</b> ${subs.length ? subs.join(' <i>›</i> ') : 'barely matter'}</p>
-        <p class="orole">${esc((ROLEWHY[c.r] || ['', ''])[1])}</p>
+        <p class="osubs"><b>Substats</b> ${subs.length ? subs.join(' <i>›</i> ') + (sp.tiny ? ` <small>(${subNote(sp, true)})</small>` : '') : 'barely matter'}</p>
+        <p class="orole">${sp.tiny ? '<b>Why so small?</b> In Peak, skills, ults, specialty and teammates decide most rallies. A few % more stats rarely flip a point.' : esc((ROLEWHY[c.r] || ['', ''])[1])}</p>
       </div>
       <div class="om">${mem}</div>
       <div class="of"><b>FLY HIGH HUB</b><span>Full build, every tested option and why: fly-high-hub.pages.dev</span></div>
@@ -537,10 +550,10 @@
     const fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.href = '/fonts/fonts.css'; document.head.appendChild(fl);
     document.body.className = 'og'; document.body.innerHTML = c ? ogHtml(c) : '<p>unknown card</p>';
     if (c) {   // Titel + Kurztext für die Link-Vorschau (shots.cjs schreibt sie nach img/build/index.json)
-      const b = c.b.r4, two = (P.groups[b.two] || []).filter(x => x !== b.s4), d = memOf(c), subs = top4(b).filter(subOk).map(([k]) => keyName(k));
+      const b = c.b.r4, two = (P.groups[b.two] || []).filter(x => x !== b.s4), d = memOf(c), sp = subPick(c, b), subs = sp.list.map(k => keyName(k));
       const mains = ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k); return k + ' ' + (t.any ? 'any' : t.list.map(mainName).join(' / ')); }).join(' · ');
       const mem = d ? (memMatters(d) ? 'Best memory: ' + memWho(d.t5[0][0]) + (memAlts(d).some(memTie) ? ' (or an equally good one)' : '') : 'Memory: any, barely matters') : '';
-      window.OG_META = { t: tc(c.n) + (c.v ? ' (' + c.v + ')' : ''), d: [`4× ${b.s4} + 2× ${two.join(' / ')}`, mains, subs.length ? 'Substats: ' + subs.join(' › ') : '', mem].filter(Boolean).join(' · ') + '.' };
+      window.OG_META = { t: tc(c.n) + (c.v ? ' (' + c.v + ')' : ''), d: [`4× ${b.s4} + 2× ${two.join(' / ')}`, mains, subs.length ? 'Substats: ' + subs.join(' › ') + (sp.tiny ? ' (tiny effect)' : '') : '', mem].filter(Boolean).join(' · ') + '.' };
     }
     return;
   }
