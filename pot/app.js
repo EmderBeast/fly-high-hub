@@ -324,8 +324,8 @@
         </ul></section>
       ${calcHtml(c)}
     </div>
-    ${M === 'peak' ? `<p class="small muted">${T('Dieselbe Karte im Club Contest:', 'The same card in Club Contest:')} <a href="/#pot/perfect/${c.id}" target="_top">Potentials (CC)</a></p>`
-      : `<p class="small muted">${T('Ausprobieren mit deinen eigenen Teilen:', 'Try it with your own pieces:')} <a href="/#cc/potential-calculator" target="_top">${T('Potential-Rechner', 'Potential calculator')}</a>${PK && PK.chars[c.id] ? ` · ${T('Dieselbe Karte in Peak:', 'The same card in Peak:')} <a href="/#pot/perfect-peak/${c.id}" target="_top">Potentials (Peak)</a>` : ''}</p>`}`;
+    ${M === 'peak' ? `<p class="small muted">${T('Dieselbe Karte im Club Contest:', 'The same card in Club Contest:')} <a href="/#cc/potentials/${c.id}" target="_top">CC Potentials</a></p>`
+      : `<p class="small muted">${T('Ausprobieren mit deinen eigenen Teilen:', 'Try it with your own pieces:')} <a href="/#cc/potential-calculator" target="_top">${T('Potential-Rechner', 'Potential calculator')}</a>${PK && PK.chars[c.id] ? ` · ${T('Dieselbe Karte in Peak:', 'The same card in Peak:')} <a href="/#peak/potentials/${c.id}" target="_top">Peak Potentials</a>` : ''}</p>`}`;
   }
   function render() {
     const list = shown();

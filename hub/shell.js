@@ -35,7 +35,7 @@
     ["cc/inventory", "cc-home", "", "Inventar (CC)", "Inventory (CC)", "Deine Spieler, Memories, Potentials und Coaches für den CC-Simulator.", "Your players, memories, potentials and coaches for the CC simulator."],
     ["wiki/cc-videos", "cc-home", "", "CC-Videos", "CC videos", "Erklärvideos zu Club Contest: Bestteams mit Rechnung, Guides, kommende SPs.", "Club Contest explainer videos: best teams with the math, guides, upcoming SPs."],
     // 19.12.2026 (Emder: „die sollen dann im Reiter CC und Peak stehen“): Potentials (CC) / (Peak), beide an 7. Stelle nach den Videos
-    ["pot/perfect", "cc-home", "", "Potentials (CC)", "Potentials (CC)", "Für jede Karte die besten Potentials im Club Contest: Sets, Hauptwerte, Nebenwerte (auch je Resonanz), perfekte Zielwerte und alle getesteten Möglichkeiten.", "For every card the best potentials in Club Contest: sets, main stats, substats (also per resonance), perfect target values and every tested option.", 1],
+    ["pot/perfect", "cc-home", "", "CC Potentials", "CC Potentials", "Für jede Karte die besten Potentials im Club Contest: Sets, Hauptwerte, Nebenwerte (auch je Resonanz), perfekte Zielwerte und alle getesteten Möglichkeiten.", "For every card the best potentials in Club Contest: sets, main stats, substats (also per resonance), perfect target values and every tested option.", 1],
     ["scan/team", "cc-home", "", "Team-Scanner", "Team scanner", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt und im CC-Simulator geprüft. Alles bleibt in deinem Browser.", "Upload a lineup screenshot: the cards are recognised and checked in the CC simulator. Everything stays in your browser."],
     ["wiki/club-contest", "cc-home", "", "Club-Contest-Plan", "Club Contest schedule", "Welche Schule ist diese Woche dran? Ablauf, Bosse, Reihenfolge.", "Which school is up this week? Schedule, bosses, order."],
     // Peak: alles für Peak Challenge
@@ -45,7 +45,7 @@
     ["peak/tierlist", "peak-home", "", "Peak-Tierlist", "Peak tier list", "Spieler-Rangliste für Peak.", "Player ranking for Peak."],
     ["peak/inventory", "peak-home", "", "Inventar (Peak)", "Inventory (Peak)", "Deine Spieler für die Peak-Simulation.", "Your players for the Peak simulation."],
     ["wiki/peak-videos", "peak-home", "", "Peak-Videos", "Peak videos", "Erklärvideos zu Peak Challenge: Guide, Bestteams, Tierliste, kommende SPs.", "Peak Challenge explainer videos: guide, best teams, tier list, upcoming SPs."],
-    ["pot/perfect-peak", "peak-home", "", "Potentials (Peak)", "Potentials (Peak)", "Für jede Karte die besten Potentials in der Peak Challenge, eigene Rechnung mit der Peak-Engine: Sets, Hauptwerte, Nebenwerte, Wirkung und alle getesteten Möglichkeiten.", "For every card the best potentials in Peak Challenge, calculated with the Peak engine: sets, main stats, substats, effect and every tested option.", 1],
+    ["pot/perfect-peak", "peak-home", "", "Peak Potentials", "Peak Potentials", "Für jede Karte die besten Potentials in der Peak Challenge, eigene Rechnung mit der Peak-Engine: Sets, Hauptwerte, Nebenwerte, Wirkung und alle getesteten Möglichkeiten.", "For every card the best potentials in Peak Challenge, calculated with the Peak engine: sets, main stats, substats, effect and every tested option.", 1],
     ["peak/improve", "peak-home", "", "Peak-Team verbessern", "Improve Peak team", "Welcher Tausch dein Peak-Team am meisten stärkt.", "Which swap improves your Peak team the most."],
     // Diamanten & Pulls: reichen die Diamanten, lohnt das Banner, wen als Nächstes
     ["wiki/diamond-calculator", "pulls", "", "Diamanten-Rechner & Pull-Planer", "Diamond calculator & pull planner", "Reichen meine Diamanten bis zum Wunsch-Banner?", "Will my diamonds last until the banner I want?", 1],
@@ -101,7 +101,11 @@
   // CC- und eine Peak-Fassung, ein Menü-Eintrag mit Schalter oben (peak/potentials stand vorher allein unter „For pros“)
   const TWIN = { "peak/lineup": "cc/lineup", "peak/inventory": "cc/inventory", "wiki/peak-videos": "wiki/cc-videos", "peak/ai-coach": "cc/ai-coach", "peak/tierlist": "cc/tierlist", "peak/rules": "cc/rules", "peak/meta": "cc/meta", "pot/perfect-peak": "pot/perfect" };
   // 19.12.2026: alte Potential-Guide-Seiten -> die zusammengelegte Seite (Links aus Bot, Discord, Videos gehen weiter, auch mit /<Karten-id>)
-  const MOVED = { "cc/potential-guide": "pot/perfect", "peak/potentials": "pot/perfect-peak" };
+  const MOVED = { "cc/potential-guide": "pot/perfect", "peak/potentials": "pot/perfect-peak", "cc/potentials": "pot/perfect" };
+  // 20.12.2026 (Emder): sprechende Adressen für die Potential-Seiten. Intern bleiben pot/perfect(-peak) (Pins, Namen, Menü-Merker),
+  // in der Adresszeile und in Links steht #cc/potentials bzw. #peak/potentials (MOVED leitet zurück; alte Links gehen weiter).
+  const PRETTY = { "pot/perfect": "cc/potentials", "pot/perfect-peak": "peak/potentials" };
+  const pretty = h => { const s = String(h || "").split("/"), k = s.slice(0, 2).join("/"); return PRETTY[k] ? [PRETTY[k]].concat(s.slice(2)).join("/") : h; };
   const TWIN2 = {}; Object.keys(TWIN).forEach(k => { TWIN2[TWIN[k]] = k; });
   // Im Menü zusammengelegt (nur ein Eintrag) sind seit dem 17.12.2026 abends nur noch Release-Plan und die Peak-Regeln; die Team-Seiten
   // stehen einzeln in ihrem Bereich CC bzw. Peak.
@@ -259,14 +263,14 @@
       pages: "Was soll angezeigt werden?", pagesD: "Sobald du ein Häkchen änderst, wechselt die Ansicht auf „Custom“. Mit „Pro (alles)“ siehst du jederzeit alles, zurück auf „Custom“ ist deine Auswahl wieder da. Ausgeblendete Seiten bleiben über Links erreichbar. Mit ★ heftest du eine Seite an. Spieler, Videos, Teams usw. pinnst du mit 📌 direkt am Inhalt an.", proNow: "Gerade ist „Pro (alles)“ an: alles wird angezeigt. Die Häkchen zeigen deine Auswahl für „Custom“.",
       all: "Alle anhaken", rec: "Einsteiger-Auswahl", pin: "Oben anheften", reset: "Alles zurücksetzen",
       ren: "Umbenennen", moveT: "In welchem Menü", std: "Standard", origT: "Ursprünglicher Name", custReset: "Namen und Menüs zurücksetzen",
-      custD: "Mit ✏️ gibst du einer Seite einen eigenen Namen (leer lassen = wieder der normale Name). Mit der Auswahl daneben schiebst du sie in ein anderes Menü, zum Beispiel „Potentials (CC)“ zu „Charaktere“.",
+      custD: "Mit ✏️ gibst du einer Seite einen eigenen Namen (leer lassen = wieder der normale Name). Mit der Auswahl daneben schiebst du sie in ein anderes Menü, zum Beispiel „CC Potentials“ zu „Charaktere“.",
       order: "Reihenfolge", orderD: "Ziehe Bereiche (Tabs oben) und Seiten am Griff ⠿ an die Stelle, die du willst – am Handy Griff gedrückt halten und ziehen. Die Pfeile ▲ ▼ gehen auch. Neue Seiten reihen sich von selbst ein.", orderReset: "Reihenfolge zurücksetzen", orderBtn: "Reihenfolge ändern", drag: "Ziehen zum Verschieben", up: "Nach vorne", down: "Nach hinten", pinsH: "📌 Angepinnt (Startseite, „Für dich“ und Leiste oben)", unpin: "Lösen", close: "Fertig", saved: "Wird sofort gespeichert und gilt für Wiki, CC-Simulator, Peak und Team-Scanner." },
     en: { mode: "View", modes: { beginner: "Beginner", custom: "Custom", pro: "Pro (all)" }, modeT: { beginner: "Recommended selection to start with", custom: "Your own selection from ⚙️ Customize", pro: "Every page, more numbers and settings in all apps" }, title: "Customize", btn: "Customize", look: "Look", theme: "Style", themes: { hall: "Arena (default)", plain: "Plain", light: "Light (beta)" }, acc: "Accent colour", accs: { teal: "Teal", orange: "Orange", green: "Green", violet: "Violet", pink: "Pink" }, size: "Text size", sizes: { s: "Small", m: "Normal", l: "Large" },
       menu: "Menu", menus: { top: "Top (default)", both: "Top and left", side: "Left only" },
       pages: "What should be shown?", pagesD: "As soon as you change a tick, the view switches to “Custom”. “Pro (all)” shows everything at any time; back on “Custom” your selection returns. Hidden pages still open from links. Use ★ to pin a page. Pin players, videos, teams and more with 📌 right on the content.", proNow: "“Pro (all)” is on right now: everything is shown. The ticks show your “Custom” selection.",
       all: "Tick all", rec: "Beginner selection", pin: "Pin to top bar", reset: "Reset everything",
       ren: "Rename", moveT: "Which menu", std: "default", origT: "Original name", custReset: "Reset names and menus",
-      custD: "With ✏️ you give a page your own name (leave it empty for the normal name again). The list next to it moves the page to another menu, for example “Potentials (CC)” to “Characters”.",
+      custD: "With ✏️ you give a page your own name (leave it empty for the normal name again). The list next to it moves the page to another menu, for example “CC Potentials” to “Characters”.",
       order: "Order", orderD: "Drag sections (top tabs) and pages by the ⠿ handle to where you want them – on a phone, press and hold the handle, then drag. The ▲ ▼ arrows work too. New pages slot in by themselves.", orderReset: "Reset order", orderBtn: "Change order", drag: "Drag to move", up: "Move earlier", down: "Move later", pinsH: "📌 Pinned (home, “For you” and top bar)", unpin: "Unpin", close: "Done", saved: "Saved right away and used in the Wiki, CC simulator, Peak and Team scanner." }
   };
   const ACC_HEX = { teal: "#63d4e2", orange: "#f6a53a", green: "#5fd88a", violet: "#ae94ff", pink: "#ff7eb6" };
@@ -336,11 +340,11 @@
   }
   function curId() { return cur ? cur + "/" + subOf(cur) : ""; }
   function setHash() {
-    const h = curArea ? curArea : cur + (subOf(cur) ? "/" + subOf(cur) : "");
+    const raw = curArea ? curArea : cur + (subOf(cur) ? "/" + subOf(cur) : ""), h = curArea ? raw : pretty(raw);
     const hv = location.hash.slice(1), qi = hv.indexOf("?");   // Filter-Teil der Videoseiten (?o=new …) bleibt stehen, solange die Seite gleich ist
     if ((qi > 0 ? hv.slice(0, qi) : hv) !== h) history.replaceState(null, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : ""));
     paint();
-    if (window.HFHStat) HFHStat.page(h);   // Besucherzählung (hub/stats.js), ohne persönliche Daten
+    if (window.HFHStat) HFHStat.page(raw);   // Zählung unter dem inneren Namen (pot/perfect …), damit /stats/ weiter passt   // Besucherzählung (hub/stats.js), ohne persönliche Daten
   }
   function syncSub(id) {
     try {
@@ -484,7 +488,7 @@
     const all = pagesOf(a), heads = grouped(all);
     all.filter(r => (only === undefined || r[2] === only) && (!hidden(r[0]) || r[0] === id0)).forEach(r => {
       if (heads && r[2] !== g) { g = r[2]; if (g && GROUPS[g]) lis += `<li class="grp">${GROUPS[g][L() === "de" ? 0 : 1]}</li>`; }
-      lis += `<li><a href="${EXT[r[0]] || "#" + modeId(r[0])}"${r[0] === id0 ? ' aria-current="page"' : ""}>${esc(L() === "de" ? r[3] : r[4])}</a></li>`;
+      lis += `<li><a href="${EXT[r[0]] || "#" + pretty(modeId(r[0]))}"${r[0] === id0 ? ' aria-current="page"' : ""}>${esc(L() === "de" ? r[3] : r[4])}</a></li>`;
     });
     return lis;
   }
@@ -772,7 +776,7 @@
   function renderArea() {
     const a = curArea; if (!a) return;
     const A = AREAS[a], t = TX[L()], rs = shownR(a), de = L() === "de";
-    const card = r => `<a class="card${r[7] ? " top" : ""}" href="${EXT[r[0]] || "#" + modeId(r[0])}"><span class="ch"><i class="cico" aria-hidden="true">${ico(r[0])}</i><b>${esc(de ? r[3] : r[4])}</b></span><span>${esc(de ? r[5] : r[6])}</span><em>${TWIN2[r[0]] && MERGED[TWIN2[r[0]]] ? "CC · Peak" : APP[r[0].split("/")[0]]}<s aria-hidden="true">→</s></em></a>`;
+    const card = r => `<a class="card${r[7] ? " top" : ""}" href="${EXT[r[0]] || "#" + pretty(modeId(r[0]))}"><span class="ch"><i class="cico" aria-hidden="true">${ico(r[0])}</i><b>${esc(de ? r[3] : r[4])}</b></span><span>${esc(de ? r[5] : r[6])}</span><em>${TWIN2[r[0]] && MERGED[TWIN2[r[0]]] ? "CC · Peak" : APP[r[0].split("/")[0]]}<s aria-hidden="true">→</s></em></a>`;
     let h = `<h1><span>${A.ico}</span>${(A.l || A)[L()]}</h1><p>${A.d[L()]}</p>`;
     const rec = recentList().filter(x => x.a === a).slice(0, 4);
     if (rec.length) h += `<h2>${ux().recent}</h2><div class="recent">${rec.map(x => `<a class="chip" href="#${esc(x.h)}"><i aria-hidden="true">${x.i}</i>${esc(x.n)}</a>`).join("")}</div>`;
@@ -1021,7 +1025,7 @@
     if (id === "pot") d.querySelectorAll("article.card[data-id]").forEach(a => {
       if (a.querySelector(":scope > .hubpin")) return;
       const nmEl = a.querySelector(".nm b"), im = a.querySelector(".hd img"), cid = a.dataset.id, pk = d.body.dataset.pm === "peak", pg = pk ? "pot/perfect-peak/" : "pot/perfect/";
-      a.insertAdjacentHTML("afterbegin", pinBtn({ id: pg + cid, h: pg + cid, k: "pot", t: (nmEl ? nmEl.textContent.trim() : cid) + (pk ? " (Peak)" : " (CC)"), img: im ? new URL(im.src).pathname : "" }, "ov"));
+      a.insertAdjacentHTML("afterbegin", pinBtn({ id: pg + cid, h: pretty(pg + cid), k: "pot", t: (nmEl ? nmEl.textContent.trim() : cid) + (pk ? " (Peak)" : " (CC)"), img: im ? new URL(im.src).pathname : "" }, "ov"));
     });
     if (id === "me") { const hero = d.querySelector("#pg-for-you > header.hero"); if (hero) putPanel(d, hero, "box"); }
     // Zustand aller Knöpfe auffrischen (nach Lösen woanders)
