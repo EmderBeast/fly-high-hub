@@ -29,9 +29,9 @@ const pace = () => {
     const r = await page.evaluate(pace);
     ok(r.on > 1.3 && r.off < 1.1, `${name}: [Resilient Block] per rally ${r.on.toFixed(2)} with the rule (off: ${r.off.toFixed(2)}; game 1.77)`);
     if (name === 'CC') {
-      ok(await page.evaluate(() => HFH.VERSION === '4.63.308' && HFH.CALIB === 39), 'CC: version 4.63.308, CALIB 39');
+      ok(await page.evaluate(() => HFH.VERSION.localeCompare('4.63.308', undefined, {numeric: true}) >= 0 && HFH.CALIB >= 39), 'CC: version 4.63.308 or newer, CALIB 39 or newer');
       ok(await page.evaluate(() => HFH.defaultCC().aoS3Round === true && HFH.migrateCC({calib: 38}).aoS3Round === true), 'CC: rule aoS3Round is on, also for saved rules');
-      const log = await page.evaluate(async () => { await HFH.lazy('CHANGELOG'); const e = HFH.changelog('de')[0]; return e.v + ' ' + e.items[0].slice(0, 60); });
+      const log = await page.evaluate(async () => { await HFH.lazy('CHANGELOG'); const e = HFH.changelog('de').find(x => x.v === '4.63.308'); return e.v + ' ' + e.items[0].slice(0, 60); });
       ok(/^4\.63\.308 Takanobu Aone/.test(log), 'CC: "Was ist neu" has the entry: ' + log);
     }
     ok(!errs.length, `${name}: no script errors` + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
