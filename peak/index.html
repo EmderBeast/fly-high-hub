@@ -11069,7 +11069,7 @@ K[2605] = k => {
     ar--;
     if (isPower(a)) k.self('kuS3a', 'Awareness', P('S3', 3), {dur: {nc: P('S3', 4)}, replace: true});
     else if (a.type === 'serve') sim.oppDebuff('back', 'kuS3s', P('S3', 6));
-    else if (a.type === 'receive') k.self('kuS3r', 'Reflex', P('S3', 7), {dur: {nc: P('S3', 8)}, replace: true});
+    else if (a.type === 'receive') k.self('kuS3r', 'Reflex', P('S3', 7), {dur: {nc: sim.cc.hoS3Nc !== false ? 1 : P('S3', 8)}, replace: true});   // rule hoS3Nc: 26053141-43 last 1 net crossing
     else if (a.type === 'block') sim.oppDebuff('front', 'kuS3b', 2);
   });
   k.on('skill', a => {
