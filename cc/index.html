@@ -15772,7 +15772,7 @@ function bindMemScreen(root) {
     const own = aiOwnMems(), words = memQ.toLowerCase().split(/\s+/).filter(Boolean);
     const mine = m => m.name.includes(c.name);
     const list = D.memories.filter(m => m.pos === c.pos && (!memRar.size || memRar.has(m.rarity)) && (!memOwnOnly || own.has(m.id)) && words.every(w => (m.name + ' ' + m.rarity).toLowerCase().includes(w)))
-      .sort((a, b) => (mine(b) - mine(a)) || (own.has(b.id) - own.has(a.id)) || (RAR_ORDER[a.rarity] - RAR_ORDER[b.rarity]) || (b.id - a.id));
+      .sort((a, b) => (mine(b) - mine(a)) || (own.has(b.id) - own.has(a.id)) || (RAR_ORDER[a.rarity] - RAR_ORDER[b.rarity]) || (memRel(a) - memRel(b)) || (a.id - b.id));
     count.textContent = list.length === 1 ? '1 Memory' : list.length + ' Memories';
     const cur = p.memory && p.memory.id;
     grid.innerHTML = `<button type="button" class="mpc none ${cur ? '' : 'on'}" data-mem="" aria-pressed="${!cur}"><span class="mpp"><span class="mpf">–</span></span><span class="mpn"><span>Keine Memory</span></span>${cur ? '' : '<span class="mpok" aria-hidden="true">✓</span>'}</button>`
@@ -16761,6 +16761,7 @@ let pickQ = '', pickPos = 'auto', pickGlobal = false, pickLow = true;
 const pickRar = new Set(), pickSpec = new Set(), pickSchool = new Set(), pickTags = new Set();
 const pickSt = {get q() { return pickQ; }, set q(v) { pickQ = v; }, tags: pickTags};
 const BORDER = {}; HFH.BUILDER_ORDER.forEach((id, i) => { BORDER[id] = i; });
+const memRel = m => (window.hfhRelIdx ? window.hfhRelIdx(m.id % 10000) : 9999);   // Memories nach Erscheinen ihres Charakters (relorder.js, 20.12.2026)
 const POS_CHIPS = [['auto', 'Passend'], ['Li', 'Libero'], ['MB', 'Middle Blocker'], ['OP', 'Opposite Hitter'], ['S', 'Setter'], ['WS', 'Wing Spiker'], ['all', 'Alle']];
 const RAR_CHIPS = ['SP', 'UR', 'SSR', 'SR', 'R', 'N'];
 const SPEC_CHIPS = [['Block', 'Block'], ['Power', 'Power Attack'], ['Quick', 'Quick Attack'], ['Receive', 'Receive'], ['Serve', 'Serve'], ['Set', 'Set']];
@@ -17500,7 +17501,7 @@ function bindCp(root, p) {
 }
 function playerHtml() {
   const p = getSel(), c = ch(p.id);
-  const memOpts = D.memories.filter(m => m.pos === c.pos).sort((a, b) => (RAR_ORDER[a.rarity] - RAR_ORDER[b.rarity]) || (b.id - a.id));
+  const memOpts = D.memories.filter(m => m.pos === c.pos).sort((a, b) => (RAR_ORDER[a.rarity] - RAR_ORDER[b.rarity]) || (memRel(a) - memRel(b)) || (a.id - b.id));
   const potSel = potPresetKey(p.pot, p.id), gps = guidePresets(p.id), aps = avgPresets(p.id), gpSel = gps.find(x => x.key === potSel), apSel = aps.find(x => x.key === potSel);
   const pot = p.pot || {};
   // skill levels by rarity (N and R 2/2/2/3, SR and up 3/3/3/5); only SR and up have an S3 that can need training
@@ -22268,7 +22269,7 @@ function bindAiMems(root) {
   const draw = () => {
     const own = aiOwnMems(), wear = invWearers(), w = words(AI.mq);
     const items = D.memories.filter(m => memGlobal(m) && (!AI.monly || own.has(m.id)) && (AI.mpos === 'all' || m.pos === AI.mpos) && (!AI.mrar.size || AI.mrar.has(m.rarity)) && w.every(x => (m.name + ' ' + m.pos + ' ' + m.rarity).toLowerCase().includes(x)))
-      .sort((a, b) => (RAR_ORDER[a.rarity] - RAR_ORDER[b.rarity]) || (b.id - a.id));
+      .sort((a, b) => (RAR_ORDER[a.rarity] - RAR_ORDER[b.rarity]) || (memRel(a) - memRel(b)) || (a.id - b.id));
     count.textContent = aiCount(items.length, 'nMems');
     grid.innerHTML = items.map(m => aiMemCardHtml(m, own.get(m.id) || 0, wear.get(m.id))).join('') || `<p class="ai-p muted">${esc(at('noHits'))}</p>`;
     grid.querySelectorAll('.ai-mw > .mpc').forEach(b => b.addEventListener('click', () => {
