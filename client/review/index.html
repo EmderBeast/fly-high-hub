@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unklare Belege – Fly High Hub</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+  :root { --bg: #0b1220; --card: #111b2e; --line: #22304a; --ink: #e7ecf5; --mute: #8b97ad; --soft: #a9b4c8; --acc: #46e0dc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { margin: 0 0 2px; font-size: 26px; } p { color: var(--soft); margin: 0 0 14px; } a { color: var(--acc); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 18px; }
+  button { background: #1a2740; color: var(--ink); border: 1px solid #2c3d5e; border-radius: 9px; padding: 6px 11px; font: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--acc); color: #0b1d1d; border-color: var(--acc); font-weight: 700; }
+  .msg { padding: 12px 14px; border-radius: 10px; background: #13213a; border: 1px solid #2c3d5e; }
+  main { max-width: 1000px; }
+  .g { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+  .g h2 { font-size: 18px; margin: 0; } .g .top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; }
+  .g .mute, .it .mute { color: var(--mute); font-size: 13px; } .g .why { margin: 8px 0; }
+  .srv { font-weight: 700; border-radius: 6px; padding: 0 7px; font-size: 12px; background: #2c3d5e; }
+  .it { border-top: 1px solid var(--line); margin-top: 10px; padding: 10px 0; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-start; }
+  .it .x { flex: 1 1 420px; min-width: 0; } .it ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; color: var(--soft); overflow-wrap: anywhere; }
+  button.y { background: #1d4d3c; border-color: #2f7d61; } button.n { background: #5a1f2a; border-color: #8c3443; } button:disabled { opacity: .5; cursor: default; }
+  input[type=search] { background: #0e1829; color: var(--ink); border: 1px solid #2c3d5e; border-radius: 9px; padding: 7px 11px; font: inherit; min-width: 220px; }
+  details > summary { cursor: pointer; color: var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Unklare Belege</h1>
+  <p>Nur für Emder. Der Prüfer gibt passende Belege selbst frei und lehnt unpassende ab. Hier steht, was er nicht erklären kann. Freigeben zählt den Beleg und gibt dem Spieler die Punkte. Ablehnen lässt ihn weg. Beides lässt sich hier nicht zurücknehmen.</p>
+  <div id="out" class="msg">Lade …</div>
+  <div id="app" hidden>
+    <div class="bar"><b id="sum"></b><span class="sp" style="flex:1"></span><input type="search" id="q" placeholder="Karte oder Skill suchen" aria-label="Karte oder Skill suchen"></div>
+    <div id="list"></div>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), out = $('#out'), app = $('#app');
+  const SRV = { gl: 'Global', na: 'North America', sea: 'SEA', jp: 'Japan', tw: 'Taiwan', kr: 'Korea', cn: 'China' };
+  let data = null, groups = [], busy = false;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const part = k => (/:/.test(k) ? k.split(':').slice(1).join(' ') : k[0] === 'b' ? 'Bond' : 'Memory');
+  async function load() {
+    let r; try { r = await fetch('/api/client/review', { credentials: 'same-origin' }); } catch (e) { out.hidden = false; out.textContent = 'Keine Verbindung.'; return; }
+    if (r.status === 403) { out.innerHTML = 'Nur für Emder. <a href="/api/acct/login?back=%2Fclient%2Freview%2F">Mit Discord anmelden</a>, danach kommst du automatisch hierher zurück.'; app.hidden = true; out.hidden = false; return; }
+    if (!r.ok) { out.hidden = false; out.textContent = 'Fehler ' + r.status; return; }
+    data = await r.json(); out.hidden = true; app.hidden = false; render();
+  }
+  async function act(st, rows, b) {
+    if (busy) return;
+    const n = rows.length; if (n > 1 && !confirm(`${n} Belege ${st === 'y' ? 'freigeben' : 'ablehnen'}?`)) return;
+    busy = true; document.querySelectorAll('.g button').forEach(x => { x.disabled = true; });
+    try {
+      for (let i = 0; i < n; i += 40) {
+        const r = await fetch('/api/client/review', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ st, rows: rows.slice(i, i + 40) }) });
+        if (!r.ok) { alert('Fehler ' + r.status); break; }
+      }
+    } catch (e) { alert('Keine Verbindung.'); }
+    busy = false; load();
+  }
+  function render() {
+    const q = $('#q').value.trim().toLowerCase(), by = new Map();
+    data.items.filter(x => !q || (x.nm + ' ' + x.ti + ' ' + x.k).toLowerCase().includes(q)).forEach(x => { const id = x.srv + ' ' + x.k; by.set(id, [...(by.get(id) || []), x]); });
+    groups = [...by.values()].sort((a, b) => b.length - a.length);
+    $('#sum').textContent = `${data.n} unklar, ${data.waiting} noch nicht geprüft`;
+    $('#list').innerHTML = groups.length ? groups.map((g, i) => { const x = g[0];
+      const it = (y, j) => `<div class="it"><div class="x"><span class="mute">Match ${y.id} · ${new Date(y.t).toLocaleString('de-DE')}</span><div>${esc(y.why)}</div>${y.lines.length ? `<ul>${y.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</div>
+        <button class="y" data-a="y" data-g="${i}" data-i="${j}">Freigeben</button><button class="n" data-a="n" data-g="${i}" data-i="${j}">Ablehnen</button></div>`;
+      return `<div class="g"><div class="top"><h2>${esc(x.nm)}</h2><span>${esc(part(x.k))}${x.ti && x.ti !== 'Memory' ? ' · ' + esc(x.ti) : ''}</span><span class="srv">${esc(SRV[x.srv] || x.srv)}</span><span class="mute">${g.length} Beleg${g.length === 1 ? '' : 'e'}</span><span style="flex:1"></span>
+        ${g.length > 1 ? `<button class="y" data-a="y" data-g="${i}">Alle freigeben</button><button class="n" data-a="n" data-g="${i}">Alle ablehnen</button>` : ''}</div>
+        ${it(x, 0)}${g.length > 1 ? `<details><summary>${g.length - 1} weitere</summary>${g.slice(1).map((y, j) => it(y, j + 1)).join('')}</details>` : ''}</div>`; }).join('') : `<div class="msg">${q ? 'Nichts gefunden.' : 'Nichts offen.'}</div>`;
+  }
+  $('#q').addEventListener('input', render);
+  $('#list').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const g = groups[+b.dataset.g]; act(b.dataset.a, (b.dataset.i === undefined ? g : [g[+b.dataset.i]]).map(x => ({ id: x.id, k: x.k })), b); });
+  load();
+})();
+</script>
+</body>
+</html>

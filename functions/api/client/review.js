@@ -1,0 +1,48 @@
+// Unklare Belege der Testliste, nur für Emder (20.12.2026, sein Auftrag): der Prüfer (verify_tests.py) entscheidet "passt" und "passt
+// nicht" selbst. Was er nicht erklären kann, bleibt auf "wartet" und steht hier mit Grund und einem kurzen Auszug aus dem Mitschnitt.
+// Seite: /client/review/. Emder wie in feedback.js (Hash der Hub-Konto-ID oder CLIENT_ADMINS).
+//   GET  /api/client/review            → {items:[{id, k, nm, ti, srv, t, why, lines}], n, waiting}   n = unklar, waiting = noch nicht geprüft
+//   POST /api/client/review {st:"y"|"n", rows:[{id, k}], why?}   freigeben (zählt, Punkte) oder ablehnen; höchstens 40 auf einmal
+// Discord-Beiträge schickt weiterhin nur der Bot; eine Freigabe hier löst keinen aus.
+import { ensure, json, err, loadList, decide, tokenUid, sessionUid } from "./tests.js";
+const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"], MAX = 40;
+async function isAdmin(uid, env) {
+  if (!uid) return false;
+  if (String(env.CLIENT_ADMINS || env.CAP_ADMINS || "").split(",").map(x => x.trim()).filter(Boolean).includes(uid)) return true;
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(uid));
+  return ADMIN_H.includes([...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""));
+}
+const parse = s => { try { const a = JSON.parse(s); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+
+export async function onRequest({ request: req, env }) {
+  const db = env.ACCOUNTS_DB; if (!db) return err("off", 503);
+  try {
+    await ensure(db);
+    if (!(await isAdmin(await tokenUid(req, db), env)) && !(await isAdmin(await sessionUid(req, db), env))) return err("forbidden", 403);
+    const L = await loadList(env, req);
+    if (req.method === "GET") {
+      const rs = await db.prepare(`SELECT p.sid AS id, p.k, p.srv, p.why, x.x, s.t FROM st_proofs p JOIN client_simdata s ON s.id = p.sid
+        LEFT JOIN st_excerpts x ON x.sid = p.sid AND x.k = p.k WHERE p.st = 'p' AND p.by IS NOT NULL ORDER BY p.k, p.sid LIMIT 1000`).all();
+      const c = await db.prepare(`SELECT SUM(by IS NOT NULL) AS n, SUM(by IS NULL) AS w FROM st_proofs WHERE st = 'p'`).first();
+      const items = (rs.results || []).map(r => ({ id: r.id, k: r.k, nm: (L.by.get(r.k) || {}).nm || r.k, ti: (L.by.get(r.k) || {}).ti || "", srv: r.srv, t: r.t, why: r.why || "", lines: parse(r.x) }));
+      return json({ items, n: c.n || 0, waiting: c.w || 0 });
+    }
+    if (req.method !== "POST") return err("method", 405);
+    // Nur Anfragen von der eigenen Seite (die Anmeldung ist ein Cookie)
+    const o = req.headers.get("origin"); if (o && o !== new URL(req.url).origin) return err("origin", 403);
+    let b; try { b = JSON.parse((await req.text()).slice(0, 20000) || "{}"); } catch (e) { return err("bad_json"); }
+    if (b.st !== "y" && b.st !== "n") return err("st");
+    const rows = (Array.isArray(b.rows) ? b.rows : []).filter(r => r && Number.isInteger(r.id) && L.by.has(r.k));
+    if (!rows.length || rows.length > MAX) return err("rows");
+    const why = String(b.why || (b.st === "y" ? "approved by Emder" : "Emder: the match does not show it")).replace(/\s+/g, " ").slice(0, 200);
+    const by = new Map(); for (const r of rows) by.set(r.id, [...(by.get(r.id) || []), { k: r.k, st: b.st, why }]);
+    let yes = 0, no = 0, pts = 0;
+    for (const [id, list] of by) {
+      const r = await decide(db, L, id, list, "emder"); if (r.error) continue;
+      yes += r.yes; no += r.no; pts += r.credited.reduce((a, c) => a + c.pts, 0);
+    }
+    return json({ ok: true, yes, no, pts });
+  } catch (e) {
+    return err("server", 500);
+  }
+}

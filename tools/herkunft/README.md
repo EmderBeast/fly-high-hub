@@ -30,5 +30,19 @@ Bis 17.12.2026 galt "`hfa_*` = JP". Das war falsch: 18 von 20 `hfa`-Dateien stam
 3. `python build.py --caps capscan2.json --gl gl.json --jp jp.json --audit audit.json --reso resonanceskilldetail.json --data wiki/lib/hfh-data.js --out wiki/lib/herkunft.js --csv herkunft.csv --sim <Version>`
    `gl.json`/`jp.json` = Skilltext-Abgleich vom 08.12.2026 (`_claude-temp/skilltext-abgleich`).
 
+**Geprüft mit Mitschnitten, Vergleich mit dem Simulator (ab 20.12.2026):** Oben auf der Seite steht je Server, welcher Teil durch ein
+echtes Match ganz belegt ist und ob der CC-Simulator dasselbe rechnet (`wiki/lib/herkunft-checks.js`, `window.HFH_CHK`).
+
+1. PC, privates Server-Repo: `verify_tests.py` prüft jedes Match gegen die Spieltabellen (Auslöser, Ziel, Wert, Dauer),
+   `verify_status.py --server gl|jp` zählt je Test zusammen. Das Ergebnis enthält nur Kartennummern, keine Namen und keine Konten, und kommt nicht ins Repo.
+2. `node tools/herkunft/sim_compare.mjs gl=sum-gl.json jp=sum-jp.json` spielt dieselben Aufstellungen im Simulator (`cc/index.html`), vergleicht
+   Wert, Dauer und Stapel und schreibt die Datei. Mit `JSON_OUT=datei` schreibt es nur JSON: das schickt der Prüfer an
+   `/api/bot/tests` (`op: "checks"`), und die Seite nimmt den neueren Stand von selbst.
+3. Jede Abweichung wird von Hand angesehen und steht in `sim-review.json`: `differs` (echter Unterschied, Text EN/DE), `same` (nur anders
+   aufgeschrieben), `unpaired` (falsch gepaart). Eine neue, nicht angesehene Abweichung meldet das Skript als `NOT REVIEWED` und endet mit Fehler.
+
+"Geprüft" heißt: jeder Effekt des Teils wurde mindestens einmal richtig gesehen. Was nicht automatisch mit dem Simulator vergleichbar ist,
+heißt "nicht ganz verglichen" und zählt nie als Übereinstimmung. Unklare Belege sieht nur Emder unter `/client/review/`.
+
 Stufen (stärkste zuerst): Mitschnitt (im echten Match gesehen) · Im Spiel bestätigt · Spieltabelle (Simulatorwerte = Tabelle oder Konflikt zugunsten der Tabelle geklärt) · Skilltext (Tabelle da, nicht abgeglichen) · Spielerbeobachtung (unbestätigt) · Nur Skilltext (unbestätigt).
 Bekannte Text/Tabelle-Konflikte und Entscheidungen stehen von Hand in `CUR`/`BCUR` in `build.py`.

@@ -427,6 +427,29 @@ window.HFH_JPCHG.params = {
   const srcLabel = (r) => { const t = srT(); let l = t.cls[r[0]][0]; if (r[0] === "cap") l += " " + [r[1] ? t.jp : "", r[2] ? t.gl : ""].filter(Boolean).join(" + "); return l; };
   const srcB = (r) => r ? `<span class="src-b src-${r[0]}" title="${esc(srcTip(r))}">${esc(srcLabel(r))}${r[6] ? " 🪑" : ""}${r[5] ? " ⓘ" : ""}</span>` : "";
   const srcLegend = () => { const t = srT(); return `<div class="src-leg">${SRC_ORDER.map((k) => `<div><span class="src-b src-${k}">${esc(t.cls[k][0])}</span> <span class="hint2">${esc(t.cls[k][1])}</span></div>`).join("")}</div>`; };
+  /* ---------------------------------------------------------------- Geprüft (window.HFH_CHK aus lib/herkunft-checks.js, 20.12.2026, Emders Wunsch):
+     je Teil und Server, ob ein Mitschnitt ihn ganz belegt (Auslöser, Ziel, Wert, Dauer wie in den Spieltabellen) und ob der Simulator
+     dasselbe rechnet. Eintrag [Status, Belege, letzter Tag, gesehene Effekte, Effekte, verglichen, vergleichbar]; d gleich, m, v, s siehe CHKT.
+     Der Dienst kann einen neueren Stand haben (/api/client/tests?checks=1), dann gilt der. */
+  let CHK = window.HFH_CHK || null, chkSrv = "gl", chkF = "";
+  const CHK_ORDER = ["m", "d", "v", "s", "n"];
+  const CHKT = {
+    en: { h: "Checked with captures", intro: "Verified means: every effect of this part was seen in a real match at the right moment, on the right target, with the value and duration from the game tables. Then the simulator is compared with it.",
+      st: { m: ["Verified · sim matches", "Proven by a match, and the simulator gives the same effects."], d: ["Verified · sim differs", "Proven by a match, but the simulator does something else. The difference is listed."], v: ["Verified · sim not fully compared", "Proven by a match. Not every effect could be compared with the simulator automatically."], s: ["Seen, not verified yet", "It turned up in a match, but not every effect is proven."], n: ["Not seen", "No match with this part yet."] },
+      sum: (v, all, d, srv) => `${srv}: ${v} of ${all} verified, ${d} differ`, pr: (n) => `${n} proof${n === 1 ? "" : "s"}`, eff: (a, b) => `${a} of ${b} effects seen`, cmp: (a, b) => `${a} of ${b} values compared with the simulator, all the same`, last: "last", diff: "Differences to the simulator", asof: (v, s) => `Captures up to ${v}, simulator ${s}.`, col: "Capture check" },
+    de: { h: "Mit Mitschnitten geprüft", intro: "Geprüft heißt: Jeder Effekt dieses Teils kam in einem echten Match im richtigen Moment, beim richtigen Ziel, mit Wert und Dauer aus den Spieltabellen. Danach wird der Simulator damit verglichen.",
+      st: { m: ["Geprüft · Sim stimmt", "Durch ein Match belegt, und der Simulator rechnet dieselben Effekte."], d: ["Geprüft · Sim weicht ab", "Durch ein Match belegt, aber der Simulator macht etwas anderes. Der Unterschied steht dabei."], v: ["Geprüft · Sim nicht ganz verglichen", "Durch ein Match belegt. Nicht jeder Effekt ließ sich automatisch mit dem Simulator vergleichen."], s: ["Gesehen, noch nicht geprüft", "Kam in einem Match vor, aber nicht jeder Effekt ist belegt."], n: ["Nicht gesehen", "Noch kein Match mit diesem Teil."] },
+      sum: (v, all, d, srv) => `${srv}: ${v} von ${all} geprüft, ${d} weichen ab`, pr: (n) => `${n} Beleg${n === 1 ? "" : "e"}`, eff: (a, b) => `${a} von ${b} Effekten gesehen`, cmp: (a, b) => `${a} von ${b} Werten mit dem Simulator verglichen, alle gleich`, last: "zuletzt", diff: "Unterschiede zum Simulator", asof: (v, s) => `Mitschnitte bis ${v}, Simulator ${s}.`, col: "Mitschnitt-Prüfung" }
+  };
+  const chT = () => CHKT[L()] || CHKT.en;
+  const chkRel = (base) => { const d = chkSrv === "gl" && CHK && CHK.rel ? CHK.rel[base] : ""; return d === undefined || d === "" || (d && d <= new Date().toISOString().slice(0, 10)); };
+  // Schlüssel wie in client/tests/list.json: c1101:S1, b1001, m221110. null = auf diesem Server noch nicht erschienen
+  const chkRec = (k) => { if (!CHK || !CHK[chkSrv]) return null; const r = CHK[chkSrv].k[k]; return r || (chkRel(k.split(":")[0]) ? ["n", 0, "", 0, 0, 0, 0] : null); };
+  const chkDiff = (k) => { const d = CHK && CHK.d && CHK.d[k]; return d ? (L() === "de" && d.de) || d.en : ""; };
+  const chkB = (k) => { const r = chkRec(k); if (!r || r[0] === "n" || !chT().st[r[0]]) return ""; const t = chT(), x = t.st[r[0]], df = chkDiff(k);
+    const tip = [x[1], `${t.pr(r[1])}${r[2] ? `, ${t.last} ${r[2]}` : ""}`, r[4] ? t.eff(r[3], r[4]) : "", r[0] !== "d" && !df && r[6] && r[5] ? t.cmp(r[5], r[6]) : "", df].filter(Boolean).join("\n");
+    return `<span class="src-b chk-${r[0]}" title="${esc(tip)}">${esc(x[0])} · ${r[1]}${df && r[0] !== "d" ? " ⓘ" : ""}</span>`; };
+  const chkSub = (k) => { const r = chkRec(k); return r && r[0] !== "n" ? `<div class="hint2">${esc([chT().pr(r[1]), r[2]].filter(Boolean).join(" · "))}</div>${chkDiff(k) ? `<div class="hint2 chk-df">${esc(chkDiff(k))}</div>` : ""}` : ""; };
   function srcPlayerSec(c) {
     const g = srcRec("c", c.id); if (!g) return "";
     const t = srT(), u0 = u();
@@ -1805,6 +1828,7 @@ window.HFH_JPCHG.params = {
 
   /* ---------------------------------------------------------------- Seite: Herkunft (Liste aller Spieler, Bonds, Memories) */
   let srcQ = "", srcF = "";
+  fetch("/api/client/tests?checks=1").then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.gl && j.jp && j.gl.k && j.jp.k && (!CHK || j.v > CHK.v)) { CHK = j; renderSources(); } }).catch(() => {});
   function renderSources() {
     const root = $("#tab-sources"); if (!root) return;
     const t = srT(), u0 = u();
@@ -1812,16 +1836,29 @@ window.HFH_JPCHG.params = {
     const parts = ["S1", "S2", "S3", "S4", "R2", "R4"];
     const cnt = {}; SRC_ORDER.forEach((k) => { cnt[k] = 0; });
     CHARS.forEach((c) => { const g = srcRec("c", c.id) || {}; parts.forEach((k) => { if (g[k]) cnt[g[k][0]]++; }); });
+    const ct = chT(), okK = (k) => { if (!chkF) return true; const r = chkRec(k); return !!r && r[0] === chkF; };
+    const allK = [...CHARS.flatMap((c) => { const g = srcRec("c", c.id) || {}; return parts.filter((k) => g[k]).map((k) => `c${c.id}:${k}`); }), ...D.bonds.filter((b) => srcRec("b", b.id)).map((b) => "b" + b.id), ...MEMS.filter((m) => srcRec("m", m.id)).map((m) => "m" + m.id)];
+    const cc = { m: 0, d: 0, v: 0, s: 0, n: 0 }; let all = 0; allK.forEach((k) => { const r = chkRec(k); if (r) { all++; cc[r[0]]++; } });
     const q = srcQ.trim().toLowerCase();
-    const okC = (c) => { const g = srcRec("c", c.id); if (!g) return false; if (q && !(cName(c) + " " + c.name + " " + c.id).toLowerCase().includes(q)) return false; return !srcF || parts.some((k) => g[k] && g[k][0] === srcF); };
-    const cell = (r) => r ? `<td>${srcB(r)}</td>` : `<td class="hint2">–</td>`;
+    const okC = (c) => { const g = srcRec("c", c.id); if (!g) return false; if (q && !(cName(c) + " " + c.name + " " + c.id).toLowerCase().includes(q)) return false; return parts.some((k) => g[k] && (!srcF || g[k][0] === srcF) && okK(`c${c.id}:${k}`)); };
+    const cell = (r, k) => r ? `<td${okK(k) ? "" : ' class="chk-off"'}>${srcB(r)}${chkB(k)}</td>` : `<td class="hint2">–</td>`;
     const rows = CHARS.filter(okC).map((c) => { const g = srcRec("c", c.id);
-      return `<tr><td class="nw"><a class="wl" href="#player-${c.id}"><img class="head r-${c.rarity}" src="${img.head(c.id)}" alt="" style="width:26px;height:26px;vertical-align:middle;margin-right:6px">${esc(cName(c))}</a></td>${parts.map((k) => cell(g[k])).join("")}</tr>`; }).join("");
+      return `<tr><td class="nw"><a class="wl" href="#player-${c.id}"><img class="head r-${c.rarity}" src="${img.head(c.id)}" alt="" style="width:26px;height:26px;vertical-align:middle;margin-right:6px">${esc(cName(c))}</a></td>${parts.map((k) => cell(g[k], `c${c.id}:${k}`)).join("")}</tr>`; }).join("");
     const okN = (r, name) => (!q || name.toLowerCase().includes(q)) && (!srcF || r[0] === srcF);
-    const bRows = D.bonds.map((b) => [b, srcRec("b", b.id)]).filter(([b, r]) => r && okN(r, gt(b.name) + " " + b.name)).map(([b, r]) => `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r)}</td><td class="hint2">${esc(srcNote(r))}</td></tr>`).join("");
-    const mRows = MEMS.map((m) => [m, srcRec("m", m.id)]).filter(([m, r]) => r && okN(r, gt(m.name) + " " + m.name)).map(([m, r]) => `<tr><td>${a("memory-" + m.id, esc(gt(m.name)))} <span class="hint2">${esc(m.rarity)}</span></td><td>${srcB(r)}</td></tr>`).join("");
+    const bRows = D.bonds.map((b) => [b, srcRec("b", b.id)]).filter(([b, r]) => r && okK("b" + b.id) && okN(r, gt(b.name) + " " + b.name)).map(([b, r]) => `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r)}</td><td>${chkB("b" + b.id)}${chkSub("b" + b.id)}</td><td class="hint2">${esc(srcNote(r))}</td></tr>`).join("");
+    const mRows = MEMS.map((m) => [m, srcRec("m", m.id)]).filter(([m, r]) => r && okK("m" + m.id) && okN(r, gt(m.name) + " " + m.name)).map(([m, r]) => `<tr><td>${a("memory-" + m.id, esc(gt(m.name)))} <span class="hint2">${esc(m.rarity)}</span></td><td>${srcB(r)}</td><td>${chkB("m" + m.id)}${chkSub("m" + m.id)}</td></tr>`).join("");
     const fBtn = (k, lab) => `<button type="button" class="${srcF === k ? "on" : ""}" data-srcf="${k}">${esc(lab)}${k ? ` (${cnt[k]})` : ""}</button>`;
-    root.innerHTML = `<p class="wk-intro">${esc(t.intro)}</p>
+    const cBtn = (k) => `<button type="button" class="${chkF === k ? "on" : ""}" data-chkf="${k}">${esc(k ? ct.st[k][0] : t.all)}${k ? ` (${cc[k]})` : ""}</button>`;
+    const nmK = (k) => { const [b, p] = k.split(":"), id = +b.slice(1); if (b[0] === "c") { const c = charBy(id); return c ? `<a class="wl" href="#player-${id}">${esc(cName(c))}</a> ${p[0] === "S" ? esc(u0.skill) + " " + p.slice(1) : p}` : ""; } const x = b[0] === "b" ? D.bondById[id] : MEMS.find((m) => m.id === id); return x ? (b[0] === "b" ? a("bond-" + id, bondN(x)) : a("memory-" + id, esc(gt(x.name)))) : ""; };
+    const dRows = CHK ? Object.keys(CHK.d || {}).filter((k) => { const r = chkRec(k); return r && r[0] !== "n"; }).map((k) => `<tr><td>${nmK(k)}</td><td>${chkB(k)}</td><td>${esc(chkDiff(k))}</td></tr>`).join("") : "";
+    const chkP = CHK ? `<div class="wk-panel chk-p"><h2 class="wk-h2">${esc(ct.h)}</h2><p>${esc(ct.intro)}</p>
+        <div class="skh"><span class="lvls src-f" style="margin-left:0">${["gl", "jp"].map((s) => `<button type="button" class="${chkSrv === s ? "on" : ""}" data-chks="${s}">${esc(t[s])}</button>`).join("")}</span><b class="chk-sum">${esc(ct.sum(cc.m + cc.d + cc.v, all, cc.d, t[chkSrv]))}</b></div>
+        <div class="chk-bar" aria-hidden="true">${CHK_ORDER.map((k) => cc[k] ? `<i class="chk-${k}" style="flex:${cc[k]}"></i>` : "").join("")}</div>
+        <span class="lvls src-f" style="margin-left:0">${cBtn("")}${CHK_ORDER.map(cBtn).join("")}</span>
+        <div class="src-leg" style="margin-top:10px">${CHK_ORDER.map((k) => `<div><span class="src-b chk-${k}">${esc(ct.st[k][0])}</span> <span class="hint2">${esc(ct.st[k][1])}</span></div>`).join("")}</div>
+        <p class="hint2" style="margin-top:8px">${esc(ct.asof(CHK.v, CHK.sim))}</p>
+        ${dRows ? `<h3 class="wk-h3">${esc(ct.diff)}</h3><div class="src-wrap"><table class="wk-tbl src-tbl">${dRows}</table></div>` : ""}</div>` : "";
+    root.innerHTML = `<p class="wk-intro">${esc(t.intro)}</p>${chkP}
       <div class="wk-panel"><h2 class="wk-h2">${esc(t.legend)}</h2>${srcLegend()}<p class="hint2" style="margin-top:8px">${esc(t.caps(SRC))}</p></div>
       <div class="wk-panel"><div class="skh" style="margin-bottom:10px"><input type="search" class="src-q" data-srcq placeholder="${esc(t.search)}" value="${esc(srcQ)}">
         <span class="lvls src-f" style="margin-left:0">${fBtn("", t.all)}${SRC_ORDER.map((k) => fBtn(k, t.cls[k][0])).join("")}</span></div>
@@ -1829,7 +1866,8 @@ window.HFH_JPCHG.params = {
       <div class="wk-panel"><h2 class="wk-h2">${esc(t.bonds)}</h2><div class="src-wrap"><table class="wk-tbl src-tbl">${bRows}</table></div></div>
       <div class="wk-panel"><h2 class="wk-h2">${esc(t.mems)}</h2><div class="src-wrap"><table class="wk-tbl src-tbl">${mRows}</table></div></div>`;
   }
-  document.addEventListener("click", (e) => { const f = e.target.closest && e.target.closest("#tab-sources [data-srcf]"); if (f) { srcF = f.dataset.srcf; renderSources(); } });
+  document.addEventListener("click", (e) => { const f = e.target.closest && e.target.closest("#tab-sources [data-srcf]"); if (f) { srcF = f.dataset.srcf; renderSources(); }
+    const c = e.target.closest && e.target.closest("#tab-sources [data-chkf], #tab-sources [data-chks]"); if (c) { if (c.dataset.chks) chkSrv = c.dataset.chks; else chkF = c.dataset.chkf; renderSources(); } });
   document.addEventListener("input", (e) => { if (e.target.matches && e.target.matches("#tab-sources [data-srcq]")) { srcQ = e.target.value; const pos = e.target.selectionStart; renderSources(); const i = $("#tab-sources [data-srcq]"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (e2) {} } } });
 
   /* ---------------------------------------------------------------- Seite: Auswechslung (#wiki/substitutions, 14.12.2026)
