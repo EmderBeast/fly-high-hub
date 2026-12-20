@@ -1,5 +1,5 @@
 {
- "made": "2026-12-20T03:35:25.953Z",
+ "made": "2026-12-20T06:49:17.628Z",
  "posts": [
   {
    "key": "mg-res-2026-12-09",
@@ -310,6 +310,21 @@
      "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
      "color": 15680580,
      "description": "**Aoba Johsai** won.\nHub prediction was Fukurodani 58 % → ❌ upset, the underdog won.\n\nAll results: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "footer": {
+      "text": "Fly High Hub · Match Guess Global round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-open-2026-12-20",
+   "date": "2026-12-20",
+   "embeds": [
+    {
+     "title": "🏐 Match Guess Global Sun 20 Dec: Nekoma vs Date Kogyo",
+     "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "color": 9133302,
+     "description": "**Tip: Date Kogyo (51 %)**\n📊 Nekoma 49 % · Date Kogyo 51 %\n👥 Players: Nekoma 82 % · Date Kogyo 18 %\n⏰ Closes <t:1797796800:t> (<t:1797796800:R>)\n💡 Stronger lineup overall.\n\n[Lineups & details](https://fly-high-hub.pages.dev/p/wiki/events?ref=discord)",
      "footer": {
       "text": "Fly High Hub · Match Guess Global round 6"
      }
