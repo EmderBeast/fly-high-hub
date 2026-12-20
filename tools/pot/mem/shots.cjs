@@ -26,7 +26,7 @@ const serve = () => new Promise(k => { const s = http.createServer((q, r) => { l
     for (const id of ids[mode]) {
       if (ONLY && !ONLY.includes(id)) continue;
       await page.goto(`${base}/pot/index.html?og=${mode}&id=${id}`);
-      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(30);   // Name-Anpassung (fit) nach dem Laden der Schrift
       await page.waitForFunction(() => [...document.images].every(i => i.complete), null, {timeout: 10000}).catch(() => {});
       const meta = await page.evaluate(() => window.OG_META || null); if (!meta) { console.log('no card', mode, id); continue; }
       const f = path.join(OUT, mode, id + '.jpg');

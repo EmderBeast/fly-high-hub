@@ -388,6 +388,7 @@
   const asCC = fn => { const s = M; M = 'cc'; try { return fn(); } finally { M = s; } };
   const ccMem = c => { if (M !== 'peak' || !MD) return null; const p = MD.p[c.id], q = MD.c[c.id]; if (!q || (p && memMatters(p))) return null; return asCC(() => memMatters(q)) ? { p, q } : null; };
   const ccCard = c => CH.find(x => x.id === c.id) || c;
+  const asCCif = (q, fn) => M === 'peak' && MD && Object.values(MD.c).includes(q) ? asCC(fn) : fn();
   function memHtml(c) {
     const cm = ccMem(c);
     if (cm) { const pk = cm.p && cm.p.n5 ? num(Math.abs(cm.p.n5[0]), 2) : '0';
@@ -405,7 +406,7 @@
         <p class="small">${esc(mi[4])}</p>
         <p><b>${T('Warum?', 'Why?')}</b> ${memWhy(c, d)}</p></div></div>
       ${alts.length && memMatters(d) ? `<h4>${T('Auch gut, falls du sie schon hast', 'Also good if you already have it')}</h4>${tbl([b, ...alts])}<p class="small muted">${T('„≈“ = im Rahmen der Messgenauigkeit gleich gut. Dafür lohnt sich keine neue Memory.', '“≈” = equally good within the measuring accuracy. Not worth getting a new memory for.')}</p>` : ''}
-      ${t1 ? `<p class="note">${T(`<b>Bei Tier 1</b> ist ${esc(memWho(t1[0]))} besser, ${esc(memWho(b[0]))} lohnt sich erst hochgestuft.`, `<b>At Tier 1</b> ${esc(memWho(t1[0]))} is better, ${esc(memWho(b[0]))} only pays off once upgraded.`)}</p>` : ''}
+      ${t1 ? `<p class="note">${T(`<b>Bei Tier 1</b> ist ${esc(memWho(t1[0]))} besser, ${esc(memWho(b[0]))} lohnt sich erst hochgestuft.`, `<b>At Tier 1</b> ${esc(memWho(t1[0]))} is better, ${esc(memWho(b[0]))} only pays off once upgraded.`)}</p>` : memMatters(d) && d.t1 && d.t1.length ? `<p class="small">${T(`<b>Bei Tier 1</b> ist ${esc(memWho(b[0]))} auch die beste.`, `<b>At Tier 1</b> ${esc(memWho(b[0]))} is the best too.`)}</p>` : ''}
       ${noMem}<p class="small muted">${kind} ${T('Nur seine Memory wurde getauscht, alles andere blieb gleich (gleiche Seeds).', 'Only his memory was swapped, everything else stayed the same (same seeds).')}</p>
     </section>`;
   }
@@ -429,8 +430,8 @@
         <p class="om-n">${matters ? '' : '<small>e.g. </small>'}<b>${esc(memWho(bm[0]))}</b> <span class="rb">${esc(mi[2])}</span></p>
         <p class="om-e">${esc(clip(effShort(eff), 150))}</p>
         <p class="om-w"><b>Why:</b> ${esc(why.trim())}</p>
-        ${memT1(d) ? `<p class="om-a"><b>At Tier 1:</b> ${esc(memWho(memT1(d)[0]))} is better.</p>` : ''}
-        ${matters && alts.length ? `<p class="om-a"><b>Also good if you have it:</b> ${alts.slice(0, 3).map(x => `${esc(memWho(x[0]))} <small>${memTie(x) ? '≈ same' : memDl(x[1])}</small>`).join(' · ')}</p>` : ''}`;
+        ${matters && d.t1 && d.t1.length ? `<p class="om-a"><b>Best at Tier 1:</b> ${memT1(d) ? esc(memWho(memT1(d)[0])) : esc(memWho(bm[0])) + ' <small>(same)</small>'}</p>` : ''}
+        ${matters && alts.length ? `<p class="om-a"><b>Also good if you have it:</b> ${alts.slice(0, pk ? 2 : 3).map(x => `${esc(memWho(x[0]))} <small>${memTie(x) ? '≈ same' : memDl(x[1])}</small>`).join(' · ')}</p>` : ''}`;
   }
   function ogHtml(c) {
     const b = c.b.r4, two = (P.groups[b.two] || []).filter(s => s !== b.s4), d = memOf(c);
@@ -560,10 +561,13 @@
     const c = ALL().find(x => x.id === +((/[?&]id=(\d+)/.exec(location.search) || [])[1]));
     const fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.href = '/fonts/fonts.css'; document.head.appendChild(fl);
     document.body.className = 'og'; document.body.innerHTML = c ? ogHtml(c) : '<p>unknown card</p>';
+    // lange Namen (z. B. "Ryunosuke Tanaka") auf eine Zeile verkleinern, sonst schiebt die zweite Zeile die Fußleiste aus dem Bild
+    const fit = () => { const h = document.querySelector('.ob h1'); if (!h) return; h.style.whiteSpace = 'nowrap'; let fs = 40; while (h.scrollWidth > h.clientWidth + 1 && fs > 24) h.style.fontSize = (fs -= 2) + 'px'; };
+    fit(); if (document.fonts) document.fonts.ready.then(fit);
     if (c) {   // Titel + Kurztext für die Link-Vorschau (shots.cjs schreibt sie nach img/build/index.json)
       const b = c.b.r4, two = (P.groups[b.two] || []).filter(x => x !== b.s4), d = memOf(c), sp = subPick(c, b), subs = sp.list.map(k => keyName(k));
       const mains = ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k); return k + ' ' + (t.any ? 'any' : t.list.map(mainName).join(' / ')); }).join(' · ');
-      const cmm = ccMem(c), mem = cmm ? 'Best memory (from Club Contest, barely matters in Peak): ' + memWho(cmm.q.t5[0][0]) : d ? (memMatters(d) ? 'Best memory: ' + memWho(d.t5[0][0]) + (memAlts(d).some(memTie) ? ' (or an equally good one)' : '') : 'Memory: any, barely matters') : '';
+      const cmm = ccMem(c), t1t = q => { const t = asCCif(q, () => memT1(q)); return q.t1 && q.t1.length ? ' · at Tier 1: ' + (t ? memWho(t[0]) : 'the same') : ''; }, mem = cmm ? 'Best memory (from Club Contest, barely matters in Peak): ' + memWho(cmm.q.t5[0][0]) + t1t(cmm.q) : d ? (memMatters(d) ? 'Best memory: ' + memWho(d.t5[0][0]) + (memAlts(d).some(memTie) ? ' (or an equally good one)' : '') + t1t(d) : 'Memory: any, barely matters') : '';
       window.OG_META = { t: tc(c.n) + (c.v ? ' (' + c.v + ')' : ''), d: [`Sets: 4× ${b.s4} + 2× ${two.join(' / ')}`, 'Main stats: ' + mains, 'Substats: ' + (subs.length ? subs.join(' › ') + (sp.tiny ? ' (tiny effect in Peak, order from CC)' : '') : 'barely matter'), mem].filter(Boolean).join('\n') };   // eine Zeile je Teil (Emder 20.12.: "sauber unterteilt")
     }
     return;
