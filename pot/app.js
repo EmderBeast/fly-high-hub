@@ -383,7 +383,15 @@
   }
   // T1: is another memory better before upgrading?
   const memT1 = d => d.t1 && d.t1.length && d.t1[0][0] !== d.t5[0][0] && !memTie((d.t1.find(x => x[0] === d.t5[0][0]) || [0, -99, 0])) ? d.t1[0] : null;
+  // Peak ohne messbare Memory (Emder 20.12.2026: "nimm dann dort die beste CC-Memory"): Teil 3, Zeile und Bild zeigen die beste CC-Memory derselben Karte,
+  // gerechnet mit den CC-Grenzen (asCC schaltet M dafür kurz auf 'cc'); dazu der Peak-Wert ohne Memory.
+  const asCC = fn => { const s = M; M = 'cc'; try { return fn(); } finally { M = s; } };
+  const ccMem = c => { if (M !== 'peak' || !MD) return null; const p = MD.p[c.id], q = MD.c[c.id]; if (!q || (p && memMatters(p))) return null; return asCC(() => memMatters(q)) ? { p, q } : null; };
+  const ccCard = c => CH.find(x => x.id === c.id) || c;
   function memHtml(c) {
+    const cm = ccMem(c);
+    if (cm) { const pk = cm.p && cm.p.n5 ? num(Math.abs(cm.p.n5[0]), 2) : '0';
+      return asCC(() => memHtml(ccCard(c))).replace('<h3>' + T('3. Memory', '3. Memory') + '</h3>', '<h3>' + T('3. Memory', '3. Memory') + '</h3>' + `<p class="note">${T(`<b>In Peak ist die Memory fast egal</b> (${+pk ? `ohne Memory nur ${pk} Pkt. pro Satz weniger, im Rauschen` : 'ohne Memory kein messbarer Unterschied'}). Deshalb steht hier die <b>beste Memory aus Club Contest</b>, dort ist der Unterschied genau messbar.`, `<b>In Peak the memory barely matters</b> (${+pk ? `no memory: only ${pk} pts per set less, within the noise` : 'no measurable difference without a memory'}). So this shows the <b>best memory from Club Contest</b>, where the difference can be measured precisely.`)}</p>`); }
     const d = memOf(c); if (!d) return '';
     const b = d.t5[0], mi = mInfo(b[0]) || ['', '', '', '', '', ''], alts = memAlts(d), t1 = memT1(d), worn = id => (d.w && d.w[id] || []).map(x => tc(x)).join(', ');
     const kind = M === 'peak' ? (d.k === 'meta' ? T('Getestet im besten Peak-Meta-Team, das ihn spielt (Angriff und/oder Abwehr).', 'Tested in the best Peak meta team that plays him (attack and/or defense).') : T('Kein Meta-Team spielt ihn, deshalb auf dem Platz seiner Position im besten Team getestet.', 'No meta team plays him, so he was tested on his position’s spot in the best team.'))
@@ -404,30 +412,33 @@
   const shareHtml = c => memOf(c) ? `<p class="share"><button type="button" class="chip blink" data-blink="${c.id}">🔗 ${T('Build-Link kopieren (mit Bild für Discord)', 'Copy build link (with picture for Discord)')}</button> <a class="small" href="${buildImg(c.id)}" target="_blank" rel="noopener">${T('Bild ansehen', 'View picture')}</a></p>` : '';
   const buildUrl = id => 'https://fly-high-hub.pages.dev/b/' + (M === 'peak' ? 'peak' : 'cc') + '/' + id;
   const buildImg = id => '/img/build/' + (M === 'peak' ? 'peak' : 'cc') + '/' + id + '.jpg';
-  const memRow = c => { const d = memOf(c); if (!d) return '';
+  const memRow = c => { if (ccMem(c)) return asCC(() => memRow(ccCard(c))).replace(/<\/span>$/, ' <small>(' + T('aus CC', 'from CC') + ')</small></span>');
+    const d = memOf(c); if (!d) return '';
     return `<span class="memr"><i>Memory</i>${memMatters(d) ? esc(memWho(d.t5[0][0])) + (memAlts(d).some(memTie) ? ' <small>' + T('oder gleich gute', 'or equal') + '</small>' : '') : T('egal (macht kaum etwas aus)', 'any (barely matters)')}</span>`; };
 
   // ---------------------------------------------------------------- Vorschaubild für Discord (20.12.2026): pot/?og=cc|peak&id=<id> zeichnet
   // die Karte als 1200×630-Bild (immer Englisch). tools/pot/mem/shots.cjs macht daraus img/build/<cc|peak>/<id>.jpg, die Link-Seite
   // /b/<cc|peak>/<id> (functions/b) zeigt es in Discord unter dem Link.
-  function ogHtml(c) {
-    const b = c.b.r4, two = (P.groups[b.two] || []).filter(s => s !== b.s4), d = memOf(c);
-    const sp = subPick(c, b), subs = sp.list.map(k => esc(keyName(k)));
-    const mains = ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k); return `<div class="os"><i>${k}</i><span>${t.any ? 'any' : t.list.map(x => esc(mainName(x))).join('<small> or </small>')}</span></div>`; }).join('');
-    const pk = c.pk, low = M === 'peak' && pk && lowGain(pk);
-    let mem = '';
-    if (d) {
+  // Memory-Teil des Vorschaubilds; pk = Peak-Verlust ohne Memory, wenn die CC-Memory gezeigt wird (siehe ccMem)
+  function ogMem(c, d, pk) {
       const bm = d.t5[0], mi = mInfo(bm[0]) || ['', '', '', '', '', ''], matters = memMatters(d), alts = memAlts(d), eff = mi[4] || '';
       const fit = (ACTRX[c.r] || /x^/).test(eff) ? `Boosts what he does most: ${ACTW[c.r][1]}.` : /all players|your side|teammates|Morale|allies/i.test(eff) ? 'Helps the whole team, not just him.' : '';
       const gain = M === 'peak' ? `+${num(Math.abs(d.n5[0]), 2)} pts per set` : `+${num(Math.abs(d.n5[0]))}% team score`;
-      const why = matters ? `${fit} ${gain} vs. no memory in the simulator.` : `His memory barely changes the result (no memory: only ${memDl(d.n5[0])}). Keep any ${c.pos} memory you already have.`;
-      mem = `<div class="om-best"><img src="${memImg(bm[0])}" alt=""><div class="om-tag">${matters ? 'Best memory · Tier 5' : 'Any memory works'}</div></div>
+      const why = pk ? `Any memory works in Peak (no memory: ${+pk ? 'only −' + pk + ' pts per set' : 'no measurable loss'}), so here is the best one from Club Contest: ${fit} ${gain} there.` : matters ? `${fit} ${gain} vs. no memory in the simulator.` : `His memory barely changes the result (no memory: only ${memDl(d.n5[0])}). Keep any ${c.pos} memory you already have.`;
+      return `<div class="om-best"><img src="${memImg(bm[0])}" alt=""><div class="om-tag">${pk ? 'Best memory · Club Contest' : matters ? 'Best memory · Tier 5' : 'Any memory works'}</div></div>
         <p class="om-n">${matters ? '' : '<small>e.g. </small>'}<b>${esc(memWho(bm[0]))}</b> <span class="rb">${esc(mi[2])}</span></p>
         <p class="om-e">${esc(clip(effShort(eff), 150))}</p>
         <p class="om-w"><b>Why:</b> ${esc(why.trim())}</p>
         ${memT1(d) ? `<p class="om-a"><b>At Tier 1:</b> ${esc(memWho(memT1(d)[0]))} is better.</p>` : ''}
         ${matters && alts.length ? `<p class="om-a"><b>Also good if you have it:</b> ${alts.slice(0, 3).map(x => `${esc(memWho(x[0]))} <small>${memTie(x) ? '≈ same' : memDl(x[1])}</small>`).join(' · ')}</p>` : ''}`;
-    }
+  }
+  function ogHtml(c) {
+    const b = c.b.r4, two = (P.groups[b.two] || []).filter(s => s !== b.s4), d = memOf(c);
+    const sp = subPick(c, b), subs = sp.list.map(k => esc(keyName(k)));
+    const mains = ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k); return `<div class="os"><i>${k}</i><span>${t.any ? 'any' : t.list.map(x => esc(mainName(x))).join('<small> or </small>')}</span></div>`; }).join('');
+    const pk = c.pk, low = M === 'peak' && pk && lowGain(pk);
+    const cm = ccMem(c);
+    const mem = cm ? asCC(() => ogMem(ccCard(c), cm.q, cm.p && cm.p.n5 ? num(Math.abs(cm.p.n5[0]), 2) : '0')) : d ? ogMem(c, d) : '';
     const img = '/wiki/img/lineup/' + c.id + '.webp';
     return `<div class="ogc r-${c.rar.toLowerCase()}">
       <div class="oa"><img src="${img}" alt=""></div>
@@ -552,7 +563,7 @@
     if (c) {   // Titel + Kurztext für die Link-Vorschau (shots.cjs schreibt sie nach img/build/index.json)
       const b = c.b.r4, two = (P.groups[b.two] || []).filter(x => x !== b.s4), d = memOf(c), sp = subPick(c, b), subs = sp.list.map(k => keyName(k));
       const mains = ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k); return k + ' ' + (t.any ? 'any' : t.list.map(mainName).join(' / ')); }).join(' · ');
-      const mem = d ? (memMatters(d) ? 'Best memory: ' + memWho(d.t5[0][0]) + (memAlts(d).some(memTie) ? ' (or an equally good one)' : '') : 'Memory: any, barely matters') : '';
+      const cmm = ccMem(c), mem = cmm ? 'Best memory (from Club Contest, barely matters in Peak): ' + memWho(cmm.q.t5[0][0]) : d ? (memMatters(d) ? 'Best memory: ' + memWho(d.t5[0][0]) + (memAlts(d).some(memTie) ? ' (or an equally good one)' : '') : 'Memory: any, barely matters') : '';
       window.OG_META = { t: tc(c.n) + (c.v ? ' (' + c.v + ')' : ''), d: [`Sets: 4× ${b.s4} + 2× ${two.join(' / ')}`, 'Main stats: ' + mains, 'Substats: ' + (subs.length ? subs.join(' › ') + (sp.tiny ? ' (tiny effect in Peak, order from CC)' : '') : 'barely matter'), mem].filter(Boolean).join('\n') };   // eine Zeile je Teil (Emder 20.12.: "sauber unterteilt")
     }
     return;
