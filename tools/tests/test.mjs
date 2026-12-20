@@ -6,6 +6,7 @@ import fs from "node:fs";
 const require = createRequire(import.meta.url);
 const S = require("../../client/tests/scan.cjs"), F = require("./fake.cjs");
 const { onRequest: client, resetList } = await import("../../functions/api/client/tests.js");
+const { onRequest: review } = await import("../../functions/api/client/review.js");
 const { onRequest: bot } = await import("../../functions/api/bot/tests.js");
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 
@@ -277,6 +278,26 @@ ok(l2.state === 0 && de.credited.length === 1 && de.credited[0].first && (await 
 const v6 = upload(""); await claimIt(C, v6, ""); res = await botRun();
 raw.prepare(`UPDATE client_simdata SET srv = 'na' WHERE id = ?`).run(v6.id); res = await botRun();
 ok(res.length === 1 && res[0].held > 0 && !res[0].credited.length, "Server nachträglich benannt: wartet ebenfalls");
+// ---------- 20.12.2026: unklare Belege nur für Emder, Gesamtstand des Prüfers ----------
+const UR = U.replace("/tests", "/review"), v7 = upload("gl"); await claimIt(A, v7); await botRun();
+const p7 = (await call(bot, UB + "?op=pending", { headers: BOT })).j.items.find((x) => x.id === v7.id), [q1, q2] = p7.keys;
+de = await decideIt(v7.id, [{ k: q1, st: "u", why: "another moment", lines: ["touch 7: Power +4%"] }, ...p7.keys.slice(1).map((k) => ({ k, st: "u", why: "x" }))]);
+ok(de.unclear === p7.keys.length && de.yes === 0 && !(await call(bot, UB + "?op=pending", { headers: BOT })).j.items.some((x) => x.id === v7.id)
+  && (await call(bot, UB + "?op=pending&all=1", { headers: BOT })).j.items.some((x) => x.id === v7.id), "unklar: wartet weiter, der Prüfer bekommt es nicht noch einmal");
+ok((await call(review, UR)).s === 403 && (await call(review, UR, { headers: asUser(A) })).s === 403 && (await call(review, UR, { headers: asUser(A), body: { st: "y", rows: [{ id: v7.id, k: q1 }] } })).s === 403, "die Seite ist nur für Emder");
+env.CLIENT_ADMINS = C;
+let rv = (await call(review, UR, { headers: asUser(C) })).j; const it7 = rv.items.find((x) => x.id === v7.id && x.k === q1);
+ok(it7 && it7.why === "another moment" && it7.lines[0].startsWith("touch 7") && !JSON.stringify(rv).includes("1111111"), "Emder sieht Grund und Auszug, kein Konto");
+ok((await call(review, UR, { headers: asUser(C), body: { st: "y", rows: Array(41).fill({ id: v7.id, k: q1 }) } })).s === 400, "höchstens 40 auf einmal");
+ok((await call(review, UR, { headers: { ...asUser(C), origin: "https://example.com" }, body: { st: "y", rows: [{ id: v7.id, k: q1 }] } })).s === 403, "fremde Seite darf nicht freigeben");
+const n7 = (await list1()).n[q1] || 0; rv = (await call(review, UR, { headers: asUser(C), body: { st: "y", rows: [{ id: v7.id, k: q1 }] } })).j;
+ok(rv.yes === 1 && (await list1()).n[q1] === n7 + 1, "freigegeben: zählt");
+rv = (await call(review, UR, { headers: asUser(C), body: { st: "n", rows: [{ id: v7.id, k: q1 }, { id: v7.id, k: q2 }] } })).j;
+ok(rv.no === 1 && rv.yes === 0 && (await list1()).n[q1] === n7 + 1, "abgelehnt: nur das noch Offene");
+delete env.CLIENT_ADMINS;
+const st0 = { v: "2026-12-20", gl: { k: { [q1]: ["m", 1] } }, jp: { k: {} } };
+ok(Object.keys((await call(client, U + "?checks=1")).j).length === 0 && (await call(bot, UB, { body: { op: "checks", data: st0 } })).s === 401 && (await call(bot, UB, { headers: BOT, body: { op: "checks", data: { v: "x" } } })).s === 400
+  && (await call(bot, UB, { headers: BOT, body: { op: "checks", data: st0 } })).j.ok && (await call(client, U + "?checks=1")).j.gl.k[q1][0] === "m", "Gesamtstand: nur der Bot schreibt, alle lesen");
 // Tageslimit
 raw.exec("DELETE FROM st_claims");
 resetList();

@@ -44,6 +44,9 @@ const SCHEMA = [
   // st: p = wartet, y = passt (gezählt), n = passt nicht; own = aus dem eigenen Team; cnt = steckt schon in st_items (alte Regel)
   `CREATE TABLE IF NOT EXISTS st_proofs (sid INTEGER NOT NULL, k TEXT NOT NULL, srv TEXT NOT NULL, own INTEGER, cnt INTEGER NOT NULL DEFAULT 0, st TEXT NOT NULL DEFAULT 'p', why TEXT, t INTEGER, by TEXT, PRIMARY KEY (sid, k))`,
   `CREATE INDEX IF NOT EXISTS st_proofs_st ON st_proofs(st, srv, k)`,
+  // Auszug aus dem Mitschnitt zu einem unklaren Beleg (review.js) und der Gesamtstand des Prüfers für die Herkunft-Seite
+  `CREATE TABLE IF NOT EXISTS st_excerpts (sid INTEGER NOT NULL, k TEXT NOT NULL, x TEXT, PRIMARY KEY (sid, k))`,
+  `CREATE TABLE IF NOT EXISTS st_checks (id INTEGER PRIMARY KEY, v TEXT, data TEXT NOT NULL, t INTEGER)`,
   `CREATE TABLE IF NOT EXISTS st_status (uid TEXT PRIMARY KEY, capture INTEGER, simdata INTEGER, rewards INTEGER, srv TEXT, ver TEXT, t INTEGER)`
 ];
 // own = Schlüssel aus dem eigenen Team (19.12.2026); leer (NULL) bei allem, was vorher geprüft wurde
@@ -86,12 +89,12 @@ const baseOf = (it, s) => (s.base && it.base && it.base[s.base]) || 0;
 const day = (t = Date.now()) => new Date(t).toISOString().slice(0, 10);
 
 // ---------- wer fragt? ----------
-async function tokenUid(req, db) {
+export async function tokenUid(req, db) {
   const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
   const r = await db.prepare(`SELECT uid FROM client_tokens WHERE th = ?`).bind(await sha256(m[1])).first().catch(() => null);
   return r ? r.uid : null;
 }
-async function sessionUid(req, db) {
+export async function sessionUid(req, db) {
   let tok = "";
   for (const p of (req.headers.get("cookie") || "").split(/;\s*/)) { const i = p.indexOf("="); if (i > 0 && p.slice(0, i) === "hfh_s") tok = decodeURIComponent(p.slice(i + 1)); }
   if (!tok || tok.length > 100) return null;
@@ -147,6 +150,19 @@ async function hold(db, L, { sid, srv, keys, own, t, cnt }) {
 const proofsOf = async (db, sid) => (await db.prepare(`SELECT k, srv, own, cnt, st, why FROM st_proofs WHERE sid = ?`).bind(sid).all()).results || [];
 const notMine = rows => rows.filter(r => r.own === 0).map(r => r.k);
 
+// Unklar: der Beleg wartet weiter, bekommt aber Grund und Auszug und steht damit auf Emders Seite (review.js)
+export async function unclear(db, sid, rows, by) {
+  let n = 0;
+  for (const r of rows) {
+    const x = await db.prepare(`UPDATE st_proofs SET why = ?, t = ?, by = ? WHERE sid = ? AND k = ? AND st = 'p' RETURNING k`)
+      .bind(String(r.why || "").slice(0, 300), Date.now(), String(by || "bot").slice(0, 20), sid, r.k).first();
+    if (!x) continue;
+    n++;
+    await db.prepare(`INSERT INTO st_excerpts (sid, k, x) VALUES (?, ?, ?) ON CONFLICT (sid, k) DO UPDATE SET x = excluded.x`)
+      .bind(sid, r.k, JSON.stringify((Array.isArray(r.lines) ? r.lines : []).slice(0, 8).map(l => String(l).slice(0, 240)))).run();
+  }
+  return n;
+}
 // Entscheidung über wartende Belege eines Matches: rows = [{k, st: "y"|"n", why}]. "y" zählt jetzt und gibt Punkte. Jeder Beleg wird
 // nur einmal entschieden (erst umschreiben, dann zählen: zwei Aufrufe zugleich zählen nicht doppelt).
 export async function decide(db, L, sid, rows, by) {
@@ -328,6 +344,10 @@ export async function onRequest({ request: req, env }) {
     const url = new URL(req.url), q = url.searchParams, L = await loadList(env, req);
     if (req.method === "GET") {
       if (q.get("summary")) return json(await summary(db, L), 200, { "cache-control": "public, max-age=60" });
+      if (q.get("checks")) {   // Gesamtstand des Prüfers (wie window.HFH_CHK in wiki/lib/herkunft-checks.js), leer = noch keiner
+        const c = await db.prepare(`SELECT data FROM st_checks WHERE id = 1`).first();
+        return json(c ? JSON.parse(c.data) : {}, 200, { "cache-control": "public, max-age=300" });
+      }
       if (q.get("me")) {
         const uid = (await tokenUid(req, db)) || (await sessionUid(req, db));
         if (!uid) return err("login", 401);

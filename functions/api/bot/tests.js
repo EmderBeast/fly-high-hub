@@ -9,12 +9,15 @@
 //                                                       Seit 20.12.2026 stellt das nur zurück (held = Zahl der wartenden Belege), siehe
 //                                                       st_proofs in ../client/tests.js; gezählt wird erst mit "decide"
 //   POST /api/bot/tests {op:"decide", id, by, rows:[{k, st:"y"|"n", why}]}  passt / passt nicht → {yes, no, left, credited, discord}
-//   GET  /api/bot/tests?op=pending[&limit=N]          → {items:[{id, t, kind, srv, keys}]}  Matches mit wartenden Belegen
+//                                                       st "u" = unklar: wartet weiter, mit why und lines (Auszug) auf /client/review/
+//   GET  /api/bot/tests?op=pending[&limit=N][&all=1]  → {items:[{id, t, kind, srv, keys}]}  Matches mit Belegen, die der Prüfer noch
+//                                                       nicht gesehen hat (all=1: auch die unklaren)
+//   POST /api/bot/tests {op:"checks", data}           → Gesamtstand je Test für die Herkunft-Seite (wie HFH_CHK)
 //   GET  /api/bot/tests?op=user&discord=ID            → Stand einer Person (Punkte, Rang, Client-Status, letzte Matches mit Grund)
 //   GET  /api/bot/tests?op=board[&since=ms][&limit=N] → {rows:[{discord, pts, n, firsts}]}
 //   POST /api/bot/tests {op:"grant", discord, pts, note, k?, srv?}   Punkte von Hand (der Bot lässt das nur Emder auslösen)
 import { isBot } from "./[[path]].js";
-import { ensure, json, err, loadList, applyScan, decide, diag, verifyOn } from "../client/tests.js";
+import { ensure, json, err, loadList, applyScan, decide, unclear, diag, verifyOn } from "../client/tests.js";
 
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
 const discordOf = uid => (/^d\d{15,21}$/.test(uid || "") ? uid.slice(1) : null);
@@ -54,7 +57,7 @@ export async function onRequest({ request: req, env }) {
       }
       if (op === "pending") {
         const rs = await db.prepare(`SELECT s.id, s.t, s.kind, p.srv, json_group_array(p.k) AS keys FROM st_proofs p JOIN client_simdata s ON s.id = p.sid
-          WHERE p.st = 'p' GROUP BY s.id ORDER BY s.id LIMIT ?`).bind(Math.max(1, Math.min(200, +q.get("limit") || 50))).all();
+          WHERE p.st = 'p' ${q.get("all") ? "" : "AND p.by IS NULL"} GROUP BY s.id ORDER BY s.id LIMIT ?`).bind(Math.max(1, Math.min(200, +q.get("limit") || 50))).all();
         return json({ items: (rs.results || []).map(r => ({ ...r, keys: JSON.parse(r.keys) })) });
       }
       if (op === "file") return file(db, Math.floor(+q.get("id") || 0));
@@ -71,18 +74,24 @@ export async function onRequest({ request: req, env }) {
       return err("op");
     }
     if (req.method === "POST") {
-      let b; try { const t = await req.text(); if (t.length > 60000) return err("too_big", 413); b = JSON.parse(t || "{}"); } catch (e) { return err("bad_json"); }
+      let b; try { const t = await req.text(); if (t.length > 400000) return err("too_big", 413); b = JSON.parse(t || "{}"); if (b.op !== "checks" && t.length > 60000) return err("too_big", 413); } catch (e) { return err("bad_json"); }
       if (b.op === "result") {
         const r = await applyScan(db, L, Math.floor(+b.id || 0), b.scan, verifyOn(env));
         if (r.error) return err(r.error, 404);
         return json({ ok: true, dup: !!r.dup, srv: r.srv || "", discord: discordOf(r.uid), valid: r.valid || 0, held: r.held || 0, why: r.why || "", credited: (r.credited || []).map(named) });
       }
       if (b.op === "decide") {
-        const rows = (Array.isArray(b.rows) ? b.rows : []).filter(r => r && L.by.has(r.k) && (r.st === "y" || r.st === "n")).slice(0, 200);
+        const rows = (Array.isArray(b.rows) ? b.rows : []).filter(r => r && L.by.has(r.k) && (r.st === "y" || r.st === "n" || r.st === "u")).slice(0, 400);
         if (!rows.length) return err("rows");
-        const r = await decide(db, L, Math.floor(+b.id || 0), rows, b.by || "bot");
+        const r = await decide(db, L, Math.floor(+b.id || 0), rows.filter(x => x.st !== "u"), b.by || "bot");
         if (r.error) return err(r.error, 404);
-        return json({ ok: true, srv: r.srv, discord: discordOf(r.uid), yes: r.yes, no: r.no, left: r.left, why: r.why, credited: r.credited.map(named) });
+        const u = await unclear(db, r.sid, rows.filter(x => x.st === "u"), b.by || "bot");
+        return json({ ok: true, srv: r.srv, discord: discordOf(r.uid), yes: r.yes, no: r.no, unclear: u, left: r.left, why: r.why, credited: r.credited.map(named) });
+      }
+      if (b.op === "checks") {
+        const d = b.data; if (!d || typeof d.v !== "string" || !["gl", "jp"].every(s => d[s] && d[s].k && typeof d[s].k === "object")) return err("data");
+        await db.prepare(`INSERT INTO st_checks (id, v, data, t) VALUES (1, ?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET v = ?1, data = ?2, t = ?3`).bind(d.v.slice(0, 20), JSON.stringify(d), Date.now()).run();
+        return json({ ok: true, v: d.v });
       }
       if (b.op === "grant") {
         const did = String(b.discord || ""); if (!validDiscord(did)) return err("bad_discord");
