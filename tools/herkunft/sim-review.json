@@ -1,40 +1,5 @@
 {
  "differs": {
-  "m212704": {
-   "en": "Power +6.4% (stage 5) stacks in the match, seen up to 22 times; the simulator counts it once",
-   "de": "Power +6,4 % (Stufe 5) stapelt im Match, gesehen bis 22-mal; der Simulator zählt sie einmal",
-   "kind": "value"
-  },
-  "c2605:S3": {
-   "en": "Reflex after a receive lasts 1 net crossing in the match, 2 in the simulator and the skill text",
-   "de": "Reflex nach der Annahme hält im Match 1 Netzüberquerung, im Simulator und Skilltext 2",
-   "kind": "value"
-  },
-  "c2510:S1": {
-   "en": "Receive +15% after a spike ends after 1 net crossing in the match; the simulator keeps it until his next receive",
-   "de": "Receive +15 % nach dem Spike endet im Match nach 1 Netzüberquerung; der Simulator behält sie bis zur nächsten Annahme",
-   "kind": "value"
-  },
-  "c5901:S1": {
-   "en": "Quick Attack +20% lasts 2 net crossings in the match; the simulator keeps it until the next spike",
-   "de": "Quick Attack +20 % hält im Match 2 Netzüberquerungen; der Simulator behält sie bis zum nächsten Spike",
-   "kind": "value"
-  },
-  "c5901:R2": {
-   "en": "Attack Technique +5% stacks up to 8 times in the table, 6 seen in a match; the simulator stops at 4 (skill text: 20%)",
-   "de": "Angriffstechnik +5 % stapelt laut Tabelle bis 8-mal, 6 im Match gesehen; der Simulator hört bei 4 auf (Skilltext: 20 %)",
-   "kind": "value"
-  },
-  "c5903:S1": {
-   "en": "The table allows 3 stacks of Steadfast (2 seen so far); the simulator has no limit",
-   "de": "Die Tabelle erlaubt 3 Stapel Steadfast (bisher 2 gesehen); der Simulator hat keine Grenze",
-   "kind": "value"
-  },
-  "c1231:S2": {
-   "en": "Basic stats bonus starts with 9 net crossings in the match, 8 in the simulator and the skill text",
-   "de": "Der Bonus auf die Grundwerte startet im Match mit 9 Netzüberquerungen, im Simulator und Skilltext mit 8",
-   "kind": "value"
-  },
   "b1254": {
    "en": "Bokuto's Power bonus is gone after his next spike in the match; the simulator keeps it for the whole match",
    "de": "Bokutos Power-Bonus ist im Match nach seinem nächsten Spike weg; der Simulator behält ihn das ganze Match",

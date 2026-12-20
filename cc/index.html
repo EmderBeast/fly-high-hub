@@ -4504,7 +4504,9 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 // CALIB 39 (17.12.2026, version 4.63.308): Aone (Blazing Beach) S3 [Lock Down] start stack every rally on the court, stacks end
 //   with the rally, R2 gives a stack to all six opponents (rule aoS3Round). Garena captures 06.-09.12.2026, 63 matches with Aone on
 //   the court: 52033211 once per rally, 1.77 [Resilient Block] per rally without an opponent point (sim before about 0.9, now 1.5).
-HFH.CALIB = 39;
+// CALIB 40 (20.12.2026, version 4.63.310): the game table is the standard for numbers, a capture decides where they differ (the user
+//   20.12.2026). Eight rules, each can be switched off alone: m2704Stack, m2704Tech, hoS3Nc, hjR2Table, hjS1Nc, njS1Max, saS1Nc, oiS2Nc.
+HFH.CALIB = 40;
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   finishLastRally: true, blockTimeOnce: true, pSpikePoint: 1, firstSpikeReceived: 'prob', memBench: false,
@@ -4611,6 +4613,14 @@ HFH.defaultCC = () => ({
   oiR2: 'nc',                 // 4.63.195: Oikawa ScF R2 cuts Synchronized Pass at most once per net crossing ('act': every critical action of a teammate, 37 crossings per match; server: 9.5 Ults instead of 11.5)
   suR4eLoss: true,            // 4.63.195 PROVISIONAL: Sugawara AS R4 extra DEF Technique for a short rally only on a lost point (server: none on 41 blocks, but all reference matches were won 11:0 to 13:0)
   korS3R4: true,              // 4.63.302: with Korai's R4 his S3 Strength/Spirit is renewed at every rally end while Awareness/Reflex are over the limit (Global CC captures 08./09.12.2026, 22 of 22 rallies); false: every other rally as without R4
+  m2704Stack: true,            // 4.63.310: memory 212704 (Power per 6 stamina regained) stacks: one stack per 6 stamina, 5 net crossings each, at most 99 (table 212704121-25, Garena captures up to 22); false: one stack in all
+  m2704Tech: true,             // 4.63.310: memory 212704: Attack Technique after a recovery of more than 10 stamina stacks, 5 net crossings each, at most 99 (table 212704131-35, Garena captures up to 3); false: once
+  hoS3Nc: true,                // 4.63.310: Hoshiumi S3: Reflex after a receive for 1 net crossing (table 26053141-43, Garena captures 9 of 9); false: 2 as the text
+  hjR2Table: true,             // 4.63.310: Hinata (Jazz) R2 Attack Technique: up to 8 stacks before his spike (table 59015221, captures up to 6); the spike turns them into at most 20 % for 2 net crossings (59015231); false: at most 4 stacks, gone after the spike
+  hjS1Nc: true,                // 4.63.310: Hinata (Jazz) S1: the +20 % Quick of a player lasts 2 net crossings from his spike on (table 59011131, captures 27 of 27); false: gone right after the spike
+  njS1Max: true,               // 4.63.310: Nishinoya (Jazz) S1: at most 3 stacks of [Steadfast] (table 59031121, captures up to 3); false: no limit
+  saS1Nc: true,                // 4.63.310: Sakusa (2510) S1: Receive +15 % comes with his next receive and lasts 1 net crossing (table 25101142, captures 15 of 15); false: from the spike until that receive
+  oiS2Nc: true,                // 4.63.310: Oikawa (Practice) S2: 9 net crossings (table 12312111-13, JP captures 13 of 13); false: 8 as the text
   aoS3Round: true,            // 4.63.308: Aone (Blazing Beach) S3 start stack of [Lock Down] every rally on the court, stacks end with the rally, R2 gives a stack to all six opponents (Garena captures: 4.0 [Resilient Block] per rally); false: once per match (up to 4.63.307)
   korS3Pos1: true,            // 4.63.305: Korai's S3 Strength/Spirit every other rally only when he starts on Platz 1 (first entry of the lineup, first server), every rally on any other place, with or without R4 (303 Global CC captures 06.-09.12.2026: 372 of 386 vs 946 of 948); false: korS3R4 decides
   koRandomType: true,         // 4.63.307: Komori WB S2 and S3 take 1 stack of ONE random debuff of the player (text "1 Debuff stack(s) are randomly removed"; JP table: skills 56052131/56053141 RemoveRandomTypeBuff 1, 1 stack, while Kita FF S4 53044131 has RemoveAllTypeBuff = a stack of every debuff); false: 1 stack of every debuff (up to 4.63.306)
@@ -4876,6 +4886,8 @@ HFH.migrateCC = cc => {
   if (v < 38) for (const k of ['koRandomType', 'sakSdOnce']) if (cc[k] == null) cc[k] = true;
   // 4.63.308 (CALIB 39): Aone (Blazing Beach) S3 [Lock Down] every rally (rule aoS3Round)
   if (v < 39 && cc.aoS3Round == null) cc.aoS3Round = true;
+  // 4.63.310 (CALIB 40): numbers as in the game table, checked with captures
+  if (v < 40) for (const k of ['m2704Stack', 'm2704Tech', 'hoS3Nc', 'hjR2Table', 'hjS1Nc', 'njS1Max', 'saS1Nc', 'oiS2Nc']) if (cc[k] == null) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -7519,7 +7531,7 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.308';
+HFH.VERSION = '4.63.310';
 // cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page "What's new"
 // or when the window "New since your last visit" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.
 HFH.changelog = lang => (HFH.CHANGELOG || []).map(e => ({v: e.v, date: e.date, items: e[lang] || e.en}));
@@ -9618,8 +9630,13 @@ K[5901] = k => {
   k.on('score', () => { if (!p.onCourt && benchGained < P('S3', 3)) { const n = Math.min(P('S3', 1), P('S3', 3) - benchGained); yearn += n; benchGained += n; } });
   k.on('concede', () => { if (!p.onCourt && benchGained < P('S3', 3)) { const n = Math.min(P('S3', 2), P('S3', 3) - benchGained); yearn += n; benchGained += n; } });
   k.aura({stat: 'Quick', val: () => yearn * P('S3', 5) + Math.min(P('S3', 10), consumed * P('S3', 9)), who: q => q === p});
+  // 4.63.310 rule hjS1Nc: a spike turns the waiting bonus (59011121) into the same bonus for 2 net crossings (59011131)
+  k.on('preAction', a => { if (sim.cc.hjS1Nc !== false && isSpike(a) && sim.stacks(a.actor, 'hjEQA')) { sim.removeBuff(a.actor, 'hjEQA'); k.buff(a.actor, 'hjEQA2', 'Quick', P('S1', 3), {dur: {nc: 2}, stackless: true}); } });
   k.on('preAction', a => {
     if (a.actor !== p || !isSpike(a)) return;
+    // 4.63.310 rule hjR2Table: at his spike the stacks (59015221, up to 8) become one buff of at most {5} % for 2 net crossings (59015231)
+    const tn = sim.cc.hjR2Table !== false ? sim.stacks(p, 'hjR2t') : 0;
+    if (tn) { sim.removeBuff(p, 'hjR2t'); k.self('hjR2u', 'AtkTech', Math.min(P('R2', 5), tn * P('R2', 4)), {dur: {nc: 2}, replace: true}); }
     a.bonus.push({ref: 'Quick', pct: yearn * P('S3', 4) + Math.min(P('S3', 8), consumed * P('S3', 7))});
     if (k.has('R4') && yearn > 0) { k.self('hjR4a', 'Awareness', -P('R4', 1) * yearn, {dur: {touch: 1}, replace: true}); a.critStr = (a.critStr || 0) + Math.min(P('R4', 3), P('R4', 2) * yearn); }
   });
@@ -9642,7 +9659,7 @@ K[5901] = k => {
     eqa.before = a => { a.extra.ignoreBlock = true; if (p.sec('AtkTech') > P('S4', 2)) a.bonus.push({ref: 'Quick', pct: P('S4', 3)}); };
     eqa.after = () => { for (const q of sim.court()) k.buff(q, 'hjEQA', 'Quick', P('S1', 3), {stackless: true}); };
   }
-  if (k.has('R2')) k.on('skill', a => { if (a.type === 'set' && p.onCourt) k.self('hjR2t', 'AtkTech', P('R2', 4), {max: P('R2', 5) / P('R2', 4)}); });
+  if (k.has('R2')) k.on('skill', a => { if (a.type === 'set' && p.onCourt) k.self('hjR2t', 'AtkTech', P('R2', 4), {max: sim.cc.hjR2Table !== false ? 8 : P('R2', 5) / P('R2', 4)}); });
   if (k.has('R4')) k.on('skill', a => { if (p.onCourt && a.actor !== p && isSpike(a)) yearn += P('R4', 0); });
   p.spikeSub = 'quick';
 };
@@ -9706,7 +9723,7 @@ K[5903] = k => {
   let focus = 0, setPlayers = 0;
   const sf = () => sim.stacks(p, SF);
   k.on('oppTouch', () => { focus += P('S1', 6); });
-  k.on('action', a => { if (a.actor === p && a.type === 'receive') { k.self(SF, 'Receive', P('S1', 4), {mode: 'flat', max: 999, add: P('S1', 3)}); sim.addPB(p, SF + 'pb', P('S1', 5), {filter: x => x.type === 'receive', ref: 'Receive', max: 999, add: P('S1', 3)}); } });
+  k.on('action', a => { if (a.actor === p && a.type === 'receive') { const max = sim.cc.njS1Max !== false ? 3 : 999;   /* rule njS1Max: 59031121 OverlayLimit 3 */ k.self(SF, 'Receive', P('S1', 4), {mode: 'flat', max, add: P('S1', 3)}); sim.addPB(p, SF + 'pb', P('S1', 5), {filter: x => x.type === 'receive', ref: 'Receive', max, add: P('S1', 3)}); } });
   const clearSF = () => { sim.removeBuff(p, SF); sim.removeBuff(p, SF + 'pb'); for (const q of sim.players) k.buff(q, 'njS3', 'Strength', P('S3', 3), {max: 99});   /* 4.63.203: 99 as buff 59033121 (was 10) */ sim.addMorale(P('S3', 4)); };
   k.on('preAction', a => {
     if (a.actor !== p || a.type !== 'receive' || !(a.opp && a.opp.sub)) return;
@@ -9885,6 +9902,8 @@ K[2510] = k => {
   const p = k.p, sim = k.sim, P = k.P;
   k.self('saS1', 'Power', P('S1', 1)); k.self('saS1r', 'Receive', P('S1', 2));
   let pf = 0, consumed = 0, bt = 0, scoredRound = false;
+  // 4.63.310 rule saS1Nc: the spike only leaves a mark (25101141), his next receive gets the bonus for 1 net crossing (25101142)
+  let saMark = false; k.on('preAction', a => { if (saMark && a.actor === p && a.type === 'receive') { saMark = false; k.self('saS1q', 'Receive', P('S1', 5), {dur: {nc: 1}, stackless: true}); } });
   const cap = k.has('R2') ? Math.max(P('S3', 4), P('R2', 3)) : P('S3', 4);
   const addPf = n => { pf = Math.min(cap, pf + n); };
   let saR2 = false; k.on('turnStart', () => { if (k.has('R2') && !saR2 && p.onCourt) { saR2 = true; addPf(P('R2', 0)); } });   // 4.63.247: 25105211
@@ -9899,8 +9918,8 @@ K[2510] = k => {
   });
   k.on('action', a => {
     if (a.actor === p) {
-      if (a.type === 'receive') { k.self('saS1p', 'Power', P('S1', 3), {max: P('S1', 4)}); sim.removeBuff(p, 'saS1q'); }
-      if (isSpike(a)) { sim.removeBuff(p, 'saS1p'); k.self('saS1q', 'Receive', P('S1', 5), {stackless: true}); bt = 0; }
+      if (a.type === 'receive') { k.self('saS1p', 'Power', P('S1', 3), {max: P('S1', 4)}); if (sim.cc.saS1Nc === false) sim.removeBuff(p, 'saS1q'); }
+      if (isSpike(a)) { sim.removeBuff(p, 'saS1p'); if (sim.cc.saS1Nc !== false) saMark = true; else k.self('saS1q', 'Receive', P('S1', 5), {stackless: true}); bt = 0; }
     }
     if (p.onCourt && a.crit && DEF[a.type]) {
       addPf(P('S3', 1));
@@ -9978,7 +9997,7 @@ K[2605] = k => {
     ar--;
     if (isPower(a)) k.self('kuS3a', 'Awareness', P('S3', 3), {dur: {nc: P('S3', 4)}, replace: true});
     else if (a.type === 'serve') sim.oppDebuff('back', 'kuS3s', P('S3', 6));
-    else if (a.type === 'receive') k.self('kuS3r', 'Reflex', P('S3', 7), {dur: {nc: P('S3', 8)}, replace: true});
+    else if (a.type === 'receive') k.self('kuS3r', 'Reflex', P('S3', 7), {dur: {nc: sim.cc.hoS3Nc !== false ? 1 : P('S3', 8)}, replace: true});   // rule hoS3Nc: 26053141-43 last 1 net crossing
     else if (a.type === 'block') sim.oppDebuff('front', 'kuS3b', 2);
   });
   k.on('skill', a => {
@@ -10235,7 +10254,7 @@ K[1231] = k => {
   const gain = n => { sim.attackTempo = Math.min(99, (sim.attackTempo || 0) + n); };
   k.on('skillStart', a => { if (p.onCourt && isSpike(a)) gain(P('S1', 2)); });
   k.aura({stat: 'Awareness', val: () => tempo() * P('S1', 3) + P('S3', 1) + tempo() * P('S3', 2), who: q => q.onCourt, when: () => p.onCourt});
-  k.on('turnStart', () => { if (p.onCourt && behind(sim)) for (const q of sim.players) k.buff(q, 'o1231s2', 'Basic', P('S2', 1), {dur: {nc: P('S2', 2)}, stackless: true}); });
+  k.on('turnStart', () => { if (p.onCourt && behind(sim)) for (const q of sim.players) k.buff(q, 'o1231s2', 'Basic', P('S2', 1), {dur: {nc: sim.cc.oiS2Nc !== false ? 9 : P('S2', 2)}, stackless: true}); });   // rule oiS2Nc
   // S4: a failed serve is a fault: no power and the point goes to the opponent (never with R2)
   const de = k.sk('S4');
   if (de) {
@@ -11747,7 +11766,17 @@ M[212301] = (k, P) => { k.self('m1', 'Power', P(0)); k.on('action', a => { if (m
 M[212510] = (k, P) => { k.self('m1', 'Power', P(0)); k.on('action', a => { if (me(k, a) && a.type === 'receive') { k.self('m2', 'AtkTech', P(1), {dur: {nc: P(2)}, stackless: true}); k.self('m3', 'Spirit', P(3), {max: P(4)}); } }); };
 M[212605] = (k, P) => { k.self('m1', ['AtkTech', 'DefTech'], P(0)); k.on('action', a => { if (me(k, a) && a.isSkill) k.self('m2', 'Basic', P(1), {max: P(2), add: a.crit ? 2 : 1}); }); };
 M[212701] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on('action', a => { if (me(k, a) && a.type === 'receive' && !a.crit) k.sim.mKitaNext = P(1); }); k.on('preAction', a => { if (a.type === 'receive' && k.sim.mKitaNext && !me(k, a)) { a.bonus.push({ref: 'Receive', pct: k.sim.mKitaNext}); k.sim.mKitaNext = 0; } }); };
-M[212704] = (k, P) => { k.self('m1', 'Power', P(0)); k.on('heal', e => { if (e.p === k.p && e.n >= P(1)) { k.self('m2', 'Power', P(2), {dur: {nc: P(3)}, stackless: true}); if (e.n > P(4)) k.self('m3', 'AtkTech', P(5), {dur: {nc: P(6)}, stackless: true}); } }); };
+// 4.63.310 rule m2704Stack: one Power stack for every {1} stamina he gets back (212704121-25: the rest is kept for the next recovery), every
+// stack with its own {3} net crossings, at most 99 (Garena captures: up to 22 at once); false: one stack per recovery of {1} or more
+M[212704] = (k, P) => {
+  k.self('m1', 'Power', P(0)); let rest = 0;
+  k.on('heal', e => {
+    if (e.p !== k.p) return;
+    if (k.sim.cc.m2704Stack !== false) { rest += e.n; const n = Math.floor(rest / P(1)); rest -= n * P(1); if (n > 0) k.self('m2', 'Power', P(2), {max: 99, add: n, own: true, dur: {nc: P(3)}}); }
+    else if (e.n >= P(1)) k.self('m2', 'Power', P(2), {dur: {nc: P(3)}, stackless: true});
+    if (e.n > P(4)) k.self('m3', 'AtkTech', P(5), k.sim.cc.m2704Tech !== false ? {max: 99, own: true, dur: {nc: P(6)}} : {dur: {nc: P(6)}, stackless: true});   // rule m2704Tech (212704131-35)
+  });
+};
 M[212705] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on('action', a => { if (me(k, a) && a.type === 'receive') { k.self('m2', 'Power', P(1), {dur: {nc: P(2)}, stackless: true}); if (a.crit) k.p.st.mGinCrit = true; } }); k.on('preAction', a => { if (me(k, a) && isSpike(a) && k.p.st.mGinCrit) { a.forceCrit = true; k.p.st.mGinCrit = false; } }); };
 M[215004] = (k, P) => { k.self('m1', 'Power', P(0)); k.on('preAction', a => { if (me(k, a) && isSpike(a) && k.sim.oppHasDebuff('front')) a.bonus.push({ref: 'Power', pct: P(1)}); }); };
 M[215005] = (k, P) => { k.self('m1', 'Power', P(0)); k.on('action', a => { if (isPower(a) && a.crit) k.self('m2', 'Strength', P(1), {max: P(2)}); }); };
@@ -12387,7 +12416,7 @@ HFH.POT_GUIDE = {date: '18.12.2026', ver: '4.63.308', tieN: 0, groups: {"Power":
 // cc-schlank (tools/cc-schlank.py): big parts that are not needed at the start live in their own files and load on demand:
 // POT_WHY with the Potential guide, CHANGELOG with "What's new", P3D (the 3D view of a match) with the 3D switch.
 // HFH.lazy(key) -> Promise; a failed download can be tried again.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.c556be6a64.js', P3D: 'data/play3d.91052956be.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.c59850fee4.js', P3D: 'data/play3d.91052956be.js'}, jobs = {};
   return k => jobs[k] || (jobs[k] = HFH[k] ? Promise.resolve(HFH[k]) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = files[k];
     s.onload = () => ok(HFH[k]); s.onerror = () => { delete jobs[k]; s.remove(); no(new Error('load ' + k)); }; document.head.appendChild(s); })); })();
 
@@ -13810,6 +13839,22 @@ const D = {
   'Skilltext („1 Debuff stack(s) are randomly removed“) und JP-Spieltabelle (Skills 56052131 und 56053141: RemoveRandomTypeBuff, 1 Stapel; Kitas S4 hat dagegen RemoveAllTypeBuff = 1 Stapel von jedem Debuff). Ein CC-Video mit Sakusa und Komori (alle R1): Sakusas [Self-Discipline] über 10 nach etwa 140 s, am Ende 27. Aus: 1 Stapel von jedem Debuff des Spielers (bis 4.63.306, über 10 schon nach 66 s).': ['Skill text (“1 Debuff stack(s) are randomly removed”) and the JP game table (skills 56052131 and 56053141: RemoveRandomTypeBuff, 1 stack; Kita’s S4 has RemoveAllTypeBuff = 1 stack of every debuff). A CC video with Sakusa and Komori (all R1): Sakusa’s [Self-Discipline] over 10 after about 140 s, 27 at the end. Off: 1 stack of every debuff of the player (up to 4.63.306, over 10 after only 66 s).', 'Texte de la compétence (« 1 Debuff stack(s) are randomly removed ») et table du jeu JP (compétences 56052131 et 56053141 : RemoveRandomTypeBuff, 1 cumul ; le S4 de Kita a RemoveAllTypeBuff = 1 cumul de chaque malus). Une vidéo CC avec Sakusa et Komori (tous R1) : [Self-Discipline] de Sakusa au-dessus de 10 après environ 140 s, 27 à la fin. Désactivé : 1 cumul de chaque malus du joueur (jusqu’à 4.63.306, au-dessus de 10 après seulement 66 s).', 'Texto de la habilidad (“1 Debuff stack(s) are randomly removed”) y tabla del juego JP (habilidades 56052131 y 56053141: RemoveRandomTypeBuff, 1 acumulación; el S4 de Kita tiene RemoveAllTypeBuff = 1 acumulación de cada debuff). Un vídeo de CC con Sakusa y Komori (todos R1): [Self-Discipline] de Sakusa por encima de 10 tras unos 140 s, 27 al final. Desactivado: 1 acumulación de cada debuff del jugador (hasta 4.63.306, por encima de 10 tras solo 66 s).'],
   'Sakusas (Winter Break) [Self-Discipline] zählt einen Debuff auf zwei Werten einmal': ['Sakusa’s (Winter Break) [Self-Discipline] counts a debuff on two stats once', '[Self-Discipline] de Sakusa (Winter Break) compte une fois un malus sur deux stats', '[Self-Discipline] de Sakusa (Winter Break) cuenta una vez un debuff sobre dos atributos'],
   'Kitas [Tranquil] (Awareness und Reflex) ist im Spiel ein einziger Debuff (Buff 53041121). Verliert Sakusa davon einen Stapel, gibt sein S3 (Skill 56043111, „wenn ich einen Debuff verliere“) einen Stapel [Self-Discipline]. Aus: zwei Stapel, einer je Wert (bis 4.63.306).': ['Kita’s [Tranquil] (Awareness and Reflex) is a single debuff in the game (buff 53041121). When Sakusa loses a stack of it, his S3 (skill 56043111, “when I lose a debuff”) gives one stack of [Self-Discipline]. Off: two stacks, one per stat (up to 4.63.306).', 'Le [Tranquil] de Kita (Awareness et Reflex) est un seul malus dans le jeu (buff 53041121). Quand Sakusa en perd un cumul, son S3 (compétence 56043111, « quand je perds un malus ») donne un cumul de [Self-Discipline]. Désactivé : deux cumuls, un par stat (jusqu’à 4.63.306).', 'El [Tranquil] de Kita (Awareness y Reflex) es un solo debuff en el juego (buff 53041121). Cuando Sakusa pierde una acumulación, su S3 (habilidad 56043111, “cuando pierdo un debuff”) da una acumulación de [Self-Discipline]. Desactivado: dos acumulaciones, una por atributo (hasta 4.63.306).'],
+  "Memory „Ausdauer“ (212704): Power stapelt je 6 Ausdauer": ["Memory 212704 (Power per 6 stamina): the Power bonus stacks", "Memory 212704 (Power par 6 d’endurance) : le bonus se cumule", "Memory 212704 (Power por cada 6 de resistencia): el bono se acumula"],
+  "Spieltabelle (212704121-25): je 6 zurückgewonnene Ausdauer 1 Stapel, jeder hält 5 Netzüberquerungen, höchstens 99. Garena-Mitschnitte: bis 22 Stapel. Aus: nur ein Stapel (bis 4.63.308).": ["Game table (212704121-25): 1 stack per 6 stamina regained, each lasts 5 net crossings, at most 99. Garena captures: up to 22 stacks. Off: only one stack (up to 4.63.308).", "Table du jeu (212704121-25) : 1 cumul par 6 d’endurance récupérée, chacun dure 5 passages du filet, 99 au plus. Captures Garena : jusqu’à 22. Désactivé : un seul cumul (jusqu’à 4.63.308).", "Tabla del juego (212704121-25): 1 acumulación por cada 6 de resistencia recuperada, cada una dura 5 cruces de red, máximo 99. Capturas de Garena: hasta 22. Desactivado: solo una (hasta 4.63.308)."],
+  "Memory „Ausdauer“ (212704): auch die Angriffstechnik stapelt": ["Memory 212704: the Attack Technique stacks too", "Memory 212704 : la technique d’attaque se cumule aussi", "Memory 212704: la técnica de ataque también se acumula"],
+  "Spieltabelle (212704131-35): jede Erholung über 10 Ausdauer gibt 1 Stapel, jeder hält 5 Netzüberquerungen. Garena-Mitschnitte: bis 3 Stapel. Aus: nur einmal (bis 4.63.308).": ["Game table (212704131-35): every recovery of more than 10 stamina gives 1 stack, each lasts 5 net crossings. Garena captures: up to 3 stacks. Off: only once (up to 4.63.308).", "Table du jeu (212704131-35) : chaque récupération de plus de 10 donne 1 cumul de 5 passages du filet. Captures Garena : jusqu’à 3. Désactivé : une seule fois (jusqu’à 4.63.308).", "Tabla del juego (212704131-35): cada recuperación de más de 10 da 1 acumulación de 5 cruces de red. Capturas de Garena: hasta 3. Desactivado: solo una vez (hasta 4.63.308)."],
+  "Hoshiumis S3: Reflex nach der Annahme nur 1 Netzüberquerung": ["Hoshiumi’s S3: Reflex after a receive for only 1 net crossing", "S3 d’Hoshiumi : Reflex après une réception pour 1 seul passage du filet", "S3 de Hoshiumi: Reflex tras una recepción solo 1 cruce de red"],
+  "Spieltabelle (26053141-43): 1 Netzüberquerung, Garena-Mitschnitte 9 von 9. Der Skilltext sagt 2. Aus: 2 (bis 4.63.308).": ["Game table (26053141-43): 1 net crossing, Garena captures 9 of 9. The skill text says 2. Off: 2 (up to 4.63.308).", "Table du jeu (26053141-43) : 1 passage du filet, captures Garena 9 sur 9. Le texte dit 2. Désactivé : 2 (jusqu’à 4.63.308).", "Tabla del juego (26053141-43): 1 cruce de red, capturas de Garena 9 de 9. El texto dice 2. Desactivado: 2 (hasta 4.63.308)."],
+  "Hinatas (Jazz) R2: Angriffstechnik bis 8 Stapel, beim Spike höchstens 20 %": ["Hinata’s (Jazz) R2: Attack Technique up to 8 stacks, at most 20 % at the spike", "R2 d’Hinata (Jazz) : technique d’attaque jusqu’à 8 cumuls, 20 % au plus au smash", "R2 de Hinata (Jazz): técnica de ataque hasta 8 acumulaciones, máximo 20 % en el remate"],
+  "Spieltabelle: vor dem Spike bis 8 Stapel zu 5 % (59015221, Mitschnitte bis 6). Beim Spike werden daraus höchstens 20 % für 2 Netzüberquerungen (59015231). Aus: höchstens 4 Stapel bis zum Spike (bis 4.63.308).": ["Game table: up to 8 stacks of 5 % before the spike (59015221, captures up to 6). The spike turns them into at most 20 % for 2 net crossings (59015231). Off: at most 4 stacks until the spike (up to 4.63.308).", "Table du jeu : jusqu’à 8 cumuls de 5 % avant le smash (59015221, captures jusqu’à 6). Le smash en fait 20 % au plus pour 2 passages du filet (59015231). Désactivé : 4 cumuls au plus (jusqu’à 4.63.308).", "Tabla del juego: hasta 8 acumulaciones de 5 % antes del remate (59015221, capturas hasta 6). El remate las convierte en un 20 % como máximo por 2 cruces de red (59015231). Desactivado: máximo 4 (hasta 4.63.308)."],
+  "Hinatas (Jazz) S1: Quick-Bonus hält ab dem Spike 2 Netzüberquerungen": ["Hinata’s (Jazz) S1: the Quick bonus lasts 2 net crossings from the spike on", "S1 d’Hinata (Jazz) : le bonus Quick dure 2 passages du filet dès le smash", "S1 de Hinata (Jazz): el bono Quick dura 2 cruces de red desde el remate"],
+  "Spieltabelle (59011131), Garena- und JP-Mitschnitte 27 von 27. Aus: weg direkt nach dem Spike (bis 4.63.308).": ["Game table (59011131), Garena and JP captures 27 of 27. Off: gone right after the spike (up to 4.63.308).", "Table du jeu (59011131), captures Garena et JP 27 sur 27. Désactivé : fini juste après le smash (jusqu’à 4.63.308).", "Tabla del juego (59011131), capturas de Garena y JP 27 de 27. Desactivado: termina justo tras el remate (hasta 4.63.308)."],
+  "Nishinoyas (Jazz) S1: höchstens 3 Stapel [Steadfast]": ["Nishinoya’s (Jazz) S1: at most 3 stacks of [Steadfast]", "S1 de Nishinoya (Jazz) : 3 cumuls de [Steadfast] au plus", "S1 de Nishinoya (Jazz): máximo 3 acumulaciones de [Steadfast]"],
+  "Spieltabelle (59031121): Grenze 3, Mitschnitte bis 3. Aus: keine Grenze (bis 4.63.308).": ["Game table (59031121): limit 3, captures up to 3. Off: no limit (up to 4.63.308).", "Table du jeu (59031121) : limite 3, captures jusqu’à 3. Désactivé : sans limite (jusqu’à 4.63.308).", "Tabla del juego (59031121): límite 3, capturas hasta 3. Desactivado: sin límite (hasta 4.63.308)."],
+  "Sakusas (SSR) S1: Receive +15 % nur bei der nächsten Annahme": ["Sakusa’s (SSR) S1: Receive +15 % only with his next receive", "S1 de Sakusa (SSR) : Receive +15 % seulement à sa prochaine réception", "S1 de Sakusa (SSR): Receive +15 % solo en su próxima recepción"],
+  "Spieltabelle (25101142): Der Bonus kommt mit der Annahme und hält 1 Netzüberquerung, Mitschnitte 15 von 15. Aus: vom Spike bis zur Annahme (bis 4.63.308).": ["Game table (25101142): the bonus comes with the receive and lasts 1 net crossing, captures 15 of 15. Off: from the spike until the receive (up to 4.63.308).", "Table du jeu (25101142) : le bonus vient avec la réception et dure 1 passage du filet, captures 15 sur 15. Désactivé : du smash à la réception (jusqu’à 4.63.308).", "Tabla del juego (25101142): el bono llega con la recepción y dura 1 cruce de red, capturas 15 de 15. Desactivado: del remate a la recepción (hasta 4.63.308)."],
+  "Oikawas (Practice) S2: 9 statt 8 Netzüberquerungen": ["Oikawa’s (Practice) S2: 9 net crossings instead of 8", "S2 d’Oikawa (Practice) : 9 passages du filet au lieu de 8", "S2 de Oikawa (Practice): 9 cruces de red en vez de 8"],
+  "Spieltabelle (12312111-13): 9 Netzüberquerungen, JP-Mitschnitte 13 von 13. Der Skilltext sagt 8. Aus: 8 (bis 4.63.308).": ["Game table (12312111-13): 9 net crossings, JP captures 13 of 13. The skill text says 8. Off: 8 (up to 4.63.308).", "Table du jeu (12312111-13) : 9 passages du filet, captures JP 13 sur 13. Le texte dit 8. Désactivé : 8 (jusqu’à 4.63.308).", "Tabla del juego (12312111-13): 9 cruces de red, capturas JP 13 de 13. El texto dice 8. Desactivado: 8 (hasta 4.63.308)."],
   'Aones (Blazing Beach) S3: [Lock Down] jeden Ballwechsel neu, R2 an alle Gegner': ["Aone’s (Blazing Beach) S3: [Lock Down] new every rally, R2 to all opponents", "S3 d’Aone (Blazing Beach) : [Lock Down] renouvelé à chaque échange, R2 à tous les adversaires", "S3 de Aone (Blazing Beach): [Lock Down] nuevo en cada jugada, R2 a todos los rivales"],
   "Garena-Mitschnitte (06.-09.12.2026, 63 Matches mit Aone auf dem Feld): Der Start-Stapel (Spieltabelle 52033211) kommt zu Beginn jedes Ballwechsels, [Lock Down] endet mit dem Ballwechsel (Buff 52033111, 1 Runde), jeder Gegner startet also jeden Ballwechsel mit 1 Stapel. R2 (52035211, Gegner punktet) gibt allen sechs Gegnern einen Stapel. Im Spiel 1,77 [Resilient Block] je Ballwechsel ohne Gegnerpunkt (Simulator vorher etwa 0,9, jetzt 1,5), mit Gegnerpunkt 6,0. Aus: Start-Stapel einmal je Match, R2 nur für den letzten Angreifer (bis 4.63.307).": ["Garena captures (06-09.12.2026, 63 matches with Aone on the court): the start stack (game table 52033211) comes at the start of every rally, [Lock Down] ends with the rally (buff 52033111, 1 round), so every opponent starts every rally with 1 stack. R2 (52035211, the opponent scores) gives a stack to all six opponents. In the game 1.77 [Resilient Block] per rally without an opponent point (simulator before about 0.9, now 1.5), 6.0 with an opponent point. Off: start stack once per match, R2 only for the last attacker (up to 4.63.307).", "Captures Garena (06-09.12.2026, 63 matchs avec Aone sur le terrain) : le cumul de départ (table du jeu 52033211) vient au début de chaque échange, [Lock Down] finit avec l’échange (buff 52033111, 1 manche), chaque adversaire commence donc chaque échange avec 1 cumul. Le R2 (52035211, l’adversaire marque) donne un cumul aux six adversaires. Dans le jeu 1,77 [Resilient Block] par échange sans point adverse (simulateur avant environ 0,9, maintenant 1,5), 6,0 avec un point adverse. Désactivé : cumul de départ une fois par match, R2 seulement pour le dernier attaquant (jusqu’à 4.63.307).", "Capturas de Garena (06-09.12.2026, 63 partidos con Aone en la pista): la acumulación inicial (tabla del juego 52033211) llega al inicio de cada jugada, [Lock Down] termina con la jugada (buff 52033111, 1 ronda), así que cada rival empieza cada jugada con 1 acumulación. El R2 (52035211, el rival anota) da una acumulación a los seis rivales. En el juego 1,77 [Resilient Block] por jugada sin punto rival (simulador antes unos 0,9, ahora 1,5), 6,0 con punto rival. Desactivado: acumulación inicial una vez por partido, R2 solo para el último atacante (hasta 4.63.307)."],
   'Korais S3-Strength/Spirit nur jeden zweiten Ballwechsel, wenn er auf Platz 1 startet': ['Korai’s S3 Strength/Spirit only every other rally when he starts on Platz 1', 'Strength/Spirit S3 de Korai un échange sur deux seulement s’il commence à la place 1', 'Strength/Spirit S3 de Korai solo una jugada de cada dos si empieza en el puesto 1'],
@@ -19537,6 +19582,14 @@ const RULES = [
     ['korRecvMinCd', 'Korais Versatile: Receive kommt frühestens nach so vielen Netzüberquerungen wieder (0 = wie die Tabelle)', 'n', 'Garena-Mitschnitte (6 CC-Matches, 82 Annahmen): Die erste Annahme eines Ballwechsels war 58 von 60 Mal Versatile, eine zweite im selben Ballwechsel nie (22 von 22). Mit Hirugamis S1 (−4) wäre die Abklingzeit laut Tabelle 2.'],
     ['koRandomType', 'Komoris (Winter Break) S2 und S3 entfernen 1 Stapel von einem zufälligen Debuff', 'b', 'Skilltext („1 Debuff stack(s) are randomly removed“) und JP-Spieltabelle (Skills 56052131 und 56053141: RemoveRandomTypeBuff, 1 Stapel; Kitas S4 hat dagegen RemoveAllTypeBuff = 1 Stapel von jedem Debuff). Ein CC-Video mit Sakusa und Komori (alle R1): Sakusas [Self-Discipline] über 10 nach etwa 140 s, am Ende 27. Aus: 1 Stapel von jedem Debuff des Spielers (bis 4.63.306, über 10 schon nach 66 s).'],
     ['sakSdOnce', 'Sakusas (Winter Break) [Self-Discipline] zählt einen Debuff auf zwei Werten einmal', 'b', 'Kitas [Tranquil] (Awareness und Reflex) ist im Spiel ein einziger Debuff (Buff 53041121). Verliert Sakusa davon einen Stapel, gibt sein S3 (Skill 56043111, „wenn ich einen Debuff verliere“) einen Stapel [Self-Discipline]. Aus: zwei Stapel, einer je Wert (bis 4.63.306).'],
+    ['m2704Stack', "Memory „Ausdauer“ (212704): Power stapelt je 6 Ausdauer", 'b', "Spieltabelle (212704121-25): je 6 zurückgewonnene Ausdauer 1 Stapel, jeder hält 5 Netzüberquerungen, höchstens 99. Garena-Mitschnitte: bis 22 Stapel. Aus: nur ein Stapel (bis 4.63.308)."],
+    ['m2704Tech', "Memory „Ausdauer“ (212704): auch die Angriffstechnik stapelt", 'b', "Spieltabelle (212704131-35): jede Erholung über 10 Ausdauer gibt 1 Stapel, jeder hält 5 Netzüberquerungen. Garena-Mitschnitte: bis 3 Stapel. Aus: nur einmal (bis 4.63.308)."],
+    ['hoS3Nc', "Hoshiumis S3: Reflex nach der Annahme nur 1 Netzüberquerung", 'b', "Spieltabelle (26053141-43): 1 Netzüberquerung, Garena-Mitschnitte 9 von 9. Der Skilltext sagt 2. Aus: 2 (bis 4.63.308)."],
+    ['hjR2Table', "Hinatas (Jazz) R2: Angriffstechnik bis 8 Stapel, beim Spike höchstens 20 %", 'b', "Spieltabelle: vor dem Spike bis 8 Stapel zu 5 % (59015221, Mitschnitte bis 6). Beim Spike werden daraus höchstens 20 % für 2 Netzüberquerungen (59015231). Aus: höchstens 4 Stapel bis zum Spike (bis 4.63.308)."],
+    ['hjS1Nc', "Hinatas (Jazz) S1: Quick-Bonus hält ab dem Spike 2 Netzüberquerungen", 'b', "Spieltabelle (59011131), Garena- und JP-Mitschnitte 27 von 27. Aus: weg direkt nach dem Spike (bis 4.63.308)."],
+    ['njS1Max', "Nishinoyas (Jazz) S1: höchstens 3 Stapel [Steadfast]", 'b', "Spieltabelle (59031121): Grenze 3, Mitschnitte bis 3. Aus: keine Grenze (bis 4.63.308)."],
+    ['saS1Nc', "Sakusas (SSR) S1: Receive +15 % nur bei der nächsten Annahme", 'b', "Spieltabelle (25101142): Der Bonus kommt mit der Annahme und hält 1 Netzüberquerung, Mitschnitte 15 von 15. Aus: vom Spike bis zur Annahme (bis 4.63.308)."],
+    ['oiS2Nc', "Oikawas (Practice) S2: 9 statt 8 Netzüberquerungen", 'b', "Spieltabelle (12312111-13): 9 Netzüberquerungen, JP-Mitschnitte 13 von 13. Der Skilltext sagt 8. Aus: 8 (bis 4.63.308)."],
     ['aoS3Round', 'Aones (Blazing Beach) S3: [Lock Down] jeden Ballwechsel neu, R2 an alle Gegner', 'b', 'Garena-Mitschnitte (06.-09.12.2026, 63 Matches mit Aone auf dem Feld): Der Start-Stapel (Spieltabelle 52033211) kommt zu Beginn jedes Ballwechsels, [Lock Down] endet mit dem Ballwechsel (Buff 52033111, 1 Runde), jeder Gegner startet also jeden Ballwechsel mit 1 Stapel. R2 (52035211, Gegner punktet) gibt allen sechs Gegnern einen Stapel. Im Spiel 1,77 [Resilient Block] je Ballwechsel ohne Gegnerpunkt (Simulator vorher etwa 0,9, jetzt 1,5), mit Gegnerpunkt 6,0. Aus: Start-Stapel einmal je Match, R2 nur für den letzten Angreifer (bis 4.63.307).'],
     ['korS3Pos1', 'Korais S3-Strength/Spirit nur jeden zweiten Ballwechsel, wenn er auf Platz 1 startet', 'b', '303 Garena-CC-Mitschnitte mit Korai (06.-09.12.2026): Startet Korai auf Platz 1 der Aufstellung (erster Aufschläger), nimmt das Spiel den erneuerten Buff an jedem zweiten Ballwechsel-Ende gleich wieder weg (372 von 386 Fällen). Auf jedem anderen Platz bleibt er (946 von 948), mit und ohne R4. Aus: R4 entscheidet (Regel aus 4.63.302).'],
     ['korS3R4', 'Mit Korais R4: S3-Strength/Spirit jeden Ballwechsel', 'b', 'Garena-Mitschnitte (CC, 08./09.12.2026, Korai S3 Lv3 mit R4): Am Ende jedes Ballwechsels läuft der Buff aus und kommt sofort wieder, solange Awareness/Reflex über der Grenze liegen (22 von 22 Ballwechseln). Ohne R4 (Mitschnitte 06./07.12.) bleibt es jeder zweite Ballwechsel. Aus: auch mit R4 nur jeder zweite.'],
