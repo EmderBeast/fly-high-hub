@@ -1,0 +1,513 @@
+{
+ "name": "SpecTr",
+ "team": {
+  "slots": {
+   "1": {
+    "id": 5701,
+    "lv": 80,
+    "R": 5,
+    "skill": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "S4": 5
+    },
+    "memory": {
+     "id": 215701,
+     "lv": 5
+    },
+    "pot": {
+     "set4": "Status EnH.",
+     "set2": "Morale Surge",
+     "I": "Power",
+     "II": "Power",
+     "IV": "Save",
+     "VI": "Power",
+     "lvl": 12,
+     "rolls": {
+      "PowerFlat": 6,
+      "ServeFlat": 2,
+      "PowerPct": 8,
+      "Strength": 15,
+      "SavePct": 1,
+      "SaveFlat": 4,
+      "BlockFlat": 2,
+      "ReceivePct": 3,
+      "BlockPct": 2,
+      "QuickPct": 1,
+      "SetFlat": 2,
+      "AtkTech": 1
+     }
+    }
+   },
+   "2": {
+    "id": 1105,
+    "lv": 80,
+    "R": 5,
+    "skill": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "S4": 4
+    },
+    "memory": {
+     "id": 211704,
+     "lv": 5
+    },
+    "pot": {
+     "set4": "Power Vibe",
+     "set2": "Status EnH.",
+     "I": "Power",
+     "II": "Power",
+     "IV": "Block",
+     "VI": "Power",
+     "rolls": {
+      "PowerFlat": 6,
+      "BlockFlat": 7,
+      "ServeFlat": 1,
+      "ReceiveFlat": 1,
+      "QuickFlat": 1,
+      "SetFlat": 3,
+      "SavePct": 7,
+      "ServePct": 3,
+      "ReceivePct": 1,
+      "AtkTech": 3,
+      "BlockPct": 2,
+      "Awareness": 4
+     },
+     "lvls": {
+      "I": 12,
+      "II": 12,
+      "III": 12,
+      "IV": 12,
+      "V": 0,
+      "VI": 12
+     }
+    }
+   },
+   "3": {
+    "id": 5702,
+    "lv": 80,
+    "R": 4,
+    "skill": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 2,
+     "S4": 2
+    },
+    "memory": {
+     "id": 225203,
+     "lv": 5
+    },
+    "pot": {
+     "set4": "Block Movement",
+     "set2": "Precise Block",
+     "I": "Block",
+     "II": "Awareness",
+     "IV": "Spirit",
+     "VI": "Block",
+     "lvl": 12,
+     "rolls": {
+      "BlockFlat": 7,
+      "ServeFlat": 5,
+      "Spirit": 3,
+      "BlockPct": 8,
+      "ReceivePct": 4,
+      "ServePct": 4,
+      "DefTech": 6,
+      "QuickFlat": 2,
+      "SavePct": 2,
+      "Reflex": 2,
+      "SetFlat": 2
+     }
+    }
+   },
+   "4": {
+    "id": 1203,
+    "lv": 70,
+    "R": 4,
+    "skill": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 0,
+     "S4": 5
+    },
+    "memory": null,
+    "pot": null
+   },
+   "5": {
+    "id": 5502,
+    "lv": 80,
+    "R": 4,
+    "skill": {
+     "S1": 1,
+     "S2": 3,
+     "S3": 2,
+     "S4": 4
+    },
+    "memory": {
+     "id": 212510,
+     "lv": 5
+    },
+    "pot": {
+     "set4": "Forceful Guard",
+     "set2": "Supreme Receive",
+     "I": "Receive",
+     "II": "Awareness",
+     "IV": "Spirit",
+     "VI": "Receive",
+     "lvl": 12,
+     "rolls": {
+      "ReceiveFlat": 5,
+      "ServeFlat": 4,
+      "Awareness": 1,
+      "Spirit": 9,
+      "ReceivePct": 2,
+      "DefTech": 7,
+      "SaveFlat": 2,
+      "ServePct": 5,
+      "PowerFlat": 2,
+      "PowerPct": 3,
+      "SetFlat": 2,
+      "SavePct": 1
+     }
+    }
+   },
+   "6": {
+    "id": 5401,
+    "lv": 80,
+    "R": 2,
+    "skill": {
+     "S1": 2,
+     "S2": 1,
+     "S3": 2,
+     "S4": 2
+    },
+    "memory": {
+     "id": 251101,
+     "lv": 5
+    },
+    "pot": {
+     "set4": "Power Rise",
+     "set2": "Status EnH.",
+     "I": "Power",
+     "II": "Strength",
+     "IV": "Block",
+     "VI": "AtkTech",
+     "lvl": 12,
+     "rolls": {
+      "PowerFlat": 1,
+      "ServeFlat": 2,
+      "ReceiveFlat": 2,
+      "BlockPct": 4,
+      "AtkTech": 9,
+      "PowerPct": 3,
+      "QuickPct": 6,
+      "QuickFlat": 3,
+      "ReceivePct": 2,
+      "SavePct": 1,
+      "SetPct": 1,
+      "Spirit": 3,
+      "SaveFlat": 1,
+      "SetFlat": 1,
+      "BlockFlat": 1,
+      "ServePct": 2
+     }
+    }
+   }
+  },
+  "libero": {
+   "id": 1207,
+   "lv": 20,
+   "R": 4,
+   "skill": {
+    "S1": 3,
+    "S2": 3,
+    "S3": 0,
+    "S4": 5
+   },
+   "memory": {
+    "id": 240004,
+    "lv": 5
+   },
+   "pot": {
+    "set4": "Assist Receive",
+    "I": "Receive",
+    "II": "Serve",
+    "IV": "Receive",
+    "rolls": {
+     "ReceiveFlat": 6,
+     "ServeFlat": 1,
+     "ServePct": 1,
+     "ReceivePct": 4,
+     "BlockFlat": 4,
+     "SetPct": 2,
+     "QuickPct": 1,
+     "Spirit": 2,
+     "PowerFlat": 1,
+     "Strength": 1,
+     "SaveFlat": 1
+    },
+    "lvls": {
+     "I": 12,
+     "II": 12,
+     "III": 12,
+     "IV": 0,
+     "V": 0,
+     "VI": 0
+    }
+   }
+  },
+  "bench": [
+   {
+    "id": 5302,
+    "lv": 80,
+    "R": 5,
+    "skill": {
+     "S1": 3,
+     "S2": 1,
+     "S3": 3,
+     "S4": 5
+    },
+    "memory": {
+     "id": 225302,
+     "lv": 1
+    },
+    "pot": {
+     "set4": "Forceful Guard",
+     "set2": "Block Movement",
+     "I": "Block",
+     "II": "Serve",
+     "IV": "Block",
+     "VI": "Block",
+     "lvl": 12,
+     "rolls": {
+      "ServeFlat": 3,
+      "ReceiveFlat": 1,
+      "BlockPct": 13,
+      "Reflex": 5,
+      "Spirit": 7,
+      "AtkTech": 2,
+      "DefTech": 3,
+      "ReceivePct": 4,
+      "SavePct": 5,
+      "QuickPct": 2,
+      "SetPct": 2
+     }
+    }
+   },
+   {
+    "id": 5402,
+    "lv": 80,
+    "R": 4,
+    "skill": {
+     "S1": 1,
+     "S2": 2,
+     "S3": 2,
+     "S4": 5
+    },
+    "memory": {
+     "id": 235402,
+     "lv": 1
+    },
+    "pot": {
+     "set4": "Forceful Guard",
+     "set2": "Block Movement",
+     "I": "Block",
+     "II": "Set",
+     "IV": "Block",
+     "VI": "Set",
+     "lvl": 12,
+     "rolls": {
+      "BlockFlat": 2,
+      "SetFlat": 6,
+      "QuickFlat": 4,
+      "SetPct": 5,
+      "BlockPct": 7,
+      "DefTech": 6,
+      "AtkTech": 6,
+      "ServePct": 1,
+      "PowerPct": 1,
+      "Spirit": 2,
+      "Strength": 4,
+      "Awareness": 2
+     }
+    }
+   },
+   {
+    "id": 5102,
+    "lv": 80,
+    "R": 4,
+    "skill": {
+     "S1": 1,
+     "S2": 3,
+     "S3": 3,
+     "S4": 3
+    },
+    "memory": {
+     "id": 231610,
+     "lv": 5
+    },
+    "pot": {
+     "set4": "Precise Set",
+     "set2": "Precise Serve",
+     "I": "Set",
+     "II": "Serve",
+     "IV": "Receive",
+     "VI": "Set",
+     "lvl": 12,
+     "rolls": {
+      "SetFlat": 5,
+      "ReceiveFlat": 4,
+      "ServeFlat": 2,
+      "SaveFlat": 2,
+      "PowerFlat": 1,
+      "SetPct": 14,
+      "ReceivePct": 4,
+      "QuickPct": 2,
+      "SavePct": 2,
+      "Reflex": 2,
+      "Awareness": 2,
+      "Spirit": 1,
+      "DefTech": 3
+     }
+    }
+   },
+   {
+    "id": 5501,
+    "lv": 80,
+    "R": 5,
+    "skill": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "S4": 3
+    },
+    "memory": {
+     "id": 235102,
+     "lv": 5
+    },
+    "pot": {
+     "set4": "Precise Set",
+     "set2": "Precise Serve",
+     "I": "Set",
+     "II": "Strength",
+     "IV": "Block",
+     "VI": "AtkTech",
+     "lvl": 12,
+     "rolls": {
+      "SetFlat": 6,
+      "ReceiveFlat": 3,
+      "Strength": 14,
+      "BlockPct": 2,
+      "AtkTech": 5,
+      "PowerPct": 1,
+      "SetPct": 3,
+      "Reflex": 3,
+      "ReceivePct": 4,
+      "SavePct": 3,
+      "Spirit": 1,
+      "PowerFlat": 1
+     }
+    }
+   },
+   null,
+   {
+    "id": 2701,
+    "lv": 80,
+    "R": 5,
+    "skill": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "S4": 5
+    },
+    "memory": {
+     "id": 210005,
+     "lv": 5
+    },
+    "pot": {
+     "set4": "Assist Receive",
+     "set2": "Supreme Receive",
+     "I": "Receive",
+     "II": "Set",
+     "IV": "Receive",
+     "VI": "Set",
+     "lvl": 12,
+     "rolls": {
+      "ReceiveFlat": 5,
+      "ServeFlat": 3,
+      "SetPct": 3,
+      "ServePct": 4,
+      "DefTech": 2,
+      "SavePct": 4,
+      "BlockPct": 2,
+      "SetFlat": 5,
+      "Reflex": 2,
+      "SaveFlat": 4,
+      "Awareness": 3,
+      "Spirit": 2,
+      "AtkTech": 1,
+      "PowerFlat": 3
+     }
+    }
+   }
+  ],
+  "liberoFor": "MB",
+  "setterSlot": "auto",
+  "attackPolicy": "smart",
+  "priority": [],
+  "opening": [],
+  "subs": [],
+  "coach": {
+   "id": 1,
+   "lv": 3,
+   "level": 15,
+   "basic": 210,
+   "rating": 21476,
+   "target": "random",
+   "pas": [
+    {
+     "pos": "Li",
+     "t": "pServe",
+     "v": [
+      6
+     ]
+    },
+    {
+     "pos": "Li",
+     "t": "pSet",
+     "v": [
+      4
+     ]
+    },
+    {
+     "pos": "WS",
+     "t": "r10",
+     "v": [
+      11,
+      13
+     ]
+    },
+    {
+     "pos": "MB",
+     "t": "o1",
+     "v": [
+      18,
+      2
+     ]
+    },
+    {
+     "pos": "WS",
+     "t": "r2",
+     "v": [
+      35,
+      4
+     ]
+    }
+   ]
+  },
+  "bondStar": 5,
+  "specialty": "auto"
+ }
+}

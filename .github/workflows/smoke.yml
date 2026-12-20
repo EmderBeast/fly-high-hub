@@ -16,6 +16,8 @@ jobs:
           node-version: 22
       - name: Name check (only "Emder" in public texts)
         run: node tools/smoke/name-check.cjs .
+      - name: Build links (/b/<cc|peak>/<id> with the build picture)
+        run: node tools/pot/mem/link-test.mjs .
       - name: Install Playwright
         run: |
           npm install --no-save --no-package-lock playwright@1
