@@ -106,7 +106,7 @@ const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256"
 const A = "d111111111111111111", Bu = "d222222222222222222", C = "d333333333333333333";
 const TOK = { [A]: "a".repeat(30), [Bu]: "b".repeat(30), [C]: "c".repeat(30) };
 for (const [uid, t] of Object.entries(TOK)) { raw.prepare(`INSERT INTO users VALUES (?, 'x')`).run(uid); raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, 1)`).run(await sha(t), uid); }
-const env = { ACCOUNTS_DB: db, HFH_BOT_KEY: "k".repeat(32), ASSETS: { fetch: async () => new Response(JSON.stringify(LIST)) } };
+const env = { TESTS_VERIFY: "0", ACCOUNTS_DB: db, HFH_BOT_KEY: "k".repeat(32), ASSETS: { fetch: async () => new Response(JSON.stringify(LIST)) } };
 const U = "https://x/api/client/tests", UB = "https://x/api/bot/tests", BOT = { authorization: "Bearer " + "k".repeat(32) };
 const call = async (fn, url, { headers = {}, body } = {}) => { const x = await fn({ env, request: new Request(url, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", ...headers }, body: body ? JSON.stringify(body) : undefined }) }); return { s: x.status, j: x.headers.get("content-type").startsWith("application/json") ? await x.json() : null, raw: x }; };
 const asUser = (uid) => ({ authorization: "Bearer " + TOK[uid] });
@@ -232,7 +232,53 @@ ok(me.ledger[0].src === "grant" && me.ledger[0].note.includes("Emder"), "Vergabe
 const sum = (await call(client, U + "?summary=1")).j;
 const gl = sum.servers.find((s) => s.id === "gl"), cn = sum.servers.find((s) => s.id === "cn");
 ok(gl.total > 400 && gl.done > 100 && cn.done === 0 && cn.total === LIST.items.length && sum.testers === 3, `Übersicht: Global ${gl.done}/${gl.total}, China ${cn.done}/${cn.total}`);
+// ---------- 20.12.2026: erst prüfen, dann zählen ----------
+delete env.TESTS_VERIFY;
+raw.exec("DELETE FROM st_claims; DELETE FROM st_ledger; DELETE FROM st_items; DELETE FROM st_scans; DELETE FROM client_simdata");
+const claimIt = async (uid, u, srv = "gl") => (await call(client, U, { headers: asUser(uid), body: { op: "claim", mh: u.mh, kind: "cc", srv } })).j;
+const decideIt = async (id, rows) => (await call(bot, UB, { headers: BOT, body: { op: "decide", id, by: "check", rows } })).j;
+const list1 = async (srv = "gl") => (await call(client, U + "?server=" + srv)).j, mine = async (uid) => (await call(client, U + "?me=1", { headers: asUser(uid) })).j;
+const v1 = upload("gl"); await claimIt(A, v1);
+res = await botRun();
+let cn1 = await list1();
+ok(res[0].credited.length === 0 && res[0].held === expect.length + r.keys.filter((k) => by.has(k) && by.get(k).g !== null && by.get(k).g <= new Date().toISOString().slice(0, 10) && openGl(k) && !r.own.includes(k)).length
+  && !Object.keys(cn1.n).length && cn1.p[BK] === 1, `neue Belege warten: keine Punkte, nichts gezählt (${res[0].held})`);
+me = await mine(A);
+ok(me.points === 0 && me.matches[0].state === 0 && me.claims.open === 1, "das Match steht auf wartet");
+ok((await botRun()).length === 0, "wartende Matches werden nicht noch einmal gelesen");
+const pend = (await call(bot, UB + "?op=pending", { headers: BOT })).j.items;
+ok(pend.length === 1 && pend[0].id === v1.id && pend[0].keys.includes(BK), "Liste der wartenden Belege");
+const other = pend[0].keys.find((k) => k !== BK && r.own.includes(k));
+let de = await decideIt(v1.id, [{ k: BK, st: "y" }, { k: other, st: "n", why: "no effect seen" }]);
+cn1 = await list1();
+ok(de.credited.length === 1 && de.credited[0].k === BK && de.credited[0].first && de.discord === "111111111111111111" && cn1.n[BK] === 1 && !cn1.p[BK] && !(other in cn1.n), "passt: zählt und gibt Punkte; passt nicht: beides nicht");
+ok((await decideIt(v1.id, [{ k: BK, st: "y" }, { k: other, st: "y" }])).yes === 0 && (await list1()).n[BK] === 1, "jeder Beleg wird nur einmal entschieden");
+me = await mine(A);
+ok(me.matches[0].state === 1 && me.matches[0].pts === by.get(BK).pts && me.points === by.get(BK).pts, "die Punkte stehen beim Match");
+de = await decideIt(v1.id, pend[0].keys.map((k) => ({ k, st: "n" })));
+ok(de.left === 0 && (await mine(A)).points === by.get(BK).pts, "der Rest abgelehnt: die Punkte bleiben");
+// späte Meldung nach der Entscheidung, und eine vor der Entscheidung
+const v2 = upload("gl"); await botRun(); await decideIt(v2.id, [{ k: BK, st: "y" }]);
+let l2 = await claimIt(C, v2);
+ok(l2.state === 1 && l2.pts === Math.ceil(by.get(BK).pts / 2) && (await list1()).n[BK] === 2, "spät gemeldet: Punkte für das Freigegebene, nicht doppelt gezählt");
+const v3 = upload("gl"); await botRun(); l2 = await claimIt(Bu, v3);
+ok(l2.state === 0 && !l2.pts, "gemeldet, bevor entschieden ist: wartet");
+de = await decideIt(v3.id, (await call(bot, UB + "?op=pending", { headers: BOT })).j.items.find((x) => x.id === v3.id).keys.map((k) => ({ k, st: "n" })));
+ok(de.left === 0 && (await mine(Bu)).matches[0].state === 1 && (await mine(Bu)).points === 0, "alles abgelehnt: kein Warten mehr, keine Punkte");
+// Karte des Gegners: freigegeben zählt sie, Punkte gibt sie nicht
+const v4 = upload("kr", teamText()); await claimIt(A, v4, "kr"); await botRun();
+de = await decideIt(v4.id, [{ k: "c5601:R4", st: "y" }]);
+ok(de.credited.length === 0 && de.why === "not_yours" && (await list1("kr")).n["c5601:R4"] === 1, "freigegebene Gegner-Karte: zählt ohne Punkte");
+// vorher schon gezählt, jetzt erst gemeldet: wartet auch, und zählt beim Freigeben nicht ein zweites Mal
+env.TESTS_VERIFY = "0"; const v5 = upload("jp"); await botRun(); delete env.TESTS_VERIFY;
+const jp0 = (await list1("jp")).n, K5 = Object.keys(jp0).find((k) => r.own.includes(k) && !((by.get(k).base || {}).jp));
+l2 = await claimIt(C, v5, "jp"); de = await decideIt(v5.id, [{ k: K5, st: "y" }]);
+ok(l2.state === 0 && de.credited.length === 1 && de.credited[0].first && (await list1("jp")).n[K5] === jp0[K5], "alter Upload, neue Meldung: erst prüfen, nicht doppelt zählen");
+const v6 = upload(""); await claimIt(C, v6, ""); res = await botRun();
+raw.prepare(`UPDATE client_simdata SET srv = 'na' WHERE id = ?`).run(v6.id); res = await botRun();
+ok(res.length === 1 && res[0].held > 0 && !res[0].credited.length, "Server nachträglich benannt: wartet ebenfalls");
 // Tageslimit
+raw.exec("DELETE FROM st_claims");
 resetList();
 for (let i = 0; i < 61; i++) { const u = upload("gl"); d = await call(client, U, { headers: asUser(A), body: { op: "claim", mh: u.mh, kind: "cc", srv: "gl" } }); }
 ok(d.s === 429, "höchstens 60 Meldungen am Tag je Konto");

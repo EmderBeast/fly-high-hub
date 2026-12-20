@@ -71,6 +71,7 @@
     <ol>
       <li>Only matches that really arrived count. Saying that you sent one is not enough.</li>
       <li>N, R and SR cards are not on the list and give no points.</li>
+      <li>Every match is checked first: does it really show what the test is about? Until then it is “waiting for check” and gives no points yet.</li>
       <li>A test is confirmed after <b class="w" id="need">3</b> matches on that server. The first proof gives full points, the next ones half. After that it is done.</li>
       <li>Each test counts once per account and server. Points count for the server you played on.</li>
       <li>Only matches against the game are read. The client never sends anything to the game.</li>
@@ -85,7 +86,7 @@
   const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CAP = { yes: 'The HFH Client can record matches on this server today.', untested: 'Not tried yet: the HFH Client records through the Garena app. If your server uses the same app it may work. Tell us on Discord if it does.', no: 'The HFH Client cannot record matches on this server yet. The list shows what would be open.' };
   const WHY = { ok: 'counted', no_items: 'nothing from the list in this match', all_confirmed: 'everything in it was already confirmed', not_yours: 'the open tests in it came from your opponent\'s cards (they count for the list, points are only for your own team)', already_yours: 'you already had credit for everything in it', no_server: 'the game server was not recognised', unreadable: 'the file could not be read' };
-  let L = null, sum = null, n = {}, srv = 'gl', filter = 'open', shown = 150;
+  let L = null, sum = null, n = {}, wait = {}, srv = 'gl', filter = 'open', shown = 150;
   const q = new URLSearchParams(location.search);
   try { srv = q.get('server') || localStorage.getItem('hfh:tests:srv') || 'gl'; } catch (e) {}
   const today = new Date().toISOString().slice(0, 10);
@@ -108,13 +109,13 @@
       return `<tr><td><b>${esc(it.nm)}</b> <span class="sub">${esc(it.r || '')}</span><br><span class="sub">${esc(it.ti)}${it.p && it.t !== 'r' ? ' · ' + esc(it.p) : ''}</span>${(L.hints || {})[it.t] && !d ? '<br><span class="hint">' + esc(L.hints[it.t]) + '</span>' : ''}</td>
         <td class="h"><span class="tag ${it.t}">${esc(L.kinds[it.t] || it.t)}</span>${it.w ? ' <span class="tag w">wanted</span>' : ''}</td>
         <td class="n">${d ? '<span class="sub">done</span>' : `<span class="pts">${h > 0 ? Math.ceil(it.pts * L.half) : it.pts}</span> <span class="sub">pts</span>`}</td>
-        <td class="n">${d ? '<span class="done">✓ confirmed</span>' : `<span class="dots"><b>${'●'.repeat(left)}</b>${'○'.repeat(need - left)}</span>`}</td></tr>`; }).join('') || '<tr><td colspan="4">Nothing in this view.</td></tr>';
+        <td class="n">${d ? '<span class="done">✓ confirmed</span>' : `<span class="dots"><b>${'●'.repeat(left)}</b>${'○'.repeat(need - left)}</span>${wait[it.k] ? `<br><span class="sub">${wait[it.k]} waiting for check</span>` : ''}`}</td></tr>`; }).join('') || '<tr><td colspan="4">Nothing in this view.</td></tr>';
     $('#more').hidden = list.length <= shown;
   }
   async function pick(id) {
     srv = id; shown = 150; try { localStorage.setItem('hfh:tests:srv', id); } catch (e) {}
     servers(); $('#rows').innerHTML = '<tr><td colspan="4">Loading …</td></tr>';
-    try { const r = await fetch('/api/client/tests?server=' + encodeURIComponent(id)); n = r.ok ? (await r.json()).n || {} : {}; } catch (e) { n = {}; }
+    try { const r = await fetch('/api/client/tests?server=' + encodeURIComponent(id)); n = r.ok ? await r.json() : {}; wait = n.p || {}; n = n.n || {}; } catch (e) { n = {}; wait = {}; }
     rows();
   }
   async function me() {
