@@ -3,6 +3,7 @@
 // Diese Seite liefert eigene Vorschau-Tags für genau diesen Tab (Titel, Kurztext, Screenshot) und, wenn es das Erklärvideo
 // des Tabs schon gibt, og:video (Discord spielt es direkt im Chat ab). Menschen werden sofort auf /#<app>/<seite> weitergeleitet.
 // Daten: discord/tabs.json (tools/video/tab/tabs-json.cjs: Name, Text, Video-id, Länge d, Größe b, Bild).
+import { buildPage, parseBuild } from "../../tools/pot/mem/link.js";
 const refQuery = (req, url) => {
   let r = (url.searchParams.get("ref") || url.searchParams.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9._\-]/g, "").slice(0, 32);
   if (!r) { try { const h = new URL(req.headers.get("referer") || "").hostname; if (h && !/fly-high-hub/.test(h)) r = h.replace(/[^a-z0-9._\-]/g, "").slice(0, 32); } catch (e) {} }
@@ -15,6 +16,9 @@ export async function onRequest({ request, env, params }) {
   const url = new URL(request.url), parts = [].concat(params.path || []).map(x => String(x).toLowerCase().replace(/[^a-z0-9\-]/g, "")).filter(Boolean);
   const tab = parts.slice(0, 2).join("/"), rest = parts.slice(2).join("/");   // /p/wiki/players/… → Rest wird an den Hash gehängt
   const hash = "#" + (tab || "") + (rest ? "/" + rest : ""), go = `${url.origin}/${refQuery(request, url)}${tab ? hash : ""}`;
+  // 20.12.2026: eine Karte in den Potentials (/p/peak/potentials/5303 …) zeigt das Bild ihres Builds statt des Tab-Videos
+  const bp = rest ? parseBuild(parts) : null, br = bp ? await buildPage(request, env, bp[0], bp[1]) : null;
+  if (br) return br;
   const tabs = (await json(env, url.origin, "/discord/tabs.json")) || {}, t = tabs.tabs && tabs.tabs[tab];
   if (!t) return Response.redirect(go, 302);
   // Tab-Videos sind klein genug (< 24 MiB) für Discords Vorschaufenster: direkt die Fassung mit Frauenstimme (Standard auf der Seite)

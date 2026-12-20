@@ -191,6 +191,7 @@
           <span class="sets"><b>4×</b> ${esc(b.s4)} <b>+ 2×</b> ${esc(two.join(' / '))}</span>
           <span class="mains">${mainsTxt(c, b)}</span>
           <span class="subs">${subs.length ? subs.join(' <i>›</i> ') : T('Nebenwerte fast egal', 'substats barely matter')}</span>
+          ${memRow(c)}
         </span>
         <span class="chev" aria-hidden="true">▾</span>
       </button>
@@ -251,7 +252,7 @@
     const subs = (b.subs || []).slice().sort((x, y) => y[1] - x[1]);
     const subL = subs.length ? `<p class="cmp">${subs.map(([k, v]) => `<span>${esc(keyName(k))} ${M === 'peak' ? dl(v) : v >= 0.005 ? '+' + num(v, 2) + PC() : '≈ 0'}</span>`).join('')}</p>` : '';
     const intro = W && WHY().intro ? `<details class="intro"><summary>${T('So ist gerechnet', 'How it is calculated')}</summary>${String(WHY().intro[de ? 0 : 1] || '').split('\n').map(t => `<p>${esc(t)}</p>`).join('')}</details>` : '';
-    return `<details class="box wide calc" data-calc="${c.id}"${S.calc.has(c.id) ? ' open' : ''}><summary><h3>${T('6. Genaue Rechnung (alle getesteten Möglichkeiten)', '6. Exact calculation (every tested option)')}</h3></summary>
+    return `<details class="box wide calc" data-calc="${c.id}"${S.calc.has(c.id) ? ' open' : ''}><summary><h3>${T('8. Genaue Rechnung (alle getesteten Möglichkeiten)', '8. Exact calculation (every tested option)')}</h3></summary>
       ${head}
       <div class="cgrid">
         ${blk('s4', T('4er-Set', '4-set'), c.f4, x => x)}
@@ -296,7 +297,7 @@
     // Tipps aller Stufen, die hier zusammengefasst sind (ohne doppelte)
     const tips = [...new Set([c.tip.all, ...gNow.lv.map(k => c.tip[k])].filter(Boolean))].map(t => `<li>${esc(t[de ? 0 : 1])}</li>`).join('');
     // Resonanz-Knöpfe nur, wenn sich der Aufbau wirklich ändert; gleiche Stufen sind ein Knopf („R0–R3“)
-    return `${rg.length > 1 ? `<div class="chips lvin"><span class="lab">${T('Resonanz', 'Resonance')}</span>${rg.slice().reverse().map(x => chip('clv', x.key, x.label, x.lv.includes(S.lv))).join('')}</div>` : ''}${lvNote}
+    return `${shareHtml(c)}${rg.length > 1 ? `<div class="chips lvin"><span class="lab">${T('Resonanz', 'Resonance')}</span>${rg.slice().reverse().map(x => chip('clv', x.key, x.label, x.lv.includes(S.lv))).join('')}</div>` : ''}${lvNote}
     <div class="grid">
       <section class="box"><h3>${T('1. Die sechs Teile (Legendary, +12)', '1. The six pieces (Legendary, +12)')}</h3>
         <table class="t"><thead><tr><th>${T('Platz', 'Slot')}</th><th>Set</th><th>${T('Hauptwert', 'Main stat')}</th></tr></thead><tbody>${rows}</tbody></table>
@@ -304,15 +305,16 @@
       <section class="box"><h3>${T('2. Nebenwerte auf jedem Teil', '2. Substats on every piece')}</h3>
         <table class="t subs"><thead><tr><th></th><th>${T('Nebenwert', 'Substat')}</th><th>${T('Würfe', 'Rolls')}</th><th>${T('Wert', 'Value')}</th><th></th></tr></thead><tbody>${subRows}</tbody></table>
         <p class="small muted">${T('Perfekt: 4 Nebenwerte genau aus dieser Liste und alle 4 Extra-Würfe (+3, +6, +9, +12) auf Nr. 1. Gleich auf allen sechs Teilen.', 'Perfect: exactly these 4 substats and all 4 extra rolls (+3, +6, +9, +12) on no. 1. The same on all six pieces.')}</p></section>
-      <section class="box wide"><h3>${T('3. So sollte es im Spiel aussehen', '3. What it should look like in the game')}</h3>
+      ${memHtml(c)}
+      <section class="box wide"><h3>${T('4. So sollte es im Spiel aussehen', '4. What it should look like in the game')}</h3>
         <p class="small">${T('Im Spiel: Spieler → Potential → <b>Stat Buff</b>. Das ist die Summe aller sechs Teile (ohne Set-Boni).', 'In game: player → Potential → <b>Stat Buff</b>. It is the sum of all six pieces (without set bonuses).')}</p>
         <table class="t tot"><thead><tr><th>Stat</th><th class="p">${T('Perfekt', 'Perfect')}</th><th class="g">${T('Gut (realistisch)', 'Good (realistic)')}</th><th></th></tr></thead><tbody>${tot}</tbody></table>
         <p class="small muted">${T(`„Perfekt“ kommt im Spiel praktisch nie vor, es ist die Obergrenze. „Gut“ ist, was gute echte Teile schaffen (Scan von 180 Teilen auf +12): rund ${AVG.reduce((a, x) => a + x, 0)} von ${AVG_ALL} Würfen auf den vier Nebenwerten oben. Erreichst du in jeder Zeile ungefähr „Gut“ oder mehr, bist du fertig: Der Rest bringt nur noch wenig.`, `“Perfect” practically never happens in the game, it is the ceiling. “Good” is what good real pieces reach (scan of 180 pieces at +12): about ${AVG.reduce((a, x) => a + x, 0)} of ${AVG_ALL} rolls on the four substats above. If every row is about “Good” or higher, you are done: the rest only adds a little.`)}</p></section>
-      <section class="box"><h3>${T('4. Ist mein Teil gut?', '4. Is my piece good?')}</h3>
+      <section class="box"><h3>${T('5. Ist mein Teil gut?', '5. Is my piece good?')}</h3>
         <p class="small">${T(`Zähle an einem Teil auf +12 die Würfe auf <b>${good}</b> (Wert geteilt durch „1 Wurf“). Ein Teil hat 8 Würfe.`, `On a +12 piece, count the rolls on <b>${good}</b> (value divided by “1 roll”). A piece has 8 rolls.`)}</p>
         <ul class="rate"><li><span class="tag p">${T('Perfekt', 'Perfect')}</span> ${T('8 von 8, davon 5 auf Nr. 1', '8 of 8, 5 of them on no. 1')}</li><li><span class="tag vg">${T('Sehr gut', 'Very good')}</span> ${T('6–7 von 8', '6–7 of 8')}</li><li><span class="tag g">${T('Gut', 'Good')}</span> ${T('5 von 8 (so sind gute echte Teile)', '5 of 8 (like good real pieces)')}</li><li><span class="tag w">${T('Ersetzen', 'Replace')}</span> ${T('4 oder weniger, sobald du ein besseres hast', '4 or fewer, once you have a better one')}</li></ul>
         <p class="small muted">${T('Der Hauptwert eines Teils kann auch als Nebenwert kommen. Das zählt ganz normal.', 'A piece’s main stat can also show up as a substat. That counts as normal.')}</p></section>
-      <section class="box"><h3>${T('5. Warum so?', '5. Why?')}</h3>
+      <section class="box"><h3>${T('6. Warum so?', '6. Why?')}</h3>
         <ul class="why">
           <li><b>${T('Rolle', 'Role')}</b> ${esc((ROLEWHY[c.r] || ['', ''])[de ? 0 : 1])}</li>
           <li><b>${T('4er-Set', '4-set')} ${esc(b.s4)}</b> ${set4Why}</li>
@@ -327,6 +329,115 @@
     ${M === 'peak' ? `<p class="small muted">${T('Dieselbe Karte im Club Contest:', 'The same card in Club Contest:')} <a href="/#cc/potentials/${c.id}" target="_top">CC Potentials</a></p>`
       : `<p class="small muted">${T('Ausprobieren mit deinen eigenen Teilen:', 'Try it with your own pieces:')} <a href="/#cc/potential-calculator" target="_top">${T('Potential-Rechner', 'Potential calculator')}</a>${PK && PK.chars[c.id] ? ` · ${T('Dieselbe Karte in Peak:', 'The same card in Peak:')} <a href="/#peak/potentials/${c.id}" target="_top">Peak Potentials</a>` : ''}</p>`}`;
   }
+  // ---------------------------------------------------------------- Memory (20.12.2026, Emder: „die beste Memory mit Erklärung, warum sie so gut
+  // auf ihm ist, und andere Memories, die ebenfalls gut sind, falls man die schon hat“). Daten: pot/mem-data.js (tools/pot/mem/: ccmem.cjs,
+  // peakmem.js, mkmem.cjs). Je Karte und Modus: beste Memories bei Tier 5 und Tier 1 [id, Abstand zur besten, Standardfehler], ohne Memory.
+  const MD = window.POT_MEM || null;
+  const memOf = c => MD && MD[M === 'peak' ? 'p' : 'c'][c.id] || null;
+  const mInfo = id => (MD && MD.m[id]) || null;
+  const memImg = id => '/wiki/img/mem/' + id + '.webp';
+  const POSN = { WS: 'WS', MB: 'MB', S: 'S', OP: 'OP', Li: 'Li' };
+  // "Receive Boost: HARUKI KOMI (School Festival)" -> Haruki Komi (School Festival); generic memories ("Attack Boost: Li") -> Attack Boost (Li)
+  const memWho = id => { const m = mInfo(id); if (!m) return String(id); return m[1] && !POSN[m[1]] ? tc(m[1]) : m[0] + (m[1] ? ' (' + m[1] + ')' : ''); };
+  const memFull = id => { const m = mInfo(id); if (!m) return String(id); return m[1] && !POSN[m[1]] ? m[0] + ': ' + tc(m[1]) : m[0] + ' (' + m[1] + ')'; };
+  const memTie = x => x[1] > -Math.max(M === 'peak' ? 0.05 : TIE, 2 * (x[2] || 0));
+  const MEM_ALT = () => M === 'peak' ? 0.15 : 1;   // "also good": at most this far behind the best (CC % team score, Peak points per set)
+  const memMatters = d => d && d.n5 && -d.n5[0] > Math.max(M === 'peak' ? 0.05 : TIE, 2 * (d.n5[1] || 0));
+  const memAlts = d => d.t5.slice(1).filter(x => x[1] > -MEM_ALT() || memTie(x)).slice(0, 4);
+  const memDl = v => M === 'peak' ? dl(v) + ' ' + T('Pkt.', 'pts') : dl(v);
+  const ownMemOf = (c, id) => { const m = mInfo(id); return !!(m && m[1] && m[1].toUpperCase().startsWith(String(c.n).replace(/\s*\(.*$/, '').toUpperCase())); };
+  // short effect for the row and the picture: "Increases the equipper's Receive stat by 24%; …" -> "+24% Receive; …"
+  const effShort = t => String(t || '').replace(/\n+/g, ' ').replace(/Increases (?:the )?equipper'?s (.+?) stats? by ([\d.]+)%/gi, '+$2% $1')
+    .replace(/(?:the )?equipper's/gi, 'his').replace(/\b(when|if|after|while|once|whenever|each time)\s+(?:the )?equipper\b/gi, '$1 he').replace(/(?:the )?equipper/gi, 'him')
+    .replace(/your side'?s/gi, 'the team’s').replace(/\s+/g, ' ').trim();
+  const clip = (t, n) => t.length > n ? t.slice(0, n - 1).replace(/[\s,;:]+\S*$/, '') + ' …' : t;
+  const ACTW = { power: ['seine Power-Spikes', 'his Power spikes'], quick: ['seine Quick-Spikes', 'his Quick spikes'], block: ['seine Blocks', 'his blocks'], receive: ['seine Annahmen', 'his receives'],
+    set: ['seine Zuspiele', 'his sets'], dump: ['seine Zuspiele und Setter Dumps', 'his sets and Setter Dumps'], serve: ['seine Aufschläge', 'his serves'] };
+  const ACTRX = { power: /Power|Spike|ATK|Basic Stats/i, quick: /Quick|Spike|ATK|Basic Stats/i, block: /Block|DEF|Basic Stats/i, receive: /Receive|Save|touch|DEF|Basic Stats/i,
+    set: /\bSet|toss|Basic Stats/i, dump: /\bSet|Dump|Basic Stats/i, serve: /Serve|Basic Stats/i };
+  // the "why" of the best memory, from the effect and the measured numbers
+  function memWhy(c, d) {
+    const b = d.t5[0], mi = mInfo(b[0]) || [], eff = mi[4] || '', second = d.t5[1];
+    if (!memMatters(d)) return T(`Seine Memory macht hier kaum einen Unterschied: Ohne jede Memory ${M === 'peak' ? 'verliert sein Team nur ' + num(Math.abs(d.n5[0]), 2) + ' Pkt. pro Satz' : 'sinkt der Team-Score nur um ' + num(Math.abs(d.n5[0])) + ' %'}. Nimm irgendeine Memory seiner Position, die du schon hast. Eine neue extra für ihn lohnt sich nicht.`,
+      `His memory hardly makes a difference here: without any memory ${M === 'peak' ? 'his team only loses ' + num(Math.abs(d.n5[0]), 2) + ' pts per set' : 'the team score only drops ' + num(Math.abs(d.n5[0])) + '%'}. Use any memory of his position you already have. Getting a new one just for him is not worth it.`);
+    const fit = (ACTRX[c.r] || /x^/).test(eff) ? T(`Der Effekt wirkt genau auf das, was er am meisten macht: ${ACTW[c.r][0]}.`, `The effect works on exactly what he does most: ${ACTW[c.r][1]}.`)
+      : /all players|your side|teammates|Morale|allies/i.test(eff) ? T('Der Effekt hilft dem ganzen Team, nicht nur ihm.', 'The effect helps the whole team, not just him.') : '';
+    const own = ownMemOf(c, b[0]) ? T(' Es ist seine eigene Memory.', ' It is his own memory.') : '';
+    const gain = M === 'peak' ? T(`+${num(Math.abs(d.n5[0]), 2)} Punkte pro Satz`, `+${num(Math.abs(d.n5[0]), 2)} points per set`) : T(`+${num(Math.abs(d.n5[0]))} % Team-Score`, `+${num(Math.abs(d.n5[0]))}% team score`);
+    const vs = !second ? '' : memTie(second) ? T(` ${esc(memWho(second[0]))} ist praktisch genauso gut (${memDl(second[1])}): Hast du sie schon, behalte sie.`, ` ${esc(memWho(second[0]))} is practically as good (${memDl(second[1])}): if you already have it, keep it.`)
+      : T(` Die nächstbeste, ${esc(memWho(second[0]))}, liegt ${memDl(-second[1]).replace('+', '')} dahinter.`, ` The next best, ${esc(memWho(second[0]))}, is ${memDl(-second[1]).replace('+', '')} behind.`);
+    return `${fit ? fit + ' ' : ''}${T(`Im Simulator bringt sie ${gain} gegenüber keiner Memory.`, `In the simulator it gives ${gain} compared with no memory.`)}${own}${vs}`;
+  }
+  // T1: is another memory better before upgrading?
+  const memT1 = d => d.t1 && d.t1.length && d.t1[0][0] !== d.t5[0][0] && !memTie((d.t1.find(x => x[0] === d.t5[0][0]) || [0, -99, 0])) ? d.t1[0] : null;
+  function memHtml(c) {
+    const d = memOf(c); if (!d) return '';
+    const b = d.t5[0], mi = mInfo(b[0]) || ['', '', '', '', '', ''], alts = memAlts(d), t1 = memT1(d), worn = id => (d.w && d.w[id] || []).map(x => tc(x)).join(', ');
+    const kind = M === 'peak' ? (d.k === 'meta' ? T('Getestet im besten Peak-Meta-Team, das ihn spielt (Angriff und/oder Abwehr).', 'Tested in the best Peak meta team that plays him (attack and/or defense).') : T('Kein Meta-Team spielt ihn, deshalb auf dem Platz seiner Position im besten Team getestet.', 'No meta team plays him, so he was tested on his position’s spot in the best team.'))
+      : d.k === 'own' ? T('Getestet in seinem eigenen Bestteam (gegen Receive, Power, Quick und Block).', 'Tested in his own best team (against Receive, Power, Quick and Block).') : T('In seinem eigenen Bestteam spielt er kaum selbst den Ball, deshalb in einer festen Test-Rolle getestet.', 'In his own best team he hardly plays the ball himself, so he was tested in a fixed test role.');
+    const row = (x, i) => `<tr${i && !memTie(x) && x[1] < -MEM_ALT() ? ' class="meh"' : ''}><td><img src="${memImg(x[0])}" alt="" loading="lazy" decoding="async" onerror="this.remove()"></td><td><b>${esc(memWho(x[0]))}</b> <span class="rb">${esc((mInfo(x[0]) || [])[2] || '')}</span><small class="blk">${esc((mInfo(x[0]) || [''])[0])}${d.w && d.w[x[0]] ? ' · ' + T('trägt im Team schon: ', 'already worn in the team by: ') + esc(worn(x[0])) : ''}</small></td><td class="dl">${i ? (memTie(x) ? '≈ ' + memDl(x[1]) : memDl(x[1])) : T('beste', 'best')}</td></tr>`;
+    const tbl = list => `<table class="t mt">${list.map(row).join('')}</table>`;
+    const noMem = d.n5 ? `<p class="small muted">${T('Ohne Memory', 'No memory')}: ${memDl(d.n5[0])} ${T('gegenüber der besten', 'vs. the best')}.</p>` : '';
+    return `<section class="box wide mem"><h3>${T('3. Memory', '3. Memory')}</h3>
+      <div class="mbest"><img src="${memImg(b[0])}" alt="" loading="lazy" decoding="async" onerror="this.remove()">
+        <div><p class="mn">${memMatters(d) ? '' : T('<small>Egal, z. B.</small> ', '<small>Any works, e.g.</small> ')}<b>${esc(memWho(b[0]))}</b> <span class="rb">${esc(mi[2])}</span> <small>${esc(mi[0])} · Tier 5</small></p>
+        <p class="small">${esc(mi[4])}</p>
+        <p><b>${T('Warum?', 'Why?')}</b> ${memWhy(c, d)}</p></div></div>
+      ${alts.length && memMatters(d) ? `<h4>${T('Auch gut, falls du sie schon hast', 'Also good if you already have it')}</h4>${tbl([b, ...alts])}<p class="small muted">${T('„≈“ = im Rahmen der Messgenauigkeit gleich gut. Dafür lohnt sich keine neue Memory.', '“≈” = equally good within the measuring accuracy. Not worth getting a new memory for.')}</p>` : ''}
+      ${t1 ? `<p class="note">${T(`<b>Bei Tier 1</b> ist ${esc(memWho(t1[0]))} besser, ${esc(memWho(b[0]))} lohnt sich erst hochgestuft.`, `<b>At Tier 1</b> ${esc(memWho(t1[0]))} is better, ${esc(memWho(b[0]))} only pays off once upgraded.`)}</p>` : ''}
+      ${noMem}<p class="small muted">${kind} ${T('Nur seine Memory wurde getauscht, alles andere blieb gleich (gleiche Seeds).', 'Only his memory was swapped, everything else stayed the same (same seeds).')}</p>
+    </section>`;
+  }
+  const shareHtml = c => memOf(c) ? `<p class="share"><button type="button" class="chip blink" data-blink="${c.id}">🔗 ${T('Build-Link kopieren (mit Bild für Discord)', 'Copy build link (with picture for Discord)')}</button> <a class="small" href="${buildImg(c.id)}" target="_blank" rel="noopener">${T('Bild ansehen', 'View picture')}</a></p>` : '';
+  const buildUrl = id => 'https://fly-high-hub.pages.dev/b/' + (M === 'peak' ? 'peak' : 'cc') + '/' + id;
+  const buildImg = id => '/img/build/' + (M === 'peak' ? 'peak' : 'cc') + '/' + id + '.jpg';
+  const memRow = c => { const d = memOf(c); if (!d) return '';
+    return `<span class="memr"><i>Memory</i>${memMatters(d) ? esc(memWho(d.t5[0][0])) + (memAlts(d).some(memTie) ? ' <small>' + T('oder gleich gute', 'or equal') + '</small>' : '') : T('egal (macht kaum etwas aus)', 'any (barely matters)')}</span>`; };
+
+  // ---------------------------------------------------------------- Vorschaubild für Discord (20.12.2026): pot/?og=cc|peak&id=<id> zeichnet
+  // die Karte als 1200×630-Bild (immer Englisch). tools/pot/mem/shots.cjs macht daraus img/build/<cc|peak>/<id>.jpg, die Link-Seite
+  // /b/<cc|peak>/<id> (functions/b) zeigt es in Discord unter dem Link.
+  function ogHtml(c) {
+    const b = c.b.r4, two = (P.groups[b.two] || []).filter(s => s !== b.s4), d = memOf(c);
+    const subs = top4(b).filter(subOk).map(([k]) => esc(keyName(k)));
+    const mains = ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k); return `<div class="os"><i>${k}</i><span>${t.any ? 'any' : t.list.map(x => esc(mainName(x))).join('<small> or </small>')}</span></div>`; }).join('');
+    const pk = c.pk, low = M === 'peak' && pk && lowGain(pk);
+    let mem = '';
+    if (d) {
+      const bm = d.t5[0], mi = mInfo(bm[0]) || ['', '', '', '', '', ''], matters = memMatters(d), alts = memAlts(d), eff = mi[4] || '';
+      const fit = (ACTRX[c.r] || /x^/).test(eff) ? `Boosts what he does most: ${ACTW[c.r][1]}.` : /all players|your side|teammates|Morale|allies/i.test(eff) ? 'Helps the whole team, not just him.' : '';
+      const gain = M === 'peak' ? `+${num(Math.abs(d.n5[0]), 2)} pts per set` : `+${num(Math.abs(d.n5[0]))}% team score`;
+      const why = matters ? `${fit} ${gain} vs. no memory in the simulator.` : `His memory barely changes the result (no memory: only ${memDl(d.n5[0])}). Keep any ${c.pos} memory you already have.`;
+      mem = `<div class="om-best"><img src="${memImg(bm[0])}" alt=""><div class="om-tag">${matters ? 'Best memory · Tier 5' : 'Any memory works'}</div></div>
+        <p class="om-n">${matters ? '' : '<small>e.g. </small>'}<b>${esc(memWho(bm[0]))}</b> <span class="rb">${esc(mi[2])}</span></p>
+        <p class="om-e">${esc(clip(effShort(eff), 150))}</p>
+        <p class="om-w"><b>Why:</b> ${esc(why.trim())}</p>
+        ${memT1(d) ? `<p class="om-a"><b>At Tier 1:</b> ${esc(memWho(memT1(d)[0]))} is better.</p>` : ''}
+        ${matters && alts.length ? `<p class="om-a"><b>Also good if you have it:</b> ${alts.slice(0, 3).map(x => `${esc(memWho(x[0]))} <small>${memTie(x) ? '≈ same' : memDl(x[1])}</small>`).join(' · ')}</p>` : ''}`;
+    }
+    const img = '/wiki/img/lineup/' + c.id + '.webp';
+    return `<div class="ogc r-${c.rar.toLowerCase()}">
+      <div class="oa"><img src="${img}" alt=""></div>
+      <div class="ob">
+        <div class="ot"><span class="omode">${M === 'peak' ? 'Peak Challenge build' : 'Club Contest build'}</span>${c.gl ? '' : '<span class="jp">JP</span>'}</div>
+        <h1>${esc(tc(c.n))}</h1>
+        <p class="osub">${c.v ? esc(c.v) + ' · ' : ''}<span class="rb">${c.rar}</span> ${c.pos} · ${esc(ROLE[c.r][1])}</p>
+        <h2>Potentials${low ? ' <small>(hardly measurable in Peak)</small>' : ''}</h2>
+        <p class="osets"><b>4×</b> ${esc(b.s4)} <b>+ 2×</b> ${esc(two.join(' / '))}</p>
+        <div class="oslots"><div class="os"><i>I</i><span>${esc(STAT[b.I] || b.I || '')} <small>(from the set)</small></span></div>${mains}</div>
+        <p class="osubs"><b>Substats</b> ${subs.length ? subs.join(' <i>›</i> ') : 'barely matter'}</p>
+        <p class="orole">${esc((ROLEWHY[c.r] || ['', ''])[1])}</p>
+      </div>
+      <div class="om">${mem}</div>
+      <div class="of"><b>FLY HIGH HUB</b><span>Full build, every tested option and why: fly-high-hub.pages.dev</span></div>
+    </div>`;
+  }
+  function copyTxt(t, el) {
+    const done = ok => { if (!el) return; const o = el.dataset.lbl || el.textContent; el.dataset.lbl = o; el.textContent = ok ? '✓ ' + T('Link kopiert', 'Link copied') : t; setTimeout(() => { el.textContent = el.dataset.lbl; }, 2200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => done(true), () => done(false));
+    else { try { const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); const r = document.execCommand('copy'); x.remove(); done(r); } catch (e) { done(false); } }
+  }
+
   function render() {
     const list = shown();
     $('#modeNote').innerHTML = M === 'peak' && PK ? T(`<b>Peak Challenge:</b> eigene Rechnung mit der Peak-Engine, nicht aus dem CC übernommen. Stand ${esc(PK.date)} (Engine ${esc(PK.ver)})${PK.method ? ', Global- und JP-Karten' : ', nur Global-Karten'}.`, `<b>Peak Challenge:</b> its own calculation with the Peak engine, not copied from CC. As of ${esc(PK.date)} (engine ${esc(PK.ver)})${PK.method ? ', Global and JP cards' : ', Global cards only'}.`)
@@ -337,7 +448,7 @@
   }
   const roleAvg = () => { const m = {}; for (const g of Object.values(PK.chars)) { const o = m[g.r] = m[g.r] || [0, 0]; o[0] += g.g; o[1]++; } return Object.entries(m).map(([r, o]) => [r, o[0] / o[1], o[1]]).sort((x, y) => y[1] - x[1]); };
   function howHtml() {
-    const six = `<li>${T('<b>Teil 6 „Genaue Rechnung“</b> (in jeder Karte zum Aufklappen) zeigt alle getesteten Möglichkeiten mit ihrem Abstand zur besten, so wie früher im Potential-Guide.', '<b>Part 6 “Exact calculation”</b> (in every card, tap to open) lists every tested option with its distance to the best one, like the old potential guide.')}</li>`;
+    const six = `<li>${T('<b>Teil 8 „Genaue Rechnung“</b> (in jeder Karte zum Aufklappen) zeigt alle getesteten Möglichkeiten mit ihrem Abstand zur besten, so wie früher im Potential-Guide.', '<b>Part 8 “Exact calculation”</b> (in every card, tap to open) lists every tested option with its distance to the best one, like the old potential guide.')}</li>`;
     const ex = [['Strength', 'Spirit'], ['Awareness', 'Reflex'], ['AtkTech', 'DefTech']];
     return `<ul>
       <li>${T('<b>Platz I, III und V haben feste Hauptwerte.</b> I kommt vom Set des Teils (z. B. Power Rise → Power Attack), III ist immer Serve, V immer Receive, je +300. Aussuchen kannst du nur II, IV und VI.', '<b>Slots I, III and V have fixed main stats.</b> I comes from the piece’s set (e.g. Power Rise → Power Attack), III is always Serve, V always Receive, +300 each. You only choose II, IV and VI.')}</li>
@@ -383,6 +494,8 @@
   }
   addEventListener('hashchange', () => { const m = /^#perfect-peak/.test(location.hash) ? 'peak' : 'cc'; if (m !== M) setMode(m, false); });
   document.addEventListener('click', e => {
+    const bl = e.target.closest('[data-blink]');
+    if (bl) { copyTxt(buildUrl(+bl.dataset.blink), bl); return; }
     const md = e.target.closest('[data-mode], .snav [data-tab]');
     if (md) { setMode(md.dataset.mode || (md.dataset.tab === 'perfect-peak' ? 'peak' : 'cc')); return; }
     const ch = e.target.closest('.chip[data-g]');
@@ -415,6 +528,20 @@
   const fresh = () => { const m = /^(\d+)\|(\d+)$/.exec(ls.get('hfhpot:open', '') || ''); if (!m || Date.now() - +m[2] > 60000) return 0; ls.set('hfhpot:open', ''); return +m[1]; };
   const want = +((/[?&]c=(\d+)/.exec(location.search) || /#perfect(?:-peak)?\/(\d+)/.exec(location.hash) || [])[1]) || fresh();
   if (/[?&]m=peak/.test(location.search) && PK) M = 'peak';
+  const og = /[?&]og=(cc|peak)\b/.exec(location.search);
+  if (og) {   // Vorschaubild (siehe ogHtml)
+    M = og[1] === 'peak' && PK ? 'peak' : 'cc'; de = false; document.documentElement.lang = 'en';
+    const c = ALL().find(x => x.id === +((/[?&]id=(\d+)/.exec(location.search) || [])[1]));
+    const fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.href = '/fonts/fonts.css'; document.head.appendChild(fl);
+    document.body.className = 'og'; document.body.innerHTML = c ? ogHtml(c) : '<p>unknown card</p>';
+    if (c) {   // Titel + Kurztext für die Link-Vorschau (shots.cjs schreibt sie nach img/build/index.json)
+      const b = c.b.r4, two = (P.groups[b.two] || []).filter(x => x !== b.s4), d = memOf(c), subs = top4(b).filter(subOk).map(([k]) => keyName(k));
+      const mains = ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k); return k + ' ' + (t.any ? 'any' : t.list.map(mainName).join(' / ')); }).join(' · ');
+      const mem = d ? (memMatters(d) ? 'Best memory: ' + memWho(d.t5[0][0]) + (memAlts(d).some(memTie) ? ' (or an equally good one)' : '') : 'Memory: any, barely matters') : '';
+      window.OG_META = { t: tc(c.n) + (c.v ? ' (' + c.v + ')' : ''), d: [`4× ${b.s4} + 2× ${two.join(' / ')}`, mains, subs.length ? 'Substats: ' + subs.join(' › ') : '', mem].filter(Boolean).join(' · ') + '.' };
+    }
+    return;
+  }
   applyLang();
   if (want) openCard(want);
   addEventListener('storage', e => { if (e.key === 'hfhpot:open' && e.newValue) { const id = fresh(); if (id) openCard(id); } });
