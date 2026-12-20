@@ -525,7 +525,9 @@
     render();
     const el = document.querySelector(`.card[data-id="${id}"]`); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 50);
   }
-  const fresh = () => { const m = /^(\d+)\|(\d+)$/.exec(ls.get('hfhpot:open', '') || ''); if (!m || Date.now() - +m[2] > 60000) return 0; ls.set('hfhpot:open', ''); return +m[1]; };
+  // Merker der Hülle: seit 20.12.2026 in sessionStorage (eigener Tab), ältere Hülle schreibt noch localStorage
+  const ss = { get(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+  const fresh = () => { const sv = ss.get('hfhpot:open'), m = /^(\d+)\|(\d+)$/.exec(sv || ls.get('hfhpot:open', '') || ''); if (!m || Date.now() - +m[2] > 60000) return 0; if (sv) ss.set('hfhpot:open', ''); else ls.set('hfhpot:open', ''); return +m[1]; };
   const want = +((/[?&]c=(\d+)/.exec(location.search) || /#perfect(?:-peak)?\/(\d+)/.exec(location.hash) || [])[1]) || fresh();
   if (/[?&]m=peak/.test(location.search) && PK) M = 'peak';
   const og = /[?&]og=(cc|peak)\b/.exec(location.search);
@@ -544,5 +546,5 @@
   }
   applyLang();
   if (want) openCard(want);
-  addEventListener('storage', e => { if (e.key === 'hfhpot:open' && e.newValue) { const id = fresh(); if (id) openCard(id); } });
+  addEventListener('storage', e => { if (e.key === 'hfhpot:open' && e.newValue && e.storageArea === sessionStorage) { const id = fresh(); if (id) openCard(id); } });
 })();
