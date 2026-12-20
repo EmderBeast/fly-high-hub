@@ -10711,6 +10711,9 @@ K[5901] = k => {
   k.aura({stat: 'Quick', val: () => yearn * P('S3', 5) + Math.min(P('S3', 10), consumed * P('S3', 9)), who: q => q === p});
   k.on('preAction', a => {
     if (a.actor !== p || !isSpike(a)) return;
+    // 4.63.310 rule hjR2Table: at his spike the stacks (59015221, up to 8) become one buff of at most {5} % for 2 net crossings (59015231)
+    const tn = sim.cc.hjR2Table !== false ? sim.stacks(p, 'hjR2t') : 0;
+    if (tn) { sim.removeBuff(p, 'hjR2t'); k.self('hjR2u', 'AtkTech', Math.min(P('R2', 5), tn * P('R2', 4)), {dur: {nc: 2}, replace: true}); }
     a.bonus.push({ref: 'Quick', pct: yearn * P('S3', 4) + Math.min(P('S3', 8), consumed * P('S3', 7))});
     if (k.has('R4') && yearn > 0) { k.self('hjR4a', 'Awareness', -P('R4', 1) * yearn, {dur: {touch: 1}, replace: true}); a.critStr = (a.critStr || 0) + Math.min(P('R4', 3), P('R4', 2) * yearn); }
   });
@@ -10733,7 +10736,7 @@ K[5901] = k => {
     eqa.before = a => { a.extra.ignoreBlock = true; if (p.sec('AtkTech') > P('S4', 2)) a.bonus.push({ref: 'Quick', pct: P('S4', 3)}); };
     eqa.after = () => { for (const q of sim.court()) k.buff(q, 'hjEQA', 'Quick', P('S1', 3), {stackless: true}); };
   }
-  if (k.has('R2')) k.on('skill', a => { if (a.type === 'set' && p.onCourt) k.self('hjR2t', 'AtkTech', P('R2', 4), {max: P('R2', 5) / P('R2', 4)}); });
+  if (k.has('R2')) k.on('skill', a => { if (a.type === 'set' && p.onCourt) k.self('hjR2t', 'AtkTech', P('R2', 4), {max: sim.cc.hjR2Table !== false ? 8 : P('R2', 5) / P('R2', 4)}); });
   if (k.has('R4')) k.on('skill', a => { if (p.onCourt && a.actor !== p && isSpike(a)) yearn += P('R4', 0); });
   p.spikeSub = 'quick';
 };
