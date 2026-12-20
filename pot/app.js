@@ -139,7 +139,11 @@
   // ---------------------------------------------------------------- Zustand
   const S = { q: '', pos: ls.get('hfhpot:pos', 'all'), role: ls.get('hfhpot:role', 'all'), school: ls.get('hfhpot:school', ''), ver: ls.get('hfhpot:ver', 'all'), lv: ls.get('hfhpot:lv', 'r4'), sort: ls.get('hfhpot:sort', 'std'), open: new Set(), calc: new Set() };
   if (!LVL[S.lv]) S.lv = 'r4';
-  const CH = P.chars.slice().sort((a, b) => (RAR[a.rar] - RAR[b.rar]) || (b.gl - a.gl) || (b.id - a.id));   // je Seltenheit erst Global, dann JP, neueste zuerst
+  // je Seltenheit nach Erscheinen (Emder 17./20.12.2026): erst Global nach Global-Datum, dann nur-JP nach JP-Datum (wiki/lib/relorder.js)
+  const relIdx = id => window.hfhRelIdx ? window.hfhRelIdx(id) : 9999;
+  const CH = (() => { const by = new Map(P.chars.map(c => [c.id, c]));
+    const ids = P.chars.slice().sort((a, b) => (RAR[a.rar] - RAR[b.rar]) || (relIdx(a.id) - relIdx(b.id)) || (b.gl - a.gl) || (a.id - b.id)).map(c => c.id);
+    return (window.hfhRelOrder ? window.hfhRelOrder(ids) : ids).map(id => by.get(id)); })();
   const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const hay = c => fold([c.n, c.v, c.sch, c.pos, c.rar, ...(ROLE[c.r] || []), c.b.r4.s4, ...(P.groups[c.b.r4.two] || []), c.gl ? 'global' : 'jp'].join(' '));
   CH.forEach(c => { c._h = hay(c); });
@@ -162,7 +166,7 @@
     $('#verChips').innerHTML = [['all', T('Global + JP', 'Global + JP')], ['gl', T('nur Global', 'Global only')], ['jp', T('nur JP', 'JP only')]].map(([k, l]) => chip('ver', k, l, S.ver === k)).join('');
     $('#lvChips').innerHTML = `<span class="lab">${T('Resonanz', 'Resonance')}</span>` + Object.entries(LVL).map(([k, l]) => chip('lv', k, l, S.lv === k)).join('');
     $('#sortChips').hidden = M !== 'peak';
-    $('#sortChips').innerHTML = `<span class="lab">${T('Reihenfolge', 'Order')}</span>` + chip('sort', 'std', T('nach Seltenheit', 'by rarity'), S.sort !== 'gain') + chip('sort', 'gain', T('größte Wirkung zuerst', 'biggest effect first'), S.sort === 'gain');
+    $('#sortChips').innerHTML = `<span class="lab">${T('Reihenfolge', 'Order')}</span>` + chip('sort', 'std', T('nach Release', 'by release'), S.sort !== 'gain') + chip('sort', 'gain', T('größte Wirkung zuerst', 'biggest effect first'), S.sort === 'gain');
     const schools = [...new Set(ALL().map(c => c.sch))].sort();
     $('#school').innerHTML = `<option value="">${T('alle', 'all')}</option>` + schools.map(s => `<option${S.school === s ? ' selected' : ''}>${esc(s)}</option>`).join('');
   }
