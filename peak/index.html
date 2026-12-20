@@ -10709,6 +10709,8 @@ K[5901] = k => {
   k.on('score', () => { if (!p.onCourt && benchGained < P('S3', 3)) { const n = Math.min(P('S3', 1), P('S3', 3) - benchGained); yearn += n; benchGained += n; } });
   k.on('concede', () => { if (!p.onCourt && benchGained < P('S3', 3)) { const n = Math.min(P('S3', 2), P('S3', 3) - benchGained); yearn += n; benchGained += n; } });
   k.aura({stat: 'Quick', val: () => yearn * P('S3', 5) + Math.min(P('S3', 10), consumed * P('S3', 9)), who: q => q === p});
+  // 4.63.310 rule hjS1Nc: a spike turns the waiting bonus (59011121) into the same bonus for 2 net crossings (59011131)
+  k.on('preAction', a => { if (sim.cc.hjS1Nc !== false && isSpike(a) && sim.stacks(a.actor, 'hjEQA')) { sim.removeBuff(a.actor, 'hjEQA'); k.buff(a.actor, 'hjEQA2', 'Quick', P('S1', 3), {dur: {nc: 2}, stackless: true}); } });
   k.on('preAction', a => {
     if (a.actor !== p || !isSpike(a)) return;
     // 4.63.310 rule hjR2Table: at his spike the stacks (59015221, up to 8) become one buff of at most {5} % for 2 net crossings (59015231)
