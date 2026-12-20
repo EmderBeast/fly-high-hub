@@ -32,6 +32,7 @@
 <main>
   <h1>Unklare Belege</h1>
   <p>Nur für Emder. Der Prüfer gibt passende Belege selbst frei und lehnt unpassende ab. Hier steht, was er nicht erklären kann. Freigeben zählt den Beleg und gibt dem Spieler die Punkte. Ablehnen lässt ihn weg. Beides lässt sich hier nicht zurücknehmen.</p>
+  <p>Jeder Beleg ist <b>ein</b> Match. Gezählt wird, wie oft das Spiel die Wirkung des Skills darin vergeben hat. Passend ist eine Wirkung, wenn sie zu dem Zeitpunkt und bei dem Spieler kam, den die Spieltabellen vorgeben. Ab 80 % passend zählt der Beleg von selbst, darunter steht er hier.</p>
   <div id="out" class="msg">Lade …</div>
   <div id="app" hidden>
     <div class="bar"><b id="sum"></b><span class="sp" style="flex:1"></span><input type="search" id="q" placeholder="Karte oder Skill suchen" aria-label="Karte oder Skill suchen"></div>
@@ -45,6 +46,24 @@
   let data = null, groups = [], busy = false;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const part = k => (/:/.test(k) ? k.split(':').slice(1).join(' ') : k[0] === 'b' ? 'Bond' : 'Memory');
+  // Die Sätze des Prüfers (verify_tests.py, verify_decide.py) auf Deutsch; was hier nicht steht, bleibt wie es kam
+  const mal = n => `${n}-mal`;
+  const REST = { 'another moment than the tables say': ' zu einem anderen Zeitpunkt, als die Spieltabellen sagen', 'another target than the tables say': ' bei einem anderen Spieler oder Team, als die Spieltabellen sagen',
+    'our reading of the tables does not give this effect in the match': ', obwohl sie nach unserer Nachrechnung mit den Spieltabellen hier nicht kommen sollte' };
+  const WHY = [
+    [/^(\d+) of (\d+) effects fit, the others: (.+)$/, (m, a, n, t) => `Die Wirkung kam in diesem Match ${mal(n)}. ${mal(a)} passte sie. Die anderen ${mal(n - a)} kam sie${REST[t] || ' ' + t}. Wenn mehrere Gründe vorkommen, steht hier der häufigste.`],
+    [/^(\d+) effects came, but: (.+)$/, (m, n, t) => `Die Wirkung kam in diesem Match ${mal(n)}, passte aber nie: Sie kam${REST[t] || ' ' + t}.`],
+    [/^(\d+) markers of the skill came as expected, its effect itself did not show$/, (m, n) => `Der Skill wurde ${mal(n)} wie erwartet ausgelöst, seine eigentliche Wirkung war im Match aber nicht zu sehen.`],
+    [/^lasts (\S+) instead of (\S+) \(buff (\d+)\)$/, (m, a, b, c) => `Die Wirkung dauerte ${a} statt ${b}, wie es in der Spieltabelle steht (Buff ${c}).`],
+    [/^used, but the power differs in (\d+) of (\d+)$/, (m, a, n) => `Der Skill wurde eingesetzt, aber bei ${a} von ${n} Einsätzen war die Stärke anders als in der Spieltabelle.`],
+    [/^used, no power sent with it$/, () => 'Der Skill wurde eingesetzt, das Spiel hat aber keine Stärke mitgeschickt.'],
+    [/^the checker does not know this test$/, () => 'Der Prüfer kennt diesen Test nicht.'],
+    [/^the checker could not read this match$/, () => 'Der Prüfer konnte dieses Match nicht lesen.'],
+  ];
+  const why = w => { for (const [re, f] of WHY) if (re.test(w || '')) return w.replace(re, f); return w; };
+  const line = l => String(l).replace(/^touch (\d+): /, 'Ballberührung $1: ').replace(/ on the team \(buff/, ' beim Team (Buff').replace(/ on a player \(buff/, ' bei einem Spieler (Buff').replace(/ on (.+?) \(buff/, ' bei $1 (Buff')
+    .replace(/; the tables give it at touch (.+)$/, '; nach der Tabelle bei Ballberührung $1').replace(/; the tables give it at another moment$/, '; nach der Tabelle zu einem anderen Zeitpunkt')
+    .replace(/; the tables give it to somebody else$/, '; nach der Tabelle bei jemand anderem').replace(/; the tables do not give it in this match$/, '; nach unserer Nachrechnung in diesem Match gar nicht');
   async function load() {
     let r; try { r = await fetch('/api/client/review', { credentials: 'same-origin' }); } catch (e) { out.hidden = false; out.textContent = 'Keine Verbindung.'; return; }
     if (r.status === 403) { out.innerHTML = 'Nur für Emder. <a href="/api/acct/login?back=%2Fclient%2Freview%2F">Mit Discord anmelden</a>, danach kommst du automatisch hierher zurück.'; app.hidden = true; out.hidden = false; return; }
@@ -69,7 +88,7 @@
     groups = [...by.values()].sort((a, b) => b.length - a.length);
     $('#sum').textContent = `${data.n} unklar, ${data.waiting} noch nicht geprüft`;
     $('#list').innerHTML = groups.length ? groups.map((g, i) => { const x = g[0];
-      const it = (y, j) => `<div class="it"><div class="x"><span class="mute">Match ${y.id} · ${new Date(y.t).toLocaleString('de-DE')}</span><div>${esc(y.why)}</div>${y.lines.length ? `<ul>${y.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</div>
+      const it = (y, j) => `<div class="it"><div class="x"><span class="mute">Match ${y.id} · ${new Date(y.t).toLocaleString('de-DE')}</span><div>${esc(why(y.why))}</div>${y.lines.length ? `<ul>${y.lines.map(l => `<li>${esc(line(l))}</li>`).join('')}</ul>` : ''}</div>
         <button class="y" data-a="y" data-g="${i}" data-i="${j}">Freigeben</button><button class="n" data-a="n" data-g="${i}" data-i="${j}">Ablehnen</button></div>`;
       return `<div class="g"><div class="top"><h2>${esc(x.nm)}</h2><span>${esc(part(x.k))}${x.ti && x.ti !== 'Memory' ? ' · ' + esc(x.ti) : ''}</span><span class="srv">${esc(SRV[x.srv] || x.srv)}</span><span class="mute">${g.length} Beleg${g.length === 1 ? '' : 'e'}</span><span style="flex:1"></span>
         ${g.length > 1 ? `<button class="y" data-a="y" data-g="${i}">Alle freigeben</button><button class="n" data-a="n" data-g="${i}">Alle ablehnen</button>` : ''}</div>
