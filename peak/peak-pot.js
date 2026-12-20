@@ -117,7 +117,7 @@ function items() {
   const G = (P && P.chars) || {}, q = St.q.trim().toLowerCase();
   return Object.keys(G).map(id => CH[id]).filter(c => c && (St.pos === 'all' || c.pos === St.pos) && (St.rar === 'all' || c.rarity === St.rar) && (St.role === 'all' || G[c.id].r === St.role)
     && (!q || c.name.toLowerCase().includes(q) || String(G[c.id].s4).toLowerCase().includes(q)))
-    .sort((a, b) => RAR.indexOf(a.rarity) - RAR.indexOf(b.rarity) || G[b.id].g - G[a.id].g || a.name.localeCompare(b.name));
+    .sort((a, b) => RAR.indexOf(a.rarity) - RAR.indexOf(b.rarity) || (window.hfhRelIdx ? window.hfhRelIdx(a.id) - window.hfhRelIdx(b.id) : 0) || a.id - b.id);   // nach Erscheinen (relorder.js)
 }
 const roleAvg = () => { const m = {}; for (const g of Object.values(P.chars)) { const o = m[g.r] = m[g.r] || [0, 0]; o[0] += g.g; o[1]++; } return Object.entries(m).map(([r, o]) => [r, o[0] / o[1], o[1]]).sort((x, y) => y[1] - x[1]); };
 function listHtml() { const it = items(); return {n: it.length, html: it.map(c => card(c, P.chars[c.id])).join('') || `<p class="muted">${L.none}</p>`}; }
