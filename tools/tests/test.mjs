@@ -303,4 +303,7 @@ raw.exec("DELETE FROM st_claims");
 resetList();
 for (let i = 0; i < 61; i++) { const u = upload("gl"); d = await call(client, U, { headers: asUser(A), body: { op: "claim", mh: u.mh, kind: "cc", srv: "gl" } }); }
 ok(d.s === 429, "höchstens 60 Meldungen am Tag je Konto");
+// Test-Matches (pm/fr) haben ein eigenes Kontingent: nach 60 CC-Meldungen geht ein Freundschaftsspiel noch
+const uf = upload("gl"); raw.prepare(`UPDATE client_simdata SET kind = 'fr' WHERE id = ?`).run(uf.id);
+ok((await call(client, U, { headers: asUser(A), body: { op: "claim", mh: uf.mh, kind: "fr", srv: "gl" } })).s === 200, "Freundschaftsspiel-Meldungen zählen getrennt (200 am Tag)");
 console.log(fails ? `${fails} FEHLER` : "alles ok"); process.exit(fails ? 1 : 0);

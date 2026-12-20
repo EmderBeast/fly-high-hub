@@ -67,9 +67,12 @@ ok(st2.srv.gl.peak === 1 && st2.srv.na.peak === 1 && st2.srv.jp.peak === 1 && st
 const T = c => c.repeat(32);
 ok((await up("pm", match("pm"), T("0a"))).s === 200 && (await up("fr", match("fr"), T("0b"))).s === 200, "Test-Matches pm/fr angenommen");
 ok((await up("xx", match("xx"), T("0c"))).s === 400, "unbekannte Art abgelehnt");
+// eigenes Tageslimit für Test-Matches: der Anschluss 9.9.9.9 hat sein Sim-Limit (40) erreicht, Freundschaftsspiele gehen weiter
+let lt; for (let i = 0; i < 3; i++) lt = await up("fr", match("fr"), (i + 5000).toString(16).padStart(64, "0"), "9.9.9.9");
+ok(lt.s === 200, "Test-Matches haben ein eigenes Tageslimit (200)");
 const st3 = await (await get(null, "?stats=1")).json();
-ok(st3.pm === 1 && st3.fr === 1 && st3.total === st2.total, "pm/fr zählen nicht als für den Sim gespendet " + JSON.stringify(st3));
+ok(st3.pm === 1 && st3.fr === 4 && st3.total === st2.total, "pm/fr zählen nicht als für den Sim gespendet " + JSON.stringify(st3));
 const LA = await (await get("boss", "?limit=500")).json(), LP = await (await get("boss", "?kind=fr")).json(), LX = await (await get("boss", "?all=1&limit=500")).json();
-ok(LA.items.every(x => ["cc", "peak", "tc"].includes(x.kind)) && LP.items.length === 1 && LX.items.length === LA.items.length + 2, "Liste ohne kind nur Sim-Arten, kind=fr bzw. all=1 mit Test-Matches");
+ok(LA.items.every(x => ["cc", "peak", "tc"].includes(x.kind)) && LP.items.length === 4 && LX.items.length === LA.items.length + 5, "Liste ohne kind nur Sim-Arten, kind=fr bzw. all=1 mit Test-Matches");
 env.SIMDATA_OFF = "1"; ok((await up("cc", match("cc"), H("9"))).s === 503, "SIMDATA_OFF schaltet ab");
 console.log(fails ? `${fails} FEHLER` : "alles ok"); process.exit(fails ? 1 : 0);
