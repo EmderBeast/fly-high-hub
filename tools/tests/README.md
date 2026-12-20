@@ -23,6 +23,10 @@ Dienst: `functions/api/client/tests.js` (Liste, Zählung, eigener Stand, Melden)
    (`POST /api/client/tests {op:"claim", mh, kind, srv}`). Ohne Upload gibt es nichts zu melden (`no_upload`).
 3. Der Bot holt offene Uploads (`/api/bot/tests?op=queue`), prüft sie mit `scan.cjs` und meldet die Schlüssel
    (`op:"result"`). Der Hub schreibt gut und sagt dem Bot, wer was bekommen hat.
+   Seit 20.12.2026 zählt das noch nicht: die Belege warten in `st_proofs`, bis geprüft ist, ob das Match den Test wirklich
+   belegt (`op:"decide"`, passt / passt nicht). Vorher keine Punkte, kein "bestätigt", kein Beitrag in Discord.
+   Alte Punkte und Zählungen bleiben. Zurück zur alten Regel: Umgebungsvariable `TESTS_VERIFY=0` (wartende Belege
+   bleiben dann liegen, bis sie mit `decide` entschieden sind).
 4. Der Client meldet beim Start seinen Stand (`op:"status"`: Mitschnitt an/aus, Senden an/aus, Belohnungen an/aus),
    damit der Bot sagen kann, warum es keine Belohnung gab.
 
