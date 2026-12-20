@@ -553,7 +553,7 @@
       const b = c.b.r4, two = (P.groups[b.two] || []).filter(x => x !== b.s4), d = memOf(c), sp = subPick(c, b), subs = sp.list.map(k => keyName(k));
       const mains = ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k); return k + ' ' + (t.any ? 'any' : t.list.map(mainName).join(' / ')); }).join(' · ');
       const mem = d ? (memMatters(d) ? 'Best memory: ' + memWho(d.t5[0][0]) + (memAlts(d).some(memTie) ? ' (or an equally good one)' : '') : 'Memory: any, barely matters') : '';
-      window.OG_META = { t: tc(c.n) + (c.v ? ' (' + c.v + ')' : ''), d: [`4× ${b.s4} + 2× ${two.join(' / ')}`, mains, subs.length ? 'Substats: ' + subs.join(' › ') + (sp.tiny ? ' (tiny effect)' : '') : '', mem].filter(Boolean).join(' · ') + '.' };
+      window.OG_META = { t: tc(c.n) + (c.v ? ' (' + c.v + ')' : ''), d: [`Sets: 4× ${b.s4} + 2× ${two.join(' / ')}`, 'Main stats: ' + mains, 'Substats: ' + (subs.length ? subs.join(' › ') + (sp.tiny ? ' (tiny effect in Peak, order from CC)' : '') : 'barely matter'), mem].filter(Boolean).join('\n') };   // eine Zeile je Teil (Emder 20.12.: "sauber unterteilt")
     }
     return;
   }
