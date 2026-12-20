@@ -4616,6 +4616,7 @@ HFH.defaultCC = () => ({
   hoS3Nc: true,                // 4.63.310: Hoshiumi S3: Reflex after a receive for 1 net crossing (table 26053141-43, Garena captures 9 of 9); false: 2 as the text
   hjR2Table: true,             // 4.63.310: Hinata (Jazz) R2 Attack Technique: up to 8 stacks before his spike (table 59015221, captures up to 6); the spike turns them into at most 20 % for 2 net crossings (59015231); false: at most 4 stacks, gone after the spike
   hjS1Nc: true,                // 4.63.310: Hinata (Jazz) S1: the +20 % Quick of a player lasts 2 net crossings from his spike on (table 59011131, captures 27 of 27); false: gone right after the spike
+  njS1Max: true,               // 4.63.310: Nishinoya (Jazz) S1: at most 3 stacks of [Steadfast] (table 59031121, captures up to 3); false: no limit
   aoS3Round: true,            // 4.63.308: Aone (Blazing Beach) S3 start stack of [Lock Down] every rally on the court, stacks end with the rally, R2 gives a stack to all six opponents (Garena captures: 4.0 [Resilient Block] per rally); false: once per match (up to 4.63.307)
   korS3Pos1: true,            // 4.63.305: Korai's S3 Strength/Spirit every other rally only when he starts on Platz 1 (first entry of the lineup, first server), every rally on any other place, with or without R4 (303 Global CC captures 06.-09.12.2026: 372 of 386 vs 946 of 948); false: korS3R4 decides
   koRandomType: true,         // 4.63.307: Komori WB S2 and S3 take 1 stack of ONE random debuff of the player (text "1 Debuff stack(s) are randomly removed"; JP table: skills 56052131/56053141 RemoveRandomTypeBuff 1, 1 stack, while Kita FF S4 53044131 has RemoveAllTypeBuff = a stack of every debuff); false: 1 stack of every debuff (up to 4.63.306)
@@ -9716,7 +9717,7 @@ K[5903] = k => {
   let focus = 0, setPlayers = 0;
   const sf = () => sim.stacks(p, SF);
   k.on('oppTouch', () => { focus += P('S1', 6); });
-  k.on('action', a => { if (a.actor === p && a.type === 'receive') { k.self(SF, 'Receive', P('S1', 4), {mode: 'flat', max: 999, add: P('S1', 3)}); sim.addPB(p, SF + 'pb', P('S1', 5), {filter: x => x.type === 'receive', ref: 'Receive', max: 999, add: P('S1', 3)}); } });
+  k.on('action', a => { if (a.actor === p && a.type === 'receive') { const max = sim.cc.njS1Max !== false ? 3 : 999;   /* rule njS1Max: 59031121 OverlayLimit 3 */ k.self(SF, 'Receive', P('S1', 4), {mode: 'flat', max, add: P('S1', 3)}); sim.addPB(p, SF + 'pb', P('S1', 5), {filter: x => x.type === 'receive', ref: 'Receive', max, add: P('S1', 3)}); } });
   const clearSF = () => { sim.removeBuff(p, SF); sim.removeBuff(p, SF + 'pb'); for (const q of sim.players) k.buff(q, 'njS3', 'Strength', P('S3', 3), {max: 99});   /* 4.63.203: 99 as buff 59033121 (was 10) */ sim.addMorale(P('S3', 4)); };
   k.on('preAction', a => {
     if (a.actor !== p || a.type !== 'receive' || !(a.opp && a.opp.sub)) return;

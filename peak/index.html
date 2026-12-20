@@ -10802,7 +10802,7 @@ K[5903] = k => {
   let focus = 0, setPlayers = 0;
   const sf = () => sim.stacks(p, SF);
   k.on('oppTouch', () => { focus += P('S1', 6); });
-  k.on('action', a => { if (a.actor === p && a.type === 'receive') { k.self(SF, 'Receive', P('S1', 4), {mode: 'flat', max: 999, add: P('S1', 3)}); sim.addPB(p, SF + 'pb', P('S1', 5), {filter: x => x.type === 'receive', ref: 'Receive', max: 999, add: P('S1', 3)}); } });
+  k.on('action', a => { if (a.actor === p && a.type === 'receive') { const max = sim.cc.njS1Max !== false ? 3 : 999;   /* rule njS1Max: 59031121 OverlayLimit 3 */ k.self(SF, 'Receive', P('S1', 4), {mode: 'flat', max, add: P('S1', 3)}); sim.addPB(p, SF + 'pb', P('S1', 5), {filter: x => x.type === 'receive', ref: 'Receive', max, add: P('S1', 3)}); } });
   const clearSF = () => { sim.removeBuff(p, SF); sim.removeBuff(p, SF + 'pb'); for (const q of sim.players) k.buff(q, 'njS3', 'Strength', P('S3', 3), {max: 99});   /* 4.63.203: 99 as buff 59033121 (was 10) */ sim.addMorale(P('S3', 4)); };
   k.on('preAction', a => {
     if (a.actor !== p || a.type !== 'receive' || !(a.opp && a.opp.sub)) return;
