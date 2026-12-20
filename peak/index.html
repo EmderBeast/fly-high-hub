@@ -10981,6 +10981,8 @@ K[2510] = k => {
   const p = k.p, sim = k.sim, P = k.P;
   k.self('saS1', 'Power', P('S1', 1)); k.self('saS1r', 'Receive', P('S1', 2));
   let pf = 0, consumed = 0, bt = 0, scoredRound = false;
+  // 4.63.310 rule saS1Nc: the spike only leaves a mark (25101141), his next receive gets the bonus for 1 net crossing (25101142)
+  let saMark = false; k.on('preAction', a => { if (saMark && a.actor === p && a.type === 'receive') { saMark = false; k.self('saS1q', 'Receive', P('S1', 5), {dur: {nc: 1}, stackless: true}); } });
   const cap = k.has('R2') ? Math.max(P('S3', 4), P('R2', 3)) : P('S3', 4);
   const addPf = n => { pf = Math.min(cap, pf + n); };
   let saR2 = false; k.on('turnStart', () => { if (k.has('R2') && !saR2 && p.onCourt) { saR2 = true; addPf(P('R2', 0)); } });   // 4.63.247: 25105211
@@ -10995,8 +10997,8 @@ K[2510] = k => {
   });
   k.on('action', a => {
     if (a.actor === p) {
-      if (a.type === 'receive') { k.self('saS1p', 'Power', P('S1', 3), {max: P('S1', 4)}); sim.removeBuff(p, 'saS1q'); }
-      if (isSpike(a)) { sim.removeBuff(p, 'saS1p'); k.self('saS1q', 'Receive', P('S1', 5), {stackless: true}); bt = 0; }
+      if (a.type === 'receive') { k.self('saS1p', 'Power', P('S1', 3), {max: P('S1', 4)}); if (sim.cc.saS1Nc === false) sim.removeBuff(p, 'saS1q'); }
+      if (isSpike(a)) { sim.removeBuff(p, 'saS1p'); if (sim.cc.saS1Nc !== false) saMark = true; else k.self('saS1q', 'Receive', P('S1', 5), {stackless: true}); bt = 0; }
     }
     if (p.onCourt && a.crit && DEF[a.type]) {
       addPf(P('S3', 1));
