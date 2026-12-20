@@ -11333,7 +11333,7 @@ K[1231] = k => {
   const gain = n => { sim.attackTempo = Math.min(99, (sim.attackTempo || 0) + n); };
   k.on('skillStart', a => { if (p.onCourt && isSpike(a)) gain(P('S1', 2)); });
   k.aura({stat: 'Awareness', val: () => tempo() * P('S1', 3) + P('S3', 1) + tempo() * P('S3', 2), who: q => q.onCourt, when: () => p.onCourt});
-  k.on('turnStart', () => { if (p.onCourt && behind(sim)) for (const q of sim.players) k.buff(q, 'o1231s2', 'Basic', P('S2', 1), {dur: {nc: P('S2', 2)}, stackless: true}); });
+  k.on('turnStart', () => { if (p.onCourt && behind(sim)) for (const q of sim.players) k.buff(q, 'o1231s2', 'Basic', P('S2', 1), {dur: {nc: sim.cc.oiS2Nc !== false ? 9 : P('S2', 2)}, stackless: true}); });   // rule oiS2Nc
   // S4: a failed serve is a fault: no power and the point goes to the opponent (never with R2)
   const de = k.sk('S4');
   if (de) {
