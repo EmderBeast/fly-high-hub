@@ -78,8 +78,8 @@
       bkDev: "Dieses Gerät vor dem ersten Login", bkAcc: "Konto-Stand vor dem Zusammenführen", bkRestore: "Vor dem Zurückholen", bkImport: "Vor dem Laden aus Datei",
       err: { cancel: "Login abgebrochen.", state: "Login abgelaufen, bitte noch einmal versuchen.", token: "Discord hat den Login nicht bestätigt. Bitte noch einmal versuchen.", user: "Discord-Profil konnte nicht gelesen werden.", off: "Konten sind auf dieser Seite noch nicht eingeschaltet." },
       full: "Dein Konto ist voll (10 MB). Einige Daten bleiben nur in diesem Browser.",
-      nextH: "Nächster Schritt: dein Spielkonto in den Hub holen", nextD: "Der HFH Client (PC, LDPlayer) liest beim Login im Spiel deine Spieler, Potentials und Teams und legt sie hier ab. Danach rechnen Simulator und Team Coach mit deinem echten Konto. Sichern oder Laden aus Datei brauchst du dafür nicht.",
-      nextB: "HFH Client herunterladen", nextApp: "Android-App", gameH: n => n === 1 ? "1 Spielkonto aus dem HFH Client" : `${n} Spielkonten aus dem HFH Client`, gameB: "Im Simulator öffnen", gameAll: "Alle Mitschnitte"
+      nextH: "Nächster Schritt: dein Spielkonto in den Hub holen", nextD: "Nutze am PC den HFH Client oder auf Android „Konto lesen“ und aktiviere die automatische Sicherung. Danach rechnen Simulator und Team Coach mit deinem echten Konto. Sichern oder Laden aus Datei brauchst du dafür nicht.",
+      nextB: "HFH Client herunterladen", nextApp: "Android-App", gameH: n => n === 1 ? "1 Spielkonto im Hub" : `${n} Spielkonten im Hub`, gameB: "Im Simulator öffnen", gameAll: "Alle Mitschnitte"
     },
     en: {
       btn: "Log in", title: "Your account", login: "Log in with Discord", why: "Log in and your cards, teams and settings are the same on every device: PC, phone and any browser.",
@@ -98,8 +98,8 @@
       bkDev: "This device before first login", bkAcc: "Account before merging", bkRestore: "Before restoring", bkImport: "Before loading from file",
       err: { cancel: "Login cancelled.", state: "Login expired, please try again.", token: "Discord did not confirm the login. Please try again.", user: "Could not read your Discord profile.", off: "Accounts are not switched on for this site yet." },
       full: "Your account is full (10 MB). Some data stays in this browser only.",
-      nextH: "Next step: bring your game account into the Hub", nextD: "The HFH Client (PC, LDPlayer) reads your players, potentials and teams when you log in to the game and puts them here. After that the simulator and the Team Coach work with your real account. You do not need Export or Load from file for this.",
-      nextB: "Download the HFH Client", nextApp: "Android app", gameH: n => n === 1 ? "1 game account from the HFH Client" : `${n} game accounts from the HFH Client`, gameB: "Open in the simulator", gameAll: "All captures"
+      nextH: "Next step: bring your game account into the Hub", nextD: "Use the HFH Client on PC or Read account on Android and enable automatic saving. After that the simulator and the Team Coach work with your real account. You do not need Export or Load from file for this.",
+      nextB: "Download the HFH Client", nextApp: "Android app", gameH: n => n === 1 ? "1 game account in the Hub" : `${n} game accounts in the Hub`, gameB: "Open in the simulator", gameAll: "All captures"
     }
   };
   const T = () => TX[lang()];
@@ -266,6 +266,7 @@
     let h = `<div class="pbox" role="dialog" aria-modal="true" aria-labelledby="acctT"><div class="phead"><h2 id="acctT">👤 ${t.title}</h2><button type="button" class="ibtn pclose" aria-label="${t.close}">✕</button></div>`;
     if (info) h += `<p class="pwarn">${esc(info)}</p>`;
     if (!user) {
+      h += android?.html() || "";
       h += `<p class="lead">${t.why}</p>`;
       if (on) h += `<p><a class="dbtn" href="${API}login?back=${encodeURIComponent(backHash())}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.4 15.4 0 0 0-5.4 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.7 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.4-4.3-.7-8-3-11.4zM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>${t.login}</a></p>`;
       else if (!isMain()) h += `<p class="pwarn">${t.other} <a href="${MAIN_SITE}#account">fly-high-hub.pages.dev</a></p>`;
@@ -275,7 +276,8 @@
       const a = avatarUrl(user), snap = snapshot(), n = Object.keys(snap).length, kb = Math.round(Object.values(snap).reduce((s, v) => s + v.length, 0) / 1024);
       h += `<div class="who">${a ? `<img src="${a}" alt="" referrerpolicy="no-referrer">` : `<span class="ini">${esc((user.name || "?")[0].toUpperCase())}</span>`}<div><div>${t.hi(esc(user.name))}</div><small>${meta.t ? t.synced(new Date(meta.t).toLocaleString(loc)) : t.never} · ${t.items(n, kb)}</small></div></div>`;
       if (status) h += `<p class="pnote st">${esc(status)}</p>`;
-      h += games ? `<div class="pnext has"><b>🎮 ${t.gameH(games)}</b><span class="pbtns"><a class="ibtn" href="#cc/inventory" data-a="go">${t.gameB}</a><a class="ibtn" href="/client/accounts/">${t.gameAll}</a></span></div>`
+      h += android?.html() || "";
+      if (games || !android?.html()) h += games ? `<div class="pnext has"><b>🎮 ${t.gameH(games)}</b><span class="pbtns"><a class="ibtn" href="#cc/inventory" data-a="go">${t.gameB}</a><a class="ibtn" href="/client/accounts/">${t.gameAll}</a></span></div>`
         : `<div class="pnext"><b>➡️ ${t.nextH}</b><span>${t.nextD}</span><span class="pbtns"><a class="ibtn hot" href="/client/download/">🖥️ ${t.nextB}</a><a class="ibtn" href="#scan/app" data-a="go">📱 ${t.nextApp}</a></span></div>`;
       h += `<div class="pbtns"><button type="button" class="ibtn" data-a="sync">⟳ ${t.syncNow}</button><a class="ibtn" href="${API}export" download>⬇ ${t.export}</a><label class="ibtn">⬆ ${t.import}<input type="file" accept="application/json,.json" hidden data-a="import"></label></div>`;
       h += `<p class="pnote">${t.what}</p>`;
@@ -299,16 +301,18 @@
 
   async function action(a, el) {
     const t = T();
+    if (a.startsWith("android-")) return android?.action(a);
     if (a === "go") { close(); return; }   // Link im Fenster (Simulator, App-Seite): Fenster zu, die Hülle wechselt die Seite
     if (a === "sync") { status = t.syncing; renderPanel(); await sync(false); status = lastErr ? t.fail : t.ok; renderPanel(); loadBackups(); }
     else if (a === "logout") {
       try { await api("logout", {}); } catch (e) {}
+      android?.reset();
       user = null; status = ""; games = null; paintBtn(); renderPanel();
     }
     else if (a === "del") { delAsk = true; renderPanel(); }
     else if (a === "nodel") { delAsk = false; renderPanel(); }
     else if (a === "del2") {
-      try { await api("delete", { confirm: "DELETE" }); user = null; meta = { uid: "", rev: 0, h: {}, t: 0 }; saveMeta(); info = t.deleted; } catch (e) { info = t.fail; }
+      try { await api("delete", { confirm: "DELETE" }); android?.reset(true); user = null; meta = { uid: "", rev: 0, h: {}, t: 0 }; saveMeta(); info = t.deleted; } catch (e) { info = t.fail; }
       delAsk = false; paintBtn(); renderPanel();
     }
     else if (a === "restore") { restoreAsk = +el.dataset.id; renderPanel(); }
@@ -368,6 +372,16 @@
   }
   const startedLoggedIn = !!meta.uid;
   const booted = boot();
+  const android = window.createAndroidSync?.({
+    user: () => user, ready: booted, open, de: () => lang() === "de",
+    render: () => { if (panel.classList.contains("on") && !panel.querySelector("[data-c]")) renderPanel(); },
+    saved: active => {
+      try { localStorage.setItem("hfh:konto:active", JSON.stringify(active)); } catch {}
+      toast(lang() === "de" ? "Android-Mitschnitt im Hub gespeichert" : "Android capture saved to the Hub");
+      loadGames();
+      window.dispatchEvent(new Event("android-saved"));
+    }
+  });
   // Die Hülle wartet nur, wenn das Gerät schon angemeldet war (höchstens 2,5 s); sonst sofort weiter
   const ready = startedLoggedIn ? Promise.race([booted, new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
 
@@ -398,5 +412,5 @@
   let lastLang = null;
   setInterval(() => { const l = lang(); if (l !== lastLang) { lastLang = l; if (on !== null) paintBtn(); if (panel.classList.contains("on") && !panel.querySelector("[data-c]")) renderPanel(); } }, 1000);
 
-  window.HFHAccount = { ready, open, close, checkHash, sync: () => sync(false), get user() { return user; }, get on() { return on; }, _tracked: tracked, _hash: hash };
+  window.HFHAccount = { android, ready, open, close, checkHash, sync: () => sync(false), get user() { return user; }, get on() { return on; }, _tracked: tracked, _hash: hash };
 })();

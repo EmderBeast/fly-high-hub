@@ -52,5 +52,35 @@ put("a", "profiles", JSON.stringify({ mine: { own: { chars: [1101] }, roster: {}
 ok((await call("a")).j.app === null, "von Hand angekreuzte Karten zählen nicht als Konto aus dem Spiel");
 put("a", "profiles", "{kaputt");
 ok((await call("a")).s === 200 && (await call("a")).j.app === null, "kaputter Eintrag stört nicht");
+// Android WebView through the signed-in Hub. No game data or live network.
+raw.exec("CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, expires INTEGER)");
+for (const u of ["a","b"]) raw.prepare("INSERT INTO sessions VALUES (?,?,?)").run(await sha("test-"+u),u,Date.now()+60000);
+async function hub(who, path, body, origin="https://x") {
+  const request = new Request("https://x/api/client/"+path, {
+    method: body ? "POST" : "GET", headers: {origin, cookie:"hfh_s=test-"+who,"content-type":"application/json"},
+    body: body && JSON.stringify(body)
+  });
+  const r = await onRequest({env,request});
+  return {s:r.status,j:await r.json()};
+}
+const mobile = {account:"a", consent:true,region:"gl",game_uid:"android-0123456789ab",cap:cap(100)};
+const upload = (obj,who="a",origin) => hub(who,"konto/mobile",obj,origin);
+ok((await upload(mobile,"guest")).s===401,"Android requires login");
+ok((await upload(mobile,"a","https://other.invalid")).s===403,"Android requires same origin");
+ok((await upload(mobile,"b")).s===403,"changed account rejected");
+ok((await upload({...mobile,consent:false})).s===403,"consent required");
+for (const msgs of [{"1801":"AAEC"},{"0901":"AAEC","FFFF":"AAEC"},{"0901":"!bad"}])
+  ok((await upload({...mobile,cap:{...cap(100),msgs}})).s===400,"invalid inventory rejected");
+const first = await upload(mobile);
+ok(first.s===200 && first.j.id,"Android capture saved");
+ok((await upload(mobile)).j.id===first.j.id,"retry does not duplicate");
+const readPath="konto?id="+first.j.id;
+ok((await hub("b",readPath)).s===404,"other account cannot read Android capture");
+const entry = (await hub("a",readPath)).j;
+ok(entry.meta?.instance==="Android" && entry.msgs["0901"]==="AAEC" && entry.src==="client","Android archive read");
+ok((await call("a","konto/own?id="+first.j.id)).j.meta?.id===first.j.id,"Windows can load the same capture");
+for (let t=101;t<=111;t++) await upload({...mobile,cap:cap(t)});
+const archive = (await hub("a","konten")).j.caps;
+ok(archive.filter(c=>c.instance==="Android").length===10 && archive.some(c=>c.game_uid==="111"),"Android retention leaves Windows history intact");
 console.log(fails ? `${fails} FEHLER` : "alles ok");
 process.exit(fails ? 1 : 0);

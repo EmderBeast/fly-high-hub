@@ -304,11 +304,25 @@ async function putExtra(req, env, user) {
 // Der Client lädt nach jedem Login im Spiel den Mitschnitt der Login-Pakete hoch ({hfhcap:1, t, msgs:{"0901":b64,…}}).
 // Je Hub-Konto und Spieler-ID bleiben die letzten CAPS_KEEP, gespeichert in Stücken (D1: höchstens ~1 MB je Wert).
 const cleanInstance = s => String(s || "").replace(/[^\w .\-]/g, "").slice(0, 40);
-async function putKonto(req, env, user) {
+// App exports without a player ID get a separate device slot, never a Windows profile.
+const inventoryKeys = new Set(["0901","1801","3C01","5501","2501","0407","0801","0F01","0B01","1D01","0408"]);
+function mobileInventory(cap) {
+  if (cap?.hfhcap !== 1 || !Number.isSafeInteger(cap.t) || cap.t <= 0 || !cap.msgs?.["0901"]) return false;
+  return Object.entries(cap.msgs).every(([key, data]) =>
+    inventoryKeys.has(key) && typeof data === "string" && data.length > 0 &&
+    data.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(data));
+}
+async function putKonto(req, env, user, mobile = false) {
   let body; try { body = await readJson(req, CAP_MAX + 4000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
+  if (mobile) {
+    if (body?.account !== user.id || body.consent !== true) return err("account", 403);
+    if (!mobileInventory(body.cap)) return err("bad_cap");
+    body.instance = "Android";
+    body.name = "";
+  }
   const region = String(body.region || ""), game_uid = String(body.game_uid ?? "");
   if (!REGIONS.has(region)) return err("bad_region");
-  if (!validUid(game_uid)) return err("bad_game_uid");
+  if (!validUid(game_uid) && !(mobile && /^android-[a-f0-9]{12}$/.test(game_uid))) return err("bad_game_uid");
   const cap = body.cap;
   if (!cap || cap.hfhcap !== 1 || !cap.msgs || typeof cap.msgs !== "object") return err("bad_cap");
   for (const k of Object.keys(cap.msgs)) if (!/^[0-9a-fA-F]{4}$/.test(k) || typeof cap.msgs[k] !== "string") return err("bad_cap");
@@ -318,6 +332,11 @@ async function putKonto(req, env, user) {
   // Die Spieler-ID darf keinem anderen Hub-Konto gehören (gleiche Regel wie bei der Kosmetik)
   const owner = await db.prepare(`SELECT uid FROM client_profiles WHERE region = ? AND game_uid = ?`).bind(region, game_uid).first();
   if (owner && owner.uid !== user.id) return err("taken", 409);
+  if (mobile) {
+    // A lost response followed by a retry should not consume another history slot.
+    const prev = await db.prepare("SELECT c.id, c.t, substr(p.data,1,64) AS prefix FROM client_caps c JOIN client_cap_parts p ON p.cap_id=c.id AND p.n=0 WHERE c.uid=? AND c.region=? AND c.game_uid=? AND c.instance='Android' ORDER BY c.id DESC LIMIT 1").bind(user.id, region, game_uid).first();
+    if (prev && prev.prefix.startsWith('{"hfhcap":1,"t":' + cap.t + ',')) return json({ ok: true, id: prev.id, t: prev.t });
+  }
   const used = await db.prepare(`SELECT COALESCE(SUM(size), 0) AS s FROM client_caps WHERE uid = ?`).bind(user.id).first();
   if ((used.s || 0) + txt.length > CAPS_USER_MAX) return err("account_full", 413);
   const parts = Math.ceil(txt.length / CAP_PART);
@@ -502,6 +521,7 @@ export async function onRequest(ctx) {
     if (path === "devices/revoke" && m === "POST") return revoke(req, env, user);
     if (path === "konten" && m === "GET") return listKonten(env, user);
     if (path === "konto" && m === "GET") return getKonto(env, user, url);
+    if (path === "konto/mobile" && m === "POST") return putKonto(req, env, user, true);
     if (path === "konto/delete" && m === "POST") return delKonto(req, env, user);
     return err("not_found", 404);
   } catch (e) {

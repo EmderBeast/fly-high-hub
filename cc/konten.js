@@ -82,7 +82,7 @@
     // IMPORT_V: a capture already taken is taken once more when the import changed (19.12.2026: exact cheer values, gallery, records)
     if (!want || (want.id === a.game.capId && (+a.game.capV || 0) >= IMPORT_V)) return false;
     const cap = await fetchCap(want.id);
-    if (A.accCur() !== a || A.S.prof !== 'mine') return false;   // inzwischen gewechselt
+    if ((!capId && localImport) || A.accCur() !== a || A.S.prof !== 'mine') return false;   // inzwischen gewechselt
     await HFHKontoTake.take(cap, 'konto');
     a.game.capId = want.id; a.game.capT = want.t; a.game.capV = IMPORT_V; A.saveAccounts();
     set('hfh:konto:cap:peak', cap);
@@ -91,6 +91,14 @@
     return true;
   }
 
+  // The local Android import is newer than the archive we may fetch in parallel.
+  let localImport = get('hfh:konto:cap')?.src === 'app';
+  addEventListener('storage', e => { if (e.key === 'hfh:konto:cap' && get(e.key)?.src === 'app') localImport = true; });
+  let refreshPending = false;
+  try { window.parent.addEventListener('android-saved', () => {
+    if (busy) refreshPending = true;
+    else refresh(true);
+  }); } catch {}
   async function refresh(force) {
     const A = api(); if (!A || busy) return;
     if (!force && Date.now() - last < 60e3) return;
@@ -101,9 +109,12 @@
       if (!r.ok) { login = null; caps = null; return; }   // ohne Functions (lokal, workers.dev): alles bleibt wie bisher
       login = true; caps = (await r.json()).caps || [];
       link();
-      await importCur();
+      if (!localImport) await importCur();
     } catch (e) { note = e && e.message ? e.message : String(e); }
-    finally { busy = false; redraw(); }
+    finally {
+      busy = false; redraw();
+      if (refreshPending) { refreshPending = false; refresh(true); }
+    }
   }
 
   // ---------- Aufstellungen aus dem Spiel als Team-Tabs ----------
@@ -248,7 +259,7 @@
     }); }
     const rf = root.querySelector('#accRef'); if (rf) rf.addEventListener('click', e => { e.stopPropagation(); refresh(true); });
   };
-  HFH.kontenSwitched = () => { setTimeout(() => { if (caps) importCur().catch(e => { note = e.message; }); else refresh(true); }, 50); };
+  HFH.kontenSwitched = () => { localImport = false; setTimeout(() => { if (caps) importCur().catch(e => { note = e.message; }); else refresh(true); }, 50); };
 
   const css = document.createElement('style'); css.id = 'konten-css';
   css.textContent = `.acc-game{margin:0 4px 6px 34px;font-size:11.5px;color:rgba(255,255,255,.62);display:flex;flex-direction:column;gap:5px}

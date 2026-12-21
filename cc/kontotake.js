@@ -64,7 +64,9 @@
       scan.coachesAll = scan.coaches; scan.coaches = tidyCoaches(scan.coaches, used);
     }
     // scanImport: same as "Scan-Datei laden" (report lines under the button, toast); accountImport throws on errors
-    if (A.scanImport) A.scanImport(scan); else A.accountImport(scan);
+    if (A.scanImport) {
+      if (A.scanImport(scan) === false) throw new Error(de() ? 'Spielkonto konnte nicht geladen werden' : 'Could not load game account');
+    } else A.accountImport(scan);
     // the game's own lineups as team tabs with their in-game names, coach and cheers (cc/konten.js, 17.12.2026)
     let lineups = 0; try { if (window.HFHKonten) lineups = HFHKonten.applyTeams(cap, map, scan) || 0; } catch (e) { console.warn('konten', e); }
     // From the app or the HFH Client (not a file chosen on purpose in another profile): show "Mein Account" right away,
@@ -104,7 +106,12 @@
     if (busy) return; const cap = get(KEY); if (!cap) return;
     if (!api()) return;
     busy = true;
-    try { await take(cap, 'app'); del(KEY); }
+    try {
+      await take(cap, 'app'); del(KEY);
+      if (cap.src === 'app' && !cap.meta) {
+        try { window.parent.HFHAccount?.android?.offer(cap); } catch { /* local import still works */ }
+      }
+    }
     catch (e) { console.warn('kontotake', e); del(KEY); const A = api(); if (A) A.toast(de() ? 'Konto-Übernahme fehlgeschlagen' : 'Account import failed', e.message); }
     finally { busy = false; }
   }
