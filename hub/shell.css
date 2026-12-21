@@ -58,7 +58,7 @@ body.m-top #bar { position:fixed; top:var(--head); left:0; right:0; height:var(-
 #bar .tab .ti { font-style:normal; }
 #bar.f1 .tab .al { display:none; } #bar.f1 .tab .as { display:inline; } #bar.f1 .tab.tb .tbl { display:none; } #bar.f1 .tab.tb .tbs { display:inline; }
 #bar.f2 .chev, #bar.f2 .bopt > span[aria-hidden] { display:none; } #bar.f2 .tab { gap:4px; }
-@media (min-width:1200px) { #bar.f2 .tab { padding-left:8px; padding-right:8px; } }   /* darunter gelten die engeren Abstände der Stufen oben */
+@media (min-width:1200px) { #bar.f2 .tab { padding:0 5px; font-size:13px; } #bar.f2 .mode button { padding-inline:5px; } }   /* darunter gelten die engeren Abstände der Stufen oben */
 #bar.f3 .tab .ti { display:none; }
 /* kurze Namen, sobald die Leiste eng wird. Breiten gemessen mit der breitesten Fassung: Ansicht „Pro (alles)“ auf Deutsch, zehn Reiter */
 @media (max-width:1439px) { #bar .tab .al { display:none; } #bar .tab .as { display:inline; } }
@@ -417,3 +417,18 @@ html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(11,
 #prefs .pmv { flex:none; width:86px; font-size:11px; padding:2px 4px; border-radius:6px; border:1px solid var(--line); background:transparent; color:inherit; }
 #prefs .pmv option { color:#111; }
 #prefs .pi input.pren { flex:1; width:auto; height:auto; min-width:0; font-size:13px; padding:3px 6px; border-radius:6px; border:1px solid var(--accent); background:transparent; color:inherit; }
+
+@media (min-width:900px) {
+  body.m-top.bar-wrap { --barh:84px; }
+  body.m-top.bar-wrap #bar { flex-wrap:wrap; gap:0 2px; }
+  body.bar-wrap #bar > * { height:42px; }
+}
+.quick-pulls, .qp-more { max-width:760px; margin:24px auto; }
+.quick-pulls { padding:clamp(16px,4vw,36px); border:1px solid var(--line); background:var(--bar); border-radius:18px; }
+.qp-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:18px; }
+.qp-fields label { font-weight:700; color:var(--fg); }
+.qp-fields input { display:block; box-sizing:border-box; width:100%; margin-top:8px; padding:12px; font:inherit; font-size:18px; border:1px solid var(--line); border-radius:9px; color:var(--on); background:var(--bg); }
+.qp-fields input:focus-visible { outline:2px solid var(--accent); }
+.quick-pulls output { display:block; margin-top:24px; padding:20px; color:var(--accent); background:var(--accent-soft); border-radius:12px; font-size:32px; font-weight:800; }
+.quick-pulls small { display:block; font-size:14px; font-weight:500; margin-top:6px; color:var(--fg); }
+.qp-more summary { cursor:pointer; padding:14px 0; color:var(--accent); font-weight:700; }

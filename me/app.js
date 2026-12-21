@@ -452,24 +452,68 @@
 
   // ---------------------------------------------------------------- Bestenlisten
   const LB = { cc: [T('Club Contest', 'Club Contest'), T('bester Score', 'best score')], peak: ['Peak', T('Punkte', 'points')], mg: ['Match Guess', T('Trefferquote', 'hit rate')] };
-  let lbKind = 'cc', lbData = {};
-  async function renderLb() {
-    const el = $('#pg-leaderboard'), reg = P.reg === 'jp' ? 'jp' : 'gl', key = lbKind + ':' + reg;
+  let lbKind = 'cc', lbWeek = '', lbRequest = 0, lbRows = [], lbScope = '';
+  function downloadBoard(rows, scope) {
+    const cell = v => {
+      let s = String(v ?? '');
+      if (/^[\s]*[=+@-]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    };
+    const lines = [['Rank', 'Player', 'Score'], ...rows.map((r, i) => [i+1, r.name, r.value])];
+    const csv = lines.map(row => row.map(cell).join(';')).join('\r\n');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob(['\ufeff', csv], {type:'text/csv;charset=utf-8'}));
+    link.download = 'HFH-' + scope + '.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  }
+  async function renderLb(append = false) {
+    const el = $('#pg-leaderboard'), reg = P.reg === 'jp' ? 'jp' : 'gl';
+    const seq = ++lbRequest, week = lbKind === 'cc' ? lbWeek : '';
+    const scope = [lbKind, reg, week || 'all'].join('-');
+    const previous = append === true && scope === lbScope ? lbRows : [];
     let h = `<header class="hero"><h1>${T('Bestenlisten', 'Leaderboards')}</h1><p>${T('Echte Werte direkt aus dem Spiel: Der <b>HFH Client</b> liest sie mit (nur lesend) und trägt sie hier ein, mit Rahmen, Titel und [HFH]-Abzeichen aus dem Client.', 'Real values straight from the game: the <b>HFH Client</b> reads them (read only) and puts them here, with frame, title and [HFH] badge from the client.')}</p></header>
       <div class="row"><span class="seg">${Object.keys(LB).map(k => `<button type="button" data-lb="${k}" class="${k === lbKind ? 'on' : ''}">${esc(LB[k][0])}</button>`).join('')}</span>${regSeg()}</div>`;
-    if (!(key in lbData)) {
-      el.innerHTML = h + '<div class="empty">…</div>';
-      try { const r = await fetch(`/api/client/board?kind=${lbKind}&region=${reg}`); lbData[key] = r.ok ? await r.json() : { off: true }; } catch (e) { lbData[key] = { off: true }; }
+    if (lbKind === 'cc') {
+      const dt = new Date(Date.now() + (reg === 'jp' ? 4 : -6) * 3600000);
+      dt.setUTCDate(dt.getUTCDate() - (dt.getUTCDay()+6)%7);
+      const current = dt.toISOString().slice(0,10);
+      h += '<div class="row"><label>' + T('Zeitraum', 'Period') + ' <select id="lbWeek">' +
+        '<option value="">' + T('Gesamt', 'All time') + '</option>';
+      for (let i=0; i<53; i++, dt.setUTCDate(dt.getUTCDate()-7)) {
+        const date = dt.toISOString().slice(0,10);
+        h += '<option value="' + date + '"' + (date === week ? ' selected' : '') + '>' +
+          (date === current ? T('Diese Woche · ', 'This week · ') : '') + date + '</option>';
+      }
+      h += '</select></label></div>';
     }
-    const d = lbData[key];
+    el.innerHTML = h + '<div class="empty" role="status">…</div>';
+    let d;
+    try {
+      const params = new URLSearchParams({kind:lbKind,region:reg,offset:String(previous.length)});
+      if (week) params.set('week',week);
+      const response = await fetch('/api/client/board?' + params);
+      if (!response.ok) throw Error();
+      d = await response.json();
+      if (!Array.isArray(d.rows)) throw Error();
+      d.rows = previous.concat(d.rows);
+    } catch { d = {off:true}; }
+    if (seq !== lbRequest) return;
+    lbRows = d.rows || []; lbScope = scope;
+    if (d.off) h += '<button type="button" data-lb-retry>' + T('Neu laden', 'Retry') + '</button>';
     if (d.off) h += `<div class="empty">${T('Die Bestenlisten sind hier gerade nicht erreichbar (nur auf fly-high-hub.pages.dev).', 'Leaderboards aren’t reachable here right now (only on fly-high-hub.pages.dev).')}</div>`;
-    else if (!d.rows || !d.rows.length) h += `<div class="empty">${T('Noch niemand eingetragen. Wer den HFH Client nutzt, landet nach dem nächsten Match automatisch hier.', 'Nobody yet. Everyone using the HFH Client lands here automatically after their next match.')}</div>`;
+    else if (!d.rows || !d.rows.length) h += `<div class="empty">${T('Für diesen Zeitraum sind keine Ergebnisse verfügbar.', 'No results available for this period.')}</div>`;
     else {
       const fmt = v => lbKind === 'mg' ? pc(v) : Math.round(v).toLocaleString(de ? 'de-DE' : 'en-US');
       h += `<table class="lb"><thead><tr><th>#</th><th>${T('Spieler', 'Player')}</th><th class="hide-s">${T('Info', 'Info')}</th><th style="text-align:right">${esc(LB[lbKind][1])}</th></tr></thead><tbody>${d.rows.map((r, i) => {
         const av = r.cos && D.cards[r.cos.avatar] ? `<img src="${head(r.cos.avatar)}" alt="" style="width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:6px">` : '';
         return `<tr><td class="rk">${i + 1}</td><td>${av}${r.cos && r.cos.badge !== false ? '<span class="hfhb">HFH</span>' : ''}<b>${esc(r.name || '?')}</b>${r.cos && r.cos.title_text ? ` <small class="muted">${esc(r.cos.title_text)}</small>` : ''}</td><td class="hide-s small muted">${esc(r.extra || '')}</td><td class="n">${fmt(r.value)}</td></tr>`;
       }).join('')}</tbody></table><p class="small muted">${T('Stand', 'Updated')}: ${new Date(d.at || Date.now()).toLocaleString(de ? 'de-DE' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</p>`;
+    }
+    if (lbRows.length) {
+      h += '<div class="row">';
+      if (d.hasMore) h += '<button type="button" data-lb-more>' + T('Weitere Plätze', 'Load more') + '</button>';
+      h += '<button type="button" data-lb-csv>CSV · ' + lbRows.length + ' ' + T('Einträge', 'rows') + '</button></div>';
     }
     el.innerHTML = h;
   }
@@ -499,10 +543,14 @@
     const cc = e.target.closest('[data-cc]'); if (cc) { const pl = $('#pg-for-you')._plan; if (!pl) return; const k = cc.dataset.cc;
       const r = k === 'best' ? pl.best : /^alt/.test(k) ? pl.alt[+k.slice(3)] : pl.close[+k.slice(5)]; if (r) toCC(r, T('Für dich', 'For you') + ' · ' + name(r.id)); return; }
     const js = e.target.closest('[data-jps]'); if (js) { jpSort = js.dataset.jps; renderJp(); return; }
+    if (e.target.closest('[data-lb-csv]')) return downloadBoard(lbRows, lbScope);
+    if (e.target.closest('[data-lb-more]')) return renderLb(true);
+    if (e.target.closest('[data-lb-retry]')) return renderLb();
     const lb = e.target.closest('[data-lb]'); if (lb) { lbKind = lb.dataset.lb; renderLb(); return; }
     if (e.target.closest('#kontoTake')) takeKonto(e.target.closest('#kontoTake'));
   });
   document.addEventListener('change', e => {
+    if (e.target.id === 'lbWeek') { lbWeek = e.target.value; renderLb(); return; }
     if (e.target.id === 'nrChk') { P.nr = e.target.checked; saveP(); renderMe(); return; }
     const sv = e.target.closest('[data-sv]'); if (sv) { P[sv.dataset.sv] = sv.value; saveP(); renderSave(); }
   });

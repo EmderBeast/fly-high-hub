@@ -12,40 +12,43 @@
   // "#cc" und "#peak" weiter direkt den Simulator bzw. die Peak-Meta öffnen (Links vom Bot und aus Discord).
   // l = langer Name (Übersicht, Aufklapp-Menü), s = kurzer Name für schmale Bildschirme.
   const AREAS = {
+    exercising: { ico: "✎", de: "Exercising", en: "Exercising", d: { de: "Fragen, Antworten und Karten zum Training.", en: "Training questions, answers and cards." } },
+    tiers: { ico: "▤", de: "Tierlisten", en: "Tier lists", d: { de: "Erstelle deine Liste oder vergleiche CC und Peak.", en: "Build your own list or compare CC and Peak." } },
     "cc-home":   { ico: "🏐", de: "CC", en: "CC", l: { de: "Club Contest (CC)", en: "Club Contest (CC)" }, d: { de: "Jede Woche gegen das Boss-Team einer Schule, es zählt die höchste Punktzahl: Team simulieren, verbessern und das beste Team finden.", en: "Every week against a school's boss team, the highest score counts: simulate your team, improve it and find the best one." } },
     "peak-home": { ico: "🏔️", de: "Peak", en: "Peak", l: { de: "Peak Challenge", en: "Peak Challenge" }, d: { de: "PvP, dein Team gegen die Teams anderer Spieler: was gerade stark ist und wie dein Team besser wird.", en: "PvP, your team against other players' teams: what is strong right now and how your team gets better." } },
-    pulls:  { ico: "💎", de: "Diamanten & Pulls", en: "Diamonds & pulls", s: { de: "Diamanten", en: "Diamonds" }, d: { de: "Reichen meine Diamanten, lohnt sich das Banner und wen hole ich als Nächstes?", en: "Will my diamonds last, is the banner worth it and who should I get next?" } },
+    pulls:  { ico: "💎", de: "Pulls", en: "Pulls", l: { de: "Pull-Rechner", en: "Pull calculator" }, d: { de: "Reichen meine Diamanten, lohnt sich das Banner und wen hole ich als Nächstes?", en: "Will my diamonds last, is the banner worth it and who should I get next?" } },
     cards:  { ico: "🃏", de: "Charaktere", en: "Characters", d: { de: "Was kann diese Karte und wie baue ich sie? Spieler, perfekte Potentials, Memories, Coaches, Schulen und Bonds.", en: "What does this card do and how do I build it? Players, perfect potentials, memories, coaches, schools and bonds." } },
     events: { ico: "📅", de: "Events & Codes", en: "Events & codes", s: { de: "Events", en: "Events" }, d: { de: "Was läuft gerade: Events, Geschenk-Codes, Videos und der Meta-Bericht der Woche.", en: "What's on right now: events, gift codes, videos and the weekly meta report." } },
-    more:   { ico: "➕", de: "Mehr", en: "More", d: { de: "Deine Karten, Community, Bestenlisten, Exercising-Antworten, der HFH Client und die App.", en: "Your cards, community, leaderboards, Exercising answers, the HFH Client and the app." } },
+    more:   { ico: "➕", de: "Mehr", en: "More", d: { de: "Deine Karten, Community, Bestenlisten, der HFH Client und die App.", en: "Your cards, community, leaderboards, the HFH Client and the app." } },
     pro:    { ico: "🔬", de: "Für Profis", en: "For pros", s: { de: "Profis", en: "Pros" }, d: { de: "Formeln, Herkunft der Daten, Regeln der Simulatoren und Änderungslisten. Für den Anfang nicht nötig.", en: "Formulas, data sources, simulator rules and change logs. Not needed to get started." } }
   };
-  const AREA_ORDER = ["cc-home", "peak-home", "pulls", "cards", "events", "more", "pro"];
+  const AREA_ORDER = ["cc-home", "peak-home", "pulls", "cards", "events", "exercising", "tiers", "pro", "more"];
   // Alte Bereichs-Adressen (bis 17.12.2026) -> neue Übersicht
   const OLD_AREAS = { teams: "cc-home", tools: "pulls" };
   // [Adresse, Bereich, Gruppe, Name DE, Name EN, Beschreibung DE, Beschreibung EN, top = auf der Übersicht hervorheben]
   const R = [
+    ["wiki/tier-list", "tiers", "", "Eigene Tier List", "Your own tier list", "Spieler selbst einsortieren und die Liste teilen.", "Rank the players yourself and share your list."],
+    ["cc/tierlist", "tiers", "", "CC-Tierlist", "CC tier list", "Spieler-Rangliste für Club Contest, aus dem Simulator.", "Player ranking for Club Contest, from the simulator."],
+    ["peak/tierlist", "tiers", "", "Peak-Tierlist", "Peak tier list", "Spieler-Rangliste für Peak.", "Player ranking for Peak."],
     // CC: alles für Club Contest
     // CC und Peak (Emder 17.12.2026: "immer gleich"): beide Listen haben dieselben sechs Punkte in derselben Reihenfolge (Simulator, Meta,
     // Team Coach, Tierlist, Inventar, Videos). Darunter steht, was es nur auf einer Seite gibt. Neue Seite für eine Seite = Gegenstück prüfen.
     ["cc/lineup", "cc-home", "", "CC-Simulator", "CC simulator", "Club-Contest-Team aufstellen und viele Matches simulieren: Wie viele Punkte macht dein Team?", "Set up your Club Contest team and simulate many matches: how much does your team score?", 1],
+    ["pot/perfect", "cc-home", "", "CC Potentials", "CC Potentials", "Für jede Karte die besten Potentials im Club Contest: Sets, Hauptwerte, Nebenwerte (auch je Resonanz), perfekte Zielwerte und alle getesteten Möglichkeiten.", "For every card the best potentials in Club Contest: sets, main stats, substats (also per resonance), perfect target values and every tested option.", 1],
     ["cc/meta", "cc-home", "", "CC-Meta", "CC meta", "Die stärksten Club-Contest-Teams, für Global und Japan. Öffnet gleich das beste Team gegen den Gegner dieser Woche.", "The strongest Club Contest teams, Global and Japan. Opens the best team against this week's opponent right away.", 1, "best teams beste teams bestes team best team meta this week diese woche strongest"],
     ["cc/ai-coach", "cc-home", "", "Team Coach (CC)", "Team Coach (CC)", "Tipps, wie dein Club-Contest-Team mehr Punkte macht.", "Tips on how your Club Contest team scores more.", 1, "ai coach ki-coach ki coach improve team verbessern improvements"],
-    ["cc/tierlist", "cc-home", "", "CC-Tierlist", "CC tier list", "Spieler-Rangliste für Club Contest, aus dem Simulator.", "Player ranking for Club Contest, from the simulator."],
     ["cc/inventory", "cc-home", "", "Inventar (CC)", "Inventory (CC)", "Deine Spieler, Memories, Potentials und Coaches für den CC-Simulator.", "Your players, memories, potentials and coaches for the CC simulator."],
     ["wiki/cc-videos", "cc-home", "", "CC-Videos", "CC videos", "Erklärvideos zu Club Contest: Bestteams mit Rechnung, Guides, kommende SPs.", "Club Contest explainer videos: best teams with the math, guides, upcoming SPs."],
     // 19.12.2026 (Emder: „die sollen dann im Reiter CC und Peak stehen“): Potentials (CC) / (Peak), beide an 7. Stelle nach den Videos
-    ["pot/perfect", "cc-home", "", "CC Potentials", "CC Potentials", "Für jede Karte die besten Potentials im Club Contest: Sets, Hauptwerte, Nebenwerte (auch je Resonanz), perfekte Zielwerte und alle getesteten Möglichkeiten.", "For every card the best potentials in Club Contest: sets, main stats, substats (also per resonance), perfect target values and every tested option.", 1],
     ["scan/team", "cc-home", "", "Team-Scanner", "Team scanner", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt und im CC-Simulator geprüft. Alles bleibt in deinem Browser.", "Upload a lineup screenshot: the cards are recognised and checked in the CC simulator. Everything stays in your browser."],
     ["wiki/club-contest", "cc-home", "", "Club-Contest-Plan", "Club Contest schedule", "Welche Schule ist diese Woche dran? Ablauf, Bosse, Reihenfolge.", "Which school is up this week? Schedule, bosses, order."],
     // Peak: alles für Peak Challenge
     ["peak/lineup", "peak-home", "", "Peak-Simulator", "Peak simulator", "Eigenes Peak-Team gegen die stärksten Gegner spielen lassen.", "Play your own Peak team against the strongest opponents.", 1],
+    ["pot/perfect-peak", "peak-home", "", "Peak Potentials", "Peak Potentials", "Für jede Karte die besten Potentials in der Peak Challenge, eigene Rechnung mit der Peak-Engine: Sets, Hauptwerte, Nebenwerte, Wirkung und alle getesteten Möglichkeiten.", "For every card the best potentials in Peak Challenge, calculated with the Peak engine: sets, main stats, substats, effect and every tested option.", 1],
     ["peak/meta", "peak-home", "", "Peak-Meta", "Peak meta", "Die stärksten Teams im PvP-Modus Peak, für Global und Japan.", "The strongest teams in the Peak PvP mode, Global and Japan.", 1],
     ["peak/ai-coach", "peak-home", "", "Team Coach (Peak)", "Team Coach (Peak)", "Tipps zu deinem Peak-Team.", "Tips for your Peak team.", 1, "ai coach ki-coach ki coach improve team verbessern"],
-    ["peak/tierlist", "peak-home", "", "Peak-Tierlist", "Peak tier list", "Spieler-Rangliste für Peak.", "Player ranking for Peak."],
     ["peak/inventory", "peak-home", "", "Inventar (Peak)", "Inventory (Peak)", "Deine Spieler für die Peak-Simulation.", "Your players for the Peak simulation."],
     ["wiki/peak-videos", "peak-home", "", "Peak-Videos", "Peak videos", "Erklärvideos zu Peak Challenge: Guide, Bestteams, Tierliste, kommende SPs.", "Peak Challenge explainer videos: guide, best teams, tier list, upcoming SPs."],
-    ["pot/perfect-peak", "peak-home", "", "Peak Potentials", "Peak Potentials", "Für jede Karte die besten Potentials in der Peak Challenge, eigene Rechnung mit der Peak-Engine: Sets, Hauptwerte, Nebenwerte, Wirkung und alle getesteten Möglichkeiten.", "For every card the best potentials in Peak Challenge, calculated with the Peak engine: sets, main stats, substats, effect and every tested option.", 1],
     ["peak/improve", "peak-home", "", "Peak-Team verbessern", "Improve Peak team", "Welcher Tausch dein Peak-Team am meisten stärkt.", "Which swap improves your Peak team the most."],
     // Diamanten & Pulls: reichen die Diamanten, lohnt das Banner, wen als Nächstes
     ["wiki/diamond-calculator", "pulls", "", "Diamanten-Rechner & Pull-Planer", "Diamond calculator & pull planner", "Reichen meine Diamanten bis zum Wunsch-Banner?", "Will my diamonds last until the banner I want?", 1],
@@ -61,12 +64,11 @@
     ["wiki/coaches", "cards", "", "Coaches", "Coaches", "Alle Coaches und was sie bewirken.", "All coaches and what they do."],
     ["wiki/bonds", "cards", "", "Bonds", "Bonds", "Bonds und Sammlungen: wer mit wem zusammen stärker wird.", "Bonds and collections: who gets stronger together."],
     ["wiki/schools", "cards", "", "Schulen", "Schools", "Schulen mit ihren Spielern.", "Schools and their players."],
-    ["wiki/tier-list", "cards", "", "Eigene Tier List", "Your own tier list", "Spieler selbst einsortieren und die Liste teilen.", "Rank the players yourself and share your list."],
     // Events & Codes
     ["wiki/events", "events", "", "Events & Videos", "Events & videos", "Laufende und kommende Events als Timeline mit Belohnungen, darunter die Erklärvideos.", "Current and upcoming events as a timeline with rewards, explainer videos below.", 1],
     ["wiki/codes", "events", "", "Codes", "Codes", "Geschenk-Codes zum Einlösen.", "Gift codes to redeem.", 1],
     ["wiki/videos", "events", "", "Videos", "Videos", "Alle Erklärvideos zu Karten, Events, Gacha und Einstieg, mit Kommentaren.", "All explainer videos on cards, events, gacha and getting started, with comments."],
-    ["me/meta", "events", "", "Meta-Bericht", "Meta report", "Jeden Montag: was sich geändert hat – Tierlisten, Bestteams, Simulator, Banner, Codes, Videos.", "Every Monday: what changed – tier lists, best teams, simulator, banners, codes, videos."],
+    ["me/meta", "pro", "", "Meta-Bericht", "Meta report", "Jeden Montag: was sich geändert hat – Tierlisten, Bestteams, Simulator, Banner, Codes, Videos.", "Every Monday: what changed – tier lists, best teams, simulator, banners, codes, videos."],
     ["me/jp-preview", "events", "", "JP-Vorschau", "JP preview", "JP-Karten vor Global: Stärke, eigenes Bestteam und wann sie kommen.", "JP cards before Global: strength, own best team and when they arrive."],
     // Mehr: Team Builder und Client haben zusätzlich ihren festen Reiter (TB, CL); „Meine Karten“ stand bis 17.12.2026 unter „Für Profis“ und war für Einsteiger ausgeblendet
     ["wiki/team-builder", "more", "", "Team Builder", "Team Builder", "Team wie im Spiel zusammenstellen, mit Bonds und Teilen-Code.", "Build a team like in the game, with bonds and a share code.", 1],
@@ -77,9 +79,9 @@
     // 17.12.2026 (Hikenplays-Stream: Download nicht gefunden, Suche "client" zeigte nur die Bestenlisten): eigene Seite außerhalb der Rahmen, siehe EXT
     ["client/download", "more", "", "HFH Client (PC-Download)", "HFH Client (PC download)", "Kostenloses PC-Programm für LDPlayer: holt dein Konto und deine Teams aus dem Spiel in den Hub, dazu Live-HUD, Clips und Team Coach.", "Free PC app for LDPlayer: brings your account and teams from the game into the Hub, plus live HUD, clips and Team Coach.", 1, "download herunterladen launcher installieren install windows exe ldplayer emulator hud overlay capture mitschnitt konto account import desktop programm app"],
     ["scan/app", "more", "", "App: Konto aus dem Spiel", "App: account from the game", "Android-App: liest beim Login dein Konto (Spieler, Potentials, Diamanten, SP-Tickets) und trägt es im Hub ein. Nur Global, nur lesend.", "Android app: reads your account at login (players, potentials, diamonds, SP tickets) and puts it into the Hub. Global only, read only."],
-    ["wiki/exercising-questions", "more", "ex", "Exercising: Fragen", "Exercising: questions", "Alle Exercising-Fragen mit Antworten.", "All Exercising questions with answers."],
-    ["wiki/exercising-bot", "more", "ex", "Exercising: Bot", "Exercising: bot", "Frage eintippen, Antwort bekommen.", "Type a question, get the answer."],
-    ["wiki/exercising-cards", "more", "ex", "Exercising: Karten", "Exercising: cards", "Exercising-Karten im Überblick.", "Exercising cards at a glance."],
+    ["wiki/exercising-questions", "exercising", "ex", "Exercising: Fragen", "Exercising: questions", "Alle Exercising-Fragen mit Antworten.", "All Exercising questions with answers."],
+    ["wiki/exercising-bot", "exercising", "ex", "Exercising: Bot", "Exercising: bot", "Frage eintippen, Antwort bekommen.", "Type a question, get the answer."],
+    ["wiki/exercising-cards", "exercising", "ex", "Exercising: Karten", "Exercising: cards", "Exercising-Karten im Überblick.", "Exercising cards at a glance."],
     // Für Profis (17.12.2026, Emder: „sortiere viel mehr noch bei For pros ein“): Bestteam je Spieler, Sichern, Potential-Rechner, Hintergrund
     ["cc/best-team", "pro", "acc", "Bestes Team je Spieler", "Best team per player", "Für jeden Spieler das beste CC-Team mit ihm.", "The best CC team for each player."],
     ["cc/save", "pro", "acc", "Speichern & Laden", "Save & load", "Teams und Konto sichern oder auf ein anderes Gerät holen.", "Back up teams and account or move them to another device."],
@@ -232,7 +234,7 @@
     return out;
   }
   const RROW = {}; R.forEach(r => { RROW[r[0]] = r; });
-  const areaOrder = () => mergeOrder(prefs.order.areas, AREA_ORDER);
+  const areaOrder = () => mergeOrder(prefs.order.areas, AREA_ORDER).filter(a => a !== "more").concat("more");
   // Seiten, die jemand in dieses Menü verschoben hat, stehen ohne eigene Reihenfolge hinten (nicht an ihrer Stelle in R)
   const pagesOf = a => { const rows = R.filter(r => r[1] === a && !MERGED[r[0]]), l = mergeOrder(prefs.order.pages[a], rows.filter(r => !prefs.move[r[0]]).concat(rows.filter(r => prefs.move[r[0]])).map(r => r[0])).map(id => RROW[id]); return COLS[a] ? COLS[a].flatMap(g => l.filter(r => r[2] === g)) : l; };
   // Gruppen-Überschriften nur, solange jede Gruppe am Stück steht (eigene Reihenfolge kann sie mischen)
@@ -414,6 +416,7 @@
     try { frames[id].contentWindow.focus(); } catch (e) {}
   }
   function showArea(a) {
+    if (a === "tiers" && ROUTE["wiki/tier-list"].area === a && !hidden("wiki/tier-list")) return show("wiki", "tier-list");
     curArea = a;
     for (const k in frames) frames[k].classList.remove("on");   // guide.js sucht "iframe.on": auf der Übersicht gibt es keinen
     loadEl.classList.remove("on");
@@ -517,11 +520,8 @@
         h += `<div class="area${open ? " open" : ""}${a === act ? " cur" : ""}" data-a="${a}"><a href="#${a}"><span class="ico">${A.ico}</span>${A[L()]}<i class="chev"></i></a><ul>${pageList(a, id0)}</ul></div>`;
       });
       h += dcCard();
-    } else if (act && !curArea) {
-      const A = AREAS[act];
-      h += `<a class="ctx" href="#${act}"><span class="ico">${A.ico}</span>${A[L()]}</a><ul class="ctxl">${pageList(act, id0)}</ul>`;
     }
-    document.body.classList.toggle("noside", !full && !(act && !curArea));
+    document.body.classList.toggle("noside", !full);
     const ver = verText();
     h += `<div class="opts">
       <label class="opt"><span>🌐</span><select class="langSel" aria-label="${t.lang}">${langOpts()}</select></label>
@@ -550,9 +550,11 @@
   // Pfeilchen (f2), erst ganz zuletzt ohne Emoji (f3). Gemessen wird die echte Leiste, damit Ansicht, Sprache und Pins mitzählen.
   function fitBar() {
     if (!bar || mq.matches) return;
+    document.body.classList.remove("bar-wrap");
     bar.classList.remove("f1", "f2", "f3");
     const over = () => bar.scrollWidth > bar.clientWidth + 1;
     for (const f of ["f1", "f2", "f3"]) { if (!over()) break; bar.classList.add(f); }
+    document.body.classList.toggle("bar-wrap", over());
   }
   let fitT = 0;
   addEventListener("resize", () => { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(fitBar); });
@@ -560,15 +562,15 @@
   function renderBar() {
     const t = TX[L()], r0 = currentRoute(), act = curArea || (r0 && (r0.id === "wiki/home" ? "home" : r0.area)), id0 = r0 && r0.id;
     let h = `<a class="tab${act === "home" ? " cur" : ""}" href="#wiki/home"${act === "home" ? ' aria-current="page"' : ""}><i class="ti" aria-hidden="true">🏠</i> ${t.home}</a>`;
-    // Feste Reiter (Emder 17.12.2026): Team Builder hinter Peak (ohne Peak hinter CC, sonst gleich nach Start), Client vor „Mehr“
+    // Feste Reiter (Emder 17.12.2026): Team Builder hinter Peak (ohne Peak hinter CC, sonst gleich nach Start), Client direkt nach Home
     const tbOn = id0 === TB && !curArea;
     const tbTab = ROUTE[TB] && (!hidden(TB) || tbOn) ? `<a class="tab tb${tbOn ? " cur" : ""}" href="#${TB}"${tbOn ? ' aria-current="page"' : ""} title="${esc(ROUTE[TB]["d" + L()])}"><i class="ti" aria-hidden="true">${ICO[TB]}</i> <span class="tbl">${esc(nm(ROUTE[TB]))}</span><span class="tbs">${t.tbShort}</span></a>` : "";
     const clTab = ROUTE[CL] && !hidden(CL) ? `<a class="tab cl" href="${EXT[CL]}" title="${esc(ROUTE[CL]["d" + L()])}"><i class="ti" aria-hidden="true">${ICO[CL] || "🖥️"}</i> <span>${t.client}</span></a>` : "";
     const tabs = areaOrder().filter(a => areaShown(a) || a === act);
     const tbAfter = tabs.includes("peak-home") ? "peak-home" : tabs.includes("cc-home") ? "cc-home" : "";
+    h += clTab;
     if (!tbAfter) h += tbTab;
     tabs.forEach(a => {
-      if (a === "more") h += clTab;
       const A = AREAS[a], all = pagesOf(a), many = !!COLS[a] || all.filter(r => !hidden(r[0])).length > 8;
       // je Gruppe ein eigener Block, damit Überschrift und Seiten in derselben Spalte bleiben (gemischte eigene Reihenfolge: ein Block)
       const list = grouped(all) ? [...new Set(all.map(r => r[2]))].map(g => {
@@ -578,7 +580,6 @@
         <div class="ddp${many ? " two" : ""}${COLS[a] ? " cols" : ""}"><a class="ddh" href="#${a}"><b>${(A.l || A)[L()]}</b><span>${esc(A.d[L()])}</span></a><div class="ddc">${list}</div><button type="button" class="ddo orderOpen">↕ ${PX[L()].orderBtn}</button></div></div>`;
       if (a === tbAfter) h += tbTab;
     });
-    if (!tabs.includes("more")) h += clTab;
     const pins = pinList().filter(p => !(p.k === "page" && (p.h === TB || p.h === CL))), pa = p => `<a class="tab pin${p.h === id0 || p.h === curH() && p.k !== "ccteam" && p.k !== "peakteam" ? " cur" : ""}" href="#${esc(p.h)}" data-pinopen="${esc(p.id)}" title="${esc(pinSub(p))}">${pinIco(p)} ${esc(short(p.t, 20))}</a>`;
     if (pins.length) {
       h += `<span class="bsep"></span>` + pins.slice(0, 3).map(pa).join("");
@@ -747,8 +748,14 @@
       if (cur === "wiki" && ART.test(s)) { h += `<a href="#${r.id}">${esc(nm(r))}</a><span class="sep">›</span><span class="cur">${esc(artTitle() || s)}</span>`; }
       else h += `<span class="cur">${esc(nm(r))}</span>`;
       const pair = TWIN2[r.id] ? [r.id, TWIN2[r.id]] : TWIN[r.id] ? [TWIN[r.id], r.id] : null;
-      if (pair) { const real = curId(), T2 = L() === "de" ? "Zwischen Club Contest und Peak umschalten" : "Switch between Club Contest and Peak";
-        h += `<span class="twsw" role="radiogroup" aria-label="${T2}" title="${T2}">${[[pair[0], "CC"], [pair[1], "Peak"]].map(([id, n]) => `<button type="button" role="radio" data-tw="${id}" aria-checked="${real === id}">${n}</button>`).join("")}</span>`; }
+      const tier = ["wiki/tier-list", "cc/tierlist", "peak/tierlist"].includes(r.id);
+      if (tier || pair) {
+        const choices = tier ? [["wiki/tier-list", L() === "de" ? "Eigene" : "Mine"], ["cc/tierlist", "CC"], ["peak/tierlist", "Peak"]]
+          : [[pair[0], "CC"], [pair[1], "Peak"]];
+        const title = tier ? AREAS.tiers[L()] : (L() === "de" ? "Zwischen Club Contest und Peak umschalten" : "Switch between Club Contest and Peak");
+        h += `<span class="twsw" role="radiogroup" aria-label="${title}" title="${title}">${choices.map(([id,n]) =>
+          `<button type="button" role="radio" data-tw="${id}" aria-checked="${curId() === id}">${n}</button>`).join("")}</span>`;
+      }
     }
     const tv = !curArea && r && (TABVID[curId()] || TABVID[r.id]);
     if (h && tv) h += `<button type="button" class="tvid" title="${esc(TVX[L()][1])}"><span aria-hidden="true">▶</span><span class="lg">${esc(TVX[L()][0])}</span></button>`;
@@ -773,6 +780,44 @@
     const h = items.map(([href, k, i, n]) => `<a href="${href}"${k === act ? ' class="cur" aria-current="page"' : ""}><i>${i}</i>${esc(n)}</a>`).join("")
       + `<button type="button" class="bmore${rest ? " cur" : ""}" aria-label="${TX[L()].menu}"><i>☰</i>${TX[L()].moreB}</button>`;
     if (bottom.__h !== h) { bottom.__h = h; bottom.innerHTML = h; bottom.querySelector(".bmore").addEventListener("click", () => document.getElementById("menuBtn").click()); }
+  }
+  const budget = { gems: 0, tickets: 0, reserve: 0, goal: 140 };
+  function renderBudget(de) {
+    const labels = de ? ["Diamanten", "Tickets", "Reserve in Diamanten", "Ziel in Pulls"] :
+      ["Diamonds", "Tickets", "Diamond reserve", "Target pulls"];
+    const form = document.createElement("section");
+    form.className = "quick-pulls";
+    form.innerHTML = '<div class="qp-fields"></div><output aria-live="polite"></output>';
+    const format = new Intl.NumberFormat(de ? "de" : "en");
+    function refresh() {
+      const {gems, tickets, reserve, goal} = budget;
+      const available = Math.max(0, gems - reserve);
+      const pulls = tickets + Math.floor(available / 150);
+      const missing = Math.max(0, (goal - tickets) * 150 - available);
+      const out = form.querySelector("output");
+      out.textContent = format.format(pulls) + " Pulls";
+      const note = document.createElement("small");
+      note.textContent = (missing ? (de ? "Zum Ziel fehlen " : "Still needed: ") + format.format(missing) +
+        (de ? " Diamanten" : " diamonds") : (de ? "Ziel erreicht" : "Target reached")) +
+        (de ? " · 150 Diamanten je Pull" : " · 150 diamonds per pull");
+      out.append(note);
+    }
+    Object.keys(budget).forEach((key, i) => {
+      const label = document.createElement("label");
+      label.textContent = labels[i];
+      const input = document.createElement("input");
+      input.type = "number"; input.min = "0"; input.max = "999999999"; input.step = "1";
+      input.placeholder = "0"; input.value = budget[key] || "";
+      input.oninput = () => {
+        budget[key] = Math.min(999999999, Math.max(0, Math.floor(input.valueAsNumber || 0)));
+        refresh();
+      };
+      input.onchange = () => { input.value = budget[key]; };
+      label.append(input);
+      form.firstElementChild.append(label);
+    });
+    refresh();
+    areaEl.querySelector("h1").after(form);
   }
   function renderArea() {
     const a = curArea; if (!a) return;
@@ -800,7 +845,16 @@
     });
     h += dcCard();
     h += `<a class="back" href="#wiki/home">${t.back}</a>`;
-    if (areaEl.__h !== h) { areaEl.__h = h; areaEl.innerHTML = h; }
+    if (a === "pulls") {
+      const first = h.indexOf("</h1>") + 5;
+      h = h.slice(0, first) + '<details class="qp-more"><summary>' +
+        (de ? "Banner, Planung und weitere Rechner" : "Banners, planning and more calculators") +
+        "</summary>" + h.slice(first) + "</details>";
+    }
+    if (areaEl.__h !== h) {
+      areaEl.__h = h; areaEl.innerHTML = h;
+      if (a === "pulls") renderBudget(de);
+    }
   }
   function verText() {
     if (!cur || curArea) return "";
@@ -873,7 +927,7 @@
     el.innerHTML = `<div class="in"><div class="hd"><b>▶ ${esc(nm(r))}</b><button type="button" class="x" aria-label="${esc(t[2])}">×</button></div><video controls autoplay playsinline preload="metadata" poster="/wiki/vid/${id}.jpg" src="/wiki/vid/${id}-f.mp4"></video></div>`;
     el.classList.add("on");
   }
-  crumbs.addEventListener("click", e => { const tw = e.target.closest("[data-tw]"); if (tw) { store(MODE_KEY, /^peak\/|peak-videos$|-peak$/.test(tw.dataset.tw) ? "peak" : "cc"); side.__h = bar.__h = areaEl.__h = null; location.hash = "#" + tw.dataset.tw; return; }
+  crumbs.addEventListener("click", e => { const tw = e.target.closest("[data-tw]"); if (tw) { if (tw.dataset.tw !== "wiki/tier-list") store(MODE_KEY, /^peak\/|peak-videos$|-peak$/.test(tw.dataset.tw) ? "peak" : "cc"); side.__h = bar.__h = areaEl.__h = null; location.hash = "#" + tw.dataset.tw; return; }
     if (e.target.closest(".tvid")) tabVideo(); if (e.target.closest(".cpy")) copyLink(); if (e.target.closest(".pinb")) { const pt = pinTarget(); if (pt) pinToggle(pt, true); } });
   areaEl.addEventListener("click", e => { if (e.target.closest(".prefOpen")) openPrefs(); });
 
