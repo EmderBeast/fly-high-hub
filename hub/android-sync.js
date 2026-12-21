@@ -113,6 +113,8 @@
     }
     ready.then(() => {
       if (!item) return;
+      // A failed session lookup is not evidence that the account changed.
+      if (item.owner && !id()) return;
       if (item.owner && (item.owner !== id() || setting() === "off")) return reset();
       if (item.owner && enabled()) send();
       else open();

@@ -54,8 +54,16 @@ assert.equal(posts[3].account,"b");
 assert.notEqual(posts[3].game_uid,posts[0].game_uid);
 fail=true;
 sync.offer({...cap,t:15}); await tick();
+sync=start(null); await tick();
+assert.equal(posts.length,5,"no retry while sign-in status is unknown");
+fail=false;
+sync=start("b"); await tick();
+assert.equal(posts.length,6,"resume the pending upload only for its owner");
+assert.equal(posts[5].cap.t,15);
+fail=true;
+sync.offer({...cap,t:16}); await tick();
 sync=start("a"); await tick();
-assert.equal(posts.length,5);
+assert.equal(posts.length,7);
 assert.doesNotMatch(sync.html(),/Retry/);
 // Exercise the actual handoff after both a rejected and a successful local import.
 let accepted = false, offered = 0;
@@ -102,6 +110,24 @@ assert.equal(phone.game.capT,500);
 latest.id=11;
 await cc.HFHKonten.refresh(true);
 assert.equal(phone.game.capId,11,"refresh loads newer captures after Android upload");
+// A local-only import must survive switching profiles even with an older archive.
+cc.HFHKonten.beginAndroid({...cap,t:600});
+cc.HFHKonten.finishAndroid(true);
+ui.switchAccount("pc"); ui.switchAccount("phone");
+await cc.HFHKonten.refresh(true);
+assert.equal(phone.game.capId,null,"do not restore an older archive over local changes");
+assert.equal(phone.androidLocal,600);
+latest.id=13;
+events["android-saved"]({detail:{active:latest,sourceTime:600}});
+await tick();
+assert.equal(phone.game.capId,13,"associate a retry even after switching profiles");
+assert.ok(!phone.androidLocal);
+// A queued retry can finish before the CC frame registers its listener.
+phone.androidLocal=650; phone.game.capId=null; latest.id=14;
+localStorage.setItem("hfh:konto:active",JSON.stringify({...latest,sourceTime:650}));
+await cc.HFHKonten.refresh(true);
+assert.equal(phone.game.capId,14,"match confirmed archive on startup");
+assert.ok(!phone.androidLocal);
 // A Discord login reloads the iframe before the first guest capture is archived.
 accounts.list.push({id:"guest", androidLocal:77});
 accounts.cur="guest";

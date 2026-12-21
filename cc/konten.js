@@ -45,7 +45,15 @@
     let changed = false;
     for (const g of gs) {
       let a = acc.list.find(x => x.game && x.game.key === g.key);
-      if (a) { if (a.game.name !== g.name || a.game.instance !== g.instance) { a.game.name = g.name; a.game.instance = g.instance; changed = true; } continue; }
+      if (a) {
+        if (a.androidLocal && a.androidLocal === act?.sourceTime && gkey(act) === g.key && g.caps.some(c => c.id === act.id)) {
+          Object.assign(a.game, {capId:act.id, capT:act.t, capV:IMPORT_V});
+          delete a.androidLocal;
+          changed = true;
+        }
+        if (a.game.name !== g.name || a.game.instance !== g.instance) { a.game.name = g.name; a.game.instance = g.instance; changed = true; }
+        continue;
+      }
       const cur = A.accCur(), pr = A.S.profiles.mine, fromGame = !!(pr.own && pr.own.game), norm = s => String(s || '').trim().toLowerCase();
       // A Discord redirect may finish before the CC frame is ready.
       if (act?.sourceTime && gkey(act) === g.key) {
@@ -85,6 +93,7 @@
   async function importCur(capId) {
     const A = api(); if (!A || !window.HFHKontoTake) return false;
     const a = A.accCur(), g = groupOf(a); if (!g || !g.caps.length) return false;
+    if (!capId && a.androidLocal) return false; // keep unarchived changes across reloads
     if (A.S.prof !== 'mine') return false;   // nie von selbst das Profil wechseln
     const want = capId ? g.caps.find(c => c.id === capId) : (a.game.pin && g.caps.find(c => c.id === a.game.pin)) || g.caps[0];
     // IMPORT_V: a capture already taken is taken once more when the import changed (19.12.2026: exact cheer values, gallery, records)
@@ -92,6 +101,11 @@
     const cap = await fetchCap(want.id);
     if ((!capId && localImport) || A.accCur() !== a || A.S.prof !== 'mine') return false;   // inzwischen gewechselt
     await HFHKontoTake.take(cap, 'konto');
+    if (capId) {
+      delete a.androidLocal;
+      if (incoming?.target === a) incoming = null;
+      localImport = false;
+    }
     a.game.capId = want.id; a.game.capT = want.t; a.game.capV = IMPORT_V; A.saveAccounts();
     set('hfh:konto:cap:peak', cap);
     set('hfh:konto:active', {id: want.id, region: want.region, game_uid: want.game_uid, instance: want.instance, name: want.name, t: want.t});
@@ -130,13 +144,14 @@
     if (a.game) {
       delete a.game.pin;
       a.game.capId = null; a.game.capT = 0;
-    } else a.androidLocal = incoming.t;
+    }
+    a.androidLocal = incoming.t;
     api().saveAccounts();
   }
   try { window.parent.addEventListener('android-saved', e => {
     const {active, sourceTime} = e.detail;
     if (!incoming && sourceTime) {
-      const target = api()?.S.accounts.list.find(a => !a.game && !a.com && a.androidLocal === sourceTime);
+      const target = api()?.S.accounts.list.find(a => !a.com && (!a.game || a.game.key === gkey(active)) && a.androidLocal === sourceTime);
       if (target) incoming = {target, t:sourceTime};
     }
     if (incoming && incoming.t === sourceTime) {
@@ -278,12 +293,13 @@
     if (!a.game) return '';
     const g = groupOf(a), reg = REG[(a.game.key || '').split(':')[0]] || '';
     const who = [reg, a.game.instance && a.game.instance !== a.name ? a.game.instance : '', a.game.name && a.game.name !== a.name ? a.game.name : ''].filter(Boolean).join(' · ');
-    const got = a.game.capT ? tx('Stand ', 'as of ') + when(a.game.capT) : tx('noch nicht geladen', 'not loaded yet');
+    const got = a.androidLocal ? tx('Lokaler Stand ', 'Local import ') + when(a.androidLocal) : a.game.capT ? tx('Stand ', 'as of ') + when(a.game.capT) : tx('noch nicht geladen', 'not loaded yet');
     let h = `<div class="acc-game${on ? ' on' : ''}" data-noi18n><span>🎮 ${esc(who || tx('Spielkonto', 'Game account'))} · ${esc(got)}</span>`;
     if (on && g && g.caps.length) {
       const pin = a.game.pin && g.caps.some(c => c.id === a.game.pin) ? a.game.pin : 0;
       h += `<label>${tx('Mitschnitt', 'Capture')}<select id="accCap" aria-label="${tx('Mitschnitt wählen', 'Choose capture')}">
-        <option value=""${pin ? '' : ' selected'}>${tx('Immer der neueste', 'Always the newest')} (${esc(when(g.caps[0].t))})</option>
+        ${a.androidLocal ? '<option disabled selected>' + tx('Lokalen Stand behalten', 'Keep local import') + '</option>' : ''}
+        <option value=""${pin || a.androidLocal ? '' : ' selected'}>${tx('Immer der neueste', 'Always the newest')} (${esc(when(g.caps[0].t))})</option>
         ${g.caps.slice(1).map(c => `<option value="${c.id}"${pin === c.id ? ' selected' : ''}>${esc(when(c.t))}</option>`).join('')}</select></label>`;
     }
     return h + '</div>';
