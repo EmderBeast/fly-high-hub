@@ -63,6 +63,7 @@
       const used = new Set(); try { for (const f of HFHKonto.formations ? HFHKonto.formations(cap) : []) if (f.coachInst && f.coachInst !== '0') used.add(String(f.coachInst)); } catch (e) {}
       scan.coachesAll = scan.coaches; scan.coaches = tidyCoaches(scan.coaches, used);
     }
+    if (from === 'app' && cap.src === 'app' && !cap.meta) window.HFHKonten?.beginAndroid(cap);
     // scanImport: same as "Scan-Datei laden" (report lines under the button, toast); accountImport throws on errors
     if (A.scanImport) {
       if (A.scanImport(scan) === false) throw new Error(de() ? 'Spielkonto konnte nicht geladen werden' : 'Could not load game account');
@@ -109,10 +110,11 @@
     try {
       await take(cap, 'app'); del(KEY);
       if (cap.src === 'app' && !cap.meta) {
+        window.HFHKonten?.finishAndroid(true);
         try { window.parent.HFHAccount?.android?.offer(cap); } catch { /* local import still works */ }
       }
     }
-    catch (e) { console.warn('kontotake', e); del(KEY); const A = api(); if (A) A.toast(de() ? 'Konto-Übernahme fehlgeschlagen' : 'Account import failed', e.message); }
+    catch (e) { if (cap.src === 'app') window.HFHKonten?.finishAndroid(false); console.warn('kontotake', e); del(KEY); const A = api(); if (A) A.toast(de() ? 'Konto-Übernahme fehlgeschlagen' : 'Account import failed', e.message); }
     finally { busy = false; }
   }
 

@@ -375,11 +375,11 @@
   const android = window.createAndroidSync?.({
     user: () => user, ready: booted, open, de: () => lang() === "de",
     render: () => { if (panel.classList.contains("on") && !panel.querySelector("[data-c]")) renderPanel(); },
-    saved: active => {
-      try { localStorage.setItem("hfh:konto:active", JSON.stringify(active)); } catch {}
+    saved: (active, sourceTime) => {
+      try { localStorage.setItem("hfh:konto:active", JSON.stringify({...active, sourceTime})); } catch {}
       toast(lang() === "de" ? "Android-Mitschnitt im Hub gespeichert" : "Android capture saved to the Hub");
       loadGames();
-      window.dispatchEvent(new Event("android-saved"));
+      window.dispatchEvent(new CustomEvent("android-saved", {detail:{active, sourceTime}}));
     }
   });
   // Die Hülle wartet nur, wenn das Gerät schon angemeldet war (höchstens 2,5 s); sonst sofort weiter

@@ -52,7 +52,7 @@
         if (!result.ok || !result.id) throw new Error();
         if (item === current && id() === current.owner) {
           remember(null);
-          saved({id:result.id, t:result.t, region, game_uid:body.game_uid, instance:"Android", name:""});
+          saved({id:result.id, t:result.t, region, game_uid:body.game_uid, instance:"Android", name:""}, cap.t);
         }
       } catch (e) {
         if (item === current) error = ["401","403"].includes(e.message)
@@ -121,6 +121,11 @@
       if (e.key === key() && !enabled()) { reset(); render(); }
     });
     window.addEventListener("online", send);
-    return {offer, html, action, reset};
+    function profileKey(source) {
+      const data = inventory(source);
+      if (!data || !id()) return null;
+      return data.region + ":" + (data.game_uid || slot());
+    }
+    return {offer, html, action, reset, profileKey};
   };
 })();

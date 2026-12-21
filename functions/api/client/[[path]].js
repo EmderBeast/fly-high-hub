@@ -334,8 +334,9 @@ async function putKonto(req, env, user, mobile = false) {
   if (owner && owner.uid !== user.id) return err("taken", 409);
   if (mobile) {
     // A lost response followed by a retry should not consume another history slot.
-    const prev = await db.prepare("SELECT c.id, c.t, substr(p.data,1,64) AS prefix FROM client_caps c JOIN client_cap_parts p ON p.cap_id=c.id AND p.n=0 WHERE c.uid=? AND c.region=? AND c.game_uid=? AND c.instance='Android' ORDER BY c.id DESC LIMIT 1").bind(user.id, region, game_uid).first();
-    if (prev && prev.prefix.startsWith('{"hfhcap":1,"t":' + cap.t + ',')) return json({ ok: true, id: prev.id, t: prev.t });
+    const prefix = '{"hfhcap":1,"t":' + cap.t + ',';
+    const prev = await db.prepare("SELECT c.id, c.t FROM client_caps c JOIN client_cap_parts p ON p.cap_id=c.id AND p.n=0 WHERE c.uid=? AND c.region=? AND c.game_uid=? AND c.instance='Android' AND substr(p.data,1,?)=? ORDER BY c.id DESC LIMIT 1").bind(user.id, region, game_uid, prefix.length, prefix).first();
+    if (prev) return json({ ok: true, id: prev.id, t: prev.t });
   }
   const used = await db.prepare(`SELECT COALESCE(SUM(size), 0) AS s FROM client_caps WHERE uid = ?`).bind(user.id).first();
   if ((used.s || 0) + txt.length > CAPS_USER_MAX) return err("account_full", 413);

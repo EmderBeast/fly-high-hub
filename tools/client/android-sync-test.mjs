@@ -73,4 +73,41 @@ for (accepted of [false,true]) {
   await frame.HFHKontoTake.check();
   assert.equal(offered,Number(accepted),"Only successful imports can start archiving");
 }
+// An incoming mobile capture must not overwrite an open Windows profile.
+const events = {};
+const win = {id:"pc",game:{key:"gl:111",capId:8,capV:2}};
+const phone = {id:"phone",game:{key:"gl:android-0123456789ab",capId:9,capV:2,pin:9}};
+const accounts = {cur:"pc",list:[win,phone],data:{}};
+const ui = {S:{accounts,prof:"mine",profiles:{mine:{}}},saveAccounts(){},
+  accCur:()=>accounts.list.find(x=>x.id===accounts.cur),
+  switchAccount(id){ accounts.cur=id; sim.kontenSwitched(); }};
+const sim = {ccApi:()=>ui};
+const parent = {addEventListener:(k,fn)=>events[k]=fn,HFHAccount:{android:{profileKey:()=>phone.game.key}}};
+const cc = {parent,HFH:sim,HFHKontoTake:{take:async()=>{}}};
+const latest = {region:"gl",game_uid:"android-0123456789ab",instance:"Android",id:10,t:500};
+const script = readFileSync(new URL("../../cc/konten.js",import.meta.url),"utf8");
+vm.runInNewContext(script,{window:cc,HFH:sim,HFHKontoTake:cc.HFHKontoTake,localStorage,
+  document:{addEventListener(){},createElement:()=>({}),head:{appendChild(){}},querySelector:()=>null},
+  setInterval(){},setTimeout(){},addEventListener(){},fetch:async url=>({ok:true,
+    json:async()=>url.endsWith("konten")?{caps:[{...latest}]}:{src:"client"}})});
+cc.HFHKonten.beginAndroid(cap);
+assert.equal(accounts.cur,"phone");
+cc.HFHKonten.finishAndroid(true);
+assert.equal(win.game.capId,8);
+assert.ok(!phone.game.capId && !phone.game.pin);
+events["android-saved"]({detail:{active:latest,sourceTime:cap.t}});
+await tick();
+assert.equal(phone.game.capId,10);
+assert.equal(phone.game.capT,500);
+latest.id=11;
+await cc.HFHKonten.refresh(true);
+assert.equal(phone.game.capId,11,"refresh loads newer captures after Android upload");
+// A Discord login reloads the iframe before the first guest capture is archived.
+accounts.list.push({id:"guest", androidLocal:77});
+accounts.cur="guest";
+latest.game_uid="android-aaaaaaaaaaaa"; latest.id=12;
+events["android-saved"]({detail:{active:latest,sourceTime:77}});
+await tick();
+assert.equal(ui.accCur().game?.capId,12,"guest profile linked after login");
+assert.equal(accounts.list.length,3,"no duplicate profile after login");
 console.log("Android sync OK: opt-in, inventory filter, retry, opt-out, guest login and account changes");

@@ -47,12 +47,20 @@
       let a = acc.list.find(x => x.game && x.game.key === g.key);
       if (a) { if (a.game.name !== g.name || a.game.instance !== g.instance) { a.game.name = g.name; a.game.instance = g.instance; changed = true; } continue; }
       const cur = A.accCur(), pr = A.S.profiles.mine, fromGame = !!(pr.own && pr.own.game), norm = s => String(s || '').trim().toLowerCase();
+      // A Discord redirect may finish before the CC frame is ready.
+      if (act?.sourceTime && gkey(act) === g.key) {
+        a = acc.list.find(x => !x.game && !x.com && x.androidLocal === act.sourceTime);
+        if (a) {
+          a.game = {key:g.key, capId:act.id, capT:act.t, capV:IMPORT_V};
+          delete a.androidLocal;
+        }
+      }
       // 1) der offene Account wurde zuletzt mit einem Mitschnitt dieses Spielkontos gefüllt
-      if (!cur.game && !cur.com && act && act.region + ':' + act.game_uid === g.key && fromGame) { a = cur; a.game = {key: g.key, capId: +act.id || null, capT: +act.t || 0}; }
+      if (!a && !localImport && !cur.androidLocal && !cur.game && !cur.com && act && act.region + ':' + act.game_uid === g.key && fromGame) { a = cur; a.game = {key: g.key, capId: +act.id || null, capT: +act.t || 0}; }
       // 2) ein Account heißt wie das Spielkonto oder die Instanz
-      if (!a) { a = acc.list.find(x => !x.game && !x.com && x.name && (norm(x.name) === norm(g.name) || norm(x.name) === norm(g.instance))) || null; if (a) a.game = {key: g.key, capId: null, capT: 0}; }
+      if (!a) { a = acc.list.find(x => !x.androidLocal && !x.game && !x.com && x.name && (norm(x.name) === norm(g.name) || norm(x.name) === norm(g.instance))) || null; if (a) a.game = {key: g.key, capId: null, capT: 0}; }
       // 3) ganz neuer Nutzer: der einzige, noch leere Account
-      if (!a && !cur.game && !cur.com && acc.list.length === 1 && !fromGame && !Object.keys(pr.roster || {}).length) { a = cur; a.game = {key: g.key, capId: null, capT: 0}; }
+      if (!a && !localImport && !cur.androidLocal && !cur.game && !cur.com && acc.list.length === 1 && !fromGame && !Object.keys(pr.roster || {}).length) { a = cur; a.game = {key: g.key, capId: null, capT: 0}; }
       // 4) sonst ein neuer Account für dieses Spielkonto (steht dann im Menü zur Auswahl)
       if (!a) {
         let id = 'g' + (acc.list.length + 1); while (acc.list.some(x => x.id === id)) id += 'x';
@@ -94,8 +102,52 @@
   // The local Android import is newer than the archive we may fetch in parallel.
   let localImport = get('hfh:konto:cap')?.src === 'app';
   addEventListener('storage', e => { if (e.key === 'hfh:konto:cap' && get(e.key)?.src === 'app') localImport = true; });
-  let refreshPending = false;
-  try { window.parent.addEventListener('android-saved', () => {
+  let refreshPending = false, switching = false, incoming = null;
+  function beginAndroid(cap) {
+    localImport = true;
+    const A = api(), acc = A.S.accounts, current = A.accCur();
+    let key = null;
+    try { key = window.parent.HFHAccount?.android?.profileKey(cap); } catch {}
+    let target = key && acc.list.find(a => a.game?.key === key);
+    if (!target) target = acc.list.find(a => !a.game && !a.com && a.androidLocal);
+    if (!target && !current.game && !current.com && !Object.keys(A.S.profiles.mine.roster || {}).length) target = current;
+    if (!target) {
+      let id = 'android';
+      while (acc.list.some(a => a.id === id)) id += 'x';
+      target = {id, name:'Android'};
+      acc.data[id] = A.newAccountProfile();
+      acc.list.push(target);
+    }
+    switching = true;
+    try { if (target !== current) A.switchAccount(target.id); }
+    finally { switching = false; }
+    incoming = {target, t:cap.t};
+  }
+  function finishAndroid(ok) {
+    if (!ok) { localImport = false; incoming = null; return; }
+    if (!incoming) return;
+    const a = incoming.target;
+    if (a.game) {
+      delete a.game.pin;
+      a.game.capId = null; a.game.capT = 0;
+    } else a.androidLocal = incoming.t;
+    api().saveAccounts();
+  }
+  try { window.parent.addEventListener('android-saved', e => {
+    const {active, sourceTime} = e.detail;
+    if (!incoming && sourceTime) {
+      const target = api()?.S.accounts.list.find(a => !a.game && !a.com && a.androidLocal === sourceTime);
+      if (target) incoming = {target, t:sourceTime};
+    }
+    if (incoming && incoming.t === sourceTime) {
+      const a = incoming.target, key = gkey(active), A = api();
+      if (A.S.accounts.list.includes(a) && !A.S.accounts.list.some(other => other !== a && other.game?.key === key)) {
+        a.game = {key, capId:active.id, capT:active.t, capV:IMPORT_V, instance:active.instance, name:active.name};
+        delete a.androidLocal;
+        A.saveAccounts();
+      }
+      incoming = null; localImport = false;
+    }
     if (busy) refreshPending = true;
     else refresh(true);
   }); } catch {}
@@ -240,8 +292,8 @@
     let t = '';
     if (busy) t = tx('Suche nach neuen Mitschnitten …', 'Checking for new captures …');
     else if (note) t = note;
-    else if (login === false) t = tx('Mit Discord einloggen (oben rechts) und das Spiel über den HFH Client starten: dann steht hier jedes Spielkonto mit seinem neuesten Mitschnitt, samt deinen Teams aus dem Spiel.', 'Log in with Discord (top right) and start the game through the HFH Client: every game account then shows up here with its newest capture, including your teams from the game.');
-    else if (login && !(caps || []).length) t = tx('Noch kein Mitschnitt. Starte das Spiel einmal über den HFH Client, dann erscheint dein Konto hier von selbst.', 'No capture yet. Start the game once through the HFH Client and your account appears here by itself.');
+    else if (login === false) t = tx('Melde dich oben rechts mit Discord an. Sichere dein Konto über die Android-App oder den HFH Client.', 'Sign in with Discord (top right) and save your account using the Android app or the HFH Client.');
+    else if (login && !(caps || []).length) t = tx('Noch kein Mitschnitt. Wähle auf Android „Automatisch sichern“ oder starte das Spiel über den HFH Client.', 'No capture yet. Choose “Save automatically” on Android or start the game through the HFH Client.');
     const btn = login ? `<button type="button" class="acc-ref" id="accRef"${busy ? ' disabled' : ''}>↻ ${tx('Neue Mitschnitte suchen', 'Check for new captures')}</button>` : '';
     return t || btn ? `<div class="acc-foot" data-noi18n>${t ? `<p>${esc(t)}</p>` : ''}${btn}</div>` : '';
   };
@@ -257,9 +309,9 @@
       try { await importCur(id || g.caps[0].id); } catch (e) { note = e.message; A.toast(tx('Mitschnitt nicht geladen', 'Could not load the capture'), e.message); }
       finally { busy = false; redraw(); }
     }); }
-    const rf = root.querySelector('#accRef'); if (rf) rf.addEventListener('click', e => { e.stopPropagation(); refresh(true); });
+    const rf = root.querySelector('#accRef'); if (rf) rf.addEventListener('click', e => { e.stopPropagation(); localImport = false; incoming = null; refresh(true); });
   };
-  HFH.kontenSwitched = () => { localImport = false; setTimeout(() => { if (caps) importCur().catch(e => { note = e.message; }); else refresh(true); }, 50); };
+  HFH.kontenSwitched = () => { if (switching) return; incoming = null; localImport = false; setTimeout(() => { if (caps) importCur().catch(e => { note = e.message; }); else refresh(true); }, 50); };
 
   const css = document.createElement('style'); css.id = 'konten-css';
   css.textContent = `.acc-game{margin:0 4px 6px 34px;font-size:11.5px;color:rgba(255,255,255,.62);display:flex;flex-direction:column;gap:5px}
@@ -273,6 +325,6 @@
 .tt .tt-g{font-style:normal;font-size:11px;margin-left:5px;opacity:.75}`;
   document.head.appendChild(css);
 
-  window.HFHKonten = {applyTeams, refresh, groups, resetTab};
+  window.HFHKonten = {beginAndroid, finishAndroid, applyTeams, refresh, groups, resetTab};
   let n = 0; const t = setInterval(() => { if (api() || ++n > 80) { clearInterval(t); if (api()) refresh(true); } }, 300);
 })();
