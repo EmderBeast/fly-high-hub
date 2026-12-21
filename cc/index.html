@@ -20101,8 +20101,8 @@ function bindBotBox(root) {
   }
 }
 function scanImport(o) {
-  try { scanMsg = accountImport(o); renderAll(); toast('Account importiert'); }
-  catch (e) { toast('Import fehlgeschlagen', e.message); }
+  try { scanMsg = accountImport(o); renderAll(); toast('Account importiert'); return true; }
+  catch (e) { toast('Import fehlgeschlagen', e.message); return false; }
 }
 // The scan file into the profile "Mein Account". Only the parts the file has are replaced: players (roster entries with level,
 // skills, memory and their pieces as their circle; every scanned player counts as owned), pots (the stored pieces nobody wears),
@@ -27325,5 +27325,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=3"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=4" defer></script><script src="../com/lib.js?v=1" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=7" defer></script><script src="sharetake.js?v=1" defer></script><script src="potplan.js?v=2" defer></script>
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=3"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=7" defer></script><script src="../com/lib.js?v=1" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=9" defer></script><script src="sharetake.js?v=1" defer></script><script src="potplan.js?v=2" defer></script>
 </body></html>

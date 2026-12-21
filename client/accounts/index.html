@@ -39,7 +39,7 @@
 <body>
 <main>
   <h1>My game <b>accounts</b></h1>
-  <p class="dim">The HFH Client uploads your account after every game login, separately for each LDPlayer instance and game ID. Pick one to load it into the CC Simulator or Peak (“My account”).</p>
+  <p class="dim">Your saved Android and Windows captures appear here. Android exports without a game ID are grouped by device. Pick one to load it into the CC Simulator or Peak (“My account”).</p>
   <p id="msg" class="dim">Loading…</p>
   <section id="bot" class="acc" hidden>
     <h2>🤖 Discord bot <span id="botTag" class="tag">off</span></h2>
@@ -52,7 +52,7 @@
   <div id="list"></div>
   <div id="empty" class="empty" hidden>
     <b>No captures yet.</b>
-    <p class="dim">In the HFH Client open <i>Profile → Connect Hub account</i>, keep <i>Upload account after each login</i> on and log in to the game once.</p>
+    <p class="dim">On Android, use <i>Read account</i>, sign in and choose <i>Save automatically</i>. On Windows, open <i>Profile → Connect Hub account</i>, keep <i>Upload account after each login</i> on and log in to the game once.</p>
   </div>
 </main>
 <script>
@@ -99,7 +99,7 @@
       box.innerHTML = `<h2>${esc(c.instance || 'Instance')}${c.name ? ' · ' + esc(c.name) : ''}
           <span class="tag ${c.region[0] === 'p' ? 'p' : ''}">${esc(REG[c.region] || c.region)}</span>
           ${isActive ? '<span class="tag">in CC / Peak now</span>' : ''}</h2>
-        <div class="dim">Game ID ${esc(c.game_uid)} · latest login ${esc(when(c.t))}</div>
+        <div class="dim">${c.game_uid.startsWith("android-") ? "Android · " + esc(c.game_uid.slice(-6)) : "Game ID " + esc(c.game_uid)} · latest login ${esc(when(c.t))}</div>
         <div class="row"><button class="btn go" data-to="cc">Load into CC Simulator</button><button class="btn sec" data-to="peak">Load into Peak</button></div>
         <details><summary>${g.length} capture${g.length > 1 ? 's' : ''}</summary><ul></ul></details>`;
       box.querySelectorAll('.row .btn').forEach(b => b.onclick = () => open(c.id, b.dataset.to, b));
