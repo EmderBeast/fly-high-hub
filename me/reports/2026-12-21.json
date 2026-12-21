@@ -1,0 +1,241 @@
+{
+ "date": "2026-12-21",
+ "since": "2026-12-14",
+ "base": "9af49f9",
+ "sim": [
+  "4.63.301",
+  "4.63.310"
+ ],
+ "tldr": {
+  "de": "Neu berechnet: Stand **18.12.2026** (Simulator 4.63.307), vorher 06.12.2026. Alle acht Bestteams unverändert. Läuft (Global): **Feurig heißer Sommerkampf** mit Shirabu BB – bis 2026-12-23.",
+  "en": "Recalculated: as of **18.12.2026** (simulator 4.63.307), before 06.12.2026. All eight best teams unchanged. Live (Global): **Blazing Hot Summer Battle** with Shirabu BB – until 2026-12-23."
+ },
+ "sections": [
+  {
+   "id": "cc-tier",
+   "ico": "🥇",
+   "title": {
+    "de": "CC-Tierliste",
+    "en": "CC tier list"
+   },
+   "items": [
+    {
+     "de": "Neu berechnet: Stand **18.12.2026** (Simulator 4.63.307), vorher 06.12.2026.",
+     "en": "Recalculated: as of **18.12.2026** (simulator 4.63.307), before 06.12.2026."
+    },
+    {
+     "de": "Global: **Oikawa ScF** ⬆ A → **S** (Beitrag 29 → 27,7 %).",
+     "en": "Global: **Oikawa ScF** ⬆ A → **S** (contribution 29 → 27.7%)."
+    },
+    {
+     "de": "Global: **Kenma TE** ⬆ A → **S** (Beitrag 29,6 → 24,9 %).",
+     "en": "Global: **Kenma TE** ⬆ A → **S** (contribution 29.6 → 24.9%)."
+    },
+    {
+     "de": "Global: **Aone AS** ⬆ A → **S** (Beitrag 20,1 → 15,1 %).",
+     "en": "Global: **Aone AS** ⬆ A → **S** (contribution 20.1 → 15.1%)."
+    },
+    {
+     "de": "Global: **Kunimi SpF** ⬆ A → **S** (Beitrag 20,6 → 8,7 %).",
+     "en": "Global: **Kunimi SpF** ⬆ A → **S** (contribution 20.6 → 8.7%)."
+    },
+    {
+     "de": "Global: **Sugawara AS** ⬆ B → **S** (Beitrag 11,6 → 0 %).",
+     "en": "Global: **Sugawara AS** ⬆ B → **S** (contribution 11.6 → 0%)."
+    },
+    {
+     "de": "Global: **Koganegawa SpF** ⬆ B → **S** (Beitrag 14,7 → 13,7 %).",
+     "en": "Global: **Koganegawa SpF** ⬆ B → **S** (contribution 14.7 → 13.7%)."
+    },
+    {
+     "de": "Global: **Futakuchi AS** ⬇ A → **B** (Beitrag 27,7 → 10,6 %).",
+     "en": "Global: **Futakuchi AS** ⬇ A → **B** (contribution 27.7 → 10.6%)."
+    },
+    {
+     "de": "Global: **Ginjima Cl** ⬇ A → **B** (Beitrag 24,2 → 6,4 %).",
+     "en": "Global: **Ginjima Cl** ⬇ A → **B** (contribution 24.2 → 6.4%)."
+    },
+    {
+     "de": "Global: **Ohira** ⬆ C → **B** (Beitrag 6,7 → 5,3 %).",
+     "en": "Global: **Ohira** ⬆ C → **B** (contribution 6.7 → 5.3%)."
+    },
+    {
+     "de": "Global: **Daichi** ⬆ E → **C** (Beitrag 1,4 → 0,4 %).",
+     "en": "Global: **Daichi** ⬆ E → **C** (contribution 1.4 → 0.4%)."
+    },
+    {
+     "de": "Global: **Kageyama Jazz** ⬆ D → **C** (Beitrag 4,2 → 1,5 %).",
+     "en": "Global: **Kageyama Jazz** ⬆ D → **C** (contribution 4.2 → 1.5%)."
+    },
+    {
+     "de": "Global: **Hinata Sakura** ⬇ B → **C** (Beitrag 11,5 → 5,4 %).",
+     "en": "Global: **Hinata Sakura** ⬇ B → **C** (contribution 11.5 → 5.4%)."
+    },
+    {
+     "de": "Global: **Tanaka Sakura** ⬇ B → **C** (Beitrag 16,8 → 5,3 %).",
+     "en": "Global: **Tanaka Sakura** ⬇ B → **C** (contribution 16.8 → 5.3%)."
+    },
+    {
+     "de": "… und 101 weitere.",
+     "en": "… and 101 more."
+    }
+   ]
+  },
+  {
+   "id": "cc-best",
+   "ico": "🏐",
+   "title": {
+    "de": "CC-Bestteams",
+    "en": "CC best teams"
+   },
+   "items": [
+    {
+     "de": "Alle acht Bestteams unverändert.",
+     "en": "All eight best teams unchanged."
+    }
+   ]
+  },
+  {
+   "id": "peak",
+   "ico": "⛰️",
+   "title": {
+    "de": "Peak",
+    "en": "Peak"
+   },
+   "items": [
+    {
+     "de": "Beste Abwehr Global: Hirugami WS, Korai WS, Kenma TE, Kuroo FF, Oikawa ScF, Hinata Sakura (hält 77,3 %).",
+     "en": "Best Global defense: Hirugami WS, Korai WS, Kenma TE, Kuroo FF, Oikawa ScF, Hinata Sakura (holds 77.3%)."
+    },
+    {
+     "de": "Beste Abwehr JP: Bokuto ScF, Tendo WB, Hirugami WS, Konoha ScF, Kenma TE, Kuroo Flag (hält 75,3 %).",
+     "en": "Best JP defense: Bokuto ScF, Tendo WB, Hirugami WS, Konoha ScF, Kenma TE, Kuroo Flag (holds 75.3%)."
+    }
+   ]
+  },
+  {
+   "id": "sim",
+   "ico": "🛠️",
+   "title": {
+    "de": "Simulator",
+    "en": "Simulator"
+   },
+   "items": [
+    {
+     "de": "**4.63.310**: Die Spieltabelle ist jetzt der Standard für alle Zahlen, und bei einem Widerspruch entscheidet der Mitschnitt. Acht Stellen sind umgestellt, jede ist eine eigene Regel und einzeln abschaltbar: Memory „Ausdauer“ (212704): Power …",
+     "en": "**4.63.310**: The game table is now the standard for all numbers, and where they differ a capture decides. Eight places are changed, each is a rule of its own that can be switched off: Memory 212704 (Power per 6 stamina): the Power bonus …"
+    },
+    {
+     "de": "**4.63.308**: Takanobu Aone (Blazing Beach), S3: Der Skill gibt allen Gegnern auf dem Feld zu Beginn jedes Ballwechsels 1 Stapel [Lock Down], nicht nur einmal beim Matchbeginn. So steht es in der Spieltabelle (52033211, Auslöser Rundenbeginn, …",
+     "en": "**4.63.308**: Takanobu Aone (Blazing Beach), S3: the skill gives all opponents on the court 1 stack of [Lock Down] at the start of every rally, not only once at the start of the match. That is what the game table says (52033211, trigger round …"
+    },
+    {
+     "de": "**4.63.307**: Motoya Komori (Winter Break), S2 ALL-AROUND DEFENSIVE GUARDIAN und S3 TEAM SUPPORT: Beide entfernen jetzt 1 Stapel von einem zufälligen Debuff des Spielers, nicht mehr 1 Stapel von jedem seiner Debuffs. So steht es im Skilltext …",
+     "en": "**4.63.307**: Motoya Komori (Winter Break), S2 ALL-AROUND DEFENSIVE GUARDIAN and S3 TEAM SUPPORT: both now remove 1 stack of one random debuff of the player, no longer 1 stack of each of his debuffs. That is what the skill text says (“1 Debuff …"
+    },
+    {
+     "de": "**4.63.306**: Punktmacher (Wechsel-Plan, Reiter Angriff, „Er macht unseren“): zwei neue Möglichkeiten neben dem 1., 2. oder 3. Punkt. „Punkt, sobald er auf dem Feld ist (einmal)“: Der Spieler macht seinen ersten Spike-Punkt, egal der wievielte …",
+     "en": "**4.63.306**: Point maker (sub plan, tab Attack, “He makes our”): two new choices next to the 1st, 2nd or 3rd point. “Point as soon as he is on the court (once)”: the player makes his first spike point, whichever of the team’s points that is; …"
+    },
+    {
+     "de": "**4.63.305**: Korai (Winter Sports) S3 ALL-ROUNDER, genauer nachgeprüft (303 echte Garena-CC-Matches mit Korai): Ob sein Strength/Spirit-Bonus jeden oder nur jeden zweiten Ballwechsel kommt, hängt nicht an R4, sondern an seinem Platz in der …",
+     "en": "**4.63.305**: Korai (Winter Sports) S3 ALL-ROUNDER, checked more closely (303 real Garena CC matches with Korai): whether his Strength/Spirit bonus comes every rally or every other rally depends not on R4 but on his place in the lineup. When he …"
+    },
+    {
+     "de": "**4.63.304**: Unter dem Ø Score steht jetzt „Schätzung (Schnitt vieler Matches)“ mit einem Link auf die neue Hub-Seite „Sim vs. echtes Spiel“: Dort steht Match für Match, wie nah der Simulator an echten Garena-CC-Matches liegt (7 Matches von 3 …",
+     "en": "**4.63.304**: Under the average score it now says “Estimate (average of many matches)” with a link to the new hub page “Sim vs. real game”: it shows match by match how close the simulator is to real Garena CC matches (7 matches of 3 teams: −2.1 …"
+    },
+    {
+     "de": "**4.63.303**: Gegner im Club Contest: Die Specialty des Gegners ist die, die die meisten seiner sechs Starter haben (im Spiel unter „Opponent Specialty“). Die Auswahl „Gegner“ nennt jetzt die Schulen dazu: Power = Aoba Johsai, Shiratorizawa, …",
+     "en": "**4.63.303**: Club Contest opponent: the opponent’s specialty is the one most of its six starters have (in the game under “Opponent Specialty”). The “Opponent” choice now names the schools: Power = Aoba Johsai, Shiratorizawa, Fukurodani, …"
+    },
+    {
+     "de": "**4.63.302**: Abgleich mit echten Garena-CC-Matches (Dezember, 12 Matches, drei Teams): Korai (Winter Sports) S3 ALL-ROUNDER rechnet seinen Strength/Spirit-Bonus jetzt wie im Spiel. Mit R4 kommt der Bonus in jedem Ballwechsel wieder, solange …",
+     "en": "**4.63.302**: Check against real Garena CC matches (December, 12 matches, three teams): Korai (Winter Sports) S3 ALL-ROUNDER now computes his Strength/Spirit bonus as the game does. With R4 the bonus comes back every rally while Awareness or …"
+    }
+   ]
+  },
+  {
+   "id": "banners",
+   "ico": "🎴",
+   "title": {
+    "de": "Banner",
+    "en": "Banners"
+   },
+   "items": [
+    {
+     "de": "Läuft (Global): **Feurig heißer Sommerkampf** mit Shirabu BB – bis 2026-12-23.",
+     "en": "Live (Global): **Blazing Hot Summer Battle** with Shirabu BB – until 2026-12-23."
+    },
+    {
+     "de": "Läuft (Global): **Hauptsache Spaß! Schulfest** mit Iwaizumi ScF – bis 2026-12-30.",
+     "en": "Live (Global): **Enjoy the Fun! School Festival** with Iwaizumi ScF – until 2026-12-30."
+    },
+    {
+     "de": "Kommt (Global) am 2026-12-23: **Feurig heißer Sommerkampf** mit Hanamaki BB.",
+     "en": "Coming (Global) on 2026-12-23: **Blazing Hot Summer Battle** with Hanamaki BB."
+    },
+    {
+     "de": "Kommt (Global) am 2026-12-23: **Feuerwerksnacht** mit Yaku FF.",
+     "en": "Coming (Global) on 2026-12-23: **Fireworks Night** with Yaku FF."
+    },
+    {
+     "de": "Kommt (Global) am 2026-12-23: **Überragende Auswahlrekrutierung** mit Hinata Sakura, Kenma Sakura, Tanaka Sakura, Yamamoto Sakura, Nishinoya AS, Sugawara AS, Bokuto BB, Akaashi BB, Aone BB, Tsukishima FF, Kuroo FF, Kunimi SpF, Koganegawa SpF, Oikawa ScF, Iwaizumi ScF, Ushijima ScF, Ginjima Cl, Tendo WB, Atsumu WB, Osamu WB, Korai WS, Hirugami WS, Kenma TE, Lev TE, Hinata Jazz, Kageyama Jazz, Nishinoya Jazz.",
+     "en": "Coming (Global) on 2026-12-23: **Supreme Select Recruit** with Hinata Sakura, Kenma Sakura, Tanaka Sakura, Yamamoto Sakura, Nishinoya AS, Sugawara AS, Bokuto BB, Akaashi BB, Aone BB, Tsukishima FF, Kuroo FF, Kunimi SpF, Koganegawa SpF, Oikawa ScF, Iwaizumi ScF, Ushijima ScF, Ginjima Cl, Tendo WB, Atsumu WB, Osamu WB, Korai WS, Hirugami WS, Kenma TE, Lev TE, Hinata Jazz, Kageyama Jazz, Nishinoya Jazz."
+    }
+   ]
+  },
+  {
+   "id": "videos",
+   "ico": "🎬",
+   "title": {
+    "de": "Neue Videos",
+    "en": "New videos"
+   },
+   "items": [
+    {
+     "de": "18 neue Erklärvideos, z. B. hub-tour, client-1.0, sp-cc-4.63.299-v2, cc-long-global-4.63.298-v2.",
+     "en": "18 new explainer videos, e.g. hub-tour, client-1.0, sp-cc-4.63.299-v2, cc-long-global-4.63.298-v2."
+    }
+   ]
+  },
+  {
+   "id": "hub",
+   "ico": "✨",
+   "title": {
+    "de": "Neu im Hub",
+    "en": "New in the Hub"
+   },
+   "items": [
+    {
+     "de": "„AI Coach“ heißt jetzt „Team Coach“, wie im HFH Client. Unter jedem Sim-Ergebnis steht der Knopf „Dieses Team verbessern“. Der Team Coach schont ab Werk den PC (Schalter „Volle Geschwindigkeit“), fasst fast gleiche Vorschläge zusammen und sagt, dass „Übernehmen“ nur den Simulator ändert. Der HFH Client steht im Menü Teams und in der Suche",
+     "en": "“AI Coach” is now called “Team Coach”, like in the HFH Client. Under every simulation result there is a button “Improve this team”. The Team Coach goes easy on your PC by default (switch “Full speed”), folds nearly equal suggestions into one and says that “Apply” only changes the simulator. The HFH Client is in the Teams menu and in the search"
+    },
+    {
+     "de": "Neu: Community – Teams teilen und Hilfe holen. Am Spielfeld von CC und Peak auf „🤝 Share & get help“ tippen: Andere sehen dein Team und auf Wunsch dein ganzes Inventar, bauen es im Simulator um (auch Wechsel und Libero) und schicken dir ihren Vorschlag. Oben erscheint dann 🤝 mit Zahl, ein Klick zeigt den Vorschlag. Dazu Kommentare unter jedem Video",
+     "en": "New: Community – share teams and get help. Tap “🤝 Share & get help” at the court in CC and Peak: others see your team and, if you like, your whole inventory, rework it in the simulator (subs and libero too) and send you their suggestion. A 🤝 with a number then appears at the top, one click shows the suggestion. Plus comments under every video"
+    },
+    {
+     "de": "Hub neu geordnet: Team Builder ganz oben, Simulator / Inventory / Videos / Team Coach / Tierlist je eine Seite mit Schalter CC | Peak, Banner und Release-Plan zusammen (Schalter „Predictions“), Startseite zeigt die aktuelle Club-Contest-Schule. CC-Simulator: dein Spielkonto aus dem HFH Client bringt die Aufstellungen aus dem Spiel als Team-Tabs mit (gleicher Name, gleicher Coach), ältere Mitschnitte wählbar, Warnung ohne Wechsel",
+     "en": "Hub reorganised: Team Builder at the top, Simulator / Inventory / Videos / Team Coach / Tierlist are one page each with a CC | Peak switch, Banners and Release plan merged (switch “Predictions”), the main page shows the current Club Contest school. CC simulator: your game account from the HFH Client brings the lineups from the game as team tabs (same name, same coach), older captures selectable, warning when no substitutions are set"
+    },
+    {
+     "de": "Pull-Planer im Diamanten-Rechner simuliert jetzt deine Züge: mehrere Kopien je Banner, Pity läuft über alle SP-Banner weiter, Banner-Belohnungen (Zug 10 und 50 = SP-Tickets, Zug 200 = Gratis-Kopie), Reserve und ein 🎲 Probelauf",
+     "en": "The pull planner in the diamond calculator now simulates your pulls: several copies per banner, pity carrying over between SP banners, banner rewards (pulls 10 and 50 = SP tickets, pull 200 = free copy), a reserve and a 🎲 test run"
+    },
+    {
+     "de": "Neu: Sachen mit 📌 anpinnen – Spieler, Memories, Videos, dein CC- und Peak-Team, Perfekte Potentials oder ganze Seiten. Angepinntes steht oben auf der Startseite, bei „Für dich“ und in der Leiste, Reihenfolge änderbar, läuft übers Hub-Konto mit",
+     "en": "New: pin anything with 📌 – players, memories, videos, your CC and Peak team, perfect potentials or whole pages. Pins show at the top of the main page, in “For you” and in the top bar, can be reordered and sync with your Hub account"
+    },
+    {
+     "de": "Neu: „Für dich“ – dein bestes CC- und Peak-Team aus deinen Karten und die eine Karte, die dir am meisten bringt. Dazu Banner-Wert (lohnt sich das Banner für dein Konto?), JP-Vorschau, wöchentlicher Meta-Bericht, Bestenlisten und Teams per Kurzlink mit Bild teilen",
+     "en": "New: “For you” – your best CC and Peak team from your cards and the one card that helps you most. Plus Banner worth (is the banner worth it for your account?), JP preview, a weekly meta report, leaderboards and sharing teams as a short link with an image"
+    },
+    {
+     "de": "… und 1 weitere.",
+     "en": "… and 1 more."
+    }
+   ]
+  }
+ ]
+}
