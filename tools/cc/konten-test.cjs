@@ -31,7 +31,7 @@ function capOf(cards, lineups, t) {
 (async () => {
   await new Promise(k => server.listen(0, '127.0.0.1', k)); const BASE = `http://127.0.0.1:${server.address().port}`;
   const capmap = JSON.parse(fs.readFileSync(path.join(ROOT, 'scan/data/capmap.json'), 'utf8'));
-  const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 1400, height: 900 }, locale: 'en-US' });
+  const b = await chromium.launch(process.env.HFH_CHROME ? {channel:"chrome"} : {}), c = await b.newContext({ viewport: { width: 1400, height: 900 }, locale: 'en-US' });
   const p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(String(e.message || e)));
   await p.addInitScript(() => { try { localStorage.setItem('hfh-cc-sim-v1:tutOff', 'true'); localStorage.setItem('hfh:lang', 'en'); } catch (e) {} });
 
@@ -52,6 +52,63 @@ function capOf(cards, lineups, t) {
   const cardsB = [...B1.court, B1.libero].map(id => [id, 60]);
   const NOW = Date.now();
   const CAPS = { 11: capOf(cards, [A1, A2, A3, A4], NOW - 86400e3), 12: capOf(cards, [A1, A2, A3b, A4], NOW - 3600e3), 21: capOf(cardsB, [B1], NOW - 7200e3) };
+  // Android WebView handoff with the real account parser, in an isolated browser.
+  const mobile = await b.newPage({ viewport: {width:390,height:844}, isMobile:true, serviceWorkers:'block' });
+  mobile.on('pageerror', e => errs.push(String(e.message || e)));
+  const uploads = [];
+  await mobile.route('**/*', route => {
+    const req = route.request(), url = new URL(req.url());
+    if (url.origin !== BASE) return route.abort();
+    if (url.pathname === '/api/client/konto/mobile') {
+      uploads.push(req.postDataJSON());
+      return route.fulfill({ json:{ok:true,id:uploads.length,t:NOW+uploads.length} });
+    }
+    if (url.pathname.startsWith('/api/')) {
+      const caps = uploads.map((x,i) => ({id:i+1,game_uid:x.game_uid,region:x.region,instance:'Android',t:NOW+i+1})).reverse();
+      return route.fulfill({json:{on:true,user:{id:'demo',name:'Demo'},items:[],backups:[],rev:0,caps}});
+    }
+    return route.continue();
+  });
+  await mobile.goto(BASE + '/#cc/inventory', {waitUntil:'domcontentloaded'});
+  await mobile.waitForFunction(() => window.HFHAccount?.user);
+  await mobile.waitForFunction(() => Array.from(window.frames).some(f => {
+    try { return !!f.HFHKontoTake; } catch { return false; }
+  }));
+  const frame = mobile.frame({url: /\/cc\//});
+  await frame.waitForFunction(() => window.HFHKontoTake && window.HFH?.ccApi?.().S);
+  await frame.evaluate(() => {
+    const A = HFH.ccApi();
+    A.accCur().game = {key:'gl:1001',instance:'Windows',capId:11,capV:2};
+    A.saveAccounts();
+  });
+  for (const [index, fixture] of [CAPS[11],CAPS[12]].entries()) {
+    await mobile.evaluate(cap => {
+      const data = JSON.stringify({...cap,src:'app',server:'omit'});
+      localStorage.setItem('hfh:konto:cap',data);
+      localStorage.setItem('hfh:konto:cap:peak',data);
+    }, fixture);
+    if (!index) {
+      const allow = mobile.locator('[data-a="android-on"]');
+      await allow.waitFor();
+      ok(!uploads.length, 'Android waits for consent');
+      await allow.click();
+    }
+    await frame.waitForFunction(id => HFH.ccApi().accCur().game?.capId === id, index+1);
+    const result = await frame.evaluate(() => {
+      const A = HFH.ccApi();
+      return {cards:A.S.profiles.mine.own.chars.length, teams:A.S.teams.filter(x=>x.game).length,
+        windows:A.S.accounts.list.find(x=>x.game?.key==='gl:1001')?.game.capId, count:A.S.accounts.list.length};
+    });
+    ok(result.cards===cards.length && result.teams===4, 'Android imports all players and four lineups');
+    ok(result.windows===11 && result.count===2, 'Android keeps Windows profile intact');
+    ok(uploads.length===index+1 && uploads[index].account==='demo' && !JSON.stringify(uploads[index]).includes('omit') &&
+      Object.entries(fixture.msgs).every(([k,v])=>uploads[index].cap.msgs[k]===v), 'Android archives only inventory data');
+  }
+  await mobile.close();
+  if (process.env.HFH_ANDROID_ONLY) {
+    ok(!errs.length, 'Android: no browser errors' + (errs.length ? ' '+errs.join(' | ') : ''));
+    await b.close(); server.close(); process.exit(fail ? 1 : 0);
+  }
   let LIST = [{ id: 11, region: 'gl', game_uid: '1001', instance: 'LD-Main', name: 'Emder', t: NOW - 86400e3, size: 1 }, { id: 21, region: 'gl', game_uid: '2002', instance: 'WCYgarch', name: 'WCYGREN', t: NOW - 7200e3, size: 1 }];
   let loggedIn = false;
   await p.route('**/api/client/konten', r => loggedIn ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ caps: LIST.slice().sort((x, y) => y.t - x.t) }) }) : r.fulfill({ status: 401, contentType: 'application/json', body: '{"error":"login"}' }));
