@@ -56,6 +56,26 @@ ok((await join(T.a,"3","91")).s===409,"Club: nur das eigene Profil");
 await join(T.a,"1","91"); await join(T.b,"3","91");
 const response=await viewClub(), club=await response.json();
 ok(response.headers.get("cache-control")==="no-store" && club.rows.length===2 && club.rows[0].name==="Ben" && club.rows[1].rank===2 && !("club" in club), "Club: eigene Rangfolge ohne fremde Clubs oder öffentliche Kennung");
+await join(T.a,"2","92");
+const choose = async id => read(await board({env,request:new Request("https://x/api/client/board"+clubPath,
+  {headers:{cookie:"hfh_s="+fixture,"X-HFH-Account":id}})}));
+const priorWeek = ccWeek(now - 7 * 864e5, "gl");
+raw.prepare("INSERT INTO client_club_week(region,week,game_uid,uid,club,updated) VALUES (?,?,?,?,?,?)")
+  .run("gl",priorWeek,"1","d"+A,"88",now - 7 * 864e5);
+const archive = async id => read(await board({env,request:new Request("https://x/api/client/board"+clubPath.replace("now",priorWeek),
+  {headers:{cookie:"hfh_s="+fixture,"X-HFH-Account":id}})}));
+const past = (await archive("1")).j, absent = (await archive("2")).j;
+ok(past.rows.length===1 && past.rows[0].mine && past.rows[0].value===300e6 && past.week===priorWeek,
+  "Archiv zeigt den damaligen Club und Bestwert");
+ok(!absent.joined && !absent.rows.length && absent.selected==="2" && absent.accounts.length===2,
+  "Ohne Teilnahme kein stiller Wechsel zum anderen Konto");
+const first = (await choose("1")).j, second = (await choose("2")).j;
+ok(first.accounts.length===2 && first.rows.find(r=>r.mine).name==="Anna" && second.rows.length===1 &&
+   second.rows[0].name==="Anna2" && second.rows[0].mine, "Club: getrennte Konten und eigene Markierung");
+ok(second.accounts.find(a=>a.id==="2").history[0].value===250e6 && !second.accounts.some(a=>a.id==="3"),
+   "Club: Wochenverlauf nur für eigene Konten");
+ok((await choose("3")).s===409, "Fremde Konten nicht wählbar");
+await put(T.a,{kind:"club",region:"gl",game_uid:"2",leave:true});
 await join(T.b,"3","92");
 ok((await (await viewClub()).json()).rows.length===1,"Clubwechsel aktualisiert nur die aktuelle Woche");
 await put(T.a,{kind:"club",region:"gl",game_uid:"1",leave:true});

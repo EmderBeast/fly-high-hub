@@ -469,12 +469,70 @@
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 5000);
   }
+  const clubChoice = {};
+  let boardDownload = null;
+  async function exportAll(button) {
+    const current = boardDownload;
+    if (!current || button.disabled) return;
+    const seq = lbRequest, rows = [...lbRows], label = button.textContent;
+    const ranks = new Set(rows.map(r => r.rank));
+    button.disabled = true;
+    try {
+      let more = current.more;
+      while (more) {
+        button.textContent = T('Lade Plätze … ', 'Loading ranks … ') + rows.length;
+        const params = new URLSearchParams(current.params);
+        params.set('offset',String(rows.length));
+        const response = await fetch('/api/client/board?' + params, current.options);
+        if (!response.ok) throw Error();
+        const page = await response.json();
+        if (seq !== lbRequest) return;
+        if (!page.rows?.length || (current.account && current.account !== page.selected)) throw Error();
+        for (const row of page.rows) {
+          if (!Number.isInteger(row.rank) || ranks.has(row.rank)) throw Error();
+          ranks.add(row.rank);
+          rows.push(row);
+        }
+        more = page.hasMore;
+      }
+      if (seq === lbRequest) downloadBoard(rows,current.filename);
+    } catch {
+      if (seq === lbRequest) toast(T('Export unterbrochen. Bitte die Liste neu laden.', 'Export interrupted. Please reload the list.'));
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  }
+  function clubHistory(data) {
+    const accounts = data.accounts || [];
+    const selected = accounts.find(a => a.id === data.selected);
+    if (!selected) return '';
+    const choices = accounts.map((a,i) => {
+      const suffix = accounts.filter(b => b.name === a.name).length > 1 ? ' · ' + a.id.slice(-4) : '';
+      return `<option value="${esc(a.id)}"${a === selected ? ' selected' : ''}>${esc(a.name + suffix)}</option>`;
+    }).join('');
+    const list = selected.history.slice(0,8).reverse();
+    const max = Math.max(1,...list.map(h => h.value || 0));
+    const label = new Intl.DateTimeFormat(de ? 'de-DE' : 'en-GB',{day:'2-digit',month:'short',timeZone:'UTC'});
+    const bars = list.map(h => {
+      const score = h.value == null ? '—' : h.value.toLocaleString(de ? 'de-DE' : 'en-US');
+      return `<button type="button" class="club-week" data-week="${h.week}" aria-pressed="${data.week===h.week}">
+        <span>${label.format(new Date(h.week+'T00:00:00Z'))}</span>
+        <i style="--pct:${100*(h.value || 0)/max}%" aria-hidden="true"></i><strong>${score}</strong></button>`;
+    }).join('');
+    return `<section class="club-history"><div class="lb-filters">
+      <label>${T('Spielkonto','Game account')}<select id="clubAccount">${choices}</select></label>
+      <b>${T('Deine letzten Clubwochen','Your recent club weeks')}</b></div>
+      <div class="club-weeks">${bars}</div></section>`;
+  }
   async function renderLb(append = false) {
     const club = cur === 'club';
     if (club) lbKind = 'cc';
     const el = $(club ? '#pg-club' : '#pg-leaderboard'), reg = P.reg === 'jp' ? 'jp' : 'gl';
     const seq = ++lbRequest, week = lbKind === 'cc' ? lbWeek || (club ? 'now' : '') : '';
-    const scope = [club ? 'club' : lbKind, reg, week || 'all', lbSort].join('-');
+    const chosen = club && clubChoice[reg];
+    const makeScope = account => [club ? 'club' : lbKind, reg, week || 'all', lbSort, account || ''].join('-');
+    const scope = makeScope(chosen);
     const previous = append === true && scope === lbScope ? lbRows : [];
     let h = `<header class="hero"><h1>${T('Bestenlisten', 'Leaderboards')}</h1><p>${T('Echte Werte direkt aus dem Spiel: Der <b>HFH Client</b> liest sie mit (nur lesend) und trägt sie hier ein, mit Rahmen, Titel und [HFH]-Abzeichen aus dem Client.', 'Real values straight from the game: the <b>HFH Client</b> reads them (read only) and puts them here, with frame, title and [HFH] badge from the client.')}</p></header>
       <div class="row"><span class="seg">${Object.keys(LB).map(k => `<button type="button" data-lb="${k}" class="${k === lbKind ? 'on' : ''}">${esc(LB[k][0])}</button>`).join('')}</span>${regSeg()}</div>`;
@@ -505,25 +563,35 @@
       more.disabled = true;
       more.textContent = T('Lädt …', 'Loading …');
     } else el.innerHTML = h + '<div class="empty" role="status">…</div>';
-    let d;
+    let d, params;
     try {
-      const params = new URLSearchParams({kind:lbKind,region:reg,offset:String(previous.length)});
+      params = new URLSearchParams({kind:lbKind,region:reg,offset:String(previous.length)});
       if (week) params.set('week',week);
       if (club) params.set('scope','club');
       if (lbSort !== 'rank') params.set('sort', lbSort);
-      const response = await fetch('/api/client/board?' + params);
+      const response = await fetch('/api/client/board?' + params, chosen ? {headers:{'X-HFH-Account':chosen}} : {});
+      if (seq !== lbRequest) return;
+      if (club && response.status === 409 && chosen) {
+        delete clubChoice[reg];
+        return renderLb();
+      }
       if (club && response.status === 401) {
         if (seq === lbRequest) el.innerHTML = h + `<div class="box"><p>${T('Melde dich mit dem gleichen Hub-Konto wie im Client an.', 'Sign in with the same Hub account you use in the client.')}</p><button class="btn pri" data-go="#account">${T('Anmelden','Sign in')}</button></div>`;
         return;
       }
       if (!response.ok) throw Error();
       d = await response.json();
+      if (seq !== lbRequest) return;
+      if (club) {
+        if (d.selected) clubChoice[reg] = d.selected;
+        h += clubHistory(d);
+      }
       if (club && d.joined === false) {
         if (seq === lbRequest) el.innerHTML = h + `<div class="box"><h2>${T('Keine Teilnahme in dieser Woche','No entry for this week')}</h2><p>${T('Öffne im Spiel deinen Club. Aktiviere im HFH Client unter Profil die Bestenlisten und wähle „Diese Woche teilnehmen“.', 'Open your club in the game. In the HFH Client, open Profile, enable leaderboards and select “Join this week”.')}</p></div>`;
         return;
       }
       if (club && d.joined !== true) throw Error();
-      if (club) h += `<p class="small muted">${T('Spielkonto','Game account')} · <b>${esc(d.account)}</b></p>`;
+
       if (!Array.isArray(d.rows)) throw Error();
       d.rows = previous.concat(d.rows.map((r,i) => ({...r, rank: r.rank ?? previous.length + i + 1})));
     } catch { d = {off:true}; }
@@ -533,11 +601,12 @@
       more.textContent = T('Laden fehlgeschlagen · Erneut versuchen', 'Load failed · Retry');
       return;
     }
-    lbRows = d.rows || []; lbScope = scope;
+    lbRows = d.rows || []; lbScope = makeScope(club && clubChoice[reg]);
     if (d.off) h += '<button type="button" data-lb-retry>' + T('Neu laden', 'Retry') + '</button>';
     if (d.off) h += `<div class="empty">${T('Die Bestenlisten sind hier gerade nicht erreichbar (nur auf fly-high-hub.pages.dev).', 'Leaderboards aren’t reachable here right now (only on fly-high-hub.pages.dev).')}</div>`;
     else if (!d.rows || !d.rows.length) h += `<div class="empty">${T('Für diesen Zeitraum sind keine Ergebnisse verfügbar.', 'No results available for this period.')}</div>`;
     else {
+      if (d.hasMore) h += '<button type="button" class="btn sm" data-lb-all>' + T('Gesamte Liste als CSV', 'Export all rows as CSV') + '</button>';
       const fmt = v => lbKind === 'mg' ? pc(v) : Math.round(v).toLocaleString(de ? 'de-DE' : 'en-US');
       if (week) h += `<p class="small muted">${T('Änderung zum Bestwert der Vorwoche. Ein Strich bedeutet, dass kein Vergleichswert vorliegt.', 'Change from the previous week’s best. A dash means no previous score is available.')}</p>`;
       h += `<table class="lb"><thead><tr><th>#</th><th>${T('Spieler', 'Player')}</th><th class="hide-s">${T('Info', 'Info')}</th><th style="text-align:right">${esc(LB[lbKind][1])}</th></tr></thead><tbody>${d.rows.map(r => {
@@ -546,10 +615,17 @@
         const change = !week ? '' : delta == null ? '<small class="delta">—</small>' :
           `<small class="delta ${delta > 0 ? 'up' : delta < 0 ? 'down' : ''}" title="${T('Vorwoche', 'Previous week')}: ${fmt(r.previous)}">${delta > 0 ? '+' : ''}${fmt(delta)}</small>`;
         const av = r.cos && D.cards[r.cos.avatar] ? `<img src="${head(r.cos.avatar)}" alt="" style="width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:6px">` : '';
-        return `<tr${ribbon}><td class="rk"><span>${r.rank}</span></td><td class="lb-player">${av}${r.cos && r.cos.badge !== false ? '<span class="hfhb">HFH</span>' : ''}<b>${esc(r.name || '?')}</b>${r.cos && r.cos.title_text ? ` <small class="muted">${esc(r.cos.title_text)}</small>` : ''}</td><td class="hide-s small muted">${esc(r.extra || '')}</td><td class="n">${fmt(r.value)}${change}</td></tr>`;
+        return `<tr${ribbon}><td class="rk"><span>${r.rank}</span></td><td class="lb-player">${av}${r.cos && r.cos.badge !== false ? '<span class="hfhb">HFH</span>' : ''}<b>${esc(r.name || '?')}</b>${club && r.mine ? ` <span class="club-self">${T('Du','You')}</span>` : ''}${r.cos && r.cos.title_text ? ` <small class="muted">${esc(r.cos.title_text)}</small>` : ''}</td><td class="hide-s small muted">${esc(r.extra || '')}</td><td class="n">${fmt(r.value)}${change}</td></tr>`;
       }).join('')}</tbody></table><p class="small muted">${T('Stand', 'Updated')}: ${new Date(d.at || Date.now()).toLocaleString(de ? 'de-DE' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</p>`;
     }
     if (lbRows.length) {
+      if (week && d.week) params.set('week',d.week);
+      const account = club && d.selected;
+      boardDownload = {
+        params, account, more:d.hasMore,
+        options:account ? {headers:{'X-HFH-Account':account}} : {},
+        filename:[club ? 'club' : lbKind,reg,d.week || week || 'all',lbSort].join('-')
+      };
       h += '<div class="row">';
       if (d.hasMore) h += '<button type="button" data-lb-more>' + T('Weitere Plätze', 'Load more') + '</button>';
       h += '<button type="button" data-lb-csv>CSV · ' + lbRows.length + ' ' + T('Einträge', 'rows') + '</button></div>';
@@ -566,6 +642,7 @@
       ++lbRequest;
       $('#pg-' + cur).replaceChildren();
       lbRows = [];
+      boardDownload = null;
     }
     cur = p;
     document.querySelectorAll('.page').forEach(s => { s.hidden = s.id !== 'pg-' + p; });
@@ -587,13 +664,21 @@
     const cc = e.target.closest('[data-cc]'); if (cc) { const pl = $('#pg-for-you')._plan; if (!pl) return; const k = cc.dataset.cc;
       const r = k === 'best' ? pl.best : /^alt/.test(k) ? pl.alt[+k.slice(3)] : pl.close[+k.slice(5)]; if (r) toCC(r, T('Für dich', 'For you') + ' · ' + name(r.id)); return; }
     const js = e.target.closest('[data-jps]'); if (js) { jpSort = js.dataset.jps; renderJp(); return; }
-    if (e.target.closest('[data-lb-csv]')) return downloadBoard(lbRows, lbScope);
+    const weekButton = e.target.closest('.club-week[data-week]');
+    if (weekButton) { lbWeek = weekButton.dataset.week; return renderLb(); }
+    const exportButton = e.target.closest('[data-lb-all]');
+    if (exportButton) return exportAll(exportButton);
+    if (e.target.closest('[data-lb-csv]') && boardDownload) return downloadBoard(lbRows,boardDownload.filename);
     if (e.target.closest('[data-lb-more]')) return renderLb(true);
     if (e.target.closest('[data-lb-retry]')) return renderLb();
     const lb = e.target.closest('[data-lb]'); if (lb) { lbKind = lb.dataset.lb; renderLb(); return; }
     if (e.target.closest('#kontoTake')) takeKonto(e.target.closest('#kontoTake'));
   });
   document.addEventListener('change', e => {
+    if (e.target.id === 'clubAccount') {
+      clubChoice[P.reg === 'jp' ? 'jp' : 'gl'] = e.target.value;
+      return renderLb();
+    }
     if (e.target.id === 'lbSort') { lbSort = e.target.value; renderLb(); return; }
     if (e.target.id === 'lbWeek') { lbWeek = e.target.value; renderLb(); return; }
     if (e.target.id === 'nrChk') { P.nr = e.target.checked; saveP(); renderMe(); return; }

@@ -87,18 +87,30 @@ async function get(env, url, req) {
     if (monday.getUTCDay() !== 1 || monday.toISOString().slice(0, 10) !== week) return err("bad_week");
   }
   const clubOnly = url.searchParams.get("scope") === "club";
-  let club = null, account = null;
+  let club = null, selected = null, accounts = [];
   if (clubOnly) {
     if (!week || kind !== "cc") return err("bad_week");
     const uid = await sessionUid(req, env.ACCOUNTS_DB);
     if (!uid) return err("login",401);
-    const mine = await env.ACCOUNTS_DB.prepare(`SELECT c.club,p.name FROM client_club_week c
+    const requested = req.headers.get("X-HFH-Account");
+    const { results: mine } = await env.ACCOUNTS_DB.prepare(`SELECT c.game_uid, c.week, c.club, p.name, b.value
+      FROM client_club_week c
       JOIN client_profiles p ON p.region=c.region AND p.game_uid=c.game_uid AND p.uid=c.uid
-      WHERE c.uid=? AND c.region=? AND c.week=? ORDER BY c.updated DESC,c.game_uid LIMIT 1`)
-      .bind(uid,region,week).first();
-    if (!mine) return json({kind,region,week,joined:false,rows:[],hasMore:false});
-    club = mine.club;
-    account = mine.name;
+      LEFT JOIN client_board_week b ON b.region=c.region AND b.game_uid=c.game_uid AND b.uid=c.uid AND b.week=c.week AND b.kind='cc'
+      WHERE c.uid=? AND c.region=? AND c.week BETWEEN date(?, '-364 days') AND ?
+      ORDER BY c.week DESC,c.updated DESC,c.game_uid`)
+      .bind(uid,region,ccWeek(Date.now(),region),ccWeek(Date.now(),region)).all();
+    const own = new Map();
+    for (const row of mine) {
+      if (!own.has(row.game_uid)) own.set(row.game_uid, {id:row.game_uid,name:row.name,history:[]});
+      own.get(row.game_uid).history.push({week:row.week,value:row.value});
+    }
+    accounts = [...own.values()];
+    if (requested && !own.has(requested)) return err("account_unavailable",409);
+    selected = requested || mine.find(r => r.week === week)?.game_uid || accounts[0]?.id;
+    const membership = mine.find(r => r.game_uid === selected && r.week === week);
+    if (!membership) return json({kind,region,week,accounts,selected,joined:false,rows:[],hasMore:false});
+    club = membership.club;
   }
   const sort = url.searchParams.get("sort") || "rank";
   const orders = new Map([["rank", "position"], ["low", "value ASC, position"], ["name", "name COLLATE NOCASE, position"]]);
@@ -123,7 +135,11 @@ async function get(env, url, req) {
     rank: r.position, name: r.name, cos: JSON.parse(r.cos || "{}"), value: r.value,
     extra: r.extra || "", at: r.at, ...(week ? { previous: r.previous } : {})
   }));
-  if (clubOnly) return json({kind,region,week,joined:true,account,at:Date.now(),hasMore:results.length>100,rows});
+  if (clubOnly) {
+    rows.forEach((row,i) => { row.mine = results[i].game_uid === selected; });
+    return json({kind,region,week,joined:true,account:accounts.find(a => a.id === selected).name,
+      accounts,selected,at:Date.now(),hasMore:results.length>100,rows});
+  }
   return json({ kind, region, ...(week ? { week } : {}), at: Date.now(), hasMore: results.length > 100, rows },
     200, { "cache-control": "public, max-age=60" });
 }
