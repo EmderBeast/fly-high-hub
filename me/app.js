@@ -452,14 +452,16 @@
 
   // ---------------------------------------------------------------- Bestenlisten
   const LB = { cc: [T('Club Contest', 'Club Contest'), T('bester Score', 'best score')], peak: ['Peak', T('Punkte', 'points')], mg: ['Match Guess', T('Trefferquote', 'hit rate')] };
-  let lbKind = 'cc', lbWeek = '', lbRequest = 0, lbRows = [], lbScope = '';
+  let lbSort = 'rank', lbKind = 'cc', lbWeek = '', lbRequest = 0, lbRows = [], lbScope = '';
   function downloadBoard(rows, scope) {
     const cell = v => {
       let s = String(v ?? '');
-      if (/^[\s]*[=+@-]/.test(s)) s = "'" + s;
+      if (typeof v === 'string' && /^[\s]*[=+@-]/.test(s)) s = "'" + s;
       return '"' + s.replace(/"/g, '""') + '"';
     };
-    const lines = [['Rank', 'Player', 'Score'], ...rows.map((r, i) => [i+1, r.name, r.value])];
+    const weekly = rows.some(r => 'previous' in r);
+    const lines = [['Rank', 'Player', 'Score', ...(weekly ? ['Previous week', 'Change'] : [])],
+      ...rows.map(r => [r.rank, r.name, r.value, ...(weekly ? [r.previous, r.previous == null ? '' : r.value - r.previous] : [])])];
     const csv = lines.map(row => row.map(cell).join(';')).join('\r\n');
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob(['\ufeff', csv], {type:'text/csv;charset=utf-8'}));
@@ -470,10 +472,11 @@
   async function renderLb(append = false) {
     const el = $('#pg-leaderboard'), reg = P.reg === 'jp' ? 'jp' : 'gl';
     const seq = ++lbRequest, week = lbKind === 'cc' ? lbWeek : '';
-    const scope = [lbKind, reg, week || 'all'].join('-');
+    const scope = [lbKind, reg, week || 'all', lbSort].join('-');
     const previous = append === true && scope === lbScope ? lbRows : [];
     let h = `<header class="hero"><h1>${T('Bestenlisten', 'Leaderboards')}</h1><p>${T('Echte Werte direkt aus dem Spiel: Der <b>HFH Client</b> liest sie mit (nur lesend) und trägt sie hier ein, mit Rahmen, Titel und [HFH]-Abzeichen aus dem Client.', 'Real values straight from the game: the <b>HFH Client</b> reads them (read only) and puts them here, with frame, title and [HFH] badge from the client.')}</p></header>
       <div class="row"><span class="seg">${Object.keys(LB).map(k => `<button type="button" data-lb="${k}" class="${k === lbKind ? 'on' : ''}">${esc(LB[k][0])}</button>`).join('')}</span>${regSeg()}</div>`;
+    h += '<div class="lb-filters">';
     if (lbKind === 'cc') {
       const dt = new Date(Date.now() + (reg === 'jp' ? 4 : -6) * 3600000);
       dt.setUTCDate(dt.getUTCDate() - (dt.getUTCDay()+6)%7);
@@ -487,27 +490,44 @@
       }
       h += '</select></label></div>';
     }
-    el.innerHTML = h + '<div class="empty" role="status">…</div>';
+    const sorts = [['rank', T('Höchster Wert', 'Highest score')], ['low', T('Niedrigster Wert', 'Lowest score')], ['name', T('Name A–Z', 'Name A–Z')]];
+    h += `<div class="row"><label>${T('Sortierung', 'Sort by')} <select id="lbSort">${sorts.map(([k,label]) => `<option value="${k}"${lbSort === k ? ' selected' : ''}>${label}</option>`).join('')}</select></label></div></div>`;
+    const more = previous.length && el.querySelector('[data-lb-more]');
+    if (more) {
+      more.disabled = true;
+      more.textContent = T('Lädt …', 'Loading …');
+    } else el.innerHTML = h + '<div class="empty" role="status">…</div>';
     let d;
     try {
       const params = new URLSearchParams({kind:lbKind,region:reg,offset:String(previous.length)});
       if (week) params.set('week',week);
+      if (lbSort !== 'rank') params.set('sort', lbSort);
       const response = await fetch('/api/client/board?' + params);
       if (!response.ok) throw Error();
       d = await response.json();
       if (!Array.isArray(d.rows)) throw Error();
-      d.rows = previous.concat(d.rows);
+      d.rows = previous.concat(d.rows.map((r,i) => ({...r, rank: r.rank ?? previous.length + i + 1})));
     } catch { d = {off:true}; }
     if (seq !== lbRequest) return;
+    if (d.off && more) {
+      more.disabled = false;
+      more.textContent = T('Laden fehlgeschlagen · Erneut versuchen', 'Load failed · Retry');
+      return;
+    }
     lbRows = d.rows || []; lbScope = scope;
     if (d.off) h += '<button type="button" data-lb-retry>' + T('Neu laden', 'Retry') + '</button>';
     if (d.off) h += `<div class="empty">${T('Die Bestenlisten sind hier gerade nicht erreichbar (nur auf fly-high-hub.pages.dev).', 'Leaderboards aren’t reachable here right now (only on fly-high-hub.pages.dev).')}</div>`;
     else if (!d.rows || !d.rows.length) h += `<div class="empty">${T('Für diesen Zeitraum sind keine Ergebnisse verfügbar.', 'No results available for this period.')}</div>`;
     else {
       const fmt = v => lbKind === 'mg' ? pc(v) : Math.round(v).toLocaleString(de ? 'de-DE' : 'en-US');
-      h += `<table class="lb"><thead><tr><th>#</th><th>${T('Spieler', 'Player')}</th><th class="hide-s">${T('Info', 'Info')}</th><th style="text-align:right">${esc(LB[lbKind][1])}</th></tr></thead><tbody>${d.rows.map((r, i) => {
+      if (week) h += `<p class="small muted">${T('Änderung zum Bestwert der Vorwoche. Ein Strich bedeutet, dass kein Vergleichswert vorliegt.', 'Change from the previous week’s best. A dash means no previous score is available.')}</p>`;
+      h += `<table class="lb"><thead><tr><th>#</th><th>${T('Spieler', 'Player')}</th><th class="hide-s">${T('Info', 'Info')}</th><th style="text-align:right">${esc(LB[lbKind][1])}</th></tr></thead><tbody>${d.rows.map(r => {
+        const ribbon = lbKind === 'cc' && r.rank <= 3 ? ' class="award ' + (r.rank === 1 ? 'gold' : 'silver') + '"' : '';
+        const delta = r.previous == null ? null : r.value - r.previous;
+        const change = !week ? '' : delta == null ? '<small class="delta">—</small>' :
+          `<small class="delta ${delta > 0 ? 'up' : delta < 0 ? 'down' : ''}" title="${T('Vorwoche', 'Previous week')}: ${fmt(r.previous)}">${delta > 0 ? '+' : ''}${fmt(delta)}</small>`;
         const av = r.cos && D.cards[r.cos.avatar] ? `<img src="${head(r.cos.avatar)}" alt="" style="width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:6px">` : '';
-        return `<tr><td class="rk">${i + 1}</td><td>${av}${r.cos && r.cos.badge !== false ? '<span class="hfhb">HFH</span>' : ''}<b>${esc(r.name || '?')}</b>${r.cos && r.cos.title_text ? ` <small class="muted">${esc(r.cos.title_text)}</small>` : ''}</td><td class="hide-s small muted">${esc(r.extra || '')}</td><td class="n">${fmt(r.value)}</td></tr>`;
+        return `<tr${ribbon}><td class="rk"><span>${r.rank}</span></td><td class="lb-player">${av}${r.cos && r.cos.badge !== false ? '<span class="hfhb">HFH</span>' : ''}<b>${esc(r.name || '?')}</b>${r.cos && r.cos.title_text ? ` <small class="muted">${esc(r.cos.title_text)}</small>` : ''}</td><td class="hide-s small muted">${esc(r.extra || '')}</td><td class="n">${fmt(r.value)}${change}</td></tr>`;
       }).join('')}</tbody></table><p class="small muted">${T('Stand', 'Updated')}: ${new Date(d.at || Date.now()).toLocaleString(de ? 'de-DE' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</p>`;
     }
     if (lbRows.length) {
@@ -550,6 +570,7 @@
     if (e.target.closest('#kontoTake')) takeKonto(e.target.closest('#kontoTake'));
   });
   document.addEventListener('change', e => {
+    if (e.target.id === 'lbSort') { lbSort = e.target.value; renderLb(); return; }
     if (e.target.id === 'lbWeek') { lbWeek = e.target.value; renderLb(); return; }
     if (e.target.id === 'nrChk') { P.nr = e.target.checked; saveP(); renderMe(); return; }
     const sv = e.target.closest('[data-sv]'); if (sv) { P[sv.dataset.sv] = sv.value; saveP(); renderSave(); }

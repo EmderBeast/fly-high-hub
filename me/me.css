@@ -66,6 +66,22 @@ details.more { margin-top: 6px; } details.more summary { cursor: pointer; color:
 .pill.now { background: var(--good); color: #001a08; } .pill.soon { background: var(--accent); color: #062026; } .pill.est { background: #3a2f12; color: var(--warn); }
 .rep h2 { border-bottom: 1px solid var(--line); padding-bottom: 4px; }
 .rep ul { margin: 6px 0; padding-left: 20px; } .rep li { margin: 4px 0; color: var(--ink-2); } .rep li b { color: var(--ink); }
+.lb-filters { display:flex; flex-wrap:wrap; gap:10px 16px; margin:16px 0; }
+.lb-filters label { display:grid; gap:4px; color:var(--ink-2); font-weight:600; font-size:13px; }
+.lb-filters select, #pg-leaderboard button[data-lb-more], #pg-leaderboard button[data-lb-csv] {
+  border:1px solid var(--line); background:var(--surface-2); color:var(--ink); padding:9px 12px; border-radius:9px; font-size:14px; cursor:pointer;
+}
+.lb-filters select:focus-visible { outline:2px solid var(--accent); }
+.lb .lb-player { overflow-wrap:anywhere; }
+.lb .award.gold { --medal:#ffce55; }
+.lb .award.silver { --medal:#c5d3e2; }
+.lb .award { background:linear-gradient(95deg,color-mix(in srgb,var(--medal) 18%,transparent),transparent 82%); }
+.lb .award .rk span { display:grid; place-items:center; background:var(--medal); color:#172232; width:30px; height:36px; padding-bottom:5px; clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%); }
+.lb .award td.n { color:var(--medal); }
+.lb .delta { display:block; font-size:12px; color:var(--ink-3); font-weight:600; }
+.lb .delta.up { color:var(--good); }
+.lb .delta.down { color:var(--bad); }
+.lb td.n { font-variant-numeric:tabular-nums; }
 .lb { width: 100%; border-collapse: collapse; } .lb th, .lb td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; } .lb th { font-size: 12px; color: var(--ink-3); text-transform: uppercase; }
 .lb td.n { text-align: right; font-weight: 800; color: var(--gold); white-space: nowrap; } .lb .rk { width: 34px; font-weight: 800; color: var(--ink-3); }
 .hfhb { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 5px; background: var(--accent); color: #062026; margin-right: 6px; vertical-align: 2px; }

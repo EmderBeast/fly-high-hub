@@ -65,14 +65,32 @@ async function get(env, url) {
   if (week) {
     if (week === "now") week = ccWeek(Date.now(), region);
     if (kind !== "cc" || !/^\d{4}-\d\d-\d\d$/.test(week)) return err("bad_week");
-    const ws = await env.ACCOUNTS_DB.prepare(`SELECT b.value, b.at, p.name, p.cos FROM client_board_week b JOIN client_profiles p ON p.region = b.region AND p.game_uid = b.game_uid
-      WHERE b.kind = ? AND b.region = ? AND b.week = ? ORDER BY b.value DESC, b.at ASC, b.game_uid ASC LIMIT 101 OFFSET ?`).bind(kind, region, week, offset).all();
-    return json({ kind, region, week, at: Date.now(), hasMore: ws.results.length > 100, rows: ws.results.slice(0, 100).map(r => ({ name: r.name, cos: JSON.parse(r.cos || "{}"), value: r.value, extra: "", at: r.at })) }, 200, { "cache-control": "public, max-age=60" });
+    const monday = new Date(week + 'T00:00:00Z');
+    if (monday.getUTCDay() !== 1 || monday.toISOString().slice(0, 10) !== week) return err("bad_week");
   }
-  const rs = await env.ACCOUNTS_DB.prepare(`SELECT b.value, b.extra, b.at, p.name, p.cos FROM client_board b JOIN client_profiles p ON p.region = b.region AND p.game_uid = b.game_uid
-    WHERE b.kind = ? AND b.region = ? ORDER BY b.value DESC, b.at ASC, b.game_uid ASC LIMIT 101 OFFSET ?`).bind(kind, region, offset).all();
-  const rows = rs.results.slice(0, 100).map(r => ({ name: r.name, cos: JSON.parse(r.cos || "{}"), value: r.value, extra: r.extra || "", at: r.at }));
-  return json({ kind, region, at: Date.now(), hasMore: rs.results.length > 100, rows }, 200, { "cache-control": "public, max-age=60" });
+  const sort = url.searchParams.get("sort") || "rank";
+  const orders = new Map([["rank", "position"], ["low", "value ASC, position"], ["name", "name COLLATE NOCASE, position"]]);
+  if (!orders.has(sort)) return err("bad_sort");
+  const source = week ? "client_board_week" : "client_board";
+  const query = `WITH ranked AS (
+    SELECT b.kind, b.region, b.game_uid, b.value, b.at, p.name, p.cos,
+      ${week ? "b.week, '' AS extra" : "b.extra"},
+      ROW_NUMBER() OVER (ORDER BY b.value DESC, b.at ASC, b.game_uid ASC) AS position
+    FROM ${source} b JOIN client_profiles p ON p.region = b.region AND p.game_uid = b.game_uid
+    WHERE b.kind = ? AND b.region = ? ${week ? "AND b.week = ?" : ""}
+  ), page AS (SELECT * FROM ranked ORDER BY ${orders.get(sort)} LIMIT 101 OFFSET ?)
+  SELECT page.*, ${week ? "prev.value" : "NULL"} AS previous FROM page
+  ${week ? `LEFT JOIN client_board_week prev ON prev.kind = page.kind AND prev.region = page.region
+    AND prev.game_uid = page.game_uid AND prev.week = date(page.week, '-7 days')` : ""}
+  ORDER BY ${orders.get(sort).replace("value ASC", "page.value ASC")}`;
+  const args = week ? [kind, region, week, offset] : [kind, region, offset];
+  const { results } = await env.ACCOUNTS_DB.prepare(query).bind(...args).all();
+  const rows = results.slice(0, 100).map(r => ({
+    rank: r.position, name: r.name, cos: JSON.parse(r.cos || "{}"), value: r.value,
+    extra: r.extra || "", at: r.at, ...(week ? { previous: r.previous } : {})
+  }));
+  return json({ kind, region, ...(week ? { week } : {}), at: Date.now(), hasMore: results.length > 100, rows },
+    200, { "cache-control": "public, max-age=60" });
 }
 export async function onRequest(ctx) {
   const { request: req, env } = ctx, url = new URL(req.url);
