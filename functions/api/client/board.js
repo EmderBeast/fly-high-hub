@@ -8,10 +8,13 @@
 // cc zusätzlich je Club-Contest-Woche (Tabelle client_board_week, Grundlage der Wochen-Bestenliste im Discord): PUT darf t = Zeitpunkt des
 // Matches in ms mitschicken (höchstens 8 Tage alt). allTimeOnly: true setzt nur den Gesamtwert. GET ?kind=cc&week=YYYY-MM-DD (Montag) oder week=now liefert die Woche.
 // Nur für Spieler-IDs, die das Hub-Konto über PUT /api/client/profile eingetragen hat.
+import { sessionUid } from "./tests.js";
 const REGIONS = new Set(["gl", "jp", "pgl", "pjp"]);
 const BOARD = { cc: { max: 1e11, keep: "max" }, peak: { max: 1e7, keep: "last" }, mg: { max: 100, keep: "last" }, peakdef: { max: 100, keep: "last" } };
 const PEAKDEF_MIN = 10;
 const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS client_club_week (region TEXT NOT NULL, week TEXT NOT NULL, game_uid TEXT NOT NULL, uid TEXT NOT NULL, club TEXT NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY(region,week,game_uid))`,
+  `CREATE INDEX IF NOT EXISTS client_club_owner ON client_club_week(uid,region,week)`,
   `CREATE TABLE IF NOT EXISTS client_board (kind TEXT NOT NULL, region TEXT NOT NULL, game_uid TEXT NOT NULL, uid TEXT NOT NULL, value REAL, extra TEXT, at INTEGER, PRIMARY KEY (kind, region, game_uid))`,
   `CREATE INDEX IF NOT EXISTS client_board_rank ON client_board(kind, region, value DESC)`,
   `CREATE TABLE IF NOT EXISTS client_board_week (kind TEXT NOT NULL, region TEXT NOT NULL, week TEXT NOT NULL, game_uid TEXT NOT NULL, uid TEXT NOT NULL, value REAL, at INTEGER, PRIMARY KEY (kind, region, week, game_uid))`,
@@ -36,9 +39,24 @@ async function put(req, env) {
   const user = await tokenUser(req, env); if (!user) return err("token", 401);
   let body; try { const t = await req.text(); if (t.length > 2000) return err("too_big", 413); body = JSON.parse(t); } catch (e) { return err("bad_json"); }
   const kind = String(body.kind || ""), region = String(body.region || ""), game_uid = String(body.game_uid ?? ""), value = +body.value, B = BOARD[kind];
-  if (!B) return err("bad_kind");
+  if (!B && kind !== "club") return err("bad_kind");
   if (!REGIONS.has(region)) return err("bad_region");
   if (!/^\d{1,20}$/.test(game_uid)) return err("bad_game_uid");
+  if (kind === "club") {
+    const db = env.ACCOUNTS_DB, week = ccWeek(Date.now(), region);
+    if (body.leave === true) {
+      await db.prepare("DELETE FROM client_club_week WHERE region=? AND game_uid=? AND uid=? AND week=?")
+        .bind(region,game_uid,user.id,week).run();
+      return json({ok:true,week});
+    }
+    const club = String(body.club || "");
+    if (body.join !== true || !/^[1-9]\d{0,19}$/.test(club) || !["gl","jp"].includes(region)) return err("bad_club");
+    const result = await db.prepare(`INSERT INTO client_club_week(region,week,game_uid,uid,club,updated)
+      SELECT region,?,game_uid,uid,?,? FROM client_profiles WHERE region=? AND game_uid=? AND uid=?
+      ON CONFLICT(region,week,game_uid) DO UPDATE SET club=excluded.club,uid=excluded.uid,updated=excluded.updated`)
+      .bind(week,club,Date.now(),region,game_uid,user.id).run();
+    return result.meta.changes ? json({ok:true,week}) : err("no_profile",409);
+  }
   if (!Number.isFinite(value) || value < 0 || value > B.max) return err("bad_value");
   const extra = String(body.extra || "").slice(0, 80), db = env.ACCOUNTS_DB;
   const prof = await db.prepare(`SELECT uid FROM client_profiles WHERE region = ? AND game_uid = ?`).bind(region, game_uid).first();
@@ -56,7 +74,7 @@ async function put(req, env) {
     ON CONFLICT(kind, region, week, game_uid) DO UPDATE SET value = MAX(client_board_week.value, excluded.value), uid = excluded.uid, at = CASE WHEN excluded.value > client_board_week.value THEN excluded.at ELSE client_board_week.at END`).bind(kind, region, ccWeek(t, region), game_uid, user.id, value, now).run();
   return json({ ok: true });
 }
-async function get(env, url) {
+async function get(env, url, req) {
   const kind = url.searchParams.get("kind") || "cc", region = url.searchParams.get("region") || "gl";
   if (!BOARD[kind] || !REGIONS.has(region)) return err("bad_board");
   const offset = Number(url.searchParams.get("offset") || 0);
@@ -68,6 +86,20 @@ async function get(env, url) {
     const monday = new Date(week + 'T00:00:00Z');
     if (monday.getUTCDay() !== 1 || monday.toISOString().slice(0, 10) !== week) return err("bad_week");
   }
+  const clubOnly = url.searchParams.get("scope") === "club";
+  let club = null, account = null;
+  if (clubOnly) {
+    if (!week || kind !== "cc") return err("bad_week");
+    const uid = await sessionUid(req, env.ACCOUNTS_DB);
+    if (!uid) return err("login",401);
+    const mine = await env.ACCOUNTS_DB.prepare(`SELECT c.club,p.name FROM client_club_week c
+      JOIN client_profiles p ON p.region=c.region AND p.game_uid=c.game_uid AND p.uid=c.uid
+      WHERE c.uid=? AND c.region=? AND c.week=? ORDER BY c.updated DESC,c.game_uid LIMIT 1`)
+      .bind(uid,region,week).first();
+    if (!mine) return json({kind,region,week,joined:false,rows:[],hasMore:false});
+    club = mine.club;
+    account = mine.name;
+  }
   const sort = url.searchParams.get("sort") || "rank";
   const orders = new Map([["rank", "position"], ["low", "value ASC, position"], ["name", "name COLLATE NOCASE, position"]]);
   if (!orders.has(sort)) return err("bad_sort");
@@ -77,18 +109,21 @@ async function get(env, url) {
       ${week ? "b.week, '' AS extra" : "b.extra"},
       ROW_NUMBER() OVER (ORDER BY b.value DESC, b.at ASC, b.game_uid ASC) AS position
     FROM ${source} b JOIN client_profiles p ON p.region = b.region AND p.game_uid = b.game_uid
-    WHERE b.kind = ? AND b.region = ? ${week ? "AND b.week = ?" : ""}
+    ${clubOnly ? `JOIN client_club_week c ON c.region=b.region AND c.game_uid=b.game_uid AND c.week=b.week
+      AND c.uid=b.uid AND c.uid=p.uid` : ""}
+    WHERE b.kind = ? AND b.region = ? ${clubOnly ? "AND c.club = ?" : ""} ${week ? "AND b.week = ?" : ""}
   ), page AS (SELECT * FROM ranked ORDER BY ${orders.get(sort)} LIMIT 101 OFFSET ?)
   SELECT page.*, ${week ? "prev.value" : "NULL"} AS previous FROM page
   ${week ? `LEFT JOIN client_board_week prev ON prev.kind = page.kind AND prev.region = page.region
     AND prev.game_uid = page.game_uid AND prev.week = date(page.week, '-7 days')` : ""}
   ORDER BY ${orders.get(sort).replace("value ASC", "page.value ASC")}`;
-  const args = week ? [kind, region, week, offset] : [kind, region, offset];
+  const args = [kind, region, ...(clubOnly ? [club] : []), ...(week ? [week] : []), offset];
   const { results } = await env.ACCOUNTS_DB.prepare(query).bind(...args).all();
   const rows = results.slice(0, 100).map(r => ({
     rank: r.position, name: r.name, cos: JSON.parse(r.cos || "{}"), value: r.value,
     extra: r.extra || "", at: r.at, ...(week ? { previous: r.previous } : {})
   }));
+  if (clubOnly) return json({kind,region,week,joined:true,account,at:Date.now(),hasMore:results.length>100,rows});
   return json({ kind, region, ...(week ? { week } : {}), at: Date.now(), hasMore: results.length > 100, rows },
     200, { "cache-control": "public, max-age=60" });
 }
@@ -97,8 +132,8 @@ export async function onRequest(ctx) {
   if (!env.ACCOUNTS_DB) return err("off", 503);
   try {
     await ensure(env.ACCOUNTS_DB);
-    if (req.method === "GET") return get(env, url);
-    if (req.method === "PUT") return put(req, env);
+    if (req.method === "GET") return await get(env, url, req);
+    if (req.method === "PUT") return await put(req, env);
     return err("method", 405);
   } catch (e) { return err("server", 500); }
 }

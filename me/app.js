@@ -470,19 +470,27 @@
     setTimeout(() => URL.revokeObjectURL(link.href), 5000);
   }
   async function renderLb(append = false) {
-    const el = $('#pg-leaderboard'), reg = P.reg === 'jp' ? 'jp' : 'gl';
-    const seq = ++lbRequest, week = lbKind === 'cc' ? lbWeek : '';
-    const scope = [lbKind, reg, week || 'all', lbSort].join('-');
+    const club = cur === 'club';
+    if (club) lbKind = 'cc';
+    const el = $(club ? '#pg-club' : '#pg-leaderboard'), reg = P.reg === 'jp' ? 'jp' : 'gl';
+    const seq = ++lbRequest, week = lbKind === 'cc' ? lbWeek || (club ? 'now' : '') : '';
+    const scope = [club ? 'club' : lbKind, reg, week || 'all', lbSort].join('-');
     const previous = append === true && scope === lbScope ? lbRows : [];
     let h = `<header class="hero"><h1>${T('Bestenlisten', 'Leaderboards')}</h1><p>${T('Echte Werte direkt aus dem Spiel: Der <b>HFH Client</b> liest sie mit (nur lesend) und trägt sie hier ein, mit Rahmen, Titel und [HFH]-Abzeichen aus dem Client.', 'Real values straight from the game: the <b>HFH Client</b> reads them (read only) and puts them here, with frame, title and [HFH] badge from the client.')}</p></header>
       <div class="row"><span class="seg">${Object.keys(LB).map(k => `<button type="button" data-lb="${k}" class="${k === lbKind ? 'on' : ''}">${esc(LB[k][0])}</button>`).join('')}</span>${regSeg()}</div>`;
+    if (club) {
+      h = `<header class="hero"><h1>Club</h1><p>${T('Die höchsten CC-Werte der teilnehmenden Clubmitglieder pro Woche.', 'Weekly CC bests of participating club members.')}</p></header>
+        <div class="row"><span class="seg"><button class="on" type="button" aria-current="page">Club</button><button type="button" data-go="#me/leaderboard">${T('Alle Spieler','All players')}</button></span>${regSeg()}</div>`;
+    } else if (lbKind === 'cc') {
+      h += `<div class="row"><button type="button" class="btn sm" data-go="#me/club">${T('Mein Club','My club')} →</button></div>`;
+    }
     h += '<div class="lb-filters">';
     if (lbKind === 'cc') {
       const dt = new Date(Date.now() + (reg === 'jp' ? 4 : -6) * 3600000);
       dt.setUTCDate(dt.getUTCDate() - (dt.getUTCDay()+6)%7);
       const current = dt.toISOString().slice(0,10);
       h += '<div class="row"><label>' + T('Zeitraum', 'Period') + ' <select id="lbWeek">' +
-        '<option value="">' + T('Gesamt', 'All time') + '</option>';
+        (club ? '' : '<option value="">' + T('Gesamt', 'All time') + '</option>');
       for (let i=0; i<53; i++, dt.setUTCDate(dt.getUTCDate()-7)) {
         const date = dt.toISOString().slice(0,10);
         h += '<option value="' + date + '"' + (date === week ? ' selected' : '') + '>' +
@@ -501,10 +509,21 @@
     try {
       const params = new URLSearchParams({kind:lbKind,region:reg,offset:String(previous.length)});
       if (week) params.set('week',week);
+      if (club) params.set('scope','club');
       if (lbSort !== 'rank') params.set('sort', lbSort);
       const response = await fetch('/api/client/board?' + params);
+      if (club && response.status === 401) {
+        if (seq === lbRequest) el.innerHTML = h + `<div class="box"><p>${T('Melde dich mit dem gleichen Hub-Konto wie im Client an.', 'Sign in with the same Hub account you use in the client.')}</p><button class="btn pri" data-go="#account">${T('Anmelden','Sign in')}</button></div>`;
+        return;
+      }
       if (!response.ok) throw Error();
       d = await response.json();
+      if (club && d.joined === false) {
+        if (seq === lbRequest) el.innerHTML = h + `<div class="box"><h2>${T('Keine Teilnahme in dieser Woche','No entry for this week')}</h2><p>${T('Öffne im Spiel deinen Club. Aktiviere im HFH Client unter Profil die Bestenlisten und wähle „Diese Woche teilnehmen“.', 'Open your club in the game. In the HFH Client, open Profile, enable leaderboards and select “Join this week”.')}</p></div>`;
+        return;
+      }
+      if (club && d.joined !== true) throw Error();
+      if (club) h += `<p class="small muted">${T('Spielkonto','Game account')} · <b>${esc(d.account)}</b></p>`;
       if (!Array.isArray(d.rows)) throw Error();
       d.rows = previous.concat(d.rows.map((r,i) => ({...r, rank: r.rank ?? previous.length + i + 1})));
     } catch { d = {off:true}; }
@@ -539,10 +558,15 @@
   }
 
   // ---------------------------------------------------------------- Seitenwechsel, Klicks
-  const PAGES = { 'for-you': renderMe, save: renderSave, banners: renderBanners, 'jp-preview': renderJp, meta: renderMeta, leaderboard: renderLb };
+  const PAGES = { 'for-you': renderMe, save: renderSave, banners: renderBanners, 'jp-preview': renderJp, meta: renderMeta, leaderboard: renderLb, club: renderLb };
   let cur = null;
   function showPage(p) {
     if (!PAGES[p]) p = 'for-you';
+    if (p !== cur && (cur === 'club' || cur === 'leaderboard')) {
+      ++lbRequest;
+      $('#pg-' + cur).replaceChildren();
+      lbRows = [];
+    }
     cur = p;
     document.querySelectorAll('.page').forEach(s => { s.hidden = s.id !== 'pg-' + p; });
     document.querySelectorAll('.snav [data-tab]').forEach(b => { if (b.dataset.tab === p) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
