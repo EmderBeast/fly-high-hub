@@ -1,12 +1,12 @@
 // Bestenlisten aus HFH-Client-Daten (15.12.2026, Seite #me/leaderboard). Eigene Datei neben [[path]].js (Pages nimmt die
 // genauere Route zuerst), damit der Client-Dienst selbst unberührt bleibt. Nutzt dieselbe D1 (ACCOUNTS_DB) und dieselben
 // Tabellen für Token (client_tokens) und Spieler-Profile (client_profiles, Name + Kosmetik) wie /api/client.
-//   GET /api/client/board?kind=cc|peak|mg|peakdef&region=gl|jp|pgl|pjp  → {kind, region, at, rows:[{name, cos, value, extra, at}]} (Top 100, öffentlich)
+//   GET /api/client/board?kind=cc|peak|mg|peakdef&region=gl|jp|pgl|pjp  → {kind, region, at, rows:[{name, cos, value, extra, at}]} (100 pro Seite, offset ab 0, öffentlich)
 //   PUT /api/client/board {kind, region, game_uid, value, extra}  (Header Authorization: Bearer <Client-Token>)
 // cc = bester Club-Contest-Score (bleibt, bis ein höherer kommt), peak = aktuelle Peak-Punkte, mg = Match-Guess-Trefferquote in %.
 // peakdef = Abwehr-Siegquote in % aus dem Kampfprotokoll (extra "37/52" = gehalten/gesamt, ab 10 Abwehren), aktueller Wert.
 // cc zusätzlich je Club-Contest-Woche (Tabelle client_board_week, Grundlage der Wochen-Bestenliste im Discord): PUT darf t = Zeitpunkt des
-// Matches in ms mitschicken (höchstens 8 Tage alt), GET ?kind=cc&week=YYYY-MM-DD (Montag) oder week=now liefert die Woche.
+// Matches in ms mitschicken (höchstens 8 Tage alt). allTimeOnly: true setzt nur den Gesamtwert. GET ?kind=cc&week=YYYY-MM-DD (Montag) oder week=now liefert die Woche.
 // Nur für Spieler-IDs, die das Hub-Konto über PUT /api/client/profile eingetragen hat.
 const REGIONS = new Set(["gl", "jp", "pgl", "pjp"]);
 const BOARD = { cc: { max: 1e11, keep: "max" }, peak: { max: 1e7, keep: "last" }, mg: { max: 100, keep: "last" }, peakdef: { max: 100, keep: "last" } };
@@ -52,7 +52,7 @@ async function put(req, env) {
   const x = B.keep === "max" ? `CASE WHEN ${better} THEN excluded.extra ELSE client_board.extra END` : `excluded.extra`;
   await db.prepare(`INSERT INTO client_board (kind, region, game_uid, uid, value, extra, at) VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(kind, region, game_uid) DO UPDATE SET value = ${v}, extra = ${x}, at = ${at}`).bind(kind, region, game_uid, user.id, value, extra, Date.now()).run();
-  if (kind === "cc") await db.prepare(`INSERT INTO client_board_week (kind, region, week, game_uid, uid, value, at) VALUES (?, ?, ?, ?, ?, ?, ?)
+  if (kind === "cc" && body.allTimeOnly !== true) await db.prepare(`INSERT INTO client_board_week (kind, region, week, game_uid, uid, value, at) VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(kind, region, week, game_uid) DO UPDATE SET value = MAX(client_board_week.value, excluded.value), uid = excluded.uid, at = CASE WHEN excluded.value > client_board_week.value THEN excluded.at ELSE client_board_week.at END`).bind(kind, region, ccWeek(t, region), game_uid, user.id, value, now).run();
   return json({ ok: true });
 }
