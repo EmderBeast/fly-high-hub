@@ -125,11 +125,13 @@ async function get(env, url, req) {
       AND c.uid=b.uid AND c.uid=p.uid` : ""}
     WHERE b.kind = ? AND b.region = ? ${clubOnly ? "AND c.club = ?" : ""} ${week ? "AND b.week = ?" : ""}
   ), page AS (SELECT * FROM ranked ORDER BY ${orders.get(sort)} LIMIT 101 OFFSET ?)
-  SELECT page.*, ${week ? "prev.value" : "NULL"} AS previous FROM page
+  SELECT page.*, ${clubOnly ? `(SELECT COUNT(*) FROM ranked) AS total,
+    (SELECT position FROM ranked WHERE game_uid=?) AS myrank,
+    (SELECT MAX(value) FROM ranked) AS best,` : ""} ${week ? "prev.value" : "NULL"} AS previous FROM page
   ${week ? `LEFT JOIN client_board_week prev ON prev.kind = page.kind AND prev.region = page.region
     AND prev.game_uid = page.game_uid AND prev.week = date(page.week, '-7 days')` : ""}
   ORDER BY ${orders.get(sort).replace("value ASC", "page.value ASC")}`;
-  const args = [kind, region, ...(clubOnly ? [club] : []), ...(week ? [week] : []), offset];
+  const args = [kind, region, ...(clubOnly ? [club] : []), ...(week ? [week] : []), offset, ...(clubOnly ? [selected] : [])];
   const { results } = await env.ACCOUNTS_DB.prepare(query).bind(...args).all();
   const rows = results.slice(0, 100).map(r => ({
     rank: r.position, name: r.name, cos: JSON.parse(r.cos || "{}"), value: r.value,
@@ -138,6 +140,7 @@ async function get(env, url, req) {
   if (clubOnly) {
     rows.forEach((row,i) => { row.mine = results[i].game_uid === selected; });
     return json({kind,region,week,joined:true,account:accounts.find(a => a.id === selected).name,
+      standing:{total:results[0]?.total ?? 0,rank:results[0]?.myrank ?? null,best:results[0]?.best ?? null},
       accounts,selected,at:Date.now(),hasMore:results.length>100,rows});
   }
   return json({ kind, region, ...(week ? { week } : {}), at: Date.now(), hasMore: results.length > 100, rows },

@@ -56,6 +56,7 @@ ok((await join(T.a,"3","91")).s===409,"Club: nur das eigene Profil");
 await join(T.a,"1","91"); await join(T.b,"3","91");
 const response=await viewClub(), club=await response.json();
 ok(response.headers.get("cache-control")==="no-store" && club.rows.length===2 && club.rows[0].name==="Ben" && club.rows[1].rank===2 && !("club" in club), "Club: eigene Rangfolge ohne fremde Clubs oder öffentliche Kennung");
+ok(club.standing.rank===2 && club.standing.total===2 && club.standing.best===club.rows[0].value, "Club: Abstand zur Spitze für das ausgewählte Konto");
 await join(T.a,"2","92");
 const choose = async id => read(await board({env,request:new Request("https://x/api/client/board"+clubPath,
   {headers:{cookie:"hfh_s="+fixture,"X-HFH-Account":id}})}));
@@ -65,6 +66,7 @@ raw.prepare("INSERT INTO client_club_week(region,week,game_uid,uid,club,updated)
 const archive = async id => read(await board({env,request:new Request("https://x/api/client/board"+clubPath.replace("now",priorWeek),
   {headers:{cookie:"hfh_s="+fixture,"X-HFH-Account":id}})}));
 const past = (await archive("1")).j, absent = (await archive("2")).j;
+ok(past.standing.rank===1 && past.standing.total===1 && past.standing.best===300e6, "Club: eigene Platzierung der Archivwoche");
 ok(past.rows.length===1 && past.rows[0].mine && past.rows[0].value===300e6 && past.week===priorWeek,
   "Archiv zeigt den damaligen Club und Bestwert");
 ok(!absent.joined && !absent.rows.length && absent.selected==="2" && absent.accounts.length===2,

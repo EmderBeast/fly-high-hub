@@ -511,6 +511,12 @@
       const suffix = accounts.filter(b => b.name === a.name).length > 1 ? ' · ' + a.id.slice(-4) : '';
       return `<option value="${esc(a.id)}"${a === selected ? ' selected' : ''}>${esc(a.name + suffix)}</option>`;
     }).join('');
+    const st = data.standing, own = selected.history.find(w => w.week === data.week);
+    const fmt = n => n.toLocaleString(de ? 'de-DE' : 'en-US');
+    const summary = !st ? '' : '<p class="lb-filters"><strong>' + (st.rank
+      ? T('Platz ', 'Rank ') + st.rank + ' / ' + st.total : T('Noch kein Score', 'No score yet')) + '</strong>' +
+      (st.rank && own?.value != null ? '<span>' + fmt(own.value) + ' CC</span><span>' +
+        (st.best === own.value ? T('Höchstscore', 'Top score') : fmt(st.best - own.value) + T(' bis zur Spitze', ' behind the leader')) + '</span>' : '') + '</p>';
     const list = selected.history.slice(0,8).reverse();
     const max = Math.max(1,...list.map(h => h.value || 0));
     const label = new Intl.DateTimeFormat(de ? 'de-DE' : 'en-GB',{day:'2-digit',month:'short',timeZone:'UTC'});
@@ -523,7 +529,7 @@
     return `<section class="club-history"><div class="lb-filters">
       <label>${T('Spielkonto','Game account')}<select id="clubAccount">${choices}</select></label>
       <b>${T('Deine letzten Clubwochen','Your recent club weeks')}</b></div>
-      <div class="club-weeks">${bars}</div></section>`;
+      ${summary}<div class="club-weeks">${bars}</div></section>`;
   }
   async function renderLb(append = false) {
     const club = cur === 'club';
