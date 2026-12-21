@@ -86,7 +86,7 @@
     // Für Profis (17.12.2026, Emder: „sortiere viel mehr noch bei For pros ein“): Bestteam je Spieler, Sichern, Potential-Rechner, Hintergrund
     ["cc/best-team", "pro", "acc", "Bestes Team je Spieler", "Best team per player", "Für jeden Spieler das beste CC-Team mit ihm.", "The best CC team for each player."],
     ["cc/save", "pro", "acc", "Speichern & Laden", "Save & load", "Teams und Konto sichern oder auf ein anderes Gerät holen.", "Back up teams and account or move them to another device."],
-    ["cc/potential-calculator", "pro", "acc", "Potential-Rechner", "Potential calculator", "Was bringt welches Potential?", "What does each potential give?"],
+    ["cc/potential-calculator", "pro", "acc", "Potential-Rechner", "Potential calculator", "Potentials und Memories für dein CC- oder Peak-Team", "Potentials and memories for your CC or Peak lineup"],
     ["wiki/formula", "pro", "bg", "Formeln", "Formulas", "Wie die Werte im Spiel berechnet werden.", "How the game calculates the stats."],
     ["wiki/sources", "pro", "bg", "Herkunft der Daten", "Data sources", "Woher jede Mechanik stammt: Mitschnitt, Tabelle oder Skilltext.", "Where each mechanic comes from: capture, table or skill text."],
     ["wiki/substitutions", "pro", "bg", "Auswechslung: was bleibt?", "Substitutions: what stays?", "Welche Skill-, Resonanz-, Bond- und Memory-Effekte nach dem Auswechseln weiterwirken.", "Which skill, resonance, bond and memory effects keep working after a sub-out."],

@@ -14319,6 +14319,15 @@ body.pk-botwait .botbox > .warn { visibility: hidden; }</style>
 'use strict';
 const D = HFH.loadData(window.HFH_RAW);
 const META = window.PEAK_META;
+if (window !== parent && location.search === '?teamgear') {
+  const opponents = META.def.filter(x => x.global && !x.hist).slice(0, 3);
+  window.teamGearMatch = (team, i, seed) => {
+    const opponent = opponents[i % opponents.length].team;
+    const r = new HFH.PvP(D, team, JSON.parse(JSON.stringify(opponent)), META.rules, seed).run();
+    return r.score[0] - r.score[1];
+  };
+  return;
+}
 const CHEER = HFH.cheerTeam(HFH.cheerMax());   // every cheer at 6 stars for both teams (26.11.2026: no account data in the page)
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));

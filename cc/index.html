@@ -15497,7 +15497,7 @@ const S = {
   adv: store.get('adv', false)
 };
 // basic mode keeps Aufstellung, Team Coach, Inventar, Speichern and Was ist neu in the menu (the plan is a window: "Wechsel" under the court)
-const ADV_TABS = ['pots', 'rcalc', 'rules'];
+const ADV_TABS = ['pots', 'rules'];
 const applyAdv = () => document.body.classList.toggle('mode-adv', !!S.adv);
 applyAdv();
 function setAdv(on) {
@@ -15646,7 +15646,7 @@ loadProfile();
 // read-only access for the add-on teamshot.js (Team herunterladen, 12.12.2026)
 HFH.ccState = () => ({team: S.team, teamName: S.teamName});
 // Zugriff für das Zusatzskript scantake.js (Team-Scanner + Meine Karten, 13.12.2026); erst beim Aufruf auswerten
-HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, fixMems, fixRes, save, renderAll, runSim, impStart, switchTeam, toast, clone, ch, syncRoster, TEAM_MAX, guidePresets, potCalc, potSlotsFromPreset, accountImport, scanImport, switchProfile, D: () => D, rcRes: () => rcRes, rcPieces: aiPiecesRC, aiPotOf, simTeam,
+HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, fixMems, fixRes, save, renderAll, runSim, impStart, switchTeam, toast, clone, ch, syncRoster, TEAM_MAX, guidePresets, potCalc, potSlotsFromPreset, accountImport, scanImport, switchProfile, D: () => D, rcRes: () => rcRes, rcPieces: aiPiecesRC, aiPotOf, simTeam, simTeamOf, aiOwnMems, memCopies, aiBuilds, aiPieceVal,
   // cc/konten.js (game accounts, captures, the game's lineups as tabs) and cc/comtake.js (community: help requests and suggestions)
   loadProfile, newPlayer, prepProfile, newAccountProfile, switchAccount, saveAccounts, accCur, accName, renderCourt, isFixedTab, teamMembers, applyRoster, linkCoach, setNav, store,
   // hub/shell.js: "CC meta" (#cc/meta) opens the profile "Best teams" on the tab against this week's opponent (17.12.2026)
@@ -19067,7 +19067,7 @@ function rcHtml() {
   const nInv = all.filter(p => p.src !== 'eq').length;
   const chip = (g, v, label, on) => `<button type="button" class="chip ${on ? 'on' : ''}" data-rcg="${g}" data-rcv="${v}" aria-pressed="${on}">${esc(label)}</button>`;
   const selHtml = ids.map(id => { const c = ch(id); return `<span class="rc-pick"><span class="rh">${HFH.ART.head(c)}</span><span data-noi18n>${esc(HFH.shortName(c.name))}</span><button type="button" data-rcdel="${id}" aria-label="Aus der Auswahl nehmen: ${esc(c.name)}">×</button></span>`; }).join('');
-  return `<div class="picker pguide rcalc"><h2>Potential-Rechner</h2>
+  return `<div class="picker pguide rcalc"><h2>Potential-Rechner</h2><div id="teamGear" data-noi18n></div>
     <div class="pg-s1"><p>Welche sechs deiner Legendary-Potentials ein Spieler tragen sollte. <span>${isOwner() ? `Die Teile kommen aus deinem Potential-Inventar im Team Coach (Scan vom ${esc(M ? M.date : '–')} und deine Änderungen): ` : 'Die Teile kommen aus deinem Potential-Inventar im Team Coach: '}${fmt(all.length)} Teile, ${fmt(nInv)} im Inventar und ${fmt(all.length - nInv)} an ${owners.length} Spielern.</span></p>
       ${rcGoal() === 'rating' ? '<p class="hint">Die Rating-Formel der Potentials ist im Spiel nachgemessen: 18 Tests an 15 Spielern, jeder auf ±2 genau. Das neue Rating ist dein Rating im Spiel minus das, was seine Teile jetzt geben, plus das, was die neuen geben. Skills, Memory und alles andere bleiben wie im Spiel.</p>' : ''}</div>
     ${all.length ? '' : '<div class="rc-empty"><p class="hint basic">Noch keine Teile. Trag deine Legendary-Teile im Team Coach unter „Potentials“ ein, dann rechnet der Potential-Rechner mit ihnen.</p><div class="row"><button class="btn small primary" id="rcToAi" type="button">Zum Team Coach</button></div></div>'}
@@ -19090,6 +19090,7 @@ function rcHtml() {
   </div>`;
 }
 function bindRc(root) {
+  window.HFHTeamGear?.mount(root.querySelector("#teamGear"));
   if (S.prof === 'best') return;            // only the note to switch profiles (4.63.169)
   const redraw = () => { root.innerHTML = '<button type="button" class="sback" id="sBack">← Aufstellung</button>' + rcHtml(); bindRc(root); const sb = $('#sBack'); if (sb) sb.addEventListener('click', () => setNav('lineup')); };
   const ta = root.querySelector('#rcToAi'); if (ta) ta.addEventListener('click', () => { AI.step = AI_ORDER.indexOf('pots'); store.set('aiStepK', 'pots'); setNav('coach'); });
@@ -21710,8 +21711,8 @@ function aiPieceVal(g, W, p) {
   if (Array.isArray(fl) && fl.length) { const e = fl.find(([x]) => x === st); v += e ? e[1] : Math.min(...fl.map(x => x[1])) - 0.1; }
   return v;
 }
-function aiBuilds(id, pool) {
-  const G = HFH.POT_GUIDE, g = G && G.chars[id];
+function aiBuilds(id, pool, profile = null) {
+  const G = HFH.POT_GUIDE, g = profile || (G && G.chars[id]);
   if (!g) {
     const c = HFH.potCtx(id, 80); if (!c) return [];
     const b = HFH.potBest(HFH.potPrep(c, pool, {}), null);
@@ -27325,5 +27326,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=3"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=7" defer></script><script src="../com/lib.js?v=1" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=9" defer></script><script src="sharetake.js?v=1" defer></script><script src="potplan.js?v=2" defer></script>
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=3"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=7" defer></script><script src="../com/lib.js?v=1" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=9" defer></script><script src="sharetake.js?v=1" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=1" defer></script><link rel="stylesheet" href="teamgear.css?v=1">
 </body></html>
