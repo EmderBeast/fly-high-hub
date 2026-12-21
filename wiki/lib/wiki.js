@@ -91,7 +91,7 @@ window.HFH_JPCHG.params = {
   const W = {
     de: {
       wiki: "Wiki", home: "Startseite", players: "Spieler", memories: "Memories", coaches: "Coaches", schools: "Schulen", bonds: "Bonds", banners: "Banner",
-      welcome: "Willkommen im HFH Wiki", intro: "Das inoffizielle Nachschlagewerk zu HAIKYU!! FLY HIGH – Spieler, Skills, Memories, Coaches, Schulen, Bonds und Banner, direkt aus den Spieldaten.",
+      welcome: "Willkommen im Fly High Hub", intro: "Das inoffizielle Nachschlagewerk zu HAIKYU!! FLY HIGH – Spieler, Skills, Memories, Coaches, Schulen, Bonds und Banner, direkt aus den Spieldaten.",
       searchHint: "Durchsuchen", articles: (n) => `${nf(n)} Artikel`, cats: "Kategorien", latest: "Neueste Spieler", recentBan: "Letzte Banner", allBan: "Alle Banner",
       featured: "Spieler des Tages", readMore: "Zum Artikel", random: "Zufälliger Artikel", tools: "Werkzeuge", toolsTxt: "Team Builder, Tier List, Diamanten- und Gacha-Rechner sowie Exercising-Hilfen.",
       contents: "Inhalt", rarity: "Seltenheit", position: "Position", school: "Schule", specialty: "Spezialität", variant: "Version", id: "ID", firstBan: "Erstes Banner",
@@ -122,7 +122,7 @@ window.HFH_JPCHG.params = {
     },
     en: {
       wiki: "Wiki", home: "Main page", players: "Players", memories: "Memories", coaches: "Coaches", schools: "Schools", bonds: "Bonds", banners: "Banners",
-      welcome: "Welcome to the HFH Wiki", intro: "The unofficial reference for HAIKYU!! FLY HIGH – players, skills, memories, coaches, schools, bonds and banners, straight from the game data.",
+      welcome: "Welcome to Fly High Hub", intro: "The unofficial reference for HAIKYU!! FLY HIGH – players, skills, memories, coaches, schools, bonds and banners, straight from the game data.",
       searchHint: "Search", articles: (n) => `${nf(n)} articles`, cats: "Categories", latest: "Newest players", recentBan: "Recent banners", allBan: "All banners",
       featured: "Player of the day", readMore: "Read article", random: "Random article", tools: "Tools", toolsTxt: "Team Builder, Tier List, diamond and gacha calculators plus Exercising helpers.",
       contents: "Contents", rarity: "Rarity", position: "Position", school: "School", specialty: "Specialty", variant: "Version", id: "ID", firstBan: "First banner",
@@ -153,7 +153,7 @@ window.HFH_JPCHG.params = {
     },
     es: {
       wiki: "Wiki", home: "Portada", players: "Jugadores", memories: "Recuerdos", coaches: "Entrenadores", schools: "Escuelas", bonds: "Vínculos", banners: "Banners",
-      welcome: "Bienvenido a la HFH Wiki", intro: "La referencia no oficial de HAIKYU!! FLY HIGH: jugadores, habilidades, recuerdos, entrenadores, escuelas, vínculos y banners, directo de los datos del juego.",
+      welcome: "Bienvenido a Fly High Hub", intro: "La referencia no oficial de HAIKYU!! FLY HIGH: jugadores, habilidades, recuerdos, entrenadores, escuelas, vínculos y banners, directo de los datos del juego.",
       searchHint: "Buscar", articles: (n) => `${nf(n)} artículos`, cats: "Categorías", latest: "Jugadores más nuevos", recentBan: "Banners recientes", allBan: "Todos los banners",
       featured: "Jugador del día", readMore: "Leer artículo", random: "Artículo aleatorio", tools: "Herramientas", toolsTxt: "Creador de equipos, tier list, calculadoras de diamantes y gacha y ayudas de Exercising.",
       contents: "Contenido", rarity: "Rareza", position: "Posición", school: "Escuela", specialty: "Especialidad", variant: "Versión", id: "ID", firstBan: "Primer banner",
@@ -184,7 +184,7 @@ window.HFH_JPCHG.params = {
     },
     fr: {
       wiki: "Wiki", home: "Accueil", players: "Joueurs", memories: "Souvenirs", coaches: "Entraîneurs", schools: "Écoles", bonds: "Liaisons", banners: "Bannières",
-      welcome: "Bienvenue sur le HFH Wiki", intro: "La référence non officielle de HAIKYU!! FLY HIGH : joueurs, compétences, souvenirs, entraîneurs, écoles, liaisons et bannières, tirés des données du jeu.",
+      welcome: "Bienvenue sur Fly High Hub", intro: "La référence non officielle de HAIKYU!! FLY HIGH : joueurs, compétences, souvenirs, entraîneurs, écoles, liaisons et bannières, tirés des données du jeu.",
       searchHint: "Rechercher", articles: (n) => `${nf(n)} articles`, cats: "Catégories", latest: "Nouveaux joueurs", recentBan: "Bannières récentes", allBan: "Toutes les bannières",
       featured: "Joueur du jour", readMore: "Lire l'article", random: "Article au hasard", tools: "Outils", toolsTxt: "Créateur d'équipe, tier list, calculateurs de diamants et de gacha et aides Exercising.",
       contents: "Sommaire", rarity: "Rareté", position: "Poste", school: "École", specialty: "Spécialité", variant: "Version", id: "ID", firstBan: "Première bannière",
@@ -215,7 +215,7 @@ window.HFH_JPCHG.params = {
     },
     pt: {
       wiki: "Wiki", home: "Página inicial", players: "Jogadores", memories: "Memórias", coaches: "Treinadores", schools: "Colégios", bonds: "Vínculos", banners: "Banners",
-      welcome: "Bem-vindo à HFH Wiki", intro: "A referência não oficial de HAIKYU!! FLY HIGH: jogadores, habilidades, memórias, treinadores, colégios, vínculos e banners, direto dos dados do jogo.",
+      welcome: "Bem-vindo ao Fly High Hub", intro: "A referência não oficial de HAIKYU!! FLY HIGH: jogadores, habilidades, memórias, treinadores, colégios, vínculos e banners, direto dos dados do jogo.",
       searchHint: "Buscar", articles: (n) => `${nf(n)} artigos`, cats: "Categorias", latest: "Jogadores mais novos", recentBan: "Banners recentes", allBan: "Todos os banners",
       featured: "Jogador do dia", readMore: "Ler artigo", random: "Artigo aleatório", tools: "Ferramentas", toolsTxt: "Montador de time, tier list, calculadoras de diamantes e gacha e ajudas de Exercising.",
       contents: "Conteúdo", rarity: "Raridade", position: "Posição", school: "Colégio", specialty: "Especialidade", variant: "Versão", id: "ID", firstBan: "Primeiro banner",
@@ -750,9 +750,9 @@ window.HFH_JPCHG.params = {
   function coachFace(id) { const f = COACH_FACE[id] || [180, -40, -8]; return `width:${f[0]}%;left:${f[1]}%;top:${f[2]}%`; }
   function homeCC(now) {
     try {
-      const x = HCC[L()] || HCC.en, cur = ccAt(now), nx = (cur + 1) % 8, ws = ccWeekStart(now), nd = new Date(ws); nd.setDate(nd.getDate() + 7);
+      const x = HCC[L()] || HCC.en, cur = ccAt(now), nx = (cur + 1) % 8, nd = ccWeekStart(now, 1);
       const s = CC_ORDER[cur], co = D.coaches.find((c) => c.school === s), top = CC_BOSS[cur][CC_BOSS[cur].length - 1][2].map((id) => charBy(id)).filter(Boolean);
-      const days = Math.max(0, Math.round((nd - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5));
+      const days = Math.max(0, Math.ceil((nd - now) / 864e5));
       return `<div class="wk-homecc"><a class="hc-now" href="#clubcontest"><span class="hc-l">🏟️ ${x.h}</span>
           <span class="hc-s">${co ? `<span class="hc-co"><img src="${img.coach(co.id)}" alt="" style="${coachFace(co.id)}"></span>` : ""}<span><small>${x.vs}</small><b>${esc(sName(s))}</b></span></span>
           <span class="wk-sch-heads">${top.map((c) => `<img class="head r-${c.rarity}" src="${img.head(c.id)}" alt="" title="${esc(cName(c))}">`).join("")}</span></a>
@@ -849,10 +849,10 @@ window.HFH_JPCHG.params = {
     const cats = [["players", t.players, CHARS.length, "ic_WS"], ["memories", t.memories, MEMS.length, "orb_UR"], ["coaches", t.coaches, D.coaches.length, "ic_coach"],
       ["schools", t.schools, SCHOOLS.length, "ic_block"], ["bonds", t.bonds, D.bonds.length + COLL.length, "ic_cheer"], ["banners", t.banners, banners("gl").length, "orb_SP"], ["releases", t.rel, REL ? REL.chars.length : 0, "ic_rotate"], ["codes", t.codes, CODESN, "ic_add"]];
     root.innerHTML = `<div class="wk-hero"><div><div class="eyebrow">HAIKYU!! FLY HIGH</div><h1>${t.welcome}</h1><p>${t.intro} <b>${hm().intro2}</b></p>
-        <div class="wk-hero-b"><button type="button" class="btn" data-wsearch>⌕ ${t.searchHint}</button><button type="button" class="btn ghost" data-random>🎲 ${t.random}</button><span class="hint2" style="margin:0">${t.articles(total)}</span></div></div>
+        <div class="wk-hero-b"><a class="btn" href="/client/download/" target="_top">HFH Client · Windows →</a><button type="button" class="btn" data-wsearch>⌕ ${t.searchHint}</button><button type="button" class="btn ghost" data-random>🎲 ${t.random}</button><span class="hint2" style="margin:0">${t.articles(total)}</span></div></div>
         <img class="wk-hero-img" src="${img.half(fp.id)}" alt=""></div>
-      ${homeCC(now)}
       ${homeClient()}
+      ${homeCC(now)}
       ${homeApp()}
       <div class="wk-vidtop"></div>
       ${homeTools(u0)}
@@ -988,9 +988,11 @@ window.HFH_JPCHG.params = {
   // Gegner-Aufstellungen je Schule (Reihenfolge wie CC_ORDER), je Stufengruppe [von, bis, [S, WS, MB, OP, WS, MB, Li]]:
   // associationbossstage f4 -> monsterteam f3 (Monster-ID − 50000 = Spieler-ID), Global-Spieldaten 04.12.2026
   const CC_BOSS = [[[1,1,[1102,1107,1112,1101,1106,1108,1104]],[2,2,[1102,1107,1111,1101,1106,1108,1104]],[3,3,[1102,1103,1112,1101,1105,1111,1104]],[4,4,[1109,1105,1110,1101,1103,1111,1104]],[5,5,[1109,1103,1110,1101,1105,1111,1104]],[6,10,[1109,1103,1111,1101,1105,1110,1104]]],[[1,1,[1206,1204,1212,1213,1203,1202,1207]],[2,2,[1206,1203,1202,1213,1204,1212,1207]],[3,3,[1206,1204,1212,1216,1203,1202,1207]],[4,4,[1201,1204,1212,1213,1203,1202,1207]],[5,5,[1201,1203,1202,1216,1204,1212,1207]],[6,10,[1201,1204,1212,1216,1203,1202,1207]]],[[1,3,[1309,1304,1307,1302,1306,1311,1312]],[4,5,[1305,1304,1301,1302,1306,1307,1303]],[6,10,[1305,1304,1301,1302,1306,1311,1303]]],[[1,1,[1502,1506,1511,1508,1512,1501,1513]],[2,2,[1502,1506,1501,1508,1512,1511,1513]],[3,3,[1502,1506,1507,1503,1512,1511,1513]],[4,4,[1527,1506,1507,1503,1512,1511,1513]],[5,10,[1527,1506,1507,1503,1512,1501,1513]]],[[1,3,[1603,1604,1605,1601,1608,1612,1614]],[4,10,[1610,1604,1605,1601,1608,1612,1614]]],[[1,10,[1705,1704,1702,1707,1703,1712,1711]]],[[1,10,[2203,2201,2202,2207,2204,2205,2211]]],[[1,1,[2707,2713,2710,2711,2701,2702,2715]],[2,2,[2707,2714,2710,2711,2701,2702,2715]],[3,3,[2707,2705,2710,2711,2701,2702,2715]],[4,4,[2707,2704,2710,2711,2705,2702,2715]],[5,5,[2707,2704,2710,2711,2701,2702,2715]],[6,10,[2707,2704,2710,2711,2705,2702,2715]]]];
-  const CC_ANCHOR = new Date(2026, 10, 9), CC_ANCHOR_I = 2;
-  const ccWeekStart = (d) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
-  function ccAt(d) { const wk = Math.round((ccWeekStart(d) - CC_ANCHOR) / (7 * 864e5)); return ((CC_ANCHOR_I + wk) % 8 + 8) % 8; }
+  // Same Global reset as the weekly scoreboard. Keep the date in the viewer's time zone.
+  const CC_ANCHOR = Date.UTC(2026, 10, 9, 6), CC_ANCHOR_I = 2;
+  const ccWeekIndex = d => Math.floor((d.getTime() - CC_ANCHOR) / (7 * 864e5));
+  const ccWeekStart = (d, offset = 0) => new Date(CC_ANCHOR + (ccWeekIndex(d) + offset) * 7 * 864e5);
+  function ccAt(d) { return ((CC_ANCHOR_I + ccWeekIndex(d)) % 8 + 8) % 8; }
   function renderCC() {
     const root = $("#tab-clubcontest"); if (!root) return;
     const t = w(), now = new Date(), cur = ccAt(now), ws = ccWeekStart(now);
@@ -1000,8 +1002,8 @@ window.HFH_JPCHG.params = {
       <span class="wk-cclbl">${t.ccTop}</span><div class="wk-sch-heads">${CC_BOSS[i][CC_BOSS[i].length - 1][2].map((id) => charBy(id)).filter(Boolean).map((c) => `<img class="head r-${c.rarity}" src="${img.head(c.id)}" alt="" title="${esc(cName(c))}">`).join("")}</div></a>`; };
     const lineup = (ids) => `<div class="wk-ccline">${ids.map((id) => { const c = charBy(id); return c ? `<a class="wk-ccp" href="#player-${id}"><img class="head r-${c.rarity}" src="${img.head(id)}" alt=""><span><b>${esc(c.pos)}</b> ${esc(cName(c))}</span></a>` : ""; }).join("")}</div>`;
     const boss = CC_ORDER.map((s2, i) => `<details class="wk-ccboss"${i === cur ? " open" : ""}><summary>${esc(sName(s2))}${i === cur ? ` <span class="wk-live">${t.ccNow}</span>` : ""}</summary>${CC_BOSS[i].map(([a, b, ids]) => `<div class="wk-ccst"><span class="wk-cclbl">${t.ccStage(a, b)}</span>${lineup(ids)}</div>`).join("")}</details>`).join("");
-    const nxt = new Date(ws); nxt.setDate(nxt.getDate() + 7);
-    const rows = CC_ORDER.map((s, i) => { const off = ((i - cur) % 8 + 8) % 8, d = new Date(ws); d.setDate(d.getDate() + off * 7);
+    const nxt = ccWeekStart(now, 1);
+    const rows = CC_ORDER.map((s, i) => { const off = ((i - cur) % 8 + 8) % 8, d = ccWeekStart(now, off);
       return `<tr class="${off === 0 ? "on" : ""}"><td class="r">${i + 1}.</td><td>${sLink(s)}${off === 0 ? ` <span class="wk-live">${t.ccNow}</span>` : ""}</td><td class="nw">${t.ccFrom} ${fmtD(d)}</td></tr>`; }).join("");
     root.innerHTML = `<p class="wk-intro">${t.ccIntro}</p>${evVid("clubcontest")}<div class="wk-cols">${big(cur, t.ccNow, ws)}${big((cur + 1) % 8, t.ccNext, nxt)}</div>
       <div class="wk-panel"><h2 class="wk-h2">${t.ccOrder}</h2><table class="wk-tbl wk-cc"><tr><th>#</th><th>${t.school}</th><th>${t.ccWeek}</th></tr>${rows}</table><p class="hint2">${t.ccNote}</p></div>

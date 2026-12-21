@@ -32,6 +32,8 @@ ok(ccWeek(Date.UTC(2026, 11, 13, 20), "jp") === "2026-12-14" && ccWeek(Date.UTC(
 ok((await cc("1", 300e6, { t: now - 7 * 864e5 })).s === 200 && (await cc("1", 200e6)).s === 200 && (await cc("1", 150e6)).s === 200, "CC-Scores angenommen");
 await cc("2", 250e6); await cc("3", 220e6);
 ok((await get("?kind=cc")).j.rows[0].value === 300e6, "Gesamtliste behält den Bestwert");
+await cc("1", 310e6, { allTimeOnly: true });
+ok((await get("?kind=cc")).j.rows[0].value === 310e6, "Alte Rekorde erhöhen nur den Gesamtwert");
 const w = (await get("?kind=cc&week=now")).j.rows;
 ok(w.length === 3 && w.find(r => r.name === "Anna").value === 200e6, "Woche: Bestwert nur dieser Woche");
 ok((await cc("1", 9, { t: now - 9 * 864e5 })).s === 400 && (await cc("1", 9, { t: now + 36e5 })).s === 400, "zu alte/zukünftige Zeit abgelehnt");

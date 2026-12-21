@@ -1,12 +1,12 @@
 // Bestenlisten aus HFH-Client-Daten (15.12.2026, Seite #me/leaderboard). Eigene Datei neben [[path]].js (Pages nimmt die
 // genauere Route zuerst), damit der Client-Dienst selbst unberührt bleibt. Nutzt dieselbe D1 (ACCOUNTS_DB) und dieselben
 // Tabellen für Token (client_tokens) und Spieler-Profile (client_profiles, Name + Kosmetik) wie /api/client.
-//   GET /api/client/board?kind=cc|peak|mg|peakdef&region=gl|jp|pgl|pjp  → {kind, region, at, rows:[{name, cos, value, extra, at}]} (Top 100, öffentlich)
+//   GET /api/client/board?kind=cc|peak|mg|peakdef&region=gl|jp|pgl|pjp  → {kind, region, at, rows:[{name, cos, value, extra, at}]} (100 pro Seite, offset ab 0, öffentlich)
 //   PUT /api/client/board {kind, region, game_uid, value, extra}  (Header Authorization: Bearer <Client-Token>)
 // cc = bester Club-Contest-Score (bleibt, bis ein höherer kommt), peak = aktuelle Peak-Punkte, mg = Match-Guess-Trefferquote in %.
 // peakdef = Abwehr-Siegquote in % aus dem Kampfprotokoll (extra "37/52" = gehalten/gesamt, ab 10 Abwehren), aktueller Wert.
 // cc zusätzlich je Club-Contest-Woche (Tabelle client_board_week, Grundlage der Wochen-Bestenliste im Discord): PUT darf t = Zeitpunkt des
-// Matches in ms mitschicken (höchstens 8 Tage alt), GET ?kind=cc&week=YYYY-MM-DD (Montag) oder week=now liefert die Woche.
+// Matches in ms mitschicken (höchstens 8 Tage alt). allTimeOnly: true setzt nur den Gesamtwert. GET ?kind=cc&week=YYYY-MM-DD (Montag) oder week=now liefert die Woche.
 // Nur für Spieler-IDs, die das Hub-Konto über PUT /api/client/profile eingetragen hat.
 const REGIONS = new Set(["gl", "jp", "pgl", "pjp"]);
 const BOARD = { cc: { max: 1e11, keep: "max" }, peak: { max: 1e7, keep: "last" }, mg: { max: 100, keep: "last" }, peakdef: { max: 100, keep: "last" } };
@@ -46,30 +46,33 @@ async function put(req, env) {
   if (kind === "peakdef") { const m = /^(\d{1,5})\/(\d{1,5})$/.exec(extra); if (!m || +m[2] < PEAKDEF_MIN || +m[1] > +m[2] || Math.abs(m[1] / m[2] * 100 - value) > 1) return err("bad_extra"); }
   const now = Date.now(), t = body.t === undefined ? now : +body.t;
   if (!Number.isFinite(t) || t > now + 10 * 60e3 || t < now - 8 * 864e5) return err("bad_t");
-  const better = `excluded.value >= client_board.value`;
+  const better = `excluded.value > client_board.value`;
+  const at = B.keep === "max" ? 'CASE WHEN excluded.value > client_board.value THEN excluded.at ELSE client_board.at END' : 'excluded.at';
   const v = B.keep === "max" ? `CASE WHEN ${better} THEN excluded.value ELSE client_board.value END` : `excluded.value`;
   const x = B.keep === "max" ? `CASE WHEN ${better} THEN excluded.extra ELSE client_board.extra END` : `excluded.extra`;
   await db.prepare(`INSERT INTO client_board (kind, region, game_uid, uid, value, extra, at) VALUES (?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(kind, region, game_uid) DO UPDATE SET value = ${v}, extra = ${x}, at = excluded.at`).bind(kind, region, game_uid, user.id, value, extra, Date.now()).run();
-  if (kind === "cc") await db.prepare(`INSERT INTO client_board_week (kind, region, week, game_uid, uid, value, at) VALUES (?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(kind, region, week, game_uid) DO UPDATE SET value = MAX(client_board_week.value, excluded.value), uid = excluded.uid, at = excluded.at`).bind(kind, region, ccWeek(t, region), game_uid, user.id, value, now).run();
+    ON CONFLICT(kind, region, game_uid) DO UPDATE SET value = ${v}, extra = ${x}, at = ${at}`).bind(kind, region, game_uid, user.id, value, extra, Date.now()).run();
+  if (kind === "cc" && body.allTimeOnly !== true) await db.prepare(`INSERT INTO client_board_week (kind, region, week, game_uid, uid, value, at) VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(kind, region, week, game_uid) DO UPDATE SET value = MAX(client_board_week.value, excluded.value), uid = excluded.uid, at = CASE WHEN excluded.value > client_board_week.value THEN excluded.at ELSE client_board_week.at END`).bind(kind, region, ccWeek(t, region), game_uid, user.id, value, now).run();
   return json({ ok: true });
 }
 async function get(env, url) {
   const kind = url.searchParams.get("kind") || "cc", region = url.searchParams.get("region") || "gl";
   if (!BOARD[kind] || !REGIONS.has(region)) return err("bad_board");
+  const offset = Number(url.searchParams.get("offset") || 0);
+  if (!Number.isSafeInteger(offset) || offset < 0) return err("bad_offset");
   let week = url.searchParams.get("week");
   if (week) {
     if (week === "now") week = ccWeek(Date.now(), region);
     if (kind !== "cc" || !/^\d{4}-\d\d-\d\d$/.test(week)) return err("bad_week");
     const ws = await env.ACCOUNTS_DB.prepare(`SELECT b.value, b.at, p.name, p.cos FROM client_board_week b JOIN client_profiles p ON p.region = b.region AND p.game_uid = b.game_uid
-      WHERE b.kind = ? AND b.region = ? AND b.week = ? ORDER BY b.value DESC, b.at ASC LIMIT 100`).bind(kind, region, week).all();
-    return json({ kind, region, week, at: Date.now(), rows: (ws.results || []).map(r => ({ name: r.name, cos: JSON.parse(r.cos || "{}"), value: r.value, extra: "", at: r.at })) }, 200, { "cache-control": "public, max-age=60" });
+      WHERE b.kind = ? AND b.region = ? AND b.week = ? ORDER BY b.value DESC, b.at ASC, b.game_uid ASC LIMIT 101 OFFSET ?`).bind(kind, region, week, offset).all();
+    return json({ kind, region, week, at: Date.now(), hasMore: ws.results.length > 100, rows: ws.results.slice(0, 100).map(r => ({ name: r.name, cos: JSON.parse(r.cos || "{}"), value: r.value, extra: "", at: r.at })) }, 200, { "cache-control": "public, max-age=60" });
   }
   const rs = await env.ACCOUNTS_DB.prepare(`SELECT b.value, b.extra, b.at, p.name, p.cos FROM client_board b JOIN client_profiles p ON p.region = b.region AND p.game_uid = b.game_uid
-    WHERE b.kind = ? AND b.region = ? ORDER BY b.value DESC, b.at ASC LIMIT 100`).bind(kind, region).all();
-  const rows = (rs.results || []).map(r => ({ name: r.name, cos: JSON.parse(r.cos || "{}"), value: r.value, extra: r.extra || "", at: r.at }));
-  return json({ kind, region, at: Date.now(), rows }, 200, { "cache-control": "public, max-age=60" });
+    WHERE b.kind = ? AND b.region = ? ORDER BY b.value DESC, b.at ASC, b.game_uid ASC LIMIT 101 OFFSET ?`).bind(kind, region, offset).all();
+  const rows = rs.results.slice(0, 100).map(r => ({ name: r.name, cos: JSON.parse(r.cos || "{}"), value: r.value, extra: r.extra || "", at: r.at }));
+  return json({ kind, region, at: Date.now(), hasMore: rs.results.length > 100, rows }, 200, { "cache-control": "public, max-age=60" });
 }
 export async function onRequest(ctx) {
   const { request: req, env } = ctx, url = new URL(req.url);
