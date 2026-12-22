@@ -160,9 +160,15 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 // CALIB 46 (22.12.2026, version 4.63.315): Futakuchi (1506) R2 as the game table (rule fuR2Serve).
 // CALIB 47 (22.12.2026, version 4.63.316): rule exhNoPassive on (the user's yes 22.12.2026): a card that starts a rally with 0 stamina
 //   triggers none of its skills that need stamina. Measured before: the 8 best CC teams 0 of 800 matches differ, Peak mean -0.02 points.
-HFH.CALIB = 47;
+// CALIB 48 (22.12.2026, version 4.63.318): the pause after a point, time.rallyBreak, 8.85 -> 10.6 s (the user's yes 22.12.2026). 36 complete
+//   CC matches with time: a rally lasts base + 1.27 s per ball contact. The base is 8.1 s on the PC of the old captures (13 matches,
+//   11.62 rallies per match), but 9.9 s in the uploads of other players (16 matches, 10.75 rallies; 13 of them 10.4 s). The simulator
+//   played 11.7 rallies against 10.8. With 10.6 it plays about 11.1 and shows 5.5 to 8.3 % fewer points for the best teams. 8.85 stays a valid setting
+//   for a fast device; a saved rule set that still has 8.85 gets the new default, an own value stays.
+HFH.CALIB = 48;
+HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
-  time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
+  time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   finishLastRally: true, blockTimeOnce: true, pSpikePoint: 1, firstSpikeReceived: 'prob', memBench: false,
   blockHit1: 0.44, blockHit2: 0.34, blockKill: 0.82, blockKill1: 0.146, blockKillCrit: 1, blockBack: 0, blockBack1: 0.435, blockStreak: false, pOppFreeBall: 0.088, pOppFreeBall1: 0.225,
   pSpikeScore: {first: 0.04, later: 1, opp2: 0.92}, pOppCrit: 0.05,
@@ -177,7 +183,7 @@ HFH.defaultCC = () => ({
   calib: HFH.CALIB,
   duration: 300,              // seconds of match clock (JP guide: 5 minutes)
   // time per touch, extra per skill and Ultimate, pause after a point, clock before the first serve (video: about 27 s per point)
-  time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
+  time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   earlyFinish: 3,             // the match ends at once when the opponent leads by this many points (game files: stage EarlyFinish 3,
                               // associationconstant BossMatchEarlyFinish 3; Club Contest rule text), 0 = off (4.63.98)
   finishLastRally: true,      // the clock is only checked when a rally ends: a started rally is played out (seen in the game)
@@ -588,6 +594,8 @@ HFH.migrateCC = cc => {
   if (v < 46) cc.fuR2Serve = true;
   // CALIB 47 (4.63.316): skills need stamina
   if (v < 47) cc.exhNoPassive = true;
+  // CALIB 48 (4.63.318): the pause after a point after the uploads of other players; an own value stays
+  if (v < 48 && cc.time && +cc.time.rallyBreak === HFH.RALLY_BREAK_OLD) cc.time = Object.assign({}, cc.time, {rallyBreak: C.time.rallyBreak});
   cc.calib = HFH.CALIB;
   return cc;
 };
