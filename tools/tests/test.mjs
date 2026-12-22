@@ -334,6 +334,11 @@ const done0 = (await call(client, U + "?summary=1")).j.servers.find((x) => x.id 
 await call(bot, UB, { headers: BOT, body: { op: "checks", data: { v: "2026-12-22", gl: { k: { [rk]: ["s", 0] } }, jp: { k: {} } } } });
 resetMemo();
 ok(have(rk, (await list1()).n) === LIST.need - 1, "nie belegt: die Zählung zeigt einen fehlenden Beleg");
+env.CLIENT_ADMINS = C;
+const pv = (await call(review, U.replace("/tests", "/review") + "?revoke=1", { headers: asUser(C) })).j;
+ok(pv.tests.some((x) => x.k === rk && x.srv === "gl") && pv.users.every((u) => u.lose <= u.total && u.rows.every((x) => x.k === rk && x.by))
+  && (await call(review, U.replace("/tests", "/review") + "?revoke=1", { headers: asUser(A) })).s === 403, "Vorschau zum Punkteabzug: nur für Emder, liest nur");
+delete env.CLIENT_ADMINS;
 ok((await call(client, U + "?summary=1")).j.servers.find((x) => x.id === "gl").done === done0 - 1 || (resetMemo(), (await call(client, U + "?summary=1")).j.servers.find((x) => x.id === "gl").done === done0 - 1), "Übersicht zählt ihn nicht als fertig");
 await botRun();
 const p9 = (await call(bot, UB + "?op=pending", { headers: BOT })).j.items.find((x) => x.id === v9.id);

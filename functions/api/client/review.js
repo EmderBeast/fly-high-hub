@@ -2,15 +2,39 @@
 // nicht" selbst. Was er nicht erklären kann, bleibt auf "wartet" und steht hier mit Grund und einem kurzen Auszug aus dem Mitschnitt.
 // Seite: /client/review/. Emder wie in feedback.js (Hash der Hub-Konto-ID oder CLIENT_ADMINS).
 //   GET  /api/client/review            → {items:[{id, k, nm, ti, srv, t, why, lines}], n, waiting}   n = unklar, waiting = noch nicht geprüft
+//   GET  /api/client/review?revoke=1   → Vorschau (ändert nichts): wieder offene Einträge und wer dafür Punkte bekommen hat
 //   POST /api/client/review {st:"y"|"n", rows:[{id, k}], why?}   freigeben (zählt, Punkte) oder ablehnen; höchstens 40 auf einmal
 // Discord-Beiträge schickt weiterhin nur der Bot; eine Freigabe hier löst keinen aus.
-import { ensure, json, err, loadList, decide, tokenUid, sessionUid } from "./tests.js";
+import { ensure, json, err, loadList, decide, tokenUid, sessionUid, reopened, counts } from "./tests.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"], MAX = 40;
 async function isAdmin(uid, env) {
   if (!uid) return false;
   if (String(env.CLIENT_ADMINS || env.CAP_ADMINS || "").split(",").map(x => x.trim()).filter(Boolean).includes(uid)) return true;
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(uid));
   return ADMIN_H.includes([...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""));
+}
+// Vorschau zum Punkteabzug (22.12.2026, Emders Auftrag): liest nur. by = wer den Beleg angenommen hat ("unchecked" = vor der Prüfung gezählt)
+async function preview(db, L) {
+  const tests = [], rows = [];
+  for (const s of L.servers) {
+    const n = await counts(db, s.id), again = await reopened(db, L, s.id, 0, n);
+    for (const k of again) {
+      const it = L.by.get(k);
+      tests.push({ srv: s.id, k, nm: it.nm, ti: it.ti, base: (s.base && it.base && it.base[s.base]) || 0, uploads: n[k] || 0 });
+    }
+    if (!again.size) continue;
+    const rs = await db.prepare(`SELECT l.uid, l.k, l.pts, l.first, l.t, u.name, p.st, p.by FROM st_ledger l LEFT JOIN users u ON u.id = l.uid
+      LEFT JOIN client_simdata d ON d.mh = l.mh LEFT JOIN st_proofs p ON p.sid = d.id AND p.k = l.k
+      WHERE l.src = 'auto' AND l.srv = ?`).bind(s.id).all();
+    for (const r of rs.results || []) if (again.has(r.k)) rows.push({ uid: r.uid, name: r.name || "", srv: s.id, k: r.k, pts: r.pts, first: !!r.first, t: r.t, by: r.st === "y" ? r.by || "" : "unchecked" });
+  }
+  const users = [];
+  for (const uid of new Set(rows.map(r => r.uid))) {
+    const mine = rows.filter(r => r.uid === uid);
+    const t = await db.prepare(`SELECT COALESCE(SUM(pts), 0) AS p FROM st_ledger WHERE uid = ?`).bind(uid).first();
+    users.push({ name: mine[0].name, total: t.p, lose: mine.reduce((a, r) => a + r.pts, 0), rows: mine.map(({ uid: _, name: __, ...r }) => r) });
+  }
+  return { tests, users: users.sort((a, b) => b.lose - a.lose) };
 }
 const parse = s => { try { const a = JSON.parse(s); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 
@@ -20,6 +44,7 @@ export async function onRequest({ request: req, env }) {
     await ensure(db);
     if (!(await isAdmin(await tokenUid(req, db), env)) && !(await isAdmin(await sessionUid(req, db), env))) return err("forbidden", 403);
     const L = await loadList(env, req);
+    if (req.method === "GET" && new URL(req.url).searchParams.get("revoke")) return json(await preview(db, L));
     if (req.method === "GET") {
       const rs = await db.prepare(`SELECT p.sid AS id, p.k, p.srv, p.why, x.x, s.t FROM st_proofs p JOIN client_simdata s ON s.id = p.sid
         LEFT JOIN st_excerpts x ON x.sid = p.sid AND x.k = p.k WHERE p.st = 'p' AND p.by IS NOT NULL ORDER BY p.k, p.sid LIMIT 1000`).all();
