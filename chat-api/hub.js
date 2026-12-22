@@ -4,7 +4,7 @@
 
 // hub.json (Wiki, aus dem Hub) + tiertest.json (Tierlisten-Test des CC-Simulators, tools/tiertest-wissen.cjs)
 // + extra.json (Peak-Tierliste/-Potentials/-Rollen, Bald in Global, CC-Resonanz/Memory; tools/hub-extra.cjs)
-// Web-Fassung (Cloudflare): die Daten kommen fertig zusammengeführt aus ../chat-api/daten.js (tools/chat-wissen.cjs).
+// Web-Fassung (Cloudflare): die Daten kommen fertig zusammengeführt aus ../chat-api/daten.js (tools/wissen/build.cjs).
 let HUB = null;
 function load(DATA) {
   if (!HUB) {

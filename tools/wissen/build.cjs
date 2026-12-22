@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+// Wissen von Discord-Bot und Web-Chat aus den Dateien des Hubs (22.12.2026). Vorher lag das in sieben Skripten im Bot-Ordner auf dem PC und
+// musste von Hand gestartet werden; dadurch waren Bestteams, Potentials und Peak-Meta wochenlang alt.
+//   node tools/wissen/build.cjs           (nach tools/discord/build.cjs, daraus kommen die Bestteam-Einträge)
+// Schreibt
+//   discord/wissen.json                   für den Bot: { hash, version, files: {"10-beste-teams.md": …}, hub: { banners, release, …, chunks } }
+//   chat-api/daten.js, chat-api/prompt.js für den Web-Chat (functions/api/chat.js)
+// Läuft im Workflow "Discord content" bei jeder Änderung an den Quellen. Gleiche Quellen ergeben gleiche Dateien (kein Datum von heute).
+// Von Hand gepflegt: fest/*.md (Texte) und web-regeln.md (Regeln des Web-Chats).
+"use strict";
+const fs = require("fs"), path = require("path"), crypto = require("crypto");
+const HUB = path.resolve(__dirname, "../.."), CHAT = path.join(HUB, "chat-api");
+const read = (...p) => fs.readFileSync(path.join(HUB, ...p), "utf8").replace(/\r/g, "");
+const fest = (f) => read("tools", "wissen", "fest", f).trim();
+
+const wiki = require("./wiki.cjs")(HUB), extra = require("./extra.cjs")(HUB), cc = require("./cc.cjs")(HUB);
+
+// ---------- die acht Bestteams komplett, aus den fertigen Discord-Beiträgen ----------
+const plain = (s) => String(s || "").replace(/\*\*|https?:\/\/\S+/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\n{2,}/g, "\n").trim();
+const OPP = { r: "Receive", p: "Power", q: "Quick", b: "Block" }, OWN = { r: "Power", p: "Block", q: "Receive", b: "Quick" };
+const teamChunks = [], coachLines = [];
+for (const post of JSON.parse(read("discord", "content.json")).forums["top-teams"].posts) {
+  const m = post.key.match(/^cc-(g|jp)-([rpqb])$/); if (!m) continue;
+  const reg = m[1] === "g" ? "Global" : "JP", opp = OPP[m[2]], name = `best CC team ${reg} vs ${opp}`;
+  const parts = post.messages.flatMap((x) => x.embeds || []).slice(1).map((e) => [plain(e.title), plain(e.description)]);
+  const why = parts.filter(([t]) => /Why this team works/.test(t)), rest = parts.filter(([t]) => !/Why this team works|Common mistakes/.test(t));
+  if (rest.length < 3 || !why.length) throw new Error("Discord-Beitrag unvollständig: " + post.key);
+  const B = cc.best(m[1], m[2]), co = B.coach, coach = `${extra.coachNm(co.id)}${co.target ? `, bonus on ${extra.nm(+co.target)}` : ""}`;
+  coachLines.push(`- ${reg} gegen ${opp}: ${coach}`);
+  const keys = `best cc team club contest ${reg} ${reg === "JP" ? "japan" : ""} vs against ${opp} ${OWN[m[2]]} team lineup subs coach memories potentials settings replacement`.toLowerCase();
+  const join = (list) => list.map(([t, d]) => `${t.replace(/^\P{L}+/u, "")}:\n${d}`).join("\n");
+  teamChunks.push({ kind: "cc-team", max: 9000, title: `Best CC team ${reg} vs ${opp} (own specialty ${OWN[m[2]]}): lineup and settings`, keys,
+    text: `The ${name} of the CC simulator ${cc.version}, everything fully built. Page: https://fly-high-hub.pages.dev/#cc/meta\n${join(rest)}\nCoach: ${coach}.${extra.pasOf(co)}` });
+  teamChunks.push({ kind: "cc-team", max: 7000, title: `Best CC team ${reg} vs ${opp}: why it works`, keys: `${keys} why works reason skills`,
+    text: `Why the ${name} works (CC simulator ${cc.version}):\n${join(why)}` });
+}
+if (teamChunks.length !== 16) throw new Error("Es fehlen Bestteams in discord/content.json");
+
+const coaches = ["# Coaches", "",
+  "Effekte wie im Spiel, Werte je Coach-Stufe 1/2/3 durch / getrennt. Nur diese Angaben verwenden, nichts dazuerfinden. Welche PAs (Positional Advantages) ein Team nimmt, steht im Eintrag des Teams (search_wiki \"best CC team Global vs Power\" bzw. \"peak meta global attack #1\").", "",
+  ...wiki.chunks.filter((c) => c.kind === "coach").map((c) => "- " + c.text.replace(/^Coach /, "").replace(/ \(values per level separated by \/\)$/, "")),
+  "", "## Coach der besten CC-Teams", ...coachLines].join("\n");
+
+const peak = require("./peak-text.cjs")(path.join(HUB, "peak")).trim();
+const files = {
+  "10-beste-teams.md": cc.teams.trim(), "11-tierliste.md": cc.tier.trim(), "12-peak.md": peak, "14-coaches.md": coaches,
+  "15-hub-seite.md": fest("15-hub-seite.md").replace("{{SEITEN}}", require("./seiten.cjs")(HUB)),
+  "16-ssr-cc.md": fest("16-ssr-cc.md"), "17-formel.md": fest("17-formel.md"), "18-videos.md": fest("18-videos.md"),
+};
+
+// gemessene Memory-Vergleiche (tools/mem-wissen.cjs), Auswechsel-Wissen (tools/sub-wissen.cjs), Videos (tools/video/vid-wissen.cjs)
+const more = ["memwissen", "subwissen", "vidwissen"].flatMap((f) => JSON.parse(read("chat-api", f + ".json")).chunks);
+const chunks = [...wiki.chunks, ...teamChunks, ...cc.chunks, ...extra.chunks, ...more];
+const SITE = "https://fly-high-hub.pages.dev/";
+for (const c of chunks) c.text = String(c.text || "").replace(/https:\/\/claude\.ai\/artifact\/Hzk2J5V4nWn73TZ7fp58Mx/g, SITE);
+const hub = { ...wiki, chunks };
+
+const NAME = new RegExp("\\bE" + "mre\\b");
+const write = (f, txt) => {
+  if (NAME.test(txt)) throw new Error("echter Name in " + f);
+  fs.writeFileSync(path.join(HUB, f), txt);
+};
+const body = { version: cc.version, files, hub };
+write("discord/wissen.json", JSON.stringify({ hash: crypto.createHash("sha1").update(JSON.stringify(body)).digest("hex").slice(0, 12), ...body }));
+
+// ---------- Web-Chat ----------
+const { window: w } = (() => { const c = {}; c.window = c; require("vm").runInNewContext(read("wiki/lib/hfh-data.js"), c); return c; })();
+const simChars = Object.values(w.HFH_RAW.characters).map((c) => ({ id: c.id, name: c.name, rarity: c.rarity }));
+// JSON.parse auf einen Text ist beim Start schneller als ein riesiges Objekt
+write("chat-api/daten.js", `// Erzeugt mit tools/wissen/build.cjs. Nicht von Hand ändern.\nexport default JSON.parse(${JSON.stringify(JSON.stringify({ ...hub, simChars }))});\n`);
+const wissen = Object.entries({ "00-ueber-emder.md": fest("00-ueber-emder.md"), ...files }).map(([f, t]) => `<datei name="${f}">\n${t}\n</datei>`).join("\n\n");
+const prompt = read("tools", "wissen", "web-regeln.md").trim().replace("{{WISSEN}}", () => wissen);
+// Über 100.000 Tokens kostet jede Anfrage an Haiku das Fünffache. Gemessen: etwa 2,1 Zeichen je Token.
+if (prompt.length > 170000) throw new Error(`Prompt des Web-Chats zu lang: ${prompt.length} Zeichen, höchstens 170000 (Preisstufe ab 100.000 Tokens)`);
+write("chat-api/prompt.js", `// Erzeugt mit tools/wissen/build.cjs. Nicht von Hand ändern.\nexport const SYSTEM = ${JSON.stringify(prompt)};\n`);
+
+const by = {}; for (const c of chunks) by[c.kind] = (by[c.kind] || 0) + 1;
+console.log(`Simulator ${cc.version}, ${chunks.length} Einträge`, by);
+console.log("Prompt-Dateien (Zeichen):", Object.fromEntries(Object.entries(files).map(([f, t]) => [f, t.length])), "Web-Prompt gesamt:", prompt.length);

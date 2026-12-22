@@ -1,10 +1,27 @@
 name: Discord content
-# Baut discord/content.json (Top-Teams, CC-Tipps, YouTube-Liste) und die Teambilder neu, wenn sich die Bestteams
-# oder die Generatoren ändern. Der Bot liest die Datei von der live Seite und bearbeitet seine Forum-Beiträge.
+# Baut alles neu, was aus den Simulator- und Wiki-Dateien abgeleitet ist, sobald sich eine Quelle ändert:
+# - discord/content.json (Top-Teams, CC-Tipps, YouTube-Liste) und die Teambilder; der Bot bearbeitet damit seine Forum-Beiträge
+# - discord/wissen.json (Wissen des Bots) und chat-api/{daten,prompt}.js (Web-Chat), tools/wissen/build.cjs
+# - me/data.js ("Für dich") und search/index.json (Suche oben)
 on:
   push:
     branches: [main]
-    paths: [cc/index.html, cc/teamshot.js, wiki/lib/hfh-data.js, wiki/lib/wiki.js, wiki/lib/matchguess.js, tools/discord/**]
+    paths:
+      - cc/index.html
+      - cc/teamshot.js
+      - cc/data/**
+      - cc/guide/**
+      - peak/*.js
+      - peak/index.html
+      - pot/data.js
+      - wiki/index.html
+      - wiki/lib/**
+      - hub/shell.js
+      - chat-api/*.json
+      - tools/discord/**
+      - tools/wissen/**
+      - tools/search/**
+      - tools/me/**
   workflow_dispatch:
 permissions:
   contents: write
@@ -42,6 +59,11 @@ jobs:
             kill $srv
             node tools/discord/build.cjs
           fi
+          node tools/wissen/build.cjs
+          node tools/wissen/test.mjs
+          node tools/search/build-index.cjs
+          node tools/me/build.cjs
+          node tools/discord/nur-datum.cjs discord/content.json discord/mg.json me/data.js
           EOF
           bash /tmp/bauen.sh
       - name: Speichern
@@ -50,9 +72,9 @@ jobs:
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
           # Kam inzwischen ein anderer Commit auf main, vom neuen Stand aus noch einmal bauen (wie tests-list.yml)
           for i in 1 2 3 4 5; do
-            git add discord
+            git add discord chat-api search/index.json me/data.js
             if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
-            git commit -q -m "Discord-Inhalt neu gebaut (Top-Teams, CC-Tipps)"
+            git commit -q -m "Abgeleitete Daten neu gebaut (Discord-Inhalt, Wissen, Suche, Für dich)"
             git push && exit 0
             sleep 5
             git fetch -q origin main && git reset -q --hard origin/main
