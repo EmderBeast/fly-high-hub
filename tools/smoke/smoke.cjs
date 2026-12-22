@@ -186,6 +186,16 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
         await p.click('#prefs [data-untab="cc/meta"]'); await p.waitForTimeout(300);
         if (await p.$('#bar a.tab.own[data-t="cc/meta"]') || !(await p.$('#bar .dd[data-a="cc-home"] a[href="#cc/meta"]'))) errs.push('customize: “Back into the menu” failed');
         await p.keyboard.press('Escape');
+        // Reiter mit der Maus ziehen wie Browser-Tabs (Emder 22.12.2026): „Exercising questions“ vor CC, Reihenfolge bleibt gespeichert
+        const from = await p.locator('#bar > [data-k="t:wiki/exercising-questions"]').boundingBox(), to = await p.locator('#bar > [data-k="cc-home"]').boundingBox();
+        const before = await p.evaluate(() => location.hash);
+        await p.mouse.move(from.x + from.width / 2, from.y + from.height / 2); await p.mouse.down();
+        await p.mouse.move(to.x + 3, from.y + from.height / 2, { steps: 12 }); await p.mouse.up(); await p.waitForTimeout(400);
+        const order = () => p.evaluate(() => [...document.getElementById('bar').children].map(e => e.dataset.k).filter(Boolean));
+        const after = await order();
+        if (after.indexOf('t:wiki/exercising-questions') > after.indexOf('cc-home')) errs.push('drag tab: order unchanged ' + after.join(' '));
+        if (await p.evaluate(() => location.hash) !== before) errs.push('drag tab: opened the page');
+        if (!(await p.evaluate(() => (JSON.parse(localStorage.getItem('hfh:ui') || '{}').order || {}).bar))) errs.push('drag tab: order not saved');
         await p.goto(`${BASE}/index.html#peak/lineup`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
         if (await p.isVisible('#side')) errs.push('unexpected desktop sidebar');
         const cur = await p.evaluate(() => { const e = document.querySelector('#bar .dd [aria-current="page"]'); return e ? e.getAttribute('href') : ''; });

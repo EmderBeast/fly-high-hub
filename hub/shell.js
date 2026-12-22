@@ -247,11 +247,19 @@
   const RROW = {}; R.forEach(r => { RROW[r[0]] = r; });
   const ownTabs = () => Object.keys(prefs.tabs).filter(id => ROUTE[id]);
   const areaOrder = () => mergeOrder(prefs.order.areas, AREA_ORDER.filter(a => a !== "more").concat(ownTabs().map(id => TK + id), "more")).filter(a => a !== "more").concat("more");
+  // Reihenfolge der ganzen Leiste oben (22.12.2026, Emder: Reiter ziehen wie Browser-Tabs): "home", "cl" (Client), "tb" (Team Builder),
+  // Bereiche und eigene Reiter. Gespeichert in order.bar; ohne eigene Reihenfolge wie bisher (Team Builder hinter Peak).
+  const barOrder = () => {
+    const def = ["home", "cl"].concat(areaOrder());
+    def.splice(def.indexOf("peak-home") + 1, 0, "tb");
+    return mergeOrder(prefs.order.bar, def);
+  };
+  const isAreaKey = k => !["home", "cl", "tb"].includes(k);
   // Seiten, die jemand in dieses Menü verschoben hat, stehen ohne eigene Reihenfolge hinten (nicht an ihrer Stelle in R)
   const pagesOf = a => { const rows = R.filter(r => r[1] === a && !MERGED[r[0]]), l = mergeOrder(prefs.order.pages[a], rows.filter(r => !prefs.move[r[0]]).concat(rows.filter(r => prefs.move[r[0]])).map(r => r[0])).map(id => RROW[id]); return COLS[a] ? COLS[a].flatMap(g => l.filter(r => r[2] === g)) : l; };
   // Gruppen-Überschriften nur, solange jede Gruppe am Stück steht (eigene Reihenfolge kann sie mischen)
   const grouped = rows => { const seen = []; return rows.every((r, i) => { if (i && rows[i - 1][2] === r[2]) return true; if (seen.includes(r[2])) return false; seen.push(r[2]); return true; }); };
-  const orderCustom = () => !!(prefs.order.areas && prefs.order.areas.length) || Object.keys(prefs.order.pages).some(a => (prefs.order.pages[a] || []).length);
+  const orderCustom = () => !!(prefs.order.bar && prefs.order.bar.length) || !!(prefs.order.areas && prefs.order.areas.length) || Object.keys(prefs.order.pages).some(a => (prefs.order.pages[a] || []).length);
   const shownR = a => pagesOf(a).filter(r => !hidden(r[0]));
   // eigener Reiter (tabs) steht nicht mehr im Aufklapp-Menü seines Bereichs; ein Bereich ganz ohne weitere Seiten fällt weg
   const areaShown = a => isTab(a) ? !!ROUTE[tabId(a)] && !hidden(tabId(a)) : shownR(a).some(r => !prefs.tabs[r[0]]);
@@ -279,14 +287,14 @@
       all: "Alle anhaken", rec: "Einsteiger-Auswahl", pin: "Oben anheften", reset: "Alles zurücksetzen",
       ren: "Umbenennen", moveT: "In welchem Menü", std: "Standard", origT: "Ursprünglicher Name", custReset: "Namen und Menüs zurücksetzen", ownTab: "⭐ Eigener Reiter oben", icoT: "Emoji wählen", icoIn: "Oder eigenes Emoji eintippen", untab: "Zurück ins Menü",
       custD: "Mit ✏️ gibst du einer Seite einen eigenen Namen (leer lassen = wieder der normale Name). Mit der Auswahl daneben schiebst du sie in ein anderes Menü, zum Beispiel „CC Potentials“ zu „Charaktere“, oder machst sie mit „⭐ Eigener Reiter oben“ zu einem eigenen Hauptpunkt in der Leiste. Das Emoji davor wählst du selbst: Klick auf das Emoji im Kasten des Reiters.",
-      order: "Reihenfolge", orderD: "Ziehe Bereiche (Tabs oben) und Seiten am Griff ⠿ an die Stelle, die du willst – am Handy Griff gedrückt halten und ziehen. Die Pfeile ▲ ▼ gehen auch. Neue Seiten reihen sich von selbst ein.", orderReset: "Reihenfolge zurücksetzen", orderBtn: "Reihenfolge ändern", drag: "Ziehen zum Verschieben", up: "Nach vorne", down: "Nach hinten", pinsH: "📌 Angepinnt (Startseite, „Für dich“ und Leiste oben)", unpin: "Lösen", close: "Fertig", saved: "Wird sofort gespeichert und gilt für Wiki, CC-Simulator, Peak und Team-Scanner." },
+      order: "Reihenfolge", orderD: "Die Reiter oben kannst du auch direkt mit der Maus ziehen, wie Browser-Tabs (mit dem Finger: lange drücken). Hier ziehst du Bereiche (Tabs oben) und Seiten am Griff ⠿ an die Stelle, die du willst – am Handy Griff gedrückt halten und ziehen. Die Pfeile ▲ ▼ gehen auch. Neue Seiten reihen sich von selbst ein.", orderReset: "Reihenfolge zurücksetzen", orderBtn: "Reihenfolge ändern", drag: "Ziehen zum Verschieben", up: "Nach vorne", down: "Nach hinten", pinsH: "📌 Angepinnt (Startseite, „Für dich“ und Leiste oben)", unpin: "Lösen", close: "Fertig", saved: "Wird sofort gespeichert und gilt für Wiki, CC-Simulator, Peak und Team-Scanner." },
     en: { mode: "View", modes: { beginner: "Beginner", custom: "Custom", pro: "Pro (all)" }, modeT: { beginner: "Recommended selection to start with", custom: "Your own selection from ⚙️ Customize", pro: "Every page, more numbers and settings in all apps" }, title: "Customize", btn: "Customize", look: "Look", theme: "Style", themes: { hall: "Arena (default)", plain: "Plain", light: "Light (beta)" }, acc: "Accent colour", accs: { teal: "Teal", orange: "Orange", green: "Green", violet: "Violet", pink: "Pink" }, size: "Text size", sizes: { s: "Small", m: "Normal", l: "Large" },
       menu: "Menu", menus: { top: "Top (default)", both: "Top and left", side: "Left only" },
       pages: "What should be shown?", pagesD: "As soon as you change a tick, the view switches to “Custom”. “Pro (all)” shows everything at any time; back on “Custom” your selection returns. Hidden pages still open from links. Use ★ to pin a page. Pin players, videos, teams and more with 📌 right on the content.", proNow: "“Pro (all)” is on right now: everything is shown. The ticks show your “Custom” selection.",
       all: "Tick all", rec: "Beginner selection", pin: "Pin to top bar", reset: "Reset everything",
       ren: "Rename", moveT: "Which menu", std: "default", origT: "Original name", custReset: "Reset names and menus", ownTab: "⭐ Own tab in the bar", icoT: "Pick an emoji", icoIn: "Or type your own emoji", untab: "Back into the menu",
       custD: "With ✏️ you give a page your own name (leave it empty for the normal name again). The list next to it moves the page to another menu, for example “CC Potentials” to “Characters”, or makes it a main tab of its own in the bar with “⭐ Own tab in the bar”. You pick its emoji yourself: click the emoji in the tab's box.",
-      order: "Order", orderD: "Drag sections (top tabs) and pages by the ⠿ handle to where you want them – on a phone, press and hold the handle, then drag. The ▲ ▼ arrows work too. New pages slot in by themselves.", orderReset: "Reset order", orderBtn: "Change order", drag: "Drag to move", up: "Move earlier", down: "Move later", pinsH: "📌 Pinned (home, “For you” and top bar)", unpin: "Unpin", close: "Done", saved: "Saved right away and used in the Wiki, CC simulator, Peak and Team scanner." }
+      order: "Order", orderD: "You can also drag the top tabs straight in the bar, like browser tabs (on touch: press and hold first). Here, drag sections (top tabs) and pages by the ⠿ handle to where you want them – on a phone, press and hold the handle, then drag. The ▲ ▼ arrows work too. New pages slot in by themselves.", orderReset: "Reset order", orderBtn: "Change order", drag: "Drag to move", up: "Move earlier", down: "Move later", pinsH: "📌 Pinned (home, “For you” and top bar)", unpin: "Unpin", close: "Done", saved: "Saved right away and used in the Wiki, CC simulator, Peak and Team scanner." }
   };
   const ICO_PICK = ["❓", "⭐", "🔥", "🏐", "🏔️", "⚔️", "🛡️", "👑", "🏆", "🎯", "💎", "🎁", "🃏", "👤", "🧩", "📷", "🎬", "📅", "📊", "📈", "🧮", "🔬", "📜", "💬", "🤝", "🔔", "⚡", "💪", "🧠", "✏️", "📌", "🚀"];
   const ACC_HEX = { teal: "#63d4e2", orange: "#f6a53a", green: "#5fd88a", violet: "#ae94ff", pink: "#ff7eb6" };
@@ -530,13 +538,13 @@
     const full = mq.matches || prefs.menu !== "top" && id0 !== TB;
     let h = "";
     if (full) {
-      h += `<a class="home${isHome ? " cur" : ""}" href="#wiki/home"><span class="ico">🏠</span>${t.home}</a>`;
-      areaOrder().forEach((a, i, all) => {
-        if (isTab(a)) { const id = tabId(a); if (areaShown(a) || id === id0) h += `<a class="home own${ownOn(id, id0) ? " cur" : ""}" href="${ownHref(id)}"><span class="ico">${esc(prefs.tabs[id])}</span>${esc(nm(ROUTE[id]))}</a>`; return; }
+      barOrder().filter(a => a !== "cl" && a !== "tb").forEach((a, i, all) => {
+        if (a === "home") { h += `<a class="home${isHome ? " cur" : ""}" data-k="home" href="#wiki/home"><span class="ico">🏠</span>${t.home}</a>`; return; }
+        if (isTab(a)) { const id = tabId(a); if (areaShown(a) || id === id0) h += `<a class="home own${ownOn(id, id0) ? " cur" : ""}" data-k="${esc(a)}" href="${ownHref(id)}"><span class="ico">${esc(prefs.tabs[id])}</span>${esc(nm(ROUTE[id]))}</a>`; return; }
         if (!areaShown(a) && a !== act) return;
         if (a === "pro" && i === all.length - 1) h += `<div class="sep"></div>`;
         const A = AREAS[a], open = a === act || openAreas.has(a), cu = a === act && !(id0 && prefs.tabs[id0] && !curArea);
-        h += `<div class="area${open ? " open" : ""}${cu ? " cur" : ""}" data-a="${a}"><a href="#${a}"><span class="ico">${A.ico}</span>${A[L()]}<i class="chev"></i></a><ul>${pageList(a, id0)}</ul></div>`;
+        h += `<div class="area${open ? " open" : ""}${cu ? " cur" : ""}" data-k="${a}" data-a="${a}"><a href="#${a}"><span class="ico">${A.ico}</span>${A[L()]}<i class="chev"></i></a><ul>${pageList(a, id0)}</ul></div>`;
       });
       h += dcCard();
     }
@@ -591,18 +599,17 @@
   try { new MutationObserver(() => { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(fitTop); }).observe(document.getElementById("top"), { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); } catch (e) {}
   function renderBar() {
     const t = TX[L()], r0 = currentRoute(), act = curArea || (r0 && (r0.id === "wiki/home" ? "home" : r0.area)), id0 = r0 && r0.id;
-    let h = `<a class="tab${act === "home" ? " cur" : ""}" href="#wiki/home"${act === "home" ? ' aria-current="page"' : ""}><i class="ti" aria-hidden="true">🏠</i> ${t.home}</a>`;
+    const seg = {};
+    seg.home = `<a class="tab${act === "home" ? " cur" : ""}" data-k="home" href="#wiki/home"${act === "home" ? ' aria-current="page"' : ""}><i class="ti" aria-hidden="true">🏠</i> ${t.home}</a>`;
     // Feste Reiter (Emder 17.12.2026): Team Builder hinter Peak (ohne Peak hinter CC, sonst gleich nach Start), Client direkt nach Home
     const tbOn = id0 === TB && !curArea;
-    const tbTab = ROUTE[TB] && (!hidden(TB) || tbOn) ? `<a class="tab tb${tbOn ? " cur" : ""}" href="#${TB}"${tbOn ? ' aria-current="page"' : ""} title="${esc(ROUTE[TB]["d" + L()])}"><i class="ti" aria-hidden="true">${ICO[TB]}</i> <span class="tbl">${esc(nm(ROUTE[TB]))}</span><span class="tbs">${t.tbShort}</span></a>` : "";
-    const clTab = ROUTE[CL] && !hidden(CL) ? `<a class="tab cl" href="${EXT[CL]}" title="${esc(ROUTE[CL]["d" + L()])}"><i class="ti" aria-hidden="true">${ICO[CL] || "🖥️"}</i> <span>${t.client}</span></a>` : "";
+    const tbTab = ROUTE[TB] && (!hidden(TB) || tbOn) ? `<a class="tab tb${tbOn ? " cur" : ""}" data-k="tb" href="#${TB}"${tbOn ? ' aria-current="page"' : ""} title="${esc(ROUTE[TB]["d" + L()])}"><i class="ti" aria-hidden="true">${ICO[TB]}</i> <span class="tbl">${esc(nm(ROUTE[TB]))}</span><span class="tbs">${t.tbShort}</span></a>` : "";
+    const clTab = ROUTE[CL] && !hidden(CL) ? `<a class="tab cl" data-k="cl" href="${EXT[CL]}" title="${esc(ROUTE[CL]["d" + L()])}"><i class="ti" aria-hidden="true">${ICO[CL] || "🖥️"}</i> <span>${t.client}</span></a>` : "";
     const tabs = areaOrder().filter(a => areaShown(a) || a === act || isTab(a) && tabId(a) === id0), ownCur = !!(id0 && prefs.tabs[id0] && !curArea);
-    const tbAfter = tabs.includes("peak-home") ? "peak-home" : tabs.includes("cc-home") ? "cc-home" : "";
-    h += clTab;
-    if (!tbAfter) h += tbTab;
+    seg.cl = clTab; seg.tb = tbTab;
     tabs.forEach(a => {
       if (isTab(a)) { const id = tabId(a), on = ownOn(id, id0);
-        h += `<a class="tab own${on ? " cur" : ""}" href="${ownHref(id)}" data-t="${esc(id)}"${on ? ' aria-current="page"' : ""} title="${esc(ROUTE[id]["d" + L()] || "")}"><i class="ti" aria-hidden="true">${esc(prefs.tabs[id])}</i> <span>${esc(nm(ROUTE[id]))}</span></a>`;
+        seg[a] = `<a class="tab own${on ? " cur" : ""}" data-k="${esc(a)}" href="${ownHref(id)}" data-t="${esc(id)}"${on ? ' aria-current="page"' : ""} title="${esc(ROUTE[id]["d" + L()] || "")}"><i class="ti" aria-hidden="true">${esc(prefs.tabs[id])}</i> <span>${esc(nm(ROUTE[id]))}</span></a>`;
         return; }
       const A = AREAS[a], all = pagesOf(a), many = !!COLS[a] || all.filter(r => !hidden(r[0])).length > 8;
       // je Gruppe ein eigener Block, damit Überschrift und Seiten in derselben Spalte bleiben (gemischte eigene Reihenfolge: ein Block)
@@ -610,10 +617,10 @@
         const li = pageList(a, id0, g); return li ? `<ul data-g="${g}">${li}</ul>` : "";
       }).join("") : `<ul>${pageList(a, id0)}</ul>`;
       const cu = a === act && !tbOn && !ownCur;
-      h += `<div class="dd${cu ? " cur" : ""}" data-a="${a}"><a class="tab" href="#${a}" aria-haspopup="true"${cu ? ' aria-current="true"' : ""}><i class="ti" aria-hidden="true">${A.ico}</i> ${A.s ? `<span class="al">${A[L()]}</span><span class="as">${A.s[L()]}</span>` : A[L()]}<i class="chev"></i></a>
+      seg[a] = `<div class="dd${cu ? " cur" : ""}" data-k="${a}" data-a="${a}"><a class="tab" href="#${a}" aria-haspopup="true"${cu ? ' aria-current="true"' : ""}><i class="ti" aria-hidden="true">${A.ico}</i> ${A.s ? `<span class="al">${A[L()]}</span><span class="as">${A.s[L()]}</span>` : A[L()]}<i class="chev"></i></a>
         <div class="ddp${many ? " two" : ""}${COLS[a] ? " cols" : ""}"><a class="ddh" href="#${a}"><b>${(A.l || A)[L()]}</b><span>${esc(A.d[L()])}</span></a><div class="ddc">${list}</div><button type="button" class="ddo orderOpen">↕ ${PX[L()].orderBtn}</button></div></div>`;
-      if (a === tbAfter) h += tbTab;
     });
+    let h = barOrder().map(k => seg[k] || "").join("");
     const pins = pinList().filter(p => !(p.k === "page" && (p.h === TB || p.h === CL))), pa = p => `<a class="tab pin${p.h === id0 || p.h === curH() && p.k !== "ccteam" && p.k !== "peakteam" ? " cur" : ""}" href="#${esc(p.h)}" data-pinopen="${esc(p.id)}" title="${esc(pinSub(p))}">${pinIco(p)} ${esc(short(p.t, 20))}</a>`;
     if (pins.length) {
       h += `<span class="bsep"></span>` + pins.slice(0, 3).map(pa).join("");
@@ -751,7 +758,10 @@
     prefsEl.querySelectorAll(".pclose, .pdone").forEach(b => b.addEventListener("click", closePrefs));
   }
   function setOrder(kind, a, list) {
-    if (kind === "area") prefs.order.areas = list;
+    if (kind === "area") {
+      if (prefs.order.bar) { const l = list.filter(k => k !== "more"); let i = 0; prefs.order.bar = barOrder().map(k => isAreaKey(k) && k !== "more" ? l[i++] : k); }
+      prefs.order.areas = list;
+    }
     else if (kind === "pin") return pinOrder(list);
     else prefs.order.pages[a] = list;
     savePrefs();
@@ -795,6 +805,69 @@
       });
     });
   }
+  // Reiter direkt ziehen wie Browser-Tabs: Maus sofort, Finger/Stift erst nach langem Drücken (sonst scrollt bzw. tippt man).
+  // box = Leiste oben (quer) oder Menü links (längs); gezogen werden die direkten Kinder mit data-k.
+  function saveBarOrder(seen) {
+    const all = barOrder(), vis = seen.filter(k => all.includes(k)); let i = 0;
+    prefs.order.bar = all.map(k => vis.includes(k) ? vis[i++] : k);
+    prefs.order.areas = prefs.order.bar.filter(isAreaKey);
+    savePrefs();
+  }
+  function dragTabs(box, axis) {
+    if (!box) return;
+    const X = axis === "x";
+    box.addEventListener("dragstart", e => e.preventDefault());   // sonst zieht der Browser den Link selbst
+    box.addEventListener("pointerdown", e => {
+      if (e.button > 0 || e.target.closest(".ddp, ul, select, button")) return;
+      const it = e.target.closest("[data-k]"); if (!it || it.parentNode !== box) return;
+      const items = () => [...box.children].filter(x => x.dataset.k);
+      const touch = e.pointerType !== "mouse", pos = ev => X ? ev.clientX : ev.clientY;
+      const x0 = e.clientX, y0 = e.clientY, start = items().map(x => x.dataset.k).join();
+      let on = false, p = pos(e), grab = 0, off = 0, timer = 0;
+      const rect = el => { const r = el.getBoundingClientRect(); return X ? [r.left, r.width] : [r.top, r.height]; };
+      const begin = () => {
+        on = true; grab = pos({ clientX: x0, clientY: y0 }) - rect(it)[0];
+        it.classList.add("tabdrag"); box.classList.add("sorting");
+        if (touch && navigator.vibrate) try { navigator.vibrate(15); } catch (err) {}
+      };
+      const step = () => {
+        const l = items(), i = l.indexOf(it), nat = rect(it)[0] - off, size = rect(it)[1];
+        const mid = p - grab + size / 2, next = l[i + 1], prev = l[i - 1];
+        // Nachbarn umhängen (nicht den gezogenen Reiter), sobald dessen Mitte über ihre Mitte wandert
+        if (next && mid > rect(next)[0] + rect(next)[1] / 2) { it.before(next); return step(); }
+        if (prev && mid < rect(prev)[0] + rect(prev)[1] / 2) { it.after(prev); return step(); }
+        const [b0, bs] = rect(box);   // der gezogene Reiter bleibt in der Leiste
+        off = Math.max(b0, Math.min(b0 + bs - size, p - grab)) - nat; it.style.transform = (X ? "translateX(" : "translateY(") + off + "px)";
+      };
+      const move = ev => {
+        p = pos(ev);
+        if (!on) {
+          const far = Math.hypot(ev.clientX - x0, ev.clientY - y0);
+          if (touch) { if (far > 8) end(); return; }
+          if (far <= 6) return;
+          begin();
+        }
+        ev.preventDefault(); step();
+      };
+      const noScroll = ev => { if (on) ev.preventDefault(); };
+      const noMenu = ev => ev.preventDefault();
+      const end = ev => {
+        clearTimeout(timer);
+        removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end);
+        box.removeEventListener("touchmove", noScroll); box.removeEventListener("contextmenu", noMenu);
+        if (!on) return;
+        on = false; it.style.transform = ""; it.classList.remove("tabdrag"); box.classList.remove("sorting");
+        // der Klick direkt nach dem Loslassen darf den Reiter nicht öffnen
+        const eat = c => { c.preventDefault(); c.stopPropagation(); };
+        addEventListener("click", eat, true); setTimeout(() => removeEventListener("click", eat, true), 50);
+        const now = items().map(x => x.dataset.k);
+        if (now.join() !== start) saveBarOrder(now);
+      };
+      if (touch) { timer = setTimeout(begin, 350); box.addEventListener("contextmenu", noMenu); box.addEventListener("touchmove", noScroll, { passive: false }); }
+      addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end);
+    });
+  }
+  dragTabs(bar, "x"); dragTabs(side, "y");
   prefsEl.addEventListener("click", e => { if (e.target === prefsEl) closePrefs(); });
   addEventListener("keydown", e => { if (e.key === "Escape" && prefsEl.classList.contains("on")) closePrefs(); });
   document.getElementById("prefBtn").addEventListener("click", () => openPrefs());
