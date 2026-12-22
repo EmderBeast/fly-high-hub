@@ -4275,50 +4275,116 @@
   ]
  },
  "wiki/sim-accuracy": {
-  "intro": "This is Sim versus real game. The CC simulator is a calculation, not a guarantee, so we recorded real Club Contest matches on Garena and ran the same teams through the simulator.",
+  "intro": "This is Sim versus real game. The CC simulator is a calculation, not a guarantee, so we take real Club Contest matches on Garena and play the same teams in the simulator.",
   "scenes": [
    {
     "t": "The result",
     "shot": 1,
-    "say": "Every simulator number is an estimate: a single real match can land about fifteen percent higher or lower. In short: across all compared matches the simulator was about two percent below the real points, with a typical gap of a few percent per match. Below, you see every match one by one.",
+    "say": "Thirty six real matches of eleven teams, and twenty seven of them count. In the main comparison, the simulator starts each match like the real one. Added up, it is less than three percent above the real points. A single match is typically about twelve percent off.",
     "zoom": [
      [
-      "an estimate",
+      "Thirty six",
+      0.08,
       0.55,
-      0.42,
-      1.8
+      1.25
      ],
      [
-      "In short",
-      0.55,
-      0.67,
-      1.6
-     ],
-     [
-      "every match one by one",
-      0.55,
-      0.93,
-      1.8
+      "Added up",
+      0.08,
+      0.7,
+      1.3
      ]
     ],
     "chips": [
      [
-      "an estimate",
-      "Estimate",
-      "± about 15 % per match",
-      "r"
+      "Thirty six",
+      "Matches",
+      "36 real, 27 counted",
+      "b"
      ],
      [
-      "In short",
-      "Total",
-      "≈ 2 % below real points",
+      "Added up",
+      "Total points",
+      "+2.6 %",
       "g"
      ],
      [
-      "every match one by one",
-      "Match by match",
-      "real vs sim",
-      "b"
+      "A single match",
+      "Typical gap",
+      "about 12 % per match",
+      ""
+     ]
+    ]
+   },
+   {
+    "t": "Strong and weaker teams",
+    "shot": 2,
+    "say": "Strong teams fit best. Above one hundred million points, eleven of thirteen matches are at most fifteen percent off. Below one hundred million, it is only seven of fourteen. There the simulator usually calculates too high, in one match by almost sixty percent.",
+    "zoom": [
+     [
+      "Strong teams",
+      0.2,
+      0.45,
+      1.12
+     ],
+     [
+      "calculates too high",
+      0.25,
+      0.55,
+      1.14
+     ]
+    ],
+    "chips": [
+     [
+      "Above one hundred",
+      "Above 100 M",
+      "11 of 13 within 15 %",
+      "g"
+     ],
+     [
+      "Below one hundred",
+      "Below 100 M",
+      "7 of 14 within 15 %",
+      "r"
+     ],
+     [
+      "calculates too high",
+      "Worst match",
+      "+58.8 % too high",
+      "r"
+     ]
+    ]
+   },
+   {
+    "t": "Every match",
+    "shot": 3,
+    "say": "The page lists every match, and why some do not count, for example because auto was off. Treat every simulator score as an estimate. Luck alone moves a match by about thirteen percent. And for Peak, there is no comparison like this yet.",
+    "zoom": [
+     [
+      "why some do not count",
+      0.05,
+      0.68,
+      1.4
+     ]
+    ],
+    "chips": [
+     [
+      "why some do not count",
+      "Not counted",
+      "9 matches, with reason",
+      "k"
+     ],
+     [
+      "Luck alone",
+      "Luck",
+      "about ±13 % per match",
+      ""
+     ],
+     [
+      "for Peak",
+      "Peak",
+      "not checked this way yet",
+      "p"
      ]
     ]
    }
