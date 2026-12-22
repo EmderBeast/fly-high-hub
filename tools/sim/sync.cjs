@@ -29,6 +29,7 @@ const EXTRA = ['why.js'];
 // Die Stellen. mark: 'slash' = "// ---- datei.js", 'star' = "/* datei.js */" vor jedem Abschnitt.
 // local: Dateien, die an dieser Stelle absichtlich NICHT aus dem Kern kommen, mit Grund (wird bei jeder Prüfung gezeigt).
 // pin: die ganze Stelle bleibt vorerst auf ihrem alten Stand (Grund); sie wird gemeldet, aber nicht geschrieben.
+// drop: Abschnitte, die an dieser Stelle nicht stehen sollen (werden beim Schreiben entfernt).
 const TARGETS = [
   {key: 'cc', name: 'CC-Seite', file: 'cc/index.html', mark: 'slash', files: [...CORE, ...EXTRA],
     data: {kind: 'json-script', id: 'hfh-data'}, version: true},
@@ -39,7 +40,7 @@ const TARGETS = [
     },
     data: {kind: 'hfh-raw'}},
   {key: 'wiki', name: 'Wiki (Team Builder)', file: 'wiki/lib/engine.js', mark: 'slash', files: CORE,
-    pin: 'Stand Ende November (4.63.243). Heben ändert die Team-Wertung im Wiki, erst nach Messung und Emders Ja.'},
+    drop: ['changelog.js']},                                     // das Wiki braucht nur die Team-Wertung, nicht die Liste "Was ist neu"
   {key: 'mg', name: 'Match Guess', file: 'tools/matchguess/sim/bundle.js', mark: 'star', files: CORE,
     pin: 'Stand 28.11. (4.63.249). Heben ändert die Match-Guess-Vorhersagen, erst nach Messung und Emders Ja.'}
 ];
@@ -145,6 +146,7 @@ function run(mode) {
       if (!same(text.slice(s.from, s.to), core.src[f])) diff.push(f);
     }
     const mine = diff.filter(f => !local[f]), ds = t.pin ? null : dataState(t, text, core);
+    const drop = t.pin ? [] : secs.filter(x => (t.drop || []).includes(x.name)).map(x => x.name);
     if (t.pin) {
       console.log(`- ${t.name} (${t.file}): ANGEHALTEN auf altem Stand, ${diff.length} von ${t.files.length} Dateien weichen ab. ${t.pin}`);
       continue;
@@ -152,15 +154,16 @@ function run(mode) {
     if (miss.length) { bad++; console.log(`- ${t.name} (${t.file}): FEHLER, Abschnitte fehlen: ${miss.join(', ')}`); continue; }
     let ver = true;
     if (t.version) { const v = (text.match(/HFH\.VERSION = '([^']+)'/) || [])[1]; ver = v === core.m.version; if (!ver) console.log(`  ${t.file}: HFH.VERSION ist ${v}, der Kern ist ${core.m.version} (Version und Eintrag in der Liste "Was ist neu" nachziehen)`); }
-    if (write && (mine.length || (ds && !ds.ok))) {
+    if (write && (mine.length || drop.length || (ds && !ds.ok))) {
       // von hinten nach vorn ersetzen, damit die Positionen stimmen
-      for (const s of secs.filter(x => mine.includes(x.name)).sort((a, b) => b.from - a.from)) text = text.slice(0, s.from) + body(core.src[s.name]) + text.slice(s.to);
+      for (const s of secs.filter(x => mine.includes(x.name) || drop.includes(x.name)).sort((a, b) => b.from - a.from))
+        text = drop.includes(s.name) ? text.slice(0, s.at) + text.slice(s.to) : text.slice(0, s.from) + body(core.src[s.name]) + text.slice(s.to);
       if (ds && !ds.ok) text = dataState(t, text, core).write(text);
       fs.writeFileSync(path.join(ROOT, t.file), text);
-      console.log(`- ${t.name} (${t.file}): geschrieben (${mine.join(', ') || 'keine Datei'}${ds && !ds.ok ? ', Spieldaten' : ''})`);
-    } else if (mine.length || (ds && !ds.ok) || !ver) {
+      console.log(`- ${t.name} (${t.file}): geschrieben (${mine.join(', ') || 'keine Datei'}${ds && !ds.ok ? ', Spieldaten' : ''}${drop.length ? ', entfernt: ' + drop.join(', ') : ''})`);
+    } else if (mine.length || drop.length || (ds && !ds.ok) || !ver) {
       bad++;
-      console.log(`- ${t.name} (${t.file}): WEICHT AB: ${[...mine, ...(ds && !ds.ok ? ['Spieldaten'] : []), ...(ver ? [] : ['Version'])].join(', ')}`);
+      console.log(`- ${t.name} (${t.file}): WEICHT AB: ${[...mine, ...drop.map(f => f + ' (gehört hier nicht hin)'), ...(ds && !ds.ok ? ['Spieldaten'] : []), ...(ver ? [] : ['Version'])].join(', ')}`);
     } else console.log(`- ${t.name} (${t.file}): gleich dem Kern (${t.files.length - Object.keys(local).length} Dateien${ds ? ' + Spieldaten' : ''})`);
     for (const f of Object.keys(local)) console.log(`    eigene Fassung ${f}${diff.includes(f) ? '' : ' (zurzeit gleich dem Kern, Ausnahme kann weg)'}: ${local[f]}`);
   }

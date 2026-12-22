@@ -8,7 +8,7 @@ Abzug in `sim/core/` (mit Prüfsummen in `sim/core/manifest.json`). Alles andere
 |---|---|---|
 | CC-Simulator | `cc/index.html` (Abschnitte `// ---- datei.js`, Datenblock `hfh-data`) | ja |
 | Peak | `peak/index.html` (Abschnitte `/* datei.js */`, `window.HFH_RAW`) | ja, bis auf `data_index.js` und `cheers.js` (Gründe zeigt `--status`) |
-| Wiki Team Builder | `wiki/lib/engine.js` | noch angehalten auf altem Stand |
+| Wiki Team Builder | `wiki/lib/engine.js` (Abschnitte `// ---- datei.js`) | ja, seit 22.12.2026 (vorher Stand Ende November). Ohne die Liste „Was ist neu“ |
 | Match Guess | `tools/matchguess/sim/bundle.js` | noch angehalten auf altem Stand |
 | Discord-Bot, HFH Client | holen `sim/core/` (Manifest) von der Seite | eigener Schritt |
 
