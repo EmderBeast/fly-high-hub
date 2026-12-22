@@ -30,6 +30,8 @@ jobs:
         run: |
           node tools/sim/sync.cjs --check
           node tools/sim/stand-test.cjs
+      - name: Peak tables for dig and receive (rule cal2212)
+        run: node tools/peak/cal2212-test.cjs
       - name: Build links (/b/<cc|peak>/<id> with the build picture)
         run: node tools/pot/mem/link-test.mjs .
       - name: Knowledge of bot and web chat

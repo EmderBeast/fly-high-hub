@@ -13727,21 +13727,37 @@ HFH.PVP = {
     calSaveFail: 0.27,  // save after an own receive of level 1 fails (42 of 157); otherwise the ball goes over as a free ball
     // 29.11.2026: counted again in the four captures, contact by contact (private server calibrate.matches_in, 40 matches, 253 rallies):
     // the save after a serve receive of level 1 fails in 16 of 28, after a dig of level 1 in 11 of 26 (calSaveFail is the old common value)
-    calSaveFailServe: 0.57, calSaveFailDig: 0.42,
-    calBlockBack: 0.23  // after a PERFECT block the attacker's save holds the ball (29.11.2026: 25 of 108 in the captures; 0.13 before, 29 of 224); otherwise block point
+    // 22.12.2026 (rule cal2212, proposal VORSCHLAG-PEAK-TABELLEN): counted again in 365 complete matches against real opponents:
+    // the save after a bad serve receive fails in 0.688 (240 cases), after a bad dig in 0.366 (257 cases); before 0.57 / 0.42
+    calSaveFailServe: 0.688, calSaveFailDig: 0.366,
+    calBlockBack: 0.146, // after a PERFECT block the attacker's save holds the ball (22.12.2026: 618 cases; before 0.23, 25 of 108); otherwise block point
+    cal2212: true       // 22.12.2026: the tables bad / normal / serve and the three values above from the 365 matches. Off: the tables and
+                        // values of 29.11.2026 (4 captures; HFH.PVP.calTabsOld, HFH.PVP.calOld), as up to and including simulator 4.63.317
   }),
+  // the three values of 29.11.2026, used when the rule cal2212 is off and the caller has not set them himself
+  calOld: {calSaveFailServe: 0.57, calSaveFailDig: 0.42, calBlockBack: 0.23},
   // measured chances per power ratio (defender / attacker, the numbers shown at the ball contact), anchors in log10 of the ratio
   calTabs: {
     // 29.11.2026: block counted again per power ratio in the captures (501 blocks, peakwork/calcheck9.js); before PERFECT 26 % against Garena's 22 %
     block:  [[0.01, [.33, .39, .17, .11]], [0.03, [.18, .44, .23, .15]], [0.1, [.21, .54, .15, .10]], [0.32, [.18, .51, .16, .15]], [1, [.02, .46, .18, .34]], [3.2, [0, .40, .28, .32]]],   // through (point), BAD, NORMAL, PERFECT
+    // 22.12.2026 (rule cal2212): bad / normal / serve counted again in 365 complete matches against real opponents (362 friendly matches,
+    // 3 Peak Challenge, 93 different home teams). Counted is the result of the receive BEFORE a skill changes it, because the page applies
+    // the skills afterwards itself. Checked on separate halves of the matches: 9.15 ball contacts per rally against the game's 9.20
+    // (before 11.19), ball on the floor after a BAD block 35 % against 33 % (before 18 %), winner right in 327 of 365 (before 317).
+    bad:    [[0.0057, [.726, .127, .046, .101]], [0.037, [.564, .211, .093, .132]], [0.11, [.531, .249, .092, .128]], [0.31, [.444, .196, .106, .255]], [0.96, [.18, .047, .059, .714]], [5.5, [.049, .004, .068, .878]]],   // receive after a BAD block: floor, save needed, over, playable
+    normal: [[0.0058, [.29, .13, .304, .275]], [0.036, [.318, .176, .176, .329]], [0.11, [.225, .18, .126, .468]], [0.32, [.183, .127, .117, .574]], [1, [.094, .043, .085, .778]], [5.7, [.022, 0, 0, .978]]],          // receive after a NORMAL block
+    serve:  [[0.0062, [.143, .157, .129, .571]], [0.037, [.159, .246, .087, .507]], [0.12, [.171, .221, .046, .562]], [0.34, [.029, .111, .008, .852]], [0.98, [0, .117, 0, .883]], [6.2, [0, .092, 0, .908]]]          // serve receive
+  },
+  // the tables of 29.11.2026 (rule cal2212 off)
+  calTabsOld: {
     // 29.11.2026: bad / normal counted again per power ratio (hit_ball_power, as the page's powers) in the four captures, 239 / 88 digs
     // (peakwork/calcheck9.js); before: bad [[0.02, [.51, .21, .10, .18]] ...], the page let 29-34 % fall instead of Garena's 23 %
     bad:    [[0.03, [.31, .25, 0, .44]], [0.1, [.26, .19, .07, .48]], [0.32, [.25, .06, .07, .62]], [1, [.11, .03, .05, .81]], [3.2, [.06, .06, 0, .88]]],       // receive after a BAD block: floor, save needed, over, playable
     normal: [[0.1, [.19, .06, .06, .69]], [0.32, [.14, .06, .03, .77]], [1, [0, 0, 0, 1]]],                                        // receive after a NORMAL block
     serve:  [[0.02, [.21, .15, 0, .64]], [0.15, [0, .25, .05, .70]], [0.6, [0, .12, 0, .88]], [3, [0, .10, 0, .90]], [15, [0, .07, 0, .93]]]                 // serve receive
   },
-  cal(tab, ratio) {
-    const T = HFH.PVP.calTabs[tab], x = Math.log10(Math.max(1e-9, ratio));
+  cal(tab, ratio, old) {
+    const T = (old && HFH.PVP.calTabsOld[tab]) || HFH.PVP.calTabs[tab], x = Math.log10(Math.max(1e-9, ratio));
     if (x <= Math.log10(T[0][0])) return T[0][1];
     for (let i = 1; i < T.length; i++) { const a = Math.log10(T[i - 1][0]), b = Math.log10(T[i][0]); if (x <= b) { const f = (x - a) / (b - a); return T[i][1].map((v, j) => T[i - 1][1][j] + (v - T[i - 1][1][j]) * f); } }
     return T[T.length - 1][1];
@@ -13765,6 +13781,7 @@ class PvP {
   // teamA: the challenger (subs allowed), teamB: the defense lineup (no subs)
   constructor(D, teamA, teamB, rules, seed, opts) {
     this.D = D; this.R = Object.assign(HFH.PVP.defaults(), rules || {});
+    if (!this.R.cal2212) for (const k in HFH.PVP.calOld) if (!rules || rules[k] == null) this.R[k] = HFH.PVP.calOld[k]; // rule off: the values of 29.11.2026
     seed = seed || 1;
     this.rng = HFH.util.mulberry32(seed * 7919 + 13);
     this.logOn = !!(opts && opts.log); this.log = [];
@@ -13830,7 +13847,7 @@ class PvP {
     side.nextReceiveSafe = false; if (this.safeDig === side) this.safeDig = null;
     // the crit is already in the receive's value (act); it only makes a successful receive PERFECT
     if (R.cal) {
-      const tab = (o && o.calTab) || 'bad', pr = HFH.PVP.cal(tab, ra.power / Math.max(1, incoming)), u = this.rng();
+      const tab = (o && o.calTab) || 'bad', pr = HFH.PVP.cal(tab, ra.power / Math.max(1, incoming), !R.cal2212), u = this.rng();
       res = u < pr[0] ? 'fail' : u < pr[0] + pr[1] ? 'bad' : u < pr[0] + pr[1] + pr[2] ? 'over' : 'ok';
       if (safe) res = 'ok';
       // the level of a playable receive (3 BAD, 4 NORMAL, 5 PERFECT) does not follow the crit (captures: 35 / 25 / 40 %, serve receive 12 / 26 / 62 %)
