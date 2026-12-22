@@ -22,7 +22,7 @@ ok(LIST.items.filter((x) => x.t === "m").every((x) => ["SSR", "UR", "SP"].includ
 ok(["gl", "na", "sea", "jp", "tw", "kr", "cn"].every((s) => LIST.servers.some((x) => x.id === s)), "alle 7 Server");
 ok(LIST.items.every((x) => x.pts >= 10 && x.pts <= 40 && x.nm && x.ti), "jeder Eintrag hat Punkte, Name, Titel");
 ok(/bench for the whole match/.test((LIST.hints || {}).n || "") && /do not sub it in/i.test(LIST.hints.n) && LIST.items.some((x) => x.t === "n"), "Bank-Tests tragen den Hinweis: ganz auf der Bank lassen, nicht einwechseln");
-ok(/sub it out/.test((LIST.hints || {}).u || "") && LIST.kinds.u === "Court, then bench" && LIST.items.some((x) => x.k === "c5203:S2:out" && x.t === "u"), "Erst-Feld-dann-Bank-Tests stehen drin, mit Hinweis: erst spielen, dann auswechseln");
+ok(/sub it out/.test((LIST.hints2 || {}).u || "") && !(LIST.hints || {}).u && LIST.kinds.u === "Court, then bench" && LIST.items.some((x) => x.k === "c5203:S2:out" && x.t === "u"), "Erst-Feld-dann-Bank-Tests stehen drin, mit Hinweis: erst spielen, dann auswechseln");
 ok(LIST.items.filter((x) => x.t === "u").every((x) => /after the sub-out$/.test(x.ti)), "Erst-Feld-dann-Bank-Tests heißen \"… after the sub-out\"");
 ok(LIST.items.some((x) => x.k === "c5506:S3:bench") && LIST.items.some((x) => x.k === "c5501:S3:bench"), "Bank-Tests stehen drin (Konoha und Oikawa School Festival S3)");
 
