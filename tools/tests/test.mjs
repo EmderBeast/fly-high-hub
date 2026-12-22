@@ -271,6 +271,10 @@ let de = await decideIt(v1.id, [{ k: BK, st: "y" }, { k: other, st: "n", why: "n
 cn1 = await list1();
 ok(de.credited.length === 1 && de.credited[0].k === BK && de.credited[0].first && de.discord === "111111111111111111" && cn1.n[BK] === 1 && !cn1.p[BK] && !(other in cn1.n), "passt: zählt und gibt Punkte; passt nicht: beides nicht");
 ok((await decideIt(v1.id, [{ k: BK, st: "y" }, { k: other, st: "y" }])).yes === 0 && (await list1()).n[BK] === 1, "jeder Beleg wird nur einmal entschieden");
+{ // Neubewertung (22.12.2026): alle Matches; ein früher abgelehnter Beleg zählt mit by "recheck"
+  const every = (await call(bot, UB + "?op=pending&every=1&since=0", { headers: BOT })).j.items;
+  ok(every.length === 1 && every[0].id === v1.id && every[0].keys.includes(BK) && every[0].keys.includes(other) && !(await call(bot, UB + "?op=pending&every=1&since=" + v1.id, { headers: BOT })).j.items.length, "Neubewertung: jedes Match, seitenweise");
+}
 me = await mine(A);
 ok(me.matches[0].state === 1 && me.matches[0].pts === by.get(BK).pts && me.points === by.get(BK).pts, "die Punkte stehen beim Match");
 ok(me.matches[0].tests.find((x) => x.k === BK).code === "counted" && me.matches[0].tests.find((x) => x.k === other).code === "no_fit", "je Test: gezählt / passt nicht");
@@ -280,6 +284,12 @@ for (const [st, why, own, code] of [["p", "", 1, "waiting"], ["p", "3 markers of
   ["n", "only the number is in the match, nothing took effect", 1, "not_triggered"], ["n", "value [0.1] instead of 0.2 (buff 1)", 1, "other_value"],
   ["y", "", 0, "other_team"], ["y", "", null, "counted"]]) ok(verdictCode({ st, why, own }) === code, "Grund " + code);
 ok(de.left === 0 && (await mine(A)).points === by.get(BK).pts, "der Rest abgelehnt: die Punkte bleiben");
+{ // abgelehnt vom Prüfer: "recheck" + "passt" zählt, ein gewöhnlicher Aufruf nicht
+  const k2 = pend[0].keys.find((k) => k !== BK && k !== other) || other, before = (await mine(A)).points;
+  ok((await decideIt(v1.id, [{ k: k2, st: "y" }])).yes === 0, "abgelehnt bleibt abgelehnt ohne Neubewertung");
+  const again = (await call(bot, UB, { headers: BOT, body: { op: "decide", id: v1.id, by: "recheck", rows: [{ k: k2, st: "y", why: "fits now" }, { k: BK, st: "y" }] } })).j;
+  ok(again.yes === 1 && (await mine(A)).points >= before, "recheck: nur der abgelehnte Beleg zählt neu, der gezählte nicht doppelt");
+}
 // späte Meldung nach der Entscheidung, und eine vor der Entscheidung
 const v2 = upload("gl"); await botRun(); await decideIt(v2.id, [{ k: BK, st: "y" }]);
 let l2 = await claimIt(C, v2);
