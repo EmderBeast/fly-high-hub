@@ -1,224 +1,93 @@
-// Read-only lineup planner. Use the same seeds for every alternative in a comparison.
+// "Best potentials & memories for this team" in the CC simulator (22.12.2026, second version of the same day).
+// The first version tried three 4-sets and four memories per player with 6 matches each; one CC match scatters by about 12 %,
+// so chance picked the winner. This file is now only the CC side of the shared calculation in ../hub/teamfit.js (the same one
+// the Peak page uses through peak/peak-gear.js) and its display ../hub/teamfit-ui.js:
+// - the open team as the simulator plays it (subs, coach, cheers, the chosen opponent and rules), read-only
+// - general builds: the card pages' guide for the player's resonance (pot/data.js), the guide's memory (pot/mem-data.js)
+// - inventory: the pieces and memories of the Team Coach (HFH.ccApi: rcPieces, aiOwnMems, memCopies, aiPotOf)
+// - matches on workers with the page's own engine (the script part "engine.js … art.js" and the data block, like the page's pool)
+// Needs HFH.ccApi (keep on CC updates from hfh-sim-repo), the mount point <div id="teamGear"> at the top of the Potential-Rechner
+// and the tags teamgear.js / teamgear.css next to potplan.js. The team itself is never changed.
 (() => {
-  const T = (a,b) => (HFH.LANG || document.documentElement.lang).startsWith('de') ? a : b;
-  const esc = s => String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const files = new Map();
-  function load(url, frame=false) {
-    if (!files.has(url)) files.set(url, new Promise((ok,fail) => {
-      const el = document.createElement(frame ? 'iframe' : 'script');
-      el.hidden = true;
-      el.onload = () => frame && !el.contentWindow.teamGearMatch ? fail(Error('Peak')) : ok(el);
-      el.onerror = fail;
-      el.src = url;
-      document.body.append(el);
-    }).catch(e => { files.delete(url); throw e; }));
+  const load = url => {
+    if (!files.has(url)) files.set(url, new Promise((ok, fail) => {
+      const css = /\.css(\?|$)/.test(url), el = document.createElement(css ? 'link' : 'script');
+      el.onload = () => ok(el); el.onerror = () => { files.delete(url); fail(new Error(url)); };
+      if (css) { el.rel = 'stylesheet'; el.href = url; } else el.src = url;
+      document.head.append(el);
+    }));
     return files.get(url);
+  };
+  const lang = () => String((window.HFH && HFH.LANG) || document.documentElement.lang || 'en').startsWith('de') ? 'de' : 'en';
+  const T = (d, e) => lang() === 'de' ? d : e;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const api = () => HFH.ccApi();
+  const full = t => !!t && [1, 2, 3, 4, 5, 6].every(i => t.slots && t.slots[i]);
+  // the page's engine and data for a worker (same cut as the page's own pool: spEngineSrc)
+  function workerSrc() {
+    const sc = [...document.scripts].find(s => !s.type && s.textContent.indexOf('// ---- engine.js') >= 0), data = document.getElementById('hfh-data');
+    if (!sc || !data) return null;
+    const t = sc.textContent, a = t.indexOf('// ---- engine.js'), z = t.indexOf('// ---- art.js');
+    return a >= 0 && z > a ? {srcs: [t.slice(a, z)], dataJson: data.textContent} : null;
   }
-  function guide(p, peak) {
-    if (peak) {
-      const g = PEAK_POT.chars[p.id];
-      return g && {...g,two:g.b2};
+  // the card pages' build for a player at his resonance, as a preset the engine reads
+  function guidePot(p) {
+    const G = window.POTP, c = G && G.chars.find(x => +x.id === +p.id), b = (c && c.b) || {}, R = +p.R || 0;
+    const g = (R < 2 && b.r0) || (R < 4 && b.r2) || b.r4 || b.r2 || b.r0;
+    if (!g || !g.s4) { const pr = api().guidePresets(p.id)[0]; return pr ? clone(pr.raw) : null; }
+    const top = (g.subs || []).slice().sort((x, y) => y[1] - x[1]).slice(0, 4).map(x => x[0]), rolls = {}; top.forEach((k, i) => { rolls[k] = i ? 6 : 30; });
+    const grp = (G.groups || {})[g.two] || [], out = {set4: g.s4, set2: grp.find(x => x !== g.s4) || grp[0] || g.s4, II: g.II, IV: g.IV, VI: g.VI, lvl: 12, rolls};
+    if (g.I) out.I = g.I;
+    return out;
+  }
+  // a memory is "Global" when the character it shows is (like the memory test of the card pages)
+  const memChar = (() => { const m = {}; return (D, x) => { if (x.id in m) return m[x.id]; const n = x.name.toUpperCase(); let best = null;
+    for (const c of D.characters) { const cn = c.name.toUpperCase(); if (n.includes(cn) && (!best || cn.length > best.name.length)) best = c; } return (m[x.id] = best); }; })();
+  function makeEnv() {
+    const A = api(), S = A.S, D = A.D(), src = clone(S.team);
+    A.teamMembers(src).forEach(p => A.fixRes(p));
+    const team = clone(A.simTeamOf(src));
+    const glOnly = HFH.isGlobal ? A.teamMembers(src).every(p => HFH.isGlobal(p.id)) : false;
+    const memOk = m => m.rarity !== 'R' && (!glOnly || !memChar(D, m) || HFH.isGlobal(memChar(D, m).id));
+    const fixed = A.isFixedTab && A.isFixedTab(S.teams[S.cur]);
+    let inv = null;
+    if (!fixed) {
+      const pieces = [...new Map(A.rcPieces().filter(x => x && x.uid && x.set && HFH.POT_SLOTS.includes(x.slot)).map(x => [x.uid, x])).values()];
+      const mems = new Map([...A.aiOwnMems()].filter(([id]) => D.memById[id]).map(([id, lv]) => [+id, {lv: +lv || 1, n: A.memCopies(id)}]));
+      if (pieces.length || mems.size) inv = {pieces, mems, potOf: ps => A.aiPotOf(ps)};
     }
-    const c = POTP.chars.find(c => +c.id === +p.id), b = c?.b || {};
-    const g = (p.R < 2 && b.r0) || (p.R < 4 && b.r2) || b.r4;
-    return g ? {...c,...g} : HFH.POT_GUIDE.chars[p.id];
+    return {mode: 'cc', unit: '%', HFH, D, worker: workerSrc, job: {cc: clone(S.cc)}, team, qw: null,
+      guidePot, guideMem: p => (((window.POT_MEM || {}).c || {})[p.id] || {t5: []}).t5.map(x => +x[0]).filter(id => D.memById[id] && memOk(D.memById[id])),
+      mems: p => D.memories.filter(m => m.pos === A.ch(p.id).pos && memOk(m)).map(m => m.id), inv};
   }
-  function targets(A,g) {
-    const top = [...g.subs].sort((a,b)=>b[1]-a[1]).slice(0,4);
-    const rolls = Object.fromEntries(top.map(([k],i)=>[k,i ? 6 : 30]));
-    const group = HFH.POT_GUIDE.groups[g.two] || [];
-    return [...new Set([g.s4,...(g.f4||[]).map(x=>x[0])])].slice(0,3).map(set4=>{
-      const set2 = group.find(x=>x!==set4) || set4;
-      const slots = A.potSlotsFromPreset({...g,set4,set2,lvl:12,rolls});
-      const {sets,buff} = A.potCalc(slots);
-      return {slots,sets,set4,set2,buff};
+  let ctl = null;
+  function controller() {
+    if (ctl) return ctl;
+    const A = api();
+    ctl = HFHTeamFitUI.create({
+      mode: 'cc', lang, sides: null, apply: null,
+      ready: () => full(api().S.team) ? null : T('Besetze zuerst alle sechs Feldpositionen.', 'Fill all six court positions first.'),
+      teamKey: () => JSON.stringify([api().simTeamOf(api().S.team), api().S.cc]),
+      teamLine: () => { const a = api(), t = a.S.team; return esc((a.S.teamName || '') + ': ') + a.teamMembers(t).map(p => esc(HFH.shortName(a.ch(p.id).name))).join(' · ') + ' · ' + T('gegen den Gegner und die Regeln, die du im Simulator eingestellt hast', 'against the opponent and rules you set in the simulator'); },
+      nPlayers: () => Math.min(9, api().teamMembers(api().S.team).length),
+      hasInv: () => { const a = api(); try { return !(a.isFixedTab && a.isFixedTab(a.S.teams[a.S.cur])) && (a.rcPieces().length > 0 || a.aiOwnMems().size > 0); } catch (e) { return false; } },
+      invHint: () => T('Für „aus deinem Inventar“ brauchst du deine Teile und Memories im Team Coach (Konto aus dem HFH Client oder von Hand). Ohne sie rechnet die Seite nur „allgemein“.', 'For “from your inventory” the Team Coach needs your pieces and memories (account from the HFH Client or entered by hand). Without them the page only calculates “in general”.'),
+      load: () => Promise.all([load('/pot/data.js'), load('/pot/mem-data.js')]),
+      makeEnv: async () => makeEnv(),
+      name: id => { const c = A.ch(id); return c ? HFH.shortName(c.name) : String(id); },
+      memName: id => { const m = A.D().memById[id]; return m ? m.name : String(id); },
+      head: id => { const c = A.ch(id); try { return c && HFH.ART && HFH.ART.head ? `<span class="tf-head">${HFH.ART.head(c)}</span>` : ''; } catch (e) { return ''; } },
+      opponents: () => T('Gegner und Regeln wie im Simulator eingestellt', 'opponent and rules as set in the simulator')
     });
-  }
-  function actual(A,p,g,pool) {
-    const builds = g ? A.aiBuilds(p.id,pool,g).map(x=>x.pieces) : [];
-    const weights = Object.fromEntries((g?.subs || []).filter(x=>x[1]>0));
-    const best = new Map();
-    for (const piece of pool) {
-      const v = g ? A.aiPieceVal(g,weights,piece) : piece.lv;
-      if (!best.has(piece.slot) || best.get(piece.slot).v < v) best.set(piece.slot,{v,piece});
-    }
-    builds.push([...best.values()].map(x=>x.piece));
-    const worn = pool.filter(x=>+x.char===+p.id);
-    if (worn.length) builds.unshift(HFH.POT_SLOTS.map(k=>worn.find(x=>x.slot===k)).filter(Boolean));
-    const distinct = new Map(builds.map(items=>[JSON.stringify(items.map(x=>x.uid).sort()),items]));
-    return [...distinct.values()].map(pieces=>({...A.aiPotOf(pieces),used:pieces.map(x=>x.uid)}));
-  }
-  function memories(A,p,peak,own,stock) {
-    const m = (peak ? POT_MEM.p : POT_MEM.c)[p.id];
-    const byId = A.D().memById;
-    const ids = [...(m?.t5 || []),...(m?.t1 || [])].map(x=>+x[0]);
-    if (own) {
-      if (p.memory) ids.unshift(+p.memory.id);
-      for (const id of stock.keys()) if (byId[id]?.pos===A.ch(p.id).pos) ids.push(id);
-    }
-    return [...new Set(ids)].filter(id=>byId[id] && (!own || stock.get(id)?.count && byId[id].pos===A.ch(p.id).pos))
-      .slice(0,4).map(id=>({id,lv:own ? stock.get(id).lv : 5}));
-  }
-  // Reserve scarce slots across the lineup before testing alternatives for individual players.
-  function allocate(A,players,pool,guides) {
-    const assigned = players.map(()=>[]), taken = new Set();
-    for (const slot of HFH.POT_SLOTS) {
-      const pieces = pool.filter(x=>x.slot===slot);
-      const edges = [];
-      guides.forEach((g,i)=>{
-        const weights = Object.fromEntries((g?.subs||[]).filter(x=>x[1]>0));
-        const scale = Math.max(0.00001,...Object.values(weights));
-        for (const x of pieces) {
-          const value = g ? A.aiPieceVal(g,weights,x)/scale : 0;
-          const bonus = g && (g.s4===x.set || HFH.POT_GUIDE.groups[g.two]?.includes(x.set)) ? 5 : 0;
-          edges.push({x,i,v:value+bonus+(+x.char===+players[i].id?1:0)});
-        }
-      });
-      const filled = new Set();
-      for (const {x,i} of edges.sort((a,b)=>b.v-a.v)) {
-        if (filled.has(i) || taken.has(x.uid)) continue;
-        assigned[i].push(x);
-        filled.add(i);
-        taken.add(x.uid);
-      }
-    }
-    return {assigned,free:pool.filter(x=>!taken.has(x.uid))};
-  }
-  async function solve(A,source,peak,progress) {
-    const team = A.clone(source), cc = A.clone(A.S.cc);
-    const pool = [...new Map(A.rcPieces().map(x=>[x.uid,x])).values()];
-    const stock = new Map([...A.aiOwnMems()].map(([id,lv])=>[id,{lv,count:A.memCopies(id)}]));
-    A.teamMembers(team).forEach(p=>A.fixRes(p));
-    const [, ,frame] = await Promise.all([load(peak?'/peak/peak-pot-data.js':'/pot/data.js'),
-      load('/pot/mem-data.js'),peak && load('/peak/?teamgear',true)]);
-    const baseline = A.clone(A.simTeamOf(team));
-    let last = performance.now();
-    async function score(t,n,offset=0) {
-      let sum = 0;
-      for (let i=0;i<n;i++) {
-        if (performance.now()-last>45) {
-          await new Promise(resolve=>setTimeout(resolve,0));
-          progress();
-          last = performance.now();
-        }
-        const seed = 1000+(i+offset)*7919;
-        sum += peak ? frame.contentWindow.teamGearMatch(A.clone(t),i,seed)
-          : new HFH.Sim(A.D(),A.clone(t),cc,seed,{}).run().score;
-      }
-      if (!Number.isFinite(sum)) throw Error('score');
-      return sum/n;
-    }
-    const results = [];
-    for (const own of [true,false]) {
-      if (own && !stock.size && !pool.length) { results.push(null); continue; }
-      const t = A.clone(baseline), players = A.teamMembers(t);
-      const guides = players.map(p=>guide(p,peak));
-      let {assigned,free} = own ? allocate(A,players,pool,guides) : {};
-      const ideals = guides.map(g=>!own && g ? targets(A,g) : []);
-      players.forEach((p,i)=>{
-        p.pot = own ? A.aiPotOf(assigned[i]) : ideals[i][0] || null;
-        p.memory = memories(A,p,peak,own,stock)[0] || null;
-        if (own && p.memory) stock.get(p.memory.id).count--;
-      });
-      for (const [i,p] of players.entries()) {
-        progress((own ? T('Inventar','Inventory') : T('Wunschset','Ideal'))+' · '+(i+1)+' / '+players.length);
-        if (own && p.memory) stock.get(p.memory.id).count++;
-        if (own) free = free.concat(assigned[i]);
-        const pots = own ? actual(A,p,guides[i],free) : ideals[i];
-        if (own && !pots.some(x=>x.used.length===assigned[i].length && assigned[i].every(y=>x.used.includes(y.uid))))
-          pots.unshift({...p.pot,used:assigned[i].map(x=>x.uid)});
-        const mems = memories(A,p,peak,own,stock);
-        // Keep every skill, resonance level, coach and substitution in the simulated lineup.
-        async function choose(key,options) {
-          let best = -Infinity, choice = null;
-          for (const x of options) {
-            p[key] = x;
-            const value = options.length===1 ? 0 : await score(t,6);
-            if (value>best) { best=value; choice=x; }
-          }
-          p[key] = choice;
-        }
-        p.memory = mems[0] || null;
-        await choose('pot',pots);
-        await choose('memory',mems);
-        if (own) {
-          const used = new Set(p.pot.used);
-          free = free.filter(x=>!used.has(x.uid));
-          if (p.memory) stock.get(p.memory.id).count--;
-        }
-      }
-      // Verify the complete build with fresh seeds, separate from the candidate search.
-      results.push({players,value:await score(t,30,100)});
-    }
-    return {results,base:await score(baseline,30,100)};
+    return ctl;
   }
   function mount(el) {
     if (!el) return;
-    const A = HFH.ccApi(), S = A.S;
-    el.innerHTML = '<h3>'+T('Teamvergleich','Lineup comparison')+'</h3><div class="tg-row"><select aria-label="Lineup">'+
-      S.teams.map((x,i)=>'<option value="'+i+'" '+(i===S.cur?'selected':'')+'>'+(i+1)+' · '+esc(x.name)+'</option>').join('')+
-      '</select><button class="chip on" aria-pressed="true">CC</button><button class="chip" aria-pressed="false">Peak</button></div>'+
-      '<p></p><button class="btn primary">'+T('Potentials & Memories berechnen','Find potentials & memories')+'</button> <small role="status"></small><div class="tg-out"></div>';
-    const [cc,pk,go] = el.querySelectorAll('button'), select = el.querySelector('select');
-    const status = el.querySelector('small'), out = el.querySelector('.tg-out');
-    let peak=false, version=0;
-    const current = ()=> +select.value===S.cur ? S.team : S.teams[+select.value].team;
-    function reset() {
-      version++;
-      const team = current(), full = Object.values(team.slots).filter(Boolean).length===6;
-      el.querySelector('p').textContent = full ? A.teamMembers(team).map(p=>HFH.shortName(A.ch(p.id).name)).join(' · ')
-        : T('Besetze zuerst alle sechs Feldpositionen.','Fill all six court positions first.');
-      go.disabled = !full;
-      out.replaceChildren();
-      status.textContent='';
-      for (const b of [pk,cc]) {
-        const on = (b===pk)===peak;
-        b.classList.toggle('on',on);
-        b.setAttribute('aria-pressed',String(on));
-      }
-    }
-    select.onchange=reset;
-    cc.onclick=()=>{ peak=false; reset(); };
-    pk.onclick=()=>{ peak=true; reset(); };
-    reset();
-    go.onclick=async()=>{
-      const v=++version;
-      const progress=s=>{
-        if (v!==version || !el.isConnected) throw Error('cancelled');
-        if (s) status.textContent=s;
-      };
-      go.disabled=true;
-      out.replaceChildren();
-      try {
-        progress(T('Lädt …','Loading …'));
-        const {results,base}=await solve(A,current(),peak,progress);
-        progress();
-        const fmt=x=>x.toLocaleString(undefined,{maximumFractionDigits:2});
-        const card=p=>{
-          const m=p.memory, slots=p.pot?.slots || [];
-          const pieces=slots.map((s,i)=>s ? '<div>'+HFH.POT_SLOTS[i]+' · '+esc(s.set)+' +'+Number(s.lv)+' · '+
-            esc(s.main || (i===0?HFH.setStat(s.set):HFH.POT_FIXED[HFH.POT_SLOTS[i]]))+
-            '<br>'+esc(Object.entries(s.subs||{}).map(([k,v])=>k+' ×'+v).join(', '))+'</div>' : '').join('');
-          return '<details><summary>'+esc(A.ch(p.id).name)+' · R'+Number(p.R||0)+' · S1–4 '+esc(Object.values(p.skill).join('/'))+
-            '<br><b>'+(m?esc(A.D().memById[m.id].name)+' T'+m.lv:'—')+'</b><br>'+
-            esc([...new Set(slots.filter(Boolean).map(s=>s.set))].map(k=>[k,slots.filter(s=>s?.set===k).length])
-              .filter(([,n])=>n>=2).map(([k,n])=>n+'× '+k).join(' + ') || (pieces?T('Einzelteile','Pieces'):'—'))+'</summary>'+pieces+'</details>';
-        };
-        out.innerHTML='<p>'+ (peak ? T('Peak · Punktedifferenz gegen drei Meta-Teams','Peak · point margin against three meta teams') :
-          T('CC · Score gegen den gewählten Gegner','CC · score against selected opponent'))+' · '+T('Aktuell ','Current ')+fmt(base)+'</p>'+
-          '<div class="tg-grid">'+results.map((r,i)=>'<section><h4>'+(i?T('Wunschset','Ideal target'):T('Dein Inventar','Your inventory'))+'</h4>'+
-          (r?'<strong>'+fmt(r.value)+' ('+(r.value>base?'+':'')+fmt(r.value-base)+')</strong>'+(r.value<base?'<p>'+T('Aktuelle Ausrüstung war im Vergleich stärker.','Current equipment performed better.')+'</p>':'')+r.players.map(card).join(''):
-          T('Importiere dein Inventar im Team Coach.','Import inventory in Team Coach.'))+'</section>').join('')+'</div>'+
-          '<p>'+T('Schätzung aus 30 Spielen je Variante. Die Suche prüft Kandidaten pro Spieler in Aufstellungsreihenfolge. Auch angelegte Teile können wechseln. Fehlende Daten erscheinen als —. Deine Aufstellung bleibt unverändert.',
-          'Estimate from 30 games per build. Candidates are tested in lineup order. Equipped pieces may move. Missing data appears as —. Your lineup stays unchanged.')+'</p>';
-        status.textContent='';
-      } catch(e) {
-        if (v===version && el.isConnected) {
-          status.textContent=T('Berechnung fehlgeschlagen. Bitte erneut versuchen.','Calculation failed. Please retry.');
-          console.warn('Team gear',e);
-        }
-      } finally { if (v===version) go.disabled=false; }
-    };
+    el.classList.add('tf'); el.setAttribute('data-noi18n', '');
+    Promise.all([load('/hub/teamfit.css?v=1'), load('/hub/teamfit.js?v=1'), load('/hub/teamfit-ui.js?v=1')]).then(() => { if (el.isConnected) controller().attach(el); }, () => {
+      el.textContent = T('Der Rechner konnte nicht geladen werden. Bitte Seite neu laden.', 'The calculator could not be loaded. Please reload the page.'); });
   }
-  window.HFHTeamGear={mount,solve};
+  window.HFHTeamGear = {mount, makeEnv, controller};
 })();

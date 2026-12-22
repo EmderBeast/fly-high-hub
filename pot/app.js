@@ -310,7 +310,7 @@
     // Tipps aller Stufen, die hier zusammengefasst sind (ohne doppelte)
     const tips = [...new Set([c.tip.all, ...gNow.lv.map(k => c.tip[k])].filter(Boolean))].map(t => `<li>${esc(t[de ? 0 : 1])}</li>`).join('');
     // Resonanz-Knöpfe nur, wenn sich der Aufbau wirklich ändert; gleiche Stufen sind ein Knopf („R0–R3“)
-    return `${shareHtml(c)}${rg.length > 1 ? `<div class="chips lvin"><span class="lab">${T('Resonanz', 'Resonance')}</span>${rg.slice().reverse().map(x => chip('clv', x.key, x.label, x.lv.includes(S.lv))).join('')}</div>` : ''}${lvNote}
+    return `${shareHtml(c)}<p class="note teamhint">${teamHint()}</p>${rg.length > 1 ? `<div class="chips lvin"><span class="lab">${T('Resonanz', 'Resonance')}</span>${rg.slice().reverse().map(x => chip('clv', x.key, x.label, x.lv.includes(S.lv))).join('')}</div>` : ''}${lvNote}
     <div class="grid">
       <section class="box"><h3>${T('1. Die sechs Teile (Legendary, +12)', '1. The six pieces (Legendary, +12)')}</h3>
         <table class="t"><thead><tr><th>${T('Platz', 'Slot')}</th><th>Set</th><th>${T('Hauptwert', 'Main stat')}</th></tr></thead><tbody>${rows}</tbody></table>
@@ -463,10 +463,16 @@
     else { try { const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); const r = document.execCommand('copy'); x.remove(); done(r); } catch (e) { done(false); } }
   }
 
+  // 22.12.2026 (Emder: viele beschweren sich über die Peak-Potentials): die Seite zeigt den allgemeinen Aufbau je Karte; für das eigene Team
+  // rechnen der CC-Simulator (Potential-Rechner) und der Peak-Simulator (unter der Aufstellung) Potentials und Memories einzeln aus.
+  const teamHint = () => M === 'peak'
+    ? T('Das hier ist der <b>allgemeine</b> Aufbau der Karte. Was in <b>deinem</b> Team am meisten bringt, rechnet der Peak-Simulator aus: <a href="/#peak/lineup" target="_top">Beste Potentials und Memories für dein Team berechnen</a> (Team aufstellen, dann unter der Aufstellung auf „Berechnen“).', 'This is the card’s <b>general</b> build. What adds the most in <b>your</b> team is worked out by the Peak simulator: <a href="/#peak/lineup" target="_top">Calculate the best potentials and memories for your team</a> (build the team, then tap “Calculate” under the lineup).')
+    : T('Das hier ist der <b>allgemeine</b> Aufbau der Karte. Was in <b>deinem</b> Team am meisten bringt, rechnet der Potential-Rechner aus: <a href="/#cc/potential-calculator" target="_top">Beste Potentials und Memories für dein Team berechnen</a> (dein Team im CC-Simulator öffnen, dann oben im Potential-Rechner auf „Berechnen“).', 'This is the card’s <b>general</b> build. What adds the most in <b>your</b> team is worked out by the potential calculator: <a href="/#cc/potential-calculator" target="_top">Calculate the best potentials and memories for your team</a> (open your team in the CC simulator, then tap “Calculate” at the top of the potential calculator).');
   function render() {
     const list = shown();
     $('#modeNote').innerHTML = M === 'peak' && PK ? T(`<b>Peak Challenge:</b> eigene Rechnung mit der Peak-Engine, nicht aus dem CC übernommen. Stand ${esc(PK.date)} (Engine ${esc(PK.ver)})${PK.method ? ', Global- und JP-Karten' : ', nur Global-Karten'}.`, `<b>Peak Challenge:</b> its own calculation with the Peak engine, not copied from CC. As of ${esc(PK.date)} (engine ${esc(PK.ver)})${PK.method ? ', Global and JP cards' : ', Global cards only'}.`)
       : T(`<b>Club Contest:</b> Rechnung mit dem CC-Simulator, Stand ${esc(P.date)} (Regeln ${esc(P.ver)}). Für Peak oben umschalten, dort ist oft etwas anderes besser.`, `<b>Club Contest:</b> calculated with the CC simulator, as of ${esc(P.date)} (rules ${esc(P.ver)}). Switch to Peak above, something else is often better there.`);
+    $('#modeNote').innerHTML += `<br>${teamHint()}`;
     const n = ALL().length, same = M === 'peak' ? 0 : list.filter(sameAll).length;
     $('#count').textContent = (de ? `${list.length} von ${n} Karten` : `${list.length} of ${n} cards`) + (M === 'peak' ? T(' · Peak, ein Aufbau für jede Resonanz', ' · Peak, one build for every resonance') : list.length ? T(` · ${same} davon gleich bei jeder Resonanz`, ` · ${same} of them the same at every resonance`) : '');
     $('#list').innerHTML = list.length ? list.map(rowHtml).join('') : `<p class="empty">${T('Keine Karte passt zu Suche und Filtern.', 'No card matches the search and filters.')}</p>`;
