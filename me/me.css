@@ -125,3 +125,20 @@ details.more { margin-top: 6px; } details.more summary { cursor: pointer; color:
 .li.hi { border-color: var(--good); box-shadow: 0 0 0 1px rgba(75,211,123,.25) inset; }
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; align-items: start; }
 .cols > .box { margin: 0; }
+
+.club-review { color:var(--ink); background:var(--surface); width:min(600px,94vw); max-height:86vh; padding:0; border:1px solid var(--line); border-radius:16px; }
+.club-review::backdrop { background:#020813bf; }
+.club-review header,.cr-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.club-review header { position:sticky; top:0; background:var(--surface); justify-content:space-between; border-bottom:1px solid var(--line); padding:12px 16px; }
+.club-review article { padding:16px; font-size:14px; line-height:1.55; overflow-wrap:anywhere; }
+.cr-value { font-size:22px; color:var(--accent); font-weight:800; }
+.cr-court { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.cr-court div,.club-review section { background:var(--surface-2); padding:10px; border-radius:8px; }
+.cr-court small { display:block; color:var(--accent); }
+.club-review h3 { margin:16px 0 8px; }
+.club-review ul,.club-review ol { padding-left:22px; }
+.club-review section ol { line-height:1.75; }
+.club-review summary { cursor:pointer; color:var(--accent); }
+.club-review section { margin:8px 0; }
+.cr-controls input { flex:1; min-width:90px; accent-color:var(--accent); }
+.lb [data-review] { display:block; margin-top:5px; }

@@ -86,11 +86,50 @@ ok(first.accounts.length===2 && first.rows.find(r=>r.mine).name==="Anna" && seco
 ok(second.accounts.find(a=>a.id==="2").history[0].value===250e6 && !second.accounts.some(a=>a.id==="3"),
    "Club: Wochenverlauf nur für eigene Konten");
 ok((await choose("3")).s===409, "Fremde Konten nicht wählbar");
+const tactic = {court:[1101,1102,1103,1104,1105,1106],bench:[1107],libero:0,role:"off",
+  gear:[1101,1102,1103,1104,1105,1106,1107].map(id=>[id,80,3,5,[[3010110,12,1000,[[1009,2]]]],[2,2,2,3]]),coach:[1,3]};
+const summary = {region:"gl",game_uid:"1",kind:"review",value:200e6,t:now,subs:[[1,1101,1107]],
+  tactics:tactic,replay:[[1,true,999,1101,[1101],[],false,[[1101,5,true,false],[0,6,true,true]]]],raw:"never stored"};
+const detail = async (id,ref) => read(await board({env,request:new Request("https://x/api/client/board"+clubPath+"&review="+ref,
+  {headers:{cookie:"hfh_s="+fixture,"X-HFH-Account":id}})}));
+const refOf = async () => (await choose("1")).j.rows.find(r=>r.mine).review;
+ok(!(await refOf()) && (await put(T.b,summary)).s===409 && (await put(T.a,{...summary,value:199e6})).s===409,
+  "No default sharing, wrong owner and non-record rejected");
+ok((await put(T.a,{...summary,replay:[[1,true,1,1,["private"],[],true]]})).s===400,
+  "Reject non-numeric replay content");
+ok((await put(T.a,summary)).s===200, "Share selected weekly best");
+const ref = await refOf(), shown = await detail("1",ref);
+ok(ref && shown.j.tactics?.gear.length===7 && shown.j.tactics.gear[0][4][0][3][0][1]===2 && shown.j.replay?.length===1 && !("raw" in shown.j) &&
+  !("game_uid" in shown.j) && !JSON.stringify(raw.prepare("SELECT details FROM club_review").all()).includes("never stored"),
+  "Private review: allowlisted fields only");
+ok((await detail("2",ref)).s===404 && (await get(clubPath+"&review="+ref)).s===401 &&
+  (await get("?kind=cc&week=now")).j.rows.every(r=>!("review" in r)), "No reviews outside club or on public board");
+ok(JSON.stringify(shown.j.replay[0][7])==="[[1101,5,true,false],[0,6,false,false]]","Ordered contacts with anonymous opponent");
+const revoke=async id=>read(await board({env,request:new Request("https://x/api/client/board?review="+ref,
+  {method:"DELETE",headers:{origin:"https://x",cookie:"hfh_s="+fixture,"X-HFH-Account":id}})}));
+ok((await revoke("2")).s===404 && (await revoke("1")).s===200 && !(await refOf()),"Revocation in the Hub is account-specific");
+await put(T.a,{...summary,tactics:null});
+const replayOnly=await detail("1",await refOf());
+ok((await detail("1",ref)).s===404 && !replayOnly.j.tactics && replayOnly.j.replay.length===1, "Replace tactic with replay alone");
+await put(T.a,{...summary,hide:true});
+ok(!(await refOf()),"Hide previously shared record");
+await put(T.a,{...summary,replay:null});
+ok(!(await detail("1",await refOf())).j.replay,"Tactics only");
+await cc("1",190e6);
+ok(!!(await refOf()),"Lower result keeps the review");
+await cc("1",201e6);
+ok(!(await refOf()) && raw.prepare("SELECT COUNT(*) AS n FROM club_review").get().n===0,"Higher result removes outdated review");
+summary.value=201e6;
+await put(T.a,summary);
+await join(T.a,"1","99"); await join(T.a,"1","91");
+ok(!(await refOf()),"Club change drops saved sharing");
+await put(T.a,summary);
 await put(T.a,{kind:"club",region:"gl",game_uid:"2",leave:true});
 await join(T.b,"3","92");
 ok((await (await viewClub()).json()).rows.length===1,"Clubwechsel aktualisiert nur die aktuelle Woche");
 await put(T.a,{kind:"club",region:"gl",game_uid:"1",leave:true});
 ok(!(await (await viewClub()).json()).joined && (await get("?kind=cc&week=now")).j.rows.length===3,"Austritt lässt allgemeine Rangliste unverändert");
+ok(raw.prepare("SELECT COUNT(*) AS n FROM club_review").get().n===0,"Leaving removes review");
 const pd = (value, extra) => put(T.a, { kind: "peakdef", region: "gl", game_uid: "1", value, extra });
 ok((await pd(71.2, "37/52")).s === 200, "Abwehr-Siegquote angenommen");
 ok((await pd(100, "3/3")).s === 400 && (await pd(99, "37/52")).s === 400 && (await pd(50, "")).s === 400, "Abwehr: zu wenige Spiele / falsche Quote abgelehnt");
