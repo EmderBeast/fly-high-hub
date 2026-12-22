@@ -16,7 +16,7 @@ const NEED = 3;                      // so viele Matches, bis ein Eintrag als be
 const KEEP = new Set(["SSR", "UR", "SP"]);
 // Punkte: erster Beleg auf einem Server = volle Punkte, jeder weitere bis NEED = die Hälfte. "wanted" (Simulator folgt bisher
 // nur dem Text oder einer Beobachtung) gibt WANTED Punkte extra.
-const PTS = { s: 10, r2: 15, r4: 20, n: 40, b: 15, m: 10 }, WANTED = 10;
+const PTS = { s: 10, r2: 15, r4: 20, n: 40, u: 40, b: 15, m: 10 }, WANTED = 10;
 // Server. pool = welche Karten es dort gibt (gl = wie Garena Global, jp = wie Japan, all = unbekannt: alle zeigen).
 // cap = kann der HFH Client dort heute mitschneiden? yes | untested | no
 const SERVERS = [
@@ -56,6 +56,9 @@ const items = [];
 const BASE = JSON.parse(fs.readFileSync(path.join(__dirname, "base.json"), "utf8"));
 const baseOf = (key) => { const r = BASE.k[key], o = {}; if (r && r[1]) o.jp = r[1]; if (r && r[0]) o.gl = r[0]; return o; };
 const WANT = new Set(["txt", "obs", "tabx"]);   // Herkunft-Stufen ohne Beleg aus Match oder abgeglichener Tabelle
+// "Erst Feld, dann Bank" (22.12.2026, Emders Auftrag, für CC am wichtigsten): Teile, die nach dem Auswechseln weiterwirken oder
+// beim Verlassen des Feldes auslösen. Liste aus den Spieltabellen + Wiki-Seite Substitutions (tools/tests/subout.json).
+const SUBOUT = JSON.parse(fs.readFileSync(path.join(__dirname, "subout.json"), "utf8")).k;
 const BENCH_TEXT = /\bbench\b|not on the court|from the bench/i, BENCH_NOTE = /\bBank\b|Feld-Prüfung/;
 
 for (const c of D.characters) {
@@ -81,6 +84,14 @@ for (const c of D.characters) {
       if (bseen) bi.base = bb; else bi.w = 1;
       items.push(bi);
     }
+    // "erst Feld, dann Bank": Karte spielt, wird ausgewechselt, der Effekt muss danach noch zu sehen sein
+    const so = SUBOUT[`c${c.id}:${p}`];
+    if (so) {
+      const ub = baseOf(`c${c.id}:${p}:out`), useen = Object.keys(ub).length > 0;
+      const ui = { k: `c${c.id}:${p}:out`, t: "u", c: c.id, p, nm: name, ti: (s.name ? nice(s.name) : it.ti) + " after the sub-out", r: c.rarity, pts: PTS.u, src: useen ? "cap" : so.src, ...av };
+      if (useen) ui.base = ub; else ui.w = 1;
+      items.push(ui);
+    }
   }
 }
 for (const b of D.bonds) {
@@ -100,9 +111,10 @@ for (const m of D.memories) {
 }
 
 const out = { v: new Date().toISOString().slice(0, 10), data: D.version, sim: H.sim, need: NEED, half: 0.5, own: BASE.matches, servers: SERVERS, tiers: TIERS,
-  kinds: { s: "Skill", r: "Resonance", n: "From the bench", b: "Bond", m: "Memory" },
+  kinds: { s: "Skill", r: "Resonance", n: "From the bench", u: "Court, then bench", b: "Bond", m: "Memory" },
   // Hinweis je Art, den Seite, Bot und Client an jedem Eintrag dieser Art zeigen
-  hints: { n: "Keep this card on the bench for the whole match. Do not sub it in." }, items };
+  hints: { n: "Keep this card on the bench for the whole match. Do not sub it in.",
+    u: "Start this card on the court, let it play, then sub it out and keep it on the bench until the end. Its effect has to show after it left the court." }, items };
 const file = path.join(ROOT, "client", "tests", "list.json");
 fs.mkdirSync(path.dirname(file), { recursive: true });
 // Datum nur ändern, wenn sich der Inhalt geändert hat (sonst entsteht bei jedem Lauf ein Diff)

@@ -22,6 +22,8 @@ ok(LIST.items.filter((x) => x.t === "m").every((x) => ["SSR", "UR", "SP"].includ
 ok(["gl", "na", "sea", "jp", "tw", "kr", "cn"].every((s) => LIST.servers.some((x) => x.id === s)), "alle 7 Server");
 ok(LIST.items.every((x) => x.pts >= 10 && x.pts <= 40 && x.nm && x.ti), "jeder Eintrag hat Punkte, Name, Titel");
 ok(/bench for the whole match/.test((LIST.hints || {}).n || "") && /do not sub it in/i.test(LIST.hints.n) && LIST.items.some((x) => x.t === "n"), "Bank-Tests tragen den Hinweis: ganz auf der Bank lassen, nicht einwechseln");
+ok(/sub it out/.test((LIST.hints || {}).u || "") && LIST.kinds.u === "Court, then bench" && LIST.items.some((x) => x.k === "c5203:S2:out" && x.t === "u"), "Erst-Feld-dann-Bank-Tests stehen drin, mit Hinweis: erst spielen, dann auswechseln");
+ok(LIST.items.filter((x) => x.t === "u").every((x) => /after the sub-out$/.test(x.ti)), "Erst-Feld-dann-Bank-Tests heißen \"… after the sub-out\"");
 ok(LIST.items.some((x) => x.k === "c5506:S3:bench") && LIST.items.some((x) => x.k === "c5501:S3:bench"), "Bank-Tests stehen drin (Konoha und Oikawa School Festival S3)");
 
 // ---------- Prüfer ----------
@@ -45,6 +47,7 @@ ok(!r.keys.includes("c1101:S4") && !r.keys.includes("c1101:S3"), "fehlgeschlagen
 ok(r.keys.includes("c5501:S3:bench") && r.keys.includes("c5501:R4:bench") && r.keys.includes("c5506:S3:bench"), "von der Bank: Karte stand nie auf dem Feld");
 ok(r.keys.includes("c5401:R2") && r.keys.includes("c5401:S1") && !r.keys.includes("c5401:R2:bench") && !r.keys.includes("c5401:S1:bench"), "eingewechselte Karte zählt nicht als Bank");
 ok(!r.keys.includes("c5205:S1:bench"), "Feldspieler zählt nicht als Bank");
+ok(!r.keys.some((k) => k.endsWith(":out")), "ohne Auswechslung gibt es keinen Erst-Feld-dann-Bank-Beleg");
 ok(r.keys.includes("c1105:S1") && !r.keys.includes("c1105:S1:bench"), "Libero (Platz 6), der noch nicht auf dem Feld stand, zählt nicht als Bank");
 const skipped = S.scanText(F.match({ home, away, rallies: rallies([]) }));
 ok(skipped.ok && !skipped.watched && skipped.keys.includes("c5501:S3") && !skipped.keys.some((k) => k.endsWith(":bench")) && skipped.benchSkipped > 0,
