@@ -113,8 +113,9 @@ for (const m of D.memories) {
 const out = { v: new Date().toISOString().slice(0, 10), data: D.version, sim: H.sim, need: NEED, half: 0.5, own: BASE.matches, servers: SERVERS, tiers: TIERS,
   kinds: { s: "Skill", r: "Resonance", n: "From the bench", u: "Court, then bench", b: "Bond", m: "Memory" },
   // Hinweis je Art, den Seite, Bot und Client an jedem Eintrag dieser Art zeigen
-  hints: { n: "Keep this card on the bench for the whole match. Do not sub it in.",
-    u: "Start this card on the court, let it play, then sub it out and keep it on the bench until the end. Its effect has to show after it left the court." }, items };
+  hints: { n: "Keep this card on the bench for the whole match. Do not sub it in." },
+    // Neues Feld: Clients bis 1.2.49 hängen an jeden Eintrag aus "hints" den festen Bank-Text, für "u" wäre das falsch
+    hints2: { u: "Start this card on the court, let it play, then sub it out and keep it on the bench until the end. Its effect has to show after it left the court." }, items };
 const file = path.join(ROOT, "client", "tests", "list.json");
 fs.mkdirSync(path.dirname(file), { recursive: true });
 // Datum nur ändern, wenn sich der Inhalt geändert hat (sonst entsteht bei jedem Lauf ein Diff)
