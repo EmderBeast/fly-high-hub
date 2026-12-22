@@ -30,8 +30,8 @@ rechnet allein Garenas Server. Diese Teile lassen sich nur aus Aufnahmen messen 
 
 | Was | Stand | Wie man es klärt |
 |---|---|---|
-| Ergebnis-Wahrscheinlichkeiten je Kraftverhältnis (`calTabs`) | aus 4 Peak-Aufnahmen gemessen (501 Blocks, 239 + 88 Digs) | mehr Aufnahmen; die Formel liegt nur auf Garenas Server |
-| `calSaveFailServe` 0,57, `calSaveFailDig` 0,42, `calBlockBack` 0,23 | aus Aufnahmen gezählt (28 / 26 / 108 Fälle) | mehr Aufnahmen |
+| Ergebnis-Wahrscheinlichkeiten je Kraftverhältnis (`calTabs`) | Block: aus 4 Peak-Aufnahmen gemessen (501 Blocks). Abwehr nach BAD- und NORMAL-Block und Annahme des Aufschlags (`bad`, `normal`, `serve`): seit 22.12.2026 aus 365 vollständigen Matches gegen echte Gegner gezählt, Ergebnis vor dem Skill (Regel `cal2212`; aus = Tabellen vom 29.11.2026 aus 4 Aufnahmen, 239 + 88 Digs) | fast nur Freundschaftsspiele, nur 3 Matches aus der Peak Challenge; die Formel liegt nur auf Garenas Server |
+| `calSaveFailServe` 0,688, `calSaveFailDig` 0,366, `calBlockBack` 0,146 | seit 22.12.2026 aus 365 Matches gezählt (240 / 257 / 618 Fälle; Regel `cal2212`; aus = 0,57 / 0,42 / 0,23 aus 28 / 26 / 108 Fällen) | die schwächere Seite punktet im Simulator weiter zu oft (2,3 statt 0,9 Punkte je Match), Ursache offen |
 | `debuffPct` 6 % pro Debuff, höchstens 30 % | **geschätzt** | durch die echten Debuff-Werte aus den Skill-Tabellen ersetzen (der Private Server hat sie in `skills.py`) |
 | `k` 2, `blockSoft` 0,5, `saveFail` 0,5 | geschätzt, aber nur ohne `cal` aktiv (die Seite nutzt `cal`) | – |
 | `rallyGuard` 40 Angriffe pro Ballwechsel | technische Bremse; im Spiel `battleconstant` 82 MaxCrossNetNum = 20 | wird praktisch nie erreicht |
