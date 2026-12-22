@@ -147,7 +147,8 @@ const FRIEND = 21;   // pvp_type der Freundschaftsspiele (Friend Challenge)
 // own  = der Teil davon, der aus dem eigenen Team kam (19.12.2026, Emders Auftrag: Punkte nur noch für eigene Karten).
 //        Wer aufnimmt, ist immer Heim. Bei einer Wiederholung (is_play_back) ist das nicht sicher: own bleibt leer.
 //        Freundschaftsspiel (22.12.2026, Emders Auftrag): man sucht sich den Freund mit der Karte aus und spielt den Test selbst,
-//        deshalb gehören hier auch die Belege aus dem Team des Freundes dazu. Gezählt wird trotzdem erst nach der Prüfung.
+//        deshalb gehören hier auch die Belege aus dem Team des Freundes dazu, aber nur von Karten, die bei ihm auf dem Feld
+//        standen. Bank-Tests (:bench, :out) nie: ob der Freund wechselt, kann man nicht steuern. Punkte erst nach der Prüfung.
 function scanText(text) {
   const lines = String(text).split("\n").filter(Boolean);
   let head;
@@ -247,8 +248,14 @@ function scanText(text) {
   // Abgebrochene oder übersprungene Matches mit kaum Ballkontakten sagen zu wenig darüber, wer auf dem Feld stand.
   // Bank-Belege zählen deshalb nur in Matches mit mindestens WATCHED Ballkontakten (in Emders 306 Matches fallen 5 heraus).
   const watched = hits >= WATCHED;
+  // Beleg aus dem Team des Freundes: nur Tests auf dem Feld, und seine Karte muss dort gestanden haben
+  const friends = (k) => {
+    if (lu.pvp !== FRIEND || lu.replay || /:(bench|out)$/.test(k)) return false;
+    const c = /^c(\d+):/.exec(k);
+    return !c || copies(+c[1]).some((p) => p >= 13 && everOn.has(p));
+  };
   const all = [...keys, ...(watched ? bench : []), ...(watched ? out : [])].sort();
-  return { ok: true, kind: head.kind, ver: head.ver || "", pvp: lu.pvp, cards, keys: all, own: lu.pvp === FRIEND && !lu.replay ? all : all.filter((k) => mine.has(k.replace(/:(bench|out)$/, ""))), trammel: [...tram].sort(), frames, bad, hits, watched,
+  return { ok: true, kind: head.kind, ver: head.ver || "", pvp: lu.pvp, cards, keys: all, own: all.filter((k) => mine.has(k.replace(/:(bench|out)$/, "")) || friends(k)), trammel: [...tram].sort(), frames, bad, hits, watched,
     benchSkipped: watched ? 0 : bench.size };
 }
 function scanGzip(buf) {
