@@ -32,6 +32,7 @@ for (const [q, want] of [
   ["substitutions what stays after sub out", "Substitutions:"],
   ["how bonds work", "How bonds work"],
   ["codes", "Gift codes"],
+  ["all debuff cleansers in game", "Debuff cleansers"],
 ]) assert.ok(first(q).startsWith(want), `"${q}" findet zuerst "${first(q)}", erwartet "${want}"`);
 assert.match(bannerOverview(DATA, new Date()), /Club Contest opponent school this week: \w+/);
 console.log(`Wissen ok (Simulator ${ver}, ${DATA.chunks.length} Einträge, Web-Prompt ${SYSTEM.length} Zeichen)`);
