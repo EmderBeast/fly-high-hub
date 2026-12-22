@@ -1907,30 +1907,76 @@ window.HFH_JPCHG.params = {
         <p class="hint2" style="margin-top:10px">${esc(t.more)} ${a("sources", esc(t.moreLink))} · ${esc(S.v)}</p></div>`;
   }
 
-  /* ---------------------------------------------------------------- Seite: Sim vs. echtes Spiel (#wiki/sim-accuracy, 15.12.2026)
-     Wie nah liegt der CC-Simulator an echten Garena-Matches? Inhalt + Zahlen in lib/simacc.js (EN/DE, andere Sprachen = EN). */
+  /* ---------------------------------------------------------------- Seite: Sim vs. echtes Spiel (#wiki/sim-accuracy, neu 22.12.2026)
+     Wie nah liegt der CC-Simulator an echten Garena-Matches? Texte in lib/simacc.js (EN/DE, andere Sprachen = EN).
+     ALLE Zahlen kommen aus lib/sim-vs-spiel.json (Ergebnisdatei des Vergleichslaufs): Ein neuer Lauf tauscht nur diese Datei aus. */
   const saT = () => { const S = window.HFH_SIMACC; return S ? (S[L()] || S.en) : null; };
+  let saData = null, saState = "";
+  function saLoad() {
+    if (saState) return; saState = "load";
+    fetch(window.HFH_SIMACC.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((j) => { if (!j || !Array.isArray(j.zeilen) || !j.summe) throw new Error("format"); saData = j; saState = "ok"; renderSimAcc(); })
+      .catch(() => { saState = "fail"; renderSimAcc(); });
+  }
   function renderSimAcc() {
     const root = $("#tab-simacc"); if (!root) return;
     const S = window.HFH_SIMACC, t = saT(); if (!t) { root.innerHTML = ""; return; }
-    const de = L() === "de", nf = (x, d) => x.toLocaleString(de ? "de-DE" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+    const de = L() === "de", nf = (x, d) => (+x).toLocaleString(de ? "de-DE" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
     const pct = (x) => (x > 0 ? "+" : x < 0 ? "−" : "±") + nf(Math.abs(x), 1) + " %";
-    const rows = S.rows.map((r) => {
-      const dev = (r.sim / r.real - 1) * 100, inn = r.real >= r.lo && r.real <= r.hi, col = Math.abs(dev) <= 5 ? "#5ad18a" : Math.abs(dev) <= 15 ? "#f5c451" : "#f07a6a";
-      return `<tr><td class="nw">${esc(t.teams[r.team] || r.team)}${r.note ? `<sup>${r.note}</sup>` : ""}</td><td class="r">${nf(r.real, 1)} ${esc(t.unit)}</td><td class="r">${nf(r.sim, 1)} ${esc(t.unit)}</td>
-        <td class="r">${nf(r.lo, 1)}–${nf(r.hi, 1)} · <span style="color:${inn ? "#5ad18a" : "#f07a6a"}">${esc(inn ? t.inside : t.outside)}</span></td><td class="r" style="color:${col};font-weight:700">${pct(dev)}</td><td class="r">${r.r[0]} / ${nf(r.r[1], 1)}</td></tr>`;
+    const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] == null ? m : o[k]));
+    const head = `<p class="wk-intro">${esc(t.intro)}</p>`;
+    if (!saData) {
+      if (saState !== "fail") saLoad();
+      root.innerHTML = head + `<div class="wk-panel"><p class="hint2" style="margin:0">${esc(saState === "fail" ? t.failed : t.loading)}</p></div>`;
+      return;
+    }
+    const D = saData, near = S.near, E = D.summe.eroeffnung, F = D.summe.frei, all = D.zeilen.length;
+    const col = (x) => (Math.abs(x) <= 5 ? "#5ad18a" : Math.abs(x) <= near ? "#f5c451" : "#f07a6a");
+    const gap = (x) => `<span style="color:${col(x)};font-weight:700">${pct(x)}</span>`;
+    const li = (x, o) => `<li>${esc(fill(x, o || {}))}</li>`;
+    const counted = D.zeilen.filter((r) => r.gewertet), med = (a) => { const s = a.slice().sort((x, y) => x - y), n = s.length; return !n ? 0 : n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+    const spread = Math.round(med(counted.map((r) => (r.eroeffnung.hi - r.eroeffnung.lo) / 2 / r.eroeffnung.sim * 100)));
+    const teamIds = Object.keys(D.teams || {}).sort(), runs = D.laeufe;
+    // Zusammenfassung: gleiche Eröffnung (Hauptvergleich) neben frei gespielt
+    const sr = t.sumRows, ofM = (a, b) => fill(t.ofMatches, { a, b });
+    const sumRows = [
+      [sr.total, gap(E.gesamt), gap(F.gesamt)],
+      [sr.median, nf(E.median, 1) + " %", nf(F.median, 1) + " %"],
+      [sr.inside, esc(ofM(E.drin, E.matches)), esc(ofM(F.drin, F.matches))],
+      [sr.totalR, gap(E.gesamtGleicheBw), gap(F.gesamtGleicheBw)],
+      [sr.medianR, nf(E.medianGleicheBw, 1) + " %", nf(F.medianGleicheBw, 1) + " %"],
+      [sr.rallies, `${nf(E.bwEcht, 1)} / ${nf(E.bwSim, 1)}`, `${nf(F.bwEcht, 1)} / ${nf(F.bwSim, 1)}`]
+    ].map((r) => `<tr><td><b>${esc(r[0])}</b></td><td class="r nw">${r[1]}</td><td class="r nw">${r[2]}</td></tr>`).join("");
+    // Klassen nach Punkten des Teams (Reihenfolge wie in der Datei)
+    const order = [], by = {};
+    teamIds.forEach((id) => { const k = D.teams[id].klasse; if (!by[k]) { by[k] = { teams: 0, gaps: [] }; order.push(k); } by[k].teams++; });
+    counted.forEach((r) => { const k = (D.teams[r.team] || {}).klasse; if (by[k]) by[k].gaps.push(r.eroeffnung.luecke); });
+    const nearN = (g) => g.filter((x) => Math.abs(x) <= near).length;
+    const clsRows = order.filter((k) => by[k].gaps.length).map((k) => { const g = by[k].gaps;
+      return `<tr><td class="nw"><b>${esc((t.classes && t.classes[k]) || k)}</b></td><td class="r">${by[k].teams}</td><td class="r">${g.length}</td><td class="r nw">${g.length > 1 ? gap(Math.min.apply(null, g)) + " … " : ""}${gap(Math.max.apply(null, g))}</td><td class="r nw">${esc(ofM(nearN(g), g.length))}</td></tr>`; }).join("");
+    const sg = (by[S.strong] || { gaps: [] }).gaps, wg = counted.filter((r) => (D.teams[r.team] || {}).klasse !== S.strong).map((r) => r.eroeffnung.luecke);
+    const clsText = fill(t.clsText, { a: nearN(sg), b: sg.length, c: nearN(wg), d: wg.length, near, max: wg.length ? pct(Math.max.apply(null, wg)) : "" });
+    // Match für Match in der Reihenfolge der Datei, nicht gewertete grau mit Grund
+    const rows = D.zeilen.map((r) => {
+      const e = r.eroeffnung, f = r.frei, off = !r.gewertet, why = off ? ((t.reasonShort && t.reasonShort[r.grund]) || r.grund || "") : "";
+      return `<tr${off ? ' style="opacity:.55"' : ""}><td class="nw">${esc(fill(t.team, { t: r.team }))}${off ? `<br><span class="hint2">${esc(why)}</span>` : ""}</td><td class="r nw">${nf(r.echt, 1)} ${esc(t.unit)}</td><td class="r nw">${nf(e.sim, 1)} ${esc(t.unit)}</td>
+        <td class="r nw">${nf(e.lo, 1)}–${nf(e.hi, 1)} · <span style="color:${e.drin ? "#5ad18a" : "#f07a6a"}">${esc(e.drin ? t.inside : t.outside)}</span></td><td class="r nw">${gap(e.luecke)}</td><td class="r nw">${gap(f.luecke)}</td><td class="r nw">${gap(e.lueckeGleicheBw)}</td><td class="r nw">${r.bw} / ${nf(e.bw, 1)}</td></tr>`;
     }).join("");
-    const li = (x) => `<li>${esc(x)}</li>`, fx = S.fixes[0];
-    root.innerHTML = `<p class="wk-intro">${esc(t.intro)}</p>
-      <div class="wk-panel" style="border-color:rgba(245,196,81,.55)"><h2 class="wk-h2">⚠️ ${esc(t.estH)}</h2><p style="margin:0;line-height:1.55">${esc(t.est)}</p></div>
-      <div class="wk-panel"><h2 class="wk-h2">${esc(t.sumH)}</h2><div class="src-wrap"><table class="wk-tbl">${t.sum.map((r) => `<tr><td class="nw"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join("")}</table></div></div>
-      <div class="wk-panel"><h2 class="wk-h2">${esc(t.tblH)}</h2><div class="src-wrap"><table class="wk-tbl"><tr>${t.cols.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${rows}</table></div>
-        <p class="hint2" style="margin-top:8px">${Object.entries(t.notes).map(([k, v]) => `<sup>${k}</sup> ${esc(v)}`).join("<br>")}</p></div>
-      <div class="wk-panel"><h2 class="wk-h2">${esc(t.exclH)}</h2><p style="margin:0;line-height:1.55">${esc(t.excl)}</p></div>
-      <div class="wk-panel"><h2 class="wk-h2">${esc(t.fixH)}</h2><p style="margin:0;line-height:1.55">${esc(t.fix)} ${esc(fx.before)} ${esc(t.fixTo)} ${esc(fx.after)}.</p></div>
-      <div class="wk-panel"><h2 class="wk-h2">${esc(t.limH)}</h2><ul class="sub-ul">${t.lim.map(li).join("")}</ul></div>
-      <div class="wk-panel"><h2 class="wk-h2">${esc(t.howH)}</h2><ul class="sub-ul">${t.how.map(li).join("")}</ul>
-        <p class="hint2" style="margin-top:10px">${esc(t.more)} ${a("sources", esc(t.moreLink))} · ${esc(S.v)}</p></div>`;
+    const ng = D.nichtGewertet || {}, ngN = Object.keys(ng).reduce((s, k) => s + ng[k], 0);
+    const vars = { all, n: counted.length, teams: teamIds.length, runs, x: ngN, spread, near, bwSim: nf(E.bwSim, 1), bwReal: nf(E.bwEcht, 1), last: teamIds[teamIds.length - 1] || "", stand: D.stand ? new Date(D.stand + "T12:00:00").toLocaleDateString(de ? "de-DE" : "en-US", { day: "numeric", month: "long", year: "numeric" }) : "" };
+    const th = (h) => `<th>${esc(fill(h, vars))}</th>`;
+    root.innerHTML = head + `
+      <div class="wk-panel" style="border-color:rgba(245,196,81,.55)"><h2 class="wk-h2">⚠️ ${esc(t.estH)}</h2><p style="margin:0;line-height:1.55">${esc(fill(t.est, vars))}</p></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.sumH)}</h2><p style="margin:0 0 10px;line-height:1.55">${esc(fill(t.sumIntro, vars))}</p>
+        <div class="src-wrap"><table class="wk-tbl"><tr>${t.sumCols.map(th).join("")}</tr>${sumRows}</table></div><p class="hint2" style="margin-top:8px">${esc(t.sumNote)}</p></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.clsH)}</h2><p style="margin:0 0 10px;line-height:1.55">${esc(clsText)}</p>
+        <div class="src-wrap"><table class="wk-tbl"><tr>${t.clsCols.map(th).join("")}</tr>${clsRows}</table></div><p class="hint2" style="margin-top:8px">${esc(t.clsNote)}</p></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.tblH)}</h2><div class="src-wrap"><table class="wk-tbl"><tr>${t.cols.map(th).join("")}</tr>${rows}</table></div><p class="hint2" style="margin-top:8px">${esc(t.tblNote)}</p></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.exclH)}</h2><p style="margin:0 0 6px;line-height:1.55">${esc(fill(t.excl, vars))}</p><ul class="sub-ul">${Object.keys(ng).filter((k) => ng[k] > 0).map((k) => li((t.reasons && t.reasons[k]) || ("{n}× " + k), { n: ng[k] })).join("")}</ul></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.cmpH)}</h2><ul class="sub-ul">${t.cmp.map((x) => li(x, vars)).join("")}</ul></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.limH)}</h2><ul class="sub-ul">${t.lim.map((x) => li(x, vars)).join("")}</ul></div>
+      <div class="wk-panel"><h2 class="wk-h2">${esc(t.howH)}</h2><ul class="sub-ul">${t.how.map((x) => li(x, vars)).join("")}</ul>
+        <p class="hint2" style="margin-top:10px">${esc(t.more)} ${a("sources", esc(t.moreLink))} · ${esc(D.kern || "")} · ${esc(fill(t.asOf, vars))}</p></div>`;
   }
 
   function labels() {
