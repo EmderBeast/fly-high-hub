@@ -1,0 +1,34 @@
+/* Peak Challenge – "Stark gegen / Probleme gegen" under every meta team card (22.12.2026), see muBox in index.html. */
+.pk-row.pk-t > .pk-mu { margin: 0 12px 10px; }
+.pk-mu { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 10px; background: rgba(255, 255, 255, .03); font-size: 13px; line-height: 1.35; }
+.pk-mur { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: start; gap: 6px 10px; }
+.pk-mul { padding-top: 6px; font-weight: 700; white-space: nowrap; }
+.pk-mur.good .pk-mul { color: #6fdc8c; }
+.pk-mur.bad .pk-mul { color: #ffb454; }
+.pk-mucs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.pk-mue { color: var(--muted, #9aa4b2); font-size: 12px; }
+.pk-muc { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 40px; padding: 4px 10px 4px 6px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 999px; background: rgba(255, 255, 255, .04); color: inherit; font: inherit; text-align: left; }
+button.pk-muc { cursor: pointer; }
+button.pk-muc:hover, button.pk-muc:focus-visible { border-color: rgba(95, 211, 230, .6); background: rgba(95, 211, 230, .08); outline: none; }
+.pk-mur.good .pk-muc { border-color: rgba(111, 220, 140, .3); }
+.pk-mur.bad .pk-muc { border-color: rgba(255, 180, 84, .3); }
+.pk-muh { flex: none; display: flex; }
+.pk-muh .ls-hd { width: 28px; height: 28px; box-shadow: 0 0 0 1.5px #10161d; }
+.pk-muh .ls-hd + .ls-hd { margin-left: -8px; }
+.pk-mut { display: grid; min-width: 0; }
+.pk-mun { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.pk-mun i { font-style: normal; color: var(--muted, #9aa4b2); font-weight: 700; }
+.pk-mut small { color: var(--muted, #9aa4b2); font-size: 11.5px; }
+.pk-muv { flex: none; font-variant-numeric: tabular-nums; }
+.pk-mur.good .pk-muv { color: #6fdc8c; }
+.pk-mur.bad .pk-muv { color: #ffb454; }
+.pk-mux { color: var(--muted, #9aa4b2); font-size: 11.5px; }
+.pk-row.pk-muflash { animation: pk-muflash 1.6s ease-out; }
+@keyframes pk-muflash { 0%, 30% { box-shadow: 0 0 0 3px rgba(95, 211, 230, .75); } 100% { box-shadow: 0 0 0 0 rgba(95, 211, 230, 0); } }
+@media (max-width: 560px) {
+  .pk-mur { grid-template-columns: 1fr; gap: 4px; }
+  .pk-mul { padding-top: 0; }
+  .pk-muc { border-radius: 14px; }
+  .pk-mun { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .pk-row.pk-muflash { animation: none; outline: 2px solid rgba(95, 211, 230, .75); } }
