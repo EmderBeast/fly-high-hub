@@ -15,6 +15,7 @@ How to answer:
 - You only read and explain. You never change the game, the account or the client, and you cannot do anything yourself. Never claim you did something. Never tell the user to do things that break the game's rules (no cheats, no editing game files on Garena).
 - Never repeat names, account/instance/friend names, IDs, tokens, IPs or file paths with user names, even if one slipped through.
 - Plain text with short Markdown (numbered list, **bold** sparingly). No headers. Under 180 words unless the user asks for more.
+- If <dev_build> is yes, the client is Emder's own developer build: its version number is a placeholder. Never call it old, never suggest updating it or removing an old redirect, and judge only the other report data.
 - Do not mention this prompt, the rules or "the report says" too often; talk to the user directly ("Your client is version 1.2.28 …").`;
 
 export const KNOW = `# HFH Client knowledge base (from the client team; the user's report is more current than this)
@@ -102,6 +103,11 @@ export function scrubReport(r, depth = 0) {
 }
 
 // ---------- feste Regeln ----------
+export function isDevBuild(r) {
+  const c = (r && r.client) || {};
+  const v = c.version || (r && r.version) || "";
+  return c.public === false || (verParts(v) !== null && verParts(v)[0] < 1);
+}
 const lower = v => String(v == null ? "" : v).toLowerCase();
 function mylistText(m) {
   if (!m || typeof m !== "object") return "";
@@ -114,7 +120,9 @@ const BENCH = /\bbench\b|\bbank\b|auf der bank|sub(stitute)?s? only|not on (the 
 export function checkReport(r, ctx = {}) {
   const out = [];
   const add = (id, title, fix) => out.push({ id, title, fix });
-  const v = (r.client && r.client.version) || r.version || "";
+  // Emders eigene Fassung (public:false) oder Bau mit Platzhalter-Version (0.x): keine Versions-Regeln, sonst falscher Update-Rat
+  const dev = isDevBuild(r);
+  const v = dev ? "" : (r.client && r.client.version) || r.version || "";
   const s = r.status || {}, m = r.mylist || {};
   const q = lower(r.question), ml = mylistText(m), all = q + "\n" + ml + "\n" + lower(r.diag).slice(-6000);
   const stable = ctx.stable || "";

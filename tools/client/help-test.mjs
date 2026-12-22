@@ -72,6 +72,10 @@ ok(f0.some(f => f.id === "update") && f0.some(f => f.id === "bench_old"), "Regel
 ok(!checkReport({ ...berro, client: { version: "1.2.33" } }, { stable: "1.2.34" }).some(f => f.id === "bench_old"), "ab 1.2.31 kein bench_old");
 ok(checkReport({ client: { version: "1.2.34" }, status: { capture_on: false, instance_running: true, adb_ok: false } }).map(f => f.id).join() === "adb,capture_off", "ADB + Capture aus");
 ok(checkReport({ client: { version: "1.2.34" }, status: { game_lang: "de", resolution: "1280x1024" }, mylist: { enabled: true, status: "x" } }).map(f => f.id).join() === "game_lang,resolution", "Sprache + Auflösung");
+{ const dv = { client: { version: "0.9.0", public: false }, question: "help the sim does not work, login", status: { instance_running: true, adb_ok: false } };
+  const ids = checkReport(dv, { stable: "1.2.47" }).map(f => f.id);
+  ok(!ids.includes("update") && !ids.includes("old_redirect") && ids.includes("adb"), "Entwicklerfassung 0.9.0: kein Update-/Login-Rat, ADB bleibt: " + ids.join(","));
+  ok(!checkReport({ ...berro, client: { version: "1.2.28", public: false } }, { stable: "1.2.34" }).some(f => f.id === "bench_old" || f.id === "update"), "public:false ohne Versions-Regeln"); }
 ok(verCmp("1.2.9", "1.2.31") === -1 && verCmp("1.2.34", "1.2.34") === 0 && verCmp("2.0.0", "1.9.9") === 1, "Versionsvergleich");
 
 // --- Scrub ---
@@ -99,6 +103,8 @@ ok(r.s === 200 && /earlier_in_this_help_chat/.test(JSON.stringify(seen.at(-1))) 
 
 { const rq = new Request("https://x/api/client/help", { method: "POST", headers: { origin: "https://evil.example", "content-type": "text/plain" }, body: JSON.stringify(berro) });
   ok((await help({ env, request: rq })).status === 403, "fremde Webseite (Origin) abgelehnt"); }
+r = await call("boss", { client: { version: "0.9.0", public: false }, question: "help the sim does not work" });
+ok(r.s === 200 && /<dev_build>yes/.test(JSON.stringify(seen.at(-1))) && !r.j.findings.some(f => f.id === "update"), "Entwicklerfassung: KI bekommt dev_build yes, kein Update-Fund");
 // ohne Hub-Konto: 3 am Tag
 for (let i = 0; i < 3; i++) await call(null, { client: { version: "1.2.34" }, question: "test " + i }, "", "9.9.9.9");
 r = await call(null, { client: { version: "1.2.34" }, question: "noch eine" }, "", "9.9.9.9");

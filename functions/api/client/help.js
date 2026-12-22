@@ -15,7 +15,7 @@
 // Einstellungen (Cloudflare Pages → Variables), alle optional: HELP_MODEL (Standard claude-haiku-5-5 wie Bot/Web-Chat),
 // HELP_EFFORT (Standard high), HELP_PER_USER (10/Tag mit Hub-Konto), HELP_PER_ANON (3/Tag ohne), HELP_PER_DAY (200/Tag alle),
 // HELP_OFF=1 schaltet ab. Schlüssel: ANTHROPIC_API_KEY wie beim Web-Chat.
-import { HELP_SYSTEM, KNOW, scrubReport, scrubText, checkReport, summarize } from "../../../chat-api/clienthelp.js";
+import { HELP_SYSTEM, KNOW, scrubReport, scrubText, checkReport, summarize, isDevBuild } from "../../../chat-api/clienthelp.js";
 
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_BODY = 96_000, MAX_REPORT = 64_000, MAX_Q = 500, KEEP_USER = 10, KEEP_DAYS = 30, MAX_TOKENS = 3000;
@@ -97,6 +97,7 @@ export async function askHelp(env, { report, findings, history, stable, via }) {
   const { question, ...rest } = report;
   const hist = (history || []).map(h => `User: ${h.q}\nAssistant: ${h.a}`).join("\n\n");
   const text = `<stable_version>${stable || "unknown"}</stable_version>
+<dev_build>${isDevBuild(report) ? "yes (Emder's own developer build, version number is a placeholder)" : "no"}</dev_build>
 <asked_via>${via === "bot" ? "Discord bot (the user is in Discord now, not in the client; the report is the newest one the client sent)" : "the client's What's wrong? button"}</asked_via>
 <report>
 ${JSON.stringify(rest)}
