@@ -32,7 +32,7 @@ export const KNOW = `# HFH Client knowledge base (from the client team; the user
 - Old versions (1.2.3 and older) also had "HFH-Launcher.exe" that opens the old launcher window: use "HFH Client.exe".
 - Needs LDPlayer 9 or 14. Pick the LDPlayer instance and press PLAY. The client starts LDPlayer and the game. If the game was already running, close it first: the client can only read along when it started the game itself (since 1.2.12 PLAY detects a running game and asks).
 - "Superuser granted to Shell" in LDPlayer: the client turns on root in LDPlayer when it needs it (harmless; since 1.2.7 the client says so and skips it when not needed).
-- ADB not connected: in LDPlayer Settings → Others → ADB debugging → "Open local connection", then restart the instance.
+- ADB not connected: in LDPlayer Settings → Others → ADB debugging → "Open local connection", then restart the instance. If the report's diag line shows adbDebug=1, ADB debugging is already on: do NOT tell the user to turn it on. Then the ADB address may have switched (emulator-5554 / 127.0.0.1:5555) or the one check failed; tell them to restart the instance and the client.
 
 ## Captures, HUD, Hub
 - Overlays and captures need the mod "HUD on Garena + capture" (Mods page). On since 1.2.5 by default, can be turned off. In 1.2.3 it was off by default: "No captures yet" even with Hub connected.
@@ -149,7 +149,11 @@ export function checkReport(r, ctx = {}) {
     }
     if (/friend/.test(ml) && /not found|no friend|kein freund|nicht gefunden/.test(ml)) add("friend", "My list did not find a friend for the friend match", "Since 1.2.33 My list plays only friend matches: add a friend in the game, open the friend list once so the client can scan it, then Start again.");
   }
-  if (s.instance_running && s.adb_ok === false) add("adb", "ADB is not connected to LDPlayer", "LDPlayer Settings → Others → ADB debugging → Open local connection. Restart the instance and the client.");
+  if (s.instance_running && s.adb_ok === false) {
+    // ADB debugging ist an (Zeile "adbDebug=1" im diag): nicht zum Einschalten raten, die ADB-Adresse kann nur gerade wechseln
+    if (/adbDebug\s*=\s*1/.test(String(r.diag || ""))) add("adb_flaky", "ADB debugging is on, but the ADB check failed at that moment", "LDPlayer can switch its ADB address (emulator-5554 / 127.0.0.1:5555) while running. Restart the LDPlayer instance and the client, then press Start again. If it happens again, press What's wrong? right after it fails.");
+    else add("adb", "ADB is not connected to LDPlayer", "LDPlayer Settings → Others → ADB debugging → Open local connection. Restart the instance and the client.");
+  }
   if (s.ld_found === false) add("no_ldplayer", "LDPlayer was not found", "Install LDPlayer 9 or 14 (ldplayer.net), start it once, then restart the client.");
   if (s.capture_on === false || s.garena_hud_on === false) add("capture_off", "Capture / \"HUD on Garena + capture\" is off", "Mods → turn on \"HUD on Garena + capture\". Then start the game with PLAY. Overlays, Help improve the sim and the account upload need it.");
   if (s.game_running && s.relay_running === false && /garena/.test(lower(s.target))) add("started_outside", "The game runs, but not through the client", "Close the game in LDPlayer and start it with PLAY in the client, so the client can read along.");

@@ -76,6 +76,7 @@ ok(checkReport({ client: { version: "1.2.34" }, status: { game_lang: "de", resol
   const ids = checkReport(dv, { stable: "1.2.47" }).map(f => f.id);
   ok(!ids.includes("update") && !ids.includes("old_redirect") && ids.includes("adb"), "Entwicklerfassung 0.9.0: kein Update-/Login-Rat, ADB bleibt: " + ids.join(","));
   ok(!checkReport({ ...berro, client: { version: "1.2.28", public: false } }, { stable: "1.2.34" }).some(f => f.id === "bench_old" || f.id === "update"), "public:false ohne Versions-Regeln"); }
+ok(checkReport({ client: { version: "1.2.49" }, status: { instance_running: true, adb_ok: false }, diag: "Instance <instance> #0 emulator-5554 running=True adb=False adbDebug=1" }).map(f => f.id).join() === "adb_flaky", "ADB debugging an (adbDebug=1): kein Einschalt-Rat");
 ok(verCmp("1.2.9", "1.2.31") === -1 && verCmp("1.2.34", "1.2.34") === 0 && verCmp("2.0.0", "1.9.9") === 1, "Versionsvergleich");
 
 // --- Scrub ---
