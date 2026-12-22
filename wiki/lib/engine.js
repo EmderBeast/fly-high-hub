@@ -168,7 +168,9 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 // CALIB 49 (22.12.2026, version 4.63.319): a skill can raise the running cooldown of the OPPONENT's skills, also of a ready one. Rule
 //   aoS2OppSetCd (Aone, Blazing Beach, S2) is on; kgS4OppBlockCd (Kageyama UR S4, same build) is prepared and off until a capture shows
 //   it. Only where the opponent is a real team with skills: the Peak match. The Club Contest plays as before.
-HFH.CALIB = 49;
+// CALIB 50 (22.12.2026, version 4.63.320): rule kgS4OppBlockCd on, as the captures show it: only running cooldowns of the Block skills
+//   of the opponent's front row grow by 4, a ready Block skill stays ready.
+HFH.CALIB = 50;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -381,9 +383,9 @@ HFH.defaultCC = () => ({
                               // the buff 52032121, type 5 = cooldown, target tag 5 = Set skills, +4, no condition that a cooldown runs; captures:
                               // the first set after this serve is a Set skill in 0 of 22 cases, after other serves in 66 to 74 %). Acts only where
                               // the opponent is a real team (the Peak match: sim.other); false: the serve leaves the opponent's skills alone
-  kgS4OppBlockCd: false,      // 4.63.319, prepared and OFF: Kageyama (UR, 1109) S4 [DUMP AND DOMINATE] raises the cooldown of the Block skills of the
-                              // opponent's front row by {2} = 4 net crossings, built like Aone's serve (skill text; game table: buff 11094121).
-                              // Off until a capture shows it (the user's rule of 20.12.2026: logic is not changed from the table alone). Peak only
+  kgS4OppBlockCd: true,       // 4.63.320 (prepared in 4.63.319): Kageyama (UR, 1109) S4 [DUMP AND DOMINATE] raises the RUNNING cooldowns of the
+                              // Block skills of the opponent's front row by {2} = 4 net crossings; a ready Block skill stays ready (skill text; game
+                              // table: buff 11094121; captures: 19 of 19 running cooldowns +4, 10 of 10 ready skills stay ready). Peak only
                               // (game table and 4 checked Global matches); off: a lasting bonus, up to 4.63.314
   pickSkillFirst: true,       // 4.63.312 (the user 22.12.2026): block and receive on auto like the attack (spikeSkillFirst): nobody has a real Ult
                               // for the action ready -> a player with a ready skill for it goes first, even if a player without one has the
@@ -609,6 +611,8 @@ HFH.migrateCC = cc => {
   if (v < 48 && cc.time && +cc.time.rallyBreak === HFH.RALLY_BREAK_OLD) cc.time = Object.assign({}, cc.time, {rallyBreak: C.time.rallyBreak});
   // CALIB 49 (4.63.319): Aone (Blazing Beach) S2 raises the cooldown of the opponent's Set skills (Peak)
   if (v < 49) cc.aoS2OppSetCd = true;
+  // CALIB 50 (4.63.320): Kageyama (UR) S4 raises the running cooldowns of the opponent's front-row Block skills (Peak)
+  if (v < 50) cc.kgS4OppBlockCd = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -1086,10 +1090,12 @@ class Sim {
   // type by n net crossings, also of a ready skill (game table: a buff of type 5 on the opponents, without the condition that a
   // cooldown runs: a ready skill stands at n afterwards). Needs a real opponent team: the Peak match gives each side the other one
   // (sim.other). The Club Contest's opponent has no skills, there nothing happens. who: which of the opponent's players on the court
-  oppCdUp(type, n, who) {
+  // running (4.63.320): only skills whose cooldown runs; a ready skill stays ready (Kageyama UR S4 in the captures: 19 of 19 running
+  // cooldowns +4, 10 of 10 ready Block skills stay ready). Aone's serve also hits ready Set skills (0 of 22 Set skills right after it).
+  oppCdUp(type, n, who, running) {
     const o = this.other; if (!o || typeof o.court !== 'function' || !(n > 0)) return 0;
     let c = 0;
-    for (const q of o.court()) { if (who && !who(q)) continue; for (const s of q.skills) if (s.type === type) { s.cdLeft += n; c++; } }
+    for (const q of o.court()) { if (who && !who(q)) continue; for (const s of q.skills) if (s.type === type && (!running || s.cdLeft > 0)) { s.cdLeft += n; c++; } }
     return c;
   }
   cdEnded(skill) { if (this.cc.cdEarlyReady !== false) this.emit('cdReady', {skill, p: skill.p}); }
@@ -5446,9 +5452,10 @@ K[1109] = k => {
   // 4.63.247: every set of his, 15 % (11091121); before only the S1 skill with {2} = 18 %
   k.on('action', a => { if (a.actor === p && a.type === 'set' && a.extra.target) k.buff(a.extra.target, 'kgS1', 'Quick', 15 / 100 * p.stat('Set'), {mode: 'flat', dur: {nc: P('S1', 3)}, replace: true}); });
   const ps = k.sk('S2'); if (ps) ps.after = a => { if (a.crit) for (const q of sim.players) k.buff(q, 'kgS2', 'AtkTech', P('S2', 2), {dur: {nc: P('S2', 3)}, stackless: true}); };
-  // rule kgS4OppBlockCd (4.63.319, off until a capture shows it): [DUMP AND DOMINATE] raises the cooldown of the Block skills of the opponent's front row by {2}
-  // net crossings, also of a ready one (buff 11094121; Peak only, the CC opponent has no skills)
-  const dd = k.sk('S4'); if (dd) dd.after = () => { if (sim.cc.kgS4OppBlockCd) sim.oppCdUp('block', P('S4', 2), q => q.front); };
+  // rule kgS4OppBlockCd (4.63.320): [DUMP AND DOMINATE] raises the running cooldowns of the Block skills of the opponent's front row
+  // by {2} net crossings; a ready Block skill stays ready (buff 11094121; captures 19 of 19 and 10 of 10; Peak only, the CC opponent
+  // has no skills)
+  const dd = k.sk('S4'); if (dd) dd.after = () => { if (sim.cc.kgS4OppBlockCd) sim.oppCdUp('block', P('S4', 2), q => q.front, true); };
   k.self('kgS3', 'AtkTech', P('S3', 1));
   let cs = 0; const addCS = n => { cs = Math.min(P('S3', 3), cs + n); };
   p.st.addCS = addCS;   // for bonds that give [Competitive Spirit]

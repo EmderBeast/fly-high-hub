@@ -12,9 +12,10 @@ K[1109] = k => {
   // 4.63.247: every set of his, 15 % (11091121); before only the S1 skill with {2} = 18 %
   k.on('action', a => { if (a.actor === p && a.type === 'set' && a.extra.target) k.buff(a.extra.target, 'kgS1', 'Quick', 15 / 100 * p.stat('Set'), {mode: 'flat', dur: {nc: P('S1', 3)}, replace: true}); });
   const ps = k.sk('S2'); if (ps) ps.after = a => { if (a.crit) for (const q of sim.players) k.buff(q, 'kgS2', 'AtkTech', P('S2', 2), {dur: {nc: P('S2', 3)}, stackless: true}); };
-  // rule kgS4OppBlockCd (4.63.319, off until a capture shows it): [DUMP AND DOMINATE] raises the cooldown of the Block skills of the opponent's front row by {2}
-  // net crossings, also of a ready one (buff 11094121; Peak only, the CC opponent has no skills)
-  const dd = k.sk('S4'); if (dd) dd.after = () => { if (sim.cc.kgS4OppBlockCd) sim.oppCdUp('block', P('S4', 2), q => q.front); };
+  // rule kgS4OppBlockCd (4.63.320): [DUMP AND DOMINATE] raises the running cooldowns of the Block skills of the opponent's front row
+  // by {2} net crossings; a ready Block skill stays ready (buff 11094121; captures 19 of 19 and 10 of 10; Peak only, the CC opponent
+  // has no skills)
+  const dd = k.sk('S4'); if (dd) dd.after = () => { if (sim.cc.kgS4OppBlockCd) sim.oppCdUp('block', P('S4', 2), q => q.front, true); };
   k.self('kgS3', 'AtkTech', P('S3', 1));
   let cs = 0; const addCS = n => { cs = Math.min(P('S3', 3), cs + n); };
   p.st.addCS = addCS;   // for bonds that give [Competitive Spirit]

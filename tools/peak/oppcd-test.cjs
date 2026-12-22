@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Peak: Skills, die die Abklingzeit gegnerischer Skills erhöhen (Regel aoS2OppSetCd an, kgS4OppBlockCd vorbereitet und aus; Simulator 4.63.319, 22.12.2026).
+// Peak: Skills, die die Abklingzeit gegnerischer Skills erhöhen (Regeln aoS2OppSetCd, Simulator 4.63.319, und kgS4OppBlockCd, 4.63.320; 22.12.2026).
 // Takanobu Aone (Blazing Beach, 5203) S2 [RALLYING JUMP SERVE]: Zuspiel-Skills aller Gegner auf dem Feld +4 Netzüberquerungen, auch wenn
 // sie bereit sind (Skilltext, Spieltabelle, Mitschnitte: erstes Zuspiel danach in 0 von 22 Fällen ein Zuspiel-Skill, sonst rund 70 %).
-// Tobio Kageyama (UR, 1109) S4 [DUMP AND DOMINATE]: Block-Skills der gegnerischen vorderen Reihe +4 (Skilltext und Tabelle; aus, bis ein
-// Mitschnitt es zeigt).
+// Tobio Kageyama (UR, 1109) S4 [DUMP AND DOMINATE]: laufende Abklingzeiten der Block-Skills der gegnerischen vorderen Reihe +4, bereite
+// Block-Skills bleiben bereit (Skilltext, Tabelle, Mitschnitte: 19 von 19 und 10 von 10).
 // Die Regeln stehen im gemeinsamen Kern und brauchen im Peak-Match die Gegenseite (sim.other). Dieser Test spielt echte Peak-Matches der
 // Seite nach und schaut auf das erste Zuspiel nach Aones Skill-Aufschlag und auf die Abklingzeiten nach Kageyamas Dump.
 //   node tools/peak/oppcd-test.cjs [--root <Hub-Ordner>]
@@ -27,8 +27,8 @@ const K = loadPeak(), HFH = K.HFH, T = t => Object.assign({}, t, {cheer: K.CHEER
 const onCourt = (t, id) => Object.values(t.slots).some(p => p && p.id === id);
 const atk = K.M.atk.map(x => x.team), def = K.M.def.map(x => x.team);
 
-ok(HFH.defaultCC().aoS2OppSetCd === true && HFH.defaultCC().kgS4OppBlockCd === false, 'Aones Regel ist in Peak an, Kageyamas ist vorbereitet und aus');
-ok(!(HFH.PEAK_RULES_OFF || []).includes('aoS2OppSetCd'), 'aoS2OppSetCd steht nicht in HFH.PEAK_RULES_OFF');
+ok(HFH.defaultCC().aoS2OppSetCd === true && HFH.defaultCC().kgS4OppBlockCd === true, 'beide Regeln sind in Peak an');
+ok(!(HFH.PEAK_RULES_OFF || []).some(k => k === 'aoS2OppSetCd' || k === 'kgS4OppBlockCd'), 'keine der beiden steht in HFH.PEAK_RULES_OFF');
 
 // ---- Aone: erstes Zuspiel der Gegner nach seinem Skill-Aufschlag
 // Abwehrteams mit Aone auf dem Feld gegen Angriffsteams, deren Zuspieler einen Zuspiel-Skill hat. cc = Regeln für beide Seiten.
@@ -54,7 +54,7 @@ function aone(cc, n) {
 
 // ---- Kageyama (UR): Block-Skills der gegnerischen vorderen Reihe nach seinem Dump
 function kage(cc, n) {
-  const out = {dumps: 0, front: 0, raised: 0, backSame: 0, back: 0};
+  const out = {dumps: 0, run: 0, raised: 0, ready: 0, readySame: 0, backSame: 0, back: 0};
   const dK = def.filter(t => onCourt(t, 1109)), aAny = atk.filter(t => !onCourt(t, 1109)).filter((_, i) => i % 5 === 0);
   for (const d of dK) for (const a of aAny) for (let i = 0; i < n; i++) {
     const m = new HFH.PvP(K.D, T(a), T(d), K.M.rules, 1000 + i, {ccA: cc, ccB: cc});
@@ -64,17 +64,22 @@ function kage(cc, n) {
     if (dump) dump.after = (x, sim) => {
       const before = snap(); if (orig) orig(x, sim);
       out.dumps++;
-      for (const b of before) { if (b.front) { out.front++; if (b.s.cdLeft === b.cd + 4) out.raised++; } else { out.back++; if (b.s.cdLeft === b.cd) out.backSame++; } }
+      for (const b of before) {
+        if (!b.front) { out.back++; if (b.s.cdLeft === b.cd) out.backSame++; }
+        else if (b.cd > 0) { out.run++; if (b.s.cdLeft === b.cd + 4) out.raised++; }
+        else { out.ready++; if (b.s.cdLeft === 0) out.readySame++; }
+      }
     };
     m.run();
   }
   return out;
 }
 {
-  const on = kage({kgS4OppBlockCd: true}, 8), off = kage({}, 8);
-  ok(on.dumps >= 10 && on.front >= 5, `Regel eingeschaltet: Kageyama (UR) spielt in den Testmatches ${on.dumps}-mal [DUMP AND DOMINATE], dabei stehen ${on.front} Block-Skills in der gegnerischen vorderen Reihe`);
-  ok(on.raised === on.front, `an: jeder Block-Skill der gegnerischen vorderen Reihe steht danach 4 höher (${on.raised} von ${on.front})`);
+  const on = kage({}, 14), off = kage({kgS4OppBlockCd: false}, 14);
+  ok(on.dumps >= 10 && on.run >= 3 && on.ready >= 3, `Kageyama (UR) spielt in den Testmatches ${on.dumps}-mal [DUMP AND DOMINATE]; in der gegnerischen vorderen Reihe laufen dabei ${on.run} Block-Abklingzeiten, ${on.ready} Block-Skills sind bereit`);
+  ok(on.raised === on.run, `an: jede laufende Abklingzeit eines Block-Skills der vorderen Reihe wird 4 länger (${on.raised} von ${on.run}; Spiel 19 von 19)`);
+  ok(on.readySame === on.ready, `an: ein bereiter Block-Skill bleibt bereit (${on.readySame} von ${on.ready}; Spiel 10 von 10)`);
   ok(on.backSame === on.back, `an: Block-Skills der hinteren Reihe bleiben (${on.backSame} von ${on.back})`);
-  ok(off.dumps >= 10 && off.front >= 5 && off.raised === 0, `aus (Standard): keine Abklingzeit ändert sich (${off.raised} von ${off.front})`);
+  ok(off.dumps >= 10 && off.run >= 3 && off.raised === 0, `aus: keine Abklingzeit ändert sich (${off.raised} von ${off.run})`);
 }
 console.log(bad ? `\n${bad} FEHLER` : '\nall ok'); process.exit(bad ? 1 : 0);
