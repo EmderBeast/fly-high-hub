@@ -61,7 +61,8 @@ if (!isMainThread) {
   const base = id => String(D.charById[id].name).replace(/\s*\(.*\)\s*$/, '').trim().toUpperCase();
   const nm = id => id ? HFH.shortName ? (D.charById[id] ? D.charById[id].name.replace(/^(\S+)\s+(\S+)/, '$2').replace('(', '').replace(')', '') : id) : id : '-';
   const inPool = id => pool !== 'g' || HFH.isGlobal(id);
-  const POTG = Object.assign({}, ...fs.readdirSync(__dirname + '/pg').filter(f => /^out\d*\.json$/.test(f)).sort().map(f => JSON.parse(fs.readFileSync(__dirname + '/pg/' + f, 'utf8'))));
+  const PG = process.env.PG || __dirname + '/pg';
+  const POTG = Object.assign({}, ...fs.readdirSync(PG).filter(f => /^out\d*\.json$/.test(f)).sort().map(f => JSON.parse(fs.readFileSync(PG + '/' + f, 'utf8'))));
   const guidePot = id => { const g = POTG[id]; if (!g || !g.set4) return null; const rolls = {}; if (g.subs && g.subs.length >= 4) g.subs.slice().sort((a, b) => b.perRoll - a.perRoll).slice(0, 4).forEach((x, i) => { rolls[x.k] = i ? 6 : 30; }); return {set4: g.set4, set2: g.set2, I: g.I, II: g.II, IV: g.IV, VI: g.VI, lvl: 12, rolls}; };
   const ownMemId = id => { const c = D.charById[id]; const m = D.memories.filter(m => m.pos === c.pos && m.name.toUpperCase().includes(c.name.toUpperCase())).sort((a, b) => b.id - a.id)[0]; return m ? m.id : null; };
   const build = id => { if (M.builds && M.builds[id]) return clone(M.builds[id]); const mem = ownMemId(id); return {id, lv: 80, skill: Object.assign({}, HFH.skillMaxOf(D.charById[id])), memory: mem ? {id: mem, lv: 5} : null, pot: guidePot(id)}; };
