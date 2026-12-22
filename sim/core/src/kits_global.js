@@ -252,7 +252,15 @@ K[5601] = k => {
     if (k.has('R4')) sim.teR4 = Math.min(P('R4', 1), (sim.teR4 || 0) + P('R4', 0));
   });
   const tb = k.sk('S4'); let casts = 0;
-  if (tb) { tb.before = a => { if (casts) a.bonus.push({ref: 'Block', pct: P('S4', 2) * casts}); }; tb.after = () => { casts++; sim.addCdMod(tb, P('S4', 3), 'teS4'); }; }
+  // rule debuffSrv (4.63.321): in a match with the JP debuff marks the longer cooldown is a debuff on him (buff 56014122, type 5, up
+  // to 20 stacks); what removes debuffs takes stacks of it and the cooldown gets shorter again. The Block bonus per use stays
+  const cdJp = sim.debJp && sim.cc.debuffSrv && !!HFH.DEBUFF_JP.teS4d; let cdSt = 0;
+  if (tb) { tb.before = a => { if (casts) a.bonus.push({ref: 'Block', pct: P('S4', 2) * casts}); }; tb.after = () => { casts++; sim.addCdMod(tb, P('S4', 3), 'teS4'); if (cdJp) { sim.addDebuff(p, 'teS4d', 'Basic', 0, {max: 20, add: 1}); cdSt = sim.stacks(p, 'teS4d'); } }; }
+  if (tb && cdJp) k.on('debuffLost', e => {
+    if (e.p !== p) return; const now = sim.stacks(p, 'teS4d');
+    for (let i = now; i < cdSt; i++) { const j = tb.cdMods.findIndex(m => m.src === 'teS4'); if (j >= 0) tb.cdMods.splice(j, 1); }
+    cdSt = now;
+  });
   if (k.has('R2')) { k.self('teR2', 'Awareness', P('R2', 0)); k.aura({stat: 'Spirit', val: () => Math.min(P('R2', 2), P('R2', 1) / 100 * p.sec('Strength')), who: q => q === p}); }
   if (k.has('R4')) {
     k.aura({stat: 'Basic', val: () => sim.teR4 || 0, who: q => q.onCourt});

@@ -933,11 +933,11 @@ window.HFH_JPCHG.params = {
   // ist … soll das wie bei events auch einen schalter bekommen der predictions anzeigt“). Der Release-Plan war dieselbe Bannerliste
   // plus Schätzungen (JP-Datum + Abstand): die stehen jetzt hinter dem Schalter „Predictions“. #releases leitet hierher.
   let bpred = (() => { try { return localStorage.getItem("hfh:banPred") === "1"; } catch (x) { return false; } })();
-  const BPT = { de: { pred: "Predictions", tip: (l) => `Zeigt, wann Japan-Karten voraussichtlich nach Global kommen (japanisches Datum + ${l} Tage)`, soonH: "Kommt nach Global", all: "Alle Charaktere: Japan und Global im Vergleich", ban: "Banner", none: "Gerade ist nichts angekündigt oder geschätzt." },
-    en: { pred: "Predictions", tip: (l) => `Shows when Japan cards are expected on Global (Japanese date + ${l} days)`, soonH: "Coming to Global", all: "All characters: Japan and Global compared", ban: "Banners", none: "Nothing announced or estimated right now." },
-    es: { pred: "Predicciones", tip: (l) => `Muestra cuándo se esperan en Global las cartas de Japón (fecha japonesa + ${l} días)`, soonH: "Llegan a Global", all: "Todos los personajes: Japón y Global comparados", ban: "Banners", none: "Ahora mismo no hay nada anunciado ni estimado." },
-    fr: { pred: "Prévisions", tip: (l) => `Montre quand les cartes du Japon sont attendues sur Global (date japonaise + ${l} jours)`, soonH: "Bientôt sur Global", all: "Tous les personnages : Japon et Global comparés", ban: "Bannières", none: "Rien d'annoncé ni d'estimé pour l'instant." },
-    pt: { pred: "Previsões", tip: (l) => `Mostra quando as cartas do Japão devem chegar ao Global (data japonesa + ${l} dias)`, soonH: "Chegando ao Global", all: "Todos os personagens: Japão e Global comparados", ban: "Banners", none: "Nada anunciado ou estimado no momento." } };
+  const BPT = { de: { pred: "Predictions", tip: (l) => `Zeigt, wann Japan-Karten voraussichtlich nach Global kommen (japanisches Datum + ${l} Tage)`, soonH: "Kommt nach Global", all: "Alle Charaktere: Japan und Global im Vergleich", ban: "Banner", img: "Zeitplan als Bild", imgWait: "Bild wird erstellt …", imgBad: "Das Bild konnte nicht erstellt werden.", none: "Gerade ist nichts angekündigt oder geschätzt." },
+    en: { pred: "Predictions", tip: (l) => `Shows when Japan cards are expected on Global (Japanese date + ${l} days)`, soonH: "Coming to Global", all: "All characters: Japan and Global compared", ban: "Banners", img: "Download timeline image", imgWait: "Creating image …", imgBad: "Could not create the image.", none: "Nothing announced or estimated right now." },
+    es: { pred: "Predicciones", tip: (l) => `Muestra cuándo se esperan en Global las cartas de Japón (fecha japonesa + ${l} días)`, soonH: "Llegan a Global", all: "Todos los personajes: Japón y Global comparados", ban: "Banners", img: "Descargar calendario", imgWait: "Creando imagen …", imgBad: "No se pudo crear la imagen.", none: "Ahora mismo no hay nada anunciado ni estimado." },
+    fr: { pred: "Prévisions", tip: (l) => `Montre quand les cartes du Japon sont attendues sur Global (date japonaise + ${l} jours)`, soonH: "Bientôt sur Global", all: "Tous les personnages : Japon et Global comparés", ban: "Bannières", img: "Télécharger le calendrier", imgWait: "Création de l'image …", imgBad: "Impossible de créer l'image.", none: "Rien d'annoncé ni d'estimé pour l'instant." },
+    pt: { pred: "Previsões", tip: (l) => `Mostra quando as cartas do Japão devem chegar ao Global (data japonesa + ${l} dias)`, soonH: "Chegando ao Global", all: "Todos os personagens: Japão e Global comparados", ban: "Banners", img: "Baixar calendário", imgWait: "Criando imagem …", imgBad: "Não foi possível criar a imagem.", none: "Nada anunciado ou estimado no momento." } };
   const bpT = () => BPT[L()] || BPT.en;
   function relTable(ls, now) {
     const t = w();
@@ -959,10 +959,31 @@ window.HFH_JPCHG.params = {
         <details class="wk-predall" style="margin:0 14px 12px"><summary>${p.all} (${rest.length})</summary><div style="overflow-x:auto">${relTable(rest, day)}</div></details></div>
         <h2 class="wk-h2">${p.ban}</h2>`;
     }
-    root.innerHTML = `<p class="wk-intro">${t.bannersIntro}</p><div class="wk-bar">${REL ? regTabs(breg, "breg") : ""}${sw}<select class="fselect" data-by><option value="">${t.allYears}</option>${years.map((y) => `<option${String(y) === byear ? " selected" : ""}>${y}</option>`).join("")}</select><span class="count">${ls.length}</span></div>${pred}
+    root.innerHTML = `<p class="wk-intro">${t.bannersIntro}</p><div class="wk-bar">${REL ? regTabs(breg, "breg") : ""}${sw}${REL && breg === "gl" ? `<button type="button" class="btn small" data-btimg>📥 ${p.img}</button>` : ""}<select class="fselect" data-by><option value="">${t.allYears}</option>${years.map((y) => `<option${String(y) === byear ? " selected" : ""}>${y}</option>`).join("")}</select><span class="count">${ls.length}</span></div>${pred}
       <div class="wk-panel" style="padding:0"><table class="wk-tbl wk-ban"><tr><th>${t.from} – ${t.to}</th><th>${t.title}</th><th>${t.players}</th></tr>${ls.map((b) => banRow(b, now)).join("")}</table></div>`;
   }
   document.addEventListener("click", (e) => { const b = e.target.closest("#tab-banners [data-bpred]"); if (!b) return; bpred = !bpred; try { localStorage.setItem("hfh:banPred", bpred ? "1" : "0"); } catch (x) {} renderBanners(); });
+
+  // Banner-Zeitplan als Bild (lib/bantimeline.js, erst beim Klick geladen)
+  let btlP = null;
+  const btl = () => btlP || (btlP = window.HFH_BANTL ? Promise.resolve(window.HFH_BANTL) : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "lib/bantimeline.js?v=2"; s.onload = () => res(window.HFH_BANTL); s.onerror = () => { btlP = null; rej(new Error("bantimeline")); }; document.head.appendChild(s); }));
+  async function bannerImage(btn) {
+    const p = bpT(), label = btn.textContent;
+    btn.disabled = true; btn.textContent = p.imgWait;
+    try {
+      const lib = await btl(), d = new Date(), pad = (n) => String(n).padStart(2, "0");
+      const r = await lib.draw(lib.model(REL, `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, LAG), { lang: L(), locale: LOC(), photo: img.photo, ui, rarity: (id) => (charBy(id) || RELC[id] || {}).rarity || (RELC[id] || {}).r,
+        names: (id) => { const c = RELC[id], n = (c || {}).n || {}; return n[L()] || n.en || relName({ id, n }); } });
+      const blob = await new Promise((res) => r.canvas.toBlob(res, "image/png"));
+      if (!blob) throw new Error("toBlob");
+      const a = document.createElement("a"), url = URL.createObjectURL(blob);
+      a.href = url; a.download = r.file; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      btn.textContent = label;
+    } catch (e) { console.warn("bannerImage", e); btn.textContent = p.imgBad; }
+    btn.disabled = false;
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest("#tab-banners [data-btimg]"); if (b) bannerImage(b); });
 
   /* ---------------------------------------------------------------- Release-Plan Global / Japan */
   let rreg = "cmp", rnew = false;
