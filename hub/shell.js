@@ -311,7 +311,7 @@
   let cur = null, curArea = null, langCache = null, peakSearch = "";
 
   // CSS-Einschub in die Apps: eigene Seitenleiste und Menüknopf aus, Inhalt volle Breite (die Knöpfe bleiben im DOM, die Hülle klickt sie)
-  const EMBED_CSS = `.app{grid-template-columns:minmax(0,1fr)!important}.app>.snav,#snav{display:none!important}#navShade,.navshade,#navBtn,.navbtn{display:none!important}
+  const EMBED_CSS = `@media (max-width:899px){header.hbar:has(>.hbar-r>#runbar:only-child:empty){display:none!important}}.app{grid-template-columns:minmax(0,1fr)!important}.app>.snav,#snav{display:none!important}#navShade,.navshade,#navBtn,.navbtn{display:none!important}
 #x3nav{display:none!important}`;
   function navButtons(id) {
     try {
@@ -336,15 +336,17 @@
   // (steht nicht in PAGES), sondern: Simulator öffnen, Profil "Best teams" wählen, Reiter gegen den Gegner dieser Woche zeigen (ccWant).
   // Solange dieses Profil offen ist, heißt die Seite in Menü, Brotkrumen und Adresse "CC meta" (subOf); "CC simulator" führt zurück
   // ins zuletzt offene andere Profil. Wechselt jemand das Profil im Simulator selbst, zieht die Hülle nach (ccMetaSync).
-  let ccMeta = false, ccProf = "mine", ccWantT = 0, ccPending = false;
+  let ccMeta = false, ccProf = "mine", ccWantT = 0, ccPending = false, ccWeekShown = false;
   const subOf = id => id === "cc" && sub.cc === "lineup" && ccMeta ? "meta" : sub[id] || "";
-  function ccMetaSync(force) {
+  function ccMetaSync(force, byUser) {
     const A = !ccPending && ready.cc && ccApi(); if (!A) return;
     const b = A.S.prof === "best"; if (!b && A.S.prof) ccProf = A.S.prof;
+    // Wer "Best teams" im Simulator antippt, sieht beim ersten Mal denselben Reiter wie bei "CC meta": den Gegner dieser Woche
+    if (b && !ccMeta && byUser === true && !ccWeekShown) return ccWant(true);
     if (b !== ccMeta || force === true) { ccMeta = b; if (cur === "cc" && !curArea) setHash(); }
   }
   function ccWant(meta) {
-    clearInterval(ccWantT); let n = 0; ccPending = true;
+    clearInterval(ccWantT); let n = 0; ccPending = true; if (meta) ccWeekShown = true;
     const go = () => {
       const A = ready.cc && ccApi(); if (!A) return false;
       try {
@@ -403,7 +405,7 @@
           const i = navButtons(id).indexOf(b); if (i < 0 || !PAGES[id][i]) return;
           sub[id] = PAGES[id][i]; if (cur === id && !curArea) setHash();
         }, true); } catch (e) {}
-        if (id === "cc") { try { ["click", "keyup"].forEach(ev => frames.cc.contentDocument.addEventListener(ev, () => setTimeout(ccMetaSync, 60), true)); } catch (e) {} ccMetaSync(); }
+        if (id === "cc") { try { ["click", "keyup"].forEach(ev => frames.cc.contentDocument.addEventListener(ev, () => setTimeout(ccMetaSync, 60, false, true), true)); } catch (e) {} ccMetaSync(); }
         if (want[id]) { const i = PAGES[id].indexOf(want[id]); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = want[id]; } else if (id === "wiki" && ART.test(want[id]) && frameHash(id, want[id])) sub[id] = want[id]; want[id] = null; }
         shownSub(id);
         syncPro(id); syncLang(id); watchPins(id);

@@ -255,6 +255,13 @@ html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { backgro
   #top .reload { padding:7px; }
   #top .dcbtn { margin-left:4px; padding:6px 8px; }
   nav .chatbtn { padding:6px 9px !important; }
+  /* 22.12.2026: Suche war nur 22 px breit und die Knöpfe neben dem Seitennamen abgeschnitten. Discord steht am Handy im Menü,
+     zum Link-Teilen hat das Handy den Browser-Knopf */
+  #searchBtn { flex:0 0 36px; justify-content:center; }
+  #top .dcbtn, #top #crumbs .cpy { display:none; }
+  #crumbs { gap:1px; }
+  #crumbs .cur:has(+ .twsw) { display:none; }
+  #top .chatbtn { font-size:0 !important; padding:6px 10px !important; } #top .chatbtn::before { content:"💬"; font-size:17px; }
   #side { top:0; z-index:40; width:min(300px,86vw); transform:translateX(-105%); transition:transform .18s ease; padding-top:14px; box-shadow:0 0 40px rgba(0,0,0,.6); }
   body.drawer #side { transform:none; }
   body.drawer #shade { display:block; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:35; }
@@ -389,7 +396,7 @@ html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(11,
 #crumbs .twsw button { height:26px; min-width:52px; padding:0 12px; border:0; border-radius:7px; background:transparent; color:var(--dim); cursor:pointer; font:inherit; font-size:13px; font-weight:800; letter-spacing:.02em; }
 #crumbs .twsw button:hover { color:var(--on); }
 #crumbs .twsw button[aria-checked="true"] { background:var(--hot, #f6a53a); color:#111; }
-@media (max-width:899px) { #crumbs .twsw { margin-left:4px; } #crumbs .twsw button { min-width:44px; padding:0 9px; height:28px; } }
+@media (max-width:899px) { #crumbs .twsw { margin-left:0; } #crumbs .twsw button { min-width:40px; padding:0 7px; height:28px; } }
 
 /* Community: Zähler oben und Hinweis bei neuem Vorschlag */
 #top .combtn { background:#f5c542; color:#1a1300; font-weight:800; margin-left:8px; padding:5px 10px; text-decoration:none; }
