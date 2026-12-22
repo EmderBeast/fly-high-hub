@@ -966,13 +966,13 @@ window.HFH_JPCHG.params = {
 
   // Banner-Zeitplan als Bild (lib/bantimeline.js, erst beim Klick geladen)
   let btlP = null;
-  const btl = () => btlP || (btlP = window.HFH_BANTL ? Promise.resolve(window.HFH_BANTL) : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "lib/bantimeline.js?v=1"; s.onload = () => res(window.HFH_BANTL); s.onerror = () => { btlP = null; rej(new Error("bantimeline")); }; document.head.appendChild(s); }));
+  const btl = () => btlP || (btlP = window.HFH_BANTL ? Promise.resolve(window.HFH_BANTL) : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "lib/bantimeline.js?v=2"; s.onload = () => res(window.HFH_BANTL); s.onerror = () => { btlP = null; rej(new Error("bantimeline")); }; document.head.appendChild(s); }));
   async function bannerImage(btn) {
     const p = bpT(), label = btn.textContent;
     btn.disabled = true; btn.textContent = p.imgWait;
     try {
       const lib = await btl(), d = new Date(), pad = (n) => String(n).padStart(2, "0");
-      const r = await lib.draw(lib.model(REL, `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, LAG), { lang: L(), locale: LOC(), head: img.head,
+      const r = await lib.draw(lib.model(REL, `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, LAG), { lang: L(), locale: LOC(), photo: img.photo, ui, rarity: (id) => (charBy(id) || RELC[id] || {}).rarity || (RELC[id] || {}).r,
         names: (id) => { const c = RELC[id], n = (c || {}).n || {}; return n[L()] || n.en || relName({ id, n }); } });
       const blob = await new Promise((res) => r.canvas.toBlob(res, "image/png"));
       if (!blob) throw new Error("toBlob");

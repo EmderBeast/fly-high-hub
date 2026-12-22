@@ -1,5 +1,5 @@
-/* Banner-Zeitplan als Bild (22.12.2026, Emder: Vorlage „Timeline Prediction“): neue Banner links, Rebanner rechts,
-   oben die Termine aus den Spieldateien, darunter die Schätzung (Japan-Datum + Abstand). Wird beim Klick aus
+/* Banner-Zeitplan als Bild (22.12.2026, Emder): eigenes Design im Hub-Look, eine Zeile je Monat mit den Kartenbildern,
+   neue Karten und Rebanner zusammen; feste Termine aus den Spieldateien, Schätzungen (Japan-Datum + Abstand) gestrichelt. Wird beim Klick aus
    HFH_REL (lib/release.js) gezeichnet, ist also immer auf dem Stand der Seite. Wird erst bei Bedarf geladen. */
 (function (root) {
   const day = (s) => String(s || "").slice(0, 10);
@@ -26,125 +26,126 @@
     const known = new Set();
     rel.gl.forEach((b) => { if (b.kind === "SP") b.c.forEach((id) => known.add(id)); });
     const jp = split(rel.jp).filter((x) => !x.select).map((x) => ({ d: plus(x.d, lag), id: x.id, re: x.re })).filter((x) => x.d > last);
-    const est = { neu: jp.filter((x) => !x.re && !known.has(x.id)), re: jp.filter((x) => x.re) };
+    // UR-Karten, die Global noch nie auf einem Banner hatte (Takeru Nakashima): erstes normales UR-Banner in Japan + Abstand
+    const inGl = new Set();
+    rel.gl.forEach((b) => b.c.forEach((id) => inGl.add(id)));
+    byStart(rel.jp).filter((b) => b.kind === "UR").forEach((b) => b.c.forEach((id) => {
+      const d = plus(b.s, lag);
+      if (!inGl.has(id) && d > last) { inGl.add(id); jp.push({ d, id, re: false }); }
+    }));
+    const est = { neu: jp.filter((x) => !x.re && !known.has(x.id)).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0), re: jp.filter((x) => x.re) };
     return { sure, est, lag, today, made: rel.made };
   }
 
   const TXT = {
-    en: { title: "BANNER TIMELINE", note: ["NOT OFFICIAL. The top part comes from the game files,", "the bottom part is an estimate: Japan release date", "+ {lag} days. Dates can still change."], ver: "As of {d}", neu: "NEW BANNER", re: "REBANNER", sure: "CONFIRMED (game files)", est: "ESTIMATED (Japan order)", red: "Red date = 1 week after the one before", select: "SP Select (all SP)", file: "banner-timeline" },
-    de: { title: "BANNER-ZEITPLAN", note: ["NICHT OFFIZIELL. Oben die Termine aus den", "Spieldateien, unten eine Schätzung: Japan-Datum", "+ {lag} Tage. Termine können sich ändern."], ver: "Stand {d}", neu: "NEUE BANNER", re: "REBANNER", sure: "SICHER (Spieldateien)", est: "GESCHÄTZT (Japan-Reihenfolge)", red: "Rotes Datum = 1 Woche nach dem vorigen", select: "SP-Auswahl (alle SP)", file: "banner-zeitplan" },
-    es: { title: "CALENDARIO DE BANNERS", note: ["NO OFICIAL. Arriba, las fechas de los archivos del", "juego; abajo, una estimación: fecha de Japón", "+ {lag} días. Las fechas pueden cambiar."], ver: "Actualizado {d}", neu: "BANNER NUEVO", re: "REPOSICIÓN", sure: "CONFIRMADO (archivos del juego)", est: "ESTIMADO (orden de Japón)", red: "Fecha roja = 1 semana tras la anterior", select: "Selección SP (todos)", file: "calendario-banners" },
-    fr: { title: "CALENDRIER DES BANNIÈRES", note: ["NON OFFICIEL. En haut, les dates des fichiers du", "jeu ; en bas, une estimation : date du Japon", "+ {lag} jours. Les dates peuvent changer."], ver: "Au {d}", neu: "NOUVELLE BANNIÈRE", re: "REDIFFUSION", sure: "CONFIRMÉ (fichiers du jeu)", est: "ESTIMÉ (ordre du Japon)", red: "Date rouge = 1 semaine après la précédente", select: "Sélection SP (tous)", file: "calendrier-bannieres" },
-    pt: { title: "CALENDÁRIO DE BANNERS", note: ["NÃO OFICIAL. Em cima, as datas dos arquivos do", "jogo; embaixo, uma estimativa: data do Japão", "+ {lag} dias. As datas podem mudar."], ver: "Atualizado em {d}", neu: "BANNER NOVO", re: "REPRISE", sure: "CONFIRMADO (arquivos do jogo)", est: "ESTIMADO (ordem do Japão)", red: "Data vermelha = 1 semana depois da anterior", select: "Seleção SP (todos)", file: "calendario-banners" } };
+    en: { kicker: "HAIKYU!! FLY HIGH · GLOBAL", title: "WHO'S COMING", ver: "as of {d}", neu: "NEW", re: "BACK", select: "ALL SP", selectSub: "SP Select", sure: "Solid frame: date from the game files", est: "Dashed frame, ≈ date: estimate (Japan + {lag} days), can change", foot: "Fan-made, not official", file: "banner-timeline" },
+    de: { kicker: "HAIKYU!! FLY HIGH · GLOBAL", title: "WER KOMMT WANN", ver: "Stand {d}", neu: "NEU", re: "ZURÜCK", select: "ALLE SP", selectSub: "SP-Auswahl", sure: "Fester Rahmen: Datum aus den Spieldateien", est: "Gestrichelt, ≈ Datum: Schätzung (Japan + {lag} Tage), kann sich ändern", foot: "Von Fans, nicht offiziell", file: "banner-zeitplan" },
+    es: { kicker: "HAIKYU!! FLY HIGH · GLOBAL", title: "QUIÉN LLEGA", ver: "al {d}", neu: "NUEVO", re: "VUELVE", select: "TODOS SP", selectSub: "Selección SP", sure: "Marco continuo: fecha de los archivos del juego", est: "Marco discontinuo, ≈ fecha: estimación (Japón + {lag} días)", foot: "Hecho por fans, no oficial", file: "calendario-banners" },
+    fr: { kicker: "HAIKYU!! FLY HIGH · GLOBAL", title: "QUI ARRIVE QUAND", ver: "au {d}", neu: "NOUVEAU", re: "RETOUR", select: "TOUS SP", selectSub: "Sélection SP", sure: "Cadre plein : date des fichiers du jeu", est: "Cadre en pointillés, ≈ date : estimation (Japon + {lag} jours)", foot: "Fait par des fans, non officiel", file: "calendrier-bannieres" },
+    pt: { kicker: "HAIKYU!! FLY HIGH · GLOBAL", title: "QUEM VEM QUANDO", ver: "em {d}", neu: "NOVO", re: "VOLTA", select: "TODOS SP", selectSub: "Seleção SP", sure: "Moldura contínua: data dos arquivos do jogo", est: "Moldura tracejada, ≈ data: estimativa (Japão + {lag} dias)", foot: "Feito por fãs, não oficial", file: "calendario-banners" } };
 
   const titleCase = (s) => String(s).toLowerCase().replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toUpperCase());
 
-  // o = { lang, locale, names(id) -> "NAME (Set)", head(id) -> URL }
+  // Modell -> eine Liste je Monat, nach Datum
+  function months(m) {
+    const all = [["sure", true], ["est", false]].flatMap(([k, sure]) => m[k].neu.concat(m[k].re).map((x) => Object.assign({ sure }, x)));
+    all.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.re - b.re);
+    const out = [];
+    all.forEach((x) => {
+      const key = x.d.slice(0, 7);
+      if (!out.length || out[out.length - 1].key !== key) out.push({ key, items: [] });
+      out[out.length - 1].items.push(x);
+    });
+    return out;
+  }
+
+  // o = { lang, locale, names(id) -> "NAME (Set)", rarity(id), photo(id) -> URL, ui(name) -> URL }
   async function draw(m, o) {
     const t = TXT[o.lang] || TXT.en;
-    const W = 1200, H = 64, DW = 170, NW = 360, SW = 250, RW = W - DW - NW - SW, RD = 170;
-    const F = (w, s) => `${w} ${s}px "Libre Franklin", "Lato", system-ui, sans-serif`;
-    try { await Promise.all([document.fonts.load(F(800, 30)), document.fonts.load(F(600, 24))]); } catch (e) {}
+    const W = 1200, PAD = 32, RAIL = 112, COLS = 6, GAP = 14;
+    const CW = (W - PAD * 2 - RAIL - GAP * (COLS - 1)) / COLS, CH = Math.round(CW * 1.42), TEXT = 96, ROW = CH + TEXT, HEAD = 250, FOOT = 80, MGAP = 30;
+    const F = (w, s, i) => `${i ? "italic " : ""}${w} ${s}px "Libre Franklin", "Lato", system-ui, sans-serif`;
+    try { await Promise.all([F(900, 40, true), F(800, 24), F(600, 18)].map((f) => document.fonts.load(f))); } catch (e) {}
     const info = (id) => {
       const full = o.names(id) || String(id), a = full.match(/^(.*?)\s*[(（](.*)[)）]\s*$/);
-      const nm = titleCase(a ? a[1] : full).split(" ");
-      return { first: nm.length > 1 ? nm[nm.length - 1] : nm[0], full: nm.join(" "), set: a ? titleCase(a[2]) : "" };
+      const n = titleCase(a ? a[1] : full).split(" ");
+      return { last: n.length > 1 ? n[n.length - 1] : n[0], first: n.slice(0, -1).join(" "), set: a ? titleCase(a[2]) : (o.rarity(id) || "") };
     };
-    const ids = [...new Set([m.sure.neu, m.sure.re, m.est.neu, m.est.re].flat().map((x) => x.id).filter(Boolean))];
-    const pics = {};
-    await Promise.all(ids.map((id) => new Promise((res) => { const im = new Image(); im.onload = () => { pics[id] = im; res(); }; im.onerror = () => res(); im.src = o.head(id); })));
-    // gleicher Vorname zweimal (z. B. zwei Miya) stört nicht, weil Bild und Set daneben stehen
-    const name = (id) => info(id).full;
+    const list = months(m);
+    const load = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+    const ids = [...new Set(list.flatMap((g) => g.items.map((x) => x.id)).filter(Boolean))];
+    const pics = {}, bgs = {};
+    await Promise.all(ids.map(async (id) => { pics[id] = await load(o.photo(id)); }));
+    await Promise.all(["SP", "UR", "SSR"].map(async (r) => { bgs[r] = await load(o.ui("card_" + r)); }));
 
-    // Höhen: beide Spalten dicht, rechts nach Datum neben links eingehängt
-    const layout = (part) => {
-      const neu = part.neu.map((x, i) => Object.assign({}, x, { y: i * H }));
-      let prev = -H;
-      const re = part.re.map((x) => {
-        let y = 0;
-        neu.forEach((n) => { if (n.d < x.d) y = n.y + H / 2; else if (n.d === x.d) y = n.y; });
-        y = Math.max(y, prev + H); prev = y;
-        return Object.assign({}, x, { y });
-      });
-      const h = Math.max(H, ...neu.map((x) => x.y + H), ...re.map((x) => x.y + H));
-      return { neu, re, h };
-    };
-    const A = layout(m.sure), B = layout(m.est);
-    const HEAD = 210, COL = 74, SEC = 62, hasEst = m.est.neu.length + m.est.re.length > 0;
-    const total = HEAD + COL + SEC + A.h + (hasEst ? SEC + B.h : 0) + 56;
+    const lines = (g) => Math.ceil(g.items.length / COLS);
+    const total = HEAD + list.reduce((a, g) => a + lines(g) * ROW + MGAP, 0) + FOOT;
     const cv = document.createElement("canvas"); cv.width = W; cv.height = total;
     const g = cv.getContext("2d");
-    const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-    const text = (s, x, y, font, color, max, align) => { g.font = font; g.fillStyle = color; g.textAlign = align || "center"; g.textBaseline = "middle"; g.fillText(s, x, y, max); };
-    rect(0, 0, W, total, "#0b1c27");
-
-    // Kopf
-    const split = DW + NW + SW;
-    rect(0, 0, split, HEAD, "#14303f");
-    text("HAIKYU!! FLY HIGH", split / 2, 62, F(900, 58), "#ffffff", split - 40);
-    text(t.title, split / 2, 126, F(800, 40), "#ffffff", split - 40);
-    text("fly-high-hub.pages.dev", split / 2, 178, F(700, 28), "#9fd3dc", split - 40);
-    const rc = split + RW / 2;
-    t.note.forEach((l, i) => text(l.replace("{lag}", m.lag), rc, 36 + i * 30, F(600, 19), i ? "#eaf6f8" : "#ff9d7a", RW - 24));
+    const text = (s, x, y, font, color, max, align) => { g.font = font; g.fillStyle = color; g.textAlign = align || "left"; g.textBaseline = "alphabetic"; g.fillText(s, x, y, max); };
+    // Schrift verkleinern statt stauchen
+    const fit = (s, x, y, w, size, weight, color, align) => { let n = size; g.font = F(weight, n); while (n > 11 && g.measureText(s).width > w) g.font = F(weight, --n); text(s, x, y, g.font, color, undefined, align); };
+    const box = (x, y, w, h, r, fill) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = fill; g.fill(); };
     const fmt = (d, opt) => new Date(utc(d)).toLocaleDateString(o.locale, Object.assign({ timeZone: "UTC" }, opt));
-    rect(split, 146, RW, HEAD - 146, "#000000");
-    text(t.ver.replace("{d}", fmt(m.today, { day: "numeric", month: "short", year: "numeric" })), rc, 178, F(800, 26), "#ffffff", RW - 20);
 
-    rect(0, HEAD, split, COL, "#e7a05a"); rect(split, HEAD, RW, COL, "#e57e33");
-    text(t.neu, split / 2, HEAD + COL / 2, F(900, 36), "#ffffff", split - 30);
-    text(t.re, rc, HEAD + COL / 2, F(900, 36), "#ffffff", RW - 30);
+    const bg = g.createLinearGradient(0, 0, W, total);
+    bg.addColorStop(0, "#123445"); bg.addColorStop(.35, "#0a1d29"); bg.addColorStop(1, "#061119");
+    g.fillStyle = bg; g.fillRect(0, 0, W, total);
+    // schräge Streifen im Kopf
+    g.save(); g.beginPath(); g.rect(0, 0, W, HEAD); g.clip();
+    g.fillStyle = "rgba(99,212,226,.07)";
+    for (let x = 640; x < W + 300; x += 90) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 42, 0); g.lineTo(x - 88, HEAD); g.lineTo(x - 130, HEAD); g.fill(); }
+    g.restore();
+    text(t.kicker, PAD, 62, F(800, 24), "#63d4e2", W - PAD * 2);
+    fit(t.title, PAD - 4, 142, W - PAD * 2, 82, "italic 900", "#ffffff");
+    g.fillStyle = "#ff9d3c"; g.fillRect(PAD, 162, 150, 8);
+    text(t.ver.replace("{d}", fmt(m.today, { day: "numeric", month: "long", year: "numeric" })), W - PAD, 62, F(700, 22), "#c6dbe2", 420, "right");
+    // Legende
+    const frame = (x, y, w, h, r, sure, color) => { g.save(); g.beginPath(); g.roundRect(x, y, w, h, r); g.strokeStyle = color; g.lineWidth = 4; if (!sure) g.setLineDash([12, 8]); g.stroke(); g.restore(); };
+    frame(PAD + 2, 194, 30, 34, 6, true, "#63d4e2"); text(t.sure, PAD + 46, 218, F(600, 19), "#c6dbe2", 420);
+    frame(PAD + 502, 194, 30, 34, 6, false, "#97b4bf"); text(t.est.replace("{lag}", m.lag), PAD + 546, 218, F(600, 19), "#c6dbe2", W - PAD * 2 - 546);
 
-    // Datum, das eine Woche nach dem vorigen neuen Banner liegt
-    const red = new Set(); let pd = "";
-    m.sure.neu.concat(m.est.neu).forEach((x) => { if (pd && utc(x.d) - utc(pd) === 7 * 864e5) red.add(x.d); pd = x.d; });
-
-    const head = (id, cx, cy) => {
-      const im = pics[id]; if (!im) return;
-      g.save(); g.beginPath(); g.arc(cx, cy, 27, 0, 7); g.clip();
-      g.fillStyle = "#dfeef2"; g.fillRect(cx - 27, cy - 27, 54, 54);
-      const k = 54 / Math.min(im.width, im.height);
-      g.drawImage(im, cx - im.width * k / 2, cy - im.height * k / 2, im.width * k, im.height * k);
+    const card = (it, x, y) => {
+      const inf = it.id ? info(it.id) : null, r = it.id ? (o.rarity(it.id) || "SP") : "SP", im = pics[it.id];
+      g.save(); g.beginPath(); g.roundRect(x, y, CW, CH, 14); g.clip();
+      g.fillStyle = "#143140"; g.fillRect(x, y, CW, CH);
+      if (bgs[r]) g.drawImage(bgs[r], x, y, CW, CH);
+      if (im) { const k = Math.max(CW / im.width, CH / im.height); g.drawImage(im, x + (CW - im.width * k) / 2, y, im.width * k, im.height * k); }
+      if (it.select) { text(t.select, x + CW / 2, y + CH / 2 + 14, F(900, 38, true), "#ffffff", CW - 16, "center"); }
+      const sh = g.createLinearGradient(0, y + CH - 70, 0, y + CH);
+      sh.addColorStop(0, "rgba(6,17,25,0)"); sh.addColorStop(1, "rgba(6,17,25,.92)");
+      g.fillStyle = sh; g.fillRect(x, y + CH - 70, CW, 70);
       g.restore();
+      frame(x, y, CW, CH, 14, it.sure, it.re ? "#63d4e2" : "#ff9d3c");
+      // Datum unten auf der Karte
+      text((it.sure ? "" : "≈ ") + fmt(it.d, { day: "numeric", month: "short" }), x + CW / 2, y + CH - 14, F(900, 28, true), "#ffffff", CW - 14, "center");
+      // Neu oder Rebanner
+      const tag = it.re ? t.re : t.neu;
+      g.font = F(900, 17); const tw = g.measureText(tag).width + 22;
+      box(x + CW - tw + 6, y - 9, tw, 30, 8, it.re ? "#63d4e2" : "#ff9d3c");
+      text(tag, x + CW - tw / 2 + 6, y + 12, F(900, 17), "#06222c", tw - 8, "center");
+      const cx = x + CW / 2;
+      if (!inf) { fit(t.selectSub, cx, y + CH + 46, CW, 24, 900, "#ffffff", "center"); return; }
+      fit(inf.first, cx, y + CH + 24, CW, 17, 600, "#c6dbe2", "center");
+      fit(inf.last.toUpperCase(), cx, y + CH + 51, CW, 26, 900, "#ffffff", "center");
+      fit(inf.set, cx, y + CH + 75, CW, 17, 700, it.re ? "#63d4e2" : "#ffb45e", "center");
     };
-    const dcell = (x, y, w, d, isRed) => { rect(x, y, w, H, "#f2eee4"); text(fmt(d, { month: "short", day: "numeric" }), x + w / 2, y + H / 2, F(800, 30), isRed ? "#d03a22" : "#111111", w - 14); };
-    const ncell = (x, y, w, r, color) => {
-      rect(x, y, w, H, color);
-      if (r.select) { text(t.select, x + w / 2, y + H / 2, F(800, 26), "#ffffff", w - 20); return; }
-      head(r.id, x + 36, y + H / 2);
-      text(name(r.id), x + 36 + w / 2, y + H / 2, F(800, 27), "#ffffff", w - 88);
-    };
-    const line = (x, y, w) => rect(x, y, w, 1, "rgba(0,0,0,.45)");
 
-    let y = HEAD + COL;
-    const section = (label, sub, L, est) => {
-      rect(0, y, W, SEC, "#000000");
-      text(label, W / 2, y + SEC / 2, F(900, 32), "#ffffff", W - 420);
-      if (sub) text(sub, W - 16, y + SEC / 2, F(600, 17), "#ff7a5c", 250, "right");
-      y += SEC;
-      L.neu.forEach((r) => { dcell(0, y + r.y, DW, r.d, red.has(r.d)); ncell(DW, y + r.y, NW, r, est ? "#8d6bd0" : "#9a72e0"); line(0, y + r.y + H - 1, DW + NW); });
-      // gleiche Sets untereinander zu einem Feld zusammenfassen
-      for (let i = 0; i < L.neu.length;) {
-        const set = info(L.neu[i].id).set; let j = i + 1;
-        while (j < L.neu.length && info(L.neu[j].id).set === set) j++;
-        const top = y + L.neu[i].y, h = (j - i) * H;
-        rect(DW + NW, top, SW, h, "#4f8fd8"); line(DW + NW, top + h - 1, SW);
-        const words = set.split(" "), rows = [""];
-        g.font = F(800, 29);
-        words.forEach((w) => { const k = rows.length - 1, c = rows[k] ? rows[k] + " " + w : w; if (rows[k] && g.measureText(c).width > SW - 24) rows.push(w); else rows[k] = c; });
-        const show = h < rows.length * 34 ? [set] : rows;
-        show.forEach((s, k) => text(s, DW + NW + SW / 2, top + h / 2 + (k - (show.length - 1) / 2) * 34, F(800, 29), "#ffffff", SW - 16));
-        i = j;
-      }
-      L.re.forEach((r) => { dcell(split, y + r.y, RD, r.d, false); ncell(split + RD, y + r.y, RW - RD, r, est ? "#8d6bd0" : "#9a72e0"); line(split, y + r.y + H - 1, RW); });
-      y += L.h;
-    };
-    section(t.sure, "", A, false);
-    if (hasEst) section(t.est, "* " + t.red, B, true);
-    text("fly-high-hub.pages.dev", W / 2, total - 28, F(700, 24), "#9fd3dc", W - 40);
+    let y = HEAD;
+    list.forEach((mo) => {
+      const h = lines(mo) * ROW;
+      g.fillStyle = "#24485a"; g.fillRect(PAD, y + 2, W - PAD * 2, 2);
+      text(fmt(mo.key + "-01", { month: "short" }).replace(".", "").toUpperCase(), PAD, y + 80, F(900, 42, true), "#ffffff", RAIL - 14);
+      text(mo.key.slice(0, 4), PAD + 3, y + 108, F(700, 20), "#97b4bf");
+      mo.items.forEach((it, i) => card(it, PAD + RAIL + (i % COLS) * (CW + GAP), y + 22 + Math.floor(i / COLS) * ROW));
+      y += h + MGAP;
+    });
+    text("fly-high-hub.pages.dev", PAD, total - 30, F(900, 28, true), "#63d4e2");
+    text(t.foot, W - PAD, total - 32, F(600, 19), "#97b4bf", 500, "right");
     return { canvas: cv, file: `hfh-${t.file}-${m.today}.png` };
   }
 
-  const api = { model, draw };
+  const api = { model, months, draw };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.HFH_BANTL = api;
 })(typeof window !== "undefined" ? window : globalThis);
