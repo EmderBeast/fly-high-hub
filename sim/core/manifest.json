@@ -1,10 +1,10 @@
 {
  "about": "Der eine Rechenkern des HFH-Simulators. Abzug aus dem Simulator-Repo, nicht von Hand ändern: node tools/sim/sync.cjs --from <Simulator-Repo>",
- "version": "4.63.320",
- "calib": 50,
+ "version": "4.63.321",
+ "calib": 51,
  "source": {
   "repo": "hfh-cc-simulator",
-  "commit": "ea3068ba1d2413d3e8dcf5bc14d3085c8d2347d6",
+  "commit": "e5b1666a45f1249a77e80a1bd850aaafba35a1c4",
   "dirty": false
  },
  "order": [
@@ -59,24 +59,24 @@
  "news": "changelog.js",
  "files": {
   "engine.js": {
-   "sha256": "5f2abc2edf5db5ca50512b0241da61828d88e67a2402b3674ba17a0b8d51b13c",
-   "bytes": 175832
+   "sha256": "66b32b2e0e354194b3c336440109445119058dc5f62a5dc9fd4a49709c8aa3e2",
+   "bytes": 180476
   },
   "kits_base.js": {
    "sha256": "8cddb2a8236d67af325cc1e10a36f0008c6a514bc1caa21f43e3a303565f0c33",
    "bytes": 13491
   },
   "support.js": {
-   "sha256": "70a73f8024e654b09b36a0a18b05a2534f1ba25bcd8663aabf92d1491deb1430",
-   "bytes": 92062
+   "sha256": "995f94adc748efaccb5911ba6b3def6d4898f28fb09646f45f47cf95eb91f02d",
+   "bytes": 92411
   },
   "data_index.js": {
    "sha256": "0e7c416fcfd1eb2d5625edbfe371fc6d5f571678e08ec0346f9bf64868ff21c8",
    "bytes": 8932
   },
   "kits_core.js": {
-   "sha256": "641cf9d4f25ce51aaed1d284d92ac132c9dbb6c6a17d65c0fd1aa2bcf66f9bd9",
-   "bytes": 30106
+   "sha256": "8d5ccf694565215c0a0f025eb538c15171c564997880b6ddb191b8452bc68f9e",
+   "bytes": 30704
   },
   "kits_core2.js": {
    "sha256": "033f68661189d49ebf25c042f6d591c41d4b418f05acbe835ef5b11bdba6cfb1",
@@ -95,8 +95,8 @@
    "bytes": 21386
   },
   "kits_global.js": {
-   "sha256": "fa16ac65fa59cf9f0ca2addb38494cf65bf204b6e988020cd784eb39e106427e",
-   "bytes": 44305
+   "sha256": "a6e82bdd229d925a944aa712db602228c474bdbbaa62b159600a413e5b35aa76",
+   "bytes": 45014
   },
   "kits_rest.js": {
    "sha256": "5a295fa0255e23d4712fe1252a6fc122f690efaa67e06fb9fc46bf1015e885fb",
@@ -143,8 +143,8 @@
    "bytes": 11892
   },
   "changelog.js": {
-   "sha256": "d2a56fbb014bc9e91f38abea52cef41804c5d590c1ed43792da33df39460ed53",
-   "bytes": 511377
+   "sha256": "db8cbf4fddcaac2524f58481f3f1b19613f98d9850403e8f9d3543536a5938da",
+   "bytes": 516114
   }
  },
  "data": {
