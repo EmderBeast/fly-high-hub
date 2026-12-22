@@ -75,6 +75,17 @@ details.more { margin-top: 6px; } details.more summary { cursor: pointer; color:
 .club-history { padding:16px; border:1px solid var(--line); background:var(--surface); border-radius:14px; margin:14px 0; }
 .club-history .lb-filters { margin:0 0 12px; align-items:center; justify-content:space-between; }
 .club-history select { max-width:min(240px,70vw); }
+.club-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr)); gap:12px; margin:16px 0; }
+.club-metrics small,.club-metrics strong { display:block; font-variant-numeric:tabular-nums; }
+.club-metrics small,.club-region { color:var(--ink-2); font-size:12px; }
+.club-metrics strong { margin-top:4px; font-size:18px; }
+.club-metrics div:first-child strong { color:var(--accent); }
+.club-region { display:none; }
+@media(max-width:760px) {
+  .club-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .club-metrics strong { font-size:clamp(12px,3.8vw,17px); overflow-wrap:anywhere; }
+  .club-region { display:block; }
+}
 .club-weeks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr)); gap:6px; }
 .club-week { display:grid; padding:9px; gap:5px; background:var(--surface-2); color:var(--ink-2); border:1px solid transparent; border-radius:8px; cursor:pointer; font-size:13px; text-align:left; font-variant-numeric:tabular-nums; }
 .club-week i { height:5px; border-radius:4px; background:linear-gradient(to right,var(--accent) var(--pct),var(--line) var(--pct)); }

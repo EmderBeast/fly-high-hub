@@ -116,31 +116,37 @@ async function get(env, url, req) {
   const orders = new Map([["rank", "position"], ["low", "value ASC, position"], ["name", "name COLLATE NOCASE, position"]]);
   if (!orders.has(sort)) return err("bad_sort");
   const source = week ? "client_board_week" : "client_board";
-  const query = `WITH ranked AS (
+  // Rank the whole region first so club membership, sorting and pagination cannot change it.
+  const query = `WITH regional AS (
     SELECT b.kind, b.region, b.game_uid, b.value, b.at, p.name, p.cos,
+      ${clubOnly ? "b.uid, p.uid AS profile_uid, COUNT(*) OVER () AS region_total," : ""}
       ${week ? "b.week, '' AS extra" : "b.extra"},
       ROW_NUMBER() OVER (ORDER BY b.value DESC, b.at ASC, b.game_uid ASC) AS position
     FROM ${source} b JOIN client_profiles p ON p.region = b.region AND p.game_uid = b.game_uid
-    ${clubOnly ? `JOIN client_club_week c ON c.region=b.region AND c.game_uid=b.game_uid AND c.week=b.week
-      AND c.uid=b.uid AND c.uid=p.uid` : ""}
-    WHERE b.kind = ? AND b.region = ? ${clubOnly ? "AND c.club = ?" : ""} ${week ? "AND b.week = ?" : ""}
+    WHERE b.kind = ? AND b.region = ? ${week ? "AND b.week = ?" : ""}
+  ), ranked AS (${clubOnly ? `
+    SELECT r.*, ROW_NUMBER() OVER (ORDER BY r.position) AS club_rank
+    FROM regional r JOIN client_club_week c ON c.region=r.region AND c.game_uid=r.game_uid AND c.week=r.week
+      AND c.uid=r.uid AND c.uid=r.profile_uid WHERE c.club = ?` : "SELECT * FROM regional"}
   ), page AS (SELECT * FROM ranked ORDER BY ${orders.get(sort)} LIMIT 101 OFFSET ?)
   SELECT page.*, ${clubOnly ? `(SELECT COUNT(*) FROM ranked) AS total,
-    (SELECT position FROM ranked WHERE game_uid=?) AS myrank,
+    (SELECT club_rank FROM ranked WHERE game_uid=?) AS myrank,
+    (SELECT position FROM ranked WHERE game_uid=?) AS regional_rank,
     (SELECT MAX(value) FROM ranked) AS best,` : ""} ${week ? "prev.value" : "NULL"} AS previous FROM page
   ${week ? `LEFT JOIN client_board_week prev ON prev.kind = page.kind AND prev.region = page.region
     AND prev.game_uid = page.game_uid AND prev.week = date(page.week, '-7 days')` : ""}
   ORDER BY ${orders.get(sort).replace("value ASC", "page.value ASC")}`;
-  const args = [kind, region, ...(clubOnly ? [club] : []), ...(week ? [week] : []), offset, ...(clubOnly ? [selected] : [])];
+  const args = [kind, region, ...(week ? [week] : []), ...(clubOnly ? [club] : []), offset, ...(clubOnly ? [selected,selected] : [])];
   const { results } = await env.ACCOUNTS_DB.prepare(query).bind(...args).all();
   const rows = results.slice(0, 100).map(r => ({
-    rank: r.position, name: r.name, cos: JSON.parse(r.cos || "{}"), value: r.value,
+    rank: clubOnly ? r.club_rank : r.position, ...(clubOnly ? {regionRank:r.position} : {}), name: r.name, cos: JSON.parse(r.cos || "{}"), value: r.value,
     extra: r.extra || "", at: r.at, ...(week ? { previous: r.previous } : {})
   }));
   if (clubOnly) {
     rows.forEach((row,i) => { row.mine = results[i].game_uid === selected; });
     return json({kind,region,week,joined:true,account:accounts.find(a => a.id === selected).name,
-      standing:{total:results[0]?.total ?? 0,rank:results[0]?.myrank ?? null,best:results[0]?.best ?? null},
+      standing:{regionRank:results[0]?.regional_rank ?? null,regionTotal:results[0]?.region_total ?? null,
+        total:results[0]?.total ?? 0,rank:results[0]?.myrank ?? null,best:results[0]?.best ?? null},
       accounts,selected,at:Date.now(),hasMore:results.length>100,rows});
   }
   return json({ kind, region, ...(week ? { week } : {}), at: Date.now(), hasMore: results.length > 100, rows },
