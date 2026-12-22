@@ -29,8 +29,9 @@ Abzug in `sim/core/` (mit Prüfsummen in `sim/core/manifest.json`). Alles andere
 - **Nie** den Motor direkt in `cc/index.html`, `peak/index.html`, `wiki/lib/engine.js` oder im Match-Guess-Bundle ändern.
   Der Prüfer meldet das, und der nächste Lauf von `sync.cjs` würde es überschreiben.
 - Alles außerhalb der Kern-Abschnitte (Oberfläche, Nur-Hub-Stellen, Texte, Bestteams) fasst `sync.cjs` nicht an.
-- Peak-Regeln: `HFH.PEAK_RULES_OFF` im Peak-Match-Skript von `peak/index.html` nennt die Regeln des Kerns, die in Peak aus
-  bleiben. Eine streichen heißt: Peak rechnet anders (Meta und Tierliste neu). Nur mit Emders Ja.
+- Peak-Regeln: `HFH.PEAK_RULES_OFF` im Peak-Match-Skript von `peak/index.html` nennt Regeln des Kerns, die in Peak aus
+  bleiben. Seit 22.12.2026 ist die Liste leer (Emder: „Jetzt heben“), Peak rechnet mit allen Regeln des Kerns. Eine Regel
+  eintragen oder streichen heißt: Peak rechnet anders (Meta und Tierliste neu). Nur mit Emders Ja.
 - „Angehalten“ (`pin` in `sync.cjs`): Die Stelle bleibt bewusst auf ihrem alten Stand, bis ihre Umstellung gemessen und
   entschieden ist. `--status` zeigt, wie viele Dateien abweichen.
 
