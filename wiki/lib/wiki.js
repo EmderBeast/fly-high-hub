@@ -496,14 +496,19 @@ window.HFH_JPCHG.params = {
         [t.depBonds, dep.length ? String(dep.length) : ""], [t.id, String(c.id)]]) };
   }
 
+  // the stat rows of a memory on one level, highest first (H.memStats: the game's values per memory)
+  function memRows(m, lv) {
+    const s = H.memStats(m, lv, D), same = Math.abs((s.Power || 0) - (s.Quick || 0)) < 0.001;
+    return Object.entries(s).filter(([k]) => !same || k !== "Quick").map(([k, v]) => [same && k === "Power" ? "PowerQuick" : k, v]).sort((a, b) => b[1] - a[1]);
+  }
+
   /* ---------------------------------------------------------------- Artikel: Memory */
   function artMemory(id) {
     const m = D.memById[+id]; if (!m) return null;
     const t = w(), u0 = u(), tier = st.tier != null ? st.tier : 4, lv = st.slv || 80;
     const eff = `<div class="skh"><span class="lvls" style="margin-left:0">${[0, 1, 2, 3, 4].map((i) => `<button type="button" class="${i === tier ? "on" : ""}" data-wtier="${i}">${"I II III IV V".split(" ")[i]}</button>`).join("")}</span></div><div class="desc">${fill(m.desc, jpP("mems", m.id, "", m.params), tier)}</div>`;
-    const vals = D.memBase[m.baseRarity] || D.memBase[m.rarity] || [], ord = D.memBase[m.order] || [], f = H.memLevelF(lv);
     const stats = `<div class="slider"><b>${t.level} ${lv}</b><input type="range" min="1" max="80" value="${lv}" data-wslv></div><table class="wk-tbl">` +
-      ord.map((s, i) => `<tr><td>${s === "PowerQuick" ? esc(stN("Power") + " / " + stN("Quick")) : esc(stN(s))}</td><td class="r">+${nf((vals[i] || 0) * f)}</td></tr>`).join("") + "</table>";
+      memRows(m, lv).map(([s, v]) => `<tr><td>${s === "PowerQuick" ? esc(stN("Power") + " / " + stN("Quick")) : esc(stN(s))}</td><td class="r">+${nf(v)}</td></tr>`).join("") + "</table>";
     const fits = m.pos ? CHARS.filter((c) => c.pos === m.pos) : [];
     const other = MEMS.filter((x) => x.id !== m.id && x.pos === m.pos);
     const otherH = other.length ? `<div class="wk-mems">${other.map((x) => `<a class="wk-mem r-${x.rarity}" href="#memory-${x.id}"><img src="${img.mem(x.id)}" alt="" loading="lazy"><span>${memName(x)}</span></a>`).join("")}</div>` : "";

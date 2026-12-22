@@ -12955,7 +12955,7 @@ HFH.potCtx = function (id, lv, stars) {
   lv = +lv || 80;
   if (stars == null) try { stars = S.roster[id].stars; } catch (e) { stars = 0; }
   const star = HFH.starOf(lv, stars), w = HFH.rtStatW(lv, star), kF = HFH.rtSkillF(ch.rarity, lv, star);
-  const base = HFH.baseStats(id, lv, false, stars != null && +stars >= 2 ? star : null), spike = HFH.rtSpike(id), hex = [spike, ...HEXK];
+  const base = HFH.baseStats(id, lv, true, stars != null && +stars >= 2 ? star : null), spike = HFH.rtSpike(id), hex = [spike, ...HEXK];
   const sf = {}; for (const k of HFH.POT_SEC) sf[k] = HFH.rtSecF(k, lv, star);
   return {id, lv, star, rarity: ch.rarity, base, spike, hex: new Set(hex), L: w, f: kF, W: R.W, sf, cond: HFH.RT.set4 * kF};
 };
@@ -13773,6 +13773,7 @@ const D = {
   'Spielerauswahl': ['Player selection', 'Choix du joueur', 'Selección de jugador'], 'Spieler einstellen': ['Player settings', 'Réglages du joueur', 'Ajustes del jugador'],
   'Schließen': ['Close', 'Fermer', 'Cerrar'], 'Suche': ['Search', 'Rechercher', 'Buscar'], 'Erklärung anzeigen': ['Show explanation', 'Afficher l’explication', 'Mostrar explicación'], 'Fertig': ['Done', 'Terminé', 'Listo'], 'Tauschen': ['Swap', 'Échanger', 'Cambiar'], 'Entfernen': ['Remove', 'Retirer', 'Quitar'],
   'Level': ['Level', 'Niveau', 'Nivel'], 'Memory-Level': ['Memory level', 'Niveau de la Memory', 'Nivel de la Memory'],
+  'Auf Level 20, 40, 60 und 70 kann die Karte noch den alten oder schon den neuen Rang haben. Die Grundwerte hängen daran.': ['At level 20, 40, 60 and 70 the card can still have the old rank or already the new one. Its base stats depend on it.', 'Aux niveaux 20, 40, 60 et 70, la carte peut avoir l’ancien rang ou déjà le nouveau. Ses stats de base en dépendent.', 'En los niveles 20, 40, 60 y 70 la carta puede tener todavía el rango anterior o ya el nuevo. Sus stats base dependen de ello.'],
   'Effekt umgesetzt': ['Effect simulated', 'Effet simulé', 'Efecto simulado'], 'Effekt vereinfacht': ['Effect simplified', 'Effet simplifié', 'Efecto simplificado'],
   'Position passt nicht: nur die Grundwerte der Memory wirken.': ['Position does not match: only the base stats of the memory apply.', 'Le poste ne correspond pas : seules les stats de base de la Memory s’appliquent.', 'La posición no coincide: solo se aplican las estadísticas base de la Memory.'],
   'Memory wählen': ['Choose a memory', 'Choisir une Memory', 'Elegir una Memory'], 'Alle Positionen': ['All positions', 'Tous les postes', 'Todas las posiciones'],
@@ -17243,7 +17244,7 @@ const collTeam = () => ({collLv: collOf().def, collLvs: collOf().lv, collAuto: c
 function collHtml(p) {
   const list = HFH.collOf(p.id);
   if (!list.length) return '<p class="muted small">Dieser Spieler bekommt aus Sammlungs-Bonds keine Werte.</p>';
-  const base = HFH.baseStats(p.id, p.lv), T = collTeam();
+  const base = HFH.baseStats(p.id, p.lv, true, HFH.cfgStar(p)), T = collTeam();
   return `<div class="coll">${list.map(({b, stat}) => {
     const L = HFH.collLevel(T, b.id), nm = b.name[HFH.LANG] || b.name.en, v = HFH.collBonus(L, base[stat]);
     const mates = Object.keys(b.chars).filter(id => +id !== p.id).map(id => ch(+id) ? HFH.shortName(ch(+id).name) : id).join(', ');
@@ -17734,6 +17735,7 @@ function playerHtml() {
     ${cpHtml(p)}
     <div class="fields">
       <label class="field"><span>Level</span><input id="plv" type="number" min="1" max="80" value="${p.lv}"></label>
+      ${HFH.RANK_CAPS.includes(+p.lv) ? (() => { const lo = 2 + HFH.RANK_CAPS.filter(n => +p.lv > n).length, cur = +p.stars === lo ? lo : lo + 1; return `<label class="field" title="Auf Level 20, 40, 60 und 70 kann die Karte noch den alten oder schon den neuen Rang haben. Die Grundwerte hängen daran."><span>Sterne</span><select id="pstars">${[lo, lo + 1].map(n => `<option value="${n}" ${cur === n ? 'selected' : ''}>${n}★</option>`).join('')}</select></label>`; })() : ''}
       ${['S1', 'S2', 'S3', 'S4'].filter(k => c.skills[k]).map(skSel).join('')}
       ${c.rarity !== 'N' && c.skills.S3 && +p.skill.S3 === 0 && HFH.TRAIN[p.id] ? `<label class="field" title="Wie viele der sechs Trainingsschritte im Spiel schon gemacht sind (Training: „Current“ minus 1). Mit freiem Skill 3 zählen immer alle sechs."><span>Training-Schritte</span><select id="ptrain">${[0, 1, 2, 3, 4, 5, 6].map(l => `<option ${(+p.train || 0) === l ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}
       <div class="field rescol"><span>Resonance</span><div class="resro" id="pR" aria-live="polite"><b>R${p.R}</b><small>${next ? `Skill-Summe ${sum} · R${p.R + 1} ab ${next}` : `Skill-Summe ${sum} · höchste Stufe`}</small></div></div>
@@ -17829,11 +17831,12 @@ function bindPlayer(root) {
   const edited = () => { resetAsk = 0; if (p && p.fresh) delete p.fresh; };
   const redraw = sel => { save(); renderCourt(); renderModal(); if (sel) { const el = $('#pmodal').querySelector(sel); if (el) el.focus(); } };
   const rerender = sel => { edited(); redraw(sel); };
-  $('#plv').addEventListener('change', e => { p.lv = Math.max(1, Math.min(80, +e.target.value || 80)); edited(); save(); renderAll(); });
+  $('#plv').addEventListener('change', e => { p.lv = Math.max(1, Math.min(80, +e.target.value || 80)); delete p.stars; edited(); save(); renderAll(); });
+  { const st = $('#pstars'); if (st) st.addEventListener('change', e => { p.stars = +e.target.value; rerender('#pstars'); }); }
   root.querySelectorAll('.eh-l [data-fav]').forEach(b => b.addEventListener('click', () => { toggleFav(b.dataset.fav); redraw('.eh-l [data-fav]'); renderSide(); }));
   root.querySelectorAll('[data-sk]').forEach(s => s.addEventListener('change', e => { p.skill[s.dataset.sk] = +e.target.value; p.R = HFH.resFromSkills(ch(p.id), p.skill); rerender(`[data-sk="${s.dataset.sk}"]`); }));
   $('#pmlv').addEventListener('change', e => { if (p.memory) p.memory.lv = +e.target.value; rerender('#pmlv'); });
-  { const ml = $('#pmlevel'); if (ml) ml.addEventListener('change', e => { if (p.memory) { const v = Math.max(1, Math.min(80, Math.round(+e.target.value || 80))); if (v >= 80) delete p.memory.level; else p.memory.level = v; } rerender('#pmlevel'); });
+  { const ml = $('#pmlevel'); if (ml) ml.addEventListener('change', e => { if (p.memory) { const v = Math.max(1, Math.min(80, Math.round(+e.target.value || 80))); if (v >= 80) delete p.memory.level; else p.memory.level = v; delete p.memory.unbroken; } rerender('#pmlevel'); });
     const pt = $('#ptrain'); if (pt) pt.addEventListener('change', e => { const v = +e.target.value || 0; if (v) p.train = v; else delete p.train; rerender('#ptrain'); }); }
   bindPotPreset(root, p, rerender);
   bindPmPics(root);
@@ -20311,12 +20314,16 @@ function accountImport(o) {
       if ('memory' in x) {
         const m = x.memory && D.memById[+x.memory.id];
         pl.memory = m && memFits(pl, m) ? {id: m.id, lv: Math.max(1, Math.min(5, Math.round(+x.memory.tier || +x.memory.lv || 1)))} : null;
+        // the capture names tier and level apart; without the level a memory on Lv 1 counted like one on Lv 80
+        const ml = pl.memory && x.memory.tier != null ? Math.round(+x.memory.lv || 0) : 0;
+        if (ml >= 1 && ml < 80) pl.memory.level = ml;
+        if (ml && +x.memory.cap === ml && HFH.RANK_CAPS.includes(ml)) pl.memory.unbroken = true;
         if (pl.memory) mems[pl.memory.id] = Math.max(mems[pl.memory.id] || 0, pl.memory.lv);
       }
       if (Array.isArray(x.pots)) {
         // a player who wears no pieces in the game keeps the potentials planned here (Emder, 07.11.2026)
-        const ps = x.pots.filter(okPiece).map(q => piece(q));
-        if (ps.length) pl.pot = clone(aiPotOf(ps));
+        const ps = x.pots.filter(okPiece).map(q => piece(q)), low = x.low && +x.low.n ? {buff: Object.assign({}, x.low.buff), sets: Object.assign({}, x.low.sets)} : null;
+        if (ps.length || low) { pl.pot = clone(aiPotOf(ps)); if (low) pl.pot.low = low; }
       }
       fixRes(pl); pr.roster[id] = pl; n++;
       // the rating seen in the game, for the Potential-Rechner ("Rating im Spiel jetzt")
@@ -27499,5 +27506,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=3"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=7" defer></script><script src="../com/lib.js?v=1" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=9" defer></script><script src="sharetake.js?v=1" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=3"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=8" defer></script><script src="../com/lib.js?v=1" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=10" defer></script><script src="sharetake.js?v=1" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
 </body></html>

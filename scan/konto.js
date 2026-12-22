@@ -33,6 +33,7 @@
   const SLOTS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const STAT = {0: 'Quick', 1: 'Power', 2: 'Set', 3: 'Block', 4: 'Receive', 5: 'Serve', 6: 'Save',
     9: 'Awareness', 10: 'Strength', 11: 'AtkTech', 12: 'Reflex', 13: 'Spirit', 14: 'DefTech'};
+  const SEC = ['Awareness', 'Strength', 'AtkTech', 'Reflex', 'Spirit', 'DefTech'];
   const JOB = {1: 'WS', 2: 'MB', 3: 'S', 4: 'Li', 5: 'OP'};
   const LEGENDARY = 4;
 
@@ -92,6 +93,14 @@
     return {slot, set, lv: Math.max(0, Math.min(12, num(s, 3))), main, rolls, lock: num(s, 5) === 1};
   }
 
+  // the values of a piece below Legendary (from full()) as Stat Buff keys, plus its set
+  function addLow(low, q) {
+    if (!q || q.r >= LEGENDARY) return;
+    const add = x => { if (!x || x.v == null) return; const key = SEC.includes(x.st) ? x.st : x.st + (x.p ? 'Pct' : 'Flat'); low.buff[key] = Math.round(((low.buff[key] || 0) + x.v) * 100) / 100; };
+    add(q.m); q.sub.forEach(add);
+    low.sets[q.set] = (low.sets[q.set] || 0) + 1; low.n++;
+  }
+
   // every potential, all rarities (Emder 15.12.2026: "auch die rein"), with the game's numbers from capmap.aval:
   // {r: rarity 1-4, s: slot, set, lv, m: {st, p: percent?, v}, sub: [{st, p, n: rolls, v}], c: hub character wearing it (0 = free), k: locked}
   // Main value = aval[main attr][rarity][level]; substat value = aval[attr][rarity][attr_lev] (attr_lev 0..4 = 1..5 rolls).
@@ -149,16 +158,18 @@
       // memory: the card's recalling (inst id), else the one in PlayerCardInfo.recalling_entity
       const r = (e.rec !== '0' && recs.get(e.rec)) || sub(e.card, 7);
       const mid = r && map.mem[num(r, 2)];
-      x.memory = mid ? {id: mid, tier: Math.max(1, num(r, 5, 1)), lv: num(r, 3, 1)} : null;
+      x.memory = mid ? {id: mid, tier: Math.max(1, num(r, 5, 1)), lv: num(r, 3, 1), cap: num(r, 4, 0)} : null;
       // potentials: slot = index in specialtys (0 = empty); the entity list in PlayerCardInfo as fallback
-      const worn = [];
+      const worn = [], low = {buff: {}, sets: {}, n: 0};
       const ent = new Map(subs(e.card, 3).map(s => [big(s, 1), s]));
       for (const sid of e.specs) {
         if (sid === '0') continue;
         const s = specs.get(sid) || ent.get(sid); if (!s) continue;
-        const q = piece(s, map, why); if (q) worn.push(q);
+        const q = piece(s, map, why); if (q) worn.push(q); else addLow(low, full(s, map, 0));
       }
       x.pots = worn; info.potsWorn += worn.length;
+      // worn pieces below Legendary: the circle of the hub cannot hold them, their values and set count go along as they are
+      if (low.n) x.low = low;
       const pw = num(e.card, 4); if (pw > 0) x.power = pw;
       out.players.push(x);
     }
@@ -189,7 +200,7 @@
         const id = map.mem[num(r, 2)]; if (!id) continue;
         const tier = Math.max(1, num(r, 5, 1)), lv = num(r, 3, 1);
         tiers[id] = Math.max(tiers[id] || 0, tier);
-        const k = id + ':' + tier + ':' + lv; const c = copies.get(k) || {id, tier, lv, n: 0}; c.n++; copies.set(k, c);
+        const cap = num(r, 4, 0), k = id + ':' + tier + ':' + lv + ':' + cap; const c = copies.get(k) || {id, tier, lv, cap, n: 0}; c.n++; copies.set(k, c);
       }
       out.memories = tiers; out.memoryCopies = [...copies.values()];
       info.mems = Object.keys(tiers).length; info.memCopies = recs.size;

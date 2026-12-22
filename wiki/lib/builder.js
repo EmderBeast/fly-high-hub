@@ -384,9 +384,11 @@
       let body;
       if (tab === "D") body = `<div class="skh"><span class="lvls" style="margin-left:0">${[0, 1, 2, 3, 4].map((i) => `<button type="button" class="${i === tier ? "on" : ""}" data-lv="${i}">${"I II III IV V".split(" ")[i]}</button>`).join("")}</span></div><div class="desc">${fill(m.desc, m.params, tier)}</div>`;
       else {
-        const vals = D.memBase[m.baseRarity] || D.memBase[m.rarity] || [], ord = D.memBase[m.order] || [], f = H.memLevelF(mlv);
+        // the game's values per memory (H.memStats), highest first
+        const sv = H.memStats(m, mlv, D), same = Math.abs((sv.Power || 0) - (sv.Quick || 0)) < 0.001;
+        const rows = Object.entries(sv).filter(([k]) => !same || k !== "Quick").sort((a, b) => b[1] - a[1]);
         body = `<div class="slider"><b>${t.level} ${mlv}</b><input type="range" min="1" max="80" value="${mlv}" data-slv></div><table class="rt">` +
-          ord.map((st, i) => `<tr><td>${st === "PowerQuick" ? stN("Power") + " / " + stN("Quick") : esc(stN(st))}</td><td>+${nf((vals[i] || 0) * f)}</td></tr>`).join("") + "</table>";
+          rows.map(([st, v]) => `<tr><td>${same && st === "Power" ? stN("Power") + " / " + stN("Quick") : esc(stN(st))}</td><td>+${nf(v)}</td></tr>`).join("") + "</table>";
       }
       mb.innerHTML = `<h2>${esc(gt(m.name))}</h2><div class="sub">${orb(m.rarity, "orb-s")}${m.pos ? `<span class="tag tagic">${posIc(m.pos, "ti")}${esc(posN(m.pos))}</span>` : ""}</div>
         <img class="art" src="${img.mem(m.id)}" alt="" style="max-height:260px;object-fit:cover;margin-bottom:8px">
