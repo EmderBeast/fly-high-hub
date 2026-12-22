@@ -74,6 +74,8 @@ function create(cfg) {
     if (R.inv) out.push(clearUp(R.inv, min) ? T(`Mit dem, was du schon hast, sind <b>${pm(R.inv)}</b>${cfg.mode === 'cc' ? '' : unit()} drin, wenn du so umbaust wie unten.`, `With what you already own you get <b>${pm(R.inv)}</b>${cfg.mode === 'cc' ? '' : unit()} if you rebuild as shown below.`)
       : clearDown(R.inv, min) ? T('Aus deinem Inventar findet die Suche nichts Besseres: Lass deine Teile und Memories, wie sie sind.', 'The search finds nothing better in your inventory: keep your pieces and memories as they are.')
         : T('Aus deinem Inventar ist kein sicherer Gewinn drin: Die Umverteilung unten ist gleich gut wie jetzt.', 'Your inventory gives no reliable gain: the redistribution below is as good as what you have now.'));
+    // a short Peak set scatters a lot: several small differences can put your own pieces level with the "best" gear
+    if (R.inv && R.invVsIdeal && R.invVsIdeal.d >= 0 && clearUp(R.inv, min)) out.push(T('Dein Inventar liegt damit gleichauf mit der besten Ausrüstung, die die Suche gefunden hat: Zwischen guten Builds gibt es in diesem Team keinen sicheren Unterschied mehr.', 'That puts your inventory level with the best gear the search found: between good builds there is no reliable difference left in this team.'));
     return out.map(x => `<p>${x}</p>`).join('');
   }
   function barRow(label, x, max, cls, note) {
@@ -100,9 +102,11 @@ function create(cfg) {
     // per player
     const card = (p, i) => {
       const later = T('bei diesem Aufwand nicht einzeln gesucht („Gründlich“ sucht bei allen)', 'not searched one by one at this effort (“Thorough” searches everyone)');
-      const idl = p.ideal, memTxt = !p.memDone ? (clearDown(p.memOff, min) ? later : T('nicht einzeln gesucht, Memory zählt hier kaum', 'not searched one by one, the memory hardly matters here'))
+      const idl = p.ideal, memTxt = idl.memFromInv ? `${T('eine Memory, die du hast: schlägt auf Tier 5 die allgemeine um', 'a memory you own: at Tier 5 it beats the general one by')} ${pm(p.memConf)}${cfg.mode === 'cc' ? '' : unit()}${T(', auf neuen Matches bestätigt', ', confirmed on new matches')}`
+        : !p.memDone ? (clearDown(p.memOff, min) ? later : T('nicht einzeln gesucht, Memory zählt hier kaum', 'not searched one by one, the memory hardly matters here'))
         : idl.memSame ? T('wie allgemein: keine andere war sicher besser', 'same as general: no other one was reliably better') : `${pm(p.memConf)}${cfg.mode === 'cc' ? '' : unit()} ${T('gegenüber der allgemeinen, auf neuen Matches bestätigt', 'over the general one, confirmed on new matches')}`;
-      const potTxt = !p.potDone ? (clearDown(p.potOff, min) ? later + T(': allgemeiner Build', ': general build') : T('nicht einzeln gesucht, Potentials zählen bei ihm hier kaum: allgemeiner Build', 'not searched one by one, his potentials hardly matter here: general build'))
+      const potTxt = idl.fromInv ? `${T('Aufbau aus deinen eigenen Teilen: schlägt den allgemeinen Build um', 'build made of your own pieces: beats the general build by')} ${pm(p.potConf)}${cfg.mode === 'cc' ? '' : unit()}${T(', auf neuen Matches bestätigt', ', confirmed on new matches')}`
+        : !p.potDone ? (clearDown(p.potOff, min) ? later + T(': allgemeiner Build', ': general build') : T('nicht einzeln gesucht, Potentials zählen bei ihm hier kaum: allgemeiner Build', 'not searched one by one, his potentials hardly matter here: general build'))
         : idl.potSame ? T('wie allgemein: kein anderer Build war sicher besser', 'same as general: no other build was reliably better') : `${pm(p.potConf)}${cfg.mode === 'cc' ? '' : unit()} ${T('gegenüber dem allgemeinen Build, auf neuen Matches bestätigt', 'over the general build, confirmed on new matches')}`;
       const alts = (p.memRace || []).filter(c => c.id && (!idl.memory || c.id !== idl.memory.id) && c.n >= (p.memRace[0] || {}).n).slice(0, 3);
       const best = (p.memRace || []).find(c => idl.memory && c.id === idl.memory.id);

@@ -12,7 +12,7 @@
  * - matches on workers with the page's own engine (the inline bundle, the PvP script and the data script).
  * Needs in peak/index.html (hub only, keep with the next Peak build from the PC sources): the line
  *   HFH.peakGearApi = {S, D, META, INVM, store, ch, short, headOf, ranking, withCheer, teamRating, rulesNow, engineTeam, render, saveTeams, markChanged};
- * before init() and the tag <script src="peak-gear.js?v=1"></script>. Works on its own otherwise (watches #view). */
+ * before init() and the tag <script src="peak-gear.js?v=2"></script>. Works on its own otherwise (watches #view). */
 (function () {
 'use strict';
 const A = window.HFH && HFH.peakGearApi; if (!A) return;
@@ -118,7 +118,7 @@ function inject() {
   const res = v.querySelector('#results'); if (!res) return;
   const host = document.createElement('section'); host.id = 'tfHost'; host.className = 'tf'; host.setAttribute('data-noi18n', '');
   res.parentNode.insertBefore(host, res);
-  loading = loading || Promise.all([load('/hub/teamfit.css?v=1'), load('/hub/teamfit.js?v=1'), load('/hub/teamfit-ui.js?v=1')]);
+  loading = loading || Promise.all([load('/hub/teamfit.css?v=1'), load('/hub/teamfit.js?v=2'), load('/hub/teamfit-ui.js?v=2')]);
   loading.then(() => { if (host.isConnected) controller().attach(host); }, () => { loading = null; host.remove(); });
 }
 let queued = false;

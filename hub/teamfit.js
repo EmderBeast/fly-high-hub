@@ -20,6 +20,7 @@
  *     important player first); every swap is played against the state before it and only kept when it wins (a swap that
  *     takes pieces off a team-mate and loses is tried once more with free pieces only). Your own memories race at their
  *     tiers; players without a race of their own try the general memory if you own it.
+ *     A build out of your pieces that won its swap also challenges that player's "best for this team" build.
  *  F  current, general, best for this team and inventory play the same new matches. Only this last number is shown as the gain.
  *
  * env = {
@@ -365,7 +366,7 @@ async function solve(env, opt) {
       }
       P.potDone = true;
     }
-    const I = X;
+    let I = X;
 
     // ---- E: inventory
     // Start from what everybody wears now. Player by player (most important first) the value per stat picks his best six
@@ -453,6 +454,20 @@ async function solve(env, opt) {
         useM(cand); P.inv.memory = mk(cand); P.inv.memChanged = true; Vt = Tt;
       }
       V = Vt;
+      // "any piece possible" includes what your own pieces just proved: a build that won its swap also challenges the best
+      // build of that player, on new matches like every other winner
+      for (const P of players) {
+        const pot = P.invGain && P.inv.pot; if (!pot || sameBuild(pot, P.ideal.pot)) continue;
+        const Tt = patched(I, {[P.id]: {pot}}), c = await confirm(I, Tt);
+        if (c.ok) { P.ideal = Object.assign({}, P.ideal, {pot, potSame: false, fromInv: true}); P.potConf = Object.assign({pot}, c); I = Tt; }
+      }
+      // the same for a memory of yours that won: at Tier 5 it challenges the best memory of that player
+      for (const P of players) {
+        const id = P.inv.memChanged && P.inv.memory ? +P.inv.memory.id : null, old = P.ideal.memory ? +P.ideal.memory.id : null;
+        if (!id || id === old || taken.has(id)) continue;
+        const Tt = patched(I, {[P.id]: {memory: {id, lv: 5}}}), c = await confirm(I, Tt);
+        if (c.ok) { if (old) taken.delete(old); taken.add(id); P.ideal = Object.assign({}, P.ideal, {memory: {id, lv: 5}, memSame: false, memFromInv: true}); P.memConf = Object.assign({id}, c); I = Tt; }
+      }
     }
 
     // ---- F: the four teams on new matches
@@ -480,7 +495,7 @@ async function solve(env, opt) {
 // rough number of matches a run plays (for the time shown before the start)
 function estimate(mode, effort, nPlayers, hasInv) {
   const E = EFFORT[mode][effort || 'normal'], k = Math.min(E.K, nPlayers), raceN = c => c * E.race[0] + Math.ceil(c / 3) * (E.race[1] - E.race[0]) + 2 * (E.race[2] - E.race[1]);
-  return 2 * E.nA + 2 * nPlayers * E.nB + k * (raceN(14) + 2 * E.conf) + k * (11 * E.sens + raceN(24) + 2 * E.conf + (hasInv ? E.sens : 0)) + (hasInv ? k * raceN(6) + 6 * E.conf : 0) + (hasInv ? 4 : 3) * E.fin;
+  return 2 * E.nA + 2 * nPlayers * E.nB + k * (raceN(14) + 2 * E.conf) + k * (11 * E.sens + raceN(24) + 2 * E.conf + (hasInv ? E.sens : 0)) + (hasInv ? k * raceN(6) + 10 * E.conf : 0) + (hasInv ? 4 : 3) * E.fin;
 }
 
 const API = {solve, estimate, EFFORT, MIN_EFF, diff, mean, patched, members, memberOf, composeBuild, unitWorth, potModel, bestPieces, sameBuild, Runner};

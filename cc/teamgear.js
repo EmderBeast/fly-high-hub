@@ -86,7 +86,7 @@
   function mount(el) {
     if (!el) return;
     el.classList.add('tf'); el.setAttribute('data-noi18n', '');
-    Promise.all([load('/hub/teamfit.css?v=1'), load('/hub/teamfit.js?v=1'), load('/hub/teamfit-ui.js?v=1')]).then(() => { if (el.isConnected) controller().attach(el); }, () => {
+    Promise.all([load('/hub/teamfit.css?v=1'), load('/hub/teamfit.js?v=2'), load('/hub/teamfit-ui.js?v=2')]).then(() => { if (el.isConnected) controller().attach(el); }, () => {
       el.textContent = T('Der Rechner konnte nicht geladen werden. Bitte Seite neu laden.', 'The calculator could not be loaded. Please reload the page.'); });
   }
   window.HFHTeamGear = {mount, makeEnv, controller};
