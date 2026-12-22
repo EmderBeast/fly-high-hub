@@ -225,6 +225,9 @@
 
   // Event-Tickets (kumuliert ab heute) bis zum letzten Tag jedes Banners
   function evTix(list) { const D = window.HFHDia; return list.map((r) => { try { return D && D.ticketsOn ? D.ticketsOn(r.last) : { sp: 0, ur: 0 }; } catch (e) { return { sp: 0, ur: 0 }; } }); }
+  // Gewinne aus gekauften Packs je Banner (kumuliert) und Stand inklusive Pack-Diamanten
+  const packGain = (list) => (window.HFHPacks ? window.HFHPacks.forList(list, P.want) : null);
+  function balances(list) { const D = window.HFHDia, pk = packGain(list); return list.map((r, i) => Math.round(D.balanceOn(r.last) + (pk ? pk[i].dia : 0))); }
   // Alle Banner der Reihe nach, RUNS-mal (oder einmal mit Protokoll für den Probelauf)
   function simulate(list, base, runs, seed, withLog) {
     const R = rng(seed), m = list.length, wantIdx = list.map((r, i) => (P.want[r.k] ? i : -1)).filter((i) => i >= 0);
@@ -233,14 +236,16 @@
     let allOk = 0, logs = null;
     const reserve = clamp(P.res, 0, 1e9), vc0 = clamp(P.vc, 0, 99999), vb0 = clamp(P.vb, 0, 99999);
     // 18.12.2026: SP-/UR-Tickets aus Events (lib/diaev.js) bis zum letzten Tag des jeweiligen Banners kommen vor dem Ziehen dazu
-    const evT = evTix(list);
+    // 22.12.2026: dazu die Tickets aus gekauften Echtgeld-Packs (lib/packs.js); deren Diamanten stecken schon in base
+    const evT = evTix(list), pk = packGain(list);
     for (let run = 0; run < runs; run++) {
       const st = { SP: { tix: clamp(P.tix, 0, 99999), pity: clamp(P.pity, 0, CAP - 1) }, UR: { tix: clamp(P.tixU, 0, 99999), pity: clamp(P.pityU, 0, CAP - 1) } };
       let spent = 0, all = true; const v = { SP: vc0, UR: vb0 }, got = { sp: 0, ur: 0 }; if (withLog) logs = [];
       for (let i = 0; i < m; i++) {
         const w = P.want[list[i].k], a = acc[i], kind = list[i].kind || "SP";
-        if (evT[i].sp > got.sp) { st.SP.tix += evT[i].sp - got.sp; got.sp = evT[i].sp; }
-        if (evT[i].ur > got.ur) { st.UR.tix += evT[i].ur - got.ur; got.ur = evT[i].ur; }
+        const sp = evT[i].sp + (pk ? pk[i].sp : 0), ur = evT[i].ur + (pk ? pk[i].ur : 0);
+        if (sp > got.sp) { st.SP.tix += sp - got.sp; got.sp = sp; }
+        if (ur > got.ur) { st.UR.tix += ur - got.ur; got.ur = ur; }
         if (w) {
           const log = withLog ? [] : null, r = pullBanner(st, kind, w, base[i] - spent - reserve, R, log);
           spent += r.spent; if (r.ok) a.ok++; else all = false;
@@ -290,8 +295,9 @@
   function render() {
     const box = document.getElementById("ppPanel"), D = window.HFHDia; if (!box || !D) return;
     const x = t(), N = nf(), list = rows();
+    if (window.HFHPacks) window.HFHPacks.render(list, P.want);
     if (!list.length) { box.innerHTML = `<h2>${x.h}</h2><p class="hint">${x.none2}</p>`; return; }
-    const base = list.map((r) => Math.round(D.balanceOn(r.last))), hasUR = list.some((r) => r.kind === "UR");
+    const base = balances(list), hasUR = list.some((r) => r.kind === "UR");
     const S = simulate(list, base, RUNS, 20261216, false);
     const body = list.map((r, i) => {
       const g = P.want[r.k] || "", s = S.rows[i];
@@ -306,6 +312,8 @@
     }).join("");
     const last = S.rows[S.rows.length - 1], spentAll = S.rows.reduce((a, s) => a + s.spent, 0);
     const evL = evTix(list.slice(-1))[0], EV = window.HFHDiaEv, evNote = EV && (evL.sp || evL.ur) ? `<p class="hint">🎪 ${EV.t().ppTix(N.format(evL.sp), evL.ur ? N.format(evL.ur) : 0)}</p>` : "";
+    const PK = window.HFHPacks, pkL = PK ? packGain(list)[list.length - 1] : null;
+    const pkHtml = pkL && (pkL.sp || pkL.ur || pkL.dia) ? `<p class="hint">${PK.fromPacks(["sp", "ur", "dia"].filter((k) => pkL[k]).map((k) => PK.chip(k, pkL[k])).join(" "))}</p>` : "";
     const sum = S.wantN ? `<div class="pp-sum ${S.all >= 0.9 ? "good" : S.all >= 0.5 ? "midt" : "badt"}"><b>${x.sum(pct(S.all), S.wantN)}</b><span>${x.spend}: ${N.format(Math.round(spentAll))} · ${x.end}: ${N.format(Math.round(last.avg))} · ${x.endLo}: ${N.format(Math.round(last.lo))}</span></div>` : `<p class="hint">${x.none}</p>`;
     box.innerHTML = `<h2>${x.h}</h2><p class="hint" style="margin-top:0">${x.intro}</p>
       <div class="cp-grid"><label class="field"><span>${x.tix}</span><input type="number" min="0" step="1" data-pp="tix" value="${clamp(P.tix, 0, 99999)}"></label>
@@ -315,7 +323,7 @@
         ${hasUR ? `<label class="field"><span>${x.tixU}</span><input type="number" min="0" step="1" data-pp="tixU" value="${clamp(P.tixU, 0, 99999)}"></label>
         <label class="field"><span>${x.pityU}</span><input type="number" min="0" max="139" step="1" data-pp="pityU" value="${clamp(P.pityU, 0, CAP - 1)}"></label>
         <label class="field"><span>${x.vb}</span><input type="number" min="0" step="1" data-pp="vb" value="${clamp(P.vb, 0, 99999)}"></label>` : ""}</div>${P.kontoT ? `<p class="hint">${x.game(new Date(P.kontoT).toLocaleString(L(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))}</p>` : ""}
-      ${evNote}${sum}${rewBox(list, S, x)}${chart(list, S, x)}
+      ${evNote}${pkHtml}${sum}${rewBox(list, S, x)}${chart(list, S, x)}
       <div class="tablewrap"><table class="bp pp-tbl"><thead><tr><th>${x.date}</th><th>${x.ban}</th><th>${x.want}</th><th class="num">${x.chance}</th><th class="num">${x.copies}</th><th class="num">${x.pulls}</th><th class="num">${x.cost}</th><th class="num">${x.pa}</th><th class="num">${x.bal}</th></tr></thead><tbody>${body}</tbody></table></div>
       ${S.wantN ? `<div class="pp-try"><button class="btn" type="button" data-pptry>${tryRun ? x.tryAgain : x.try}</button>${tryRun ? tryHtml(list, base, x) : ""}</div>` : ""}
       ${ladder(list, x)}<p class="note">${x.note}</p>`;
@@ -359,6 +367,7 @@
   // Bei jeder Änderung im Diamanten-Rechner (Stand, Einnahmen, Sprache) mitrechnen
   const prev = window.HFHcp;
   window.HFHcp = function () { if (prev) prev.apply(this, arguments); try { render(); } catch (e) { console.warn("pullplan", e); } };
+  window.HFHPullRender = render;
   // für Tests (Node/Konsole)
   window.HFHPullSim = { pullBanner, rng, HZ, REW, simulate };
   const st = document.createElement("style");
