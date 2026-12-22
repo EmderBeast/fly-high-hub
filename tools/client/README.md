@@ -123,5 +123,11 @@ Test: `node tools/client/youtube-test.mjs`.
 | `functions/api/client/duel.js` | `/api/client/duel`: 1v1 unter Freunden (jeder ein Freundschaftsspiel gegen das Team des anderen, Spielstand live). Offene stehen auch in `/api/client/social` unter `duels`. |
 | `client/mod/` | Seite für Emder: wartende Bilder, Meldungen, Nutzer, Sperren. |
 
-Animierte GIFs warten immer auf Emder, weil die KI nur das erste Bild sieht. Ausschalten: `PEOPLE_OFF=1`, nur den Chat: `CHAT_ROOMS_OFF=1`. Neue Tabellen mit `uid` gehören in die Löschliste in `functions/api/acct/[[path]].js`.
+Animierte GIFs warten immer auf Emder, weil die KI nur das erste Bild sieht. Ausschalten: `PEOPLE_OFF=1`, nur den Chat: `CHAT_ROOMS_OFF=1`. Club Wars: siehe unten. Neue Tabellen mit `uid` gehören in die Löschliste in `functions/api/acct/[[path]].js`.
 Test: `node tools/client/people-test.mjs`.
+
+## Club Wars (22.12.2026, ohne Preise mit Geldwert)
+
+`functions/api/client/wars.js` (`/api/client/wars`): antreten, Rangliste, Abschluss. Ein Monat besteht aus den Club-Contest-Wochen, die in ihm beginnen. Je Woche zählen die fünf besten Spieler eines Clubs, Punkte nach Platz 25-18-15-12-10-8-6-4-2-1, ab drei Antretenden, Global und Japan getrennt. Start ist `START` (2027-01). Die Werte kommen aus `client_board_week` und damit vom Client selbst, deshalb reicht das nicht für Geldpreise.
+Drei Tage nach der letzten Woche schreibt der nächste Abruf das Ergebnis fest (`client_war_final`) und vergibt die Abzeichen (`client_badges`). `functions/api/bot/wars.js` nennt dem Bot, wer die Sieger-Rolle haben soll. Prüfen und Spieler herausnehmen: `/client/mod/`. Ausschalten: `WARS_OFF=1`.
+Test: `node tools/client/wars-test.mjs`.

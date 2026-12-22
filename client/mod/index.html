@@ -49,6 +49,10 @@
     <div class="sum" id="sum"></div>
     <h2>Bilder, die warten</h2><div id="wait" class="waits"></div>
     <h2>Meldungen</h2><div id="reps"></div>
+    <h2>Club Wars</h2>
+    <p>Alle, die in diesem Monat antreten, mit ihren Wochenwerten. Herausgenommene zählen nicht mit. Drei Tage nach der letzten Woche steht das Ergebnis fest.</p>
+    <div class="acts"><button data-war="gl">Global</button><button data-war="jp">Japan</button></div>
+    <div id="wars"></div>
     <h2>Nutzer</h2>
     <input id="q" type="search" placeholder="Name suchen" aria-label="Name suchen">
     <div id="users"></div>
@@ -107,9 +111,28 @@
     if (!ok) { b.disabled = false; return; }
     say(''); await lists(); if (b.dataset.ban) await users();
   });
+  let W = { region: 'gl', rows: [] };
+  async function war(region) {
+    const r = await fetch('/api/client/wars?mod=1&region=' + region, { credentials: 'same-origin' }).catch(() => null);
+    if (!r || !r.ok) { $('#wars').innerHTML = '<p>Club Wars lässt sich gerade nicht laden.</p>'; return; }
+    W = await r.json(); W.region = region;
+    const fmt = n => n ? n.toLocaleString('de-DE') : '–', clubs = new Map(); W.rows.forEach(x => clubs.set(x.club, [...(clubs.get(x.club) || []), x]));
+    $('#wars').innerHTML = `<p>${region === 'jp' ? 'Japan' : 'Global'}, ${esc(W.month)}</p>` + ([...clubs].map(([c, rows]) => `<div class="fb"><div class="q">${esc(rows[0].cname || 'ohne Namen')} <small>Club ${esc(c)}, ${rows.length} dabei</small></div>
+      ${rows.sort((a, b) => Math.max(...b.weeks) - Math.max(...a.weeks)).map(x => `<div class="usr"><div class="who">${esc(x.name)} ${x.out ? '<span class="tag red">zählt nicht</span>' : ''}<small>${x.weeks.map(fmt).join(' · ')}</small></div><button data-out="${esc(x.game_uid)}" data-on="${x.out ? 0 : 1}">${x.out ? 'Wieder zählen' : 'Herausnehmen'}</button></div>`).join('')}
+      ${rows[0].cname ? `<div class="acts"><button data-cname="${esc(c)}">Clubnamen löschen</button></div>` : ''}</div>`).join('') || '<p>Noch tritt niemand an.</p>');
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('button[data-war], button[data-out], button[data-cname]'); if (!b) return;
+    if (b.dataset.war) return war(b.dataset.war);
+    b.disabled = true;
+    const body = b.dataset.out ? { op: 'out', region: W.region, month: W.month, game_uid: b.dataset.out, on: +b.dataset.on } : { op: 'name', region: W.region, club: b.dataset.cname, name: '' };
+    const r = await fetch('/api/client/wars', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+    if (!r || !r.ok) { b.disabled = false; return say('Nicht gespeichert.'); }
+    say(''); war(W.region);
+  });
   let t; $('#q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => users(), 250); });
   $('#more').addEventListener('click', () => users(true));
-  (async () => { if (await lists()) { say(''); $('#all').hidden = false; users(); } })();
+  (async () => { if (await lists()) { say(''); $('#all').hidden = false; users(); war('gl'); } })();
 })();
 </script>
 </body>
