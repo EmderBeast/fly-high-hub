@@ -4382,7 +4382,9 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   point for our serve; that contact awakens, is boosted and free; a serve as the last of the 8 touches is not boosted) and
 //   awakenTouchOnly (a block that does not touch the ball does not use up one of the 8 touches: 126 of 126).
 // CALIB 46 (22.12.2026, version 4.63.315): Futakuchi (1506) R2 as the game table (rule fuR2Serve).
-HFH.CALIB = 46;
+// CALIB 47 (22.12.2026, version 4.63.316): rule exhNoPassive on (the user's yes 22.12.2026): a card that starts a rally with 0 stamina
+//   triggers none of its skills that need stamina. Measured before: the 8 best CC teams 0 of 800 matches differ, Peak mean -0.02 points.
+HFH.CALIB = 47;
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   finishLastRally: true, blockTimeOnce: true, pSpikePoint: 1, firstSpikeReceived: 'prob', memBench: false,
@@ -4586,7 +4588,7 @@ HFH.defaultCC = () => ({
                               // no longer boosted. Replay of 48 captured CC matches: fits 99 of 113 starts
   awakenTouchOnly: true,      // 4.63.314 (the user's yes 22.12.2026): a block that does not touch the ball does not use up one of the 8
                               // touches of the awakening (game: 126 of 126; a block with a touch counts, 86 of 90)
-  exhNoPassive: false,        // prepared, OFF (not agreed yet): a card that starts a rally with 0 stamina triggers none of its skills that need
+  exhNoPassive: true,         // 4.63.316 (the user's yes 22.12.2026): a card that starts a rally with 0 stamina triggers none of its skills that need
                               // stamina, passive ones too (table HFH.EXH_TAB; exhTab false = every slot of the card). What is already set stays
   fuR2Serve: true,            // 4.63.315: Futakuchi (1506) R2, the Serve +10 % only comes with his Jump Serve skill and lasts 2 net crossings
                               // (game table and 4 checked Global matches); off: a lasting bonus, up to 4.63.314
@@ -4808,6 +4810,8 @@ HFH.migrateCC = cc => {
   }
   // CALIB 46 (4.63.315): Futakuchi R2 only with his Jump Serve skill
   if (v < 46) cc.fuR2Serve = true;
+  // CALIB 47 (4.63.316): skills need stamina
+  if (v < 47) cc.exhNoPassive = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -4862,7 +4866,7 @@ HFH.blockProbs = function (cc, idx, crit) {
   return {kill, touch: kill < 1 ? clamp((S - kill) / (1 - kill), 0, 1) : 0};
 };
 
-// Rule exhNoPassive (prepared, OFF: not agreed yet). Game table `skill`, column RemainEnergy (Global tables of 18.12.2026): the stamina the
+// Rule exhNoPassive (on since 4.63.316). Game table `skill`, column RemainEnergy (Global tables of 18.12.2026): the stamina the
 // owner needs for a skill to trigger, passive skills too. With less the skill does not trigger; what is already set stays. Replay of
 // 48 CC captures: 0 of 320 counter cases. The core does not know its effects by skill number, so this is an approximation per card and
 // slot: `frei` lists the slots of a card whose rows all need no stamina (they keep working at 0), every other slot of a card that
