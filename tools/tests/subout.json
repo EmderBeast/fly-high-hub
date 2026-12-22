@@ -1,0 +1,440 @@
+{
+"v": "2026-12-22",
+"note": "Teile, die nach dem Auswechseln weiterwirken oder beim Verlassen auslösen (erst Feld, dann Bank). why: stay = gibt anderen einen Buff, der über den Ballwechsel hinaus hält (Spieltabelle buff.json Time 1/2/leer oder 3 ab 2); leave = Auslöser ToPosition 3 (verlässt das Feld); subs = Zeile der Wiki-Seite Substitutions. Erzeugt 22.12.2026 aus den Global-Tabellen (gamedata-glplus).",
+"k": {
+"c1104:S3": {
+"why": [
+"subs"
+],
+"src": "tab"
+},
+"c1109:S3": {
+"why": [
+"leave",
+"stay",
+"subs"
+],
+"src": "cap"
+},
+"c1109:S4": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c1111:S1": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c1131:R4": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c1303:S2": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c1331:S1": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c1333:S2": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c1335:S1": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c1537:R2": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c1704:S1": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c1707:S3": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c2605:R2": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c2605:S1": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c2606:R4": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c2606:S1": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c2701:R4": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c2704:R4": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c2704:S2": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5003:R4": {
+"why": [
+"leave",
+"stay",
+"subs"
+],
+"src": "tab"
+},
+"c5003:S1": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5003:S4": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5004:R4": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5004:S1": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5102:S3": {
+"why": [
+"subs"
+],
+"src": "game"
+},
+"c5103:R2": {
+"why": [
+"stay",
+"subs"
+],
+"src": "cap"
+},
+"c5103:R4": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5103:S1": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5103:S3": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5104:R2": {
+"why": [
+"subs"
+],
+"src": "cap"
+},
+"c5201:S1": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c5203:R2": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5203:S2": {
+"why": [
+"leave",
+"stay",
+"subs"
+],
+"src": "tab"
+},
+"c5203:S3": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5304:R4": {
+"why": [
+"leave",
+"stay",
+"subs"
+],
+"src": "tab"
+},
+"c5304:S1": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5304:S2": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5304:S3": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5401:R2": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5401:S3": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5402:R4": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c5501:S3": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5503:S4": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5505:R2": {
+"why": [
+"leave",
+"stay"
+],
+"src": "tab"
+},
+"c5505:R4": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c5505:S1": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c5505:S2": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5505:S3": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5506:R2": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c5506:R4": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c5506:S1": {
+"why": [
+"subs"
+],
+"src": "cap"
+},
+"c5506:S3": {
+"why": [
+"leave",
+"subs"
+],
+"src": "tab"
+},
+"c5507:R2": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c5507:S3": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c5601:R4": {
+"why": [
+"leave",
+"stay",
+"subs"
+],
+"src": "tab"
+},
+"c5602:R2": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5603:S3": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5604:S1": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5605:S1": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5702:R2": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5703:R4": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5704:S2": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5801:R2": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c5802:S1": {
+"why": [
+"leave"
+],
+"src": "tab"
+},
+"c5802:S3": {
+"why": [
+"stay",
+"subs"
+],
+"src": "cap"
+},
+"c5901:R2": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c5901:S3": {
+"why": [
+"subs"
+],
+"src": "tab"
+},
+"c6001:R2": {
+"why": [
+"stay"
+],
+"src": "tab"
+},
+"c6001:R4": {
+"why": [
+"subs"
+],
+"src": "cap"
+},
+"c6102:S4": {
+"why": [
+"stay"
+],
+"src": "tab"
+}
+}
+}
