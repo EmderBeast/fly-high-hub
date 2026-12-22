@@ -143,7 +143,11 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 // CALIB 41 (22.12.2026): Hinata (Jazz) R4 as the game table (rule hjR4Tab).
 // CALIB 42 (22.12.2026, version 4.63.311): Iwaizumi (School Festival) S4: the S3 penalty, Reflex and Spirit count for the receive that
 //   casts them (rule iwS4Now). Game table skill 55024111 and 104 of 104 ult receives of 10 captured CC matches.
-HFH.CALIB = 42;
+// CALIB 43 (22.12.2026, version 4.63.312): who plays the ball at block and receive on auto, as the game's order (game code
+//   FilterReleasableSkills / GetAutoReleaseSkill, CC captures with auto on: attack 142 of 142, receive 138 of 138, block 175 of 175):
+//   a real Ult for the action, then any other ready skill for it, then the highest current value, no coin flips. Three rules, each
+//   can be switched alone: pickSkillFirst on, blockUltRand off, blockLeadNear 0. The attack already worked like this.
+HFH.CALIB = 43;
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   finishLastRally: true, blockTimeOnce: true, pSpikePoint: 1, firstSpikeReceived: 'prob', memBench: false,
@@ -326,10 +330,16 @@ HFH.defaultCC = () => ({
                               // false: not, 4.55 to 4.63.197)
   stackTimers: true,          // 4.63.201: buffs marked own (Sugawara AS R4) run out stack by stack, each after its own duration (server,
                               // 51025421 at Korai's Ult spikes always 1 stack); false: one timer for all stacks, restarted by every new one
-  blockLeadNear: 10,          // no block Ult ready: the two highest Block values within 10 % -> one of them leads at random (4.63.200, server:
-                              // Kuroo 19, Hirugami 13 times; normal blocks per match Kuroo 3.8 / Hirugami 3.2, before 4.5 / 2.3); 0 = the higher one
-  blockUltRand: true,         // two or more players with a ready block Ult: the block leader is one of them at random (4.63.198, server: Hirugami
-                              // 11, Kuroo 9 of 20 such blocks; false: the higher Block stat, up to 4.63.197)
+  blockLeadNear: 0,           // 4.63.312: 0 = the higher Block leads, as the game's auto order (175 of 175 blocks with auto on). 10 (4.63.200 to
+                              // 4.63.311): no block Ult ready and the two highest Block values within 10 % -> one of them leads at random (server:
+                              // Kuroo 19, Hirugami 13 times)
+  blockUltRand: false,        // 4.63.312: false = of two or more players with a ready block Ult the higher Block leads, as the game's auto order.
+                              // true (4.63.198 to 4.63.311): one of them at random (server: Hirugami 11, Kuroo 9 of 20 such blocks)
+  pickSkillFirst: true,       // 4.63.312 (the user 22.12.2026): block and receive on auto like the attack (spikeSkillFirst): nobody has a real Ult
+                              // for the action ready -> a player with a ready skill for it goes first, even if a player without one has the
+                              // higher Block/Receive; among them the higher value. Game code (FilterReleasableSkills, GetAutoReleaseSkill) and
+                              // CC captures with auto on: receive 2 of 2 such cases, block none (code only). Korai (Winter Sports)'s Versatile
+                              // block/receive counts here (behind real Ults, before players without a skill). false: only the value counts
   liberoBench: true,          // a player who goes out for the libero counts as a bench player: bench effects work, going out and coming back count as
                               // leaving and entering the court (05.11.2026; false: up to 4.56, he was only off the court)
   blockTagSkills: false,      // Korai's Versatile/Omni serve and receive count as block skills for Aone AS (in the game one skill with the Block tag):
@@ -531,6 +541,8 @@ HFH.migrateCC = cc => {
   if (v < 41) cc.hjR4Tab = true;
   // CALIB 42 (4.63.311): Iwaizumi (School Festival) S4 buffs count for the same receive (rule iwS4Now)
   if (v < 42) cc.iwS4Now = true;
+  // CALIB 43 (4.63.312): block and receive on auto as the game's order; saved rules follow (older steps above set the coin flips)
+  if (v < 43) { cc.pickSkillFirst = true; cc.blockUltRand = false; cc.blockLeadNear = 0; }
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -1185,6 +1197,8 @@ class Sim {
     if (type === 'block' && ult.length > 1 && this.cc.blockUltRand) return ult[Math.floor(this.rng() * ult.length)];
     // rule blockLeadNear (4.63.200): nobody has a block Ult ready and the two highest Block values are within this many %: one of
     // the two leads at random (server, 6 CC matches: Kuroo 19, Hirugami 13 of such blocks with nearly equal Block)
+    // rule pickSkillFirst (4.63.312): nobody has a real Ult for a block or receive ready -> only the players with a ready skill for it
+    if (this.cc.pickSkillFirst && (type === 'block' || type === 'receive') && !ult.length) { const sk = cands.filter(p => this.readySkills(p, type).length); if (sk.length) cands = sk; }
     const near = +this.cc.blockLeadNear || 0;
     if (type === 'block' && !ult.length && near > 0 && cands.length > 1) { const sv = cands.map(p => [p, val(p)]).sort((x, y) => y[1] - x[1]); if (sv[1][1] >= sv[0][1] * (1 - near / 100)) return sv[Math.floor(this.rng() * 2)][0]; }
     let best = null, bv = -Infinity;
