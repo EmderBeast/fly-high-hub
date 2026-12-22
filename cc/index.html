@@ -15536,6 +15536,61 @@ HFH.FIT_T = T;
 HFH.FIT_RULES = RULES; HFH.FIT_PAIRS = PAIRS; HFH.FIT_BONDS = BONDS;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+// ---- shirabunote.js
+// 22.12.2026 (hub only, keep with the next build; the user: "schreibe auch in die teams wo shirabu auf die bank geht warum er
+// nicht auf dem feld bleiben kann mit Bokuto scf"): a short explanation at every team with Bokuto (School Festival, 5505) whose
+// plan takes Shirabu (Blazing Beach, 5205) off. Two different reasons, told apart by a few matches of the same team without that
+// sub: how often Shirabu then casts FOCUSED SET (in an awakening it ends the awakening). Measured 22.12.2026 with 4.63.321 on
+// the two JP best teams (1500 matches, same seeds) and the player teams of HFH.PTEAM (60 matches each): he sets -> 40 to 60 %
+// less score when he stays, he hardly sets -> 10 to 20 % less.
+(function (root) {
+'use strict';
+const HFH = root.HFH, CACHE = {};
+const TXT = {
+  de: ['Warum geht Shirabu auf die Bank?', 'Er startet nur wegen seines Strength-Bonus. Der bleibt im Team, auch wenn er draußen sitzt.',
+    'Bliebe er auf dem Feld, würde er weiter zuspielen. Jedes FOCUSED SET von ihm beendet nach dem Angriff das Team Morale Awakening, und Bokuto (School Festival) verliert alles, was er darin aufgebaut hat. In unseren Teams kostet das etwa 40 bis 60 % Score.',
+    '{in} bringt danach mehr als er. Shirabu spielt in diesem Team kaum zu, Bokutos Awakening beendet er deshalb fast nie. Bliebe er auf dem Feld, kostet das in unseren Teams etwa 10 bis 20 % Score.'],
+  en: ['Why does Shirabu go to the bench?', 'He only starts for his Strength bonus. It stays on the team after he leaves.',
+    'If he stayed on court, he would keep setting. Each of his FOCUSED SETs ends Team Morale Awakening after the spike, and Bokuto (School Festival) loses everything he built up in it. In our teams that costs about 40 to 60% of the score.',
+    '{in} is worth more than him from then on. Shirabu hardly ever sets in this team, so he almost never ends Bokuto’s awakening. Keeping him on court costs about 10 to 20% of the score in our teams.'],
+  fr: ['Pourquoi Shirabu va-t-il sur le banc ?', 'Il ne débute que pour son bonus de Strength. Ce bonus reste dans l’équipe après sa sortie.',
+    'S’il restait sur le terrain, il continuerait à passer. Chacun de ses FOCUSED SET met fin au Team Morale Awakening après l’attaque, et Bokuto (School Festival) perd tout ce qu’il y avait accumulé. Dans nos équipes, cela coûte environ 40 à 60 % du score.',
+    '{in} apporte ensuite plus que lui. Shirabu ne fait presque jamais de passe dans cette équipe, il n’interrompt donc presque jamais l’Awakening de Bokuto. Le garder sur le terrain coûte environ 10 à 20 % du score dans nos équipes.'],
+  es: ['¿Por qué Shirabu va al banquillo?', 'Solo empieza por su bonus de Strength. Ese bonus se queda en el equipo cuando sale.',
+    'Si siguiera en la cancha, seguiría colocando. Cada FOCUSED SET suyo termina el Team Morale Awakening tras el remate, y Bokuto (School Festival) pierde todo lo que había acumulado en él. En nuestros equipos eso cuesta entre un 40 y un 60 % de la puntuación.',
+    'A partir de ahí {in} aporta más que él. En este equipo Shirabu casi nunca coloca, así que casi nunca corta el Awakening de Bokuto. Dejarlo en la cancha cuesta entre un 10 y un 20 % de la puntuación en nuestros equipos.'],
+  pt: ['Por que o Shirabu vai para o banco?', 'Ele só começa pelo bônus de Strength. Esse bônus continua no time depois que ele sai.',
+    'Se ficasse em quadra, continuaria levantando. Cada FOCUSED SET dele encerra o Team Morale Awakening depois do ataque, e o Bokuto (School Festival) perde tudo o que tinha acumulado nele. Nos nossos times isso custa cerca de 40 a 60% da pontuação.',
+    'Daí em diante {in} rende mais que ele. Neste time o Shirabu quase nunca levanta, então quase nunca encerra o Awakening do Bokuto. Deixá-lo em quadra custa cerca de 10 a 20% da pontuação nos nossos times.']
+};
+// does Shirabu set often when he stays? 6 matches, cached per team
+function setsOften(team, cc) {
+  const t = JSON.parse(JSON.stringify(team)); t.subs = t.subs.filter(x => +x.out !== 5205);
+  const key = JSON.stringify([t.slots, t.subs, t.setterSlot]); if (key in CACHE) return CACHE[key];
+  let n = 0;
+  try {
+    for (let i = 0; i < 6; i++) {
+      const sim = new HFH.Sim(HFH.DATA, JSON.parse(JSON.stringify(t)), Object.assign({}, cc), 1000 + i * 7919, {});
+      sim.on('skillStart', a => { if (a.actor && a.actor.id === 5205 && a.skill && a.skill.slot === 'S4') n++; });
+      sim.run();
+    }
+  } catch (e) { return null; } // an unfinished team: no note
+  return (CACHE[key] = n > 6);
+}
+HFH.shirabuNote = function (team, cc) {
+  if (!team || !team.slots) return '';
+  const start = Object.values(team.slots).map(p => p && +p.id);
+  const sub = (team.subs || []).find(x => x && +x.out === 5205 && x.in);
+  if (!sub || !start.includes(5505) || !start.includes(5205)) return '';
+  const often = setsOften(team, cc || HFH.defaultCC()); if (often === null) return '';
+  const L = TXT[HFH.LANG] || TXT.en, c = HFH.DATA.characters.find(x => x.id === +sub.in);
+  const name = c ? HFH.shortName(c.name) : '?';
+  const esc = v => String(v).replace(/[&<>"]/g, x => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[x]));
+  return '<div class="sh-note" data-noi18n style="border-left:3px solid #e0a020;padding:6px 10px;margin:8px 0;text-align:left">' +
+    '<b>' + esc(L[0]) + '</b><p class="small" style="margin:4px 0 0">' + esc(L[1] + ' ' + (often ? L[2] : L[3].replace('{in}', name))) + '</p></div>';
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+
 // ---- ui.js
 /* HFH CC-Simulator – user interface. */
 (function () {
@@ -16429,6 +16484,7 @@ function openWhy(k, from, wx, title) {
   el.innerHTML = `<div class="why-box" role="dialog" aria-modal="true" aria-labelledby="whyT"><button type="button" class="why-x" aria-label="${T.close}">×</button>
     <h3 id="whyT">${esc(f.name)}</h3><p class="why-sub">${T.sub} ${num(w.score)} ${de ? 'Mio.' : 'M'} · ${HFH.specVs(sp[0].toLowerCase(), sp[1] || '', String(w.opp).toLowerCase())}</p>
     <ul class="why-intro">${w.intro[i].map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+    ${HFH.shirabuNote(whyTeam, S.cc)}
     ${w.top && w.top.length ? `<div class="why-top"><h4>${T.topH}</h4><ol>${w.top.map(t => `<li><b>${esc(HFH.shortName(ch(t[0]) ? ch(t[0]).name : '?'))}</b> · ${esc(t[1])}${t[2] ? ' ' + esc(t[2]) : ''}${t[3] ? ` <span class="why-ult">Ult</span>` : ''} <span class="why-cost">${T.wo} −${num(Math.abs(t[4]))} ${de ? 'Mio.' : 'M'} (−${num(Math.abs(t[5]))} %)</span></li>`).join('')}</ol><p class="why-foot">${T.topF}</p></div>` : ''}
     ${subHtml}
     ${coachHtml}
@@ -16632,6 +16688,7 @@ function renderCourt() {
     <button type="button" class="gb-start" id="sbPlay"><i class="gb-sic" aria-hidden="true"></i><span class="gb-lb">Match starten</span></button>
   </div>
   </div>
+  ${HFH.shirabuNote(T, S.cc)}
   <div class="binfo">
     <div class="bpanel"><h3>Bonds <span class="cnt">${bonds.length}</span></h3>
       <div class="blist">${bonds.length ? bonds.map(bondRowHtml).join('') : '<p class="muted small">Keine Bonds aktiv. Bonds zählen, wenn alle Partner in der Startaufstellung stehen.</p>'}${(pv.liOffBonds || []).length ? `<p class="muted small"><span>Libero auf „Aus“, diese Bonds zählen nicht:</span> <span data-noi18n>${pv.liOffBonds.map(esc).join(', ')}</span></p>` : ''}${pv.school ? `<div><span class="badge">Schule</span> ${esc(pv.school)} (4 oder mehr Spieler)</div>` : ''}</div>
@@ -19521,7 +19578,8 @@ function subsEditorHtml(T) {
   const subs = T.subs || [];
   return `<div class="sc-h"><h3>Wechsel (${subs.length}/4)</h3><div class="sbe-tools"><button type="button" class="btn small" id="sbeAdd" ${subs.length >= 4 ? 'disabled' : ''}>+ Wechsel</button></div></div>
     <div class="sbe">${subs.map((s, i) => subRowHtml(T, s, i)).join('') || '<p class="muted small">Keine Wechsel geplant.</p>'}</div>
-    ${subWarnHtml(T)}`;
+    ${subWarnHtml(T)}
+    ${HFH.shirabuNote(T, S.cc)}`;
 }
 // up(focus): save and draw the page again, then focus that control
 function bindSubsEditor(root, T, up) {
@@ -20275,6 +20333,7 @@ function ptDet(x) {
     ${subRow ? `<div class="pt-row"><b>${de ? 'Ende' : 'End'}</b>${ends.map(q => hd(q)).join('')}</div>` : ''}
     <div class="pt-row"><b>Libero</b>${t.libero ? hd(t.libero) : '–'}${extra.length ? `<b class="pt-b2">${de ? 'Bank' : 'Bench'}</b>${extra.map(q => hd(q)).join('')}` : ''}</div></div>
     ${subs.length ? `<p class="small"><b>${de ? 'Wechsel' : 'Substitutions'}:</b> ${esc(subs.join(' · '))}</p>` : ''}
+    ${HFH.shirabuNote(t)}
     ${info.length ? `<p class="small">${esc(info.join(' · '))}</p>` : ''}
     <p class="small muted">${de ? 'Alle Spieler Lv. 80 mit allen Skills auf Max, eigener Memory und Potentials nach dem Potential-Guide; Cheers mit 6 Sternen. Im Testlabor zählen die Cheers und Sammlungen des Testlabors; sind sie niedriger, liegt der Score dort etwas tiefer.' : 'All players Lv 80 with every skill max, their own memory and potentials from the Potential Guide; cheers at 6 stars. In the test lab the test lab’s cheers and collections count; if they are lower, the score there is a bit lower.'}</p>
     <div class="row"><button type="button" class="btn small" data-ptshow="${x.id}" data-ptloadsp="${sp}">${de ? 'Als Aufstellung zeigen' : 'Show as lineup'}</button><button type="button" class="btn small" data-ptload="${x.id}" data-ptloadsp="${sp}">${de ? 'Im Testlabor öffnen' : 'Open in the test lab'}</button></div></div>`;
@@ -20315,6 +20374,7 @@ function lineupDlg(reg, id, sp) {
       <div><b>Coach</b>${co ? `<span class="lu-co">${coachAvHtml(co, t.coach)}<span>${esc(co.name)}${main ? `<small>${de ? 'stärkt' : 'boosts'} ${esc(nm(main))}</small>` : ''}</span></span>` : '–'}</div>
       ${extra.length ? `<div><b>${de ? 'Bank' : 'Bench'}</b><span class="lu-bench">${extra.map(q => pl(q)).join('')}</span></div>` : ''}</div>
     ${subs.length ? `<p class="small"><b>${de ? 'Wechsel' : 'Substitutions'}:</b> ${esc(subs.join(' · '))}</p>` : ''}
+    ${HFH.shirabuNote(t)}
     ${info.length ? `<p class="small">${esc(info.join(' · '))}</p>` : ''}
     ${HFH.memWhyList ? (m => m ? `<div><b>${de ? 'Memories: warum diese, wann welche' : 'Memories: why these, when which'}</b>${m}</div>` : '')(HFH.memWhyList([...Object.values(t.slots), t.libero, ...t.bench], de ? 'de' : 'en', (q, full) => full ? (ch(q) ? ch(q).name : '') : nm(q), esc)) : ''}
     ${HFH.teamWhyHtml ? HFH.teamWhyHtml(t, {lang: de ? 'de' : 'en', mode: 'cc', nameOf: q => nm(q), esc}) : ''}
