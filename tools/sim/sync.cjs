@@ -4,7 +4,7 @@
 // Der Rechenkern (Motor, Karten-Kits, Memories, Bonds, Cheers, Spieldaten) hat EINE Quelle: sim/core/ in diesem Repo.
 // Das ist ein unveränderter Abzug aus dem Simulator-Repo (hfh-cc-simulator: src/ und data/hfh_data.json). Jede Stelle
 // des Hubs, die den Kern eingebettet trägt, wird von hier aus gefüllt und geprüft. Niemand ändert den Kern mehr von
-// Hand in cc/index.html, peak/index.html, wiki/lib/engine.js oder tools/matchguess/sim/bundle.js.
+// Hand in cc/index.html, peak/index.html oder wiki/lib/engine.js.
 //
 //   node tools/sim/sync.cjs --from <Simulator-Repo>   Kern neu holen (sim/core/) und in alle Stellen eintragen
 //   node tools/sim/sync.cjs --write                   Kern aus sim/core/ in alle Stellen eintragen
@@ -40,9 +40,8 @@ const TARGETS = [
     },
     data: {kind: 'hfh-raw'}},
   {key: 'wiki', name: 'Wiki (Team Builder)', file: 'wiki/lib/engine.js', mark: 'slash', files: CORE,
-    drop: ['changelog.js']},                                     // das Wiki braucht nur die Team-Wertung, nicht die Liste "Was ist neu"
-  {key: 'mg', name: 'Match Guess', file: 'tools/matchguess/sim/bundle.js', mark: 'star', files: CORE,
-    pin: 'Stand 28.11. (4.63.249). Heben ändert die Match-Guess-Vorhersagen, erst nach Messung und Emders Ja.'}
+    drop: ['changelog.js']}                                      // das Wiki braucht nur die Team-Wertung, nicht die Liste "Was ist neu"
+  // Match Guess (tools/matchguess/mg.cjs) hat seit 22.12.2026 keine eigene Kopie mehr: es liest bei jedem Lauf die Peak-Seite.
 ];
 
 const args = process.argv.slice(2);

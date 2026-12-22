@@ -1,8 +1,19 @@
 // Match Guess: win chances between the event's school teams (matchguessschool / monsterteam / matchguessmood / matchguessbuff)
 const fs = require('fs'), vm = require('vm'), path = require('path');
-const W = process.env.MG_SIM || path.join(__dirname, 'sim');   // Peak-PvP engine (copy from 28.11.2026, as used for all round-6 predictions)
+// Peak-PvP engine. Since 22.12.2026 (one simulator for every place) this is the hub's Peak page itself: the three scripts of
+// peak/index.html (engine bundle, PvP match, game data) and its meta files, read at every run, so Match Guess can never fall
+// behind the simulator again. MG_SIM=<folder with files.json> loads another state instead. The copy of 28.11.2026 that
+// computed the predictions up to 20.12.2026 is in the git history (tools/matchguess/sim/ before this change).
 const c = {console}; c.window = c; c.globalThis = c; c.navigator = {}; vm.createContext(c);
-for (const f of JSON.parse(fs.readFileSync(path.join(W, 'files.json'), 'utf8'))) vm.runInContext(fs.readFileSync(path.join(W, f), 'utf8'), c, {filename: f});
+if (process.env.MG_SIM) {
+  const W = process.env.MG_SIM;
+  for (const f of JSON.parse(fs.readFileSync(path.join(W, 'files.json'), 'utf8'))) vm.runInContext(fs.readFileSync(path.join(W, f), 'utf8'), c, {filename: f});
+} else {
+  const P = path.join(__dirname, '..', '..', 'peak'), page = fs.readFileSync(path.join(P, 'index.html'), 'utf8');
+  const script = mark => { const i = page.indexOf(mark); if (i < 0) throw new Error('peak/index.html: script not found: ' + mark); return page.slice(page.lastIndexOf('>', i) + 1, page.indexOf('</script>', i)); };
+  for (const [f, mark] of [['bundle', 'window.HFH = window.HFH || {};'], ['pvp', '/* HFH Peak Challenge – PvP match'], ['data', 'window.HFH_RAW = ']]) vm.runInContext(script(mark), c, {filename: 'peak/index.html#' + f});
+  for (const f of ['peak-meta-time.js', 'peak-sub-fix.js', 'peak-meta-res.js', 'peak-meta-cal.js', 'peak-tier-data-v2.js']) vm.runInContext(fs.readFileSync(path.join(P, f), 'utf8'), c, {filename: f});
+}
 const H = c.HFH, D = H.loadData(c.HFH_RAW);
 const X = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'matchguess-data.json'), 'utf8'));
 const NAMES = {1: 'Karasuno', 2: 'Aoba Johsai', 3: 'Nekoma', 4: 'Date Kogyo', 5: 'Shiratorizawa', 6: 'Fukurodani', 7: 'Johzenji', 8: 'Inarizaki'};
