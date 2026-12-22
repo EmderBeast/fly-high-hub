@@ -233,7 +233,7 @@ B[1254] = (sim, P) => { // School Festival (Bokuto/Konoha/Komi)
     if (SF.includes(a.actor.id) && a.isUlt && bo) { sim.heal(bo, P(2), 'Bond'); sim.addBuff(bo, 'bSF3', 'Power', P(3), {max: P(4) / P(3)}); }
   });
 };
-B[1259] = (sim, P) => { // Halloween (Tsukishima + Yamaguchi): in the round of UNIQUE WEAPON Tsukishima's Block +P(0) and his first block keeps the point
+B[1259] = (sim, P) => { // Halloween (Tsukishima + Yamaguchi): in the round of SIGNATURE WEAPON Tsukishima's Block +P(0) and his first block keeps the point
   const ts = by(sim, 6101), ya = by(sim, 6102), uw = ya && ya.skills.find(x => x.slot === 'S4'); if (!ts || !uw) return;
   sim.on('action', a => { if (a.skill === uw) { sim.addBuff(ts, 'bHw', 'Block', P(0), {mode: 'flat', dur: {turn: 1}, stackless: true}); ts.st.hwSafe = true; sim.oppDebuff('back', 'bHwRecv', P(2) * 2 + 1); } }); // the receiver's Basic Stats -{1} % (the opponent has no stats: a debuff marker)
   sim.on('turnEnd', () => { ts.st.hwSafe = false; });

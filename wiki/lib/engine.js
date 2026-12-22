@@ -1601,7 +1601,7 @@ class Sim {
       const idx = this.blocksThisRally++;
       const pr = HFH.blockProbs(this.cc, idx, anyCrit);
       let res = this.chance(pr.kill) ? 'kill' : this.chance(pr.touch) ? 'touch' : 'miss';
-      // a block that "will not lose the point" (bond Halloween: Tsukishima's first block in the round of UNIQUE WEAPON)
+      // a block that "will not lose the point" (bond Halloween: Tsukishima's first block in the round of SIGNATURE WEAPON)
       const safe = order.find(q => q.st.hwSafe); if (safe) { safe.st.hwSafe = false; if (res === 'miss') res = 'touch'; }
       if (this.blockCtx.forceNoLoss && res === 'miss') res = 'touch';
       if (this.conceding() && (res === 'kill' || res === 'back')) res = 'touch';
@@ -4322,7 +4322,7 @@ K[5306] = k => {
   k.on('preAction', a => { if (!sim.players.includes(a.actor) || !a.actor.onCourt) return; if (teSave && a.type === 'save') { teSave = false; a.forceCrit = true; } else if (teNext && a.type !== 'save') { teNext = false; a.forceCrit = true; } });
   const ij = k.sk('S4');
   if (!ij) {
-    k.skill({slot: 'S4', name: 'INSTANT JUDGMENT SPIKE', type: 'spike', sub: 'power', ult: true, cd: 8, pct: () => P('S4', 1)});
+    k.skill({slot: 'S4', name: 'SNAP SPIKE', type: 'spike', sub: 'power', ult: true, cd: 8, pct: () => P('S4', 1)});
   }
   if (k.has('R2')) k.self('teR2a', 'Awareness', P('R2', 0));
 };
@@ -7858,7 +7858,7 @@ B[1254] = (sim, P) => { // School Festival (Bokuto/Konoha/Komi)
     if (SF.includes(a.actor.id) && a.isUlt && bo) { sim.heal(bo, P(2), 'Bond'); sim.addBuff(bo, 'bSF3', 'Power', P(3), {max: P(4) / P(3)}); }
   });
 };
-B[1259] = (sim, P) => { // Halloween (Tsukishima + Yamaguchi): in the round of UNIQUE WEAPON Tsukishima's Block +P(0) and his first block keeps the point
+B[1259] = (sim, P) => { // Halloween (Tsukishima + Yamaguchi): in the round of SIGNATURE WEAPON Tsukishima's Block +P(0) and his first block keeps the point
   const ts = by(sim, 6101), ya = by(sim, 6102), uw = ya && ya.skills.find(x => x.slot === 'S4'); if (!ts || !uw) return;
   sim.on('action', a => { if (a.skill === uw) { sim.addBuff(ts, 'bHw', 'Block', P(0), {mode: 'flat', dur: {turn: 1}, stackless: true}); ts.st.hwSafe = true; sim.oppDebuff('back', 'bHwRecv', P(2) * 2 + 1); } }); // the receiver's Basic Stats -{1} % (the opponent has no stats: a debuff marker)
   sim.on('turnEnd', () => { ts.st.hwSafe = false; });

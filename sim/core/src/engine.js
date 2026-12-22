@@ -1600,7 +1600,7 @@ class Sim {
       const idx = this.blocksThisRally++;
       const pr = HFH.blockProbs(this.cc, idx, anyCrit);
       let res = this.chance(pr.kill) ? 'kill' : this.chance(pr.touch) ? 'touch' : 'miss';
-      // a block that "will not lose the point" (bond Halloween: Tsukishima's first block in the round of UNIQUE WEAPON)
+      // a block that "will not lose the point" (bond Halloween: Tsukishima's first block in the round of SIGNATURE WEAPON)
       const safe = order.find(q => q.st.hwSafe); if (safe) { safe.st.hwSafe = false; if (res === 'miss') res = 'touch'; }
       if (this.blockCtx.forceNoLoss && res === 'miss') res = 'touch';
       if (this.conceding() && (res === 'kill' || res === 'back')) res = 'touch';
