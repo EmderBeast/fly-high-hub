@@ -853,14 +853,13 @@ window.HFH_JPCHG.params = {
     const s1 = fp.skills.S4 || fp.skills.S1;
     const cats = [["players", t.players, CHARS.length, "ic_WS"], ["memories", t.memories, MEMS.length, "orb_UR"], ["coaches", t.coaches, D.coaches.length, "ic_coach"],
       ["schools", t.schools, SCHOOLS.length, "ic_block"], ["bonds", t.bonds, D.bonds.length + COLL.length, "ic_cheer"], ["banners", t.banners, banners("gl").length, "orb_SP"], ["releases", t.rel, REL ? REL.chars.length : 0, "ic_rotate"], ["codes", t.codes, CODESN, "ic_add"]];
+    // Handy (22.12.2026): erst die Kacheln „Was willst du tun?“, Downloads und Video danach (sonst zwei Bildschirme Vorspann)
+    const phone = innerWidth <= 760, tools = homeTools(u0), cc = homeCC(now), dl = homeClient(), app = homeApp(), vid = `<div class="wk-vidtop"></div>`;
+    const lead = (phone ? [tools, cc, vid, app, dl] : [dl, cc, app, vid, tools]).join("\n      ");
     root.innerHTML = `<div class="wk-hero"><div><div class="eyebrow">HAIKYU!! FLY HIGH</div><h1>${t.welcome}</h1><p>${t.intro} <b>${hm().intro2}</b></p>
-        <div class="wk-hero-b"><a class="btn" href="/client/download/" target="_top">HFH Client · Windows →</a><button type="button" class="btn" data-wsearch>⌕ ${t.searchHint}</button><button type="button" class="btn ghost" data-random>🎲 ${t.random}</button><span class="hint2" style="margin:0">${t.articles(total)}</span></div></div>
+        <div class="wk-hero-b">${phone ? "" : `<a class="btn" href="/client/download/" target="_top">HFH Client · Windows →</a>`}<button type="button" class="btn" data-wsearch>⌕ ${t.searchHint}</button><button type="button" class="btn ghost" data-random>🎲 ${t.random}</button><span class="hint2" style="margin:0">${t.articles(total)}</span></div></div>
         <img class="wk-hero-img" src="${img.half(fp.id)}" alt=""></div>
-      ${homeClient()}
-      ${homeCC(now)}
-      ${homeApp()}
-      <div class="wk-vidtop"></div>
-      ${homeTools(u0)}
+      ${lead}
       ${homeLive(now)}
       ${homeEvents(now)}
       ${homeUpcoming(now)}
@@ -948,6 +947,8 @@ window.HFH_JPCHG.params = {
     const root = $("#tab-banners"); if (!root) return;
     const t = w(), p = bpT(), now = new Date(), all = banners(breg), years = [...new Set(all.map((b) => b.s.getFullYear()))];
     const ls = all.filter((b) => !byear || b.s.getFullYear() === +byear);
+    // 22.12.2026: die laufenden Banner stehen oben, sonst liegen sie unter allen angekündigten
+    const run = byear ? [] : ls.filter((b) => b.s <= now && now <= b.e).sort((a, b) => a.e - b.e);
     const sw = REL && breg === "gl" ? `<button type="button" class="ev-predsw${bpred ? " on" : ""}" data-bpred title="${esc(p.tip(LAG))}" aria-pressed="${bpred}"><span class="sw"></span>${p.pred}</button>` : "";
     let pred = "";
     if (REL && bpred && breg === "gl") {
@@ -957,10 +958,11 @@ window.HFH_JPCHG.params = {
       pred = `<div class="wk-panel wk-pred" style="padding:0;overflow-x:auto"><h2 class="wk-h2" style="margin:12px 14px 4px">🔮 ${p.soonH} <small class="wk-sm">${soon.length}</small></h2>${soon.length ? relTable(soon, day) : `<p class="hint2" style="margin:8px 14px">${p.none}</p>`}
         <p class="hint2" style="margin:8px 14px">${t.relNote(fmtD(dOf(REL.made)), LAG)}</p>
         <details class="wk-predall" style="margin:0 14px 12px"><summary>${p.all} (${rest.length})</summary><div style="overflow-x:auto">${relTable(rest, day)}</div></details></div>
-        <h2 class="wk-h2">${p.ban}</h2>`;
+        ${run.length ? "" : `<h2 class="wk-h2">${p.ban}</h2>`}`;
     }
+    const tbl = (rows) => `<div class="wk-panel" style="padding:0"><table class="wk-tbl wk-ban"><tr><th>${t.from} – ${t.to}</th><th>${t.title}</th><th>${t.players}</th></tr>${rows.map((b) => banRow(b, now)).join("")}</table></div>`;
     root.innerHTML = `<p class="wk-intro">${t.bannersIntro}</p><div class="wk-bar">${REL ? regTabs(breg, "breg") : ""}${sw}${REL && breg === "gl" ? `<button type="button" class="btn small" data-btimg>📥 ${p.img}</button>` : ""}<select class="fselect" data-by><option value="">${t.allYears}</option>${years.map((y) => `<option${String(y) === byear ? " selected" : ""}>${y}</option>`).join("")}</select><span class="count">${ls.length}</span></div>${pred}
-      <div class="wk-panel" style="padding:0"><table class="wk-tbl wk-ban"><tr><th>${t.from} – ${t.to}</th><th>${t.title}</th><th>${t.players}</th></tr>${ls.map((b) => banRow(b, now)).join("")}</table></div>`;
+      ${run.length ? `<h2 class="wk-h2">${hm().now}</h2>${tbl(run)}<h2 class="wk-h2">${p.ban}</h2>` : ""}${tbl(ls)}`;
   }
   document.addEventListener("click", (e) => { const b = e.target.closest("#tab-banners [data-bpred]"); if (!b) return; bpred = !bpred; try { localStorage.setItem("hfh:banPred", bpred ? "1" : "0"); } catch (x) {} renderBanners(); });
 

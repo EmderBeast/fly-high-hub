@@ -282,14 +282,17 @@
 .hfh-guide.min{display:inline-flex;margin:0 0 10px}.hfh-guide.min>summary{padding:6px 12px}
 @media (max-width:760px){.hfh-guide .b{grid-template-columns:1fr}.hfh-guide>summary .w{display:none}}
 body:not(.mode-adv) .ver-us:not(.on){display:none!important}`;
+  // Handy (22.12.2026): aufgeklappt füllt die Kurzhilfe den ganzen Bildschirm, darum dort erst nach Antippen
+  const phone = () => matchMedia("(max-width:760px)").matches, opened = {};
+  const shut = (k) => phone() ? !opened[k] : off(k);
   function box(doc, key) {
     const g = G[key][lang()] || G[key].en, u = UI[lang()] || UI.en, d = doc.createElement("details");
-    d.className = "hfh-guide" + (off(key) ? " min" : ""); d.dataset.key = key + "|" + lang();
-    if (!off(key)) d.open = true;
-    d.innerHTML = `<summary><span class="q">?</span><span>${u[0]}</span><span class="w">${esc(g[0])}</span><span class="x">${off(key) ? "" : u[4] + " ✕"}</span></summary>
+    d.className = "hfh-guide" + (shut(key) ? " min" : ""); d.dataset.key = key + "|" + lang();
+    if (!shut(key)) d.open = true;
+    d.innerHTML = `<summary><span class="q">?</span><span>${u[0]}</span><span class="w">${esc(g[0])}</span><span class="x">${shut(key) ? "" : u[4] + " ✕"}</span></summary>
       <div class="b"><div><h4>${u[1]}</h4><ol>${g[1].map((s) => `<li>${esc(s)}</li>`).join("")}</ol></div>
       <div>${g[2].length ? `<h4>${u[2]}</h4><dl>${g[2].map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join("")}</dl>` : `<h4>${u[5]}</h4>`}<button type="button" class="bot">💬 ${u[3]}</button></div></div>`;
-    d.querySelector("summary").addEventListener("click", (e) => { e.preventDefault(); setOff(key, !off(key)); d.remove(); tick(); });
+    d.querySelector("summary").addEventListener("click", (e) => { e.preventDefault(); if (phone()) opened[key] = !opened[key]; else setOff(key, !off(key)); d.remove(); tick(); });
     d.querySelector(".bot").addEventListener("click", () => { const c = document.querySelector(".chatbtn"); if (c) c.click(); });
     return d;
   }

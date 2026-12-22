@@ -2308,6 +2308,7 @@ html[lang="pt"] .pgl-de, html[lang="pt"] .pgl-en, html[lang="pt"] .pgl-es, html[
 }
 .ai-steps button { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid var(--line); background: var(--surface-2); color: var(--ink-3); font: 700 12.5px var(--f-display); cursor: pointer; transition: background .15s, border-color .15s, box-shadow .15s; }
 .ai-steps button:hover { border-color: var(--ink-3); color: var(--ink); }
+.ai-steps button:disabled, .ai-f .ai-next:disabled { opacity: .4; cursor: default; }
 .ai-steps .done button { background: var(--accent); border-color: var(--accent); color: #062624; }
 .ai-steps .on button { background: #15151c; border-color: var(--accent); color: var(--ink); box-shadow: 0 0 0 4px var(--accent-soft); }
 .ai-steps button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -16269,7 +16270,7 @@ function teamTabsHtml() {
   // 17.11.2026 (the user: "einen Knopf, wo dann die bestmöglichen Teams in My Account berechnet werden mit den Sachen aus dem Inventar"):
   // starts the Team Coach's "All 4 specialties" (one tab each for Receive, Power, Quick and Block, built from the inventory)
   const best = S.prof === 'mine' ? `<button type="button" class="tt calc" id="ttBest" data-ttbest data-noi18n ${aiAll || AI.run || S.running ? 'disabled' : ''} title="${HFH.LANG === 'de' ? 'Baut mit deinem Inventar das beste Team gegen jede Gegner-Specialty (je ein Tab), mit Potentials und Memories' : 'Builds the best team against each opponent specialty from your inventory (one tab each), with potentials and memories'}">${aiAll ? (HFH.LANG === 'de' ? `Berechne … ${aiAll.i}/${aiAll.n || 4}` : `Computing … ${aiAll.i}/${aiAll.n || 4}`) : (HFH.LANG === 'de' ? '★ Beste Teams aus meinem Inventar' : '★ Best teams from my inventory')}</button>` : '';
-  const pf = (k, icon, name, sub) => `<button type="button" class="pf pf-${k} ${S.prof === k ? 'on' : ''}${k === 'lab' ? advCls(S.prof === 'lab') : ''}" data-prof="${k}" aria-pressed="${S.prof === k}">${icon}<span><b>${name}</b><small>${sub}</small></span><i>${Object.keys(S.profiles[k].roster).length}</i></button>`;
+  const pf = (k, icon, name, sub) => `<button type="button" class="pf pf-${k} ${S.prof === k ? 'on' : ''}${k === 'lab' ? advCls(S.prof === 'lab') : ''}" data-prof="${k}" aria-pressed="${S.prof === k}">${icon}<span><b>${name}</b><small>${sub}</small></span>${k === 'best' ? '' : `<i>${Object.keys(S.profiles[k].roster).length}</i>`}</button>`;
   return `<div class="profbar" role="group" aria-label="Profil"><div class="pf-wrap">${pf('mine', PF_ICON.mine, accCur().name ? `<span data-noi18n>${esc(accCur().name)}</span>` : 'Mein Account', S.accounts.list.length > 1 ? `Account ${S.accounts.list.indexOf(accCur()) + 1} ${HFH.LANG === 'de' ? 'von' : HFH.LANG === 'fr' ? 'sur' : HFH.LANG === 'es' || HFH.LANG === 'pt' ? 'de' : 'of'} ${S.accounts.list.length}` : 'Charaktere wie im Spiel')}<button type="button" class="pf-acc" id="accBtn" aria-haspopup="menu" aria-expanded="${accOpen}" aria-label="Accounts" title="Accounts wechseln, umbenennen, anlegen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${accMenuHtml()}</div>${pf('lab', PF_ICON.lab, 'Testlabor', 'frei ausprobieren')}${pf('best', PF_ICON.best, 'Beste Teams', `<span data-noi18n>${VER.v === 'jp' ? 'JP' : 'Global'} · v7</span>`)}</div>
   <nav class="teamtabs" aria-label="Teams">${tabs}${add}${best}</nav>${best ? `<div class="tt-calc-m">${best.replace('id="ttBest"', 'data-ttbest')}</div>` : ''}${S.prof === 'best' && !SOONV ? bestPotBarHtml() : ''}`;
 }
@@ -22518,15 +22519,17 @@ function aiApply(items) {
 // ---------------------------------------------------------------- Team Coach: the steps
 function aiHtml() {
   const st = AI.step, body = {team: aiTeamHtml, subs: aiSubsHtml, atk: aiAtkHtml, chars: aiCharsHtml, mems: aiMemsHtml, pots: aiPotsHtml, coaches: aiCoachesHtml, coll: aiCollHtml, eval: aiEvalHtml}[AI_ORDER[st]]();
+  // Hub 22.12.2026: ohne sechs Starter nicht durch die Schritte klicken (Schritt 1 sagt, was fehlt)
+  const noTeam = [1, 2, 3, 4, 5, 6].some(i => !S.team.slots[i]);
   return `<div class="ai" id="ai" data-step="${st}">
     <header class="ai-h"><p class="ai-eb"><span>Team Coach</span><span>${esc(at('stepOf', st + 1, AI_N))}</span></p>
       <h2 id="aiT" tabindex="-1">${esc(at('t' + aiTk(st)))}</h2>
-      <ol class="ai-steps">${Array.from({length: AI_N}, (_, i) => `<li class="${i < st ? 'done' : ''}${i === st ? ' on' : ''}"><button type="button" data-aistep="${i}" ${i === st ? 'aria-current="step"' : ''} title="${esc(at('n' + aiTk(i)))}" aria-label="${esc(at('stepOf', i + 1, AI_N) + ': ' + at('n' + aiTk(i)))}">${i + 1}</button><span class="ai-sl" aria-hidden="true">${esc(at('n' + aiTk(i)))}</span></li>`).join('')}</ol>
+      <ol class="ai-steps">${Array.from({length: AI_N}, (_, i) => `<li class="${i < st ? 'done' : ''}${i === st ? ' on' : ''}"><button type="button" data-aistep="${i}" ${noTeam && i ? 'disabled' : ''} ${i === st ? 'aria-current="step"' : ''} title="${esc(at('n' + aiTk(i)))}" aria-label="${esc(at('stepOf', i + 1, AI_N) + ': ' + at('n' + aiTk(i)))}">${i + 1}</button><span class="ai-sl" aria-hidden="true">${esc(at('n' + aiTk(i)))}</span></li>`).join('')}</ol>
     </header>
     ${labInvHtml()}
     <div class="ai-b">${body}</div>
     <footer class="ai-f">${st ? `<button type="button" class="btn ai-prev" id="aiPrev"><span aria-hidden="true">←</span> ${esc(at('back'))}</button>` : '<span></span>'}
-      ${st < AI_N - 1 ? `<button type="button" class="btn primary ai-next" id="aiNext">${esc(st === AI_N - 2 ? at('toEval') : at('next'))} <span aria-hidden="true">→</span></button>` : ''}</footer>
+      ${st < AI_N - 1 ? `<button type="button" class="btn primary ai-next" id="aiNext" ${noTeam && !st ? 'disabled' : ''}>${esc(st === AI_N - 2 ? at('toEval') : at('next'))} <span aria-hidden="true">→</span></button>` : ''}</footer>
   </div>`;
 }
 function aiGo(i) {

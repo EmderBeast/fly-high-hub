@@ -14186,7 +14186,7 @@ const EN = {
   'Diese Aufstellungen triffst du oben in der Rangliste. Wert: Anteil der Angriffe aller Meta-Teams, die sie halten.': 'You meet these lineups at the top of the ranking. Value: share of all meta teams’ attacks they hold.',
   'Damit forderst du heraus, mit Wechseln. Wert: Siegquote gegen alle Meta-Verteidigungen.': 'Challenge with these, substitutions included. Value: win rate against all meta defenses.',
   'gehalten': 'held', 'Siege': 'wins', 'Als Gegner': 'As opponent', 'Als mein Team': 'As my team',
-  'Du · Angriff': 'You · Attack', 'Gegner · Verteidigung': 'Opponent · Defense', 'Teams': 'Teams', 'Team-Rating': 'Team Rating', 'Lineup Specialty': 'Lineup Specialty',
+  'Du · Angriff': 'You · Attack', 'Beispielteam · Angriff': 'Example team · Attack', 'Gegner · Verteidigung': 'Opponent · Defense', 'Teams': 'Teams', 'Team-Rating': 'Team Rating', 'Lineup Specialty': 'Lineup Specialty',
   'Export / Import': 'Export / Import', 'Teams tauschen': 'Swap teams', 'Matches': 'Matches', 'Simulieren': 'Simulate', 'Läuft …': 'Running …', 'Bank': 'Bench',
   'Satz bis': 'Set to', 'Vorsprung': 'Lead', '1 Punkt': '1 point', '2 Punkte': '2 points', 'gegen': 'against',
   'Meta-Team wählen': 'Pick a meta team', 'Team verbessern': 'Improve team', 'Match-Einstellungen': 'Match settings', 'Aufstellung': 'Lineup',
@@ -14299,7 +14299,7 @@ const X = {
     'Desafía con estos, cambios incluidos. Valor: tasa de victorias contra todas las defensas meta.',
     'Desafie com estes, substituições incluídas. Valor: taxa de vitória contra todas as defesas meta.'],
   'held': ['tenues', 'resistidos', 'segurados'], 'wins': ['victoires', 'victorias', 'vitórias'], 'As opponent': ['Comme adversaire', 'Como rival', 'Como adversário'],
-  'As my team': ['Comme mon équipe', 'Como mi equipo', 'Como meu time'], 'You · Attack': ['Toi · Attaque', 'Tú · Ataque', 'Você · Ataque'],
+  'As my team': ['Comme mon équipe', 'Como mi equipo', 'Como meu time'], 'You · Attack': ['Toi · Attaque', 'Tú · Ataque', 'Você · Ataque'], 'Example team · Attack': ['Exemple · Attaque', 'Ejemplo · Ataque', 'Exemplo · Ataque'],
   'Opponent · Defense': ['Adversaire · Défense', 'Rival · Defensa', 'Adversário · Defesa'], 'Teams': ['Équipes', 'Equipos', 'Times'],
   'Team Rating': ['Valeur d’équipe', 'Valor del equipo', 'Avaliação do time'], 'Swap teams': ['Échanger les équipes', 'Intercambiar equipos', 'Trocar times'],
   'Matches': ['Matchs', 'Partidos', 'Partidas'], 'Simulate': ['Simuler', 'Simular', 'Simular'], 'Running …': ['En cours …', 'En curso …', 'Rodando …'],
@@ -14866,6 +14866,8 @@ const liActive = (role, ids) => !!role && role !== 'off' && ids.some(id => ch(id
 const liIds = T => [...Object.values(T.slots || {}).filter(Boolean).map(p => p.id), ...(T.subs || []).filter(s => s.in).map(s => s.in)];
 const liTag = (role, ids, cls) => liActive(role, ids) ? `<span class="${cls}">Libero für ${esc(role)}</span>`
   : `<span class="${cls} pk-lioff"${role && role !== 'off' ? ` title="Keiner in der Aufstellung spielt ${esc(role)}, deshalb kommt der Libero nie aufs Feld."` : ''}>Libero: aus (wird nie eingewechselt)</span>`;
+// Hub 22.12.2026: beim ersten Besuch steht ein Meta-Team da; bis man es ändert, heißt der Reiter "Beispielteam" statt "Du"
+const isExample = () => S.prof === 'acc' && store.get('example', null) === JSON.stringify(S.mine);
 function pickMine(i) { if (S.prof === 'best') S.prof = 'acc'; const c = META.atk[i]; S.mine = withCheer(c.team); S.mineName = `Meta-Angriff (${short((c.start || c.end)[1])} & Co.)`; saveTeams(); S.result = null; }
 function pickOpp(j) { if (S.prof === 'best') S.prof = 'acc'; const c = META.def[j]; S.opp = withCheer(c.team); S.oppName = `Meta-Verteidigung (${short(c.end[1])} & Co.)`; saveTeams(); S.result = null; }
 
@@ -15311,7 +15313,7 @@ function courtHtml() {
   const chips = `<span class="gb-chip gb-sch${pv.school ? '' : ' off'}" title="${pv.school ? esc(pv.school) : 'Schul-Bond: 4 oder mehr Spieler einer Schule'}"><i aria-hidden="true"></i></span><span class="gb-chip${bonds.length ? '' : ' off'}"><i aria-hidden="true"></i></span><b class="gb-x">×${bonds.length}</b>`;
   const lsLine = (k, label, btn) => `<div class="ls-line${k ? '' : ' none'}"><span class="ls-ic" aria-hidden="true">${k && SPEC_ICON[k] ? SPEC_ICON[k] : ''}</span><span class="ls-k">${label}</span>${btn || ''}</div>`;
   const tab = (k, label) => `<button type="button" class="tt ${S.side === k ? 'on' : ''}" data-side="${k}" ${S.side === k ? 'aria-current="true"' : ''}><span>${label}</span></button>`;
-  return `${profBarHtml()}<nav class="teamtabs" aria-label="Teams">${tab('mine', 'Du · Angriff')}${tab('opp', 'Gegner · Verteidigung')}</nav>
+  return `${profBarHtml()}<nav class="teamtabs" aria-label="Teams">${tab('mine', isExample() ? 'Beispielteam · Angriff' : 'Du · Angriff')}${tab('opp', 'Gegner · Verteidigung')}</nav>
   <div class="bfield"><div class="bstage" role="group" aria-label="${S.side === 'mine' ? 'Dein Team' : 'Gegner'}, Blick vom Netz: hinten 1, 6, 5, vorne Libero, 2, 3, 4">
     <img class="bs-svg" src="${HFH.COURT_BG}" alt="" aria-hidden="true" draggable="false">
     <div class="bs-tl">
@@ -16238,7 +16240,7 @@ function bind() {
 function init() {
   const rk = ranking();
   const m = store.get('mine', null), o = store.get('opp', null);
-  if (m && m.t) { S.mine = Object.assign(m.t, {cheer: CHEER}); S.mineName = m.n; } else pickMine(rk.atk[0].i);
+  if (m && m.t) { S.mine = Object.assign(m.t, {cheer: CHEER}); S.mineName = m.n; } else { pickMine(rk.atk[0].i); store.set('example', JSON.stringify(S.mine)); }
   if (o && o.t) { S.opp = Object.assign(o.t, {cheer: CHEER}); S.oppName = o.n; } else pickOpp(rk.def[0].j);
   $('#navBtn').addEventListener('click', () => document.body.classList.contains('navopen') ? closeNav() : openNav());
   $('#navShade').addEventListener('click', closeNav);
