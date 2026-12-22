@@ -130,14 +130,20 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
     try {
       await p.goto(`${BASE}/index.html`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
       if (vp.width >= 900) {
-        const seq = await p.evaluate(() => { const o = []; for (const e of document.getElementById('bar').children) { if (e.classList.contains('bfill') || e.classList.contains('bsep')) break; o.push(e.dataset.a || (e.classList.contains('tb') ? 'tb' : e.classList.contains('cl') ? 'cl' : 'home')); } return o.join(' '); });
-        const want = 'home cl cc-home peak-home tb pulls cards events exercising tiers' + (pro ? ' pro' : '') + ' more';
+        const seq = await p.evaluate(() => { const o = []; for (const e of document.getElementById('bar').children) { if (e.classList.contains('bfill') || e.classList.contains('bsep')) break; o.push(e.dataset.a || (e.dataset.t ? 't:' + e.dataset.t : '') || (e.classList.contains('tb') ? 'tb' : e.classList.contains('cl') ? 'cl' : 'home')); } return o.join(' '); });
+        // „Exercising questions“ ist ab Werk ein eigener Reiter (Emder 22.12.2026), eigene Reiter stehen hinter den Bereichen
+        const want = 'home cl cc-home peak-home tb pulls cards events exercising tiers' + (pro ? ' pro' : '') + ' t:wiki/exercising-questions more';
         if (seq !== want) errs.push('top bar order: ' + seq);
         if (await p.evaluate(() => { const e = document.getElementById('bar'); return e.scrollWidth > e.clientWidth; })) errs.push('top bar overflows');
         // Emojis vor den Reitern (Emder 17.12.2026): bei 1440 px und 1280 px sichtbar, erst bei sehr enger Leiste weg (fitBar, Stufe f3)
         if (vp.width >= 1280 && !(await p.evaluate(() => [...document.querySelectorAll('#bar > a.tab .ti, #bar > .dd > a.tab .ti')].every(e => e.offsetWidth > 0)))) errs.push('top bar: emojis hidden');
-        for (const [a, id] of [['cc-home', 'cc/lineup'], ['cc-home', 'cc/ai-coach'], ['peak-home', 'peak/lineup'], ['peak-home', 'peak/meta'], ['pulls', 'wiki/diamond-calculator'], ['pulls', 'me/save'], ['cards', 'wiki/players'], ['events', 'wiki/codes'], ['exercising', 'wiki/exercising-questions'], ['tiers', 'wiki/tier-list'], ['tiers', 'cc/tierlist'], ['tiers', 'peak/tierlist'], ['more', 'scan/account'], ['more', 'wiki/team-builder']])
+        for (const [a, id] of [['cc-home', 'cc/lineup'], ['cc-home', 'cc/ai-coach'], ['peak-home', 'peak/lineup'], ['peak-home', 'peak/meta'], ['pulls', 'wiki/diamond-calculator'], ['pulls', 'me/save'], ['cards', 'wiki/players'], ['events', 'wiki/codes'], ['exercising', 'wiki/exercising-bot'], ['tiers', 'wiki/tier-list'], ['tiers', 'cc/tierlist'], ['tiers', 'peak/tierlist'], ['more', 'scan/account'], ['more', 'wiki/team-builder']])
           if (!(await p.$(`#bar .dd[data-a="${a}"] a[href="#${id}"]`))) errs.push(`menu: ${id} not under ${a}`);
+        if (!(await p.$('#bar a.tab.own[data-t="wiki/exercising-questions"]'))) errs.push('own tab “Exercising questions” missing');
+        // Sprache und Ansicht stehen in der Kopfleiste (22.12.2026), nicht mehr in der Leiste mit den Reitern
+        if (!(await p.isVisible('#top #topopts .langSel')) || !(await p.isVisible('#top #topopts .mode'))) errs.push('language / view not in the header');
+        if (await p.$('#bar .langSel, #bar .mode')) errs.push('language / view still in the tab bar');
+        if (await p.evaluate(() => { const e = document.getElementById('top'); return e.scrollWidth > e.clientWidth + 1; })) errs.push('header overflows');
         // CC und Peak haben dieselben sechs Punkte in derselben Reihenfolge (Emder 17.12.2026), erst danach kommt, was es nur auf einer Seite gibt
         const six = a => p.evaluate(a => [...new Set([...document.querySelectorAll(`#bar .dd[data-a="${a}"] a[href^="#"]`)].map(e => e.getAttribute('href').slice(1)).filter(h => h.includes('/')))].slice(0, 6).join(' '), a);
         const ccSix = await six('cc-home'), pkSix = await six('peak-home');
@@ -161,6 +167,14 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
         await p.click('#prefBtn'); await p.waitForTimeout(500);
         for (const id of ['peak/lineup', 'cc/lineup', 'scan/account']) if (!(await p.$(`#prefs input[data-id="${id}"]`))) errs.push('customize: no tick box for ' + id);
         if (!(await p.evaluate(() => { const e = document.querySelector('#prefs input[data-id="scan/account"]'); return e && e.checked; }))) errs.push('customize: “My cards” must be ticked in the beginner view');
+        // jede Seite als eigener Hauptreiter mit eigenem Emoji (Emder 22.12.2026)
+        await p.selectOption('#prefs select[data-move="cc/meta"]', '__tab'); await p.waitForTimeout(300);
+        await p.click('#prefs [data-ico="cc/meta"]'); await p.click('#prefs .icopick [data-e="🔥"]'); await p.waitForTimeout(300);
+        const own = await p.evaluate(() => { const e = document.querySelector('#bar a.tab.own[data-t="cc/meta"]'); return e ? e.textContent.trim() : ''; });
+        if (!own.startsWith('🔥')) errs.push('customize: own tab for CC meta missing or without its emoji: ' + own);
+        if (await p.$('#bar .dd[data-a="cc-home"] a[href="#cc/meta"]')) errs.push('customize: own tab still listed in the CC menu');
+        await p.click('#prefs [data-untab="cc/meta"]'); await p.waitForTimeout(300);
+        if (await p.$('#bar a.tab.own[data-t="cc/meta"]') || !(await p.$('#bar .dd[data-a="cc-home"] a[href="#cc/meta"]'))) errs.push('customize: “Back into the menu” failed');
         await p.keyboard.press('Escape');
         await p.goto(`${BASE}/index.html#peak/lineup`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
         if (await p.isVisible('#side')) errs.push('unexpected desktop sidebar');

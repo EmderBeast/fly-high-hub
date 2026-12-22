@@ -22,6 +22,8 @@ ok(LIST.items.filter((x) => x.t === "m").every((x) => ["SSR", "UR", "SP"].includ
 ok(["gl", "na", "sea", "jp", "tw", "kr", "cn"].every((s) => LIST.servers.some((x) => x.id === s)), "alle 7 Server");
 ok(LIST.items.every((x) => x.pts >= 10 && x.pts <= 40 && x.nm && x.ti), "jeder Eintrag hat Punkte, Name, Titel");
 ok(/bench for the whole match/.test((LIST.hints || {}).n || "") && /do not sub it in/i.test(LIST.hints.n) && LIST.items.some((x) => x.t === "n"), "Bank-Tests tragen den Hinweis: ganz auf der Bank lassen, nicht einwechseln");
+ok(/sub it out/.test((LIST.hints2 || {}).u || "") && !(LIST.hints || {}).u && LIST.kinds.u === "Court, then bench" && LIST.items.some((x) => x.k === "c5203:S2:out" && x.t === "u"), "Erst-Feld-dann-Bank-Tests stehen drin, mit Hinweis: erst spielen, dann auswechseln");
+ok(LIST.items.filter((x) => x.t === "u").every((x) => /after the sub-out$/.test(x.ti)), "Erst-Feld-dann-Bank-Tests heißen \"… after the sub-out\"");
 ok(LIST.items.some((x) => x.k === "c5506:S3:bench") && LIST.items.some((x) => x.k === "c5501:S3:bench"), "Bank-Tests stehen drin (Konoha und Oikawa School Festival S3)");
 
 // ---------- Prüfer ----------
@@ -45,6 +47,7 @@ ok(!r.keys.includes("c1101:S4") && !r.keys.includes("c1101:S3"), "fehlgeschlagen
 ok(r.keys.includes("c5501:S3:bench") && r.keys.includes("c5501:R4:bench") && r.keys.includes("c5506:S3:bench"), "von der Bank: Karte stand nie auf dem Feld");
 ok(r.keys.includes("c5401:R2") && r.keys.includes("c5401:S1") && !r.keys.includes("c5401:R2:bench") && !r.keys.includes("c5401:S1:bench"), "eingewechselte Karte zählt nicht als Bank");
 ok(!r.keys.includes("c5205:S1:bench"), "Feldspieler zählt nicht als Bank");
+ok(!r.keys.some((k) => k.endsWith(":out")), "ohne Auswechslung gibt es keinen Erst-Feld-dann-Bank-Beleg");
 ok(r.keys.includes("c1105:S1") && !r.keys.includes("c1105:S1:bench"), "Libero (Platz 6), der noch nicht auf dem Feld stand, zählt nicht als Bank");
 const skipped = S.scanText(F.match({ home, away, rallies: rallies([]) }));
 ok(skipped.ok && !skipped.watched && skipped.keys.includes("c5501:S3") && !skipped.keys.some((k) => k.endsWith(":bench")) && skipped.benchSkipped > 0,
@@ -75,7 +78,7 @@ ok(korai.keys.includes("c1109:S2") && korai.keys.includes("c1109:S1"), "Skill- u
 ok(korai.keys.includes("c5301:R2") && !korai.keys.includes("c5301:R4"), "Tsukishima SP: 53015411 ist Resonanz 2");
 ok(!korai.keys.some((k) => k.startsWith("c5201:")), "Buff, den mehrere Teile verteilen, ist kein Beleg");
 // ---------- eigenes Team (19.12.2026): der Test zählt von beiden Seiten, Punkte gibt es nur für eigene Karten ----------
-const teamText = (extra = {}) => F.match({ kind: "fr", pvp: 21, home: [[5205, 2, 6], 1101], away: [[5601, 4, 1], 1101], bonds: [100105], awayBonds: [100205], ...extra,
+const teamText = (extra = {}) => F.match({ kind: "peak", pvp: 14, home: [[5205, 2, 6], 1101], away: [[5601, 4, 1], 1101], bonds: [100105], awayBonds: [100205], ...extra,
   rallies: [[{ court: PLAY, hits: PLAY, cast: [52051101, [56011101, 13], [11011101, 14]], buffs: [[52055212, 14], [56015401, 0], 210005001, 220005001, 110010001, [110020001, 13]], ready: [52052101], expired: [52053101] }]] });
 const ot = S.scanText(teamText());
 ok(["c5205:S1", "c5205:R2", "c5601:S1", "c5601:R4", "c1101:S1", "b1001", "b1002", "m210005", "m220005"].every((k) => ot.keys.includes(k)), "beide Teams: alle Belege zählen für die Liste");
@@ -83,6 +86,12 @@ ok(JSON.stringify(ot.own) === JSON.stringify(["b1001", "c5205:R2", "c5205:S1", "
 ok(!ot.own.includes("c1101:S1"), "dieselbe Karte in beiden Teams, gewirkt hat sie beim Gegner: nicht meine");
 ok(!ot.keys.includes("c5205:S2") && !ot.keys.includes("c5205:S3"), "ein Ultimate, das nur bereit ist oder verfällt, ist kein Beleg");
 ok(S.scanText(teamText({ replay: true })).own.length === 0, "Wiederholung: eigenes Team nicht sicher, keine eigenen Belege");
+// 22.12.2026: im Freundschaftsspiel zählen auch die Karten des Freundes für den, der spielt (Wiederholung weiter nicht)
+const frT = { kind: "fr", pvp: 21 }, fo = S.scanText(teamText(frT));
+ok(JSON.stringify(fo.own) === JSON.stringify(fo.keys) && fo.own.includes("c5601:R4"), "Freundschaftsspiel: Belege aus dem Team des Freundes geben Punkte");
+ok(S.scanText(teamText({ ...frT, replay: true })).own.length === 0, "Wiederholung eines Freundschaftsspiels: keine Punkte");
+const awB = [1101, 1102, 1103, 1104, 1105, 1106, 1107, 5601], fb = (last) => S.scanText(F.match({ ...frT, home: [5205], away: awB, rallies: [[{ court: PLAY, hits: PLAY, buffs: [[56015401, 13]] }], [{ court: [...PLAY, ...last], hits: PLAY }]] }));
+ok(fb([]).own.includes("c5601:R4:bench") && !fb([20]).own.includes("c5601:R4:bench"), "Freundeskarte: Bank-Test gibt nur Punkte, wenn sie das ganze Match auf der Bank bleibt");
 ok(r.own.includes("c5501:S3:bench"), "Bank-Beleg der eigenen Karte gehört zum eigenen Team");
 const IDM = JSON.parse(fs.readFileSync(new URL("./idmap.json", import.meta.url), "utf8"));
 const inScan = JSON.parse(/\/\* IDMAP-ANFANG \*\/\s*const IDMAP = (.*);\s*\/\* IDMAP-ENDE \*\//.exec(fs.readFileSync(new URL("../../client/tests/scan.cjs", import.meta.url), "utf8"))[1]);
@@ -198,7 +207,7 @@ const t2 = upload("kr", teamText()); await botRun();
 const lateOwn = (await call(client, U, { headers: asUser(C), body: { op: "claim", mh: t2.mh, kind: "cc", srv: "kr" } })).j;
 const lateKeys = raw.prepare(`SELECT k FROM st_ledger WHERE uid = ? AND mh = ?`).all(C, t2.mh).map((x) => x.k);
 ok(lateOwn.pts > 0 && lateKeys.every((k) => ot.own.includes(k)), "späte Meldung: auch nur das eigene Team");
-const onlyOpp = F.match({ kind: "fr", pvp: 21, home: [5205], away: [5601], rallies: [[{ court: PLAY, hits: PLAY, cast: [[56011101, 13]] }]] });
+const onlyOpp = F.match({ kind: "peak", pvp: 14, home: [5205], away: [5601], rallies: [[{ court: PLAY, hits: PLAY, cast: [[56011101, 13]] }]] });
 const t3 = upload("tw", onlyOpp); await call(client, U, { headers: asUser(A), body: { op: "claim", mh: t3.mh, kind: "cc", srv: "tw" } });
 res = await botRun();
 ok(res[0].credited.length === 0 && res[0].why === "not_yours", "nur der Gegner hat etwas gezeigt: Grund not_yours");
