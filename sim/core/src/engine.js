@@ -146,7 +146,10 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   FilterReleasableSkills / GetAutoReleaseSkill, CC captures with auto on: attack 142 of 142, receive 138 of 138, block 175 of 175):
 //   a real Ult for the action, then any other ready skill for it, then the highest current value, no coin flips. Three rules, each
 //   can be switched alone: pickSkillFirst on, blockUltRand off, blockLeadNear 0. The attack already worked like this.
-HFH.CALIB = 43;
+// CALIB 44 (22.12.2026, version 4.63.313): two rules from the replay of 48 captured CC matches. ukaiAllUlts: Coach Ukai's -2 reaches
+//   every Ult of his target, with Korai (Winter Sports) R4 also the Versatile contacts. shS4Now: Shirabu (Blazing Beach) S4 in an
+//   awakening, the S3 buffs count for the set that casts them.
+HFH.CALIB = 44;
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   finishLastRally: true, blockTimeOnce: true, pSpikePoint: 1, firstSpikeReceived: 'prob', memBench: false,
@@ -334,6 +337,12 @@ HFH.defaultCC = () => ({
                               // Kuroo 19, Hirugami 13 times)
   blockUltRand: false,        // 4.63.312: false = of two or more players with a ready block Ult the higher Block leads, as the game's auto order.
                               // true (4.63.198 to 4.63.311): one of them at random (server: Hirugami 11, Kuroo 9 of 20 such blocks)
+  ukaiAllUlts: true,          // 4.63.313 (the user 22.12.2026): Coach Ukai's -2 reaches every Ult of his target, not only S4; with Korai
+                              // (Winter Sports) R4 also the Versatile contacts (his receive skill 2 net crossings apart: 24 times in 9 matches with
+                              // Ukai on him, 0 in 14 matches with another coach). Korai's korRecvMinCd floor sinks by the cut, and Hirugami S1's
+                              // check "block Ult over 8" ignores the cut
+  shS4Now: true,              // 4.63.313 (the user 22.12.2026): Shirabu (Blazing Beach) S4 in an awakening: the +Strength / +Awareness
+                              // of S3 already count for the set that casts them (43 sets of 15 captured matches); false: only after the set
   pickSkillFirst: true,       // 4.63.312 (the user 22.12.2026): block and receive on auto like the attack (spikeSkillFirst): nobody has a real Ult
                               // for the action ready -> a player with a ready skill for it goes first, even if a player without one has the
                               // higher Block/Receive; among them the higher value. Game code (FilterReleasableSkills, GetAutoReleaseSkill) and
@@ -542,6 +551,8 @@ HFH.migrateCC = cc => {
   if (v < 42) cc.iwS4Now = true;
   // CALIB 43 (4.63.312): block and receive on auto as the game's order; saved rules follow (older steps above set the coin flips)
   if (v < 43) { cc.pickSkillFirst = true; cc.blockUltRand = false; cc.blockLeadNear = 0; }
+  // CALIB 44 (4.63.313): Coach Ukai cuts every Ult of his target, Shirabu (Blazing Beach) S4 buffs count for the same set
+  if (v < 44) { cc.ukaiAllUlts = true; cc.shS4Now = true; }
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -882,7 +893,11 @@ class Sim {
     const out = {stat, items, base: sec ? (p.secBase[stat] || 0) : p.base[stat], value: sec ? this.secOf(p, stat) : this.statOf(p, stat)};
     if (!sec) {
       if (this.isAwakened() && (p.onCourt || !this.awakenPctOverride)) out.awaken = this.awakenPctOverride != null ? this.awakenPctOverride : this.cc.awakening.statPct;
-      const S = this.cc.stamina, lvl = p.tiredLvl || 0; if (lvl) out.tired = lvl === 2 ? S.zeroPct : S.lowPct;
+      // 4.63.313: the same level as statOf counts with (up to 4.63.312 the explanation only named the malus with the old rule sticky)
+      const S = this.cc.stamina, exh = S.exh != null ? +S.exh : 0;
+      let lvl = (exh > 0 ? p.stamina < exh : p.stamina <= 0) ? 2 : p.stamina < S.low ? 1 : 0;
+      if (S.sticky !== false) lvl = Math.max(lvl, p.tiredLvl || 0);
+      if (lvl) out.tired = lvl === 2 ? S.zeroPct : S.lowPct;
     }
     return out;
   }

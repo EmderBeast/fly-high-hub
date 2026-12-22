@@ -847,7 +847,12 @@ HFH.applyCoach = function (sim) {
         if (!t || !starters.includes(t)) t = sim.pick(starters);
         sim.coachRandom = !(c.target && c.target !== 'random' && t && t.id === +c.target);
         const ult = t && t.skills.find(s => s.slot === 'S4');
-        if (ult) { if (sim.cc.coachPermanent) sim.addCdMod(ult, -P(2), 'Ukai'); else sim.reduceCd(ult, P(2)); sim.coachTarget = t.short; sim.L(`Coach Ukai: ${t.short} Ult-Cooldown -${P(2)}`); }
+        // rule ukaiAllUlts (4.63.313): the cut reaches every Ult of the target, not only S4. With Korai
+        // (Winter Sports) R4 the three Versatile contacts are Ults too (captures: Ukai on Korai with R4, 24 Versatile receives 2 net
+        // crossings apart in 9 matches; another coach 0 in 14 matches)
+        const ults = t ? t.skills.filter(s => s === ult || (sim.cc.ukaiAllUlts && s.isUlt())) : [];
+        for (const u of ults) { if (sim.cc.coachPermanent) sim.addCdMod(u, -P(2), 'Ukai'); else sim.reduceCd(u, P(2)); }
+        if (ult) { sim.coachTarget = t.short; sim.L(`Coach Ukai: ${t.short} Ult-Cooldown -${P(2)}`); }
       });
       break;
     case 2: // Irihata
