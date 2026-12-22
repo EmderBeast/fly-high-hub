@@ -133,8 +133,9 @@ export function checkReport(r, ctx = {}) {
     add("update", `Client ${v} is older than the newest stable ${stable}`,
       "Start the client, wait a moment, close it and start it again: it updates itself. Settings and My list stay.");
   }
-  const friendTest = /friend'?s team|from the friend|freundes-?team|vom freund|\bagainst [^\n:]{1,40}:/i.test(ml);
-  if (friendTest && BENCH.test(ml)) {
+  const items = Array.isArray(m.items) ? m.items : [];
+  const friendTest = items.some(i => i && i.via_friend) || /friend'?s team|from the friend|freundes-?team|vom freund|\bagainst [^\n:]{1,40}:/i.test(ml);
+  if (friendTest && (BENCH.test(ml) || items.some(i => i && i.via_friend && i.bench))) {
     add("bench_friend", "The test card sits on the bench in your FRIEND's team (friend test)",
       "The client can only change your own lineups, not your friend's. Play the match against that friend as it is (it counts once the checker confirms it), or tick tests with your own cards instead.");
   } else if (BENCH.test(ml) || (BENCH.test(q) && /my list|start|test/.test(q))) {
