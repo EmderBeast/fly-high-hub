@@ -120,6 +120,7 @@ Test: `node tools/client/youtube-test.mjs`.
 | `chat-api/people.js` | Gemeinsames: Anmeldung (Client-Token oder Hub-Cookie), Tabellen, Textreinigung, Limits, Blockieren, Meldungen (3 verschiedene Melder blenden aus). |
 | `functions/api/client/people.js` | `/api/client/people`: Profil, Bild und Banner (Zusatzdaten entfernen, KI-Prüfung), blockieren, melden, Aufsicht und Nutzerübersicht. |
 | `functions/api/client/chat.js` | `/api/client/chat`: Räume `main`, `help`, `friends` und private Nachrichten unter Freunden. Löschfrist 30 Tage, privat 90. |
+| `functions/api/client/duel.js` | `/api/client/duel`: 1v1 unter Freunden (jeder ein Freundschaftsspiel gegen das Team des anderen, Spielstand live). Offene stehen auch in `/api/client/social` unter `duels`. |
 | `client/mod/` | Seite für Emder: wartende Bilder, Meldungen, Nutzer, Sperren. |
 
 Animierte GIFs warten immer auf Emder, weil die KI nur das erste Bild sieht. Ausschalten: `PEOPLE_OFF=1`, nur den Chat: `CHAT_ROOMS_OFF=1`. Neue Tabellen mit `uid` gehören in die Löschliste in `functions/api/acct/[[path]].js`.

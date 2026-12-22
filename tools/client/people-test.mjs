@@ -5,6 +5,7 @@ import http from "node:http";
 import { onRequest as people, cleanImage } from "../../functions/api/client/people.js";
 import { onRequest as chat, sweep } from "../../functions/api/client/chat.js";
 import { onRequest as social } from "../../functions/api/client/social.js";
+import { onRequest as duel, winner } from "../../functions/api/client/duel.js";
 import { hasLink } from "../../chat-api/people.js";
 
 const raw = new DatabaseSync(":memory:");
@@ -126,6 +127,25 @@ ok((await S("c", "main", "ich wieder")).j.error === "banned" && (await P("c", "?
 raw.prepare(`UPDATE client_chat SET at = ? WHERE id = ?`).run(Date.now() - 40 * 864e5, m1); raw.prepare(`UPDATE client_chat SET at = ? WHERE id = ?`).run(Date.now() - 40 * 864e5, dm); await sweep(db);
 ok(!raw.prepare(`SELECT 1 FROM client_chat WHERE id = ?`).get(m1) && raw.prepare(`SELECT 1 FROM client_chat WHERE id = ?`).get(dm), "nach 30 Tagen weg, privat erst nach 90");
 
+// ---------------------------------------------------------------- 1v1 (b und a sind nach dem Blockieren keine Freunde mehr)
+await befriend("a", "b");
+const D = (w, body) => call(duel, w, "", body);
+ok((await D(null)).s === 401 && (await D("a", { op: "invite", code: code.d })).s === 403, "1v1 nur unter Freunden");
+r = (await D("a", { op: "invite", code: code.b, server: "Global" })).j.duels[0]; const du = r.id; ok(r.state === "invited" && r.mine && r.name === "Nutzer B" && !JSON.stringify(r).includes("id-"), "eingeladen");
+ok((await D("b", { op: "invite", code: code.a })).s === 409, "ein offenes je Paar");
+ok((await call(social, "b")).j.duels[0].id === du && !(await call(social, "b")).j.duels[0].mine, "steht auch in der Freundesansicht");
+ok((await D("a", { op: "accept", id: du })).s === 404 && (await D("d", { op: "accept", id: du })).s === 404 && (await D("a", { op: "live", id: du, host: 1 })).s === 409, "annehmen kann nur der Eingeladene, vorher zählt nichts");
+await D("b", { op: "accept", id: du }); await D("a", { op: "live", id: du, host: 7, guest: 5, sets: [0, 0] });
+r = (await D("b")).j.duels[0]; ok(r.state === "open" && r.opp.host === 7 && !r.opp.end && !r.me, "Spielstand live beim anderen");
+await D("a", { op: "score", id: du, host: 20, guest: 25, sets: [0, 1], win: false }); await D("a", { op: "score", id: du, host: 25, guest: 0, sets: [1, 0], win: true });
+ok((await D("b")).j.duels[0].opp.host === 20 && (await D("a", { op: "cancel", id: du })).s === 409, "das erste Ergebnis zählt und lässt sich nicht zurückziehen");
+await D("b", { op: "score", id: du, host: 25, guest: 22, sets: [1, 0], win: true });
+ok((await D("b")).j.duels[0].result === "win" && (await D("a")).j.duels[0].result === "loss", "beide gespielt: Sieger steht fest");
+const R = (win, s, h, g) => ({ win, sets: s, host: h, guest: g });
+ok(winner(R(true, [1, 0], 25, 20), R(true, [1, 0], 25, 15)) === -1 && winner(R(false, [1, 2], 1, 0), R(false, [0, 2], 9, 0)) === 1 && winner(R(true, [1, 0], 25, 20), R(true, [1, 0], 30, 25)) === 0, "beide gewonnen: Sätze, dann Vorsprung, sonst unentschieden");
+r = (await D("a", { op: "invite", code: code.b })).j.duels[0]; raw.prepare(`UPDATE client_duels SET at = ? WHERE id = ?`).run(Date.now() - 49 * 36e5, r.id);
+ok((await D("a")).j.duels.length === 1 && (await D("b", { op: "accept", id: r.id })).s === 404, "nach 48 Stunden verfallen");
+
 // ---------------------------------------------------------------- Konto löschen
 const { onRequest: acct } = await import("../../functions/api/acct/[[path]].js");
 raw.exec(`CREATE TABLE IF NOT EXISTS items (uid TEXT, k TEXT, v TEXT, rev INTEGER, t INTEGER); CREATE TABLE IF NOT EXISTS backups (id INTEGER, uid TEXT, t INTEGER, label TEXT, size INTEGER); ALTER TABLE users ADD COLUMN rev INTEGER`);
@@ -133,7 +153,7 @@ raw.prepare(`INSERT INTO sessions VALUES (?, 'id-a', 0, ?)`).run(await sha("sitz
 r = await acct({ env: { ...env, DISCORD_CLIENT_ID: "1", DISCORD_CLIENT_SECRET: "2" }, request: new Request("https://x/api/acct/export", { headers: { cookie: "hfh_s=sitzung-a" } }) });
 const ex = await r.text(); ok(r.status === 200 && ex.includes("Hallo Welt") && ex.includes("privat") && !ex.includes("id-b"), "Export enthält Profil und eigene Nachrichten, keine fremden Konto-IDs");
 r = await acct({ env: { ...env, DISCORD_CLIENT_ID: "1", DISCORD_CLIENT_SECRET: "2" }, request: new Request("https://x/api/acct/delete", { method: "POST", headers: { cookie: "hfh_s=sitzung-a", origin: "https://x" }, body: `{"confirm":"DELETE"}` }) });
-const rest = ["client_people", "client_media", "client_chat"].map(t => raw.prepare(`SELECT COUNT(*) AS n FROM ${t} WHERE uid = 'id-a'`).get().n);
-ok(r.status === 200 && rest.join() === "0,0,0" && !raw.prepare(`SELECT COUNT(*) AS n FROM client_chat WHERE room LIKE '%id-a%'`).get().n && !raw.prepare(`SELECT COUNT(*) AS n FROM client_media_parts WHERE id NOT IN (SELECT id FROM client_media)`).get().n,
+const rest = ["client_people", "client_media", "client_chat"].map(t => raw.prepare(`SELECT COUNT(*) AS n FROM ${t} WHERE uid = 'id-a'`).get().n).concat(raw.prepare(`SELECT COUNT(*) AS n FROM client_duels`).get().n);
+ok(r.status === 200 && rest.join() === "0,0,0,0" && !raw.prepare(`SELECT COUNT(*) AS n FROM client_chat WHERE room LIKE '%id-a%'`).get().n && !raw.prepare(`SELECT COUNT(*) AS n FROM client_media_parts WHERE id NOT IN (SELECT id FROM client_media)`).get().n,
   "Konto gelöscht: Profil, Bilder, Nachrichten und private Verläufe weg " + rest);
 ai.close(); console.log(fails ? `${fails} FEHLER` : "alles ok"); process.exit(fails ? 1 : 0);
