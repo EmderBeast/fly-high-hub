@@ -1,0 +1,138 @@
+// Club-Contest-Teil des Bot- und Web-Chat-Wissens aus den Dateien des Hubs:
+//   10-beste-teams.md, 11-tierliste.md (Prompt), dazu Einträge für search_wiki: Tierlisten-Test, Potentials und deren "Warum?" je Charakter.
+// Quellen: cc/index.html (BEST_WHY, HFH.TIER2, HFH.VERSION), pot/data.js (Potential-Guide), cc/data/potguide_why.*.js.
+// (bis 22.12.2026 tools/wissen-aktualisieren.js und tools/tier3-wissen.cjs im Bot-Ordner, dort von Hand gestartet)
+"use strict";
+const fs = require("fs"), path = require("path"), vm = require("vm");
+
+// Objekt hinter "<marke> = " aus einer großen Seite holen (Klammern zählen, Zeichenketten überspringen)
+function grab(src, mark) {
+  const at = src.indexOf(mark + " = "); if (at < 0) throw new Error("nicht gefunden: " + mark);
+  let i = at + mark.length + 3, d = 0, q = null;
+  const from = i;
+  for (; i < src.length; i++) {
+    const c = src[i];
+    if (q) { if (c === "\\") i++; else if (c === q) q = null; continue; }
+    if (c === '"' || c === "'") q = c; else if (c === "{" || c === "[") d++; else if ((c === "}" || c === "]") && !--d) break;
+  }
+  return vm.runInNewContext("(" + src.slice(from, i + 1) + ")", {});
+}
+
+module.exports = (dir) => {
+  const rd = (f) => fs.readFileSync(path.join(dir, f), "utf8");
+  const page = rd("cc/index.html"), version = page.match(/HFH\.VERSION = '([\d.]+)'/)[1];
+  const c = {}; c.window = c; vm.createContext(c);
+  vm.runInContext(rd("wiki/lib/hfh-data.js"), c); vm.runInContext(rd("pot/data.js"), c);
+  const P = c.POTP; c.HFH = c.HFH || {}; vm.runInContext(rd(P.why), c);
+  const byId = new Map(Object.values(c.HFH_RAW.characters).map((x) => [x.id, x]));
+  const title = (s) => s.toLowerCase().replace(/(^|[\s(\-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+  const nm = (id) => (byId.get(+id) ? title(byId.get(+id).name) : `#${id}`);
+  const de = (v) => String(v).replace(".", ",");
+  const chunks = [];
+
+  // ---------- 10-beste-teams.md ----------
+  const BEST_WHY = grab(page, "BEST_WHY");
+  const LABEL = { b_g_r: "Global gegen Receive", b_g_p: "Global gegen Power", b_g_q: "Global gegen Quick", b_g_b: "Global gegen Block",
+    b_jp_r: "JP gegen Receive", b_jp_p: "JP gegen Power", b_jp_q: "JP gegen Quick", b_jp_b: "JP gegen Block" };
+  const pct = (v) => `${v > 0 ? "+" : ""}${de(v)} %`;
+  let teams = `# Beste CC-Teams (Club Contest) – Stand Simulator ${version}
+
+Quelle: Tab "Beste Teams" im CC-Simulator. Für jede gegnerische Specialty gibt es ein eigenes Team, getrennt für Global (nur Charaktere, die es in Global gibt) und JP (alle Charaktere).
+Konter-Zyklus: Power schlägt Receive, Block schlägt Power, Receive schlägt Quick, Quick schlägt Block. Die Specialty des Gegners wechselt im CC, also vor dem Match das passende Team wählen.
+Score = Durchschnitt des Simulators (in Mio.), alle Charaktere voll ausgebaut (Lv 80, Skills max, Memory Lv 5, Potentials wie im Potential-Guide).
+Spalten: Spieler · Einsatz · Anteil am Score · Memory · "ohne ihn" = Score-Verlust, wenn man ihn durch den besten Ersatz (in Klammern) tauscht.
+Genaue Aufstellung, Wechsel-Zeitpunkte, Potentials und Coach stehen im Simulator; für Details dorthin verweisen.
+`;
+  for (const [key, label] of Object.entries(LABEL)) {
+    const t = BEST_WHY[key]; if (!t) throw new Error("Bestteam fehlt: " + key);
+    teams += `\n## ${label} – ${de(t.score)} Mio., eigene Specialty ${t.spec}\n`;
+    for (const r of t.rows) {
+      const role = Array.isArray(r.r) ? r.r[0] : r.r || "";
+      teams += `- ${r.n}: ${role}${r.s == null ? "" : ` · ${de(r.s)} % vom Score`}${r.mem ? ` · Memory: ${r.mem}` : ""}${r.c == null ? "" : ` · ohne ihn ${pct(r.c)}${r.a ? ` (Ersatz ${r.a})` : ""}`}\n`;
+    }
+  }
+
+  // ---------- 11-tierliste.md und Tierlisten-Test (v3: jede Karte nur mit ihrem eigenen Bestteam) ----------
+  const T = grab(page, "HFH.TIER2"); if (T.m !== 3) throw new Error("HFH.TIER2 ist nicht die Tierliste v3");
+  const pc = (v) => (Math.round(v * 10) / 10).toFixed(1) + " %", SP = { receive: "Receive", power: "Power", quick: "Quick", block: "Block" };
+  const ROLE = { m: "main scorer", s: "plays the whole match", w: "substitute", l: "libero" };
+  const RANK = { S: "97 % or more", A: "93–97 %", B: "88–93 %", C: "82–88 %", D: "75–82 %", E: "65–75 %", F: "below 65 %", L: "liberos stand apart" };
+  const per = {}; // id -> [{reg, x, rank}]
+  for (const reg of ["gl", "jp"]) { const L = T[reg] || []; for (const t of "SABCDEFL") L.filter((x) => x.t === t).forEach((x, i) => (per[x.id] = per[x.id] || []).push({ reg, x, rk: i + 1 })); }
+  for (const [id, list] of Object.entries(per)) {
+    const c = byId.get(+id); if (!c) continue;
+    const L = [`CC tier list (v3, ${T.date}, simulator ${T.ver}) of ${nm(id)} (${c.rarity} ${c.pos}): ` + list.map(({ reg, x, rk }) => `${reg === "jp" ? "JP" : "Global"} rank ${x.t === "L" ? "Li" : x.t} #${rk}, own best team ${pc(x.v)} of the best team`).join("; ") + ".",
+      "How he is rated: per opponent the team search built a whole team AROUND him (he plays the whole match; the other slots may take any strong card, his school mates and bond partners, with subs, libero, bench, serve trick). His value = that team's score in % of the site's best team (1000 paired matches), averaged over the four opponents. He is NEVER rated by being swapped into a best team ('only put in' below is shown only to see what the own team adds)."];
+    for (const { reg, x } of list) {
+      const R = reg === "jp" ? "JP" : "Global";
+      L.push(`${R} per opponent: ` + Object.entries(x.per).map(([k, p]) => `vs ${SP[k]} ${pc(p[0])} (${ROLE[p[1]]}${p[2] != null && p[1] !== "l" ? `, adds ${pc(p[2])} over an N card on his slot` : ""}, ${pc(p[3])} of the score; only put into the best team: ${p[4] != null ? pc(p[4]) : "–"})`).join("; ") + ".");
+      const t = x.team, sub = t.s.some((q, i) => q !== t.e[i]);
+      L.push(`${R} own best team (vs ${SP[x.best]}, ${pc(x.per[x.best][0])}): ${sub ? "start" : "court"} ${t.s.map(nm).join(", ")}${sub ? `; after the subs ${t.e.map(nm).join(", ")}` : ""}; libero ${t.li ? nm(t.li) + " for " + t.lf : "none"}${(t.bench || []).length ? `; bench ${t.bench.map(nm).join(", ")}` : ""}; main scorer ${nm(t.main)}.`);
+      if (x.spot != null && x.v - x.spot >= 1) L.push(`${R}: only put on his best slot of the best team he would reach ${pc(x.spot)}; his own team gets ${pc(x.v - x.spot)} more.`);
+    }
+    L.push(`Ranks: S ${RANK.S}, A ${RANK.A}, B ${RANK.B}, C ${RANK.C}, D ${RANK.D}, E ${RANK.E}, F ${RANK.F} of the best team (own best team, average of the four opponents). To test him (upgrades, numbers, why) use own_team_of = ${nm(id)}.`);
+    chunks.push({ kind: "tiertest", title: `${nm(id)} CC tier test`, keys: `${nm(id)} cc tier list test rank why ranked ranking warum own best team ${c.pos}`.toLowerCase(), text: L.join("\n") });
+  }
+  chunks.push({ kind: "tiertest", title: "How the CC tier list rates cards (own best team)", keys: "cc tier list how rated method own best team swap tier test ranking why",
+    text: `The CC tier list (v3, ${T.date}) rates every card from SR up ONLY by his own best team: the team search builds a team around him per opponent (Receive, Power, Quick, Block), he plays the whole match, and his value is that team's score in % of the best team (average of the four, 1000 paired matches per value). Ranks: S ${RANK.S}, A ${RANK.A}, B ${RANK.B}, C ${RANK.C}, D ${RANK.D}, E ${RANK.E}, F ${RANK.F}. Liberos have their own row (the libero hardly changes the CC score). A card is never rated by being swapped into one of the site's best teams.` });
+  const D = (v) => (Math.round(v * 10) / 10).toFixed(1).replace(".", ",") + " %";
+  const ROLLE = { m: "H", s: "M", w: "W", l: "Li" };
+  const GER = { receive: "Receive", power: "Power", quick: "Quick", block: "Block" };
+  const cut = (T.cut || []).filter((c) => c[1] > -1e6), md = [];
+  md.push(`# Tierliste (CC) – Tierliste v3 vom ${T.date}, Simulator ${T.ver}`, "",
+    "Quelle: Tab \"Tierlist\" im CC-Simulator (https://fly-high-hub.pages.dev/#cc). Jeder Charakter ab SR wird NUR mit seinem EIGENEN Bestteam bewertet: Die Teamsuche baut gegen jeden der vier Gegner (Receive, Power, Quick, Block) ein ganzes Team um ihn herum (er spielt das ganze Match). Wert = Score dieses Teams in % des besten Teams der Seite, Mittel der vier Gegner (je 1000 gepaarte Matches).",
+    "NIE einen Charakter bewerten, indem man ihn nur in ein Meta-Bestteam tauscht. Für Details, Zahlen je Gegner und die Aufstellung seines eigenen Teams: search_wiki \"<Name> cc tier test\" bzw. own_team_of.",
+    "Jeder Spieler darf nur einmal ins Team: Zwei Karten derselben Person (z. B. Korai UR und Korai Winter Sports) können nicht zusammen spielen, deshalb liegen schwächere Zweitkarten von Hauptangreifern weit unten.",
+    "Ränge (eigenes Bestteam in % des besten Teams): " + cut.map((c, i) => `${c[0]} ab ${c[1]} %` + (i ? ` (unter ${cut[i - 1][1]} %)` : "")).join(", ") + ", F darunter. Liberos stehen in einer eigenen Reihe (der Libero ändert den CC-Score kaum).", "");
+  md.push("Zeilen: Name (Seltenheit Position) Wert · Rolle im eigenen Team · stärkster Gegner. Rollen: H Hauptangreifer, M spielt das ganze Match, W Wechselspieler, Li Libero.", "");
+  for (const reg of ["gl", "jp"]) {
+    md.push(`## ${reg === "jp" ? "JP (alle Charaktere)" : "Global"}`);
+    for (const t of "SABCDEFL") {
+      const L = (T[reg] || []).filter((x) => x.t === t && byId.has(+x.id)); if (!L.length) continue;
+      md.push(`### ${t === "L" ? "Liberos" : "Rang " + t}`);
+      for (const x of L) { const c = byId.get(+x.id); md.push(`- ${nm(x.id)} (${c.rarity} ${c.pos}) ${D(x.v)} · ${ROLLE[x.role] || x.role} · ${GER[x.best] || x.best}`); }
+    }
+    md.push("");
+  }
+  const tier = md.join("\n") + "\n";
+
+  // ---------- Potential-Guide: ein Eintrag je Charakter (statt der ganzen Liste im Prompt) ----------
+  const STAT = { AtkTech: "ATK Technique", DefTech: "DEF Technique", PowerPct: "Power %", PowerFlat: "Power flat", QuickPct: "Quick %", QuickFlat: "Quick flat",
+    SetPct: "Set %", SetFlat: "Set flat", ServePct: "Serve %", ServeFlat: "Serve flat", BlockPct: "Block %", BlockFlat: "Block flat", ReceivePct: "Receive %",
+    ReceiveFlat: "Receive flat", SavePct: "Save %", SaveFlat: "Save flat" };
+  const st = (k) => STAT[k] || k || "any";
+  const build = (b) => {
+    const two = (P.groups[b.two] || []).find((x) => x !== b.s4), subs = (b.subs || []).filter((x) => x[1] > 0.01).map((x) => st(x[0])).join(" > ");
+    return `4x ${b.s4} + 2x ${two || b.s4} (any other ${b.two} set works the same) · main stats: I ${st(b.I)}, II ${st(b.II)}, IV ${st(b.IV)}, VI ${st(b.VI)}${subs ? ` · substats in order of value: ${subs}` : ""}`;
+  };
+  const alts = (list, label) => (list && list.length > 1 ? `${label} ${list.slice(1).map(([k, v]) => `${st(k)} ${v > 0 ? "+" : ""}${v} %`).join(", ")}` : "");
+  for (const p of P.chars) {
+    const L = [`Best CC potentials of ${nm(p.id)} (${p.rar} ${p.pos}; CC potential guide of the Fly High Hub, ${P.date}, simulator ${P.ver}, all pieces +12, page #cc/potentials/${p.id}):`,
+      `- From R4: ${build(p.b.r4)}`];
+    if (p.b.r2) L.push(`- With R2 or R3 only: ${build(p.b.r2)}`);
+    if (p.b.r0) L.push(`- Below R2: ${build(p.b.r0)}`);
+    if (!p.b.r2 && !p.b.r0) L.push("- The same build is best at lower resonance too.");
+    const other = [alts(p.f4, "other 4-sets:"), alts(p.f2, "other 2-set groups:"), alts(p.fII, "slot II:"), alts(p.fIV, "slot IV:"), alts(p.fVI, "slot VI:")].filter(Boolean);
+    if (other.length) L.push(`- What another choice costs (his own value): ${other.join("; ")}.`);
+    if ((p.x || []).includes("aw")) L.push("- Awareness brings him nothing.");
+    if ((p.x || []).includes("rf")) L.push("- Reflex brings him nothing.");
+    for (const [lv, lab] of [["all", ""], ["r4", "from R4: "], ["r2", "R2 to R3: "], ["r0", "below R2: "]]) if (p.tip && p.tip[lv]) L.push(`- Tip ${lab}${p.tip[lv][1]}`);
+    chunks.push({ kind: "cc-pot", id: p.id, title: `CC potentials: ${nm(p.id)}`,
+      keys: `${nm(p.id)} cc club contest potential potentials potential guide best build set main stat substats 4-set 2-set`.toLowerCase(), text: L.join("\n") });
+  }
+  if (chunks.filter((x) => x.kind === "cc-pot").length < 160) throw new Error("zu wenige CC-Potentials");
+
+  // ---------- Potential-Guide "Warum?" ----------
+  const PW = c.HFH.POT_WHY;
+  chunks.push({ kind: "cc-potwhy", id: 0, max: 4000, title: "CC potential guide: how the \"Why?\" is calculated",
+    keys: "cc potential guide why maths formula crit strength awareness reflex spirit technique threshold resonance r2 r4 without",
+    text: `How the "Why?" of the CC potential guide (${PW.ver}, ${PW.date}) is calculated, from the game's formulas, not from match statistics:\n` + PW.intro[1] });
+  for (const p of P.chars) {
+    const why = PW.chars[p.id]; if (!why) continue;
+    chunks.push({ kind: "cc-potwhy", id: p.id, max: 6000, title: `CC potentials why: ${nm(p.id)}`,
+      keys: `${nm(p.id)} cc potential potentials why reason strength awareness r2 r4 resonance without low level`.toLowerCase(),
+      text: `Why these CC potentials for ${nm(p.id)} (role ${p.r}; from the maths and his skills, his own values in a neutral team; numbers = gain on the value of all his actions). Guide build: ${build(p.b.r4)}.\n` + why.map((x) => "- " + x[2]).join("\n") });
+  }
+  const best = (reg, k) => grab(page, `BEST_B_${reg.toUpperCase()}_${k.toUpperCase()}`);
+  return { version, teams, tier, chunks, best, dates: { tier: T.date, pot: P.date } };
+};

@@ -26,11 +26,27 @@ jobs:
           node-version: 22
       - name: Name check (only "Emder" in public texts)
         run: node tools/smoke/name-check.cjs .
+      - name: One simulator core everywhere (sim/core = CC page = Peak page) and unchanged results
+        run: |
+          node tools/sim/sync.cjs --check
+          node tools/sim/stand-test.cjs
       - name: Build links (/b/<cc|peak>/<id> with the build picture)
         run: node tools/pot/mem/link-test.mjs .
+      - name: Knowledge of bot and web chat
+        run: node tools/wissen/test.mjs
+      - name: Videos from Cloudflare R2 (serving, moving, fetching back)
+        run: node tools/video/r2-test.mjs
       - name: Install Playwright
         run: |
           npm install --no-save --no-package-lock playwright@1
           npx playwright install --with-deps chromium
+      - name: Service tests (accounts, client, reminders, board, seen, help), a few seconds (one needs Playwright)
+        run: |
+          pids=(); for t in tools/client/*-test.*js; do node "$t" & pids+=($!); done
+          ok=0; for p in "${pids[@]}"; do wait "$p" || ok=1; done; exit $ok
+      - name: Best potentials and memories for a team (search with a known truth, then the box in the CC and Peak pages)
+        run: |
+          node tools/hub/teamfit-test.cjs
+          node tools/hub/teamfit-page-test.cjs .
       - name: Smoke test
         run: node tools/smoke/smoke.cjs .

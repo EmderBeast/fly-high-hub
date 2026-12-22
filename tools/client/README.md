@@ -107,3 +107,27 @@ Knopf „What's wrong?“ im HFH Client: Der Client schickt einen Zustandsberich
 
 Limits: 10/Tag mit Hub-Konto, 3/Tag ohne, 200/Tag alle (`HELP_PER_USER`, `HELP_PER_ANON`, `HELP_PER_DAY`), `HELP_OFF=1` aus, Modell `HELP_MODEL` (Standard `claude-haiku-5-5`). Neueste stable liest der Dienst von `/client/download/` (`id="ver"`), sonst `HELP_STABLE`. Bei Limit/KI-Fehler kommen die Regel-Funde trotzdem mit (`findings`), damit der Knopf nie leer bleibt.
 Test: `node tools/client/help-test.mjs` (node:sqlite, Anthropic-Ersatz auf localhost, Berros Fall als Beispiel); mit echter KI `--live` (braucht `ANTHROPIC_API_KEY`).
+
+## Neueste Videos und „YouTuber ist live“ (22.12.2026)
+
+`functions/api/client/youtube.js`: Der Discord-Bot meldet alle paar Minuten mit `PUT /api/client/youtube` die neuesten Videos und laufenden Streams der Kanäle aus `tools/discord/youtube.json`, der HFH Client liest sie mit `GET` (öffentlich, 60 s Cache) für die Startseite und den Live-Hinweis. Meldet der Bot 15 Minuten nichts, gilt niemand mehr als live. Neue Kanäle nur in `tools/discord/youtube.json` eintragen. Tabelle `client_youtube` (eine Zeile).
+Test: `node tools/client/youtube-test.mjs`.
+
+## Profile und Chat (22.12.2026)
+
+| Datei | Aufgabe |
+|---|---|
+| `chat-api/people.js` | Gemeinsames: Anmeldung (Client-Token oder Hub-Cookie), Tabellen, Textreinigung, Limits, Blockieren, Meldungen (3 verschiedene Melder blenden aus). |
+| `functions/api/client/people.js` | `/api/client/people`: Profil, Bild und Banner (Zusatzdaten entfernen, KI-Prüfung), blockieren, melden, Aufsicht und Nutzerübersicht. |
+| `functions/api/client/chat.js` | `/api/client/chat`: Räume `main`, `help`, `friends` und private Nachrichten unter Freunden. Löschfrist 30 Tage, privat 90. |
+| `functions/api/client/duel.js` | `/api/client/duel`: 1v1 unter Freunden (jeder ein Freundschaftsspiel gegen das Team des anderen, Spielstand live). Offene stehen auch in `/api/client/social` unter `duels`. |
+| `client/mod/` | Seite für Emder: wartende Bilder, Meldungen, Nutzer, Sperren. |
+
+Animierte GIFs warten immer auf Emder, weil die KI nur das erste Bild sieht. Ausschalten: `PEOPLE_OFF=1`, nur den Chat: `CHAT_ROOMS_OFF=1`. Club Wars: siehe unten. Neue Tabellen mit `uid` gehören in die Löschliste in `functions/api/acct/[[path]].js`.
+Test: `node tools/client/people-test.mjs`.
+
+## Club Wars (22.12.2026, ohne Preise mit Geldwert)
+
+`functions/api/client/wars.js` (`/api/client/wars`): antreten, Rangliste, Abschluss. Ein Monat besteht aus den Club-Contest-Wochen, die in ihm beginnen. Je Woche zählen die fünf besten Spieler eines Clubs, Punkte nach Platz 25-18-15-12-10-8-6-4-2-1, ab drei Antretenden, Global und Japan getrennt. Start ist `START` (2027-01). Die Werte kommen aus `client_board_week` und damit vom Client selbst, deshalb reicht das nicht für Geldpreise.
+Drei Tage nach der letzten Woche schreibt der nächste Abruf das Ergebnis fest (`client_war_final`) und vergibt die Abzeichen (`client_badges`). `functions/api/bot/wars.js` nennt dem Bot, wer die Sieger-Rolle haben soll. Prüfen und Spieler herausnehmen: `/client/mod/`. Ausschalten: `WARS_OFF=1`.
+Test: `node tools/client/wars-test.mjs`.

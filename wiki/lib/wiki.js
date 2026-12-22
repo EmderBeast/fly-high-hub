@@ -1157,7 +1157,7 @@ window.HFH_JPCHG.params = {
       try { sessionStorage.removeItem("hfh:vidOpen"); } catch (e) {} vidCur = pend.id;
       setTimeout(() => { const vd = document.getElementById("vidMain"); if (!vd) return; vd.scrollIntoView({ block: "center" });
         // Kapitel-Link (#video/<id>/<Sekunde>): an die Stelle springen und, wenn der Browser es erlaubt, abspielen
-        if (pend.seek) { vd.preload = "auto"; vd.addEventListener("loadedmetadata", () => { vd.currentTime = pend.seek; vd.play().catch(() => {}); }, { once: true }); if (!vd.src.endsWith(".m3u8")) vd.load(); } }, 60); }
+        if (pend.seek) { vd.preload = "auto"; vd.addEventListener("loadedmetadata", () => { vd.currentTime = pend.seek; vd.play().catch(() => {}); }, { once: true }); vidLoad(vd); } }, 60); }
     const root = $("#tab-" + (mode ? mode + "videos" : "videos")); if (!root) return;
     ["videos", "ccvideos", "peakvideos"].forEach((k) => { const o = $("#tab-" + k); if (o && o !== root) o.innerHTML = ""; });   // nur eine Seite hat #vidMain
     const de = L() === "de", tt = (v) => (v.t[L()] || v.t.en).replace(/^Video: /, "").replace(/ \(Englisch\)$/, "");
@@ -1175,11 +1175,17 @@ window.HFH_JPCHG.params = {
   // Lange Videos (> 24 MB, Grenze Cloudflare Pages) liegen als HLS in vid/<id>/m.m3u8 bzw. f.m3u8 (EVVID hls: true); abgespielt mit hls.js (lib/hls.light.min.js, Apache-2.0), Safari ohne MSE nativ
   const evVidSrc = (id) => EVVID.some((x) => x.id === id && x.hls) ? `vid/${id}/f.m3u8` : `vid/${id}-f.mp4`;
   let hlsLib = null;
+  const vidLoad = (vd) => { if (vd._hls) vd._hls.start(); else if (!/\.m3u8$/.test(vd.src)) vd.load(); };   // Laden anstoßen, bevor abgespielt wird
   const hlsUp = (vd) => { const src = vd.getAttribute("src") || ""; if (!/\.m3u8$/.test(src)) return;
     if (vd._hls) { vd._hls.destroy(); vd._hls = null; }
     (hlsLib = hlsLib || new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "lib/hls.light.min.js"; sc.onload = () => ok(window.Hls); sc.onerror = no; document.head.appendChild(sc); })).then((Hls) => {
       if (!Hls || !Hls.isSupported()) return;   // dann spielt der Browser m3u8 selbst (Safari)
-      if (vd.getAttribute("src") !== src) return; vd.removeAttribute("src"); const h = new Hls(); h.loadSource(src); h.attachMedia(vd); vd._hls = h;
+      if (vd.getAttribute("src") !== src || !vd.isConnected) return; const paused = vd.paused; vd.removeAttribute("src");
+      // wie preload="none": die Videoteile laden erst beim Abspielen. Ohne das zog jeder Besuch der Startseite rund 10 MB vom Rundgang-Video (22.12.2026)
+      const h = new Hls({ autoStartLoad: false }); vd._hls = h; let on = false;
+      h.start = () => { if (on) return; on = true; h.startLoad(-1); };
+      vd.addEventListener("play", h.start, { once: true }); h.loadSource(src); h.attachMedia(vd);
+      if (!paused) vd.play().catch(() => {}); if (vd.preload === "auto") h.start();
     }).catch(() => {}); };
   new MutationObserver((ms) => ms.forEach((m) => { if (m.type === "attributes") { if (m.target.tagName === "VIDEO") hlsUp(m.target); }
     else m.addedNodes.forEach((n) => { if (n.nodeType === 1) (n.tagName === "VIDEO" ? [n] : n.querySelectorAll("video")).forEach(hlsUp); }); }))
@@ -1205,7 +1211,7 @@ window.HFH_JPCHG.params = {
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-vseek]"); if (!b) return;
     const box = b.closest(".ev-vid"), vd = box && box.querySelector("video"); if (!vd) return; const t = +b.dataset.vseek;
     const go = () => { vd.currentTime = t; vd.play().catch(() => {}); };
-    if (vd.readyState >= 1) go(); else { vd.preload = "auto"; vd.addEventListener("loadedmetadata", go, { once: true }); if (!vd.src.endsWith(".m3u8")) vd.load(); else vd.play().catch(() => {}); }
+    if (vd.readyState >= 1) go(); else { vd.preload = "auto"; vd.addEventListener("loadedmetadata", go, { once: true }); vidLoad(vd); if (/\.m3u8$/.test(vd.src)) vd.play().catch(() => {}); }
     vd.scrollIntoView({ behavior: "smooth", block: "center" }); });
   // Teilen-Link /v/<id> (functions/v/[id].js): Discord & Co. zeigen das Video mit Play-Knopf direkt im Chat
   function vidShareBtn(id) { const de = L() === "de"; return `<button type="button" class="hint2" data-vshare="${esc(id)}" title="${de ? "Link kopieren: spielt in Discord, WhatsApp usw. direkt im Chat" : "Copy link: plays right in Discord, WhatsApp and other chats"}" style="margin:8px 0 0;background:none;border:1px solid currentColor;border-radius:8px;padding:3px 10px;cursor:pointer;color:inherit">🔗 ${de ? "Link teilen" : "Share link"}</button>`; }

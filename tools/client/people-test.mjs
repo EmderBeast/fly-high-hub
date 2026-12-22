@@ -1,0 +1,159 @@
+// Test für Profile und Chat (functions/api/client/people.js, chat.js, chat-api/people.js) ohne wrangler: D1-Nachbau auf
+// node:sqlite, KI-Prüfung als kleiner Server auf localhost. Aufruf: node tools/client/people-test.mjs
+import { DatabaseSync } from "node:sqlite";
+import http from "node:http";
+import { onRequest as people, cleanImage } from "../../functions/api/client/people.js";
+import { onRequest as chat, sweep } from "../../functions/api/client/chat.js";
+import { onRequest as social } from "../../functions/api/client/social.js";
+import { onRequest as duel, winner } from "../../functions/api/client/duel.js";
+import { hasLink } from "../../chat-api/people.js";
+
+const raw = new DatabaseSync(":memory:");
+const num = (sql, args) => { if (!/\?\d/.test(sql)) return [sql, args]; const out = []; return [sql.replace(/\?(\d+)/g, (_, n) => { out.push(args[n - 1]); return "?"; }), out]; };
+const stmt = (sql, args = []) => {
+  const go = m => { const [s, a] = num(sql, args); return raw.prepare(s)[m](...a.map(x => x === undefined ? null : x)); };
+  return { bind: (...a) => stmt(sql, a), first: async () => go("get") ?? null, all: async () => ({ results: go("all") }), run: async () => ({ meta: { changes: go("run").changes } }) };
+};
+const db = { prepare: sql => stmt(sql), batch: async l => { const o = []; for (const s of l) o.push(await s.run()); return o; } };
+raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT, created INTEGER, seen INTEGER); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER);
+  CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, created INTEGER, expires INTEGER)`);
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
+const OLD = Date.now() - 30 * 864e5, tok = u => u.repeat(30).slice(0, 30);
+for (const u of ["a", "b", "c", "d", "e", "n"]) {
+  raw.prepare(`INSERT INTO users VALUES (?, ?, '', ?, 0)`).run("id-" + u, "Nutzer " + u.toUpperCase(), u === "n" ? Date.now() : OLD);
+  raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, 0)`).run(await sha(tok(u)), "id-" + u);
+}
+// Aufsicht: das echte Konto kennt hier niemand, darum bekommt der Test eine eigene Kennung in der Liste
+const { ADMIN_H } = await import("../../chat-api/people.js");
+raw.prepare(`INSERT INTO users VALUES ('id-adm', 'Emder', '', ?, 0)`).run(OLD); ADMIN_H.push(await sha("id-adm"));
+raw.prepare(`INSERT INTO sessions VALUES (?, 'id-adm', 0, ?)`).run(await sha("sitzung-adm"), Date.now() + 1e9);
+
+let verdict = "ok", asked = 0;
+const ai = http.createServer((q, r) => { let s = ""; q.on("data", x => s += x).on("end", () => { asked++; const b = JSON.parse(s); r.statusCode = verdict === "down" ? 500 : 200; if (b.messages[0].content[0].type !== "image") r.statusCode = 400;
+  r.end(JSON.stringify({ content: [{ type: "text", text: JSON.stringify({ verdict, why: "test" }) }] })); }); });
+await new Promise(ok => ai.listen(0, "127.0.0.1", ok));
+const env = { ACCOUNTS_DB: db, ANTHROPIC_API_KEY: "x", ANTHROPIC_API_BASE: "http://127.0.0.1:" + ai.address().port };
+let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
+const call = async (fn, who, q = "", body, h = {}) => {
+  const bin = body instanceof Uint8Array, auth = who === "adm" ? { cookie: "hfh_s=sitzung-adm", origin: "https://x" } : who ? { authorization: "Bearer " + tok(who) } : {};
+  const r = await fn({ env, request: new Request("https://x/api/client/y" + q, { method: body ? "POST" : "GET", headers: { ...auth, ...h }, body: body ? (bin ? body : JSON.stringify(body)) : undefined }) });
+  return { s: r.status, r, j: (r.headers.get("content-type") || "").includes("json") ? await r.json() : null };
+};
+const P = (w, q, b, h) => call(people, w, q, b, h), C = (w, q, b) => call(chat, w, q, b);
+const code = {}; for (const u of ["a", "b", "c", "d", "e", "n"]) code[u] = (await call(social, u)).j.me.code;
+const befriend = async (x, y) => { await call(social, x, "", { op: "add", code: code[y] }); await call(social, y, "", { op: "accept", code: code[x] }); };
+await befriend("a", "b");
+
+// ---------------------------------------------------------------- Bilder: Zusatzdaten raus
+const u32 = n => [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255], str = s => [...Buffer.from(s, "latin1")];
+const chunk = (t, d) => [...u32(d.length), ...str(t), ...d, 0, 0, 0, 0];
+const png = (...extra) => Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, ...chunk("IHDR", [...u32(64), ...u32(64), 8, 6, 0, 0, 0]), ...extra.flat(), ...chunk("IDAT", [1, 2, 3]), ...chunk("IEND", [])]);
+const jpg = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 4, 1, 2, 0xff, 0xe1, 0, 12, ...str("Exif GPS! ").slice(0, 10), 0xff, 0xfe, 0, 6, ...str("home"), 0xff, 0xc0, 0, 11, 8, 0, 50, 0, 40, 1, 1, 0, 0, 0xff, 0xda, 0, 4, 1, 1, 9, 9, 9, 0xff, 0xd9, ...str("hidden zip")]);
+const gif = n => Uint8Array.from([...str("GIF89a"), 10, 0, 10, 0, 0, 0, 0, ...Array(n).fill([0x21, 0xf9, 4, 0, 1, 0, 0, 0, 0x2c, 0, 0, 0, 0, 10, 0, 10, 0, 0, 2, 2, 76, 1, 0]).flat(), 0x21, 0xfe, 4, ...str("note"), 0, 0x3b, ...str("tail-bytes")]);
+const has = (b, s) => Buffer.from(b).toString("latin1").includes(s);
+const p1 = cleanImage(png(chunk("tEXt", str("Author me")), chunk("eXIf", str("GPS"))));
+ok(p1 && p1.w === 64 && !has(p1.data, "Author") && !has(p1.data, "GPS") && has(p1.data, "IDAT"), "PNG: Text und EXIF entfernt");
+const j1 = cleanImage(jpg);
+ok(j1 && j1.w === 40 && j1.h === 50 && !has(j1.data, "GPS") && !has(j1.data, "home") && !has(j1.data, "zip"), "JPG: EXIF, Kommentar und Angehängtes entfernt");
+const g1 = cleanImage(gif(1)), g3 = cleanImage(gif(3));
+ok(g1 && !g1.anim && g3 && g3.anim && !has(g3.data, "note") && !has(g3.data, "tail"), "GIF: Bilder gezählt, Kommentar und Angehängtes entfernt");
+ok(!cleanImage(new TextEncoder().encode("<svg onload=alert(1)></svg>" + " ".repeat(40))) && !cleanImage(jpg.slice(0, 30)) && !cleanImage(png().slice(0, 40)), "SVG und abgeschnittene Bilder abgelehnt");
+
+// ---------------------------------------------------------------- Profile
+ok((await P(null)).s === 401 && (await P("a", "?mod=1")).s === 403 && (await P("a", "?users=1")).s === 403, "ohne Anmeldung nichts, Aufsicht nur für Emder");
+ok((await P("a")).j.me.vis === "friends", "am Anfang nur für Freunde sichtbar");
+let r = await P("a", "", { op: "save", bio: "  Hallo\u202e Welt  ", vis: "friends", show: { cc: false } });
+ok(r.j.me.bio === "Hallo Welt" && r.j.me.show.cc === false && r.j.me.show.sim, "Bio gespeichert, Zeichen zum Umdrehen des Texts entfernt");
+ok([...(await P("a", "", { op: "save", bio: "ä".repeat(300) })).j.me.bio].length === 190, "Bio höchstens 190 Zeichen");
+await P("a", "", { op: "save", bio: "Hallo Welt", vis: "friends" });
+ok((await P("n", "", { op: "save", bio: "komm auf discord.gg/xyz" })).j.error === "no_links_yet", "neues Konto: kein Link in der Bio");
+r = await P("a", "?up=pic", png(chunk("tEXt", str("x"))));
+const pic = r.j.id; ok(r.j.state === "ok" && asked === 1, "Bild geprüft und sichtbar");
+r = await P("b", "?code=" + code.a);
+ok(r.j.person.bio === "Hallo Welt" && r.j.person.pic === pic && r.j.person.friend && !JSON.stringify(r.j).includes("id-a"), "Freund sieht Bio und Bild, nie die Konto-ID");
+r = await P("c", "?code=" + code.a); ok(r.j.person.closed && !r.j.person.bio && r.j.person.pic === undefined, "Fremder sieht nur den Namen");
+const im = await P("b", "?img=" + pic);
+ok(im.s === 200 && im.r.headers.get("content-type") === "image/png" && im.r.headers.get("x-content-type-options") === "nosniff" && new Uint8Array(await im.r.arrayBuffer())[0] === 0x89, "Bild kommt beim Freund an");
+ok((await P("c", "?img=" + pic)).s === 404, "Fremder bekommt das Bild auch über die Nummer nicht");
+await P("a", "", { op: "save", bio: "Hallo Welt", vis: "all" }); ok((await P("c", "?code=" + code.a)).j.person.bio === "Hallo Welt", "für alle: auch Fremde");
+await P("a", "", { op: "save", bio: "Hallo Welt", vis: "off" }); ok((await P("b", "?code=" + code.a)).j.person.closed, "aus: auch Freunde nicht");
+await P("a", "", { op: "save", bio: "Hallo Welt", vis: "friends" });
+verdict = "no"; r = await P("a", "?up=pic", png()); ok(r.s === 422 && r.j.error === "not_allowed" && (await P("a")).j.me.media.pic.id === pic, "abgelehntes Bild: nicht gespeichert, altes bleibt");
+verdict = "down"; r = await P("a", "?up=pic", jpg); const wait = r.j.id;
+ok(r.j.state === "wait" && (await P("b", "?code=" + code.a)).j.person.pic === pic && (await P("b", "?img=" + wait)).s === 404, "Prüfung nicht erreichbar: wartet auf Emder, bis dahin das alte Bild");
+verdict = "ok"; r = await P("a", "?up=banner", gif(3)); ok(r.j.state === "wait", "animiertes GIF wartet immer auf Emder");
+const mod = (await P("adm", "?mod=1")).j; ok(mod.wait.length === 2 && mod.wait.some(x => x.id === wait), "Aufsicht: zwei Bilder warten");
+ok((await P("adm", "?img=" + wait)).s === 200, "Aufsicht sieht das wartende Bild");
+await P("adm", "", { op: "mod", target: "i:" + wait, on: 0 }); ok((await P("b", "?code=" + code.a)).j.person.pic === wait && (await P("a", "?img=" + pic)).s === 404, "freigegeben: ersetzt das alte, das alte ist gelöscht");
+await P("adm", "", { op: "mod", target: "i:" + r.j.id, on: 1 }); ok(!(await P("a")).j.me.media.banner, "abgelehnt: gelöscht");
+ok((await P("adm", "", { op: "mod", target: "i:" + wait, on: 1 }, { origin: "https://evil" })).s === 401, "fremde Seite kann mit dem Cookie nichts auslösen");
+ok((await P("a", "?up=pic", new Uint8Array(4 * 1024 * 1024 + 1))).s === 413, "über 4 MB abgelehnt");
+
+// ---------------------------------------------------------------- Chat
+const S = (w, room, body, key) => C(w, "", { op: "send", room, body, key });
+ok((await C(null)).s === 401 && (await C("adm")).s === 401, "Chat nur mit Client-Token");
+r = await S("a", "main", "Hallo zusammen", "schluessel-1"); const m1 = r.j.id; ok(m1 > 0, "Nachricht in main");
+ok((await S("a", "main", "Hallo zusammen", "schluessel-1")).j.id === m1, "zweimal gesendet: steht nur einmal da");
+ok((await S("a", "main", "Hallo zusammen")).j.error === "repeat", "derselbe Text gleich noch einmal: abgelehnt");
+r = (await C("c", "?room=main")).j; ok(r.msgs.length === 1 && r.msgs[0].name === "Nutzer A" && !r.msgs[0].mine && !JSON.stringify(r).includes("id-a"), "andere lesen sie, ohne Konto-ID");
+ok((await C("c", "?room=main&after=" + m1)).j.msgs.length === 0, "nur neue Nachrichten");
+ok((await S("n", "main", "schau mal https://böse.example/x")).j.error === "no_links_yet" && (await S("n", "main", "hallo, ich bin neu")).s === 200, "neues Konto: Links gesperrt, Text geht");
+ok(hasLink("d i s c o r d . gg") === false && hasLink("ｄiscord.gg/abc") && hasLink("www.x.y") && !hasLink("3.5 Mio. Punkte, z.B. so"), "Links erkannt, normaler Text nicht");
+await S("a", "friends", "nur für Freunde"); ok((await C("b", "?room=friends")).j.msgs.length === 1 && (await C("c", "?room=friends")).j.msgs.length === 0, "friends: nur bestätigte Freunde");
+ok((await S("c", code.a, "hi")).s === 404, "privat nur unter Freunden");
+const dm = (await S("a", code.b, "privat")).j.id; ok((await C("b", "?room=" + code.a)).j.msgs[0].body === "privat" && (await C("c", "?room=" + code.a)).s === 404, "private Nachricht nur bei den beiden");
+r = (await C("b", "?sum=1&main=0&help=0&friends=0")).j; ok(r.main === 2 && r.friends === 1 && r.dm[0].new === 1 && r.dm[0].code === code.a, "Übersicht der neuen Nachrichten");
+await C("b", "", { op: "seen", room: code.a, id: dm }); ok((await C("b", "?sum=1")).j.dm[0].new === 0, "gelesen");
+ok((await C("c", "", { op: "report", id: dm })).s === 404 && (await P("c", "?msg=" + dm)).s === 404, "fremde private Nachricht: weder melden noch Absender sehen");
+ok((await P("c", "?msg=" + m1)).j.person.name === "Nutzer A", "Profil über eine öffentliche Nachricht");
+ok((await C("b", "", { op: "delete", id: m1 })).s === 403, "fremde Nachricht nicht löschbar");
+for (const w of ["b", "c"]) await C(w, "", { op: "report", id: m1, reason: "spam", note: "Werbung" });
+ok((await C("d", "?room=main")).j.msgs.some(x => x.id === m1), "zwei Meldungen: noch sichtbar");
+await C("d", "", { op: "report", id: m1, reason: "abuse" }); ok(!(await C("e", "?room=main")).j.msgs.some(x => x.id === m1), "drei Meldungen: ausgeblendet");
+r = (await P("adm", "?mod=1")).j.reports[0]; ok(r.target === "m:" + m1 && r.n === 3 && r.reasons.spam === 2 && r.hidden && r.text === "Hallo zusammen", "Aufsicht sieht Gründe und Text");
+await P("adm", "", { op: "mod", target: "m:" + m1, on: 0 }); ok((await C("e", "?room=main")).j.msgs.some(x => x.id === m1) && !(await P("adm", "?mod=1")).j.reports.length, "freigegeben: wieder da, Meldung erledigt");
+await C("e", "", { op: "report", id: m1 }); ok((await C("b", "?room=main")).j.msgs.some(x => x.id === m1), "entschiedene Meldungen zählen nicht noch einmal");
+for (const w of ["b", "c", "d"]) await P(w, "", { op: "report", code: code.e, reason: "abuse" });
+ok((await P("adm", "?mod=1")).j.reports.some(x => x.target.startsWith("p:") && x.hidden && x.name === "Nutzer E"), "Profil nach drei Meldungen ausgeblendet");
+
+let last; for (let i = 0; i < 14; i++) last = await S("d", "help", "Frage " + i); ok(last.s === 429 && last.j.error === "slow_down", "höchstens 10 Nachrichten in der Minute");
+await P("b", "", { op: "block", code: code.a });
+ok(!(await C("b", "?room=main")).j.msgs.some(x => x.id === m1) && (await C("b", "?room=" + code.a)).s === 404 && (await P("a", "?code=" + code.b)).s === 404, "blockiert: beide sehen einander nicht mehr");
+ok((await call(social, "a", "", { op: "add", code: code.b })).j.state === "requested" && !(await call(social, "b")).j.incoming.length, "blockiert: keine neue Anfrage, der Blockierte merkt es nicht");
+ok((await P("b")).j.me.blocks[0].code === code.a, "eigene Blockierliste"); await P("b", "", { op: "unblock", code: code.a }); ok(!(await P("b")).j.me.blocks.length, "wieder freigegeben");
+const N = (await P("adm", "?users=1&q=nutzer c")).j; ok(N.users.length === 1 && N.total === 7 && !JSON.stringify(N).includes("id-"), "Nutzerübersicht mit Suche, ohne Konto-IDs");
+await P("adm", "", { op: "ban", n: N.users[0].n, on: 1 });
+ok((await S("c", "main", "ich wieder")).j.error === "banned" && (await P("c", "?up=pic", png())).s === 403 && (await C("c", "?room=main")).s === 200, "gesperrt: lesen ja, schreiben nein");
+raw.prepare(`UPDATE client_chat SET at = ? WHERE id = ?`).run(Date.now() - 40 * 864e5, m1); raw.prepare(`UPDATE client_chat SET at = ? WHERE id = ?`).run(Date.now() - 40 * 864e5, dm); await sweep(db);
+ok(!raw.prepare(`SELECT 1 FROM client_chat WHERE id = ?`).get(m1) && raw.prepare(`SELECT 1 FROM client_chat WHERE id = ?`).get(dm), "nach 30 Tagen weg, privat erst nach 90");
+
+// ---------------------------------------------------------------- 1v1 (b und a sind nach dem Blockieren keine Freunde mehr)
+await befriend("a", "b");
+const D = (w, body) => call(duel, w, "", body);
+ok((await D(null)).s === 401 && (await D("a", { op: "invite", code: code.d })).s === 403, "1v1 nur unter Freunden");
+r = (await D("a", { op: "invite", code: code.b, server: "Global" })).j.duels[0]; const du = r.id; ok(r.state === "invited" && r.mine && r.name === "Nutzer B" && !JSON.stringify(r).includes("id-"), "eingeladen");
+ok((await D("b", { op: "invite", code: code.a })).s === 409, "ein offenes je Paar");
+ok((await call(social, "b")).j.duels[0].id === du && !(await call(social, "b")).j.duels[0].mine, "steht auch in der Freundesansicht");
+ok((await D("a", { op: "accept", id: du })).s === 404 && (await D("d", { op: "accept", id: du })).s === 404 && (await D("a", { op: "live", id: du, host: 1 })).s === 409, "annehmen kann nur der Eingeladene, vorher zählt nichts");
+await D("b", { op: "accept", id: du }); await D("a", { op: "live", id: du, host: 7, guest: 5, sets: [0, 0] });
+r = (await D("b")).j.duels[0]; ok(r.state === "open" && r.opp.host === 7 && !r.opp.end && !r.me, "Spielstand live beim anderen");
+await D("a", { op: "score", id: du, host: 20, guest: 25, sets: [0, 1], win: false }); await D("a", { op: "score", id: du, host: 25, guest: 0, sets: [1, 0], win: true });
+ok((await D("b")).j.duels[0].opp.host === 20 && (await D("a", { op: "cancel", id: du })).s === 409, "das erste Ergebnis zählt und lässt sich nicht zurückziehen");
+await D("b", { op: "score", id: du, host: 25, guest: 22, sets: [1, 0], win: true });
+ok((await D("b")).j.duels[0].result === "win" && (await D("a")).j.duels[0].result === "loss", "beide gespielt: Sieger steht fest");
+const R = (win, s, h, g) => ({ win, sets: s, host: h, guest: g });
+ok(winner(R(true, [1, 0], 25, 20), R(true, [1, 0], 25, 15)) === -1 && winner(R(false, [1, 2], 1, 0), R(false, [0, 2], 9, 0)) === 1 && winner(R(true, [1, 0], 25, 20), R(true, [1, 0], 30, 25)) === 0, "beide gewonnen: Sätze, dann Vorsprung, sonst unentschieden");
+r = (await D("a", { op: "invite", code: code.b })).j.duels[0]; raw.prepare(`UPDATE client_duels SET at = ? WHERE id = ?`).run(Date.now() - 49 * 36e5, r.id);
+ok((await D("a")).j.duels.length === 1 && (await D("b", { op: "accept", id: r.id })).s === 404, "nach 48 Stunden verfallen");
+
+// ---------------------------------------------------------------- Konto löschen
+const { onRequest: acct } = await import("../../functions/api/acct/[[path]].js");
+raw.exec(`CREATE TABLE IF NOT EXISTS items (uid TEXT, k TEXT, v TEXT, rev INTEGER, t INTEGER); CREATE TABLE IF NOT EXISTS backups (id INTEGER, uid TEXT, t INTEGER, label TEXT, size INTEGER); ALTER TABLE users ADD COLUMN rev INTEGER`);
+raw.prepare(`INSERT INTO sessions VALUES (?, 'id-a', 0, ?)`).run(await sha("sitzung-a"), Date.now() + 400 * 864e5);
+r = await acct({ env: { ...env, DISCORD_CLIENT_ID: "1", DISCORD_CLIENT_SECRET: "2" }, request: new Request("https://x/api/acct/export", { headers: { cookie: "hfh_s=sitzung-a" } }) });
+const ex = await r.text(); ok(r.status === 200 && ex.includes("Hallo Welt") && ex.includes("privat") && !ex.includes("id-b"), "Export enthält Profil und eigene Nachrichten, keine fremden Konto-IDs");
+r = await acct({ env: { ...env, DISCORD_CLIENT_ID: "1", DISCORD_CLIENT_SECRET: "2" }, request: new Request("https://x/api/acct/delete", { method: "POST", headers: { cookie: "hfh_s=sitzung-a", origin: "https://x" }, body: `{"confirm":"DELETE"}` }) });
+const rest = ["client_people", "client_media", "client_chat"].map(t => raw.prepare(`SELECT COUNT(*) AS n FROM ${t} WHERE uid = 'id-a'`).get().n).concat(raw.prepare(`SELECT COUNT(*) AS n FROM client_duels`).get().n);
+ok(r.status === 200 && rest.join() === "0,0,0,0" && !raw.prepare(`SELECT COUNT(*) AS n FROM client_chat WHERE room LIKE '%id-a%'`).get().n && !raw.prepare(`SELECT COUNT(*) AS n FROM client_media_parts WHERE id NOT IN (SELECT id FROM client_media)`).get().n,
+  "Konto gelöscht: Profil, Bilder, Nachrichten und private Verläufe weg " + rest);
+ai.close(); console.log(fails ? `${fails} FEHLER` : "alles ok"); process.exit(fails ? 1 : 0);

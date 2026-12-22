@@ -25,6 +25,7 @@
 //   GET  /api/acct/backup?id=N        → eine Sicherung
 //   POST /api/acct/delete {confirm:"DELETE"} → Konto mit allen Daten löschen
 
+import { cookies } from "../../../chat-api/cookie.js";
 const COOKIE = "hfh_s", STATE_COOKIE = "hfh_os";
 const SESSION_DAYS = 180;
 const MAX_KEY = 160, MAX_VALUE = 1_000_000, MAX_TOTAL = 10_000_000, MAX_ITEMS = 200, MAX_BACKUPS = 10, ROWS_PER_STMT = 20;
@@ -50,11 +51,6 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
 const err = (msg, status = 400) => json({ error: msg }, status);
 const enabled = env => !!(env.ACCOUNTS_DB && env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET && env.ACCT_OFF !== "1");
 
-function cookies(req) {
-  const out = {};
-  (req.headers.get("cookie") || "").split(/;\s*/).forEach(p => { const i = p.indexOf("="); if (i > 0) out[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); });
-  return out;
-}
 function setCookie(name, value, maxAge, secure) {
   return `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? "; Secure" : ""}`;
 }
@@ -74,7 +70,7 @@ function discordBase(env) {
 }
 // Rücksprung nach dem Login: nur eine Adresse auf dieser Seite (#… oder /…), nie fremde Seiten
 // Ausnahmen: Seiten des HFH Client (/client/link/?code=XXXX-XXXX, /client/accounts/) und die Besucher-Übersicht /stats/
-const safeBack = b => (typeof b === "string" && (/^#[\w\/\-.]{0,120}$/.test(b) || /^\/client\/link\/\?code=[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(b) || b === "/client/accounts/" || b === "/stats/")) ? b : "";   // /stats/: Besucher-Übersicht (nur Emder)
+const safeBack = b => (typeof b === "string" && (/^#[\w\/\-.]{0,120}$/.test(b) || /^\/client\/link\/\?code=[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(b) || b === "/client/accounts/" || b === "/client/mod/" || b === "/stats/")) ? b : "";   // /stats/: Besucher-Übersicht (nur Emder)
 
 async function currentUser(req, env) {
   const tok = cookies(req)[COOKIE]; if (!tok || tok.length > 100) return null;
@@ -203,7 +199,13 @@ async function exportAll(env, user) {
   const bs = await db.prepare(`SELECT id, t, label, size FROM backups WHERE uid = ? ORDER BY id`).bind(user.id).all();
   const data = {};
   (rs.results || []).forEach(r => { data[r.k] = r.v; });
-  const out = { format: "fly-high-hub-account", version: 1, exported: new Date().toISOString(), user: publicUser(user), data, backups: bs.results || [] };
+  const own = q => db.prepare(q).bind(user.id).all().then(r => r.results || [], () => []);   // Tabellen anderer Dienste gibt es evtl. noch nicht
+  const duels = await db.prepare(`SELECT at, server, state, CASE WHEN a = ?1 THEN ra ELSE rb END AS mine FROM client_duels WHERE a = ?1 OR b = ?1`).bind(user.id).all().then(r => r.results || [], () => []);
+  const client = { duels, profile: (await own(`SELECT bio, vis, show FROM client_people WHERE uid = ?`))[0] || null,
+    wars: await own(`SELECT region, month, club, week FROM client_wars WHERE uid = ?`), badges: (await own(`SELECT data FROM client_badges WHERE uid = ?`)).map(b => b.data),
+    pictures: await own(`SELECT kind, type, size, at, state FROM client_media WHERE uid = ?`),
+    messages: (await own(`SELECT room, at, body FROM client_chat WHERE uid = ? ORDER BY id`)).map(m => ({ ...m, room: /^f:/.test(m.room) ? "friends" : /^d:/.test(m.room) ? "private" : m.room })) };
+  const out = { format: "fly-high-hub-account", version: 1, exported: new Date().toISOString(), user: publicUser(user), data, client, backups: bs.results || [] };
   return new Response(JSON.stringify(out, null, 1), { headers: {
     "content-type": "application/json; charset=utf-8", "cache-control": "no-store",
     "content-disposition": `attachment; filename="fly-high-hub-account-${new Date().toISOString().slice(0, 10)}.json"`
@@ -244,6 +246,14 @@ const WIPE = [
   [`UPDATE client_feedback SET uid = NULL, name = NULL WHERE uid = ?`, 1],
   [`DELETE FROM bot_links WHERE uid = ?`, 1], [`DELETE FROM bot_rank WHERE uid = ?`, 1],
   [`DELETE FROM st_claims WHERE uid = ?`, 1], [`DELETE FROM st_ledger WHERE uid = ?`, 1], [`DELETE FROM st_status WHERE uid = ?`, 1],
+  [`UPDATE st_items SET uid0 = NULL WHERE uid0 = ?`, 1],
+  [`DELETE FROM client_help WHERE uid = ?`, 1], [`DELETE FROM client_remind WHERE uid = ?`, 1], [`DELETE FROM client_remind_user WHERE uid = ?`, 1],
+  [`DELETE FROM client_wars WHERE uid = ?`, 1], [`DELETE FROM client_badges WHERE uid = ?`, 1], [`UPDATE client_war_clubs SET uid = NULL WHERE uid = ?`, 1],
+  [`DELETE FROM client_duels WHERE a = ? OR b = ?`, 2], [`DELETE FROM client_people WHERE uid = ?`, 1], [`DELETE FROM client_blocks WHERE a = ? OR b = ?`, 2], [`DELETE FROM client_rate WHERE uid = ?`, 1],
+  [`DELETE FROM client_reports WHERE uid = ? OR target IN (SELECT 'm:' || id FROM client_chat WHERE uid = ?)`, 2],
+  [`DELETE FROM client_media_parts WHERE id IN (SELECT id FROM client_media WHERE uid = ?)`, 1], [`DELETE FROM client_media WHERE uid = ?`, 1],
+  [`DELETE FROM client_chat WHERE uid = ? OR room LIKE 'd:' || ? || ':%' OR room LIKE 'd:%:' || ?`, 3], [`DELETE FROM client_chat_seen WHERE uid = ?`, 1],
+  [`DELETE FROM client_club_week WHERE uid = ?`, 1], [`DELETE FROM club_review WHERE uid = ?`, 1],
   [`DELETE FROM com_comments WHERE uid = ? OR target IN (SELECT 'p:' || id FROM com_posts WHERE uid = ?)`, 2],
   [`DELETE FROM com_sugs WHERE uid = ? OR post IN (SELECT id FROM com_posts WHERE uid = ?)`, 2],
   [`DELETE FROM com_posts WHERE uid = ?`, 1], [`DELETE FROM com_reports WHERE uid = ?`, 1], [`DELETE FROM com_rate WHERE uid = ?`, 1], [`DELETE FROM com_seen WHERE uid = ?`, 1],
@@ -256,6 +266,8 @@ async function deleteAccount(req, env, url, user) {
   let body; try { body = await readJson(req, 1000); } catch (e) { return err("bad_json"); }
   if (!body || body.confirm !== "DELETE") return err("confirm");
   const db = env.ACCOUNTS_DB;
+  // Meldungen zum Profil hängen an der laufenden Nummer des Kontos: vor dem Löschen der Zeile
+  await db.prepare(`DELETE FROM client_reports WHERE target = (SELECT 'p:' || rowid FROM users WHERE id = ?)`).bind(user.id).run().catch(() => null);
   await db.batch([
     db.prepare(`DELETE FROM items WHERE uid = ?`).bind(user.id),
     db.prepare(`DELETE FROM backups WHERE uid = ?`).bind(user.id),

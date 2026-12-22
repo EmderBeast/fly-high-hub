@@ -15,6 +15,9 @@ const server = http.createServer((q, r) => {
   const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 });
+// Videos laden erst beim Abspielen, nie von selbst (22.12.2026: das Rundgang-Video zog bei jedem Besuch der Startseite rund 10 MB)
+const VIDEO = /\/wiki\/vid\/.*\.(ts|mp4)(\?|$)/;
+const noVideo = (p, errs) => p.on('request', r => { if (VIDEO.test(r.url())) errs.push('video loads by itself: ' + r.url().replace(/^.*\/wiki\/vid\//, '').split('/')[0]); });
 const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const BASE = `http://127.0.0.1:${server.address().port}`;
@@ -32,6 +35,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
   const SUBS = Object.keys(PAGES).filter(t => !process.env.ONLY || process.env.ONLY.split(',').includes(t)).flatMap(tab => PAGES[tab].map(pg => [tab, pg]));
   await pool(SUBS, { viewport: { width: 1280, height: 900 }, locale: 'en-US' }, async (c, [tab, pg]) => {
     const p = await c.newPage(), errs = [], where = `#${tab}/${pg}`;
+    noVideo(p, errs);
     p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
     p.on('console', m => { if (m.type() === 'error' && !IGNORE.some(rx => rx.test(m.text()))) errs.push('console: ' + m.text()); });
     try { await p.goto(`${BASE}/index.html${where}`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT); }
@@ -49,6 +53,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
   if (!process.env.ONLY) for (const [vp, loc] of [[{ width: 1280, height: 900 }, 'en-US'], [{ width: 390, height: 800 }, 'de-DE']]) {
     await pool(ROUTES, { viewport: vp, locale: loc, isMobile: vp.width < 600, hasTouch: vp.width < 600 }, async (c2, [from, to]) => {
       const p = await c2.newPage(), errs = [], where = `#${from} (${vp.width}px)`;
+      noVideo(p, errs);
       p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
       p.on('console', m => { if (m.type() === 'error' && !IGNORE.some(rx => rx.test(m.text()))) errs.push('console: ' + m.text()); });
       try {
@@ -186,6 +191,16 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
         await p.click('#prefs [data-untab="cc/meta"]'); await p.waitForTimeout(300);
         if (await p.$('#bar a.tab.own[data-t="cc/meta"]') || !(await p.$('#bar .dd[data-a="cc-home"] a[href="#cc/meta"]'))) errs.push('customize: “Back into the menu” failed');
         await p.keyboard.press('Escape');
+        // Reiter mit der Maus ziehen wie Browser-Tabs (Emder 22.12.2026): „Exercising questions“ vor CC, Reihenfolge bleibt gespeichert
+        const from = await p.locator('#bar > [data-k="t:wiki/exercising-questions"]').boundingBox(), to = await p.locator('#bar > [data-k="cc-home"]').boundingBox();
+        const before = await p.evaluate(() => location.hash);
+        await p.mouse.move(from.x + from.width / 2, from.y + from.height / 2); await p.mouse.down();
+        await p.mouse.move(to.x + 3, from.y + from.height / 2, { steps: 12 }); await p.mouse.up(); await p.waitForTimeout(400);
+        const order = () => p.evaluate(() => [...document.getElementById('bar').children].map(e => e.dataset.k).filter(Boolean));
+        const after = await order();
+        if (after.indexOf('t:wiki/exercising-questions') > after.indexOf('cc-home')) errs.push('drag tab: order unchanged ' + after.join(' '));
+        if (await p.evaluate(() => location.hash) !== before) errs.push('drag tab: opened the page');
+        if (!(await p.evaluate(() => (JSON.parse(localStorage.getItem('hfh:ui') || '{}').order || {}).bar))) errs.push('drag tab: order not saved');
         await p.goto(`${BASE}/index.html#peak/lineup`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
         if (await p.isVisible('#side')) errs.push('unexpected desktop sidebar');
         const cur = await p.evaluate(() => { const e = document.querySelector('#bar .dd [aria-current="page"]'); return e ? e.getAttribute('href') : ''; });

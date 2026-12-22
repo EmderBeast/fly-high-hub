@@ -12,7 +12,10 @@
 //   POST /api/client/feedback mit  Authorization: Bot <Discord-Bot-Token>  (oder Bearer <HFH_BOT_KEY>): Knopf "Wrong?" unter
 //        Antworten des HFH-Discord-Bots (15.12.2026). Geprüft wie /api/bot (Discord sagt, ob der Token zur Hub-App gehört);
 //        Name "Discord bot", 200 am Tag. Der Bot schickt keine Discord-Namen oder -IDs mit.
+//   GET  /api/client/feedback?bot=1   (nur mit demselben Bot-Schlüssel, 22.12.2026) die "Wrong?"-Meldungen, die der Bot selbst
+//        geschickt hat (src = 'bot'), damit daraus Testfragen werden (Bot: tools/falsch-pruefen.mjs). Nichts von Client-Nutzern.
 // Emder = sha256 der Hub-Konto-ID wie /api/cap und /api/client/extras, oder Variable CLIENT_ADMINS / CAP_ADMINS.
+import { cookie } from "../../../chat-api/cookie.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const KINDS = new Set(["idea", "bug", "other"]), STATUS = new Set(["new", "read", "done"]);
 const MAX_TEXT = 2000, MIN_TEXT = 5, DAY_ANON = 5, DAY_USER = 20, DAY_BOT = 200, LIST_MAX = 500;
@@ -66,10 +69,6 @@ async function tokenUser(req, db) {
   const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
   return db.prepare(`SELECT u.id, u.name FROM client_tokens t JOIN users u ON u.id = t.uid WHERE t.th = ?`).bind(await sha256(m[1])).first();
 }
-function cookie(req, name) {
-  for (const p of (req.headers.get("cookie") || "").split(/;\s*/)) { const i = p.indexOf("="); if (i > 0 && p.slice(0, i) === name) return decodeURIComponent(p.slice(i + 1)); }
-  return "";
-}
 async function sessionUid(req, db) {
   const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return null;
   const row = await db.prepare(`SELECT uid, expires FROM sessions WHERE th = ?`).bind(await sha256(tok)).first().catch(() => null);
@@ -91,6 +90,11 @@ export async function onRequest({ request: req, env }) {
   const isAdmin = async () => (user && await adminUid(user.id, env)) || await adminUid(await sessionUid(req, db), env);
 
   if (req.method === "GET") {
+    if (url.searchParams.get("bot")) {
+      if (!(await isBot(req, env))) return err("nur für den Bot", 403);
+      const r = await db.prepare(`SELECT id, at, text, status FROM client_feedback WHERE src = 'bot' ORDER BY at DESC LIMIT ?`).bind(LIST_MAX).all();
+      return json({ items: (r.results || []).map(x => ({ id: x.id, at: x.at, text: x.text, status: x.status })) });
+    }
     if (url.searchParams.get("who")) return json({ admin: !!(await isAdmin()), user: user ? user.name : null });
     if (url.searchParams.get("mine")) {
       if (!user) return err("Anmeldung nötig", 401);

@@ -16,7 +16,7 @@
 // Punkte: erster Beleg eines Eintrags auf einem Server = volle Punkte, jeder weitere bis "need" (3) = die Hälfte, danach 0.
 // Gezählt wird ein Beleg von beiden Seiten des Netzes; Punkte gibt es seit 19.12.2026 nur für das eigene Team ("own" vom Prüfer),
 // sonst bekäme jemand Punkte für Karten, die nur sein Gegner hat. Schon vergebene Punkte bleiben. Ausnahme seit 22.12.2026:
-// im Freundschaftsspiel zählt der Prüfer auch die Karten des Freundes zu "own" (man wählt ihn für den Test aus).
+// im Freundschaftsspiel zählt der Prüfer auch die Karten des Freundes auf dem Feld zu "own" (keine Bank-Tests).
 // Je Konto, Server und Eintrag höchstens einmal. Behauptungen ohne Mitschnitt geben nichts (nur Emder kann von Hand vergeben).
 //
 // Öffentlich:
@@ -28,6 +28,7 @@
 //   POST /api/client/tests {op:"status", capture, simdata, rewards, srv, ver}
 //   POST /api/client/tests {op:"claim", mh, kind, srv}
 // Für den Bot: functions/api/bot/tests.js (benutzt die Funktionen von hier).
+import { cookie } from "../../../chat-api/cookie.js";
 const SERVERS = new Set(["gl", "na", "sea", "jp", "tw", "kr", "cn"]);
 const KINDS = new Set(["cc", "peak", "tc", "pm", "fr"]);   // pm = Practice Match, fr = Friend Challenge (19.12.2026, nur Testliste)
 // pvp_type, den der Prüfer für diese Arten sehen muss (sonst wurde ein anderes Match als Test-Match hochgeladen)
@@ -97,8 +98,7 @@ export async function tokenUid(req, db) {
   return r ? r.uid : null;
 }
 export async function sessionUid(req, db) {
-  let tok = "";
-  for (const p of (req.headers.get("cookie") || "").split(/;\s*/)) { const i = p.indexOf("="); if (i > 0 && p.slice(0, i) === "hfh_s") tok = decodeURIComponent(p.slice(i + 1)); }
+  const tok = cookie(req, "hfh_s");
   if (!tok || tok.length > 100) return null;
   const row = await db.prepare(`SELECT uid, expires FROM sessions WHERE th = ?`).bind(await sha256(tok)).first().catch(() => null);
   return row && row.expires >= Date.now() ? row.uid : null;
@@ -168,6 +168,7 @@ export async function unclear(db, sid, rows, by) {
 // Entscheidung über wartende Belege eines Matches: rows = [{k, st: "y"|"n", why}]. "y" zählt jetzt und gibt Punkte. Jeder Beleg wird
 // nur einmal entschieden (erst umschreiben, dann zählen: zwei Aufrufe zugleich zählen nicht doppelt).
 export async function decide(db, L, sid, rows, by) {
+  memo.clear();
   const up = await db.prepare(`SELECT mh, t, srv FROM client_simdata WHERE id = ?`).bind(sid).first();
   if (!up) return { error: "not_found" };
   const yes = [];
@@ -205,6 +206,7 @@ async function settle(db, sid, mh, why) {
 
 // Ergebnis des Prüfers für einen Upload (vom Bot). Einmal je Upload; ein zweiter Aufruf ändert nichts.
 export async function applyScan(db, L, sid, scan, verify = false) {
+  memo.clear();
   const up = await db.prepare(`SELECT * FROM client_simdata WHERE id = ?`).bind(sid).first();
   if (!up) return { error: "not_found" };
   const claim = await db.prepare(`SELECT mh, uid, srv FROM st_claims WHERE mh = ?`).bind(up.mh).first();
@@ -235,6 +237,7 @@ export async function applyScan(db, L, sid, scan, verify = false) {
 
 // "dieses Match war von mir" (Client, nach dem anonymen Upload)
 async function claim(req, db, L, uid, b, verify) {
+  memo.clear();
   const mh = String(b.mh || "").toLowerCase(), kind = String(b.kind || ""), srvIn = String(b.srv || "");
   if (!/^[0-9a-f]{64}$/.test(mh)) return err("match");
   if (!KINDS.has(kind)) return err("kind");
@@ -340,13 +343,30 @@ export async function summary(db, L) {
   return { need: L.need, servers, testers: t ? t.u : 0, credits: t ? t.n : 0 };
 }
 
+// Offene Seiten, Client und Bot fragen den Stand etwa jede Minute ab: kurz im Speicher halten (spart D1-Lesezeilen) und
+// mit ETag antworten (unverändert = 304 ohne Inhalt).
+const MEMO_MS = 20e3, memo = new Map();
+export const resetMemo = () => memo.clear();
+async function cached(req, db, key, make) {
+  let m = memo.get(key);
+  if (!m || m.db !== db || Date.now() - m.at >= MEMO_MS) {
+    const body = JSON.stringify(await make());
+    const h = new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(body)));
+    m = { at: Date.now(), db, body, tag: '"' + [...h.slice(0, 10)].map(x => x.toString(16).padStart(2, "0")).join("") + '"' };
+    memo.set(key, m);
+  }
+  const headers = { "content-type": "application/json", "cache-control": "public, max-age=5, must-revalidate", etag: m.tag };
+  const had = (req.headers && req.headers.get("if-none-match") || "").replace(/^W\//, "");
+  return had === m.tag ? new Response(null, { status: 304, headers }) : new Response(m.body, { status: 200, headers });
+}
+
 export async function onRequest({ request: req, env }) {
   const db = env.ACCOUNTS_DB; if (!db) return err("off", 503);
   try {
     await ensure(db);
     const url = new URL(req.url), q = url.searchParams, L = await loadList(env, req);
     if (req.method === "GET") {
-      if (q.get("summary")) return json(await summary(db, L), 200, { "cache-control": "public, max-age=60" });
+      if (q.get("summary")) return cached(req, db, "summary", () => summary(db, L));
       if (q.get("checks")) {   // Gesamtstand des Prüfers (wie window.HFH_CHK in wiki/lib/herkunft-checks.js), leer = noch keiner
         const c = await db.prepare(`SELECT data FROM st_checks WHERE id = 1`).first();
         return json(c ? JSON.parse(c.data) : {}, 200, { "cache-control": "public, max-age=300" });
@@ -358,7 +378,7 @@ export async function onRequest({ request: req, env }) {
       }
       const srv = q.get("server") || "gl";
       if (!L.srv.has(srv)) return err("server");
-      return json({ srv, need: L.need, n: await counts(db, srv), p: await waiting(db, srv) }, 200, { "cache-control": "public, max-age=5" });
+      return cached(req, db, "srv:" + srv, async () => ({ srv, need: L.need, n: await counts(db, srv), p: await waiting(db, srv) }));
     }
     if (req.method === "POST") {
       if (!(await hasTable(db, "client_tokens"))) return err("token", 401);

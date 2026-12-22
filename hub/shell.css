@@ -87,6 +87,11 @@ body.m-top #bar { position:fixed; top:var(--head); left:0; right:0; height:var(-
 #bar .bsep { width:1px; background:var(--line); margin:9px 6px; }
 #bar .bfill { flex:1; }
 #bar .tab.own .ti { font-size:15px; }
+/* Reiter ziehen (22.12.2026) */
+#bar [data-k], #side [data-k] > a, #side a[data-k] { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+#bar .tabdrag { position:relative; z-index:60; cursor:grabbing; background:var(--bar2); border-radius:8px 8px 0 0; box-shadow:0 4px 16px rgba(0,0,0,.45); }
+#side .tabdrag { position:relative; z-index:5; background:var(--bar2); border-radius:9px; box-shadow:0 4px 16px rgba(0,0,0,.45); }
+#bar.sorting, #bar.sorting * { cursor:grabbing !important; } #bar.sorting .ddp { display:none !important; }
 /* Sprache + Ansicht in der Kopfleiste (22.12.2026): nur PC/Tablet mit Menü oben; am Handy und im Menü links stehen sie in der Seitenleiste */
 #topopts { display:none; }
 body.m-top #topopts { display:flex; align-items:center; gap:4px; flex:none; margin-left:6px; }

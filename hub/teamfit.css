@@ -1,0 +1,73 @@
+/* Box "Best potentials & memories for this team" (hub/teamfit-ui.js), in the CC simulator and on the Peak page. */
+.tf { padding: 16px; border-radius: 14px; border: 1px solid var(--accent, #f08a24); margin: 12px 0 24px; background: var(--surface-2, #1b2230); overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.55; color: var(--ink, #eef2f8); }
+.tf h3 { margin: 0 0 6px; font-size: 17px; }
+.tf h4 { margin: 18px 0 6px; font-size: 15px; }
+.tf h6 { margin: 0 0 6px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3, #9aa6b8); }
+.tf p { margin: 6px 0; }
+.tf-lead { color: var(--ink-2, #cfd6e2); max-width: 72ch; }
+.tf-team { font-size: 12.5px; color: var(--ink-3, #9aa6b8); margin: 8px 0; }
+.tf-row { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 10px 0; align-items: center; }
+.tf-row .chip[disabled] { opacity: .55; }
+.tf-full { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; margin-left: 6px; }
+.tf-full input { width: 16px; height: 16px; accent-color: var(--accent, #f08a24); }
+.tf-est, .tf-status { font-size: 12.5px; color: var(--ink-3, #9aa6b8); }
+.tf-status { display: block; min-height: 1.2em; margin-top: 4px; }
+.tf-note { font-size: 12.5px; color: var(--ink-3, #9aa6b8); max-width: 78ch; }
+.tf-note.warn, .tf-from.warn { color: #ffb454; }
+.tf-pm { font-weight: 400; color: var(--ink-3, #9aa6b8); font-size: .92em; white-space: nowrap; }
+.tf-prog { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; margin: 6px 0 2px; }
+.tf-prog i { display: block; height: 100%; width: 0; background: var(--accent, #f08a24); transition: width .4s linear; }
+.tf-sum p b { color: var(--accent, #f08a24); white-space: nowrap; }
+
+.tf-bars { display: grid; gap: 8px; margin: 12px 0 6px; max-width: 640px; }
+.tf-bar { display: grid; grid-template-columns: minmax(120px, 190px) minmax(40px, 1fr) auto; gap: 2px 10px; align-items: center; }
+.tf-bar small { grid-column: 1 / -1; font-size: 11.5px; color: var(--ink-3, #9aa6b8); margin-top: -2px; }
+.tf-bl { font-weight: 700; }
+.tf-bt, .tf-wt { height: 10px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.tf-bt i, .tf-wt i { display: block; height: 100%; border-radius: 99px; background: var(--accent, #f08a24); }
+.tf-bar.g .tf-bt i { background: #7f8ea8; }
+.tf-bar.v .tf-bt i { background: #46c08a; }
+.tf-bt i.neg { background: #e0645c !important; }
+.tf-bv { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.tf-wl { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.tf-wl li { display: grid; grid-template-columns: minmax(130px, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 6px 8px; border-radius: 10px; background: rgba(255, 255, 255, .04); }
+.tf-wn { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
+.tf-wn small { flex-basis: 100%; font-size: 11.5px; color: var(--ink-3, #9aa6b8); }
+.tf-wc { display: grid; grid-template-columns: auto minmax(30px, 1fr); gap: 2px 8px; align-items: center; min-width: 0; }
+.tf-wc em { font-style: normal; font-size: 11.5px; color: var(--ink-3, #9aa6b8); }
+.tf-wv { grid-column: 1 / -1; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 12.5px; }
+.tf-wv.dim { font-weight: 400; color: var(--ink-3, #9aa6b8); }
+.tf .tf-head { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; flex: none; display: inline-block; vertical-align: middle; }
+.tf .tf-head img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.tf-card { border-top: 1px solid var(--line, rgba(255, 255, 255, .14)); padding: 8px 0; }
+.tf-card > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 36px; }
+.tf-cs { font-size: 12px; color: var(--ink-3, #9aa6b8); flex-basis: 100%; }
+.tf-cols { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); margin: 8px 0 4px; }
+.tf-col { padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, .04); border-left: 3px solid var(--accent, #f08a24); min-width: 0; }
+.tf-col.v { border-left-color: #46c08a; }
+.tf-mem { margin: 2px 0; }
+.tf-tier { font-size: 11px; padding: 1px 6px; border-radius: 99px; background: rgba(255, 255, 255, .12); margin-left: 4px; }
+.tf-build { margin: 10px 0 2px; }
+.tf-sets { font-weight: 700; }
+.tf-mains, .tf-subs { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 6px; align-items: center; }
+.tf-slot, .tf-sub { font-size: 12px; padding: 2px 8px; border-radius: 8px; background: rgba(255, 255, 255, .07); }
+.tf-slot b { color: var(--ink-3, #9aa6b8); margin-right: 4px; }
+.tf-sub.top { background: color-mix(in srgb, var(--accent, #f08a24) 28%, transparent); font-weight: 700; }
+.tf-lbl { flex-basis: 100%; font-size: 11.5px; color: var(--ink-3, #9aa6b8); }
+.tf-pieces { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; font-size: 12.5px; }
+.tf-pieces small { display: block; font-size: 11.5px; color: var(--ink-3, #9aa6b8); }
+.tf-why { margin-top: 8px; font-size: 12.5px; }
+.tf-why summary { cursor: pointer; color: var(--ink-2, #cfd6e2); }
+.tf-why ul { margin: 6px 0; padding-left: 18px; }
+.tf-apply { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.tf .btn { white-space: normal; height: auto; }
+.tf-foot { margin-top: 12px; }
+@media (max-width: 560px) {
+  .tf { padding: 12px; }
+  .tf-bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .tf-bar .tf-bt { grid-column: 1 / -1; order: 3; }
+  .tf-wl li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .tf-wn { grid-column: 1 / -1; }
+}

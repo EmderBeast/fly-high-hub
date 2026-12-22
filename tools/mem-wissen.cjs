@@ -2,7 +2,7 @@
 // Unterschied sie machen"). Liest die gemessenen Memory-Vergleiche der besten CC-Teams (HFH.MEM_CMP in cc/index.html) und baut je
 // Charakter einen Eintrag "CC memory test: <Name>" (kind "cc-memtest") für search_wiki.
 // Aufruf: node tools/mem-wissen.cjs            -> schreibt chat-api/memwissen.json und tauscht die Einträge in chat-api/daten.js
-// Für den Discord-Bot: chat-api/memwissen.json nach wissen-hub/ kopieren (wird wie extra.json geladen, siehe tools/chat-wissen.cjs).
+// Kommt mit tools/wissen/build.cjs in den Web-Chat und in discord/wissen.json (Discord-Bot).
 const fs = require("fs");
 const path = require("path");
 const ROOT = path.join(__dirname, "..");

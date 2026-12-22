@@ -17,7 +17,11 @@ for (const m of wk.matchAll(/\{ id: "([\w.-]+)", page: "[\w:-]+"([^{}]*?)t: \{/g
 const sp = wk.match(/const SPVID = (\{[^}]*\})/);
 if (sp) for (const [c, id] of Object.entries(new Function("return " + sp[1])())) list.push({ id, char: +c });
 const jsonOf = (id) => [id, id.replace(/-v\d+$/, ""), id + "-v2"].map((x) => path.join(__dirname, "videos", x + ".json")).find((f) => fs.existsSync(f));
+const { has, onDisk } = require("./vidfiles.cjs");
+// Länge der Videos, die schon in R2 liegen: aus dem letzten Lauf (vidmeta.js), neu gemessen wird nur, was in wiki/vid liegt
+const OLD = (() => { try { const w = {}; new Function("window", fs.readFileSync(path.join(HUB, "wiki/lib/vidmeta.js"), "utf8"))(w); return w.HFH_VIDMETA || {}; } catch (e) { return {}; } })();
 const lenOf = (id) => {
+  if (![id + "/f.m3u8", id + "-f.mp4"].some(onDisk) && [id + "/f.m3u8", id + "-f.mp4"].some(has)) return (OLD[id] || {}).len || 0;
   const hls = path.join(VID, id, "f.m3u8");
   if (fs.existsSync(hls)) return Math.round([...fs.readFileSync(hls, "utf8").matchAll(/#EXTINF:([\d.]+)/g)].reduce((a, m) => a + +m[1], 0));
   const mp4 = path.join(VID, id + "-f.mp4"); if (!fs.existsSync(mp4)) return 0;

@@ -3,7 +3,7 @@
 // Alles läuft über das Hub-Konto (Discord-Login), nichts davon geht ans Spiel oder an Garena.
 //
 // Mit Token (Header  Authorization: Bearer <Client-Token>):
-//   GET  /api/client/social                     → {me:{code,name,avatar}, friends:[…], incoming:[…], outgoing:[…], invites:[…]}
+//   GET  /api/client/social                     → {me:{code,name,avatar}, friends:[…], incoming:[…], outgoing:[…], invites:[…], duels:[…]}
 //   POST /api/client/social {op:"presence", state, mode, server, detail, badge}   eigener Status (der Client schickt ihn
 //                                                 bei jeder Änderung und sonst etwa jede Minute; online = in den letzten 150 s)
 //   POST /api/client/social {op:"add", code}    Anfrage an einen Freundescode; hat der andere schon angefragt → befreundet
@@ -11,6 +11,7 @@
 //   POST /api/client/social {op:"invite", code, server, mode, note}   Einladung an einen Freund (höchstens 20 je 10 Minuten)
 //   POST /api/client/social {op:"invite_done", id}                    Einladung gesehen/erledigt
 // Der Freundescode ("ABCD-EFGH") wird beim ersten Aufruf angelegt. Status sehen nur bestätigte Freunde.
+import { ensureDuel, duelsOf } from "./duel.js";
 const ONLINE_MS = 150e3, INVITE_TTL = 30 * 60e3, INVITE_WINDOW = 10 * 60e3, INVITE_MAX = 20, MAX_FRIENDS = 200, MAX_REQ = 100;
 const STATES = new Set(["menu", "lobby", "match", "idle"]);
 const SCHEMA = [
@@ -19,7 +20,8 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS client_friends_b ON client_friends(b, state)`,
   `CREATE TABLE IF NOT EXISTS client_invites (id INTEGER PRIMARY KEY AUTOINCREMENT, src TEXT NOT NULL, dst TEXT NOT NULL, data TEXT, at INTEGER)`,
   `CREATE INDEX IF NOT EXISTS client_invites_dst ON client_invites(dst, at)`,
-  `CREATE INDEX IF NOT EXISTS client_invites_src ON client_invites(src, at)`
+  `CREATE INDEX IF NOT EXISTS client_invites_src ON client_invites(src, at)`,
+  `CREATE TABLE IF NOT EXISTS client_blocks (a TEXT NOT NULL, b TEXT NOT NULL, at INTEGER, PRIMARY KEY (a, b))`   // Blockieren: people.js
 ];
 let schemaOk = null;
 const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
@@ -67,8 +69,10 @@ async function view(db, user) {
   for (const r of inc.results || []) if (r.state === "req") incoming.push(r);
   const inv = await db.prepare(`SELECT i.id, i.data, i.at, s.code, u.name FROM client_invites i JOIN client_social s ON s.uid = i.src
       JOIN users u ON u.id = i.src WHERE i.dst = ? AND i.at > ? ORDER BY i.at DESC LIMIT 20`).bind(user.id, now - INVITE_TTL).all();
+  // 1v1 (duel.js) gleich mit, damit der Client dafür nicht extra fragen muss
+  const duels = await ensureDuel(db).then(() => duelsOf(db, user.id, now)).catch(() => []);
   return json({
-    me: { code, name: user.name, avatar: user.avatar },
+    me: { code, name: user.name, avatar: user.avatar }, duels,
     friends: friends.map(r => person(r, now)).sort((x, y) => (y.online - x.online) || (y.seen - x.seen)),
     incoming: incoming.map(r => ({ code: r.code, name: r.name, avatar: r.avatar, at: r.at })),
     outgoing: outgoing.map(r => ({ code: r.code, name: r.name, at: r.at })),
@@ -99,6 +103,10 @@ async function op(req, db, user) {
   if (other.uid === user.id) return err("self");
   const rel = (a, c) => db.prepare(`SELECT state FROM client_friends WHERE a = ? AND b = ?`).bind(a, c).first();
   if (o === "add") {
+    // blockiert (egal von wem): keine Anfrage. Dem Blockierten wird das nicht verraten, er sieht dieselbe Antwort wie sonst
+    const bl = await db.prepare(`SELECT a FROM client_blocks WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)`).bind(user.id, other.uid, other.uid, user.id).all();
+    if ((bl.results || []).some(x => x.a === user.id)) return err("you_blocked", 409);
+    if ((bl.results || []).length) return json({ ok: true, state: "requested", name: other.name });
     const mine = await rel(user.id, other.uid), theirs = await rel(other.uid, user.id);
     if (mine && mine.state === "ok") return json({ ok: true, state: "friends" });
     const n = await db.prepare(`SELECT COUNT(*) AS n FROM client_friends WHERE a = ?`).bind(user.id).first();
