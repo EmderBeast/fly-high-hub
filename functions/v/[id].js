@@ -11,15 +11,21 @@ const refQuery = (req, url) => {
 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+// Ersetzte Videos: schon geteilte /v/-Links zeigen die neue Fassung (wie VIDALIAS in wiki/lib/wiki.js)
+const ALIAS = { "peak-team-nekoma-2026-12-14": "peak-team-nekoma-2026-12-22", "peak-team-nekoma-2026-12-16": "peak-team-nekoma-2026-12-22" };
+
 export async function onRequest({ request, env, params }) {
-  const url = new URL(request.url), id = String(params.id || "").replace(/[^\w.\-]/g, "");
-  const t = /^\d+$/.test(url.searchParams.get("t") || "") ? url.searchParams.get("t") : "";   // ?t=98: Kapitel, springt auf der Seite an die Stelle
-  const target = `${url.origin}/#video/${encodeURIComponent(id)}${t ? "/" + t : ""}`, go = `${url.origin}/${refQuery(request, url)}#video/${encodeURIComponent(id)}${t ? "/" + t : ""}`;
+  const url = new URL(request.url);
+  let id = String(params.id || "").replace(/[^\w.\-]/g, "");
   let v = null;
   try {
     const r = await env.ASSETS.fetch(new URL("/discord/videos.json", url.origin));
-    if (r.ok) v = ((await r.json()).videos || {})[id] || null;
+    if (r.ok) { const all = (await r.json()).videos || {};
+      if (all[ALIAS[id]]) id = ALIAS[id];   // erst wenn die neue Discord-Fassung gebaut ist
+      v = all[id] || null; }
   } catch (e) {}
+  const t = /^\d+$/.test(url.searchParams.get("t") || "") ? url.searchParams.get("t") : "";   // ?t=98: Kapitel, springt auf der Seite an die Stelle
+  const target = `${url.origin}/#video/${encodeURIComponent(id)}${t ? "/" + t : ""}`, go = `${url.origin}/${refQuery(request, url)}#video/${encodeURIComponent(id)}${t ? "/" + t : ""}`;
   if (!v || !v.full) return Response.redirect(go, 302);
   const title = v.t || id, video = `${url.origin}/${v.full.u}?v=${v.full.b}`, img = `${url.origin}/wiki/vid/${id}.jpg`;
   const mins = v.d ? `${Math.floor(v.d / 60)}:${String(v.d % 60).padStart(2, "0")} min · ` : "";
