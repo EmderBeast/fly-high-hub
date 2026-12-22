@@ -4526,11 +4526,18 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 // CALIB 44 (22.12.2026, version 4.63.313): two rules from the replay of 48 captured CC matches. ukaiAllUlts: Coach Ukai's -2 reaches
 //   every Ult of his target, with Korai (Winter Sports) R4 also the Versatile contacts. shS4Now: Shirabu (Blazing Beach) S4 in an
 //   awakening, the S3 buffs count for the set that casts them.
-HFH.CALIB = 44;
+// CALIB 45 (22.12.2026, version 4.63.314): from the replay of 48 captured CC matches of normal length (792 own blocks, 113 awakenings).
+//   Block: our block only gets the ball in 44 % at the 1st opponent attack of a rally (199 of 453) and in 34 % afterwards (114 of 339),
+//   not in 95 %. The shares per touched ball follow so that points and balls back per block stay as measured: blockKill1 0.146
+//   (29 of 199), blockBack1 0.435 (74 of 170), blockKill 0.82 (94 of 114), blockBack 0 (1 of 20).
+//   Awakening, two rules, each can be switched alone: awakenWait (a full bar after our receive or save waits for our set, after our
+//   point for our serve; that contact awakens, is boosted and free; a serve as the last of the 8 touches is not boosted) and
+//   awakenTouchOnly (a block that does not touch the ball does not use up one of the 8 touches: 126 of 126).
+HFH.CALIB = 45;
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   finishLastRally: true, blockTimeOnce: true, pSpikePoint: 1, firstSpikeReceived: 'prob', memBench: false,
-  blockHit1: 0.95, blockHit2: 0.95, blockKill: 0.24, blockKill1: 0.074, blockKillCrit: 1, blockBack: 0, blockBack1: 0.227, blockStreak: false, pOppFreeBall: 0.088, pOppFreeBall1: 0.225,
+  blockHit1: 0.44, blockHit2: 0.34, blockKill: 0.82, blockKill1: 0.146, blockKillCrit: 1, blockBack: 0, blockBack1: 0.435, blockStreak: false, pOppFreeBall: 0.088, pOppFreeBall1: 0.225,
   pSpikeScore: {first: 0.04, later: 1, opp2: 0.92}, pOppCrit: 0.05,
   fgAll: true, kuS3Turns: 1, oiR2: 'nc', suR4eLoss: true,
   lateFlat: true, critAdd: false, critMult: 2, kAll: true, freeNoReceive: true, spikeSkillFirst: true, setSkillFirst: true, setterCdOnly: true, oiR2Touch: true, koS1Self: true, serveNcFirst: true, kuS3Pre: true, koR4Ult: true, korS3Round: true, blockers: [0, 0.06, 0.94], blockScore: 'lead', blockFollowTouch: false, oppBlockTouch: true,
@@ -4556,16 +4563,19 @@ HFH.defaultCC = () => ({
                               // 0.45: 5 of 14 of Korai's spikes, 1.56 spikes per rally)
   pKillBlock: 0.15,           // old block model (only without blockHit1/blockHit2/blockKill): our block ends the rally
   pBlockTouch: 0.5,           // old block model: otherwise the block touches the ball
-  blockHit1: 0.95,            // chance our block gets the ball at the 1st opponent attack of a rally (null = from pKillBlock/pBlockTouch)
-  blockHit2: 0.95,            // same from the 2nd opponent attack of a rally on
-  blockKill: 0.24,            // share of blocked balls that end the rally from the 2nd opponent attack on (4.63.199 server: 11 of 48 = 23 % of blocks;
-                              // 0.47 before, video: 4 of 8)
-  blockKill1: 0.074,          // the same for the 1st opponent attack of a rally (4.63.199 server: 5 of 70 = 7 %; 0 before, video: 0 of 9; null = blockKill)
+  blockHit1: 0.44,            // chance our block gets the ball at the 1st opponent attack of a rally (null = from pKillBlock/pBlockTouch).
+                              // 4.63.314, 48 CC captures: 199 of 453; 0.95 before, which turned nearly every block into the air into a touch
+  blockHit2: 0.34,            // same from the 2nd opponent attack of a rally on (4.63.314: 114 of 339; 0.95 before)
+  blockKill: 0.82,            // share of blocked balls that end the rally from the 2nd opponent attack on (4.63.314: 94 of 114, that is 28 % of
+                              // these blocks; 0.24 of 95 % = 23 % before, 4.63.199 server: 11 of 48; 0.47 before, video: 4 of 8)
+  blockKill1: 0.146,          // the same for the 1st opponent attack of a rally (4.63.314: 29 of 199, that is 6 % of these blocks; 0.074 of 95 % = 7 %
+                              // before, 4.63.199 server: 5 of 70; 0 before, video: 0 of 9; null = blockKill)
   blockStreak: false,         // if the 1st block of a rally gets the ball, the 2nd one does too
   blockKillCrit: 1,           // a critical block raises the share of direct points by this factor (1 = no effect)
   blockBack: 0,               // share of the other blocked balls that go back over the net (the opponent receives and attacks again),
-                              // from the 2nd opponent attack on (4.63.199 server: 0 of 48; 0.06 before)
-  blockBack1: 0.227,          // the same at the 1st opponent attack of a rally (4.63.199 server: 14 of 70 = 20 % of blocks; null = blockBack)
+                              // from the 2nd opponent attack on (4.63.314: 1 of 20; 4.63.199 server: 0 of 48; 0.06 before)
+  blockBack1: 0.435,          // the same at the 1st opponent attack of a rally (4.63.314: 74 of 170, that is 16 % of these blocks; 0.227 before,
+                              // 4.63.199 server: 14 of 70 = 20 % of blocks; null = blockBack)
   pSpikeScore: {first: 0.04, later: 1, opp2: 0.92}, // rule firstSpikeReceived 'prob': our spike scores (4.63.199 server, 111 spikes in 6 matches:
                               // 1st spike of a rally while the opponent attacked at most once 2 of 57 (0.30 before), a later one 14 of 14,
                               // after 2 real opponent attacks 37 of 40)
@@ -4720,6 +4730,13 @@ HFH.defaultCC = () => ({
                               // check "block Ult over 8" ignores the cut
   shS4Now: true,              // 4.63.313 (the user 22.12.2026): Shirabu (Blazing Beach) S4 in an awakening: the +Strength / +Awareness
                               // of S3 already count for the set that casts them (43 sets of 15 captured matches); false: only after the set
+  awakenWait: true,           // 4.63.314 (the user's yes 22.12.2026): when the bar is full the game does not awaken in every phase. After our
+                              // receive (or save) it waits for the set, after a point of ours for our serve; that set or serve awakens, is already
+                              // boosted and does not use up one of the 8 touches. The same when the set or serve fills the bar itself. A block or
+                              // attack that fills the bar awakens at once and is not boosted (as before). A serve as the last of the 8 touches is
+                              // no longer boosted. Replay of 48 captured CC matches: fits 99 of 113 starts
+  awakenTouchOnly: true,      // 4.63.314 (the user's yes 22.12.2026): a block that does not touch the ball does not use up one of the 8
+                              // touches of the awakening (game: 126 of 126; a block with a touch counts, 86 of 90)
   pickSkillFirst: true,       // 4.63.312 (the user 22.12.2026): block and receive on auto like the attack (spikeSkillFirst): nobody has a real Ult
                               // for the action ready -> a player with a ready skill for it goes first, even if a player without one has the
                               // higher Block/Receive; among them the higher value. Game code (FilterReleasableSkills, GetAutoReleaseSkill) and
@@ -4930,6 +4947,12 @@ HFH.migrateCC = cc => {
   if (v < 43) { cc.pickSkillFirst = true; cc.blockUltRand = false; cc.blockLeadNear = 0; }
   // CALIB 44 (4.63.313): Coach Ukai cuts every Ult of his target, Shirabu (Blazing Beach) S4 buffs count for the same set
   if (v < 44) { cc.ukaiAllUlts = true; cc.shS4Now = true; }
+  // CALIB 45 (4.63.314): the two awakening rules, and the block values of the captures unless somebody had set his own
+  if (v < 45) {
+    cc.awakenWait = true; cc.awakenTouchOnly = true;
+    const old = {blockHit1: 0.95, blockHit2: 0.95, blockKill: 0.24, blockKill1: 0.074, blockBack: 0, blockBack1: 0.227};
+    for (const k in old) if (cc[k] == null || +cc[k] === old[k]) cc[k] = C[k];
+  }
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -5299,7 +5322,7 @@ class Sim {
     const m = this.modsFor(p, name);
     return ((p.secBase[name] || 0) + m.flat + m.late + m.pct + m.base) * m.mul;
   }
-  isAwakened() { return this.permanentAwakening || this.awakening > 0; }
+  isAwakened() { return this.permanentAwakening || (this.awakening > 0 && !this.awakenPause); }
 
   // ------------- buffs
   addBuff(p, key, stat, val, o) {
@@ -5420,9 +5443,11 @@ class Sim {
     if (n > 0) { this.moraleGained = (this.moraleGained || 0) + n; if (this.permanentAwakening || this.awakening > 0) this.moraleAwake = (this.moraleAwake || 0) + n; }
     if (this.permanentAwakening || this.awakening > 0) return;
     this.morale += n;
-    if (this.morale >= (this.cc.awakening.at != null ? +this.cc.awakening.at : 120)) { this.morale = 0; this.awakenedOnce = true; /* Bokuto (UR)'s memory: +touches once its wearer stands or has stood on the court; it goes on after he is subbed out (the tester, 11.11.2026) */ this.awakening = this.cc.awakening.touches + (this.awakenBonusTouches || 0) + (this.awakenBonusSrc || []).reduce((t, x) => t + (this.cc.memBench || x.p.onCourt || x.p.everOnCourt ? x.n : 0), 0); this.L('Team-Morale-Awakening!'); this.emit('awaken', {}); }
+    if (this.morale >= (this.cc.awakening.at != null ? +this.cc.awakening.at : 120)) { if (this.cc.awakenWait !== false && this.awakenHold) { this.awakenReady = true; return; } this.awakenReady = false; this.morale = 0; this.awakenedOnce = true; /* Bokuto (UR)'s memory: +touches once its wearer stands or has stood on the court; it goes on after he is subbed out (the tester, 11.11.2026) */ this.awakening = this.cc.awakening.touches + (this.awakenBonusTouches || 0) + (this.awakenBonusSrc || []).reduce((t, x) => t + (this.cc.memBench || x.p.onCourt || x.p.everOnCourt ? x.n : 0), 0); this.L('Team-Morale-Awakening!'); this.emit('awaken', {}); }
   }
   // a forced exit (e.g. Shirabu BB's Focused Set) also ends a lasting awakening such as Bokuto (School Festival)'s; it is entered again from morale
+  awakenRelease() { this.awakenHold = null; if (this.awakenReady) this.addMorale(0); }
+  awakenBlockTouch(a) { if (a && a.awakeTouch) { a.awakeTouch = false; if (this.awakening > 0 && !this.permanentAwakening) { this.awakening--; if (this.awakening === 0) this.emit('awakenEnd', {}); } } }
   exitAwakening() { if (this.awakening > 0 || this.permanentAwakening) { this.awakening = 0; this.permanentAwakening = false; this.emit('awakenEnd', {}); } }
   oppDebuff(row, key, nc) { this.opp.debuffs = this.opp.debuffs.filter(d => d.key !== key); this.opp.debuffs.push({row, key, nc, from: this.curSrc}); }
   oppHasDebuff(row) { return this.opp.debuffs.some(d => d.row === row || d.row === 'all' || (row === 'any')); }
@@ -5451,6 +5476,8 @@ class Sim {
   // ------------- the core action
   act(p, type, o) {
     o = o || {};
+    if (this.cc.awakenWait !== false && (type === 'set' || type === 'serve') && !this.isAwakened()) { const at = this.cc.awakening.at != null ? +this.cc.awakening.at : 120; if (this.awakenReady || this.morale + this.cc.awakening.gainTouch >= at) { this.awakenHold = null; this.morale = Math.max(this.morale, at); this.addMorale(0); this.awakenFree = true; } }
+    if (this.cc.awakenWait !== false && type === 'serve' && this.awakening === 1 && !this.permanentAwakening && !this.awakenFree) this.awakenPause = true;
     const sub = o.sub || (type === 'spike' ? p.spikeSub || 'power' : null);
     let skill = o.noSkill ? null : (o.skill || this.pickSkill(p, type, sub));
     const a = {actor: p, type, sub, skill, isSkill: !!skill, isUlt: !!(skill && skill.isUlt()), bonus: [], mult: o.mult || 1, forceCrit: false, noCrit: false,
@@ -5542,8 +5569,13 @@ class Sim {
     this.spend((sameJump ? 0 : this.cc.time.touch) + (skill ? this.cc.time.skill : 0) + (a.isUlt ? this.cc.time.ult : 0));
     // 4.63.274: only a touch made in the awakening counts down its 8 touches; the touch that fills the bar was not boosted
     const wasAwake = this.isAwakened();
+    if (this.cc.awakenWait !== false && (type === 'receive' || type === 'save')) this.awakenHold = 'set';
     this.addMorale(this.cc.awakening.gainTouch + (skill ? this.cc.awakening.gainSkill : 0));
-    if (wasAwake && this.awakening > 0 && !this.permanentAwakening) { this.awakening--; if (this.awakening === 0) this.emit('awakenEnd', {}); }
+    if (this.awakenPause) { this.awakenPause = false; this.awakening = 0; this.emit('awakenEnd', {}); }
+    else if (this.awakenFree) this.awakenFree = false;
+    else if (this.cc.awakenTouchOnly !== false && type === 'block') a.awakeTouch = wasAwake;
+    else if (wasAwake && this.awakening > 0 && !this.permanentAwakening) { this.awakening--; if (this.awakening === 0) this.emit('awakenEnd', {}); }
+    if (type !== 'receive' && type !== 'save') this.awakenRelease();
     p.lastSkillType = skill ? (skill.ctype || type) : p.lastSkillType;
     this.tick('touch');
     this.emit('action', a);
@@ -5843,6 +5875,7 @@ class Sim {
       this.blockStats.n++; this.blockStats[res]++; if (idx === 0) { this.blockStats.first++; if (res !== 'miss') this.blockStats.firstHit++; } else { this.blockStats.later++; if (res !== 'miss') this.blockStats.laterHit++; }
       // a block that wins the point or sends the ball back is PERFECT (seen in the game)
       const quality = res === 'kill' || res === 'back' ? 'PERFECT' : res === 'touch' ? 'GOOD' : 'BAD';
+      if (res !== 'miss') this.awakenBlockTouch(acts[0]);
       for (const x of acts) this.markQ(x, quality);
       this.emit('blockEnd', {acts, multi, res, quality, total, blockers: order, spike});
       this.blockCtx = null;
@@ -6011,8 +6044,8 @@ class Sim {
   }
   finishRally(winner) {
     if (!winner) winner = this.ended ? null : 'us';
-    if (winner === 'us') { this.points.us++; this.score += this.cc.pointBonus || 0; this.addMorale(this.cc.awakening.gainPoint); this.L(`Punkt für uns (${this.points.us}:${this.points.opp})`); this.emit('score', {scorer: this.lastScorer, action: this.lastScoreAction, blockers: this.lastScoreBlockers || null}); }
-    else if (winner === 'opp') { this.points.opp++; this.addMorale(+this.cc.awakening.gainLose || 0); this.L(`Punkt für Gegner (${this.points.us}:${this.points.opp})`); this.emit('concede', {}); }
+    if (winner === 'us') { this.points.us++; this.score += this.cc.pointBonus || 0; if (this.cc.awakenWait !== false) this.awakenHold = 'serve'; this.addMorale(this.cc.awakening.gainPoint); this.L(`Punkt für uns (${this.points.us}:${this.points.opp})`); this.emit('score', {scorer: this.lastScorer, action: this.lastScoreAction, blockers: this.lastScoreBlockers || null}); }
+    else if (winner === 'opp') { this.points.opp++; this.awakenHold = null; this.addMorale(+this.cc.awakening.gainLose || 0); this.L(`Punkt für Gegner (${this.points.us}:${this.points.opp})`); this.emit('concede', {}); }
     this.emit('turnEnd', {rally: this.rally, winner});
     this.tick('turn');
     if (this.opp.noMoraleTurns > 0) this.opp.noMoraleTurns--;
@@ -7585,7 +7618,7 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.313';
+HFH.VERSION = '4.63.314';
 // cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page "What's new"
 // or when the window "New since your last visit" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.
 HFH.changelog = lang => (HFH.CHANGELOG || []).map(e => ({v: e.v, date: e.date, items: e[lang] || e.en}));
@@ -12496,7 +12529,7 @@ HFH.POT_GUIDE = {date: '18.12.2026', ver: '4.63.308', tieN: 0, groups: {"Power":
 // cc-schlank (tools/cc-schlank.py): big parts that are not needed at the start live in their own files and load on demand:
 // POT_WHY with the Potential guide, CHANGELOG with "What's new", P3D (the 3D view of a match) with the 3D switch,
 // SOON_X (the "?" and fit windows of "Soon in Global") with that view. HFH.lazy(key) -> Promise; a failed download can be tried again.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.fa0d16d615.js', P3D: 'data/play3d.91052956be.js', SOON_X: 'data/soon_extra.7286859b6f.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.fbca06c538.js', P3D: 'data/play3d.91052956be.js', SOON_X: 'data/soon_extra.7286859b6f.js'}, jobs = {};
   return k => jobs[k] || (jobs[k] = HFH[k] ? Promise.resolve(HFH[k]) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = files[k];
     s.onload = () => ok(HFH[k]); s.onerror = () => { delete jobs[k]; s.remove(); no(new Error('load ' + k)); }; document.head.appendChild(s); })); })();
 
@@ -13676,6 +13709,11 @@ const D = {
   'Aus dem Nachspiel von 48 Club-Contest-Mitschnitten: Ukais −2 Netzüberquerungen gelten für jede Ult des Spielers, auf dem der Bonus liegt. Bei Korai (Winter Sports) mit R4 zählen auch die drei Versatile-Kontakte als Ult: Mit Ukai auf Korai kam sein Annahme-Skill 24-mal schon nach 2 Netzüberquerungen wieder (9 Matches), mit einem anderen Coach nie (14 Matches). Aus: nur S4 (bis 4.63.312).': ['From the replay of 48 Club Contest captures: Ukai’s −2 net crossings apply to every Ultimate of the player who carries the bonus. For Korai (Winter Sports) with R4 the three Versatile contacts count as Ultimates too: with Ukai on Korai his receive skill came back after only 2 net crossings 24 times (9 matches), with another coach never (14 matches). Off: only S4 (up to 4.63.312).', 'D’après la relecture de 48 captures du Club Contest : les −2 passages de filet d’Ukai valent pour chaque Ult du joueur qui porte le bonus. Pour Korai (Winter Sports) avec R4, les trois contacts Versatile comptent aussi comme Ult : avec Ukai sur Korai, sa compétence de réception est revenue 24 fois après seulement 2 passages de filet (9 matchs), jamais avec un autre coach (14 matchs). Désactivé : seulement S4 (jusqu’à 4.63.312).', 'Según la repetición de 48 capturas del Club Contest: los −2 cruces de red de Ukai valen para cada Ult del jugador que lleva el bono. Para Korai (Winter Sports) con R4, los tres contactos Versatile también cuentan como Ult: con Ukai en Korai, su habilidad de recepción volvió 24 veces tras solo 2 cruces de red (9 partidos), con otro entrenador nunca (14 partidos). Desactivado: solo S4 (hasta 4.63.312).'],
   'Shirabu (Blazing Beach) S4: Die Buffs zählen schon für das eigene Zuspiel': ['Shirabu (Blazing Beach) S4: the buffs already count for his own set', 'Shirabu (Blazing Beach) S4 : les buffs comptent déjà pour sa propre passe', 'Shirabu (Blazing Beach) S4: los buffs ya cuentan para su propia colocación'],
   'Aus dem Nachspiel von 15 Club-Contest-Mitschnitten: Spielt Shirabu im Awakening seinen FOCUSED SET, zählen Strength und Awareness aus S3 schon für dieses Zuspiel (43 Zuspiele). Die Dauer bleibt 2 Netzüberquerungen. Aus: erst nach dem Zuspiel (bis 4.63.312).': ['From the replay of 15 Club Contest captures: when Shirabu plays his FOCUSED SET in an awakening, the Strength and Awareness of S3 already count for this set (43 sets). The duration stays 2 net crossings. Off: only after the set (up to 4.63.312).', 'D’après la relecture de 15 captures du Club Contest : quand Shirabu joue son FOCUSED SET pendant un éveil, la Strength et l’Awareness de S3 comptent déjà pour cette passe (43 passes). La durée reste de 2 passages de filet. Désactivé : seulement après la passe (jusqu’à 4.63.312).', 'Según la repetición de 15 capturas del Club Contest: cuando Shirabu juega su FOCUSED SET en un despertar, la Strength y la Awareness de S3 ya cuentan para esa colocación (43 colocaciones). La duración sigue siendo de 2 cruces de red. Desactivado: solo después de la colocación (hasta 4.63.312).'],
+  'Awakening: Eine volle Leiste wartet auf unser Zuspiel oder unseren Aufschlag': ['Awakening: a full bar waits for our set or our serve', 'Awakening : une jauge pleine attend notre passe ou notre service', 'Awakening: una barra llena espera a nuestra colocación o nuestro saque'],
+  'Aus dem Nachspiel von 48 Club-Contest-Mitschnitten (passt bei 99 von 113 Starts): Ist die Leiste nach unserer Annahme oder Rettung voll, beginnt das Awakening erst mit unserem Zuspiel. Ist sie nach unserem Punkt voll, beginnt es mit unserem Aufschlag. Dieses Zuspiel oder dieser Aufschlag ist schon verstärkt und verbraucht keinen der 8 Kontakte. Dasselbe gilt, wenn Zuspiel oder Aufschlag die Leiste selbst füllen. Ein Block oder Angriff, der die Leiste füllt, startet das Awakening sofort und ist nicht verstärkt. Ein Aufschlag als letzter der 8 Kontakte ist nicht mehr verstärkt. Aus: Das Awakening beginnt bei jedem Kontakt sofort (bis 4.63.313).': ['From the replay of 48 Club Contest captures (fits 99 of 113 starts): when the bar is full after our receive or save, the awakening only starts with our set. When it is full after our point, it starts with our serve. That set or serve is already boosted and does not use up one of the 8 touches. The same applies when the set or serve fills the bar itself. A block or attack that fills the bar starts the awakening at once and is not boosted. A serve as the last of the 8 touches is no longer boosted. Off: the awakening starts at once at any touch (up to 4.63.313).', 'D’après la relecture de 48 captures du Club Contest (correct pour 99 départs sur 113) : si la jauge est pleine après notre réception ou notre sauvetage, l’Awakening ne commence qu’avec notre passe. Si elle est pleine après notre point, il commence avec notre service. Cette passe ou ce service est déjà renforcé et ne consomme aucun des 8 contacts. Il en va de même quand la passe ou le service remplit lui-même la jauge. Un contre ou une attaque qui remplit la jauge lance l’Awakening aussitôt et n’est pas renforcé. Un service en dernier des 8 contacts n’est plus renforcé. Désactivé : l’Awakening commence aussitôt à chaque contact (jusqu’à 4.63.313).', 'De la repetición de 48 capturas del Club Contest (acierta en 99 de 113 inicios): si la barra está llena tras nuestra recepción o salvada, el Awakening empieza solo con nuestra colocación. Si está llena tras nuestro punto, empieza con nuestro saque. Esa colocación o ese saque ya está potenciado y no gasta ninguno de los 8 toques. Lo mismo vale cuando la colocación o el saque llena la barra por sí mismo. Un bloqueo o ataque que llena la barra inicia el Awakening al instante y no está potenciado. Un saque como último de los 8 toques ya no está potenciado. Desactivado: el Awakening empieza al instante en cualquier toque (hasta 4.63.313).'],
+  'Awakening: Ein Block ohne Ballberührung verbraucht keinen der 8 Kontakte': ['Awakening: a block that does not touch the ball uses up none of the 8 touches', 'Awakening : un contre qui ne touche pas le ballon ne consomme aucun des 8 contacts', 'Awakening: un bloqueo que no toca el balón no gasta ninguno de los 8 toques'],
+  'Aus dem Nachspiel von 48 Club-Contest-Mitschnitten: Geht der Block ins Leere, bleibt der Zähler der 8 Kontakte stehen (126 von 126). Ein Block mit Berührung zählt (86 von 90). Weil 6 von 10 Blocks den Ball nicht berühren, hält ein Awakening damit im Mittel gut einen Kontakt länger. Gehört zu den Block-Chancen oben. Aus: Jeder Block zählt (bis 4.63.313).': ['From the replay of 48 Club Contest captures: when the block misses the ball, the counter of the 8 touches stands still (126 of 126). A block that touches the ball counts (86 of 90). Because 6 of 10 blocks do not touch the ball, an awakening lasts a good one touch longer on average. Belongs to the block chances above. Off: every block counts (up to 4.63.313).', 'D’après la relecture de 48 captures du Club Contest : quand le contre ne touche pas le ballon, le compteur des 8 contacts ne bouge pas (126 sur 126). Un contre qui touche le ballon compte (86 sur 90). Comme 6 contres sur 10 ne touchent pas le ballon, un Awakening dure en moyenne un bon contact de plus. Va avec les chances de contre plus haut. Désactivé : chaque contre compte (jusqu’à 4.63.313).', 'De la repetición de 48 capturas del Club Contest: cuando el bloqueo no toca el balón, el contador de los 8 toques no avanza (126 de 126). Un bloqueo que toca el balón cuenta (86 de 90). Como 6 de cada 10 bloqueos no tocan el balón, un Awakening dura de media algo más de un toque extra. Va con las probabilidades de bloqueo de arriba. Desactivado: cada bloqueo cuenta (hasta 4.63.313).'],
+  'Aus 48 Club-Contest-Mitschnitten (792 eigene Blocks): Der Block bekommt den Ball beim 1. Gegnerangriff eines Ballwechsels in 44 % (199 von 453), danach in 34 % (114 von 339). Bis 4.63.313 standen hier 95 %, dadurch wurde aus fast jedem Block ins Leere ein berührter Ball. Punkte und zurückgespielte Bälle je Block bleiben fast gleich, deshalb sind die Anteile darunter höher als vorher.': ['From 48 Club Contest captures (792 own blocks): the block gets the ball in 44 % at the 1st opponent attack of a rally (199 of 453) and in 34 % afterwards (114 of 339). Up to 4.63.313 this was 95 %, which turned nearly every block into the air into a touched ball. Points and balls played back per block stay almost the same, which is why the shares below are higher than before.', 'D’après 48 captures du Club Contest (792 contres à nous) : le contre obtient le ballon dans 44 % des cas à la 1re attaque adverse d’un échange (199 sur 453), puis dans 34 % (114 sur 339). Jusqu’à 4.63.313 c’était 95 %, ce qui transformait presque chaque contre dans le vide en ballon touché. Les points et les ballons renvoyés par contre restent presque les mêmes, d’où des parts plus élevées qu’avant en dessous.', 'De 48 capturas del Club Contest (792 bloqueos propios): el bloqueo consigue el balón en el 44 % en el 1.er ataque rival de un rally (199 de 453) y después en el 34 % (114 de 339). Hasta 4.63.313 era el 95 %, lo que convertía casi cada bloqueo al aire en un balón tocado. Los puntos y los balones devueltos por bloqueo quedan casi igual, por eso las proporciones de abajo son más altas que antes.'],
   'Zwei bereite Block-Ults: Zufall, wer den Block anführt': ['Two ready block Ultimates: random block leader', 'Deux Ults de contre prêtes : meneur du contre au hasard', 'Dos Ults de bloqueo listas: líder del bloqueo al azar'],
   'Haben mehrere Spieler vorne ihre Block-Ult bereit, führt einer von ihnen zufällig an (Server: Hirugami 11-, Kuroo 9-mal). Aus: der mit dem höheren Block-Wert (bis 4.63.197); dann bekam Kuroo High Wall fast immer.': ['When several front-row players have their block Ultimate ready, one of them leads at random (server: Hirugami 11, Kuroo 9 times). Off: the one with the higher Block stat (up to 4.63.197); then Kuroo got High Wall almost every time.', 'Si plusieurs joueurs à l’avant ont leur Ult de contre prête, l’un d’eux mène au hasard (serveur : Hirugami 11, Kuroo 9 fois). Désactivé : celui qui a le plus de Block (jusqu’à 4.63.197) ; Kuroo recevait alors presque toujours High Wall.', 'Si varios jugadores delanteros tienen su Ult de bloqueo lista, uno de ellos lidera al azar (servidor: Hirugami 11, Kuroo 9 veces). Desactivado: el de mayor Block (hasta 4.63.197); entonces Kuroo recibía High Wall casi siempre.'],
   'Als Preset speichern': ['Save as preset', 'Enregistrer comme preset', 'Guardar como preset'], 'Name, z. B. Angriff oder Block': ['Name, e.g. Attack or Block', 'Nom, p. ex. Attaque ou Contre', 'Nombre, p. ej. Ataque o Bloqueo'],
@@ -19579,7 +19617,7 @@ function renderQs(first, focusSel) {
 // rules
 const RULES = [
   ['Block-Chancen', [
-    ['blockHit1', 'Block bekommt den Ball: 1. Gegnerangriff im Ballwechsel', 'r'],
+    ['blockHit1', 'Block bekommt den Ball: 1. Gegnerangriff im Ballwechsel', 'r', 'Aus 48 Club-Contest-Mitschnitten (792 eigene Blocks): Der Block bekommt den Ball beim 1. Gegnerangriff eines Ballwechsels in 44 % (199 von 453), danach in 34 % (114 von 339). Bis 4.63.313 standen hier 95 %, dadurch wurde aus fast jedem Block ins Leere ein berührter Ball. Punkte und zurückgespielte Bälle je Block bleiben fast gleich, deshalb sind die Anteile darunter höher als vorher.'],
     ['blockHit2', 'Block bekommt den Ball: ab dem 2. Gegnerangriff', 'r'],
     ['blockKill1', 'Davon direkter Punkt beim 1. Gegnerangriff', 'r'],
     ['blockKill', 'Davon direkter Punkt ab dem 2. Gegnerangriff', 'r', 'Bei jedem Gegnerangriff wird geblockt. Die Regler sagen, wie oft der Block den Ball bekommt und wie viele dieser Bälle direkt Punkt sind. Der Rest fällt auf unsere Seite, und wir nehmen an.'],
@@ -19691,6 +19729,8 @@ const RULES = [
     ['pickSkillFirst', 'Block und Annahme: Spieler mit bereitem Skill vor dem höheren Wert', 'b', 'Wie die Auto-Wahl im Spiel (Spielcode und Club-Contest-Mitschnitte mit Auto): erst eine bereite echte Ult für die Aktion, dann ein anderer bereiter Skill dafür, dann der höchste Block- oder Receive-Wert. Beim Angriff gilt das schon. Aus: Ohne bereite Ult zählt nur der Wert (bis 4.63.311). Für die ganze Reihenfolge des Spiels gehören dazu: kein Zufall bei zwei Block-Ults und 0 beim fast gleichen Block-Wert.'],
     ['ukaiAllUlts', 'Coach Ukai verkürzt jede Ult seines Ziels', 'b', 'Aus dem Nachspiel von 48 Club-Contest-Mitschnitten: Ukais −2 Netzüberquerungen gelten für jede Ult des Spielers, auf dem der Bonus liegt. Bei Korai (Winter Sports) mit R4 zählen auch die drei Versatile-Kontakte als Ult: Mit Ukai auf Korai kam sein Annahme-Skill 24-mal schon nach 2 Netzüberquerungen wieder (9 Matches), mit einem anderen Coach nie (14 Matches). Aus: nur S4 (bis 4.63.312).'],
     ['shS4Now', 'Shirabu (Blazing Beach) S4: Die Buffs zählen schon für das eigene Zuspiel', 'b', 'Aus dem Nachspiel von 15 Club-Contest-Mitschnitten: Spielt Shirabu im Awakening seinen FOCUSED SET, zählen Strength und Awareness aus S3 schon für dieses Zuspiel (43 Zuspiele). Die Dauer bleibt 2 Netzüberquerungen. Aus: erst nach dem Zuspiel (bis 4.63.312).'],
+    ['awakenWait', 'Awakening: Eine volle Leiste wartet auf unser Zuspiel oder unseren Aufschlag', 'b', 'Aus dem Nachspiel von 48 Club-Contest-Mitschnitten (passt bei 99 von 113 Starts): Ist die Leiste nach unserer Annahme oder Rettung voll, beginnt das Awakening erst mit unserem Zuspiel. Ist sie nach unserem Punkt voll, beginnt es mit unserem Aufschlag. Dieses Zuspiel oder dieser Aufschlag ist schon verstärkt und verbraucht keinen der 8 Kontakte. Dasselbe gilt, wenn Zuspiel oder Aufschlag die Leiste selbst füllen. Ein Block oder Angriff, der die Leiste füllt, startet das Awakening sofort und ist nicht verstärkt. Ein Aufschlag als letzter der 8 Kontakte ist nicht mehr verstärkt. Aus: Das Awakening beginnt bei jedem Kontakt sofort (bis 4.63.313).'],
+    ['awakenTouchOnly', 'Awakening: Ein Block ohne Ballberührung verbraucht keinen der 8 Kontakte', 'b', 'Aus dem Nachspiel von 48 Club-Contest-Mitschnitten: Geht der Block ins Leere, bleibt der Zähler der 8 Kontakte stehen (126 von 126). Ein Block mit Berührung zählt (86 von 90). Weil 6 von 10 Blocks den Ball nicht berühren, hält ein Awakening damit im Mittel gut einen Kontakt länger. Gehört zu den Block-Chancen oben. Aus: Jeder Block zählt (bis 4.63.313).'],
     ['amS4This', 'Atsumus PGS (Winter Break) ist selbst kritisch statt seines nächsten Passes', 'b', 'Atsumu WB S4: „guarantees the next set is Critical“. Aus (Standard): Ein PGS mit genug ATK Technique macht seinen nächsten Pass kritisch. An: der PGS selbst (bis 4.63.123).'],
     ['amR2Skills', 'Atsumus R2 (Winter Break) zählt jeden aktiven Pass-Skill', 'b', 'Atsumu WB R2: Mitgeschnittene JP-Matches (19.11.2026): Auch aktive Pass-Skills ohne Ult, z. B. Osamus (Winter Break) S2 und Nishinoyas (Jazz) S2, gaben einen R2-Stapel (+10 % Set für den PGS) und PGS-Cooldown −1, 7 von 7. Aus: nur Set-Ults (bis 4.63.227).'],
     ['amR2Others', 'Atsumus R2 (Winter Break) zählt nur Set-Ults der anderen', 'b', 'Atsumu WB R2: Jede Set-Ult verkürzt den PGS-Cooldown und gibt dem PGS +10 % Set. Aus (Standard): auch sein eigener PGS zählt. An: nur Set-Ults anderer Spieler.'],
