@@ -71,6 +71,31 @@ const borrowed = S.scanText(F.match({ home, away: npcAway, rallies: [[{ court: P
 ok(borrowed.keys.includes("c5501:S3") && !borrowed.keys.some((k) => k.endsWith(":bench")), "Computer-Gegner benutzt die Nummern einer Karte, die bei mir auf der Bank sitzt: kein Bank-Beleg");
 const debuff = S.scanText(F.match({ pvp: 21, home, away, rallies: [[{ court: PLAY, hits: PLAY, cast: [[55012111, 14]], buffs: [[55014116, 15], [55013111, "T", 0]] }]] }));
 ok(debuff.keys.includes("c5501:S4:bench") && debuff.keys.includes("c5501:S3:bench") && !debuff.keys.includes("c5501:S2:bench"), "gegen echte Spieler: Buff auf dem Gegner und Team-Buff der eigenen Seite zählen, ein Skill-Einsatz des Gegners nicht");
+// ---------- bleibt der Effekt nach dem Wechsel? (22.12.2026) ----------
+{
+  const LASTING = JSON.parse(fs.readFileSync(new URL("./lasting.json", import.meta.url), "utf8"));
+  ok(JSON.stringify(S.LASTING) === JSON.stringify(LASTING), "scan.cjs trägt dieselbe Liste der dauerhaften Effekte wie tools/tests/lasting.json (node tools/tests/lasting.cjs)");
+  const by = new Map(LIST.items.map((x) => [x.k, x]));
+  ok(Object.keys(LASTING.buffs).every((k) => ["out", "lib"].every((s) => by.get(`${k}:${s}`)?.how)) && by.get("b1001:lib")?.t === "l" && by.get("b1001:out")?.t === "u" && !by.has("b1213:out"),
+    "jeder dauerhafte Effekt hat einen Test für Auswechslung und Libero-Wechsel mit Anleitung; Effekte, die nur einen Ballwechsel halten, nicht");
+  const A = [0, 1, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18], B = [0, 7, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18], LIB = [0, 6, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18];
+  const mine = [1001, 5702, 5701, 1102, 1103, 1104, 1105, 1106], opp = [1601, 1301, 1201, 1704, 2707, 2711, 1109];
+  const BUFF = 57021131;                                 // Hirugami S1: Koreis Block-Ult -4
+  const first = { round: 1, idx: 1, setup: A }, give = { round: 1, idx: 20, hits: [2], buffs: [[BUFF, 2, 0, 1]] };
+  const second = (court, subs, more = {}) => [{ round: 2, idx: 1, setup: court, subs, ...more }, { round: 2, idx: 20, hits: [2] }];
+  const state = (rally2, extra = {}) => { const r = S.scanText(F.match({ home: mine, away: opp, rallies: [[first, give], rally2], ...extra }));
+    return { keys: r.keys.filter((k) => /:(out|lib)$/.test(k)), own: r.own.filter((k) => /:(out|lib)$/.test(k)) }; };
+  const stays = state(second(B, [[1, 7]]));
+  ok(stays.keys.join() === "c5702:S1:out" && stays.own.join() === "c5702:S1:out", "Auswechslung, der Effekt bleibt beim Mitspieler: belegt \":out\", als eigener");
+  ok(state(second(B, [[1, 7]], { buffs: [[BUFF, 2, 0, 0]] })).keys.join() === "c5702:S1:out", "Auswechslung, das Spiel nimmt den Effekt weg: ebenfalls belegt");
+  ok(state(second(LIB, [[1, 6]])).keys.join() === "c5702:S1:lib", "Libero-Wechsel zählt als \":lib\"");
+  ok(state([{ round: 2, idx: 1, setup: B, subs: [[1, 7]] }]).keys.length === 0, "ohne Ballkontakt nach dem Wechsel sagt das Match nichts");
+  ok(state(second(A, [])).keys.length === 0, "ohne Wechsel kein Beleg");
+  const two = [first, { ...give, buffs: [[BUFF, 2, 0, 1], [BUFF, 3, 0, 1]] }];
+  ok(!S.scanText(F.match({ home: mine, away: opp, rallies: [two, second(B, [[1, 7]], { buffs: [[BUFF, 2, 0, 0]] })] })).keys.includes("c5702:S1:out"), "beim einen Mitspieler weg, beim anderen nicht: kein Beleg, das liest ein Mensch");
+  const friend = state(second(B, [[1, 7]]), { pvp: 21, home: opp, away: mine });
+  ok(friend.own.length === 0, "im Freundesteam gibt es dafür keine Punkte (kein Wechsel steuerbar)");
+}
 // genaue Zuordnung laut Spieltabellen (IDMAP): das Ziffernmuster stimmt nicht bei jeder Karte
 const korai = S.scanText(F.match({ home: [5701, 1109, 5301], away, rallies: [[{ court: PLAY, hits: PLAY, cast: [57016111, 57015111, 11091111, 53015411], buffs: [57018121, 11091111, 52011151] }]] }));
 ok(korai.keys.includes("c5701:R2") && korai.keys.includes("c5701:R4") && korai.keys.includes("c5701:S4"), "Korai SP: Resonanz 2/4 liegen auf 57016/57018, 57015 gehört zu Skill 4");

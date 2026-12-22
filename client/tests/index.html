@@ -25,7 +25,7 @@
   table { width: 100%; border-collapse: collapse; } th { text-align: left; color: var(--mute); font-size: 12px; font-weight: 600; padding: 6px 8px; }
   td { padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; } td.n { white-space: nowrap; text-align: right; }
   .tag { font-size: 12px; border-radius: 6px; padding: 0 6px; background: #2c3d5e; white-space: nowrap; }
-  .tag.n { background: #5b3a0c; } .tag.u { background: #6b4a12; } .tag.w { background: #5a1f2a; } .tag.r { background: #27375e; } .tag.b { background: #1d4d3c; } .tag.m { background: #432a5e; }
+  .tag.n { background: #5b3a0c; } .tag.u { background: #6b4a12; } .tag.l { background: #14505c; } .tag.w { background: #5a1f2a; } .tag.r { background: #27375e; } .tag.b { background: #1d4d3c; } .tag.m { background: #432a5e; }
   .dots { letter-spacing: 2px; color: var(--mute); } .dots b { color: var(--ok); } .done { color: var(--ok); font-weight: 700; }
   .hint { color: #f5b942; font-size: 13px; }
   .sub { color: var(--mute); font-size: 13px; } .pts { color: var(--hot); font-weight: 700; }
@@ -107,7 +107,7 @@
     $('#count').textContent = `${s.name}: ${open} open tests, ${list.length} shown.`;
     $('#rows').innerHTML = list.slice(0, shown).map(({ it, h }) => { const d = h >= need, left = Math.min(h, need);
       const hint = (t) => (L.hints || {})[t] || (L.hints2 || {})[t];
-      return `<tr><td><b>${esc(it.nm)}</b> <span class="sub">${esc(it.r || '')}</span><br><span class="sub">${esc(it.ti)}${it.p && it.t !== 'r' ? ' · ' + esc(it.p) : ''}</span>${hint(it.t) && !d ? '<br><span class="hint">' + esc(hint(it.t)) + '</span>' : ''}</td>
+      return `<tr><td><b>${esc(it.nm)}</b> <span class="sub">${esc(it.r || '')}</span><br><span class="sub">${esc(it.ti)}${it.p && it.t !== 'r' ? ' · ' + esc(it.p) : ''}</span>${(it.how || hint(it.t)) && !d ? '<br><span class="hint">' + esc(it.how || hint(it.t)) + '</span>' : ''}</td>
         <td class="h"><span class="tag ${it.t}">${esc(L.kinds[it.t] || it.t)}</span>${it.w ? ' <span class="tag w">wanted</span>' : ''}</td>
         <td class="n">${d ? '<span class="sub">done</span>' : `<span class="pts">${h > 0 ? Math.ceil(it.pts * L.half) : it.pts}</span> <span class="sub">pts</span>`}</td>
         <td class="n">${d ? '<span class="done">✓ confirmed</span>' : `<span class="dots"><b>${'●'.repeat(left)}</b>${'○'.repeat(need - left)}</span>${wait[it.k] ? `<br><span class="sub">${wait[it.k]} waiting for check</span>` : ''}`}</td></tr>`; }).join('') || '<tr><td colspan="4">Nothing in this view.</td></tr>';

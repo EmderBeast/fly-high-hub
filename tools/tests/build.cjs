@@ -16,7 +16,7 @@ const NEED = 3;                      // so viele Matches, bis ein Eintrag als be
 const KEEP = new Set(["SSR", "UR", "SP"]);
 // Punkte: erster Beleg auf einem Server = volle Punkte, jeder weitere bis NEED = die Hälfte. "wanted" (Simulator folgt bisher
 // nur dem Text oder einer Beobachtung) gibt WANTED Punkte extra.
-const PTS = { s: 10, r2: 15, r4: 20, n: 40, u: 40, b: 15, m: 10 }, WANTED = 10;
+const PTS = { s: 10, r2: 15, r4: 20, n: 40, u: 40, b: 15, m: 10, stay: 15, lib: 10 }, WANTED = 10;
 // Server. pool = welche Karten es dort gibt (gl = wie Garena Global, jp = wie Japan, all = unbekannt: alle zeigen).
 // cap = kann der HFH Client dort heute mitschneiden? yes | untested | no
 const SERVERS = [
@@ -59,6 +59,17 @@ const WANT = new Set(["txt", "obs", "tabx"]);   // Herkunft-Stufen ohne Beleg au
 // "Erst Feld, dann Bank" (22.12.2026, Emders Auftrag, für CC am wichtigsten): Teile, die nach dem Auswechseln weiterwirken oder
 // beim Verlassen des Feldes auslösen. Liste aus den Spieltabellen + Wiki-Seite Substitutions (tools/tests/subout.json).
 const SUBOUT = JSON.parse(fs.readFileSync(path.join(__dirname, "subout.json"), "utf8")).k;
+// "Bleibt der Effekt nach dem Wechsel?" (22.12.2026, Emders Auftrag: "ob Bonds noch bleiben nach den Subs"): für jeden dauerhaften
+// Effekt an andere (Karten-Teil oder Bond, tools/tests/lasting.json) je ein Test für Auswechslung ":out" und Libero-Wechsel ":lib".
+// Belegt ist er, wenn das Spiel den Effekt beim Wechsel wegnimmt oder trotz Weiterspielen nicht wegnimmt (scan.cjs changes()).
+const LASTING = JSON.parse(fs.readFileSync(path.join(__dirname, "lasting.json"), "utf8")).buffs;
+const BOTH = "It counts whether the effect stays or disappears; the checker reads that from your recording.";
+const HOW = {
+  out: `Start this card. Let its skill reach a teammate, then swap the card out for a bench player (not the libero) and play at least one more rally. ${BOTH}`,
+  lib: `Start this card and a libero, with Sub Back Row on for this card's position. Let the skill reach a teammate, then play on until the libero takes the card's place, and one rally more. ${BOTH}`,
+  bondOut: `Start all partners of this bond. Play a rally, then swap one partner out for a bench player (not the libero) and play at least one more rally. ${BOTH}`,
+  bondLib: `Start all partners of this bond and a libero, with Sub Back Row on for one partner's position. Play on until the libero takes that partner's place, and one rally more. ${BOTH}`,
+};
 const BENCH_TEXT = /\bbench\b|not on the court|from the bench/i, BENCH_NOTE = /\bBank\b|Feld-Prüfung/;
 
 for (const c of D.characters) {
@@ -92,6 +103,18 @@ for (const c of D.characters) {
       if (useen) ui.base = ub; else ui.w = 1;
       items.push(ui);
     }
+    if (LASTING[`c${c.id}:${p}`]) {
+      const name2 = s.name ? nice(s.name) : it.ti;
+      for (const [suf, t, ti, pts, how] of [["out", "u", " after the sub-out", PTS.stay, HOW.out], ["lib", "l", " after a libero swap", PTS.lib, HOW.lib]]) {
+        const k = `c${c.id}:${p}:${suf}`;
+        const old = items.find((x) => x.k === k);       // schon als "erst Feld, dann Bank"-Test da: nur die neue Anleitung dazu
+        if (old) { old.how = how; continue; }
+        const xb = baseOf(k), xseen = Object.keys(xb).length > 0;
+        const x = { k, t, c: c.id, p, nm: name, ti: name2 + ti, r: c.rarity, pts, src: xseen ? "cap" : "tab", how, ...av };
+        if (xseen) x.base = xb; else x.w = 1;
+        items.push(x);
+      }
+    }
   }
 }
 for (const b of D.bonds) {
@@ -101,6 +124,14 @@ for (const b of D.bonds) {
     r: cards.map((id) => CH.get(id).rarity).sort((x, y) => "SP UR SSR SR R N".indexOf(x) - "SP UR SSR SR R N".indexOf(y))[0], pts: PTS.b, src: rec ? rec[0] : "txt", g: latest(cards, "gl"), j: latest(cards, "jp") };
   const base = baseOf("b" + b.id); if (Object.keys(base).length) it.base = base;
   items.push(it);
+  if (LASTING["b" + b.id]) {
+    for (const [suf, t, ti, pts, how] of [["out", "u", " after the sub-out", PTS.stay, HOW.bondOut], ["lib", "l", " after a libero swap", PTS.lib, HOW.bondLib]]) {
+      const k = `b${b.id}:${suf}`, xb = baseOf(k), xseen = Object.keys(xb).length > 0;
+      const x = { k, t, c: cards.find((id) => KEEP.has(CH.get(id).rarity)), cs: cards, nm: it.nm, ti: it.ti + ti, r: it.r, pts, src: xseen ? "cap" : "tab", how, g: it.g, j: it.j };
+      if (xseen) x.base = xb; else x.w = 1;
+      items.push(x);
+    }
+  }
 }
 for (const m of D.memories) {
   if (!KEEP.has(m.rarity)) continue;
@@ -111,11 +142,13 @@ for (const m of D.memories) {
 }
 
 const out = { v: new Date().toISOString().slice(0, 10), data: D.version, sim: H.sim, need: NEED, half: 0.5, own: BASE.matches, servers: SERVERS, tiers: TIERS,
-  kinds: { s: "Skill", r: "Resonance", n: "From the bench", u: "Court, then bench", b: "Bond", m: "Memory" },
+  kinds: { s: "Skill", r: "Resonance", n: "From the bench", u: "Court, then bench", l: "Libero swap", b: "Bond", m: "Memory" },
   // Hinweis je Art, den Seite, Bot und Client an jedem Eintrag dieser Art zeigen
   hints: { n: "Keep this card on the bench for the whole match. Do not sub it in." },
     // Neues Feld: Clients bis 1.2.49 hängen an jeden Eintrag aus "hints" den festen Bank-Text, für "u" wäre das falsch
-    hints2: { u: "Start this card on the court, let it play, then sub it out and keep it on the bench until the end. Its effect has to show after it left the court." }, items };
+    // Einträge mit eigenem Feld "how" (Effekt nach einem Wechsel) zeigen dieses statt des Art-Hinweises
+    hints2: { u: "Start this card on the court, let it play, then sub it out and keep it on the bench until the end. Its effect has to show after it left the court.",
+      l: "Let the libero take this player's place while the effect is running." }, items };
 const file = path.join(ROOT, "client", "tests", "list.json");
 fs.mkdirSync(path.dirname(file), { recursive: true });
 // Datum nur ändern, wenn sich der Inhalt geändert hat (sonst entsteht bei jedem Lauf ein Diff)
