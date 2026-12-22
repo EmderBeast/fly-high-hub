@@ -35,7 +35,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
-          git add -A wiki/vid/dc discord/videos.json
+          mkdir -p wiki/vid/dc; git add -A discord/videos.json; git add -A wiki/vid/dc
           if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -m "Discord-Fassungen der Videos neu gebaut"
           # Kam inzwischen ein anderer Commit (z. B. videos.json aus einem anderen PR), nicht rebasen (Konflikt),
@@ -48,7 +48,7 @@ jobs:
             # schon gebaute Einträge übernehmen (dcvid prüft Signatur + Dateien und baut nur, was fehlt)
             node -e 'const fs=require("fs"),f="discord/videos.json",a=JSON.parse(fs.readFileSync("/tmp/dc-videos.json")),b=fs.existsSync(f)?JSON.parse(fs.readFileSync(f)):{videos:{}};for(const k in a.videos)if(!b.videos[k])b.videos[k]=a.videos[k];fs.writeFileSync(f,JSON.stringify(b))'
             node tools/discord/dcvid.cjs
-            git add -A wiki/vid/dc discord/videos.json
+            mkdir -p wiki/vid/dc; git add -A discord/videos.json; git add -A wiki/vid/dc
             if git diff --cached --quiet; then echo "nichts mehr zu tun"; exit 0; fi
             git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -q -m "Discord-Fassungen der Videos neu gebaut"
             sleep 5
