@@ -15,8 +15,10 @@ module.exports = ({ SITE, VER }) => {
   const link = (p, t) => `[${t}](${SITE}/${p}/)`;
   const posts = [];
 
+  // Der GitHub-Lauf holt wiki/vid nicht (4,5 GB), deshalb zählt auch, was im Git-Index steht
+  const inGit = (f) => { try { return !!require("child_process").execFileSync("git", ["ls-files", "--", f], { cwd: HUB, encoding: "utf8" }).trim(); } catch (e) { return false; } };
   const vids = [["cc-guide-4.63.298", "Club Contest guide: everything that matters"], ["lineup-2026-12-13", "Lineup mistakes that cost you points"]]
-    .filter(([id]) => fs.existsSync(path.join(HUB, "wiki/vid", id + "-f.mp4")));
+    .filter(([id]) => fs.existsSync(path.join(HUB, "wiki/vid", id + "-f.mp4")) || inGit("wiki/vid/" + id + "-f.mp4"));
   if (vids.length) posts.push({ key: "tip-videos", title: "📺 Watch first: CC videos", tags: ["Video", "Basics"], messages: vids.map(([id, t]) => ({ content: `**${t}**\n${SITE}/wiki/vid/${id}-f.mp4`, embeds: [{ title: "▶️ " + t, url: `${SITE}/wiki/videos/`, color, description: `[Watch](${SITE}/wiki/vid/${id}-f.mp4)\nAll videos: ${link("wiki/videos", "Hub video page")}`, image: { url: `${SITE}/wiki/vid/${id}.jpg` }, footer: foot }] })) });
 
   posts.push(post("tip-boss", "1 · Build a team for the boss, not one team for all", ["Basics", "Lineup"], [

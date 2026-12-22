@@ -15,26 +15,46 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          # ohne wiki/vid (4,5 GB Videos): Checkout in Sekunden statt ca. 4 Minuten. Inhalte daraus kennt nur noch der Git-Index
+          sparse-checkout: |
+            /*
+            !/wiki/vid/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Texte bauen
+      - name: Bauen (Teambilder nur für geänderte Teams)
         run: |
+          cat > /tmp/bauen.sh <<'EOF'
+          set -e
           node tools/discord/build.cjs
           node tools/discord/mg.cjs
-      - name: Teambilder (nur geänderte Teams)
-        run: |
           if [ "$(node -e 'console.log(require("./discord/img/todo.json").todo.length)')" != "0" ]; then
-            npm install --no-save --no-package-lock playwright@1
-            npx playwright install --with-deps chromium
+            if [ ! -d node_modules/playwright ]; then
+              npm install --no-save --no-package-lock playwright@1
+              npx playwright install --with-deps chromium
+            fi
             python3 -m http.server 8765 >/dev/null 2>&1 &
+            srv=$!
             sleep 2
             node tools/discord/shots.cjs http://localhost:8765 discord/img
+            kill $srv
             node tools/discord/build.cjs
           fi
+          EOF
+          bash /tmp/bauen.sh
       - name: Speichern
         run: |
-          git add discord
-          if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
-          git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -m "Discord-Inhalt neu gebaut (Top-Teams, CC-Tipps)"
-          git push
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          # Kam inzwischen ein anderer Commit auf main, vom neuen Stand aus noch einmal bauen (wie tests-list.yml)
+          for i in 1 2 3 4 5; do
+            git add discord
+            if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
+            git commit -q -m "Discord-Inhalt neu gebaut (Top-Teams, CC-Tipps)"
+            git push && exit 0
+            sleep 5
+            git fetch -q origin main && git reset -q --hard origin/main
+            bash /tmp/bauen.sh
+          done; exit 1
