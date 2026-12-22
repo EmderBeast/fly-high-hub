@@ -75,6 +75,7 @@
     ["scan/account", "more", "", "Meine Karten", "My cards", "Deine Karten einmal speichern, Hub-weit nutzen (Konto-Import).", "Save your cards once and use them across the Hub (account import).", 1],
     ["scan/pots", "more", "", "Meine Potentials", "My potentials", "Alle Potentials aus deinem Konto, jede Seltenheit, mit Haupt- und Nebenwerten, Rolls und Spieler.", "Every potential of your account, every rarity, with main and substats, rolls and player."],
     ["com/feed", "more", "", "Community: Teams & Hilfe", "Community: teams & help", "Teams teilen, um Hilfe fragen und Verbesserungen bekommen: andere sehen dein Team und Inventar und schicken dir ihren Vorschlag.", "Share teams, ask for help and get improvements: others see your team and inventory and send you their suggestion.", 1],
+    ["me/club", "more", "", "Club", "Club", "Die CC-Wochenwerte deines Clubs und das Wochenarchiv.", "Your club’s weekly CC scores and previous weeks."],
     ["me/leaderboard", "more", "", "Bestenlisten", "Leaderboards", "CC-Score, Peak und Match-Guess-Trefferquote echter Spieler, direkt aus dem HFH Client.", "CC score, Peak and Match Guess hit rate of real players, straight from the HFH Client."],
     // 17.12.2026 (Hikenplays-Stream: Download nicht gefunden, Suche "client" zeigte nur die Bestenlisten): eigene Seite außerhalb der Rahmen, siehe EXT
     ["client/download", "more", "", "HFH Client (PC-Download)", "HFH Client (PC download)", "Kostenloses PC-Programm für LDPlayer: holt dein Konto und deine Teams aus dem Spiel in den Hub, dazu Live-HUD, Clips und Team Coach.", "Free PC app for LDPlayer: brings your account and teams from the game into the Hub, plus live HUD, clips and Team Coach.", 1, "download herunterladen launcher installieren install windows exe ldplayer emulator hud overlay capture mitschnitt konto account import desktop programm app"],
@@ -85,7 +86,7 @@
     // Für Profis (17.12.2026, Emder: „sortiere viel mehr noch bei For pros ein“): Bestteam je Spieler, Sichern, Potential-Rechner, Hintergrund
     ["cc/best-team", "pro", "acc", "Bestes Team je Spieler", "Best team per player", "Für jeden Spieler das beste CC-Team mit ihm.", "The best CC team for each player."],
     ["cc/save", "pro", "acc", "Speichern & Laden", "Save & load", "Teams und Konto sichern oder auf ein anderes Gerät holen.", "Back up teams and account or move them to another device."],
-    ["cc/potential-calculator", "pro", "acc", "Potential-Rechner", "Potential calculator", "Was bringt welches Potential?", "What does each potential give?"],
+    ["cc/potential-calculator", "pro", "acc", "Potential-Rechner", "Potential calculator", "Potentials und Memories für dein CC- oder Peak-Team", "Potentials and memories for your CC or Peak lineup"],
     ["wiki/formula", "pro", "bg", "Formeln", "Formulas", "Wie die Werte im Spiel berechnet werden.", "How the game calculates the stats."],
     ["wiki/sources", "pro", "bg", "Herkunft der Daten", "Data sources", "Woher jede Mechanik stammt: Mitschnitt, Tabelle oder Skilltext.", "Where each mechanic comes from: capture, table or skill text."],
     ["wiki/substitutions", "pro", "bg", "Auswechslung: was bleibt?", "Substitutions: what stays?", "Welche Skill-, Resonanz-, Bond- und Memory-Effekte nach dem Auswechseln weiterwirken.", "Which skill, resonance, bond and memory effects keep working after a sub-out."],
@@ -136,7 +137,7 @@
   ALIAS.potentials = "pot/perfect-peak"; ALIAS["perfect-potentials"] = "pot/perfect"; ALIAS.perfect = "pot/perfect"; ALIAS.pot = "pot/perfect"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account"; ALIAS.app = "scan/app"; ALIAS["my-potentials"] = "scan/pots"; ALIAS["android-app"] = "scan/app";
   Object.assign(ALIAS, { inventory: "cc/inventory", "my-account": "cc/inventory", community: "com/feed", com: "com/feed", help: "com/feed", "team-help": "com/feed" });
   // "For you" (15.12.2026)
-  Object.assign(ALIAS, { "for-you": "me/for-you", me: "me/for-you", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
+  Object.assign(ALIAS, { "for-you": "me/for-you", me: "me/for-you", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", club: "me/club", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
   Object.assign(ALIAS, { client: "client/download", "hfh-client": "client/download", download: "client/download", launcher: "client/download", "client-download": "client/download" });
   const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
   const ART_LIST = { player: "wiki/players", memory: "wiki/memories", coach: "wiki/coaches", school: "wiki/schools", bond: "wiki/bonds", collection: "wiki/bonds" };

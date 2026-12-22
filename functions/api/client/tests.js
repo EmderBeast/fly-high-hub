@@ -357,7 +357,7 @@ export async function onRequest({ request: req, env }) {
       }
       const srv = q.get("server") || "gl";
       if (!L.srv.has(srv)) return err("server");
-      return json({ srv, need: L.need, n: await counts(db, srv), p: await waiting(db, srv) }, 200, { "cache-control": "public, max-age=60" });
+      return json({ srv, need: L.need, n: await counts(db, srv), p: await waiting(db, srv) }, 200, { "cache-control": "public, max-age=5" });
     }
     if (req.method === "POST") {
       if (!(await hasTable(db, "client_tokens"))) return err("token", 401);

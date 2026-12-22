@@ -38,6 +38,50 @@ const w = (await get("?kind=cc&week=now")).j.rows;
 ok(w.length === 3 && w.find(r => r.name === "Anna").value === 200e6, "Woche: Bestwert nur dieser Woche");
 ok((await cc("1", 9, { t: now - 9 * 864e5 })).s === 400 && (await cc("1", 9, { t: now + 36e5 })).s === 400, "zu alte/zukünftige Zeit abgelehnt");
 ok((await get("?kind=peak&week=now")).s === 400, "Woche nur für CC");
+const byName = (await get("?kind=cc&week=now&sort=name")).j.rows;
+const anna = byName.find(r => r.name === "Anna");
+ok(anna.rank === 3 && anna.previous === 300e6 && !("game_uid" in anna), "Vorwoche pro Spielkonto, Rang bleibt erhalten");
+ok(byName.filter(r => r.previous === null).length === 2, "Kein Vergleich ohne Vorwoche");
+ok((await get("?kind=cc&week=now&sort=low&offset=1")).j.rows[0].rank === 2, "Sortierung vor Seitenwechsel");
+ok((await get("?kind=cc&sort=low")).j.rows[0].rank === 3, "Gesamtwertung aufsteigend");
+ok((await get("?kind=cc&sort=bad")).s === 400 && (await get("?kind=cc&week=2026-02-31")).s === 400, "Ungültige Sortierung und Woche abgelehnt");
+raw.exec("CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, expires INTEGER)");
+const fixture = "local-board-fixture";
+raw.prepare("INSERT INTO sessions VALUES (?,?,?)").run(await sha(fixture),"d"+A,Date.now()+60000);
+const clubPath = "?scope=club&kind=cc&week=now&region=gl";
+const viewClub = async () => board({env,request:new Request("https://x/api/client/board"+clubPath,{headers:{cookie:"hfh_s="+fixture}})});
+const join = (key,id,club) => put(key,{kind:"club",region:"gl",game_uid:id,club,join:true});
+ok((await get(clubPath)).s===401 && !(await (await viewClub()).json()).joined, "Club: nur angemeldet und nach Teilnahme");
+ok((await join(T.a,"3","91")).s===409,"Club: nur das eigene Profil");
+await join(T.a,"1","91"); await join(T.b,"3","91");
+const response=await viewClub(), club=await response.json();
+ok(response.headers.get("cache-control")==="no-store" && club.rows.length===2 && club.rows[0].name==="Ben" && club.rows[1].rank===2 && !("club" in club), "Club: eigene Rangfolge ohne fremde Clubs oder öffentliche Kennung");
+ok(club.standing.rank===2 && club.standing.total===2 && club.standing.best===club.rows[0].value, "Club: Abstand zur Spitze für das ausgewählte Konto");
+await join(T.a,"2","92");
+const choose = async id => read(await board({env,request:new Request("https://x/api/client/board"+clubPath,
+  {headers:{cookie:"hfh_s="+fixture,"X-HFH-Account":id}})}));
+const priorWeek = ccWeek(now - 7 * 864e5, "gl");
+raw.prepare("INSERT INTO client_club_week(region,week,game_uid,uid,club,updated) VALUES (?,?,?,?,?,?)")
+  .run("gl",priorWeek,"1","d"+A,"88",now - 7 * 864e5);
+const archive = async id => read(await board({env,request:new Request("https://x/api/client/board"+clubPath.replace("now",priorWeek),
+  {headers:{cookie:"hfh_s="+fixture,"X-HFH-Account":id}})}));
+const past = (await archive("1")).j, absent = (await archive("2")).j;
+ok(past.standing.rank===1 && past.standing.total===1 && past.standing.best===300e6, "Club: eigene Platzierung der Archivwoche");
+ok(past.rows.length===1 && past.rows[0].mine && past.rows[0].value===300e6 && past.week===priorWeek,
+  "Archiv zeigt den damaligen Club und Bestwert");
+ok(!absent.joined && !absent.rows.length && absent.selected==="2" && absent.accounts.length===2,
+  "Ohne Teilnahme kein stiller Wechsel zum anderen Konto");
+const first = (await choose("1")).j, second = (await choose("2")).j;
+ok(first.accounts.length===2 && first.rows.find(r=>r.mine).name==="Anna" && second.rows.length===1 &&
+   second.rows[0].name==="Anna2" && second.rows[0].mine, "Club: getrennte Konten und eigene Markierung");
+ok(second.accounts.find(a=>a.id==="2").history[0].value===250e6 && !second.accounts.some(a=>a.id==="3"),
+   "Club: Wochenverlauf nur für eigene Konten");
+ok((await choose("3")).s===409, "Fremde Konten nicht wählbar");
+await put(T.a,{kind:"club",region:"gl",game_uid:"2",leave:true});
+await join(T.b,"3","92");
+ok((await (await viewClub()).json()).rows.length===1,"Clubwechsel aktualisiert nur die aktuelle Woche");
+await put(T.a,{kind:"club",region:"gl",game_uid:"1",leave:true});
+ok(!(await (await viewClub()).json()).joined && (await get("?kind=cc&week=now")).j.rows.length===3,"Austritt lässt allgemeine Rangliste unverändert");
 const pd = (value, extra) => put(T.a, { kind: "peakdef", region: "gl", game_uid: "1", value, extra });
 ok((await pd(71.2, "37/52")).s === 200, "Abwehr-Siegquote angenommen");
 ok((await pd(100, "3/3")).s === 400 && (await pd(99, "37/52")).s === 400 && (await pd(50, "")).s === 400, "Abwehr: zu wenige Spiele / falsche Quote abgelehnt");

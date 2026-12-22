@@ -1,0 +1,10 @@
+#teamGear { padding:16px; border-radius:14px; border:1px solid var(--accent); margin:12px 0 24px; background:var(--surface-2); overflow-wrap:anywhere; }
+#teamGear .tg-row { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; align-items:center }
+#teamGear select { flex:1; min-width:90px; max-width:100%; padding:8px; border-radius:8px; color:var(--ink); background:var(--surface); }
+#teamGear p, #teamGear small { font-size:13px; line-height:1.55; margin:10px 0 }
+#teamGear .tg-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr)) }
+#teamGear details { border-top:1px solid #8885; padding:9px 0; font-size:13px; line-height:1.5 }
+#teamGear details div { margin:8px 0; font-size:12px }
+#teamGear summary { cursor:pointer }
+#teamGear strong { display:block; font-size:18px; color:var(--accent); margin:6px 0 }
+#teamGear button { white-space:normal; height:auto }
