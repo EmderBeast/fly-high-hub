@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import http from "node:http";
 import { onRequest as help } from "../../functions/api/client/help.js";
 import { onRequest as botHelp } from "../../functions/api/bot/help.js";
-import { scrubText, checkReport, verCmp } from "../../chat-api/clienthelp.js";
+import { scrubText, scrubReport, checkReport, verCmp } from "../../chat-api/clienthelp.js";
 
 const LIVE = process.argv.includes("--live");
 const raw = new DatabaseSync(":memory:");
@@ -79,6 +79,9 @@ ok(checkReport({ client: { version: "1.2.34" }, status: { game_lang: "de", resol
 ok(checkReport({ client: { version: "1.2.49" }, status: { instance_running: true, adb_ok: false }, diag: "Instance <instance> #0 emulator-5554 running=True adb=False adbDebug=1" }).map(f => f.id).join() === "adb_flaky", "ADB debugging an (adbDebug=1): kein Einschalt-Rat");
 ok(checkReport({ client: { version: "0.9.0", public: false }, status: {}, mylist: { enabled: true, status: "ready", items: [{ test: "Against <friend>: these tests come from the friend's team. Shirabu (Blazing Beach) from the bench", state: "waiting" }] } }).map(f => f.id).join() === "bench_friend", "Freundes-Test mit Bankkarte: bench_friend statt bench_old");
 ok(checkReport({ client: { version: "1.2.49" }, status: {}, mylist: { enabled: true, items: [{ test: "Kenjiro Shirabu – High-level Coordination", state: "waiting", via_friend: true, bench: true }] } }).map(f => f.id).join() === "bench_friend", "Client-Feld via_friend + bench: bench_friend");
+ok(checkReport({ client: { version: "1.2.50" }, status: {}, mylist: { enabled: true, log: ["x: card on the bench"], items: [{ test: "Kenjiro Shirabu – High-level Coordination", state: "waiting", friend: true }] } }).map(f => f.id).join() === "bench_friend", "Client-Feld friend (1.2.50): bench_friend");
+ok(checkReport({ client: { version: "1.2.50" }, status: { instance_running: true, adb_ok: false, adb_listed: {} } }).map(f => f.id).join() === "adb_server", "ADB listet nichts: adb_server");
+ok(scrubReport({ status: { adb_listed: { "127.0.0.1:5555": "device" }, adb_serial: "tcp" } }).status.adb_listed["127.0.0.1:5555"] === "device", "ADB-Adresse bleibt beim Säubern erhalten");
 ok(verCmp("1.2.9", "1.2.31") === -1 && verCmp("1.2.34", "1.2.34") === 0 && verCmp("2.0.0", "1.9.9") === 1, "Versionsvergleich");
 
 // --- Scrub ---

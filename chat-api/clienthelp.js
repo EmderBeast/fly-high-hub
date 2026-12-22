@@ -134,7 +134,7 @@ export function checkReport(r, ctx = {}) {
       "Start the client, wait a moment, close it and start it again: it updates itself. Settings and My list stay.");
   }
   const items = Array.isArray(m.items) ? m.items : [];
-  const friendTest = items.some(i => i && i.via_friend) || /friend'?s team|from the friend|freundes-?team|vom freund|\bagainst [^\n:]{1,40}:/i.test(ml);
+  const friendTest = items.some(i => i && (i.friend || i.via_friend)) || /friend'?s team|from the friend|freundes-?team|vom freund|\bagainst [^\n:]{1,40}:/i.test(ml);
   if (friendTest && (BENCH.test(ml) || items.some(i => i && i.via_friend && i.bench))) {
     add("bench_friend", "The test card sits on the bench in your FRIEND's team (friend test)",
       "The client can only change your own lineups, not your friend's. Play the match against that friend as it is (it counts once the checker confirms it), or tick tests with your own cards instead.");
@@ -156,7 +156,9 @@ export function checkReport(r, ctx = {}) {
     }
     if (/friend/.test(ml) && /not found|no friend|kein freund|nicht gefunden/.test(ml)) add("friend", "My list did not find a friend for the friend match", "Since 1.2.33 My list plays only friend matches: add a friend in the game, open the friend list once so the client can scan it, then Start again.");
   }
-  if (s.instance_running && s.adb_ok === false) {
+  if (s.instance_running && s.adb_ok === false && s.adb_listed && typeof s.adb_listed === "object" && !Object.keys(s.adb_listed).length) {
+    add("adb_server", "The ADB server is not running (ADB lists no device)", "Restart the LDPlayer instance and the client, then press Start again.");
+  } else if (s.instance_running && s.adb_ok === false) {
     // ADB debugging ist an (Zeile "adbDebug=1" im diag): nicht zum Einschalten raten, die ADB-Adresse kann nur gerade wechseln
     if (/adbDebug\s*=\s*1/.test(String(r.diag || ""))) add("adb_flaky", "ADB debugging is on, but the ADB check failed at that moment", "LDPlayer can switch its ADB address (emulator-5554 / 127.0.0.1:5555) while running. Restart the LDPlayer instance and the client, then press Start again. If it happens again, press What's wrong? right after it fails.");
     else add("adb", "ADB is not connected to LDPlayer", "LDPlayer Settings → Others → ADB debugging → Open local connection. Restart the instance and the client.");
