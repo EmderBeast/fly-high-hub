@@ -1,5 +1,5 @@
 {
- "made": "2026-12-22T05:55:48.507Z",
+ "made": "2026-12-22T18:18:43.489Z",
  "posts": [
   {
    "key": "mg-res-2026-12-09",
@@ -324,7 +324,67 @@
      "title": "🏐 Match Guess Global Sun 20 Dec: Nekoma vs Date Kogyo",
      "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
      "color": 9133302,
-     "description": "**Tip: Date Kogyo (51 %)**\n📊 Nekoma 49 % · Date Kogyo 51 %\n👥 Players: Nekoma 82 % · Date Kogyo 18 %\n⏰ Closes <t:1797796800:t> (<t:1797796800:R>)\n💡 Stronger lineup overall.\n\n[Lineups & details](https://fly-high-hub.pages.dev/p/wiki/events?ref=discord)",
+     "description": "**Tip: Date Kogyo (51 %)**\n📊 Nekoma 49 % · Date Kogyo 51 %\n👥 Players: Nekoma 83 % · Date Kogyo 17 %\n⏰ Closes <t:1797796800:t> (<t:1797796800:R>)\n💡 Stronger lineup overall.\n\n[Lineups & details](https://fly-high-hub.pages.dev/p/wiki/events?ref=discord)",
+     "footer": {
+      "text": "Fly High Hub · Match Guess Global round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-res-2026-12-20",
+   "date": "2026-12-20",
+   "embeds": [
+    {
+     "title": "🏁 Match Guess Global result Sun 20 Dec: Nekoma 5 : 4 Date Kogyo",
+     "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "color": 15680580,
+     "description": "**Nekoma** won.\nHub prediction was Date Kogyo 51 % → ❌ upset, the underdog won.\n\nAll results: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "footer": {
+      "text": "Fly High Hub · Match Guess Global round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-open-2026-12-21",
+   "date": "2026-12-21",
+   "embeds": [
+    {
+     "title": "🏐 Match Guess Global Mon 21 Dec: Shiratorizawa vs Inarizaki",
+     "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "color": 9133302,
+     "description": "**Tip: Inarizaki (64 %)**\n📊 Shiratorizawa 36 % · Inarizaki 64 %\n👥 Players: Shiratorizawa 13 % · Inarizaki 87 %\n⏰ Closes <t:1797883200:t> (<t:1797883200:R>)\n💡 Inarizaki has 2 UR cards (Atsumu Miya, Osamu Miya), Shiratorizawa 1.\n\n[Lineups & details](https://fly-high-hub.pages.dev/p/wiki/events?ref=discord)",
+     "footer": {
+      "text": "Fly High Hub · Match Guess Global round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-res-2026-12-21",
+   "date": "2026-12-21",
+   "embeds": [
+    {
+     "title": "🏁 Match Guess Global result Mon 21 Dec: Shiratorizawa 3 : 5 Inarizaki",
+     "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "color": 2278750,
+     "description": "**Inarizaki** won.\nHub prediction was Inarizaki 64 % → ✅ the favourite won.\n\nAll results: https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "footer": {
+      "text": "Fly High Hub · Match Guess Global round 6"
+     }
+    }
+   ]
+  },
+  {
+   "key": "mg-open-2026-12-22",
+   "date": "2026-12-22",
+   "embeds": [
+    {
+     "title": "🏐 Match Guess Global Tue 22 Dec: Karasuno vs Date Kogyo",
+     "url": "https://fly-high-hub.pages.dev/p/wiki/events?ref=discord",
+     "color": 9133302,
+     "description": "**Tip: Karasuno (79 %)**\n📊 Karasuno 79 % · Date Kogyo 21 %\n👥 Players: Karasuno 94 % · Date Kogyo 6 %\n⏰ Closes <t:1797969600:t> (<t:1797969600:R>)\n💡 Quick counters Block (bonus for Karasuno).\n\n[Lineups & details](https://fly-high-hub.pages.dev/p/wiki/events?ref=discord)",
      "footer": {
       "text": "Fly High Hub · Match Guess Global round 6"
      }
