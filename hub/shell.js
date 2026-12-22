@@ -35,6 +35,8 @@
     // Team Coach, Tierlist, Inventar, Videos). Darunter steht, was es nur auf einer Seite gibt. Neue Seite für eine Seite = Gegenstück prüfen.
     ["cc/lineup", "cc-home", "", "CC-Simulator", "CC simulator", "Club-Contest-Team aufstellen und viele Matches simulieren: Wie viele Punkte macht dein Team?", "Set up your Club Contest team and simulate many matches: how much does your team score?", 1],
     ["pot/perfect", "cc-home", "", "CC Potentials", "CC Potentials", "Für jede Karte die besten Potentials im Club Contest: Sets, Hauptwerte, Nebenwerte (auch je Resonanz), perfekte Zielwerte und alle getesteten Möglichkeiten.", "For every card the best potentials in Club Contest: sets, main stats, substats (also per resonance), perfect target values and every tested option.", 1],
+    // 22.12.2026 (Emder: „viele wollen wissen, ob R2 reicht oder man R4 braucht, und wie gut die Karte dann gegenüber anderen ist“)
+    ["reso/cc", "cc-home", "", "CC-Resonanz: reicht R2?", "CC resonance: is R2 enough?", "Reicht R2 oder braucht die Karte R4? Für jede Karte die Stärke auf jeder Resonanz-Stufe im eigenen Bestteam, der Rang gegenüber den anderen Karten und warum.", "Is R2 enough or does the card need R4? For every card its strength on every resonance step in its own best team, its rank against the other cards and why.", 1, "resonance resonanz r1 r2 r3 r4 r5 r6 copies kopien dupes skill level is r2 enough reicht r2 braucht r4 need r4"],
     ["cc/meta", "cc-home", "", "CC-Meta", "CC meta", "Die stärksten Club-Contest-Teams, für Global und Japan. Öffnet gleich das beste Team gegen den Gegner dieser Woche.", "The strongest Club Contest teams, Global and Japan. Opens the best team against this week's opponent right away.", 1, "best teams beste teams bestes team best team meta this week diese woche strongest"],
     ["cc/ai-coach", "cc-home", "", "Team Coach (CC)", "Team Coach (CC)", "Tipps, wie dein Club-Contest-Team mehr Punkte macht.", "Tips on how your Club Contest team scores more.", 1, "ai coach ki-coach ki coach improve team verbessern improvements"],
     ["cc/inventory", "cc-home", "", "Inventar (CC)", "Inventory (CC)", "Deine Spieler, Memories, Potentials und Coaches für den CC-Simulator.", "Your players, memories, potentials and coaches for the CC simulator."],
@@ -45,6 +47,7 @@
     // Peak: alles für Peak Challenge
     ["peak/lineup", "peak-home", "", "Peak-Simulator", "Peak simulator", "Eigenes Peak-Team gegen die stärksten Gegner spielen lassen.", "Play your own Peak team against the strongest opponents.", 1],
     ["pot/perfect-peak", "peak-home", "", "Peak Potentials", "Peak Potentials", "Für jede Karte die besten Potentials in der Peak Challenge, eigene Rechnung mit der Peak-Engine: Sets, Hauptwerte, Nebenwerte, Wirkung und alle getesteten Möglichkeiten.", "For every card the best potentials in Peak Challenge, calculated with the Peak engine: sets, main stats, substats, effect and every tested option.", 1],
+    ["reso/peak", "peak-home", "", "Peak-Resonanz: reicht R2?", "Peak resonance: is R2 enough?", "Reicht R2 oder braucht die Karte R4 in der Peak Challenge? Siegquote ihres Teams auf jeder Resonanz-Stufe, Angriff und Abwehr getrennt, und warum.", "Is R2 enough or does the card need R4 in Peak Challenge? The win rate of its team on every resonance step, attack and defense separately, and why.", 1, "resonance resonanz r1 r2 r3 r4 r5 r6 copies kopien dupes skill level is r2 enough reicht r2 braucht r4 need r4"],
     ["peak/meta", "peak-home", "", "Peak-Meta", "Peak meta", "Die stärksten Teams im PvP-Modus Peak, für Global und Japan.", "The strongest teams in the Peak PvP mode, Global and Japan.", 1],
     ["peak/ai-coach", "peak-home", "", "Team Coach (Peak)", "Team Coach (Peak)", "Tipps zu deinem Peak-Team.", "Tips for your Peak team.", 1, "ai coach ki-coach ki coach improve team verbessern"],
     ["peak/inventory", "peak-home", "", "Inventar (Peak)", "Inventory (Peak)", "Deine Spieler für die Peak-Simulation.", "Your players for the Peak simulation."],
@@ -102,12 +105,12 @@
   // (Bot, Discord, alte Links). Zweite Adresse -> erste. Der Banner-Eintrag zeigt den Release-Plan gleich mit (Schalter „Predictions“).
   // 18.12.2026 (Emder: „Potential Guide ist nicht in CC und Peak unterteilt“): Potential-Guide und Perfekte Potentials haben je eine
   // CC- und eine Peak-Fassung, ein Menü-Eintrag mit Schalter oben (peak/potentials stand vorher allein unter „For pros“)
-  const TWIN = { "peak/lineup": "cc/lineup", "peak/inventory": "cc/inventory", "wiki/peak-videos": "wiki/cc-videos", "peak/ai-coach": "cc/ai-coach", "peak/tierlist": "cc/tierlist", "peak/rules": "cc/rules", "peak/meta": "cc/meta", "pot/perfect-peak": "pot/perfect" };
+  const TWIN = { "peak/lineup": "cc/lineup", "peak/inventory": "cc/inventory", "wiki/peak-videos": "wiki/cc-videos", "peak/ai-coach": "cc/ai-coach", "peak/tierlist": "cc/tierlist", "peak/rules": "cc/rules", "peak/meta": "cc/meta", "pot/perfect-peak": "pot/perfect", "reso/peak": "reso/cc" };
   // 19.12.2026: alte Potential-Guide-Seiten -> die zusammengelegte Seite (Links aus Bot, Discord, Videos gehen weiter, auch mit /<Karten-id>)
-  const MOVED = { "cc/potential-guide": "pot/perfect", "peak/potentials": "pot/perfect-peak", "cc/potentials": "pot/perfect" };
+  const MOVED = { "cc/potential-guide": "pot/perfect", "peak/potentials": "pot/perfect-peak", "cc/potentials": "pot/perfect", "cc/resonance": "reso/cc", "peak/resonance": "reso/peak" };
   // 20.12.2026 (Emder): sprechende Adressen für die Potential-Seiten. Intern bleiben pot/perfect(-peak) (Pins, Namen, Menü-Merker),
   // in der Adresszeile und in Links steht #cc/potentials bzw. #peak/potentials (MOVED leitet zurück; alte Links gehen weiter).
-  const PRETTY = { "pot/perfect": "cc/potentials", "pot/perfect-peak": "peak/potentials" };
+  const PRETTY = { "pot/perfect": "cc/potentials", "pot/perfect-peak": "peak/potentials", "reso/cc": "cc/resonance", "reso/peak": "peak/resonance" };   // 22.12.2026: Resonanz-Seiten ebenso
   const pretty = h => { const s = String(h || "").split("/"), k = s.slice(0, 2).join("/"); return PRETTY[k] ? [PRETTY[k]].concat(s.slice(2)).join("/") : h; };
   const TWIN2 = {}; Object.keys(TWIN).forEach(k => { TWIN2[TWIN[k]] = k; });
   // Im Menü zusammengelegt (nur ein Eintrag) sind seit dem 17.12.2026 abends nur noch Release-Plan und die Peak-Regeln; die Team-Seiten
@@ -133,7 +136,7 @@
   const ALIAS = { home: "wiki/home", start: "wiki/home", "cc-simulator": "cc/lineup", "cc-sim": "cc/lineup", simulator: "cc/lineup", "peak-meta": "peak/meta", peak: "peak/meta", "peak-simulator": "peak/lineup", "team-builder": "wiki/team-builder", "tier-list": "wiki/tier-list", teams: "#cc-home", tools: "#pulls", calculators: "#pulls", rechner: "#pulls", diamonds: "#pulls", diamanten: "#pulls", karten: "#cards", characters: "#cards", charaktere: "#cards", profis: "#pro", mehr: "#more", "club-contest-home": "#cc-home", videos: "wiki/videos", "cc-videos": "wiki/cc-videos", "peak-videos": "wiki/peak-videos" };
   ["players", "memories", "coaches", "schools", "bonds", "banners", "release-plan", "codes", "club-contest", "formula", "sources", "substitutions", "sim-accuracy", "diamond-calculator", "gacha-calculator", "exercising-questions", "exercising-bot", "exercising-cards"].forEach(p => { ALIAS[p] = "wiki/" + p; });
   ["best-team", "potential-calculator"].forEach(p => { ALIAS[p] = "cc/" + p; });
-  ALIAS["potential-guide"] = "pot/perfect";
+  ALIAS["potential-guide"] = "pot/perfect"; ALIAS.resonance = "reso/cc"; ALIAS.resonanz = "reso/cc"; ALIAS.reso = "reso/cc"; ALIAS["is-r2-enough"] = "reso/cc";
   ALIAS.potentials = "pot/perfect-peak"; ALIAS["perfect-potentials"] = "pot/perfect"; ALIAS.perfect = "pot/perfect"; ALIAS.pot = "pot/perfect"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account"; ALIAS.app = "scan/app"; ALIAS["my-potentials"] = "scan/pots"; ALIAS["android-app"] = "scan/app";
   Object.assign(ALIAS, { inventory: "cc/inventory", "my-account": "cc/inventory", community: "com/feed", com: "com/feed", help: "com/feed", "team-help": "com/feed" });
   // "For you" (15.12.2026)
@@ -172,13 +175,13 @@
   };
   const dc = () => DC[window.hfhHubLang()] || DC.en;
   const dcCard = () => `<a class="dccard" href="${DISCORD}" target="_blank" rel="noopener"><i>💬</i><span><b>${dc()[0]}</b>${dc()[1]}</span></a>`;
-  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner", pot: "Potentials", me: "For you", com: "Community", client: "HFH Client" };
+  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner", pot: "Potentials", reso: "Resonance", me: "For you", com: "Community", client: "HFH Client" };
   // Design-Feinschliff (13.12.2026, Tipps aus UI-Videos): je Seite ein Symbol, damit man die Übersichts-Kacheln schneller überfliegt
   const ICO = { "cc/lineup": "🏐", "cc/meta": "👑", "peak/meta": "🏔️", "wiki/team-builder": "🧩", "scan/team": "📷", "peak/lineup": "⚔️", "wiki/cc-videos": "🎬", "wiki/peak-videos": "🎬",
     "cc/best-team": "🏆", "peak/improve": "📈", "wiki/tier-list": "🥇", "cc/tierlist": "🥇", "peak/tierlist": "🥇", "scan/account": "🗂️", "scan/app": "📱", "scan/pots": "💠", "cc/inventory": "🎒", "peak/inventory": "🎒",
     "cc/ai-coach": "🤖", "peak/ai-coach": "🤖", "cc/save": "💾", "wiki/players": "👤", "wiki/memories": "🖼️", "wiki/bonds": "🔗", "wiki/coaches": "📋", "wiki/schools": "🏫",
     "wiki/videos": "🎬", "wiki/events": "🎉", "wiki/banners": "🎴", "wiki/release-plan": "🗓️", "wiki/codes": "🎁", "wiki/club-contest": "🏟️",
-    "wiki/diamond-calculator": "💎", "wiki/gacha-calculator": "🎰", "cc/potential-calculator": "🧪", "cc/potential-guide": "📘", "pot/perfect": "🎯", "pot/perfect-peak": "🎯", "peak/potentials": "📘",
+    "wiki/diamond-calculator": "💎", "wiki/gacha-calculator": "🎰", "cc/potential-calculator": "🧪", "cc/potential-guide": "📘", "pot/perfect": "🎯", "pot/perfect-peak": "🎯", "reso/cc": "📶", "reso/peak": "📶", "peak/potentials": "📘",
     "wiki/exercising-questions": "❓", "wiki/exercising-bot": "💬", "wiki/exercising-cards": "🃏", "wiki/formula": "➗", "wiki/sources": "🔍", "wiki/substitutions": "🔄", "wiki/sim-accuracy": "🎯", "cc/rules": "📜", "peak/rules": "📜",
     "peak/hfh-bot": "🤖", "cc/new": "🆕", "me/for-you": "✨", "me/banners": "🎟️", "me/save": "🐷", "me/jp-preview": "🗾", "me/meta": "📰", "me/leaderboard": "🏆", "com/feed": "🤝", "client/download": "🖥️" };
   const ico = id => ICO[id] || (ROUTE[id] && AREAS[ROUTE[id].area] ? AREAS[ROUTE[id].area].ico : "📄");
@@ -473,6 +476,8 @@
     if (seg[0] === "com" && /^[a-z2-9]{8}$/.test(seg[2] || "")) try { localStorage.setItem("hfh:com:open", seg[2] + "|" + Date.now()); } catch (e) {}
     // 20.12.2026: sessionStorage (nur dieser Tab + sein pot-iframe), sonst schnappte ein anderer offener Hub-Tab den Merker weg und der Build-Link /b/… öffnete die Karte nicht
     if (seg[0] === "pot" && /^\d+$/.test(seg[2] || "")) try { sessionStorage.setItem("hfhpot:open", seg[2] + "|" + Date.now()); } catch (e) {}
+    // 22.12.2026: Karten-Link der Resonanz-Seite, #cc/resonance/<id> bzw. #peak/resonance/<id> (Merker hfhreso:open für reso/app.js)
+    if (seg[0] === "reso" && /^\d+$/.test(seg[2] || "")) try { sessionStorage.setItem("hfhreso:open", seg[1] + "|" + seg[2] + "|" + Date.now()); } catch (e) {}
     // Geteiltes Team (Kurzlink /t/<id>, functions/t/[id].js): cc/sharetake.js holt es und öffnet es als neuen Tab
     if (seg[0] === "t" && /^[a-z2-9]{7}$/.test(seg[1] || "")) { try { localStorage.setItem("hfh:share:want", seg[1] + "|" + Date.now()); } catch (e) {} return { id: "cc", page: "lineup" }; }
     let [id, page] = seg;

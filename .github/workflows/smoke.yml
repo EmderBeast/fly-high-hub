@@ -36,6 +36,8 @@ jobs:
         run: node tools/peak/oppcd-test.cjs
       - name: Build links (/b/<cc|peak>/<id> with the build picture)
         run: node tools/pot/mem/link-test.mjs .
+      - name: Resonance page data (is R2 enough: every card, every step, verdict)
+        run: node tools/reso/test.cjs
       - name: Knowledge of bot and web chat
         run: node tools/wissen/test.mjs
       - name: Videos from Cloudflare R2 (serving, moving, fetching back)

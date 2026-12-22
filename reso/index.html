@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resonance: is R2 enough? – Fly High Hub</title>
+<meta name="description" content="Haikyu!! FLY HIGH: for every card whether R2 is enough or it needs R4, how strong it is on every resonance step compared with the other cards, and why. Measured with the simulator in the card's own best team, separately for Club Contest and Peak.">
+<link rel="canonical" href="https://fly-high-hub.pages.dev/#cc/resonance">
+<link rel="stylesheet" href="../pot/pot.css?v=3">
+<link rel="stylesheet" href="reso.css?v=1">
+</head>
+<body>
+<div class="app">
+  <nav class="snav" aria-label="Resonance">
+    <div class="brand"><b data-t="brand">Resonance</b><small data-t="brandSub">Is R2 enough?</small></div>
+    <button type="button" data-tab="cc" aria-current="page"><span class="ic" aria-hidden="true">🏐</span><span data-t="nav">Resonance</span> <small>CC</small></button>
+    <button type="button" data-tab="peak"><span class="ic" aria-hidden="true">🏔️</span><span data-t="nav2">Resonance</span> <small>Peak</small></button>
+  </nav>
+  <main class="mainc">
+    <header class="hero">
+      <h1><span data-t="h1">Resonance</span> <span class="h1m" id="h1m">Club Contest</span></h1>
+      <p id="lead"></p>
+    </header>
+    <section class="box wide short" id="short" aria-live="polite"></section>
+    <details class="how" id="how">
+      <summary data-t="howT">How to read this page</summary>
+      <div class="how-b" id="howB"></div>
+    </details>
+    <div class="filters">
+      <div class="chips mode" id="modeChips" role="group" aria-label="Mode"></div>
+      <input type="search" id="q" class="q" autocomplete="off" aria-label="Search">
+      <div class="row2">
+        <div class="chips" id="regChips" role="group" aria-label="Version"></div>
+        <div class="chips" id="rarChips" role="group" aria-label="Rarity"></div>
+        <div class="chips" id="posChips" role="group" aria-label="Position"></div>
+      </div>
+      <div class="chips" id="enChips" role="group" aria-label="Verdict"></div>
+      <div class="chips" id="atChips" role="group" aria-label="Compare"></div>
+    </div>
+    <p class="note mnote" id="modeNote"></p>
+    <p class="count muted small" id="count"></p>
+    <div class="list" id="list"></div>
+    <p class="foot muted small" id="foot"></p>
+  </main>
+</div>
+<script src="data.js?v=1"></script>
+<script src="text.js?v=1"></script>
+<script src="../wiki/lib/release.js"></script>
+<script src="../wiki/lib/relorder.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

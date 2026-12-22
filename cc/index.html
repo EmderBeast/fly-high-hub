@@ -20196,7 +20196,7 @@ function tl3Det(x, t, rk) {
   return `<div class="tl-det tl2-det" data-noi18n>${tl2Card(x, rk, 'div')}<div><h3>${esc(c.name)} <small>· ${t === 'L' ? 'Li' : t} #${rk} · ${T.own} ${tl2P(x.v)} ${T2.of}</small></h3>
     <p class="tl2-tags"><span class="tl2-tag r-${x.role}">${T2[x.role]}</span></p>
     <p>${esc(tl3Why(x))}</p><div class="tl2-perw"><table class="tl2-per"><thead>${head}</thead><tbody>${per}</tbody></table></div>${team}
-    ${has(x.best) ? `<div class="row"><button type="button" class="btn small" data-tl2team="${x.id}" data-tl2sp="${x.best}">${de ? 'Aufstellung mit Wechseln zeigen' : 'Show lineup with subs'}</button></div>` : ''}</div></div>`;
+    <div class="row">${has(x.best) ? `<button type="button" class="btn small" data-tl2team="${x.id}" data-tl2sp="${x.best}">${de ? 'Aufstellung mit Wechseln zeigen' : 'Show lineup with subs'}</button>` : ''}<a class="btn small" href="/#cc/resonance/${x.id}" target="_top" title="${de ? 'Seine Stärke auf jeder Resonanz-Stufe im eigenen Bestteam' : 'His strength on every resonance step in his own best team'}">${de ? 'Reicht R2 oder braucht er R4?' : 'Is R2 enough or does he need R4?'}</a></div></div></div>`;   // 22.12.2026 (nur Hub): Link zur Resonanz-Seite reso/
 }
 function tier3Html() {
   const D2 = HFH.TIER2, T = tl3L(), T2 = tl2L(), L2 = D2[TL2.reg] || [];
