@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import fs from "node:fs";
 const require = createRequire(import.meta.url);
 const S = require("../../client/tests/scan.cjs"), F = require("./fake.cjs");
-const { onRequest: client, resetList } = await import("../../functions/api/client/tests.js");
+const { onRequest: client, resetList, verdictCode } = await import("../../functions/api/client/tests.js");
 const { onRequest: review } = await import("../../functions/api/client/review.js");
 const { onRequest: bot } = await import("../../functions/api/bot/tests.js");
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
@@ -262,6 +262,7 @@ ok(res[0].credited.length === 0 && res[0].held === expect.length + r.keys.filter
   && !Object.keys(cn1.n).length && cn1.p[BK] === 1, `neue Belege warten: keine Punkte, nichts gezählt (${res[0].held})`);
 me = await mine(A);
 ok(me.points === 0 && me.matches[0].state === 0 && me.claims.open === 1, "das Match steht auf wartet");
+ok(me.matches[0].tests.length === res[0].held && me.matches[0].tests.every((x) => x.code === "waiting" && x.name), "je Test: wartet");
 ok((await botRun()).length === 0, "wartende Matches werden nicht noch einmal gelesen");
 const pend = (await call(bot, UB + "?op=pending", { headers: BOT })).j.items;
 ok(pend.length === 1 && pend[0].id === v1.id && pend[0].keys.includes(BK), "Liste der wartenden Belege");
@@ -272,7 +273,12 @@ ok(de.credited.length === 1 && de.credited[0].k === BK && de.credited[0].first &
 ok((await decideIt(v1.id, [{ k: BK, st: "y" }, { k: other, st: "y" }])).yes === 0 && (await list1()).n[BK] === 1, "jeder Beleg wird nur einmal entschieden");
 me = await mine(A);
 ok(me.matches[0].state === 1 && me.matches[0].pts === by.get(BK).pts && me.points === by.get(BK).pts, "die Punkte stehen beim Match");
+ok(me.matches[0].tests.find((x) => x.k === BK).code === "counted" && me.matches[0].tests.find((x) => x.k === other).code === "no_fit", "je Test: gezählt / passt nicht");
 de = await decideIt(v1.id, pend[0].keys.map((k) => ({ k, st: "n" })));
+for (const [st, why, own, code] of [["p", "", 1, "waiting"], ["p", "3 markers of the skill came as expected, its effect itself did not show", 1, "only_marker"],
+  ["p", "2 effects came, but: another target than the tables say", 1, "cannot_check"], ["p", "court-then-bench tests are not checked by content yet", 1, "cannot_check"],
+  ["n", "only the number is in the match, nothing took effect", 1, "not_triggered"], ["n", "value [0.1] instead of 0.2 (buff 1)", 1, "other_value"],
+  ["y", "", 0, "other_team"], ["y", "", null, "counted"]]) ok(verdictCode({ st, why, own }) === code, "Grund " + code);
 ok(de.left === 0 && (await mine(A)).points === by.get(BK).pts, "der Rest abgelehnt: die Punkte bleiben");
 // späte Meldung nach der Entscheidung, und eine vor der Entscheidung
 const v2 = upload("gl"); await botRun(); await decideIt(v2.id, [{ k: BK, st: "y" }]);
