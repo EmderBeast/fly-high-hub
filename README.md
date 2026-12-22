@@ -19,6 +19,8 @@ Der Rechenkern (Motor, Kits, Memories, Bonds, Cheers, Spieldaten) hat eine Quell
 
 Peak gehoben (22.12.2026, Emder: „Jetzt heben“): Peak rechnet jetzt auch mit den 11 Korrekturen nach Spieltabelle, die CC schon hatte (S2-Abklingzeit Osamu WB, Hirugami WS, Lev TE, Ginjima; Memories Kenma, Tsukishima Halloween, OP, Ennoshita; Bonds Shirabu + Ushijima und Blazing Beach; Hinata Jazz R4). Gemessen vor dem Heben an 664 Meta-Paarungen mit je 96 Matches: Siegquote im Schnitt 0,5 Punkte anders, höchstens 8,3. Die gespeicherte Meta-Tabelle der Peak-Seite ist noch mit dem alten Stand gerechnet.
 
+Wiki und Match Guess umgestellt (22.12.2026, Emder: „Beide umstellen“): `wiki/lib/engine.js` kommt aus `sim/core/` (vorher Stand Ende November; Wertung von 13 der 167 Karten 0,4 bis 7 % höher, Coach Stufe 15 zählt 10.820 statt 13.867, wie im CC-Simulator). Match Guess (`tools/matchguess/mg.cjs`) hat keine eigene Motor-Kopie mehr und liest bei jedem Lauf die Peak-Seite; die Kopie vom 28.11. (`tools/matchguess/sim/`) steht in der Git-Historie. Nachgerechnet an den 11 Tagen mit Ergebnis (9. bis 19.12., je 4000 Matches): beide Stände tippen jeden Tag dieselbe Seite (9 von 11 richtig), Prozentzahl bis 16 Punkte anders. Schon gezeigte Prognosen bleiben stehen.
+
 ## Chat "Frag den Bot"
 
 - Knopf oben rechts öffnet `chat/chat.js` (Fenster), das fragt die Cloudflare Pages Function `functions/api/chat.js` (`/api/chat`).

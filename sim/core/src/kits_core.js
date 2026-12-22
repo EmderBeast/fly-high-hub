@@ -258,12 +258,26 @@ K[5502] = k => {
   k.on('turnEnd', () => { if (p.st.iwR2back) { if (!sim.isAwakened()) sim.morale = Math.max(0, sim.morale - p.st.iwR2back); p.st.iwR2back = 0; } });
   k.on('skillStart', a => { if (a.actor === p) k.self('iwS3a', 'Awareness', P('S3', 2), {max: P('S3', 3)}); });
   const dr = k.sk('S4');
-  if (dr) dr.after = a => {
+  // 4.63.311 (rule iwS4Now, 22.12.2026): in the game the ult's buffs already count for the receive that casts them. Game table:
+  // skill 55024111 first casts 55023121 (the Awareness stack) and 55023131 (the S3 penalty, -50 % Receive power), its own buffs
+  // are Reflex (55024121) and Spirit (55024131); R2 (55025221) and R4 (55025411) are in its second list and come after it.
+  // Captures: 104 of 104 ult receives of 10 CC matches have penalty, Reflex and Spirit at the receive (formula visible in 30,
+  // the multiplier is equal in 29). The cooldown reset, the R2 heal and morale and the R4 Receive stay after the receive
+  // (R2 seen so in the captures; R4 as its place in the table, no capture shows it yet). Off: everything after the receive.
+  const iwPen = () => {
     k.self('iwS3dr', 'Receive', 0, {dur: {turn: P('S3', 5)}, stackless: true});
     sim.addPB(p, 'iwS3pen', -P('S3', 4), {filter: x => x.type === 'receive', ref: 'Receive', dur: {turn: P('S3', 5)}, max: 99, add: 1});   // 4.63.247: stacks (55023131)
-    sim.resetCd(dr);
+  };
+  const iwBuffs = () => {
     k.self('iwS4r', 'Reflex', P('S4', 2) / 100 * p.sec('Awareness'), {dur: {nc: P('S4', 3)}, replace: true});
     k.self('iwS4s', 'Spirit', P('S4', 4), {max: P('S4', 5), dur: {turn: P('S4', 6)}, own: k.sim.cc.stackTimers !== false});
+  };
+  // registered after the Awareness stack of S3 above, so the Reflex of this receive counts the new stack like the game
+  if (dr) k.on('skillStart', a => { if (a.skill === dr && sim.cc.iwS4Now) { iwPen(); iwBuffs(); } });
+  if (dr) dr.after = a => {
+    if (!sim.cc.iwS4Now) iwPen();
+    sim.resetCd(dr);
+    if (!sim.cc.iwS4Now) iwBuffs();
     if (k.has('R2')) { for (const q of sim.court()) sim.heal(q, P('R2', 1), 'Iwaizumi'); sim.addMorale(P('R2', 2)); if (!sim.players.some(q => q.id === 5201)) p.st.iwR2back = (p.st.iwR2back || 0) + P('R2', 2); }
     if (k.has('R4')) k.self('iwR4', 'Receive', P('R4', 0), {max: P('R4', 1), dur: {turn: P('R4', 2)}, own: k.sim.cc.stackTimers !== false});
   };

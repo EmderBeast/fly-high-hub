@@ -4,7 +4,7 @@
 // Der Rechenkern (Motor, Karten-Kits, Memories, Bonds, Cheers, Spieldaten) hat EINE Quelle: sim/core/ in diesem Repo.
 // Das ist ein unveränderter Abzug aus dem Simulator-Repo (hfh-cc-simulator: src/ und data/hfh_data.json). Jede Stelle
 // des Hubs, die den Kern eingebettet trägt, wird von hier aus gefüllt und geprüft. Niemand ändert den Kern mehr von
-// Hand in cc/index.html, peak/index.html, wiki/lib/engine.js oder tools/matchguess/sim/bundle.js.
+// Hand in cc/index.html, peak/index.html oder wiki/lib/engine.js.
 //
 //   node tools/sim/sync.cjs --from <Simulator-Repo>   Kern neu holen (sim/core/) und in alle Stellen eintragen
 //   node tools/sim/sync.cjs --write                   Kern aus sim/core/ in alle Stellen eintragen
@@ -25,13 +25,16 @@ const CORE = ['engine.js', 'kits_base.js', 'support.js', 'data_index.js', 'kits_
   'kits_sr_b.js', 'kits_r_a.js', 'kits_rn_b.js', 'mems.js', 'bonds.js', 'cheers.js'];
 // Kern-nahe Dateien, die nur manche Stellen tragen ("Warum?"-Aufschlüsselung)
 const EXTRA = ['why.js'];
+// Die Liste "Was ist neu" mit der Versionsnummer. Gehört nicht zum Rechenkern, reist aber mit ihm: nur die CC-Seite zeigt sie.
+const NEWS = 'changelog.js';
 
 // Die Stellen. mark: 'slash' = "// ---- datei.js", 'star' = "/* datei.js */" vor jedem Abschnitt.
 // local: Dateien, die an dieser Stelle absichtlich NICHT aus dem Kern kommen, mit Grund (wird bei jeder Prüfung gezeigt).
 // pin: die ganze Stelle bleibt vorerst auf ihrem alten Stand (Grund); sie wird gemeldet, aber nicht geschrieben.
+// drop: Abschnitte, die an dieser Stelle nicht stehen sollen (werden beim Schreiben entfernt).
 const TARGETS = [
   {key: 'cc', name: 'CC-Seite', file: 'cc/index.html', mark: 'slash', files: [...CORE, ...EXTRA],
-    data: {kind: 'json-script', id: 'hfh-data'}, version: true},
+    data: {kind: 'json-script', id: 'hfh-data'}, version: true, news: {dir: 'cc/data', key: 'CHANGELOG'}},
   {key: 'peak', name: 'Peak-Seite', file: 'peak/index.html', mark: 'star', files: CORE,
     local: {
       'data_index.js': 'Peak hält den Global-Stand fest (HFH.GLOBAL_LAST); der Kern rückt ihn nach dem Release-Plan vor. Angleichen = eigene Entscheidung, ändert den Global-Pool in Peak.',
@@ -39,9 +42,8 @@ const TARGETS = [
     },
     data: {kind: 'hfh-raw'}},
   {key: 'wiki', name: 'Wiki (Team Builder)', file: 'wiki/lib/engine.js', mark: 'slash', files: CORE,
-    pin: 'Stand Ende November (4.63.243). Heben ändert die Team-Wertung im Wiki, erst nach Messung und Emders Ja.'},
-  {key: 'mg', name: 'Match Guess', file: 'tools/matchguess/sim/bundle.js', mark: 'star', files: CORE,
-    pin: 'Stand 28.11. (4.63.249). Heben ändert die Match-Guess-Vorhersagen, erst nach Messung und Emders Ja.'}
+    drop: ['changelog.js']}                                      // das Wiki braucht nur die Team-Wertung, nicht die Liste "Was ist neu"
+  // Match Guess (tools/matchguess/mg.cjs) hat seit 22.12.2026 keine eigene Kopie mehr: es liest bei jedem Lauf die Peak-Seite.
 ];
 
 const args = process.argv.slice(2);
@@ -71,7 +73,7 @@ function loadCore() {
 function fetchCore(repo) {
   repo = path.resolve(repo);
   const get = f => lf(fs.readFileSync(path.join(repo, f), 'utf8'));
-  const order = [...CORE, ...EXTRA], files = {};
+  const order = [...CORE, ...EXTRA, NEWS], files = {};
   fs.mkdirSync(path.join(CDIR, 'src'), {recursive: true}); fs.mkdirSync(path.join(CDIR, 'data'), {recursive: true});
   for (const f of order) { const t = get('src/' + f); fs.writeFileSync(path.join(CDIR, 'src', f), t); files[f] = {sha256: sha(t), bytes: Buffer.byteLength(t)}; }
   const data = get('data/hfh_data.json'); JSON.parse(data);
@@ -87,7 +89,7 @@ function fetchCore(repo) {
   const m = {
     about: 'Der eine Rechenkern des HFH-Simulators. Abzug aus dem Simulator-Repo, nicht von Hand ändern: node tools/sim/sync.cjs --from <Simulator-Repo>',
     version, calib, source: {repo: 'hfh-cc-simulator', commit, dirty},
-    order, core: CORE, extra: EXTRA, files, data: {file: 'data/hfh_data.json', sha256: sha(data), bytes: Buffer.byteLength(data)}
+    order, core: CORE, extra: EXTRA, news: NEWS, files, data: {file: 'data/hfh_data.json', sha256: sha(data), bytes: Buffer.byteLength(data)}
   };
   fs.writeFileSync(path.join(CDIR, 'manifest.json'), JSON.stringify(m, null, 1) + '\n');
   console.log(`Kern geholt: Simulator ${version} (CALIB ${calib}), Commit ${commit.slice(0, 7) || '?'}${dirty ? ' + nicht eingecheckte Änderungen' : ''}, ${order.length} Dateien`);
@@ -131,10 +133,41 @@ function dataState(t, text, core) {
   throw new Error('unbekannte Datenart ' + t.data.kind);
 }
 
+// ---------------------------------------------------------------- "Was ist neu" der CC-Seite
+// Wie tools/cc-schlank.py: In der Seite steht der Abschnitt changelog.js ohne die Liste (nur HFH.VERSION und HFH.changelog),
+// die Liste HFH.CHANGELOG liegt in <dir>/changelog.<hash>.js und lädt erst mit der Seite "Was ist neu" (HFH.lazy).
+const NEWS_NOTE = "// cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page \"What's new\"\n" +
+  "// or when the window \"New since your last visit\" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.\n";
+const NEWS_HEAD = '/* CC-Sim: „Was ist neu“ (HFH.CHANGELOG), von tools/cc-schlank.py aus cc/index.html ausgelagert. Nicht von Hand ändern. */\n';
+function newsState(t, text, secs, core) {
+  // -> {ok, why, write(text) -> neuer Text} (null = diese Stelle zeigt die Liste nicht oder der Kern-Abzug ist älter und trägt sie nicht)
+  const src = core.src[NEWS];
+  if (!t.news || !src) return null;
+  const A = '\nHFH.CHANGELOG = [\n', FN = 'HFH.changelog = lang => HFH.CHANGELOG.map(', Z = '\n];\n' + FN, a = src.indexOf(A), z = src.indexOf(Z, a);
+  if (a < 0 || z < 0) throw new Error('sim/core/src/changelog.js: HFH.CHANGELOG nicht gefunden (Aufbau geändert? newsState in tools/sim/sync.cjs anpassen)');
+  const list = src.slice(a + 1, z + 4), page = src.slice(0, a + 1) + NEWS_NOTE + src.slice(z + 4).replace(FN, 'HFH.changelog = lang => (HFH.CHANGELOG || []).map(');
+  const sec = secs.find(x => x.name === NEWS);
+  if (!sec) throw new Error(`${t.file}: Abschnitt ${NEWS} fehlt`);
+  const dir = path.join(ROOT, t.news.dir), rel = path.basename(t.news.dir) + '/';
+  const re = new RegExp(t.news.key + ": '" + rel.replace('/', '\\/') + "(changelog\\.[a-z0-9]+\\.js)'"), cur = (text.match(re) || [])[1];
+  const curFile = cur && fs.existsSync(path.join(dir, cur)) ? fs.readFileSync(path.join(dir, cur), 'utf8') : null;
+  const secOk = same(text.slice(sec.from, sec.to), page), fileOk = curFile != null && unesc(lf(curFile)) === NEWS_HEAD + list;
+  return {ok: secOk && fileOk, why: !secOk ? 'Was ist neu (Abschnitt in der Seite)' : 'Was ist neu (Liste in ' + t.news.dir + ')',
+    write: s => {
+      if (!cur) throw new Error(`${t.file}: Eintrag ${t.news.key} im Lader HFH.lazy nicht gefunden`);
+      const name = 'changelog.' + crypto.createHash('sha1').update(list).digest('hex').slice(0, 10) + '.js';
+      for (const f of fs.readdirSync(dir)) if (/^changelog\.[a-z0-9]+\.js$/.test(f) && f !== name) fs.unlinkSync(path.join(dir, f));
+      fs.writeFileSync(path.join(dir, name), NEWS_HEAD + list);
+      const x = sections(s, t.mark).find(y => y.name === NEWS);
+      s = s.slice(0, x.from) + body(page) + s.slice(x.to);
+      return s.replace(re, t.news.key + ": '" + rel + name + "'");
+    }};
+}
+
 // ---------------------------------------------------------------- prüfen / schreiben
 function run(mode) {
   const core = loadCore(), write = mode === 'write';
-  let bad = 0;
+  let bad = 0, newVersion = false;
   console.log(`Kern: Simulator ${core.m.version} (CALIB ${core.m.calib}), Commit ${(core.m.source.commit || '?').slice(0, 7)}${core.m.source.dirty ? ' (nicht eingecheckt!)' : ''}`);
   for (const t of TARGETS) {
     let text = read(t.file);
@@ -145,24 +178,36 @@ function run(mode) {
       if (!same(text.slice(s.from, s.to), core.src[f])) diff.push(f);
     }
     const mine = diff.filter(f => !local[f]), ds = t.pin ? null : dataState(t, text, core);
+    const drop = t.pin ? [] : secs.filter(x => (t.drop || []).includes(x.name)).map(x => x.name);
+    const ns = t.pin ? null : newsState(t, text, secs, core);
     if (t.pin) {
       console.log(`- ${t.name} (${t.file}): ANGEHALTEN auf altem Stand, ${diff.length} von ${t.files.length} Dateien weichen ab. ${t.pin}`);
       continue;
     }
     if (miss.length) { bad++; console.log(`- ${t.name} (${t.file}): FEHLER, Abschnitte fehlen: ${miss.join(', ')}`); continue; }
     let ver = true;
-    if (t.version) { const v = (text.match(/HFH\.VERSION = '([^']+)'/) || [])[1]; ver = v === core.m.version; if (!ver) console.log(`  ${t.file}: HFH.VERSION ist ${v}, der Kern ist ${core.m.version} (Version und Eintrag in der Liste "Was ist neu" nachziehen)`); }
-    if (write && (mine.length || (ds && !ds.ok))) {
+    if (t.version) { const v = (text.match(/HFH\.VERSION = '([^']+)'/) || [])[1]; ver = v === core.m.version; if (!ver && !(write && ns)) console.log(`  ${t.file}: HFH.VERSION ist ${v}, der Kern ist ${core.m.version} (mit --write nachziehen)`); }
+    if (write && (mine.length || drop.length || (ds && !ds.ok) || (ns && !ns.ok))) {
       // von hinten nach vorn ersetzen, damit die Positionen stimmen
-      for (const s of secs.filter(x => mine.includes(x.name)).sort((a, b) => b.from - a.from)) text = text.slice(0, s.from) + body(core.src[s.name]) + text.slice(s.to);
+      for (const s of secs.filter(x => mine.includes(x.name) || drop.includes(x.name)).sort((a, b) => b.from - a.from))
+        text = drop.includes(s.name) ? text.slice(0, s.at) + text.slice(s.to) : text.slice(0, s.from) + body(core.src[s.name]) + text.slice(s.to);
       if (ds && !ds.ok) text = dataState(t, text, core).write(text);
+      if (ns && !ns.ok) { text = newsState(t, text, sections(text, t.mark), core).write(text); newVersion = true; }
       fs.writeFileSync(path.join(ROOT, t.file), text);
-      console.log(`- ${t.name} (${t.file}): geschrieben (${mine.join(', ') || 'keine Datei'}${ds && !ds.ok ? ', Spieldaten' : ''})`);
-    } else if (mine.length || (ds && !ds.ok) || !ver) {
+      console.log(`- ${t.name} (${t.file}): geschrieben (${mine.join(', ') || 'keine Datei'}${ds && !ds.ok ? ', Spieldaten' : ''}${ns && !ns.ok ? ', Was ist neu' : ''}${drop.length ? ', entfernt: ' + drop.join(', ') : ''})`);
+    } else if (mine.length || drop.length || (ds && !ds.ok) || (ns && !ns.ok) || !ver) {
       bad++;
-      console.log(`- ${t.name} (${t.file}): WEICHT AB: ${[...mine, ...(ds && !ds.ok ? ['Spieldaten'] : []), ...(ver ? [] : ['Version'])].join(', ')}`);
+      console.log(`- ${t.name} (${t.file}): WEICHT AB: ${[...mine, ...drop.map(f => f + ' (gehört hier nicht hin)'), ...(ds && !ds.ok ? ['Spieldaten'] : []), ...(ns && !ns.ok ? [ns.why] : []), ...(ver ? [] : ['Version'])].join(', ')}`);
     } else console.log(`- ${t.name} (${t.file}): gleich dem Kern (${t.files.length - Object.keys(local).length} Dateien${ds ? ' + Spieldaten' : ''})`);
     for (const f of Object.keys(local)) console.log(`    eigene Fassung ${f}${diff.includes(f) ? '' : ' (zurzeit gleich dem Kern, Ausnahme kann weg)'}: ${local[f]}`);
+  }
+  if (write && newVersion) {
+    // Die Versionsnummer steht auch in abgeleiteten Dateien (Fußzeile der Discord-Beiträge, Wissen von Bot und Web-Chat);
+    // tools/wissen/test.mjs prüft das bei jedem PR. Der Workflow "Discord content" baut sie auf main ohnehin neu.
+    for (const f of ['tools/discord/build.cjs', 'tools/wissen/build.cjs']) if (fs.existsSync(path.join(ROOT, f))) {
+      try { execFileSync(process.execPath, [path.join(ROOT, f)], {cwd: ROOT, stdio: 'ignore'}); console.log(`  neu gebaut: node ${f}`); }
+      catch (e) { console.log(`  ACHTUNG: node ${f} schlug fehl, bitte von Hand laufen lassen (${String(e.message).split('\n')[0]})`); }
+    }
   }
   if (mode === 'check' && bad) {
     console.log(`\n${bad} Stelle(n) weichen vom Kern ab. Nicht von Hand angleichen: Kern im Simulator-Repo ändern, dann\n  node tools/sim/sync.cjs --from <Simulator-Repo>\nWurde nur eine Stelle von Hand geändert: Änderung ins Simulator-Repo bringen oder mit --write zurücksetzen.`);
