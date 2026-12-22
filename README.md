@@ -17,6 +17,8 @@ Nach jedem neuen CC-Stand einmal `python3 tools/cc-schlank.py` laufen lassen: ho
 ## Ein Simulator für alle Stellen (22.12.2026)
 Der Rechenkern (Motor, Kits, Memories, Bonds, Cheers, Spieldaten) hat eine Quelle: das Simulator-Repo. Der Hub trägt einen unveränderten Abzug in `sim/core/`, und `node tools/sim/sync.cjs --from <Simulator-Repo>` trägt ihn in `cc/index.html` und `peak/index.html` ein. **Den Motor nie von Hand in den Seiten ändern:** `node tools/sim/sync.cjs --check` (läuft bei jedem PR) wird sonst rot. `node tools/sim/stand-test.cjs` prüft, dass CC und Peak noch dieselben Ergebnisse liefern wie festgehalten. Weg einer Korrektur, Peak-Regeln und was noch angehalten ist: `tools/sim/LIESMICH.md`.
 
+Peak gehoben (22.12.2026, Emder: „Jetzt heben“): Peak rechnet jetzt auch mit den 11 Korrekturen nach Spieltabelle, die CC schon hatte (S2-Abklingzeit Osamu WB, Hirugami WS, Lev TE, Ginjima; Memories Kenma, Tsukishima Halloween, OP, Ennoshita; Bonds Shirabu + Ushijima und Blazing Beach; Hinata Jazz R4). Gemessen vor dem Heben an 664 Meta-Paarungen mit je 96 Matches: Siegquote im Schnitt 0,5 Punkte anders, höchstens 8,3. Die gespeicherte Meta-Tabelle der Peak-Seite ist noch mit dem alten Stand gerechnet.
+
 ## Chat "Frag den Bot"
 
 - Knopf oben rechts öffnet `chat/chat.js` (Fenster), das fragt die Cloudflare Pages Function `functions/api/chat.js` (`/api/chat`).

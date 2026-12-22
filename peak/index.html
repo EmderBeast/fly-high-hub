@@ -13537,10 +13537,11 @@ HFH.BUFF_IMG = {"st":{"Quick":"data:image/webp;base64,UklGRo4FAABXRUJQVlA4WAoAAA
 const HFH = root.HFH = root.HFH || {};
 
 // 22.12.2026, ein Simulator für alle Stellen: Peak rechnet mit demselben Kern wie der CC-Simulator (sim/core/, eingetragen
-// von tools/sim/sync.cjs). Diese Regeln des Kerns hatte der alte Peak-Motor (Stand 13.12.2026) noch nicht; hier bleiben sie
-// aus, damit Peak nach dem Umbau genau dieselben Zahlen liefert wie davor (bitgenau geprüft, tools/sim/peak-stand-test.cjs).
-// Eine Regel für Peak einschalten = hier streichen. Das ändert Peak-Ergebnisse (Meta, Tierliste), also nur mit Emders Ja.
-HFH.PEAK_RULES_OFF = ['osS2Cd', 'hiS2Cd', 'lvS2Cd', 'giS2Cd', 'keMemTable', 'tsMemTable', 'opMemTable', 'ennoMem', 'uaBondGl', 'bbBondTurns', 'hjR4Tab'];
+// von tools/sim/sync.cjs). Regeln des Kerns, die in Peak aus bleiben sollen, stehen in dieser Liste (der Schlüssel wird aus
+// HFH.defaultCC() gestrichen). Seit 22.12.2026 ist sie leer (Emder: "Jetzt heben"): Peak rechnet mit allen Regeln des Kerns.
+// Bis dahin fehlten Peak diese 11: osS2Cd, hiS2Cd, lvS2Cd, giS2Cd, keMemTable, tsMemTable, opMemTable, ennoMem, uaBondGl,
+// bbBondTurns, hjR4Tab. Eine Regel hier eintragen oder streichen ändert Peak-Ergebnisse (Meta, Tierliste): nur mit Emders Ja.
+HFH.PEAK_RULES_OFF = [];
 if (!HFH.defaultCC.peak) {
   const coreCC = HFH.defaultCC;
   HFH.defaultCC = () => { const cc = coreCC(); for (const k of HFH.PEAK_RULES_OFF) delete cc[k]; return cc; };
