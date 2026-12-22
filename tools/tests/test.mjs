@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import fs from "node:fs";
 const require = createRequire(import.meta.url);
 const S = require("../../client/tests/scan.cjs"), F = require("./fake.cjs");
-const { onRequest: client, resetList, verdictCode } = await import("../../functions/api/client/tests.js");
+const { onRequest: client, resetList, resetMemo, verdictCode } = await import("../../functions/api/client/tests.js");
 const { onRequest: review } = await import("../../functions/api/client/review.js");
 const { onRequest: bot } = await import("../../functions/api/bot/tests.js");
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
@@ -320,6 +320,28 @@ delete env.CLIENT_ADMINS;
 const st0 = { v: "2026-12-20", gl: { k: { [q1]: ["m", 1] } }, jp: { k: {} } };
 ok(Object.keys((await call(client, U + "?checks=1")).j).length === 0 && (await call(bot, UB, { body: { op: "checks", data: st0 } })).s === 401 && (await call(bot, UB, { headers: BOT, body: { op: "checks", data: { v: "x" } } })).s === 400
   && (await call(bot, UB, { headers: BOT, body: { op: "checks", data: st0 } })).j.ok && (await call(client, U + "?checks=1")).j.gl.k[q1][0] === "m", "Gesamtstand: nur der Bot schreibt, alle lesen");
+// ---------- 22.12.2026: bestätigt, aber vom Prüfer nie belegt = wieder offen ----------
+resetMemo();
+const have = (k, m) => ((by.get(k).base || {}).gl || 0) + (m[k] || 0);
+const v9 = upload("gl"); await claimIt(Bu, v9);
+let nn = (await list1()).n;
+const rk = r.own.find((k) => by.has(k) && /^[sr]$/.test(by.get(k).t) && openGl(k) && have(k, nn) >= LIST.need
+  && !raw.prepare(`SELECT 1 FROM st_ledger WHERE uid = ? AND k = ? AND srv = 'gl'`).get(Bu, k))
+  || r.own.find((k) => by.has(k) && /^[sr]$/.test(by.get(k).t) && by.get(k).g !== null && have(k, nn) >= LIST.need
+  && !raw.prepare(`SELECT 1 FROM st_ledger WHERE uid = ? AND k = ? AND srv = 'gl'`).get(Bu, k));
+ok(!!rk, "es gibt einen bestätigten Eintrag, den B noch nicht hat");
+const done0 = (await call(client, U + "?summary=1")).j.servers.find((x) => x.id === "gl").done;
+await call(bot, UB, { headers: BOT, body: { op: "checks", data: { v: "2026-12-22", gl: { k: { [rk]: ["s", 0] } }, jp: { k: {} } } } });
+resetMemo();
+ok(have(rk, (await list1()).n) === LIST.need - 1, "nie belegt: die Zählung zeigt einen fehlenden Beleg");
+ok((await call(client, U + "?summary=1")).j.servers.find((x) => x.id === "gl").done === done0 - 1 || (resetMemo(), (await call(client, U + "?summary=1")).j.servers.find((x) => x.id === "gl").done === done0 - 1), "Übersicht zählt ihn nicht als fertig");
+await botRun();
+const p9 = (await call(bot, UB + "?op=pending", { headers: BOT })).j.items.find((x) => x.id === v9.id);
+ok(p9 && p9.keys.includes(rk), "neue Matches dafür werden geprüft");
+const d9 = await decideIt(v9.id, [{ k: rk, st: "y", why: "value fits" }]);
+ok(d9.yes === 1 && d9.credited.some((c) => c.k === rk && c.pts === Math.ceil(by.get(rk).pts / 2)), "angenommener Beleg gibt Punkte");
+resetMemo();
+ok(have(rk, (await list1()).n) >= LIST.need, "nach dem Beleg wieder zu");
 // Tageslimit
 raw.exec("DELETE FROM st_claims");
 resetList();
