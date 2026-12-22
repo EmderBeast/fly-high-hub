@@ -7,10 +7,10 @@
 // Neue Videos: nach dem Eintrag in wiki.js einfach erneut laufen lassen.
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..", ".."), SITE = "https://fly-high-hub.pages.dev";
-// SP-Videos auf der Seite = alle fertig gerenderten wiki/vid/sp-<karte>-<version>(-f).mp4 (neueste Version je Karte) -> SPVID in wiki.js
+// SP-Videos auf der Seite = alle fertig gerenderten sp-<karte>-<version>-f.mp4 (wiki/vid oder R2) (neueste Version je Karte) -> SPVID in wiki.js
 const WK = path.join(ROOT, "wiki/lib/wiki.js"), VID = path.join(ROOT, "wiki/vid");
 const spv = {};
-for (const f of fs.readdirSync(VID).sort()) { const m = f.match(/^(sp-(\d+)-([\d.-]+))-f\.mp4$/);
+for (const f of require("./vidfiles.cjs").top()) { const m = f.match(/^(sp-(\d+)-([\d.-]+))-f\.mp4$/);
   if (m && fs.existsSync(path.join(VID, m[1] + ".jpg"))) spv[m[2]] = m[1]; }
 let wk = fs.readFileSync(WK, "utf8");
 const spLine = "const SPVID = " + JSON.stringify(spv).replace(/"(\d+)":/g, "$1: ").replace(/,/g, ", ").replace(/^\{/, "{ ").replace(/\}$/, " }") + ";";

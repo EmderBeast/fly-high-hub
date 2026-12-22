@@ -5,6 +5,8 @@
 //   node tools/discord/dcvid.cjs            -> wiki/vid/dc/<id>/<n>.mp4 + discord/videos.json
 // Videos, deren -f.mp4 schon klein genug ist, bekommen keine neue Datei: der Eintrag zeigt auf die vorhandene.
 // Unveränderte Videos (gleiche Quellgröße) werden übersprungen. Braucht ffmpeg/ffprobe.
+// Videos, die schon in Cloudflare R2 liegen (tools/video/r2.json, nicht mehr in wiki/vid), behalten ihren Eintrag unverändert.
+// Sollen sie neu gebaut werden (z. B. neue AUDIO-Fassung): erst holen mit node tools/video/r2.cjs pull <id>.
 // Der Bot (hfh-discord-bot, src/dcvideo.js) liest discord/videos.json von der live Seite und hängt die Teile
 // an seine Beiträge im Forum hub-videos und an Chat-Antworten (Werkzeug send_video).
 const fs = require("fs"), path = require("path"), os = require("os");
@@ -12,6 +14,7 @@ const { execFileSync } = require("child_process");
 const HUB = path.resolve(__dirname, "../.."), VID = path.join(HUB, "wiki/vid"), OUT = path.join(VID, "dc");
 const MAN = path.join(HUB, "discord/videos.json");
 const LIMIT = Math.floor(9.5 * 1024 * 1024);
+const VF = require("../video/vidfiles.cjs"), there = (p) => VF.has(p.u.replace(/^wiki\/vid\//, ""));   // auf der Platte oder in R2
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 << 20 }).toString();
 const dur = (f) => +run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).trim();
 const rel = (f) => path.relative(HUB, f).split(path.sep).join("/");
@@ -140,12 +143,13 @@ function cutParts(id, src) {
 }
 
 const videos = {};
-for (const id of [...ids].sort()) {
+for (const id of [...new Set([...ids, ...Object.keys(old)])].sort()) {
+  if (!ids.has(id)) { const o = old[id]; if (o.full && [...o.parts, o.full].every(there)) videos[id] = { ...o, t: TITLE[id] || o.t || id }; continue; }
   const src = source(id);
   if (!src) continue;
   src.sig = AUDIO + src.sig;
   const o = old[id];
-  if (o && o.sig === src.sig && o.full && [...o.parts, o.full].every((p) => fs.existsSync(path.join(HUB, p.u)))) { videos[id] = { ...o, t: TITLE[id] || o.t || id }; if (!o.ch) { videos[id].ch = chapters(id, path.join(HUB, o.full.u), o.d || dur(path.join(HUB, o.full.u))); console.log(`${id}: ${videos[id].ch.length} Kapitel`); } continue; }
+  if (o && o.sig === src.sig && o.full && [...o.parts, o.full].every(there)) { videos[id] = { ...o, t: TITLE[id] || o.t || id }; if (!o.ch) { videos[id].ch = chapters(id, path.join(HUB, o.full.u), o.d || dur(path.join(HUB, o.full.u))); console.log(`${id}: ${videos[id].ch.length} Kapitel`); } continue; }
   // Ton für Discord: Stereo AAC-LC 48 kHz (die Seiten-Videos haben Mono-Ton; Discord-Apps spielten den teils stumm ab).
   // Bild wird nur kopiert. Aus dieser Fassung entstehen die Teile und, wenn klein genug, die Vorschau-Datei.
   const tmpM = fs.mkdtempSync(path.join(os.tmpdir(), "dcm-")), master = path.join(tmpM, "m.mp4");

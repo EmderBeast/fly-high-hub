@@ -51,7 +51,10 @@ Alle Hub-Videos sehen gleich aus und klingen gleich. Vorbild ist der Stil gängi
 6. Windows (Render-Station auf dem PC): `make.cjs` nimmt dort `python` (oder `PYTHON`), legt Junctions statt Symlinks an und setzt `PYTHONUTF8=1`. ffmpeg muss im PATH sein.
 7. Ein geändertes Video bekommt eine neue `id` (z. B. `-v2`), weil Browser `/wiki/vid/*` 7 Tage zwischenspeichern.
 
-Spulen: `functions/wiki/vid/[[path]].js` beantwortet Range-Anfragen (pages.dev kann das sonst nicht).
+Wo die Videos liegen (seit 22.12.2026): in Cloudflare R2, nicht mehr im Repo. Adressen unverändert (`/wiki/vid/…`), `functions/wiki/vid/[[path]].js` liefert sie aus (auch Range zum Spulen).
+- **Neues Video:** wie bisher nach `wiki/vid` legen und auf main bringen. Der Workflow „Discord videos“ baut die Discord-Fassung, kopiert alles nach R2, vergleicht jede Datei und nimmt sie danach aus dem Repo. Vorschaubilder (.jpg) bleiben im Repo.
+- **Vorhandenes Video bearbeiten:** `node tools/video/r2.cjs pull <id>` holt es zurück nach `wiki/vid`.
+- **Liste aller Videos:** `tools/video/r2.json`. Werkzeuge fragen über `tools/video/vidfiles.cjs`, nie direkt in `wiki/vid`.
 
 ## Generatoren (Videos aus Daten, gleicher Stil)
 - `gen/cc-best.cjs g|jp` → Bestteam-Video CC (cc/index.html: BEST_B_*, BEST_WHY, HFH.VERSION). Rechnung: 400 Spiele je Team, jede Karte auf jedem Platz (16 Spiele, beste 8 mit 200 Spielen), jeder Skill aus (300 Spiele), gleiche Seeds. Je Gegner: Schlüsselspieler, beste Alternative mit Verlust in %, fehlender Skill.
