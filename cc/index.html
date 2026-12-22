@@ -4516,7 +4516,10 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   the court: 52033211 once per rally, 1.77 [Resilient Block] per rally without an opponent point (sim before about 0.9, now 1.5).
 // CALIB 40 (20.12.2026, version 4.63.310): the game table is the standard for numbers, a capture decides where they differ (the user
 //   20.12.2026). Eight rules, each can be switched off alone: m2704Stack, m2704Tech, hoS3Nc, hjR2Table, hjS1Nc, njS1Max, saS1Nc, oiS2Nc.
-HFH.CALIB = 41;
+// CALIB 41 (22.12.2026): Hinata (Jazz) R4 as the game table (rule hjR4Tab).
+// CALIB 42 (22.12.2026, version 4.63.311): Iwaizumi (School Festival) S4: the S3 penalty, Reflex and Spirit count for the receive that
+//   casts them (rule iwS4Now). Game table skill 55024111 and 104 of 104 ult receives of 10 captured CC matches.
+HFH.CALIB = 42;
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   finishLastRally: true, blockTimeOnce: true, pSpikePoint: 1, firstSpikeReceived: 'prob', memBench: false,
@@ -4673,6 +4676,7 @@ HFH.defaultCC = () => ({
   keMemTable: true,           // Kenma memory 231305: the back-row part is buff 231231111-15 of the table (+10..20 % Set for the back row), not +6..12 % Receive (buffs 231305111-15 are never given); false: as the text
   tsMemTable: true,           // Tsukishima (Halloween) memory 226101: Block +12/15/18/21/24 % as buff 226101111-15; false: 11/15/19/23/27 % as the text
   hjR4Tab: true,              // on since 22.12.2026 (the user): Hinata Jazz R4 as table buff 59015421: Awareness -60 % per stack for 2 net crossings; false: -100 % (text) for the one touch
+  iwS4Now: true,              // 4.63.311 (22.12.2026): Iwaizumi (School Festival) S4 DIVINE REFLEXES: the S3 penalty (-50 % Receive power), Reflex and Spirit already count for the receive that casts them (table: skill 55024111 casts 55023121/55023131 first, own buffs 55024121/55024131; 104 of 104 ult receives of 10 CC captures); false: all of them after the receive. R2 and R4 stay after it
   opMemTable: true,           // OP memory 250001 (Receive on the first entry): 2 rallies as buff 250001111-15 (Time 3, 2); false: 3 as the text
   ennoMem: true,              // Ennoshita memory 210002: its effects as the table (DEF Technique +3.2..6.4 %, after his scoring Power Spike the back row +4..8 % Receive for 3 net crossings, buffs 210002111-25; seen in JP captures); false: only its base stats as before
   uaBondGl: true,             // bond 1104 (Shirabu + Ushijima UR) with the Global tables: the spike gets +10 % Awareness for 2 net crossings (buff 111041121 ModifyTarget 9); JP: Strength (10); false: Strength in both
@@ -4901,6 +4905,8 @@ HFH.migrateCC = cc => {
   if (v < 40) for (const k of ['m2704Stack', 'm2704Tech', 'hoS3Nc', 'hjR2Table', 'hjS1Nc', 'njS1Max', 'saS1Nc', 'oiS2Nc']) if (cc[k] == null) cc[k] = true;
   // CALIB 41: Hinata (Jazz) R4 as the game table (rule hjR4Tab); rules saved while it was off get it on
   if (v < 41) cc.hjR4Tab = true;
+  // CALIB 42 (4.63.311): Iwaizumi (School Festival) S4 buffs count for the same receive (rule iwS4Now)
+  if (v < 42) cc.iwS4Now = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -7545,7 +7551,7 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.310';
+HFH.VERSION = '4.63.311';
 // cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page "What's new"
 // or when the window "New since your last visit" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.
 HFH.changelog = lang => (HFH.CHANGELOG || []).map(e => ({v: e.v, date: e.date, items: e[lang] || e.en}));
@@ -7812,12 +7818,26 @@ K[5502] = k => {
   k.on('turnEnd', () => { if (p.st.iwR2back) { if (!sim.isAwakened()) sim.morale = Math.max(0, sim.morale - p.st.iwR2back); p.st.iwR2back = 0; } });
   k.on('skillStart', a => { if (a.actor === p) k.self('iwS3a', 'Awareness', P('S3', 2), {max: P('S3', 3)}); });
   const dr = k.sk('S4');
-  if (dr) dr.after = a => {
+  // 4.63.311 (rule iwS4Now, 22.12.2026): in the game the ult's buffs already count for the receive that casts them. Game table:
+  // skill 55024111 first casts 55023121 (the Awareness stack) and 55023131 (the S3 penalty, -50 % Receive power), its own buffs
+  // are Reflex (55024121) and Spirit (55024131); R2 (55025221) and R4 (55025411) are in its second list and come after it.
+  // Captures: 104 of 104 ult receives of 10 CC matches have penalty, Reflex and Spirit at the receive (formula visible in 30,
+  // the multiplier is equal in 29). The cooldown reset, the R2 heal and morale and the R4 Receive stay after the receive
+  // (R2 seen so in the captures; R4 as its place in the table, no capture shows it yet). Off: everything after the receive.
+  const iwPen = () => {
     k.self('iwS3dr', 'Receive', 0, {dur: {turn: P('S3', 5)}, stackless: true});
     sim.addPB(p, 'iwS3pen', -P('S3', 4), {filter: x => x.type === 'receive', ref: 'Receive', dur: {turn: P('S3', 5)}, max: 99, add: 1});   // 4.63.247: stacks (55023131)
-    sim.resetCd(dr);
+  };
+  const iwBuffs = () => {
     k.self('iwS4r', 'Reflex', P('S4', 2) / 100 * p.sec('Awareness'), {dur: {nc: P('S4', 3)}, replace: true});
     k.self('iwS4s', 'Spirit', P('S4', 4), {max: P('S4', 5), dur: {turn: P('S4', 6)}, own: k.sim.cc.stackTimers !== false});
+  };
+  // registered after the Awareness stack of S3 above, so the Reflex of this receive counts the new stack like the game
+  if (dr) k.on('skillStart', a => { if (a.skill === dr && sim.cc.iwS4Now) { iwPen(); iwBuffs(); } });
+  if (dr) dr.after = a => {
+    if (!sim.cc.iwS4Now) iwPen();
+    sim.resetCd(dr);
+    if (!sim.cc.iwS4Now) iwBuffs();
     if (k.has('R2')) { for (const q of sim.court()) sim.heal(q, P('R2', 1), 'Iwaizumi'); sim.addMorale(P('R2', 2)); if (!sim.players.some(q => q.id === 5201)) p.st.iwR2back = (p.st.iwR2back || 0) + P('R2', 2); }
     if (k.has('R4')) k.self('iwR4', 'Receive', P('R4', 0), {max: P('R4', 1), dur: {turn: P('R4', 2)}, own: k.sim.cc.stackTimers !== false});
   };
@@ -12431,7 +12451,7 @@ HFH.POT_GUIDE = {date: '18.12.2026', ver: '4.63.308', tieN: 0, groups: {"Power":
 // cc-schlank (tools/cc-schlank.py): big parts that are not needed at the start live in their own files and load on demand:
 // POT_WHY with the Potential guide, CHANGELOG with "What's new", P3D (the 3D view of a match) with the 3D switch,
 // SOON_X (the "?" and fit windows of "Soon in Global") with that view. HFH.lazy(key) -> Promise; a failed download can be tried again.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.c59850fee4.js', P3D: 'data/play3d.91052956be.js', SOON_X: 'data/soon_extra.7286859b6f.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.0eb4fc48e8.js', P3D: 'data/play3d.91052956be.js', SOON_X: 'data/soon_extra.7286859b6f.js'}, jobs = {};
   return k => jobs[k] || (jobs[k] = HFH[k] ? Promise.resolve(HFH[k]) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = files[k];
     s.onload = () => ok(HFH[k]); s.onerror = () => { delete jobs[k]; s.remove(); no(new Error('load ' + k)); }; document.head.appendChild(s); })); })();
 

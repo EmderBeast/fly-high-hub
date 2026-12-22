@@ -16,7 +16,11 @@ Abzug in `sim/core/` (mit Prüfsummen in `sim/core/manifest.json`). Alles andere
 
 1. Im Simulator-Repo `src/` ändern, `node test/all.js` muss „all ok“ sagen, PR dort.
 2. Hier im Hub: `node tools/sim/sync.cjs --from <Pfad zum Simulator-Repo>`. Das holt den Kern nach `sim/core/` und trägt
-   ihn in alle Stellen ein. Nichts davon von Hand ändern.
+   ihn in alle Stellen ein. Nichts davon von Hand ändern. Versionsnummer und die Liste „Was ist neu“ (`src/changelog.js`
+   im Simulator-Repo) reisen mit: Die CC-Seite bekommt die neue `HFH.VERSION`, die Liste landet in
+   `cc/data/changelog.<hash>.js`. Den Eintrag also im Simulator-Repo schreiben, nicht hier.
+   Bei einer neuen Version baut der Befehl auch die abgeleiteten Dateien neu (`tools/discord/build.cjs`,
+   `tools/wissen/build.cjs`), weil die Versionsnummer dort mit drinsteht.
 3. `node tools/sim/stand-test.cjs`. Der Test spielt festgehaltene Matches nach (CC-Bestteams, Peak-Meta, Zufallsteams
    aus allen Karten). Er schlägt fehl, sobald sich ein Ergebnis ändert.
    - Sollte sich nichts ändern (Umbau, schneller machen): Fehler suchen.
