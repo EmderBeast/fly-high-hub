@@ -80,7 +80,7 @@
     // 17.12.2026 (Hikenplays-Stream: Download nicht gefunden, Suche "client" zeigte nur die Bestenlisten): eigene Seite außerhalb der Rahmen, siehe EXT
     ["client/download", "more", "", "HFH Client (PC-Download)", "HFH Client (PC download)", "Kostenloses PC-Programm für LDPlayer: holt dein Konto und deine Teams aus dem Spiel in den Hub, dazu Live-HUD, Clips und Team Coach.", "Free PC app for LDPlayer: brings your account and teams from the game into the Hub, plus live HUD, clips and Team Coach.", 1, "download herunterladen launcher installieren install windows exe ldplayer emulator hud overlay capture mitschnitt konto account import desktop programm app"],
     ["scan/app", "more", "", "App: Konto aus dem Spiel", "App: account from the game", "Android-App: liest beim Login dein Konto (Spieler, Potentials, Diamanten, SP-Tickets) und trägt es im Hub ein. Nur Global, nur lesend.", "Android app: reads your account at login (players, potentials, diamonds, SP tickets) and puts it into the Hub. Global only, read only."],
-    ["wiki/exercising-questions", "exercising", "ex", "Exercising: Fragen", "Exercising: questions", "Alle Exercising-Fragen mit Antworten.", "All Exercising questions with answers."],
+    ["wiki/exercising-questions", "exercising", "ex", "Exercising-Fragen", "Exercising questions", "Alle Exercising-Fragen mit Antworten.", "All Exercising questions with answers."],
     ["wiki/exercising-bot", "exercising", "ex", "Exercising: Bot", "Exercising: bot", "Frage eintippen, Antwort bekommen.", "Type a question, get the answer."],
     ["wiki/exercising-cards", "exercising", "ex", "Exercising: Karten", "Exercising: cards", "Exercising-Karten im Überblick.", "Exercising cards at a glance."],
     // Für Profis (17.12.2026, Emder: „sortiere viel mehr noch bei For pros ein“): Bestteam je Spieler, Sichern, Potential-Rechner, Hintergrund
@@ -196,7 +196,16 @@
   const BEGIN_HIDE = R.filter(r => r[1] === "pro" && !MERGED[r[0]]).map(r => r[0]);   // Vorauswahl "Beginner"
   // view: "beginner" (Vorauswahl) oder "custom" (eigene Häkchen in hide). "Pro" = Profi-Ansicht hfh:pro, zeigt alles; die eigene Auswahl bleibt dabei erhalten.
   // order (14.12.2026): eigene Reihenfolge der Bereiche (Tabs oben) und der Seiten je Bereich (Seitenleiste), { areas: [...], pages: { teams: [...] } }
-  const PREF_DEF = { theme: "hall", acc: "teal", size: "m", menu: "top", view: "beginner", hide: BEGIN_HIDE.slice(), pins: [], order: {} };
+  // tabs (22.12.2026, Emder): Seiten als eigener Hauptreiter in der Leiste, { "wiki/exercising-questions": "❓" } = Seite -> selbst gewähltes Emoji.
+  // Reihenfolge wie Bereiche (Schlüssel "t:<seite>" in order.areas). "Exercising questions" ist ab Werk ein eigener Reiter.
+  const PREF_DEF = { theme: "hall", acc: "teal", size: "m", menu: "top", view: "beginner", hide: BEGIN_HIDE.slice(), pins: [], order: {}, tabs: { "wiki/exercising-questions": "❓" } };
+  const TK = "t:", isTab = a => a.slice(0, 2) === TK, tabId = a => a.slice(2);
+  // ein Emoji (erstes Schriftzeichen samt Zusätzen wie Hautfarbe/ZWJ); Text ohne Emoji zählt auch, bleibt aber kurz
+  function oneIco(v) {
+    v = typeof v === "string" ? v.trim() : ""; if (!v) return "";
+    try { if (window.Intl && Intl.Segmenter) { const g = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(v)[Symbol.iterator]().next().value; return g ? g.segment : ""; } } catch (e) {}
+    return Array.from(v).slice(0, 2).join("");
+  }
   let prefs = loadPrefs();
   applyCustom();
   function loadPrefs() {
@@ -213,7 +222,8 @@
     delete o.order.pages.teams; delete o.order.pages.tools;
     // eigene Menüs und Namen: nur bekannte Seiten mit eigenem Bereich (nicht die Startseite), nur Bereiche der Leiste
     const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
-    o.move = obj(o.move); o.names = obj(o.names);
+    o.move = obj(o.move); o.names = obj(o.names); o.tabs = Object.assign({}, obj(o.tabs));
+    for (const k of Object.keys(o.tabs)) { const v = oneIco(o.tabs[k]); if (!DEF[k] || !DEF[k][0]) delete o.tabs[k]; else o.tabs[k] = v || ico(k); }
     for (const k of Object.keys(o.move)) if (!DEF[k] || !DEF[k][0] || !AREA_ORDER.includes(o.move[k]) || o.move[k] === DEF[k][0]) delete o.move[k];
     for (const k of Object.keys(o.names)) { const v = typeof o.names[k] === "string" ? o.names[k].trim().slice(0, 40) : ""; if (!DEF[k] || !v) delete o.names[k]; else o.names[k] = v; }
     return o;
@@ -222,7 +232,7 @@
     R.forEach(r => { const d = DEF[r[0]], a = prefs.move[r[0]] || d[0], n = prefs.names[r[0]];
       r[1] = a; r[3] = n || d[1]; r[4] = n || d[2]; const q = ROUTE[r[0]]; q.area = a; q.de = r[3]; q.en = r[4]; });
   }
-  const customized = () => Object.keys(prefs.move).length + Object.keys(prefs.names).length > 0;
+  const customized = () => Object.keys(prefs.move).length + Object.keys(prefs.names).length > 0 || JSON.stringify(prefs.tabs) !== JSON.stringify(PREF_DEF.tabs);
   function savePrefs() { store(PREF_KEY, JSON.stringify(prefs)); applyCustom(); applyPrefs(); }
   const viewMode = () => proOn() ? "pro" : prefs.view;
   const ownHide = () => prefs.view === "custom" ? prefs.hide : BEGIN_HIDE;   // Häkchen-Stand ohne Pro
@@ -235,14 +245,16 @@
     return out;
   }
   const RROW = {}; R.forEach(r => { RROW[r[0]] = r; });
-  const areaOrder = () => mergeOrder(prefs.order.areas, AREA_ORDER).filter(a => a !== "more").concat("more");
+  const ownTabs = () => Object.keys(prefs.tabs).filter(id => ROUTE[id]);
+  const areaOrder = () => mergeOrder(prefs.order.areas, AREA_ORDER.filter(a => a !== "more").concat(ownTabs().map(id => TK + id), "more")).filter(a => a !== "more").concat("more");
   // Seiten, die jemand in dieses Menü verschoben hat, stehen ohne eigene Reihenfolge hinten (nicht an ihrer Stelle in R)
   const pagesOf = a => { const rows = R.filter(r => r[1] === a && !MERGED[r[0]]), l = mergeOrder(prefs.order.pages[a], rows.filter(r => !prefs.move[r[0]]).concat(rows.filter(r => prefs.move[r[0]])).map(r => r[0])).map(id => RROW[id]); return COLS[a] ? COLS[a].flatMap(g => l.filter(r => r[2] === g)) : l; };
   // Gruppen-Überschriften nur, solange jede Gruppe am Stück steht (eigene Reihenfolge kann sie mischen)
   const grouped = rows => { const seen = []; return rows.every((r, i) => { if (i && rows[i - 1][2] === r[2]) return true; if (seen.includes(r[2])) return false; seen.push(r[2]); return true; }); };
   const orderCustom = () => !!(prefs.order.areas && prefs.order.areas.length) || Object.keys(prefs.order.pages).some(a => (prefs.order.pages[a] || []).length);
   const shownR = a => pagesOf(a).filter(r => !hidden(r[0]));
-  const areaShown = a => shownR(a).length > 0;
+  // eigener Reiter (tabs) steht nicht mehr im Aufklapp-Menü seines Bereichs; ein Bereich ganz ohne weitere Seiten fällt weg
+  const areaShown = a => isTab(a) ? !!ROUTE[tabId(a)] && !hidden(tabId(a)) : shownR(a).some(r => !prefs.tabs[r[0]]);
   function themeDoc(d, app) {
     if (!d || !d.documentElement) return;
     const h = d.documentElement;
@@ -265,17 +277,18 @@
       menu: "Menü", menus: { top: "Oben (Standard)", both: "Oben und links", side: "Nur links" },
       pages: "Was soll angezeigt werden?", pagesD: "Sobald du ein Häkchen änderst, wechselt die Ansicht auf „Custom“. Mit „Pro (alles)“ siehst du jederzeit alles, zurück auf „Custom“ ist deine Auswahl wieder da. Ausgeblendete Seiten bleiben über Links erreichbar. Mit ★ heftest du eine Seite an. Spieler, Videos, Teams usw. pinnst du mit 📌 direkt am Inhalt an.", proNow: "Gerade ist „Pro (alles)“ an: alles wird angezeigt. Die Häkchen zeigen deine Auswahl für „Custom“.",
       all: "Alle anhaken", rec: "Einsteiger-Auswahl", pin: "Oben anheften", reset: "Alles zurücksetzen",
-      ren: "Umbenennen", moveT: "In welchem Menü", std: "Standard", origT: "Ursprünglicher Name", custReset: "Namen und Menüs zurücksetzen",
-      custD: "Mit ✏️ gibst du einer Seite einen eigenen Namen (leer lassen = wieder der normale Name). Mit der Auswahl daneben schiebst du sie in ein anderes Menü, zum Beispiel „CC Potentials“ zu „Charaktere“.",
+      ren: "Umbenennen", moveT: "In welchem Menü", std: "Standard", origT: "Ursprünglicher Name", custReset: "Namen und Menüs zurücksetzen", ownTab: "⭐ Eigener Reiter oben", icoT: "Emoji wählen", icoIn: "Oder eigenes Emoji eintippen", untab: "Zurück ins Menü",
+      custD: "Mit ✏️ gibst du einer Seite einen eigenen Namen (leer lassen = wieder der normale Name). Mit der Auswahl daneben schiebst du sie in ein anderes Menü, zum Beispiel „CC Potentials“ zu „Charaktere“, oder machst sie mit „⭐ Eigener Reiter oben“ zu einem eigenen Hauptpunkt in der Leiste. Das Emoji davor wählst du selbst: Klick auf das Emoji im Kasten des Reiters.",
       order: "Reihenfolge", orderD: "Ziehe Bereiche (Tabs oben) und Seiten am Griff ⠿ an die Stelle, die du willst – am Handy Griff gedrückt halten und ziehen. Die Pfeile ▲ ▼ gehen auch. Neue Seiten reihen sich von selbst ein.", orderReset: "Reihenfolge zurücksetzen", orderBtn: "Reihenfolge ändern", drag: "Ziehen zum Verschieben", up: "Nach vorne", down: "Nach hinten", pinsH: "📌 Angepinnt (Startseite, „Für dich“ und Leiste oben)", unpin: "Lösen", close: "Fertig", saved: "Wird sofort gespeichert und gilt für Wiki, CC-Simulator, Peak und Team-Scanner." },
     en: { mode: "View", modes: { beginner: "Beginner", custom: "Custom", pro: "Pro (all)" }, modeT: { beginner: "Recommended selection to start with", custom: "Your own selection from ⚙️ Customize", pro: "Every page, more numbers and settings in all apps" }, title: "Customize", btn: "Customize", look: "Look", theme: "Style", themes: { hall: "Arena (default)", plain: "Plain", light: "Light (beta)" }, acc: "Accent colour", accs: { teal: "Teal", orange: "Orange", green: "Green", violet: "Violet", pink: "Pink" }, size: "Text size", sizes: { s: "Small", m: "Normal", l: "Large" },
       menu: "Menu", menus: { top: "Top (default)", both: "Top and left", side: "Left only" },
       pages: "What should be shown?", pagesD: "As soon as you change a tick, the view switches to “Custom”. “Pro (all)” shows everything at any time; back on “Custom” your selection returns. Hidden pages still open from links. Use ★ to pin a page. Pin players, videos, teams and more with 📌 right on the content.", proNow: "“Pro (all)” is on right now: everything is shown. The ticks show your “Custom” selection.",
       all: "Tick all", rec: "Beginner selection", pin: "Pin to top bar", reset: "Reset everything",
-      ren: "Rename", moveT: "Which menu", std: "default", origT: "Original name", custReset: "Reset names and menus",
-      custD: "With ✏️ you give a page your own name (leave it empty for the normal name again). The list next to it moves the page to another menu, for example “CC Potentials” to “Characters”.",
+      ren: "Rename", moveT: "Which menu", std: "default", origT: "Original name", custReset: "Reset names and menus", ownTab: "⭐ Own tab in the bar", icoT: "Pick an emoji", icoIn: "Or type your own emoji", untab: "Back into the menu",
+      custD: "With ✏️ you give a page your own name (leave it empty for the normal name again). The list next to it moves the page to another menu, for example “CC Potentials” to “Characters”, or makes it a main tab of its own in the bar with “⭐ Own tab in the bar”. You pick its emoji yourself: click the emoji in the tab's box.",
       order: "Order", orderD: "Drag sections (top tabs) and pages by the ⠿ handle to where you want them – on a phone, press and hold the handle, then drag. The ▲ ▼ arrows work too. New pages slot in by themselves.", orderReset: "Reset order", orderBtn: "Change order", drag: "Drag to move", up: "Move earlier", down: "Move later", pinsH: "📌 Pinned (home, “For you” and top bar)", unpin: "Unpin", close: "Done", saved: "Saved right away and used in the Wiki, CC simulator, Peak and Team scanner." }
   };
+  const ICO_PICK = ["❓", "⭐", "🔥", "🏐", "🏔️", "⚔️", "🛡️", "👑", "🏆", "🎯", "💎", "🎁", "🃏", "👤", "🧩", "📷", "🎬", "📅", "📊", "📈", "🧮", "🔬", "📜", "💬", "🤝", "🔔", "⚡", "💪", "🧠", "✏️", "📌", "🚀"];
   const ACC_HEX = { teal: "#63d4e2", orange: "#f6a53a", green: "#5fd88a", violet: "#ae94ff", pink: "#ff7eb6" };
   const nm = r => r[L()];
 
@@ -491,7 +504,7 @@
   function pageList(a, id0, only) {
     let lis = "", g = null;
     const all = pagesOf(a), heads = grouped(all);
-    all.filter(r => (only === undefined || r[2] === only) && (!hidden(r[0]) || r[0] === id0)).forEach(r => {
+    all.filter(r => (only === undefined || r[2] === only) && (!hidden(r[0]) || r[0] === id0) && !prefs.tabs[r[0]]).forEach(r => {
       if (heads && r[2] !== g) { g = r[2]; if (g && GROUPS[g]) lis += `<li class="grp">${GROUPS[g][L() === "de" ? 0 : 1]}</li>`; }
       lis += `<li><a href="${EXT[r[0]] || "#" + pretty(modeId(r[0]))}"${r[0] === id0 ? ' aria-current="page"' : ""}>${esc(L() === "de" ? r[3] : r[4])}</a></li>`;
     });
@@ -507,18 +520,23 @@
     if (k === "beginner") prefs.view = "beginner";
     store(PREF_KEY, JSON.stringify(prefs)); setPro(false);
   }
+  // eigener Hauptreiter einer Seite (prefs.tabs): Link mit dem gewählten Emoji
+  const ownHref = id => EXT[id] || "#" + pretty(modeId(id));
+  const ownOn = (id, id0) => id === id0 && !curArea;
   function renderSide() {
     const t = TX[L()], r0 = currentRoute(), act = curArea || (r0 && r0.area), id0 = r0 && r0.id;
     const isHome = !curArea && r0 && r0.id === "wiki/home";
-    const full = mq.matches || prefs.menu !== "top";
+    // Team Builder am PC immer ohne Leiste links (Emder 22.12.2026: volle Breite), auch bei Menü „Oben und links“
+    const full = mq.matches || prefs.menu !== "top" && id0 !== TB;
     let h = "";
     if (full) {
       h += `<a class="home${isHome ? " cur" : ""}" href="#wiki/home"><span class="ico">🏠</span>${t.home}</a>`;
       areaOrder().forEach((a, i, all) => {
+        if (isTab(a)) { const id = tabId(a); if (areaShown(a) || id === id0) h += `<a class="home own${ownOn(id, id0) ? " cur" : ""}" href="${ownHref(id)}"><span class="ico">${esc(prefs.tabs[id])}</span>${esc(nm(ROUTE[id]))}</a>`; return; }
         if (!areaShown(a) && a !== act) return;
         if (a === "pro" && i === all.length - 1) h += `<div class="sep"></div>`;
-        const A = AREAS[a], open = a === act || openAreas.has(a);
-        h += `<div class="area${open ? " open" : ""}${a === act ? " cur" : ""}" data-a="${a}"><a href="#${a}"><span class="ico">${A.ico}</span>${A[L()]}<i class="chev"></i></a><ul>${pageList(a, id0)}</ul></div>`;
+        const A = AREAS[a], open = a === act || openAreas.has(a), cu = a === act && !(id0 && prefs.tabs[id0] && !curArea);
+        h += `<div class="area${open ? " open" : ""}${cu ? " cur" : ""}" data-a="${a}"><a href="#${a}"><span class="ico">${A.ico}</span>${A[L()]}<i class="chev"></i></a><ul>${pageList(a, id0)}</ul></div>`;
       });
       h += dcCard();
     }
@@ -557,9 +575,20 @@
     for (const f of ["f1", "f2", "f3"]) { if (!over()) break; bar.classList.add(f); }
     document.body.classList.toggle("bar-wrap", over());
   }
+  // Kopfleiste mit Sprache + Ansicht (22.12.2026): bei wenig Platz Stufe für Stufe enger (t1 ohne 🌐, t2 Suche schmal, t3 ohne
+  // "Neu laden"/"Anpassen"-Text, t4 Ansicht enger + Suche nur Lupe, t5 Knöpfe der Brotkrumen nur Symbol, t6 Discord nur Symbol). Die Brotkrumen sollen lesbar bleiben.
+  function fitTop() {
+    const top = document.getElementById("top"), cr = crumbs; if (!top || mq.matches) return;
+    const T = ["t1", "t2", "t3", "t4", "t5", "t6"]; top.classList.remove(...T);
+    const cut = () => !!cr && ([cr].concat([...cr.querySelectorAll(".cur")]).some(e => e.scrollWidth > e.getBoundingClientRect().width + 1) || cr.textContent.trim() && cr.clientWidth < 150);
+    const tight = () => top.scrollWidth > top.clientWidth + 1 || cut();
+    for (const f of T) { if (!tight()) break; top.classList.add(f); }
+  }
   let fitT = 0;
-  addEventListener("resize", () => { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(fitBar); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBar);
+  addEventListener("resize", () => { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(() => { fitBar(); fitTop(); }); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitBar(); fitTop(); });
+  // Chat-Knopf, Konto und Community-Zähler kommen später in die Kopfleiste: dann neu einpassen
+  try { new MutationObserver(() => { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(fitTop); }).observe(document.getElementById("top"), { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); } catch (e) {}
   function renderBar() {
     const t = TX[L()], r0 = currentRoute(), act = curArea || (r0 && (r0.id === "wiki/home" ? "home" : r0.area)), id0 = r0 && r0.id;
     let h = `<a class="tab${act === "home" ? " cur" : ""}" href="#wiki/home"${act === "home" ? ' aria-current="page"' : ""}><i class="ti" aria-hidden="true">🏠</i> ${t.home}</a>`;
@@ -567,17 +596,21 @@
     const tbOn = id0 === TB && !curArea;
     const tbTab = ROUTE[TB] && (!hidden(TB) || tbOn) ? `<a class="tab tb${tbOn ? " cur" : ""}" href="#${TB}"${tbOn ? ' aria-current="page"' : ""} title="${esc(ROUTE[TB]["d" + L()])}"><i class="ti" aria-hidden="true">${ICO[TB]}</i> <span class="tbl">${esc(nm(ROUTE[TB]))}</span><span class="tbs">${t.tbShort}</span></a>` : "";
     const clTab = ROUTE[CL] && !hidden(CL) ? `<a class="tab cl" href="${EXT[CL]}" title="${esc(ROUTE[CL]["d" + L()])}"><i class="ti" aria-hidden="true">${ICO[CL] || "🖥️"}</i> <span>${t.client}</span></a>` : "";
-    const tabs = areaOrder().filter(a => areaShown(a) || a === act);
+    const tabs = areaOrder().filter(a => areaShown(a) || a === act || isTab(a) && tabId(a) === id0), ownCur = !!(id0 && prefs.tabs[id0] && !curArea);
     const tbAfter = tabs.includes("peak-home") ? "peak-home" : tabs.includes("cc-home") ? "cc-home" : "";
     h += clTab;
     if (!tbAfter) h += tbTab;
     tabs.forEach(a => {
+      if (isTab(a)) { const id = tabId(a), on = ownOn(id, id0);
+        h += `<a class="tab own${on ? " cur" : ""}" href="${ownHref(id)}" data-t="${esc(id)}"${on ? ' aria-current="page"' : ""} title="${esc(ROUTE[id]["d" + L()] || "")}"><i class="ti" aria-hidden="true">${esc(prefs.tabs[id])}</i> <span>${esc(nm(ROUTE[id]))}</span></a>`;
+        return; }
       const A = AREAS[a], all = pagesOf(a), many = !!COLS[a] || all.filter(r => !hidden(r[0])).length > 8;
       // je Gruppe ein eigener Block, damit Überschrift und Seiten in derselben Spalte bleiben (gemischte eigene Reihenfolge: ein Block)
       const list = grouped(all) ? [...new Set(all.map(r => r[2]))].map(g => {
         const li = pageList(a, id0, g); return li ? `<ul data-g="${g}">${li}</ul>` : "";
       }).join("") : `<ul>${pageList(a, id0)}</ul>`;
-      h += `<div class="dd${a === act && !tbOn ? " cur" : ""}" data-a="${a}"><a class="tab" href="#${a}" aria-haspopup="true"${a === act && !tbOn ? ' aria-current="true"' : ""}><i class="ti" aria-hidden="true">${A.ico}</i> ${A.s ? `<span class="al">${A[L()]}</span><span class="as">${A.s[L()]}</span>` : A[L()]}<i class="chev"></i></a>
+      const cu = a === act && !tbOn && !ownCur;
+      h += `<div class="dd${cu ? " cur" : ""}" data-a="${a}"><a class="tab" href="#${a}" aria-haspopup="true"${cu ? ' aria-current="true"' : ""}><i class="ti" aria-hidden="true">${A.ico}</i> ${A.s ? `<span class="al">${A[L()]}</span><span class="as">${A.s[L()]}</span>` : A[L()]}<i class="chev"></i></a>
         <div class="ddp${many ? " two" : ""}${COLS[a] ? " cols" : ""}"><a class="ddh" href="#${a}"><b>${(A.l || A)[L()]}</b><span>${esc(A.d[L()])}</span></a><div class="ddc">${list}</div><button type="button" class="ddo orderOpen">↕ ${PX[L()].orderBtn}</button></div></div>`;
       if (a === tbAfter) h += tbTab;
     });
@@ -586,9 +619,7 @@
       h += `<span class="bsep"></span>` + pins.slice(0, 3).map(pa).join("");
       if (pins.length > 3) h += `<div class="dd pinmore"><a class="tab pin" href="#wiki/home" aria-haspopup="true">📌 +${pins.length - 3}<i class="chev"></i></a><div class="ddp"><div class="ddc"><ul>${pins.slice(3).map(p => `<li>${pa(p).replace('class="tab pin', 'class="')}</li>`).join("")}</ul></div></div></div>`;
     }
-    h += `<span class="bfill"></span>
-      <label class="bopt"><span aria-hidden="true">🌐</span><select id="langSel" class="langSel" aria-label="${t.lang}">${langOpts()}</select></label>
-      <div class="bopt">${modeCtl("modeSel")}</div>`;
+    h += `<span class="bfill"></span>`;
     if (bar.__h !== h) {
       bar.__h = h; bar.innerHTML = h; bindOpts(bar);
       bar.querySelectorAll(".dd").forEach(dd => {
@@ -597,6 +628,14 @@
         dd.querySelectorAll(".ddp a").forEach(x => x.addEventListener("click", () => { dd.classList.add("shut"); setTimeout(() => dd.classList.remove("shut"), 400); }));
       });
     }
+    renderTopOpts();
+  }
+  // Sprache und Ansicht stehen seit 22.12.2026 oben in der Kopfleiste (Emder: Platz in der Leiste für weitere Reiter)
+  function renderTopOpts() {
+    const el = document.getElementById("topopts"); if (!el) return;
+    const t = TX[L()], h = `<label class="bopt"><span aria-hidden="true">🌐</span><select id="langSel" class="langSel" aria-label="${t.lang}">${langOpts()}</select></label>
+      <div class="bopt">${modeCtl("modeSel")}</div>`;
+    if (el.__h !== h) { el.__h = h; el.innerHTML = h; bindOpts(el); }
   }
 
   // ---------- Fenster "Anpassen" ----------
@@ -623,13 +662,16 @@
     const mv = (kind, id, nameTxt) => `<span class="mv"><button type="button" data-mv="${kind}" data-id="${id}" data-d="-1" title="${P.up}" aria-label="${P.up}: ${esc(nameTxt)}">▲</button><button type="button" data-mv="${kind}" data-id="${id}" data-d="1" title="${P.down}" aria-label="${P.down}: ${esc(nameTxt)}">▼</button></span>`;
     const grip = `<span class="grip" title="${P.drag}" aria-hidden="true">⠿</span>`;
     areaOrder().forEach(a => {
+      if (isTab(a)) { const id = tabId(a), n = nm(ROUTE[id]);
+        h += `<fieldset class="own" data-sid="${esc(a)}"><legend>${grip}<button type="button" class="pico" data-ico="${esc(id)}" title="${P.icoT}" aria-label="${P.icoT}: ${esc(n)}">${esc(prefs.tabs[id])}</button><span>${esc(n)}</span>${mv("area", esc(a), n)}</legend><button type="button" class="ibtn untab" data-untab="${esc(id)}">↩ ${P.untab}</button></fieldset>`;
+        return; }
       h += `<fieldset data-sid="${a}"><legend>${grip}<span>${AREAS[a].ico} ${AREAS[a][L()]}</span>${mv("area", a, AREAS[a][L()])}</legend><div data-sort="pages" data-a="${a}">`;
       let pg = null;
       pagesOf(a).forEach(r => {
         const on = !ownHide().includes(r[0]), pin = pinHas(r[0]), n = de ? r[3] : r[4];
         if (COLS[a] && r[2] !== pg) { pg = r[2]; h += `<div class="pgh">${GROUPS[pg][de ? 0 : 1]}</div>`; }
         const own = prefs.names[r[0]], dn = DEF[r[0]][de ? 1 : 2], moved = prefs.move[r[0]];
-        const sel = `<select class="pmv" data-move="${r[0]}" title="${P.moveT}" aria-label="${P.moveT}: ${esc(n)}">${AREA_ORDER.map(x => `<option value="${x}"${x === a ? " selected" : ""}>${esc(AREAS[x][L()])}${x === DEF[r[0]][0] && moved ? " (" + P.std + ")" : ""}</option>`).join("")}</select>`;
+        const sel = `<select class="pmv" data-move="${r[0]}" title="${P.moveT}" aria-label="${P.moveT}: ${esc(n)}"><option value="__tab"${prefs.tabs[r[0]] ? " selected" : ""}>${P.ownTab}</option>${AREA_ORDER.map(x => `<option value="${x}"${x === a && !prefs.tabs[r[0]] ? " selected" : ""}>${esc(AREAS[x][L()])}${x === DEF[r[0]][0] && moved ? " (" + P.std + ")" : ""}</option>`).join("")}</select>`;
         h += `<div class="pi" data-sid="${r[0]}">${grip}<label><input type="checkbox" data-id="${r[0]}"${on ? " checked" : ""}> <span class="pn">${esc(n)}</span>${own ? ` <small title="${P.origT}">(${esc(dn)})</small>` : ""}</label><button type="button" class="ren" data-ren="${r[0]}" title="${P.ren}" aria-label="${P.ren}: ${esc(n)}">✏️</button>${sel}<button type="button" class="star" data-pin="${r[0]}" aria-pressed="${pin}" title="${P.pin}" aria-label="${P.pin}: ${esc(n)}">${pin ? "★" : "☆"}</button>${mv("page", r[0], n)}</div>`;
       });
       h += `</div></fieldset>`;
@@ -657,7 +699,7 @@
       if (k === "all") { prefs.hide = []; prefs.view = "custom"; prefs.customSet = true; }
       else if (k === "rec") { prefs.hide = BEGIN_HIDE.slice(); prefs.view = "beginner"; }
       else if (k === "order") { prefs.order = { pages: {} }; }
-      else if (k === "cust") { prefs.move = {}; prefs.names = {}; }
+      else if (k === "cust") { prefs.move = {}; prefs.names = {}; prefs.tabs = Object.assign({}, PREF_DEF.tabs); }
       else prefs = JSON.parse(JSON.stringify(PREF_DEF));   // Zurücksetzen = Beginner
       store(PREF_KEY, JSON.stringify(prefs)); applyCustom();
       if (proOn()) setPro(false); else applyPrefs();
@@ -672,7 +714,9 @@
     }));
     // eigenes Menü je Seite: der Bereich ändert sich sofort, Fokus bleibt auf der Auswahl der Seite
     prefsEl.querySelectorAll("select[data-move]").forEach(sl => sl.addEventListener("change", () => {
-      const id = sl.dataset.move; if (sl.value === DEF[id][0]) delete prefs.move[id]; else prefs.move[id] = sl.value;
+      const id = sl.dataset.move;
+      if (sl.value === "__tab") prefs.tabs[id] = prefs.tabs[id] || ico(id);
+      else { delete prefs.tabs[id]; if (sl.value === DEF[id][0]) delete prefs.move[id]; else prefs.move[id] = sl.value; }
       savePrefs(); const again = prefsEl.querySelector(`select[data-move="${id}"]`); if (again) again.focus();
     }));
     // umbenennen: der Name wird zum Eingabefeld (Enter oder Klick daneben speichert, Esc bricht ab, leer = Standardname)
@@ -686,6 +730,21 @@
         const again = prefsEl.querySelector(`[data-ren="${id}"]`); if (again) again.focus(); };
       inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); fin(true); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fin(false); } });
       inp.addEventListener("blur", () => fin(true));
+    }));
+    prefsEl.querySelectorAll("[data-untab]").forEach(b => b.addEventListener("click", () => { delete prefs.tabs[b.dataset.untab]; savePrefs(); }));
+    // Emoji des eigenen Reiters: Auswahl-Kästchen mit Vorschlägen + Feld für jedes andere Emoji (Enter/Klick daneben speichert)
+    prefsEl.querySelectorAll("[data-ico]").forEach(b => b.addEventListener("click", () => {
+      const id = b.dataset.ico, fs = b.closest("fieldset"), old = fs.querySelector(".icopick"); if (old) { old.remove(); return; }
+      const box = document.createElement("div"); box.className = "icopick";
+      box.innerHTML = ICO_PICK.map(e => `<button type="button" data-e="${e}" aria-pressed="${e === prefs.tabs[id]}">${e}</button>`).join("") + `<input type="text" class="icoin" maxlength="16" placeholder="${P.icoIn}" aria-label="${P.icoIn}">`;
+      fs.appendChild(box);
+      let done = false;
+      const set = v => { v = oneIco(v); if (!v || done) return; done = true; prefs.tabs[id] = v; savePrefs(); const again = prefsEl.querySelector(`[data-ico="${id}"]`); if (again) again.focus(); };
+      box.querySelectorAll("[data-e]").forEach(x => x.addEventListener("click", () => set(x.dataset.e)));
+      const inp = box.querySelector("input");
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); set(inp.value); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); box.remove(); b.focus(); } });
+      inp.addEventListener("change", () => setTimeout(() => set(inp.value), 0));
+      (box.querySelector('[aria-pressed="true"]') || box.querySelector("button")).focus();
     }));
     prefsEl.querySelectorAll("[data-sort]").forEach(sortable);
     prefsEl.querySelectorAll(".mode [data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
@@ -873,6 +932,7 @@
     const db = document.getElementById("dcBtn"); if (db) { db.title = dc()[2]; db.setAttribute("aria-label", dc()[2]); const dl = document.getElementById("dcLbl"); if (dl) dl.textContent = dc()[3]; }
     document.getElementById("loadTxt").textContent = t.load;
     if (window.HFHSearch && langCache !== L()) { langCache = L(); window.HFHSearch.setLang(L()); }
+    fitTop();
   }
 
   // ---------- Zuletzt geöffnet (Tipp „Verlauf, damit man wiederfindet“) ----------

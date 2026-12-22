@@ -86,8 +86,18 @@ body.m-top #bar { position:fixed; top:var(--head); left:0; right:0; height:var(-
 #bar .ddp li a[aria-current="page"] { color:var(--on); background:var(--bar2); box-shadow:inset 2px 0 0 var(--accent); font-weight:600; }
 #bar .bsep { width:1px; background:var(--line); margin:9px 6px; }
 #bar .bfill { flex:1; }
-#bar .bopt { display:flex; align-items:center; gap:8px; padding:0 6px; color:var(--dim); font-size:13px; white-space:nowrap; }
-#bar .bopt select { background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:5px 6px; font:inherit; }
+#bar .tab.own .ti { font-size:15px; }
+/* Sprache + Ansicht in der Kopfleiste (22.12.2026): nur PC/Tablet mit Menü oben; am Handy und im Menü links stehen sie in der Seitenleiste */
+#topopts { display:none; }
+body.m-top #topopts { display:flex; align-items:center; gap:4px; flex:none; margin-left:6px; }
+#topopts .bopt { display:flex; align-items:center; gap:6px; padding:0 2px; color:var(--dim); font-size:13px; white-space:nowrap; }
+#topopts .bopt select { max-width:104px; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:5px 6px; font:inherit; }
+#top.t1 #topopts .bopt > span[aria-hidden] { display:none; }
+#top.t2 #searchBtn { min-width:0; flex-shrink:8; } #top.t2 #searchBtn kbd { display:none; }
+#top.t3 .reload .lg, #top.t3 .prefbtn .lg { display:none; }
+#top.t4 #topopts .mode button { padding-inline:6px; font-size:12px; } #top.t4 #searchBtn .lg { display:none; } #top.t4 #searchBtn { flex:0 0 auto; }
+#top.t5 #crumbs .pinb .lg, #top.t5 #crumbs .tvid .lg { display:none; } #top.t5 #crumbs .pinb, #top.t5 #crumbs .tvid { padding-inline:7px; }
+#top.t6 .dcbtn .lg { display:none; }
 body.m-top #side .opts { display:none; }
 .mode { display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:var(--bg); }
 .mode button { appearance:none; border:0; background:transparent; color:var(--dim); font:inherit; font-size:12.5px; font-weight:600; padding:5px 10px; cursor:pointer; white-space:nowrap; }
@@ -204,6 +214,14 @@ html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { backgro
 @media (pointer:coarse) { #prefs .grip { font-size:18px; padding:8px 7px; } #prefs .mv button { font-size:12px; padding:8px 6px; } }
 #prefs fieldset.pins [data-sort] { display:flex; flex-wrap:wrap; gap:2px 14px; }
 #prefs fieldset.pins label { cursor:default; }
+#prefs fieldset.own { border-style:dashed; }
+#prefs fieldset.own .untab { font-size:12.5px; color:var(--dim); padding:4px 8px; margin:2px 0 0 18px; }
+#prefs .pico { appearance:none; border:1px solid var(--line); background:var(--bg); border-radius:8px; font-size:17px; line-height:1; padding:4px 6px; cursor:pointer; font-style:normal; }
+#prefs .pico:hover, #prefs .pico:focus-visible { border-color:var(--accent); }
+#prefs .icopick { display:flex; flex-wrap:wrap; gap:3px; margin-top:6px; }
+#prefs .icopick button { appearance:none; border:1px solid transparent; background:transparent; border-radius:7px; font-size:18px; line-height:1; padding:4px; cursor:pointer; }
+#prefs .icopick button:hover, #prefs .icopick button[aria-pressed="true"] { border-color:var(--accent); background:var(--hov); }
+#prefs .icopick .icoin { flex:1 1 100%; margin-top:4px; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:6px 8px; font:inherit; font-size:13px; }
 #prefs .pfoot { display:flex; justify-content:space-between; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
 #prefs .pdone { background:var(--accent); color:#06202a; font-weight:700; }
 
@@ -212,6 +230,7 @@ html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { backgro
 #shade { display:none; }
 @media (max-width:899px) {
   :root { --side:0px; --bot:58px; --head:50px; }
+  body.m-top #topopts { display:none; }
   body.m-top { --barh:0px; } body.m-top #bar { display:none; } body.m-top #side .opts { display:flex; }
   #top .prefbtn, #prefs .pmenu { display:none; }
   #top { gap:4px; padding:0 6px; }
