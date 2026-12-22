@@ -107,3 +107,8 @@ Knopf „What's wrong?“ im HFH Client: Der Client schickt einen Zustandsberich
 
 Limits: 10/Tag mit Hub-Konto, 3/Tag ohne, 200/Tag alle (`HELP_PER_USER`, `HELP_PER_ANON`, `HELP_PER_DAY`), `HELP_OFF=1` aus, Modell `HELP_MODEL` (Standard `claude-haiku-5-5`). Neueste stable liest der Dienst von `/client/download/` (`id="ver"`), sonst `HELP_STABLE`. Bei Limit/KI-Fehler kommen die Regel-Funde trotzdem mit (`findings`), damit der Knopf nie leer bleibt.
 Test: `node tools/client/help-test.mjs` (node:sqlite, Anthropic-Ersatz auf localhost, Berros Fall als Beispiel); mit echter KI `--live` (braucht `ANTHROPIC_API_KEY`).
+
+## Neueste Videos und „YouTuber ist live“ (22.12.2026)
+
+`functions/api/client/youtube.js`: Der Discord-Bot meldet alle paar Minuten mit `PUT /api/client/youtube` die neuesten Videos und laufenden Streams der Kanäle aus `tools/discord/youtube.json`, der HFH Client liest sie mit `GET` (öffentlich, 60 s Cache) für die Startseite und den Live-Hinweis. Meldet der Bot 15 Minuten nichts, gilt niemand mehr als live. Neue Kanäle nur in `tools/discord/youtube.json` eintragen. Tabelle `client_youtube` (eine Zeile).
+Test: `node tools/client/youtube-test.mjs`.
