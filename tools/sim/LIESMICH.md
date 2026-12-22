@@ -1,0 +1,45 @@
+# Ein Simulator für alle Stellen
+
+Seit 22.12.2026 hat der Rechenkern (Motor, Karten-Kits, Memories, Bonds, Cheers, Spieldaten) **eine Quelle**:
+das Simulator-Repo `hfh-cc-simulator` (`src/` und `data/hfh_data.json`). Dieser Hub trägt davon einen unveränderten
+Abzug in `sim/core/` (mit Prüfsummen in `sim/core/manifest.json`). Alles andere wird daraus gefüllt.
+
+| Stelle | Datei | kommt aus dem Kern |
+|---|---|---|
+| CC-Simulator | `cc/index.html` (Abschnitte `// ---- datei.js`, Datenblock `hfh-data`) | ja |
+| Peak | `peak/index.html` (Abschnitte `/* datei.js */`, `window.HFH_RAW`) | ja, bis auf `data_index.js` und `cheers.js` (Gründe zeigt `--status`) |
+| Wiki Team Builder | `wiki/lib/engine.js` | noch angehalten auf altem Stand |
+| Match Guess | `tools/matchguess/sim/bundle.js` | noch angehalten auf altem Stand |
+| Discord-Bot, HFH Client | holen `sim/core/` (Manifest) von der Seite | eigener Schritt |
+
+## Eine Sim-Korrektur einbauen (immer dieser Weg)
+
+1. Im Simulator-Repo `src/` ändern, `node test/all.js` muss „all ok“ sagen, PR dort.
+2. Hier im Hub: `node tools/sim/sync.cjs --from <Pfad zum Simulator-Repo>`. Das holt den Kern nach `sim/core/` und trägt
+   ihn in alle Stellen ein. Nichts davon von Hand ändern.
+3. `node tools/sim/stand-test.cjs`. Der Test spielt festgehaltene Matches nach (CC-Bestteams, Peak-Meta, Zufallsteams
+   aus allen Karten). Er schlägt fehl, sobald sich ein Ergebnis ändert.
+   - Sollte sich nichts ändern (Umbau, schneller machen): Fehler suchen.
+   - Soll sich etwas ändern (Korrektur mit Emders Ja): `node tools/sim/stand-test.cjs --update` und im PR sagen, was sich ändert.
+4. PR im Hub. Die Prüfung `node tools/sim/sync.cjs --check` läuft bei jedem PR mit und wird rot, wenn eine Stelle vom
+   Kern abweicht (zum Beispiel weil jemand nur `cc/index.html` geändert hat).
+
+## Regeln
+
+- **Nie** den Motor direkt in `cc/index.html`, `peak/index.html`, `wiki/lib/engine.js` oder im Match-Guess-Bundle ändern.
+  Der Prüfer meldet das, und der nächste Lauf von `sync.cjs` würde es überschreiben.
+- Alles außerhalb der Kern-Abschnitte (Oberfläche, Nur-Hub-Stellen, Texte, Bestteams) fasst `sync.cjs` nicht an.
+- Peak-Regeln: `HFH.PEAK_RULES_OFF` im Peak-Match-Skript von `peak/index.html` nennt die Regeln des Kerns, die in Peak aus
+  bleiben. Eine streichen heißt: Peak rechnet anders (Meta und Tierliste neu). Nur mit Emders Ja.
+- „Angehalten“ (`pin` in `sync.cjs`): Die Stelle bleibt bewusst auf ihrem alten Stand, bis ihre Umstellung gemessen und
+  entschieden ist. `--status` zeigt, wie viele Dateien abweichen.
+
+## Befehle
+
+```
+node tools/sim/sync.cjs --status     Übersicht: welche Stelle ist gleich dem Kern, welche hat Ausnahmen
+node tools/sim/sync.cjs --check      wie oben, Exit 1 bei Abweichung (läuft im Smoke-Test)
+node tools/sim/sync.cjs --write      Kern aus sim/core/ noch einmal überall eintragen
+node tools/sim/sync.cjs --from DIR   Kern aus dem Simulator-Repo holen und überall eintragen
+node tools/sim/stand-test.cjs        rechnen CC und Peak noch wie festgehalten?
+```

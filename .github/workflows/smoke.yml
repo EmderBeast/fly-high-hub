@@ -26,6 +26,10 @@ jobs:
           node-version: 22
       - name: Name check (only "Emder" in public texts)
         run: node tools/smoke/name-check.cjs .
+      - name: One simulator core everywhere (sim/core = CC page = Peak page) and unchanged results
+        run: |
+          node tools/sim/sync.cjs --check
+          node tools/sim/stand-test.cjs
       - name: Build links (/b/<cc|peak>/<id> with the build picture)
         run: node tools/pot/mem/link-test.mjs .
       - name: Knowledge of bot and web chat
