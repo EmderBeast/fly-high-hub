@@ -17,7 +17,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (v, d = 1) => { const r = Math.round(v * 10 ** d) / 10 ** d; return (Number.isInteger(r) ? String(r) : r.toFixed(d)).replace('.', de ? ',' : '.'); };
   const pc = (v, d = 0) => num(v, d) + (de ? ' %' : '%');
-  const sg = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '±') + num(Math.abs(v), d);
+  const sg = (v, d = 1) => { const r = Math.round(v * 10 ** d) / 10 ** d; return (r > 0 ? '+' : r < 0 ? '−' : '±') + num(Math.abs(r), d); };   // nach dem Runden: nie "−0"
   const tc = s => String(s || '').replace(/\b([A-Z][A-Z'’-]+)\b/g, w => w[0] + w.slice(1).toLowerCase());
   const TL_COL = { S: '#ff7f7f', A: '#ff9f7f', B: '#c97f34', C: '#e2bb45', D: '#ffff7f', E: '#dfff7f', F: '#bfff7f', L: '#b8c7d9' };   // wie die CC-Tierliste
   const SK = ['S1', 'S2', 'S3', 'S4'];
@@ -157,7 +157,8 @@
     const measured = (y, i) => { const l = y.lv[i], out = [];
       const part = (q, lab) => q ? `${lab} ${pc(q.lv[i - 1].w, 1)} → ${pc(q.lv[i].w, 1)} (${sg(q.lv[i].g)})` : null;
       out.push(T('Gemessen, Siegquote seines Teams: ', 'Measured, win rate of his team: ') + [part(a, T('Angriff', 'attack')), part(d, T('Abwehr', 'defense'))].filter(Boolean).join(', ') + '. ' + T(`Im Mittel ${sg(l.g)} Punkte.`, `On average ${sg(l.g)} points.`));
-      if (l.c === 0) out.push(T('Unter 1,2 Punkten zählt als Rauschen.', 'Below 1.2 points counts as noise.'));
+      if (l.g <= -R.rule.peak.must) out.push(T(`<b>Achtung:</b> Diese Stufe kostet sein Team im Simulator Siegquote (${sg(l.g)} Punkte). Der Effekt verschiebt den Ablauf des Matches, das hilft diesem Team hier nicht.`, `<b>Careful:</b> in the simulator this step costs his team win rate (${sg(l.g)} points). The effect shifts the flow of the match, which does not help this team here.`));
+      else if (l.c === 0) out.push(T('Unter 1,2 Punkten zählt als Rauschen.', 'Below 1.2 points counts as noise.'));
       return out.map(t => `<p>${t}</p>`).join(''); };
     return `<p class="ans">${head}</p>${team(a, T('Angriff:', 'Attack:'))}${team(d, T('Abwehr:', 'Defense:'))}
       <div class="rtw"><table class="rt"><thead><tr><th>${T('Stufe', 'Step')}</th><th>Skills S1/S2/S3/Ult</th><th class="num">${T('Siegquote Angriff', 'Win rate attack')}</th><th class="num">${T('Siegquote Abwehr', 'Win rate defense')}</th><th class="num">${T('Gewinn (Mittel)', 'Gain (average)')}</th><th>${T('Wie wichtig', 'How important')}</th></tr></thead><tbody>${rows}</tbody></table></div>
