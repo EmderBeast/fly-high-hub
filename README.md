@@ -14,6 +14,9 @@ Hinweis: `wiki/_pack/img0.js` ist hier leer, die Wiki-Bilder liegen als echte Da
 
 Nach jedem neuen CC-Stand einmal `python3 tools/cc-schlank.py` laufen lassen: holt die eingebetteten Bilder aus `cc/index.html` nach `cc/img/x/` und drei große Teile nach `cc/data/`, die erst bei Bedarf laden: den Potential-Guide-Text (beim Öffnen des Guides), die Liste „Was ist neu“ (beim Öffnen der Seite oder wenn das Neuigkeiten-Fenster etwas zeigt) und die 3D-Ansicht des Matches (beim Einschalten von 3D). Das Skript sagt, was es gefunden hat; steht dort „Code-Stellen nicht gefunden“, bleibt der Teil eingebettet und das Skript muss an den neuen Stand angepasst werden. Achtung: Kleine Korrekturen, die direkt in `cc/index.html` gemacht wurden (z. B. Handy-Layout, Übersetzungen), gehen bei einem neuen Stand vom PC verloren, wenn sie dort nicht auch eingebaut sind. Spart gut die Hälfte der Ladezeit, ändert keine Werte. Für Peak entsprechend `tools/peak-schlank.py`.
 
+## Ein Simulator für alle Stellen (22.12.2026)
+Der Rechenkern (Motor, Kits, Memories, Bonds, Cheers, Spieldaten) hat eine Quelle: das Simulator-Repo. Der Hub trägt einen unveränderten Abzug in `sim/core/`, und `node tools/sim/sync.cjs --from <Simulator-Repo>` trägt ihn in `cc/index.html` und `peak/index.html` ein. **Den Motor nie von Hand in den Seiten ändern:** `node tools/sim/sync.cjs --check` (läuft bei jedem PR) wird sonst rot. `node tools/sim/stand-test.cjs` prüft, dass CC und Peak noch dieselben Ergebnisse liefern wie festgehalten. Weg einer Korrektur, Peak-Regeln und was noch angehalten ist: `tools/sim/LIESMICH.md`.
+
 ## Chat "Frag den Bot"
 
 - Knopf oben rechts öffnet `chat/chat.js` (Fenster), das fragt die Cloudflare Pages Function `functions/api/chat.js` (`/api/chat`).
