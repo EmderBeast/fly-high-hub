@@ -1294,26 +1294,35 @@ window.HFH_JPCHG.params = {
          Geschenke tauschen 5 (22) und alles mit Spielern. Feste/Jubiläen: eigener Kalender der Fassung (siehe unten). */
       const RHY = new Set(["bp", "streak", "chain", "pre", "common", "infinite", "rogue", "freedom", "treasure"]);
       const REC = new Set(["streak", "chain", "pre", "common", "canteen", "periodic"]), sh = (x, t, d) => x && x < "2040" ? evLoc(addDays(x.slice(0, 10), LAG + (d || 0)) + "T" + t, "gl") : x;
-      const last = ls.reduce((m, e) => e.s < "2040" && e.s > m ? e.s : m, "");
+      // letzter Termin laut Spieltabellen (ohne Banner-Plan und App-Updates)
+      const last = ls.reduce((m, e) => !["banner", "update"].includes(e.k) && e.s < "2040" && e.s > m ? e.s : m, "");
+      // Fix 22.12.: Grenze je Event-Art statt ein gemeinsames "last". Vorher hat ein weit voraus angekündigtes Banner (oder das erwartete
+      // App-Update) alle Prognosen davor verschluckt (SP-Events Februar bis Mai fehlten).
+      const lastK = {}; ls.forEach((e) => { if (!e.pred && e.s < "2040" && !(e.s <= (lastK[e.k] || ""))) lastK[e.k] = e.s; });
+      // Spieler-Events, Banner, Match Streak und Chain Pack zählen ab dem letzten Termin ihrer eigenen Art, der Rest ab dem Tabellen-Ende.
+      const made = String(EVD.made || "").slice(0, 10), OWN = new Set(["sp", "mem", "luck", "banner", "streak", "chain"]);
+      const after = (k) => { if (!OWN.has(k)) return last; const a = lastK[k] || "", b = made ? made + "T99" : ""; return a > b ? a : b; };
+      const glSp = new Set(ls.filter((e) => e.k === "sp" && e.char).map((e) => e.char));
       // Spieler, die Global schon hatte: deren Reruns/Lucky Gacha/Memorys in Japan nicht als Global-Prognose zeigen (Frage Emder 10.12.)
       const glHas = new Set(); ls.forEach((e) => { (e.chars || []).forEach((id) => glHas.add(id)); });
       const isNew = (id) => id && !glHas.has(id), named = (n) => n && (n.en || n.de);
       evList("jp").forEach((j) => { if (REC.has(j.k)) return;
         if (j.k === "banner" && !(j.chars || []).some(isNew)) return;
-        if ((j.k === "luck" || j.k === "sp" || j.k === "mem") && !isNew(j.char)) return;
+        if ((j.k === "luck" || j.k === "mem") && !isNew(j.char)) return;
+        if (j.k === "sp" && (!j.char || glSp.has(j.char))) return; // Character Event fehlt noch, auch wenn das Banner schon angekündigt ist
         if (RHY.has(j.k)) return; // kommen aus dem Global-Rhythmus (unten)
         if (j.k === "fest") return; // Feste hängen an Jahreszeit/Jubiläum der Fassung (Halloween, Neujahr …), nicht an den Abstand
         if (!j.char && !(j.chars || []).length && !named(j.n)) return; // Global-Takt: Start 06:00 UTC, Ende 05:59 UTC am Folgetag des japanischen Endtags
-      const s2 = sh(j.s0 || j.s, "06:00"); if (s2 <= last) return; const x = Object.assign({}, j, { n: named(j.n) || j.k === "banner" ? j.n : null, s: s2, e: j.e === j.s ? s2 : sh(j.e0 || j.e, "05:59", 1), pred: true, jpS: j.s }); delete x.s0; delete x.e0; delete x.newC; if (x.draw) x.draw = addDays(x.draw.slice(0, 10), LAG) + x.draw.slice(10); ls.push(x); });
+      const s2 = sh(j.s0 || j.s, "06:00"); if (s2 <= after(j.k)) return; const x = Object.assign({}, j, { n: named(j.n) || j.k === "banner" ? j.n : null, s: s2, e: j.e === j.s ? s2 : sh(j.e0 || j.e, "05:59", 1), pred: true, jpS: j.s }); delete x.s0; delete x.e0; delete x.newC; if (x.draw) x.draw = addDays(x.draw.slice(0, 10), LAG) + x.draw.slice(10); ls.push(x); });
       const jpAll = evList("jp"), horizon = jpAll.reduce((m, e) => e.s < "2040" && e.s > m ? e.s : m, "").slice(0, 10), hz = horizon ? addDays(horizon, LAG) : addDays(last.slice(0, 10), 180);
       const days = (a2, b2) => Math.round((new Date(b2.slice(0, 10) + "T12:00") - new Date(a2.slice(0, 10) + "T12:00")) / 864e5);
       // Global-Rhythmus: je Event (Art + Name) typischer Abstand (Median der letzten 5) ab dem letzten Termin weiterführen
-      const byK = {}; ls.forEach((e) => { if (!RHY.has(e.k) || e.pred || e.e >= "2040") return; const key = e.k + "|" + ((e.n && e.n.en) || ""); (byK[key] = byK[key] || []).push(e); });
+      const byK = {}; ls.forEach((e) => { if (!RHY.has(e.k) || e.pred || e.e >= "2040") return; const key = e.k + "|" + ((e.n && e.n.en) || "") + "|" + (e.sub || ""); (byK[key] = byK[key] || []).push(e); });
       Object.values(byK).forEach((g) => {
         g.sort((x, y) => x.s < y.s ? -1 : 1); const ds = [...new Set(g.map((e) => (e.s0 || e.s).slice(0, 10)))]; if (ds.length < 3) return;
         const gaps = ds.slice(1).map((d, i) => days(ds[i], d)).slice(-5).sort((x, y) => x - y), gap = gaps[Math.floor(gaps.length / 2)]; if (gap < 7) return;
         const t0 = g[g.length - 1], dur = days(t0.s0 || t0.s, t0.e0 || t0.e); let d = ds[ds.length - 1];
-        for (let i = 0; i < 60; i++) { d = addDays(d, gap); if (d > hz) break; const s2 = evLoc(d + "T06:00", "gl"); if (s2 <= last) continue;
+        for (let i = 0; i < 60; i++) { d = addDays(d, gap); if (d > hz) break; const s2 = evLoc(d + "T06:00", "gl"); if (s2 <= after(t0.k)) continue;
           const x = Object.assign({}, t0, { s: s2, e: evLoc(addDays(d, dur) + "T05:59", "gl"), pred: true, rhy: gap }); delete x.s0; delete x.e0; delete x.newC; ls.push(x); }
       });
       // Feste nach Kalender (Prüfung 12.12.: Global folgt Japan bei Events NICHT mit festem Abstand, nur bei Spielern; Halloween/Neujahr
