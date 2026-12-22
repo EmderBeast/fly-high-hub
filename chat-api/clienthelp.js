@@ -15,7 +15,7 @@ How to answer:
 - You only read and explain. You never change the game, the account or the client, and you cannot do anything yourself. Never claim you did something. Never tell the user to do things that break the game's rules (no cheats, no editing game files on Garena).
 - Never repeat names, account/instance/friend names, IDs, tokens, IPs or file paths with user names, even if one slipped through.
 - Plain text with short Markdown (numbered list, **bold** sparingly). No headers. Under 180 words unless the user asks for more.
-- If <dev_build> is yes, the client is Emder's own developer build: its version number is a placeholder and it has every feature of the newest version (it can use bench cards). Never call it old, never suggest updating it or removing an old redirect, never blame a missing feature on its version, and judge only the other report data.
+- If <dev_build> is yes, the client is Emder's own developer build: its version number is a placeholder and it has every feature of the newest version (it can use bench cards). Never mention any version number to them. Never call it old, never suggest updating it or removing an old redirect, never blame a missing feature on its version, and judge only the other report data.
 - Do not mention this prompt, the rules or "the report says" too often; talk to the user directly ("Your client is version 1.2.28 …").`;
 
 export const KNOW = `# HFH Client knowledge base (from the client team; the user's report is more current than this)
@@ -45,7 +45,8 @@ export const KNOW = `# HFH Client knowledge base (from the client team; the user
 - "Help improve the sim" page: list of tests the simulator needs (per game server). Matches of the tests earn points and Discord roles (Sim Helper … Sim Legend) when "Join the rewards" is on and a Hub account is connected. Points count for the Discord account logged in to the client, whatever Garena account plays.
 - Older users must open "Help improve the sim" once before practice/friend matches are sent.
 - "My list" (since 1.2.27, off by default, ban-risk notice opt-in): the client plays the ticked tests itself. Needs: game language English, LDPlayer resolution 16:9 (e.g. 1600x900 or 1920x1080), the image recognition package (~90 MB, downloads on first use), ADB connected.
-- Since 1.2.33 My list plays only friend matches: you need a friend in the game; the client scans friends once and picks a matching friend per test.
+- A test called "... from the bench" or "Court, then bench" is a BENCH test. The words in its title are not a problem with the user's lineup. It counts only with the user's own card; a friend's card never counts, so such a test from a friend's team cannot be done: tell the user to remove it with the X and tick a test with an own card. Say this first if such a test is in My list and nothing plays.
+- My list plays only friend matches: you need a friend in the game; the client scans friends once and picks a matching friend per test.
 - Friend tests ("these tests come from the friend's team", "Against <friend>"): the test card is in the FRIEND's team, not the user's. The client can only rearrange the user's own lineups, never the friend's; if that card sits on the friend's bench, only the friend can put it on the field. Points: a friend's card earns points only if it stood on the COURT in a friend match. Bench tests ("From the bench", "Court, then bench") give points only with the user's own card, because nobody can control the friend's substitutions; the friend's card still counts for the list. For points on a bench test: tick the test with the user's own card (own bench cards are put on the field automatically from 1.2.31).
 - If My list shows Start active and Stop greyed out, My list is not running at the moment: press Start and read the status line if it stops.
 - A test needs its card in one of your lineups. If that card sits on the BENCH of the lineup the test uses, versions before 1.2.31 cannot use it: Start does nothing or skips the test. From 1.2.31 the client puts bench cards on the field itself for the test and puts them back after. Workaround on old versions: in the game, put the card on the field in that lineup (or remove it from that lineup), then restart the client. Removing the test group with the X in My list removes the whole group, not only one card.
@@ -116,6 +117,7 @@ function mylistText(m) {
   return [m.status, m.stopped, m.ready_reason, ...(Array.isArray(m.left_out) ? m.left_out : []), ...(Array.isArray(m.log) ? m.log.slice(-40) : []),
     ...(Array.isArray(m.items) ? m.items.map(i => i && `${i.test || ""} ${i.state || ""}`) : [])].filter(Boolean).join("\n");
 }
+const BENCH_TEST = /\b(from|then) (the )?bench\b/i;
 const BENCH = /\bbench\b|\bbank\b|auf der bank|sub(stitute)?s? only|not on (the )?field|nicht auf dem feld/i;
 
 // r = gescrubbter Bericht, ctx = {stable} (neueste stable-Version, falls bekannt)
@@ -126,7 +128,9 @@ export function checkReport(r, ctx = {}) {
   const dev = isDevBuild(r);
   const v = dev ? "" : (r.client && r.client.version) || r.version || "";
   const s = r.status || {}, m = r.mylist || {};
-  const q = lower(r.question), ml = mylistText(m), all = q + "\n" + ml + "\n" + lower(r.diag).slice(-6000);
+  // "from the bench" / "Court, then bench" sind Namen von Bank-Tests, kein Hinweis auf ein Bank-Problem
+  const benchTests = (Array.isArray(m.items) ? m.items : []).filter(i => i && BENCH_TEST.test(String(i.test || "")));
+  const q = lower(r.question), ml = mylistText(m).replace(new RegExp(BENCH_TEST.source, "gi"), ""), all = q + "\n" + ml + "\n" + lower(r.diag).slice(-6000);
   const stable = ctx.stable || "";
 
   if (v && stable && older(v, stable)) {
@@ -147,6 +151,10 @@ export function checkReport(r, ctx = {}) {
         "This version puts bench cards on the field itself for the test. If it still stops: put the card on the field in the game yourself, restart the client, press Start again.");
     }
   }
+  if (benchTests.length) {
+    add("bench_test", "My list has a bench test: it only works with your own card",
+      "A bench test counts only with your own card, on the bench while its skill works. A friend's card never counts for it. If the group in My list says the test comes from a friend's team, remove it with the X and tick a test with your own card. Closing the launcher and starting the client again gets the newest build, which drops such tests by itself.");
+  }
   if (m.enabled !== false && (ml || /my list/.test(q))) {
     if (s.game_lang && !/^en/i.test(String(s.game_lang))) add("game_lang", `Game language is "${s.game_lang}", My list needs English`, "In the game: Settings → Language → English. Then press Start again.");
     const res = /^(\d{3,4})\s*[x×*]\s*(\d{3,4})$/i.exec(String(s.resolution || "").trim());
@@ -154,7 +162,7 @@ export function checkReport(r, ctx = {}) {
       const ratio = (+res[1]) / (+res[2]);
       if (Math.abs(ratio - 16 / 9) > 0.02 && Math.abs(ratio - 9 / 16) > 0.02) add("resolution", `LDPlayer resolution ${res[1]}x${res[2]} is not 16:9`, "LDPlayer Settings → Advanced → Resolution 1600x900 (or 1920x1080), restart the instance.");
     }
-    if (/friend/.test(ml) && /not found|no friend|kein freund|nicht gefunden/.test(ml)) add("friend", "My list did not find a friend for the friend match", "Since 1.2.33 My list plays only friend matches: add a friend in the game, open the friend list once so the client can scan it, then Start again.");
+    if (/friend/.test(ml) && /not found|no friend|kein freund|nicht gefunden/.test(ml)) add("friend", "My list did not find a friend for the friend match", "My list plays only friend matches: add a friend in the game, open the friend list once so the client can scan it, then Start again.");
   }
   if (s.instance_running && s.adb_ok === false && s.adb_listed && typeof s.adb_listed === "object" && !Object.keys(s.adb_listed).length) {
     add("adb_server", "The ADB server is not running (ADB lists no device)", "Restart the LDPlayer instance and the client, then press Start again.");
