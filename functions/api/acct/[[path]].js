@@ -200,7 +200,8 @@ async function exportAll(env, user) {
   const data = {};
   (rs.results || []).forEach(r => { data[r.k] = r.v; });
   const own = q => db.prepare(q).bind(user.id).all().then(r => r.results || [], () => []);   // Tabellen anderer Dienste gibt es evtl. noch nicht
-  const client = { profile: (await own(`SELECT bio, vis, show FROM client_people WHERE uid = ?`))[0] || null,
+  const duels = await db.prepare(`SELECT at, server, state, CASE WHEN a = ?1 THEN ra ELSE rb END AS mine FROM client_duels WHERE a = ?1 OR b = ?1`).bind(user.id).all().then(r => r.results || [], () => []);
+  const client = { duels, profile: (await own(`SELECT bio, vis, show FROM client_people WHERE uid = ?`))[0] || null,
     pictures: await own(`SELECT kind, type, size, at, state FROM client_media WHERE uid = ?`),
     messages: (await own(`SELECT room, at, body FROM client_chat WHERE uid = ? ORDER BY id`)).map(m => ({ ...m, room: /^f:/.test(m.room) ? "friends" : /^d:/.test(m.room) ? "private" : m.room })) };
   const out = { format: "fly-high-hub-account", version: 1, exported: new Date().toISOString(), user: publicUser(user), data, client, backups: bs.results || [] };
@@ -246,7 +247,7 @@ const WIPE = [
   [`DELETE FROM st_claims WHERE uid = ?`, 1], [`DELETE FROM st_ledger WHERE uid = ?`, 1], [`DELETE FROM st_status WHERE uid = ?`, 1],
   [`UPDATE st_items SET uid0 = NULL WHERE uid0 = ?`, 1],
   [`DELETE FROM client_help WHERE uid = ?`, 1], [`DELETE FROM client_remind WHERE uid = ?`, 1], [`DELETE FROM client_remind_user WHERE uid = ?`, 1],
-  [`DELETE FROM client_people WHERE uid = ?`, 1], [`DELETE FROM client_blocks WHERE a = ? OR b = ?`, 2], [`DELETE FROM client_rate WHERE uid = ?`, 1],
+  [`DELETE FROM client_duels WHERE a = ? OR b = ?`, 2], [`DELETE FROM client_people WHERE uid = ?`, 1], [`DELETE FROM client_blocks WHERE a = ? OR b = ?`, 2], [`DELETE FROM client_rate WHERE uid = ?`, 1],
   [`DELETE FROM client_reports WHERE uid = ? OR target IN (SELECT 'm:' || id FROM client_chat WHERE uid = ?)`, 2],
   [`DELETE FROM client_media_parts WHERE id IN (SELECT id FROM client_media WHERE uid = ?)`, 1], [`DELETE FROM client_media WHERE uid = ?`, 1],
   [`DELETE FROM client_chat WHERE uid = ? OR room LIKE 'd:' || ? || ':%' OR room LIKE 'd:%:' || ?`, 3], [`DELETE FROM client_chat_seen WHERE uid = ?`, 1],
