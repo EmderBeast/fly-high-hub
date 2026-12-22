@@ -188,7 +188,7 @@ HFH.applyBonds = function (sim) {
       if (k === 'addBuff') return (...a) => { if (inAct) statics.push(a); return t.addBuff(...a); };
       const v = t[k]; return typeof v === 'function' ? v.bind(t) : v;
     }});
-    sim.withSrc({kind: 'bond', name: b.name}, () => fn(w, i => pv(b.params[i], star), b));
+    sim.withSrc({kind: 'bond', name: b.name, id: b.id}, () => fn(w, i => pv(b.params[i], star), b));
     inAct = false;
     for (const q of sim.players) for (const sk of q.skills.slice(before.get(q))) { const c = sk.cond; sk.cond = (...a) => live() && (!c || c(...a)); }
     // 4.63.250: buffs a bond gave once stay when a member leaves (Garena sends no removal for them: captures garena2, hfa_1, hfa_3,
