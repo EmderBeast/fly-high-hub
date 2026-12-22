@@ -454,14 +454,15 @@
   const LB = { cc: [T('Club Contest', 'Club Contest'), T('bester Score', 'best score')], peak: ['Peak', T('Punkte', 'points')], mg: ['Match Guess', T('Trefferquote', 'hit rate')] };
   let lbSort = 'rank', lbKind = 'cc', lbWeek = '', lbRequest = 0, lbRows = [], lbScope = '';
   function downloadBoard(rows, scope) {
+    const regional = rows.some(r => r.regionRank != null);
     const cell = v => {
       let s = String(v ?? '');
       if (typeof v === 'string' && /^[\s]*[=+@-]/.test(s)) s = "'" + s;
       return '"' + s.replace(/"/g, '""') + '"';
     };
     const weekly = rows.some(r => 'previous' in r);
-    const lines = [['Rank', 'Player', 'Score', ...(weekly ? ['Previous week', 'Change'] : [])],
-      ...rows.map(r => [r.rank, r.name, r.value, ...(weekly ? [r.previous, r.previous == null ? '' : r.value - r.previous] : [])])];
+    const lines = [['Rank', ...(regional ? ['Region rank'] : []), 'Player', 'Score', ...(weekly ? ['Previous week', 'Change'] : [])],
+      ...rows.map(r => [r.rank, ...(regional ? [r.regionRank] : []), r.name, r.value, ...(weekly ? [r.previous, r.previous == null ? '' : r.value - r.previous] : [])])];
     const csv = lines.map(row => row.map(cell).join(';')).join('\r\n');
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob(['\ufeff', csv], {type:'text/csv;charset=utf-8'}));
@@ -513,11 +514,16 @@
     }).join('');
     const st = data.standing, own = selected.history.find(w => w.week === data.week);
     const fmt = n => n.toLocaleString(de ? 'de-DE' : 'en-US');
-    const summary = !st ? '' : '<p class="lb-filters"><strong>' + (st.rank
-      ? T('Platz ', 'Rank ') + st.rank + ' / ' + st.total : T('Noch kein Score', 'No score yet')) + '</strong>' +
-      (st.rank && own?.value != null ? '<span>' + fmt(own.value) + ' CC</span><span>' +
-        (st.best === own.value ? T('Höchstscore', 'Top score') : fmt(st.best - own.value) + T(' bis zur Spitze', ' behind the leader')) + '</span>' : '') + '</p>';
-    const list = selected.history.slice(0,8).reverse();
+    const metric = (label,value) => '<div><small>'+label+'</small><strong>'+value+'</strong></div>';
+    const summary = !st ? '' : !st.rank || own?.value == null ? '<p>'+T('Noch kein Score','No score yet')+'</p>' :
+      '<div class="club-metrics">'+
+      metric(T('Dein CC-Score','Your CC score'),fmt(own.value))+
+      metric(T('Clubplatz','Club rank'),'#'+fmt(st.rank)+' / '+fmt(st.total))+
+      (st.regionRank ? metric(T('Regionsplatz','Region rank'),'#'+fmt(st.regionRank)+' / '+fmt(st.regionTotal)) : '')+
+      metric(T('Bis zur Clubspitze','Gap to club lead'),st.best===own.value ? T('Höchstscore','Top score') : fmt(st.best-own.value))+'</div>';
+    // Keep an older selected week in view when browsing the archive.
+    const start = Math.max(0,selected.history.indexOf(own)-7);
+    const list = selected.history.slice(start,start+8).reverse();
     const max = Math.max(1,...list.map(h => h.value || 0));
     const label = new Intl.DateTimeFormat(de ? 'de-DE' : 'en-GB',{day:'2-digit',month:'short',timeZone:'UTC'});
     const bars = list.map(h => {
@@ -528,7 +534,7 @@
     }).join('');
     return `<section class="club-history"><div class="lb-filters">
       <label>${T('Spielkonto','Game account')}<select id="clubAccount">${choices}</select></label>
-      <b>${T('Deine letzten Clubwochen','Your recent club weeks')}</b></div>
+      <b>${T('Deine Clubwochen','Your club weeks')}</b></div>
       ${summary}<div class="club-weeks">${bars}</div></section>`;
   }
   async function renderLb(append = false) {
@@ -544,7 +550,7 @@
       <div class="row"><span class="seg">${Object.keys(LB).map(k => `<button type="button" data-lb="${k}" class="${k === lbKind ? 'on' : ''}">${esc(LB[k][0])}</button>`).join('')}</span>${regSeg()}</div>`;
     if (club) {
       h = `<header class="hero"><h1>Club</h1><p>${T('Die höchsten CC-Werte der teilnehmenden Clubmitglieder pro Woche.', 'Weekly CC bests of participating club members.')}</p></header>
-        <div class="row"><span class="seg"><button class="on" type="button" aria-current="page">Club</button><button type="button" data-go="#me/leaderboard">${T('Alle Spieler','All players')}</button></span>${regSeg()}</div>`;
+        <div class="row"><span class="seg"><button class="on" type="button" aria-current="page">Club</button><button type="button" data-go="#me/leaderboard" data-club-region>${T('Alle Spieler','All players')}</button></span>${regSeg()}</div>`;
     } else if (lbKind === 'cc') {
       h += `<div class="row"><button type="button" class="btn sm" data-go="#me/club">${T('Mein Club','My club')} →</button></div>`;
     }
@@ -615,13 +621,14 @@
       if (d.hasMore) h += '<button type="button" class="btn sm" data-lb-all>' + T('Gesamte Liste als CSV', 'Export all rows as CSV') + '</button>';
       const fmt = v => lbKind === 'mg' ? pc(v) : Math.round(v).toLocaleString(de ? 'de-DE' : 'en-US');
       if (week) h += `<p class="small muted">${T('Änderung zum Bestwert der Vorwoche. Ein Strich bedeutet, dass kein Vergleichswert vorliegt.', 'Change from the previous week’s best. A dash means no previous score is available.')}</p>`;
-      h += `<table class="lb"><thead><tr><th>#</th><th>${T('Spieler', 'Player')}</th><th class="hide-s">${T('Info', 'Info')}</th><th style="text-align:right">${esc(LB[lbKind][1])}</th></tr></thead><tbody>${d.rows.map(r => {
+      h += `<table class="lb"><thead><tr><th>#</th><th>${T('Spieler', 'Player')}</th><th class="hide-s">${club ? T('Regionsplatz','Region rank') : 'Info'}</th><th style="text-align:right">${esc(LB[lbKind][1])}</th></tr></thead><tbody>${d.rows.map(r => {
         const ribbon = lbKind === 'cc' && r.rank <= 3 ? ' class="award ' + (r.rank === 1 ? 'gold' : 'silver') + '"' : '';
         const delta = r.previous == null ? null : r.value - r.previous;
         const change = !week ? '' : delta == null ? '<small class="delta">—</small>' :
           `<small class="delta ${delta > 0 ? 'up' : delta < 0 ? 'down' : ''}" title="${T('Vorwoche', 'Previous week')}: ${fmt(r.previous)}">${delta > 0 ? '+' : ''}${fmt(delta)}</small>`;
         const av = r.cos && D.cards[r.cos.avatar] ? `<img src="${head(r.cos.avatar)}" alt="" style="width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:6px">` : '';
-        return `<tr${ribbon}><td class="rk"><span>${r.rank}</span></td><td class="lb-player">${av}${r.cos && r.cos.badge !== false ? '<span class="hfhb">HFH</span>' : ''}<b>${esc(r.name || '?')}</b>${club && r.mine ? ` <span class="club-self">${T('Du','You')}</span>` : ''}${r.cos && r.cos.title_text ? ` <small class="muted">${esc(r.cos.title_text)}</small>` : ''}</td><td class="hide-s small muted">${esc(r.extra || '')}</td><td class="n">${fmt(r.value)}${change}</td></tr>`;
+        const regional = club && r.regionRank ? '#' + fmt(r.regionRank) : '';
+        return `<tr${ribbon}><td class="rk"><span>${r.rank}</span></td><td class="lb-player">${av}${r.cos && r.cos.badge !== false ? '<span class="hfhb">HFH</span>' : ''}<b>${esc(r.name || '?')}</b>${club && r.mine ? ` <span class="club-self">${T('Du','You')}</span>` : ''}${r.cos && r.cos.title_text ? ` <small class="muted">${esc(r.cos.title_text)}</small>` : ''}${regional ? `<small class="club-region">Region ${regional}</small>` : ''}</td><td class="hide-s small muted">${regional || esc(r.extra || '')}</td><td class="n">${fmt(r.value)}${change}</td></tr>`;
       }).join('')}</tbody></table><p class="small muted">${T('Stand', 'Updated')}: ${new Date(d.at || Date.now()).toLocaleString(de ? 'de-DE' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</p>`;
     }
     if (lbRows.length) {
@@ -665,6 +672,7 @@
   }
   document.querySelector('.snav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showPage(b.dataset.tab); });
   document.addEventListener('click', e => {
+    if (e.target.closest('[data-club-region]') && !lbWeek) lbWeek = 'now';
     const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
     const rg = e.target.closest('[data-reg]'); if (rg) { P.reg = rg.dataset.reg; saveP(); PAGES[cur](); return; }
     const cc = e.target.closest('[data-cc]'); if (cc) { const pl = $('#pg-for-you')._plan; if (!pl) return; const k = cc.dataset.cc;

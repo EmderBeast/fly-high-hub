@@ -57,6 +57,13 @@ await join(T.a,"1","91"); await join(T.b,"3","91");
 const response=await viewClub(), club=await response.json();
 ok(response.headers.get("cache-control")==="no-store" && club.rows.length===2 && club.rows[0].name==="Ben" && club.rows[1].rank===2 && !("club" in club), "Club: eigene Rangfolge ohne fremde Clubs oder öffentliche Kennung");
 ok(club.standing.rank===2 && club.standing.total===2 && club.standing.best===club.rows[0].value, "Club: Abstand zur Spitze für das ausgewählte Konto");
+ok(club.standing.regionRank===3 && club.standing.regionTotal===3 &&
+   club.rows.map(r=>r.regionRank).join(",")==="2,3", "Club: regionale Plätze beziehen andere Clubs ein");
+ok(w.every(r=>!("regionRank" in r) && !("mine" in r)), "Allgemeine Liste ohne Clubinformationen");
+const reversed=await (await board({env,request:new Request("https://x/api/client/board"+clubPath+"&sort=low",
+  {headers:{cookie:"hfh_s="+fixture,"X-HFH-Account":"1"}})})).json();
+ok(reversed.rows[0].rank===2 && reversed.rows[0].regionRank===3 && reversed.rows[0].mine,
+   "Aufsteigende Sortierung behält Club- und Regionsplatz");
 await join(T.a,"2","92");
 const choose = async id => read(await board({env,request:new Request("https://x/api/client/board"+clubPath,
   {headers:{cookie:"hfh_s="+fixture,"X-HFH-Account":id}})}));
@@ -67,11 +74,13 @@ const archive = async id => read(await board({env,request:new Request("https://x
   {headers:{cookie:"hfh_s="+fixture,"X-HFH-Account":id}})}));
 const past = (await archive("1")).j, absent = (await archive("2")).j;
 ok(past.standing.rank===1 && past.standing.total===1 && past.standing.best===300e6, "Club: eigene Platzierung der Archivwoche");
+ok(past.standing.regionRank===1 && past.standing.regionTotal===1, "Vergleich nur mit Spielern derselben Woche");
 ok(past.rows.length===1 && past.rows[0].mine && past.rows[0].value===300e6 && past.week===priorWeek,
   "Archiv zeigt den damaligen Club und Bestwert");
 ok(!absent.joined && !absent.rows.length && absent.selected==="2" && absent.accounts.length===2,
   "Ohne Teilnahme kein stiller Wechsel zum anderen Konto");
 const first = (await choose("1")).j, second = (await choose("2")).j;
+ok(second.standing.regionRank===1 && second.standing.regionTotal===3, "Regionaler Platz folgt gewähltem Konto");
 ok(first.accounts.length===2 && first.rows.find(r=>r.mine).name==="Anna" && second.rows.length===1 &&
    second.rows[0].name==="Anna2" && second.rows[0].mine, "Club: getrennte Konten und eigene Markierung");
 ok(second.accounts.find(a=>a.id==="2").history[0].value===250e6 && !second.accounts.some(a=>a.id==="3"),
