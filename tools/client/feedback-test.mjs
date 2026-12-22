@@ -60,6 +60,10 @@ ok((await call("boss", { op: "delete", id: bug.id })).s === 200 && (await call("
   ok(B.length === 6 && B.every((x) => x.name === "Discord bot"), "Bot darf mehr als 5 am Tag, Name Discord bot");
   for (let i = 0; i < 5; i++) await bot("y".repeat(40), { text: "falscher Token " + i }, "6.6.6.6");
   ok((await bot("y".repeat(40), { text: "falscher Token zu viel" }, "6.6.6.6")).s === 429, "falscher Bot-Token zählt wie ohne Anmeldung");
+  const list = async (auth) => { const r = await onRequest({ env, request: new Request("https://x/api/client/feedback?bot=1", { headers: auth ? { authorization: auth } : {} }) }); return { s: r.status, j: await r.json() }; };
+  const own = await list("Bot " + BOTTOK);
+  ok(own.s === 200 && own.j.items.length === 6 && own.j.items.every((x) => /Bot-Antwort/.test(x.text) && !("name" in x)), "Bot liest nur seine eigenen Meldungen zurück");
+  ok((await list("")).s === 403 && (await list("Bot " + "y".repeat(40))).s === 403 && (await list("Bearer " + TOK.u)).s === 403, "Bot-Liste nur mit Bot-Schlüssel");
   srv.close();
 }
 console.log(fails ? `${fails} FEHLER` : "alles ok");
