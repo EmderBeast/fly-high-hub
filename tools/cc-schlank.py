@@ -2,7 +2,7 @@
 """CC-Sim schlanker machen (10.12.2026), Gegenstück zu tools/peak-schlank.py.
 
 cc/index.html kommt aus der claude.ai-Zeit, in der alles in EINER Datei stecken musste (12,3 MB, gzip 4,2 MB).
-Auf Cloudflare geht das besser. Das Skript macht vier Dinge, alle ohne Inhalte zu ändern:
+Auf Cloudflare geht das besser. Das Skript macht fünf Dinge, alle ohne Inhalte zu ändern:
 
 1. Bilder: alle eingebetteten data:-Bilder ab 2 KB werden als echte Dateien nach cc/img/x/<hash>.<endung> geschrieben,
    im HTML steht dann nur noch der Pfad. Sie laden erst, wenn sie gebraucht werden, und bleiben 7 Tage im Cache
@@ -20,7 +20,11 @@ Auf Cloudflare geht das besser. Das Skript macht vier Dinge, alle ohne Inhalte z
    cc/data/play3d.<hash>.js und lädt erst, wenn jemand im Match „3D“ einschaltet (wer 3D schon an hat: kurz nach dem Start
    der Seite). Peak macht es mit peak-3d.js genauso.
 
-Für 2 bis 4 werden kleine Stellen im Code ergänzt (Lader HFH.lazy + Aufrufe). Findet das Skript eine dieser Stellen in
+5. „Bald in Global“ (HFH.SOON_WHY und HFH.SOON_FIT, 1,3 MB Text für „?“ und „Warum passen diese Spieler zusammen?“): wandert
+   unverändert nach cc/data/soon_extra.<hash>.js und lädt erst, wenn jemand „Bald in Global“ öffnet. tools/wissen/extra.cjs
+   liest die Datei mit.
+
+Für 2 bis 5 werden kleine Stellen im Code ergänzt (Lader HFH.lazy + Aufrufe). Findet das Skript eine dieser Stellen in
 einem neuen Stand nicht mehr, bleibt der betreffende Teil einfach eingebettet und das Skript sagt es.
 
 Die Engine (alles, was die Sim-Worker zwischen „// ---- engine.js“ und „// ---- art.js“ lesen, bis auf die Changelog-Liste),
@@ -55,12 +59,12 @@ LOADER_RE = re.compile(r'// cc-schlank \(tools/cc-schlank\.py\): .*?\}\)\(\);\n'
 FILES_RE = re.compile(r"HFH\.lazy = \(function \(\) \{ const files = \{([^}]*)\}")
 LOADER_AT = '\n// ---- potguide_res.js'
 LOADER = ("// cc-schlank (tools/cc-schlank.py): big parts that are not needed at the start live in their own files and load on demand:\n"
-          "// POT_WHY with the Potential guide, CHANGELOG with \"What's new\", P3D (the 3D view of a match) with the 3D switch.\n"
-          "// HFH.lazy(key) -> Promise; a failed download can be tried again.\n"
+          "// POT_WHY with the Potential guide, CHANGELOG with \"What's new\", P3D (the 3D view of a match) with the 3D switch,\n"
+          "// SOON_X (the \"?\" and fit windows of \"Soon in Global\") with that view. HFH.lazy(key) -> Promise; a failed download can be tried again.\n"
           "HFH.lazy = (function () { const files = {%s}, jobs = {};\n"
           "  return k => jobs[k] || (jobs[k] = HFH[k] ? Promise.resolve(HFH[k]) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = files[k];\n"
           "    s.onload = () => ok(HFH[k]); s.onerror = () => { delete jobs[k]; s.remove(); no(new Error('load ' + k)); }; document.head.appendChild(s); })); })();\n")
-ORDER = ['POT_WHY', 'CHANGELOG', 'P3D']
+ORDER = ['POT_WHY', 'CHANGELOG', 'P3D', 'SOON_X']
 
 # --- „Was ist neu“ nachladen (Stand 4.63.294)
 CL_A = '\nHFH.CHANGELOG = [\n'
@@ -94,6 +98,16 @@ P3_PRE_AT = 'const settings = Object.assign({speed: 1, '
 P3_PRE = "if (settings.d3 && HFH.lazy) setTimeout(() => { HFH.lazy('P3D').catch(() => {}); }, 1200); // cc-schlank: 3D is on from the last visit, fetch the 3D view ahead of the first match\n"
 P3_DICT_AT = "  '3D geht in diesem Browser nicht (kein WebGL).': ["
 P3_DICT = "  '3D konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.': ['The 3D view could not be loaded. Check your connection and try again.', 'La 3D n’a pas pu être chargée. Vérifie ta connexion et réessaie.', 'No se pudo cargar el 3D. Revisa tu conexión e inténtalo de nuevo.'],\n"
+
+
+# --- „Bald in Global“: die Fenster-Daten nachladen (Stand 4.63.310)
+SOON_KEYS = ['\nHFH.SOON_WHY = {', '\nHFH.SOON_FIT = {']
+SOON_NOTE = "// cc-schlank: the data itself lives in data/soon_extra.*.js and loads with the view (HFH.lazy('SOON_X'))\n"
+SOON_OLD = "  // the week tab chosen on the court is the week of the view\n"
+SOON_NEW = ("  // cc-schlank: the data of the \"?\" and fit windows loads with the view; without it (failed download) the view comes without them\n"
+            "  if (!H.SOON_X && H.lazy && !noExtra) { H.lazy('SOON_X').then(later, () => { noExtra = true; later(); }); return; }\n"
+            + SOON_OLD)
+SOON_LET_AT = 'let queued = false;\nconst later = () => { if (queued) return;'
 
 
 def images(s):
@@ -210,6 +224,27 @@ def play3d(s, files):
     return s
 
 
+def soon(s, files):
+    """HFH.SOON_WHY und HFH.SOON_FIT zusammen in eine eigene Datei; die Ansicht „Bald in Global“ holt sie vor dem Zeichnen."""
+    if SOON_KEYS[0] not in s and SOON_KEYS[1] not in s:
+        print('SOON_X: schon ausgelagert (oder nicht vorhanden), nichts zu tun')
+        return s
+    lines = []
+    for k in SOON_KEYS:
+        a = s.find(k)
+        lines.append(s[a + 1:s.find('\n', a + 1) + 1] if a >= 0 and s.count(k) == 1 else '')
+    patched = SOON_NEW in s
+    if not all(x.rstrip().endswith('};') for x in lines) or not (patched or (s.count(SOON_OLD) == 1 and s.count(SOON_LET_AT) == 1)):
+        print('SOON_X: Code-Stellen nicht gefunden, bleibt eingebettet (Skript an den neuen Stand anpassen)')
+        return s
+    files['SOON_X'] = put('soon_extra', ''.join(lines) + 'HFH.SOON_X = 1;\n', '„Bald in Global“, Fenster „?“ und „Warum passen diese Spieler zusammen?“ (HFH.SOON_WHY, HFH.SOON_FIT)')
+    for x in lines:
+        s = s.replace(x, SOON_NOTE, 1)
+    if not patched:
+        s = s.replace(SOON_OLD, SOON_NEW).replace(SOON_LET_AT, 'let noExtra = false;\n' + SOON_LET_AT)
+    return s
+
+
 def loader(s, files):
     """Den Lader mit allen Dateinamen einsetzen: an die Stelle des alten, sonst hinter den Kommentar von potguide_why.js."""
     text = LOADER % ', '.join(f"{k}: '{files[k]}'" for k in ORDER if k in files)
@@ -228,7 +263,7 @@ def main():
     files = dict(re.findall(r"(\w+): '([^']+)'", m.group(1))) if m else {}
     if m or t.count(LOADER_AT) == 1:
         had = dict(files)
-        for step in (potwhy, changelog, play3d):
+        for step in (potwhy, changelog, play3d, soon):
             t = step(t, files)
         if files and (files != had or not m):
             t = loader(t, files)

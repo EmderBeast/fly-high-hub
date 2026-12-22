@@ -15,6 +15,9 @@ const server = http.createServer((q, r) => {
   const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 });
+// Videos laden erst beim Abspielen, nie von selbst (22.12.2026: das Rundgang-Video zog bei jedem Besuch der Startseite rund 10 MB)
+const VIDEO = /\/wiki\/vid\/.*\.(ts|mp4)(\?|$)/;
+const noVideo = (p, errs) => p.on('request', r => { if (VIDEO.test(r.url())) errs.push('video loads by itself: ' + r.url().replace(/^.*\/wiki\/vid\//, '').split('/')[0]); });
 const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const BASE = `http://127.0.0.1:${server.address().port}`;
@@ -32,6 +35,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
   const SUBS = Object.keys(PAGES).filter(t => !process.env.ONLY || process.env.ONLY.split(',').includes(t)).flatMap(tab => PAGES[tab].map(pg => [tab, pg]));
   await pool(SUBS, { viewport: { width: 1280, height: 900 }, locale: 'en-US' }, async (c, [tab, pg]) => {
     const p = await c.newPage(), errs = [], where = `#${tab}/${pg}`;
+    noVideo(p, errs);
     p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
     p.on('console', m => { if (m.type() === 'error' && !IGNORE.some(rx => rx.test(m.text()))) errs.push('console: ' + m.text()); });
     try { await p.goto(`${BASE}/index.html${where}`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT); }
@@ -49,6 +53,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
   if (!process.env.ONLY) for (const [vp, loc] of [[{ width: 1280, height: 900 }, 'en-US'], [{ width: 390, height: 800 }, 'de-DE']]) {
     await pool(ROUTES, { viewport: vp, locale: loc, isMobile: vp.width < 600, hasTouch: vp.width < 600 }, async (c2, [from, to]) => {
       const p = await c2.newPage(), errs = [], where = `#${from} (${vp.width}px)`;
+      noVideo(p, errs);
       p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
       p.on('console', m => { if (m.type() === 'error' && !IGNORE.some(rx => rx.test(m.text()))) errs.push('console: ' + m.text()); });
       try {
