@@ -4371,7 +4371,10 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   FilterReleasableSkills / GetAutoReleaseSkill, CC captures with auto on: attack 142 of 142, receive 138 of 138, block 175 of 175):
 //   a real Ult for the action, then any other ready skill for it, then the highest current value, no coin flips. Three rules, each
 //   can be switched alone: pickSkillFirst on, blockUltRand off, blockLeadNear 0. The attack already worked like this.
-HFH.CALIB = 43;
+// CALIB 44 (22.12.2026, version 4.63.313): two rules from the replay of 48 captured CC matches. ukaiAllUlts: Coach Ukai's -2 reaches
+//   every Ult of his target, with Korai (Winter Sports) R4 also the Versatile contacts. shS4Now: Shirabu (Blazing Beach) S4 in an
+//   awakening, the S3 buffs count for the set that casts them.
+HFH.CALIB = 44;
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   finishLastRally: true, blockTimeOnce: true, pSpikePoint: 1, firstSpikeReceived: 'prob', memBench: false,
@@ -4559,6 +4562,12 @@ HFH.defaultCC = () => ({
                               // Kuroo 19, Hirugami 13 times)
   blockUltRand: false,        // 4.63.312: false = of two or more players with a ready block Ult the higher Block leads, as the game's auto order.
                               // true (4.63.198 to 4.63.311): one of them at random (server: Hirugami 11, Kuroo 9 of 20 such blocks)
+  ukaiAllUlts: true,          // 4.63.313 (the user 22.12.2026): Coach Ukai's -2 reaches every Ult of his target, not only S4; with Korai
+                              // (Winter Sports) R4 also the Versatile contacts (his receive skill 2 net crossings apart: 24 times in 9 matches with
+                              // Ukai on him, 0 in 14 matches with another coach). Korai's korRecvMinCd floor sinks by the cut, and Hirugami S1's
+                              // check "block Ult over 8" ignores the cut
+  shS4Now: true,              // 4.63.313 (the user 22.12.2026): Shirabu (Blazing Beach) S4 in an awakening: the +Strength / +Awareness
+                              // of S3 already count for the set that casts them (43 sets of 15 captured matches); false: only after the set
   pickSkillFirst: true,       // 4.63.312 (the user 22.12.2026): block and receive on auto like the attack (spikeSkillFirst): nobody has a real Ult
                               // for the action ready -> a player with a ready skill for it goes first, even if a player without one has the
                               // higher Block/Receive; among them the higher value. Game code (FilterReleasableSkills, GetAutoReleaseSkill) and
@@ -4767,6 +4776,8 @@ HFH.migrateCC = cc => {
   if (v < 42) cc.iwS4Now = true;
   // CALIB 43 (4.63.312): block and receive on auto as the game's order; saved rules follow (older steps above set the coin flips)
   if (v < 43) { cc.pickSkillFirst = true; cc.blockUltRand = false; cc.blockLeadNear = 0; }
+  // CALIB 44 (4.63.313): Coach Ukai cuts every Ult of his target, Shirabu (Blazing Beach) S4 buffs count for the same set
+  if (v < 44) { cc.ukaiAllUlts = true; cc.shS4Now = true; }
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -5107,7 +5118,11 @@ class Sim {
     const out = {stat, items, base: sec ? (p.secBase[stat] || 0) : p.base[stat], value: sec ? this.secOf(p, stat) : this.statOf(p, stat)};
     if (!sec) {
       if (this.isAwakened() && (p.onCourt || !this.awakenPctOverride)) out.awaken = this.awakenPctOverride != null ? this.awakenPctOverride : this.cc.awakening.statPct;
-      const S = this.cc.stamina, lvl = p.tiredLvl || 0; if (lvl) out.tired = lvl === 2 ? S.zeroPct : S.lowPct;
+      // 4.63.313: the same level as statOf counts with (up to 4.63.312 the explanation only named the malus with the old rule sticky)
+      const S = this.cc.stamina, exh = S.exh != null ? +S.exh : 0;
+      let lvl = (exh > 0 ? p.stamina < exh : p.stamina <= 0) ? 2 : p.stamina < S.low ? 1 : 0;
+      if (S.sticky !== false) lvl = Math.max(lvl, p.tiredLvl || 0);
+      if (lvl) out.tired = lvl === 2 ? S.zeroPct : S.lowPct;
     }
     return out;
   }
@@ -7122,7 +7137,12 @@ HFH.applyCoach = function (sim) {
         if (!t || !starters.includes(t)) t = sim.pick(starters);
         sim.coachRandom = !(c.target && c.target !== 'random' && t && t.id === +c.target);
         const ult = t && t.skills.find(s => s.slot === 'S4');
-        if (ult) { if (sim.cc.coachPermanent) sim.addCdMod(ult, -P(2), 'Ukai'); else sim.reduceCd(ult, P(2)); sim.coachTarget = t.short; sim.L(`Coach Ukai: ${t.short} Ult-Cooldown -${P(2)}`); }
+        // rule ukaiAllUlts (4.63.313): the cut reaches every Ult of the target, not only S4. With Korai
+        // (Winter Sports) R4 the three Versatile contacts are Ults too (captures: Ukai on Korai with R4, 24 Versatile receives 2 net
+        // crossings apart in 9 matches; another coach 0 in 14 matches)
+        const ults = t ? t.skills.filter(s => s === ult || (sim.cc.ukaiAllUlts && s.isUlt())) : [];
+        for (const u of ults) { if (sim.cc.coachPermanent) sim.addCdMod(u, -P(2), 'Ukai'); else sim.reduceCd(u, P(2)); }
+        if (ult) { sim.coachTarget = t.short; sim.L(`Coach Ukai: ${t.short} Ult-Cooldown -${P(2)}`); }
       });
       break;
     case 2: // Irihata
@@ -8752,7 +8772,8 @@ K[5701] = k => {
     after: () => k.self('korJS', 'PowerQuick', P('S2', 3), {mode: 'flat', dur: {turn: P('S2', 4)}, stackless: true})}));
   const vr = k.skill(Object.assign({}, vs, {slot: 'S2', name: 'Versatile: Receive', type: 'receive', ctype: 'receive', pct: () => P('S2', 5), cd: P('S2', 6)}));
   // 4.63.250: at least cc.korRecvMinCd net crossings (Garena captures: never a second Versatile Receive in one rally, see engine.js)
-  vr.minCd = () => +sim.cc.korRecvMinCd || 0;
+  // rule ukaiAllUlts: Coach Ukai's cut on this skill lowers the floor too (3 - 2 = 1, the captures show receives 2 net crossings apart)
+  vr.minCd = () => Math.max(0, (+sim.cc.korRecvMinCd || 0) + (sim.cc.ukaiAllUlts ? vr.cdMods.reduce((x, m) => m.src === 'Ukai' ? x + m.v : x, 0) : 0));
   k.skill(Object.assign({}, vs, {slot: 'S2', name: 'Versatile: Block', type: 'block', ctype: 'block', pct: () => P('S2', 7), cd: P('S2', 8)}));
   k.on('matchStart', () => {
     const bq = sim.specActive('block') || sim.specActive('quick'), pr = sim.specActive('power') || sim.specActive('receive');
@@ -8845,7 +8866,10 @@ K[5702] = k => {
     sim.addPB(p, 'hiruS1', P('S1', 1), {filter: a => a.type === 'block', ref: 'Block', max: P('S1', 2)});
     for (const q of sim.players) {
       const bu = q.skills.find(s => s.type === 'block' && s.isUlt()); if (!bu) continue;
-      const cdv = sim.cc.cdIsMax ? bu.maxCd() : bu.cdLeft;
+      // rule ukaiAllUlts: the check "block Ult with a cooldown over 8" looks at the cooldown without Coach Ukai's cut, so both cuts
+      // work together as in the game (Korai's Ult 8 - 4 - 2 = 2 in 138 of 138 uses; his Versatile: Block would fall from 10 to 8)
+      const ukai = sim.cc.ukaiAllUlts && sim.cc.cdIsMax ? bu.cdMods.reduce((x, m) => m.src === 'Ukai' ? x - m.v : x, 0) : 0;
+      const cdv = sim.cc.cdIsMax ? bu.maxCd() + ukai : bu.cdLeft;
       // the cooldown cut only reaches players who started the match on the court with him (test, 02.11.2026: Korai has to start
       // with Hirugami, or he never gets it; the other buffs still work)
       if (cdv > P('S1', 3)) { if (q.startCourt || (sim.cc.hiruCutSubs !== false && bu.ultBase)) for (const u of q.skills.filter(s => s.isUlt() && !(s.noHiruCut && !sim.cc.hwCdCut))) { if (sim.cc.cdIsMax) sim.addCdMod(u, -P('S1', 4), 'Hirugami S1'); else sim.reduceCd(u, P('S1', 4)); } }
@@ -9597,10 +9621,17 @@ K[5205] = k => {
   const r4From = sim.cc.shR4Any === false ? 4 : (+sim.cc.shR4From || 2);
   const r4Any = (p.R || 0) >= Math.min(4, Math.max(1, Math.round(r4From)));
   if (fs) {
+    // rule shS4Now (4.63.313): in an awakening the +Strength and +Awareness of S3 already count for the
+    // FOCUSED SET that casts them, like Iwaizumi's iwS4Now (captures: 43 awakening sets of 15 matches carry the +150 % themselves, their
+    // power in the sim -35.8 % against the game, with the rule -2.3 %). The duration stays 2 net crossings
+    const s3Buffs = () => { for (const q of sim.players) { k.buff(q, 'shS3a', 'Awareness', P('S3', 1), {dur: {nc: P('S3', 3)}, stackless: true}); k.buff(q, 'shS3s', 'Strength', P('S3', 2), {dur: {nc: P('S3', 3)}, stackless: true}); } };
+    let s3Now = false;
+    k.on('skillStart', a => { if (a.skill === fs && sim.cc.shS4Now && sim.isAwakened()) { s3Buffs(); s3Now = true; } });
     fs.after = a => {
+      const now = s3Now; s3Now = false;
       if (sim.isAwakened()) {
         sim.nextPowerSpikeBonus = P('S4', 2);
-        for (const q of sim.players) { k.buff(q, 'shS3a', 'Awareness', P('S3', 1), {dur: {nc: P('S3', 3)}, stackless: true}); k.buff(q, 'shS3s', 'Strength', P('S3', 2), {dur: {nc: P('S3', 3)}, stackless: true}); }
+        if (!now) s3Buffs();
         sim.shExitAfterSpike = true;
       } else sim.reduceCd(fs, P('S4', 3));
       if (k.has('R2')) for (const q of sim.players) k.buff(q, 'shR2', 'Power', P('R2', 0), {dur: {nc: P('R2', 1)}, stackless: true});

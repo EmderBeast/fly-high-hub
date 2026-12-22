@@ -4523,7 +4523,10 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   FilterReleasableSkills / GetAutoReleaseSkill, CC captures with auto on: attack 142 of 142, receive 138 of 138, block 175 of 175):
 //   a real Ult for the action, then any other ready skill for it, then the highest current value, no coin flips. Three rules, each
 //   can be switched alone: pickSkillFirst on, blockUltRand off, blockLeadNear 0. The attack already worked like this.
-HFH.CALIB = 43;
+// CALIB 44 (22.12.2026, version 4.63.313): two rules from the replay of 48 captured CC matches. ukaiAllUlts: Coach Ukai's -2 reaches
+//   every Ult of his target, with Korai (Winter Sports) R4 also the Versatile contacts. shS4Now: Shirabu (Blazing Beach) S4 in an
+//   awakening, the S3 buffs count for the set that casts them.
+HFH.CALIB = 44;
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   finishLastRally: true, blockTimeOnce: true, pSpikePoint: 1, firstSpikeReceived: 'prob', memBench: false,
@@ -4711,6 +4714,12 @@ HFH.defaultCC = () => ({
                               // Kuroo 19, Hirugami 13 times)
   blockUltRand: false,        // 4.63.312: false = of two or more players with a ready block Ult the higher Block leads, as the game's auto order.
                               // true (4.63.198 to 4.63.311): one of them at random (server: Hirugami 11, Kuroo 9 of 20 such blocks)
+  ukaiAllUlts: true,          // 4.63.313 (the user 22.12.2026): Coach Ukai's -2 reaches every Ult of his target, not only S4; with Korai
+                              // (Winter Sports) R4 also the Versatile contacts (his receive skill 2 net crossings apart: 24 times in 9 matches with
+                              // Ukai on him, 0 in 14 matches with another coach). Korai's korRecvMinCd floor sinks by the cut, and Hirugami S1's
+                              // check "block Ult over 8" ignores the cut
+  shS4Now: true,              // 4.63.313 (the user 22.12.2026): Shirabu (Blazing Beach) S4 in an awakening: the +Strength / +Awareness
+                              // of S3 already count for the set that casts them (43 sets of 15 captured matches); false: only after the set
   pickSkillFirst: true,       // 4.63.312 (the user 22.12.2026): block and receive on auto like the attack (spikeSkillFirst): nobody has a real Ult
                               // for the action ready -> a player with a ready skill for it goes first, even if a player without one has the
                               // higher Block/Receive; among them the higher value. Game code (FilterReleasableSkills, GetAutoReleaseSkill) and
@@ -4919,6 +4928,8 @@ HFH.migrateCC = cc => {
   if (v < 42) cc.iwS4Now = true;
   // CALIB 43 (4.63.312): block and receive on auto as the game's order; saved rules follow (older steps above set the coin flips)
   if (v < 43) { cc.pickSkillFirst = true; cc.blockUltRand = false; cc.blockLeadNear = 0; }
+  // CALIB 44 (4.63.313): Coach Ukai cuts every Ult of his target, Shirabu (Blazing Beach) S4 buffs count for the same set
+  if (v < 44) { cc.ukaiAllUlts = true; cc.shS4Now = true; }
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -5259,7 +5270,11 @@ class Sim {
     const out = {stat, items, base: sec ? (p.secBase[stat] || 0) : p.base[stat], value: sec ? this.secOf(p, stat) : this.statOf(p, stat)};
     if (!sec) {
       if (this.isAwakened() && (p.onCourt || !this.awakenPctOverride)) out.awaken = this.awakenPctOverride != null ? this.awakenPctOverride : this.cc.awakening.statPct;
-      const S = this.cc.stamina, lvl = p.tiredLvl || 0; if (lvl) out.tired = lvl === 2 ? S.zeroPct : S.lowPct;
+      // 4.63.313: the same level as statOf counts with (up to 4.63.312 the explanation only named the malus with the old rule sticky)
+      const S = this.cc.stamina, exh = S.exh != null ? +S.exh : 0;
+      let lvl = (exh > 0 ? p.stamina < exh : p.stamina <= 0) ? 2 : p.stamina < S.low ? 1 : 0;
+      if (S.sticky !== false) lvl = Math.max(lvl, p.tiredLvl || 0);
+      if (lvl) out.tired = lvl === 2 ? S.zeroPct : S.lowPct;
     }
     return out;
   }
@@ -7274,7 +7289,12 @@ HFH.applyCoach = function (sim) {
         if (!t || !starters.includes(t)) t = sim.pick(starters);
         sim.coachRandom = !(c.target && c.target !== 'random' && t && t.id === +c.target);
         const ult = t && t.skills.find(s => s.slot === 'S4');
-        if (ult) { if (sim.cc.coachPermanent) sim.addCdMod(ult, -P(2), 'Ukai'); else sim.reduceCd(ult, P(2)); sim.coachTarget = t.short; sim.L(`Coach Ukai: ${t.short} Ult-Cooldown -${P(2)}`); }
+        // rule ukaiAllUlts (4.63.313): the cut reaches every Ult of the target, not only S4. With Korai
+        // (Winter Sports) R4 the three Versatile contacts are Ults too (captures: Ukai on Korai with R4, 24 Versatile receives 2 net
+        // crossings apart in 9 matches; another coach 0 in 14 matches)
+        const ults = t ? t.skills.filter(s => s === ult || (sim.cc.ukaiAllUlts && s.isUlt())) : [];
+        for (const u of ults) { if (sim.cc.coachPermanent) sim.addCdMod(u, -P(2), 'Ukai'); else sim.reduceCd(u, P(2)); }
+        if (ult) { sim.coachTarget = t.short; sim.L(`Coach Ukai: ${t.short} Ult-Cooldown -${P(2)}`); }
       });
       break;
     case 2: // Irihata
@@ -7565,7 +7585,7 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.312';
+HFH.VERSION = '4.63.313';
 // cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page "What's new"
 // or when the window "New since your last visit" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.
 HFH.changelog = lang => (HFH.CHANGELOG || []).map(e => ({v: e.v, date: e.date, items: e[lang] || e.en}));
@@ -7602,7 +7622,8 @@ K[5701] = k => {
     after: () => k.self('korJS', 'PowerQuick', P('S2', 3), {mode: 'flat', dur: {turn: P('S2', 4)}, stackless: true})}));
   const vr = k.skill(Object.assign({}, vs, {slot: 'S2', name: 'Versatile: Receive', type: 'receive', ctype: 'receive', pct: () => P('S2', 5), cd: P('S2', 6)}));
   // 4.63.250: at least cc.korRecvMinCd net crossings (Garena captures: never a second Versatile Receive in one rally, see engine.js)
-  vr.minCd = () => +sim.cc.korRecvMinCd || 0;
+  // rule ukaiAllUlts: Coach Ukai's cut on this skill lowers the floor too (3 - 2 = 1, the captures show receives 2 net crossings apart)
+  vr.minCd = () => Math.max(0, (+sim.cc.korRecvMinCd || 0) + (sim.cc.ukaiAllUlts ? vr.cdMods.reduce((x, m) => m.src === 'Ukai' ? x + m.v : x, 0) : 0));
   k.skill(Object.assign({}, vs, {slot: 'S2', name: 'Versatile: Block', type: 'block', ctype: 'block', pct: () => P('S2', 7), cd: P('S2', 8)}));
   k.on('matchStart', () => {
     const bq = sim.specActive('block') || sim.specActive('quick'), pr = sim.specActive('power') || sim.specActive('receive');
@@ -7695,7 +7716,10 @@ K[5702] = k => {
     sim.addPB(p, 'hiruS1', P('S1', 1), {filter: a => a.type === 'block', ref: 'Block', max: P('S1', 2)});
     for (const q of sim.players) {
       const bu = q.skills.find(s => s.type === 'block' && s.isUlt()); if (!bu) continue;
-      const cdv = sim.cc.cdIsMax ? bu.maxCd() : bu.cdLeft;
+      // rule ukaiAllUlts: the check "block Ult with a cooldown over 8" looks at the cooldown without Coach Ukai's cut, so both cuts
+      // work together as in the game (Korai's Ult 8 - 4 - 2 = 2 in 138 of 138 uses; his Versatile: Block would fall from 10 to 8)
+      const ukai = sim.cc.ukaiAllUlts && sim.cc.cdIsMax ? bu.cdMods.reduce((x, m) => m.src === 'Ukai' ? x - m.v : x, 0) : 0;
+      const cdv = sim.cc.cdIsMax ? bu.maxCd() + ukai : bu.cdLeft;
       // the cooldown cut only reaches players who started the match on the court with him (test, 02.11.2026: Korai has to start
       // with Hirugami, or he never gets it; the other buffs still work)
       if (cdv > P('S1', 3)) { if (q.startCourt || (sim.cc.hiruCutSubs !== false && bu.ultBase)) for (const u of q.skills.filter(s => s.isUlt() && !(s.noHiruCut && !sim.cc.hwCdCut))) { if (sim.cc.cdIsMax) sim.addCdMod(u, -P('S1', 4), 'Hirugami S1'); else sim.reduceCd(u, P('S1', 4)); } }
@@ -8447,10 +8471,17 @@ K[5205] = k => {
   const r4From = sim.cc.shR4Any === false ? 4 : (+sim.cc.shR4From || 2);
   const r4Any = (p.R || 0) >= Math.min(4, Math.max(1, Math.round(r4From)));
   if (fs) {
+    // rule shS4Now (4.63.313): in an awakening the +Strength and +Awareness of S3 already count for the
+    // FOCUSED SET that casts them, like Iwaizumi's iwS4Now (captures: 43 awakening sets of 15 matches carry the +150 % themselves, their
+    // power in the sim -35.8 % against the game, with the rule -2.3 %). The duration stays 2 net crossings
+    const s3Buffs = () => { for (const q of sim.players) { k.buff(q, 'shS3a', 'Awareness', P('S3', 1), {dur: {nc: P('S3', 3)}, stackless: true}); k.buff(q, 'shS3s', 'Strength', P('S3', 2), {dur: {nc: P('S3', 3)}, stackless: true}); } };
+    let s3Now = false;
+    k.on('skillStart', a => { if (a.skill === fs && sim.cc.shS4Now && sim.isAwakened()) { s3Buffs(); s3Now = true; } });
     fs.after = a => {
+      const now = s3Now; s3Now = false;
       if (sim.isAwakened()) {
         sim.nextPowerSpikeBonus = P('S4', 2);
-        for (const q of sim.players) { k.buff(q, 'shS3a', 'Awareness', P('S3', 1), {dur: {nc: P('S3', 3)}, stackless: true}); k.buff(q, 'shS3s', 'Strength', P('S3', 2), {dur: {nc: P('S3', 3)}, stackless: true}); }
+        if (!now) s3Buffs();
         sim.shExitAfterSpike = true;
       } else sim.reduceCd(fs, P('S4', 3));
       if (k.has('R2')) for (const q of sim.players) k.buff(q, 'shR2', 'Power', P('R2', 0), {dur: {nc: P('R2', 1)}, stackless: true});
@@ -12465,7 +12496,7 @@ HFH.POT_GUIDE = {date: '18.12.2026', ver: '4.63.308', tieN: 0, groups: {"Power":
 // cc-schlank (tools/cc-schlank.py): big parts that are not needed at the start live in their own files and load on demand:
 // POT_WHY with the Potential guide, CHANGELOG with "What's new", P3D (the 3D view of a match) with the 3D switch,
 // SOON_X (the "?" and fit windows of "Soon in Global") with that view. HFH.lazy(key) -> Promise; a failed download can be tried again.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.5661d654ff.js', P3D: 'data/play3d.91052956be.js', SOON_X: 'data/soon_extra.7286859b6f.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.fa0d16d615.js', P3D: 'data/play3d.91052956be.js', SOON_X: 'data/soon_extra.7286859b6f.js'}, jobs = {};
   return k => jobs[k] || (jobs[k] = HFH[k] ? Promise.resolve(HFH[k]) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = files[k];
     s.onload = () => ok(HFH[k]); s.onerror = () => { delete jobs[k]; s.remove(); no(new Error('load ' + k)); }; document.head.appendChild(s); })); })();
 
@@ -13641,6 +13672,10 @@ const D = {
   'Server-Mitschnitte (6 Matches): Ohne bereite Ult führte Kuroo 19-, Hirugami 13-mal an, bei fast gleichem Block-Wert. Mit 10: normale Blocks pro Match Kuroo 3,8 / Hirugami 3,2 wie auf dem Server (vorher 4,5 / 2,3). 0 = immer der höhere (bis 4.63.199).': ['Server captures (6 matches): with no Ultimate ready Kuroo led 19, Hirugami 13 times, with nearly equal Block. With 10: normal blocks per match Kuroo 3.8 / Hirugami 3.2 as on the server (before 4.5 / 2.3). 0 = always the higher one (up to 4.63.199).', 'Captures du serveur (6 matchs) : sans Ult prête, Kuroo a mené 19 fois, Hirugami 13 fois, avec un Block presque égal. Avec 10 : contres normaux par match Kuroo 3,8 / Hirugami 3,2 comme sur le serveur (avant 4,5 / 2,3). 0 = toujours le plus haut (jusqu’à 4.63.199).', 'Capturas del servidor (6 partidos): sin Ult lista, Kuroo lideró 19 veces y Hirugami 13, con Block casi igual. Con 10: bloqueos normales por partido Kuroo 3,8 / Hirugami 3,2 como en el servidor (antes 4,5 / 2,3). 0 = siempre el más alto (hasta 4.63.199).'],
   'Block und Annahme: Spieler mit bereitem Skill vor dem höheren Wert': ['Block and receive: a player with a ready skill before the higher value', 'Contre et réception : un joueur avec une compétence prête avant la valeur la plus haute', 'Bloqueo y recepción: un jugador con una habilidad lista antes del valor más alto'],
   'Wie die Auto-Wahl im Spiel (Spielcode und Club-Contest-Mitschnitte mit Auto): erst eine bereite echte Ult für die Aktion, dann ein anderer bereiter Skill dafür, dann der höchste Block- oder Receive-Wert. Beim Angriff gilt das schon. Aus: Ohne bereite Ult zählt nur der Wert (bis 4.63.311). Für die ganze Reihenfolge des Spiels gehören dazu: kein Zufall bei zwei Block-Ults und 0 beim fast gleichen Block-Wert.': ['Like the game’s auto choice (game code and Club Contest captures with auto on): first a ready real Ultimate for the action, then another ready skill for it, then the highest Block or Receive value. The attack already works like this. Off: without a ready Ultimate only the value counts (up to 4.63.311). The game’s full order also needs: no random leader with two block Ultimates and 0 for nearly equal Block values.', 'Comme le choix automatique du jeu (code du jeu et captures du Club Contest en auto) : d’abord une vraie Ult prête pour l’action, puis une autre compétence prête, puis la valeur de Block ou de Receive la plus haute. L’attaque fonctionne déjà ainsi. Désactivé : sans Ult prête, seule la valeur compte (jusqu’à 4.63.311). L’ordre complet du jeu demande aussi : pas de hasard avec deux Ults de contre et 0 pour des valeurs de Block presque égales.', 'Como la elección automática del juego (código del juego y capturas del Club Contest en auto): primero una Ult real lista para la acción, luego otra habilidad lista, luego el valor de Block o Receive más alto. El ataque ya funciona así. Desactivado: sin Ult lista solo cuenta el valor (hasta 4.63.311). El orden completo del juego también requiere: sin azar con dos Ults de bloqueo y 0 para valores de Block casi iguales.'],
+  'Coach Ukai verkürzt jede Ult seines Ziels': ['Coach Ukai shortens every Ultimate of his target', 'Le coach Ukai raccourcit chaque Ult de sa cible', 'El entrenador Ukai acorta cada Ult de su objetivo'],
+  'Aus dem Nachspiel von 48 Club-Contest-Mitschnitten: Ukais −2 Netzüberquerungen gelten für jede Ult des Spielers, auf dem der Bonus liegt. Bei Korai (Winter Sports) mit R4 zählen auch die drei Versatile-Kontakte als Ult: Mit Ukai auf Korai kam sein Annahme-Skill 24-mal schon nach 2 Netzüberquerungen wieder (9 Matches), mit einem anderen Coach nie (14 Matches). Aus: nur S4 (bis 4.63.312).': ['From the replay of 48 Club Contest captures: Ukai’s −2 net crossings apply to every Ultimate of the player who carries the bonus. For Korai (Winter Sports) with R4 the three Versatile contacts count as Ultimates too: with Ukai on Korai his receive skill came back after only 2 net crossings 24 times (9 matches), with another coach never (14 matches). Off: only S4 (up to 4.63.312).', 'D’après la relecture de 48 captures du Club Contest : les −2 passages de filet d’Ukai valent pour chaque Ult du joueur qui porte le bonus. Pour Korai (Winter Sports) avec R4, les trois contacts Versatile comptent aussi comme Ult : avec Ukai sur Korai, sa compétence de réception est revenue 24 fois après seulement 2 passages de filet (9 matchs), jamais avec un autre coach (14 matchs). Désactivé : seulement S4 (jusqu’à 4.63.312).', 'Según la repetición de 48 capturas del Club Contest: los −2 cruces de red de Ukai valen para cada Ult del jugador que lleva el bono. Para Korai (Winter Sports) con R4, los tres contactos Versatile también cuentan como Ult: con Ukai en Korai, su habilidad de recepción volvió 24 veces tras solo 2 cruces de red (9 partidos), con otro entrenador nunca (14 partidos). Desactivado: solo S4 (hasta 4.63.312).'],
+  'Shirabu (Blazing Beach) S4: Die Buffs zählen schon für das eigene Zuspiel': ['Shirabu (Blazing Beach) S4: the buffs already count for his own set', 'Shirabu (Blazing Beach) S4 : les buffs comptent déjà pour sa propre passe', 'Shirabu (Blazing Beach) S4: los buffs ya cuentan para su propia colocación'],
+  'Aus dem Nachspiel von 15 Club-Contest-Mitschnitten: Spielt Shirabu im Awakening seinen FOCUSED SET, zählen Strength und Awareness aus S3 schon für dieses Zuspiel (43 Zuspiele). Die Dauer bleibt 2 Netzüberquerungen. Aus: erst nach dem Zuspiel (bis 4.63.312).': ['From the replay of 15 Club Contest captures: when Shirabu plays his FOCUSED SET in an awakening, the Strength and Awareness of S3 already count for this set (43 sets). The duration stays 2 net crossings. Off: only after the set (up to 4.63.312).', 'D’après la relecture de 15 captures du Club Contest : quand Shirabu joue son FOCUSED SET pendant un éveil, la Strength et l’Awareness de S3 comptent déjà pour cette passe (43 passes). La durée reste de 2 passages de filet. Désactivé : seulement après la passe (jusqu’à 4.63.312).', 'Según la repetición de 15 capturas del Club Contest: cuando Shirabu juega su FOCUSED SET en un despertar, la Strength y la Awareness de S3 ya cuentan para esa colocación (43 colocaciones). La duración sigue siendo de 2 cruces de red. Desactivado: solo después de la colocación (hasta 4.63.312).'],
   'Zwei bereite Block-Ults: Zufall, wer den Block anführt': ['Two ready block Ultimates: random block leader', 'Deux Ults de contre prêtes : meneur du contre au hasard', 'Dos Ults de bloqueo listas: líder del bloqueo al azar'],
   'Haben mehrere Spieler vorne ihre Block-Ult bereit, führt einer von ihnen zufällig an (Server: Hirugami 11-, Kuroo 9-mal). Aus: der mit dem höheren Block-Wert (bis 4.63.197); dann bekam Kuroo High Wall fast immer.': ['When several front-row players have their block Ultimate ready, one of them leads at random (server: Hirugami 11, Kuroo 9 times). Off: the one with the higher Block stat (up to 4.63.197); then Kuroo got High Wall almost every time.', 'Si plusieurs joueurs à l’avant ont leur Ult de contre prête, l’un d’eux mène au hasard (serveur : Hirugami 11, Kuroo 9 fois). Désactivé : celui qui a le plus de Block (jusqu’à 4.63.197) ; Kuroo recevait alors presque toujours High Wall.', 'Si varios jugadores delanteros tienen su Ult de bloqueo lista, uno de ellos lidera al azar (servidor: Hirugami 11, Kuroo 9 veces). Desactivado: el de mayor Block (hasta 4.63.197); entonces Kuroo recibía High Wall casi siempre.'],
   'Als Preset speichern': ['Save as preset', 'Enregistrer comme preset', 'Guardar como preset'], 'Name, z. B. Angriff oder Block': ['Name, e.g. Attack or Block', 'Nom, p. ex. Attaque ou Contre', 'Nombre, p. ej. Ataque o Bloqueo'],
@@ -19654,6 +19689,8 @@ const RULES = [
     ['blockLeadNear','Keine Block-Ult bereit: Zufall zwischen den zwei höchsten Block-Werten, wenn sie so viel % beieinander liegen', 'n', 'Server-Mitschnitte (6 Matches): Ohne bereite Ult führte Kuroo 19-, Hirugami 13-mal an, bei fast gleichem Block-Wert. Mit 10: normale Blocks pro Match Kuroo 3,8 / Hirugami 3,2 wie auf dem Server (vorher 4,5 / 2,3). 0 = immer der höhere (bis 4.63.199).'],
     ['blockUltRand', 'Zwei bereite Block-Ults: Zufall, wer den Block anführt', 'b', 'Haben mehrere Spieler vorne ihre Block-Ult bereit, führt einer von ihnen zufällig an (Server: Hirugami 11-, Kuroo 9-mal). Aus: der mit dem höheren Block-Wert (bis 4.63.197); dann bekam Kuroo High Wall fast immer.'],
     ['pickSkillFirst', 'Block und Annahme: Spieler mit bereitem Skill vor dem höheren Wert', 'b', 'Wie die Auto-Wahl im Spiel (Spielcode und Club-Contest-Mitschnitte mit Auto): erst eine bereite echte Ult für die Aktion, dann ein anderer bereiter Skill dafür, dann der höchste Block- oder Receive-Wert. Beim Angriff gilt das schon. Aus: Ohne bereite Ult zählt nur der Wert (bis 4.63.311). Für die ganze Reihenfolge des Spiels gehören dazu: kein Zufall bei zwei Block-Ults und 0 beim fast gleichen Block-Wert.'],
+    ['ukaiAllUlts', 'Coach Ukai verkürzt jede Ult seines Ziels', 'b', 'Aus dem Nachspiel von 48 Club-Contest-Mitschnitten: Ukais −2 Netzüberquerungen gelten für jede Ult des Spielers, auf dem der Bonus liegt. Bei Korai (Winter Sports) mit R4 zählen auch die drei Versatile-Kontakte als Ult: Mit Ukai auf Korai kam sein Annahme-Skill 24-mal schon nach 2 Netzüberquerungen wieder (9 Matches), mit einem anderen Coach nie (14 Matches). Aus: nur S4 (bis 4.63.312).'],
+    ['shS4Now', 'Shirabu (Blazing Beach) S4: Die Buffs zählen schon für das eigene Zuspiel', 'b', 'Aus dem Nachspiel von 15 Club-Contest-Mitschnitten: Spielt Shirabu im Awakening seinen FOCUSED SET, zählen Strength und Awareness aus S3 schon für dieses Zuspiel (43 Zuspiele). Die Dauer bleibt 2 Netzüberquerungen. Aus: erst nach dem Zuspiel (bis 4.63.312).'],
     ['amS4This', 'Atsumus PGS (Winter Break) ist selbst kritisch statt seines nächsten Passes', 'b', 'Atsumu WB S4: „guarantees the next set is Critical“. Aus (Standard): Ein PGS mit genug ATK Technique macht seinen nächsten Pass kritisch. An: der PGS selbst (bis 4.63.123).'],
     ['amR2Skills', 'Atsumus R2 (Winter Break) zählt jeden aktiven Pass-Skill', 'b', 'Atsumu WB R2: Mitgeschnittene JP-Matches (19.11.2026): Auch aktive Pass-Skills ohne Ult, z. B. Osamus (Winter Break) S2 und Nishinoyas (Jazz) S2, gaben einen R2-Stapel (+10 % Set für den PGS) und PGS-Cooldown −1, 7 von 7. Aus: nur Set-Ults (bis 4.63.227).'],
     ['amR2Others', 'Atsumus R2 (Winter Break) zählt nur Set-Ults der anderen', 'b', 'Atsumu WB R2: Jede Set-Ult verkürzt den PGS-Cooldown und gibt dem PGS +10 % Set. Aus (Standard): auch sein eigener PGS zählt. An: nur Set-Ults anderer Spieler.'],

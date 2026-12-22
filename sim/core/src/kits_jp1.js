@@ -178,10 +178,17 @@ K[5205] = k => {
   const r4From = sim.cc.shR4Any === false ? 4 : (+sim.cc.shR4From || 2);
   const r4Any = (p.R || 0) >= Math.min(4, Math.max(1, Math.round(r4From)));
   if (fs) {
+    // rule shS4Now (4.63.313): in an awakening the +Strength and +Awareness of S3 already count for the
+    // FOCUSED SET that casts them, like Iwaizumi's iwS4Now (captures: 43 awakening sets of 15 matches carry the +150 % themselves, their
+    // power in the sim -35.8 % against the game, with the rule -2.3 %). The duration stays 2 net crossings
+    const s3Buffs = () => { for (const q of sim.players) { k.buff(q, 'shS3a', 'Awareness', P('S3', 1), {dur: {nc: P('S3', 3)}, stackless: true}); k.buff(q, 'shS3s', 'Strength', P('S3', 2), {dur: {nc: P('S3', 3)}, stackless: true}); } };
+    let s3Now = false;
+    k.on('skillStart', a => { if (a.skill === fs && sim.cc.shS4Now && sim.isAwakened()) { s3Buffs(); s3Now = true; } });
     fs.after = a => {
+      const now = s3Now; s3Now = false;
       if (sim.isAwakened()) {
         sim.nextPowerSpikeBonus = P('S4', 2);
-        for (const q of sim.players) { k.buff(q, 'shS3a', 'Awareness', P('S3', 1), {dur: {nc: P('S3', 3)}, stackless: true}); k.buff(q, 'shS3s', 'Strength', P('S3', 2), {dur: {nc: P('S3', 3)}, stackless: true}); }
+        if (!now) s3Buffs();
         sim.shExitAfterSpike = true;
       } else sim.reduceCd(fs, P('S4', 3));
       if (k.has('R2')) for (const q of sim.players) k.buff(q, 'shR2', 'Power', P('R2', 0), {dur: {nc: P('R2', 1)}, stackless: true});
