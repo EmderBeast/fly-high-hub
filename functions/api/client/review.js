@@ -3,11 +3,12 @@
 // Seite: /client/review/. Emder wie in feedback.js (Hash der Hub-Konto-ID oder CLIENT_ADMINS).
 //   GET  /api/client/review            → {items:[{id, k, nm, ti, srv, t, why, lines}], n, waiting}   n = unklar, waiting = noch nicht geprüft
 //   GET  /api/client/review?revoke=1   → Vorschau (ändert nichts): wieder offene Einträge und wer dafür Punkte bekommen hat
+//   POST /api/client/review {op:"revoke"} → Punkte für wieder offene Einträge abziehen und die Meldung für den Bot ablegen
 //   POST /api/client/review {st:"y"|"n", rows:[{id, k}], why?}   freigeben (zählt, Punkte) oder ablehnen; höchstens 40 auf einmal
 // Discord-Beiträge schickt weiterhin nur der Bot; eine Freigabe hier löst keinen aus.
-import { ensure, json, err, loadList, decide, tokenUid, sessionUid, reopened, counts } from "./tests.js";
+import { ensure, json, err, loadList, decide, tokenUid, sessionUid, reopened, counts, revoke } from "./tests.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"], MAX = 40;
-async function isAdmin(uid, env) {
+export async function isAdmin(uid, env) {
   if (!uid) return false;
   if (String(env.CLIENT_ADMINS || env.CAP_ADMINS || "").split(",").map(x => x.trim()).filter(Boolean).includes(uid)) return true;
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(uid));
@@ -56,6 +57,7 @@ export async function onRequest({ request: req, env }) {
     // Nur Anfragen von der eigenen Seite (die Anmeldung ist ein Cookie)
     const o = req.headers.get("origin"); if (o && o !== new URL(req.url).origin) return err("origin", 403);
     let b; try { b = JSON.parse((await req.text()).slice(0, 20000) || "{}"); } catch (e) { return err("bad_json"); }
+    if (b.op === "revoke") return json(await revoke(db, L, { force: true, emder: uid => isAdmin(uid, env) }));
     if (b.st !== "y" && b.st !== "n") return err("st");
     const rows = (Array.isArray(b.rows) ? b.rows : []).filter(r => r && Number.isInteger(r.id) && L.by.has(r.k));
     if (!rows.length || rows.length > MAX) return err("rows");

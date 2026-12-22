@@ -347,6 +347,30 @@ const d9 = await decideIt(v9.id, [{ k: rk, st: "y", why: "value fits" }]);
 ok(d9.yes === 1 && d9.credited.some((c) => c.k === rk && c.pts === Math.ceil(by.get(rk).pts / 2)), "angenommener Beleg gibt Punkte");
 resetMemo();
 ok(have(rk, (await list1()).n) >= LIST.need, "nach dem Beleg wieder zu");
+// Punkteabzug: Bu hat für einen anderen Eintrag Punkte, der Gesamtstand führt ihn als nie belegt
+raw.prepare(`UPDATE st_proofs SET t = 0 WHERE k = ?`).run(rk);   // eine alte Bestätigung (vor dem Stichtag)
+const rv0 = raw.prepare(`SELECT k, pts FROM st_ledger WHERE uid = ? AND srv = 'gl' AND src = 'auto' AND k = ?`).get(Bu, rk);
+ok(!!rv0 && rv0.pts > 0, "B hat eine Gutschrift für einen bestätigten Eintrag");
+const sumOf = () => raw.prepare(`SELECT SUM(pts) AS p FROM st_ledger WHERE uid = ?`).get(Bu).p, s0 = sumOf();
+env.CLIENT_ADMINS = C;
+resetMemo();
+const post = await call(bot, UB, { headers: BOT, body: { op: "checks", data: { v: "2026-12-22", gl: { k: { [rv0.k]: ["s", 0] } }, jp: { k: {} } } } });
+ok(post.j.revoked >= 1 && sumOf() < s0, "nie belegt: Punkte abgezogen");
+const lostPts = s0 - sumOf();
+const notes = (await call(bot, UB + "?op=notes", { headers: BOT })).j.items;
+ok(notes.length === 1 && notes[0].text.includes("<@222222222222222222> −" + lostPts) && notes[0].users.includes("222222222222222222"), "Meldung für den Bot mit Person und Punkten");
+await call(bot, UB, { headers: BOT, body: { op: "noted", id: notes[0].id } });
+ok((await call(bot, UB + "?op=notes", { headers: BOT })).j.items.length === 0, "Meldung nur einmal");
+ok((await call(review, U.replace("/tests", "/review"), { headers: asUser(C), body: { op: "revoke" } })).j.revoked === 0
+  && (await call(review, U.replace("/tests", "/review"), { headers: asUser(A), body: { op: "revoke" } })).s === 403, "noch einmal abziehen ändert nichts; nur Emder");
+delete env.CLIENT_ADMINS;
+// neu verdienen: derselbe Betrag kommt zurück
+resetMemo();
+const v10 = upload("gl"); await claimIt(Bu, v10); await botRun();
+const p10 = (await call(bot, UB + "?op=pending", { headers: BOT })).j.items.find((x) => x.id === v10.id);
+ok(p10 && p10.keys.includes(rv0.k), "neuer Beleg wird geprüft");
+const d10 = await decideIt(v10.id, [{ k: rv0.k, st: "y", why: "value fits" }]);
+ok(d10.credited.some((c) => c.k === rv0.k && c.pts === rv0.pts) && sumOf() === s0 - lostPts + rv0.pts, "Punkte zurückverdient");
 // Tageslimit
 raw.exec("DELETE FROM st_claims");
 resetList();
