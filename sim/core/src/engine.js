@@ -169,7 +169,10 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   it. Only where the opponent is a real team with skills: the Peak match. The Club Contest plays as before.
 // CALIB 50 (22.12.2026, version 4.63.320): rule kgS4OppBlockCd on, as the captures show it: only running cooldowns of the Block skills
 //   of the opponent's front row grow by 4, a ready Block skill stays ready.
-HFH.CALIB = 50;
+// CALIB 51 (22.12.2026, version 4.63.321, the user's choice "only the proven rules"): which buffs count as debuffs follows the buff
+//   table of the game version the match plays in (rule debuffSrv, table HFH.DEBUFF_JP), and Coach Kurosu's Awareness -30 % is a debuff
+//   there (rule kurDebuff). Global matches count as before.
+HFH.CALIB = 51;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -386,6 +389,14 @@ HFH.defaultCC = () => ({
                               // Block skills of the opponent's front row by {2} = 4 net crossings; a ready Block skill stays ready (skill text; game
                               // table: buff 11094121; captures: 19 of 19 running cooldowns +4, 10 of 10 ready skills stay ready). Peak only
                               // (game table and 4 checked Global matches); off: a lasting bonus, up to 4.63.314
+  debuffSrv: true,            // 4.63.321 (the user 22.12.2026): which buffs count as debuffs follows the buff table of the game version the match
+                              // plays in (column BuffType2 = 1). Japan marks 235 buffs since its update of 26.11.2026 (Sakusa and Komori, Winter
+                              // Break), Global still 123 (tables of 18.12.2026). A JP match (and "Global Zukunft" once the team holds a card of
+                              // that update: 5604, 5605, 5703, 5704) counts the buffs of HFH.DEBUFF_JP as debuffs too: they can be removed, and
+                              // skills that look for a debuff see them. Global matches count as before. false: the marks of up to 4.63.320 everywhere
+  kurDebuff: true,            // 4.63.321 (the user 22.12.2026): Coach Kurosu's Awareness -30 % is a debuff where the table marks it (buffs 6100601,
+                              // 6100611, 6100621: JP since 26.11.2026, not Global). Set once at the start; once removed it is gone for the match,
+                              // the Strength bonus stays (JP screenshots of 22.12.2026: Komori, Winter Break, removes it). false: never a debuff
   pickSkillFirst: true,       // 4.63.312 (the user 22.12.2026): block and receive on auto like the attack (spikeSkillFirst): nobody has a real Ult
                               // for the action ready -> a player with a ready skill for it goes first, even if a player without one has the
                               // higher Block/Receive; among them the higher value. Game code (FilterReleasableSkills, GetAutoReleaseSkill) and
@@ -612,6 +623,8 @@ HFH.migrateCC = cc => {
   if (v < 49) cc.aoS2OppSetCd = true;
   // CALIB 50 (4.63.320): Kageyama (UR) S4 raises the running cooldowns of the opponent's front-row Block skills (Peak)
   if (v < 50) cc.kgS4OppBlockCd = true;
+  // CALIB 51 (4.63.321): the debuff marks follow the game version, Kurosu's Awareness cut is a debuff in JP
+  if (v < 51) { cc.debuffSrv = true; cc.kurDebuff = true; }
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -672,6 +685,30 @@ HFH.blockProbs = function (cc, idx, crit) {
 // slot: `frei` lists the slots of a card whose rows all need no stamina (they keep working at 0), every other slot of a card that
 // starts the rally at 0 is off. `mem`: memories with a need (follow their wearer). `bond`: bonds with a need (each member counts for
 // himself). Coaches and potential sets are not touched.
+// Rule debuffSrv (4.63.321). Game table `buff`, column BuffType2 = 1: the buff is a debuff (what removes debuffs takes it, what looks
+// for a debuff sees it). Japan raised the marks from 123 to 235 with its update of 26.11.2026; Global (tables of 18.12.2026) still has
+// the 123 (list of both: the project's DEBUFF-MARKEN-JP-GLOBAL of 22.12.2026; target and effect of each buff read from the skill
+// rows of the JP tables). HFH.DEBUFF_JP: the buffs a kit puts on its OWN players that only the JP table marks, by their key in the
+// core -> buff number in the game. All of them are cuts a card takes for a bonus; the bonus is never a debuff and stays.
+//   Not in the table, because the core holds them as a state and not as a buff: Bokuto (UR) Down Mode 17043121 and Bokuto (Blazing
+//   Beach) [Unstable] 52013111 (type 16, no skills), Ushijima (Blazing Beach) Power -50 % in the Awakening 52043121 (his passive
+//   52045411 would take it at the next rally start), Kita (Fireworks Festival) 53041131 (type 30, meaning unknown).
+//   Marks on the opponent: the core's marks on the opponent (sim.oppDebuff) all count as debuffs as before; none of them belongs to a
+//   buff that only Global marks (Tanaka 1105 S3, Kyotani 1216 S4/R2, Aone Practice 1537 S1, Komi 1711 S1 set no mark in the core).
+HFH.DEBUFF_JP = Object.assign(Object.create(null), {
+  omS1a: 27111131,   // Osamu Miya (UR) S1: Awareness cut for ATK Technique
+  hsR4a: 50015413,   // Shoyo Hinata (Sakura) R4: Awareness cut for Strength
+  kiR4a: 53045411,   // Shinsuke Kita (Fireworks Festival) R4: Awareness cut of the players on the court for Strength
+  teS1r: 56011123,   // Satori Tendo (Winter Break) S1: Reflex cut for Spirit
+  teS3c: 56013121,   // Satori Tendo (Winter Break) S3: Awareness -10 per critical, up to 6 stacks
+  teS4d: 56014122,   // Satori Tendo (Winter Break) S4: his Block Ultimate's cooldown +2 per use (the kit sets this mark itself)
+  kuS1d: 54011131    // Akira Kunimi (Sports Festival) S1: maximum stamina -10 per rally end (the kit sets this mark itself)
+});
+HFH.DEBUFF_JP_CARDS = {5604: 1, 5605: 1, 5703: 1, 5704: 1};   // the cards of the JP update of 26.11.2026 that Global does not have yet
+HFH.debuffJpTeam = function (team) {
+  if (!team) return false; const ps = [...Object.values(team.slots || {}), team.libero, ...(team.bench || [])];
+  return ps.some(q => q && HFH.DEBUFF_JP_CARDS[q.id]);
+};
 HFH.EXH_TAB = (() => {
   const G = {S3: [5301], 'S1/S3': [1512], 'S1/S3/R2/R4': [1101, 1204, 1507, 2606, 2701, 5003], 'R2/R4': [1103, 1134, 1135, 1201, 1216, 1234, 1311, 1536, 1603, 1610, 1612, 1614, 1702, 1703, 1705, 1707, 1711, 2605, 2707, 2711, 5101, 5102, 5601],
     'S3/R2/R4': [1104, 1704, 2202, 2203, 5201, 5203, 5401, 5503], R4: [1105, 1106, 1111, 1133, 1140, 1141, 1202, 1203, 1207, 1331, 1537, 3202], 'S1/S2/S3/R4': [1110], 'S3/R4': [1131, 1304, 1608, 2510, 5202],
@@ -772,6 +809,9 @@ class Sim {
     this.cc = Object.assign(HFH.defaultCC(), cc || {});
     // 4.63.245: the data of the game version the team plays in (HFH.regionData: Global or JP values)
     this.D = HFH.regionData ? HFH.regionData(data, team, this.cc) : data; this.jp = !!(this.D && this.D.jp);
+    // 4.63.321: the match plays with the debuff marks of the JP buff table (rules debuffSrv, kurDebuff): a JP match, or "Global
+    // Zukunft" with a card of the JP update of 26.11.2026 in the team (the marks came as one package with those cards)
+    this.debJp = this.jp || (!!(this.D && this.D.glf) && HFH.debuffJpTeam(team));
     if (this.cc.mode === 'st') { this.cc.oppSpecialty = HFH.COUNTERS[this.cc.stTrial] || 'power'; this.cc.speed = 1; }
     this.timeScale = 1.2 / (+this.cc.speed || 1.2);
     this.rng = mulberry32(seed || 1); this.opts = opts || {};
@@ -1015,6 +1055,8 @@ class Sim {
     const stats = Array.isArray(stat) ? stat : [stat];
     const slot = o.src || !this.slotSrc ? '' : this.slotSrc(o.from || this.curSrc);
     if (this.cc.exhNoPassive && !o.debuff && this.rally > 0 && this.exhAus({from: o.from || this.curSrc, src: o.src || slot}, p)) return;
+    // rule debuffSrv (4.63.321): a buff the JP table marks as a debuff counts as one in a match with those marks
+    if (!o.debuff && this.debJp && this.cc.debuffSrv && HFH.DEBUFF_JP[key]) return this.addDebuff(p, key, stat, val, o);
     for (const st of stats) {
       const k = stats.length > 1 ? key + ':' + st : key;
       let b = p.buffs.find(x => x.key === k);

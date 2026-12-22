@@ -900,7 +900,9 @@ HFH.applyCoach = function (sim) {
       sim.on('preAction', a => { if (a.type === 'spike' && sim.yamijiFirst) { a.bonus.push({ref: a.stat, pct: P(2)}); sim.yamijiFirst = false; } });
       break;
     case 7: // Kurosu
-      for (const p of sim.players) { sim.addBuff(p, 'coach:kur1', 'Awareness', -30); sim.addBuff(p, 'coach:kur2', 'Strength', P(0)); }
+      // rule kurDebuff (4.63.321): the Awareness cut is a debuff where the buff table marks it (6100601/611/621: JP since 26.11.2026,
+      // not Global). Set once at the start; what removes debuffs can take it for the rest of the match, the Strength stays
+      for (const p of sim.players) { if (sim.cc.kurDebuff && sim.debJp) sim.addDebuff(p, 'coach:kur1', 'Awareness', -30); else sim.addBuff(p, 'coach:kur1', 'Awareness', -30); sim.addBuff(p, 'coach:kur2', 'Strength', P(0)); }
       sim.on('preAction', a => { const t = a.offense ? a.actor.sec('AtkTech') : a.actor.sec('DefTech'); if (t > 40) a.bonus.push({ref: a.stat, pct: P(1)}); });
       break;
     case 8: // Takeda (JP update of 26.11.2026; coachlist 22-24, buffs 61007xx, text FID 1933471341; not tested in the game)

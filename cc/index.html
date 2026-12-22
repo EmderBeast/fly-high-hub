@@ -4546,7 +4546,10 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   it. Only where the opponent is a real team with skills: the Peak match. The Club Contest plays as before.
 // CALIB 50 (22.12.2026, version 4.63.320): rule kgS4OppBlockCd on, as the captures show it: only running cooldowns of the Block skills
 //   of the opponent's front row grow by 4, a ready Block skill stays ready.
-HFH.CALIB = 50;
+// CALIB 51 (22.12.2026, version 4.63.321, the user's choice "only the proven rules"): which buffs count as debuffs follows the buff
+//   table of the game version the match plays in (rule debuffSrv, table HFH.DEBUFF_JP), and Coach Kurosu's Awareness -30 % is a debuff
+//   there (rule kurDebuff). Global matches count as before.
+HFH.CALIB = 51;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -4763,6 +4766,14 @@ HFH.defaultCC = () => ({
                               // Block skills of the opponent's front row by {2} = 4 net crossings; a ready Block skill stays ready (skill text; game
                               // table: buff 11094121; captures: 19 of 19 running cooldowns +4, 10 of 10 ready skills stay ready). Peak only
                               // (game table and 4 checked Global matches); off: a lasting bonus, up to 4.63.314
+  debuffSrv: true,            // 4.63.321 (the user 22.12.2026): which buffs count as debuffs follows the buff table of the game version the match
+                              // plays in (column BuffType2 = 1). Japan marks 235 buffs since its update of 26.11.2026 (Sakusa and Komori, Winter
+                              // Break), Global still 123 (tables of 18.12.2026). A JP match (and "Global Zukunft" once the team holds a card of
+                              // that update: 5604, 5605, 5703, 5704) counts the buffs of HFH.DEBUFF_JP as debuffs too: they can be removed, and
+                              // skills that look for a debuff see them. Global matches count as before. false: the marks of up to 4.63.320 everywhere
+  kurDebuff: true,            // 4.63.321 (the user 22.12.2026): Coach Kurosu's Awareness -30 % is a debuff where the table marks it (buffs 6100601,
+                              // 6100611, 6100621: JP since 26.11.2026, not Global). Set once at the start; once removed it is gone for the match,
+                              // the Strength bonus stays (JP screenshots of 22.12.2026: Komori, Winter Break, removes it). false: never a debuff
   pickSkillFirst: true,       // 4.63.312 (the user 22.12.2026): block and receive on auto like the attack (spikeSkillFirst): nobody has a real Ult
                               // for the action ready -> a player with a ready skill for it goes first, even if a player without one has the
                               // higher Block/Receive; among them the higher value. Game code (FilterReleasableSkills, GetAutoReleaseSkill) and
@@ -4989,6 +5000,8 @@ HFH.migrateCC = cc => {
   if (v < 49) cc.aoS2OppSetCd = true;
   // CALIB 50 (4.63.320): Kageyama (UR) S4 raises the running cooldowns of the opponent's front-row Block skills (Peak)
   if (v < 50) cc.kgS4OppBlockCd = true;
+  // CALIB 51 (4.63.321): the debuff marks follow the game version, Kurosu's Awareness cut is a debuff in JP
+  if (v < 51) { cc.debuffSrv = true; cc.kurDebuff = true; }
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -5049,6 +5062,30 @@ HFH.blockProbs = function (cc, idx, crit) {
 // slot: `frei` lists the slots of a card whose rows all need no stamina (they keep working at 0), every other slot of a card that
 // starts the rally at 0 is off. `mem`: memories with a need (follow their wearer). `bond`: bonds with a need (each member counts for
 // himself). Coaches and potential sets are not touched.
+// Rule debuffSrv (4.63.321). Game table `buff`, column BuffType2 = 1: the buff is a debuff (what removes debuffs takes it, what looks
+// for a debuff sees it). Japan raised the marks from 123 to 235 with its update of 26.11.2026; Global (tables of 18.12.2026) still has
+// the 123 (list of both: the project's DEBUFF-MARKEN-JP-GLOBAL of 22.12.2026; target and effect of each buff read from the skill
+// rows of the JP tables). HFH.DEBUFF_JP: the buffs a kit puts on its OWN players that only the JP table marks, by their key in the
+// core -> buff number in the game. All of them are cuts a card takes for a bonus; the bonus is never a debuff and stays.
+//   Not in the table, because the core holds them as a state and not as a buff: Bokuto (UR) Down Mode 17043121 and Bokuto (Blazing
+//   Beach) [Unstable] 52013111 (type 16, no skills), Ushijima (Blazing Beach) Power -50 % in the Awakening 52043121 (his passive
+//   52045411 would take it at the next rally start), Kita (Fireworks Festival) 53041131 (type 30, meaning unknown).
+//   Marks on the opponent: the core's marks on the opponent (sim.oppDebuff) all count as debuffs as before; none of them belongs to a
+//   buff that only Global marks (Tanaka 1105 S3, Kyotani 1216 S4/R2, Aone Practice 1537 S1, Komi 1711 S1 set no mark in the core).
+HFH.DEBUFF_JP = Object.assign(Object.create(null), {
+  omS1a: 27111131,   // Osamu Miya (UR) S1: Awareness cut for ATK Technique
+  hsR4a: 50015413,   // Shoyo Hinata (Sakura) R4: Awareness cut for Strength
+  kiR4a: 53045411,   // Shinsuke Kita (Fireworks Festival) R4: Awareness cut of the players on the court for Strength
+  teS1r: 56011123,   // Satori Tendo (Winter Break) S1: Reflex cut for Spirit
+  teS3c: 56013121,   // Satori Tendo (Winter Break) S3: Awareness -10 per critical, up to 6 stacks
+  teS4d: 56014122,   // Satori Tendo (Winter Break) S4: his Block Ultimate's cooldown +2 per use (the kit sets this mark itself)
+  kuS1d: 54011131    // Akira Kunimi (Sports Festival) S1: maximum stamina -10 per rally end (the kit sets this mark itself)
+});
+HFH.DEBUFF_JP_CARDS = {5604: 1, 5605: 1, 5703: 1, 5704: 1};   // the cards of the JP update of 26.11.2026 that Global does not have yet
+HFH.debuffJpTeam = function (team) {
+  if (!team) return false; const ps = [...Object.values(team.slots || {}), team.libero, ...(team.bench || [])];
+  return ps.some(q => q && HFH.DEBUFF_JP_CARDS[q.id]);
+};
 HFH.EXH_TAB = (() => {
   const G = {S3: [5301], 'S1/S3': [1512], 'S1/S3/R2/R4': [1101, 1204, 1507, 2606, 2701, 5003], 'R2/R4': [1103, 1134, 1135, 1201, 1216, 1234, 1311, 1536, 1603, 1610, 1612, 1614, 1702, 1703, 1705, 1707, 1711, 2605, 2707, 2711, 5101, 5102, 5601],
     'S3/R2/R4': [1104, 1704, 2202, 2203, 5201, 5203, 5401, 5503], R4: [1105, 1106, 1111, 1133, 1140, 1141, 1202, 1203, 1207, 1331, 1537, 3202], 'S1/S2/S3/R4': [1110], 'S3/R4': [1131, 1304, 1608, 2510, 5202],
@@ -5149,6 +5186,9 @@ class Sim {
     this.cc = Object.assign(HFH.defaultCC(), cc || {});
     // 4.63.245: the data of the game version the team plays in (HFH.regionData: Global or JP values)
     this.D = HFH.regionData ? HFH.regionData(data, team, this.cc) : data; this.jp = !!(this.D && this.D.jp);
+    // 4.63.321: the match plays with the debuff marks of the JP buff table (rules debuffSrv, kurDebuff): a JP match, or "Global
+    // Zukunft" with a card of the JP update of 26.11.2026 in the team (the marks came as one package with those cards)
+    this.debJp = this.jp || (!!(this.D && this.D.glf) && HFH.debuffJpTeam(team));
     if (this.cc.mode === 'st') { this.cc.oppSpecialty = HFH.COUNTERS[this.cc.stTrial] || 'power'; this.cc.speed = 1; }
     this.timeScale = 1.2 / (+this.cc.speed || 1.2);
     this.rng = mulberry32(seed || 1); this.opts = opts || {};
@@ -5392,6 +5432,8 @@ class Sim {
     const stats = Array.isArray(stat) ? stat : [stat];
     const slot = o.src || !this.slotSrc ? '' : this.slotSrc(o.from || this.curSrc);
     if (this.cc.exhNoPassive && !o.debuff && this.rally > 0 && this.exhAus({from: o.from || this.curSrc, src: o.src || slot}, p)) return;
+    // rule debuffSrv (4.63.321): a buff the JP table marks as a debuff counts as one in a match with those marks
+    if (!o.debuff && this.debJp && this.cc.debuffSrv && HFH.DEBUFF_JP[key]) return this.addDebuff(p, key, stat, val, o);
     for (const st of stats) {
       const k = stats.length > 1 ? key + ':' + st : key;
       let b = p.buffs.find(x => x.key === k);
@@ -7448,7 +7490,9 @@ HFH.applyCoach = function (sim) {
       sim.on('preAction', a => { if (a.type === 'spike' && sim.yamijiFirst) { a.bonus.push({ref: a.stat, pct: P(2)}); sim.yamijiFirst = false; } });
       break;
     case 7: // Kurosu
-      for (const p of sim.players) { sim.addBuff(p, 'coach:kur1', 'Awareness', -30); sim.addBuff(p, 'coach:kur2', 'Strength', P(0)); }
+      // rule kurDebuff (4.63.321): the Awareness cut is a debuff where the buff table marks it (6100601/611/621: JP since 26.11.2026,
+      // not Global). Set once at the start; what removes debuffs can take it for the rest of the match, the Strength stays
+      for (const p of sim.players) { if (sim.cc.kurDebuff && sim.debJp) sim.addDebuff(p, 'coach:kur1', 'Awareness', -30); else sim.addBuff(p, 'coach:kur1', 'Awareness', -30); sim.addBuff(p, 'coach:kur2', 'Strength', P(0)); }
       sim.on('preAction', a => { const t = a.offense ? a.actor.sec('AtkTech') : a.actor.sec('DefTech'); if (t > 40) a.bonus.push({ref: a.stat, pct: P(1)}); });
       break;
     case 8: // Takeda (JP update of 26.11.2026; coachlist 22-24, buffs 61007xx, text FID 1933471341; not tested in the game)
@@ -7712,7 +7756,7 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.320';
+HFH.VERSION = '4.63.321';
 // cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page "What's new"
 // or when the window "New since your last visit" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.
 HFH.changelog = lang => (HFH.CHANGELOG || []).map(e => ({v: e.v, date: e.date, items: e[lang] || e.en}));
@@ -8012,10 +8056,14 @@ K[5502] = k => {
 // ---------------------------------------------------------------- Akira Kunimi (Sports Festival)
 K[5401] = k => {
   const p = k.p, sim = k.sim, P = k.P;
+  // rule debuffSrv (4.63.321): in a match with the JP debuff marks the cut of his maximum stamina is a debuff on him (buff 54011131,
+  // property 100, up to 10 stacks); what removes debuffs takes stacks of it and gives the maximum back
+  const stJp = sim.debJp && sim.cc.debuffSrv && !!HFH.DEBUFF_JP.kuS1d; let stSt = 0;
+  if (stJp) k.on('debuffLost', e => { if (e.p !== p) return; const now = sim.stacks(p, 'kuS1d'); if (now < stSt) p.maxStamina += (stSt - now) * P('S1', 5); stSt = now; });
   k.self('kuS1', 'Power', P('S1', 1));
   k.aura({stat: 'Power', val: P('S1', 3), who: q => q === p && q.stamina < P('S1', 2)});
   k.on('turnEnd', () => {
-    if (p.maxStamina > P('S1', 4)) { p.maxStamina -= P('S1', 5); sim.heal(p, P('S1', 6), 'Kunimi S1'); }   // 4.63.247: also on the bench (54011131, no ComeOnPlayer)
+    if (p.maxStamina > P('S1', 4)) { p.maxStamina -= P('S1', 5); if (stJp) { sim.addDebuff(p, 'kuS1d', 'Basic', 0, {max: 10, add: 1}); stSt = sim.stacks(p, 'kuS1d'); } sim.heal(p, P('S1', 6), 'Kunimi S1'); }   // 4.63.247: also on the bench (54011131, no ComeOnPlayer)
     if (k.has('R4')) { sim.heal(p, P('R4', 5), 'Kunimi R4'); if (p.stamina < P('R4', 6)) sim.heal(p, P('R4', 7), 'Kunimi R4'); }
     // R2 from the bench; behind the libero too with rule liberoBench (up to 4.56 not)
     if (k.has('R2') && !p.onCourt && (!p.replaced || sim.cc.liberoBench)) for (const q of sim.court()) sim.heal(q, P('R2', 2), 'Kunimi R2');
@@ -9627,7 +9675,15 @@ K[5601] = k => {
     if (k.has('R4')) sim.teR4 = Math.min(P('R4', 1), (sim.teR4 || 0) + P('R4', 0));
   });
   const tb = k.sk('S4'); let casts = 0;
-  if (tb) { tb.before = a => { if (casts) a.bonus.push({ref: 'Block', pct: P('S4', 2) * casts}); }; tb.after = () => { casts++; sim.addCdMod(tb, P('S4', 3), 'teS4'); }; }
+  // rule debuffSrv (4.63.321): in a match with the JP debuff marks the longer cooldown is a debuff on him (buff 56014122, type 5, up
+  // to 20 stacks); what removes debuffs takes stacks of it and the cooldown gets shorter again. The Block bonus per use stays
+  const cdJp = sim.debJp && sim.cc.debuffSrv && !!HFH.DEBUFF_JP.teS4d; let cdSt = 0;
+  if (tb) { tb.before = a => { if (casts) a.bonus.push({ref: 'Block', pct: P('S4', 2) * casts}); }; tb.after = () => { casts++; sim.addCdMod(tb, P('S4', 3), 'teS4'); if (cdJp) { sim.addDebuff(p, 'teS4d', 'Basic', 0, {max: 20, add: 1}); cdSt = sim.stacks(p, 'teS4d'); } }; }
+  if (tb && cdJp) k.on('debuffLost', e => {
+    if (e.p !== p) return; const now = sim.stacks(p, 'teS4d');
+    for (let i = now; i < cdSt; i++) { const j = tb.cdMods.findIndex(m => m.src === 'teS4'); if (j >= 0) tb.cdMods.splice(j, 1); }
+    cdSt = now;
+  });
   if (k.has('R2')) { k.self('teR2', 'Awareness', P('R2', 0)); k.aura({stat: 'Spirit', val: () => Math.min(P('R2', 2), P('R2', 1) / 100 * p.sec('Strength')), who: q => q === p}); }
   if (k.has('R4')) {
     k.aura({stat: 'Basic', val: () => sim.teR4 || 0, who: q => q.onCourt});
@@ -12634,7 +12690,7 @@ HFH.POT_GUIDE = {date: '18.12.2026', ver: '4.63.308', tieN: 0, groups: {"Power":
 // cc-schlank (tools/cc-schlank.py): big parts that are not needed at the start live in their own files and load on demand:
 // POT_WHY with the Potential guide, CHANGELOG with "What's new", P3D (the 3D view of a match) with the 3D switch,
 // SOON_X (the "?" and fit windows of "Soon in Global") with that view. HFH.lazy(key) -> Promise; a failed download can be tried again.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.d4d7aff487.js', P3D: 'data/play3d.91052956be.js', SOON_X: 'data/soon_extra.7286859b6f.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.8b041b0c69.js', P3D: 'data/play3d.91052956be.js', SOON_X: 'data/soon_extra.7286859b6f.js'}, jobs = {};
   return k => jobs[k] || (jobs[k] = HFH[k] ? Promise.resolve(HFH[k]) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = files[k];
     s.onload = () => ok(HFH[k]); s.onerror = () => { delete jobs[k]; s.remove(); no(new Error('load ' + k)); }; document.head.appendChild(s); })); })();
 
@@ -13821,6 +13877,10 @@ const D = {
   'Futakuchi R2: Serve-Bonus nur mit seinem Sprungaufschlag-Skill': ['Futakuchi R2: Serve bonus only with his Jump Serve skill', 'Futakuchi R2 : bonus de Serve seulement avec sa compétence de service sauté', 'Futakuchi R2: bonus de Serve solo con su habilidad de saque en salto'],
   'Futakuchi (1506) R2: Die +10 % Serve sind kein dauerhafter Bonus. Sie kommen mit dem Aufschlag aus seinem Sprungaufschlag-Skill und halten 2 Netzüberquerungen, ohne zu stapeln (Spieltabelle und 4 geprüfte Global-Matches). Aus: dauerhaft (bis 4.63.314).': ['Futakuchi (1506) R2: the +10 % Serve is no lasting bonus. It comes with the serve of his Jump Serve skill and lasts 2 net crossings without stacking (game table and 4 checked Global matches). Off: lasting (up to 4.63.314).', 'Futakuchi (1506) R2 : le +10 % de Serve n’est pas un bonus permanent. Il arrive avec le service de sa compétence de service sauté et dure 2 passages de filet, sans se cumuler (table du jeu et 4 matchs Global vérifiés). Désactivé : permanent (jusqu’à 4.63.314).', 'Futakuchi (1506) R2: el +10 % de Serve no es un bonus permanente. Llega con el saque de su habilidad de saque en salto y dura 2 cruces de red, sin acumularse (tabla del juego y 4 partidos Global comprobados). Desactivado: permanente (hasta 4.63.314).'],
   'Zeit zwischen zwei Ballwechseln, die nicht an den Ballkontakten hängt (Pause nach dem Punkt, Aufstellen, Aufschlag). Seit 4.63.318 sind es 10,6 Sekunden: In den Uploads anderer Spieler läuft ein Ballwechsel 1 bis 4 Sekunden langsamer als auf dem PC der alten Mitschnitte (16 Matches, 10,8 Ballwechsel je Match). Der Simulator spielt damit etwa 11,0 statt 11,7 Ballwechsel und zeigt bei den besten Teams 6 bis 8 % weniger Punkte. Läuft dein Spiel schnell (11 bis 12 Ballwechsel je Match), stell 8,85 ein, den Wert bis 4.63.317.': ['Time between two rallies that does not depend on the ball contacts (pause after the point, lining up, serve). Since 4.63.318 it is 10.6 seconds: in the uploads of other players a rally runs 1 to 4 seconds slower than on the PC of the old captures (16 matches, 10.8 rallies per match). The simulator now plays about 11.0 instead of 11.7 rallies and shows 6 to 8 % fewer points for the best teams. If your game runs fast (11 to 12 rallies per match), set 8.85, the value up to 4.63.317.', 'Temps entre deux échanges qui ne dépend pas des contacts de balle (pause après le point, placement, service). Depuis 4.63.318 : 10,6 secondes. Dans les envois d’autres joueurs, un échange dure 1 à 4 secondes de plus que sur le PC des anciennes captures (16 matchs, 10,8 échanges par match). Le simulateur joue donc environ 11,0 échanges au lieu de 11,7 et affiche 6 à 8 % de points en moins pour les meilleures équipes. Si ton jeu tourne vite (11 à 12 échanges par match), mets 8,85, la valeur jusqu’à 4.63.317.', 'Tiempo entre dos rallies que no depende de los contactos de balón (pausa tras el punto, colocación, saque). Desde 4.63.318 son 10,6 segundos: en las subidas de otros jugadores un rally dura de 1 a 4 segundos más que en el PC de las capturas antiguas (16 partidos, 10,8 rallies por partido). El simulador juega así unos 11,0 rallies en vez de 11,7 y muestra entre un 6 y un 8 % menos de puntos en los mejores equipos. Si tu juego va rápido (11 a 12 rallies por partido), pon 8,85, el valor hasta 4.63.317.'],
+  'Debuffs wie im Spielstand des Matches (Japan zählt mehr Buffs als Debuff)': ['Debuffs as in the game version of the match (Japan counts more buffs as debuffs)', 'Malus comme dans la version du jeu du match (le Japon compte plus de buffs comme malus)', 'Debuffs como en la versión del juego del partido (Japón cuenta más buffs como debuff)'],
+  'Spieltabelle: Ob ein Buff als Debuff zählt, steht in der Buff-Tabelle. Japan hat diese Marken mit dem Update vom 26.11.2026 von 123 auf 235 erhöht, Global hat noch die 123. In einem JP-Match (und in „Global Zukunft“, sobald eine Karte dieses Updates im Team ist: Sakusa oder Komori Winter Break, Aran oder Sugawara Winter Sports) zählen deshalb auch diese Abzüge eigener Karten als Debuff: Osamu Miya S1 und Hinata (Sakura) R4 (Awareness), Kita (Fireworks Festival) R4 (Awareness), Tendo (Winter Break) S1 (Reflex), S3 (Awareness) und S4 (längere Abklingzeit), Kunimi (Sports Festival) S1 (maximale Ausdauer). Was Debuffs entfernt, nimmt sie weg, der Bonus dazu bleibt. Was nach Debuffs schaut, sieht sie. Global-Matches rechnen wie bisher. Aus: überall die Marken bis 4.63.320.': ['Game table: whether a buff counts as a debuff is written in the buff table. Japan raised these marks from 123 to 235 with its update of 26.11.2026, Global still has the 123. So in a JP match (and in “Global Zukunft” once a card of that update is in the team: Sakusa or Komori Winter Break, Aran or Sugawara Winter Sports) these cuts of your own cards count as debuffs too: Osamu Miya S1 and Hinata (Sakura) R4 (Awareness), Kita (Fireworks Festival) R4 (Awareness), Tendo (Winter Break) S1 (Reflex), S3 (Awareness) and S4 (longer cooldown), Kunimi (Sports Festival) S1 (maximum stamina). What removes debuffs takes them away, the bonus that came with them stays. What looks for debuffs sees them. Global matches count as before. Off: the marks of up to 4.63.320 everywhere.', 'Table du jeu : la table des buffs dit si un buff compte comme malus. Le Japon a porté ces marques de 123 à 235 avec sa mise à jour du 26.11.2026, Global en a encore 123. Dans un match JP (et dans « Global Zukunft » dès qu’une carte de cette mise à jour est dans l’équipe : Sakusa ou Komori Winter Break, Aran ou Sugawara Winter Sports), ces baisses de vos propres cartes comptent donc aussi comme malus : Osamu Miya S1 et Hinata (Sakura) R4 (Awareness), Kita (Fireworks Festival) R4 (Awareness), Tendo (Winter Break) S1 (Reflex), S3 (Awareness) et S4 (recharge plus longue), Kunimi (Sports Festival) S1 (endurance maximale). Ce qui retire les malus les enlève, le bonus associé reste. Ce qui cherche un malus les voit. Les matchs Global comptent comme avant. Désactivé : partout les marques jusqu’à 4.63.320.', 'Tabla del juego: la tabla de buffs dice si un buff cuenta como debuff. Japón subió estas marcas de 123 a 235 con su actualización del 26.11.2026, Global aún tiene las 123. Por eso en un partido JP (y en «Global Zukunft» en cuanto hay en el equipo una carta de esa actualización: Sakusa o Komori Winter Break, Aran o Sugawara Winter Sports) estas reducciones de tus propias cartas también cuentan como debuff: Osamu Miya S1 y Hinata (Sakura) R4 (Awareness), Kita (Fireworks Festival) R4 (Awareness), Tendo (Winter Break) S1 (Reflex), S3 (Awareness) y S4 (recarga más larga), Kunimi (Sports Festival) S1 (resistencia máxima). Lo que quita debuffs se las lleva, la bonificación que venía con ellas se queda. Lo que busca debuffs las ve. Los partidos Global cuentan como antes. Apagado: en todas partes las marcas hasta 4.63.320.'],
+  'Kurosus −30 % Awareness ist in Japan ein Debuff': ['Kurosu’s −30 % Awareness is a debuff in Japan', 'Les −30 % d’Awareness de Kurosu sont un malus au Japon', 'El −30 % de Awareness de Kurosu es un debuff en Japón'],
+  'Coach Kurosu: Sein Abzug von 30 % Awareness trägt in der Japan-Tabelle seit dem 26.11.2026 die Debuff-Marke, in Global nicht (dort gibt es Kurosu noch nicht). Er wird einmal beim Anpfiff gesetzt. Entfernt ihn etwas, zum Beispiel Komori (Winter Break), ist er für den Rest des Matches weg, die +30 % Strength bleiben. Beleg: Spieltabelle und Screenshots aus Japan vom 22.12.2026. Aus: nie ein Debuff (bis 4.63.320).': ['Coach Kurosu: his cut of 30 % Awareness carries the debuff mark in the Japan table since 26.11.2026, not in Global (Kurosu is not there yet). It is set once at the start. If something removes it, for example Komori (Winter Break), it is gone for the rest of the match, the +30 % Strength stays. Evidence: game table and screenshots from Japan of 22.12.2026. Off: never a debuff (up to 4.63.320).', 'Coach Kurosu : sa baisse de 30 % d’Awareness porte la marque de malus dans la table du Japon depuis le 26.11.2026, pas dans Global (Kurosu n’y est pas encore). Elle est posée une fois au coup d’envoi. Si quelque chose la retire, par exemple Komori (Winter Break), elle disparaît pour le reste du match, les +30 % de Strength restent. Preuve : table du jeu et captures d’écran du Japon du 22.12.2026. Désactivé : jamais un malus (jusqu’à 4.63.320).', 'Entrenador Kurosu: su reducción del 30 % de Awareness lleva la marca de debuff en la tabla de Japón desde el 26.11.2026, no en Global (Kurosu aún no está allí). Se pone una vez al inicio. Si algo la quita, por ejemplo Komori (Winter Break), desaparece para el resto del partido, el +30 % de Strength se queda. Prueba: tabla del juego y capturas de pantalla de Japón del 22.12.2026. Apagado: nunca un debuff (hasta 4.63.320).'],
   'Ohne Ausdauer keine Skills (Karte startet den Ballwechsel bei 0)': ['No skills without stamina (card starts the rally at 0)', 'Pas de compétences sans endurance (la carte commence l’échange à 0)', 'Sin habilidades sin resistencia (la carta empieza el rally en 0)'],
   'Spieltabelle: Jeder Skill braucht eine Mindest-Ausdauer seines Besitzers, auch passive Skills. Startet eine Karte einen Ballwechsel mit 0 Ausdauer, lösen ihre Skills mit Bedarf nicht aus: Skills, Resonanzen, ihre Memory und ihr Anteil an Bonds. Was schon gesetzt ist, bleibt. Coach und Potential-Sets laufen weiter. Näherung je Karte und Platz. Quelle: 48 nachgespielte Club-Contest-Mitschnitte, 0 von 320 Gegenfälle. Teams mit Auswechslungen merken nichts. Aus: Skills wirken auch bei 0 Ausdauer (bis 4.63.315).': ['Game table: every skill needs a minimum stamina of its owner, passive skills too. If a card starts a rally with 0 stamina, its skills with a need do not trigger: skills, resonances, its memory and its share of bonds. What is already set stays. Coach and potential sets go on. Approximation per card and slot. Source: 48 replayed Club Contest captures, 0 of 320 counter cases. Teams with substitutions notice nothing. Off: skills also work at 0 stamina (up to 4.63.315).', 'Table du jeu : chaque compétence demande une endurance minimale à son propriétaire, les passives aussi. Si une carte commence un échange à 0 endurance, ses compétences avec un besoin ne se déclenchent pas : compétences, résonances, sa mémoire et sa part des liens. Ce qui est déjà posé reste. Coach et sets de potentiel continuent. Approximation par carte et emplacement. Source : 48 captures du Club Contest rejouées, 0 contre-exemple sur 320. Les équipes avec remplacements ne remarquent rien. Désactivé : les compétences marchent aussi à 0 endurance (jusqu’à 4.63.315).', 'Tabla del juego: cada habilidad pide una resistencia mínima de su dueño, también las pasivas. Si una carta empieza un rally con 0 de resistencia, sus habilidades con requisito no se activan: habilidades, resonancias, su memoria y su parte de los vínculos. Lo que ya está puesto se queda. El entrenador y los sets de potencial siguen. Aproximación por carta y espacio. Fuente: 48 capturas del Club Contest reproducidas, 0 de 320 casos en contra. Los equipos con cambios no notan nada. Apagado: las habilidades también funcionan con 0 de resistencia (hasta 4.63.315).'],
   'Zwei bereite Block-Ults: Zufall, wer den Block anführt': ['Two ready block Ultimates: random block leader', 'Deux Ults de contre prêtes : meneur du contre au hasard', 'Dos Ults de bloqueo listas: líder del bloqueo al azar'],
@@ -19807,6 +19867,8 @@ const RULES = [
     ['fuSlotSwap', 'Futakuchi S1/S2 wie in der Spieltabelle', 'b', 'Futakuchi (1506): In der Spieltabelle (Global und JP gleich) liegt der Sprungaufschlag auf Slot 1 und der Blockkraft-Teil auf Slot 2, die Texte sind andersherum. An: wie die Tabelle, der Aufschlag richtet sich nach der Stufe von S1, der Block-Bonus nach der Stufe von S2 (auf Stufe 3/3 kein Unterschied). Aus: wie die Texte (bis 4.63.284).'],
     ['fuR2Serve', 'Futakuchi R2: Serve-Bonus nur mit seinem Sprungaufschlag-Skill', 'b', 'Futakuchi (1506) R2: Die +10 % Serve sind kein dauerhafter Bonus. Sie kommen mit dem Aufschlag aus seinem Sprungaufschlag-Skill und halten 2 Netzüberquerungen, ohne zu stapeln (Spieltabelle und 4 geprüfte Global-Matches). Aus: dauerhaft (bis 4.63.314).'],
     ['exhNoPassive', 'Ohne Ausdauer keine Skills (Karte startet den Ballwechsel bei 0)', 'b', 'Spieltabelle: Jeder Skill braucht eine Mindest-Ausdauer seines Besitzers, auch passive Skills. Startet eine Karte einen Ballwechsel mit 0 Ausdauer, lösen ihre Skills mit Bedarf nicht aus: Skills, Resonanzen, ihre Memory und ihr Anteil an Bonds. Was schon gesetzt ist, bleibt. Coach und Potential-Sets laufen weiter. Näherung je Karte und Platz. Quelle: 48 nachgespielte Club-Contest-Mitschnitte, 0 von 320 Gegenfälle. Teams mit Auswechslungen merken nichts. Aus: Skills wirken auch bei 0 Ausdauer (bis 4.63.315).'],
+    ['debuffSrv', 'Debuffs wie im Spielstand des Matches (Japan zählt mehr Buffs als Debuff)', 'b', 'Spieltabelle: Ob ein Buff als Debuff zählt, steht in der Buff-Tabelle. Japan hat diese Marken mit dem Update vom 26.11.2026 von 123 auf 235 erhöht, Global hat noch die 123. In einem JP-Match (und in „Global Zukunft“, sobald eine Karte dieses Updates im Team ist: Sakusa oder Komori Winter Break, Aran oder Sugawara Winter Sports) zählen deshalb auch diese Abzüge eigener Karten als Debuff: Osamu Miya S1 und Hinata (Sakura) R4 (Awareness), Kita (Fireworks Festival) R4 (Awareness), Tendo (Winter Break) S1 (Reflex), S3 (Awareness) und S4 (längere Abklingzeit), Kunimi (Sports Festival) S1 (maximale Ausdauer). Was Debuffs entfernt, nimmt sie weg, der Bonus dazu bleibt. Was nach Debuffs schaut, sieht sie. Global-Matches rechnen wie bisher. Aus: überall die Marken bis 4.63.320.'],
+    ['kurDebuff', 'Kurosus −30 % Awareness ist in Japan ein Debuff', 'b', 'Coach Kurosu: Sein Abzug von 30 % Awareness trägt in der Japan-Tabelle seit dem 26.11.2026 die Debuff-Marke, in Global nicht (dort gibt es Kurosu noch nicht). Er wird einmal beim Anpfiff gesetzt. Entfernt ihn etwas, zum Beispiel Komori (Winter Break), ist er für den Rest des Matches weg, die +30 % Strength bleiben. Beleg: Spieltabelle und Screenshots aus Japan vom 22.12.2026. Aus: nie ein Debuff (bis 4.63.320).'],
     ['shMorCourt', 'Shirabus (Blazing Beach) S3-Moral-Teil nur auf dem Feld', 'b', 'Shirabu BB S3: Die Strength-Boni ab 600 und 1200 gesammelter Team-Moral gibt das Spiel nur, solange er auf dem Feld steht (Beobachtung im Spiel, 09.12.2026). Spieltabelle: Sie kommen beim Ballwechselstart (52053131 -> 52053171/172) oder am Ende des Awakenings (52053151 -> 52053161/162), beide mit ComeOnPlayer, und würden laut Tabelle für den Satz bleiben. Im Spiel gehen sie verloren, sobald er nicht mehr auf dem Feld steht (Beobachtung 09.12.2026); so rechnet der Simulator. Ein Teil ohne Feld-Prüfung (52053181, nur der 600er-Bonus) zeigt sich im Spiel nicht. An: nur auf dem Feld. Aus: auch von der Bank (bis 4.63.285).'],
     ['shBaseCourt', 'Shirabus (Blazing Beach) S3-Grundteil nur auf dem Feld', 'b', 'Shirabu BB S3: Den Grundteil (+Strength für alle) gibt es im Spiel nur, solange er auf dem Feld steht; wird er ausgewechselt, ist er weg (Beobachtung im Spiel, 09.12.2026). Spieltabelle: Der Buff hat die Dauer „Satz“ und wird nur bei einem Awakening-Start mit ihm auf dem Feld entfernt (52053141), bliebe also nach dem Auswechseln. An: nur auf dem Feld (eine Spieler-Aussage). Aus (Standard, wie Tabelle und Test eines Spielers 09.12.2026: „wirkt von der Bank, nur der Grundteil“): bleibt nach dem Auswechseln bei den Mitspielern.'],
     ['shR4Bench', 'Shirabus (Blazing Beach) R4-Bonus bleibt, solange er auf der Bank sitzt', 'b', 'Shirabu BB R4: Der Bonus nach dem Verlassen des Awakenings (+40 % Strength und Spirit) endet laut Spieltabelle beim nächsten Awakening nur, wenn Shirabu dann auf dem Feld steht (52055431 mit ComeOnPlayer). Sitzt er auf der Bank, bleibt der Bonus. An: wie die Tabelle. Aus: endet beim nächsten Awakening, egal wo er ist (bis 4.63.285).'],
