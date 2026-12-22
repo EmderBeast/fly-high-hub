@@ -113,16 +113,42 @@
         <td class="n">${d ? '<span class="done">✓ confirmed</span>' : `<span class="dots"><b>${'●'.repeat(left)}</b>${'○'.repeat(need - left)}</span>${wait[it.k] ? `<br><span class="sub">${wait[it.k]} waiting for check</span>` : ''}`}</td></tr>`; }).join('') || '<tr><td colspan="4">Nothing in this view.</td></tr>';
     $('#more').hidden = list.length <= shown;
   }
+  // Live: die Seite fragt selbst nach (nur solange sie sichtbar ist). Der Dienst antwortet mit ETag, unverändert = 304.
+  const POLL = 60e3;
+  let seen = '', meSeen = '', listSeen = '', busy = false, polls = 0;
+  async function counts() {
+    const id = srv;
+    let t; try { const r = await fetch('/api/client/tests?server=' + encodeURIComponent(id), { cache: 'no-cache' }); if (!r.ok) return false; t = await r.text(); } catch (e) { return false; }
+    if (id !== srv || t === seen) return false;
+    let d; try { d = JSON.parse(t); } catch (e) { return false; }
+    seen = t; n = d.n || {}; wait = d.p || {}; return true;
+  }
+  async function list() {
+    let t; try { const r = await fetch('/client/tests/list.json', { cache: 'no-cache' }); if (!r.ok) return false; t = await r.text(); } catch (e) { return false; }
+    if (t === listSeen) return false;
+    let d; try { d = JSON.parse(t); } catch (e) { return false; }
+    if (!d || !Array.isArray(d.items)) return false;
+    listSeen = t; L = d; head(); return true;
+  }
+  async function summary() { try { const r = await fetch('/api/client/tests?summary=1', { cache: 'no-cache' }); if (r.ok) { sum = await r.json(); servers(); } } catch (e) {} }
   async function pick(id) {
-    srv = id; shown = 150; try { localStorage.setItem('hfh:tests:srv', id); } catch (e) {}
+    srv = id; shown = 150; seen = ''; n = {}; wait = {}; try { localStorage.setItem('hfh:tests:srv', id); } catch (e) {}
     servers(); $('#rows').innerHTML = '<tr><td colspan="4">Loading …</td></tr>';
-    try { const r = await fetch('/api/client/tests?server=' + encodeURIComponent(id)); n = r.ok ? await r.json() : {}; wait = n.p || {}; n = n.n || {}; } catch (e) { n = {}; wait = {}; }
-    rows();
+    await counts(); rows();
+  }
+  async function poll() {
+    if (busy || !L || document.visibilityState !== 'visible') return;
+    busy = true; polls++;
+    try {
+      const l = await list(), c = await counts();
+      if (l || c) { rows(); summary(); me(); }
+      else if (polls % 3 === 0) me();
+    } finally { busy = false; }
   }
   async function me() {
     let r; try { r = await fetch('/api/client/tests?me=1', { credentials: 'same-origin' }); } catch (e) { return; }
-    const box = $('#mebox'); box.hidden = false;
-    if (r.status === 401) { box.innerHTML = `<h2>Your progress</h2><p style="margin:0"><a href="/api/acct/login?back=%2Fclient%2Ftests%2F">Log in with Discord</a> to see your points, your rank and why a match gave no reward.</p>`; return; }
+    const box = $('#mebox'), put = h => { if (h !== meSeen) { meSeen = h; box.innerHTML = h; } }; box.hidden = false;
+    if (r.status === 401) { put( `<h2>Your progress</h2><p style="margin:0"><a href="/api/acct/login?back=%2Fclient%2Ftests%2F">Log in with Discord</a> to see your points, your rank and why a match gave no reward.</p>`); return; }
     if (!r.ok) { box.hidden = true; return; }
     const d = await r.json(), next = L.tiers.find(t => t.pts > d.points), cur = [...L.tiers].reverse().find(t => t.pts <= d.points), st = d.status;
     const hint = !d.client ? 'Your HFH Client is not connected to this Hub account yet (Profile → Connect Hub account).'
@@ -130,9 +156,9 @@
       : st.capture === 0 ? 'Capture is off in your client. Switch on Mods → HUD on Garena + capture.'
       : st.simdata === 0 ? 'Sending is off in your client. Switch on Settings → Help improve the simulator.'
       : st.rewards === 0 ? 'Your matches are sent anonymously. Switch on “Join the rewards” in the client under Help improve the sim.' : '';
-    box.innerHTML = `<h2>Your progress</h2><p><b class="w">${d.points}</b> points${d.rank ? ', rank ' + d.rank : ''}${cur ? ', role <b class="w">' + esc(cur.name) + '</b>' : ''}${next ? '. ' + (next.pts - d.points) + ' more for ' + esc(next.name) : ''}. First proofs: ${d.firsts}.</p>
+    put(`<h2>Your progress</h2><p><b class="w">${d.points}</b> points${d.rank ? ', rank ' + d.rank : ''}${cur ? ', role <b class="w">' + esc(cur.name) + '</b>' : ''}${next ? '. ' + (next.pts - d.points) + ' more for ' + esc(next.name) : ''}. First proofs: ${d.firsts}.</p>
       ${hint ? `<p class="note">${esc(hint)}</p>` : ''}
-      ${d.matches.length ? '<p class="sub" style="margin:0">Your last matches: ' + d.matches.map(m => `${new Date(m.t).toLocaleDateString('en-GB')} ${esc((m.srv || '?').toUpperCase())}: ${m.state ? (m.pts ? '+' + m.pts + ' pts' : esc(WHY[m.why] || m.why || 'no points')) : 'waiting for the check'}`).join(' · ') + '</p>' : '<p class="sub" style="margin:0">No match of yours has arrived yet.</p>'}`;
+      ${d.matches.length ? '<p class="sub" style="margin:0">Your last matches: ' + d.matches.map(m => `${new Date(m.t).toLocaleDateString('en-GB')} ${esc((m.srv || '?').toUpperCase())}: ${m.state ? (m.pts ? '+' + m.pts + ' pts' : esc(WHY[m.why] || m.why || 'no points')) : 'waiting for the check'}`).join(' · ') + '</p>' : '<p class="sub" style="margin:0">No match of yours has arrived yet.</p>'}`);
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -141,15 +167,18 @@
     else if (b.id === 'more') { shown += 300; rows(); }
   });
   $('#kind').addEventListener('change', rows); $('#q').addEventListener('input', rows);
-  (async () => {
-    try { L = await (await fetch('/client/tests/list.json')).json(); } catch (e) { $('#rows').innerHTML = '<tr><td colspan="4">Could not load the list.</td></tr>'; return; }
-    if (!L.servers.some(s => s.id === srv)) srv = 'gl';
-    $('#kind').innerHTML += Object.entries(L.kinds).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  function head() {
+    const kind = $('#kind'), was = kind.value;
+    kind.length = 1; kind.innerHTML += Object.entries(L.kinds).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join(''); kind.value = was;
     $('#need').textContent = L.need;
     $('#roles').innerHTML = L.tiers.map(t => `<span style="border-color:#${t.color.toString(16).padStart(6, '0')};color:#${t.color.toString(16).padStart(6, '0')}">${esc(t.name)} · ${t.pts} pts</span>`).join('');
-    $('#foot').textContent = `List of ${L.v}, game data ${L.data}, simulator ${L.sim}. ${L.items.length} tests. Matches from the Hub's own captures already count.`;
-    servers(); pick(srv); me();
-    try { sum = await (await fetch('/api/client/tests?summary=1')).json(); servers(); } catch (e) {}
+    $('#foot').textContent = `List of ${L.v}, game data ${L.data}, simulator ${L.sim}. ${L.items.length} tests. Matches from the Hub's own captures already count. This page updates by itself.`;
+  }
+  (async () => {
+    if (!(await list())) { $('#rows').innerHTML = '<tr><td colspan="4">Could not load the list.</td></tr>'; return; }
+    if (!L.servers.some(s => s.id === srv)) srv = 'gl';
+    servers(); await pick(srv); me(); summary();
+    setInterval(poll, POLL); document.addEventListener('visibilitychange', poll);
   })();
 })();
 </script>

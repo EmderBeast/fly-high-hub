@@ -242,6 +242,11 @@ ok((await call(bot, UB, { headers: BOT, body: { op: "grant", discord: "333333333
 me = (await call(client, U + "?me=1", { headers: asUser(C) })).j;
 ok(me.ledger[0].src === "grant" && me.ledger[0].note.includes("Emder"), "Vergabe steht im eigenen Stand");
 const sum = (await call(client, U + "?summary=1")).j;
+{ // offene Seiten fragen jede Minute nach: unverändert = 304
+  const req = (h = {}) => client({ request: new Request(U + "?server=gl", { headers: h }), env });
+  const r1 = await req(), tag = r1.headers.get("etag"), r2 = await req({ "if-none-match": tag });
+  ok(r1.status === 200 && !!tag && r2.status === 304 && (await r2.text()) === "", "gleicher Stand: ETag und 304");
+}
 const gl = sum.servers.find((s) => s.id === "gl"), cn = sum.servers.find((s) => s.id === "cn");
 ok(gl.total > 400 && gl.done > 100 && cn.done === 0 && cn.total === LIST.items.length && sum.testers === 3, `Übersicht: Global ${gl.done}/${gl.total}, China ${cn.done}/${cn.total}`);
 // ---------- 20.12.2026: erst prüfen, dann zählen ----------
