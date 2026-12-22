@@ -1,0 +1,263 @@
+{
+ "id": "tab-wiki-sim-accuracy-2026-12-22",
+ "title": "Sim vs. real game: how it works",
+ "tab": "wiki/sim-accuracy",
+ "hq": true,
+ "fps": 30,
+ "poster": 3,
+ "scenes": [
+  {
+   "say": "This is Sim versus real game. The CC simulator is a calculation, not a guarantee, so we take real Club Contest matches on Garena and play the same teams in the simulator.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 110,
+     "y": 200,
+     "lines": [
+      "How it works:",
+      "Sim vs. real game"
+     ],
+     "size": 96,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 116,
+     "y": 500,
+     "text": "For pros · Fly High Hub",
+     "at": 0.3
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_sim-accuracy.webp",
+     "x": 980,
+     "y": 260,
+     "w": 820,
+     "h": 461,
+     "rot": 2,
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Thirty six real matches of eleven teams, and twenty seven of them count. In the main comparison, the simulator starts each match like the real one. Added up, it is less than three percent above the real points. A single match is typically about twelve percent off.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "1 · The result"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_sim-accuracy.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Thirty six",
+       "x": 0.08,
+       "y": 0.55,
+       "s": 1.25
+      },
+      {
+       "cue": "Added up",
+       "x": 0.08,
+       "y": 0.7,
+       "s": 1.3
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Matches",
+     "text": "36 real, 27 counted",
+     "color": "b",
+     "cue": "Thirty six"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Total points",
+     "text": "+2.6 %",
+     "color": "g",
+     "cue": "Added up"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Typical gap",
+     "text": "about 12 % per match",
+     "color": "",
+     "cue": "A single match"
+    }
+   ]
+  },
+  {
+   "say": "Strong teams fit best. Above one hundred million points, eleven of thirteen matches are at most fifteen percent off. Below one hundred million, it is only seven of fourteen. There the simulator usually calculates too high, in one match by almost sixty percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "2 · Strong and weaker teams"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_sim-accuracy-2.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "Strong teams",
+       "x": 0.2,
+       "y": 0.45,
+       "s": 1.12
+      },
+      {
+       "cue": "calculates too high",
+       "x": 0.25,
+       "y": 0.55,
+       "s": 1.14
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Above 100 M",
+     "text": "11 of 13 within 15 %",
+     "color": "g",
+     "cue": "Above one hundred"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Below 100 M",
+     "text": "7 of 14 within 15 %",
+     "color": "r",
+     "cue": "Below one hundred"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Worst match",
+     "text": "+58.8 % too high",
+     "color": "r",
+     "cue": "calculates too high"
+    }
+   ]
+  },
+  {
+   "say": "The page lists every match, and why some do not count, for example because auto was off. Treat every simulator score as an estimate. Luck alone moves a match by about thirteen percent. And for Peak, there is no comparison like this yet.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "3 · Every match"
+    },
+    {
+     "kind": "photo",
+     "src": "vidx/tab-wiki_sim-accuracy-3.webp",
+     "x": 120,
+     "y": 220,
+     "w": 1020,
+     "h": 574,
+     "rot": -1.2,
+     "at": 0.2,
+     "zoom": [
+      {
+       "cue": "why some do not count",
+       "x": 0.05,
+       "y": 0.68,
+       "s": 1.4
+      }
+     ]
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 250,
+     "head": "Not counted",
+     "text": "9 matches, with reason",
+     "color": "k",
+     "cue": "why some do not count"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 380,
+     "head": "Luck",
+     "text": "about ±13 % per match",
+     "color": "",
+     "cue": "Luck alone"
+    },
+    {
+     "kind": "chip",
+     "x": 1230,
+     "y": 510,
+     "head": "Peak",
+     "text": "not checked this way yet",
+     "color": "p",
+     "cue": "for Peak"
+    }
+   ]
+  },
+  {
+   "say": "Share this page with the link below. Next, open the CC simulator rules. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Try it now on",
+      "Fly High Hub"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 510,
+     "text": "fly-high-hub.pages.dev/p/wiki/sim-accuracy",
+     "white": true,
+     "at": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 610,
+     "head": "Next",
+     "text": "CC simulator rules",
+     "color": "g",
+     "cue": "CC simulator rules"
+    },
+    {
+     "kind": "logo",
+     "x": 1300,
+     "y": 260,
+     "at": 0.4,
+     "rot": 4
+    }
+   ]
+  }
+ ]
+}
