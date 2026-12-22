@@ -14299,7 +14299,7 @@ HFH.peakI18n = function (rootEl, lang) {
   }
 };
 })(typeof window !== 'undefined' ? window : globalThis);</script>
-<link rel="stylesheet" href="peak-ui.css"><script src="peak-i18n-ui.js"></script><script src="peak-subs.js"></script><script src="peak-faces.js"></script><script src="peak-art.js"></script><link rel="stylesheet" href="peak-lineup.css"><script src="peak-lineup.js"></script><link rel="stylesheet" href="peak-bench.css"><link rel="stylesheet" href="peak-team.css"><script src="peak-bench.js"></script><script src="peak-bench-why.js"></script>
+<link rel="stylesheet" href="peak-ui.css"><script src="peak-i18n-ui.js"></script><script src="peak-subs.js"></script><script src="peak-faces.js"></script><script src="peak-art.js"></script><link rel="stylesheet" href="peak-lineup.css"><script src="peak-lineup.js"></script><link rel="stylesheet" href="peak-bench.css"><link rel="stylesheet" href="peak-team.css"><link rel="stylesheet" href="peak-matchups.css"><script src="peak-bench.js"></script><script src="peak-bench-why.js"></script>
 <script src="peak-potread-data.js"></script><script src="peak-potread.js"></script><script src="peak-inv.js"></script><script src="peak-inv-i18n.js"></script><script src="peak-prof.js"></script><script src="peak-pvpg.js"></script><script src="peak-play.js"></script><script src="peak-bot.js"></script><script src="peak-points.js"></script><link rel="stylesheet" href="peak-coach.css"><script src="peak-coach.js"></script>
 <link rel="stylesheet" href="peak-tier.css"><link rel="stylesheet" href="peak-tier-look.css"><script src="peak-tier-data-v2.js"></script><link rel="stylesheet" href="peak-pot.css"><script src="peak-pot-data.js"></script><script src="peak-pot.js"></script>
 <script src="peak-meta-time.js"></script><script src="peak-sub-fix.js"></script><script src="peak-meta-res.js"></script><script src="peak-meta-cal.js"></script>
@@ -14597,9 +14597,9 @@ function teamRow(c, w, k, label, btn) {
     : `<div class="pk-bs">${body}</div>`;
   // 08.12.2026: compact view (one row per team: faces, specialty, rating; a tap opens the court)
   const cf = `<button type="button" class="pk-cf" aria-expanded="false" title="Spielfeld zeigen"><span class="pk-cfh">${ids.map(id => headOf(subIn[id] || id)).join('')}${c.li ? `<span class="pk-cfl">${headOf(c.li)}</span>` : ''}</span>${tags}<span class="pk-cfa" aria-hidden="true">▾</span></button>`;
-  return `<div class="pk-row pk-t${k === 0 ? ' top' : ''}"><div class="pk-th"><span class="pk-rk">${k + 1}</span>
+  return `<div class="pk-row pk-t${k === 0 ? ' top' : ''}" data-mukey="${muKey(c)}"><div class="pk-th"><span class="pk-rk">${k + 1}</span>
       <div class="pk-wr"><b>${pct(w)}</b><small>${label}</small><span class="pk-bar"><i style="width:${Math.round(w * 100)}%"></i></span></div>${btn}</div>
-    ${cf}<div class="pk-ln">${line}${tags}</div>${whyBox(c)}</div>`;
+    ${cf}<div class="pk-ln">${line}${tags}</div>${muBox(c)}${whyBox(c)}</div>`;
 }
 // 08.12.2026 (the owner: "eine gute Beschreibung zu den Meta-Teams: warum sie gut sind, welche Spieler gute Chemie haben, warum die
 // Rotation so ist"): a box under every meta team, written from the team's data: game plan (specialty, counters), chemistry (bonds,
@@ -14645,16 +14645,62 @@ function whyText(c) {
     const ml = HFH.memWhyList(pl, S.lang, (id, full) => full ? (ch(id) ? ch(id).name : '') : short(id), esc); if (ml) out.push(['mem', ml]); }
   // 08.12.2026: potentials, coach and bonds with their reason (teamwhy.js)
   if (HFH.teamWhy) { const tw = HFH.teamWhy(c.team, {lang: S.lang, mode: 'peak', nameOf: id => short(id), esc}); if (tw.pot) out.push(['pot', tw.pot]); if (tw.coach) out.push(['coach', tw.coach]); if (tw.bond) out.push(['bond', tw.bond]); }
-  // matchups from the meta table
-  const cell = rk.cell, me = isA ? META.atk.indexOf(c) : META.def.indexOf(c);
-  const opp = (isA ? rk.def : rk.atk).slice(0, 6).map((x, k) => { const j = isA ? x.j : x.i, r = isA ? cell[me + ':' + j] : cell[j + ':' + me]; return r ? {k: k + 1, v: isA ? r[2] : 1 - r[2]} : null; }).filter(Boolean);
-  if (opp.length) { const s = opp.slice().sort((a, b) => b.v - a.v), L = isA ? 'V' : 'A';
-    out.push(['mu', de ? `Gegen die Top 6 der Gegenseite: am besten gegen ${L}${s[0].k} (${pct(s[0].v)}), am schwächsten gegen ${L}${s[s.length - 1].k} (${pct(s[s.length - 1].v)}).` : `Against the other side's top 6: best vs ${L}${s[0].k} (${pct(s[0].v)}), weakest vs ${L}${s[s.length - 1].k} (${pct(s[s.length - 1].v)}).`]); }
+  // the matchups (best and worst opponents) are shown open under the team card since 22.12.2026, see muBox
   return out;
+}
+// 22.12.2026 (the owner: "bau ein, dass die besten Peak-Teams auch anzeigen, gegen welche Teams sie effektiv sind und gegen welche
+// sie Probleme haben", model: "Best against / Struggles against" of a Pokémon team page): under every meta team card two lines,
+// "Stark gegen" (the 2 best matchups, from 55 %) and "Probleme gegen" (the 2 worst, below 50 %), against the MU_N strongest teams of
+// the other side in the chosen pool, straight from the meta table (META.res, 96 matches per pairing, same rules as the page).
+// Each opponent is named by its two players that are rarest in that field (so similar teams can be told apart) and its rank in
+// the list (A1 … / V1 …); a tap jumps to its card. Where the specialties explain the result (one counters the other in this
+// pairing: the defense keeps its specialty, the attacker picks a counter if it can, as in the PvP of the page), it says so.
+const MU_N = 10, MU_GOOD = 0.55, MU_BAD = 0.5;
+const muKey = c => META.atk.includes(c) ? 'a' + META.atk.indexOf(c) : 'd' + META.def.indexOf(c);
+const MU_ASPEC = new Map();
+// the specialty the attack team plays against a defense with specialty ds (the same call as the PvP match: oppSpecialty = ds)
+const muAtkSpec = (c, ds) => { const k = muKey(c) + '|' + (ds || 'none'); if (!MU_ASPEC.has(k)) MU_ASPEC.set(k, pvOf(withCheer(c.team), ds || 'none').specialty || null); return MU_ASPEC.get(k); };
+function muList(c) {
+  const rk = ranking(), isA = META.atk.includes(c), me = isA ? META.atk.indexOf(c) : META.def.indexOf(c);
+  const field = (isA ? rk.def : rk.atk).slice(0, MU_N).map((x, k) => { const j = isA ? x.j : x.i, o = isA ? META.def[j] : META.atk[j], r = isA ? rk.cell[me + ':' + j] : rk.cell[j + ':' + me];
+    return r && o !== c ? {k: k + 1, o, key: muKey(o), v: isA ? r[2] : 1 - r[2]} : null; }).filter(Boolean);
+  const freq = {}; for (const f of field) for (const id of new Set(Object.values(f.o.end).map(Number))) freq[id] = (freq[id] || 0) + 1;
+  for (const f of field) {
+    // the two players that tell this opponent apart: rarest in the field first, the coach's target (main scorer) breaks ties
+    const tg = f.o.team && f.o.team.coach && +f.o.team.coach.target, ids = [...new Set(Object.values(f.o.end).map(Number))].filter(id => ch(id));
+    f.ids = ids.sort((a, b) => (freq[a] - freq[b]) || ((b === tg) - (a === tg))).slice(0, 2);
+    const ds = metaInfo(isA ? f.o : c).spec, as = muAtkSpec(isA ? c : f.o, ds), mine = isA ? as : ds, theirs = isA ? ds : as;
+    f.cnt = mine && theirs && HFH.COUNTERS[mine] === theirs ? ['me', mine, theirs] : theirs && (!mine || HFH.COUNTERS[theirs] === mine) ? ['they', theirs, mine] : null;
+  }
+  return {field, isA, pool: S.pool};
+}
+function muChip(f, isA, good) {
+  const de = S.lang === 'de', L = isA ? 'V' : 'A', inList = f.k <= 8, nm = f.ids.map(id => esc(short(id))).join(' + ');
+  let why = '';
+  if (f.cnt && (f.cnt[0] === 'me') === good) why = f.cnt[0] === 'me'
+    ? (de ? `dein ${SPEC_EN[f.cnt[1]]} kontert ihr ${SPEC_EN[f.cnt[2]]}` : `your ${SPEC_EN[f.cnt[1]]} counters their ${SPEC_EN[f.cnt[2]]}`)
+    : f.cnt[2] ? (de ? `ihr ${SPEC_EN[f.cnt[1]]} kontert dein ${SPEC_EN[f.cnt[2]]}` : `their ${SPEC_EN[f.cnt[1]]} counters your ${SPEC_EN[f.cnt[2]]}`)
+    : (de ? `ihr ${SPEC_EN[f.cnt[1]]} kontert dich (du hast keine Specialty)` : `their ${SPEC_EN[f.cnt[1]]} counters you (no specialty)`);
+  const inner = `<span class="pk-muh">${f.ids.map(id => headOf(id)).join('')}</span><span class="pk-mut"><span class="pk-mun"><i>${L}${f.k}</i> ${nm}</span>${why ? `<small>${why}</small>` : ''}</span><b class="pk-muv">${pct(f.v)}</b>`;
+  const title = esc(f.o.names.join(', '));
+  return inList ? `<button type="button" class="pk-muc" data-mujump="${f.key}" title="${title}">${inner}</button>` : `<span class="pk-muc" title="${title}">${inner}</span>`;
+}
+function muBox(c) {
+  let M; try { M = muList(c); } catch (e) { return ''; }
+  const de = S.lang === 'de', {field, isA} = M; if (field.length < 2) return '';
+  const desc = field.slice().sort((a, b) => b.v - a.v), asc = desc.slice().reverse();
+  const good = desc.filter(f => f.v >= MU_GOOD).slice(0, 2), bad = asc.filter(f => f.v < MU_BAD).slice(0, 2);
+  const row = (cls, icon, head, list, g, empty) => `<div class="pk-mur ${cls}"><span class="pk-mul"><span aria-hidden="true">${icon}</span> ${head}</span><span class="pk-mucs">${list.length ? list.map(f => muChip(f, isA, g)).join('') : empty}</span></div>`;
+  const noBad = de ? `<span class="pk-mue">Kein Konter unter den Top ${field.length}. Am knappsten:</span>${muChip(asc[0], isA, false)}` : `<span class="pk-mue">No counter in the top ${field.length}. Closest:</span>${muChip(asc[0], isA, false)}`;
+  const noGood = de ? `<span class="pk-mue">Gegen keinen klar vorne. Am besten:</span>${muChip(desc[0], isA, true)}` : `<span class="pk-mue">Not clearly ahead of anyone. Best:</span>${muChip(desc[0], isA, true)}`;
+  const pool = S.pool === 'japan' ? 'Japan' : 'Global', n = META.seeds || 96;
+  const note = de ? `${isA ? 'Siegquote' : 'Gehalten'} gegen die ${field.length} stärksten ${isA ? 'Verteidigungen' : 'Angriffe'} in ${pool}, je ${n} Matches pro Paarung (Zufall etwa ±5 Punkte).`
+    : `${isA ? 'Win rate' : 'Held'} against the ${field.length} strongest ${isA ? 'defenses' : 'attacks'} in ${pool}, ${n} matches per pairing (luck about ±5 points).`;
+  return `<div class="pk-mu" data-noi18n>${row('good', '💪', de ? 'Stark gegen' : 'Best against', good, true, noGood)}${row('bad', '⚠️', de ? 'Probleme gegen' : 'Struggles against', bad, false, noBad)}<small class="pk-mux">${note}</small></div>`;
 }
 function whyBox(c) {
   const de = S.lang === 'de', key = (META.atk.includes(c) ? 'a' : 'd') + (META.atk.includes(c) ? META.atk.indexOf(c) : META.def.indexOf(c));
-  const H = {mem: de ? 'Memories' : 'Memories', plan: de ? 'Spielidee' : 'Game plan', chem: de ? 'Chemie' : 'Chemistry', rot: de ? 'Aufstellung und Rotation' : 'Lineup and rotation', mu: de ? 'Gegen wen' : 'Matchups', pot: de ? 'Potentials: warum dieses Set' : 'Potentials: why this set', coach: 'Coach', bond: de ? 'Bonds' : 'Bonds'};
+  const H = {mem: de ? 'Memories' : 'Memories', plan: de ? 'Spielidee' : 'Game plan', chem: de ? 'Chemie' : 'Chemistry', rot: de ? 'Aufstellung und Rotation' : 'Lineup and rotation', pot: de ? 'Potentials: warum dieses Set' : 'Potentials: why this set', coach: 'Coach', bond: de ? 'Bonds' : 'Bonds'};
   let body; try { body = whyText(c).map(([k, t]) => ['mem', 'pot', 'coach', 'bond'].includes(k) ? `<div><b class="pk-whyk">${H[k]}</b>${t}</div>` : `<p><b class="pk-whyk">${H[k]}</b> ${t}</p>`).join(''); } catch (e) { body = ''; }
   const w = WHY.get(key);
   return `<details class="pk-why" data-why="${key}" data-noi18n><summary>${de ? 'Warum ist das Team stark?' : 'Why is this team strong?'}</summary>${body}<p class="pk-whyc"><b class="pk-whyk">${de ? 'Wer trägt das Team' : 'Who carries the team'}</b> <span>${w ? w : (de ? 'wird gemessen …' : 'measuring …')}</span></p></details>`;
@@ -15829,6 +15875,10 @@ function init() {
   document.addEventListener('click', e => {
     const v = e.target.closest && e.target.closest('[data-pkview]');
     if (v) { S.compact = v.dataset.pkview === '1'; store.set('compact', S.compact); document.body.classList.toggle('pk-compact', S.compact); document.querySelectorAll('[data-pkview]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.pkview === '1') === S.compact))); return; }
+    const mj = e.target.closest && e.target.closest('[data-mujump]');
+    if (mj) { const r = document.querySelector(`#view .pk-row[data-mukey="${mj.dataset.mujump}"]`); if (!r) return;
+      if (S.compact && !r.classList.contains('open')) { r.classList.add('open'); const cf = r.querySelector('.pk-cf'); if (cf) cf.setAttribute('aria-expanded', 'true'); }
+      r.scrollIntoView({behavior: 'smooth', block: 'center'}); r.classList.remove('pk-muflash'); void r.offsetWidth; r.classList.add('pk-muflash'); return; }
     const f = e.target.closest && e.target.closest('.pk-cf');
     if (f) { const r = f.closest('.pk-row'), on = !r.classList.contains('open'); r.classList.toggle('open', on); f.setAttribute('aria-expanded', String(on)); }
   });

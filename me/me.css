@@ -142,3 +142,4 @@ details.more { margin-top: 6px; } details.more summary { cursor: pointer; color:
 .club-review section { margin:8px 0; }
 .cr-controls input { flex:1; min-width:90px; accent-color:var(--accent); }
 .lb [data-review] { display:block; margin-top:5px; }
+.club-open { color:#f5b84a; }
