@@ -538,6 +538,7 @@
       ${summary}<div class="club-weeks">${bars}</div></section>`;
   }
   async function renderLb(append = false) {
+    document.querySelector('dialog.club-review[open]')?.close();
     const club = cur === 'club';
     if (club) lbKind = 'cc';
     const el = $(club ? '#pg-club' : '#pg-leaderboard'), reg = P.reg === 'jp' ? 'jp' : 'gl';
@@ -621,14 +622,14 @@
       if (d.hasMore) h += '<button type="button" class="btn sm" data-lb-all>' + T('Gesamte Liste als CSV', 'Export all rows as CSV') + '</button>';
       const fmt = v => lbKind === 'mg' ? pc(v) : Math.round(v).toLocaleString(de ? 'de-DE' : 'en-US');
       if (week) h += `<p class="small muted">${T('Änderung zum Bestwert der Vorwoche. Ein Strich bedeutet, dass kein Vergleichswert vorliegt.', 'Change from the previous week’s best. A dash means no previous score is available.')}</p>`;
-      h += `<table class="lb"><thead><tr><th>#</th><th>${T('Spieler', 'Player')}</th><th class="hide-s">${club ? T('Regionsplatz','Region rank') : 'Info'}</th><th style="text-align:right">${esc(LB[lbKind][1])}</th></tr></thead><tbody>${d.rows.map(r => {
+      h += `<table class="lb"><thead><tr><th>#</th><th>${T('Spieler', 'Player')}</th><th class="hide-s">${club ? T('Regionsplatz','Region rank') : 'Info'}</th><th style="text-align:right">${esc(LB[lbKind][1])}</th></tr></thead><tbody>${d.rows.map((r,i) => {
         const ribbon = lbKind === 'cc' && r.rank <= 3 ? ' class="award ' + (r.rank === 1 ? 'gold' : 'silver') + '"' : '';
         const delta = r.previous == null ? null : r.value - r.previous;
         const change = !week ? '' : delta == null ? '<small class="delta">—</small>' :
           `<small class="delta ${delta > 0 ? 'up' : delta < 0 ? 'down' : ''}" title="${T('Vorwoche', 'Previous week')}: ${fmt(r.previous)}">${delta > 0 ? '+' : ''}${fmt(delta)}</small>`;
         const av = r.cos && D.cards[r.cos.avatar] ? `<img src="${head(r.cos.avatar)}" alt="" style="width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:6px">` : '';
         const regional = club && r.regionRank ? '#' + fmt(r.regionRank) : '';
-        return `<tr${ribbon}><td class="rk"><span>${r.rank}</span></td><td class="lb-player">${av}${r.cos && r.cos.badge !== false ? '<span class="hfhb">HFH</span>' : ''}<b>${esc(r.name || '?')}</b>${club && r.mine ? ` <span class="club-self">${T('Du','You')}</span>` : ''}${r.cos && r.cos.title_text ? ` <small class="muted">${esc(r.cos.title_text)}</small>` : ''}${regional ? `<small class="club-region">Region ${regional}</small>` : ''}</td><td class="hide-s small muted">${regional || esc(r.extra || '')}</td><td class="n">${fmt(r.value)}${change}</td></tr>`;
+        return `<tr${ribbon}><td class="rk"><span>${r.rank}</span></td><td class="lb-player">${av}${r.cos && r.cos.badge !== false ? '<span class="hfhb">HFH</span>' : ''}<b>${esc(r.name || '?')}</b>${club && r.mine ? ` <span class="club-self">${T('Du','You')}</span>` : ''}${r.cos && r.cos.title_text ? ` <small class="muted">${esc(r.cos.title_text)}</small>` : ''}${regional ? `<small class="club-region">Region ${regional}</small>` : ''}${club && r.review ? `<button class="btn sm" data-review="${i}">${T('CC-Details','CC details')}</button>` : ''}</td><td class="hide-s small muted">${regional || esc(r.extra || '')}</td><td class="n">${fmt(r.value)}${change}</td></tr>`;
       }).join('')}</tbody></table><p class="small muted">${T('Stand', 'Updated')}: ${new Date(d.at || Date.now()).toLocaleString(de ? 'de-DE' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</p>`;
     }
     if (lbRows.length) {
@@ -650,6 +651,7 @@
   const PAGES = { 'for-you': renderMe, save: renderSave, banners: renderBanners, 'jp-preview': renderJp, meta: renderMeta, leaderboard: renderLb, club: renderLb };
   let cur = null;
   function showPage(p) {
+    document.querySelector("dialog.club-review[open]")?.close();
     if (!PAGES[p]) p = 'for-you';
     if (p !== cur && (cur === 'club' || cur === 'leaderboard')) {
       ++lbRequest;
@@ -678,6 +680,13 @@
     const cc = e.target.closest('[data-cc]'); if (cc) { const pl = $('#pg-for-you')._plan; if (!pl) return; const k = cc.dataset.cc;
       const r = k === 'best' ? pl.best : /^alt/.test(k) ? pl.alt[+k.slice(3)] : pl.close[+k.slice(5)]; if (r) toCC(r, T('Für dich', 'For you') + ' · ' + name(r.id)); return; }
     const js = e.target.closest('[data-jps]'); if (js) { jpSort = js.dataset.jps; renderJp(); return; }
+    const review = e.target.closest('[data-review]');
+    if (review && cur === 'club' && boardDownload?.account) {
+      const row = lbRows[+review.dataset.review];
+      if (row?.review) return window.clubReview({ref:row.review,account:boardDownload.account,
+        region:boardDownload.params.get('region'),week:boardDownload.params.get('week'),player:row.name,
+        T,name,esc,mine:row.mine,refresh:()=>renderLb()});
+    }
     const weekButton = e.target.closest('.club-week[data-week]');
     if (weekButton) { lbWeek = weekButton.dataset.week; return renderLb(); }
     const exportButton = e.target.closest('[data-lb-all]');
