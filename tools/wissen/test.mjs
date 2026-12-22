@@ -24,6 +24,8 @@ for (const [q, want] of [
   ["Kenma TE peak potentials", "Peak potentials: Kenma Kozume (Term-End)"],
   ["Kenma TE peak tier", "Peak tier list: Kenma Kozume (Term-End)"],
   ["Korai CC tier test", "Korai Hoshiumi (Winter Sports) CC tier test"],
+  ["Korai CC resonance steps", "CC resonance steps: Korai Hoshiumi (Winter Sports)"],
+  ["is R2 enough or do I need R4", "Resonance steps: is R2 enough"],
   ["best CC team Global vs Power", "Best CC team Global vs Power"],
   ["best CC team JP vs Quick", "Best CC team JP vs Quick"],
   ["peak meta global attack #1", "Peak meta: Global attack team #1"],

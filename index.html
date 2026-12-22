@@ -47,7 +47,7 @@
 <script>
 // Adressen bleiben wie bisher "#<app>/<seite>" (wiki, cc, peak): Bot, Discord-Links, Teilen-Seiten und guide.js hängen daran.
 // Neu dazu: Bereichs-Übersichten "#cc-home", "#peak-home", "#pulls", "#cards", "#events", "#more", "#pro" und Kurzadressen wie "#players" (siehe hub/shell.js).
-const TABS = { wiki:"wiki/", cc:"cc/", peak:"peak/", scan:"scan/", pot:"pot/", me:"me/", com:"com/" };
+const TABS = { wiki:"wiki/", cc:"cc/", peak:"peak/", scan:"scan/", pot:"pot/", reso:"reso/", me:"me/", com:"com/" };
 // Unterseiten-Adressen: #wiki/players, #cc/tierlist, #peak/meta ... (Reihenfolge = Knöpfe in der linken Leiste)
 const PAGES = {
   wiki: ["home","team-builder","videos","cc-videos","peak-videos","players","memories","coaches","schools","bonds","banners","release-plan","codes","events","club-contest","formula","sources","substitutions","sim-accuracy","tier-list","diamond-calculator","gacha-calculator","exercising-questions","exercising-bot","exercising-cards"],
@@ -55,6 +55,7 @@ const PAGES = {
   peak: ["meta","lineup","inventory","improve","ai-coach","tierlist","potentials","hfh-bot","rules"],
   scan: ["team","account","pots","app"],
   pot:  ["perfect","perfect-peak"],
+  reso: ["cc","peak"],
   me:   ["for-you","save","banners","jp-preview","meta","club","leaderboard"],
   com:  ["feed"]
 };

@@ -1,0 +1,47 @@
+/* Fly High Hub – Resonance (22.12.2026): baut auf pot/pot.css auf (Farben, Karten, Chips), hier nur die Skala und die Tabellen. */
+.h1m { color: var(--accent); }
+.sum.rsum { grid-template-columns: 52px minmax(150px, 230px) minmax(0, 1fr) 18px; }
+.vd { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 3px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 700; color: var(--ink); background: rgba(7,20,28,.55); }
+.vd i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.vd.e1 i { background: var(--good); } .vd.e2 i { background: var(--good); } .vd.e3 i { background: var(--warn); } .vd.e4 i { background: var(--warn); } .vd.e5 i, .vd.e6 i { background: var(--bad); }
+/* Skala: sechs Stufen nebeneinander, Balken = Stärke auf dieser Stufe (ein Farbton), darunter Wert und Rang-Buchstabe */
+.sc { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; align-items: end; min-width: 0; max-width: 520px; }
+.sc .st { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 2px 0; border-radius: 6px; }
+.sc .st.at { background: var(--accent-soft); outline: 1px solid rgba(99,212,226,.45); }
+.sc .bw { height: 30px; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.sc .b { width: 70%; max-width: 44px; min-height: 2px; background: var(--accent); border-radius: 4px 4px 0 0; opacity: .9; }
+.sc .st.en .b { background: var(--gold); }
+.sc .lb { font-size: 11px; font-weight: 800; color: var(--ink-2); }
+.sc .vl { font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.tr { display: inline-block; min-width: 18px; text-align: center; border-radius: 4px; font-size: 11px; font-weight: 800; color: #1b1300; padding: 0 3px; }
+.gl { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; white-space: nowrap; }
+.gl i { font-style: normal; font-size: 11px; border-radius: 4px; padding: 0 5px; color: #062026; }
+.gl.c2 i { background: var(--good); } .gl.c1 i { background: var(--warn); } .gl.c0 i { background: #6f8792; color: #fff; }
+.rt { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rt th, .rt td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(36,72,90,.6); vertical-align: top; }
+.rt th { color: var(--ink-3); font-weight: 600; font-size: 12px; } .rt td.num, .rt th.num { text-align: right; white-space: nowrap; }
+.rt tr.en td { background: rgba(245,197,66,.08); } .rt tr.at td { background: var(--accent-soft); }
+.rtw { overflow-x: auto; }
+.ans { font-size: 15px; margin: 10px 0 4px; } .ans b { color: var(--gold); }
+.why { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.why li { border-left: 3px solid var(--line); padding: 2px 0 2px 10px; } .why li.c2 { border-left-color: var(--good); } .why li.c1 { border-left-color: var(--warn); }
+.why h4 { margin: 0 0 3px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.why p { margin: 2px 0; color: var(--ink-2); font-size: 13px; } .why p b { color: var(--ink); }
+.why .sx { color: var(--ink-3); } .why .fx { background: rgba(7,20,28,.55); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+.tg { margin: 14px 0 4px; display: flex; align-items: center; gap: 10px; } .tg .tr { font-size: 15px; min-width: 30px; padding: 2px 6px; } .tg small { color: var(--ink-3); }
+.pk-team { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 4px 0 8px; font-size: 12px; color: var(--ink-3); }
+.pk-team img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: top; background: #0b1c27; border: 1px solid var(--line); } .pk-team img.me { border-color: var(--gold); }
+.lnk { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; font-size: 13px; }
+@media (max-width: 720px) {
+  .sum.rsum { grid-template-columns: 44px minmax(0, 1fr) 18px; } .sum.rsum .sc { grid-column: 1 / -1; max-width: none; }
+  .sum.rsum .hd { width: 44px; height: 44px; }
+}
+.chips:empty { display: none; }
+
+/* Kurz gesagt: die Antwort in drei Zeilen über der Liste */
+.short { margin: 0 0 14px; }
+.short h3 { margin: 0 0 6px; }
+.short p { margin: 0 0 6px; }
+.shortl { margin: 0 0 8px; padding-left: 18px; }
+.shortl li { margin: 3px 0; line-height: 1.5; }
+.shortl a { white-space: nowrap; }

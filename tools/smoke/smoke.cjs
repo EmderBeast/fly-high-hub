@@ -47,7 +47,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
   // Hülle (Umbau 13.12.2026): Bereichs-Übersichten, Kurzadressen, alte deutsche Links, Handy + Deutsch
   const ROUTES = [['cc-home', 'cc-home'], ['peak-home', 'peak-home'], ['pulls', 'pulls'], ['cards', 'cards'], ['exercising', 'exercising'], ['tiers', 'wiki/tier-list'], ['events', 'events'], ['more', 'more'], ['pro', 'pro'],
     ['teams', 'cc-home'], ['tools', 'pulls'], ['calculators', 'pulls'],   // alte Bereichs-Adressen (bis 17.12.2026)
-    ['players', 'wiki/players'], ['perfect-potentials', 'cc/potentials'], ['pot/perfect', 'cc/potentials'], ['pot/perfect-peak', 'peak/potentials'], ['cc/potential-guide', 'cc/potentials'], ['cc-simulator', 'cc/lineup'], ['peak-meta', 'peak/meta'], ['cc/meta', 'cc/meta'], ['videos', 'wiki/videos'], ['cc-videos', 'wiki/cc-videos'], ['peak-videos', 'wiki/peak-videos'],
+    ['players', 'wiki/players'], ['perfect-potentials', 'cc/potentials'], ['pot/perfect', 'cc/potentials'], ['pot/perfect-peak', 'peak/potentials'], ['reso/cc', 'cc/resonance'], ['peak/resonance', 'peak/resonance'], ['resonance', 'cc/resonance'], ['cc/potential-guide', 'cc/potentials'], ['cc-simulator', 'cc/lineup'], ['peak-meta', 'peak/meta'], ['cc/meta', 'cc/meta'], ['videos', 'wiki/videos'], ['cc-videos', 'wiki/cc-videos'], ['peak-videos', 'wiki/peak-videos'],
     ['wiki/spieler', 'wiki/players'], ['wiki/kommende-events', 'wiki/events'], ['cc/bestes-team', 'cc/best-team'], ['peak/aufstellung', 'peak/lineup'],
     ['wiki/player-1101', 'wiki/player-1101'], ['', 'wiki/home']];
   if (!process.env.ONLY) for (const [vp, loc] of [[{ width: 1280, height: 900 }, 'en-US'], [{ width: 390, height: 800 }, 'de-DE']]) {
@@ -159,11 +159,12 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
         if (!(await p.isVisible('#top #topopts .langSel')) || !(await p.isVisible('#top #topopts .mode'))) errs.push('language / view not in the header');
         if (await p.$('#bar .langSel, #bar .mode')) errs.push('language / view still in the tab bar');
         if (await p.evaluate(() => { const e = document.getElementById('top'); return e.scrollWidth > e.clientWidth + 1; })) errs.push('header overflows');
-        // CC und Peak haben dieselben sechs Punkte in derselben Reihenfolge (Emder 17.12.2026), erst danach kommt, was es nur auf einer Seite gibt
-        const six = a => p.evaluate(a => [...new Set([...document.querySelectorAll(`#bar .dd[data-a="${a}"] a[href^="#"]`)].map(e => e.getAttribute('href').slice(1)).filter(h => h.includes('/')))].slice(0, 6).join(' '), a);
+        // CC und Peak haben dieselben Punkte in derselben Reihenfolge (Emder 17.12.2026), erst danach kommt, was es nur auf einer Seite gibt.
+        // 22.12.2026: sieben statt sechs, die Resonanz-Seite (reicht R2?) steht auf beiden Seiten nach den Potentials
+        const six = a => p.evaluate(a => [...new Set([...document.querySelectorAll(`#bar .dd[data-a="${a}"] a[href^="#"]`)].map(e => e.getAttribute('href').slice(1)).filter(h => h.includes('/')))].slice(0, 7).join(' '), a);
         const ccSix = await six('cc-home'), pkSix = await six('peak-home');
-        if (ccSix !== 'cc/lineup cc/potentials cc/meta cc/ai-coach cc/inventory wiki/cc-videos') errs.push('CC menu order: ' + ccSix);
-        if (pkSix !== 'peak/lineup peak/potentials peak/meta peak/ai-coach peak/inventory wiki/peak-videos') errs.push('Peak menu order: ' + pkSix);
+        if (ccSix !== 'cc/lineup cc/potentials cc/resonance cc/meta cc/ai-coach cc/inventory wiki/cc-videos') errs.push('CC menu order: ' + ccSix);
+        if (pkSix !== 'peak/lineup peak/potentials peak/resonance peak/meta peak/ai-coach peak/inventory wiki/peak-videos') errs.push('Peak menu order: ' + pkSix);
       } else {
         const bot = await p.evaluate(() => [...document.getElementById('bottom').children].map(e => e.getAttribute('href') || '.' + e.className.split(' ')[0]).join(' '));
         if (bot !== '#wiki/home #cc-home #peak-home #wiki/team-builder .bmore') errs.push('bottom bar: ' + bot);

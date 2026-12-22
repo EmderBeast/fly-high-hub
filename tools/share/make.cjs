@@ -4,12 +4,13 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
 const ROOT = process.argv[2], BASE = process.argv[3] || 'http://localhost:8765', SITE = 'https://fly-high-hub.pages.dev';
 const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const PAGES = eval('(' + src.slice(src.indexOf('const PAGES = {') + 14, src.indexOf('};', src.indexOf('const PAGES = {')) + 1) + ')');
-const TABN = { wiki: 'HFH Wiki', cc: 'CC Simulator', peak: 'Peak Challenge', scan: 'Team Scanner', pot: 'Potentials' };
+const TABN = { wiki: 'HFH Wiki', cc: 'CC Simulator', peak: 'Peak Challenge', scan: 'Team Scanner', pot: 'Potentials', reso: 'Resonance' };
 const DESC = { wiki: 'Haikyu!! FLY HIGH wiki straight from the game data: players, memories, bonds, banners, events and more.',
   cc: 'Club Contest simulator for Haikyu!! FLY HIGH: build your lineup and simulate matches.',
   peak: 'Peak Challenge simulator for Haikyu!! FLY HIGH: lineups, meta and tier list.',
   scan: 'Team Scanner for Haikyu!! FLY HIGH: upload a lineup screenshot and check it in the CC simulator.',
-  pot: 'Haikyu!! FLY HIGH: the perfect potentials for every card. Sets, main stats, substats with exact values and the Stat Buff totals to aim for.' };
+  pot: 'Haikyu!! FLY HIGH: the perfect potentials for every card. Sets, main stats, substats with exact values and the Stat Buff totals to aim for.',
+  reso: 'Haikyu!! FLY HIGH: is R2 enough or does the card need R4? Every resonance step of every card measured in its own best team, for Club Contest and Peak.' };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 function page(tab, pg, title, img) {
   const url = `${SITE}/${tab}/${pg}/`, to = `/#${tab}/${pg}`, t = `${title} – ${TABN[tab]} | Fly High Hub`;
