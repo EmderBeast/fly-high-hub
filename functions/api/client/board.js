@@ -182,6 +182,7 @@ async function get(env, url, req) {
     if (requested && !own.has(requested)) return err("account_unavailable",409);
     selected = requested || mine.find(r => r.week === week)?.game_uid || accounts[0]?.id;
     const membership = mine.find(r => r.game_uid === selected && r.week === week);
+    if (!membership && url.searchParams.has("review")) return err("not_shared",404);
     if (!membership) return json({kind,region,week,accounts,selected,joined:false,rows:[],hasMore:false});
     club = membership.club;
     const ref = url.searchParams.get("review");

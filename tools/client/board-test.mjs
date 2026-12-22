@@ -102,6 +102,9 @@ const ref = await refOf(), shown = await detail("1",ref);
 ok(ref && shown.j.tactics?.gear.length===7 && shown.j.tactics.gear[0][4][0][3][0][1]===2 && shown.j.replay?.length===1 && !("raw" in shown.j) &&
   !("game_uid" in shown.j) && !JSON.stringify(raw.prepare("SELECT details FROM club_review").all()).includes("never stored"),
   "Private review: allowlisted fields only");
+const missing = await board({env,request:new Request("https://x/api/client/board"+clubPath.replace("now",priorWeek)+"&review="+ref,
+  {headers:{cookie:"hfh_s="+fixture,"X-HFH-Account":"2"}})});
+ok(missing.status===404 && missing.headers.get("cache-control")==="no-store","A review without membership returns no details");
 ok((await detail("2",ref)).s===404 && (await get(clubPath+"&review="+ref)).s===401 &&
   (await get("?kind=cc&week=now")).j.rows.every(r=>!("review" in r)), "No reviews outside club or on public board");
 ok(JSON.stringify(shown.j.replay[0][7])==="[[1101,5,true,false],[0,6,false,false]]","Ordered contacts with anonymous opponent");
