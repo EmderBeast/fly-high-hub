@@ -24,6 +24,16 @@ const GROUP = {
   BlockPowerQuick: ['Block', 'Power', 'Quick'], BlockQuick: ['Block', 'Quick']
 };
 const OFFENSIVE = {serve: true, set: true, spike: true, dump: true};
+// the groups a stat belongs to (Power: atk, all ...), looked up once per stat
+const GROUPS_OF = new Map();
+const groupsOf = (stat) => { let g = GROUPS_OF.get(stat); if (!g) GROUPS_OF.set(stat, g = Object.keys(GROUP).filter(k => k !== stat && GROUP[k].includes(stat))); return g; };
+// the auras that touch a stat, in the order they were registered (auras are only ever added). Kept per match and stat: modsFor
+// runs for every stat read, and going through all auras each time was a large part of a match's computing time
+const aurasOf = (sim, stat, groups) => {
+  let c = sim._auraIdx; if (!c || c.n !== sim.auras.length) c = sim._auraIdx = {n: sim.auras.length, by: new Map()};
+  let l = c.by.get(stat); if (!l) c.by.set(stat, l = sim.auras.filter(a => a.stat === stat || groups.includes(a.stat)));
+  return l;
+};
 HFH.C = {STATS, SEC, FRONT, BACK, DIAG, GROUP};
 HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receive'};
 
@@ -393,12 +403,13 @@ HFH.migrateCC = cc => {
 };
 
 // ---------------------------------------------------------------- params helpers
+// the numbers of a parameter text ("10/12/15"), split once: the skills read them all through the match
+const PVALS = new Map();
 HFH.pval = function (str, lv) {
   if (str == null) return 0;
-  const parts = String(str).split('/');
-  const i = clamp((lv || parts.length) - 1, 0, parts.length - 1);
-  const v = parseFloat(parts[i]);
-  return isNaN(v) ? 0 : v;
+  let vals = PVALS.get(str);
+  if (!vals) PVALS.set(str, vals = String(str).split('/').map(x => { const v = parseFloat(x); return isNaN(v) ? 0 : v; }));
+  return vals[clamp((lv || vals.length) - 1, 0, vals.length - 1)];
 };
 
 // Fixed values that count like the character's own values (multiplied by the match percentages): memory and potential
@@ -672,10 +683,10 @@ class Sim {
     // flat: fixed values that the match percentages multiply (memory and potential values, cheers, collection, coach);
     // late: fixed values from skills, bonds and other effects in the match, added after the percentages (see statOf)
     let flat = 0, late = 0, pct = 0, mul = 1, base = 0;
-    const match = (s) => s === stat || (GROUP[s] && GROUP[s].includes(stat));
-    for (const b of p.buffs) if (match(b.stat)) { const v = b.val * (b.stacks || 1); if (b.mode === 'flat') { if (HFH.staticFlat(b)) flat += v; else late += v; } else if (b.mode === 'mul') mul *= v; else if (b.mode === 'base') base += v; else pct += v; }
+    const groups = groupsOf(stat);
+    for (const b of p.buffs) if (b.stat === stat || groups.includes(b.stat)) { const v = b.val * (b.stacks || 1); if (b.mode === 'flat') { if (HFH.staticFlat(b)) flat += v; else late += v; } else if (b.mode === 'mul') mul *= v; else if (b.mode === 'base') base += v; else pct += v; }
     const mb = !!this.cc.memBench;
-    for (const a of this.auras) if (match(a.stat) && (mb || a.bench || !a.from || a.from.kind !== 'mem' || !a.from.p || a.from.p.onCourt) && a.on(p)) { let v = typeof a.val === 'function' ? a.val(p) : a.val; if (v !== v) v = a.mode === 'mul' ? 1 : 0; if (a.mode === 'flat') late += v; else if (a.mode === 'mul') mul *= v; else if (a.mode === 'base') base += v; else pct += v; }
+    for (const a of aurasOf(this, stat, groups)) if ((mb || a.bench || !a.from || a.from.kind !== 'mem' || !a.from.p || a.from.p.onCourt) && a.on(p)) { let v = typeof a.val === 'function' ? a.val(p) : a.val; if (v !== v) v = a.mode === 'mul' ? 1 : 0; if (a.mode === 'flat') late += v; else if (a.mode === 'mul') mul *= v; else if (a.mode === 'base') base += v; else pct += v; }
     if (!this.cc.lateFlat) { flat += late; late = 0; }
     return {flat, late, pct, mul, base};
   }
