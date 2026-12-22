@@ -4519,7 +4519,11 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 // CALIB 41 (22.12.2026): Hinata (Jazz) R4 as the game table (rule hjR4Tab).
 // CALIB 42 (22.12.2026, version 4.63.311): Iwaizumi (School Festival) S4: the S3 penalty, Reflex and Spirit count for the receive that
 //   casts them (rule iwS4Now). Game table skill 55024111 and 104 of 104 ult receives of 10 captured CC matches.
-HFH.CALIB = 42;
+// CALIB 43 (22.12.2026, version 4.63.312): who plays the ball at block and receive on auto, as the game's order (game code
+//   FilterReleasableSkills / GetAutoReleaseSkill, CC captures with auto on: attack 142 of 142, receive 138 of 138, block 175 of 175):
+//   a real Ult for the action, then any other ready skill for it, then the highest current value, no coin flips. Three rules, each
+//   can be switched alone: pickSkillFirst on, blockUltRand off, blockLeadNear 0. The attack already worked like this.
+HFH.CALIB = 43;
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   finishLastRally: true, blockTimeOnce: true, pSpikePoint: 1, firstSpikeReceived: 'prob', memBench: false,
@@ -4702,10 +4706,16 @@ HFH.defaultCC = () => ({
                               // false: not, 4.55 to 4.63.197)
   stackTimers: true,          // 4.63.201: buffs marked own (Sugawara AS R4) run out stack by stack, each after its own duration (server,
                               // 51025421 at Korai's Ult spikes always 1 stack); false: one timer for all stacks, restarted by every new one
-  blockLeadNear: 10,          // no block Ult ready: the two highest Block values within 10 % -> one of them leads at random (4.63.200, server:
-                              // Kuroo 19, Hirugami 13 times; normal blocks per match Kuroo 3.8 / Hirugami 3.2, before 4.5 / 2.3); 0 = the higher one
-  blockUltRand: true,         // two or more players with a ready block Ult: the block leader is one of them at random (4.63.198, server: Hirugami
-                              // 11, Kuroo 9 of 20 such blocks; false: the higher Block stat, up to 4.63.197)
+  blockLeadNear: 0,           // 4.63.312: 0 = the higher Block leads, as the game's auto order (175 of 175 blocks with auto on). 10 (4.63.200 to
+                              // 4.63.311): no block Ult ready and the two highest Block values within 10 % -> one of them leads at random (server:
+                              // Kuroo 19, Hirugami 13 times)
+  blockUltRand: false,        // 4.63.312: false = of two or more players with a ready block Ult the higher Block leads, as the game's auto order.
+                              // true (4.63.198 to 4.63.311): one of them at random (server: Hirugami 11, Kuroo 9 of 20 such blocks)
+  pickSkillFirst: true,       // 4.63.312 (the user 22.12.2026): block and receive on auto like the attack (spikeSkillFirst): nobody has a real Ult
+                              // for the action ready -> a player with a ready skill for it goes first, even if a player without one has the
+                              // higher Block/Receive; among them the higher value. Game code (FilterReleasableSkills, GetAutoReleaseSkill) and
+                              // CC captures with auto on: receive 2 of 2 such cases, block none (code only). Korai (Winter Sports)'s Versatile
+                              // block/receive counts here (behind real Ults, before players without a skill). false: only the value counts
   liberoBench: true,          // a player who goes out for the libero counts as a bench player: bench effects work, going out and coming back count as
                               // leaving and entering the court (05.11.2026; false: up to 4.56, he was only off the court)
   blockTagSkills: false,      // Korai's Versatile/Omni serve and receive count as block skills for Aone AS (in the game one skill with the Block tag):
@@ -4907,6 +4917,8 @@ HFH.migrateCC = cc => {
   if (v < 41) cc.hjR4Tab = true;
   // CALIB 42 (4.63.311): Iwaizumi (School Festival) S4 buffs count for the same receive (rule iwS4Now)
   if (v < 42) cc.iwS4Now = true;
+  // CALIB 43 (4.63.312): block and receive on auto as the game's order; saved rules follow (older steps above set the coin flips)
+  if (v < 43) { cc.pickSkillFirst = true; cc.blockUltRand = false; cc.blockLeadNear = 0; }
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -5561,6 +5573,8 @@ class Sim {
     if (type === 'block' && ult.length > 1 && this.cc.blockUltRand) return ult[Math.floor(this.rng() * ult.length)];
     // rule blockLeadNear (4.63.200): nobody has a block Ult ready and the two highest Block values are within this many %: one of
     // the two leads at random (server, 6 CC matches: Kuroo 19, Hirugami 13 of such blocks with nearly equal Block)
+    // rule pickSkillFirst (4.63.312): nobody has a real Ult for a block or receive ready -> only the players with a ready skill for it
+    if (this.cc.pickSkillFirst && (type === 'block' || type === 'receive') && !ult.length) { const sk = cands.filter(p => this.readySkills(p, type).length); if (sk.length) cands = sk; }
     const near = +this.cc.blockLeadNear || 0;
     if (type === 'block' && !ult.length && near > 0 && cands.length > 1) { const sv = cands.map(p => [p, val(p)]).sort((x, y) => y[1] - x[1]); if (sv[1][1] >= sv[0][1] * (1 - near / 100)) return sv[Math.floor(this.rng() * 2)][0]; }
     let best = null, bv = -Infinity;
@@ -7551,7 +7565,7 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.311';
+HFH.VERSION = '4.63.312';
 // cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page "What's new"
 // or when the window "New since your last visit" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.
 HFH.changelog = lang => (HFH.CHANGELOG || []).map(e => ({v: e.v, date: e.date, items: e[lang] || e.en}));
@@ -12451,7 +12465,7 @@ HFH.POT_GUIDE = {date: '18.12.2026', ver: '4.63.308', tieN: 0, groups: {"Power":
 // cc-schlank (tools/cc-schlank.py): big parts that are not needed at the start live in their own files and load on demand:
 // POT_WHY with the Potential guide, CHANGELOG with "What's new", P3D (the 3D view of a match) with the 3D switch,
 // SOON_X (the "?" and fit windows of "Soon in Global") with that view. HFH.lazy(key) -> Promise; a failed download can be tried again.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.0eb4fc48e8.js', P3D: 'data/play3d.91052956be.js', SOON_X: 'data/soon_extra.7286859b6f.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.5661d654ff.js', P3D: 'data/play3d.91052956be.js', SOON_X: 'data/soon_extra.7286859b6f.js'}, jobs = {};
   return k => jobs[k] || (jobs[k] = HFH[k] ? Promise.resolve(HFH[k]) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = files[k];
     s.onload = () => ok(HFH[k]); s.onerror = () => { delete jobs[k]; s.remove(); no(new Error('load ' + k)); }; document.head.appendChild(s); })); })();
 
@@ -13625,6 +13639,8 @@ const D = {
   'Server-Mitschnitt: Sugawaras +4 % ATK Technique pro Punkt läuft je Stapel nach 8 Netzüberquerungen ab; bei Korais Ult-Spikes war immer genau 1 Stapel aktiv. Aus: alle Stapel teilen eine Uhr, die jeder neue Punkt neu startet (bis 4.63.200, dann fast immer 3 Stapel).': ['Server capture: Sugawara’s +4 % ATK Technique per point runs out stack by stack after 8 net crossings; at Korai’s Ult spikes exactly 1 stack was always active. Off: all stacks share one timer that every new point restarts (up to 4.63.200, then almost always 3 stacks).', 'Capture du serveur : les +4 % d’ATK Technique de Sugawara par point expirent cumul par cumul après 8 passages du filet ; aux attaques Ult de Korai, toujours exactement 1 cumul actif. Désactivé : tous les cumuls partagent un minuteur que chaque nouveau point relance (jusqu’à 4.63.200, alors presque toujours 3 cumuls).', 'Captura del servidor: el +4 % de ATK Technique de Sugawara por punto caduca acumulación por acumulación tras 8 cruces de la red; en los remates Ult de Korai siempre había exactamente 1 activa. Desactivado: todas comparten un temporizador que cada nuevo punto reinicia (hasta 4.63.200, entonces casi siempre 3).'],
   'Keine Block-Ult bereit: Zufall zwischen den zwei höchsten Block-Werten, wenn sie so viel % beieinander liegen': ['No block Ultimate ready: random between the two highest Block values when they are within this many %', 'Aucune Ult de contre prête : hasard entre les deux plus hautes valeurs de Block si elles sont à moins de ce % l’une de l’autre', 'Ninguna Ult de bloqueo lista: azar entre los dos valores de Block más altos si están a menos de este %'],
   'Server-Mitschnitte (6 Matches): Ohne bereite Ult führte Kuroo 19-, Hirugami 13-mal an, bei fast gleichem Block-Wert. Mit 10: normale Blocks pro Match Kuroo 3,8 / Hirugami 3,2 wie auf dem Server (vorher 4,5 / 2,3). 0 = immer der höhere (bis 4.63.199).': ['Server captures (6 matches): with no Ultimate ready Kuroo led 19, Hirugami 13 times, with nearly equal Block. With 10: normal blocks per match Kuroo 3.8 / Hirugami 3.2 as on the server (before 4.5 / 2.3). 0 = always the higher one (up to 4.63.199).', 'Captures du serveur (6 matchs) : sans Ult prête, Kuroo a mené 19 fois, Hirugami 13 fois, avec un Block presque égal. Avec 10 : contres normaux par match Kuroo 3,8 / Hirugami 3,2 comme sur le serveur (avant 4,5 / 2,3). 0 = toujours le plus haut (jusqu’à 4.63.199).', 'Capturas del servidor (6 partidos): sin Ult lista, Kuroo lideró 19 veces y Hirugami 13, con Block casi igual. Con 10: bloqueos normales por partido Kuroo 3,8 / Hirugami 3,2 como en el servidor (antes 4,5 / 2,3). 0 = siempre el más alto (hasta 4.63.199).'],
+  'Block und Annahme: Spieler mit bereitem Skill vor dem höheren Wert': ['Block and receive: a player with a ready skill before the higher value', 'Contre et réception : un joueur avec une compétence prête avant la valeur la plus haute', 'Bloqueo y recepción: un jugador con una habilidad lista antes del valor más alto'],
+  'Wie die Auto-Wahl im Spiel (Spielcode und Club-Contest-Mitschnitte mit Auto): erst eine bereite echte Ult für die Aktion, dann ein anderer bereiter Skill dafür, dann der höchste Block- oder Receive-Wert. Beim Angriff gilt das schon. Aus: Ohne bereite Ult zählt nur der Wert (bis 4.63.311). Für die ganze Reihenfolge des Spiels gehören dazu: kein Zufall bei zwei Block-Ults und 0 beim fast gleichen Block-Wert.': ['Like the game’s auto choice (game code and Club Contest captures with auto on): first a ready real Ultimate for the action, then another ready skill for it, then the highest Block or Receive value. The attack already works like this. Off: without a ready Ultimate only the value counts (up to 4.63.311). The game’s full order also needs: no random leader with two block Ultimates and 0 for nearly equal Block values.', 'Comme le choix automatique du jeu (code du jeu et captures du Club Contest en auto) : d’abord une vraie Ult prête pour l’action, puis une autre compétence prête, puis la valeur de Block ou de Receive la plus haute. L’attaque fonctionne déjà ainsi. Désactivé : sans Ult prête, seule la valeur compte (jusqu’à 4.63.311). L’ordre complet du jeu demande aussi : pas de hasard avec deux Ults de contre et 0 pour des valeurs de Block presque égales.', 'Como la elección automática del juego (código del juego y capturas del Club Contest en auto): primero una Ult real lista para la acción, luego otra habilidad lista, luego el valor de Block o Receive más alto. El ataque ya funciona así. Desactivado: sin Ult lista solo cuenta el valor (hasta 4.63.311). El orden completo del juego también requiere: sin azar con dos Ults de bloqueo y 0 para valores de Block casi iguales.'],
   'Zwei bereite Block-Ults: Zufall, wer den Block anführt': ['Two ready block Ultimates: random block leader', 'Deux Ults de contre prêtes : meneur du contre au hasard', 'Dos Ults de bloqueo listas: líder del bloqueo al azar'],
   'Haben mehrere Spieler vorne ihre Block-Ult bereit, führt einer von ihnen zufällig an (Server: Hirugami 11-, Kuroo 9-mal). Aus: der mit dem höheren Block-Wert (bis 4.63.197); dann bekam Kuroo High Wall fast immer.': ['When several front-row players have their block Ultimate ready, one of them leads at random (server: Hirugami 11, Kuroo 9 times). Off: the one with the higher Block stat (up to 4.63.197); then Kuroo got High Wall almost every time.', 'Si plusieurs joueurs à l’avant ont leur Ult de contre prête, l’un d’eux mène au hasard (serveur : Hirugami 11, Kuroo 9 fois). Désactivé : celui qui a le plus de Block (jusqu’à 4.63.197) ; Kuroo recevait alors presque toujours High Wall.', 'Si varios jugadores delanteros tienen su Ult de bloqueo lista, uno de ellos lidera al azar (servidor: Hirugami 11, Kuroo 9 veces). Desactivado: el de mayor Block (hasta 4.63.197); entonces Kuroo recibía High Wall casi siempre.'],
   'Als Preset speichern': ['Save as preset', 'Enregistrer comme preset', 'Guardar como preset'], 'Name, z. B. Angriff oder Block': ['Name, e.g. Attack or Block', 'Nom, p. ex. Attaque ou Contre', 'Nombre, p. ej. Ataque o Bloqueo'],
@@ -19637,6 +19653,7 @@ const RULES = [
     ['stackTimers', 'Jeder Stapel läuft einzeln ab (Sugawara After-School R4)', 'b', 'Server-Mitschnitt: Sugawaras +4 % ATK Technique pro Punkt läuft je Stapel nach 8 Netzüberquerungen ab; bei Korais Ult-Spikes war immer genau 1 Stapel aktiv. Aus: alle Stapel teilen eine Uhr, die jeder neue Punkt neu startet (bis 4.63.200, dann fast immer 3 Stapel).'],
     ['blockLeadNear','Keine Block-Ult bereit: Zufall zwischen den zwei höchsten Block-Werten, wenn sie so viel % beieinander liegen', 'n', 'Server-Mitschnitte (6 Matches): Ohne bereite Ult führte Kuroo 19-, Hirugami 13-mal an, bei fast gleichem Block-Wert. Mit 10: normale Blocks pro Match Kuroo 3,8 / Hirugami 3,2 wie auf dem Server (vorher 4,5 / 2,3). 0 = immer der höhere (bis 4.63.199).'],
     ['blockUltRand', 'Zwei bereite Block-Ults: Zufall, wer den Block anführt', 'b', 'Haben mehrere Spieler vorne ihre Block-Ult bereit, führt einer von ihnen zufällig an (Server: Hirugami 11-, Kuroo 9-mal). Aus: der mit dem höheren Block-Wert (bis 4.63.197); dann bekam Kuroo High Wall fast immer.'],
+    ['pickSkillFirst', 'Block und Annahme: Spieler mit bereitem Skill vor dem höheren Wert', 'b', 'Wie die Auto-Wahl im Spiel (Spielcode und Club-Contest-Mitschnitte mit Auto): erst eine bereite echte Ult für die Aktion, dann ein anderer bereiter Skill dafür, dann der höchste Block- oder Receive-Wert. Beim Angriff gilt das schon. Aus: Ohne bereite Ult zählt nur der Wert (bis 4.63.311). Für die ganze Reihenfolge des Spiels gehören dazu: kein Zufall bei zwei Block-Ults und 0 beim fast gleichen Block-Wert.'],
     ['amS4This', 'Atsumus PGS (Winter Break) ist selbst kritisch statt seines nächsten Passes', 'b', 'Atsumu WB S4: „guarantees the next set is Critical“. Aus (Standard): Ein PGS mit genug ATK Technique macht seinen nächsten Pass kritisch. An: der PGS selbst (bis 4.63.123).'],
     ['amR2Skills', 'Atsumus R2 (Winter Break) zählt jeden aktiven Pass-Skill', 'b', 'Atsumu WB R2: Mitgeschnittene JP-Matches (19.11.2026): Auch aktive Pass-Skills ohne Ult, z. B. Osamus (Winter Break) S2 und Nishinoyas (Jazz) S2, gaben einen R2-Stapel (+10 % Set für den PGS) und PGS-Cooldown −1, 7 von 7. Aus: nur Set-Ults (bis 4.63.227).'],
     ['amR2Others', 'Atsumus R2 (Winter Break) zählt nur Set-Ults der anderen', 'b', 'Atsumu WB R2: Jede Set-Ult verkürzt den PGS-Cooldown und gibt dem PGS +10 % Set. Aus (Standard): auch sein eigener PGS zählt. An: nur Set-Ults anderer Spieler.'],
