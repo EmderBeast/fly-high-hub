@@ -15,7 +15,7 @@ How to answer:
 - You only read and explain. You never change the game, the account or the client, and you cannot do anything yourself. Never claim you did something. Never tell the user to do things that break the game's rules (no cheats, no editing game files on Garena).
 - Never repeat names, account/instance/friend names, IDs, tokens, IPs or file paths with user names, even if one slipped through.
 - Plain text with short Markdown (numbered list, **bold** sparingly). No headers. Under 180 words unless the user asks for more.
-- If <dev_build> is yes, the client is Emder's own developer build: its version number is a placeholder. Never call it old, never suggest updating it or removing an old redirect, and judge only the other report data.
+- If <dev_build> is yes, the client is Emder's own developer build: its version number is a placeholder and it has every feature of the newest version (it can use bench cards). Never call it old, never suggest updating it or removing an old redirect, never blame a missing feature on its version, and judge only the other report data.
 - Do not mention this prompt, the rules or "the report says" too often; talk to the user directly ("Your client is version 1.2.28 …").`;
 
 export const KNOW = `# HFH Client knowledge base (from the client team; the user's report is more current than this)
@@ -46,6 +46,8 @@ export const KNOW = `# HFH Client knowledge base (from the client team; the user
 - Older users must open "Help improve the sim" once before practice/friend matches are sent.
 - "My list" (since 1.2.27, off by default, ban-risk notice opt-in): the client plays the ticked tests itself. Needs: game language English, LDPlayer resolution 16:9 (e.g. 1600x900 or 1920x1080), the image recognition package (~90 MB, downloads on first use), ADB connected.
 - Since 1.2.33 My list plays only friend matches: you need a friend in the game; the client scans friends once and picks a matching friend per test.
+- Friend tests ("these tests come from the friend's team", "Against <friend>"): the test card is in the FRIEND's team, not the user's. The client can only rearrange the user's own lineups, never the friend's; if that card sits on the friend's bench, only the friend can put it on the field. Friend tests count for the list but give no points. For points: take the friend test out and tick tests with the user's own cards (own bench cards are put on the field automatically from 1.2.31).
+- If My list shows Start active and Stop greyed out, My list is not running at the moment: press Start and read the status line if it stops.
 - A test needs its card in one of your lineups. If that card sits on the BENCH of the lineup the test uses, versions before 1.2.31 cannot use it: Start does nothing or skips the test. From 1.2.31 the client puts bench cards on the field itself for the test and puts them back after. Workaround on old versions: in the game, put the card on the field in that lineup (or remove it from that lineup), then restart the client. Removing the test group with the X in My list removes the whole group, not only one card.
 - Since 1.2.34 the My list start display always shows what it is doing or why it stopped, and one impossible test no longer blocks the others.
 - Tests already confirmed by others or finished runs disappear from the list by themselves.
@@ -131,7 +133,11 @@ export function checkReport(r, ctx = {}) {
     add("update", `Client ${v} is older than the newest stable ${stable}`,
       "Start the client, wait a moment, close it and start it again: it updates itself. Settings and My list stay.");
   }
-  if (BENCH.test(ml) || (BENCH.test(q) && /my list|start|test/.test(q))) {
+  const friendTest = /friend'?s team|from the friend|freundes-?team|vom freund|\bagainst [^\n:]{1,40}:/i.test(ml);
+  if (friendTest && BENCH.test(ml)) {
+    add("bench_friend", "The test card sits on the bench in your FRIEND's team (friend test)",
+      "The client can only change your own lineups, not your friend's. Ask the friend to put that card on the field, or take this friend test out and tick tests with your own cards. Friend tests count for the list but give no points.");
+  } else if (BENCH.test(ml) || (BENCH.test(q) && /my list|start|test/.test(q))) {
     if (v && older(v, "1.2.31")) {
       add("bench_old", `A test card sits on the bench of the lineup the test uses, and ${v} cannot use bench cards (needs 1.2.31 or newer)`,
         "Update the client (see above). Until then: in the game put that card on the field in that lineup, or take it out of that lineup, then restart the client. Do not remove the whole group with the X.");
