@@ -6376,19 +6376,35 @@ HFH.memLevelF = function (level) {
   const at = l => { let b = HFH.MEM_BANDS[0]; for (const x of HFH.MEM_BANDS) if (l >= x[0]) b = x; return b[1] + l * b[2]; };
   return at(L) / at(80);
 };
+// Memory base stats of the game, per memory (22.12.2026, game table recallingarrt via recalling.AttrGroupId): value = start + level x
+// growth, with start and growth from the row of Lv. 1, 20, 40, 60 or 70 (client BuildRecallingAttr). MEM_ATTR: one entry per
+// stat ladder [[starts], [growth]] x 5 rows, in thousandths; MEM_OF: memory -> 'ladder:rung of Quick, Power, Set, Block, Receive,
+// Serve, Save'. A memory missing here is newer than the table and keeps the rounded values per rarity (memBase, MEM_BANDS).
+HFH.MEM_ATTR = [[[[54668,49914,42784,40407,38030],[2760,2520,2160,2040,1920]],[[57037,52077,44637,42157,39678],[3561,3252,2787,2632,2478]],[[71853,65605,56233,53109,49985],[4470,4081,3498,3304,3109]],[[94876,86626,74251,70126,66001],[5556,5073,4348,4107,3865]],[[123137,112429,96368,91014,85661],[6749,6162,5282,4988,4695]]],[[[46329,42300,36257,34243,32229],[2339,2136,1831,1729,1627]],[[48336,44133,37828,35727,33625],[3018,2756,2362,2231,2100]],[[60893,55598,47655,45008,42360],[3788,3458,2964,2800,2635]],[[80404,73412,62925,59429,55933],[4708,4299,3685,3480,3275]],[[104353,95279,81668,77131,72594],[5719,5222,4476,4227,3979]]],[[[39262,35848,30727,29020,27313],[1982,1810,1551,1465,1379]],[[40963,37401,32058,30277,28496],[2558,2335,2002,1891,1779]],[[51604,47117,40386,38142,35898],[3210,2931,2512,2373,2233]],[[68139,62214,53326,50363,47401],[3990,3643,3123,2949,2776]],[[88435,80745,69210,65365,61520],[4847,4426,3793,3583,3372]]],[[[60135,54906,47062,44448,41833],[3036,2772,2376,2244,2112]],[[62740,57285,49101,46373,43645],[3918,3577,3066,2896,2725]],[[79039,72166,61856,58420,54983],[4917,4489,3848,3634,3420]],[[104364,95289,81676,77139,72601],[6111,5580,4783,4517,4251]],[[135451,123672,106005,100116,94227],[7424,6778,5810,5487,5164]]],[[[69155,63142,54122,51115,48108],[3492,3188,2733,2581,2429]],[[72151,65877,56466,53329,50192],[4505,4113,3526,3330,3134]],[[90895,82991,71135,67183,63231],[5654,5162,4425,4179,3933]],[[120019,109582,93928,88709,83491],[7028,6417,5500,5195,4889]],[[155768,142223,121906,115133,108361],[8537,7795,6681,6310,5939]]],[[[60135,54906,54906,47062,44448,41833],[3036,3036,2772,2376,2244,2112]],[[62740,57285,57285,49101,46373,43645],[3918,3918,3577,3066,2896,2725]],[[79039,72166,72166,61856,58420,54983],[4917,4917,4489,3848,3634,3420]],[[104364,95289,95289,81676,77139,72601],[6111,6111,5580,4783,4517,4251]],[[135451,123672,123672,106005,100116,94227],[7424,7424,6778,5810,5487,5164]]]];
+HFH.MEM_OF = {210001:'0:0042013',210002:'1:0042013',210003:'1:0042013',210004:'1:0042013',210005:'2:0042013',210006:'2:0042013',211103:'0:0042013',211105:'0:0042013',211204:'0:0042013',211506:'0:0042013',211604:'0:0042013',211608:'0:0042013',211704:'3:0042013',212201:'0:0042013',212301:'4:0042013',212510:'4:0042013',212605:'3:0042013',212701:'0:0042013',212704:'0:0042103',212705:'0:0042013',215004:'4:0042013',215005:'4:0042013',215104:'4:0040213',215201:'4:0042013',215206:'4:0023041',215304:'4:0023041',215306:'4:0023041',215502:'4:0023041',215504:'4:0042013',215505:'4:0021403',215604:'4:0042013',215701:'4:0042013',215703:'4:0021403',220001:'0:0040213',220002:'1:0040213',220003:'1:0040213',220004:'1:0040213',220005:'2:0040213',220006:'2:0040213',221110:'0:0040213',221111:'0:0040213',221301:'3:0040213',221311:'0:0040213',221331:'0:0040213',221507:'0:0040213',221605:'0:0040213',221702:'0:0040213',222606:'5:1250304',222710:'0:0040213',225001:'4:0021034',225103:'4:1120304',225203:'4:1120304',225301:'4:0020134',225302:'4:2230014',225305:'4:0040132',225601:'4:0040213',225702:'4:1120304',225802:'4:0020134',225901:'4:0040132',226001:'4:2230014',226101:'4:0020134',226102:'4:1321004',230001:'0:2201304',230002:'1:2201304',230003:'1:2201304',230004:'1:2201304',230005:'2:2201304',230006:'2:2201304',231109:'3:2201304',231139:'0:2201304',231201:'3:2201304',231231:'0:2201304',231305:'0:2201304',231527:'0:2201304',231603:'0:2201304',231610:'0:2201304',231705:'0:2201304',232707:'3:2201304',235003:'4:2203014',235102:'4:2201304',235202:'4:2201304',235205:'4:1203204',235402:'4:2200314',235501:'4:2201304',235602:'4:2201304',235704:'4:2201304',235801:'4:2203014',235902:'4:1203204',240001:'0:2214030',240002:'1:2214030',240003:'1:2214030',240004:'1:2214030',240005:'2:2214030',240006:'2:2214030',241104:'0:2214030',241303:'0:2214030',241614:'0:2214030',241711:'0:2214030',242513:'4:2204031',242715:'0:2214030',245101:'4:2214030',245303:'4:2204031',245507:'4:2214030',245605:'4:2204031',245903:'4:2204031',250001:'0:0041023',250002:'1:0041023',250003:'1:0041023',250004:'1:0041023',250005:'2:0041023',250006:'2:0041023',251101:'0:0041023',251216:'0:0041023',251503:'0:0041023',251601:'3:0041023',251707:'0:0041023',252711:'3:0041023',255204:'4:0021403',255401:'4:0042013',255503:'4:0021403',255506:'4:0041023',255603:'4:0001423',256002:'4:0023041'};
+// the base stats of one memory on one level: exact from the table, else the rounded values per rarity
+HFH.MEM_STATS = ['Quick', 'Power', 'Set', 'Block', 'Receive', 'Serve', 'Save'];
+HFH.memStats = function (m, level, D, unbroken) {
+  const out = {}; if (!m) return out;
+  const L = level == null || level === '' || isNaN(+level) ? 80 : Math.max(1, Math.min(80, Math.round(+level)));
+  const of = HFH.MEM_OF[m.id];
+  if (of) {
+    const [t, rung] = of.split(':'), [start, growth] = HFH.MEM_ATTR[+t][[20, 40, 60, 70].filter(x => L > x || (L === x && !unbroken)).length];
+    HFH.MEM_STATS.forEach((st, i) => { const r = +rung[i]; out[st] = (start[r] + L * growth[r]) / 1000; });
+    return out;
+  }
+  D = D || HFH.DATA;
+  const vals = D.memBase[m.baseRarity] || D.memBase[m.rarity], order = D.memBase[m.order], mf = HFH.memLevelF(L);
+  if (vals && order) order.forEach((st, i) => { for (const k of st === 'PowerQuick' ? ['Power', 'Quick'] : [st]) out[k] = (vals[i] || 0) * mf; });
+  return out;
+};
 HFH.applyMemory = function (p, sim) {
   const mc = p.cfg.memory; if (!mc || !mc.id) return;
   const m = ((sim && sim.D) || HFH.DATA).memById[mc.id]; if (!m) return;   // 4.63.291: region data (Global values of a memory)
   const lv = mc.lv || 5;
   p.memory = m; p.memLv = lv;
-  // base stats: the builder table is the memory on Lv. 80; below that HFH.memLevelF (4.63.102)
-  const vals = HFH.DATA.memBase[m.baseRarity] || HFH.DATA.memBase[m.rarity];
-  const order = HFH.DATA.memBase[m.order], mf = HFH.memLevelF(mc.level);
-  if (vals && order) order.forEach((st, i) => {
-    const v = (vals[i] || 0) * mf;
-    if (st === 'PowerQuick') { sim.addBuff(p, 'mem:base:Power', 'Power', v, {mode: 'flat'}); sim.addBuff(p, 'mem:base:Quick', 'Quick', v, {mode: 'flat'}); }
-    else sim.addBuff(p, 'mem:base:' + st, st, v, {mode: 'flat'});
-  });
+  // base stats: the memory on its level (memory.level, without it Lv. 80)
+  for (const [st, v] of Object.entries(HFH.memStats(m, mc.level, null, mc.unbroken))) sim.addBuff(p, 'mem:base:' + st, st, v, {mode: 'flat'});
   if (m.pos !== p.role) { p.memNote = 'Position passt nicht – nur Grundwerte'; return; }
   const P = i => pv(m.params[i], lv);
   const custom = HFH.MEMS[m.id];
@@ -6469,21 +6485,29 @@ HFH.potBuff = c => {
   for (const k of Object.keys(out)) out[k] = /Flat$/.test(k) ? Math.round(out[k]) : Math.round(out[k] * 10) / 10;
   return out;
 };
+// set -> number of pieces (2 and more): from the circle or the 4-set and 2-set of the list, plus the pieces below Legendary
+// that an account import keeps apart (pot.low: the circle holds Legendary pieces only)
+HFH.potSetsOf = c => {
+  const n = {}, add = (s, k) => { if (s) n[s] = (n[s] || 0) + (+k || 0); };
+  if (c && c.sets) for (const [s, k] of Object.entries(c.sets)) add(s, k);
+  else if (c) { add(c.set4, 4); add(c.set2, 2); }
+  for (const [s, k] of Object.entries((c && c.low && c.low.sets) || {})) add(s, k);
+  for (const s of Object.keys(n)) if (n[s] < 2) delete n[s];
+  return n;
+};
 // Percent values of potentials count on the base value only (mode 'base'), like the Stats Info screen in game.
 HFH.applyPotential = function (p, sim) {
   const c = p.cfg.pot; if (!c) return;
   let n = 0;
-  for (const [k, v0] of Object.entries(HFH.potBuff(c))) {
+  const buffs = Object.entries(HFH.potBuff(c)).concat(Object.entries((c.low && c.low.buff) || {}));
+  for (const [k, v0] of buffs) {
     const v = +v0 || 0; if (!v) continue; n++;
     const m = String(k).match(SUBRX);
     if (m) sim.addBuff(p, 'pot:' + m[1] + ':' + n, m[1], v, {mode: m[2] === 'Pct' ? 'base' : 'flat'});
     else if (HFH.POT_SEC.includes(k)) sim.addBuff(p, 'pot:' + k + ':' + n, k, v);
   }
   // set bonuses: from the six pieces of the potential circle (also 2 + 2 + 2), otherwise from the 4-set and the 2-set of the list
-  const sets = {};
-  if (c.sets) { for (const [s, k] of Object.entries(c.sets)) if (+k >= 2) sets[s] = +k; }
-  else { if (c.set4) sets[c.set4] = (sets[c.set4] || 0) + 4; if (c.set2) sets[c.set2] = (sets[c.set2] || 0) + 2; }
-  for (const [s, k] of Object.entries(sets)) HFH.potSet(p, sim, s, k);
+  for (const [s, k] of Object.entries(HFH.potSetsOf(c))) HFH.potSet(p, sim, s, k);
 };
 HFH.potSet = function (p, sim, s, n) {
   const on = (e, fn) => sim.on(e, fn, p), me = a => a.actor === p;
@@ -6971,15 +6995,12 @@ HFH.staticStats = function (cfg, ctx) {
   const D = HFH.DATA, ch = D.charById[cfg && cfg.id]; if (!ch) return null;
   ctx = ctx || {};
   const lv = cfg.lv || 80, R = HFH.resFromSkills(ch, cfg.skill);
-  const p = {cfg, id: ch.id, role: ch.pos, rarity: ch.rarity, R, level: lv, base: HFH.baseStats(ch.id, lv, false, HFH.cfgStar(cfg)), secBase: HFH.baseSec(ch.id), buffs: [], skills: [], st: {}, stamina: 100};
+  const p = {cfg, id: ch.id, role: ch.pos, rarity: ch.rarity, R, level: lv, base: HFH.baseStats(ch.id, lv, true, HFH.cfgStar(cfg)), secBase: HFH.baseSec(ch.id), buffs: [], skills: [], st: {}, stamina: 100};
   const fake = {team: {collLv: ctx.collLv, collLvs: ctx.collLvs, collAuto: ctx.collAuto, collScan: ctx.collScan}, players: [p], auras: [], cc: {training: ctx.training !== false, gallery: ctx.gallery}, on() {}, aura() {}, addMorale() {}, heal() {}, isAwakened: () => false, frontRow: () => [], court: () => [], addPB() {}};
   fake.addBuff = HFH.Sim.prototype.addBuff; fake.modsFor = HFH.Sim.prototype.modsFor;
-  // memory base stats (builder table at max level); the exclusive effect is not part of Stats Info
+  // memory base stats on its level; the exclusive effect is not part of Stats Info
   const mc = cfg.memory, m = mc && mc.id ? D.memById[mc.id] : null;
-  if (m) {
-    const vals = D.memBase[m.baseRarity] || D.memBase[m.rarity], order = D.memBase[m.order];
-    if (vals && order) order.forEach((st, i) => { const v = (vals[i] || 0) * HFH.memLevelF(mc.level); for (const s of st === 'PowerQuick' ? ['Power', 'Quick'] : [st]) fake.addBuff(p, 'mem:' + s, s, v, {mode: 'flat'}); });
-  }
+  if (m) for (const [st, v] of Object.entries(HFH.memStats(m, mc.level, D, mc.unbroken))) fake.addBuff(p, 'mem:' + st, st, v, {mode: 'flat'});
   const buff = ctx.cheerBuff || {};
   for (const st of HFH.C.STATS) if (+buff[st]) fake.addBuff(p, 'cheer:' + st, st, +buff[st], {mode: 'flat'});
   HFH.applyPotential(p, fake); HFH.applyCollection(p, fake); HFH.applyResonance(p, fake); HFH.applyTraining(p, fake); HFH.applyGallery(p, fake);
@@ -7003,7 +7024,7 @@ HFH.rating = function (cfg, ctx) {
   const skills = slots.reduce((a, k) => a + (+sk[k] || 0), 0);
   const skPts = slots.reduce((a, k) => a + (+sk[k] >= 1 ? (tab[k][+sk[k] - 1] || 0) : 0), 0);
   const n = HFH.skillSum(ch, cfg.skill), resPts = low ? 0 : T.res.reduce((a, [t, v]) => a + (n >= t ? v : 0), 0);
-  const ps = cfg.pot && cfg.pot.sets, s4 = cfg.pot ? (ps ? Object.keys(ps).find(k => +ps[k] >= 4) : cfg.pot.set4) : null;
+  const ps = cfg.pot ? HFH.potSetsOf(cfg.pot) : {}, s4 = Object.keys(ps).find(k => ps[k] >= 4) || null;
   const set4 = s4 && !T.set4None.includes(s4) ? T.set4 : 0;
   const mc = cfg.memory, m = mc && mc.id ? D.memById[mc.id] : null;
   const memFit = !!(m && (!m.pos || m.pos === ch.pos));
@@ -7060,7 +7081,7 @@ HFH.schoolRating = function (team) {
   const R = HFH.SCHOOL_RT[school]; out.school = school;
   let attr = 0;
   for (const p of cfgs) {
-    const lvl = p.lv || 80, star = HFH.starOf(lvl, p.stars), base = HFH.baseStats(p.id, lvl, false, HFH.cfgStar(p)) || {};
+    const lvl = p.lv || 80, star = HFH.starOf(lvl, p.stars), base = HFH.baseStats(p.id, lvl, true, HFH.cfgStar(p)) || {};
     const rated = [HFH.rtSpike(p.id), 'Set', 'Serve', 'Receive', 'Block', 'Save'];
     for (const [k, x] of Object.entries(R.pct || {})) if (rated.includes(k)) attr += (base[k] || 0) * x;
     for (const [k, x] of Object.entries(R.flat || {})) attr += x * Math.round(HFH.rtSecF(k, lvl, star) * 100);
