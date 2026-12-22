@@ -15,6 +15,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          # ohne wiki/vid (4,5 GB Videos): Checkout in Sekunden statt ca. 4 Minuten. Inhalte daraus kennt nur noch der Git-Index
+          sparse-checkout: |
+            /*
+            !/wiki/vid/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22

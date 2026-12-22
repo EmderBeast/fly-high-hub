@@ -5,12 +5,22 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+# Neuer Push im selben PR bricht den alten Lauf ab; auf main läuft immer der neueste Stand zu Ende
+concurrency:
+  group: smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          # ohne wiki/vid (4,5 GB Videos): Checkout in Sekunden statt ca. 4 Minuten. Inhalte daraus kennt nur noch der Git-Index
+          sparse-checkout: |
+            /*
+            !/wiki/vid/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22

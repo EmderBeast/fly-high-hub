@@ -4,6 +4,8 @@
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 const WAIT = +(process.env.WAIT || 4000);
+// Unterseiten und Adressen laufen in JOBS Browser-Fenstern gleichzeitig (22.12.2026, vorher nacheinander: ca. 9,5 Min.)
+const JOBS = Math.max(1, +(process.env.JOBS || 4));
 const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const PAGES = eval('(' + src.slice(src.indexOf('const PAGES = {') + 14, src.indexOf('};', src.indexOf('const PAGES = {')) + 1) + ')');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -16,9 +18,19 @@ const server = http.createServer((q, r) => {
 const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const BASE = `http://127.0.0.1:${server.address().port}`;
-  const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+  const b = await chromium.launch();
   const bad = []; let n = 0;  // n zählt Unterseiten + Hüllen-Adressen
-  for (const tab of Object.keys(PAGES).filter(t => !process.env.ONLY || process.env.ONLY.split(',').includes(t))) for (const pg of PAGES[tab]) {
+  // Jedes Fenster hat einen eigenen Kontext (eigener localStorage), damit sich die Seiten nicht gegenseitig das Profil umstellen
+  const pool = async (list, opt, fn) => {
+    const q = list.slice();
+    await Promise.all(Array.from({ length: Math.min(JOBS, q.length) }, async () => {
+      const c = await b.newContext(opt);
+      while (q.length) await fn(c, q.shift());
+      await c.close();
+    }));
+  };
+  const SUBS = Object.keys(PAGES).filter(t => !process.env.ONLY || process.env.ONLY.split(',').includes(t)).flatMap(tab => PAGES[tab].map(pg => [tab, pg]));
+  await pool(SUBS, { viewport: { width: 1280, height: 900 }, locale: 'en-US' }, async (c, [tab, pg]) => {
     const p = await c.newPage(), errs = [], where = `#${tab}/${pg}`;
     p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
     p.on('console', m => { if (m.type() === 'error' && !IGNORE.some(rx => rx.test(m.text()))) errs.push('console: ' + m.text()); });
@@ -27,7 +39,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
     n++; const u = [...new Set(errs)];
     console.log((u.length ? 'FAIL ' : 'ok   ') + where + (u.length ? '\n  ' + u.slice(0, 5).join('\n  ') : ''));
     if (u.length) bad.push(where); await p.close();
-  }
+  });
   // Hülle (Umbau 13.12.2026): Bereichs-Übersichten, Kurzadressen, alte deutsche Links, Handy + Deutsch
   const ROUTES = [['cc-home', 'cc-home'], ['peak-home', 'peak-home'], ['pulls', 'pulls'], ['cards', 'cards'], ['exercising', 'exercising'], ['tiers', 'wiki/tier-list'], ['events', 'events'], ['more', 'more'], ['pro', 'pro'],
     ['teams', 'cc-home'], ['tools', 'pulls'], ['calculators', 'pulls'],   // alte Bereichs-Adressen (bis 17.12.2026)
@@ -35,8 +47,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
     ['wiki/spieler', 'wiki/players'], ['wiki/kommende-events', 'wiki/events'], ['cc/bestes-team', 'cc/best-team'], ['peak/aufstellung', 'peak/lineup'],
     ['wiki/player-1101', 'wiki/player-1101'], ['', 'wiki/home']];
   if (!process.env.ONLY) for (const [vp, loc] of [[{ width: 1280, height: 900 }, 'en-US'], [{ width: 390, height: 800 }, 'de-DE']]) {
-    const c2 = await b.newContext({ viewport: vp, locale: loc, isMobile: vp.width < 600, hasTouch: vp.width < 600 });
-    for (const [from, to] of ROUTES) {
+    await pool(ROUTES, { viewport: vp, locale: loc, isMobile: vp.width < 600, hasTouch: vp.width < 600 }, async (c2, [from, to]) => {
       const p = await c2.newPage(), errs = [], where = `#${from} (${vp.width}px)`;
       p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
       p.on('console', m => { if (m.type() === 'error' && !IGNORE.some(rx => rx.test(m.text()))) errs.push('console: ' + m.text()); });
@@ -50,8 +61,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
       n++; const u = [...new Set(errs)];
       console.log((u.length ? 'FAIL ' : 'ok   ') + where + (u.length ? '\n  ' + u.slice(0, 5).join('\n  ') : ''));
       if (u.length) bad.push(where); await p.close();
-    }
-    await c2.close();
+    });
   }
   // Anpinnen (15.12.2026): 📌 oben pinnt den Artikel, Startseite zeigt ihn unter „Angepinnt“, Leiste oben auch
   if (!process.env.ONLY) {
