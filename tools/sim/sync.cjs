@@ -1,0 +1,182 @@
+#!/usr/bin/env node
+// Ein Simulator für alle Stellen (22.12.2026, Emder: "ja mach das").
+//
+// Der Rechenkern (Motor, Karten-Kits, Memories, Bonds, Cheers, Spieldaten) hat EINE Quelle: sim/core/ in diesem Repo.
+// Das ist ein unveränderter Abzug aus dem Simulator-Repo (hfh-cc-simulator: src/ und data/hfh_data.json). Jede Stelle
+// des Hubs, die den Kern eingebettet trägt, wird von hier aus gefüllt und geprüft. Niemand ändert den Kern mehr von
+// Hand in cc/index.html, peak/index.html, wiki/lib/engine.js oder tools/matchguess/sim/bundle.js.
+//
+//   node tools/sim/sync.cjs --from <Simulator-Repo>   Kern neu holen (sim/core/) und in alle Stellen eintragen
+//   node tools/sim/sync.cjs --write                   Kern aus sim/core/ in alle Stellen eintragen
+//   node tools/sim/sync.cjs --check                   nichts schreiben; Exit 1, sobald eine Stelle vom Kern abweicht
+//   node tools/sim/sync.cjs --status                  wie --check, aber immer Exit 0 (Übersicht)
+//   ... --root <Ordner>                               anderes Hub-Verzeichnis (für Tests)
+//
+// Der Prüfer läuft bei jedem PR (.github/workflows/smoke.yml). Bot und HFH Client holen denselben Kern über
+// sim/core/manifest.json (Version, Prüfsummen, Reihenfolge der Dateien). Ablauf einer Korrektur: tools/sim/LIESMICH.md.
+'use strict';
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const {execFileSync} = require('child_process');
+
+// Dateien des Kerns in Lade-Reihenfolge. changelog.js gehört nicht dazu (jede Stelle hat ihre eigene Liste),
+// nur die Versionsnummer darin wird verglichen.
+const CORE = ['engine.js', 'kits_base.js', 'support.js', 'data_index.js', 'kits_core.js', 'kits_core2.js', 'kits_jp1.js',
+  'kits_jp2.js', 'kits_jp3.js', 'kits_global.js', 'kits_rest.js', 'kits_ssr_a.js', 'kits_ssr_b.js', 'kits_sr_a.js',
+  'kits_sr_b.js', 'kits_r_a.js', 'kits_rn_b.js', 'mems.js', 'bonds.js', 'cheers.js'];
+// Kern-nahe Dateien, die nur manche Stellen tragen ("Warum?"-Aufschlüsselung)
+const EXTRA = ['why.js'];
+
+// Die Stellen. mark: 'slash' = "// ---- datei.js", 'star' = "/* datei.js */" vor jedem Abschnitt.
+// local: Dateien, die an dieser Stelle absichtlich NICHT aus dem Kern kommen, mit Grund (wird bei jeder Prüfung gezeigt).
+// pin: die ganze Stelle bleibt vorerst auf ihrem alten Stand (Grund); sie wird gemeldet, aber nicht geschrieben.
+const TARGETS = [
+  {key: 'cc', name: 'CC-Seite', file: 'cc/index.html', mark: 'slash', files: [...CORE, ...EXTRA],
+    data: {kind: 'json-script', id: 'hfh-data'}, version: true},
+  {key: 'peak', name: 'Peak-Seite', file: 'peak/index.html', mark: 'star', files: CORE,
+    local: {
+      'data_index.js': 'Peak hält den Global-Stand fest (HFH.GLOBAL_LAST); der Kern rückt ihn nach dem Release-Plan vor. Angleichen = eigene Entscheidung, ändert den Global-Pool in Peak.',
+      'cheers.js': 'Peak rechnet ohne Konto-Cheers (alle Cheers nicht im Besitz, beide Teams mit cheerMax).'
+    },
+    data: {kind: 'hfh-raw'}},
+  {key: 'wiki', name: 'Wiki (Team Builder)', file: 'wiki/lib/engine.js', mark: 'slash', files: CORE,
+    pin: 'Stand Ende November (4.63.243). Heben ändert die Team-Wertung im Wiki, erst nach Messung und Emders Ja.'},
+  {key: 'mg', name: 'Match Guess', file: 'tools/matchguess/sim/bundle.js', mark: 'star', files: CORE,
+    pin: 'Stand 28.11. (4.63.249). Heben ändert die Match-Guess-Vorhersagen, erst nach Messung und Emders Ja.'}
+];
+
+const args = process.argv.slice(2);
+const opt = n => { const i = args.indexOf(n); return i < 0 ? null : (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true); };
+const ROOT = path.resolve(opt('--root') || path.join(__dirname, '..', '..'));
+const CDIR = path.join(ROOT, 'sim', 'core');
+const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+const lf = s => s.replace(/\r\n/g, '\n');
+const esc = s => s.replace(/<\/script/gi, '<\\/script');          // wie live/build.js: "</script" darf im Seitentext nicht stehen
+const unesc = s => s.replace(/<\\\/script/gi, '</script');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+// ---------------------------------------------------------------- Kern lesen / holen
+function loadCore() {
+  const mf = path.join(CDIR, 'manifest.json');
+  if (!fs.existsSync(mf)) throw new Error('sim/core/manifest.json fehlt: erst --from <Simulator-Repo> laufen lassen');
+  const m = JSON.parse(fs.readFileSync(mf, 'utf8')), src = {};
+  for (const f of m.order) {
+    src[f] = fs.readFileSync(path.join(CDIR, 'src', f), 'utf8');
+    if (sha(src[f]) !== m.files[f].sha256) throw new Error(`sim/core/src/${f} passt nicht zu manifest.json (von Hand geändert?). Kern nur über --from ändern.`);
+  }
+  const data = fs.readFileSync(path.join(CDIR, 'data', 'hfh_data.json'), 'utf8');
+  if (sha(data) !== m.data.sha256) throw new Error('sim/core/data/hfh_data.json passt nicht zu manifest.json');
+  return {m, src, data};
+}
+
+function fetchCore(repo) {
+  repo = path.resolve(repo);
+  const get = f => lf(fs.readFileSync(path.join(repo, f), 'utf8'));
+  const order = [...CORE, ...EXTRA], files = {};
+  fs.mkdirSync(path.join(CDIR, 'src'), {recursive: true}); fs.mkdirSync(path.join(CDIR, 'data'), {recursive: true});
+  for (const f of order) { const t = get('src/' + f); fs.writeFileSync(path.join(CDIR, 'src', f), t); files[f] = {sha256: sha(t), bytes: Buffer.byteLength(t)}; }
+  const data = get('data/hfh_data.json'); JSON.parse(data);
+  fs.writeFileSync(path.join(CDIR, 'data', 'hfh_data.json'), data);
+  const cl = get('src/changelog.js'), version = (cl.match(/HFH\.VERSION = '([^']+)'/) || [])[1];
+  const calib = +(get('src/engine.js').match(/^HFH\.CALIB = (\d+);/m) || [])[1];
+  if (!version || !calib) throw new Error('HFH.VERSION oder HFH.CALIB im Simulator-Repo nicht gefunden');
+  let commit = '', dirty = false;
+  try {
+    commit = execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], {encoding: 'utf8'}).trim();
+    dirty = !!execFileSync('git', ['-C', repo, 'status', '--porcelain', '--', 'src', 'data'], {encoding: 'utf8'}).trim();
+  } catch (e) {}
+  const m = {
+    about: 'Der eine Rechenkern des HFH-Simulators. Abzug aus dem Simulator-Repo, nicht von Hand ändern: node tools/sim/sync.cjs --from <Simulator-Repo>',
+    version, calib, source: {repo: 'hfh-cc-simulator', commit, dirty},
+    order, core: CORE, extra: EXTRA, files, data: {file: 'data/hfh_data.json', sha256: sha(data), bytes: Buffer.byteLength(data)}
+  };
+  fs.writeFileSync(path.join(CDIR, 'manifest.json'), JSON.stringify(m, null, 1) + '\n');
+  console.log(`Kern geholt: Simulator ${version} (CALIB ${calib}), Commit ${commit.slice(0, 7) || '?'}${dirty ? ' + nicht eingecheckte Änderungen' : ''}, ${order.length} Dateien`);
+  if (dirty) console.log('ACHTUNG: src/ oder data/ im Simulator-Repo sind nicht eingecheckt. Erst dort committen, dann noch einmal holen.');
+}
+
+// ---------------------------------------------------------------- Abschnitte einer Stelle
+// -> [{name, at (Beginn der Marke), from (Beginn des Inhalts), to (Ende des Inhalts)}] in Dateireihenfolge
+function sections(text, mark) {
+  const re = mark === 'slash' ? /\/\/ ---- ([^\n]+)\n/g : /\/\* ([a-z0-9_]+\.js) \*\/\n/g, m = [];
+  let x; while ((x = re.exec(text))) m.push({name: x[1].replace(/\r$/, ''), at: x.index, from: x.index + x[0].length});
+  for (let i = 0; i < m.length; i++) {
+    let to = i + 1 < m.length ? m[i + 1].at : text.length;
+    const end = text.indexOf('</script>', m[i].from);          // der letzte Abschnitt eines <script> endet dort
+    if (end >= 0 && end < to) to = end;
+    m[i].to = to;
+  }
+  return m;
+}
+const body = t => esc(t) + '\n';                                 // so stehen die Abschnitte in jeder Stelle (Quelltext + Leerzeile)
+const same = (a, b) => unesc(lf(a)).replace(/\s+$/, '') === b.replace(/\s+$/, '');
+
+function dataState(t, text, core) {
+  // -> {ok, write(text) -> neuer Text} für den Datenblock der Stelle (null = diese Stelle hat keinen)
+  if (!t.data) return null;
+  const want = JSON.parse(core.data);
+  if (t.data.kind === 'json-script') {
+    const open = `<script type="application/json" id="${t.data.id}">`, a = text.indexOf(open), b = text.indexOf('</script>', a);
+    if (a < 0 || b < 0) throw new Error(`${t.file}: Datenblock #${t.data.id} nicht gefunden`);
+    const cur = JSON.parse(text.slice(a + open.length, b).replace(/<\\\//g, '</'));
+    return {ok: JSON.stringify(cur) === JSON.stringify(want), write: s => s.slice(0, a + open.length) + core.data.replace(/\s+$/, '').replace(/<\//g, '<\\/') + s.slice(b)};
+  }
+  if (t.data.kind === 'hfh-raw') {
+    // nur das JSON hinter "window.HFH_RAW = ", mit den Schlüsseln, die die Stelle schon hatte (wie tools/peakpatch.js)
+    const k = 'window.HFH_RAW = ', i = text.indexOf(k), j = text.indexOf('window.PEAK_META = ', i);
+    if (i < 0 || j < 0) throw new Error(`${t.file}: window.HFH_RAW / window.PEAK_META nicht gefunden`);
+    const old = text.slice(i + k.length, j), tail = old.match(/;?\s*$/)[0], cur = JSON.parse(old.slice(0, old.length - tail.length).replace(/<\\\//g, '</'));
+    const neu = {}; for (const key of Object.keys(cur)) { if (!(key in want)) throw new Error(`${t.file}: Daten-Schlüssel ${key} fehlt im Kern`); neu[key] = want[key]; }
+    return {ok: JSON.stringify(cur) === JSON.stringify(neu), write: s => s.slice(0, i + k.length) + JSON.stringify(neu).replace(/<\//g, '<\\/') + tail + s.slice(j)};
+  }
+  throw new Error('unbekannte Datenart ' + t.data.kind);
+}
+
+// ---------------------------------------------------------------- prüfen / schreiben
+function run(mode) {
+  const core = loadCore(), write = mode === 'write';
+  let bad = 0;
+  console.log(`Kern: Simulator ${core.m.version} (CALIB ${core.m.calib}), Commit ${(core.m.source.commit || '?').slice(0, 7)}${core.m.source.dirty ? ' (nicht eingecheckt!)' : ''}`);
+  for (const t of TARGETS) {
+    let text = read(t.file);
+    const secs = sections(text, t.mark), local = t.local || {}, diff = [], miss = [];
+    for (const f of t.files) {
+      const s = secs.find(x => x.name === f);
+      if (!s) { miss.push(f); continue; }
+      if (!same(text.slice(s.from, s.to), core.src[f])) diff.push(f);
+    }
+    const mine = diff.filter(f => !local[f]), ds = t.pin ? null : dataState(t, text, core);
+    if (t.pin) {
+      console.log(`- ${t.name} (${t.file}): ANGEHALTEN auf altem Stand, ${diff.length} von ${t.files.length} Dateien weichen ab. ${t.pin}`);
+      continue;
+    }
+    if (miss.length) { bad++; console.log(`- ${t.name} (${t.file}): FEHLER, Abschnitte fehlen: ${miss.join(', ')}`); continue; }
+    let ver = true;
+    if (t.version) { const v = (text.match(/HFH\.VERSION = '([^']+)'/) || [])[1]; ver = v === core.m.version; if (!ver) console.log(`  ${t.file}: HFH.VERSION ist ${v}, der Kern ist ${core.m.version} (Version und Eintrag in der Liste "Was ist neu" nachziehen)`); }
+    if (write && (mine.length || (ds && !ds.ok))) {
+      // von hinten nach vorn ersetzen, damit die Positionen stimmen
+      for (const s of secs.filter(x => mine.includes(x.name)).sort((a, b) => b.from - a.from)) text = text.slice(0, s.from) + body(core.src[s.name]) + text.slice(s.to);
+      if (ds && !ds.ok) text = dataState(t, text, core).write(text);
+      fs.writeFileSync(path.join(ROOT, t.file), text);
+      console.log(`- ${t.name} (${t.file}): geschrieben (${mine.join(', ') || 'keine Datei'}${ds && !ds.ok ? ', Spieldaten' : ''})`);
+    } else if (mine.length || (ds && !ds.ok) || !ver) {
+      bad++;
+      console.log(`- ${t.name} (${t.file}): WEICHT AB: ${[...mine, ...(ds && !ds.ok ? ['Spieldaten'] : []), ...(ver ? [] : ['Version'])].join(', ')}`);
+    } else console.log(`- ${t.name} (${t.file}): gleich dem Kern (${t.files.length - Object.keys(local).length} Dateien${ds ? ' + Spieldaten' : ''})`);
+    for (const f of Object.keys(local)) console.log(`    eigene Fassung ${f}${diff.includes(f) ? '' : ' (zurzeit gleich dem Kern, Ausnahme kann weg)'}: ${local[f]}`);
+  }
+  if (mode === 'check' && bad) {
+    console.log(`\n${bad} Stelle(n) weichen vom Kern ab. Nicht von Hand angleichen: Kern im Simulator-Repo ändern, dann\n  node tools/sim/sync.cjs --from <Simulator-Repo>\nWurde nur eine Stelle von Hand geändert: Änderung ins Simulator-Repo bringen oder mit --write zurücksetzen.`);
+    process.exit(1);
+  }
+  if (!bad) console.log('\nAlle nicht angehaltenen Stellen rechnen mit demselben Kern.');
+}
+
+module.exports = {CORE, EXTRA, TARGETS};
+if (require.main === module) try {
+  const from = opt('--from');
+  if (from) { if (from === true) throw new Error('--from braucht den Pfad zum Simulator-Repo'); fetchCore(from); run('write'); run('check'); }
+  else if (opt('--write')) { run('write'); run('check'); }
+  else if (opt('--check')) run('check');
+  else if (opt('--status')) run('status');
+  else { console.log('Aufruf: node tools/sim/sync.cjs --from <Simulator-Repo> | --write | --check | --status   (siehe tools/sim/LIESMICH.md)'); process.exit(2); }
+} catch (e) { console.error('sync: ' + e.message); process.exit(1); }
