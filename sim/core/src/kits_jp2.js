@@ -26,7 +26,7 @@ K[5306] = k => {
   k.on('preAction', a => { if (!sim.players.includes(a.actor) || !a.actor.onCourt) return; if (teSave && a.type === 'save') { teSave = false; a.forceCrit = true; } else if (teNext && a.type !== 'save') { teNext = false; a.forceCrit = true; } });
   const ij = k.sk('S4');
   if (!ij) {
-    k.skill({slot: 'S4', name: 'INSTANT JUDGMENT SPIKE', type: 'spike', sub: 'power', ult: true, cd: 8, pct: () => P('S4', 1)});
+    k.skill({slot: 'S4', name: 'SNAP SPIKE', type: 'spike', sub: 'power', ult: true, cd: 8, pct: () => P('S4', 1)});
   }
   if (k.has('R2')) k.self('teR2a', 'Awareness', P('R2', 0));
 };

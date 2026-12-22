@@ -1,10 +1,10 @@
 {
  "about": "Der eine Rechenkern des HFH-Simulators. Abzug aus dem Simulator-Repo, nicht von Hand ändern: node tools/sim/sync.cjs --from <Simulator-Repo>",
- "version": "4.63.321",
+ "version": "4.63.322",
  "calib": 51,
  "source": {
   "repo": "hfh-cc-simulator",
-  "commit": "e5b1666a45f1249a77e80a1bd850aaafba35a1c4",
+  "commit": "0460794a9edca7fad49f2c4e5f0e2ea8ca9c682e",
   "dirty": false
  },
  "order": [
@@ -59,8 +59,8 @@
  "news": "changelog.js",
  "files": {
   "engine.js": {
-   "sha256": "66b32b2e0e354194b3c336440109445119058dc5f62a5dc9fd4a49709c8aa3e2",
-   "bytes": 180476
+   "sha256": "e9f0c1dc8ee2b26cc7c7a74dbbe60ac31845965659bb8370db5b40d465c6e31f",
+   "bytes": 180479
   },
   "kits_base.js": {
    "sha256": "8cddb2a8236d67af325cc1e10a36f0008c6a514bc1caa21f43e3a303565f0c33",
@@ -87,8 +87,8 @@
    "bytes": 29871
   },
   "kits_jp2.js": {
-   "sha256": "2420597321a101221288b3b3365d39d15abd8edfe8b131e5eea8f5100c329e1c",
-   "bytes": 28168
+   "sha256": "85ae0814335d998a03fc5d9200efeecf605af00fc6c580d78cca59afdfcbd647",
+   "bytes": 28156
   },
   "kits_jp3.js": {
    "sha256": "de4a7fa7949029ef169086de70bba87abc3b8d12f3434dd1f63f3d00b6be738d",
@@ -131,8 +131,8 @@
    "bytes": 23151
   },
   "bonds.js": {
-   "sha256": "89e012872ddc61ae498544814ff62814f1af79f0ad9fd608abc3ab14935e6230",
-   "bytes": 26719
+   "sha256": "88965562d3f11c7a7ca636db89c9fa9dff100e0a93828c79ad1c8b2298700697",
+   "bytes": 26722
   },
   "cheers.js": {
    "sha256": "44ed42acf58bc5455ad7b7fdaaa47af24faa220296e1fd8474489328260731bf",
@@ -143,13 +143,13 @@
    "bytes": 11892
   },
   "changelog.js": {
-   "sha256": "db8cbf4fddcaac2524f58481f3f1b19613f98d9850403e8f9d3543536a5938da",
-   "bytes": 516114
+   "sha256": "419ea324c6aefb0bca5152d1a80231284e6c894dc419587fa33db16119d303bc",
+   "bytes": 516816
   }
  },
  "data": {
   "file": "data/hfh_data.json",
-  "sha256": "506ebf3c4c4431ab9e98c2b3a7b9a4040df706ee093daf5defaac1e17f20f5c3",
-  "bytes": 613680
+  "sha256": "ee6d3631544ab402cb7d496f89d9b1495063e6ec95f42107f6830fb1528b2c7e",
+  "bytes": 613639
  }
 }
