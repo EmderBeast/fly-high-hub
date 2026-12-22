@@ -4,8 +4,18 @@
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.316';
+HFH.VERSION = '4.63.317';
 HFH.CHANGELOG = [
+  {v: '4.63.317', date: '22.12.2026',
+    de: ["Spieler-Rating und Grundwerte wie im Spiel: Die weißen Grundwerte zählen ungerundet (vorher abgerundet, das Rating lag je Karte um bis zu 10 zu niedrig).",
+      "Memorys haben je Memory die Werte aus der Spieltabelle, auch unter Level 80. Bei sieben SP- und UR-Memorys waren einzelne Werte falsch. Eine Memory an einer Level-Grenze (20, 40, 60, 70), die noch nicht durchbrochen ist, zählt wie im Spiel noch mit den Werten davor.",
+      "Konto aus dem Spiel: Das Level der Memory wird übernommen (vorher immer Level 80) und Potentials unter Legendär zählen mit."],
+    en: ["Player rating and base stats like in the game: the white base values count unrounded (they were rounded down, the rating was up to 10 too low per card).",
+      "Each memory now has its values from the game table, also below level 80. Seven SP and UR memories had wrong values on some stats. A memory at a level cap (20, 40, 60, 70) that is not broken through yet still counts with the values before it, like in the game.",
+      "Account from the game: the memory level is taken over (it was always level 80) and potentials below Legendary count."],
+    pt: ["Rating e atributos base do jogador como no jogo: os valores base brancos contam sem arredondar (antes eram arredondados para baixo e o rating ficava até 10 abaixo por carta).",
+      "Cada memória agora tem os valores da tabela do jogo, também abaixo do nível 80. Sete memórias SP e UR tinham valores errados em alguns atributos. Uma memória num limite de nível (20, 40, 60, 70) ainda não rompido conta com os valores anteriores, como no jogo.",
+      "Conta do jogo: o nível da memória é importado (antes era sempre 80) e os potenciais abaixo de Lendário contam."]},
   {v: '4.63.316', date: '22.12.2026',
     de: ["Ohne Ausdauer keine Skills: Im Spiel braucht jeder Skill eine Mindest-Ausdauer seines Besitzers, auch passive Skills. Startet eine Karte einen Ballwechsel mit 0 Ausdauer, lösen ihre Skills mit Bedarf jetzt auch im Simulator nicht mehr aus. Das gilt für Skills und Resonanzen, für die Memory der Karte und für ihren Anteil an Bonds. Was schon gesetzt ist, bleibt bestehen. Coach und Potential-Sets laufen weiter. Quelle: die Spieltabelle (Mindest-Ausdauer je Skill) und 48 nachgespielte Club-Contest-Mitschnitte, 0 von 320 Gegenfälle. Wirkung: Die besten Teams bleiben gleich, weil dort keine Karte einen Ballwechsel bei 0 beginnt (0 von 800 Matches anders). Teams ohne rechtzeitige Auswechslung verlieren 5 bis 35 %. In der Tierliste ändert sich nur eine Karte (Kunimi SR, Rang 109 auf 112). Peak: im Mittel gleich, Teams mit Aone (Blazing Beach) knapp 3 Punkte weniger. Der Simulator rechnet das je Karte und Skill-Platz, das ist eine Näherung. Eigene Regel „exhNoPassive“, einzeln abschaltbar."],
     en: ["No skills without stamina: in the game every skill needs a minimum stamina of its owner, passive skills too. If a card starts a rally with 0 stamina, its skills with such a need now no longer trigger in the simulator either. This applies to skills and resonances, to the card's memory and to its share of bonds. What is already set stays. Coach and potential sets go on. Source: the game table (minimum stamina per skill) and 48 replayed Club Contest captures, 0 of 320 counter cases. Effect: the best teams stay the same, because no card starts a rally at 0 there (0 of 800 matches differ). Teams that do not substitute in time lose 5 to 35 %. In the tier list only one card changes (Kunimi SR, rank 109 to 112). Peak: the same on average, teams with Aone (Blazing Beach) just under 3 points less. The simulator works per card and skill slot, which is an approximation. A rule of its own, “exhNoPassive”, which can be switched off."],

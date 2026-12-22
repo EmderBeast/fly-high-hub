@@ -113,7 +113,7 @@ const save = () => store.set('inv', INVD);
 let kontoLib = null;
 function capToScan(cap) {
   kontoLib = kontoLib || Promise.all([
-    root.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../scan/konto.js?v=3'; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js')); document.head.appendChild(s); }),
+    root.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../scan/konto.js?v=4'; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js')); document.head.appendChild(s); }),
     fetch('../scan/data/capmap.json?v=2').then(r => { if (!r.ok) throw new Error('capmap.json'); return r.json(); })
   ]).then(([, map]) => map);
   kontoLib.catch(() => { kontoLib = null; });
@@ -135,7 +135,7 @@ function rosterOf(id) {
   const skill = {}; const mx = HFH.skillMaxOf(c);
   for (const k of ['S1', 'S2', 'S3', 'S4']) skill[k] = r.skill && r.skill[k] != null ? Math.max(0, Math.min(mx[k], Math.round(+r.skill[k]))) : mx[k];
   const m = r.memory && D.memById[+r.memory.id];
-  return {lv: Math.max(1, Math.min(80, Math.round(+r.lv || 80))), stars: r.stars ? +r.stars : null, skill, memory: m && memFits(id, m) ? {id: m.id, lv: Math.max(1, Math.min(5, ownMem(m.id) || +r.memory.lv || 5))} : null};
+  return {lv: Math.max(1, Math.min(80, Math.round(+r.lv || 80))), stars: r.stars ? +r.stars : null, skill, memory: m && memFits(id, m) ? Object.assign({id: m.id, lv: Math.max(1, Math.min(5, ownMem(m.id) || +r.memory.lv || 5))}, +r.memory.level >= 1 && +r.memory.level < 80 ? {level: Math.round(+r.memory.level), unbroken: !!r.memory.unbroken} : null) : null};
 }
 const worn = id => INVD.pots.filter(p => p.char === +id);
 // the player for the engine: his level, skills, memory and the pieces he wears
@@ -172,7 +172,8 @@ function scanImport(o) {
         if (+x.total > 0 && sk.S3 > 0 && ['S1', 'S2', 'S3', 'S4'].reduce((a, k) => a + (sk[k] || 0), 0) - sk.S3 === +x.total && c.rarity !== 'N') sk.S3 = 0;
         r.skill = Object.assign({}, r.skill, sk);
       }
-      if ('memory' in x) { const m = x.memory && D.memById[+x.memory.id]; r.memory = m && memFits(id, m) ? {id: m.id, lv: Math.max(1, Math.min(5, Math.round(+x.memory.tier || +x.memory.lv || 1)))} : null; }
+      if ('memory' in x) { const m = x.memory && D.memById[+x.memory.id]; r.memory = m && memFits(id, m) ? {id: m.id, lv: Math.max(1, Math.min(5, Math.round(+x.memory.tier || +x.memory.lv || 1)))} : null;
+        const ml = r.memory && x.memory.tier != null ? Math.round(+x.memory.lv || 0) : 0; if (ml >= 1 && ml < 80) r.memory.level = ml; if (ml && +x.memory.cap === ml && [20, 40, 60, 70].includes(ml)) r.memory.unbroken = true; }
       INVD.roster[id] = r;
       if (Array.isArray(x.pots)) x.pots.filter(okPiece).forEach(q => wornNew.push(normPiece(Object.assign({}, q, {uid: null}), id)));
     }
@@ -212,7 +213,7 @@ function teamImport(T) {
     const r = Object.assign({}, INVD.roster[id] || {});
     if (+p.lv > 0) r.lv = Math.round(+p.lv);
     if (p.skill) r.skill = Object.assign({}, p.skill);
-    if (p.memory && D.memById[+p.memory.id] && memFits(id, D.memById[+p.memory.id])) { r.memory = {id: +p.memory.id, lv: +p.memory.lv || 5}; INVD.mems[+p.memory.id] = Math.max(INVD.mems[+p.memory.id] || 0, +p.memory.lv || 5); }
+    if (p.memory && D.memById[+p.memory.id] && memFits(id, D.memById[+p.memory.id])) { r.memory = Object.assign({id: +p.memory.id, lv: +p.memory.lv || 5}, p.memory.level ? {level: +p.memory.level, unbroken: !!p.memory.unbroken} : null); INVD.mems[+p.memory.id] = Math.max(INVD.mems[+p.memory.id] || 0, +p.memory.lv || 5); }
     INVD.roster[id] = r;
     const sl = p.pot && Array.isArray(p.pot.slots) ? p.pot.slots : null;
     if (sl && sl.some(x => x && x.set)) {

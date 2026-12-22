@@ -99,7 +99,7 @@
     try {
       const o = JSON.parse(await f.text());
       if (!o || !o.hfhcap) throw new Error(L.bad);
-      if (!window.HFHKonto) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'konto.js?v=3'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+      if (!window.HFHKonto) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'konto.js?v=4'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
       const map = await fetch('data/capmap.json?v=2').then(r => r.json());
       const {scan} = HFHKonto.toScan(o, map);
       localStorage.setItem(KEY, JSON.stringify({v: 1, t: +o.t || Date.now(), list: scan.potsAll || []}));
