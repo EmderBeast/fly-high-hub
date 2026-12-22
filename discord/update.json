@@ -1,0 +1,4 @@
+{
+ "about": "\"Was ist neu\" nach Spiel-Updates. Der Bot postet neue Einträge in #announcements und zeigt den neuesten bei /whatsnew. Entwurf: node tools/update/draft.cjs JJJJ-MM-TT",
+ "posts": []
+}

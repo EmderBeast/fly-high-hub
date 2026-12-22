@@ -50,7 +50,12 @@ const files = {
 
 // gemessene Memory-Vergleiche (tools/mem-wissen.cjs), Auswechsel-Wissen (tools/sub-wissen.cjs), Videos (tools/video/vid-wissen.cjs)
 const more = ["memwissen", "subwissen", "vidwissen"].flatMap((f) => JSON.parse(read("chat-api", f + ".json")).chunks);
-const chunks = [...wiki.chunks, ...teamChunks, ...cc.chunks, ...extra.chunks, ...more];
+// "Was ist neu" nach Spiel-Updates (discord/update.json, dieselben Texte wie in #announcements): die letzten drei
+const news = JSON.parse(read("discord", "update.json")).posts.slice(-3).map((p) => ({
+  kind: "update", max: 4000, title: `What's new: ${plain(p.embeds[0].title)}`, keys: `what's new game update latest patch neu neues ${p.date}`,
+  text: `Game update on ${p.date} (Global).\n` + p.embeds.flatMap((e) => [plain(e.description), ...(e.fields || []).map((f) => `${plain(f.name)}:\n${plain(f.value).replace(/<t:(\d+):\w>/g, (m, t) => new Date(t * 1000).toISOString().slice(0, 10))}`)]).filter(Boolean).join("\n"),
+}));
+const chunks = [...wiki.chunks, ...teamChunks, ...cc.chunks, ...extra.chunks, ...more, ...news];
 const SITE = "https://fly-high-hub.pages.dev/";
 for (const c of chunks) c.text = String(c.text || "").replace(/https:\/\/claude\.ai\/artifact\/Hzk2J5V4nWn73TZ7fp58Mx/g, SITE);
 const hub = { ...wiki, chunks };
