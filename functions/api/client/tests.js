@@ -23,7 +23,8 @@
 //   GET  /api/client/tests?server=gl        → {srv, need, n:{key: Matches aus Uploads}, p:{key: Belege, die auf die Prüfung warten}}
 //   GET  /api/client/tests?summary=1        → {servers:[{id, total, done, part}], testers, credits}
 // Mit Client-Token (Authorization: Bearer …) oder Hub-Sitzung (Cookie):
-//   GET  /api/client/tests?me=1             → eigener Stand (Punkte, Rang, letzte Gutschriften, letzte Matches mit Grund)
+//   GET  /api/client/tests?me=1             → eigener Stand (Punkte, Rang, letzte Gutschriften, letzte Matches mit Grund
+//                                             und je Test tests:[{k, name, code}], code siehe verdictCode)
 // Nur mit Client-Token:
 //   POST /api/client/tests {op:"status", capture, simdata, rewards, srv, ver}
 //   POST /api/client/tests {op:"claim", mh, kind, srv}
@@ -299,19 +300,34 @@ export async function points(db, uid) {
   const r = p > 0 ? await db.prepare(`SELECT COUNT(*) AS n FROM (SELECT uid FROM st_ledger GROUP BY uid HAVING SUM(pts) > ?)`).bind(p).first() : null;
   return { points: p, month: a ? a.m : 0, credits: a ? a.n : 0, firsts: a ? a.f : 0, rank: r ? r.n + 1 : null };
 }
+// Warum ein Test aus einem Match (nicht) zählt, für die Person, die ihn gespielt hat (22.12.2026, Emders Auftrag).
+// Aus Entscheidung und Grund des Prüfers (verify_tests.py verdict). "cannot_check" = wir können es noch nicht nachrechnen,
+// "not_triggered" / "only_marker" = die Wirkung kam im Match nicht vor. Client und Seite machen daraus den Text.
+export function verdictCode(r) {
+  const why = String(r.why || "");
+  if (r.st === "y") return r.own === 0 ? "other_team" : "counted";
+  if (r.st === "p") return !why ? "waiting" : /^\d+ markers /.test(why) ? "only_marker" : "cannot_check";
+  if (/nothing took effect/.test(why)) return "not_triggered";
+  return /^value /.test(why) ? "other_value" : "no_fit";
+}
 // alles, was der Bot/Client braucht, um "warum keine Belohnung?" zu beantworten
 export async function diag(db, L, uid) {
   const u = await db.prepare(`SELECT id FROM users WHERE id = ?`).bind(uid).first().catch(() => null);
   const tok = await db.prepare(`SELECT MAX(seen) AS seen, COUNT(*) AS n FROM client_tokens WHERE uid = ?`).bind(uid).first().catch(() => null);
   const st = await db.prepare(`SELECT capture, simdata, rewards, srv, ver, t FROM st_status WHERE uid = ?`).bind(uid).first();
   const cl = await db.prepare(`SELECT COUNT(*) AS n, MAX(t) AS t, COALESCE(SUM(CASE WHEN state = 0 THEN 1 ELSE 0 END), 0) AS open FROM st_claims WHERE uid = ?`).bind(uid).first();
-  const last = await db.prepare(`SELECT t, srv, kind, state, pts, why FROM st_claims WHERE uid = ? ORDER BY t DESC LIMIT 8`).bind(uid).all();
+  const last = await db.prepare(`SELECT t, srv, kind, state, pts, why, sid FROM st_claims WHERE uid = ? ORDER BY t DESC LIMIT 8`).bind(uid).all();
   const led = await db.prepare(`SELECT id, srv, k, pts, t, src, note, first FROM st_ledger WHERE uid = ? ORDER BY id DESC LIMIT 12`).bind(uid).all();
   const name = k => { const it = L.by.get(k); return it ? `${it.nm}: ${it.ti}` : k || ""; };
+  const sids = (last.results || []).map(r => r.sid).filter(x => x), proofs = {};
+  if (sids.length) {
+    const pr = await db.prepare(`SELECT sid, k, st, own, why FROM st_proofs WHERE sid IN (${sids.map(() => "?").join(",")}) ORDER BY k`).bind(...sids).all();
+    for (const r of pr.results || []) (proofs[r.sid] ||= []).push({ k: r.k, name: name(r.k), code: verdictCode(r) });
+  }
   return Object.assign({ hub: !!u, client: !!(tok && tok.n), client_seen: tok ? tok.seen : null,
     status: st ? { capture: st.capture, simdata: st.simdata, rewards: st.rewards, srv: st.srv, ver: st.ver, t: st.t } : null,
     claims: { n: cl ? cl.n : 0, t: cl ? cl.t : null, open: cl ? cl.open : 0 },
-    matches: (last.results || []).map(r => ({ t: r.t, srv: r.srv, kind: r.kind, state: r.state, pts: r.pts, why: r.why })),
+    matches: (last.results || []).map(r => ({ t: r.t, srv: r.srv, kind: r.kind, state: r.state, pts: r.pts, why: r.why, tests: (proofs[r.sid] || []).slice(0, 20) })),
     ledger: (led.results || []).map(r => ({ id: r.id, srv: r.srv, k: r.k, name: name(r.k), pts: r.pts, t: r.t, src: r.src, note: r.note || "", first: !!r.first })) },
   await points(db, uid));
 }

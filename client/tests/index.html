@@ -145,6 +145,16 @@
       else if (polls % 3 === 0) me();
     } finally { busy = false; }
   }
+  // je Test der letzten Matches: warum er (nicht) gezählt hat
+  const VERDICT = { counted: 'counted', other_team: 'counted for the list, no points: your opponent had the card', waiting: 'waiting for the check',
+    not_triggered: 'did not happen: the effect never took place in this match. Play it again and meet its condition.',
+    only_marker: 'only started: the skill showed up, but its effect did not happen. Play it again.',
+    other_value: 'does not count: the game showed another value than our tables', no_fit: 'did not fit in the check',
+    cannot_check: 'we cannot recalculate this yet. Not your mistake, it stays open.' };
+  function tried(matches) {
+    const rows = matches.filter(m => (m.tests || []).length).slice(0, 3).map(m => `<p class="sub" style="margin:8px 0 2px">${new Date(m.t).toLocaleDateString('en-GB')} ${esc((m.srv || '?').toUpperCase())}</p><ul class="sub" style="margin:0">${m.tests.map(t => `<li><b class="w">${esc(t.name)}</b>: ${esc(VERDICT[t.code] || t.code)}</li>`).join('')}</ul>`);
+    return rows.length ? '<details style="margin-top:8px"><summary>Why each test counted or not</summary>' + rows.join('') + '</details>' : '';
+  }
   async function me() {
     let r; try { r = await fetch('/api/client/tests?me=1', { credentials: 'same-origin' }); } catch (e) { return; }
     const box = $('#mebox'), put = h => { if (h !== meSeen) { meSeen = h; box.innerHTML = h; } }; box.hidden = false;
@@ -158,7 +168,7 @@
       : st.rewards === 0 ? 'Your matches are sent anonymously. Switch on “Join the rewards” in the client under Help improve the sim.' : '';
     put(`<h2>Your progress</h2><p><b class="w">${d.points}</b> points${d.rank ? ', rank ' + d.rank : ''}${cur ? ', role <b class="w">' + esc(cur.name) + '</b>' : ''}${next ? '. ' + (next.pts - d.points) + ' more for ' + esc(next.name) : ''}. First proofs: ${d.firsts}.</p>
       ${hint ? `<p class="note">${esc(hint)}</p>` : ''}
-      ${d.matches.length ? '<p class="sub" style="margin:0">Your last matches: ' + d.matches.map(m => `${new Date(m.t).toLocaleDateString('en-GB')} ${esc((m.srv || '?').toUpperCase())}: ${m.state ? (m.pts ? '+' + m.pts + ' pts' : esc(WHY[m.why] || m.why || 'no points')) : 'waiting for the check'}`).join(' · ') + '</p>' : '<p class="sub" style="margin:0">No match of yours has arrived yet.</p>'}`);
+      ${d.matches.length ? '<p class="sub" style="margin:0">Your last matches: ' + d.matches.map(m => `${new Date(m.t).toLocaleDateString('en-GB')} ${esc((m.srv || '?').toUpperCase())}: ${m.state ? (m.pts ? '+' + m.pts + ' pts' : esc(WHY[m.why] || m.why || 'no points')) : 'waiting for the check'}`).join(' · ') + '</p>' : '<p class="sub" style="margin:0">No match of yours has arrived yet.</p>'}${tried(d.matches)}`);
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
