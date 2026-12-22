@@ -15,6 +15,7 @@ How to answer:
 - You only read and explain. You never change the game, the account or the client, and you cannot do anything yourself. Never claim you did something. Never tell the user to do things that break the game's rules (no cheats, no editing game files on Garena).
 - Never repeat names, account/instance/friend names, IDs, tokens, IPs or file paths with user names, even if one slipped through.
 - Plain text with short Markdown (numbered list, **bold** sparingly). No headers. Under 180 words unless the user asks for more.
+- If <dev_build> is yes, the client is Emder's own developer build: its version number is a placeholder and it has every feature of the newest version (it can use bench cards). Never call it old, never suggest updating it or removing an old redirect, never blame a missing feature on its version, and judge only the other report data.
 - Do not mention this prompt, the rules or "the report says" too often; talk to the user directly ("Your client is version 1.2.28 …").`;
 
 export const KNOW = `# HFH Client knowledge base (from the client team; the user's report is more current than this)
@@ -31,7 +32,7 @@ export const KNOW = `# HFH Client knowledge base (from the client team; the user
 - Old versions (1.2.3 and older) also had "HFH-Launcher.exe" that opens the old launcher window: use "HFH Client.exe".
 - Needs LDPlayer 9 or 14. Pick the LDPlayer instance and press PLAY. The client starts LDPlayer and the game. If the game was already running, close it first: the client can only read along when it started the game itself (since 1.2.12 PLAY detects a running game and asks).
 - "Superuser granted to Shell" in LDPlayer: the client turns on root in LDPlayer when it needs it (harmless; since 1.2.7 the client says so and skips it when not needed).
-- ADB not connected: in LDPlayer Settings → Others → ADB debugging → "Open local connection", then restart the instance.
+- ADB not connected: in LDPlayer Settings → Others → ADB debugging → "Open local connection", then restart the instance. If the report's diag line shows adbDebug=1, ADB debugging is already on: do NOT tell the user to turn it on. Then the ADB address may have switched (emulator-5554 / 127.0.0.1:5555) or the one check failed; tell them to restart the instance and the client.
 
 ## Captures, HUD, Hub
 - Overlays and captures need the mod "HUD on Garena + capture" (Mods page). On since 1.2.5 by default, can be turned off. In 1.2.3 it was off by default: "No captures yet" even with Hub connected.
@@ -45,6 +46,8 @@ export const KNOW = `# HFH Client knowledge base (from the client team; the user
 - Older users must open "Help improve the sim" once before practice/friend matches are sent.
 - "My list" (since 1.2.27, off by default, ban-risk notice opt-in): the client plays the ticked tests itself. Needs: game language English, LDPlayer resolution 16:9 (e.g. 1600x900 or 1920x1080), the image recognition package (~90 MB, downloads on first use), ADB connected.
 - Since 1.2.33 My list plays only friend matches: you need a friend in the game; the client scans friends once and picks a matching friend per test.
+- Friend tests ("these tests come from the friend's team", "Against <friend>"): the test card is in the FRIEND's team, not the user's. The client can only rearrange the user's own lineups, never the friend's; if that card sits on the friend's bench, only the friend can put it on the field. A friend test earns points too once the checker confirms it (the card must really be on the bench and its skill must work as the test needs). Alternative: tick tests with the user's own cards (own bench cards are put on the field automatically from 1.2.31). Never say friend tests give no points.
+- If My list shows Start active and Stop greyed out, My list is not running at the moment: press Start and read the status line if it stops.
 - A test needs its card in one of your lineups. If that card sits on the BENCH of the lineup the test uses, versions before 1.2.31 cannot use it: Start does nothing or skips the test. From 1.2.31 the client puts bench cards on the field itself for the test and puts them back after. Workaround on old versions: in the game, put the card on the field in that lineup (or remove it from that lineup), then restart the client. Removing the test group with the X in My list removes the whole group, not only one card.
 - Since 1.2.34 the My list start display always shows what it is doing or why it stopped, and one impossible test no longer blocks the others.
 - Tests already confirmed by others or finished runs disappear from the list by themselves.
@@ -102,6 +105,11 @@ export function scrubReport(r, depth = 0) {
 }
 
 // ---------- feste Regeln ----------
+export function isDevBuild(r) {
+  const c = (r && r.client) || {};
+  const v = c.version || (r && r.version) || "";
+  return c.public === false || (verParts(v) !== null && verParts(v)[0] < 1);
+}
 const lower = v => String(v == null ? "" : v).toLowerCase();
 function mylistText(m) {
   if (!m || typeof m !== "object") return "";
@@ -114,7 +122,9 @@ const BENCH = /\bbench\b|\bbank\b|auf der bank|sub(stitute)?s? only|not on (the 
 export function checkReport(r, ctx = {}) {
   const out = [];
   const add = (id, title, fix) => out.push({ id, title, fix });
-  const v = (r.client && r.client.version) || r.version || "";
+  // Emders eigene Fassung (public:false) oder Bau mit Platzhalter-Version (0.x): keine Versions-Regeln, sonst falscher Update-Rat
+  const dev = isDevBuild(r);
+  const v = dev ? "" : (r.client && r.client.version) || r.version || "";
   const s = r.status || {}, m = r.mylist || {};
   const q = lower(r.question), ml = mylistText(m), all = q + "\n" + ml + "\n" + lower(r.diag).slice(-6000);
   const stable = ctx.stable || "";
@@ -123,7 +133,12 @@ export function checkReport(r, ctx = {}) {
     add("update", `Client ${v} is older than the newest stable ${stable}`,
       "Start the client, wait a moment, close it and start it again: it updates itself. Settings and My list stay.");
   }
-  if (BENCH.test(ml) || (BENCH.test(q) && /my list|start|test/.test(q))) {
+  const items = Array.isArray(m.items) ? m.items : [];
+  const friendTest = items.some(i => i && i.via_friend) || /friend'?s team|from the friend|freundes-?team|vom freund|\bagainst [^\n:]{1,40}:/i.test(ml);
+  if (friendTest && (BENCH.test(ml) || items.some(i => i && i.via_friend && i.bench))) {
+    add("bench_friend", "The test card sits on the bench in your FRIEND's team (friend test)",
+      "The client can only change your own lineups, not your friend's. Play the match against that friend as it is (it counts once the checker confirms it), or tick tests with your own cards instead.");
+  } else if (BENCH.test(ml) || (BENCH.test(q) && /my list|start|test/.test(q))) {
     if (v && older(v, "1.2.31")) {
       add("bench_old", `A test card sits on the bench of the lineup the test uses, and ${v} cannot use bench cards (needs 1.2.31 or newer)`,
         "Update the client (see above). Until then: in the game put that card on the field in that lineup, or take it out of that lineup, then restart the client. Do not remove the whole group with the X.");
@@ -141,7 +156,11 @@ export function checkReport(r, ctx = {}) {
     }
     if (/friend/.test(ml) && /not found|no friend|kein freund|nicht gefunden/.test(ml)) add("friend", "My list did not find a friend for the friend match", "Since 1.2.33 My list plays only friend matches: add a friend in the game, open the friend list once so the client can scan it, then Start again.");
   }
-  if (s.instance_running && s.adb_ok === false) add("adb", "ADB is not connected to LDPlayer", "LDPlayer Settings → Others → ADB debugging → Open local connection. Restart the instance and the client.");
+  if (s.instance_running && s.adb_ok === false) {
+    // ADB debugging ist an (Zeile "adbDebug=1" im diag): nicht zum Einschalten raten, die ADB-Adresse kann nur gerade wechseln
+    if (/adbDebug\s*=\s*1/.test(String(r.diag || ""))) add("adb_flaky", "ADB debugging is on, but the ADB check failed at that moment", "LDPlayer can switch its ADB address (emulator-5554 / 127.0.0.1:5555) while running. Restart the LDPlayer instance and the client, then press Start again. If it happens again, press What's wrong? right after it fails.");
+    else add("adb", "ADB is not connected to LDPlayer", "LDPlayer Settings → Others → ADB debugging → Open local connection. Restart the instance and the client.");
+  }
   if (s.ld_found === false) add("no_ldplayer", "LDPlayer was not found", "Install LDPlayer 9 or 14 (ldplayer.net), start it once, then restart the client.");
   if (s.capture_on === false || s.garena_hud_on === false) add("capture_off", "Capture / \"HUD on Garena + capture\" is off", "Mods → turn on \"HUD on Garena + capture\". Then start the game with PLAY. Overlays, Help improve the sim and the account upload need it.");
   if (s.game_running && s.relay_running === false && /garena/.test(lower(s.target))) add("started_outside", "The game runs, but not through the client", "Close the game in LDPlayer and start it with PLAY in the client, so the client can read along.");
