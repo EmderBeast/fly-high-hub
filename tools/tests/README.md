@@ -51,7 +51,8 @@ Dienst: `functions/api/client/tests.js` (Liste, Zählung, eigener Stand, Melden)
 - Punkte von Hand vergibt nur Emder über den Bot (`op:"grant"`, auch negativ zum Zurücknehmen).
 - Punkte gibt es seit 19.12.2026 nur für das eigene Team (`own` vom Prüfer; wer aufnimmt, ist immer Heim). Ein Beleg vom Gegner
   bestätigt den Test weiter für die Liste, der Grund heißt dann `not_yours`. Bei einer Wiederholung ist die Seite nicht sicher:
-  keine Punkte. Schon vergebene Punkte bleiben. Meldet ein älterer Bot kein `own`, gilt die alte Regel.
+  keine Punkte. Seit 22.12.2026 gehören im Freundschaftsspiel (pvp 21) auch die Belege aus dem Team des Freundes zu `own`; Bank-Tests
+  und die Prüfung gelten dafür genauso. Schon vergebene Punkte bleiben. Meldet ein älterer Bot kein `own`, gilt die alte Regel.
 - Ein Ultimate, das nur bereit wird oder verfällt (`ultimate_skills`, `deactived_ultimate_skills`), ist kein Beleg.
 - Server ohne Kennung (`srv` leer) geben keine Punkte (`no_server`); Private Server haben nie eine Kennung.
 
