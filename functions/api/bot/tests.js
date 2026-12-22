@@ -11,7 +11,8 @@
 //   POST /api/bot/tests {op:"decide", id, by, rows:[{k, st:"y"|"n", why}]}  passt / passt nicht → {yes, no, left, credited, discord}
 //                                                       st "u" = unklar: wartet weiter, mit why und lines (Auszug) auf /client/review/
 //   GET  /api/bot/tests?op=pending[&limit=N][&all=1]  → {items:[{id, t, kind, srv, keys}]}  Matches mit Belegen, die der Prüfer noch
-//                                                       nicht gesehen hat (all=1: auch die unklaren)
+//                                                       nicht gesehen hat (all=1: auch die unklaren; every=1&since=N: alle, seitenweise)
+//   (decide mit by "recheck": ein "passt" gilt auch für Belege, die der Prüfer früher abgelehnt hat, nie für Emders Ablehnungen)
 //   POST /api/bot/tests {op:"checks", data}           → Gesamtstand je Test für die Herkunft-Seite (wie HFH_CHK)
 //   GET  /api/bot/tests?op=user&discord=ID            → Stand einer Person (Punkte, Rang, Client-Status, letzte Matches mit Grund)
 //   GET  /api/bot/tests?op=board[&since=ms][&limit=N] → {rows:[{discord, pts, n, firsts}]}
@@ -57,6 +58,11 @@ export async function onRequest({ request: req, env }) {
           for (const r of late.results || []) items.push({ ...r, again: 1 });
         }
         return json({ items });
+      }
+      if (op === "pending" && q.get("every")) {   // Neubewertung (22.12.2026): jedes Match mit Belegen, auch entschiedene; seitenweise ab since
+        const rs = await db.prepare(`SELECT s.id, s.t, s.kind, p.srv, json_group_array(p.k) AS keys FROM st_proofs p JOIN client_simdata s ON s.id = p.sid
+          WHERE s.id > ? GROUP BY s.id ORDER BY s.id LIMIT 200`).bind(Math.max(0, Math.floor(+q.get("since") || 0))).all();
+        return json({ items: (rs.results || []).map(r => ({ ...r, keys: JSON.parse(r.keys) })) });
       }
       if (op === "pending") {
         const rs = await db.prepare(`SELECT s.id, s.t, s.kind, p.srv, json_group_array(p.k) AS keys FROM st_proofs p JOIN client_simdata s ON s.id = p.sid

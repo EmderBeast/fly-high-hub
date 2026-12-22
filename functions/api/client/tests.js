@@ -256,8 +256,8 @@ export async function decide(db, L, sid, rows, by) {
   const yes = [];
   let srv = "", no = 0;
   for (const r of rows) {
-    const x = await db.prepare(`UPDATE st_proofs SET st = ?, why = ?, t = ?, by = ? WHERE sid = ? AND k = ? AND st = 'p' RETURNING k, srv, own, cnt`)
-      .bind(r.st, String(r.why || "").slice(0, 300), Date.now(), String(by || "").slice(0, 20), sid, r.k).first();
+    const x = await db.prepare(`UPDATE st_proofs SET st = ?, why = ?, t = ?, by = ? WHERE sid = ? AND k = ? AND (st = 'p' OR (? = 1 AND st = 'n' AND COALESCE(by, '') != 'emder')) RETURNING k, srv, own, cnt`)
+      .bind(r.st, String(r.why || "").slice(0, 300), Date.now(), String(by || "").slice(0, 20), sid, r.k, by === "recheck" && r.st === "y" ? 1 : 0).first();
     if (!x) continue;
     srv = x.srv;
     if (r.st === "y") yes.push(x); else no++;
