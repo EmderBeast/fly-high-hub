@@ -20,7 +20,7 @@
     active=dialog;
     dialog.className='club-review';
     dialog.setAttribute('aria-labelledby','cr-title');
-    dialog.innerHTML='<header><b id="cr-title"></b><button type="button" class="btn sm" data-close>'+T('Schließen','Close')+'</button></header><article>…</article>';
+    dialog.innerHTML='<header><b id="cr-title"></b><button type="button" class="btn sm" data-close>'+T('Schließen','Close')+'</button></header><p class="small club-open">'+T('Sichtbar für alle, die diese Club-Nummer für die Woche angeben. Der Hub prüft die Mitgliedschaft im Club nicht.','Visible to everyone who enters this club number for the week. The Hub does not check club membership.')+'</p><article>…</article>';
     dialog.querySelector('b').textContent=player+' · CC · '+week;
     const main=dialog.querySelector('article');
     const card=id=>id ? esc(name(id)) : '—';
