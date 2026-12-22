@@ -21,6 +21,7 @@
 //
 // Öffentlich:
 //   GET  /api/client/tests?server=gl        → {srv, need, n:{key: Matches aus Uploads}, p:{key: Belege, die auf die Prüfung warten}}
+//     (bestätigte, aber vom Prüfer nie belegte Einträge: n so, dass base + n = need - 1, siehe reopened())
 //   GET  /api/client/tests?summary=1        → {servers:[{id, total, done, part}], testers, credits}
 // Mit Client-Token (Authorization: Bearer …) oder Hub-Sitzung (Cookie):
 //   GET  /api/client/tests?me=1             → eigener Stand (Punkte, Rang, letzte Gutschriften, letzte Matches mit Grund
@@ -51,6 +52,8 @@ const SCHEMA = [
   // Auszug aus dem Mitschnitt zu einem unklaren Beleg (review.js) und der Gesamtstand des Prüfers für die Herkunft-Seite
   `CREATE TABLE IF NOT EXISTS st_excerpts (sid INTEGER NOT NULL, k TEXT NOT NULL, x TEXT, PRIMARY KEY (sid, k))`,
   `CREATE TABLE IF NOT EXISTS st_checks (id INTEGER PRIMARY KEY, v TEXT, data TEXT NOT NULL, t INTEGER)`,
+  // Meldungen, die der Bot einmal in #help-the-sim schreibt (Punkteabzug)
+  `CREATE TABLE IF NOT EXISTS st_notes (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER, text TEXT NOT NULL, users TEXT, posted INTEGER)`,
   `CREATE TABLE IF NOT EXISTS st_status (uid TEXT PRIMARY KEY, capture INTEGER, simdata INTEGER, rewards INTEGER, srv TEXT, ver TEXT, t INTEGER)`
 ];
 // own = Schlüssel aus dem eigenen Team (19.12.2026); leer (NULL) bei allem, was vorher geprüft wurde
@@ -92,6 +95,79 @@ export function available(it, s, today) {
 const baseOf = (it, s) => (s.base && it.base && it.base[s.base]) || 0;
 const day = (t = Date.now()) => new Date(t).toISOString().slice(0, 10);
 
+// ---------- wieder offen (22.12.2026, Emders Auftrag) ----------
+// "Bestätigt" (need Matches zeigen den Schlüssel), aber der Prüfer hat die Wirkung in keinem davon belegt: der Test steht wieder
+// offen (es fehlt genau ein Beleg), neue Matches werden geprüft. Zu ist er, sobald der Gesamtstand des Prüfers ihn als belegt führt
+// oder ein Beleg seit REOPEN_FROM angenommen wurde. Gutschriften von früher bleiben. Bank-Tests führt der Gesamtstand nicht.
+const REOPEN_FROM = Date.parse("2026-12-22T13:00:00Z");
+const REOPEN_TYPES = new Set(["s", "r", "b", "m"]);
+// except = Upload, dessen eigene Belege nicht zählen (er wird gerade gutgeschrieben)
+export async function reopened(db, L, srv, except = 0, have = null) {
+  const c = await db.prepare(`SELECT data FROM st_checks WHERE id = 1`).first();
+  let K = null;
+  try { K = c && JSON.parse(c.data)[srv].k; } catch (e) {}
+  const out = new Set();
+  if (!K) return out;
+  const full = Object.keys(K).length > 200;   // ein halber Gesamtstand macht nicht alles wieder auf, was darin fehlt
+  const n = have || await counts(db, srv), s = L.srv.get(srv), today = day();
+  const rs = await db.prepare(`SELECT DISTINCT k FROM st_proofs WHERE srv = ? AND st = 'y' AND t >= ? AND sid != ?`).bind(srv, REOPEN_FROM, except).all();
+  const proven = new Set((rs.results || []).map(r => r.k));
+  for (const it of L.items) {
+    const x = K[it.k];
+    if (!REOPEN_TYPES.has(it.t) || (x ? x[1] > 0 : !full) || proven.has(it.k)) continue;
+    if (available(it, s, today) && baseOf(it, s) + (n[it.k] || 0) >= L.need) out.add(it.k);
+  }
+  return out;
+}
+// Zählung, wie Seite, Client und Bot sie sehen: bei wieder offenen Einträgen fehlt ein Beleg (alle rechnen base + n)
+export async function openCounts(db, L, srv, except = 0) {
+  const n = await counts(db, srv), s = L.srv.get(srv);
+  for (const k of await reopened(db, L, srv, except, n)) n[k] = L.need - 1 - baseOf(L.by.get(k), s);
+  return n;
+}
+
+// ---------- Punkteabzug (22.12.2026, Emders Auftrag: "zieh beide ab") ----------
+// Wer für einen wieder offenen Eintrag Punkte bekam, verliert sie: die Zeile bleibt als src 'revoked' (pts 0, note "revoked:<Punkte>"),
+// der Bot schreibt die Meldung. Belegt dieselbe Person den Test später, bekommt sie genau diese Punkte zurück.
+const AUTO_MAX = 10;   // mehr auf einmal zieht nur Emder ab: ein kaputter Gesamtstand nimmt nicht allen die Punkte
+export async function revoke(db, L, { emder, force = false } = {}) {
+  await ensure(db);
+  const rows = [];
+  let tests = 0;
+  for (const s of L.servers) {
+    const again = await reopened(db, L, s.id);
+    tests += again.size;
+    if (!again.size) continue;
+    const rs = await db.prepare(`SELECT id, uid, k, pts FROM st_ledger WHERE src = 'auto' AND srv = ? AND pts > 0`).bind(s.id).all();
+    rows.push(...(rs.results || []).filter(r => again.has(r.k)));
+  }
+  if (!rows.length) return { revoked: 0 };
+  if (!force && rows.length > AUTO_MAX) return { revoked: 0, held: rows.length };
+  const tier = p => [...(L.tiers || [])].sort((a, b) => b.pts - a.pts).find(t => p >= t.pts);
+  const lines = [], mention = [];
+  let roleLost = false, done = 0;
+  for (const uid of new Set(rows.map(r => r.uid))) {
+    const before = (await db.prepare(`SELECT COALESCE(SUM(pts), 0) AS p FROM st_ledger WHERE uid = ?`).bind(uid).first()).p;
+    const mine = [];
+    for (const r of rows.filter(x => x.uid === uid)) {
+      const x = await db.prepare(`UPDATE st_ledger SET src = 'revoked', pts = 0, first = 0, note = ? WHERE id = ? AND src = 'auto' RETURNING id`).bind("revoked:" + r.pts, r.id).first();
+      if (x) mine.push(r);
+    }
+    if (!mine.length) continue;
+    done += mine.length;
+    const lost = mine.reduce((a, r) => a + r.pts, 0);
+    if (tier(before) !== tier(before - lost)) roleLost = true;
+    const name = emder && await emder(uid) ? "Emder" : /^d\d{15,21}$/.test(uid) ? `<@${uid.slice(1)}>` : "a tester";
+    if (name.startsWith("<@")) mention.push(uid.slice(1));
+    const names = mine.map(r => { const it = L.by.get(r.k); return it.t === "b" || it.t === "m" ? it.nm : `${it.nm}: ${it.ti}`; });
+    lines.push(`${name} −${lost} (${names.join(", ")})`);
+  }
+  if (!done) return { revoked: 0 };
+  const text = `Our test checker got stricter. ${tests} tests that counted as confirmed were never actually proven by it, so they are open again in Help the sim. Nobody did anything wrong. Credits for these tests are taken back: ${lines.join(", ")}.${roleLost ? "" : " Your role stays."} Play the test again and you can earn the points once it is proven.`;
+  await db.prepare(`INSERT INTO st_notes (t, text, users) VALUES (?, ?, ?)`).bind(Date.now(), text.slice(0, 1900), JSON.stringify(mention)).run();
+  return { revoked: done, text };
+}
+
 // ---------- wer fragt? ----------
 export async function tokenUid(req, db) {
   const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
@@ -109,10 +185,11 @@ export async function sessionUid(req, db) {
 // keys eines geprüften Matches auf den Server anwenden. first = dieser Upload wird gerade zum ersten Mal gezählt
 // (dann steigt st_items.n); sonst kam nur die Gutschrift nach dem Prüfen (das Match steckt schon in n).
 // own = Schlüssel aus dem eigenen Team: nur sie geben Punkte. null = vor dem 19.12.2026 geprüft, da galten beide Seiten.
-async function credit(db, L, { srv, keys, own, uid, mh, t, counted }) {
+async function credit(db, L, { srv, keys, own, uid, mh, t, counted, sid = 0 }) {
   const s = L.srv.get(srv), today = day(t);
   const valid = [...new Set(keys)].filter(k => L.by.has(k) && available(L.by.get(k), s, today));
   if (!valid.length) return { valid: 0, credited: [], why: "no_items" };
+  const again = await reopened(db, L, srv, sid);
   const have = new Map();
   for (let i = 0; i < valid.length; i += 90) {
     const part = valid.slice(i, i + 90);
@@ -125,12 +202,13 @@ async function credit(db, L, { srv, keys, own, uid, mh, t, counted }) {
   // Stand VOR diesem Match: beim Nachtrag steckt es schon in n
   const rows = [];
   const mine = own ? new Set(own) : null;
+  const lost = new Map(((await db.prepare(`SELECT k, note FROM st_ledger WHERE uid = ? AND srv = ? AND src = 'revoked'`).bind(uid, srv).all()).results || []).map(r => [r.k, +String(r.note).split(":")[1] || 0]));
   let others = 0;
   for (const k of valid) {
-    const it = L.by.get(k), before = baseOf(it, s) + (have.get(k) || 0) - (counted ? 1 : 0);
-    if (before >= L.need) continue;
+    const it = L.by.get(k), before = again.has(k) ? L.need - 1 : baseOf(it, s) + (have.get(k) || 0) - (counted ? 1 : 0);
+    if (before >= L.need && !lost.has(k)) continue;
     if (mine && !mine.has(k)) { others++; continue; }
-    rows.push({ k, p: before <= 0 ? it.pts : Math.ceil(it.pts * (L.half || 0.5)), f: before <= 0 ? 1 : 0 });
+    rows.push({ k, p: lost.get(k) || (before <= 0 ? it.pts : Math.ceil(it.pts * (L.half || 0.5))), f: before <= 0 ? 1 : 0 });
   }
   if (!rows.length) return { valid: valid.length, credited: [], why: others ? "not_yours" : "all_confirmed" };
   await db.prepare(`INSERT OR IGNORE INTO st_ledger (uid, srv, k, pts, t, src, mh, note, first)
@@ -145,7 +223,10 @@ async function credit(db, L, { srv, keys, own, uid, mh, t, counted }) {
 // Belege eines Matches zurückstellen statt zählen. Nur Einträge, die auf dem Server noch offen sind: bestätigte brauchen nichts mehr.
 async function hold(db, L, { sid, srv, keys, own, t, cnt }) {
   const s = L.srv.get(srv), today = day(t), n = await counts(db, srv), mine = own ? new Set(own) : null;
-  const open = [...new Set(keys)].filter(k => L.by.has(k) && available(L.by.get(k), s, today) && baseOf(L.by.get(k), s) + (n[k] || 0) - (cnt ? 1 : 0) < L.need);
+  const again = await reopened(db, L, srv, 0, n);
+  // abgezogene Gutschrift, noch nicht zurückverdient: bleibt belegbar, auch wenn inzwischen jemand anderes den Test belegt hat
+  for (const r of (await db.prepare(`SELECT k FROM st_ledger r WHERE src = 'revoked' AND srv = ? AND NOT EXISTS (SELECT 1 FROM st_ledger a WHERE a.src = 'auto' AND a.uid = r.uid AND a.srv = r.srv AND a.k = r.k)`).bind(srv).all()).results || []) again.add(r.k);
+  const open = [...new Set(keys)].filter(k => L.by.has(k) && available(L.by.get(k), s, today) && (again.has(k) || baseOf(L.by.get(k), s) + (n[k] || 0) - (cnt ? 1 : 0) < L.need));
   if (open.length) await db.prepare(`INSERT OR IGNORE INTO st_proofs (sid, k, srv, own, cnt, t) SELECT ?1, json_extract(value, '$.k'), ?2, json_extract(value, '$.o'), ?3, ?4 FROM json_each(?5)`)
     .bind(sid, srv, cnt ? 1 : 0, Date.now(), JSON.stringify(open.map(k => ({ k, o: mine ? +mine.has(k) : null })))).run();
   return open.length;
@@ -175,8 +256,8 @@ export async function decide(db, L, sid, rows, by) {
   const yes = [];
   let srv = "", no = 0;
   for (const r of rows) {
-    const x = await db.prepare(`UPDATE st_proofs SET st = ?, why = ?, t = ?, by = ? WHERE sid = ? AND k = ? AND st = 'p' RETURNING k, srv, own, cnt`)
-      .bind(r.st, String(r.why || "").slice(0, 300), Date.now(), String(by || "").slice(0, 20), sid, r.k).first();
+    const x = await db.prepare(`UPDATE st_proofs SET st = ?, why = ?, t = ?, by = ? WHERE sid = ? AND k = ? AND (st = 'p' OR (? = 1 AND st = 'n' AND COALESCE(by, '') != 'emder')) RETURNING k, srv, own, cnt`)
+      .bind(r.st, String(r.why || "").slice(0, 300), Date.now(), String(by || "").slice(0, 20), sid, r.k, by === "recheck" && r.st === "y" ? 1 : 0).first();
     if (!x) continue;
     srv = x.srv;
     if (r.st === "y") yes.push(x); else no++;
@@ -187,7 +268,7 @@ export async function decide(db, L, sid, rows, by) {
   for (const cnt of [0, 1]) {
     const part = yes.filter(x => x.cnt === cnt);
     if (!part.length) continue;
-    const not = new Set(notMine(part)), res = await credit(db, L, { srv, keys: part.map(x => x.k), own: part.map(x => x.k).filter(k => !not.has(k)), uid: c ? c.uid : null, mh: up.mh, t: up.t, counted: !!cnt });
+    const not = new Set(notMine(part)), res = await credit(db, L, { srv, keys: part.map(x => x.k), own: part.map(x => x.k).filter(k => !not.has(k)), uid: c ? c.uid : null, mh: up.mh, t: up.t, counted: !!cnt, sid });
     credited.push(...res.credited); if (why !== "ok") why = res.why;
   }
   const left = await settle(db, sid, up.mh, why);
@@ -230,7 +311,7 @@ export async function applyScan(db, L, sid, scan, verify = false) {
     await settle(db, sid, up.mh, "all_confirmed");
     return { ok: true, sid, srv, uid: claim ? claim.uid : null, valid: n, held: n, credited: [], why: n ? WAIT : "all_confirmed" };
   }
-  if (!bad && srv) res = await credit(db, L, { srv, keys, own, uid: claim ? claim.uid : null, mh: up.mh, t: up.t, counted: false });
+  if (!bad && srv) res = await credit(db, L, { srv, keys, own, uid: claim ? claim.uid : null, mh: up.mh, t: up.t, counted: false, sid });
   if (claim) await db.prepare(`UPDATE st_claims SET state = 1, sid = ?, srv = ?, pts = ?, why = ? WHERE mh = ?`)
     .bind(sid, srv, res.credited.reduce((a, c) => a + c.pts, 0), res.why || "no_items", up.mh).run();
   return { ok: true, sid, srv, uid: claim ? claim.uid : null, valid: res.valid, credited: res.credited, why: res.why };
@@ -267,14 +348,14 @@ async function claim(req, db, L, uid, b, verify) {
     }
     const yes = held.filter(x => x.st === "y"), not = new Set(notMine(yes));
     let why = held.length ? "" : "all_confirmed";
-    if (yes.length) why = (await credit(db, L, { srv: s2, keys: yes.map(x => x.k), own: yes.map(x => x.k).filter(k => !not.has(k)), uid, mh, t: up.t, counted: true })).why;
+    if (yes.length) why = (await credit(db, L, { srv: s2, keys: yes.map(x => x.k), own: yes.map(x => x.k).filter(k => !not.has(k)), uid, mh, t: up.t, counted: true, sid: up.id })).why;
     await db.prepare(`UPDATE st_claims SET srv = ? WHERE mh = ?`).bind(s2, mh).run();
     await settle(db, up.id, mh, why);
     const now = await db.prepare(`SELECT state, pts, why FROM st_claims WHERE mh = ?`).bind(mh).first();
     return json({ ok: true, state: now.state, pts: now.pts, why: now.why });
   }
   if (!sc.err && s2) {
-    res = await credit(db, L, { srv: s2, keys: parseKeys(sc.keys) || [], own: parseKeys(sc.own), uid, mh, t: up.t, counted: !!sc.srv });
+    res = await credit(db, L, { srv: s2, keys: parseKeys(sc.keys) || [], own: parseKeys(sc.own), uid, mh, t: up.t, counted: !!sc.srv, sid: up.id });
     if (!sc.srv) await db.prepare(`UPDATE st_scans SET srv = ? WHERE sid = ?`).bind(s2, up.id).run(); // Server war beim Prüfen noch unbekannt: jetzt gezählt
   }
   const pts = res.credited.reduce((a, c) => a + c.pts, 0);
@@ -346,11 +427,13 @@ export async function summary(db, L) {
   const today = day(), by = {};
   const rs = await db.prepare(`SELECT srv, k, n FROM st_items`).all();
   for (const r of rs.results || []) (by[r.srv] ||= {})[r.k] = r.n;
+  const again = {};
+  for (const s of L.servers) again[s.id] = await reopened(db, L, s.id, 0, by[s.id] || {});
   const servers = L.servers.map(s => {
     let total = 0, done = 0, part = 0;
     for (const it of L.items) {
       if (!available(it, s, today)) continue;
-      const n = baseOf(it, s) + ((by[s.id] || {})[it.k] || 0);
+      const n = again[s.id].has(it.k) ? L.need - 1 : baseOf(it, s) + ((by[s.id] || {})[it.k] || 0);
       total++; if (n >= L.need) done++; else if (n > 0) part++;
     }
     return { id: s.id, name: s.name, flag: s.flag, cap: s.cap, total, done, part };
@@ -394,7 +477,7 @@ export async function onRequest({ request: req, env }) {
       }
       const srv = q.get("server") || "gl";
       if (!L.srv.has(srv)) return err("server");
-      return cached(req, db, "srv:" + srv, async () => ({ srv, need: L.need, n: await counts(db, srv), p: await waiting(db, srv) }));
+      return cached(req, db, "srv:" + srv, async () => ({ srv, need: L.need, n: await openCounts(db, L, srv), p: await waiting(db, srv) }));
     }
     if (req.method === "POST") {
       if (!(await hasTable(db, "client_tokens"))) return err("token", 401);

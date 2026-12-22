@@ -11,13 +11,17 @@
 //   POST /api/bot/tests {op:"decide", id, by, rows:[{k, st:"y"|"n", why}]}  passt / passt nicht → {yes, no, left, credited, discord}
 //                                                       st "u" = unklar: wartet weiter, mit why und lines (Auszug) auf /client/review/
 //   GET  /api/bot/tests?op=pending[&limit=N][&all=1]  → {items:[{id, t, kind, srv, keys}]}  Matches mit Belegen, die der Prüfer noch
-//                                                       nicht gesehen hat (all=1: auch die unklaren)
+//                                                       nicht gesehen hat (all=1: auch die unklaren; every=1&since=N: alle, seitenweise)
+//   (decide mit by "recheck": ein "passt" gilt auch für Belege, die der Prüfer früher abgelehnt hat, nie für Emders Ablehnungen)
 //   POST /api/bot/tests {op:"checks", data}           → Gesamtstand je Test für die Herkunft-Seite (wie HFH_CHK)
 //   GET  /api/bot/tests?op=user&discord=ID            → Stand einer Person (Punkte, Rang, Client-Status, letzte Matches mit Grund)
 //   GET  /api/bot/tests?op=board[&since=ms][&limit=N] → {rows:[{discord, pts, n, firsts}]}
+//   GET  /api/bot/tests?op=notes                      → {items:[{id, text, users}]}  Meldungen für #help-the-sim (Punkteabzug)
+//   POST /api/bot/tests {op:"noted", id}              → gepostet
 //   POST /api/bot/tests {op:"grant", discord, pts, note, k?, srv?}   Punkte von Hand (der Bot lässt das nur Emder auslösen)
 import { isBot } from "./[[path]].js";
-import { ensure, json, err, loadList, applyScan, decide, unclear, diag, verifyOn } from "../client/tests.js";
+import { isAdmin } from "../client/review.js";
+import { ensure, json, err, loadList, applyScan, decide, unclear, diag, verifyOn, revoke } from "../client/tests.js";
 
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
 const discordOf = uid => (/^d\d{15,21}$/.test(uid || "") ? uid.slice(1) : null);
@@ -55,10 +59,19 @@ export async function onRequest({ request: req, env }) {
         }
         return json({ items });
       }
+      if (op === "pending" && q.get("every")) {   // Neubewertung (22.12.2026): jedes Match mit Belegen, auch entschiedene; seitenweise ab since
+        const rs = await db.prepare(`SELECT s.id, s.t, s.kind, p.srv, json_group_array(p.k) AS keys FROM st_proofs p JOIN client_simdata s ON s.id = p.sid
+          WHERE s.id > ? GROUP BY s.id ORDER BY s.id LIMIT 200`).bind(Math.max(0, Math.floor(+q.get("since") || 0))).all();
+        return json({ items: (rs.results || []).map(r => ({ ...r, keys: JSON.parse(r.keys) })) });
+      }
       if (op === "pending") {
         const rs = await db.prepare(`SELECT s.id, s.t, s.kind, p.srv, json_group_array(p.k) AS keys FROM st_proofs p JOIN client_simdata s ON s.id = p.sid
           WHERE p.st = 'p' ${q.get("all") ? "" : "AND p.by IS NULL"} GROUP BY s.id ORDER BY s.id LIMIT ?`).bind(Math.max(1, Math.min(200, +q.get("limit") || 50))).all();
         return json({ items: (rs.results || []).map(r => ({ ...r, keys: JSON.parse(r.keys) })) });
+      }
+      if (op === "notes") {
+        const rs = await db.prepare(`SELECT id, text, users FROM st_notes WHERE posted IS NULL ORDER BY id LIMIT 5`).all();
+        return json({ items: (rs.results || []).map(r => ({ id: r.id, text: r.text, users: JSON.parse(r.users || "[]") })) });
       }
       if (op === "file") return file(db, Math.floor(+q.get("id") || 0));
       if (op === "user") {
@@ -75,6 +88,10 @@ export async function onRequest({ request: req, env }) {
     }
     if (req.method === "POST") {
       let b; try { const t = await req.text(); if (t.length > 400000) return err("too_big", 413); b = JSON.parse(t || "{}"); if (b.op !== "checks" && t.length > 60000) return err("too_big", 413); } catch (e) { return err("bad_json"); }
+      if (b.op === "noted") {
+        await db.prepare(`UPDATE st_notes SET posted = ? WHERE id = ?`).bind(Date.now(), Math.floor(+b.id || 0)).run();
+        return json({ ok: true });
+      }
       if (b.op === "result") {
         const r = await applyScan(db, L, Math.floor(+b.id || 0), b.scan, verifyOn(env));
         if (r.error) return err(r.error, 404);
@@ -91,7 +108,9 @@ export async function onRequest({ request: req, env }) {
       if (b.op === "checks") {
         const d = b.data; if (!d || typeof d.v !== "string" || !["gl", "jp"].every(s => d[s] && d[s].k && typeof d[s].k === "object")) return err("data");
         await db.prepare(`INSERT INTO st_checks (id, v, data, t) VALUES (1, ?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET v = ?1, data = ?2, t = ?3`).bind(d.v.slice(0, 20), JSON.stringify(d), Date.now()).run();
-        return json({ ok: true, v: d.v });
+        // neu "nie belegt": Punkte zurücknehmen (höchstens AUTO_MAX Gutschriften auf einmal), Meldung schreibt der Bot
+        const rv = await revoke(db, L, { emder: uid => isAdmin(uid, env) }).catch(() => ({ revoked: 0 }));
+        return json({ ok: true, v: d.v, revoked: rv.revoked, held: rv.held });
       }
       if (b.op === "grant") {
         const did = String(b.discord || ""); if (!validDiscord(did)) return err("bad_discord");

@@ -28,7 +28,8 @@ K[5701] = k => {
     after: () => k.self('korJS', 'PowerQuick', P('S2', 3), {mode: 'flat', dur: {turn: P('S2', 4)}, stackless: true})}));
   const vr = k.skill(Object.assign({}, vs, {slot: 'S2', name: 'Versatile: Receive', type: 'receive', ctype: 'receive', pct: () => P('S2', 5), cd: P('S2', 6)}));
   // 4.63.250: at least cc.korRecvMinCd net crossings (Garena captures: never a second Versatile Receive in one rally, see engine.js)
-  vr.minCd = () => +sim.cc.korRecvMinCd || 0;
+  // rule ukaiAllUlts: Coach Ukai's cut on this skill lowers the floor too (3 - 2 = 1, the captures show receives 2 net crossings apart)
+  vr.minCd = () => Math.max(0, (+sim.cc.korRecvMinCd || 0) + (sim.cc.ukaiAllUlts ? vr.cdMods.reduce((x, m) => m.src === 'Ukai' ? x + m.v : x, 0) : 0));
   k.skill(Object.assign({}, vs, {slot: 'S2', name: 'Versatile: Block', type: 'block', ctype: 'block', pct: () => P('S2', 7), cd: P('S2', 8)}));
   k.on('matchStart', () => {
     const bq = sim.specActive('block') || sim.specActive('quick'), pr = sim.specActive('power') || sim.specActive('receive');
@@ -121,7 +122,10 @@ K[5702] = k => {
     sim.addPB(p, 'hiruS1', P('S1', 1), {filter: a => a.type === 'block', ref: 'Block', max: P('S1', 2)});
     for (const q of sim.players) {
       const bu = q.skills.find(s => s.type === 'block' && s.isUlt()); if (!bu) continue;
-      const cdv = sim.cc.cdIsMax ? bu.maxCd() : bu.cdLeft;
+      // rule ukaiAllUlts: the check "block Ult with a cooldown over 8" looks at the cooldown without Coach Ukai's cut, so both cuts
+      // work together as in the game (Korai's Ult 8 - 4 - 2 = 2 in 138 of 138 uses; his Versatile: Block would fall from 10 to 8)
+      const ukai = sim.cc.ukaiAllUlts && sim.cc.cdIsMax ? bu.cdMods.reduce((x, m) => m.src === 'Ukai' ? x - m.v : x, 0) : 0;
+      const cdv = sim.cc.cdIsMax ? bu.maxCd() + ukai : bu.cdLeft;
       // the cooldown cut only reaches players who started the match on the court with him (test, 02.11.2026: Korai has to start
       // with Hirugami, or he never gets it; the other buffs still work)
       if (cdv > P('S1', 3)) { if (q.startCourt || (sim.cc.hiruCutSubs !== false && bu.ultBase)) for (const u of q.skills.filter(s => s.isUlt() && !(s.noHiruCut && !sim.cc.hwCdCut))) { if (sim.cc.cdIsMax) sim.addCdMod(u, -P('S1', 4), 'Hirugami S1'); else sim.reduceCd(u, P('S1', 4)); } }
@@ -192,7 +196,7 @@ K[5501] = k => {
   // [Inspired] ends when the inspired player leaves the court, and also when Oikawa himself is substituted out
   // (a test in the game, 02.11.2026: the diagonal player lost the buff when Oikawa went to the bench)
   k.on('subOut', e => { if (e.p === p) { for (const q of sim.players) q.st.inspired = false; } else e.p.st.inspired = false; });
-  const insp = q => q.onCourt && q.st.inspired;
+  const insp = q => q.onCourt && q.st.inspired && !(sim.cc.exhNoPassive && p.exh0);
   k.aura({stat: 'Awareness', val: P('S1', 2), who: insp}); k.aura({stat: 'Reflex', val: P('S1', 3), who: insp}); k.aura({stat: 'Basic', val: P('S1', 4), who: insp});
   k.aura({stat: 'Awareness', val: () => Math.min(P('S1', 7), sim.attackTempo) * P('S1', 6), who: q => q.onCourt});
   k.on('action', a => {
@@ -287,10 +291,14 @@ K[5502] = k => {
 // ---------------------------------------------------------------- Akira Kunimi (Sports Festival)
 K[5401] = k => {
   const p = k.p, sim = k.sim, P = k.P;
+  // rule debuffSrv (4.63.321): in a match with the JP debuff marks the cut of his maximum stamina is a debuff on him (buff 54011131,
+  // property 100, up to 10 stacks); what removes debuffs takes stacks of it and gives the maximum back
+  const stJp = sim.debJp && sim.cc.debuffSrv && !!HFH.DEBUFF_JP.kuS1d; let stSt = 0;
+  if (stJp) k.on('debuffLost', e => { if (e.p !== p) return; const now = sim.stacks(p, 'kuS1d'); if (now < stSt) p.maxStamina += (stSt - now) * P('S1', 5); stSt = now; });
   k.self('kuS1', 'Power', P('S1', 1));
   k.aura({stat: 'Power', val: P('S1', 3), who: q => q === p && q.stamina < P('S1', 2)});
   k.on('turnEnd', () => {
-    if (p.maxStamina > P('S1', 4)) { p.maxStamina -= P('S1', 5); sim.heal(p, P('S1', 6), 'Kunimi S1'); }   // 4.63.247: also on the bench (54011131, no ComeOnPlayer)
+    if (p.maxStamina > P('S1', 4)) { p.maxStamina -= P('S1', 5); if (stJp) { sim.addDebuff(p, 'kuS1d', 'Basic', 0, {max: 10, add: 1}); stSt = sim.stacks(p, 'kuS1d'); } sim.heal(p, P('S1', 6), 'Kunimi S1'); }   // 4.63.247: also on the bench (54011131, no ComeOnPlayer)
     if (k.has('R4')) { sim.heal(p, P('R4', 5), 'Kunimi R4'); if (p.stamina < P('R4', 6)) sim.heal(p, P('R4', 7), 'Kunimi R4'); }
     // R2 from the bench; behind the libero too with rule liberoBench (up to 4.56 not)
     if (k.has('R2') && !p.onCourt && (!p.replaced || sim.cc.liberoBench)) for (const q of sim.court()) sim.heal(q, P('R2', 2), 'Kunimi R2');

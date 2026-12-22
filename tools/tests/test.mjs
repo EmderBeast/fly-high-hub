@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import fs from "node:fs";
 const require = createRequire(import.meta.url);
 const S = require("../../client/tests/scan.cjs"), F = require("./fake.cjs");
-const { onRequest: client, resetList, verdictCode } = await import("../../functions/api/client/tests.js");
+const { onRequest: client, resetList, resetMemo, verdictCode } = await import("../../functions/api/client/tests.js");
 const { onRequest: review } = await import("../../functions/api/client/review.js");
 const { onRequest: bot } = await import("../../functions/api/bot/tests.js");
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
@@ -271,6 +271,10 @@ let de = await decideIt(v1.id, [{ k: BK, st: "y" }, { k: other, st: "n", why: "n
 cn1 = await list1();
 ok(de.credited.length === 1 && de.credited[0].k === BK && de.credited[0].first && de.discord === "111111111111111111" && cn1.n[BK] === 1 && !cn1.p[BK] && !(other in cn1.n), "passt: zählt und gibt Punkte; passt nicht: beides nicht");
 ok((await decideIt(v1.id, [{ k: BK, st: "y" }, { k: other, st: "y" }])).yes === 0 && (await list1()).n[BK] === 1, "jeder Beleg wird nur einmal entschieden");
+{ // Neubewertung (22.12.2026): alle Matches; ein früher abgelehnter Beleg zählt mit by "recheck"
+  const every = (await call(bot, UB + "?op=pending&every=1&since=0", { headers: BOT })).j.items;
+  ok(every.length === 1 && every[0].id === v1.id && every[0].keys.includes(BK) && every[0].keys.includes(other) && !(await call(bot, UB + "?op=pending&every=1&since=" + v1.id, { headers: BOT })).j.items.length, "Neubewertung: jedes Match, seitenweise");
+}
 me = await mine(A);
 ok(me.matches[0].state === 1 && me.matches[0].pts === by.get(BK).pts && me.points === by.get(BK).pts, "die Punkte stehen beim Match");
 ok(me.matches[0].tests.find((x) => x.k === BK).code === "counted" && me.matches[0].tests.find((x) => x.k === other).code === "no_fit", "je Test: gezählt / passt nicht");
@@ -280,6 +284,12 @@ for (const [st, why, own, code] of [["p", "", 1, "waiting"], ["p", "3 markers of
   ["n", "only the number is in the match, nothing took effect", 1, "not_triggered"], ["n", "value [0.1] instead of 0.2 (buff 1)", 1, "other_value"],
   ["y", "", 0, "other_team"], ["y", "", null, "counted"]]) ok(verdictCode({ st, why, own }) === code, "Grund " + code);
 ok(de.left === 0 && (await mine(A)).points === by.get(BK).pts, "der Rest abgelehnt: die Punkte bleiben");
+{ // abgelehnt vom Prüfer: "recheck" + "passt" zählt, ein gewöhnlicher Aufruf nicht
+  const k2 = pend[0].keys.find((k) => k !== BK && k !== other) || other, before = (await mine(A)).points;
+  ok((await decideIt(v1.id, [{ k: k2, st: "y" }])).yes === 0, "abgelehnt bleibt abgelehnt ohne Neubewertung");
+  const again = (await call(bot, UB, { headers: BOT, body: { op: "decide", id: v1.id, by: "recheck", rows: [{ k: k2, st: "y", why: "fits now" }, { k: BK, st: "y" }] } })).j;
+  ok(again.yes === 1 && (await mine(A)).points >= before, "recheck: nur der abgelehnte Beleg zählt neu, der gezählte nicht doppelt");
+}
 // späte Meldung nach der Entscheidung, und eine vor der Entscheidung
 const v2 = upload("gl"); await botRun(); await decideIt(v2.id, [{ k: BK, st: "y" }]);
 let l2 = await claimIt(C, v2);
@@ -320,6 +330,57 @@ delete env.CLIENT_ADMINS;
 const st0 = { v: "2026-12-20", gl: { k: { [q1]: ["m", 1] } }, jp: { k: {} } };
 ok(Object.keys((await call(client, U + "?checks=1")).j).length === 0 && (await call(bot, UB, { body: { op: "checks", data: st0 } })).s === 401 && (await call(bot, UB, { headers: BOT, body: { op: "checks", data: { v: "x" } } })).s === 400
   && (await call(bot, UB, { headers: BOT, body: { op: "checks", data: st0 } })).j.ok && (await call(client, U + "?checks=1")).j.gl.k[q1][0] === "m", "Gesamtstand: nur der Bot schreibt, alle lesen");
+// ---------- 22.12.2026: bestätigt, aber vom Prüfer nie belegt = wieder offen ----------
+resetMemo();
+const have = (k, m) => ((by.get(k).base || {}).gl || 0) + (m[k] || 0);
+const v9 = upload("gl"); await claimIt(Bu, v9);
+let nn = (await list1()).n;
+const rk = r.own.find((k) => by.has(k) && /^[sr]$/.test(by.get(k).t) && openGl(k) && have(k, nn) >= LIST.need
+  && !raw.prepare(`SELECT 1 FROM st_ledger WHERE uid = ? AND k = ? AND srv = 'gl'`).get(Bu, k))
+  || r.own.find((k) => by.has(k) && /^[sr]$/.test(by.get(k).t) && by.get(k).g !== null && have(k, nn) >= LIST.need
+  && !raw.prepare(`SELECT 1 FROM st_ledger WHERE uid = ? AND k = ? AND srv = 'gl'`).get(Bu, k));
+ok(!!rk, "es gibt einen bestätigten Eintrag, den B noch nicht hat");
+const done0 = (await call(client, U + "?summary=1")).j.servers.find((x) => x.id === "gl").done;
+await call(bot, UB, { headers: BOT, body: { op: "checks", data: { v: "2026-12-22", gl: { k: { [rk]: ["s", 0] } }, jp: { k: {} } } } });
+resetMemo();
+ok(have(rk, (await list1()).n) === LIST.need - 1, "nie belegt: die Zählung zeigt einen fehlenden Beleg");
+env.CLIENT_ADMINS = C;
+const pv = (await call(review, U.replace("/tests", "/review") + "?revoke=1", { headers: asUser(C) })).j;
+ok(pv.tests.some((x) => x.k === rk && x.srv === "gl") && pv.users.every((u) => u.lose <= u.total && u.rows.every((x) => x.k === rk && x.by))
+  && (await call(review, U.replace("/tests", "/review") + "?revoke=1", { headers: asUser(A) })).s === 403, "Vorschau zum Punkteabzug: nur für Emder, liest nur");
+delete env.CLIENT_ADMINS;
+ok((await call(client, U + "?summary=1")).j.servers.find((x) => x.id === "gl").done === done0 - 1 || (resetMemo(), (await call(client, U + "?summary=1")).j.servers.find((x) => x.id === "gl").done === done0 - 1), "Übersicht zählt ihn nicht als fertig");
+await botRun();
+const p9 = (await call(bot, UB + "?op=pending", { headers: BOT })).j.items.find((x) => x.id === v9.id);
+ok(p9 && p9.keys.includes(rk), "neue Matches dafür werden geprüft");
+const d9 = await decideIt(v9.id, [{ k: rk, st: "y", why: "value fits" }]);
+ok(d9.yes === 1 && d9.credited.some((c) => c.k === rk && c.pts === Math.ceil(by.get(rk).pts / 2)), "angenommener Beleg gibt Punkte");
+resetMemo();
+ok(have(rk, (await list1()).n) >= LIST.need, "nach dem Beleg wieder zu");
+// Punkteabzug: Bu hat für einen anderen Eintrag Punkte, der Gesamtstand führt ihn als nie belegt
+raw.prepare(`UPDATE st_proofs SET t = 0 WHERE k = ?`).run(rk);   // eine alte Bestätigung (vor dem Stichtag)
+const rv0 = raw.prepare(`SELECT k, pts FROM st_ledger WHERE uid = ? AND srv = 'gl' AND src = 'auto' AND k = ?`).get(Bu, rk);
+ok(!!rv0 && rv0.pts > 0, "B hat eine Gutschrift für einen bestätigten Eintrag");
+const sumOf = () => raw.prepare(`SELECT SUM(pts) AS p FROM st_ledger WHERE uid = ?`).get(Bu).p, s0 = sumOf();
+env.CLIENT_ADMINS = C;
+resetMemo();
+const post = await call(bot, UB, { headers: BOT, body: { op: "checks", data: { v: "2026-12-22", gl: { k: { [rv0.k]: ["s", 0] } }, jp: { k: {} } } } });
+ok(post.j.revoked >= 1 && sumOf() < s0, "nie belegt: Punkte abgezogen");
+const lostPts = s0 - sumOf();
+const notes = (await call(bot, UB + "?op=notes", { headers: BOT })).j.items;
+ok(notes.length === 1 && notes[0].text.includes("<@222222222222222222> −" + lostPts) && notes[0].users.includes("222222222222222222"), "Meldung für den Bot mit Person und Punkten");
+await call(bot, UB, { headers: BOT, body: { op: "noted", id: notes[0].id } });
+ok((await call(bot, UB + "?op=notes", { headers: BOT })).j.items.length === 0, "Meldung nur einmal");
+ok((await call(review, U.replace("/tests", "/review"), { headers: asUser(C), body: { op: "revoke" } })).j.revoked === 0
+  && (await call(review, U.replace("/tests", "/review"), { headers: asUser(A), body: { op: "revoke" } })).s === 403, "noch einmal abziehen ändert nichts; nur Emder");
+delete env.CLIENT_ADMINS;
+// neu verdienen: derselbe Betrag kommt zurück
+resetMemo();
+const v10 = upload("gl"); await claimIt(Bu, v10); await botRun();
+const p10 = (await call(bot, UB + "?op=pending", { headers: BOT })).j.items.find((x) => x.id === v10.id);
+ok(p10 && p10.keys.includes(rv0.k), "neuer Beleg wird geprüft");
+const d10 = await decideIt(v10.id, [{ k: rv0.k, st: "y", why: "value fits" }]);
+ok(d10.credited.some((c) => c.k === rv0.k && c.pts === rv0.pts) && sumOf() === s0 - lostPts + rv0.pts, "Punkte zurückverdient");
 // Tageslimit
 raw.exec("DELETE FROM st_claims");
 resetList();

@@ -1,0 +1,1146 @@
+{
+ "stand": "2026-12-22",
+ "kern": "CC-Sim 4.63.318",
+ "laeufe": 300,
+ "erklaerung": {
+  "echt": "Punkte des echten Matches in Mio.",
+  "sim": "Schnitt der Simulator-Spiele in Mio.",
+  "lo, hi": "mittlere 80 % der Simulator-Spiele (10. bis 90. Perzentil)",
+  "luecke": "Simulator-Schnitt gegen echt in Prozent",
+  "simGleicheBw, lueckeGleicheBw": "Punkte des Simulators in so vielen Ballwechseln, wie das echte Match hatte, und die Luecke dazu. Trennt die Uhr (wie viele Ballwechsel passen in 5 Minuten) von der Rechnung der Werte",
+  "drin": "echtes Ergebnis liegt in den mittleren 80 %",
+  "bw": "Ballwechsel (echt oder Schnitt im Simulator)",
+  "frei": "gleiche Aufstellung, Wechsel, Coach und Konter; der Simulator spielt alles selbst",
+  "eroeffnung": "wie frei, dazu der Anfang wie im echten Match: erster Ballwechsel abgegeben oder nicht, die ersten 3 Angriffe an dieselben Karten",
+  "datum": "Tag des Matches; leer bei Uploads ohne Zeitangabe",
+  "gruende": {
+   "uhr_laenger": "das Match lief laenger als die 5 Minuten der Uhr (die Uhr stand zeitweise)",
+   "auto_aus": "Auto war zeitweise aus, der Spieler hat selbst gewaehlt",
+   "schwache_karten": "mindestens 20 % der Angriffe liefen ueber Karten unter Level 60"
+  }
+ },
+ "teams": {
+  "A": {
+   "klasse": "ueber 100 Mio.",
+   "matches": 4,
+   "gewertet": 4
+  },
+  "B": {
+   "klasse": "ueber 100 Mio.",
+   "matches": 1,
+   "gewertet": 1
+  },
+  "C": {
+   "klasse": "ueber 100 Mio.",
+   "matches": 7,
+   "gewertet": 4
+  },
+  "D": {
+   "klasse": "ueber 100 Mio.",
+   "matches": 4,
+   "gewertet": 4
+  },
+  "E": {
+   "klasse": "30 bis 100 Mio.",
+   "matches": 3,
+   "gewertet": 3
+  },
+  "F": {
+   "klasse": "30 bis 100 Mio.",
+   "matches": 4,
+   "gewertet": 4
+  },
+  "G": {
+   "klasse": "30 bis 100 Mio.",
+   "matches": 2,
+   "gewertet": 2
+  },
+  "H": {
+   "klasse": "10 bis 30 Mio.",
+   "matches": 2,
+   "gewertet": 2
+  },
+  "I": {
+   "klasse": "10 bis 30 Mio.",
+   "matches": 5,
+   "gewertet": 1
+  },
+  "J": {
+   "klasse": "10 bis 30 Mio.",
+   "matches": 1,
+   "gewertet": 1
+  },
+  "K": {
+   "klasse": "unter 10 Mio.",
+   "matches": 3,
+   "gewertet": 1
+  }
+ },
+ "summe": {
+  "frei": {
+   "matches": 27,
+   "teams": 11,
+   "gesamt": -2.5,
+   "median": 14,
+   "gesamtGleicheBw": -6.5,
+   "medianGleicheBw": 13.6,
+   "mittel": 18,
+   "drin": 14,
+   "bwEcht": 10.8,
+   "bwSim": 11.1
+  },
+  "eroeffnung": {
+   "matches": 27,
+   "teams": 11,
+   "gesamt": 2.6,
+   "median": 11.9,
+   "gesamtGleicheBw": -2,
+   "medianGleicheBw": 10.2,
+   "mittel": 14.5,
+   "drin": 18,
+   "bwEcht": 10.8,
+   "bwSim": 11.1
+  }
+ },
+ "summeAlle": {
+  "frei": {
+   "matches": 36,
+   "teams": 11,
+   "gesamt": -3.2,
+   "median": 11.8,
+   "gesamtGleicheBw": -6.6,
+   "medianGleicheBw": 10.6,
+   "mittel": 16.4,
+   "drin": 20,
+   "bwEcht": 10.9,
+   "bwSim": 11.1
+  },
+  "eroeffnung": {
+   "matches": 36,
+   "teams": 11,
+   "gesamt": 0.9,
+   "median": 10.7,
+   "gesamtGleicheBw": -2.9,
+   "medianGleicheBw": 10,
+   "mittel": 13.9,
+   "drin": 23,
+   "bwEcht": 10.9,
+   "bwSim": 11.1
+  }
+ },
+ "nichtGewertet": {
+  "uhr_laenger": 1,
+  "auto_aus": 3,
+  "schwache_karten": 5
+ },
+ "zeilen": [
+  {
+   "team": "A",
+   "datum": null,
+   "echt": 149.07,
+   "bw": 13,
+   "frei": {
+    "sim": 118.73,
+    "lo": 104.3,
+    "hi": 134.7,
+    "bw": 11.1,
+    "luecke": -20.4,
+    "drin": false,
+    "simGleicheBw": 118.73,
+    "lueckeGleicheBw": -20.4
+   },
+   "eroeffnung": {
+    "sim": 128.58,
+    "lo": 113,
+    "hi": 146.3,
+    "bw": 11.1,
+    "luecke": -13.7,
+    "drin": false,
+    "simGleicheBw": 128.58,
+    "lueckeGleicheBw": -13.7
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "A",
+   "datum": null,
+   "echt": 133.28,
+   "bw": 11,
+   "frei": {
+    "sim": 113.72,
+    "lo": 99.5,
+    "hi": 128.1,
+    "bw": 11.2,
+    "luecke": -14.7,
+    "drin": false,
+    "simGleicheBw": 109.7,
+    "lueckeGleicheBw": -17.7
+   },
+   "eroeffnung": {
+    "sim": 120.3,
+    "lo": 105,
+    "hi": 136.4,
+    "bw": 11.2,
+    "luecke": -9.7,
+    "drin": true,
+    "simGleicheBw": 116.01,
+    "lueckeGleicheBw": -13
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "A",
+   "datum": null,
+   "echt": 188.32,
+   "bw": 11,
+   "frei": {
+    "sim": 126.19,
+    "lo": 108.8,
+    "hi": 144,
+    "bw": 11.1,
+    "luecke": -33,
+    "drin": false,
+    "simGleicheBw": 123.19,
+    "lueckeGleicheBw": -34.6
+   },
+   "eroeffnung": {
+    "sim": 187.59,
+    "lo": 162.1,
+    "hi": 215.2,
+    "bw": 11.2,
+    "luecke": -0.4,
+    "drin": true,
+    "simGleicheBw": 181.92,
+    "lueckeGleicheBw": -3.4
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "A",
+   "datum": "2026-12-09",
+   "echt": 141.34,
+   "bw": 9,
+   "frei": {
+    "sim": 121.6,
+    "lo": 104,
+    "hi": 138,
+    "bw": 11.1,
+    "luecke": -14,
+    "drin": false,
+    "simGleicheBw": 95.25,
+    "lueckeGleicheBw": -32.6
+   },
+   "eroeffnung": {
+    "sim": 172.74,
+    "lo": 147.8,
+    "hi": 195.6,
+    "bw": 10.9,
+    "luecke": 22.2,
+    "drin": false,
+    "simGleicheBw": 136.08,
+    "lueckeGleicheBw": -3.7
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "B",
+   "datum": null,
+   "echt": 141.43,
+   "bw": 11,
+   "frei": {
+    "sim": 120.94,
+    "lo": 108.2,
+    "hi": 135.4,
+    "bw": 11.1,
+    "luecke": -14.5,
+    "drin": false,
+    "simGleicheBw": 117.77,
+    "lueckeGleicheBw": -16.7
+   },
+   "eroeffnung": {
+    "sim": 129.92,
+    "lo": 114.7,
+    "hi": 144.4,
+    "bw": 11,
+    "luecke": -8.1,
+    "drin": true,
+    "simGleicheBw": 127.62,
+    "lueckeGleicheBw": -9.8
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "C",
+   "datum": null,
+   "echt": 139.08,
+   "bw": 12,
+   "frei": {
+    "sim": 127.21,
+    "lo": 114.1,
+    "hi": 140.2,
+    "bw": 11,
+    "luecke": -8.5,
+    "drin": true,
+    "simGleicheBw": 127.13,
+    "lueckeGleicheBw": -8.6
+   },
+   "eroeffnung": {
+    "sim": 128.61,
+    "lo": 115.6,
+    "hi": 141.7,
+    "bw": 11,
+    "luecke": -7.5,
+    "drin": true,
+    "simGleicheBw": 128.52,
+    "lueckeGleicheBw": -7.6
+   },
+   "gewertet": false,
+   "grund": "auto_aus"
+  },
+  {
+   "team": "C",
+   "datum": null,
+   "echt": 124.55,
+   "bw": 12,
+   "frei": {
+    "sim": 127.21,
+    "lo": 114.1,
+    "hi": 140.2,
+    "bw": 11,
+    "luecke": 2.1,
+    "drin": true,
+    "simGleicheBw": 127.13,
+    "lueckeGleicheBw": 2.1
+   },
+   "eroeffnung": {
+    "sim": 128.61,
+    "lo": 115.6,
+    "hi": 141.7,
+    "bw": 11,
+    "luecke": 3.3,
+    "drin": true,
+    "simGleicheBw": 128.52,
+    "lueckeGleicheBw": 3.2
+   },
+   "gewertet": false,
+   "grund": "auto_aus"
+  },
+  {
+   "team": "C",
+   "datum": null,
+   "echt": 133.47,
+   "bw": 12,
+   "frei": {
+    "sim": 127.21,
+    "lo": 114.1,
+    "hi": 140.2,
+    "bw": 11,
+    "luecke": -4.7,
+    "drin": true,
+    "simGleicheBw": 127.13,
+    "lueckeGleicheBw": -4.7
+   },
+   "eroeffnung": {
+    "sim": 123.5,
+    "lo": 109.1,
+    "hi": 137.2,
+    "bw": 11,
+    "luecke": -7.5,
+    "drin": true,
+    "simGleicheBw": 123.42,
+    "lueckeGleicheBw": -7.5
+   },
+   "gewertet": false,
+   "grund": "auto_aus"
+  },
+  {
+   "team": "C",
+   "datum": null,
+   "echt": 43.33,
+   "bw": 12,
+   "frei": {
+    "sim": 66.3,
+    "lo": 56.9,
+    "hi": 75.1,
+    "bw": 11.1,
+    "luecke": 53,
+    "drin": false,
+    "simGleicheBw": 66.25,
+    "lueckeGleicheBw": 52.9
+   },
+   "eroeffnung": {
+    "sim": 42.76,
+    "lo": 37.3,
+    "hi": 48.3,
+    "bw": 11.5,
+    "luecke": -1.3,
+    "drin": true,
+    "simGleicheBw": 42.49,
+    "lueckeGleicheBw": -1.9
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "C",
+   "datum": null,
+   "echt": 135.71,
+   "bw": 11,
+   "frei": {
+    "sim": 127.21,
+    "lo": 114.1,
+    "hi": 140.2,
+    "bw": 11,
+    "luecke": -6.3,
+    "drin": true,
+    "simGleicheBw": 124.56,
+    "lueckeGleicheBw": -8.2
+   },
+   "eroeffnung": {
+    "sim": 123.5,
+    "lo": 109.1,
+    "hi": 137.2,
+    "bw": 11,
+    "luecke": -9,
+    "drin": true,
+    "simGleicheBw": 120.96,
+    "lueckeGleicheBw": -10.9
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "C",
+   "datum": null,
+   "echt": 129.95,
+   "bw": 11,
+   "frei": {
+    "sim": 127.21,
+    "lo": 114.1,
+    "hi": 140.2,
+    "bw": 11,
+    "luecke": -2.1,
+    "drin": true,
+    "simGleicheBw": 124.56,
+    "lueckeGleicheBw": -4.2
+   },
+   "eroeffnung": {
+    "sim": 127.13,
+    "lo": 114.2,
+    "hi": 140.1,
+    "bw": 11,
+    "luecke": -2.2,
+    "drin": true,
+    "simGleicheBw": 124.47,
+    "lueckeGleicheBw": -4.2
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "C",
+   "datum": null,
+   "echt": 103.85,
+   "bw": 11,
+   "frei": {
+    "sim": 127.21,
+    "lo": 114.1,
+    "hi": 140.2,
+    "bw": 11,
+    "luecke": 22.5,
+    "drin": false,
+    "simGleicheBw": 124.56,
+    "lueckeGleicheBw": 19.9
+   },
+   "eroeffnung": {
+    "sim": 123.33,
+    "lo": 109.3,
+    "hi": 137.2,
+    "bw": 11,
+    "luecke": 18.8,
+    "drin": false,
+    "simGleicheBw": 120.79,
+    "lueckeGleicheBw": 16.3
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "D",
+   "datum": null,
+   "echt": 98.6,
+   "bw": 11,
+   "frei": {
+    "sim": 104.08,
+    "lo": 90.7,
+    "hi": 115.8,
+    "bw": 11.1,
+    "luecke": 5.6,
+    "drin": true,
+    "simGleicheBw": 101.69,
+    "lueckeGleicheBw": 3.1
+   },
+   "eroeffnung": {
+    "sim": 104.08,
+    "lo": 90.7,
+    "hi": 115.8,
+    "bw": 11.1,
+    "luecke": 5.6,
+    "drin": true,
+    "simGleicheBw": 101.69,
+    "lueckeGleicheBw": 3.1
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "D",
+   "datum": null,
+   "echt": 108.42,
+   "bw": 11,
+   "frei": {
+    "sim": 104.01,
+    "lo": 90.6,
+    "hi": 116.2,
+    "bw": 11.1,
+    "luecke": -4.1,
+    "drin": true,
+    "simGleicheBw": 101.8,
+    "lueckeGleicheBw": -6.1
+   },
+   "eroeffnung": {
+    "sim": 104.01,
+    "lo": 90.6,
+    "hi": 116.2,
+    "bw": 11.1,
+    "luecke": -4.1,
+    "drin": true,
+    "simGleicheBw": 101.8,
+    "lueckeGleicheBw": -6.1
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "D",
+   "datum": null,
+   "echt": 109.49,
+   "bw": 11,
+   "frei": {
+    "sim": 104.01,
+    "lo": 90.6,
+    "hi": 116.2,
+    "bw": 11.1,
+    "luecke": -5,
+    "drin": true,
+    "simGleicheBw": 101.8,
+    "lueckeGleicheBw": -7
+   },
+   "eroeffnung": {
+    "sim": 104.01,
+    "lo": 90.6,
+    "hi": 116.2,
+    "bw": 11.1,
+    "luecke": -5,
+    "drin": true,
+    "simGleicheBw": 101.8,
+    "lueckeGleicheBw": -7
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "D",
+   "datum": null,
+   "echt": 109.97,
+   "bw": 11,
+   "frei": {
+    "sim": 108.87,
+    "lo": 95.3,
+    "hi": 121.7,
+    "bw": 11.1,
+    "luecke": -1,
+    "drin": true,
+    "simGleicheBw": 106.16,
+    "lueckeGleicheBw": -3.5
+   },
+   "eroeffnung": {
+    "sim": 107.46,
+    "lo": 93.7,
+    "hi": 120.4,
+    "bw": 11.1,
+    "luecke": -2.3,
+    "drin": true,
+    "simGleicheBw": 104.67,
+    "lueckeGleicheBw": -4.8
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "E",
+   "datum": null,
+   "echt": 67.9,
+   "bw": 11,
+   "frei": {
+    "sim": 79.5,
+    "lo": 67.5,
+    "hi": 90.8,
+    "bw": 11.1,
+    "luecke": 17.1,
+    "drin": true,
+    "simGleicheBw": 77.1,
+    "lueckeGleicheBw": 13.6
+   },
+   "eroeffnung": {
+    "sim": 79.5,
+    "lo": 67.5,
+    "hi": 90.8,
+    "bw": 11.1,
+    "luecke": 17.1,
+    "drin": true,
+    "simGleicheBw": 77.1,
+    "lueckeGleicheBw": 13.6
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "E",
+   "datum": null,
+   "echt": 75.53,
+   "bw": 11,
+   "frei": {
+    "sim": 90.04,
+    "lo": 76.6,
+    "hi": 103.7,
+    "bw": 11.1,
+    "luecke": 19.2,
+    "drin": false,
+    "simGleicheBw": 87.92,
+    "lueckeGleicheBw": 16.4
+   },
+   "eroeffnung": {
+    "sim": 93.82,
+    "lo": 78.8,
+    "hi": 110.6,
+    "bw": 11.1,
+    "luecke": 24.2,
+    "drin": false,
+    "simGleicheBw": 91.61,
+    "lueckeGleicheBw": 21.3
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "E",
+   "datum": null,
+   "echt": 76.31,
+   "bw": 11,
+   "frei": {
+    "sim": 85.39,
+    "lo": 73,
+    "hi": 96.6,
+    "bw": 11,
+    "luecke": 11.9,
+    "drin": true,
+    "simGleicheBw": 83.47,
+    "lueckeGleicheBw": 9.4
+   },
+   "eroeffnung": {
+    "sim": 85.39,
+    "lo": 73,
+    "hi": 96.6,
+    "bw": 11,
+    "luecke": 11.9,
+    "drin": true,
+    "simGleicheBw": 83.47,
+    "lueckeGleicheBw": 9.4
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "F",
+   "datum": null,
+   "echt": 24.42,
+   "bw": 10,
+   "frei": {
+    "sim": 27.4,
+    "lo": 23.8,
+    "hi": 30.6,
+    "bw": 11.1,
+    "luecke": 12.2,
+    "drin": true,
+    "simGleicheBw": 26.9,
+    "lueckeGleicheBw": 10.2
+   },
+   "eroeffnung": {
+    "sim": 27.4,
+    "lo": 23.8,
+    "hi": 30.6,
+    "bw": 11.1,
+    "luecke": 12.2,
+    "drin": true,
+    "simGleicheBw": 26.9,
+    "lueckeGleicheBw": 10.2
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "F",
+   "datum": null,
+   "echt": 34.51,
+   "bw": 10,
+   "frei": {
+    "sim": 41.62,
+    "lo": 36.9,
+    "hi": 46.5,
+    "bw": 11.2,
+    "luecke": 20.6,
+    "drin": false,
+    "simGleicheBw": 36.94,
+    "lueckeGleicheBw": 7.1
+   },
+   "eroeffnung": {
+    "sim": 41.61,
+    "lo": 36.9,
+    "hi": 46.5,
+    "bw": 11.2,
+    "luecke": 20.6,
+    "drin": false,
+    "simGleicheBw": 36.93,
+    "lueckeGleicheBw": 7
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "F",
+   "datum": null,
+   "echt": 35.7,
+   "bw": 11,
+   "frei": {
+    "sim": 39.89,
+    "lo": 35.2,
+    "hi": 44.6,
+    "bw": 11.2,
+    "luecke": 11.7,
+    "drin": true,
+    "simGleicheBw": 38.73,
+    "lueckeGleicheBw": 8.5
+   },
+   "eroeffnung": {
+    "sim": 40.96,
+    "lo": 35.5,
+    "hi": 47.2,
+    "bw": 11.1,
+    "luecke": 14.7,
+    "drin": true,
+    "simGleicheBw": 39.95,
+    "lueckeGleicheBw": 11.9
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "F",
+   "datum": null,
+   "echt": 37.34,
+   "bw": 10,
+   "frei": {
+    "sim": 41.58,
+    "lo": 36.4,
+    "hi": 46.4,
+    "bw": 11.1,
+    "luecke": 11.4,
+    "drin": true,
+    "simGleicheBw": 37.02,
+    "lueckeGleicheBw": -0.9
+   },
+   "eroeffnung": {
+    "sim": 41.02,
+    "lo": 35.7,
+    "hi": 46,
+    "bw": 11.2,
+    "luecke": 9.8,
+    "drin": true,
+    "simGleicheBw": 35.97,
+    "lueckeGleicheBw": -3.7
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "G",
+   "datum": null,
+   "echt": 26.31,
+   "bw": 10,
+   "frei": {
+    "sim": 33.13,
+    "lo": 28.7,
+    "hi": 37.6,
+    "bw": 11.1,
+    "luecke": 25.9,
+    "drin": false,
+    "simGleicheBw": 32.24,
+    "lueckeGleicheBw": 22.5
+   },
+   "eroeffnung": {
+    "sim": 32.03,
+    "lo": 27.1,
+    "hi": 36.3,
+    "bw": 11.1,
+    "luecke": 21.8,
+    "drin": false,
+    "simGleicheBw": 31.17,
+    "lueckeGleicheBw": 18.5
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "G",
+   "datum": null,
+   "echt": 34.57,
+   "bw": 10,
+   "frei": {
+    "sim": 32.38,
+    "lo": 27.7,
+    "hi": 36.9,
+    "bw": 11.2,
+    "luecke": -6.3,
+    "drin": true,
+    "simGleicheBw": 28.1,
+    "lueckeGleicheBw": -18.7
+   },
+   "eroeffnung": {
+    "sim": 32.74,
+    "lo": 27.7,
+    "hi": 37.1,
+    "bw": 11.1,
+    "luecke": -5.3,
+    "drin": true,
+    "simGleicheBw": 28.7,
+    "lueckeGleicheBw": -17
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "H",
+   "datum": null,
+   "echt": 28.78,
+   "bw": 12,
+   "frei": {
+    "sim": 26.43,
+    "lo": 22.9,
+    "hi": 30,
+    "bw": 11.1,
+    "luecke": -8.2,
+    "drin": true,
+    "simGleicheBw": 26.4,
+    "lueckeGleicheBw": -8.3
+   },
+   "eroeffnung": {
+    "sim": 25.35,
+    "lo": 21.9,
+    "hi": 29,
+    "bw": 11.1,
+    "luecke": -11.9,
+    "drin": true,
+    "simGleicheBw": 25.29,
+    "lueckeGleicheBw": -12.1
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "H",
+   "datum": null,
+   "echt": 25.93,
+   "bw": 12,
+   "frei": {
+    "sim": 26.43,
+    "lo": 22.9,
+    "hi": 30,
+    "bw": 11.1,
+    "luecke": 1.9,
+    "drin": true,
+    "simGleicheBw": 26.4,
+    "lueckeGleicheBw": 1.8
+   },
+   "eroeffnung": {
+    "sim": 25.58,
+    "lo": 22,
+    "hi": 29.3,
+    "bw": 11.1,
+    "luecke": -1.3,
+    "drin": true,
+    "simGleicheBw": 25.53,
+    "lueckeGleicheBw": -1.5
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "I",
+   "datum": "2026-12-06",
+   "echt": 8.38,
+   "bw": 9,
+   "frei": {
+    "sim": 13.07,
+    "lo": 11.7,
+    "hi": 14.3,
+    "bw": 11.1,
+    "luecke": 56,
+    "drin": false,
+    "simGleicheBw": 10.71,
+    "lueckeGleicheBw": 27.9
+   },
+   "eroeffnung": {
+    "sim": 13.3,
+    "lo": 11.9,
+    "hi": 14.6,
+    "bw": 11.1,
+    "luecke": 58.8,
+    "drin": false,
+    "simGleicheBw": 10.96,
+    "lueckeGleicheBw": 30.9
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "I",
+   "datum": "2026-12-06",
+   "echt": 11.62,
+   "bw": 11,
+   "frei": {
+    "sim": 12.75,
+    "lo": 11.4,
+    "hi": 13.9,
+    "bw": 11.1,
+    "luecke": 9.7,
+    "drin": true,
+    "simGleicheBw": 12.49,
+    "lueckeGleicheBw": 7.5
+   },
+   "eroeffnung": {
+    "sim": 13.05,
+    "lo": 11.8,
+    "hi": 14.3,
+    "bw": 11.1,
+    "luecke": 12.3,
+    "drin": false,
+    "simGleicheBw": 12.82,
+    "lueckeGleicheBw": 10.3
+   },
+   "gewertet": false,
+   "grund": "schwache_karten"
+  },
+  {
+   "team": "I",
+   "datum": "2026-12-06",
+   "echt": 12.81,
+   "bw": 10,
+   "frei": {
+    "sim": 12.75,
+    "lo": 11.4,
+    "hi": 13.9,
+    "bw": 11.1,
+    "luecke": -0.4,
+    "drin": true,
+    "simGleicheBw": 11.39,
+    "lueckeGleicheBw": -11.1
+   },
+   "eroeffnung": {
+    "sim": 12.99,
+    "lo": 11.6,
+    "hi": 14.3,
+    "bw": 11.2,
+    "luecke": 1.5,
+    "drin": true,
+    "simGleicheBw": 11.65,
+    "lueckeGleicheBw": -9
+   },
+   "gewertet": false,
+   "grund": "schwache_karten"
+  },
+  {
+   "team": "I",
+   "datum": "2026-12-06",
+   "echt": 14.69,
+   "bw": 10,
+   "frei": {
+    "sim": 13.07,
+    "lo": 11.7,
+    "hi": 14.3,
+    "bw": 11.1,
+    "luecke": -11,
+    "drin": false,
+    "simGleicheBw": 11.73,
+    "lueckeGleicheBw": -20.1
+   },
+   "eroeffnung": {
+    "sim": 13,
+    "lo": 11.5,
+    "hi": 14.2,
+    "bw": 11.1,
+    "luecke": -11.5,
+    "drin": false,
+    "simGleicheBw": 11.68,
+    "lueckeGleicheBw": -20.5
+   },
+   "gewertet": false,
+   "grund": "schwache_karten"
+  },
+  {
+   "team": "I",
+   "datum": "2026-12-07",
+   "echt": 48.22,
+   "bw": 13,
+   "frei": {
+    "sim": 31.64,
+    "lo": 28.2,
+    "hi": 35,
+    "bw": 11.1,
+    "luecke": -34.4,
+    "drin": false,
+    "simGleicheBw": 31.64,
+    "lueckeGleicheBw": -34.4
+   },
+   "eroeffnung": {
+    "sim": 32.11,
+    "lo": 28.7,
+    "hi": 35.3,
+    "bw": 11.1,
+    "luecke": -33.4,
+    "drin": false,
+    "simGleicheBw": 32.11,
+    "lueckeGleicheBw": -33.4
+   },
+   "gewertet": false,
+   "grund": "uhr_laenger"
+  },
+  {
+   "team": "J",
+   "datum": "2026-12-06",
+   "echt": 11.93,
+   "bw": 9,
+   "frei": {
+    "sim": 19.53,
+    "lo": 17,
+    "hi": 21.9,
+    "bw": 11.1,
+    "luecke": 63.7,
+    "drin": false,
+    "simGleicheBw": 15.85,
+    "lueckeGleicheBw": 32.9
+   },
+   "eroeffnung": {
+    "sim": 18.25,
+    "lo": 16,
+    "hi": 20.4,
+    "bw": 10.9,
+    "luecke": 53,
+    "drin": false,
+    "simGleicheBw": 15.16,
+    "lueckeGleicheBw": 27.1
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "K",
+   "datum": null,
+   "echt": 4.78,
+   "bw": 12,
+   "frei": {
+    "sim": 5.94,
+    "lo": 5.1,
+    "hi": 6.8,
+    "bw": 11.2,
+    "luecke": 24.3,
+    "drin": false,
+    "simGleicheBw": 5.94,
+    "lueckeGleicheBw": 24.2
+   },
+   "eroeffnung": {
+    "sim": 6.05,
+    "lo": 5.2,
+    "hi": 6.9,
+    "bw": 11.6,
+    "luecke": 26.5,
+    "drin": false,
+    "simGleicheBw": 6.04,
+    "lueckeGleicheBw": 26.3
+   },
+   "gewertet": true,
+   "grund": null
+  },
+  {
+   "team": "K",
+   "datum": null,
+   "echt": 4.86,
+   "bw": 11,
+   "frei": {
+    "sim": 6.29,
+    "lo": 5.4,
+    "hi": 7,
+    "bw": 11.4,
+    "luecke": 29.3,
+    "drin": false,
+    "simGleicheBw": 6.21,
+    "lueckeGleicheBw": 27.6
+   },
+   "eroeffnung": {
+    "sim": 6.22,
+    "lo": 5.4,
+    "hi": 7,
+    "bw": 11.4,
+    "luecke": 27.9,
+    "drin": false,
+    "simGleicheBw": 6.12,
+    "lueckeGleicheBw": 25.9
+   },
+   "gewertet": false,
+   "grund": "schwache_karten"
+  },
+  {
+   "team": "K",
+   "datum": null,
+   "echt": 6.42,
+   "bw": 11,
+   "frei": {
+    "sim": 6.56,
+    "lo": 5.6,
+    "hi": 7.5,
+    "bw": 11.3,
+    "luecke": 2.3,
+    "drin": true,
+    "simGleicheBw": 6.47,
+    "lueckeGleicheBw": 0.9
+   },
+   "eroeffnung": {
+    "sim": 6.56,
+    "lo": 5.8,
+    "hi": 7.5,
+    "bw": 11.2,
+    "luecke": 2.3,
+    "drin": true,
+    "simGleicheBw": 6.48,
+    "lueckeGleicheBw": 1
+   },
+   "gewertet": false,
+   "grund": "schwache_karten"
+  }
+ ]
+}

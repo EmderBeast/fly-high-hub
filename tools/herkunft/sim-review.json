@@ -4,11 +4,6 @@
    "en": "Bokuto's Power bonus is gone after his next spike in the match; the simulator keeps it for the whole match",
    "de": "Bokutos Power-Bonus ist im Match nach seinem nächsten Spike weg; der Simulator behält ihn das ganze Match",
    "kind": "logic"
-  },
-  "c1506:R2": {
-   "en": "Serve +10% comes only with the serve of S1 and lasts 2 net crossings; the simulator gives it all the time",
-   "de": "Serve +10 % kommt nur beim Aufschlag aus S1 und hält 2 Netzüberquerungen; der Simulator gibt sie immer",
-   "kind": "logic"
   }
  },
  "same": {
@@ -24,7 +19,8 @@
   ],
   "c2510:S3": [
    25103111,
-   25103131
+   25103131,
+   25103132
   ],
   "c5902:S1": [
    59021132
@@ -37,7 +33,8 @@
    55063143
   ],
   "c1201:S4": [
-   12014126
+   12014126,
+   12014130
   ]
  },
  "unpaired": {

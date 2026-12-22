@@ -205,7 +205,9 @@ K[5203] = k => {
   });
   // S2 leave-court team buff
   let usedRJS = false;
-  const rjs = k.sk('S2'); if (rjs) rjs.after = () => { usedRJS = true; };
+  // rule aoS2OppSetCd (4.63.319): the serve raises the cooldown of the opponents' Set skills by {2} net crossings, also of a ready one
+  // (52032111 -> buff 52032121 on all opponents; Peak only, the CC opponent has no skills)
+  const rjs = k.sk('S2'); if (rjs) rjs.after = () => { usedRJS = true; if (sim.cc.aoS2OppSetCd) sim.oppCdUp('set', P('S2', 2)); };
   k.aura({stat: 'AtkTech', val: () => P('S2', 3) + (sim.stacks(p, 'aoRB') >= P('S2', 4) ? P('S2', 5) : 0), who: () => true, when: () => usedRJS && !p.onCourt});
   k.aura({stat: 'DefTech', val: () => P('S2', 3) + (sim.stacks(p, 'aoRB') >= P('S2', 4) ? P('S2', 5) : 0), who: () => true, when: () => usedRJS && !p.onCourt});
   // S3 Lock Down -> Resilient Block. Every opponent counts his own stacks (4.41; up to 4.40 one pool): the six opponents

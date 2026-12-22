@@ -260,7 +260,12 @@ K[1506] = k => {
     a.bonus.push({ref: 'Block', pct: blockPct() + Math.floor(n / P('S3', 1)) * P('S3', 2)});
   });
   const ui = k.sk('S4'); if (ui) ui.before = a => { if (sim.oppHasDebuff('front')) a.bonus.push({ref: 'Block', pct: P('S4', 2)}); };
-  if (k.has('R2')) k.self('f1506r2', 'Serve', P('R2', 0));
+  // R2, rule fuR2Serve (4.63.315): the Serve +10 % (buff 15065211) is no lasting bonus. It comes with the serve of his Jump Serve skill
+  // and lasts 2 net crossings without stacking (game table: Time 6, TimeValue 2; 4 checked Global matches). Off: lasting, up to 4.63.314
+  if (k.has('R2')) {
+    if (sim.cc.fuR2Serve === false) k.self('f1506r2', 'Serve', P('R2', 0));
+    else if (sv) { const b0 = sv.before; sv.before = a => { k.buff(p, 'f1506r2', 'Serve', P('R2', 0), {dur: {nc: 2}, stackless: true, src: 'R2'}); if (b0) b0(a, sim); }; }
+  }
   // R4: Enrage only lowers opponent stats: recorded as a debuff on their front row (after the block)
   if (k.has('R4')) k.on('action', a => { if (a.actor === p && a.type === 'block') sim.oppDebuff('front', 'f1506r4', MARK); });
 };

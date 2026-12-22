@@ -90,8 +90,10 @@
     const subs = [...new Set((e || []).filter(id => id && !s.includes(id)))];
     return `<div class="team"><div class="court">${court}</div><div class="side">${li ? `<span class="lab">Libero</span>${pl(li, '', !has(li))}` : ''}</div>
       ${subs.length ? `<div class="bench"><span class="lab">${T('Wechsel (kommen rein)', 'Subs (come in)')}</span><div class="pls">${subs.map(id => pl(id, '', !has(id))).join('')}</div></div>` : ''}</div>
-      ${opt.note ? `<p class="small muted">${opt.note}</p>` : ''}`;
+      ${shirabu(s, e)}${opt.note ? `<p class="small muted">${opt.note}</p>` : ''}`;
   }
+  // Teams mit Bokuto (School Festival), in denen Shirabu (Blazing Beach) rausgeht (22.12.2026); ausführlich in cc/index.html (HFH.shirabuNote)
+  const shirabu = (s, e) => s.includes(5505) && s.includes(5205) && (e || []).length && !e.includes(5205) ? `<p class="small"><b>${T('Warum geht Shirabu auf die Bank?', 'Why does Shirabu go to the bench?')}</b> ${T('Er startet nur wegen seines Strength-Bonus, der auch draußen bleibt. Bliebe er stehen und spielte zu, würde sein Focused Set Bokutos Awakening beenden, und die darin aufgebauten Boni wären weg.', 'He only starts for his Strength bonus, which stays after he leaves. If he stayed and set, his Focused Set would end Bokuto’s awakening and everything Bokuto built up in it.')}</p>` : '';
   const perHtml = per => Object.keys(OPP).filter(k => per[k] != null).map(k => `${OPP[k]} ${pc(per[k])}`).join(' · ');
   // Team an den CC-Simulator geben (dieselbe Übergabe wie der Team-Scanner, cc/scantake.js)
   function toCC(r, label) {

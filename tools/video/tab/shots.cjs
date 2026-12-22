@@ -5,6 +5,8 @@ const { chromium } = require("playwright"), http = require("http"), fs = require
 const ROOT = path.resolve(__dirname, "../../.."), OUT = path.join(ROOT, "wiki/img/vidx");
 // Klick für das dritte Bild (Playwright-Selektor im Rahmen der App)
 const ACT = { "cc/lineup": "text=Best teams >> nth=0" }, CLOSE = { "wiki/diamond-calculator": ".dtut [data-tx]" }, SCR = { "cc/lineup": 420 };
+// drittes Bild ohne Klick: Überschrift mit diesem Text ungefähr in die Bildmitte scrollen
+const HEAD = { "wiki/sim-accuracy": "Not counted" };
 const TABS = require("./tabs.cjs"), only = process.argv[2] ? process.argv[2].split(",") : null;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff2": "font/woff2", ".wasm": "application/wasm", ".webmanifest": "application/manifest+json" };
 const server = http.createServer((q, r) => {
@@ -34,6 +36,9 @@ const webp = (png, out) => { execFileSync("ffmpeg", ["-y", "-loglevel", "error",
       if (a) { try { const f = p.frameLocator("main iframe.on"); await f.locator(a).first().scrollIntoViewIfNeeded({ timeout: 5000 }); await f.locator(a).first().click({ timeout: 5000 }); await p.waitForTimeout(3500);
         await p.evaluate(() => { const f = document.querySelector("main iframe.on"); f && f.contentWindow.scrollTo(0, 0); }); await p.waitForTimeout(800); if (SCR[t.id]) { await p.evaluate((y) => { const f = document.querySelector("main iframe.on"); f && f.contentWindow.scrollBy(0, y); }, SCR[t.id]); await p.waitForTimeout(1200); }
         await p.screenshot({ path: `${OUT}/${n}-3.png` }); webp(`${OUT}/${n}-3.png`, `${OUT}/${n}-3.webp`); third = true; } catch (e) { console.log("  ACT", t.id, e.message.split("\n")[0]); } }
+      if (HEAD[t.id]) { try { const f = p.frameLocator("main iframe.on");
+        await f.locator(`h2:has-text("${HEAD[t.id]}")`).first().evaluate((h) => h.ownerDocument.defaultView.scrollBy(0, h.getBoundingClientRect().top - 340));
+        await p.waitForTimeout(1200); await p.screenshot({ path: `${OUT}/${n}-3.png` }); webp(`${OUT}/${n}-3.png`, `${OUT}/${n}-3.webp`); third = true; } catch (e) { console.log("  HEAD", t.id, e.message.split("\n")[0]); } }
       console.log("ok", t.id, moved > 200 ? "+2" : "", third ? "+3" : "");
     } catch (e) { console.log("FAIL", t.id, e.message.split("\n")[0]); }
     await p.close();

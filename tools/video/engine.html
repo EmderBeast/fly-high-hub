@@ -25,6 +25,14 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper);fon
 .chip div{line-height:1.15}
 .chip.wrap{white-space:normal;font-size:28px}
 .chip.g small{background:var(--grn)}.chip.b small{background:var(--blu)}.chip.p small{background:var(--pur)}.chip.r small{background:var(--red)}.chip.k small{background:var(--ink)}
+/* Resonanz-Skala (kind "scale", wiederverwendbar für CC- und Peak-Team-Videos) */
+.scale{background:#fff;border:4px solid var(--ink);box-shadow:7px 7px 0 rgba(21,19,15,.18);padding:14px 16px;display:flex;align-items:stretch;gap:8px;font-weight:800;color:var(--ink)}
+.scale .who{width:var(--who);display:flex;align-items:center;gap:12px;font-family:Anton;font-weight:400;font-size:var(--fs);text-transform:uppercase;letter-spacing:1px}
+.scale .who i{width:var(--head);height:var(--head);flex:none;border-radius:50%;background:center/cover no-repeat;border:3px solid var(--ink)}
+.scale .st{flex:1;text-align:center;border:3px solid var(--ink);padding:4px 2px;display:flex;flex-direction:column;justify-content:center;line-height:1.15;background:#e4e1da}
+.scale .st b{font-family:Anton;font-weight:400;font-size:var(--fs)}
+.scale .st span{font-size:var(--sm);white-space:nowrap}
+.scale .st.must{background:var(--grn);color:#fff}.scale .st.good{background:var(--org);color:#fff}
 .stamp{font-family:Anton;font-size:44px;color:#fff;background:var(--grn);padding:8px 22px 6px;border:4px solid #fff;box-shadow:0 0 0 3px var(--grn);text-transform:uppercase;letter-spacing:2px;white-space:nowrap}
 .stamp.r{background:var(--red);box-shadow:0 0 0 3px var(--red)}
 .card{width:360px;height:512px}
@@ -223,6 +231,17 @@ const MAKERS = {
       if (t.name) e.innerHTML = `<b>${esc(t.name)}</b>`; if (V3 && t.buff) e.innerHTML += `<i>${esc(t.buff)}</i>`; c.appendChild(e);
     }
     if (d.awakeAt != null) r.upd = (lt) => { c.querySelector(".aw").style.opacity = 0.55 * clamp((lt - d.awakeAt) / 0.5); };
+    return r;
+  },
+  // Resonanz-Skala: {x, y, w, h?, id, name, steps: [{r: "R1", lines: ["D +5.2", "A +4.8"], level: "must"|"good"|"wait"}], big?}
+  // must = Pflicht (grün), good = lohnt sich (orange), wait = kann warten (grau). Stufen erscheinen nacheinander.
+  scale: (sc, d) => {
+    const big = d.big !== false, v = big ? "--who:250px;--head:84px;--fs:38px;--sm:26px" : "--who:230px;--head:54px;--fs:28px;--sm:19px";
+    const h = `<div class="who"><i style="background-image:url(a/head/${d.id}.webp), url(a/ui/circle_${rarOf(d.id)}.webp)"></i>${esc(d.name)}</div>` +
+      d.steps.map((q) => `<div class="st ${q.level || "wait"}"><b>${esc(q.r)}</b>${(q.lines || []).map((l) => `<span>${esc(l)}</span>`).join("")}</div>`).join("");
+    const r = add(sc, { anim: "up", ...d }, h, "scale"); r.el.setAttribute("style", r.el.getAttribute("style") + ";" + v);
+    const st = [...r.el.querySelectorAll(".st")];
+    r.upd = (lt) => st.forEach((e, i) => { e.style.opacity = clamp((lt - r.at - 0.2 - i * 0.18) / 0.3); });
     return r;
   },
   timeline: (sc, d) => {

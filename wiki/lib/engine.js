@@ -143,11 +143,42 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 // CALIB 41 (22.12.2026): Hinata (Jazz) R4 as the game table (rule hjR4Tab).
 // CALIB 42 (22.12.2026, version 4.63.311): Iwaizumi (School Festival) S4: the S3 penalty, Reflex and Spirit count for the receive that
 //   casts them (rule iwS4Now). Game table skill 55024111 and 104 of 104 ult receives of 10 captured CC matches.
-HFH.CALIB = 42;
+// CALIB 43 (22.12.2026, version 4.63.312): who plays the ball at block and receive on auto, as the game's order (game code
+//   FilterReleasableSkills / GetAutoReleaseSkill, CC captures with auto on: attack 142 of 142, receive 138 of 138, block 175 of 175):
+//   a real Ult for the action, then any other ready skill for it, then the highest current value, no coin flips. Three rules, each
+//   can be switched alone: pickSkillFirst on, blockUltRand off, blockLeadNear 0. The attack already worked like this.
+// CALIB 44 (22.12.2026, version 4.63.313): two rules from the replay of 48 captured CC matches. ukaiAllUlts: Coach Ukai's -2 reaches
+//   every Ult of his target, with Korai (Winter Sports) R4 also the Versatile contacts. shS4Now: Shirabu (Blazing Beach) S4 in an
+//   awakening, the S3 buffs count for the set that casts them.
+// CALIB 45 (22.12.2026, version 4.63.314): from the replay of 48 captured CC matches of normal length (792 own blocks, 113 awakenings).
+//   Block: our block only gets the ball in 44 % at the 1st opponent attack of a rally (199 of 453) and in 34 % afterwards (114 of 339),
+//   not in 95 %. The shares per touched ball follow so that points and balls back per block stay as measured: blockKill1 0.146
+//   (29 of 199), blockBack1 0.435 (74 of 170), blockKill 0.82 (94 of 114), blockBack 0 (1 of 20).
+//   Awakening, two rules, each can be switched alone: awakenWait (a full bar after our receive or save waits for our set, after our
+//   point for our serve; that contact awakens, is boosted and free; a serve as the last of the 8 touches is not boosted) and
+//   awakenTouchOnly (a block that does not touch the ball does not use up one of the 8 touches: 126 of 126).
+// CALIB 46 (22.12.2026, version 4.63.315): Futakuchi (1506) R2 as the game table (rule fuR2Serve).
+// CALIB 47 (22.12.2026, version 4.63.316): rule exhNoPassive on (the user's yes 22.12.2026): a card that starts a rally with 0 stamina
+//   triggers none of its skills that need stamina. Measured before: the 8 best CC teams 0 of 800 matches differ, Peak mean -0.02 points.
+// CALIB 48 (22.12.2026, version 4.63.318): the pause after a point, time.rallyBreak, 8.85 -> 10.6 s (the user's yes 22.12.2026). 36 complete
+//   CC matches with time: a rally lasts base + 1.27 s per ball contact. The base is 8.1 s on the PC of the old captures (13 matches,
+//   11.62 rallies per match), but 9.9 s in the uploads of other players (16 matches, 10.75 rallies; 13 of them 10.4 s). The simulator
+//   played 11.7 rallies against 10.8. With 10.6 it plays about 11.1 and shows 5.5 to 8.3 % fewer points for the best teams. 8.85 stays a valid setting
+//   for a fast device; a saved rule set that still has 8.85 gets the new default, an own value stays.
+// CALIB 49 (22.12.2026, version 4.63.319): a skill can raise the running cooldown of the OPPONENT's skills, also of a ready one. Rule
+//   aoS2OppSetCd (Aone, Blazing Beach, S2) is on; kgS4OppBlockCd (Kageyama UR S4, same build) is prepared and off until a capture shows
+//   it. Only where the opponent is a real team with skills: the Peak match. The Club Contest plays as before.
+// CALIB 50 (22.12.2026, version 4.63.320): rule kgS4OppBlockCd on, as the captures show it: only running cooldowns of the Block skills
+//   of the opponent's front row grow by 4, a ready Block skill stays ready.
+// CALIB 51 (22.12.2026, version 4.63.321, the user's choice "only the proven rules"): which buffs count as debuffs follows the buff
+//   table of the game version the match plays in (rule debuffSrv, table HFH.DEBUFF_JP), and Coach Kurosu's Awareness -30 % is a debuff
+//   there (rule kurDebuff). Global matches count as before.
+HFH.CALIB = 51;
+HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
-  time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
+  time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   finishLastRally: true, blockTimeOnce: true, pSpikePoint: 1, firstSpikeReceived: 'prob', memBench: false,
-  blockHit1: 0.95, blockHit2: 0.95, blockKill: 0.24, blockKill1: 0.074, blockKillCrit: 1, blockBack: 0, blockBack1: 0.227, blockStreak: false, pOppFreeBall: 0.088, pOppFreeBall1: 0.225,
+  blockHit1: 0.44, blockHit2: 0.34, blockKill: 0.82, blockKill1: 0.146, blockKillCrit: 1, blockBack: 0, blockBack1: 0.435, blockStreak: false, pOppFreeBall: 0.088, pOppFreeBall1: 0.225,
   pSpikeScore: {first: 0.04, later: 1, opp2: 0.92}, pOppCrit: 0.05,
   fgAll: true, kuS3Turns: 1, oiR2: 'nc', suR4eLoss: true,
   lateFlat: true, critAdd: false, critMult: 2, kAll: true, freeNoReceive: true, spikeSkillFirst: true, setSkillFirst: true, setterCdOnly: true, oiR2Touch: true, koS1Self: true, serveNcFirst: true, kuS3Pre: true, koR4Ult: true, korS3Round: true, blockers: [0, 0.06, 0.94], blockScore: 'lead', blockFollowTouch: false, oppBlockTouch: true,
@@ -160,7 +191,7 @@ HFH.defaultCC = () => ({
   calib: HFH.CALIB,
   duration: 300,              // seconds of match clock (JP guide: 5 minutes)
   // time per touch, extra per skill and Ultimate, pause after a point, clock before the first serve (video: about 27 s per point)
-  time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
+  time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   earlyFinish: 3,             // the match ends at once when the opponent leads by this many points (game files: stage EarlyFinish 3,
                               // associationconstant BossMatchEarlyFinish 3; Club Contest rule text), 0 = off (4.63.98)
   finishLastRally: true,      // the clock is only checked when a rally ends: a started rally is played out (seen in the game)
@@ -173,16 +204,19 @@ HFH.defaultCC = () => ({
                               // 0.45: 5 of 14 of Korai's spikes, 1.56 spikes per rally)
   pKillBlock: 0.15,           // old block model (only without blockHit1/blockHit2/blockKill): our block ends the rally
   pBlockTouch: 0.5,           // old block model: otherwise the block touches the ball
-  blockHit1: 0.95,            // chance our block gets the ball at the 1st opponent attack of a rally (null = from pKillBlock/pBlockTouch)
-  blockHit2: 0.95,            // same from the 2nd opponent attack of a rally on
-  blockKill: 0.24,            // share of blocked balls that end the rally from the 2nd opponent attack on (4.63.199 server: 11 of 48 = 23 % of blocks;
-                              // 0.47 before, video: 4 of 8)
-  blockKill1: 0.074,          // the same for the 1st opponent attack of a rally (4.63.199 server: 5 of 70 = 7 %; 0 before, video: 0 of 9; null = blockKill)
+  blockHit1: 0.44,            // chance our block gets the ball at the 1st opponent attack of a rally (null = from pKillBlock/pBlockTouch).
+                              // 4.63.314, 48 CC captures: 199 of 453; 0.95 before, which turned nearly every block into the air into a touch
+  blockHit2: 0.34,            // same from the 2nd opponent attack of a rally on (4.63.314: 114 of 339; 0.95 before)
+  blockKill: 0.82,            // share of blocked balls that end the rally from the 2nd opponent attack on (4.63.314: 94 of 114, that is 28 % of
+                              // these blocks; 0.24 of 95 % = 23 % before, 4.63.199 server: 11 of 48; 0.47 before, video: 4 of 8)
+  blockKill1: 0.146,          // the same for the 1st opponent attack of a rally (4.63.314: 29 of 199, that is 6 % of these blocks; 0.074 of 95 % = 7 %
+                              // before, 4.63.199 server: 5 of 70; 0 before, video: 0 of 9; null = blockKill)
   blockStreak: false,         // if the 1st block of a rally gets the ball, the 2nd one does too
   blockKillCrit: 1,           // a critical block raises the share of direct points by this factor (1 = no effect)
   blockBack: 0,               // share of the other blocked balls that go back over the net (the opponent receives and attacks again),
-                              // from the 2nd opponent attack on (4.63.199 server: 0 of 48; 0.06 before)
-  blockBack1: 0.227,          // the same at the 1st opponent attack of a rally (4.63.199 server: 14 of 70 = 20 % of blocks; null = blockBack)
+                              // from the 2nd opponent attack on (4.63.314: 1 of 20; 4.63.199 server: 0 of 48; 0.06 before)
+  blockBack1: 0.435,          // the same at the 1st opponent attack of a rally (4.63.314: 74 of 170, that is 16 % of these blocks; 0.227 before,
+                              // 4.63.199 server: 14 of 70 = 20 % of blocks; null = blockBack)
   pSpikeScore: {first: 0.04, later: 1, opp2: 0.92}, // rule firstSpikeReceived 'prob': our spike scores (4.63.199 server, 111 spikes in 6 matches:
                               // 1st spike of a rally while the opponent attacked at most once 2 of 57 (0.30 before), a later one 14 of 14,
                               // after 2 real opponent attacks 37 of 40)
@@ -326,10 +360,49 @@ HFH.defaultCC = () => ({
                               // false: not, 4.55 to 4.63.197)
   stackTimers: true,          // 4.63.201: buffs marked own (Sugawara AS R4) run out stack by stack, each after its own duration (server,
                               // 51025421 at Korai's Ult spikes always 1 stack); false: one timer for all stacks, restarted by every new one
-  blockLeadNear: 10,          // no block Ult ready: the two highest Block values within 10 % -> one of them leads at random (4.63.200, server:
-                              // Kuroo 19, Hirugami 13 times; normal blocks per match Kuroo 3.8 / Hirugami 3.2, before 4.5 / 2.3); 0 = the higher one
-  blockUltRand: true,         // two or more players with a ready block Ult: the block leader is one of them at random (4.63.198, server: Hirugami
-                              // 11, Kuroo 9 of 20 such blocks; false: the higher Block stat, up to 4.63.197)
+  blockLeadNear: 0,           // 4.63.312: 0 = the higher Block leads, as the game's auto order (175 of 175 blocks with auto on). 10 (4.63.200 to
+                              // 4.63.311): no block Ult ready and the two highest Block values within 10 % -> one of them leads at random (server:
+                              // Kuroo 19, Hirugami 13 times)
+  blockUltRand: false,        // 4.63.312: false = of two or more players with a ready block Ult the higher Block leads, as the game's auto order.
+                              // true (4.63.198 to 4.63.311): one of them at random (server: Hirugami 11, Kuroo 9 of 20 such blocks)
+  ukaiAllUlts: true,          // 4.63.313 (the user 22.12.2026): Coach Ukai's -2 reaches every Ult of his target, not only S4; with Korai
+                              // (Winter Sports) R4 also the Versatile contacts (his receive skill 2 net crossings apart: 24 times in 9 matches with
+                              // Ukai on him, 0 in 14 matches with another coach). Korai's korRecvMinCd floor sinks by the cut, and Hirugami S1's
+                              // check "block Ult over 8" ignores the cut
+  shS4Now: true,              // 4.63.313 (the user 22.12.2026): Shirabu (Blazing Beach) S4 in an awakening: the +Strength / +Awareness
+                              // of S3 already count for the set that casts them (43 sets of 15 captured matches); false: only after the set
+  awakenWait: true,           // 4.63.314 (the user's yes 22.12.2026): when the bar is full the game does not awaken in every phase. After our
+                              // receive (or save) it waits for the set, after a point of ours for our serve; that set or serve awakens, is already
+                              // boosted and does not use up one of the 8 touches. The same when the set or serve fills the bar itself. A block or
+                              // attack that fills the bar awakens at once and is not boosted (as before). A serve as the last of the 8 touches is
+                              // no longer boosted. Replay of 48 captured CC matches: fits 99 of 113 starts
+  awakenTouchOnly: true,      // 4.63.314 (the user's yes 22.12.2026): a block that does not touch the ball does not use up one of the 8
+                              // touches of the awakening (game: 126 of 126; a block with a touch counts, 86 of 90)
+  exhNoPassive: true,         // 4.63.316 (the user's yes 22.12.2026): a card that starts a rally with 0 stamina triggers none of its skills that need
+                              // stamina, passive ones too (table HFH.EXH_TAB; exhTab false = every slot of the card). What is already set stays
+  fuR2Serve: true,            // 4.63.315: Futakuchi (1506) R2, the Serve +10 % only comes with his Jump Serve skill and lasts 2 net crossings
+  aoS2OppSetCd: true,         // 4.63.319: Aone (Blazing Beach, 5203) S2 [RALLYING JUMP SERVE] raises the cooldown of every Set skill of the opponents on
+                              // the court by {2} = 4 net crossings, also of a ready one (skill text; game table: skill 52032111 gives all opponents
+                              // the buff 52032121, type 5 = cooldown, target tag 5 = Set skills, +4, no condition that a cooldown runs; captures:
+                              // the first set after this serve is a Set skill in 0 of 22 cases, after other serves in 66 to 74 %). Acts only where
+                              // the opponent is a real team (the Peak match: sim.other); false: the serve leaves the opponent's skills alone
+  kgS4OppBlockCd: true,       // 4.63.320 (prepared in 4.63.319): Kageyama (UR, 1109) S4 [DUMP AND DOMINATE] raises the RUNNING cooldowns of the
+                              // Block skills of the opponent's front row by {2} = 4 net crossings; a ready Block skill stays ready (skill text; game
+                              // table: buff 11094121; captures: 19 of 19 running cooldowns +4, 10 of 10 ready skills stay ready). Peak only
+                              // (game table and 4 checked Global matches); off: a lasting bonus, up to 4.63.314
+  debuffSrv: true,            // 4.63.321 (the user 22.12.2026): which buffs count as debuffs follows the buff table of the game version the match
+                              // plays in (column BuffType2 = 1). Japan marks 235 buffs since its update of 26.11.2026 (Sakusa and Komori, Winter
+                              // Break), Global still 123 (tables of 18.12.2026). A JP match (and "Global Zukunft" once the team holds a card of
+                              // that update: 5604, 5605, 5703, 5704) counts the buffs of HFH.DEBUFF_JP as debuffs too: they can be removed, and
+                              // skills that look for a debuff see them. Global matches count as before. false: the marks of up to 4.63.320 everywhere
+  kurDebuff: true,            // 4.63.321 (the user 22.12.2026): Coach Kurosu's Awareness -30 % is a debuff where the table marks it (buffs 6100601,
+                              // 6100611, 6100621: JP since 26.11.2026, not Global). Set once at the start; once removed it is gone for the match,
+                              // the Strength bonus stays (JP screenshots of 22.12.2026: Komori, Winter Break, removes it). false: never a debuff
+  pickSkillFirst: true,       // 4.63.312 (the user 22.12.2026): block and receive on auto like the attack (spikeSkillFirst): nobody has a real Ult
+                              // for the action ready -> a player with a ready skill for it goes first, even if a player without one has the
+                              // higher Block/Receive; among them the higher value. Game code (FilterReleasableSkills, GetAutoReleaseSkill) and
+                              // CC captures with auto on: receive 2 of 2 such cases, block none (code only). Korai (Winter Sports)'s Versatile
+                              // block/receive counts here (behind real Ults, before players without a skill). false: only the value counts
   liberoBench: true,          // a player who goes out for the libero counts as a bench player: bench effects work, going out and coming back count as
                               // leaving and entering the court (05.11.2026; false: up to 4.56, he was only off the court)
   blockTagSkills: false,      // Korai's Versatile/Omni serve and receive count as block skills for Aone AS (in the game one skill with the Block tag):
@@ -531,6 +604,28 @@ HFH.migrateCC = cc => {
   if (v < 41) cc.hjR4Tab = true;
   // CALIB 42 (4.63.311): Iwaizumi (School Festival) S4 buffs count for the same receive (rule iwS4Now)
   if (v < 42) cc.iwS4Now = true;
+  // CALIB 43 (4.63.312): block and receive on auto as the game's order; saved rules follow (older steps above set the coin flips)
+  if (v < 43) { cc.pickSkillFirst = true; cc.blockUltRand = false; cc.blockLeadNear = 0; }
+  // CALIB 44 (4.63.313): Coach Ukai cuts every Ult of his target, Shirabu (Blazing Beach) S4 buffs count for the same set
+  if (v < 44) { cc.ukaiAllUlts = true; cc.shS4Now = true; }
+  // CALIB 45 (4.63.314): the two awakening rules, and the block values of the captures unless somebody had set his own
+  if (v < 45) {
+    cc.awakenWait = true; cc.awakenTouchOnly = true;
+    const old = {blockHit1: 0.95, blockHit2: 0.95, blockKill: 0.24, blockKill1: 0.074, blockBack: 0, blockBack1: 0.227};
+    for (const k in old) if (cc[k] == null || +cc[k] === old[k]) cc[k] = C[k];
+  }
+  // CALIB 46 (4.63.315): Futakuchi R2 only with his Jump Serve skill
+  if (v < 46) cc.fuR2Serve = true;
+  // CALIB 47 (4.63.316): skills need stamina
+  if (v < 47) cc.exhNoPassive = true;
+  // CALIB 48 (4.63.318): the pause after a point after the uploads of other players; an own value stays
+  if (v < 48 && cc.time && +cc.time.rallyBreak === HFH.RALLY_BREAK_OLD) cc.time = Object.assign({}, cc.time, {rallyBreak: C.time.rallyBreak});
+  // CALIB 49 (4.63.319): Aone (Blazing Beach) S2 raises the cooldown of the opponent's Set skills (Peak)
+  if (v < 49) cc.aoS2OppSetCd = true;
+  // CALIB 50 (4.63.320): Kageyama (UR) S4 raises the running cooldowns of the opponent's front-row Block skills (Peak)
+  if (v < 50) cc.kgS4OppBlockCd = true;
+  // CALIB 51 (4.63.321): the debuff marks follow the game version, Kurosu's Awareness cut is a debuff in JP
+  if (v < 51) { cc.debuffSrv = true; cc.kurDebuff = true; }
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -584,6 +679,47 @@ HFH.blockProbs = function (cc, idx, crit) {
   const kill = Math.min(S, S * k * (crit ? (cc.blockKillCrit != null ? +cc.blockKillCrit : 1.5) : 1));
   return {kill, touch: kill < 1 ? clamp((S - kill) / (1 - kill), 0, 1) : 0};
 };
+
+// Rule exhNoPassive (on since 4.63.316). Game table `skill`, column RemainEnergy (Global tables of 18.12.2026): the stamina the
+// owner needs for a skill to trigger, passive skills too. With less the skill does not trigger; what is already set stays. Replay of
+// 48 CC captures: 0 of 320 counter cases. The core does not know its effects by skill number, so this is an approximation per card and
+// slot: `frei` lists the slots of a card whose rows all need no stamina (they keep working at 0), every other slot of a card that
+// starts the rally at 0 is off. `mem`: memories with a need (follow their wearer). `bond`: bonds with a need (each member counts for
+// himself). Coaches and potential sets are not touched.
+// Rule debuffSrv (4.63.321). Game table `buff`, column BuffType2 = 1: the buff is a debuff (what removes debuffs takes it, what looks
+// for a debuff sees it). Japan raised the marks from 123 to 235 with its update of 26.11.2026; Global (tables of 18.12.2026) still has
+// the 123 (list of both: the project's DEBUFF-MARKEN-JP-GLOBAL of 22.12.2026; target and effect of each buff read from the skill
+// rows of the JP tables). HFH.DEBUFF_JP: the buffs a kit puts on its OWN players that only the JP table marks, by their key in the
+// core -> buff number in the game. All of them are cuts a card takes for a bonus; the bonus is never a debuff and stays.
+//   Not in the table, because the core holds them as a state and not as a buff: Bokuto (UR) Down Mode 17043121 and Bokuto (Blazing
+//   Beach) [Unstable] 52013111 (type 16, no skills), Ushijima (Blazing Beach) Power -50 % in the Awakening 52043121 (his passive
+//   52045411 would take it at the next rally start), Kita (Fireworks Festival) 53041131 (type 30, meaning unknown).
+//   Marks on the opponent: the core's marks on the opponent (sim.oppDebuff) all count as debuffs as before; none of them belongs to a
+//   buff that only Global marks (Tanaka 1105 S3, Kyotani 1216 S4/R2, Aone Practice 1537 S1, Komi 1711 S1 set no mark in the core).
+HFH.DEBUFF_JP = Object.assign(Object.create(null), {
+  omS1a: 27111131,   // Osamu Miya (UR) S1: Awareness cut for ATK Technique
+  hsR4a: 50015413,   // Shoyo Hinata (Sakura) R4: Awareness cut for Strength
+  kiR4a: 53045411,   // Shinsuke Kita (Fireworks Festival) R4: Awareness cut of the players on the court for Strength
+  teS1r: 56011123,   // Satori Tendo (Winter Break) S1: Reflex cut for Spirit
+  teS3c: 56013121,   // Satori Tendo (Winter Break) S3: Awareness -10 per critical, up to 6 stacks
+  teS4d: 56014122,   // Satori Tendo (Winter Break) S4: his Block Ultimate's cooldown +2 per use (the kit sets this mark itself)
+  kuS1d: 54011131    // Akira Kunimi (Sports Festival) S1: maximum stamina -10 per rally end (the kit sets this mark itself)
+});
+HFH.DEBUFF_JP_CARDS = {5604: 1, 5605: 1, 5703: 1, 5704: 1};   // the cards of the JP update of 26.11.2026 that Global does not have yet
+HFH.debuffJpTeam = function (team) {
+  if (!team) return false; const ps = [...Object.values(team.slots || {}), team.libero, ...(team.bench || [])];
+  return ps.some(q => q && HFH.DEBUFF_JP_CARDS[q.id]);
+};
+HFH.EXH_TAB = (() => {
+  const G = {S3: [5301], 'S1/S3': [1512], 'S1/S3/R2/R4': [1101, 1204, 1507, 2606, 2701, 5003], 'R2/R4': [1103, 1134, 1135, 1201, 1216, 1234, 1311, 1536, 1603, 1610, 1612, 1614, 1702, 1703, 1705, 1707, 1711, 2605, 2707, 2711, 5101, 5102, 5601],
+    'S3/R2/R4': [1104, 1704, 2202, 2203, 5201, 5203, 5401, 5503], R4: [1105, 1106, 1111, 1133, 1140, 1141, 1202, 1203, 1207, 1331, 1537, 3202], 'S1/S2/S3/R4': [1110], 'S3/R4': [1131, 1304, 1608, 2510, 5202],
+    R2: [1139, 1212, 1246, 1301, 1302, 1303, 1305, 1557, 2201, 2513], 'S2/S3/R2': [1506], 'S1/R4': [1527, 1604], 'S1/R2/R4': [2704]};
+  const frei = {}, mem = {}, bond = {};
+  for (const k in G) for (const id of G[k]) frei[id] = k.split('/');
+  for (const id of [212301, 215206, 215304, 215306, 215505, 225103, 225305, 225702, 225802, 225901, 226001, 226101, 226102, 235205, 235402, 235802, 235902, 245303, 245903, 255204, 255603, 256002]) mem[id] = true;
+  for (const id of [1121, 1184, 1187, 1204, 1210, 1228, 1241, 1244, 1250, 1251, 1254, 2451, 2471]) bond[id] = true;
+  return {frei, mem, bond};
+})();
 
 // Skill Resonance follows the skill levels like in the game, by rarity: tier i+1 opens at a total skill level of need[i]
 // and gives basic[i] % basic stats (0 = the tier unlocks the R2/R4 skill effects instead). A skill that still needs
@@ -674,6 +810,9 @@ class Sim {
     this.cc = Object.assign(HFH.defaultCC(), cc || {});
     // 4.63.245: the data of the game version the team plays in (HFH.regionData: Global or JP values)
     this.D = HFH.regionData ? HFH.regionData(data, team, this.cc) : data; this.jp = !!(this.D && this.D.jp);
+    // 4.63.321: the match plays with the debuff marks of the JP buff table (rules debuffSrv, kurDebuff): a JP match, or "Global
+    // Zukunft" with a card of the JP update of 26.11.2026 in the team (the marks came as one package with those cards)
+    this.debJp = this.jp || (!!(this.D && this.D.glf) && HFH.debuffJpTeam(team));
     if (this.cc.mode === 'st') { this.cc.oppSpecialty = HFH.COUNTERS[this.cc.stTrial] || 'power'; this.cc.speed = 1; }
     this.timeScale = 1.2 / (+this.cc.speed || 1.2);
     this.rng = mulberry32(seed || 1); this.opts = opts || {};
@@ -811,6 +950,13 @@ class Sim {
   }
 
   // ------------- stats
+  exhAus(x, ziel) { const f = x && x.from; if (!f || !this.cc.exhNoPassive) return false; const E = this.cc.exhTab === false ? null : (this.cc.exhTab && typeof this.cc.exhTab === 'object' ? this.cc.exhTab : HFH.EXH_TAB);
+    if (this._exhR !== this.rally) { this._exhR = this.rally; for (const q of this.players) q.exh0 = q.stamina <= 0; }
+    if (f.kind === 'kit') { if (!f.p || !f.p.exh0) return false; if (!E) return true; const fr = E.frei[f.p.id]; if (!fr) return true; const sl = x.src || (f.skill && f.skill.slot) || ''; return !(sl && String(sl).split('/').every(s => fr.includes(s))); }
+    if (!E) return false;
+    if (f.kind === 'mem') return !!(f.p && f.p.exh0 && f.p.cfg && f.p.cfg.memory && E.mem[f.p.cfg.memory.id]);
+    if (f.kind === 'bond') return !!(ziel && ziel.exh0 && E.bond[f.id]);
+    return false; }
   modsFor(p, stat) {
     // base: percent of the base value only (static sources such as potentials, collection bonds, resonance, like the in-game Stats Info)
     // flat: fixed values that the match percentages multiply (memory and potential values, cheers, collection, coach);
@@ -828,7 +974,7 @@ class Sim {
     // stats than a plain match and changed its score (Kuroo (School Flag) R4, test/why_explain.js).
     const st = this._aStack || (this._aStack = []);
     if (st.length) st[st.length - 1].copies = true;
-    for (const a of aurasOf(this, stat, groups)) if ((mb || a.bench || !a.from || a.from.kind !== 'mem' || !a.from.p || a.from.p.onCourt) && a.on(p)) { let v;
+    for (const a of aurasOf(this, stat, groups)) if ((mb || a.bench || !a.from || a.from.kind !== 'mem' || !a.from.p || a.from.p.onCourt) && !this.exhAus(a, p) && a.on(p)) { let v;
       if (typeof a.val !== 'function') v = a.val;
       else if (st.length && (a.copies || st.includes(a))) v = a.mode === 'mul' ? 1 : 0;
       else { st.push(a); try { v = a.val(p); } finally { st.pop(); } if (st.length && a.copies) v = a.mode === 'mul' ? 1 : 0; } if (v !== v) v = a.mode === 'mul' ? 1 : 0; if (a.mode === 'flat') late += v; else if (a.mode === 'mul') mul *= v; else if (a.mode === 'base') base += v; else pct += v; }
@@ -871,7 +1017,11 @@ class Sim {
     const out = {stat, items, base: sec ? (p.secBase[stat] || 0) : p.base[stat], value: sec ? this.secOf(p, stat) : this.statOf(p, stat)};
     if (!sec) {
       if (this.isAwakened() && (p.onCourt || !this.awakenPctOverride)) out.awaken = this.awakenPctOverride != null ? this.awakenPctOverride : this.cc.awakening.statPct;
-      const S = this.cc.stamina, lvl = p.tiredLvl || 0; if (lvl) out.tired = lvl === 2 ? S.zeroPct : S.lowPct;
+      // 4.63.313: the same level as statOf counts with (up to 4.63.312 the explanation only named the malus with the old rule sticky)
+      const S = this.cc.stamina, exh = S.exh != null ? +S.exh : 0;
+      let lvl = (exh > 0 ? p.stamina < exh : p.stamina <= 0) ? 2 : p.stamina < S.low ? 1 : 0;
+      if (S.sticky !== false) lvl = Math.max(lvl, p.tiredLvl || 0);
+      if (lvl) out.tired = lvl === 2 ? S.zeroPct : S.lowPct;
     }
     return out;
   }
@@ -896,7 +1046,7 @@ class Sim {
     const m = this.modsFor(p, name);
     return ((p.secBase[name] || 0) + m.flat + m.late + m.pct + m.base) * m.mul;
   }
-  isAwakened() { return this.permanentAwakening || this.awakening > 0; }
+  isAwakened() { return this.permanentAwakening || (this.awakening > 0 && !this.awakenPause); }
 
   // ------------- buffs
   addBuff(p, key, stat, val, o) {
@@ -905,6 +1055,9 @@ class Sim {
     if (typeof val === 'number' && val !== val) val = 0; if (o.max !== undefined && o.max !== o.max) o = Object.assign({}, o, {max: 1});
     const stats = Array.isArray(stat) ? stat : [stat];
     const slot = o.src || !this.slotSrc ? '' : this.slotSrc(o.from || this.curSrc);
+    if (this.cc.exhNoPassive && !o.debuff && this.rally > 0 && this.exhAus({from: o.from || this.curSrc, src: o.src || slot}, p)) return;
+    // rule debuffSrv (4.63.321): a buff the JP table marks as a debuff counts as one in a match with those marks
+    if (!o.debuff && this.debJp && this.cc.debuffSrv && HFH.DEBUFF_JP[key]) return this.addDebuff(p, key, stat, val, o);
     for (const st of stats) {
       const k = stats.length > 1 ? key + ':' + st : key;
       let b = p.buffs.find(x => x.key === k);
@@ -975,6 +1128,18 @@ class Sim {
   // ULTRA SPIKE resets EVER-EVOLVING BLOCK, which counts as it coming off cooldown (S2, R2, R4).
   reduceCd(skill, n) { if (n !== n) return; const was = skill.cdLeft; skill.cdLeft = Math.max(0, skill.cdLeft - n); if (was > 0 && skill.cdLeft <= 0) this.cdEnded(skill); }
   resetCd(skill) { const was = skill.cdLeft; skill.cdLeft = 0; if (was > 0) this.cdEnded(skill); }
+  // 4.63.319 (rules aoS2OppSetCd, kgS4OppBlockCd): a skill of this side raises the running cooldown of the opponent's skills of one
+  // type by n net crossings, also of a ready skill (game table: a buff of type 5 on the opponents, without the condition that a
+  // cooldown runs: a ready skill stands at n afterwards). Needs a real opponent team: the Peak match gives each side the other one
+  // (sim.other). The Club Contest's opponent has no skills, there nothing happens. who: which of the opponent's players on the court
+  // running (4.63.320): only skills whose cooldown runs; a ready skill stays ready (Kageyama UR S4 in the captures: 19 of 19 running
+  // cooldowns +4, 10 of 10 ready Block skills stay ready). Aone's serve also hits ready Set skills (0 of 22 Set skills right after it).
+  oppCdUp(type, n, who, running) {
+    const o = this.other; if (!o || typeof o.court !== 'function' || !(n > 0)) return 0;
+    let c = 0;
+    for (const q of o.court()) { if (who && !who(q)) continue; for (const s of q.skills) if (s.type === type && (!running || s.cdLeft > 0)) { s.cdLeft += n; c++; } }
+    return c;
+  }
   cdEnded(skill) { if (this.cc.cdEarlyReady !== false) this.emit('cdReady', {skill, p: skill.p}); }
   // ------------- stamina
   drain(p, n) {
@@ -1017,9 +1182,11 @@ class Sim {
     if (n > 0) { this.moraleGained = (this.moraleGained || 0) + n; if (this.permanentAwakening || this.awakening > 0) this.moraleAwake = (this.moraleAwake || 0) + n; }
     if (this.permanentAwakening || this.awakening > 0) return;
     this.morale += n;
-    if (this.morale >= (this.cc.awakening.at != null ? +this.cc.awakening.at : 120)) { this.morale = 0; this.awakenedOnce = true; /* Bokuto (UR)'s memory: +touches once its wearer stands or has stood on the court; it goes on after he is subbed out (the tester, 11.11.2026) */ this.awakening = this.cc.awakening.touches + (this.awakenBonusTouches || 0) + (this.awakenBonusSrc || []).reduce((t, x) => t + (this.cc.memBench || x.p.onCourt || x.p.everOnCourt ? x.n : 0), 0); this.L('Team-Morale-Awakening!'); this.emit('awaken', {}); }
+    if (this.morale >= (this.cc.awakening.at != null ? +this.cc.awakening.at : 120)) { if (this.cc.awakenWait !== false && this.awakenHold) { this.awakenReady = true; return; } this.awakenReady = false; this.morale = 0; this.awakenedOnce = true; /* Bokuto (UR)'s memory: +touches once its wearer stands or has stood on the court; it goes on after he is subbed out (the tester, 11.11.2026) */ this.awakening = this.cc.awakening.touches + (this.awakenBonusTouches || 0) + (this.awakenBonusSrc || []).reduce((t, x) => t + (this.cc.memBench || x.p.onCourt || x.p.everOnCourt ? x.n : 0), 0); this.L('Team-Morale-Awakening!'); this.emit('awaken', {}); }
   }
   // a forced exit (e.g. Shirabu BB's Focused Set) also ends a lasting awakening such as Bokuto (School Festival)'s; it is entered again from morale
+  awakenRelease() { this.awakenHold = null; if (this.awakenReady) this.addMorale(0); }
+  awakenBlockTouch(a) { if (a && a.awakeTouch) { a.awakeTouch = false; if (this.awakening > 0 && !this.permanentAwakening) { this.awakening--; if (this.awakening === 0) this.emit('awakenEnd', {}); } } }
   exitAwakening() { if (this.awakening > 0 || this.permanentAwakening) { this.awakening = 0; this.permanentAwakening = false; this.emit('awakenEnd', {}); } }
   oppDebuff(row, key, nc) { this.opp.debuffs = this.opp.debuffs.filter(d => d.key !== key); this.opp.debuffs.push({row, key, nc, from: this.curSrc}); }
   oppHasDebuff(row) { return this.opp.debuffs.some(d => d.row === row || d.row === 'all' || (row === 'any')); }
@@ -1048,6 +1215,8 @@ class Sim {
   // ------------- the core action
   act(p, type, o) {
     o = o || {};
+    if (this.cc.awakenWait !== false && (type === 'set' || type === 'serve') && !this.isAwakened()) { const at = this.cc.awakening.at != null ? +this.cc.awakening.at : 120; if (this.awakenReady || this.morale + this.cc.awakening.gainTouch >= at) { this.awakenHold = null; this.morale = Math.max(this.morale, at); this.addMorale(0); this.awakenFree = true; } }
+    if (this.cc.awakenWait !== false && type === 'serve' && this.awakening === 1 && !this.permanentAwakening && !this.awakenFree) this.awakenPause = true;
     const sub = o.sub || (type === 'spike' ? p.spikeSub || 'power' : null);
     let skill = o.noSkill ? null : (o.skill || this.pickSkill(p, type, sub));
     const a = {actor: p, type, sub, skill, isSkill: !!skill, isUlt: !!(skill && skill.isUlt()), bonus: [], mult: o.mult || 1, forceCrit: false, noCrit: false,
@@ -1139,8 +1308,13 @@ class Sim {
     this.spend((sameJump ? 0 : this.cc.time.touch) + (skill ? this.cc.time.skill : 0) + (a.isUlt ? this.cc.time.ult : 0));
     // 4.63.274: only a touch made in the awakening counts down its 8 touches; the touch that fills the bar was not boosted
     const wasAwake = this.isAwakened();
+    if (this.cc.awakenWait !== false && (type === 'receive' || type === 'save')) this.awakenHold = 'set';
     this.addMorale(this.cc.awakening.gainTouch + (skill ? this.cc.awakening.gainSkill : 0));
-    if (wasAwake && this.awakening > 0 && !this.permanentAwakening) { this.awakening--; if (this.awakening === 0) this.emit('awakenEnd', {}); }
+    if (this.awakenPause) { this.awakenPause = false; this.awakening = 0; this.emit('awakenEnd', {}); }
+    else if (this.awakenFree) this.awakenFree = false;
+    else if (this.cc.awakenTouchOnly !== false && type === 'block') a.awakeTouch = wasAwake;
+    else if (wasAwake && this.awakening > 0 && !this.permanentAwakening) { this.awakening--; if (this.awakening === 0) this.emit('awakenEnd', {}); }
+    if (type !== 'receive' && type !== 'save') this.awakenRelease();
     p.lastSkillType = skill ? (skill.ctype || type) : p.lastSkillType;
     this.tick('touch');
     this.emit('action', a);
@@ -1185,6 +1359,8 @@ class Sim {
     if (type === 'block' && ult.length > 1 && this.cc.blockUltRand) return ult[Math.floor(this.rng() * ult.length)];
     // rule blockLeadNear (4.63.200): nobody has a block Ult ready and the two highest Block values are within this many %: one of
     // the two leads at random (server, 6 CC matches: Kuroo 19, Hirugami 13 of such blocks with nearly equal Block)
+    // rule pickSkillFirst (4.63.312): nobody has a real Ult for a block or receive ready -> only the players with a ready skill for it
+    if (this.cc.pickSkillFirst && (type === 'block' || type === 'receive') && !ult.length) { const sk = cands.filter(p => this.readySkills(p, type).length); if (sk.length) cands = sk; }
     const near = +this.cc.blockLeadNear || 0;
     if (type === 'block' && !ult.length && near > 0 && cands.length > 1) { const sv = cands.map(p => [p, val(p)]).sort((x, y) => y[1] - x[1]); if (sv[1][1] >= sv[0][1] * (1 - near / 100)) return sv[Math.floor(this.rng() * 2)][0]; }
     let best = null, bv = -Infinity;
@@ -1438,6 +1614,7 @@ class Sim {
       this.blockStats.n++; this.blockStats[res]++; if (idx === 0) { this.blockStats.first++; if (res !== 'miss') this.blockStats.firstHit++; } else { this.blockStats.later++; if (res !== 'miss') this.blockStats.laterHit++; }
       // a block that wins the point or sends the ball back is PERFECT (seen in the game)
       const quality = res === 'kill' || res === 'back' ? 'PERFECT' : res === 'touch' ? 'GOOD' : 'BAD';
+      if (res !== 'miss') this.awakenBlockTouch(acts[0]);
       for (const x of acts) this.markQ(x, quality);
       this.emit('blockEnd', {acts, multi, res, quality, total, blockers: order, spike});
       this.blockCtx = null;
@@ -1606,8 +1783,8 @@ class Sim {
   }
   finishRally(winner) {
     if (!winner) winner = this.ended ? null : 'us';
-    if (winner === 'us') { this.points.us++; this.score += this.cc.pointBonus || 0; this.addMorale(this.cc.awakening.gainPoint); this.L(`Punkt für uns (${this.points.us}:${this.points.opp})`); this.emit('score', {scorer: this.lastScorer, action: this.lastScoreAction, blockers: this.lastScoreBlockers || null}); }
-    else if (winner === 'opp') { this.points.opp++; this.addMorale(+this.cc.awakening.gainLose || 0); this.L(`Punkt für Gegner (${this.points.us}:${this.points.opp})`); this.emit('concede', {}); }
+    if (winner === 'us') { this.points.us++; this.score += this.cc.pointBonus || 0; if (this.cc.awakenWait !== false) this.awakenHold = 'serve'; this.addMorale(this.cc.awakening.gainPoint); this.L(`Punkt für uns (${this.points.us}:${this.points.opp})`); this.emit('score', {scorer: this.lastScorer, action: this.lastScoreAction, blockers: this.lastScoreBlockers || null}); }
+    else if (winner === 'opp') { this.points.opp++; this.awakenHold = null; this.addMorale(+this.cc.awakening.gainLose || 0); this.L(`Punkt für Gegner (${this.points.us}:${this.points.opp})`); this.emit('concede', {}); }
     this.emit('turnEnd', {rally: this.rally, winner});
     this.tick('turn');
     if (this.opp.noMoraleTurns > 0) this.opp.noMoraleTurns--;
@@ -1993,7 +2170,7 @@ HFH.kitApi = function (p, sim) {
   // resonance angegeben werden"): only for the match window and the sub lists (opts.explain / opts.slotTrack), the slots whose
   // numbers (P) an aura reads when it is worked out, else the ones read while it was set up; a buff gets the slot of the last
   // number its player read before it is given (its value; Sim.addBuff). The search runs without it.
-  const track = !!(sim.opts && (sim.opts.slotTrack || sim.opts.explain));
+  const track = !!(sim.opts && (sim.opts.slotTrack || sim.opts.explain)) || !!(sim.cc && sim.cc.exhNoPassive);
   let pend = new Set(), live = null;
   const inLive = (set, fn) => { const o = live; live = set; try { return fn(); } finally { live = o; } };
   const k = {
@@ -2054,19 +2231,35 @@ HFH.memLevelF = function (level) {
   const at = l => { let b = HFH.MEM_BANDS[0]; for (const x of HFH.MEM_BANDS) if (l >= x[0]) b = x; return b[1] + l * b[2]; };
   return at(L) / at(80);
 };
+// Memory base stats of the game, per memory (22.12.2026, game table recallingarrt via recalling.AttrGroupId): value = start + level x
+// growth, with start and growth from the row of Lv. 1, 20, 40, 60 or 70 (client BuildRecallingAttr). MEM_ATTR: one entry per
+// stat ladder [[starts], [growth]] x 5 rows, in thousandths; MEM_OF: memory -> 'ladder:rung of Quick, Power, Set, Block, Receive,
+// Serve, Save'. A memory missing here is newer than the table and keeps the rounded values per rarity (memBase, MEM_BANDS).
+HFH.MEM_ATTR = [[[[54668,49914,42784,40407,38030],[2760,2520,2160,2040,1920]],[[57037,52077,44637,42157,39678],[3561,3252,2787,2632,2478]],[[71853,65605,56233,53109,49985],[4470,4081,3498,3304,3109]],[[94876,86626,74251,70126,66001],[5556,5073,4348,4107,3865]],[[123137,112429,96368,91014,85661],[6749,6162,5282,4988,4695]]],[[[46329,42300,36257,34243,32229],[2339,2136,1831,1729,1627]],[[48336,44133,37828,35727,33625],[3018,2756,2362,2231,2100]],[[60893,55598,47655,45008,42360],[3788,3458,2964,2800,2635]],[[80404,73412,62925,59429,55933],[4708,4299,3685,3480,3275]],[[104353,95279,81668,77131,72594],[5719,5222,4476,4227,3979]]],[[[39262,35848,30727,29020,27313],[1982,1810,1551,1465,1379]],[[40963,37401,32058,30277,28496],[2558,2335,2002,1891,1779]],[[51604,47117,40386,38142,35898],[3210,2931,2512,2373,2233]],[[68139,62214,53326,50363,47401],[3990,3643,3123,2949,2776]],[[88435,80745,69210,65365,61520],[4847,4426,3793,3583,3372]]],[[[60135,54906,47062,44448,41833],[3036,2772,2376,2244,2112]],[[62740,57285,49101,46373,43645],[3918,3577,3066,2896,2725]],[[79039,72166,61856,58420,54983],[4917,4489,3848,3634,3420]],[[104364,95289,81676,77139,72601],[6111,5580,4783,4517,4251]],[[135451,123672,106005,100116,94227],[7424,6778,5810,5487,5164]]],[[[69155,63142,54122,51115,48108],[3492,3188,2733,2581,2429]],[[72151,65877,56466,53329,50192],[4505,4113,3526,3330,3134]],[[90895,82991,71135,67183,63231],[5654,5162,4425,4179,3933]],[[120019,109582,93928,88709,83491],[7028,6417,5500,5195,4889]],[[155768,142223,121906,115133,108361],[8537,7795,6681,6310,5939]]],[[[60135,54906,54906,47062,44448,41833],[3036,3036,2772,2376,2244,2112]],[[62740,57285,57285,49101,46373,43645],[3918,3918,3577,3066,2896,2725]],[[79039,72166,72166,61856,58420,54983],[4917,4917,4489,3848,3634,3420]],[[104364,95289,95289,81676,77139,72601],[6111,6111,5580,4783,4517,4251]],[[135451,123672,123672,106005,100116,94227],[7424,7424,6778,5810,5487,5164]]]];
+HFH.MEM_OF = {210001:'0:0042013',210002:'1:0042013',210003:'1:0042013',210004:'1:0042013',210005:'2:0042013',210006:'2:0042013',211103:'0:0042013',211105:'0:0042013',211204:'0:0042013',211506:'0:0042013',211604:'0:0042013',211608:'0:0042013',211704:'3:0042013',212201:'0:0042013',212301:'4:0042013',212510:'4:0042013',212605:'3:0042013',212701:'0:0042013',212704:'0:0042103',212705:'0:0042013',215004:'4:0042013',215005:'4:0042013',215104:'4:0040213',215201:'4:0042013',215206:'4:0023041',215304:'4:0023041',215306:'4:0023041',215502:'4:0023041',215504:'4:0042013',215505:'4:0021403',215604:'4:0042013',215701:'4:0042013',215703:'4:0021403',220001:'0:0040213',220002:'1:0040213',220003:'1:0040213',220004:'1:0040213',220005:'2:0040213',220006:'2:0040213',221110:'0:0040213',221111:'0:0040213',221301:'3:0040213',221311:'0:0040213',221331:'0:0040213',221507:'0:0040213',221605:'0:0040213',221702:'0:0040213',222606:'5:1250304',222710:'0:0040213',225001:'4:0021034',225103:'4:1120304',225203:'4:1120304',225301:'4:0020134',225302:'4:2230014',225305:'4:0040132',225601:'4:0040213',225702:'4:1120304',225802:'4:0020134',225901:'4:0040132',226001:'4:2230014',226101:'4:0020134',226102:'4:1321004',230001:'0:2201304',230002:'1:2201304',230003:'1:2201304',230004:'1:2201304',230005:'2:2201304',230006:'2:2201304',231109:'3:2201304',231139:'0:2201304',231201:'3:2201304',231231:'0:2201304',231305:'0:2201304',231527:'0:2201304',231603:'0:2201304',231610:'0:2201304',231705:'0:2201304',232707:'3:2201304',235003:'4:2203014',235102:'4:2201304',235202:'4:2201304',235205:'4:1203204',235402:'4:2200314',235501:'4:2201304',235602:'4:2201304',235704:'4:2201304',235801:'4:2203014',235902:'4:1203204',240001:'0:2214030',240002:'1:2214030',240003:'1:2214030',240004:'1:2214030',240005:'2:2214030',240006:'2:2214030',241104:'0:2214030',241303:'0:2214030',241614:'0:2214030',241711:'0:2214030',242513:'4:2204031',242715:'0:2214030',245101:'4:2214030',245303:'4:2204031',245507:'4:2214030',245605:'4:2204031',245903:'4:2204031',250001:'0:0041023',250002:'1:0041023',250003:'1:0041023',250004:'1:0041023',250005:'2:0041023',250006:'2:0041023',251101:'0:0041023',251216:'0:0041023',251503:'0:0041023',251601:'3:0041023',251707:'0:0041023',252711:'3:0041023',255204:'4:0021403',255401:'4:0042013',255503:'4:0021403',255506:'4:0041023',255603:'4:0001423',256002:'4:0023041'};
+// the base stats of one memory on one level: exact from the table, else the rounded values per rarity
+HFH.MEM_STATS = ['Quick', 'Power', 'Set', 'Block', 'Receive', 'Serve', 'Save'];
+HFH.memStats = function (m, level, D, unbroken) {
+  const out = {}; if (!m) return out;
+  const L = level == null || level === '' || isNaN(+level) ? 80 : Math.max(1, Math.min(80, Math.round(+level)));
+  const of = HFH.MEM_OF[m.id];
+  if (of) {
+    const [t, rung] = of.split(':'), [start, growth] = HFH.MEM_ATTR[+t][[20, 40, 60, 70].filter(x => L > x || (L === x && !unbroken)).length];
+    HFH.MEM_STATS.forEach((st, i) => { const r = +rung[i]; out[st] = (start[r] + L * growth[r]) / 1000; });
+    return out;
+  }
+  D = D || HFH.DATA;
+  const vals = D.memBase[m.baseRarity] || D.memBase[m.rarity], order = D.memBase[m.order], mf = HFH.memLevelF(L);
+  if (vals && order) order.forEach((st, i) => { for (const k of st === 'PowerQuick' ? ['Power', 'Quick'] : [st]) out[k] = (vals[i] || 0) * mf; });
+  return out;
+};
 HFH.applyMemory = function (p, sim) {
   const mc = p.cfg.memory; if (!mc || !mc.id) return;
   const m = ((sim && sim.D) || HFH.DATA).memById[mc.id]; if (!m) return;   // 4.63.291: region data (Global values of a memory)
   const lv = mc.lv || 5;
   p.memory = m; p.memLv = lv;
-  // base stats: the builder table is the memory on Lv. 80; below that HFH.memLevelF (4.63.102)
-  const vals = HFH.DATA.memBase[m.baseRarity] || HFH.DATA.memBase[m.rarity];
-  const order = HFH.DATA.memBase[m.order], mf = HFH.memLevelF(mc.level);
-  if (vals && order) order.forEach((st, i) => {
-    const v = (vals[i] || 0) * mf;
-    if (st === 'PowerQuick') { sim.addBuff(p, 'mem:base:Power', 'Power', v, {mode: 'flat'}); sim.addBuff(p, 'mem:base:Quick', 'Quick', v, {mode: 'flat'}); }
-    else sim.addBuff(p, 'mem:base:' + st, st, v, {mode: 'flat'});
-  });
+  // base stats: the memory on its level (memory.level, without it Lv. 80)
+  for (const [st, v] of Object.entries(HFH.memStats(m, mc.level, null, mc.unbroken))) sim.addBuff(p, 'mem:base:' + st, st, v, {mode: 'flat'});
   if (m.pos !== p.role) { p.memNote = 'Position passt nicht – nur Grundwerte'; return; }
   const P = i => pv(m.params[i], lv);
   const custom = HFH.MEMS[m.id];
@@ -2147,21 +2340,29 @@ HFH.potBuff = c => {
   for (const k of Object.keys(out)) out[k] = /Flat$/.test(k) ? Math.round(out[k]) : Math.round(out[k] * 10) / 10;
   return out;
 };
+// set -> number of pieces (2 and more): from the circle or the 4-set and 2-set of the list, plus the pieces below Legendary
+// that an account import keeps apart (pot.low: the circle holds Legendary pieces only)
+HFH.potSetsOf = c => {
+  const n = {}, add = (s, k) => { if (s) n[s] = (n[s] || 0) + (+k || 0); };
+  if (c && c.sets) for (const [s, k] of Object.entries(c.sets)) add(s, k);
+  else if (c) { add(c.set4, 4); add(c.set2, 2); }
+  for (const [s, k] of Object.entries((c && c.low && c.low.sets) || {})) add(s, k);
+  for (const s of Object.keys(n)) if (n[s] < 2) delete n[s];
+  return n;
+};
 // Percent values of potentials count on the base value only (mode 'base'), like the Stats Info screen in game.
 HFH.applyPotential = function (p, sim) {
   const c = p.cfg.pot; if (!c) return;
   let n = 0;
-  for (const [k, v0] of Object.entries(HFH.potBuff(c))) {
+  const buffs = Object.entries(HFH.potBuff(c)).concat(Object.entries((c.low && c.low.buff) || {}));
+  for (const [k, v0] of buffs) {
     const v = +v0 || 0; if (!v) continue; n++;
     const m = String(k).match(SUBRX);
     if (m) sim.addBuff(p, 'pot:' + m[1] + ':' + n, m[1], v, {mode: m[2] === 'Pct' ? 'base' : 'flat'});
     else if (HFH.POT_SEC.includes(k)) sim.addBuff(p, 'pot:' + k + ':' + n, k, v);
   }
   // set bonuses: from the six pieces of the potential circle (also 2 + 2 + 2), otherwise from the 4-set and the 2-set of the list
-  const sets = {};
-  if (c.sets) { for (const [s, k] of Object.entries(c.sets)) if (+k >= 2) sets[s] = +k; }
-  else { if (c.set4) sets[c.set4] = (sets[c.set4] || 0) + 4; if (c.set2) sets[c.set2] = (sets[c.set2] || 0) + 2; }
-  for (const [s, k] of Object.entries(sets)) HFH.potSet(p, sim, s, k);
+  for (const [s, k] of Object.entries(HFH.potSetsOf(c))) HFH.potSet(p, sim, s, k);
 };
 HFH.potSet = function (p, sim, s, n) {
   const on = (e, fn) => sim.on(e, fn, p), me = a => a.actor === p;
@@ -2225,7 +2426,7 @@ HFH.applyBonds = function (sim) {
       if (k === 'addBuff') return (...a) => { if (inAct) statics.push(a); return t.addBuff(...a); };
       const v = t[k]; return typeof v === 'function' ? v.bind(t) : v;
     }});
-    sim.withSrc({kind: 'bond', name: b.name}, () => fn(w, i => pv(b.params[i], star), b));
+    sim.withSrc({kind: 'bond', name: b.name, id: b.id}, () => fn(w, i => pv(b.params[i], star), b));
     inAct = false;
     for (const q of sim.players) for (const sk of q.skills.slice(before.get(q))) { const c = sk.cond; sk.cond = (...a) => live() && (!c || c(...a)); }
     // 4.63.250: buffs a bond gave once stay when a member leaves (Garena sends no removal for them: captures garena2, hfa_1, hfa_3,
@@ -2649,15 +2850,12 @@ HFH.staticStats = function (cfg, ctx) {
   const D = HFH.DATA, ch = D.charById[cfg && cfg.id]; if (!ch) return null;
   ctx = ctx || {};
   const lv = cfg.lv || 80, R = HFH.resFromSkills(ch, cfg.skill);
-  const p = {cfg, id: ch.id, role: ch.pos, rarity: ch.rarity, R, level: lv, base: HFH.baseStats(ch.id, lv, false, HFH.cfgStar(cfg)), secBase: HFH.baseSec(ch.id), buffs: [], skills: [], st: {}, stamina: 100};
+  const p = {cfg, id: ch.id, role: ch.pos, rarity: ch.rarity, R, level: lv, base: HFH.baseStats(ch.id, lv, true, HFH.cfgStar(cfg)), secBase: HFH.baseSec(ch.id), buffs: [], skills: [], st: {}, stamina: 100};
   const fake = {team: {collLv: ctx.collLv, collLvs: ctx.collLvs, collAuto: ctx.collAuto, collScan: ctx.collScan}, players: [p], auras: [], cc: {training: ctx.training !== false, gallery: ctx.gallery}, on() {}, aura() {}, addMorale() {}, heal() {}, isAwakened: () => false, frontRow: () => [], court: () => [], addPB() {}};
   fake.addBuff = HFH.Sim.prototype.addBuff; fake.modsFor = HFH.Sim.prototype.modsFor;
-  // memory base stats (builder table at max level); the exclusive effect is not part of Stats Info
+  // memory base stats on its level; the exclusive effect is not part of Stats Info
   const mc = cfg.memory, m = mc && mc.id ? D.memById[mc.id] : null;
-  if (m) {
-    const vals = D.memBase[m.baseRarity] || D.memBase[m.rarity], order = D.memBase[m.order];
-    if (vals && order) order.forEach((st, i) => { const v = (vals[i] || 0) * HFH.memLevelF(mc.level); for (const s of st === 'PowerQuick' ? ['Power', 'Quick'] : [st]) fake.addBuff(p, 'mem:' + s, s, v, {mode: 'flat'}); });
-  }
+  if (m) for (const [st, v] of Object.entries(HFH.memStats(m, mc.level, D, mc.unbroken))) fake.addBuff(p, 'mem:' + st, st, v, {mode: 'flat'});
   const buff = ctx.cheerBuff || {};
   for (const st of HFH.C.STATS) if (+buff[st]) fake.addBuff(p, 'cheer:' + st, st, +buff[st], {mode: 'flat'});
   HFH.applyPotential(p, fake); HFH.applyCollection(p, fake); HFH.applyResonance(p, fake); HFH.applyTraining(p, fake); HFH.applyGallery(p, fake);
@@ -2681,7 +2879,7 @@ HFH.rating = function (cfg, ctx) {
   const skills = slots.reduce((a, k) => a + (+sk[k] || 0), 0);
   const skPts = slots.reduce((a, k) => a + (+sk[k] >= 1 ? (tab[k][+sk[k] - 1] || 0) : 0), 0);
   const n = HFH.skillSum(ch, cfg.skill), resPts = low ? 0 : T.res.reduce((a, [t, v]) => a + (n >= t ? v : 0), 0);
-  const ps = cfg.pot && cfg.pot.sets, s4 = cfg.pot ? (ps ? Object.keys(ps).find(k => +ps[k] >= 4) : cfg.pot.set4) : null;
+  const ps = cfg.pot ? HFH.potSetsOf(cfg.pot) : {}, s4 = Object.keys(ps).find(k => ps[k] >= 4) || null;
   const set4 = s4 && !T.set4None.includes(s4) ? T.set4 : 0;
   const mc = cfg.memory, m = mc && mc.id ? D.memById[mc.id] : null;
   const memFit = !!(m && (!m.pos || m.pos === ch.pos));
@@ -2738,7 +2936,7 @@ HFH.schoolRating = function (team) {
   const R = HFH.SCHOOL_RT[school]; out.school = school;
   let attr = 0;
   for (const p of cfgs) {
-    const lvl = p.lv || 80, star = HFH.starOf(lvl, p.stars), base = HFH.baseStats(p.id, lvl, false, HFH.cfgStar(p)) || {};
+    const lvl = p.lv || 80, star = HFH.starOf(lvl, p.stars), base = HFH.baseStats(p.id, lvl, true, HFH.cfgStar(p)) || {};
     const rated = [HFH.rtSpike(p.id), 'Set', 'Serve', 'Receive', 'Block', 'Save'];
     for (const [k, x] of Object.entries(R.pct || {})) if (rated.includes(k)) attr += (base[k] || 0) * x;
     for (const [k, x] of Object.entries(R.flat || {})) attr += x * Math.round(HFH.rtSecF(k, lvl, star) * 100);
@@ -2884,7 +3082,12 @@ HFH.applyCoach = function (sim) {
         if (!t || !starters.includes(t)) t = sim.pick(starters);
         sim.coachRandom = !(c.target && c.target !== 'random' && t && t.id === +c.target);
         const ult = t && t.skills.find(s => s.slot === 'S4');
-        if (ult) { if (sim.cc.coachPermanent) sim.addCdMod(ult, -P(2), 'Ukai'); else sim.reduceCd(ult, P(2)); sim.coachTarget = t.short; sim.L(`Coach Ukai: ${t.short} Ult-Cooldown -${P(2)}`); }
+        // rule ukaiAllUlts (4.63.313): the cut reaches every Ult of the target, not only S4. With Korai
+        // (Winter Sports) R4 the three Versatile contacts are Ults too (captures: Ukai on Korai with R4, 24 Versatile receives 2 net
+        // crossings apart in 9 matches; another coach 0 in 14 matches)
+        const ults = t ? t.skills.filter(s => s === ult || (sim.cc.ukaiAllUlts && s.isUlt())) : [];
+        for (const u of ults) { if (sim.cc.coachPermanent) sim.addCdMod(u, -P(2), 'Ukai'); else sim.reduceCd(u, P(2)); }
+        if (ult) { sim.coachTarget = t.short; sim.L(`Coach Ukai: ${t.short} Ult-Cooldown -${P(2)}`); }
       });
       break;
     case 2: // Irihata
@@ -2911,7 +3114,9 @@ HFH.applyCoach = function (sim) {
       sim.on('preAction', a => { if (a.type === 'spike' && sim.yamijiFirst) { a.bonus.push({ref: a.stat, pct: P(2)}); sim.yamijiFirst = false; } });
       break;
     case 7: // Kurosu
-      for (const p of sim.players) { sim.addBuff(p, 'coach:kur1', 'Awareness', -30); sim.addBuff(p, 'coach:kur2', 'Strength', P(0)); }
+      // rule kurDebuff (4.63.321): the Awareness cut is a debuff where the buff table marks it (6100601/611/621: JP since 26.11.2026,
+      // not Global). Set once at the start; what removes debuffs can take it for the rest of the match, the Strength stays
+      for (const p of sim.players) { if (sim.cc.kurDebuff && sim.debJp) sim.addDebuff(p, 'coach:kur1', 'Awareness', -30); else sim.addBuff(p, 'coach:kur1', 'Awareness', -30); sim.addBuff(p, 'coach:kur2', 'Strength', P(0)); }
       sim.on('preAction', a => { const t = a.offense ? a.actor.sec('AtkTech') : a.actor.sec('DefTech'); if (t > 40) a.bonus.push({ref: a.stat, pct: P(1)}); });
       break;
     case 8: // Takeda (JP update of 26.11.2026; coachlist 22-24, buffs 61007xx, text FID 1933471341; not tested in the game)
@@ -3064,7 +3269,8 @@ K[5701] = k => {
     after: () => k.self('korJS', 'PowerQuick', P('S2', 3), {mode: 'flat', dur: {turn: P('S2', 4)}, stackless: true})}));
   const vr = k.skill(Object.assign({}, vs, {slot: 'S2', name: 'Versatile: Receive', type: 'receive', ctype: 'receive', pct: () => P('S2', 5), cd: P('S2', 6)}));
   // 4.63.250: at least cc.korRecvMinCd net crossings (Garena captures: never a second Versatile Receive in one rally, see engine.js)
-  vr.minCd = () => +sim.cc.korRecvMinCd || 0;
+  // rule ukaiAllUlts: Coach Ukai's cut on this skill lowers the floor too (3 - 2 = 1, the captures show receives 2 net crossings apart)
+  vr.minCd = () => Math.max(0, (+sim.cc.korRecvMinCd || 0) + (sim.cc.ukaiAllUlts ? vr.cdMods.reduce((x, m) => m.src === 'Ukai' ? x + m.v : x, 0) : 0));
   k.skill(Object.assign({}, vs, {slot: 'S2', name: 'Versatile: Block', type: 'block', ctype: 'block', pct: () => P('S2', 7), cd: P('S2', 8)}));
   k.on('matchStart', () => {
     const bq = sim.specActive('block') || sim.specActive('quick'), pr = sim.specActive('power') || sim.specActive('receive');
@@ -3157,7 +3363,10 @@ K[5702] = k => {
     sim.addPB(p, 'hiruS1', P('S1', 1), {filter: a => a.type === 'block', ref: 'Block', max: P('S1', 2)});
     for (const q of sim.players) {
       const bu = q.skills.find(s => s.type === 'block' && s.isUlt()); if (!bu) continue;
-      const cdv = sim.cc.cdIsMax ? bu.maxCd() : bu.cdLeft;
+      // rule ukaiAllUlts: the check "block Ult with a cooldown over 8" looks at the cooldown without Coach Ukai's cut, so both cuts
+      // work together as in the game (Korai's Ult 8 - 4 - 2 = 2 in 138 of 138 uses; his Versatile: Block would fall from 10 to 8)
+      const ukai = sim.cc.ukaiAllUlts && sim.cc.cdIsMax ? bu.cdMods.reduce((x, m) => m.src === 'Ukai' ? x - m.v : x, 0) : 0;
+      const cdv = sim.cc.cdIsMax ? bu.maxCd() + ukai : bu.cdLeft;
       // the cooldown cut only reaches players who started the match on the court with him (test, 02.11.2026: Korai has to start
       // with Hirugami, or he never gets it; the other buffs still work)
       if (cdv > P('S1', 3)) { if (q.startCourt || (sim.cc.hiruCutSubs !== false && bu.ultBase)) for (const u of q.skills.filter(s => s.isUlt() && !(s.noHiruCut && !sim.cc.hwCdCut))) { if (sim.cc.cdIsMax) sim.addCdMod(u, -P('S1', 4), 'Hirugami S1'); else sim.reduceCd(u, P('S1', 4)); } }
@@ -3228,7 +3437,7 @@ K[5501] = k => {
   // [Inspired] ends when the inspired player leaves the court, and also when Oikawa himself is substituted out
   // (a test in the game, 02.11.2026: the diagonal player lost the buff when Oikawa went to the bench)
   k.on('subOut', e => { if (e.p === p) { for (const q of sim.players) q.st.inspired = false; } else e.p.st.inspired = false; });
-  const insp = q => q.onCourt && q.st.inspired;
+  const insp = q => q.onCourt && q.st.inspired && !(sim.cc.exhNoPassive && p.exh0);
   k.aura({stat: 'Awareness', val: P('S1', 2), who: insp}); k.aura({stat: 'Reflex', val: P('S1', 3), who: insp}); k.aura({stat: 'Basic', val: P('S1', 4), who: insp});
   k.aura({stat: 'Awareness', val: () => Math.min(P('S1', 7), sim.attackTempo) * P('S1', 6), who: q => q.onCourt});
   k.on('action', a => {
@@ -3323,10 +3532,14 @@ K[5502] = k => {
 // ---------------------------------------------------------------- Akira Kunimi (Sports Festival)
 K[5401] = k => {
   const p = k.p, sim = k.sim, P = k.P;
+  // rule debuffSrv (4.63.321): in a match with the JP debuff marks the cut of his maximum stamina is a debuff on him (buff 54011131,
+  // property 100, up to 10 stacks); what removes debuffs takes stacks of it and gives the maximum back
+  const stJp = sim.debJp && sim.cc.debuffSrv && !!HFH.DEBUFF_JP.kuS1d; let stSt = 0;
+  if (stJp) k.on('debuffLost', e => { if (e.p !== p) return; const now = sim.stacks(p, 'kuS1d'); if (now < stSt) p.maxStamina += (stSt - now) * P('S1', 5); stSt = now; });
   k.self('kuS1', 'Power', P('S1', 1));
   k.aura({stat: 'Power', val: P('S1', 3), who: q => q === p && q.stamina < P('S1', 2)});
   k.on('turnEnd', () => {
-    if (p.maxStamina > P('S1', 4)) { p.maxStamina -= P('S1', 5); sim.heal(p, P('S1', 6), 'Kunimi S1'); }   // 4.63.247: also on the bench (54011131, no ComeOnPlayer)
+    if (p.maxStamina > P('S1', 4)) { p.maxStamina -= P('S1', 5); if (stJp) { sim.addDebuff(p, 'kuS1d', 'Basic', 0, {max: 10, add: 1}); stSt = sim.stacks(p, 'kuS1d'); } sim.heal(p, P('S1', 6), 'Kunimi S1'); }   // 4.63.247: also on the bench (54011131, no ComeOnPlayer)
     if (k.has('R4')) { sim.heal(p, P('R4', 5), 'Kunimi R4'); if (p.stamina < P('R4', 6)) sim.heal(p, P('R4', 7), 'Kunimi R4'); }
     // R2 from the bench; behind the libero too with rule liberoBench (up to 4.56 not)
     if (k.has('R2') && !p.onCourt && (!p.replaced || sim.cc.liberoBench)) for (const q of sim.court()) sim.heal(q, P('R2', 2), 'Kunimi R2');
@@ -3618,7 +3831,9 @@ K[5203] = k => {
   });
   // S2 leave-court team buff
   let usedRJS = false;
-  const rjs = k.sk('S2'); if (rjs) rjs.after = () => { usedRJS = true; };
+  // rule aoS2OppSetCd (4.63.319): the serve raises the cooldown of the opponents' Set skills by {2} net crossings, also of a ready one
+  // (52032111 -> buff 52032121 on all opponents; Peak only, the CC opponent has no skills)
+  const rjs = k.sk('S2'); if (rjs) rjs.after = () => { usedRJS = true; if (sim.cc.aoS2OppSetCd) sim.oppCdUp('set', P('S2', 2)); };
   k.aura({stat: 'AtkTech', val: () => P('S2', 3) + (sim.stacks(p, 'aoRB') >= P('S2', 4) ? P('S2', 5) : 0), who: () => true, when: () => usedRJS && !p.onCourt});
   k.aura({stat: 'DefTech', val: () => P('S2', 3) + (sim.stacks(p, 'aoRB') >= P('S2', 4) ? P('S2', 5) : 0), who: () => true, when: () => usedRJS && !p.onCourt});
   // S3 Lock Down -> Resilient Block. Every opponent counts his own stacks (4.41; up to 4.40 one pool): the six opponents
@@ -3909,10 +4124,17 @@ K[5205] = k => {
   const r4From = sim.cc.shR4Any === false ? 4 : (+sim.cc.shR4From || 2);
   const r4Any = (p.R || 0) >= Math.min(4, Math.max(1, Math.round(r4From)));
   if (fs) {
+    // rule shS4Now (4.63.313): in an awakening the +Strength and +Awareness of S3 already count for the
+    // FOCUSED SET that casts them, like Iwaizumi's iwS4Now (captures: 43 awakening sets of 15 matches carry the +150 % themselves, their
+    // power in the sim -35.8 % against the game, with the rule -2.3 %). The duration stays 2 net crossings
+    const s3Buffs = () => { for (const q of sim.players) { k.buff(q, 'shS3a', 'Awareness', P('S3', 1), {dur: {nc: P('S3', 3)}, stackless: true}); k.buff(q, 'shS3s', 'Strength', P('S3', 2), {dur: {nc: P('S3', 3)}, stackless: true}); } };
+    let s3Now = false;
+    k.on('skillStart', a => { if (a.skill === fs && sim.cc.shS4Now && sim.isAwakened()) { s3Buffs(); s3Now = true; } });
     fs.after = a => {
+      const now = s3Now; s3Now = false;
       if (sim.isAwakened()) {
         sim.nextPowerSpikeBonus = P('S4', 2);
-        for (const q of sim.players) { k.buff(q, 'shS3a', 'Awareness', P('S3', 1), {dur: {nc: P('S3', 3)}, stackless: true}); k.buff(q, 'shS3s', 'Strength', P('S3', 2), {dur: {nc: P('S3', 3)}, stackless: true}); }
+        if (!now) s3Buffs();
         sim.shExitAfterSpike = true;
       } else sim.reduceCd(fs, P('S4', 3));
       if (k.has('R2')) for (const q of sim.players) k.buff(q, 'shR2', 'Power', P('R2', 0), {dur: {nc: P('R2', 1)}, stackless: true});
@@ -4929,7 +5151,15 @@ K[5601] = k => {
     if (k.has('R4')) sim.teR4 = Math.min(P('R4', 1), (sim.teR4 || 0) + P('R4', 0));
   });
   const tb = k.sk('S4'); let casts = 0;
-  if (tb) { tb.before = a => { if (casts) a.bonus.push({ref: 'Block', pct: P('S4', 2) * casts}); }; tb.after = () => { casts++; sim.addCdMod(tb, P('S4', 3), 'teS4'); }; }
+  // rule debuffSrv (4.63.321): in a match with the JP debuff marks the longer cooldown is a debuff on him (buff 56014122, type 5, up
+  // to 20 stacks); what removes debuffs takes stacks of it and the cooldown gets shorter again. The Block bonus per use stays
+  const cdJp = sim.debJp && sim.cc.debuffSrv && !!HFH.DEBUFF_JP.teS4d; let cdSt = 0;
+  if (tb) { tb.before = a => { if (casts) a.bonus.push({ref: 'Block', pct: P('S4', 2) * casts}); }; tb.after = () => { casts++; sim.addCdMod(tb, P('S4', 3), 'teS4'); if (cdJp) { sim.addDebuff(p, 'teS4d', 'Basic', 0, {max: 20, add: 1}); cdSt = sim.stacks(p, 'teS4d'); } }; }
+  if (tb && cdJp) k.on('debuffLost', e => {
+    if (e.p !== p) return; const now = sim.stacks(p, 'teS4d');
+    for (let i = now; i < cdSt; i++) { const j = tb.cdMods.findIndex(m => m.src === 'teS4'); if (j >= 0) tb.cdMods.splice(j, 1); }
+    cdSt = now;
+  });
   if (k.has('R2')) { k.self('teR2', 'Awareness', P('R2', 0)); k.aura({stat: 'Spirit', val: () => Math.min(P('R2', 2), P('R2', 1) / 100 * p.sec('Strength')), who: q => q === p}); }
   if (k.has('R4')) {
     k.aura({stat: 'Basic', val: () => sim.teR4 || 0, who: q => q.onCourt});
@@ -5278,6 +5508,10 @@ K[1109] = k => {
   // 4.63.247: every set of his, 15 % (11091121); before only the S1 skill with {2} = 18 %
   k.on('action', a => { if (a.actor === p && a.type === 'set' && a.extra.target) k.buff(a.extra.target, 'kgS1', 'Quick', 15 / 100 * p.stat('Set'), {mode: 'flat', dur: {nc: P('S1', 3)}, replace: true}); });
   const ps = k.sk('S2'); if (ps) ps.after = a => { if (a.crit) for (const q of sim.players) k.buff(q, 'kgS2', 'AtkTech', P('S2', 2), {dur: {nc: P('S2', 3)}, stackless: true}); };
+  // rule kgS4OppBlockCd (4.63.320): [DUMP AND DOMINATE] raises the running cooldowns of the Block skills of the opponent's front row
+  // by {2} net crossings; a ready Block skill stays ready (buff 11094121; captures 19 of 19 and 10 of 10; Peak only, the CC opponent
+  // has no skills)
+  const dd = k.sk('S4'); if (dd) dd.after = () => { if (sim.cc.kgS4OppBlockCd) sim.oppCdUp('block', P('S4', 2), q => q.front, true); };
   k.self('kgS3', 'AtkTech', P('S3', 1));
   let cs = 0; const addCS = n => { cs = Math.min(P('S3', 3), cs + n); };
   p.st.addCS = addCS;   // for bonds that give [Competitive Spirit]
@@ -5880,7 +6114,12 @@ K[1506] = k => {
     a.bonus.push({ref: 'Block', pct: blockPct() + Math.floor(n / P('S3', 1)) * P('S3', 2)});
   });
   const ui = k.sk('S4'); if (ui) ui.before = a => { if (sim.oppHasDebuff('front')) a.bonus.push({ref: 'Block', pct: P('S4', 2)}); };
-  if (k.has('R2')) k.self('f1506r2', 'Serve', P('R2', 0));
+  // R2, rule fuR2Serve (4.63.315): the Serve +10 % (buff 15065211) is no lasting bonus. It comes with the serve of his Jump Serve skill
+  // and lasts 2 net crossings without stacking (game table: Time 6, TimeValue 2; 4 checked Global matches). Off: lasting, up to 4.63.314
+  if (k.has('R2')) {
+    if (sim.cc.fuR2Serve === false) k.self('f1506r2', 'Serve', P('R2', 0));
+    else if (sv) { const b0 = sv.before; sv.before = a => { k.buff(p, 'f1506r2', 'Serve', P('R2', 0), {dur: {nc: 2}, stackless: true, src: 'R2'}); if (b0) b0(a, sim); }; }
+  }
   // R4: Enrage only lowers opponent stats: recorded as a debuff on their front row (after the block)
   if (k.has('R4')) k.on('action', a => { if (a.actor === p && a.type === 'block') sim.oppDebuff('front', 'f1506r4', MARK); });
 };

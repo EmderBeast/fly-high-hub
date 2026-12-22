@@ -568,10 +568,10 @@
    "den": "How close the CC simulator is to real Garena matches: gap in %, matches, limits.",
    "dde": "Wie nah der CC-Simulator an echten Garena-Matches liegt: Abweichung in %, Matches, Grenzen.",
    "area": "pro",
-   "vid": "tab-wiki-sim-accuracy-2026-12-16",
-   "d": 39,
-   "b": 10104708,
-   "img": "wiki/vid/tab-wiki-sim-accuracy-2026-12-16.jpg"
+   "vid": "tab-wiki-sim-accuracy-2026-12-22",
+   "d": 61,
+   "b": 15236242,
+   "img": "wiki/vid/tab-wiki-sim-accuracy-2026-12-22.jpg"
   },
   "cc/rules": {
    "en": "Simulator rules",
