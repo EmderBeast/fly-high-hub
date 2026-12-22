@@ -22,6 +22,8 @@ on:
       - tools/wissen/**
       - tools/search/**
       - tools/me/**
+      - tools/update/**
+      - discord/update.json
   workflow_dispatch:
 permissions:
   contents: write

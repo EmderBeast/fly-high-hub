@@ -12,6 +12,8 @@
 //   POST /api/client/feedback mit  Authorization: Bot <Discord-Bot-Token>  (oder Bearer <HFH_BOT_KEY>): Knopf "Wrong?" unter
 //        Antworten des HFH-Discord-Bots (15.12.2026). Geprüft wie /api/bot (Discord sagt, ob der Token zur Hub-App gehört);
 //        Name "Discord bot", 200 am Tag. Der Bot schickt keine Discord-Namen oder -IDs mit.
+//   GET  /api/client/feedback?bot=1   (nur mit demselben Bot-Schlüssel, 22.12.2026) die "Wrong?"-Meldungen, die der Bot selbst
+//        geschickt hat (src = 'bot'), damit daraus Testfragen werden (Bot: tools/falsch-pruefen.mjs). Nichts von Client-Nutzern.
 // Emder = sha256 der Hub-Konto-ID wie /api/cap und /api/client/extras, oder Variable CLIENT_ADMINS / CAP_ADMINS.
 import { cookie } from "../../../chat-api/cookie.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
@@ -88,6 +90,11 @@ export async function onRequest({ request: req, env }) {
   const isAdmin = async () => (user && await adminUid(user.id, env)) || await adminUid(await sessionUid(req, db), env);
 
   if (req.method === "GET") {
+    if (url.searchParams.get("bot")) {
+      if (!(await isBot(req, env))) return err("nur für den Bot", 403);
+      const r = await db.prepare(`SELECT id, at, text, status FROM client_feedback WHERE src = 'bot' ORDER BY at DESC LIMIT ?`).bind(LIST_MAX).all();
+      return json({ items: (r.results || []).map(x => ({ id: x.id, at: x.at, text: x.text, status: x.status })) });
+    }
     if (url.searchParams.get("who")) return json({ admin: !!(await isAdmin()), user: user ? user.name : null });
     if (url.searchParams.get("mine")) {
       if (!user) return err("Anmeldung nötig", 401);

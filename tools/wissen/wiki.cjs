@@ -69,6 +69,27 @@ for (const b of D.collections) {
 }
 for (const [s, txt] of Object.entries(D.schools || {})) add("school", `${s} (school)`, `School bonus of ${s}: ${txt}. Players of ${s}: ${D.characters.filter((c) => c.school === s).map((c) => title(c.name)).join(", ")}`, "school schools school bonus schulbonus schule team bonus " + s);
 
+// Übersicht „wer entfernt Debuffs“ (22.12.2026, „Wrong?“-Meldung: der Bot fand mit der Suche nur einen Teil und nannte das die Liste).
+// Aus den Skilltexten: je Karte die Sätze, in denen Debuffs entfernt werden.
+{
+  const CLEAR = /(remov\w*|clear\w*|dispel\w*)[^.;]{0,90}debuff|debuff[^.;]{0,60}(are|is) (removed|cleared)/i;
+  const lines = [];
+  const scan = (who, label, txt) => {
+    let head = label;
+    for (const part of String(txt).split(/(?=\bR[24]: )/)) {
+      const r = /^(R[24]): /.exec(part); if (r) head = r[1];
+      const hit = part.replace(/^R[24]: /, "").split(/(?<=\.)\s+/).filter((x) => CLEAR.test(x));
+      if (hit.length) lines.push(`- ${who}, ${head}: ${hit.join(" ").replace(/^\[L[Vv][^\]]*\]: /, "").slice(0, 300)}`);
+    }
+  };
+  for (const c of D.characters) for (const [k, sk] of Object.entries(c.skills || {})) if (sk) scan(`${title(c.name)} (${c.rarity})`, /^S\d$/.test(k) ? `Skill ${k.slice(1)}` : k, fill(sk.desc, sk.params));
+  for (const b of D.bonds) scan(`Bond ${b.name} (${b.chars.map(card).join(" + ")})`, "bond", fill(b.desc, b.params));
+  add("mechanic", "Debuff cleansers: every card and bond that removes debuffs",
+    `Complete list from the skill texts of all cards (Japan-only cards included, see each card for release). Read each line: some remove debuffs from teammates, some only from the card itself. When someone asks for all cleansers, name every card here.\n${lines.join("\n")}`,
+    "debuff debuffs cleanse cleanser cleansers remove removes removal clear clears all list who");
+  chunks[chunks.length - 1].max = 7000;
+}
+
 // Allgemein: wie Bonds funktionieren (aus den Daten und den Texten der Hub-Seite)
 {
   const ex = D.bonds.find((b) => /freak quick/i.test(b.name)) || D.bonds[0];
