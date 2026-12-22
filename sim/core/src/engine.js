@@ -139,7 +139,10 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   the court: 52033211 once per rally, 1.77 [Resilient Block] per rally without an opponent point (sim before about 0.9, now 1.5).
 // CALIB 40 (20.12.2026, version 4.63.310): the game table is the standard for numbers, a capture decides where they differ (the user
 //   20.12.2026). Eight rules, each can be switched off alone: m2704Stack, m2704Tech, hoS3Nc, hjR2Table, hjS1Nc, njS1Max, saS1Nc, oiS2Nc.
-HFH.CALIB = 41;
+// CALIB 41 (22.12.2026): Hinata (Jazz) R4 as the game table (rule hjR4Tab).
+// CALIB 42 (22.12.2026, version 4.63.311): Iwaizumi (School Festival) S4: the S3 penalty, Reflex and Spirit count for the receive that
+//   casts them (rule iwS4Now). Game table skill 55024111 and 104 of 104 ult receives of 10 captured CC matches.
+HFH.CALIB = 42;
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   finishLastRally: true, blockTimeOnce: true, pSpikePoint: 1, firstSpikeReceived: 'prob', memBench: false,
@@ -296,6 +299,7 @@ HFH.defaultCC = () => ({
   keMemTable: true,           // Kenma memory 231305: the back-row part is buff 231231111-15 of the table (+10..20 % Set for the back row), not +6..12 % Receive (buffs 231305111-15 are never given); false: as the text
   tsMemTable: true,           // Tsukishima (Halloween) memory 226101: Block +12/15/18/21/24 % as buff 226101111-15; false: 11/15/19/23/27 % as the text
   hjR4Tab: true,              // on since 22.12.2026 (the user): Hinata Jazz R4 as table buff 59015421: Awareness -60 % per stack for 2 net crossings; false: -100 % (text) for the one touch
+  iwS4Now: true,              // 4.63.311 (22.12.2026): Iwaizumi (School Festival) S4 DIVINE REFLEXES: the S3 penalty (-50 % Receive power), Reflex and Spirit already count for the receive that casts them (table: skill 55024111 casts 55023121/55023131 first, own buffs 55024121/55024131; 104 of 104 ult receives of 10 CC captures); false: all of them after the receive. R2 and R4 stay after it
   opMemTable: true,           // OP memory 250001 (Receive on the first entry): 2 rallies as buff 250001111-15 (Time 3, 2); false: 3 as the text
   ennoMem: true,              // Ennoshita memory 210002: its effects as the table (DEF Technique +3.2..6.4 %, after his scoring Power Spike the back row +4..8 % Receive for 3 net crossings, buffs 210002111-25; seen in JP captures); false: only its base stats as before
   uaBondGl: true,             // bond 1104 (Shirabu + Ushijima UR) with the Global tables: the spike gets +10 % Awareness for 2 net crossings (buff 111041121 ModifyTarget 9); JP: Strength (10); false: Strength in both
@@ -524,6 +528,8 @@ HFH.migrateCC = cc => {
   if (v < 40) for (const k of ['m2704Stack', 'm2704Tech', 'hoS3Nc', 'hjR2Table', 'hjS1Nc', 'njS1Max', 'saS1Nc', 'oiS2Nc']) if (cc[k] == null) cc[k] = true;
   // CALIB 41: Hinata (Jazz) R4 as the game table (rule hjR4Tab); rules saved while it was off get it on
   if (v < 41) cc.hjR4Tab = true;
+  // CALIB 42 (4.63.311): Iwaizumi (School Festival) S4 buffs count for the same receive (rule iwS4Now)
+  if (v < 42) cc.iwS4Now = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
