@@ -38,5 +38,9 @@ jobs:
         run: |
           pids=(); for t in tools/client/*-test.*js; do node "$t" & pids+=($!); done
           ok=0; for p in "${pids[@]}"; do wait "$p" || ok=1; done; exit $ok
+      - name: Best potentials and memories for a team (search with a known truth, then the box in the CC and Peak pages)
+        run: |
+          node tools/hub/teamfit-test.cjs
+          node tools/hub/teamfit-page-test.cjs .
       - name: Smoke test
         run: node tools/smoke/smoke.cjs .

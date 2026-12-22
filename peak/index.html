@@ -14319,15 +14319,6 @@ body.pk-botwait .botbox > .warn { visibility: hidden; }</style>
 'use strict';
 const D = HFH.loadData(window.HFH_RAW);
 const META = window.PEAK_META;
-if (window !== parent && location.search === '?teamgear') {
-  const opponents = META.def.filter(x => x.global && !x.hist).slice(0, 3);
-  window.teamGearMatch = (team, i, seed) => {
-    const opponent = opponents[i % opponents.length].team;
-    const r = new HFH.PvP(D, team, JSON.parse(JSON.stringify(opponent)), META.rules, seed).run();
-    return r.score[0] - r.score[1];
-  };
-  return;
-}
 const CHEER = HFH.cheerTeam(HFH.cheerMax());   // every cheer at 6 stars for both teams (26.11.2026: no account data in the page)
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -15889,12 +15880,14 @@ function init() {
 }
 // 19.12.2026 (hub only): peak-drag.js (Spieler auf dem Spielfeld ziehen und tauschen) braucht den Seitenzustand
 HFH.peakDrag = {S, memberAt, ch, short, markChanged, render, toast};
+// hub only (22.12.2026, keep with the next Peak build): peak-gear.js, best potentials and memories for the team in Aufstellung
+HFH.peakGearApi = {S, D, META, INVM, store, ch, short, headOf, ranking, withCheer, teamRating, rulesNow, engineTeam, render, saveTeams, markChanged};
 init();
 })();
 </script>
 <link rel="stylesheet" href="peak-why.css"><script src="peak-why.js"></script><script src="peak-fit-data.js"></script><script src="peak-fit.js"></script><link rel="stylesheet" href="peak-up-v3.css">
 <link rel="stylesheet" href="peak-mobile.css"><script src="peak-up-v3.js"></script>
-<script src="peak-bnav.js"></script><script src="peak-drag.js?v=1"></script><script src="memcond-data.js"></script><script src="memwhy.js"></script><script src="teamwhy.js"></script><script src="../com/lib.js?v=1"></script><script src="comtake.js?v=1"></script>
+<script src="peak-bnav.js"></script><script src="peak-drag.js?v=1"></script><script src="peak-gear.js?v=1"></script><script src="memcond-data.js"></script><script src="memwhy.js"></script><script src="teamwhy.js"></script><script src="../com/lib.js?v=1"></script><script src="comtake.js?v=1"></script>
 <script>/* 28.11.2026: texts of the team rating like the game (bonds, cheers) */
 if (window.HFH && HFH.peakAdd) HFH.peakAdd({
   'Einsatz-Bonds': 'Deployment bonds', 'Cheers': 'Cheers',
