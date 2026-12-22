@@ -1,18 +1,27 @@
 name: Discord videos
-# Baut die Discord-Fassungen der Hub-Videos (wiki/vid/dc/<id>/<n>.mp4 + discord/videos.json), sobald neue oder
-# geänderte Videos in wiki/vid landen. Der Bot hängt sie an seine Beiträge, damit sie direkt im Chat abspielen.
+# 1. Baut die Discord-Fassungen der Hub-Videos (wiki/vid/dc/<id>/<n>.mp4 + discord/videos.json), sobald neue oder
+#    geänderte Videos in wiki/vid landen. Der Bot hängt sie an seine Beiträge, damit sie direkt im Chat abspielen.
+# 2. Zieht die Videos nach Cloudflare R2 um (22.12.2026, tools/video/r2.cjs): wartet, bis die Seite sie hat, lässt sie dorthin
+#    kopieren, vergleicht jede Datei und nimmt sie erst dann aus dem Repo. Adressen bleiben gleich. Klappt das nicht,
+#    bleiben sie im Repo und laufen von dort.
 on:
   push:
     branches: [main]
     paths: ["wiki/vid/**", "!wiki/vid/dc/**", tools/discord/dcvid.cjs]
   workflow_dispatch:
+    inputs:
+      aufraeumen:
+        description: "Geprüfte Videos aus dem Repo nehmen (nein = nur nach R2 kopieren und vergleichen)"
+        type: choice
+        options: ["ja", "nein"]
+        default: "ja"
 permissions:
   contents: write
 concurrency: { group: discord-videos, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: ffmpeg
@@ -32,7 +41,7 @@ jobs:
           # Kam inzwischen ein anderer Commit (z. B. videos.json aus einem anderen PR), nicht rebasen (Konflikt),
           # sondern auf den neuen Stand gehen, fertige Teile behalten und dcvid noch einmal laufen lassen.
           for i in 1 2 3 4 5; do
-            git push && exit 0
+            git push origin HEAD:main && exit 0
             mkdir -p /tmp/dc && cp -a wiki/vid/dc/. /tmp/dc/ && cp discord/videos.json /tmp/dc-videos.json
             git fetch -q origin main && git reset -q --hard origin/main
             mkdir -p wiki/vid/dc && cp -an /tmp/dc/. wiki/vid/dc/
@@ -42,5 +51,20 @@ jobs:
             git add -A wiki/vid/dc discord/videos.json
             if git diff --cached --quiet; then echo "nichts mehr zu tun"; exit 0; fi
             git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -q -m "Discord-Fassungen der Videos neu gebaut"
+            sleep 5
+          done; exit 1
+      - name: Videos nach R2 kopieren und vergleichen
+        run: node tools/video/r2.cjs copy /tmp/r2-ok.json
+      - name: Geprüfte Videos aus dem Repo nehmen
+        if: ${{ !cancelled() && inputs.aufraeumen != 'nein' }}
+        run: |
+          [ -s /tmp/r2-ok.json ] || exit 0
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            node tools/video/r2.cjs apply /tmp/r2-ok.json
+            git add -A wiki/vid tools/video/r2.json
+            if git diff --cached --quiet; then echo "nichts zu tun"; exit 0; fi
+            git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -q -m "Videos nach Cloudflare R2 umgezogen"
+            git push origin HEAD:main && exit 0
             sleep 5
           done; exit 1

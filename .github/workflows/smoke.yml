@@ -30,6 +30,8 @@ jobs:
         run: node tools/pot/mem/link-test.mjs .
       - name: Knowledge of bot and web chat
         run: node tools/wissen/test.mjs
+      - name: Videos from Cloudflare R2 (serving, moving, fetching back)
+        run: node tools/video/r2-test.mjs
       - name: Install Playwright
         run: |
           npm install --no-save --no-package-lock playwright@1
