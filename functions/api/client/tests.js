@@ -52,6 +52,8 @@ const SCHEMA = [
   // Auszug aus dem Mitschnitt zu einem unklaren Beleg (review.js) und der Gesamtstand des Prüfers für die Herkunft-Seite
   `CREATE TABLE IF NOT EXISTS st_excerpts (sid INTEGER NOT NULL, k TEXT NOT NULL, x TEXT, PRIMARY KEY (sid, k))`,
   `CREATE TABLE IF NOT EXISTS st_checks (id INTEGER PRIMARY KEY, v TEXT, data TEXT NOT NULL, t INTEGER)`,
+  // Meldungen, die der Bot einmal in #help-the-sim schreibt (Punkteabzug)
+  `CREATE TABLE IF NOT EXISTS st_notes (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER, text TEXT NOT NULL, users TEXT, posted INTEGER)`,
   `CREATE TABLE IF NOT EXISTS st_status (uid TEXT PRIMARY KEY, capture INTEGER, simdata INTEGER, rewards INTEGER, srv TEXT, ver TEXT, t INTEGER)`
 ];
 // own = Schlüssel aus dem eigenen Team (19.12.2026); leer (NULL) bei allem, was vorher geprüft wurde
@@ -124,6 +126,48 @@ export async function openCounts(db, L, srv, except = 0) {
   return n;
 }
 
+// ---------- Punkteabzug (22.12.2026, Emders Auftrag: "zieh beide ab") ----------
+// Wer für einen wieder offenen Eintrag Punkte bekam, verliert sie: die Zeile bleibt als src 'revoked' (pts 0, note "revoked:<Punkte>"),
+// der Bot schreibt die Meldung. Belegt dieselbe Person den Test später, bekommt sie genau diese Punkte zurück.
+const AUTO_MAX = 10;   // mehr auf einmal zieht nur Emder ab: ein kaputter Gesamtstand nimmt nicht allen die Punkte
+export async function revoke(db, L, { emder, force = false } = {}) {
+  await ensure(db);
+  const rows = [];
+  let tests = 0;
+  for (const s of L.servers) {
+    const again = await reopened(db, L, s.id);
+    tests += again.size;
+    if (!again.size) continue;
+    const rs = await db.prepare(`SELECT id, uid, k, pts FROM st_ledger WHERE src = 'auto' AND srv = ? AND pts > 0`).bind(s.id).all();
+    rows.push(...(rs.results || []).filter(r => again.has(r.k)));
+  }
+  if (!rows.length) return { revoked: 0 };
+  if (!force && rows.length > AUTO_MAX) return { revoked: 0, held: rows.length };
+  const tier = p => [...(L.tiers || [])].sort((a, b) => b.pts - a.pts).find(t => p >= t.pts);
+  const lines = [], mention = [];
+  let roleLost = false, done = 0;
+  for (const uid of new Set(rows.map(r => r.uid))) {
+    const before = (await db.prepare(`SELECT COALESCE(SUM(pts), 0) AS p FROM st_ledger WHERE uid = ?`).bind(uid).first()).p;
+    const mine = [];
+    for (const r of rows.filter(x => x.uid === uid)) {
+      const x = await db.prepare(`UPDATE st_ledger SET src = 'revoked', pts = 0, first = 0, note = ? WHERE id = ? AND src = 'auto' RETURNING id`).bind("revoked:" + r.pts, r.id).first();
+      if (x) mine.push(r);
+    }
+    if (!mine.length) continue;
+    done += mine.length;
+    const lost = mine.reduce((a, r) => a + r.pts, 0);
+    if (tier(before) !== tier(before - lost)) roleLost = true;
+    const name = emder && await emder(uid) ? "Emder" : /^d\d{15,21}$/.test(uid) ? `<@${uid.slice(1)}>` : "a tester";
+    if (name.startsWith("<@")) mention.push(uid.slice(1));
+    const names = mine.map(r => { const it = L.by.get(r.k); return it.t === "b" || it.t === "m" ? it.nm : `${it.nm}: ${it.ti}`; });
+    lines.push(`${name} −${lost} (${names.join(", ")})`);
+  }
+  if (!done) return { revoked: 0 };
+  const text = `Our test checker got stricter. ${tests} tests that counted as confirmed were never actually proven by it, so they are open again in Help the sim. Nobody did anything wrong. Credits for these tests are taken back: ${lines.join(", ")}.${roleLost ? "" : " Your role stays."} Play the test again and you can earn the points once it is proven.`;
+  await db.prepare(`INSERT INTO st_notes (t, text, users) VALUES (?, ?, ?)`).bind(Date.now(), text.slice(0, 1900), JSON.stringify(mention)).run();
+  return { revoked: done, text };
+}
+
 // ---------- wer fragt? ----------
 export async function tokenUid(req, db) {
   const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
@@ -158,12 +202,13 @@ async function credit(db, L, { srv, keys, own, uid, mh, t, counted, sid = 0 }) {
   // Stand VOR diesem Match: beim Nachtrag steckt es schon in n
   const rows = [];
   const mine = own ? new Set(own) : null;
+  const lost = new Map(((await db.prepare(`SELECT k, note FROM st_ledger WHERE uid = ? AND srv = ? AND src = 'revoked'`).bind(uid, srv).all()).results || []).map(r => [r.k, +String(r.note).split(":")[1] || 0]));
   let others = 0;
   for (const k of valid) {
     const it = L.by.get(k), before = again.has(k) ? L.need - 1 : baseOf(it, s) + (have.get(k) || 0) - (counted ? 1 : 0);
-    if (before >= L.need) continue;
+    if (before >= L.need && !lost.has(k)) continue;
     if (mine && !mine.has(k)) { others++; continue; }
-    rows.push({ k, p: before <= 0 ? it.pts : Math.ceil(it.pts * (L.half || 0.5)), f: before <= 0 ? 1 : 0 });
+    rows.push({ k, p: lost.get(k) || (before <= 0 ? it.pts : Math.ceil(it.pts * (L.half || 0.5))), f: before <= 0 ? 1 : 0 });
   }
   if (!rows.length) return { valid: valid.length, credited: [], why: others ? "not_yours" : "all_confirmed" };
   await db.prepare(`INSERT OR IGNORE INTO st_ledger (uid, srv, k, pts, t, src, mh, note, first)
@@ -179,6 +224,8 @@ async function credit(db, L, { srv, keys, own, uid, mh, t, counted, sid = 0 }) {
 async function hold(db, L, { sid, srv, keys, own, t, cnt }) {
   const s = L.srv.get(srv), today = day(t), n = await counts(db, srv), mine = own ? new Set(own) : null;
   const again = await reopened(db, L, srv, 0, n);
+  // abgezogene Gutschrift, noch nicht zurückverdient: bleibt belegbar, auch wenn inzwischen jemand anderes den Test belegt hat
+  for (const r of (await db.prepare(`SELECT k FROM st_ledger r WHERE src = 'revoked' AND srv = ? AND NOT EXISTS (SELECT 1 FROM st_ledger a WHERE a.src = 'auto' AND a.uid = r.uid AND a.srv = r.srv AND a.k = r.k)`).bind(srv).all()).results || []) again.add(r.k);
   const open = [...new Set(keys)].filter(k => L.by.has(k) && available(L.by.get(k), s, today) && (again.has(k) || baseOf(L.by.get(k), s) + (n[k] || 0) - (cnt ? 1 : 0) < L.need));
   if (open.length) await db.prepare(`INSERT OR IGNORE INTO st_proofs (sid, k, srv, own, cnt, t) SELECT ?1, json_extract(value, '$.k'), ?2, json_extract(value, '$.o'), ?3, ?4 FROM json_each(?5)`)
     .bind(sid, srv, cnt ? 1 : 0, Date.now(), JSON.stringify(open.map(k => ({ k, o: mine ? +mine.has(k) : null })))).run();
