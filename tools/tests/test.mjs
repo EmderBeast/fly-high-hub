@@ -87,11 +87,13 @@ ok(!ot.own.includes("c1101:S1"), "dieselbe Karte in beiden Teams, gewirkt hat si
 ok(!ot.keys.includes("c5205:S2") && !ot.keys.includes("c5205:S3"), "ein Ultimate, das nur bereit ist oder verfällt, ist kein Beleg");
 ok(S.scanText(teamText({ replay: true })).own.length === 0, "Wiederholung: eigenes Team nicht sicher, keine eigenen Belege");
 // 22.12.2026: im Freundschaftsspiel zählen auch die Karten des Freundes für den, der spielt (Wiederholung weiter nicht)
-const frT = { kind: "fr", pvp: 21 }, fo = S.scanText(teamText(frT));
-ok(JSON.stringify(fo.own) === JSON.stringify(fo.keys) && fo.own.includes("c5601:R4"), "Freundschaftsspiel: Belege aus dem Team des Freundes geben Punkte");
-ok(S.scanText(teamText({ ...frT, replay: true })).own.length === 0, "Wiederholung eines Freundschaftsspiels: keine Punkte");
-const awB = [1101, 1102, 1103, 1104, 1105, 1106, 1107, 5601], fb = (last) => S.scanText(F.match({ ...frT, home: [5205], away: awB, rallies: [[{ court: PLAY, hits: PLAY, buffs: [[56015401, 13]] }], [{ court: [...PLAY, ...last], hits: PLAY }]] }));
-ok(fb([]).own.includes("c5601:R4:bench") && !fb([20]).own.includes("c5601:R4:bench"), "Freundeskarte: Bank-Test gibt nur Punkte, wenn sie das ganze Match auf der Bank bleibt");
+const frT = { kind: "fr", pvp: 21 }, onCourt = (...more) => ({ ...frT, home: [[5205, 2, 6], 1101], away: [[5601, 4, 1], 1101], bonds: [100105], awayBonds: [100205],
+  rallies: [[{ court: [...PLAY, ...more], hits: PLAY, cast: [52051101, [56011101, 13]], buffs: [[56015401, 13], [110020001, 13]] }]] });
+const fo = S.scanText(F.match(onCourt(13)));
+ok(fo.keys.includes("c5601:R4") && ["c5601:S1", "c5601:R4", "b1002"].every((k) => fo.own.includes(k)), "Freundschaftsspiel: Karte des Freundes auf dem Feld gibt Punkte");
+ok(!S.scanText(F.match({ ...onCourt(13), replay: true })).own.length, "Wiederholung eines Freundschaftsspiels: keine Punkte");
+const awB = [1101, 1102, 1103, 1104, 1105, 1106, 1107, 5601], fb = S.scanText(F.match({ ...frT, home: [5205], away: awB, rallies: [[{ court: PLAY, hits: PLAY, buffs: [[56015401, 13]] }]] }));
+ok(fb.keys.includes("c5601:R4:bench") && !fb.own.some((k) => k.startsWith("c5601:")), "Freundeskarte auf der Bank: keine Punkte, auch nicht für den Feld-Test");
 ok(r.own.includes("c5501:S3:bench"), "Bank-Beleg der eigenen Karte gehört zum eigenen Team");
 const IDM = JSON.parse(fs.readFileSync(new URL("./idmap.json", import.meta.url), "utf8"));
 const inScan = JSON.parse(/\/\* IDMAP-ANFANG \*\/\s*const IDMAP = (.*);\s*\/\* IDMAP-ENDE \*\//.exec(fs.readFileSync(new URL("../../client/tests/scan.cjs", import.meta.url), "utf8"))[1]);

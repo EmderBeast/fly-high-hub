@@ -16,7 +16,7 @@
 // Punkte: erster Beleg eines Eintrags auf einem Server = volle Punkte, jeder weitere bis "need" (3) = die Hälfte, danach 0.
 // Gezählt wird ein Beleg von beiden Seiten des Netzes; Punkte gibt es seit 19.12.2026 nur für das eigene Team ("own" vom Prüfer),
 // sonst bekäme jemand Punkte für Karten, die nur sein Gegner hat. Schon vergebene Punkte bleiben. Ausnahme seit 22.12.2026:
-// im Freundschaftsspiel zählt der Prüfer auch die Karten des Freundes zu "own" (man wählt ihn für den Test aus).
+// im Freundschaftsspiel zählt der Prüfer auch die Karten des Freundes auf dem Feld zu "own" (keine Bank-Tests).
 // Je Konto, Server und Eintrag höchstens einmal. Behauptungen ohne Mitschnitt geben nichts (nur Emder kann von Hand vergeben).
 //
 // Öffentlich:
