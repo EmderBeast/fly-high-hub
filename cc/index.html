@@ -4506,7 +4506,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   the court: 52033211 once per rally, 1.77 [Resilient Block] per rally without an opponent point (sim before about 0.9, now 1.5).
 // CALIB 40 (20.12.2026, version 4.63.310): the game table is the standard for numbers, a capture decides where they differ (the user
 //   20.12.2026). Eight rules, each can be switched off alone: m2704Stack, m2704Tech, hoS3Nc, hjR2Table, hjS1Nc, njS1Max, saS1Nc, oiS2Nc.
-HFH.CALIB = 40;
+HFH.CALIB = 41;
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   finishLastRally: true, blockTimeOnce: true, pSpikePoint: 1, firstSpikeReceived: 'prob', memBench: false,
@@ -4662,7 +4662,7 @@ HFH.defaultCC = () => ({
   giS2Cd: true,               // Ginjima (Cleanup) S2 POWERFUL DEFENSE cooldown 8 as skills 55042111/21; false: 6 as the text (JP capture: cooldown counter 7..1)
   keMemTable: true,           // Kenma memory 231305: the back-row part is buff 231231111-15 of the table (+10..20 % Set for the back row), not +6..12 % Receive (buffs 231305111-15 are never given); false: as the text
   tsMemTable: true,           // Tsukishima (Halloween) memory 226101: Block +12/15/18/21/24 % as buff 226101111-15; false: 11/15/19/23/27 % as the text
-  hjR4Tab: false,             // Vorschlag 22.12.2026: Hinata Jazz R4 as table buff 59015421: Awareness -60 % per stack for 2 net crossings; false: -100 % (text) for the one touch
+  hjR4Tab: true,              // on since 22.12.2026 (the user): Hinata Jazz R4 as table buff 59015421: Awareness -60 % per stack for 2 net crossings; false: -100 % (text) for the one touch
   opMemTable: true,           // OP memory 250001 (Receive on the first entry): 2 rallies as buff 250001111-15 (Time 3, 2); false: 3 as the text
   ennoMem: true,              // Ennoshita memory 210002: its effects as the table (DEF Technique +3.2..6.4 %, after his scoring Power Spike the back row +4..8 % Receive for 3 net crossings, buffs 210002111-25; seen in JP captures); false: only its base stats as before
   uaBondGl: true,             // bond 1104 (Shirabu + Ushijima UR) with the Global tables: the spike gets +10 % Awareness for 2 net crossings (buff 111041121 ModifyTarget 9); JP: Strength (10); false: Strength in both
@@ -4889,6 +4889,8 @@ HFH.migrateCC = cc => {
   if (v < 39 && cc.aoS3Round == null) cc.aoS3Round = true;
   // 4.63.310 (CALIB 40): numbers as in the game table, checked with captures
   if (v < 40) for (const k of ['m2704Stack', 'm2704Tech', 'hoS3Nc', 'hjR2Table', 'hjS1Nc', 'njS1Max', 'saS1Nc', 'oiS2Nc']) if (cc[k] == null) cc[k] = true;
+  // CALIB 41: Hinata (Jazz) R4 as the game table (rule hjR4Tab); rules saved while it was off get it on
+  if (v < 41) cc.hjR4Tab = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -19609,7 +19611,7 @@ const RULES = [
     ['amS3First', 'Atsumus S3-Technique (Winter Break) zählt schon für die S4-Prüfung', 'b', 'Atsumu WB: Mitgeschnittene JP-Challenges (19.11.2026), 7 PGS: Beim PGS gibt der Server die +20 % ATK / +15 % DEF Technique aus S3 sofort, und erst danach prüft S4 „ATK Technique ≥ 40 %“ (21,1 % → 41,1 % und 39,8 % → 59,8 %, beide Male ist der nächste Pass kritisch). Aus: S3 erst nach dem PGS und nach der Prüfung (bis 4.63.218).'],
     ['amR2Once', 'Atsumus R2-Bonus (Winter Break) gilt nur für den nächsten PGS', 'b', 'Aus (Standard): Der +10 %-Set-Bonus je Set-Ult sammelt sich für den Rest des Matches. An: Er gilt nur für den nächsten PGS und beginnt danach wieder bei 0.'],
     ['osS1MemAw', 'Osamus S1 (Winter Break) rechnet auch die Awareness seiner Memory um', 'b', 'Osamu WB S1 senkt zum Anpfiff seine Awareness auf 0 % und gibt je 1 % +2 % Quick-Spike-Stärke. Aus (Standard): Die Awareness aus seiner Memory (z. B. Ushijima UR) zählt dabei nicht. An: Sie zählt mit.'],
-    ['hjR4Tab', 'Vorschlag: Hinata Jazz R4 senkt Awareness um 60 % je Stapel für 2 Netzüberquerungen', 'b', 'Spieltabelle (Buff 59015421): -60 % je Yearning-Stapel, hält 2 Netzüberquerungen. Zwei Mitschnitte vom 20./21.12.2026 bestätigen die 60 %, die Dauer steht nur in der Tabelle. Aus: -100 % (Skilltext) nur für den eigenen Angriff.'],
+    ['hjR4Tab', 'Hinata Jazz R4 senkt Awareness um 60 % je Stapel für 2 Netzüberquerungen', 'b', 'Spieltabelle (Buff 59015421): -60 % je Yearning-Stapel, hält 2 Netzüberquerungen. Zwei Mitschnitte vom 20./21.12.2026 bestätigen die 60 %, die Dauer steht nur in der Tabelle. Aus: -100 % (Skilltext) nur für den eigenen Angriff.'],
     ['memBench', 'Memories wirken auch von der Bank', 'b', 'Aus (Standard): Eine Memory wirkt nur, solange ihr Träger auf dem Feld steht. Auf der Bank löst sie nichts aus und gibt keine Boni, kommt er wieder rein, wirkt sie wieder. An: Memories wirken auch von der Bank (bis 4.59).'],
     ['benchBonds', 'Bonds zählen auch mit Bankspielern', 'b'], ['bondsOnEntry', 'Ein Bond startet auch im Match, sobald alle Mitglieder gemeinsam auf dem Feld stehen', 'b', 'Im Video deines Freundes (02.11.2026) kam „Competitive Power Up – Source: Term-End“ erst, als Kenma TE eingewechselt war und mit Lev TE auf dem Feld stand.'], ['bondsEndOnExit', 'Ein Bond endet, sobald eins seiner Mitglieder das Feld verlässt', 'b', 'In deinem Video vom 03.11.2026 stand beim Anpfiff mit Oikawa, Iwaizumi und Ushijima (alle School Festival) „Strength&Spirit Stat Up – Source: Player Bond – 12 %“ für einen Ballwechsel im Buff-Fenster. Nachdem Ushijima ausgewechselt war, kam es nicht mehr, obwohl Oikawa und Iwaizumi noch spielten. Kommen alle Mitglieder wieder zusammen aufs Feld, wirkt der Bond wieder.'], ['training', 'Training aus den Spieldateien (ab R; mit freiem Skill 3 alle Schritte)', 'b'], ['gallery', 'Player Gallery: Collection Value (0 bis 20000)', 'n', 'Die Zahl aus der Player Gallery im Spiel („Gallery Rewards“). Ihre Belohnungsstufen geben jedem Spieler feste Grundwerte nach Position, bei 10000 zum Beispiel +150 Power und +190 Block. Standard 10000 (alles gesammelt); trag hier deine eigene Zahl ein.'], ['bokutoAlwaysAwake', 'Bokuto (School Festival) startet im Awakening', 'b'],
     ['rotateOnSideOut', 'Die Rotation nach dem verlorenen ersten Punkt kommt erst beim Side-out', 'b', 'Wie im Volleyball (dein Freund, 03.11.2026): Punktet der Gegner, bleibt die Aufstellung, bis das Team den Aufschlag zurückholt. Bei 0:1 steht noch die Startaufstellung auf dem Feld. Aus: Das Team rotiert gleich nach dem verlorenen Punkt (bis 4.50).'],
@@ -19618,7 +19620,7 @@ const RULES = [
     ['liberoSlotFirst', 'Stehen hinten zwei Spieler der Libero-Rolle, vertritt der Libero', 's', 'Wichtig, wenn nach den Wechseln zwei MBs hinten stehen: Den einen vertritt der Libero, der andere spielt. Im Spiel vertritt er den mit dem kleineren Receive-Wert.', [['rec', 'den mit dem kleineren Receive'], ['5', 'den auf Position 5'], ['6', 'den auf Position 6']]],
     ['liberoBench', 'Wer für den Libero rausgeht, zählt als Bankspieler', 'b', 'Bank-Effekte wirken auch hinter dem Libero (z. B. Kunimi SpF R2). Rausgehen für den Libero zählt wie eine Auswechslung, Zurückkommen wie eine Einwechslung (z. B. Tendo WB R4, Yamaguchi Halloween R4, Oikawas Inspired, Bokuto ScF). Wer beim Anpfiff hinter dem Libero steht, startet auf der Bank. Aus: wie bis 4.56.']]]
 ];
-const OFF_RULES = ['hjR4Tab', 'blockStreak', 'finishLastRally', 'blockTimeOnce', 'subBehindLiberoOtherRole', 'kuS3Spirit', 'koR4Ult', 'korS1Won', 'aoneMemLead', 'memBench', 'amS4This', 'amR2Others', 'amR2Once', 'osS1MemAw', 'blockTagSkills']; // switches that are off when not set
+const OFF_RULES = ['blockStreak', 'finishLastRally', 'blockTimeOnce', 'subBehindLiberoOtherRole', 'kuS3Spirit', 'koR4Ult', 'korS1Won', 'aoneMemLead', 'memBench', 'amS4This', 'amR2Others', 'amR2Once', 'osS1MemAw', 'blockTagSkills']; // switches that are off when not set
 // 4.63.303: with the CC schools of that specialty (the specialty most of the opponent's six starters have; game screen "Opponent Specialty")
 const SPEC_OPTS = [['quick', 'Quick (Karasuno, Inarizaki)'], ['power', 'Power (Aoba Johsai, Shiratorizawa, Fukurodani, Johzenji)'], ['block', 'Block (Date Kogyo)'], ['receive', 'Receive (Nekoma)'], ['none', 'Keine'], ['always', 'Egal: ich kontere immer']];
 const getPath = (o, path) => path.split('.').reduce((a, k) => a == null ? a : a[k], o);
