@@ -25,6 +25,7 @@
 //   GET  /api/acct/backup?id=N        → eine Sicherung
 //   POST /api/acct/delete {confirm:"DELETE"} → Konto mit allen Daten löschen
 
+import { cookies } from "../../../chat-api/cookie.js";
 const COOKIE = "hfh_s", STATE_COOKIE = "hfh_os";
 const SESSION_DAYS = 180;
 const MAX_KEY = 160, MAX_VALUE = 1_000_000, MAX_TOTAL = 10_000_000, MAX_ITEMS = 200, MAX_BACKUPS = 10, ROWS_PER_STMT = 20;
@@ -50,11 +51,6 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
 const err = (msg, status = 400) => json({ error: msg }, status);
 const enabled = env => !!(env.ACCOUNTS_DB && env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET && env.ACCT_OFF !== "1");
 
-function cookies(req) {
-  const out = {};
-  (req.headers.get("cookie") || "").split(/;\s*/).forEach(p => { const i = p.indexOf("="); if (i > 0) out[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); });
-  return out;
-}
 function setCookie(name, value, maxAge, secure) {
   return `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? "; Secure" : ""}`;
 }
@@ -244,6 +240,9 @@ const WIPE = [
   [`UPDATE client_feedback SET uid = NULL, name = NULL WHERE uid = ?`, 1],
   [`DELETE FROM bot_links WHERE uid = ?`, 1], [`DELETE FROM bot_rank WHERE uid = ?`, 1],
   [`DELETE FROM st_claims WHERE uid = ?`, 1], [`DELETE FROM st_ledger WHERE uid = ?`, 1], [`DELETE FROM st_status WHERE uid = ?`, 1],
+  [`UPDATE st_items SET uid0 = NULL WHERE uid0 = ?`, 1],
+  [`DELETE FROM client_help WHERE uid = ?`, 1], [`DELETE FROM client_remind WHERE uid = ?`, 1], [`DELETE FROM client_remind_user WHERE uid = ?`, 1],
+  [`DELETE FROM client_club_week WHERE uid = ?`, 1], [`DELETE FROM club_review WHERE uid = ?`, 1],
   [`DELETE FROM com_comments WHERE uid = ? OR target IN (SELECT 'p:' || id FROM com_posts WHERE uid = ?)`, 2],
   [`DELETE FROM com_sugs WHERE uid = ? OR post IN (SELECT id FROM com_posts WHERE uid = ?)`, 2],
   [`DELETE FROM com_posts WHERE uid = ?`, 1], [`DELETE FROM com_reports WHERE uid = ?`, 1], [`DELETE FROM com_rate WHERE uid = ?`, 1], [`DELETE FROM com_seen WHERE uid = ?`, 1],

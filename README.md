@@ -17,8 +17,8 @@ Nach jedem neuen CC-Stand einmal `python3 tools/cc-schlank.py` laufen lassen: ho
 ## Chat "Frag den Bot"
 
 - Knopf oben rechts öffnet `chat/chat.js` (Fenster), das fragt die Cloudflare Pages Function `functions/api/chat.js` (`/api/chat`).
-- Gleiche KI und gleiches Wissen wie der Discord-Bot. Werkzeuge im Web: search_wiki, Diamanten- und Gacha-Rechner (keine Simulationen, keine Bilder).
-- Wissen neu bauen, wenn sich das Bot-Wissen ändert: `node tools/chat-wissen.cjs "D:\2nd Brain\hfh-discord-bot"` → schreibt `chat-api/daten.js` und `chat-api/prompt.js`, dann committen.
+- Gleiche KI und gleiches Wissen wie der Discord-Bot, eigene kürzere Regeln. Werkzeuge im Web: search_wiki, Diamanten- und Gacha-Rechner (keine Simulationen, keine Bilder).
+- Wissen von Web-Chat UND Discord-Bot baut `node tools/wissen/build.cjs` aus den Dateien des Hubs (`cc/index.html`, `pot/data.js`, `peak/`, `wiki/lib/`, Menü in `hub/shell.js`): `chat-api/daten.js` + `chat-api/prompt.js` für den Web-Chat, `discord/wissen.json` für den Bot (er holt sie von der live Seite). Läuft automatisch im Workflow `discord.yml`, sobald sich eine Quelle ändert, zusammen mit `search/index.json` und `me/data.js`. Von Hand gepflegt sind nur `tools/wissen/fest/*.md` (Texte) und `tools/wissen/web-regeln.md` (Regeln des Web-Chats). Test: `node tools/wissen/test.mjs`. Über 100.000 Tokens kostet jede Anfrage das Fünffache, der Bau bricht vorher ab.
 - Geheimnis und Einstellungen nur in Cloudflare (Pages → Settings → Variables and Secrets): `ANTHROPIC_API_KEY` (geheim), optional `CHAT_PER_VISITOR` (15), `CHAT_PER_DAY` (300), `CHAT_MODEL`, `CHAT_EFFORT`, `CHAT_OFF=1` zum Abschalten. KV-Bindung `CHAT_KV` (Namespace `hub-chat`) für die Tageszähler. Neue Variablen wirken erst ab dem nächsten Deploy.
 
 ## Konten (Login per Discord, 13.12.2026)

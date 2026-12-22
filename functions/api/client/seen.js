@@ -25,6 +25,7 @@
 //   POST /api/client/seen {op:"label", ls, code}   Server benennen ("" = Namen wieder nehmen), nur Emder
 //   POST /api/client/seen {op:"forget", ls}        alles von einem Rohwert löschen, nur Emder
 // Emder = sha256 der Hub-Konto-ID wie /api/cap, oder Variable CLIENT_ADMINS / CAP_ADMINS. SEEN_OFF=1 schaltet das Annehmen ab.
+import { cookie } from "../../../chat-api/cookie.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const CODES = ["gl", "na", "jp", "tw", "sea", "kr", "cn"];
 const KNOWN = { "garena:3019": "gl" }; // 3019: alle drei Testkonten von Emder (Global), Mitschnitte Dezember 2026
@@ -57,10 +58,6 @@ async function tokenUid(req, db) {
   const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
   const r = await db.prepare(`SELECT uid FROM client_tokens WHERE th = ?`).bind(await sha256(m[1])).first().catch(() => null);
   return r ? r.uid : null;
-}
-function cookie(req, name) {
-  for (const p of (req.headers.get("cookie") || "").split(/;\s*/)) { const i = p.indexOf("="); if (i > 0 && p.slice(0, i) === name) return decodeURIComponent(p.slice(i + 1)); }
-  return "";
 }
 async function sessionUid(req, db) {
   const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return null;

@@ -13,6 +13,7 @@
 //        Antworten des HFH-Discord-Bots (15.12.2026). Geprüft wie /api/bot (Discord sagt, ob der Token zur Hub-App gehört);
 //        Name "Discord bot", 200 am Tag. Der Bot schickt keine Discord-Namen oder -IDs mit.
 // Emder = sha256 der Hub-Konto-ID wie /api/cap und /api/client/extras, oder Variable CLIENT_ADMINS / CAP_ADMINS.
+import { cookie } from "../../../chat-api/cookie.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const KINDS = new Set(["idea", "bug", "other"]), STATUS = new Set(["new", "read", "done"]);
 const MAX_TEXT = 2000, MIN_TEXT = 5, DAY_ANON = 5, DAY_USER = 20, DAY_BOT = 200, LIST_MAX = 500;
@@ -65,10 +66,6 @@ async function isBot(req, env) {
 async function tokenUser(req, db) {
   const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
   return db.prepare(`SELECT u.id, u.name FROM client_tokens t JOIN users u ON u.id = t.uid WHERE t.th = ?`).bind(await sha256(m[1])).first();
-}
-function cookie(req, name) {
-  for (const p of (req.headers.get("cookie") || "").split(/;\s*/)) { const i = p.indexOf("="); if (i > 0 && p.slice(0, i) === name) return decodeURIComponent(p.slice(i + 1)); }
-  return "";
 }
 async function sessionUid(req, db) {
   const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return null;

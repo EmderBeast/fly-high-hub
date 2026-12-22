@@ -28,6 +28,7 @@
 //   POST /api/client/tests {op:"status", capture, simdata, rewards, srv, ver}
 //   POST /api/client/tests {op:"claim", mh, kind, srv}
 // Für den Bot: functions/api/bot/tests.js (benutzt die Funktionen von hier).
+import { cookie } from "../../../chat-api/cookie.js";
 const SERVERS = new Set(["gl", "na", "sea", "jp", "tw", "kr", "cn"]);
 const KINDS = new Set(["cc", "peak", "tc", "pm", "fr"]);   // pm = Practice Match, fr = Friend Challenge (19.12.2026, nur Testliste)
 // pvp_type, den der Prüfer für diese Arten sehen muss (sonst wurde ein anderes Match als Test-Match hochgeladen)
@@ -97,8 +98,7 @@ export async function tokenUid(req, db) {
   return r ? r.uid : null;
 }
 export async function sessionUid(req, db) {
-  let tok = "";
-  for (const p of (req.headers.get("cookie") || "").split(/;\s*/)) { const i = p.indexOf("="); if (i > 0 && p.slice(0, i) === "hfh_s") tok = decodeURIComponent(p.slice(i + 1)); }
+  const tok = cookie(req, "hfh_s");
   if (!tok || tok.length > 100) return null;
   const row = await db.prepare(`SELECT uid, expires FROM sessions WHERE th = ?`).bind(await sha256(tok)).first().catch(() => null);
   return row && row.expires >= Date.now() ? row.uid : null;

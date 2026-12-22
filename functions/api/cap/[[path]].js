@@ -14,6 +14,7 @@
 //   POST   /api/cap/delete {id}                                                         (nur Emder)
 // Wer Emder ist: Discord-Login des Hubs (Sitzung aus /api/acct), sha256 der Konto-ID in ADMIN_H oder Variable CAP_ADMINS.
 
+import { cookie } from "../../../chat-api/cookie.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_UP = 6_000_000, PART = 1_500_000, MAX_TOTAL = 300_000_000, PER_DAY = 15;
 const SCHEMA = [
@@ -28,10 +29,6 @@ const err = (m, s = 400) => json({ error: m }, s);
 async function sha256(s) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join("");
-}
-function cookie(req, name) {
-  for (const p of (req.headers.get("cookie") || "").split(/;\s*/)) { const i = p.indexOf("="); if (i > 0 && p.slice(0, i) === name) return decodeURIComponent(p.slice(i + 1)); }
-  return "";
 }
 async function isAdmin(req, env) {
   const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return false;
