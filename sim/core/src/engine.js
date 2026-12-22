@@ -156,7 +156,8 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   Awakening, two rules, each can be switched alone: awakenWait (a full bar after our receive or save waits for our set, after our
 //   point for our serve; that contact awakens, is boosted and free; a serve as the last of the 8 touches is not boosted) and
 //   awakenTouchOnly (a block that does not touch the ball does not use up one of the 8 touches: 126 of 126).
-HFH.CALIB = 45;
+// CALIB 46 (22.12.2026, version 4.63.315): Futakuchi (1506) R2 as the game table (rule fuR2Serve).
+HFH.CALIB = 46;
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 8.85, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
   finishLastRally: true, blockTimeOnce: true, pSpikePoint: 1, firstSpikeReceived: 'prob', memBench: false,
@@ -360,6 +361,10 @@ HFH.defaultCC = () => ({
                               // no longer boosted. Replay of 48 captured CC matches: fits 99 of 113 starts
   awakenTouchOnly: true,      // 4.63.314 (the user's yes 22.12.2026): a block that does not touch the ball does not use up one of the 8
                               // touches of the awakening (game: 126 of 126; a block with a touch counts, 86 of 90)
+  exhNoPassive: false,        // prepared, OFF (not agreed yet): a card that starts a rally with 0 stamina triggers none of its skills that need
+                              // stamina, passive ones too (table HFH.EXH_TAB; exhTab false = every slot of the card). What is already set stays
+  fuR2Serve: true,            // 4.63.315: Futakuchi (1506) R2, the Serve +10 % only comes with his Jump Serve skill and lasts 2 net crossings
+                              // (game table and 4 checked Global matches); off: a lasting bonus, up to 4.63.314
   pickSkillFirst: true,       // 4.63.312 (the user 22.12.2026): block and receive on auto like the attack (spikeSkillFirst): nobody has a real Ult
                               // for the action ready -> a player with a ready skill for it goes first, even if a player without one has the
                               // higher Block/Receive; among them the higher value. Game code (FilterReleasableSkills, GetAutoReleaseSkill) and
@@ -576,6 +581,8 @@ HFH.migrateCC = cc => {
     const old = {blockHit1: 0.95, blockHit2: 0.95, blockKill: 0.24, blockKill1: 0.074, blockBack: 0, blockBack1: 0.227};
     for (const k in old) if (cc[k] == null || +cc[k] === old[k]) cc[k] = C[k];
   }
+  // CALIB 46 (4.63.315): Futakuchi R2 only with his Jump Serve skill
+  if (v < 46) cc.fuR2Serve = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -629,6 +636,23 @@ HFH.blockProbs = function (cc, idx, crit) {
   const kill = Math.min(S, S * k * (crit ? (cc.blockKillCrit != null ? +cc.blockKillCrit : 1.5) : 1));
   return {kill, touch: kill < 1 ? clamp((S - kill) / (1 - kill), 0, 1) : 0};
 };
+
+// Rule exhNoPassive (prepared, OFF: not agreed yet). Game table `skill`, column RemainEnergy (Global tables of 18.12.2026): the stamina the
+// owner needs for a skill to trigger, passive skills too. With less the skill does not trigger; what is already set stays. Replay of
+// 48 CC captures: 0 of 320 counter cases. The core does not know its effects by skill number, so this is an approximation per card and
+// slot: `frei` lists the slots of a card whose rows all need no stamina (they keep working at 0), every other slot of a card that
+// starts the rally at 0 is off. `mem`: memories with a need (follow their wearer). `bond`: bonds with a need (each member counts for
+// himself). Coaches and potential sets are not touched.
+HFH.EXH_TAB = (() => {
+  const G = {S3: [5301], 'S1/S3': [1512], 'S1/S3/R2/R4': [1101, 1204, 1507, 2606, 2701, 5003], 'R2/R4': [1103, 1134, 1135, 1201, 1216, 1234, 1311, 1536, 1603, 1610, 1612, 1614, 1702, 1703, 1705, 1707, 1711, 2605, 2707, 2711, 5101, 5102, 5601],
+    'S3/R2/R4': [1104, 1704, 2202, 2203, 5201, 5203, 5401, 5503], R4: [1105, 1106, 1111, 1133, 1140, 1141, 1202, 1203, 1207, 1331, 1537, 3202], 'S1/S2/S3/R4': [1110], 'S3/R4': [1131, 1304, 1608, 2510, 5202],
+    R2: [1139, 1212, 1246, 1301, 1302, 1303, 1305, 1557, 2201, 2513], 'S2/S3/R2': [1506], 'S1/R4': [1527, 1604], 'S1/R2/R4': [2704]};
+  const frei = {}, mem = {}, bond = {};
+  for (const k in G) for (const id of G[k]) frei[id] = k.split('/');
+  for (const id of [212301, 215206, 215304, 215306, 215505, 225103, 225305, 225702, 225802, 225901, 226001, 226101, 226102, 235205, 235402, 235802, 235902, 245303, 245903, 255204, 255603, 256002]) mem[id] = true;
+  for (const id of [1121, 1184, 1187, 1204, 1210, 1228, 1241, 1244, 1250, 1251, 1254, 2451, 2471]) bond[id] = true;
+  return {frei, mem, bond};
+})();
 
 // Skill Resonance follows the skill levels like in the game, by rarity: tier i+1 opens at a total skill level of need[i]
 // and gives basic[i] % basic stats (0 = the tier unlocks the R2/R4 skill effects instead). A skill that still needs
@@ -856,6 +880,13 @@ class Sim {
   }
 
   // ------------- stats
+  exhAus(x, ziel) { const f = x && x.from; if (!f || !this.cc.exhNoPassive) return false; const E = this.cc.exhTab === false ? null : (this.cc.exhTab && typeof this.cc.exhTab === 'object' ? this.cc.exhTab : HFH.EXH_TAB);
+    if (this._exhR !== this.rally) { this._exhR = this.rally; for (const q of this.players) q.exh0 = q.stamina <= 0; }
+    if (f.kind === 'kit') { if (!f.p || !f.p.exh0) return false; if (!E) return true; const fr = E.frei[f.p.id]; if (!fr) return true; const sl = x.src || (f.skill && f.skill.slot) || ''; return !(sl && String(sl).split('/').every(s => fr.includes(s))); }
+    if (!E) return false;
+    if (f.kind === 'mem') return !!(f.p && f.p.exh0 && f.p.cfg && f.p.cfg.memory && E.mem[f.p.cfg.memory.id]);
+    if (f.kind === 'bond') return !!(ziel && ziel.exh0 && E.bond[f.id]);
+    return false; }
   modsFor(p, stat) {
     // base: percent of the base value only (static sources such as potentials, collection bonds, resonance, like the in-game Stats Info)
     // flat: fixed values that the match percentages multiply (memory and potential values, cheers, collection, coach);
@@ -873,7 +904,7 @@ class Sim {
     // stats than a plain match and changed its score (Kuroo (School Flag) R4, test/why_explain.js).
     const st = this._aStack || (this._aStack = []);
     if (st.length) st[st.length - 1].copies = true;
-    for (const a of aurasOf(this, stat, groups)) if ((mb || a.bench || !a.from || a.from.kind !== 'mem' || !a.from.p || a.from.p.onCourt) && a.on(p)) { let v;
+    for (const a of aurasOf(this, stat, groups)) if ((mb || a.bench || !a.from || a.from.kind !== 'mem' || !a.from.p || a.from.p.onCourt) && !this.exhAus(a, p) && a.on(p)) { let v;
       if (typeof a.val !== 'function') v = a.val;
       else if (st.length && (a.copies || st.includes(a))) v = a.mode === 'mul' ? 1 : 0;
       else { st.push(a); try { v = a.val(p); } finally { st.pop(); } if (st.length && a.copies) v = a.mode === 'mul' ? 1 : 0; } if (v !== v) v = a.mode === 'mul' ? 1 : 0; if (a.mode === 'flat') late += v; else if (a.mode === 'mul') mul *= v; else if (a.mode === 'base') base += v; else pct += v; }
@@ -954,6 +985,7 @@ class Sim {
     if (typeof val === 'number' && val !== val) val = 0; if (o.max !== undefined && o.max !== o.max) o = Object.assign({}, o, {max: 1});
     const stats = Array.isArray(stat) ? stat : [stat];
     const slot = o.src || !this.slotSrc ? '' : this.slotSrc(o.from || this.curSrc);
+    if (this.cc.exhNoPassive && !o.debuff && this.rally > 0 && this.exhAus({from: o.from || this.curSrc, src: o.src || slot}, p)) return;
     for (const st of stats) {
       const k = stats.length > 1 ? key + ':' + st : key;
       let b = p.buffs.find(x => x.key === k);

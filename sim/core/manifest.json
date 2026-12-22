@@ -1,10 +1,10 @@
 {
  "about": "Der eine Rechenkern des HFH-Simulators. Abzug aus dem Simulator-Repo, nicht von Hand ändern: node tools/sim/sync.cjs --from <Simulator-Repo>",
- "version": "4.63.314",
- "calib": 45,
+ "version": "4.63.315",
+ "calib": 46,
  "source": {
   "repo": "hfh-cc-simulator",
-  "commit": "65b30fac1248fd2aa606fa356547c1bc815a38c2",
+  "commit": "1b4d3ef9fc911439f6cb0ecfb963ff2bf00f2c54",
   "dirty": false
  },
  "order": [
@@ -59,24 +59,24 @@
  "news": "changelog.js",
  "files": {
   "engine.js": {
-   "sha256": "c66aa3f08df8a645986c0564b3a3bb4e57c7ea9218766f3b4daef13f6ce8898d",
-   "bytes": 167718
+   "sha256": "06bdcbde4acea16736d441e107dfeee62be9ab34a6622cfc180c51c19721d138",
+   "bytes": 171270
   },
   "kits_base.js": {
-   "sha256": "aa881e7106fcd540044ce11bb1d698e84082c3be8dca5bdf70e30fecf0a666ee",
-   "bytes": 13454
+   "sha256": "8cddb2a8236d67af325cc1e10a36f0008c6a514bc1caa21f43e3a303565f0c33",
+   "bytes": 13491
   },
   "support.js": {
-   "sha256": "a35ac181303dab0924ab08387403becafff99df0ddd6a7be3b816d495ff52470",
-   "bytes": 86352
+   "sha256": "fe134a048a83eefd248be00594085e5e3c53d028792cc7456efaa347b4c25f18",
+   "bytes": 86362
   },
   "data_index.js": {
    "sha256": "0e7c416fcfd1eb2d5625edbfe371fc6d5f571678e08ec0346f9bf64868ff21c8",
    "bytes": 8932
   },
   "kits_core.js": {
-   "sha256": "ef68e34eee6b077efde12979529f06b13e0d123b56ddc980e8c558aee05ec9d4",
-   "bytes": 30070
+   "sha256": "641cf9d4f25ce51aaed1d284d92ac132c9dbb6c6a17d65c0fd1aa2bcf66f9bd9",
+   "bytes": 30106
   },
   "kits_core2.js": {
    "sha256": "5e40aa90cf6a659d7b049274693726009876f78718229b3b771c426ff1a2d02d",
@@ -103,8 +103,8 @@
    "bytes": 24334
   },
   "kits_ssr_a.js": {
-   "sha256": "a4548f133fc13a725fa30fe92d825ec8438afc46a23dee9c33f357c551e8a11c",
-   "bytes": 20088
+   "sha256": "d68b2c6db4fdbfefd75b9d32bf43b5a0eeb23f0f9bbaa7a45f47a1525e1a361f",
+   "bytes": 20577
   },
   "kits_ssr_b.js": {
    "sha256": "997311dc70c3fd3561d27714a97ea124f68000fec8607f8d0bda2eb5993420a5",
@@ -143,8 +143,8 @@
    "bytes": 11892
   },
   "changelog.js": {
-   "sha256": "459b7533e8e928fc96e45dd289ecd6873d3f2f6d9f880e71d7efd819eacda3b9",
-   "bytes": 498546
+   "sha256": "0b35290b38c974c27fee272597b0b0aff6d23fee9d2603026e2088357d01079b",
+   "bytes": 499877
   }
  },
  "data": {

@@ -129,7 +129,7 @@ CUR = {
     (5205, 'R4'): ('game', 'Exit-Buff ab R2: so von Garena am 12.12.2026 geändert (vorher schon ab R1, Spieler-Screenshot), von Emder im Spiel gemeldet; Tabelle prüft erst ab R4. Unter R4 bleibt er den Satz über, Entfernen wie Tabelle (shR4From/shR4Bench)'),
     (5402, 'R2'): ('cap', 'DEF-Technik +10 %: Text "1 Set(s)", Tabelle 2 Netzüberquerungen, Global-Mitschnitte 85 von 85. Simulator wie Tabelle'),
     (5901, 'R2'): ('cap', 'Text "bis 20 %" (4 Stapel), Tabelle bis 8 Stapel vor dem Spike (Mitschnitte bis 6), beim Spike höchstens 20 %. Simulator wie Tabelle (hjR2Table, 4.63.310)'),
-    (1506, 'R2'): ('txt', 'Offener Widerspruch (Logik): Text Serve +10 % dauerhaft, Tabelle und 5 Mitschnitt-Stellen nur beim Aufschlag aus S1 für 2 Netzüberquerungen. Simulator folgt dem Text'),
+    (1506, 'R2'): ('tab', 'Text: Serve +10 % dauerhaft; Tabelle und Mitschnitte: nur beim Aufschlag aus dem Sprungaufschlag-Skill für 2 Netzüberquerungen. Simulator wie Tabelle (fuR2Serve, 4.63.315)'),
     (2510, 'S1'): ('cap', 'Receive +15 % nur mit der nächsten Annahme, 1 Netzüberquerung: Tabelle + Mitschnitte (15 von 15). Simulator wie Tabelle (saS1Nc, 4.63.310)'),
     (1231, 'S2'): ('cap', 'Text 8 Netzüberquerungen, Tabelle 9, JP-Mitschnitte 13 von 13. Simulator wie Tabelle (oiS2Nc, 4.63.310)'),
     (2605, 'S3'): ('cap', 'Text Reflex +20 % für 2 Netzüberquerungen, Tabelle 1, Mitschnitte 9 von 9. Simulator wie Tabelle (hoS3Nc, 4.63.310)'),

@@ -196,7 +196,7 @@ K[5501] = k => {
   // [Inspired] ends when the inspired player leaves the court, and also when Oikawa himself is substituted out
   // (a test in the game, 02.11.2026: the diagonal player lost the buff when Oikawa went to the bench)
   k.on('subOut', e => { if (e.p === p) { for (const q of sim.players) q.st.inspired = false; } else e.p.st.inspired = false; });
-  const insp = q => q.onCourt && q.st.inspired;
+  const insp = q => q.onCourt && q.st.inspired && !(sim.cc.exhNoPassive && p.exh0);
   k.aura({stat: 'Awareness', val: P('S1', 2), who: insp}); k.aura({stat: 'Reflex', val: P('S1', 3), who: insp}); k.aura({stat: 'Basic', val: P('S1', 4), who: insp});
   k.aura({stat: 'Awareness', val: () => Math.min(P('S1', 7), sim.attackTempo) * P('S1', 6), who: q => q.onCourt});
   k.on('action', a => {

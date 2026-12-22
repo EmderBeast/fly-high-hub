@@ -158,7 +158,7 @@ HFH.kitApi = function (p, sim) {
   // resonance angegeben werden"): only for the match window and the sub lists (opts.explain / opts.slotTrack), the slots whose
   // numbers (P) an aura reads when it is worked out, else the ones read while it was set up; a buff gets the slot of the last
   // number its player read before it is given (its value; Sim.addBuff). The search runs without it.
-  const track = !!(sim.opts && (sim.opts.slotTrack || sim.opts.explain));
+  const track = !!(sim.opts && (sim.opts.slotTrack || sim.opts.explain)) || !!(sim.cc && sim.cc.exhNoPassive);
   let pend = new Set(), live = null;
   const inLive = (set, fn) => { const o = live; live = set; try { return fn(); } finally { live = o; } };
   const k = {
