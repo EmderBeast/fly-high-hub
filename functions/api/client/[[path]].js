@@ -40,6 +40,7 @@
 // Der Client prüft die Ed25519-Signatur (sig über die Bytes von data) mit dem eingebauten öffentlichen Schlüssel,
 // bevor er ein Modul lädt. Der Server prüft nur, wer fragt; den privaten Schlüssel kennt er nicht.
 
+import { cookies } from "../../../chat-api/cookie.js";
 const COOKIE = "hfh_s";
 const LINK_TTL = 10 * 60e3, TOKEN_DAYS = 365, MAX_COS = 4096, MAX_LOOKUP = 200, MAX_PROFILES = 6;
 const CAP_PART = 900_000, CAP_MAX = 8_000_000, CAPS_KEEP = 10, CAPS_USER_MAX = 120_000_000;
@@ -74,11 +75,6 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
 const err = (msg, status = 400) => json({ error: msg }, status);
 const loginOn = env => !!(env.ACCOUNTS_DB && env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET && env.ACCT_OFF !== "1");
 
-function cookies(req) {
-  const out = {};
-  (req.headers.get("cookie") || "").split(/;\s*/).forEach(p => { const i = p.indexOf("="); if (i > 0) out[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); });
-  return out;
-}
 function randomToken(n = 32) {
   const b = crypto.getRandomValues(new Uint8Array(n));
   return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

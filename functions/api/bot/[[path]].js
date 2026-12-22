@@ -25,6 +25,7 @@
 //   POST /api/bot/me {on, compare}
 // Testliste und Belohnungen für Mitschnitte: eigene Datei functions/api/bot/tests.js (/api/bot/tests, benutzt isBot von hier).
 
+import { cookies } from "../../../chat-api/cookie.js";
 import { ccWeek } from "../client/board.js";
 
 const COOKIE = "hfh_s";
@@ -47,11 +48,6 @@ const err = (msg, status = 400) => json({ error: msg }, status);
 async function sha256(s) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join("");
-}
-function cookies(req) {
-  const out = {};
-  (req.headers.get("cookie") || "").split(/;\s*/).forEach(p => { const i = p.indexOf("="); if (i > 0) out[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); });
-  return out;
 }
 // Nur für lokale Tests: Discord darf auf einen Test-Server auf localhost zeigen, sonst immer discord.com (wie /api/acct)
 function discordBase(env) {

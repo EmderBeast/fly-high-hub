@@ -20,6 +20,7 @@
 // Schlüssel: pv (Seitenaufrufe), pg:<seite>, visit (Besuche), uv (Besucher heute, je Gerät einmal am Tag), new (neue Besucher),
 //   src:<herkunft>, land:<einstiegsseite>, dev:mobile|desktop, app:1 (installierte App), lang:<xx>, ctry:<XX>, ev:<knopf>, evp:<knopf>|<seite>
 
+import { cookie } from "../../../chat-api/cookie.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];   // sha256 von Emders Hub-Konto-ID (wie /api/cap)
 const AREAS = new Set(["wiki", "cc", "peak", "scan", "pot", "me", "teams", "cards", "events", "tools", "pro", "video", "t", "account", "search"]);
 const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|embedly|whatsapp|telegrambot|discordbot|curl|wget|python|node-fetch|axios/i;
@@ -37,10 +38,6 @@ const none = () => new Response(null, { status: 204, headers: { "cache-control":
 async function sha256(s) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join("");
-}
-function cookie(req, name) {
-  for (const p of (req.headers.get("cookie") || "").split(/;\s*/)) { const i = p.indexOf("="); if (i > 0 && p.slice(0, i) === name) return decodeURIComponent(p.slice(i + 1)); }
-  return "";
 }
 async function isAdmin(req, env) {
   if (!env.ACCOUNTS_DB) return false;

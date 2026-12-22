@@ -15,6 +15,7 @@
 // Einstellungen (Cloudflare Pages → Variables), alle optional: HELP_MODEL (Standard claude-haiku-5-5 wie Bot/Web-Chat),
 // HELP_EFFORT (Standard high), HELP_PER_USER (10/Tag mit Hub-Konto), HELP_PER_ANON (3/Tag ohne), HELP_PER_DAY (200/Tag alle),
 // HELP_OFF=1 schaltet ab. Schlüssel: ANTHROPIC_API_KEY wie beim Web-Chat.
+import { cookie } from "../../../chat-api/cookie.js";
 import { HELP_SYSTEM, KNOW, scrubReport, scrubText, checkReport, summarize, isDevBuild } from "../../../chat-api/clienthelp.js";
 
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
@@ -35,10 +36,6 @@ async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new T
 async function tokenUser(req, db) {
   const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
   return db.prepare(`SELECT u.id FROM client_tokens t JOIN users u ON u.id = t.uid WHERE t.th = ?`).bind(await sha256(m[1])).first().catch(() => null);
-}
-function cookie(req, name) {
-  for (const p of (req.headers.get("cookie") || "").split(/;\s*/)) { const i = p.indexOf("="); if (i > 0 && p.slice(0, i) === name) return decodeURIComponent(p.slice(i + 1)); }
-  return "";
 }
 async function sessionUid(req, db) {
   const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return null;
