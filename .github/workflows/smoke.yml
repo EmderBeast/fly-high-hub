@@ -28,15 +28,15 @@ jobs:
         run: node tools/smoke/name-check.cjs .
       - name: Build links (/b/<cc|peak>/<id> with the build picture)
         run: node tools/pot/mem/link-test.mjs .
-      - name: Service tests (accounts, client, reminders, board, seen, help), a few seconds
-        run: |
-          pids=(); for t in tools/client/*-test.*js; do node "$t" & pids+=($!); done
-          ok=0; for p in "${pids[@]}"; do wait "$p" || ok=1; done; exit $ok
       - name: Knowledge of bot and web chat
         run: node tools/wissen/test.mjs
       - name: Install Playwright
         run: |
           npm install --no-save --no-package-lock playwright@1
           npx playwright install --with-deps chromium
+      - name: Service tests (accounts, client, reminders, board, seen, help), a few seconds (one needs Playwright)
+        run: |
+          pids=(); for t in tools/client/*-test.*js; do node "$t" & pids+=($!); done
+          ok=0; for p in "${pids[@]}"; do wait "$p" || ok=1; done; exit $ok
       - name: Smoke test
         run: node tools/smoke/smoke.cjs .
