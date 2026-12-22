@@ -112,3 +112,15 @@ Test: `node tools/client/help-test.mjs` (node:sqlite, Anthropic-Ersatz auf local
 
 `functions/api/client/youtube.js`: Der Discord-Bot meldet alle paar Minuten mit `PUT /api/client/youtube` die neuesten Videos und laufenden Streams der Kanäle aus `tools/discord/youtube.json`, der HFH Client liest sie mit `GET` (öffentlich, 60 s Cache) für die Startseite und den Live-Hinweis. Meldet der Bot 15 Minuten nichts, gilt niemand mehr als live. Neue Kanäle nur in `tools/discord/youtube.json` eintragen. Tabelle `client_youtube` (eine Zeile).
 Test: `node tools/client/youtube-test.mjs`.
+
+## Profile und Chat (22.12.2026)
+
+| Datei | Aufgabe |
+|---|---|
+| `chat-api/people.js` | Gemeinsames: Anmeldung (Client-Token oder Hub-Cookie), Tabellen, Textreinigung, Limits, Blockieren, Meldungen (3 verschiedene Melder blenden aus). |
+| `functions/api/client/people.js` | `/api/client/people`: Profil, Bild und Banner (Zusatzdaten entfernen, KI-Prüfung), blockieren, melden, Aufsicht und Nutzerübersicht. |
+| `functions/api/client/chat.js` | `/api/client/chat`: Räume `main`, `help`, `friends` und private Nachrichten unter Freunden. Löschfrist 30 Tage, privat 90. |
+| `client/mod/` | Seite für Emder: wartende Bilder, Meldungen, Nutzer, Sperren. |
+
+Animierte GIFs warten immer auf Emder, weil die KI nur das erste Bild sieht. Ausschalten: `PEOPLE_OFF=1`, nur den Chat: `CHAT_ROOMS_OFF=1`. Neue Tabellen mit `uid` gehören in die Löschliste in `functions/api/acct/[[path]].js`.
+Test: `node tools/client/people-test.mjs`.

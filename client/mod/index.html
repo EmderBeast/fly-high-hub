@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prüfen: Bilder, Meldungen, Nutzer – Fly High Hub</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+  :root { --bg: #0b1220; --card: #111b2e; --line: #22304a; --ink: #e7ecf5; --mute: #8b97ad; --soft: #a9b4c8; --acc: #46e0dc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { margin: 0 0 2px; font-size: 26px; } p { color: var(--soft); margin: 0 0 14px; } a { color: var(--acc); }
+  button { background: #1a2740; color: var(--ink); border: 1px solid #2c3d5e; border-radius: 9px; padding: 6px 11px; font: inherit; cursor: pointer; }
+  .msg { padding: 12px 14px; border-radius: 10px; background: #13213a; border: 1px solid #2c3d5e; }
+  .fb { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .fb.bad { border-color: #a5404f; }
+  .meta { color: var(--mute); font-size: 13px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .q { margin: 6px 0; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .find { margin: 6px 0; padding-left: 18px; color: #f3c969; font-size: 14px; }
+  .ans { white-space: pre-wrap; color: var(--soft); font-size: 14px; margin: 6px 0; overflow-wrap: anywhere; }
+  details { margin-top: 6px; } pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; background: #0d1628; padding: 10px; border-radius: 8px; max-height: 420px; overflow: auto; }
+  .tag { border-radius: 6px; padding: 0 6px; font-size: 12px; font-weight: 700; background: #2c3d5e; } .tag.bot { background: #3b2a6b; }
+  h2 { margin: 28px 0 8px; font-size: 19px; }
+  .sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+  .sum div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; color: var(--mute); font-size: 13px; }
+  .sum b { display: block; color: var(--ink); font-size: 22px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  button.go { background: #14533f; border-color: #1f7a5d; } button.no { background: #54222b; border-color: #a5404f; }
+  button:disabled { opacity: .5; cursor: default; }
+  .pics { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .pics img { max-width: 100%; max-height: 220px; border-radius: 10px; border: 1px solid var(--line); background: #0d1628; }
+  .waits { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .waits img { display: block; width: 100%; height: 200px; object-fit: contain; border-radius: 8px; background: #0d1628; margin-bottom: 8px; }
+  input { background: #0d1628; color: var(--ink); border: 1px solid #2c3d5e; border-radius: 9px; padding: 7px 11px; font: inherit; width: 100%; max-width: 320px; }
+  .usr { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .usr img, .usr .no-av { width: 34px; height: 34px; border-radius: 50%; background: #22304a; flex: none; }
+  .usr .who { flex: 1; min-width: 0; overflow-wrap: anywhere; } .usr small { display: block; color: var(--mute); }
+  .tag { color: var(--ink); white-space: nowrap; } .tag.red { background: #7d2a37; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prüfen</h1>
+  <p>Profilbilder, die auf dich warten, Meldungen aus Profilen und Chats und alle Nutzer. Nur für Emder sichtbar.</p>
+  <div id="out" class="msg" role="status">Lade …</div>
+  <div id="all" hidden>
+    <div class="sum" id="sum"></div>
+    <h2>Bilder, die warten</h2><div id="wait" class="waits"></div>
+    <h2>Meldungen</h2><div id="reps"></div>
+    <h2>Nutzer</h2>
+    <input id="q" type="search" placeholder="Name suchen" aria-label="Name suchen">
+    <div id="users"></div>
+    <p><button id="more" hidden>Ältere laden</button></p>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), API = '/api/client/people', out = $('#out');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const day = t => t ? new Date(t).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : 'nie';
+  const WHY = { spam: 'Spam', abuse: 'Beleidigung', copyright: 'Urheberrecht', personal: 'Private Daten', illegal: 'Verbotenes', other: 'Anderes' };
+  const ROOM = { main: 'Chat „main“', help: 'Chat „help“', friends: 'Freunde-Chat', private: 'Private Nachricht' };
+  const say = t => { out.hidden = !t; out.textContent = t || ''; };
+  let last = 0;
+  async function get(q) {
+    let r; try { r = await fetch(API + q, { credentials: 'same-origin' }); } catch (e) { say('Keine Verbindung.'); return null; }
+    if (r.status === 401 || r.status === 403) { out.hidden = false; $('#all').hidden = true; out.innerHTML = 'Nur für Emder. <a href="/api/acct/login?back=%2Fclient%2Fmod%2F">Mit Discord anmelden</a>, danach kommst du automatisch hierher zurück.'; return null; }
+    if (!r.ok) { say('Fehler ' + r.status); return null; }
+    return r.json();
+  }
+  async function post(body) {
+    try { const r = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (r.ok) return true; say('Nicht gespeichert, Fehler ' + r.status); }
+    catch (e) { say('Nicht gespeichert, keine Verbindung.'); }
+    return false;
+  }
+  const banBtn = (n, ban) => `<button data-ban="${n}" data-on="${ban ? 0 : 1}">${ban ? 'Sperre aufheben' : 'Schreiben sperren'}</button>`;
+  async function lists() {
+    const d = await get('?mod=1'); if (!d) return false;
+    $('#wait').innerHTML = d.wait.map(x => `<div class="fb"><img src="${API}?img=${esc(x.id)}" alt="Wartendes Bild von ${esc(x.name)}">
+      <b>${esc(x.name)}</b><div class="meta"><span>${x.kind === 'banner' ? 'Banner' : 'Profilbild'}</span><span>${Math.round(x.size / 1024)} KB</span><span>${day(x.at)}</span></div>
+      ${x.why ? `<div class="meta">Prüfung: ${esc(x.why)}</div>` : ''}
+      <div class="acts"><button class="go" data-mod="i:${esc(x.id)}" data-on="0">Freigeben</button><button class="no" data-mod="i:${esc(x.id)}" data-on="1">Ablehnen und löschen</button></div></div>`).join('') || '<p>Nichts wartet.</p>';
+    $('#reps').innerHTML = d.reports.map(x => `<div class="fb ${x.hidden ? 'bad' : ''}">
+      <div class="meta"><span class="tag">${x.target[0] === 'p' ? 'Profil' : esc(ROOM[x.room] || 'Nachricht')}</span><span>${x.n} ${x.n === 1 ? 'Meldung' : 'Meldungen'}</span><span>${day(x.last)}</span>${x.hidden ? '<span class="tag red">ausgeblendet</span>' : ''}</div>
+      <div class="q">${x.gone ? '<i>Inhalt ist schon gelöscht</i>' : esc(x.name)}</div>${x.text ? `<div class="ans">${esc(x.text)}</div>` : ''}
+      ${(x.pics || []).length ? `<div class="pics">${x.pics.map(i => `<img src="${API}?img=${esc(i)}" alt="Bild aus dem gemeldeten Profil">`).join('')}</div>` : ''}
+      <div class="meta">Grund: ${Object.entries(x.reasons).map(([k, n]) => esc(WHY[k] || k) + (n > 1 ? ' ×' + n : '')).join(', ')}</div>
+      ${x.notes.map(n => `<div class="ans">„${esc(n)}“</div>`).join('')}
+      <div class="acts"><button class="go" data-mod="${esc(x.target)}" data-on="0">${x.hidden ? 'Wieder zeigen' : 'In Ordnung'}</button><button class="no" data-mod="${esc(x.target)}" data-on="1">Ausblenden</button>${x.user ? banBtn(x.user, x.ban) : ''}</div></div>`).join('') || '<p>Keine offenen Meldungen.</p>';
+    return true;
+  }
+  async function users(more) {
+    const q = $('#q').value.trim(), d = await get('?users=1&q=' + encodeURIComponent(q) + (more ? '&before=' + last : '')); if (!d || q !== $('#q').value.trim()) return;
+    $('#sum').innerHTML = [[d.total, 'Hub-Konten'], [d.week, 'neu in 7 Tagen'], [d.client, 'mit verbundenem Client'], [d.today, 'Client in 24 Stunden'], [d.online, 'gerade online']].map(([n, t]) => `<div><b>${(+n || 0).toLocaleString('de-DE')}</b>${t}</div>`).join('');
+    const html = d.users.map(x => `<div class="usr">${/^\d+\/(a_)?[0-9a-f]{32}$/.test(x.avatar || '') ? `<img src="https://cdn.discordapp.com/avatars/${x.avatar}.png?size=64" alt="" loading="lazy">` : '<span class="no-av"></span>'}
+      <div class="who">${esc(x.name)} ${x.ban ? '<span class="tag red">gesperrt</span>' : ''} ${x.hidden ? '<span class="tag red">Profil ausgeblendet</span>' : ''}<small>Konto seit ${day(x.created)} · ${x.client ? 'Client zuletzt ' + day(x.client) : 'ohne Client'}</small></div>${banBtn(x.n, x.ban)}</div>`).join('');
+    if (more) $('#users').insertAdjacentHTML('beforeend', html); else $('#users').innerHTML = html || '<p>Niemand gefunden.</p>';
+    if (d.users.length) last = d.users[d.users.length - 1].n;
+    $('#more').hidden = d.users.length < 100;
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('button[data-mod], button[data-ban]'); if (!b) return;
+    b.disabled = true;
+    const ok = await post(b.dataset.mod ? { op: 'mod', target: b.dataset.mod, on: +b.dataset.on } : { op: 'ban', n: +b.dataset.ban, on: +b.dataset.on });
+    if (!ok) { b.disabled = false; return; }
+    say(''); await lists(); if (b.dataset.ban) await users();
+  });
+  let t; $('#q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => users(), 250); });
+  $('#more').addEventListener('click', () => users(true));
+  (async () => { if (await lists()) { say(''); $('#all').hidden = false; users(); } })();
+})();
+</script>
+</body>
+</html>
