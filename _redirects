@@ -1,0 +1,21 @@
+# Weiterleitungen für Cloudflare Pages: Quelle Ziel Code. Alte Adressen gehen damit weiter (gespeicherte Seiten, Links, Bot, Client).
+# - Eine Weiterleitung gewinnt immer gegen eine Datei unter derselben Adresse. Adressen von functions/ sieht diese Datei nicht.
+# - Feste Regeln oben, Regeln mit * oder :name unten: nach der ersten Platzhalter-Regel zählt Cloudflare jede weitere zu den
+#   höchstens 100 Platzhalter-Regeln (feste: höchstens 2.000). Kommentare nur in einer eigenen Zeile.
+
+# ==== 1. Feste Regeln ====
+
+# --- Kartenbilder, die auch in peak/img/ lagen: seit 23.12.2026 nur in cc/img/ ---
+/peak/img/215604-BtjfO8db.jpg /cc/img/215604-BtjfO8db.jpg 301
+/peak/img/215703-B7QSLRLg.jpg /cc/img/215703-B7QSLRLg.jpg 301
+/peak/img/235704-ACNII2Wd.jpg /cc/img/235704-ACNII2Wd.jpg 301
+/peak/img/245605-CL2YZtUM.jpg /cc/img/245605-CL2YZtUM.jpg 301
+/peak/img/5604-Djb97XZQ.png /cc/img/5604-Djb97XZQ.png 301
+/peak/img/5605-Bbpc39GH.png /cc/img/5605-Bbpc39GH.png 301
+/peak/img/5703-DqYVHtX_.png /cc/img/5703-DqYVHtX_.png 301
+/peak/img/5704-BEFwY0eQ.png /cc/img/5704-BEFwY0eQ.png 301
+
+# ==== 2. Regeln mit Platzhalter ====
+
+# --- Ausgelagerte Bilder von Peak: seit 23.12.2026 mit denen der CC-Seite in cc/img/x/ (Name = Prüfsumme) ---
+/peak/img/x/* /cc/img/x/:splat 301
