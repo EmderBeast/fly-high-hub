@@ -55,10 +55,13 @@ async function collect(req, env) {
   if (!sums.size) return;
   if (!await take(db, await anon(req, db, "csp"), "csp", MINE) || !await take(db, "all", "csp", ALL)) return;
   await ensure(db);
-  await db.batch([...sums.values()].map(s => db.prepare(
-    `INSERT INTO csp_reports (day, rule, page, what, n) SELECT ?1, ?2, ?3, ?4, ?5
-      WHERE (SELECT COUNT(*) FROM csp_reports WHERE day = ?1) < ?6 OR EXISTS (SELECT 1 FROM csp_reports WHERE day = ?1 AND rule = ?2 AND page = ?3 AND what = ?4)
-      ON CONFLICT(day, rule, page, what) DO UPDATE SET n = n + excluded.n`).bind(day(), s.rule, s.page, s.what, s.n, GROUPS)));
+  // Bekannte Gruppen zählen weiter, danach kommen neue dazu, bis der Tag voll ist. Wie viele es heute sind, wird einmal je Sendung gezählt, nicht je Meldung
+  const today = day(), list = JSON.stringify([...sums.values()].map(s => [s.rule, s.page, s.what, s.n]));
+  const add = (not, end) => `INSERT INTO csp_reports (day, rule, page, what, n) SELECT ?1, value ->> 0, value ->> 1, value ->> 2, value ->> 3 FROM json_each(?2)
+    WHERE ${not} EXISTS (SELECT 1 FROM csp_reports WHERE day = ?1 AND rule = value ->> 0 AND page = value ->> 1 AND what = value ->> 2) ${end}`;
+  await db.batch([
+    db.prepare(add("", `ON CONFLICT(day, rule, page, what) DO UPDATE SET n = n + excluded.n`)).bind(today, list),
+    db.prepare(add("NOT", `LIMIT MAX(0, ?3 - (SELECT COUNT(*) FROM csp_reports WHERE day = ?1))`)).bind(today, list, GROUPS)]);
 }
 
 export async function onRequest({ request: req, env }) {
