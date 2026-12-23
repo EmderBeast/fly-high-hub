@@ -281,12 +281,12 @@
     const pr = ls.get('hfh-cc-sim-v1:profiles', null), ro = pr && pr.mine && pr.mine.roster;
     if (ro) for (const k in ro) { const q = ro[k], x = q && (q.skill || q.skills); if (!x) continue; const t = (x.S1 || 0) + (x.S2 || 0) + (x.S3 || 0) + (x.S4 || 0); if (t) sk.set(+(q.id || k), t); }
     let peakF = null, ccF = null;
-    const cap = kontoCap || ls.get('hfh:konto:cap:peak', null);
-    if (cap && window.HFHKonto && HFHKonto.formations) {
+    const cap = kontoCap || ls.get('hfh:konto:cap:peak', null), kept = cap ? null : ls.get('hfh:konto:teams', null);   // kept: Peak hat den Mitschnitt schon übernommen (peak-inv.js)
+    if (kept || (cap && window.HFHKonto && HFHKonto.formations)) {
       try {
-        const acc = { players: [], formations: HFHKonto.formations(cap) }, x = HFHSave.fromAccount(acc);
+        const x = HFHSave.fromAccount({ players: [], formations: kept ? kept.teams : HFHKonto.formations(cap) });
         peakF = x.peakF; ccF = x.ccF;
-        const ss = HFHKonto.skillSums(cap); for (const id in ss) if (ss[id]) sk.set(+id, ss[id]);
+        const ss = kept ? kept.sk : HFHKonto.skillSums(cap); for (const id in ss) if (ss[id]) sk.set(+id, ss[id]);
       } catch (e) { /* alter Mitschnitt ohne 0x0B01 */ }
     }
     const kr = ls.get('hfh:konto:res', null), res = Object.assign({}, (kr && kr.res) || {});
