@@ -1,11 +1,11 @@
 // Meldungen der Browser zur Schutz-Regel in _headers (Content-Security-Policy): Lädt eine Seite etwas, das die Regel nicht vorsieht,
 // schickt der Browser eine Meldung hierher. So fällt auf, was fehlt, bevor die Regel etwas blockiert. (23.12.2026)
 //   POST /api/csp   vom Browser, zwei Formate: application/csp-report (report-uri) und application/reports+json (report-to). Antwort immer 204
-//   GET  /api/csp   nur Emder: {from, rows: [{day, rule, page, what, n}]}
+//   GET  /api/csp   nur Emder: {from, groups, rows: [{rule, page, what, n, last}]}   30 Tage zusammengezählt, das Häufigste zuerst, groups = wie viele es sind
 //
 // Datenschutz: Gespeichert werden nur Tageszahlen je Gruppe, zum Beispiel "2026-12-23 | img-src | /cc/ | https://example.com | 3". Keine IP,
 // kein Browser, keine Konto-ID, von Adressen nur die Seite ohne alles nach dem "?" und von fremden Adressen nur der Rechnername.
-// Nach 30 Tagen ist jede Gruppe weg. Die Meldungen kann jeder fälschen, darum die festen Grenzen und nur kurze, einfache Zeichen.
+// Nach 30 Tagen ist jede Gruppe weg (KEEP in chat-api/limit.js). Die Meldungen kann jeder fälschen, darum die festen Grenzen und nur kurze, einfache Zeichen.
 // Test: tools/client/csp-test.mjs
 import { json, err, schema, userOf } from "../../chat-api/people.js";
 import { take, anon } from "../../chat-api/limit.js";
@@ -15,6 +15,8 @@ const DAYS = 30, GROUPS = 200;            // Tage und verschiedene Gruppen je Ta
 const MINE = 30, ALL = 2000;              // Sendungen je Tag: ein Anschluss, alle zusammen
 const BODY = 64_000, REPORTS = 20;        // Zeichen und Meldungen je Sendung
 const day = (ago = 0) => new Date(Date.now() - ago * 864e5).toISOString().slice(0, 10);
+
+const LOCAL = /\.(local|localhost|localdomain|lan|home|box|ip|internal|intranet|private|corp|arpa)$/;   // Endungen, die es nur im eigenen Netz gibt
 
 // Was der Browser gemeldet hat: ein Wort (inline, eval, data, blob …) oder eine Adresse, von der nur der Rechnername bleibt
 function source(b, host) {
@@ -26,7 +28,9 @@ function source(b, host) {
   if (!/^(https?|wss?)$/i.test(kind)) return null;                          // Erweiterungen des Browsers (chrome-extension: …)
   let u; try { u = new URL(b); } catch (e) { return null; }
   if (u.host === host) return "self";
-  if (/^[\d.]+$|^\[|^localhost$/.test(u.hostname)) return "Adresse aus Zahlen";   // eigener Rechner oder eigenes Netz des Besuchers
+  const name = u.hostname.replace(/\.$/, "");
+  if (/^[\d.]+$|^\[/.test(name)) return "Adresse aus Zahlen";
+  if (!name.includes(".") || LOCAL.test(name)) return "eigenes Netz";       // Geräte beim Besucher zu Hause heißen oft wie ihr Besitzer
   return `${u.protocol}//${u.host}`.slice(0, 80);
 }
 /** Eine Meldung → {rule, page, what} oder null, wenn sie nicht zu dieser Seite gehört. */
@@ -51,10 +55,10 @@ async function collect(req, env) {
   if (!sums.size) return;
   if (!await take(db, await anon(req, db, "csp"), "csp", MINE) || !await take(db, "all", "csp", ALL)) return;
   await ensure(db);
-  await db.batch([db.prepare(`DELETE FROM csp_reports WHERE day < ?`).bind(day(DAYS)), ...[...sums.values()].map(s => db.prepare(
+  await db.batch([...sums.values()].map(s => db.prepare(
     `INSERT INTO csp_reports (day, rule, page, what, n) SELECT ?1, ?2, ?3, ?4, ?5
       WHERE (SELECT COUNT(*) FROM csp_reports WHERE day = ?1) < ?6 OR EXISTS (SELECT 1 FROM csp_reports WHERE day = ?1 AND rule = ?2 AND page = ?3 AND what = ?4)
-      ON CONFLICT(day, rule, page, what) DO UPDATE SET n = n + excluded.n`).bind(day(), s.rule, s.page, s.what, s.n, GROUPS))]);
+      ON CONFLICT(day, rule, page, what) DO UPDATE SET n = n + excluded.n`).bind(day(), s.rule, s.page, s.what, s.n, GROUPS)));
 }
 
 export async function onRequest({ request: req, env }) {
@@ -67,6 +71,7 @@ export async function onRequest({ request: req, env }) {
   const u = await userOf(req, env);
   if (!u || !u.admin) return err("forbidden", 403);
   await ensure(env.ACCOUNTS_DB);
-  const rs = await env.ACCOUNTS_DB.prepare(`SELECT day, rule, page, what, n FROM csp_reports WHERE day >= ? ORDER BY day DESC, n DESC LIMIT 500`).bind(day(DAYS)).all();
-  return json({ from: day(DAYS), rows: rs.results || [] });
+  const { results } = await env.ACCOUNTS_DB.prepare(`SELECT rule, page, what, SUM(n) AS n, MAX(day) AS last, COUNT(*) OVER () AS groups FROM csp_reports
+    WHERE day > ? GROUP BY rule, page, what ORDER BY n DESC, last DESC LIMIT 50`).bind(day(DAYS)).all();
+  return json({ from: day(DAYS - 1), groups: results.length ? results[0].groups : 0, rows: results.map(({ groups, ...r }) => r) });
 }

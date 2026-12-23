@@ -3,6 +3,7 @@
 import { onRequest, group } from "../../functions/api/csp.js";
 import { fakeD1, sha256 } from "./d1.mjs";
 import { ADMIN_H } from "../../chat-api/people.js";
+import { take } from "../../chat-api/limit.js";
 
 let bad = 0;
 const ok = (c, t) => { console.log((c ? "ok   " : "FAIL ") + t); if (!c) bad++; };
@@ -24,8 +25,12 @@ const today = new Date().toISOString().slice(0, 10);
 
 { clear(); const dump = () => raw.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all().map(t => JSON.stringify(raw.prepare(`SELECT * FROM "${t.name}"`).all())).join("\n");
   await call([neu("img-src", "https://a.example/geheim/wer.png?token=geheim", HOST + "/client/link/?code=GEHEIM-1#geheim"), neu("connect-src", "http://192.168.178.20:8080/geheim"), neu("connect-src", "http://localhost:9000/geheim"), neu("font-src", "data:font/woff2;base64,R0VIRUlN"), neu("worker-src", "blob:" + HOST + "/geheim")], { ip: "9.8.7.6" });
-  ok(all() === "connect-src /wiki/ Adresse aus Zahlen 2 | font-src /wiki/ data 1 | img-src /client/link/ https://a.example 1 | worker-src /wiki/ blob 1", "nur Seite und Herkunft: " + all());
+  ok(all() === "connect-src /wiki/ Adresse aus Zahlen 1 | connect-src /wiki/ eigenes Netz 1 | font-src /wiki/ data 1 | img-src /client/link/ https://a.example 1 | worker-src /wiki/ blob 1", "nur Seite und Herkunft: " + all());
   ok(!/geheim|9\.8\.7\.6|192\.168|token/i.test(dump()), "nirgends IP, Browser, Rest der Adresse, Quelltext oder Herkunftsseite"); }
+
+{ clear(); const names = ["http://max-pc:3000/x", "http://max-pc.local/x", "http://Max-PC.Local./x", "http://fritz.box/", "http://nas.lan", "http://pi.home:81/", "http://a.b.home.arpa/", "http://x.internal/", "http://speedport.ip/", "http://localhost:1/", "http://hub.localhost/"];
+  for (const [i, n] of names.entries()) await call(neu("connect-src", n), { ip: "1.1.3." + i });
+  ok(all() === `connect-src /wiki/ eigenes Netz ${names.length}`, "Namen von Geräten im eigenen Netz werden nicht gespeichert: " + all()); }
 
 { clear(); const no = [old("img-src", "https://a.example/", "https://fremd.example/cc/"), old("img-src", "chrome-extension://abcdef/x.png"), old("img-src", "moz-extension://abc/x"), old("<b>böse</b>", "https://a.example/"), old("img-src", ""), old("img-src", "kein link"), neu("img-src", "https://a.example/", "nix"), null, 7, "x", {}, { "csp-report": 5 }, { type: "csp-violation" }];
   for (const [i, r] of no.entries()) await call(r, { ip: "1.1.2." + i });
@@ -43,9 +48,11 @@ const today = new Date().toISOString().slice(0, 10);
   ok(rows().length === 200, "höchstens 20 Meldungen je Sendung und 200 Gruppen am Tag (" + rows().length + ")");
   await call(neu("img-src", "https://h0-0.example/"), { ip: "6.6.7.1" }); await call(neu("img-src", "https://neu.example/"), { ip: "6.6.7.2" });
   ok(rows().length === 200 && rows().find(r => r.what === "https://h0-0.example").n === 2, "bekannte Gruppen zählen weiter, neue nicht mehr");
-  const ago = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10); clear();
-  await call(neu("img-src", "https://a.example/")); for (const n of [29, 31]) raw.prepare(`INSERT INTO csp_reports VALUES (?, 'img-src', '/', 'https://alt.example', 1)`).run(ago(n));
-  await call(neu("img-src", "https://a.example/"), { ip: "6.6.7.3" }); ok(rows().map(r => r.day).sort().join() === [ago(29), today].join(), "nach 30 Tagen ist eine Gruppe weg"); }
+  // Die Frist gilt auch ohne neue Meldung: jeder Dienst mit einer Grenze löscht am ersten Aufruf des Tages mit
+  const ago = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), now = Date.now; clear();
+  for (const n of [0, 28, 29]) raw.prepare(`INSERT INTO csp_reports VALUES (?, 'img-src', '/', 'https://alt.example', 1)`).run(ago(n));
+  const left = async later => { Date.now = () => now() + later * 864e5; try { await take(db, "wer", "share", 5); } finally { Date.now = now; } return rows().map(r => r.day).sort().join(); };
+  ok(await left(1) === [ago(28), today].join() && await left(29) === today && await left(30) === "", "nach 30 Tagen ist eine Gruppe weg, auch wenn keine neue Meldung kommt"); }
 
 { fail.on = /csp_reports/; const a = await call(neu("img-src", "https://a.example/"), { ip: "7.7.7.7" }); fail.on = null;
   ok(a.s === 204 && (await call(neu("img-src", "https://a.example/"), { e: {} })).s === 204, "Datenbank gestört oder nicht verbunden: der Browser bekommt trotzdem 204");
@@ -54,7 +61,11 @@ const today = new Date().toISOString().slice(0, 10);
   const get = tok => call(null, { method: "GET", h: tok ? { cookie: "hfh_s=" + tok } : {} }); ADMIN_H.push(await sha256("d1"));
   const [none, other, me] = [await get(), await get("d2".repeat(20)), await get("d1".repeat(20))];
   ok(none.s === 403 && other.s === 403 && !/example/.test(none.t + other.t), "Übersicht: ohne Konto und mit fremdem Konto gesperrt");
-  const r = JSON.parse(me.t).rows; ok(me.s === 200 && r.length === 2 && r[0].day === today && r[0].what === "https://a.example" && r[0].n === 2, "Emder sieht die Gruppen, neueste zuerst");
+  ok(me.s === 200 && JSON.parse(me.t).rows.length === 0, "Emder sieht die Übersicht, noch ohne Meldungen");
+  const old5 = new Date(Date.now() - 5 * 864e5).toISOString().slice(0, 10), put = raw.prepare(`INSERT INTO csp_reports VALUES (?, 'img-src', ?, ?, ?)`);
+  for (let d = 0; d < 4; d++) for (let i = 0; i < 200; i++) put.run(new Date(Date.now() - d * 864e5).toISOString().slice(0, 10), "/cc/", `https://h${d}-${i}.example`, 1);
+  put.run(old5, "/wiki/", "https://oft.example", 40); put.run(today, "/wiki/", "https://oft.example", 2);
+  const r = JSON.parse((await get("d1".repeat(20))).t); ok(r.groups === 801 && r.rows.length < 200 && r.rows[0].what === "https://oft.example" && r.rows[0].n === 42 && r.rows[0].last === today, "das Häufigste zuerst, über alle Tage zusammengezählt, auch bei 800 anderen Gruppen: " + JSON.stringify(r.rows[0]));
   ok((await call(null, { method: "PUT" })).s === 405, "andere Methoden: 405"); }
 
 console.log(bad ? `\n${bad} Fehler` : "\nalles ok"); process.exitCode = bad ? 1 : 0;

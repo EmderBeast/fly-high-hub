@@ -129,13 +129,13 @@
     if (!r.ok) { out.textContent = 'Fehler ' + r.status + '. Läuft die Seite auf fly-high-hub.pages.dev?'; return; }
     data = await r.json(); out.hidden = true; app.hidden = false; render(); reports();
   }
-  // Meldungen zur Schutz-Regel (functions/api/csp.js), über die Tage zusammengezählt
+  // Meldungen zur Schutz-Regel (functions/api/csp.js), 30 Tage zusammengezählt, das Häufigste zuerst
   async function reports() {
-    let rows; try { rows = (await (await fetch('/api/csp', {credentials: 'same-origin'})).json()).rows; } catch (e) {}
-    if (!rows) { $('csp').innerHTML = '<p class="empty">Gerade nicht erreichbar.</p>'; return; }
-    const sum = {}; for (const r of rows) { const k = `${r.what} auf ${r.page} (${r.rule})`; sum[k] = (sum[k] || 0) + r.n; }
-    const list = Object.entries(sum).sort((a, b) => b[1] - a[1]).slice(0, 25);
-    $('csp').innerHTML = list.length ? '<table>' + list.map(([k, n]) => `<tr><td><span class="lbl" title="${esc(k)}">${esc(k)}</span></td><td class="n">${fmt(n)}</td></tr>`).join('') + '</table>' : '<p class="empty">Keine Meldungen. Alles, was die Seiten laden, ist vorgesehen.</p>';
+    let d; try { d = await (await fetch('/api/csp', {credentials: 'same-origin'})).json(); } catch (e) {}
+    const el = $('csp'), rows = d && d.rows; if (!rows) { el.innerHTML = '<p class="empty">Gerade nicht erreichbar.</p>'; return; }
+    if (!rows.length) { el.innerHTML = '<p class="empty">Keine Meldungen. Alles, was die Seiten laden, ist vorgesehen.</p>'; return; }
+    el.innerHTML = '<table>' + rows.map(r => { const t = esc(`${r.what} auf ${r.page} (${r.rule}), zuletzt ${r.last.slice(8)}.${r.last.slice(5, 7)}.`); return `<tr><td><span class="lbl" title="${t}">${t}</span></td><td class="n">${fmt(r.n)}</td></tr>`; }).join('') + '</table>'
+      + (d.groups > rows.length ? `<p class="hint">Dazu ${fmt(d.groups - rows.length)} seltenere.</p>` : '');
   }
 
   function render() {
