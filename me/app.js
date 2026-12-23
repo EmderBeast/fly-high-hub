@@ -652,6 +652,13 @@
 
   // ---------------------------------------------------------------- Seitenwechsel, Klicks
   const PAGES = { 'for-you': renderMe, save: renderSave, banners: renderBanners, 'jp-preview': renderJp, meta: renderMeta, leaderboard: renderLb, club: renderLb };
+  // Weitere Seiten stehen in eigenen Dateien, die VOR app.js geladen werden und sich in HFHMEPAGES eintragen (23.12.2026):
+  //   (window.HFHMEPAGES = window.HFHMEPAGES || []).push({ id: 'pick', nav: ['Welche SP?', 'Which SP?'], render(A, el) {…}, click(A, e) {…}, change(A, e) {…} })
+  // A = Werkzeuge dieser App (Daten, eigene Karten, Texte, Bausteine). click/change geben true zurück, wenn sie den Klick behandelt haben.
+  const MODS = window.HFHMEPAGES || [];
+  const A = { D, P, saveP, ls, T, esc, num, pc, md, card, name, head, pl, teamHtml, perHtml, regSeg, needCards, importBox, bannerHint, nextBanner, fmtDate, days, inDays, owned, ownedSources, ccPlan, peakPlan, saveInputs, toCC, go, toast, $,
+    get de() { return de; }, get cur() { return cur; }, show: showPage, again: () => { if (cur) PAGES[cur](); } };
+  MODS.forEach(m => { PAGES[m.id] = () => m.render(A, $('#pg-' + m.id)); });
   let cur = null;
   function showPage(p) {
     document.querySelector("dialog.club-review[open]")?.close();
@@ -671,12 +678,15 @@
   function applyLang() {
     de = lang() === 'de'; document.documentElement.lang = de ? 'de' : 'en';
     const TX = { brand: ['Für dich', 'For you'], brandSub: ['Tipps für dein Konto', 'tips for your account'], navMe: ['Für dich', 'For you'], navSave: ['Worauf sparen?', 'What to save for?'], navBan: ['Banner-Wert', 'Banner worth'], navJp: ['JP-Vorschau', 'JP preview'], navMeta: ['Meta-Bericht', 'Meta report'], navLb: ['Bestenlisten', 'Leaderboards'] };
+    MODS.forEach(m => { if (m.nav) TX['nav:' + m.id] = m.nav; });
     document.querySelectorAll('[data-t]').forEach(el => { const t = TX[el.dataset.t]; if (t) el.textContent = de ? t[0] : t[1]; });
     LB.cc[1] = T('bester Score', 'best score'); LB.peak[1] = T('Punkte', 'points'); LB.mg[1] = T('Trefferquote', 'hit rate');
     if (cur) PAGES[cur]();
   }
   document.querySelector('.snav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showPage(b.dataset.tab); });
+  const mod = () => MODS.find(m => m.id === cur);
   document.addEventListener('click', e => {
+    const m = mod(); if (m && m.click && m.click(A, e)) return;
     if (e.target.closest('[data-club-region]') && !lbWeek) lbWeek = 'now';
     const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
     const rg = e.target.closest('[data-reg]'); if (rg) { P.reg = rg.dataset.reg; saveP(); PAGES[cur](); return; }
@@ -701,6 +711,7 @@
     if (e.target.closest('#kontoTake')) takeKonto(e.target.closest('#kontoTake'));
   });
   document.addEventListener('change', e => {
+    const m = mod(); if (m && m.change && m.change(A, e)) return;
     if (e.target.id === 'clubAccount') {
       clubChoice[P.reg === 'jp' ? 'jp' : 'gl'] = e.target.value;
       return renderLb();
