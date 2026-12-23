@@ -37,6 +37,10 @@ async function main(argv) {
   const items = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "client", "tests", "list.json"), "utf8")).items;
   const matches = [];
   for (const f of argv) await read(f, matches, 4e6);
+  // dieselbe Aufnahme liegt auf dem PC oft mehrmals: jedes Match nur einmal, in der längsten Fassung
+  const one = new Map();
+  for (const m of matches) { const old = one.get(m.id); if (!old || m.keys.length > old.keys.length) one.set(m.id, m); }
+  matches.length = 0; matches.push(...one.values());
   const n = (pvp) => matches.filter((m) => m.pvp === pvp).length;
   const k = stats(matches, items);
   fs.writeFileSync(out, JSON.stringify({ matches: matches.length, friend: n(FRIEND), cc: n(CC), k }) + "\n");

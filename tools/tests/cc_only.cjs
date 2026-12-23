@@ -3,7 +3,7 @@
 // Liest echte Garena-Relay-Mitschnitte, zählt je Test: in wie vielen Freundschaftsspielen die Karte auf dem Feld stand, wie oft
 // er sich dort zeigte, und in anderen Matches ab dem wievielten Ballwechsel. Ergebnis nur Schlüssel und Zahlen, keine Namen.
 "use strict";
-const fs = require("fs"), path = require("path"), readline = require("readline"), zlib = require("zlib");
+const fs = require("fs"), path = require("path"), readline = require("readline"), zlib = require("zlib"), crypto = require("crypto");
 const S = require(path.join(__dirname, "..", "..", "client", "tests", "scan.cjs"));
 
 const FRIEND = 21, CC = 9;
@@ -63,14 +63,14 @@ function match(lines, lu) {
       });
     } catch (e) { /* unlesbarer Frame */ }
   }
-  return { pvp: lu.pvp, on: [...on], keys: [...keys], first, entered };
+  return { id: lu.id, pvp: lu.pvp, on: [...on], keys: [...keys], first, entered };
 }
 
 // rate = höchstens so viele Bytes je Sekunde lesen (0 = ohne Bremse), für einen PC, auf dem gerade anderes läuft
 async function read(file, matches, rate = 0) {
   let cur = null, lu = null, bytes = 0, lines = 0;
   const start = Date.now();
-  const flush = () => { if (cur && lu) matches.push(match(cur, lu)); cur = null; lu = null; };
+  const flush = () => { if (cur && lu) matches.push(match(cur, lu)); cur = null; lu = null; };   // id = Aufstellungs-Paket, gegen Kopien derselben Aufnahme
   for await (const line of readline.createInterface({ input: fs.createReadStream(file, { encoding: "utf8" }), crlfDelay: Infinity })) {
     bytes += line.length + 1;
     if (rate && ++lines % 100 === 0) { const wait = bytes / rate * 1000 - (Date.now() - start); if (wait > 0) await new Promise((r) => setTimeout(r, wait)); }
@@ -81,7 +81,7 @@ async function read(file, matches, rate = 0) {
     let body; try { body = bodyOf(o); } catch (e) { continue; }
     if (mid === 0x0302) {
       let l = null; try { l = S.lineup(body); } catch (e) { l = null; }
-      if (l && l.home.slots.length) { flush(); cur = []; lu = l; }
+      if (l && l.home.slots.length) { flush(); cur = []; lu = l; lu.id = crypto.createHash("sha256").update(body).digest("hex").slice(0, 16); }
       continue;
     }
     if (cur) cur.push({ mid, body });
