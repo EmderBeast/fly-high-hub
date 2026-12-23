@@ -161,14 +161,20 @@ const LS = o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k
     // Was hier geplant ist, bleibt geplant, und jedes Teil gibt es einmal: im Inventar des Spiels, bei jemand anderem, an zwei Charakteren geplant, gesperrt
     const scan = (sr, opt) => p.evaluate(([sr, b, c, opt, tl]) => { const A = HFH.ccApi(), S = A.S, mk = eval(tl), slot = ['I', 'II', 'III', 'IV', 'V', 'VI'], plan = () => ({ set4: 'Power Rise', set2: 'Precise Set', buff: {}, slots: mk('sr').map(x => ({ ...x })), own: true });
       S.potShared = !!opt.alle; S.roster[sr].pot = plan(); if (opt.zwei) { const n = A.clone(S.roster[sr]); n.id = c; S.roster[c] = Object.assign(A.clone(S.roster[c]), { pot: plan() }); }
-      const t = mk('sr').map((x, j) => ({ slot: slot[j], set: x.set, lv: x.lv, main: x.main, rolls: x.subs, lock: !!opt.zu })), pl = (id, pots) => ({ id, lv: 80, stars: 6, skills: { S1: 3, S2: 3, S3: 3, S4: 4 }, memory: null, pots });
+      const eins = mk('sr').map((x, j) => ({ slot: slot[j], set: x.set, lv: x.lv, main: x.main, rolls: x.subs, lock: !!opt.zu })), t = opt.doppelt ? [...eins, ...eins] : eins, pl = (id, pots) => ({ id, lv: 80, stars: 6, skills: { S1: 3, S2: 3, S3: 3, S4: 4 }, memory: null, pots });
       A.scanImport(opt.traeger ? { hfhscan: 1, src: 'mitschnitt', players: [pl(sr, []), pl(b, t)], pots: [] } : { hfhscan: 1, pots: t });
       const w = A.rcPieces().filter(q => Object.keys(q.rolls || {}).length), r = { plan: ((S.roster[sr].pot || {}).slots || []).filter(Boolean).length, wahl: w.length, wo: [...new Set(w.map(q => q.src))].join() }; S.potShared = false; return r; }, [sr, ids[1], ids[2], opt, TEILE]);
     let r = await scan(sr, {}); ok(r.plan === 6 && r.wahl === 6 && r.wo === 'unlocked', `geplant, liegt im Inventar des Spiels: sechs Teile, nicht zwölf, und keines gilt als angelegt (${JSON.stringify(r)})`);
     r = await scan(sr, { zu: true }); ok(r.wahl === 6 && r.wo === 'locked', `im Spiel gesperrt: das Schloss kommt aus dem neuen Stand (${JSON.stringify(r)})`);
     r = await scan(sr, { traeger: true }); ok(r.plan === 6 && r.wahl === 6 && r.wo === 'eq', `alle Teile im Spiel weitergegeben: sie zählen einmal, der Plan bleibt (${JSON.stringify(r)})`);
     r = await scan(sr, { zwei: true }); ok(r.wahl === 6, `an zwei Charakteren geplant: trotzdem sechs Teile (${JSON.stringify(r)})`);
-    r = await scan(sr, { traeger: true, alle: true }); ok(r.plan === 6 && r.wahl === 6, `Potentials für alle Teams gemeinsam: auch da einmal (${JSON.stringify(r)})`);
+    r = await scan(sr, { alle: true }); ok(r.plan === 6 && r.wahl === 6, `Potentials für alle Teams gemeinsam: auch da einmal (${JSON.stringify(r)})`);
+    // zwei gleiche Teile im Inventar, an zwei Charakteren geplant: es bleiben zwei
+    r = await scan(sr, { zwei: true, doppelt: true }); ok(r.wahl === 12, `zwei gleiche Teile, an zwei Charakteren geplant: es bleiben zwei Stück (${JSON.stringify(r)})`);
+    // von Hand eingetragen und angelegt, ohne Scan: das trägt er
+    const hand = await p.evaluate(([id, tl]) => { const A = HFH.ccApi(), S = A.S, mk = eval(tl), slot = ['I', 'II', 'III', 'IV', 'V', 'VI'], t = mk('hand'); S.profiles.mine.pots = { list: t.map((x, j) => ({ uid: x.uid, slot: slot[j], set: x.set, lv: x.lv, main: x.main, rolls: x.subs, char: null })) }; S.roster[id].pot = null; const m = Object.values(S.team.slots).find(x => x && x.id === id); m.pot = { set4: 'Power Rise', set2: 'Precise Set', buff: {}, slots: t, own: true }; A.save();
+      return [...new Set(A.rcPieces().filter(q => String(q.uid).startsWith('fremdhand')).map(q => q.src + '/' + (q.char === id)))].join(); }, [ids[1], TEILE]);
+    ok(hand === 'eq/true', `von Hand eingetragen und angelegt: gilt als getragen (${hand})`);
     // „Werte übernehmen“ für einen Charakter, der noch in keinem Kader steht, aber in einem eigenen Reiter: zurück heißt auch dort zurück
     await p.evaluate(ids => { const A = HFH.ccApi(), S = A.S, T = A.clone(S.team); S.teams.splice(1); S.teams.push({ name: 'Zweites', team: A.clone(S.team) }); delete S.roster[ids[3]]; S.team.slots[4] = null; S.teams[1].team.slots[4].lv = 71; T.guest = true; T.slots[4].lv = 22; S.teams.push({ name: 'Geteilt', team: T }); A.switchTeam(2); A.setNav('lineup'); A.renderAll(); }, ids);
     const zwei = () => p.evaluate(() => HFH.ccApi().S.teams[1].team.slots[4].lv), vor = await zwei();
