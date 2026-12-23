@@ -78,6 +78,21 @@ let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? "ok  " : "FE
     }
     ok(!p.errs.length, "Handy ohne JavaScript-Fehler " + p.errs.slice(0, 2).join(" | ")); await p.context().close();
   };
-  try { await Promise.all([pc(), hilfe(), uebersicht(), handy()]); } catch (e) { bad++; console.error(e); }
+  // Schmales Handy: der Knopf „How it works“ steht rechts oben und darf nichts vom Namen verdecken (auch nicht das Schild „Club Contest“)
+  const schmal = async () => {
+    const p = await open("cc/potentials", { width: 360, height: 740 }, { isMobile: true, hasTouch: true });
+    for (const [h, name] of [["cc/potentials", "Potentials Club Contest"], ["me/save", "What to save for?"], ["me/for-you", "For you"]]) {
+      await go(p, h); await kopf(p, h, name); const f = app(p, h); await f.locator(".hero .hub-how:visible").first().waitFor({ timeout: 15000 });
+      const drauf = await f.evaluate(() => { const k = [...document.querySelectorAll(".hero .hub-how")].find(e => e.offsetParent !== null).getBoundingClientRect(), h1 = [...document.querySelectorAll(".hero > h1:first-child")].find(e => e.offsetParent !== null), r = document.createRange(); r.selectNodeContents(h1);
+        return [...r.getClientRects(), ...[...h1.children].map(e => e.getBoundingClientRect())].some(t => t.right > k.left + 1 && t.left < k.right - 1 && t.bottom > k.top + 1 && t.top < k.bottom - 1); });
+      ok(!drauf, `${h} bei 360 px: der Hilfe-Knopf verdeckt nichts vom Namen`);
+    }
+    // Kopfleiste: Schalter CC | Peak, Pin und Seitenname passen, „Reload“ steht dafür im Menü
+    for (const h of ["wiki/home", "cc/lineup", "me/save"]) { await go(p, h); const l = await bis(p, () => leiste(p), v => v && !v.ab && !v.ueber); ok(l && !l.ab && !l.ueber, `${h} bei 360 px: Kopfleiste passt`); }
+    await p.locator("#menuBtn").click(); const neu = p.locator("#side .reloadSide"); await neu.waitFor({ timeout: 5000 }); await neu.click();
+    ok(await bis(p, () => p.evaluate(() => !document.body.classList.contains("drawer")), Boolean), "„Reload“ im Menü schließt das Menü und lädt die Seite neu");
+    await p.context().close();
+  };
+  try { await Promise.all([pc(), hilfe(), uebersicht(), handy(), schmal()]); } catch (e) { bad++; console.error(e); }
   await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : "\nalles ok"); process.exit(bad ? 1 : 0);
 })();

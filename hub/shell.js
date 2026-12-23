@@ -370,9 +370,11 @@
   function curId() { return cur ? cur + "/" + subOf(cur) : ""; }
   // Hat gerade jemand eine andere Seite gewählt und das Ereignis „hashchange“ ist noch unterwegs, darf setHash (läuft auch von selbst, wenn eine
   // App fertig geladen ist) die neue Adresse nicht mit der alten überschreiben: der Klick wäre sonst weg.
+  // Ohne den Filter-Teil (?o=new …) verglichen: den schreibt die Videoseite selbst in die Adresse (vidUrlSync in wiki.js), ganz ohne Ereignis.
   let hashAt = location.hash;
+  const bare = h => h.split("?")[0];
   function setHash() {
-    const moved = location.hash !== hashAt;   // hashAt zieht erst das Ereignis nach: hook() ruft setHash mehrmals hintereinander
+    const moved = bare(location.hash) !== bare(hashAt);   // hashAt zieht erst das Ereignis nach: hook() ruft setHash mehrmals hintereinander
     const raw = curArea ? curArea : cur + (subOf(cur) ? "/" + subOf(cur) : ""), h = curArea ? raw : pretty(raw);
     const hv = location.hash.slice(1), qi = hv.indexOf("?");   // Filter-Teil der Videoseiten (?o=new …) bleibt stehen, solange die Seite gleich ist
     if (!moved && (qi > 0 ? hv.slice(0, qi) : hv) !== h) { history.replaceState(null, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : "")); hashAt = location.hash; }
@@ -394,10 +396,11 @@
     if (i >= 0 && PAGES[id][i]) sub[id] = PAGES[id][i];
   }
   function frameHash(id, h) { try { frames[id].contentWindow.location.hash = h; return true; } catch (e) { return false; } }
+  const hookT = {};   // laufender Takt je App: reloadFrame() beendet ihn, sonst klickt er noch in die alte Seite und verbraucht den Wunsch
   function hook(id) {
     let tries = 0;
-    embed(id);
-    const t = setInterval(() => {
+    embed(id); clearInterval(hookT[id]);
+    const t = hookT[id] = setInterval(() => {
       embed(id);
       const bs = navButtons(id);
       if (bs.length || ++tries > 80) {
@@ -572,6 +575,7 @@
       <div class="opt optm"><span>${PX[L()].mode}</span>${modeCtl()}</div>
       <button type="button" class="ibtn prefOpen">⚙️ ${PX[L()].btn}</button>
       <button type="button" class="ibtn orderOpen">↕ ${PX[L()].orderBtn}</button>
+      <button type="button" class="ibtn reloadSide">↻ ${t.reload}</button>
       ${ver ? `<div class="ver">${esc(ver)}</div>` : ""}</div>`;
     if (side.__h !== h) { side.__h = h; side.innerHTML = h; bindSide(); }
   }
@@ -588,6 +592,7 @@
     el.querySelectorAll(".mode [data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
     el.querySelectorAll(".prefOpen").forEach(b => b.addEventListener("click", () => openPrefs()));
     el.querySelectorAll(".orderOpen").forEach(b => b.addEventListener("click", () => openPrefs("order")));
+    el.querySelectorAll(".reloadSide").forEach(b => b.addEventListener("click", () => { closeDrawer(); document.getElementById("reload").click(); }));   // schmale Handys: steht hier statt oben
   }
   // Menüleiste oben (PC/Tablet): Start, Bereiche mit Aufklapp-Menü, angeheftete Seiten, Sprache und Profi-Ansicht
   // Leiste passt sich an (17.12.2026, Emder wollte die Emojis vor den Reitern zurück): erst kurze Namen (f1), dann enger und ohne
@@ -1299,7 +1304,7 @@
       }, 700);
     } catch (e) {}
   }
-  function reloadFrame(id) { want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on"); frames[id].src = TABS[id]; }
+  function reloadFrame(id) { clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on"); frames[id].src = TABS[id]; }
   function proOn() { return store("hfh:pro") === "1"; }
   function setPro(on) { store("hfh:pro", on ? "1" : "0"); for (const id in frames) syncPro(id); applyPrefs(); }
   function syncPro(id) {

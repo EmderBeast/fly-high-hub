@@ -292,6 +292,9 @@ html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { backgro
   #area .card .cd { font-size:12.5px; }
 }
 @media (max-width:360px) { #area .cards { grid-template-columns:1fr; } }
+/* Schmale Handys (Galaxy S und kleiner, 360 px): oben war kein Platz für Seitennamen, Schalter und Pin. „Neu laden“ steht hier im Menü, nicht in der Leiste */
+#side .reloadSide { display:none; }
+@media (max-width:399px) { #top #reload { display:none; } #side .reloadSide { display:inline-flex; } #top .chatbtn { padding-inline:7px !important; } }
 
 /* ==========================================================================
    Design-Feinschliff (13.12.2026) – umgesetzte Tipps aus UI-Design-Videos:

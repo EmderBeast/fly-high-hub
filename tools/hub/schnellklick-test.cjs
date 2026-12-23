@@ -41,5 +41,27 @@ const PAARE = [["cc/potentials", "peak/potentials", "/pot/", "perfect-peak"], ["
     const gut = unterwegs === hs.join(" ") && ist === soll + " " + soll; if (!gut) bad++;
     console.log(`${gut ? "ok  " : "FEHLER "} Neu laden, dabei ${hs.join(" → ")}: unterwegs ${unterwegs}, am Ende ${ist}`);
   }
-  await c.close(); await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : "\nalles ok"); process.exit(bad ? 1 : 0);
+  await c.close();
+  // Videoseite sortiert (die Seite schreibt ?o=new selbst in die Adresse), danach im Wiki eine Karte geöffnet: die Adresse muss mitgehen
+  const video = async () => {
+    const c = await b.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: "block" }), p = await c.newPage(), adr = () => p.evaluate(() => location.hash.slice(1));
+    const bis = async h => { for (let i = 0; i < 100 && await adr() !== h; i++) await p.waitForTimeout(50); return adr(); };
+    await p.goto(`${BASE}/index.html#wiki/videos`); let f; for (let i = 0; i < 400 && !(f = p.frames().find(f => f.url().includes("/wiki/"))); i++) await p.waitForTimeout(20);
+    const wahl = f.locator('select:visible:has(option[value="new"])').first(); await wahl.waitFor({ timeout: 20000 }); await wahl.selectOption("new");
+    const mit = await bis("wiki/videos?o=new"); await f.evaluate(() => { location.hash = "player-5704"; }); const karte = await bis("wiki/player-5704");
+    const gut = mit === "wiki/videos?o=new" && karte === "wiki/player-5704"; if (!gut) bad++;
+    console.log(`${gut ? "ok  " : "FEHLER "} Videos sortiert (${mit}), dann eine Karte geöffnet: ${karte}`); await c.close();
+  };
+  // Konto-Abgleich lädt eine App neu, kaum dass sie da ist: der Takt aus der alten Seite darf den Wunsch nicht verbrauchen
+  const abgleich = async (seite, id, tab, ms) => {
+    const c = await b.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: "block" }), p = await c.newPage();
+    await p.addInitScript(({ id, ms }) => { if (window !== window.top) return; const t = setInterval(() => { const f = document.querySelector("#panel-" + id); if (!f || !window.HFHShell) return; clearInterval(t);
+      f.addEventListener("load", () => setTimeout(() => { HFHShell.reloadFrames(); window.__neu = 1; }, ms), { once: true }); }, 4); }, { id, ms });
+    await p.goto(`${BASE}/index.html#${seite}`); await p.waitForFunction(() => window.__neu, null, { timeout: 20000 }).catch(() => {});
+    await p.waitForFunction(() => !document.querySelector("#load.on"), null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1200);
+    const h = await p.evaluate(() => location.hash.slice(1)), t = await p.frames().find(f => f.url().includes(`/${id}/`)).evaluate(() => { const e = document.querySelector('.snav [data-tab][aria-current], .snav [data-tab][aria-selected="true"]'); return e && e.dataset.tab; });
+    const gut = h === seite && t === tab; if (!gut) bad++; console.log(`${gut ? "ok  " : "FEHLER "} ${seite}, Konto-Abgleich ${ms} ms nach dem Laden: ${h}, Menü „${t}“`); await c.close();
+  };
+  await Promise.all([video(), ...[["peak/resonance", "reso", "peak"], ["me/save", "me", "save"]].map(async x => { for (const ms of [20, 110]) await abgleich(...x, ms); })]);
+  await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : "\nalles ok"); process.exit(bad ? 1 : 0);
 })();
