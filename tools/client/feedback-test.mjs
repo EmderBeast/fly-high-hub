@@ -67,6 +67,13 @@ ok((await call("boss", { op: "delete", id: bug.id })).s === 200 && (await call("
   ok((await list("", "?hub=1")).s === 403 && (await list("Bearer " + TOK.u, "?hub=1")).s === 403, "auch diese Liste nur mit Bot-Schlüssel");
   srv.close();
 }
+// Die zweite Adresse des Hubs (workers.dev) schickt ihre Meldungen hierher und darf die Antwort lesen, sonst niemand
+{
+  const from = async (origin, method = "POST", text = "Von der zweiten Adresse") => (await onRequest({ env, request: new Request("https://x/api/client/feedback", { method, headers: { origin, "cf-connecting-ip": "7.7.8.1" }, body: method === "POST" ? JSON.stringify({ text, kind: "bug", page: "hub:events" }) : undefined }) }));
+  const W = "https://fly-high-hub.emder.workers.dev", a = await from(W), short = await from(W, "POST", "x");
+  ok(a.status === 200 && a.headers.get("access-control-allow-origin") === W && a.headers.get("vary") === "origin" && !a.headers.has("access-control-allow-credentials") && short.status === 400 && short.headers.get("access-control-allow-origin") === W, "die zweite Adresse des Hubs darf die Antwort lesen, auch eine Absage");
+  ok(!(await from("https://fremd.example")).headers.has("access-control-allow-origin") && !(await from(W + ".fremd.example")).headers.has("access-control-allow-origin") && !(await from(W, "GET")).headers.has("access-control-allow-origin"), "keine andere Seite, und Listen gar nicht");
+}
 // Was unkenntlich wird und was lesbar bleibt: ein Datum und Links zu YouTube und Discord sind oft der Beleg
 {
   const D = "https://discord.com/channels/123456789012345678/234567890123456789/345678901234567890";

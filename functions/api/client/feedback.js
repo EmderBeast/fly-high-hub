@@ -57,7 +57,13 @@ async function adminUid(uid, env) {
 const row = r => ({ id: r.id, at: r.at, kind: r.kind, text: r.text, page: r.page || "", version: r.version || "", lang: r.lang || "",
   name: r.name || "", status: r.status, note: r.note || "" });
 
-export async function onRequest({ request: req, env }) {
+const SECOND = "https://fly-high-hub.emder.workers.dev";   // zweite Adresse des Hubs: schickt ihre Meldungen hierher und darf die Antwort lesen
+export async function onRequest(ctx) {
+  const r = await answer(ctx);
+  if (ctx.request.method === "POST" && ctx.request.headers.get("origin") === SECOND) { r.headers.set("access-control-allow-origin", SECOND); r.headers.set("vary", "origin"); }
+  return r;
+}
+async function answer({ request: req, env }) {
   const db = env.ACCOUNTS_DB; if (!db) return err("Suggestions are switched off at the moment", 503);
   await ensure(db);
   const url = new URL(req.url), now = Date.now();
