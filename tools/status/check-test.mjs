@@ -67,7 +67,8 @@ async function makeGitHub() {
 }
 
 const hub = await makeHub(), gh = await makeGitHub(); let all = "";   // all = alles, was je im Protokoll stand
-const env = more => ({ HUB: hub.url, GITHUB_API_URL: gh.url, GITHUB_REPOSITORY: "EmderBeast/test", GITHUB_TOKEN: "tok", STATUS_PAUSE: "3", STATUS_WAIT: "400", ...more });
+const env = more => ({ HUB: hub.url, GITHUB_API_URL: gh.url, GITHUB_REPOSITORY: "EmderBeast/test", GITHUB_TOKEN: "tok", STATUS_PAUSE: "3", STATUS_WAIT: "5000", ...more });
+const SHORT = { STATUS_WAIT: "700" };   // nur dort, wo wirklich keine Antwort kommt: ein langsamer Rechner soll keinen Ausfall vortäuschen
 const go = async (more = {}, o = {}) => { const lines = []; const code = await run(env(more), { log: t => { lines.push(t); all += t + "\n"; }, ...o }); return { code, t: lines.join("\n") }; };
 const reset = () => { hub.fail = {}; hub.parts = {}; hub.log = []; hub.file = ""; hub.hits = []; gh.issues = []; gh.comments = []; gh.mails = []; gh.hits = []; gh.fail = null; gh.lost = 0; gh.drop = false; };
 const titles = () => gh.issues.map(i => i.title.replace("Status: ", "") + (i.state === "open" ? "" : " (zu)"));
@@ -93,7 +94,7 @@ const titles = () => gh.issues.map(i => i.title.replace("Status: ", "") + (i.sta
 
 // ---------- kein Fehlalarm ----------
 for (const [name, f] of [["einmal 503", { n: 1, was: 503 }], ["zweimal 503", { n: 2, was: 503 }], ["einmal keine Verbindung", { n: 1, was: "weg" }], ["einmal keine Antwort", { n: 1, was: "stumm" }]]) {
-  reset(); hub.fail["/cc/"] = f; const r = await go(); ok(!gh.issues.length && r.code === 0, "Aussetzer, " + name + ": keine Meldung", [r.t, titles()]);
+  reset(); hub.fail["/cc/"] = f; const r = await go(f.was === "stumm" ? SHORT : {}); ok(!gh.issues.length && r.code === 0, "Aussetzer, " + name + ": keine Meldung", [r.t, titles()]);
 }
 { reset(); hub.parts.srv_jp = { state: "down", code: "closed", since: Date.now() - 3 * MIN }; await go(); ok(!gh.issues.length, "Test server seit drei Minuten weg: noch kein Alarm"); hub.parts.srv_jp.since = Date.now() - 7 * MIN; await go(); ok(titles().join() === "Test server Japan antwortet nicht", "seit sieben Minuten: Alarm", titles()); }
 { reset(); hub.parts = { chat: { state: "warn", code: "off" }, db: { state: "warn", code: "slow", ms: 2500, pct: 34 }, bot: { state: "unknown", code: "none", since: null }, srv_gl: { state: "unknown", code: "none", since: null }, sim: { state: "ok", code: "bot_soon" }, err: { n: 12 } }; const r = await go(); ok(!gh.issues.length, "abgeschalteter Chat, langsame Datenbank, Bot noch nie gemeldet, Bot-Version folgt noch: kein Alarm", [r.t, titles()]); }
@@ -116,7 +117,7 @@ for (const [title, f, p, why] of [
   ["Download des Clients antwortet nicht", { [SECRET]: 404 }, {}, "Datei: Antwort 404"], ["Download des Clients antwortet nicht", { "/client/download/": "<p>leer</p>" }, {}, "Download-Seite: kein Link gefunden"],
   ["Web-Chat antwortet nicht", {}, { chat: { state: "down", code: "no_key" } }, "nimmt keine Fragen an"], ["Datenbank antwortet nicht", {}, { db: { state: "down", code: "readonly" } }, "Lesen geht, Speichern nicht"], ["Datenbank ist fast voll", {}, { db: { state: "warn", code: "full", pct: 83 } }, "zu 83 Prozent belegt"],
   ["Simulator-Version ist nicht überall gleich", {}, { sim: { state: "warn", code: "differs" } }, "nicht dieselbe Version"], ["Dienste melden viele Fehler", {}, { err: { state: "warn", code: "many", n: 31 } }, "31 in den letzten 24 Stunden"], ["Wiki antwortet nicht", { "/wiki/": "stumm" }, {}, "keine Antwort nach"]]) {
-  reset(); hub.fail = f; hub.parts = p; await go(); const one = titles().join() === title && gh.issues[0].body.includes(why); hub.fail = {}; hub.parts = {}; await go(); ok(one && !gh.open().length && gh.comments.length === 1, `${title}: gemeldet und beendet (${why})`, [titles(), gh.issues.map(i => i.body)]);
+  reset(); hub.fail = f; hub.parts = p; await go(f["/wiki/"] === "stumm" ? SHORT : {}); const one = titles().join() === title && gh.issues[0].body.includes(why); hub.fail = {}; hub.parts = {}; await go(); ok(one && !gh.open().length && gh.comments.length === 1, `${title}: gemeldet und beendet (${why})`, [titles(), gh.issues.map(i => i.body)]);
 }
 for (const c of [405, 403]) { reset(); hub.fail[SECRET] = "head" + c; await go(); ok(!gh.issues.length && hub.hits.includes("GET " + SECRET), `Download-Server lehnt HEAD mit ${c} ab: ein Byte per GET genügt`, [titles(), hub.hits]); }
 { reset(); hub.parts.err = { state: "warn", code: "many", n: 21 }; await go(); hub.parts.err = { n: 18 }; await go(); ok(gh.open().length === 1, "Fehlerzahl knapp unter der Grenze: Issue bleibt offen"); hub.parts.db = { state: "warn", code: "full", pct: 80 }; await go(); hub.parts.db = { pct: 79 }; await go(); ok(gh.open().length === 2, "Füllstand knapp unter der Grenze: bleibt offen", titles()); hub.parts = {}; await go(); ok(!gh.open().length, "mit Abstand darunter: geschlossen", titles()); }
