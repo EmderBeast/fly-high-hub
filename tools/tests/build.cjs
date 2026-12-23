@@ -141,6 +141,14 @@ for (const m of D.memories) {
   items.push(it);
 }
 
+// Tests, die ein Freundschaftsspiel (bis 5 Punkte) praktisch nie zeigt: nur in Club Contest (cc 1: außerhalb gesperrt) oder
+// unklar (ccq 1: nicht gesperrt). Aus echten Mitschnitten mit node tools/tests/cc_only.cjs; gilt auch für :out/:lib/:bench.
+const CC = JSON.parse(fs.readFileSync(path.join(__dirname, "cc.json"), "utf8"));
+for (const it of items) {
+  const k = it.k.replace(/:(out|lib|bench)$/, "");
+  if (CC.only.includes(k)) it.cc = 1; else if (CC.unclear.includes(k)) it.ccq = 1;
+}
+
 const out = { v: new Date().toISOString().slice(0, 10), data: D.version, sim: H.sim, need: NEED, half: 0.5, own: BASE.matches, servers: SERVERS, tiers: TIERS,
   kinds: { s: "Skill", r: "Resonance", n: "From the bench", u: "Court, then bench", l: "Libero swap", b: "Bond", m: "Memory" },
   // Hinweis je Art, den Seite, Bot und Client an jedem Eintrag dieser Art zeigen
