@@ -13,10 +13,24 @@ const HUB = path.resolve(__dirname, "../.."), CHAT = path.join(HUB, "chat-api");
 const read = (...p) => fs.readFileSync(path.join(HUB, ...p), "utf8").replace(/\r/g, "");
 const fest = (f) => read("tools", "wissen", "fest", f).trim();
 
-const wiki = require("./wiki.cjs")(HUB), extra = require("./extra.cjs")(HUB), cc = require("./cc.cjs")(HUB);
+const wiki = require("./wiki.cjs")(HUB), extra = require("./extra.cjs")(HUB, wiki.release), cc = require("./cc.cjs")(HUB, wiki.release);
+// geprüfte Regeln des Spiels (fest/funde.json): neue Funde kommen dorthin, jede mit eigenen Testfragen
+const funde = require("./funde.cjs")(HUB);
 
 // ---------- die acht Bestteams komplett, aus den fertigen Discord-Beiträgen ----------
-const plain = (s) => String(s || "").replace(/\*\*|https?:\/\/\S+/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\n{2,}/g, "\n").trim();
+// Erst die Links [Name](Adresse) auflösen, dann nackte Adressen und Fettschrift. Andersherum fraß die Adresse alles bis zum nächsten Leerzeichen,
+// und in "Was ist neu" fehlten Namen und Klammern.
+const plain = (s) => String(s || "").replace(/\[([^\]]*)\]\([^)\s]*\)/g, "$1").replace(/\*\*|https?:\/\/[^\s)*]+/g, "").replace(/\n{2,}/g, "\n").trim();
+// "Why this team works" nennt je Karte Skilltexte: auch dort den Hinweis anhängen, was im Spiel anders ist
+const spiel = require("./spiel.cjs")(HUB);
+const raw = (() => { const w = {}; w.window = w; require("vm").runInNewContext(read("wiki/lib/hfh-data.js"), w); return w.HFH_RAW; })();
+const idOf = new Map(raw.characters.map((c) => [c.name.toLowerCase(), c.id]));
+const inGame = (txt) => { let id = 0; return txt.split("\n").map((l) => {
+  // Überschrift einer Karte: "Name · 5.0 % of points", ohne Punkteanteil nur "Name"
+  if (!l.startsWith("› ")) { id = idOf.get(l.split(" · ")[0].toLowerCase()) || 0; return l; }
+  const part = l.match(/^› (Skill|Resonance) (\d)/);
+  return part && id ? l + spiel.player(id, part[1][0] + part[2]) : l;
+}).join("\n"); };
 const OPP = { r: "Receive", p: "Power", q: "Quick", b: "Block" }, OWN = { r: "Power", p: "Block", q: "Receive", b: "Quick" };
 const teamChunks = [], coachLines = [];
 for (const post of JSON.parse(read("discord", "content.json")).forums["top-teams"].posts) {
@@ -32,7 +46,7 @@ for (const post of JSON.parse(read("discord", "content.json")).forums["top-teams
   teamChunks.push({ kind: "cc-team", max: 9000, title: `Best CC team ${reg} vs ${opp} (own specialty ${OWN[m[2]]}): lineup and settings`, keys,
     text: `The ${name} of the CC simulator ${cc.version}, everything fully built. Page: https://fly-high-hub.pages.dev/#cc/meta\n${join(rest)}\nCoach: ${coach}.${extra.pasOf(co)}` });
   teamChunks.push({ kind: "cc-team", max: 7000, title: `Best CC team ${reg} vs ${opp}: why it works`, keys: `${keys} why works reason skills`,
-    text: `Why the ${name} works (CC simulator ${cc.version}):\n${join(why)}` });
+    text: `Why the ${name} works (CC simulator ${cc.version}):\n${inGame(join(why))}` });
 }
 if (teamChunks.length !== 16) throw new Error("Es fehlen Bestteams in discord/content.json");
 
@@ -41,15 +55,25 @@ const coaches = ["# Coaches", "",
   ...wiki.chunks.filter((c) => c.kind === "coach").map((c) => "- " + c.text.replace(/^Coach /, "").replace(/ \(values per level separated by \/\)$/, "")),
   "", "## Coach der besten CC-Teams", ...coachLines].join("\n");
 
-const peak = require("./peak-text.cjs")(path.join(HUB, "peak")).trim();
+const peak = require("./peak-text.cjs")(path.join(HUB, "peak"), wiki.release).trim();
 const files = {
-  "10-beste-teams.md": cc.teams.trim(), "11-tierliste.md": cc.tier.trim(), "12-peak.md": peak, "14-coaches.md": coaches,
+  "10-beste-teams.md": `${cc.teams.trim()}\n\n${extra.soonText(cc.jpRank)}`, "11-tierliste.md": cc.tier.trim(), "12-peak.md": peak, "14-coaches.md": coaches,
   "15-hub-seite.md": fest("15-hub-seite.md").replace("{{SEITEN}}", require("./seiten.cjs")(HUB)),
-  "16-ssr-cc.md": fest("16-ssr-cc.md"), "17-formel.md": fest("17-formel.md"), "18-videos.md": fest("18-videos.md"),
+  "16-ssr-cc.md": fest("16-ssr-cc.md").replace("{{TEAMS}}", () => cc.lower), "17-formel.md": `${fest("17-formel.md")}\n\n${funde.short}`, "18-videos.md": fest("18-videos.md"),
 };
 
-// gemessene Memory-Vergleiche (tools/mem-wissen.cjs), Auswechsel-Wissen (tools/sub-wissen.cjs), Videos (tools/video/vid-wissen.cjs)
-const more = ["memwissen", "subwissen", "vidwissen"].flatMap((f) => JSON.parse(read("chat-api", f + ".json")).chunks);
+// gemessene Memory-Vergleiche, Auswechsel-Wissen, Videos, Simulator gegen echte Matches
+const more = ["memory", "auswechslung", "videos", "genau"].flatMap((f) => require(`./${f}.cjs`)(HUB).chunks);
+// Sätze in Videos, die nicht stimmen: im Wissen steht das Richtige, das Video selbst bleibt, bis es neu gemacht wird
+const VIDFIX = [
+  ["When your players with Scoring Ace touch the ball, each PERFECT touch by your team this round increases its power by 20 percent of the corresponding stats, up to 300 percent maximum, lasting 2 net crossings.",
+    "Each PERFECT touch by your team this round gives all your players on the court 20 percent more power (the video reads out the game text, which only names the Scoring Ace)."],
+  ["then makes the Scoring Ace's touches stronger", "then makes the touches of all your players on the court stronger"],
+  ["+20 % power for the Scoring Ace's touches this round", "+20 % power for all your players on the court this round"],
+  // Der Wechselplan des Teams (JP gegen Receive) nimmt ihn schon nach Ballwechsel 1 raus
+  ["Aran from Winter Sports, Pos 4, out after rally 2.", "Aran from Winter Sports, Pos 4, out after rally 1."],
+];
+for (const [a, b] of VIDFIX) { let n = 0; for (const c of more) if (/^video/.test(c.kind) && c.text.includes(a)) { c.text = c.text.replaceAll(a, b); n++; } if (!n) throw new Error("Satz im Video-Wissen nicht mehr da, VIDFIX aufräumen: " + a); }
 // "Was ist neu" nach Spiel-Updates (discord/update.json, dieselben Texte wie in #announcements): die letzten drei
 const news = JSON.parse(read("discord", "update.json")).posts.slice(-3).map((p) => ({
   kind: "update", max: 4000, title: `What's new: ${plain(p.embeds[0].title)}`, keys: `what's new game update latest patch neu neues ${p.date}`,
@@ -57,22 +81,30 @@ const news = JSON.parse(read("discord", "update.json")).posts.slice(-3).map((p) 
 }));
 // "Reicht R2 oder braucht die Karte R4?" je Karte (reso/data.js, tools/reso/build.cjs)
 const reso = require("./reso.cjs")(HUB).chunks;
-const chunks = [...wiki.chunks, ...teamChunks, ...cc.chunks, ...extra.chunks, ...reso, ...more, ...news];
+// laufende und kommende Events mit Belohnungen; die kurze Liste (hub.events) kommt in den <today>-Block
+const events = require("./events.cjs")(HUB);
+const chunks = [...wiki.chunks, ...funde.chunks, ...teamChunks, ...cc.chunks, ...extra.chunks, ...reso, ...more, ...news, ...events.chunks];
 const SITE = "https://fly-high-hub.pages.dev/";
 for (const c of chunks) c.text = String(c.text || "").replace(/https:\/\/claude\.ai\/artifact\/Hzk2J5V4nWn73TZ7fp58Mx/g, SITE);
-const hub = { ...wiki, chunks };
+// Die Suche (chat-api/hub.js und der Bot) zeigt je Eintrag höchstens max Zeichen, ohne Angabe 3000 (Spieler 5000). Längeres war bisher still
+// abgeschnitten: bei 101 Karten fehlte das Ende des Tierlisten-Tests.
+for (const c of chunks) if (c.text.length > (c.max || (c.kind === "player" ? 5000 : 3000))) {
+  if (c.text.length > 9000) throw new Error(`Eintrag zu lang: ${c.title} (${c.text.length} Zeichen)`);
+  c.max = c.text.length;
+}
+const hub = { ...wiki, events: events.list, chunks };
 
 const NAME = new RegExp("\\bE" + "mre\\b");
 const write = (f, txt) => {
   if (NAME.test(txt)) throw new Error("echter Name in " + f);
   fs.writeFileSync(path.join(HUB, f), txt);
 };
-const body = { version: cc.version, files, hub };
+// Testfragen zu den Funden nur für den Bot (test/): die Suche prüft tools/wissen/test.mjs hier im Hub, die Antwort des Modells der Bot
+const body = { version: cc.version, files, hub: { ...hub, findings: funde.tests } };
 write("discord/wissen.json", JSON.stringify({ hash: crypto.createHash("sha1").update(JSON.stringify(body)).digest("hex").slice(0, 12), ...body }));
 
 // ---------- Web-Chat ----------
-const { window: w } = (() => { const c = {}; c.window = c; require("vm").runInNewContext(read("wiki/lib/hfh-data.js"), c); return c; })();
-const simChars = Object.values(w.HFH_RAW.characters).map((c) => ({ id: c.id, name: c.name, rarity: c.rarity }));
+const simChars = raw.characters.map((c) => ({ id: c.id, name: c.name, rarity: c.rarity }));
 // JSON.parse auf einen Text ist beim Start schneller als ein riesiges Objekt
 write("chat-api/daten.js", `// Erzeugt mit tools/wissen/build.cjs. Nicht von Hand ändern.\nexport default JSON.parse(${JSON.stringify(JSON.stringify({ ...hub, simChars }))});\n`);
 const wissen = Object.entries({ "00-ueber-emder.md": fest("00-ueber-emder.md"), ...files }).map(([f, t]) => `<datei name="${f}">\n${t}\n</datei>`).join("\n\n");

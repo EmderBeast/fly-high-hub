@@ -63,12 +63,12 @@ const S = {
    Die übersetzten Spieltexte dazu (lib/tr-game.js, 1,2 MB, für die Startseite lib/tr-kern-de.js …) braucht nur, wer nicht Englisch liest. */
 window.HFHLade = (() => {
   const HK = ["herkunft", "herkunft-checks", "herkunft-texte"], VI = ["vidmeta"], EX = ["exercising"], RE = ["banner", "rechner", "diaev", "packs-data", "packs", "pullplan"];
-  const PLAN = { wiki: [], teambuilder: [], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
+  const PLAN = { wiki: [], teambuilder: ["com"], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
     events: ["matchguess"], clubcontest: [], formula: ["formel"], sources: HK, substitutions: ["subs"], simacc: ["simacc"], tierlist: [], diamanten: RE, gacha: RE,
     exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: HK };
   const VOLL = S.lang === "en" ? ["hfh-data"] : ["hfh-data", "tr-game"], KERN = S.lang === "en" ? ["hfh-kern"] : ["hfh-kern", "tr-kern-" + S.lang];
   for (const h in PLAN) if (h !== "wiki") PLAN[h] = [...VOLL, ...PLAN[h]];
-  const ADR = { diaev: "lib/diaev.js?v=1", "packs-data": "lib/packs-data.js?v=1", packs: "lib/packs.js?v=1", pullplan: "lib/pullplan.js?v=6", vidcom: "lib/vidcom.js?v=2", com: "../com/lib.js?v=1" };
+  const ADR = { diaev: "lib/diaev.js?v=1", "packs-data": "lib/packs-data.js?v=1", packs: "lib/packs.js?v=1", pullplan: "lib/pullplan.js?v=6", vidcom: "lib/vidcom.js?v=2", com: "../com/lib.js?v=2" };
   // Namen aus dem Hub und ältere Namen -> Name im Wiki (wiki/#players, wiki/#diamond-calculator …)
   const ALIAS = { "home": "wiki", "startseite": "wiki", "team-builder": "teambuilder", "cc-videos": "ccvideos", "peak-videos": "peakvideos", "spieler": "players", "schulen": "schools", "banner": "banners", "release-plan": "releases",
     "kommende-events": "events", "club-contest": "clubcontest", "formel": "formula", "herkunft": "sources", "auswechslung": "substitutions", "sim-accuracy": "simacc", "sim-genauigkeit": "simacc", "tier-list": "tierlist", "diamond-calculator": "diamanten", "diamanten-rechner": "diamanten",
@@ -91,12 +91,10 @@ window.HFHLade = (() => {
   } catch (e) {}
 
   const adr = (d) => ADR[d] || "lib/" + d + ".js";
-  const vorlauf = (href, as) => { const l = document.createElement("link"); l.rel = "preload"; l.as = as; l.href = href; document.head.appendChild(l); };
-  function vorab(d) { if (da.has(d) || vorgeladen.has(d)) return; vorgeladen.add(d); vorlauf(adr(d), "script"); }
+  function vorab(d) { if (da.has(d) || vorgeladen.has(d)) return; vorgeladen.add(d); const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = adr(d); document.head.appendChild(l); }
   const start0 = () => { const l = braucht(kommt || hier()); return l.length ? l : KERN; };   // Dateien der ersten Seite
   // Die Skripte stehen ganz unten in dieser Datei: hier schon anfordern, sonst beginnt ihr Laden erst, wenn sie ganz da ist
   ["werte", "release", "relorder", "builder", "codes", "events", "wiki"].concat(start0()).forEach(vorab);
-  if (imHub) vorlauf("/hub/theme.css", "style");   // der Hub legt sein Aussehen gleich nach dem Laden darüber; käme es später, rückte noch etwas
   function hole(d) {   // eine Datei, höchstens einmal
     if (da.has(d)) return Promise.resolve();
     if (!unterwegs.has(d)) unterwegs.set(d, new Promise((ok, no) => {
@@ -190,8 +188,8 @@ window.HFHLade = (() => {
   --chip: #16033b; --chip-ink: #e6ddff; --chip-on: #6a3df0;
   --good: #4bd37b; --warn: #f3b33d; --bad: #ff6b7a;
   --dia: #5fc8ff; --gold: #f3c13d; --item: #a98bff; --misc: #4bd37b;
-  --f-display: "Franklin Gothic Medium", "Libre Franklin", "Arial Narrow", Arial, sans-serif;
-  --f-body: "Franklin Gothic Medium", "Libre Franklin", "Arial Narrow", Arial, sans-serif;
+  --f-display: "Libre Franklin", "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+  --f-body: "Libre Franklin", "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   --r: 10px;
   color-scheme: dark;
@@ -698,6 +696,7 @@ img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44p
 .lade { position: absolute; inset: 0 0 auto; padding: 56px 16px; text-align: center; font-weight: 600; color: var(--ink-2); }
 .lade .btn { display: block; margin: 14px auto 0; }
 </style>
+<link rel="stylesheet" href="/hub/theme.css">
 <link rel="stylesheet" href="lib/builder.css">
 <link rel="stylesheet" href="lib/wiki-v6.css"
 ><link rel="stylesheet" href="lib/x3-builder.css">

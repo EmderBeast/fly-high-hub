@@ -45,4 +45,6 @@ echtes Match ganz belegt ist und ob der CC-Simulator dasselbe rechnet (`wiki/lib
 heißt "nicht ganz verglichen" und zählt nie als Übereinstimmung. Unklare Belege sieht nur Emder unter `/client/review/`.
 
 Stufen (stärkste zuerst): Mitschnitt (im echten Match gesehen) · Im Spiel bestätigt · Spieltabelle (Simulatorwerte = Tabelle oder Konflikt zugunsten der Tabelle geklärt) · Skilltext (Tabelle da, nicht abgeglichen) · Spielerbeobachtung (unbestätigt) · Nur Skilltext (unbestätigt).
-Bekannte Text/Tabelle-Konflikte und Entscheidungen stehen von Hand in `CUR`/`BCUR` in `build.py`.
+Bekannte Text/Tabelle-Konflikte und Entscheidungen stehen von Hand in `CUR` (Spieler), `BCUR` (Bonds) und `MCUR` (Memories) in `build.py`,
+je deutsch und englisch: "<was im Spiel gilt> (<Beleg>). Simulator <wie gerechnet> (<Regel>, <Version>)". Der Teil vor " Simulator " steht im
+Wiki direkt unter dem Skilltext ("Im Spiel: …") und geht ins Wissen von Discord-Bot und Web-Chat (`tools/wissen/spiel.cjs`).

@@ -5,7 +5,7 @@
 // Was ankommt (der Client anonymisiert VOR dem Senden): nur Match-Pakete 0x03xx (Aufstellungen, Karten, Level, Skills,
 // Ballwechsel, Ergebnis) im Format von captures/garena_relay/*.jsonl, Spielernamen entfernt, Spieler-IDs durch einen
 // zufälligen Wert je Match ersetzt, kein Chat, keine Login-/Konto-Pakete. Erste Zeile {hfhsim:1, kind, ver, n}.
-// Hier wird nichts zugeordnet: kein Konto, keine IP. Nur ein Tageshash der IP für das Limit.
+// Hier wird nichts zugeordnet: kein Konto, keine IP. Das Tageslimit je Anschluss zählt chat-api/limit.js.
 //
 //   POST /api/client/simdata             Körper = gzip(.jsonl), Kopfzeilen X-HFH-Kind (cc|peak|tc, nur Testliste: pm|fr), X-HFH-Match (64 hex,
 //                                        Prüfwert des Matches gegen doppelte Uploads), X-HFH-Version,
@@ -23,6 +23,7 @@
 // Private Server kommen nie an: der Client liest nur den Garena-Mitschnitt.
 // SIMDATA_OFF=1 schaltet das Annehmen ab (Client zeigt dann nichts an, er versucht es beim nächsten Match wieder).
 import { cookie } from "../../../chat-api/cookie.js";
+import { take, anon } from "../../../chat-api/limit.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_UP = 3_000_000, MAX_RAW = 40_000_000, PART = 1_500_000, MAX_TOTAL = 2_000_000_000, PER_DAY = 40, LIST_MAX = 500;
 // Test-Matches aus "My list" (pm/fr) spielt der Bot die ganze Nacht: eigenes, höheres Tageslimit je Anschluss (20.12.2026,
@@ -38,8 +39,7 @@ const KINDS = new Set([...SIM_KINDS, ...TEST_KINDS]);
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_simdata (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, kind TEXT NOT NULL,
      mh TEXT NOT NULL UNIQUE, ver TEXT, size INTEGER, lines INTEGER, parts INTEGER)`,
-  `CREATE TABLE IF NOT EXISTS client_simdata_parts (id INTEGER NOT NULL, n INTEGER NOT NULL, data BLOB, PRIMARY KEY (id, n))`,
-  `CREATE TABLE IF NOT EXISTS client_simdata_rate (k TEXT PRIMARY KEY, n INTEGER, day TEXT)`
+  `CREATE TABLE IF NOT EXISTS client_simdata_parts (id INTEGER NOT NULL, n INTEGER NOT NULL, data BLOB, PRIMARY KEY (id, n))`
 ];
 let schemaOk = null;
 const ensure = db => schemaOk || (schemaOk = (async () => {
@@ -111,25 +111,24 @@ async function upload(req, env, db) {
   let chk; try { chk = await inspect(buf); } catch (e) { return err("format"); }
   if (chk.error) return err(chk.error);
   if (chk.head.kind !== kind || chk.lines < 1) return err("kind");
-  const day = new Date().toISOString().slice(0, 10);
-  const test = TEST_KINDS.includes(kind);
-  const k = await sha256((req.headers.get("cf-connecting-ip") || "?") + "|" + day + "|" + (env.SIMDATA_SALT || "hfh-sim") + (test ? "|test" : ""));
-  const r = await db.prepare(`SELECT n, day FROM client_simdata_rate WHERE k = ?`).bind(k).first();
-  if (r && r.day === day && r.n >= (test ? PER_DAY_TEST : PER_DAY)) return err("limit", 429);
-  const tot = await db.prepare(`SELECT COALESCE(SUM(size), 0) AS s FROM client_simdata`).first();
-  if (tot.s + buf.length > MAX_TOTAL) return err("full", 507);
+  const test = TEST_KINDS.includes(kind), t = await take(db, await anon(req, db, "simdata"), test ? "simdata-test" : "simdata", test ? PER_DAY_TEST : PER_DAY);
+  if (!t) return err("limit", 429);
   const ver = String(req.headers.get("x-hfh-version") || "").replace(/[^\w.\-]/g, "").slice(0, 20);
   const parts = Math.ceil(buf.length / PART), sv = await server(req, db);
-  let ins;
-  try {
-    ins = await db.prepare(`INSERT INTO client_simdata (t, kind, mh, ver, size, lines, parts, srv, ls) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(Date.now(), kind, mh, ver, buf.length, chk.lines, parts, sv.srv, sv.ls).run();
-  } catch (e) { return json({ ok: true, dup: true }); } // gleichzeitiger Upload desselben Matches
-  const id = ins.meta.last_row_id;
-  for (let n = 0; n < parts; n++) await db.prepare(`INSERT INTO client_simdata_parts (id, n, data) VALUES (?, ?, ?)`).bind(id, n, buf.subarray(n * PART, (n + 1) * PART)).run();
-  await db.prepare(`INSERT INTO client_simdata_rate (k, n, day) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN day = excluded.day THEN n + 1 ELSE 1 END, day = excluded.day`).bind(k, day).run();
-  return json({ ok: true, id, srv: sv.srv });
+  // Eintrag und Daten in einem Zug, alles oder nichts: ein Eintrag ohne Daten gälte als hochgeladen und der Client schickte das Match nie wieder.
+  // Die Stücke hängen sich nur an den eigenen Eintrag (Zeitpunkt und Größe dieser Anfrage), nie an den einer anderen, die gleichzeitig dasselbe Match schickt
+  return t.run(async () => {
+    const now = Date.now(), [ins] = await db.batch([
+      db.prepare(`INSERT OR IGNORE INTO client_simdata (t, kind, mh, ver, size, lines, parts, srv, ls)
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE (SELECT COALESCE(SUM(size), 0) FROM client_simdata) + ? <= ?`).bind(now, kind, mh, ver, buf.length, chk.lines, parts, sv.srv, sv.ls, buf.length, MAX_TOTAL),
+      ...Array.from({ length: parts }, (_, n) => db.prepare(`INSERT OR IGNORE INTO client_simdata_parts (id, n, data) SELECT id, ?, ? FROM client_simdata WHERE mh = ? AND t = ? AND size = ?`).bind(n, buf.slice(n * PART, (n + 1) * PART), mh, now, buf.length))
+    ]);
+    if (ins.meta.changes) return json({ ok: true, id: ins.meta.last_row_id, srv: sv.srv });
+    await t.back();   // dasselbe Match kam gerade gleichzeitig an, oder der Speicher ist voll
+    return (await db.prepare(`SELECT id FROM client_simdata WHERE mh = ?`).bind(mh).first()) ? json({ ok: true, dup: true }) : err("full", 507);
+  });
 }
+const drop = (db, id) => db.batch([db.prepare(`DELETE FROM client_simdata_parts WHERE id = ?`).bind(id), db.prepare(`DELETE FROM client_simdata WHERE id = ?`).bind(id)]);
 
 async function file(db, id) {
   const c = await db.prepare(`SELECT id, t, kind FROM client_simdata WHERE id = ?`).bind(id).first();
@@ -177,7 +176,7 @@ export async function onRequest({ request: req, env }) {
       if (req.headers.get("authorization") == null && req.headers.get("origin") !== url.origin) return err("origin", 403);
       let b; try { b = await req.json(); } catch (e) { return err("JSON"); }
       if (b && b.op === "delete" && Number.isInteger(+b.id)) {
-        await db.batch([db.prepare(`DELETE FROM client_simdata_parts WHERE id = ?`).bind(+b.id), db.prepare(`DELETE FROM client_simdata WHERE id = ?`).bind(+b.id)]);
+        await drop(db, +b.id);
         return json({ ok: true });
       }
       return err("op");

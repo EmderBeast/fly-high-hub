@@ -97,6 +97,8 @@ def run(pattern, out, terms_file=TERMS, start_h=6.0, known=None, manual=None, sr
     changed = []
     for fn in sorted(glob.glob(str(HERE / "capture" / pattern))):
         cap = json.loads(Path(fn).read_text(encoding="utf-8"))
+        if not cap["records"]:
+            continue   # Pause zwischen zwei Runden: das Spiel schickt dann eine Runde 0 ohne Tage
         start = term_start(cap["term"], cap, terms_file, start_h, known)
         if start is None:
             print(f"{Path(fn).name}: Runden-Beginn noch offen, wartet auf den nächsten Stand")

@@ -44,7 +44,7 @@ function werte() {
 // ---------------------------------------------------------------- hfh-kern.js
 // Alle Einträge in derselben Reihenfolge, aber nur diese Felder. Fähigkeiten nur für SP und UR („Spieler des Tages“): Namen und Tags,
 // dazu Text und Werte der einen, die dort ausgeschrieben steht (S4, sonst S1).
-const KERN = { characters: ['id', 'name', 'pos', 'rarity', 'school', 'specialty'], memories: ['id', 'name', 'rarity'], coaches: ['id', 'name', 'school'], bonds: ['id'], collections: ['id'] };
+const KERN = { characters: ['id', 'name', 'pos', 'rarity', 'school', 'specialty'], memories: ['id', 'name', 'rarity'], coaches: ['id', 'name', 'school'], bonds: ['id'], collections: ['id'], collectionsJp: ['id'] };
 const KERN_DAZU = ['version', 'schools'];
 function auszug() {
   const R = laden('hfh-data.js').HFH_RAW, nur = (x, felder) => Object.fromEntries(felder.filter((f) => f in x).map((f) => [f, x[f]]));

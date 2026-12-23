@@ -48,7 +48,7 @@
       out.push({ g: "co", id: c.id, title: G(c.name), sub: c.school || "", img: "img/coach/" + c.id + ".webp",
         key: norm(c.name + " " + G(c.name)), extra: norm((c.school || "") + " " + (c.desc || "").replace(/\{\d+\}/g, "") + " " + GD(c.desc)), go: () => openCoach(c.id) });
     }
-    for (const b of (R.collections || [])) {
+    for (const b of [...(R.collections || []), ...(R.collectionsJp || [])]) {
       const n = typeof b.name === "object" ? (b.name[lang()] || b.name.en || Object.values(b.name)[0]) : b.name;
       const ids = Object.keys(b.chars || {}).map(Number);
       const who = ids.map((i) => byId[i] && CN(byId[i])).filter(Boolean);

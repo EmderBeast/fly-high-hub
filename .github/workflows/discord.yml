@@ -18,7 +18,9 @@ on:
       - wiki/index.html
       - wiki/lib/**
       - hub/shell.js
-      - chat-api/*.json
+      - reso/data.js
+      - discord/videos.json
+      - tools/video/videos/**
       - tools/discord/**
       - tools/wissen/**
       - tools/search/**

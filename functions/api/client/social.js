@@ -12,6 +12,7 @@
 //   POST /api/client/social {op:"invite_done", id}                    Einladung gesehen/erledigt
 // Der Freundescode ("ABCD-EFGH") wird beim ersten Aufruf angelegt. Status sehen nur bestätigte Freunde.
 import { ensureDuel, duelsOf } from "./duel.js";
+import { take } from "../../../chat-api/limit.js";
 const ONLINE_MS = 150e3, INVITE_TTL = 30 * 60e3, INVITE_WINDOW = 10 * 60e3, INVITE_MAX = 20, MAX_FRIENDS = 200, MAX_REQ = 100;
 const STATES = new Set(["menu", "lobby", "match", "idle"]);
 const SCHEMA = [
@@ -140,11 +141,12 @@ async function op(req, db, user) {
   if (o === "invite") {
     const mine = await rel(user.id, other.uid);
     if (!mine || mine.state !== "ok") return err("not_friends", 403);
-    const n = await db.prepare(`SELECT COUNT(*) AS n FROM client_invites WHERE src = ? AND at > ?`).bind(user.id, now - INVITE_WINDOW).first();
-    if ((n && n.n) >= INVITE_MAX) return err("slow_down", 429);
-    await db.prepare(`DELETE FROM client_invites WHERE at < ?`).bind(now - INVITE_TTL).run();
+    const t = await take(db, user.id, "invite", INVITE_MAX, INVITE_WINDOW); if (!t) return err("slow_down", 429);
     const data = { server: str(b.server, 40), mode: str(b.mode, 40), note: str(b.note, 120) };
-    await db.prepare(`INSERT INTO client_invites (src, dst, data, at) VALUES (?, ?, ?, ?)`).bind(user.id, other.uid, JSON.stringify(data), now).run();
+    await t.run(() => db.batch([
+      db.prepare(`DELETE FROM client_invites WHERE at < ?`).bind(now - INVITE_TTL),
+      db.prepare(`INSERT INTO client_invites (src, dst, data, at) VALUES (?, ?, ?, ?)`).bind(user.id, other.uid, JSON.stringify(data), now)
+    ]));
     return json({ ok: true });
   }
   return err("bad_op");

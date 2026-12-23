@@ -7,7 +7,7 @@ die sie gerade sehen, und zeigen sie an, dazu das Abzeichen „nutzt HFH Client�
 | Datei | Aufgabe |
 |---|---|
 | `functions/api/client/[[path]].js` | Pages Function `/api/client/…`: Code-Anmeldung, Token, Profile, `lookup`, Geräteliste. Nutzt dieselbe D1 (`ACCOUNTS_DB`) und Discord-Anmeldung wie die Konten, legt eigene Tabellen `client_*` an. |
-| `client/link/index.html` | Seite zum Bestätigen des Codes (englisch). Nach dem Discord-Login kommt man hierher zurück. |
+| `client/link/index.html` | Seite zum Bestätigen des Codes, Deutsch und Englisch, für den HFH Client am PC und mit eigenen Worten für die Android-App (erkannt an `FlyHighHubApp` im User-Agent). Nach dem Discord-Login kommt man hierher zurück. Test: `link-test.cjs`. |
 | `client/accounts/index.html` | „My game accounts“: Konto-Mitschnitte je Instanz/Spieler-ID, in CC-Sim oder Peak laden (merkt `hfh:konto:active`), löschen. |
 | `client/import/index.html` | Einmal-Übernahme direkt vom Client auf 127.0.0.1 (ohne Hochladen). |
 | `tools/client/e2e.cjs` | Ende-zu-Ende-Test (Code, Login, Token, Kosmetik, lookup, Trennen). |
@@ -38,16 +38,16 @@ sondern in einem Modul (zip), das nur hier im Dienst liegt (`client_extras`, `cl
 
 **Freunde (HFH Client):** `functions/api/client/social.js` = `/api/client/social` (Token). `GET` liefert eigenen Freundescode, Freunde mit Status (online = Lebenszeichen in den letzten 150 s, `presence` = Modus/Server/Spieler-ID, nur wenn der Freund Teilen an hat), offene Anfragen und Einladungen (30 Min gültig). `POST op=presence|offline|add|accept|decline|remove|invite|invite_done`. Tabellen `client_social`, `client_friends`, `client_invites`. Höchstens 200 Freunde, 20 Einladungen je 10 Min. Test: `node tools/client/social-test.mjs` (node:sqlite, ohne wrangler).
 
-**Vorschläge (Feedback):** `functions/api/client/feedback.js` = `/api/client/feedback`. Jeder Client-Nutzer kann senden (ohne Anmeldung 5 am Tag, mit Hub-Konto 20; Zähler über Tageshash der IP, IP nicht gespeichert; E-Mail/lange Nummern werden unkenntlich). Liste, Status (neu/gelesen/erledigt), Notiz und Löschen nur für Emder (`ADMIN_H` wie `/api/cap`, oder `CLIENT_ADMINS`). Seite `/client/feedback/` (nur Emder). Nutzer sehen ihre eigenen Vorschläge mit Status über `?mine=1`. Tabelle `client_feedback`. Test: `node tools/client/feedback-test.mjs`.
+**Vorschläge (Feedback):** `functions/api/client/feedback.js` = `/api/client/feedback`. Jeder Client-Nutzer kann senden (ohne Anmeldung 5 am Tag, mit Hub-Konto 20; Zähler in `chat-api/limit.js`, IP nicht gespeichert; E-Mail/lange Nummern werden unkenntlich). Liste, Status (neu/gelesen/erledigt), Notiz und Löschen nur für Emder (`ADMIN_H` wie `/api/cap`, oder `CLIENT_ADMINS`). Seite `/client/feedback/` (nur Emder). Nutzer sehen ihre eigenen Vorschläge mit Status über `?mine=1`. Tabelle `client_feedback`. Test: `node tools/client/feedback-test.mjs`.
 
 ## Help improve the simulator (15.12.2026)
 
 Schalter im Client, **standardmäßig an** (Emders Entscheidung, Hinweis beim ersten Start nach dem Update, Ausschalten unter Settings).
 Nach Club Contest (pvp_type 9, kind `cc`), Peak Challenge/Arena (2, `peak`) oder Triple Clash (15, `tc`) schickt der Client die Match-Pakete anonymisiert an
-`POST /api/client/simdata` (`functions/api/client/simdata.js`, Tabellen `client_simdata`, `client_simdata_parts`, `client_simdata_rate`).
+`POST /api/client/simdata` (`functions/api/client/simdata.js`, Tabellen `client_simdata`, `client_simdata_parts`).
 
 - Körper: gzip einer .jsonl wie `captures/garena_relay`, erste Zeile `{hfhsim:1, kind:"cc"|"peak", ver, n}`, danach nur Pakete 0x0300–0x03FF.
-  Der Client entfernt Namen und ersetzt Spieler-IDs je Match durch Zufallswerte, bevor er sendet. Kein Konto, keine IP (nur Tageshash fürs Limit).
+  Der Client entfernt Namen und ersetzt Spieler-IDs je Match durch Zufallswerte, bevor er sendet. Kein Konto, keine IP (Limit: `chat-api/limit.js`).
 - Kopfzeilen `Content-Type: application/gzip`, `X-HFH-Kind` (cc|peak|tc), `X-HFH-Match` (64 hex, gegen doppelte Uploads), `X-HFH-Version`.
 - Grenzen: 3 MB gzip / 40 MB entpackt je Match, 40 am Tag je Anschluss, 2 GB gesamt. `SIMDATA_OFF=1` schaltet ab.
 - `GET ?stats=1` öffentlich (Anzahl), Liste `GET [?since=ID&kind=&limit=]`, Datei `GET ?id=N`, `POST {op:"delete",id}` nur Emder.

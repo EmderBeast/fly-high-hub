@@ -1,7 +1,8 @@
 // Web-Chat des Fly High Hub: dieselbe KI und dasselbe Wissen wie Emders Discord-Bot (hfh-discord-bot/src/claude.js).
 // Läuft als Cloudflare Pages Function unter /api/chat. Der API-Schlüssel liegt NUR als geheime Variable in Cloudflare
 // (ANTHROPIC_API_KEY), nie im Repo. Kosten-Bremse: Limit pro Besucher und Tag, Limit für alle zusammen pro Tag,
-// höchstens 3 Fragen pro Minute je Besucher. Die Zähler liegen im KV-Speicher CHAT_KV (ohne ihn nur im Arbeitsspeicher).
+// höchstens 3 Fragen pro Minute je Besucher. Gezählt wird vor der ersten Anfrage an die KI in D1 (chat-api/limit.js). Ohne die
+// Datenbank ACCOUNTS_DB antwortet der Chat nicht: lieber keine Antwort als Kosten ohne Grenze.
 //
 // Einstellungen (Cloudflare → Pages → fly-high-hub → Settings → Variables and Secrets), alle optional außer dem Schlüssel:
 //   ANTHROPIC_API_KEY   geheim, Pflicht
@@ -14,6 +15,8 @@ import { SYSTEM } from "../../chat-api/prompt.js";
 import DATA from "../../chat-api/daten.js";
 import { searchWiki, bannerOverview, prepare } from "../../chat-api/hub.js";
 import { diamonds, gacha } from "../../chat-api/calc.js";
+import { take, spend, anon } from "../../chat-api/limit.js";
+import { claude } from "../../chat-api/claude.js";
 
 // Suchverzeichnis gleich beim Start der Instanz bauen, nicht in der ersten Anfrage
 prepare(DATA);
@@ -21,6 +24,7 @@ prepare(DATA);
 const QUESTION_MAX = 300;
 const MAX_SEARCHES = 3;
 const MAX_TOKENS = 4000;
+const PER_MIN = 3, MAX_BODY = 2_000_000;
 const ALLOWED_ORIGIN = /^https:\/\/([a-z0-9-]+\.)?(fly-high-hub\.pages\.dev|fly-high-hub\.emder\.workers\.dev)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 // Werkzeuge wie im Bot, aber nur die, die ohne Simulator laufen (Beschreibungen gleich wie dort)
@@ -95,29 +99,6 @@ function stripHeader(text) {
   return lines.slice(i).join("\n").trim();
 }
 
-// ---------- Limits ----------
-const mem = new Map(); // Ersatz ohne KV und Minuten-Bremse (nur pro Cloudflare-Instanz)
-async function visitorId(request, day) {
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip + "|" + day + "|fly-high-hub"));
-  return [...new Uint8Array(buf)].slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
-}
-async function getCount(env, key) {
-  if (env.CHAT_KV) return Number(await env.CHAT_KV.get(key)) || 0;
-  return mem.get(key) || 0;
-}
-async function setCount(env, key, n) {
-  if (env.CHAT_KV) await env.CHAT_KV.put(key, String(n), { expirationTtl: 2 * 86400 });
-  else mem.set(key, n);
-}
-function burstOk(vis) {
-  const now = Date.now(), k = "m:" + vis, list = (mem.get(k) || []).filter((t) => now - t < 60000);
-  if (list.length >= 3) return false;
-  list.push(now); mem.set(k, list);
-  if (mem.size > 5000) mem.clear();
-  return true;
-}
-
 // ---------- Anfrage ----------
 function cors(request) {
   const o = request.headers.get("Origin") || "";
@@ -135,8 +116,16 @@ export async function onRequestPost({ request, env }) {
   if (env.CHAT_OFF === "1") return reply(request, 503, { error: "off" });
   if (!env.ANTHROPIC_API_KEY) return reply(request, 503, { error: "not_configured" });
 
+  if (!env.ACCOUNTS_DB) return reply(request, 503, { error: "not_configured" });
+
   let body;
-  try { body = await request.json(); } catch { return reply(request, 400, { error: "bad_request" }); }
+  try {
+    if (Number(request.headers.get("Content-Length")) > MAX_BODY) return reply(request, 413, { error: "bad_image" });
+    const text = await request.text();
+    if (text.length > MAX_BODY) return reply(request, 413, { error: "bad_image" });
+    body = JSON.parse(text);
+  } catch { return reply(request, 400, { error: "bad_request" }); }
+  if (!body || typeof body !== "object") return reply(request, 400, { error: "bad_request" });
   const question = String(body.question || "").trim();
   if (!question) return reply(request, 400, { error: "empty" });
   if (question.length > QUESTION_MAX) return reply(request, 400, { error: "too_long", max: QUESTION_MAX });
@@ -148,29 +137,23 @@ export async function onRequestPost({ request, env }) {
   const history = (Array.isArray(body.history) ? body.history : []).slice(-8)
     .map((m) => `${m && m.role === "assistant" ? "Assistant" : "Visitor"}: ${String((m && m.text) || "").slice(0, 1200)}`).join("\n");
 
-  // Limits prüfen und gleich zählen (auch parallele Anfragen)
-  const now = new Date(), day = now.toISOString().slice(0, 10);
-  const vis = await visitorId(request, day);
-  if (!burstOk(vis)) return reply(request, 429, { error: "slow_down" });
-  const perVisitor = Number(env.CHAT_PER_VISITOR) || 15, perDay = Number(env.CHAT_PER_DAY) || 300;
-  const kv = `v:${day}:${vis}`, ka = `all:${day}`;
-  const [nv, na] = await Promise.all([getCount(env, kv), getCount(env, ka)]);
-  if (na >= perDay) return reply(request, 429, { error: "day_full" });
-  if (nv >= perVisitor) return reply(request, 429, { error: "visitor_full", max: perVisitor });
-  await Promise.all([setCount(env, kv, nv + 1), setCount(env, ka, na + 1)]);
-
+  // Erst zählen, dann die KI fragen: so kommen auch viele Anfragen zur selben Zeit nicht über die Grenzen
+  const perVisitor = Number(env.CHAT_PER_VISITOR) || 15, perDay = Number(env.CHAT_PER_DAY) || 300, db = env.ACCOUNTS_DB;
+  let r;
   try {
-    const answer = await ask(env, { question, history, image, now });
-    return reply(request, 200, { answer, left: Math.max(0, perVisitor - nv - 1) });
+    const vis = await anon(request, db, "chat");
+    if (!(await take(db, vis, "chat-min", PER_MIN, 60e3))) return reply(request, 429, { error: "slow_down" });
+    r = await spend(db, vis, "chat", perVisitor, perDay, (cost) => ask(env, { question, history, image, now: new Date(), cost }));
   } catch (e) {
-    console.log("[chat] " + (e && e.message));
-    // Fehler zählt nicht gegen das Limit
-    await Promise.all([setCount(env, kv, nv), setCount(env, ka, na)]).catch(() => {});
-    return reply(request, 502, { error: "ai_error" });
+    console.log("[chat] Zähler: " + (e && e.message));
+    return reply(request, 503, { error: "busy" });
   }
+  if (r.full) return reply(request, 429, r.full === "all" ? { error: "day_full" } : { error: "visitor_full", max: perVisitor });
+  if (r.error) { console.log("[chat] " + r.error.message); return reply(request, 502, { error: "ai_error" }); }
+  return reply(request, 200, { answer: r.answer, left: r.left });
 }
 
-async function ask(env, { question, history, image, now }) {
+async function ask(env, { question, history, image, now, cost }) {
   const model = env.CHAT_MODEL || "claude-haiku-5-5";
   const effort = env.CHAT_EFFORT || "high";
   const userText = `Earlier messages in this chat (oldest first, for context only):\n${history || "(none)"}\n\nThe message to answer:\n${question}${image ? "\n(The message has 1 attached image, shown above.)" : ""}\n\n(Reply in the language of the message to answer. Only its first question. Short.)`;
@@ -186,15 +169,7 @@ async function ask(env, { question, history, image, now }) {
       { type: "text", text: `<today>\n${bannerOverview(DATA, now)}\n</today>` },
     ],
   };
-  const call = async (params) => {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify(params),
-    });
-    if (!r.ok) throw new Error(`Anthropic ${r.status}: ${(await r.text()).slice(0, 300)}`);
-    return r.json();
-  };
+  const call = (params) => claude(env, params, { cost });
   const textOf = (r) => r.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
 
   let response;

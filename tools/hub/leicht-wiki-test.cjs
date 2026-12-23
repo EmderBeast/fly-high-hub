@@ -137,7 +137,7 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   pruef(await p.evaluate(() => history.length) === eins, 'Startseite legt keinen zweiten Eintrag im Verlauf an (Zurück-Taste)');
   bremsen({ 'hfh-data.js': 1500 }); await hin('players'); await warte(350);
   pruef(await sieht('#tab-players > .lade') && !(await sieht('#tab-players .pcard3')), 'Spielerliste bei langsamem Netz: sofort „Loading …“'); await w.locator('#tab-players .pcard3').first().waitFor({ timeout: 15000 }); await warte(800);
-  pruef(await w.locator('#tab-players .pcard3').count() === roh.characters.length && await w.locator('#tab-players .hfh-guide').count() + await w.locator('.hfh-guide').count() > 0 && !(await w.locator('.wartet, .lade').count()), 'danach stehen alle Spieler da, mit Kurzhilfe', String(await w.locator('#tab-players .pcard3').count()));
+  pruef(await w.locator('#tab-players .pcard3').count() === roh.characters.length && await sieht('.hub-how[data-help=guide]') && !(await w.locator('.wartet, .lade').count()), 'danach stehen alle Spieler da, mit „How it works“', String(await w.locator('#tab-players .pcard3').count()));
   bremsen({ 'rechner.js': 1500 }); await hin('diamond-calculator'); await warte(350);
   pruef(await sieht('#tab-diamanten > .lade') && !(await sieht('#tab-diamanten h2')), 'langsames Netz: sofort „Loading …“ statt halber Seite', await w.locator('#tab-diamanten').innerText());
   await w.locator('#srcBody tr').first().waitFor({ timeout: 15000 });

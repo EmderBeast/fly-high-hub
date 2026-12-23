@@ -1,11 +1,12 @@
-// Memory-Wissen für den Chat und den Discord-Bot (08.12.2026, Emder: "der Bot soll alle Memories sagen, die gut sind, und wie viel
-// Unterschied sie machen"). Liest die gemessenen Memory-Vergleiche der besten CC-Teams (HFH.MEM_CMP in cc/index.html) und baut je
-// Charakter einen Eintrag "CC memory test: <Name>" (kind "cc-memtest") für search_wiki.
-// Aufruf: node tools/mem-wissen.cjs            -> schreibt chat-api/memwissen.json und tauscht die Einträge in chat-api/daten.js
-// Kommt mit tools/wissen/build.cjs in den Web-Chat und in discord/wissen.json (Discord-Bot).
+// Gemessene Memory-Vergleiche für die Suche von Web-Chat und Discord-Bot (08.12.2026, Emder: "der Bot soll alle Memories sagen, die gut sind,
+// und wie viel Unterschied sie machen"). Liest die Vergleiche der besten CC-Teams (HFH.MEM_CMP in cc/index.html) und baut je Charakter einen
+// Eintrag "CC memory test: <Name>" (kind "cc-memtest").
+// Seit 23.12.2026 Teil von tools/wissen/build.cjs, vorher ein eigenes Skript (tools/mem-wissen.cjs), das man von Hand starten musste. Dadurch nannte
+// der Bot noch Vergleiche aus sieben Teams, die es nicht mehr gab.
+"use strict";
 const fs = require("fs");
 const path = require("path");
-const ROOT = path.join(__dirname, "..");
+module.exports = (ROOT) => {
 const cc = fs.readFileSync(path.join(ROOT, "cc", "index.html"), "utf8");
 
 // Spieldaten (Namen von Charakteren und Memories)
@@ -101,16 +102,5 @@ if (fs.existsSync(pfile)) {
     });
   }
 }
-fs.writeFileSync(path.join(ROOT, "chat-api", "memwissen.json"), JSON.stringify({ made: new Date().toISOString().slice(0, 10), chunks }, null, 1));
-
-// in chat-api/daten.js tauschen (ohne die Bot-Daten neu zu bauen)
-const dfile = path.join(ROOT, "chat-api", "daten.js");
-const src = fs.readFileSync(dfile, "utf8");
-const m = src.match(/^([\s\S]*?export default JSON\.parse\()("[\s\S]*")(\);\s*)$/);
-if (!m) { console.error("daten.js: Format nicht erkannt"); process.exit(1); }
-const H = JSON.parse(JSON.parse(m[2]));
-H.chunks = H.chunks.filter((c) => c.kind !== "cc-memtest").concat(chunks);
-const json = JSON.stringify(H);
-if (/\bE[m]re\b/.test(json)) { console.error("Abbruch: echter Name in den Daten gefunden."); process.exit(1); }
-fs.writeFileSync(dfile, m[1] + JSON.stringify(json) + m[3]);
-console.log(`${chunks.length} Charaktere mit Memory-Test, ${[...per.values()].reduce((s, l) => s + l.length, 0)} Team-Einträge`);
+return { chunks };
+};
