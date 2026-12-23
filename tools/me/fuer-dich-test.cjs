@@ -4,7 +4,7 @@
    - Japan-Banner laufen nach japanischer Zeit (12:00 in Tokio = 03:00 UTC), egal in welcher Zeitzone der Spieler sitzt; vorher standen sie 9 Stunden zu spät
    - „Diese Karte bringt dir am meisten": die Bank des Teams steht dabei, nicht nur die sechs Starter
    - „Im CC-Simulator öffnen": das Team kommt so an, wie es gemessen wurde (Potentials, Memory, Coach, Wechsel) und wird gleich gespielt
-   - ein Team zu öffnen, dessen Karten man nicht hat, trägt sie nirgends als vorhanden ein */
+   - ein Team zu öffnen, dessen Karten man nicht hat, trägt sie nirgends als vorhanden ein, obwohl es in „Mein Account" steht */
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -49,7 +49,7 @@ global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8
   const btn = f.locator('#pg-for-you [data-cc^=close]').first(); ok(await btn.count() === 1, 'das nächste Team lässt sich trotzdem im Simulator öffnen'); await btn.click();
   const cc = await frame(p, /\/cc\//); await cc.waitForFunction(() => { try { const A = HFH.ccApi(); return A.S.team && !localStorage.getItem('hfh:scan:handoff') && A.S.result && !A.S.running; } catch (e) { return false; } }, null, { timeout: 60000 }).catch(() => {});
   const st = await cc.evaluate(() => { const A = HFH.ccApi(), S = A.S, T = S.team, on = [1, 2, 3, 4, 5, 6].map(i => T.slots[i]).filter(Boolean); return { prof: S.prof, name: S.teams[S.cur].name, n: on.length, mem: on.filter(q => q.memory && q.memory.id).length, pot: on.filter(q => q.pot).length, coach: !!(T.coach && T.coach.id), subs: T.subs.length, avg: S.result && S.result.avg }; });
-  ok(st.prof === 'lab' && st.n === 6 && st.mem === 6 && st.pot === 6 && st.coach && st.subs > 0 && st.avg > 5e7, 'es kommt ganz an und ist schon gespielt ' + JSON.stringify(st));
+  ok(st.prof === 'mine' && st.n === 6 && st.mem === 6 && st.pot === 6 && st.coach && st.subs > 0 && st.avg > 5e7, 'es kommt ganz an und ist schon gespielt ' + JSON.stringify(st));
   await p.evaluate(() => { location.hash = '#me/for-you'; }); await p.waitForTimeout(1200); await p.reload(); const f2 = await frame(p, /\/me\//); await f2.waitForSelector('#pg-for-you .team');
   const nach = await f2.evaluate(() => { const m = (JSON.parse(localStorage.getItem('hfh-cc-sim-v1:profiles') || '{}') || {}).mine || {}; return { own: JSON.parse(localStorage.getItem('hfh:own')).chars, konto: ((m.own || {}).chars || []).concat(Object.keys(m.roster || {}).map(Number)), text: document.querySelector('#nrChk').closest('.row').innerText }; });
   ok(nach.own.join() === vor.own.join() && !nach.konto.includes(miss) && nach.text === vor.text, `danach gilt ${D.cards[miss][0]} weiter als fehlend, die Zahl der Karten bleibt (${nach.text.replace(/\s+/g, ' ').slice(0, 90)})`);

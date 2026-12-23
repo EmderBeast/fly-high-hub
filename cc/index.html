@@ -15904,10 +15904,12 @@ const rosterFrom = (teams, first) => { const r = {}; [teams[first], ...teams].fo
 // (level, skills, resonance) is the same in every tab
 S.potShared = !!store.get('potShared', false);
 const potTab = () => !S.potShared;
-// Hub only (23.12.2026): a team the Hub handed over with measured gear (T.solo, cc/scantake.js) stands for itself like the fixed tabs. Its players
-// neither take the profile's levels and skills nor write theirs back; T.solo = 'full' also counts the full gallery it was measured with
+// Hub only (23.12.2026): a tab with a team the Hub handed over with measured gear (tab.solo, cc/scantake.js) stands for itself like the fixed tabs:
+// its players neither take the profile's levels and skills nor write theirs back. solo = 'full' also counts the full gallery it was measured with.
+// The mark sits on the tab, not in the team, so a copied, shared or imported team is a normal one again
+const alone = t => isFixedTab(t) || !!(t && t.solo);
 function applyRoster(T, roster) {
-  if (!T || T.solo) return;
+  if (!T) return;
   const cp = old => { const n = clone(roster[old.id]); if (potTab()) { if (old.pot) n.pot = clone(old.pot); else delete n.pot; if (old.memory) n.memory = clone(old.memory); else delete n.memory; } return n; };
   for (const k of Object.keys(T.slots || {})) if (T.slots[k] && roster[T.slots[k].id]) T.slots[k] = cp(T.slots[k]);
   if (T.libero && roster[T.libero.id]) T.libero = cp(T.libero);
@@ -16017,7 +16019,7 @@ S.prof = S.profiles[store.get('prof', 'mine')] ? store.get('prof', 'mine') : 'mi
 function loadProfile() {
   const pr = S.profiles[S.prof]; visibleCur(pr);
   S.teams = pr.teams; S.cur = pr.cur; S.roster = pr.roster; S.cheer = pr.cheer; S.coll = pr.coll; S.bstar = pr.bstar; S.coachCfg = pr.coachCfg; S.coaches = pr.coaches;
-  S.teams.forEach(t => { if (!isFixedTab(t)) applyRoster(t.team, S.roster); applyCoach(t.team, S.coaches); if (t.team) t.team.setterSlot = 'auto'; });
+  S.teams.forEach(t => { if (!alone(t)) applyRoster(t.team, S.roster); applyCoach(t.team, S.coaches); if (t.team) t.team.setterSlot = 'auto'; });
   S.team = S.teams[S.cur].team; S.teamName = S.teams[S.cur].name;
 }
 loadProfile();
@@ -16030,16 +16032,18 @@ HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, hasCards, fixMems, fixRes, sa
   // hub/shell.js: "CC meta" (#cc/meta) opens the profile "Best teams" on the tab against this week's opponent (17.12.2026)
   ccWeekBoss,
   // cc/scantake.js: a measured team (HFH.PTEAM) with its gear, on its region and opponent, for "For you" and "Compare two cards" (23.12.2026)
-  ptTeam, setVer, setOpp, deleteTeam, VER: () => VER});
+  ptTeam, setVer, setMode, setOpp, deleteTeam, VER: () => VER,
+  // true when nothing calculates any more; the search for improvements (a hand-over starts it by itself) is told to stop
+  settled: () => { if (IMP.run) IMP.run.stop = true; return !(S.running || AI.run || aiAll || IMP.run); }});
 // after every change: the active team's characters go into the roster, and from there into the other teams of the profile
 function syncRoster() {
   // a character joins the roster with the first change you make for him ("fresh" = untouched defaults)
   if (S.rdraft && !S.rdraft.fresh && S.sel.kind === 'roster' && S.sel.idx === S.rdraft.id) { S.roster[S.rdraft.id] = S.rdraft; S.rdraft = null; }
-  if (!isFixedTab(S.teams[S.cur]) && !S.team.solo) teamMembers(S.team).forEach(p => { if (!p.fresh || S.roster[p.id]) S.roster[p.id] = clone(p); });
+  if (!alone(S.teams[S.cur])) teamMembers(S.team).forEach(p => { if (!p.fresh || S.roster[p.id]) S.roster[p.id] = clone(p); });
   // the active team's coach goes back into the saved coach it came from, and from there into other teams using it
   const tc = S.team.coach, inst = tc && tc.uid && S.coaches.find(x => x.uid === tc.uid);
   if (inst && tc.id) Object.assign(inst, coachData(tc));
-  S.teams.forEach((t, i) => { if (i !== S.cur) { if (!isFixedTab(t)) applyRoster(t.team, S.roster); applyCoach(t.team, S.coaches); } });
+  S.teams.forEach((t, i) => { if (i !== S.cur) { if (!alone(t)) applyRoster(t.team, S.roster); applyCoach(t.team, S.coaches); } });
   const pr = S.profiles[S.prof]; pr.teams = S.teams; pr.cur = S.cur; pr.roster = S.roster; pr.cheer = S.cheer; pr.coll = S.coll; pr.bstar = S.bstar; pr.coachCfg = S.coachCfg; pr.coaches = S.coaches;
 }
 const curKey = () => JSON.stringify([simTeam(), S.cc]);
@@ -16051,7 +16055,7 @@ const save = () => { if (SOONV) return; fixMems(S.team); S.teams[S.cur] = Object
 const toast = (msg, sub, raw) => { const t = document.createElement('div'); t.className = 'toast'; const a = document.createElement('span'); a.textContent = msg; t.appendChild(a); if (sub) { const b = document.createElement('small'); b.textContent = sub; if (raw) b.setAttribute('data-noi18n', ''); t.appendChild(b); } document.body.appendChild(t); if (t.showPopover && document.querySelector('dialog[open]')) { try { t.popover = 'manual'; t.showPopover(); } catch (e) { /* no popover */ } } setTimeout(() => t.remove(), sub ? 2600 : 1800); };
 
 // kind "roster": idx is the character id; edits go to the team copy when it is in the active team (syncRoster carries them over)
-const getSel = () => { const s = S.sel; if (s.kind === 'roster') return (!isFixedTab(S.teams[S.cur]) && !S.team.solo && allMembers().find(m => m.id === s.idx)) || S.roster[s.idx] || (S.rdraft && S.rdraft.id === s.idx ? S.rdraft : null); if (s.kind === 'slot') return S.team.slots[s.idx]; if (s.kind === 'libero') return S.team.libero; return S.team.bench[s.idx]; };
+const getSel = () => { const s = S.sel; if (s.kind === 'roster') return (!alone(S.teams[S.cur]) && allMembers().find(m => m.id === s.idx)) || S.roster[s.idx] || (S.rdraft && S.rdraft.id === s.idx ? S.rdraft : null); if (s.kind === 'slot') return S.team.slots[s.idx]; if (s.kind === 'libero') return S.team.libero; return S.team.bench[s.idx]; };
 const setSel = v => { const s = S.sel; if (s.kind === 'roster') { if (v) S.roster[s.idx] = v; else delete S.roster[s.idx]; return; } if (s.kind === 'slot') S.team.slots[s.idx] = v; else if (s.kind === 'libero') S.team.libero = v; else S.team.bench[s.idx] = v; };
 const allMembers = () => [...Object.values(S.team.slots), S.team.libero, ...S.team.bench].filter(Boolean);
 
@@ -16117,7 +16121,7 @@ const collAutoNow = () => {
   const tm = {}; try { for (const p of allMembers()) if (p && p.id) tm[p.id] = p; } catch (e) { /* noch kein Team */ }
   return HFH.collAutoFrom(id => S.roster[id] || tm[id] || null);
 };
-const collOf = () => isFixedTab(S.teams && S.teams[S.cur]) || S.team.solo === 'full' ? {def: 5, lv: {}, auto: null} : Object.assign({}, S.coll, {auto: collAutoNow()});
+const collOf = () => isFixedTab(S.teams && S.teams[S.cur]) || ((S.teams && S.teams[S.cur]) || {}).solo === 'full' ? {def: 5, lv: {}, auto: null} : Object.assign({}, S.coll, {auto: collAutoNow()});
 // 4.63.103: no cheer Stat Buff in here. The game's Stats Info and Player Rating of a player do not hold the cheer collection
 // (client TeamPlayerCalculator.CalcAttr: level, training, potentials, resonance, memory, collection bonds, gallery); the cheers
 // are their own line "Cheer" in the Team Rating. Checked on Korai (Winter Sports), 11.11.2026: game 31621, page 31612 without
@@ -18525,6 +18529,7 @@ function addCoach(id, from) {
   S.coaches.push(inst); return inst;
 }
 function deleteCoach(uid) {
+  if (!uid) { S.team.coach = {id: null, target: 'random'}; return; }   // a coach that belongs to this team only (Hub, 23.12.2026): the others without a saved coach keep theirs
   S.coaches = S.coaches.filter(x => x.uid !== uid);
   S.teams.forEach(t => { if (t.team.coach && t.team.coach.uid === uid) t.team.coach = {id: null, target: 'random'}; });
   if (S.team.coach && S.team.coach.uid === uid) S.team.coach = {id: null, target: 'random'};
@@ -20692,7 +20697,7 @@ function accountImport(o) {
     msg.push(`${list.length} Coaches`);
   }
   if (!msg.length) throw new Error('Die Datei enthält nichts zum Übernehmen');
-  pr.teams.forEach(t => { if (!isFixedTab(t)) applyRoster(t.team, pr.roster); });
+  pr.teams.forEach(t => { if (!alone(t)) applyRoster(t.team, pr.roster); });
   if (S.prof === 'mine') loadProfile();
   // 4.63.179: a card exactly on a level cap (20/40/60/70) can have the lower star or already the next one (Emder, 17.11.2026),
   // and its base stats depend on it. The stars read by the bot are not reliable there, so the in-game rating decides.
@@ -20754,7 +20759,7 @@ function bindIO() {
   const lc = $('#labCopy'); if (lc) lc.addEventListener('click', () => ask('lab', '#labCopyY'));
   const lcn = $('#labCopyN'); if (lcn) lcn.addEventListener('click', () => ask(null, '#labCopy'));
   const lcy = $('#labCopyY'); if (lcy) lcy.addEventListener('click', () => {
-    ioAsk = null; Object.assign(S.roster, clone(S.profiles.mine.roster)); S.teams.forEach(t => { if (!isFixedTab(t)) applyRoster(t.team, S.roster); });
+    ioAsk = null; Object.assign(S.roster, clone(S.profiles.mine.roster)); S.teams.forEach(t => { if (!alone(t)) applyRoster(t.team, S.roster); });
     // the presets come along; one with the same name is replaced
     const st = cpStore(); for (const [id, L] of Object.entries(S.profiles.mine.presets || {})) { const T = st[id] || (st[id] = []); for (const x of L) { const i = T.findIndex(y => y.name.toLowerCase() === x.name.toLowerCase()); if (i >= 0) T[i] = clone(x); else T.push(clone(x)); } }
     save(); renderAll(); toast('Charaktere übernommen');
@@ -20778,7 +20783,7 @@ function bindIO() {
     const i = +b.dataset.dely; ioAsk = null; if (isFixedTab(S.teams[i])) return;
     const fresh = deleteTeam(i); renderAll(); toast(fresh === 'clear' ? 'Team geleert' : 'Team gelöscht', fresh === 'clear' ? 'Es bleiben immer 4 Teams' : fresh ? 'Ein neues leeres Team ist da' : '');
   }));
-  $('#side').querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { const pr = PRESETS[b.dataset.preset]; S.team = pr.team(); migrateTeam(S.team); applyRoster(S.team, S.roster); linkCoach(S.team); S.teamName = pr.name; S.sel = {kind: 'slot', idx: 1}; S.picking = false; save(); renderAll(); toast('Vorlage geladen'); }));
+  $('#side').querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { const pr = PRESETS[b.dataset.preset]; S.team = pr.team(); delete S.teams[S.cur].solo; migrateTeam(S.team); applyRoster(S.team, S.roster); linkCoach(S.team); S.teamName = pr.name; S.sel = {kind: 'slot', idx: 1}; S.picking = false; save(); renderAll(); toast('Vorlage geladen'); }));
   $('#iocopy').addEventListener('click', () => { const ta = $('#iojson'); navigator.clipboard.writeText(ta.value).then(() => toast('Kopiert'), () => { ta.select(); toast('Text markiert – mit Strg+C kopieren'); }); });
   const rs0 = $('#ioreset'); if (rs0) rs0.addEventListener('click', () => ask('reset', '#ioresetN'));
   const rsn = $('#ioresetN'); if (rsn) rsn.addEventListener('click', () => ask(null, '#ioreset'));
@@ -20789,7 +20794,7 @@ function bindIO() {
   bindBotBox($('#side'));
   $('#ioimport').addEventListener('click', () => { try { const o = plain(JSON.parse($('#iojson').value)); if (o && o.hfhscan) { scanImport(o); return; } if (!o.team || !o.team.slots) throw new Error('Kein Team gefunden'); migrateTeam(o.team); fixMems(o.team); if (!hasCards(o.team)) throw new Error('Kein Team gefunden');
     const old = {team: S.team, teamName: S.teamName, cc: S.cc}, tab = S.teams[S.cur]; S.team = o.team; if (S.team.coach) delete S.team.coach.uid; linkCoach(S.team); S.teamName = o.name || 'Import'; if (o.cc) S.cc = verCC(Object.assign(HFH.defaultCC(), HFH.migrateCC(o.cc)));
-    S.teams[S.cur] = Object.assign({}, tab, {name: S.teamName, team: S.team});
+    S.teams[S.cur] = Object.assign({}, tab, {name: S.teamName, team: S.team, solo: undefined});
     try { renderAll(); } catch (e) { Object.assign(S, old); S.teams[S.cur] = tab; renderAll(); throw e; }   // erst zeichnen, dann speichern
     save(); toast('Importiert'); } catch (e) { toast('Import fehlgeschlagen: ' + e.message); } });
 }
@@ -21713,7 +21718,7 @@ function aiEditChar(id, fn) {
     if (m) { fn(m); delete m.fresh; pr.roster[id] = clone(m); }
     else if (pr.roster && pr.roster[id]) fn(pr.roster[id]);
     else return false;
-    pr.teams.forEach(t => { if (!isFixedTab(t)) applyRoster(t.team, pr.roster); });
+    pr.teams.forEach(t => { if (!alone(t)) applyRoster(t.team, pr.roster); });
     return true;
   }
   const m = teamMembers(invTeam()).find(p => p.id === id);
@@ -25339,6 +25344,8 @@ function upHtml(part) {
 }
 
 let on = !!store.get('soon', false);
+// ends the view, the page has its own teams back; also for a team handed over by the Hub (cc/scantake.js), which would open underneath it otherwise
+H.soonOff = () => { if (!on) return; on = false; store.set('soon', false); if (real && H.soonView) { real = false; H.soonView(null); } later(); };
 const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 function bindBox(box) {
   box.addEventListener('click', e => {
@@ -25363,7 +25370,7 @@ function apply() {
     best.before(btn);
     btn.addEventListener('click', () => { on = !on; store.set('soon', on); apply(); if (on) window.scrollTo(0, 0); });
     // a profile button ends the view first: the page gets its own teams back before it switches the profile
-    bar.querySelectorAll('[data-prof]').forEach(b => b.addEventListener('click', () => { if (!on) return; on = false; store.set('soon', false); if (real && H.soonView) { real = false; H.soonView(null); } later(); }, true));
+    bar.querySelectorAll('[data-prof]').forEach(b => b.addEventListener('click', () => H.soonOff(), true));
   }
   btn.setAttribute('aria-pressed', on); btn.classList.toggle('on', on);
   // while the view is on, no profile button is lit; turned off again, the one that was lit comes back

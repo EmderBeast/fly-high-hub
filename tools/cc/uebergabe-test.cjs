@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+/* Teams von „Für dich" und „Zwei Karten vergleichen" im CC-Simulator, die schwierigen Fälle (23.12.2026).
+   node tools/cc/uebergabe-test.cjs [hub-root]   (braucht playwright, rund 40 s). Den normalen Weg prüfen tools/me/vergleich-test.cjs und fuer-dich-test.cjs.
+   Geprüft wird, was vorher im Simulator offen war:
+   - „Specialty Trial": der Vergleich spielt trotzdem Club Contest gegen den Boss, der im Kasten steht
+   - die Verbesserungs-Suche fürs vorige Team rechnet noch: ein Vergleich aus Japan wartet kurz und rechnet dann wirklich mit JP-Werten
+   - „Bald in Global": die Ansicht geht zu, die neuen Reiter sind nach dem Neuladen noch da
+   - der Simulator ist in der Hülle schon geladen: der Kasten „Team gegen Team" ist nach dem Wechsel im Bild
+   und was danach mit den Reitern passiert:
+   - umbenannte oder geänderte Reiter (auch Coach-Stufe, Aufschläger) bleiben, wenn es eng wird; unberührte machen Platz
+   - „Coach löschen" in einem Vergleichs-Reiter lässt dem anderen Team seinen Coach
+   - eine Kopie und ein geteiltes Team sind wieder normale Teams, die mit dem Kader laufen
+   - „Für dich" rechnet mit den Cheers und Bonds aus „Mein Account"
+   - ✕ und die Team-Zeilen reagieren auch, während gerechnet wird */
+'use strict';
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const server = http.createServer((q, r) => {
+  let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+});
+let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? 'ok     ' : 'FEHLER ') + t); };
+global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8')); const D = window.HFHME;
+
+(async () => {
+  await new Promise(done => server.listen(0, '127.0.0.1', done)); const BASE = `http://127.0.0.1:${server.address().port}`, b = await chromium.launch(), fehler = [];
+  // Seite allein öffnen (ohne Hülle), das reicht für alles bis auf das Scrollen
+  const open = async (ls = {}, url = '/cc/index.html') => {
+    const c = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US', timezoneId: 'Europe/Berlin', serviceWorkers: 'block' }); await c.route(u => u.hostname !== '127.0.0.1' && /^https?:/.test(u.protocol), r => r.abort());
+    await c.addInitScript(o => { if (!sessionStorage.once) { sessionStorage.once = 1; for (const k in o) localStorage.setItem(k, typeof o[k] === 'string' ? o[k] : JSON.stringify(o[k])); } }, Object.assign({ 'hfh:lang': 'en' }, ls));
+    const p = await c.newPage(); p.on('pageerror', e => fehler.push(e.message)); await p.goto(BASE + url); return { c, p };
+  };
+  const ready = f => f.waitForFunction(() => { try { return HFH.ccApi().S.teams.length > 3; } catch (e) { return false; } }, null, { timeout: 30000 });
+  const row = (reg, id) => { const x = D.cc[reg].find(r => r[0] === id); return { name: D.cards[id][0], pt: id, sp: x[4], team: { slots: Object.fromEntries(x[5].map((q, i) => [i + 1, q])), libero: x[7], bench: [], subs: [], coach: null } }; };
+  // Übergabe wie me/app.js toCC: ein Team (a) oder zwei gegeneinander (a, b)
+  const give = (f, a, b2, reg = 'gl', extra = {}) => f.evaluate(o => { localStorage.setItem('hfh:scan:handoff', JSON.stringify(Object.assign({ v: 2, t: Date.now(), src: 'me', run: true, est: 0, vals: {} }, o))); dispatchEvent(new Event('focus')); },
+    Object.assign({ reg }, row(reg, a), b2 ? { duel: 1, more: [row(reg, b2)] } : {}, extra));
+  const taken = f => f.waitForFunction(() => !localStorage.getItem('hfh:scan:handoff'), null, { timeout: 60000 }).then(() => 1).catch(() => 0);
+  const done = f => f.waitForFunction(() => { const d = HFH.duellState(); return d && d.done; }, null, { timeout: 60000 }).then(() => 1).catch(() => 0);
+  const hub = f => f.evaluate(() => HFH.ccApi().S.teams.filter(t => t.hub).map(t => t.name));
+
+  // 1) Specialty Trial offen
+  { const { c, p } = await open(); await ready(p); await p.evaluate(() => { const A = HFH.ccApi(), m = document.querySelector('[data-mode=st], #mode [data-v=st]'); if (m) m.click(); else { A.S.cc.ccOpp = A.S.cc.oppSpecialty; A.S.cc.mode = 'st'; A.S.cc.stTrial = 'block'; } A.S.cc.stTrial = 'block'; A.save(); });
+    const vor = await p.evaluate(() => HFH.ccApi().S.cc.mode); await give(p, 5501, 5902); await taken(p); await done(p);
+    const st = await p.evaluate(() => { const A = HFH.ccApi(), S = A.S, sim = new HFH.Sim(A.D(), JSON.parse(JSON.stringify(A.simTeamOf(S.team))), S.cc, 1, {}); return { mode: S.cc.mode || 'cc', opp: S.cc.oppSpecialty, week: A.ccWeekBoss().spec, sim: (sim.cc || {}).oppSpecialty, kasten: document.getElementById('duel').innerText.split('\n')[1] || '', box: (HFH.duellState() || {}).side }; });
+    ok(vor === 'st' && st.mode === 'cc' && st.opp === st.week && st.sim === st.week, 'aus „Specialty Trial": der Vergleich spielt Club Contest gegen den Boss der Woche ' + JSON.stringify([vor, st.mode, st.opp, st.sim]));
+
+    // 2) Coach löschen im ersten Reiter
+    const co = await p.evaluate(() => { const A = HFH.ccApi(), S = A.S, i = S.teams.findIndex(t => t.hub), j = S.teams.findIndex((t, k) => t.hub && k !== i), vorher = [i, j].map(k => (S.teams[k].team.coach || {}).id); A.switchTeam(i); document.querySelector('#sbCoach').click(); const del = document.querySelector('#cmDel'); if (del) del.click(); const y = document.querySelector('#cmDelY'); if (y) y.click(); A.save(); return { vorher, da: !!del && !!y, nachher: [i, j].map(k => (S.teams[k].team.coach || {}).id || 0) }; });
+    ok(co.da && co.vorher.every(Boolean) && !co.nachher[0] && co.nachher[1] === co.vorher[1], '„Coach löschen" betrifft nur das offene Team ' + JSON.stringify(co)); await c.close(); }
+
+  // 3) Klicks, während gerechnet wird: Maus runter, 120 ms warten, Maus hoch (so lange dauert ein normaler Klick)
+  { const { c, p } = await open(); await ready(p); await give(p, 5501, 5902); await taken(p); await done(p);
+    const slow = async sel => { const q = await p.locator(sel).first().boundingBox(); await p.mouse.move(q.x + q.width / 2, q.y + Math.min(12, q.height / 2)); await p.mouse.down(); await p.waitForTimeout(120); await p.mouse.up(); await p.waitForTimeout(150); };
+    await p.locator('#duel').scrollIntoViewIfNeeded(); await p.waitForTimeout(600); await p.locator('#duel [data-dl=more]').click(); await p.waitForTimeout(200); const l1 = await p.evaluate(() => { const d = HFH.duellState(); return d && !d.done; });
+    await slow('#duel .dl-r >> nth=1'); const off = await p.evaluate(() => { const S = HFH.ccApi().S; return S.teams[S.cur].name; }); await p.locator('#duel .dl-h').scrollIntoViewIfNeeded(); await p.waitForTimeout(500); const l2 = await p.evaluate(() => { const d = HFH.duellState(); return d && !d.done; });
+    await slow('#duel [data-dl=x]'); ok(l1 && /Kageyama/.test(off), 'während gerechnet wird: Klick auf ein Team öffnet es (' + off + ')'); ok(l2 && await p.evaluate(() => !HFH.duellState() && !document.querySelector('#duel .panel')), 'während gerechnet wird: ✕ beendet den Vergleich');
+
+    // 4) Reiter: umbenannt, Coach-Stufe geändert, unberührt
+    await p.evaluate(() => { const A = HFH.ccApi(), S = A.S; [...S.teams].forEach(() => { const k = S.teams.findIndex(t => t.hub); if (k >= 0) A.deleteTeam(k); }); }); const Q = [[5501, 5902], [5601, 5302], [5702, 5502], [5602, 5104]];   // acht Karten mit acht verschiedenen Teams gegen den Boss der Woche
+    for (const [a, z] of Q.slice(0, 2)) { await give(p, a, z); await taken(p); await done(p); }
+    const namen = await hub(p); await p.evaluate(() => { const A = HFH.ccApi(), S = A.S, H = S.teams.map((t, i) => t.hub ? i : -1).filter(i => i >= 0); S.teams[H[0]].name = 'Mein Favorit'; if (S.cur === H[0]) S.teamName = 'Mein Favorit'; const t = S.teams[H[1]].team; t.coach.level = 3; const u = S.teams[H[2]].team; u.serveSub = { out: u.slots[1].id, in: (u.bench.find(Boolean) || {}).id, afterRally: 2 }; A.save(); });
+    for (const [a, z] of Q.slice(2)) { await give(p, a, z); await taken(p); await done(p); } await give(p, 5603, 5004); await taken(p); await p.waitForTimeout(800);
+    const nach = await p.evaluate(() => HFH.ccApi().S.teams.map(t => t.name)); ok(['Mein Favorit', namen[1], namen[2]].every(n => nach.includes(n)) && !nach.includes(namen[3]), `umbenannte und geänderte Reiter bleiben, der unberührte (${namen[3]}) macht Platz: ${nach.join(', ')}`);
+    await give(p, 5501, 5902); await taken(p); await p.waitForTimeout(600); const neu = await p.evaluate(n => { const S = HFH.ccApi().S; return S.teams.filter(t => t.name === n).map(t => (t.team.coach || {}).level); }, namen[1]); ok(!neu.length || neu.length === 1 ? neu[0] === 3 : neu.some(l => l !== 3), 'ein geänderter Reiter wird nicht als gemessenes Team ausgegeben (Coach-Stufen ' + neu + ')'); await c.close(); }
+
+  // 5) „Bald in Global" war offen
+  { const { c, p } = await open({ 'hfhcc.soon': 'true' }); await ready(p); await p.waitForFunction(() => HFH.soonCur && HFH.soonCur(), null, { timeout: 15000 }).catch(() => {}); const an = await p.evaluate(() => !!document.querySelector('.pf-soon.on') && !!HFH.soonCur());
+    await give(p, 5501, 5902); await taken(p); await done(p); await p.waitForTimeout(400); const zu = await p.evaluate(() => !document.querySelector('.pf-soon.on') && !HFH.soonCur()); await p.reload(); await ready(p); await p.waitForTimeout(600);
+    ok(an && zu && (await hub(p)).length === 2, `„Bald in Global" war offen (${an}): die Ansicht geht zu (${zu}), nach dem Neuladen sind beide Reiter da (${await hub(p)})`);
+
+    // 6) Kopie = normales Team; das Team selbst trägt keine Marke, also auch nicht beim Teilen
+    const k = await p.evaluate(async () => { const A = HFH.ccApi(), S = A.S; A.switchTeam(S.teams.findIndex(t => t.hub)); const solo = S.teams[S.cur].solo; A.setNav('io', true); await new Promise(r => setTimeout(r, 300)); const btn = document.querySelector('#tsave'); if (btn) btn.click(); else S.teams.push({ name: S.teamName + ' (2)', team: JSON.parse(JSON.stringify(S.team)) }); const n = S.teams[S.teams.length - 1]; return { solo, btn: !!btn, name: n.name, kopie: n.solo || 0, imTeam: 'solo' in n.team || 'hub' in n.team }; });
+    ok(k.solo === 'full' && !k.kopie && !k.imTeam, 'eine Kopie ist ein normales Team, im Team selbst steht keine Marke ' + JSON.stringify(k)); await c.close(); }
+
+  // 7) Suche fürs vorige Team läuft noch, dann ein Vergleich aus Japan
+  { const { c, p } = await open(); await ready(p); await p.evaluate(() => { const S = HFH.ccApi().S, m = S.profiles.mine; m.cheer = HFH.cheerMax(); m.coll = { def: 3, lv: {} }; S.cheer = m.cheer; S.coll = m.coll; HFH.ccApi().save(); }); await give(p, 5501); await taken(p);
+    const laeuft = await p.waitForSelector('#impStop', { state: 'attached', timeout: 30000 }).then(() => 1).catch(() => 0);
+    const mein = await p.evaluate(() => { const A = HFH.ccApi(), S = A.S, T = A.simTeamOf(S.team), t = JSON.stringify(T); return { prof: S.prof, name: S.teamName, cheer: JSON.stringify(S.cheer) === JSON.stringify(S.profiles.mine.cheer), coll: S.coll.def, solo: S.teams[S.cur].solo, laenge: t.length }; });
+    ok(mein.prof === 'mine' && mein.solo === 1 && mein.cheer && mein.coll === 3, '„Für dich" rechnet mit Cheers und Bonds aus „Mein Account" ' + JSON.stringify(mein));
+    await give(p, 5505, 5701, 'jp'); const da = await taken(p); await done(p); const jp = await p.evaluate(() => { const A = HFH.ccApi(), d = HFH.duellState(); return { ver: A.VER().v, reg: A.S.cc.region, prof: A.S.prof, side: d ? d.side.map(s => [s.name, Math.round(s.avg / 1e6)]) : [] }; });
+    ok(laeuft && da && jp.ver === 'jp' && jp.reg !== 'gl' && jp.prof === 'lab' && jp.side.length === 2 && jp.side[0][1] > 300, 'Vergleich aus Japan, während die Suche noch lief: JP-Werte ' + JSON.stringify(jp)); await c.close(); }
+
+  // 8) In der Hülle: Simulator schon geladen, dann Vergleich
+  for (const [w, h] of [[1280, 720], [390, 844]]) { const { c, p } = await open({}, '/index.html#cc/lineup'); await p.setViewportSize({ width: w, height: h }); const fr = async re => { for (let i = 0; i < 200; i++) { const f = p.frames().find(f => re.test(f.url())); if (f) return f; await p.waitForTimeout(50); } };
+    const cc = await fr(/\/cc\//); await ready(cc); await p.evaluate(() => { location.hash = '#me/compare/5501-5902'; }); const me = await fr(/\/me\//); await me.waitForSelector('[data-act=test], [data-vs=test], .vs-test button', { timeout: 20000 }).catch(() => {}); const btn = me.locator('button', { hasText: /simulator/i }).first(); await btn.click();
+    await done(cc); await p.waitForTimeout(1200); const r = await cc.evaluate(() => { const q = document.getElementById('duel').getBoundingClientRect(); return { top: Math.round(q.top), h: Math.round(q.height), ih: innerHeight, hash: parent.location.hash }; });
+    ok(r.h > 150 && r.top > -40 && r.top < r.ih * 0.6, `${w} Pixel, Simulator war schon geladen: der Kasten ist im Bild ` + JSON.stringify(r)); await c.close(); }
+
+  ok(!fehler.length, 'keine JavaScript-Fehler ' + [...new Set(fehler)].join(' | '));
+  await b.close(); server.close(); console.log(bad ? `${bad} Fehler` : 'Alles ok'); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error('ABBRUCH', e); process.exit(1); });

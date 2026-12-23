@@ -16,21 +16,21 @@
 .dl-r:hover > b { text-decoration: underline; text-underline-offset: 3px } .dl-f { display: flex; gap: 3px; grid-column: 1 / -1 } .dl-f img { width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); object-fit: cover }
 .dl-b { grid-column: 1 / -1; height: 9px; border-radius: 5px; background: rgba(255, 255, 255, .08); overflow: hidden } .dl-b i { display: block; height: 100%; border-radius: 5px; background: var(--ink-3); transition: width .2s } .dl-r.w .dl-b i { background: var(--accent) }
 .dl-v { margin: 14px 0 0; font-size: 15px; line-height: 1.45 } .dl-t { width: 100%; margin-top: 10px; border-collapse: collapse; table-layout: fixed; font-size: 14px } .dl-t th { white-space: normal; background: none; letter-spacing: 0; text-transform: none; vertical-align: bottom } .dl-t th:first-child { width: 42% } .dl-t th, .dl-t td { padding: 7px 8px; border-top: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums } .dl-t :first-child { text-align: left; padding-left: 0; font-weight: 400 }
-.dl-t thead th { border: 0; padding-top: 0; color: var(--ink-3); font-size: 12px } .dl-t .w { font-weight: 700; color: var(--accent) } .dl-a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px } @media (max-width: 600px) { .dl-a .btn { flex: 1 1 100%; min-height: 44px } }`;
+.dl-t thead th { border: 0; padding-top: 0; color: var(--ink-3); font-size: 12px } .dl-t .w { font-weight: 700; color: var(--accent) } .dl-e.busy { opacity: .55 } .dl-a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px } @media (max-width: 600px) { .dl-a .btn { flex: 1 1 100%; min-height: 44px } }`;
   document.head.append(css);
 
   let D = null, timer = 0;
-  const host = () => { let el = document.getElementById('duel'); if (!el) { const r = document.getElementById('results'); el = document.createElement('section'); el.id = 'duel'; el.setAttribute('data-noi18n', ''); el.setAttribute('aria-live', 'polite'); r.parentNode.insertBefore(el, r); el.addEventListener('click', click); } return el; };
+  const host = () => { let el = document.getElementById('duel'); if (!el) { const r = document.getElementById('results'); el = document.createElement('section'); el.id = 'duel'; el.setAttribute('data-noi18n', ''); r.parentNode.insertBefore(el, r); el.addEventListener('click', click); } return el; };
   const mean = l => l.reduce((a, b) => a + b, 0) / (l.length || 1);
   // Streuung des Mittelwerts, relativ: so weit kann er allein durch Zufall daneben liegen (95 von 100 Fällen)
   const spread = l => { const m = mean(l); return l.length < 2 || !m ? 1 : 1.96 * Math.sqrt(l.reduce((a, b) => a + (b - m) ** 2, 0) / (l.length - 1) / l.length) / m; };
 
   function start(teams, opt) {
-    const A = HFH.ccApi(), copy = o => JSON.parse(JSON.stringify(o)); clearTimeout(timer);
+    clearTimeout(timer); if (!teams.length) { D = null; return document.getElementById('duel') && host().replaceChildren(); }
+    const A = HFH.ccApi(), copy = o => JSON.parse(JSON.stringify(o));
     D = {A, opt: opt || {}, cc: copy(A.S.cc), goal: FIRST, n: 0, side: teams.map(t => ({name: t.name, open: t.open, sim: copy(A.simTeamOf(t.team)), ids: [1, 2, 3, 4, 5, 6].map(p => (t.team.slots[p] || {}).id).concat((t.team.libero || {}).id).filter(Boolean),
       sc: [], rallies: 0, awake: 0, hits: 0, dmg: 0, per: {}, counter: false}))};
-    draw(); step(D);
-    host().scrollIntoView({behavior: 'smooth', block: 'start'});
+    frame(D); step(D); host().scrollIntoView({behavior: 'smooth', block: 'start'});
   }
   // Immer ein Match je Team im Wechsel: beide sind gleich weit, und man sieht den Abstand sofort
   function step(d) {
@@ -44,7 +44,7 @@
       d.n++;
     }
     if (d !== D) return;
-    draw(); if (d.n < d.goal) timer = setTimeout(step, 0, d);
+    tick(d); if (d.n < d.goal) timer = setTimeout(step, 0, d); else finish(d);
   }
 
   function verdict(d) {
@@ -66,22 +66,33 @@
     if (a.counter !== b.counter) rows.push([T('Kontert den Boss', 'Counters the boss'), a.counter ? T('ja', 'yes') : T('nein', 'no'), b.counter ? T('ja', 'yes') : T('nein', 'no'), a.counter ? 0 : 1]);
     return rows;
   }
-  function draw() {
-    const d = D, el = host(); if (!d) { el.replaceChildren(); return; }
-    const done = d.n >= d.goal, av = d.side.map(s => mean(s.sc)), max = Math.max(...av, 1), min = Math.min(...av), v = done && d.side.length > 1 ? verdict(d) : null;
-    const row = (s, i) => `<button type="button" class="dl-r${av[i] === max ? ' w' : ''}" data-dl="${i}" title="${T('Team öffnen', 'Open team')}"><b>${esc(s.name)}</b><strong>${mio(av[i])}${done && v && v.W === s ? `<small>+${pc(max / min - 1)}</small>` : ''}</strong>
-      <span class="dl-f" aria-hidden="true">${s.ids.map(id => `<img src="../wiki/img/head/${id}.webp" alt="" width="30" height="30">`).join('')}</span><span class="dl-b"><i style="width:${100 * av[i] / max}%"></i></span></button>`;
-    const rows = v ? why(d) : [];
-    el.innerHTML = `<div class="panel"><div class="dl-h"><div style="flex:1;min-width:0"><h2>${T('Team gegen Team', 'Team vs team')}</h2><p class="muted small">${d.opt.boss ? esc(d.opt.boss) + ' · ' : ''}${done ? T(`${d.n} Matches je Team`, `${d.n} matches per team`) : T(`Match ${d.n} von ${d.goal} …`, `match ${d.n} of ${d.goal} …`)}</p></div>
+  // Das Gerüst steht einmal. Beim Rechnen ändern sich nur Zahlen und Balken, sonst wäre ein Knopf beim Loslassen der Maus schon ein anderer
+  function frame(d) {
+    host().innerHTML = `<div class="panel"><div class="dl-h"><div style="flex:1;min-width:0"><h2>${T('Team gegen Team', 'Team vs team')}</h2><p class="muted small">${d.opt.boss ? esc(d.opt.boss) + ' · ' : ''}<span class="dl-p"></span></p></div>
         <button type="button" class="btn small ghost" data-dl="x" aria-label="${T('Vergleich schließen', 'Close the comparison')}">✕</button></div>
-      ${d.side.map(row).join('')}
-      ${v ? `<p class="dl-v">${v.text}</p>` : ''}
+      ${d.side.map((s, i) => `<button type="button" class="dl-r" data-dl="${i}" title="${T('Team öffnen', 'Open team')}"><b>${esc(s.name)}</b><strong></strong>
+      <span class="dl-f" aria-hidden="true">${s.ids.map(id => `<img src="../wiki/img/head/${id}.webp" alt="" width="30" height="30">`).join('')}</span><span class="dl-b"><i></i></span></button>`).join('')}
+      <div class="dl-e" aria-live="polite"></div></div>`;
+  }
+  function tick(d) {
+    const el = host(), done = d.n >= d.goal, av = d.side.map(s => mean(s.sc)), max = Math.max(...av, 1), W = done ? verdict(d).W : null;
+    el.querySelector('.dl-p').textContent = done ? T(`${d.n} Matches je Team`, `${d.n} matches per team`) : T(`Match ${d.n} von ${d.goal} …`, `match ${d.n} of ${d.goal} …`);
+    el.querySelectorAll('.dl-r').forEach((r, i) => {
+      r.classList.toggle('w', av[i] === max); r.querySelector('i').style.width = 100 * av[i] / max + '%';
+      r.querySelector('strong').innerHTML = mio(av[i]) + (W === d.side[i] ? `<small>+${pc(max / Math.min(...av) - 1)}</small>` : '');
+    });
+    el.querySelector('.dl-e').classList.toggle('busy', !done);
+  }
+  function finish(d) {
+    const el = host().querySelector('.dl-e'), rows = why(d), had = el.contains(document.activeElement);
+    el.innerHTML = `<p class="dl-v">${verdict(d).text}</p>
       ${rows.length ? `<table class="dl-t"><thead><tr><th scope="col">${T('Woran es liegt', 'Why')}</th>${d.side.map(s => `<th scope="col">${esc(s.name)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="${r[3] === 0 ? 'w' : ''}">${r[1]}</td><td class="${r[3] === 1 ? 'w' : ''}">${r[2]}</td></tr>`).join('')}</tbody></table>` : ''}
-      ${done ? `<div class="dl-a">${d.goal < MORE ? `<button type="button" class="btn small" data-dl="more">${T(`Genauer rechnen (${MORE} Matches)`, `More precise (${MORE} matches)`)}</button>` : ''}${d.opt.back ? `<a class="btn small ghost" href="/#${esc(d.opt.back)}" target="_top">${T('Zurück zum Vergleich', 'Back to the comparison')}</a>` : ''}</div>` : ''}</div>`;
+      <div class="dl-a">${d.goal < MORE ? `<button type="button" class="btn small" data-dl="more">${T(`Genauer rechnen (${MORE} Matches)`, `More precise (${MORE} matches)`)}</button>` : ''}${d.opt.back ? `<a class="btn small ghost" href="/#${esc(d.opt.back)}" target="_top">${T('Zurück zum Vergleich', 'Back to the comparison')}</a>` : ''}</div>`;
+    if (had) (el.querySelector('.dl-a > *') || host().querySelector('[data-dl]')).focus({preventScroll: true});
   }
   function click(e) {
     const b = e.target.closest('[data-dl]'); if (!b || !D) return; const k = b.dataset.dl;
-    if (k === 'x') { D = null; draw(); } else if (k === 'more') { D.goal = MORE; step(D); } else if (D.side[k].open) D.side[k].open();
+    if (k === 'x') start([]); else if (k === 'more') { b.disabled = true; D.goal = MORE; step(D); } else if (D.side[k].open) D.side[k].open();
   }
   HFH.duell = start;
   HFH.duellState = () => D && {n: D.n, done: D.n >= D.goal, side: D.side.map(s => ({name: s.name, avg: mean(s.sc)}))};
