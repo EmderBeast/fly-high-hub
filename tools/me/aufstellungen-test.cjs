@@ -59,7 +59,7 @@ const A = konto(1, 1766300000000, [3, 3, 3, 5], EINS, ZWEI, 9), B = konto(2, 176
   o = await auf.evaluate(() => window.__o); ok(wie(o, EINS, ZWEI, 14), "offener Sparplan in einem zweiten Tab: zieht nach der Übernahme mit", o);
 
   await lege("hfh:konto:cap", B);   // „In Peak laden“: Peak hat seinen Teil schon übernommen, der CC-Simulator war noch nicht offen
-  o = await sparen(); ok(wie(o, ZWEI, EINS, 8), "neuer Mitschnitt, den erst Peak übernommen hat: der neue zählt", o);
+  o = await sparen(); ok(wie(o, EINS, ZWEI, 14), "ein Mitschnitt vom anderen Account wartet noch auf den CC-Simulator: nichts mischen", o);
 
   api = { "/api/acct/me": { on: true, user: { name: "Test" } }, "/api/client/konten": { caps: [A.meta] }, "/api/client/konto?id=1": A };
   o = await sparen("/api/client/konto?id="); ok(wie(o, EINS, ZWEI, 14), "angemeldet: der Mitschnitt aus dem Hub-Konto geht wie bisher vor", o);

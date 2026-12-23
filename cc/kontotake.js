@@ -92,9 +92,7 @@
     }
     if (A.toast) setTimeout(() => A.toast(de() ? 'Konto aus dem Spiel übernommen' : 'Account taken from the game', msg.join(' · ')), 1200);
     set('hfh:own', {v: 1, t: Date.now(), chars: scan.players.map(p => p.id).filter(id => A.ch(id)).sort((a, b) => a - b)});
-    // teams: die Aufstellungen wie im Spiel, für den Sparplan (me/app.js), acc: in welchem Account. Den Mitschnitt selbst gibt es nicht mehr, wenn CC und Peak ihn übernommen haben.
-    let teams = []; try { teams = HFHKonto.formations(cap); } catch (e) {}
-    set('hfh:konto:last', {t: Date.now(), from: from || cap.src || '', capT: +cap.t || 0, info, msg, teams, acc: A.S && A.S.accounts ? A.S.accounts.cur : null});
+    set('hfh:konto:last', {t: Date.now(), from: from || cap.src || '', capT: +cap.t || 0, info, msg});
     return msg;
   }
 
