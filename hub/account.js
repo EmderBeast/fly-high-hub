@@ -182,11 +182,30 @@
     return { [PROFILES]: p, [ACCOUNTS]: x[ACCOUNTS] || y[ACCOUNTS] || list.length > 1 ? Object.assign({}, x[ACCOUNTS] || y[ACCOUNTS], { cur, list: list.filter(e => accs[e.id]), data }) : null };
   } };
 
+  // Diamanten-Rechner: Er rechnet seinen Stand bei jedem Öffnen der Seite selbst auf heute hoch (dann gibt es rolled, und cur ist eine Zahl, Eingetipptes
+  // ist ein Text). Das hat niemand geändert: Es weicht Eingetipptem, sonst gilt der spätere Tag. Ein nur geöffneter Rechner (fresh) weicht dem benutzten.
+  const STAND = ["cur", "startDate", "todayDone", "rolled", "kontoT"], standOf = v => tiny(STAND.map(f => v[f] === undefined ? null : v[f]));
+  const income = byName(e => isObj(e) ? [e.amount, e.freq, e.on, /once|biweekly/.test(e.freq) ? e.date : e.freq === "daily" ? 0 : e.day] : null);   // das Datum steht auch da, wo es nicht zählt
+  const calc = rec({ sources: Object.assign({}, income, { m: (b, x, y, c) => weave(income, b || undefined, x, y, c) }), target: quiet, cur: quiet, startDate: quiet, todayDone: quiet, rolled: quiet, kontoT: quiet });
+  const diamonds = { ok: isObj, d: v => Object.assign(calc.d(v), { stand: standOf(v) }), m(b, x, y, c) {
+    const fresh = v => v.cur === 1000 && !v.rolled && !v.kontoT && v.goal === 5000 && !v.pull, auto = v => b !== null && typeof v.cur === "number" && !!v.rolled, read = v => +v.kontoT || 0;
+    if (!b && (fresh(x) || fresh(y))) return fresh(x) && !fresh(y) ? y : x;
+    const o = calc.m(b, x, y, c), sx = standOf(x), sy = standOf(y); let w = x;
+    if (sx !== sy && !(b && b.stand === sy)) {
+      if (b && b.stand === sx) w = y; else if (read(x) !== read(y)) w = read(x) > read(y) ? x : y;   // kontoT: aus dem Spielkonto gelesen
+      else if (auto(x) !== auto(y)) w = auto(x) ? y : x; else if (auto(x)) w = x.startDate >= y.startDate ? x : y; else c.hit();
+    }
+    for (const f of STAND) if (has(w, f)) o[f] = w[f]; else delete o[f];
+    return o;
+  } };
+  // Peak: Beim ersten Öffnen steht von selbst ein Meta-Team da (ändert man etwas daran, ändert sich der Name). Gab es noch keinen gemeinsamen Stand, weicht es dem eigenen.
+  const lineup = { d: tiny, m: (b, x, y, c) => { const own = v => !isObj(v) || !/^Meta-(Angriff|Verteidigung) \(.* & Co\.\)$/.test(v.n); return b !== null || own(x) && own(y) ? one.m(b, x, y, c) : own(y) ? y : x; } };
+
   // Welcher Schlüssel ist von welcher Art? Alles Unbekannte ist unteilbar, das ist immer sicher.
   const KIND = [
     [/^hfh:own$/, rec({ chars: set, t: high }, quiet)], [/^hfhtools:codes-done$/, rec({}, quiet)], [/^hfhtools:teams$/, tabs("list", byName())], [/^hfhtools:(own|acc)$/, rec({})],
     [/^hfh:pins$/, byId(e => e.id, quiet)],   // Angepinntes (15.12.2026)
-    [/^hfh-pullplan-v1$/, rec({ want: rec({}) })], [/^hfh-tools-diamanten-v1$/, rec({ sources: byName(), startDate: quiet, todayDone: quiet, rolled: quiet, kontoT: quiet })],
+    [/^hfh-pullplan-v1$/, rec({ want: rec({}) })], [/^hfh-tools-diamanten-v1$/, diamonds], [/^peak\.(lab\.)?(mine|opp)$/, lineup],
     [/^hfh-cc-sim-v1:(saved|compare|invPresets)$/, byName()], [/^hfh-cc-sim-v1:favs$/, set],
     [/^peak\.inv$/, rec({ own: set, mems: rec({}), roster: rec({}), pots: pieces, scan: quiet })]
   ];
