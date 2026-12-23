@@ -34,13 +34,15 @@ async function create(req, env, url) {
     img = Uint8Array.from(bin, c => c.charCodeAt(0)); mime = m[1];
   }
   const db = env.ACCOUNTS_DB;
-  if (!(await take(db, await anon(req, db, "share"), "share", PER_DAY))) return err("limit", 429);
-  for (let i = 0; i < 5; i++) {
-    const id = newId();
-    const res = await db.prepare(`INSERT OR IGNORE INTO shares (id, created, name, app, team, mime, img) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(id, Date.now(), name, app, team, mime, img).run();
-    if (res.meta && res.meta.changes === 1) return json({ id, url: url.origin + "/t/" + id });
-  }
-  return err("busy", 503);
+  const t = await take(db, await anon(req, db, "share"), "share", PER_DAY); if (!t) return err("limit", 429);
+  return t.run(async () => {
+    for (let i = 0; i < 5; i++) {
+      const id = newId();
+      const res = await db.prepare(`INSERT OR IGNORE INTO shares (id, created, name, app, team, mime, img) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(id, Date.now(), name, app, team, mime, img).run();
+      if (res.meta && res.meta.changes === 1) return json({ id, url: url.origin + "/t/" + id });
+    }
+    await t.back(); return err("busy", 503);
+  });
 }
 async function get(env, id) {
   const r = await env.ACCOUNTS_DB.prepare(`SELECT id, name, app, team, created FROM shares WHERE id = ?`).bind(id).first();

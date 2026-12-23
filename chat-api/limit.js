@@ -2,22 +2,31 @@
 // erhöht den Zähler nur, solange er unter der Grenze liegt. Erst lesen und danach schreiben wäre falsch, denn viele Anfragen zur
 // selben Zeit lesen denselben alten Stand und kommen alle durch.
 //
-//   const t = await take(db, wer, "share", 40);          null = Grenze erreicht, sonst {n, left, back}
+//   const t = await take(db, wer, "share", 40);          null = Grenze erreicht, sonst {n, left, back, run}
 //   const t = await take(db, wer, "chat-min", 3, 60e3);  3 je Minute (feste Zeitfenster)
-//   await t.back();                                      nichts passiert (z. B. KI nicht erreichbar): wieder abziehen
+//   return t.run(async () => { … });                     danach speichern: wirft die Arbeit einen Fehler, zählt der Versuch nicht
+//   await t.back();                                      nichts passiert (z. B. Speicher voll): wieder abziehen
 //   wer = Hub-Konto-ID, "all" für alle zusammen oder ohne Konto  await anon(req, db, "share")
 //
 // Ohne Konto zählt der Internet-Anschluss, aber nur als Hash mit einem Zufallswert, der jeden Tag neu gewürfelt und am nächsten Tag
-// gelöscht wird. Danach lässt sich aus dem Hash keine IP mehr ausrechnen. Jeder Dienst bekommt einen anderen Hash, damit sich nicht
-// ablesen lässt, wer was benutzt. Zähler verschwinden nach höchstens zwei Tagen von selbst (/legal/#privacy).
+// gelöscht wird. Danach lässt sich aus dem Hash keine IP mehr ausrechnen (in Cloudflares Wiederherstellungs-Verlauf der Datenbank
+// steht der Zufallswert noch bis zu 30 Tage). Jeder Dienst bekommt einen anderen Hash, damit sich nicht ablesen lässt, wer was
+// benutzt. Abgelaufene Zähler löscht der erste Aufruf des nächsten Tages (/legal/#privacy).
 // Tests: tools/client/limit-test.mjs
 const DAY = 864e5;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS rate_limits (who TEXT NOT NULL, k TEXT NOT NULL, slot INTEGER NOT NULL, n INTEGER NOT NULL, ends INTEGER NOT NULL, PRIMARY KEY (who, k, slot)) WITHOUT ROWID`,
+  `CREATE INDEX IF NOT EXISTS rate_limits_ends ON rate_limits(ends)`,
   `CREATE TABLE IF NOT EXISTS rate_salt (day INTEGER PRIMARY KEY, s TEXT NOT NULL)`
 ];
-let schemaOk = null;
-const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
+// Einmal am Tag je Instanz: Tabellen anlegen und Abgelaufenes löschen. Gemerkt wird nur, dass es geklappt hat, nie das laufende
+// Versprechen: schlägt es fehl, versucht es der nächste Aufruf wieder, und niemand wartet auf einen fremden, abgebrochenen Aufruf.
+let ready = 0;
+async function ensure(db) {
+  const now = Date.now(), day = Math.floor(now / DAY); if (ready === day) return;
+  await db.batch([...SCHEMA.map(s => db.prepare(s)), db.prepare(`DELETE FROM rate_salt WHERE day < ?`).bind(day), db.prepare(`DELETE FROM rate_limits WHERE ends <= ?`).bind(now)]);
+  ready = day;
+}
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 
 /** Zählt eins dazu, wenn die Grenze noch nicht erreicht ist. ms = Länge des Zeitfensters (Tag = Kalendertag in UTC). */
@@ -27,8 +36,11 @@ export async function take(db, who, k, max, ms = DAY) {
   const r = await db.prepare(`INSERT INTO rate_limits (who, k, slot, n, ends) SELECT ?1, ?2, ?3, 1, ?4 WHERE ?5 > 0
     ON CONFLICT(who, k, slot) DO UPDATE SET n = n + 1 WHERE n < ?5 RETURNING n`).bind(who, k, slot, (slot + 1) * ms, max).first();
   if (!r) return null;
-  const back = () => db.prepare(`UPDATE rate_limits SET n = n - 1 WHERE who = ? AND k = ? AND slot = ? AND n > 0`).bind(who, k, slot).run();
-  return { n: r.n, left: Math.max(0, max - r.n), back };
+  let given = null;   // jeder Versuch lässt sich nur einmal abziehen
+  const back = () => given ||= db.prepare(`UPDATE rate_limits SET n = n - 1 WHERE who = ? AND k = ? AND slot = ? AND n > 0`).bind(who, k, slot).run()
+    .then(() => null, e => console.log(`[limit] ${k} nicht abgezogen: ${e && e.message}`));
+  const run = async work => { try { return await work(); } catch (e) { await back(); throw e; } };
+  return { n: r.n, left: Math.max(0, max - r.n), back, run };
 }
 /** Stand im laufenden Zeitfenster, nur zum Anzeigen. Nie damit entscheiden, ob noch etwas erlaubt ist (dafür take). */
 export async function used(db, who, k, ms = DAY) {
@@ -41,11 +53,11 @@ export async function used(db, who, k, ms = DAY) {
  *  berechnet ist (chat-api/claude.js); ein Fehler davor zählt nicht. → {answer, left} | {full: "mine"|"all"} | {error} */
 export async function spend(db, who, k, max, maxAll, ask) {
   const mine = await take(db, who, k, max); if (!mine) return { full: "mine" };
-  const all = await take(db, "all", k, maxAll); if (!all) { await mine.back(); return { full: "all" }; }
+  const all = await mine.run(() => take(db, "all", k, maxAll)); if (!all) { await mine.back(); return { full: "all" }; }
   const cost = { paid: false };
   try { return { answer: await ask(cost), left: mine.left }; }
   catch (error) {
-    if (!cost.paid) await Promise.all([mine.back(), all.back()]).catch(() => null);
+    if (!cost.paid) await Promise.all([mine.back(), all.back()]);
     return { error };
   }
 }
@@ -67,10 +79,6 @@ async function daySalt(db) {
   const mine = hex(crypto.getRandomValues(new Uint8Array(16)));
   const { s } = await db.prepare(`INSERT INTO rate_salt (day, s) VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET s = s RETURNING s`).bind(day, mine).first();
   salt = { day, s };
-  if (s === mine) await db.batch([   // einmal am Tag aufräumen
-    db.prepare(`DELETE FROM rate_salt WHERE day < ?`).bind(day),
-    db.prepare(`DELETE FROM rate_limits WHERE ends < ?`).bind(Date.now() - 36e5)
-  ]).catch(e => console.log("[limit] aufräumen: " + (e && e.message)));
   return s;
 }
 /** Kennung für Anfragen ohne Konto: gilt nur heute und nur für den Dienst k, zurückrechnen geht ab morgen nicht mehr. */

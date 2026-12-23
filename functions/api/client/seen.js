@@ -189,11 +189,13 @@ async function upload(req, env, db, b) {
   const ls = String(b.ls || ""); if (!LS.test(ls)) return err("server");
   const got = b.kind === "mg" ? checkMg(b) : checkOpp(b);
   if (!got) return err("content");
-  const who = await anon(req, db, "seen"); if (!(await take(db, who, "seen", PER_DAY))) return err("limit", 429);
-  const map = await serverMap(db);
-  if (b.kind === "mg") return json({ ok: true, srv: await saveMg(db, ls, who, got, map) });
-  await saveOpp(db, ls, got);
-  return json({ ok: true, srv: map[ls] || "" });
+  const who = await anon(req, db, "seen"), t = await take(db, who, "seen", PER_DAY); if (!t) return err("limit", 429);
+  return t.run(async () => {
+    const map = await serverMap(db);
+    if (b.kind === "mg") return json({ ok: true, srv: await saveMg(db, ls, who, got, map) });
+    await saveOpp(db, ls, got);
+    return json({ ok: true, srv: map[ls] || "" });
+  });
 }
 
 // ---- Lesen

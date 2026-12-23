@@ -324,15 +324,18 @@ async function claim(req, db, L, uid, b, verify) {
   const mh = String(b.mh || "").toLowerCase(), kind = String(b.kind || ""), srvIn = String(b.srv || "");
   if (!/^[0-9a-f]{64}$/.test(mh)) return err("match");
   if (!KINDS.has(kind)) return err("kind");
-  const old = await db.prepare(`SELECT uid, state, pts, why FROM st_claims WHERE mh = ?`).bind(mh).first();
-  if (old) return old.uid === uid ? json({ ok: true, dup: true, state: old.state, pts: old.pts, why: old.why }) : err("taken", 409);
+  const stored = async () => {   // schon gemeldet: vom selben Konto (dann der Stand) oder von jemand anderem
+    const old = await db.prepare(`SELECT uid, state, pts, why FROM st_claims WHERE mh = ?`).bind(mh).first();
+    return old && (old.uid === uid ? json({ ok: true, dup: true, state: old.state, pts: old.pts, why: old.why }) : err("taken", 409));
+  };
+  const old = await stored(); if (old) return old;
   const up = await db.prepare(`SELECT * FROM client_simdata WHERE mh = ?`).bind(mh).first().catch(() => null);
   if (!up) return err("no_upload", 404);   // erst hochladen, dann melden (der Client versucht es später wieder)
   const test = kind === "pm" || kind === "fr", t = await take(db, uid, test ? "claim-test" : "claim", test ? CLAIMS_PER_DAY_TEST : CLAIMS_PER_DAY);
   if (!t) return err("limit", 429);
   const srv = SERVERS.has(String(up.srv || "")) ? up.srv : SERVERS.has(srvIn) ? srvIn : "";
-  const ins = await db.prepare(`INSERT OR IGNORE INTO st_claims (mh, uid, srv, kind, t, sid, state) VALUES (?, ?, ?, ?, ?, ?, 0)`).bind(mh, uid, srv, kind, Date.now(), up.id).run();
-  if (!ins.meta.changes) { await t.back(); return json({ ok: true, dup: true }); }
+  const ins = await t.run(() => db.prepare(`INSERT OR IGNORE INTO st_claims (mh, uid, srv, kind, t, sid, state) VALUES (?, ?, ?, ?, ?, ?, 0)`).bind(mh, uid, srv, kind, Date.now(), up.id).run());
+  if (!ins.meta.changes) { await t.back(); return (await stored()) || err("server", 500); }   // beide Spieler melden im selben Moment: nur einer bekommt es
   // schon geprüft (die Meldung kam spät): jetzt nachtragen
   const sc = await db.prepare(`SELECT keys, err, srv, own FROM st_scans WHERE sid = ?`).bind(up.id).first();
   if (!sc) return json({ ok: true, state: 0 });

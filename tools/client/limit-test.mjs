@@ -16,13 +16,16 @@ import { onRequest as seen } from "../../functions/api/client/seen.js";
 import { onRequest as feedback } from "../../functions/api/client/feedback.js";
 import { onRequest as social } from "../../functions/api/client/social.js";
 import { onRequest as acct } from "../../functions/api/acct/[[path]].js";
+import { onRequest as tests } from "../../functions/api/client/tests.js";
+import { onRequest as schutz } from "../../functions/api/_middleware.js";
 import { rate } from "../../chat-api/people.js";
 
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 const { db, raw, fail } = fakeD1(), KEY = "k".repeat(32), DID = "123456789012345678", TOK = "u".repeat(30), SES = "s".repeat(40);
 raw.exec(`CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER);
   CREATE TABLE bot_links (uid TEXT PRIMARY KEY, linked INTEGER NOT NULL DEFAULT 0, compare INTEGER NOT NULL DEFAULT 0, t INTEGER)`);
-const env = { ACCOUNTS_DB: db, ANTHROPIC_API_KEY: "test", HFH_BOT_KEY: KEY, HELP_STABLE: "1.2.60", DISCORD_CLIENT_ID: "1", DISCORD_CLIENT_SECRET: "x" };
+const env = { ACCOUNTS_DB: db, ANTHROPIC_API_KEY: "test", HFH_BOT_KEY: KEY, HELP_STABLE: "1.2.60", DISCORD_CLIENT_ID: "1", DISCORD_CLIENT_SECRET: "x",
+  ASSETS: { fetch: async () => Response.json({ items: [], servers: [], need: 2 }) } };
 await acct({ env, request: new Request("https://x/api/acct/me") });   // legt users, sessions, items an
 raw.prepare(`INSERT INTO users (id, name, avatar) VALUES (?, 'Test', '')`).run("d" + DID);
 raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, 0)`).run(await sha256(TOK), "d" + DID);
@@ -53,9 +56,11 @@ const ask = (ip, body = {}, e = env) => call(chat, "/api/chat", { ip, e, h: { or
 { const rs = await many(50, () => take(db, "a", "k", 7));
   ok(rs.filter(Boolean).map(r => r.n).sort().join() === "1,2,3,4,5,6,7", "50-mal gleichzeitig, 7 erlaubt: jede Nummer von 1 bis 7 genau einmal");
   ok(rs.filter(Boolean).every(r => r.left === 7 - r.n) && await used(db, "a", "k") === 7 && await take(db, "a", "k", 7) === null, "Rest und Stand stimmen, danach voll");
-  await many(3, () => rs.find(Boolean).back());
-  ok(await used(db, "a", "k") === 4 && (await take(db, "a", "k", 7)).n === 5, "abgezogen wird vom jetzigen Stand");
-  await many(9, () => rs.find(Boolean).back());
+  const got = rs.filter(Boolean); await many(3, i => got[i].back());
+  const five = await take(db, "a", "k", 7); ok(five.n === 5, "abgezogen wird vom jetzigen Stand");
+  await many(9, () => got[0].back());
+  ok(await used(db, "a", "k") === 5, "jeder Versuch lässt sich nur einmal abziehen");
+  await many(4, i => got[i + 3].back()); raw.exec(`UPDATE rate_limits SET n = 0 WHERE who = 'a'`); await five.back();
   ok(await used(db, "a", "k") === 0, "nie unter null");
   ok(await take(db, "b", "k", 0) === null && await used(db, "b", "k") === 0, "Grenze 0: nichts erlaubt");
   ok((await take(db, "b", "k", 1)).n === 1 && (await take(db, "a", "k2", 1)).n === 1, "Personen und Dienste zählen getrennt"); }
@@ -73,15 +78,27 @@ const ask = (ip, body = {}, e = env) => call(chat, "/api/chat", { ip, e, h: { or
   const next = await anon(rq("8.8.8.8"), db, "t");
   ok(next !== ids[0], "am nächsten Tag hat derselbe Anschluss eine andere Kennung");
   ok(raw.prepare(`SELECT s FROM rate_salt`).all().every(r => r.s !== salt), "der alte Zufallswert ist weg, die alte Kennung lässt sich nicht mehr nachrechnen");
-  Date.now = () => T + 864e5 * 2;
-  await take(db, "neu", "t", 1); await anon(rq("8.8.8.8"), db, "t");
-  ok(raw.prepare(`SELECT COUNT(*) AS n FROM rate_limits WHERE who != 'neu'`).get().n === 0, "alte Zähler verschwinden");
+  // aufgeräumt wird bei jedem ersten Aufruf des Tages, auch wenn nur Leute mit Konto da sind, und nach einem Fehler gleich noch einmal
+  const left = () => raw.prepare(`SELECT who FROM rate_limits WHERE who != 'neu'`).all().length + raw.prepare(`SELECT s FROM rate_salt`).all().length;
+  await take(db, "kurz", "t", 1, 60e3);
+  Date.now = () => T + 864e5;
+  fail.on = /DELETE FROM rate_limits/; const kaputt = await take(db, "neu", "t", 1).then(() => 0, () => 1); fail.on = null;
+  ok(kaputt === 1 && left() > 0, "Aufräumen schlägt fehl: noch alles da");
+  await take(db, "neu", "t", 1);
+  ok(left() === 0, "der nächste Aufruf räumt auf: Zähler von gestern und der alte Zufallswert sind weg, ohne eine Anfrage ohne Konto");
   Date.now = real; }
 ok(netOf("203.0.113.7") === "203.0.113.7" && netOf("::ffff:203.0.113.7") === "203.0.113.7" && netOf(null) === "?", "IPv4 zählt einzeln");
 ok(netOf("2001:db8:1:2:aaaa::1") === netOf("2001:0DB8:0001:0002::ffff") && netOf("2001:db8:1:2::") !== netOf("2001:db8:1:3::") && netOf("::1") === "0:0:0:0::/64", "IPv6: das ganze Netz eines Anschlusses zählt zusammen");
 { const r = await spend(db, "s", "x", 1, 1, async () => "a"), voll = await spend(db, "s", "x", 1, 5, async () => "b");
   ok(r.answer === "a" && r.left === 0 && voll.full === "mine", "spend: eigene Grenze");
-  ok((await spend(db, "s2", "x", 1, 1, async () => "c")).full === "all" && await used(db, "s2", "x") === 0, "spend: Grenze für alle, die eigene Zahl bleibt"); }
+  ok((await spend(db, "s2", "x", 1, 1, async () => "c")).full === "all" && await used(db, "s2", "x") === 0, "spend: Grenze für alle, die eigene Zahl bleibt");
+  let asked = 0; const kaputt = { ...db, prepare: q => { const st = db.prepare(q); return { ...st, bind: (...a) => { if (a[0] === "all") throw new Error("D1_ERROR: Test"); return st.bind(...a); } }; } };
+  const f = await spend(kaputt, "s3", "x", 1, 5, async () => { asked++; }).then(() => 0, () => 1);
+  ok(f === 1 && asked === 0 && await used(db, "s3", "x") === 0, "spend: der Zähler für alle ist kaputt: nicht gefragt, die eigene Zahl bleibt"); }
+{ const t = await take(db, "r", "x", 5), e = await t.run(async () => { throw new Error("kaputt"); }).catch(e => e.message);
+  ok(e === "kaputt" && await used(db, "r", "x") === 0 && await (await take(db, "r", "x", 5)).run(async () => 7) === 7 && await used(db, "r", "x") === 1, "run: geht die Arbeit schief, zählt der Versuch nicht");
+  fail.on = /UPDATE rate_limits SET n = n - 1/; const e2 = await (await take(db, "r", "x", 5)).run(async () => { throw new Error("kaputt"); }).catch(e => e.message); fail.on = null;
+  ok(e2 === "kaputt", "run: der erste Fehler kommt an, auch wenn das Abziehen scheitert"); }
 
 // ---------- Web-Chat ----------
 fresh();
@@ -144,14 +161,14 @@ fresh();
 { const rs = await many(60, () => call(share, "/api/share", { body: { name: "T", team: { a: 1 } } }));
   ok(sum(rs, good) === 40 && raw.prepare(`SELECT COUNT(*) AS n FROM shares`).get().n === 40, `Teilen: 60-mal gleichzeitig, genau 40 Links (${sum(rs, good)})`); }
 const gz = s => new Uint8Array(gzipSync(s)), CAP = gz('{"hfhmatch":1}\n'.repeat(20)), capUp = (body = CAP) => call(cap, "/api/cap/upload", { body, h: { "content-length": String(body.length) } });
-const rows = t => raw.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get().n;
+const rows = t => raw.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get().n, counted = () => raw.prepare(`SELECT COALESCE(SUM(n), 0) AS n FROM rate_limits`).get().n;
 { const rs = await many(30, () => capUp());
   ok(sum(rs, good) === 15 && rows("caps") === 15 && rows("cap_parts") === 15, `Mitschnitte der App: 30-mal gleichzeitig, genau 15 (${sum(rs, good)})`); }
 fresh();
 { fail.on = /INSERT INTO cap_parts/; let r = await capUp(); fail.on = null;
   ok(r.s === 500 && rows("caps") === 15, "Datei nicht ganz gespeichert: kein leerer Eintrag in der Liste");
   raw.exec(`INSERT INTO caps (t, size) VALUES (0, 299999990)`); r = await capUp();
-  ok(r.s === 507 && r.j.error === "full" && raw.prepare(`SELECT SUM(n) AS n FROM rate_limits`).get().n === 1, "Speicher voll: abgelehnt, zählt nicht"); }
+  ok(r.s === 507 && r.j.error === "full" && counted() === 0, "Speicher voll: abgelehnt, zählt nicht"); raw.exec(`DELETE FROM caps`); }
 fresh();
 const SIM = gz(['{"hfhsim":1,"kind":"cc"}', '{"mid":771}'].join("\n")), simUp = mh => call(simdata, "/api/client/simdata", { body: SIM, h: { "content-type": "application/gzip", "x-hfh-kind": "cc", "x-hfh-match": mh } });
 const MH = i => i.toString(16).padStart(64, "0");
@@ -159,9 +176,15 @@ const MH = i => i.toString(16).padStart(64, "0");
   ok(sum(rs, good) === 40 && rows("client_simdata") === 40, `Matches für den Simulator: 60-mal gleichzeitig, genau 40 (${sum(rs, good)})`); }
 fresh();
 { const rs = await many(6, () => simUp(MH(900)));
-  ok(rs.every(good) && sum(rs, r => r.j.dup) === 5 && raw.prepare(`SELECT SUM(n) AS n FROM rate_limits`).get().n === 1, "dasselbe Match 6-mal gleichzeitig: einmal gespeichert, einmal gezählt");
-  fail.on = /INSERT INTO client_simdata_parts/; const r = await simUp(MH(901)); fail.on = null;
-  ok(r.s === 500 && !(await simUp(MH(901))).j.dup, "nicht ganz gespeichert: der nächste Versuch klappt, das Match geht nicht verloren"); }
+  ok(rs.every(good) && sum(rs, r => r.j.dup) === 5 && counted() === 1, "dasselbe Match 6-mal gleichzeitig: einmal gespeichert, einmal gezählt");
+  fail.on = /INTO client_simdata_parts|DELETE FROM client_simdata/; const f = await many(2, () => simUp(MH(901))); fail.on = null;   // auch das Wegräumen scheitert
+  ok(f.every(r => r.s === 500) && !(await simUp(MH(901))).j.dup, "nicht ganz gespeichert: der nächste Versuch klappt, das Match geht nicht verloren");
+  const big = new Uint8Array(2_900_000); for (let i = 0; i < 29; i++) crypto.getRandomValues(big.subarray(i * 65536, (i + 1) * 65536));
+  const zip = new Uint8Array(gzipSync(['{"hfhsim":1,"kind":"cc"}', JSON.stringify({ mid: 771, body: Buffer.from(big).toString("base64") })].join("\n"))), up = await call(simdata, "/api/client/simdata", { body: zip, h: { "content-type": "application/gzip", "x-hfh-kind": "cc", "x-hfh-match": MH(903) } });
+  const parts = raw.prepare(`SELECT n, data FROM client_simdata_parts WHERE id = ? ORDER BY n`).all(up.j.id ?? 0);
+  ok(up.s === 200 && parts.length === 2 && Buffer.concat(parts.map(p => p.data)).equals(Buffer.from(zip)), `großes Match (${(zip.length / 1e6).toFixed(1)} MB) in ${parts.length} Stücken, vollständig`);
+  const lost = rows("client_simdata") - raw.prepare(`SELECT COUNT(DISTINCT id) AS n FROM client_simdata_parts`).get().n;
+  ok(lost === 0, `kein Eintrag ohne Daten (${lost})`); }
 fresh();
 const OPP = { hfhseen: 1, kind: "opp", ls: "garena:3019", mode: "peak", season: 1, t: Math.floor(Date.now() / 1000), teams: [{ who: "abcde", slot: 0, tier: 1, lvl: 1, pw: 1, coach: [1, 1], cards: Array.from({ length: 6 }, (_, i) => [i, 1101, 1, 1, 1, 1, 0, 0]) }] };
 { for (let i = 0; i < 290; i++) await take(db, await anon(new Request("https://x/", { headers: { "cf-connecting-ip": "9.9.9.9" } }), db, "seen"), "seen", 300);
@@ -181,9 +204,42 @@ const HEADS = { court: [], name: "x" }, ses = { cookie: "hfh_s=" + SES };
   ok(sum(rs, good) === 20, `Einladungen: 30 gleichzeitig, genau 20 (${sum(rs, good)})`); }
 { const rs = await many(20, () => rate(db, "d9", "war", 6, 36e5)); ok(sum(rs, Boolean) === 6, "Profile, Chat, Duelle, Club Wars (people.js): 20 gleichzeitig, genau 6"); }
 
+// ---------- schlägt das Speichern fehl, zählt der Versuch nicht ----------
+raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, 'd2', 0)`).run(await sha256("v".repeat(30)));
+const bear2 = { authorization: "Bearer " + "v".repeat(30), origin: "" }, claim = (mh, h = bear) => call(tests, "/api/client/tests", { h, body: { op: "claim", mh, kind: "cc", srv: "gl" } });
+fresh(); await many(4, i => simUp(MH(i + 1))); await claim(MH(1)); raw.exec(`DELETE FROM st_claims`);   // die Matches und die Tabellen sind da
+const POST = raw.prepare(`SELECT id FROM com_posts LIMIT 1`).get().id, comCall = (p, body) => call(com, "/api/com/" + p, { h: ses, body });
+for (const [name, table, go] of [
+  ["Teilen", "shares", () => call(share, "/api/share", { body: { team: { a: 1 } } })],
+  ["Mitschnitt der App", "cap_parts", () => capUp()],
+  ["Match für den Simulator", "client_simdata_parts", () => simUp(MH(904))],
+  ["Team eines Gegners", "client_seen_teams", () => call(seen, "/api/client/seen", { body: OPP })],
+  ["Community-Beitrag", "com_posts", () => comCall("posts", { title: "Titel", heads: HEADS, team: { a: 1 } })],
+  ["Kommentar", "com_comments", () => comCall("posts/" + POST + "/comments", { body: "Kommentar" })],
+  ["Team-Vorschlag", "com_sugs", () => comCall("posts/" + POST + "/sugs", { heads: HEADS, team: { a: 1 } })],
+  ["Meldung", "com_reports", () => comCall("report", { target: "p:" + POST, reason: "spam" })],
+  ["Vorschlag im Client", "client_feedback", () => call(feedback, "/api/client/feedback", { h: bear, body: { text: "ein neuer Vorschlag" } })],
+  ["Einladung", "client_invites", () => call(social, "/api/client/social", { h: bear, body: { op: "invite", code: "ABCD-EFGH" } })],
+  ["Match für die Testliste melden", "st_claims", () => claim(MH(2))]
+]) {
+  fresh(); fail.on = new RegExp(`INSERT.* INTO ${table}\\b`); const r = await go(), n = counted(); fail.on = null;
+  const r2 = await go();
+  ok(r.s === 500 && n === 0 && good(r2) && counted() === 1, `${name}: Speichern schlägt fehl, der Versuch zählt nicht (${r.s}, ${n}), danach geht es wieder (${r2.s})`);
+}
+{ const rs = await many(2, i => claim(MH(3), i ? bear : bear2)), own = raw.prepare(`SELECT uid FROM st_claims WHERE mh = ?`).get(MH(3)).uid;
+  ok(sum(rs, good) === 1 && sum(rs, r => r.s === 409 && r.j.error === "taken") === 1 && good(rs[own === "d2" ? 0 : 1]), `beide Spieler melden dasselbe Match im selben Moment: einer bekommt es, der andere erfährt es (${rs.map(r => r.s).join(", ")})`);
+  const again = await many(2, () => claim(MH(4))); ok(again.every(good) && sum(again, r => r.j.dup) === 1, "zweimal vom selben Konto: beide Male angenommen"); }
+
+// ---------- vor allen Diensten: Fehler kommen als JSON an ----------
+{ const log = console.log; let seen = ""; console.log = m => { seen += m; };
+  const r = await schutz({ request: new Request("https://x/api/y?geheim=1"), next: async () => { throw new Error("kaputt"); } }); console.log = log;
+  ok(r.status === 500 && (await r.json()).error === "server" && /GET \/api\/y: Error: kaputt/.test(seen) && !seen.includes("geheim"), "Fehler eines Dienstes: JSON statt HTML-Seite, im Protokoll ohne Angaben aus der Adresse");
+  const same = new Response("x"); ok(await schutz({ request: new Request("https://x/api/y"), next: async () => same }) === same, "sonst kommt die Antwort unverändert durch"); }
+
 // ---------- Konto löschen nimmt die eigenen Zähler mit ----------
 ok(raw.prepare(`SELECT COUNT(*) AS n FROM rate_limits WHERE who = ?`).get("d" + DID).n > 0 && (await call(acct, "/api/acct/delete", { h: ses, body: { confirm: "DELETE" } })).s === 200
   && raw.prepare(`SELECT COUNT(*) AS n FROM rate_limits WHERE who = ?`).get("d" + DID).n === 0, "Konto gelöscht: Zähler weg");
+ok(raw.prepare(`SELECT COUNT(*) AS n FROM client_feedback WHERE text LIKE '%neuer Vorschlag%'`).get().n === 1 && !raw.prepare(`SELECT * FROM client_feedback`).all().some(r => JSON.stringify(r).includes(DID)), "Vorschläge bleiben, aber nichts darin führt noch zum Konto");
 
 console.log(fails ? fails + " Fehler" : "alles ok");
 process.exit(fails ? 1 : 0);

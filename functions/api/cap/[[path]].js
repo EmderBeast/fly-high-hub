@@ -49,13 +49,15 @@ async function upload(req, env) {
   const app = String(req.headers.get("x-hfh-app") || "").replace(/[^\w.\- ]/g, "").slice(0, 40);
   const matches = Math.max(0, Math.min(99, parseInt(req.headers.get("x-hfh-matches") || "0", 10) || 0));
   const parts = Math.ceil(buf.length / PART);
-  const ins = await db.prepare(`INSERT INTO caps (t, note, app, size, matches, parts) SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT COALESCE(SUM(size), 0) FROM caps) + ? <= ?`)
-    .bind(Date.now(), note, app, buf.length, matches, parts, buf.length, MAX_TOTAL).run();
-  if (!ins.meta.changes) { await t.back(); return err("full", 507); }
-  const id = ins.meta.last_row_id;
-  try { for (let n = 0; n < parts; n++) await db.prepare(`INSERT INTO cap_parts (id, n, data) VALUES (?, ?, ?)`).bind(id, n, buf.subarray(n * PART, (n + 1) * PART)).run(); }
-  catch (e) { await drop(db, id).catch(() => null); throw e; }   // halbe Datei nicht stehen lassen
-  return json({ ok: true, id });
+  return t.run(async () => {
+    const ins = await db.prepare(`INSERT INTO caps (t, note, app, size, matches, parts) SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT COALESCE(SUM(size), 0) FROM caps) + ? <= ?`)
+      .bind(Date.now(), note, app, buf.length, matches, parts, buf.length, MAX_TOTAL).run();
+    if (!ins.meta.changes) { await t.back(); return err("full", 507); }
+    const id = ins.meta.last_row_id;
+    try { for (let n = 0; n < parts; n++) await db.prepare(`INSERT INTO cap_parts (id, n, data) VALUES (?, ?, ?)`).bind(id, n, buf.subarray(n * PART, (n + 1) * PART)).run(); }
+    catch (e) { await drop(db, id).catch(() => null); throw e; }   // halbe Datei nicht stehen lassen
+    return json({ ok: true, id });
+  });
 }
 const drop = (db, id) => db.batch([db.prepare(`DELETE FROM cap_parts WHERE id = ?`).bind(id), db.prepare(`DELETE FROM caps WHERE id = ?`).bind(id)]);
 

@@ -17,7 +17,7 @@ const api = async (m, p, body, tok) => {
 (async () => {
   ok((await api('GET', 'status')).j.login === true, 'status: Dienst an, Login an');
   const st = await api('POST', 'link/start');
-  ok(st.s === 200 && /^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(st.j.code) && st.j.url.endsWith('/client/link/?code=' + st.j.code), 'link/start gibt Code + Seite ' + (st.j && st.j.code));
+  ok(st.s === 200 && /^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(st.j.code) && st.j.url.startsWith(BASE + '/client/link/?') && new URL(st.j.url).searchParams.get('code') === st.j.code, 'link/start gibt Code + Seite ' + (st.j && st.j.code));
   ok((await api('POST', 'link/poll', { code: st.j.code, secret: st.j.secret })).j.status === 'pending', 'poll: noch offen');
   ok((await api('POST', 'link/poll', { code: st.j.code, secret: 'x'.repeat(32) })).s === 404, 'poll mit falschem Geheimnis abgelehnt');
   ok((await api('POST', 'link/approve', { code: st.j.code })).s === 403, 'approve ohne Browser-Herkunft abgelehnt');
@@ -59,7 +59,7 @@ const api = async (m, p, body, tok) => {
   ok((await api('PUT', 'konto', { region: 'gl', game_uid: '1', cap: { hfhcap: 1, msgs: { 'zz': 1 } } }, tok)).s === 400, 'kaputter Mitschnitt abgelehnt');
   ok((await api('PUT', 'konto', { region: 'gl', game_uid: '1', cap: { hfhcap: 1, msgs: {} } })).s === 401, 'Mitschnitt ohne Token abgelehnt');
   await p.goto(BASE + '/client/accounts/'); await p.waitForSelector('.acc');
-  ok(await p.locator('.acc').count() === 2, 'Seite: zwei Instanzen getrennt');
+  ok(await p.locator('.acc:not(#bot)').count() === 2, 'Seite: zwei Instanzen getrennt');
   ok((await p.textContent('#list')).includes('WCYgarch') && (await p.textContent('#list')).includes('Dizzy'), 'Seite: Instanznamen sichtbar');
   const wcy = () => p.locator('.acc', { hasText: 'WCYgarch' });
   ok((await wcy().locator('li').count()) === 2, 'Seite: zwei Logins unter WCYgarch'); await shot(p, '5-konten.png');

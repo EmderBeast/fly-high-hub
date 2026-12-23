@@ -137,8 +137,8 @@ export async function onRequest({ request: req, env }) {
   const src = bot ? "bot" : user ? "u:" + user.id : await anon(req, db, "feedback");
   const dup = await db.prepare(`SELECT id FROM client_feedback WHERE src = ? AND text = ? AND at >= ?`).bind(src, text, now - 864e5).first();
   if (dup) return json({ ok: true, id: dup.id, dup: true });
-  if (!(await take(db, user ? user.id : src, "feedback", bot ? DAY_BOT : user ? DAY_USER : DAY_ANON))) return err("Für heute genug Vorschläge – morgen wieder", 429);
-  const r = await db.prepare(`INSERT INTO client_feedback (at, kind, text, page, version, lang, uid, name, src, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new')`)
-    .bind(now, kind, text, str(b.page, 40), str(b.version, 30), str(b.lang, 8), user ? user.id : null, bot ? "Discord bot" : user ? str(user.name, 60) : "", src).run();
+  const t = await take(db, user ? user.id : src, "feedback", bot ? DAY_BOT : user ? DAY_USER : DAY_ANON); if (!t) return err("Für heute genug Vorschläge – morgen wieder", 429);
+  const r = await t.run(() => db.prepare(`INSERT INTO client_feedback (at, kind, text, page, version, lang, uid, name, src, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new')`)
+    .bind(now, kind, text, str(b.page, 40), str(b.version, 30), str(b.lang, 8), user ? user.id : null, bot ? "Discord bot" : user ? str(user.name, 60) : "", src).run());
   return json({ ok: true, id: r.meta && r.meta.last_row_id });
 }

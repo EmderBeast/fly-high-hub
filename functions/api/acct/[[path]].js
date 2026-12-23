@@ -243,7 +243,7 @@ const WIPE = [
   [`DELETE FROM client_coach WHERE uid = ?`, 1], [`DELETE FROM client_profiles WHERE uid = ?`, 1],
   [`DELETE FROM client_tokens WHERE uid = ?`, 1], [`DELETE FROM client_links WHERE uid = ?`, 1],
   [`DELETE FROM client_social WHERE uid = ?`, 1], [`DELETE FROM client_friends WHERE a = ? OR b = ?`, 2], [`DELETE FROM client_invites WHERE src = ? OR dst = ?`, 2],
-  [`UPDATE client_feedback SET uid = NULL, name = NULL WHERE uid = ?`, 1],
+  [`UPDATE client_feedback SET uid = NULL, name = NULL, src = '' WHERE uid = ?`, 1],
   [`DELETE FROM bot_links WHERE uid = ?`, 1], [`DELETE FROM bot_rank WHERE uid = ?`, 1],
   [`DELETE FROM st_claims WHERE uid = ?`, 1], [`DELETE FROM st_ledger WHERE uid = ?`, 1], [`DELETE FROM st_status WHERE uid = ?`, 1],
   [`UPDATE st_items SET uid0 = NULL WHERE uid0 = ?`, 1],

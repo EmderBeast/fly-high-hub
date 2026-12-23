@@ -115,17 +115,18 @@ async function upload(req, env, db) {
   if (!t) return err("limit", 429);
   const ver = String(req.headers.get("x-hfh-version") || "").replace(/[^\w.\-]/g, "").slice(0, 20);
   const parts = Math.ceil(buf.length / PART), sv = await server(req, db);
-  const ins = await db.prepare(`INSERT OR IGNORE INTO client_simdata (t, kind, mh, ver, size, lines, parts, srv, ls)
-    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE (SELECT COALESCE(SUM(size), 0) FROM client_simdata) + ? <= ?`)
-    .bind(Date.now(), kind, mh, ver, buf.length, chk.lines, parts, sv.srv, sv.ls, buf.length, MAX_TOTAL).run();
-  if (!ins.meta.changes) {   // dasselbe Match kam gerade gleichzeitig an, oder der Speicher ist voll
-    await t.back();
+  // Eintrag und Daten in einem Zug, alles oder nichts: ein Eintrag ohne Daten gälte als hochgeladen und der Client schickte das Match nie wieder.
+  // Die Stücke hängen sich nur an den eigenen Eintrag (Zeitpunkt dieser Anfrage), nie an den einer anderen, die gleichzeitig dasselbe Match schickt
+  return t.run(async () => {
+    const now = Date.now(), [ins] = await db.batch([
+      db.prepare(`INSERT OR IGNORE INTO client_simdata (t, kind, mh, ver, size, lines, parts, srv, ls)
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE (SELECT COALESCE(SUM(size), 0) FROM client_simdata) + ? <= ?`).bind(now, kind, mh, ver, buf.length, chk.lines, parts, sv.srv, sv.ls, buf.length, MAX_TOTAL),
+      ...Array.from({ length: parts }, (_, n) => db.prepare(`INSERT OR IGNORE INTO client_simdata_parts (id, n, data) SELECT id, ?, ? FROM client_simdata WHERE mh = ? AND t = ?`).bind(n, buf.slice(n * PART, (n + 1) * PART), mh, now))
+    ]);
+    if (ins.meta.changes) return json({ ok: true, id: ins.meta.last_row_id, srv: sv.srv });
+    await t.back();   // dasselbe Match kam gerade gleichzeitig an, oder der Speicher ist voll
     return (await db.prepare(`SELECT id FROM client_simdata WHERE mh = ?`).bind(mh).first()) ? json({ ok: true, dup: true }) : err("full", 507);
-  }
-  const id = ins.meta.last_row_id;
-  try { for (let n = 0; n < parts; n++) await db.prepare(`INSERT INTO client_simdata_parts (id, n, data) VALUES (?, ?, ?)`).bind(id, n, buf.subarray(n * PART, (n + 1) * PART)).run(); }
-  catch (e) { await drop(db, id).catch(() => null); throw e; }   // sonst gälte das Match als hochgeladen und der Client schickt es nie wieder
-  return json({ ok: true, id, srv: sv.srv });
+  });
 }
 const drop = (db, id) => db.batch([db.prepare(`DELETE FROM client_simdata_parts WHERE id = ?`).bind(id), db.prepare(`DELETE FROM client_simdata WHERE id = ?`).bind(id)]);
 

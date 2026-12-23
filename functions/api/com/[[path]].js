@@ -116,14 +116,16 @@ async function createPost(req, env, u) {
     const bin = atob(body.snap); if (bin.length > MAX.snap || bin.charCodeAt(0) !== 0x1f || bin.charCodeAt(1) !== 0x8b) return err("bad_snap");
     snap = Uint8Array.from(bin, c => c.charCodeAt(0));
   }
-  const db = env.ACCOUNTS_DB; if (!(await rate(db, u.id, "post"))) return err("limit", 429);
-  for (let i = 0; i < 5; i++) {
-    const id = newId();
-    const res = await db.prepare(`INSERT OR IGNORE INTO com_posts (id, uid, uname, avatar, created, kind, mode, ver, title, body, heads, team, snap) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(id, u.id, u.name || "?", u.avatar || "", Date.now(), kind, mode, ver, title, text, heads, team, snap).run();
-    if (res.meta && res.meta.changes === 1) return json({ id });
-  }
-  return err("busy", 503);
+  const db = env.ACCOUNTS_DB, t = await rate(db, u.id, "post"); if (!t) return err("limit", 429);
+  return t.run(async () => {
+    for (let i = 0; i < 5; i++) {
+      const id = newId();
+      const res = await db.prepare(`INSERT OR IGNORE INTO com_posts (id, uid, uname, avatar, created, kind, mode, ver, title, body, heads, team, snap) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .bind(id, u.id, u.name || "?", u.avatar || "", Date.now(), kind, mode, ver, title, text, heads, team, snap).run();
+      if (res.meta && res.meta.changes === 1) return json({ id });
+    }
+    await t.back(); return err("busy", 503);
+  });
 }
 async function getPost(env, id, u) {
   const db = env.ACCOUNTS_DB;
@@ -163,10 +165,12 @@ async function addComment(req, env, u, target) {
   if (/^p:/.test(target)) { pid = target.slice(2); if (!PID.test(pid) || !(await db.prepare(`SELECT 1 AS x FROM com_posts WHERE id = ?`).bind(pid).first())) return err("not_found", 404); }
   else if (!VID.test(target)) return err("bad_target");
   const text = clean(body.body, MAX.comment); if (text.length < 2) return err("empty");
-  if (!(await rate(db, u.id, "comment"))) return err("limit", 429);
+  const t = await rate(db, u.id, "comment"); if (!t) return err("limit", 429);
   const now = Date.now();
-  const res = await db.prepare(`INSERT INTO com_comments (target, uid, uname, avatar, created, body) VALUES (?, ?, ?, ?, ?, ?)`).bind(target, u.id, u.name || "?", u.avatar || "", now, text).run();
-  if (pid) await db.prepare(`UPDATE com_posts SET n_com = n_com + 1 WHERE id = ?`).bind(pid).run();
+  const [res] = await t.run(() => db.batch([
+    db.prepare(`INSERT INTO com_comments (target, uid, uname, avatar, created, body) VALUES (?, ?, ?, ?, ?, ?)`).bind(target, u.id, u.name || "?", u.avatar || "", now, text),
+    ...(pid ? [db.prepare(`UPDATE com_posts SET n_com = n_com + 1 WHERE id = ?`).bind(pid)] : [])
+  ]));
   return json({ comment: { id: res.meta.last_row_id, name: u.name, avatar: u.avatar || "", created: now, body: text, hidden: false, mine: true, can: true } });
 }
 async function listComments(env, url, u) {
@@ -185,11 +189,13 @@ async function addSug(req, env, u, id) {
   const db = env.ACCOUNTS_DB;
   const p = await db.prepare(`SELECT uid, hidden FROM com_posts WHERE id = ?`).bind(id).first(); if (!p || p.hidden) return err("not_found", 404);
   const team = teamOf(body.team), heads = headsOf(body.heads); if (!team || !heads) return err("bad_team");
-  if (!(await rate(db, u.id, "sug"))) return err("limit", 429);
+  const t = await rate(db, u.id, "sug"); if (!t) return err("limit", 429);
   const now = Date.now(), own = p.uid === u.id ? 1 : 0;
-  const res = await db.prepare(`INSERT INTO com_sugs (post, uid, uname, avatar, created, body, heads, team, seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .bind(id, u.id, u.name || "?", u.avatar || "", now, clean(body.body, MAX.comment), heads, team, own).run();
-  await db.prepare(`UPDATE com_posts SET n_sug = n_sug + 1 WHERE id = ?`).bind(id).run();
+  const [res] = await t.run(() => db.batch([
+    db.prepare(`INSERT INTO com_sugs (post, uid, uname, avatar, created, body, heads, team, seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(id, u.id, u.name || "?", u.avatar || "", now, clean(body.body, MAX.comment), heads, team, own),
+    db.prepare(`UPDATE com_posts SET n_sug = n_sug + 1 WHERE id = ?`).bind(id)
+  ]));
   return json({ id: res.meta.last_row_id });
 }
 async function del(env, u, what, id) {
@@ -219,10 +225,10 @@ async function setHidden(db, target, on) {
 async function report(req, env, u) {
   let body; try { body = await readJson(req, 4000); } catch (e) { return err("bad_json"); }
   const target = String(body.target || ""); if (!TGT.test(target)) return err("bad_target");
-  const db = env.ACCOUNTS_DB; if (!(await rate(db, u.id, "report"))) return err("limit", 429);
+  const db = env.ACCOUNTS_DB, t = await rate(db, u.id, "report"); if (!t) return err("limit", 429);
   const reason = REASONS.includes(body.reason) ? body.reason : "other", note = clean(body.note, 500);
-  await db.prepare(`INSERT INTO com_reports (target, uid, created, reason, note) VALUES (?, ?, ?, ?, ?)
-    ON CONFLICT(target, uid) DO UPDATE SET reason = excluded.reason, note = excluded.note, created = excluded.created`).bind(target, u.id, Date.now(), reason, note || null).run();
+  await t.run(() => db.prepare(`INSERT INTO com_reports (target, uid, created, reason, note) VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(target, uid) DO UPDATE SET reason = excluded.reason, note = excluded.note, created = excluded.created`).bind(target, u.id, Date.now(), reason, note || null).run());
   const n = await db.prepare(`SELECT COUNT(*) AS n FROM com_reports WHERE target = ?`).bind(target).first();
   if (u.admin || (n && n.n >= HIDE_AT)) await setHidden(db, target, 1);
   return json({ ok: true });
