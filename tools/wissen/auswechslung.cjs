@@ -1,12 +1,11 @@
-// Auswechsel-Wissen für den Web-Chat und den Discord-Bot (14.12.2026, Discord-Frage: "what skill/resonance effects remain after a
-// player has been subbed off?"). Liest die Wiki-Seite #wiki/substitutions (wiki/lib/subs.js, englische Fassung) und baut daraus
-// einen Eintrag für search_wiki (kind "mechanic-subs").
-// Aufruf: node tools/sub-wissen.cjs   -> schreibt chat-api/subwissen.json und tauscht den Eintrag in chat-api/daten.js
-// Für den Discord-Bot: chat-api/subwissen.json nach wissen-hub/ kopieren (src/hub.js lädt es wie extra.json).
+// Auswechsel-Wissen für die Suche von Web-Chat und Discord-Bot (14.12.2026, Discord-Frage: "what skill/resonance effects remain after a player
+// has been subbed off?"). Liest die Wiki-Seite #wiki/substitutions (wiki/lib/subs.js, englische Fassung) und baut daraus einen Eintrag
+// (kind "mechanic-subs"). Seit 23.12.2026 Teil von tools/wissen/build.cjs, vorher ein eigenes Skript (tools/sub-wissen.cjs) von Hand.
+"use strict";
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const ROOT = path.join(__dirname, "..");
+module.exports = (ROOT) => {
 const ctx = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, "wiki", "lib", "subs.js"), "utf8"), ctx);
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, "wiki", "lib", "hfh-data.js"), "utf8"), ctx);
@@ -29,14 +28,5 @@ const chunk = {
   keys: "substitution substitutions subbed off subbed out sub out sub off sub in subbed in leaves the court leave court enters the court bench on the bench what stays remain remains keep keeps working still work after sub buffs debuffs resonance skill bond memory memories while on the court until he leaves libero swap auswechseln auswechslung einwechslung bank",
   text: L.join("\n"),
 };
-fs.writeFileSync(path.join(ROOT, "chat-api", "subwissen.json"), JSON.stringify({ made: new Date().toISOString().slice(0, 10), chunks: [chunk] }, null, 1));
-const dfile = path.join(ROOT, "chat-api", "daten.js");
-const src = fs.readFileSync(dfile, "utf8");
-const m = src.match(/^([\s\S]*?export default JSON\.parse\()("[\s\S]*")(\);\s*)$/);
-if (!m) { console.error("daten.js: Format nicht erkannt"); process.exit(1); }
-const H = JSON.parse(JSON.parse(m[2]));
-H.chunks = H.chunks.filter((c) => c.kind !== "mechanic-subs").concat([chunk]);
-const json = JSON.stringify(H);
-if (/\bE[m]re\b/.test(json)) { console.error("Abbruch: echter Name in den Daten gefunden."); process.exit(1); }
-fs.writeFileSync(dfile, m[1] + JSON.stringify(json) + m[3]);
-console.log(`subwissen.json: ${chunk.text.length} Zeichen`);
+return { chunks: [chunk] };
+};

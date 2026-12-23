@@ -12,7 +12,7 @@
 // v4 (Emder 23.12.2026, Discord-Vorschlag Scorpion): neue Startreihenfolge Korai, Yamamoto, Hirugami, Kenma, Lev, Kuroo (Yaku ersetzt
 // zuerst Lev). Zahlen Sim 4.63.322, 14.400 Matches je Seite, Power Specialty: Abwehr 27,2 statt 24,7 %, Angriff 26,5 / 27,1 %.
 // Kuroo ohne Memory (29,2 / 30,9 %) ist ein Tipp; die Libero-Regel stützen Mitschnitte (wenige Aufstellungen).
-// Aufruf: node tools/video/gen/peak-nekoma.cjs > tools/video/videos/peak-team-nekoma-2026-12-23-v2.json
+// Aufruf: node tools/video/gen/peak-nekoma.cjs > tools/video/videos/peak-team-nekoma-2026-12-23-v3.json
 const fs = require("fs"), path = require("path");
 const HUB = path.resolve(__dirname, "../../..");
 global.window = global; require(path.join(HUB, "wiki/lib/hfh-data.js")); require(path.join(HUB, "wiki/lib/release.js"));
@@ -176,9 +176,9 @@ R("yaku", "Yaku. Resonance two is a small gain: it makes some of his receives cr
 R("kuroo", "Kuroo. Resonance two and three add nothing we could measure. Resonance four is the step: the whole team gets part of his strength and spirit, even while he is out, and his attacks become critical. Be careful with five: the higher skill levels push his receive above Lev's, so Yaku swaps Lev instead, and in our sim that costs a few points. That follows from the libero rule, which recorded matches support.",
   ["R4 · a must", "Team Strength and Spirit up (works from the bench) · from 2 MAINTAIN stacks: attacks always critical", "g", "Resonance four is the step"],
   ["R5 · careful", "His receive passes Lev's, Yaku swaps Lev instead · sim: −2 to −5 points", "k", "Be careful with five"]);
-R("lev", "Lev. Resonance two can wait. Resonance four is worth it: every perfect touch of the team then makes the Scoring Ace's touches stronger, and Lev starts the match with Scoring Ace. Three, five and six add next to nothing.",
+R("lev", "Lev. Resonance two can wait. Resonance four is worth it: every perfect touch of the team then makes the touches of all your players on the court stronger, and Lev starts the match with Scoring Ace. Three, five and six add next to nothing.",
   ["R2 · can wait", "Players with [Scoring Ace]: more Basic Stats · stamina back · not measurable here", "k", "Resonance two can wait"],
-  ["R4 · worth it", "Each PERFECT team touch: +20 % power for the Scoring Ace's touches this round", "", "Resonance four is worth it"]);
+  ["R4 · worth it", "Each PERFECT team touch: +20 % power for all your players on the court this round", "", "Resonance four is worth it"]);
 R("kenma", "Kenma. Resonance two is worth it: at the start of every round the team gets Maintain stacks, which raise spirit, and extra receive when you are behind. Resonance four is worth it too: after every perfect set, your attackers with receive skills get forty percent more attack.",
   ["R2 · worth it", "[Maintain] stacks every round · behind: team Receive +20 % · Spirit up", "g", "Resonance two is worth it"],
   ["R4 · worth it", "PERFECT set: Power and Quick ATK +40 % for players with receive skills · stronger back row receive", "", "Resonance four is worth it too"]);
@@ -192,14 +192,16 @@ scenes.push({ say: "All seven at a glance. Get resonance four on Korai first, th
   { kind: "tag", x: 120, y: 90, text: "Resonance scale · defense / attack" },
   ...["korai", "kuroo", "yaku", "kenma", "lev", "hiru", "yama"].map((k, i) => scale(k, 110, 202 + i * 103, 1700, 92, false, ""))] });
 
-scenes.push({ say: "Potentials, in order of importance. Without potentials Korai drops the team by about fifteen points and Yamamoto by seven, so the two power spikers come first. Yaku and Lev follow with about three points, Hirugami and Kenma with about two. Kuroo's come last. And you do not need level twelve everywhere: potentials at level six are almost as good.", els: [
+scenes.push({ say: "Potentials, in order of importance. Without potentials Korai drops the team by about fifteen points and Yamamoto by seven, so the two power spikers come first. Yaku and Lev follow with about three points, Hirugami and Kenma with about two. Kuroo's come last. One player with potentials at level six costs little. But with all seven at level six the team loses about four to five points. Level and memory rarity also change your team rating. It only counts for the Quick Win: an attacker with fifteen percent more rating wins without a match. With everything maxed this team has about two hundred and sixty eight thousand, at level six about two hundred and sixty thousand.", els: [
   { kind: "tag", x: 120, y: 110, text: "Potentials by importance" },
   C(110, 220, "1 · Korai", "No potentials: −15 points", "r", "Korai drops"),
   C(110, 350, "2 · Yamamoto", "No potentials: −7 points", "r", "Yamamoto by seven"),
   C(110, 480, "3 · Yaku · Lev", "about −3 points each", "", "Yaku and Lev"),
   C(110, 610, "4 · Hirugami · Kenma", "about −2 points each", "b", "Hirugami and Kenma"),
   C(110, 740, "5 · Kuroo", "last", "k", "come last"),
-  { kind: "stamp", x: 1100, y: 420, text: "Level 6 ≈ level 12", cue: "level six" }] });
+  C(1010, 220, "All seven at level 6", "about −5 defense · −4 attack", "r", "all seven at level six", 820),
+  C(1010, 370, "Team rating", "268k maxed · 260k at level 6", "b", "change your team rating", 820),
+  C(1010, 520, "Rating = Quick Win only", "attacker with +15 % wins without a match", "k", "only counts for the Quick Win", 820)] });
 
 scenes.push({ say: "Bonds. This team runs three bonds: Term-End for Kenma and Lev, Winter Sports for Korai and Hirugami, and Grit and Competitive for Yamamoto and Kenma. With all bonds at one star instead of five the team loses about four points, at three stars about two. Worth it, but after resonance and potentials.", els: [
   { kind: "tag", x: 120, y: 110, text: "Bond levels" },
@@ -252,4 +254,4 @@ scenes.push({ say: "What to watch out for. Use Power as your lineup specialty. A
   { kind: "tag", x: 126, y: 760, text: "fly-high-hub.pages.dev · Peak simulator", white: true, cue: "Peak simulator" },
   { kind: "logo", x: 1350, y: 260, at: 0.4, rot: 4 }] });
 
-process.stdout.write(JSON.stringify({ id: "peak-team-nekoma-2026-12-23-v2", title: "Peak team: Nekoma with SP Yaku and SP Kuroo School Flag (v4)", poster: 6, scenes }, null, 1));
+process.stdout.write(JSON.stringify({ id: "peak-team-nekoma-2026-12-23-v3", title: "Peak team: Nekoma with SP Yaku and SP Kuroo School Flag (v4)", poster: 6, scenes }, null, 1));

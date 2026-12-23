@@ -1,5 +1,5 @@
-/* Fly High Hub – "Kurz erklärt" (13.12.2026): oben auf jeder Werkzeugseite ein kleiner Kasten für Einsteiger:
-   was die Seite macht, 3 Schritte, 2–3 häufige Fragen, Knopf "Frag den Bot". Zuklappbar, wird je Seite im Browser gemerkt.
+/* Fly High Hub – "Kurz erklärt" (13.12.2026): Kasten für Einsteiger auf jeder Werkzeugseite: was die Seite macht, 3 Schritte,
+   2–3 häufige Fragen, Video und Knopf "Frag den Bot". Geöffnet wird er mit „So geht's“ im Seitenkopf (hub/pagehead.js, 23.12.2026).
    Läuft im Hub (index.html) und setzt den Kasten in den Rahmen (wiki/, cc/, peak/), damit neue CC-/Peak-Stände vom PC ihn nicht überschreiben.
    Außerdem: im CC-Sim ist der Profi-Schalter "JP-Werte: Ushijima + Shirabu BB" nur im Erweiterten Modus zu sehen (außer er ist an). */
 (function () {
@@ -261,40 +261,44 @@
       pt: ["Quais jogadores mais ajudam no Peak Challenge, separados em ataque e defesa.",
         ["Escolha ataque ou defesa em cima.", "Filtre por raridade, posição ou “Global only”.", "Abra “Why rank S?” para ver o motivo."],
         [["Como é calculado?", "Cada jogador com build completo (Lv 80, todos os skills no máximo, sua própria Memory). Diferenças de até uns 2 pontos estão na margem de medição."]]] } };
-  const UI = { de: ["Kurz erklärt", "So geht's", "Häufige Fragen", "Frag den Bot", "Ausblenden", "Noch Fragen?"], en: ["Quick guide", "How it works", "Common questions", "Ask the bot", "Hide", "More questions?"],
-    es: ["Guía rápida", "Cómo funciona", "Preguntas frecuentes", "Pregunta al bot", "Ocultar", "¿Más preguntas?"], fr: ["En bref", "Comment ça marche", "Questions fréquentes", "Demande au bot", "Masquer", "D'autres questions ?"],
-    pt: ["Guia rápido", "Como funciona", "Perguntas frequentes", "Pergunte ao bot", "Ocultar", "Mais perguntas?"] };
+  const UI = { de: ["Kurz erklärt", "So geht's", "Häufige Fragen", "Frag den Bot", "Schließen", "Noch Fragen?", "Video dazu ansehen"], en: ["Quick guide", "How it works", "Common questions", "Ask the bot", "Close", "More questions?", "Watch the video"],
+    es: ["Guía rápida", "Cómo funciona", "Preguntas frecuentes", "Pregunta al bot", "Cerrar", "¿Más preguntas?", "Ver el vídeo"], fr: ["En bref", "Comment ça marche", "Questions fréquentes", "Demande au bot", "Fermer", "D'autres questions ?", "Voir la vidéo"],
+    pt: ["Guia rápido", "Como funciona", "Perguntas frequentes", "Pergunte ao bot", "Fechar", "Mais perguntas?", "Ver o vídeo"] };
   const lang = () => { const l = window.hfhHubLang ? window.hfhHubLang() : "en"; return UI[l] ? l : "en"; };
-  const off = (k) => { try { return localStorage.getItem("hfh:guide-off:" + k) === "1"; } catch (e) { return false; } };
-  const setOff = (k, v) => { try { v ? localStorage.setItem("hfh:guide-off:" + k, "1") : localStorage.removeItem("hfh:guide-off:" + k); } catch (e) {} };
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const CSS = `.hfh-guide{margin:0 0 14px;border:1px solid rgba(99,212,226,.35);border-radius:12px;background:linear-gradient(120deg,rgba(10,40,55,.92),rgba(6,20,28,.92));color:#e8f4f6;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;position:relative;z-index:2}
-.hfh-guide>summary{list-style:none;cursor:pointer;padding:10px 14px;display:flex;align-items:center;gap:10px;font-weight:700}
-.hfh-guide>summary::-webkit-details-marker{display:none}
-.hfh-guide>summary .q{flex:none;width:22px;height:22px;border-radius:50%;background:#f39a2b;color:#14130f;display:grid;place-items:center;font-weight:900}
-.hfh-guide>summary .w{font-weight:500;color:#b9d3d8}
-.hfh-guide>summary .x{margin-left:auto;font-size:12px;color:#9fb8bf;font-weight:600}
-.hfh-guide .b{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;padding:0 14px 12px}
-.hfh-guide h4{margin:4px 0 4px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#63d4e2}
-.hfh-guide ol{margin:0;padding-left:20px}.hfh-guide li{margin:2px 0}
-.hfh-guide dl{margin:0}.hfh-guide dt{font-weight:700;margin-top:4px}.hfh-guide dd{margin:0 0 2px;color:#b9d3d8}
-.hfh-guide .bot{margin-top:8px;border:0;border-radius:8px;background:#f39a2b;color:#14130f;font-weight:800;padding:6px 12px;cursor:pointer}
-.hfh-guide.min{display:inline-flex;margin:0 0 10px}.hfh-guide.min>summary{padding:6px 12px}
-@media (max-width:760px){.hfh-guide .b{grid-template-columns:1fr}.hfh-guide>summary .w{display:none}}
+  const CSS = `.hfh-guide{margin:0 0 14px;padding:12px 16px 16px;border:1px solid var(--h-line);border-radius:var(--h-rad-l);background:var(--h-card);color:var(--h-text);font:400 var(--h-t-m)/1.5 var(--h-f-ui);box-shadow:var(--h-sh-card);position:relative;z-index:2;scroll-margin-top:12px}
+.hfh-guide:focus{outline:none}
+.hfh-guide .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}.hfh-guide .hd b{flex:1;color:var(--h-on);font:italic 800 var(--h-t-l)/1.2 var(--h-f-ui)}
+.hfh-guide .b{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px}
+.hfh-guide h4{margin:4px 0;font:700 var(--h-t-xs)/1.4 var(--h-f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--h-sel)}
+.hfh-guide ol{margin:0;padding-left:22px}.hfh-guide li{margin:4px 0}
+.hfh-guide dl{margin:0}.hfh-guide dt{color:var(--h-on);font-weight:700;margin-top:6px}.hfh-guide dd{margin:0 0 2px;color:var(--h-text)}
+.hfh-guide .h-btns{margin-top:12px}
+@media (max-width:760px){.hfh-guide .b{grid-template-columns:1fr}}
 body:not(.mode-adv) .ver-us:not(.on){display:none!important}`;
-  // Handy (22.12.2026): aufgeklappt füllt die Kurzhilfe den ganzen Bildschirm, darum dort erst nach Antippen
-  const phone = () => matchMedia("(max-width:760px)").matches, opened = {};
-  const shut = (k) => phone() ? !opened[k] : off(k);
+  // Seit 23.12.2026 überall erst nach Antippen von „So geht's“ im Seitenkopf (hub/pagehead.js). Vorher war der Kasten am PC auf jeder
+  // Werkzeugseite aufgeklappt und schob den Inhalt weit nach unten; am Handy war er schon seit dem 22.12. zu.
+  let openKey = "";
   function box(doc, key) {
-    const g = G[key][lang()] || G[key].en, u = UI[lang()] || UI.en, d = doc.createElement("details");
-    d.className = "hfh-guide" + (shut(key) ? " min" : ""); d.dataset.key = key + "|" + lang();
-    if (!shut(key)) d.open = true;
-    d.innerHTML = `<summary><span class="q">?</span><span>${u[0]}</span><span class="w">${esc(g[0])}</span><span class="x">${shut(key) ? "" : u[4] + " ✕"}</span></summary>
+    const g = G[key][lang()] || G[key].en, u = UI[lang()] || UI.en, d = doc.createElement("section"), S = window.HFHShell, p = S && S.page && S.page(), vid = !!(p && p.video);
+    d.className = "hfh-guide"; d.dataset.key = key + "|" + lang() + "|" + vid; d.tabIndex = -1; d.setAttribute("aria-label", u[0]); d.setAttribute("data-noi18n", "");
+    d.innerHTML = `<div class="hd"><b>${esc(g[0])}</b><button type="button" class="h-btn quiet s x">${u[4]} ✕</button></div>
       <div class="b"><div><h4>${u[1]}</h4><ol>${g[1].map((s) => `<li>${esc(s)}</li>`).join("")}</ol></div>
-      <div>${g[2].length ? `<h4>${u[2]}</h4><dl>${g[2].map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join("")}</dl>` : `<h4>${u[5]}</h4>`}<button type="button" class="bot">💬 ${u[3]}</button></div></div>`;
-    d.querySelector("summary").addEventListener("click", (e) => { e.preventDefault(); if (phone()) opened[key] = !opened[key]; else setOff(key, !off(key)); d.remove(); tick(); });
-    d.querySelector(".bot").addEventListener("click", () => { const c = document.querySelector(".chatbtn"); if (c) c.click(); });
+      <div>${g[2].length ? `<h4>${u[2]}</h4><dl>${g[2].map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join("")}</dl>` : `<h4>${u[5]}</h4>`}
+      <div class="h-btns">${vid ? `<button type="button" class="h-btn s vid">▶ ${u[6]}</button>` : ""}<button type="button" class="h-btn s bot">💬 ${u[3]}</button></div></div></div>`;
+    d.addEventListener("click", (e) => {
+      if (e.target.closest(".x")) { toggle(key); const b = doc.querySelector(".hub-how"); if (b) b.focus(); }
+      else if (e.target.closest(".vid")) S.video();
+      else if (e.target.closest(".bot")) { const c = document.querySelector(".chatbtn"); if (c) c.click(); }
+    });
+    d.addEventListener("keydown", (e) => { if (e.key === "Escape") d.querySelector(".x").click(); });
     return d;
+  }
+  function toggle(key) {
+    openKey = openKey === key ? "" : key; tick();
+    if (window.HFHHead) window.HFHHead.draw();
+    if (!openKey) return;
+    try { const d = document.querySelector("main iframe.on").contentDocument.querySelector(".hfh-guide"); if (d) d.focus({ preventScroll: true }); } catch (e) {}
   }
   function tick() {
     const [tab, page] = location.hash.slice(1).split("/");
@@ -302,19 +306,15 @@ body:not(.mode-adv) .ver-us:not(.on){display:none!important}`;
     let doc; try { doc = f && f.contentDocument; } catch (e) { return; }
     if (!doc || !doc.body) return;
     if (!doc.getElementById("hfh-guide-css")) { const st = doc.createElement("style"); st.id = "hfh-guide-css"; st.textContent = CSS; doc.head.appendChild(st); }
-    const key = tab + "/" + (page || ""), want = G[key] ? key + "|" + lang() : "";
-    const old = doc.querySelectorAll(".hfh-guide");
+    const key = tab + "/" + (page || "");
+    if (openKey && openKey !== key) openKey = "";   // andere Seite: wieder zu
+    const S = window.HFHShell, p = S && S.page && S.page(), want = openKey ? key + "|" + lang() + "|" + !!(p && p.video) : "";
     let ok = false;
-    old.forEach((x) => { if (x.dataset.key === want && x.isConnected && x.offsetParent !== null) ok = true; else if (x.dataset.key !== want) x.remove(); });
+    doc.querySelectorAll(".hfh-guide").forEach((x) => { if (want && x.dataset.key === want) ok = true; else x.remove(); });
     if (!want || ok) return;
-    doc.querySelectorAll(".hfh-guide").forEach((x) => x.remove());
-    // Platz: über dem ersten großen, sichtbaren Inhalt der Seite (Wiki: offene Unterseite; CC/Peak: Hauptbereich)
-    let host = null, before = null;
-    if (tab === "wiki") { host = doc.querySelector("main.mainc") || doc.querySelector(".mainc"); before = host && [...host.children].find((c) => c.matches("section") && !c.hidden && c.offsetParent !== null); }
-    else { host = doc.querySelector(".mainc"); before = host && [...host.children].find((c) => c.offsetParent !== null && c.getBoundingClientRect().height > 100); }
-    if (!host || !before) return;
-    host.insertBefore(box(doc, key), before);
+    const bar = doc.querySelector("header.hbar"); if (bar) bar.after(box(doc, key));
   }
+  window.hfhGuide = { has: (k) => !!G[k], intro: (k) => G[k] ? (G[k][lang()] || G[k].en)[0] : "", isOpen: (k) => !!k && openKey === k, toggle };
   setInterval(tick, 700);
   addEventListener("hashchange", () => setTimeout(tick, 50));
 })();

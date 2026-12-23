@@ -1,5 +1,5 @@
 {
- "made": "2026-12-22",
+ "made": "2026-12-23",
  "sim": "4.63.322",
  "forums": {
   "top-teams": {
@@ -537,7 +537,7 @@
          "color": 15680580,
          "description": "The best Club Contest team our simulator found against a **Receive** boss on **\uddf5 Japan** (lineup specialty power 6). Average **610 million** points per match.\n\n⭐ **Key player:** Kotaro Bokuto (School Festival), 87.8 % of all points. Next: Haruki Komi (School Festival) (6.1 %).\n🏐 **Spiking:** **Kotaro Bokuto (School Festival)** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n🧱 **Block leader:** Tetsuro Kuroo (Fireworks Festival).\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
          "image": {
-          "url": "https://fly-high-hub.pages.dev/discord/img/cc-jp-r.png?v=d4546894"
+          "url": "https://fly-high-hub.pages.dev/discord/img/cc-jp-r.png?v=4194965b"
          },
          "footer": {
           "text": "Fly High Hub · CC simulator 4.63.322 · auto-updated"
@@ -550,7 +550,7 @@
         {
          "title": "👥 Lineup and roles",
          "color": 15680580,
-         "description": "**Pos 1 · Kotaro Bokuto (School Festival)** (WS) · **87.8 %** of points\nPos 1, whole match · memory: Overall Offense Boost: Kotaro Bokuto (Blazing Beach) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Strength / Receive / Power ATK\n\n**Pos 2 · Akinori Konoha (School Festival)** (OP)\nPos 2, out after rally 4 · memory: Receive/Power Attack Boost: Daichi Sawamura · pots: Morale Surge ×4 + Status EnH. ×2 · mains Strength / Spirit / Atk Tech\n\n**Pos 3 · Kenjiro Shirabu (Blazing Beach)** (S)\nPos 3, out after rally 1 · memory: Set & Strength Boost: Kenjiro Shirabu (Blazing Beach) · pots: Precise Set ×4 + Precise Serve ×2 · mains Strength / Block / Set\n\n**Pos 4 · Aran Ojiro (Winter Sports)** (WS)\nPos 4, out after rally 2 · memory: Strength & Power Attack Boost: Aran Ojiro (Winter Sports) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Strength / Spirit / Power ATK\n\n**Pos 5 · Koshi Sugawara (Winter Sports)** (S) · **3.3 %** of points\nPos 5, whole match · memory: Set Boost: Keiji Akaashi · pots: Precise Set ×4 + Precise Serve ×2 · mains Strength / Spirit / Set\n\n**Pos 6 · Keiji Akaashi** (S)\nPos 6, whole match · memory: Set & Basic Stats Boost: Keiji Akaashi (Blazing Beach) · pots: Setter Dump ×4 + Precise Set ×2 · mains Strength / Block / Set\n\n\n\n**Libero · Haruki Komi (School Festival)**: memory Receive Boost: Haruki Komi · pots: Assist Receive ×4 + Supreme Receive ×2 · mains Strength / Spirit / Receive",
+         "description": "**Pos 1 · Kotaro Bokuto (School Festival)** (WS) · **87.8 %** of points\nPos 1, whole match · memory: Overall Offense Boost: Kotaro Bokuto (Blazing Beach) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Strength / Receive / Power ATK\n\n**Pos 2 · Akinori Konoha (School Festival)** (OP)\nPos 2, out after rally 4 · memory: Receive/Power Attack Boost: Daichi Sawamura · pots: Morale Surge ×4 + Status EnH. ×2 · mains Strength / Spirit / Atk Tech\n\n**Pos 3 · Kenjiro Shirabu (Blazing Beach)** (S)\nPos 3, out after rally 1 · memory: Set & Strength Boost: Kenjiro Shirabu (Blazing Beach) · pots: Precise Set ×4 + Precise Serve ×2 · mains Strength / Block / Set\n\n**Pos 4 · Aran Ojiro (Winter Sports)** (WS)\nPos 4, out after rally 1 · memory: Strength & Power Attack Boost: Aran Ojiro (Winter Sports) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Strength / Spirit / Power ATK\n\n**Pos 5 · Koshi Sugawara (Winter Sports)** (S) · **3.3 %** of points\nPos 5, whole match · memory: Set Boost: Keiji Akaashi · pots: Precise Set ×4 + Precise Serve ×2 · mains Strength / Spirit / Set\n\n**Pos 6 · Keiji Akaashi** (S)\nPos 6, whole match · memory: Set & Basic Stats Boost: Keiji Akaashi (Blazing Beach) · pots: Setter Dump ×4 + Precise Set ×2 · mains Strength / Block / Set\n\n\n\n**Libero · Haruki Komi (School Festival)**: memory Receive Boost: Haruki Komi · pots: Assist Receive ×4 + Supreme Receive ×2 · mains Strength / Spirit / Receive",
          "footer": {
           "text": "Fly High Hub · CC simulator 4.63.322 · auto-updated"
          }
@@ -623,7 +623,7 @@
        ]
       }
      ],
-     "hash": "f82e102b87d6"
+     "hash": "734ba7dbe1df"
     },
     {
      "key": "cc-jp-q",

@@ -1,0 +1,482 @@
+{
+  "funde": [
+    {
+      "id": "lev-te-scoring-ace",
+      "date": "2026-12-23",
+      "title": "How many Basic Stats does Scoring Ace of Lev (Term-End) give: 500 or 1000?",
+      "answer": "+1000 on each of the 7 Basic Stats. The skill text says +500, but the game gives 1000. The +15 % of his Resonance II and the bonus of his third skill come on top.",
+      "sure": "proven",
+      "proof": "Global game table, and 169 of 169 grants in 53 recorded matches.",
+      "more": [
+        "It is one buff and does not stack.",
+        "It moves with the Scoring Ace: the old ace loses it and the new one gets it."
+      ],
+      "keys": "haiba term end te scoring ace basic stats text wrong 500 1000 buff bonus werte basiswerte stimmt das give gives much how really says gibt wirklich wie viel bringt wieviel",
+      "ask": [
+        "is Lev TE Scoring Ace +500 or +1000 basic stats",
+        "how much does Scoring Ace give",
+        "Lev term end basic stats buff",
+        "Lev skill says 500 but is it 1000",
+        "Gibt Lev Term-End wirklich 1000 Basic Stats?"
+      ],
+      "must": "1,?000|1\\.000"
+    },
+    {
+      "id": "lev-te-r4",
+      "date": "2026-12-23",
+      "title": "What does Resonance IV of Lev (Term-End) really give: the +300 % power and +50 % Strength and Spirit?",
+      "answer": "+20 % power per PERFECT touch of your team, for all 6 on court, counted anew each rally. +300 % needs 15 PERFECTs and was never reached. In real matches an attack had about +44 % while a bonus was up, at most +160 %. Strength and Spirit get +5 % per point you win, up to +50 % at 10 points, without Kenma.",
+      "sure": "proven",
+      "proof": "111 recorded matches with Lev Resonance IV, 465 rallies; Strength and Spirit fit in 236 of 236 cases.",
+      "more": [
+        "Counting attacks without a bonus too, the average is about +27 %.",
+        "The power bonus depends on the PERFECT touches of the rally, not on the score."
+      ],
+      "keys": "haiba term end te r4 resonance four power perfect stack strength spirit points kenma realistic average stärke geist punkte reach reached 300 possible achievable maximum max cap gives give much how erreichbar wie viel bringt wieviel r4 bonus stacks real matches",
+      "ask": [
+        "how much power does Lev TE R4 give",
+        "can you reach 300% with Lev",
+        "do you need Kenma for the 50% strength and spirit",
+        "Lev resonance 4 perfect bonus",
+        "Wie viel bringt Lev R4 wirklich?"
+      ],
+      "must": "20 ?%|160 ?%|\\+?44 ?%"
+    },
+    {
+      "id": "awakening-opponent-ball",
+      "date": "2026-12-23",
+      "title": "When does a full morale bar switch on: also while the opponent has the ball?",
+      "answer": "Yes. With a full bar it starts at the next ball contact, the opponent's too. If the bar fills when you lose a point, it already starts on their serve, before your receive, set and spike.",
+      "sure": "proven",
+      "proof": "109 starts of the own team in 21 recorded Club Contest matches, 19 of them on the opponent's serve.",
+      "more": [
+        "98 of the 109 started in the very moment of a contact.",
+        "In the Club Contest it never waited until the next rally."
+      ],
+      "keys": "team morale awakening trigger activate full gauge before spike moralschub modus ausgelöst moral anzeige voll enemy serve start starts opponent gegnerischer",
+      "ask": [
+        "does morale mode activate when the opponent has the ball",
+        "my gauge is full but when does the mode start",
+        "is awakening triggered before my spike",
+        "can awakening start on the enemy serve",
+        "Wann löst der Moral-Modus aus, wenn der Gegner den Ball hat?"
+      ],
+      "must": "serve|contact|Aufschlag|Berührung|Kontakt"
+    },
+    {
+      "id": "libero-two-middles",
+      "date": "2026-12-23",
+      "title": "Two players of the libero's role stand on 5 and 6: whom does the libero replace?",
+      "answer": "The one with the lower Receive, no matter whether he stands on 5 or 6. With two middle blockers in the back row the libero comes in for the weaker receiver.",
+      "sure": "strong",
+      "proof": "All 30 recorded matches with this case fit (weaker one on 6: 19 of 19, weaker one on 5: 11 of 11). They only show the kick-off and only a few different lineups.",
+      "more": [
+        "The libero only stands on 5 and 6. When the rotation takes him to the front row, he goes out and the player he replaced comes back.",
+        "Which role he replaces is the setting Switch Libero of the lineup, normally middle blockers (MB).",
+        "You want to keep one of the two on the court? Then he needs more Receive than the other one (potentials, memory), or the libero is set for another role.",
+        "A libero swap is not a substitution: it does not use one of the 4 subs."
+      ],
+      "keys": "swap switch replaces replaced substitute substitution sub middle blocker blockers mb back row slot spot position weaker lower receive goes out stays on court mittelblocker hinterfeld ersetzt ersetzen wechselt platz",
+      "ask": [
+        "if a libero is set to substitute for a back row middle blocker, and you have two middle blockers on the back row in slots 5 and 6, how does the game determine which middle blocked to sub for the libero?",
+        "libero substitution back row middle blocker which",
+        "libero two middle blockers back row",
+        "libero substitute middle blocker slot 5 6",
+        "which middle blocker does the libero replace",
+        "libero swap rule",
+        "Zwei Mittelblocker stehen auf 5 und 6, wen ersetzt der Libero?"
+      ],
+      "must": "(lower|less|weaker|lowest|worse)[^.]{0,40}receiv|receiv[^.]{0,60}(lower|less|weaker|lowest|worse)|(weniger|niedriger|schlechter|schwächer)[^.]{0,40}(receive|annahme)",
+      "never": "(don.t|doesn.t|do not|does not) (say|know|cover)|weiß ich nicht|steht nicht in"
+    },
+    {
+      "id": "auto-who-plays",
+      "date": "2026-12-22",
+      "title": "On auto: who receives, blocks, sets and spikes?",
+      "answer": "Always in this order: 1. a player with a ready Ultimate for this action, 2. a player with another ready skill for it, 3. the highest current value for it (Receive, Block, Set or attack). If two players are ready, the higher value decides. No coin flip.",
+      "sure": "proven",
+      "proof": "Game code and recorded Club Contest matches with auto on: 142 of 142 spikes, 138 of 138 receives and 175 of 175 blocks fit.",
+      "more": [
+        "So the player with the highest Receive is not always the receiver: a teammate with a ready receive skill goes first.",
+        "In the Club Contest only the back row (spots 1, 5 and 6) receives and only the front row (2, 3 and 4) blocks. Who just blocked does not receive the ball that falls behind him.",
+        "A libero only sets if he has a set skill.",
+        "In Peak the opponent's serve can go to any spot, so a weak receiver can be hit there too (see the entry about the serve in Peak)."
+      ],
+      "keys": "automatic auto mode order choose chooses chosen picks pick selects decides receiver blocker spiker setter highest receive block value ready ultimate skill first priority who annahme annehmen blockt greift an zuspiel reihenfolge automatik wer",
+      "ask": [
+        "who receives on auto",
+        "how does auto choose the spiker",
+        "which player blocks on auto, highest block?",
+        "auto play order ultimate skill highest value",
+        "Wer nimmt auf Auto den Ball an?"
+      ],
+      "must": "ult",
+      "never": "random|coin|zufällig ausgewählt"
+    },
+    {
+      "id": "stamina-basics",
+      "date": "2026-12-22",
+      "title": "How does stamina work in a match?",
+      "answer": "Everybody starts with 120. Every ball contact of either team costs all players on the court 1. The player at the ball pays 2 in total with a normal skill and 6 with a real Ultimate. An Ultimate needs at least 5 stamina, a normal skill at least 1.",
+      "sure": "proven",
+      "proof": "Game tables (minimum stamina per skill, buffs Fatigue and Exhausted) and recorded Club Contest matches.",
+      "more": [
+        "Below 25 (about 20 %) a player has Fatigue: −20 % basic stats. Below 7 (about 5 %) he is Exhausted: −50 %. Both end as soon as his stamina is above the limit again.",
+        "A Club Contest rally has about 15 ball contacts. Without recovery a player who stays on the court falls below 25 after about 6 rallies.",
+        "What a skill text takes on top is added, for example the 15 extra of Sugawara (After-School)'s set.",
+        "Ball contacts cost players on the bench nothing. Fresh subs and skills that restore stamina are the answer to tired players."
+      ],
+      "keys": "energy cost costs lose loses drain tired fatigue exhausted low stamina recovery restore per touch contact skill ultimate needs minimum 120 ausdauer kostet müde erschöpft verbraucht",
+      "ask": [
+        "how does stamina work",
+        "stamina cost per skill and ultimate",
+        "what does fatigue do",
+        "stamina needed for an ultimate",
+        "Wie viel Ausdauer kostet eine Ult?"
+      ],
+      "must": "\\b(6|5|120)\\b"
+    },
+    {
+      "id": "stamina-zero",
+      "date": "2026-12-22",
+      "title": "What happens to a player with 0 stamina?",
+      "answer": "If he starts a rally with 0 stamina, none of his skills and resonances that need stamina work any more, passive ones included. His memory and his share of a bond stop with them. On top his basic stats are 50 % lower.",
+      "sure": "proven",
+      "proof": "Game table (minimum stamina per skill) and 48 replayed Club Contest recordings: 0 counter-examples in 320 cases.",
+      "more": [
+        "What is already set stays. The coach and potential sets go on.",
+        "In the simulator teams that do not substitute in time lose 5 to 35 % of their score. In the best teams nobody gets to 0.",
+        "So sub him out or restore his stamina before he gets there."
+      ],
+      "keys": "no stamina left empty exhausted passive skills stop working do not work trigger memory bond resonance zero ausdauer leer keine skills wirken",
+      "ask": [
+        "what happens at 0 stamina",
+        "do passive skills work without stamina",
+        "zero stamina skills memory",
+        "player exhausted skills stop",
+        "Was passiert bei 0 Ausdauer?"
+      ],
+      "must": "skill|passiv"
+    },
+    {
+      "id": "awakening-basics",
+      "date": "2026-12-22",
+      "title": "How does Team Morale Awakening start and how long does it last?",
+      "answer": "It starts at 120 Team Morale. Each own ball contact gives 6 (with or without a skill), a point you win 10, a point you lose 30. It lasts 8 own ball contacts, and all your players on the court get +20 % basic stats.",
+      "sure": "proven",
+      "proof": "Game table and recorded Club Contest matches (the start rule fits 99 of 113 awakenings, the block rule 126 of 126).",
+      "more": [
+        "The bar gets full with a receive or save: the awakening starts with the next set. It gets full with your own point: it starts with your serve. That set or serve is already boosted and does not count as one of the 8.",
+        "A block or spike fills the bar: it starts at once, but that contact itself is not boosted.",
+        "A block that does not touch the ball does not use up one of the 8 contacts.",
+        "Skills, resonances, memories and bonds can add Team Morale or change the awakening (longer, stronger, lasting): see the card."
+      ],
+      "keys": "team morale awakening begin begins full bar 120 points per touch point won lost how many touches contacts duration bonus basic stats morale gain teammoral teammoralschub schub start dauer beginnt",
+      "ask": [
+        "how does Team Morale Awakening work",
+        "when does the awakening start",
+        "how much morale per touch",
+        "how long does awakening last",
+        "Wann startet das Team Morale Awakening?"
+      ],
+      "must": "120"
+    },
+    {
+      "id": "perfect-vs-critical",
+      "date": "2026-12-17",
+      "title": "Is a PERFECT the same as a critical hit?",
+      "answer": "No. The game keeps two separate results for every ball contact: the quality (BAD, NORMAL or PERFECT) and whether it is critical. A receive can be PERFECT without being critical.",
+      "sure": "proven",
+      "proof": "Recorded matches store both results separately. Kita (Fireworks Festival) can never be critical, and his receives were still PERFECT.",
+      "more": [
+        "\"When he lands a PERFECT receive\" looks at the quality, \"on a critical receive\" looks at the crit. Awareness and Reflex raise the crit chance.",
+        "The simulators simplify this and treat every critical contact as PERFECT. Cards that need a PERFECT can therefore be a bit too strong or too weak there."
+      ],
+      "keys": "perfect critical crit difference same quality bad normal receive reflex awareness chance krit kritisch unterschied qualität",
+      "ask": [
+        "is perfect the same as critical",
+        "PERFECT vs critical receive",
+        "difference between perfect and crit",
+        "how do I get a perfect receive",
+        "Ist PERFECT dasselbe wie ein Krit?"
+      ],
+      "must": "\\bno\\b|\\bnot\\b|separate|different|nein|nicht|getrennt|eigen"
+    },
+    {
+      "id": "specialty-counter",
+      "date": "2026-12-23",
+      "title": "How much does the lineup specialty bring?",
+      "answer": "Only the counter counts. If your specialty counters the opponent's, all your actions count 15/20/25 % more with 4/5/6 matching starters (Receive needs 5/6/7). Without a counter the specialty itself gives nothing.",
+      "sure": "proven",
+      "proof": "Game files and recorded Club Contest matches, where this factor stands in every action.",
+      "more": [
+        "Power beats Receive, Receive beats Quick, Quick beats Block, Block beats Power.",
+        "The game counts the tags of the seven starters once at kick-off (the libero only counts for Receive). It lasts the whole match, also after substitutions. That is why cheap cards with the right tag often start and leave after rally 1.",
+        "A few cards and bonds give more when your specialty counters, for example the Winter Sports bond of Korai and Hirugami."
+      ],
+      "keys": "lineup specialty bonus percent counter counters wheel type advantage tags starters 4 5 6 7 power receive quick block 15 20 25 spezialität konter vorteil bringt wie viel",
+      "ask": [
+        "how much bonus does the lineup specialty give",
+        "counter bonus percent specialty",
+        "is there a bonus without a counter",
+        "specialty 6 tags instead of 4",
+        "what beats Quick specialty",
+        "Wie viel bringt die Specialty?"
+      ],
+      "must": "15"
+    },
+    {
+      "id": "multi-block-leader",
+      "date": "2026-11-15",
+      "title": "Two or three players block together: whose Block counts?",
+      "answer": "Only the Block of the player who leads the block. The others jump along, but their Block value is not added.",
+      "sure": "strong",
+      "proof": "Three measured blocks came to 0.96 to 1.08 times the leader's own block, never to two or three times.",
+      "more": [
+        "On auto the leader is a front row player with a ready block Ultimate, then one with another block skill, then the highest Block.",
+        "Skills that speak of a multi-player block still work, for example those that help everybody who takes part in it."
+      ],
+      "keys": "multi block double triple block blockers together leader lead value added sum who counts mehrfachblock doppelblock zählt mitspringer second third helper matter useless",
+      "ask": [
+        "multi block whose block counts",
+        "triple block value added together",
+        "does the second blocker matter",
+        "who leads the block",
+        "Wessen Block zählt beim Mehrfachblock?"
+      ],
+      "must": "lead|first|führ|erst"
+    },
+    {
+      "id": "resonance-levels",
+      "date": "2026-12-22",
+      "title": "How are R1 to R6 counted and what does each step give?",
+      "answer": "By the sum of the four skill levels: 4 is R1, 6 is R2, 8 is R3, 10 is R4, 12 is R5, 14 is R6. R2 and R4 unlock the effects with these names. R1, R3 and R5 give basic stats: +13 % each for SP and UR, +10 % for SSR, +6 % for SR. R6 itself gives nothing.",
+      "sure": "proven",
+      "proof": "Read in the game (31 October and 5 November 2026), and the player rating of the simulator matches the game with it.",
+      "more": [
+        "S1 to S3 go up to level 3, S4 up to level 5. For the resonance it does not matter which skill you raise.",
+        "Players also write \"SR2\" or \"SR4\". That means resonance 2 or 4, not the rarity SR.",
+        "At R6 all skills are at their maximum: the gain is only the skill levels themselves.",
+        "N and R cards only have three steps, at a sum of 5, 7 and 9."
+      ],
+      "keys": "resonance level levels r1 r2 r3 r4 r5 r6 sum of skill levels step steps gives basic stats sr1 sr2 sr3 sr4 what does mean counted count resonanz stufe stufen summe skill level brauche worth difference between",
+      "ask": [
+        "how is resonance counted",
+        "what does SR2 mean",
+        "sum of skill levels for R4",
+        "what does R3 give",
+        "is R6 worth it over R5",
+        "Wie viele Skill-Level brauche ich für R4?"
+      ],
+      "must": "\\b(4|6|8|10|12|14)\\b"
+    },
+    {
+      "id": "ukai-all-ults",
+      "date": "2026-12-22",
+      "title": "Does Coach Ukai shorten every Ultimate of his player?",
+      "answer": "Yes. His 2 net crossings less count for every Ultimate of the player who carries the bonus, not only for S4. With resonance 4 of Korai (Winter Sports) that also covers his Versatile contacts, his receive skill included.",
+      "sure": "proven",
+      "proof": "Recorded Club Contest matches: with Ukai on Korai his receive skill came back after only 2 net crossings 24 times in 9 matches, with another coach never in 14 matches.",
+      "more": [
+        "In the simulator that is worth 0.6 to 2.5 % score in the Club Contest and about 0.5 to 0.9 points of win rate in Peak for teams with Ukai on Korai at R4.",
+        "Hirugami's S1 still cuts as well, both cuts work together."
+      ],
+      "keys": "coach ukai keishin cooldown reduction minus 2 net crossings all ultimates versatile korai hoshiumi r4 receive skill trainer abklingzeit",
+      "ask": [
+        "Ukai coach every ultimate or only S4",
+        "Ukai Korai Versatile cooldown",
+        "does coach Ukai work on Korai R4",
+        "Ukai cooldown all ults",
+        "Kürzt Ukai jede Ult?"
+      ],
+      "must": "every|all|yes|ja|jede"
+    },
+    {
+      "id": "kurosu-debuff",
+      "date": "2026-12-22",
+      "title": "Is the −30 % Awareness of Coach Kurosu a debuff?",
+      "answer": "In Japan yes, since the update of 26 November 2026. If a card such as Komori (Winter Break) removes it, it is gone for the match, and the Strength bonus stays. In the Global table it is not a debuff so far, and the coach is not on Global yet.",
+      "sure": "proven",
+      "proof": "Game tables of both servers and screenshots from Japan of 22 December 2026.",
+      "more": [
+        "Since that update Japan marks 235 buffs as debuffs, Global only 123. So some cuts a card puts on its own team can be removed in Japan but not on Global, for example those of Osamu Miya S1, Hinata (Sakura) R4, Kita (Fireworks Festival) R4, Tendo (Winter Break) S1, S3 and S4 and Kunimi (Sports Festival) S1."
+      ],
+      "keys": "coach kurosu norimune inarizaki awareness minus 30 counts as debuff debuffs removed cleanse cleansed japan jp global difference trainer zählt",
+      "ask": [
+        "Kurosu debuff",
+        "does Kurosu's awareness malus count as a debuff",
+        "can the Awareness minus of coach Kurosu be cleansed",
+        "Kurosu Komori remove awareness debuff",
+        "Zählt der Abzug von Kurosu als Debuff?"
+      ],
+      "must": "japan|jp"
+    },
+    {
+      "id": "cc-rallies",
+      "date": "2026-12-22",
+      "title": "How many rallies does a Club Contest match have?",
+      "answer": "About 11. In recorded matches it was 10.8 on average, on a fast device 11.6. The clock runs 5 minutes, a rally that has started is played to the end.",
+      "sure": "proven",
+      "proof": "36 complete recorded Club Contest matches.",
+      "more": [
+        "A rally takes about 27 seconds: about 1.25 seconds per ball contact plus the break after the point. Skills and Ultimates do not cost extra time.",
+        "More rallies mean more score. A slow device plays fewer of them in the same 5 minutes.",
+        "The match ends at once if the opponent leads by 3 points."
+      ],
+      "keys": "how many rallies points long duration length time clock 5 minutes match cc club contest seconds per rally wie viele ballwechsel dauer länge minuten",
+      "ask": [
+        "how many rallies club contest match",
+        "how long is a CC match",
+        "club contest time limit",
+        "rallies per match cc",
+        "Wie viele Ballwechsel hat ein CC-Match?"
+      ],
+      "must": "\\b1[01]\\b|11\\.6|10[.,]8|5 min"
+    },
+    {
+      "id": "cc-boss-points",
+      "date": "2026-12-18",
+      "title": "Can the Club Contest boss win a point?",
+      "answer": "Yes, but in recorded matches only in rally 1: he won it in 9 of 30 matches. In all later rallies he never won a point.",
+      "sure": "strong",
+      "proof": "30 recorded Club Contest matches with about 270 rallies.",
+      "more": [
+        "Some players give the first point away on purpose: a lost point brings 30 Team Morale, and the team rotates once. In the simulator this is the setting \"Give the first point away\". Whether it pays off depends on the team."
+      ],
+      "keys": "boss opponent scores point win lose first rally give away first point serve trick cc club contest verliert punkt abgeben gegner",
+      "ask": [
+        "can the CC boss score",
+        "does the club contest boss win points",
+        "give away the first point trick",
+        "lose first rally on purpose club contest",
+        "Kann der Boss im CC punkten?"
+      ],
+      "must": "first|rally 1|erste"
+    },
+    {
+      "id": "cc-own-block",
+      "date": "2026-12-22",
+      "title": "How often does our block touch the ball in the Club Contest?",
+      "answer": "In 44 % of the blocks against the first opponent attack of a rally and in 34 % afterwards. So about 6 of 10 blocks miss the ball.",
+      "sure": "proven",
+      "proof": "792 own blocks in 48 recorded Club Contest matches (199 of 453 and 114 of 339).",
+      "more": [
+        "If the block touches the ball, it scores directly in about 15 % at the first opponent attack and in about 82 % later.",
+        "In the simulator a block counts for the score also when it misses the ball."
+      ],
+      "keys": "block touches ball chance how often miss misses hit rate direct point block point cc club contest own block wie oft trifft",
+      "ask": [
+        "how often does my block touch the ball",
+        "block success rate club contest",
+        "why does my block miss the ball",
+        "chance that a block scores",
+        "Wie oft trifft der Block im CC den Ball?"
+      ],
+      "must": "44|34|6 of 10|6 von 10"
+    },
+    {
+      "id": "oikawa-inspired",
+      "date": "2026-12-12",
+      "title": "Who gets [Inspired] from Oikawa (School Festival)?",
+      "answer": "The player diagonal to him: 1 and 4, 2 and 5, 3 and 6, never the libero. Oikawa does not have to set to him. It is given again at the start of every rally and ends when one of the two leaves the court.",
+      "sure": "proven",
+      "proof": "Game table and tests in the game (2 November 2026).",
+      "more": [
+        "So put your main scorer diagonal to him. In the simulator another spot cost a tested Global team 24 to 29 % of its score.",
+        "Only the extra part of his S4 (Block of the opponent's front row −20 %) needs his Ultimate set to the Inspired player."
+      ],
+      "keys": "toru oikawa school festival scf inspired diagonal opposite spot position who gets where to place needs set partner diagonal gegenüber platz",
+      "ask": [
+        "Oikawa inspired diagonal",
+        "who gets inspired from Oikawa",
+        "where do I put Oikawa School Festival",
+        "does Oikawa have to set the inspired player",
+        "Wer bekommt Inspired von Oikawa?"
+      ],
+      "must": "diagonal|opposite"
+    },
+    {
+      "id": "net-crossing-round",
+      "date": "2026-12-23",
+      "title": "What do net crossing, round and turn mean?",
+      "answer": "A net crossing is counted every time the ball flies over the net, no matter from which side. Cooldowns count in net crossings. A round or turn is one rally, from the serve to the point.",
+      "sure": "proven",
+      "proof": "Game tables (time types of the buffs) and recorded matches.",
+      "more": [
+        "A Club Contest rally has about 5 net crossings in the simulator. So a skill with cooldown 10 is ready again after about two rallies, one with cooldown 5 once per rally.",
+        "\"Round start\" is the serve of a rally, \"round end\" the moment after the point."
+      ],
+      "keys": "net crossing crossings nc round rounds turn turns rally touch meaning mean what is cooldown duration count unit netzüberquerung netzüberquerungen runde bedeutet heißt long lasts last length duration cooldown",
+      "ask": [
+        "what is a net crossing",
+        "what does round mean in skill text",
+        "how long is a cooldown of 8 net crossings",
+        "turn vs round vs rally",
+        "Was ist eine Netzüberquerung?"
+      ],
+      "must": "over the net|cross|net|netz"
+    },
+    {
+      "id": "peak-serve-target",
+      "date": "2026-12-17",
+      "title": "Who has to receive the serve in Peak?",
+      "answer": "Any of the six or the libero, not always your best receiver. In recorded Peak matches the serve went to spots 1 to 6 in 18, 11, 12, 18, 18 and 11 % of the cases and to the libero in 11 %.",
+      "sure": "strong",
+      "proof": "53 recorded Global matches against 24 opponents, all with the same home account.",
+      "more": [
+        "So one strong receiver is not enough in Peak: weak receivers on the court get served too.",
+        "The Peak simulator still gives most serves to the best receiver. Teams with a single strong receiver look too good there."
+      ],
+      "keys": "peak challenge serve receive receiver target who receives serves aimed spot position libero best receiver pvp aufschlag annahme wer nimmt an",
+      "ask": [
+        "who receives the serve in Peak",
+        "peak serve target receiver",
+        "is one good receiver enough in Peak",
+        "peak serve receive position",
+        "Wer muss in Peak den Aufschlag annehmen?"
+      ],
+      "must": "any|all|not always|every|jede|alle|nicht immer|nicht nur"
+    },
+    {
+      "id": "memory-level-cap",
+      "date": "2026-12-22",
+      "title": "My memory is at level 20, 40, 60 or 70: which values count?",
+      "answer": "Until you break through the cap, it still counts with the values before that level. So the breakthrough itself brings the jump, not the last level before it.",
+      "sure": "strong",
+      "proof": "Compared with the values the game shows (simulator update 4.63.317).",
+      "more": [
+        "The simulators count it the same way when they read your account from the game."
+      ],
+      "keys": "memory level cap breakthrough break through limit 20 40 60 70 80 values stats count upgrade memory level durchbruch erinnerung stufe grenze",
+      "ask": [
+        "memory level cap breakthrough",
+        "does a memory at level 60 need breakthrough",
+        "memory level 40 stats before breakthrough",
+        "memory breakthrough worth it",
+        "Zählt eine Memory auf Level 60 ohne Durchbruch voll?"
+      ],
+      "must": "break|durchbr|before|vor"
+    },
+    {
+      "id": "peak-rating-quick-win",
+      "date": "2026-12-23",
+      "title": "What does the team rating do in a Peak match?",
+      "answer": "It decides the Quick Win: a team rating of at least 115 % of the opponent's wins instantly, without a match. Below that the match is played with the stats; the rating itself adds nothing. Potential level and memory rarity raise or lower the rating.",
+      "sure": "table",
+      "proof": "Global game table (arena row 23, 1500 of 10000) and the game's rule text 31. The Peak simulator uses the same threshold.",
+      "more": [
+        "A lower rating makes it easier for a much stronger attacker to quick-win against you, and harder for you to quick-win.",
+        "We know of no effect of the rating on Club Contest points."
+      ],
+      "keys": "peak challenge team rating quick win 115 15 percent instant skip potentials level 6 12 memory ssr sp rarity matter does rating count teamstärke wertung sofortsieg zählt",
+      "ask": [
+        "does team rating matter in Peak",
+        "what is the quick win rule",
+        "do SSR memories lower my rating and does it matter",
+        "how much higher rating to quick win",
+        "Wofür zählt das Team-Rating in Peak?"
+      ],
+      "must": "115|15\\s*(%|percent|prozent)|quick win|sofort"
+    }
+  ]
+}

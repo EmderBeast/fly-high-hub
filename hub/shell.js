@@ -311,7 +311,7 @@
   let cur = null, curArea = null, langCache = null, peakSearch = "";
 
   // CSS-Einschub in die Apps: eigene Seitenleiste und Menüknopf aus, Inhalt volle Breite (die Knöpfe bleiben im DOM, die Hülle klickt sie)
-  const EMBED_CSS = `@media (max-width:899px){header.hbar:has(>.hbar-r>#runbar:only-child:empty){display:none!important}}.app{grid-template-columns:minmax(0,1fr)!important}.app>.snav,#snav{display:none!important}#navShade,.navshade,#navBtn,.navbtn{display:none!important}
+  const EMBED_CSS = `.app{grid-template-columns:minmax(0,1fr)!important}.app>.snav,#snav{display:none!important}#navShade,.navshade,#navBtn,.navbtn{display:none!important}
 #x3nav{display:none!important}`;
   function navButtons(id) {
     try {
@@ -368,11 +368,17 @@
     if (!go()) ccWantT = setInterval(() => { if (go() || ++n > 200) { clearInterval(ccWantT); ccPending = false; } }, 150);
   }
   function curId() { return cur ? cur + "/" + subOf(cur) : ""; }
+  // Hat gerade jemand eine andere Seite gewählt und das Ereignis „hashchange“ ist noch unterwegs, darf setHash (läuft auch von selbst, wenn eine
+  // App fertig geladen ist) die neue Adresse nicht mit der alten überschreiben: der Klick wäre sonst weg.
+  // Ohne den Filter-Teil (?o=new …) verglichen: den schreibt die Videoseite selbst in die Adresse (vidUrlSync in wiki.js), ganz ohne Ereignis.
+  let hashAt = location.hash;
+  const bare = h => h.split("?")[0];
   function setHash() {
+    const moved = bare(location.hash) !== bare(hashAt);   // hashAt zieht erst das Ereignis nach: hook() ruft setHash mehrmals hintereinander
     const raw = curArea ? curArea : cur + (subOf(cur) ? "/" + subOf(cur) : ""), h = curArea ? raw : pretty(raw);
     const hv = location.hash.slice(1), qi = hv.indexOf("?");   // Filter-Teil der Videoseiten (?o=new …) bleibt stehen, solange die Seite gleich ist
-    if ((qi > 0 ? hv.slice(0, qi) : hv) !== h) history.replaceState(null, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : ""));
-    paint();
+    if (!moved && (qi > 0 ? hv.slice(0, qi) : hv) !== h) { history.replaceState(null, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : "")); hashAt = location.hash; }
+    paint(); if (window.HFHHead) HFHHead.draw();
     if (window.HFHStat) HFHStat.page(raw);   // Zählung unter dem inneren Namen (pot/perfect …), damit /stats/ weiter passt   // Besucherzählung (hub/stats.js), ohne persönliche Daten
   }
   function syncSub(id) {
@@ -390,10 +396,11 @@
     if (i >= 0 && PAGES[id][i]) sub[id] = PAGES[id][i];
   }
   function frameHash(id, h) { try { frames[id].contentWindow.location.hash = h; return true; } catch (e) { return false; } }
+  const hookT = {};   // laufender Takt je App: reloadFrame() beendet ihn, sonst klickt er noch in die alte Seite und verbraucht den Wunsch
   function hook(id) {
     let tries = 0;
-    embed(id);
-    const t = setInterval(() => {
+    embed(id); clearInterval(hookT[id]);
+    const t = hookT[id] = setInterval(() => {
       embed(id);
       const bs = navButtons(id);
       if (bs.length || ++tries > 80) {
@@ -406,7 +413,8 @@
           sub[id] = PAGES[id][i]; if (cur === id && !curArea) setHash();
         }, true); } catch (e) {}
         if (id === "cc") { try { ["click", "keyup"].forEach(ev => frames.cc.contentDocument.addEventListener(ev, () => setTimeout(ccMetaSync, 60, false, true), true)); } catch (e) {} ccMetaSync(); }
-        if (want[id]) { const i = PAGES[id].indexOf(want[id]); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = want[id]; } else if (id === "wiki" && ART.test(want[id]) && frameHash(id, want[id])) sub[id] = want[id]; want[id] = null; }
+        const w = want[id]; want[id] = null;
+        if (w) { const i = PAGES[id].indexOf(w); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = w; } else sub[id] = id === "wiki" && ART.test(w) && frameHash(id, w) ? w : ""; }   // "" = shownSub fragt die App
         shownSub(id);
         syncPro(id); syncLang(id); watchPins(id);
         try { if (window.HFHStat) HFHStat.watch(frames[id].contentDocument, id); } catch (e) {}   // Klicks auf Teamsuche, Quick share … zählen
@@ -414,8 +422,13 @@
       }
     }, 150);
   }
+  // Gewünschte Seite einer App, die noch lädt. Adresse, Menü und Brotkrumen zeigen sie schon (sub), geöffnet wird sie in hook()
+  function wish(id, page) { want[id] = page; if (PAGES[id].includes(page) || id === "wiki" && ART.test(page)) sub[id] = page; }
   function goPage(id, page) {
     if (!page) return;
+    // App lädt noch: Wunsch merken, hook() öffnet die Seite, sobald sie bereit ist. Bis 23.12.2026 wurde hier schon geklickt, wenn die Knöpfe im
+    // HTML standen; der Klick lief ins Leere, danach öffnete hook() die ZUERST gewünschte Seite. Wer schnell weitertippte, landete wieder dort.
+    if (!ready[id]) return wish(id, page);
     const bs = navButtons(id), i = PAGES[id].indexOf(page);
     if (bs.length) { if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = page; } else if (id === "wiki" && ART.test(page) && frameHash(id, page)) sub[id] = page; }
     else want[id] = page;
@@ -431,7 +444,7 @@
       f.addEventListener("load", () => hook(id));
       main.appendChild(f);
       frames[id] = f;
-      if (page) want[id] = page;
+      if (page) wish(id, page);
       loadEl.classList.add("on");
     } else goPage(id, page);
     for (const k in frames) frames[k].classList.toggle("on", k === id);
@@ -562,6 +575,7 @@
       <div class="opt optm"><span>${PX[L()].mode}</span>${modeCtl()}</div>
       <button type="button" class="ibtn prefOpen">⚙️ ${PX[L()].btn}</button>
       <button type="button" class="ibtn orderOpen">↕ ${PX[L()].orderBtn}</button>
+      <button type="button" class="ibtn reloadSide">↻ ${t.reload}</button>
       ${ver ? `<div class="ver">${esc(ver)}</div>` : ""}</div>`;
     if (side.__h !== h) { side.__h = h; side.innerHTML = h; bindSide(); }
   }
@@ -578,6 +592,7 @@
     el.querySelectorAll(".mode [data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
     el.querySelectorAll(".prefOpen").forEach(b => b.addEventListener("click", () => openPrefs()));
     el.querySelectorAll(".orderOpen").forEach(b => b.addEventListener("click", () => openPrefs("order")));
+    el.querySelectorAll(".reloadSide").forEach(b => b.addEventListener("click", () => { closeDrawer(); document.getElementById("reload").click(); }));   // schmale Handys: steht hier statt oben
   }
   // Menüleiste oben (PC/Tablet): Start, Bereiche mit Aufklapp-Menü, angeheftete Seiten, Sprache und Profi-Ansicht
   // Leiste passt sich an (17.12.2026, Emder wollte die Emojis vor den Reitern zurück): erst kurze Namen (f1), dann enger und ohne
@@ -594,9 +609,12 @@
   // "Neu laden"/"Anpassen"-Text, t4 Ansicht enger + Suche nur Lupe, t5 Knöpfe der Brotkrumen nur Symbol, t6 Discord nur Symbol). Die Brotkrumen sollen lesbar bleiben.
   function fitTop() {
     const top = document.getElementById("top"), cr = crumbs; if (!top || mq.matches) return;
-    const T = ["t1", "t2", "t3", "t4", "t5", "t6"]; top.classList.remove(...T);
-    const cut = () => !!cr && ([cr].concat([...cr.querySelectorAll(".cur")]).some(e => e.scrollWidth > e.getBoundingClientRect().width + 1) || cr.textContent.trim() && cr.clientWidth < 150);
-    const tight = () => top.scrollWidth > top.clientWidth + 1 || cut();
+    const T = ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9"]; top.classList.remove(...T);
+    // Abgeschnitten heißt: der Inhalt passt nicht. (Bis 23.12.2026 galt auch „schmaler als 150 px“, dadurch war die Leiste auf Bereichsseiten selbst bei 2560 px ohne Beschriftung)
+    const cut = () => !!cr && [cr].concat([...cr.querySelectorAll(".cur")]).some(e => e.scrollWidth > e.getBoundingClientRect().width + 1);
+    // Steht im Suchfeld nur noch „S …“, werden erst „Neu laden“ und „Anpassen“ zu Symbolen (bei 1280 px war das so)
+    const lb = document.getElementById("searchLbl"), stub = () => !!lb && !!lb.offsetParent && lb.clientWidth < 64 && lb.scrollWidth > lb.clientWidth + 1;
+    const tight = () => top.scrollWidth > top.clientWidth + 1 || cut() || stub();
     for (const f of T) { if (!tight()) break; top.classList.add(f); }
   }
   let fitT = 0;
@@ -647,7 +665,7 @@
   // Sprache und Ansicht stehen seit 22.12.2026 oben in der Kopfleiste (Emder: Platz in der Leiste für weitere Reiter)
   function renderTopOpts() {
     const el = document.getElementById("topopts"); if (!el) return;
-    const t = TX[L()], h = `<label class="bopt"><span aria-hidden="true">🌐</span><select id="langSel" class="langSel" aria-label="${t.lang}">${langOpts()}</select></label>
+    const t = TX[L()], h = `<label class="bopt lang"><span aria-hidden="true">🌐</span><b class="lshort" aria-hidden="true">${window.hfhHubLang().toUpperCase()}</b><select id="langSel" class="langSel" aria-label="${t.lang}">${langOpts()}</select></label>
       <div class="bopt">${modeCtl("modeSel")}</div>`;
     if (el.__h !== h) { el.__h = h; el.innerHTML = h; bindOpts(el); }
   }
@@ -959,10 +977,22 @@
     refresh();
     areaEl.querySelector("h1").after(form);
   }
+  // Übersichtsseiten (23.12.2026): eine große Hauptkachel je Bereich, daneben die zweitwichtigste Seite, darunter der Rest. Vorher waren
+  // fünf gleich große, alle hervorgehobene Kacheln nebeneinander. CC und Peak bleiben gleich aufgebaut (Emder 17.12.2026).
+  // [Hauptseite, Knopftext DE, Knopftext EN, zweite Seite]
+  const LEAD = { "cc-home": ["cc/lineup", "Team aufstellen", "Set up my team", "cc/meta"], "peak-home": ["peak/lineup", "Team aufstellen", "Set up my team", "peak/meta"],
+    cards: ["wiki/players", "Karte suchen", "Find a card"], events: ["wiki/events", "Zeitleiste öffnen", "Open the timeline", "wiki/codes"] };
+  // Gegner-Schule der laufenden Club-Contest-Woche (Global, Wechsel montags 06:00 UTC). Reihenfolge und Anker wie CC_ORDER/CC_ANCHOR in
+  // wiki/lib/wiki.js und CC_WEEK in cc/index.html; tools/hub/ccweek-test.cjs prüft, dass alle drei gleich sind
+  const CC_ORDER = ["Karasuno", "Aoba Johsai", "Nekoma", "Date Kogyo", "Shiratorizawa", "Fukurodani", "Johzenji", "Inarizaki"], CC_ANCHOR = Date.UTC(2026, 10, 9, 6), CC_ANCHOR_I = 2;
+  const ccSchool = () => CC_ORDER[((CC_ANCHOR_I + Math.floor((Date.now() - CC_ANCHOR) / (7 * 864e5))) % 8 + 8) % 8];
   function renderArea() {
     const a = curArea; if (!a) return;
     const A = AREAS[a], t = TX[L()], rs = shownR(a), de = L() === "de";
-    const card = r => `<a class="card${r[7] ? " top" : ""}" href="${EXT[r[0]] || "#" + pretty(modeId(r[0]))}"><span class="ch"><i class="cico" aria-hidden="true">${ico(r[0])}</i><b>${esc(de ? r[3] : r[4])}</b></span><span>${esc(de ? r[5] : r[6])}</span><em>${TWIN2[r[0]] && MERGED[TWIN2[r[0]]] ? "CC · Peak" : APP[r[0].split("/")[0]]}<s aria-hidden="true">→</s></em></a>`;
+    const card = (r, cls = "") => { const d = esc(de ? r[5] : r[6]);
+      return `<a class="card${cls}" href="${EXT[r[0]] || "#" + pretty(modeId(r[0]))}"><span class="ch"><i class="cico" aria-hidden="true">${ico(r[0])}</i><b>${esc(de ? r[3] : r[4])}</b></span><span class="cd">${d}</span>${
+        r[0] === "cc/meta" ? `<span class="cw">${de ? "Diese Woche (Global)" : "This week (Global)"} <b>${ccSchool()}</b></span>` : ""}${
+        cls === " main" ? `<span class="h-btn main">${esc(LEAD[a][de ? 1 : 2])}</span>` : '<s aria-hidden="true">→</s>'}</a>`; };
     let h = `<h1><span>${A.ico}</span>${(A.l || A)[L()]}</h1><p>${A.d[L()]}</p>`;
     const rec = recentList().filter(x => x.a === a).slice(0, 4);
     if (rec.length) h += `<h2>${ux().recent}</h2><div class="recent">${rec.map(x => `<a class="chip" href="#${esc(x.h)}"><i aria-hidden="true">${x.i}</i>${esc(x.n)}</a>`).join("")}</div>`;
@@ -971,17 +1001,20 @@
     // Bereiche mit Spalten (Teams): links Club Contest, rechts Peak, darunter kleiner der Rest
     const colsA = COLS[a] && rs.length ? COLS[a] : null;
     if (colsA) {
-      const col = g => { const list = rs.filter(r => r[2] === g); return `<section class="col col-${g}"><h2>${g === "cc" ? "🏐" : "🏔️"} ${GROUPS[g][de ? 0 : 1]}</h2><p>${GDESC[g][de ? 0 : 1]}</p><div class="cards">${list.map(card).join("")}</div></section>`; };
+      const col = g => { const list = rs.filter(r => r[2] === g); return `<section class="col col-${g}"><h2>${g === "cc" ? "🏐" : "🏔️"} ${GROUPS[g][de ? 0 : 1]}</h2><p>${GDESC[g][de ? 0 : 1]}</p><div class="cards">${list.map(r => card(r)).join("")}</div></section>`; };
       h += `<div class="cols2">${colsA.slice(0, 2).map(col).join("")}</div>`;
       const rest = rs.filter(r => colsA.indexOf(r[2]) > 1);
-      if (rest.length) h += `<h2>${GROUPS[colsA[2]][de ? 0 : 1]}</h2><div class="cards sm">${rest.map(card).join("")}</div>`;
+      if (rest.length) h += `<h2>${GROUPS[colsA[2]][de ? 0 : 1]}</h2><div class="cards sm">${rest.map(r => card(r)).join("")}</div>`;
     }
     const own = !!colsA || (prefs.order.pages[a] || []).length > 0, top = own ? [] : rs.filter(r => r[7]);
-    if (top.length) h += `<h2>${t.start}</h2><div class="cards">${top.map(card).join("")}</div>`;
+    const ld = !own && LEAD[a] ? [LEAD[a][0], LEAD[a][3]].map(id => top.find(r => r[0] === id)) : [], led = !!ld[0];
+    if (led) h += `<div class="cards lead${ld[1] ? "" : " one"}">${card(ld[0], " main")}${ld[1] ? card(ld[1], " sec") : ""}</div>`;
+    const good = led ? top.filter(r => !ld.includes(r)) : top;
+    if (good.length) h += `${led ? "" : `<h2>${t.start}</h2>`}<div class="cards">${good.map(r => card(r)).join("")}</div>`;
     const heads = grouped(pagesOf(a)), groups = heads ? [...new Set(rs.filter(r => own || !r[7]).map(r => r[2]))] : [""];
     if (!colsA) groups.forEach(g => {
       const list = rs.filter(r => (own || !r[7]) && (!heads || r[2] === g)); if (!list.length) return;
-      h += `<h2>${g && GROUPS[g] ? GROUPS[g][de ? 0 : 1] : (top.length ? t.more : "")}</h2><div class="cards">${list.map(card).join("")}</div>`;
+      h += `<h2>${g && GROUPS[g] ? GROUPS[g][de ? 0 : 1] : (top.length ? t.more : "")}</h2><div class="cards${top.length ? " rows" : ""}">${list.map(r => card(r)).join("")}</div>`;
     });
     h += dcCard();
     h += `<a class="back" href="#wiki/home">${t.back}</a>`;
@@ -1199,8 +1232,10 @@
   function putPanel(d, after, cls) {
     const html = panelHtml(); let el = d.querySelector(".hub-pinned");
     if (!html) { if (el) el.remove(); return; }
-    if (!el) { el = d.createElement("section"); el.className = "hub-pinned " + cls; el.setAttribute("aria-label", PN[L()].head); }
+    if (!el) { el = d.createElement("section"); el.className = "hub-pinned " + cls; el.setAttribute("aria-label", PN[L()].head);
+      el.addEventListener("wheel", e => { const g = el.querySelector(".hp-grid"), v = g ? g.scrollLeft : 0; if (g && !e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { g.scrollLeft += e.deltaY; if (g.scrollLeft !== v) e.preventDefault(); } }, { passive: false }); }
     if (el.previousElementSibling !== after) after.after(el);
+    el.classList.toggle("ed", pinEdit);
     if (el.__h !== html) { el.__h = html; el.innerHTML = html; }
   }
   function decorate(id) {
@@ -1273,7 +1308,7 @@
       }, 700);
     } catch (e) {}
   }
-  function reloadFrame(id) { want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on"); frames[id].src = TABS[id]; }
+  function reloadFrame(id) { clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on"); frames[id].src = TABS[id]; }
   function proOn() { return store("hfh:pro") === "1"; }
   function setPro(on) { store("hfh:pro", on ? "1" : "0"); for (const id in frames) syncPro(id); applyPrefs(); }
   function syncPro(id) {
@@ -1310,13 +1345,19 @@
     if (curArea) return location.reload();
     if (cur && frames[cur]) reloadFrame(cur);
   });
-  addEventListener("hashchange", () => route(location.hash));
+  addEventListener("hashchange", () => { hashAt = location.hash; route(location.hash); });
   mq.addEventListener("change", () => { side.__h = null; paint(); });
   applyPrefs();
   // Konten (hub/account.js): war das Gerät angemeldet, kurz auf den ersten Abgleich warten, damit die Apps mit den Konto-Daten starten
-  (window.HFHAccount ? window.HFHAccount.ready : Promise.resolve()).then(() => route(location.hash));
+  (window.HFHAccount ? window.HFHAccount.ready : Promise.resolve()).then(() => { hashAt = location.hash; route(location.hash); });
   function reloadFrames() { for (const id in frames) reloadFrame(id); }
-  window.HFHShell = { reloadFrames };
+  // Für den Seitenkopf (hub/pagehead.js): welche Seite gerade offen ist, ihr Name, ein Satz dazu und ob es ein Erklärvideo gibt
+  function pageInfo() {
+    const r = currentRoute(); if (!r || !ready[cur]) return null;
+    const id = curId();
+    return { app: cur, id, art: cur === "wiki" && ART.test(sub[cur] || ""), name: nm(r), desc: L() === "de" ? r.dde : r.den, video: !!(TABVID[id] || TABVID[r.id]), frame: frames[cur] };
+  }
+  window.HFHShell = { reloadFrames, page: pageInfo, video: tabVideo, fit: fitTop };
   addEventListener("hfh:acct-applied", e => {
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();

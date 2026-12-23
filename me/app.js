@@ -233,6 +233,8 @@
   }
 
   // ---------------------------------------------------------------- Banner-Wert
+  // Ohne Karten: ein Satz, was fehlt, und der eine Knopf dorthin
+  const needCards = txt => `<div class="box hi need"><p>${txt}</p><button type="button" class="btn pri" data-go="#scan/account">🗂️ ${T('Karten eintragen', 'Add my cards')}</button></div>`;
   function renderBanners() {
     const el = $('#pg-banners'), { O, n } = owned(), reg = P.reg === 'jp' ? 'jp' : 'gl';
     const cp = n ? ccPlan(reg, O) : null, gmap = new Map(cp ? cp.gains.map(g => [g.id, g]) : []);
@@ -245,7 +247,7 @@
       <div class="row">${regSeg()}<span class="sp"></span><button type="button" class="btn sm" data-go="#wiki/diamond-calculator">💎 ${T('Diamanten-Rechner & Pull-Planer', 'Diamond calculator & pull planner')}</button></div>`;
     if (r) h += `<div class="stat">${r.diamonds != null ? `<div><span>${T('Diamanten', 'Diamonds')}</span><b>${(+r.diamonds).toLocaleString(de ? 'de-DE' : 'en-US')}</b></div>` : ''}${r.spTickets != null ? `<div><span>${T('SP-Tickets', 'SP tickets')}</span><b>${r.spTickets}</b></div>` : ''}${r.pity != null ? `<div><span>SP pity</span><b>${r.pity} / 140</b></div>` : ''}<div><span>${T('Stand', 'As of')}</span><b style="font-size:15px">${new Date(+res.t).toLocaleDateString(de ? 'de-DE' : 'en-GB')}</b></div></div>`;
     else h += `<p class="small muted">${T('Tipp: Mit der App oder dem HFH Client stehen hier auch deine Diamanten, SP-Tickets und deine Pity.', 'Tip: with the app or the HFH Client your diamonds, SP tickets and pity show up here too.')}</p>`;
-    if (!n) h += `<div class="box">${T('Trag erst deine Karten ein, dann steht bei jeder Karte, was sie dir bringt.', 'Add your cards first, then every card shows what it gives you.')} <a href="#" data-go="#scan/account">${T('Meine Karten', 'My cards')}</a></div>`;
+    if (!n) h += needCards(T('Trag erst deine Karten ein, dann steht bei jeder Karte, was sie dir bringt.', 'Add your cards first, then every card shows what it gives you.'));
     if (!list.length) h += `<div class="empty">${T('Keine Banner im Plan.', 'No banners in the plan.')}</div>`;
     list.forEach(b => {
       const run = b[0] <= now, nm = (b[3] && (de ? b[3].de : b[3].en)) || b[2];
@@ -307,7 +309,7 @@
     const I = saveInputs(), reg = P.reg;
     let h = `<header class="hero"><h1>${T('Worauf sparen?', 'What to save for?')}</h1><p>${T('Aus deinen Karten und den kommenden Bannern: was du als Nächstes holen solltest, getrennt für Club Contest und Peak, ob deine Diamanten reichen und was ein Resonance Swap bringt. Jede Karte wird mit ihrem eigenen Bestteam gemessen (mit deinen übrigen Karten), nie per Tausch ins Meta-Team.', 'From your cards and the upcoming banners: what to get next, separately for Club Contest and Peak, whether your diamonds last, and what a Resonance Swap gives. Every card is measured with its own best team (with your other cards), never by swapping it into a meta team.')}</p></header>`;
     h += `<div class="row" style="margin:4px 0 8px">${regSeg()}<span class="sp"></span><span class="small muted">${I.n} ${T('Karten', 'cards')} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>`;
-    if (!I.n) { el.innerHTML = h + `<div class="box hi">${T('Trag erst deine Karten ein (HFH Client, App oder „Meine Karten“), dann rechnet die Seite deinen Plan.', 'Add your cards first (HFH Client, app or “My cards”), then the page works out your plan.')} <a href="#" data-go="#scan/account">${T('Meine Karten', 'My cards')}</a></div>`; return; }
+    if (!I.n) { el.innerHTML = h + needCards(T('Trag erst deine Karten ein (HFH Client, App oder „Meine Karten“), dann rechnet die Seite deinen Plan.', 'Add your cards first (HFH Client, app or “My cards”), then the page works out your plan.')); return; }
     const R = HFHSave.plan(D, { reg, O: I.O, sk: I.sk, res: I.res, perDay: I.perDay, goal: I.goal, peakF: I.peakF, ccF: I.ccF, oppMeta: I.oppMeta, wish: P.wish || [] });
     el._save = R;
     const m = R.money, nf = v => Math.round(v).toLocaleString(de ? 'de-DE' : 'en-US');
@@ -617,8 +619,7 @@
       return;
     }
     lbRows = d.rows || []; lbScope = makeScope(club && clubChoice[reg]);
-    if (d.off) h += '<button type="button" data-lb-retry>' + T('Neu laden', 'Retry') + '</button>';
-    if (d.off) h += `<div class="empty">${T('Die Bestenlisten sind hier gerade nicht erreichbar (nur auf fly-high-hub.pages.dev).', 'Leaderboards aren’t reachable here right now (only on fly-high-hub.pages.dev).')}</div>`;
+    if (d.off) h += `<div class="empty"><p>${T('Die Bestenlisten sind hier gerade nicht erreichbar (nur auf fly-high-hub.pages.dev).', 'Leaderboards aren’t reachable here right now (only on fly-high-hub.pages.dev).')}</p><button type="button" class="btn sm" data-lb-retry>↻ ${T('Neu laden', 'Retry')}</button></div>`;
     else if (!d.rows || !d.rows.length) h += `<div class="empty">${T('Für diesen Zeitraum sind keine Ergebnisse verfügbar.', 'No results available for this period.')}</div>`;
     else {
       if (d.hasMore) h += '<button type="button" class="btn sm" data-lb-all>' + T('Gesamte Liste als CSV', 'Export all rows as CSV') + '</button>';
