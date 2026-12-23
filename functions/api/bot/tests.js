@@ -21,11 +21,24 @@
 //   POST /api/bot/tests {op:"grant", discord, pts, note, k?, srv?}   Punkte von Hand (der Bot lässt das nur Emder auslösen)
 import { isBot } from "../../../chat-api/bot.js";
 import { isAdmin } from "../client/review.js";
-import { ensure, json, err, loadList, applyScan, decide, diag, verifyOn, revoke } from "../client/tests.js";
+import { ensure, json, err, loadList, applyScan, decide, diag, change, verifyOn, revoke } from "../client/tests.js";
 
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
 const discordOf = uid => (/^d\d{15,21}$/.test(uid || "") ? uid.slice(1) : null);
-const hasTable = (db, name) => db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?`).bind(name).first();
+const DAY = 864e5;
+
+// Uploads, die noch nicht geprüft sind, der älteste zuerst. Der Bot fragt jede Minute: damit nicht jedes Mal alle Matches durchgesehen werden,
+// steht in st_marks, bis zu welcher Nummer alles geprüft ist. Einmal am Tag geht es ganz von vorn los (falls jemand Prüfungen zurückgesetzt hat).
+async function unchecked(db) {
+  const now = Date.now(), mark = await db.prepare(`SELECT n, t FROM st_marks WHERE k = 'queue'`).first(), all = !mark || Math.abs(now - mark.t) > DAY, from = all ? 0 : mark.n;
+  const [open, top] = (await db.batch([
+    db.prepare(`SELECT s.id, s.t, s.kind FROM client_simdata s LEFT JOIN st_scans x ON x.sid = s.id WHERE s.id > ? AND x.sid IS NULL ORDER BY s.id LIMIT 40`).bind(from),
+    db.prepare(`SELECT MAX(id) AS n FROM client_simdata`)])).map(r => r.results || []);
+  const done = open.length ? open[0].id - 1 : top[0].n || 0;
+  if (all || done >= from + 20) await db.prepare(`INSERT INTO st_marks (k, n, t) VALUES ('queue', ?1, ?2) ON CONFLICT(k) DO UPDATE SET n = excluded.n, t = CASE WHEN ?3 THEN excluded.t ELSE t END`).bind(done, now, all ? 1 : 0).run()
+    .catch(e => console.log("bot/tests: Lesezeichen " + (e && e.message)));   // ohne Lesezeichen liest der nächste Aufruf nur mehr
+  return open.filter(r => r.t < now - 90e3).slice(0, 15);
+}
 
 async function file(db, id) {
   const c = await db.prepare(`SELECT id FROM client_simdata WHERE id = ?`).bind(id).first();
@@ -47,14 +60,12 @@ export async function onRequest({ request: req, env }) {
     if (req.method === "GET") {
       const op = q.get("op") || "";
       if (op === "queue") {
-        if (!(await hasTable(db, "client_simdata"))) return json({ items: [] });
-        const rs = await db.prepare(`SELECT s.id, s.t, s.kind FROM client_simdata s LEFT JOIN st_scans x ON x.sid = s.id
-          WHERE x.sid IS NULL AND s.t < ? ORDER BY s.id LIMIT 15`).bind(Date.now() - 90e3).all();
-        const items = rs.results || [];
+        const none = e => { if (/no such (table|column)/i.test(String(e && e.message))) return []; throw e; };   // noch nie ein Match hochgeladen
+        const items = await unchecked(db).catch(none);
         // Server erst später benannt (Spalte srv aus /api/client/seen nachgetragen): noch einmal vorlegen, dann zählt das Match
         if (items.length < 15) {
-          const late = await db.prepare(`SELECT s.id, s.t, s.kind FROM client_simdata s JOIN st_scans x ON x.sid = s.id
-            WHERE x.srv = '' AND x.err = '' AND s.srv != '' ORDER BY s.id LIMIT ?`).bind(15 - items.length).all().catch(() => ({ results: [] }));
+          const late = await db.prepare(`SELECT s.id, s.t, s.kind FROM st_scans x CROSS JOIN client_simdata s ON s.id = x.sid
+            WHERE x.srv = '' AND x.err = '' AND s.srv != '' ORDER BY x.sid LIMIT ?`).bind(15 - items.length).all().catch(none);
           for (const r of late.results || []) items.push({ ...r, again: 1 });
         }
         return json({ items });
@@ -106,7 +117,7 @@ export async function onRequest({ request: req, env }) {
       }
       if (b.op === "checks") {
         const d = b.data; if (!d || typeof d.v !== "string" || !["gl", "jp"].every(s => d[s] && d[s].k && typeof d[s].k === "object")) return err("data");
-        await db.prepare(`INSERT INTO st_checks (id, v, data, t) VALUES (1, ?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET v = ?1, data = ?2, t = ?3`).bind(d.v.slice(0, 20), JSON.stringify(d), Date.now()).run();
+        await change(db, [db.prepare(`INSERT INTO st_checks (id, v, data, t) VALUES (1, ?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET v = ?1, data = ?2, t = ?3`).bind(d.v.slice(0, 20), JSON.stringify(d), Date.now())]);
         // neu "nie belegt": Punkte zurücknehmen (höchstens AUTO_MAX Gutschriften auf einmal), Meldung schreibt der Bot
         const rv = await revoke(db, L, { emder: uid => isAdmin(uid, env) }).catch(() => ({ revoked: 0 }));
         return json({ ok: true, v: d.v, revoked: rv.revoked, held: rv.held });
@@ -117,8 +128,8 @@ export async function onRequest({ request: req, env }) {
         if (!Number.isFinite(pts) || pts === 0 || Math.abs(pts) > 5000) return err("bad_pts");
         const k = typeof b.k === "string" && L.by.has(b.k) ? b.k : "", srv = L.srv.has(String(b.srv || "")) ? b.srv : "";
         const note = String(b.note || "").replace(/\s+/g, " ").slice(0, 200);
-        const ins = await db.prepare(`INSERT INTO st_ledger (uid, srv, k, pts, t, src, mh, note, first) VALUES (?, ?, ?, ?, ?, 'grant', '', ?, 0)`)
-          .bind("d" + did, srv, k, pts, Date.now(), note).run();
+        const [ins] = await change(db, [db.prepare(`INSERT INTO st_ledger (uid, srv, k, pts, t, src, mh, note, first) VALUES (?, ?, ?, ?, ?, 'grant', '', ?, 0)`)
+          .bind("d" + did, srv, k, pts, Date.now(), note)]);
         return json({ ok: true, id: ins.meta.last_row_id, total: (await diag(db, L, "d" + did)).points });
       }
       return err("op");
