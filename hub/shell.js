@@ -372,7 +372,7 @@
   // App fertig geladen ist) die neue Adresse nicht mit der alten überschreiben: der Klick wäre sonst weg.
   let hashAt = location.hash;
   function setHash() {
-    const moved = location.hash !== hashAt; hashAt = location.hash;
+    const moved = location.hash !== hashAt;   // hashAt zieht erst das Ereignis nach: hook() ruft setHash mehrmals hintereinander
     const raw = curArea ? curArea : cur + (subOf(cur) ? "/" + subOf(cur) : ""), h = curArea ? raw : pretty(raw);
     const hv = location.hash.slice(1), qi = hv.indexOf("?");   // Filter-Teil der Videoseiten (?o=new …) bleibt stehen, solange die Seite gleich ist
     if (!moved && (qi > 0 ? hv.slice(0, qi) : hv) !== h) { history.replaceState(null, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : "")); hashAt = location.hash; }
@@ -410,7 +410,8 @@
           sub[id] = PAGES[id][i]; if (cur === id && !curArea) setHash();
         }, true); } catch (e) {}
         if (id === "cc") { try { ["click", "keyup"].forEach(ev => frames.cc.contentDocument.addEventListener(ev, () => setTimeout(ccMetaSync, 60, false, true), true)); } catch (e) {} ccMetaSync(); }
-        if (want[id]) { const i = PAGES[id].indexOf(want[id]); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = want[id]; } else if (id === "wiki" && ART.test(want[id]) && frameHash(id, want[id])) sub[id] = want[id]; want[id] = null; }
+        const w = want[id]; want[id] = null;
+        if (w) { const i = PAGES[id].indexOf(w); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = w; } else sub[id] = id === "wiki" && ART.test(w) && frameHash(id, w) ? w : ""; }   // "" = shownSub fragt die App
         shownSub(id);
         syncPro(id); syncLang(id); watchPins(id);
         try { if (window.HFHStat) HFHStat.watch(frames[id].contentDocument, id); } catch (e) {}   // Klicks auf Teamsuche, Quick share … zählen
@@ -418,11 +419,13 @@
       }
     }, 150);
   }
+  // Gewünschte Seite einer App, die noch lädt. Adresse, Menü und Brotkrumen zeigen sie schon (sub), geöffnet wird sie in hook()
+  function wish(id, page) { want[id] = page; if (PAGES[id].includes(page) || id === "wiki" && ART.test(page)) sub[id] = page; }
   function goPage(id, page) {
     if (!page) return;
     // App lädt noch: Wunsch merken, hook() öffnet die Seite, sobald sie bereit ist. Bis 23.12.2026 wurde hier schon geklickt, wenn die Knöpfe im
     // HTML standen; der Klick lief ins Leere, danach öffnete hook() die ZUERST gewünschte Seite. Wer schnell weitertippte, landete wieder dort.
-    if (!ready[id]) { want[id] = page; return; }
+    if (!ready[id]) return wish(id, page);
     const bs = navButtons(id), i = PAGES[id].indexOf(page);
     if (bs.length) { if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = page; } else if (id === "wiki" && ART.test(page) && frameHash(id, page)) sub[id] = page; }
     else want[id] = page;
@@ -438,7 +441,7 @@
       f.addEventListener("load", () => hook(id));
       main.appendChild(f);
       frames[id] = f;
-      if (page) want[id] = page;
+      if (page) wish(id, page);
       loadEl.classList.add("on");
     } else goPage(id, page);
     for (const k in frames) frames[k].classList.toggle("on", k === id);

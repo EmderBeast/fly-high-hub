@@ -211,7 +211,7 @@ html[data-hub] .hub-pinned .hp-ed [data-pinrm]:hover { color:#ff7b7b; }
    ========================================================================== */
 html[data-hub]:not([data-hub-app="shell"]) .btn:not(.iv-eqbtn) { position:relative; isolation:isolate; border:1px solid var(--h-line); border-image:none; border-radius:var(--h-rad-m); background:var(--h-card-hi); color:var(--h-on); font-weight:700; font-style:normal; text-shadow:none;
   transition:background-color var(--h-m-fast), border-color var(--h-m-fast), transform var(--h-m-fast); }
-html[data-hub]:not([data-hub-app="shell"]) .btn:not(.iv-eqbtn):hover { border-color:var(--h-line-hi); background:var(--h-up); filter:none; }
+html[data-hub]:not([data-hub-app="shell"]) .btn:not(.iv-eqbtn):not(:where(.wk-hero-b *, .wk-cl-b *)):hover { border-color:var(--h-line-hi); background:var(--h-up); filter:none; }
 html[data-hub]:not([data-hub-app="shell"]) .btn:not(.iv-eqbtn):active { transform:translateY(1px); }
 html[data-hub]:not([data-hub-app="shell"]) .btn:is(.ghost, .gh) { background:transparent; color:var(--h-text); }
 html[data-hub]:not([data-hub-app="shell"]) .btn:is(.ghost, .gh):hover { border-color:var(--h-sel); background:var(--h-sel-soft); color:var(--h-on); }

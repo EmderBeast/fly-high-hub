@@ -30,5 +30,16 @@ const PAARE = [["cc/potentials", "peak/potentials", "/pot/", "perfect-peak"], ["
     const gut = h === z && (!tab || t === tab); if (!gut) bad++;
     console.log(`${gut ? "ok  " : "FEHLER "} ${a} → ${z} nach ${ms} ms: ${h}${tab ? ", Menü „" + t + "“" : ""}`); await c.close();
   } }));
-  await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : "\nalles ok"); process.exit(bad ? 1 : 0);
+  // Während „Neu laden“: Adresse zeigt sofort die neue Wahl, und wer sich noch einmal umentscheidet, landet bei der letzten
+  const c = await b.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: "block" }), p = await c.newPage();
+  const fertig = () => p.waitForFunction(() => { const f = document.querySelector("main iframe.on"), l = document.querySelector("#load.on"); return f && !l && window.HFHShell && HFHShell.page(); }, null, { timeout: 20000 });
+  await p.goto(`${BASE}/index.html#cc/lineup`); await fertig();
+  const seite = () => p.evaluate(() => { const i = HFHShell.page(); return [location.hash.slice(1), i && i.id].join(" "); });
+  const neu = hs => p.evaluate(hs => new Promise(ok => { const out = []; HFHShell.reloadFrames(); let n = 0; const go = () => { if (n === hs.length) return ok(out.join(" ")); location.hash = hs[n++]; setTimeout(() => { out.push(location.hash.slice(1)); go(); }, 40); }; go(); }), hs);
+  for (const [hs, soll] of [[["cc/tierlist"], "cc/tierlist"], [["cc/lineup", "cc/tierlist", "cc/lineup"], "cc/lineup"]]) {
+    const unterwegs = await neu(hs); await fertig(); await p.waitForTimeout(1200); const ist = await seite();
+    const gut = unterwegs === hs.join(" ") && ist === soll + " " + soll; if (!gut) bad++;
+    console.log(`${gut ? "ok  " : "FEHLER "} Neu laden, dabei ${hs.join(" → ")}: unterwegs ${unterwegs}, am Ende ${ist}`);
+  }
+  await c.close(); await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : "\nalles ok"); process.exit(bad ? 1 : 0);
 })();
