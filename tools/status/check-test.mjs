@@ -22,7 +22,7 @@ async function makeHub() {
   const s = await listen(async (q, r) => {
     const p = q.url.split("?")[0]; hub.hits.push(q.method + " " + p);
     let f = hub.fail[p] ?? hub.fail["*"]; if (f && f.n !== undefined) f = f.n-- > 0 ? f.was : 0;
-    if (f === "stumm") return; if (f === "weg") return q.socket.destroy(); if (f === "head405" && q.method !== "HEAD") f = 0; if (f === "head405") f = 405;
+    if (f === "stumm") return; if (f === "weg") return q.socket.destroy(); const h = /^head(\d+)$/.exec(f); if (h) f = q.method === "HEAD" ? +h[1] : 0;
     if (f === "groß") {   // so groß wie die echte CC-Seite und langsamer Rest: gezählt wird, was wirklich über die Leitung ging
       r.writeHead(200, { "content-type": "text/html" }); r.write(pages[p][1]); let n = 0; const t = setInterval(() => { n += 65536; hub.sent = n; if (n > 5e6) { clearInterval(t); r.end(); } else r.write("x".repeat(65536)); }, 1); return void r.on("close", () => clearInterval(t));
     }
@@ -117,7 +117,7 @@ for (const [title, f, p, why] of [
   ["Simulator-Version ist nicht überall gleich", {}, { sim: { state: "warn", code: "differs" } }, "nicht dieselbe Version"], ["Dienste melden viele Fehler", {}, { err: { state: "warn", code: "many", n: 31 } }, "31 in den letzten 24 Stunden"], ["Wiki antwortet nicht", { "/wiki/": "stumm" }, {}, "keine Antwort nach"]]) {
   reset(); hub.fail = f; hub.parts = p; await go(); const one = titles().join() === title && gh.issues[0].body.includes(why); hub.fail = {}; hub.parts = {}; await go(); ok(one && !gh.open().length && gh.comments.length === 1, `${title}: gemeldet und beendet (${why})`, [titles(), gh.issues.map(i => i.body)]);
 }
-{ reset(); hub.fail[SECRET] = "head405"; await go(); ok(!gh.issues.length && hub.hits.includes("GET " + SECRET), "Server ohne HEAD: ein Byte per GET genügt", [titles(), hub.hits]); }
+for (const c of [405, 403]) { reset(); hub.fail[SECRET] = "head" + c; await go(); ok(!gh.issues.length && hub.hits.includes("GET " + SECRET), `Download-Server lehnt HEAD mit ${c} ab: ein Byte per GET genügt`, [titles(), hub.hits]); }
 { reset(); hub.parts.err = { state: "warn", code: "many", n: 21 }; await go(); hub.parts.err = { n: 18 }; await go(); ok(gh.open().length === 1, "Fehlerzahl knapp unter der Grenze: Issue bleibt offen"); hub.parts.db = { state: "warn", code: "full", pct: 80 }; await go(); hub.parts.db = { pct: 79 }; await go(); ok(gh.open().length === 2, "Füllstand knapp unter der Grenze: bleibt offen", titles()); hub.parts = {}; await go(); ok(!gh.open().length, "mit Abstand darunter: geschlossen", titles()); }
 { reset(); hub.parts = { bot: { state: "down", code: "silent", since: NaN, at: 1e300 }, db: { state: "warn", code: "full", pct: "viel" }, sim: null, neu: { id: "x", state: "down" }, err: { id: "err", state: "down", code: "ganz_neu", n: "<b>" }, chat: { state: "down", code: "no_key", since: -5e17 }, srv_jp: { state: "down", code: "closed", since: Date.now() + 2000 } }; const r = await go();
   ok(r.code === 0 && titles().includes("Discord-Bot antwortet nicht") && titles().includes("Web-Chat antwortet nicht") && !/<b>|NaN|Invalid/.test(gh.issues.map(i => i.body).join()), "Unsinn in der Antwort hält den Alarm nicht auf und kommt nicht ins Issue", [r, gh.issues.map(i => i.body)]); }

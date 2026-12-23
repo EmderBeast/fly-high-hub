@@ -64,7 +64,7 @@ async function look(s, now) {
     (async () => {
       const a = await ask(s, s.hub + "/client/download/", 1e6); if (a.no) return set("client", "Download-Seite: " + a.no);
       const url = downloadLink(a.text); if (!url) return set("client", "Download-Seite: kein Link gefunden");
-      let f = await ask(s, url); if (f.status === 405 || f.status === 501) f = await ask(s, url, 1, "GET", { range: "bytes=0-0" });   // manche Server kennen HEAD nicht
+      let f = await ask(s, url); if ([400, 403, 405, 501].includes(f.status)) f = await ask(s, url, 1, "GET", { range: "bytes=0-0" });   // manche Server lehnen HEAD ab
       set("client", f.no ? "Datei: " + f.no : "");
     })(),
     (async () => { const a = await ask(s, s.hub + "/api/acct/me", 1e5), j = readJson(a); set("login", a.no || (j && j.on === true ? "" : "unerwarteter Inhalt")); })(),
