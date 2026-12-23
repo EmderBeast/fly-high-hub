@@ -40,7 +40,7 @@ const TARGETS = [
       'data_index.js': 'Peak hält den Global-Stand fest (HFH.GLOBAL_LAST); der Kern rückt ihn nach dem Release-Plan vor. Angleichen = eigene Entscheidung, ändert den Global-Pool in Peak.',
       'cheers.js': 'Peak rechnet ohne Konto-Cheers (alle Cheers nicht im Besitz, beide Teams mit cheerMax).'
     },
-    data: {kind: 'hfh-raw'}},
+    data: {kind: 'hfh-raw'}, version: true},                     // ohne "news": Peak zeigt nur die Nummer, nicht die Liste
   {key: 'wiki', name: 'Wiki (Team Builder)', file: 'wiki/lib/engine.js', mark: 'slash', files: CORE,
     drop: ['changelog.js']}                                      // das Wiki braucht nur die Team-Wertung, nicht die Liste "Was ist neu"
   // Match Guess (tools/matchguess/mg.cjs) hat seit 22.12.2026 keine eigene Kopie mehr: es liest bei jedem Lauf die Peak-Seite.
@@ -55,6 +55,7 @@ const lf = s => s.replace(/\r\n/g, '\n');
 const esc = s => s.replace(/<\/script/gi, '<\\/script');          // wie live/build.js: "</script" darf im Seitentext nicht stehen
 const unesc = s => s.replace(/<\\\/script/gi, '</script');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const VER = /HFH\.VERSION = '([^']+)'/;
 
 // ---------------------------------------------------------------- Kern lesen / holen
 function loadCore() {
@@ -186,15 +187,17 @@ function run(mode) {
     }
     if (miss.length) { bad++; console.log(`- ${t.name} (${t.file}): FEHLER, Abschnitte fehlen: ${miss.join(', ')}`); continue; }
     let ver = true;
-    if (t.version) { const v = (text.match(/HFH\.VERSION = '([^']+)'/) || [])[1]; ver = v === core.m.version; if (!ver && !(write && ns)) console.log(`  ${t.file}: HFH.VERSION ist ${v}, der Kern ist ${core.m.version} (mit --write nachziehen)`); }
-    if (write && (mine.length || drop.length || (ds && !ds.ok) || (ns && !ns.ok))) {
+    if (t.version) { const v = (text.match(VER) || [])[1]; ver = v === core.m.version; if (!ver && !write) console.log(`  ${t.file}: HFH.VERSION ist ${v}, der Kern ist ${core.m.version} (mit --write nachziehen)`); }
+    const num = !ver && !ns;                                     // mit der Liste reist die Nummer mit, ohne sie wird sie hier eingetragen
+    if (write && (mine.length || drop.length || (ds && !ds.ok) || (ns && !ns.ok) || num)) {
       // von hinten nach vorn ersetzen, damit die Positionen stimmen
       for (const s of secs.filter(x => mine.includes(x.name) || drop.includes(x.name)).sort((a, b) => b.from - a.from))
         text = drop.includes(s.name) ? text.slice(0, s.at) + text.slice(s.to) : text.slice(0, s.from) + body(core.src[s.name]) + text.slice(s.to);
       if (ds && !ds.ok) text = dataState(t, text, core).write(text);
       if (ns && !ns.ok) { text = newsState(t, text, sections(text, t.mark), core).write(text); newVersion = true; }
+      if (num) text = text.replace(VER, `HFH.VERSION = '${core.m.version}'`);
       fs.writeFileSync(path.join(ROOT, t.file), text);
-      console.log(`- ${t.name} (${t.file}): geschrieben (${mine.join(', ') || 'keine Datei'}${ds && !ds.ok ? ', Spieldaten' : ''}${ns && !ns.ok ? ', Was ist neu' : ''}${drop.length ? ', entfernt: ' + drop.join(', ') : ''})`);
+      console.log(`- ${t.name} (${t.file}): geschrieben (${mine.join(', ') || 'keine Datei'}${ds && !ds.ok ? ', Spieldaten' : ''}${ns && !ns.ok ? ', Was ist neu' : ''}${num ? ', Version' : ''}${drop.length ? ', entfernt: ' + drop.join(', ') : ''})`);
     } else if (mine.length || drop.length || (ds && !ds.ok) || (ns && !ns.ok) || !ver) {
       bad++;
       console.log(`- ${t.name} (${t.file}): WEICHT AB: ${[...mine, ...drop.map(f => f + ' (gehört hier nicht hin)'), ...(ds && !ds.ok ? ['Spieldaten'] : []), ...(ns && !ns.ok ? [ns.why] : []), ...(ver ? [] : ['Version'])].join(', ')}`);
