@@ -55,7 +55,8 @@ export async function onRequest({ request: req, env }) {
     if (r.full) return r.full === "all" ? err("day_full", 429, { findings }) : err("limit", 429, { findings, max: L.user });
     if (r.error) console.log("[bot/help] " + r.error.message);
     const answer = r.answer || "";
-    if (answer) await store(db, { uid, src: "u:" + uid, via: "bot", report: asked, findings, answer, now });
+    // die Antwort ist da und bezahlt: klappt das Speichern nicht, fehlt sie nur im Verlauf
+    if (answer) await store(db, { uid, src: "u:" + uid, via: "bot", report: asked, findings, answer, now }).catch(e => console.log("[bot/help] nicht gespeichert: " + (e && e.message)));
     if (!answer) return err("ai_error", 502, { findings });
     return json({ answer, findings, age_min, version: row.version, left: r.left });
   } catch (e) {

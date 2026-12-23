@@ -8,8 +8,11 @@ export function fakeD1({ slow = true } = {}) {
   const raw = new DatabaseSync(":memory:"), count = { n: 0 }, fail = { on: null };
   const pause = () => slow ? new Promise(r => setTimeout(r, Math.random() * 3)) : null;
   const meta = r => ({ changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) });
+  // so viele Werte erwartet die Abfrage: "?" zählt weiter, "?5" nennt die Nummer selbst (Texte und Kommentare zählen nicht)
+  const wants = sql => { let max = 0; for (const m of sql.replace(/'(?:[^']|'')*'|--.*|\/\*[^]*?\*\//g, "").matchAll(/\?(\d*)/g)) max = m[1] ? Math.max(max, +m[1]) : max + 1; return max; };
+  const fits = (sql, args) => { if (args.length !== wants(sql)) throw new Error("D1_ERROR: Wrong number of parameter bindings for SQL query."); return args; };
   const reads = sql => /^\s*(SELECT|WITH|PRAGMA)\b|\bRETURNING\b/i.test(sql);
-  const now = (sql, args) => reads(sql) ? { success: true, results: raw.prepare(sql).all(...args), meta: {} } : { success: true, results: [], meta: meta(raw.prepare(sql).run(...args)) };
+  const now = (sql, args) => reads(sql) ? { success: true, results: raw.prepare(sql).all(...fits(sql, args)), meta: {} } : { success: true, results: [], meta: meta(raw.prepare(sql).run(...fits(sql, args))) };
   const once = async (f, ...sql) => {
     count.n++; await pause();
     if (fail.on && sql.some(s => fail.on.test(s))) throw new Error("D1_ERROR: Test");
@@ -22,7 +25,7 @@ export function fakeD1({ slow = true } = {}) {
       if (a.some(x => x === undefined)) throw new Error("D1_TYPE_ERROR: Type 'undefined' not supported");
       return stmt(sql, a);
     },
-    first: col => once(() => { const r = raw.prepare(sql).get(...args); return r ? col ? r[col] : r : null; }, sql),
+    first: col => once(() => { const r = raw.prepare(sql).get(...fits(sql, args)); return r ? col ? r[col] : r : null; }, sql),
     all: () => once(() => now(sql, args), sql),
     run: () => once(() => now(sql, args), sql)
   });

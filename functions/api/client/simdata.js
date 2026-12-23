@@ -116,12 +116,12 @@ async function upload(req, env, db) {
   const ver = String(req.headers.get("x-hfh-version") || "").replace(/[^\w.\-]/g, "").slice(0, 20);
   const parts = Math.ceil(buf.length / PART), sv = await server(req, db);
   // Eintrag und Daten in einem Zug, alles oder nichts: ein Eintrag ohne Daten gälte als hochgeladen und der Client schickte das Match nie wieder.
-  // Die Stücke hängen sich nur an den eigenen Eintrag (Zeitpunkt dieser Anfrage), nie an den einer anderen, die gleichzeitig dasselbe Match schickt
+  // Die Stücke hängen sich nur an den eigenen Eintrag (Zeitpunkt und Größe dieser Anfrage), nie an den einer anderen, die gleichzeitig dasselbe Match schickt
   return t.run(async () => {
     const now = Date.now(), [ins] = await db.batch([
       db.prepare(`INSERT OR IGNORE INTO client_simdata (t, kind, mh, ver, size, lines, parts, srv, ls)
         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE (SELECT COALESCE(SUM(size), 0) FROM client_simdata) + ? <= ?`).bind(now, kind, mh, ver, buf.length, chk.lines, parts, sv.srv, sv.ls, buf.length, MAX_TOTAL),
-      ...Array.from({ length: parts }, (_, n) => db.prepare(`INSERT OR IGNORE INTO client_simdata_parts (id, n, data) SELECT id, ?, ? FROM client_simdata WHERE mh = ? AND t = ?`).bind(n, buf.slice(n * PART, (n + 1) * PART), mh, now))
+      ...Array.from({ length: parts }, (_, n) => db.prepare(`INSERT OR IGNORE INTO client_simdata_parts (id, n, data) SELECT id, ?, ? FROM client_simdata WHERE mh = ? AND t = ? AND size = ?`).bind(n, buf.slice(n * PART, (n + 1) * PART), mh, now, buf.length))
     ]);
     if (ins.meta.changes) return json({ ok: true, id: ins.meta.last_row_id, srv: sv.srv });
     await t.back();   // dasselbe Match kam gerade gleichzeitig an, oder der Speicher ist voll

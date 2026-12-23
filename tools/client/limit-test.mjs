@@ -87,6 +87,9 @@ const ask = (ip, body = {}, e = env) => call(chat, "/api/chat", { ip, e, h: { or
   await take(db, "neu", "t", 1);
   ok(left() === 0, "der nächste Aufruf räumt auf: Zähler von gestern und der alte Zufallswert sind weg, ohne eine Anfrage ohne Konto");
   Date.now = real; }
+{ const neu = await import("../../chat-api/limit.js?neue-instanz");   // Cloudflare startet ständig neue Instanzen: ihr erster Aufruf räumt auch auf
+  await take(db, "lauf", "t", 3); await take(db, "lauf", "t", 3); const salt = raw.prepare(`SELECT s FROM rate_salt`).all().length;
+  ok((await neu.take(db, "lauf", "t", 3)).n === 3 && await neu.take(db, "lauf", "t", 3) === null && raw.prepare(`SELECT s FROM rate_salt`).all().length === salt, "eine frische Instanz räumt nur Abgelaufenes weg: laufende Zähler gehen weiter"); }
 ok(netOf("203.0.113.7") === "203.0.113.7" && netOf("::ffff:203.0.113.7") === "203.0.113.7" && netOf(null) === "?", "IPv4 zählt einzeln");
 ok(netOf("2001:db8:1:2:aaaa::1") === netOf("2001:0DB8:0001:0002::ffff") && netOf("2001:db8:1:2::") !== netOf("2001:db8:1:3::") && netOf("::1") === "0:0:0:0::/64", "IPv6: das ganze Netz eines Anschlusses zählt zusammen");
 { const r = await spend(db, "s", "x", 1, 1, async () => "a"), voll = await spend(db, "s", "x", 1, 5, async () => "b");
@@ -155,6 +158,12 @@ fresh();
 fresh();
 { answer = () => ({ status: 200, body: { stop_reason: "refusal", content: [] } });
   const r = await btn(); ok(r.s === 502 && await used(db, "all", "help") === 1, "abgelehnte Frage ist bezahlt und zählt"); }
+for (const [name, go] of [["Client", btn], ["Discord-Bot", viaBot]]) {
+  fresh(); const real = AbortSignal.timeout; AbortSignal.timeout = () => real.call(AbortSignal, 20); answer = () => ({ status: 200, ms: 500 });
+  let r = await go(); AbortSignal.timeout = real; ok(r.s === 502 && await used(db, "all", "help") === 1, `KI-Hilfe über ${name}: zu lange gewartet: zählt trotzdem`);
+  fresh(); fail.on = /INSERT INTO client_help\b/; r = await go(); fail.on = null;
+  ok(good(r) && r.j.answer === "Antwort" && paid === 1 && await used(db, "d" + DID, "help") === 1, `KI-Hilfe über ${name}: klappt nur das Speichern nicht, kommt die bezahlte Antwort trotzdem an (${r.s})`);
+}
 
 // ---------- Dienste, die speichern ----------
 fresh();
@@ -183,6 +192,11 @@ fresh();
   const zip = new Uint8Array(gzipSync(['{"hfhsim":1,"kind":"cc"}', JSON.stringify({ mid: 771, body: Buffer.from(big).toString("base64") })].join("\n"))), up = await call(simdata, "/api/client/simdata", { body: zip, h: { "content-type": "application/gzip", "x-hfh-kind": "cc", "x-hfh-match": MH(903) } });
   const parts = raw.prepare(`SELECT n, data FROM client_simdata_parts WHERE id = ? ORDER BY n`).all(up.j.id ?? 0);
   ok(up.s === 200 && parts.length === 2 && Buffer.concat(parts.map(p => p.data)).equals(Buffer.from(zip)), `großes Match (${(zip.length / 1e6).toFixed(1)} MB) in ${parts.length} Stücken, vollständig`);
+  // beide Spieler schicken dasselbe Match in derselben Millisekunde, ihre Aufnahmen sind verschieden groß: gespeichert wird eine davon, unvermischt
+  const real = Date.now, T = real(), two = [SIM, zip]; let whole = 0; Date.now = () => T;
+  for (let i = 0; i < 4; i++) { await Promise.all((i % 2 ? two : [...two].reverse()).map(body => call(simdata, "/api/client/simdata", { body, h: { "content-type": "application/gzip", "x-hfh-kind": "cc", "x-hfh-match": MH(910 + i) } })));
+    const e = raw.prepare(`SELECT id, size FROM client_simdata WHERE mh = ?`).get(MH(910 + i)), got = Buffer.concat(raw.prepare(`SELECT data FROM client_simdata_parts WHERE id = ? ORDER BY n`).all(e.id).map(p => p.data)); if (two.some(z => z.length === e.size && got.equals(Buffer.from(z)))) whole++; }
+  Date.now = real; ok(whole === 4, `zwei verschieden große Aufnahmen desselben Matches in derselben Millisekunde: jedes Mal eine davon ganz (${whole} von 4)`);
   const lost = rows("client_simdata") - raw.prepare(`SELECT COUNT(DISTINCT id) AS n FROM client_simdata_parts`).get().n;
   ok(lost === 0, `kein Eintrag ohne Daten (${lost})`); }
 fresh();
@@ -202,7 +216,8 @@ const HEADS = { court: [], name: "x" }, ses = { cookie: "hfh_s=" + SES };
   raw.exec(`INSERT INTO users (id, name, avatar) VALUES ('d2', 'Freund', ''); INSERT INTO client_social (uid, code) VALUES ('d2', 'ABCD-EFGH'); INSERT INTO client_friends VALUES ('d${DID}', 'd2', 'ok', 0)`);
   const rs = await many(30, () => call(social, "/api/client/social", { h: bear, body: { op: "invite", code: "ABCD-EFGH" } }));
   ok(sum(rs, good) === 20, `Einladungen: 30 gleichzeitig, genau 20 (${sum(rs, good)})`); }
-{ const rs = await many(20, () => rate(db, "d9", "war", 6, 36e5)); ok(sum(rs, Boolean) === 6, "Profile, Chat, Duelle, Club Wars (people.js): 20 gleichzeitig, genau 6"); }
+{ const rs = await many(20, () => rate(db, "d9", "war", 6, 36e5)); ok(sum(rs, Boolean) === 6, "Profile, Chat, Duelle, Club Wars (people.js): 20 gleichzeitig, genau 6");
+  const real = Date.now, T = real(); Date.now = () => T + 36e5; const next = await rate(db, "d9", "war", 6, 36e5); Date.now = real; ok(next, "und in der nächsten Stunde geht es weiter"); }
 
 // ---------- schlägt das Speichern fehl, zählt der Versuch nicht ----------
 raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, 'd2', 0)`).run(await sha256("v".repeat(30)));

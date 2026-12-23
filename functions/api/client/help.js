@@ -180,7 +180,8 @@ export async function onRequest({ request: req, env }) {
     if (r.full) return r.full === "all" ? err("day_full", 429, { findings }) : err("limit", 429, { findings, max, hub: !!user });
     if (r.error) console.log("[help] " + r.error.message);
     const answer = r.answer || "";
-    const id = await store(db, { uid: user && user.id, src, via: "client", report, findings, answer, now });
+    // die Antwort ist da und bezahlt: klappt das Speichern nicht, fehlt sie nur im Verlauf
+    const id = await store(db, { uid: user && user.id, src, via: "client", report, findings, answer, now }).catch(e => { console.log("[help] nicht gespeichert: " + (e && e.message)); return null; });
     if (!answer) return err("ai_error", 502, { findings, id });
     return json({ answer, findings, id, left: r.left });
   } catch (e) {
