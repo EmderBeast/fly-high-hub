@@ -156,9 +156,9 @@ H.lazyIdle = u => { if (gestartet[u] || spart()) return; spaeter.add(u); if (aus
 async function vorrat() {
   H.teil('gleich').catch(() => { /* beim nächsten Besuch oder mit der Ansicht */ });
   await still(); if (spart()) return;
-  grund('#side');
+  grund('#side'); if (D.fonts) D.fonts.load('1em "JetBrains Mono"').catch(() => { /* ohne sie die Schrift des Geräts */ });   // Zahlen: nicht jede Ansicht zeigt welche
   for (const n of LEERLAUF) { await frei(); await H.teil(n, true).catch(() => { /* kommt mit der Ansicht */ }); }
-  let rest = BILDER; try { rest = [...new Set(BILDER.concat(H.vorratBilder()))]; } catch (e) { rest = BILDER.slice(); }   // dazu die Köpfe und Karten der Meta-Teams (Seite)
+  let rest = BILDER; try { rest = [...new Set(BILDER.concat(H.vorratBilder()))]; } catch (e) { rest = BILDER.slice(); }   // dazu die der Meta-Seite und Karten (Seite)
   const lade = async () => { while (rest.length) { const i = new Image(); i.fetchPriority = 'low'; await new Promise(ok => { i.onload = i.onerror = ok; i.src = rest.shift(); }); } };
   await Promise.all([lade(), lade(), lade(), lade()]);
   ausgeruht = true; holeSpaeter();

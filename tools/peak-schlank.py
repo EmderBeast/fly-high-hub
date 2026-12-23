@@ -39,8 +39,9 @@ jedem neuen Peak-Stand vom PC einmal laufen lassen:
    Match zeigt, gehören als peak/data/buff.<hash>.js zu dessen Teil.
    Das Inventar (peak-inv.js) läuft gleich mit, wenn im Browser eines eingetragen ist; sonst kommt es direkt nach der ersten Zeichnung
    (Teil „gleich“), für die ein leeres reicht.
-   Im Leerlauf holt der Lader auch Bilder: die kleinen aus Punkt 1 und die der Meta-Seite (HFH.vorratBilder). Bis 23.12.2026 lagen die im
-   Browser, weil die Seite vor jeder Ansicht zuerst Meta zeichnete; ohne den Vorrat fehlten sie jetzt ohne Netz.
+   Im Leerlauf holt der Lader auch Bilder: die kleinen aus Punkt 1, die Knöpfe, die der Meta-Seite und so viele Karten wie früher mit den
+   Sammelbildern (HFH.vorratBilder). Bis 23.12.2026 lagen die im Browser, weil die Seite vor jeder Ansicht zuerst Meta zeichnete; ohne den
+   Vorrat fehlten sie jetzt ohne Netz.
    Zwei Hintergrundbilder setzt der Lader (Liste GRUND): das der Seite mit der ersten Zeichnung, das hinter dem Feld
    „Match-Einstellungen“ und dem Inventar, wenn das Feld zu sehen ist, bei der ersten Bewegung oder im Leerlauf.
 
@@ -154,15 +155,19 @@ SEITE = [(VIEW_ALT, VIEW_NEU),
      "  if (HFH.PKPLAY.d3 && HFH.PKPLAY.d3() && !HFH.P3D && !S.p3dTried) { const go3 = () => { S.p3dTried = true; }; return mitWarten(() => HFH.lazy('peak-3d.js').then(go3, go3), 'Match', openPlay, '#sbPlay'); }\n"),
     # Vorrat an Bildern: was die Meta-Seite zeigt, kennt nur die Seite selbst
     ("function metaHtml() {\n",
-     "// peak-schlank: Bilder auf Vorrat für tools/peak/lader.js, damit die Meta-Seite auch ohne Netz vollständig ist: die Köpfe der gezeigten Teams und,\n"
-     "// wer gerade auf der Aufstellung ist, auch ihre Karten (aufgeklapptes Team, Gegner)\n"
+     "// peak-schlank: Bilder auf Vorrat für tools/peak/lader.js, damit ohne Netz nichts fehlt, was früher da war: für die Meta-Seite (sie wurde immer zuerst\n"
+     "// gezeichnet) Köpfe, Trainer und Zeichen der gezeigten Teams; wo Karten zu sehen sind, auch deren Karten (aufgeklapptes Team, Gegner) und weitere in der\n"
+     "// Reihenfolge der Spielerwahl, bis es so viele sind, wie die Sammelbilder zu je 8 Spielern auf dieser Ansicht mitbrachten\n"
      "HFH.vorratBilder = () => {\n"
-     "  const rk = ranking(), teams = [...rk.def.slice(0, 8).map(x => META.def[x.j]), ...rk.atk.slice(0, 8).map(x => META.atk[x.i])], out = new Set();\n"
-     "  for (const id of new Set(teams.flatMap(c => [...startIds(c), +c.li, ...((c.team || {}).bench || []).map(p => p ? +p.id : 0)]))) {\n"
-     "    const c = ch(id); if (!c) continue;\n"
-     "    for (const m of (headOf(id) + (S.tab === 'match' ? pchip(id) : '')).matchAll(/(?:src=\"|url\\(')([^\"']+)/g)) out.add(m[1]);\n"
-     "    if (window.HFH_GP) out.add(`${HFH_GP.base}portrait/bg${HFH_GP.rare(c.rarity)}.png`);\n"
-     "  }\n  return [...out];\n};\nfunction metaHtml() {\n"),
+     "  const rk = ranking(), teams = [...rk.def.slice(0, 8).map(x => META.def[x.j]), ...rk.atk.slice(0, 8).map(x => META.atk[x.i])];\n"
+     "  const out = new Set(Object.values(HFH.SPEC_IMG)), nimm = h => { for (const m of h.matchAll(/(?:src=\"|url\\(')([^\"']+)/g)) out.add(m[1]); };\n"
+     "  const ids = new Set(teams.flatMap(c => [...startIds(c), +c.li, ...((c.team || {}).bench || []).map(p => p ? +p.id : 0)]).filter(ch));\n"
+     "  for (const c of teams) nimm(HFH.ART.coachPic(coachOf({id: c.coach})));\n"
+     "  for (const id of ids) { nimm(headOf(id)); if (window.HFH_GP) out.add(`${HFH_GP.base}portrait/bg${HFH_GP.rare(ch(id).rarity)}.png`); }\n"
+     "  const rang = c => { const i = (HFH.BUILDER_ORDER || []).indexOf(c.id); return (okChar(c) ? 0 : 1e6) + (INVM.owns(c.id) ? 0 : 1e5) + RAR.indexOf(c.rarity) * 1e4 + (i < 0 ? 9999 : i); };\n"
+     "  const weitere = D.characters.filter(c => !ids.has(c.id)).sort((a, b) => rang(a) - rang(b)).map(c => c.id);\n"
+     "  [...ids, ...weitere].slice(0, {match: 48, better: 48, bot: 72, inv: 999}[S.tab] || 0).forEach(id => nimm(pchip(id)));\n"
+     "  return [...out];\n};\nfunction metaHtml() {\n"),
     # der Reiter der Aufstellung heißt „match“; mit „lineup“ zeigte ein Team-Link außerhalb der Hülle die Regeln
     ("S.tab = 'lineup'; store.set('tab', 'lineup'); render();", "S.tab = 'match'; store.set('tab', 'match'); render();"),
     ("on('#sbPlay', 'click', () => HFH.PKPLAY && HFH.PvP && HFH.PvP.prototype.runG ? openPlay() : startMatch());",
@@ -448,11 +453,11 @@ def teile(s):
     kopf, rest = s.split(LADER_VOR, 1)
     vor = ''.join(f'<link rel="preload" as="{"style" if m.group(1) else "script"}" href="{m.group(1) or m.group(2)}">'
                   for m in re.finditer(r'<link rel="stylesheet" href="([^"]+)">|<script src="([^"]+)"></script>', rest))
-    # Bilder für den Leerlauf: die der Meta-Teams und die kleinen, die früher in der Seite standen
+    # Bilder für den Leerlauf: die der Meta-Teams, die kleinen, die früher in der Seite standen, und die Knöpfe (border-image im Stylesheet)
     pfade = lambda text: set(re.findall(r'/cc/img/x/([0-9a-f]{12}\.\w+)', text))
     gross = lambda fn: os.path.getsize(os.path.join(OUT, fn)) if os.path.exists(os.path.join(OUT, fn)) else KLEIN
     texte = [rest] + [lies(os.path.join(ROOT, f)) for f in FILES if os.path.exists(os.path.join(ROOT, f))]
-    vorrat = pfade(lies(os.path.join(ROOT, 'peak-hb.js'))) | {fn for x in texte for fn in pfade(x) if gross(fn) < KLEIN}
+    vorrat = pfade(lies(os.path.join(ROOT, 'peak-hb.js'))) | {fn for x in texte for fn in pfade(x) if gross(fn) < KLEIN} | pfade(' '.join(re.findall(r'border-image(?:-source)?:[^;}]*', rest)))
     j = lambda o: json.dumps(o, separators=(',', ':'), ensure_ascii=False)
     lader = lies(LADER_JS).replace('const TEILE = {};', f'const TEILE = {j(liste)};').replace('const BILDER = [];', f'const BILDER = {j(["/cc/img/x/" + fn for fn in sorted(vorrat)])};').replace('const GRUND = {};', f'const GRUND = {j(grund)};')
     s = kopf + LADER_A + vor + '\n<script>' + lader + '</script>\n' + LADER_Z + LADER_VOR + rest

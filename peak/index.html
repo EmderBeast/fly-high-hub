@@ -48,7 +48,7 @@ window.addEventListener('storage',function(e){if(e.key===K)apply(e.newValue==='1
 'use strict';
 const W = window, D = document, H = W.HFH || (W.HFH = {});
 const TEILE = {"gleich":["../com/lib.js?v=1","comtake.js?v=1","peak-inv.js"],"meta":["peak-matchups.css","peak-why.css","peak-up-v3.css","peak-bench-why.js","peak-tier-data-v2.js","peak-pot-data.js","peak-hb.js","peak-why.js","peak-fit-data.js","peak-fit.js","peak-up-v3.js","memcond-data.js","memwhy.js","teamwhy.js"],"tier":["peak-tier.css","peak-tier-look.css","peak-tier-data-v2.js","peak-pot-data.js","memcond-data.js","memwhy.js","teamwhy.js"],"pot":["peak-pot.css","peak-pot-data.js","peak-pot.js"],"inv":["peak-inv.js","peak-potread-data.js","peak-potread.js"],"coach":["peak-coach.css","peak-inv.js","peak-coach.js"],"bot":["peak-bot.js"],"play":["peak-play.css","data/buff.ef2312ecb3.js","peak-pvpg.js","peak-play.js"],"rest":["peak-rest.css"]};
-const BILDER = ["/cc/img/x/0691b22243df.webp","/cc/img/x/102e32b6c48b.webp","/cc/img/x/1462403e38fe.webp","/cc/img/x/1cef5c39055d.webp","/cc/img/x/1e8fc1324d03.webp","/cc/img/x/2dfe6da2f2a3.webp","/cc/img/x/31950e90e90a.webp","/cc/img/x/3377249d0a86.webp","/cc/img/x/3bf5a55e0d79.webp","/cc/img/x/3da140b0dd9d.webp","/cc/img/x/45c48537dc74.webp","/cc/img/x/45e23d1b4dc3.png","/cc/img/x/46538c345ece.webp","/cc/img/x/4674af9b80ed.webp","/cc/img/x/480ac2b7ab0a.webp","/cc/img/x/4a4128bd28d5.png","/cc/img/x/4dd2d5f1745c.webp","/cc/img/x/54c699f35ab6.webp","/cc/img/x/56027724a558.webp","/cc/img/x/593ede8a3575.png","/cc/img/x/5b9b337384ea.webp","/cc/img/x/5fe340143a68.jpg","/cc/img/x/6dbb60ba79f4.webp","/cc/img/x/6f13e830ec71.png","/cc/img/x/81407eeba693.webp","/cc/img/x/8543f770819e.png","/cc/img/x/8e6f7fcb200f.webp","/cc/img/x/8f31992cc9e1.webp","/cc/img/x/9869decabb3a.webp","/cc/img/x/99ecb426451b.webp","/cc/img/x/9cb2020a45c2.webp","/cc/img/x/a07cb0168094.webp","/cc/img/x/a7e2099a6afe.webp","/cc/img/x/a8d6c120e1e6.webp","/cc/img/x/b7b520eff60e.webp","/cc/img/x/b87dfd4d99fa.webp","/cc/img/x/b8bf4ad0fd95.png","/cc/img/x/b9ac91b65dee.webp","/cc/img/x/bba71cb70b97.webp","/cc/img/x/bd79f584f85d.webp","/cc/img/x/c2d3188031d2.webp","/cc/img/x/c410ad4f7f1a.webp","/cc/img/x/c50e06c4a499.png","/cc/img/x/d9e6a55dfa75.webp","/cc/img/x/da943734ff20.png","/cc/img/x/dbe29a6da6fe.png","/cc/img/x/dc9cb4a02771.png","/cc/img/x/dd8c880148bf.webp","/cc/img/x/e58430d87856.webp","/cc/img/x/ea82be9cf875.webp","/cc/img/x/ee27915bfdd3.webp","/cc/img/x/f2148b6a2f13.webp","/cc/img/x/fae574e91245.webp"];
+const BILDER = ["/cc/img/x/0691b22243df.webp","/cc/img/x/102e32b6c48b.webp","/cc/img/x/1462403e38fe.webp","/cc/img/x/1569aeae1977.webp","/cc/img/x/1cef5c39055d.webp","/cc/img/x/1e8fc1324d03.webp","/cc/img/x/23a48b378627.webp","/cc/img/x/265022617f9e.webp","/cc/img/x/2dfe6da2f2a3.webp","/cc/img/x/31950e90e90a.webp","/cc/img/x/3377249d0a86.webp","/cc/img/x/3bf5a55e0d79.webp","/cc/img/x/3da140b0dd9d.webp","/cc/img/x/45c48537dc74.webp","/cc/img/x/45e23d1b4dc3.png","/cc/img/x/46538c345ece.webp","/cc/img/x/4674af9b80ed.webp","/cc/img/x/480ac2b7ab0a.webp","/cc/img/x/4a4128bd28d5.png","/cc/img/x/4dd2d5f1745c.webp","/cc/img/x/54c699f35ab6.webp","/cc/img/x/56027724a558.webp","/cc/img/x/593ede8a3575.png","/cc/img/x/5b9b337384ea.webp","/cc/img/x/5fe340143a68.jpg","/cc/img/x/6dbb60ba79f4.webp","/cc/img/x/6f13e830ec71.png","/cc/img/x/81407eeba693.webp","/cc/img/x/8543f770819e.png","/cc/img/x/8e6f7fcb200f.webp","/cc/img/x/8f31992cc9e1.webp","/cc/img/x/9869decabb3a.webp","/cc/img/x/99ecb426451b.webp","/cc/img/x/9cb2020a45c2.webp","/cc/img/x/a07cb0168094.webp","/cc/img/x/a7e2099a6afe.webp","/cc/img/x/a8d6c120e1e6.webp","/cc/img/x/b7b520eff60e.webp","/cc/img/x/b87dfd4d99fa.webp","/cc/img/x/b8bf4ad0fd95.png","/cc/img/x/b9ac91b65dee.webp","/cc/img/x/bba71cb70b97.webp","/cc/img/x/bd79f584f85d.webp","/cc/img/x/c2d3188031d2.webp","/cc/img/x/c410ad4f7f1a.webp","/cc/img/x/c50e06c4a499.png","/cc/img/x/c6c7f8eff012.webp","/cc/img/x/ce0e995d4ee3.webp","/cc/img/x/d9e6a55dfa75.webp","/cc/img/x/da943734ff20.png","/cc/img/x/dbe29a6da6fe.png","/cc/img/x/dc9cb4a02771.png","/cc/img/x/dd8c880148bf.webp","/cc/img/x/e25619c4fb9f.webp","/cc/img/x/e58430d87856.webp","/cc/img/x/ea82be9cf875.webp","/cc/img/x/ee27915bfdd3.webp","/cc/img/x/ee5e32d14fa1.webp","/cc/img/x/f2148b6a2f13.webp","/cc/img/x/fae574e91245.webp"];
 const GRUND = {"body":["--pk-grund","/cc/img/x/de8d92601483.webp"],"#side":["--pk-seite","/cc/img/x/177db83746b6.jpg"]};   // Hintergrundbilder: Selektor -> [CSS-Variable, Bild]
 const ANSICHT = {meta: 'meta', inv: 'inv', coach: 'coach', tier: 'tier', pot: 'pot', bot: 'bot'};   // Reiter -> Teil, ohne den er sich nicht zeichnen lässt
 const LEERLAUF = ['meta', 'play', 'coach', 'tier', 'inv', 'pot', 'bot', 'rest'];
@@ -194,9 +194,9 @@ H.lazyIdle = u => { if (gestartet[u] || spart()) return; spaeter.add(u); if (aus
 async function vorrat() {
   H.teil('gleich').catch(() => { /* beim nächsten Besuch oder mit der Ansicht */ });
   await still(); if (spart()) return;
-  grund('#side');
+  grund('#side'); if (D.fonts) D.fonts.load('1em "JetBrains Mono"').catch(() => { /* ohne sie die Schrift des Geräts */ });   // Zahlen: nicht jede Ansicht zeigt welche
   for (const n of LEERLAUF) { await frei(); await H.teil(n, true).catch(() => { /* kommt mit der Ansicht */ }); }
-  let rest = BILDER; try { rest = [...new Set(BILDER.concat(H.vorratBilder()))]; } catch (e) { rest = BILDER.slice(); }   // dazu die Köpfe und Karten der Meta-Teams (Seite)
+  let rest = BILDER; try { rest = [...new Set(BILDER.concat(H.vorratBilder()))]; } catch (e) { rest = BILDER.slice(); }   // dazu die der Meta-Seite und Karten (Seite)
   const lade = async () => { while (rest.length) { const i = new Image(); i.fetchPriority = 'low'; await new Promise(ok => { i.onload = i.onerror = ok; i.src = rest.shift(); }); } };
   await Promise.all([lade(), lade(), lade(), lade()]);
   ausgeruht = true; holeSpaeter();
@@ -11712,15 +11712,18 @@ function standLine() {
   const meta = `Meta: ${dd}${eng(META.resEngine)}`;
   return T ? `${meta} · ${de ? 'Tierliste' : 'Tier list'}: ${T.date}${eng(T.ver)}` : meta;
 }
-// peak-schlank: Bilder auf Vorrat für tools/peak/lader.js, damit die Meta-Seite auch ohne Netz vollständig ist: die Köpfe der gezeigten Teams und,
-// wer gerade auf der Aufstellung ist, auch ihre Karten (aufgeklapptes Team, Gegner)
+// peak-schlank: Bilder auf Vorrat für tools/peak/lader.js, damit ohne Netz nichts fehlt, was früher da war: für die Meta-Seite (sie wurde immer zuerst
+// gezeichnet) Köpfe, Trainer und Zeichen der gezeigten Teams; wo Karten zu sehen sind, auch deren Karten (aufgeklapptes Team, Gegner) und weitere in der
+// Reihenfolge der Spielerwahl, bis es so viele sind, wie die Sammelbilder zu je 8 Spielern auf dieser Ansicht mitbrachten
 HFH.vorratBilder = () => {
-  const rk = ranking(), teams = [...rk.def.slice(0, 8).map(x => META.def[x.j]), ...rk.atk.slice(0, 8).map(x => META.atk[x.i])], out = new Set();
-  for (const id of new Set(teams.flatMap(c => [...startIds(c), +c.li, ...((c.team || {}).bench || []).map(p => p ? +p.id : 0)]))) {
-    const c = ch(id); if (!c) continue;
-    for (const m of (headOf(id) + (S.tab === 'match' ? pchip(id) : '')).matchAll(/(?:src="|url\(')([^"']+)/g)) out.add(m[1]);
-    if (window.HFH_GP) out.add(`${HFH_GP.base}portrait/bg${HFH_GP.rare(c.rarity)}.png`);
-  }
+  const rk = ranking(), teams = [...rk.def.slice(0, 8).map(x => META.def[x.j]), ...rk.atk.slice(0, 8).map(x => META.atk[x.i])];
+  const out = new Set(Object.values(HFH.SPEC_IMG)), nimm = h => { for (const m of h.matchAll(/(?:src="|url\(')([^"']+)/g)) out.add(m[1]); };
+  const ids = new Set(teams.flatMap(c => [...startIds(c), +c.li, ...((c.team || {}).bench || []).map(p => p ? +p.id : 0)]).filter(ch));
+  for (const c of teams) nimm(HFH.ART.coachPic(coachOf({id: c.coach})));
+  for (const id of ids) { nimm(headOf(id)); if (window.HFH_GP) out.add(`${HFH_GP.base}portrait/bg${HFH_GP.rare(ch(id).rarity)}.png`); }
+  const rang = c => { const i = (HFH.BUILDER_ORDER || []).indexOf(c.id); return (okChar(c) ? 0 : 1e6) + (INVM.owns(c.id) ? 0 : 1e5) + RAR.indexOf(c.rarity) * 1e4 + (i < 0 ? 9999 : i); };
+  const weitere = D.characters.filter(c => !ids.has(c.id)).sort((a, b) => rang(a) - rang(b)).map(c => c.id);
+  [...ids, ...weitere].slice(0, {match: 48, better: 48, bot: 72, inv: 999}[S.tab] || 0).forEach(id => nimm(pchip(id)));
   return [...out];
 };
 function metaHtml() {

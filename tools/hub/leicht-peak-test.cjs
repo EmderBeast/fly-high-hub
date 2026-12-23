@@ -73,6 +73,14 @@ const kb = (n) => Math.round(n / 1024);
   const teil = async (name, fn) => { console.log(name); bremse = null; try { await fn(); } catch (e) { pruef(false, 'läuft durch', String(e.message).split('\n')[0]); } bremse = null; for (const c of offen) await c.close(); offen.clear(); };
   const einmal = (l = holte) => [...new Map(l.map((x) => [x[0], x])).values()];   // jede Datei einmal, wie mit Browser-Cache
 
+  const neuSeit = (da, was = /./) => einmal().map(([u]) => u).filter((u) => !da.has(u) && was.test(u)).join(', ');
+  // alle Teams der Meta-Seite aufklappen: was sie dabei noch holt, fehlt ohne Netz
+  const metaGanz = async (p, f, was) => {
+    const da = new Set(holte.map(([u]) => u)); await p.evaluate(() => { location.hash = 'peak/meta'; }); await f.locator(ANSICHT.meta).first().waitFor({ timeout: 15000 });
+    await f.evaluate(() => { for (const b of document.querySelectorAll('.pk-cf')) b.click(); }); for (const z of await f.locator('.pk-row').all()) { await z.scrollIntoViewIfNeeded(); await warte(80); }
+    await warte(1000); const fehlt = neuSeit(da, was); pruef(!fehlt, 'danach geht die Meta-Seite ohne Netz, mit jedem aufgeklappten Team', fehlt);
+  };
+
   // ---------- vor der ersten Berührung
   for (const sub of ['lineup', 'meta']) await teil(`#peak/${sub}, erster Besuch`, async () => {
     let p = await auf('/#peak/' + sub); let f = await p.bereit(ANSICHT[sub]);
@@ -86,10 +94,8 @@ const kb = (n) => Math.round(n / 1024);
     // die Kurzhilfe der Hülle steht wie früher über dem leeren Platz der Community-Leiste, sonst sitzt sie 8 Pixel tiefer
     await f.locator('.hfh-guide').first().waitFor({ timeout: 15000 }); pruef(await f.evaluate(() => { const c = document.getElementById('comHost'); return c.previousElementSibling.matches('.hfh-guide') && c.nextElementSibling.id === 'view'; }), 'Kurzhilfe steht an ihrem Platz');
     if (sub === 'lineup') {
-      const vorher = new Set(holte.map(([u]) => u)), neu = (was = BILD) => einmal().map(([u]) => u).filter((u) => !vorher.has(u) && was.test(u)).join(', ');
-      await f.locator('[data-side="opp"]').first().click(); await warte(1000); pruef(!neu(/\/half\//), 'danach fehlt ohne Netz keine Karte des Gegners', neu(/\/half\//)); vorher.clear(); for (const [u] of holte) vorher.add(u);
-      await p.evaluate(() => { location.hash = 'peak/meta'; }); await f.locator(ANSICHT.meta).first().waitFor({ timeout: 15000 }); await f.locator('.pk-cf').first().click(); await warte(1500);
-      pruef(!neu(/./), 'und auf der Meta-Seite kein Bild, auch nicht im aufgeklappten Team', neu(/./));
+      const karten = einmal().filter(([u]) => /\/half\//.test(u)).length, da = new Set(holte.map(([u]) => u)); pruef(karten >= 48, `danach haben ohne Netz mindestens 48 Karten ein Bild, wie früher mit den Sammelbildern (${karten})`);
+      await f.locator('[data-side="opp"]').first().click(); await warte(1000); const fehlt = neuSeit(da, /\/half\//); pruef(!fehlt, 'darunter jede des Gegners', fehlt); await metaGanz(p, f);
     }
     pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu();
 
@@ -100,6 +106,12 @@ const kb = (n) => Math.round(n / 1024);
     const zuviel = da.map(([u]) => u).filter((u) => NIE[sub].test(u));
     pruef(!zuviel.length, 'beim Datensparen auch danach nichts für andere Ansichten', zuviel.join(', '));
     pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | '));
+  });
+
+  // früher wurde zuerst immer die Meta-Seite gezeichnet: ohne Netz ging sie auch, wenn man nur eine andere Unterseite geöffnet hatte (ohne die Karten)
+  await teil('#peak/rules, erster Besuch', async () => {
+    const p = await auf('/#peak/rules'), f = await p.bereit('#view .panel'); for (let n = -1; n !== holte.length;) { n = holte.length; await warte(2500); }
+    await metaGanz(p, f, /^(?!.*\/half\/)/); pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | '));
   });
 
   await teil('Von einer anderen Hub-Seite aus', async () => {
