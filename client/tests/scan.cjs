@@ -182,6 +182,19 @@ function changes(lu, rallies) {
     if (w.exit) r.gone = true; else if (w.played) r.kept = true; else return;
     if (w.own) r.own = true;
   };
+  // Stammt dieser Buff auf einem anderen von Spieler p (seiner Karte oder seinem Bond)? on = wer gerade steht.
+  const from = (key, p, id, c, on) => {
+    const s = sideOf(p), mine = card.get(p), target = c.team ? c.id : sideOf(c.id);
+    if (key[0] === "c") {
+      // der Skill muss ausgelöst haben, während die Karte stand: ein Wechsel davor sagt nichts
+      if (!(gained.get(id) || new Set()).has(p)) return false;
+      const n = +key.slice(1, key.indexOf(":"));
+      if (n !== mine || [...on].some((q) => card.get(q) === mine && q !== p && sideOf(q) === s)) return false;
+      return target === s || !has(target, mine);                        // beide Teams haben die Karte: dort kann es die eigene sein
+    }
+    const b = key.slice(1);
+    return bonds[s].has(b) && ((LASTING.members || {})[b] || []).includes(mine) && (target === s || !(bonds[target] && bonds[target].has(b)));
+  };
   for (const frames of rallies) {
     const first = frames[0];
     if (first.game !== set) { watching.forEach(close); watching = []; have = new Map(); gained = new Map(); prev = null; set = first.game; }
@@ -204,20 +217,9 @@ function changes(lu, rallies) {
         const how = p % 13 === LIBERO || inc.some((q) => q % 13 === LIBERO) ? "libero" : "sub";
         for (const [id, c] of have) {
           if (c.n <= 0 || (!c.team && (c.id === p || gone.includes(c.id)))) continue;
-          const target = c.team ? c.id : sideOf(c.id);
-          for (const key of BY_BUFF.get(c.buff) || []) {
-            if (key[0] === "c") {
-              // der Skill muss ausgelöst haben, während die Karte stand: ein Wechsel davor sagt nichts
-              if (!(gained.get(id) || new Set()).has(p)) continue;
-              const n = +key.slice(1, key.indexOf(":"));
-              if (n !== mine || [...now].some((q) => card.get(q) === mine && q !== p && sideOf(q) === s)) continue;
-              if (target !== s && has(target, mine)) continue;       // beide Teams haben die Karte: dort kann es die eigene sein
-            } else {
-              const b = key.slice(1);
-              if (!bonds[s].has(b) || !((LASTING.members || {})[b] || []).includes(mine) || (target !== s && bonds[target] && bonds[target].has(b))) continue;
-            }
-            watching.push({ key, how, player: p, buff: c.buff, ent: `${c.team ? "t" : "p"}${c.id}`, own: s === 0, at: first.round, exit: false, ended: false, played: false });
-          }
+          for (const key of BY_BUFF.get(c.buff) || [])
+            if (from(key, p, id, c, now))
+              watching.push({ key, how, player: p, buff: c.buff, ent: `${c.team ? "t" : "p"}${c.id}`, own: s === 0, at: first.round, exit: false, ended: false, played: false });
         }
       }
     }
@@ -237,6 +239,16 @@ function changes(lu, rallies) {
   watching.forEach(close);
   const out = new Map();
   for (const [k, r] of found) if (r.gone !== r.kept) out.set(k, r.own);
+  // armed: eigene Schlüssel, deren Effekt jetzt auf einem Mitspieler liegt und deren Geber noch steht (der Test-Bot wechselt erst dann)
+  const armed = new Set();
+  for (const p of prev || []) {
+    if (sideOf(p) !== 0) continue;
+    for (const [id, c] of have) {
+      if (c.n <= 0 || (!c.team && c.id === p)) continue;
+      for (const key of BY_BUFF.get(c.buff) || []) if (from(key, p, id, c, prev)) armed.add(key);
+    }
+  }
+  out.armed = [...armed].sort();
   return out;
 }
 
@@ -368,7 +380,7 @@ function scanText(text) {
   const all = [...new Set([...keys, ...(watched ? bench : []), ...(watched ? out : []), ...state.keys()])].sort();
   // eigen: der Geber saß im eigenen Team (bei Wiederholungen nie)
   const isOwn = (k) => (state.has(k) && state.get(k) && !lu.replay) || ((!state.has(k) || out.has(k)) && mine.has(k.replace(/:(bench|out)$/, ""))) || friends(k);
-  return { ok: true, kind: head.kind, ver: head.ver || "", pvp: lu.pvp, cards, keys: all, own: all.filter(isOwn), trammel: [...tram].sort(), frames, bad, hits, watched,
+  return { ok: true, kind: head.kind, ver: head.ver || "", pvp: lu.pvp, cards, keys: all, own: all.filter(isOwn), armed: state.armed, trammel: [...tram].sort(), frames, bad, hits, watched,
     benchSkipped: watched ? 0 : bench.size };
 }
 function scanGzip(buf) {
