@@ -58,6 +58,18 @@ await fall("kaputte und leere Anfragen bekommen eine klare Antwort", async () =>
 await fall("Datenbank weg: eine Anmeldung gilt nicht als abgemeldet", async () => {
   w.slow(false); w.fail.on = /FROM sessions/; const r = await w.call("com:posts", "", { web: 0, body: { title: "Titel", heads: HEADS, team } }); w.fail.on = null; return r.s === 500 && r.j.error === "server" ? "" : `${r.s} ${r.j.error}`;
 }, 1);
+await fall("kam die Antwort nicht an und die Seite schickt dasselbe noch einmal: es steht nur einmal da und zählt einmal", async i => {
+  const id = await post(), text = "Nummer " + i, T = { x: i }, bad = [];
+  for (const [n, table, send] of [["Beitrag", "com_posts", () => w.call("com:posts", "", { web: 1, body: { title: text, body: "t", heads: HEADS, team: T } })], ["Vorschlag", "com_sugs", () => w.call(`com:posts/${id}/sugs`, "", { web: 1, body: { body: text, heads: HEADS, team: T } })],
+    ["Kommentar", "com_comments", () => comment(1, id, text)], ["Kommentar unter einem Video", "com_comments", () => w.call("com:comments", "", { web: 1, body: { target: "v:film", body: text } })]]) {
+    const was = w.n(`SELECT COUNT(*) FROM ${table}`), z = () => w.n(`SELECT COALESCE(SUM(n), 0) FROM rate_limits WHERE who = ?`, uid[1]), z0 = z();
+    const rs = [...await many(3, send), await send()], ids = new Set(rs.map(r => r.j && (r.j.id || r.j.comment && r.j.comment.id))), more = w.n(`SELECT COUNT(*) FROM ${table}`) - was;
+    if (more !== 1 || ids.size !== 1 || rs.some(r => r.s !== 200) || z() - z0 !== 1) bad.push(`${n}: ${more} mal gespeichert, ${ids.size} Nummern, ${z() - z0} gezählt, ${count(rs)}`);
+  }
+  const [a, b] = [await comment(1, id, "etwas anderes"), await comment(2, id, text)]; if (a.s !== 200 || b.s !== 200 || zahl(id).join() !== "3,1,3,1") bad.push("anderer Text oder andere Person: " + zahl(id));
+  const c = a.j.comment.id; await w.call("com:comments/" + c, "", { web: 1, method: "DELETE" }); const again = await comment(1, id, "etwas anderes"); if (again.s !== 200 || again.j.comment.id === c || zahl(id)[2] !== 3) bad.push("gelöscht und neu geschrieben: " + zahl(id));
+  return bad.join(" | ");
+}, 4);
 await fall("Speicher fast voll: Beiträge und Vorschläge mit großem Team warten, Kommentare gehen", async () => {
   const id = await post(); w.fail.size = 439.9e6; const big = { x: "y".repeat(200e3) }, rs = [await w.call("com:posts", "", { web: 0, body: { title: "Titel", heads: HEADS, team: big } }), await w.call(`com:posts/${id}/sugs`, "", { web: 1, body: { heads: HEADS, team: big } }), await comment(1, id)]; w.fail.size = 0;
   return rs.map(r => r.s).join() === "507,507,200" ? "" : count(rs);

@@ -61,6 +61,12 @@ async function userOf(req, env) {
 }
 const meOf = u => (u ? { name: u.name, avatar: u.avatar || "", admin: !!u.admin } : null);
 const rate = (db, uid, k) => take(db, uid, "com-" + k, PER_DAY[k]);
+// Kommt die Antwort nicht an, schickt man dasselbe noch einmal: vom selben Konto steht dasselbe in zehn Minuten nur einmal da, und die Seite
+// bekommt die Nummer, die es schon hat. ?1 = wohin, ?2 = Konto, ?3 = ab wann, ?4 und ?5 = Inhalt
+const AGAIN = 6e5, TWIN = {
+  post: `SELECT id, created FROM com_posts WHERE title = ?1 AND uid = ?2 AND created > ?3 AND body = ?4 AND team = ?5`,
+  sug: `SELECT id, created FROM com_sugs WHERE post = ?1 AND uid = ?2 AND created > ?3 AND body = ?4 AND team = ?5`,
+  comment: `SELECT id, created FROM (SELECT * FROM com_comments WHERE target = ?1 ORDER BY id DESC LIMIT 50) WHERE uid = ?2 AND created > ?3 AND body = ?4` };
 // Übersicht fürs Anzeigen: nur bekannte Felder, Zahlen und kurze Texte (wird auf der Seite trotzdem immer maskiert)
 function headsOf(h) {
   if (!h || typeof h !== "object") return null;
@@ -111,11 +117,13 @@ async function createPost(req, env, u) {
   if (!await hasRoom(db, env, (snap ? snap.length : 0) + team.length)) return err("full", 507);
   const t = await rate(db, u.id, "post"); if (!t) return err("limit", 429);
   return t.run(async () => {
+    const now = Date.now(), what = [title, u.id, now - AGAIN, text, team];
     for (let i = 0; i < 5; i++) {
       const id = newId();
-      const res = await db.prepare(`INSERT OR IGNORE INTO com_posts (id, uid, uname, avatar, created, kind, mode, ver, title, body, heads, team, snap) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .bind(id, u.id, u.name, u.avatar || "", Date.now(), kind, mode, ver, title, text, heads, team, snap).run();
+      const res = await db.prepare(`INSERT OR IGNORE INTO com_posts (id, uid, uname, avatar, created, kind, mode, ver, title, body, heads, team, snap)
+        SELECT ?6, ?2, ?7, ?8, ?9, ?10, ?11, ?12, ?1, ?4, ?13, ?5, ?14 WHERE NOT EXISTS (${TWIN.post})`).bind(...what, id, u.name, u.avatar || "", now, kind, mode, ver, heads, snap).run();
       if (res.meta && res.meta.changes === 1) return json({ id });
+      const old = await db.prepare(TWIN.post).bind(...what).first(); if (old) { await t.back(); return json({ id: old.id }); }
     }
     await t.back(); return err("busy", 503);
   });
@@ -162,12 +170,14 @@ async function addComment(req, env, u, target) {
   if (pid ? !PID.test(pid) : !VID.test(target)) return pid ? err("not_found", 404) : err("bad_target");
   const text = clean(body.body, MAX.comment); if (text.length < 2) return err("empty");
   const t = await rate(db, u.id, "comment"); if (!t) return err("limit", 429);
-  // nur unter einem Beitrag, den es gibt und den man sieht (ausgeblendet: Verfasser und Emder), in einem Zug mit dem Zähler
-  const now = Date.now(), who = [u.id, u.name, u.avatar || ""], [res] = await t.run(() => db.batch(pid ? [
-    db.prepare(`INSERT INTO com_comments (target, uid, uname, avatar, created, body) SELECT 'p:' || id, ?2, ?3, ?4, ?5, ?6 FROM com_posts WHERE id = ?1 AND (hidden = 0 OR uid = ?2 OR ?7 = 1)`).bind(pid, ...who, now, text, u.admin ? 1 : 0), recount(db, pid)
-  ] : [db.prepare(`INSERT INTO com_comments (target, uid, uname, avatar, created, body) VALUES (?, ?, ?, ?, ?, ?)`).bind(target, ...who, now, text)]));
-  if (!res.meta.changes) { await t.back(); return err("not_found", 404); }
-  return json({ comment: { id: res.meta.last_row_id, name: u.name, avatar: u.avatar || "", created: now, body: text, hidden: false, mine: true, can: true } });
+  const now = Date.now(), what = [target, u.id, now - AGAIN, text], add = `INSERT INTO com_comments (target, uid, uname, avatar, created, body) SELECT ?1, ?2, ?5, ?6, ?7, ?4 WHERE NOT EXISTS (${TWIN.comment})`, rest = [u.name, u.avatar || "", now];
+  const it = await t.run(async () => {
+    // nur unter einem Beitrag, den es gibt und den man sieht (ausgeblendet: Verfasser und Emder), in einem Zug mit dem Zähler
+    const [res] = await db.batch(pid ? [db.prepare(`${add} AND EXISTS (SELECT 1 FROM com_posts WHERE id = ?8 AND (hidden = 0 OR uid = ?2 OR ?9 = 1))`).bind(...what, ...rest, pid, u.admin ? 1 : 0), recount(db, pid)] : [db.prepare(add).bind(...what, ...rest)]);
+    if (res.meta.changes) return { id: res.meta.last_row_id, created: now };
+    await t.back(); return db.prepare(TWIN.comment).bind(...what).first();
+  });
+  return it ? json({ comment: { ...it, name: u.name, avatar: u.avatar || "", body: text, hidden: false, mine: true, can: true } }) : err("not_found", 404);
 }
 async function listComments(env, url, u) {
   const target = String(url.searchParams.get("target") || ""); if (!VID.test(target)) return err("bad_target");
@@ -186,13 +196,14 @@ async function addSug(req, env, u, id) {
   const db = env.ACCOUNTS_DB, team = teamOf(body.team), heads = headsOf(body.heads); if (!team || !heads) return err("bad_team");
   if (!await hasRoom(db, env, team.length)) return err("full", 507);
   const t = await rate(db, u.id, "sug"); if (!t) return err("limit", 429);
-  // der eigene Vorschlag am eigenen Beitrag gilt gleich als gesehen
-  const [res] = await t.run(() => db.batch([
-    db.prepare(`INSERT INTO com_sugs (post, uid, uname, avatar, created, body, heads, team, seen) SELECT id, ?2, ?3, ?4, ?5, ?6, ?7, ?8, uid = ?2 FROM com_posts WHERE id = ?1 AND hidden = 0`)
-      .bind(id, u.id, u.name, u.avatar || "", Date.now(), clean(body.body, MAX.comment), heads, team), recount(db, id)
-  ]));
-  if (!res.meta.changes) { await t.back(); return err("not_found", 404); }
-  return json({ id: res.meta.last_row_id });
+  const now = Date.now(), what = [id, u.id, now - AGAIN, clean(body.body, MAX.comment), team], it = await t.run(async () => {
+    // der eigene Vorschlag am eigenen Beitrag gilt gleich als gesehen
+    const [res] = await db.batch([db.prepare(`INSERT INTO com_sugs (post, uid, uname, avatar, created, body, heads, team, seen)
+      SELECT id, ?2, ?6, ?7, ?8, ?4, ?9, ?5, uid = ?2 FROM com_posts WHERE id = ?1 AND hidden = 0 AND NOT EXISTS (${TWIN.sug})`).bind(...what, u.name, u.avatar || "", now, heads), recount(db, id)]);
+    if (res.meta.changes) return { id: res.meta.last_row_id };
+    await t.back(); return db.prepare(TWIN.sug).bind(...what).first();
+  });
+  return it ? json({ id: it.id }) : err("not_found", 404);
 }
 async function del(env, u, what, id) {
   const db = env.ACCOUNTS_DB;
