@@ -456,6 +456,27 @@
         "Zählt eine Memory auf Level 60 ohne Durchbruch voll?"
       ],
       "must": "break|durchbr|before|vor"
+    },
+    {
+      "id": "peak-rating-quick-win",
+      "date": "2026-12-23",
+      "title": "What does the team rating do in a Peak match?",
+      "answer": "It decides the Quick Win: a team rating of at least 115 % of the opponent's wins instantly, without a match. Below that the match is played with the stats; the rating itself adds nothing. Potential level and memory rarity raise or lower the rating.",
+      "sure": "table",
+      "proof": "Global game table (arena row 23, 1500 of 10000) and the game's rule text 31. The Peak simulator uses the same threshold.",
+      "more": [
+        "A lower rating makes it easier for a much stronger attacker to quick-win against you, and harder for you to quick-win.",
+        "We know of no effect of the rating on Club Contest points."
+      ],
+      "keys": "peak challenge team rating quick win 115 15 percent instant skip potentials level 6 12 memory ssr sp rarity matter does rating count teamstärke wertung sofortsieg zählt",
+      "ask": [
+        "does team rating matter in Peak",
+        "what is the quick win rule",
+        "do SSR memories lower my rating and does it matter",
+        "how much higher rating to quick win",
+        "Wofür zählt das Team-Rating in Peak?"
+      ],
+      "must": "115|15\\s*(%|percent|prozent)|quick win|sofort"
     }
   ]
 }

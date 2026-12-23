@@ -5,6 +5,7 @@
 #top .acctbtn .ini, #acct .who .ini { display:inline-flex; align-items:center; justify-content:center; background:var(--accent); color:#06202a; font-weight:800; font-size:13px; }
 #top .acctbtn svg { width:20px; height:20px; }
 #top .acctbtn .lg { max-width:140px; overflow:hidden; text-overflow:ellipsis; }
+#top .acctbtn.login .lg { max-width:none; }   /* gekürzt werden nur Namen, nicht „Mit Discord anmelden“ */
 
 #acct { display:none; position:fixed; inset:0; z-index:62; background:rgba(2,8,12,.6); padding:min(6vh,48px) 12px; overflow-y:auto; }
 #acct.on { display:block; }
