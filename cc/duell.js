@@ -10,7 +10,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const num = (v, n = 1) => v.toLocaleString(HFH.LOC ? HFH.LOC() : 'de-DE', {maximumFractionDigits: n}), mio = v => num(v / 1e6) + T('\u00a0Mio.', 'M'), pc = v => num(100 * v, v < 0.0995 ? 1 : 0) + T('\u00a0%', '%');
   const css = document.createElement('style');
-  css.textContent = `#duel { margin: 14px 0; scroll-margin-top: 12px } #duel:empty { display: none } .dl-h { display: flex; align-items: flex-start; gap: 10px } .dl-h h2 { flex: 1; margin: 0 } .dl-h p { margin: 2px 0 0 }
+  css.textContent = `#duel { margin: 14px 0; scroll-margin-top: 12px } #duel:empty, .app:not([data-tab="lineup"]) #duel { display: none } .dl-h { display: flex; align-items: flex-start; gap: 10px } .dl-h h2 { flex: 1; margin: 0 } .dl-h p { margin: 2px 0 0 }
 .dl-r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; align-items: center; width: 100%; margin-top: 12px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer }
 .dl-r > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px } .dl-r > strong { font-size: 17px; font-variant-numeric: tabular-nums } .dl-r > strong small { margin-left: 7px; color: var(--good); font-size: 13px }
 .dl-r:hover > b { text-decoration: underline; text-underline-offset: 3px } .dl-f { display: flex; gap: 3px; grid-column: 1 / -1 } .dl-f img { width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); object-fit: cover }

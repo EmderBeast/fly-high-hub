@@ -15910,6 +15910,11 @@ const potTab = () => !S.potShared;
 // The mark sits on the tab, not in the team, so a shared or imported team is a normal one again, and so is a copy in the test lab. A copy
 // in "Mein Account" keeps it (#tsave), or the measured levels, memories and pieces would land in your own characters
 const alone = t => isFixedTab(t) || !!(t && t.solo);
+// Everything that is yours goes on as if the own tab you came from (home, set by switchTeam; else the first one with players) were still open: its players
+// go into the roster, and the inventory shows what they wear
+const homeTab = (teams, cur) => { const c = teams[cur]; return c && c.solo ? teams.find(t => t.home && !alone(t)) || teams.find(t => !alone(t) && teamMembers(t.team).length) || c : c; };
+const homeTeam = () => { const t = homeTab(S.teams, S.cur); return alone(t) ? null : t === S.teams[S.cur] ? S.team : t.team; };
+const ownMembers = () => teamMembers(homeTeam());
 function applyRoster(T, roster) {
   if (!T) return;
   const cp = old => { const n = clone(roster[old.id]); if (potTab()) { if (old.pot) n.pot = clone(old.pot); else delete n.pot; if (old.memory) n.memory = clone(old.memory); else delete n.memory; } return n; };
@@ -16041,11 +16046,11 @@ HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, hasCards, fixMems, fixRes, sa
 function syncRoster() {
   // a character joins the roster with the first change you make for him ("fresh" = untouched defaults)
   if (S.rdraft && !S.rdraft.fresh && S.sel.kind === 'roster' && S.sel.idx === S.rdraft.id) { S.roster[S.rdraft.id] = S.rdraft; S.rdraft = null; }
-  if (!alone(S.teams[S.cur])) teamMembers(S.team).forEach(p => { if (!p.fresh || S.roster[p.id]) S.roster[p.id] = clone(p); });
+  const own = homeTeam(); teamMembers(own).forEach(p => { if (!p.fresh || S.roster[p.id]) S.roster[p.id] = clone(p); });
   // the active team's coach goes back into the saved coach it came from, and from there into other teams using it
   const tc = S.team.coach, inst = tc && tc.uid && S.coaches.find(x => x.uid === tc.uid);
   if (inst && tc.id) Object.assign(inst, coachData(tc));
-  S.teams.forEach((t, i) => { if (i !== S.cur) { if (!alone(t)) applyRoster(t.team, S.roster); applyCoach(t.team, S.coaches); } });
+  S.teams.forEach((t, i) => { if (i !== S.cur) { if (!alone(t) && t.team !== own) applyRoster(t.team, S.roster); applyCoach(t.team, S.coaches); } });
   const pr = S.profiles[S.prof]; pr.teams = S.teams; pr.cur = S.cur; pr.roster = S.roster; pr.cheer = S.cheer; pr.coll = S.coll; pr.bstar = S.bstar; pr.coachCfg = S.coachCfg; pr.coaches = S.coaches;
 }
 const curKey = () => JSON.stringify([simTeam(), S.cc]);
@@ -16057,7 +16062,7 @@ const save = () => { if (SOONV) return; fixMems(S.team); S.teams[S.cur] = Object
 const toast = (msg, sub, raw) => { const t = document.createElement('div'); t.className = 'toast'; const a = document.createElement('span'); a.textContent = msg; t.appendChild(a); if (sub) { const b = document.createElement('small'); b.textContent = sub; if (raw) b.setAttribute('data-noi18n', ''); t.appendChild(b); } document.body.appendChild(t); if (t.showPopover && document.querySelector('dialog[open]')) { try { t.popover = 'manual'; t.showPopover(); } catch (e) { /* no popover */ } } setTimeout(() => t.remove(), sub ? 2600 : 1800); };
 
 // kind "roster": idx is the character id; edits go to the team copy when it is in the active team (syncRoster carries them over)
-const getSel = () => { const s = S.sel; if (s.kind === 'roster') return (!alone(S.teams[S.cur]) && allMembers().find(m => m.id === s.idx)) || S.roster[s.idx] || (S.rdraft && S.rdraft.id === s.idx ? S.rdraft : null); if (s.kind === 'slot') return S.team.slots[s.idx]; if (s.kind === 'libero') return S.team.libero; return S.team.bench[s.idx]; };
+const getSel = () => { const s = S.sel; if (s.kind === 'roster') return ownMembers().find(m => m.id === s.idx) || S.roster[s.idx] || (S.rdraft && S.rdraft.id === s.idx ? S.rdraft : null); if (s.kind === 'slot') return S.team.slots[s.idx]; if (s.kind === 'libero') return S.team.libero; return S.team.bench[s.idx]; };
 const setSel = v => { const s = S.sel; if (s.kind === 'roster') { if (v) S.roster[s.idx] = v; else delete S.roster[s.idx]; return; } if (s.kind === 'slot') S.team.slots[s.idx] = v; else if (s.kind === 'libero') S.team.libero = v; else S.team.bench[s.idx] = v; };
 const allMembers = () => [...Object.values(S.team.slots), S.team.libero, ...S.team.bench].filter(Boolean);
 
@@ -16120,7 +16125,7 @@ const bondRowHtml = a => { const b = D.bondById[a.id] || {id: a.id, name: a.name
 // the fixed "Bestes JP-Team" (theoretical, everything built) counts the collection bonds on Lv 5 like the team search
 const collAutoNow = () => {
   if (S.prof !== 'mine' || !S.roster || !Object.keys(S.roster).length) return null;
-  const tm = {}; try { for (const p of allMembers()) if (p && p.id) tm[p.id] = p; } catch (e) { /* noch kein Team */ }
+  const tm = {}; try { for (const p of ownMembers()) if (p && p.id) tm[p.id] = p; } catch (e) { /* noch kein Team */ }
   return HFH.collAutoFrom(id => S.roster[id] || tm[id] || null);
 };
 const collOf = () => isFixedTab(S.teams && S.teams[S.cur]) || ((S.teams && S.teams[S.cur]) || {}).solo === 'full' ? {def: 5, lv: {}, auto: null} : Object.assign({}, S.coll, {auto: collAutoNow()});
@@ -16619,10 +16624,12 @@ function deleteTeam(i) {
     teamEdit = false; teamDelAsk = false;
     save(); return 'clear';
   }
+  const back = active && t.solo ? homeTab(S.teams, i) : null;   // a team from the Hub goes: back to the own tab you came from
   S.teams.splice(i, 1);
   const fresh = !S.teams.length;
   if (fresh) S.teams.push({name: S.prof === 'lab' ? 'Test 1' : 'Team 1', team: Object.assign(PRESETS.empty.team(), {coach: {id: null, target: 'random'}})});
   if (i < S.cur || (active && S.cur > 0)) S.cur--;
+  if (back && S.teams.includes(back)) S.cur = S.teams.indexOf(back);
   S.cur = Math.max(0, Math.min(S.cur, S.teams.length - 1));
   if (tabHidden(S.teams[S.cur])) S.cur = Math.max(0, S.teams.findIndex(x => !tabHidden(x)));
   S.team = S.teams[S.cur].team; S.teamName = S.teams[S.cur].name;
@@ -16633,7 +16640,8 @@ function deleteTeam(i) {
 function switchTeam(i) {
   if (i === S.cur || !S.teams[i]) return;
   const n = $('#ttName'); if (teamEdit && n && n.value.trim()) S.teamName = n.value.trim();
-  save(); S.cur = i; S.team = S.teams[i].team; S.teamName = S.teams[i].name; fixedOpp(); if (S.prof !== 'best' && S.teams[i].opp) setOpp(S.teams[i].opp);
+  save(); if (S.teams[i].solo && !alone(S.teams[S.cur])) S.teams.forEach((t, j) => { if (j === S.cur) t.home = 1; else delete t.home; });
+  S.cur = i; S.team = S.teams[i].team; S.teamName = S.teams[i].name; fixedOpp(); if (S.prof !== 'best' && S.teams[i].opp) setOpp(S.teams[i].opp);
   S.sel = {kind: 'slot', idx: 1}; S.picking = false; S.result = null; S.resultKey = null; teamEdit = false; teamDelAsk = false;
   save(); renderAll();
 }
@@ -17093,7 +17101,7 @@ function renderSide() {
 let rosterNav = null;
 function openRoster(id, nav) {
   rosterNav = Array.isArray(nav) && nav.length > 1 && nav.includes(id) ? nav.slice() : null;
-  S.rdraft = S.roster[id] || allMembers().some(m => m.id === id) ? null : newPlayer(id);
+  S.rdraft = S.roster[id] || ownMembers().some(m => m.id === id) ? null : newPlayer(id);
   openModal('roster', id);
 }
 const NAV_L = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>', NAV_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>';
@@ -17184,7 +17192,7 @@ const pickOwnOn = () => { if (!pickOwnCan()) return false; const o = S.profiles.
 // does the account have this card: its cards, whoever stands in the open team, and rarities the import did not cover
 function pickOwnHas() {
   const o = S.profiles.mine.own, ids = new Set(o.chars.map(Number)), rar = o.game && Array.isArray(o.gameRar) ? new Set(o.gameRar) : null;
-  allMembers().forEach(p => ids.add(p.id));
+  ownMembers().forEach(p => ids.add(p.id));
   return c => ids.has(c.id) || !!(rar && !rar.has(c.rarity));
 }
 function pickOwnToggle() { const o = S.profiles.mine.own; o.only = !pickOwnOn(); save(); }
@@ -17232,13 +17240,13 @@ function newPlayer(id, base) {
 function resetChar(id) {
   delete S.roster[id];
   S.teams.forEach(t => {
-    const T = t.team; if (!T) return;
+    const T = t.team; if (!T || t.solo) return;
     for (const k of Object.keys(T.slots || {})) if (T.slots[k] && T.slots[k].id === id) T.slots[k] = newPlayer(id);
     if (T.libero && T.libero.id === id) T.libero = newPlayer(id);
     (T.bench || []).forEach((pl, i) => { if (pl && pl.id === id) T.bench[i] = newPlayer(id); });
   });
   // opened from the roster page and in no active team: the window shows the untouched draft
-  if (S.sel.kind === 'roster' && S.sel.idx === id) S.rdraft = allMembers().some(m => m.id === id) ? null : newPlayer(id);
+  if (S.sel.kind === 'roster' && S.sel.idx === id) S.rdraft = ownMembers().some(m => m.id === id) ? null : newPlayer(id);
   save();
 }
 function choosePlayer(id) {
@@ -17799,6 +17807,7 @@ function statsInfoHtml(p) {
 }
 // saved in the roster (tick) or not; a saved character can be reset, with a second click to confirm
 function kstHtml(p) {
+  if ((S.teams[S.cur] || {}).solo && S.sel.kind !== 'roster') return `<div class="kst" id="pkst" tabindex="-1" data-noi18n><span class="badge gen">${HFH.LANG === 'de' ? 'gemessenes Team, dein Kader bleibt unverändert' : 'measured team, your roster stays as it is'}</span></div>`;
   if (!S.roster[p.id]) return '<div class="kst" id="pkst" tabindex="-1"><span class="badge gen">noch nicht gespeichert</span></div>';
   if (resetAsk === p.id) return `<div class="kst ask" id="pkst" tabindex="-1" role="group" aria-label="Zurücksetzen"><span class="kq">Alle Einstellungen dieses Charakters zurücksetzen? Der Haken verschwindet.</span>
     <span class="row" style="gap:6px"><button class="btn small warnb" id="presetok" type="button">Ja, zurücksetzen</button><button class="btn small ghost" id="presetno" type="button">Abbrechen</button></span></div>`;
@@ -21561,14 +21570,12 @@ const aiMean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 // Inventory page and Team Coach read and change it through these helpers.
 const labOwnInv = () => !!(S.profiles.lab && S.profiles.lab.ownInv);
 const invProf = () => S.prof === 'lab' && !labOwnInv() ? S.profiles.mine : S.profiles[S.prof];
-// the inventory belongs to another team than the open one: the test lab without its own inventory shows the account's, and in "Mein Account" a
-// measured team from the Hub (solo) is not yours, so the inventory stays the one of your own teams
-const invAway = () => invProf() !== S.profiles[S.prof] || S.prof === 'mine' && !!(S.teams[S.cur] || {}).solo;
-// that profile's team and characters: the open ones, or the account's saved ones (instead of a team from the Hub your first one with players);
-// a fixed team ("Bestes JP-Team") is none
+// the inventory belongs to another profile than the open one (the test lab without its own inventory shows the account's)
+const invAway = () => invProf() !== S.profiles[S.prof];
+// that profile's own team and characters: the open ones, or the account's saved ones; a fixed team ("Bestes JP-Team") is none
 const invTeam = () => {
-  if (!invAway()) return alone(S.teams[S.cur]) ? null : S.team;
-  const pr = invProf(), c = pr.teams[pr.cur] || pr.teams[0], t = c && c.solo ? pr.teams.find(x => !alone(x) && teamMembers(x.team).length) : c;
+  if (!invAway()) return homeTeam();
+  const pr = invProf(), t = homeTab(pr.teams, pr.cur) || pr.teams[0];
   return t && !alone(t) ? t.team : null;
 };
 const invRoster = () => invAway() ? (invProf().roster || {}) : S.roster;
@@ -23810,9 +23817,9 @@ async function pmReadPics(files) {
 // wore them, what he wore on those slots goes back into the inventory. A player with his own circle keeps his other pieces,
 // one without it starts from the pieces the inventory says he wears (a template's pieces are not his).
 function pmEquip(p, pieces) {
-  // the fixed "Bestes JP-Team" and the test lab with the account's inventory: only this player's circle changes. The same in a team from the Hub in
-  // "Mein Account", but the pictures are of your pieces: new ones also go into the inventory
-  const move = !invNoMove(), mine = S.prof === 'mine', all = aiPieces(), own = aiCircleOwn(p) ? potSlots(p) : null;
+  // the fixed "Bestes JP-Team" and the test lab with the account's inventory: only this player's circle changes. The same for a player of a team from the
+  // Hub (solo), but the pictures are of your pieces: new ones also go into the inventory (mine)
+  const hub = !invAway() && !!(S.teams[S.cur] || {}).solo, move = hub ? S.sel.kind === 'roster' : !invNoMove(), mine = hub && !move, all = aiPieces(), own = aiCircleOwn(p) ? potSlots(p) : null;
   const tpl = !own && !!(p.pot && (p.pot.set4 || p.pot.set2 || (p.pot.slots || []).some(Boolean)));
   const base = HFH.POT_SLOTS.map((s, j) => own ? (own[j] && own[j].set ? aiCirclePiece(own[j], p.id, j) : null)
     : (move && all.find(q => q.char === p.id && q.cj == null && q.slot === s)) || null);
