@@ -107,7 +107,9 @@
   // Alte Fassung (bis 23.12.2026): want {"<Banner-ID>-<Karte>": "1".."5" Kopien | "200".."600" bis zu diesem Zug}. Jetzt zählt überall die Zahl der Züge:
   // Kopien werden zu den Zügen, mit denen es in 9 von 10 Fällen klappt. Der alte Plan bleibt in P.old liegen.
   function migrate() {
-    if (P.v === 2) return; const old = P.want, neu = {}, R = window.HFH_REL, dist = { sp: C.pityDist("sp", P.pity), ur: C.pityDist("ur", P.pityU) }, hits = [];
+    // Alte Einträge erkennt man am Text als Wert. Auch später noch: Der Abgleich mit einem zweiten Gerät (hub/account.js) kann einen alten Plan bringen
+    const all = P.want, old = {}, neu = {}; for (const k in all) if (typeof all[k] === "string") old[k] = all[k]; else neu[k] = all[k];
+    if (P.v === 2 && !Object.keys(old).length) return; const R = window.HFH_REL, dist = { sp: C.pityDist("sp", P.pity), ur: C.pityDist("ur", P.pityU) }, hits = [];
     for (const k in old) {
       const w = +old[k] || 1; let b = null, id = 0, key = "", ty = "sp", e = 1e9;
       if (/^est-\d+$/.test(k)) { key = k; } else if (/^\d{4}-\d{2}-\d{2}-/.test(k)) key = k; else {
@@ -116,8 +118,8 @@
       }
       hits.push({ key, w, ty, e });
     }
-    hits.sort((a, b) => a.e - b.e).forEach((h) => { const n = h.w >= 10 ? h.w : C.need(h.ty, dist[h.ty], Math.min(5, h.w)).p90; neu[h.key] = n; dist[h.ty] = C.odds(h.ty, dist[h.ty], n).dist; });
-    if (Object.keys(old).length) P.old = old;
+    hits.sort((a, b) => a.e - b.e).forEach((h) => { const n = h.w >= 10 ? h.w : C.need(h.ty, dist[h.ty], Math.min(5, h.w)).p90; if (!(neu[h.key] > 0)) neu[h.key] = n; dist[h.ty] = C.odds(h.ty, dist[h.ty], n).dist; });
+    if (Object.keys(old).length) P.old = Object.assign({}, P.old, old);
     P.want = neu; P.v = 2; if (P.pred === undefined) P.pred = 1; save();
   }
   migrate();
@@ -311,7 +313,7 @@
     "#ppPanel .pp-res p{margin:4px 0 0;color:#c4d3d9}#ppPanel .pp-res p.pp-ok,#ppPanel .pp-sum p.pp-ok{color:#5fe3a1;font-weight:700}#ppPanel .pp-res p.pp-bad,#ppPanel .pp-sum p.pp-bad{color:#ff8f8f;font-weight:700}#ppPanel .pp-chips{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px}#ppPanel .pp-chip{display:inline-flex;align-items:center;gap:4px;font-size:.86rem;color:#cfe3e6}#ppPanel .pp-ico{width:18px;height:18px;object-fit:contain;display:inline-block;text-align:center;line-height:18px;font-size:14px;vertical-align:middle}" +
     "#ppPanel .pp-sel{grid-column:1/-1}#ppPanel .pp-selg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#ppPanel .pp-selg button{background:none;border:0;padding:3px;border-radius:14px;cursor:pointer;opacity:.75}#ppPanel .pp-selg .pp-face,#ppPanel .pp-selg .pp-mem{width:52px;height:52px}#ppPanel .pp-selg button[aria-pressed=true]{opacity:1;outline:3px solid #46e0dc}#ppPanel .pp-selg button:focus-visible{outline:3px solid #fff;opacity:1}" +
     "#ppPanel .pp-det{margin-top:10px;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:0 14px}#ppPanel .pp-det summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px;box-sizing:border-box}#ppPanel .pp-det>div{padding-bottom:12px}#ppPanel .pp-det h4{margin:10px 0 4px}#ppPanel .pp-det svg{width:100%;height:auto;display:block}#ppPanel .pp-try{list-style:none;padding:0;margin:0;display:grid;gap:6px}#ppPanel .pp-try li{padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.04)}" +
-    "@media(max-width:980px){#ppPanel .pp-card{grid-template-columns:76px 1fr}#ppPanel .pp-in,#ppPanel .pp-res{grid-column:1/-1}}@media(max-width:560px){#ppPanel .pp-card{padding:12px;grid-template-columns:60px 1fr;gap:8px 12px}#ppPanel .pp-pic .pp-face,#ppPanel .pp-pic .pp-mem{width:58px;height:58px}#ppPanel .pp-q .h-btn,#ppPanel .pp-f .h-btn{min-height:44px}#ppPanel .pp-tiles{grid-template-columns:1fr}}";
+    "@media(max-width:980px){#ppPanel .pp-card{grid-template-columns:76px 1fr}#ppPanel .pp-in,#ppPanel .pp-res{grid-column:1/-1}}@media(max-width:560px){#ppPanel .pp-card{padding:12px;grid-template-columns:60px 1fr;gap:8px 12px}#ppPanel .pp-pic .pp-face,#ppPanel .pp-pic .pp-mem{width:58px;height:58px}#ppPanel .pp-q .h-btn,#ppPanel .pp-bar .h-btn,#ppPanel .pp-more .h-btn,#ppPanel .pp-det .h-btn{min-height:44px}#ppPanel .pp-tiles{grid-template-columns:1fr}}";
   document.head.appendChild(st);
   // Beim ersten Mal mit der neuen Fassung sind Prognosen an: einmal alles neu rechnen, damit oben und hier dieselben Zahlen stehen.
   // Ist die Unterseite nicht offen, wird erst beim Öffnen gerechnet (HFHDiaRe).

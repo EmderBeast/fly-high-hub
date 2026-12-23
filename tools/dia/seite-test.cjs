@@ -1,0 +1,57 @@
+#!/usr/bin/env node
+/* Diamanten-Rechner, Pull-Planer und Charakter-Planer im Browser (23.12.2026). node tools/dia/seite-test.cjs   (braucht playwright, rund 15 s)
+   Geprüft wird auf Deutsch und Englisch, am PC und am Handy: keine Fehler in der Konsole, nichts breiter als der Bildschirm, alte gespeicherte Stände
+   werden übernommen (Kopien werden zu Zügen, Character Event 775 wird 125, eigene Zeilen und geänderte Beträge bleiben), die Zahlen auf der Seite
+   sind die des Rechenkerns (wiki/lib/diacore.js), Memory-Banner zählen mit, Auswahl-Banner und Charaktere lassen sich per Bild wählen. */
+'use strict';
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), TY = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+let bad = 0; const ok = (c, t, x) => { if (!c) bad++; console.log((c ? 'ok     ' : 'FEHLER ') + t + (c || x === undefined ? '' : '  ' + JSON.stringify(x))); };
+const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TY[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+const NOW = Date.parse('2026-12-23T12:00:00Z');
+const row = (name, amount, freq, o) => Object.assign({ name, amount, freq, day: 1, date: '2026-12-02', on: true }, o);
+const OLD = { 'hfh-pullplan-v1': { want: { '8027-5503': '2', 'est-5305': '200' }, tix: 20, pity: 30, tixU: 3, pityU: 0, vc: 4 },
+  'hfh-tools-diamanten-v1': { cur: 25000, startDate: '2026-12-23', todayDone: true, mode: 'goal', goal: 30000, pull: '', target: '2027-01-20', cp: { id: 5503, goal: 'p90', tix: 0, date: '' },
+    sources: [row('Daily Mission', 60, 'daily'), row('Character Event', 775, 'biweekly', { ev: 'sp' }), row('Specialty Trial', 400, 'weekly'), row('Eigene Zeile', 30, 'daily')] } };
+// zwei Memory-Banner als Muster, im Format von wiki/lib/membanner.js
+const MEM = fs.readdirSync(path.join(ROOT, 'wiki/img/mem')).filter(f => /^\d+\.webp$/.test(f)).map(f => +f.slice(0, -5)).slice(-4);
+const MEMB = { made: '2026-12-23', gl: [{ id: 1, s: '2026-12-23T06:00', e: '2027-01-06T05:59', m: [MEM[0]], c: [5206] }, { id: 2, s: '2026-12-23T06:00', e: '2027-01-20T05:59', m: MEM.slice(1), c: [], sel: 1 }], of: {} };
+(async () => {
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); const BASE = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch();
+  const open = async (lang, phone, store) => { const errs = [], c = await b.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, locale: lang, timezoneId: 'Europe/Berlin' }), p = await c.newPage();
+    p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/Failed to load resource|ERR_|frame-ancestors/.test(m.text())) errs.push(m.text()); });
+    await p.clock.setFixedTime(NOW);
+    await p.addInitScript(({ lang, store, MEMB }) => { try { localStorage.setItem('hfh-tools-diamanten-v1-tut', '1'); localStorage.setItem('hfh:lang', lang.slice(0, 2)); for (const k in store) if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(store[k])); } catch (e) {} let v = MEMB; Object.defineProperty(window, 'HFH_MEMB', { get: () => v, set: () => {}, configurable: true }); }, { lang, store, MEMB });
+    await p.goto(`${BASE}/wiki/?lang=${lang.slice(0, 2)}#diamanten`, { waitUntil: 'load' }); await p.waitForSelector('#ppPanel .pp-card'); await p.waitForTimeout(400); return { p, c, errs }; };
+  // ---------------------------------------------------------------- 1. Alte Stände, Deutsch, PC
+  { const { p, c, errs } = await open('de-DE', false, OLD), S = await p.evaluate(() => ({ P: JSON.parse(localStorage['hfh-pullplan-v1']), D: JSON.parse(localStorage['hfh-tools-diamanten-v1']) })), src = n => S.D.sources.find(s => s.name === n);
+    const need2 = await p.evaluate(() => HFHDiaCore.need('sp', HFHDiaCore.pityDist('sp', 30), 2).p90);
+    ok(S.P.want['2026-12-30-5503'] === need2 && S.P.want['est-5305'] === 200, 'alter Plan: 2 Kopien werden zu den Zügen für 9 von 10 Fällen, "bis Zug 200" bleibt 200', S.P.want);
+    ok(S.P.old && S.P.old['8027-5503'] === '2', 'alter Plan bleibt zusätzlich gespeichert'); ok(S.P.tix === 20 && S.P.pity === 30 && S.P.vc === 4, 'Tickets, Pity und Gutscheine bleiben');
+    ok(src('Character Event').amount === 125, 'Character Event 775 wird 125'); ok(src('Specialty Trial').amount === 400 && src('Eigene Zeile').amount === 30, 'geänderte Beträge und eigene Zeilen bleiben'); ok(S.D.sources.length === 4, 'eine eigene, kurze Liste bekommt keine Zeilen dazu', S.D.sources.length);
+    const v = await p.evaluate(() => { const c = HFHPullSim.compute(), r = c.R.byKey['2026-12-30-5503'], el = document.querySelector('.pp-card[data-k="2026-12-30-5503"]'); return { made: r.made, any: r.any, left: r.left, txt: el.innerText, all: document.getElementById('ppPanel').innerText }; });
+    ok(v.made === need2 && v.txt.includes(new Intl.NumberFormat('de').format(v.left)), 'Karte zeigt den Stand aus dem Rechenkern', v); ok(!/undefined|NaN|\[object/.test(v.all), 'keine kaputten Werte im Pull-Planer');
+    // Tippen: Feld behält den Fokus, Zahlen ziehen nach
+    const f = p.locator('.pp-card[data-k="2026-12-23-m' + MEM[0] + '"] [data-ppn]'); await f.click(); await p.keyboard.type('100'); await p.waitForTimeout(500);
+    ok(await p.evaluate(k => document.activeElement.closest('[data-k]') && document.activeElement.closest('[data-k]').dataset.k === k && document.activeElement.value === '100', '2026-12-23-m' + MEM[0]), 'beim Tippen bleibt das Feld ausgewählt');
+    ok(await p.evaluate(k => { const r = HFHPullSim.compute().R.byKey[k]; return r.made === 100 && r.sure === 1 && r.fromTix * 100 + r.dia === 10000; }, '2026-12-23-m' + MEM[0]), 'Memory: 100 Züge sind sicher, 1 Zug = 1 Memory-Ticket oder 100 Diamanten');
+    ok(!errs.length, 'Deutsch, PC, alter Stand: keine Fehler in der Konsole', errs); await c.close(); }
+  // ---------------------------------------------------------------- 2. Leerer Stand, Englisch, Handy
+  { const { p, c, errs } = await open('en-US', true, {});
+    ok(await p.evaluate(() => JSON.parse(localStorage['hfh-tools-diamanten-v1']).sources.length === HFHDiaCore.SOURCES.length), 'neuer Stand: alle Quellen aus dem Rechenkern');
+    const order = await p.evaluate(() => HFHPull.banners().map(x => x.s)); ok(order.length > 8 && order.every((x, i) => !i || order[i - 1] <= x), 'Banner nach Termin geordnet');
+    await p.click('.pp-card[data-k*="-sel"] [data-ppsel]'); const sel = await p.evaluate(() => { const c = document.querySelector('.pp-card[data-k*="-sel"]'); return [!!c.querySelector('.pp-pic img'), c.querySelectorAll('[data-ppsel][aria-pressed=true]').length]; }); ok(sel[0] && sel[1] === 1, 'Auswahl-Banner: Karte per Bild gewählt', sel);
+    const n0 = await p.evaluate(() => HFHPull.banners().filter(x => x.est).length); await p.click('[data-pppred]'); await p.waitForTimeout(300); const n1 = await p.evaluate(() => [HFHPull.banners().filter(x => x.est).length, HFHDia.state().ev.pred]); ok(n0 > 0 && n1[0] === 0 && n1[1] === false, 'Schalter Prognosen blendet geschätzte Banner aus und lässt vorhergesagte Events weg', [n0, n1]);
+    await p.click('[data-pppred]'); await p.waitForTimeout(300);
+    await p.fill('#cpFind', 'kuroo flag'); const hit = await p.evaluate(() => [...document.querySelectorAll('[data-cpid]')].filter(x => !x.hidden).map(x => x.dataset.cpid)); ok(hit.length === 1 && hit[0] === '6001', 'Suche im Charakter-Planer findet Kuroo (School Flag)', hit);
+    await p.click('[data-cpid="6001"]'); await p.waitForTimeout(300); const t = await p.evaluate(() => document.getElementById('cpRes').innerText); ok(/forecast/.test(t) && !/undefined|NaN/.test(t), 'Charakter ohne festen Termin zeigt eine Prognose', t.slice(0, 200));
+    await p.click('[data-cpc="1|cap"]'); await p.click('[data-cpadd]'); await p.waitForTimeout(200); ok(await p.evaluate(() => HFHPull.state().want['est-6001'] > 0), 'Übernahme in den Pull-Planer');
+    ok(await p.evaluate(() => { document.querySelectorAll('#tab-diamanten details').forEach(d => (d.open = true)); return document.documentElement.scrollWidth <= innerWidth; }), 'Handy: nichts breiter als der Bildschirm, auch alles aufgeklappt');
+    const small = await p.evaluate(() => [...document.querySelectorAll('#ppPanel button, #charPanel button')].filter(x => x.offsetParent && x.getBoundingClientRect().height < 43.5).map(x => x.className + ' ' + Math.round(x.getBoundingClientRect().height)).slice(0, 5)); ok(!small.length, 'Handy: Knöpfe mindestens 44 px hoch', small);
+    const noName = await p.evaluate(() => [...document.querySelectorAll('#ppPanel input, #charPanel input, #ppPanel button, #charPanel button')].filter(x => !(x.getAttribute('aria-label') || x.closest('label') || x.textContent.trim())).length); ok(!noName, 'alle Felder und Knöpfe haben einen Namen', noName);
+    ok(!errs.length, 'Englisch, Handy, leer: keine Fehler in der Konsole', errs); await c.close(); }
+  // ---------------------------------------------------------------- 3. Spanisch, Französisch, Portugiesisch laden
+  for (const l of ['es-ES', 'fr-FR', 'pt-BR']) { const { p, c, errs } = await open(l, false, OLD), t = await p.evaluate(() => document.getElementById('tab-diamanten').innerText); ok(!errs.length && !/undefined|NaN|\[object/.test(t), l + ': keine Fehler, keine kaputten Werte', errs); await c.close(); }
+  await b.close(); srv.close(); console.log(bad ? `\n${bad} FEHLER` : '\nAlles ok'); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
