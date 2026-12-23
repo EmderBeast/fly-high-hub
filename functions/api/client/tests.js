@@ -50,11 +50,11 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS st_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, srv TEXT, k TEXT, pts INTEGER NOT NULL, t INTEGER, src TEXT, mh TEXT, note TEXT, first INTEGER NOT NULL DEFAULT 0)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS st_ledger_once ON st_ledger(uid, srv, k) WHERE src = 'auto'`,
   `CREATE INDEX IF NOT EXISTS st_ledger_uid ON st_ledger(uid)`,
-  `CREATE INDEX IF NOT EXISTS st_ledger_revoked ON st_ledger(srv) WHERE src = 'revoked'`,
+  `CREATE INDEX IF NOT EXISTS st_ledger_revoked ON st_ledger(srv, k, uid) WHERE src = 'revoked'`,
   // st: p = wartet, y = passt (gezählt), n = passt nicht; own = aus dem eigenen Team; cnt = steckt schon in st_items (2 = wird im selben Zug gezählt)
   `CREATE TABLE IF NOT EXISTS st_proofs (sid INTEGER NOT NULL, k TEXT NOT NULL, srv TEXT NOT NULL, own INTEGER, cnt INTEGER NOT NULL DEFAULT 0, st TEXT NOT NULL DEFAULT 'p', why TEXT, t INTEGER, by TEXT, PRIMARY KEY (sid, k))`,
   `CREATE INDEX IF NOT EXISTS st_proofs_st ON st_proofs(st, srv, k)`,
-  `CREATE INDEX IF NOT EXISTS st_proofs_wait ON st_proofs(sid) WHERE st = 'p'`,
+  `CREATE INDEX IF NOT EXISTS st_proofs_wait ON st_proofs(by, sid) WHERE st = 'p'`,
   // Auszug aus dem Mitschnitt zu einem unklaren Beleg (review.js) und der Gesamtstand des Prüfers für die Herkunft-Seite
   `CREATE TABLE IF NOT EXISTS st_excerpts (sid INTEGER NOT NULL, k TEXT NOT NULL, x TEXT, PRIMARY KEY (sid, k))`,
   `CREATE TABLE IF NOT EXISTS st_checks (id INTEGER PRIMARY KEY, v TEXT, data TEXT NOT NULL, t INTEGER)`,
@@ -211,14 +211,14 @@ function worth(L, { srv, keys, own, t, again }) {
 // Stand lesen. none = Grund, wenn kein Eintrag übrig war. Je Konto, Server und Eintrag gibt es nur eine Gutschrift (st_ledger_once).
 function finish(db, L, { sid, mh, srv, t, rows, approved, none, ask = rows }) {
   const p = list => [sid, mh, srv, JSON.stringify(list), L.need, approved ? 1 : 0];
-  const pts = `(SELECT COALESCE(SUM(l.pts), 0) FROM st_ledger l WHERE l.uid = st_claims.uid AND l.mh = st_claims.mh AND l.src = 'auto')`, waits = `EXISTS (SELECT 1 FROM st_proofs w WHERE w.sid = ?1 AND w.st = 'p')`;
+  const pts = `(SELECT COALESCE(SUM(l.pts), 0) FROM st_ledger l WHERE l.uid = st_claims.uid AND l.mh = st_claims.mh AND l.src = 'auto')`, waits = `EXISTS (SELECT 1 FROM st_proofs w WHERE w.sid = ?1 AND +w.st = 'p')`;
   const back = `CAST(substr(back, 9) AS INTEGER)`;   // aus "revoked:<Punkte>"
   return [
     db.prepare(`INSERT OR IGNORE INTO st_ledger (uid, srv, k, pts, t, src, mh, note, first)
       SELECT uid, ?3, k, CASE WHEN ${back} > 0 THEN ${back} WHEN seen <= 0 THEN f ELSE h END, ?7, 'auto', ?2, '', seen <= 0 FROM (${WORTH}) WHERE m AND ${OPEN} RETURNING id, k, pts, first`).bind(...p(rows), t),
     db.prepare(`UPDATE st_claims SET sid = ?1, srv = ?3, pts = ${pts}, state = CASE WHEN ${pts} > 0 OR NOT ${waits} THEN 1 ELSE 0 END,
       why = CASE WHEN ${pts} > 0 THEN 'ok' WHEN ${waits} THEN '${WAIT}' ELSE COALESCE(${REASON}, ?7) END WHERE mh = ?2`).bind(...p(rows), none),
-    db.prepare(`SELECT (SELECT COUNT(*) FROM st_proofs WHERE sid = ?1 AND st = 'p') AS open, (SELECT uid FROM st_claims WHERE mh = ?2) AS uid, ${REASON} AS why`).bind(...p(ask))
+    db.prepare(`SELECT (SELECT COUNT(*) FROM st_proofs WHERE sid = ?1 AND +st = 'p') AS open, (SELECT uid FROM st_claims WHERE mh = ?2) AS uid, ${REASON} AS why`).bind(...p(ask))
   ];
 }
 // Antwort zu den drei Befehlen von finish()
@@ -263,7 +263,7 @@ export async function decideAll(db, L, list, by) {
       : db.prepare(`UPDATE st_proofs SET st = ?1, why = ?2, t = ?3, by = ?4, cnt = CASE WHEN ?1 = 'y' AND cnt = 0 THEN 2 ELSE cnt END
         WHERE sid = ?5 AND k = ?6 AND (st = 'p' OR (?7 = 1 AND st = 'n' AND COALESCE(by, '') != 'emder')) RETURNING st`).bind(r.st, text(r), Date.now(), who, sid, r.k, by === "recheck" && r.st === "y" ? 1 : 0));
     const notes = rows.filter(r => r.st === "u").map(r => ({ k: r.k, x: JSON.stringify((Array.isArray(r.lines) ? r.lines : []).slice(0, 8).map(l => String(l).slice(0, 240))) }));
-    if (notes.length) cmds.push(db.prepare(`INSERT INTO st_excerpts (sid, k, x) SELECT p.sid, p.k, json_extract(j.value, '$.x') FROM json_each(?1) j JOIN st_proofs p ON p.sid = ?2 AND p.k = json_extract(j.value, '$.k') WHERE p.st = 'p'
+    if (notes.length) cmds.push(db.prepare(`INSERT INTO st_excerpts (sid, k, x) SELECT p.sid, p.k, json_extract(j.value, '$.x') FROM json_each(?1) j JOIN st_proofs p ON p.sid = ?2 AND p.k = json_extract(j.value, '$.k') WHERE +p.st = 'p'
       ON CONFLICT (sid, k) DO UPDATE SET x = excluded.x`).bind(JSON.stringify(notes), sid));
     cmds.push(db.prepare(`INSERT INTO st_items (srv, k, n, t0, uid0) SELECT srv, k, 1, ?1, (SELECT uid FROM st_claims WHERE mh = ?2) FROM st_proofs WHERE sid = ?3 AND cnt = 2 ON CONFLICT(srv, k) DO UPDATE SET n = n + 1`).bind(up.t, up.mh, sid),
       db.prepare(`UPDATE st_proofs SET cnt = 1 WHERE sid = ? AND cnt = 2`).bind(sid),
@@ -368,8 +368,8 @@ async function status(db, uid, b) {
 
 // ---------- Auskunft ----------
 // Summe je Konto (absteigend), wie viele mitgemacht haben und wie viele Gutschriften es gibt. Geht einmal durch alle Gutschriften, darum
-// eine Minute im Speicher: die eigenen Punkte sind immer aktuell, der Platz höchstens eine Minute alt.
-const totals = db => RANK.get(db, "totals", async () => {
+// zehn Minuten im Speicher: die eigenen Punkte sind immer aktuell, der Platz höchstens so alt.
+const totals = db => SUMS.get(db, "totals", async () => {
   const l = (await db.prepare(`SELECT SUM(pts) AS p, SUM(pts > 0) AS n FROM st_ledger GROUP BY uid`).all()).results || [];
   return { sums: l.map(r => r.p).filter(p => p > 0).sort((a, b) => b - a), testers: l.filter(r => r.n > 0).length, credits: l.reduce((n, r) => n + r.n, 0) };
 });
@@ -379,7 +379,7 @@ export async function points(db, uid) {
   return { points: a.p, month: a.m, credits: a.n, firsts: a.f, rank: a.p > 0 ? (await totals(db)).sums.filter(p => p > a.p).length + 1 : null };
 }
 /** Punkteliste für den Bot: die besten seit einem Zeitpunkt. */
-export const topList = (db, since, limit) => RANK.get(db, `top|${since}|${limit}`, async () => (await db.prepare(`SELECT uid, SUM(pts) AS p, COUNT(*) AS n, SUM(first) AS f, MIN(t) AS t0 FROM st_ledger WHERE t >= ?
+export const topList = (db, since, limit) => TOP.get(db, `top|${since}|${limit}`, async () => (await db.prepare(`SELECT uid, SUM(pts) AS p, COUNT(*) AS n, SUM(first) AS f, MIN(t) AS t0 FROM st_ledger WHERE t >= ?
   GROUP BY uid HAVING p > 0 ORDER BY p DESC, t0 ASC LIMIT ?`).bind(since, limit).all()).results || []);
 // Warum ein Test aus einem Match (nicht) zählt, für die Person, die ihn gespielt hat (22.12.2026, Emders Auftrag).
 // Aus Entscheidung und Grund des Prüfers (verify_tests.py verdict). "cannot_check" = wir können es noch nicht nachrechnen,
@@ -444,8 +444,8 @@ export async function summary(db, L) {
 }
 
 // Offene Seiten, Client und Bot fragen den Stand etwa jede Minute ab: kurz im Speicher halten (chat-api/memo.js)
-const M = memo(20e3), RANK = memo(60e3);
-export const resetMemo = () => { M.clear(); RANK.clear(); };
+const M = memo(20e3), TOP = memo(60e3), SUMS = memo(600e3);
+export const resetMemo = () => [M, TOP, SUMS].forEach(m => m.clear());
 /** Belege, Zählung oder Punkte ändern: danach rechnet die Instanz neu (auch wenn nur die Antwort der Datenbank verloren ging). */
 async function change(db, cmds) { try { return await db.batch(cmds); } finally { resetMemo(); } }
 

@@ -22,7 +22,7 @@ const MAY = [
   ["client_remind", /WHERE uid IN \(SELECT uid FROM client_remind WHERE sent = \?\)/, "nur die eben geholten"],
   ["client_simdata", /WHERE id > COALESCE\(\(SELECT upto/, "nur was seit der letzten Zwischensumme dazukam"],
   ["st_scans", /FROM st_scans x CROSS JOIN client_simdata s/, "nur Matches ohne Spielserver (eigener Index), höchstens alle 10 Minuten"],
-  ["st_proofs", /(p\.st|st) = 'p'/, "nur wartende Belege"],
+  ["st_proofs", /^SELECT (k, COUNT|p\.sid AS id|SUM\(by|s\.id, s\.t, s\.kind, p\.srv)/, "nur wartende Belege: Anzahl je Eintrag, Emders Liste, Liste des Prüfers"],
   ["st_ledger", /src = 'revoked'/, "nur zurückgenommene Punkte (eigener Index)"],
   ["client_seen_mg", /^SELECT m\.ls AS ls, SUM/, "nur bestätigte Tage einer Runde (eigener Index), und nur bei einem Spielserver ohne Namen"],
   // für alle gleich und gemerkt (chat-api/memo.js)
@@ -31,7 +31,7 @@ const MAY = [
   ["client_board", /ROW_NUMBER\(\) OVER \(ORDER BY b\.value DESC/, "von unten und nach Namen: eine Minute gemerkt"],
   ["client_board_week", /^SELECT COUNT\(\*\) AS total, json_group_object/, "Plätze der Region für alle Clubs zusammen: 5 Minuten gemerkt"],
   ["client_wars", /k CROSS JOIN client_board_week|AND club IN \(SELECT club FROM client_wars/, "alle Teilnehmer des Monats: 30 Sekunden gemerkt"],
-  ["st_ledger", /GROUP BY uid/, "Punktestände aller Tester: eine Minute gemerkt"],
+  ["st_ledger", /GROUP BY uid/, "Punktestände aller Tester: Liste eine Minute, Plätze zehn Minuten gemerkt"],
   // selten oder nur für Emder
   ["st_ledger", /^SELECT id, uid, k, pts FROM st_ledger WHERE src = 'auto'/, "nur nach einem neuen Gesamtstand des Prüfers"],
   ["client_simdata", /^UPDATE client_simdata SET srv/, "einmal je Spielserver, wenn er einen Namen bekommt"],
