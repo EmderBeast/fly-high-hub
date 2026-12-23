@@ -45,6 +45,7 @@ function world({ env = {}, files = {} } = {}) {
 }
 const FULL = { sim: V, start: Date.now() - 5 * HOUR, jobs: { "match guess": Date.now() - 3 * MIN }, servers: [{ id: "gl", up: true }, { id: "jp", up: true }] };
 const st = p => p && p.state + "/" + p.code;
+const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return this; }, run: () => never, first: () => never, all: () => never }), batch: () => never };   // eine Datenbank, die hängt
 
 // ---------- Anmeldung und Eingaben des Lebenszeichens ----------
 { const w = world();
@@ -117,10 +118,10 @@ const st = p => p && p.state + "/" + p.code;
   w.fail.on = null; await w.beat(FULL); s = await w.get(); ok(s.j.state === "ok", "danach ist alles wieder da", s.j);
 }
 { // Datenbank hängt: keine Antwort, kein Fehler. Einmal ganz, einmal nur beim Schreiben
-  const w = world(), never = new Promise(() => {}), stuck = { prepare: () => ({ bind() { return this; }, run: () => never, first: () => never, all: () => never }), batch: () => never };
+  const w = world();
   const half = { prepare: w.db.prepare, batch: l => l.some(q => /^INSERT/.test(q.sql)) ? never : w.db.batch(l) };
   await w.beat(FULL);
-  const run = async db => { const t0 = Date.now(), s = await w.get({ e: { ...w.env, ACCOUNTS_DB: db } }); return { s, ms: Date.now() - t0 }; }, [a, b] = await Promise.all([run(stuck), run(half)]);
+  const run = async db => { const t0 = Date.now(), s = await w.get({ e: { ...w.env, ACCOUNTS_DB: db } }); return { s, ms: Date.now() - t0 }; }, [a, b] = await Promise.all([run(STUCK), run(half)]);
   ok(a.s.s === 200 && st(a.s.p.db) === "down/no_answer" && a.ms < 6000, `Datenbank hängt: Antwort nach ${(a.ms / 1000).toFixed(1)} s statt nie`, a.s.j);
   ok(b.s.s === 200 && st(b.s.p.db) === "down/no_answer" && st(b.s.p.bot) === "ok/ok" && b.ms < 6000, `sie hängt nur beim Schreiben: Antwort nach ${(b.ms / 1000).toFixed(1)} s, Gelesenes bleibt sichtbar`, b.s.j);
   const none = await w.get({ e: { ...w.env, ACCOUNTS_DB: undefined } }); ok(none.s === 200 && st(none.p.db) === "down/no_answer" && st(none.p.chat) === "down/no_key", "ohne Datenbank-Bindung ebenso", none.j);
@@ -223,7 +224,7 @@ for (const first of ["Aufruf", "Lebenszeichen"]) { // Datenbank war eine Stunde 
 }
 { // Zählen darf nie stören
   const bad = Response.json({ error: "server" }, { status: 500 }), req = () => new Request("https://x/api/acct/me"), jobs = [];
-  const never = new Promise(() => {}), t0 = Date.now(); await schutz({ request: req(), env: { ACCOUNTS_DB: { prepare: () => ({ bind: () => ({ run: () => never }) }), batch: () => never } }, waitUntil: p => jobs.push(p), next: async () => bad });
+  const t0 = Date.now(); await schutz({ request: req(), env: { ACCOUNTS_DB: STUCK }, waitUntil: p => jobs.push(p), next: async () => bad });
   ok(Date.now() - t0 < 200 && jobs.length === 1, "hängt die Datenbank, wartet niemand auf das Zählen");
   ok(await schutz({ request: req(), next: async () => bad }) === bad, "ohne Einstellungen und ohne waitUntil geht die Antwort durch");
   ok(await schutz({ request: req(), env: { ACCOUNTS_DB: { prepare() { throw new Error("weg"); }, batch() { throw new Error("weg"); } } }, waitUntil: p => jobs.push(p), next: async () => bad }) === bad, "Datenbank wirft: Antwort geht durch");
@@ -242,6 +243,8 @@ for (const first of ["Aufruf", "Lebenszeichen"]) { // Datenbank war eine Stunde 
   ok(s.j.more && s.j.more.bot.v === "1.0" && s.j.more.bot.jobs["match guess"] > 0 && s.j.more.bot.start > 0 && s.j.more.db.size === 100e6 && s.j.more.err[0].grp === "acct" && s.j.more.err[0].n === 3, "Emder angemeldet: Bot-Stand, Läufe, Größe, Fehler je Gruppe", s.j.more);
   ok(/no-store/.test(s.h.get("cache-control")) && /private/.test(s.h.get("cache-control")), "seine Antwort wird nirgends zwischengespeichert", s.h.get("cache-control"));
   s = await w.get({ f }); ok(!s.j.more && !/match guess/.test(s.t), "der nächste Besucher bekommt wieder nur das Öffentliche", s.t);
+  const t0 = Date.now(); s = await Promise.race([w.get({ f, h: { cookie: "hfh_s=admin-sitzung" }, e: { ...w.env, ACCOUNTS_DB: STUCK } }), new Promise(r => setTimeout(r, 6000, { t: "keine Antwort" }))]);
+  ok(s.s === 200 && !s.j.more && Date.now() - t0 < 4000, "die Datenbank hängt genau beim Nachsehen, wer da fragt: Antwort ohne Einzelheiten statt nie", s.t);
   const g = await fresh(); await w.get({ f: g }); w.count.n = 0; await many(20, () => w.get({ f: g })); ok(w.count.n === 0, "20 weitere Aufrufe kurz danach: keine Abfrage", w.count.n);
   const m = await import("../../functions/api/status.js?m"), see = () => w.get({ f: m.onRequest }); await see(); m.mem.out.at -= 25e3; const before = m.mem.out.at; w.count.n = 0;
   const rs = await many(30, see); ok(w.count.n <= 3 && rs.every(r => r.s === 200) && m.mem.out.at > before, "30 Aufrufe zugleich, Stand gerade abgelaufen: nur einer rechnet neu (" + w.count.n + " Abfragen)", w.count.n);

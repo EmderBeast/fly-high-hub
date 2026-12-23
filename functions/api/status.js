@@ -4,7 +4,7 @@
 //        log     letzte Ausfälle und Hinweise, to = null: dauert noch an; null = Verlauf gerade nicht lesbar
 //        more    nur für Emder (angemeldet, wie /api/client/review): Stand und Läufe des Bots, Größe der Datenbank, Fehler je Dienst
 // Antwortet auch dann mit 200, wenn die Datenbank ausfällt: Der Ausfall steht im Inhalt.
-import { check, memory } from "../../chat-api/status.js";
+import { check, late, memory } from "../../chat-api/status.js";
 import { cookie } from "../../chat-api/cookie.js";
 import { isAdmin } from "./client/review.js";
 import { sessionUid } from "./client/tests.js";
@@ -24,6 +24,7 @@ export async function onRequest({ request: req, env }) {
     try { mem.out = await check(env, new URL(req.url).origin, mem); } finally { mem.busy = 0; }
   }
   const { more, ...open } = mem.out, broken = open.parts.some(p => p.id === "db" && p.state === "down");
-  if (cookie(req, "hfh_s") && !broken && await isAdmin(await sessionUid(req, env.ACCOUNTS_DB), env)) return json({ ...open, more }, 200, "private, no-store");
+  const uid = cookie(req, "hfh_s") && !broken ? await late(sessionUid(req, env.ACCOUNTS_DB), 3000).catch(() => null) : null;
+  if (await isAdmin(uid, env)) return json({ ...open, more }, 200, "private, no-store");
   return json(open, 200, "public, max-age=15");
 }

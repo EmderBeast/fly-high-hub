@@ -33,7 +33,8 @@ async function ensure(db) {
   await db.batch([...SCHEMA.map(s => db.prepare(s)), db.prepare(`DELETE FROM status_err WHERE hour < ?`).bind(Math.floor(now / HOUR) - 48)]);
   ready = day;
 }
-const late = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("timeout")), Math.max(1, ms)); })]).finally(() => clearTimeout(t)); };
+/** Wartet höchstens ms, danach ein Fehler: eine Datenbank kann auch hängen, ohne etwas zu melden. */
+export const late = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("timeout")), Math.max(1, ms)); })]).finally(() => clearTimeout(t)); };
 // Ein einzelner Aussetzer ist kein Ausfall: einmal wiederholen, aber insgesamt nie länger warten als bis `until`
 async function steady(f, until = Date.now() + WAIT) {
   for (let again = false; ; again = true) {
