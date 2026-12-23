@@ -5,7 +5,7 @@ const fs = require("fs"), path = require("path");
 module.exports = (HUB) => {
   const f = path.join(HUB, "reso", "data.js"); if (!fs.existsSync(f)) return { chunks: [] };
   const w = {}; new Function("window", fs.readFileSync(f, "utf8") + fs.readFileSync(path.join(HUB, "reso", "text.js"), "utf8"))(w);
-  const R = w.RESO, TX = w.RESO_TXT, chunks = [];
+  const R = w.RESO, TX = w.RESO_TXT, spiel = require("./spiel.cjs")(HUB), chunks = [];
   const title = (s) => String(s || "").toLowerCase().replace(/(^|[\s(\-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());
   const nm = (id) => { const c = R.chars[id]; return c ? title(c.n) + (c.v ? ` (${c.v})` : "") : String(id); };
   const ALIAS = { "winter sports": "WS", "winter break": "WB", "school festival": "ScF", "term-end": "TE", "fireworks festival": "FF", "sports festival": "SpF", "after-school": "AS", "blazing beach": "BB", halloween: "HW", "school flag": "SF" };
@@ -13,7 +13,7 @@ module.exports = (HUB) => {
   const n1 = (v) => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, ""), sg = (v) => (v > 0 ? "+" : "") + n1(v);
   const CLS = ["can wait", "worth it", "must"];
   const fill = (s, p) => String(s.d || "").replace(/\{(\d+)\}/g, (m, i) => (p[i] == null ? m : String(p[i]).split("/").pop())).replace(/\\n|\n/g, " ");
-  const eff = (id, reg) => ["R2", "R4"].map((k) => { const s = (TX.gl[id] || {})[k]; if (!s) return null; const p = (reg === "jp" && (TX.jp[id] || {})[k]) || s.p; return `${k} effect: ${fill(s, p)}`; }).filter(Boolean);
+  const eff = (id, reg) => ["R2", "R4"].map((k) => { const s = (TX.gl[id] || {})[k]; if (!s) return null; const p = (reg === "jp" && (TX.jp[id] || {})[k]) || s.p; return `${k} effect: ${fill(s, p)}${spiel.player(id, k)}`; }).filter(Boolean);
   const verdict = (x) => (x.flat ? "resonance hardly matters" : x.en <= 2 ? `R${x.en} is enough` : `needs R${x.en}`);
   const page = (m, id) => `https://fly-high-hub.pages.dev/#${m}/resonance/${id}`;
 
