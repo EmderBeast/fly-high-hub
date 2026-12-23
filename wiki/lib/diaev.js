@@ -126,21 +126,12 @@
     const c = cfg(), W = root.HFHW; if (!c || !W || !W.evList) return null;
     const sig = JSON.stringify([c.on, c.pred, c.reg, c.rank, c.off, L()]);
     if (M && M.sig === sig && !force) return M;
-    const today = isoOf(new Date()), all = W.evList(c.reg, !!c.pred && c.reg === "gl"), list = [], day = {}, hz = {}, iv = {};
-    let until = "", predUntil = "";
-    for (const e of all) {
-      if (e.k === "banner" || e.k === "update" || !e.sec) continue;
-      const end = String(e.e || e.s).slice(0, 10); if (end < today || end >= "2040") continue;
-      const cr = credits(e, { rank: c.rank }); if (!cr.length) continue;
-      const key = evKey(e), on = !c.off[key], sum = cr.reduce((a, x) => (a.dia += x.dia, a.sp += x.sp, a.ur += x.ur, a), { dia: 0, sp: 0, ur: 0 });
-      list.push({ e, key, cr, sum, on });
-      // Pauschale gilt an den Tagen als ersetzt, an denen ein Event dieser Art läuft (auch abgewählte; Lücken zwischen Prognosen zählen weiter als Pauschale)
-      const sk = srcKey(e); if (sk) { if (end > (hz[sk] || "")) hz[sk] = end; (iv[sk] = iv[sk] || []).push([String(e.s).slice(0, 10), end]); }
-      if (e.pred) { if (end > predUntil) predUntil = end; } else if (end > until) until = end;
-      if (on && c.on !== false) cr.forEach((x) => { const o = day[x.d] || (day[x.d] = { dia: 0, sp: 0, ur: 0 }); o.dia += x.dia; o.sp += x.sp; o.ur += x.ur; });
-    }
-    list.sort((a, b) => a.e.s < b.e.s ? -1 : a.e.s > b.e.s ? 1 : 0);
-    M = { sig, list, day, hz, iv, until, predUntil, days: Object.keys(day).sort() };
+    // Gutschriften, Tage und ersetzte Pauschalen kommen aus dem gemeinsamen Kern (lib/diacore.js)
+    const C = root.HFHDiaCore, pl = C.plan(W.evList(c.reg, !!c.pred && c.reg === "gl"), C.dn(isoOf(new Date())), { rank: c.rank, off: c.off, pred: !!c.pred }), day = {}, iv = {}, hz = {};
+    const list = pl.rows.map((q) => ({ e: q.e, key: q.key, cr: q.cr.map((y) => Object.assign({}, y, { d: C.iso(y.d) })), sum: q.sum, on: q.on }));
+    if (c.on !== false) for (const d in pl.day) day[C.iso(+d)] = pl.day[d];
+    for (const k in pl.iv) { iv[k] = pl.iv[k].map(([a, b]) => [C.iso(a), C.iso(b)]); hz[k] = C.iso(Math.max(...pl.iv[k].map((y) => y[1]))); }
+    M = { sig, list, day, hz, iv, until: pl.until ? C.iso(pl.until) : "", predUntil: pl.predUntil ? C.iso(pl.predUntil) : "", days: Object.keys(day).sort() };
     return M;
   }
   const active = () => { const c = cfg(); return c && c.on !== false ? build() : null; };
@@ -154,6 +145,21 @@
     for (const d of m.days) { if (d < start || (skipFirst && d === start) || d > end) continue; r.sp += m.day[d].sp; r.ur += m.day[d].ur; }
     return r;
   }
+  /* 23.12.2026: Eingaben für den gemeinsamen Rechenkern (lib/diacore.js) aus dem Zustand des Rechners. Tickets der Standard-Zeilen kommen
+     über den Namen aus dem Kern (SOURCES), Beträge und Takt aus der Tabelle des Nutzers. have = Tickets, pity vom Pull-Planer. */
+  // Tickets, die bis zu einem Tag dazukommen (Events und regelmäßige Quellen zusammen)
+  const TL = { de: ["dazu bis dahin:", "SP-Tickets", "UR-Tickets", "Memory-Tickets"], en: ["plus until then:", "SP tickets", "UR tickets", "Memory tickets"], es: ["además hasta entonces:", "tickets SP", "tickets UR", "tickets de memoria"], fr: ["en plus d'ici là :", "tickets SP", "tickets UR", "tickets mémoire"], pt: ["mais até lá:", "tickets SP", "tickets UR", "tickets de memória"] };
+  function tixLine(sp, ur, mem) { const w = TL[L()]; return w[0] + " " + [[sp, w[1]], [ur, w[2]], [mem, w[3]]].filter((y) => y[0]).map((y) => `<b>${nf().format(y[0])}</b> ${y[1]}`).join(", "); }
+  let PL = null; // {sig, plan}
+  function inp(have, pity, from) {
+    const C = root.HFHDiaCore, D = root.HFHDia, S = D && D.state && D.state(), c = cfg(); if (!C || !S) return null;
+    const N = (v) => { v = Number(v); return v === v ? Math.min(1e9, Math.max(0, v)) : 0; }, start = C.dn(S.startDate || isoOf(new Date())), sources = D.sources ? D.sources() : [];
+    const W = root.HFHW, on = c.on !== false && W && W.evList;
+    const from0 = from == null ? start : Math.min(from, start), ps = JSON.stringify([c.pred, c.reg, c.rank, c.off, from0]);
+    if (on && (!PL || PL.sig !== ps)) PL = { sig: ps, plan: C.plan(W.evList(c.reg, !!c.pred && c.reg === "gl"), from0, { rank: c.rank, off: c.off, pred: !!c.pred }) };
+    const plan = on ? PL.plan : null;
+    return { start, done: !!S.todayDone, have: Object.assign({ dia: N(S.cur), sp: 0, ur: 0, mem: 0 }, have || {}), sources, plan, pity: pity || {} };
+  }
   function render() {
     const box = document.getElementById("evPanel"); if (!box) return;
     const c = cfg(), x = t(), N = nf();
@@ -161,17 +167,16 @@
     const m = build(), D = root.HFHDia, S = D.state(), start = S.startDate || isoOf(new Date());
     const E = root.HFH_EVENTS || {};
     const head = `<h2>${x.h}</h2><p class="hint" style="margin-top:0">${x.intro}</p>
-      <div class="toolrow" style="flex-wrap:wrap;gap:8px 18px"><label class="check"><input type="checkbox" data-dev="on"${c.on !== false ? " checked" : ""}> ${x.on}</label>
-      ${c.reg === "gl" ? `<label class="check"><input type="checkbox" data-dev="pred"${c.pred ? " checked" : ""}> ${x.pred}</label>` : ""}</div>`;
+      <div class="toolrow" style="flex-wrap:wrap;gap:8px 18px"><label class="check"><input type="checkbox" data-dev="on"${c.on !== false ? " checked" : ""}> ${x.on}</label></div>`;
     if (c.on === false) { box.innerHTML = head + `<p class="hint">${x.off}</p>`; return; }
     const ctl = `<div class="cp-grid" style="margin:8px 0"><label class="field"><span>${x.reg}</span><select data-dev="reg"><option value="gl"${c.reg === "gl" ? " selected" : ""}>${x.gl}</option><option value="jp"${c.reg === "jp" ? " selected" : ""}>${x.jp}</option></select></label>
       <label class="field"><span>${x.rank}</span><input type="number" min="0" step="1" data-dev="rank" value="${esc(c.rank)}" placeholder="–"></label></div>`;
     if (!m || !m.list.length) { box.innerHTML = head + ctl + `<p class="hint">${x.none}</p>`; return; }
-    const tot = { dia: 0, sp: 0, ur: 0 }; let n = 0;
-    for (const it of m.list) if (it.on) { n++; for (const cr of it.cr) if (cr.d >= start && !(S.todayDone && cr.d === start)) { tot.dia += cr.dia; tot.sp += cr.sp; tot.ur += cr.ur; } }
+    const tot = { dia: 0, sp: 0, ur: 0, mem: 0 }; let n = 0;
+    for (const it of m.list) if (it.on) { n++; for (const cr of it.cr) if (cr.d >= start && !(S.todayDone && cr.d === start)) { tot.dia += cr.dia; tot.sp += cr.sp; tot.ur += cr.ur; tot.mem += cr.mem || 0; } }
     const nm = (e) => { const l = L(), base = (e.n && (e.n[l] || e.n.en || e.n.de || e.n.ja)) || ""; const ch = e.char && root.HFHW.charName ? root.HFHW.charName(e.char) : "";
       return base && ch && !base.toUpperCase().includes(String(ch).toUpperCase()) ? `${base} · ${ch}` : base || ch || e.k; };
-    const chips = (s) => [s.dia ? `<b>${N.format(s.dia)}</b> 💎` : "", s.sp ? `<b>${N.format(s.sp)}</b> ${x.sp}` : "", s.ur ? `<b>${N.format(s.ur)}</b> ${x.ur}` : ""].filter(Boolean).join(" · ");
+    const chips = (s) => [s.dia ? `<b>${N.format(s.dia)}</b> 💎` : "", s.sp ? `<b>${N.format(s.sp)}</b> ${x.sp}` : "", s.ur ? `<b>${N.format(s.ur)}</b> ${x.ur}` : "", s.mem ? `<b>${N.format(s.mem)}</b> ${TL[L()][3]}` : ""].filter(Boolean).join(" · ");
     const why = (cr) => [...new Set(cr.map((y) => x.why[y.why] || y.why))].join(", ");
     const now = isoOf(new Date());
     const rows = m.list.map((it) => { const e = it.e, s = String(e.s).slice(0, 10), en = String(e.e || e.s).slice(0, 10);
@@ -179,14 +184,14 @@
         <td>${esc(nm(e))}${e.pred ? ` <span class="badge next" title="${esc(x.pr)}">🔮 ${esc(x.pr)}</span>` : ""}<div class="hint">${esc(why(it.cr))}</div></td>
         <td>${chips(it.sum)}</td><td><input type="checkbox" data-devk="${esc(it.key)}"${it.on ? " checked" : ""} aria-label="${esc(x.use)}"></td></tr>`; }).join("");
     const repl = Object.keys(m.hz).filter((k) => (S.sources || []).some((s) => s.on && s.ev === k)).map((k) => { const s = S.sources.find((y) => y.ev === k); return `<li>${esc(x.repl(s.name || SRCNAME[k], fmt(m.hz[k])))}</li>`; }).join("");
-    box.innerHTML = head + ctl + `<div class="pp-sum good" style="display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--good);margin:10px 0">${x.sum(N.format(tot.dia), N.format(tot.sp), tot.ur ? N.format(tot.ur) : 0, n)}</div>
+    box.innerHTML = head + ctl + `<div class="pp-sum good" style="display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--good);margin:10px 0">${x.sum(N.format(tot.dia), N.format(tot.sp), tot.ur ? N.format(tot.ur) : 0, n)}${tot.mem ? ` · <b>+${N.format(tot.mem)}</b> ${TL[L()][3]}` : ""}</div>
       ${repl ? `<ul class="hint" style="margin:0 0 8px;padding-left:18px">${repl}</ul>` : ""}
       <div class="tablewrap"><table class="bp"><thead><tr><th>${x.when}</th><th>${x.ev}</th><th>${x.get}</th><th>${x.use}</th></tr></thead><tbody>${rows}</tbody></table></div>
       <p class="note">${esc(x.data(E.made ? fmt(E.made) : "–", m.until ? fmt(m.until) : "–"))}${c.pred && m.predUntil ? esc(x.predH(fmt(m.predUntil))) : ""} ${esc(x.note)}</p>`;
   }
   // Text für die Pauschalen-Tabelle ("bis … aus Events")
   function srcHint(k) { const m = active(); return m && k && m.hz[k] ? t().replSrc(fmt(m.hz[k])) : ""; }
-  const changed = () => { M = null; const D = root.HFHDia; if (D && D.update) D.update(); };
+  const changed = () => { M = null; PL = null; const D = root.HFHDia; if (D && D.update) D.update(); };
   document.addEventListener("change", (e) => {
     const k = e.target.closest && e.target.closest("[data-devk]");
     if (k) { const c = cfg(); if (k.checked) delete c.off[k.dataset.devk]; else c.off[k.dataset.devk] = 1; changed(); return; }
@@ -195,7 +200,7 @@
     if (n === "on" || n === "pred") c[n] = f.checked; else if (n === "reg") c.reg = f.value === "jp" ? "jp" : "gl"; else if (n === "rank") c.rank = f.value === "" ? "" : String(Math.max(0, Math.floor(+f.value || 0)));
     changed();
   });
-  root.HFHDiaEv = { credits, rankRow, srcKey, evKey, build, dia, covers, tickets, render, srcHint, t, reset: () => { M = null; } };
+  root.HFHDiaEv = { credits, rankRow, srcKey, evKey, build, dia, covers, tickets, render, srcHint, t, inp, cfg, reset: () => { M = null; PL = null; }, tixLine };
   // Der Rechner ist schon geladen (Inline-Skript vor wiki.js): einmal neu rechnen, jetzt wo die Events da sind
-  if (root.HFHDiaRe) root.HFHDiaRe();
+  M = null; PL = null; if (root.HFHDiaRe) root.HFHDiaRe();
 })(typeof window !== "undefined" ? window : globalThis);

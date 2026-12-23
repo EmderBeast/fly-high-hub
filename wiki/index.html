@@ -384,7 +384,9 @@ ol.steps > li::before { content: counter(st); position: absolute; left: 0; top: 
 .oldtool .warnbox{border:1px solid var(--warn);background:rgba(243,179,61,.1);color:#ffd98a;border-radius:9px;padding:10px 12px;margin:0 0 12px;font-size:13.5px}
 .oldtool .infobox{border:1px solid var(--accent);background:var(--accent-soft);border-radius:9px;padding:8px 10px;margin:10px 0 0;font-size:13px;color:var(--ink-2)}
 .oldtool .infobox button{background:none;border:0;color:var(--accent);font-weight:700;padding:0 0 0 6px}
+.oldtool .dia-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:44px}.oldtool .dia-fold>summary::-webkit-details-marker{display:none}.oldtool .dia-fold>summary::after{content:'';width:10px;height:10px;margin:0 6px 4px auto;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);flex:none}.oldtool .dia-fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-6px}.oldtool .dia-fold>summary h2{margin:0}.oldtool .dia-fold>section>h2{display:none}.oldtool .dia-fold>summary:focus-visible{outline:3px solid #46e0dc;outline-offset:4px;border-radius:8px}
 .oldtool .bp td{white-space:normal}
+@media(max-width:640px){#evPanel table.bp,#evPanel table.bp tbody{display:block;width:100%;min-width:0}#evPanel table.bp thead{display:none}#evPanel table.bp tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1)}#evPanel table.bp td{border:0;padding:0;min-width:0;background:none}#evPanel table.bp td:nth-child(1){order:1}#evPanel table.bp td:nth-child(4){order:2}#evPanel table.bp td:nth-child(2){order:3;grid-column:1/-1}#evPanel table.bp td:nth-child(3){order:4;grid-column:1/-1}#evPanel table.bp input[type=checkbox]{width:24px;height:24px}}
 .oldtool .bp td:first-child{white-space:nowrap}
 .oldtool .bp .btn{margin:0;padding:4px 10px;font-size:13px;white-space:nowrap}
 .oldtool .bp tr.old td{color:var(--ink-3)}
@@ -798,39 +800,23 @@ img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44p
         </div>
       </section>
 
-      <section class="panel full" id="charPanel">
-        <h2>Charakter-Planer</h2>
-        <div class="cp-grid">
-          <label class="field wide"><span>Charakter (nach Release sortiert)</span><select id="cpSel"></select></label>
-          <label class="field"><span>Sparen für</span><select id="cpGoal"></select></label>
-          <label class="field"><span>Tickets schon da</span><input id="cpTix" type="number" min="0" step="1"></label>
-          <label class="field"><span>Bis wann</span><input id="cpDate" type="date"></label>
-        </div>
-        <div class="cp-row">
-          <div id="cpInfo"></div>
-          <div class="tilewrap" id="cpOut"></div>
-        </div>
-        <p class="note">Kosten nach den Banner-Regeln aus deinen Spieldateien: 1 Zug = 150 Diamanten, 0,1 % pro Zug, ab Zug 91 steigend, spätestens Zug 140 sicher. Charaktere ohne Datum stecken schon in den Spieldateien, haben aber noch kein Banner – trag dann selbst ein, bis wann du sparen willst.</p>
-      </section>
 
-      <section class="panel full" id="pkPanel"><!-- Echtgeld-Packs (wird von lib/packs.js gefüllt) --></section>
       <section class="panel full" id="ppPanel"><!-- Pull-Planer (wird von lib/pullplan.js gefüllt) --></section>
+      <section class="panel full" id="charPanel"><!-- Charakter-Planer (wird von lib/charplan.js gefüllt) --></section>
+      <details class="panel full dia-fold"><summary><h2 data-fold="bannerPanel"></h2></summary>
+        <section id="bannerPanel"><!-- Banner-Plan (wird von lib/charplan.js gefüllt) --></section>
+      </details>
+      <details class="panel full dia-fold"><summary><h2 data-fold="evPanel"></h2></summary>
+        <section id="evPanel"><!-- Events einrechnen (wird von lib/diaev.js gefüllt) --></section>
+      </details>
+      <details class="panel full dia-fold"><summary><h2 data-fold="pkPanel"></h2></summary>
+        <section id="pkPanel"><!-- Echtgeld-Packs (wird von lib/packs.js gefüllt) --></section>
+      </details>
 
-      <section class="panel full" id="bannerPanel">
-        <h2>Banner-Plan</h2>
-        <div class="toolrow"><p class="hint" id="bpMeta" style="margin:0"></p><label class="check"><input type="checkbox" id="bpOld"> Vergangene Banner zeigen</label></div>
-        <div class="warnbox" id="bpWarn" hidden></div>
-        <div class="tablewrap"><table class="bp"><thead><tr><th>Zeitraum</th><th>Charakter</th><th>Banner</th><th>Status</th><th></th></tr></thead><tbody id="bpBody"></tbody></table></div>
-        <details><summary>Alle Charaktere aus den Bannern (<span id="chCount"></span>)</summary>
-          <div class="tablewrap"><table class="bp"><thead><tr><th>Charakter</th><th>Erstes Banner</th><th class="num">Banner bisher</th><th>Nächstes Banner</th></tr></thead><tbody id="chBody"></tbody></table></div>
-        </details>
-        <p class="note">Die Banner kommen direkt aus deinen Spieldateien (cardlotteryconfig). Mit „Bis dahin sparen“ rechnet der Rechner bis zum letzten Tag des Banners.</p>
-      </section>
 
-      <section class="panel full" id="evPanel"><!-- Events einrechnen (wird von lib/diaev.js gefüllt) --></section>
 
-      <section class="panel full">
-        <h2>Einnahmen</h2>
+      <details class="panel full dia-fold">
+        <summary><h2>Einnahmen</h2></summary>
         <div class="tablewrap">
           <table class="src">
             <thead><tr><th>Quelle</th><th class="num">Diamanten</th><th>Wie oft</th><th>Wann</th><th>Aktiv</th><th></th></tr></thead>
@@ -841,17 +827,17 @@ img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44p
         <button class="btn" id="loadPreset" type="button"></button>
         <span class="hint" id="presetSrc"></span>
         <p class="note">Die Startwerte sind nur Beispiele – ersetz sie durch das, was du im Spiel wirklich bekommst. Ausgaben trägst du als negative Zahl ein (z. B. −300 wöchentlich für einen festen Zug).</p>
-      </section>
+      </details>
 
-      <section class="panel full">
-        <h2>Verlauf</h2>
+      <details class="panel full dia-fold">
+        <summary><h2>Verlauf</h2></summary>
         <div id="chart"></div>
-      </section>
+      </details>
 
-      <section class="panel full" id="msCard">
-        <h2 id="msTitle">Meilensteine</h2>
+      <details class="panel full dia-fold" id="msCard">
+        <summary><h2 id="msTitle">Meilensteine</h2></summary>
         <div class="tablewrap"><table class="ms"><tbody id="msBody"></tbody></table></div>
-      </section>
+      </details>
     </div>
     </section>
 
@@ -1644,9 +1630,10 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
 </script>
 <script>window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","1103":"img/head/1103.webp","1104":"img/head/1104.webp","1105":"img/head/1105.webp","1106":"img/head/1106.webp","1107":"img/head/1107.webp","1108":"img/head/1108.webp","1109":"img/head/1109.webp","1110":"img/head/1110.webp","1111":"img/head/1111.webp","1112":"img/head/1112.webp","1131":"img/head/1131.webp","1133":"img/head/1133.webp","1134":"img/head/1134.webp","1135":"img/head/1135.webp","1136":"img/head/1136.webp","1139":"img/head/1139.webp","1140":"img/head/1140.webp","1141":"img/head/1141.webp","1142":"img/head/1142.webp","1201":"img/head/1201.webp","1202":"img/head/1202.webp","1203":"img/head/1203.webp","1204":"img/head/1204.webp","1206":"img/head/1206.webp","1207":"img/head/1207.webp","1212":"img/head/1212.webp","1213":"img/head/1213.webp","1216":"img/head/1216.webp","1231":"img/head/1231.webp","1234":"img/head/1234.webp","1246":"img/head/1246.webp","1301":"img/head/1301.webp","1302":"img/head/1302.webp","1303":"img/head/1303.webp","1304":"img/head/1304.webp","1305":"img/head/1305.webp","1306":"img/head/1306.webp","1307":"img/head/1307.webp","1309":"img/head/1309.webp","1311":"img/head/1311.webp","1312":"img/head/1312.webp","1331":"img/head/1331.webp","1333":"img/head/1333.webp","1335":"img/head/1335.webp","1341":"img/head/1341.webp","1401":"img/head/1401.webp","1403":"img/head/1403.webp","1404":"img/head/1404.webp","1405":"img/head/1405.webp","1409":"img/head/1409.webp","1410":"img/head/1410.webp","1412":"img/head/1412.webp","1501":"img/head/1501.webp","1502":"img/head/1502.webp","1503":"img/head/1503.webp","1506":"img/head/1506.webp","1507":"img/head/1507.webp","1508":"img/head/1508.webp","1511":"img/head/1511.webp","1512":"img/head/1512.webp","1513":"img/head/1513.webp","1527":"img/head/1527.webp","1533":"img/head/1533.webp","1536":"img/head/1536.webp","1537":"img/head/1537.webp","1557":"img/head/1557.webp","1601":"img/head/1601.webp","1603":"img/head/1603.webp","1604":"img/head/1604.webp","1605":"img/head/1605.webp","1608":"img/head/1608.webp","1610":"img/head/1610.webp","1612":"img/head/1612.webp","1614":"img/head/1614.webp","1702":"img/head/1702.webp","1703":"img/head/1703.webp","1704":"img/head/1704.webp","1705":"img/head/1705.webp","1707":"img/head/1707.webp","1711":"img/head/1711.webp","1712":"img/head/1712.webp","2001":"img/head/2001.webp","2021":"img/head/2021.webp","2201":"img/head/2201.webp","2202":"img/head/2202.webp","2203":"img/head/2203.webp","2204":"img/head/2204.webp","2205":"img/head/2205.webp","2207":"img/head/2207.webp","2211":"img/head/2211.webp","2301":"img/head/2301.webp","2510":"img/head/2510.webp","2513":"img/head/2513.webp","2605":"img/head/2605.webp","2606":"img/head/2606.webp","2701":"img/head/2701.webp","2702":"img/head/2702.webp","2704":"img/head/2704.webp","2705":"img/head/2705.webp","2707":"img/head/2707.webp","2710":"img/head/2710.webp","2711":"img/head/2711.webp","2713":"img/head/2713.webp","2714":"img/head/2714.webp","2715":"img/head/2715.webp","3101":"img/head/3101.webp","3102":"img/head/3102.webp","3103":"img/head/3103.webp","3104":"img/head/3104.webp","3105":"img/head/3105.webp","3106":"img/head/3106.webp","3201":"img/head/3201.webp","3202":"img/head/3202.webp","3203":"img/head/3203.webp","3205":"img/head/3205.webp","3206":"img/head/3206.webp","3210":"img/head/3210.webp","3212":"img/head/3212.webp","5001":"img/head/5001.webp","5003":"img/head/5003.webp","5004":"img/head/5004.webp","5005":"img/head/5005.webp","5101":"img/head/5101.webp","5102":"img/head/5102.webp","5103":"img/head/5103.webp","5104":"img/head/5104.webp","5201":"img/head/5201.webp","5202":"img/head/5202.webp","5203":"img/head/5203.webp","5204":"img/head/5204.webp","5205":"img/head/5205.webp","5206":"img/head/5206.webp","5301":"img/head/5301.webp","5302":"img/head/5302.webp","5303":"img/head/5303.webp","5304":"img/head/5304.webp","5305":"img/head/5305.webp","5306":"img/head/5306.webp","5401":"img/head/5401.webp","5402":"img/head/5402.webp","5501":"img/head/5501.webp","5502":"img/head/5502.webp","5503":"img/head/5503.webp","5504":"img/head/5504.webp","5505":"img/head/5505.webp","5506":"img/head/5506.webp","5507":"img/head/5507.webp","5601":"img/head/5601.webp","5602":"img/head/5602.webp","5603":"img/head/5603.webp","5701":"img/head/5701.webp","5702":"img/head/5702.webp","5801":"img/head/5801.webp","5802":"img/head/5802.webp","5901":"img/head/5901.webp","5902":"img/head/5902.webp","5903":"img/head/5903.webp","6001":"img/head/6001.webp","6002":"img/head/6002.webp","6101":"img/head/6101.webp","6102":"img/head/6102.webp"};</script>
 <script id="bannerData" type="application/json">{"src":"2026-11-10","until":"2026-11-11","b":[["2025-07-24T08:00","2025-08-14T05:59","UR-Banner","Unangefochtenes Ass",[["Wakatoshi Ushijima","UR"]]],["2025-08-14T06:00","2025-08-28T05:59","UR-Banner","NEKOMAs Koordinator",[["Tetsuro Kuroo","UR"]]],["2025-08-28T06:00","2025-09-11T05:59","UR-Banner","Siegreicher Koordinator",[["Toru Oikawa","UR"]]],["2025-09-11T06:00","2025-09-24T05:59","UR-Banner","Wunder-Ass",[["Kotaro Bokuto","UR"]]],["2025-09-24T06:00","2025-10-08T05:59","UR-Banner","Ass-Zuspieler der Oberschule",[["Atsumu Miya","UR"]]],["2025-10-08T06:00","2025-10-22T05:59","UR-Banner","Agiler Volleyball-Virtuose",[["Osamu Miya","UR"]]],["2025-10-22T06:00","2025-11-05T05:59","UR-Banner","Nächster Kleiner Titan",[["Korai Hoshiumi","UR"]]],["2025-10-29T06:00","2025-11-12T05:59","UR-Banner","Unangefochtenes Ass",[["Wakatoshi Ushijima","UR"]]],["2025-11-05T06:00","2025-11-19T05:59","UR-Banner","KAMOMEDAI-Festung",[["Sachiro Hirugami","UR"]]],["2025-11-12T06:00","2025-11-26T05:59","UR-Banner","NEKOMAs Koordinator",[["Tetsuro Kuroo","UR"]]],["2025-11-19T06:00","2025-12-03T05:59","UR-Banner","KAMOMEDAI-Festung",[["Kiyoomi Sakusa","UR"]]],["2025-11-26T06:00","2025-12-10T05:59","UR-Banner","Siegreicher Koordinator",[["Toru Oikawa","UR"]]],["2025-12-03T06:00","2025-12-17T05:59","UR-Banner","Ass-Libero der Oberschule",[["Motoya Komori","UR"]]],["2025-12-10T06:00","2025-12-24T05:59","UR-Banner","Wunder-Ass",[["Kotaro Bokuto","UR"]]],["2025-12-17T06:00","2025-12-31T05:59","UR-Banner","König des Spielfelds",[["Tobio Kageyama","UR"]]],["2025-12-24T06:00","2026-01-07T05:59","SP-Banner","Kirschblütenzeit!",[["Shoyo Hinata (Sakura)","SP"]]],["2025-12-31T06:00","2026-01-14T05:59","UR-Banner","Ass-Zuspieler der Oberschule",[["Atsumu Miya","UR"]]],["2026-01-07T06:00","2026-01-21T05:59","SP-Banner","Kirschblütenzeit!",[["Kenma Kozume (Sakura)","SP"]]],["2026-01-14T06:00","2026-01-28T05:59","UR-Banner","Agiler Volleyball-Virtuose",[["Osamu Miya","UR"]]],["2026-01-21T06:00","2026-02-04T05:59","SP-Banner","Entspannter Urlaub",[["Yu Nishinoya (Nach der Schule)","SP"]]],["2026-01-28T06:00","2026-02-11T05:59","UR-Banner","Nächster Kleiner Titan",[["Korai Hoshiumi","UR"]]],["2026-02-04T06:00","2026-02-18T05:59","SP-Banner","Entspannter Urlaub",[["Koshi Sugawara (Nach der Schule)","SP"]]],["2026-02-11T06:00","2026-02-25T05:59","UR-Banner","KAMOMEDAI-Festung",[["Sachiro Hirugami","UR"]]],["2026-02-18T06:00","2026-03-04T05:59","SP-Banner","Feurig heißer Sommerkampf",[["Kotaro Bokuto (Feuriger Strand)","SP"]]],["2026-02-25T06:00","2026-03-11T05:59","UR-Banner","KAMOMEDAI-Festung",[["Kiyoomi Sakusa","UR"]]],["2026-03-04T06:00","2026-03-18T05:59","SP-Banner","Feurig heißer Sommerkampf",[["Keiji Akaashi (Feuriger Strand)","SP"]]],["2026-03-11T06:00","2026-03-25T05:59","SP-Banner","Feurig heißer Sommerkampf",[["Takanobu Aone (Feuriger Strand)","SP"]]],["2026-03-11T06:00","2026-03-25T05:59","UR-Banner","Ass-Libero der Oberschule",[["Motoya Komori","UR"]]],["2026-03-18T06:00","2026-04-01T05:59","SP-Banner","Feuerwerksnacht",[["Kei Tsukishima (Feuerwerksfestival)","SP"]]],["2026-03-25T06:00","2026-04-08T05:59","UR-Banner","König des Spielfelds",[["Tobio Kageyama","UR"]]],["2026-04-01T06:00","2026-04-15T05:59","SP-Banner","Feuerwerksnacht",[["Tetsuro Kuroo (Feuerwerksfestival)","SP"]]],["2026-04-08T06:00","2026-04-22T05:59","SP-Banner","Kirschblütenzeit!",[["Shoyo Hinata (Sakura)","SP"]]],["2026-04-15T06:00","2026-04-29T05:59","SP-Banner","Sportfestival, glänzend vor Schweiß!",[["Akira Kunimi (Sportfestival)","SP"]]],["2026-04-22T06:00","2026-05-06T05:59","SP-Banner","Sportfestival, glänzend vor Schweiß!",[["Kanji Koganegawa (Sportfestival)","SP"]]],["2026-04-29T06:00","2026-05-27T05:59","SP-Banner","Hauptsache Spaß! Schulfest",[["Toru Oikawa (Schulfest)","SP"]]],["2026-05-06T06:00","2026-05-20T05:59","SP-Banner","Kirschblütenzeit!",[["Kenma Kozume (Sakura)","SP"]]],["2026-05-13T06:00","2026-05-27T05:59","SP-Banner","Hauptsache Spaß! Schulfest",[["Hajime Iwaizumi (Schulfest)","SP"]]],["2026-05-20T06:00","2026-06-03T05:59","SP-Banner","Entspannter Urlaub",[["Yu Nishinoya (Nach der Schule)","SP"]]],["2026-05-27T06:00","2026-06-10T05:59","SP-Banner","Hauptsache Spaß! Schulfest",[["Wakatoshi Ushijima (Schulfest)","SP"]]],["2026-06-03T06:00","2026-06-17T05:59","SP-Banner","Entspannter Urlaub",[["Koshi Sugawara (Nach der Schule)","SP"]]],["2026-06-10T06:00","2026-06-24T05:59","SP-Banner","Winterferien, Iss dich satt!",[["Satori Tendo (Winterferien)","SP"]]],["2026-06-17T06:00","2026-07-01T05:59","SP-Banner","Feurig heißer Sommerkampf",[["Kotaro Bokuto (Feuriger Strand)","SP"]]],["2026-06-17T06:00","2026-07-01T05:59","SP-Auswahl","Überragende Auswahlrekrutierung",[["Toru Oikawa (Schulfest)","SP"],["Hajime Iwaizumi (Schulfest)","SP"],["Wakatoshi Ushijima (Schulfest)","SP"]]],["2026-06-24T06:00","2026-07-08T05:59","SP-Banner","Winterferien, Iss dich satt!",[["Atsumu Miya (Winterferien)","SP"]]],["2026-07-01T06:00","2026-07-15T05:59","SP-Banner","Feurig heißer Sommerkampf",[["Keiji Akaashi (Feuriger Strand)","SP"]]],["2026-07-08T06:00","2026-07-22T05:59","SP-Banner","Winterferien, Iss dich satt!",[["Osamu Miya (Winterferien)","SP"]]],["2026-07-22T06:00","2026-08-05T05:59","SP-Banner","Turnhalle aufräumen",[["Hitoshi Ginjima (Aufräumen)","SP"]]],["2026-07-22T06:00","2026-08-05T05:59","SP-Banner","Versammelt euch! Wintersport",[["Korai Hoshiumi (Wintersport)","SP"]]],["2026-08-05T06:00","2026-08-19T05:59","SP-Banner","Versammelt euch! Wintersport",[["Sachiro Hirugami (Wintersport)","SP"]]],["2026-08-19T06:00","2026-09-02T05:59","SP-Banner","Schuljahresende, Entschlossen, zu bestehen!",[["Kenma Kozume (Schuljahresende)","SP"]]],["2026-08-26T06:00","2026-09-09T05:59","SP-Banner","Schuljahresende, Entschlossen, zu bestehen!",[["Lev Haiba (Schuljahresende)","SP"]]],["2026-08-26T06:00","2026-09-09T05:59","SP-Banner","Feurig heißer Sommerkampf",[["Takanobu Aone (Feuriger Strand)","SP"]]],["2026-09-02T06:00","2026-09-16T05:59","SP-Banner","Kirschblütenzeit!",[["Ryunosuke Tanaka (Sakura)","SP"]]],["2026-09-09T06:00","2026-09-23T05:59","SP-Banner","Feuerwerksnacht",[["Kei Tsukishima (Feuerwerksfestival)","SP"]]],["2026-09-16T06:00","2026-09-30T05:59","SP-Banner","Kirschblütenzeit!",[["Taketora Yamamoto (Sakura)","SP"]]],["2026-09-23T06:00","2026-10-07T05:59","SP-Banner","Feuerwerksnacht",[["Tetsuro Kuroo (Feuerwerksfestival)","SP"]]],["2026-09-30T06:00","2026-10-14T05:59","SP-Banner","Jazz-Bigband",[["Tobio Kageyama (Jazz)","SP"]]],["2026-10-07T06:00","2026-10-21T05:59","SP-Banner","Sportfestival, glänzend vor Schweiß!",[["Akira Kunimi (Sportfestival)","SP"]]],["2026-10-14T06:00","2026-10-28T05:59","SP-Banner","Jazz-Bigband",[["Shoyo Hinata (Jazz)","SP"]]],["2026-10-21T06:00","2026-11-04T05:59","SP-Banner","Sportfestival, glänzend vor Schweiß!",[["Kanji Koganegawa (Sportfestival)","SP"]]],["2026-10-28T06:00","2026-11-11T05:59","SP-Banner","Jazz-Bigband",[["Yu Nishinoya (Jazz)","SP"]]]],"c":[[1109,"Tobio Kageyama","UR"],[1201,"Toru Oikawa","UR"],[1301,"Tetsuro Kuroo","UR"],[1601,"Wakatoshi Ushijima","UR"],[1704,"Kotaro Bokuto","UR"],[2510,"Kiyoomi Sakusa","UR"],[2513,"Motoya Komori","UR"],[2605,"Korai Hoshiumi","UR"],[2606,"Sachiro Hirugami","UR"],[2707,"Atsumu Miya","UR"],[2711,"Osamu Miya","UR"],[5001,"Shoyo Hinata (Sakura)","SP"],[5003,"Kenma Kozume (Sakura)","SP"],[5004,"Ryunosuke Tanaka (Sakura)","SP"],[5005,"Taketora Yamamoto (Sakura)","SP"],[5101,"Yu Nishinoya (Nach der Schule)","SP"],[5102,"Koshi Sugawara (Nach der Schule)","SP"],[5103,"Takanobu Aone (Nach der Schule)","SP"],[5104,"Kenji Futakuchi (Nach der Schule)","SP"],[5201,"Kotaro Bokuto (Feuriger Strand)","SP"],[5202,"Keiji Akaashi (Feuriger Strand)","SP"],[5203,"Takanobu Aone (Feuriger Strand)","SP"],[5204,"Wakatoshi Ushijima (Feuriger Strand)","SP"],[5205,"Kenjiro Shirabu (Feuriger Strand)","SP"],[5206,"Takahiro Hanamaki (Feuriger Strand)","SP"],[5301,"Kei Tsukishima (Feuerwerksfestival)","SP"],[5302,"Tetsuro Kuroo (Feuerwerksfestival)","SP"],[5303,"Morisuke Yaku (Feuerwerksfestival)","SP"],[5304,"Shinsuke Kita (Feuerwerksfestival)","SP"],[5305,"Rintaro Suna (Feuerwerksfestival)","SP"],[5306,"Yuji Terushima (Feuerwerksfestival)","SP"],[5401,"Akira Kunimi (Sportfestival)","SP"],[5402,"Kanji Koganegawa (Sportfestival)","SP"],[5501,"Toru Oikawa (Schulfest)","SP"],[5502,"Hajime Iwaizumi (Schulfest)","SP"],[5503,"Wakatoshi Ushijima (Schulfest)","SP"],[5504,"Hitoshi Ginjima (Aufräumen)","SP"],[5601,"Satori Tendo (Winterferien)","SP"],[5602,"Atsumu Miya (Winterferien)","SP"],[5603,"Osamu Miya (Winterferien)","SP"],[5701,"Korai Hoshiumi (Wintersport)","SP"],[5702,"Sachiro Hirugami (Wintersport)","SP"],[5801,"Kenma Kozume (Schuljahresende)","SP"],[5802,"Lev Haiba (Schuljahresende)","SP"],[5901,"Shoyo Hinata (Jazz)","SP"],[5902,"Tobio Kageyama (Jazz)","SP"],[5903,"Yu Nishinoya (Jazz)","SP"],[6001,"Tetsuro Kuroo (Schulfahne)","SP"],[6002,"Daichi Sawamura (Schulfahne)","SP"]]}</script>
+<script src="lib/diacore.js?v=1"></script>
 <script>
 (function(){
-  const KEY = 'hfh-tools-diamanten-v1';
+  const KEY = 'hfh-tools-diamanten-v1', C = window.HFHDiaCore;
   const WD = {map:(f)=>[0,1,2,3,4,5,6].map((j)=>f(LDateTimeFormat({weekday:'short'}).format(new Date(2024,0,7+j)),j))};
   const nf = LNumberFormat();
   const df = LDateTimeFormat({weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
@@ -1659,20 +1646,13 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
 
   // Übliche Diamanten-Quellen (Richtwerte eines aktiven Spielers, vom HFH Calculator & Planner von senzaemon_giyuu).
   // v:true = hängt stark vom Spieler ab (Rang, Club, Pässe, Teilnahme)
-  const nextDow = (dow) => { const d = new Date(); d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7)); return iso(d); };
-  function preset(){
-    const D = (n,a,v)=>({name:n,amount:a,freq:'daily',day:1,date:today,on:true,v:!!v});
-    const W = (n,a,v)=>({name:n,amount:a,freq:'weekly',day:1,date:today,on:true,v:!!v});
-    const B = (n,a,v)=>({name:n,amount:a,freq:'biweekly',day:1,date:nextDow(3),on:true,v:!!v});
-    const M = (n,a,v)=>({name:n,amount:a,freq:'monthly',day:1,date:today,on:true,v:!!v});
-    return [D('Daily Mission',60), D('Training Program',85), D('Peak Daily Rankings',30,1), D('Peak Daily Challenge',15), D('Daily Comfort Pack',10), D('Quiz',10),
-      W('Specialty Trial',520,1), W('Casual Games',150,1), W('Weekend Bonus',120), W('Weekly Mission',100), W('Instagram',88,1), W('Triple Clash',60,1), W('Club Bonus',50,1), W('Garden Order Goals',50),
-      B('Match Streak 2v2',960,1), B('Match Streak 3v3',720,1), B('Character Event',775,1), B('Check-in Bonus',50),
-      M('Peak Season Rank',350,1), M('Maintenance',300), M('Triple Clash Rank Up',280,1), M('Triple Clash Final Rank',100,1)];
-  }
+  // 23.12.2026: Die Liste steht jetzt einmal im gemeinsamen Rechenkern (lib/diacore.js, SOURCES), mit Tickets und nachgeprüften Beträgen.
+  const ROW = {}; C.SOURCES.forEach(s=>{ ROW[s.n]=s; });
+  const mkRow = s => ({name:s.n, amount:s.dia||0, freq:s.f, day:s.day||1, date:s.a||today, on:true, v:!!s.v, ...(s.ev?{ev:s.ev}:{})});
+  function preset(){ return C.SOURCES.map(mkRow); }
   const defaults = {
     cur: 1000, startDate: today, todayDone: true, mode: 'goal', goal: 5000, pull: '', target: iso(addDays(new Date(),30)),
-    sources: preset()
+    sources: preset(), v: 2
   };
 
   let S;
@@ -1681,6 +1661,18 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
   // Pauschalen, die die Events (lib/diaev.js) bis zum letzten bekannten Event ersetzen (18.12.2026)
   const EVSRC = {'Match Streak 2v2':'streak2','Match Streak 3v3':'streak3','Character Event':'sp'};
   S.sources.forEach(s=>{ if(s && s.ev===undefined && EVSRC[s.name]) s.ev = EVSRC[s.name]; });
+  // Alte Stände (bis 23.12.2026) auf die neue Liste heben: nur Zeilen, die noch genau die alte Vorgabe haben. Eigene Zeilen und geänderte Beträge bleiben.
+  (function lift(){
+    if(S.v>=2) return;
+    const OLD = {'Daily Mission':60,'Training Program':85,'Peak Daily Rankings':30,'Peak Daily Challenge':15,'Daily Comfort Pack':10,'Quiz':10,'Specialty Trial':520,'Casual Games':150,'Weekend Bonus':120,'Weekly Mission':100,'Instagram':88,'Triple Clash':60,'Club Bonus':50,'Garden Order Goals':50,'Match Streak 2v2':960,'Match Streak 3v3':720,'Character Event':775,'Check-in Bonus':50,'Peak Season Rank':350,'Maintenance':300,'Triple Clash Rank Up':280,'Triple Clash Final Rank':100};
+    let same = 0;
+    S.sources.forEach(s=>{ const k = s && ROW[s.name]; if(!k || !(s.name in OLD)) return; same++;
+      if(Number(s.amount)===OLD[s.name]) s.amount = k.dia||0;
+      if(s.freq==='biweekly' && k.a && s.date && C.dow(C.dn(s.date))===3) s.date = k.a; });
+    // Quellen, die es in der alten Liste nicht gab (Läden, Exercising ...): nur dazu, wenn jemand die Liste überhaupt benutzt
+    if(same >= 11) C.SOURCES.forEach(k=>{ if(!(k.n in OLD) && !S.sources.some(s=>s && s.name===k.n)) S.sources.push(mkRow(k)); });
+    S.v = 2; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  })();
   const EVX = ()=> window.HFHDiaEv || null;
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
@@ -1700,46 +1692,20 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
   addEventListener('storage', e => { if(e.key === 'hfh:konto:res' && kontoRes() && window.HFHDiaRe) window.HFHDiaRe(); });
 
   // ---------- Simulation ----------
-  function incomeOn(date){
-    let sum = 0;
-    const dow = date.getDay(), dom = date.getDate();
-    const lastDom = new Date(date.getFullYear(), date.getMonth()+1, 0).getDate();
-    const ds = iso(date), ev = EVX();
-    if(ev) sum += ev.dia(ds);
-    for(const s of S.sources){
-      if(!s.on) continue;
-      if(ev && s.ev && ev.covers(s.ev, ds)) continue;
-      const a = num(s.amount, 1);
-      if(s.freq==='daily') sum += a;
-      else if(s.freq==='weekly' && dow===Number(s.day)) sum += a;
-      else if(s.freq==='monthly' && dom===Math.min(Number(s.day)||1,lastDom)) sum += a;
-      else if(s.freq==='once' && ds===s.date) sum += a;
-      else if(s.freq==='biweekly' && s.date){ const df2 = Math.round((date - parse(s.date))/864e5); if(((df2%14)+14)%14===0) sum += a; }
-    }
-    return sum;
-  }
-  // series[i] = Stand am Ende von Tag start+i
+  // Zeilen der Tabelle für den Kern; Tickets der bekannten Quellen kommen über den Namen dazu
+  function coreSources(){ return S.sources.filter(s=>s && s.on).map(s=>{ const k = ROW[s.name]||{}; return {n:s.name, f:s.freq, day:s.day, a:s.date||today, dia:num(s.amount,1), sp:k.sp||0, ur:k.ur||0, mem:k.mem||0, ev:s.ev||k.ev}; }); }
+  function coreInp(){ const ev = EVX(), i = ev && ev.inp ? ev.inp() : null; return i || {start:C.dn(S.startDate||today), done:!!S.todayDone, have:{dia:num(S.cur)}, sources:coreSources(), plan:null}; }
+  // series[i] = Stand am Ende von Tag start+i, dazu die Tickets, die bis dahin dazukommen
   function simulate(days){
-    const start = parse(S.startDate||today);
-    let bal = num(S.cur);
-    const out = [];
-    for(let i=0;i<=days;i++){
-      const d = addDays(start,i);
-      if(!(i===0 && S.todayDone)) bal += incomeOn(d);
-      out.push({d, bal});
-    }
+    const i = coreInp(), start = parse(S.startDate||today), out = [];
+    C.walk(i, i.start+Math.max(0,days), (d,st)=>{ out.push({d:addDays(start,d-i.start), bal:st.dia, sp:st.sp, ur:st.ur, mem:st.mem}); });
     return out;
   }
-  function recurringPerDay(){
-    let p = 0;
-    for(const s of S.sources){
-      if(!s.on) continue; const a = num(s.amount, 1);
-      if(s.freq==='daily') p += a; else if(s.freq==='weekly') p += a/7; else if(s.freq==='monthly') p += a*12/365; else if(s.freq==='biweekly') p += a/14;
-    }
-    return p;
-  }
+  function recurringPerDay(){ return C.perDay(coreSources(), 'dia'); }
 
   // ---------- Render sources ----------
+  const H20 = ()=>({de:'alle 20 Stunden',en:'every 20 hours',es:'cada 20 horas',fr:'toutes les 20 heures',pt:'a cada 20 horas'})[(document.documentElement.lang||'en').slice(0,2)] || 'every 20 hours';
+  const tixOf = s=>{ const k = ROW[s.name]; return k && s.on ? [['sp','SP'],['ur','UR'],['mem','Memory']].filter(a=>k[a[0]]).map(a=>'+'+k[a[0]]+' '+a[1]).join(' · ') : ''; };
   function renderSources(){
     const tb = $('srcBody'); tb.innerHTML = '';
     S.sources.forEach((s,i)=>{
@@ -1747,12 +1713,13 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
       let when = '';
       if(s.freq==='weekly') when = '<select data-k="day">'+WD.map((w,j)=>'<option value="'+j+'"'+(Number(s.day)===j?' selected':'')+'>'+w+'</option>').join('')+'</select>';
       else if(s.freq==='monthly') when = '<select data-k="day">'+Array.from({length:31},(_,j)=>'<option value="'+(j+1)+'"'+(Number(s.day)===j+1?' selected':'')+'>'+(j+1)+'.</option>').join('')+'</select>';
+      else if(s.freq==='20h') when = '';
       else if(s.freq==='once' || s.freq==='biweekly') when = '<input type="date" data-k="date" value="'+(s.date||today)+'">';
       else when = _t('<span class="hint">jeden Tag</span>');
       tr.innerHTML =
-        '<td><span class="srcn"><input data-k="name" value="'+String(s.name).replace(/"/g,'&quot;')+'">'+(s.v?'<i class="vbadge" title="'+_t('bei jedem anders')+'">≠</i>':'')+'</span>'+(s.ev&&EVX()&&EVX().srcHint(s.ev)?'<div class="hint">🎪 '+esc(EVX().srcHint(s.ev))+'</div>':'')+'</td>'+
+        '<td><span class="srcn"><input data-k="name" value="'+String(s.name).replace(/"/g,'&quot;')+'">'+(s.v?'<i class="vbadge" title="'+_t('bei jedem anders')+'">≠</i>':'')+'</span>'+(tixOf(s)?'<div class="hint">🎟️ '+tixOf(s)+'</div>':'')+(s.ev&&EVX()&&EVX().srcHint(s.ev)?'<div class="hint">🎪 '+esc(EVX().srcHint(s.ev))+'</div>':'')+'</td>'+
         '<td><input data-k="amount" type="number" step="1" class="num" value="'+s.amount+'"></td>'+
-        '<td><select data-k="freq">'+[['daily',_t('täglich')],['weekly',_t('wöchentlich')],['biweekly',_t('alle 2 Wochen')],['monthly',_t('monatlich')],['once',_t('einmalig')]].map(([v,t])=>'<option value="'+v+'"'+(s.freq===v?' selected':'')+'>'+t+'</option>').join('')+'</select></td>'+
+        '<td><select data-k="freq">'+[['daily',_t('täglich')],['20h',H20()],['weekly',_t('wöchentlich')],['biweekly',_t('alle 2 Wochen')],['monthly',_t('monatlich')],['once',_t('einmalig')]].map(([v,t])=>'<option value="'+v+'"'+(s.freq===v?' selected':'')+'>'+t+'</option>').join('')+'</select></td>'+
         '<td>'+when+'</td>'+
         '<td><input type="checkbox" data-k="on"'+(s.on?' checked':'')+'></td>'+
         '<td><button class="x" title="Entfernen">×</button></td>';
@@ -1827,9 +1794,9 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
   function daysBetween(a,b){ return Math.round((parse(b)-parse(a))/86400000); }
   // Tickets aus Events bis zu diesem Tag (Diamanten stehen schon im Stand)
   function evTixHint(isoD){
-    const ev = EVX(); if(!ev || !window.HFHDia) return '';
-    const k = window.HFHDia.ticketsOn(isoD); if(!k.sp && !k.ur) return '';
-    return '<div class="hint">🎪 '+ev.t().resTix(nf.format(k.sp), k.ur?nf.format(k.ur):0, nf.format((k.sp+k.ur)*150))+'</div>';
+    const ev = EVX(); if(!ev || !ev.tixLine) return '';
+    const ser = simulate(Math.max(0, daysBetween(S.startDate||today, isoD))), k = ser[ser.length-1];
+    return k.sp||k.ur||k.mem ? '<div class="hint">🎟️ '+ev.tixLine(k.sp, k.ur, k.mem)+'</div>' : '';
   }
   function pullsTxt(bal){
     const p = num(S.pull); if(p<=0) return '';
@@ -1840,6 +1807,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
   let lazyUpd = false, lazyRe = false;
   const diaHidden = ()=>{ const el = document.getElementById('tab-diamanten'); return !!el && el.hidden; };
   addEventListener('hashchange', ()=>{ if(diaHidden()) return; if(lazyRe) window.HFHDiaRe(); else if(lazyUpd) update(); });
+  function folds(){ document.querySelectorAll('#tab-diamanten [data-fold]').forEach(h=>{ const q = document.querySelector('#'+h.dataset.fold+' > h2'); if(q && q.textContent) h.textContent = q.textContent; }); }
   function update(){
     save();
     if(diaHidden()){ lazyUpd = true; if(window.HFHGacha) window.HFHGacha.refresh(); return; }
@@ -1847,6 +1815,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
     if(EVX()){ try{ EVX().render(); }catch(e){ console.warn('diaev', e); } }
     if(window.HFHcp) window.HFHcp();
     if(window.HFHGacha) window.HFHGacha.refresh();
+    folds();
     document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on', b.dataset.m===S.mode));
     $('goalBox').hidden = S.mode!=='goal'; $('dateBox').hidden = S.mode!=='date';
 
@@ -1921,7 +1890,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
   }
 
   window.HFHDia = {
-    state: ()=>S,
+    state: ()=>S, sources: coreSources, folds,
     update: ()=>{ renderSources(); update(); },
     // SP-/UR-Tickets aus Events vom Stand bis einschließlich isoD (für Pull-Planer und Charakter-Planer)
     ticketsOn(isoD){ const ev = EVX(); return ev ? ev.tickets(S.startDate||today, isoD, !!S.todayDone) : {sp:0, ur:0}; },
@@ -1934,7 +1903,9 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
   function esc(s){ return String(_n(_t(String(s)))).replace(/[&<>"]/g, c=>({'&':'&amp;','<':_t('&lt;'),'>':_t('&gt;'),'"':'&quot;'}[c])); }
   const dfDay = LDateTimeFormat({day:'2-digit',month:'2-digit',year:'numeric'});
   function fmtD(s){ return s ? dfDay.format(parse(String(s).slice(0,10))) : '–'; }
-  (function rollForward(){
+  let rollDone = false;
+  function rollForward(){
+    if(rollDone) return; rollDone = true;
     const sd = S.startDate || today;
     const n = daysBetween(sd, today);
     if(n > 0){
@@ -1942,8 +1913,8 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
       S.rolled = {from: sd, old: num(S.cur)};
       S.cur = ser[ser.length-1].bal; S.startDate = today; S.todayDone = false;
     }
-    if(!S.target || S.target < today) S.target = iso(addDays(new Date(),30));
-  })();
+  }
+  if(!S.target || S.target < today) S.target = iso(addDays(new Date(),30));
   function showRoll(){
     const el = $('rollNote');
     if(!S.rolled){ el.hidden = true; return; }
@@ -1952,131 +1923,10 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
     $('rollOk').onclick = ()=>{ S.rolled = null; save(); showRoll(); };
   }
 
-  // ---------- Banner-Plan ----------
-  let BP = {src:'', until:'', b:[]};
-  try { BP = JSON.parse(document.getElementById('bannerData').textContent); } catch(e){}
-  const BANNERS = BP.b.map(a=>({start:a[0], end:a[1], kind:a[2], name:a[3], feat:a[4]}));
-  function nowIso(){ const n=new Date(); return iso(n)+'T'+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); }
-  function bStatus(b){ const t=nowIso(); if(t < b.start) return 'kommt'; if(!b.end || t <= b.end) return 'läuft'; return 'vorbei'; }
-  function lastDay(b){ return b.end ? iso(addDays(parse(b.end.slice(0,10)),-1)) : b.start.slice(0,10); }
-  function rareBadge(r){ return '<span class="badge '+(r==='SP'?'sp':r==='UR'?'ur':'')+'">'+esc(r)+'</span>'; }
-  function stBadge(s){ return s==='läuft'?_t('<span class="badge run">läuft</span>'):s==='kommt'?_t('<span class="badge next">kommt</span>'):_t('<span class="badge old">vorbei</span>'); }
-  function renderBanners(){
-    const showOld = $('bpOld').checked;
-    const open = BANNERS.filter(b=>bStatus(b)!=='vorbei');
-    let rows = showOld ? BANNERS.slice().reverse() : open;
-    if(!rows.length) rows = BANNERS.slice(-4).reverse();
-    $('bpMeta').textContent = _t('Spieldaten vom ')+fmtD(BP.src)+_t(' · Banner bekannt bis ')+fmtD(BP.until);
-    const w = $('bpWarn');
-    if(!open.length){
-      w.hidden = false;
-      w.innerHTML = _t('<b>Für heute ist noch kein Banner bekannt.</b> Deine Spieldateien sind vom ')+fmtD(BP.src)+_t(' und reichen nur bis ')+fmtD(BP.until)+_t('. Hol neue Dateien vom LDPlayer – beim nächsten wöchentlichen Update übernimmt die Seite die neuen Banner und Charaktere automatisch. Bis dahin siehst du unten die letzten bekannten Banner.');
-    } else w.hidden = true;
-    $('bpBody').innerHTML = rows.map(b=>{
-      const s = bStatus(b), ld = lastDay(b);
-      const who = b.feat.map(c=>esc(c[0])+rareBadge(c[1])).join('<br>');
-      return '<tr class="'+(s==='vorbei'?'old':s==='läuft'?'run':'')+'"><td>'+fmtD(b.start)+' – '+fmtD(ld)+'</td><td>'+who+'</td><td>'+esc(b.name)+'<div class="hint">'+esc(b.kind)+'</div></td><td>'+stBadge(s)+'</td><td>'+(s==='vorbei'?'':'<button class="btn" data-d="'+ld+'" data-t="'+esc(b.feat.map(c=>c[0]).join(', '))+_t('">Bis dahin sparen</button>'))+'</td></tr>';
-    }).join('');
-    $('bpBody').querySelectorAll('button[data-d]').forEach(btn=>btn.onclick=()=>{
-      S.mode='date'; S.target=btn.dataset.d; S.tLabel={d:btn.dataset.d, text:btn.dataset.t}; $('target').value=S.target; update();
-      document.getElementById('out').scrollIntoView({behavior:'smooth', block:'center'});
-    });
-    const ch = new Map();
-    for(const b of BANNERS){ if(b.feat.length>1) continue; for(const c of b.feat){
-      const e = ch.get(c[0]) || {name:c[0], rare:c[1], first:b.start, n:0, next:null};
-      const s = bStatus(b);
-      if(s!=='kommt') e.n++; else if(!e.next) e.next=b.start;
-      if(s==='läuft') e.now=true;
-      ch.set(c[0], e);
-    }}
-    const list = [...ch.values()].sort((a,b)=>b.first.localeCompare(a.first));
-    $('chCount').textContent = list.length;
-    $('chBody').innerHTML = list.map(c=>'<tr><td>'+esc(c.name)+rareBadge(c.rare)+'</td><td>'+fmtD(c.first)+'</td><td class="num">'+c.n+'</td><td>'+(c.now?_t('<span class="badge run">läuft jetzt</span>'):c.next?fmtD(c.next):_t('<span class="hint">noch nicht bekannt</span>'))+'</td></tr>').join('');
-  }
-  $('bpOld').addEventListener('change', renderBanners);
-
-  // ---------- Charakter-Planer ----------
-  const PULL = 150;
-  const PULLDIST = (function(){ // Züge bis zum Treffer im SP/UR-Banner (Pity 0)
-    const p=[0]; let surv=1;
-    for(let n=1;n<=140;n++){ const h = n>=140 ? 1 : Math.min(1, .001 + (n>90 ? .0032*(n-90) : 0)); p.push(surv*h); surv*=1-h; }
-    let mean=0, acc=0, p90=140, p50=140; p.forEach((v,i)=>{ mean+=v*i; });
-    for(let i=0;i<p.length;i++){ acc+=p[i]; if(acc>=.5 && p50===140) p50=i; if(acc>=.9){ p90=i; break; } }
-    return {mean:Math.round(mean), p50, p90, cap:140};
-  })();
-  const GOALS = [['mean',_t('Durchschnitt'),PULLDIST.mean],['p90',_t('90 % sicher'),PULLDIST.p90],['cap',_t('Garantie'),PULLDIST.cap]];
-  const CHARS = (BP.c||[]).map(([id,name,rare])=>{
-    const bs = BANNERS.filter(b=>b.feat.some(c=>c[0]===name));
-    const single = bs.filter(b=>b.feat.length===1);
-    const rel = (single[0]||bs[0]||{}).start || null;
-    return {id, name, rare, banners:bs, rel: rel ? rel.slice(0,10) : null};
-  });
-  const relOf = c => c.rel;
-  const released = CHARS.filter(c=>c.rel && c.rel<=today).sort((a,b)=>a.rel.localeCompare(b.rel)||a.id-b.id);
-  const coming   = CHARS.filter(c=>c.rel && c.rel>today).sort((a,b)=>a.rel.localeCompare(b.rel)||a.id-b.id);
-  const unknown  = CHARS.filter(c=>!c.rel).sort((a,b)=>a.id-b.id);
+  // Charakter-Planer und Banner-Plan: lib/charplan.js (rechnet mit lib/diacore.js, Banner aus lib/release.js)
   if(!S.cp) S.cp = {id:null, goal:'p90', tix:0, date:''};
-  function nextBanner(c){ return c.banners.filter(b=>bStatus(b)!=='vorbei').sort((a,b)=>a.start.localeCompare(b.start))[0] || null; }
-  function fillCp(){
-    const sel=$('cpSel'); sel.innerHTML='';
-    const grp=(label,list,fmt)=>{ if(!list.length) return; const og=document.createElement('optgroup'); og.label=label;
-      list.forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=_n(c.name)+' ['+c.rare+'] – '+fmt(c); og.appendChild(o); }); sel.appendChild(og); };
-    grp(_t('Kommt bald (Datum aus Spieldateien)'), coming, c=>fmtD(c.rel));
-    grp(_t('Kommt noch – Datum unbekannt'), unknown, ()=>_t('noch kein Datum'));
-    grp(_t('Schon erschienen (alt → neu)'), released, c=>_t('seit ')+fmtD(c.rel));
-    const def = (coming[0]||unknown[0]||released[released.length-1]||{}).id;
-    if(!CHARS.some(c=>c.id===S.cp.id)) S.cp.id = def;
-    sel.value = S.cp.id;
-    $('cpGoal').innerHTML = GOALS.map(g=>'<option value="'+g[0]+'">'+_t(g[1])+' · '+nf.format(g[2]*PULL)+'</option>').join('');
-    $('cpGoal').value = S.cp.goal; $('cpTix').value = S.cp.tix||0;
-  }
-  function autoDate(c){ const nb = nextBanner(c); return nb ? lastDay(nb) : ''; }
-  function renderPlanner(){
-    const c = CHARS.find(x=>x.id===Number(S.cp.id)); if(!c){ $('cpOut').innerHTML=''; return; }
-    if(S.cp.auto!==false || !S.cp.date) { const a = autoDate(c); if(a || S.cp.auto!==false) S.cp.date = a; }
-    $('cpDate').value = S.cp.date || '';
-    const nb = nextBanner(c);
-    // Info
-    let info;
-    if(!c.rel) info = '<p style="margin:0 0 8px"><b>'+esc(c.name)+'</b>'+rareBadge(c.rare)+_t(' steckt schon in den Spieldateien, hat aber <b>noch kein Banner</b>. Das Datum wird bekannt, sobald es in neuen Spieldateien auftaucht.</p>');
-    else if(c.rel>today) info = '<p style="margin:0 0 8px"><b>'+esc(c.name)+'</b>'+rareBadge(c.rare)+_t(' kommt am <b>')+fmtD(c.rel)+'</b>.</p>';
-    else info = '<p style="margin:0 0 8px"><b>'+esc(c.name)+'</b>'+rareBadge(c.rare)+_t(' ist seit ')+fmtD(c.rel)+_t(' erschienen.')+(nb?'':_t(' Gerade ist kein weiteres Banner (Rerun) bekannt.'))+'</p>';
-    if(c.banners.length) info += _t('<div class="tablewrap"><table class="bp"><thead><tr><th>Banner</th><th>Zeitraum</th><th>Status</th></tr></thead><tbody>')+
-      c.banners.map(b=>'<tr class="'+(bStatus(b)==='vorbei'?'old':bStatus(b)==='läuft'?'run':'')+'"><td>'+esc(b.name)+'<div class="hint">'+esc(b.kind)+'</div></td><td>'+fmtD(b.start)+' – '+fmtD(lastDay(b))+'</td><td>'+stBadge(bStatus(b))+'</td></tr>').join('')+'</tbody></table></div>';
-    $('cpInfo').innerHTML = info;
-    // Ergebnis
-    const g = GOALS.find(x=>x[0]===S.cp.goal)||GOALS[1];
-    const need = Math.max(0, g[2] - num(S.cp.tix)) * PULL;
-    const ser = simulate(3650); const hit = ser.findIndex(p=>p.bal>=need);
-    const enough = hit<0 ? _t('in den nächsten 10 Jahren nicht') : hit===0 ? _t('<b>schon jetzt</b>') : _t('ab <b>')+df.format(ser[hit].d)+'</b>';
-    const out = $('cpOut'); out.classList.remove('good','badt');
-    let html = _t('<div class="hint">Du brauchst (')+esc(g[1])+')</div><div class="result"><span class="gem"></span>'+nf.format(need)+'</div>';
-    const d = S.cp.date;
-    if(d){
-      const n = daysBetween(S.startDate||today, d);
-      if(n<0) html += _t('<div class="hint">Das Datum liegt vor deinem Stand.</div>');
-      else {
-        const evT = (c.rare==='SP'||c.rare==='UR') && window.HFHDia.ticketsOn ? window.HFHDia.ticketsOn(d)[c.rare==='UR'?'ur':'sp'] : 0;
-        const needD = evT ? Math.max(0, g[2] - num(S.cp.tix) - evT) * PULL : need;
-        const bal = simulate(n)[n].bal, diff = bal-needD;
-        out.classList.add(diff>=0?'good':'badt');
-        html += _t('<div class="hint" style="margin-top:6px">Am ')+df.format(parse(d))+(nb&&d===lastDay(nb)?_t(' (letzter Tag von „')+esc(nb.name)+'“)':'')+_t(' hast du <b>')+nf.format(bal)+'</b></div>'+
-          '<div class="result" style="font-size:24px">'+(diff>=0?_t('✓ Reicht – ')+nf.format(diff)+_t(' übrig'):_t('✗ Es fehlen ')+nf.format(-diff))+'</div>'+
-          (evT && EVX() ? '<div class="hint">🎪 '+esc(EVX().t().cpTix(nf.format(evT), c.rare))+'</div>' : '');
-      }
-    } else html += _t('<div class="hint" style="margin-top:6px">Kein Datum bekannt – trag bei „Bis wann“ ein, bis wann du sparen willst.</div>');
-    html += _t('<div class="hint">Genug Diamanten hast du ')+enough+'.</div>';
-    out.innerHTML = html;
-  }
-  window.HFHcp = renderPlanner;
-  fillCp();
-  $('cpSel').addEventListener('change', ()=>{ S.cp.id=Number($('cpSel').value); S.cp.auto=true; S.cp.date=''; update(); });
-  $('cpGoal').addEventListener('change', ()=>{ S.cp.goal=$('cpGoal').value; update(); });
-  $('cpTix').addEventListener('input', ()=>{ S.cp.tix=num($('cpTix').value); update(); });
-  $('cpTix').addEventListener('change', ()=>{ if($('cpTix').value!=='') $('cpTix').value = S.cp.tix; });
-  $('cpDate').addEventListener('input', ()=>{ S.cp.date=$('cpDate').value; S.cp.auto=false; update(); });
 
-  bindInputs(); renderSources(); update(); showRoll(); renderBanners();
+  bindInputs(); renderSources(); update(); showRoll();
 
   // ---------- Spielwerte laden + Tutorial ----------
   const src = (n) => S.sources.find((s) => s.name === n);
@@ -2131,7 +1981,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
   function tutAuto(){ if(location.hash!=='#diamanten'){ if(!tut.hidden){ tut.hidden = true; tutApply(); } return; } /* andere Unterseite: Tutorial nicht darüber stehen lassen */ let seen = '1'; try{ seen = localStorage.getItem(KEY+'-tut'); }catch(e){} if(!seen && tut.hidden) tutOpen(); }
   addEventListener('hashchange', tutAuto); setTimeout(tutAuto, 300);
 
-  window.HFHDiaRe = ()=>{ if(diaHidden()){ lazyRe = true; return; } lazyRe = false; renderSources(); fillCp(); update(); showRoll(); renderBanners(); tutLabels(); if(!tut.hidden) tutDraw(); };
+  window.HFHDiaRe = ()=>{ if(!rollDone && EVX() && window.HFHW){ rollForward(); $('cur').value = S.cur; $('startDate').value = S.startDate; $('todayDone').checked = !!S.todayDone; save(); } if(diaHidden()){ lazyRe = true; return; } lazyRe = false; renderSources(); update(); showRoll(); tutLabels(); if(!tut.hidden) tutDraw(); };
   $('cur').addEventListener('input', ()=>{ if(S.rolled){ S.rolled=null; save(); showRoll(); } });
   $('startDate').addEventListener('input', ()=>{ if(S.rolled){ S.rolled=null; save(); showRoll(); } });
   // Seite über Mitternacht offen gelassen: neu laden, damit das Datum stimmt
@@ -2486,12 +2336,13 @@ if (S.lang !== "en") document.write('<script src="lib/tr-game.js"><\/script>');
 <script src="lib/simacc.js"></script>
 <script src="lib/vidmeta.js"></script>
 <script src="lib/wiki.js"></script>
-<script src="lib/diaev.js?v=1"></script>
+<script src="lib/diaev.js?v=3"></script>
 <script src="lib/search.js"></script>
 <script src="lib/x3-start.js"></script>
 <script src="lib/packs-data.js?v=1"></script>
 <script src="lib/packs.js?v=1"></script>
-<script src="lib/pullplan.js?v=7"></script>
+<script src="lib/pullplan.js?v=8"></script>
+<script src="lib/charplan.js?v=1"></script>
 <script src="../com/lib.js?v=2"></script>
 <script src="lib/vidcom.js?v=2"></script>
 </body>
