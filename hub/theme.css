@@ -189,6 +189,8 @@ html[data-hub] .hub-pinned .hp-tools button { appearance:none; border:1px solid 
 html[data-hub] .hub-pinned .hp-tools button:hover { border-color:var(--accent, #63d4e2); color:var(--accent, #63d4e2); }
 html[data-hub] .hub-pinned .hp-grid { order:2; flex:1; min-width:0; display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; }
 html[data-hub] .hub-pinned .hp-grid::-webkit-scrollbar { display:none; }
+/* Mit der Maus: erst teilen sich alle Pins die Zeile (Namen werden kürzer), dann kommt ein schmaler Balken; das Mausrad schiebt die Zeile (shell.js) */
+@media (hover:hover) and (min-width:761px) { html[data-hub] .hub-pinned .hp-grid { scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.28) transparent; } html[data-hub] .hub-pinned .hp-grid::-webkit-scrollbar { display:block; height:6px; } }
 html[data-hub] .hub-pinned .hp-it { flex:none; max-width:228px; display:flex; align-items:stretch; min-width:0; border:1px solid rgba(255,255,255,.12); border-radius:10px; background:rgba(255,255,255,.04); }
 html[data-hub] .hub-pinned .hp-it:hover { border-color:var(--accent, #63d4e2); }
 html[data-hub] .hub-pinned .hp-go { appearance:none; flex:1; min-width:0; display:flex; align-items:center; gap:8px; padding:4px 11px 4px 5px; border:0; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
@@ -202,6 +204,7 @@ html[data-hub] .hub-pinned.ed h2 { flex:1; }
 html[data-hub] .hub-pinned.ed .hp-grid { order:4; flex:1 0 100%; display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); overflow:visible; }
 html[data-hub] .hub-pinned.ed .hp-it { max-width:none; }
 html[data-hub] .hub-pinned.ed .hp-go small { display:block; }
+@media (min-width:761px) { html[data-hub] .hub-pinned:not(.ed) .hp-it { flex:0 1 auto; min-width:148px; } }
 @media (max-width:760px) { html[data-hub] .hub-pinned { flex-wrap:wrap; } html[data-hub] .hub-pinned h2 { flex:1; } html[data-hub] .hub-pinned .hp-grid { order:4; flex:1 0 100%; } }
 html[data-hub] .hub-pinned .hp-ed { display:flex; align-items:center; padding-right:4px; }
 html[data-hub] .hub-pinned .hp-ed button { appearance:none; border:0; background:transparent; color:inherit; opacity:.7; cursor:pointer; padding:6px 5px; font-size:11px; border-radius:6px; }

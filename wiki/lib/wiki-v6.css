@@ -600,7 +600,7 @@
 .wk .wn-t b { font: 800 15px var(--f-display); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .wk .wn-tag { font: 800 10px var(--f-display); letter-spacing: .06em; padding: 2px 6px; border-radius: 5px; border: 1px solid #63d4e2; color: #63d4e2; white-space: nowrap; }
 .wk .wn-tag.rr { border-color: #f5c451; color: #f5c451; }
-.wk .wn-t small .wn-tag { font-style: normal; margin-right: 6px; padding: 1px 5px; }
+.wk .wn-t small .wn-tag { display: inline-block; font-style: normal; line-height: 1.15; margin-right: 6px; padding: 1px 5px; }
 @media (min-width: 901px) and (max-width: 1100px) { .wk .wk-next .wn-row { grid-template-columns: 30px minmax(0, 1fr); } .wk .wk-next .wn-t { grid-column: 2; flex-flow: row wrap; align-items: baseline; gap: 0 8px; } .wk .wk-next .wn-t > * { flex: none; } }   /* schmale dritte Spalte: Zeit unter den Namen */
 .wk .wk-next { display: flex; flex-direction: column; }
 .wk .wn-mid { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(99,212,226,.12); }
@@ -630,7 +630,6 @@
 .wk .wk-tile.sm img { right: -8px; top: 2px; width: 66px; }
 .wk .wk-tile.sm b { font-size: 14.5px; hyphens: auto; hyphenate-limit-chars: 12; }   /* „zusammenstellen“ lief unter das Bild */
 .wk .wk-tile.sm span { display: none; }
-@media (max-width: 340px) { .wk .wk-tile.sm { padding-right: 12px; } .wk .wk-tile.sm img { display: none; } }   /* sehr schmale Handys: „diamonds?“ ragte in das Bild und aus der Kachel */
 @media (max-width: 1100px) { .wk .wk-tiles.six { grid-template-columns: repeat(3, minmax(0, 1fr)); } .wk .wk-tile { padding-right: 96px; } .wk .wk-tile img { width: 92px; } }
 .wk .wk-news { list-style: none; margin: 0; padding: 0; }
 .wk .wk-news li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(99,212,226,.1); color: var(--ink-2); font-size: 13.5px; }
@@ -676,6 +675,7 @@
   .wk .wk-cl.wk-apk { order: -1; }   /* am Handy zuerst die App, der Client läuft nur am PC */
   .wk .wk-cl .h-btns { grid-column: 1 / -1; } .wk .wk-cl .h-btns > * { flex: 1 1 auto; white-space: nowrap; }
 }
+@media (max-width: 340px) { .wk .wk-tile.sm { padding-right: 12px; } .wk .wk-tile.sm img { display: none; } }   /* sehr schmale Handys: „diamonds?“ ragte in das Bild und aus der Kachel */
 .wk .wk-tasks .wk-h2 { font-size: 22px; }
 .wk .wk-more { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 /* Handy-Startseite kompakt (13.12.2026): lange Kästen gekürzt, Knopf klappt auf */

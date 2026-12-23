@@ -1232,7 +1232,8 @@
   function putPanel(d, after, cls) {
     const html = panelHtml(); let el = d.querySelector(".hub-pinned");
     if (!html) { if (el) el.remove(); return; }
-    if (!el) { el = d.createElement("section"); el.className = "hub-pinned " + cls; el.setAttribute("aria-label", PN[L()].head); }
+    if (!el) { el = d.createElement("section"); el.className = "hub-pinned " + cls; el.setAttribute("aria-label", PN[L()].head);
+      el.addEventListener("wheel", e => { const g = el.querySelector(".hp-grid"), v = g ? g.scrollLeft : 0; if (g && !e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { g.scrollLeft += e.deltaY; if (g.scrollLeft !== v) e.preventDefault(); } }, { passive: false }); }
     if (el.previousElementSibling !== after) after.after(el);
     el.classList.toggle("ed", pinEdit);
     if (el.__h !== html) { el.__h = html; el.innerHTML = html; }

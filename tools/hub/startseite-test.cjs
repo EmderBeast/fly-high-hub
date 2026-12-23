@@ -82,6 +82,9 @@ const fehlend = t => Object.entries(t).filter(([, s]) => { const e = document.qu
       const z = () => f.evaluate(() => { const e = document.querySelector(".hub-pinned"), g = e.querySelector(".hp-grid"); return { h: Math.round(e.getBoundingClientRect().height), n: e.querySelectorAll(".hp-it").length, scroll: g.scrollWidth > g.clientWidth + 1 }; }), a = await z();
       ok(a.n === 6 && a.h <= max, `${w}: sechs angepinnte Seiten brauchen eine Zeile (${a.h} Pixel)`);
       if (!handy) ok(n.tief + 90 <= 720, `${w}: auch damit sind alle neun Fragen ohne Scrollen zu sehen (${Math.round(n.tief + 90)} von 720)`);
+      if (!handy) { const viele = await open(w, h, handy, { "hfh:pins": JSON.stringify(Array.from({ length: 11 }, (_, i) => ({ id: "art:p" + i, h: "wiki/player-5703", k: "art", t: PINS[i % 6][2], d: i + 1 }))) }), g = await viele.f.waitForSelector(".hub-pinned .hp-grid"), b = await g.boundingBox();
+        await viele.p.mouse.move(b.x + 200, b.y + 20); await viele.p.mouse.wheel(0, 300); await viele.p.waitForTimeout(250);
+        ok(await g.evaluate(e => e.scrollLeft > 0), `${w}: elf Pins, das Mausrad schiebt die Zeile weiter`); await viele.p.context().close(); }
       await f.click(".hub-pinned [data-pinedit]"); await p.waitForTimeout(200); const e = await z(); ok(e.n === 6 && !e.scroll && await f.locator(".hub-pinned [data-pinrm]").count() === 6, `${w}: beim Bearbeiten stehen alle sechs mit Pfeilen und ✕ da`);
       await f.click(".hub-pinned [data-pinedit]"); await p.waitForTimeout(200); ok((await z()).h === a.h, `${w}: danach wieder eine Zeile`); ok(n.ueber <= 0, `${w}: Angepinntes macht die Seite nicht breiter`); await p.context().close(); } };
   const klein = async () => { for (const [w, h] of [[390, 844], [360, 740]]) {
