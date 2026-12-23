@@ -97,6 +97,11 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   pruef(!leer.length, 'beim Blättern kommen alle Bilder', leer.slice(0, 3).join(' '));
   pruef(holte.some(([u]) => u === '/wiki/lib/hfh-data.js') && await w.evaluate(() => !HFHLade.fertig('players')), 'erste Berührung holt die vollen Spieldaten vorab');
   pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu();
+  // Was erst beim Blättern dazukommt (Kapitel und Kommentare unter dem Video, Bilder), schiebt nichts weg: ihr Platz ist von Anfang an frei
+  bremse = (u) => (/\/(videos\.json|com\/lib\.js)$/.test(u) ? 700 : 0); p = await auf('/#wiki/home'); w = await p.wiki(); await w.locator('.wk-hero').waitFor({ timeout: 30000 }); await p.waitForFunction(() => !document.getElementById('load').classList.contains('on'), null, { timeout: 30000 }); await warte(500);
+  const ruck = await w.evaluate(async () => { let s = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) s += e.value; }).observe({ type: 'layout-shift' }); const r = document.scrollingElement, warte = (ms) => new Promise((ok) => setTimeout(ok, ms)), ch = document.querySelector('#tab-wiki .ev-vid .vidCh'), leer = !ch.childNodes.length;
+    r.scrollTo(0, ch.getBoundingClientRect().top + r.scrollTop - innerHeight / 2); await warte(1800); const voll = ch.childNodes.length > 0 && !!ch.nextElementSibling; for (let y = r.scrollTop; y < r.scrollHeight; y += 400) { r.scrollTo(0, y); await warte(80); } await warte(500); return { s, leer, voll }; });
+  pruef(ruck.leer && ruck.voll && ruck.s < 0.002, 'beim Blättern rückt nichts', JSON.stringify(ruck)); await p.zu(); bremse = null;
   // Bilder hängen im Netz: die Seite steht trotzdem (der Hub zeigt das Wiki erst, wenn sein Rahmen fertig geladen ist)
   let los = 0; bremse = (u) => (/\/wiki\/(img|vid)\//.test(u) ? Math.max(0, los - Date.now()) : 0); los = Date.now() + 9000;
   p = await auf('/#wiki/home'); w = await p.wiki(); await p.waitForFunction(() => !document.getElementById('load').classList.contains('on'), null, { timeout: 30000 });
