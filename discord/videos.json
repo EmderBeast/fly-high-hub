@@ -6326,6 +6326,44 @@
     }
    ]
   },
+  "sp-6101-2026-12-23": {
+   "t": "Kei Tsukishima (Halloween): skills, teams and the math",
+   "voice": "f",
+   "sig": "st2:f:5665143",
+   "d": 57,
+   "parts": [
+    {
+     "u": "wiki/vid/dc/sp-6101-2026-12-23/1.mp4",
+     "b": 5381235,
+     "s": 0,
+     "e": 57
+    }
+   ],
+   "full": {
+    "u": "wiki/vid/dc/sp-6101-2026-12-23/1.mp4",
+    "b": 5381235,
+    "w": 1920,
+    "h": 1080
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Tsukishima Halloween"
+    },
+    {
+     "s": 16,
+     "t": "Skills"
+    },
+    {
+     "s": 44,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 45,
+     "t": "That's Tsukishima"
+    }
+   ]
+  },
   "sp-6102-2026-12-13": {
    "t": "Tadashi Yamaguchi (Halloween): skills, teams and the math",
    "voice": "f",
@@ -6996,6 +7034,210 @@
     },
     {
      "s": 851,
+     "t": "Summary"
+    }
+   ]
+  },
+  "sp-long-2026-12-23": {
+   "t": "Every upcoming SP in depth (long)",
+   "voice": "f",
+   "sig": "st2:f:hls:98:69384972",
+   "d": 816,
+   "parts": [
+    {
+     "u": "wiki/vid/dc/sp-long-2026-12-23/1.mp4",
+     "b": 7772059,
+     "s": 0,
+     "e": 109
+    },
+    {
+     "u": "wiki/vid/dc/sp-long-2026-12-23/2.mp4",
+     "b": 7960721,
+     "s": 109,
+     "e": 218
+    },
+    {
+     "u": "wiki/vid/dc/sp-long-2026-12-23/3.mp4",
+     "b": 8183794,
+     "s": 218,
+     "e": 327
+    },
+    {
+     "u": "wiki/vid/dc/sp-long-2026-12-23/4.mp4",
+     "b": 7846939,
+     "s": 327,
+     "e": 428
+    },
+    {
+     "u": "wiki/vid/dc/sp-long-2026-12-23/5.mp4",
+     "b": 7791316,
+     "s": 428,
+     "e": 529
+    },
+    {
+     "u": "wiki/vid/dc/sp-long-2026-12-23/6.mp4",
+     "b": 7830889,
+     "s": 529,
+     "e": 629
+    },
+    {
+     "u": "wiki/vid/dc/sp-long-2026-12-23/7.mp4",
+     "b": 7899292,
+     "s": 629,
+     "e": 730
+    },
+    {
+     "u": "wiki/vid/dc/sp-long-2026-12-23/8.mp4",
+     "b": 5991633,
+     "s": 730,
+     "e": 816
+    }
+   ],
+   "full": {
+    "u": "wiki/vid/dc/sp-long-2026-12-23/full.mp4",
+    "b": 25075258,
+    "w": 960,
+    "h": 540
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Every upcoming SP in depth"
+    },
+    {
+     "s": 18,
+     "t": "How to read it"
+    },
+    {
+     "s": 38,
+     "t": "Bokuto ScF · ≈ Mar 17"
+    },
+    {
+     "s": 59,
+     "t": "Bokuto ScF · CC + Peak"
+    },
+    {
+     "s": 94,
+     "t": "Sugawara WS · ≈ Jul 7"
+    },
+    {
+     "s": 117,
+     "t": "Sugawara WS · CC + Peak"
+    },
+    {
+     "s": 152,
+     "t": "Komi ScF · ≈ Apr 14"
+    },
+    {
+     "s": 173,
+     "t": "Komi ScF · CC + Peak"
+    },
+    {
+     "s": 204,
+     "t": "Konoha ScF · ≈ Mar 31"
+    },
+    {
+     "s": 228,
+     "t": "Konoha ScF · CC + Peak"
+    },
+    {
+     "s": 253,
+     "t": "Aran WS · ≈ Jun 23"
+    },
+    {
+     "s": 276,
+     "t": "Aran WS · CC + Peak"
+    },
+    {
+     "s": 304,
+     "t": "Kuroo Flag · ≈ Feb 17"
+    },
+    {
+     "s": 328,
+     "t": "Kuroo Flag · CC + Peak"
+    },
+    {
+     "s": 348,
+     "t": "Kita FF · Jan 6"
+    },
+    {
+     "s": 372,
+     "t": "Kita FF · CC + Peak"
+    },
+    {
+     "s": 399,
+     "t": "Yamaguchi Hw · ≈ May 12"
+    },
+    {
+     "s": 420,
+     "t": "Yamaguchi Hw · CC + Peak"
+    },
+    {
+     "s": 453,
+     "t": "Hanamaki BB · Dec 23"
+    },
+    {
+     "s": 474,
+     "t": "Hanamaki BB · CC + Peak"
+    },
+    {
+     "s": 503,
+     "t": "Tsukishima Hw · ≈ Apr 28"
+    },
+    {
+     "s": 524,
+     "t": "Tsukishima Hw · CC + Peak"
+    },
+    {
+     "s": 546,
+     "t": "Yaku FF · Dec 23"
+    },
+    {
+     "s": 570,
+     "t": "Yaku FF · CC + Peak"
+    },
+    {
+     "s": 590,
+     "t": "Suna FF · ≈ Jan 20"
+    },
+    {
+     "s": 613,
+     "t": "Suna FF · CC + Peak"
+    },
+    {
+     "s": 636,
+     "t": "Terushima FF · ≈ Feb 3"
+    },
+    {
+     "s": 659,
+     "t": "Terushima FF · CC + Peak"
+    },
+    {
+     "s": 682,
+     "t": "Sawamura Flag · ≈ Mar 3"
+    },
+    {
+     "s": 703,
+     "t": "Sawamura Flag · CC + Peak"
+    },
+    {
+     "s": 719,
+     "t": "Sakusa WB · ≈ May 26"
+    },
+    {
+     "s": 742,
+     "t": "Sakusa WB · CC + Peak"
+    },
+    {
+     "s": 760,
+     "t": "Komori WB · ≈ Jun 9"
+    },
+    {
+     "s": 779,
+     "t": "Komori WB · CC + Peak"
+    },
+    {
+     "s": 799,
      "t": "Summary"
     }
    ]
