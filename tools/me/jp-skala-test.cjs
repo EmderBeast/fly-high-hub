@@ -68,6 +68,14 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
   const mitWechsel = lauf({ gl: [cc(A, 80)], jp: [cc(B, 90, [1, ...B.slice(1)])] }, [...A, ...B]);
   ok(f1(x.r.cc.now.v) === '80.0' && f1(mitWechsel.r.cc.now.v) === '80.0' && mitWechsel.r.cc.plan.pick.join() === '1' && f1(mitWechsel.r.cc.plan.v) === '135.0', 'JP-Team zählt erst, wenn auch der Einwechselspieler da ist');
 
+  // Peak: gemessen mit 2 auf der Bank. Gibt es die Karte in Global noch nicht, zählt das Team nicht als vollständig
+  const bank = daten({ atk: [pk(1, A, 60), Object.assign(pk(0, B, 82), { e: [], bench: [2] })] }), heuteAtk = O => f1(S.plan(bank, konto(O)).peak.now.atk.v);
+  ok(heuteAtk([...A, ...B]) === '60.0' && heuteAtk([...A, ...B, 2]) === '82.0', 'Peak: ein JP-Team zählt erst, wenn auch die Karte auf der Bank da ist, die es hier noch nicht gibt');
+  // Noch kein Team: am nächsten dran ist das Team aus Japan, dem eine Karte fehlt, nicht das aus Global, dem drei fehlen
+  x = lauf({ gl: [cc(A, 80)], jp: [cc(B, 60)], atk: [pk(1, A, 60), pk(0, B, 70)] }, [...A.slice(3), ...B.slice(1)]);
+  const nah = S.overview(daten({ gl: [cc(A, 80)], jp: [cc(B, 60)], atk: [pk(1, A, 60), pk(0, B, 70)] }), 'gl', new Set([...A.slice(3), ...B.slice(1)]), TAG);
+  ok(x.r.cc.close[0].r.id === 21 && x.r.cc.close[0].miss.join() === '21' && nah.atk.close[0].miss.join() === '21' && nah.cc.gains[0].id === 21 && /Team rund um K21 \(90\.0 %, dir fehlt K21, gemessen mit Teams aus Japan\)/.test(x.de), 'noch kein Team: Am nächsten dran ist das Team, dem nur eine Karte fehlt, egal aus welcher Liste');
+
   // Das Banner ist vorbei: 2 gibt es in Global, aber nur die JP-Liste kennt sie. 1 steht erst in den Spieldateien, noch ohne Tag
   const vorbei = daten({ gl: [cc(A, 80)], jp: [cc(mit(2), 66), cc(mit(1), 70)] }), fast = [...A, ...B.slice(1)]; Object.assign(vorbei.rel, { gl: [], chars: [[2, '2026-12-09', '2026-06-12', 1], [1, '', '2026-09-18', 1]] });
   const vw = S.plan(vorbei, konto(fast)).wish, vu = S.overview(vorbei, 'gl', new Set(fast), TAG).cc.gains, zeig = (a, k) => a.map(x => 'K' + x.id + ' +' + f1(x[k])).join(', ') || 'nichts';

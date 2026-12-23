@@ -85,13 +85,13 @@
   // Dein stärkstes Team je Seite (k = cc, def, atk) mit den Karten, die du hast (has), und denen aus x dazu.
   // In Global zählen immer beide Listen: Karten, die es hier noch nicht gibt (oder die die Global-Tierliste noch nicht kennt), stehen nur in
   // den JP-Listen (CC umgerechnet, siehe inGlobal; Peak: die Gegner in Japan sind stärker, der Wert ist also eher zu niedrig).
-  // Ein JP-Team braucht auch seine Wechsel (und einen Libero, den es hier noch nicht gibt), sonst stünde ein Wert da, den hier niemand erreicht.
+  // Ein JP-Team braucht auch seine Wechsel (und Libero oder Bankspieler, die es hier noch nicht gibt), sonst stünde ein Wert da, den hier niemand erreicht.
   // after(k, x) = {v, r: Team, jp: steht nur in der JP-Liste}, heute = ohne neue Karte, own = bestes Team aus der Liste der eigenen Region
   function strongest(D, reg, has) {
     const cr = ccRows(D, reg), pr = { def: peakRows(D, reg, 'def'), atk: peakRows(D, reg, 'atk') }, mem = t => t.s.concat(t.e || [], t.bench || [], [t.li]);
     const set = a => new Set(a.filter(Boolean)), inCC = set(cr.flatMap(r => r.s)), inPeak = set(pr.def.concat(pr.atk).flatMap(mem));
     const J = reg === 'gl' ? (() => {
-      const here = set([...cr.flatMap(mem), ...inPeak]), need = r => Object.assign({}, r, { need: [...set(r.s.concat(r.e || [], here.has(r.li) ? [] : [r.li]))] });
+      const here = set([...cr.flatMap(mem), ...inPeak]), need = r => Object.assign({}, r, { need: [...set(r.s.concat(r.e || [], (r.bench || []).concat(r.li).filter(id => !here.has(id))))] });
       const cj = ccRows(D, 'jp').map(r => need(inGlobal(r, D.cc.jpTop))), pj = { def: peakRows(D, 'jp', 'def').map(need), atk: peakRows(D, 'jp', 'atk').map(need) };
       return { rows: { cc: cj, def: pj.def, atk: pj.atk }, inC: set(cj.flatMap(r => r.s)), inP: set(pj.def.concat(pj.atk).flatMap(mem)) };
     })() : null;
@@ -111,9 +111,9 @@
   // „Für dich“ und „Banner-Wert“ (me/app.js), aus derselben Rechnung wie der Plan. Je Seite (cc, def, atk):
   // best = dein Team von heute, alt = weitere, die gehen, gains = Karten, von denen eine allein reicht (d = Gewinn), near = zwei fehlen noch,
   // close = am nächsten dran, solange noch keins geht, top = das stärkste Team der eigenen Liste
-  function overview(D, reg, O, now) {
-    now = now || new Date();
-    const S = strongest(D, reg === 'jp' ? 'jp' : 'gl', id => O.has(id)), uniq = a => [...new Set(a)], raus = erschienen(D, now), t = now.toISOString().slice(0, 16);
+  function overview(D, reg, O, now, S) {
+    now = now || new Date(); S = S || strongest(D, reg === 'jp' ? 'jp' : 'gl', id => O.has(id));
+    const uniq = a => [...new Set(a)], raus = erschienen(D, now), t = now.toISOString().slice(0, 16);
     // Teams aus der JP-Liste nur, wenn man die fehlenden Karten in Global schon holen kann oder ihr Banner feststeht
     const geplant = new Set((D.rel.gl || []).filter(b => b[1] >= t).flatMap(b => b[4])), holbar = id => raus(id) || geplant.has(id) || S.inCC.has(id) || S.inPeak.has(id);
     const fehlt = ids => uniq(ids.filter(id => id && !O.has(id)));
@@ -127,7 +127,7 @@
         const p = r.miss.slice().sort().join(); if (r.miss.length === 2 && !paar.has(p)) paar.set(p, r);
       }
       return { best, base, alt: ok.slice(1).filter(r => wer(r) !== wer(best)).slice(0, 2), gains: [...gain.values()], near: [...paar.values()].slice(0, 4),
-        close: best ? [] : eigen.sort((a, b) => a.miss.length - b.miss.length || v(b) - v(a)).slice(0, 3), top: eigen.reduce((a, r) => !a || v(r) > v(a) ? r : a, null) };
+        close: best ? [] : alle.sort((a, b) => a.miss.length - b.miss.length).slice(0, 3), top: eigen.reduce((a, r) => !a || v(r) > v(a) ? r : a, null) };
     };
     return Object.fromEntries(SIDES.map(k => [k, seite(k)]));
   }
@@ -223,7 +223,7 @@
     const R = { reg, now: now.toISOString(), goal, money, cc: null, peak: null, swap: null, wish: null };
 
     const cands = upcoming(D, reg, now).filter(c => !has(c.id));
-    const { cr, pr, J, inCC, inPeak, own, after, heute } = strongest(D, reg, has);   // Peak: Abwehr und Angriff getrennt, Wert für den Plan = Mittel
+    const SV = strongest(D, reg, has), { cr, pr, J, inCC, inPeak, own, after, heute } = SV;   // Peak: Abwehr und Angriff getrennt, Wert für den Plan = Mittel
     const base = own('cc'), baseV = base ? base.v : 0, pBase = { def: own('def'), atk: own('atk') }, pBaseV = { def: pBase.def ? pBase.def.sc : 0, atk: pBase.atk ? pBase.atk.sc : 0 };
 
     // zwei Karten entfernt: X + eine weitere fehlende Karte Y ergeben ein noch besseres Team (z. B. Trio-Banner, Rerun)
@@ -255,7 +255,7 @@
     const desc = (p, value) => p ? { pick: [...p.pick], v: value(p.pick), d: value(p.pick) - value(new Set()), steps: p.sim.steps, spent: p.sim.spent,
       short: !p.pick.size && optimize(cands, Object.assign({}, money, { dia: 1e12 }), goal, now, value).pick.size > 0 } : null;
     R.cands = info;
-    const close = base ? [] : cr.map(r => ({ r, miss: [...new Set(r.s.filter(id => id && !has(id)))] })).sort((a, b) => a.miss.length - b.miss.length || b.r.v - a.r.v).slice(0, 3);
+    const close = overview(D, reg, O, now, SV).cc.close.map(r => ({ r, miss: r.miss }));
     R.cc = { base, baseV, complete: !!base, close, now: heute.cc, jpBase: heute.cc.jp ? heute.cc.v : null, plan: desc(ccPlan, ccValue), best: ccValue(new Set(cands.map(c => c.id))) };
     R.peak = { base: pBase, baseV: pBaseV, complete: { def: !!pBase.def, atk: !!pBase.atk }, now: { def: heute.def, atk: heute.atk }, plan: desc(pkPlan, pkValue) };
     // Abwehr und Angriff nach dem Plan einzeln: Fehlt eine Seite noch ganz, sagt das Mittel nichts
@@ -487,7 +487,7 @@
     };
     L.push('');
     L.push('CC: ' + (ccNow > 0 ? t('Dein bestes Team schafft jetzt ', 'Your best team now makes ') + pc(ccNow) + t(' der Punkte vom heute stärksten Team', " of the points of today's strongest team") + ` (${[around(c.now.r), c.now.jp ? JPT : ''].filter(Boolean).join(', ')}).`
-      : t('Mit deinen Karten ist noch keins der gemessenen Teams vollständig.', 'Your cards do not complete any of the measured teams yet.') + (c.close.length ? t(' Am nächsten dran: ', ' You are closest to: ') + c.close.map(x => t(`das Team rund um ${nm(x.r.id)}`, `the team around ${nm(x.r.id)}`) + ` (${pc(x.r.v)}, ${x.miss.length === 1 ? t('dir fehlt', 'you are missing') : t('dir fehlen', 'you are missing')} ${and(x.miss.map(nm))})`).join('; ') + '.' : '')));
+      : t('Mit deinen Karten ist noch keins der gemessenen Teams vollständig.', 'Your cards do not complete any of the measured teams yet.') + (c.close.length ? t(' Am nächsten dran: ', ' You are closest to: ') + c.close.map(x => t(`das Team rund um ${nm(x.r.id)}`, `the team around ${nm(x.r.id)}`) + ` (${pc(x.r.v)}, ${x.miss.length === 1 ? t('dir fehlt', 'you are missing') : t('dir fehlen', 'you are missing')} ${and(x.miss.map(nm))}${x.r.jp ? ', ' + JPT : ''})`).join('; ') + '.' : '')));
     R.cands.filter(x => x.cc >= MIN_GAIN).sort((a, b) => b.cc - a.cc).slice(0, 4).forEach(x => L.push('  • ' + line(x, ccTxt, pkTxt)));
     L.push('  Plan: ' + planTxt(c.plan, 'cc'));
     L.push('');
