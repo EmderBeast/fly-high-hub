@@ -3,14 +3,14 @@
 // im Dienst selbst vorbeigeht. Jede Antwort sagt dem Browser außerdem, dass sie nur das ist, was in content-type steht (_headers gilt hier nicht).
 import { addError } from "../../chat-api/status.js";
 
-export async function onRequest(ctx) {
-  const { request, next } = ctx; let r;
+export async function onRequest({ request, env, next, waitUntil }) {
+  let r;
   try { r = await next(); }
   catch (e) {
     console.log(`[api] ${request.method} ${new URL(request.url).pathname}: ${(e && e.stack) || e}`);
     r = Response.json({ error: "server" }, { status: 500, headers: { "cache-control": "no-store" } });
   }
-  countError(ctx, r);
+  countError({ request, env, waitUntil }, r.status);
   try { r.headers.set("x-content-type-options", "nosniff"); }
   catch (e) { r = new Response(r.body, r); r.headers.set("x-content-type-options", "nosniff"); }   // Weiterleitungen haben feste Kopfzeilen: Kopie
   return r;
@@ -18,8 +18,8 @@ export async function onRequest(ctx) {
 
 /** Fehler zählen für /status/ (chat-api/status.js), je Stunde und Dienst. Läuft nebenher: niemand wartet darauf, und die Antwort bleibt, wie
  *  sie ist. 503 (abgeschaltet, gerade viel los) und 507 (Speicher voll) sind gewollte Antworten und zählen nicht. */
-function countError(ctx, { status }) {
+function countError({ request, env, waitUntil }, status) {
   try {
-    if (status >= 500 && status !== 503 && status !== 507 && ctx.env.ACCOUNTS_DB) ctx.waitUntil(addError(ctx.env.ACCOUNTS_DB, new URL(ctx.request.url).pathname));
+    if (status >= 500 && status !== 503 && status !== 507 && env.ACCOUNTS_DB) waitUntil(addError(env.ACCOUNTS_DB, new URL(request.url).pathname));
   } catch (e) { /* zählen darf nie stören */ }
 }
