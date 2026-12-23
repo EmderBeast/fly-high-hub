@@ -20,6 +20,14 @@
 html[data-hub-app="shell"][data-hub-theme="light"] {
   --h-bg:#eef4f6; --h-bar:#ffffff; --h-card:#ffffff; --h-card-hi:#e3eef2; --h-up:#d5e5eb; --h-line:#c9dbe2; --h-line-hi:#9dbac5; --h-on:#0b1c27; --h-text:#23404c; --h-dim:#4c6974; --h-faint:#516d79; --h-sel:#127182; --h-on-sel:#ffffff; --h-good:#1c7a40; --h-warn:#8a6400; --h-bad:#c02639; --h-cc:#8a5200; --h-peak:#2c5fc0; --h-sel-soft:rgba(18,113,130,.14);
 }
+html[data-hub-acc="orange"] { --h-sel:#f6a53a; --h-sel-soft:rgba(246,165,58,.17); }
+html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="orange"] { --h-sel:#9a5600; --h-sel-soft:rgba(154,86,0,.14); }
+html[data-hub-acc="green"] { --h-sel:#5fd88a; --h-sel-soft:rgba(95,216,138,.17); }
+html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="green"] { --h-sel:#1c7a40; --h-sel-soft:rgba(28,122,64,.14); }
+html[data-hub-acc="violet"] { --h-sel:#ae94ff; --h-sel-soft:rgba(174,148,255,.17); }
+html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="violet"] { --h-sel:#6a45d8; --h-sel-soft:rgba(106,69,216,.14); }
+html[data-hub-acc="pink"] { --h-sel:#ff7eb6; --h-sel-soft:rgba(255,126,182,.17); }
+html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="pink"] { --h-sel:#c0286d; --h-sel-soft:rgba(192,40,109,.14); }
 /* tokens:end */
 
 /* ---------- Bausteine (23.12.2026): gleiche Knöpfe, Karten, Marken und Zustände in Hub, Client und App ----------
@@ -49,6 +57,8 @@ html[data-hub-app="shell"][data-hub-theme="light"] {
 .h-btn[aria-busy="true"]::after { content:""; position:absolute; width:16px; height:16px; border-radius:50%; border:2px solid var(--h-on-main); border-right-color:transparent; animation:hSpin .8s linear infinite; }
 .h-btn[aria-busy="true"]:not(.main):not(.go)::after { border-color:var(--h-sel); border-right-color:transparent; }
 .h-btns { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+/* hidden gewinnt immer, auch gegen display:flex der Bausteine */
+:is([class^="h-"], [class*=" h-"])[hidden] { display:none !important; }
 
 /* Seitenkopf: Titel mit den drei Schrägstrichen, ein Satz, rechts Schalter. Abschnitt: ein Schrägstrich davor */
 .h-head { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 24px; margin:0 0 var(--h-s4); }
@@ -124,10 +134,10 @@ html[data-hub] { scrollbar-color: #2b5568 transparent; }
 html[data-hub] ::selection { background: var(--accent-soft, rgba(99,212,226,.3)); }
 
 /* ---------- Akzentfarbe (Einstellung) ---------- */
-html[data-hub-acc="orange"] { --accent: #f6a53a; --accent-soft: rgba(246,165,58,.16); --g-teal-hi: #f6a53a; --hub-acc: #f6a53a; --h-sel: #f6a53a; --h-sel-soft: color-mix(in srgb, #f6a53a 17%, transparent); }
-html[data-hub-acc="green"]  { --accent: #5fd88a; --accent-soft: rgba(95,216,138,.16); --g-teal-hi: #5fd88a; --hub-acc: #5fd88a; --h-sel: #5fd88a; --h-sel-soft: color-mix(in srgb, #5fd88a 17%, transparent); }
-html[data-hub-acc="violet"] { --accent: #ae94ff; --accent-soft: rgba(174,148,255,.18); --g-teal-hi: #ae94ff; --hub-acc: #ae94ff; --h-sel: #ae94ff; --h-sel-soft: color-mix(in srgb, #ae94ff 17%, transparent); }
-html[data-hub-acc="pink"]   { --accent: #ff7eb6; --accent-soft: rgba(255,126,182,.16); --g-teal-hi: #ff7eb6; --hub-acc: #ff7eb6; --h-sel: #ff7eb6; --h-sel-soft: color-mix(in srgb, #ff7eb6 17%, transparent); }
+html[data-hub-acc="orange"] { --accent: #f6a53a; --accent-soft: rgba(246,165,58,.16); --g-teal-hi: #f6a53a; --hub-acc: #f6a53a; }
+html[data-hub-acc="green"]  { --accent: #5fd88a; --accent-soft: rgba(95,216,138,.16); --g-teal-hi: #5fd88a; --hub-acc: #5fd88a; }
+html[data-hub-acc="violet"] { --accent: #ae94ff; --accent-soft: rgba(174,148,255,.18); --g-teal-hi: #ae94ff; --hub-acc: #ae94ff; }
+html[data-hub-acc="pink"]   { --accent: #ff7eb6; --accent-soft: rgba(255,126,182,.16); --g-teal-hi: #ff7eb6; --hub-acc: #ff7eb6; }
 
 /* ---------- Schriftgröße (Einstellung) ---------- */
 html[data-hub-size="s"]:not([data-hub-app="shell"]) { zoom: .9; }

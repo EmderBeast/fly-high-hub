@@ -17,6 +17,9 @@ for (const mode of ["v", "light"]) {
 const pairs = [["on-main", "main"], ["on-main", "main-hi"], ["on-main", "main-lo"], ["on-sel", "sel"], ["on-go", "go"], ["on-go", "go-lo"]].map(([a, b]) => [a, b, con(c[a].v, c[b].v)]).filter(x => x[2] < 4.5);
 t("Schrift auf den Knopffarben gut lesbar", !pairs.length, JSON.stringify(pairs));
 
+const acc = Object.keys(T.accent).filter(k => k !== "_").flatMap(k => { const a = T.accent[k]; return [[k + " dunkel", con(a.v, c["card-hi"].v)], [k + " Knopf", con(c["on-sel"].v, a.v)], [k + " hell", con(a.light, c.bg.light)], [k + " hell Knopf", con(c["on-sel"].light, a.light)]]; }).filter(x => x[1] < 4.5);
+t("andere Auswahlfarben gut lesbar", !acc.length, JSON.stringify(acc));
+
 const css = read("hub/theme.css"), known = new Set([...css.matchAll(/(--h-[a-z0-9-]+)\s*:/g)].map(m => m[1]));
 const list = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap(e => e.isFile() && /\.(css|js|html)$/.test(e.name) ? [d + "/" + e.name] : []);
 const unknown = [];

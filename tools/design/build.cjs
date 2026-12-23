@@ -26,6 +26,10 @@ function css() {
   L.push('html[data-hub-app="shell"][data-hub-theme="light"] {');
   L.push("  " + keys(c).filter(k => c[k].light).map(k => `--h-${k}:${c[k].light};`).join(" ") + ` --h-sel-soft:${rgba(c.sel.light, .14)};`);
   L.push("}");
+  // andere Auswahlfarbe (Anpassen), in der hellen Hülle dunkler, damit sie auf Weiß lesbar bleibt
+  keys(T.accent).forEach(k => { const a = T.accent[k];
+    L.push(`html[data-hub-acc="${k}"] { --h-sel:${a.v}; --h-sel-soft:${rgba(a.v, .17)}; }`);
+    L.push(`html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="${k}"] { --h-sel:${a.light}; --h-sel-soft:${rgba(a.light, .14)}; }`); });
   return L.join("\n");
 }
 function py() {
