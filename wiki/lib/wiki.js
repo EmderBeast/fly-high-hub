@@ -60,7 +60,7 @@ window.HFH_JPCHG.params = {
     5205: { S1: ["1/2/3", "8", "0.5", "40/50/60", "10", "200", "3", "15"], S3: ["1/2/3", "110", "225", "2", "15/20/25", "600", "40", "1200", "55"], S4: ["1/2/3/4/5", "250/265/280/295/310", "225", "4"] }
   },
   mems: { 226102: { "": ["12/15/18/21/24", "90/105/120/135/150"] } },
-  bonds: { 1263: { "": ["3", "1", "700/900/1100/1300/1500", "4", "8"] } }
+  bonds: {}
 };
 /* HFH Wiki – Wiki-Teil: Startseite, Kategorien (Schulen, Bonds, Banner) und eigene Artikelseiten
    pro Spieler, Memory, Coach, Schule und Bond. Adressen: #player-ID, #memory-ID, #coach-ID,
@@ -261,7 +261,8 @@ window.HFH_JPCHG.params = {
   const list = (arr) => { const t = w(); return arr.length < 2 ? arr.join("") : arr.slice(0, -1).join(", ") + " " + t.and + " " + arr[arr.length - 1]; };
   const bondN = (b) => esc(gt(b.name));
   const collN = (b) => esc((b.name && (b.name[L()] || b.name.en)) || String(b.id));
-  const COLL = D.collections || [];
+  // Kollektionen, die es nur in Japan gibt, stehen in einer eigenen Liste (Team Builder und Simulator zählen sie für Global nicht mit)
+  const COLL = [...(D.collections || []), ...(D.collectionsJp || []).map((b) => ({ ...b, jp: 1 }))], collJp = (b) => (b.jp ? ` <small class="wk-sm">🇯🇵 ${w().jp}</small>` : "");
   const baseOf = (c) => c.name.replace(/ \([^()]*\)$/, "").toUpperCase();
   const memName = (m) => esc(gt(m.name));
   const fmtD = (d) => d.toLocaleDateString(LOC(), { day: "2-digit", month: "2-digit", year: "numeric" });
@@ -445,7 +446,7 @@ window.HFH_JPCHG.params = {
       <div class="wk-mini">${b.chars.map(charBy).filter(Boolean).map((x) => `<a href="#player-${x.id}" title="${esc(cName(x))}"><img class="head r-${x.rarity}" src="${img.head(x.id)}" alt=""></a>`).join("")}</div>
       <div class="desc">${fill(b.desc, b.params, maxLv(b.params) - 1)}</div>${srcFact(srcRec("b", b.id))}</div>`).join("");
     const coll = COLL.filter((x) => x.chars && x.chars[c.id] != null);
-    const collH = coll.length ? `<table class="wk-tbl"><tr><th>${t.coll}</th><th>${t.members}</th><th>${t.stat}</th></tr>${coll.map((b) => `<tr><td>${a("collection-" + b.id, collN(b))}</td>
+    const collH = coll.length ? `<table class="wk-tbl"><tr><th>${t.coll}</th><th>${t.members}</th><th>${t.stat}</th></tr>${coll.map((b) => `<tr><td>${a("collection-" + b.id, collN(b))}${collJp(b)}</td>
       <td><div class="wk-mini">${Object.keys(b.chars).map((i) => charBy(+i)).filter(Boolean).map((x) => `<a href="#player-${x.id}" title="${esc(cName(x))}"><img class="head r-${x.rarity}" src="${img.head(x.id)}" alt=""></a>`).join("")}</div></td>
       <td class="nw">${esc(stN(b.chars[c.id]))} +${D.collLevels.flat[5]} / +${D.collLevels.pct[5]} %</td></tr>`).join("")}</table>` : "";
     const lv = st.slv || 80, bs = H.baseStats(c.id, lv) || {}, keys = ["Serve", "Block", "Set", "Quick", "Power", "Save", "Receive"], tot = keys.reduce((s, k) => s + (bs[k] || 0), 0);
@@ -535,7 +536,7 @@ window.HFH_JPCHG.params = {
     return { title: (b.name && (b.name[L()] || b.name.en)) || String(b.id), crumb: [["bonds", t.bonds]], lead: t.leadCo(collN(b), list(mem.map(pLink))),
       secs: [["mem", t.members, memH], ["lv", t.perLevel, lvH]],
       box: ibox((b.name && (b.name[L()] || b.name.en)) || "", `<div class="wk-ib-heads">${mem.map((c) => `<a href="#player-${c.id}"><img src="${img.half(c.id)}" alt="" title="${esc(cName(c))}"></a>`).join("")}</div>`,
-        [[t.type, t.coll], [t.members, String(mem.length)], [t.id, String(b.id)]]) };
+        [[t.type, t.coll], [t.members, String(mem.length)], [t.id, String(b.id)]].concat(b.jp ? [[t.region, "🇯🇵 " + esc(t.jp)]] : [])) };
   }
 
   const ART = { player: artPlayer, memory: artMemory, coach: artCoach, school: artSchool, bond: artBond, collection: artColl };
@@ -891,7 +892,7 @@ window.HFH_JPCHG.params = {
     const hit = (name, ids) => !q || name.toLowerCase().includes(q) || ids.some((i) => { const c = charBy(+i); return c && (cName(c) + " " + c.name).toLowerCase().includes(q); });
     const dep = D.bonds.filter((b) => hit(gt(b.name) + " " + b.name, b.chars)), col = COLL.filter((b) => hit(Object.values(b.name || {}).join(" "), Object.keys(b.chars || {})));
     const mini = (ids) => `<div class="wk-mini">${ids.map((i) => charBy(+i)).filter(Boolean).map((x) => `<img class="head r-${x.rarity}" src="${img.head(x.id)}" alt="" title="${esc(cName(x))}">`).join("")}</div>`;
-    const rows = bkind === "dep" ? dep.map((b) => `<a class="wk-brow" href="#bond-${b.id}"><b>${bondN(b)}</b>${mini(b.chars)}</a>`) : col.map((b) => `<a class="wk-brow" href="#collection-${b.id}"><b>${collN(b)}</b>${mini(Object.keys(b.chars))}</a>`);
+    const rows = bkind === "dep" ? dep.map((b) => `<a class="wk-brow" href="#bond-${b.id}"><b>${bondN(b)}</b>${mini(b.chars)}</a>`) : col.map((b) => `<a class="wk-brow" href="#collection-${b.id}"><b>${collN(b)}${collJp(b)}</b>${mini(Object.keys(b.chars))}</a>`);
     root.innerHTML = `<p class="wk-intro">${t.bondsIntro}</p><div class="wk-bar"><div class="tabs2"><button type="button" data-bk="dep" class="${bkind === "dep" ? "on" : ""}">${t.depBonds} (${dep.length})</button><button type="button" data-bk="col" class="${bkind === "col" ? "on" : ""}">${t.collBonds} (${col.length})</button></div>
       <input class="fsearch" type="search" data-bq value="${esc(bq)}" placeholder="${t.search}"></div><div class="wk-blist">${rows.join("") || `<p class="hint2">${t.none}</p>`}</div>`;
   }

@@ -6,8 +6,8 @@ const path = require("path");
 const vm = require("vm");
 
 
-// dir = peak/ des Hubs
-module.exports = (dir) => {
+// dir = peak/ des Hubs, release = Erscheinungstage je Karte (wiki.cjs, aus dem Release-Plan)
+module.exports = (dir, release = []) => {
 const rd = (f) => fs.readFileSync(path.join(dir, f), "utf8");
 
 const html = rd("index.html");
@@ -22,10 +22,10 @@ const stmt = (name) => {
   return k > 0 ? s.slice(0, k) : s;
 };
 try { vm.runInContext(stmt("PEAK_META"), ctx); } catch (e) { throw new Error("PEAK_META: " + String(e.message).slice(0, 200)); }
-let names = new Map();
+let names = new Map(), cards = new Map();
 try {
   vm.runInContext(stmt("HFH_RAW"), ctx);
-  for (const c of ctx.HFH_RAW.characters || []) names.set(c.id, c.name);
+  for (const c of ctx.HFH_RAW.characters || []) { names.set(c.id, c.name); cards.set(c.id, c); }
 } catch { /* ohne Namen */ }
 ctx.HFH = ctx.HFH || {};
 for (const f of ["peak-meta-time.js", "peak-sub-fix.js", "peak-meta-res.js", "peak-meta-cal.js", "peak-tier-data-v2.js"]) {
@@ -37,6 +37,9 @@ const title = (s) => String(s).toLowerCase().replace(/\b\p{L}/gu, (c) => c.toUpp
 const nm = (id) => (names.has(id) ? title(names.get(id)) : `#${id}`);
 const pc = (x) => `${Math.round(x * 100)} %`;
 const n1 = (x) => x.toFixed(1).replace(".", ",");
+const REL = new Map(release.map((r) => [r.id, r]));
+// "nur JP" stand auch bei Karten, die seit der Messung in Global erschienen sind. Der Tag aus dem Release-Plan stimmt immer.
+const pools = (e) => { if (e.g) return "Global+JP"; const r = REL.get(e.id) || {}; return `nur in den JP-Teams gemessen${r.gl ? `, in Global ab ${r.gl}` : r.glEst ? `, in Global etwa ab ${r.glEst}` : ""}`; };
 
 // Ergebnisse: res = [Angriff, Verteidigung, Siegquote, eigene Punkte, Gegnerpunkte]
 const R = new Map(M.res.map((r) => [r[0] + ":" + r[1], r]));
@@ -102,9 +105,11 @@ if (T) {
     if (best < 1) continue; // ab Rang E/F weglassen
     const a = e.a ? `A ${rank(e.a.v)} (${n1(e.a.v)})` : "A –";
     const d = e.d ? `V ${rank(e.d.v)} (${n1(e.d.v)})` : "V –";
-    txt += `- ${nm(e.id)} · ${e.g ? "Global+JP" : "nur JP"} · ${a} · ${d}\n`;
+    const c = cards.get(e.id);
+    txt += `- ${nm(e.id)}${c ? ` (${c.rarity} ${c.pos})` : ""} · ${pools(e)} · ${a} · ${d}\n`;
   }
-  txt += `Alle anderen Charaktere bringen in Peak kaum etwas (Rang E/F).\n`;
+  const done = new Set(T.list.map((e) => e.id)), open = [...cards.keys()].filter((id) => !done.has(id)).map(nm);
+  txt += `Karten, die hier fehlen, haben Rang E oder F und bringen in Peak kaum etwas. Auch sie sind gemessen: Den Wert zeigt search_wiki "Peak tier list: <Name>". Nie sagen, eine Karte habe keinen Peak-Rang, ohne dort nachzusehen.${open.length ? ` Noch nicht gemessen: ${open.join(", ")}.` : ""}\n`;
 }
 
 return txt;

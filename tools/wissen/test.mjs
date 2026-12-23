@@ -54,6 +54,22 @@ for (const f of FUNDE) {
   for (const q of f.ask) assert.ok(heads(q).slice(0, 2).includes(c.title), `Fund „${f.id}“: die Frage „${q}“ findet nur ${JSON.stringify(heads(q))}`);
 }
 assert.ok(FUNDE.some((f) => f.id === "libero-two-middles"));
+// Neue und kommende Karten in Global: Liste im Prompt und Einträge der Suche. Anlass: Zu Bokuto (School Festival) stand im Wissen „bringt den besten
+// Global-Teams fast nichts“, weil nur der Tausch in die heutigen Teams zählte. Das neue Bestteam mit ihm ist bis zu 48 % stärker.
+const SOON = (bot.files["10-beste-teams.md"].split("## Neu und bald in Global")[1] || "").split("\n"), soon = DATA.chunks.filter((c) => c.kind === "cc-soon");
+assert.ok(soon.length > 10, "keine kommenden Karten im Wissen");
+for (const c of soon) {
+  const name = c.title.replace("CC value for Global: ", ""), row = SOON.find((l) => l.startsWith(`- ${name} (`)), r = DATA.release.find((x) => x.id === c.id), neu = /^New best team from his release on/m.test(c.text);
+  assert.ok(row, `${name} fehlt in der Liste „Neu und bald in Global“`);
+  assert.ok(row.includes(r.gl || r.glEst) && c.text.includes(r.gl || r.glEst), `${name}: Global-Tag fehlt`);
+  assert.equal(/neues Team/.test(row), neu, `${name}: „neues Team“ nur an einer der beiden Stellen`);
+  assert.ok(!neu || !/Verdict: brings the best Global CC teams almost nothing/.test(c.text), `${name}: Urteil aus dem Tausch, obwohl es ein neues Bestteam mit ihm gibt`);
+}
+const neuesTeam = JSON.parse(read("cc/index.html").match(/HFH\.SOON = (\{.*\});?\s*$/m)[1]).tl, spOrder = JSON.parse(read("cc/index.html").match(/HFH\.SP_ORDER = (\[[\d,\s]*\])/)[1]);
+for (const o of Object.keys(neuesTeam)) for (const g of neuesTeam[o]) { const c = soon.find((x) => x.id === spOrder[g.a]); if (c && g.nd === g.a) assert.ok(c.text.includes(`${g.sc} M instead of`), `${c.title}: neues Bestteam gegen ${o} fehlt`); }
+// Peak-Tierliste: Karten, die nur in den JP-Teams gemessen sind, tragen ihren Global-Tag. „nur JP“ stand auch bei Karten, die längst in Global sind
+for (const l of bot.files["12-peak.md"].split("\n").filter((l) => /nur in den JP-Teams gemessen/.test(l))) assert.match(l, /in Global (etwa )?ab \d{4}-\d\d-\d\d/, `Global-Tag fehlt: ${l}`);
+assert.ok(!/nur JP ·|JP only so far/.test(JSON.stringify(bot)), "„nur JP“ ohne Datum im Wissen");
 // Jedes Event wird mit seinem Namen gefunden. Namen aus den Daten, nicht von Hand: Vorbei ist vorbei, dann verschwindet es aus wiki/lib/events.js
 const EV = [...new Set(DATA.chunks.filter((c) => c.kind === "event").map((c) => c.title))];
 assert.ok(EV.length > 5, "keine Events im Wissen");
@@ -144,7 +160,7 @@ for (const v of DATA.chunks.filter((c) => c.kind === "video" && !c.id.startsWith
   const V = JSON.parse(read(`tools/video/videos/${v.id}.json`)), text = say(DATA.chunks.filter((c) => c.id === v.id && /^video/.test(c.kind)).map((c) => c.text).join(" ")); nVid++;
   const lost = V.scenes.filter((s) => s.say && !text.includes(say(s.say)));
   // Sätze aus VIDFIX stehen berichtigt im Wissen
-  assert.ok(lost.length <= 5 && lost.every((s) => /Scoring Ace|Aran from Winter Sports, Pos 4/.test(s.say)), `${v.id}: im Wissen fehlt „${(lost[0] || {}).say}“`);
+  assert.ok(lost.length <= 5 && lost.every((s) => /Scoring Ace|Aran from Winter Sports, Pos 4|Tsukishima gains Intel with every touch/.test(s.say)), `${v.id}: im Wissen fehlt „${(lost[0] || {}).say}“`);
 }
 assert.ok(nVid > 40, `nur ${nVid} Videos geprüft`);
 for (const q of ["Nekoma peak team video", "Best teams Global spot by spot", "Yaku memory and potentials", "Inarizaki Itachiyama peak team budget"]) {
