@@ -43,6 +43,8 @@ global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8
   const done = f => f.waitForFunction(() => { const d = HFH.duellState(); return d && d.done; }, null, { timeout: 60000 }).then(() => 1).catch(() => 0);
   const hub = f => f.evaluate(() => HFH.ccApi().S.teams.filter(t => t.hub).map(t => t.name));
 
+  // Zwei Spuren nebeneinander, jeder Abschnitt hat seinen eigenen Browser-Speicher
+  const spur1 = async () => {
   // 1) Specialty Trial offen
   { const { c, p } = await open(); await ready(p); await p.evaluate(() => { const A = HFH.ccApi(), m = document.querySelector('[data-mode=st], #mode [data-v=st]'); if (m) m.click(); else { A.S.cc.ccOpp = A.S.cc.oppSpecialty; A.S.cc.mode = 'st'; A.S.cc.stTrial = 'block'; } A.S.cc.stTrial = 'block'; A.save(); });
     const vor = await p.evaluate(() => HFH.ccApi().S.cc.mode); await give(p, 5501, 5902); await taken(p); await done(p);
@@ -70,6 +72,7 @@ global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8
     await done(p); const zeile = await p.evaluate(() => [0, 1].map(i => { const A = HFH.ccApi(), S = A.S; document.querySelector(`#duel [data-dl="${i}"]`).click(); return [S.teamName, (S.team.coach || {}).level]; })); ok(/^Oikawa/.test(zeile[0][0]) && /^Kageyama/.test(zeile[1][0]) && zeile[1][1] !== 3, 'die Zeilen im Kasten öffnen die Teams, die gerade gespielt haben ' + JSON.stringify(zeile));
     await p.evaluate(() => { const A = HFH.ccApi(), S = A.S; S.teamName = 'Umbau'; S.team.coach.level = 7; A.save(); A.switchTeam(0); document.querySelector('#duel [data-dl="1"]').click(); }); ok(await p.evaluate(() => HFH.ccApi().S.teamName) === 'Umbau', 'auch nach einem Umbau findet die Zeile ihren Reiter'); await c.close(); }
 
+  }, spur2 = async () => {
   // 5) „Bald in Global" war offen
   { const { c, p } = await open({ 'hfhcc.soon': 'true' }); await ready(p); const an = await p.waitForFunction(() => HFH.soonCur && HFH.soonCur() && document.querySelector('.pf-soon.on'), null, { timeout: 30000 }).then(() => true).catch(() => false);
     await give(p, 5501, 5902); await taken(p); await done(p); await p.waitForTimeout(400); const zu = await p.evaluate(() => !document.querySelector('.pf-soon.on') && !HFH.soonCur()); await p.reload(); await ready(p); await p.waitForTimeout(600);
@@ -94,10 +97,27 @@ global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8
     const k = await p.evaluate(async () => { const A = HFH.ccApi(), S = A.S, team = JSON.stringify(A.simTeamOf(S.team)); A.setNav('io', true); await new Promise(r => setTimeout(r, 300)); document.querySelector('#tsave').click(); await new Promise(r => setTimeout(r, 300)); A.save(); return { name: S.teamName, hub: S.teams[S.cur].hub || 0, gleich: JSON.stringify(A.simTeamOf(S.team)) === team, m: A.aiOwnMems().size, t: A.rcPieces().length }; });
     const nach = await p.evaluate(() => JSON.stringify(HFH.ccApi().S.profiles.mine.roster)); ok(/ \(2\)$/.test(k.name) && !k.hub && k.gleich && !k.m && !k.t && vor === nach, `eine Kopie davon (${k.name}) lässt den Kader, wie er war ` + JSON.stringify([k, vor.length, nach.length])); await c.close(); }
 
+  // 9b) Dein eigenes Inventar, während so ein Team offen ist: Es bleibt das deiner Teams, und was du hinzufügst, gehört dir
+  { const { c, p } = await open({ 'hfh:own': { v: 1, t: 1, chars: [5501] }, 'hfh:own:push': { t: 1 } }); await ready(p); await p.waitForTimeout(600);
+    const six = await p.evaluate(() => { const A = HFH.ccApi(), S = A.S, pl = A.clone(S.roster[5501]); pl.pot = A.aiPotOf(HFH.POT_SLOTS.map((slot, j) => ({ uid: 'eigen' + j, slot, set: 'Power Rise', lv: 12, main: (HFH.POT_MAIN[slot] || [])[0], rolls: { crit: 3 + j } }))); S.team.slots[1] = pl; S.teamName = 'Mein Team'; A.save(); A.renderAll(); return A.rcPieces().filter(q => q.char === 5501).length; });
+    await give(p, 5501); await taken(p); await p.waitForTimeout(300); await p.evaluate(() => HFH.ccApi().setNav('inv', true)); await p.waitForTimeout(300); await p.evaluate(() => { const t = document.querySelector('[data-ivtab=pot]'); if (t) t.click(); }); await p.waitForTimeout(300);
+    const zeig = () => p.evaluate(() => { const e = document.querySelector('[data-ivc="5501"] .iv-pc'); return e ? e.textContent : ''; }), da = await zeig();
+    ok(six === 6 && da === '6/6', `Inventar, während ein gemessenes Team offen ist: dein Spieler trägt seine sechs Teile (${da})`);
+    // Teile aus Bildern: das Lesen der Bilder ist hier nachgestellt, der Rest ist der normale Weg im Spieler-Fenster. Zweimal dasselbe Bild bleibt ein Teil
+    await p.evaluate(() => { HFH.POTREAD = { readFile: async () => ({ ok: true, issues: [], piece: { slot: 'II', set: 'Power Vibe', lv: 9, main: HFH.POT_MAIN.II[0], rolls: { crit: 5 } } }) }; HFH.ccApi().setNav('lineup', true); }); await p.waitForTimeout(300);
+    const vor = await p.evaluate(() => HFH.ccApi().rcPieces().length); let text = '';
+    for (let i = 0; i < 2; i++) { await p.locator('#court [data-kind="slot"][data-idx="1"]').first().click(); await p.waitForSelector('#pmPicsIn', { state: 'attached' }); await p.setInputFiles('#pmPicsIn', { name: 'teil.png', mimeType: 'image/png', buffer: Buffer.from('x') }); await p.waitForTimeout(500); if (!i) text = await p.evaluate(() => (document.querySelector('#toast, .toast') || {}).innerText || ''); await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+    const nach = await p.evaluate(() => { const A = HFH.ccApi(); return { n: A.rcPieces().length, im: A.rcPieces().filter(q => q.set === 'Power Vibe' && q.lv === 9).length, solo: A.S.teams[A.S.cur].solo, eigene: A.rcPieces().filter(q => q.char === 5501).length }; });
+    ok(nach.solo === 1 && nach.n === vor + 1 && nach.im === 1 && nach.eigene === 6 && !/back in the inventory/i.test(text), 'Teile aus eigenen Bildern landen im Inventar, einmal, und niemand legt dafür etwas ab ' + JSON.stringify([vor, nach, text])); await c.close(); }
+
   // 10) Zwei Übergaben kurz hintereinander: für die erste rechnet nichts mehr
   { const { c, p } = await open(); await ready(p); await give(p, 5501); await taken(p); await give(p, 5601, 5302); await taken(p); await done(p); await p.waitForTimeout(1500);
     const r = await p.evaluate(() => { const S = HFH.ccApi().S, q = document.getElementById('duel').getBoundingClientRect(); return { sim: !!(S.running || S.result), suche: !!document.getElementById('impStop'), fertig: (HFH.duellState() || {}).done, top: Math.round(q.top) }; });
     ok(r.fertig && !r.sim && !r.suche && r.top > -40 && r.top < 480, 'zwei Übergaben kurz hintereinander: Simulation und Suche fürs erste Team starten nicht mehr ' + JSON.stringify(r)); await c.close(); }
+
+  // 10b) Ein Team aus dem Scanner kommt, während der Kasten vom letzten Vergleich noch steht
+  { const { c, p } = await open(); await ready(p); await give(p, 5501, 5902); await taken(p); await done(p); await p.evaluate(o => { localStorage.setItem('hfh:scan:handoff', JSON.stringify(o)); dispatchEvent(new Event('focus')); }, { v: 1, t: Date.now(), name: 'Vom Bild', team: row('gl', 5601).team, vals: {}, run: false }); await taken(p); await p.waitForTimeout(300);
+    const r = await p.evaluate(() => ({ kasten: !!document.querySelector('#duel .panel'), stand: !!HFH.duellState(), offen: HFH.ccApi().S.teamName })); ok(!r.kasten && !r.stand && r.offen === 'Vom Bild', 'Team aus dem Scanner: der Kasten vom letzten Vergleich ist weg ' + JSON.stringify(r)); await c.close(); }
 
   // 11) Scrollen zur Vorschlagsliste: nur, wenn sie fertig ist und niemand selbst gescrollt hat. Die Seite fragt alle 500 ms nach, hier schneller; nur Vorschläge zum Wechsel-Plan (rund 10 s)
   { const { c, p } = await open({ 'hfh-cc-sim-v1:impCats': { pot: false, mem: false, skill: false, roster: false, fresh: false, plan: true } }, '/cc/index.html', () => { const si = window.setInterval.bind(window); window.setInterval = (f, ms, ...a) => si(f, ms === 500 ? 10 : ms, ...a); }); await ready(p);
@@ -106,12 +126,15 @@ global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8
     await give(p, 5902); await taken(p); await sucht(); await oben(); await fertig(); const t1 = await listeOben(); ok(await y() > 0 && t1 > -60 && t1 < 640, 'Suche fertig: die Liste ist im Bild ' + JSON.stringify([await y(), t1]));
     await give(p, 5601); await taken(p); await sucht(); await oben(); await p.mouse.move(400, 300); await p.mouse.wheel(0, 40); await p.waitForTimeout(400); const vorher = await y(); await fertig(); ok(await y() === vorher, 'selbst gescrollt, während gesucht wird: die Seite springt nicht ' + JSON.stringify([vorher, await y()])); await c.close(); }
 
+  }, spur3 = async () => {
   // 8) In der Hülle: Simulator schon geladen, dann Vergleich
   for (const [w, h] of [[1280, 720], [390, 844]]) { const { c, p } = await open({}, '/index.html#cc/lineup'); await p.setViewportSize({ width: w, height: h }); const fr = async re => { for (let i = 0; i < 200; i++) { const f = p.frames().find(f => re.test(f.url())); if (f) return f; await p.waitForTimeout(50); } };
     const cc = await fr(/\/cc\//); await ready(cc); await p.evaluate(() => { location.hash = '#me/compare/5501-5902'; }); const me = await fr(/\/me\//); await me.waitForSelector('[data-act=test], [data-vs=test], .vs-test button', { timeout: 20000 }).catch(() => {}); const btn = me.locator('button', { hasText: /simulator/i }).first(); await btn.click();
     await done(cc); await p.waitForTimeout(1200); const r = await cc.evaluate(() => { const q = document.getElementById('duel').getBoundingClientRect(); return { top: Math.round(q.top), h: Math.round(q.height), ih: innerHeight, hash: parent.location.hash }; });
     ok(r.h > 150 && r.top > -40 && r.top < r.ih * 0.6, `${w} Pixel, Simulator war schon geladen: der Kasten ist im Bild ` + JSON.stringify(r)); await c.close(); }
 
+  };
+  await Promise.all([spur1().then(spur3), spur2()]);
   ok(!fehler.length, 'keine JavaScript-Fehler ' + [...new Set(fehler)].join(' | '));
   await b.close(); server.close(); console.log(bad ? `${bad} Fehler` : 'Alles ok'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ABBRUCH', e); process.exit(1); });

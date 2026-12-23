@@ -21561,12 +21561,14 @@ const aiMean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 // Inventory page and Team Coach read and change it through these helpers.
 const labOwnInv = () => !!(S.profiles.lab && S.profiles.lab.ownInv);
 const invProf = () => S.prof === 'lab' && !labOwnInv() ? S.profiles.mine : S.profiles[S.prof];
-// the inventory belongs to another profile than the open one (the test lab without its own inventory shows the account's)
-const invAway = () => invProf() !== S.profiles[S.prof];
-// that profile's team and characters: the open ones, or the account's saved ones; a fixed team ("Bestes JP-Team") or one the Hub handed over (alone) is none
+// the inventory belongs to another team than the open one: the test lab without its own inventory shows the account's, and in "Mein Account" a
+// measured team from the Hub (solo) is not yours, so the inventory stays the one of your own teams
+const invAway = () => invProf() !== S.profiles[S.prof] || S.prof === 'mine' && !!(S.teams[S.cur] || {}).solo;
+// that profile's team and characters: the open ones, or the account's saved ones (instead of a team from the Hub your first one with players);
+// a fixed team ("Bestes JP-Team") is none
 const invTeam = () => {
   if (!invAway()) return alone(S.teams[S.cur]) ? null : S.team;
-  const pr = invProf(), t = pr.teams[pr.cur] || pr.teams[0];
+  const pr = invProf(), c = pr.teams[pr.cur] || pr.teams[0], t = c && c.solo ? pr.teams.find(x => !alone(x) && teamMembers(x.team).length) : c;
   return t && !alone(t) ? t.team : null;
 };
 const invRoster = () => invAway() ? (invProf().roster || {}) : S.roster;
@@ -23808,8 +23810,9 @@ async function pmReadPics(files) {
 // wore them, what he wore on those slots goes back into the inventory. A player with his own circle keeps his other pieces,
 // one without it starts from the pieces the inventory says he wears (a template's pieces are not his).
 function pmEquip(p, pieces) {
-  // the fixed "Bestes JP-Team" and the test lab with the account's inventory: only this player's circle changes
-  const move = !invNoMove(), all = aiPieces(), own = aiCircleOwn(p) ? potSlots(p) : null;
+  // the fixed "Bestes JP-Team" and the test lab with the account's inventory: only this player's circle changes. The same in a team from the Hub in
+  // "Mein Account", but the pictures are of your pieces: new ones also go into the inventory
+  const move = !invNoMove(), mine = S.prof === 'mine', all = aiPieces(), own = aiCircleOwn(p) ? potSlots(p) : null;
   const tpl = !own && !!(p.pot && (p.pot.set4 || p.pot.set2 || (p.pot.slots || []).some(Boolean)));
   const base = HFH.POT_SLOTS.map((s, j) => own ? (own[j] && own[j].set ? aiCirclePiece(own[j], p.id, j) : null)
     : (move && all.find(q => q.char === p.id && q.cj == null && q.slot === s)) || null);
@@ -23819,15 +23822,16 @@ function pmEquip(p, pieces) {
     if (j < 0 || seen.some(q => aiDzSame(q, pc))) continue;
     seen.push(pc);
     // the same piece already known (in the inventory or on a player): that one, so it is never there twice
-    const same = move && all.find(q => aiDzSame(q, pc));
+    const same = (move || mine) && all.find(q => aiDzSame(q, pc));
     const np = same || {uid: aiUid(), slot: pc.slot, set: pc.set, lv: pc.lv, main: pc.main, rolls: Object.assign({}, pc.rolls), char: null, lock: false};
     // two different pictures for one slot: the later one goes on, the earlier one into the inventory (unless it is there)
     if (placed.has(j) && !all.some(q => aiDzSame(q, fin[j]))) put.push(fin[j]);
     fin[j] = np; placed.add(j);
   }
-  const back = fin.filter((q, j) => placed.has(j) && base[j] && (!q || q.uid !== base[j].uid)).length + put.length;
+  const back = (move ? fin.filter((q, j) => placed.has(j) && base[j] && (!q || q.uid !== base[j].uid)).length : 0) + put.length;
   const from = [...new Set(fin.filter((q, j) => placed.has(j) && q && q.char && q.char !== p.id).map(q => q.char))];
   if (move) aiMovePieces(p.id, fin.filter(Boolean));
+  else if (mine) put.push(...fin.filter((q, j) => placed.has(j) && !all.some(x => x.uid === q.uid)));
   for (const q of put) aiPutStored(aiStored(q));
   p.pot = aiPotOf(fin.filter(Boolean)); delete p.fresh; resetAsk = 0;
   return {n: placed.size, slots: HFH.POT_SLOTS.filter((s, j) => placed.has(j)), back, from: move ? from : [], fresh: tpl && fin.some(q => !q)};
