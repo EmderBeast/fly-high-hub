@@ -167,7 +167,7 @@ for (const [name, go] of [["Client", btn], ["Discord-Bot", viaBot]]) {
 
 // ---------- Dienste, die speichern ----------
 fresh();
-{ const rs = await many(60, () => call(share, "/api/share", { body: { name: "T", team: { a: 1 } } }));
+{ const rs = await many(60, () => call(share, "/api/share", { body: { name: "T", team: { slots: { a: 1 } } } }));
   ok(sum(rs, good) === 40 && raw.prepare(`SELECT COUNT(*) AS n FROM shares`).get().n === 40, `Teilen: 60-mal gleichzeitig, genau 40 Links (${sum(rs, good)})`); }
 const gz = s => new Uint8Array(gzipSync(s)), CAP = gz('{"hfhmatch":1}\n'.repeat(20)), capUp = (body = CAP) => call(cap, "/api/cap/upload", { body, h: { "content-length": String(body.length) } });
 const rows = t => raw.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get().n, counted = () => raw.prepare(`SELECT COALESCE(SUM(n), 0) AS n FROM rate_limits`).get().n;
@@ -206,7 +206,7 @@ const OPP = { hfhseen: 1, kind: "opp", ls: "garena:3019", mode: "peak", season: 
   ok(sum(rs, good) === 10, `Teams der Gegner: noch 10 frei, 30 gleichzeitig: genau 10 (${sum(rs, good)})`); }
 fresh();
 const HEADS = { court: [], name: "x" }, ses = { cookie: "hfh_s=" + SES };
-{ const rs = await many(25, i => call(com, "/api/com/posts", { h: ses, body: { title: "Titel " + i, heads: HEADS, team: { a: 1 } } }));
+{ const rs = await many(25, i => call(com, "/api/com/posts", { h: ses, body: { title: "Titel " + i, heads: HEADS, team: { slots: { a: 1 } } } }));
   ok(sum(rs, good) === 10, `Community: 25 Beiträge gleichzeitig, genau 10 (${sum(rs, good)})`); }
 { const rs = await many(30, i => call(feedback, "/api/client/feedback", { h: bear, body: { text: "Vorschlag Nummer " + i } }));
   ok(sum(rs, good) === 20 && (await call(feedback, "/api/client/feedback", { h: bear, body: { text: (await db.prepare(`SELECT text FROM client_feedback LIMIT 1`).first()).text } })).j.dup, `Vorschläge: 30 gleichzeitig, genau 20 (${sum(rs, good)}); derselbe Text noch einmal zählt nicht`);
@@ -225,13 +225,13 @@ const bear2 = { authorization: "Bearer " + "v".repeat(30), origin: "" }, claim =
 fresh(); await many(4, i => simUp(MH(i + 1))); await claim(MH(1)); raw.exec(`DELETE FROM st_claims`);   // die Matches und die Tabellen sind da
 const POST = raw.prepare(`SELECT id FROM com_posts LIMIT 1`).get().id, comCall = (p, body) => call(com, "/api/com/" + p, { h: ses, body });
 for (const [name, table, go] of [
-  ["Teilen", "shares", () => call(share, "/api/share", { body: { team: { a: 1 } } })],
+  ["Teilen", "shares", () => call(share, "/api/share", { body: { team: { slots: { a: 1 } } } })],
   ["Mitschnitt der App", "cap_parts", () => capUp()],
   ["Match für den Simulator", "client_simdata_parts", () => simUp(MH(904))],
   ["Team eines Gegners", "client_seen_teams", () => call(seen, "/api/client/seen", { body: OPP })],
-  ["Community-Beitrag", "com_posts", () => comCall("posts", { title: "Titel", heads: HEADS, team: { a: 1 } })],
+  ["Community-Beitrag", "com_posts", () => comCall("posts", { title: "Titel", heads: HEADS, team: { slots: { a: 1 } } })],
   ["Kommentar", "com_comments", () => comCall("posts/" + POST + "/comments", { body: "Kommentar" })],
-  ["Team-Vorschlag", "com_sugs", () => comCall("posts/" + POST + "/sugs", { heads: HEADS, team: { a: 1 } })],
+  ["Team-Vorschlag", "com_sugs", () => comCall("posts/" + POST + "/sugs", { heads: HEADS, team: { slots: { a: 1 } } })],
   ["Meldung", "com_reports", () => comCall("report", { target: "p:" + POST, reason: "spam" })],
   ["Vorschlag im Client", "client_feedback", () => call(feedback, "/api/client/feedback", { h: bear, body: { text: "ein neuer Vorschlag" } })],
   ["Einladung", "client_invites", () => call(social, "/api/client/social", { h: bear, body: { op: "invite", code: "ABCD-EFGH" } })],
