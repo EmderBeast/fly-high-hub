@@ -70,6 +70,6 @@ export async function onRequest({ request: req, env }) {
     }
     return json({ ok: true, yes, no, pts });
   } catch (e) {
-    return err("server", 500);
+    console.log("review:", String(e && e.message || e).slice(0, 200)); return err("server", 500);
   }
 }

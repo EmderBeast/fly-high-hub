@@ -17,14 +17,14 @@
 import { cookie } from "../../../chat-api/cookie.js";
 import { take, anon } from "../../../chat-api/limit.js";
 import { hasRoom } from "../../../chat-api/room.js";
+import { tables } from "../../../chat-api/once.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_UP = 6_000_000, PART = 1_500_000, MAX_TOTAL = 300_000_000, PER_DAY = 15;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS caps (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER, note TEXT, app TEXT, size INTEGER, matches INTEGER, parts INTEGER)`,
   `CREATE TABLE IF NOT EXISTS cap_parts (id INTEGER NOT NULL, n INTEGER NOT NULL, data BLOB, PRIMARY KEY (id, n))`
 ];
-let schemaOk = null;
-const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
+const ensure = tables(SCHEMA);
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const err = (m, s = 400) => json({ error: m }, s);
 async function sha256(s) {
@@ -82,7 +82,7 @@ export async function onRequest(ctx) {
   if (!env.ACCOUNTS_DB || env.CAP_OFF === "1") return err("off", 503);
   try {
     await ensure(env.ACCOUNTS_DB);
-    if (path === "upload" && m === "POST") return upload(req, env);
+    if (path === "upload" && m === "POST") return await upload(req, env);
     const admin = await isAdmin(req, env);
     if (path === "me" && m === "GET") return json({ admin });
     if (!admin) return err("forbidden", 403);
@@ -90,7 +90,7 @@ export async function onRequest(ctx) {
       const rs = await env.ACCOUNTS_DB.prepare(`SELECT id, t, note, app, size, matches FROM caps ORDER BY id DESC LIMIT 500`).all();
       return json(rs.results);
     }
-    if (path === "file" && m === "GET") return file(env, url);
+    if (path === "file" && m === "GET") return await file(env, url);
     if (path === "delete" && m === "POST") {
       if (req.headers.get("origin") !== url.origin) return err("origin", 403);
       const { id } = await req.json();

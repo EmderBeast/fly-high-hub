@@ -9,13 +9,13 @@
 // Grenzen: Bild 1,5 MB, Team 200 KB, 40 neue Links je Tag und Anschluss (chat-api/limit.js, keine IP gespeichert).
 import { take, anon } from "../../../chat-api/limit.js";
 import { hasRoom } from "../../../chat-api/room.js";
+import { tables } from "../../../chat-api/once.js";
 
 const MAX_IMG = 1.5 * 1024 * 1024, MAX_TEAM = 200 * 1024, PER_DAY = 40;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS shares (id TEXT PRIMARY KEY, created INTEGER, name TEXT, app TEXT, team TEXT, mime TEXT, img BLOB, views INTEGER DEFAULT 0)`
 ];
-let schemaOk = null;
-const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
+const ensure = tables(SCHEMA);
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 const err = (m, s = 400) => json({ error: m }, s);
 function newId() { const A = "abcdefghijkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(7)); return [...b].map(x => A[x % A.length]).join(""); }
@@ -64,10 +64,10 @@ export async function onRequest(ctx) {
   const p = url.pathname.replace(/^\/api\/share\/?/, "").replace(/\/+$/, "");
   try {
     await ensure(env.ACCOUNTS_DB);
-    if (!p && req.method === "POST") return create(req, env, url);
+    if (!p && req.method === "POST") return await create(req, env, url);
     const m = /^([a-z2-9]{7})(\.(?:jpg|png))?$/.exec(p);
-    if (m && req.method === "GET") return m[2] ? image(env, m[1]) : get(env, m[1]);
+    if (m && req.method === "GET") return m[2] ? await image(env, m[1]) : await get(env, m[1]);
     return err("not_found", 404);
-  } catch (e) { return err("server", 500); }
+  } catch (e) { console.log("share:", String(e && e.message || e).slice(0, 200)); return err("server", 500); }
 }
 

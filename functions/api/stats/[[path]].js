@@ -22,6 +22,7 @@
 
 import { cookie } from "../../../chat-api/cookie.js";
 import { netOf } from "../../../chat-api/limit.js";
+import { tables } from "../../../chat-api/once.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];   // sha256 von Emders Hub-Konto-ID (wie /api/cap)
 const AREAS = new Set(["wiki", "cc", "peak", "scan", "pot", "me", "teams", "cards", "events", "tools", "pro", "video", "t", "account", "search"]);
 const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|embedly|whatsapp|telegrambot|discordbot|curl|wget|python|node-fetch|axios/i;
@@ -32,8 +33,7 @@ const SCHEMA = [
 const PER_MIN = 60;   // höchstens so viele Meldungen je Anschluss und Minute (nur im Speicher, nie gespeichert)
 const PER_DAY = 5000;   // so viele verschiedene Schlüssel je Tag (üblich sind ein paar hundert). Danach zählen nur noch bekannte weiter
 
-let schemaOk = null;
-const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
+const ensure = tables(SCHEMA);
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const err = (m, s = 400) => json({ error: m }, s);
 const none = () => new Response(null, { status: 204, headers: { "cache-control": "no-store" } });

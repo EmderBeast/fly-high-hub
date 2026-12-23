@@ -10,6 +10,7 @@
 // Nur für Spieler-IDs, die das Hub-Konto über PUT /api/client/profile eingetragen hat.
 import { sessionUid } from "./tests.js";
 import { tokenUser } from "../../../chat-api/token.js";
+import { tables } from "../../../chat-api/once.js";
 const REGIONS = new Set(["gl", "jp", "pgl", "pjp"]);
 const BOARD = { cc: { max: 1e11, keep: "max" }, peak: { max: 1e7, keep: "last" }, mg: { max: 100, keep: "last" }, peakdef: { max: 100, keep: "last" } };
 const PEAKDEF_MIN = 10;
@@ -29,8 +30,7 @@ export function ccWeek(t, region) {
   d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);
   return d.toISOString().slice(0, 10);
 }
-let schemaOk = null;
-const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
+const ensure = tables(SCHEMA);
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 const err = (m, s = 400) => json({ error: m }, s);
 // Optional, compact CC summaries. Accept only numeric game configuration and rally statistics.
@@ -251,5 +251,5 @@ export async function onRequest(ctx) {
     if (req.method === "GET") return await get(env, url, req);
     if (req.method === "PUT") return await put(req, env);
     return err("method", 405);
-  } catch (e) { return err("server", 500); }
+  } catch (e) { console.log("board:", String(e && e.message || e).slice(0, 200)); return err("server", 500); }
 }

@@ -7,11 +7,10 @@
 // Der Bot meldet alle paar Minuten, auch wenn sich nichts ändert. Bleibt er länger als LIVE_TTL stumm, zeigt der Hub
 // niemanden mehr als live an, statt einen beendeten Stream stehen zu lassen. Die Videos bleiben.
 import { isBot } from "../../../chat-api/bot.js";
+import { tables } from "../../../chat-api/once.js";
 
 const LIVE_TTL = 15 * 60e3, MAX_VIDEOS = 40, MAX_LIVE = 20, MAX_BODY = 60_000;
-const SCHEMA = `CREATE TABLE IF NOT EXISTS client_youtube (id INTEGER PRIMARY KEY CHECK (id = 1), data TEXT NOT NULL, t INTEGER NOT NULL)`;
-let schemaOk = null;
-const ensure = db => schemaOk || (schemaOk = db.prepare(SCHEMA).run().catch(e => { schemaOk = null; throw e; }));
+const ensure = tables([`CREATE TABLE IF NOT EXISTS client_youtube (id INTEGER PRIMARY KEY CHECK (id = 1), data TEXT NOT NULL, t INTEGER NOT NULL)`]);
 const json = (d, s = 200, cache = "no-store") => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache } });
 const err = (m, s = 400) => json({ error: m }, s);
 const str = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n) : "";

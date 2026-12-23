@@ -5,6 +5,7 @@
 import { cookie } from "./cookie.js";
 import { take } from "./limit.js";
 import { tokenUser } from "./token.js";
+import { tables } from "./once.js";
 
 export const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"]; // Emder, sha256 der Konto-ID
 export const HIDE_AT = 3, NEW_MS = 3 * 864e5, REASONS = ["spam", "abuse", "copyright", "personal", "illegal", "other"];
@@ -15,12 +16,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_social (uid TEXT PRIMARY KEY, code TEXT UNIQUE NOT NULL, presence TEXT, seen INTEGER)`,
   `CREATE TABLE IF NOT EXISTS client_friends (a TEXT NOT NULL, b TEXT NOT NULL, state TEXT NOT NULL, at INTEGER, PRIMARY KEY (a, b))`
 ];
-// je Datenbank einmal; ein Fehler wird beim nächsten Aufruf neu versucht
-export function schema(list) {
-  let ok = null;
-  return db => ok || (ok = db.batch(list.map(s => db.prepare(s))).catch(e => { ok = null; throw e; }));
-}
-export const ensurePeople = schema(SCHEMA);
+export const ensurePeople = tables(SCHEMA);
 
 export const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 export const err = (m, s = 400) => json({ error: m }, s);

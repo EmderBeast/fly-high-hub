@@ -73,7 +73,7 @@ export async function onRequest({ request: req, env }) {
         const rs = await db.prepare(`SELECT id, text, users FROM st_notes WHERE posted IS NULL ORDER BY id LIMIT 5`).all();
         return json({ items: (rs.results || []).map(r => ({ id: r.id, text: r.text, users: JSON.parse(r.users || "[]") })) });
       }
-      if (op === "file") return file(db, Math.floor(+q.get("id") || 0));
+      if (op === "file") return await file(db, Math.floor(+q.get("id") || 0));
       if (op === "user") {
         const did = q.get("discord") || ""; if (!validDiscord(did)) return err("bad_discord");
         return json(await diag(db, L, "d" + did));
@@ -125,6 +125,6 @@ export async function onRequest({ request: req, env }) {
     }
     return err("method", 405);
   } catch (e) {
-    return err("server", 500);
+    console.log("bot/tests:", String(e && e.message || e).slice(0, 200)); return err("server", 500);
   }
 }

@@ -26,6 +26,7 @@ import { cookie } from "../../../chat-api/cookie.js";
 import { take, anon } from "../../../chat-api/limit.js";
 import { tokenUid } from "../../../chat-api/token.js";
 import { hasRoom } from "../../../chat-api/room.js";
+import { once, addColumns } from "../../../chat-api/once.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_UP = 3_000_000, MAX_RAW = 40_000_000, PART = 1_500_000, MAX_TOTAL = 2_000_000_000, PER_DAY = 40, LIST_MAX = 500;
 // Test-Matches aus "My list" (pm/fr) spielt der Bot die ganze Nacht: eigenes, höheres Tageslimit je Anschluss (20.12.2026,
@@ -43,13 +44,10 @@ const SCHEMA = [
      mh TEXT NOT NULL UNIQUE, ver TEXT, size INTEGER, lines INTEGER, parts INTEGER)`,
   `CREATE TABLE IF NOT EXISTS client_simdata_parts (id INTEGER NOT NULL, n INTEGER NOT NULL, data BLOB, PRIMARY KEY (id, n))`
 ];
-let schemaOk = null;
-const ensure = db => schemaOk || (schemaOk = (async () => {
+const ensure = once(async db => {
   await db.batch(SCHEMA.map(s => db.prepare(s)));
-  // Spalten für den Spielserver nachrüsten (Tabellen von vor dem 17.12.2026)
-  const has = await db.prepare(`SELECT srv, ls FROM client_simdata LIMIT 1`).all().then(() => true, () => false);
-  if (!has) for (const c of ["srv", "ls"]) await db.prepare(`ALTER TABLE client_simdata ADD COLUMN ${c} TEXT DEFAULT ''`).run().catch(() => null);
-})().catch(e => { schemaOk = null; throw e; }));
+  await addColumns(db, "client_simdata", { srv: "TEXT DEFAULT ''", ls: "TEXT DEFAULT ''" });   // Spielserver (seit 17.12.2026)
+});
 async function server(req, db) {
   const ls = String(req.headers.get("x-hfh-ls") || "").toLowerCase(), code = String(req.headers.get("x-hfh-server") || "").toLowerCase();
   if (!LS.test(ls)) return { ls: "", srv: CODES.includes(code) ? code : "" };
@@ -148,7 +146,7 @@ export async function onRequest({ request: req, env }) {
   try {
     await ensure(db);
     const url = new URL(req.url), q = url.searchParams;
-    if (req.method === "POST" && /gzip/.test(req.headers.get("content-type") || "") ) return upload(req, env, db);
+    if (req.method === "POST" && /gzip/.test(req.headers.get("content-type") || "") ) return await upload(req, env, db);
     if (req.method === "GET" && q.get("stats")) {
       const r = await db.prepare(`SELECT kind, COALESCE(srv, '') AS srv, COUNT(*) AS n FROM client_simdata GROUP BY kind, COALESCE(srv, '')`).all();
       const o = { total: 0, cc: 0, peak: 0, tc: 0, pm: 0, fr: 0, srv: {} };
@@ -164,7 +162,7 @@ export async function onRequest({ request: req, env }) {
     if (req.method === "GET" && q.get("who")) return json({ admin: !!admin });
     if (!admin) return err("forbidden", 403);
     if (req.method === "GET") {
-      if (q.get("id")) return file(db, +q.get("id"));
+      if (q.get("id")) return await file(db, +q.get("id"));
       const since = Math.max(0, +q.get("since") || 0), limit = Math.max(1, Math.min(LIST_MAX, +q.get("limit") || LIST_MAX));
       const kind = KINDS.has(q.get("kind")) ? q.get("kind") : null, srv = CODES.includes(q.get("srv")) ? q.get("srv") : q.get("srv") === "?" ? "" : null;
       const wh = ["id > ?"], bind = [since];
@@ -185,6 +183,6 @@ export async function onRequest({ request: req, env }) {
     }
     return err("method", 405);
   } catch (e) {
-    return err("server", 500);
+    console.log("simdata:", String(e && e.message || e).slice(0, 200)); return err("server", 500);
   }
 }

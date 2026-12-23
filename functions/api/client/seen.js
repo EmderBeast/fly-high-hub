@@ -28,6 +28,7 @@
 import { cookie } from "../../../chat-api/cookie.js";
 import { take, anon } from "../../../chat-api/limit.js";
 import { tokenUid } from "../../../chat-api/token.js";
+import { tables } from "../../../chat-api/once.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const CODES = ["gl", "na", "jp", "tw", "sea", "kr", "cn"];
 const KNOWN = { "garena:3019": "gl" }; // 3019: alle drei Testkonten von Emder (Global), Mitschnitte Dezember 2026
@@ -48,8 +49,7 @@ const SCHEMA = [
      PRIMARY KEY (ls, mode, season, who, slot, pos))`,
   `CREATE INDEX IF NOT EXISTS client_seen_cards_card ON client_seen_cards (ls, mode, season, card)`
 ];
-let schemaOk = null;
-const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
+const ensure = tables(SCHEMA);
 const json = (d, s = 200, cache = "no-store") => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache } });
 const err = (m, s = 400) => json({ error: m }, s);
 async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
@@ -268,9 +268,9 @@ export async function onRequest({ request: req, env }) {
     await ensure(db);
     const url = new URL(req.url), q = url.searchParams;
     if (req.method === "GET") {
-      if (q.get("servers")) return servers(db);
-      if (q.get("mg")) return matchGuess(db, String(q.get("srv") || ""));
-      if (q.get("usage")) return usage(db, q);
+      if (q.get("servers")) return await servers(db);
+      if (q.get("mg")) return await matchGuess(db, String(q.get("srv") || ""));
+      if (q.get("usage")) return await usage(db, q);
       return err("what");
     }
     if (req.method !== "POST") return err("method", 405);
@@ -278,7 +278,7 @@ export async function onRequest({ request: req, env }) {
     const text = await req.text(); if (text.length > MAX_BODY) return err("size", 413);
     let peek; try { peek = JSON.parse(text); } catch (e) { return err("format"); }
     if (!peek || typeof peek !== "object" || Array.isArray(peek)) return err("format");
-    if (!peek.op) return upload(req, env, db, peek);
+    if (!peek.op) return await upload(req, env, db, peek);
     if (req.headers.get("authorization") == null && req.headers.get("origin") !== url.origin) return err("origin", 403);
     const admin = (await adminUid(await tokenUid(req, db), env)) || (await adminUid(await sessionUid(req, db), env));
     if (!admin) return err("forbidden", 403);
@@ -298,6 +298,6 @@ export async function onRequest({ request: req, env }) {
     }
     return err("op");
   } catch (e) {
-    return err("server", 500);
+    console.log("seen:", String(e && e.message || e).slice(0, 200)); return err("server", 500);
   }
 }

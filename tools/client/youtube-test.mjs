@@ -1,15 +1,10 @@
-// Test für functions/api/client/youtube.js ohne wrangler (D1-Nachbau auf node:sqlite).
+// Test für functions/api/client/youtube.js ohne wrangler (D1-Nachbau: d1.mjs).
 // Aufruf: node tools/client/youtube-test.mjs
-import { DatabaseSync } from "node:sqlite";
+import { fakeD1 } from "./d1.mjs";
 import { onRequest } from "../../functions/api/client/youtube.js";
 const KEY = "nur-fuer-diesen-test-0123456789";
-const raw = new DatabaseSync(":memory:");
-const stmt = (sql, args = []) => ({
-  bind: (...a) => stmt(sql, a),
-  first: async () => raw.prepare(sql).get(...args) ?? null,
-  run: async () => { raw.prepare(sql).run(...args); return {}; }
-});
-const env = { ACCOUNTS_DB: { prepare: s => stmt(s) }, HFH_BOT_KEY: KEY };
+const { db, raw } = fakeD1({ slow: false });
+const env = { ACCOUNTS_DB: db, HFH_BOT_KEY: KEY };
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 const call = async (method, body, key) => {
   const r = await onRequest({ env, request: new Request("https://x/api/client/youtube", { method, headers: key ? { authorization: "Bearer " + key } : {}, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) }) });

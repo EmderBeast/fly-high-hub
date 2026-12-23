@@ -11,10 +11,11 @@
 //   POST {op:"seen", room:<Freundescode>, id}
 // Regeln: 10 Nachrichten in der Minute, 500 Zeichen, Links in den ersten 3 Tagen nach der Anmeldung im Hub gesperrt, blockierte
 // Nutzer sehen einander nicht. Gelöscht wird nach 30 Tagen (main, help) und 90 Tagen (friends, privat).
-import { json, err, userOf, ensurePeople, schema, readJson, rate, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, readJson, rate, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
+import { tables } from "../../../chat-api/once.js";
 
 const MAX = 500, PAGE = 50, PER_MIN = 10, DAYS = { open: 30, own: 90 };
-const ensureChat = schema([
+const ensureChat = tables([
   `CREATE TABLE IF NOT EXISTS client_chat (id INTEGER PRIMARY KEY AUTOINCREMENT, room TEXT NOT NULL, uid TEXT NOT NULL, at INTEGER NOT NULL, body TEXT, hidden INTEGER NOT NULL DEFAULT 0, k TEXT)`,
   `CREATE INDEX IF NOT EXISTS client_chat_room ON client_chat(room, id)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS client_chat_key ON client_chat(uid, k) WHERE k IS NOT NULL`,
@@ -101,10 +102,10 @@ export async function onRequest({ request: req, env }) {
     await ensurePeople(db); await ensureChat(db);
     if (!/^Bearer /.test(req.headers.get("authorization") || "")) return err("token", 401);
     const u = await userOf(req, env); if (!u) return err("token", 401);
-    if (req.method === "GET") { const q = new URL(req.url).searchParams; return q.get("sum") ? sum(db, u, q) : list(db, u, q); }
+    if (req.method === "GET") { const q = new URL(req.url).searchParams; return q.get("sum") ? await sum(db, u, q) : await list(db, u, q); }
     if (req.method !== "POST") return err("method", 405);
     let b; try { b = await readJson(req, 6000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
-    if (b.op === "send") return send(db, u, b);
+    if (b.op === "send") return await send(db, u, b);
     if (b.op === "seen") {
       const R = await roomOf(db, u, String(b.room || "")); if (!R || !R.other) return err("no_room", 404);
       await db.prepare(`INSERT INTO client_chat_seen (uid, room, id) VALUES (?, ?, ?) ON CONFLICT(uid, room) DO UPDATE SET id = MAX(id, excluded.id)`).bind(u.id, R.room, Math.floor(+b.id || 0)).run();

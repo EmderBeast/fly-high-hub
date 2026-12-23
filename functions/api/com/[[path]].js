@@ -23,6 +23,7 @@
 // Speicher: D1 ACCOUNTS_DB (Tabellen legt die Datei selbst an). Ohne ACCOUNTS_DB: 503 {error:"off"}.
 import { take } from "../../../chat-api/limit.js";
 import { hasRoom } from "../../../chat-api/room.js";
+import { once, addColumns } from "../../../chat-api/once.js";
 
 const COOKIE = "hfh_s";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
@@ -41,13 +42,11 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS com_reports (target TEXT NOT NULL, uid TEXT NOT NULL, created INTEGER, PRIMARY KEY (target, uid))`,
   `CREATE TABLE IF NOT EXISTS com_seen (uid TEXT PRIMARY KEY, t INTEGER)`
 ];
-// Spalten, die nach dem ersten Anlegen dazukamen, einzeln: gibt es sie schon, meldet ALTER "duplicate column", das ist in Ordnung.
-// com_reports.done: 0 = offen, 1 = entschieden, 2 = entschieden und danach von derselben Person noch einmal gemeldet
-const LATER = [`ALTER TABLE com_reports ADD COLUMN reason TEXT`, `ALTER TABLE com_reports ADD COLUMN note TEXT`, `ALTER TABLE com_reports ADD COLUMN done INTEGER NOT NULL DEFAULT 0`];
-let schemaOk = null;
-const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s)))
-  .then(() => Promise.all(LATER.map(q => db.prepare(q).run().catch(e => { if (!/duplicate column/i.test(String(e && e.message))) throw e; }))))
-  .catch(e => { schemaOk = null; throw e; }));
+const ensure = once(async db => {
+  await db.batch(SCHEMA.map(s => db.prepare(s)));
+  // done: 0 = offen, 1 = entschieden, 2 = entschieden und danach von derselben Person noch einmal gemeldet
+  await addColumns(db, "com_reports", { reason: "TEXT", note: "TEXT", done: "INTEGER NOT NULL DEFAULT 0" });
+});
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 const err = (m, s = 400) => json({ error: m }, s);
 async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
@@ -298,24 +297,24 @@ export async function onRequest({ request: req, env, params }) {
       if (!u) return err("login", 401);
     }
     const [a, b, c] = seg;
-    if (a === "posts" && !b) return m === "GET" ? listPosts(env, url, u) : m === "POST" ? createPost(req, env, u) : err("method", 405);
+    if (a === "posts" && !b) return m === "GET" ? await listPosts(env, url, u) : m === "POST" ? await createPost(req, env, u) : err("method", 405);
     if (a === "posts" && PID.test(b || "")) {
-      if (!c) return m === "GET" ? getPost(env, b, u) : m === "DELETE" ? del(env, u, "posts", b) : err("method", 405);
-      if (c === "snap" && m === "GET") return getSnap(env, b);
-      if (c === "comments" && m === "POST") return addComment(req, env, u, "p:" + b);
-      if (c === "sugs" && m === "POST") return addSug(req, env, u, b);
+      if (!c) return m === "GET" ? await getPost(env, b, u) : m === "DELETE" ? await del(env, u, "posts", b) : err("method", 405);
+      if (c === "snap" && m === "GET") return await getSnap(env, b);
+      if (c === "comments" && m === "POST") return await addComment(req, env, u, "p:" + b);
+      if (c === "sugs" && m === "POST") return await addSug(req, env, u, b);
       if (c === "solved" && m === "POST") {
         const body = await readJson(req, 500).catch(() => ({}));
         const r = await env.ACCOUNTS_DB.prepare(`UPDATE com_posts SET solved = ? WHERE id = ? AND (uid = ? OR ? = 1)`).bind(body.on ? 1 : 0, b, u.id, u.admin ? 1 : 0).run();
         return r.meta && r.meta.changes ? json({ ok: true }) : err("forbidden", 403);
       }
     }
-    if (a === "sugs" && /^\d{1,12}$/.test(b || "")) return m === "GET" ? getSug(env, +b, u) : m === "DELETE" ? del(env, u, "sugs", b) : err("method", 405);
-    if (a === "comments" && !b) return m === "GET" ? listComments(env, url, u) : m === "POST" ? addComment(req, env, u, null) : err("method", 405);
-    if (a === "comments" && /^\d{1,12}$/.test(b || "") && m === "DELETE") return del(env, u, "comments", b);
-    if (a === "counts" && m === "GET") return counts(env, url);
-    if (a === "report" && m === "POST") return report(req, env, u);
-    if (a === "reports" && m === "GET") return u && u.admin ? reportList(env) : err("forbidden", 403);
+    if (a === "sugs" && /^\d{1,12}$/.test(b || "")) return m === "GET" ? await getSug(env, +b, u) : m === "DELETE" ? await del(env, u, "sugs", b) : err("method", 405);
+    if (a === "comments" && !b) return m === "GET" ? await listComments(env, url, u) : m === "POST" ? await addComment(req, env, u, null) : err("method", 405);
+    if (a === "comments" && /^\d{1,12}$/.test(b || "") && m === "DELETE") return await del(env, u, "comments", b);
+    if (a === "counts" && m === "GET") return await counts(env, url);
+    if (a === "report" && m === "POST") return await report(req, env, u);
+    if (a === "reports" && m === "GET") return u && u.admin ? await reportList(env) : err("forbidden", 403);
     if (a === "hide" && m === "POST") {
       if (!u.admin) return err("forbidden", 403);
       const body = await readJson(req, 500).catch(() => ({}));
@@ -327,8 +326,8 @@ export async function onRequest({ request: req, env, params }) {
     }
     if (a === "inbox") {
       if (!u) return m === "GET" ? json({ n: 0, items: [], login: false }) : err("login", 401);
-      if (!b && m === "GET") return inbox(env, u, false);
-      if (b === "seen" && m === "POST") return inbox(env, u, true);
+      if (!b && m === "GET") return await inbox(env, u, false);
+      if (b === "seen" && m === "POST") return await inbox(env, u, true);
     }
     return err("not_found", 404);
   } catch (e) {

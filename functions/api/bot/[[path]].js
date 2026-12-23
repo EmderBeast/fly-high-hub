@@ -27,6 +27,7 @@
 import { cookies } from "../../../chat-api/cookie.js";
 import { isBot } from "../../../chat-api/bot.js";
 import { ccWeek } from "../client/board.js";
+import { tables } from "../../../chat-api/once.js";
 
 const COOKIE = "hfh_s";
 const REGIONS = new Set(["gl", "jp", "pgl", "pjp"]);
@@ -35,11 +36,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS bot_rank (uid TEXT PRIMARY KEY, joined INTEGER NOT NULL DEFAULT 0, t INTEGER)`
 ];
 const BOARDS = new Set(["cc", "peak", "peakdef"]);
-let schemaOk = null;
-function ensureSchema(db) {
-  if (!schemaOk) schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; });
-  return schemaOk;
-}
+const ensureSchema = tables(SCHEMA);
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
@@ -190,12 +187,12 @@ export async function onRequest(ctx) {
       return err("not_found", 404);
     }
     if (!(await isBot(req, env))) return err("bot_only", 401);
-    if (path === "user" && m === "GET") return botUser(env, url);
-    if (path === "link" && m === "POST") return botLink(req, env);
-    if (path === "rank" && m === "POST") return botRank(req, env);
-    if (path === "board" && m === "GET") return botBoard(env, url);
-    if (path === "konto" && m === "GET") return botKonto(env, url);
-    if (path === "coach" && m === "GET") return botCoach(env, url);
+    if (path === "user" && m === "GET") return await botUser(env, url);
+    if (path === "link" && m === "POST") return await botLink(req, env);
+    if (path === "rank" && m === "POST") return await botRank(req, env);
+    if (path === "board" && m === "GET") return await botBoard(env, url);
+    if (path === "konto" && m === "GET") return await botKonto(env, url);
+    if (path === "coach" && m === "GET") return await botCoach(env, url);
     return err("not_found", 404);
   } catch (e) {
     return err("server", 500);

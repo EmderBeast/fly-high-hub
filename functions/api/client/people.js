@@ -19,13 +19,14 @@
 // ja → sofort sichtbar, nein → nicht gespeichert, unsicher oder Prüfung nicht möglich → wartet auf Emder. Animierte GIFs warten
 // immer: die KI sieht nur das erste Bild. Bis zur Freigabe sieht es nur der Besitzer.
 // Einstellungen (alle optional): PEOPLE_OFF=1 schaltet ab, PEOPLE_MODEL (claude-haiku-5-5), PEOPLE_AI_DAY (200 Prüfungen am Tag).
-import { json, err, userOf, ensurePeople, schema, readJson, rate, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, readJson, rate, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
 import { claude } from "../../../chat-api/claude.js";
 import { take } from "../../../chat-api/limit.js";
 import { hasRoom } from "../../../chat-api/room.js";
+import { tables } from "../../../chat-api/once.js";
 
 const BIO = 190, PART = 900_000, SIZE = { gif: 4 * 1024 * 1024, img: 2 * 1024 * 1024 }, SIDE = 4096, KINDS = ["pic", "banner"];
-const ensureMedia = schema([
+const ensureMedia = tables([
   `CREATE TABLE IF NOT EXISTS client_media (id TEXT PRIMARY KEY, uid TEXT NOT NULL, kind TEXT NOT NULL, type TEXT NOT NULL, size INTEGER, at INTEGER, state TEXT NOT NULL, why TEXT)`,
   `CREATE INDEX IF NOT EXISTS client_media_uid ON client_media(uid, kind)`,
   `CREATE INDEX IF NOT EXISTS client_media_state ON client_media(state, at)`,
@@ -255,31 +256,31 @@ export async function onRequest({ request: req, env }) {
     await ensurePeople(db); await ensureMedia(db);
     const u = await userOf(req, env); if (!u) return err("token", 401);
     if (req.method === "GET") {
-      if (q.get("img")) return image(db, u, q.get("img"));
-      if (q.get("mod") || q.get("users")) return u.admin ? (q.get("mod") ? modList(db) : users(db, q)) : err("forbidden", 403);
+      if (q.get("img")) return await image(db, u, q.get("img"));
+      if (q.get("mod") || q.get("users")) return u.admin ? (q.get("mod") ? await modList(db) : await users(db, q)) : err("forbidden", 403);
       if (q.get("code") || q.get("msg")) {
         if (!(await rate(db, u.id, "look", 120, 6e4))) return err("limit", 429);
         const uid = await who(db, u, q.get("code"), q.get("msg")), p = uid ? await personOf(db, u, uid) : null;
         return p ? json({ person: p }) : err("not_found", 404);
       }
-      return mine(db, u);
+      return await mine(db, u);
     }
     if (req.method !== "POST") return err("method", 405);
-    if (q.get("up")) return u.ban ? err("banned", 403) : upload(req, env, db, u, q.get("up"));
+    if (q.get("up")) return u.ban ? err("banned", 403) : await upload(req, env, db, u, q.get("up"));
     let b; try { b = await readJson(req, 4000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
-    if (b.op === "save") return save(db, u, b);
-    if (b.op === "unset") { if (!KINDS.includes(b.kind)) return err("bad_kind"); await dropOld(db, u.id, b.kind, ""); return mine(db, u); }
+    if (b.op === "save") return await save(db, u, b);
+    if (b.op === "unset") { if (!KINDS.includes(b.kind)) return err("bad_kind"); await dropOld(db, u.id, b.kind, ""); return await mine(db, u); }
     if (b.op === "block" || b.op === "unblock" || b.op === "report") {
       const uid = await who(db, u, b.code, b.msg); if (!uid) return err("not_found", 404);
       if (uid === u.id) return err("self");
-      if (b.op !== "report") return block(db, u, uid, b.op === "block");
+      if (b.op !== "report") return await block(db, u, uid, b.op === "block");
       if (!(await rate(db, u.id, "report", 20, 864e5))) return err("limit", 429);
       if (await report(db, u, "p:" + await numOf(db, uid), b.reason, b.note)) { await row(db, uid); await db.prepare(`UPDATE client_people SET hidden = 1 WHERE uid = ?`).bind(uid).run(); }
       return json({ ok: true });
     }
     if (b.op === "mod" || b.op === "ban") {
       if (!u.admin) return err("forbidden", 403);
-      if (b.op === "mod") return mod(db, b);
+      if (b.op === "mod") return await mod(db, b);
       const uid = await uidOfNum(db, b.n); if (!uid) return err("not_found", 404);
       if (uid === u.id) return err("self");
       await row(db, uid); await db.prepare(`UPDATE client_people SET ban = ? WHERE uid = ?`).bind(b.on ? 1 : 0, uid).run();
