@@ -54,9 +54,14 @@ const CCT = JSON.parse(fs.readFileSync(path.join(__dirname, '../../cc/index.html
 const wc = t => Object.assign({}, t, {cheer: HFH.cheerTeam(HFH.cheerMax())});
 const winOf = (side, team, opps, per, seed) => { let w = 0, n = 0; for (const o of opps) { const r = side === 'a' ? HFH.pvpSeries(D, wc(team), wc(o), per, M.rules, seed) : HFH.pvpSeries(D, wc(o), wc(team), per, M.rules, seed); w += r.wins; n += r.n; } return side === 'a' ? w / n : 1 - w / n; };
 const gs = (side, pool, start, tag, keep) => {
+  // meta teams can carry empty bench places (null); the search cannot read them
+  start = Object.assign({}, start, {bench: (start.bench || []).filter(Boolean)});
   const f = path.join(OUT, tag + '_start.json'); fs.writeFileSync(f, JSON.stringify(start));
   const env = Object.assign({}, process.env, keep ? {KEEP: String(keep)} : {}, {SWEEPS: keep ? (process.env.SWEEPS || '1') : '0', P1: process.env.P1 || '12', P2: process.env.P2 || '48', P3: process.env.P3 || '120', K2: process.env.K2 || '20', K3: process.env.K3 || '3', KA: process.env.KA || '60', GRP: process.env.PGRP || 'player,bond,libero,spec,subs,place'});
-  cp.spawnSync(process.execPath, [path.join(__dirname, 'gsearch4.js'), side, pool, f, 'top:5', 't3_' + tag], {env, stdio: ['ignore', 'ignore', 'inherit']});
+  const res = path.join(__dirname, 'out', 't3_' + tag + '.json'); fs.rmSync(res, {force: true});
+  const run = cp.spawnSync(process.execPath, [path.join(__dirname, 'gsearch4.js'), side, pool, f, 'top:5', 't3_' + tag], {env, stdio: ['ignore', 'ignore', 'inherit']});
+  // a crashed search leaves a half-done team behind: never take it as the result
+  if (run.status !== 0) return null;
   const r = path.join(__dirname, 'out', 't3_' + tag + '.json'); return fs.existsSync(r) ? JSON.parse(fs.readFileSync(r, 'utf8')) : null; };
 // his partners: everybody in a bond with him, then his school
 const partners = (id, pool) => { const c = D.charById[id], ok = x => x !== id && D.charById[x] && (pool === 'jp' || HFH.isGlobal(x)) && base(D.charById[x].name) !== base(c.name);

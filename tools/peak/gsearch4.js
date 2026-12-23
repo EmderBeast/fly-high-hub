@@ -89,7 +89,7 @@ if (!isMainThread) {
   const specOk = t => !SPEC || specCnt(t, SPEC) >= (SPEC === 'receive' ? 5 : 4);
   if (SPEC) cur.specialty = SPEC;
 
-  const members = t => [...Object.values(t.slots).map(p => p.id), ...t.bench.map(p => p.id), ...(t.libero ? [t.libero.id] : [])];
+  const members = t => [...Object.values(t.slots).map(p => p.id), ...(t.bench || []).filter(Boolean).map(p => p.id), ...(t.libero ? [t.libero.id] : [])];
   const valid = t => specOk(t) && valid0(t);
   const KEEP = (process.env.KEEP || '').split(',').filter(Boolean).map(Number);
   // a kept libero must really come on: the role he replaces stands on the court at the start or after the subs (29.11.2026: with
