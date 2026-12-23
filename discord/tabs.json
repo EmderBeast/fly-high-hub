@@ -386,6 +386,17 @@
    "b": 7980559,
    "img": "wiki/vid/tab-me-save-2026-12-16.jpg"
   },
+  "me/pick": {
+   "en": "Which SP should I pick?",
+   "de": "Welche SP soll ich nehmen?",
+   "den": "Select banner: which SP card from the choice box helps you most with one copy, for CC and Peak, with your cards.",
+   "dde": "Auswahl-Banner: welche SP-Karte aus der Wahlbox dir mit einer Kopie am meisten bringt, für CC und Peak, mit deinen Karten.",
+   "area": "pulls",
+   "vid": null,
+   "d": 0,
+   "b": 0,
+   "img": "img/share/me-pick.jpg"
+  },
   "me/banners": {
    "en": "Banner worth",
    "de": "Banner-Wert",

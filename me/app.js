@@ -229,7 +229,7 @@
       const act = ls.get('hfh:konto:active', null), k = konten.find(x => act && x.id === act.id) || konten[0];
       try { const r = await fetch('/api/client/konto?id=' + k.id, { credentials: 'same-origin' }); if (r.ok) kontoCap = await r.json(); } catch (e) { kontoCap = null; }
     }
-    if (cur === 'for-you') renderMe(); else if (cur === 'save') renderSave();
+    if (cur === 'for-you') renderMe(); else if (cur === 'save') renderSave(); else if (mod()) PAGES[cur]();   // Skill-Stufen aus dem Konto kommen erst jetzt
   }
 
   // ---------------------------------------------------------------- Banner-Wert
@@ -251,7 +251,7 @@
     if (!list.length) h += `<div class="empty">${T('Keine Banner im Plan.', 'No banners in the plan.')}</div>`;
     list.forEach(b => {
       const run = b[0] <= now, nm = (b[3] && (de ? b[3].de : b[3].en)) || b[2];
-      h += `<div class="ban${run ? ' now' : ''}"><h3><span class="pill ${run ? 'now' : 'soon'}">${run ? T('läuft', 'live') : inDays(days(b[0]))}</span>${esc(nm)}<span class="small muted">${esc(b[2])} · ${fmtDate(b[0])} – ${fmtDate(b[1])}</span></h3><div class="list">`;
+      h += `<div class="ban${run ? ' now' : ''}"><h3><span class="pill ${run ? 'now' : 'soon'}">${run ? T('läuft', 'live') : inDays(days(b[0]))}</span>${esc(nm)}<span class="small muted">${esc(b[2])} · ${fmtDate(b[0])} – ${fmtDate(b[1])}</span></h3>${b[2] === 'SP-Auswahl' ? `<p><button type="button" class="btn" data-go="#me/pick">☝️ ${T(`Welche der ${b[4].length} SP soll ich nehmen?`, `Which of the ${b[4].length} SPs should I pick?`)}</button></p>` : ''}<div class="list">`;
       b[4].forEach(id => {
         const c = card(id), g = gmap.get(id), has = O.has(id), tl0 = (D.cc[reg] || []).find(x => x[0] === id);
         const tj = !tl0 && reg === 'gl' ? (D.cc.jp || []).find(x => x[0] === id) : null, tl = tl0 || tj;
@@ -277,9 +277,7 @@
   function saveInputs() {
     const { O, n } = owned();
     // Skill-Stufen (Resonanz): aus dem Konto-Mitschnitt, sonst aus "Mein Account" im CC-Simulator
-    const sk = new Map();
-    const pr = ls.get('hfh-cc-sim-v1:profiles', null), ro = pr && pr.mine && pr.mine.roster;
-    if (ro) for (const k in ro) { const q = ro[k], x = q && (q.skill || q.skills); if (!x) continue; const t = (x.S1 || 0) + (x.S2 || 0) + (x.S3 || 0) + (x.S4 || 0); if (t) sk.set(+(q.id || k), t); }
+    const pr = ls.get('hfh-cc-sim-v1:profiles', null), sk = HFHSave.rosterSk(pr && pr.mine && pr.mine.roster);
     let peakF = null, ccF = null;
     const cap = kontoCap || ls.get('hfh:konto:cap:peak', null);
     if (cap && window.HFHKonto && HFHKonto.formations) {
@@ -382,7 +380,7 @@
       if (S.sources.length) h += `<p class="small muted">${T('Freie Karten mit viel Resonanz', 'Free cards with high resonance')}: ${S.sources.map(x => `${esc(name(x.id))} (${x.sk})`).join(', ')}.</p>`;
       h += `</div>`;
     }
-    h += `<p class="small muted" style="margin-top:18px">${T('So wird gerechnet: CC-Zahl = Score des besten Bestteams (Tierliste, eigenes Bestteam jeder Karte), das du mit deinen Karten + der neuen stellen kannst, in % des stärksten Teams im Spiel (Mittel der 4 Bosse, je Karte 1.000 gepaarte Spiele). Peak = Teams der Peak-Meta: Abwehr = wie oft sie hält, Angriff = Siegquote, in Prozentpunkten. Plan = alle Kombinationen der kommenden Banner, die mit deinen Diamanten (heute + pro Tag bis zum letzten Banner-Tag), Tickets und Pity aufgehen; die mit dem stärksten Team gewinnt. Resonance Swap = gemessener Teamverlust des Spielers mit Grund-Skills × Anteil der Stufen, die der Tausch bringt.', 'How it works: CC number = score of the best best-team (tier list, every card’s own best team) you can field with your cards + the new one, in % of the strongest team in the game (average of the 4 bosses, 1,000 paired games per card). Peak = teams of the Peak meta: defense = how often it holds, attack = win rate, in percentage points. Plan = every combination of upcoming banners that works with your diamonds (today + per day until the banner’s last day), tickets and pity; the one with the strongest team wins. Resonance Swap = measured team loss of the player with base skills × share of the levels the swap brings.')} ${T('Stand', 'Data')}: CC ${esc(D.cc.date || '')} · Peak ${esc(D.peak.date || '')} · ${T('Banner', 'banners')} ${esc(D.rel.made || '')}.</p>`;
+    h += `<p class="small muted" style="margin-top:18px">${T('So wird gerechnet: CC-Zahl = Score des besten Bestteams (Tierliste, eigenes Bestteam jeder Karte), das du mit deinen Karten + der neuen stellen kannst, in % des stärksten Teams im Spiel (Mittel der 4 Bosse, je Karte 1.000 gepaarte Spiele). Peak = Teams der Peak-Meta: Abwehr = wie oft sie hält, Angriff = Siegquote, in Prozentpunkten. Plan = alle Kombinationen der kommenden Banner, die mit deinen Diamanten (heute + pro Tag bis zum letzten Banner-Tag), Tickets und Pity aufgehen; die mit dem stärksten Team gewinnt. Resonance Swap = wie viel stärker das eigene Bestteam des Spielers mit der neuen Resonanz ist als mit der alten (jede Stufe R1 bis R6 einzeln gemessen, CC in % Score, Peak in Punkten Siegquote). „Nicht gemessen“ steht dort, wo es für die Karte keine Messung gibt oder sie in deinem Team eine andere Rolle hat.', 'How it works: CC number = score of the best best-team (tier list, every card’s own best team) you can field with your cards + the new one, in % of the strongest team in the game (average of the 4 bosses, 1,000 paired games per card). Peak = teams of the Peak meta: defense = how often it holds, attack = win rate, in percentage points. Plan = every combination of upcoming banners that works with your diamonds (today + per day until the banner’s last day), tickets and pity; the one with the strongest team wins. Resonance Swap = how much stronger the player’s own best team is with the new resonance than with the old one (every step R1 to R6 measured on its own, CC in % score, Peak in win-rate points). “Not measured” means there is no measurement for the card, or it has another role in your team.')} ${T('Stand', 'Data')}: CC ${esc(D.cc.date || '')} · Peak ${esc(D.peak.date || '')} · ${T('Banner', 'banners')} ${esc(D.rel.made || '')}.</p>`;
     el.innerHTML = h;
   }
 
