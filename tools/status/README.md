@@ -27,6 +27,7 @@ Uhrzeiten und Fehlerzahlen, nichts über Personen und keine Adressen.
 
 Schweigt der Bot, weiß der Hub nichts Neues über die Test server. Dann steht dort „Unklar“, außer der Server war schon vorher weg.
 Jeder Wechsel steht genau einmal im Verlauf, höchstens 40 Einträge je Teil. Fehlerzahlen, die älter als zwei Tage sind, räumt der Dienst weg.
+Die Vorschau eines Branches (`<Name>.fly-high-hub.pages.dev`) kann dieselbe Datenbank haben. Sie zeigt den Verlauf an, schreibt aber nichts hinein und zählt keine Fehler.
 
 ## Lebenszeichen des Bots
 

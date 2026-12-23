@@ -28,8 +28,8 @@ function world({ env = {}, files = {} } = {}) {
   } };
   const e = { ACCOUNTS_DB: d1.db, HFH_BOT_KEY: KEY, ANTHROPIC_API_KEY: "test", CLIENT_ADMINS: ADMIN, ASSETS, ...env };
   const w = { ...d1, env: e, site, hits,
-    get: async ({ f, h = {}, method = "GET", e: other = e } = {}) => {
-      const r = await (f || await fresh())({ env: other, request: new Request("https://x/api/status", { method, headers: h }) });
+    get: async ({ f, h = {}, method = "GET", e: other = e, at = "https://x" } = {}) => {
+      const r = await (f || await fresh())({ env: other, request: new Request(at + "/api/status", { method, headers: h }) });
       const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (x) {}
       return { s: r.status, j, t, h: r.headers, p: j && j.parts ? Object.fromEntries(j.parts.map(p => [p.id, p])) : {} };
     },
@@ -202,6 +202,18 @@ for (const first of ["Aufruf", "Lebenszeichen"]) { // Datenbank war eine Stunde 
   const n = w.raw.prepare(`SELECT COUNT(*) AS n FROM status_log`).get().n, s = await w.get();
   ok(w.log("srv_jp").length <= 41 && n < 60 && w.log("bot").length === 3, "Verlauf bleibt klein (" + n + " Einträge), Einträge der anderen Teile bleiben", n);
   ok(s.j.log.length <= 20 && s.j.log.some(l => l.part === "bot"), "die Liste zeigt höchstens 20, und jeder Teil kommt darin vor", s.j.log.map(l => l.part));
+}
+
+// ---------- Vorschau eines Branches: sie kann dieselbe Datenbank haben, gehört aber nicht in den Verlauf des Hubs ----------
+{ const w = world(), HUB = "https://fly-high-hub.pages.dev", TRY = "https://neuer-stand.fly-high-hub.pages.dev", jobs = [];
+  await w.beat(FULL); await w.get({ at: HUB }); w.later(11 * MIN); const before = w.dump(), cc = w.site["/cc/"];
+  w.site["/cc/"] = ["HFH.VERSION = '9.9.9';", "vorschau"]; const e = { ...w.env, ANTHROPIC_API_KEY: "" }, v = await import("../../functions/api/status.js?v"), see = () => { v.mem.out = null; return w.get({ f: v.onRequest, at: TRY, e }); };
+  let s = await see(); ok(st(s.p.chat) === "down/no_key" && st(s.p.sim) === "warn/differs" && s.p.sim.v.cc === "9.9.9" && st(s.p.bot) === "ok/ok" && s.p.bot.since && s.j.log.length === 0 && s.j.first, "Vorschau: zeigt ihren eigenen Zustand und den Verlauf des Hubs", s.j);
+  w.fail.on = /./; await see(); v.mem.gone -= 60e3; await see(); w.fail.on = null; s = await see();
+  ok(st(s.p.db) === "ok/ok" && w.dump() === before, "sie schreibt nichts hinein, auch keinen Ausfall", w.dump());
+  const hit = async at => { await schutz({ env: w.env, waitUntil: p => jobs.push(p), request: new Request(at + "/api/acct/me"), next: async () => new Response("", { status: 500 }) }); await Promise.all(jobs); return w.raw.prepare(`SELECT SUM(n) AS n FROM status_err`).get().n; };
+  ok(await hit(TRY) === null && await hit(HUB) === 1 && await hit("https://hub.example") === 2, "ihre Fehler zählen nicht, die der Hauptadresse und einer eigenen Adresse schon");
+  s = await w.get({ at: "https://hub.example" }); ok(w.log("sim").map(x => x.state).join() === "ok,warn", "dieselbe Beobachtung auf der Hauptadresse steht im Verlauf", w.log("sim")); w.site["/cc/"] = cc;
 }
 
 // ---------- Fehler der Dienste zählen ----------

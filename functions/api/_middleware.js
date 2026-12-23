@@ -1,7 +1,7 @@
 // Liegt vor jedem Dienst unter /api/ (23.12.2026). Wirft ein Dienst einen Fehler, kommt trotzdem JSON zurück statt Cloudflares
 // HTML-Fehlerseite, und der Fehler steht im Cloudflare-Protokoll. Nötig, weil "return handler(…)" ohne await an einem try/catch
 // im Dienst selbst vorbeigeht. Jede Antwort sagt dem Browser außerdem, dass sie nur das ist, was in content-type steht (_headers gilt hier nicht).
-import { addError } from "../../chat-api/status.js";
+import { addError, isPreview } from "../../chat-api/status.js";
 
 export async function onRequest({ request, env, next, waitUntil }) {
   let r;
@@ -20,6 +20,7 @@ export async function onRequest({ request, env, next, waitUntil }) {
  *  sie ist. 503 (abgeschaltet, gerade viel los) und 507 (Speicher voll) sind gewollte Antworten und zählen nicht. */
 function countError({ request, env, waitUntil }, status) {
   try {
-    if (status >= 500 && status !== 503 && status !== 507 && env.ACCOUNTS_DB) waitUntil(addError(env.ACCOUNTS_DB, new URL(request.url).pathname));
+    if (status < 500 || status === 503 || status === 507 || !env.ACCOUNTS_DB || isPreview(request.url)) return;
+    waitUntil(addError(env.ACCOUNTS_DB, new URL(request.url).pathname));
   } catch (e) { /* zählen darf nie stören */ }
 }

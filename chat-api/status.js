@@ -26,6 +26,10 @@ export const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS status_log_part ON status_log(part, id)`,
   `CREATE TABLE IF NOT EXISTS status_err (hour INTEGER NOT NULL, grp TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (hour, grp)) WITHOUT ROWID`
 ];
+/** Die Vorschau eines Branches (<Name>.<Projekt>.pages.dev) kann dieselbe Datenbank haben. Sie zeigt ihren Zustand und den Verlauf, schreibt
+ *  aber nichts hinein und zählt keine Fehler: sonst stünde auf der echten Seite, was nur ein unfertiger Stand hat. */
+export const isPreview = url => /^[^.]+\.[^.]+\.pages\.dev$/.test(new URL(url).hostname);
+
 // wie in limit.js: einmal am Tag je Instanz, und gemerkt wird nur, dass es geklappt hat
 let ready = 0;
 async function ensure(db) {
@@ -211,19 +215,19 @@ function judge(env, now, d, pagesOk, sim) {
 export const memory = () => ({ gone: 0, last: 0, code: "" });
 /** → {at, state, parts, log, first, more}. more ist nur für Emder. Wirft nicht: gerade wenn etwas ausfällt, muss eine Antwort kommen. */
 export async function check(env, base, mem, now = Date.now()) {
-  const db = env.ACCOUNTS_DB, [pages, d] = await Promise.all([look(env, base), read(env, now)]), sim = await versions(env, base, pages.tags, d.notes, now);
+  const db = env.ACCOUNTS_DB, own = !isPreview(base), [pages, d] = await Promise.all([look(env, base), read(env, now)]), sim = await versions(env, base, pages.tags, d.notes, now);
   if (mem.gone && !d.broken) d.back = now;
   let parts = judge(env, now, d, pages.ok, sim), seen = [];
   const reads = () => [LAST(db), OUTAGES(db), FIRST(db)];
 
   if (!d.broken) {
     // Die Server und die Rückkehr des Bots trägt das Lebenszeichen selbst ein (saveBeat). Langsam ist kein Ausfall
-    const changes = parts.filter(p => p.state !== "unknown" && !p.id.startsWith("srv_") && (p.id !== "bot" || p.state === "down"))
+    const changes = parts.filter(p => own && p.state !== "unknown" && !p.id.startsWith("srv_") && (p.id !== "bot" || p.state === "down"))
       .map(p => p.code === "slow" ? [p.id, "ok", "ok", now] : [p.id, p.state, p.code, p.id === "bot" ? p.at : now]);
-    if (mem.last - mem.gone >= 10e3) changes.unshift(["db", "down", mem.code, mem.gone]);   // kürzer = Aussetzer, kein Ausfall
-    const news = Object.keys(sim).filter(k => { const n = d.notes["ver:" + k]; return sim[k] !== null && pages.tags[k] !== "-" && !(n && n.v === sim[k] && n.tag === pages.tags[k]); });
+    if (own && mem.last - mem.gone >= 10e3) changes.unshift(["db", "down", mem.code, mem.gone]);   // kürzer = Aussetzer, kein Ausfall
+    const news = Object.keys(sim).filter(k => { const n = d.notes["ver:" + k]; return own && sim[k] !== null && pages.tags[k] !== "-" && !(n && n.v === sim[k] && n.tag === pages.tags[k]); });
     try {
-      seen = await steady(() => record(db, changes, [...reads(), PING(db, now), ...news.map(k => VERSION(db, k, sim[k], pages.tags[k], now))]));
+      seen = await steady(() => record(db, changes, [...reads(), ...(own ? [PING(db, now)] : []), ...news.map(k => VERSION(db, k, sim[k], pages.tags[k], now))]));
       Object.assign(mem, memory());
     } catch (e) {
       console.log("[status] Speichern: " + (e && e.message));
