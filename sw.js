@@ -7,14 +7,14 @@
 //   /wiki/vid/* (Videos, Range-Anfragen), alles außer GET, fremde Seiten (Schriften, Discord), Anfragen mit Range-Kopf.
 // - Vorab geladen wird nur die kleine Hülle. Wiki/CC/Peak landen erst nach dem ersten Besuch im Cache (CC ist mehrere MB groß).
 // Neue Fassung: VERSION hochzählen, dann räumt "activate" die alten Caches weg.
-const VERSION = "2026-12-22g";
+const VERSION = "2026-12-23a";
 const SHELL = "hub-shell-" + VERSION, PAGES = "hub-pages-" + VERSION, IMG = "hub-img-" + VERSION;
 const IMG_MAX = 1500;            // so viele Bilder/Modelle höchstens, die ältesten fliegen raus
 const BIG = 12 * 1024 * 1024;    // größere Antworten nicht speichern
 const NAV_WAIT = 8000;           // so lange auf das Netz warten, wenn eine gespeicherte Seite da ist
 
 const PRECACHE = [
-  "/", "/hub/theme.css", "/hub/shell.css", "/hub/shell.js", "/hub/account.css", "/hub/account.js", "/hub/pwa.js",
+  "/", "/hub/theme.css", "/hub/shell.css", "/hub/shell.js", "/hub/pagehead.js", "/hub/account.css", "/hub/account.js", "/hub/pwa.js",
   "/chat/chat.css", "/search/search.css", "/favicon.ico", "/favicon-32.png", "/apple-touch-icon.png",
   "/manifest.webmanifest", "/img/app/icon-192.png"
 ];
