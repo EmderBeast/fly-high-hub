@@ -237,7 +237,9 @@ for (const first of ["Aufruf", "Lebenszeichen"]) { // Datenbank war eine Stunde 
 }
 
 // ---------- Einzelheiten nur für Emder, Zwischenspeicher, Kosten ----------
-{ const w = world(); w.raw.exec(`CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, created INTEGER, expires INTEGER)`);
+{ const w = world(); w.raw.exec(`CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, created INTEGER, expires INTEGER);
+    CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT, created INTEGER); CREATE TABLE client_people (uid TEXT PRIMARY KEY, ban INTEGER NOT NULL DEFAULT 0);
+    INSERT INTO users VALUES ('${ADMIN}', 'Emder', '', 0), ('d1', 'Spieler', '', 0)`);
   const put = async (tok, uid, exp) => w.raw.prepare(`INSERT INTO sessions VALUES (?, ?, 0, ?)`).run(await sha256(tok), uid, Date.now() + exp);
   await put("admin-sitzung", ADMIN, 1e8); await put("spieler-sitzung", "d1", 1e8); await put("alte-sitzung", ADMIN, -1);
   await w.beat(FULL); w.raw.exec(`INSERT INTO status_err VALUES (${Math.floor(Date.now() / HOUR)}, 'acct', 3)`); const f = await fresh();

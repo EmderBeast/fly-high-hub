@@ -6,8 +6,8 @@
 // Antwortet auch dann mit 200, wenn die Datenbank ausfällt: Der Ausfall steht im Inhalt.
 import { check, late, memory } from "../../chat-api/status.js";
 import { cookie } from "../../chat-api/cookie.js";
+import { userOf } from "../../chat-api/people.js";
 import { isAdmin } from "./client/review.js";
-import { sessionUid } from "./client/tests.js";
 
 const KEEP_MS = 20e3, OLD_MS = 60e3;
 // Gemerkt wird nur ein fertiges Ergebnis, nie ein laufendes: niemand wartet auf einen fremden, abgebrochenen Aufruf. Rechnet gerade
@@ -24,7 +24,7 @@ export async function onRequest({ request: req, env }) {
     try { mem.out = await check(env, new URL(req.url).origin, mem); } finally { mem.busy = 0; }
   }
   const { more, ...open } = mem.out, broken = open.parts.some(p => p.id === "db" && p.state === "down");
-  const uid = cookie(req, "hfh_s") && !broken ? await late(sessionUid(req, env.ACCOUNTS_DB), 3000).catch(() => null) : null;
-  if (await isAdmin(uid, env)) return json({ ...open, more }, 200, "private, no-store");
+  const me = cookie(req, "hfh_s") && !broken ? await late(userOf(req, env), 3000).catch(() => null) : null;
+  if (await isAdmin(me && me.id, env)) return json({ ...open, more }, 200, "private, no-store");
   return json(open, 200, "public, max-age=15");
 }
