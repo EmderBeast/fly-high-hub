@@ -168,8 +168,6 @@ SEITE = [(VIEW_ALT, VIEW_NEU),
      "  const weitere = D.characters.filter(c => !ids.has(c.id)).sort((a, b) => rang(a) - rang(b)).map(c => c.id);\n"
      "  [...ids, ...weitere].slice(0, {match: 48, better: 48, bot: 72, inv: 999}[S.tab] || 0).forEach(id => nimm(pchip(id)));\n"
      "  return [...out];\n};\nfunction metaHtml() {\n"),
-    # der Reiter der Aufstellung heißt „match“; mit „lineup“ zeigte ein Team-Link außerhalb der Hülle die Regeln
-    ("S.tab = 'lineup'; store.set('tab', 'lineup'); render();", "S.tab = 'match'; store.set('tab', 'match'); render();"),
     ("on('#sbPlay', 'click', () => HFH.PKPLAY && HFH.PvP && HFH.PvP.prototype.runG ? openPlay() : startMatch());",
      "on('#sbPlay', 'click', () => mitTeil('play', 'Match', () => HFH.PKPLAY && HFH.PvP && HFH.PvP.prototype.runG ? openPlay() : startMatch(), '#sbPlay'));"),
     ("  render();\n  teamFromLink();\n}", "  HFH.start(() => { render(); teamFromLink(); });\n}"),
@@ -412,6 +410,8 @@ def teile(s):
     """Skripte und Stylesheets der anderen Ansichten aus der Seite nehmen und dem Lader geben."""
     play = os.path.join(ROOT, 'peak-play.js')
     frisch = LADER_A not in s
+    # der Reiter der Aufstellung heißt „match“; mit „lineup“ zeigte ein Team-Link außerhalb der Hülle die Regeln (neuere Stände haben es schon richtig)
+    s = s.replace("S.tab = 'lineup'; store.set('tab', 'lineup'); render();", "S.tab = 'match'; store.set('tab', 'match'); render();")
     t, p = stellen(s, SEITE, 'peak/index.html', frisch), stellen(lies(play), PLAY, 'peak-play.js', frisch)
     if t is None or p is None:
         return s
