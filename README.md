@@ -24,6 +24,15 @@ Wiki und Match Guess umgestellt (22.12.2026, Emder: „Beide umstellen“): `wik
 ## Nur-Hub-Stellen aus der Prüfung von außen (22.12.2026)
 In `cc/index.html` nach einem neuen CC-Stand erhalten: kein Zähler am Knopf „Best teams“ (`pf()`), Team Coach ohne sechs Starter ohne „Weiter“ (`noTeam` in `aiHtml`). In `peak/index.html`: Reiter „Beispielteam“ beim ersten Besuch (`isExample`).
 
+## Cheers ziehen, Potential-Rechner, Sammlungs-Bonds, Teamsuche (23.12.2026)
+Alles nur im Hub (`cc/index.html`, dazu `cc/scantake.js` und `cc/i18n/pt.js`), nicht aus dem Simulator-Repo. Tests in `tools/cc/`, Playwright wie die anderen dort.
+- **Fenster „Team Cheer“:** ziehen mit Maus und Finger (`cwDown` … `cwUp`), Antippen wie vorher. `cheer-dnd-test.cjs`
+- **Potential-Rechner:** Reihenfolge nach dem Spiel aus 30 Matches (`rcPlay`, `rcFacts`), Schnellwahl zum Weglassen (`rcLessHtml`), „Nur Inventar | Mit ausgerüsteten Teilen“ mit den Trägern je Reiter (`rcGearHtml`, `rcEquip`), „Alle Potentials ablegen“ mit Rückgängig (`invUnequipTeam`). `potrechner-test.cjs`
+- **Sammlungs-Bonds:** Welche Karten zählen, sagt nur `collWho()` (Team, Inventar, Haken im Team Coach; dort Abgewähltes steht in `own.off`, gesetzt über `aiMark`). `sammlungsbonds-test.cjs`
+- **Matches im Hintergrund** (Fähigkeiten, Coach-Vergleich, Team Coach) teilen sich dieselben Worker. Neue Rechnungen nur über `spRun` starten, nie `onmessage` eines Workers selbst setzen, sonst mischen sich die Ergebnisse. `matchpool-test.cjs`
+- **Team Coach, mehrere Wechsel zusammen** (Phase L in `aiStart`): ab „Mittel“ werden drei Aufstellungen weiterverfolgt, bei „Niedrig“ eine.
+- **„?“ bei den fertigen Teams:** Zahlen darin erscheinen nur, solange sie zum Stand des Teams gehören, und verschwinden sonst still. Nach jedem neuen Team `node tools/cc/warum-daten.cjs --pruefen`; ohne `--pruefen` rechnet es Coach-Vergleich und Substats neu.
+
 ## Chat "Frag den Bot"
 
 - Knopf oben rechts öffnet `chat/chat.js` (Fenster), das fragt die Cloudflare Pages Function `functions/api/chat.js` (`/api/chat`).

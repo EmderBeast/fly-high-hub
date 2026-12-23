@@ -496,3 +496,9 @@ body.has-how #crumbs .tvid { display:none; }   /* dann steht „So geht's“ im 
 .quick-pulls output { display:block; margin-top:24px; padding:20px; color:var(--accent); background:var(--accent-soft); border-radius:12px; font-size:32px; font-weight:800; }
 .quick-pulls small { display:block; font-size:14px; font-weight:500; margin-top:6px; color:var(--fg); }
 .qp-more summary { cursor:pointer; padding:14px 0; color:var(--accent); font-weight:700; }
+/* 23.12.2026: Match im CC-Simulator auf dem Handy quer: die Leisten der Hülle weichen, solange das Match läuft (cc/index.html setzt data-spielt am Rahmen).
+   Vorher blieben vom 390 px hohen Bildschirm 282 px, das Feld war 149×63 px groß; jetzt 403×171 px. */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root:has(main#main iframe.on[data-spielt]) { --head:0px; --bot:0px; --barh:0px; }
+  :root:has(main#main iframe.on[data-spielt]) :is(#top, #bar, #bottom) { display:none; }
+}

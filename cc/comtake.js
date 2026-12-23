@@ -15,7 +15,7 @@
 
   function headsOf(A, T, name) {
     const S = A.S, D = A.D(); let score = '';
-    try { const R = S.result; if (R && R.avg && (!R.teamName || R.teamName === S.teamName)) score = 'Avg. score ' + (R.avg >= 1e6 ? (R.avg / 1e6).toFixed(2) + 'M' : Math.round(R.avg)); } catch (e) {}
+    try { const R = S.result; if (R && R.avg && !(A.isStale && A.isStale()) && (!R.teamName || R.teamName === S.teamName)) score = 'Avg. score ' + (R.avg >= 1e6 ? (R.avg / 1e6).toFixed(2) + 'M' : Math.round(R.avg)); } catch (e) {}
     return C().headsOf(T, name, id => A.ch(id), id => (D.coaches || []).find(x => x.id === id), score);
   }
   const verNow = () => { const b = document.querySelector('[data-ver].on'); return b && /^j/i.test(b.dataset.ver || '') ? 'jp' : 'gl'; };

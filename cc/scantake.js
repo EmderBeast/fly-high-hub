@@ -116,6 +116,8 @@
     if (S.prof === 'mine') A.syncRoster();
     const ids = o.chars.map(Number).filter(id => A.ch(id));
     mine.own = Object.assign({chars: [], mems: {}}, mine.own || {});
+    // taken off on "Meine Karten": he no longer counts for the collection bonds, also when he is set up (own.off, 23.12.2026)
+    mine.own.off = [...new Set([...(mine.own.off || []), ...mine.own.chars])].filter(id => !ids.includes(+id));
     mine.own.chars = ids.slice();
     mine.roster = mine.roster || {};
     let add = 0; for (const id of ids) if (!mine.roster[id]) { const pl = A.PL(id); A.fixRes(pl); mine.roster[id] = pl; add++; }
