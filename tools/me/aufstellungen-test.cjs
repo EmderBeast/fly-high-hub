@@ -1,8 +1,7 @@
-/* „Worauf sparen?“ rechnet mit den Aufstellungen aus dem Spiel, und zwar mit denen des Accounts, der im CC-Simulator offen ist (23.12.2026).
-   node tools/me/aufstellungen-test.cjs [hub-root]   (braucht playwright, rund 20 s)
+/* „Worauf sparen?“ rechnet mit den Aufstellungen aus dem Spiel, und zwar mit denen des Kontos, das zuletzt übernommen wurde (23.12.2026).
+   node tools/me/aufstellungen-test.cjs [hub-root]   (braucht playwright, rund 15 s)
    Der Sparplan las die Aufstellungen nur aus dem Mitschnitt für Peak. Den löscht Peak, sobald es ihn übernommen hat: Danach rechnete der Plan mit
-   Meta-Teams und konnte Karten zum Tauschen vorschlagen, die im eigenen Team stehen. Und wer zwei Accounts hat, bekam die Aufstellungen des anderen.
-   Beide Konten hier sind erfunden. */
+   Meta-Teams und konnte Karten zum Tauschen vorschlagen, die im eigenen Team stehen. Beide Konten hier sind erfunden. */
 "use strict";
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, "..", ".."));
@@ -20,10 +19,11 @@ const part = (n, b) => Buffer.concat([varint(n * 8 + 2), varint(b.length), b]), 
 const liste = (n, l) => part(n, Buffer.concat(l.map(varint))), paket = (...l) => Buffer.concat([Buffer.from([0]), ...l]).toString("base64");
 const EINS = [5704, 5703, 5302, 5501, 5401, 5502, 1207], ZWEI = [2701, 2704, 5302, 5501, 5402, 5303, 1207], ALLE = [...new Set([...EINS, ...ZWEI])], inst = id => 900000 + id;
 const team = (n, ids) => part(1, Buffer.concat([zahl(1, n), liste(3, ids.map(inst))])), heisst = (n, s) => part(3, Buffer.concat([zahl(1, n), part(2, Buffer.from(s))])), modus = (m, n) => part(4, Buffer.concat([zahl(1, m), zahl(2, n)]));
-const konto = (uid, t, stufen, peak, cc) => ({ hfhcap: 1, src: "test", t, meta: { id: uid, region: "gl", game_uid: uid, name: "Konto " + uid, instance: "", t }, msgs: {
+const konto = (uid, t, stufen, peak, cc, n = 1) => ({ hfhcap: 1, src: "test", t, meta: { id: uid, region: "gl", game_uid: uid, name: "Konto " + uid, instance: "", t }, msgs: {
   "0901": paket(...ALLE.map(id => part(1, part(1, Buffer.concat([zahl(1, inst(id)), zahl(3, id), zahl(4, 80), zahl(6, 5), liste(8, stufen.map((n, i) => id * 1000 + (i + 1) * 100 + n))]))))),
-  "0B01": paket(team(1, peak), team(2, cc), heisst(1, "A"), heisst(2, "B"), modus(15, 1), modus(9, 2)) } });
-const A = konto(1, 1766480000000, [3, 3, 3, 5], EINS, ZWEI), B = konto(2, 1766300000000, [2, 2, 2, 2], ZWEI, EINS);   // A ist neuer; B hat dieselben Karten, aber andere Stufen und die Teams andersherum
+  "0B01": paket(team(n, peak), team(n + 1, cc), heisst(n, "A"), heisst(n + 1, "B"), modus(15, n), modus(9, n + 1)) } });
+// B hat dieselben Karten wie A, aber andere Stufen und die Teams andersherum. ALT ist ein früherer Stand von A, da lagen die Teams auf anderen Plätzen.
+const A = konto(1, 1766300000000, [3, 3, 3, 5], EINS, ZWEI), B = konto(2, 1766480000000, [2, 2, 2, 2], ZWEI, EINS), ALT = konto(1, 1766100000000, [1, 1, 1, 1], ZWEI, EINS, 4);
 
 (async () => {
   await new Promise(ok => server.listen(0, "127.0.0.1", ok)); const BASE = `http://127.0.0.1:${server.address().port}`;
@@ -33,7 +33,7 @@ const A = konto(1, 1766480000000, [3, 3, 3, 5], EINS, ZWEI), B = konto(2, 176630
     let v; Object.defineProperty(window, "HFHSave", { configurable: true, get: () => v, set(x) { const plan = x.plan; x.plan = (D, o) => { window.__o = { peak: o.peakF && o.peakF.court, cc: o.ccF && o.ccF.court, skill: o.sk.get(5704) }; return plan(D, o); }; v = x; } });
   });
   const lege = (k, v) => p.evaluate(([k, v]) => v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)), [k, v]);
-  const sparen = async (warte = "/me/data.js") => { const fertig = p.waitForResponse(r => r.url().includes(warte), { timeout: 5000 }).catch(() => {}); await p.goto(BASE + "/me/index.html#save"); await fertig; await p.waitForFunction(() => window.__o, null, { timeout: 10000 }).catch(() => {}); await p.waitForTimeout(150); return p.evaluate(() => window.__o); };
+  const sparen = async (warte = "/me/data.js") => { await p.goto(BASE + "/legal/"); const fertig = p.waitForResponse(r => r.url().includes(warte), { timeout: 5000 }).catch(() => {}); await p.goto(BASE + "/me/index.html#save"); await fertig; await p.waitForFunction(() => window.__o, null, { timeout: 10000 }).catch(() => {}); await p.waitForTimeout(150); return p.evaluate(() => window.__o); };
   const cc = async () => { await p.goto(BASE + "/cc/index.html"); await p.waitForFunction(() => window.HFHKontoTake && window.HFH && HFH.ccApi && HFH.ccApi().S && !localStorage.getItem("hfh:konto:cap"), null, { timeout: 30000 }); await p.waitForTimeout(300); };
   const wie = (o, peak, team, skill) => !!o && String(o.peak) === String(peak.slice(0, 6)) && String(o.cc) === String(team.slice(0, 6)) && o.skill === skill;
 
@@ -45,13 +45,18 @@ const A = konto(1, 1766480000000, [3, 3, 3, 5], EINS, ZWEI), B = konto(2, 176630
   await p.goto(BASE + "/peak/index.html"); await p.waitForFunction(() => !localStorage.getItem("hfh:konto:cap:peak"), null, { timeout: 20000 }); await p.waitForTimeout(500);
   o = await sparen(); ok(wie(o, EINS, ZWEI, 14), "Peak hat den Mitschnitt übernommen und gelöscht: immer noch wie im Spiel", o);
 
-  await cc();   // zweiter Account; der Mitschnitt für Peak ist noch der vom ersten
-  await p.evaluate(async B => { const A = HFH.ccApi(), l = A.S.accounts; l.list.find(a => a.id === l.cur).game = { key: "gl:1" }; l.list.push({ id: "b2", name: "Zwei", game: { key: "gl:2" } }); l.data.b2 = A.newAccountProfile(); A.saveAccounts(); A.switchAccount("b2"); await HFHKontoTake.take(B, "datei"); A.save(); A.saveAccounts(); }, B);
-  await lege("hfh:konto:cap:peak", A);
-  o = await sparen(); ok(wie(o, ZWEI, EINS, 8), "anderer Account im CC-Simulator offen: seine Aufstellungen und Stufen", o);
+  await cc(); await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), ALT);
+  o = await sparen(); ok(wie(o, ZWEI, EINS, 4), "einen älteren Mitschnitt geladen: der zählt, nicht die übrigen Tabs vom neueren", o);
 
-  api = { "/api/acct/me": { on: true, user: { name: "Test" } }, "/api/client/konten": { caps: [A.meta, B.meta] }, "/api/client/konto?id=1": A, "/api/client/konto?id=2": B };
-  o = await sparen("/api/client/konto?id="); ok(wie(o, ZWEI, EINS, 8), "angemeldet, der neueste Mitschnitt ist vom ersten Account: trotzdem der offene", o);
+  await cc();   // zweiter Account als Datei übernommen, danach im CC-Simulator zurück zum ersten: Karten und Diamanten der Seite sind vom zweiten
+  await p.evaluate(async B => { const A = HFH.ccApi(), l = A.S.accounts, eins = l.cur; l.list.push({ id: "b2", name: "Zwei" }); l.data.b2 = A.newAccountProfile(); A.saveAccounts(); A.switchAccount("b2"); await HFHKontoTake.take(B, "datei"); A.save(); A.switchAccount(eins); A.save(); A.saveAccounts(); }, B);
+  o = await sparen(); ok(wie(o, ZWEI, EINS, 8), "zuletzt übernommen wurde der zweite Account: seine Aufstellungen und Stufen", o);
+
+  api = { "/api/acct/me": { on: true, user: { name: "Test" } }, "/api/client/konten": { caps: [A.meta] }, "/api/client/konto?id=1": A };
+  o = await sparen("/api/client/konto?id="); ok(wie(o, ZWEI, EINS, 8), "angemeldet, im Hub-Konto liegt nur ein älterer Mitschnitt: der zuletzt übernommene zählt", o);
+
+  api["/api/client/konten"].caps[0] = Object.assign({}, A.meta, { t: B.t + 1 }); api["/api/client/konto?id=1"] = Object.assign({}, A, { t: B.t + 1 });
+  o = await sparen("/api/client/konto?id="); ok(wie(o, EINS, ZWEI, 14), "ein neuerer Mitschnitt im Hub-Konto geht vor", o);
   await b.close(); server.close();
   console.log(bad ? bad + " Fehler" : "alles ok"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error("FEHLER", e); process.exit(1); });
