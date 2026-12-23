@@ -56,6 +56,7 @@
     // Diamanten & Pulls: reichen die Diamanten, lohnt das Banner, wen als Nächstes
     ["wiki/diamond-calculator", "pulls", "", "Diamanten-Rechner & Pull-Planer", "Diamond calculator & pull planner", "Reichen meine Diamanten bis zum Wunsch-Banner?", "Will my diamonds last until the banner I want?", 1],
     ["me/save", "pulls", "", "Worauf sparen?", "What to save for?", "Was du als Nächstes holst – CC und Peak getrennt, mit Diamanten, Pity und Resonance Swap.", "What to get next – CC and Peak separately, with diamonds, pity and Resonance Swap.", 1],
+    ["me/pick", "pulls", "", "Welche SP soll ich nehmen?", "Which SP should I pick?", "Auswahl-Banner: welche SP-Karte aus der Wahlbox dir mit einer Kopie am meisten bringt, für CC und Peak, mit deinen Karten.", "Select banner: which SP card from the choice box helps you most with one copy, for CC and Peak, with your cards.", 1, "which sp best sp first sp select banner supreme select recruit choice box 200 pulls pull 200 welche sp beste sp auswahl-banner auswahlbanner auswahlrekrutierung wahlbox auswahlbox zug 200"],
     ["me/for-you", "pulls", "", "Für dich", "For you", "Dein bestes CC- und Peak-Team aus deinen Karten und die eine Karte, die dir am meisten bringt.", "Your best CC and Peak team from your cards, and the one card that helps you most.", 1],
     ["wiki/banners", "pulls", "", "Banner & Release-Plan", "Banners & release plan", "Alle Banner, neu oder Rerun, mit Terminen. Schalter „Predictions“ zeigt, wann Japan-Karten nach Global kommen.", "All banners, new or rerun, with dates. The “Predictions” switch shows when Japan cards come to Global.", 1],
     ["wiki/release-plan", "pulls", "", "Release-Plan", "Release plan", "Wann kommen Japan-Karten nach Global?", "When do Japan cards come to Global?"],
@@ -139,6 +140,7 @@
   ALIAS["potential-guide"] = "pot/perfect"; ALIAS.resonance = "reso/cc"; ALIAS.resonanz = "reso/cc"; ALIAS.reso = "reso/cc"; ALIAS["is-r2-enough"] = "reso/cc";
   ALIAS.potentials = "pot/perfect-peak"; ALIAS["perfect-potentials"] = "pot/perfect"; ALIAS.perfect = "pot/perfect"; ALIAS.pot = "pot/perfect"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account"; ALIAS.app = "scan/app"; ALIAS["my-potentials"] = "scan/pots"; ALIAS["android-app"] = "scan/app";
   Object.assign(ALIAS, { inventory: "cc/inventory", "my-account": "cc/inventory", community: "com/feed", com: "com/feed", help: "com/feed", "team-help": "com/feed" });
+  Object.assign(ALIAS, { pick: "me/pick", "which-sp": "me/pick", "welche-sp": "me/pick" });   // Auswahl-Banner (23.12.2026)
   // "For you" (15.12.2026)
   Object.assign(ALIAS, { "for-you": "me/for-you", me: "me/for-you", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", club: "me/club", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
   Object.assign(ALIAS, { client: "client/download", "hfh-client": "client/download", download: "client/download", launcher: "client/download", "client-download": "client/download" });
@@ -181,7 +183,7 @@
     "cc/best-team": "🏆", "peak/improve": "📈", "wiki/tier-list": "🥇", "cc/tierlist": "🥇", "peak/tierlist": "🥇", "scan/account": "🗂️", "scan/app": "📱", "scan/pots": "💠", "cc/inventory": "🎒", "peak/inventory": "🎒",
     "cc/ai-coach": "🤖", "peak/ai-coach": "🤖", "cc/save": "💾", "wiki/players": "👤", "wiki/memories": "🖼️", "wiki/bonds": "🔗", "wiki/coaches": "📋", "wiki/schools": "🏫",
     "wiki/videos": "🎬", "wiki/events": "🎉", "wiki/banners": "🎴", "wiki/release-plan": "🗓️", "wiki/codes": "🎁", "wiki/club-contest": "🏟️",
-    "wiki/diamond-calculator": "💎", "wiki/gacha-calculator": "🎰", "cc/potential-calculator": "🧪", "cc/potential-guide": "📘", "pot/perfect": "🎯", "pot/perfect-peak": "🎯", "reso/cc": "📶", "reso/peak": "📶", "peak/potentials": "📘",
+    "wiki/diamond-calculator": "💎", "me/pick": "☝️", "wiki/gacha-calculator": "🎰", "cc/potential-calculator": "🧪", "cc/potential-guide": "📘", "pot/perfect": "🎯", "pot/perfect-peak": "🎯", "reso/cc": "📶", "reso/peak": "📶", "peak/potentials": "📘",
     "wiki/exercising-questions": "❓", "wiki/exercising-bot": "💬", "wiki/exercising-cards": "🃏", "wiki/formula": "➗", "wiki/sources": "🔍", "wiki/substitutions": "🔄", "wiki/sim-accuracy": "🎯", "cc/rules": "📜", "peak/rules": "📜",
     "peak/hfh-bot": "🤖", "cc/new": "🆕", "me/for-you": "✨", "me/banners": "🎟️", "me/save": "🐷", "me/jp-preview": "🗾", "me/meta": "📰", "me/leaderboard": "🏆", "com/feed": "🤝", "client/download": "🖥️" };
   const ico = id => ICO[id] || (ROUTE[id] && AREAS[ROUTE[id].area] ? AREAS[ROUTE[id].area].ico : "📄");

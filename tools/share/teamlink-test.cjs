@@ -28,8 +28,10 @@ const trip = p => p.evaluate(() => { const c = (HFH.ccApi ? HFH.ccApi().ch : id 
   await new Promise(done => server.listen(0, "127.0.0.1", done)); const BASE = `http://127.0.0.1:${server.address().port}`;
   const b = await chromium.launch(), page = async () => {
     const c = await b.newContext({ locale: "en-US", serviceWorkers: "block", viewport: { width: 1366, height: 900 } }), p = await c.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
-    p.reply = null;   // was /api/share/<id> gerade antwortet
-    await c.route("**/api/**", r => new URL(r.request().url()).pathname.startsWith("/api/share/") && p.reply ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(p.reply) }) : r.fulfill({ status: 404, contentType: "application/json", body: '{"error":"not_found"}' }));
+    p.reply = null; p.net = [];   // was /api/share/<id> gerade antwortet, und wie die nächsten Anfragen laufen: "aus" = keine Verbindung, "halb" = abgebrochen, eine Zahl = so viele Millisekunden später
+    await c.route("**/api/**", async r => { const share = new URL(r.request().url()).pathname.startsWith("/api/share/"), net = share && p.net.shift();
+      if (net === "aus") return r.abort(); if (net === "halb") return r.fulfill({ status: 200, contentType: "application/json", body: '{"id":"abc' }); if (net) await new Promise(done => setTimeout(done, net));
+      return (share && p.reply ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(p.reply) }) : r.fulfill({ status: 404, contentType: "application/json", body: '{"error":"not_found"}' })).catch(() => {}); });
     return p;
   };
   const clean = (p, w) => ok(!p.errs.length, w + ": keine Fehler auf der Seite" + (p.errs.length ? ": " + p.errs.slice(0, 3).join(" · ") : ""));
@@ -41,12 +43,10 @@ const trip = p => p.evaluate(() => { const c = (HFH.ccApi ? HFH.ccApi().ch : id 
     const took = () => p.waitForFunction(() => said.some(t => /^Shared team (opened|not found)/.test(t)), null, { timeout: 30e3 });
     const ready = () => p.waitForFunction(() => window.HFH && HFH.ccApi && HFH.ccApi() && HFH.ccApi().S && window.HFHCom, null, { timeout: 60e3 });
     const state = () => p.evaluate(() => { const { S } = HFH.ccApi(); return { cur: S.cur, name: S.teamName, team: S.team, tabs: S.teams.map(t => t.name), court: document.querySelector("#court").innerText }; });
-    const follow = async answer => {
-      p.reply = answer; await p.evaluate(() => localStorage.setItem("hfh:share:want", "abcdefg|" + Date.now()));
-      await p.reload({ waitUntil: "load" }); await ready();
-      await took();
-      return state();
-    };
+    // wie der Kurzlink: der Wunsch liegt schon da, wenn der Simulator aufgeht. Auf einer leeren Seite abgelegt, sonst holt ihn noch der Simulator, der gerade offen ist
+    const want = () => p.evaluate(() => localStorage.setItem("hfh:share:want", "abcdefg|" + Date.now())), left = () => p.evaluate(() => localStorage.getItem("hfh:share:want"));
+    const open = async () => { await p.goto(BASE + "/cc/", { waitUntil: "load" }); await ready(); };
+    const follow = async answer => { p.reply = answer; await p.goto(BASE + "/leer"); await want(); await open(); await took(); return state(); };
     await p.goto(BASE + "/cc/", { waitUntil: "load" }); await ready();
     const before = await state();
     let s = await follow({ id: "abcdefg", app: "cc", name: "Freunde Team", team: team(73) });
@@ -66,6 +66,22 @@ const trip = p => p.evaluate(() => { const c = (HFH.ccApi ? HFH.ccApi().ch : id 
     ok(s.name === "Seltsam" && s.team.slots[1].id === 5902 && s.team.slots[2].id === 5203 && !s.team.slots[3] && !s.team.slots[4] && !s.team.bench[0], "CC: seltsame Werte: der Rest des Teams ist da");
     await p.reload({ waitUntil: "load" }); await ready(); s = await state(); ok(s.name === "Seltsam" && s.court.length > 100, "CC: auch beim nächsten Besuch");
     s = await follow({ id: "abcdefg", app: "cc", name: "Nur Bank", team: { slots: {}, libero: pl(5903), bench: [pl(5601)] } }); ok(s.name === "Nur Bank" && s.team.libero.id === 5903 && s.team.bench[0].id === 5601, "CC: ein Team nur mit Libero und Bank geht auf");
+    // Die Seite lädt neu, während das Team noch unterwegs ist (Sprache gewechselt, Konto abgeglichen): die neue Seite holt es, genau einmal
+    { const k = s.tabs.length, twice = x => x.tabs.filter(t => t === "Unterwegs").length; p.reply = { id: "abcdefg", app: "cc", name: "Unterwegs", team: team(73) }; p.net = [1500];
+      await p.goto(BASE + "/leer"); await want(); await open(); await p.waitForFunction(() => !localStorage.getItem("hfh:share:want"), null, { timeout: 15e3 });
+      await p.reload({ waitUntil: "load" }); await ready(); await took().catch(() => {}); s = await state();
+      ok(s.name === "Unterwegs" && s.tabs.length === k + 1 && twice(s) === 1 && !await left(), "CC: lädt die Seite neu, bevor das Team da ist, kommt es trotzdem an: " + s.tabs.slice(k).join(" | "));
+      await p.reload({ waitUntil: "load" }); await ready(); await p.waitForTimeout(700); s = await state(); ok(twice(s) === 1, "CC: und beim nächsten Laden nicht noch einmal");
+      // keine Verbindung: die Seite sagt es, und beim nächsten Laden ist das Team da
+      p.reply.name = "Später"; p.net = ["aus"]; await p.goto(BASE + "/leer"); await want(); await open(); await p.waitForFunction(() => said.some(t => /^The shared team can’t be loaded/.test(t)), null, { timeout: 15e3 }).catch(() => {});
+      const told = await p.evaluate(() => said.join(" | ")); await p.reload({ waitUntil: "load" }); await ready(); await took().catch(() => {}); s = await state();
+      ok(/can’t be loaded/.test(told) && s.name === "Später" && !await left(), "CC: ohne Verbindung sagt die Seite es und holt das Team beim nächsten Laden: " + told);
+      // zwei offene Simulatoren ohne Verbindung: jeder versucht es einmal, sie schieben sich den Wunsch nicht endlos zu. Eine halbe Antwort zählt wie keine
+      const q = await p.context().newPage(); await q.goto(BASE + "/cc/", { waitUntil: "load" }); await p.goto(BASE + "/leer"); p.net = Array(40).fill("aus"); await want(); await open(); await p.waitForTimeout(2500);
+      const tries = 40 - p.net.length; ok(tries === 2 && await left(), "CC: zwei offene Tabs ohne Verbindung: jeder fragt einmal (" + tries + " Anfragen)"); await q.close();
+      p.net = ["halb"]; p.reply.name = "Halb"; await p.goto(BASE + "/leer"); await want(); await open(); await p.waitForTimeout(1200); p.net = []; const kept = await left(); await p.reload({ waitUntil: "load" }); await ready(); await took().catch(() => {}); s = await state();
+      ok(kept && s.name === "Halb", "CC: bricht die Antwort mittendrin ab, kommt das Team beim nächsten Laden");
+      s = await follow({ id: "abcdefg", app: "cc", name: "Nur Bank", team: { slots: {}, libero: pl(5903), bench: [pl(5601)] } }); }
     const m = s.tabs.length, stored = () => p.evaluate(() => localStorage.getItem("hfh-cc-sim-v1:profiles")), kept = await stored(); await trip(p);
     p.reply = { id: "abcdefg", app: "cc", name: "Kaputt", team: team(73, 5604) };
     await p.evaluate(() => { said.length = 0; localStorage.setItem("hfh:share:want", "abcdefg|" + Date.now()); dispatchEvent(new StorageEvent("storage", { key: "hfh:share:want", newValue: "x" })); }); await took(); s = await state();

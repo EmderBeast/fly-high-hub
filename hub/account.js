@@ -118,6 +118,9 @@
   const isMain = () => !/\.workers\.dev$/.test(location.hostname);
   function emit(keys, auto) { if (keys.length) dispatchEvent(new CustomEvent("hfh:acct-applied", { detail: { keys, auto } })); }
   const queue = fn => (busy = busy.then(fn, fn));
+  // Erst wenn die erste Anmeldung auf diesem Gerät ganz durch ist, kennt es den Stand des Kontos. Vorher lädt es nichts hoch, sonst
+  // würde es ihn überschreiben (23.12.2026). Klappt dabei etwas nicht, holt sync() sie nach.
+  const joined = () => !!user && meta.uid === user.id;
 
   // Server-Stand holen und einspielen, wo dieses Gerät nichts geändert hat
   async function pull() {
@@ -160,8 +163,9 @@
     return items.length;
   }
   function sync(auto) {
+    if (user && !joined()) return firstSync();
     return queue(async () => {
-      if (!user) return;
+      if (!joined()) return;
       try {
         const got = await pull();
         await push();
@@ -176,9 +180,16 @@
     });
   }
 
-  // Erster Login auf diesem Gerät (oder anderes Konto als zuletzt)
+  // Erster Login auf diesem Gerät (oder anderes Konto als zuletzt). Braucht er einen zweiten Versuch: nicht noch einmal fragen und sichern
+  let answer = "", saved = {};
+  async function secure(label, data) {
+    const h = hash(JSON.stringify(data));
+    if (saved[label] !== h) await api("backups", { label: label + " · " + new Date().toLocaleString(lang()), data });
+    saved[label] = h;
+  }
   function firstSync() {
     return queue(async () => {
+      if (!user || joined()) return;
       const r = await api("sync?since=0");
       const remote = {}; r.items.forEach(it => { if (it.v !== null && tracked(it.k)) remote[it.k] = it.v; });
       const local = snapshot(), h = {}, sets = {}, up = [], conflicts = [];
@@ -195,12 +206,12 @@
       }
       for (const k in local) if (!(k in remote)) up.push({ k, v: local[k] });
       // Erst fragen (in der Sprache, die das Gerät gerade zeigt), dann alles auf einmal einspielen
-      const choice = conflicts.length ? await askConflict(conflicts) : "acc";
+      const choice = conflicts.length ? answer || (answer = await askConflict(conflicts)) : "acc";
       // Sicherung des Geräte-Stands, sobald das Konto schon Daten hatte, die hier anders waren
-      if (devDiffers && Object.keys(local).length) await api("backups", { label: T().bkDev + " · " + new Date().toLocaleString(lang()), data: local });
+      if (devDiffers && Object.keys(local).length) await secure(T().bkDev, local);
       if (choice === "dev") {
         const old = {}; conflicts.forEach(k => { old[k] = remote[k]; });
-        await api("backups", { label: T().bkAcc + " · " + new Date().toLocaleString(lang()), data: old });
+        await secure(T().bkAcc, old);
         conflicts.forEach(k => up.push({ k, v: local[k] }));
       } else conflicts.forEach(k => { sets[k] = remote[k]; h[k] = hash(remote[k]); });
       const applied = Object.keys(sets).filter(k => ls.set(k, sets[k]));
@@ -209,6 +220,11 @@
       meta.t = Date.now(); saveMeta();
       if (applied.length) emit(applied, true);
       toast(T().welcome(user.name));
+    }).then(() => { lastErr = ""; }, e => {
+      if (!lastErr) toast(e.message === "account_full" ? T().full : T().fail);
+      lastErr = e.message;
+      if (e.status === 401) { user = null; paintBtn(); }
+      if (panel.classList.contains("on")) renderPanel();
     });
   }
 
@@ -365,10 +381,7 @@
     } catch (e) { on = false; user = null; }
     paintBtn();
     if (!user) return;
-    try {
-      if (meta.uid !== user.id) await firstSync();
-      else await sync(true);
-    } catch (e) { lastErr = e.message; }
+    await sync(true);
   }
   const startedLoggedIn = !!meta.uid;
   const booted = boot();
@@ -394,14 +407,14 @@
 
   // Änderungen laufend hochladen (Apps im Rahmen schreiben in denselben localStorage)
   let pushT = 0;
-  const soon = (ms) => { clearTimeout(pushT); pushT = setTimeout(() => { if (user && document.visibilityState === "visible") queue(() => push().then(() => { meta.t = Date.now(); saveMeta(); }).catch(e => { lastErr = e.message; })); }, ms); };
+  const soon = (ms) => { clearTimeout(pushT); pushT = setTimeout(() => { if (joined() && document.visibilityState === "visible") queue(() => push().then(() => { meta.t = Date.now(); saveMeta(); }).catch(e => { lastErr = e.message; })); }, ms); };
   addEventListener("storage", e => { if (e.key && tracked(e.key)) soon(1500); if (e.key === META) meta = readMeta(); });
-  setInterval(() => { if (user && document.visibilityState === "visible") queue(() => push().catch(e => { lastErr = e.message; })); }, 5000);
+  setInterval(() => { if (joined() && document.visibilityState === "visible") queue(() => push().catch(e => { lastErr = e.message; })); }, 5000);
   setInterval(() => { if (user && document.visibilityState === "visible") sync(false); }, 90000);
   document.addEventListener("visibilitychange", () => {
     if (!user) return;
     if (document.visibilityState === "visible") sync(true);
-    else {
+    else if (joined()) {
       // Seite wird verlassen: letzte Änderungen schnell noch hochladen (keepalive geht nur bis ~64 KB)
       const items = localChanges(); const body = JSON.stringify({ items });
       if (items.length && body.length < 60000) {

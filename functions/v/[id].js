@@ -3,6 +3,7 @@
 // Diese Seite liefert eigene Vorschau-Tags mit og:video (mp4, Discord spielt es direkt im Chat ab) und
 // schickt Menschen per Weiterleitung auf die Videoseite im Hub (#video/<id>).
 // Daten: discord/videos.json (tools/discord/dcvid.cjs): Titel, Länge, full = eine mp4 <= 24 MiB.
+import { page } from "../../chat-api/page.js";
 // Herkunft für die Besucherzählung (hub/stats.js) mitgeben: ?ref=… aus dem Link, sonst die Seite, von der man kam
 const refQuery = (req, url) => {
   let r = (url.searchParams.get("ref") || url.searchParams.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9._\-]/g, "").slice(0, 32);
@@ -12,7 +13,7 @@ const refQuery = (req, url) => {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // Ersetzte Videos: schon geteilte /v/-Links zeigen die neue Fassung (wie VIDALIAS in wiki/lib/wiki.js)
-const ALIAS = { "sp-6101-2026-12-13": "sp-6101-2026-12-23", "sp-long-2026-12-13": "sp-long-2026-12-23", "peak-team-nekoma-2026-12-14": "peak-team-nekoma-2026-12-23-v3", "peak-team-nekoma-2026-12-16": "peak-team-nekoma-2026-12-23-v3", "peak-team-nekoma-2026-12-22": "peak-team-nekoma-2026-12-23-v3", "peak-team-nekoma-2026-12-23": "peak-team-nekoma-2026-12-23-v3", "peak-team-nekoma-2026-12-23-v2": "peak-team-nekoma-2026-12-23-v3" };
+const ALIAS = { "peak-team-nekoma-2026-12-23-v3": "peak-team-nekoma-2026-12-23-v4", "sp-6101-2026-12-13": "sp-6101-2026-12-23", "sp-long-2026-12-13": "sp-long-2026-12-23", "peak-team-nekoma-2026-12-14": "peak-team-nekoma-2026-12-23-v4", "peak-team-nekoma-2026-12-16": "peak-team-nekoma-2026-12-23-v4", "peak-team-nekoma-2026-12-22": "peak-team-nekoma-2026-12-23-v4", "peak-team-nekoma-2026-12-23": "peak-team-nekoma-2026-12-23-v4", "peak-team-nekoma-2026-12-23-v2": "peak-team-nekoma-2026-12-23-v4" };
 
 export async function onRequest({ request, env, params }) {
   const url = new URL(request.url);
@@ -30,7 +31,7 @@ export async function onRequest({ request, env, params }) {
   const title = v.t || id, video = `${url.origin}/${v.full.u}?v=${v.full.b}`, img = `${url.origin}/wiki/vid/${id}.jpg`;
   const mins = v.d ? `${Math.floor(v.d / 60)}:${String(v.d % 60).padStart(2, "0")} min · ` : "";
   const desc = `${mins}Fly High Hub video by Emder. Tap play to watch it right here, or open it on the Hub.`;
-  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+  return page(n => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <title>${esc(title)} · Fly High Hub</title>
 <meta name="description" content="${esc(desc)}">
 <meta property="og:site_name" content="Fly High Hub">
@@ -57,7 +58,6 @@ export async function onRequest({ request, env, params }) {
 <link rel="canonical" href="${esc(target)}">
 </head><body style="font-family:system-ui;background:#111;color:#eee;padding:24px">
 <p><a href="${esc(go)}" style="color:#c4b5fd">${esc(title)}</a> – opening the video on the Fly High Hub …</p>
-<script>location.replace(${JSON.stringify(go)});</script>
-</body></html>`;
-  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+<script nonce="${n}">location.replace(${JSON.stringify(go)});</script>
+</body></html>`, { embed: true });
 }

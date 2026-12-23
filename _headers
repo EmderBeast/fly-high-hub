@@ -3,7 +3,27 @@
 # danach fragt er nur kurz nach, ob sich etwas geändert hat. Wird ein Bild doch einmal ersetzt: neuen Dateinamen nehmen.
 # HTML, JS, CSS und JSON-Daten (anim/, hall/) stehen hier absichtlich NICHT: sie haben keinen Hash im Namen und
 # behalten den Cloudflare-Standard (max-age=0, must-revalidate), damit jedes Update sofort ankommt.
-# Achtung: Regeln dürfen sich nicht überschneiden, sonst werden zwei Cache-Control-Werte zusammengehängt.
+# Achtung: Regeln mit derselben Kopfzeile dürfen sich nicht überschneiden, sonst hängt Cloudflare beide Werte zusammen. Der Block /*
+# trifft jede Datei, darum steht kein Cache-Control darin und seine Kopfzeilen in keiner anderen Regel (tools/smoke/header-test.cjs prüft das).
+
+# Schutz für jede Seite (23.12.2026). Diese Regeln gelten schon:
+#   frame-ancestors, X-Frame-Options   nur der Hub selbst darf seine Seiten in einem Rahmen zeigen, keine fremde Seite
+#   base-uri, object-src               keine umgebogenen Adressen, keine Plugins
+#   Referrer-Policy, COOP, nosniff     fremde Seiten erfahren nur den Namen des Hubs, kein Zugriff aufs Fenster, Dateien gelten nur als das, was sie sind
+#   Permissions-Policy                 Kamera, Mikrofon, Standort und alles andere, das der Hub nicht braucht, ist aus
+# Content-Security-Policy-Report-Only blockiert nichts, sondern meldet nur: Lädt eine Seite etwas, das hier nicht steht, schickt der Browser
+# eine Meldung an /api/csp (functions/api/csp.js, Übersicht für Emder auf /stats/). Braucht eine neue Seite eine fremde Adresse, gehört
+# sie hier dazu. Fremde Links in den Apps immer mit target="_blank" oder "_top", sonst öffnen sie im Rahmen der Hülle.
+# Dienste (functions/) bauen ihre Kopfzeilen selbst: chat-api/page.js und functions/api/_middleware.js.
+/*
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  Content-Security-Policy-Report-Only: default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://fly-high-hub.pages.dev http://127.0.0.1:* https://cloudflareinsights.com; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; report-uri /api/csp; report-to csp
+  Reporting-Endpoints: csp="/api/csp"
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Permissions-Policy: accelerometer=(), camera=(), compute-pressure=(), display-capture=(), encrypted-media=(), gamepad=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), local-fonts=(), magnetometer=(), microphone=(), midi=(), otp-credentials=(), payment=(), publickey-credentials-create=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), storage-access=(), usb=(), window-management=(), xr-spatial-tracking=()
 
 /wiki/img/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000

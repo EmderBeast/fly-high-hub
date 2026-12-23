@@ -1,7 +1,9 @@
 // Smoke test for the Hub: opens every sub page (PAGES in index.html) in headless Chromium and fails on JS errors.
 // Run: node tools/smoke/smoke.cjs [hub-root]   (needs playwright; GitHub Action .github/workflows/smoke.yml runs it on every push/PR)
 // Ignored: failed resource loads (fonts, /chat-api: the Cloudflare functions do not run on the local server).
+// The pages get the real headers from _headers: whatever the protection rule there does not know counts as an error.
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
+const { read, headersFor } = require('./headers.cjs');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 const WAIT = +(process.env.WAIT || 4000);
 // Unterseiten und Adressen laufen in JOBS Browser-Fenstern gleichzeitig (22.12.2026, vorher nacheinander: ca. 9,5 Min.)
@@ -10,14 +12,16 @@ const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const PAGES = eval('(' + src.slice(src.indexOf('const PAGES = {') + 14, src.indexOf('};', src.indexOf('const PAGES = {')) + 1) + ')');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
+const RULES = read(ROOT);
 const server = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
   const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
-  r.writeHead(200, { 'content-type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+  r.writeHead(200, { ...headersFor(RULES, q.url.split('?')[0]), 'content-type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 });
 // Videos laden erst beim Abspielen, nie von selbst (22.12.2026: das Rundgang-Video zog bei jedem Besuch der Startseite rund 10 MB)
 const VIDEO = /\/wiki\/vid\/.*\.(ts|mp4)(\?|$)/;
 const noVideo = (p, errs) => p.on('request', r => { if (VIDEO.test(r.url())) errs.push('video loads by itself: ' + r.url().replace(/^.*\/wiki\/vid\//, '').split('/')[0]); });
+const watch = c => c.addInitScript(() => addEventListener('securitypolicyviolation', e => console.error(`not in _headers: ${e.effectiveDirective} ${e.blockedURI} (${e.sourceFile || location.pathname}:${e.lineNumber})`)));
 const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const BASE = `http://127.0.0.1:${server.address().port}`;
@@ -27,7 +31,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
   const pool = async (list, opt, fn) => {
     const q = list.slice();
     await Promise.all(Array.from({ length: Math.min(JOBS, q.length) }, async () => {
-      const c = await b.newContext(opt);
+      const c = await b.newContext(opt); await watch(c);
       while (q.length) await fn(c, q.shift());
       await c.close();
     }));
@@ -47,11 +51,14 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
   // Hülle (Umbau 13.12.2026): Bereichs-Übersichten, Kurzadressen, alte deutsche Links, Handy + Deutsch
   const ROUTES = [['cc-home', 'cc-home'], ['peak-home', 'peak-home'], ['pulls', 'pulls'], ['cards', 'cards'], ['exercising', 'exercising'], ['tiers', 'wiki/tier-list'], ['events', 'events'], ['more', 'more'], ['pro', 'pro'],
     ['teams', 'cc-home'], ['tools', 'pulls'], ['calculators', 'pulls'],   // alte Bereichs-Adressen (bis 17.12.2026)
-    ['players', 'wiki/players'], ['perfect-potentials', 'cc/potentials'], ['pot/perfect', 'cc/potentials'], ['pot/perfect-peak', 'peak/potentials'], ['reso/cc', 'cc/resonance'], ['peak/resonance', 'peak/resonance'], ['resonance', 'cc/resonance'], ['cc/potential-guide', 'cc/potentials'], ['cc-simulator', 'cc/lineup'], ['peak-meta', 'peak/meta'], ['cc/meta', 'cc/meta'], ['videos', 'wiki/videos'], ['cc-videos', 'wiki/cc-videos'], ['peak-videos', 'wiki/peak-videos'],
+    ['players', 'wiki/players'], ['perfect-potentials', 'cc/potentials'], ['pot/perfect', 'cc/potentials'], ['pot/perfect-peak', 'peak/potentials'], ['reso/cc', 'cc/resonance'], ['peak/resonance', 'peak/resonance'], ['resonance', 'cc/resonance'], ['cc/potential-guide', 'cc/potentials'], ['cc-simulator', 'cc/lineup'], ['peak-meta', 'peak/meta'], ['cc/meta', 'cc/meta'], ['videos', 'wiki/videos'], ['cc-videos', 'wiki/cc-videos'], ['peak-videos', 'wiki/peak-videos'], ['which-sp', 'me/pick'], ['welche-sp', 'me/pick'],
     ['wiki/spieler', 'wiki/players'], ['wiki/kommende-events', 'wiki/events'], ['cc/bestes-team', 'cc/best-team'], ['peak/aufstellung', 'peak/lineup'],
     ['wiki/player-1101', 'wiki/player-1101'], ['', 'wiki/home']];
-  if (!process.env.ONLY) for (const [vp, loc] of [[{ width: 1280, height: 900 }, 'en-US'], [{ width: 390, height: 800 }, 'de-DE']]) {
-    await pool(ROUTES, { viewport: vp, locale: loc, isMobile: vp.width < 600, hasTouch: vp.width < 600 }, async (c2, [from, to]) => {
+  // Ohne Adresse öffnet die Hülle die zuletzt benutzte App (hfh3in1:tab), beim ersten Besuch die Startseite: darum ein eigenes, frisches Fenster.
+  // Vorher (bis 23.12.2026) hing das Ergebnis davon ab, welches der JOBS Fenster gerade frei wurde und was es zuletzt offen hatte.
+  const LISTS = [ROUTES.filter(r => r[0]), ROUTES.filter(r => !r[0])];
+  if (!process.env.ONLY) for (const [vp, loc] of [[{ width: 1280, height: 900 }, 'en-US'], [{ width: 390, height: 800 }, 'de-DE']]) for (const list of LISTS) {
+    await pool(list, { viewport: vp, locale: loc, isMobile: vp.width < 600, hasTouch: vp.width < 600 }, async (c2, [from, to]) => {
       const p = await c2.newPage(), errs = [], where = `#${from} (${vp.width}px)`;
       noVideo(p, errs);
       p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
@@ -152,7 +159,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
         if (await p.evaluate(() => { const e = document.getElementById('bar'); return e.scrollWidth > e.clientWidth; })) errs.push('top bar overflows');
         // Emojis vor den Reitern (Emder 17.12.2026): bei 1440 px und 1280 px sichtbar, erst bei sehr enger Leiste weg (fitBar, Stufe f3)
         if (vp.width >= 1280 && !(await p.evaluate(() => [...document.querySelectorAll('#bar > a.tab .ti, #bar > .dd > a.tab .ti')].every(e => e.offsetWidth > 0)))) errs.push('top bar: emojis hidden');
-        for (const [a, id] of [['cc-home', 'cc/lineup'], ['cc-home', 'cc/ai-coach'], ['peak-home', 'peak/lineup'], ['peak-home', 'peak/meta'], ['pulls', 'wiki/diamond-calculator'], ['pulls', 'me/save'], ['cards', 'wiki/players'], ['events', 'wiki/codes'], ['exercising', 'wiki/exercising-bot'], ['tiers', 'wiki/tier-list'], ['tiers', 'cc/tierlist'], ['tiers', 'peak/tierlist'], ['more', 'scan/account'], ['more', 'wiki/team-builder']])
+        for (const [a, id] of [['cc-home', 'cc/lineup'], ['cc-home', 'cc/ai-coach'], ['peak-home', 'peak/lineup'], ['peak-home', 'peak/meta'], ['pulls', 'wiki/diamond-calculator'], ['pulls', 'me/save'], ['pulls', 'me/pick'], ['cards', 'wiki/players'], ['events', 'wiki/codes'], ['exercising', 'wiki/exercising-bot'], ['tiers', 'wiki/tier-list'], ['tiers', 'cc/tierlist'], ['tiers', 'peak/tierlist'], ['more', 'scan/account'], ['more', 'wiki/team-builder']])
           if (!(await p.$(`#bar .dd[data-a="${a}"] a[href="#${id}"]`))) errs.push(`menu: ${id} not under ${a}`);
         if (!(await p.$('#bar a.tab.own[data-t="wiki/exercising-questions"]'))) errs.push('own tab “Exercising questions” missing');
         // Sprache und Ansicht stehen in der Kopfleiste (22.12.2026), nicht mehr in der Leiste mit den Reitern

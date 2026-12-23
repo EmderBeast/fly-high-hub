@@ -47,6 +47,13 @@ In `cc/index.html` nach einem neuen CC-Stand erhalten: kein Zähler am Knopf „
 ## Automatischer Seitentest
 Bei jedem Push auf `main` und bei jedem PR öffnet die GitHub Action „Hub smoke test“ (`.github/workflows/smoke.yml`) alle Unterseiten aus `PAGES` in `index.html` (39 Stück) mit [Playwright](https://github.com/microsoft/playwright) und schlägt fehl, wenn auf einer Seite ein JavaScript-Fehler kommt (auch in Wiki/CC/Peak-Rahmen). Lokal: `node tools/smoke/smoke.cjs` (braucht `playwright`; `ONLY=wiki,cc` nur bestimmte Tabs, `WAIT=ms` Wartezeit je Seite). Neue Menüpunkte in `PAGES` werden automatisch mitgetestet.
 
+## Schutz-Kopfzeilen (23.12.2026)
+- `_headers`, Block `/*`: gilt für jede Datei der Seite. **Schon scharf:** Nur der Hub selbst darf seine Seiten in einem Rahmen zeigen, dazu `nosniff`, Referrer-Policy, COOP und Permissions-Policy. **Nur Meldemodus** (`Content-Security-Policy-Report-Only`): welche Skripte, Bilder, Server und Rahmen eine Seite laden darf. Nichts davon wird blockiert, der Browser schickt nur eine Meldung an `/api/csp`.
+- `functions/api/csp.js` zählt die Meldungen als Tageszahlen (Regel, Seite, fremder Rechnername), 30 Tage lang, ohne IP und ohne ganze Adressen. Emder sieht sie auf `/stats/` unter „Meldungen der Schutz-Regel“.
+- **Neue Seiten:** Braucht eine Seite eine fremde Adresse (Bild, Skript, Server), kommt sie in `_headers` in die passende Regel, sonst wird der Seitentest rot. Links auf fremde Seiten in Wiki, CC, Peak usw. immer mit `target="_blank"` oder `target="_top"`, sonst öffnen sie im Rahmen der Hülle.
+- Seiten, die ein Dienst selbst baut (`/b`, `/t`, `/v`, `/p`), bekommen ihre Regeln aus `chat-api/page.js`, Antworten unter `/api/` aus `functions/api/_middleware.js`: für beide gilt `_headers` nicht.
+- Tests: `tools/smoke/header-test.cjs` (Datei und Dienste), `tools/smoke/header-page-test.cjs` (alle Seiten mit genau diesen Kopfzeilen, Rahmen am PC und Handy, Videos, ohne Netz, echte Meldung), `tools/client/csp-test.mjs` (Zählung). `tools/smoke/smoke.cjs` schickt dieselben Kopfzeilen mit.
+
 ### Menüleiste oben und Anpassen (13.12.2026)
 - PC/Tablet: obere Leiste `nav#bar` mit Start, Bereichen (Aufklapp-Menü je Bereich) und angehefteten Seiten; links nur die Seiten des aktuellen Bereichs. Handy unverändert (Schublade + Leiste unten).
 - `hub/theme.css` = gemeinsamer Look, wird in jede App im Rahmen geladen. Die Hülle setzt am `<html>` jeder App `data-hub-app/theme/acc/size`; alle Apps nutzen dieselben Variablen (`--accent`, `--surface` …).
@@ -57,6 +64,10 @@ Bei jedem Push auf `main` und bei jedem PR öffnet die GitHub Action „Hub smok
 - `sw.js` (Service Worker, Bereich `/`): Seiten/JS/CSS/Daten immer zuerst aus dem Netz, Cache nur als Ersatz ohne Internet; Bilder/Modelle erst aus dem Cache (max. 1500). Vorab nur die kleine Hülle, Wiki/CC/Peak erst nach dem ersten Besuch. **Nie** über den Service Worker: `/api/*` (Discord-Login, Konto-Sync, Chat), `/chat-api/*`, `/tools/*`, `/wiki/vid/*`, Range-Anfragen, fremde Seiten. Neue Fassung: `VERSION` in `sw.js` hochzählen (räumt alte Caches). Abschalten zum Testen: `?nosw` an die Adresse.
 - `hub/pwa.js`: meldet `sw.js` an; Knopf „📲 App installieren“ oben (PC, nur wenn der Browser die Installation anbietet), am Handy eine Leiste über der unteren Navigation („Später“ = 14 Tage Ruhe, Merker `pwa:later`), am iPhone eine Anleitung (Teilen → Zum Home-Bildschirm, „Nicht mehr zeigen“ = `pwa:hide`). Die Merker beginnen nicht mit `hfh`, laufen also nicht übers Konto mit.
 - Ein Bild unter gleichem Namen ersetzt: kommt bei Installierten erst nach `VERSION`-Wechsel an, deshalb wie bisher neuen Dateinamen nehmen.
+
+## Liste für „Heute“ in der Android-App (23.12.2026)
+- `app/today.json` (Banner mit Ende und Kopie-Ziel, endende Events, aktuelle Geschenkcodes, nur Global) baut `node tools/app/today.cjs` aus `wiki/lib/release.js`, `events.js` und `codes.js` (Kartennamen aus `hfh-data.js` und `tr-game.js`). Nach einer Änderung dort baut die Action `discord.yml` sie von selbst neu, von Hand ist nichts zu tun.
+- Die App (ab 2.7.0) holt sie höchstens alle 8 Stunden und prüft jeden Eintrag. Neue Banner und Codes kommen so ohne App-Update an. Ändert sich das Format, `v` erhöhen: ältere Apps lassen die Datei dann liegen und nehmen ihren eingebauten Stand. Test: `tools/app/today-test.cjs`.
 
 ## „For you“, Banner-Wert, JP-Vorschau, Meta-Bericht, Bestenlisten, Team-Kurzlinks (15.12.2026)
 Emder: „Was wären gute Ideen, damit Leute nicht HFH Builder oder valkren, sondern meine Seite benutzen?“ → alles gebaut.
