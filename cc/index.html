@@ -20784,8 +20784,9 @@ function bindIO() {
   });
   bindBotBox($('#side'));
   $('#ioimport').addEventListener('click', () => { try { const o = plain(JSON.parse($('#iojson').value)); if (o && o.hfhscan) { scanImport(o); return; } if (!o.team || !o.team.slots) throw new Error('Kein Team gefunden'); migrateTeam(o.team); fixMems(o.team); if (!hasCards(o.team)) throw new Error('Kein Team gefunden');
-    const old = {team: S.team, teamName: S.teamName, cc: S.cc}; S.team = o.team; if (S.team.coach) delete S.team.coach.uid; linkCoach(S.team); S.teamName = o.name || 'Import'; if (o.cc) S.cc = verCC(Object.assign(HFH.defaultCC(), HFH.migrateCC(o.cc)));
-    try { renderAll(); } catch (e) { Object.assign(S, old); renderAll(); throw e; }   // erst zeichnen, dann speichern
+    const old = {team: S.team, teamName: S.teamName, cc: S.cc}, tab = S.teams[S.cur]; S.team = o.team; if (S.team.coach) delete S.team.coach.uid; linkCoach(S.team); S.teamName = o.name || 'Import'; if (o.cc) S.cc = verCC(Object.assign(HFH.defaultCC(), HFH.migrateCC(o.cc)));
+    S.teams[S.cur] = Object.assign({}, tab, {name: S.teamName, team: S.team});
+    try { renderAll(); } catch (e) { Object.assign(S, old); S.teams[S.cur] = tab; renderAll(); throw e; }   // erst zeichnen, dann speichern
     save(); toast('Importiert'); } catch (e) { toast('Import fehlgeschlagen: ' + e.message); } });
 }
 
