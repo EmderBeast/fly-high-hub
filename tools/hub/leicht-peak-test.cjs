@@ -14,7 +14,7 @@ const NIE = {
   lineup: /\/peak-(3d|play|pvpg|coach|pot|pot-data|potread|potread-data|bot|bot-data|hb|why|fit|fit-data|up-v3|tier-data-v2|bench-why)\.js|\/peak-(play|rest)\.css|\/changelog\.|\/half-\d/,
   meta: /\/peak-(3d|play|pvpg|coach|pot|potread|potread-data|bot|bot-data)\.js|\/peak-(play|rest)\.css|\/changelog\.|\/half-\d/
 };
-const SPAETER = ['peak-hb.js', 'peak-why.js', 'peak-fit.js', 'peak-up-v3.js', 'peak-pvpg.js', 'peak-play.js', 'peak-coach.js', 'peak-tier-data-v2.js', 'peak-potread.js', 'peak-pot-data.js', 'peak-pot.js', 'peak-bot.js', 'peak-3d.js', 'comtake.js', 'peak-play.css', 'peak-rest.css'];
+const SPAETER = ['peak-hb.js', 'peak-why.js', 'peak-fit.js', 'peak-up-v3.js', 'peak-pvpg.js', 'peak-play.js', 'peak-coach.js', 'peak-tier-data-v2.js', 'peak-potread.js', 'peak-pot-data.js', 'peak-pot.js', 'peak-inv.js', 'peak-bot.js', 'peak-3d.js', 'comtake.js', 'peak-play.css', 'peak-rest.css'];
 const BILD = /\.(webp|jpe?g|png|svg|ico|gif)$/i;
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
 const PACK = new Set(['.html', '.js', '.css', '.json', '.svg']), packs = new Map();
@@ -106,6 +106,19 @@ const kb = (n) => Math.round(n / 1024);
     await f.locator('#sbPlay').click(); await f.locator(LADEN).waitFor({ timeout: 1000 }); pruef(true, 'Knopf zeigt sofort einen Lade-Zustand');
     await f.locator('#play').waitFor({ state: 'attached', timeout: 20000 }); pruef(!holte.some(([u]) => /peak-3d\.js/.test(u)), 'das Match startet ohne den 3D-Zeichner');
     const stil = await f.evaluate(() => { const g = getComputedStyle(document.querySelector('#play')); return g.position + ' ' + g.zIndex; }); pruef(stil === 'fixed 1000', 'sein Stylesheet ist schon da, wenn es aufgeht', stil); pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | '));
+  });
+  await teil('Inventar', async () => {
+    // die sechs Spieler der eigenen Aufstellung (Standard: ein Meta-Team) gehören dem Besucher, einer mit eigenem Level
+    bremse = (u) => (/\/peak-inv\.js$/.test(u) ? 1500 : 0); let p = await auf('/#peak/lineup', { sparen: true }), f = await p.bereit(ANSICHT.lineup);
+    const ids = await f.evaluate(() => Object.values(HFH.peakGearApi.S.mine.slots).map((x) => x.id)), satz = 'players of your team are in your inventory';
+    pruef(!(await f.locator('body').innerText()).includes(satz) && !await f.evaluate(() => HFH.peakInv), 'ohne Eintrag: die erste Zeichnung kommt ohne peak-inv.js aus');
+    await f.evaluate(() => document.querySelector('#snav [data-nav="inv"]').click());
+    await f.locator(LADEN).waitFor({ timeout: 1000 }); await f.locator('#ivTab-pot').waitFor({ timeout: 15000 }); pruef(!p.fehler.length, 'Ansicht Inventar: Lade-Zustand, dann das Inventar', p.fehler.join(' | '));
+    pruef(await f.evaluate(() => typeof HFH.peakGearApi.INVM.potOf === 'function'), 'das richtige Inventar ersetzt das leere'); await p.zu(); bremse = null;
+    const inv = { own: ids, mems: {}, roster: { [ids[0]]: { lv: 41 } }, pots: [] };
+    p = await auf('/#peak/lineup', { sparen: true, merk: { 'peak.inv': JSON.stringify(inv) } }); f = await p.bereit(ANSICHT.lineup);
+    pruef((await f.locator('body').innerText()).includes(satz) && await f.evaluate((id) => HFH.peakGearApi.INVM.build(id).lv, ids[0]) === 41, 'mit Eintrag: schon die erste Zeichnung kennt es'); pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu();
+    p = await auf('/#peak/lineup', { sparen: true, merk: { 'hfh:konto:cap:peak': '{"hfhcap":1}' } }); f = await p.bereit(ANSICHT.lineup); pruef(holte.some(([u]) => /peak-inv\.js/.test(u)), 'ein Konto, das zum Einlesen bereitliegt, wird gleich genommen');
   });
   await teil('Team-Link', async () => {
     const roh = await (async () => { const p = await auf('/peak/'), f = await p.bereit(ANSICHT.meta), t = await f.evaluate(() => { const t = JSON.parse(JSON.stringify(window.PEAK_META.atk[3].team)); return { name: 'Linktest', slots: t.slots, libero: t.libero, bench: t.bench, subs: t.subs, coach: t.coach }; }); await p.zu(); return t; })();

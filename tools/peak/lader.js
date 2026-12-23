@@ -11,6 +11,7 @@
 const W = window, D = document, H = W.HFH || (W.HFH = {});
 const TEILE = {};
 const BILDER = [];
+const GRUND = {};   // Hintergrundbilder: Selektor -> [CSS-Variable, Bild]
 const ANSICHT = {meta: 'meta', inv: 'inv', coach: 'coach', tier: 'tier', pot: 'pot', bot: 'bot'};   // Reiter -> Teil, ohne den er sich nicht zeichnen lässt
 const LEERLAUF = ['meta', 'play', 'coach', 'tier', 'inv', 'pot', 'bot', 'rest'];
 const TXT = {
@@ -22,6 +23,7 @@ const TXT = {
 };
 const warte = ms => new Promise(ok => setTimeout(ok, ms));
 const merker = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const praefix = merker('peakh:on') ? 'peakh.' : 'peak.';                             // wie PEAK_PFX der Seite
 const spart = () => { const c = navigator.connection; return !!(c && c.saveData); };
 
 const st = D.createElement('style');
@@ -33,6 +35,7 @@ st.textContent = `#view:empty { min-height: 72vh; display: grid; place-items: ce
 @keyframes pk-dreh { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #view:empty::before, .pk-laden i { animation-duration: 4s; } }`;
 D.head.appendChild(st);
+const grund = sel => { const g = GRUND[sel]; if (g) { delete GRUND[sel]; st.sheet.insertRule(`${sel} { ${g[0]}: url("${g[1]}"); }`, 0); } };
 
 // ---- Dateien: holen (lädt nur, mehrere gleichzeitig) und starten (Skript ausführen, Stylesheet an seinem Platz einschalten)
 const geholt = {}, gestartet = {};
@@ -68,6 +71,7 @@ H.teil = (n, leise) => {
       await Promise.all(liste.map(u => gestartet[u] || hole(u, leise)));
       await gelesen;
       for (const u of liste) { if (!eilt[n] && !gestartet[u]) await frei(); await starte(u); }
+      if (H.peakInv && H.invDa) H.invDa();                                             // aus dem leeren Inventar der Seite wird das richtige
       da[n] = true;
     } catch (e) { delete versprochen[n]; throw e; }
   })());
@@ -75,6 +79,10 @@ H.teil = (n, leise) => {
 H.teilDa = n => !!da[n];
 H.teilVon = tab => { const n = ANSICHT[tab]; return n && !da[n] ? n : null; };
 H.lazy = u => gelesen.then(() => starte(u));
+// Das Inventar gehört zum ersten Blick, wenn eines eingetragen ist oder ein Konto zum Einlesen bereitliegt (CC-Seite, Konten): dann läuft peak-inv.js wie früher an seinem Platz
+const mitInventar = !!(merker(praefix + 'inv') || merker('hfh:konto:cap:peak'));
+H.mit = u => { if (mitInventar) { gestartet[u] = Promise.resolve(); D.write('<script src="' + u + '"></' + 'script>'); } };
+if (mitInventar) hole(TEILE.inv[0]).catch(() => {});
 H.warteAuf = (el, lang, hol, fertig) => {
   const t = TXT[lang] || TXT.en;
   const los = nochmal => {
@@ -104,7 +112,7 @@ H.ziel = (() => {
   } catch (e) { return null; }
 })();
 // den Teil der ersten Ansicht sofort mitholen
-let erste = H.ziel; if (!erste) try { erste = JSON.parse(merker((merker('peakh:on') ? 'peakh.' : 'peak.') + 'tab')); } catch (e) { /* nichts gemerkt */ }
+let erste = H.ziel; if (!erste) try { erste = JSON.parse(merker(praefix + 'tab')); } catch (e) { /* nichts gemerkt */ }
 if (ANSICHT[erste || 'meta']) H.teil(ANSICHT[erste || 'meta']).catch(() => { /* die Ansicht zeigt den Fehler */ });
 
 // ---- erster Blick
@@ -113,7 +121,10 @@ H.start = fn => { zeichne = fn; if (D.readyState === 'complete') beginne(); };
 function beginne() {
   if (angefangen) return; angefangen = true;
   if (!zeichne) return kaputt();
-  zeichne(); vorrat();
+  grund('body'); zeichne(); vorrat();
+  // das Bild hinter „Match-Einstellungen“ und dem Inventar (104 KB): sofort nur, wenn das Feld zu sehen ist, sonst mit der ersten Bewegung oder im Leerlauf
+  const feld = D.getElementById('side'); if (feld && feld.getBoundingClientRect().top < innerHeight) grund('#side');
+  for (const t of ['scroll', 'pointerdown', 'keydown']) W.addEventListener(t, () => grund('#side'), {capture: true, once: true, passive: true});
   // Bis zur ersten Berührung ist die Ansicht frisch: klickt die Hülle auf die Unterseite, die schon da steht, wird nicht noch einmal gezeichnet
   H.frisch = true; for (const t of ['pointerdown', 'keydown']) W.addEventListener(t, () => { H.frisch = false; }, {capture: true, once: true});
 }
@@ -127,7 +138,7 @@ function kaputt() {
   try { if (parent !== W) parent.document.getElementById('load').classList.remove('on'); } catch (e) { /* nicht in der Hülle */ }   // sonst verdeckt „Lädt“ der Hülle den Knopf
 }
 
-// ---- Vorrat: zum ersten Blick gehört noch der Knopf „Share & get help“; alles andere im Leerlauf, zuletzt die Bilder der Meta-Teams und 3D
+// ---- Vorrat: gleich nach der ersten Zeichnung der Knopf „Share & get help“ und das Inventar; alles andere im Leerlauf, zuletzt die Bilder der Meta-Teams und 3D
 let zuletzt = 0; try { new PerformanceObserver(() => { zuletzt = performance.now(); }).observe({type: 'resource'}); } catch (e) { /* ältere Browser */ }
 async function still() {
   zuletzt = performance.now(); const bis = zuletzt + 20000;
@@ -137,8 +148,9 @@ const spaeter = new Set(); let ausgeruht = false;
 const holeSpaeter = async () => { for (const u of spaeter) { spaeter.delete(u); await frei(); await H.lazy(u).catch(() => {}); } };
 H.lazyIdle = u => { if (gestartet[u] || spart()) return; spaeter.add(u); if (ausgeruht) holeSpaeter(); };
 async function vorrat() {
-  H.teil('com').catch(() => { /* beim nächsten Besuch */ });
+  H.teil('gleich').catch(() => { /* beim nächsten Besuch oder mit der Ansicht */ });
   await still(); if (spart()) return;
+  grund('#side');
   for (const n of LEERLAUF) { await frei(); await H.teil(n, true).catch(() => { /* kommt mit der Ansicht */ }); }
   const rest = BILDER.slice(), lade = async () => { while (rest.length) { const i = new Image(); i.fetchPriority = 'low'; await new Promise(ok => { i.onload = i.onerror = ok; i.src = rest.shift(); }); } };
   await Promise.all([lade(), lade(), lade(), lade()]);

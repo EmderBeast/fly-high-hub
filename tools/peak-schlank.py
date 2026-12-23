@@ -34,6 +34,10 @@ jedem neuen Peak-Stand vom PC einmal laufen lassen:
    den Anfang der Seite setzt (HFH.start, HFH.teil, HFH.warteAuf, HFH.lazy); dazu die Stellen der Seite, die darauf warten (Liste
    SEITE). Dateien, die nicht in der Liste stehen, lädt die Seite weiter gleich mit. Die Buff-Bilder aus art.js, die nur das spielbare
    Match zeigt, gehören als peak/data/buff.<hash>.js zu dessen Teil.
+   Das Inventar (peak-inv.js) läuft gleich mit, wenn im Browser eines eingetragen ist; sonst kommt es direkt nach der ersten Zeichnung
+   (Teil „gleich“), für die ein leeres reicht.
+   Zwei Hintergrundbilder setzt der Lader (Liste GRUND): das der Seite mit der ersten Zeichnung, das hinter dem Feld
+   „Match-Einstellungen“ und dem Inventar, wenn das Feld zu sehen ist, bei der ersten Bewegung oder im Leerlauf.
 
 6. Stylesheet: aus dem großen <style> der Seite kommen zwei Töpfe später. peak/peak-play.css: jeder Selektor braucht #play, das Fenster des
    spielbaren Matches. peak/peak-rest.css: Regeln aus dem CC-Simulator, deren Klassen auf der Peak-Seite nirgends vorkommen (auch nicht
@@ -90,17 +94,18 @@ LADER_A = '<!-- peak-lader: von tools/peak-schlank.py aus tools/peak/lader.js ei
 LADER_Z = '<!-- /peak-lader -->\n'
 LADER_VOR = '</head><body>\n<!doctype html>'       # Ende des ersten Kopfs
 TEILE = {
-    'com': ['../com/lib.js', 'comtake.js'],
+    'gleich': ['../com/lib.js', 'comtake.js', 'peak-inv.js'],      # sofort nach der ersten Zeichnung
     'meta': ['peak-matchups.css', 'peak-why.css', 'peak-up-v3.css', 'peak-bench-why.js', 'peak-tier-data-v2.js', 'peak-pot-data.js', 'peak-hb.js', 'peak-why.js',
              'peak-fit-data.js', 'peak-fit.js', 'peak-up-v3.js', 'memcond-data.js', 'memwhy.js', 'teamwhy.js'],
     'tier': ['peak-tier.css', 'peak-tier-look.css', 'peak-tier-data-v2.js', 'peak-pot-data.js', 'memcond-data.js', 'memwhy.js', 'teamwhy.js'],
     'pot': ['peak-pot.css', 'peak-pot-data.js', 'peak-pot.js'],
-    'inv': ['peak-potread-data.js', 'peak-potread.js'],
-    'coach': ['peak-coach.css', 'peak-coach.js'],
+    'inv': ['peak-inv.js', 'peak-potread-data.js', 'peak-potread.js'],
+    'coach': ['peak-coach.css', 'peak-inv.js', 'peak-coach.js'],
     'bot': ['peak-bot.js'],
     'play': ['peak-play.css', 'data/buff', 'peak-pvpg.js', 'peak-play.js'],
     'rest': ['peak-rest.css'],
 }
+MIT = {'peak-inv.js'}      # läuft trotzdem schon mit der Seite, wenn im Browser ein Inventar liegt (HFH.mit)
 BUFF_RE = re.compile(r'^HFH\.BUFF_IMG = (\{[^\n]*\});\n', re.M)
 BUFF_NOTE = '// peak-schlank: HFH.BUFF_IMG (Buff-Bilder des spielbaren Matches) liegt in data/buff.*.js\n'
 LADER_ALT = re.compile(r'<script>/\* 10\.12\.2026: big files that the first view does not need load when they are needed: HFH\.lazy\(file\).*?</script>\n', re.S)
@@ -111,6 +116,13 @@ D3_TEXT = '3D konnte nicht geladen werden. Prüf deine Verbindung und versuch es
 D3_EN = 'The 3D view could not be loaded. Check your connection and try again.'
 SEITE = [(VIEW_ALT, VIEW_NEU),
     ("  tab: store.get('tab', 'meta'), pool:", "  tab: HFH.ziel || store.get('tab', 'meta'), pool:"),
+    # Inventar: solange nichts eingetragen ist, reicht der ersten Zeichnung ein leeres; die Datei kommt gleich danach (HFH.invDa ruft der Lader)
+    ("const INVM = HFH.peakInv({D, esc, ch, store,",
+     "// peak-schlank: solange nichts eingetragen ist, kommt peak-inv.js erst nach der ersten Zeichnung (tools/peak/lader.js); bis dahin ist das Inventar hier leer\n"
+     "const INVM = {count: () => 0, owns: () => false, ownIds: () => []};\n"
+     "HFH.invDa = () => { if (!INVM.html) Object.assign(INVM, HFH.peakInv({D, esc, ch, store,"),
+    ("teamIds: () => teamPlayers(S.mine).map(p => p.id), myTeam: () => S.mine});\n// your players play with what the inventory knows",
+     "teamIds: () => teamPlayers(S.mine).map(p => p.id), myTeam: () => S.mine})); };\nif (HFH.peakInv || store.get('inv', null)) HFH.invDa();\n// your players play with what the inventory knows"),
     # HFH-Bot und Team Coach entstehen beim ersten Zeichnen ihrer Ansicht
     ("const BOTM = HFH.peakBot ? HFH.peakBot({esc,", "let BOTM = null;\nconst botM = () => BOTM || (BOTM = HFH.peakBot ? HFH.peakBot({esc,"),
     ('peak-bot.js fehlt.</p></div></div>\', bind() {}};', 'peak-bot.js fehlt.</p></div></div>\', bind() {}});'),
@@ -165,6 +177,9 @@ STIL_KOPF = {
     STIL_REST: '/* Peak: Regeln aus dem CC-Simulator, deren Klassen auf der Peak-Seite nirgends vorkommen; sie kommen zuletzt im Leerlauf. tools/peak-schlank.py\n'
                ' * räumt sie aus peak/index.html hierher und holt sie zurück, sobald ein Skript eine dieser Klassen benutzt. */\n',
     STIL_PLAY: '/* Peak: das Fenster des spielbaren Matches (alles unter #play). Kommt mit peak-play.js; neue Regeln für #play gehören hierher. */\n'}
+# Hintergrundbilder, die der Lader setzt (const GRUND): das der Seite mit der ersten Zeichnung, das hinter „Match-Einstellungen“ und Inventar, wenn das Feld in die Nähe kommt
+GRUND = [('body', '--pk-grund', re.compile(r'(?<=\nbody \{\n)(  background: linear-gradient\([^;{}]*?\),\s*)url\((/cc/img/x/[^)]+)\)(?= center top / cover)')),
+         ('#side', '--pk-seite', re.compile(r'(?<=\n#side \{)([^{}]*?background-image: linear-gradient\([^;{}]*?\), )url\("(/cc/img/x/[^")]+)"\)(?=;)'))]
 STIL_CODE = ['peak/*.js', 'peak/data/*.js', 'hub/*.js', 'com/*.js', 'guide/*.js', 'chat/*.js', 'search/*.js']   # was in den Rahmen zeichnet
 CSS_TOK = re.compile(r'''/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[{};]''', re.S)
 
@@ -279,6 +294,7 @@ def halbbilder(s):
     m = HALF_RE.search(s)
     if not m or not all(s.count(a) + s.count(b) == 1 for a, b in HALF_CODE):
         print('Halbbilder: Code-Stellen nicht gefunden, bleiben Sammelbilder (Skript an den neuen Stand anpassen)')
+        offen.append('Halbbilder: Stellen fehlen')
         return s
     atl, karten = json.loads(m.group(3)), json.loads(m.group(4))
     if m.group(2) == 'img/':
@@ -314,6 +330,7 @@ def changelog(s):
     z = s.find(CL_Z, a)
     if z < 0 or s.count(CL_A) != 1 or s.count(CL_FN_OLD) != 1:
         print('changelog: Code-Stellen nicht gefunden, bleibt eingebettet (Skript an den neuen Stand anpassen)')
+        offen.append('changelog: Stellen fehlen')
         return s
     put('changelog', s[a + 1:z + 4], 'Änderungsprotokoll des Simulators (HFH.CHANGELOG)')   # „HFH.CHANGELOG = [ … ];\n“
     return (s[:a + 1] + CL_NOTE + s[z + 4:]).replace(CL_FN_OLD, CL_FN_NEW)
@@ -332,6 +349,7 @@ def daten(s):
             s = s.replace(f'<script src="{f}"></script>', '')
     elif not tag('raw') or not tag('meta') or not os.path.exists(base):
         print('Spieldaten: Skript mit window.HFH_RAW und window.PEAK_META nicht gefunden, bleibt eingebettet (Skript an den neuen Stand anpassen)')
+        offen.append('Spieldaten: Stellen fehlen')
         return s
     alt = tag('meta').group(1)
     if CHECK and m:                                      # der Grundstand ist noch nicht geschrieben, rechnen geht erst danach
@@ -343,14 +361,21 @@ def daten(s):
 
 
 # ---------------------------------------------------------------- 5. Teile
-def stellen(s, liste, name):
-    """Alle Stellen einer Liste ersetzen; fehlt eine, bleibt alles, wie es ist (None)."""
-    fehlt = [alt for alt, neu in liste if s.count(neu) != 1 and s.count(alt) != 1]
+def stellen(s, liste, name, frisch):
+    """Alle Stellen einer Liste umstellen. Fehlt bei einem frischen Stand eine, bleibt alles, wie es ist (None). Ist die Seite schon aufgeteilt,
+    dürfen Stellen inzwischen anders aussehen: eine umgestellte erkennt man noch an ihrer längsten neuen Zeile."""
+    def steht(alt, neu):
+        return s.count(neu) == 1 or max((z for z in neu.split('\n') if z not in alt), key=len, default='\0') in s
+    fehlt = [alt for alt, neu in liste if not steht(alt, neu) and s.count(alt) != 1]
     if fehlt:
-        print(f'Teile: {len(fehlt)} Stellen in {name} nicht gefunden, die Seite lädt weiter alles auf einmal (Skript an den neuen Stand anpassen): ' + ' | '.join(x.strip()[:90] for x in fehlt))
-        return None
+        kurz = ' | '.join(x.strip()[:90] for x in fehlt)
+        if frisch:
+            print(f'Teile: {len(fehlt)} Stellen in {name} nicht gefunden, die Seite lädt weiter alles auf einmal (Skript an den neuen Stand anpassen): {kurz}')
+            offen.append('Teile: Stellen fehlen')
+            return None
+        print(f'Teile: {len(fehlt)} Stellen in {name} sehen inzwischen anders aus und bleiben so: {kurz}')
     for alt, neu in liste:
-        if s.count(neu) != 1:
+        if alt not in fehlt and not steht(alt, neu):
             s = s.replace(alt, neu)
     return s
 
@@ -358,15 +383,24 @@ def stellen(s, liste, name):
 def teile(s):
     """Skripte und Stylesheets der anderen Ansichten aus der Seite nehmen und dem Lader geben."""
     play = os.path.join(ROOT, 'peak-play.js')
-    t, p = stellen(s, SEITE, 'peak/index.html'), stellen(lies(play), PLAY, 'peak-play.js')
+    frisch = LADER_A not in s
+    t, p = stellen(s, SEITE, 'peak/index.html', frisch), stellen(lies(play), PLAY, 'peak-play.js', frisch)
     if t is None or p is None:
         return s
     schreib(play, p)
     s = LADER_ALT.sub('', t, 1)
     a, z = s.find(LADER_A), s.find(LADER_Z)
-    bisher = json.loads(re.search(r'const TEILE = (\{.*?\});', s[a:z]).group(1)) if a >= 0 else {}
+    alt = lambda name: json.loads(re.search(rf'const {name} = (\{{.*?\}});', s[a:z]).group(1)) if a >= 0 and f'const {name} = ' in s[a:z] else {}
+    bisher, grund = alt('TEILE'), alt('GRUND')
     adresse = {u.split('?')[0]: u for liste in bisher.values() for u in liste}
     s = s[:a] + s[z + len(LADER_Z):] if a >= 0 else s
+    for sel, var, stelle in GRUND:
+        m = stelle.search(s)
+        if m:
+            s, grund[sel] = s[:m.start()] + f'{m.group(1)}var({var}, none)' + s[m.end():], [var, m.group(2)]
+        elif sel not in grund:
+            print(f'Teile: Hintergrundbild von {sel} nicht gefunden, es lädt weiter gleich mit (GRUND anpassen)')
+            offen.append(f'GRUND: {sel}')
     m = BUFF_RE.search(s)
     if m:
         adresse['data/buff'] = put('buff', m.group(0), 'Buff-Bilder des spielbaren Matches (HFH.BUFF_IMG)')
@@ -380,7 +414,7 @@ def teile(s):
             q = re.escape(f) + r'(?:\?[^"]*)?'
             js, css = re.search(rf'<script src="({q})"></script>', s), re.search(rf'<link rel="stylesheet" href="({q})">', s)
             if js:
-                adresse[f], s, weg = js.group(1), s.replace(js.group(0), ''), weg + 1
+                adresse[f], s, weg = js.group(1), s.replace(js.group(0), f'<script>HFH.mit("{js.group(1)}")</script>' if f in MIT else ''), weg + 1
             elif css:                                    # das Stylesheet behält seinen Platz, der Lader schaltet es ein
                 adresse[f], s, weg = css.group(1), s.replace(css.group(0), f'<link rel="stylesheet" data-href="{css.group(1)}">'), weg + 1
             if not adresse.get(f):
@@ -393,7 +427,7 @@ def teile(s):
                   for m in re.finditer(r'<link rel="stylesheet" href="([^"]+)">|<script src="([^"]+)"></script>', rest))
     bilder_hb = sorted(set(re.findall(r'/cc/img/x/[0-9a-f]{12}\.\w+', lies(os.path.join(ROOT, 'peak-hb.js')))))
     j = lambda o: json.dumps(o, separators=(',', ':'), ensure_ascii=False)
-    lader = lies(LADER_JS).replace('const TEILE = {};', f'const TEILE = {j(liste)};').replace('const BILDER = [];', f'const BILDER = {j(bilder_hb)};')
+    lader = lies(LADER_JS).replace('const TEILE = {};', f'const TEILE = {j(liste)};').replace('const BILDER = [];', f'const BILDER = {j(bilder_hb)};').replace('const GRUND = {};', f'const GRUND = {j(grund)};')
     s = kopf + LADER_A + vor + '\n<script>' + lader + '</script>\n' + LADER_Z + LADER_VOR + rest
     print('Teile: ' + (f'{weg} Dateien kommen erst mit ihrer Ansicht' if weg else 'schon aufgeteilt'))
     return s
@@ -469,6 +503,7 @@ def stil(s):
     z = s.find('</style>\n', a)
     if a < 0 or z < 0:
         print('Stylesheet: großer <style> nicht gefunden, bleibt eingebettet (Skript an den neuen Stand anpassen)')
+        offen.append('Stylesheet: Stelle fehlt')
         return s
     a += len('<style>')
     lebt, play_in_seite = lebende(s)
