@@ -154,6 +154,17 @@
     for (const d of m.days) { if (d < start || (skipFirst && d === start) || d > end) continue; r.sp += m.day[d].sp; r.ur += m.day[d].ur; }
     return r;
   }
+  /* 23.12.2026: Eingaben für den gemeinsamen Rechenkern (lib/diacore.js) aus dem Zustand des Rechners. Tickets der Standard-Zeilen kommen
+     über den Namen aus dem Kern (SOURCES), Beträge und Takt aus der Tabelle des Nutzers. have = Tickets, pity vom Pull-Planer. */
+  const COREROW = () => { const o = {}; ((root.HFHDiaCore && root.HFHDiaCore.SOURCES) || []).forEach((s) => (o[s.n] = s)); return o; };
+  function inp(have, pity, from) {
+    const C = root.HFHDiaCore, D = root.HFHDia, S = D && D.state && D.state(), c = cfg(); if (!C || !S) return null;
+    const N = (v) => { v = Number(v); return v === v ? Math.max(-1e9, Math.min(1e9, v)) : 0; }, row = COREROW(), start = C.dn(S.startDate || isoOf(new Date()));
+    const sources = S.sources.filter((s) => s && s.on).map((s) => { const k = row[s.name] || {}; return { n: s.name, f: s.freq, day: s.day, a: s.date, dia: N(s.amount), sp: k.sp || 0, ur: k.ur || 0, mem: k.mem || 0, ev: s.ev || k.ev }; });
+    const W = root.HFHW, on = c.on !== false && W && W.evList;
+    const plan = on ? C.plan(W.evList(c.reg, !!c.pred && c.reg === "gl"), from == null ? start : Math.min(from, start), { rank: c.rank, off: c.off, pred: !!c.pred }) : null;
+    return { start, done: !!S.todayDone, have: Object.assign({ dia: Math.max(0, N(S.cur)), sp: 0, ur: 0, mem: 0 }, have || {}), sources, plan, pity: pity || {} };
+  }
   function render() {
     const box = document.getElementById("evPanel"); if (!box) return;
     const c = cfg(), x = t(), N = nf();
@@ -195,7 +206,7 @@
     if (n === "on" || n === "pred") c[n] = f.checked; else if (n === "reg") c.reg = f.value === "jp" ? "jp" : "gl"; else if (n === "rank") c.rank = f.value === "" ? "" : String(Math.max(0, Math.floor(+f.value || 0)));
     changed();
   });
-  root.HFHDiaEv = { credits, rankRow, srcKey, evKey, build, dia, covers, tickets, render, srcHint, t, reset: () => { M = null; } };
+  root.HFHDiaEv = { credits, rankRow, srcKey, evKey, build, dia, covers, tickets, render, srcHint, t, inp, cfg, reset: () => { M = null; } };
   // Der Rechner ist schon geladen (Inline-Skript vor wiki.js): einmal neu rechnen, jetzt wo die Events da sind
   if (root.HFHDiaRe) root.HFHDiaRe();
 })(typeof window !== "undefined" ? window : globalThis);
