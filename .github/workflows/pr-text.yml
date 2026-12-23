@@ -1,0 +1,21 @@
+name: PR text
+# This repo is public: title, description, branch name and commits of a pull request must not show the owner's real name or a
+# private e-mail address. Runs again after every edit of the text. The texts are read from the event file, so nothing in them
+# can end up in a shell command.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+permissions:
+  contents: read
+  pull-requests: read
+concurrency: { group: "pr-text-${{ github.event.pull_request.number }}", cancel-in-progress: true }
+jobs:
+  names:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tools/smoke }
+      - run: node tools/smoke/name-check.cjs --pr
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
