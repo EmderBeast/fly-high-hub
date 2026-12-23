@@ -35,6 +35,11 @@ jedem neuen Peak-Stand vom PC einmal laufen lassen:
    SEITE). Dateien, die nicht in der Liste stehen, lädt die Seite weiter gleich mit. Die Buff-Bilder aus art.js, die nur das spielbare
    Match zeigt, gehören als peak/data/buff.<hash>.js zu dessen Teil.
 
+6. Stylesheet: aus dem großen <style> der Seite kommen zwei Töpfe später. peak/peak-play.css: jeder Selektor braucht #play, das Fenster des
+   spielbaren Matches. peak/peak-rest.css: Regeln aus dem CC-Simulator, deren Klassen auf der Peak-Seite nirgends vorkommen (auch nicht
+   zusammengesetzt wie `r-${…}`), sie treffen also nichts. Beide sind normale Dateien, in denen man weiter ändern darf. Neue Regeln dieser
+   Art, die in der Seite stehen, räumt das Skript nach; benutzt ein Skript später eine Klasse aus peak-rest.css, holt es ihre Regeln zurück.
+
 Der 3D-Zeichner peak-3d.js holt Modelle, Halle und Bewegungen aus /3d/, gemeinsam mit der CC-Seite (tools/gemeinsam.py).
 
 Ändert sich ein ausgelagerter Teil, bekommt er einen neuen Namen; der alte Name führt in _redirects zum neuen Stand. Findet das Skript
@@ -93,7 +98,8 @@ TEILE = {
     'inv': ['peak-potread-data.js', 'peak-potread.js'],
     'coach': ['peak-coach.css', 'peak-coach.js'],
     'bot': ['peak-bot.js'],
-    'play': ['data/buff', 'peak-pvpg.js', 'peak-play.js'],
+    'play': ['peak-play.css', 'data/buff', 'peak-pvpg.js', 'peak-play.js'],
+    'rest': ['peak-rest.css'],
 }
 BUFF_RE = re.compile(r'^HFH\.BUFF_IMG = (\{[^\n]*\});\n', re.M)
 BUFF_NOTE = '// peak-schlank: HFH.BUFF_IMG (Buff-Bilder des spielbaren Matches) liegt in data/buff.*.js\n'
@@ -151,6 +157,16 @@ PLAY = [("const saveSettings = () => store.set('settings', settings);\n", "const
      "      if (M !== m) return; }\n"
      "    set3D(on); sync3();\n"
      "  });\n")]
+
+# --- Stylesheet (Stand 4.63.293)
+STIL_A = '<style>/* Look: dark team-builder style.'
+STIL_PLAY, STIL_REST = 'peak-play.css', 'peak-rest.css'
+STIL_KOPF = {
+    STIL_REST: '/* Peak: Regeln aus dem CC-Simulator, deren Klassen auf der Peak-Seite nirgends vorkommen; sie kommen zuletzt im Leerlauf. tools/peak-schlank.py\n'
+               ' * räumt sie aus peak/index.html hierher und holt sie zurück, sobald ein Skript eine dieser Klassen benutzt. */\n',
+    STIL_PLAY: '/* Peak: das Fenster des spielbaren Matches (alles unter #play). Kommt mit peak-play.js; neue Regeln für #play gehören hierher. */\n'}
+STIL_CODE = ['peak/*.js', 'peak/data/*.js', 'hub/*.js', 'com/*.js', 'guide/*.js', 'chat/*.js', 'search/*.js']   # was in den Rahmen zeichnet
+CSS_TOK = re.compile(r'''/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[{};]''', re.S)
 
 CHECK = '--check' in sys.argv
 offen = []    # mit --check: was zu schreiben wäre
@@ -383,6 +399,121 @@ def teile(s):
     return s
 
 
+# ---------------------------------------------------------------- 6. Stylesheet
+def bloecke(css):
+    """Stylesheet in seine obersten Blöcke teilen: [Text samt Leerraum und Kommentar davor, Selektoren]; Selektoren None = bleibt (@keyframes …)."""
+    out, von, kopf, stapel, sel = [], 0, 0, [], []
+    for m in CSS_TOK.finditer(css):
+        c = m.group(0)
+        if c == '{':
+            davor = re.sub(r'/\*.*?\*/', '', css[kopf:m.start()], flags=re.S).strip()
+            offen_ = not stapel or stapel[-1] == 'gruppe'
+            stapel.append('gruppe' if offen_ and re.match(r'@(media|supports|container)\b', davor) else 'regel')
+            if stapel[-1] == 'regel':                    # @keyframes, @font-face, verschachtelte Regeln: der ganze Block bleibt
+                sel = None if sel is None or davor[:1] == '@' or not offen_ else sel + getrennt(davor)
+        elif c == '}':
+            stapel.pop()
+        elif c != ';' or stapel:
+            continue
+        else:
+            sel = None
+        kopf = m.end()
+        if not stapel:
+            out.append((css[von:kopf], sel))
+            von, sel = kopf, []
+    return out, css[von:]
+
+
+def getrennt(sel):
+    """Selektorliste an den obersten Kommas teilen."""
+    out, tiefe = [''], 0
+    for c in sel:
+        tiefe += (c in '([') - (c in ')]')
+        if c == ',' and not tiefe:
+            out.append('')
+        else:
+            out[-1] += c
+    return out
+
+
+def namen(sel):
+    """.klasse und #kennung, die ein Selektor zwingend braucht (ohne Attribute und ohne das, was in :not(), :is() … steht)."""
+    t, tiefe = '', 0
+    for c in sel:
+        tiefe += c in '(['
+        t += '' if tiefe else c
+        tiefe -= c in ')]'
+    return re.findall(r'[.#][A-Za-z_-][\w-]*', t)
+
+
+def lebende(s):
+    """Funktion name -> kommt die Klasse im Code vor, auch zusammengesetzt: `r-${…}`, 'ivs' + n, `p${n}`, `${…}-auf`."""
+    code = re.sub(r'<style.*?</style>', '', s, flags=re.S) + ''.join(
+        lies(f) for g in STIL_CODE for f in sorted(glob.glob(os.path.join(ROOT, '..', g))) if not os.path.basename(f).startswith('changelog.'))
+    worte = set(re.findall(r'[A-Za-z_][\w-]*', code))
+    vorn = {p: k for k, p in re.findall(r"""(["'` ]?)([A-Za-z_][\w-]*)(?:\$\{|['"]\s*\+)""", code)}
+    vorn = [p for p in vorn if len(p) > 2 or p[-1] in '-_' or f'"{p}${{' in code or f' {p}${{' in code or f"'{p}' +" in code]
+    hinten = [h for h in set(re.findall(r"""(?:\}|\+\s*['"])([-_][\w-]*[A-Za-z][\w-]*)""", code)) if len(h) > 2]
+    merk = {}
+
+    def lebt(n):
+        if n not in merk:
+            merk[n] = n in worte or any(n.startswith(p) and n != p and (len(p) > 2 or p[-1] in '-_' or n[len(p):].isdigit()) for p in vorn) or any(n.endswith(h) and n != h for h in hinten)
+        return merk[n]
+    return lebt, 'id="play"' in re.sub(r'<style.*?</style>', '', s, flags=re.S)
+
+
+def stil(s):
+    """Regeln des spielbaren Matches und Regeln, die hier nichts treffen, aus dem großen <style> in eigene Dateien; siehe 6. oben."""
+    a = s.find(STIL_A)
+    z = s.find('</style>\n', a)
+    if a < 0 or z < 0:
+        print('Stylesheet: großer <style> nicht gefunden, bleibt eingebettet (Skript an den neuen Stand anpassen)')
+        return s
+    a += len('<style>')
+    lebt, play_in_seite = lebende(s)
+
+    def topf(sel):
+        """None = bleibt in der Seite."""
+        if not sel:
+            return None
+        je = [STIL_PLAY if '#play' in n else STIL_REST if any(not lebt(x[1:]) for x in n) else None for n in map(namen, sel)]
+        return None if None in je or (play_in_seite and STIL_PLAY in je) else STIL_PLAY if STIL_PLAY in je else STIL_REST
+
+    schon = f'href="{STIL_PLAY}"' in s
+    datei = {f: (lies(os.path.join(ROOT, f)) if schon else k) for f, k in STIL_KOPF.items()}
+    # Abschnitte (Kommentar + seine Regeln): ziehen alle Regeln um, geht der Kommentar mit; sonst bleibt er hier und steht dort noch einmal
+    teile_, schluss = bloecke(s[a:z])
+    abschnitte, bleibt, n = [], '', {f: 0 for f in STIL_KOPF}
+    for i, (text, sel) in enumerate(teile_):
+        kopf = re.match(r'(?:\s|/\*.*?\*/)*', text, re.S).group(0)
+        if not abschnitte or '/*' in kopf:
+            abschnitte.append((kopf, []))
+            text = text[len(kopf):]
+        abschnitte[-1][1].append((text, topf(sel) if i else None))
+    for kopf, regeln in abschnitte:
+        ziele = {t for _, t in regeln}
+        if None in ziele:
+            bleibt += kopf + ''.join(x for x, t in regeln if not t)
+        for f in ziele - {None}:
+            datei[f] += (kopf if '/*' in kopf else '\n') + ''.join(x for x, t in regeln if t == f)
+            n[f] += sum(t == f for _, t in regeln)
+    zurueck = ''
+    if schon:                                            # Klassen aus peak-rest.css, die inzwischen jemand benutzt
+        kopf, _, rest = datei[STIL_REST].partition('*/\n')
+        kopf, (alt, ende) = kopf + _, bloecke(rest)
+        zurueck = ''.join(x for x, sel in alt if topf(sel) is None)
+        datei[STIL_REST] = kopf + ''.join(x for x, sel in alt if topf(sel) is not None) + ende
+    for f, t in datei.items():
+        schreib(os.path.join(ROOT, f), t.rstrip('\n') + '\n')
+    neu = s[:a] + bleibt + schluss.rstrip('\n') + zurueck + '\n' + s[z:]
+    if not schon:
+        z = neu.find('</style>\n', a) + len('</style>\n')
+        neu = neu[:z] + ''.join(f'<link rel="stylesheet" href="{f}">' for f in STIL_KOPF) + '\n' + neu[z:]
+    print('Stylesheet: ' + (f'{n[STIL_PLAY]} Blöcke nach {STIL_PLAY}, {n[STIL_REST]} nach {STIL_REST}' if any(n.values()) else 'schon aufgeteilt') + (f', {zurueck.count("{")} zurück in die Seite' if zurueck else ''))
+    return neu
+
+
 def main():
     umzug()
     for name in FILES:
@@ -395,6 +526,7 @@ def main():
     s = halbbilder(s)
     s = changelog(s)
     s = daten(s)
+    s = stil(s)
     s = teile(s)
     schreib(HTML, s)
     adressen3d()

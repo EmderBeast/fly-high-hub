@@ -12,7 +12,7 @@ const W = window, D = document, H = W.HFH || (W.HFH = {});
 const TEILE = {};
 const BILDER = [];
 const ANSICHT = {meta: 'meta', inv: 'inv', coach: 'coach', tier: 'tier', pot: 'pot', bot: 'bot'};   // Reiter -> Teil, ohne den er sich nicht zeichnen lässt
-const LEERLAUF = ['meta', 'play', 'coach', 'tier', 'inv', 'pot', 'bot'];
+const LEERLAUF = ['meta', 'play', 'coach', 'tier', 'inv', 'pot', 'bot', 'rest'];
 const TXT = {
   de: ['Lädt …', 'Dieser Teil konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.', 'Noch einmal versuchen'],
   en: ['Loading …', 'This part could not be loaded. Check your connection and try again.', 'Try again'],

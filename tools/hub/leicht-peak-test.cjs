@@ -11,10 +11,10 @@ const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 const GRENZE = { seite: 330, lineup: 780, meta: 850, bilder: 560 };   // KB, gepackt wie bei Cloudflare (brotli); lineup und meta ohne Bilder
 const ANSICHT = { lineup: '#court .bslot', meta: '#view .pk-list .pk-row' };
 const NIE = {
-  lineup: /\/peak-(3d|play|pvpg|coach|pot|pot-data|potread|potread-data|bot|bot-data|hb|why|fit|fit-data|up-v3|tier-data-v2|bench-why)\.js|\/changelog\.|\/half-\d/,
-  meta: /\/peak-(3d|play|pvpg|coach|pot|potread|potread-data|bot|bot-data)\.js|\/changelog\.|\/half-\d/
+  lineup: /\/peak-(3d|play|pvpg|coach|pot|pot-data|potread|potread-data|bot|bot-data|hb|why|fit|fit-data|up-v3|tier-data-v2|bench-why)\.js|\/peak-(play|rest)\.css|\/changelog\.|\/half-\d/,
+  meta: /\/peak-(3d|play|pvpg|coach|pot|potread|potread-data|bot|bot-data)\.js|\/peak-(play|rest)\.css|\/changelog\.|\/half-\d/
 };
-const SPAETER = ['peak-hb.js', 'peak-why.js', 'peak-fit.js', 'peak-up-v3.js', 'peak-pvpg.js', 'peak-play.js', 'peak-coach.js', 'peak-tier-data-v2.js', 'peak-potread.js', 'peak-pot-data.js', 'peak-pot.js', 'peak-bot.js', 'peak-3d.js', 'comtake.js'];
+const SPAETER = ['peak-hb.js', 'peak-why.js', 'peak-fit.js', 'peak-up-v3.js', 'peak-pvpg.js', 'peak-play.js', 'peak-coach.js', 'peak-tier-data-v2.js', 'peak-potread.js', 'peak-pot-data.js', 'peak-pot.js', 'peak-bot.js', 'peak-3d.js', 'comtake.js', 'peak-play.css', 'peak-rest.css'];
 const BILD = /\.(webp|jpe?g|png|svg|ico|gif)$/i;
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
 const PACK = new Set(['.html', '.js', '.css', '.json', '.svg']), packs = new Map();
@@ -104,7 +104,8 @@ const kb = (n) => Math.round(n / 1024);
   await teil('Spielbares Match', async () => {
     let p = await auf('/#peak/lineup', { sparen: true }), f = await p.bereit(ANSICHT.lineup); bremse = (u) => (/\/peak-play\.js$/.test(u) ? 1200 : 0);
     await f.locator('#sbPlay').click(); await f.locator(LADEN).waitFor({ timeout: 1000 }); pruef(true, 'Knopf zeigt sofort einen Lade-Zustand');
-    await f.locator('#play').waitFor({ state: 'attached', timeout: 20000 }); pruef(!holte.some(([u]) => /peak-3d\.js/.test(u)), 'das Match startet ohne den 3D-Zeichner'); pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | '));
+    await f.locator('#play').waitFor({ state: 'attached', timeout: 20000 }); pruef(!holte.some(([u]) => /peak-3d\.js/.test(u)), 'das Match startet ohne den 3D-Zeichner');
+    const stil = await f.evaluate(() => { const g = getComputedStyle(document.querySelector('#play')); return g.position + ' ' + g.zIndex; }); pruef(stil === 'fixed 1000', 'sein Stylesheet ist schon da, wenn es aufgeht', stil); pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | '));
   });
   await teil('Team-Link', async () => {
     const roh = await (async () => { const p = await auf('/peak/'), f = await p.bereit(ANSICHT.meta), t = await f.evaluate(() => { const t = JSON.parse(JSON.stringify(window.PEAK_META.atk[3].team)); return { name: 'Linktest', slots: t.slots, libero: t.libero, bench: t.bench, subs: t.subs, coach: t.coach }; }); await p.zu(); return t; })();
