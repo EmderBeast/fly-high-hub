@@ -257,7 +257,7 @@ async function reportList(env) {
   for (const [i, x] of items.entries()) {
     const row = rows[i].results[0];
     if (!row) { x.gone = true; continue; }
-    x.hidden = !!row.hidden; x.name = row.uname || ""; x.preview = String(row.preview || "").slice(0, 200);
+    x.hidden = !!row.hidden; x.name = nameOf(row.uname); x.preview = String(row.preview || "").slice(0, 200);
     x.post = row.post || (row.ctarget && row.ctarget.startsWith("p:") ? row.ctarget.slice(2) : "");
     if (row.ctarget && row.ctarget.startsWith("v:")) x.video = row.ctarget.slice(2);
   }
@@ -277,8 +277,8 @@ async function inbox(env, u, markSeen) {
     db.prepare(`SELECT s.id, s.post, s.uname, s.created, p.title, p.mode FROM com_sugs s JOIN com_posts p ON p.id = s.post WHERE p.uid = ? AND s.seen = 0 AND s.hidden = 0 AND s.uid != ? ORDER BY s.id DESC LIMIT 30`).bind(u.id, u.id).all(),
     db.prepare(`SELECT c.id, c.target, c.uname, c.created, p.id AS post, p.title, p.mode FROM com_comments c JOIN com_posts p ON c.target = 'p:' || p.id WHERE p.uid = ? AND c.created > ? AND c.hidden = 0 AND c.uid != ? ORDER BY c.id DESC LIMIT 30`).bind(u.id, since, u.id).all()
   ]);
-  const items = (ss.results || []).map(x => ({ kind: "sug", id: x.id, post: x.post, title: x.title, mode: x.mode, from: x.uname, created: x.created }))
-    .concat((cs.results || []).map(x => ({ kind: "com", id: x.id, post: x.post, title: x.title, mode: x.mode, from: x.uname, created: x.created })))
+  const items = (ss.results || []).map(x => ({ kind: "sug", id: x.id, post: x.post, title: x.title, mode: x.mode, from: nameOf(x.uname), created: x.created }))
+    .concat((cs.results || []).map(x => ({ kind: "com", id: x.id, post: x.post, title: x.title, mode: x.mode, from: nameOf(x.uname), created: x.created })))
     .sort((a, b) => b.created - a.created);
   return json({ n: items.length, items });
 }

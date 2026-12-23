@@ -55,7 +55,7 @@ globalThis.fetch = real;
 
 // ---------- Namen: egal was gespeichert ist
 const BAD = ["Zoe\u202egnp.exe", "\u3164", "<b>x</b>", "a\nb\u0007", "\u200b\u2800 ", "", null], PLAIN = /^[^\p{Cc}<>\u061c\u115f\u1160\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\u3164\ufeff\uffa0]*[\p{L}\p{N}\p{P}\p{S}][^\p{Cc}<>\u061c\u115f\u1160\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\u3164\ufeff\uffa0]*$/u;
-const NAMES = new Set(["name", "cname", "account"]), walk = (x, f, path = "") => { if (Array.isArray(x)) x.forEach((y, i) => walk(y, f, path + "[]")); else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (NAMES.has(k) && !(v && typeof v === "object")) f(path + "." + k, v); else walk(v, f, path + "." + k); };
+const NAMES = new Set(["name", "cname", "account", "from"]), walk = (x, f, path = "") => { if (Array.isArray(x)) x.forEach((y, i) => walk(y, f, path + "[]")); else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (NAMES.has(k) && !(v && typeof v === "object")) f(path + "." + k, v); else walk(v, f, path + "." + k); };
 { const bad = new Set(); let n = 0;
   for (const name of BAD) for (const [what, svc, q, o] of F) {
     if (bot(o) || admin(o) || (o.method || (o.body ? "POST" : "GET")) !== "GET" || !/^(client\/(social|duel|chat|people|wars|board)|com:)/.test(svc)) continue;
