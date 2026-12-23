@@ -21253,20 +21253,15 @@ function accountImport(o) {
     const list = o.pots.filter(okPiece).map(q => piece(q));
     // potentials per tab: the list also holds the worn pieces and who wears them in the game. aiPotStore adds them only once, so after
     // every later import they counted as lying in the inventory (23.12.2026)
-    // Who is not in the file (a scan of SP, UR and SSR only) still wears his pieces; who is in it and wears none keeps his plan. A piece another
-    // player wears in the game now is gone from the circle; one that lies in the game's inventory stays planned and is the same piece there (uid)
-    const inFile = new Set((o.players || []).map(x => +x.id)), wears = new Set(worn.map(q => q.char)), others = [];
-    const pool = l => l.filter(q => Object.keys(q.rolls).length).map(q => [same(q), q]), on = pool(worn), lying = pool(list);
-    const take = (l, k) => { const i = l.findIndex(x => x[0] === k); return i >= 0 ? l.splice(i, 1)[0][1] : null; };
-    for (const p of Object.values(pr.roster)) if (!wears.has(p.id) && aiCircleOwn(p)) {
-      const slots = p.pot.slots.map((pc, j) => {
-        if (!pc || !pc.set) return pc; const q = aiCirclePiece(pc, p.id, j), k = same(q); if (take(on, k)) return null;
-        const y = take(lying, k); if (y) y.uid = q.uid;
-        else if (!inFile.has(p.id) && !others.some(x => x.uid === q.uid)) others.push({uid: q.uid, slot: q.slot, set: q.set, lv: q.lv, main: q.main, rolls: q.rolls, char: p.id, lock: q.lock});
-        return pc;
-      });
-      if (slots.some((x, j) => x !== p.pot.slots[j])) { const {own, low} = p.pot; potCommit(p, slots); if (low && !p.pot) p.pot = clone(aiPotOf([])); if (p.pot) { if (own) p.pot.own = true; if (low) p.pot.low = low; } }
-    }
+    // Who is not in the file (a scan of SP, UR and SSR only) still wears his pieces; who is in it and wears none keeps what is planned here.
+    // A planned piece that the scan found, worn by somebody or lying in the inventory, is that very piece (uid, lock): it exists once
+    const inFile = new Set((o.players || []).map(x => +x.id)), wears = new Set(worn.map(q => q.char)), others = [], bySig = new Map();
+    for (const q of [...worn, ...list]) if (Object.keys(q.rolls).length && !bySig.has(same(q))) bySig.set(same(q), q);
+    for (const p of Object.values(pr.roster)) if (!wears.has(p.id) && aiCircleOwn(p)) p.pot.slots.forEach((pc, j) => {
+      if (!pc || !pc.set) return; const q = aiCirclePiece(pc, p.id, j), y = bySig.get(same(q));
+      if (y) { pc.uid = y.uid; if (y.lock) pc.lock = true; else delete pc.lock; }
+      else if (!inFile.has(p.id) && !others.some(x => x.uid === q.uid)) others.push({uid: q.uid, slot: q.slot, set: q.set, lv: q.lv, main: q.main, rolls: q.rolls, char: p.id, lock: q.lock});
+    });
     pr.pots = {list: potTab() ? [...list, ...worn, ...others] : list}; pr.potTabInit = potTab();
     msg.push(`${list.length} Potentials im Inventar`);
   } else if (worn.length && pr.pots && Array.isArray(pr.pots.list)) {
@@ -22431,13 +22426,14 @@ function aiPieces() {
   for (const [id, p] of aiChars()) if (aiCircleOwn(p)) circ.set(id, p.pot.slots);
   const cu = new Set(); for (const sl of circ.values()) sl.forEach(pc => { if (pc && pc.uid) cu.add(pc.uid); });
   const out = st.list.filter(x => !(x.char && circ.has(x.char)) && !cu.has(x.uid));
-  for (const [id, sl] of circ) sl.forEach((pc, j) => { if (pc && pc.set) out.push(aiCirclePiece(pc, id, j)); });
+  const seen = new Set();   // worn by one player in the game and planned on another here: one piece
+  for (const [id, sl] of circ) sl.forEach((pc, j) => { if (!pc || !pc.set || (pc.uid && seen.has(pc.uid))) return; if (pc.uid) seen.add(pc.uid); out.push(aiCirclePiece(pc, id, j)); });
   return out;
 }
 function aiPiecesTab() {
   const st = aiPotStore(), pr = invProf(), team = teamMembers(invTeam()), tIds = new Set(team.map(p => p.id)), circT = new Set(team.filter(aiCircleOwn).map(p => p.id));
   const real = new Map(st.list.map(q => [q.uid, q.char || null]));
-  const out = [], seen = new Set(), push = q => { if (!seen.has(q.uid)) { seen.add(q.uid); q.real = real.get(q.uid) || null; out.push(q); } };
+  const out = [], seen = new Set(), push = q => { if (!seen.has(q.uid)) { seen.add(q.uid); q.real = real.get(q.uid) || null; q.known = real.has(q.uid); out.push(q); } };
   team.forEach(p => { if (aiCircleOwn(p)) p.pot.slots.forEach((pc, j) => { if (pc && pc.set) push(aiCirclePiece(pc, p.id, j)); }); });
   st.list.forEach(x => { if (x.char && tIds.has(x.char) && !circT.has(x.char)) push(Object.assign({}, x)); });
   // a fixed tab ("Beste Teams", "Bestes JP-Team") wears worked-out pieces nobody owns: they are no inventory (4.63.169)
@@ -22454,7 +22450,7 @@ function aiPiecesTab() {
 const aiPiecesRC = () => {
   const all = aiPieces(); if (!potTab()) return all.map(p => Object.assign({}, p, {src: p.char ? 'eq' : p.lock ? 'locked' : 'unlocked'}));
   const scanned = new Set(all.filter(p => p.real).map(p => p.real));
-  return all.map(p => { const c = p.real || (p.cj != null && p.char && !scanned.has(p.char) ? p.char : null); return Object.assign({}, p, {char: c, src: c ? 'eq' : p.lock ? 'locked' : 'unlocked'}); });
+  return all.map(p => { const c = p.real || (!p.known && p.cj != null && p.char && !scanned.has(p.char) ? p.char : null); return Object.assign({}, p, {char: c, src: c ? 'eq' : p.lock ? 'locked' : 'unlocked'}); });
 };
 // change a character of the profile: his copy in the active team when he is in it (save() carries it into the roster and
 // the other teams), else his roster entry
