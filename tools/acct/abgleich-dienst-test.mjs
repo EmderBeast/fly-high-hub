@@ -113,6 +113,7 @@ const it = (k, v, age = 0) => ({ k, v, age });
   ok(r.http === 200 && teile.length === 3 && teile.every(x => x.data.length < 2_000_000) && alle().length === 10, `eine Sicherung mit 4,5 Mio. Zeichen liegt in ${teile.length} Teilen (${teile.map(x => x.label).join(", ")})`);
   const zurück = Object.assign({}, ...await Promise.all(teile.map(async x => (await a("backup?id=" + x.id)).data))); ok(JSON.stringify(zurück) === JSON.stringify(viel), "zusammen ergeben die Teile wieder alles");
   const l = await a("backups"); ok(l.backups.length === 10 && l.backups[0].id > l.backups[9].id && l.backups.every(x => x.data === undefined), "die Liste nennt alle, neueste zuerst");
+  const n = alle().at(-1).id, e = await neu("passt nicht in eine Zeile", { "hfh:own": "x", "hfh:zeichen": '"'.repeat(990_000) }); ok(e.http === 413 && e.error === "too_big" && alle().at(-1).id === n, "ein Eintrag, der gesichert zu lang für eine Zeile wäre: klar abgelehnt, nichts halb abgelegt");
   D.fail.on = /DELETE FROM backups/; const f = await neu("scheitert"); D.fail.on = null; ok(f.http === 500 && !alle().some(x => x.label === "scheitert"), "klappt das Aufräumen nicht, bleibt alles, wie es war");
 }
 console.log(bad ? `\n${bad} Fehler` : "\nalles ok"); process.exitCode = bad ? 1 : 0;

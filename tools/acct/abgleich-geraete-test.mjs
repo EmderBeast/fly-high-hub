@@ -272,6 +272,10 @@ const SZENEN = {
     for (let i = 0; i < 3; i++) pc.setze("hfh:alt" + i, null, null); await W.warte(3 * MIN); ok(W.konto("hfh:gross")?.length === 400002, "ist wieder Platz, geht auch der große Eintrag hoch");
     pc.setze("hfh:riese", J("r".repeat(1000100)), null); await auf.tbNeu(pc.tab, B); await W.warte(20 * S); ok(!fehlt(W, B).length && pc.M.has("hfh:riese") && W.konto("hfh:riese") === null && pc.hinweise.some(h => /1 MB/.test(h)), "ein Eintrag über 1 MB bleibt auf dem Gerät, mit Hinweis");
     const W2 = await welt(), t = await W2.geraet("Tablet", { platz: 5e7, daten: Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => ["hfh:kanji" + i, "排".repeat(610000)])) }); await W2.warte(MIN); ok(W2.alles().filter(x => /kanji/.test(x.k)).length === 6 && !ungleich(W2, [t]).length, "sind es zusammen zu viele Bytes für eine Sendung, werden es mehrere");
+    // Zwei Fassungen, die einzeln ins Konto passen, als Sicherung aber zu lang für eine Zeile in der Datenbank wären
+    const W3 = await welt(), B3 = buch(), a = await W3.geraet("PC", { platz: 5e7 }), b = await W3.geraet("Handy", { platz: 5e7 }), lang = n => J({ n, t: '"'.repeat(490000) }); a.setze("hfh:notizen", J({ n: 0 }), null); await W3.warte(100 * S);
+    b.netz = false; b.setze("hfh:notizen", lang(1), null); await W3.warte(MIN); a.setze("hfh:notizen", lang(2), null); await W3.warte(10 * S); b.netz = true; await W3.warte(5 * MIN); await auf.tbNeu(b.tab, B3); await W3.warte(3 * MIN);
+    ok(!fehlt(W3, B3).length && !ungleich(W3).length && (b.M.get("hfh:acct:lost") || "").length > 9e5, "nimmt der Dienst die andere Fassung nicht als Sicherung an, bleibt sie auf dem Gerät, und alles andere läuft weiter"); const viele = W3.sicherungen.length; await W3.warte(20 * MIN); ok(viele === 1 && W3.sicherungen.length === 1, `und wird nicht dauernd neu geschickt (${W3.sicherungen.length})`);
   },
   "Speicher des Browsers voll": async () => {
     const W = await welt(), B = buch(), pc = await W.geraet("PC"), h = await W.geraet("Handy", { platz: 60000 }); await W.warte(5 * S); await auf.tbNeu(pc.tab, B); pc.setze("hfh:notizen", J({ a: 1 }), null); await W.warte(100 * S);

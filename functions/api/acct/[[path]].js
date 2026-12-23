@@ -297,6 +297,7 @@ async function addBackup(req, env, user) {
   for (const k in data) {
     if (typeof data[k] !== "string" || k.length > MAX_KEY) return err("bad_data");
     const txt = JSON.stringify(k) + ":" + JSON.stringify(data[k]), n = txt.length > MAX_ROW / 9 ? new TextEncoder().encode(txt).length : txt.length;
+    if (n > MAX_ROW) return err("too_big", 413);   // ein einzelner Eintrag, der gesichert in keine Zeile passt
     if (size && size + n > MAX_ROW) { parts.push([]); size = 0; }
     parts[parts.length - 1].push(txt); size += n + 1; total += txt.length;
   }
