@@ -95,7 +95,7 @@
     const a = A.accCur(), g = groupOf(a); if (!g || !g.caps.length) return false;
     if (!capId && a.androidLocal) return false; // keep unarchived changes across reloads
     if (A.S.prof !== 'mine') return false;   // nie von selbst das Profil wechseln
-    if (capId ? A.searchLock() : A.searching()) return false;   // 23.12.2026: die laufende Suche schreibt in den offenen Reiter
+    if (capId ? A.switchLock() : A.locked()) return false;   // 23.12.2026: eine Suche schreibt gerade in den offenen Reiter, oder ein anderes Fenster hat den neueren Stand
     const want = capId ? g.caps.find(c => c.id === capId) : (a.game.pin && g.caps.find(c => c.id === a.game.pin)) || g.caps[0];
     // IMPORT_V: a capture already taken is taken once more when the import changed (19.12.2026: exact cheer values, gallery, records; 22.12.2026: memory level, potentials below Legendary)
     if (!want || (want.id === a.game.capId && (+a.game.capV || 0) >= IMPORT_V)) return false;
@@ -261,7 +261,7 @@
     } catch (e) {}
     A.prepProfile(pr);
     if (mine) { A.loadProfile(); S.result = null; S.resultKey = null; A.save(); A.renderAll(); }
-    else A.store.set('profiles', S.profiles);
+    else A.saveProfiles();
     return fs.length;
   }
   // ↺ am Tab: Aufstellung wie im Spiel (letzter Mitschnitt) wiederherstellen; Coach bleibt
@@ -322,7 +322,7 @@
     const sel = root.querySelector('#accCap');
     if (sel) { sel.addEventListener('click', e => e.stopPropagation()); sel.addEventListener('change', async () => {
       const A = api(); if (!A) return; const a = A.accCur(), g = groupOf(a); if (!a.game || !g) return;
-      if (A.searchLock()) { redraw(); return; }
+      if (A.switchLock()) { redraw(); return; }
       const id = +sel.value || 0;
       if (id) a.game.pin = id; else delete a.game.pin;
       A.saveAccounts();

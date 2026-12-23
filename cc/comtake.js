@@ -33,10 +33,12 @@
 
   // ---- 2) + 3) Beitrag oder Vorschlag als eigener Account öffnen
   const comOf = A => { const a = A.accCur(); return a && a.com ? a.com : null; };
-  let taking = false;
+  let taking = false, told = false;
   async function take() {
     if (taking || !C()) return; const A = api(); if (!A) { setTimeout(take, 400); return; }
-    if (A.searching()) { setTimeout(take, 2000); return; }   // 23.12.2026: die Suche schreibt in den offenen Reiter; der Beitrag öffnet sich, sobald sie fertig ist
+    // 23.12.2026: solange eine Suche rechnet oder die Frage nach dem anderen Fenster offen ist, wartet der Beitrag und öffnet sich danach
+    if (A.locked()) { if (localStorage.getItem(C().WANT)) { if (!told) { told = true; A.switchLock(); } setTimeout(take, 2000); } return; }
+    told = false;
     const w = C().takeWant('cc'); if (!w) return;
     taking = true;
     try {
@@ -83,7 +85,7 @@
   }
   // Vorschlag als Team-Tab in den eigenen Account kopieren
   function copyHome() {
-    const A = api(), com = A && comOf(A); if (!com || A.searchLock()) return;
+    const A = api(), com = A && comOf(A); if (!com || A.switchLock()) return;
     const S = A.S, acc = S.accounts, home = acc.list.find(x => x.id === com.prev && !x.com) || acc.list.find(x => !x.com); if (!home) return;
     A.save(); const team = A.clone(S.team), name = ('💡 ' + (com.by || com.from)).slice(0, 24);
     const pr = acc.data[home.id]; if (!pr) return;

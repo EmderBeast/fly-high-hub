@@ -103,10 +103,13 @@
   }
   if (get(KEY)) quietTour();
 
+  let told = false;
   async function check() {
     if (busy) return; const cap = get(KEY); if (!cap) return;
     const A = api(); if (!A) return;
-    if (A.searching()) { setTimeout(check, 2000); return; }   // 23.12.2026: der Wechsel in den richtigen Account ist gesperrt, solange die Suche rechnet; danach geht es weiter
+    // 23.12.2026: solange eine Suche rechnet oder die Frage nach dem anderen Fenster offen ist, bleibt der Mitschnitt liegen und kommt danach
+    if (A.locked()) { if (!told) { told = true; A.switchLock(); } setTimeout(check, 2000); return; }
+    told = false;
     busy = true;
     try {
       await take(cap, 'app'); del(KEY);

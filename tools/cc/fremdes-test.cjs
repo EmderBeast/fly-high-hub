@@ -5,9 +5,9 @@
 //   geteiltes Team            verlor beim Import seine +12-Teile, seine Teile landeten im eigenen Inventar, sein Gegner blieb am eigenen Team hängen
 //   Wechsel während der Suche ließ die Seite im falschen Account stehen (Community, App-Import)
 //   Ergebnisse                standen an fremden Teams (Potential-Rechner, „Automatisch verbessern“) oder verschwanden mit einem zweiten Fenster
-// Run: node tools/cc/fremdes-test.cjs [hub-root]   (braucht playwright). Ohne private Daten.
+// Run: node tools/cc/fremdes-test.cjs [hub-root] [1,2,6,8,9,10]   (braucht playwright; die Zahlen wählen Abschnitte). Ohne private Daten.
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
-const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
+const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), NUR = (process.argv[3] || '').split(',').filter(Boolean), teil = n => !NUR.length || NUR.includes(String(n));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const server = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
@@ -37,7 +37,7 @@ const LS = o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k
   const TEILE = `(tag => ['I','II','III','IV','V','VI'].map((slot, j) => ({ uid: 'fremd' + tag + j, set: j < 4 ? 'Power Rise' : 'Precise Set', lv: 12, main: ['Power','Serve','Power','Power','Power','Power'][j], subs: { Power: 2, Serve: 3 } })))`;
 
   // ---- 1. Anpinnen und Scannen mit zwölf Reitern (in der Hülle)
-  {
+  if (teil(1)) {
     const c = await ctx(), p = watch(await c.newPage()); await p.goto(BASE + '/index.html#cc/lineup', { waitUntil: 'load' });
     const f = await (await p.waitForSelector('iframe[src*="cc/"]', { timeout: 60000, state: 'attached' })).contentFrame(); await ready(f);
     const { ids } = await grund(f);
@@ -54,7 +54,7 @@ const LS = o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k
   }
 
   // ---- 2. geteiltes Team: Import, Vorlage, Gegner
-  {
+  if (teil(2)) {
     const c = await ctx(), p = await open(c), { ids, sr } = await grund(p);
     await p.evaluate(([ids, tl]) => { const A = HFH.ccApi(), S = A.S, T = A.clone(S.team), mk = eval(tl); T.guest = true; T.slots[2].pot = { set4: 'Power Rise', set2: 'Precise Set', buff: {}, slots: mk('a'), own: true }; T.slots[4].pot = { set4: 'Power Rise', set2: 'Precise Set', buff: {}, slots: mk('b'), own: true }; S.teams.push({ name: 'Geteilt', team: T, opp: 'block' }); A.switchTeam(S.teams.length - 1); }, [ids, TEILE]);
     ok(await p.evaluate(() => HFH.ccApi().S.cc.oppSpecialty) === 'block', 'geteiltes Team: spielt gegen den Gegner des Absenders (Block)');
@@ -112,7 +112,7 @@ const LS = o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k
   }
 
   // ---- 6. „Automatisch verbessern“ steht nur an dem Team, das es verbessert hat
-  {
+  if (teil(6)) {
     const c = await ctx(), p = await open(c); await grund(p);
     await p.evaluate(() => { const A = HFH.ccApi(), S = A.S, D = HFH.DATA; A.store.set('aiStepK', 'eval'); A.store.set('aiCats', { plan: false, chars: true, mem: false, pot: false, coach: false, upg: false });
       A.scanImport({ hfhscan: 1, src: 'mitschnitt', players: [5602, 5701, 5203].map(id => ({ id, lv: 80, stars: 6, skills: { S1: 5, S2: 5, S3: 5, S4: 5 }, memory: null, pots: [] })) }); const T = A.clone(S.team); T.slots[2].lv = 61; T.guest = true; S.teams.push({ name: 'Anderes', team: T }); A.save(); });
@@ -129,6 +129,55 @@ const LS = o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k
     await p.mouse.click(640, 5); await p.waitForTimeout(700); ok(await p.locator('#aiAutoT').count() === 1, 'zweites Fenster hat etwas geändert: das Ergebnis hier bleibt stehen'); ok(await p.locator('#foreignBar').count() === 1, 'eine Leiste fragt, welcher Stand gelten soll');
     await p.evaluate(() => { const A = HFH.ccApi(); A.S.team.slots[1].lv = 33; A.save(); A.saveAccounts(); }); ok(await p.evaluate(() => JSON.parse(localStorage.getItem('hfh-cc-sim-v1:profiles')).mine.teams.some(t => t.name === 'Umbenannt')), 'bis dahin überschreibt dieses Fenster nichts');
     await p.click('#foreignLoad', { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(600); await ready(p); ok(await p.evaluate(() => HFH.ccApi().S.teams.some(t => t.name === 'Umbenannt')), '„Neuen Stand laden“: die Änderung aus dem anderen Fenster ist da');
+    await c.close();
+  }
+
+  // ---- 8. Gegner je Reiter: „Bald in Global“, eigene Wahl am fremden Reiter, abgebrochener Lauf
+  if (teil(8)) {
+    const c = await ctx(), p = await open(c); await grund(p);
+    const opp = () => p.evaluate(() => HFH.ccApi().S.cc.oppSpecialty);
+    await p.evaluate(() => { const A = HFH.ccApi(), S = A.S, T = A.clone(S.team), U = A.clone(S.team); HFH.soonView([{ opp: 'power', name: 'Bald', team: T, key: 'a' }, { opp: 'block', name: 'Bald 2', team: U, key: 'b' }], 'power'); A.switchTeam(1); A.oppForTab(); HFH.soonView(null); });
+    ok(await opp() === 'quick' && await p.evaluate(() => !HFH.ccApi().S.oppBack), '„Bald in Global“ angesehen und verlassen: eigener Gegner wie vorher, nichts gemerkt');
+    await p.evaluate(() => { const A = HFH.ccApi(), S = A.S; S.teams.push({ name: 'Fest', team: A.clone(S.team), opp: 'block' }); A.switchTeam(S.teams.length - 1); A.oppForTab(); S.cc.oppWeek = false; A.save(); A.setNav('lineup'); A.renderAll(); });
+    await p.selectOption('#oppSpec', 'receive'); await p.waitForTimeout(150); ok(await opp() === 'receive', 'Reiter mit festem Gegner: man kann einen anderen ausprobieren');
+    await p.evaluate(() => HFH.ccApi().switchTeam(0)); await p.evaluate(() => HFH.ccApi().oppForTab()); ok(await opp() === 'quick', 'danach im eigenen Reiter: der eigene Gegner steht noch da');
+    await p.evaluate(() => { const A = HFH.ccApi(); A.S.teams.splice(1); A.save(); A.store.set('aiStepK', 'eval'); });
+    await p.reload({ waitUntil: 'load' }); await ready(p); await p.evaluate(() => HFH.ccApi().setNav('coach'));
+    await p.waitForSelector('#aiAll:not([disabled])', { timeout: 15000 }); await p.click('#aiAll'); await p.waitForFunction(() => HFH.ccApi().S.teams.length > 1, null, { timeout: 20000 }); await p.waitForTimeout(500);
+    await p.evaluate(() => document.querySelector('#aiStop').click()); await p.waitForFunction(() => !HFH.ccApi().locked(), null, { timeout: 60000 }); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => HFH.ccApi().S.teams.every(t => !t.opp || HFH.ccApi().isFixedTab(t))) && await opp() === 'quick', '„Alle 4 Specialties“ abgebrochen: kein Reiter behält einen Gegner, der eigene ist zurück');
+    await c.close();
+  }
+
+  // ---- 9. Übernommene Werte, verschenkte Teile, fremde Teile
+  if (teil(9)) {
+    const c = await ctx(), p = await open(c), { ids, sr } = await grund(p);
+    // ein Teil, das der Scan jetzt bei jemand anderem findet, hat die SR-Karte nicht mehr
+    const teile = await p.evaluate(([sr, ids, tl]) => { const A = HFH.ccApi(), S = A.S, mk = eval(tl); S.roster[sr].pot = { set4: 'Power Rise', set2: 'Precise Set', buff: {}, slots: mk('sr'), own: true }; delete S.profiles.mine.potTabInit; S.profiles.mine.pots = { list: [] }; A.save();
+      const x = mk('sr')[0]; A.scanImport({ hfhscan: 1, only: ['SSR'], players: ids.map((id, i) => ({ id, lv: 80, stars: 6, skills: { S1: 3, S2: 3, S3: 3, S4: 4 }, memory: null, pots: i ? [] : [{ slot: 'I', set: x.set, lv: x.lv, main: x.main, rolls: x.subs }] })), pots: [] });
+      const l = S.profiles.mine.pots.list; return { sr: l.filter(q => q.char === sr).length, an: ((S.roster[sr].pot || {}).slots || []).filter(Boolean).length, neu: l.filter(q => q.char === ids[0]).length }; }, [sr, ids, TEILE]);
+    ok(teile.neu === 1 && teile.sr === 5 && teile.an === 5, `Teil im Spiel weitergegeben: es zählt nur beim neuen Träger (${JSON.stringify(teile)})`);
+    // „Werte übernehmen“ für einen Charakter, der noch in keinem Kader steht, aber in einem eigenen Reiter: zurück heißt auch dort zurück
+    await p.evaluate(ids => { const A = HFH.ccApi(), S = A.S, T = A.clone(S.team); S.teams.splice(1); S.teams.push({ name: 'Zweites', team: A.clone(S.team) }); delete S.roster[ids[3]]; S.team.slots[4] = null; S.teams[1].team.slots[4].lv = 71; T.guest = true; T.slots[4].lv = 22; S.teams.push({ name: 'Geteilt', team: T }); A.switchTeam(2); A.setNav('lineup'); A.renderAll(); }, ids);
+    const zwei = () => p.evaluate(() => HFH.ccApi().S.teams[1].team.slots[4].lv), vor = await zwei();
+    if (await p.$('#guestTake')) { await p.click('#guestTake'); await p.waitForTimeout(200); const mit = await zwei(); await p.click('#guestBack'); await p.waitForTimeout(200); ok(await zwei() === vor, `„Rückgängig“ nach „Werte übernehmen“: der andere eigene Reiter steht wieder auf Level ${vor} (dazwischen ${mit})`); }
+    else ok(false, '„Werte übernehmen“ ist nicht da');
+    // die Teile eines geteilten Teams sind keine eigenen
+    const eigene = await p.evaluate(tl => { const A = HFH.ccApi(), S = A.S, mk = eval(tl); S.team.slots[2].pot = { set4: 'Power Rise', set2: 'Precise Set', buff: {}, slots: mk('gast'), own: true }; A.save(); A.setNav('rcalc'); A.renderAll(); A.switchTeam(0); return JSON.stringify(A.rcPieces()).includes('fremdgast'); }, TEILE);
+    ok(!eigene, 'Potential-Rechner: Teile aus dem geteilten Team stehen nicht zur Wahl');
+    await c.close();
+  }
+
+  // ---- 10. zwei Fenster und die Module: nichts geht am Schutz vorbei
+  if (teil(10)) {
+    const c = await ctx(), p = await open(c); await grund(p); const q = await open(c);
+    await p.evaluate(() => { const A = HFH.ccApi(), acc = A.S.accounts; acc.list.push({ id: 'zwei', name: 'Zwei' }); acc.data.zwei = A.newAccountProfile(); A.saveAccounts(); }); await q.reload({ waitUntil: 'load' }); await ready(q);
+    await q.evaluate(() => { const A = HFH.ccApi(); A.S.teamName = 'Neuer'; A.save(); }); await p.waitForTimeout(300);
+    const r = await p.evaluate(() => { const A = HFH.ccApi(); A.S.team.slots[1].lv = 32; A.save(); A.S.profiles.mine.x = 1; const g = A.saveProfiles(); return { bar: !!document.getElementById('foreignBar'), g, da: JSON.parse(localStorage.getItem('hfh-cc-sim-v1:profiles')).mine.teams.some(t => t.name === 'Neuer'), w: A.switchAccount('zwei'), gesperrt: A.locked() }; });
+    ok(r.bar && r.g === false && r.da, 'hier geändert, dort geändert: die Leiste fragt, und auch die Module überschreiben den neueren Stand nicht');
+    ok(r.w === false && r.gesperrt, 'solange die Frage offen ist: kein Accountwechsel, Importe warten');
+    await p.mouse.click(640, 700); await p.waitForTimeout(500); ok(await p.locator('#foreignBar').count() === 1 && await p.evaluate(() => HFH.ccApi().S.team.slots[1].lv) === 32, 'ein Klick daneben lädt nicht einfach neu');
+    await p.click('#foreignKeep'); await p.waitForTimeout(300); ok(await p.evaluate(() => !HFH.ccApi().locked() && JSON.parse(localStorage.getItem('hfh-cc-sim-v1:profiles')).mine.teams[0].team.slots[1].lv === 32), '„Diesen Stand behalten“: gespeichert, und es geht normal weiter');
     await c.close();
   }
   ok(!errs.length, 'keine Fehler auf der Seite' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
