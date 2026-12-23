@@ -1,6 +1,6 @@
 // Match Guess je Spielserver (functions/api/client/seen.js): gezeigt wird erst, was zwei Anschlüsse am selben Tag gleich melden. Bis dahin
-// bleibt der bisherige Stand stehen. Dazu: Grenzen für Runde und Werte, Runden-Wechsel, neue Spielserver, Zwischenspeicher und wie viel ein
-// Upload schreibt. Aufruf: node tools/client/matchguess-test.mjs [Wort]
+// bleibt der bisherige Stand stehen. Genauso, welche Runde die Kartennutzung zeigt. Dazu: Grenzen für Runde und Werte, Runden-Wechsel, neue
+// Spielserver, Zwischenspeicher und wie viel ein Upload schreibt. Aufruf: node tools/client/matchguess-test.mjs [Wort]
 import { readFileSync } from "node:fs";
 import { welt, many } from "./welt.mjs";
 import { forget } from "../../chat-api/memo.js";
@@ -120,6 +120,27 @@ await teil("Kartennutzung aus dem Speicher", async () => {
   const bad = []; for (const [q, want] of real) { const got = await ask(q); if (got !== want) bad.push(`${q}: ${got}`); } ok(!bad.length, "Antworten" + (bad.length ? "  → " + bad.join(" , ") : ""));
   w.count.n = 0; for (let i = 0; i < 150; i++) { await ask("&srv=gl&mode=peak&season=" + (100 + i)); await ask(`&srv=garena:${5000 + i}&mode=tc`); } const wild = w.count.n; w.count.n = 0; for (const [q] of real) await ask(q);
   ok(wild <= 2 && w.count.n === 0, `300 Abrufe für Runden und Server ohne Daten: ${wild} Abfragen, danach kommt alles Echte weiter aus dem Speicher (${w.count.n} Abfragen)`);
+});
+await teil("gezeigte Runde", async () => {   // ohne ?season= zeigt die Seite die neueste Runde: welche das ist, sagen zwei Anschlüsse
+  w.slow(false); const X6B = "2a02:8109:9:9::5", hex = i => i.toString(16).padStart(5, "0"), some = (n, o = 0) => Array.from({ length: n }, (_, i) => team(hex(o + i))), now = async (srv = "gl") => { forget(); return (await w.call("client/seen", `?usage=1&srv=${srv}&mode=peak`)).j; };
+  await opp(A, some(8)); await opp(B, some(8, 50)); ok((await now()).season === 16 && (await now()).teams === 16, "Runde 16 von zwei Anschlüssen: gezeigt");
+  await opp(X, some(1, 90), { season: 9999 }); ok((await now()).season === 16, "eine einzelne Meldung mit einer viel höheren Nummer ändert nichts: Runde " + (await now()).season);
+  for (let i = 0; i < 20; i++) await opp(X, some(16, 100 + i * 16), { season: 9999 }); await opp(X6, some(4, 90), { season: 9999 }); ok((await now()).season === 16, "auch viele von demselben Anschluss nicht, mit IPv4 und IPv6: Runde " + (await now()).season);
+  await opp(A, some(3), { season: 17 }); ok((await now()).season === 16 && (await usage("&season=17")).teams === 3, "eine neue Runde von einem Anschluss: noch die alte, mit Nummer schon abrufbar");
+  shift += DAY; await opp(A, some(3), { season: 17 }); ok((await now()).season === 16, "derselbe an zwei Tagen: noch die alte");
+  w.raw.exec(`UPDATE client_seen_rep SET k = 'x:' || hex(randomblob(8)) WHERE t < ${Date.now() - 12 * 36e5}`); ok((await now()).season === 16, "sind die Tageskennungen von gestern gelöscht, bestätigt das nichts");
+  await opp(B, some(2, 60), { season: 17 }); ok((await now()).season === 17 && (await now()).teams === 5, "am selben Tag ein zweiter: gezeigt");
+  const rows = () => w.n(`SELECT COUNT(*) FROM client_seen_rep`), before = rows(); for (let i = 0; i < 30; i++) await opp(`10.1.0.${i}`, some(1, 60), { season: 17 }); ok(rows() === before, "ist sie bestätigt, wird dafür nichts mehr gespeichert");
+  await opp(A, some(4), { mode: "tc", season: 30 }); await opp(X, some(4), { mode: "tc", season: 16 }); ok((await now()).season === 17, "Triple Clash zählt für sich");
+  // zwei Logik-Server derselben Gruppe, und die beiden Adressarten getrennt
+  w.raw.exec(`INSERT INTO client_seen_srv (ls, code, t, auto) VALUES ('garena:3020', 'gl', 1, 0)`); await opp(A, some(3), { season: 18 }); await opp(A, some(3), { season: 18, ls: "garena:3020" }); ok((await now()).season === 17, "derselbe Anschluss auf zwei Logik-Servern: noch die alte");
+  await opp(X6, some(3), { season: 18 }); ok((await now()).season === 17, "einer mit IPv4 und einer mit IPv6: könnte derselbe sein"); await opp(X6B, some(3), { season: 18, ls: "garena:3020" }); ok((await now()).season === 18, "zwei auf zwei Logik-Servern: gezeigt");
+  // ein Server mit nur einem Nutzer: seine Daten stehen trotzdem da, und die nächste Runde kommt, sobald sie nicht mehr winzig ist
+  const na = (n, season, o = 0) => opp(C, some(n, o), { ls: "garena:5001", season }), NA = () => now("garena:5001"); for (let i = 0; i < 4; i++) await na(10, 3, i * 10); ok((await NA()).season === 3 && (await NA()).teams === 40, "nur ein Nutzer auf einem Server: seine Runde steht da");
+  await na(5, 4); ok((await NA()).season === 3, "eine neue mit fünf Teams noch nicht"); await na(10, 4); ok((await NA()).season === 4, "mit zehn schon");
+});
+await teil("gezeigte Runde, viele zugleich", async () => {
+  w.slow(true); const rs = await many(20, i => opp(`10.0.0.${i + 1}`, [team(i.toString(16).padStart(5, "0"))])); ok(rs.every(r => r.s === 200) && (await usage()).season === 16 && w.n(`SELECT MAX(s1) FROM client_seen_rep`) === 2 && w.n(`SELECT COUNT(*) FROM client_seen_rep`) === 2, "20 Meldungen im selben Moment: bestätigt, zwei Zeilen dafür"); w.slow(false);
 });
 await teil("Grenze je Anschluss", async () => {
   w.slow(false); let n = 0, last; for (let i = 0; i < 90; i++) { last = await opp(X, Array.from({ length: 16 }, (_, k) => team((i * 16 + k).toString(16).padStart(5, "0")))); if (last.s === 200) n += 16; }

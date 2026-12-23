@@ -8,7 +8,7 @@
 // Was ankommt: keine Namen, keine Spieler-IDs, kein Club, kein genauer Rang. "who" = die ersten 5 Hex-Stellen eines
 // Hashes der Spieler-ID (rund eine Million Werte, je Wert etwa 20.000 mögliche IDs): damit derselbe Gegner einmal zählt,
 // egal wie viele ihn sehen; zurückrechnen lässt er sich nicht. Hier wird nichts zugeordnet: kein Konto, keine IP (nur die
-// Tageskennung aus chat-api/limit.js fürs Limit und dafür, dass ein Anschluss einen Match-Guess-Stand nur einmal bestätigt).
+// Tageskennung aus chat-api/limit.js fürs Limit und dafür, dass ein Anschluss einen Stand oder eine Runde nur einmal bestätigt).
 // Alles wird neu aus geprüften Zahlen aufgebaut, unbekannte Felder fallen weg.
 //
 // Spielserver: Kürzel gl, na, jp, tw, sea, kr, cn. Bekannt ist, was in KNOWN steht oder was Emder benannt hat
@@ -21,7 +21,8 @@
 //   GET  /api/client/seen?mg=1[&srv=na]        {servers:{<Kürzel|ls>:{term, captured, records:[...], reports}}}
 //                                              Format wie tools/matchguess/capture/term<N>.json
 //   GET  /api/client/seen?usage=1&srv=gl&mode=peak|tc[&season=N][&tier=1..5]
-//                                              {teams, players, cards:[{id,n,st,lv,star,reso,mem,memN}], coaches, genres}
+//                                              {teams, players, cards:[{id,n,st,lv,star,reso,mem,memN}], coaches, genres}, ohne season
+//                                              die neueste Runde, die zwei Anschlüsse am selben Tag gemeldet haben (newest)
 //   POST /api/client/seen {op:"label", ls, code}   Server benennen ("" = Namen wieder nehmen), nur Emder
 //   POST /api/client/seen {op:"forget", ls}        alles von einem Rohwert löschen, nur Emder
 // Emder = sha256 der Hub-Konto-ID wie /api/cap, oder Variable CLIENT_ADMINS / CAP_ADMINS. SEEN_OFF=1 schaltet das Annehmen ab.
@@ -46,7 +47,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_seen_mg (ls TEXT NOT NULL, term INTEGER NOT NULL, day INTEGER NOT NULL, fix TEXT NOT NULL, data TEXT NOT NULL,
      sup1 INTEGER DEFAULT 0, sup2 INTEGER DEFAULT 0, sc1 INTEGER DEFAULT 0, sc2 INTEGER DEFAULT 0, t0 INTEGER, t INTEGER,
      PRIMARY KEY (ls, term, day, fix))`,
-  // wer (Tageskennung des Anschlusses) welchen Stand gemeldet hat: je Anschluss und Tag zählt ein Stand einmal
+  // wer (Tageskennung des Anschlusses) welchen Stand gemeldet hat: je Anschluss und Tag zählt ein Stand einmal. day = -1: wer welche Runde
+  // von Peak oder Triple Clash gemeldet hat (term = Runde, fix = Art, s1 = der wievielte Anschluss an diesem Tag)
   `CREATE TABLE IF NOT EXISTS client_seen_rep (ls TEXT NOT NULL, term INTEGER NOT NULL, day INTEGER NOT NULL, fix TEXT NOT NULL, k TEXT NOT NULL, t INTEGER,
      PRIMARY KEY (ls, term, day, fix, k))`,
   // ein Team je Gegner und Platz, seine Karten als JSON in `cards` ([[Platz, Karte, Level, Sterne, Resonanz, Training, Memory, Memory-Stufe], …])
@@ -80,6 +82,8 @@ async function serverMap(db) {
   const map = {}; for (const r of rs.results || []) if (CODES.includes(r.code)) map[r.ls] = r.code;
   return Object.assign(map, KNOWN); // was belegt ist, gewinnt
 }
+/** Alle Logik-Server derselben Gruppe. */
+const groupOf = (map, ls) => (map[ls] ? Object.keys(map).filter(k => map[k] === map[ls]) : [ls]);
 // Benennen in einem Zug: der Name und das Kürzel an den Match-Uploads dieses Servers (client_simdata trägt es in einer eigenen Spalte)
 async function name(db, ls, cmd) {
   const code = `COALESCE((SELECT code FROM client_seen_srv WHERE ls = ?1), '')`;
@@ -149,7 +153,7 @@ async function saveMg(db, ls, who, m, map) {
     rows.push({ d: r.day, f: (await sha256(r.day + "|" + x + (done ? "|" + [...sup, ...sc] : ""))).slice(0, 16), x, a: sup[0], b: sup[1], p: sc[0], q: sc[1], o: done ? 0 : 1, t: m.t - (last - r.day) * DAY });
   }
   const J = `(SELECT ${["d", "f", "x", "a", "b", "p", "q", "o", "t"].map(k => `json_extract(value, '$.${k}') AS ${k}`).join(", ")} FROM json_each(?3)) j`;
-  const all = JSON.stringify(rows), mates = JSON.stringify(map[ls] ? Object.keys(map).filter(k => map[k] === map[ls]) : [ls]);   // Logik-Server derselben Gruppe
+  const all = JSON.stringify(rows), mates = JSON.stringify(groupOf(map, ls));
   // heutige Meldungen zum Stand j, über alle Logik-Server der Gruppe (CROSS JOIN: genau in dieser Reihenfolge, über den Schlüssel)
   const same = r => `json_each(?4) l${r} CROSS JOIN client_seen_rep ${r} ON ${r}.ls = l${r}.value AND ${r}.term = ?2 AND ${r}.day = j.d AND ${r}.fix = j.f AND ${r}.t >= ?5`;
   const more = (await db.batch([
@@ -179,12 +183,16 @@ async function saveMg(db, ls, who, m, map) {
   return { srv: code, more };
 }
 
-async function saveOpp(db, ls, o) {
+async function saveOpp(db, ls, o, who, map) {
   const COLS = ["tier", "lvl", "pw", "genre", "lib", "coach", "coach_lv", "sup", "fet", "cards"], j = k => `json_extract(value, '$.${k}')`, all = f => COLS.map(f).join(", ");
   const teams = JSON.stringify(o.teams.map(t => ({ who: t.who, slot: t.slot, tier: t.tier, lvl: t.lvl, pw: t.pw, genre: t.genre, lib: t.lib, coach: t.coach[0], coach_lv: t.coach[1],
     sup: JSON.stringify(t.sup), fet: JSON.stringify(t.fet), cards: JSON.stringify(t.cards) })));
-  // Je Gegner und Team gilt der neueste Stand. Unverändert am selben Tag noch einmal gesehen = nichts zu schreiben
+  const now = Date.now(), rep = `json_each(?6) l CROSS JOIN client_seen_rep r ON r.ls = l.value AND r.term = ?2 AND r.day = -1 AND r.fix = ?3`;
   await db.batch([
+    // der wievielte Anschluss heute diese Runde meldet (IPv4 und IPv6 getrennt). Ist sie einmal bestätigt, muss sich das niemand mehr merken
+    db.prepare(`INSERT INTO client_seen_rep (ls, term, day, fix, k, t, s1) SELECT ?1, ?2, -1, ?3, ?4, ?5, 1 + (SELECT COUNT(DISTINCT r.k) FROM ${rep} WHERE r.t >= ?7 AND r.k != ?4 AND substr(r.k, 1, 1) = substr(?4, 1, 1))
+      WHERE NOT EXISTS (SELECT 1 FROM ${rep} WHERE r.s1 >= ${NEED}) ON CONFLICT DO NOTHING`).bind(ls, o.season, o.mode, who, now, JSON.stringify(groupOf(map, ls)), now - now % DAY),
+    // Je Gegner und Team gilt der neueste Stand. Unverändert am selben Tag noch einmal gesehen = nichts zu schreiben
     db.prepare(`INSERT INTO client_seen_teams (ls, mode, season, who, slot, t, ${COLS}) SELECT ?1, ?2, ?3, ${j("who")}, ${j("slot")}, ?4, ${all(j)} FROM json_each(?5) WHERE true
       ON CONFLICT(ls, mode, season, who, slot) DO UPDATE SET t = excluded.t, ${all(c => `${c} = excluded.${c}`)}
       WHERE excluded.t >= client_seen_teams.t AND (excluded.t, ${all(c => "excluded." + c)}) IS NOT (client_seen_teams.t, ${all(c => "client_seen_teams." + c)})`).bind(ls, o.mode, o.season, Math.min(o.t, Math.floor(Date.now() / 1000)), teams),
@@ -203,14 +211,14 @@ async function upload(req, env, db, b) {
   if (!got) return err("content");
   const who = await anon(req, db, "seen"), t = await take(db, who, "seen", PER_DAY); if (!t) return err("limit", 429);
   return t.run(async () => {
-    const map = await serverMap(db), v = (req.headers.get("cf-connecting-ip") || "").includes(":") ? "6" : "4";
+    const map = await serverMap(db), id = ((req.headers.get("cf-connecting-ip") || "").includes(":") ? "6" : "4") + who;
     if (b.kind === "mg") {
-      const { srv, more } = await saveMg(db, ls, v + who, got, map);
+      const { srv, more } = await saveMg(db, ls, id, got, map);
       if (more > 1) await take(db, who, "seen", 1e9, DAY, more - 1);   // eine Meldung kann 28 neue Stände bringen: die zählen einzeln mit
       return json({ ok: true, srv });
     }
     const n = await take(db, who, "seen-teams", TEAMS_PER_DAY, DAY, got.teams.length); if (!n) return err("limit", 429);
-    await n.run(() => saveOpp(db, ls, got));
+    await n.run(() => saveOpp(db, ls, got, id, map));
     return json({ ok: true, srv: map[ls] || "" });
   });
 }
@@ -264,11 +272,19 @@ async function matchGuess(db) {
 const mgOf = ({ map, servers }, srv) => { const key = map[srv] || srv; return { servers: !srv ? servers : servers[key] ? { [key]: servers[key] } : {} }; };
 
 const noUsage = (srv, mode, season) => ({ srv, mode, season, teams: 0, players: 0, updated: 0, cards: [], coaches: [], genres: {}, tiers: {} });
-/** Welche Runden es je Spielserver und Art gibt: nur sie werden gezählt und gemerkt, alles andere hat keine Daten. */
+/** Welche Runden es je Spielserver und Art gibt (n Teams, ok = bestätigt): nur sie werden gezählt und gemerkt, alles andere hat keine Daten. */
 const seasons = db => LONG.get(db, "seasons", async () => {
-  const have = {}; for (const r of (await db.prepare(`SELECT ls, mode, season FROM client_seen_teams GROUP BY ls, mode, season`).all()).results || []) (have[r.ls + "|" + r.mode] ||= []).push(r.season);
+  const have = {}; for (const r of (await db.prepare(`SELECT ls, mode, season, COUNT(*) AS n, EXISTS (SELECT 1 FROM client_seen_rep r WHERE r.ls = t.ls AND r.term = t.season AND r.day = -1 AND r.fix = t.mode AND r.s1 >= ${NEED}) AS ok
+    FROM client_seen_teams t GROUP BY ls, mode, season`).all()).results || []) (have[r.ls + "|" + r.mode] ||= []).push(r);
   return { map: await serverMap(db), have };
 });
+/** Die Runde, die ohne season gezeigt wird: die neueste bestätigte. Hat noch keine zwei Anschlüsse (Stand von früher, nur ein Nutzer auf diesem
+ *  Server), dann die neueste, die mindestens ein Viertel so viele Teams hat wie die größte: eine einzelne Meldung reicht dafür nicht. */
+function newest(rows) {
+  const by = new Map(); for (const r of rows) { const x = by.get(r.season) || { season: r.season, n: 0, ok: 0 }; x.n += r.n; x.ok ||= r.ok; by.set(r.season, x); }
+  const all = [...by.values()], sure = all.filter(x => x.ok), most = Math.max(0, ...all.map(x => x.n));
+  return Math.max(0, ...(sure.length ? sure : all.filter(x => x.n * 4 >= most)).map(x => x.season));
+}
 async function usage(db, { list, srv, mode, season, tier }) {
   const ls = JSON.stringify(list), IN = `ls IN (SELECT value FROM json_each(?1)) AND mode = ?2`;
   const x = (k, n) => `json_extract(value, '$[${k}]') AS ${n}`, T = `FROM client_seen_teams WHERE ${IN} AND season = ?3 AND (?4 = 0 OR tier = ?4)`;
@@ -297,8 +313,8 @@ async function read(req, db, q) {
   }
   if (!q.get("usage")) return err("what");
   const srv = String(q.get("srv") || "gl"), mode = q.get("mode") === "tc" ? "tc" : "peak", tier = int(+q.get("tier"), 1, 5) || 0;
-  const { map, have } = await seasons(db), list = lsOf(map, srv), all = list.flatMap(ls => have[ls + "|" + mode] || []), season = int(+q.get("season"), 1, 9999) || Math.max(0, ...all);
-  if (!all.includes(season)) return json(noUsage(srv.slice(0, 40), mode, season), 200, "public, max-age=300");
+  const { map, have } = await seasons(db), list = lsOf(map, srv), all = list.flatMap(ls => have[ls + "|" + mode] || []), season = int(+q.get("season"), 1, 9999) || newest(all);
+  if (!all.some(r => r.season === season)) return json(noUsage(srv.slice(0, 40), mode, season), 200, "public, max-age=300");
   return await LONG.reply(req, db, ["usage", srv, mode, season, tier].join("|"), () => usage(db, { list, srv, mode, season, tier }), "public, max-age=300");
 }
 
