@@ -1,10 +1,12 @@
 /* Fly High Hub – Hülle: eine gemeinsame Navigation für Wiki, CC-Simulator und Peak (Umbau 13.12.2026).
    Desktop: Leiste links mit 5 Bereichen + "Für Profis". Handy: Leiste unten + Menü-Schublade. */
-:root { color-scheme: dark; --accent:#63d4e2; --acc:var(--accent); --hot:#f39a2b; --bg:#07141c; --bar:#0b1c27; --bar2:#143140; --hov:#112a37; --line:#24485a; --fg:#c6dbe2; --dim:#97b4bf; --faint:#5f8494; --on:#fff; --card:#0f2430;
+:root { color-scheme: dark; --accent:#63d4e2; --acc:var(--accent); --hot:var(--h-main); --hov:#112a37;
+  /* gemeinsame Werte aus hub/tokens.json (theme.css), auch für die helle Hülle */
+  --bg:var(--h-bg); --bar:var(--h-bar); --bar2:var(--h-card-hi); --line:var(--h-line); --fg:var(--h-text); --dim:var(--h-dim); --faint:var(--h-faint); --on:var(--h-on); --card:var(--h-card);
   --f-ui:"Libre Franklin","Franklin Gothic Medium",-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --side:224px; --head:48px; --barh:0px; --top:calc(var(--head) + var(--barh)); --bot:0px; --accent-soft:rgba(99,212,226,.16); }
 body { --top:calc(var(--head) + var(--barh)); }
 /* Einheitlicher Look (13.12.2026): gleiche Farben, Schrift und Überschriften wie Wiki, CC-Simulator und Peak (Fly-High-Türkis auf Nachtblau) */
-html[data-hub-theme="light"] { color-scheme: light; --bg:#eef4f6; --bar:#ffffff; --bar2:#e3eef2; --hov:#edf4f7; --line:#c9dbe2; --fg:#23404c; --dim:#557481; --faint:#86a1ac; --on:#0b1c27; --card:#ffffff; }
+html[data-hub-theme="light"] { color-scheme: light; --hov:#edf4f7; }
 html[data-hub-theme="light"][data-hub-acc=""], html[data-hub-theme="light"]:not([data-hub-acc]) { --accent:#1f9fb3; }
 * { box-sizing: border-box; }
 html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); overflow:hidden; font:14px/1.3 var(--f-ui); }
@@ -33,13 +35,16 @@ nav#top { position:fixed; inset:0 0 auto 0; height:var(--head); display:flex; al
 /* Discord: überall sichtbar (Kopfleiste, Menü, Bereichs-Übersichten) */
 #top .dcbtn { background:#5865f2; color:#fff; font-weight:700; margin-left:8px; padding:6px 11px; }
 #top .dcbtn:hover { background:#6d78f5; color:#fff; }
-.dccard { display:flex; align-items:center; gap:10px; margin:10px 4px 4px; padding:11px 12px; border-radius:11px; background:linear-gradient(135deg,#3b45c4,#5865f2); color:#fff; font-size:12.5px; line-height:1.35; box-shadow:0 4px 14px rgba(88,101,242,.25); }
-.dccard:hover { filter:brightness(1.08); }
-.dccard b { display:block; font-size:14px; }
+.dccard { display:flex; align-items:center; gap:10px; margin:10px 4px 4px; padding:11px 12px; border-radius:11px; border:1px solid color-mix(in srgb, #5865f2 60%, var(--line)); background:color-mix(in srgb, #5865f2 18%, var(--card)); color:var(--fg); font-size:12.5px; line-height:1.35; }
+.dccard:hover { border-color:#7d87f5; background:color-mix(in srgb, #5865f2 30%, var(--card)); }
+.dccard b { display:block; color:var(--on); font-size:14px; }
 .dccard i { font-style:normal; font-size:22px; }
 #area .dccard { margin:28px 0 0; max-width:560px; padding:14px 16px; font-size:13.5px; }
 #area .dccard b { font-size:16px; }
+/* „Frag den Bot“ (chat/chat.css): seit 23.12.2026 getönt statt voll orange, sonst schlägt er auf jeder Seite die orange Hauptaktion */
 nav .chatbtn { margin-bottom:0 !important; margin-left:8px !important; }
+nav#top .chatbtn { border:1px solid color-mix(in srgb, var(--accent) 50%, transparent); border-radius:8px !important; background:var(--h-sel-soft) !important; color:var(--on) !important; font-weight:700; }
+nav#top .chatbtn:hover { border-color:var(--accent); filter:none; }
 nav .sm { display:none; }
 #top .prefbtn { margin-left:6px; color:var(--dim); }
 #top .prefbtn:hover { color:var(--on); }
@@ -99,10 +104,16 @@ body.m-top #topopts { display:flex; align-items:center; gap:4px; flex:none; marg
 #topopts .bopt select { max-width:104px; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:5px 6px; font:inherit; }
 #top.t1 #topopts .bopt > span[aria-hidden] { display:none; }
 #top.t2 #searchBtn { min-width:0; flex-shrink:8; } #top.t2 #searchBtn kbd { display:none; }
+/* Enge Leiste: die Sprache steht als Kürzel da (EN statt English), damit der Seitenname ganz bleibt. Die Liste zeigt weiter die vollen Namen */
+#topopts .lshort { display:none; } #top.t2 #topopts .lang { position:relative; } #top.t2 #topopts .lang select { width:54px; color:transparent; } #topopts .lang option { color:var(--fg); background:var(--bar); }
+#top.t2 #topopts .lshort { display:block; position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--fg); font-size:13px; pointer-events:none; }
 #top.t3 .reload .lg, #top.t3 .prefbtn .lg { display:none; }
 #top.t4 #topopts .mode button { padding-inline:6px; font-size:12px; } #top.t4 #searchBtn .lg { display:none; } #top.t4 #searchBtn { flex:0 0 auto; }
 #top.t5 #crumbs .pinb .lg, #top.t5 #crumbs .tvid .lg { display:none; } #top.t5 #crumbs .pinb, #top.t5 #crumbs .tvid { padding-inline:7px; }
 #top.t6 .dcbtn .lg { display:none; }
+#top.t7 #crumbs .lvl1, #top.t7 #crumbs .sep1 { display:none; }   /* dann fällt der Bereich weg, der steht unterstrichen in der Leiste darunter */
+#top.t8 #crumbs .cur:has(+ .twsw) { display:none; }   /* neben dem Umschalter wie am Handy ohne Namen, er steht groß im Seitenkopf */
+#top.t9 .brand span { display:none; }   /* zuletzt nur noch das Logo ohne Schriftzug (Tablets) */
 body.m-top #side .opts { display:none; }
 .mode { display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:var(--bg); }
 .mode button { appearance:none; border:0; background:transparent; color:var(--dim); font:inherit; font-size:12.5px; font-weight:600; padding:5px 10px; cursor:pointer; white-space:nowrap; }
@@ -159,15 +170,16 @@ main#main iframe.on { display:block; }
 html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { background:var(--bg); }
 #area.on { display:block; }
 #area h1 { margin:0 0 4px; font-size:28px; font-style:italic; font-weight:800; text-transform:uppercase; letter-spacing:.01em; color:var(--on); display:flex; align-items:center; gap:10px; }
-#area > p { margin:0 0 18px; color:var(--dim); max-width:720px; }
+#area h1::after { content:""; flex:none; width:1.9em; height:.44em; transform:skewX(-28deg);
+  background:linear-gradient(90deg, var(--h-sel) 0 54%, transparent 54% 61%, color-mix(in srgb, var(--h-sel) 62%, transparent) 61% 79%, transparent 79% 86%, color-mix(in srgb, var(--h-sel) 32%, transparent) 86%); }
+#area > p { margin:0 0 18px; color:var(--dim); max-width:92ch; font-size:15px; text-wrap:pretty; }
 #area h2 { font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); margin:22px 0 8px; }
-#area .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px; }
+#area .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; }
 #area .card { display:flex; flex-direction:column; gap:5px; padding:14px; border:1px solid var(--line); border-radius:12px; background:var(--card); min-height:96px; transition:border-color .12s, transform .12s; }
 #area .card:hover { border-color:var(--accent); transform:translateY(-1px); }
 #area .card b { color:var(--on); font-size:15px; font-style:italic; font-weight:800; }
-#area .card span { color:var(--dim); font-size:13px; }
-#area .card em { margin-top:auto; font-style:normal; font-size:11px; color:var(--faint); text-transform:uppercase; letter-spacing:.06em; }
-#area .card.top { border-color:color-mix(in srgb, var(--accent) 45%, var(--line)); background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--card)), var(--card) 60%); }
+#area .card .cd { color:var(--dim); font-size:13px; line-height:1.4; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+#area .card .cw { margin-top:auto; padding-top:6px; color:var(--dim); font-size:13px; } #area .card .cw b { display:block; font-size:21px; }
 #area .back { display:inline-block; margin-top:26px; color:var(--accent); font-weight:700; }
 
 /* ---------- Fenster "Anpassen" ---------- */
@@ -277,14 +289,14 @@ html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { backgro
   #area .cards { grid-template-columns:1fr 1fr; gap:8px; }
   #area .card { padding:11px; min-height:84px; }
   #area .card b { font-size:14px; }
-  #area .card span { font-size:12px; }
+  #area .card .cd { font-size:12.5px; }
 }
 @media (max-width:360px) { #area .cards { grid-template-columns:1fr; } }
 
 /* ==========================================================================
    Design-Feinschliff (13.12.2026) – umgesetzte Tipps aus UI-Design-Videos:
    - EIN Blickfang, EINE Akzentfarbe für die Hauptaktion („How to Make AI-Generated UI Look Expensive (7 Fixes)“):
-     Discord wird ein ruhiger Geister-Knopf, „Frag den Bot“ bleibt der einzige gefüllte Knopf oben.
+     Discord ist ein ruhiger Geister-Knopf. Seit 23.12.2026 ist auch „Frag den Bot“ ruhig getönt: Orange gehört der Hauptaktion der Seite.
    - Ebenen aus Farbtönen + zweiteiliger Schatten (heller Rand oben, dunkler Schatten unten), Hover hebt an („The Easy Way to Fix Boring UIs“).
    - Signifier: Hover-Zustand, Pfeil „→“, Symbole zum schnellen Überfliegen („Every UI/UX Concept Explained in Under 10 Minutes“).
    - Bewegung kommt vom Auslöser, ease-out, kurz; Schließen schneller als Öffnen (7 Fixes, Tipp 7).
@@ -305,11 +317,28 @@ html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { backgro
 #area .card .ch { display:flex; align-items:center; gap:9px; color:var(--on); }
 #area .card .cico { flex:none; display:grid; place-items:center; width:30px; height:30px; border-radius:8px; font-style:normal; font-size:16px; line-height:1;
   background:color-mix(in srgb, var(--accent) 12%, var(--bar2)); box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 1px 1px rgba(0,0,0,.3); }
-#area .card.top .cico { background:color-mix(in srgb, var(--accent) 26%, var(--bar2)); }
-#area .card em { display:flex; align-items:center; }
-#area .card em s { margin-left:auto; text-decoration:none; font-size:15px; color:var(--accent); opacity:0; transform:translateX(-6px); transition:opacity .15s ease-out, transform .15s ease-out; }
-#area .card:hover em s, #area .card:focus-visible em s { opacity:1; transform:none; }
-@media (hover:none) { #area .card em s { opacity:.7; transform:none; } }
+#area .card > s { position:absolute; right:14px; top:18px; text-decoration:none; font-size:15px; line-height:1; color:var(--accent); opacity:0; transform:translateX(-6px); transition:opacity .15s ease-out, transform .15s ease-out; }
+#area .card:not(.main) .ch { padding-right:18px; }
+#area .card:hover > s, #area .card:focus-visible > s { opacity:1; transform:none; }
+@media (hover:none) { #area .card > s { opacity:.7; transform:none; } }
+/* Hauptkachel: groß, mit der einen orangen Aktion. Daneben die zweitwichtigste Seite, darunter kleinere Kacheln, weitere Seiten als Zeilen */
+#area .cards.lead { grid-template-columns:2fr 1fr; margin:18px 0 10px; } #area .cards.lead.one { grid-template-columns:1fr; }
+#area .card.main { display:grid; grid-template-columns:1fr auto; align-items:center; align-content:center; gap:10px 24px; padding:20px; border-color:var(--h-line-hi); background:linear-gradient(110deg, var(--h-main-soft), transparent 46%), var(--card); }
+#area .card.main .ch { gap:14px; } #area .card.main .cico { width:52px; height:52px; border-radius:12px; font-size:28px; }
+#area .card.main b { font-size:21px; } #area .card.main .cd { max-width:76ch; font-size:15px; color:var(--fg); }
+#area .card.main .h-btn { grid-area:1 / 2 / span 2; pointer-events:none; }
+#area .cards.rows { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:8px; }
+#area .cards.rows .card { display:grid; grid-template-columns:30px 1fr; gap:1px 12px; align-content:center; min-height:62px; padding:9px 34px 9px 12px; }
+#area .cards.rows .card .ch { display:contents; } #area .cards.rows .card .cico { grid-row:1 / span 2; align-self:center; } #area .cards.rows .card b { align-self:end; }
+#area .cards.rows .card .cd { grid-column:2; font-size:12.5px; -webkit-line-clamp:1; } #area .cards.rows .card > s { top:50%; margin-top:-8px; }
+@media (max-width:899px) {
+  #area .cards.lead { grid-template-columns:1fr; margin:14px 0 10px; }
+  #area .card.main { grid-template-columns:1fr; padding:16px; } #area .card.main b { font-size:19px; }
+  #area .card.main .cd { font-size:14px; } #area .card.main .h-btn { grid-area:auto; }
+  #area .card.sec { min-height:0; } #area .card.sec .cw { margin-top:2px; } #area .card .cw b { font-size:19px; }
+  #area .cards:not(.lead):not(.rows):not(.sm) .card:last-child:nth-child(odd) { grid-column:1 / -1; min-height:0; }   /* einzelne letzte Kachel über die ganze Breite */
+  #area .cards.rows { grid-template-columns:1fr; }
+}
 html[data-hub-theme="light"] #area .card { box-shadow:0 1px 2px rgba(11,28,39,.08); }
 html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(11,28,39,.14); }
 
@@ -379,8 +408,9 @@ html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(11,
 #bar > .tab.pin { min-width:48px; max-width:190px; flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; display:block; line-height:42px; padding:0 9px; }
 
 /* Erklärvideo je Tab (16.12.2026): Knopf in der Brotkrumen-Leiste + Overlay */
-#crumbs .tvid { flex:none; display:inline-flex; align-items:center; gap:5px; height:28px; margin-left:6px; padding:0 10px; border:1px solid var(--hot, #f6a53a); border-radius:8px; background:transparent; color:var(--hot, #f6a53a); cursor:pointer; font:inherit; font-size:12.5px; font-weight:700; }
-#crumbs .tvid:hover { background:var(--hot, #f6a53a); color:#111; }
+#crumbs .tvid { flex:none; display:inline-flex; align-items:center; gap:5px; height:28px; margin-left:6px; padding:0 10px; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--fg); cursor:pointer; font:inherit; font-size:12.5px; font-weight:700; }
+#crumbs .tvid:hover { border-color:var(--accent); background:var(--accent-soft); color:var(--on); }
+body.has-how #crumbs .tvid { display:none; }   /* dann steht „So geht's“ im Seitenkopf (hub/pagehead.js) */
 @media (max-width:899px) { #crumbs .tvid { padding:0; width:30px; justify-content:center; } #crumbs .tvid .lg { display:none; } }
 #tvbox { position:fixed; inset:0; z-index:9999; display:none; place-items:center; background:rgba(0,0,0,.72); padding:16px; }
 #tvbox.on { display:grid; }
@@ -395,7 +425,7 @@ html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(11,
 #crumbs .twsw { flex:none; display:inline-flex; margin-left:8px; padding:2px; border-radius:9px; background:var(--bar2, #12303f); border:1px solid var(--line, #24485a); }
 #crumbs .twsw button { height:26px; min-width:52px; padding:0 12px; border:0; border-radius:7px; background:transparent; color:var(--dim); cursor:pointer; font:inherit; font-size:13px; font-weight:800; letter-spacing:.02em; }
 #crumbs .twsw button:hover { color:var(--on); }
-#crumbs .twsw button[aria-checked="true"] { background:var(--hot, #f6a53a); color:#111; }
+#crumbs .twsw button[aria-checked="true"] { background:var(--h-sel); color:var(--h-on-sel); }
 @media (max-width:899px) { #crumbs .twsw { margin-left:0; } #crumbs .twsw button { min-width:40px; padding:0 7px; height:28px; } }
 
 /* Community: Zähler oben und Hinweis bei neuem Vorschlag */
@@ -454,7 +484,7 @@ html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(11,
   body.m-top.bar-wrap #bar { flex-wrap:wrap; gap:0 2px; }
   body.bar-wrap #bar > * { height:42px; }
 }
-.quick-pulls, .qp-more { max-width:760px; margin:24px auto; }
+.quick-pulls, .qp-more { max-width:760px; margin:18px 0 14px; }
 .quick-pulls { padding:clamp(16px,4vw,36px); border:1px solid var(--line); background:var(--bar); border-radius:18px; }
 .qp-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:18px; }
 .qp-fields label { font-weight:700; color:var(--fg); }
