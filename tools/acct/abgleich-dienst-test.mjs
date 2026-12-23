@@ -74,6 +74,15 @@ const it = (k, v, age = 0) => ({ k, v, age });
   Date.now = () => jetzt() + 60e3; r = await alt("sync", { items: [{ k: K, v: "2+1b+x" }] }); Date.now = jetzt; const q = await neu("sync?since=4&dev=geraetn&uid=" + U1);
   ok(q.items.length === 1 && !q.old, "schreibt sie auf den Stand, den sie geholt hat, ist das eine normale Änderung");
 }
+{ // Zwei Geräte halten je einen anderen Stand, den eine frühere Fassung ungesehen überschrieben hat
+  const D = await dienst(), alt = await D.neu("alt"), g1 = await D.neu("g1"), g2 = await D.neu("g2"), w = (g, dev, n, since, v, mehr) => g("sync", { dev, n, since, uid: U1, items: [it(K, v)], ...mehr });
+  await alt("sync", { items: [{ k: K, v: "1" }] }); await alt("sync?since=1");
+  await w(g1, "geraet1", 1, 1, "2"); await alt("sync", { items: [{ k: K, v: "1b" }] }); await w(g2, "geraet2", 1, 3, "1b+4"); await alt("sync", { items: [{ k: K, v: "1c" }] });
+  const p = await g1("sync?since=2&dev=geraet1&uid=" + U1); ok(p.rev === 5 && p.old?.[K]?.join() === "2,4", "beide Stände sind genannt: " + p.old?.[K]?.join());
+  let r = await w(g1, "geraet1", 2, 5, "1c+2", { done: { [K]: 2 } }); ok(r.ok && r.old?.[K]?.join() === "4", "arbeitet ein Gerät seinen wieder ein, bleibt der andere genannt");
+  r = await g2("sync", { dev: "geraet2", n: 2, since: 4, uid: U1, items: [], done: { [K]: 4 } }); ok(!r.ok && r.items.length === 1 && r.old?.[K]?.join() === "4", "meldet ein Gerät einen als erledigt und es gibt Neueres, zählt das noch nicht");
+  r = await w(g2, "geraet2", 3, 6, "1c+2+4", { done: { [K]: 4 } }); ok(r.ok && !r.old && D.wert(K) === "1c+2+4", "danach ist nichts mehr offen");
+}
 { // Viele Geräte gleichzeitig: jeder Eintrag trägt den Stand, mit dem er kam
   const D = await dienst({ slow: true }), a = await D.neu("a");
   await Promise.all(Array.from({ length: 40 }, (_, i) => a("sync", i % 2 ? { items: [{ k: "hfh:x" + i % 4, v: "w" + i }] } : { dev: "geraet" + i, n: 1, since: 0, uid: U1, items: [it("hfh:y" + i, "w" + i)] })));
