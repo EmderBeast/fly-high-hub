@@ -27,6 +27,7 @@ import { memo } from "../../../chat-api/memo.js";
 import { hasRoom } from "../../../chat-api/room.js";
 import { once, addColumns } from "../../../chat-api/once.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
+import { clean, nameOf } from "../../../chat-api/people.js";
 
 const MAX = { title: 80, body: 1500, comment: 800, team: 220 * 1024, heads: 8 * 1024, snap: 1.5 * 1024 * 1024 };
 const PER_DAY = { post: 10, comment: 80, sug: 30, report: 30 };
@@ -52,12 +53,11 @@ const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s
 const err = (m, s = 400) => json({ error: m }, s);
 function newId() { const A = "abcdefghijkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(8)); return [...b].map(x => A[x % A.length]).join(""); }
 const PID = /^[a-z2-9]{8}$/, VID = /^v:[a-z0-9][a-z0-9_-]{0,60}$/;
-const clean = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, n);
-const line = (s, n) => clean(s, n).replace(/\s+/g, " ");
+const line = (s, n) => clean(String(s == null ? "" : s).replace(/\s+/g, " "), n);
 
 async function userOf(req, env) {
   const u = await sessionUser(req, env.ACCOUNTS_DB);
-  return u && { ...u, admin: await isAdmin(u.id, env, "COM_ADMINS") };
+  return u && { ...u, name: nameOf(u.name), admin: await isAdmin(u.id, env, "COM_ADMINS") };
 }
 const meOf = u => (u ? { name: u.name, avatar: u.avatar || "", admin: !!u.admin } : null);
 const rate = (db, uid, k) => take(db, uid, "com-" + k, PER_DAY[k]);
@@ -78,10 +78,10 @@ const teamOf = t => { if (!t || typeof t !== "object" || Array.isArray(t)) retur
 const parse = s => { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
 const postRow = (r, u, full) => ({
   id: r.id, kind: r.kind, mode: r.mode, ver: r.ver, title: r.title, body: full ? r.body : String(r.body || "").slice(0, 280), heads: parse(r.heads),
-  name: r.uname, avatar: r.avatar || "", created: r.created, comments: r.n_com, sugs: r.n_sug, snap: !!r.has_snap, solved: !!r.solved, hidden: !!r.hidden,
+  name: nameOf(r.uname), avatar: r.avatar || "", created: r.created, comments: r.n_com, sugs: r.n_sug, snap: !!r.has_snap, solved: !!r.solved, hidden: !!r.hidden,
   mine: !!(u && u.id === r.uid), ...(full ? { team: parse(r.team) } : {})
 });
-const comRow = (r, u, owner) => ({ id: r.id, name: r.uname, avatar: r.avatar || "", created: r.created, body: r.body, hidden: !!r.hidden, mine: !!(u && u.id === r.uid), can: !!(u && (u.id === r.uid || u.admin || owner)) });
+const comRow = (r, u, owner) => ({ id: r.id, name: nameOf(r.uname), avatar: r.avatar || "", created: r.created, body: r.body, hidden: !!r.hidden, mine: !!(u && u.id === r.uid), can: !!(u && (u.id === r.uid || u.admin || owner)) });
 const POST_COLS = `id, uid, uname, avatar, created, kind, mode, ver, title, body, heads, n_com, n_sug, hidden, solved, (snap IS NOT NULL) AS has_snap`;
 
 async function listPosts(env, url, u) {
@@ -114,7 +114,7 @@ async function createPost(req, env, u) {
     for (let i = 0; i < 5; i++) {
       const id = newId();
       const res = await db.prepare(`INSERT OR IGNORE INTO com_posts (id, uid, uname, avatar, created, kind, mode, ver, title, body, heads, team, snap) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .bind(id, u.id, u.name || "?", u.avatar || "", Date.now(), kind, mode, ver, title, text, heads, team, snap).run();
+        .bind(id, u.id, u.name, u.avatar || "", Date.now(), kind, mode, ver, title, text, heads, team, snap).run();
       if (res.meta && res.meta.changes === 1) return json({ id });
     }
     await t.back(); return err("busy", 503);
@@ -163,7 +163,7 @@ async function addComment(req, env, u, target) {
   const text = clean(body.body, MAX.comment); if (text.length < 2) return err("empty");
   const t = await rate(db, u.id, "comment"); if (!t) return err("limit", 429);
   // nur unter einem Beitrag, den es gibt und den man sieht (ausgeblendet: Verfasser und Emder), in einem Zug mit dem Zähler
-  const now = Date.now(), who = [u.id, u.name || "?", u.avatar || ""], [res] = await t.run(() => db.batch(pid ? [
+  const now = Date.now(), who = [u.id, u.name, u.avatar || ""], [res] = await t.run(() => db.batch(pid ? [
     db.prepare(`INSERT INTO com_comments (target, uid, uname, avatar, created, body) SELECT 'p:' || id, ?2, ?3, ?4, ?5, ?6 FROM com_posts WHERE id = ?1 AND (hidden = 0 OR uid = ?2 OR ?7 = 1)`).bind(pid, ...who, now, text, u.admin ? 1 : 0), recount(db, pid)
   ] : [db.prepare(`INSERT INTO com_comments (target, uid, uname, avatar, created, body) VALUES (?, ?, ?, ?, ?, ?)`).bind(target, ...who, now, text)]));
   if (!res.meta.changes) { await t.back(); return err("not_found", 404); }
@@ -189,7 +189,7 @@ async function addSug(req, env, u, id) {
   // der eigene Vorschlag am eigenen Beitrag gilt gleich als gesehen
   const [res] = await t.run(() => db.batch([
     db.prepare(`INSERT INTO com_sugs (post, uid, uname, avatar, created, body, heads, team, seen) SELECT id, ?2, ?3, ?4, ?5, ?6, ?7, ?8, uid = ?2 FROM com_posts WHERE id = ?1 AND hidden = 0`)
-      .bind(id, u.id, u.name || "?", u.avatar || "", Date.now(), clean(body.body, MAX.comment), heads, team), recount(db, id)
+      .bind(id, u.id, u.name, u.avatar || "", Date.now(), clean(body.body, MAX.comment), heads, team), recount(db, id)
   ]));
   if (!res.meta.changes) { await t.back(); return err("not_found", 404); }
   return json({ id: res.meta.last_row_id });

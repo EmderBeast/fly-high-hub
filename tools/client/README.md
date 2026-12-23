@@ -28,7 +28,7 @@ Test lokal: wie `tools/acct/README.md` (wrangler pages dev aus einer Kopie ohne 
 Alle bekommen dieselbe exe. Timer stoppen, CC-KI, Trust-Tools und ähnliche Werkzeuge stecken **nicht** in der exe,
 sondern in einem Modul (zip), das nur hier im Dienst liegt (`client_extras`, `client_extra_parts`) und nur an Emders Hub-Konto geht.
 
-- Wer Emder ist, entscheidet nur der Discord-Login des Hubs: sha256 der Hub-Konto-ID in `ADMIN_H` (wie `/api/cap`) oder Variable `CLIENT_ADMINS`.
+- Wer Emder ist, entscheidet nur der Discord-Login des Hubs: sha256 der Hub-Konto-ID in `ADMIN_H` (`chat-api/token.js`, für alle Dienste) oder Variable `CLIENT_ADMINS`.
   Spieler-IDs, Relay-Pakete oder Garena-Daten spielen dabei keine Rolle, deshalb kann sie niemand über ein Relay fälschen.
 - Der Client fragt `GET /api/client/extras` mit seinem Token. Nur bei `extras:true` lädt er `extras/get?name=…`, prüft die
   Ed25519-Signatur mit dem eingebauten öffentlichen Schlüssel und lädt das Modul erst dann.
@@ -38,7 +38,7 @@ sondern in einem Modul (zip), das nur hier im Dienst liegt (`client_extras`, `cl
 
 **Freunde (HFH Client):** `functions/api/client/social.js` = `/api/client/social` (Token). `GET` liefert eigenen Freundescode, Freunde mit Status (online = Lebenszeichen in den letzten 150 s, `presence` = Modus/Server/Spieler-ID, nur wenn der Freund Teilen an hat), offene Anfragen und Einladungen (30 Min gültig). `POST op=presence|offline|add|accept|decline|remove|invite|invite_done`. Tabellen `client_social`, `client_friends`, `client_invites`. Höchstens 200 Freunde, 20 Einladungen je 10 Min. Test: `node tools/client/social-test.mjs` (node:sqlite, ohne wrangler).
 
-**Vorschläge (Feedback):** `functions/api/client/feedback.js` = `/api/client/feedback`. Jeder Client-Nutzer kann senden (ohne Anmeldung 5 am Tag, mit Hub-Konto 20; Zähler in `chat-api/limit.js`, IP nicht gespeichert; E-Mail/lange Nummern werden unkenntlich). Liste, Status (neu/gelesen/erledigt), Notiz und Löschen nur für Emder (`ADMIN_H` wie `/api/cap`, oder `CLIENT_ADMINS`). Seite `/client/feedback/` (nur Emder). Nutzer sehen ihre eigenen Vorschläge mit Status über `?mine=1`. Dieselbe Liste bekommt „Stimmt nicht?“ von den Hub-Seiten (`hub/wrong.js`), erkennbar an `page` = `hub:…`. Tabelle `client_feedback`. Test: `node tools/client/feedback-test.mjs`.
+**Vorschläge (Feedback):** `functions/api/client/feedback.js` = `/api/client/feedback`. Jeder Client-Nutzer kann senden (ohne Anmeldung 5 am Tag, mit Hub-Konto 20; Zähler in `chat-api/limit.js`, IP nicht gespeichert; E-Mail/lange Nummern werden unkenntlich). Liste, Status (neu/gelesen/erledigt), Notiz und Löschen nur für Emder (`isAdmin` in `chat-api/token.js`). Seite `/client/feedback/` (nur Emder). Nutzer sehen ihre eigenen Vorschläge mit Status über `?mine=1`. Dieselbe Liste bekommt „Stimmt nicht?“ von den Hub-Seiten (`hub/wrong.js`), erkennbar an `page` = `hub:…`. Tabelle `client_feedback`. Test: `node tools/client/feedback-test.mjs`.
 
 ## Help improve the simulator (15.12.2026)
 
@@ -131,6 +131,10 @@ Test: `node tools/client/youtube-test.mjs`.
 | `functions/api/client/duel.js` | `/api/client/duel`: 1v1 unter Freunden (jeder ein Freundschaftsspiel gegen das Team des anderen, Spielstand live). Offene stehen auch in `/api/client/social` unter `duels`. |
 | `client/mod/` | Seite für Emder: wartende Bilder, Meldungen, Nutzer, Sperren. |
 
+**Bilder neben Namen:** Andere bekommen in `avatar` nie die Adresse bei Discord (darin steht die Konto-ID), sondern eine zufällige Nummer
+(`client_people.face`, 16 Zeichen, bleibt gleich, jeder hat eine). `GET /api/client/people?img=<Nummer>` holt das Bild bei Discord, das kann der
+Client seit der ersten Fassung mit Chat. Namen gehen immer durch `nameOf` (eine Zeile, nichts Unsichtbares). Test: `node tools/client/namen-test.mjs`.
+
 Animierte GIFs warten immer auf Emder, weil die KI nur das erste Bild sieht. Ausschalten: `PEOPLE_OFF=1`, nur den Chat: `CHAT_ROOMS_OFF=1`. Club Wars: siehe unten. Neue Tabellen mit `uid` gehören in die Löschliste in `functions/api/acct/[[path]].js`.
 Test: `node tools/client/people-test.mjs`.
 
@@ -139,3 +143,19 @@ Test: `node tools/client/people-test.mjs`.
 `functions/api/client/wars.js` (`/api/client/wars`): antreten, Rangliste, Abschluss. Ein Monat besteht aus den Club-Contest-Wochen, die in ihm beginnen. Je Woche zählen die fünf besten Spieler eines Clubs, Punkte nach Platz 25-18-15-12-10-8-6-4-2-1, ab drei Antretenden, Global und Japan getrennt. Start ist `START` (2027-01). Die Werte kommen aus `client_board_week` und damit vom Client selbst, deshalb reicht das nicht für Geldpreise.
 Drei Tage nach der letzten Woche schreibt der nächste Abruf das Ergebnis fest (`client_war_final`) und vergibt die Abzeichen (`client_badges`). `functions/api/bot/wars.js` nennt dem Bot, wer die Sieger-Rolle haben soll. Prüfen und Spieler herausnehmen: `/client/mod/`. Ausschalten: `WARS_OFF=1`.
 Test: `node tools/client/wars-test.mjs`.
+
+## Tests für alle Dienste zusammen (23.12.2026)
+
+`welt.mjs` baut Datenbank, Konten und alle Dienste im Speicher auf, `anfragen.mjs` hat dazu eine Ausgangslage und eine Anfrage für jeden Weg. **Ein neuer
+Weg gehört in diese Liste**, dann prüfen ihn alle diese Tests mit:
+
+| Test | Was er für jede Anfrage prüft |
+|---|---|
+| `ausfall-test.mjs` | Die Datenbank fällt bei einer beliebigen Abfrage aus: nichts Halbes, Fehler ab 500, danach geht es wieder. |
+| `eingaben-test.mjs` | Leere, riesige, endlose und verdrehte Inhalte: eine Antwort mit Grund, nie ein Abbruch. |
+| `gleichzeitig-test.mjs` | Viele Aufrufe zur selben Zeit: Grenzen und Zähler stimmen, nichts gibt es doppelt. |
+| `menge-test.mjs` | Abfragen je Aufruf mit wenigen und mit vielen Einträgen (`TABELLE=1` zeigt sie), höchstens 50. |
+| `plan-test.mjs` | Keine Abfrage liest eine ganze Tabelle, wenn ein Index reicht. |
+| `merker-test.mjs` | Was sich eine Instanz kurz merkt, ist nach einer Änderung wieder richtig. |
+| `namen-test.mjs` | Keine Antwort nennt die Konto-ID eines anderen, jeder Name ist eine Zeile lesbarer Text. |
+| `once-test.mjs` | Ein abgebrochener erster Aufruf hält die nächsten nicht auf (`chat-api/once.js`). |

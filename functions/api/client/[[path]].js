@@ -45,6 +45,7 @@ import { tokenUser, sessionUser, isAdmin, noTable, sha256 } from "../../../chat-
 import { hasRoom } from "../../../chat-api/room.js";
 import { tables } from "../../../chat-api/once.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
+import { nameOf } from "../../../chat-api/people.js";
 const LINK_TTL = 10 * 60e3, MAX_COS = 4096, MAX_LOOKUP = 200, MAX_PROFILES = 6;
 const CAP_PART = 900_000, CAP_MAX = 8_000_000, CAPS_KEEP = 10, CAPS_USER_MAX = 120_000_000;
 const EXTRA_MAX = 8_000_000, COACH_MAX = 200_000, COACH_TEAMS = 12, COACH_CHANGES = 40;
@@ -219,7 +220,7 @@ async function lookup(req, env) {
   const uids = [...new Set((Array.isArray(body.uids) ? body.uids : []).map(String))].filter(validUid).slice(0, MAX_LOOKUP);
   const profiles = {};
   const rs = uids.length ? await env.ACCOUNTS_DB.prepare(`SELECT game_uid, name, cos, seen FROM client_profiles WHERE region = ? AND game_uid IN (SELECT value FROM json_each(?))`).bind(region, JSON.stringify(uids)).all() : { results: [] };
-  for (const r of rs.results) profiles[r.game_uid] = { name: r.name, cos: JSON.parse(r.cos || "{}"), seen: r.seen, client: true };
+  for (const r of rs.results) profiles[r.game_uid] = { name: nameOf(r.name, ""), cos: JSON.parse(r.cos || "{}"), seen: r.seen, client: true };
   return json({ region, profiles }, 200, { "cache-control": "public, max-age=30" });
 }
 

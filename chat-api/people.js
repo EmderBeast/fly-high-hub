@@ -1,10 +1,10 @@
 // Gemeinsames für Profile, Chat, 1v1 und Club Wars des HFH Client (22.12.2026): Anmeldung, Sperren, Blockieren, Melden.
 // Anmeldung immer über das Hub-Konto (Client-Token oder, für die Aufsicht im Browser, das Hub-Cookie). Nie über Namen oder IDs
 // aus der Anfrage. Die interne Konto-ID (Discord-ID) geht nie an andere Nutzer raus; andere kennt man über den Freundescode
-// oder über eine Nachrichten-Nummer.
+// oder über eine Nachrichten-Nummer. In der Adresse eines Discord-Bildes steht die ID auch, darum gibt es dafür eine Nummer (faces).
 import { take } from "./limit.js";
 import { tokenUser, sessionUser, sha256, ADMIN_H } from "./token.js";
-import { tables } from "./once.js";
+import { once, tables, addColumns } from "./once.js";
 export { ADMIN_H, sha256 };
 export { readJson } from "./body.js";
 
@@ -16,13 +16,21 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_social (uid TEXT PRIMARY KEY, code TEXT UNIQUE NOT NULL, presence TEXT, seen INTEGER)`,
   `CREATE TABLE IF NOT EXISTS client_friends (a TEXT NOT NULL, b TEXT NOT NULL, state TEXT NOT NULL, at INTEGER, PRIMARY KEY (a, b))`
 ];
-export const ensurePeople = tables(SCHEMA);
+export const ensurePeople = once(async db => {
+  await db.batch(SCHEMA.map(s => db.prepare(s)));
+  await addColumns(db, { client_people: { face: "TEXT" } });   // Nummer des Bildes neben dem Namen (faces)
+  await db.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS client_people_face ON client_people(face)`).run();
+});
 export { tables as schema };   // unter diesem Namen benutzt es functions/api/csp.js
 
 export const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 export const err = (m, s = 400) => json({ error: m }, s);
-// Text von Nutzern: keine Steuerzeichen und keine Zeichen, die die Schreibrichtung umdrehen (damit täuscht man Namen und Links vor)
-export const clean = (s, n) => [...String(s == null ? "" : s).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").replace(/\n{3,}/g, "\n\n").trim()].slice(0, n).join("");
+// Text von Nutzern: keine Steuerzeichen, keine Zeichen, die die Schreibrichtung umdrehen (damit täuscht man Namen und Links vor), nichts Unsichtbares
+export const clean = (s, n) => [...String(s == null ? "" : s).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u061c\u115f\u1160\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f\u3164\ufeff\uffa0]/g, "").replace(/\n{3,}/g, "\n\n").trim()].slice(0, n).join("");
+/** Kurzer Text in einer Zeile (Name, Server, Modus). Spitze Klammern werden zu ‹ ›: so ist er in jedem Fenster einfach Text. */
+export const line = (s, n) => clean(String(s == null ? "" : s).replace(/[\s\u2028\u2029\u2800]+/g, " "), n).replace(/</g, "‹").replace(/>/g, "›");
+/** Ein Name, den man auch sieht: ohne Buchstabe, Ziffer oder Zeichen steht `none` da. */
+export const nameOf = (s, none = "?") => { const n = line(s, 64); return /[\p{L}\p{N}\p{P}\p{S}]/u.test(n) ? n : none; };
 export const hasLink = s => /(https?:\/\/|www\.|discord\.gg|\b[a-z0-9-]{2,}\.(?:com|net|org|gg|io|me|ru|xyz|info|de|co|link|app|dev|site|online|top|shop)\b)/i.test(String(s).normalize("NFKC"));
 export const normCode = c => { const s = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); return s.length === 8 ? s.slice(0, 4) + "-" + s.slice(4) : null; };
 
@@ -32,8 +40,20 @@ export async function userOf(req, env) {
   if (!token && req.method !== "GET" && req.headers.get("origin") !== new URL(req.url).origin) return null;
   const row = await (token ? tokenUser : sessionUser)(req, db); if (!row) return null;
   const p = await db.prepare(`SELECT ban FROM client_people WHERE uid = ?`).bind(row.id).first();
-  return { id: row.id, name: row.name || "?", avatar: row.avatar || "", created: row.created || 0, ban: !!(p && p.ban), admin: ADMIN_H.includes(await sha256(row.id)) };
+  return { id: row.id, name: nameOf(row.name), avatar: row.avatar || "", created: row.created || 0, ban: !!(p && p.ban), admin: ADMIN_H.includes(await sha256(row.id)) };
 }
+export const newId = () => { const A = "abcdefghijkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(16)); return [...b].map(x => A[x % 32]).join(""); };
+/** Das Bild neben einem Namen: setzt in Zeilen mit uid und face (aus client_people, FACE) avatar auf die Nummer, unter der
+ *  GET /api/client/people?img= es liefert. Jeder hat eine, auch ohne Bild: daran trennt der Client zwei mit demselben Namen.
+ *  Wer noch keine hat, bekommt sie jetzt. Geht Schreiben gerade nicht, fehlt nur das Bild. */
+export async function faces(db, rows) {
+  const none = [...new Set(rows.filter(r => !r.face).map(r => r.uid))], got = new Map();
+  if (none.length) for (const r of (await db.prepare(`INSERT INTO client_people (uid, face) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?) WHERE true
+    ON CONFLICT(uid) DO UPDATE SET face = COALESCE(face, excluded.face) RETURNING uid, face`).bind(JSON.stringify(none.map(uid => [uid, newId()]))).all().catch(e => { console.log("[people] Bildnummern: " + (e && e.message)); return {}; })).results || []) got.set(r.uid, r.face);
+  for (const r of rows) r.avatar = r.face || got.get(r.uid) || "";
+  return rows;
+}
+export const FACE = uid => `(SELECT face FROM client_people WHERE uid = ${uid}) AS face`;
 export const isNew = u => Date.now() - (u.created || 0) < NEW_MS;
 
 /** Höchstens `max` je `ms` (feste Zeitfenster). false = zu viel. Eigene Zähler neben denen der anderen Dienste ("p-"). */

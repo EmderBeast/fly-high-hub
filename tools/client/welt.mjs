@@ -46,7 +46,7 @@ export async function welt({ slow = true, users = 4, env: extra = {}, list = LIS
   console.log = quiet;
   for (let i = 0; i < users; i++) {
     const uid = "d" + (10n ** 17n + BigInt(i)), t = `t${i}-`.padEnd(30, "t"), s = `s${i}-`.padEnd(40, "s"); w.uid.push(uid); w.tok.push(t); w.ses.push(s);
-    raw.prepare(`INSERT INTO users (id, name, avatar, created, seen) VALUES (?, ?, '', 1, 1)`).run(uid, "Spieler " + i);
+    raw.prepare(`INSERT INTO users (id, name, avatar, created, seen) VALUES (?, ?, ?, 1, 1)`).run(uid, "Spieler " + i, uid.slice(1) + "/" + String(i).repeat(32).slice(0, 32));   // Bild wie von Discord: ID/Kennung
     raw.prepare(`INSERT INTO client_tokens (th, uid, created, seen, label) VALUES (?, ?, 1, ?, 'x')`).run(await sha256(t), uid, Date.now());
     raw.prepare(`INSERT INTO sessions (th, uid, created, expires) VALUES (?, ?, 1, ?)`).run(await sha256(s), uid, Date.now() + 180 * 864e5);
   }

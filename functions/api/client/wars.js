@@ -15,7 +15,7 @@
 // Der Club gilt für den ganzen Monat; wer später antritt, zählt ab dieser Woche. Global und Japan getrennt.
 // Drei Tage nach der letzten Woche steht das Ergebnis fest (settle): danach ändert sich nichts mehr, die Abzeichen werden vergeben.
 // Die Punkte kommen aus client_board_week (board.js), meldet also der Client selbst. Für Geldpreise reicht das NICHT.
-import { json, err, userOf, ensurePeople, clean, hasLink } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, line, nameOf, hasLink } from "../../../chat-api/people.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
 import { ccWeek } from "./board.js";
 import { take } from "../../../chat-api/limit.js";
@@ -71,7 +71,7 @@ async function load(db, region, month) {
     db.prepare(`SELECT b.week, b.game_uid, b.value FROM client_wars w CROSS JOIN json_each(?3) k CROSS JOIN client_board_week b ON b.kind = 'cc' AND b.region = w.region AND b.week = k.value AND b.game_uid = w.game_uid AND b.uid = w.uid
       WHERE w.region = ?1 AND w.month = ?2`).bind(region, month, JSON.stringify(weeks)),
     db.prepare(`SELECT club, name FROM client_war_clubs WHERE region = ?1 AND club IN (SELECT club FROM client_wars WHERE region = ?1 AND month = ?2)`).bind(region, month)]);
-  const rows = rs.results || [], names = new Map((cs.results || []).map(c => [c.club, c.name || ""]));
+  const rows = rs.results || [], names = new Map((cs.results || []).map(c => [c.club, nameOf(c.name, "")]));
   for (const v of vs.results || []) (vals[v.week] = vals[v.week] || {})[v.game_uid] = v.value;
   return { weeks, vals, rows, names, ...score(rows, vals, weeks) };
 }
@@ -141,7 +141,7 @@ async function view(db, u, region, month, now) {
     for (const r of L.rows.filter(x => x.uid === u.id)) {
       const c = [...L.list, ...L.few].find(x => x.club === r.club), mates = L.rows.filter(x => x.club === r.club && !x.out);
       out.me[r.game_uid] = { name: label(L.names, r.club), named: !!L.names.get(r.club), from: r.week, out: !!r.out, place: c && c.place || 0, points: c && c.points || 0, need: Math.max(0, MIN - mates.length),
-        members: mates.map(m => ({ name: m.name || "?", me: m.uid === u.id, weeks: L.weeks.map(w => m.week <= w ? (L.vals[w] || {})[m.game_uid] || 0 : 0) })).sort((a, b) => b.weeks.reduce((x, y) => x + y, 0) - a.weeks.reduce((x, y) => x + y, 0)) };
+        members: mates.map(m => ({ name: nameOf(m.name), me: m.uid === u.id, weeks: L.weeks.map(w => m.week <= w ? (L.vals[w] || {})[m.game_uid] || 0 : 0) })).sort((a, b) => b.weeks.reduce((x, y) => x + y, 0) - a.weeks.reduce((x, y) => x + y, 0)) };
     }
   }
   return json(out);
@@ -152,7 +152,7 @@ const PLAYED = weeks => `EXISTS (SELECT 1 FROM json_each('${JSON.stringify(weeks
 async function join(db, u, b, region, now) {
   const id = String(b.game_uid || ""), club = String(b.club || ""), month = monthNow(now, region), weeks = weeksOf(month), wk = ccWeek(now, region);
   if (!/^\d{1,20}$/.test(id) || !/^[1-9]\d{0,19}$/.test(club)) return err("bad_club");
-  const name = clean(b.name, 24).replace(/\n/g, " "); if (name && hasLink(name)) return err("bad_name");
+  const name = nameOf(line(b.name, 24), ""); if (name && hasLink(name)) return err("bad_name");
   if (u.ban) return err("banned", 403);
   const t = await take(db, u.id, "p-war", 20, 36e5); if (!t) return err("limit", 429);
   // Eintragen, wechseln und Clubname in einem Zug: nur mit dem eigenen Spielkonto, und wer schon einen Wert hat, bleibt, wo er ist
@@ -190,7 +190,7 @@ export async function onRequest({ request: req, env }) {
       if (q.get("mod")) {
         if (!u || !u.admin) return err("forbidden", 403);
         const month = /^\d{4}-\d\d$/.test(q.get("month") || "") ? q.get("month") : monthNow(now, region), L = await load(db, region, month);
-        return json({ region, month, weeks: L.weeks, rows: L.rows.map(r => ({ game_uid: r.game_uid, name: r.name || "?", club: r.club, cname: L.names.get(r.club) || "", out: !!r.out, weeks: L.weeks.map(w => (L.vals[w] || {})[r.game_uid] || 0) })) });
+        return json({ region, month, weeks: L.weeks, rows: L.rows.map(r => ({ game_uid: r.game_uid, name: nameOf(r.name), club: r.club, cname: L.names.get(r.club) || "", out: !!r.out, weeks: L.weeks.map(w => (L.vals[w] || {})[r.game_uid] || 0) })) });
       }
       return await view(db, u, region, q.get("month"), now);
     }
@@ -204,7 +204,7 @@ export async function onRequest({ request: req, env }) {
       if (!u.admin) return err("forbidden", 403);
       if (b.op === "out") await db.prepare(`UPDATE client_wars SET out = ? WHERE region = ? AND month = ? AND game_uid = ?`).bind(b.on ? 1 : 0, region, String(b.month || ""), String(b.game_uid || "")).run();
       else await db.prepare(`INSERT INTO client_war_clubs (region, club, name, uid, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(region, club) DO UPDATE SET name = excluded.name, uid = excluded.uid`)
-        .bind(region, String(b.club || "").slice(0, 20), clean(b.name, 24) || null, u.id, now).run();
+        .bind(region, String(b.club || "").slice(0, 20), nameOf(line(b.name, 24), "") || null, u.id, now).run();
       LISTS.clear(); return json({ ok: true });
     }
     return err("bad_op");

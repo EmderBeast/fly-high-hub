@@ -4,7 +4,7 @@
 //   GET  /api/client/people                      → {me:{…eigenes Profil, vis, show, media:{pic:{id,state},banner:{…}}, blocks:[…]}}
 //   GET  /api/client/people?code=ABCD-EFGH       → {person}       ein anderer, über seinen Freundescode
 //   GET  /api/client/people?msg=<nr>             → {person}       der Absender einer Chat-Nachricht, die man sehen kann
-//   GET  /api/client/people?img=<id>             → das Bild, wenn man das Profil sehen darf
+//   GET  /api/client/people?img=<id>             → das Bild, wenn man das Profil sehen darf; mit der Nummer aus avatar das von Discord
 //   POST {op:"save", bio, vis:"friends"|"all"|"off", show:{sim,cc,peak}}
 //   POST ?up=pic|banner   (Bilddaten als Body)   PNG/JPG bis 2 MB, GIF bis 4 MB → {id, state:"ok"|"wait"} | 422 {error:"not_allowed", why}
 //   POST {op:"unset", kind:"pic"|"banner"}
@@ -19,7 +19,7 @@
 // ja → sofort sichtbar, nein → nicht gespeichert, unsicher oder Prüfung nicht möglich → wartet auf Emder. Animierte GIFs warten
 // immer: die KI sieht nur das erste Bild. Bis zur Freigabe sieht es nur der Besitzer.
 // Einstellungen (alle optional): PEOPLE_OFF=1 schaltet ab, PEOPLE_MODEL (claude-haiku-5-5), PEOPLE_AI_DAY (200 Prüfungen am Tag).
-import { json, err, userOf, ensurePeople, readJson, rate, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, readJson, rate, clean, nameOf, newId, faces, FACE, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
 import { readBytes, badBody } from "../../../chat-api/body.js";
 import { claude } from "../../../chat-api/claude.js";
 import { take } from "../../../chat-api/limit.js";
@@ -34,7 +34,6 @@ const ensureMedia = tables([
   `CREATE INDEX IF NOT EXISTS client_media_state ON client_media(state, at)`,
   `CREATE TABLE IF NOT EXISTS client_media_parts (id TEXT NOT NULL, n INTEGER NOT NULL, data BLOB, PRIMARY KEY (id, n))`
 ]);
-const newId = () => { const A = "abcdefghijkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(16)); return [...b].map(x => A[x % 32]).join(""); };
 const IMG = /^[a-z2-9]{16}$/;
 
 // ---------------------------------------------------------------- Bilddaten: Art erkennen, Zusatzdaten entfernen
@@ -126,15 +125,24 @@ async function checkAndKeep(env, db, u, kind, img) {
   await db.batch([...st, ...drop(db, `uid = ? AND kind = ? AND id != ?${state === "ok" ? "" : ` AND state IN ('wait', 'no')`}`, u.id, kind, id)]);
   return json({ id, state });
 }
+const PICTURE = { "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; sandbox", "content-disposition": "inline" };
+/** Das Discord-Bild neben einem Namen (faces). Der Hub holt es selbst: so sieht der Zuschauer die Konto-ID nicht, und Discord nicht den Zuschauer. */
+async function discordPicture(avatar) {
+  if (!/^\d{5,25}\/(a_)?[0-9a-f]{32}$/.test(avatar || "")) return err("not_found", 404);
+  const r = await fetch(`https://cdn.discordapp.com/avatars/${avatar}.png?size=64`, { signal: AbortSignal.timeout(8000), cf: { cacheEverything: true, cacheTtl: 86400 } });
+  if (r.ok && /^image\//.test(r.headers.get("content-type") || "")) return new Response(r.body, { headers: { ...PICTURE, "content-type": "image/png", "cache-control": "private, max-age=86400" } });
+  if (r.body) await r.body.cancel();
+  return r.status === 404 ? err("not_found", 404) : err("off", 502);
+}
 async function image(db, u, id) {
   if (!IMG.test(id)) return err("not_found", 404);
-  const m = await db.prepare(`SELECT * FROM client_media WHERE id = ?`).bind(id).first();
+  const [[m], [face]] = (await db.batch([db.prepare(`SELECT * FROM client_media WHERE id = ?`).bind(id), db.prepare(`SELECT u.avatar FROM client_people p JOIN users u ON u.id = p.uid WHERE p.face = ?`).bind(id)])).map(r => r.results);
+  if (face) return discordPicture(face.avatar);
   if (!m) return err("not_found", 404);
   if (!u.admin && m.uid !== u.id && (m.state !== "ok" || !(await maySee(db, u, m.uid)).ok)) return err("not_found", 404);
   const rs = await db.prepare(`SELECT data FROM client_media_parts WHERE id = ? ORDER BY n`).bind(id).all(), data = join((rs.results || []).map(r => new Uint8Array(r.data)));
   if (data.length !== m.size) return err("not_found", 404);      // eben ersetzt: nie ein leeres Bild, der Browser würde es sich merken
-  return new Response(data, { headers: { "content-type": m.type, "cache-control": "private, max-age=600",
-    "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; sandbox", "content-disposition": "inline" } });
+  return new Response(data, { headers: { ...PICTURE, "content-type": m.type, "cache-control": "private, max-age=600" } });
 }
 
 // ---------------------------------------------------------------- Profile
@@ -162,9 +170,10 @@ async function stats(db, uid, show) {
   return out;
 }
 async function personOf(db, u, uid) {
-  const [who, s] = await Promise.all([db.prepare(`SELECT name, avatar, created FROM users WHERE id = ?`).bind(uid).first(), maySee(db, u, uid)]);
+  const [who, s] = await Promise.all([db.prepare(`SELECT id AS uid, name, created, ${FACE("users.id")} FROM users WHERE id = ?`).bind(uid).first(), maySee(db, u, uid)]);
   if (!who || s.gone) return null;
-  const base = { name: who.name || "?", avatar: who.avatar || "", friend: s.friend, self: uid === u.id };
+  await faces(db, [who]);
+  const base = { name: nameOf(who.name), avatar: who.avatar, friend: s.friend, self: uid === u.id };
   if (!s.ok) return { ...base, closed: true };
   const [m, badges, st] = await Promise.all([mediaOf(db, uid, false), one(db, `SELECT data FROM client_badges WHERE uid = ?`, uid), stats(db, uid, showOf(s.p.show))]);
   return { ...base, bio: s.p.bio || "", since: who.created || 0, pic: m.pic ? m.pic.id : "", banner: m.banner ? m.banner.id : "",
@@ -174,7 +183,7 @@ async function mine(db, u) {
   const p = await db.prepare(`SELECT * FROM client_people WHERE uid = ?`).bind(u.id).first() || {};
   const [bl, media, st] = await Promise.all([db.prepare(`SELECT s.code, us.name FROM client_blocks b JOIN users us ON us.id = b.b LEFT JOIN client_social s ON s.uid = b.b WHERE b.a = ? ORDER BY b.at DESC LIMIT 100`).bind(u.id).all(),
     mediaOf(db, u.id, true), stats(db, u.id, showOf(p.show))]);
-  return json({ me: { name: u.name, avatar: u.avatar, bio: p.bio || "", vis: p.vis || "friends", show: showOf(p.show), hidden: !!p.hidden, ban: u.ban, admin: u.admin, media, blocks: bl.results || [], stats: st } });
+  return json({ me: { name: u.name, avatar: u.avatar, bio: p.bio || "", vis: p.vis || "friends", show: showOf(p.show), hidden: !!p.hidden, ban: u.ban, admin: u.admin, media, blocks: (bl.results || []).map(r => ({ ...r, name: nameOf(r.name) })), stats: st } });
 }
 const row = (db, uid) => db.prepare(`INSERT OR IGNORE INTO client_people (uid) VALUES (?)`).bind(uid);
 /** Wen eine Anfrage meint: Freundescode oder Absender einer Nachricht aus einem Raum, den man lesen darf. */

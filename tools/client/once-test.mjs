@@ -52,7 +52,7 @@ for (const [file, table, path, init] of LIST) {
   b.fail.on = re; const bad = await ask(m2, path, init, b.db); b.fail.on = null;
   const good = await ask(m2, path, init, b.db), there = !!b.raw.prepare(`SELECT 1 FROM sqlite_master WHERE name = ?`).get(table); mute = false;
   ok(hung === "hängt" && typeof second === "number" && second !== 500, `${file}: Aufruf nach einem abgebrochenen: ${second}`);
-  ok((bad === 500 || file.includes("/stats/")) && typeof good === "number" && good !== 500 && there, `${file}: Aufruf nach einem gescheiterten: ${good}`);
+  ok((bad >= 500 || file.includes("/stats/")) && typeof good === "number" && good !== 500 && there, `${file}: Aufruf nach einem gescheiterten: ${good}`);
 }
 console.log = quiet;
 

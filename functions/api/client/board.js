@@ -14,6 +14,7 @@ import { readJson, badBody } from "../../../chat-api/body.js";
 import { tokenUser, sessionUid } from "../../../chat-api/token.js";
 import { tables } from "../../../chat-api/once.js";
 import { memo } from "../../../chat-api/memo.js";
+import { nameOf } from "../../../chat-api/people.js";
 const REGIONS = new Set(["gl", "jp", "pgl", "pjp"]);
 const BOARD = { cc: { max: 1e11, keep: "max" }, peak: { max: 1e7, keep: "last" }, mg: { max: 100, keep: "last" }, peakdef: { max: 100, keep: "last" } };
 const PEAKDEF_MIN = 10;
@@ -159,7 +160,7 @@ async function page(db, { kind, region, week, sort, offset }) {
       SELECT l.place, ${show} FROM l CROSS JOIN ${table} b ON ${key("b", "l")} ${prof} ORDER BY l.${SORT[sort]}, l.place`;
   const rows = (await db.prepare(sql).bind(kind, region, offset, ...(week ? [week] : [])).all()).results || [];
   return { kind, region, ...(week ? { week } : {}), at: Date.now(), hasMore: rows.length > 100, rows: rows.slice(0, 100).map((r, i) => ({
-    rank: r.place || offset + i + 1, name: r.name, cos: JSON.parse(r.cos || "{}"), value: r.value, extra: r.extra || "", at: r.at, ...(week ? { previous: r.previous } : {}) })) };
+    rank: r.place || offset + i + 1, name: nameOf(r.name), cos: JSON.parse(r.cos || "{}"), value: r.value, extra: r.extra || "", at: r.at, ...(week ? { previous: r.previous } : {}) })) };
 }
 // Platz in der Region für alle, die in dieser Woche einen Club angegeben haben: {total, by: {Spieler-ID: [Platz, Wert]}}. Dafür muss man einmal
 // durch die ganze Woche, darum gilt das Ergebnis für alle Clubs und ein paar Minuten. Wer weiter hinten steht als PLACES, bekommt keinen Platz.
@@ -195,7 +196,7 @@ async function clubView(req, db, url, { region, week, sort, offset }) {
     ORDER BY c.week DESC,c.updated DESC,c.game_uid`).bind(uid,region,current,current).all();
   const own = new Map();
   for (const row of mine) {
-    if (!own.has(row.game_uid)) own.set(row.game_uid, {id:row.game_uid,name:row.name,history:[]});
+    if (!own.has(row.game_uid)) own.set(row.game_uid, {id:row.game_uid,name:nameOf(row.name),history:[]});
     own.get(row.game_uid).history.push({week:row.week,value:row.value});
   }
   const accounts = [...own.values()], ref = url.searchParams.get("review");
@@ -217,7 +218,7 @@ async function clubView(req, db, url, { region, week, sort, offset }) {
   return json({ kind: "cc", region, week, joined: true, account: own.get(selected).name,
     standing: { regionRank: me ? me.place : null, regionTotal: all.length ? total : null, total: all.length, rank: me ? me.rank : null, best: all.length ? all[0].value : null },
     accounts, selected, at: Date.now(), hasMore: list.length > offset + 100,
-    rows: list.slice(offset, offset + 100).map(r => ({ rank: r.rank, regionRank: r.place, review: r.review, name: r.name, cos: JSON.parse(r.cos || "{}"), value: r.value, extra: "", at: r.at, previous: r.previous, mine: r.game_uid === selected })) });
+    rows: list.slice(offset, offset + 100).map(r => ({ rank: r.rank, regionRank: r.place, review: r.review, name: nameOf(r.name), cos: JSON.parse(r.cos || "{}"), value: r.value, extra: "", at: r.at, previous: r.previous, mine: r.game_uid === selected })) });
 }
 async function get(env, url, req) {
   const kind = url.searchParams.get("kind") || "cc", region = url.searchParams.get("region") || "gl", db = env.ACCOUNTS_DB;

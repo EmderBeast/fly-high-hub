@@ -12,6 +12,7 @@
 //   POST /api/client/social {op:"invite_done", id}                    Einladung gesehen/erledigt
 // Der Freundescode ("ABCD-EFGH") wird beim ersten Aufruf angelegt. Status sehen nur bestätigte Freunde.
 import { ensureDuel, duelsQ, duelList } from "./duel.js";
+import { ensurePeople, line, nameOf, faces, FACE } from "../../../chat-api/people.js";
 import { take } from "../../../chat-api/limit.js";
 import { tokenUser } from "../../../chat-api/token.js";
 import { tables } from "../../../chat-api/once.js";
@@ -33,7 +34,7 @@ const err = (m, s = 400) => json({ error: m }, s);
 const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newCode = () => { const b = crypto.getRandomValues(new Uint8Array(8)), s = [...b].map(x => A[x % A.length]).join(""); return s.slice(0, 4) + "-" + s.slice(4); };
 const normCode = c => { const s = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); return s.length === 8 ? s.slice(0, 4) + "-" + s.slice(4) : null; };
-const str = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n) : "";
+const str = (v, n) => typeof v === "string" ? line(v, n) : "";
 
 async function myCode(db, uid) {
   const row = await db.prepare(`SELECT code FROM client_social WHERE uid = ?`).bind(uid).first();
@@ -49,17 +50,18 @@ async function myCode(db, uid) {
 }
 async function byCode(db, code) {
   const c = normCode(code); if (!c) return null;
-  return db.prepare(`SELECT s.uid, s.code, u.name, u.avatar FROM client_social s JOIN users u ON u.id = s.uid WHERE s.code = ?`).bind(c).first();
+  const r = await db.prepare(`SELECT s.uid, s.code, u.name FROM client_social s JOIN users u ON u.id = s.uid WHERE s.code = ?`).bind(c).first();
+  return r && { ...r, name: nameOf(r.name) };
 }
 const person = (r, now) => {
   let p = null; try { p = r.presence ? JSON.parse(r.presence) : null; } catch (e) {}
   const online = !!(r.seen && now - r.seen < ONLINE_MS && p && p.state !== "offline");
-  return { code: r.code, name: r.name, avatar: r.avatar, online, seen: r.seen || 0, presence: online ? p : null, badge: p && p.badge || "" };
+  return { code: r.code, name: nameOf(r.name), avatar: r.avatar, online, seen: r.seen || 0, presence: online ? p : null, badge: p && p.badge || "" };
 };
 
 async function view(db, user) {
   const now = Date.now(), code = await myCode(db, user.id);
-  const cols = `f.state, f.at, s.code, s.presence, s.seen, u.name, u.avatar`;
+  const cols = `f.state, f.at, s.code, s.presence, s.seen, u.id AS uid, u.name, ${FACE("u.id")}`;
   const [out, inc, inv, duels] = await db.batch([
     db.prepare(`SELECT ${cols} FROM client_friends f JOIN client_social s ON s.uid = f.b JOIN users u ON u.id = s.uid WHERE f.a = ?`).bind(user.id),
     // Anfragen kann jeder schicken, der den Code kennt: gezeigt werden die neuesten
@@ -67,14 +69,15 @@ async function view(db, user) {
     db.prepare(`SELECT i.id, i.data, i.at, s.code, u.name FROM client_invites i JOIN client_social s ON s.uid = i.src JOIN users u ON u.id = i.src
       WHERE i.dst = ?1 AND i.at > ?2 AND NOT EXISTS (SELECT 1 FROM client_blocks x WHERE (x.a = ?1 AND x.b = i.src) OR (x.a = i.src AND x.b = ?1)) ORDER BY i.at DESC LIMIT 20`).bind(user.id, now - INVITE_TTL),
     duelsQ(db, user.id, now)]);   // 1v1 gleich mit, damit der Client dafür nicht extra fragen muss
-  const friends = [], outgoing = [], incoming = inc.results || [];
+  const friends = [], outgoing = [], incoming = inc.results || [], vs = duels.results || [];
   for (const r of out.results || []) (r.state === "ok" ? friends : outgoing).push(r);
+  await faces(db, [...friends, ...incoming, ...vs]);
   return json({
-    me: { code, name: user.name, avatar: user.avatar }, duels: duelList(duels, user.id),
+    me: { code, name: nameOf(user.name), avatar: user.avatar }, duels: duelList(vs, user.id),
     friends: friends.map(r => person(r, now)).sort((x, y) => (y.online - x.online) || (y.seen - x.seen)),
-    incoming: incoming.map(r => ({ code: r.code, name: r.name, avatar: r.avatar, at: r.at })),
-    outgoing: outgoing.map(r => ({ code: r.code, name: r.name, at: r.at })),
-    invites: (inv.results || []).map(r => { let d = {}; try { d = JSON.parse(r.data || "{}"); } catch (e) {} return Object.assign({ id: r.id, at: r.at, from: { code: r.code, name: r.name } }, d); })
+    incoming: incoming.map(r => ({ code: r.code, name: nameOf(r.name), avatar: r.avatar, at: r.at })),
+    outgoing: outgoing.map(r => ({ code: r.code, name: nameOf(r.name), at: r.at })),
+    invites: (inv.results || []).map(r => { let d = {}; try { d = JSON.parse(r.data || "{}"); } catch (e) {} return Object.assign({ id: r.id, at: r.at, from: { code: r.code, name: nameOf(r.name) } }, d); })
   });
 }
 
@@ -139,7 +142,7 @@ export async function onRequest(ctx) {
   const { request: req, env } = ctx, db = env.ACCOUNTS_DB;
   if (!db) return err("off", 503);
   try {
-    await ensure(db); await ensureDuel(db);
+    await ensurePeople(db); await ensure(db); await ensureDuel(db);
     const user = await tokenUser(req, db);
     if (!user) return err("token", 401);
     if (req.method === "GET") return await view(db, user);

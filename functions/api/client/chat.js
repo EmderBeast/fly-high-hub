@@ -11,7 +11,7 @@
 //   POST {op:"seen", room:<Freundescode>, id}
 // Regeln: 10 Nachrichten in der Minute, 500 Zeichen, Links in den ersten 3 Tagen nach der Anmeldung im Hub gesperrt, blockierte
 // Nutzer sehen einander nicht. Gelöscht wird nach 30 Tagen (main, help) und 90 Tagen (friends, privat).
-import { json, err, userOf, ensurePeople, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, clean, nameOf, faces, FACE, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
 import { take } from "../../../chat-api/limit.js";
 import { tables } from "../../../chat-api/once.js";
@@ -38,11 +38,11 @@ async function list(db, u, q) {
   const R = await roomOf(db, u, q.get("room") || "main"); if (!R) return err("no_room", 404);
   const after = Math.floor(+q.get("after") || 0), before = Math.floor(+q.get("before") || 0);
   // ?2 ist immer gebunden (auch wenn der Raum es nicht braucht), ?3 ist die Grenze
-  const rs = await db.prepare(`SELECT c.id, c.uid, c.at, c.body, c.hidden, us.name, us.avatar FROM client_chat c JOIN users us ON us.id = c.uid
+  const rs = await db.prepare(`SELECT c.id, c.uid, c.at, c.body, c.hidden, us.name, ${FACE("c.uid")} FROM client_chat c JOIN users us ON us.id = c.uid
     WHERE ${R.where} AND ?2 != '' AND c.id ${before ? "<" : ">"} ?3 AND ${NOT_BLOCKED} AND (c.hidden = 0 OR c.uid = ?1 OR ?4 = 1) ORDER BY c.id ${after && !before ? "ASC" : "DESC"} LIMIT ${PAGE}`)
     .bind(u.id, R.room, before || after, u.admin ? 1 : 0).all();
-  const rows = rs.results || []; if (!(after && !before)) rows.reverse();
-  return json({ msgs: rows.map(r => ({ id: r.id, name: r.name || "?", avatar: r.avatar || "", at: r.at, body: r.body, mine: r.uid === u.id, ...(r.hidden ? { hidden: true } : {}) })),
+  const rows = await faces(db, rs.results || []); if (!(after && !before)) rows.reverse();
+  return json({ msgs: rows.map(r => ({ id: r.id, name: nameOf(r.name), avatar: r.avatar, at: r.at, body: r.body, mine: r.uid === u.id, ...(r.hidden ? { hidden: true } : {}) })),
     last: rows.length ? rows[rows.length - 1].id : after, me: { admin: u.admin, ban: u.ban, links: !isNew(u) } });
 }
 async function send(db, u, b) {
@@ -78,11 +78,12 @@ async function sum(db, u, q) {
   const [main, help, friends, dm] = (await db.batch([n(`c.room = 'main'`, "main"), n(`c.room = 'help'`, "help"), n(`c.room IN (SELECT 'f:' || b FROM client_friends WHERE a = ?1 AND state = 'ok')`, "friends"),
     // je Freund die letzte Nachricht und was seit dem letzten Öffnen neu ist (Raumname wie dmRoom)
     db.prepare(`WITH f AS (SELECT b AS uid, 'd:' || MIN(?1, b) || ':' || MAX(?1, b) AS room FROM client_friends WHERE a = ?1 AND state = 'ok')
-      SELECT s.code, us.name, us.avatar, l.id AS last, l.at, (SELECT COUNT(*) FROM (SELECT 1 FROM client_chat c WHERE c.room = f.room AND c.id > COALESCE((SELECT id FROM client_chat_seen WHERE uid = ?1 AND room = f.room), 0)
+      SELECT f.uid, s.code, us.name, ${FACE("f.uid")}, l.id AS last, l.at, (SELECT COUNT(*) FROM (SELECT 1 FROM client_chat c WHERE c.room = f.room AND c.id > COALESCE((SELECT id FROM client_chat_seen WHERE uid = ?1 AND room = f.room), 0)
           AND c.uid != ?1 AND c.hidden = 0 LIMIT 99)) AS new
       FROM f JOIN client_social s ON s.uid = f.uid JOIN users us ON us.id = f.uid JOIN client_chat l ON l.id = (SELECT c.id FROM client_chat c WHERE c.room = f.room AND c.hidden = 0 ORDER BY c.id DESC LIMIT 1)
       ORDER BY l.id DESC`).bind(u.id)])).map(r => r.results);
-  return json({ main: main[0].n, help: help[0].n, friends: friends[0].n, dm: dm.map(r => ({ code: r.code, name: r.name, avatar: r.avatar || "", last: r.last, at: r.at, new: r.new })) });
+  await faces(db, dm);
+  return json({ main: main[0].n, help: help[0].n, friends: friends[0].n, dm: dm.map(r => ({ code: r.code, name: nameOf(r.name), avatar: r.avatar, last: r.last, at: r.at, new: r.new })) });
 }
 /** Eine Nachricht, wenn man sie sehen darf (melden, löschen). */
 async function see(db, u, id) {

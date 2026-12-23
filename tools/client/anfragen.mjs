@@ -55,6 +55,7 @@ await must("club", "client/board", "", { as: 0, method: "PUT", body: { kind: "cl
 await must("aufstellung", "client/board", "?review=1", { as: 0, method: "PUT", body: { kind: "review", region: "gl", game_uid: "900", value: 5000, t: Date.now(), subs: [], replay: [[1, true, 1, 1101, [], [], false]] } });
 const L = (await must("verbinden", "client:link/start", "", { body: { v: 2 } })), LK = new URL(L.url).searchParams.get("k"), L2 = await must("verbinden", "client:link/start", "", { body: { v: 2 } });
 raw.prepare(`UPDATE client_links SET uid = ? WHERE code = ?`).run(uid[2], L2.code);
+for (let i = 0; i < 6; i++) await must("Nummern der Bilder", "client/social", "", { as: i });
 raw.exec(`INSERT INTO client_war_final (region, month, data, at) VALUES ('gl', '2026-11', '{"clubs":[],"few":0}', 1); DELETE FROM rate_limits`); w.snap(); console.log = say;
 
 // name, Dienst, Frage, Optionen; dann: free = Zähler, der bei einem Fehler zurückgeht; again = Antworten, die beim zweiten Versuch auch richtig sind
