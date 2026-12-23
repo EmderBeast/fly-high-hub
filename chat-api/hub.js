@@ -1,6 +1,6 @@
 // Kopie von hfh-discord-bot/src/hub.js für den Web-Chat. Wissen aus dem Fly High Hub (wissen-hub/hub.json, erzeugt mit tools/hub-wissen.cjs):
 // - searchWiki(query): Tierlisten-Test je Charakter (warum so gerankt), Spieler, Skills, Memories, Coaches, Bonds, Kollektionen, Schulen, Exercising, Codes (für das Tool search_wiki)
-// - bannerOverview(now): laufende und kommende Banner Global + JP, bald in Global, CC-Gegner der Woche (kommt in jeden Prompt)
+// - bannerOverview(now): laufende und kommende Banner und Events Global + JP, bald in Global, CC-Gegner der Woche (kommt in jeden Prompt)
 
 // hub.json (Wiki, aus dem Hub) + tiertest.json (Tierlisten-Test des CC-Simulators, tools/tiertest-wissen.cjs)
 // + extra.json (Peak-Tierliste/-Potentials/-Rollen, Bald in Global, CC-Resonanz/Memory; tools/hub-extra.cjs)
@@ -144,26 +144,41 @@ export function versionNote(H, query) {
 }
 
 const D = (s) => String(s || "").slice(0, 10);
+// Zeiten in den Spieltabellen: Global = UTC, Japan = japanische Zeit (UTC+9)
+const gameTime = (now, reg) => new Date(now.getTime() + (reg === "jp" ? 9 * 36e5 : 0)).toISOString().slice(0, 16);
+// Events in einer Zeile je Region: was läuft (bis wann) und was in den nächsten 30 Tagen beginnt (ab wann, ohne die, die alle zwei Wochen
+// wiederkommen). Jeder Name nur einmal, mit allen Enden bzw. dem ersten Anfang. Belohnungen stehen in den Einträgen der Suche.
+function eventLines(H, reg, label, now) {
+  const all = (H.events || {})[reg] || [], iso = gameTime(now, reg), soon = gameTime(new Date(now.getTime() + 30 * 864e5), reg), cur = new Map(), next = new Map();
+  for (const [s, e, n, often] of all) {
+    if (s <= iso && iso <= e) cur.set(n, [...(cur.get(n) || []), D(e)]);
+    else if (s > iso && s <= soon && !often && !next.has(n)) next.set(n, `${s === e ? "on" : "from"} ${D(s)}`);
+  }
+  const say = (m) => m.join(", ") || "none known";
+  return `${label} events running now: ${say([...cur].map(([n, t]) => `${n} (until ${[...new Set(t)].join(" and ")})`))}. ` +
+    `${label} events coming next: ${say([...next].map(([n, t]) => `${n} (${t})`))}.`;
+}
 export function bannerOverview(DATA, now = new Date()) {
   const H = load(DATA); if (!H) return "";
-  const iso = now.toISOString().slice(0, 16), today = iso.slice(0, 10);
+  const today = now.toISOString().slice(0, 10);
   const nm = {}; H.release.forEach((c) => { nm[c.id] = c.name; });
   const who = (b) => b.c.map((id) => nm[id] || id).join(", ");
   const line = (b) => `- ${D(b.s)} – ${D(b.e)}: ${who(b)} (${b.kind} banner "${b.name}")`;
   const part = (reg, label) => {
-    const all = H.banners[reg] || [];
+    const all = H.banners[reg] || [], iso = gameTime(now, reg);
     const cur = all.filter((b) => b.s <= iso && iso <= b.e), next = all.filter((b) => b.s > iso).slice(0, 8);
     return `${label} running now:\n${cur.map(line).join("\n") || "- none known"}\n${label} coming next (from the game files, can still change):\n${next.map(line).join("\n") || "- none known yet"}`;
   };
   const soon = H.release.filter((c) => !c.gl && c.glEst).sort((a, b) => (a.glEst < b.glEst ? -1 : 1))
     .map((c) => `- ${c.name}: JP ${c.jp}, Global estimated ≈ ${c.glEst}`).join("\n");
-  // CC-Gegner: Woche ab Mo 09.11.2026 = Nekoma (Index 2)
-  const mon = (d) => { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7)); return x; };
-  const wk = Math.round((mon(now) - Date.UTC(2026, 10, 9)) / (7 * 864e5)), i = ((2 + wk) % 8 + 8) % 8;
+  // CC-Gegner: Woche ab Mo 09.11.2026 = Nekoma (Index 2), Wechsel montags um 06:00 UTC (wie CC_ANCHOR in wiki/lib/wiki.js)
+  const wk = Math.floor((now.getTime() - Date.UTC(2026, 10, 9, 6)) / (7 * 864e5)), i = ((2 + wk) % 8 + 8) % 8;
   const order = H.ccOrder || [];
   return `Today is ${today}. Banner plan from the Fly High Hub wiki (tab Release-Plan, data ${H.relMade}):
 ${part("gl", "Global")}
 ${part("jp", "JP")}
+${eventLines(H, "gl", "Global", now)}
+${eventLines(H, "jp", "JP", now)}
 Not in Global yet (estimated Global date = JP date + ${H.lag} days, median of the last releases):
 ${soon || "- none"}
 Club Contest opponent school this week: ${order[i] || "?"}, next week: ${order[(i + 1) % 8] || "?"}.`;

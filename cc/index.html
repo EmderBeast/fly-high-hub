@@ -15217,8 +15217,9 @@ const RULES = [
   R(5304, 'R2', ['Am Rundenende bekommen Spieler mit höchstens 30 % Awareness +30 % Strength, Spieler mit Debuff +30 % Spirit.', 'At the end of the round players with at most 30 % Awareness get +30 % Strength, players with a debuff +30 % Spirit.']),
   R(5304, 'R4', ['Nach seiner ersten Runde verlieren alle eigenen Spieler ihre Debuffs; ihre Awareness sinkt um 100 %, ihre Strength steigt um 60 %, solange er auf dem Feld steht.', 'After his first round all players of his side lose their debuffs; their Awareness drops by 100 % and their Strength rises by 60 % while he is on the court.']),
   R(5802, 'S2', ['Sein Block-Skill wird um 150 % stärker, wenn die anderen vorne auch Block-Skills haben: {N}.', 'His block skill gets 150 % stronger when the others in the front row have block skills too: {N}.'], x => x.o.filter(i => has(i, 'Block')), {rev: true}),
-  R(5802, 'S1,S3', ['Wer punktet, bekommt [Scoring Ace] (+500 Grundwerte, die nächsten 2 Ballberührungen +60 %). Lev übernimmt die Hälfte der Werte dieses Spielers.', 'Whoever scores gets [Scoring Ace] (+500 basic stats, the next 2 touches +60 %). Lev takes over half of that player\'s stats.']),
+  R(5802, 'S1,S3', ['Wer punktet, bekommt [Scoring Ace] (+1000 Grundwerte, die nächsten 2 Ballberührungen +60 %). Lev übernimmt die Hälfte der Werte dieses Spielers.', 'Whoever scores gets [Scoring Ace] (+1000 basic stats, the next 2 touches +60 %). Lev takes over half of that player\'s stats.']),
   R(5802, 'R2', ['[Scoring Ace] gibt zusätzlich +15 % Grundwerte und am Rundenende 5 Ausdauer.', '[Scoring Ace] also gives +15 % basic stats and 5 stamina at the end of the round.']),
+  R(5802, 'R4', ['Solange Lev auf dem Feld steht, bekommen alle dort +20 % Power je PERFECT-Berührung des Teams im Ballwechsel. Der [Scoring Ace] bekommt je eigenem Punkt +5 % Strength und Spirit (bis 50 %).', 'While Lev is on the court, everyone there gets +20 % power per PERFECT touch of the team in the rally. The [Scoring Ace] gets +5 % Strength and Spirit per own point (up to 50 %).']),
   R(5902, 'S1,R4', ['Zuspiele aller Spieler sind 60 % stärker. Nutzt jemand ein Quick-Skill, bekommt er +40 % Strength, bei einem Schlag, der Blocks ignoriert, weitere 60 %. Quick-Skills haben hier {N}.',
     'Everyone\'s sets are 60 % stronger. Whoever uses a quick skill gets +40 % Strength, another 60 % when the spike ignores blocks. Quick skills here: {N}.'], x => x.o.filter(i => has(i, 'Quick Attack'))),
   R(5902, 'S3', ['Jedes Zuspiel-Skill gibt den anderen [Domination] (+2000 Zuspiel). Setzt einer mit [Domination], sind Zuspiel und Schlag kritisch, und alle bekommen bis +40 % Zuspiel und Quick Attack. Zuspiel-Skills haben hier {N}.', 'Every set skill gives the others [Domination] (+2000 set). When a player with [Domination] sets, set and spike are critical and everyone gets up to +40 % set and Quick Attack. Set skills here: {N}.'], x => x.o.filter(i => has(i, 'Set'))),
@@ -15821,15 +15822,14 @@ function ensureFixed(pr) {
 const pageCC = () => verCC(Object.assign(HFH.defaultCC(), {oppSpecialty: 'always'}));
 // 17.12.2026 (hub only, keep with the next build): the opponent of the running Club Contest week as the page's default for new
 // visitors. A streamer's first result was 41 % too low because the page stood on another opponent/mode than his real CC.
-// Order and anchor as in wiki/lib/wiki.js (CC_ORDER, CC_ANCHOR: Monday 09.11.2026 = Nekoma; the school changes on Monday),
+// Order and anchor as in wiki/lib/wiki.js (CC_ORDER, CC_ANCHOR: Monday 09.11.2026 = Nekoma; the school changes on Monday at 06:00 UTC),
 // specialty per school as in SPEC_OPTS below. Global only (VER.v 'gl'); the JP order is not known.
 // S.cc.oppWeek = the user's CC opponent is "this week": set at the start for a visitor without saved rules, by the choice
 // "Diese Woche" in the opponent lists and by "Standardwerte"; any other choice there turns it off. Fixed tabs, the Team Coach's
 // opponent runs and the Specialty Trial still set S.cc.oppSpecialty themselves (setOpp).
 const CC_WEEK = [['Karasuno', 'quick'], ['Aoba Johsai', 'power'], ['Nekoma', 'receive'], ['Date Kogyo', 'block'], ['Shiratorizawa', 'power'], ['Fukurodani', 'power'], ['Johzenji', 'power'], ['Inarizaki', 'quick']];
 function ccWeekBoss(d) {
-  d = d || new Date(); const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
-  const wk = Math.round((x - new Date(2026, 10, 9)) / (7 * 864e5)), e = CC_WEEK[((2 + wk) % 8 + 8) % 8];
+  const wk = Math.floor(((d || new Date()) - Date.UTC(2026, 10, 9, 6)) / (7 * 864e5)), e = CC_WEEK[((2 + wk) % 8 + 8) % 8];
   return {school: e[0], spec: e[1]};
 }
 const CC_FRESH = store.get('cc', null) == null;

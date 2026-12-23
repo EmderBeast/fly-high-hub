@@ -92,6 +92,9 @@ function capOf(cards, coaches, lineup) {
   // Reihenfolge wie im Wiki: Woche ab Mo 09.11.2026 Nekoma (Receive), ab 14.12.2026 Inarizaki (Quick), ab 21.12.2026 Karasuno (Quick), ab 28.12.2026 Aoba Johsai (Power)
   const rota = await p.evaluate(() => [[2026, 10, 9], [2026, 10, 15], [2026, 10, 16], [2026, 11, 14], [2026, 11, 20], [2026, 11, 21], [2026, 11, 28]].map(([y, m, d]) => { const o = document.querySelector('#oppSpec'), N = Date; let t = ''; try { window.Date = class extends N { constructor(...a) { if (a.length) super(...a); else super(y, m, d, 12); } }; HFH.ccApi().renderAll(); t = document.querySelector('#oppSpec').options[0].textContent; } finally { window.Date = N; } return t.replace(/^(This week|Diese Woche): /, ''); }).join(' | '));
   ok(rota === 'Nekoma (Receive) | Nekoma (Receive) | Date Kogyo (Block) | Inarizaki (Quick) | Inarizaki (Quick) | Karasuno (Quick) | Aoba Johsai (Power)', 'Wochen-Reihenfolge wie im Wiki, Wechsel montags: ' + rota);
+  // das Spiel wechselt montags um 06:00 UTC (CC_ANCHOR in wiki/lib/wiki.js), nicht um Mitternacht
+  const hour = await p.evaluate(() => [[5, 59], [6, 0]].map(([h, mi]) => { const N = Date; let t = ''; try { window.Date = class extends N { constructor(...a) { if (a.length) super(...a); else super(N.UTC(2026, 11, 28, h, mi)); } }; HFH.ccApi().renderAll(); t = document.querySelector('#oppSpec').options[0].textContent; } finally { window.Date = N; } return t.replace(/^(This week|Diese Woche): /, ''); }).join(' | '));
+  ok(hour === 'Karasuno (Quick) | Aoba Johsai (Power)', 'Wechsel montags um 06:00 UTC: ' + hour);
   await p.evaluate(() => HFH.ccApi().renderAll());
   await p.selectOption('#oppSpec', 'receive');
   const man = await p.evaluate(() => { const S = HFH.ccApi().S; return [S.cc.oppWeek, S.cc.oppSpecialty, document.querySelector('#oppSpec').value].join(); });

@@ -60,6 +60,14 @@ const files = {
 
 // gemessene Memory-Vergleiche (tools/mem-wissen.cjs), Auswechsel-Wissen (tools/sub-wissen.cjs), Videos (tools/video/vid-wissen.cjs)
 const more = ["memwissen", "subwissen", "vidwissen"].flatMap((f) => JSON.parse(read("chat-api", f + ".json")).chunks);
+// Sätze in Videos, die nicht stimmen: im Wissen steht das Richtige, das Video selbst bleibt, bis es neu gemacht wird
+const VIDFIX = [
+  ["When your players with Scoring Ace touch the ball, each PERFECT touch by your team this round increases its power by 20 percent of the corresponding stats, up to 300 percent maximum, lasting 2 net crossings.",
+    "Each PERFECT touch by your team this round gives all your players on the court 20 percent more power (the video reads out the game text, which only names the Scoring Ace)."],
+  ["then makes the Scoring Ace's touches stronger", "then makes the touches of all your players on the court stronger"],
+  ["+20 % power for the Scoring Ace's touches this round", "+20 % power for all your players on the court this round"],
+];
+for (const [a, b] of VIDFIX) { let n = 0; for (const c of more) if (c.kind === "video" && c.text.includes(a)) { c.text = c.text.replaceAll(a, b); n++; } if (!n) throw new Error("Satz im Video-Wissen nicht mehr da, VIDFIX aufräumen: " + a); }
 // "Was ist neu" nach Spiel-Updates (discord/update.json, dieselben Texte wie in #announcements): die letzten drei
 const news = JSON.parse(read("discord", "update.json")).posts.slice(-3).map((p) => ({
   kind: "update", max: 4000, title: `What's new: ${plain(p.embeds[0].title)}`, keys: `what's new game update latest patch neu neues ${p.date}`,
@@ -67,7 +75,9 @@ const news = JSON.parse(read("discord", "update.json")).posts.slice(-3).map((p) 
 }));
 // "Reicht R2 oder braucht die Karte R4?" je Karte (reso/data.js, tools/reso/build.cjs)
 const reso = require("./reso.cjs")(HUB).chunks;
-const chunks = [...wiki.chunks, ...teamChunks, ...cc.chunks, ...extra.chunks, ...reso, ...more, ...news];
+// laufende und kommende Events mit Belohnungen; die kurze Liste (hub.events) kommt in den <today>-Block
+const events = require("./events.cjs")(HUB);
+const chunks = [...wiki.chunks, ...teamChunks, ...cc.chunks, ...extra.chunks, ...reso, ...more, ...news, ...events.chunks];
 const SITE = "https://fly-high-hub.pages.dev/";
 for (const c of chunks) c.text = String(c.text || "").replace(/https:\/\/claude\.ai\/artifact\/Hzk2J5V4nWn73TZ7fp58Mx/g, SITE);
 // Die Suche (chat-api/hub.js und der Bot) zeigt je Eintrag höchstens max Zeichen, ohne Angabe 3000 (Spieler 5000). Längeres war bisher still
@@ -76,7 +86,7 @@ for (const c of chunks) if (c.kind !== "video" && c.text.length > (c.max || (c.k
   if (c.text.length > 9000) throw new Error(`Eintrag zu lang: ${c.title} (${c.text.length} Zeichen)`);
   c.max = c.text.length;
 }
-const hub = { ...wiki, chunks };
+const hub = { ...wiki, events: events.list, chunks };
 
 const NAME = new RegExp("\\bE" + "mre\\b");
 const write = (f, txt) => {
