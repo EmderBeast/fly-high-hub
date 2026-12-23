@@ -62,6 +62,8 @@
   function reason(w, v, x) {
     const other = id => id === v.a ? v.b : v.a, at = (s, id) => id === v.a ? s.a : s.b, boss = o => and(o.map(k => OPP[k]));
     const span = r => r.from === r.to ? 'R' + r.from : r.to === r.from + 1 ? and(['R' + r.from, 'R' + r.to]) : T(`R${r.from} bis R${r.to}`, `R${r.from} to R${r.to}`);   // „R1“, „R2 und R3“, „R1 bis R4“
+    const on = r => r.id ? T(`Auf ${span(r)} ist ${bn(r.id)} besser: ${c0(at(r.at, r.id))} gegen ${c0(at(r.at, other(r.id)))}.`, `At ${span(r)} ${bn(r.id)} is better: ${c0(at(r.at, r.id))} vs ${c0(at(r.at, other(r.id)))}.`)
+      : T(`Auf ${span(r)} sind beide gleich gut.`, `At ${span(r)} both are equally good.`);
     switch (w.k) {
       // Club Contest
       case 'main': return T(`${bn(w.id)} ist Hauptangreifer${w.share ? ` und macht ${p0(w.share)} der Punkte seines Teams` : ''}, ${bn(other(w.id))} unterstützt nur.`,
@@ -75,10 +77,11 @@
         : T(`${bn(w.ids[0])} selbst ist austauschbar: Mit einer N-Karte auf seinem Platz ist das Team fast genauso stark.`, `${bn(w.ids[0])} himself is replaceable: with an N card in his spot the team is almost as strong.`);
       case 'always': return T(`${bn(x.win)} ist schon mit einer Kopie (R1) vorn und bleibt es auf jeder Resonanz-Stufe.`, `${bn(x.win)} is ahead from the first copy (R1) and stays ahead on every resonance step.`);
       case 'lead': return T(`Den Vorsprung holt er vor allem gegen ${OPP[w.opp]}-Bosse: ${c0(w.at[0])} gegen ${c0(w.at[1])}.`, `Most of the lead comes against ${OPP[w.opp]} bosses: ${c0(w.at[0])} vs ${c0(w.at[1])}.`);
-      case 'from': return T(`Erst ab ${rk(w.R, w.n)}.`, `Only from ${rk(w.R, w.n)}.`) + w.runs.map(r => ' ' + (r.id ? T(`Auf ${span(r)} ist ${bn(r.id)} besser: ${c0(at(r.at, r.id))} gegen ${c0(at(r.at, other(r.id)))}.`, `At ${span(r)} ${bn(r.id)} is better: ${c0(at(r.at, r.id))} vs ${c0(at(r.at, other(r.id)))}.`)
-        : T(`Auf ${span(r)} sind beide gleich gut.`, `At ${span(r)} both are equally good.`))).join('');
+      case 'from': return T(`Erst ab ${rk(w.R, w.n)}.`, `Only from ${rk(w.R, w.n)}.`) + w.runs.map(r => ' ' + on(r)).join('');
       case 'even': return T(`Den Unterschied merkst du erst ab ${rk(w.R, w.n)}. Bis R${w.upTo} sind beide gleich gut.`, `You only notice the difference from ${rk(w.R, w.n)}. Up to R${w.upTo} both are equally good.`);
-      case 'low': return T(`Mit wenigen Kopien ist ${bn(w.id)} besser: R${w.at.R} ${c0(at(w.at, w.id))} gegen ${c0(at(w.at, other(w.id)))}.`, `With few copies ${bn(w.id)} is better: R${w.at.R} ${c0(at(w.at, w.id))} vs ${c0(at(w.at, other(w.id)))}.`) + (w.upTo > w.at.R ? T(` Das gilt bis R${w.upTo}.`, ` That holds up to R${w.upTo}.`) : '');
+      case 'low': { const L = w.runs.filter(r => r.id), r = L[0];
+        return L.length > 1 || r.from > 1 ? L.map(on).join(' ') + (L.length < w.runs.length ? T(' Sonst sind beide gleich gut.', ' Otherwise both are equally good.') : '')
+          : T(`Mit wenigen Kopien ist ${bn(r.id)} besser: R1 ${c0(at(r.at, r.id))} gegen ${c0(at(r.at, other(r.id)))}.`, `With few copies ${bn(r.id)} is better: R1 ${c0(at(r.at, r.id))} vs ${c0(at(r.at, other(r.id)))}.`) + (r.to > 1 ? T(` Das gilt bis R${r.to}.`, ` That holds up to R${r.to}.`) : ''); }
       case 'boss': return T(`Gegen ${boss(w.opp)} ist ${bn(w.id)} besser${w.opp.length === 1 ? `: ${c0(w.at[0][0])} gegen ${c0(w.at[0][1])}` : ''}.`, `Against ${boss(w.opp)} ${bn(w.id)} is better${w.opp.length === 1 ? `: ${c0(w.at[0][0])} vs ${c0(w.at[0][1])}` : ''}.`);
       case 'bosses': { const s = [[v.a, w.a], [v.b, w.b]].filter(q => q[1].length); return s.length > 1 ? T(`${bn(v.a)} ist besser gegen ${boss(w.a)}, ${bn(v.b)} gegen ${boss(w.b)}.`, `${bn(v.a)} is better against ${boss(w.a)}, ${bn(v.b)} against ${boss(w.b)}.`)
         : T(`Gegen ${boss(s[0][1])} ist ${bn(s[0][0])} etwas besser.`, `Against ${boss(s[0][1])} ${bn(s[0][0])} is slightly better.`); }
@@ -214,7 +217,13 @@
   }
   const fold = (id, label, inner) => { fill[id] = inner; return `<details class="more vs-fold" data-fold="${id}"${open.has(id) ? ' open' : ''}><summary>${label}</summary><div class="vs-in">${open.has(id) ? inner() : ''}</div></details>`; };
   const refill = id => { const b = el.querySelector(`[data-fold="${id}"] .vs-in`); if (b) b.innerHTML = glue(fill[id]()); };
-  const teams = (mode, v, L2) => fold('t-' + mode, T('Die Teams dahinter ansehen', 'See the teams behind this'), () => `<div class="vs-two tm">${[v.a, v.b].map((id, i) => `<div class="${i ? 'b' : 'a'}"><h4><i class="mk"></i>${nm(id)}</h4>${L2[i] && L2[i].length ? L2[i].map(q => `<p class="small"><b>${q.sc}</b></p>${A.teamHtml(q.t.s, q.t.e, q.t.li, null, { bench: mode === 'cc' ? q.t.bench : null }).split(`title="${nm(id)}"`).join(`title="${nm(id)}" data-me`)}`).join('') : `<p class="small muted">${T('In keinem gemessenen Team.', 'In no measured team.')}</p>`}</div>`).join('')}</div>`);
+  // Die gemessenen Teams je Karte. Beide im selben Team (z. B. Korai und Hirugami): einmal zeigen, mit beiden markiert
+  const teams = (mode, v, L2) => fold('t-' + mode, T('Die Teams dahinter ansehen', 'See the teams behind this'), () => {
+    const mark = (h, id, s) => h.split(`title="${nm(id)}"`).join(`title="${nm(id)}" data-me="${s}"`), print = t => [t.s, t.e, t.li].join('|'), same = L2.every(l => l && l.length === 1) && print(L2[0][0].t) === print(L2[1][0].t);
+    const one = (q, ids) => `<p class="small"><b>${q.sc}</b></p>${ids.reduce((h, id) => mark(h, id, side(v, id)), A.teamHtml(q.t.s, q.t.e, q.t.li, null, { bench: mode === 'cc' ? q.t.bench : null }))}`, h4 = (id, s) => `<h4 class="${s}"><i class="mk"></i>${nm(id)}</h4>`;
+    if (same) return `<div class="vs-two tm"><div><p>${T('Beide spielen im selben Team.', 'Both play in the same team.')}</p>${h4(v.a, 'a')}${h4(v.b, 'b')}${one(L2[0][0], [v.a, v.b])}</div></div>`;
+    return `<div class="vs-two tm">${[v.a, v.b].map((id, i) => `<div>${h4(id, i ? 'b' : 'a')}${L2[i] && L2[i].length ? L2[i].map(q => one(q, [id])).join('') : `<p class="small muted">${T('In keinem gemessenen Team.', 'In no measured team.')}</p>`}</div>`).join('')}</div>`;
+  });
 
   // ---- Karte: Specialties, Schule, Bonds, Termine
   function cardValues(v) {
@@ -291,7 +300,7 @@
         + `<div class="vs-v2"><section class="box vs-v" data-mode="cc"><h2>🏐 Club Contest</h2>${ccBox(v)}</section><section class="box vs-v" data-mode="peak"><h2>⛰️ Peak</h2>${peakBox(v)}</section></div>
         <h2 class="vs-h">${T('Werte nebeneinander', 'Side by side')}</h2><div class="vs-g">${ccValues(v)}${peakValues(v)}${cardValues(v)}</div>
         <div class="box vs-end">${ids.length ? `<div class="vs-go"><button type="button" class="btn pri" data-test>▶ ${ids.length > 1 ? T('Beide im CC-Simulator testen', 'Test both in the CC simulator') : T(`${nm(ids[0])} im CC-Simulator testen`, `Test ${nm(ids[0])} in the CC simulator`)}</button>
-          <p class="small muted">${ids.length > 1 ? T('Beide besten Teams landen als zwei Reiter im Simulator. Dort kannst du sie an deine Karten anpassen.', 'Both best teams open as two tabs in the simulator, where you can adapt them to your cards.') : T('Sein bestes Team landet als neuer Reiter im Simulator.', 'His best team opens as a new tab in the simulator.')}</p></div>` : ''}
+          <p class="small muted">${simNote(v, run)}</p></div>` : ''}
           <div class="vs-two">${[a, b].map((id, i) => `<div class="${i ? 'b' : 'a'}"><h4><i class="mk"></i>${nm(id)}</h4><p class="vs-ln"><a href="/#wiki/player-${id}" data-go="#wiki/player-${id}">${T('Spielerseite', 'Player page')}</a><a href="/#cc/potentials/${id}" data-go="#cc/potentials/${id}">${T('CC-Potentials', 'CC potentials')}</a><a href="/#peak/potentials/${id}" data-go="#peak/potentials/${id}">${T('Peak-Potentials', 'Peak potentials')}</a></p></div>`).join('')}</div></div>`;
     }
     el.innerHTML = glue(h + '</div>');
@@ -299,6 +308,16 @@
     if (f) { const q = el.querySelector(`[data-f="${f}"]`); if (q) q.focus({ preventScroll: true }); }
     el.dataset.pair = key(); el.dataset.ready = busy ? '' : '1';
     tell();
+  }
+  // Was gleich im Simulator passiert, und was unsere Messung gegen genau diesen Boss sagt. Das Urteil oben ist der Schnitt aller vier Boss-Typen: gegen einen
+  // einzelnen kann der andere vorn liegen, und dann sähe das Ergebnis ohne diesen Satz wie ein Widerspruch aus
+  function simNote(v, run) {
+    const wk = v.reg === 'gl' ? A.week() : null, k = wk ? wk.opp : v.reg === 'jp' ? run[0].best[0] : '', at = f => c0(f.per[k]);
+    const boss = wk ? T(`Gegner ist der Boss dieser Woche: ${esc(wk.school)} (${OPP[k]}).`, `The opponent is this week’s boss: ${esc(wk.school)} (${OPP[k]}).`) : k ? T(`Gegner ist ein ${OPP[k]}-Boss.`, `The opponent is a ${OPP[k]} boss.`) : T('Gegner ist der Boss dieser Woche.', 'The opponent is this week’s boss.');
+    if (!k || run.some(f => f.per[k] == null)) return boss;
+    if (run.length < 2) return `${boss} ${T(`Bei uns gemessen: ${at(run[0])} des stärksten Teams.`, `Our measurement: ${at(run[0])} of the strongest team.`)}`;
+    const [f, g] = run[0].per[k] >= run[1].per[k] ? run : [run[1], run[0]], flip = v.cc.win && v.cc.win !== f.id && C.apart(f.per[k], g.per[k]) >= C.EPS.boss;
+    return `${T(`Beide Teams spielen nacheinander gegen denselben Boss.`, 'Both teams play the same boss, one after the other.')} ${boss} ${T(`Bei uns gemessen: ${bn(f.id)} ${at(f)}, ${bn(g.id)} ${at(g)}.`, `Our measurement: ${bn(f.id)} ${at(f)}, ${bn(g.id)} ${at(g)}.`)}${flip ? T(` Gegen diesen Boss liegt also ${bn(f.id)} vorn, im Schnitt aller vier ${bn(g.id)}.`, ` So ${bn(f.id)} is ahead against this boss, and ${bn(g.id)} on average over all four.`) : ''}`;
   }
   const paint = () => { if (A && A.cur === 'compare') draw(); };
 
@@ -355,9 +374,10 @@
     try { await navigator.clipboard.writeText(url); A.toast(T('✓ Link kopiert', '✓ Link copied')); }
     catch (e) { const t = document.createElement('textarea'); t.value = url; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} t.remove(); A.toast(ok ? T('✓ Link kopiert', '✓ Link copied') : url); }
   }
+  // Beide Bestteams ins Testlabor des Simulators: mit gemessener Ausrüstung, gegen denselben Boss, nebeneinander (cc/scantake.js)
   function test() {
-    const d = data(), t = pair.map(id => { const f = C.cc(id, d); return f && { r: { s: f.s, e: f.e, li: f.li, bench: f.bench }, name: A.name(id) }; }).filter(Boolean); if (!t.length) return;
-    A.toCC(t[0].r, t[0].name, t.slice(1));
+    const d = data(), t = pair.map(id => ({ r: C.cc(id, d), name: A.name(id) })).filter(x => x.r); if (!t.length) return;
+    A.toCC(t[0].r, t[0].name, { duel: 1, reg: d.reg, more: t[1], back: PAGE + '/' + key() });
   }
 
   function click(app, e) {

@@ -31,7 +31,7 @@ function kernStand() {
   // Angreifer gegen Zuspieler: gleich starke Teams, aber verschiedene Aufgaben
   v = V(5701, 5501); ok(v.cc.kind === "role" && !v.cc.win && v.cc.a.job === "main" && v.cc.b.job === "set" && of(v.cc.but, "both").all && v.peak.kind === "role" && v.peak.together === 21, `${nm(5701)} gegen ${nm(5501)}: Hauptangreifer und Zuspieler, also „wofür“ statt „besser“`);
   // Zwei Mittelblocker: 91,2 gegen 91,9 = 0,8 % Abstand, das ist nicht messbar
-  v = V(5302, 5601); c = v.cc; ok(c.kind === "equal" && !c.win && near(c.pct, 0.77) && of(c.but, "low").id === 5601, `${nm(5302)} gegen ${nm(5601)}: im Club Contest gleich gut (0,8 %), mit einer Kopie ist ${nm(5601)} vorn`);
+  v = V(5302, 5601); c = v.cc; ok(c.kind === "equal" && !c.win && near(c.pct, 0.77) && of(c.but, "low").runs[0].id === 5601 && of(c.but, "low").runs[0].from === 1, `${nm(5302)} gegen ${nm(5601)}: im Club Contest gleich gut (0,8 %), mit einer Kopie ist ${nm(5601)} vorn`);
   { const b = of(c.but, "bosses"); ok(b.a.join() === "r,q" && b.b.join() === "b", "  Receive und Quick für den einen, Block für den anderen"); }
   ok(v.peak.kind === "better" && v.peak.win === 5302 && near(v.peak.pts, 4.8) && v.peak.sides.join() === "def", "  Peak: in der Abwehr +4,8 Punkte, im Angriff gleich");
   // Zwei Liberos
@@ -66,7 +66,10 @@ function kernStand() {
     const f = of(C.verdict(5501, 5902, { D: S.D, R, reg: "gl", now: NOW }).cc.but, "from"); ok(f && f.R === 4 && JSON.stringify(f.runs) === JSON.stringify([{ id: 5902, from: 1, to: 1, at: { a: 80, b: 90 } }, { id: null, from: 2, to: 3 }]), "erst ab R4: R1 gehört dem anderen, R2 und R3 sind gleich " + JSON.stringify(f && f.runs));
     // Er holt den Vorsprung auf keiner Stufe messbar: kein „erst ab“, sondern bis wohin der andere besser ist
     const R2 = { cc: { gl: [L6(5501, [80, 85, 95, 100, 100, 100]), L6(5902, [90, 92, 95.5, 99.5, 99.5, 99.5])] } }, w = C.verdict(5501, 5902, { D: S.D, R: R2, reg: "gl", now: NOW }).cc.but, lo = of(w, "low");
-    ok(!of(w, "from") && lo && lo.id === 5902 && lo.upTo === 2, "nie messbar vorn: sagt nur, bis R2 ist der andere besser"); }
+    ok(!of(w, "from") && lo && JSON.stringify(lo.runs.map(r => [r.id, r.from, r.to])) === JSON.stringify([[5902, 1, 2], [null, 3, 6]]), "nie messbar vorn: sagt nur, bis R2 ist der andere besser");
+    // Erst der eine vorn, dann der andere: beide Stufen müssen da stehen, sonst klingt es, als gälte R1 für immer
+    const R3 = { cc: { gl: [L6(5302, [91, 93.5, 93.7, 95, 96, 96]), L6(5601, [84, 99, 99, 95, 96, 96])] } }, z = of(C.verdict(5302, 5601, { D: S.D, R: R3, reg: "gl", now: NOW }).cc.but, "low");
+    ok(z && JSON.stringify(z.runs.map(r => [r.id, r.from, r.to])) === JSON.stringify([[5302, 1, 1], [5601, 2, 3], [null, 4, 6]]), "wechselt die Führung, nennt der Hinweis jede Stufe " + JSON.stringify(z && (z.runs || z))); }
   // Kopien-Stufen gibt es nur dort, wo sie gemessen sind: Korai spielt in JP eine andere Rolle als in Global
   ok(C.peak(5701, { D: S.D, R: S.R, reg: "gl", now: NOW }).steps && !C.peak(5701, { D: S.D, R: S.R, reg: "jp", now: NOW }).steps, "Peak-Stufen aus einem Global-Team gelten nicht für JP");
   // Ohne reso/data.js (Datei kam nicht an) fällt nur weg, was mit Kopien zu tun hat
@@ -96,6 +99,7 @@ function kernHeute() {
       if (v.peak.kind === "better" && v.peak.only.some(o => o.id !== v.peak.win)) note("Peak: „besser“, obwohl nur der andere auf einer Seite eingesetzt wird", who);
       const f = (v.cc.but || []).find(w => w.k === "from"); if (f) { const st = v.cc.steps, i = st.findIndex(q => q.R === f.R), vor = f.runs.flatMap(r => st.filter(q => q.R >= r.from && q.R <= r.to).map(q => [q, r.id]));
         if (st[i].win !== v.cc.win || vor.length !== i || vor.some(([q, id]) => q.win !== id)) note("„erst ab“ nennt eine Stufe, auf der er nicht vorn liegt", who); }
+      const lw = (v.cc.but || []).find(w => w.k === "low"); if (lw) { const st = v.cc.steps, zu = (lw.runs || []).flatMap(r => st.filter(q => q.R >= r.from && q.R <= r.to).map(q => q.win === r.id)); if (zu.length !== st.length || zu.includes(false) || !lw.runs.some(r => r.id)) note("der Hinweis zu den Kopien nennt nicht jede Stufe", who); }
       if (v.cc.kind === "none" && v.cc.jp && reg === "jp") note("JP verweist auf JP", who);
     }
     // Jede Karte steht in ihrem eigenen Bestteam, auch wer nur von der Bank hilft (Sugawara AS). Sonst zeigt „Teams dahinter“ ein Team ohne sie
@@ -179,27 +183,52 @@ async function browser() {
     ok(await f.locator(".vs-skill").count() === 6 && !/\{\d+\}|\[LV\./i.test(sk) && !/undefined|TORU OIKAWA/.test(sk), "Skills: vier Skills und R2/R4 beider Karten, Zahlen eingesetzt, Namen lesbar");
     await f.click("[data-fold=t-cc] summary"); await f.waitForSelector("[data-fold=t-cc] [data-me]", { timeout: 5000 }).catch(() => 0); ok(await f.evaluate(() => { const l = [...document.querySelectorAll("[data-fold=t-cc] [data-me]")]; return l.length >= 2; }), "Teams dahinter: die eigene Karte ist hervorgehoben");
     await f.click("[data-fold=bonds] summary"); await f.waitForSelector(".vs-bond", { timeout: 5000 }).catch(() => 0); ok(await f.locator("[data-fold=bonds] .vs-bond").count() > 1, "Bonds mit Partnern");
-    // Übergabe: zwei Reiter im CC-Simulator
-    await f.click("[data-test]"); await p.waitForFunction(() => location.hash === "#cc/lineup", null, { timeout: 15000 }); const cc = await frame(p, /\/cc\//);
-    const tabs = await cc.waitForFunction(() => { try { const n = HFH.ccApi().S.teams.map(t => t.name); return n.includes("Kageyama Jazz") && n; } catch (e) { return false; } }, null, { timeout: 30000 }).then(h => h.jsonValue()).catch(() => []);
-    ok(tabs.slice(-2).join() === "Oikawa ScF,Kageyama Jazz", `CC-Simulator: beide Teams als eigene Reiter (${tabs.join(", ")})`);
-    ok(await cc.evaluate(() => { const S = HFH.ccApi().S; return S.teams[S.cur].name === "Oikawa ScF" && Object.values(S.team.slots).filter(Boolean).length === 6 && !!S.team.libero; }), "das Team der ersten Karte ist offen, sechs Spieler und Libero");
+    // Übergabe: beide Teams gehen ins Testlabor und spielen gegen denselben Boss, mit der Ausrüstung, mit der sie gemessen sind
+    const hin = await f.locator(".vs-go p").innerText(), boss = await p.evaluate(() => HFHShell.week()); ok(hin.includes(boss.school) && /Oikawa ScF \d+%, Kageyama Jazz \d+%|Kageyama Jazz \d+%, Oikawa ScF \d+%/.test(hin.replace(/\u00a0/g, " ")), "unter dem Knopf steht der Boss und was die Messung gegen ihn sagt: " + hin);
+    const S_ = { r: "receive", p: "power", q: "quick", b: "block" }[boss.opp], N_ = S_[0].toUpperCase() + S_.slice(1), duell = async (a, b, jp = "") => { const k = `${a}-${b}${jp}`; await p.evaluate(h => { location.hash = "#me/compare/" + h; }, k); await ready(p, k); await f.click("[data-test]"); await p.waitForFunction(() => location.hash === "#cc/lineup", null, { timeout: 15000 }); const c = await frame(p, /\/cc\//); await c.waitForFunction(() => { try { return !!HFH.ccApi() && !localStorage.getItem("hfh:scan:handoff"); } catch (e) { return false; } }, null, { timeout: 60000 }); return c; };
+    const mine = c => c.evaluate(() => { const m = HFH.ccApi().S.profiles.mine; return JSON.stringify([m.roster, m.own || null, m.teams.map(t => t.name)]); });
+    let cc = await duell(5501, 5902); const fertig = c => c.waitForFunction(() => { const d = HFH.duellState(); return d && d.done ? d.side : false; }, null, { timeout: 90000 }).then(h => h.jsonValue()).catch(() => []);
+    const reihen = await fertig(cc), frisch = await mine(cc);
+    const st = await cc.evaluate(() => { const A = HFH.ccApi(), S = A.S, t = S.teams[S.cur], g = [...Object.values(t.team.slots), t.team.libero].filter(Boolean); return { prof: S.prof, namen: S.teams.filter(x => x.hub).map(x => x.name), offen: t.name, sechs: Object.values(t.team.slots).filter(Boolean).length, li: !!t.team.libero, mem: g.filter(q => q.memory).length, pot: g.filter(q => q.pot).length, coach: !!(t.team.coach && t.team.coach.id), opp: S.cc.oppSpecialty }; });
+    ok(st.prof === "lab" && st.namen.join() === `Oikawa ScF · ${N_},Kageyama Jazz · ${N_}` && st.offen === st.namen[0], `CC-Simulator: beide Teams als eigene Reiter im Testlabor, das erste ist offen (${JSON.stringify(st.namen)})`);
+    ok(st.sechs === 6 && st.li && st.mem === 7 && st.pot === 7 && st.coach && st.opp === S_, `sechs Spieler, Libero, alle mit Memory und Potentials, Coach, Gegner ${N_} ` + JSON.stringify(st));
+    const kasten = (await cc.locator("#duel").innerText()).replace(/\s+/g, " "); ok(reihen.length === 2 && reihen.map(x => x.name).join() === "Oikawa ScF,Kageyama Jazz" && kasten.includes(boss.school) && /Oikawa ScF is \d+% stronger against this boss \(chance: ±[\d.]+%\)/.test(kasten) && /Score per attack/.test(kasten), "beide sind gespielt, der Kasten nennt Boss, Abstand, Streuung und Grund: " + kasten);
+    ok(await cc.evaluate(() => { const r = document.getElementById("duel").getBoundingClientRect(); return r.top < innerHeight - 200 && r.bottom > 200; }) && await cc.locator("#duel a").getAttribute("href") === "/#me/compare/5501-5902", "der Kasten ist im Bild, und es gibt einen Weg zurück");
+    await cc.locator("#duel .dl-r").nth(1).click(); await p.waitForTimeout(300); ok(await cc.evaluate(() => HFH.ccApi().S.teams[HFH.ccApi().S.cur].name) === st.namen[1], "Tipp auf ein Team öffnet seinen Reiter"); await cc.evaluate(() => HFH.ccApi().switchTeam(HFH.ccApi().S.cur - 1));
+    await cc.locator("#duel [data-dl=more]").click(); ok(await cc.waitForFunction(() => { const d = HFH.duellState(); return d.done && d.n === 500; }, null, { timeout: 120000 }).then(() => 1).catch(() => 0) && await cc.locator("#duel [data-dl=more]").count() === 0, "genauer rechnen: 500 Matches je Team");
+    // Der Abstand im Simulator muss zu dem passen, was die Seite sagt (Streuung eines Spiels rund 20 %, bei 100 Spielen je Team rund 3 % auf den Abstand, bei 500 rund 1,5 %)
+    { const soll = await f.evaluate(o => { const v = id => HFHME.cc.gl.find(x => x[0] === id)[9][o]; return v(5501) / v(5902); }, boss.opp), ist = reihen.length === 2 ? reihen[0].avg / reihen[1].avg : 0; ok(Math.abs(ist / soll - 1) < 0.12, `Abstand im Simulator ${(100 * (ist - 1)).toFixed(1)} %, gemessen ${(100 * (soll - 1)).toFixed(1)} %`); }
     const wechsel = await cc.evaluate(() => { const T = HFH.ccApi().S.team, da = id => T.bench.some(b => b && b.id === id); return (T.subs || []).map(x => [x.afterRally, x.out, x.in, Object.values(T.slots).some(q => q && q.id === x.out) && da(x.in)]); });
-    ok(wechsel.length >= 3 && wechsel.every(x => x[0] >= 1 && x[3]), `mit den Wechseln des Bestteams (${wechsel.map(x => x.slice(0, 3).join("/")).join(", ")})`);
-    // Alle Reiter voll: nichts von den eigenen Teams verschwindet, und der Simulator sagt, woran es liegt
-    const voll = await cc.evaluate(() => { const A = HFH.ccApi(), S = A.S; while (S.teams.length < A.TEAM_MAX - 1) S.teams.push({ name: "Mein " + S.teams.length, team: A.emptyTeam() }); A.save(); return S.teams.map(t => t.name).join(); });
-    await p.evaluate(() => { location.hash = "#me/compare/5501-5902"; }); await ready(p, "5501-5902"); await f.click("[data-test]"); await p.waitForFunction(() => location.hash === "#cc/lineup", null, { timeout: 15000 }); await p.waitForTimeout(1500);
-    const nach = await cc.evaluate(() => ({ namen: HFH.ccApi().S.teams.map(t => t.name).join(), text: document.body.innerText })); ok(nach.namen === voll && /Not enough free team tabs/i.test(nach.text), "nur ein Reiter frei: eigene Teams bleiben, der Simulator sagt, dass zwei gebraucht werden");
+    ok(wechsel.length >= 1 && wechsel.every(x => x[0] >= 1 && x[3]), `mit den Wechseln des gemessenen Teams (${wechsel.map(x => x.slice(0, 3).join("/")).join(", ")})`);
+    // Noch einmal derselbe Vergleich, dann ein anderer aus dem Profil „Beste Teams“: keine doppelten Reiter, nichts am eigenen Account
+    cc = await duell(5501, 5902); await p.waitForTimeout(1200); ok((await cc.evaluate(() => HFH.ccApi().S.teams.filter(x => x.hub).length)) === 2, "derselbe Vergleich noch einmal: keine doppelten Reiter");
+    await fertig(cc); await cc.evaluate(() => HFH.ccApi().switchProfile("best")); cc = await duell(5701, 5601); await p.waitForTimeout(1500);
+    ok(await cc.evaluate(() => { const S = HFH.ccApi().S; return S.prof === "lab" && S.teams.filter(x => x.hub).length === 4 && S.profiles.best.teams.every(t => t.fixed || !t.hub); }), "aus „Beste Teams“ heraus: der Vergleich geht trotzdem ins Testlabor");
+    ok(await mine(cc) === frisch && await cc.evaluate(() => !Object.keys(HFH.ccApi().S.profiles.lab.roster).length), "„Mein Account“ und die Karten im Testlabor bleiben, wie sie sind");
+    // Alle Reiter voll: eigene Teams und geänderte Vergleiche bleiben, unberührte Vergleiche machen Platz. Reicht das nicht, sagt der Simulator, woran es liegt
+    await fertig(cc);
+    const namen = () => cc.evaluate(() => HFH.ccApi().S.teams.filter(t => !HFH.ccApi().isFixedTab(t)).map(t => t.name));
+    await cc.evaluate(() => { const A = HFH.ccApi(), S = A.S; let n = 0; A.save(); while (S.teams.filter(t => !A.isFixedTab(t)).length < A.TEAM_MAX) S.teams.push({ name: "Mein " + ++n, team: A.emptyTeam() }); const t = S.teams.find(x => x.hub); t.team.priority = [5501, null, null]; A.save(); });
+    const vor = await namen(), erst = vor.find(x => /^Oikawa ScF/.test(x)); cc = await duell(5302, 5902); await p.waitForTimeout(1500); const nach = await namen();
+    ok(nach.length === 12 && nach.includes(erst) && vor.filter(x => /^(Mein|Test) /.test(x)).every(x => nach.includes(x)) && nach.some(x => /^Kuroo FF ·/.test(x)) && nach.some(x => /^Kageyama Jazz ·/.test(x)), `alles voll: nur alte, unberührte Vergleiche machen Platz (${nach.join(", ")})`);
+    await fertig(cc); await cc.evaluate(() => { const A = HFH.ccApi(); A.save(); A.S.teams.forEach(t => { if (t.hub) t.team.priority = [5701, null, null]; }); A.save(); });
+    const voll = (await namen()).join(); cc = await duell(5501, 5902); await p.waitForTimeout(1200); ok((await namen()).join() === voll && /Not enough free team tabs/i.test(await cc.evaluate(() => document.body.innerText)), "kein Reiter frei: eigene Teams bleiben, der Simulator sagt, dass zwei gebraucht werden");
+    // JP: der Simulator schaltet selbst auf die JP-Version. Gegner ist der Boss-Typ, gegen den die erste Karte am besten ist
+    await cc.evaluate(() => { const A = HFH.ccApi(); while (A.S.teams.some(t => t.hub)) A.deleteTeam(A.S.teams.findIndex(t => t.hub)); }); cc = await duell(5505, 5701, "-jp"); await p.waitForTimeout(1500);
+    ok(await cc.evaluate(() => { const A = HFH.ccApi(), S = A.S; return A.VER().v === "jp" && S.teams.filter(t => t.hub).length === 2 && S.cc.oppSpecialty === S.teams.find(t => t.hub).opp; }), "JP-Vergleich: der Simulator steht auf JP und auf demselben Boss"); await fertig(cc);
     // Auswahl offen und über das Menü der Hülle weg: das Fenster darf nicht über der nächsten Seite stehen bleiben
     await p.evaluate(() => { location.hash = "#me/compare/5501-5902"; }); await ready(p, "5501-5902"); await f.click("[data-pick=a]"); await f.waitForSelector("dialog.vs-dlg[open]"); await p.evaluate(() => { location.hash = "#me/pick"; }); await f.waitForSelector("#pg-pick:not([hidden])");
     ok(await f.locator("dialog[open]").count() === 0, "Seite gewechselt: die Kartenauswahl ist zu");
     // Bankkarte: Sugawara (All Stars) hilft nur von der Bank. Im Team dahinter und im Simulator muss er trotzdem stehen
     await p.evaluate(() => { location.hash = "#me/compare/5102-5501"; }); await ready(p, "5102-5501"); await f.click("[data-fold=t-cc] summary").catch(() => 0); await f.waitForSelector(".vs-two.tm", { timeout: 5000 }).catch(() => 0);
-    ok(await f.evaluate(() => !!document.querySelector("[data-fold=t-cc] .a [data-me]")), "Teams dahinter: auch eine reine Bankkarte steht in ihrem Team");
-    await cc.evaluate(() => { const A = HFH.ccApi(); A.S.teams.splice(1); A.S.cur = 0; A.S.team = A.S.teams[0].team; A.save(); A.renderAll(); }); await f.click("[data-test]"); const bank = await cc.waitForFunction(() => { const S = HFH.ccApi().S, t = S.teams.find(x => x.name === "Sugawara AS"); return t && [...Object.values(t.team.slots), ...t.team.bench].filter(Boolean).some(x => x.id === 5102) ? 1 : 0; }, null, { timeout: 15000 }).then(() => 1).catch(() => 0); ok(bank, "CC-Simulator: die Bankkarte ist im Team dabei");
+    ok(await f.evaluate(() => !!document.querySelector("[data-fold=t-cc] [data-me=a]")), "Teams dahinter: auch eine reine Bankkarte steht in ihrem Team");
+    cc = await duell(5102, 5501); const bank = await cc.waitForFunction(() => { const S = HFH.ccApi().S, t = S.teams.find(x => /^Sugawara AS/.test(x.name)); return t && [...Object.values(t.team.slots), ...t.team.bench].filter(Boolean).some(x => x.id === 5102) ? 1 : 0; }, null, { timeout: 15000 }).then(() => 1).catch(() => 0); ok(bank, "CC-Simulator: die Bankkarte ist im Team dabei");
     // Der zuletzt gewählte Vergleich gehört zum Gerät: er darf beim ersten Anmelden keine Frage „Welchen Stand behalten?“ auslösen
     const EX = /const EXCL = \[(.*?)\];/.exec(fs.readFileSync(path.join(ROOT, "hub/account.js"), "utf8"))[1], raus = eval("[" + EX + "]"), keys = await p.evaluate(() => Object.keys(localStorage).filter(k => /^hfh/.test(k) && /510\d.*550\d|550\d.*510\d/.test(localStorage.getItem(k)) && localStorage.getItem(k).length < 60));
     ok(keys.length === 1 && raus.some(r => r.test(keys[0])), `letzter Vergleich bleibt auf dem Gerät (${keys.join()})`);
+    // Beide Karten im selben Bestteam: auf der Seite steht es einmal mit beiden markiert. Im Simulator reicht ein Reiter, wenn es auch gegen diesen Boss dasselbe ist
+    const paar = await f.evaluate(() => { const L = HFHME.cc.gl, k = x => [x[5], x[6], x[7]].join("|"); for (const x of L) for (const y of L) if (x[0] < y[0] && k(x) === k(y)) return [x[0], y[0]]; return null; });
+    if (paar) { await p.evaluate(h => { location.hash = "#me/compare/" + h; }, paar.join("-")); await ready(p, paar.join("-")); if (!(await f.locator("[data-fold=t-cc][open]").count())) await f.click("[data-fold=t-cc] summary"); const z = await f.evaluate(() => { const e = document.querySelector("[data-fold=t-cc]"); return [e.querySelectorAll(".vs-two > div").length, e.querySelectorAll("[data-me=a]").length, e.querySelectorAll("[data-me=b]").length]; }); ok(z[0] === 1 && z[1] > 0 && z[2] > 0, `beide im selben Team (${paar.join(", ")}): einmal gezeigt, beide markiert ${JSON.stringify(z)}`); }
     await ende(p, "PC");
   };
 

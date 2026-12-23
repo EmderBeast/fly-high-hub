@@ -87,7 +87,7 @@
 .vs-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 28px; }
 .vs-in :is(.pl, .lab) { font-size: 12px; } .vs-in .pl, .vs-in .bench .pl { width: 72px; } .vs-in .court { grid-template-columns: repeat(3, 72px); }   /* „Koganegawa“ braucht bei 12 px 70 */
 .vs-in .team { margin: 6px 0 12px; } .vs-in .bench { flex: 1 1 160px; }
-.vs-in [data-me] .f { box-shadow: 0 0 0 3px var(--side); } .vs-in [data-me] { color: var(--ink); font-weight: 700; }
+.vs-in [data-me="a"] { --side: var(--va); } .vs-in [data-me="b"] { --side: var(--vb); } .vs-in [data-me] .f { box-shadow: 0 0 0 3px var(--side); } .vs-in [data-me] { color: var(--ink); font-weight: 700; }
 .vs-bond { display: flex; align-items: center; gap: 12px; padding: 5px 0; } .vs-bond p { flex: 1; min-width: 0; font-size: 14px; } .vs-bond p b { font-weight: 600; } .vs-bond .pill { font-size: 12px; text-transform: none; letter-spacing: 0; } .vs-pf { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 60%; } .vs-pf .vs-f { width: 40px; height: 40px; border-width: 2px; }
 .vs-two h4, .vs-two h5 { display: flex; align-items: center; gap: 7px; margin: 0 0 4px; font-size: 14px; }
 .vs-skill { padding: 12px 0; border-top: 1px solid var(--line); } .vs-skill:first-child { border: 0; padding-top: 0; } .vs-skill > h4 { margin: 0 0 8px; font-size: 13px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; } .vs-skill > h4 small { font-size: 12px; text-transform: none; letter-spacing: 0; font-weight: 500; }

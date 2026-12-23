@@ -994,9 +994,9 @@
   const LEAD = { "cc-home": ["cc/lineup", "Team aufstellen", "Set up my team", "cc/meta"], "peak-home": ["peak/lineup", "Team aufstellen", "Set up my team", "peak/meta"],
     cards: ["wiki/players", "Karte suchen", "Find a card"], events: ["wiki/events", "Zeitleiste öffnen", "Open the timeline", "wiki/codes"] };
   // Gegner-Schule der laufenden Club-Contest-Woche (Global, Wechsel montags 06:00 UTC). Reihenfolge und Anker wie CC_ORDER/CC_ANCHOR in
-  // wiki/lib/wiki.js und CC_WEEK in cc/index.html; tools/hub/ccweek-test.cjs prüft, dass alle drei gleich sind
-  const CC_ORDER = ["Karasuno", "Aoba Johsai", "Nekoma", "Date Kogyo", "Shiratorizawa", "Fukurodani", "Johzenji", "Inarizaki"], CC_ANCHOR = Date.UTC(2026, 10, 9, 6), CC_ANCHOR_I = 2;
-  const ccSchool = () => CC_ORDER[((CC_ANCHOR_I + Math.floor((Date.now() - CC_ANCHOR) / (7 * 864e5))) % 8 + 8) % 8];
+  // wiki/lib/wiki.js und CC_WEEK in cc/index.html; CC_OPP = Boss-Typ je Schule (r Receive, p Power, q Quick, b Block). tools/hub/ccweek-test.cjs prüft, dass alles gleich ist
+  const CC_ORDER = ["Karasuno", "Aoba Johsai", "Nekoma", "Date Kogyo", "Shiratorizawa", "Fukurodani", "Johzenji", "Inarizaki"], CC_ANCHOR = Date.UTC(2026, 10, 9, 6), CC_ANCHOR_I = 2, CC_OPP = "qprbpppq";
+  const ccI = () => ((CC_ANCHOR_I + Math.floor((Date.now() - CC_ANCHOR) / (7 * 864e5))) % 8 + 8) % 8, ccSchool = () => CC_ORDER[ccI()];
   function renderArea() {
     const a = curArea; if (!a) return;
     const A = AREAS[a], t = TX[L()], rs = shownR(a), de = L() === "de";
@@ -1369,7 +1369,7 @@
     const id = curId();
     return { app: cur, id, art: cur === "wiki" && ART.test(sub[cur] || ""), name: nm(r), desc: L() === "de" ? r.dde : r.den, video: !!(TABVID[id] || TABVID[r.id]), frame: frames[cur] };
   }
-  window.HFHShell = { reloadFrames, page: pageInfo, video: tabVideo, fit: fitTop };
+  window.HFHShell = { reloadFrames, page: pageInfo, video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
   addEventListener("hfh:acct-applied", e => {
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();

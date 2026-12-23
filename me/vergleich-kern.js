@@ -27,7 +27,7 @@
   const person = (D, id) => card(D, id)[0].split(' ')[0];   // „Hinata Jazz“ und „Hinata Sakura“ sind derselbe Spieler: nur einer darf ins Team
   const rel = (a, b) => 100 * (a / b - 1);
   const apart = (a, b) => rel(Math.max(a, b), Math.min(a, b));   // Abstand in %, egal in welcher Reihenfolge die Karten stehen
-  const time = s => new Date(s.length <= 10 ? s + 'T06:00Z' : s + 'Z').getTime();   // wie fmtDate/days in app.js: Datum allein = 06:00 UTC, dann starten die Banner
+  const time = (s, jp) => new Date(s.length <= 10 ? s + (jp ? 'T03:00Z' : 'T06:00Z') : s + 'Z').getTime();   // Datum allein = Start der Banner an dem Tag: Global 06:00 UTC (wie fmtDate/days in app.js), Japan 12 Uhr dort
 
   // ---------------------------------------------------------------- Ist die Karte in Global schon da? Sonst: geplant (plan) oder aus JP geschätzt (est)
   // jpOut = in JP schon da (manche Karten sind aus den Spieldateien gemessen, bevor ihr Banner startet); next = nächster (oder laufender) Banner in der gewählten Region
@@ -37,7 +37,7 @@
     // Kein Global-Termin: dieselbe Schätzung wie in der JP-Vorschau (JP-Start + üblicher Abstand)
     const est = gl ? '' : ((D.rel.est || []).find(x => x[0] === id) || [])[1] || (c[2] ? new Date(time(c[2]) + (D.rel.lag || 300) * 864e5).toISOString().slice(0, 10) : '');
     const out = (D.cc.gl || []).some(x => x[0] === id) || (gl ? time(gl) <= now : !est);   // ohne jeden Termin = Grundkarte, die gab es zum Start
-    return { out, date: gl || (out ? '' : est), how: gl ? 'plan' : out || !est ? '' : 'est', jp: c[2] || '', jpOut: !c[2] || time(c[2]) <= now, next: (reg === 'jp' ? (D.rel.jp || []).filter(b => b[4].includes(id)) : ban).find(b => time(b[1]) > now) || null };
+    return { out, date: gl || (out ? '' : est), how: gl ? 'plan' : out || !est ? '' : 'est', jp: c[2] || '', jpOut: !c[2] || time(c[2], true) <= now, next: (reg === 'jp' ? (D.rel.jp || []).filter(b => b[4].includes(id)) : ban).find(b => time(b[1]) > now) || null };
   }
 
   // ---------------------------------------------------------------- Club Contest: was über eine Karte gemessen ist
@@ -101,11 +101,10 @@
     const st = out.steps = ladder(fa, fb);
     if (st && same) {
       // from = die Stufe, ab der er messbar vorn liegt, NACHDEM der andere zuletzt vorn war (nicht schon bei Gleichstand); runs = was auf den Stufen davor gilt.
-      // Holt er den Vorsprung auf keiner Stufe messbar, bleibt nur die Aussage, bis wohin der andere besser ist (low)
+      // Holt er den Vorsprung auf keiner Stufe messbar (oder sind beide insgesamt gleich gut), sagt low zu jeder Stufe, wer dort vorn liegt
       const other = st.filter(s => s.win && (!W || s.win !== W.id)), last = other[other.length - 1], from = W && last && st.slice(st.indexOf(last) + 1).find(s => s.win === W.id);
-      const low = () => { const r = runs(st).find(q => q.id && (!W || q.id !== W.id)); return { k: 'low', id: r.id, upTo: r.to, at: st.find(s => s.R === r.from) }; };
       if (from) out.but.push({ k: 'from', id: W.id, R: from.R, n: from.n, other: X.id, runs: runs(st.slice(0, st.indexOf(from))) });
-      else if (last) out.but.push(low());
+      else if (last) out.but.push({ k: 'low', runs: runs(st) });
       else if (W) { const first = st.find(s => s.win); if (first === st[0] && st.every(s => s.win)) out.why.push({ k: 'always', at: st[0] }); else if (first && first !== st[0]) out.but.push({ k: 'even', id: W.id, R: first.R, n: first.n, upTo: st[st.indexOf(first) - 1].R }); }
     }
     if (same) {

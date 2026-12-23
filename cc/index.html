@@ -15904,8 +15904,10 @@ const rosterFrom = (teams, first) => { const r = {}; [teams[first], ...teams].fo
 // (level, skills, resonance) is the same in every tab
 S.potShared = !!store.get('potShared', false);
 const potTab = () => !S.potShared;
+// Hub only (23.12.2026): a team the Hub handed over with measured gear (T.solo, cc/scantake.js) stands for itself like the fixed tabs. Its players
+// neither take the profile's levels and skills nor write theirs back; T.solo = 'full' also counts the full gallery it was measured with
 function applyRoster(T, roster) {
-  if (!T) return;
+  if (!T || T.solo) return;
   const cp = old => { const n = clone(roster[old.id]); if (potTab()) { if (old.pot) n.pot = clone(old.pot); else delete n.pot; if (old.memory) n.memory = clone(old.memory); else delete n.memory; } return n; };
   for (const k of Object.keys(T.slots || {})) if (T.slots[k] && roster[T.slots[k].id]) T.slots[k] = cp(T.slots[k]);
   if (T.libero && roster[T.libero.id]) T.libero = cp(T.libero);
@@ -16026,12 +16028,14 @@ HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, hasCards, fixMems, fixRes, sa
   // cc/konten.js (game accounts, captures, the game's lineups as tabs) and cc/comtake.js (community: help requests and suggestions)
   loadProfile, newPlayer, prepProfile, newAccountProfile, switchAccount, saveAccounts, accCur, accName, renderCourt, isFixedTab, teamMembers, applyRoster, linkCoach, setNav, store,
   // hub/shell.js: "CC meta" (#cc/meta) opens the profile "Best teams" on the tab against this week's opponent (17.12.2026)
-  ccWeekBoss});
+  ccWeekBoss,
+  // cc/scantake.js: a measured team (HFH.PTEAM) with its gear, on its region and opponent, for "For you" and "Compare two cards" (23.12.2026)
+  ptTeam, setVer, setOpp, deleteTeam, VER: () => VER});
 // after every change: the active team's characters go into the roster, and from there into the other teams of the profile
 function syncRoster() {
   // a character joins the roster with the first change you make for him ("fresh" = untouched defaults)
   if (S.rdraft && !S.rdraft.fresh && S.sel.kind === 'roster' && S.sel.idx === S.rdraft.id) { S.roster[S.rdraft.id] = S.rdraft; S.rdraft = null; }
-  if (!isFixedTab(S.teams[S.cur])) teamMembers(S.team).forEach(p => { if (!p.fresh || S.roster[p.id]) S.roster[p.id] = clone(p); });
+  if (!isFixedTab(S.teams[S.cur]) && !S.team.solo) teamMembers(S.team).forEach(p => { if (!p.fresh || S.roster[p.id]) S.roster[p.id] = clone(p); });
   // the active team's coach goes back into the saved coach it came from, and from there into other teams using it
   const tc = S.team.coach, inst = tc && tc.uid && S.coaches.find(x => x.uid === tc.uid);
   if (inst && tc.id) Object.assign(inst, coachData(tc));
@@ -16047,7 +16051,7 @@ const save = () => { if (SOONV) return; fixMems(S.team); S.teams[S.cur] = Object
 const toast = (msg, sub, raw) => { const t = document.createElement('div'); t.className = 'toast'; const a = document.createElement('span'); a.textContent = msg; t.appendChild(a); if (sub) { const b = document.createElement('small'); b.textContent = sub; if (raw) b.setAttribute('data-noi18n', ''); t.appendChild(b); } document.body.appendChild(t); if (t.showPopover && document.querySelector('dialog[open]')) { try { t.popover = 'manual'; t.showPopover(); } catch (e) { /* no popover */ } } setTimeout(() => t.remove(), sub ? 2600 : 1800); };
 
 // kind "roster": idx is the character id; edits go to the team copy when it is in the active team (syncRoster carries them over)
-const getSel = () => { const s = S.sel; if (s.kind === 'roster') return (!isFixedTab(S.teams[S.cur]) && allMembers().find(m => m.id === s.idx)) || S.roster[s.idx] || (S.rdraft && S.rdraft.id === s.idx ? S.rdraft : null); if (s.kind === 'slot') return S.team.slots[s.idx]; if (s.kind === 'libero') return S.team.libero; return S.team.bench[s.idx]; };
+const getSel = () => { const s = S.sel; if (s.kind === 'roster') return (!isFixedTab(S.teams[S.cur]) && !S.team.solo && allMembers().find(m => m.id === s.idx)) || S.roster[s.idx] || (S.rdraft && S.rdraft.id === s.idx ? S.rdraft : null); if (s.kind === 'slot') return S.team.slots[s.idx]; if (s.kind === 'libero') return S.team.libero; return S.team.bench[s.idx]; };
 const setSel = v => { const s = S.sel; if (s.kind === 'roster') { if (v) S.roster[s.idx] = v; else delete S.roster[s.idx]; return; } if (s.kind === 'slot') S.team.slots[s.idx] = v; else if (s.kind === 'libero') S.team.libero = v; else S.team.bench[s.idx] = v; };
 const allMembers = () => [...Object.values(S.team.slots), S.team.libero, ...S.team.bench].filter(Boolean);
 
@@ -16113,7 +16117,7 @@ const collAutoNow = () => {
   const tm = {}; try { for (const p of allMembers()) if (p && p.id) tm[p.id] = p; } catch (e) { /* noch kein Team */ }
   return HFH.collAutoFrom(id => S.roster[id] || tm[id] || null);
 };
-const collOf = () => isFixedTab(S.teams && S.teams[S.cur]) ? {def: 5, lv: {}, auto: null} : Object.assign({}, S.coll, {auto: collAutoNow()});
+const collOf = () => isFixedTab(S.teams && S.teams[S.cur]) || S.team.solo === 'full' ? {def: 5, lv: {}, auto: null} : Object.assign({}, S.coll, {auto: collAutoNow()});
 // 4.63.103: no cheer Stat Buff in here. The game's Stats Info and Player Rating of a player do not hold the cheer collection
 // (client TeamPlayerCalculator.CalcAttr: level, training, potentials, resonance, memory, collection bonds, gallery); the cheers
 // are their own line "Cheer" in the Team Rating. Checked on Korai (Winter Sports), 11.11.2026: game 31621, page 31612 without
@@ -27733,5 +27737,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=3"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=8" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=10" defer></script><script src="sharetake.js?v=2" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=3"></script><script src="duell.js?v=1" defer></script><script src="scantake.js?v=4" defer></script><script src="konten.js?v=8" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=10" defer></script><script src="sharetake.js?v=2" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
 </body></html>

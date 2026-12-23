@@ -11,6 +11,9 @@
 (function () {
   'use strict';
   const D = window.HFHME || { cards: {}, cc: { gl: [], jp: [] }, peak: { atk: [], def: [] }, rel: { gl: [], jp: [], chars: [] } };
+  // Banner-Zeiten: Global steht in UTC, Japan in japanischer Zeit (wie EVOFF in wiki/lib/wiki.js). Einmal hier umrechnen, dann rechnen alle Seiten in UTC.
+  // Nicht in me/data.js: Bot und Wochenbericht lesen dieselbe Datei und rechnen selbst um
+  (D.rel.jp || []).forEach(b => { for (const i of [0, 1]) if (b[i].length > 10) b[i] = new Date(b[i] + ':00+09:00').toISOString().slice(0, 16); });
   const $ = s => document.querySelector(s);
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     raw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -95,20 +98,13 @@
   // Teams mit Bokuto (School Festival), in denen Shirabu (Blazing Beach) rausgeht (22.12.2026); ausführlich in cc/index.html (HFH.shirabuNote)
   const shirabu = (s, e) => s.includes(5505) && s.includes(5205) && (e || []).length && !e.includes(5205) ? `<p class="small"><b>${T('Warum geht Shirabu auf die Bank?', 'Why does Shirabu go to the bench?')}</b> ${T('Er startet nur wegen seines Strength-Bonus, der auch draußen bleibt. Bliebe er stehen und spielte zu, würde sein Focused Set Bokutos Awakening beenden, und die darin aufgebauten Boni wären weg.', 'He only starts for his Strength bonus, which stays after he leaves. If he stayed and set, his Focused Set would end Bokuto’s awakening and everything Bokuto built up in it.')}</p>` : '';
   const perHtml = per => Object.keys(OPP).filter(k => per[k] != null).map(k => `${OPP[k]} ${pc(per[k])}`).join(' · ');
-  // Team an den CC-Simulator geben (dieselbe Übergabe wie der Team-Scanner, cc/scantake.js). more = [{r, name}] weitere Teams, je ein eigener Reiter
-  // Wechsel zum Team, damit der Simulator dasselbe Team spielt. Mit denselben sechs Startern wie ein gemessenes Bestteam gelten dessen Wechsel (mit
-  // Ballwechsel), sonst je Platz Start -> Ende nach dem 1. Ballwechsel, dem häufigsten Zeitpunkt
-  function subsOf(r) {
-    if (r.subs) return r.subs;
-    const M = Object.values(D.cc.best || {}).find(t => t.s.join() === r.s.join() && t.li === r.li); if (M) return M.subs || [];
-    return r.s.map((id, i) => id && r.e && r.e[i] && r.e[i] !== id ? { r: 1, out: id, in: r.e[i] } : null).filter(Boolean);
-  }
-  function toCC(r, label, more) {
-    const team = r => { const slots = {}, subs = subsOf(r); r.s.forEach((id, i) => { slots[i + 1] = id || null; });
-      return { slots, libero: r.li || null, bench: [...new Set(subs.map(x => x.in).concat(r.e || [], r.bench || []).filter(id => id && id !== r.li && !r.s.includes(id)))].slice(0, 6), subs, coach: null }; };
-    const extra = (more || []).map(m => ({ name: m.name, team: team(m.r) }));
-    ls.set('hfh:scan:handoff', Object.assign({ v: 2, t: Date.now(), name: label || 'For you', run: true, est: 0, team: team(r), vals: {} }, extra.length ? { more: extra } : {}));
-    toast(extra.length ? T('Teams gehen an den CC-Simulator …', 'Sending the teams to the CC simulator …') : T('Team geht an den CC-Simulator …', 'Sending the team to the CC simulator …'));
+  // Team an den CC-Simulator geben (dieselbe Übergabe wie der Team-Scanner, cc/scantake.js). Mit id und best nimmt er das gemessene Team samt Potentials,
+  // Memories, Wechseln und Coach; die Aufstellung daneben ist die Rückfallebene. opt.duel = Teams gegeneinander stellen, opt.more = das zweite, opt.reg = Region, opt.back = Adresse für „Zurück“
+  function toCC(r, label, opt = {}) {
+    const one = (r, name) => { const slots = {}, subs = r.s.map((id, i) => id && r.e && r.e[i] && r.e[i] !== id ? { r: 1, out: id, in: r.e[i] } : null).filter(Boolean); r.s.forEach((id, i) => { slots[i + 1] = id || null; });
+      return { name, pt: r.id, sp: r.best, team: { slots, libero: r.li || null, bench: [...new Set((r.e || []).concat(r.bench || []).filter(id => id && id !== r.li && !r.s.includes(id)))].slice(0, 6), subs, coach: null } }; };
+    ls.set('hfh:scan:handoff', Object.assign({ v: 2, t: Date.now(), src: 'me', reg: opt.reg || P.reg, run: true, est: 0, vals: {} }, one(r, label || 'For you'), opt.duel ? { duel: 1, back: opt.back } : {}, opt.more ? { more: [one(opt.more.r, opt.more.name)] } : {}));
+    toast(opt.more ? T('Teams gehen an den CC-Simulator …', 'Sending the teams to the CC simulator …') : T('Team geht an den CC-Simulator …', 'Sending the team to the CC simulator …'));
     setTimeout(() => go('#cc/lineup'), 300);
   }
   const regSeg = (on = P.reg) => `<span class="seg" role="group" aria-label="Region"><button type="button" data-reg="gl" class="${on === 'gl' ? 'on' : ''}">Global</button><button type="button" data-reg="jp" class="${on === 'jp' ? 'on' : ''}">JP</button></span>`;   // on = gezeigte Region (ein geteilter Vergleich kann von der eigenen abweichen)
@@ -156,7 +152,7 @@
     if (cp.gains.length) {
       const g0 = cp.gains[0];
       h += `<div class="box hi"><div class="li r-${esc(card(g0.id)[1])}" style="border:0;padding:0;background:none"><span class="hd"><img src="${head(g0.id)}" alt=""></span><span class="t"><b>${esc(name(g0.id))}</b><small>${esc(card(g0.id)[1])} · ${esc(card(g0.id)[2])} · ${esc(card(g0.id)[3])}</small></span><span class="v">+${pc(g0.d)}<small>${pc(cp.base)} → ${pc(g0.r.v)}</small></span></div>
-        <p class="small">${T(`Mit ${esc(name(g0.id))} kannst du das Bestteam von <b>${esc(name(g0.r.id))}</b> stellen.`, `With ${esc(name(g0.id))} you can field <b>${esc(name(g0.r.id))}</b>’s best team.`)} ${bannerHint(g0.id)}</p>${teamHtml(g0.r.s, g0.r.e, g0.r.li, new Set([...O, g0.id]))}</div>`;
+        <p class="small">${T(`Mit ${esc(name(g0.id))} kannst du das Bestteam von <b>${esc(name(g0.r.id))}</b> stellen.`, `With ${esc(name(g0.id))} you can field <b>${esc(name(g0.r.id))}</b>’s best team.`)} ${bannerHint(g0.id)}</p>${teamHtml(g0.r.s, g0.r.e, g0.r.li, new Set([...O, g0.id]), { bench: g0.r.bench })}</div>`;
       if (cp.gains.length > 1) h += `<div class="list">${cp.gains.slice(1, 6).map(g => gainRow(g, cp.base)).join('')}</div>`;
     } else h += `<div class="box">${cp.best ? T('Keine einzelne Karte macht dein bestes Team um mehr als 1 % stärker (kleinere Unterschiede liegen in der Messgenauigkeit) – du hast schon ein Top-Team. Schau unter „Banner-Wert“, was als Nächstes kommt.', 'No single card makes your best team more than 1% stronger (smaller differences are within measuring accuracy) – you already have a top team. Check “Banner worth” for what comes next.') : T('Dir fehlen für jedes Bestteam noch mindestens zwei Karten (siehe unten).', 'You’re at least two cards away from every best team (see below).')}</div>`;
     if (cp.near.length) h += `<details class="more"><summary>${T('Zwei Karten entfernt', 'Two cards away')}</summary><div class="list" style="margin-top:8px">${cp.near.map(r => `<div class="li"><span class="hd"><img src="${head(r.id)}" alt=""></span><span class="t"><b>${r.miss.map(name).join(' + ')}</b><small>${T('Bestteam von', 'best team of')} ${esc(name(r.id))}</small></span><span class="v">${pc(r.v)}<small>+${pc(r.v - cp.base)}</small></span></div>`).join('')}</div></details>`;
@@ -663,6 +659,8 @@
   // A = Werkzeuge dieser App (Daten, eigene Karten, Texte, Bausteine). click/change geben true zurück, wenn sie den Klick behandelt haben.
   const MODS = window.HFHMEPAGES || [];
   const A = { D, P, saveP, ls, T, esc, num, pc, md, card, name, head, pl, teamHtml, perHtml, regSeg, needCards, importBox, bannerHint, nextBanner, fmtDate, days, inDays, owned, ownedSources, ccPlan, peakPlan, saveInputs, toCC, go, toast, $,
+    // Boss dieser Club-Contest-Woche in Global: { school, opp: 'r'|'p'|'q'|'b' }. Das weiß die Hülle (hub/shell.js); für JP ist die Reihenfolge nicht bekannt
+    week() { try { return parent.HFHShell.week(); } catch (e) { return null; } },
     get de() { return de; }, get cur() { return cur; }, show: showPage, again: () => { if (cur) PAGES[cur](); } };
   MODS.forEach(m => { PAGES[m.id] = () => m.render(A, $('#pg-' + m.id)); });
   let cur = null;
