@@ -175,7 +175,7 @@ function changes(lu, rallies) {
   });
   const sideOf = (p) => (p >= 13 ? 1 : 0), has = (s, c) => [...card].some(([q, x]) => x === c && sideOf(q) === s);
   const found = new Map();                       // "key how" -> {gone, kept, own}
-  let have = new Map(), watching = [], prev = null, set = null;
+  let have = new Map(), gained = new Map(), watching = [], prev = null, set = null;   // gained: wer stand, als der Buff kam
   const close = (w) => {
     const k = w.key + (w.how === "sub" ? ":out" : ":lib"), r = found.get(k) || { gone: false, kept: false, own: false };
     found.set(k, r);
@@ -184,10 +184,14 @@ function changes(lu, rallies) {
   };
   for (const frames of rallies) {
     const first = frames[0];
-    if (first.game !== set) { watching.forEach(close); watching = []; have = new Map(); prev = null; set = first.game; }
+    if (first.game !== set) { watching.forEach(close); watching = []; have = new Map(); gained = new Map(); prev = null; set = first.game; }
     const setup = frames.find((f) => f.players.some((p) => p[1]));
     const now = setup && new Set(setup.players.filter((p) => !p[1]).map((p) => p[0]));
-    const put = (f) => { for (const c of f.buffs) have.set(`${c.team ? "t" : "p"}${c.id} ${c.buff}`, c); };
+    const put = (f) => { for (const c of f.buffs) {
+      const id = `${c.team ? "t" : "p"}${c.id} ${c.buff}`;
+      if (now && c.n > ((have.get(id) || {}).n || 0)) gained.set(id, new Set([...(gained.get(id) || []), ...now]));
+      have.set(id, c);
+    } };
     if (!now || !now.size) { frames.forEach(put); continue; }
     watching = watching.filter((w) => { if (w.how !== "libero" || !now.has(w.player)) return true; close(w); return false; });
     if (prev) {
@@ -198,11 +202,13 @@ function changes(lu, rallies) {
         const s = sideOf(p), mine = card.get(p);
         const inc = pair.has(p) ? [pair.get(p)] : [...now].filter((q) => !prev.has(q) && sideOf(q) === s);
         const how = p % 13 === LIBERO || inc.some((q) => q % 13 === LIBERO) ? "libero" : "sub";
-        for (const c of have.values()) {
+        for (const [id, c] of have) {
           if (c.n <= 0 || (!c.team && (c.id === p || gone.includes(c.id)))) continue;
           const target = c.team ? c.id : sideOf(c.id);
           for (const key of BY_BUFF.get(c.buff) || []) {
             if (key[0] === "c") {
+              // der Skill muss ausgelöst haben, während die Karte stand: ein Wechsel davor sagt nichts
+              if (!(gained.get(id) || new Set()).has(p)) continue;
               const n = +key.slice(1, key.indexOf(":"));
               if (n !== mine || [...now].some((q) => card.get(q) === mine && q !== p && sideOf(q) === s)) continue;
               if (target !== s && has(target, mine)) continue;       // beide Teams haben die Karte: dort kann es die eigene sein

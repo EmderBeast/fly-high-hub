@@ -56,7 +56,8 @@ Dienst: `functions/api/client/tests.js` (Liste, Zählung, eigener Stand, Melden)
 - "Bleibt der Effekt nach dem Wechsel?" (22.12.2026, Emders Auftrag): jeder dauerhafte Effekt an andere (Karten-Teil oder Bond,
   `lasting.json` aus den Global-Spieltabellen) hat einen Test `:out` (ausgewechselt) und `:lib` (Libero-Wechsel). Ein Match belegt
   ihn, wenn das Spiel den Buff beim Wechsel wegnimmt (count 0 vor der ersten Ballberührung) oder ihn trotz Weiterspielen nicht
-  wegnimmt. Beides zählt; geht ein Teil und bleibt ein anderer, zählt nichts (liest ein Mensch). Liste ändern: `lasting.json`,
+  wegnimmt. Bei Karten nur, wenn der Skill ausgelöst hat, während die Karte auf dem Feld stand (ein Libero-Tausch davor sagt
+  nichts). Beides zählt; geht ein Teil und bleibt ein anderer, zählt nichts (liest ein Mensch). Liste ändern: `lasting.json`,
   dann `node tools/tests/lasting.cjs`, dieselbe Datei liegt als `server/testdata/lasting.json` beim Prüfer (`server/after_sub.py`).
   Grundstock dafür: `python after_sub.py --states` auf dem PC.
 - Ein Ultimate, das nur bereit wird oder verfällt (`ultimate_skills`, `deactived_ultimate_skills`), ist kein Beleg.
