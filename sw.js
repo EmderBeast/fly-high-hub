@@ -2,12 +2,13 @@
 // Regeln:
 // - Online immer zuerst das Netz für Seiten, JS, CSS und Daten (sie haben keinen Hash im Namen, Updates sollen sofort ankommen).
 //   Der Cache ist nur der Ersatz, wenn das Netz weg ist.
-// - Bilder und 3D-Modelle: erst Cache, sonst Netz (sie ändern sich unter ihrem Namen praktisch nie, siehe _headers).
+// - Bilder und 3D-Modelle (/3d/models/, .json): erst Cache, sonst Netz (sie ändern sich unter ihrer Adresse praktisch nie, siehe
+//   _headers; ein geändertes Modell kommt mit ?r=…). Halle und Bewegungen (/3d/hall/, /3d/anim/) haben keine Nummer: Netz zuerst.
 // - NIE angefasst (gehen direkt ans Netz, ohne Service Worker): /api/* (Discord-Login, Konto-Sync, Chat), /chat-api/*, /tools/*,
 //   /wiki/vid/* (Videos, Range-Anfragen), alles außer GET, fremde Seiten (Schriften, Discord), Anfragen mit Range-Kopf.
 // - Vorab geladen wird nur die kleine Hülle. Wiki/CC/Peak landen erst nach dem ersten Besuch im Cache (CC ist mehrere MB groß).
 // Neue Fassung: VERSION hochzählen, dann räumt "activate" die alten Caches weg.
-const VERSION = "2026-12-22g";
+const VERSION = "2026-12-23a";
 const SHELL = "hub-shell-" + VERSION, PAGES = "hub-pages-" + VERSION, IMG = "hub-img-" + VERSION;
 const IMG_MAX = 1500;            // so viele Bilder/Modelle höchstens, die ältesten fliegen raus
 const BIG = 12 * 1024 * 1024;    // größere Antworten nicht speichern
@@ -19,7 +20,7 @@ const PRECACHE = [
   "/manifest.webmanifest", "/img/app/icon-192.png"
 ];
 const SKIP = /^\/(api|chat-api|tools|wiki\/vid)(\/|$)|\.apk$/;   // .apk = App-Download, nie aus dem Cache
-const IS_IMG = /\.(png|jpe?g|webp|gif|svg|ico|avif|glb|gltf|bin|ktx2|woff2?)$/i;
+const IS_IMG = /\.(png|jpe?g|webp|gif|svg|ico|avif|glb|gltf|bin|ktx2|woff2?)$|^\/3d\/models\//i;
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL).then(c => Promise.all(PRECACHE.map(u =>

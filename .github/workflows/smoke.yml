@@ -30,6 +30,8 @@ jobs:
         run: |
           node tools/sim/sync.cjs --check
           node tools/sim/stand-test.cjs
+      - name: Files that CC and Peak share (3D, pictures), redirects, service worker
+        run: node tools/hub/gemeinsam-test.cjs .
       - name: Peak tables for dig and receive (rule cal2212)
         run: node tools/peak/cal2212-test.cjs
       - name: Peak, skills that raise the opponent's cooldowns (rules aoS2OppSetCd, kgS4OppBlockCd)

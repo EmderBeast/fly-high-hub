@@ -139,6 +139,16 @@ function dataState(t, text, core) {
 const NEWS_NOTE = "// cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page \"What's new\"\n" +
   "// or when the window \"New since your last visit\" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.\n";
 const NEWS_HEAD = '/* CC-Sim: „Was ist neu“ (HFH.CHANGELOG), von tools/cc-schlank.py aus cc/index.html ausgelagert. Nicht von Hand ändern. */\n';
+// Der alte Dateiname führt in _redirects zum neuen (wie alte_namen in tools/gemeinsam.py): offene oder gespeicherte alte Seiten fragen noch danach
+function oldName(dir, part, old, neu) {
+  const f = path.join(ROOT, '_redirects'), s = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+  const h = s.indexOf('# --- Alte Dateinamen der nachgeladenen Teile'), a = s.indexOf('\n', h) + 1, z = s.indexOf('# --- Ende alte Dateinamen ---', a);
+  if (h < 0 || z < 0) return;
+  const mine = x => x.startsWith(dir + part + '.'), lines = s.slice(a, z).split('\n').filter(x => x.trim());
+  const names = lines.filter(mine).map(x => x.split(' ')[0]).filter(n => n !== dir + old && n !== dir + neu).concat(dir + old).slice(-30);
+  const key = x => x.split('.')[0], out = [...lines.filter(x => !mine(x)), ...names.map(n => `${n} ${dir}${neu} 302`)].sort((x, y) => key(x) < key(y) ? -1 : key(x) > key(y) ? 1 : 0);
+  fs.writeFileSync(f, s.slice(0, a) + out.map(x => x + '\n').join('') + s.slice(z));
+}
 function newsState(t, text, secs, core) {
   // -> {ok, why, write(text) -> neuer Text} (null = diese Stelle zeigt die Liste nicht oder der Kern-Abzug ist älter und trägt sie nicht)
   const src = core.src[NEWS];
@@ -156,7 +166,7 @@ function newsState(t, text, secs, core) {
     write: s => {
       if (!cur) throw new Error(`${t.file}: Eintrag ${t.news.key} im Lader HFH.lazy nicht gefunden`);
       const name = 'changelog.' + crypto.createHash('sha1').update(list).digest('hex').slice(0, 10) + '.js';
-      for (const f of fs.readdirSync(dir)) if (/^changelog\.[a-z0-9]+\.js$/.test(f) && f !== name) fs.unlinkSync(path.join(dir, f));
+      for (const f of fs.readdirSync(dir)) if (/^changelog\.[a-z0-9]+\.js$/.test(f) && f !== name) { fs.unlinkSync(path.join(dir, f)); oldName('/' + t.news.dir + '/', 'changelog', f, name); }
       fs.writeFileSync(path.join(dir, name), NEWS_HEAD + list);
       const x = sections(s, t.mark).find(y => y.name === NEWS);
       s = s.slice(0, x.from) + body(page) + s.slice(x.to);

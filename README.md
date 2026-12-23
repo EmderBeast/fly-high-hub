@@ -16,8 +16,10 @@ Nach jedem neuen CC-Stand einmal `python3 tools/cc-schlank.py` laufen lassen: ho
 
 ## Was CC und Peak beide brauchen, liegt nur einmal da (23.12.2026)
 Gleiche Adresse = der Browser lädt eine Datei einmal, auch wenn jemand von CC zu Peak wechselt.
+- **3D-Modelle, Halle und Bewegungen** des spielbaren Matches: `3d/models/`, `3d/hall/`, `3d/anim/` (vorher je 45 MB in `cc/` und `peak/`). Der 3D-Zeichner aus dem Simulator-Repo sucht sie neben der Seite; `tools/cc-schlank.py` und `tools/peak-schlank.py` stellen die drei Adressen um (gemeinsamer Teil: `tools/gemeinsam.py`). Wird ein Modell ersetzt: Nummer in `HFH.M3D_GLB.rev` hochzählen (`?r=…`), sonst zeigen Browser 7 Tage und die installierte Web-App bis zum nächsten `VERSION`-Wechsel in `sw.js` das alte.
 - **Ausgelagerte Bilder** beider Seiten: `cc/img/x/<Prüfsumme>.<endung>`, die großen Karten- und Memory-Bilder: `cc/img/`. Peak nennt sie mit `/cc/img/…`; eigene Kopien in `peak/img/` braucht keine Karte mehr.
-- **Alte Adressen** stehen in `_redirects` (Aufbau und Grenzen im Kopf der Datei). Eine Weiterleitung gewinnt bei Cloudflare immer gegen eine Datei unter derselben Adresse.
+- **Alte Adressen** stehen in `_redirects` (Aufbau und Grenzen im Kopf der Datei). Eine Weiterleitung gewinnt bei Cloudflare immer gegen eine Datei unter derselben Adresse. Auch die alten Namen der Dateien in `cc/data/` stehen dort: wer die Seite noch offen hat, bekommt den heutigen Stand statt nichts.
+- Prüfung bei jedem PR: `node tools/hub/gemeinsam-test.cjs` (nichts doppelt, jede Adresse und jedes Ziel gibt es, Modelle kommen beim zweiten Mal aus dem Cache).
 
 ## Ein Simulator für alle Stellen (22.12.2026)
 Der Rechenkern (Motor, Kits, Memories, Bonds, Cheers, Spieldaten) hat eine Quelle: das Simulator-Repo. Der Hub trägt einen unveränderten Abzug in `sim/core/`, und `node tools/sim/sync.cjs --from <Simulator-Repo>` trägt ihn in `cc/index.html` und `peak/index.html` ein. **Den Motor nie von Hand in den Seiten ändern:** `node tools/sim/sync.cjs --check` (läuft bei jedem PR) wird sonst rot. `node tools/sim/stand-test.cjs` prüft, dass CC und Peak noch dieselben Ergebnisse liefern wie festgehalten. Weg einer Korrektur, Peak-Regeln und was noch angehalten ist: `tools/sim/LIESMICH.md`.
@@ -52,7 +54,7 @@ Bei jedem Push auf `main` und bei jedem PR öffnet die GitHub Action „Hub smok
 
 ## Installierbare Web-App (PWA, 13.12.2026)
 - `manifest.webmanifest` (Name, Farben, Symbole in `img/app/`, Kurzbefehle CC/Peak/Team-Builder/Scan), eingebunden in `index.html`.
-- `sw.js` (Service Worker, Bereich `/`): Seiten/JS/CSS/Daten immer zuerst aus dem Netz, Cache nur als Ersatz ohne Internet; Bilder/Modelle erst aus dem Cache (max. 1500). Vorab nur die kleine Hülle, Wiki/CC/Peak erst nach dem ersten Besuch. **Nie** über den Service Worker: `/api/*` (Discord-Login, Konto-Sync, Chat), `/chat-api/*`, `/tools/*`, `/wiki/vid/*`, Range-Anfragen, fremde Seiten. Neue Fassung: `VERSION` in `sw.js` hochzählen (räumt alte Caches). Abschalten zum Testen: `?nosw` an die Adresse.
+- `sw.js` (Service Worker, Bereich `/`): Seiten/JS/CSS/Daten immer zuerst aus dem Netz, Cache nur als Ersatz ohne Internet; Bilder und 3D-Modelle (`/3d/models/`) erst aus dem Cache (max. 1500). Vorab nur die kleine Hülle, Wiki/CC/Peak erst nach dem ersten Besuch. **Nie** über den Service Worker: `/api/*` (Discord-Login, Konto-Sync, Chat), `/chat-api/*`, `/tools/*`, `/wiki/vid/*`, Range-Anfragen, fremde Seiten. Neue Fassung: `VERSION` in `sw.js` hochzählen (räumt alte Caches). Abschalten zum Testen: `?nosw` an die Adresse.
 - `hub/pwa.js`: meldet `sw.js` an; Knopf „📲 App installieren“ oben (PC, nur wenn der Browser die Installation anbietet), am Handy eine Leiste über der unteren Navigation („Später“ = 14 Tage Ruhe, Merker `pwa:later`), am iPhone eine Anleitung (Teilen → Zum Home-Bildschirm, „Nicht mehr zeigen“ = `pwa:hide`). Die Merker beginnen nicht mit `hfh`, laufen also nicht übers Konto mit.
 - Ein Bild unter gleichem Namen ersetzt: kommt bei Installierten erst nach `VERSION`-Wechsel an, deshalb wie bisher neuen Dateinamen nehmen.
 

@@ -1,7 +1,7 @@
 # Cache-Regeln für Cloudflare (Workers Static Assets und Pages lesen diese Datei; sie selbst wird nicht ausgeliefert).
 # Bilder und 3D-Modelle ändern sich unter ihrem Dateinamen praktisch nie: der Browser darf sie 7 Tage behalten,
 # danach fragt er nur kurz nach, ob sich etwas geändert hat. Wird ein Bild doch einmal ersetzt: neuen Dateinamen nehmen.
-# HTML, JS, CSS und JSON-Daten (anim/, hall/) stehen hier absichtlich NICHT: sie haben keinen Hash im Namen und
+# HTML, JS, CSS und JSON-Daten (3d/anim/, 3d/hall/) stehen hier absichtlich NICHT: sie haben keinen Hash im Namen und
 # behalten den Cloudflare-Standard (max-age=0, must-revalidate), damit jedes Update sofort ankommt.
 # Achtung: Regeln dürfen sich nicht überschneiden, sonst werden zwei Cache-Control-Werte zusammengehängt.
 
@@ -17,15 +17,13 @@
 /img/game/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 
-/cc/models/*
+# 3D-Modelle, einmal für CC und Peak; ein geändertes Modell bekommt eine neue Adresse (?r=…, HFH.M3D_GLB.rev)
+/3d/models/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 
 # Dateiname mit Prüfsumme (tools/cc-schlank.py): ändert sich der Inhalt, ändert sich der Name
 /cc/data/*
   Cache-Control: public, max-age=31536000, immutable
-
-/peak/models/*
-  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 
 /favicon.ico
   Cache-Control: public, max-age=604800
