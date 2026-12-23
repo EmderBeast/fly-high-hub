@@ -48,6 +48,15 @@ const today = new Date().toISOString().slice(0, 10);
   ok(rows().length === 200, "höchstens 20 Meldungen je Sendung und 200 Gruppen am Tag (" + rows().length + ")");
   await call(neu("img-src", "https://h0-0.example/"), { ip: "6.6.7.1" }); await call(neu("img-src", "https://neu.example/"), { ip: "6.6.7.2" });
   ok(rows().length === 200 && rows().find(r => r.what === "https://h0-0.example").n === 2, "bekannte Gruppen zählen weiter, neue nicht mehr");
+  // Die Grenze mitten in einer Sendung: 195 sind da, es kommen 3 bekannte (eine doppelt) und 16 neue. Gezählt wird der Tag dabei einmal, nicht je Meldung
+  clear(); for (let i = 0; i < 195; i++) raw.prepare(`INSERT INTO csp_reports VALUES (?, 'img-src', '/wiki/', ?, 1)`).run(today, `https://da${i}.example`);
+  const sql = [], spy = { prepare: q => db.prepare(q), batch: l => { sql.push(...l.map(x => x.sql)); return db.batch(l); } };
+  await call(["da1", "da1", "da2", "da3", ...Array.from({ length: 16 }, (_, i) => "neu" + i)].map(n => neu("img-src", `https://${n}.example/`)), { ip: "6.6.7.3", e: { ACCOUNTS_DB: spy } });
+  const n = w => (rows().find(r => r.what === `https://${w}.example`) || { n: 0 }).n, fresh = rows().filter(r => r.what.startsWith("https://neu"));
+  ok(rows().length === 200 && n("da1") === 3 && n("da2") === 2 && n("da3") === 2 && n("da4") === 1 && fresh.length === 5 && fresh.every(r => r.n === 1), `195 Gruppen, dann 3 bekannte und 16 neue: genau 200, die bekannten zählen mit (${rows().length}, ${n("da1")}, ${fresh.length} neue)`);
+  ok(sql.filter(q => /COUNT\(\*\)/.test(q)).length === 1 && sql.length === 2, `eine Sendung mit 19 Gruppen zählt den Tag einmal (${sql.filter(q => /COUNT\(\*\)/.test(q)).length} mal, ${sql.length} Befehle)`);
+  raw.prepare(`INSERT INTO csp_reports VALUES (?, 'img-src', '/wiki/', 'https://zuviel.example', 1)`).run(today); await call(neu("img-src", "https://noch.example/"), { ip: "6.6.7.4" });
+  ok(rows().length === 201 && !n("noch"), "sind es schon mehr als erlaubt (Grenze später gesenkt), kommt auch keine neue dazu");
   // Die Frist gilt auch ohne neue Meldung: jeder Dienst mit einer Grenze löscht am ersten Aufruf des Tages mit
   const ago = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), now = Date.now; clear();
   for (const n of [0, 28, 29]) raw.prepare(`INSERT INTO csp_reports VALUES (?, 'img-src', '/', 'https://alt.example', 1)`).run(ago(n));
