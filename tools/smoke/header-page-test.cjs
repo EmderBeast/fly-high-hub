@@ -80,9 +80,9 @@ let bad = 0; const T0 = Date.now(), ok = (c, t) => { console.log((c ? 'ok   ' : 
   // ---------- ein echter Verstoß wird gemeldet ----------
   // report-to beachtet nur der ganze Chromium, nicht die kleine Fassung für Tests
   { const before = rows().length, full = await chromium.launch({ channel: 'chromium', args }), c = await open({}, full), p = await c.newPage(), hurt = async u => { await p.goto(SAFE + u, { waitUntil: 'load' }); await p.evaluate(() => { const i = new Image(); i.src = 'https://fremd.example/bild.png?geheim=1'; document.body.append(i); }); };
-    const has = async page => { for (let i = 0; i < 60; i++) { if (rows().some(r => r.page === page && r.rule === 'img-src' && r.what === 'https://fremd.example')) return true; await p.waitForTimeout(150); } return false; };
-    await hurt('/legal/?nur-uri=1&code=GEHEIM'); ok(before === 0 && await has('/legal/') && c.seen.length === 1, 'report-uri: ein fremdes Bild wird gemeldet und gezählt ' + JSON.stringify(rows()));
-    await hurt('/calculator/?code=GEHEIM'); ok(await has('/calculator/'), 'report-to: ebenso ' + JSON.stringify(rows()));
+    const has = async (page, n) => { for (let i = 0; i < 60; i++) { if (c.seen.length >= n && rows().some(r => r.page === page && r.rule === 'img-src' && r.what === 'https://fremd.example')) return c.seen.length === n; await p.waitForTimeout(150); } return false; };   // Seite (seen) und Dienst (rows) melden unabhängig voneinander: auf beide warten
+    await hurt('/legal/?nur-uri=1&code=GEHEIM'); ok(before === 0 && await has('/legal/', 1), 'report-uri: ein fremdes Bild wird gemeldet und gezählt ' + JSON.stringify(rows()));
+    await hurt('/calculator/?code=GEHEIM'); ok(await has('/calculator/', 2), 'report-to: ebenso ' + JSON.stringify(rows()));
     ok(!/geheim/i.test(JSON.stringify(rows())), 'nichts aus der Adresse nach dem Fragezeichen kommt mit'); await full.close(); }
 
   await b.close(); safe.closeAllConnections(); safe.close(); other.closeAllConnections(); other.close();
