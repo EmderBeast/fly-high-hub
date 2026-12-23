@@ -50,7 +50,7 @@ export const newId = () => { const A = "abcdefghijkmnpqrstuvwxyz23456789", b = c
  *  Wer noch keine hat, bekommt sie jetzt. Geht Schreiben gerade nicht, fehlt nur das Bild. */
 export async function faces(db, rows) {
   const none = [...new Set(rows.filter(r => !r.face).map(r => r.uid))], got = new Map();
-  if (none.length) for (const r of (await db.prepare(`INSERT INTO client_people (uid, face) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?) WHERE true
+  if (none.length) for (const r of (await db.prepare(`INSERT INTO client_people (uid, face) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?) WHERE EXISTS (SELECT 1 FROM users WHERE id = json_extract(value, '$[0]'))
     ON CONFLICT(uid) DO UPDATE SET face = COALESCE(face, excluded.face) RETURNING uid, face`).bind(JSON.stringify(none.map(uid => [uid, newId()]))).all().catch(e => { console.log("[people] Bildnummern: " + (e && e.message)); return {}; })).results || []) got.set(r.uid, r.face);
   for (const r of rows) r.avatar = r.face || got.get(r.uid) || "";
   return rows;
@@ -70,10 +70,11 @@ export async function uidOfCode(db, code) { const c = normCode(code); if (!c) re
 export async function report(db, u, target, reason, note, hide) {
   if (!/^[pm]:\d+$/.test(target)) return err("not_found", 404);
   const t = await take(db, u.id, "p-report", 20); if (!t) return err("limit", 429);
-  // schon entschiedene Meldungen (done) zählen nicht noch einmal
+  // done: 0 = offen, 1 = entschieden, 2 = entschieden und danach von derselben Person noch einmal gemeldet. Die sieht Emder wieder, aber von
+  // selbst ausgeblendet wird nur durch neue Leute (wie bei com_reports in functions/api/com)
   const many = u.admin ? "1" : `(SELECT COUNT(*) FROM client_reports WHERE target = '${target}' AND done = 0) >= ${HIDE_AT}`;
   await t.run(() => db.batch([db.prepare(`INSERT INTO client_reports (target, uid, at, reason, note) VALUES (?, ?, ?, ?, ?)
-    ON CONFLICT(target, uid) DO UPDATE SET at = excluded.at, reason = excluded.reason, note = excluded.note`)
+    ON CONFLICT(target, uid) DO UPDATE SET at = excluded.at, reason = excluded.reason, note = excluded.note, done = CASE WHEN done = 0 THEN 0 ELSE 2 END`)
     .bind(target, u.id, Date.now(), REASONS.includes(reason) ? reason : "other", clean(note, 500) || null), ...hide(many)]));
   return json({ ok: true });
 }

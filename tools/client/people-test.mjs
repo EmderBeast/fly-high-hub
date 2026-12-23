@@ -123,6 +123,8 @@ await C("d", "", { op: "report", id: m1, reason: "abuse" }); ok(!(await C("e", "
 r = (await P("adm", "?mod=1")).j.reports[0]; ok(r.target === "m:" + m1 && r.n === 3 && r.reasons.spam === 2 && r.hidden && r.text === "Hallo zusammen", "Aufsicht sieht Gründe und Text");
 await P("adm", "", { op: "mod", target: "m:" + m1, on: 0 }); ok((await C("e", "?room=main")).j.msgs.some(x => x.id === m1) && !(await P("adm", "?mod=1")).j.reports.length, "freigegeben: wieder da, Meldung erledigt");
 await C("e", "", { op: "report", id: m1 }); ok((await C("b", "?room=main")).j.msgs.some(x => x.id === m1), "entschiedene Meldungen zählen nicht noch einmal");
+for (const x of ["b", "c", "d"]) await C(x, "", { op: "report", id: m1, reason: "abuse", note: "schon wieder, " + x }); r = (await P("adm", "?mod=1")).j.reports.find(x => x.target === "m:" + m1);
+ok(r && r.n === 4 && r.notes.length === 3 && (await C("b", "?room=main")).j.msgs.some(x => x.id === m1), `dieselben melden nach der Entscheidung noch einmal: die Aufsicht sieht es (${r && r.n}), von selbst ausgeblendet wird davon nichts`);
 for (const w of ["b", "c", "d"]) await P(w, "", { op: "report", code: code.e, reason: "abuse" });
 ok((await P("adm", "?mod=1")).j.reports.some(x => x.target.startsWith("p:") && x.hidden && x.name === "Nutzer E"), "Profil nach drei Meldungen ausgeblendet");
 

@@ -3,6 +3,7 @@
 // Bild holt der Hub. Und jeder Name ist genau eine Zeile lesbarer Text, egal was in der Datenbank steht.
 // Aufruf: node tools/client/namen-test.mjs
 import { w, F } from "./anfragen.mjs";
+import { faces } from "../../chat-api/people.js";
 let fails = 0; const say = console.log, ok = (c, m) => { say((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 const { raw, uid } = w, FACE = /^[a-z2-9]{16}$/; console.log = () => {};
 const own = o => o.as ?? o.web, admin = o => own(o) === 5, bot = o => !!o.bot;
@@ -48,6 +49,7 @@ globalThis.fetch = real;
   const l = await Promise.all(Array.from({ length: 6 }, (_, i) => w.call("client/chat", "?room=main", { as: 3, i: i % 2 }))); w.slow(false);
   const f = l.map(r => JSON.stringify(r.j.msgs.map(m => m.avatar))); ok(new Set(f).size === 1 && !f[0].includes('""'), "sechs Abrufe zugleich: alle bekommen dieselbe Nummer");
   const n = w.count.n; await w.call("client/chat", "?room=main", as(3)); const q1 = w.count.n - n; ok(q1 === 3, `danach wird dafür nichts mehr geschrieben (${q1} Abfragen)`);
+  const rows = await faces(w.env.ACCOUNTS_DB, [{ uid: "d999999999999999999" }, { uid: uid[1] }]); ok(!w.n(`SELECT COUNT(*) FROM client_people WHERE uid = 'd999999999999999999'`) && rows[0].avatar === "" && FACE.test(rows[1].avatar), "für ein eben gelöschtes Konto wird nichts mehr angelegt");
   raw.exec(`UPDATE client_people SET face = NULL`); w.fail.on = /INSERT/; const r = await w.call("client/chat", "?room=main", as(3)); w.fail.on = null;
   ok(r.s === 200 && r.j.msgs.length && r.j.msgs.every(m => m.avatar === ""), "Schreiben geht gerade nicht: der Chat bleibt lesbar, nur ohne Bilder"); }
 

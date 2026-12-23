@@ -42,7 +42,7 @@ const MAY = [
   ["client_feedback", /GROUP BY status$/, "Zahl der Vorschläge, nur für Emder"],
   ["client_feedback", /WHERE page LIKE 'hub:%' ORDER BY at DESC/, "Meldungen von Hub-Seiten, holt die Prüfung ab und zu"],
   ["com_reports", /WHERE done != 1/, "Meldungen, nur für Emder"],
-  ["client_reports", /WHERE done = 0 ORDER BY at DESC/, "Meldungen, nur für Emder"],
+  ["client_reports", /WHERE done != 1 ORDER BY at DESC/, "Meldungen, nur für Emder"],
   ["users", /^SELECT COUNT\(\*\) AS all_/, "Nutzerübersicht, nur für Emder"],
   ["client_social", /^SELECT COUNT\(\*\) AS n, SUM/, "Nutzerübersicht, nur für Emder"],
   ["stat_days", /^SELECT day, k, n FROM stat_days/, "Besucherzahlen, nur für Emder"],

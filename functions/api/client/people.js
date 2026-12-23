@@ -227,7 +227,7 @@ const numOf = async (db, uid) => (await db.prepare(`SELECT rowid AS n FROM users
 const uidOfNum = async (db, n) => (await db.prepare(`SELECT id FROM users WHERE rowid = ?`).bind(Math.floor(+n || 0)).first() || {}).id || null;
 async function modList(db) {
   const [w, rs] = await db.batch([db.prepare(`SELECT m.id, m.kind, m.type, m.size, m.at, m.why, u.name FROM client_media m JOIN users u ON u.id = m.uid WHERE m.state = 'wait' ORDER BY m.at LIMIT 100`),
-    db.prepare(`SELECT target, at, reason, note FROM client_reports WHERE done = 0 ORDER BY at DESC LIMIT 500`)]), by = new Map();
+    db.prepare(`SELECT target, at, reason, note FROM client_reports WHERE done != 1 ORDER BY at DESC LIMIT 500`)]), by = new Map();
   for (const r of rs.results || []) {
     const x = by.get(r.target) || { target: r.target, n: 0, last: r.at, reasons: {}, notes: [] }; by.set(r.target, x);
     x.n++; x.reasons[r.reason] = (x.reasons[r.reason] || 0) + 1; if (r.note && x.notes.length < 5) x.notes.push(r.note);
