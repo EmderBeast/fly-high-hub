@@ -133,7 +133,7 @@ const konto = (u, len = 100, uid = "555") => call(client, "/api/client/konto", {
   const T = await call(share, "/api/share", { h: here, body: { name: "T", team: TEAM, img: IMG } });
   ok(T.s === 200 && (await call(share, "/api/share/" + T.j.id, { method: "GET" })).s === 200 && (await call(share, `/api/share/${T.j.id}.jpg`, { method: "GET" })).s === 404, "Team teilen geht weiter, nur ohne Vorschaubild");
   const bk = kb => call(acct, "/api/acct/backups", { h: cook("C"), body: { label: "x", data: { "hfh:x": "1".repeat(kb * 1000) } } }), small = await bk(100), big = await bk(400);
-  ok((await call(acct, "/api/acct/sync", { h: cook("C"), body: { rev: 0, items: [{ k: "hfh:x", v: "1" }] } })).s === 200 && small.s === 200 && big.s === 507, "Einstellungen und kleine Sicherungen speichern geht weiter, große Sicherungen warten");
+  ok((await call(acct, "/api/acct/sync", { h: cook("C"), body: { rev: 0, items: [{ k: "hfh:x", v: "1" }] } })).s === 200 && small.s === 200 && big.s === 200, "Einstellungen und Sicherungen des Kontos speichern geht immer");
   const ai = asked.length, P = await call(people, "/api/client/people?up=pic", { h: { ...bear("A"), "content-type": "image/jpeg" }, body: new Uint8Array(JPG) }); ok(P.s === 507 && P.j.error === "full" && asked.length === ai, "Profilbilder warten, ohne die KI zu fragen");
   fail.size = 0;
   const T2 = await call(share, "/api/share", { h: here, body: { name: "T", team: TEAM, img: IMG } }); ok((await call(share, `/api/share/${T2.j.id}.jpg`, { method: "GET" })).s === 200, "mit Platz ist das Vorschaubild da"); }
