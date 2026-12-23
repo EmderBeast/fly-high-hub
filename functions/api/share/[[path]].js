@@ -26,7 +26,7 @@ async function create(req, env, url) {
   const len = +(req.headers.get("content-length") || 0); if (len > MAX_IMG * 1.4 + MAX_TEAM + 4096) return err("too_big", 413);
   let body; try { const t = await req.text(); if (t.length > MAX_IMG * 1.4 + MAX_TEAM + 4096) return err("too_big", 413); body = JSON.parse(t); } catch (e) { return err("bad_json"); }
   const app = body.app === "peak" ? "peak" : "cc";
-  const team = JSON.stringify(body.team || null); if (!body.team || typeof body.team !== "object" || team.length > MAX_TEAM) return err("bad_team");
+  const team = JSON.stringify(body.team || null); if (!body.team || typeof body.team !== "object" || !body.team.slots || typeof body.team.slots !== "object" || team.length > MAX_TEAM) return err("bad_team");
   const name = String(body.name || "Team").replace(/[\u0000-\u001f]/g, "").slice(0, 60) || "Team";
   let mime = null, img = null;
   if (body.img) {
@@ -55,7 +55,7 @@ async function get(env, id) {
 async function image(env, id) {
   const r = await env.ACCOUNTS_DB.prepare(`SELECT mime, img FROM shares WHERE id = ?`).bind(id).first();
   if (!r || !r.img) return new Response("not found", { status: 404 });
-  return new Response(new Uint8Array(r.img), { headers: { "content-type": r.mime || "image/jpeg", "cache-control": "public, max-age=31536000, immutable" } });
+  return new Response(new Uint8Array(r.img), { headers: { "content-type": r.mime || "image/jpeg", "x-content-type-options": "nosniff", "cache-control": "public, max-age=31536000, immutable" } });
 }
 
 export async function onRequest(ctx) {

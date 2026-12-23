@@ -15607,6 +15607,17 @@ const fmt = v => nf().format(Math.round(v));
 const fmtM = v => v >= 1e6 ? (v / 1e6).toLocaleString(LOC(), {maximumFractionDigits: 2}) + (UNIT_M[HFH.LANG] || 'M') : fmt(v);
 const pct = v => (v * 100).toLocaleString(LOC(), {maximumFractionDigits: 1}) + (HFH.LANG === 'en' ? '%' : ' %');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+// Teams kommen auch aus Links, Dateien und dem Speicher des Browsers. Texte darin bleiben schlichter Text: ohne die Zeichen, aus denen
+// HTML werden könnte, und ohne Namen, die jedes Objekt schon kennt (constructor, toString …), denn damit findet man in jeder Tabelle etwas,
+// nur keine Karte. Wie HFHCom.safe in com/lib.js, das hier beim Laden noch nicht da ist. Ändert das Objekt selbst.
+const plain = o => {
+  if (o && typeof o === 'object') for (const k of Object.keys(o)) {
+    if (/[<>"`]/.test(k) || k in Object.prototype) delete o[k];
+    else if (typeof o[k] === 'string') { o[k] = o[k].replace(/[<>"`]/g, ''); if (o[k] in Object.prototype) o[k] = ''; }
+    else plain(o[k]);
+  }
+  return o;
+};
 const LS = 'hfh-cc-sim-v1';
 const store = {get(k, d) { try { const v = localStorage.getItem(LS + ':' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(LS + ':' + k, JSON.stringify(v)); } catch (e) {} }};
 
@@ -15692,8 +15703,20 @@ function fixRes(pl) {
   if (!HFH.lowCard(c) && pl.R != null && +pl.R < auto && +pl.skill.S3 === 1 && c.skills.S3 && HFH.resFromSkills(c, Object.assign({}, pl.skill, {S3: 0})) === +pl.R) pl.skill.S3 = 0;
   pl.R = HFH.resFromSkills(c, pl.skill);
 }
+// Ein Team aus einem Link, einer Datei oder dem Speicher kann unvollständig sein: was fehlt, wird leer, und Karten, die es nicht gibt, fallen
+// heraus. Sonst ließe sich die Seite nicht mehr zeichnen, auch beim nächsten Besuch nicht (tools/share/teamlink-test.cjs)
+function fitTeam(T) {
+  const card = p => p && ch(p.id) ? p : null, list = v => Array.isArray(v) ? v : [], court = T.slots || {}, bench = list(T.bench);
+  T.slots = Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, card(court[i])]));
+  T.libero = card(T.libero); T.bench = Array.from({length: Math.max(6, bench.length)}, (_, i) => card(bench[i]));
+  if (T.subs) T.subs = list(T.subs).filter(Boolean);
+  if (T.opening) T.opening = list(T.opening);
+  if (T.priority) T.priority = list(T.priority);
+  if (T.coach && T.coach.pas) T.coach.pas = list(T.coach.pas);
+}
+const hasCards = T => [...Object.values(T.slots), T.libero, ...T.bench].some(Boolean);   // nach migrateTeam: steht überhaupt jemand drin?
 // the setter is always the game's own choice (05.11.2026), so an old "Zuspieler: Pos 4" from the plan is dropped
-const migrateTeam = T => { if (T) { [...Object.values(T.slots || {}), T.libero, ...(T.bench || [])].forEach(pl => { migratePot(pl); fixRes(pl); }); T.setterSlot = 'auto'; potUnique(T); } };
+const migrateTeam = T => { if (T) { plain(T); fitTeam(T); [...Object.values(T.slots), T.libero, ...T.bench].forEach(pl => { migratePot(pl); fixRes(pl); }); T.setterSlot = 'auto'; potUnique(T); } };
 // A potential piece is in a team only once (11.11.2026, the owner's report: "Alle 4 Specialties" put a player into the team with
 // the pieces of his roster copy, and two players of one team wore the same piece; the HFH-Bot cannot equip that). A piece is
 // known by its uid; own pieces without one by their values. The first wearer in the order court, libero, bench keeps it, the
@@ -15836,7 +15859,7 @@ const CC_FRESH = store.get('cc', null) == null;
 const S = {
   team: store.get('team', null) || PRESETS.empty.team(),
   teamName: store.get('teamName', 'Team 1'),
-  cc: verCC(Object.assign(pageCC(), HFH.migrateCC(store.get('cc', {})))),
+  cc: verCC(Object.assign(pageCC(), HFH.migrateCC(plain(store.get('cc', {}))))),
   cheer: store.get('cheer', null) ? HFH.cheerNormalize(store.get('cheer', null)) : isOwner() ? HFH.cheerMine() : HFH.cheerDefault(),
   coll: Object.assign({def: 0, lv: {}}, store.get('coll', {})),
   coachCfg: store.get('coachCfg', {}),
@@ -15858,7 +15881,7 @@ function setAdv(on) {
 }
 // a setting that only shows in advanced mode, unless it is set to something other than the default
 const advCls = changed => changed ? '' : ' adv-only';
-fixMems(S.team); S.saved.forEach(t => fixMems(t.team)); migrateTeam(S.team); S.saved.forEach(t => migrateTeam(t.team));
+[S.team, ...S.saved.map(t => t.team)].forEach(T => { migrateTeam(T); fixMems(T); });
 // Profiles: "mine" holds the characters as set up in the game, "lab" is a separate sandbox for trying things out.
 // Each profile has its own team tabs, its own roster (every character's level, resonance, skills, memory and potentials,
 // kept even when the character is in no lineup), cheers, collection bond levels and coach settings.
@@ -15903,7 +15926,10 @@ ensureBest(S.profiles.best);
 S.profiles.best.cheer = HFH.cheerMax();
 function prepProfile(pr) {
   if (!Array.isArray(pr.teams) || !pr.teams.length) pr.teams = [{name: 'Team 1', team: PRESETS.empty.team()}];
-  pr.teams.forEach(t => { fixMems(t.team); migrateTeam(t.team); });
+  pr.teams.forEach(t => { migrateTeam(t.team); fixMems(t.team); });
+  // everything here can come from a shared team, except the names of teams and presets: those the player typed (they are always printed with esc)
+  for (const k of Object.keys(pr)) if (k !== 'teams' && k !== 'presets') plain(pr[k]);
+  Object.values(pr.presets || {}).flat().forEach(x => plain(x && x.p));
   Object.values(pr.roster || {}).forEach(pl => { migratePot(pl); fixRes(pl); });
   pr.cur = Math.min(Math.max(0, +pr.cur || 0), pr.teams.length - 1);
   if (pr !== S.profiles.best) fillTeams(pr, pr === S.profiles.lab);
@@ -15996,7 +16022,7 @@ loadProfile();
 // read-only access for the add-on teamshot.js (Team herunterladen, 12.12.2026)
 HFH.ccState = () => ({team: S.team, teamName: S.teamName});
 // Zugriff für das Zusatzskript scantake.js (Team-Scanner + Meine Karten, 13.12.2026); erst beim Aufruf auswerten
-HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, fixMems, fixRes, save, renderAll, runSim, impStart, switchTeam, toast, clone, ch, syncRoster, TEAM_MAX, guidePresets, potCalc, potSlotsFromPreset, accountImport, scanImport, switchProfile, D: () => D, rcRes: () => rcRes, rcPieces: aiPiecesRC, aiPotOf, simTeam, simTeamOf, aiOwnMems, memCopies, aiBuilds, aiPieceVal,
+HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, hasCards, fixMems, fixRes, save, renderAll, runSim, impStart, switchTeam, toast, clone, ch, syncRoster, TEAM_MAX, guidePresets, potCalc, potSlotsFromPreset, accountImport, scanImport, switchProfile, D: () => D, rcRes: () => rcRes, rcPieces: aiPiecesRC, aiPotOf, simTeam, simTeamOf, aiOwnMems, memCopies, aiBuilds, aiPieceVal,
   // cc/konten.js (game accounts, captures, the game's lineups as tabs) and cc/comtake.js (community: help requests and suggestions)
   loadProfile, newPlayer, prepProfile, newAccountProfile, switchAccount, saveAccounts, accCur, accName, renderCourt, isFixedTab, teamMembers, applyRoster, linkCoach, setNav, store,
   // hub/shell.js: "CC meta" (#cc/meta) opens the profile "Best teams" on the tab against this week's opponent (17.12.2026)
@@ -20001,7 +20027,7 @@ function rulesHtml() {
       if (t === 's') { const cur = path === 'blockScore' ? HFH.blockScoreMode(S.cc) : v; return `<label class="field"${opts ? ' style="grid-column:1/-1"' : ''}><span>${esc(label)}</span><select data-rule="${path}" data-t="s">${(opts || SPEC_OPTS).map(([k, l]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>${hint ? `<p class="hint" style="grid-column:1/-1">${esc(hint)}</p>` : ''}`; }
       const vv = v == null ? getPath(DEFCC, path) : v;
       const shown = t === 'p' ? Math.round((vv || 0) * 1000) / 10 : vv == null ? '' : vv;
-      return `<label class="field"><span>${esc(label)}${t === 'p' ? ' (%)' : ''}</span><input type="number" step="any" data-rule="${path}" data-t="${t}" value="${shown}"></label>${hint ? `<p class="hint" style="grid-column:1/-1">${esc(hint)}</p>` : ''}`;
+      return `<label class="field"><span>${esc(label)}${t === 'p' ? ' (%)' : ''}</span><input type="number" step="any" data-rule="${path}" data-t="${t}" value="${esc(shown)}"></label>${hint ? `<p class="hint" style="grid-column:1/-1">${esc(hint)}</p>` : ''}`;
     }).join('')}${g === 'Block-Chancen' ? `<div class="row" style="grid-column:1/-1"><button class="btn small" id="rblockobs" type="button">Werte aus meinem Video</button><button class="btn small ghost" id="rblockbest" type="button">Bestlauf: kaum Block-Punkte</button></div><p class="hint" style="grid-column:1/-1">Aus deinem CC-Video vom 01.11.2026 (10 Ballwechsel): Der Block bekam fast jeden Gegnerangriff. Beim 1. Angriff eines Ballwechsels war keiner davon direkt Punkt, der Ball fiel fast immer auf unsere Seite. Ab dem 2. Angriff war etwa jeder zweite geblockte Ball direkt Punkt. Etwa 1 von 16 geblockten Bällen ging zum Gegner zurück. Etwa 1 von 5 Gegnerbällen kam ohne Angriff zurück (kein Block). Der Knopf setzt 95 %, 95 %, 0 %, 47 %, 6 %, 20 % freie Bälle, 45 % Punktchance für eigene Spikes, 94 % Dreier- und 6 % Doppelblocks und den Mehrfach-Block wie im Spiel.</p>` : ''}${g === 'Match' ? `<div class="row" style="grid-column:1/-1"><button class="btn small" id="rtimeobs" type="button">Zeit aus meinem Video</button></div><p class="hint" style="grid-column:1/-1">Aus deinem CC-Video vom 01.11.2026, schnell gespielt: etwa 27 s pro Punkt, 10 Punkte bis 0:27. Ein Ballkontakt dauert etwa 1 s, Skills und Ults kosten kaum extra. Vom Punkt bis zum nächsten Aufschlag vergehen etwa 9 s, der erste Aufschlag kommt nach etwa 6 s. Im Wechsel-Menü und im Buff-Fenster steht die Uhr. Endet ein Ballwechsel vor 0:00, kommt noch einer, und der wird zu Ende gespielt. Der Knopf setzt 1 s pro Ballkontakt, 0,3 s extra pro Skill, 0,6 s pro Ult, 9 s Pause, 6 s bis zum ersten Aufschlag, das Zu-Ende-Spielen und den Block als einen Sprung.</p>` : ''}</div></details>`).join('')}
     <div class="row"><button class="btn small" id="rreset">Standardwerte</button></div>
   </div>`;
@@ -20478,6 +20504,7 @@ function scanImport(o) {
 // bonds (team bond stars) and cheers.
 function accountImport(o) {
   if (!o || +o.hfhscan !== 1) throw new Error('Keine Scan-Datei des HFH-Bots');
+  plain(o);
   const pr = S.profiles.mine, msg = [], uid = () => aiUid();
   if (S.prof === 'mine') syncRoster();
   pr.roster = pr.roster || {};
@@ -20756,7 +20783,11 @@ function bindIO() {
     location.reload();
   });
   bindBotBox($('#side'));
-  $('#ioimport').addEventListener('click', () => { try { const o = JSON.parse($('#iojson').value); if (o && o.hfhscan) { scanImport(o); return; } if (!o.team || !o.team.slots) throw new Error('Kein Team gefunden'); S.team = o.team; migrateTeam(S.team); fixMems(S.team); if (S.team.coach) delete S.team.coach.uid; linkCoach(S.team); S.teamName = o.name || 'Import'; if (o.cc) S.cc = verCC(Object.assign(HFH.defaultCC(), HFH.migrateCC(o.cc))); save(); renderAll(); toast('Importiert'); } catch (e) { toast('Import fehlgeschlagen: ' + e.message); } });
+  $('#ioimport').addEventListener('click', () => { try { const o = plain(JSON.parse($('#iojson').value)); if (o && o.hfhscan) { scanImport(o); return; } if (!o.team || !o.team.slots) throw new Error('Kein Team gefunden'); migrateTeam(o.team); fixMems(o.team); if (!hasCards(o.team)) throw new Error('Kein Team gefunden');
+    const old = {team: S.team, teamName: S.teamName, cc: S.cc}, tab = S.teams[S.cur]; S.team = o.team; if (S.team.coach) delete S.team.coach.uid; linkCoach(S.team); S.teamName = o.name || 'Import'; if (o.cc) S.cc = verCC(Object.assign(HFH.defaultCC(), HFH.migrateCC(o.cc)));
+    S.teams[S.cur] = Object.assign({}, tab, {name: S.teamName, team: S.team});
+    try { renderAll(); } catch (e) { Object.assign(S, old); S.teams[S.cur] = tab; renderAll(); throw e; }   // erst zeichnen, dann speichern
+    save(); toast('Importiert'); } catch (e) { toast('Import fehlgeschlagen: ' + e.message); } });
 }
 
 // ---------------------------------------------------------------- simulation
@@ -27702,5 +27733,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=3"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=8" defer></script><script src="../com/lib.js?v=1" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=10" defer></script><script src="sharetake.js?v=1" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=3"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=8" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=10" defer></script><script src="sharetake.js?v=2" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
 </body></html>
