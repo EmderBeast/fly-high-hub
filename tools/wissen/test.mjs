@@ -3,6 +3,8 @@
 import fs from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 import { searchWiki, bannerOverview, prepare } from "../../chat-api/hub.js";
 import DATA from "../../chat-api/daten.js";
 import { SYSTEM } from "../../chat-api/prompt.js";
@@ -39,14 +41,32 @@ for (const [q, want] of [
   ["Winter Trial event rewards", "Global event: Winter Trial"],
   ["Winter Treasure Hunt", "Global event: Winter Treasure Hunt"],
   ["match streak rewards", "Global event: Match Streak"],
+  ["how accurate is the simulator", "How accurate is the CC simulator"],
+  ["does the simulator match the real game", "How accurate is the CC simulator"],
+  ["Wie genau ist der Simulator?", "How accurate is the CC simulator"],
+  ["boss specialty Date Kogyo", "Club Contest opponent school of the week"],
+  ["Karasuno boss specialty", "Club Contest opponent school of the week"],
 ]) assert.ok(first(q).startsWith(want), `"${q}" findet zuerst "${first(q)}", erwartet "${want}"`);
 assert.match(bannerOverview(DATA, new Date()), /Club Contest opponent school this week: \w+/);
+// Geprüfte Funde (fest/funde.json): jede Frage muss ihren Eintrag unter den ersten zwei Treffern haben. Anlass: Im Discord fragte jemand, wen der
+// Libero bei zwei Mittelblockern auf 5 und 6 ersetzt. Die Regel stand im Änderungsprotokoll und weit hinten in einem Video, die Suche zeigte beides nie.
+const FUNDE = JSON.parse(read("tools/wissen/fest/funde.json")).funde;
+const heads = (q) => [...searchWiki(DATA, q).matchAll(/^### (.*)$/gm)].map((m) => m[1]);
+for (const f of FUNDE) {
+  const c = DATA.chunks.find((x) => x.kind === "finding" && x.id === f.id); assert.ok(c, `Fund ${f.id} fehlt im Wissen`);
+  for (const q of f.ask) assert.ok(heads(q).slice(0, 2).includes(c.title), `Fund „${f.id}“: die Frage „${q}“ findet nur ${JSON.stringify(heads(q))}`);
+}
+assert.ok(FUNDE.some((f) => f.id === "libero-two-middles"));
 // <today>-Block an festen Tagen. Japan steht in japanischer Zeit in den Spieltabellen (UTC+9), der Club Contest wechselt montags um 06:00 UTC (wie im Wiki)
 const at = (t, h) => { const s = bannerOverview(DATA, new Date(t)), i = s.indexOf(h); assert.ok(i >= 0, `<today>: „${h}“ fehlt`); return s.slice(i, s.indexOf("\n" + (h.startsWith("JP") ? "Not in" : "JP"), i)); };
 const run = (t, reg, what) => at(t, `${reg} ${what}running now`).split(/coming next/)[0];
 assert.ok(!run("2026-12-25T02:59Z", "JP", "").includes("Aran Ojiro (Winter Sports)") && run("2026-12-25T03:00Z", "JP", "").includes("Aran Ojiro (Winter Sports)"), "JP-Banner beginnt um 12:00 japanischer Zeit = 03:00 UTC");
-assert.match(bannerOverview(DATA, new Date("2026-12-28T05:59Z")), /this week: Karasuno, next week: Aoba Johsai/);
-assert.match(bannerOverview(DATA, new Date("2026-12-28T06:00Z")), /this week: Aoba Johsai, next week: Nekoma/);
+assert.match(bannerOverview(DATA, new Date("2026-12-28T05:59Z")), /this week: Karasuno \(specialty Quick, a Receive team counters it\), next week: Aoba Johsai \(specialty Power, a Block team counters it\)/);
+assert.match(bannerOverview(DATA, new Date("2026-12-28T06:00Z")), /this week: Aoba Johsai \([^)]*\), next week: Nekoma \(specialty Receive, a Power team counters it\)/);
+// Specialty je Gegner-Schule: dieselbe Zuordnung wie in der Auswahl „Gegner“ des Simulators
+const SPEC = [...read("cc/index.html").match(/const SPEC_OPTS = (\[.*?\]\]);/)[1].matchAll(/'(Quick|Power|Block|Receive) \(([^)]+)\)'/g)].flatMap((m) => m[2].split(", ").map((x) => [x, m[1]]));
+assert.deepEqual(Object.fromEntries(SPEC.sort()), Object.fromEntries(Object.entries(DATA.ccSpec).sort()), "Specialty der Gegner-Schulen: Wissen und Simulator verschieden");
+assert.deepEqual(Object.keys(DATA.ccSpec).sort(), [...DATA.ccOrder].sort());
 const ev = run("2026-12-23T12:00Z", "Global", "events ");
 for (const n of ["Winter Trial (until 2027-01-20)", "Winter Treasure Hunt (until 2027-01-20)", "Exchange Gifts (until 2027-01-06)", "Match Streak (until 2026-12-30 and 2027-01-06)"]) assert.ok(ev.includes(n), `Events in Global am 23.12.: „${n}“ fehlt in ${ev}`);
 assert.ok(!/BBQ Showdown|Daily Spin/.test(ev) && ev.split("Match Streak").length === 2, "vorbei, immer da oder doppelt");
@@ -92,6 +112,45 @@ assert.ok(nTeam > 5, `nur ${nTeam} Hinweise in den Team-Begründungen`);
 const all = JSON.stringify(bot);
 assert.ok(!SRC.auto.some((n) => all.includes(n) || all.includes(SRC.en[n])), "automatischer Hinweis im Wissen");
 assert.ok(!/(?<!instead of )\+ ?500 (basic stats|grundwerte)/i.test(all), "Lev Haiba (Term-End): irgendwo stehen noch +500 Grundwerte für [Scoring Ace]");
+// Memory-Vergleiche nur aus Teams, die es noch gibt (die Seite blendet alte Messungen genauso aus)
+const CC = read("cc/index.html"), teamV = Object.fromEntries([...CC.slice(CC.indexOf("const FIXED = ")).matchAll(/\b(b_(?:g|jp)_[rpqb]): \{[^}]*?\bv: (\d+)/g)].slice(0, 8).map((m) => [m[1], +m[2]]));
+const cmp = JSON.parse(CC.match(/root\.HFH\.MEM_CMP = (\{.*?\});?\s*\}\)/)[1]).tabs, TEAM = { g: "Global", jp: "JP", r: "Receive", p: "Power", q: "Quick", b: "Block" };
+assert.equal(Object.keys(teamV).length, 8);
+for (const c of DATA.chunks.filter((x) => x.kind === "cc-memtest" && x.title.startsWith("CC"))) for (const m of c.text.matchAll(/^- (Global|JP) team vs (\w+):/gm)) {
+  const k = Object.keys(teamV).find((x) => { const [, r, o] = x.split("_"); return TEAM[r] === m[1] && TEAM[o] === m[2]; });
+  assert.equal(cmp[k].v, teamV[k], `${c.title}: Messung aus einem alten Team (${m[0]})`);
+}
+// Lange Videos stehen in Teilen im Wissen: der ganze Sprechtext muss da sein, und eine Suche zeigt höchstens zwei Teile desselben Videos
+const say = (t) => t.replace(/\s+/g, " ").trim();
+let nVid = 0;
+for (const v of DATA.chunks.filter((c) => c.kind === "video" && !c.id.startsWith("skills-"))) {
+  const V = JSON.parse(read(`tools/video/videos/${v.id}.json`)), text = say(DATA.chunks.filter((c) => c.id === v.id && /^video/.test(c.kind)).map((c) => c.text).join(" ")); nVid++;
+  const lost = V.scenes.filter((s) => s.say && !text.includes(say(s.say)));
+  // Sätze aus VIDFIX stehen berichtigt im Wissen
+  assert.ok(lost.length <= 5 && lost.every((s) => /Scoring Ace|Aran from Winter Sports, Pos 4/.test(s.say)), `${v.id}: im Wissen fehlt „${(lost[0] || {}).say}“`);
+}
+assert.ok(nVid > 40, `nur ${nVid} Videos geprüft`);
+for (const q of ["Nekoma peak team video", "Best teams Global spot by spot", "Yaku memory and potentials", "Inarizaki Itachiyama peak team budget"]) {
+  const n = {}; for (const t of heads(q)) { const m = t.match(/^Hub video: (.*?) · part \d/); if (m) n[m[1]] = (n[m[1]] || 0) + 1; }
+  assert.ok(Object.values(n).every((x) => x <= 2), `„${q}“ zeigt zu viele Teile eines Videos: ${JSON.stringify(n)}`);
+}
+assert.ok(heads("Kenma memory and potentials Nekoma peak video").some((t) => /Nekoma.*part \d+ of/.test(t)), "der Teil des Videos zu Kenma wird nicht gefunden");
+// Links [Name](Adresse) müssen aufgelöst sein, sonst fehlen Namen (am 23.12. stand in "Was ist neu" nur "Blazing Beach)](")
+for (const c of DATA.chunks) assert.ok(!c.text.includes("]("), `${c.title}: Link nicht aufgelöst: ${c.text.slice(Math.max(0, c.text.indexOf("](") - 60), c.text.indexOf("](") + 20)}`);
+// Die Rolle im Text eines Bestteams ("Pos 4, out after rally 1") muss zu seinem Wechselplan passen. Bei Aran (JP gegen Receive) stand der falsche Ballwechsel
+const cc = createRequire(import.meta.url)("./cc.cjs")(fileURLToPath(root)), WHY = CC.match(/^const BEST_WHY = (\{.*\});?/m)[1];
+let nRole = 0;
+for (const [k, t] of Object.entries(JSON.parse(WHY))) {
+  const [, r, o] = k.split("_"), subs = cc.best(r, o).subs;
+  for (const row of t.rows) {
+    const id = idOf.get(low(row.n)); assert.ok(id, `${k}: „${row.n}“ nicht erkannt`);
+    for (const [i, dir, words] of [[0, "out", /geht nach Rallye (\d+) raus|, raus nach Rallye (\d+)/], [1, "out", /out after rally (\d+)/], [0, "in", /kommt nach Rallye (\d+)/], [1, "in", /comes in on pos \d after rally (\d+)/]]) {
+      const said = (row.r[i].match(words) || []).slice(1).find(Boolean), plan = (subs.find((s) => s[dir] === id) || {}).afterRally;
+      assert.equal(said === undefined ? undefined : +said, plan, `${k}, ${row.n}: Text „${row.r[i]}“, im Wechselplan nach Ballwechsel ${plan}`); nRole += plan !== undefined;
+    }
+  }
+}
+assert.ok(nRole > 80, `nur ${nRole} Wechsel geprüft`);
 // Die Suche zeigt je Eintrag höchstens max Zeichen (Spieler 5000, sonst 3000); was dahinter steht, sieht der Bot nie
-for (const c of DATA.chunks) if (c.kind !== "video") assert.ok(c.text.length <= (c.max || (c.kind === "player" ? 5000 : 3000)), `${c.title}: ${c.text.length} Zeichen, die Suche schneidet ab`);
+for (const c of DATA.chunks) assert.ok(c.text.length <= (c.max || (c.kind === "player" ? 5000 : 3000)), `${c.title}: ${c.text.length} Zeichen, die Suche schneidet ab`);
 console.log(`Wissen ok (Simulator ${ver}, ${DATA.chunks.length} Einträge, Web-Prompt ${SYSTEM.length} Zeichen)`);

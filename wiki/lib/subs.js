@@ -2,10 +2,10 @@
    Quelle der Regeln: Garena-Mitschnitte (Private Server skills.py), Spieltabellen (skill.json: ComeOnPlayer, ToPosition, PlayerPosition),
    Spielertests und der CC-Simulator. Jede Zeile nennt ihre Quelle (src):
    cap = Mitschnitt echter Matches, game = im Spiel getestet, tab = Spieltabelle, obs = Spielertest/Beobachtung, open = ungeklärt.
-   Die Texte sind die Grundlage für den Bot/Web-Chat: node tools/sub-wissen.cjs baut daraus chat-api/subwissen.json.
+   Die Texte sind die Grundlage für den Bot/Web-Chat: tools/wissen/auswechslung.cjs macht daraus einen Eintrag (node tools/wissen/build.cjs).
    Öffentlich: nie echte Namen, nur "Emder". */
 window.HFH_SUBS = {
-  v: "2026-12-14",
+  v: "2026-12-23",
   // Beispiele: Karte, Teil, Quelle; Text je Sprache in ex[i]
   rows: [
     { id: 5104, part: "R2", src: "cap" },
@@ -79,7 +79,9 @@ window.HFH_SUBS = {
       ] },
       { h: "Libero swaps", items: [
         ["The libero coming in for a back-row player is not a substitution: it does not use one of the 4 subs and does not trigger \"when he leaves the court\".", "tab"],
-        ["While the libero stands in for him he is not on the court, so his \"while on the court\" parts pause and come back when he returns.", "tab"]
+        ["While the libero stands in for him he is not on the court, so his \"while on the court\" parts pause and come back when he returns.", "tab"],
+        ["The libero only plays on 5 and 6. When the rotation takes him to the front row, he goes out and the player he replaced comes back.", "cap"],
+        ["Two players of his role stand on 5 and 6 (usually two middle blockers): he replaces the one with the lower Receive, no matter which of the two spots. All 30 recorded matches with this case fit, but they only show the kick-off and a few different lineups.", "cap"]
       ] },
       { h: "Team Morale and Awakening", items: [
         ["Morale he gained for the team stays in the team bar.", "cap"],
@@ -154,7 +156,9 @@ window.HFH_SUBS = {
       ] },
       { h: "Libero-Tausch", items: [
         ["Der Libero, der für einen Hinterfeldspieler kommt, ist keine Auswechslung: er verbraucht keinen der 4 Wechsel und löst kein \"when he leaves the court\" aus.", "tab"],
-        ["Solange der Libero für ihn steht, ist er nicht auf dem Feld: seine \"while on the court\"-Teile pausieren und kommen zurück, wenn er wiederkommt.", "tab"]
+        ["Solange der Libero für ihn steht, ist er nicht auf dem Feld: seine \"while on the court\"-Teile pausieren und kommen zurück, wenn er wiederkommt.", "tab"],
+        ["Der Libero spielt nur auf 5 und 6. Bringt ihn die Rotation nach vorn, geht er raus und der ersetzte Spieler kommt zurück.", "cap"],
+        ["Stehen zwei Spieler seiner Rolle auf 5 und 6 (meist zwei Mittelblocker), ersetzt er den mit weniger Receive, egal auf welchem der beiden Plätze. Alle 30 Mitschnitte mit diesem Fall passen dazu, sie zeigen aber nur den Anpfiff und wenige verschiedene Aufstellungen.", "cap"]
       ] },
       { h: "Team Morale und Awakening", items: [
         ["Moral, die er fürs Team geholt hat, bleibt im Balken.", "cap"],

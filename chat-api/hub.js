@@ -25,6 +25,7 @@ function load(DATA) {
 
 const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9぀-鿿%+\s-]/g, " ");
 const LATEST = /\b(latest|newest|recent|recently|lately|last|neueste|neuesten|letzte|letzten|zuletzt)\b|\bwhat s new\b|\bwhats new\b/;
+const VIDEO = /\b(videos?|clips?)\b/;
 const STOP = new Set("the a an is are of for in on to and or with what which who how does do i my me you your it its be best good next get should can about from at this that ist der die das und oder ein eine wie was wer welche welcher mit von für im".split(" "));
 // gängige Abkürzungen der Varianten (wie auf der Seite)
 const ALIAS = { ws: "winter sports", wb: "winter break", scf: "school festival", te: "term-end", ff: "fireworks festival", spf: "sports festival", as: "after-school", bb: "blazing beach", hw: "halloween" };
@@ -57,14 +58,14 @@ export function searchWiki(DATA, query, max = 5) {
   const W = toks.map(idf);
   const pairs = toks.slice(1).map((t, i) => toks[i] + " " + t);
   const TH = toks.map((t) => hits(H, t));
-  const cand = new Set(); for (const h of TH) { for (const i of h.key) cand.add(i); for (const i of h.txt) cand.add(i); }
+  const first = new Set(), cand = new Set(); for (const h of TH) { for (const i of h.key) cand.add(i); for (const i of h.txt) cand.add(i); }
   for (const ci of [...cand].sort((a, b) => a - b)) {
     const c = H.chunks[ci];
     // Schlüssel nur am Wortanfang (sonst trifft "work" auch "fireworks"), Text überall
     const key = c._k, txt = c._t;
-    let sc = 0, hit = 0;
+    let sc = 0, hit = 0, kh = 0;
     toks.forEach((t, i) => {
-      if (TH[i].key.has(ci)) { sc += (t.length > 2 ? 6 : 2) * W[i]; hit++; } else if (TH[i].txt.has(ci)) { sc += 1.5 * W[i]; hit++; }
+      if (TH[i].key.has(ci)) { sc += (t.length > 2 ? 6 : 2) * W[i]; hit++; kh++; } else if (TH[i].txt.has(ci)) { sc += 1.5 * W[i]; hit++; }
     });
     if (!hit) continue;
     sc += hit === toks.length ? 10 : 0;
@@ -75,6 +76,9 @@ export function searchWiki(DATA, query, max = 5) {
       if (((A.key.has(ci) && B.key.has(ci)) || (A.txt.has(ci) && B.txt.has(ci))) && (key.includes(" " + p) || txt.includes(p))) sc += 5;
     });
     if (c.kind === "player") sc += 1;
+    // Geprüfte Regeln (Einträge "Checked rule: …") sind genau für solche Fragen geschrieben: passt der größere Teil der Wörter, stehen sie vorn.
+    // Videos ebenso, wenn die Frage nach einem Video ist. first = auch vor den Einträgen des genannten Spielers (siehe versionNote unten)
+    if (toks.length > 2 && kh > 1 && hit >= 0.6 * toks.length && (c.kind === "finding" || (/^video/.test(c.kind) && VIDEO.test(q)))) { sc += 12; first.add(c); }
     // Änderungsprotokolle nur, wenn sie wirklich passen (sie sind lang und treffen sonst fast jedes Wort)
     if (c.kind === "changelog") sc -= 12;
     // "latest / newest / what's new": die neuesten Versionen zuerst
@@ -85,14 +89,17 @@ export function searchWiki(DATA, query, max = 5) {
   const note = versionNote(H, query);
   if (note) {
     // die gemeinten Versionen (höchste Seltenheit) nach vorn, damit ihre Einträge sicher dabei sind
-    const want = new Set(note.pick.map((x) => x.title));
-    res.sort((a, b) => (want.has(baseTitle(b[1].title)) ? 1 : 0) - (want.has(baseTitle(a[1].title)) ? 1 : 0) || b[0] - a[0]);
+    const want = new Set(note.pick.map((x) => x.title)), top = (c) => (want.has(baseTitle(c.title)) || first.has(c) ? 1 : 0);
+    res.sort((a, b) => top(b[1]) - top(a[1]) || b[0] - a[0]);
   }
   if (!res.length) return (note ? note.text + "\n\n" : "") + `Nothing found in the wiki for "${query}".`;
   // lange Einträge (z. B. die CC-Zeitleiste) dürfen mit c.max mehr Platz haben
   // zusammen höchstens etwa 16 000 Zeichen (die großen Team-Einträge), mindestens ein Treffer
-  const out = []; let len = 0;
-  for (const [, c] of res.slice(0, max)) {
+  const out = [], seen = new Map(); let len = 0;
+  for (const [, c] of res) {
+    if (out.length >= max) break;
+    // Lange Videos stehen in Teilen im Wissen (grp = Video): höchstens zwei Teile desselben Videos, sonst verdrängen sie die anderen Einträge
+    if (c.grp) { const n = seen.get(c.grp) || 0; if (n >= 2) continue; seen.set(c.grp, n + 1); }
     // Spieler-Einträge ganz (bis ~4400 Zeichen), sonst fehlen bei langen Kits die letzten Potentials (R2, R4 …)
     const L = c.max || (c.kind === "player" ? 5000 : 3000), s = `### ${c.title}\n${c.text.length > L ? c.text.slice(0, L) + " …" : c.text}`;
     if (out.length && len + s.length > 16000) break;
@@ -173,7 +180,7 @@ export function bannerOverview(DATA, now = new Date()) {
     .map((c) => `- ${c.name}: JP ${c.jp}, Global estimated ≈ ${c.glEst}`).join("\n");
   // CC-Gegner: Woche ab Mo 09.11.2026 = Nekoma (Index 2), Wechsel montags um 06:00 UTC (wie CC_ANCHOR in wiki/lib/wiki.js)
   const wk = Math.floor((now.getTime() - Date.UTC(2026, 10, 9, 6)) / (7 * 864e5)), i = ((2 + wk) % 8 + 8) % 8;
-  const order = H.ccOrder || [];
+  const order = H.ccOrder || [], school = (n) => { const x = order[n % 8], sp = (H.ccSpec || {})[x]; return x ? x + (sp ? ` (specialty ${sp}, a ${H.ccCounter[sp]} team counters it)` : "") : "?"; };
   return `Today is ${today}. Banner plan from the Fly High Hub wiki (tab Release-Plan, data ${H.relMade}):
 ${part("gl", "Global")}
 ${part("jp", "JP")}
@@ -181,5 +188,5 @@ ${eventLines(H, "gl", "Global", now)}
 ${eventLines(H, "jp", "JP", now)}
 Not in Global yet (estimated Global date = JP date + ${H.lag} days, median of the last releases):
 ${soon || "- none"}
-Club Contest opponent school this week: ${order[i] || "?"}, next week: ${order[(i + 1) % 8] || "?"}.`;
+Club Contest opponent school this week: ${school(i)}, next week: ${school(i + 1)}.`;
 }

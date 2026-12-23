@@ -127,10 +127,16 @@ try {
 
 // Club Contest: Wochen-Reihenfolge der Gegner-Schulen (wie im Wiki-Tab Club Contest)
 const CC_ORDER = ["Karasuno", "Aoba Johsai", "Nekoma", "Date Kogyo", "Shiratorizawa", "Fukurodani", "Johzenji", "Inarizaki"];
-add("cc", "Club Contest opponent school of the week", `Club Contest (CC): the opponent school changes every Monday in this order: ${CC_ORDER.join(" → ")} (then again from the start). Confirmed: week from Mon 2026-11-02 Aoba Johsai, from Mon 2026-11-09 Nekoma. The current week is in the banner overview of the prompt.`, "cc club contest boss school week opponent");
+// Specialty je Schule = die, die die meisten der sechs Starter haben (Simulator 4.63.303, test.mjs vergleicht mit der Auswahl „Gegner“ in cc/index.html)
+const CC_SPEC = { Karasuno: "Quick", "Aoba Johsai": "Power", Nekoma: "Receive", "Date Kogyo": "Block", Shiratorizawa: "Power", Fukurodani: "Power", Johzenji: "Power", Inarizaki: "Quick" };
+const COUNTER = { Quick: "Receive", Power: "Block", Receive: "Power", Block: "Quick" };
+add("cc", "Club Contest opponent school of the week", `Club Contest (CC): the opponent school changes every Monday in this order: ${CC_ORDER.join(" → ")} (then again from the start). Confirmed: week from Mon 2026-11-02 Aoba Johsai, from Mon 2026-11-09 Nekoma. The current week is in the banner overview of the prompt.
+Specialty of each school (the one most of its six starters have) and the team that counters it:
+${Object.entries(COUNTER).map(([sp, own]) => `- ${sp}: ${CC_ORDER.filter((x) => CC_SPEC[x] === sp).join(", ")}. Bring your ${own} team (entry "Best CC team Global vs ${sp}").`).join("\n")}
+In the game you see it before the match under "Opponent Specialty". If it shows something else on your stage, go by the game.`, "cc club contest boss school schools week opponent specialty weakness counter which team to bring");
 
 const codes = CODES ? { date: CODES.date, active: CODES.new, old: CODES.old, expired: CODES.exp } : null;
 if (codes) add("codes", "Gift codes (Global)", `Gift codes Global (as of ${codes.date}), [code, reward kind, amount, date]. Newest: ${codes.active.map((x) => `${x[0]} (${x[2]} ${x[1]}, ${x[3]})`).join("; ")}. Older (may still work): ${codes.old.map((x) => x[0]).join(", ")}. Expired: ${codes.expired.map((x) => x[0]).join(", ")}. Reward kinds: mem = Memory Recruit Tickets, sp = SP tickets, dia = diamonds, ur/ssr = recruit tickets, rad = radiance.`, "code codes gift redeem");
 
-return { hubVersion: D.version, relMade: REL.made, lag: LAG, ccOrder: CC_ORDER, banners, release, chunks };
+return { hubVersion: D.version, relMade: REL.made, lag: LAG, ccOrder: CC_ORDER, ccSpec: CC_SPEC, ccCounter: COUNTER, banners, release, chunks };
 };

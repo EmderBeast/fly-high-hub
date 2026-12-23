@@ -14,9 +14,13 @@ const read = (...p) => fs.readFileSync(path.join(HUB, ...p), "utf8").replace(/\r
 const fest = (f) => read("tools", "wissen", "fest", f).trim();
 
 const wiki = require("./wiki.cjs")(HUB), extra = require("./extra.cjs")(HUB), cc = require("./cc.cjs")(HUB);
+// geprüfte Regeln des Spiels (fest/funde.json): neue Funde kommen dorthin, jede mit eigenen Testfragen
+const funde = require("./funde.cjs")(HUB);
 
 // ---------- die acht Bestteams komplett, aus den fertigen Discord-Beiträgen ----------
-const plain = (s) => String(s || "").replace(/\*\*|https?:\/\/\S+/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\n{2,}/g, "\n").trim();
+// Erst die Links [Name](Adresse) auflösen, dann nackte Adressen und Fettschrift. Andersherum fraß die Adresse alles bis zum nächsten Leerzeichen,
+// und in "Was ist neu" fehlten Namen und Klammern.
+const plain = (s) => String(s || "").replace(/\[([^\]]*)\]\([^)\s]*\)/g, "$1").replace(/\*\*|https?:\/\/[^\s)*]+/g, "").replace(/\n{2,}/g, "\n").trim();
 // "Why this team works" nennt je Karte Skilltexte: auch dort den Hinweis anhängen, was im Spiel anders ist
 const spiel = require("./spiel.cjs")(HUB);
 const raw = (() => { const w = {}; w.window = w; require("vm").runInNewContext(read("wiki/lib/hfh-data.js"), w); return w.HFH_RAW; })();
@@ -55,19 +59,21 @@ const peak = require("./peak-text.cjs")(path.join(HUB, "peak")).trim();
 const files = {
   "10-beste-teams.md": cc.teams.trim(), "11-tierliste.md": cc.tier.trim(), "12-peak.md": peak, "14-coaches.md": coaches,
   "15-hub-seite.md": fest("15-hub-seite.md").replace("{{SEITEN}}", require("./seiten.cjs")(HUB)),
-  "16-ssr-cc.md": fest("16-ssr-cc.md"), "17-formel.md": fest("17-formel.md"), "18-videos.md": fest("18-videos.md"),
+  "16-ssr-cc.md": fest("16-ssr-cc.md"), "17-formel.md": `${fest("17-formel.md")}\n\n${funde.short}`, "18-videos.md": fest("18-videos.md"),
 };
 
-// gemessene Memory-Vergleiche (tools/mem-wissen.cjs), Auswechsel-Wissen (tools/sub-wissen.cjs), Videos (tools/video/vid-wissen.cjs)
-const more = ["memwissen", "subwissen", "vidwissen"].flatMap((f) => JSON.parse(read("chat-api", f + ".json")).chunks);
+// gemessene Memory-Vergleiche, Auswechsel-Wissen, Videos, Simulator gegen echte Matches
+const more = ["memory", "auswechslung", "videos", "genau"].flatMap((f) => require(`./${f}.cjs`)(HUB).chunks);
 // Sätze in Videos, die nicht stimmen: im Wissen steht das Richtige, das Video selbst bleibt, bis es neu gemacht wird
 const VIDFIX = [
   ["When your players with Scoring Ace touch the ball, each PERFECT touch by your team this round increases its power by 20 percent of the corresponding stats, up to 300 percent maximum, lasting 2 net crossings.",
     "Each PERFECT touch by your team this round gives all your players on the court 20 percent more power (the video reads out the game text, which only names the Scoring Ace)."],
   ["then makes the Scoring Ace's touches stronger", "then makes the touches of all your players on the court stronger"],
   ["+20 % power for the Scoring Ace's touches this round", "+20 % power for all your players on the court this round"],
+  // Der Wechselplan des Teams (JP gegen Receive) nimmt ihn schon nach Ballwechsel 1 raus
+  ["Aran from Winter Sports, Pos 4, out after rally 2.", "Aran from Winter Sports, Pos 4, out after rally 1."],
 ];
-for (const [a, b] of VIDFIX) { let n = 0; for (const c of more) if (c.kind === "video" && c.text.includes(a)) { c.text = c.text.replaceAll(a, b); n++; } if (!n) throw new Error("Satz im Video-Wissen nicht mehr da, VIDFIX aufräumen: " + a); }
+for (const [a, b] of VIDFIX) { let n = 0; for (const c of more) if (/^video/.test(c.kind) && c.text.includes(a)) { c.text = c.text.replaceAll(a, b); n++; } if (!n) throw new Error("Satz im Video-Wissen nicht mehr da, VIDFIX aufräumen: " + a); }
 // "Was ist neu" nach Spiel-Updates (discord/update.json, dieselben Texte wie in #announcements): die letzten drei
 const news = JSON.parse(read("discord", "update.json")).posts.slice(-3).map((p) => ({
   kind: "update", max: 4000, title: `What's new: ${plain(p.embeds[0].title)}`, keys: `what's new game update latest patch neu neues ${p.date}`,
@@ -77,12 +83,12 @@ const news = JSON.parse(read("discord", "update.json")).posts.slice(-3).map((p) 
 const reso = require("./reso.cjs")(HUB).chunks;
 // laufende und kommende Events mit Belohnungen; die kurze Liste (hub.events) kommt in den <today>-Block
 const events = require("./events.cjs")(HUB);
-const chunks = [...wiki.chunks, ...teamChunks, ...cc.chunks, ...extra.chunks, ...reso, ...more, ...news, ...events.chunks];
+const chunks = [...wiki.chunks, ...funde.chunks, ...teamChunks, ...cc.chunks, ...extra.chunks, ...reso, ...more, ...news, ...events.chunks];
 const SITE = "https://fly-high-hub.pages.dev/";
 for (const c of chunks) c.text = String(c.text || "").replace(/https:\/\/claude\.ai\/artifact\/Hzk2J5V4nWn73TZ7fp58Mx/g, SITE);
 // Die Suche (chat-api/hub.js und der Bot) zeigt je Eintrag höchstens max Zeichen, ohne Angabe 3000 (Spieler 5000). Längeres war bisher still
-// abgeschnitten: bei 101 Karten fehlte das Ende des Tierlisten-Tests. Nur die langen Skripte der Videos bleiben gekürzt.
-for (const c of chunks) if (c.kind !== "video" && c.text.length > (c.max || (c.kind === "player" ? 5000 : 3000))) {
+// abgeschnitten: bei 101 Karten fehlte das Ende des Tierlisten-Tests.
+for (const c of chunks) if (c.text.length > (c.max || (c.kind === "player" ? 5000 : 3000))) {
   if (c.text.length > 9000) throw new Error(`Eintrag zu lang: ${c.title} (${c.text.length} Zeichen)`);
   c.max = c.text.length;
 }
@@ -93,7 +99,8 @@ const write = (f, txt) => {
   if (NAME.test(txt)) throw new Error("echter Name in " + f);
   fs.writeFileSync(path.join(HUB, f), txt);
 };
-const body = { version: cc.version, files, hub };
+// Testfragen zu den Funden nur für den Bot (test/): die Suche prüft tools/wissen/test.mjs hier im Hub, die Antwort des Modells der Bot
+const body = { version: cc.version, files, hub: { ...hub, findings: funde.tests } };
 write("discord/wissen.json", JSON.stringify({ hash: crypto.createHash("sha1").update(JSON.stringify(body)).digest("hex").slice(0, 12), ...body }));
 
 // ---------- Web-Chat ----------
