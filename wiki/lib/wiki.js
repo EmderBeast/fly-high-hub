@@ -329,7 +329,7 @@ window.HFH_JPCHG.params = {
   /* ---------------------------------------------------------------- Herkunft der Mechaniken (window.HFH_SRC aus lib/herkunft.js)
      Für jeden Skill, jede Resonanz, jeden Bond und jedes Memory: Woher stammt das, was der Simulator rechnet?
      Mitschnitt (echte Matches JP/Global) > Spieltabelle (Werte im Simulator = Tabellenwerte) > nur Skilltext. */
-  const SRC = window.HFH_SRC || null;
+  let SRC = window.HFH_SRC || null;   // wie CHK und MG: lädt erst mit der Seite, die sie braucht (nachlesen)
   const SRCT = {
     de: { tab: "Herkunft", h: "Woher kommen die Mechaniken?", sec: "Herkunft der Mechaniken",
       intro: "Für jeden Skill, jede Resonanz, jeden Bond und jedes Memory steht hier, worauf sich der CC-Simulator (und damit Wiki, Tier List und Peak) stützt. Die stärkste Quelle steht vorne. Was nicht sicher ist, ist als unbestätigt markiert.",
@@ -572,10 +572,10 @@ window.HFH_JPCHG.params = {
     const root = $("#tab-article"); if (!root) return;
     const o = ART[kind] && ART[kind](id), t = w();
     if (!o) { root.innerHTML = `<div class="wk-panel"><p>${t.notFound}</p><p>${a("wiki", t.back)}</p></div>`; setTitle(t.notFound); return; }
-    root.innerHTML = article(o);
+    root.innerHTML = artHtml = article(o);
     setTitle(o.title + (o.sub ? " (" + o.sub + ")" : ""));
   }
-  let lastTitle = null;
+  let lastTitle = null, artHtml = "";
   function setTitle(x) { lastTitle = x; const el = $("#pageTitle"); if (el) el.textContent = x; document.title = x + " · HFH Wiki"; }
 
   /* ---------------------------------------------------------------- Startseite */
@@ -1158,6 +1158,7 @@ window.HFH_JPCHG.params = {
     const cmp = { new: (a, b) => vDate(b).localeCompare(vDate(a)) || vLen(b) - vLen(a), old: (a, b) => vDate(a).localeCompare(vDate(b)), short: (a, b) => vLen(a) - vLen(b), long: (a, b) => vLen(b) - vLen(a), az: (a, b) => vTitle(a).localeCompare(vTitle(b)) }[o] || (() => 0);
     return panel((VSORT.find((x) => x[0] === o) || ["", { de: "", en: "" }])[1][de ? "de" : "en"], vs.slice().sort(cmp));
   }
+  const bereit = () => !window.HFHLade || HFHLade.fertig();   // Dateien der offenen Seite sind da (Lader in index.html)
   const vfRoot = () => $("#tab-videos #vidList, #tab-ccvideos #vidList, #tab-peakvideos #vidList");
   document.addEventListener("change", (e) => { const t = e.target; if (!t.closest || !t.closest(".vf-bar")) return;
     if (t.matches("[data-vfmode]")) { const m = t.value; location.hash = "#" + (m ? m + "videos" : "videos"); return; }
@@ -1178,7 +1179,7 @@ window.HFH_JPCHG.params = {
   }
   addEventListener("storage", (e) => { if (e.key === "hfh:vidOpen" && e.newValue && /videos$/.test(location.hash)) renderVideos(); });
   function renderVideos(mode) {
-    if (mode != null) vidMode = mode; mode = vidMode;
+    if (mode != null) vidMode = mode; mode = vidMode; if (!bereit()) return;
     const pend = vidPending();
     if (pend) { const want = vMode(pend).includes(mode) || (!mode && !vMode(pend).length) ? mode : (vMode(pend)[0] || "");
       if (want !== (mode || "")) { location.hash = "#" + want + "videos"; return; }
@@ -1233,16 +1234,21 @@ window.HFH_JPCHG.params = {
   // ein Klick springt im Video an die Stelle und spielt ab.
   let vidChP = null;
   const vidChData = () => vidChP || (vidChP = fetch("../discord/videos.json").then((r) => (r.ok ? r.json() : {})).then((j) => j.videos || {}).catch(() => ({})));
+  // Kapitel und Kommentare (lib/vidcom.js mit com/lib.js) erst laden, wenn der Platz unter dem Video in die Nähe des Fensters kommt
+  const nah = (el, fn) => { let io; const auf = (es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } };
+    try { io = new IntersectionObserver(auf, { root: document, rootMargin: "500px 0px" }); io.observe(el); } catch (e) { fn(); } };   // root: im Rahmen des Hubs zählt sonst der Rand nicht
   const mmss = (x) => Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0");
   function vidChFill(root) {
     const els = [...(root.querySelectorAll ? root.querySelectorAll("[data-vch]:not([data-done])") : [])];
-    if (!els.length) return;
-    vidChData().then((V) => els.forEach((el) => {
-      el.dataset.done = "1"; const ch = (V[el.dataset.vch] || {}).ch || []; if (ch.length < 2) return;
+    els.forEach((el) => { el.dataset.done = "1"; nah(el, () => { vidChap(el); if (window.HFHLade) HFHLade.holeAlle(["com", "vidcom"]).catch(() => {}); }); });
+  }
+  function vidChap(el) {
+    vidChData().then((V) => {
+      const ch = (V[el.dataset.vch] || {}).ch || []; if (ch.length < 2) return;
       const de = L() === "de";
       el.innerHTML = `<details style="margin-top:8px"><summary class="hint2" style="cursor:pointer;margin:0">${de ? "Kapitel" : "Chapters"} (${ch.length})</summary><div style="display:grid;gap:2px;margin-top:6px">${ch.map((c) =>
         `<button type="button" data-vseek="${c.s}" style="display:flex;gap:10px;align-items:baseline;text-align:left;background:none;border:0;padding:3px 4px;border-radius:6px;cursor:pointer;color:inherit;font:inherit"><span style="color:#3b82f6;font-variant-numeric:tabular-nums;min-width:44px">${mmss(c.s)}</span><span>${esc(c.t)}</span></button>`).join("")}</div></details>`;
-    }));
+    });
   }
   new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) vidChFill(n.matches && n.matches("[data-vch]") ? n.parentNode : n); }))).observe(document.body, { childList: true, subtree: true });
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-vseek]"); if (!b) return;
@@ -1514,7 +1520,7 @@ window.HFH_JPCHG.params = {
   }
   /* ---------------------------------------------------------------- Match Guess (lib/matchguess.js, 10.12.2026)
      Paarungen mit Aufstellung, Laune-Smileys und Buff wie im Spiel (Grafiken aus matchguessview.ab), Gewinnchancen aus dem Peak-PvP. */
-  const MG = window.HFH_MG || null;
+  let MG = window.HFH_MG || null;
   const MGT = {
     de: { h: "Paarungen, Aufstellungen und Chancen", chance: "Gewinnchance", res: "Ergebnis", today: "heute", day: "Tag unbekannt", lu: "Aufstellung im Spiel",
       luMaybe: "Mögliche Aufstellungen (eine der 5 wird ausgelost)", pool: (n) => `Mögliche Buffs (${n}, einer wird ausgelost)`, spec: "Spezialität", libero: "Libero",
@@ -1882,7 +1888,14 @@ window.HFH_JPCHG.params = {
 
   /* ---------------------------------------------------------------- Seite: Herkunft (Liste aller Spieler, Bonds, Memories) */
   let srcQ = "", srcF = "";
-  fetch("/api/client/tests?checks=1").then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.gl && j.jp && j.gl.k && j.jp.k && (!CHK || j.v > CHK.v)) { CHK = j; renderSources(); } }).catch(() => {});
+  let chkP0 = null;
+  function nachlesen() {
+    if (window.HFH_MG) MG = window.HFH_MG;
+    if (!window.HFH_SRC || !window.HFH_CHK) return;
+    SRC = window.HFH_SRC; if (!CHK) CHK = window.HFH_CHK;
+    if (!chkP0) chkP0 = fetch("/api/client/tests?checks=1").then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.gl && j.jp && j.gl.k && j.jp.k && (!CHK || j.v > CHK.v)) { CHK = j;
+      const m = AM.exec(location.hash.slice(1)), o = m && ART[m[1]](m[2]); if (location.hash === "#sources") renderSources(); else if (o && article(o) !== artHtml) rerenderArt(); } }).catch(() => {});
+  }
   function renderSources() {
     const root = $("#tab-sources"); if (!root) return;
     const t = srT(), u0 = u();
@@ -2018,13 +2031,15 @@ window.HFH_JPCHG.params = {
 
   function labels() {
     const t = w(), set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-    set("secWiki", t.wiki); set("secLook", hm().look); set("secCal", hm().cal); set("secPro", hm().pro); set("tabWiki", t.home); set("tabSch", t.schools); set("tabBo", t.bonds); set("tabBan", t.banners); set("tabRel", t.rel); set("tabCodes", t.codes); set("tabEv", evT().tab); set("tabCC", t.cc); set("tabFx", fxT().tab); set("tabSrc", srT().tab); set("tabSubs", (subT() || { tab: "Substitutions" }).tab); set("tabSimAcc", (saT() || { tab: "Sim vs. real game" }).tab); set("tabVid", "Videos"); set("tabCCVid", L() === "de" ? "CC-Videos" : "CC videos"); set("tabPkVid", L() === "de" ? "Peak-Videos" : "Peak videos");
+    set("secWiki", t.wiki); set("secLook", hm().look); set("secCal", hm().cal); set("secPro", hm().pro); set("tabWiki", t.home); set("tabSch", t.schools); set("tabBo", t.bonds); set("tabBan", t.banners); set("tabRel", t.rel); set("tabCodes", t.codes); set("tabEv", evT().tab); set("tabCC", t.cc); set("tabFx", fxT().tab); set("tabSrc", srT().tab); set("tabSubs", (subT() || { tab: L() === "de" ? "Auswechslung" : "Substitutions" }).tab); set("tabSimAcc", (saT() || { tab: L() === "de" ? "Sim vs. echtes Spiel" : "Sim vs. real game" }).tab); set("tabVid", "Videos"); set("tabCCVid", L() === "de" ? "CC-Videos" : "CC videos"); set("tabPkVid", L() === "de" ? "Peak-Videos" : "Peak videos");
   }
   const AM = /^(player|memory|coach|school|bond|collection)-([a-z0-9-]+)$/;
   let curKey = null;
   function route() {
     labels();
     const h = location.hash.slice(1) || "wiki", m = AM.exec(h);
+    if (!bereit()) { if (m) setTitle("\u00a0"); return; }   // Dateien der Seite laden noch, der Lader ruft route() danach
+    nachlesen();
     if (m) {
       if (curKey !== h) { curKey = h; st = {}; }
       renderArticle(m[1], m[2]);

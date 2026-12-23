@@ -39,6 +39,85 @@ window.addEventListener('storage',function(e){if(e.key===K)apply(e.newValue==='1
 try{new MutationObserver(function(){var b=document.getElementById('x3nav');if(b){var l=lab(R.classList.contains('x3-navhide'));b.title=l;b.setAttribute('aria-label',l)}}).observe(R,{attributes:true,attributeFilter:['lang']})}catch(e){}
 })();
 </script>
+<script>
+/* Lader (23.12.2026): Was nur einzelne Unterseiten brauchen, lädt erst mit ihnen. PLAN = Unterseite -> ihre Dateien in Ladereihenfolge.
+   Steht die Unterseite beim Öffnen schon fest, kommen ihre Dateien gleich mit (schreib). Beim Wechsel holt zeige() sie nach: so lange
+   steht dort „Lädt …“, nach einem Fehler ein Knopf. builder.js und wiki.js fragen fertig(), bevor sie eine Seite aufbauen. */
+window.HFHLade = (() => {
+  const HK = ["herkunft", "herkunft-checks"], VI = ["vidmeta"], EX = ["exercising"], RE = ["banner", "rechner", "diaev", "packs-data", "packs", "pullplan"];
+  const PLAN = { wiki: [], teambuilder: [], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
+    events: ["matchguess"], clubcontest: [], formula: [], sources: HK, substitutions: ["subs"], simacc: ["simacc"], tierlist: [], diamanten: RE, gacha: RE,
+    exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: HK };
+  const ADR = { diaev: "lib/diaev.js?v=1", "packs-data": "lib/packs-data.js?v=1", packs: "lib/packs.js?v=1", pullplan: "lib/pullplan.js?v=6", vidcom: "lib/vidcom.js?v=2", com: "../com/lib.js?v=1" };
+  // Namen aus dem Hub und ältere Namen -> Name im Wiki (wiki/#players, wiki/#diamond-calculator …)
+  const ALIAS = { "home": "wiki", "startseite": "wiki", "team-builder": "teambuilder", "cc-videos": "ccvideos", "peak-videos": "peakvideos", "spieler": "players", "schulen": "schools", "banner": "banners", "release-plan": "releases",
+    "kommende-events": "events", "club-contest": "clubcontest", "formel": "formula", "herkunft": "sources", "auswechslung": "substitutions", "sim-accuracy": "simacc", "sim-genauigkeit": "simacc", "tier-list": "tierlist", "diamond-calculator": "diamanten", "diamanten-rechner": "diamanten",
+    "gacha-calculator": "gacha", "gacha-rechner": "gacha", "exercising-questions": "exercising", "exercising-fragen": "exercising", "exercising-cards": "exercising-karten" };
+  const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
+  const kennt = (h) => ART.test(h) || (h !== "artikel" && Object.hasOwn(PLAN, h)), braucht = (h) => ART.test(h) ? PLAN.artikel : PLAN[h] || [];
+  const hier = () => location.hash.slice(1) || "wiki";
+  const da = new Set(), unterwegs = new Map(), vorgeladen = new Set();
+  let start = false, echo = false, nr = 0, gebaut = "", danach = [];
+
+  // Welche Seite gleich zu sehen ist: die eigene Adresse. Im Hub steht sie nur in dessen Adresse (#wiki/player-1101), er trägt sie erst nach dem
+  // Laden in den Rahmen ein; bis dahin wartet die Startseite (kommt), sonst würde sie umsonst aufgebaut. Gilt nur für das erste Laden des Rahmens.
+  let h0 = ""; try { h0 = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+  if (ALIAS[h0]) { h0 = ALIAS[h0]; history.replaceState(null, "", "#" + h0); }
+  let kommt = "";
+  if (!h0 && parent !== window) try {
+    const f = frameElement, m = /#(?:wiki\/)([a-z0-9-]+)|#([a-z]+-[a-z0-9-]+)$/.exec(parent.performance.getEntriesByType("navigation")[0].name), p = f.dataset.auf ? "" : f.dataset.page || (m && (m[1] || (ART.test(m[2]) && m[2]))) || "";
+    f.dataset.auf = "1"; kommt = ALIAS[p] || p; if (!kennt(kommt) || kommt === "wiki") kommt = "";
+  } catch (e) {}
+
+  const adr = (d) => ADR[d] || "lib/" + d + ".js";
+  function vorab(d) { if (da.has(d) || vorgeladen.has(d)) return; vorgeladen.add(d); const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = adr(d); document.head.appendChild(l); }
+  braucht(kommt || h0).forEach(vorab);
+  function hole(d) {   // eine Datei, höchstens einmal
+    if (da.has(d)) return Promise.resolve();
+    if (!unterwegs.has(d)) unterwegs.set(d, new Promise((ok, no) => {
+      const s = document.createElement("script"); s.src = adr(d);
+      s.onload = () => { da.add(d); unterwegs.delete(d); ok(); };
+      s.onerror = () => { unterwegs.delete(d); s.remove(); no(new Error(d)); };
+      document.head.appendChild(s);
+    }));
+    return unterwegs.get(d);
+  }
+  async function holeAlle(l) { l.forEach(vorab); for (const d of l) await hole(d); }
+
+  const fertig = (h = hier()) => start && !(kommt && h === "wiki") && braucht(h).every((d) => da.has(d));
+  const raeum = () => document.querySelectorAll(".wartet").forEach((x) => { x.classList.remove("wartet"); const d = x.querySelector(":scope > .lade"); if (d) d.remove(); });
+  function hinweis(fehler) {
+    const h = hier(), sec = document.getElementById("tab-" + (ART.test(h) ? "article" : h)) || document.getElementById("tab-wiki"), t = KURZ[S.lang].lade;
+    let d = sec.querySelector(":scope > .lade"); if (!d) { d = document.createElement("div"); d.className = "lade"; d.setAttribute("role", "status"); sec.prepend(d); }
+    sec.classList.add("wartet"); d.textContent = t[fehler ? 1 : 0];
+    if (fehler) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = t[2]; b.addEventListener("click", () => { if (window.HFHW) zeige(); else location.reload(); }); d.append(b); }
+  }
+  const dann = (f) => { if (fertig()) setTimeout(f, 60); else danach.push(f); };   // f ausführen, sobald die offene Seite steht
+  function bau() {   // alles da: Seite aufbauen. Nur die Startseite nicht zweimal hintereinander (beim Start wird aus "" noch "#wiki")
+    if (!window.HFHW) return hinweis(true);   // Kernskripte fehlen (Netz weg): Knopf statt leerer Seite
+    const h = hier(), l = danach; danach = []; raeum();
+    if (h !== "wiki" || gebaut !== h) HFHW.route();
+    gebaut = h; l.forEach((f) => setTimeout(f, 60));
+  }
+  function nachgeladen() {   // danach noch einmal hashchange für alle, die nur darauf hören (builder.js, Rechner, Titel im Hub)
+    bau(); echo = true; try { dispatchEvent(new HashChangeEvent("hashchange")); } finally { echo = false; }
+  }
+  function zeige() {   // Seitenwechsel: aufbauen, oder Hinweis zeigen, laden und dann aufbauen
+    const n = ++nr, h = hier(); if (h !== "wiki") kommt = "";
+    raeum(); if (fertig(h)) return bau();
+    hinweis(); if (!start || kommt) return;
+    holeAlle(braucht(h)).then(() => { if (n === nr) nachgeladen(); }, () => { if (n === nr) hinweis(true); });
+  }
+  return { hier, kennt, fertig, zeige, dann, hole, holeAlle, wiederholt: () => echo,
+    da: (d) => { da.add(d); },
+    schreib() { braucht(kommt || hier()).forEach((d) => document.write('<script src="' + adr(d) + '" onload="HFHLade.da(\'' + d + '\')"><\/script>')); },
+    los() { start = true; zeige(); },
+    // Hub hat doch keine Seite eingetragen: Startseite zeigen
+    aufgeben() { if (kommt) { kommt = ""; nachgeladen(); } },
+    // Sprachwechsel: Hinweis in der neuen Sprache
+    sprache() { const d = document.querySelector(".wartet > .lade"); if (d) hinweis(!!d.querySelector("button")); } };
+})();
+</script>
 <meta charset="utf-8">
 <title>HFH Wiki</title>
 <meta name="description" content="HFH Wiki for Haikyu!! Fly High: players, memories, coaches, schools, bonds, banners, events, tier list, team builder plus diamond and gacha calculators, straight from the game data.">
@@ -432,7 +511,7 @@ body.bild { background: linear-gradient(180deg, rgba(5,16,24,.74) 0, rgba(5,16,2
 /* Menü links */
 .snav { background: linear-gradient(180deg, rgba(16,63,80,.96) 0, rgba(10,34,46,.97) 42%, rgba(7,22,31,.98) 100%);
   box-shadow: inset -2px 0 0 rgba(99,212,226,.28), 4px 0 18px rgba(0,0,0,.35); }
-.snav .logo { font: italic 800 19px/1.2 var(--f-display); color: #fff; padding-bottom: 26px; text-shadow: var(--g-edge);
+.snav .logo { cursor: pointer; font: italic 800 19px/1.2 var(--f-display); color: #fff; padding-bottom: 26px; text-shadow: var(--g-edge);
   background: url(img/ui/nav-logo.webp) center bottom 4px / 92px auto no-repeat; }
 .snav .logo span { display: block; font-size: 11.5px; letter-spacing: .24em; color: var(--g-teal-hi); text-shadow: none; font-style: normal; }
 .snav .tab { border: 0 solid transparent; border-radius: 0; background: none; color: #fff; font: italic 800 16px/1.2 var(--f-display); letter-spacing: .01em;
@@ -531,6 +610,33 @@ ol.steps > li::before { background: var(--g-orange); color: #1d1205; }
 .gp-tag.SP{--rc:#ff5fa2}.gp-tag.UR{--rc:#ffb02e}.gp-tag.SSR{--rc:#c58cff}
 .gp-empty{padding:10px;color:var(--ink-3);font-size:13px}
 img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44px;height:44px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+
+/* Suche oben (lib/search.js kommt nach dem Laden dazu, das Feld steht schon) */
+.wsearch{position:relative;width:min(560px,100%);margin-left:auto}
+.wsearch input{width:100%;padding:9px 12px 9px 36px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:14.5px}
+.wsearch input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.wsearch .ws-ico{position:absolute;left:11px;top:50%;width:16px;height:16px;transform:translateY(-50%);stroke:var(--ink-3);fill:none;stroke-width:2.2;pointer-events:none}
+.wsearch kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);font:600 11px var(--f-body,inherit);color:var(--ink-3);border:1px solid var(--line);border-radius:5px;padding:1px 6px;pointer-events:none}
+.wsearch input:focus ~ kbd,.wsearch input:not(:placeholder-shown) ~ kbd{display:none}
+.ws-panel{position:absolute;z-index:95;top:calc(100% + 6px);left:0;right:0;max-height:min(70vh,560px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.6);padding:4px}
+.ws-grp{position:sticky;top:-4px;background:var(--surface);padding:8px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);z-index:1}
+.ws-it{display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px;border:0;background:none;color:var(--ink);text-align:left;border-radius:8px;cursor:pointer;font:inherit}
+.ws-it[aria-selected="true"],.ws-it:hover{background:var(--accent-soft)}
+.ws-it img,.ws-it .ws-dot{flex:none;width:34px;height:34px;object-fit:contain;border-radius:6px}
+.ws-it .ws-dot{display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:800;font-size:13px}
+.ws-t{min-width:0;flex:1}
+.ws-t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-t small{display:block;color:var(--ink-3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-t mark{background:none;color:var(--accent);font-weight:700}
+.ws-foot{padding:8px 10px 6px;font-size:11.5px;color:var(--ink-3);border-top:1px solid var(--line);margin-top:4px}
+.ws-none{padding:14px 10px;color:var(--ink-3)}
+@media (max-width:860px){.hbar-r .wsearch{width:100%}.wsearch kbd{display:none}}
+
+/* Unterseite, deren Dateien noch laden (HFHLade) */
+.wartet { position: relative; min-height: 60vh; }
+.wartet > :not(.lade) { visibility: hidden; }
+.lade { position: absolute; inset: 0 0 auto; padding: 56px 16px; text-align: center; font-weight: 600; color: var(--ink-2); }
+.lade .btn { display: block; margin: 14px auto 0; }
 </style>
 <link rel="stylesheet" href="lib/builder.css">
 <link rel="stylesheet" href="lib/wiki-v6.css"
@@ -596,7 +702,9 @@ img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44p
       <div><h1 id="pageTitle">Exercising: Fragen</h1><p class="hsub" id="sub">Nachschlagewerk direkt aus den Spieldaten.</p></div>
     </div>
     <div class="hbar-r">
-
+      <div class="wsearch" role="search"><svg class="ws-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="wikiSearch" type="search" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="wsPanel" placeholder=" "><kbd>/</kbd>
+    <div class="ws-panel" id="wsPanel" role="listbox" hidden></div></div>
     </div>
   </header>
 
@@ -929,15 +1037,20 @@ const CHROME = {
 // Kurze Texte, die auf jeder Seite stehen (Zeile unter dem Titel, Namen der Exercising-Seiten im Menü)
 const KURZ = {
   de: { sub: "Nachschlagewerk direkt aus den Spieldaten. Mehr Tools kommen dazu.", soon: "Weitere folgen …",
-    tabQ: "Exercising: Fragen", tabBot: "Exercising: Bot", tabMap: "Exercising: Karten" },
+    tabQ: "Exercising: Fragen", tabBot: "Exercising: Bot", tabMap: "Exercising: Karten",
+    suche: "Wiki durchsuchen: Spieler, Skills, Memories, Fragen …", lade: ["Lädt …","Das ließ sich nicht laden.","Nochmal versuchen"] },
   en: { sub: "Reference pulled straight from the game data. More tools are coming.", soon: "More coming …",
-    tabQ: "Exercising: Questions", tabBot: "Exercising: Bot", tabMap: "Exercising: Maps" },
+    tabQ: "Exercising: Questions", tabBot: "Exercising: Bot", tabMap: "Exercising: Maps",
+    suche: "Search the wiki: players, skills, memories, questions …", lade: ["Loading …","This could not be loaded.","Try again"] },
   es: { sub: "Consulta sacada directamente de los datos del juego. Pronto habrá más herramientas.", soon: "Más próximamente …",
-    tabQ: "Ejercicio: Preguntas", tabBot: "Ejercicio: Bot", tabMap: "Ejercicio: Mapas" },
+    tabQ: "Ejercicio: Preguntas", tabBot: "Ejercicio: Bot", tabMap: "Ejercicio: Mapas",
+    suche: "Buscar en la wiki: jugadores, habilidades, recuerdos, preguntas …", lade: ["Cargando …","No se pudo cargar.","Reintentar"] },
   fr: { sub: "Référence tirée directement des données du jeu. D'autres outils arrivent.", soon: "D'autres à venir …",
-    tabQ: "Exercice : Questions", tabBot: "Exercice : Bot", tabMap: "Exercice : Cartes" },
+    tabQ: "Exercice : Questions", tabBot: "Exercice : Bot", tabMap: "Exercice : Cartes",
+    suche: "Rechercher dans le wiki : joueurs, compétences, souvenirs, questions …", lade: ["Chargement …","Le chargement a échoué.","Réessayer"] },
   pt: { sub: "Consulta tirada direto dos dados do jogo. Mais ferramentas em breve.", soon: "Mais em breve …",
-    tabQ: "Exercício: Perguntas", tabBot: "Exercício: Bot", tabMap: "Exercício: Mapas" }
+    tabQ: "Exercício: Perguntas", tabBot: "Exercício: Bot", tabMap: "Exercício: Mapas",
+    suche: "Buscar na wiki: jogadores, habilidades, memórias, perguntas …", lade: ["Carregando …","Não foi possível carregar.","Tentar de novo"] }
 };
 const store = {
   get(k, d) { try { const v = localStorage.getItem("hfhtools:" + k); return v === null ? d : v; } catch (e) { return d; } },
@@ -965,6 +1078,7 @@ function rahmen() {
   const t = KURZ[S.lang], C = CHROME[S.lang] || CHROME.en;
   document.documentElement.lang = S.lang;
   $("#sub").textContent = t.sub; $("#soonTab").textContent = t.soon;
+  $("#wikiSearch").placeholder = t.suche; $("#wikiSearch").setAttribute("aria-label", t.suche);
   $("#tabQ").textContent = t.tabQ; $("#tabBot").textContent = t.tabBot; $("#tabMap").textContent = t.tabMap;
   $("#tabDia").textContent = C.dia; $("#tabGacha").textContent = C.gacha; $("#secRech").textContent = C.rech; $("#secEx").textContent = C.ex;
 }
@@ -973,13 +1087,14 @@ function rahmen() {
 addEventListener("storage", (e) => { if (e.key !== "hfh:lang") return; const h = hubLang(S.lang), li = h && h !== S.lang && document.querySelector('#ldList [data-lang="' + h + '"]'); if (li) li.click(); });
 document.addEventListener("click", (e) => {
   const l = e.target.closest("[data-lang]");
-  if (l) { S.lang = l.dataset.lang; store.set("lang", S.lang); try { localStorage.setItem("hfh:lang", S.lang === "de" ? "de" : "en"); } catch (e) {} rahmen(); }
+  if (l) { S.lang = l.dataset.lang; store.set("lang", S.lang); try { localStorage.setItem("hfh:lang", S.lang === "de" ? "de" : "en"); } catch (e) {} rahmen(); HFHLade.sprache(); }
 });
 
 /* Tabs: per #hash adressierbar, damit später weitere Tabs dazukommen können */
 // Wiki-Artikel: #player-ID, #memory-ID, #coach-ID, #school-name, #bond-ID, #collection-ID (gerendert von lib/wiki.js)
 const ART_CAT = { player: "players", memory: "memories", coach: "coaches", school: "schools", bond: "bonds", collection: "bonds" };
 function showTab() {
+  if (HFHLade.wiederholt()) return;
   const want = (location.hash || "#wiki").slice(1);
   const am = /^(player|memory|coach|school|bond|collection)-([a-z0-9-]+)$/.exec(want);
   const tabs = [...document.querySelectorAll(".tab[data-tab]")];
@@ -992,7 +1107,7 @@ function showTab() {
   });
   const art = document.getElementById("tab-article");
   if (art) art.hidden = !am;
-  if (window.HFHW) window.HFHW.route();
+  HFHLade.zeige();
 }
 document.querySelectorAll(".tab[data-tab]").forEach((x) => x.addEventListener("click", () => { location.hash = x.dataset.tab; }));
 window.addEventListener("hashchange", showTab);
@@ -1030,25 +1145,37 @@ showTab();
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.activeElement.click(); }
     if (e.key === "Escape") { openLd(false); ldBtn.focus(); }
   });
-  addEventListener("hashchange", () => { chrome(); scrollTo({ top: 0 }); });
+  addEventListener("hashchange", () => { if (HFHLade.wiederholt()) return; chrome(); scrollTo({ top: 0 }); });
   const btn = $("#toTop");
   const upd = () => btn.classList.toggle("on", scrollY > 600);
   addEventListener("scroll", upd, { passive: true }); upd();
   btn.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
   document.addEventListener("click", (e) => { if (e.target.closest("[data-lang]") && window.HFHB) HFHB.relang(); });   // Wiki-Seiten in der neuen Sprache
-  addEventListener("load", () => document.body.classList.add("bild"));   // Hallenbild hinter der Seite
+  // Seite über Mitternacht offen gelassen: neu laden, damit Datum und Termine stimmen
+  const tag = new Date().toDateString();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && new Date().toDateString() !== tag) location.reload(); });
+  // Das Logo führt zur Startseite
+  const logo = $(".snav .logo"), home = $("#tabWiki");
+  logo.setAttribute("role", "link"); logo.tabIndex = 0;
+  logo.title = { de: "Startseite", fr: "Accueil", es: "Portada", pt: "Página inicial" }[S.lang] || "Main page";
+  logo.addEventListener("click", () => home.click());
+  logo.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); home.click(); } });
+  addEventListener("load", () => {
+    document.body.classList.add("bild");   // Hallenbild hinter der Seite
+    if (!HFHLade.kennt(location.hash.slice(1))) home.click();   // ohne (gültige) Adresse: Startseite
+    setTimeout(HFHLade.aufgeben, 1500);
+    suche();
+  });
+  const suche = () => HFHLade.hole("search").catch(() => {});   // klappt es nicht, noch einmal beim Antippen des Felds
+  $("#wikiSearch").addEventListener("focus", suche);
   addEventListener("keydown", (e) => {
     if (e.key === "Escape") setNav(false);
     if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
-      if (location.hash !== "#exercising") location.hash = "exercising";
-      e.preventDefault(); $("#q").focus();
+      e.preventDefault(); $("#wikiSearch").focus();
     }
   });
 })();
 </script>
-<script src="lib/exercising.js"></script>
-<script src="lib/banner.js"></script>
-<script src="lib/rechner.js"></script>
 <script src="lib/werte.js"></script>
 <script src="lib/hfh-data.js"></script>
 <script>
@@ -1072,20 +1199,9 @@ if (S.lang !== "en") document.write('<script src="lib/tr-game.js"><\/script>');
 <script src="lib/relorder.js"></script>
 <script src="lib/builder.js"></script>
 <script src="lib/codes.js"></script>
-<script src="lib/events.js"></script><script src="lib/matchguess.js"></script>
-<script src="lib/herkunft.js"></script>
-<script src="lib/herkunft-checks.js"></script>
-<script src="lib/subs.js"></script>
-<script src="lib/simacc.js"></script>
-<script src="lib/vidmeta.js"></script>
+<script src="lib/events.js"></script>
 <script src="lib/wiki.js"></script>
-<script src="lib/diaev.js?v=1"></script>
-<script src="lib/search.js"></script>
-<script src="lib/x3-start.js"></script>
-<script src="lib/packs-data.js?v=1"></script>
-<script src="lib/packs.js?v=1"></script>
-<script src="lib/pullplan.js?v=6"></script>
-<script src="../com/lib.js?v=1"></script>
-<script src="lib/vidcom.js?v=2"></script>
+<script>HFHLade.schreib();</script>
+<script>HFHLade.los();</script>
 </body>
 </html>

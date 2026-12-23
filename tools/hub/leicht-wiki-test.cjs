@@ -2,12 +2,14 @@
 // Braucht playwright. Öffnet das Wiki in der Hülle wie ein Handy beim ersten Besuch (leerer Cache, Englisch) und zählt am eigenen
 // Server mit, was die Seite holt, bevor jemand sie berührt. Rot wird der Test, wenn die Startseite wieder schwer wird:
 // Video-Abspieler, Rechenkern, volle Spieldaten oder eingebaute Werkzeuge vor der ersten Berührung, oder mehr KB als GRENZE.
-// Dazu: das Video holt den Abspieler erst beim Start, der Team Builder den Motor erst für die Wertung (Lade-Zustand, Ausfall, richtige
-// Zahlen), und die abgeleiteten Dateien (tools/wiki/leicht.cjs) passen zu ihren Quellen.
+// Dazu: das Video holt den Abspieler erst beim Start, andere Unterseiten holen ihre Dateien nach (Lade-Zustand, Ausfall, schneller Wechsel),
+// der Team Builder den Motor erst für die Wertung (Lade-Zustand, Ausfall, richtige Zahlen), und die abgeleiteten Dateien
+// (tools/wiki/leicht.cjs) passen zu ihren Quellen.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 const GRENZE = 460;   // KB ohne Bilder, gepackt wie bei Cloudflare (brotli)
-const NIE = [/\/hls\.light\.min\.js/, /\/wiki\/lib\/engine\.js/, /\.m3u8$/, /\/wiki\/vid\/.*\.(ts|mp4|m4s)$/];
+const NIE = [/\/hls\.light\.min\.js/, /\.m3u8$/, /\/wiki\/vid\/.*\.(ts|mp4|m4s)$/, /\/com\/lib\.js/, /\/discord\/videos\.json/,
+  /\/wiki\/lib\/(engine|exercising|rechner|banner|diaev|packs|packs-data|pullplan|matchguess|herkunft|herkunft-checks|subs|simacc|vidmeta|vidcom)\.js/];
 const BILD = /\.(webp|jpe?g|png|svg|ico|gif)$/i;
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
 const PACK = new Set(['.html', '.js', '.css', '.json', '.svg']), packs = new Map();
@@ -66,6 +68,36 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   await v.evaluate((x) => { x.play().catch(() => {}); });
   for (let i = 0; i < 100 && !holte.some(([u]) => /f\.m3u8$/.test(u) && holte.some(([y]) => /hls\.light/.test(y))); i++) await warte(50);
   pruef(holte.some(([u]) => /\/hls\.light\.min\.js$/.test(u)) && holte.some(([u]) => /\.m3u8$/.test(u)), 'Video-Abspieler lädt beim Start eines Videos', JSON.stringify(holte.map((x) => x[0])));
+  pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu();
+
+  // ---------- Unterseiten, deren Dateien erst mit ihnen kommen
+  console.log('Unterseiten');
+  const bremsen = (o) => { bremse = (u) => { for (const k in o) if (u.endsWith('/' + k)) return typeof o[k] === 'function' ? o[k]() : o[k]; return 0; }; };
+  const hin = (x) => p.evaluate((h) => { location.hash = '#wiki/' + h; }, x), sieht = (sel) => w.locator(sel).first().isVisible();
+  const offen = () => p.waitForFunction(() => !document.getElementById('load').classList.contains('on'), null, { timeout: 30000 });
+  p = await auf('/#wiki/home'); w = await p.wiki(); await w.locator('.wk-hero').waitFor({ timeout: 30000 }); await offen(); await warte(400);
+  bremsen({ 'rechner.js': 1500 }); await hin('diamond-calculator'); await warte(350);
+  pruef(await sieht('#tab-diamanten > .lade') && !(await sieht('#tab-diamanten h2')), 'langsames Netz: sofort „Loading …“ statt halber Seite', await w.locator('#tab-diamanten').innerText());
+  await w.locator('#srcBody tr').first().waitFor({ timeout: 15000 });
+  pruef(await w.locator('#srcBody tr').count() > 15 && await sieht('#ppPanel table') && await sieht('#evPanel') && !(await w.locator('.wartet, .lade').count()), 'danach steht der ganze Rechner');
+  let bruch = 99; bremsen({ 'exercising.js': () => (bruch-- > 0 ? -1 : 0) }); await hin('exercising-questions'); await w.locator('#tab-exercising > .lade button').waitFor({ timeout: 15000 }); bruch = 0;
+  pruef(!(await sieht('#q')), 'Netz weg: Knopf statt leerer Seite');
+  await w.locator('#tab-exercising > .lade button').click(); await w.locator('#rows tr').first().waitFor({ timeout: 15000 });
+  pruef(await w.locator('#rows tr').count() > 40 && await sieht('#q') && await w.locator('#pageTitle').textContent() === 'Exercising: Questions', 'neuer Versuch klappt');
+  bremsen({ 'herkunft.js': 1200, 'simacc.js': 300 }); await hin('sources'); await warte(200); await hin('sim-accuracy'); await w.locator('#tab-simacc .wk-panel').first().waitFor({ timeout: 15000 }); await warte(1500);
+  pruef(await sieht('#tab-simacc .wk-tbl') && !(await sieht('#tab-sources')) && await w.locator('#pageTitle').textContent() === 'Sim vs. real game', 'schneller Wechsel: die letzte Seite gewinnt');
+  await hin('player-5104'); await w.locator('h1.wk-h1').waitFor({ timeout: 15000 }); await warte(300);
+  pruef(await w.locator('#tab-article .src-tbl').count() === 1 && /ATSUMU|OSAMU|[A-Z]{3}/.test(await w.locator('#pageTitle').textContent()) && !(await p.evaluate(() => location.hash)).includes('undefined'), 'Spieler-Artikel ist vollständig');
+  pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu(); bremse = null;
+  // Spielerseite direkt: ihre Dateien kommen gleich mit, die Startseite wird dafür nicht erst aufgebaut
+  p = await auf('/#wiki/player-5104'); w = await p.wiki(); await w.locator('h1.wk-h1').waitFor({ timeout: 30000 }); await offen(); await warte(300);
+  pruef(await w.locator('#tab-article .src-tbl').count() === 1 && !(await w.locator('#tab-wiki .wk-hero').count()), 'Spielerseite direkt: vollständig, ohne Umweg über die Startseite');
+  pruef(!holte.some(([u]) => /\/(exercising|rechner|hls\.light\.min|engine)\.js$/.test(u)) && !p.fehler.length, 'ohne fremde Werkzeuge und Skriptfehler', p.fehler.join(' | '));
+  await p.evaluate(() => { location.hash = '#wiki/home'; }); await w.locator('.wk-hero').waitFor({ timeout: 15000 }); pruef(await sieht('.wk-hero'), 'von dort zur Startseite'); await p.zu();
+  // Suche: findet auch, was sonst erst mit anderen Seiten lädt
+  p = await auf('/#wiki/home'); w = await p.wiki(); await w.locator('.wk-hero').waitFor({ timeout: 30000 }); await offen(); await warte(400);
+  await w.locator('#wikiSearch').fill('puddle'); await w.locator('.ws-it').first().waitFor({ timeout: 15000 }); await w.locator('.ws-it').first().click(); await w.locator('#rows tr').first().waitFor({ timeout: 15000 }); await warte(200);
+  pruef(await w.locator('#rows tr').count() < 5 && /puddle/i.test(await w.locator('#rows').innerText()), 'Suche findet eine Exercising-Frage und öffnet sie', await w.locator('#rows').innerText());
   pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu();
 
   // ---------- Team Builder: Feld sofort, Wertung mit Lade-Zustand, danach richtige Zahlen

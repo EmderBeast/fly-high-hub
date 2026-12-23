@@ -516,8 +516,6 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   window.HFHDiaRe = ()=>{ if(diaHidden()){ lazyRe = true; return; } lazyRe = false; renderSources(); fillCp(); update(); showRoll(); renderBanners(); tutLabels(); if(!tut.hidden) tutDraw(); };
   $('cur').addEventListener('input', ()=>{ if(S.rolled){ S.rolled=null; save(); showRoll(); } });
   $('startDate').addEventListener('input', ()=>{ if(S.rolled){ S.rolled=null; save(); showRoll(); } });
-  // Seite über Mitternacht offen gelassen: neu laden, damit das Datum stimmt
-  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && iso(new Date())!==today) location.reload(); });
 })();
 (function(){
   // Karten: [id, name, seltenheit, global_ab ("Start" | "JJJJ-MM-TT" | null), banner [[start, ende, typ], ...]]
