@@ -943,12 +943,15 @@ window.HFH_JPCHG.params = {
   // ist … soll das wie bei events auch einen schalter bekommen der predictions anzeigt“). Der Release-Plan war dieselbe Bannerliste
   // plus Schätzungen (JP-Datum + Abstand): die stehen jetzt hinter dem Schalter „Predictions“. #releases leitet hierher.
   let bpred = (() => { try { return localStorage.getItem("hfh:banPred") === "1"; } catch (x) { return false; } })();
-  const BPT = { de: { pred: "Predictions", tip: (l) => `Zeigt, wann Japan-Karten voraussichtlich nach Global kommen (japanisches Datum + ${l} Tage)`, soonH: "Kommt nach Global", all: "Alle Charaktere: Japan und Global im Vergleich", ban: "Banner", img: "Zeitplan als Bild", imgWait: "Bild wird erstellt …", imgBad: "Das Bild konnte nicht erstellt werden.", none: "Gerade ist nichts angekündigt oder geschätzt." },
-    en: { pred: "Predictions", tip: (l) => `Shows when Japan cards are expected on Global (Japanese date + ${l} days)`, soonH: "Coming to Global", all: "All characters: Japan and Global compared", ban: "Banners", img: "Download timeline image", imgWait: "Creating image …", imgBad: "Could not create the image.", none: "Nothing announced or estimated right now." },
-    es: { pred: "Predicciones", tip: (l) => `Muestra cuándo se esperan en Global las cartas de Japón (fecha japonesa + ${l} días)`, soonH: "Llegan a Global", all: "Todos los personajes: Japón y Global comparados", ban: "Banners", img: "Descargar calendario", imgWait: "Creando imagen …", imgBad: "No se pudo crear la imagen.", none: "Ahora mismo no hay nada anunciado ni estimado." },
-    fr: { pred: "Prévisions", tip: (l) => `Montre quand les cartes du Japon sont attendues sur Global (date japonaise + ${l} jours)`, soonH: "Bientôt sur Global", all: "Tous les personnages : Japon et Global comparés", ban: "Bannières", img: "Télécharger le calendrier", imgWait: "Création de l'image …", imgBad: "Impossible de créer l'image.", none: "Rien d'annoncé ni d'estimé pour l'instant." },
-    pt: { pred: "Previsões", tip: (l) => `Mostra quando as cartas do Japão devem chegar ao Global (data japonesa + ${l} dias)`, soonH: "Chegando ao Global", all: "Todos os personagens: Japão e Global comparados", ban: "Banners", img: "Baixar calendário", imgWait: "Criando imagem …", imgBad: "Não foi possível criar a imagem.", none: "Nada anunciado ou estimado no momento." } };
+  const BPT = { de: { pred: "Predictions", tip: (l) => `Zeigt, wann Japan-Karten voraussichtlich nach Global kommen (japanisches Datum + ${l} Tage)`, soonH: "Kommt nach Global", all: "Alle Charaktere: Japan und Global im Vergleich", ban: "Banner", img: "Zeitplan als Bild", imgWait: "Bild wird erstellt …", imgBad: "Das Bild konnte nicht erstellt werden.", none: "Gerade ist nichts angekündigt oder geschätzt.", cal: "In meinen Kalender" },
+    en: { pred: "Predictions", tip: (l) => `Shows when Japan cards are expected on Global (Japanese date + ${l} days)`, soonH: "Coming to Global", all: "All characters: Japan and Global compared", ban: "Banners", img: "Download timeline image", imgWait: "Creating image …", imgBad: "Could not create the image.", none: "Nothing announced or estimated right now.", cal: "Add to my calendar" },
+    es: { pred: "Predicciones", tip: (l) => `Muestra cuándo se esperan en Global las cartas de Japón (fecha japonesa + ${l} días)`, soonH: "Llegan a Global", all: "Todos los personajes: Japón y Global comparados", ban: "Banners", img: "Descargar calendario", imgWait: "Creando imagen …", imgBad: "No se pudo crear la imagen.", none: "Ahora mismo no hay nada anunciado ni estimado.", cal: "Añadir a mi calendario" },
+    fr: { pred: "Prévisions", tip: (l) => `Montre quand les cartes du Japon sont attendues sur Global (date japonaise + ${l} jours)`, soonH: "Bientôt sur Global", all: "Tous les personnages : Japon et Global comparés", ban: "Bannières", img: "Télécharger le calendrier", imgWait: "Création de l'image …", imgBad: "Impossible de créer l'image.", none: "Rien d'annoncé ni d'estimé pour l'instant.", cal: "Ajouter à mon agenda" },
+    pt: { pred: "Previsões", tip: (l) => `Mostra quando as cartas do Japão devem chegar ao Global (data japonesa + ${l} dias)`, soonH: "Chegando ao Global", all: "Todos os personagens: Japão e Global comparados", ban: "Banners", img: "Baixar calendário", imgWait: "Criando imagem …", imgBad: "Não foi possível criar a imagem.", none: "Nada anunciado ou estimado no momento.", cal: "Adicionar à minha agenda" } };
   const bpT = () => BPT[L()] || BPT.en;
+  // Überschrift mit Knopf „In meinen Kalender“ (Banner, Events). Das Fenster gehört der Hülle (hub/calendar.js); einzeln geöffnet führt der Link dorthin
+  const calRow = (h, reg) => `<div class="wk-calrow">${h}<a class="btn small" data-cal="${reg}" href="/#calendar${reg === "jp" ? "/jp" : ""}" target="_top">📅 ${esc(bpT().cal)}</a></div>`;
+  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("[data-cal]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; try { if (parent !== window && parent.HFHCal) { e.preventDefault(); parent.HFHCal.open(a.dataset.cal, a); } } catch (x) {} });
   function relTable(ls, now) {
     const t = w();
     return `<table class="wk-tbl wk-rel"><tr><th>${t.players}</th><th>${t.rarity}</th><th>🇯🇵 ${t.jp}</th><th>🌍 ${t.gl}</th><th>${t.lag}</th></tr>${ls.map((c) => {
@@ -968,12 +971,11 @@ window.HFH_JPCHG.params = {
       const rest = cmp.slice().sort((x, y) => (glDate(y) || "9") < (glDate(x) || "9") ? -1 : 1);
       pred = `<div class="wk-panel wk-pred" style="padding:0;overflow-x:auto"><h2 class="wk-h2" style="margin:12px 14px 4px">🔮 ${p.soonH} <small class="wk-sm">${soon.length}</small></h2>${soon.length ? relTable(soon, day) : `<p class="hint2" style="margin:8px 14px">${p.none}</p>`}
         <p class="hint2" style="margin:8px 14px">${t.relNote(fmtD(dOf(REL.made)), LAG)}</p>
-        <details class="wk-predall" style="margin:0 14px 12px"><summary>${p.all} (${rest.length})</summary><div style="overflow-x:auto">${relTable(rest, day)}</div></details></div>
-        ${run.length ? "" : `<h2 class="wk-h2">${p.ban}</h2>`}`;
+        <details class="wk-predall" style="margin:0 14px 12px"><summary>${p.all} (${rest.length})</summary><div style="overflow-x:auto">${relTable(rest, day)}</div></details></div>`;
     }
     const tbl = (rows) => `<div class="wk-panel" style="padding:0"><table class="wk-tbl wk-ban"><tr><th>${t.from} – ${t.to}</th><th>${t.title}</th><th>${t.players}</th></tr>${rows.map((b) => banRow(b, now)).join("")}</table></div>`;
     root.innerHTML = `<p class="wk-intro">${t.bannersIntro}</p><div class="wk-bar">${REL ? regTabs(breg, "breg") : ""}${sw}${REL && breg === "gl" ? `<button type="button" class="btn small" data-btimg>📥 ${p.img}</button>` : ""}<select class="fselect" data-by><option value="">${t.allYears}</option>${years.map((y) => `<option${String(y) === byear ? " selected" : ""}>${y}</option>`).join("")}</select><span class="count">${ls.length}</span></div>${pred}
-      ${run.length ? `<h2 class="wk-h2">${hm().now}</h2>${tbl(run)}<h2 class="wk-h2">${p.ban}</h2>` : ""}${tbl(ls)}`;
+      ${calRow(`<h2 class="wk-h2">${run.length ? hm().now : p.ban}</h2>`, breg)}${run.length ? `${tbl(run)}<h2 class="wk-h2">${p.ban}</h2>` : ""}${tbl(ls)}`;
   }
   document.addEventListener("click", (e) => { const b = e.target.closest("#tab-banners [data-bpred]"); if (!b) return; bpred = !bpred; try { localStorage.setItem("hfh:banPred", bpred ? "1" : "0"); } catch (x) {} renderBanners(); });
 
@@ -1737,7 +1739,7 @@ window.HFH_JPCHG.params = {
     const viewTabs = `<div class="tabs2">${[["tl", t.vTl], ["list", t.vList]].map(([k, l]) => `<button type="button" data-evview="${k}" class="${evView === k ? "on" : ""}">${l}</button>`).join("")}</div>` + (evReg === "gl" ? `<button type="button" class="ev-predsw${evPred ? " on" : ""}" data-evpred title="${esc(t.predTip(LAG))}" aria-pressed="${evPred}"><span class="sw"></span>${t.pred}</button>` : "");
     if (evView === "tl") {
       root.innerHTML = `<p class="wk-intro">${t.intro}</p><div class="wk-bar">${regTabs(evReg, "evreg")}${viewTabs}<select class="fselect" data-evk><option value="">${t.all}</option>${kinds.map((k) => `<option value="${k}"${k === evKind ? " selected" : ""}>${esc(t.k[k] || k)}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
-        <h1 class="ev-reg">${flag}</h1>${expH}<p class="hint2">${t.tlHint} ${t.tz(evTz())}${EVOLD ? "" : " " + t.loading}</p>
+        ${calRow(`<h1 class="ev-reg">${flag}</h1>`, evReg)}${expH}<p class="hint2">${t.tlHint} ${t.tz(evTz())}${EVOLD ? "" : " " + t.loading}</p>
         <div class="ev-tlnav"><button type="button" class="btn small" data-evscroll="-1">←</button><button type="button" class="btn small" data-evscroll="0">${t.today}</button><button type="button" class="btn small" data-evscroll="1">→</button></div>
         ${evRoadmap(ls, now)}<p class="hint2">${t.note(fmtD(dOf(EVD.made)))}</p>${evVid()}`;
       const tl = root.querySelector(".ev-tl"), c = tl.querySelector(".ev-mh.now") || tl.querySelector(".ev-mh.fut") || tl.querySelector(".ev-mh:last-of-type");
@@ -1749,7 +1751,7 @@ window.HFH_JPCHG.params = {
     const col = (m) => { const arr = g[m], cls = m === cur ? " now" : m < cur ? " old" : " fut", c = EVMC[(+m.slice(5, 7) - 1) % EVMC.length];
       return `<div class="ev-col${cls}" style="--mc:${c}"><div class="ev-colh"><b>${esc(mH(m))}</b><span>${m === cur ? t.nowMonth + " · " : ""}${t.nEv(arr.length)}</span></div><div class="ev-colb">${arr.map((e) => evCard(e, now)).join("")}</div></div>`; };
     root.innerHTML = `<p class="wk-intro">${t.intro}</p><div class="wk-bar">${regTabs(evReg, "evreg")}${viewTabs}<select class="fselect" data-evk><option value="">${t.all}</option>${kinds.map((k) => `<option value="${k}"${k === evKind ? " selected" : ""}>${esc(t.k[k] || k)}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
-      <h1 class="ev-reg">${flag}</h1>${expH}<p class="hint2">${t.listHint} ${t.tz(evTz())}${EVOLD ? "" : " " + t.loading}</p>
+      ${calRow(`<h1 class="ev-reg">${flag}</h1>`, evReg)}${expH}<p class="hint2">${t.listHint} ${t.tz(evTz())}${EVOLD ? "" : " " + t.loading}</p>
       <div class="ev-tlnav"><button type="button" class="btn small" data-evscroll="-1">←</button><button type="button" class="btn small" data-evscroll="0">${t.today}</button><button type="button" class="btn small" data-evscroll="1">→</button></div>
       <div class="ev-tl ev-cols">${ks.map(col).join("")}</div><p class="hint2">${t.note(fmtD(dOf(EVD.made)))}</p>${evVid()}`;
     const tl = root.querySelector(".ev-tl"), c0 = tl.querySelector(".ev-col.now") || tl.querySelector(".ev-col.fut") || tl.lastElementChild;

@@ -498,8 +498,9 @@ body.has-how #crumbs .tvid { display:none; }   /* dann steht „So geht's“ im 
 .qp-more summary { cursor:pointer; padding:14px 0; color:var(--accent); font-weight:700; }
 
 /* ---------- „Stimmt nicht?“ (hub/wrong.js, 23.12.2026) ----------
-   .hwin = Fenster der Hülle (<dialog>). PC: in der Mitte. Handy: Blatt von unten, der Daumen ist schon dort. Der eine Hauptknopf steht unten fest,
-   auch über der Bildschirmtastatur (--kb). Reihenfolge hier: welche Seite, was stimmt nicht, was wäre richtig. */
+   .hwin = Fenster der Hülle (<dialog>), auch für „In meinen Kalender“ (hub/calendar.js). PC: in der Mitte. Handy: Blatt von unten, der Daumen ist
+   schon dort. Der eine Hauptknopf steht unten fest, auch über der Bildschirmtastatur (--kb).
+   Reihenfolge hier: welche Seite, was stimmt nicht, was wäre richtig. */
 #area > .hub-wrong { position:absolute; top:24px; right:clamp(14px,3vw,36px); }
 #side .wrongOpen { flex:none; gap:12px; min-height:44px; margin:2px 4px 6px; padding:7px; font-weight:600; } #side .wrongOpen svg { color:var(--dim); stroke-linejoin:round; }
 .hwin { position:fixed; inset:0; width:min(540px, 100vw - 32px); max-width:none; height:fit-content; max-height:min(100dvh - 32px, 760px); margin:auto; padding:0; overflow:hidden; border:1px solid var(--line); border-top:3px solid var(--accent); border-radius:14px; background:var(--h-bar); color:var(--h-text); box-shadow:var(--h-sh-pop); font:400 var(--h-t-m)/1.45 var(--h-f-ui); }
@@ -530,7 +531,8 @@ body.has-how #crumbs .tvid { display:none; }   /* dann steht „So geht's“ im 
 .hwin .wd summary::before { content:""; width:6px; height:6px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(-45deg); transition:transform var(--h-m-fast); } .hwin .wd[open] summary::before { transform:rotate(45deg); }
 .hwin .wd summary:hover { color:var(--h-on); }
 .hwin .wd dl { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; margin:2px 0 6px; padding:10px 12px; border-radius:var(--h-rad-m); background:var(--h-card); } .hwin .wd dt { color:var(--h-dim); } .hwin .wd dd { margin:0; color:var(--h-on); overflow-wrap:anywhere; } .hwin .wd small { color:var(--h-faint); font-size:12px; }
-.hwin .wd p { margin:0 0 6px; color:var(--h-dim); }
+.hwin .wd p { margin:0 0 6px; color:var(--h-dim); } .hwin .wd ul { display:grid; gap:6px; margin:2px 0 6px; padding:10px 12px 10px 28px; border-radius:var(--h-rad-m); background:var(--h-card); }
+.hwin .ws p { margin:0; line-height:1.45; text-wrap:pretty; } .hwin .ws code { display:block; margin:8px 0 0; padding:9px 12px; border:1px solid var(--h-line); border-radius:var(--h-rad-m); background:var(--h-card); color:var(--h-on); font:500 clamp(12px, 3.45vw, 13px)/1.45 var(--h-f-ui); word-break:break-all; -webkit-user-select:all; user-select:all; } .hwin .ws code[hidden] { display:none; }
 .hwin footer { padding:12px 20px 16px; }
 .hwin .wm { display:grid; gap:2px; margin:0 0 12px; padding:10px 12px; border:1px solid color-mix(in srgb, var(--h-bad) 45%, var(--h-line)); border-radius:var(--h-rad-m); background:var(--h-bad-soft); font-size:14px; line-height:1.4; } .hwin .wm[hidden] { display:none; } .hwin .wm b { color:var(--h-on); }
 .hwin .wn { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; } .hwin .wn .h-btn.main { min-width:150px; }
