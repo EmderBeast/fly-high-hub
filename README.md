@@ -57,6 +57,10 @@ Bei jedem Push auf `main` und bei jedem PR öffnet die GitHub Action „Hub smok
 - `hub/pwa.js`: meldet `sw.js` an; Knopf „📲 App installieren“ oben (PC, nur wenn der Browser die Installation anbietet), am Handy eine Leiste über der unteren Navigation („Später“ = 14 Tage Ruhe, Merker `pwa:later`), am iPhone eine Anleitung (Teilen → Zum Home-Bildschirm, „Nicht mehr zeigen“ = `pwa:hide`). Die Merker beginnen nicht mit `hfh`, laufen also nicht übers Konto mit.
 - Ein Bild unter gleichem Namen ersetzt: kommt bei Installierten erst nach `VERSION`-Wechsel an, deshalb wie bisher neuen Dateinamen nehmen.
 
+## Liste für „Heute“ in der Android-App (23.12.2026)
+- `app/today.json` (Banner mit Ende und Kopie-Ziel, endende Events, aktuelle Geschenkcodes, nur Global) baut `node tools/app/today.cjs` aus `wiki/lib/release.js`, `events.js` und `codes.js`. Nach einer Änderung dort baut die Action `discord.yml` sie von selbst neu, von Hand ist nichts zu tun.
+- Die App (ab 2.7.0) holt sie höchstens alle 8 Stunden und prüft jeden Eintrag. Neue Banner und Codes kommen so ohne App-Update an. Ändert sich das Format, `v` erhöhen: ältere Apps lassen die Datei dann liegen und nehmen ihren eingebauten Stand. Test: `tools/app/today-test.cjs`.
+
 ## „For you“, Banner-Wert, JP-Vorschau, Meta-Bericht, Bestenlisten, Team-Kurzlinks (15.12.2026)
 Emder: „Was wären gute Ideen, damit Leute nicht HFH Builder oder valkren, sondern meine Seite benutzen?“ → alles gebaut.
 - App `me/` (Tab `me` in `TABS`/`PAGES`, Einträge in `R` in `hub/shell.js`): `#me/for-you` (bestes CC-/Peak-Team aus deinen Karten, die Karte mit dem größten Gewinn, Ein-Klick-Import vom HFH Client), `#me/banners` (lohnt sich das Banner für dein Konto, Diamanten/Pity aus `hfh:konto:res`), `#me/jp-preview` (JP-only-Karten mit Termin oder Schätzung), `#me/meta` (Wochenbericht), `#me/leaderboard`.
