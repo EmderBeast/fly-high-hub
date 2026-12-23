@@ -566,7 +566,7 @@
         const A = AREAS[a], open = a === act || openAreas.has(a), cu = a === act && !(id0 && prefs.tabs[id0] && !curArea);
         h += `<div class="area${open ? " open" : ""}${cu ? " cur" : ""}" data-k="${a}" data-a="${a}"><a href="#${a}"><span class="ico">${A.ico}</span>${A[L()]}<i class="chev"></i></a><ul>${pageList(a, id0)}</ul></div>`;
       });
-      h += dcCard();
+      h += dcCard() + (window.HFHWrong ? HFHWrong.html("side") : "");
     }
     document.body.classList.toggle("noside", !full);
     const ver = verText();
@@ -1024,6 +1024,7 @@
         (de ? "Banner, Planung und weitere Rechner" : "Banners, planning and more calculators") +
         "</summary>" + h.slice(first) + "</details>";
     }
+    if (window.HFHWrong) h = HFHWrong.html("head") + h + HFHWrong.html("end");   // „Stimmt nicht?“ (hub/wrong.js)
     if (areaEl.__h !== h) {
       areaEl.__h = h; areaEl.innerHTML = h;
       if (a === "pulls") renderBudget(de);
@@ -1357,7 +1358,12 @@
     const id = curId();
     return { app: cur, id, art: cur === "wiki" && ART.test(sub[cur] || ""), name: nm(r), desc: L() === "de" ? r.dde : r.den, video: !!(TABVID[id] || TABVID[r.id]), frame: frames[cur] };
   }
-  window.HFHShell = { reloadFrames, page: pageInfo, video: tabVideo, fit: fitTop };
+  // Für „Stimmt nicht?“ (hub/wrong.js): Adresse und Name der offenen Seite, anders als pageInfo auch auf Übersichten und bevor die App fertig ist
+  function where() {
+    const r = currentRoute(), art = !curArea && cur === "wiki" && ART.test(sub.wiki || "") ? artTitle() : "";
+    return { app: curArea ? "" : cur, addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
+  }
+  window.HFHShell = { reloadFrames, page: pageInfo, where, video: tabVideo, fit: fitTop };
   addEventListener("hfh:acct-applied", e => {
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();

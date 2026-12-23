@@ -496,3 +496,52 @@ body.has-how #crumbs .tvid { display:none; }   /* dann steht „So geht's“ im 
 .quick-pulls output { display:block; margin-top:24px; padding:20px; color:var(--accent); background:var(--accent-soft); border-radius:12px; font-size:32px; font-weight:800; }
 .quick-pulls small { display:block; font-size:14px; font-weight:500; margin-top:6px; color:var(--fg); }
 .qp-more summary { cursor:pointer; padding:14px 0; color:var(--accent); font-weight:700; }
+
+/* ---------- „Stimmt nicht?“ (hub/wrong.js, 23.12.2026) ----------
+   .hwin = Fenster der Hülle (<dialog>). PC: in der Mitte. Handy: Blatt von unten, der Daumen ist schon dort. Der eine Hauptknopf steht unten fest,
+   auch über der Bildschirmtastatur (--kb). Reihenfolge hier: welche Seite, was stimmt nicht, was wäre richtig. */
+#area > .hub-wrong { position:absolute; top:24px; right:clamp(14px,3vw,36px); }
+#side .wrongOpen { flex:none; gap:12px; min-height:44px; margin:2px 4px 6px; padding:7px; font-weight:600; } #side .wrongOpen svg { color:var(--dim); stroke-linejoin:round; }
+.hwin { position:fixed; inset:0; width:min(540px, 100vw - 32px); max-width:none; height:fit-content; max-height:min(100dvh - 32px, 760px); margin:auto; padding:0; overflow:hidden; border:1px solid var(--line); border-top:3px solid var(--accent); border-radius:14px; background:var(--h-bar); color:var(--h-text); box-shadow:var(--h-sh-pop); font:400 var(--h-t-m)/1.45 var(--h-f-ui); }
+.hwin[open] { display:flex; } .hwin:not([open]) { display:none; }
+.hwin::backdrop { background:rgba(2,8,12,.62); }
+.hwin.old { z-index:70; box-shadow:0 0 0 100vmax rgba(2,8,12,.62); }
+.hwin .wf { display:flex; flex-direction:column; flex:1; min-width:0; min-height:0; }
+.hwin header { display:flex; align-items:center; gap:8px; padding:12px 12px 4px 20px; }
+.hwin h2 { flex:1; min-width:0; margin:0; color:var(--h-on); font:italic 800 21px/1.15 var(--h-f-ui); text-transform:uppercase; } .hwin h2 i { font-style:normal; }
+.hwin .wx { justify-content:center; min-width:40px; min-height:40px; margin-left:auto; font-size:16px; }
+.hwin .wb { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 20px 4px; }
+.hwin .wp { margin:0 0 14px; color:var(--h-dim); overflow-wrap:anywhere; } .hwin .wp b { color:var(--h-on); }
+.hwin :is(legend, .wa) { display:block; margin:0 0 6px; padding:0; color:var(--h-on); font:700 var(--h-t-m)/1.3 var(--h-f-ui); }
+.hwin .wy { display:grid; grid-template-columns:1fr 1fr; gap:8px; min-width:0; margin:0 0 16px; padding:0; border:0; }
+.hwin .wy label { position:relative; display:flex; align-items:center; gap:9px; min-height:46px; padding:6px 12px; border:1px solid var(--h-line); border-radius:var(--h-rad-m); background:var(--h-card); color:var(--h-text); font:600 14px/1.25 var(--h-f-ui); cursor:pointer; transition:border-color var(--h-m-fast), background-color var(--h-m-fast); }
+.hwin .wy label:hover { border-color:var(--h-line-hi); background:var(--h-card-hi); }
+.hwin .wy label.on { border-color:var(--h-sel); background:linear-gradient(var(--h-sel-soft), var(--h-sel-soft)), var(--h-card); color:var(--h-on); }
+.hwin:not(.calm) .wy label:focus-within:has(:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
+.hwin .wy input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.hwin .wy i { flex:none; font-style:normal; font-size:17px; }
+.hwin .wq { display:grid; grid-template-columns:1fr auto; align-items:start; gap:0 6px; margin:0 0 14px; padding:8px 4px 8px 12px; border-left:3px solid var(--h-sel); border-radius:0 var(--h-rad-m) var(--h-rad-m) 0; background:var(--h-card); }
+.hwin .wq b { color:var(--h-dim); font:700 var(--h-t-xs)/1.4 var(--h-f-ui); } .hwin .wq q { grid-row:2; max-height:4.3em; overflow-y:auto; font-size:14px; line-height:1.4; color:var(--h-on); overflow-wrap:anywhere; }
+.hwin .wq button { grid-row:1 / span 2; grid-column:2; justify-content:center; min-width:40px; min-height:40px; color:var(--h-dim); }
+.hwin textarea { display:block; box-sizing:border-box; width:100%; min-height:104px; padding:10px 12px; line-height:1.45; resize:vertical; }
+.hwin textarea[aria-invalid="true"] { border-color:var(--h-bad); }
+.hwin .wh { margin:6px 0 0; color:var(--h-dim); font-size:var(--h-t-s); line-height:1.4; text-wrap:pretty; } .hwin .wh.bad { color:var(--h-bad); font-weight:600; } .hwin .wh.warn { color:var(--h-warn); }
+.hwin .wd { margin:4px 0 0; font-size:var(--h-t-s); } .hwin .wd summary { display:inline-flex; align-items:center; gap:7px; min-height:36px; color:var(--h-dim); font-weight:600; cursor:pointer; list-style:none; } .hwin .wd summary::-webkit-details-marker { display:none; }
+.hwin .wd summary::before { content:""; width:6px; height:6px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(-45deg); transition:transform var(--h-m-fast); } .hwin .wd[open] summary::before { transform:rotate(45deg); }
+.hwin .wd summary:hover { color:var(--h-on); }
+.hwin .wd dl { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; margin:2px 0 6px; padding:10px 12px; border-radius:var(--h-rad-m); background:var(--h-card); } .hwin .wd dt { color:var(--h-dim); } .hwin .wd dd { margin:0; color:var(--h-on); overflow-wrap:anywhere; } .hwin .wd small { color:var(--h-faint); font-size:12px; }
+.hwin .wd p { margin:0 0 6px; color:var(--h-dim); }
+.hwin footer { padding:12px 20px 16px; }
+.hwin .wm { display:grid; gap:2px; margin:0 0 12px; padding:10px 12px; border:1px solid color-mix(in srgb, var(--h-bad) 45%, var(--h-line)); border-radius:var(--h-rad-m); background:var(--h-bad-soft); font-size:14px; line-height:1.4; } .hwin .wm[hidden] { display:none; } .hwin .wm b { color:var(--h-on); }
+.hwin .wn { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; } .hwin .wn .h-btn.main { min-width:150px; }
+.hwin .wok { display:flex; flex-direction:column; align-items:center; gap:8px; padding:6px 24px 10px; text-align:center; } .hwin .wok i { font-style:normal; font-size:44px; line-height:1.1; } .hwin .wok h2 { flex:none; font-size:24px; } .hwin .wok p { margin:0; max-width:40ch; font-size:16px; text-wrap:balance; }
+.hwin .wok + footer { display:flex; justify-content:center; padding-bottom:24px; } .hwin .wok + footer .h-btn { min-width:150px; }
+@media (max-width:640px) {
+  .hwin { width:100%; max-height:calc(100dvh - 24px - var(--kb, 0px)); margin:auto 0 var(--kb, 0px); border-width:3px 0 0; border-radius:16px 16px 0 0; }
+  .hwin header { padding:10px 8px 2px 16px; } .hwin .wb { padding-inline:16px; } .hwin footer { padding:10px 16px calc(14px + env(safe-area-inset-bottom)); }
+  .hwin textarea { font-size:16px; } .hwin .wh { min-height:2.8em; } .hwin .wy label { min-height:50px; } .hwin .wd summary { min-height:44px; }
+  .hwin .wn .h-btn { flex:1 1 0; } .hwin .wn .h-btn.main { order:-1; flex:1 1 100%; min-height:50px; } .hwin .wok + footer .h-btn { flex:1; min-height:50px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .hwin[open] { animation:hwinIn .18s ease-out; } @keyframes hwinIn { from { opacity:0; transform:translateY(14px); } }
+}
