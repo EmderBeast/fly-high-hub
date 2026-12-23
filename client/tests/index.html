@@ -24,6 +24,7 @@
   .meter { height: 6px; border-radius: 3px; background: #22304a; margin-top: 6px; overflow: hidden; } .meter i { display: block; height: 100%; background: var(--ok); }
   table { width: 100%; border-collapse: collapse; } th { text-align: left; color: var(--mute); font-size: 12px; font-weight: 600; padding: 6px 8px; }
   td { padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; } td.n { white-space: nowrap; text-align: right; }
+  tr.locked td { opacity: .5; }
   .tag { font-size: 12px; border-radius: 6px; padding: 0 6px; background: #2c3d5e; white-space: nowrap; }
   .tag.n { background: #5b3a0c; } .tag.u { background: #6b4a12; } .tag.l { background: #14505c; } .tag.w { background: #5a1f2a; } .tag.r { background: #27375e; } .tag.b { background: #1d4d3c; } .tag.m { background: #432a5e; }
   .dots { letter-spacing: 2px; color: var(--mute); } .dots b { color: var(--ok); } .done { color: var(--ok); font-weight: 700; }
@@ -98,6 +99,13 @@
       return `<button data-srv="${s.id}" aria-pressed="${s.id === srv}">${s.flag} ${esc(s.name)}<small>${x ? x.done + ' of ' + x.total + ' confirmed' : '&nbsp;'}</small><div class="meter"><i style="width:${x && x.total ? Math.round(100 * x.done / x.total) : 0}%"></i></div></button>`; }).join('');
     $('#capnote').textContent = CAP[server().cap] || '';
   }
+  // Club Contest: Global has none on the Tuesday game day (daily reset 06:00 UTC), other servers are not known.
+  const ccClosed = (now = Date.now()) => { if (srv !== 'gl') return 0; const h = 6 * 3600e3, day = Math.floor((now - h) / 86400e3);
+    return new Date(day * 86400e3).getUTCDay() === 2 ? (day + 1) * 86400e3 + h : 0; };
+  // nur in Club Contest (it.cc, aus Mitschnitten): außerhalb gesperrt; it.ccq: noch unklar, nicht gesperrt
+  const ccNote = (it, until) => { if (!it.cc) return it.ccq ? 'Not sure yet whether a friend match is long enough for this one.' : '';
+    const m = Math.ceil((until - Date.now()) / 60e3);
+    return 'Only in Club Contest: a friend match is too short for this one.' + (until ? ` 🔒 No Club Contest today (Tuesday). Opens again in ${m >= 60 ? Math.floor(m / 60) + ' h ' : ''}${m % 60} min.` : ''); };
   function rows() {
     const s = server(), need = L.need, kind = $('#kind').value, text = $('#q').value.trim().toLowerCase();
     let list = L.items.filter(it => avail(it, s)).map(it => ({ it, h: have(it, s) }));
@@ -105,10 +113,11 @@
     list = list.filter(x => (filter === 'all' || (filter === 'done' ? x.h >= need : x.h < need)) && (filter !== 'wanted' || x.it.w) && (!kind || x.it.t === kind) && (!text || (x.it.nm + ' ' + x.it.ti).toLowerCase().includes(text)));
     list.sort((a, b) => (a.h >= need) - (b.h >= need) || (b.it.w || 0) - (a.it.w || 0) || b.it.pts - a.it.pts || a.it.nm.localeCompare(b.it.nm));
     $('#count').textContent = `${s.name}: ${open} open tests, ${list.length} shown.`;
-    $('#rows').innerHTML = list.slice(0, shown).map(({ it, h }) => { const d = h >= need, left = Math.min(h, need);
+    const closed = ccClosed();
+    $('#rows').innerHTML = list.slice(0, shown).map(({ it, h }) => { const d = h >= need, left = Math.min(h, need), cc = d ? '' : ccNote(it, closed);
       const hint = (t) => (L.hints || {})[t] || (L.hints2 || {})[t];
-      return `<tr><td><b>${esc(it.nm)}</b> <span class="sub">${esc(it.r || '')}</span><br><span class="sub">${esc(it.ti)}${it.p && it.t !== 'r' ? ' · ' + esc(it.p) : ''}</span>${(it.how || hint(it.t)) && !d ? '<br><span class="hint">' + esc(it.how || hint(it.t)) + '</span>' : ''}</td>
-        <td class="h"><span class="tag ${it.t}">${esc(L.kinds[it.t] || it.t)}</span>${it.w ? ' <span class="tag w">wanted</span>' : ''}</td>
+      return `<tr${!d && it.cc && closed ? ' class="locked"' : ''}><td><b>${esc(it.nm)}</b> <span class="sub">${esc(it.r || '')}</span><br><span class="sub">${esc(it.ti)}${it.p && it.t !== 'r' ? ' · ' + esc(it.p) : ''}</span>${(it.how || hint(it.t)) && !d ? '<br><span class="hint">' + esc(it.how || hint(it.t)) + '</span>' : ''}${cc ? '<br><span class="hint">' + esc(cc) + '</span>' : ''}</td>
+        <td class="h"><span class="tag ${it.t}">${esc(L.kinds[it.t] || it.t)}</span>${it.w ? ' <span class="tag w">wanted</span>' : ''}${it.cc ? ' <span class="tag r">Club Contest only</span>' : ''}</td>
         <td class="n">${d ? '<span class="sub">done</span>' : `<span class="pts">${h > 0 ? Math.ceil(it.pts * L.half) : it.pts}</span> <span class="sub">pts</span>`}</td>
         <td class="n">${d ? '<span class="done">✓ confirmed</span>' : `<span class="dots"><b>${'●'.repeat(left)}</b>${'○'.repeat(need - left)}</span>${wait[it.k] ? `<br><span class="sub">${wait[it.k]} waiting for check</span>` : ''}`}</td></tr>`; }).join('') || '<tr><td colspan="4">Nothing in this view.</td></tr>';
     $('#more').hidden = list.length <= shown;

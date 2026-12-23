@@ -1,0 +1,95 @@
+// Welche Tests zeigen sich in einem Freundschaftsspiel praktisch nicht, sondern nur im Club Contest? (23.12.2026)
+// Aufruf:  node tools/tests/cc_only.cjs <mitschnitt.jsonl …> [--out tools/tests/cc.json]
+// Liest echte Garena-Relay-Mitschnitte, zählt je Test: in wie vielen Freundschaftsspielen die Karte auf dem Feld stand, wie oft
+// er sich dort zeigte, und in anderen Matches ab dem wievielten Ballwechsel. Ergebnis nur Schlüssel und Zahlen, keine Namen.
+"use strict";
+const fs = require("fs"), path = require("path"), readline = require("readline"), zlib = require("zlib");
+const S = require(path.join(__dirname, "..", "..", "client", "tests", "scan.cjs"));
+
+const FRIEND = 21, CC = 9;
+const SHORT = 9;          // mehr Ballwechsel hat ein Spiel bis 5 nicht (5:4)
+const ENOUGH = 5;         // so oft musste die Karte im Freundschaftsspiel stehen, bevor "nie gesehen" etwas heißt
+const LATE_SHARE = 0.1;   // höchstens so oft darf er sich in langen Matches schon in den ersten SHORT Ballwechseln zeigen
+
+// matches = [{pvp, on:[Karten auf dem Feld], keys:[Test-Schlüssel], first:{Schlüssel: Ballwechsel}}]
+function classify(matches, cardOf = (k) => +((/^c(\d+):[SR]\d$/.exec(k) || [])[1] || 0)) {
+  const t = new Map(), at = (k) => t.get(k) || t.set(k, { friend: 0, friendShown: 0, long: 0, early: 0, cc: 0, rallies: [] }).get(k);
+  for (const m of matches) for (const k of m.keys) if (cardOf(k)) at(k);
+  for (const m of matches) {
+    const on = new Set(m.on), shown = new Set(m.keys);
+    for (const [k, r] of t) {
+      if (!on.has(cardOf(k))) continue;
+      if (m.pvp === FRIEND) { r.friend++; if (shown.has(k)) r.friendShown++; }
+      else if (shown.has(k)) { r.long++; if (m.pvp === CC) r.cc++; r.rallies.push(m.first[k]); if (m.first[k] <= SHORT) r.early++; }
+    }
+  }
+  const only = [], unclear = [], numbers = {};
+  for (const [k, r] of [...t].sort()) {
+    if (r.friendShown) continue;                                       // geht im Freundschaftsspiel: offen
+    const late = r.long >= 3 && r.early <= r.long * LATE_SHARE;
+    const s = r.rallies.sort((a, b) => a - b);
+    if (late && r.friend >= ENOUGH && r.cc) only.push(k);
+    else if (s.length && s[Math.floor(s.length / 2)] > SHORT) unclear.push(k);
+    else continue;
+    numbers[k] = { friend: r.friend, long: r.long, cc: r.cc, median: s.length ? s[Math.floor(s.length / 2)] : null };
+  }
+  return { only, unclear, numbers };
+}
+
+const bodyOf = (o) => { let b = Buffer.from(o.body || "", "base64"); if (b[0] === 0x1f && b[1] === 0x8b) b = zlib.gunzipSync(b); return b.subarray(1); };
+
+// ein Match = Zeilen ab dem 0x0302 mit Aufstellung (wie server/inv.py)
+function match(lines, lu) {
+  const slot = new Map(), on = new Set(), keys = new Set(), first = {}, rallies = [];
+  lu.home.slots.forEach((x, j) => slot.set(j, x.card)); lu.away.slots.forEach((x, j) => slot.set(13 + j, x.card));
+  const card = (c) => (c >= 50000 ? c - 50000 : c);
+  for (const { mid, body } of lines) {
+    const fno = { 0x0303: 1, 0x0307: 3, 0x030a: 4, 0x030b: 3 }[mid];
+    if (!fno) continue;
+    try {
+      S.each(body, (n, v) => {
+        if (n !== fno || typeof v === "number") return;
+        const f = S.frame(v);
+        let id = null, game = 0, round = 0;
+        S.each(v, (m, w) => { if (m === 8) game = w; else if (m === 9) round = w; });
+        id = `${game}:${round}`;
+        if (!rallies.includes(id)) rallies.push(id);
+        for (const p of f.court) on.add(card(slot.get(p) || 0));
+        for (const e of f.ev) { const k = S.keyOf(e.id, e.buff); if (!k) continue; keys.add(k.k); if (!(k.k in first)) first[k.k] = rallies.indexOf(id) + 1; }
+      });
+    } catch (e) { /* unlesbarer Frame */ }
+  }
+  return { pvp: lu.pvp, on: [...on], keys: [...keys], first };
+}
+
+async function read(file, matches) {
+  let cur = null, lu = null;
+  const flush = () => { if (cur && lu) matches.push(match(cur, lu)); cur = null; lu = null; };
+  for await (const line of readline.createInterface({ input: fs.createReadStream(file, { encoding: "utf8" }), crlfDelay: Infinity })) {
+    let o; try { o = JSON.parse(line); } catch (e) { continue; }
+    if (o.d !== "G") continue;
+    const mid = typeof o.mid === "number" ? o.mid : parseInt(o.mid, 16);
+    if (!(mid >= 0x0300 && mid <= 0x03ff)) continue;
+    let body; try { body = bodyOf(o); } catch (e) { continue; }
+    if (mid === 0x0302) {
+      let l = null; try { l = S.lineup(body); } catch (e) { l = null; }
+      if (l && l.home.slots.length) { flush(); cur = []; lu = l; }
+      continue;
+    }
+    if (cur) cur.push({ mid, body });
+  }
+  flush();
+}
+
+async function main(argv) {
+  const out = argv.indexOf("--out") >= 0 ? argv.splice(argv.indexOf("--out"), 2)[1] : path.join(__dirname, "cc.json");
+  const matches = [];
+  for (const f of argv) await read(f, matches);
+  const r = classify(matches);
+  const n = (pvp) => matches.filter((m) => m.pvp === pvp).length;
+  fs.writeFileSync(out, JSON.stringify({ matches: matches.length, friend: n(FRIEND), cc: n(CC), ...r }, null, 1) + "\n");
+  console.log(`${matches.length} Matches (${n(FRIEND)} Freundschaftsspiele, ${n(CC)} Club Contest): ${r.only.length} nur Club Contest, ${r.unclear.length} unklar -> ${out}`);
+}
+
+module.exports = { classify, read, SHORT, ENOUGH };
+if (require.main === module) main(process.argv.slice(2));

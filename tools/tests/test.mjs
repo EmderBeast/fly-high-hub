@@ -101,6 +101,19 @@ ok(debuff.keys.includes("c5501:S4:bench") && debuff.keys.includes("c5501:S3:benc
   const friend = state(second(B, [[1, 7]]), { pvp: 21, home: opp, away: mine });
   ok(friend.own.length === 0, "im Freundesteam gibt es dafür keine Punkte (kein Wechsel steuerbar)");
 }
+// ---------- nur im Club Contest? (23.12.2026) ----------
+{
+  const { classify } = require("./cc_only.cjs");
+  const m = (pvp, keys, at = 3) => ({ pvp, on: [5003, 1101], keys, first: Object.fromEntries(keys.map((k) => [k, at])) });
+  const games = [...Array(6)].map(() => m(21, ["c1101:S1"]));
+  const late = [...games, m(9, ["c5003:S4"], 24), m(9, ["c5003:S4"], 17), m(9, ["c5003:S4"], 30)];
+  ok(classify(late).only.join() === "c5003:S4", "in 6 Freundschaftsspielen nie, im Club Contest erst spät: nur dort");
+  ok(classify([...late, m(21, ["c5003:S4"], 8)]).only.length === 0, "einmal im Freundschaftsspiel gesehen: offen");
+  const few = classify([m(21, []), m(9, ["c5003:S4"], 24), m(9, ["c5003:S4"], 20), m(9, ["c5003:S4"], 22)]);
+  ok(!few.only.length && few.unclear.join() === "c5003:S4", "zu wenige Freundschaftsspiele mit der Karte: unklar, nicht gesperrt");
+  const early = classify([...games, m(9, ["c5003:S4"], 2), m(9, ["c5003:S4"], 4), m(9, ["c5003:S4"], 3)]);
+  ok(!early.only.length && !early.unclear.length, "im Club Contest schon früh zu sehen: offen");
+}
 // genaue Zuordnung laut Spieltabellen (IDMAP): das Ziffernmuster stimmt nicht bei jeder Karte
 const korai = S.scanText(F.match({ home: [5701, 1109, 5301], away, rallies: [[{ court: PLAY, hits: PLAY, cast: [57016111, 57015111, 11091111, 53015411], buffs: [57018121, 11091111, 52011151] }]] }));
 ok(korai.keys.includes("c5701:R2") && korai.keys.includes("c5701:R4") && korai.keys.includes("c5701:S4"), "Korai SP: Resonanz 2/4 liegen auf 57016/57018, 57015 gehört zu Skill 4");
