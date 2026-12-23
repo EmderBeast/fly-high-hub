@@ -1,19 +1,12 @@
 // Test für functions/api/client/simdata.js ohne wrangler (node:sqlite statt D1). Aufruf: node tools/client/simdata-test.mjs
-import { DatabaseSync } from "node:sqlite";
+import { fakeD1 } from "./d1.mjs";
 import { gzipSync } from "node:zlib";
 import { onRequest } from "../../functions/api/client/simdata.js";
-const raw = new DatabaseSync(":memory:");
-const stmt = (sql, args = []) => ({
-  bind: (...a) => stmt(sql, a),
-  first: async () => raw.prepare(sql).get(...args) ?? null,
-  all: async () => ({ results: raw.prepare(sql).all(...args) }),
-  run: async () => { const r = raw.prepare(sql).run(...args); return { meta: { changes: r.changes, last_row_id: Number(r.lastInsertRowid) } }; }
-});
-const db = { prepare: (sql) => stmt(sql), batch: async (list) => { const out = []; for (const s of list) out.push(await s.run()); return out; } };
-raw.exec(`CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER); CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, expires INTEGER)`);
+const { db, raw } = fakeD1({ slow: false });
+raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT); INSERT INTO users VALUES ('dBOSS', 'Boss', ''), ('dUSER', 'User', ''); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER); CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, expires INTEGER)`);
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
 const TOK = { boss: "b".repeat(30), u: "u".repeat(30) };
-for (const [k, id] of [["boss", "dBOSS"], ["u", "dUSER"]]) raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, 0)`).run(await sha(TOK[k]), id);
+for (const [k, id] of [["boss", "dBOSS"], ["u", "dUSER"]]) raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, ${Date.now()})`).run(await sha(TOK[k]), id);
 raw.prepare(`INSERT INTO sessions VALUES (?, 'dBOSS', ?)`).run(await sha("s".repeat(40)), Date.now() + 1e6);
 const env = { ACCOUNTS_DB: db, CLIENT_ADMINS: "dBOSS" };
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };

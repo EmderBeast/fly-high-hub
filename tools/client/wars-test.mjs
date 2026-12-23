@@ -1,15 +1,11 @@
 // Test für Club Wars (functions/api/client/wars.js, functions/api/bot/wars.js) ohne wrangler, D1-Nachbau auf node:sqlite.
 // Aufruf: node tools/client/wars-test.mjs
-import { DatabaseSync } from "node:sqlite";
+import { fakeD1 } from "./d1.mjs";
 import { onRequest as wars, score, weeksOf, monthNow, settle, champions, ensureWars } from "../../functions/api/client/wars.js";
 import { onRequest as bot } from "../../functions/api/bot/wars.js";
 import { onRequest as people } from "../../functions/api/client/people.js";
 import { ADMIN_H, ensurePeople } from "../../chat-api/people.js";
-const raw = new DatabaseSync(":memory:");
-const num = (sql, args) => { if (!/\?\d/.test(sql)) return [sql, args]; const out = []; return [sql.replace(/\?(\d+)/g, (_, n) => { out.push(args[n - 1]); return "?"; }), out]; };
-const stmt = (sql, args = []) => { const go = m => { const [s, a] = num(sql, args); return raw.prepare(s)[m](...a.map(x => x === undefined ? null : x)); };
-  return { bind: (...a) => stmt(sql, a), first: async () => go("get") ?? null, all: async () => ({ results: go("all") }), run: async () => ({ meta: { changes: go("run").changes } }) }; };
-const db = { prepare: sql => stmt(sql), batch: async l => { const o = []; for (const s of l) o.push(await s.run()); return o; } };
+const { db, raw } = fakeD1({ slow: false });
 raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT, created INTEGER, seen INTEGER); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER); CREATE TABLE sessions (th TEXT, uid TEXT, created INTEGER, expires INTEGER)`);
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
@@ -17,7 +13,7 @@ let now = Date.parse("2026-12-22T10:00:00Z"); Date.now = () => now;
 const env = { ACCOUNTS_DB: db, HFH_BOT_KEY: "geheimer-bot-schluessel-123456" }, tok = i => `token-nummer-${String(i).padStart(12, "0")}`, uid = i => "d" + String(100000000000000000n + BigInt(i));
 await ensurePeople(db); await ensureWars(db);
 for (let i = 1; i <= 12; i++) {
-  raw.prepare(`INSERT INTO users VALUES (?, ?, '', 0, 0)`).run(uid(i), "Hub " + i); raw.prepare(`INSERT INTO client_tokens (th, uid) VALUES (?, ?)`).run(await sha(tok(i)), uid(i));
+  raw.prepare(`INSERT INTO users VALUES (?, ?, '', 0, 0)`).run(uid(i), "Hub " + i); raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, ${Date.now()})`).run(await sha(tok(i)), uid(i));
   raw.prepare(`INSERT INTO client_profiles (region, game_uid, uid, name) VALUES ('gl', ?, ?, ?)`).run(String(i), uid(i), "Spieler " + i);
 }
 ADMIN_H.push(await sha(uid(12)));

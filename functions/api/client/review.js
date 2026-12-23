@@ -6,7 +6,8 @@
 //   POST /api/client/review {op:"revoke"} → Punkte für wieder offene Einträge abziehen und die Meldung für den Bot ablegen
 //   POST /api/client/review {st:"y"|"n", rows:[{id, k}], why?}   freigeben (zählt, Punkte) oder ablehnen; höchstens 40 auf einmal
 // Discord-Beiträge schickt weiterhin nur der Bot; eine Freigabe hier löst keinen aus.
-import { ensure, json, err, loadList, decide, tokenUid, sessionUid, reopened, counts, revoke } from "./tests.js";
+import { ensure, json, err, loadList, decide, sessionUid, reopened, counts, revoke } from "./tests.js";
+import { tokenUid, fromHere } from "../../../chat-api/token.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"], MAX = 40;
 export async function isAdmin(uid, env) {
   if (!uid) return false;
@@ -54,8 +55,7 @@ export async function onRequest({ request: req, env }) {
       return json({ items, n: c.n || 0, waiting: c.w || 0 });
     }
     if (req.method !== "POST") return err("method", 405);
-    // Nur Anfragen von der eigenen Seite (die Anmeldung ist ein Cookie)
-    const o = req.headers.get("origin"); if (o && o !== new URL(req.url).origin) return err("origin", 403);
+    if (!fromHere(req)) return err("origin", 403);
     let b; try { b = JSON.parse((await req.text()).slice(0, 20000) || "{}"); } catch (e) { return err("bad_json"); }
     if (b.op === "revoke") return json(await revoke(db, L, { force: true, emder: uid => isAdmin(uid, env) }));
     if (b.st !== "y" && b.st !== "n") return err("st");

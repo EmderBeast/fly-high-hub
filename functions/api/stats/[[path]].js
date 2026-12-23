@@ -21,6 +21,7 @@
 //   src:<herkunft>, land:<einstiegsseite>, dev:mobile|desktop, app:1 (installierte App), lang:<xx>, ctry:<XX>, ev:<knopf>, evp:<knopf>|<seite>
 
 import { cookie } from "../../../chat-api/cookie.js";
+import { netOf } from "../../../chat-api/limit.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];   // sha256 von Emders Hub-Konto-ID (wie /api/cap)
 const AREAS = new Set(["wiki", "cc", "peak", "scan", "pot", "me", "teams", "cards", "events", "tools", "pro", "video", "t", "account", "search"]);
 const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|embedly|whatsapp|telegrambot|discordbot|curl|wget|python|node-fetch|axios/i;
@@ -29,6 +30,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS stat_days (day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, k))`
 ];
 const PER_MIN = 60;   // höchstens so viele Meldungen je Anschluss und Minute (nur im Speicher, nie gespeichert)
+const PER_DAY = 5000;   // so viele verschiedene Schlüssel je Tag (üblich sind ein paar hundert). Danach zählen nur noch bekannte weiter
 
 let schemaOk = null;
 const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
@@ -62,7 +64,7 @@ const recent = new Map(); let recentMin = 0;
 function tooMany(req) {
   const m = Math.floor(Date.now() / 60000);
   if (m !== recentMin) { recent.clear(); recentMin = m; }
-  const ip = req.headers.get("cf-connecting-ip") || "?", n = (recent.get(ip) || 0) + 1;
+  const ip = netOf(req.headers.get("cf-connecting-ip")), n = (recent.get(ip) || 0) + 1;
   recent.set(ip, n);
   return n > PER_MIN;
 }
@@ -91,8 +93,13 @@ async function hit(req, env) {
   }
   const db = env.ACCOUNTS_DB, day = new Date().toISOString().slice(0, 10);
   await ensure(db);
-  const st = db.prepare(`INSERT INTO stat_days (day, k, n) VALUES (?, ?, 1) ON CONFLICT(day, k) DO UPDATE SET n = n + 1`);
-  await db.batch(keys.map(k => st.bind(day, k)));
+  // "#n" ist die Zahl der heute angelegten Schlüssel: neu ist, was nach dem Zählen bei 1 steht
+  const st = db.prepare(`INSERT INTO stat_days (day, k, n) SELECT ?1, ?2, 1
+    WHERE COALESCE((SELECT n FROM stat_days WHERE day = ?1 AND k = '#n'), 0) < ?3 OR EXISTS (SELECT 1 FROM stat_days WHERE day = ?1 AND k = ?2)
+    ON CONFLICT(day, k) DO UPDATE SET n = n + 1`);
+  await db.batch([...keys.map(k => st.bind(day, k, PER_DAY)),
+    db.prepare(`INSERT INTO stat_days (day, k, n) SELECT ?1, '#n', COUNT(*) FROM stat_days WHERE day = ?1 AND n = 1 AND k IN (${keys.map((_, i) => "?" + (i + 2)).join(", ")}) HAVING COUNT(*) > 0
+      ON CONFLICT(day, k) DO UPDATE SET n = n + excluded.n`).bind(day, ...keys)]);
   return none();
 }
 
@@ -101,7 +108,7 @@ async function sum(req, env, url) {
   const days = Math.max(1, Math.min(400, parseInt(url.searchParams.get("days") || "30", 10) || 30));
   const to = new Date().toISOString().slice(0, 10), from = new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10);
   await ensure(env.ACCOUNTS_DB);
-  const rs = await env.ACCOUNTS_DB.prepare(`SELECT day, k, n FROM stat_days WHERE day >= ? ORDER BY day`).bind(from).all();
+  const rs = await env.ACCOUNTS_DB.prepare(`SELECT day, k, n FROM stat_days WHERE day >= ? AND k != '#n' ORDER BY day`).bind(from).all();
   return json({ from, to, rows: rs.results || [] });
 }
 

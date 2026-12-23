@@ -1,23 +1,16 @@
 // Test für functions/api/client/remind.js und functions/api/bot/remind.js ohne wrangler: D1-Nachbau auf node:sqlite.
 // Aufruf: node tools/client/remind-test.mjs
-import { DatabaseSync } from "node:sqlite";
+import { fakeD1 } from "./d1.mjs";
 import { onRequest as client, DAY_MAX, MSG_ITEMS, LATE_S, LIST_MAX } from "../../functions/api/client/remind.js";
 import { onRequest as bot } from "../../functions/api/bot/remind.js";
-const raw = new DatabaseSync(":memory:");
-const stmt = (sql, args = []) => ({
-  bind: (...a) => stmt(sql, a),
-  first: async () => raw.prepare(sql).get(...args) ?? null,
-  all: async () => ({ results: raw.prepare(sql).all(...args) }),
-  run: async () => { const r = raw.prepare(sql).run(...args); return { meta: { changes: r.changes } }; }
-});
-const db = { prepare: (sql) => stmt(sql), batch: async (list) => { const out = []; for (const s of list) out.push(await s.run()); return out; } };
+const { db, raw } = fakeD1({ slow: false });
 raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER)`);
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
 const TOK = { a: "a".repeat(30), b: "b".repeat(30), c: "c".repeat(30) };
 const UID = { a: "d111111111111111111", b: "d222222222222222222", c: "x-no-discord" };
 for (const u of ["a", "b", "c"]) {
   raw.prepare(`INSERT INTO users VALUES (?, ?, '')`).run(UID[u], "Test " + u);
-  raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, 0)`).run(await sha(TOK[u]), UID[u]);
+  raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, ${Date.now()})`).run(await sha(TOK[u]), UID[u]);
 }
 const KEY = "k".repeat(32), env = { ACCOUNTS_DB: db, HFH_BOT_KEY: KEY };
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };

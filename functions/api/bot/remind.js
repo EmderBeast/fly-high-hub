@@ -8,7 +8,7 @@
 //        keinen verbundenen Client mehr haben (Hub-Konto im Client getrennt). Wer Direktnachrichten zu hat, wird 6 Stunden ausgelassen.
 //   POST /api/bot/remind {op:"fail", discord}    Direktnachricht ging nicht (DMs zu / kein gemeinsamer Server); der Client zeigt das an
 //   POST /api/bot/remind {op:"ok", discord}      Direktnachricht ging wieder: Fehlermerker löschen
-import { isBot } from "./[[path]].js";
+import { isBot } from "../../../chat-api/bot.js";
 import { ensure, json, err, nowS, DAY_MAX, MSG_ITEMS, LATE_S, FAIL_PAUSE_S } from "../client/remind.js";
 
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);

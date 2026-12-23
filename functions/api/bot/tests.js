@@ -19,7 +19,7 @@
 //   GET  /api/bot/tests?op=notes                      → {items:[{id, text, users}]}  Meldungen für #help-the-sim (Punkteabzug)
 //   POST /api/bot/tests {op:"noted", id}              → gepostet
 //   POST /api/bot/tests {op:"grant", discord, pts, note, k?, srv?}   Punkte von Hand (der Bot lässt das nur Emder auslösen)
-import { isBot } from "./[[path]].js";
+import { isBot } from "../../../chat-api/bot.js";
 import { isAdmin } from "../client/review.js";
 import { ensure, json, err, loadList, applyScan, decide, unclear, diag, verifyOn, revoke } from "../client/tests.js";
 

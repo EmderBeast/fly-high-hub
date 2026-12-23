@@ -8,7 +8,8 @@ export async function claude(env, params, { cost = {}, wait = 90e3 } = {}) {
     const r = await fetch(base + "/v1/messages", {
       method: "POST", signal,
       headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify(params)
+      // ein gekürzter Text kann mitten in einem Emoji enden, das nähme die KI nicht an
+      body: JSON.stringify(params, (k, v) => typeof v === "string" ? v.toWellFormed() : v)
     });
     if (!r.ok) throw new Error(`Anthropic ${r.status}: ${(await r.text()).slice(0, 300)}`);
     cost.paid = true;

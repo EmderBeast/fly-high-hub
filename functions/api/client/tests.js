@@ -32,6 +32,7 @@
 // Für den Bot: functions/api/bot/tests.js (benutzt die Funktionen von hier).
 import { cookie } from "../../../chat-api/cookie.js";
 import { take } from "../../../chat-api/limit.js";
+import { tokenUid } from "../../../chat-api/token.js";
 const SERVERS = new Set(["gl", "na", "sea", "jp", "tw", "kr", "cn"]);
 const KINDS = new Set(["cc", "peak", "tc", "pm", "fr"]);   // pm = Practice Match, fr = Friend Challenge (19.12.2026, nur Testliste)
 // pvp_type, den der Prüfer für diese Arten sehen muss (sonst wurde ein anderes Match als Test-Match hochgeladen)
@@ -47,7 +48,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS st_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, srv TEXT, k TEXT, pts INTEGER NOT NULL, t INTEGER, src TEXT, mh TEXT, note TEXT, first INTEGER NOT NULL DEFAULT 0)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS st_ledger_once ON st_ledger(uid, srv, k) WHERE src = 'auto'`,
   `CREATE INDEX IF NOT EXISTS st_ledger_uid ON st_ledger(uid)`,
-  // st: p = wartet, y = passt (gezählt), n = passt nicht; own = aus dem eigenen Team; cnt = steckt schon in st_items (alte Regel)
+  // st: p = wartet, y = passt (gezählt), n = passt nicht; own = aus dem eigenen Team; cnt = steckt schon in st_items (2 = wird im selben Zug gezählt)
   `CREATE TABLE IF NOT EXISTS st_proofs (sid INTEGER NOT NULL, k TEXT NOT NULL, srv TEXT NOT NULL, own INTEGER, cnt INTEGER NOT NULL DEFAULT 0, st TEXT NOT NULL DEFAULT 'p', why TEXT, t INTEGER, by TEXT, PRIMARY KEY (sid, k))`,
   `CREATE INDEX IF NOT EXISTS st_proofs_st ON st_proofs(st, srv, k)`,
   // Auszug aus dem Mitschnitt zu einem unklaren Beleg (review.js) und der Gesamtstand des Prüfers für die Herkunft-Seite
@@ -170,11 +171,6 @@ export async function revoke(db, L, { emder, force = false } = {}) {
 }
 
 // ---------- wer fragt? ----------
-export async function tokenUid(req, db) {
-  const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
-  const r = await db.prepare(`SELECT uid FROM client_tokens WHERE th = ?`).bind(await sha256(m[1])).first().catch(() => null);
-  return r ? r.uid : null;
-}
 export async function sessionUid(req, db) {
   const tok = cookie(req, "hfh_s");
   if (!tok || tok.length > 100) return null;
@@ -186,9 +182,11 @@ export async function sessionUid(req, db) {
 // keys eines geprüften Matches auf den Server anwenden. first = dieser Upload wird gerade zum ersten Mal gezählt
 // (dann steigt st_items.n); sonst kam nur die Gutschrift nach dem Prüfen (das Match steckt schon in n).
 // own = Schlüssel aus dem eigenen Team: nur sie geben Punkte. null = vor dem 19.12.2026 geprüft, da galten beide Seiten.
-async function credit(db, L, { srv, keys, own, uid, mh, t, counted, sid = 0 }) {
+// mark = Befehl, der festhält, dass dieses Match gezählt ist: er läuft im selben Zug wie das Zählen, so zählt kein Match doppelt oder gar nicht.
+async function credit(db, L, { srv, keys, own, uid, mh, t, counted, sid = 0, mark = null }) {
   const s = L.srv.get(srv), today = day(t);
   const valid = [...new Set(keys)].filter(k => L.by.has(k) && available(L.by.get(k), s, today));
+  if (mark && !valid.length) await mark.run();
   if (!valid.length) return { valid: 0, credited: [], why: "no_items" };
   const again = await reopened(db, L, srv, sid);
   const have = new Map();
@@ -197,8 +195,10 @@ async function credit(db, L, { srv, keys, own, uid, mh, t, counted, sid = 0 }) {
     const rs = await db.prepare(`SELECT k, n FROM st_items WHERE srv = ? AND k IN (${part.map(() => "?").join(",")})`).bind(srv, ...part).all();
     for (const r of rs.results || []) have.set(r.k, r.n);
   }
-  if (!counted) await db.prepare(`INSERT INTO st_items (srv, k, n, t0, uid0) SELECT ?1, value, 1, ?2, ?3 FROM json_each(?4) WHERE true
-    ON CONFLICT(srv, k) DO UPDATE SET n = n + 1`).bind(srv, t, uid || null, JSON.stringify(valid)).run();
+  const count = counted ? [] : [db.prepare(`INSERT INTO st_items (srv, k, n, t0, uid0) SELECT ?1, value, 1, ?2, ?3 FROM json_each(?4) WHERE true
+    ON CONFLICT(srv, k) DO UPDATE SET n = n + 1`).bind(srv, t, uid || null, JSON.stringify(valid))];
+  if (mark) count.push(mark);
+  if (count.length) await db.batch(count);
   if (!uid) return { valid: valid.length, credited: [], why: "" };
   // Stand VOR diesem Match: beim Nachtrag steckt es schon in n
   const rows = [];
@@ -249,28 +249,24 @@ export async function unclear(db, sid, rows, by) {
   return n;
 }
 // Entscheidung über wartende Belege eines Matches: rows = [{k, st: "y"|"n", why}]. "y" zählt jetzt und gibt Punkte. Jeder Beleg wird
-// nur einmal entschieden (erst umschreiben, dann zählen: zwei Aufrufe zugleich zählen nicht doppelt).
+// nur einmal entschieden, und entschieden und gezählt wird in einem Zug: zwei Aufrufe zugleich zählen nicht doppelt, ein abgebrochener gar nicht.
 export async function decide(db, L, sid, rows, by) {
   memo.clear();
   const up = await db.prepare(`SELECT mh, t, srv FROM client_simdata WHERE id = ?`).bind(sid).first();
   if (!up) return { error: "not_found" };
-  const yes = [];
-  let srv = "", no = 0;
-  for (const r of rows) {
-    const x = await db.prepare(`UPDATE st_proofs SET st = ?, why = ?, t = ?, by = ? WHERE sid = ? AND k = ? AND (st = 'p' OR (? = 1 AND st = 'n' AND COALESCE(by, '') != 'emder')) RETURNING k, srv, own, cnt`)
-      .bind(r.st, String(r.why || "").slice(0, 300), Date.now(), String(by || "").slice(0, 20), sid, r.k, by === "recheck" && r.st === "y" ? 1 : 0).first();
-    if (!x) continue;
-    srv = x.srv;
-    if (r.st === "y") yes.push(x); else no++;
-  }
   const c = await db.prepare(`SELECT uid FROM st_claims WHERE mh = ?`).bind(up.mh).first();
-  const credited = [];
-  let why = "";
-  for (const cnt of [0, 1]) {
-    const part = yes.filter(x => x.cnt === cnt);
-    if (!part.length) continue;
-    const not = new Set(notMine(part)), res = await credit(db, L, { srv, keys: part.map(x => x.k), own: part.map(x => x.k).filter(k => !not.has(k)), uid: c ? c.uid : null, mh: up.mh, t: up.t, counted: !!cnt, sid });
-    credited.push(...res.credited); if (why !== "ok") why = res.why;
+  const out = await db.batch([
+    ...rows.map(r => db.prepare(`UPDATE st_proofs SET st = ?1, why = ?2, t = ?3, by = ?4, cnt = CASE WHEN ?1 = 'y' AND cnt = 0 THEN 2 ELSE cnt END
+      WHERE sid = ?5 AND k = ?6 AND (st = 'p' OR (?7 = 1 AND st = 'n' AND COALESCE(by, '') != 'emder')) RETURNING k, srv, own, st`)
+      .bind(r.st, String(r.why || "").slice(0, 300), Date.now(), String(by || "").slice(0, 20), sid, r.k, by === "recheck" && r.st === "y" ? 1 : 0)),
+    db.prepare(`INSERT INTO st_items (srv, k, n, t0, uid0) SELECT srv, k, 1, ?, ? FROM st_proofs WHERE sid = ? AND cnt = 2 ON CONFLICT(srv, k) DO UPDATE SET n = n + 1`).bind(up.t, c ? c.uid : null, sid),
+    db.prepare(`UPDATE st_proofs SET cnt = 1 WHERE sid = ? AND cnt = 2`).bind(sid)
+  ]);
+  const done = out.slice(0, rows.length).flatMap(r => r.results || []), yes = done.filter(x => x.st === "y"), no = done.length - yes.length, srv = done.length ? done[0].srv : "";
+  let credited = [], why = "";
+  if (yes.length) {
+    const not = new Set(notMine(yes));
+    ({ credited, why } = await credit(db, L, { srv, keys: yes.map(x => x.k), own: yes.map(x => x.k).filter(k => !not.has(k)), uid: c ? c.uid : null, mh: up.mh, t: up.t, counted: true, sid }));
   }
   const left = await settle(db, sid, up.mh, why);
   return { ok: true, sid, srv, uid: c ? c.uid : null, yes: yes.length, no, left, credited, why };
@@ -303,16 +299,20 @@ export async function applyScan(db, L, sid, scan, verify = false) {
   let keys = scan && scan.ok ? list(scan.keys) : [];
   let own = scan && scan.ok && Array.isArray(scan.own) ? list(scan.own) : null;
   const bad = old ? "" : !scan || !scan.ok ? String((scan && scan.error) || "unreadable").slice(0, 40) : "";
-  if (old) { keys = parseKeys(old.keys) || []; own = parseKeys(old.own); await db.prepare(`UPDATE st_scans SET srv = ? WHERE sid = ?`).bind(srv, sid).run(); }
-  else await db.prepare(`INSERT INTO st_scans (sid, t, srv, kind, keys, err, own) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(sid, Date.now(), srv, up.kind, JSON.stringify(keys), bad, own ? JSON.stringify(own) : null).run();
+  if (old) { keys = parseKeys(old.keys) || []; own = parseKeys(old.own); }
+  // "geprüft" steht erst fest, wenn auch die Belege gespeichert oder gezählt sind: bricht es vorher ab, prüft der Bot das Match noch einmal
+  const mark = old ? db.prepare(`UPDATE st_scans SET srv = ? WHERE sid = ?`).bind(srv, sid)
+    : db.prepare(`INSERT INTO st_scans (sid, t, srv, kind, keys, err, own) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(sid, Date.now(), srv, up.kind, JSON.stringify(keys), bad, own ? JSON.stringify(own) : null);
   let res = { valid: 0, credited: [], why: bad ? "unreadable" : "no_server" };
   if (!bad && srv && verify) {
     const n = await hold(db, L, { sid, srv, keys, own, t: up.t, cnt: 0 });
+    await mark.run();
     if (claim) await db.prepare(`UPDATE st_claims SET srv = ? WHERE mh = ?`).bind(srv, up.mh).run();
     await settle(db, sid, up.mh, "all_confirmed");
     return { ok: true, sid, srv, uid: claim ? claim.uid : null, valid: n, held: n, credited: [], why: n ? WAIT : "all_confirmed" };
   }
-  if (!bad && srv) res = await credit(db, L, { srv, keys, own, uid: claim ? claim.uid : null, mh: up.mh, t: up.t, counted: false, sid });
+  if (!bad && srv) res = await credit(db, L, { srv, keys, own, uid: claim ? claim.uid : null, mh: up.mh, t: up.t, counted: false, sid, mark });
+  else await mark.run();
   if (claim) await db.prepare(`UPDATE st_claims SET state = 1, sid = ?, srv = ?, pts = ?, why = ? WHERE mh = ?`)
     .bind(sid, srv, res.credited.reduce((a, c) => a + c.pts, 0), res.why || "no_items", up.mh).run();
   return { ok: true, sid, srv, uid: claim ? claim.uid : null, valid: res.valid, credited: res.credited, why: res.why };
@@ -324,21 +324,23 @@ async function claim(req, db, L, uid, b, verify) {
   const mh = String(b.mh || "").toLowerCase(), kind = String(b.kind || ""), srvIn = String(b.srv || "");
   if (!/^[0-9a-f]{64}$/.test(mh)) return err("match");
   if (!KINDS.has(kind)) return err("kind");
-  const stored = async () => {   // schon gemeldet: vom selben Konto (dann der Stand) oder von jemand anderem
-    const old = await db.prepare(`SELECT uid, state, pts, why FROM st_claims WHERE mh = ?`).bind(mh).first();
-    return old && (old.uid === uid ? json({ ok: true, dup: true, state: old.state, pts: old.pts, why: old.why }) : err("taken", 409));
-  };
-  const old = await stored(); if (old) return old;
+  const claimed = () => db.prepare(`SELECT uid, srv, state, pts, why FROM st_claims WHERE mh = ?`).bind(mh).first();
+  const answer = c => (c.uid === uid ? json({ ok: true, dup: true, state: c.state, pts: c.pts, why: c.why }) : err("taken", 409));
+  // eigene Meldung, die noch wartet: unten nachtragen, was beim ersten Mal vielleicht nicht mehr ankam (jeder Schritt zählt nur einmal)
+  const old = await claimed(), again = !!old && old.uid === uid && !old.state;
+  if (old && !again) return answer(old);
   const up = await db.prepare(`SELECT * FROM client_simdata WHERE mh = ?`).bind(mh).first().catch(() => null);
-  if (!up) return err("no_upload", 404);   // erst hochladen, dann melden (der Client versucht es später wieder)
-  const test = kind === "pm" || kind === "fr", t = await take(db, uid, test ? "claim-test" : "claim", test ? CLAIMS_PER_DAY_TEST : CLAIMS_PER_DAY);
-  if (!t) return err("limit", 429);
-  const srv = SERVERS.has(String(up.srv || "")) ? up.srv : SERVERS.has(srvIn) ? srvIn : "";
-  const ins = await t.run(() => db.prepare(`INSERT OR IGNORE INTO st_claims (mh, uid, srv, kind, t, sid, state) VALUES (?, ?, ?, ?, ?, ?, 0)`).bind(mh, uid, srv, kind, Date.now(), up.id).run());
-  if (!ins.meta.changes) { await t.back(); return (await stored()) || err("server", 500); }   // beide Spieler melden im selben Moment: nur einer bekommt es
+  if (!up) return again ? answer(old) : err("no_upload", 404);   // erst hochladen, dann melden (der Client versucht es später wieder)
+  const srv = [up.srv, old && old.srv, srvIn].map(x => String(x || "")).find(x => SERVERS.has(x)) || "";
+  if (!again) {
+    const test = kind === "pm" || kind === "fr", t = await take(db, uid, test ? "claim-test" : "claim", test ? CLAIMS_PER_DAY_TEST : CLAIMS_PER_DAY);
+    if (!t) return err("limit", 429);
+    const ins = await t.run(() => db.prepare(`INSERT OR IGNORE INTO st_claims (mh, uid, srv, kind, t, sid, state) VALUES (?, ?, ?, ?, ?, ?, 0)`).bind(mh, uid, srv, kind, Date.now(), up.id).run());
+    if (!ins.meta.changes) { await t.back(); const c = await claimed(); return c ? answer(c) : err("server", 500); }   // beide Spieler melden im selben Moment: nur einer bekommt es
+  }
   // schon geprüft (die Meldung kam spät): jetzt nachtragen
   const sc = await db.prepare(`SELECT keys, err, srv, own FROM st_scans WHERE sid = ?`).bind(up.id).first();
-  if (!sc) return json({ ok: true, state: 0 });
+  if (!sc) return again ? answer(old) : json({ ok: true, state: 0 });
   let res = { credited: [], why: sc.err ? "unreadable" : "no_server" };
   const s2 = sc.srv || srv;
   const held = await proofsOf(db, up.id);
@@ -356,10 +358,8 @@ async function claim(req, db, L, uid, b, verify) {
     const now = await db.prepare(`SELECT state, pts, why FROM st_claims WHERE mh = ?`).bind(mh).first();
     return json({ ok: true, state: now.state, pts: now.pts, why: now.why });
   }
-  if (!sc.err && s2) {
-    res = await credit(db, L, { srv: s2, keys: parseKeys(sc.keys) || [], own: parseKeys(sc.own), uid, mh, t: up.t, counted: !!sc.srv, sid: up.id });
-    if (!sc.srv) await db.prepare(`UPDATE st_scans SET srv = ? WHERE sid = ?`).bind(s2, up.id).run(); // Server war beim Prüfen noch unbekannt: jetzt gezählt
-  }
+  if (!sc.err && s2) res = await credit(db, L, { srv: s2, keys: parseKeys(sc.keys) || [], own: parseKeys(sc.own), uid, mh, t: up.t, counted: !!sc.srv, sid: up.id,
+    mark: sc.srv ? null : db.prepare(`UPDATE st_scans SET srv = ? WHERE sid = ?`).bind(s2, up.id) });   // Server war beim Prüfen noch unbekannt: jetzt gezählt
   const pts = res.credited.reduce((a, c) => a + c.pts, 0);
   await db.prepare(`UPDATE st_claims SET state = 1, srv = ?, pts = ?, why = ? WHERE mh = ?`).bind(s2, pts, res.why || "no_items", mh).run();
   return json({ ok: true, state: 1, pts, why: res.why });

@@ -4,7 +4,7 @@
 //   POST /api/bot/help {discord, question}     → {answer, findings, age_min, version, left}  dieselbe KI mit der Frage aus Discord
 //        auf den letzten Bericht (zählt zum Tageslimit des Hub-Kontos, wie der Knopf im Client)
 // Fehler: not_linked (403), no_report (404: noch nie "What's wrong?" im Client gedrückt oder älter als 30 Tage), limit (429).
-import { isBot } from "./[[path]].js";
+import { isBot } from "../../../chat-api/bot.js";
 import { ensure, json, err, askHelp, stableVersion, store, limits } from "../client/help.js";
 import { checkReport, scrubText, summarize } from "../../../chat-api/clienthelp.js";
 import { spend } from "../../../chat-api/limit.js";
