@@ -160,15 +160,16 @@ const LS = o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k
     ok(teile.unter, 'seine Teile unter Legendary bleiben dabei erhalten');
     // Was hier geplant ist, bleibt geplant, und jedes Teil gibt es einmal: im Inventar des Spiels, bei jemand anderem, an zwei Charakteren geplant, gesperrt
     const scan = (sr, opt) => p.evaluate(([sr, b, c, opt, tl]) => { const A = HFH.ccApi(), S = A.S, mk = eval(tl), slot = ['I', 'II', 'III', 'IV', 'V', 'VI'], plan = () => ({ set4: 'Power Rise', set2: 'Precise Set', buff: {}, slots: mk('sr').map(x => ({ ...x })), own: true });
-      S.potShared = !!opt.alle; S.roster[sr].pot = plan(); if (opt.zwei) { const n = A.clone(S.roster[sr]); n.id = c; S.roster[c] = Object.assign(A.clone(S.roster[c]), { pot: plan() }); }
+      S.potShared = !!opt.alle; for (const x of [...Object.values(S.roster), ...Object.values(S.team.slots)]) if (x) x.pot = null; S.roster[sr].pot = plan(); if (opt.zwei) { const n = A.clone(S.roster[sr]); n.id = c; S.roster[c] = Object.assign(A.clone(S.roster[c]), { pot: plan() }); }
       const eins = mk('sr').map((x, j) => ({ slot: slot[j], set: x.set, lv: x.lv, main: x.main, rolls: x.subs, lock: !!opt.zu })), t = opt.doppelt ? [...eins, ...eins] : eins, pl = (id, pots) => ({ id, lv: 80, stars: 6, skills: { S1: 3, S2: 3, S3: 3, S4: 4 }, memory: null, pots });
-      A.scanImport(opt.traeger ? { hfhscan: 1, src: 'mitschnitt', players: [pl(sr, []), pl(b, t)], pots: [] } : { hfhscan: 1, pots: t });
+      A.scanImport(opt.traeger ? { hfhscan: 1, src: 'mitschnitt', players: opt.nurSsr ? [pl(b, t)] : [pl(sr, []), pl(b, t)], pots: [], ...(opt.nurSsr ? { src: 'bot', only: ['SSR'] } : {}) } : { hfhscan: 1, pots: t });
       const w = A.rcPieces().filter(q => Object.keys(q.rolls || {}).length), r = { plan: ((S.roster[sr].pot || {}).slots || []).filter(Boolean).length, wahl: w.length, wo: [...new Set(w.map(q => q.src))].join() }; S.potShared = false; return r; }, [sr, ids[1], ids[2], opt, TEILE]);
-    let r = await scan(sr, {}); ok(r.plan === 6 && r.wahl === 6 && r.wo === 'unlocked', `geplant, liegt im Inventar des Spiels: sechs Teile, nicht zwölf, und keines gilt als angelegt (${JSON.stringify(r)})`);
+    let r = await scan(sr, {}); ok(r.plan === 6 && r.wahl === 6 && r.wo === 'unlocked', `geplant, liegt im Inventar des Spiels: sechs Teile, nicht zwölf (${JSON.stringify(r)})`);
     r = await scan(sr, { zu: true }); ok(r.wahl === 6 && r.wo === 'locked', `im Spiel gesperrt: das Schloss kommt aus dem neuen Stand (${JSON.stringify(r)})`);
     r = await scan(sr, { traeger: true }); ok(r.plan === 6 && r.wahl === 6 && r.wo === 'eq', `alle Teile im Spiel weitergegeben: sie zählen einmal, der Plan bleibt (${JSON.stringify(r)})`);
     r = await scan(sr, { zwei: true }); ok(r.wahl === 6, `an zwei Charakteren geplant: trotzdem sechs Teile (${JSON.stringify(r)})`);
     r = await scan(sr, { alle: true }); ok(r.plan === 6 && r.wahl === 6, `Potentials für alle Teams gemeinsam: auch da einmal (${JSON.stringify(r)})`);
+    r = await scan(sr, { traeger: true, alle: true, nurSsr: true }); ok(r.plan === 0 && r.wahl === 6, `gemeinsam und nur SSR gescannt: was ein anderer trägt, hat die SR-Karte nicht mehr (${JSON.stringify(r)})`);
     // zwei gleiche Teile im Inventar, an zwei Charakteren geplant: es bleiben zwei
     r = await scan(sr, { zwei: true, doppelt: true }); ok(r.wahl === 12, `zwei gleiche Teile, an zwei Charakteren geplant: es bleiben zwei Stück (${JSON.stringify(r)})`);
     // von Hand eingetragen und angelegt, ohne Scan: das trägt er
