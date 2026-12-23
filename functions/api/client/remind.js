@@ -12,12 +12,15 @@
 //   PUT    /api/client/remind {v:1, region, game_uid, lang, seen, list:[{k, at, title, text}]}
 //          ersetzt den Plan dieses Spielkontos. at = Unix-Sekunden. Schon verschickte Einträge (gleiches k) bleiben verschickt.
 //   DELETE /api/client/remind   löscht Plan und Einstellungen des Hub-Kontos (Schalter aus)
-// Grenzen: 40 Einträge je Spielkonto, 6 Spielkonten, Plan höchstens 8 Tage voraus, Text 400 Zeichen.
+// Grenzen: 40 Einträge je Spielkonto, 6 Spielkonten, Plan höchstens 8 Tage voraus, Text 400 Zeichen, 2000 neue oder geänderte Einträge am Tag
+// (danach 429 "limit", der letzte Plan gilt weiter; derselbe Plan noch einmal zählt nicht).
 import { tokenUser } from "../../../chat-api/token.js";
 import { tables } from "../../../chat-api/once.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
+import { take } from "../../../chat-api/limit.js";
 export const LIST_MAX = 40, ACCOUNTS_MAX = 6, AHEAD_S = 8 * 86400, TEXT_MAX = 400, TITLE_MAX = 60;
 export const DAY_MAX = 12;          // höchstens so viele Nachrichten je Person in 24 Stunden
+const CHANGES_MAX = 2000;           // so viele neue oder geänderte Einträge je Person und Tag: geschriebene Zeilen sind knapp
 export const MSG_ITEMS = 10;        // höchstens so viele Erinnerungen in einer Nachricht (gleichzeitig Fälliges wird eine)
 export const LATE_S = 3 * 3600;     // älter als das: nicht mehr schicken (Bot war aus), still verwerfen
 export const FAIL_PAUSE_S = 6 * 3600; // Direktnachricht ging nicht (DMs zu): so lange nicht neu versuchen
@@ -63,8 +66,11 @@ async function put(req, db, user) {
   // Alles in einem Zug, auch die Grenze der Spielkonten: Pläne für viele Konten zur selben Zeit bekommen nur so viele Plätze, wie es gibt.
   // ?1 = Hub-Konto, ?2 und ?3 = Spielkonto. Geschrieben wird nur, was sich geändert hat (der Client schickt den ganzen Plan jedes Mal).
   const room = `(SELECT COUNT(*) FROM (SELECT DISTINCT region, game_uid FROM client_remind WHERE uid = ?1 AND NOT (region = ?2 AND game_uid = ?3))) < ${ACCOUNTS_MAX}`;
-  const who = [user.id, region, game_uid], list = JSON.stringify([...rows.values()]);
-  const rs = await db.batch([
+  const who = [user.id, region, game_uid], list = JSON.stringify([...rows.values()]), of = c => `json_extract(e.value, '$.${c}')`;
+  const { n } = await db.prepare(`SELECT COUNT(*) AS n FROM json_each(?4) e WHERE NOT EXISTS (SELECT 1 FROM client_remind r WHERE r.uid = ?1 AND r.region = ?2 AND r.game_uid = ?3
+    AND r.k = ${of("k")} AND (r.sent != 0 OR (r.at = ${of("at")} AND r.title IS ${of("title")} AND r.text IS ${of("text")})))`).bind(...who, list).first();
+  const t = n ? await take(db, user.id, "remind", CHANGES_MAX, undefined, n) : { run: work => work(), back() {} }; if (!t) return err("limit", 429);
+  const rs = await t.run(() => db.batch([
     db.prepare(`SELECT ${room} AS ok`).bind(...who),
     db.prepare(`INSERT INTO client_remind_user (uid, lang, t, seen, fail) SELECT ?1, ?4, ?5, ?6, 0 WHERE ${room}
       ON CONFLICT(uid) DO UPDATE SET lang = excluded.lang, t = excluded.t, seen = excluded.seen`).bind(...who, lang, now, seen),
@@ -77,8 +83,9 @@ async function put(req, db, user) {
     db.prepare(`SELECT COUNT(*) AS n FROM client_remind WHERE uid = ? AND region = ? AND game_uid = ? AND sent = 0`).bind(...who),
     // zuletzt, damit die Grenze oben noch mit allen gerechnet hat
     db.prepare(`DELETE FROM client_remind WHERE uid = ? AND sent != 0 AND sent < ? AND at < ?`).bind(user.id, now - KEEP_S, now - KEEP_S)
-  ]);
-  return rs[0].results[0].ok ? json({ ok: true, planned: rs[4].results[0].n }) : err("too_many_accounts", 409);
+  ]));
+  if (!rs[0].results[0].ok) { await t.back(); return err("too_many_accounts", 409); }
+  return json({ ok: true, planned: rs[4].results[0].n });
 }
 
 export async function onRequest({ request: req, env }) {

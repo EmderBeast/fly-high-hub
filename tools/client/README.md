@@ -93,6 +93,7 @@ Der Client (`hfh_client_seen.py`, `hfh_client_server.py`) schickt an `POST /api/
 - Der Client (Seite „Reminders“, Schalter „Discord message when the client is closed“, ab Werk aus) rechnet aus dem zuletzt
   gesehenen Spielstand aus, wann welche Erinnerung fällig wird, und legt den Plan mit `PUT` ab (`list:[{k, at, title, text}]`,
   `at` in Unix-Sekunden, höchstens 40 Einträge je Spielkonto, 6 Spielkonten, 8 Tage voraus). Gespeichert werden nur fertige Texte.
+  Am Tag gehen 2000 neue oder geänderte Einträge, danach `429 limit`: der letzte Plan gilt weiter, derselbe Plan zählt nicht.
 - Der Bot holt mit `POST {op:"claim"}` Fälliges ab und schreibt eine Direktnachricht. Ein Eintrag kommt nie zweimal; älter als
   3 Stunden wird verworfen; gleichzeitig Fälliges einer Person gehört in eine Nachricht (höchstens 10 Zeilen); höchstens
   12 Nachrichten je Person in 24 Stunden; `@` und `://` werden entschärft.
