@@ -52,7 +52,13 @@ Dienst: `functions/api/client/tests.js` (Liste, Zählung, eigener Stand, Melden)
 - Punkte gibt es seit 19.12.2026 nur für das eigene Team (`own` vom Prüfer; wer aufnimmt, ist immer Heim). Ein Beleg vom Gegner
   bestätigt den Test weiter für die Liste, der Grund heißt dann `not_yours`. Bei einer Wiederholung ist die Seite nicht sicher:
   keine Punkte. Seit 22.12.2026 gehören im Freundschaftsspiel (pvp 21) auch die Belege des Freundes zu `own`, wenn seine Karte
-  auf dem Feld stand; Bank-Tests (`:bench`, `:out`) nur mit eigener Karte. Die Prüfung gilt genauso. Schon vergebene Punkte bleiben. Meldet ein älterer Bot kein `own`, gilt die alte Regel.
+  auf dem Feld stand; Wechsel- und Bank-Tests (`:bench`, `:out`, `:lib`) nur mit eigener Karte. Die Prüfung gilt genauso. Schon vergebene Punkte bleiben. Meldet ein älterer Bot kein `own`, gilt die alte Regel.
+- "Bleibt der Effekt nach dem Wechsel?" (22.12.2026, Emders Auftrag): jeder dauerhafte Effekt an andere (Karten-Teil oder Bond,
+  `lasting.json` aus den Global-Spieltabellen) hat einen Test `:out` (ausgewechselt) und `:lib` (Libero-Wechsel). Ein Match belegt
+  ihn, wenn das Spiel den Buff beim Wechsel wegnimmt (count 0 vor der ersten Ballberührung) oder ihn trotz Weiterspielen nicht
+  wegnimmt. Beides zählt; geht ein Teil und bleibt ein anderer, zählt nichts (liest ein Mensch). Liste ändern: `lasting.json`,
+  dann `node tools/tests/lasting.cjs`, dieselbe Datei liegt als `server/testdata/lasting.json` beim Prüfer (`server/after_sub.py`).
+  Grundstock dafür: `python after_sub.py --states` auf dem PC.
 - Ein Ultimate, das nur bereit wird oder verfällt (`ultimate_skills`, `deactived_ultimate_skills`), ist kein Beleg.
 - Server ohne Kennung (`srv` leer) geben keine Punkte (`no_server`); Private Server haben nie eine Kennung.
 
