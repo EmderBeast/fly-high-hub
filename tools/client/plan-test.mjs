@@ -29,7 +29,7 @@ const MAY = [
   // für alle gleich und gemerkt (chat-api/memo.js)
   ["client_seen_mg", /^SELECT ls, (term|COUNT)/, "Match Guess 2 Minuten, Spielserver 10 Minuten gemerkt"],
   ["client_seen_teams", /^SELECT/, "Kartennutzung und Spielserver: 10 Minuten gemerkt"],
-  ["client_board", /ROW_NUMBER\(\) OVER \(ORDER BY b\.value DESC/, "von unten und nach Namen: eine Minute gemerkt"],
+  ["client_board", /ROW_NUMBER\(\) OVER \(ORDER BY b\.value DESC/, "die ganze Reihenfolge, nur für „von unten“, „nach Namen“ und ab Platz 1001: 5 Minuten gemerkt"],
   ["client_board_week", /^SELECT COUNT\(\*\) AS total, json_group_object/, "Plätze der Region für alle Clubs zusammen: 5 Minuten gemerkt"],
   ["client_wars", /k CROSS JOIN client_board_week|AND club IN \(SELECT club FROM client_wars/, "alle Teilnehmer des Monats: 30 Sekunden gemerkt"],
   ["st_ledger", /GROUP BY uid/, "Punktestände aller Tester: Liste eine Minute gemerkt, Plätze nur nach einer Änderung (st_texts)"],

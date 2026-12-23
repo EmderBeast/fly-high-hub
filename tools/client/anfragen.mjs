@@ -6,6 +6,7 @@ import { gzipSync } from "node:zlib";
 import { welt } from "./welt.mjs";
 import { sha256 } from "./d1.mjs";
 import { ADMIN_H } from "../../chat-api/people.js";
+Math.random = () => 0;   // was nur bei jeder fünfzigsten Nachricht mitläuft (Aufräumen im Chat), gehört hier immer dazu: sonst wäre jeder Lauf anders
 const KI = { stop_reason: "end_turn", content: [{ type: "text", text: '{"verdict":"ok","why":"fine"}' }] };
 globalThis.fetch = async u => { if (String(u).startsWith("https://api.anthropic.com/")) return Response.json(KI); throw new Error("kein Netz: " + u); };
 export const w = await welt({ slow: false, users: 6, env: { CLIENT_ADMINS: "BOSS", COM_ADMINS: "BOSS", STATS_ADMINS: "BOSS", CAP_ADMINS: "BOSS" } }), { raw, uid } = w;
@@ -71,7 +72,7 @@ export const F = [
   ["Freunde", "client/social", "", { as: 0 }], ["Freund anfragen", "client/social", "", { as: 1, body: { op: "add", code: C[2] } }], ["Anfrage erwidern", "client/social", "", { as: 0, body: { op: "add", code: C[3] } }], ["Anfrage annehmen", "client/social", "", { as: 0, body: { op: "accept", code: C[3] } }],
   ["Freund entfernen", "client/social", "", { as: 0, body: { op: "remove", code: C[1] } }], ["einladen", "client/social", "", { as: 0, body: { op: "invite", code: C[1], server: "GL" } }, { free: "invite" }], ["Status", "client/social", "", { as: 0, body: { op: "presence", state: "menu" } }],
   ["1v1", "client/duel", "", { as: 0 }], ["1v1 annehmen", "client/duel", "", { as: 2, body: { op: "accept", id: D1 } }], ["1v1 ablehnen", "client/duel", "", { as: 2, body: { op: "decline", id: D1 } }, { again: [404] }], ["1v1 Ergebnis", "client/duel", "", { as: 0, body: { op: "score", id: D2, host: 20, guest: 25, sets: [0, 2], win: false } }, { busy: "503 off" }],
-  ["Chat lesen", "client/chat", "?room=main", { as: 0 }], ["Chat Übersicht", "client/chat", "?sum=1", { as: 0 }], ["Chat schreiben", "client/chat", "", { as: 0, body: { op: "send", room: "main", body: "Neu", key: "schluessel-9" } }, { free: "p-chat" }], ["Chat gesehen", "client/chat", "", { as: 0, body: { op: "seen", room: C[1], id: 5 } }],
+  ["Chat lesen", "client/chat", "?room=main", { as: 0 }], ["Chat Übersicht", "client/chat", "?sum=1", { as: 0 }], ["Chat schreiben", "client/chat", "", { as: 0, body: { op: "send", room: "main", body: "Neu", key: "schluessel-9" } }, { free: "p-chat", less: ["id"] }], ["Chat gesehen", "client/chat", "", { as: 0, body: { op: "seen", room: C[1], id: 5 } }],
   ["Chat löschen", "client/chat", "", { as: 0, body: { op: "delete", id: M0 } }, { again: [404] }], ["Chat melden", "client/chat", "", { as: 0, body: { op: "report", id: M, reason: "spam" } }, { free: "p-report" }],
   ["Profil", "client/people", "", { as: 0 }], ["Profil eines anderen", "client/people", "?code=" + C[1], { as: 0 }], ["Profiltext", "client/people", "", { as: 0, body: { op: "save", bio: "Hallo", vis: "all" } }, { free: "p-save" }], ["Profilbild hochladen", "client/people", "?up=pic", { as: 0, body: PNG }, { free: "p-up" }],
   ["Profilbild ansehen", "client/people", "?img=" + IMG, { as: 0 }], ["Profilbild weg", "client/people", "", { as: 0, body: { op: "unset", kind: "pic" } }], ["blockieren", "client/people", "", { as: 0, body: { op: "block", code: C[1] } }], ["Profil melden", "client/people", "", { as: 0, body: { op: "report", code: C[1], reason: "spam" } }, { free: "p-report" }],

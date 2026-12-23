@@ -9,7 +9,8 @@
 // Matches in ms mitschicken (höchstens 8 Tage alt). allTimeOnly: true setzt nur den Gesamtwert. GET ?kind=cc&week=YYYY-MM-DD (Montag) oder week=now liefert die Woche.
 // Nur für Spieler-IDs, die das Hub-Konto über PUT /api/client/profile eingetragen hat. Der Wert gehört zum Spielkonto: trägt ein anderes
 // Hub-Konto dieselbe Spieler-ID ein (das alte hat sie vorher freigegeben), gehört ihm mit der nächsten Meldung auch der Eintrag.
-// Die öffentlichen Listen kommen kurz aus dem Speicher der Instanz (60 Sekunden), beim Club nur der Platz in der Region (5 Minuten).
+// Die öffentlichen Listen kommen kurz aus dem Speicher der Instanz (60 Sekunden), beim Club nur der Platz in der Region (5 Minuten). Die
+// Reihenfolge nach Namen, von unten und ab Platz 1001 gilt 5 Minuten, und eine Liste reicht höchstens bis Platz 20.000.
 import { readJson, badBody } from "../../../chat-api/body.js";
 import { tokenUser, sessionUid } from "../../../chat-api/token.js";
 import { tables } from "../../../chat-api/once.js";
@@ -36,7 +37,7 @@ export function ccWeek(t, region) {
   d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);
   return d.toISOString().slice(0, 10);
 }
-const ensure = tables(SCHEMA), LIST = memo(60e3), PLACE = memo(300e3, 20);
+const ensure = tables(SCHEMA), LIST = memo(60e3), ORDER = memo(300e3, 300), PLACE = memo(300e3, 20);
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 const err = (m, s = 400) => json({ error: m }, s);
 // Optional, compact CC summaries. Accept only numeric game configuration and rally statistics.
@@ -148,23 +149,38 @@ async function put(req, env) {
   if (week && weekly.meta.changes) PLACE.drop(region + "|" + week);
   return json({ ok: true });
 }
-const SORT = { rank: null, low: "value ASC", name: "name COLLATE NOCASE" };
-// Eine Seite der öffentlichen Liste. Nach Platz liest sie genau so weit, wie der Index sortiert ist (zählt nur, wer ein Profil hat). Für die
-// anderen Sortierungen braucht jeder erst seinen Platz: das geht einmal durch die ganze Liste.
+const SORT = { rank: "place", low: "value, place", name: "name COLLATE NOCASE, place" }, PAGE = 100, DIRECT = 1000, PLACES = 20000;   // weiter hinten bekommt niemand einen Platz
+// Eine Seite der öffentlichen Liste (offset = Vielfaches von 100). Die ersten 1000 Plätze liest sie genau so weit, wie der Index sortiert ist
+// (zählt nur, wer ein Profil hat). Weiter hinten und in den anderen Sortierungen braucht jeder erst seinen Platz, das geht einmal durch die ganze
+// Liste: diese Reihenfolge gilt dann ein paar Minuten für alle Seiten, und jede Seite liest nur noch ihre eigenen Einträge.
 async function page(db, { kind, region, week, sort, offset }) {
-  const table = week ? "client_board_week" : "client_board", key = (a, b) => ["kind", "region", ...(week ? ["week"] : []), "game_uid"].map(c => `${a}.${c} = ${b}.${c}`).join(" AND ");
-  const where = `b.kind = ?1 AND b.region = ?2${week ? " AND b.week = ?4" : ""}`, prof = `CROSS JOIN client_profiles p ON p.region = b.region AND p.game_uid = b.game_uid`, order = `b.value DESC, b.at, b.game_uid`;
+  const table = week ? "client_board_week" : "client_board", who = [kind, region, ...(week ? [week] : [])], n = who.length + 1;
+  const list = `b.kind = ?1 AND b.region = ?2${week ? " AND b.week = ?3" : ""}`, prof = `CROSS JOIN client_profiles p ON p.region = b.region AND p.game_uid = b.game_uid`, order = `b.value DESC, b.at, b.game_uid`;
   const show = `b.value, b.at, ${week ? "''" : "b.extra"} AS extra, p.name, p.cos, ${week ? `(SELECT v.value FROM client_board_week v WHERE v.kind = b.kind AND v.region = b.region AND v.week = date(b.week, '-7 days') AND v.game_uid = b.game_uid)` : "NULL"} AS previous`;
-  const sql = !SORT[sort] ? `SELECT ${show} FROM ${table} b ${prof} WHERE ${where} ORDER BY ${order} LIMIT 101 OFFSET ?3`
-    : `WITH l AS (SELECT * FROM (SELECT b.kind, b.region, ${week ? "b.week, " : ""}b.game_uid, b.value, p.name, ROW_NUMBER() OVER (ORDER BY ${order}) AS place FROM ${table} b ${prof} WHERE ${where}) ORDER BY ${SORT[sort]}, place LIMIT 101 OFFSET ?3)
-      SELECT l.place, ${show} FROM l CROSS JOIN ${table} b ON ${key("b", "l")} ${prof} ORDER BY l.${SORT[sort]}, l.place`;
-  const rows = (await db.prepare(sql).bind(kind, region, offset, ...(week ? [week] : [])).all()).results || [];
-  return { kind, region, ...(week ? { week } : {}), at: Date.now(), hasMore: rows.length > 100, rows: rows.slice(0, 100).map((r, i) => ({
-    rank: r.place || offset + i + 1, name: nameOf(r.name), cos: JSON.parse(r.cos || "{}"), value: r.value, extra: r.extra || "", at: r.at, ...(week ? { previous: r.previous } : {}) })) };
+  const all = async (sql, ...a) => (await db.prepare(sql).bind(...who, ...a).all()).results || [];
+  let rows, hasMore;
+  if (sort === "rank" && offset < DIRECT) {
+    rows = await all(`SELECT ${show} FROM ${table} b ${prof} WHERE ${list} ORDER BY ${order} LIMIT ${PAGE + 1} OFFSET ?${n}`, offset);
+    hasMore = rows.length > PAGE; rows = rows.slice(0, PAGE); rows.forEach((r, i) => { r.place = offset + i + 1; });
+  } else {   // die Reihenfolge in Stücken zu 100: "[[Spieler-ID, Platz], …]"
+    const parts = await ORDER.get(db, [...who, sort].join("|"), async () => {
+      const [{ l }] = await all(`SELECT json_group_array(json_array(game_uid, place)) AS l FROM (SELECT game_uid, place FROM
+        (SELECT b.game_uid, b.value, p.name, ROW_NUMBER() OVER (ORDER BY ${order}) AS place FROM ${table} b ${prof} WHERE ${list}) ORDER BY ${SORT[sort]} LIMIT ${PLACES})`);
+      const ids = JSON.parse(l), out = []; for (let i = 0; i < ids.length; i += PAGE) out.push(JSON.stringify(ids.slice(i, i + PAGE))); return out; });
+    const part = parts[offset / PAGE]; hasMore = parts.length > offset / PAGE + 1;
+    rows = part ? (await all(`SELECT j.key AS pos, json_extract(j.value, '$[1]') AS place, ${show} FROM json_each(?${n}) j CROSS JOIN ${table} b ON ${list} AND b.game_uid = json_extract(j.value, '$[0]') ${prof}`, part)).sort((a, b) => a.pos - b.pos) : [];
+  }
+  return { kind, region, ...(week ? { week } : {}), at: Date.now(), hasMore, rows: rows.map(r => ({
+    rank: r.place, name: nameOf(r.name), cos: JSON.parse(r.cos || "{}"), value: r.value, extra: r.extra || "", at: r.at, ...(week ? { previous: r.previous } : {}) })) };
+}
+// Beginnt ein Abruf mitten in einer Seite, kommt er aus zwei Seiten. So gibt es je Liste nur so viele verschiedene Abfragen, wie sie Seiten hat.
+async function between(db, o, key) {
+  const off = o.offset % PAGE, from = o.offset - off, one = offset => LIST.get(db, key(offset), () => page(db, { ...o, offset }));
+  const a = await one(from), b = a.hasMore ? await one(from + PAGE) : { rows: [], hasMore: false };
+  return { ...a, hasMore: b.hasMore || b.rows.length > off, rows: [...a.rows.slice(off), ...b.rows.slice(0, off)] };
 }
 // Platz in der Region für alle, die in dieser Woche einen Club angegeben haben: {total, by: {Spieler-ID: [Platz, Wert]}}. Dafür muss man einmal
-// durch die ganze Woche, darum gilt das Ergebnis für alle Clubs und ein paar Minuten. Wer weiter hinten steht als PLACES, bekommt keinen Platz.
-const PLACES = 20000;
+// durch die ganze Woche, darum gilt das Ergebnis für alle Clubs und ein paar Minuten.
 async function places(db, region, week) {
   const r = await db.prepare(`SELECT COUNT(*) AS total, json_group_object(game_uid, json_array(place, value)) FILTER (WHERE place <= ${PLACES} AND EXISTS
       (SELECT 1 FROM client_club_week c WHERE c.region = ?1 AND c.week = ?2 AND c.game_uid = r.game_uid)) AS list
@@ -235,7 +251,9 @@ async function get(env, url, req) {
   const sort = url.searchParams.get("sort") || "rank", clubOnly = url.searchParams.get("scope") === "club";
   if (!Object.hasOwn(SORT, sort)) return err("bad_sort");
   if (clubOnly) return week ? await clubView(req, db, url, { region, week, sort, offset }) : err("bad_week");
-  return await LIST.reply(req, db, [kind, region, week || "", sort, offset].join("|"), () => page(db, { kind, region, week, sort, offset }), "public, max-age=60");
+  const o = { kind, region, week, sort, offset }, key = from => [kind, region, week || "", sort, from].join("|"), cache = "public, max-age=60";
+  if (offset >= PLACES) return json({ kind, region, ...(week ? { week } : {}), at: Date.now(), hasMore: false, rows: [] }, 200, { "cache-control": cache });
+  return offset % PAGE ? json(await between(db, o, key), 200, { "cache-control": cache }) : await LIST.reply(req, db, key(offset), () => page(db, o), cache);
 }
 export async function onRequest(ctx) {
   const { request: req, env } = ctx, url = new URL(req.url);

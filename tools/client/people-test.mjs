@@ -134,7 +134,9 @@ ok((await P("b")).j.me.blocks[0].code === code.a, "eigene Blockierliste"); await
 const N = (await P("adm", "?users=1&q=nutzer c")).j; ok(N.users.length === 1 && N.total === 7 && !JSON.stringify(N).includes("id-"), "Nutzerübersicht mit Suche, ohne Konto-IDs");
 await P("adm", "", { op: "ban", n: N.users[0].n, on: 1 });
 ok((await S("c", "main", "ich wieder")).j.error === "banned" && (await P("c", "?up=pic", png())).s === 403 && (await C("c", "?room=main")).s === 200, "gesperrt: lesen ja, schreiben nein");
-raw.prepare(`UPDATE client_chat SET at = ? WHERE id = ?`).run(Date.now() - 40 * 864e5, m1); raw.prepare(`UPDATE client_chat SET at = ? WHERE id = ?`).run(Date.now() - 40 * 864e5, dm); await sweep(db);
+raw.prepare(`UPDATE client_chat SET at = ? WHERE id = ?`).run(Date.now() - 40 * 864e5, m1); raw.prepare(`UPDATE client_chat SET at = ? WHERE id = ?`).run(Date.now() - 40 * 864e5, dm);
+const REP = [`m:${m1}`, `m:${dm}`, "p:1"], reps = () => REP.filter(t => raw.prepare(`SELECT 1 FROM client_reports WHERE target = ? AND uid = 'id-test'`).get(t)).length; for (const t of REP) raw.prepare(`INSERT INTO client_reports (target, uid, at) VALUES (?, 'id-test', 1)`).run(t);
+await sweep(db); ok(reps() === 2 && !raw.prepare(`SELECT 1 FROM client_reports WHERE target = ?`).get(REP[0]), "Meldungen zu gelöschten Nachrichten gehen mit, andere bleiben"); raw.exec(`DELETE FROM client_reports WHERE uid = 'id-test'`);
 ok(!raw.prepare(`SELECT 1 FROM client_chat WHERE id = ?`).get(m1) && raw.prepare(`SELECT 1 FROM client_chat WHERE id = ?`).get(dm), "nach 30 Tagen weg, privat erst nach 90");
 
 // ---------------------------------------------------------------- 1v1 (b und a sind nach dem Blockieren keine Freunde mehr)

@@ -70,7 +70,7 @@ export async function sweep(db, now = Date.now()) {
   await db.batch([
     db.prepare(`DELETE FROM client_chat WHERE at < ? AND room IN ('main', 'help')`).bind(now - DAYS.open * 864e5),
     db.prepare(`DELETE FROM client_chat WHERE at < ?`).bind(now - DAYS.own * 864e5),
-    db.prepare(`DELETE FROM client_reports WHERE target LIKE 'm:%' AND CAST(substr(target, 3) AS INTEGER) NOT IN (SELECT id FROM client_chat)`)
+    db.prepare(`DELETE FROM client_reports WHERE target > 'm:' AND target < 'm;' AND CAST(substr(target, 3) AS INTEGER) NOT IN (SELECT id FROM client_chat)`)
   ]);
 }
 async function sum(db, u, q) {
