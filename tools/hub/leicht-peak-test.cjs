@@ -8,10 +8,12 @@
 // Aufstellung; die ausgelagerten Dateien (tools/peak-schlank.py) passen zu ihren Quellen.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
-// KB, gepackt wie bei Cloudflare (brotli): die Seite allein; je Ansicht alles samt Hülle bis zur ersten Zeichnung, dann alles ohne Bilder und die
-// Bilder. Wächst der erste Blick mit Absicht (neue Karten, Motor), hier anheben; sonst gehört das Neue in einen Teil (TEILE in tools/peak-schlank.py)
-// Stand 23.12.2026: Seite 329, lineup 665 / 780 / 597, meta 751 / 819 / 153
-const GRENZE = { seite: 345, lineup: [700, 820, 630], meta: [790, 860, 200] };
+// KB, gepackt wie bei Cloudflare (brotli): die Seite allein; je Ansicht alles, was die Peak-Seite bis zur ersten Zeichnung holt, dann alles ohne Bilder
+// und die Bilder. Wächst der erste Blick mit Absicht (neue Karten, Motor), hier anheben; sonst gehört das Neue in einen Teil (TEILE in
+// tools/peak-schlank.py). Die Hülle des Hubs hat ihre eigene Grenze: was dort dazukommt, bremst jede App; besser erst nach der App laden.
+// Stand 23.12.2026: Seite 330, lineup 537 / 631 / 594, meta 623 / 694 / 150, Hülle 129 (auf main am selben Abend schon 163)
+const GRENZE = { seite: 345, huelle: 220, lineup: [560, 655, 620], meta: [645, 720, 180] };
+const HUELLE = /^\/(index\.html$|hub\/|chat\/|guide\/|search\/|discord\/|api\/|favicon|manifest|img\/app\/)/;
 const ANSICHT = { lineup: '#court .bslot', meta: '#view .pk-list .pk-row' };
 const NIE = {
   lineup: /\/peak-(3d|play|pvpg|coach|pot|pot-data|potread|potread-data|bot|bot-data|hb|why|fit|fit-data|up-v3|tier-data-v2|bench-why)\.js|\/peak-(play|rest)\.css|\/changelog\.|\/half-\d/,
@@ -99,8 +101,9 @@ const kb = (n) => Math.round(n / 1024);
 
     p = await auf('/#peak/' + sub, { sparen: true }); f = await p.bereit(ANSICHT[sub]); await warte(3500);
     const da = einmal(), menge = (l, was, grenze) => { const n = kb(l.reduce((a, [, g]) => a + g, 0)); pruef(n <= grenze, `${n} KB ${was} (Grenze ${grenze})`, l.filter((x) => x[1] > 15000).sort((x, y) => y[1] - x[1]).slice(0, 14).map(([u, g]) => kb(g) + ' ' + u).join(', ')); };
-    menge(einmal(holte.slice(0, gezeichnetAb)), 'bis zur ersten Zeichnung', GRENZE[sub][0]);
-    menge(da.filter(([u]) => !BILD.test(u)), 'mit allem danach, ohne Bilder', GRENZE[sub][1]); menge(da.filter(([u]) => BILD.test(u)), 'Bilder', GRENZE[sub][2]);
+    const vor = einmal(holte.slice(0, gezeichnetAb)), peak = (l) => l.filter(([u]) => !HUELLE.test(u));
+    menge(peak(vor), `bis zur ersten Zeichnung (mit Hülle ${kb(vor.reduce((a, [, g]) => a + g, 0))})`, GRENZE[sub][0]); menge(vor.filter(([u]) => HUELLE.test(u)), 'davon Hülle des Hubs', GRENZE.huelle);
+    menge(peak(da).filter(([u]) => !BILD.test(u)), 'mit allem danach, ohne Bilder', GRENZE[sub][1]); menge(peak(da).filter(([u]) => BILD.test(u)), 'Bilder', GRENZE[sub][2]);
     const zuviel = da.map(([u]) => u).filter((u) => NIE[sub].test(u));
     pruef(!zuviel.length, 'beim Datensparen auch danach nichts für andere Ansichten', zuviel.join(', '));
     pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | '));
