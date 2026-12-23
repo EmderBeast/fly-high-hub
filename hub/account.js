@@ -41,7 +41,11 @@
   // Gleicher Inhalt ergibt gleichen Text, egal in welcher Reihenfolge. uid zählt nicht: die vergibt jedes Gerät beim Einlesen zufällig neu.
   const canon = v => Array.isArray(v) ? "[" + v.map(canon).join() + "]" : isObj(v) ? "{" + Object.keys(v).filter(k => k !== "uid").sort().map(k => J(k) + ":" + canon(v[k])).join() + "}" : J(v);
   const tiny = v => { const s = canon(v) || ""; let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
-  const digest = (kind, v) => !kind.ok || kind.ok(v) ? kind.d(v) : tiny(v), like = (a, b) => canon(a) === canon(b);
+  const digests = new WeakMap();   // jedes Objekt nur einmal rechnen, es wird auf jeder Ebene gebraucht
+  const digest = (kind, v) => {
+    const m = v && typeof v === "object" ? digests.get(v) : null; if (m && m[0] === kind) return m[1];
+    const d = !kind.ok || kind.ok(v) ? kind.d(v) : tiny(v); if (v && typeof v === "object") digests.set(v, [kind, d]); return d;
+  }, like = (a, b) => a === b || canon(a) === canon(b);
   function mix(kind, b, x, y, c) {
     if (b !== null && b !== undefined) { if (like(digest(kind, y), b)) return x; if (like(digest(kind, x), b)) return y; }   // nur eine Seite hat etwas geändert
     const fits = !kind.ok || kind.ok(x) && kind.ok(y);
@@ -187,7 +191,11 @@
   ];
   const still = k => QUIET.test(k) || COPY.test(k) && ls.get(PROFILES) !== null;
   const kindOf = k => ccText[k] || (still(k) ? quiet : (KIND.find(z => z[0].test(k)) || [0, one])[1]);
-  const value = t => { if (t === null) return null; const v = P(t); return v === undefined ? t : v; };
+  const parsed = new Map();   // die letzten großen Texte, sie kommen beim Zusammenführen mehrmals dran. Nichts davon wird verändert.
+  const value = t => {
+    if (t === null) return null; if (parsed.has(t)) return parsed.get(t);
+    let v = P(t); if (v === undefined) v = t; if (t.length > 2000) { parsed.set(t, v); if (parsed.size > 8) parsed.delete(parsed.keys().next().value); } return v;
+  };
   // Prüfwerte eines Schlüssels: [ganzer Text, Stand im Konto, Bausteine]. Unteilbares hat keine Bausteine.
   function mark(k, t) { const kind = kindOf(k); return kind.ok ? [hashOf(k, t), 0, digest(kind, value(t))] : [hashOf(k, t), 0]; }
   // here/acct: {Schlüssel: Text}, base: {Schlüssel: Prüfwerte|null|undefined}, newer: die Änderung hier ist die spätere.
@@ -198,7 +206,7 @@
       let hits = 0, out; const c = { mine: first, at: new Map(), hit: () => { hits++; } }, x = first ? H : A, y = first ? A : H;
       if (pair) out = good(x) && good(y) ? ccPair.m(base, x, y, c) : (c.hit(), good(x) ? x : y);
       else out = { [keys[0]]: mix(kind, base ? base[keys[0]] : undefined, x[keys[0]], y[keys[0]], c) };
-      const text = {}; for (const k of keys) { const v = out[k]; text[k] = v === null || v === undefined ? null : A[k] !== null && (v === A[k] || like(v, A[k])) ? acct[k] : H[k] !== null && (v === H[k] || like(v, H[k])) ? here[k] : J(v); }
+      const text = {}; for (const k of keys) { const v = out[k], same = o => o !== null && (v === o || like(digest(kindOf(k), v), digest(kindOf(k), o))); text[k] = v === null || v === undefined ? null : same(A[k]) ? acct[k] : same(H[k]) ? here[k] : J(v); }
       return { text, hits };
     };
     const a = run(newer); return { out: a.text, other: a.hits ? run(!newer).text : null };
@@ -831,5 +839,6 @@
   let lastLang = null;
   setInterval(() => { const l = lang(); if (l !== lastLang) { lastLang = l; if (on !== null) paintBtn(); if (panel.classList.contains("on") && !panel.querySelector("[data-c]")) renderPanel(); } }, 1000);
 
-  window.HFHAccount = { android, ready, open, close, checkHash, sync: () => { again(); return sync(false); }, get user() { return user; }, get on() { return on; }, _tracked: tracked, _hash: hash, _fuse: fuse };
+  window.HFHAccount = { android, ready, open, close, checkHash, sync: () => { again(); return sync(false); }, get user() { return user; }, get on() { return on; }, _tracked: tracked, _hash: hash, _still: still,
+    _fuse: (was, here, acct, newer) => fuse(Object.fromEntries(Object.keys(here).map(k => [k, was ? was[k] ? mark(k, was[k])[2] : null : undefined])), here, acct, newer) };
 })();
