@@ -8,7 +8,7 @@
 // abgeleiteten Dateien (tools/wiki/leicht.cjs) passen zu ihren Quellen.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
-const GRENZE = 415;   // KB ohne Bilder, gepackt wie bei Cloudflare (brotli)
+const GRENZE = 440;   // KB ohne Bilder, gepackt wie bei Cloudflare (brotli). Stand 23.12.2026: 415 KB, davon 17 KB Meldeknopf und Kalender
 const NIE = [/\/hls\.light\.min\.js/, /\.m3u8$/, /\/wiki\/vid\/.*\.(ts|mp4|m4s)$/, /\/com\/lib\.js/, /\/discord\/videos\.json/,
   /\/wiki\/lib\/(hfh-data|events|tr-game|engine|exercising|rechner|banner|diaev|packs|packs-data|pullplan|matchguess|herkunft|herkunft-checks|herkunft-texte|formel|subs|simacc|vidmeta|vidcom)\.js/];
 const BILD = /\.(webp|jpe?g|png|svg|ico|gif)$/i;
