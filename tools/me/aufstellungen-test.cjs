@@ -48,6 +48,17 @@ const A = konto(1, 1766300000000, [3, 3, 3, 5], EINS, ZWEI, 9), B = konto(2, 176
   await cc(); await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), ALT);
   o = await sparen(); ok(wie(o, ZWEI, EINS, 4), "einen älteren Mitschnitt geladen: der zählt", o);
 
+  await cc();   // Team teilen mit dem ganzen Konto: die übrigen Aufstellungen und ihre Namen gehen nicht mit
+  o = await p.evaluate(() => { const A = HFH.ccApi(), x = HFHComTake.snapOf(A); return { karten: x.own.chars.length, tabs: x.teams.length, geteilt: "teams" in x.own, meins: !!A.S.profiles.mine.own.teams }; });
+  ok(o.karten > 0 && o.tabs === 1 && !o.geteilt && o.meins, "Konto mit einem Beitrag geteilt: nur das geteilte Team geht mit", o);
+
+  await p.evaluate(id => { const A = HFH.ccApi(); A.scanImport({ hfhscan: 1, players: [{ id, lv: 80, stars: 5, skills: { S1: 1, S2: 1, S3: 1, S4: 1 } }] }); A.save(); }, EINS[0]);
+  o = await sparen(); ok(o && !o.peak && !o.cc, "danach eine Scan-Datei ohne Aufstellungen: die alten zählen nicht mehr", o);
+  const pr = await p.evaluate(() => localStorage.getItem("hfh-cc-sim-v1:profiles"));
+  await p.evaluate(() => { const v = JSON.parse(localStorage.getItem("hfh-cc-sim-v1:profiles")); v.mine.own.teams = { game: v.mine.own.game, list: [null, 5, {}, { court: 3, bench: [], uses: ["Peak"] }] }; localStorage.setItem("hfh-cc-sim-v1:profiles", JSON.stringify(v)); });
+  o = await sparen(); ok(o && !o.peak && !o.cc && (await p.locator("#pg-save .box").count()) > 1, "kaputte Aufstellungen aus einem fremden Beitrag: die Seite steht trotzdem", o);
+  await p.evaluate(v => localStorage.setItem("hfh-cc-sim-v1:profiles", v), pr);
+
   await cc(); await p.evaluate(() => { const A = HFH.ccApi(), l = A.S.accounts; l.list.push({ id: "b2", name: "Zwei" }); l.data.b2 = A.newAccountProfile(); A.saveAccounts(); A.switchAccount("b2"); });
   o = await sparen(); ok(o && !o.peak && !o.cc, "ein anderer Account ist offen und noch leer: keine Aufstellungen statt der falschen", o);
   await cc(); await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), B);

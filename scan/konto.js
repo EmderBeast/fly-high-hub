@@ -14,7 +14,7 @@
 //   0x0801 PackItemInfoS2C     Rucksack (318 Supreme Recruit Ticket = SP-Ticket, 240/314 Ultra, 111 Recruit, 9901 Memory Recruit)
 //   0x0F01 LotteryInfoS2C      Banner-Zähler: share_data je Pity-Gruppe (90 = alle SP-Banner, 26 = Ultra), Feld 7 = Züge seit dem
 //                              letzten SP (Grenze 140 = URCumulativeMax in cumulativeruleconfig; Feld 2 ist der 80er-Zähler)
-//                              204000005/204000003 Kaffee-/Bananenmilch-Gutscheine (20 = 1 Milch = +1 Resonanz SP/UR), 204000006/204000004 Milch
+//                              204000005/204000003 Kaffee-/Bananenmilch-Gutscheine (20 = 1 Milch = 1 Kopie SP/UR, also +1 Skill-Stufe), 204000006/204000004 Milch
 //   -> res {diamonds, starGems, gold, spTickets, ultraTickets, recruitTickets, memoryTickets, coffeeVouchers, bananaVouchers,
 //           coffeeMilk, bananaMilk, pity, ultraPity} für den Pull-Planer
 // Die HFH-Connect-App (Modus "Konto lesen") und das PC-Relay schneiden sie nur mit. Diese Datei macht daraus dasselbe

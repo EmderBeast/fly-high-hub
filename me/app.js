@@ -229,7 +229,7 @@
       const act = ls.get('hfh:konto:active', null), k = konten.find(x => act && x.id === act.id) || konten[0];
       try { const r = await fetch('/api/client/konto?id=' + k.id, { credentials: 'same-origin' }); if (r.ok) kontoCap = await r.json(); } catch (e) { kontoCap = null; }
     }
-    if (cur === 'for-you') renderMe(); else if (cur === 'save') renderSave();
+    if (cur === 'for-you') renderMe(); else if (cur === 'save') renderSave(); else if (mod()) PAGES[cur]();   // Skill-Stufen aus dem Konto kommen erst jetzt
   }
 
   // ---------------------------------------------------------------- Banner-Wert
@@ -251,7 +251,7 @@
     if (!list.length) h += `<div class="empty">${T('Keine Banner im Plan.', 'No banners in the plan.')}</div>`;
     list.forEach(b => {
       const run = b[0] <= now, nm = (b[3] && (de ? b[3].de : b[3].en)) || b[2];
-      h += `<div class="ban${run ? ' now' : ''}"><h3><span class="pill ${run ? 'now' : 'soon'}">${run ? T('läuft', 'live') : inDays(days(b[0]))}</span>${esc(nm)}<span class="small muted">${esc(b[2])} · ${fmtDate(b[0])} – ${fmtDate(b[1])}</span></h3><div class="list">`;
+      h += `<div class="ban${run ? ' now' : ''}"><h3><span class="pill ${run ? 'now' : 'soon'}">${run ? T('läuft', 'live') : inDays(days(b[0]))}</span>${esc(nm)}<span class="small muted">${esc(b[2])} · ${fmtDate(b[0])} – ${fmtDate(b[1])}</span></h3>${b[2] === 'SP-Auswahl' ? `<p><button type="button" class="btn" data-go="#me/pick">☝️ ${T(`Welche der ${b[4].length} SP soll ich nehmen?`, `Which of the ${b[4].length} SPs should I pick?`)}</button></p>` : ''}<div class="list">`;
       b[4].forEach(id => {
         const c = card(id), g = gmap.get(id), has = O.has(id), tl0 = (D.cc[reg] || []).find(x => x[0] === id);
         const tj = !tl0 && reg === 'gl' ? (D.cc.jp || []).find(x => x[0] === id) : null, tl = tl0 || tj;
@@ -277,9 +277,7 @@
   function saveInputs() {
     const { O, n } = owned();
     // Skill-Stufen (Resonanz): aus dem Konto-Mitschnitt, sonst aus "Mein Account" im CC-Simulator
-    const sk = new Map();
-    const pr = ls.get('hfh-cc-sim-v1:profiles', null), ro = pr && pr.mine && pr.mine.roster;
-    if (ro) for (const k in ro) { const q = ro[k], x = q && (q.skill || q.skills); if (!x) continue; const t = (x.S1 || 0) + (x.S2 || 0) + (x.S3 || 0) + (x.S4 || 0); if (t) sk.set(+(q.id || k), t); }
+    const pr = ls.get('hfh-cc-sim-v1:profiles', null), sk = HFHSave.rosterSk(pr && pr.mine && pr.mine.roster);
     let peakF = null, ccF = null;
     const cap = kontoCap || ls.get('hfh:konto:cap:peak', null);
     if (cap && window.HFHKonto && HFHKonto.formations) {
@@ -288,8 +286,9 @@
         peakF = x.peakF; ccF = x.ccF;
         const ss = HFHKonto.skillSums(cap); for (const id in ss) if (ss[id]) sk.set(+id, ss[id]);
       } catch (e) { /* alter Mitschnitt ohne 0x0B01 */ }
-    } else if (pr && pr.mine && pr.mine.own && pr.mine.own.teams) {   // Peak hat den Mitschnitt schon übernommen und gelöscht: „Mein Account“ hat die Aufstellungen noch (cc/konten.js)
-      const x = HFHSave.fromAccount({ players: [], formations: pr.mine.own.teams });
+    } else {   // Peak hat den Mitschnitt schon übernommen und gelöscht: „Mein Account“ hat die Aufstellungen noch (cc/konten.js), bis etwas Neueres ohne Aufstellungen dazukommt (Scan-Datei)
+      const own = (pr && pr.mine && pr.mine.own) || {}, tm = own.teams, list = tm && tm.game === own.game && Array.isArray(tm.list) ? tm.list : [];
+      const x = HFHSave.fromAccount({ players: [], formations: list.filter(f => f && [f.court, f.bench, f.uses].every(Array.isArray)) });
       peakF = x.peakF; ccF = x.ccF;
     }
     const kr = ls.get('hfh:konto:res', null), res = Object.assign({}, (kr && kr.res) || {});
@@ -385,7 +384,7 @@
       if (S.sources.length) h += `<p class="small muted">${T('Freie Karten mit viel Resonanz', 'Free cards with high resonance')}: ${S.sources.map(x => `${esc(name(x.id))} (${x.sk})`).join(', ')}.</p>`;
       h += `</div>`;
     }
-    h += `<p class="small muted" style="margin-top:18px">${T('So wird gerechnet: CC-Zahl = Score des besten Bestteams (Tierliste, eigenes Bestteam jeder Karte), das du mit deinen Karten + der neuen stellen kannst, in % des stärksten Teams im Spiel (Mittel der 4 Bosse, je Karte 1.000 gepaarte Spiele). Peak = Teams der Peak-Meta: Abwehr = wie oft sie hält, Angriff = Siegquote, in Prozentpunkten. Plan = alle Kombinationen der kommenden Banner, die mit deinen Diamanten (heute + pro Tag bis zum letzten Banner-Tag), Tickets und Pity aufgehen; die mit dem stärksten Team gewinnt. Resonance Swap = gemessener Teamverlust des Spielers mit Grund-Skills × Anteil der Stufen, die der Tausch bringt.', 'How it works: CC number = score of the best best-team (tier list, every card’s own best team) you can field with your cards + the new one, in % of the strongest team in the game (average of the 4 bosses, 1,000 paired games per card). Peak = teams of the Peak meta: defense = how often it holds, attack = win rate, in percentage points. Plan = every combination of upcoming banners that works with your diamonds (today + per day until the banner’s last day), tickets and pity; the one with the strongest team wins. Resonance Swap = measured team loss of the player with base skills × share of the levels the swap brings.')} ${T('Stand', 'Data')}: CC ${esc(D.cc.date || '')} · Peak ${esc(D.peak.date || '')} · ${T('Banner', 'banners')} ${esc(D.rel.made || '')}.</p>`;
+    h += `<p class="small muted" style="margin-top:18px">${T('So wird gerechnet: CC-Zahl = Score des besten Bestteams (Tierliste, eigenes Bestteam jeder Karte), das du mit deinen Karten + der neuen stellen kannst, in % des stärksten Teams im Spiel (Mittel der 4 Bosse, je Karte 1.000 gepaarte Spiele). Peak = Teams der Peak-Meta: Abwehr = wie oft sie hält, Angriff = Siegquote, in Prozentpunkten. Plan = alle Kombinationen der kommenden Banner, die mit deinen Diamanten (heute + pro Tag bis zum letzten Banner-Tag), Tickets und Pity aufgehen; die mit dem stärksten Team gewinnt. Resonance Swap = wie viel stärker das eigene Bestteam des Spielers mit der neuen Resonanz ist als mit der alten (jede Stufe R1 bis R6 einzeln gemessen, CC in % Score, Peak in Punkten Siegquote). „Nicht gemessen“ steht dort, wo es für die Karte keine Messung gibt oder sie in deinem Team eine andere Rolle hat.', 'How it works: CC number = score of the best best-team (tier list, every card’s own best team) you can field with your cards + the new one, in % of the strongest team in the game (average of the 4 bosses, 1,000 paired games per card). Peak = teams of the Peak meta: defense = how often it holds, attack = win rate, in percentage points. Plan = every combination of upcoming banners that works with your diamonds (today + per day until the banner’s last day), tickets and pity; the one with the strongest team wins. Resonance Swap = how much stronger the player’s own best team is with the new resonance than with the old one (every step R1 to R6 measured on its own, CC in % score, Peak in win-rate points). “Not measured” means there is no measurement for the card, or it has another role in your team.')} ${T('Stand', 'Data')}: CC ${esc(D.cc.date || '')} · Peak ${esc(D.peak.date || '')} · ${T('Banner', 'banners')} ${esc(D.rel.made || '')}.</p>`;
     el.innerHTML = h;
   }
 
@@ -655,6 +654,13 @@
 
   // ---------------------------------------------------------------- Seitenwechsel, Klicks
   const PAGES = { 'for-you': renderMe, save: renderSave, banners: renderBanners, 'jp-preview': renderJp, meta: renderMeta, leaderboard: renderLb, club: renderLb };
+  // Weitere Seiten stehen in eigenen Dateien, die VOR app.js geladen werden und sich in HFHMEPAGES eintragen (23.12.2026):
+  //   (window.HFHMEPAGES = window.HFHMEPAGES || []).push({ id: 'pick', nav: ['Welche SP?', 'Which SP?'], render(A, el) {…}, click(A, e) {…}, change(A, e) {…} })
+  // A = Werkzeuge dieser App (Daten, eigene Karten, Texte, Bausteine). click/change geben true zurück, wenn sie den Klick behandelt haben.
+  const MODS = window.HFHMEPAGES || [];
+  const A = { D, P, saveP, ls, T, esc, num, pc, md, card, name, head, pl, teamHtml, perHtml, regSeg, needCards, importBox, bannerHint, nextBanner, fmtDate, days, inDays, owned, ownedSources, ccPlan, peakPlan, saveInputs, toCC, go, toast, $,
+    get de() { return de; }, get cur() { return cur; }, show: showPage, again: () => { if (cur) PAGES[cur](); } };
+  MODS.forEach(m => { PAGES[m.id] = () => m.render(A, $('#pg-' + m.id)); });
   let cur = null;
   function showPage(p) {
     document.querySelector("dialog.club-review[open]")?.close();
@@ -674,12 +680,15 @@
   function applyLang() {
     de = lang() === 'de'; document.documentElement.lang = de ? 'de' : 'en';
     const TX = { brand: ['Für dich', 'For you'], brandSub: ['Tipps für dein Konto', 'tips for your account'], navMe: ['Für dich', 'For you'], navSave: ['Worauf sparen?', 'What to save for?'], navBan: ['Banner-Wert', 'Banner worth'], navJp: ['JP-Vorschau', 'JP preview'], navMeta: ['Meta-Bericht', 'Meta report'], navLb: ['Bestenlisten', 'Leaderboards'] };
+    MODS.forEach(m => { if (m.nav) TX['nav:' + m.id] = m.nav; });
     document.querySelectorAll('[data-t]').forEach(el => { const t = TX[el.dataset.t]; if (t) el.textContent = de ? t[0] : t[1]; });
     LB.cc[1] = T('bester Score', 'best score'); LB.peak[1] = T('Punkte', 'points'); LB.mg[1] = T('Trefferquote', 'hit rate');
     if (cur) PAGES[cur]();
   }
   document.querySelector('.snav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showPage(b.dataset.tab); });
+  const mod = () => MODS.find(m => m.id === cur);
   document.addEventListener('click', e => {
+    const m = mod(); if (m && m.click && m.click(A, e)) return;
     if (e.target.closest('[data-club-region]') && !lbWeek) lbWeek = 'now';
     const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
     const rg = e.target.closest('[data-reg]'); if (rg) { P.reg = rg.dataset.reg; saveP(); PAGES[cur](); return; }
@@ -704,6 +713,7 @@
     if (e.target.closest('#kontoTake')) takeKonto(e.target.closest('#kontoTake'));
   });
   document.addEventListener('change', e => {
+    const m = mod(); if (m && m.change && m.change(A, e)) return;
     if (e.target.id === 'clubAccount') {
       clubChoice[P.reg === 'jp' ? 'jp' : 'gl'] = e.target.value;
       return renderLb();

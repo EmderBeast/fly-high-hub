@@ -144,3 +144,45 @@ details.more { margin-top: 6px; } details.more summary { cursor: pointer; color:
 .cr-controls input { flex:1; min-width:90px; accent-color:var(--accent); }
 .lb [data-review] { display:block; margin-top:5px; }
 .club-open { color:#f5b84a; }
+
+/* Welche SP soll ich nehmen? (23.12.2026): zwei Antworten, darunter der Pool wie die Wunschliste im Spiel */
+#pg-pick .pill { white-space: nowrap; font-size: 12px; } #pg-pick .btn { min-height: 40px; }
+.pk-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 12px; margin: 14px 0 0; }
+.pk-box { margin: 0; display: flex; flex-direction: column; gap: 10px; } .pk-box p { margin: 0; }
+.pk-mode { font-size: 13px; font-weight: 800; color: var(--ink-2); }
+.pk-face, .pk-mini, .pk-card .f { flex: none; display: block; position: relative; border-radius: 50%; border: 3px solid var(--rc, #7d838c); background: #0b1c27; }
+.pk-face { width: 104px; height: 104px; border-width: 4px; } .pk-mini { width: 38px; height: 38px; border-width: 2px; }
+.pk-face img, .pk-mini img, .pk-card .f img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+.pk-win { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+.pk-name { display: block; font-size: 24px; line-height: 1.15; margin-bottom: 4px; }
+.pk-next { list-style: none; margin: auto 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 8px 14px; }
+.pk-next li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; } .pk-next small { display: block; font-size: 12px; }
+.pk-nb { white-space: nowrap; }
+.pk-both { font-size: 17px; margin: 14px 2px 0; }
+.pk-pool { margin-top: 26px; scroll-margin-top: 8px; } .pk-pool h2 { margin: 0 0 2px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .pk-pool > p { margin: 0 0 10px; }
+.pk-live { display: none; }
+.pk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); grid-auto-flow: dense; gap: 8px; }
+.pk-frage { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 14px; border: 1px solid var(--accent); border-radius: 12px; background: var(--surface-2); font-size: 14px; } .pk-frage span { flex: 1 1 240px; }
+.pk-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 104px; padding: 12px 4px 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); cursor: pointer; font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--ink-3); text-align: center; }
+.pk-card:hover { border-color: var(--accent); } .pk-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pk-card .f { width: 60px; height: 60px; } .pk-card .f img { opacity: .42; transition: opacity .15s; } .pk-card .nm { overflow-wrap: anywhere; }
+.pk-card[aria-pressed="true"] { border-color: var(--good); color: var(--ink); } .pk-card[aria-pressed="true"] .f img, .pk-card.win .f img { opacity: 1; }
+.pk-card i { position: absolute; right: -8px; bottom: -4px; min-width: 26px; padding: 2px 5px; border-radius: 99px; background: var(--good); color: #001a08; font: 800 12px/1.2 var(--f); }
+.pk-card.win { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; color: var(--ink); }
+.pk-tag { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); padding: 2px 8px; border-radius: 99px; background: var(--gold); color: #1a0d00; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.pk-pool > .more { margin-top: 12px; } .pk-pool .more summary, .pk-why summary { padding: 11px 0; font-size: 14px; }
+.pk-kop { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 8px 18px; margin: 6px 0; }
+.pk-kop label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; font-weight: 600; }
+.pk-kop select, .pk-frage select { min-height: 40px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); font-size: 14px; }
+.pk-why ul { margin: 4px 0 10px; padding-left: 20px; max-width: 78ch; } .pk-why li { margin: 6px 0; color: var(--ink-2); }
+.pk-tab { max-width: 640px; } .pk-tab .lb td { padding: 5px 6px; } .pk-tab .lb th:not(:first-child) { text-align: right; } .pk-tab .lb td.n { color: var(--ink); font-weight: 700; }
+.pk-rest { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 6px 0 12px; } .pk-rest span:not(.pk-mini) { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.pk-zeile { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.pk-geld { margin: 22px 0 0; } .pk-weiter { margin-top: 12px; gap: 10px 20px; } .pk-weiter a { padding: 10px 0; font-weight: 700; }
+@media (max-width: 760px) {
+  .pk-face { width: 88px; height: 88px; } .pk-win { gap: 12px; } .pk-name { font-size: 21px; }
+  .pk-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 12px 6px; } .pk-card { padding: 12px 2px 8px; } .pk-card .f { width: 54px; height: 54px; }
+  /* Beim Antippen ist die Antwort oben schon weggescrollt: Kurzfassung klebt am oberen Rand */
+  .pk-live { position: sticky; top: 6px; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; margin: 0 0 16px; padding: 8px 12px; border: 1px solid var(--accent); border-radius: 12px; background: var(--surface-2); font-size: 14px; }
+  .pk-kop select, .pk-frage select { font-size: 16px; min-height: 44px; } .pk-frage select { flex: 1 1 100%; } .pk-weiter .btn { min-height: 44px; }
+}
