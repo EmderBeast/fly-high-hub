@@ -1,7 +1,7 @@
 // Wie oft zeigt sich jeder Test im Freundschaftsspiel und wie oft im Club Contest? (23.12.2026, "CC oder Freunde")
 // Aufruf:  node tools/tests/where_stats.cjs <mitschnitt.jsonl …> [--out tools/tests/where.json]   (liest mit höchstens 4 MB/s)
 // Ergebnis je Test-Schlüssel nur Zahlen, keine Namen: [F, f, C, c, fr, cr]
-//   F/C  = Freundschaftsspiele / CC-Matches, in denen die Karte (bei Bonds: alle Partner) auf dem Feld stand
+//   F/C  = Freundschaftsspiele / CC-Matches, in denen die Karte mit diesem offenen Teil (bei Bonds: alle Partner) auf dem Feld stand
 //   f/c  = in wie vielen davon sich der Test zeigte
 //   fr/cr = mittlerer Ballwechsel (ab Einwechslung), in dem er sich zum ersten Mal zeigte (0 = nie)
 "use strict";
@@ -16,9 +16,10 @@ function stats(matches, items) {
   const acc = new Map([...cards.keys()].map((k) => [k, { F: 0, f: 0, C: 0, c: 0, fr: [], cr: [] }]));
   for (const m of matches) {
     if (m.pvp !== FRIEND && m.pvp !== CC) continue;
-    const on = new Set(m.on), shown = new Set(m.keys), fr = m.pvp === FRIEND;
+    const on = new Set(m.on), shown = new Set(m.keys), able = new Set(m.able || []), fr = m.pvp === FRIEND;
     for (const [k, need] of cards) {
-      if (!need.every((c) => on.has(c))) continue;
+      // Karten-Teile nur dort zählen, wo die Karte ihn offen hat; Bonds, sobald alle Partner stehen
+      if (k[0] === "c" ? !able.has(k) : !need.every((c) => on.has(c))) continue;
       const a = acc.get(k);
       if (fr) a.F++; else a.C++;
       if (!shown.has(k)) continue;
