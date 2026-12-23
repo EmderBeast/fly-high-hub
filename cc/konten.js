@@ -211,9 +211,12 @@
   function applyTeams(cap, map, scan) {
     const A = api(); if (!A || !window.HFHKonto || !HFHKonto.formations) return 0;
     let fs = []; try { fs = HFHKonto.formations(cap); } catch (e) { return 0; }
+    const S = A.S, pr = S.profiles.mine, mine = S.prof === 'mine';
+    // alle Aufstellungen wie im Spiel, für den Sparplan (me/app.js): Tabs kann man umbauen und löschen, und den Mitschnitt löscht Peak nach dem Übernehmen.
+    // game = die Übernahme, zu der sie gehören. Beim Teilen gehen sie nicht mit (cc/comtake.js snapOf).
+    if (pr.own) pr.own.teams = {game: pr.own.game, list: fs.map(({name, court, libero, bench, uses}) => ({name, court, libero, bench, uses}))};
     fs = fs.filter(f => f.court.some(id => id && A.ch(+id))).slice(0, 8);
     if (!fs.length) return 0;
-    const S = A.S, pr = S.profiles.mine, mine = S.prof === 'mine';
     if (mine) A.save();
     const curT = pr.teams[pr.cur], first = !pr.teams.some(t => t.game);
     const coach = curT && curT.team && curT.team.coach && curT.team.coach.id ? curT.team.coach : null;
