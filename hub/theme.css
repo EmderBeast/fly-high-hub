@@ -5,6 +5,116 @@
    data-hub-acc (teal = ohne Attribut | orange | green | violet | pink), data-hub-size (s|m|l).
    Alle vier Apps nutzen dieselben Variablen (--accent, --surface, --ink …), deshalb reicht es, sie hier umzustellen. */
 
+/* tokens:start – erzeugt aus hub/tokens.json mit tools/design/build.cjs, nicht von Hand ändern */
+:root {
+  --h-bg:#07141c; --h-bar:#0b1c27; --h-card:#0f2430; --h-card-hi:#143140; --h-up:#1b4051; --h-line:#24485a; --h-line-hi:#3b6a80; --h-on:#ffffff; --h-text:#c6dbe2; --h-dim:#97b4bf; --h-faint:#7f9dab; --h-main:#ff9a2e; --h-main-hi:#ffb155; --h-main-lo:#f0801a; --h-on-main:#1a0d00; --h-sel:#63d4e2; --h-on-sel:#05212a; --h-go:#3ddc84; --h-go-lo:#1fae62; --h-on-go:#03190b; --h-good:#4bd37b; --h-warn:#f5c542; --h-bad:#ff6b7a; --h-cc:#ffc46b; --h-peak:#8fb8ff;
+  --h-sel-soft:rgba(99,212,226,.16); --h-main-soft:rgba(255,154,46,.16); --h-good-soft:rgba(75,211,123,.14); --h-warn-soft:rgba(245,197,66,.14); --h-bad-soft:rgba(255,107,122,.14);
+  --h-r-n:#88cc99; --h-r-r:#83b7de; --h-r-sr:#c98be9; --h-r-ssr:#f3a73b; --h-r-ur:#fb6e71; --h-r-sp:#a99bff; --h-r-sp-g:linear-gradient(135deg,#6fb6ff,#b98bff 55%,#ff9bd6);
+  --h-f-ui:"Libre Franklin", "Franklin Gothic Medium", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --h-f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --h-t-xs:12px; --h-t-s:13px; --h-t-m:15px; --h-t-l:17px; --h-t-xl:21px; --h-t-2xl:28px; --h-t-3xl:40px;
+  --h-s1:4px; --h-s2:8px; --h-s3:12px; --h-s4:16px; --h-s5:24px; --h-s6:32px; --h-s7:48px;
+  --h-rad-s:6px; --h-rad-m:8px; --h-rad-l:12px; --h-rad-xl:16px; --h-rad-pill:999px; --h-c-s:30px; --h-c-m:38px; --h-c-l:46px;
+  --h-sh-card:inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.35); --h-sh-lift:inset 0 1px 0 rgba(255,255,255,.09), 0 10px 24px rgba(0,0,0,.42); --h-sh-pop:0 18px 48px rgba(0,0,0,.5);
+  --h-m-fast:120ms; --h-m-normal:180ms; --h-m-ease:cubic-bezier(.2,.8,.2,1);
+}
+html[data-hub-app="shell"][data-hub-theme="light"] {
+  --h-bg:#eef4f6; --h-bar:#ffffff; --h-card:#ffffff; --h-card-hi:#e3eef2; --h-up:#d5e5eb; --h-line:#c9dbe2; --h-line-hi:#9dbac5; --h-on:#0b1c27; --h-text:#23404c; --h-dim:#4c6974; --h-faint:#516d79; --h-sel:#127182; --h-on-sel:#ffffff; --h-good:#1c7a40; --h-warn:#8a6400; --h-bad:#c02639; --h-cc:#8a5200; --h-peak:#2c5fc0; --h-sel-soft:rgba(18,113,130,.14);
+}
+html[data-hub-acc="orange"] { --h-sel:#f6a53a; --h-sel-soft:rgba(246,165,58,.17); }
+html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="orange"] { --h-sel:#9a5600; --h-sel-soft:rgba(154,86,0,.14); }
+html[data-hub-acc="green"] { --h-sel:#5fd88a; --h-sel-soft:rgba(95,216,138,.17); }
+html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="green"] { --h-sel:#1c7a40; --h-sel-soft:rgba(28,122,64,.14); }
+html[data-hub-acc="violet"] { --h-sel:#ae94ff; --h-sel-soft:rgba(174,148,255,.17); }
+html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="violet"] { --h-sel:#6a45d8; --h-sel-soft:rgba(106,69,216,.14); }
+html[data-hub-acc="pink"] { --h-sel:#ff7eb6; --h-sel-soft:rgba(255,126,182,.17); }
+html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="pink"] { --h-sel:#c0286d; --h-sel-soft:rgba(192,40,109,.14); }
+/* tokens:end */
+
+/* ---------- Bausteine (23.12.2026): gleiche Knöpfe, Karten, Marken und Zustände in Hub, Client und App ----------
+   Muster zum Ansehen: /design/ . Regeln in Worten: tools/design/LIESMICH.md . Werte: hub/tokens.json (Block oben).
+   Neue Seiten nehmen diese Klassen; ältere Seiten bekommen dasselbe Aussehen über ihre eigenen Klassen weiter unten. */
+
+/* Knopf. Ohne Zusatz = ruhig. .main = DIE eine Hauptaktion (schräg wie im Spiel), .go = nur Start, .quiet = Nebensache, .bad = Löschen; .s/.l = Höhe */
+.h-btn { position:relative; isolation:isolate; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:var(--h-c-m); margin:0; padding:4px 16px; border:1px solid var(--h-line); border-radius:var(--h-rad-m);
+  background:var(--h-card-hi); color:var(--h-on); font:700 var(--h-t-m)/1.15 var(--h-f-ui); text-align:center; text-decoration:none; text-shadow:none; cursor:pointer;
+  transition:background-color var(--h-m-fast), border-color var(--h-m-fast), transform var(--h-m-fast); }
+.h-btn:hover { background:var(--h-up); border-color:var(--h-line-hi); }
+.h-btn:active { transform:translateY(1px); }
+.h-btn.quiet { border-color:transparent; background:transparent; color:var(--h-sel); }
+.h-btn.quiet:hover { background:var(--h-sel-soft); }
+.h-btn.bad { border-color:color-mix(in srgb, var(--h-bad) 50%, transparent); background:transparent; color:var(--h-bad); }
+.h-btn.bad:hover { background:var(--h-bad-soft); }
+.h-btn.main, .h-btn.go { border-color:transparent; background:none; padding:4px 22px; font-weight:800; font-style:italic; }
+.h-btn.main { color:var(--h-on-main); } .h-btn.go { color:var(--h-on-go); }
+.h-btn.main::before, .h-btn.go::before { content:""; position:absolute; z-index:-1; inset:-1px 3px; border-radius:var(--h-rad-m); transform:skewX(-10deg);
+  background:linear-gradient(180deg, var(--h-main-hi), var(--h-main) 52%, var(--h-main-lo)); box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 4px 14px rgba(0,0,0,.32); transition:filter var(--h-m-fast); }
+.h-btn.go::before { background:linear-gradient(180deg, color-mix(in srgb, var(--h-go) 70%, #fff), var(--h-go) 52%, var(--h-go-lo)); }
+.h-btn.main:hover::before, .h-btn.go:hover::before { filter:brightness(1.08); }
+.h-btn.s { min-height:var(--h-c-s); padding-block:2px; font-size:var(--h-t-s); } .h-btn.s:not(.main):not(.go) { padding-inline:10px; }
+.h-btn.l { min-height:var(--h-c-l); padding-inline:26px; font-size:var(--h-t-l); }
+.h-btn:is([disabled], [aria-disabled="true"]) { opacity:.45; filter:saturate(.4); cursor:not-allowed; transform:none; }
+.h-btn[aria-busy="true"] { color:transparent; pointer-events:none; }
+.h-btn[aria-busy="true"]::after { content:""; position:absolute; width:16px; height:16px; border-radius:50%; border:2px solid var(--h-on-main); border-right-color:transparent; animation:hSpin .8s linear infinite; }
+.h-btn[aria-busy="true"]:not(.main):not(.go)::after { border-color:var(--h-sel); border-right-color:transparent; }
+.h-btns { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+/* hidden gewinnt immer, auch gegen display:flex der Bausteine */
+:is([class^="h-"], [class*=" h-"])[hidden] { display:none !important; }
+
+/* Seitenkopf: Titel mit den drei Schrägstrichen, ein Satz, rechts Schalter. Abschnitt: ein Schrägstrich davor */
+.h-head { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 24px; margin:0 0 var(--h-s4); }
+.h-head > :first-child { flex:1 1 320px; min-width:0; }
+.h-title { margin:0; font:italic 800 var(--h-t-2xl)/1.12 var(--h-f-ui); letter-spacing:.01em; text-transform:uppercase; text-wrap:balance; color:var(--h-on); }
+.h-title::after { content:""; display:inline-block; width:1.9em; height:.44em; margin-left:.5em; vertical-align:.1em; transform:skewX(-28deg);
+  background:linear-gradient(90deg, var(--h-sel) 0 54%, transparent 54% 61%, color-mix(in srgb, var(--h-sel) 62%, transparent) 61% 79%, transparent 79% 86%, color-mix(in srgb, var(--h-sel) 32%, transparent) 86%); }
+.h-lead { margin:6px 0 0; max-width:70ch; color:var(--h-dim); font:400 var(--h-t-m)/1.45 var(--h-f-ui); }
+.h-h2 { display:flex; align-items:center; gap:10px; margin:var(--h-s5) 0 var(--h-s3); font:italic 800 var(--h-t-xl)/1.2 var(--h-f-ui); letter-spacing:0; text-transform:none; color:var(--h-on); }
+.h-h2::before { content:""; flex:none; width:5px; height:.95em; border-radius:1px; transform:skewX(-18deg); background:var(--h-sel); }
+.h-over { display:block; margin:0 0 4px; font:800 var(--h-t-xs)/1.3 var(--h-f-ui); letter-spacing:.09em; text-transform:uppercase; color:var(--h-sel); }
+
+/* Karte. Als Link oder Knopf hebt sie sich an. .on = ausgewählt, .top = die eine wichtige Karte */
+.h-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, var(--min, 240px)), 1fr)); gap:var(--h-s3); }
+.h-card { position:relative; display:block; min-width:0; padding:var(--h-s4); border:1px solid var(--h-line); border-radius:var(--h-rad-l); background:var(--h-card); color:var(--h-text); box-shadow:var(--h-sh-card); font:400 var(--h-t-m)/1.45 var(--h-f-ui); text-align:left; text-decoration:none; }
+.h-ct { display:block; margin:0 0 4px; font:italic 800 var(--h-t-l)/1.2 var(--h-f-ui); letter-spacing:0; text-transform:none; color:var(--h-on); }
+.h-cp { display:block; margin:0; color:var(--h-dim); font-size:var(--h-t-s); line-height:1.45; }
+.h-card.on { border-color:var(--h-sel); background:linear-gradient(135deg, var(--h-sel-soft), transparent 62%), var(--h-card); }
+.h-card.top { border-color:color-mix(in srgb, var(--h-main) 55%, var(--h-line)); background:linear-gradient(135deg, var(--h-main-soft), transparent 62%), var(--h-card); }
+:is(a, button).h-card { cursor:pointer; transition:border-color var(--h-m-fast), background-color var(--h-m-fast), transform var(--h-m-fast), box-shadow var(--h-m-fast); }
+:is(a, button).h-card:hover { border-color:var(--h-sel); transform:translateY(-2px); box-shadow:var(--h-sh-lift); }
+:is(a, button).h-card:active { transform:none; }
+
+/* Chip = Filter an/aus oder kurzer Weiter-Link. Schalter = genau eins von zwei bis vier. Marke = nur Beschriftung */
+.h-chip { display:inline-flex; align-items:center; gap:6px; min-height:30px; margin:0; padding:2px 12px; border:1px solid var(--h-line); border-radius:var(--h-rad-pill); background:var(--h-card); color:var(--h-text); font:600 var(--h-t-s)/1.2 var(--h-f-ui); text-decoration:none; cursor:pointer; }
+.h-chip:hover { border-color:var(--h-sel); color:var(--h-on); }
+.h-chip:is([aria-pressed="true"], [aria-current="page"], .on) { border-color:var(--h-sel); background:var(--h-sel); color:var(--h-on-sel); }
+.h-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.h-seg { display:inline-flex; gap:2px; padding:3px; border:1px solid var(--h-line); border-radius:10px; background:var(--h-bg); }
+.h-seg > * { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:28px; margin:0; padding:2px 14px; border:0; border-radius:7px; background:transparent; color:var(--h-dim); font:700 var(--h-t-s)/1.2 var(--h-f-ui); text-decoration:none; white-space:nowrap; cursor:pointer; }
+.h-seg > :hover { background:var(--h-card-hi); color:var(--h-on); }
+.h-seg > :is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"], [aria-current="page"], .on) { background:var(--h-sel); color:var(--h-on-sel); }
+.h-tag { display:inline-flex; align-items:center; gap:4px; padding:2px 7px; border-radius:var(--h-rad-s); background:var(--h-card-hi); color:var(--h-text); font:800 11.5px/1.35 var(--h-f-ui); letter-spacing:.02em; white-space:nowrap; }
+.h-tag.cc { background:color-mix(in srgb, var(--h-cc) 17%, transparent); color:var(--h-cc); } .h-tag.peak { background:color-mix(in srgb, var(--h-peak) 18%, transparent); color:var(--h-peak); }
+.h-tag.good { background:var(--h-good-soft); color:var(--h-good); } .h-tag.warn { background:var(--h-warn-soft); color:var(--h-warn); } .h-tag.bad { background:var(--h-bad-soft); color:var(--h-bad); }
+.h-tag.sp { background:var(--h-r-sp-g); color:#0c1033; } .h-tag.ur { background:var(--h-r-ur); color:#2b0508; } .h-tag.ssr { background:var(--h-r-ssr); color:#2a1700; } .h-tag.sr { background:var(--h-r-sr); color:#22052f; } .h-tag.r { background:var(--h-r-r); color:#04182a; } .h-tag.n { background:var(--h-r-n); color:#04210e; }
+
+/* Zahl, Balken, Zeilen, Feld */
+.h-num { font:italic 800 var(--h-t-2xl)/1.1 var(--h-f-ui); font-variant-numeric:tabular-nums; color:var(--h-on); } .h-num.l { font-size:var(--h-t-3xl); }
+.h-up { color:var(--h-good); } .h-down { color:var(--h-bad); }
+.h-meter { display:block; height:8px; overflow:hidden; border-radius:4px; background:var(--h-card-hi); } .h-meter > i { display:block; height:100%; border-radius:4px; background:var(--h-sel); }
+.h-rows { margin:0; padding:0; list-style:none; } .h-rows > * { display:flex; align-items:center; gap:var(--h-s3); min-height:44px; padding:8px 0; border-top:1px solid var(--h-line); } .h-rows > :first-child { border-top:0; }
+.h-in { min-height:var(--h-c-m); min-width:0; padding:4px 12px; border:1px solid var(--h-line); border-radius:var(--h-rad-m); background:var(--h-bg); color:var(--h-on); font:400 var(--h-t-m)/1.2 var(--h-f-ui); } .h-in::placeholder { color:var(--h-faint); } .h-in:focus { border-color:var(--h-sel); }
+
+/* Zustände: leer, Fehler, lädt. Immer: was ist los, was jetzt tun, ein Knopf */
+.h-state { display:flex; flex-direction:column; align-items:center; gap:6px; padding:var(--h-s6) var(--h-s4); border:1px dashed var(--h-line); border-radius:var(--h-rad-l); background:color-mix(in srgb, var(--h-card) 70%, transparent); color:var(--h-dim); font:400 var(--h-t-m)/1.45 var(--h-f-ui); text-align:center; }
+.h-state > i { font-style:normal; font-size:32px; line-height:1.1; } .h-state > b { color:var(--h-on); font:italic 800 var(--h-t-l)/1.25 var(--h-f-ui); } .h-state > p { margin:0; max-width:52ch; } .h-state > :is(.h-btn, .h-btns) { margin-top:10px; }
+.h-state.err { border-style:solid; border-color:color-mix(in srgb, var(--h-bad) 45%, var(--h-line)); background:linear-gradient(180deg, var(--h-bad-soft), transparent 70%), var(--h-card); }
+.h-state.load > i { width:28px; height:28px; border-radius:50%; border:3px solid var(--h-line); border-top-color:var(--h-sel); animation:hSpin .8s linear infinite; }
+.h-skel { display:block; min-height:14px; border-radius:var(--h-rad-m); background:linear-gradient(100deg, var(--h-card-hi) 30%, var(--h-up) 50%, var(--h-card-hi) 70%) 0 0 / 300% 100%; animation:hSkel 1.3s linear infinite; }
+@keyframes hSpin { to { transform:rotate(360deg); } }
+@keyframes hSkel { from { background-position:100% 0; } to { background-position:0 0; } }
+@media (pointer:coarse) { .h-btn { min-height:44px; } .h-btn.s { min-height:36px; } .h-btn.l { min-height:50px; } .h-chip { min-height:36px; } .h-seg > * { min-height:36px; } .h-in { min-height:44px; font-size:16px; } }
+@media (max-width:640px) { .h-title { font-size:24px; } .h-h2 { font-size:19px; } .h-num.l { font-size:34px; } }
+@media (prefers-reduced-motion:reduce) { .h-btn, .h-card, .h-btn::before { transition:none !important; } :is(a, button).h-card:hover, .h-btn:active { transform:none; } .h-skel { animation:none; } }
+
 /* ---------- Einheitliche Grundfarben: der Team-Scanner bekommt den Fly-High-Look der anderen Apps ---------- */
 html[data-hub-app="scan"] {
   --accent: #63d4e2; --accent-soft: rgba(99,212,226,.16);

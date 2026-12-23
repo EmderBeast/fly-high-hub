@@ -38,6 +38,9 @@ In `cc/index.html` nach einem neuen CC-Stand erhalten: kein Zähler am Knopf „
 - Einrichtung Schritt für Schritt, Regeln beim Zusammenführen und lokaler Test: `tools/acct/README.md`.
 - Neue App-Daten laufen automatisch mit, wenn ihr localStorage-Schlüssel mit `hfh`, `peak.` oder `pk-pts-` anfängt. Gerätezustände, die nicht mitlaufen sollen, in `EXCL` in `hub/account.js` eintragen.
 
+## Alle Prüfungen mit einem Befehl
+`node tools/smoke/alle.cjs` startet alle Prüfungen des Hubs, mehrere gleichzeitig (23.12.2026), zum Schluss den Seitentest von unten. `--ohne-seiten` lässt den Seitentest weg (gut eine Minute, so läuft es im Workflow), `--schnell` nimmt nur, was ohne Browser geht und zu den geänderten Dateien passt (rund 10 Sekunden, für den Test-Hook vor Commits), Wörter wählen einzelne Prüfungen (`node tools/smoke/alle.cjs reso wissen`), `--liste` zeigt sie nur an. **Neue Tests heißen `tools/…/<name>-test.cjs` oder `.mjs` und laufen dann von selbst mit**, im Workflow muss nichts eingetragen werden.
+
 ## Automatischer Seitentest
 Bei jedem Push auf `main` und bei jedem PR öffnet die GitHub Action „Hub smoke test“ (`.github/workflows/smoke.yml`) alle Unterseiten aus `PAGES` in `index.html` (39 Stück) mit [Playwright](https://github.com/microsoft/playwright) und schlägt fehl, wenn auf einer Seite ein JavaScript-Fehler kommt (auch in Wiki/CC/Peak-Rahmen). Lokal: `node tools/smoke/smoke.cjs` (braucht `playwright`; `ONLY=wiki,cc` nur bestimmte Tabs, `WAIT=ms` Wartezeit je Seite). Neue Menüpunkte in `PAGES` werden automatisch mitgetestet.
 

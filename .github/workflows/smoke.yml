@@ -1,5 +1,7 @@
 name: Hub smoke test
-# Opens every Hub sub page (PAGES in index.html) in headless Chromium and fails on JavaScript errors.
+# checks: every test of tools/ (…-test.cjs/.mjs, name check, simulator core), several at the same time. New tests join by themselves.
+# smoke: opens every Hub sub page (PAGES in index.html) in headless Chromium and fails on JavaScript errors.
+# Both jobs run side by side. Locally: node tools/smoke/alle.cjs
 on:
   push:
     branches: [main]
@@ -10,6 +12,26 @@ concurrency:
   group: smoke-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # ohne wiki/vid (4,5 GB Videos): Checkout in Sekunden statt ca. 4 Minuten. Inhalte daraus kennt nur noch der Git-Index
+          sparse-checkout: |
+            /*
+            !/wiki/vid/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: All checks without the page test (names, simulator core and results, Peak rules, services, community, knowledge, videos)
+        run: node tools/smoke/alle.cjs --ohne-seiten
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -24,35 +46,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Name check (only "Emder" in public texts)
-        run: node tools/smoke/name-check.cjs .
-      - name: One simulator core everywhere (sim/core = CC page = Peak page) and unchanged results
-        run: |
-          node tools/sim/sync.cjs --check
-          node tools/sim/stand-test.cjs
-      - name: Peak tables for dig and receive (rule cal2212)
-        run: node tools/peak/cal2212-test.cjs
-      - name: Peak, skills that raise the opponent's cooldowns (rules aoS2OppSetCd, kgS4OppBlockCd)
-        run: node tools/peak/oppcd-test.cjs
-      - name: Build links (/b/<cc|peak>/<id> with the build picture)
-        run: node tools/pot/mem/link-test.mjs .
-      - name: Resonance page data (is R2 enough, every card, every step, verdict)
-        run: node tools/reso/test.cjs
-      - name: Knowledge of bot and web chat
-        run: node tools/wissen/test.mjs
-      - name: Videos from Cloudflare R2 (serving, moving, fetching back)
-        run: node tools/video/r2-test.mjs
       - name: Install Playwright
         run: |
           npm install --no-save --no-package-lock playwright@1
           npx playwright install --with-deps chromium
-      - name: Service tests (accounts, client, reminders, board, seen, help, limits, community, test list), a few seconds (some need Playwright)
-        run: |
-          pids=(); for t in tools/client/*-test.*js tools/com/api-test.mjs tools/tests/test.mjs tools/tests/review-test.cjs; do node "$t" & pids+=($!); done
-          ok=0; for p in "${pids[@]}"; do wait "$p" || ok=1; done; exit $ok
-      - name: Best potentials and memories for a team (search with a known truth, then the box in the CC and Peak pages)
-        run: |
-          node tools/hub/teamfit-test.cjs
-          node tools/hub/teamfit-page-test.cjs .
       - name: Smoke test
         run: node tools/smoke/smoke.cjs .
