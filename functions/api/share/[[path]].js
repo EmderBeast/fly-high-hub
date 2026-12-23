@@ -55,7 +55,7 @@ async function get(env, id) {
 async function image(env, id) {
   const r = await env.ACCOUNTS_DB.prepare(`SELECT mime, img FROM shares WHERE id = ?`).bind(id).first();
   if (!r || !r.img) return new Response("not found", { status: 404 });
-  return new Response(new Uint8Array(r.img), { headers: { "content-type": r.mime || "image/jpeg", "cache-control": "public, max-age=31536000, immutable" } });
+  return new Response(new Uint8Array(r.img), { headers: { "content-type": r.mime || "image/jpeg", "x-content-type-options": "nosniff", "cache-control": "public, max-age=31536000, immutable" } });
 }
 
 export async function onRequest(ctx) {

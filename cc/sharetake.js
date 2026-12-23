@@ -1,7 +1,8 @@
 // Geteiltes Team per Kurzlink -> CC-Simulator (15.12.2026). Eigenständiges Zusatzskript wie scantake.js.
 // Der Link https://fly-high-hub.pages.dev/t/<id> führt auf #t/<id>; die Hülle (hub/shell.js) legt "hfh:share:want" = "<id>|<zeit>"
 // ab und öffnet den CC-Simulator. Hier wird das Team von /api/share/<id> geholt und als neuer Team-Tab eingefügt
-// (der Kader des Nutzers bleibt unberührt). Braucht HFH.ccApi (S, migrateTeam, fixMems, save, switchTeam, renderAll, toast, TEAM_MAX).
+// (der Kader des Nutzers bleibt unberührt). Braucht HFH.ccApi (S, migrateTeam, fixMems, save, switchTeam, renderAll, toast, TEAM_MAX)
+// und ../com/lib.js: HFHCom.safe lässt wie bei Teams aus der Community (cc/comtake.js) nur schlichte Werte durch.
 (function () {
   'use strict';
   const KEY = 'hfh:share:want';
@@ -18,8 +19,8 @@
     try {
       const r = await fetch('/api/share/' + id); if (!r.ok) throw new Error(r.status);
       const j = await r.json(); if (!j || !j.team || j.app !== 'cc') throw new Error('bad');
-      const T = j.team; A.migrateTeam(T); A.fixMems(T);
-      const {S} = A, name = String(j.name || 'Team').slice(0, 40);
+      const {safe} = HFHCom, T = safe(j.team); A.migrateTeam(T); A.fixMems(T);
+      const {S} = A, name = safe(String(j.name || '')).slice(0, 40) || 'Team';
       let i = S.teams.length;
       if (i >= A.TEAM_MAX) { i = S.cur; S.teams[i] = {name, team: T}; } else S.teams.push({name, team: T});
       A.save();

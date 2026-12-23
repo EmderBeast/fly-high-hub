@@ -14704,6 +14704,16 @@ const META = window.PEAK_META;
 const CHEER = HFH.cheerTeam(HFH.cheerMax());   // every cheer at 6 stars for both teams (26.11.2026: no account data in the page)
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+// Teams kommen auch aus Links, Dateien und dem Speicher des Browsers. Texte darin bleiben schlichter Text: ohne die Zeichen, aus denen
+// HTML werden könnte (dieselben wie HFHCom.safe in com/lib.js, das hier beim Laden noch nicht da ist). Ändert das Objekt selbst.
+const plain = o => {
+  if (o && typeof o === 'object') for (const k of Object.keys(o)) {
+    if (/[<>"`]/.test(k)) delete o[k];
+    else if (typeof o[k] === 'string') o[k] = o[k].replace(/[<>"`]/g, '');
+    else plain(o[k]);
+  }
+  return o;
+};
 const clone = o => JSON.parse(JSON.stringify(o));
 const ch = id => D.charById[id];
 const short = id => ch(id) ? HFH.shortName(ch(id).name) : '?';
@@ -15232,7 +15242,7 @@ function bestFor(mode, pool, spec) {
   return {c: META.def[b.j], w: b.w, n: ai.length, of: own.length};
 }
 const bestName = B => `Top ${B.mode === 'atk' ? 'Angriff' : 'Verteidigung'} · ${B.pool === 'japan' ? 'JP' : 'Global'} · ${SPEC_DE[B.spec]}`;
-const accTeam = k => { const v = store.get(k, null); return v && v.t ? {t: Object.assign(v.t, {cheer: CHEER}), n: v.n} : null; };
+const accTeam = k => { const v = store.get(k, null); return v && v.t ? {t: Object.assign(plain(v.t), {cheer: CHEER}), n: v.n} : null; };
 function loadBest() {
   const B = S.best, r = bestFor(B.mode, B.pool, B.spec), am = accTeam('mine'), ao = accTeam('opp');
   if (B.mode === 'atk') { if (r) { S.mine = withCheer(r.c.team); S.mineName = bestName(B); } if (ao) { S.opp = ao.t; S.oppName = ao.n; } S.side = 'mine'; }
@@ -15705,7 +15715,7 @@ function markChanged(side) { const nm = side === 'mine' ? 'mineName' : 'oppName'
 
 // ------------------------------------------------------------- export / import (CC-Simulator: Speichern → Export / Import)
 function fromCC(o) {
-  const T = o.team || o;
+  const T = plain(o).team || o;
   if (!T || !T.slots) throw new Error('Kein Team im Text gefunden. Im CC-Simulator: Speichern → Export / Import → Kopieren.');
   const coach = T.coach && T.coach.id ? {id: +T.coach.id, lv: +T.coach.lv || 3, level: HFH.coachLevel(T.coach), basic: +T.coach.basic || null, pas: (T.coach.pas || []).map(x => x ? {pos: x.pos, t: x.t, v: x.v} : null), target: T.coach.target || 'random'} : null;
   return {slots: T.slots, libero: T.libero || null, bench: (T.bench || []).filter(Boolean), liberoFor: T.liberoFor || 'MB', setterSlot: 'auto', attackPolicy: T.attackPolicy,
@@ -15732,7 +15742,7 @@ async function teamFromLink() {
   try { const o = await unpackTeam(code), which = o.side === 'opp' ? 'opp' : 'mine';
     S[which] = fromCC(o); if (which === 'opp') S.opp.subs = [];
     S[which === 'mine' ? 'mineName' : 'oppName'] = (o.name || 'Team') + ' (Link)'; S.side = which; S.result = null; saveTeams();
-    S.tab = 'lineup'; store.set('tab', 'lineup'); render(); toast(HFH.peakTr('Team aus dem Link geladen', S.lang)); }
+    S.tab = 'match'; store.set('tab', 'match'); render(); toast(HFH.peakTr('Team aus dem Link geladen', S.lang)); }
   catch (e) { toast(HFH.peakTr('Der Team-Link ist kaputt.', S.lang)); }
 }
 function openIO() {
@@ -16239,9 +16249,9 @@ function bind() {
 
 function init() {
   const rk = ranking();
-  const m = store.get('mine', null), o = store.get('opp', null);
-  if (m && m.t) { S.mine = Object.assign(m.t, {cheer: CHEER}); S.mineName = m.n; } else { pickMine(rk.atk[0].i); store.set('example', JSON.stringify(S.mine)); }
-  if (o && o.t) { S.opp = Object.assign(o.t, {cheer: CHEER}); S.oppName = o.n; } else pickOpp(rk.def[0].j);
+  const m = accTeam('mine'), o = accTeam('opp');
+  if (m) { S.mine = m.t; S.mineName = m.n; } else { pickMine(rk.atk[0].i); store.set('example', JSON.stringify(S.mine)); }
+  if (o) { S.opp = o.t; S.oppName = o.n; } else pickOpp(rk.def[0].j);
   $('#navBtn').addEventListener('click', () => document.body.classList.contains('navopen') ? closeNav() : openNav());
   $('#navShade').addEventListener('click', closeNav);
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#pmodal').innerHTML) closeModal(); else if (document.body.classList.contains('navopen')) { closeNav(); $('#navBtn').focus(); } });

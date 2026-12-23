@@ -15607,6 +15607,16 @@ const fmt = v => nf().format(Math.round(v));
 const fmtM = v => v >= 1e6 ? (v / 1e6).toLocaleString(LOC(), {maximumFractionDigits: 2}) + (UNIT_M[HFH.LANG] || 'M') : fmt(v);
 const pct = v => (v * 100).toLocaleString(LOC(), {maximumFractionDigits: 1}) + (HFH.LANG === 'en' ? '%' : ' %');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+// Teams kommen auch aus Links, Dateien und dem Speicher des Browsers. Texte darin bleiben schlichter Text: ohne die Zeichen, aus denen
+// HTML werden könnte (dieselben wie HFHCom.safe in com/lib.js, das hier beim Laden noch nicht da ist). Ändert das Objekt selbst.
+const plain = o => {
+  if (o && typeof o === 'object') for (const k of Object.keys(o)) {
+    if (/[<>"`]/.test(k)) delete o[k];
+    else if (typeof o[k] === 'string') o[k] = o[k].replace(/[<>"`]/g, '');
+    else plain(o[k]);
+  }
+  return o;
+};
 const LS = 'hfh-cc-sim-v1';
 const store = {get(k, d) { try { const v = localStorage.getItem(LS + ':' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(LS + ':' + k, JSON.stringify(v)); } catch (e) {} }};
 
@@ -15693,7 +15703,7 @@ function fixRes(pl) {
   pl.R = HFH.resFromSkills(c, pl.skill);
 }
 // the setter is always the game's own choice (05.11.2026), so an old "Zuspieler: Pos 4" from the plan is dropped
-const migrateTeam = T => { if (T) { [...Object.values(T.slots || {}), T.libero, ...(T.bench || [])].forEach(pl => { migratePot(pl); fixRes(pl); }); T.setterSlot = 'auto'; potUnique(T); } };
+const migrateTeam = T => { if (T) { plain(T); [...Object.values(T.slots || {}), T.libero, ...(T.bench || [])].forEach(pl => { migratePot(pl); fixRes(pl); }); T.setterSlot = 'auto'; potUnique(T); } };
 // A potential piece is in a team only once (11.11.2026, the owner's report: "Alle 4 Specialties" put a player into the team with
 // the pieces of his roster copy, and two players of one team wore the same piece; the HFH-Bot cannot equip that). A piece is
 // known by its uid; own pieces without one by their values. The first wearer in the order court, libero, bench keeps it, the
@@ -15904,7 +15914,7 @@ S.profiles.best.cheer = HFH.cheerMax();
 function prepProfile(pr) {
   if (!Array.isArray(pr.teams) || !pr.teams.length) pr.teams = [{name: 'Team 1', team: PRESETS.empty.team()}];
   pr.teams.forEach(t => { fixMems(t.team); migrateTeam(t.team); });
-  Object.values(pr.roster || {}).forEach(pl => { migratePot(pl); fixRes(pl); });
+  Object.values(pr.roster || {}).forEach(pl => { plain(pl); migratePot(pl); fixRes(pl); });
   pr.cur = Math.min(Math.max(0, +pr.cur || 0), pr.teams.length - 1);
   if (pr !== S.profiles.best) fillTeams(pr, pr === S.profiles.lab);
   if (!pr.roster) pr.roster = rosterFrom(pr.teams, pr.cur);
@@ -20478,6 +20488,7 @@ function scanImport(o) {
 // bonds (team bond stars) and cheers.
 function accountImport(o) {
   if (!o || +o.hfhscan !== 1) throw new Error('Keine Scan-Datei des HFH-Bots');
+  plain(o);
   const pr = S.profiles.mine, msg = [], uid = () => aiUid();
   if (S.prof === 'mine') syncRoster();
   pr.roster = pr.roster || {};
@@ -20756,7 +20767,7 @@ function bindIO() {
     location.reload();
   });
   bindBotBox($('#side'));
-  $('#ioimport').addEventListener('click', () => { try { const o = JSON.parse($('#iojson').value); if (o && o.hfhscan) { scanImport(o); return; } if (!o.team || !o.team.slots) throw new Error('Kein Team gefunden'); S.team = o.team; migrateTeam(S.team); fixMems(S.team); if (S.team.coach) delete S.team.coach.uid; linkCoach(S.team); S.teamName = o.name || 'Import'; if (o.cc) S.cc = verCC(Object.assign(HFH.defaultCC(), HFH.migrateCC(o.cc))); save(); renderAll(); toast('Importiert'); } catch (e) { toast('Import fehlgeschlagen: ' + e.message); } });
+  $('#ioimport').addEventListener('click', () => { try { const o = plain(JSON.parse($('#iojson').value)); if (o && o.hfhscan) { scanImport(o); return; } if (!o.team || !o.team.slots) throw new Error('Kein Team gefunden'); S.team = o.team; migrateTeam(S.team); fixMems(S.team); if (S.team.coach) delete S.team.coach.uid; linkCoach(S.team); S.teamName = o.name || 'Import'; if (o.cc) S.cc = verCC(Object.assign(HFH.defaultCC(), HFH.migrateCC(o.cc))); save(); renderAll(); toast('Importiert'); } catch (e) { toast('Import fehlgeschlagen: ' + e.message); } });
 }
 
 // ---------------------------------------------------------------- simulation
@@ -27702,5 +27713,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=3"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=8" defer></script><script src="../com/lib.js?v=1" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=10" defer></script><script src="sharetake.js?v=1" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=3"></script><script src="scantake.js?v=3" defer></script><script src="konten.js?v=8" defer></script><script src="../com/lib.js?v=1" defer></script><script src="comtake.js?v=1" defer></script><script src="kontotake.js?v=10" defer></script><script src="sharetake.js?v=2" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
 </body></html>

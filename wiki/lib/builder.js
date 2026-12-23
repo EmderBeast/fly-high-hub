@@ -530,7 +530,7 @@
     try { return "HFHT1:" + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); } catch (e) { return ""; }
   }
   function decodeTeam(s) {
-    const o = JSON.parse(decodeURIComponent(escape(atob(String(s).trim().replace(/^HFHT1:/, "")))));
+    const o = HFHCom.safe(JSON.parse(decodeURIComponent(escape(atob(String(s).trim().replace(/^HFHT1:/, ""))))));   // Codes kommen von anderen: nur schlichte Werte (com/lib.js)
     const up = (a) => { if (!a || !charBy(a[0])) return null; const p = { id: a[0], lv: a[1] || 80 }; if (a[2]) p.stars = a[2]; if (a[3]) p.skill = { S1: a[3][0], S2: a[3][1], S3: a[3][2], S4: a[3][3] }; if (a[4]) p.memory = { id: a[4][0], lv: a[4][1], level: a[4][2] }; if (a[5]) p.pot = a[5]; return p; };
     const tm = { name: o.n || u().teamName(TB.list.length + 1), slots: {}, libero: up(o.l), bench: {}, coach: o.c || null };
     for (const [k, a] of Object.entries(o.s || {})) { const p = up(a); if (p && SLOTS.includes(k)) tm.slots[k] = p; }
