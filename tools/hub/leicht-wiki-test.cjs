@@ -140,6 +140,15 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   pruef(await w.locator('#rows tr').count() < 5 && /puddle/i.test(await w.locator('#rows').innerText()), 'Suche findet eine Exercising-Frage und öffnet sie', await w.locator('#rows').innerText());
   pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu();
 
+  // ---------- Ohne Netz gehen wie bisher alle Seiten, sobald der Service Worker die Seite kennt (zweiter Besuch): die übrigen Dateien kommen in Ruhe nach
+  console.log('Ohne Netz');
+  { const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); p = await c.newPage(); p.fehler = []; p.on('pageerror', (e) => p.fehler.push(e.message));
+    const besuch = async () => { await p.goto('about:blank'); await p.goto(BASE + '/#wiki/home'); await offen(); };
+    await besuch(); await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30000 }); await besuch(); holte = []; await warte(1000);
+    const frueh = holte.filter(([u]) => NIE.some((re) => re.test(u))).map(([u]) => u); await p.waitForFunction(() => localStorage.getItem('pwa:wiki'), null, { timeout: 60000 }); await c.setOffline(true); w = p.frames().find((x) => /\/wiki\//.test(x.url()));
+    const ohne = []; for (const [h, sel] of [['players', '#tab-players .pcard3'], ['sources', '#tab-sources .src-tbl'], ['formula', '#tab-formula .fx-grid'], ['diamond-calculator', '#srcBody tr'], ['exercising-questions', '#rows tr'], ['player-5104', 'h1.wk-h1'], ['release-plan', '.wk-rel tr']]) { await hin(h); await w.locator(sel).first().waitFor({ timeout: 8000 }).catch(() => ohne.push(h)); }
+    pruef(!frueh.length && !ohne.length, 'nach dem zweiten Besuch gehen alle Seiten ohne Netz, und das Nachladen beginnt erst in Ruhe', 'zu früh ' + frueh.join(' ') + ' fehlt ' + ohne.join(' ')); pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await c.close(); }
+
   // ---------- Team Builder: Feld sofort, Wertung mit Lade-Zustand, danach richtige Zahlen
   console.log('Team Builder');
   const Team = { cur: 0, list: [{ name: 'Test', slots: { 4: { id: 5201, lv: 80 }, 3: { id: 5301, lv: 70, stars: 5 }, 2: { id: 1101, lv: 80 } }, libero: null, bench: {}, coach: { id: roh.coaches[0].id, level: 15, pas: [] } }] };

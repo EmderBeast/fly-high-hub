@@ -125,6 +125,18 @@ window.HFHLade = (() => {
   const vorholen = () => { if (start && !(navigator.connection || {}).saveData) PLAN.artikel.forEach(vorab); };
   for (const z of new Set([window, parent])) try { for (const e of ["pointerdown", "keydown", "scroll", "wheel"]) z.addEventListener(e, vorholen, { capture: true, passive: true, once: true }); } catch (e) {}
 
+  // Ohne Netz sollen weiter alle Seiten gehen: Hat der Service Worker (sw.js) die Seite schon im Griff (ab dem zweiten Besuch), kommen die übrigen
+  // Dateien einmal am Tag nach, wenn Ruhe ist. Eine nach der anderen und nur in seinen Speicher, ausgeführt wird davon nichts.
+  async function vorrat() {
+    const heute = new Date().toISOString().slice(0, 10);
+    if (!(navigator.serviceWorker || {}).controller || (navigator.connection || {}).saveData) return;
+    try {
+      if (localStorage.getItem("pwa:wiki") === heute && await caches.match(adr("engine"))) return;   // Merker nur für dieses Gerät (hfh… ginge mit dem Konto mit)
+      for (const d of new Set([...Object.values(PLAN).flat(), ...Object.keys(ADR), "engine"])) if (!da.has(d)) await (await fetch(adr(d), { priority: "low" })).blob();
+      localStorage.setItem("pwa:wiki", heute);
+    } catch (e) {}   // abgebrochen: beim nächsten Besuch
+  }
+
   const schreibe = (d) => { if (!da.has(d)) document.write('<script src="' + adr(d) + '" onload="HFHLade.da(\'' + d + '\')"><\/script>'); };
   return { hier, kennt, fertig, zeige, dann, hole, holeAlle, wiederholt: () => echo,
     da: (d) => { da.add(d); },
@@ -133,7 +145,10 @@ window.HFHLade = (() => {
     // Alle Skripte sind da. Im Hub erst nach dem load aufbauen, dann gleich die richtige Seite: er blendet den Rahmen ohnehin erst 150 ms
     // danach ein, so läuft beides gleichzeitig. Setzt er die Seite dann selbst, steht sie schon da und es passiert nichts mehr.
     los() { if (imHub) return setTimeout(auf, 1500); start = true; zeige(); },
-    geladen() { if (imHub) setTimeout(auf); else if (!kennt(location.hash.slice(1))) location.hash = "wiki"; },   // ohne (gültige) Adresse: Startseite
+    geladen() {   // ohne (gültige) Adresse: Startseite
+      if (imHub) setTimeout(auf); else if (!kennt(location.hash.slice(1))) location.hash = "wiki";
+      setTimeout(vorrat, 5000);
+    },
     // Sprachwechsel: Hinweis in der neuen Sprache
     sprache() { const d = document.querySelector(".wartet > .lade"); if (d) hinweis(!!d.querySelector("button")); } };
 })();
