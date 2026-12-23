@@ -90,5 +90,7 @@ export async function onRequest({ request: req, env }) {
       if (left.state === "invited") return err("not_open", 409);
     } else return err("bad_op");
     return json({ duels: await duelsOf(db, u.id) });
-  } catch (e) { console.log("duel:", String(e && e.message || e).slice(0, 200)); return err("server", 500); }
+  } catch (e) {   // „off“ und nicht „server“: danach schickt jeder veröffentlichte Client sein Ergebnis noch einmal
+    console.log("duel:", String(e && e.message || e).slice(0, 200)); return err("off", 503);
+  }
 }

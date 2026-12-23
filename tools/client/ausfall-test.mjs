@@ -2,6 +2,7 @@
 // gespeichert, ein gescheiterter Versuch zählt nicht, und danach geht dieselbe Anfrage wieder. Jede Anfrage jedes Dienstes wird mit einem
 // Ausfall an jeder ihrer Abfragen geprüft, einmal vor und einmal nach der Wirkung (dann ist nur die Antwort verloren). Antwortet ein
 // Dienst trotz Ausfall mit 200, dann dasselbe wie sonst: „keine Freunde“ oder „nicht angemeldet“ wäre falsch. Ausnahmen: less in anfragen.mjs.
+// busy in anfragen.mjs: genau diese Antwort muss es sein, weil veröffentlichte Clients nur dann später noch einmal melden.
 // Aufruf: node tools/client/ausfall-test.mjs [Wort im Namen]
 import { w, F } from "./anfragen.mjs";
 let fails = 0; const say = console.log, ok = (c, m) => { say((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
@@ -37,7 +38,7 @@ const stand = () => JSON.stringify(saved.map(t => w.all(`SELECT * FROM "${t}"`))
 const plain = (x, less) => JSON.stringify(x, (k, v) => less.includes(k) ? undefined : typeof v === "number" && v > 1e9 ? 0 : v), same = (a, b, less) => plain(a, less) === plain(b, less);
 const quiet = o => { const { s, j } = o; return s === "geworfen" ? `Abbruch: ${j.error}` : `${s}${j && j.error ? " " + j.error : ""}`; };
 const fine = s => s === 200 || s === 204; let q = 0, runs = 0; const bad0 = regeln(); if (bad0.length) ok(false, "Ausgangslage: " + bad0);
-for (const [name, svc, query, o, { free, again = [], less = [] } = {}] of F) {
+for (const [name, svc, query, o, { free, again = [], less = [], busy } = {}] of F) {
   if (!name.includes(only)) continue;
   w.back(); const good = await w.call(svc, query, o), bad = new Set(); q += good.q;
   if (!fine(good.s)) { ok(false, `${name}: ohne Ausfall ${quiet(good)}`); continue; }
@@ -45,7 +46,7 @@ for (const [name, svc, query, o, { free, again = [], less = [] } = {}] of F) {
     w.back(); const was = again.length || free ? stand() : ""; w.fail.late = late; w.fail.at = k; const r = await w.call(svc, query, o); w.fail.at = 0; runs++;
     const at = `Abfrage ${k}${late ? " (Antwort verloren)" : ""}`;
     if (r.s === "geworfen" || (!fine(r.s) && !r.j)) bad.add(`${at}: ${quiet(r)}`);
-    if (r.s < 500 && !fine(r.s)) bad.add(`${at}: ${quiet(r)} statt eines Fehlers des Servers`);   // der Client meldet sich bei 401 sonst ab
+    if (busy ? !fine(r.s) && quiet(r) !== busy : r.s < 500 && !fine(r.s)) bad.add(`${at}: ${quiet(r)} statt ${busy || "eines Fehlers des Servers"}`);   // der Client meldet sich bei 401 sonst ab
     if (fine(r.s) && !same(r.j, good.j, less)) bad.add(`${at}: antwortet trotzdem, aber anders: ${JSON.stringify(r.j).slice(0, 200)}`);
     for (const m of regeln()) bad.add(`${at}: ${m}`);
     const did = (again.length || free) && stand() !== was;   // hat schon gewirkt, nur die Antwort fehlt

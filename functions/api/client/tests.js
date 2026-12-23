@@ -485,6 +485,8 @@ export async function onRequest({ request: req, env }) {
     }
     return err("method", 405);
   } catch (e) {
-    console.log("tests:", String(e && e.message || e).slice(0, 200)); return err("server", 500);
+    console.log("tests:", String(e && e.message || e).slice(0, 200));
+    // Meldungen aus dem Client: nach fünf Serverfehlern gibt er eine Gutschrift auf (gut zwei Minuten), nach 429 behält er sie und fragt weiter
+    return req.method === "POST" ? json({ error: "busy" }, 429, { "retry-after": "60" }) : err("server", 500);
   }
 }

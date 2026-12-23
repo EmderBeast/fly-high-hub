@@ -231,7 +231,7 @@ raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, 'd2', ${Date.n
 const bear2 = { authorization: "Bearer " + "v".repeat(30), origin: "" }, claim = (mh, h = bear) => call(tests, "/api/client/tests", { h, body: { op: "claim", mh, kind: "cc", srv: "gl" } });
 fresh(); await many(4, i => simUp(MH(i + 1))); await claim(MH(1)); raw.exec(`DELETE FROM st_claims`);   // die Matches und die Tabellen sind da
 const POST = raw.prepare(`SELECT id FROM com_posts LIMIT 1`).get().id, comCall = (p, body) => call(com, "/api/com/" + p, { h: ses, body });
-for (const [name, table, go, n1 = 1] of [
+for (const [name, table, go, n1 = 1, code = 500] of [
   ["Teilen", "shares", () => call(share, "/api/share", { body: { team: { slots: { a: 1 } } } })],
   ["Mitschnitt der App", "cap_parts", () => capUp()],
   ["Match für den Simulator", "client_simdata_parts", () => simUp(MH(904))],
@@ -242,11 +242,11 @@ for (const [name, table, go, n1 = 1] of [
   ["Meldung", "com_reports", () => comCall("report", { target: "p:" + POST, reason: "spam" })],
   ["Vorschlag im Client", "client_feedback", () => call(feedback, "/api/client/feedback", { h: bear, body: { text: "ein neuer Vorschlag" } })],
   ["Einladung", "client_invites", () => call(social, "/api/client/social", { h: bear, body: { op: "invite", code: "ABCD-EFGH" } })],
-  ["Match für die Testliste melden", "st_claims", () => claim(MH(2))]
+  ["Match für die Testliste melden", "st_claims", () => claim(MH(2)), 1, 429]   // nach 429 meldet der Client noch einmal, nach fünf 500 nicht mehr
 ]) {
   fresh(); fail.on = new RegExp(`INSERT.* INTO ${table}\\b`); const r = await go(), n = counted(); fail.on = null;
   const r2 = await go();
-  ok(r.s === 500 && n === 0 && good(r2) && counted() === n1, `${name}: Speichern schlägt fehl, der Versuch zählt nicht (${r.s}, ${n}), danach geht es wieder (${r2.s})`);
+  ok(r.s === code && n === 0 && good(r2) && counted() === n1, `${name}: Speichern schlägt fehl, der Versuch zählt nicht (${r.s}, ${n}), danach geht es wieder (${r2.s})`);
 }
 { const rs = await many(2, i => claim(MH(3), i ? bear : bear2)), own = raw.prepare(`SELECT uid FROM st_claims WHERE mh = ?`).get(MH(3)).uid;
   ok(sum(rs, good) === 1 && sum(rs, r => r.s === 409 && r.j.error === "taken") === 1 && good(rs[own === "d2" ? 0 : 1]), `beide Spieler melden dasselbe Match im selben Moment: einer bekommt es, der andere erfährt es (${rs.map(r => r.s).join(", ")})`);

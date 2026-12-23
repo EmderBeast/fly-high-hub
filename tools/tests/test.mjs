@@ -340,7 +340,7 @@ ok(l2.state === 1 && l2.pts === Math.ceil(by.get(BK).pts / 2) && (await list1())
   await botRun(); await decideIt(w.id, [{ k, st: "y" }]);
   fail.on = /INSERT OR IGNORE INTO st_ledger/; const broken = await claimIt(D9, w); fail.on = null;
   const none = (await mine(D9)).points, second = await claimIt(D9, w), third = await claimIt(D9, w);
-  ok(broken.error === "server" && none === 0 && second.state === 1 && second.pts > 0 && third.dup && third.pts === second.pts && (await mine(D9)).points === second.pts && (await list1()).n[k] === 1, `Gutschrift nach einem Ausfall nachgeholt, genau einmal (${second.pts} Punkte)`);
+  ok(broken.error === "busy" && none === 0 && second.state === 1 && second.pts > 0 && third.dup && third.pts === second.pts && (await mine(D9)).points === second.pts && (await list1()).n[k] === 1, `Gutschrift nach einem Ausfall nachgeholt, genau einmal (${second.pts} Punkte)`);
 }
 { // dasselbe an den anderen Stellen: ein Abbruch lässt nichts Halbes zurück, der nächste Versuch macht es ganz
   const w = upload("sea"), k = BK, stop = async (re, f) => { fail.on = re; const x = await f(); fail.on = null; return x; };
@@ -363,7 +363,7 @@ ok(de.credited.length === 0 && de.why === "not_yours" && (await list1("kr")).n["
 { // ohne Prüfung vor dem Zählen, Server beim Prüfen unbekannt: die erste Meldung bricht beim Merken ab, die zweite zählt trotzdem nur einmal
   env.TESTS_VERIFY = "0"; const w = upload(""), n1 = (await list1("tw")).n; await botRun();
   fail.on = /UPDATE st_scans SET srv/; const x = await claimIt(C, w, "tw"); fail.on = null; const y = await claimIt(C, w, "tw"), n2 = (await list1("tw")).n; delete env.TESTS_VERIFY;
-  ok(x.error === "server" && y.state === 1 && Object.keys(n2).length > 0 && Object.keys(n2).every((k) => n2[k] === (n1[k] || 0) + 1), "Match ohne bekannten Server: zählt nach einem Ausfall genau einmal");
+  ok(x.error === "busy" && y.state === 1 && Object.keys(n2).length > 0 && Object.keys(n2).every((k) => n2[k] === (n1[k] || 0) + 1), "Match ohne bekannten Server: zählt nach einem Ausfall genau einmal");
 }
 env.TESTS_VERIFY = "0"; const v5 = upload("jp"); await botRun(); delete env.TESTS_VERIFY;
 const jp0 = (await list1("jp")).n, K5 = Object.keys(jp0).find((k) => r.own.includes(k) && !((by.get(k).base || {}).jp));
