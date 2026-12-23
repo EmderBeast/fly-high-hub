@@ -11,7 +11,7 @@
     de: { h: "Pull-Planer", intro: "Trag bei jedem Banner ein, wie viele Züge du machen willst. Zuerst werden deine Tickets benutzt, dann die Diamanten, die du bis zum letzten Tag des Banners hast.",
       dia: "Diamanten jetzt", diaH: "aus „Dein Stand“ oben", tk: { sp: "SP-Tickets", ur: "UR-Tickets", mem: "Memory-Tickets" }, pity: (k) => `${k}-Pity`, left: (n) => `noch ${n} Züge bis sicher`,
       game: (d) => `Tickets, Pity und Diamanten aus dem Spiel übernommen (Login ${d}).`, pred: "🔮 Prognosen", predT: "Geschätzte Banner und vorhergesagte Events mitrechnen", hid: (n) => `${n} geschätzte Banner sind ausgeblendet. Schalte „Prognosen“ ein, um sie zu sehen.`,
-      f: { all: "Alle", sp: "SP", ur: "UR", mem: "Memory" }, clear: "Plan leeren", more: "Reserve und Gutscheine", res: "Diamanten-Reserve (nie darunter)", vc: "Kaffeemilch-Gutscheine schon da", vb: "Bananenmilch-Gutscheine schon da",
+      f: { all: "Alle", sp: "SP", ur: "UR", mem: "Memory" }, clear: "Plan leeren", undo: "Rückgängig", auto: 'Ohne Eintippen: Der <a href="/client/">HFH Client</a> und die App übernehmen Diamanten, Tickets und Pity aus deinem Login.', one: (a, b, c) => `Für eine Kopie: ${a} Züge in der Hälfte der Fälle, ${b} in 9 von 10, ${c} immer.`, more: "Reserve und Gutscheine", res: "Diamanten-Reserve (nie darunter)", vc: "Kaffeemilch-Gutscheine schon da", vb: "Bananenmilch-Gutscheine schon da",
       none: "Noch keine Züge geplant. Trag unten bei einem Banner eine Zahl ein.", have: (t, d, p) => `Du hast gerade ${t} SP-Tickets und ${d} Diamanten. Das sind ${p} SP-Züge.`,
       plan: (n, a, b, c) => `Plan: ${n} Züge, ${a} mit Tickets und ${b} mit Diamanten (${c} Diamanten)`, good: "Deine Tickets und Diamanten reichen für den ganzen Plan.", bad: (n, d) => `Dir fehlen ${n} Züge (${d} Diamanten). Plane weniger Züge oder spar länger.`, end: "Am Ende übrig", ev: "aus Events bis dahin",
       live: (d) => `läuft bis ${d}`, est: "Prognose", nw: "NEU", rr: "RERUN", pulls: "Züge", q90: "1 Kopie 90 %", sure: "Sicher", free: "Gratis-Kopie", max: "Alles", zero: "0",
@@ -27,7 +27,7 @@
     en: { h: "Pull planner", intro: "Type how many pulls you want on each banner. Your tickets are used first, then the diamonds you have by the last day of the banner.",
       dia: "Diamonds now", diaH: "from “Your count” above", tk: { sp: "SP tickets", ur: "UR tickets", mem: "Memory tickets" }, pity: (k) => `${k} pity`, left: (n) => `${n} pulls to the guaranteed one`,
       game: (d) => `Tickets, pity and diamonds taken from the game (login ${d}).`, pred: "🔮 Forecasts", predT: "Count estimated banners and predicted events", hid: (n) => `${n} estimated banners are hidden. Turn on “Forecasts” to see them.`,
-      f: { all: "All", sp: "SP", ur: "UR", mem: "Memory" }, clear: "Clear plan", more: "Reserve and vouchers", res: "Diamond reserve (never go below)", vc: "Coffee milk vouchers you have", vb: "Banana milk vouchers you have",
+      f: { all: "All", sp: "SP", ur: "UR", mem: "Memory" }, clear: "Clear plan", undo: "Undo", auto: 'No typing: the <a href="/client/">HFH Client</a> and the app take diamonds, tickets and pity from your login.', one: (a, b, c) => `For one copy: ${a} pulls half of the time, ${b} in 9 of 10, ${c} always.`, more: "Reserve and vouchers", res: "Diamond reserve (never go below)", vc: "Coffee milk vouchers you have", vb: "Banana milk vouchers you have",
       none: "No pulls planned yet. Type a number at a banner below.", have: (t, d, p) => `You have ${t} SP tickets and ${d} diamonds at the moment. That is ${p} SP pulls.`,
       plan: (n, a, b, c) => `Plan: ${n} pulls, ${a} with tickets and ${b} with diamonds (${c} diamonds)`, good: "Your tickets and diamonds are enough for the whole plan.", bad: (n, d) => `You are ${n} pulls short (${d} diamonds). Plan fewer pulls or save longer.`, end: "Left at the end", ev: "from events until then",
       live: (d) => `running until ${d}`, est: "Forecast", nw: "NEW", rr: "RERUN", pulls: "Pulls", q90: "1 copy 90%", sure: "Guaranteed", free: "Free copy", max: "Max", zero: "0",
@@ -43,7 +43,7 @@
     es: { h: "Planificador de tiradas", intro: "Escribe en cada banner cuántas tiradas quieres hacer. Primero se usan tus tickets, después los diamantes que tendrás el último día del banner.",
       dia: "Diamantes ahora", diaH: "de tu saldo de arriba", tk: { sp: "tickets SP", ur: "tickets UR", mem: "tickets de memoria" }, pity: (k) => `Pity ${k}`, left: (n) => `faltan ${n} tiradas para la garantizada`,
       game: (d) => `Tickets, pity y diamantes tomados del juego (login ${d}).`, pred: "🔮 Predicciones", predT: "Contar banners estimados y eventos previstos", hid: (n) => `Hay ${n} banners estimados ocultos. Activa “Predicciones” para verlos.`,
-      f: { all: "Todos", sp: "SP", ur: "UR", mem: "Memoria" }, clear: "Vaciar plan", more: "Reserva y vales", res: "Reserva de diamantes (nunca por debajo)", vc: "Vales de leche con café que tienes", vb: "Vales de leche de plátano que tienes",
+      f: { all: "Todos", sp: "SP", ur: "UR", mem: "Memoria" }, clear: "Vaciar plan", undo: "Deshacer", auto: 'Sin escribir: el <a href="/client/">HFH Client</a> y la app toman diamantes, tickets y pity de tu login.', one: (a, b, c) => `Para una copia: ${a} tiradas en la mitad de los casos, ${b} en 9 de 10, ${c} siempre.`, more: "Reserva y vales", res: "Reserva de diamantes (nunca por debajo)", vc: "Vales de leche con café que tienes", vb: "Vales de leche de plátano que tienes",
       none: "Aún no hay tiradas planeadas. Escribe un número en un banner de abajo.", have: (t, d, p) => `Ahora tienes ${t} tickets SP y ${d} diamantes. Son ${p} tiradas SP.`,
       plan: (n, a, b, c) => `Plan: ${n} tiradas, ${a} con tickets y ${b} con diamantes (${c} diamantes)`, good: "Tus tickets y diamantes alcanzan para todo el plan.", bad: (n, d) => `Te faltan ${n} tiradas (${d} diamantes). Planea menos tiradas o ahorra más tiempo.`, end: "Queda al final", ev: "de eventos hasta entonces",
       live: (d) => `activo hasta el ${d}`, est: "Predicción", nw: "NUEVO", rr: "RERUN", pulls: "Tiradas", q90: "1 copia 90 %", sure: "Segura", free: "Copia gratis", max: "Todo", zero: "0",
@@ -59,7 +59,7 @@
     fr: { h: "Planificateur de tirages", intro: "Écris pour chaque bannière combien de tirages tu veux faire. Tes tickets servent d'abord, puis les diamants que tu auras le dernier jour de la bannière.",
       dia: "Diamants maintenant", diaH: "de ton solde ci-dessus", tk: { sp: "tickets SP", ur: "tickets UR", mem: "tickets mémoire" }, pity: (k) => `Pity ${k}`, left: (n) => `encore ${n} tirages avant le garanti`,
       game: (d) => `Tickets, pity et diamants repris du jeu (connexion ${d}).`, pred: "🔮 Prévisions", predT: "Compter les bannières estimées et les événements prévus", hid: (n) => `${n} bannières estimées sont masquées. Active « Prévisions » pour les voir.`,
-      f: { all: "Toutes", sp: "SP", ur: "UR", mem: "Mémoire" }, clear: "Vider le plan", more: "Réserve et bons", res: "Réserve de diamants (jamais en dessous)", vc: "Bons de lait au café que tu as", vb: "Bons de lait à la banane que tu as",
+      f: { all: "Toutes", sp: "SP", ur: "UR", mem: "Mémoire" }, clear: "Vider le plan", undo: "Annuler", auto: "Sans rien taper : le <a href=\"/client/\">HFH Client</a> et l'appli reprennent diamants, tickets et pity de ta connexion.", one: (a, b, c) => `Pour une copie : ${a} tirages une fois sur deux, ${b} dans 9 cas sur 10, ${c} toujours.`, more: "Réserve et bons", res: "Réserve de diamants (jamais en dessous)", vc: "Bons de lait au café que tu as", vb: "Bons de lait à la banane que tu as",
       none: "Aucun tirage prévu. Écris un nombre sur une bannière ci-dessous.", have: (t, d, p) => `Tu as ${t} tickets SP et ${d} diamants en ce moment. Cela fait ${p} tirages SP.`,
       plan: (n, a, b, c) => `Plan : ${n} tirages, ${a} avec des tickets et ${b} avec des diamants (${c} diamants)`, good: "Tes tickets et diamants suffisent pour tout le plan.", bad: (n, d) => `Il te manque ${n} tirages (${d} diamants). Prévois moins de tirages ou épargne plus longtemps.`, end: "Reste à la fin", ev: "des événements d'ici là",
       live: (d) => `en cours jusqu'au ${d}`, est: "Prévision", nw: "NOUVEAU", rr: "RERUN", pulls: "Tirages", q90: "1 copie 90 %", sure: "Garanti", free: "Copie gratuite", max: "Tout", zero: "0",
@@ -75,7 +75,7 @@
     pt: { h: "Planejador de giros", intro: "Escreva em cada banner quantos giros você quer fazer. Primeiro são usados seus tickets, depois os diamantes que você terá no último dia do banner.",
       dia: "Diamantes agora", diaH: "do seu saldo acima", tk: { sp: "tickets SP", ur: "tickets UR", mem: "tickets de memória" }, pity: (k) => `Pity ${k}`, left: (n) => `faltam ${n} giros para o garantido`,
       game: (d) => `Tickets, pity e diamantes trazidos do jogo (login ${d}).`, pred: "🔮 Previsões", predT: "Contar banners estimados e eventos previstos", hid: (n) => `${n} banners estimados estão ocultos. Ative “Previsões” para vê-los.`,
-      f: { all: "Todos", sp: "SP", ur: "UR", mem: "Memória" }, clear: "Limpar plano", more: "Reserva e vales", res: "Reserva de diamantes (nunca abaixo)", vc: "Vales de leite com café que você tem", vb: "Vales de leite de banana que você tem",
+      f: { all: "Todos", sp: "SP", ur: "UR", mem: "Memória" }, clear: "Limpar plano", undo: "Desfazer", auto: 'Sem digitar: o <a href="/client/">HFH Client</a> e o app trazem diamantes, tickets e pity do seu login.', one: (a, b, c) => `Para uma cópia: ${a} giros em metade dos casos, ${b} em 9 de 10, ${c} sempre.`, more: "Reserva e vales", res: "Reserva de diamantes (nunca abaixo)", vc: "Vales de leite com café que você tem", vb: "Vales de leite de banana que você tem",
       none: "Nenhum giro planejado ainda. Escreva um número em um banner abaixo.", have: (t, d, p) => `Você tem ${t} tickets SP e ${d} diamantes agora. São ${p} giros SP.`,
       plan: (n, a, b, c) => `Plano: ${n} giros, ${a} com tickets e ${b} com diamantes (${c} diamantes)`, good: "Seus tickets e diamantes bastam para o plano inteiro.", bad: (n, d) => `Faltam ${n} giros (${d} diamantes). Planeje menos giros ou guarde por mais tempo.`, end: "Sobra no fim", ev: "de eventos até lá",
       live: (d) => `ativo até ${d}`, est: "Previsão", nw: "NOVO", rr: "RERUN", pulls: "Giros", q90: "1 cópia 90 %", sure: "Garantido", free: "Cópia grátis", max: "Tudo", zero: "0",
@@ -189,20 +189,29 @@
 
   function resHtml(b, r, x) {
     const tk = x.tk[b.t], cap = C.CURVE[b.t].cap;
-    if (!r.want) return `<b class="pp-main">${x.empty}</b><p>${x.here(num(r.left), num(r.tixIn), tk, num(r.max))}</p>`;
+    if (!r.want) return `<b class="pp-main">${x.empty}</b><p>${x.here(num(r.left), num(r.tixIn), tk, num(r.max))}</p><p class="hint">${x.one(r.nd.half, r.nd.p90, r.nd.sure)}</p>`;
     const rw = chips(r.rew, b.t, x);
     return `<b class="pp-main">${[r.fromTix && x.ut(num(r.fromTix)), r.fromDia && x.ud(num(r.fromDia), num(r.dia))].filter(Boolean).join(" + ") || x.here(num(r.left), num(r.tixIn), tk, num(r.max))}</b><p class="${r.missPulls ? "pp-bad" : "pp-ok"}">${r.missPulls ? x.no(num(r.missPulls), num(r.missDia), num(r.made)) : x.ok}</p>
       <p class="pp-odds"><b>${pct(r.any)}</b> ${x.ch} · <b>${num(r.exp, 1)}</b> ${x.av}${r.sure ? ` · <b>${r.sure}</b> ${x.gu}` : ""}</p><p>${x.aft(num(r.left), num(r.tixLeft), tk, num(r.pityAvg), cap)}</p>${rw ? `<div class="pp-chips" aria-label="${esc(x.rew)}">${rw}</div>` : ""}`;
   }
   const quick = (b, r, x) => [[r.nd.p90, `${x.q90} (${r.nd.p90})`], [r.nd.sure, `${x.sure} (${r.nd.sure})`]].concat(b.t === "mem" ? [] : [[200, `${x.free} (200)`]], [[r.max, `${x.max} (${num(r.max)})`], [0, x.zero]])
     .map(([n, l]) => `<button type="button" class="h-btn quiet s" data-ppq="${n}"${n && n === r.want ? ' aria-pressed="true"' : ""}>${l}</button>`).join("");
+  // Wann ein Banner wirklich endet (Uhrzeit des Spielers, wie im Client). Der Kern rechnet mit dem letzten Spieltag, der endet um 6:00 UTC des nächsten Tages.
+  let ends = null;
+  function endAt(b) {
+    if (!ends) { ends = {}; const R = window.HFH_REL, M = window.HFH_MEMB; ((R && R.gl) || []).forEach((y) => { const d = y.s.slice(0, 10); ends[d + "-sel" + y.id] = y.e; (y.c || []).forEach((c) => (ends[d + "-" + c] = y.e)); });
+      ((M && M.gl) || []).forEach((y) => { const d = y.s.slice(0, 10); ends[d + "-msel" + y.id] = y.e; (y.m || []).forEach((m) => (ends[d + "-m" + m] = y.e)); }); }
+    const e = !b.est && ends[b.k]; return new Date(e && e.length > 10 ? Date.parse(e + "Z") : (b.e + 1) * 864e5 + 216e5 - 6e4);
+  }
+  const endD = (b, y) => endAt(b).toLocaleDateString(L(), Object.assign({ day: "2-digit", month: "2-digit" }, y ? { year: "2-digit" } : {}));
+  const endT = (b) => endD(b) + ", " + endAt(b).toLocaleTimeString(L(), { hour: "2-digit", minute: "2-digit" });
   const NEAR = 8;
   const far = (c) => { const o = {}; let n = 0; c.list.forEach((b, i) => { if (i >= NEAR && !(P.want[b.k] > 0)) { o[b.k] = 1; n++; } }); return { o, n }; };
   function card(b, r, x, M) {
-    const id = picked(b), nm = nameOf(b, x, M), title = b.name ? b.name[L()] || b.name.en || "" : "", when = b.on ? x.live(day(b.e)) : `${b.est ? "≈ " : ""}${day(b.s)} ${{ de: "bis", en: "to", fr: "au" }[L()] || "a"} ${day(b.e, 1)}`;
+    const id = picked(b), nm = nameOf(b, x, M), title = b.name ? b.name[L()] || b.name.en || "" : "", when = b.on ? x.live(endT(b)) : `${b.est ? "≈ " : ""}${day(b.s)} ${{ de: "bis", en: "to", fr: "au" }[L()] || "a"} ${endD(b, 1)}`;
     const sel = b.sel ? `<div class="pp-sel" role="group" aria-label="${esc(b.t === "mem" ? x.selM : x.selH)}"><span class="hint">${b.t === "mem" ? x.selM : x.selH}</span><div class="pp-selg">${order(b.sel, b.t === "mem").map((i) => `<button type="button" data-ppsel="${i}" aria-pressed="${i === id}" title="${esc(b.t === "mem" ? M[i] || i : cName(i))}" aria-label="${esc(b.t === "mem" ? M[i] || i : cName(i))}">${pic(b, i)}</button>`).join("")}</div></div>` : "";
     return `<article class="pp-card${r.want ? " on" : ""}" data-k="${esc(b.k)}"><div class="pp-pic">${id ? pic(b, id) : `<span class="pp-face pp-${b.t}"><b aria-hidden="true">?</b></span>`}</div>
-      <div class="pp-who"><div class="pp-when${b.on ? " live" : ""}">${when}</div><h3>${esc(nm)}</h3><div class="pp-tags"><span class="h-tag ${b.t === "mem" ? "ssr" : b.t}">${KN[b.t]}</span>${b.est ? `<span class="h-tag warn">${x.est}</span>` : b.t === "mem" || b.sel ? "" : `<span class="h-tag">${b.rr ? x.rr : x.nw}</span>`}${title ? `<span class="hint">${esc(title)}</span>` : ""}</div></div>
+      <div class="pp-who"><div class="pp-when${b.on ? " live" : ""}">${when}</div><h3>${esc(nm)}</h3><div class="pp-tags"><span class="h-tag ${b.t === "mem" ? "ssr" : b.t}">${b.t === "mem" ? x.f.mem : KN[b.t]}</span>${b.est ? `<span class="h-tag warn">${x.est}</span>` : b.t === "mem" || b.sel ? "" : `<span class="h-tag">${b.rr ? x.rr : x.nw}</span>`}${title ? `<span class="hint">${esc(title)}</span>` : ""}</div></div>
       <div class="pp-in"><label class="field"><span>${x.pulls}</span><input type="number" inputmode="numeric" min="0" max="${C.PULL_MAX}" step="1" data-ppn value="${r.want || ""}" placeholder="0" aria-label="${esc(x.pulls + ": " + nm)}"></label><div class="pp-q">${quick(b, r, x)}</div></div>
       <div class="pp-res">${resHtml(b, r, x)}</div>${sel}</article>`;
   }
@@ -238,33 +247,42 @@
   }
   const tryHtml = (c, x, M) => `<p><button class="h-btn" type="button" data-pptry>${seed ? x.again : x.tryB}</button></p>${seed ? `<ul class="pp-try">${tryOut(c, seed).map((r) => `<li><b>${esc(nameOf(r.b, x, M))}</b>: ${r.log.length ? r.log.map((e) => x[e[0]](e[1])).join(", ") : x.noC}<div class="hint">${x.got(num(r.n), r.got)} · ${x.pity(KN[r.b.t])} ${r.pity}</div></li>`).join("")}</ul>` : ""}`;
   const ladder = (x) => ["sp", "ur"].map((k) => `<h4>${KN[k]}</h4><div class="tablewrap"><table class="bp"><thead><tr><th class="num">${x.ladZ}</th>${C.REW[k].map(([n]) => `<th class="num">${n}</th>`).join("")}</tr></thead><tbody><tr><td></td>${C.REW[k].map(([, it, q]) => `<td class="num" title="${esc(itN(x, it, k))}">${ico(it, k)}<div>×${q}</div></td>`).join("")}</tr></tbody></table></div>`).join("");
-  const subs = (x) => ["sp", "ur", "mem"].map((k) => x.left(C.CURVE[k].cap - pity()[k]));
+  const wants = () => Object.keys(P.want).length > 0, undoable = () => !wants() && !!P.undo && Object.keys(P.undo).length > 0;
+  // Kacheln für Tickets und Pity oben in „Dein Stand“, neben den Diamanten (wie auf der Seite „Pull-Planer“ im Client)
+  function tiles(c, x) {
+    const box = document.getElementById("ppTiles"), note = document.getElementById("kontoNote"); if (!box) return;
+    const sub = (k) => x.left(C.CURVE[k].cap - pity()[k]);
+    if (box.dataset.l !== L()) { box.dataset.l = L();
+      const f = (k, l, v, max) => `<label class="field"><span>${l}</span><input type="number" inputmode="numeric" min="0" max="${max}" step="1" data-pp="${k}" value="${v}"></label>`;
+      box.innerHTML = ["sp", "ur", "mem"].map((k) => `<div class="pp-tile"><div class="pp-two">${f(TKEY[k], x.tk[k], have()[k], 99999)}${f(PKEY[k], x.pity(k === "mem" ? x.f.mem : KN[k]), pity()[k], C.CURVE[k].cap - 1)}</div><small data-ppl="${k}">${sub(k)}</small></div>`).join("");
+    } else for (const k in TKEY) { const v = { [TKEY[k]]: have()[k], [PKEY[k]]: pity()[k] };
+      for (const n in v) { const el = box.querySelector(`[data-pp="${n}"]`); if (el && el !== document.activeElement && el.value !== String(v[n])) el.value = v[n]; }
+      const el = box.querySelector(`[data-ppl="${k}"]`), h = sub(k); if (el && el.innerHTML !== h) el.innerHTML = h; }
+    if (note) { const h = P.kontoT ? x.game(new Date(P.kontoT).toLocaleString(L(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })) : x.auto; if (note.innerHTML !== h) note.innerHTML = h; }
+  }
 
   function render() {
     const box = document.getElementById("ppPanel"); if (!box || !window.HFHDia) return;
-    const x = t(), c = (last = compute()), N = clamp;
+    const x = t(), c = (last = compute()), N = clamp; tiles(c, x);
     if (window.HFHPacks) window.HFHPacks.render(c.pr, P.want);
     if (!c.list.length) { box.innerHTML = `<h2>${x.h}</h2><p class="hint">${x.none2}</p>`; sig = ""; return; }
     const M = MEM(), s = JSON.stringify([L(), c.list.map((b) => [b.k, b.on]), P.sel, hidden, Object.keys(M).length]);
     if (s === sig && box.querySelector && box.querySelector(".pp-cards")) return refresh(box, c, x, M);
-    sig = s; const kinds = ["sp", "ur", "mem"].filter((k) => k !== "mem" || c.list.some((b) => b.t === "mem")), sb = subs(x);
+    sig = s; const kinds = ["sp", "ur", "mem"].filter((k) => k !== "mem" || c.list.some((b) => b.t === "mem"));
     const fld = (k, l, v, max, step) => `<label class="field"><span>${l}</span><input type="number" inputmode="numeric" min="0"${max ? ` max="${max}"` : ""} step="${step || 1}" data-pp="${k}" value="${v}"></label>`;
     const det = (k, h, body) => `<details class="pp-det" data-ppd="${k}"><summary>${h}</summary><div>${body}</div></details>`;
     box.innerHTML = `<h2>${x.h}</h2><p class="hint pp-lead">${x.intro}</p>
-      <div class="pp-tiles"><div class="pp-tile"><span>${x.dia}</span><b data-ppt="dia">${num(c.i.have.dia)}</b><small>${x.diaH}</small></div>${["sp", "ur", "mem"].map((k, i) => `<div class="pp-tile"${kinds.includes(k) ? "" : " hidden"}><div class="pp-two">${fld(TKEY[k], x.tk[k], have()[k], 99999)}${fld(PKEY[k], x.pity(k === "mem" ? x.f.mem : KN[k]), pity()[k], C.CURVE[k].cap - 1)}</div><small data-ppl="${k}">${sb[i]}</small></div>`).join("")}</div>
-      ${P.kontoT ? `<p class="hint">${x.game(new Date(P.kontoT).toLocaleString(L(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))}</p>` : ""}
-      <div class="pp-bar"><label class="pp-sw"><input type="checkbox" data-pppred${pred() ? " checked" : ""}><span><b>${x.pred}</b><small>${x.predT}</small></span></label>
-        <div class="pp-f" role="group">${["all"].concat(kinds).map((k) => `<button type="button" class="h-btn quiet s" data-ppf="${k}" aria-pressed="${flt === k}">${x.f[k]}</button>`).join("")}</div><button type="button" class="h-btn quiet s" data-ppclear>${x.clear}</button></div>
       <div class="pp-sum" aria-live="polite">${sumHtml(c, x)}</div>
+      <div class="pp-bar"><label class="pp-sw"><input type="checkbox" data-pppred${pred() ? " checked" : ""}><span><b>${x.pred}</b><small>${x.predT}</small></span></label>
+        <div class="pp-f" role="group">${["all"].concat(kinds).map((k) => `<button type="button" class="h-btn quiet s" data-ppf="${k}" aria-pressed="${flt === k}">${x.f[k]}</button>`).join("")}</div><button type="button" class="h-btn quiet s" data-ppclear${wants() ? "" : " hidden"}>${x.clear}</button><button type="button" class="h-btn quiet s" data-ppundo${undoable() ? "" : " hidden"}>${x.undo}</button></div>
       <div class="pp-cards" data-f="${flt}" data-all="${all ? 1 : 0}">${c.list.map((b) => card(b, c.R.byKey[b.k], x, M).replace("<article ", `<article data-t="${b.t}"${far(c).o[b.k] ? " data-far" : ""} `)).join("")}</div>${far(c).n ? `<p class="pp-more"><button type="button" class="h-btn" data-ppall aria-expanded="${all}">${all ? x.less : x.show(c.list.length)}</button></p>` : ""}${hidden ? `<p class="hint">${x.hid(hidden)}</p>` : ""}
       ${det("rew", x.rewH, rewHtml(c, x))}${det("flow", x.flow, chart(c, x))}${det("try", x.tryH, tryHtml(c, x, M))}
       ${det("more", x.more, `<div class="cp-grid">${fld("res", x.res, N(P.res, 0, 1e9), 1e9, 150)}${fld("vc", x.vc, N(P.vc, 0, 99999), 99999)}${fld("vb", x.vb, N(P.vb, 0, 99999), 99999)}</div>`)}${det("lad", x.lad, ladder(x))}${det("rules", x.rules, `<p class="note">${x.note}</p>`)}`;
   }
   // Nur Zahlen austauschen, damit beim Tippen das Feld den Fokus behält
   function refresh(box, c, x, M) {
-    const q = (s) => box.querySelector(s), set = (el, h) => { if (el && el.innerHTML !== h) el.innerHTML = h; }, val = (el, v) => { if (el && el !== document.activeElement && el.value !== String(v)) el.value = v; };
-    set(q('[data-ppt="dia"]'), num(c.i.have.dia)); subs(x).forEach((s, i) => set(q(`[data-ppl="${["sp", "ur", "mem"][i]}"]`), s));
-    for (const k in TKEY) { val(q(`[data-pp="${TKEY[k]}"]`), have()[k]); val(q(`[data-pp="${PKEY[k]}"]`), pity()[k]); }
+    const q = (s) => box.querySelector(s), hide = (el, h) => { if (el && el.hidden !== h) el.hidden = h; }, set = (el, h) => { if (el && el.innerHTML !== h) el.innerHTML = h; }, val = (el, v) => { if (el && el !== document.activeElement && el.value !== String(v)) el.value = v; };
+    hide(q("[data-ppclear]"), !wants()); hide(q("[data-ppundo]"), !undoable());
     const pr = q("[data-pppred]"); if (pr) pr.checked = pred(); set(q(".pp-sum"), sumHtml(c, x));
     c.list.forEach((b) => { const el = q(`.pp-card[data-k="${b.k}"]`), r = c.R.byKey[b.k]; if (!el) return; el.classList.toggle("on", !!r.want); set(el.querySelector(".pp-res"), resHtml(b, r, x)); val(el.querySelector("[data-ppn]"), r.want || "");
       const old = el.querySelector(".pp-q"), a = document.activeElement, i = old.contains(a) ? [...old.children].indexOf(a) : -1, h = quick(b, r, x); if (old.innerHTML !== h) { old.innerHTML = h; if (i >= 0 && old.children[i]) old.children[i].focus({ preventScroll: true }); } });
@@ -273,13 +291,13 @@
   const later = (ms) => { clearTimeout(later.t); later.t = setTimeout(() => { try { render(); if (window.HFHCharRender) window.HFHCharRender(); } catch (e) { console.warn("pullplan", e); } }, ms); };
   const setWant = (k, n) => { n = clamp(n, 0, C.PULL_MAX); if (n) P.want[k] = n; else delete P.want[k]; save(); };
   document.addEventListener("input", (e) => {
-    const el = e.target; if (!el.closest || !el.closest("#ppPanel")) return;
+    const el = e.target; if (!el.closest || !el.closest("#ppPanel, #ppTiles")) return;
     if (el.hasAttribute("data-ppn")) { setWant(el.closest("[data-k]").dataset.k, el.value); later(120); return; }
     const k = el.dataset.pp; if (!k) return; const max = { pity: 139, pityU: 139, pityM: 99, res: 1e9 }[k] || 99999;
     P[k] = clamp(el.value, 0, max); save(); later(200);
   });
   document.addEventListener("change", (e) => {
-    const el = e.target; if (!el.closest || !el.closest("#ppPanel")) return;
+    const el = e.target; if (!el.closest || !el.closest("#ppPanel, #ppTiles")) return;
     if (el.hasAttribute("data-ppn")) { const v = clamp(el.value, 0, C.PULL_MAX); el.value = v || ""; }
     else if (el.dataset.pp) el.value = P[el.dataset.pp];
     else if (el.hasAttribute("data-pppred")) { const c = EV() && EV().cfg(); if (c) { c.pred = el.checked; P.pred = 2; save(); if (EV().reset) EV().reset(); window.HFHDia.update(); } render(); const n = document.querySelector("[data-pppred]"); if (n) n.focus({ preventScroll: true }); }
@@ -290,7 +308,8 @@
     else if (d.ppsel) { P.sel[k] = P.sel[k] === +d.ppsel ? 0 : +d.ppsel; save(); render(); const n = document.querySelector(`.pp-card[data-k="${k}"] [data-ppsel="${d.ppsel}"]`); if (n) n.focus({ preventScroll: true }); }
     else if (d.ppf) { flt = d.ppf; document.querySelector("#ppPanel .pp-cards").dataset.f = flt; const mo = document.querySelector("#ppPanel .pp-more"); if (mo) mo.hidden = flt !== "all"; document.querySelectorAll("#ppPanel [data-ppf]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.ppf === flt)); }
     else if (el.hasAttribute("data-ppall")) { all = !all; document.querySelector("#ppPanel .pp-cards").dataset.all = all ? 1 : 0; el.setAttribute("aria-expanded", all); el.textContent = all ? t().less : t().show(last.list.length); }
-    else if (el.hasAttribute("data-ppclear")) { if (Object.keys(P.want).length) P.undo = P.want; P.want = {}; save(); render(); }
+    else if (el.hasAttribute("data-ppclear")) { if (wants()) P.undo = P.want; P.want = {}; save(); render(); const n = document.querySelector("#ppPanel [data-ppundo]"); if (n) n.focus({ preventScroll: true }); }
+    else if (el.hasAttribute("data-ppundo")) { if (undoable()) P.want = P.undo; delete P.undo; save(); render(); const n = document.querySelector("#ppPanel [data-ppclear]"); if (n) n.focus({ preventScroll: true }); }
     else if (el.hasAttribute("data-pptry")) { seed = (Math.random() * 4294967296) >>> 0 || 1; render(); const n = document.querySelector("#ppPanel [data-pptry]"); if (n) n.focus({ preventScroll: true }); }
   });
   // Bei jeder Änderung im Diamanten-Rechner (Stand, Einnahmen, Sprache) mitrechnen
@@ -298,11 +317,12 @@
   window.HFHcp = function () { if (prev) prev.apply(this, arguments); try { render(); } catch (e) { console.warn("pullplan", e); } };
   window.HFHPullRender = render;
   // Plan setzen (Charakter-Planer) und für Tests (Node/Konsole)
-  window.HFHPull = { set: (k, n) => { setWant(k, n); render(); }, state: () => P, banners, input, have, pity, last: () => last };
+  window.HFHPull = { endAt, endD, endT, reveal: (k) => { const b = last && last.list.find((o) => o.k === k); if (!b) return; if (flt !== "all" && flt !== b.t) flt = "all"; sig = ""; render(); const el = document.querySelector(`#ppPanel .pp-card[data-k="${k}"]`); if (!el) return;
+    el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); const f = el.querySelector("[data-ppn]"); if (f) f.focus({ preventScroll: true }); }, set: (k, n) => { setWant(k, n); render(); }, state: () => P, predSet: () => { P.pred = 2; save(); }, banners, input, have, pity, last: () => last };
   window.HFHPullSim = { rng, tryOut, compute, REW: C.REW };
   const st = document.createElement("style");
-  st.textContent = "#ppPanel .pp-lead{margin-top:0}#ppPanel .pp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}#ppPanel .pp-tile{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}#ppPanel .pp-tile[hidden]{display:none}" +
-    "#ppPanel .pp-tile>span{color:#a9bcc4;font-size:.86rem}#ppPanel .pp-tile>b{font-size:1.7rem;line-height:1.3}#ppPanel .pp-tile small{color:#a9bcc4}#ppPanel .pp-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}#ppPanel .pp-tile .field{margin:0;min-width:0}#ppPanel .pp-tile input{width:100%;min-width:0}" +
+  st.textContent = "#ppTiles{display:contents}#standPanel .pp-tile .field>span{text-transform:none;letter-spacing:0;font-size:.84rem;white-space:nowrap}#standPanel .pp-dia input{font-size:1.5rem;font-weight:800;padding-top:4px;padding-bottom:4px}#ppPanel .pp-lead{margin:0 0 12px}#standPanel .pp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}#standPanel .pp-tile{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}#standPanel .pp-tile[hidden]{display:none}" +
+    "#standPanel .pp-tile>span{color:#a9bcc4;font-size:.86rem}#standPanel .pp-tile>b{font-size:1.7rem;line-height:1.3}#standPanel .pp-tile small{color:#a9bcc4}#standPanel .pp-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}#standPanel .pp-tile .field{margin:0;min-width:0}#standPanel .pp-tile input{width:100%;min-width:0}" +
     "#ppPanel .pp-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0}#ppPanel .pp-sw{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;margin-right:auto}#ppPanel .pp-sw input{width:22px;height:22px;flex:none}#ppPanel .pp-sw small{display:block;color:#a9bcc4}#ppPanel .pp-f{display:flex;flex-wrap:wrap;gap:6px}" +
     "#ppPanel .h-btn[aria-pressed=true]{border-color:#46e0dc;color:#46e0dc}#ppPanel .pp-sum{padding:14px 16px;border-radius:12px;border:1px solid rgba(70,224,220,.45);background:rgba(70,224,220,.07);margin:0 0 14px}#ppPanel .pp-sum p{margin:4px 0 0}#ppPanel .pp-main{font-size:1.05rem}" +
     "#ppPanel .pp-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}#ppPanel .pp-card>*{min-width:0}#ppPanel .pp-cards[data-f=all][data-all=\"0\"]>[data-far]{display:none}#ppPanel .pp-more{text-align:center}#ppPanel .pp-cards[data-f=sp]>:not([data-t=sp]),#ppPanel .pp-cards[data-f=ur]>:not([data-t=ur]),#ppPanel .pp-cards[data-f=mem]>:not([data-t=mem]){display:none}" +
@@ -313,7 +333,7 @@
     "#ppPanel .pp-res p{margin:4px 0 0;color:#c4d3d9}#ppPanel .pp-res p.pp-ok,#ppPanel .pp-sum p.pp-ok{color:#5fe3a1;font-weight:700}#ppPanel .pp-res p.pp-bad,#ppPanel .pp-sum p.pp-bad{color:#ff8f8f;font-weight:700}#ppPanel .pp-chips{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px}#ppPanel .pp-chip{display:inline-flex;align-items:center;gap:4px;font-size:.86rem;color:#cfe3e6}#ppPanel .pp-ico{width:18px;height:18px;object-fit:contain;display:inline-block;text-align:center;line-height:18px;font-size:14px;vertical-align:middle}" +
     "#ppPanel .pp-sel{grid-column:1/-1}#ppPanel .pp-selg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#ppPanel .pp-selg button{background:none;border:0;padding:3px;border-radius:14px;cursor:pointer;opacity:.75}#ppPanel .pp-selg .pp-face,#ppPanel .pp-selg .pp-mem{width:52px;height:52px}#ppPanel .pp-selg button[aria-pressed=true]{opacity:1;outline:3px solid #46e0dc}#ppPanel .pp-selg button:focus-visible{outline:3px solid #fff;opacity:1}" +
     "#ppPanel .pp-det{margin-top:10px;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:0 14px}#ppPanel .pp-det summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px;box-sizing:border-box}#ppPanel .pp-det>div{padding-bottom:12px}#ppPanel .pp-det h4{margin:10px 0 4px}#ppPanel .pp-det svg{width:100%;height:auto;display:block}#ppPanel .pp-try{list-style:none;padding:0;margin:0;display:grid;gap:6px}#ppPanel .pp-try li{padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.04)}" +
-    "@media(max-width:980px){#ppPanel .pp-card{grid-template-columns:76px 1fr}#ppPanel .pp-in,#ppPanel .pp-res{grid-column:1/-1}}@media(max-width:560px){#ppPanel .pp-card{padding:12px;grid-template-columns:60px 1fr;gap:8px 12px}#ppPanel .pp-pic .pp-face,#ppPanel .pp-pic .pp-mem{width:58px;height:58px}#ppPanel .pp-q .h-btn,#ppPanel .pp-bar .h-btn,#ppPanel .pp-more .h-btn,#ppPanel .pp-det .h-btn{min-height:44px}#ppPanel .pp-tiles{grid-template-columns:1fr}}";
+    "@media(max-width:980px){#ppPanel .pp-card{grid-template-columns:76px 1fr}#ppPanel .pp-in,#ppPanel .pp-res{grid-column:1/-1}}@media(max-width:560px){#ppPanel .pp-card{padding:12px;grid-template-columns:60px 1fr;gap:8px 12px}#ppPanel .pp-pic .pp-face,#ppPanel .pp-pic .pp-mem{width:58px;height:58px}#ppPanel .pp-q .h-btn,#ppPanel .pp-bar .h-btn,#ppPanel .pp-more .h-btn,#ppPanel .pp-det .h-btn{min-height:44px}#standPanel .pp-tiles{grid-template-columns:1fr;gap:8px}#standPanel .pp-tile{padding:8px 12px}#ppTiles .pp-tile small{display:none}}";
   document.head.appendChild(st);
   // Beim ersten Mal mit der neuen Fassung sind Prognosen an: einmal alles neu rechnen, damit oben und hier dieselben Zahlen stehen.
   // Ist die Unterseite nicht offen, wird erst beim Öffnen gerechnet (HFHDiaRe).
