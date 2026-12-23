@@ -55,13 +55,14 @@
   // Ein Team zählt als spielbar, wenn die 6 Startspieler da sind (Libero und Wechsel verändern den CC-Score kaum bzw. stehen extra).
   // Unterschiede um 1 % liegen in der Messgenauigkeit der Tierliste -> erst ab 1 % als Gewinn zeigen
   const MIN_GAIN = 1;
-  // jetzt = R.cc.now bzw. R.peak.now von „Worauf sparen?“ (me/sparen.js): Steht dein bestes Team nur in der JP-Liste (jp), ist es auch hier das beste
+  // Dein bestes Team von heute ist auf allen Seiten dasselbe (HFHSave.today in me/sparen.js, wie bei „Worauf sparen?“), auch wenn es nur in der JP-Liste steht (jp)
+  const stand = (reg, O) => window.HFHSave && HFHSave.today ? HFHSave.today(D, reg, O) : {};
   const ausJp = (jetzt, has) => jetzt && jetzt.jp ? [Object.assign({}, jetzt.r, { jp: true, miss: [], missB: [...new Set((jetzt.r.e || []).filter(id => id && !jetzt.r.s.includes(id) && !has(id)))] })] : [];
-  function ccPlan(reg, O, jetzt) {
+  function ccPlan(reg, O) {
     const L = D.cc[reg] || [], has = id => O.has(id);
     const rows = L.filter(x => x[1] !== 'L').map(x => ({ id: x[0], t: x[1], v: x[2], b: x[3], best: x[4], s: x[5], e: x[6], li: x[7], main: x[8], per: x[9] || {},
       miss: x[5].filter(id => id && !has(id)), missB: [...new Set(x[6].filter(id => id && !x[5].includes(id) && !has(id)))] }));
-    const ok = ausJp(jetzt, has).concat(rows.filter(r => !r.miss.length).sort((a, b) => b.v - a.v));
+    const ok = ausJp(stand(reg, O).cc, has).concat(rows.filter(r => !r.miss.length).sort((a, b) => b.v - a.v));
     const best = ok[0] || null, base = best ? best.v : 0;
     const gain = new Map();
     rows.forEach(r => { if (r.miss.length !== 1) return; const id = r.miss[0], g = gain.get(id); if (r.v > base + MIN_GAIN && (!g || r.v > g.r.v)) gain.set(id, { id, r, d: r.v - base }); });
@@ -70,11 +71,11 @@
     const close = best ? [] : rows.slice().sort((a, b) => a.miss.length - b.miss.length || b.v - a.v).slice(0, 3);
     return { best, alt: ok.slice(1).filter(r => r.s.slice().sort().join() !== (best && best.s.slice().sort().join())).slice(0, 2), gains, near, close, base };
   }
-  function peakPlan(reg, O, jetzt) {
-    const has = id => O.has(id), want = reg === 'gl' ? 1 : 0;
+  function peakPlan(reg, O) {
+    const has = id => O.has(id), want = reg === 'gl' ? 1 : 0, jetzt = stand(reg, O);
     const pick = (list, k) => {
       const rows = list.filter(t => t.g === want).map(t => Object.assign({}, t, { miss: t.s.filter(id => id && !has(id)), missB: [...new Set(t.e.filter(id => id && !t.s.includes(id) && !has(id)))] }));
-      const ok = ausJp(jetzt && jetzt[k], has).concat(rows.filter(r => !r.miss.length).sort((a, b) => b.sc - a.sc));
+      const ok = ausJp(jetzt[k], has).concat(rows.filter(r => !r.miss.length).sort((a, b) => b.sc - a.sc));
       const best = ok[0] || null, base = best ? best.sc : 0, gain = new Map();
       // Emder 15.12.: Vorschläge immer für CC UND Peak -> auch hier die eine Karte, die dein bestes Peak-Team am meisten hebt
       rows.forEach(r => { if (r.miss.length !== 1) return; const id = r.miss[0], g = gain.get(id); if (r.sc > base + MIN_GAIN && (!g || r.sc > g.r.sc)) gain.set(id, { id, r, d: r.sc - base }); });
@@ -124,13 +125,14 @@
         <div class="row"><button type="button" class="btn pri" data-go="#scan/account">🗂️ ${T('Meine Karten öffnen', 'Open My cards')}</button><button type="button" class="btn" data-go="#scan/app">📱 ${T('App: Konto aus dem Spiel', 'App: account from the game')}</button></div></div>`;
       return;
     }
-    let tz = '', R = null;
+    const cp = ccPlan(reg, O), pk = peakPlan(reg, O);
+    let tz = '';
     if (window.HFHSave) try {
-      const I = saveInputs(); R = HFHSave.plan(D, { reg, O: I.O, sk: I.sk, res: I.res, perDay: I.perDay, goal: I.goal, peakF: I.peakF, ccF: I.ccF });
+      const I = saveInputs(), R = HFHSave.plan(D, { reg, O: I.O, sk: I.sk, res: I.res, perDay: I.perDay, goal: I.goal, peakF: I.peakF, ccF: I.ccF });
       const say = (pl, isCC) => !pl ? T('nichts bezahlbar', 'nothing affordable') : !pl.pick.length ? T('sparen', 'save') : pl.pick.map(name).map(esc).join(' + ') + (isCC ? ` (${pl.d >= 0 ? '+' : ''}${pc(pl.d)})` : ` (${pl.d >= 0 ? '+' : ''}${num(pl.d)}${T(' Pp.', ' pts')})`);
       tz = `<div class="box hi row"><span>🐷 <b>${T('Worauf sparen?', 'What to save for?')}</b> CC: <b>${say(R.cc.plan, 1)}</b> · Peak: <b>${say(R.peak.plan, 0)}</b></span><span class="sp"></span><button type="button" class="btn sm pri" data-go="#me/save">${T('Ganzer Plan', 'Full plan')}</button></div>`;
     } catch (e) { console.warn('save', e); }
-    const cp = ccPlan(reg, O, R && R.cc.now), pk = peakPlan(reg, O, R && R.peak.now), jpNote = r => r.jp ? ' · ' + T('gemessen mit JP-Teams', 'measured with JP teams') : '';
+    const jpNote = r => r.jp ? ' · ' + T('gemessen mit JP-Teams', 'measured with JP teams') : '';
     let h = head1 + imp + tz + `<div class="row" style="margin:4px 0 8px">${regSeg()}<label class="chk"><input type="checkbox" id="nrChk"${P.nr ? ' checked' : ''}> ${T('N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned')}</label><span class="sp"></span><span class="small muted">${n} ${T('Karten', 'cards')}${srcTxt ? ' · ' + srcTxt : ''} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>`;
     // CC
     h += `<h2>🏐 ${T('Dein bestes Club-Contest-Team', 'Your best Club Contest team')}</h2>`;

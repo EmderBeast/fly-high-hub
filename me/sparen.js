@@ -75,13 +75,35 @@
     const want = reg === 'gl' ? 1 : 0;
     return (D.peak[side] || []).filter(t => t.g === want).map(t => Object.assign({}, t, { sig: t.s.map(x => x || 0).join(',') + '|' + (t.li || 0) }));
   }
-  // bestes Team, dessen 6 Startspieler alle da sind (Libero/Wechsel ändern den Score kaum bzw. sind extra vermerkt)
+  // bestes Team, dessen 6 Startspieler alle da sind (Libero/Wechsel ändern den Score kaum bzw. sind extra vermerkt; JP-Teams: siehe need)
   function bestOf(rows, has, val) {
     let best = null;
-    for (const r of rows) { if (r.s.some(id => id && !has(id))) continue; if (!best || val(r) > val(best)) best = r; }
+    for (const r of rows) { if ((r.need || r.s).some(id => id && !has(id))) continue; if (!best || val(r) > val(best)) best = r; }
     return best;
   }
-  const ccVal = r => r.v, pkVal = r => r.sc;
+  const ccVal = r => r.v, pkVal = r => r.sc, SIDES = ['cc', 'def', 'atk'];
+  // Dein stärkstes Team je Seite (k = cc, def, atk) mit den Karten, die du hast (has), und denen aus x dazu.
+  // In Global zählen immer beide Listen: Karten, die es hier noch nicht gibt (oder die die Global-Tierliste noch nicht kennt), stehen nur in
+  // den JP-Listen (CC umgerechnet, siehe inGlobal; Peak: die Gegner in Japan sind stärker, der Wert ist also eher zu niedrig).
+  // Ein JP-Team braucht auch seine Wechsel (und einen Libero, den es hier noch nicht gibt), sonst stünde ein Wert da, den hier niemand erreicht.
+  // after(k, x) = {v, r: Team, jp: steht nur in der JP-Liste}, heute = ohne neue Karte, own = bestes Team aus der Liste der eigenen Region
+  function strongest(D, reg, has) {
+    const cr = ccRows(D, reg), pr = { def: peakRows(D, reg, 'def'), atk: peakRows(D, reg, 'atk') }, mem = t => t.s.concat(t.e || [], t.bench || [], [t.li]);
+    const set = a => new Set(a.filter(Boolean)), inCC = set(cr.flatMap(r => r.s)), inPeak = set(pr.def.concat(pr.atk).flatMap(mem));
+    const J = reg === 'gl' ? (() => {
+      const here = set([...cr.flatMap(mem), ...inPeak]), need = r => Object.assign({}, r, { need: [...set(r.s.concat(r.e || [], here.has(r.li) ? [] : [r.li]))] });
+      const cj = ccRows(D, 'jp').map(r => need(inGlobal(r, D.cc.jpTop))), pj = { def: peakRows(D, 'jp', 'def').map(need), atk: peakRows(D, 'jp', 'atk').map(need) };
+      return { rows: { cc: cj, def: pj.def, atk: pj.atk }, inC: set(cj.flatMap(r => r.s)), inP: set(pj.def.concat(pj.atk).flatMap(mem)) };
+    })() : null;
+    const val = k => k === 'cc' ? ccVal : pkVal, best = (rows, k, x) => bestOf(rows, id => has(id) || !!x && x.has(id), val(k)), own = (k, x) => best(k === 'cc' ? cr : pr[k], k, x);
+    const after = (k, x) => {
+      const a = own(k, x), b = J && best(J.rows[k], k, x), va = a ? val(k)(a) : 0, vb = b ? val(k)(b) : 0;
+      return vb > va ? { v: vb, r: b, jp: true } : { v: va, r: a, jp: false };
+    };
+    return { cr, pr, J, inCC, inPeak, own, after, heute: Object.fromEntries(SIDES.map(k => [k, after(k)])) };
+  }
+  // nur der Stand von heute, für die anderen Seiten (me/app.js): überall dasselbe beste Team
+  const today = (D, reg, O) => strongest(D, reg === 'jp' ? 'jp' : 'gl', id => O.has(id)).heute;
 
   // ---------------------------------------------------------------- Banner (kommende SP-Karten)
   function upcoming(D, reg, now) {
@@ -174,18 +196,8 @@
     const R = { reg, now: now.toISOString(), goal, money, cc: null, peak: null, swap: null, wish: null };
 
     const cands = upcoming(D, reg, now).filter(c => !has(c.id));
-    // ---- CC
-    const cr = ccRows(D, reg);
-    const ccBest = extra => bestOf(cr, id => has(id) || (extra && extra.has(id)), ccVal);
-    const base = ccBest(null), baseV = base ? base.v : 0;
-    // ---- Peak (Abwehr und Angriff getrennt, Wert für den Plan = Mittel)
-    const pr = { def: peakRows(D, reg, 'def'), atk: peakRows(D, reg, 'atk') };
-    const pkBest = (side, extra) => bestOf(pr[side], id => has(id) || (extra && extra.has(id)), pkVal);
-    const pBase = { def: pkBest('def'), atk: pkBest('atk') };
-    const pv = (side, extra) => { const b = pkBest(side, extra); return b ? b.sc : 0; };
-    const pBaseV = { def: pv('def'), atk: pv('atk') };
-    const inPeak = new Set(); pr.def.concat(pr.atk).forEach(t => t.s.concat(t.e || [], t.bench || [], [t.li]).forEach(id => id && inPeak.add(id)));
-    const inCC = new Set(); cr.forEach(r => r.s.forEach(id => id && inCC.add(id)));
+    const { cr, pr, J, inCC, inPeak, own, after, heute } = strongest(D, reg, has);   // Peak: Abwehr und Angriff getrennt, Wert für den Plan = Mittel
+    const base = own('cc'), baseV = base ? base.v : 0, pBase = { def: own('def'), atk: own('atk') }, pBaseV = { def: pBase.def ? pBase.def.sc : 0, atk: pBase.atk ? pBase.atk.sc : 0 };
 
     // zwei Karten entfernt: X + eine weitere fehlende Karte Y ergeben ein noch besseres Team (z. B. Trio-Banner, Rerun)
     function pairOf(id, than) {
@@ -198,23 +210,9 @@
       }
       return best;
     }
-    // Karten, die es in Global noch nicht gibt (oder die die Global-Tierliste noch nicht kennt), stehen nur in den JP-Listen.
-    // Dann zählt das JP-Team (CC umgerechnet, siehe inGlobal; Peak: die Gegner in Japan sind stärker, der Wert ist also eher zu niedrig).
-    const J = reg === 'gl' ? (() => {
-      const cj = ccRows(D, 'jp').map(r => inGlobal(r, D.cc.jpTop)), pj = { def: peakRows(D, 'jp', 'def'), atk: peakRows(D, 'jp', 'atk') };
-      const cb = x => bestOf(cj, id => has(id) || (x && x.has(id)), ccVal), pb = (side, x) => bestOf(pj[side], id => has(id) || (x && x.has(id)), pkVal);
-      const inC = new Set(), inP = new Set();
-      cj.forEach(r => r.s.forEach(id => id && inC.add(id))); pj.def.concat(pj.atk).forEach(t => t.s.concat(t.e || [], t.bench || [], [t.li]).forEach(id => id && inP.add(id)));
-      return { cb, pb, inC, inP };
-    })() : null;
-    // Das stärkste Team mit den Karten aus x dazu (k = cc, def, atk), immer aus beiden Listen; jp: es steht nur in der JP-Liste. heute = ohne
-    // neue Karte. Von diesem einen Wert aus zählt jeder Gewinn, und er steht als "heute" im Text.
-    const val = (k, r) => !r ? 0 : k === 'cc' ? r.v : r.sc, gl = (k, x) => k === 'cc' ? ccBest(x) : pkBest(k, x), ja = (k, x) => k === 'cc' ? J.cb(x) : J.pb(k, x);
-    const better = (k, a, b) => val(k, b) > val(k, a) ? { v: val(k, b), r: b, jp: true } : { v: val(k, a), r: a, jp: false };
-    const after = (k, x) => better(k, gl(k, x), J && ja(k, x)), heute = { cc: after('cc'), def: after('def'), atk: after('atk') };
     // was eine einzelne Karte bringt; ccJp/pkJp: gemessen mit Teams aus Japan (ohne Gewinn: die Global-Liste kennt die Karte nicht)
     const gains = id => {
-      const x = new Set([id]), a = {}, d = {}; ['cc', 'def', 'atk'].forEach(k => { a[k] = after(k, x); d[k] = a[k].v - heute[k].v; });
+      const x = new Set([id]), a = {}, d = {}; SIDES.forEach(k => { a[k] = after(k, x); d[k] = a[k].v - heute[k].v; });
       const row = k => d[k] > 0 ? a[k].r : null, jp = (ks, known) => ks.some(k => d[k] > 0) ? ks.some(k => d[k] > 0 && a[k].jp) : !!J && !known.has(id);
       return { cc: d.cc, ccRow: row('cc'), ccJp: jp(['cc'], inCC), pDef: d.def, pAtk: d.atk, pDefRow: row('def'), pAtkRow: row('atk'), pkJp: jp(['def', 'atk'], inPeak) };
     };
@@ -496,7 +494,7 @@
       L.push('');
       L.push(t('Resonanztausch: Beim nächsten Event kannst du die Skill-Level von zwei Karten tauschen. Das lohnt sich für dich:', 'Resonance Swap: In the next event you can swap the skill levels of two cards. This is worth it for you:'));
       const sw = (x, mode) => t(`Tausche ${nm(x.from)} (zusammen ${x.fromSk} Skill-Level) mit ${nm(x.to)} (${x.toSk}).`, `Swap ${nm(x.from)} (${x.fromSk} skill levels in total) with ${nm(x.to)} (${x.toSk}).`)
-        + (x.d == null ? t(' Wie viel das bringt, ist noch nicht gemessen.', ' How much that helps has not been measured yet.') : mode === 'cc' ? t(` Dein bestes Team macht damit ${pc(x.at[1])} statt ${pc(x.at[0])} der Punkte, die es mit vollen Skill-Leveln von ${nm(x.to)} schafft.`, ` Your best team then makes ${pc(x.at[1])} instead of ${pc(x.at[0])} of the points it makes with ${nm(x.to)}'s skills at max.`) : t(` Damit gewinnst du etwa ${x.d < 1 ? n1(x.d) : nf(x.d)} von 100 Matches mehr.`, ` You then win about ${x.d < 1 ? n1(x.d) : nf(x.d)} more matches out of 100.`))
+        + (x.d == null ? t(' Wie viel das bringt, ist noch nicht gemessen.', ' How much that helps has not been measured yet.') : mode === 'cc' ? t(` Das eigene Bestteam von ${nm(x.to)} macht damit ${pc(x.at[1])} statt ${pc(x.at[0])} seiner vollen Punkte.`, ` The best team around ${nm(x.to)} then makes ${pc(x.at[1])} instead of ${pc(x.at[0])} of its full points.`) : t(` Damit gewinnst du etwa ${x.d < 1 ? n1(x.d) : nf(x.d)} von 100 Matches mehr.`, ` You then win about ${x.d < 1 ? n1(x.d) : nf(x.d)} more matches out of 100.`))
         + (x.stale ? t(` Entscheide das erst nach deinem Banner-Plan, denn danach spielt ${nm(x.to)} nicht mehr in deinem besten Team.`, ` Decide this after your banner plan, because ${nm(x.to)} no longer plays in your best team then.`) : '')
         + t(` Das kostet 1 Tausch-Item für ${x.rar}-Karten`, ` It costs 1 swap item for ${x.rar} cards`) + (x.cost.have != null ? t(`, du hast ${x.cost.have || 'keins'}`, `, you have ${x.cost.have || 'none'}`) : '') + '.'
         + x.warn.filter(w => w.k === 'srcR').map(w => t(` Achtung: ${nm(w.id)} fällt dadurch von R${w.from} auf R${w.to}.`, ` Careful: ${nm(w.id)} drops from R${w.from} to R${w.to}.`)).join('');
@@ -508,7 +506,7 @@
     return L.join('\n');
   }
 
-  const api = { plan, text, dist, chance, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
+  const api = { plan, today, text, dist, chance, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.HFHSave = api;
 })(typeof self !== 'undefined' ? self : this);
