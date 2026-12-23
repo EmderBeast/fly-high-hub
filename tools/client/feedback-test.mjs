@@ -70,8 +70,8 @@ ok((await call("boss", { op: "delete", id: bug.id })).s === 200 && (await call("
 // Was unkenntlich wird und was lesbar bleibt: ein Datum und Links zu YouTube und Discord sind oft der Beleg
 {
   const D = "https://discord.com/channels/123456789012345678/234567890123456789/345678901234567890";
-  const keep = ["Banner bis 2026-12-23", "vom 2026-12-23 - 2026-12-30", "12/23/2026 10 Uhr", "23-12-2026", "am 2026/1/5 um 10", D, "siehe " + D + " danke", "https://youtu.be/dQw4w9WgXcQ?t=1234567890", "www.youtube.com/watch?v=12345678901", "discord.gg/1234567890", "Score 12.345.678.901"];
-  const hide = ["0151 2345 6789", "+49 151 23456789", "0151-23-45 67", "9999-99-9999", "2026-12-23 0151 2345678", "Tel 0151 2345678 seit 2026-12-23", "https://example.com/1234567890123", D + " 0151 23456789", "max@discord.com", "1234567890 discord.com/x"];
+  const keep = ["Banner bis 2026-12-23", "vom 2026-12-23 - 2026-12-30", "12/23/2026 10 Uhr", "23-12-2026", "am 2026/1/5 um 10", D, "siehe " + D + " danke", "https://youtu.be/dQw4w9WgXcQ?t=1234567890", "www.youtube.com/watch?v=12345678901", "m.youtube.com/watch?v=12345678901", "(https://ptb.discord.com/channels/123456789012345678/1)", "discord.gg/1234567890", "Score 12.345.678.901"];
+  const hide = ["0151 2345 6789", "+49 151 23456789", "0151-23-45 67", "9999-99-9999", "2026-12-23 0151 2345678", "Tel 0151 2345678 seit 2026-12-23", "https://example.com/1234567890123", D + " 0151 23456789", "max@discord.com", "1234567890 discord.com/x", "notdiscord.com/015123456789", "01512345678.youtu.be/x", "https://example.com/discord.com/01512345678"];
   const seen = async (list, net) => { const out = []; for (const [i, t] of list.entries()) { const r = await call(null, { text: "Text " + t }, "", net + i); out.push(raw.prepare("SELECT text FROM client_feedback WHERE id = ?").get(r.j.id).text.slice(5)); } return out; };
   const a = await seen(keep, "10.0.1."), b = await seen(hide, "10.0.2.");
   ok(a.every((x, i) => x === keep[i]), "lesbar bleiben Datum und Links" + a.filter((x, i) => x !== keep[i]).map((x) => "\n       " + x).join(""));
