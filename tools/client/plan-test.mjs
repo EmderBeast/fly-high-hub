@@ -40,6 +40,8 @@ const MAY = [
   ["client_badges", /WHERE data LIKE/, "Siegerclub für die Discord-Rolle: eine Zeile je Konto, das einmal auf dem Treppchen stand"],
   ["client_simdata", /^UPDATE client_simdata SET srv/, "einmal je Spielserver, wenn er einen Namen bekommt"],
   ["client_feedback", /GROUP BY status$/, "Zahl der Vorschläge, nur für Emder"],
+  ["client_feedback", /WHERE status = \? ORDER BY at DESC/, "Vorschläge mit einem Status, nur für Emder"],
+  ...["mg", "rep", "teams", "cards"].map(t => ["client_seen_" + t, /^DELETE FROM client_seen_\w+ WHERE ls = \?$/, "Emder leert einen Spielserver"]),
   ["client_feedback", /WHERE page LIKE 'hub:%' ORDER BY at DESC/, "Meldungen von Hub-Seiten, holt die Prüfung ab und zu"],
   ["com_reports", /WHERE done != 1/, "Meldungen, nur für Emder"],
   ["client_reports", /WHERE done != 1 ORDER BY at DESC/, "Meldungen, nur für Emder"],

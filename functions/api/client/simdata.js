@@ -134,11 +134,11 @@ async function upload(req, env, db) {
   if (chk.error) return err(chk.error);
   if (chk.head.kind !== kind || chk.lines < 1) return err("kind");
   const ver = String(req.headers.get("x-hfh-version") || "").replace(/[^\w.\-]/g, "").slice(0, 20);
-  const parts = Math.ceil(buf.length / PART), sv = await server(req, db);
+  const parts = Math.ceil(buf.length / PART);
   // Eintrag und Daten in einem Zug, alles oder nichts: ein Eintrag ohne Daten gälte als hochgeladen und der Client schickte das Match nie wieder.
   // Die Stücke hängen sich nur an den eigenen Eintrag (Zeitpunkt und Größe dieser Anfrage), nie an den einer anderen, die gleichzeitig dasselbe Match schickt
   return t.run(async () => {
-    const now = Date.now(), [ins] = await db.batch([
+    const sv = await server(req, db), now = Date.now(), [ins] = await db.batch([
       db.prepare(`INSERT OR IGNORE INTO client_simdata (t, kind, mh, ver, size, lines, parts, srv, ls) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(now, kind, mh, ver, buf.length, chk.lines, parts, sv.srv, sv.ls),
       ...Array.from({ length: parts }, (_, n) => db.prepare(`INSERT OR IGNORE INTO client_simdata_parts (id, n, data) SELECT id, ?, ? FROM client_simdata WHERE mh = ? AND t = ? AND size = ?`).bind(n, buf.slice(n * PART, (n + 1) * PART), mh, now, buf.length))
     ]);

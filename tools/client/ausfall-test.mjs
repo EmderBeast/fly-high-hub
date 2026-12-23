@@ -33,7 +33,7 @@ const regeln = () => {
 };
 // was gespeichert ist, ohne Zähler und „zuletzt gesehen“
 const saved = w.all(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT IN ('users', 'sessions', 'client_tokens', 'rate_limits', 'rate_salt')`).map(t => t.name);
-const stand = () => JSON.stringify(saved.map(t => w.all(`SELECT * FROM "${t}"`)));
+const stand = () => JSON.stringify([...saved.map(t => w.all(`SELECT * FROM "${t}"`)), w.all(`SELECT id FROM client_tokens`)]);
 // gleiche Antwort: Uhrzeiten und laufende Nummern dürfen sich unterscheiden
 const plain = (x, less) => JSON.stringify(x, (k, v) => less.includes(k) ? undefined : typeof v === "number" && v > 1e9 ? 0 : v), same = (a, b, less) => plain(a, less) === plain(b, less);
 const quiet = o => { const { s, j } = o; return s === "geworfen" ? `Abbruch: ${j.error}` : `${s}${j && j.error ? " " + j.error : ""}`; };
