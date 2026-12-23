@@ -1,5 +1,5 @@
 const L=require(__dirname+'/lib.js');const {D,M,clone}=L;const fs=require('fs');const o=require(__dirname+'/out/oA.json');
-const SLOT={5801:1,5701:2,5802:3,5005:4,5702:5,6001:6};
+const SLOT={5801:4,5701:1,5802:5,5005:2,5702:3,6001:6};
 const V=[];const add=(k,t,per)=>V.push({key:k,team:t,side:'d',per,seed:5000});
 add('C:base150',L.team(),150);
 for(const id of [5801,5701,5802,5005,5702,6001]){const sc=Object.entries(o).filter(([k])=>k.startsWith('bud:'+id+':')).sort((a,b)=>b[1]-a[1]).slice(0,3);
