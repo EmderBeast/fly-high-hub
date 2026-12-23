@@ -13,7 +13,8 @@ const WORDS = ARGS.filter(a => !a.startsWith('--')), FAST = has('--schnell');
 const JOBS = Math.max(1, +(process.env.JOBS || Math.min(4, os.cpus().length)));
 
 // Prüfungen, die nicht …-test heißen, mit ihren Angaben
-const EXTRA = [['tools/smoke/name-check.cjs', '.'], ['tools/sim/sync.cjs', '--check']];
+// Der Test-Hook (--schnell) prüft nur die Dateien: ein Commit mit dem Namen in der Nachricht darf nicht seine eigene Korrektur blockieren
+const EXTRA = [['tools/smoke/name-check.cjs', '.', ...(FAST ? ['--files'] : [])], ['tools/sim/sync.cjs', '--check']];
 const LONG = ['peak/oppcd', 'com/e2e', 'hub/teamfit-page', 'peak/cal2212', 'cc/konten', 'cc/punktmacher'];   // dauern am längsten, fangen darum zuerst an
 const PAGES = ['tools/smoke/smoke.cjs', '.'];                       // der Seitentest öffnet selbst vier Fenster, darum läuft er zum Schluss allein
 const LIMIT = { 'tools/smoke/smoke.cjs': 900 };                     // Sekunden, sonst 240
