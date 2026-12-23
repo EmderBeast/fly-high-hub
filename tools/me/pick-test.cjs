@@ -47,14 +47,21 @@ const rate = sk => { const m = new Map(Object.entries(sk).map(([a, b]) => [+a, b
   ok(R(9).auf === 4 && !R(9).halb && near(R(9).voll, sprung), `Korai mit 6 Kopien: Die Kopie macht R4 voll, der ganze Sprung zählt (+${R(9).voll.toFixed(0)} % im vollen Team)`);
   ok(R(8).halb && near(R(8).voll, sprung / 2), 'Korai mit 5 Kopien: erst der halbe Schritt, zählt halb'); ok(R(4).voll === 0, 'Korai mit 1 Kopie: Die zweite bringt nichts, der Ersatz ist noch besser');
   ok(R(14).fertig && R(14).s === 0, 'voll ausgebaut: eine Kopie mehr bringt nichts'); ok(R(9).heute < R(9).voll && R(9).s > R(9).heute, 'in einem kleineren Konto kommt weniger davon an als im vollen Team');
+  // Alles voll bis auf Korai: R4 → R5 ist gemessen (+8 %) und darf nicht als 0 erscheinen (gefunden bei der Gegenprüfung, 23.12.2026)
+  const fast = t => { const L = P.rate(D, { ids: POOL, O: new Set(POOL), sk: new Map(POOL.map(id => [id, id === KORAI ? t : 14])) }).cc; return L[0]; }, k11 = fast(11);
+  ok(k11.id === KORAI && k11.s >= P.MIN && k11.heute >= P.MIN && near(k11.heute, k11.voll, 1), `Konto fast voll, Korai mit 8 Kopien: Die nächste bringt noch +${k11.heute.toFixed(0)} % und steht vorn`);
+  // Hängt nur noch eine Karte mit Partner übrig, steht sie vorn, aber mit dem Hinweis auf den Partner
+  const rest = P.rate(D, { ids: POOL, O: new Set(POOL.filter(id => id !== HIRUGAMI)), sk: new Map(POOL.filter(id => id !== HIRUGAMI).map(id => [id, id === KORAI ? 4 : 14])) }).cc[0];
+  ok(rest.id === HIRUGAMI && rest.braucht && rest.heute < rest.voll, `nur Hirugami bringt noch etwas: steht vorn (heute +${rest.heute.toFixed(0)} %) und sagt, dass Korai R4 fehlt`);
   const nix = P.rate(D, { ids: POOL, O: new Set(POOL), sk: new Map(POOL.map(id => [id, 14])) }); ok(nix.cc.every(r => r.s === 0) && nix.pk.every(r => r.s === 0), 'alle Karten voll: keine Empfehlung mit erfundenem Gewinn');
   ok(rate({}).cc.length === POOL.length && P.rate(D, { ids: [KENMA, KUROO], O: new Set(), sk: new Map() }).pk.length === 2, 'jede Karte des Pools bekommt einen Wert, ein kleiner Pool geht auch');
   const H = t => von(rate(Object.assign({ 5001: 4, 5101: 4 }, t ? { [KORAI]: t } : {})), 'cc', HIRUGAMI), ohne = H(0), r3 = H(9), r4 = H(10);
   ok(ohne.braucht && ohne.braucht.join() === KORAI + ',4' && r3.braucht && ohne.heute < 5 && r3.heute < 5, `Hirugami ohne Korai auf R4: heute fast nichts (+${ohne.heute.toFixed(0)} %, Korai R3: +${r3.heute.toFixed(0)} %), und die Seite weiß, was fehlt`);
-  const viel = Object.fromEntries(POOL.filter(id => id !== KORAI && id !== HIRUGAMI && id !== KENMA).map(id => [id, 6])), G = rate(viel), hi = von(G, 'cc', HIRUGAMI); ok(G.cc[0].id !== HIRUGAMI && hi.s > G.cc[0].s && !P.fastGleich('cc', G.cc[0], hi), `großes Konto ohne Korai: vorn steht eine Karte, die sofort wirkt (${nm(G.cc[0].id)}), nicht Hirugami`);
+  const viel = Object.fromEntries(POOL.filter(id => id !== KORAI && id !== HIRUGAMI && id !== KENMA).map(id => [id, 8])), G = rate(viel), hi = von(G, 'cc', HIRUGAMI); ok(G.cc[0].id !== HIRUGAMI && hi.s > G.cc[0].s && !P.fastGleich('cc', G.cc[0], hi), `großes Konto ohne Korai: vorn steht eine Karte, die sofort wirkt (${nm(G.cc[0].id)}), nicht Hirugami`);
   ok(!r4.braucht && r4.heute > 30, `Hirugami neben Korai R4: schon im kleinen Konto viel (+${r4.heute.toFixed(0)} %)`);
   const Z = (a, b) => von(rate(b ? { [b]: 4 } : {}), 'cc', a).s; ok(Z(KENMA, OIKAWA) < Z(KENMA) && Z(OIKAWA, KENMA) < Z(OIKAWA), 'zwei Zuspieler: Hat man einen, bringt der andere weniger');
-  const x = [0, 1, 2], y = [10, 0, 20]; ok(near(P.weg(x, y, 0), 7.5) && near(P.weg(x, y, 1), 10) && P.weg(x, y, 2) === 20 && P.weg(x, y, 5) === 20, 'Mittel von heute bis zum vollen Team stimmt');
+  const x = [0, 1, 2], y = [10, 0, 20]; ok(near(P.weg(x, y, 0), 7.5) && near(P.weg(x, y, 1), 10) && P.weg(x, y, 2) === 20 && P.weg(x, y, 5) === 20, 'Mittel von heute bis zum vollen Team stimmt'); ok(near(P.weg(x, y, 0, 1), 5) && near(P.weg(x, y, 0.5, 1.5), 3.75) && P.spaeter(9) > P.lage(9) && near(Math.exp(P.spaeter(9)), 38), 'später = rund dreimal so viele Kopien, nicht das volle Team');
+  const L6 = rate({ 5701: 4, 5801: 4, 5302: 5, 5101: 4, 5001: 6, 5602: 4 }).pk; ok(L6[0].heute >= 5, `6 SP, Peak: vorn steht eine Karte, die schon heute etwas bringt (${nm(L6[0].id)} +${L6[0].heute.toFixed(0)}), nicht eine, die erst im vollen Team wirkt`);
 }
 
 // ---------------------------------------------------------------- 5. Beispiel-Konten: Konto, was im Club Contest, in Peak und für beides vorn stehen darf

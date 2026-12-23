@@ -9,6 +9,8 @@
    - der Wert eines Tausches ist der gemessene Unterschied der beiden Stufen, bei ungerader Skill-Summe zählt die untere Stufe
    - Karten, bei denen Resonanz "fast egal" ist (Unterschiede im Messrauschen), werden nicht vorgeschlagen
    - hat die Karte in deinem Team eine andere Rolle als in der Messung (Hauptangreifer oder nicht), steht "nicht gemessen" statt einer falschen Zahl
+   - Peak: nur die Seite (Angriff oder Abwehr) zählt, auf der die Karte im eigenen Team steht
+   - Skill-Stufen aus dem CC-Simulator: unveränderte Standardwerte gelten nicht als bekannte Kopien
    - Schnittstelle für Discord-Bot und HFH Client unverändert; eine alte Datendatei ohne die neuen Stufen stürzt nicht ab */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -69,12 +71,20 @@ const swapOf = (data, reg, o, id) => { const r = S.plan(data, Object.assign({ re
   ok(y.r.cc.base.main !== KORAI && y.x && !y.x.measured && y.x.d == null, 'greift im Team ein anderer an, steht bei Korai "nicht gemessen"');
 }
 
-// ---------------------------------------------------------------- 3. Peak: Angriff und Abwehr getrennt gemessen, gezeigt wird die Seite mit dem größeren Gewinn
+// ---------------------------------------------------------------- 3. Peak: Angriff und Abwehr getrennt gemessen. Es zählt nur die Seite, auf der die Karte im eigenen Team steht
 {
-  const OIK = 5501, P = R.peak.find(x => x.id === OIK), g = k => P.sides[k] ? P.sides[k].lv[5].dw - P.sides[k].lv[0].dw : 0, best = Math.max(g('a'), g('d'));
-  const T = D.peak.atk.find(t => t.g && t.bench.includes(OIK) || t.g && t.s.includes(OIK)), ids = [...T.s, ...T.e, ...T.bench, T.li].filter(Boolean);
-  const o = { O: new Set([...ids, FREI]), sk: new Map([...ids.map(id => [id, 4]), [FREI, 14]]), res: {}, perDay: 0, now: NOW }, r = S.plan(D, Object.assign({ reg: 'gl' }, o)), x = r.swap.pk.find(y => y.to === OIK);
-  ok(x && x.measured && near(x.d, best) && x.side === (g('d') >= g('a') ? 'def' : 'atk'), `Peak, Oikawa (School Festival) R1 → R6: ${x && x.d != null ? x.d.toFixed(1) : 'kein Wert'} Punkte Siegquote, gemessen ${best.toFixed(1)}`);
+  const mem = t => t ? [...t.s, ...(t.e || []), ...(t.bench || []), t.li].filter(Boolean) : [], g = (id, k, a, b) => { const P = R.peak.find(x => x.id === id), q = P && P.sides[k]; return q && !P.flat ? q.lv[step(b) - 1].dw - q.lv[step(a) - 1].dw : null; };
+  const imPeak = new Set([...D.peak.def, ...D.peak.atk].flatMap(mem));   // freie Karten stehen in keinem Peak-Team, damit das Konto wirklich nur das eine Team kann
+  const kto = T => { const ids = mem(T), frei = [...D.swap.SP, ...D.swap.UR, ...D.swap.SSR].filter(id => !imPeak.has(id)); return { O: new Set([...ids, ...frei.slice(0, 40)]), sk: new Map([...ids.map(id => [id, 4]), ...frei.slice(0, 40).map(id => [id, 14])]), res: {}, perDay: 0, now: NOW }; };
+  let n = 0, eine = 0; const falsch = [];
+  for (const [seite, L] of [['def', D.peak.def], ['atk', D.peak.atk]]) for (const T of L.filter(t => t.g)) {
+    const r = S.plan(D, Object.assign({ reg: 'gl' }, kto(T))), B = r.peak.base; if (!B.def || !B.atk) eine++;
+    for (const x of r.swap.pk) {
+      const seiten = ['def', 'atk'].filter(k => mem(B[k]).includes(x.to)), w = seiten.map(k => g(x.to, k[0], x.toSk, x.fromSk)).filter(v => v != null), want = w.length ? Math.max(0, ...w) : null; n++;
+      if (x.measured ? !seiten.includes(x.side) || want == null || !near(x.d, want) : want != null) falsch.push(`${seite}-Team ${T.i}: ${x.to} +${x.d} (${x.side}), im Team auf: ${seiten.join('+') || 'keiner Seite'}, gemessen dort ${want}`);
+    }
+  }
+  ok(n > 60 && eine > 5 && !falsch.length, `Peak: ${n} Vorschläge aus allen Global-Teams (${eine} Konten können nur eine Seite stellen)${falsch.slice(0, 6).map(f => '\n         ' + f).join('')}${falsch.length > 6 ? `\n         … ${falsch.length} falsche` : ''}`);
 }
 
 // ---------------------------------------------------------------- 4. Daten: vollständig, gleicher Stand, nicht zu groß
@@ -99,5 +109,10 @@ const swapOf = (data, reg, o, id) => { const r = S.plan(data, Object.assign({ re
   let y = null; try { y = S.plan(alt, Object.assign({ reg: 'gl' }, o)); S.text(alt, y, 'de'); } catch (e) { console.log(e); }
   ok(y && y.swap.cc.length && y.swap.cc.every(q => !q.measured && q.d == null), 'alte Datendatei ohne die neuen Stufen: kein Absturz, "nicht gemessen" statt der alten Zahl');
   ok(S.plan(D, Object.assign({ reg: 'gl' }, o, { sk: null })).swap.err === 'noskills' && S.plan(Object.assign({}, D, { swap: null }), Object.assign({ reg: 'gl' }, o)).swap.err === 'nodata', 'ohne Skill-Stufen oder Event-Daten: dieselben Fehler-Kennungen');
+}
+// ---------------------------------------------------------------- 6. „Meine Karten“ legt im CC-Simulator Standardspieler an (alle Skills voll): Das sind keine bekannten Kopien
+{
+  const std = { id: 5701, lv: 80, R: 6, skill: { S1: 3, S2: 3, S3: 3, S4: 5 }, memory: null, pot: null }, m = S.rosterSk ? S.rosterSk({ 5701: std, 5702: Object.assign({}, std, { id: 5702, memory: { id: 215702, lv: 5 } }), 5801: { id: 5801, lv: 80, skill: { S1: 1, S2: 1, S3: 0, S4: 2 }, memory: null, pot: null }, 1101: Object.assign({}, std, { id: 1101, pot: { set4: 'Status EnH.' } }) }) : new Map([[5701, 14]]);
+  ok(!m.has(5701) && m.get(5702) === 14 && m.get(5801) === 4 && m.get(1101) === 14, 'Standardwerte des Simulators zählen nicht als „voll ausgebaut“, eingestellte Spieler schon');
 }
 console.log(bad ? `\n${bad} Fehler` : '\nAlles ok'); process.exit(bad ? 1 : 0);

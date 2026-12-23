@@ -277,9 +277,7 @@
   function saveInputs() {
     const { O, n } = owned();
     // Skill-Stufen (Resonanz): aus dem Konto-Mitschnitt, sonst aus "Mein Account" im CC-Simulator
-    const sk = new Map();
-    const pr = ls.get('hfh-cc-sim-v1:profiles', null), ro = pr && pr.mine && pr.mine.roster;
-    if (ro) for (const k in ro) { const q = ro[k], x = q && (q.skill || q.skills); if (!x) continue; const t = (x.S1 || 0) + (x.S2 || 0) + (x.S3 || 0) + (x.S4 || 0); if (t) sk.set(+(q.id || k), t); }
+    const pr = ls.get('hfh-cc-sim-v1:profiles', null), sk = HFHSave.rosterSk(pr && pr.mine && pr.mine.roster);
     let peakF = null, ccF = null;
     const cap = kontoCap || ls.get('hfh:konto:cap:peak', null);
     if (cap && window.HFHKonto && HFHKonto.formations) {

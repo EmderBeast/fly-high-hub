@@ -264,6 +264,18 @@
     return R;
   }
 
+  // Skill-Summen aus den Spielern des CC-Simulators ("Mein Account"). "Meine Karten" legt dort Standardspieler an: Level 80, alle Skills voll,
+  // ohne Memory und Potentials. Das ist keine Angabe des Spielers, also gelten seine Kopien als unbekannt
+  function rosterSk(ro) {
+    const m = new Map();
+    for (const k in ro || {}) {
+      const q = ro[k], x = q && (q.skill || q.skills); if (!x) continue;
+      const t = (+x.S1 || 0) + (+x.S2 || 0) + (+x.S3 || 0) + (+x.S4 || 0), std = t === MAXSK && !q.memory && !q.pot && (+q.lv || 80) === 80;
+      if (t && !std) m.set(+(q.id || k), t);
+    }
+    return m;
+  }
+
   function swapPlan(D, o, reg, base, pBase, has, fut, R) {
     const S = D.swap, sk = o.sk;
     if (!S) return { err: 'nodata' };
@@ -288,6 +300,8 @@
     // Hat die Karte in deinem besten Team eine andere Rolle (Hauptangreifer oder nicht) als bei der Messung, sagt die Zahl dort nichts
     const sameRole = id => { const own = (D.cc[reg] || []).find(x => x[0] === id); return !base || !own || own[1] === 'L' || (own[8] === id) === (base.main === id); };
     const ccArr = id => ST.cc && ST.cc[reg] && sameRole(id) ? ST.cc[reg][id] : null, pkArr = (id, side) => ST.pk && ST.pk[id] ? ST.pk[id][side[0]] : null;
+    // Peak misst Angriff und Abwehr einzeln: Nur die Seite zählt, auf der die Karte spielt (eigene Aufstellung aus dem Spiel, sonst das beste Team dieser Seite)
+    const onSide = (id, k) => { const t = pBase[k]; return !!(pu && pu.used.has(id)) || !!t && [...t.s, ...(t.e || []), ...(t.bench || []), t.li].includes(id); };
     const frac = (from, to) => Math.max(0, Math.min(MAXSK, to) - Math.max(MINSK, from)) / (MAXSK - MINSK);
     const owned = [...sk.keys()].filter(id => pool[id] && has(id));
     const sources = owned.filter(id => !usedCC.has(id) && !usedPk.has(id) && tot(id) > MINSK).sort((a, b) => tot(b) - tot(a));
@@ -303,7 +317,7 @@
         for (const s of sources) {
           if (s === t || pool[s] !== pool[t] || tot(s) <= tot(t)) continue;
           const f = frac(tot(t), tot(s)), from = tot(t), to = tot(s);
-          const gd = mode === 'pk' ? gain(pkArr(t, 'def'), from, to) : null, ga = mode === 'pk' ? gain(pkArr(t, 'atk'), from, to) : null;
+          const gd = mode === 'pk' && onSide(t, 'def') ? gain(pkArr(t, 'def'), from, to) : null, ga = mode === 'pk' && onSide(t, 'atk') ? gain(pkArr(t, 'atk'), from, to) : null;
           const d = mode === 'cc' ? gain(ccArr(t), from, to) : gd == null && ga == null ? null : Math.max(gd || 0, ga || 0);
           const x = { to: t, from: s, rar: pool[t], toSk: from, fromSk: to, d, f, measured: d != null, side: mode === 'pk' ? ((gd || 0) >= (ga || 0) ? 'def' : 'atk') : null };
           // (1) nach dem Banner-Plan: Ziel fliegt raus -> lieber warten
@@ -442,7 +456,7 @@
     return L.join('\n');
   }
 
-  const api = { plan, text, dist, chance, fromAccount, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
+  const api = { plan, text, dist, chance, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.HFHSave = api;
 })(typeof self !== 'undefined' ? self : this);

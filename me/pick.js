@@ -33,10 +33,12 @@
     for (let i = 1; i < X.length; i++) if (x <= X[i]) return Y[i - 1] + (Y[i] - Y[i - 1]) * (x - X[i - 1]) / (X[i] - X[i - 1]);
     return Y[Y.length - 1];
   }
-  // Mittel der Kurve von heute bis zum vollen Team: Die Karte bleibt dir, also zählt auch, was sie später bringt
-  function weg(X, Y, x) {
-    const e = X[X.length - 1]; if (x >= e) return Y[Y.length - 1];
-    const P = [x, ...X.filter(v => v > x)], v = P.map(p => zwischen(X, Y, p)); let s = 0;
+  // Mittel der Kurve von heute bis e: Die Karte bleibt dir, also zählt auch, was sie später bringt. "Später" heißt nicht das volle Team, das dauert
+  // Jahre, sondern ein Konto mit rund dreimal so vielen Kopien (spaeter)
+  const spaeter = k => lage(3 * k + 10);
+  function weg(X, Y, x, e) {
+    e = Math.min(e == null ? Infinity : e, X[X.length - 1]); if (x >= e) return zwischen(X, Y, x);
+    const P = [x, ...X.filter(v => v > x && v < e), e], v = P.map(p => zwischen(X, Y, p)); let s = 0;
     for (let i = 1; i < P.length; i++) s += (v[i] + v[i - 1]) / 2 * (P[i] - P[i - 1]);
     return s / (e - x);
   }
@@ -50,30 +52,31 @@
     return Math.max(0, (seite('a', 0) + seite('d', 1)) / 2);
   }
   // Was bringt genau eine Kopie? m = 'cc' (in % Score) oder 'pk' (Punkte Siegquote, Mittel aus Angriff und Abwehr)
-  // heute = in einem Konto dieser Größe, voll = im vollen Team, s = Mittel von heute bis dahin (danach wird sortiert)
+  // heute = in einem Konto dieser Größe, voll = im vollen Team, s = Mittel von heute bis zu einem rund dreimal so großen Konto (danach wird sortiert)
   // Karten außerhalb der Messung (D.pick.ids) bekommen keinen erfundenen Wert, sondern ungemessen
   const KORAI = 5701;
-  function eine(D, m, id, O, sk, x) {
+  function eine(D, m, id, O, sk, x, e) {
     if (D.pick.ids && !D.pick.ids.includes(id)) return { id, neu: !O.has(id), ungemessen: true, von: 0, auf: 0, halb: false, heute: 0, voll: 0, s: 0 };
     // Manche Karten hängen an einer zweiten (eigene Messreihe): Kenma (Term-End) und Oikawa (School Festival) ersetzen sich gegenseitig,
     // Hirugami (Winter Sports) wirkt erst neben Korai Hoshiumi (Winter Sports) ab R4. braucht = diese zweite Karte fehlt noch
     const M = D.pick[m], X = M.k.map(lage), z = M.paar && M.paar[id], da = z && O.has(z.mit) && stufe(sk.get(z.mit) || 4) >= (z.ab || 1), n = (da ? z.neu : M.neu[id]) || X.map(() => 0), voll = n[n.length - 1], braucht = z && z.ab && !da ? [z.mit, z.ab] : null;
     // Fehlt die zweite Karte noch, ist das volle Team (mit ihr) kein Maßstab für heute: dann höchstens der Wert des größten Kontos ohne sie
-    if (!O.has(id)) return { id, neu: true, von: 0, auf: 1, halb: false, heute: zwischen(X, n, braucht ? Math.min(x, X[X.length - 2]) : x), voll, s: weg(X, n, x), braucht };
+    if (!O.has(id)) return { id, neu: true, von: 0, auf: 1, halb: false, heute: zwischen(X, n, braucht ? Math.min(x, X[X.length - 2]) : x), voll, s: weg(X, n, x, e), braucht };
     const t = sk.get(id) || 4, r = stufe(t); if (t >= VOLL) return { id, neu: false, von: r, auf: r, fertig: true, halb: false, heute: 0, voll: 0, s: 0 };
     // Schon da: +1 Skill-Stufe. Macht die Kopie die Resonanz-Stufe voll, zählt der gemessene Sprung, sonst die Hälfte (es fehlt noch eine).
     const halb = stufe(t + 1) === r, v = schritt(D, m, id, r, Math.min(6, r + 1)) * (halb ? 0.5 : 1);
     // Wie viel davon kommt in einem Konto dieser Größe an? Korai Hoshiumi (Winter Sports) R3 → R4 ist einzeln gemessen, sonst wie bei der neuen Karte
-    const ganz = schritt(D, m, id, 3, 4), F = m === 'cc' && id === KORAI && r === 3 && M.korai ? [...M.korai.map(g => Math.min(1, g / ganz)), 1] : n.map(g => voll > 0 ? Math.min(1, g / voll) : 0);
-    return { id, neu: false, von: r, auf: Math.min(6, r + 1), halb, heute: v * zwischen(X, F, x), voll: v, s: v * weg(X, F, x), braucht };
+    // (dieselbe Kurve gilt für seine Stufen danach). Gibt es für eine Karte keine Messung kleiner Konten, zählt der Sprung nur im vollen Team
+    const ganz = schritt(D, m, id, 3, 4), F = m === 'cc' && id === KORAI && r >= 3 && M.korai ? [...M.korai.map(g => Math.min(1, g / ganz)), 1] : X.map((k, i) => voll > 0 ? Math.min(1, n[i] / voll) : i === X.length - 1 ? 1 : 0);
+    return { id, neu: false, von: r, auf: Math.min(6, r + 1), halb, heute: v * zwischen(X, F, x), voll: v, s: v * weg(X, F, x, e), braucht };
   }
   // Rangliste je Spielart, dazu die eine Karte für beide: 1 % im Club Contest zählt so viel wie 1 Punkt Siegquote in Peak.
-  // Eine Karte, die erst neben einer anderen wirkt, die noch fehlt, steht nie ganz vorn und zählt für "beides" nicht mit.
+  // Eine Karte, die erst neben einer anderen wirkt, die noch fehlt, steht nur vorn, wenn sonst keine mehr etwas bringt, und zählt für "beides" nicht mit.
   // Bringt eine Karte weder heute noch im vollen Team MIN, ist das Messrauschen und zählt als 0.
   const MIN = 2;
   function rate(D, o) {
-    const O = o.O, sk = o.sk || new Map(), k = groesse(D, O, sk), x = lage(k), out = { k };
-    for (const m of ['cc', 'pk']) { const L = out[m] = o.ids.map(id => { const r = eine(D, m, id, O, sk, x); return r.heute < MIN && r.voll < MIN ? Object.assign(r, { s: 0 }) : r; }).sort((a, b) => b.s - a.s), i = L.findIndex(r => !r.braucht); if (i > 0 && L[i].s) L.unshift(...L.splice(i, 1)); }
+    const O = o.O, sk = o.sk || new Map(), k = groesse(D, O, sk), x = lage(k), e = spaeter(k), out = { k };
+    for (const m of ['cc', 'pk']) { const L = out[m] = o.ids.map(id => { const r = eine(D, m, id, O, sk, x, e); return r.heute < MIN && r.voll < MIN ? Object.assign(r, { s: 0 }) : r; }).sort((a, b) => b.s - a.s), i = L.findIndex(r => !r.braucht); if (i > 0 && L[i].s) L.unshift(...L.splice(i, 1)); }
     const s = new Map(o.ids.map(id => [id, 0])); for (const m of ['cc', 'pk']) out[m].forEach(r => s.set(r.id, s.get(r.id) + (r.braucht ? 0 : r.s)));
     out.beide = o.ids.map(id => ({ id, s: s.get(id) })).sort((a, b) => b.s - a.s);
     return out;
@@ -81,7 +84,7 @@
   // "Fast gleich": Unterschied kleiner als die Messgenauigkeit
   const NAH = { cc: 5, pk: 3 }, fastGleich = (m, a, b) => !!a && !!b && b.s > 0 && !b.braucht && a.s - b.s < NAH[m];
 
-  return { VOLL, MIN, stufe, summe, kopien, am, banner, sortiert, alleSP, groesse, lage, zwischen, weg, schritt, rate, fastGleich };
+  return { VOLL, MIN, stufe, summe, kopien, am, banner, sortiert, alleSP, groesse, lage, spaeter, zwischen, weg, schritt, rate, fastGleich };
 });
 
 // ---------------------------------------------------------------- Seite (nur im Browser)
@@ -136,7 +139,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') (function 
     const grund = (m, r) => { const [a, b] = Z[m](r.id), p = m === 'cc' && r.neu && D.steps && D.steps.cc.gl[r.id]; return T(`Steht in ${a} von ${b} gemessenen Bestteams.`, `In ${a} of ${b} measured best teams.`) + (p && a > b / 4 ? ' ' + T(`Schon mit 1 Kopie schafft ein volles Team ${A.pc(Math.round(p[0]))} seines Bestwerts.`, `With just 1 copy a full team already reaches ${A.pc(Math.round(p[0]))} of its best.`) : '') + (r.braucht ? ' ' + T(`<b class="warn">Wirkt erst richtig neben ${esc(name(r.braucht[0]))} ab R${r.braucht[1]} (${2 * r.braucht[1] - 1} Kopien).</b>`, `<b class="warn">Only really works next to ${esc(name(r.braucht[0]))} from R${r.braucht[1]} (${2 * r.braucht[1] - 1} copies).</b>`) : ''); };
     const kurz = (m, r) => {
       if (!r.neu && r.halb) return T(`halbe Stufe zu R${r.auf}`, `half a step to R${r.auf}`);
-      const w = (t, v) => `<span class="pk-nb">${t} ${v < K.MIN ? '–' : '≈ +' + num(v) + (m === 'cc' ? (de ? ' %' : '%') : '')}</span>`;
+      const w = (t, v) => `<span class="pk-nb">${t} ${v < K.MIN ? '≈ 0' : '≈ +' + num(v) + (m === 'cc' ? (de ? ' %' : '%') : '')}</span>`;
       return w(S.offen ? T('kleines Konto', 'small account') : T('heute', 'today'), r.heute) + ' · ' + w(T('volles Team', 'full team'), r.voll) + (r.braucht ? ` · <span class="pk-nb">${T('braucht', 'needs')} ${esc(name(r.braucht[0]))} R${r.braucht[1]}</span>` : '');
     };
     const kopf = (id, k) => `<span class="${k} r-${esc(card(id)[1])}"><img src="${head(id)}" alt=""></span>`;
@@ -179,7 +182,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') (function 
       <li>${T('<b>Eine Kopie:</b> Eine neue Karte steht auf R1. Hast du sie schon, bekommt sie +1 Skill-Stufe. Zwei Kopien sind eine Resonanz-Stufe, 7 Kopien sind R4.', '<b>One copy:</b> a new card is at R1. If you already have it, it gets +1 skill level. Two copies are one resonance step, 7 copies are R4.')}</li>
       <li>${T(`<b>Heute:</b> Im Simulator haben wir Beispiel-Konten mit 0, 6, 16 und 27 SP gebaut (Peak: 0 und 6) und die Karten mit einer Kopie dazugegeben. Dein Konto (${R.k} ${R.k === 1 ? 'SP-Kopie' : 'SP-Kopien'}) schätzen wir daraus. Deshalb steht überall ≈, und Unterschiede unter 5 % (CC) oder 3 Punkten (Peak) zählen als gleich.`, `<b>Today:</b> in the simulator we built sample accounts with 0, 6, 16 and 27 SPs (Peak: 0 and 6) and added the cards with one copy. Your account (${R.k} SP ${R.k === 1 ? 'copy' : 'copies'}) is estimated from them. That is why you see ≈ everywhere, and differences below 5% (CC) or 3 points (Peak) count as equal.`)}</li>
       <li>${T('<b>Volles Team:</b> die Karte mit einer Kopie in ihrem eigenen Bestteam, alle anderen voll ausgebaut, verglichen mit dem besten Ersatz.', '<b>Full team:</b> the card with one copy in its own best team, everyone else maxed, compared with the best replacement.')}</li>
-      <li>${T('<b>Reihenfolge:</b> das Mittel aus heute und später, denn die Karte bleibt dir. Eine Karte, die erst mit einer anderen richtig wirkt, steht nie ganz vorn. Für beides zusammen zählt 1 % im Club Contest so viel wie 1 Punkt in Peak.', '<b>Order:</b> the average of today and later, because the card stays with you. A card that only really works together with another one is never first. For both together, 1% in Club Contest counts as much as 1 point in Peak.')}</li>
+      <li>${T('<b>Reihenfolge:</b> das Mittel aus heute und später (bis du rund dreimal so viele SP-Kopien hast), denn die Karte bleibt dir. Eine Karte, die erst mit einer anderen richtig wirkt, steht nur vorn, wenn dir sonst keine mehr etwas bringt. Für beides zusammen zählt 1 % im Club Contest so viel wie 1 Punkt in Peak.', '<b>Order:</b> the average of today and later (until you have about three times as many SP copies), because the card stays with you. A card that only really works together with another one is first only if no other card helps you anymore. For both together, 1% in Club Contest counts as much as 1 point in Peak.')}</li>
       ${paare}${erst.map(([id, r]) => `<li>${T(`<b>${esc(name(id))}</b> lohnt sich im Club Contest erst ab R${r} (${2 * r - 1} Kopien). Mit weniger ist der beste Ersatz gleich gut oder stärker.`, `<b>${esc(name(id))}</b> is worth it in Club Contest only from R${r} (${2 * r - 1} copies). With fewer, the best replacement is just as good or stronger.`)}</li>`).join('')}
       <li>${T('UR-, SSR- und SR-Karten: Wir nehmen an, dass du sie hast.', 'UR, SSR and SR cards: we assume you have them.')}</li>${box ? `<li>${T('<b>Stufen des Banners</b> (Züge): ', '<b>Banner steps</b> (pulls): ')}${box.stufen[de ? 0 : 1]}.</li>` : ''}</ul>
       <div class="pk-tab"><table class="lb"><thead><tr><th>${T('Karte', 'Card')}</th><th>CC<br>${T('heute / voll', 'today / full')}</th><th>Peak<br>${T('heute / voll', 'today / full')}</th></tr></thead><tbody>${tab.filter(x => !rest.includes(x.id) && !ohne.includes(x.id)).map(x => `<tr><td><span class="pk-zeile">${kopf(x.id, 'pk-mini')}${esc(name(x.id))}</span></td><td class="n">${zelle(x.c, de ? ' %' : '%')}</td><td class="n">${zelle(x.p, '')}</td></tr>`).join('')}</tbody></table></div>
