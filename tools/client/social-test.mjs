@@ -44,5 +44,25 @@ ok((await call("a")).j.friends[0].online === false, "offline melden");
 ok((await call("a", { op: "remove", code: B.me.code })).s === 200 && (await call("b")).j.friends.length === 0, "Freundschaft beidseitig entfernt");
 ok((await call("c", { op: "add", code: A.me.code })).j.state === "requested" && (await call("a", { op: "add", code: (await call("c")).j.me.code })).j.state === "friends", "Gegenseitige Anfrage = befreundet");
 ok((await call("a", { op: "bogus", code: B.me.code })).s === 400, "unbekannte Aktion");
+
+// ---------- dasselbe Konto auf zwei PCs: Freunde sehen das Match, nicht den Client, der daneben nur offen ist
+TOK.a2 = "z".repeat(30); raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, 'a', ${Date.now()})`).run(await sha(TOK.a2));
+const real = Date.now; let now = real(); Date.now = () => now;
+const seenBy = async () => { const f = (await call("c")).j.friends[0]; return `${f.online ? "online" : "offline"} ${f.presence ? f.presence.state + " " + f.presence.detail : ""}`.trim(); };
+const say = (who, state, detail = "") => call(who, { op: "presence", state, detail }), off = who => call(who, { op: "offline" });
+{ await say("a", "match", "12:9"); const s1 = await seenBy(); await say("a2", "menu"); const s2 = await seenBy(); await off("a2"); const s3 = await seenBy();
+  ok(s1 === "online match 12:9" && s2 === s1 && s3 === s1, `zweiter PC nur offen oder zu: das Match bleibt zu sehen (${[s1, s2, s3].join(" | ")})`);
+  await say("a", "match", "13:9"); const s4 = await seenBy(); await say("a2", "match", "1:0"); const s5 = await seenBy(); await say("a2", "menu"); const s6 = await seenBy();
+  ok(s4 === "online match 13:9" && s5 === "online match 1:0" && s6 === "online menu", `derselbe PC und ein neues Match gelten sofort (${[s4, s5, s6].join(" | ")})`);
+  await say("a", "match", "20:20"); now += 80e3; await say("a2", "menu"); ok(await seenBy() === "online menu", "meldet sich der PC mit dem Match nicht mehr, gilt der andere");
+  await say("a", "menu"); await off("a2"); const s7 = await seenBy(); await off("a"); const s8 = await seenBy(); ok(s7 === "online menu" && s8 === "offline", `ein Client geht zu, der andere ist noch offen: online (${s7}), beide zu: ${s8}`);
+  ok(!/"pc"/.test(JSON.stringify((await call("c")).j)), "welcher PC es war, geht niemanden etwas an"); }
+
+// ---------- der Status kommt jede Minute: gespeichert wird er nur, wenn sich etwas geändert hat, sonst jede zweite
+{ const n = () => raw.prepare(`SELECT total_changes() AS n`).get().n; now += 1e6; await say("a", "menu"); const n0 = n(), on = [];
+  for (let i = 0; i < 30; i++) { now += 62e3; await say("a", "menu"); now += 58e3; on.push(await seenBy()); now -= 58e3; }
+  const n1 = n() - n0; await say("a", "match", "1:0"); const n2 = n() - n0 - n1;
+  ok(n1 === 15 && n2 === 1 && on.every(x => x === "online menu"), `30 Minuten offen: ${n1} Zeilen geschrieben, immer online; eine Änderung steht sofort da (${n2})`); }
+Date.now = real;
 console.log(fails ? `${fails} FEHLER` : "alles ok");
 process.exit(fails ? 1 : 0);
