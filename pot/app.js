@@ -274,6 +274,20 @@
         ${para('R') ? `<div class="cb"><h4>${T('Resonanz', 'Resonance')}</h4>${para('R')}</div>` : ''}
       </div>${intro}</details>`;
   }
+  // Reihenfolge, Gruppen und Namen wie im Spiel; ein Grundwert kann flach und in % vorkommen
+  const SGRP = [['atk', 'Basic Attack Stats', ['Quick', 'Power', 'Set', 'Serve']], ['atk', 'Bonus Attack Stats', ['Awareness', 'Strength', 'AtkTech']],
+    ['def', 'Basic Defense Stats', ['Receive', 'Block', 'Save']], ['def', 'Bonus Defense Stats', ['Reflex', 'Spirit', 'DefTech']]];
+  const INGAME = { Power: 'Power Attack', Quick: 'Quick Attack', AtkTech: 'Attack Technique', DefTech: 'Defense Technique' };
+  function statsInfo(c, b) {
+    const tot = {}; totals(c, b).forEach(o => { tot[o.k] = o; });
+    const grp = ([side, title, keys]) => `<div class="sgrp ${side}"><div class="shd"><h4>${title}</h4><span class="p">${T('Perfekt', 'Perfect')}</span><span class="g">${T('Gut', 'Good')}</span></div>${keys.map(k => {
+      const list = (BASIC.includes(k) ? [k + 'Flat', k + 'Pct'] : [k]).map(x => tot[x]).filter(Boolean);
+      const col = f => list.length ? list.map(o => `<b>${val(o.k, o[f])}</b>`).join('') : '<b>0</b>';
+      const main = list.filter(o => o.main).map(o => val(o.k, o.main)).join(' · ');
+      return `<div class="srow${list.length ? '' : ' none'}"><img src="img/st_${k}.webp" alt="" width="34" height="34"><span class="sn">${INGAME[k] || STAT[k]}${main ? `<small>${T('davon Hauptwert ', 'main stat ')}${main}</small>` : ''}</span><span class="p">${col('p')}</span><span class="g">${col('g')}</span></div>`;
+    }).join('')}</div>`;
+    return `<div class="sinfo"><div class="stitle"><span>Stats Info</span></div><div class="sgrid">${SGRP.map(grp).join('')}</div></div>`;
+  }
   function detHtml(c) {
     const b = buildAt(c, S.lv), r4 = c.b.r4, two = (P.groups[b.two] || []).filter(s => s !== b.s4), sp4 = subPick(c, b);
     // Peak ohne messbaren Nebenwert: Reihenfolge der Tabelle aus CC (alle als "bringt kaum etwas" markiert)
@@ -296,8 +310,8 @@
     // 2) Nebenwerte je Teil
     const subRows = T4.map(([k, v, se], i) => `<tr${subOk([k, v, se]) ? '' : ' class="meh"'}><th scope="row">${i + 1}.</th><td><b>${esc(keyName(k))}</b>${subOk([k, v, se]) ? '' : ` <small>${T('bringt kaum etwas', 'hardly matters')}</small>`}</td>
       <td>${i ? '1×' : '5×'}</td><td>${val(k, subVal(k) * (i ? 1 : 5))}</td><td class="muted">${T('1 Wurf', '1 roll')} = ${val(k, subVal(k))}</td></tr>`).join('');
-    // 3) Stat Buff im Spiel
-    const tot = totals(c, b).map(o => `<tr><th scope="row">${esc(keyName(o.k))}</th><td class="p">${val(o.k, o.p)}</td><td class="g">${val(o.k, o.g)}</td><td class="muted small">${o.main ? T('davon Hauptwert ', 'main stat ') + val(o.k, o.main) : ''}</td></tr>`).join('');
+    // 3) Stat Buff im Spiel (23.12.2026, Emder: wie das Fenster „Stats Info“ im Spiel, mit den Original-Icons)
+    const statsBox = statsInfo(c, b);
     // 4) einzelnes Teil bewerten
     const good = T4.map(([k]) => esc(keyName(k))).join(', ');
     // 5) warum
@@ -321,7 +335,7 @@
       ${memHtml(c)}
       <section class="box wide"><h3>${T('4. So sollte es im Spiel aussehen', '4. What it should look like in the game')}</h3>
         <p class="small">${T('Im Spiel: Spieler → Potential → <b>Stat Buff</b>. Das ist die Summe aller sechs Teile (ohne Set-Boni).', 'In game: player → Potential → <b>Stat Buff</b>. It is the sum of all six pieces (without set bonuses).')}</p>
-        <table class="t tot"><thead><tr><th>Stat</th><th class="p">${T('Perfekt', 'Perfect')}</th><th class="g">${T('Gut (realistisch)', 'Good (realistic)')}</th><th></th></tr></thead><tbody>${tot}</tbody></table>
+        ${statsBox}
         <p class="small muted">${T(`„Perfekt“ kommt im Spiel praktisch nie vor, es ist die Obergrenze. „Gut“ ist, was gute echte Teile schaffen (Scan von 180 Teilen auf +12): rund ${AVG.reduce((a, x) => a + x, 0)} von ${AVG_ALL} Würfen auf den vier Nebenwerten oben. Erreichst du in jeder Zeile ungefähr „Gut“ oder mehr, bist du fertig: Der Rest bringt nur noch wenig.`, `“Perfect” practically never happens in the game, it is the ceiling. “Good” is what good real pieces reach (scan of 180 pieces at +12): about ${AVG.reduce((a, x) => a + x, 0)} of ${AVG_ALL} rolls on the four substats above. If every row is about “Good” or higher, you are done: the rest only adds a little.`)}</p></section>
       <section class="box"><h3>${T('5. Ist mein Teil gut?', '5. Is my piece good?')}</h3>
         <p class="small">${T(`Zähle an einem Teil auf +12 die Würfe auf <b>${good}</b> (Wert geteilt durch „1 Wurf“). Ein Teil hat 8 Würfe.`, `On a +12 piece, count the rolls on <b>${good}</b> (value divided by “1 roll”). A piece has 8 rolls.`)}</p>
