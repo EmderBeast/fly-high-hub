@@ -29,7 +29,7 @@ function loadCC() {
   return {HFH: c.HFH, D: c.HFH.loadData(JSON.parse(m[1].replace(/<\\\//g, '</'))), best};
 }
 function loadPeak() {
-  const dir = path.join(ROOT, 'peak'), page = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), c = ctx();
+  const dir = path.join(ROOT, 'peak'), page = require('../peak/seite.cjs')(dir), c = ctx();
   const script = mark => { const i = page.indexOf(mark); if (i < 0) throw new Error('peak/index.html: ' + mark + ' nicht gefunden'); return page.slice(page.lastIndexOf('>', i) + 1, page.indexOf('</script>', i)); };
   vm.runInContext(script('window.HFH = window.HFH || {};'), c, {filename: 'peak-bundle.js'});
   vm.runInContext(script('/* HFH Peak Challenge – PvP match'), c, {filename: 'peak-pvp.js'});

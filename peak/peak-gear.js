@@ -33,10 +33,12 @@ const load = url => {
 const members = t => t ? [...Object.values(t.slots || {}), t.libero, ...(t.bench || [])].filter(Boolean) : [];
 const full = t => !!t && [1, 2, 3, 4, 5, 6].every(i => t.slots && t.slots[i] && ch(t.slots[i].id));
 const QW = (HFH.PVP && HFH.PVP.quickWinRatio) || 1.15, TOP = 5;
-// the page's engine for a worker: the bundle, the PvP match and the data, each an inline script of this page
+// the page's engine for a worker: the bundle and the PvP match (inline scripts of this page) and the game data, which the worker loads from
+// their own file (peak/data/raw.<hash>.js, tools/peak-schlank.py; already in the browser cache). window.HFH_RAW of the page would not do: loadData() adds to it.
 function workerSrc() {
   const find = mark => { const s = [...document.scripts].find(x => !x.src && x.textContent.slice(0, 400).indexOf(mark) >= 0); return s ? s.textContent : null; };
-  const srcs = [find('window.HFH = window.HFH || {};'), find('HFH Peak Challenge – PvP match'), find('window.HFH_RAW = ')];
+  const raw = document.querySelector('script[src^="data/raw."]');
+  const srcs = [find('window.HFH = window.HFH || {};'), find('HFH Peak Challenge – PvP match'), raw ? 'importScripts(' + JSON.stringify(raw.src) + ')' : find('window.HFH_RAW = ')];
   return srcs.every(Boolean) ? {srcs, dataJson: null} : null;
 }
 // the card pages' builds

@@ -7,7 +7,7 @@ Abzug in `sim/core/` (mit Prüfsummen in `sim/core/manifest.json`). Alles andere
 | Stelle | Datei | kommt aus dem Kern |
 |---|---|---|
 | CC-Simulator | `cc/index.html` (Abschnitte `// ---- datei.js`, Datenblock `hfh-data`) | ja |
-| Peak | `peak/index.html` (Abschnitte `/* datei.js */`, `window.HFH_RAW`) | ja, bis auf `data_index.js` und `cheers.js` (Gründe zeigt `--status`) |
+| Peak | `peak/index.html` (Abschnitte `/* datei.js */`), Spieldaten in `peak/data/raw.<Prüfsumme>.js` | ja, bis auf `data_index.js` und `cheers.js` (Gründe zeigt `--status`) |
 | Wiki Team Builder | `wiki/lib/engine.js` (Abschnitte `// ---- datei.js`) | ja, seit 22.12.2026 (vorher Stand Ende November). Ohne die Liste „Was ist neu“ |
 | Match Guess | `tools/matchguess/mg.cjs` | ja, seit 22.12.2026: liest bei jedem Lauf die Peak-Seite, keine eigene Kopie mehr (vorher Stand 28.11.) |
 | Discord-Bot, HFH Client | holen `sim/core/` (Manifest) von der Seite | eigener Schritt |

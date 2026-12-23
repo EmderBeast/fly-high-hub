@@ -123,12 +123,20 @@ function dataState(t, text, core) {
     return {ok: JSON.stringify(cur) === JSON.stringify(want), write: s => s.slice(0, a + open.length) + core.data.replace(/\s+$/, '').replace(/<\//g, '<\\/') + s.slice(b)};
   }
   if (t.data.kind === 'hfh-raw') {
-    // nur das JSON hinter "window.HFH_RAW = ", mit den Schlüsseln, die die Stelle schon hatte (wie tools/peakpatch.js)
-    const k = 'window.HFH_RAW = ', i = text.indexOf(k), j = text.indexOf('window.PEAK_META = ', i);
+    // nur das JSON hinter "window.HFH_RAW = ", mit den Schlüsseln, die die Stelle schon hatte (wie tools/peakpatch.js). Seit 23.12.2026 liegt es
+    // in peak/data/raw.<Prüfsumme>.js (tools/peak-schlank.py); in einem Stand von vorher steht es noch in der Seite.
+    const P = require('../peak/seite.cjs'), dir = path.dirname(t.file), ext = P.datei(text, 'raw'), src = ext ? read(path.join(dir, ext)) : text;
+    const k = 'window.HFH_RAW = ', i = src.indexOf(k), j = ext ? src.length : src.indexOf('window.PEAK_META = ', i);
     if (i < 0 || j < 0) throw new Error(`${t.file}: window.HFH_RAW / window.PEAK_META nicht gefunden`);
-    const old = text.slice(i + k.length, j), tail = old.match(/;?\s*$/)[0], cur = JSON.parse(old.slice(0, old.length - tail.length).replace(/<\\\//g, '</'));
+    const old = src.slice(i + k.length, j), tail = old.match(/;?\s*$/)[0], cur = JSON.parse(old.slice(0, old.length - tail.length).replace(/<\\\//g, '</'));
     const neu = {}; for (const key of Object.keys(cur)) { if (!(key in want)) throw new Error(`${t.file}: Daten-Schlüssel ${key} fehlt im Kern`); neu[key] = want[key]; }
-    return {ok: JSON.stringify(cur) === JSON.stringify(neu), write: s => s.slice(0, i + k.length) + JSON.stringify(neu).replace(/<\//g, '<\\/') + tail + s.slice(j)};
+    const json = JSON.stringify(neu).replace(/<\//g, '<\\/') + tail;
+    return {ok: JSON.stringify(cur) === JSON.stringify(neu), write: s => {
+      if (!ext) return s.slice(0, i + k.length) + json + s.slice(j);
+      const {name, alt} = P.schreibRaw(path.join(ROOT, dir), k + json);
+      if (alt) oldName(`/${dir}/data/`, 'raw', alt, name);
+      return s.split(ext).join('data/' + name);
+    }};
   }
   throw new Error('unbekannte Datenart ' + t.data.kind);
 }

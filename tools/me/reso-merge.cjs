@@ -16,7 +16,7 @@ for (const f of fs.readdirSync(dir)) {
 }
 // Peak: Index der Meta -> Signatur aus der veröffentlichten Peak-Seite
 const pf = {}; for (const f of L.PEAK_FILES) { try { pf[f] = fs.readFileSync(path.join(ROOT, 'peak', f), 'utf8'); } catch (e) {} }
-const P = L.peak(fs.readFileSync(path.join(ROOT, 'peak', 'index.html'), 'utf8'), pf), M = P.meta;
+const P = L.peak(require('../peak/seite.cjs')(path.join(ROOT, 'peak')), pf), M = P.meta;
 const sig = t => [1, 2, 3, 4, 5, 6].map(k => t.start && t.start[k] ? +t.start[k] : 0).join(',') + '|' + (t.li ? +t.li : 0);
 for (const f of fs.readdirSync(dir)) {
   if (!/^plog_.*\.txt$/.test(f)) continue;

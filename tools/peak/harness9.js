@@ -4,7 +4,7 @@
 const fs = require('fs'), vm = require('vm'), W = __dirname + '/' + (process.env.LIVE || 'live9');
 module.exports = () => {
   const c = {console}; c.window = c; c.globalThis = c; c.navigator = {}; vm.createContext(c);
-  const page = fs.readFileSync(W + '/index.html', 'utf8');
+  const page = require('./seite.cjs')(W);
   const script = mark => { const i = page.indexOf(mark); if (i < 0) throw new Error('no ' + mark); const a = page.lastIndexOf('>', i) + 1, b = page.indexOf('</script>', i); return page.slice(a, b); };
   vm.runInContext(script('window.HFH = window.HFH || {};'), c, {filename: 'bundle.js'});
   vm.runInContext(script('/* HFH Peak Challenge – PvP match'), c, {filename: 'pvp.js'});

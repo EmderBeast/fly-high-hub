@@ -24,12 +24,17 @@ jedem neuen Peak-Stand vom PC einmal laufen lassen:
 3. Änderungsprotokoll (HFH.CHANGELOG, 0,45 MB Text): wandert unverändert nach peak/data/changelog.<hash>.js. Die Peak-Seite zeigt es
    nirgends, nur tools/wissen/extra.cjs liest es. Die Versionsnummer (HFH.VERSION) bleibt in der Seite.
 
+4. Spieldaten und Meta-Teams: window.HFH_RAW → peak/data/raw.<hash>.js. window.PEAK_META → peak/peak-meta-base.js (Grundstand); die Seite
+   lädt statt Grundstand + peak-meta-li, -time, -sub-fix, -res, -cal den fertig zusammengerechneten Stand peak/data/meta.<hash>.js (ein
+   Drittel der Menge). Nach jeder Änderung an einer dieser Dateien das Skript laufen lassen. Beide Dateien bleiben im Browser, solange
+   sich die Daten nicht ändern. Werkzeuge lesen die Seite über tools/peak/seite.cjs: dort steht wieder alles an seinem alten Platz.
+
 Der 3D-Zeichner peak-3d.js holt Modelle, Halle und Bewegungen aus /3d/, gemeinsam mit der CC-Seite (tools/gemeinsam.py).
 
 Ändert sich ein ausgelagerter Teil, bekommt er einen neuen Namen; der alte Name führt in _redirects zum neuen Stand. Findet das Skript
 eine Stelle in einem neuen Stand nicht mehr, bleibt der betreffende Teil, wie er ist, und das Skript sagt es.
 """
-import hashlib, base64, glob, json, os, re, struct, sys
+import hashlib, base64, glob, json, os, re, struct, subprocess, sys
 
 sys.dont_write_bytecode = True
 import gemeinsam
@@ -58,6 +63,15 @@ CL_Z = '\n];\nHFH.changelog = lang => HFH.CHANGELOG.map('
 CL_NOTE = "// peak-schlank: die Liste selbst (HFH.CHANGELOG = [...]) liegt in data/changelog.*.js; die Peak-Seite zeigt sie nirgends. HFH.VERSION bleibt hier.\n"
 CL_FN_OLD = 'HFH.changelog = lang => HFH.CHANGELOG.map('
 CL_FN_NEW = 'HFH.changelog = lang => (HFH.CHANGELOG || []).map('
+
+# --- Spieldaten und Meta-Teams (Stand 4.63.293): ein Skript mit genau diesen zwei Zeilen
+DATEN_RE = re.compile(r'<script>(window\.HFH_RAW = [^\n]*;\n)(window\.PEAK_META = [^\n]*;)\n?</script>')
+SEITE_JS = os.path.join(ROOT, '..', 'tools', 'peak', 'seite.cjs')
+META_BASE = 'peak-meta-base.js'
+META_TAGS = ['peak-meta-li.js', 'peak-meta-time.js', 'peak-sub-fix.js', 'peak-meta-res.js', 'peak-meta-cal.js']
+NOTE_RAW = 'Spieldaten (window.HFH_RAW)'
+NOTE_BASE = '/* Peak: Grundstand der Meta-Teams (window.PEAK_META); die Seite lädt den fertigen Stand data/meta.*.js, siehe tools/peak-schlank.py */\n'
+NOTE_META = 'Meta-Teams (window.PEAK_META), fertig zusammengerechnet aus peak-meta-li.js, ' + ', '.join([META_BASE] + META_TAGS[1:])
 
 CHECK = '--check' in sys.argv
 offen = []    # mit --check: was zu schreiben wäre
@@ -210,6 +224,29 @@ def changelog(s):
     return (s[:a + 1] + CL_NOTE + s[z + 4:]).replace(CL_FN_OLD, CL_FN_NEW)
 
 
+# ---------------------------------------------------------------- 4. Spieldaten und Meta-Teams
+def daten(s):
+    """HFH_RAW und PEAK_META aus der Seite in peak/data/ legen; der fertige Meta-Stand kommt aus tools/peak/seite.cjs."""
+    tag = lambda p: re.search(rf'<script src="data/({p}\.[0-9a-f]{{10}}\.js)"></script>', s)
+    m, base = DATEN_RE.search(s), os.path.join(ROOT, META_BASE)
+    if m:
+        raw, neu = put('raw', m.group(1), NOTE_RAW), NOTE_BASE + m.group(2) + '\n'
+        schreib(base, neu)
+        s = s[:m.start()] + f'<script src="{raw}"></script><script src="data/meta.{"0" * 10}.js"></script>' + s[m.end():]
+        for f in META_TAGS:
+            s = s.replace(f'<script src="{f}"></script>', '')
+    elif not tag('raw') or not tag('meta') or not os.path.exists(base):
+        print('Spieldaten: Skript mit window.HFH_RAW und window.PEAK_META nicht gefunden, bleibt eingebettet (Skript an den neuen Stand anpassen)')
+        return s
+    alt = tag('meta').group(1)
+    if CHECK and m:                                      # der Grundstand ist noch nicht geschrieben, rechnen geht erst danach
+        return s
+    text = subprocess.run(['node', SEITE_JS, '--meta-text', ROOT], capture_output=True, check=True).stdout.decode('utf8')
+    s = s.replace('data/' + alt, put('meta', text, NOTE_META))
+    print('Spieldaten: ' + ('ausgelagert' if m else 'schon ausgelagert') + ', Meta-Stand ' + ('passt' if f'data/{alt}' in s else 'neu zusammengerechnet'))
+    return s
+
+
 def main():
     umzug()
     for name in FILES:
@@ -221,6 +258,7 @@ def main():
     s = bilder(s, 'index.html')
     s = halbbilder(s)
     s = changelog(s)
+    s = daten(s)
     schreib(HTML, s)
     adressen3d()
     print(f'peak/index.html: {vorher / 1e6:.2f} MB -> {len(s.encode("utf8")) / 1e6:.2f} MB')

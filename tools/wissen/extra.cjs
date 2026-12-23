@@ -9,9 +9,9 @@ const vm = require("vm");
 
 module.exports = (dir) => {
 const c = { console: { log() {}, warn() {}, error() {}, info() {} } }; c.window = c; c.globalThis = c; c.navigator = {}; vm.createContext(c);
-// Engine, PvP und Spieldaten stehen als Skripte in peak/index.html, die Meta-Dateien daneben
+// Engine und PvP stehen als Skripte in peak/index.html, die Spieldaten in peak/data/ (seite.cjs setzt sie ein), die Meta-Dateien daneben
 {
-  const page = fs.readFileSync(path.join(dir, "peak", "index.html"), "utf8");
+  const page = require("../peak/seite.cjs")(path.join(dir, "peak"));
   const script = (mark) => { const i = page.indexOf(mark); if (i < 0) throw new Error("Skript fehlt in peak/index.html: " + mark); return page.slice(page.lastIndexOf(">", i) + 1, page.indexOf("</script>", i)); };
   for (const m of ["window.HFH = window.HFH || {};", "/* HFH Peak Challenge – PvP match", "window.HFH_RAW = "]) vm.runInContext(script(m), c, { filename: m.slice(0, 40) });
   for (const f of ["peak-meta-time.js", "peak-sub-fix.js", "peak-meta-res.js", "peak-meta-cal.js", "peak-tier-data-v2.js"]) vm.runInContext(fs.readFileSync(path.join(dir, "peak", f), "utf8"), c, { filename: f });
