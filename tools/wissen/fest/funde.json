@@ -1,6 +1,69 @@
 {
   "funde": [
     {
+      "id": "lev-te-scoring-ace",
+      "date": "2026-12-23",
+      "title": "How many Basic Stats does Scoring Ace of Lev (Term-End) give: 500 or 1000?",
+      "answer": "+1000 on each of the 7 Basic Stats. The skill text says +500, but the game gives 1000. The +15 % of his Resonance II and the bonus of his third skill come on top.",
+      "sure": "proven",
+      "proof": "Global game table, and 169 of 169 grants in 53 recorded matches.",
+      "more": [
+        "It is one buff and does not stack.",
+        "It moves with the Scoring Ace: the old ace loses it and the new one gets it."
+      ],
+      "keys": "haiba term end te scoring ace basic stats text wrong 500 1000 buff bonus werte basiswerte stimmt das give gives much how really says gibt wirklich wie viel bringt wieviel",
+      "ask": [
+        "is Lev TE Scoring Ace +500 or +1000 basic stats",
+        "how much does Scoring Ace give",
+        "Lev term end basic stats buff",
+        "Lev skill says 500 but is it 1000",
+        "Gibt Lev Term-End wirklich 1000 Basic Stats?"
+      ],
+      "must": "1,?000|1\\.000"
+    },
+    {
+      "id": "lev-te-r4",
+      "date": "2026-12-23",
+      "title": "What does Resonance IV of Lev (Term-End) really give: the +300 % power and +50 % Strength and Spirit?",
+      "answer": "+20 % power per PERFECT touch of your team, for all 6 on court, counted anew each rally. +300 % needs 15 PERFECTs and was never reached. In real matches an attack had about +44 % while a bonus was up, at most +160 %. Strength and Spirit get +5 % per point you win, up to +50 % at 10 points, without Kenma.",
+      "sure": "proven",
+      "proof": "111 recorded matches with Lev Resonance IV, 465 rallies; Strength and Spirit fit in 236 of 236 cases.",
+      "more": [
+        "Counting attacks without a bonus too, the average is about +27 %.",
+        "The power bonus depends on the PERFECT touches of the rally, not on the score."
+      ],
+      "keys": "haiba term end te r4 resonance four power perfect stack strength spirit points kenma realistic average stärke geist punkte reach reached 300 possible achievable maximum max cap gives give much how erreichbar wie viel bringt wieviel r4 bonus stacks real matches",
+      "ask": [
+        "how much power does Lev TE R4 give",
+        "can you reach 300% with Lev",
+        "do you need Kenma for the 50% strength and spirit",
+        "Lev resonance 4 perfect bonus",
+        "Wie viel bringt Lev R4 wirklich?"
+      ],
+      "must": "20 ?%|160 ?%|\\+?44 ?%"
+    },
+    {
+      "id": "awakening-opponent-ball",
+      "date": "2026-12-23",
+      "title": "When does a full morale bar switch on: also while the opponent has the ball?",
+      "answer": "Yes. With a full bar it starts at the next ball contact, the opponent's too. If the bar fills when you lose a point, it already starts on their serve, before your receive, set and spike.",
+      "sure": "proven",
+      "proof": "109 starts of the own team in 21 recorded Club Contest matches, 19 of them on the opponent's serve.",
+      "more": [
+        "98 of the 109 started in the very moment of a contact.",
+        "In the Club Contest it never waited until the next rally."
+      ],
+      "keys": "team morale awakening trigger activate full gauge before spike moralschub modus ausgelöst moral anzeige voll enemy serve start starts opponent gegnerischer",
+      "ask": [
+        "does morale mode activate when the opponent has the ball",
+        "my gauge is full but when does the mode start",
+        "is awakening triggered before my spike",
+        "can awakening start on the enemy serve",
+        "Wann löst der Moral-Modus aus, wenn der Gegner den Ball hat?"
+      ],
+      "must": "serve|contact|Aufschlag|Berührung|Kontakt"
+    },
+    {
       "id": "libero-two-middles",
       "date": "2026-12-23",
       "title": "Two players of the libero's role stand on 5 and 6: whom does the libero replace?",
