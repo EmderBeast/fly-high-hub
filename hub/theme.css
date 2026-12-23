@@ -115,6 +115,12 @@ html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="pink"] { --h-se
 @media (max-width:640px) { .h-title { font-size:24px; } .h-h2 { font-size:19px; } .h-num.l { font-size:34px; } }
 @media (prefers-reduced-motion:reduce) { .h-btn, .h-card, .h-btn::before { transition:none !important; } :is(a, button).h-card:hover, .h-btn:active { transform:none; } .h-skel { animation:none; } }
 
+/* ---------- Schrift: überall Libre Franklin (23.12.2026) ----------
+   Wiki, CC, Peak und Scanner nannten zuerst „Franklin Gothic Medium“. Die gibt es auf jedem Windows-PC, aber nur in EINER Stärke: alles Fette
+   hat der Browser dort selbst verdickt, die Buchstaben liefen ineinander. Auf Handy, Mac und Linux fiel es nie auf, weil sie dort fehlt. */
+html[data-hub]:not([data-hub-app="shell"]) { --f-display:var(--h-f-ui); --f-body:var(--h-f-ui); --f:var(--h-f-ui); }
+html[data-hub]:not([data-hub-app="shell"]) .tl .tl-l { font-family:var(--h-f-ui); }
+
 /* ---------- Einheitliche Grundfarben: der Team-Scanner bekommt den Fly-High-Look der anderen Apps ---------- */
 html[data-hub-app="scan"] {
   --accent: #63d4e2; --accent-soft: rgba(99,212,226,.16);
@@ -156,15 +162,6 @@ html[data-hub-theme="light"][data-hub][data-hub-app="com"] .btn:not(.sm, .gh, .b
 /* Das Spielfeld von CC und Peak bleibt ein Spielfeld: ganz in echten Farben, die Bilder darauf dann nicht noch einmal umkehren */
 html[data-hub-theme="light"]:not([data-hub-app="shell"]) .bfield { filter: invert(1) hue-rotate(180deg); }
 html[data-hub-theme="light"]:not([data-hub-app="shell"]) .bfield :is(img, video, canvas, picture, iframe, .btn, [style*="background-image"], [style*="url("]) { filter: none; }
-
-/* ---------- Design-Feinschliff (13.12.2026): Wiki-Startseite hat EINE klare Hauptaktion ----------
-   Tipp „Focal point“ aus „How to Make AI-Generated UI Look Expensive (7 Fixes)“: der wichtigste Knopf ist der kräftigste,
-   der zweite behält den ruhigeren Spiel-Knopf. Vorher waren „Suchen“ und „Zufälliger Artikel“ gleich grau. */
-html[data-hub-app="wiki"] .wk-hero .wk-hero-b .btn:not(.ghost) { border-image: none; border: 1px solid transparent; border-radius: 9px; padding: 9px 16px;
-  background: var(--accent); color: #05212a; font-weight: 800; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px rgba(0,0,0,.35);
-  transition: transform .15s ease-out, filter .15s ease-out; }
-html[data-hub-app="wiki"] .wk-hero .wk-hero-b .btn:not(.ghost):hover { transform: translateY(-1px); filter: brightness(1.06); }
-@media (prefers-reduced-motion: reduce) { html[data-hub-app="wiki"] .wk-hero .wk-hero-b .btn:hover { transform: none !important; } }
 
 /* ---------- Anpinnen (15.12.2026): 📌-Knöpfe am Inhalt und Liste „Angepinnt“ (die Hülle setzt beides in Wiki, Perfekte Potentials und Für dich ein) ---------- */
 html[data-hub] .hubpin { appearance:none; display:inline-grid; place-items:center; width:30px; height:30px; padding:0; border:1px solid rgba(255,255,255,.18); border-radius:50%;
@@ -211,7 +208,7 @@ html[data-hub] .hub-pinned .hp-ed [data-pinrm]:hover { color:#ff7b7b; }
    ========================================================================== */
 html[data-hub]:not([data-hub-app="shell"]) .btn:not(.iv-eqbtn) { position:relative; isolation:isolate; border:1px solid var(--h-line); border-image:none; border-radius:var(--h-rad-m); background:var(--h-card-hi); color:var(--h-on); font-weight:700; font-style:normal; text-shadow:none;
   transition:background-color var(--h-m-fast), border-color var(--h-m-fast), transform var(--h-m-fast); }
-html[data-hub]:not([data-hub-app="shell"]) .btn:not(.iv-eqbtn):not(:where(.wk-hero-b *, .wk-cl-b *)):hover { border-color:var(--h-line-hi); background:var(--h-up); filter:none; }
+html[data-hub]:not([data-hub-app="shell"]) .btn:not(.iv-eqbtn):hover { border-color:var(--h-line-hi); background:var(--h-up); filter:none; }
 html[data-hub]:not([data-hub-app="shell"]) .btn:not(.iv-eqbtn):active { transform:translateY(1px); }
 html[data-hub]:not([data-hub-app="shell"]) .btn:is(.ghost, .gh) { background:transparent; color:var(--h-text); }
 html[data-hub]:not([data-hub-app="shell"]) .btn:is(.ghost, .gh):hover { border-color:var(--h-sel); background:var(--h-sel-soft); color:var(--h-on); }
@@ -245,8 +242,7 @@ html[data-hub]:not([data-hub-app="shell"]) .bp-seg.on { background:var(--h-sel);
 html[data-hub]:not([data-hub-app="shell"]) .panel { border-color:var(--h-line); border-radius:var(--h-rad-l); }
 html[data-hub]:not([data-hub-app="shell"]) :is(.panel-h h3, .oldtool .panel h2, .oldtool .panel h3, .wk .wk-h2, .wk .wk-sec > h2, .hb h3.sec, #results h2, .panel > h2, .panel > h3) { border-left:0; padding-left:0; }
 html[data-hub]:not([data-hub-app="shell"]) :is(.panel-h h3, .oldtool .panel h2, .oldtool .panel h3, .wk .wk-h2, .wk .wk-sec > h2, .hb h3.sec, #results h2, .panel > h2, .panel > h3)::before { content:""; display:inline-block; width:5px; height:.92em; margin:0 .5em 0 2px; border-radius:1px; vertical-align:-.08em; transform:skewX(-18deg); background:var(--h-main); }
-html[data-hub-app="wiki"] .wk .wk-tile:hover { border-color:var(--h-sel); }
-html[data-hub-app="wiki"] :is(.wk .wk-tile em, .wk .hev-row:hover .wn-n b) { color:var(--h-sel); }
+html[data-hub-app="wiki"] .wk .hev-row:hover .wn-n b { color:var(--h-sel); }
 
 /* Seitenkopf (hub/pagehead.js): Titel mit den drei Schrägstrichen, ein Satz, rechts „So geht's“ und die Schalter der Seite.
    Wiki, CC und Peak haben dafür ihre Kopfzeile .hbar; Für dich, Potentials, Resonanz, Scanner und Community ihren Kopf .hero */

@@ -1,6 +1,6 @@
 :root { color-scheme: dark; --bg: #121214; --surface: #1b1b21; --surface-2: #24242c; --ink: rgba(255,255,255,.92); --ink-2: #c9c9d4; --ink-3: #9d9dac; --line: #34343f;
   --accent: #46e0dc; --accent-soft: rgba(70,224,220,.14); --warn: #f3b33d; --bad: #ff6b7a; --good: #4bd37b;
-  --f: "Franklin Gothic Medium", "Libre Franklin", "Arial Narrow", Arial, system-ui, sans-serif; }
+  --f: "Libre Franklin", "Franklin Gothic Medium", "Arial Narrow", Arial, system-ui, sans-serif; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--f); }
 button, input, select { font: inherit; color: inherit; }

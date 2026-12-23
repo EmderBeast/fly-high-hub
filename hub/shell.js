@@ -612,7 +612,9 @@
     const T = ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9"]; top.classList.remove(...T);
     // Abgeschnitten heißt: der Inhalt passt nicht. (Bis 23.12.2026 galt auch „schmaler als 150 px“, dadurch war die Leiste auf Bereichsseiten selbst bei 2560 px ohne Beschriftung)
     const cut = () => !!cr && [cr].concat([...cr.querySelectorAll(".cur")]).some(e => e.scrollWidth > e.getBoundingClientRect().width + 1);
-    const tight = () => top.scrollWidth > top.clientWidth + 1 || cut();
+    // Steht im Suchfeld nur noch „S …“, werden erst „Neu laden“ und „Anpassen“ zu Symbolen (bei 1280 px war das so)
+    const lb = document.getElementById("searchLbl"), stub = () => !!lb && !!lb.offsetParent && lb.clientWidth < 64 && lb.scrollWidth > lb.clientWidth + 1;
+    const tight = () => top.scrollWidth > top.clientWidth + 1 || cut() || stub();
     for (const f of T) { if (!tight()) break; top.classList.add(f); }
   }
   let fitT = 0;
