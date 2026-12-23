@@ -33,6 +33,8 @@
 import { cookie } from "../../../chat-api/cookie.js";
 import { take } from "../../../chat-api/limit.js";
 import { tokenUid } from "../../../chat-api/token.js";
+import { once, addColumns } from "../../../chat-api/once.js";
+import { memo } from "../../../chat-api/memo.js";
 const SERVERS = new Set(["gl", "na", "sea", "jp", "tw", "kr", "cn"]);
 const KINDS = new Set(["cc", "peak", "tc", "pm", "fr"]);   // pm = Practice Match, fr = Friend Challenge (19.12.2026, nur Testliste)
 // pvp_type, den der Prüfer für diese Arten sehen muss (sonst wurde ein anderes Match als Test-Match hochgeladen)
@@ -58,15 +60,11 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS st_notes (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER, text TEXT NOT NULL, users TEXT, posted INTEGER)`,
   `CREATE TABLE IF NOT EXISTS st_status (uid TEXT PRIMARY KEY, capture INTEGER, simdata INTEGER, rewards INTEGER, srv TEXT, ver TEXT, t INTEGER)`
 ];
-// own = Schlüssel aus dem eigenen Team (19.12.2026); leer (NULL) bei allem, was vorher geprüft wurde
-async function ownColumn(db) {
-  const cols = await db.prepare(`PRAGMA table_info(st_scans)`).all();
-  if (!(cols.results || []).some(c => c.name === "own")) await db.prepare(`ALTER TABLE st_scans ADD COLUMN own TEXT`).run()
-    .catch(e => { if (!/duplicate column/i.test(String(e && e.message))) throw e; });   // zwei Aufrufe zugleich
-}
 const parseKeys = s => { try { const a = JSON.parse(s); return Array.isArray(a) ? a : null; } catch (e) { return null; } };
-let schemaOk = null;
-export const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).then(() => ownColumn(db)).catch(e => { schemaOk = null; throw e; }));
+export const ensure = once(async db => {
+  await db.batch(SCHEMA.map(s => db.prepare(s)));
+  await addColumns(db, "st_scans", { own: "TEXT" });   // Schlüssel aus dem eigenen Team (19.12.2026); leer (NULL) bei allem, was vorher geprüft wurde
+});
 export const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 export const err = (m, s = 400) => json({ error: m }, s);
 async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
@@ -246,7 +244,7 @@ async function hold(db, L, { sid, srv, keys, own, t, cnt }) {
 // "y" zählt jetzt und gibt Punkte, "n" zählt nicht. Jeder Beleg wird nur einmal entschieden; by "recheck" darf ein "n" des Prüfers in "y" ändern.
 // "u" = unklar: der Beleg wartet weiter, bekommt aber Grund und Auszug und steht damit auf Emders Seite (review.js).
 export async function decideAll(db, L, list, by) {
-  memo.clear();
+  M.clear();
   const ids = JSON.stringify(list.map(x => x.sid)), who = String(by || "").slice(0, 20), text = r => String(r.why || "").slice(0, 300), again = new Map();
   const [ups, held] = (await db.batch([
     db.prepare(`SELECT id, mh, t FROM client_simdata WHERE id IN (SELECT value FROM json_each(?))`).bind(ids),
@@ -280,7 +278,7 @@ export const decide = async (db, L, sid, rows, by) => (await decideAll(db, L, [{
 
 // Ergebnis des Prüfers für einen Upload (vom Bot). Einmal je Upload; ein zweiter Aufruf ändert nichts.
 export async function applyScan(db, L, sid, scan, verify = false) {
-  memo.clear();
+  M.clear();
   const up = await db.prepare(`SELECT * FROM client_simdata WHERE id = ?`).bind(sid).first();
   if (!up) return { error: "not_found" };
   const claim = await db.prepare(`SELECT mh, uid, srv FROM st_claims WHERE mh = ?`).bind(up.mh).first();
@@ -317,7 +315,7 @@ export async function applyScan(db, L, sid, scan, verify = false) {
 
 // "dieses Match war von mir" (Client, nach dem anonymen Upload)
 async function claim(req, db, L, uid, b, verify) {
-  memo.clear();
+  M.clear();
   const mh = String(b.mh || "").toLowerCase(), kind = String(b.kind || ""), srvIn = String(b.srv || "");
   if (!/^[0-9a-f]{64}$/.test(mh)) return err("match");
   if (!KINDS.has(kind)) return err("kind");
@@ -434,22 +432,9 @@ export async function summary(db, L) {
   return { need: L.need, servers, testers: t ? t.u : 0, credits: t ? t.n : 0 };
 }
 
-// Offene Seiten, Client und Bot fragen den Stand etwa jede Minute ab: kurz im Speicher halten (spart D1-Lesezeilen) und
-// mit ETag antworten (unverändert = 304 ohne Inhalt).
-const MEMO_MS = 20e3, memo = new Map();
-export const resetMemo = () => memo.clear();
-async function cached(req, db, key, make) {
-  let m = memo.get(key);
-  if (!m || m.db !== db || Date.now() - m.at >= MEMO_MS) {
-    const body = JSON.stringify(await make());
-    const h = new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(body)));
-    m = { at: Date.now(), db, body, tag: '"' + [...h.slice(0, 10)].map(x => x.toString(16).padStart(2, "0")).join("") + '"' };
-    memo.set(key, m);
-  }
-  const headers = { "content-type": "application/json", "cache-control": "public, max-age=5, must-revalidate", etag: m.tag };
-  const had = (req.headers && req.headers.get("if-none-match") || "").replace(/^W\//, "");
-  return had === m.tag ? new Response(null, { status: 304, headers }) : new Response(m.body, { status: 200, headers });
-}
+// Offene Seiten, Client und Bot fragen den Stand etwa jede Minute ab: kurz im Speicher halten (chat-api/memo.js)
+const M = memo(20e3);
+export const resetMemo = () => M.clear();
 
 export async function onRequest({ request: req, env }) {
   const db = env.ACCOUNTS_DB; if (!db) return err("off", 503);
@@ -457,7 +442,7 @@ export async function onRequest({ request: req, env }) {
     await ensure(db);
     const url = new URL(req.url), q = url.searchParams, L = await loadList(env, req);
     if (req.method === "GET") {
-      if (q.get("summary")) return cached(req, db, "summary", () => summary(db, L));
+      if (q.get("summary")) return await M.reply(req, db, "summary", () => summary(db, L));
       if (q.get("checks")) {   // Gesamtstand des Prüfers (wie window.HFH_CHK in wiki/lib/herkunft-checks.js), leer = noch keiner
         const c = await db.prepare(`SELECT data FROM st_checks WHERE id = 1`).first();
         return json(c ? JSON.parse(c.data) : {}, 200, { "cache-control": "public, max-age=300" });
@@ -469,18 +454,18 @@ export async function onRequest({ request: req, env }) {
       }
       const srv = q.get("server") || "gl";
       if (!L.srv.has(srv)) return err("server");
-      return cached(req, db, "srv:" + srv, async () => ({ srv, need: L.need, n: await openCounts(db, L, srv), p: await waiting(db, srv) }));
+      return await M.reply(req, db, "srv:" + srv, async () => ({ srv, need: L.need, n: await openCounts(db, L, srv), p: await waiting(db, srv) }));
     }
     if (req.method === "POST") {
       if (!(await hasTable(db, "client_tokens"))) return err("token", 401);
       const uid = await tokenUid(req, db); if (!uid) return err("token", 401);
       let b; try { const t = await req.text(); if (t.length > 2000) return err("too_big", 413); b = JSON.parse(t || "{}"); } catch (e) { return err("bad_json"); }
-      if (b.op === "status") return status(db, uid, b);
-      if (b.op === "claim") return claim(req, db, L, uid, b, verifyOn(env));
+      if (b.op === "status") return await status(db, uid, b);
+      if (b.op === "claim") return await claim(req, db, L, uid, b, verifyOn(env));
       return err("op");
     }
     return err("method", 405);
   } catch (e) {
-    return err("server", 500);
+    console.log("tests:", String(e && e.message || e).slice(0, 200)); return err("server", 500);
   }
 }
