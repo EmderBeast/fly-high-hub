@@ -136,14 +136,18 @@ for (const [id, list] of Object.entries(inTeams)) {
 
 // ---------- "Bald in Global": was ein kommender Charakter bringt ----------
 const soon = {}; // je Karte die Zugewinne in CC und Peak, für die kurze Liste im Prompt (soonText)
+const zahl = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + String(Math.abs(x)).replace(".", ",");
 for (const [id, teams] of Object.entries(UP)) {
   const rows = Object.entries(teams).map(([key, u]) => ({ T: TEAMS[key], u })).filter((x) => x.T).sort((a, b) => b.u.dd - a.u.dd);
   if (!rows.length) continue;
-  const best = rows[0], top = rows.reduce((a, b) => (b.u.dw > a.u.dw ? b : a)).u; soon[id] = { peak: [top.dw, top.out] };
+  // Das Urteil kommt aus den Punkten pro Satz des besten Tauschs. Die höchste Siegquote aller Teams ist bei je 200 Matches (±4 %) meist nur Glück.
+  const best = rows[0], out = [...new Set(rows.map(({ u }) => nm(u.out)))], n = best.u.dd <= -0.5 ? 0 : best.u.dd >= 0.5 ? 1 : best.u.dd > 0.15 ? 2 : 3;
+  soon[id] = { peak: `${[`kein Platz in den besten Teams (passt nur statt ${out.join(" oder ")})`, "echtes Upgrade", "kleines Upgrade", "bringt fast nichts"][n]}, ${zahl(Math.round(best.u.dw * 1000) / 10)} % Siegquote` };
   add("peak-soon", +id, `Peak value for Global: ${nm(+id)}`, [
     `${glDay(id)} "Soon in Global" of the Peak page for ${nm(+id)}: put on his position into the top 3 Global attack and defense teams, against the top 5 of the other side in Global, 200 matches each, same seeds; the best swap per team (opponents getting him too is not counted).`,
     ...rows.map(({ T, u }) => `- ${T.label}: in place of ${nm(u.out)} ${pts(u.dd)} points per set, ${pct(u.dw)} win rate (team before: ${(u.w * 100).toFixed(0)} %).`),
-    best.u.dd <= -0.5 ? `Verdict: no upgrade for the best Global teams. The only place he could take there is the one of ${[...new Set(rows.map(({ u }) => nm(u.out)))].join(" or ")}, and every team gets clearly worse.` : best.u.dd >= 0.5 ? `Verdict: a real upgrade for Global Peak (best: ${best.T.label.split(" (")[0]}).` : best.u.dd > 0.15 ? "Verdict: a small upgrade for the best Global teams." : "Verdict: brings the best Global teams almost nothing (under 0.5 points per set).",
+    [`Verdict: no upgrade for the best Global teams. The only place he could take there is the one of ${out.join(" or ")}, and every team gets clearly worse.`, `Verdict: a real upgrade for Global Peak (best: ${best.T.label.split(" (")[0]}).`,
+      "Verdict: a small upgrade for the best Global teams.", "Verdict: brings the best Global teams almost nothing."][n] + " Measuring error about ±4 % win rate per team.",
   ].join("\n"), "peak soon coming to global upgrade pull worth");
 }
 
@@ -232,7 +236,7 @@ const ccFile = path.join(dir, "cc", "index.html");
   const HOW = { end: "on the court at the end (after the subs)", start: "as a starter", bench: "on the bench", li: "as libero" };
   // SOON.up der Seite rechnet kommende Karten mit den Japan-Werten. Zwei Karten sind in Global schwächer (HFH.GL_VALUES im Rechenkern): Shirabu
   // (Blazing Beach) mit kleineren S3-Werten, Kita (Fireworks Festival) ohne die Specialty Power. Für sie gelten die Nachmessungen vom 23.12.2026 mit
-  // den Global-Werten ([Zugewinn in %, alter Wert der Seite], Messfehler etwa 1). Rechnet die Seite neu, ändert sich der alte Wert, dann gilt wieder die Seite.
+  // den Global-Werten ([Zugewinn in %, Wert der Seite], Messfehler etwa 1). Rechnet die Seite neu, bricht der Bau ab, damit jemand entscheidet.
   const GL_UP = { 5205: { receive: [0, 6.9], power: [0.9, 9.6], quick: [1.2, 5.7], block: [-2.9, 0.9] }, 5304: { receive: [-2.2, 2.2], power: [1.4, 2.1], quick: [1.7, 0.2], block: [-2.3, -2.2] } };
   // SOON.up setzt die Karte nur in die heutigen Global-Teams. Für Karten, um die herum ein ganz neues Team entsteht, sagt das nichts: Bokuto (School
   // Festival) bringt so 0 %, das neue Bestteam mit ihm aber +23 bis +48 %. Das steht in der Zeitleiste (nd = letzte Karte, die das Team braucht).
@@ -241,7 +245,8 @@ const ccFile = path.join(dir, "cc", "index.html");
   if (S && S.up) for (const [id, all] of Object.entries(S.up)) {
     if (!CH[id]) continue;
     const neu = fresh[id] || {}, neuBest = Math.max(0, ...Object.values(neu).map((x) => x[2]));
-    const gl = GL_UP[id] && Object.keys(all).every((o) => GL_UP[id][o] && GL_UP[id][o][1] === all[o].d) ? GL_UP[id] : null;
+    const gl = GL_UP[id];
+    if (gl && Object.keys(all).some((o) => !gl[o] || gl[o][1] !== (all[o].d || 0))) throw new Error(`HFH.SOON.up hat neue Werte für ${nm(+id)} (${id}): Rechnet die Seite jetzt mit seinen Global-Werten (HFH.GL_VALUES), dann seinen Eintrag in GL_UP (tools/wissen/extra.cjs) löschen. Sonst mit den Global-Werten nachmessen und GL_UP anpassen.`);
     const per = !gl ? all : Object.fromEntries(Object.entries(all).map(([o, u]) => [o, { ...u, d: gl[o][0], ...(o === "receive" && +id === 5304 ? { out: null, how: "bench" } : {}) }]));
     const rows = Object.entries(per).map(([o, u]) => `- vs ${OPP[o] || o}: ${u.d ? (u.d > 0 ? "+" : "") + u.d + " % score" : "no gain"}${u.out ? ", " + (HOW[u.how] || u.how) + " in place of " + nm(u.out) : u.how === "bench" ? " (would only sit on the bench)" : ""} (team now ${u.base} M).`);
     const best = Math.max(...Object.values(per).map((u) => u.d || 0)); soon[id] = { ...soon[id], cc: Object.fromEntries(Object.entries(per).map(([o, u]) => [o, u.d || 0])), neu: Object.fromEntries(Object.entries(neu).map(([o, x]) => [o, x[2]])), jpOnly: !!gl };
@@ -302,14 +307,13 @@ for (const [page, file] of [["CC simulator", path.join(dir, "cc", "data", fs.rea
 }
 
 // Kurze Liste für den Prompt: neue und kommende Karten mit Global-Tag, was sie den besten Global-Teams in CC und in Peak bringen
-const zahl = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + String(Math.abs(x)).replace(".", ",");
-const VIER = ["receive", "power", "quick", "block"], vier = (x) => VIER.map((o) => zahl((x || {})[o] || 0)).join(" / ") + " %";
+const VIER = ["receive", "power", "quick", "block"], vier = (x) => VIER.map((o) => (x[o] == null ? "–" : zahl(x[o]))).join(" / ") + " %";
 const soonText = (rank) => [`## Neu und bald in Global: Was bringt die Karte?`,
-  `Reihenfolge nach Global-Datum. Rang = CC-Tierliste in Japan mit dem eigenen Bestteam der Karte, das ist ihre Bewertung. Getauscht = Score der vier heutigen Global-Bestteams mit der Karte auf dem besten Platz, gegen Receive / Power / Quick / Block. Neues Team = so viel stärker wird das beste Global-Team ab dem Tag, an dem sie dazukommt. Peak = Siegquote der besten Global-Teams im günstigsten Fall. Unter etwa ±1 % ist es kein Unterschied.`,
-  `Steht ein neues Team dabei, gilt dieser Wert und nicht der Tausch. Die heutigen Global-Teams wurden mit den Karten bis ${soon.last} gesucht, spätere Karten stehen deshalb noch in keinem davon.`,
+  `Reihenfolge nach Global-Datum. Rang = CC-Tierliste in Japan mit dem eigenen Bestteam der Karte, das ist ihre Bewertung. Getauscht = Score der vier heutigen Global-Bestteams mit der Karte auf dem besten Platz, gegen Receive / Power / Quick / Block. Neues Team = so viel stärker wird das beste Global-Team ab dem Tag, an dem sie dazukommt (– = kein neues Team gegen diesen Gegner). In CC ist unter etwa ±1 % kein Unterschied. Peak = Urteil aus dem besten Tausch in die besten Global-Teams, die Siegquote dazu ist auf etwa ±4 % genau.`,
+  `Steht bei einem Gegner ein neues Team, gilt dieser Wert, sonst der Tausch. Die heutigen Global-Teams wurden mit den Karten bis ${soon.last} gesucht, spätere Karten stehen deshalb noch in keinem davon.`,
   ...Object.keys(soon).filter((id) => CH[id] && soon[id].cc).sort((a, b) => { const d = (id) => { const r = REL.get(+id) || {}; return r.gl || r.glEst || "9999"; }; return d(a) < d(b) ? -1 : d(a) > d(b) ? 1 : a - b; }).map((id) => {
     const r = REL.get(+id) || {}, { cc, neu, peak, jpOnly } = soon[id], day = r.gl ? `in Global ab ${r.gl}` : r.glEst ? `in Global etwa ab ${r.glEst}` : "Global-Datum offen";
-    return `- ${nm(+id)} (${CH[id].rarity} ${CH[id].pos}), ${day}: CC-Rang ${rank(+id) || "offen"}${jpOnly ? " mit den Japan-Werten, in Global ist er schwächer" : ""}, getauscht ${vier(cc)}${Object.keys(neu).length ? `, neues Team ${vier(neu)}` : ""}; Peak ${!peak ? "nicht gemessen" : `${zahl(Math.round(peak[0] * 1000) / 10)} % Siegquote${peak[0] < -0.1 ? ` (passt nur statt ${nm(peak[1])})` : ""}`}`;
+    return `- ${nm(+id)} (${CH[id].rarity} ${CH[id].pos}), ${day}: CC-Rang ${rank(+id) || "offen"}${jpOnly ? " mit den Japan-Werten, in Global ist er schwächer" : ""}, getauscht ${vier(cc)}${Object.keys(neu).length ? `, neues Team ${vier(neu)}` : ""}; Peak ${peak || "nicht gemessen"}`;
   })].join("\n");
 return { chunks, nm, coachNm, pasOf, soonText, sources: { tier: TIER.date, pot: POT && POT.date, rm: RM && RM.date, meta: M.date } };
 };

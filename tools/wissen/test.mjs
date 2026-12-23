@@ -64,6 +64,12 @@ for (const c of soon) {
   assert.ok(row.includes(r.gl || r.glEst) && c.text.includes(r.gl || r.glEst), `${name}: Global-Tag fehlt`);
   assert.equal(/neues Team/.test(row), neu, `${name}: „neues Team“ nur an einer der beiden Stellen`);
   assert.ok(!neu || !/Verdict: brings the best Global CC teams almost nothing/.test(c.text), `${name}: Urteil aus dem Tausch, obwohl es ein neues Bestteam mit ihm gibt`);
+  // Ein Gegner ohne neues Team steht als Strich da, sonst liest das Modell „0 %“ und lässt den Tausch weg
+  const team = neu && c.text.match(/^New best team from his release on.*$/m)[0];
+  if (neu) assert.deepEqual(row.match(/neues Team ([^%]+) %/)[1].split(" / ").map((x) => x !== "–"), ["Receive", "Power", "Quick", "Block"].map((o) => team.includes(`vs ${o} `)), `${name}: Striche in „neues Team“ stimmen nicht`);
+  // Peak: Liste und Eintrag müssen dasselbe Urteil haben
+  const pk = DATA.chunks.find((x) => x.kind === "peak-soon" && x.id === c.id), said = row.match(/Peak (nicht gemessen|kein Platz|echtes Upgrade|kleines Upgrade|bringt fast nichts)/)[1];
+  assert.equal(pk ? pk.text.match(/Verdict: (no upgrade|a real upgrade|a small upgrade|brings the best Global teams almost nothing)/)[1] : "", { "nicht gemessen": "", "kein Platz": "no upgrade", "echtes Upgrade": "a real upgrade", "kleines Upgrade": "a small upgrade", "bringt fast nichts": "brings the best Global teams almost nothing" }[said], `${name}: Peak-Urteil in Liste und Eintrag verschieden`);
 }
 const neuesTeam = JSON.parse(read("cc/index.html").match(/HFH\.SOON = (\{.*\});?\s*$/m)[1]).tl, spOrder = JSON.parse(read("cc/index.html").match(/HFH\.SP_ORDER = (\[[\d,\s]*\])/)[1]);
 for (const o of Object.keys(neuesTeam)) for (const g of neuesTeam[o]) { const c = soon.find((x) => x.id === spOrder[g.a]); if (c && g.nd === g.a) assert.ok(c.text.includes(`${g.sc} M instead of`), `${c.title}: neues Bestteam gegen ${o} fehlt`); }
