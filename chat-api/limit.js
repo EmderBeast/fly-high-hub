@@ -1,6 +1,6 @@
 // Limits je Tag, Stunde oder Minute für alle Dienste (23.12.2026). Gezählt wird in D1 in einem einzigen Schritt: die Datenbank
-// erhöht den Zähler nur, solange er unter der Grenze liegt. Erst lesen und danach schreiben wäre falsch, denn viele Anfragen zur
-// selben Zeit lesen denselben alten Stand und kommen alle durch.
+// erhöht den Zähler nur, solange er unter der Grenze liegt. So bekommen auch viele Anfragen zur selben Zeit nur so viele Plätze,
+// wie es gibt.
 //
 //   const t = await take(db, wer, "share", 40);          null = Grenze erreicht, sonst {n, left, back, run}
 //   const t = await take(db, wer, "chat-min", 3, 60e3);  3 je Minute (feste Zeitfenster)
@@ -50,8 +50,11 @@ export async function used(db, who, k, ms = DAY) {
 }
 
 /** Bezahlte KI-Antwort: erst zählen (je Person und für alle zusammen), dann fragen. ask(cost) meldet über cost.paid, ob schon etwas
- *  berechnet ist (chat-api/claude.js); ein Fehler davor zählt nicht. → {answer, left} | {full: "mine"|"all"} | {error} */
+ *  berechnet ist (chat-api/claude.js); ein Fehler davor zählt nicht. → {answer, left} | {full: "mine"|"all"} | {error}
+ *  Versuche haben dazu eine eigene, höhere Grenze, die nie zurückgeht. */
+const TRIES = 3;   // Versuche je erlaubter Antwort
 export async function spend(db, who, k, max, maxAll, ask) {
+  if (!(await take(db, who, k + "-try", max * TRIES))) return { full: "mine" };
   const mine = await take(db, who, k, max); if (!mine) return { full: "mine" };
   const all = await mine.run(() => take(db, "all", k, maxAll)); if (!all) { await mine.back(); return { full: "all" }; }
   const cost = { paid: false };

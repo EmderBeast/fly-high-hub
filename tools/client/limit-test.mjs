@@ -155,6 +155,12 @@ fresh();
 { let i = 0; answer = () => (++i % 2 ? { status: 200 } : { status: 500, ms: 15 });
   const rs = await many(8, () => btn());
   ok(sum(rs, good) === 4 && await used(db, "d" + DID, "help") === 4, "Fehler der KI zählen nicht"); }
+fresh(); raw.exec(`DELETE FROM client_help`);
+{ let asked = 0; answer = () => (asked++, { status: 500 });
+  const rs = []; for (let i = 0; i < 30; i++) rs.push(await anonBtn("32.0.0.1"));   // nacheinander, jeder Fehler wird abgezogen
+  const rows = raw.prepare(`SELECT COUNT(*) AS n FROM client_help`).get().n;
+  ok(asked === 9 && rows === 9 && sum(rs, r => r.s === 502) === 9 && sum(rs, r => r.s === 429 && r.j.error === "limit") === 21, `meldet die KI nur Fehler, ist nach dem Dreifachen der Grenze Schluss (gefragt ${asked}, gespeichert ${rows})`);
+  answer = () => ({ status: 200 }); ok(good(await anonBtn("32.0.0.2")), "andere Anschlüsse merken davon nichts"); }
 fresh();
 { answer = () => ({ status: 200, body: { stop_reason: "refusal", content: [] } });
   const r = await btn(); ok(r.s === 502 && await used(db, "all", "help") === 1, "abgelehnte Frage ist bezahlt und zählt"); }
