@@ -68,8 +68,6 @@ const more = ["memory", "auswechslung", "videos", "genau"].flatMap((f) => requir
 const VIDFIX = [
   ["When your players with Scoring Ace touch the ball, each PERFECT touch by your team this round increases its power by 20 percent of the corresponding stats, up to 300 percent maximum, lasting 2 net crossings.",
     "Each PERFECT touch by your team this round gives all your players on the court 20 percent more power (the video reads out the game text, which only names the Scoring Ace)."],
-  ["then makes the Scoring Ace's touches stronger", "then makes the touches of all your players on the court stronger"],
-  ["+20 % power for the Scoring Ace's touches this round", "+20 % power for all your players on the court this round"],
   // Der Wechselplan des Teams (JP gegen Receive) nimmt ihn schon nach Ballwechsel 1 raus
   ["Aran from Winter Sports, Pos 4, out after rally 2.", "Aran from Winter Sports, Pos 4, out after rally 1."],
 ];
