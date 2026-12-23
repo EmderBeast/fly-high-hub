@@ -102,17 +102,24 @@
     };
     return { cr, pr, J, inCC, inPeak, own, after, heute: Object.fromEntries(SIDES.map(k => [k, after(k)])) };
   }
+  // Gab es die Karte in Global schon? Es zählt ihr Tag in der Release-Liste (das letzte Feld dort heißt nur „steht in den Spieldateien“).
+  // Karten ohne Eintrag sind alte Karten, die es von Anfang an gibt
+  function erschienen(D, now) {
+    const tag = new Map((D.rel.chars || []).map(x => [x[0], x[1]])), t = now.toISOString();
+    return id => !tag.has(id) || !!tag.get(id) && tag.get(id) <= t;
+  }
   // „Für dich“ und „Banner-Wert“ (me/app.js), aus derselben Rechnung wie der Plan. Je Seite (cc, def, atk):
   // best = dein Team von heute, alt = weitere, die gehen, gains = Karten, von denen eine allein reicht (d = Gewinn), near = zwei fehlen noch,
   // close = am nächsten dran, solange noch keins geht, top = das stärkste Team der eigenen Liste
   function overview(D, reg, O, now) {
-    const S = strongest(D, reg === 'jp' ? 'jp' : 'gl', id => O.has(id)), t = (now || new Date()).toISOString(), uniq = a => [...new Set(a)];
+    now = now || new Date();
+    const S = strongest(D, reg === 'jp' ? 'jp' : 'gl', id => O.has(id)), uniq = a => [...new Set(a)], raus = erschienen(D, now), t = now.toISOString().slice(0, 16);
     // Teams aus der JP-Liste nur, wenn man die fehlenden Karten in Global schon holen kann oder ihr Banner feststeht
-    const holbar = new Set([...S.inCC, ...S.inPeak, ...(D.rel.chars || []).filter(x => x[1] && x[1] <= t).map(x => x[0]), ...(D.rel.gl || []).filter(b => b[1] >= t.slice(0, 16)).flatMap(b => b[4])]);
+    const geplant = new Set((D.rel.gl || []).filter(b => b[1] >= t).flatMap(b => b[4])), holbar = id => raus(id) || geplant.has(id) || S.inCC.has(id) || S.inPeak.has(id);
     const fehlt = ids => uniq(ids.filter(id => id && !O.has(id)));
     const seite = k => {
       const v = k === 'cc' ? ccVal : pkVal, mit = jp => r => { const miss = fehlt(r.need || r.s); return Object.assign({}, r, { jp, miss, missB: fehlt((r.e || []).filter(id => !r.s.includes(id) && !miss.includes(id))) }); };
-      const eigen = (k === 'cc' ? S.cr : S.pr[k]).map(mit(false)), alle = eigen.concat(S.J ? S.J.rows[k].map(mit(true)).filter(r => r.miss.every(id => holbar.has(id))) : []).sort((a, b) => v(b) - v(a));
+      const eigen = (k === 'cc' ? S.cr : S.pr[k]).map(mit(false)), alle = eigen.concat(S.J ? S.J.rows[k].map(mit(true)).filter(r => r.miss.every(holbar)) : []).sort((a, b) => v(b) - v(a));
       const ok = alle.filter(r => !r.miss.length), best = ok[0] || null, base = best ? v(best) : 0, wer = r => r.s.slice().sort().join(), gain = new Map(), paar = new Map();
       for (const r of alle) {
         if (v(r) - base < MIN_GAIN) break;
@@ -257,10 +264,11 @@
 
     // ---- Wunschliste: SP-Karten, die er nicht hat und die nicht im Plan-Zeitraum kommen (z. B. Rerun Bokuto ScF)
     const candIds = new Set(cands.map(c => c.id)), wish = [];
-    const all = new Set(); cr.forEach(r => r.s.concat(r.e).forEach(id => id && all.add(id))); pr.def.concat(pr.atk).forEach(t => t.s.concat(t.e || []).forEach(id => id && all.add(id)));
+    const all = new Set(), raus = erschienen(D, now);
+    for (const t of cr.concat(pr.def, pr.atk, J ? J.rows.cc.concat(J.rows.def, J.rows.atk) : [])) t.s.concat(t.e || []).forEach(id => id && all.add(id));
     for (const id of all) {
       const c = D.cards[id]; if (!c || c[1] !== 'SP' || has(id) || candIds.has(id)) continue;
-      if (reg === 'gl' && !(D.rel.chars || []).some(x => x[0] === id && x[3])) continue;   // noch nicht in Global erschienen
+      if (reg === 'gl' && !raus(id)) continue;
       const g = gains(id);
       if (g.cc >= MIN_GAIN || g.pDef >= MIN_PEAK || g.pAtk >= MIN_PEAK) wish.push(Object.assign({ id }, g));
     }
@@ -320,8 +328,10 @@
     const ST = D.steps || {}, lvl = t => Math.max(1, rOf(t)), at = (a, t) => a[Math.min(a.length, lvl(t)) - 1];
     const gain = (a, from, to) => a && a.length ? Math.max(0, at(a, to) - at(a, from)) : null, stages = (a, from, to) => a && a.length ? [at(a, from), at(a, to)] : null;
     // Hat die Karte in deinem besten Team eine andere Rolle (Hauptangreifer oder nicht) als bei der Messung, sagt die Zahl dort nichts
-    const sameRole = id => { const own = (D.cc[reg] || []).find(x => x[0] === id); return !base || !own || own[1] === 'L' || (own[8] === id) === (base.main === id); };
-    const ccArr = id => ST.cc && ST.cc[reg] && sameRole(id) ? ST.cc[reg][id] : null, pkArr = (id, side) => ST.pk && ST.pk[id] ? ST.pk[id][side[0]] : null;
+    const sameRole = (id, l) => { const own = (D.cc[l] || []).find(x => x[0] === id); return !base || !own || own[1] === 'L' || (own[8] === id) === (base.main === id); };
+    // Gemessen ist jede Karte in ihrem eigenen Bestteam. Zuerst zählt die Liste, aus der dein bestes Team kommt; Karten, die Global noch nicht lange hat, stehen nur in der JP-Liste
+    const listen = reg === 'jp' ? ['jp'] : R.cc.now.jp ? ['jp', 'gl'] : ['gl', 'jp'], ccMess = ST.cc || {};
+    const ccArr = id => { const l = listen.find(k => ccMess[k] && ccMess[k][id]); return l && sameRole(id, l) ? ccMess[l][id] : null; }, pkArr = (id, side) => ST.pk && ST.pk[id] ? ST.pk[id][side[0]] : null;
     // Peak misst Angriff und Abwehr einzeln: Nur die Seite zählt, auf der die Karte spielt (eigene Aufstellung aus dem Spiel, sonst das beste Team dieser Seite)
     const onSide = (id, k) => { const t = pBase[k]; return !!(pu && pu.used.has(id)) || !!t && [...t.s, ...(t.e || []), ...(t.bench || []), t.li].includes(id); };
     const frac = (from, to) => Math.max(0, Math.min(MAXSK, to) - Math.max(MINSK, from)) / (MAXSK - MINSK);

@@ -11,7 +11,9 @@
    - eine Datendatei ohne den Umrechnungswert rät eher zu wenig als zu viel
    - der Kurztext (Bot, Client) nennt überall denselben Stand von heute, auch wenn das beste Team nur in der JP-Liste steht, und Abwehr und
      Angriff einzeln: Ein Mittel mit 0 % für ein Team, das es noch gar nicht gibt, ist keine Siegquote
-   - „Für dich“ und „Banner-Wert“ nennen für jede Karte denselben Gewinn wie der Plan, auch wenn sie ein Team aus der JP-Liste vollständig macht */
+   - „Für dich“ und „Banner-Wert“ nennen für jede Karte denselben Gewinn wie der Plan, auch wenn sie ein Team aus der JP-Liste vollständig macht
+   - und die Karte, die laut „Für dich“ am meisten bringt, steht auch bei „Worauf sparen?“: im Plan oder unter „falls sie wiederkommen“
+   - Resonanztausch: Karten, die nur in der JP-Liste stehen, haben dort auch ihre Messung */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -102,7 +104,7 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
       || von(/(?:holds|wins) ([\d.]+)%/g).some(z => z > 100) || /undefined|NaN/.test(t)) satz.push(wer);
   }
   // „Für dich“ und „Banner-Wert“: Bestteams aus Japan, denen genau eine Karte fehlt, die es hier gibt, dazu ein Team aus Global
-  const anders = [], plan = []; let faelle = 0, ausJp = 0; const holbar = [...hier].filter(id => id && D.cards[id]);
+  const anders = [], plan = [], stumm = []; let faelle = 0, ausJp = 0; const holbar = [...hier].filter(id => id && D.cards[id]);
   for (const [i, J] of D.cc.jp.filter(x => x[1] !== 'L').entries()) { if (i % 3) continue;
     const weg = J[5].filter(id => hier.has(id))[i % 5], T = G[i % G.length]; if (!weg) continue;
     const O = new Set([...cards(T), ...cards(J)]); O.delete(weg); const u = S.overview(D, 'gl', O, NOW).cc, r = S.plan(D, konto(O, NOW)), ist = best(id => O.has(id)), wer = `${J[0]} ohne ${weg}`; faelle++;
@@ -110,9 +112,16 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
     const g = new Map(u.gains.map(x => [x.id, x])); if (u.gains.some(x => x.r.jp)) ausJp++;
     for (const id of holbar) { if (O.has(id)) continue; const d = best(x => x === id || O.has(x)) - ist, x = g.get(id); if (x ? Math.abs(x.d - d) > 0.21 : d > 1.11) anders.push(`${wer}: ${D.cards[id][0]} ${x ? f1(x.d) : 'nichts'} statt ${f1(d)}`); }
     for (const c of r.cands) { const x = g.get(c.id); if (x ? Math.abs(x.d - c.cc) > 0.001 : c.cc >= 1 && !(c.est && c.ccJp)) plan.push(`${wer}: ${D.cards[c.id][0]} ${x ? f1(x.d) : 'nichts'}, im Plan ${f1(c.cc)}`); }
+    const erste = u.gains.find(x => D.cards[x.id][1] === 'SP'); if (erste && ![...r.cands, ...r.wish].some(c => c.id === erste.id)) stumm.push(`${wer}: ${D.cards[erste.id][0]} +${f1(erste.d)}`);
   }
   const liste = a => a.length ? ` (${a.length}: ${a.slice(0, 3).join('; ')})` : '';
   ok(!anders.length && faelle > 20 && ausJp > faelle / 3, `„Für dich“ und „Banner-Wert“: ${faelle} Konten, bei ${ausJp} macht eine Karte ein Team aus Japan vollständig, jeder Gewinn stimmt${liste(anders)}`);
+  ok(!stumm.length, `die SP-Karte, die am meisten bringt, kennt auch „Worauf sparen?“${liste(stumm)}`);
+  // Resonanztausch: jede Karte, die nur die JP-Liste misst, in ihrem eigenen Bestteam
+  const pool = new Set(D.swap.SP), nurJp = D.cc.jp.filter(x => pool.has(x[0]) && D.steps.cc.jp[x[0]] && !D.steps.cc.gl[x[0]] && x[5].includes(x[0])), leer = [];
+  for (const x of nurJp) { const O = cards(x), frei = D.swap.SP.filter(id => !O.includes(id)).slice(0, 3), r = S.plan(D, Object.assign(konto([...O, ...frei], NOW), { sk: new Map([[x[0], 4], ...frei.map(id => [id, 14])]) })), a = D.steps.cc.jp[x[0]];
+    if (Math.max(...a) - a[0] >= 0.1 && !(r.swap.cc || []).some(t => t.to === x[0] && t.d > 0)) leer.push(D.cards[x[0]][0]); }
+  ok(nurJp.length > 0 && !leer.length, `Resonanztausch: ${nurJp.length} Karten, die nur die JP-Liste kennt, mit Messwert${liste(leer)}`);
   ok(!plan.length, `und sie nennen für jede Karte denselben Gewinn wie „Worauf sparen?“${liste(plan)}`);
   ok(!viel.length && mitJp > 0, `${n} Konten, ${mitJp} Pläne mit Karten, die es hier noch nicht gibt: keiner verspricht zu viel${liste(viel)}`);
   ok(!unnuetz.length, `kein Banner im Plan, der nichts beiträgt${liste(unnuetz)}`);

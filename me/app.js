@@ -160,7 +160,7 @@
     const val = k === 'def' ? T('hält', 'holds') : T('gewinnt', 'wins');
     return `<div class="box${p.best ? ' hi' : ''}" style="padding:12px"><div class="row"><b>${lab}</b><span class="sp"></span><span class="good"><b>${pc(t.sc)}</b> ${val}</span></div>${t.jp ? `<p class="small muted">${jpNote(t)}</p>` : ''}
       ${p.best ? '' : `<p class="small warn">${T('Fehlt dir noch', 'Still missing')}: ${t.miss.map(name).join(', ')}</p>`}
-      ${teamHtml(t.s, t.e, t.li, O)}${t.spec ? `<p class="small muted">Specialty: ${esc(t.spec)}${p.top && p.top !== t ? ' · ' + T('bestes Team der Meta', 'best meta team') + ': ' + pc(p.top.sc) : ''}</p>` : ''}</div>`;
+      ${teamHtml(t.s, t.e, t.li, O)}${t.spec ? `<p class="small muted">Specialty: ${esc(t.spec)}${p.top && p.top.sc > t.sc ? ' · ' + T('bestes Team der Meta', 'best meta team') + ': ' + pc(p.top.sc) : ''}</p>` : ''}</div>`;
   }
   // läuft/kommt die Karte als Banner? (Global-Plan)
   function nextBanner(id) {
