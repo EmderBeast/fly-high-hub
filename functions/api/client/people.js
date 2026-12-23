@@ -22,6 +22,7 @@
 import { json, err, userOf, ensurePeople, schema, readJson, rate, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
 import { claude } from "../../../chat-api/claude.js";
 import { take } from "../../../chat-api/limit.js";
+import { hasRoom } from "../../../chat-api/room.js";
 
 const BIO = 190, PART = 900_000, SIZE = { gif: 4 * 1024 * 1024, img: 2 * 1024 * 1024 }, SIDE = 4096, KINDS = ["pic", "banner"];
 const ensureMedia = schema([
@@ -111,6 +112,7 @@ async function upload(req, env, db, u, kind) {
   const img = cleanImage(buf); if (!img) return err("bad_image");
   if (img.type !== "image/gif" && buf.length > SIZE.img) return err("too_big", 413);
   if (img.w > SIDE || img.h > SIDE) return err("too_large_side");
+  if (!await hasRoom(db, env, img.data.length)) return err("full", 507);
   const t = await take(db, u.id, "p-up", 10); if (!t) return err("limit", 429);   // gezählt werden nur Bilder, die geprüft werden
   return t.run(() => checkAndKeep(env, db, u, kind, img));
 }

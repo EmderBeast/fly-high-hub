@@ -71,6 +71,7 @@ const who = (auth, ip = "9.9.9.9") => new Request("https://x/api/bot/x", { heade
   isBot = await instance(); ok(await isBot(who("Bot " + "neu".padEnd(50, "x"), "7.7.7.7"), env) === false, "ein unbekannter Token gilt dann nicht");
   isBot = await instance(); later(40 * 3600e3); ok(await isBot(who(REAL, "8.8.8.8"), env) === false, "nach mehr als einem Tag ohne Antwort ist Schluss");
   isBot = await instance(); later(3 * 3600e3); discord = () => ({ s: 401 }); ok(await isBot(who(REAL), env) === false, "Discord sagt nein (Token getauscht): sofort nein");
+  isBot = await instance(); discord = () => ({ down: true }); ok(await isBot(who(REAL), env) === false && raw.prepare(`SELECT COUNT(*) AS n FROM bot_token`).get().n === 0, "und dabei bleibt es, auch wenn Discord danach nicht antwortet");
   Date.now = now0; const K = "k".repeat(40), e = { ...env, HFH_BOT_KEY: K }; asked = []; isBot = await instance();
   ok(await isBot(who("Bearer " + K), e) === true && await isBot(who("Bearer " + "q".repeat(40)), e) === false && await isBot(who("Bearer " + K), env) === false && asked.length === 0, "eigener Bot-Schlüssel: ohne Discord geprüft"); }
 
@@ -121,6 +122,7 @@ const who = (auth, ip = "9.9.9.9") => new Request("https://x/api/bot/x", { heade
 // ---------- Platz in der Datenbank ----------
 const sim = (lines, i = 0) => call(simdata, "/api/client/simdata", { ip: "2.2.2." + (i >> 5), body: new Uint8Array(gzipSync(lines.join("\n"))), h: { "content-type": "application/gzip", "x-hfh-kind": "cc", "x-hfh-match": i.toString(16).padStart(64, "0") } });
 const HEAD = '{"hfhsim":1,"kind":"cc"}', PKG = '{"mid":771,"body":"AAEC"}', TEAM = { slots: { 1: { id: 1101 } } }, IMG = "data:image/jpeg;base64," + Buffer.from("x".repeat(500)).toString("base64");
+const JPG = [0xff, 0xd8, 0xff, 0xe0, 0, 4, 1, 2, 0xff, 0xc0, 0, 11, 8, 0, 50, 0, 40, 1, 1, 0, 0, 0xff, 0xda, 0, 4, 1, 1, 9, 9, 9, 9, 9, 9, 0xff, 0xd9];   // kleinstes Bild
 const clip = new Uint8Array(gzipSync('{"hfhmatch":1}\n'.repeat(20)));
 const konto = (u, len = 100, uid = "555") => call(client, "/api/client/konto", { method: "PUT", h: bear(u), body: { region: "gl", game_uid: uid, instance: "I", name: "N", cap: { hfhcap: 1, t: 5, msgs: { "0901": "A".repeat(len) } } } });
 { ok(dbMax({}, 0) === 440e6 && dbMax({}, 499e6) === 440e6 && dbMax({}, 600e6) === 9.5e9 && dbMax({ DB_MAX_MB: "800" }, 600e6) === 800e6, "Grenze: Gratis-Tarif, bezahlter Tarif, von Hand");
@@ -130,7 +132,9 @@ const konto = (u, len = 100, uid = "555") => call(client, "/api/client/konto", {
   ok([S, C, K].every(r => r.s === 507 && r.j.error === "full"), `kaum noch Platz: Matches, Clips und Spielstände warten (${S.s}, ${C.s}, ${K.s})`);
   const T = await call(share, "/api/share", { h: here, body: { name: "T", team: TEAM, img: IMG } });
   ok(T.s === 200 && (await call(share, "/api/share/" + T.j.id, { method: "GET" })).s === 200 && (await call(share, `/api/share/${T.j.id}.jpg`, { method: "GET" })).s === 404, "Team teilen geht weiter, nur ohne Vorschaubild");
-  ok((await call(acct, "/api/acct/sync", { h: cook("C"), body: { rev: 0, items: [{ k: "hfh:x", v: "1" }] } })).s === 200, "Konto und Einstellungen speichern geht weiter");
+  const bk = kb => call(acct, "/api/acct/backups", { h: cook("C"), body: { label: "x", data: { "hfh:x": "1".repeat(kb * 1000) } } }), small = await bk(100), big = await bk(400);
+  ok((await call(acct, "/api/acct/sync", { h: cook("C"), body: { rev: 0, items: [{ k: "hfh:x", v: "1" }] } })).s === 200 && small.s === 200 && big.s === 507, "Einstellungen und kleine Sicherungen speichern geht weiter, große Sicherungen warten");
+  const ai = asked.length, P = await call(people, "/api/client/people?up=pic", { h: { ...bear("A"), "content-type": "image/jpeg" }, body: new Uint8Array(JPG) }); ok(P.s === 507 && P.j.error === "full" && asked.length === ai, "Profilbilder warten, ohne die KI zu fragen");
   fail.size = 0;
   const T2 = await call(share, "/api/share", { h: here, body: { name: "T", team: TEAM, img: IMG } }); ok((await call(share, `/api/share/${T2.j.id}.jpg`, { method: "GET" })).s === 200, "mit Platz ist das Vorschaubild da"); }
 
@@ -192,8 +196,7 @@ const konto = (u, len = 100, uid = "555") => call(client, "/api/client/konto", {
   ok(await v("%zz.mp4") === 404 && await v("a%20b.mp4") === 404, "Video mit kaputter Adresse: nicht gefunden statt Fehler"); }
 { fresh(); const png = new Uint8Array([0x89, 0x50]), up = b => call(people, "/api/client/people?up=pic", { h: { ...bear("A"), "content-type": "image/png" }, body: b });
   await seq(12, () => up(png)); ok((await up(png)).j.error === "bad_image", "Profilbild: eine kaputte Datei verbraucht keinen Versuch");
-  const jpg = [0xff, 0xd8, 0xff, 0xe0, 0, 4, 1, 2, 0xff, 0xc0, 0, 11, 8, 0, 50, 0, 40, 1, 1, 0, 0, 0xff, 0xda, 0, 4, 1, 1, 9, 9, 9, 9, 9, 9, 0xff, 0xd9];
-  fail.on = /INSERT INTO client_media/; const r = await up(new Uint8Array(jpg)); fail.on = null; const c = (raw.prepare(`SELECT n FROM rate_limits WHERE k = 'p-up'`).get() || {}).n;
+  fail.on = /INSERT INTO client_media/; const r = await up(new Uint8Array(JPG)); fail.on = null; const c = (raw.prepare(`SELECT n FROM rate_limits WHERE k = 'p-up'`).get() || {}).n;
   ok(r.s === 500 && c === 0, `Profilbild: scheitert das Speichern, zählt der Versuch nicht (${r.s}, ${r.j.error}, ${c})`); }
 
 console.log(fails ? `\n${fails} FEHLER` : "\nalles ok");

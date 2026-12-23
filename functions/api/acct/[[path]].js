@@ -28,6 +28,7 @@
 import { cookies } from "../../../chat-api/cookie.js";
 import { discordBase } from "../../../chat-api/bot.js";
 import { take, anon } from "../../../chat-api/limit.js";
+import { hasRoom } from "../../../chat-api/room.js";
 const COOKIE = "hfh_s", STATE_COOKIE = "hfh_os";
 const SESSION_DAYS = 180;
 const MAX_KEY = 160, MAX_VALUE = 1_000_000, MAX_TOTAL = 10_000_000, MAX_ITEMS = 200, MAX_BACKUPS = 10, ROWS_PER_STMT = 20;
@@ -223,6 +224,7 @@ async function addBackup(req, env, user) {
   if (txt.length > MAX_TOTAL) return err("too_big", 413);
   const label = String(body.label || "").slice(0, 120);
   const db = env.ACCOUNTS_DB;
+  if (txt.length > 300_000 && !await hasRoom(db, env, txt.length)) return err("full", 507);   // kleine Sicherungen gehen immer
   const r = await db.prepare(`INSERT INTO backups (uid, t, label, size, data) VALUES (?, ?, ?, ?, ?) RETURNING id`).bind(user.id, Date.now(), label, txt.length, txt).first();
   await db.prepare(`DELETE FROM backups WHERE uid = ? AND id NOT IN (SELECT id FROM backups WHERE uid = ? ORDER BY id DESC LIMIT ${MAX_BACKUPS})`).bind(user.id, user.id).run();
   return json({ id: r.id });

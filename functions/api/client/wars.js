@@ -71,26 +71,27 @@ async function load(db, region, month) {
 const label = (names, club) => names.get(club) || "Club …" + club.slice(-3);     // die Club-Nummer selbst geht nicht an andere Clubs
 const show = (L, c) => ({ place: c.place, name: label(L.names, c.club), players: c.players.length, points: c.points, sum: c.sum, weeks: c.weeks });
 
-/** Fertige Monate festschreiben und Abzeichen vergeben. Läuft beim Lesen mit, jeder Monat genau einmal. */
+/** Fertige Monate festschreiben und Abzeichen vergeben. Läuft beim Lesen mit, jeder Monat genau einmal: beides wird in einem Zug
+ *  gespeichert, also ganz oder gar nicht, und bei einem Fehler holt es der nächste Aufruf nach. */
 export async function settle(db, now = Date.now()) {
   for (const region of REGIONS) {
     for (let m = before(ccWeek(now, region).slice(0, 7)), i = 0; i < 3 && m >= START; m = before(m), i++) {
       if (now < closes(m, region)) continue;
-      if (await db.prepare(`SELECT 1 AS x FROM client_war_final WHERE region = ? AND month = ?`).bind(region, m).first()) break;
-      const L = await load(db, region, m), st = [], win = [];
+      const done = () => db.prepare(`SELECT 1 AS x FROM client_war_final WHERE region = ? AND month = ?`).bind(region, m).first();
+      if (await done()) break;
+      const L = await load(db, region, m), best = new Map();
       for (const c of L.list) if (c.place >= 1 && c.place <= 3) for (const p of c.players)
-        if (L.weeks.some(w => p.week <= w && (L.vals[w] || {})[p.game_uid] > 0)) win.push({ uid: p.uid, place: c.place, club: label(L.names, c.club) });
-      const r = await db.prepare(`INSERT OR IGNORE INTO client_war_final (region, month, data, at) VALUES (?, ?, ?, ?)`)
-        .bind(region, m, JSON.stringify({ clubs: L.list.map(c => show(L, c)), few: L.few.length }), now).run();
-      if (!r.meta.changes) continue;       // ein anderer Aufruf war schneller
-      for (const uid of new Set(win.map(w => w.uid))) {
-        const w = win.filter(x => x.uid === uid).sort((a, b) => a.place - b.place)[0];
-        const old = await db.prepare(`SELECT data FROM client_badges WHERE uid = ?`).bind(uid).first();
-        let l = []; try { l = JSON.parse(old.data).list || []; } catch (e) { l = []; }
-        l.unshift({ k: "war", region, month: m, place: w.place, name: `Club Wars ${m} ${region === "jp" ? "JP" : "Global"}: ${["1st", "2nd", "3rd"][w.place - 1]} place` });
-        st.push(db.prepare(`INSERT INTO client_badges (uid, data) VALUES (?, ?) ON CONFLICT(uid) DO UPDATE SET data = excluded.data`).bind(uid, JSON.stringify({ list: l.slice(0, 40) })));
-      }
-      for (let k = 0; k < st.length; k += 50) await db.batch(st.slice(k, k + 50));
+        if (L.weeks.some(w => p.week <= w && (L.vals[w] || {})[p.game_uid] > 0) && c.place < (best.get(p.uid) || 9)) best.set(p.uid, c.place);
+      const have = (await db.prepare(`SELECT uid, data FROM client_badges WHERE uid IN (SELECT value FROM json_each(?))`).bind(JSON.stringify([...best.keys()])).all()).results || [];
+      const old = new Map(have.map(r => [r.uid, r.data])), rows = [...best].map(([uid, place]) => {
+        let l = []; try { l = JSON.parse(old.get(uid)).list || []; } catch (e) { l = []; }
+        l.unshift({ k: "war", region, month: m, place, name: `Club Wars ${m} ${region === "jp" ? "JP" : "Global"}: ${["1st", "2nd", "3rd"][place - 1]} place` });
+        return { uid, data: JSON.stringify({ list: l.slice(0, 40) }) };
+      });
+      const st = [db.prepare(`INSERT INTO client_war_final (region, month, data, at) VALUES (?, ?, ?, ?)`).bind(region, m, JSON.stringify({ clubs: L.list.map(c => show(L, c)), few: L.few.length }), now)];
+      for (let k = 0; k < rows.length; k += 100) st.push(db.prepare(`INSERT INTO client_badges (uid, data) SELECT json_extract(value, '$.uid'), json_extract(value, '$.data') FROM json_each(?) WHERE true
+        ON CONFLICT(uid) DO UPDATE SET data = excluded.data`).bind(JSON.stringify(rows.slice(k, k + 100))));
+      try { await db.batch(st); } catch (e) { if (!await done()) throw e; }   // war ein anderer Aufruf schneller, ist schon alles da
     }
   }
 }

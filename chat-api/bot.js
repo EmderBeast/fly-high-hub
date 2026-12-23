@@ -47,5 +47,6 @@ export async function isBot(req, env) {
     await db.prepare(`INSERT INTO bot_token (id, th, t) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET th = excluded.th, t = excluded.t`).bind(th, now).run().catch(() => null);
     return note(th, true, TEN_MIN);
   }
+  if (no && age <= STALE) await db.prepare(`DELETE FROM bot_token WHERE th = ?`).bind(th).run();   // Token getauscht: der alte gilt nirgends mehr
   return note(th, !me && !no && age <= STALE, 60e3);
 }
