@@ -20,8 +20,7 @@ Abzug in `sim/core/` (mit Prüfsummen in `sim/core/manifest.json`). Alles andere
    im Simulator-Repo) reisen mit: Die CC-Seite bekommt die neue `HFH.VERSION`, die Liste landet in
    `cc/data/changelog.<hash>.js`. Den Eintrag also im Simulator-Repo schreiben, nicht hier.
    Bei einer neuen Version baut der Befehl auch die abgeleiteten Dateien neu (`tools/discord/build.cjs`,
-   `tools/wissen/build.cjs`), weil die Versionsnummer dort mit drinsteht. Immer mit dabei: `node tools/wiki/leicht.cjs`
-   (`wiki/lib/werte.js`, ein kleiner Auszug aus `wiki/lib/engine.js`; den ganzen Motor lädt das Wiki erst für die Team-Wertung).
+   `tools/wissen/build.cjs`), weil die Versionsnummer dort mit drinsteht.
 3. `node tools/sim/stand-test.cjs`. Der Test spielt festgehaltene Matches nach (CC-Bestteams, Peak-Meta, Zufallsteams
    aus allen Karten). Er schlägt fehl, sobald sich ein Ergebnis ändert.
    - Sollte sich nichts ändern (Umbau, schneller machen): Fehler suchen.
@@ -33,6 +32,8 @@ Abzug in `sim/core/` (mit Prüfsummen in `sim/core/manifest.json`). Alles andere
 
 - **Nie** den Motor direkt in `cc/index.html`, `peak/index.html`, `wiki/lib/engine.js` ändern.
   Der Prüfer meldet das, und der nächste Lauf von `sync.cjs` würde es überschreiben.
+- `wiki/lib/werte.js` ist ein kleiner Auszug aus `wiki/lib/engine.js` (den ganzen Motor lädt das Wiki erst für die
+  Team-Wertung). `sync.cjs` baut ihn beim Eintragen mit (`node tools/wiki/leicht.cjs`), auch er wird nie von Hand geändert.
 - Alles außerhalb der Kern-Abschnitte (Oberfläche, Nur-Hub-Stellen, Texte, Bestteams) fasst `sync.cjs` nicht an.
 - Peak-Regeln: `HFH.PEAK_RULES_OFF` im Peak-Match-Skript von `peak/index.html` nennt Regeln des Kerns, die in Peak aus
   bleiben. Seit 22.12.2026 ist die Liste leer (Emder: „Jetzt heben“), Peak rechnet mit allen Regeln des Kerns. Eine Regel
