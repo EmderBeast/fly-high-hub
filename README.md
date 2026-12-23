@@ -24,6 +24,13 @@ Wiki und Match Guess umgestellt (22.12.2026, Emder: „Beide umstellen“): `wik
 ## Nur-Hub-Stellen aus der Prüfung von außen (22.12.2026)
 In `cc/index.html` nach einem neuen CC-Stand erhalten: kein Zähler am Knopf „Best teams“ (`pf()`), Team Coach ohne sechs Starter ohne „Weiter“ (`noTeam` in `aiHtml`). In `peak/index.html`: Reiter „Beispielteam“ beim ersten Besuch (`isExample`).
 
+## Wiki: was wann lädt (23.12.2026)
+Die Startseite ist für die meisten Besucher die erste Seite, darum holt sie nur, was sie zeigt. Alles andere kommt mit seiner Seite nach (dort steht so lange „Lädt …“, nach einem Fehler ein Knopf).
+- Lader `HFHLade` oben in `wiki/index.html`: Liste `PLAN` (Unterseite → ihre Dateien). **Eine neue Datei, die nur einzelne Seiten brauchen, dort eintragen, nicht als `<script>`.** Der Motor `wiki/lib/engine.js` lädt erst für die Team-Wertung (`motor()` in `wiki/lib/builder.js`), der Video-Abspieler beim ersten Start eines Videos.
+- `node tools/wiki/leicht.cjs` baut Auszüge: `wiki/lib/werte.js` (kleine Rechnungen aus dem Motor), `wiki/lib/hfh-kern.js` (was die Startseite aus `hfh-data.js` zeigt) und `wiki/lib/tr-kern-*.js` (dieselben Texte aus `tr-game.js`, je Sprache eine Datei). Nach neuen Spieldaten oder einem neuen Motor neu bauen, läuft auch in `discord.yml` mit. Zeigt die Startseite einmal mehr Spieldaten, das Feld dort in `KERN` eintragen; bis dahin lädt sie von selbst die vollen Daten.
+- Neue Bilder auf der Startseite brauchen nichts Besonderes: `bilderSpaeter()` in `wiki/lib/wiki.js` lädt, was weit unter dem Fenster liegt, erst beim Blättern. Das große Bild oben bekommt `fetchpriority="high"`.
+- `node tools/hub/leicht-wiki-test.cjs` (läuft im Seitentest mit) wird rot, wenn die Startseite wieder schwer wird, und prüft Lade-Zustände, Ausfälle, ohne Netz und die Auszüge.
+
 ## Chat "Frag den Bot"
 
 - Knopf oben rechts öffnet `chat/chat.js` (Fenster), das fragt die Cloudflare Pages Function `functions/api/chat.js` (`/api/chat`).
