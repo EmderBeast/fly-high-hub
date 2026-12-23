@@ -102,8 +102,28 @@
     };
     return { cr, pr, J, inCC, inPeak, own, after, heute: Object.fromEntries(SIDES.map(k => [k, after(k)])) };
   }
-  // nur der Stand von heute, für die anderen Seiten (me/app.js): überall dasselbe beste Team
-  const today = (D, reg, O) => strongest(D, reg === 'jp' ? 'jp' : 'gl', id => O.has(id)).heute;
+  // „Für dich“ und „Banner-Wert“ (me/app.js), aus derselben Rechnung wie der Plan. Je Seite (cc, def, atk):
+  // best = dein Team von heute, alt = weitere, die gehen, gains = Karten, von denen eine allein reicht (d = Gewinn), near = zwei fehlen noch,
+  // close = am nächsten dran, solange noch keins geht, top = das stärkste Team der eigenen Liste
+  function overview(D, reg, O, now) {
+    const S = strongest(D, reg === 'jp' ? 'jp' : 'gl', id => O.has(id)), t = (now || new Date()).toISOString(), uniq = a => [...new Set(a)];
+    // Teams aus der JP-Liste nur, wenn man die fehlenden Karten in Global schon holen kann oder ihr Banner feststeht
+    const holbar = new Set([...S.inCC, ...S.inPeak, ...(D.rel.chars || []).filter(x => x[1] && x[1] <= t).map(x => x[0]), ...(D.rel.gl || []).filter(b => b[1] >= t.slice(0, 16)).flatMap(b => b[4])]);
+    const fehlt = ids => uniq(ids.filter(id => id && !O.has(id)));
+    const seite = k => {
+      const v = k === 'cc' ? ccVal : pkVal, mit = jp => r => { const miss = fehlt(r.need || r.s); return Object.assign({}, r, { jp, miss, missB: fehlt((r.e || []).filter(id => !r.s.includes(id) && !miss.includes(id))) }); };
+      const eigen = (k === 'cc' ? S.cr : S.pr[k]).map(mit(false)), alle = eigen.concat(S.J ? S.J.rows[k].map(mit(true)).filter(r => r.miss.every(id => holbar.has(id))) : []).sort((a, b) => v(b) - v(a));
+      const ok = alle.filter(r => !r.miss.length), best = ok[0] || null, base = best ? v(best) : 0, wer = r => r.s.slice().sort().join(), gain = new Map(), paar = new Map();
+      for (const r of alle) {
+        if (v(r) - base < MIN_GAIN) break;
+        if (r.miss.length === 1 && !gain.has(r.miss[0])) gain.set(r.miss[0], { id: r.miss[0], r, d: v(r) - base });
+        const p = r.miss.slice().sort().join(); if (r.miss.length === 2 && !paar.has(p)) paar.set(p, r);
+      }
+      return { best, base, alt: ok.slice(1).filter(r => wer(r) !== wer(best)).slice(0, 2), gains: [...gain.values()], near: [...paar.values()].slice(0, 4),
+        close: best ? [] : eigen.sort((a, b) => a.miss.length - b.miss.length || v(b) - v(a)).slice(0, 3), top: eigen.reduce((a, r) => !a || v(r) > v(a) ? r : a, null) };
+    };
+    return Object.fromEntries(SIDES.map(k => [k, seite(k)]));
+  }
 
   // ---------------------------------------------------------------- Banner (kommende SP-Karten)
   function upcoming(D, reg, now) {
@@ -506,7 +526,7 @@
     return L.join('\n');
   }
 
-  const api = { plan, today, text, dist, chance, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
+  const api = { plan, overview, text, dist, chance, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.HFHSave = api;
 })(typeof self !== 'undefined' ? self : this);

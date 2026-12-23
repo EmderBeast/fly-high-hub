@@ -10,7 +10,8 @@
    - mit Bestteams als Konto verspricht kein Plan mehr, als das beste Team mit diesen Karten schafft
    - eine Datendatei ohne den Umrechnungswert rät eher zu wenig als zu viel
    - der Kurztext (Bot, Client) nennt überall denselben Stand von heute, auch wenn das beste Team nur in der JP-Liste steht, und Abwehr und
-     Angriff einzeln: Ein Mittel mit 0 % für ein Team, das es noch gar nicht gibt, ist keine Siegquote */
+     Angriff einzeln: Ein Mittel mit 0 % für ein Team, das es noch gar nicht gibt, ist keine Siegquote
+   - „Für dich“ und „Banner-Wert“ nennen für jede Karte denselben Gewinn wie der Plan, auch wenn sie ein Team aus der JP-Liste vollständig macht */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -100,7 +101,19 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
     if (!nah(von(/In CC your best team then reaches [\d.]+% instead of ([\d.]+)%/g), r.cc.now.v) || !nah(von(/holds? [\d.]+% instead of ([\d.]+)%/g), r.peak.now.def.v) || !nah(von(/wins [\d.]+% instead of ([\d.]+)%/g), r.peak.now.atk.v)
       || von(/(?:holds|wins) ([\d.]+)%/g).some(z => z > 100) || /undefined|NaN/.test(t)) satz.push(wer);
   }
+  // „Für dich“ und „Banner-Wert“: Bestteams aus Japan, denen genau eine Karte fehlt, die es hier gibt, dazu ein Team aus Global
+  const anders = [], plan = []; let faelle = 0, ausJp = 0; const holbar = [...hier].filter(id => id && D.cards[id]);
+  for (const [i, J] of D.cc.jp.filter(x => x[1] !== 'L').entries()) { if (i % 3) continue;
+    const weg = J[5].filter(id => hier.has(id))[i % 5], T = G[i % G.length]; if (!weg) continue;
+    const O = new Set([...cards(T), ...cards(J)]); O.delete(weg); const u = S.overview(D, 'gl', O, NOW).cc, r = S.plan(D, konto(O, NOW)), ist = best(id => O.has(id)), wer = `${J[0]} ohne ${weg}`; faelle++;
+    if (Math.abs(u.base - ist) > 0.11 || Math.abs(u.base - r.cc.now.v) > 0.001) anders.push(`${wer}: heute ${f1(u.base)} statt ${f1(ist)}`);
+    const g = new Map(u.gains.map(x => [x.id, x])); if (u.gains.some(x => x.r.jp)) ausJp++;
+    for (const id of holbar) { if (O.has(id)) continue; const d = best(x => x === id || O.has(x)) - ist, x = g.get(id); if (x ? Math.abs(x.d - d) > 0.21 : d > 1.11) anders.push(`${wer}: ${D.cards[id][0]} ${x ? f1(x.d) : 'nichts'} statt ${f1(d)}`); }
+    for (const c of r.cands) { const x = g.get(c.id); if (x ? Math.abs(x.d - c.cc) > 0.001 : c.cc >= 1 && !(c.est && c.ccJp)) plan.push(`${wer}: ${D.cards[c.id][0]} ${x ? f1(x.d) : 'nichts'}, im Plan ${f1(c.cc)}`); }
+  }
   const liste = a => a.length ? ` (${a.length}: ${a.slice(0, 3).join('; ')})` : '';
+  ok(!anders.length && faelle > 20 && ausJp > faelle / 3, `„Für dich“ und „Banner-Wert“: ${faelle} Konten, bei ${ausJp} macht eine Karte ein Team aus Japan vollständig, jeder Gewinn stimmt${liste(anders)}`);
+  ok(!plan.length, `und sie nennen für jede Karte denselben Gewinn wie „Worauf sparen?“${liste(plan)}`);
   ok(!viel.length && mitJp > 0, `${n} Konten, ${mitJp} Pläne mit Karten, die es hier noch nicht gibt: keiner verspricht zu viel${liste(viel)}`);
   ok(!unnuetz.length, `kein Banner im Plan, der nichts beiträgt${liste(unnuetz)}`);
   ok(!heute.length, `der Gewinn zählt immer vom besten Team von heute, egal aus welcher Liste${liste(heute)}`);
