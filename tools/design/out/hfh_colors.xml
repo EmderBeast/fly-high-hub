@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fly High Hub: gemeinsame Farben (erzeugt aus hub/tokens.json mit tools/design/build.cjs, nicht von Hand ändern) -->
+<resources>
+  <color name="h_bg">#07141c</color>
+  <color name="h_bar">#0b1c27</color>
+  <color name="h_card">#0f2430</color>
+  <color name="h_card_hi">#143140</color>
+  <color name="h_up">#1b4051</color>
+  <color name="h_line">#24485a</color>
+  <color name="h_line_hi">#3b6a80</color>
+  <color name="h_on">#ffffff</color>
+  <color name="h_text">#c6dbe2</color>
+  <color name="h_dim">#97b4bf</color>
+  <color name="h_faint">#7f9dab</color>
+  <color name="h_main">#ff9a2e</color>
+  <color name="h_main_hi">#ffb155</color>
+  <color name="h_main_lo">#f0801a</color>
+  <color name="h_on_main">#1a0d00</color>
+  <color name="h_sel">#63d4e2</color>
+  <color name="h_on_sel">#05212a</color>
+  <color name="h_go">#3ddc84</color>
+  <color name="h_go_lo">#1fae62</color>
+  <color name="h_on_go">#03190b</color>
+  <color name="h_good">#4bd37b</color>
+  <color name="h_warn">#f5c542</color>
+  <color name="h_bad">#ff6b7a</color>
+  <color name="h_cc">#ffc46b</color>
+  <color name="h_peak">#8fb8ff</color>
+  <color name="h_r_n">#88cc99</color>
+  <color name="h_r_r">#83b7de</color>
+  <color name="h_r_sr">#c98be9</color>
+  <color name="h_r_ssr">#f3a73b</color>
+  <color name="h_r_ur">#fb6e71</color>
+  <color name="h_r_sp">#a99bff</color>
+  <color name="h_r_sp_from">#6fb6ff</color>
+  <color name="h_r_sp_mid">#b98bff</color>
+  <color name="h_r_sp_to">#ff9bd6</color>
+</resources>
