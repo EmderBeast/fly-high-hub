@@ -1,0 +1,120 @@
+// Match Guess je Spielserver (functions/api/client/seen.js): gezeigt wird erst, was zwei Anschlüsse am selben Tag gleich melden. Bis dahin
+// bleibt der bisherige Stand stehen. Dazu: Grenzen für Runde und Werte, Runden-Wechsel, neue Spielserver, Zwischenspeicher und wie viel ein
+// Upload schreibt. Aufruf: node tools/client/matchguess-test.mjs [Wort]
+import { readFileSync } from "node:fs";
+import { welt, many } from "./welt.mjs";
+import { forget } from "../../chat-api/memo.js";
+let fails = 0; const only = process.argv[2] || "", ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
+const w = await welt({ slow: true, users: 2 }); w.env.CLIENT_ADMINS = w.uid[1];
+const real = Date.now, DAY = 864e5; let shift = 0; Date.now = () => real() + shift;
+const noon = () => { shift = 0; shift = (Math.floor(real() / DAY) + 1) * DAY + 12 * 36e5 - real(); };   // immer 12 Uhr UTC, damit ein Test nie über Mitternacht läuft
+const teil = async (name, f) => { if (!name.includes(only)) return; w.reset(); w.slow(true); noon(); console.log("--- " + name); await f(); w.slow(false); };
+
+const mood = [5, 7, 8, 9, 10, 15, 18];
+const side = (school, support = 0, score = 0, o = {}) => ({ school, stage: 141001 + school * 100, buff: 7, support, score, power: 100000, genre: 1, players: mood.map((m, i) => ({ card: 1001 + school * 100 + i, mood_id: m, mood_val: 100 + i })), ...o });
+const GL = "garena:3019", PAIR = [[1, 5], [2, 8], [3, 6], [4, 1], [5, 7], [6, 2], [7, 4], [8, 3], [4, 5], [7, 1], [2, 6], [5, 8], [1, 7], [3, 5]];
+// Runde bis zum Tag `last`: vergangene Tage mit Ergebnis, der laufende offen mit dem Support sup
+const round = (last, sup = [500, 700], o = {}) => PAIR.slice(0, last + 1).map(([a, b], day) => ({ day, team1: side(a, day < last ? 9000 + day : sup[0], day < last ? 5 : 0, o), team2: side(b, day < last ? 1000 + day : sup[1], day < last ? 3 : 0, o) }));
+const send = (ip, records, { term = 6, ls = GL, at = 0 } = {}) => w.call("client/seen", "", { ip, body: { hfhseen: 1, kind: "mg", ver: "1.2.60", srv: "", ls, cap: { term, captured: new Date(Date.now() - at).toISOString().slice(0, 19) + "Z", records } } });
+const show = async (srv = "gl") => { forget(); const r = await w.call("client/seen", "?mg=1"); return (r.j.servers || {})[srv] || null; };
+const day = (s, n) => s && s.records.find(r => r.day === n);
+const A = "81.1.1.1", B = "82.2.2.2", C = "83.3.3.3", X = "99.9.9.9", X6 = "2a02:8109:1:2::5";
+
+await teil("einzelne Meldung", async () => {
+  ok((await send(A, round(3))).j.ok && !await show(), "von einem Anschluss: gespeichert, aber noch nicht gezeigt");
+  await send(A, round(3)); ok(!await show(), "derselbe Anschluss noch einmal: weiter nicht");
+  await send(B, round(3)); let s = await show(); ok(s && s.term === 6 && s.records.length === 4 && s.reports === 2, "ein zweiter Anschluss mit demselben Stand: gezeigt");
+  ok(day(s, 2).team1.score === 5 && day(s, 2).team1.support === 9002 && day(s, 3).team2.support === 700 && day(s, 3).team1.players.length === 7, "mit Aufstellung, Support und Ergebnis");
+  await send(X, round(0, [1, 1], { buff: 9 }), { term: 90 }); s = await show(); ok(s.term === 6 && s.records.length === 4, "eine höhere Runde von einem einzelnen Anschluss ändert nichts");
+  await send(X, round(3, [500, 700], { buff: 9 })); s = await show(); ok(day(s, 1).team1.buff === 7 && day(s, 3).team1.buff === 7, "andere Aufstellungen von einem einzelnen Anschluss auch nicht");
+  await send(X, round(5, [5, 5], { buff: 9 })); s = await show(); ok(s.records.length === 4, "Tage, die nur er kennt, fehlen");
+});
+await teil("Support und Ergebnis", async () => {
+  await send(A, round(3, [500, 700])); await send(B, round(3, [510, 720])); let d = day(await show(), 3);
+  ok(d.team1.support === 500 && d.team2.support === 700, `Support so hoch, wie ihn zwei Anschlüsse gesehen haben (${d.team1.support}:${d.team2.support})`);
+  await send(X, round(3, [99000000, 1])); d = day(await show(), 3); ok(d.team1.support === 500 && d.team2.support === 700, "ein einzelner riesiger Wert zählt nicht");
+  await send(X, round(3, [99000000, 99000000])); d = day(await show(), 3); ok(d.team1.support <= 510 && d.team2.support <= 720, "auch nicht auf beiden Seiten");
+  await send(A, round(3, [800, 900])); await send(B, round(3, [820, 910])); d = day(await show(), 3); ok(d.team1.support >= 800 && d.team1.support <= 820, "er wächst mit den Meldungen: " + d.team1.support);
+  const end = sc => round(3).map(r => r.day === 3 ? { day: 3, team1: side(PAIR[3][0], 5000, sc[0]), team2: side(PAIR[3][1], 6000, sc[1]) } : r);
+  await send(X, end([5, 0])); d = day(await show(), 3); ok(d.team1.score + d.team2.score === 0, "ein Ergebnis von einem Anschluss: der Tag bleibt offen");
+  await send(A, end([4, 5])); await send(B, end([4, 5])); d = day(await show(), 3); ok(d.team1.score === 4 && d.team2.score === 5 && d.team1.support === 5000, "von zweien: das Ergebnis steht da");
+  await send(X, end([5, 0])); await send(X6, end([5, 0])); d = day(await show(), 3); ok(d.team1.score === 4, "ein Anschluss mit IPv4 und IPv6 zählt nicht als zwei");
+});
+await teil("Tageswechsel", async () => {
+  await send(A, round(3)); shift += DAY; await send(A, round(3)); ok(!await show(), "derselbe Anschluss an zwei Tagen: nicht bestätigt");
+  await send(B, round(3)); ok((await show()).records.length === 4, "am selben Tag wie ein anderer: bestätigt");
+});
+await teil("Zeitpunkt", async () => {   // auto.py rechnet aus captured und dem jüngsten Tag, wann die Runde begann
+  const start = Date.now() - 5.25 * DAY, passt = s => Math.floor((Date.parse(s.captured) - start) / DAY) === Math.max(...s.records.map(r => r.day));
+  await send(A, round(5)); await send(B, round(5)); let s = await show(); ok(s.records.length === 6 && passt(s), "captured liegt im jüngsten gezeigten Tag");
+  shift += DAY; await send(A, round(6)); s = await show(); ok(s.records.length === 6 && passt(s), "auch wenn ein Anschluss schon den nächsten Tag kennt: " + s.captured);
+  await send(B, round(6)); s = await show(); ok(s.records.length === 7 && passt(s), "und danach mit ihm");
+});
+await teil("Runden", async () => {
+  for (const ip of [A, B, C]) await send(ip, round(6));
+  for (const ip of [X, "98.8.8.8"]) await send(ip, round(2, [1, 2], { buff: 9 }), { term: 9 });
+  let s = await show(); ok(s.term === 6 && s.records.length === 7, "solange eine Runde läuft, ersetzt sie nur eine Runde mit mehr Meldungen");
+  shift += 20 * DAY; for (const ip of [A, B]) await send(ip, round(0), { term: 7 }); s = await show(); ok(s.term === 7 && s.records.length === 1, "ist sie vorbei, kommt die nächste mit zwei Meldungen");
+  shift += 40 * DAY; ok((await show()).term === 7, "in der Pause bleibt die letzte Runde stehen");
+  for (const ip of [X, "98.8.8.8"]) await send(ip, round(9, [1, 2], { buff: 9 }), { term: 8 }); shift += 25 * DAY; for (const ip of [A, B, C]) await send(ip, round(1), { term: 8 });
+  s = await show(); ok(s.term === 8 && s.records.length === 2 && day(s, 0).team1.buff === 7, "beginnt sie wirklich, zählen Tage von früher unter derselben Nummer nicht dazu");
+});
+await teil("Grenzen", async () => {
+  const cap = JSON.parse(readFileSync(new URL("../matchguess/capture/term6.json", import.meta.url), "utf8"));
+  const recs = cap.records.map(r => ({ ...r, team1: { ...r.team1, power: 21000, genre: 0 }, team2: { ...r.team2, power: 21000, genre: 3 } }));
+  ok((await send(A, recs)).s === 200 && (await send(B, cap.records)).s === 200, "der echte Mitschnitt der Runde 6 kommt durch");
+  const bad = async (what, records, o) => { const r = await send(X, records, o); ok(r.s === 400 && r.j.error === "content", `${what} abgelehnt (${r.s})`); }, one = o => [{ day: 0, team1: side(1, 0, 0, o), team2: side(2) }];
+  await bad("Runde 0", round(0), { term: 0 }); await bad("Runde 100", round(0), { term: 100 }); await bad("Runde 9999", round(0), { term: 9999 });
+  await bad("Tag 28", [{ day: 28, team1: side(1), team2: side(2) }]); await bad("Schule 31", one({ school: 31 })); await bad("Ergebnis 10", one({ score: 10 })); await bad("Support 1e9", one({ support: 1e9 })); await bad("Laune über 100 %", one({ players: [{ card: 1101, mood_id: 1, mood_val: 1001 }] }));
+  await bad("Stand von vor vier Tagen", round(0), { at: 4 * DAY }); await bad("kein Tag", []); await bad("derselbe Tag zweimal", [...round(0), ...round(0)]);
+});
+await teil("neue Spielserver", async () => {
+  for (const ip of [A, B]) await send(ip, round(3));
+  const r = await send(X, round(3), { ls: "garena:3020" }); ok(r.j.srv === "" && !w.n(`SELECT COUNT(*) FROM client_seen_srv`), "eine Meldung ordnet einen neuen Spielserver nicht zu");
+  const r2 = await send(C, round(3), { ls: "garena:3020" }); ok(r2.j.srv === "gl", "zwei gleiche ordnen ihn zu");
+  ok((await show()).records.length === 4, "die Gruppe zeigt weiter ihren Stand");
+  const na = round(3, [5, 6], { buff: 12 }); for (const ip of [A, B, C]) await send(ip, na, { ls: "garena:5001" });
+  for (const ip of [X, "98.8.8.8"]) await send(ip, round(1), { ls: "garena:5001" });
+  ok(!w.n(`SELECT COUNT(*) FROM client_seen_srv WHERE ls = 'garena:5001'`), "ein Spielserver mit eigenen, anderen Tagen wird nicht umbenannt");
+});
+await teil("Gruppe", async () => {
+  w.raw.exec(`INSERT INTO client_seen_srv (ls, code, t, auto) VALUES ('garena:3020', 'gl', 1, 0)`);
+  await send(A, round(2)); await send(A, round(2), { ls: "garena:3020" }); ok(!await show(), "derselbe Anschluss auf zwei Logik-Servern zählt einmal");
+  await send(B, round(2), { ls: "garena:3020" }); ok((await show()).records.length === 3, "zwei Anschlüsse auf zwei Logik-Servern bestätigen sich");
+});
+await teil("Stand von früher", async () => {
+  const data = r => JSON.stringify({ team1: { ...side(r.team1.school), support: undefined, score: undefined }, team2: { ...side(r.team2.school), support: undefined, score: undefined } });
+  for (const r of round(1)) w.raw.prepare(`INSERT INTO client_seen_mg (ls, term, day, fix, data, sup1, sup2, sc1, sc2, t0, t) VALUES (?, 6, ?, ?, ?, 11, 22, 3, 5, ?, ?)`).run(GL, r.day, "alt" + r.day, data(r), Date.now() - 9 * DAY, Date.now() - 9 * DAY);
+  let s = await show(); ok(s && s.records.length === 2 && day(s, 1).team2.support === 22, "was vor der Umstellung gespeichert wurde, bleibt stehen");
+  await send(X, round(0, [9, 9], { buff: 9 }), { term: 7 }); s = await show(); ok(s.term === 6, "bis etwas Neues bestätigt ist");
+});
+await teil("viele zugleich", async () => {
+  const rs = await many(30, i => send(`10.0.0.${i + 1}`, round(3))); const s = await show();
+  ok(rs.every(r => r.s === 200) && day(s, 3).reports === 30, `30 Anschlüsse im selben Moment: ${day(s, 3).reports} gezählt`);
+  forget(); w.count.n = 0; const g = await many(20, () => w.call("client/seen", "?mg=1")); const n = w.count.n; await many(20, () => w.call("client/seen", "?mg=1"));
+  ok(w.count.n === n && g[0].r.headers.get("etag") && (await w.call("client/seen", "?mg=1", { h: { "if-none-match": g[0].r.headers.get("etag") } })).s === 304, "Abrufe kommen aus dem Speicher der Instanz, unverändert = 304");
+  ok((await w.call("client/seen", "?mg=1&srv=gl")).j.servers.gl && !Object.keys((await w.call("client/seen", "?mg=1&srv=na")).j.servers).length, "nur ein Server: ?srv=");
+});
+
+// ---------- Gegner-Teams
+const cards = (n = 13, o = 0) => Array.from({ length: n }, (_, i) => [i, 1101 + i + o, 80, 5, 2, 3, 231700 + i, 10]), team = (who, o = {}) => ({ who, slot: 0, tier: 2, lvl: 60, pw: 190000, genre: 1, lib: 3, coach: [18, 15], sup: [2, 5], fet: [114410], cards: cards(), ...o });
+const opp = (ip, teams, o = {}) => w.call("client/seen", "", { ip, body: { hfhseen: 1, kind: "opp", ver: "1.2.60", srv: "", ls: GL, t: Math.floor(Date.now() / DAY) * 86400, mode: "peak", season: 16, teams, ...o } });
+const usage = async (q = "") => { forget(); return (await w.call("client/seen", "?usage=1&srv=gl&mode=peak" + q)).j; }, card = (u, id) => u.cards.find(c => c.id === id) || {};
+await teil("Gegner", async () => {
+  await opp(A, [team("aaaaa"), team("bbbbb", { cards: cards(7, 3), tier: 1 })]); let u = await usage();
+  ok(u.teams === 2 && u.players === 2 && card(u, 1104).n === 2 && card(u, 1101).n === 1 && card(u, 1113).st === 0 && card(u, 1104).memN === 1 && card(u, 1101).mem === 231700, "Karten je Team gezählt");
+  // Teams aus der Zeit, als jede Karte eine eigene Zeile hatte
+  w.raw.exec(`INSERT INTO client_seen_teams (ls, mode, season, who, slot, tier, lvl, pw, genre, lib, coach, coach_lv, sup, fet, t) VALUES ('${GL}', 'peak', 16, 'ccccc', 0, 3, 1, 1, 2, 0, 18, 1, '[]', '[]', 5)`);
+  for (let i = 0; i < 7; i++) w.raw.prepare(`INSERT INTO client_seen_cards (ls, mode, season, who, slot, pos, card, lv, star, reso, train, mem, mem_lv) VALUES ('${GL}', 'peak', 16, 'ccccc', 0, ?, ?, 60, 5, 2, 3, 231701, 1)`).run(i, 1101 + i);
+  u = await usage(); ok(u.teams === 3 && card(u, 1101).n === 2 && card(u, 1101).lv === 70 && u.coaches[0].n === 3, `Teams von früher zählen mit (${card(u, 1101).n}, Level ${card(u, 1101).lv})`);
+  ok((await usage("&tier=3")).teams === 1 && card(await usage("&tier=3"), 1101).n === 1, "auch mit Rangstufe");
+  await opp(B, [team("ccccc", { cards: cards(6, 50), tier: 3 })]); u = await usage(); ok(u.teams === 3 && card(u, 1101).n === 1 && card(u, 1151).n === 1 && !w.n(`SELECT COUNT(*) FROM client_seen_cards`), "neu gesehen: der neue Stand ersetzt den alten ganz");
+  const old = team("aaaaa", { cards: cards(6, 90) }); await opp(B, [old], { t: Math.floor(Date.now() / DAY) * 86400 - 86400 }); ok(!card(await usage(), 1191).n, "ein älterer Stand, der spät ankommt, ersetzt keinen neueren");
+  const before = w.n(`SELECT total_changes()`); await opp(C, [team("aaaaa")]); ok(w.n(`SELECT total_changes()`) - before <= 3, `unverändert gesehen: fast nichts geschrieben (${w.n(`SELECT total_changes()`) - before})`);
+});
+await teil("Grenze je Anschluss", async () => {
+  w.slow(false); let n = 0, last; for (let i = 0; i < 90; i++) { last = await opp(X, Array.from({ length: 16 }, (_, k) => team((i * 16 + k).toString(16).padStart(5, "0")))); if (last.s === 200) n += 16; }
+  ok(last.s === 429 && n >= 800 && n <= 1200, `ein Anschluss kann am Tag höchstens ${n} Teams melden`); ok((await opp(A, [team("fffff")])).s === 200, "andere melden weiter");
+  ok((await send(X, round(1))).s === 200, "sein Match-Guess-Stand kommt noch an");
+});
+console.log(fails ? `${fails} FEHLER` : "alles ok"); process.exit(fails ? 1 : 0);

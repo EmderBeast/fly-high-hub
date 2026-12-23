@@ -46,7 +46,7 @@ const SCHEMA = [
 ];
 const ensure = once(async db => {
   await db.batch(SCHEMA.map(s => db.prepare(s)));
-  await addColumns(db, "client_simdata", { srv: "TEXT DEFAULT ''", ls: "TEXT DEFAULT ''" });   // Spielserver (seit 17.12.2026)
+  await addColumns(db, { client_simdata: { srv: "TEXT DEFAULT ''", ls: "TEXT DEFAULT ''" } });   // Spielserver (seit 17.12.2026)
 });
 async function server(req, db) {
   const ls = String(req.headers.get("x-hfh-ls") || "").toLowerCase(), code = String(req.headers.get("x-hfh-server") || "").toLowerCase();

@@ -73,12 +73,20 @@ Der Client (`hfh_client_seen.py`, `hfh_client_server.py`) schickt an `POST /api/
   (`POST {op:"label", ls, code}`), oder er meldet denselben Match-Guess-Tag wie ein benannter Server, dann übernimmt er dessen Namen.
   `POST {op:"forget", ls}` verwirft die Daten eines Servers (nur Emder).
 - Lesen (öffentlich): `GET ?servers=1` (Liste + Kürzel-Tabelle, die der Client einmal am Tag holt), `GET ?mg=1[&srv=]` (je Server der
-  Match-Guess-Stand im Format von `tools/matchguess/capture/term<N>.json`; je Tag gilt die Fassung, die die meisten Anschlüsse melden),
-  `GET ?usage=1&srv=&mode=peak|tc[&season=&tier=]` (meistgespielte Karten, Coaches, Specialties).
-- Grenzen: 300 Meldungen am Tag je Anschluss, 300 KB je Meldung. `SEEN_OFF=1` schaltet ab.
+  Match-Guess-Stand im Format von `tools/matchguess/capture/term<N>.json`),
+  `GET ?usage=1&srv=&mode=peak|tc[&season=&tier=]` (meistgespielte Karten, Coaches, Specialties). Alle drei kommen aus dem Speicher der
+  Instanz (Match Guess 2 Minuten, die anderen 10 Minuten) mit ETag.
+- Match Guess wird erst gezeigt, wenn es bestätigt ist (23.12.2026): mindestens zwei verschiedene Internet-Anschlüsse haben am selben Tag
+  (UTC) dieselben Aufstellungen gemeldet, bei einem fertigen Tag auch dasselbe Ergebnis. Der Support des offenen Tages ist der höchste Stand,
+  den zwei Anschlüsse gesehen haben. Bis dahin bleibt der bisherige Stand stehen; bei mehreren bestätigten gewinnt der mit den meisten
+  Anschlüssen. Eine neue Runde löst die alte ab, sobald ihr erster Tag bestätigt ist. `wait` in `?servers=1` = Tage, die bisher nur ein
+  Anschluss gemeldet hat. Global im Wiki und im Discord kommt nicht von hier, sondern vom Mitschnitt des PCs (`tools/matchguess/pc`).
+- Gegner: ein Team ist eine Zeile, seine Karten stehen als JSON in `cards` (vor dem 23.12.2026 je Karte eine Zeile in `client_seen_cards`,
+  die wird nur noch gelesen und verschwindet, sobald dasselbe Team wieder gemeldet wird).
+- Grenzen: 300 Meldungen und 1000 Teams am Tag je Anschluss, 300 KB je Meldung, Runde 1–99, höchstens 28 Tage. `SEEN_OFF=1` schaltet ab.
 - Seite: `/client/meta/` (Reiter je Server). Match Guess anderer Server: `tools/matchguess/hubcaps.py` holt `?mg=1` alle 30 Minuten
   (Workflow „Match Guess auto“), `auto.py` rechnet je Server nach `data/auto-days-<srv>.json`, `mkmg.py` trägt NA ins Wiki ein.
-- Test: `node tools/client/seen-test.mjs`.
+- Tests: `node tools/client/seen-test.mjs`, `node tools/client/matchguess-test.mjs`.
 
 **Erinnerungen bei geschlossenem Client (17.12.2026):** `functions/api/client/remind.js` = `/api/client/remind` (Token) und
 `functions/api/bot/remind.js` = `/api/bot/remind` (nur der Bot).

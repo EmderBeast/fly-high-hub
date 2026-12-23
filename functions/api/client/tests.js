@@ -63,7 +63,7 @@ const SCHEMA = [
 const parseKeys = s => { try { const a = JSON.parse(s); return Array.isArray(a) ? a : null; } catch (e) { return null; } };
 export const ensure = once(async db => {
   await db.batch(SCHEMA.map(s => db.prepare(s)));
-  await addColumns(db, "st_scans", { own: "TEXT" });   // Schlüssel aus dem eigenen Team (19.12.2026); leer (NULL) bei allem, was vorher geprüft wurde
+  await addColumns(db, { st_scans: { own: "TEXT" } });   // Schlüssel aus dem eigenen Team (19.12.2026); leer (NULL) bei allem, was vorher geprüft wurde
 });
 export const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 export const err = (m, s = 400) => json({ error: m }, s);

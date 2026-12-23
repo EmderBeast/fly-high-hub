@@ -48,7 +48,7 @@ const SCHEMA = [
 const ensure = once(async db => {
   await db.batch(SCHEMA.map(s => db.prepare(s)));
   // done: 0 = offen, 1 = entschieden, 2 = entschieden und danach von derselben Person noch einmal gemeldet
-  await addColumns(db, "com_reports", { reason: "TEXT", note: "TEXT", done: "INTEGER NOT NULL DEFAULT 0" });
+  await addColumns(db, { com_reports: { reason: "TEXT", note: "TEXT", done: "INTEGER NOT NULL DEFAULT 0" } });
 });
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 const err = (m, s = 400) => json({ error: m }, s);

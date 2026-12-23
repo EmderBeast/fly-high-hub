@@ -69,10 +69,10 @@ else {
   ok(e1 === "x" && e2 === "x" && tries === 3, "ein Fehler wird gemeldet und beim nächsten Aufruf neu versucht");
   const { db, raw, count } = fakeD1({ slow: false }), T = tables(["CREATE TABLE IF NOT EXISTS a (x)", "CREATE TABLE IF NOT EXISTS b (x)"]);
   await T(db); await T(db); ok(count.n === 1 && raw.prepare(`SELECT COUNT(*) AS n FROM sqlite_master`).get().n === 2, "alle Tabellen in einer Abfrage, nur einmal");
-  await Promise.all([1, 2, 3].map(() => addColumns(db, "a", { y: "TEXT DEFAULT ''", z: "INTEGER NOT NULL DEFAULT 0" })));
+  await Promise.all([1, 2, 3].map(() => addColumns(db, { a: { y: "TEXT DEFAULT ''", z: "INTEGER NOT NULL DEFAULT 0" } })));
   ok(raw.prepare(`PRAGMA table_info(a)`).all().map(c => c.name).join() === "x,y,z", "neue Spalten auch bei drei gleichzeitigen Aufrufen genau einmal");
-  const n0 = count.n; await addColumns(db, "a", { y: "TEXT" }); ok(count.n - n0 === 1, "Spalten schon da: nur nachsehen");
-  const er = await addColumns(db, "fehlt", { y: "TEXT" }).then(() => "", e => e.message); ok(!!er, "andere Fehler kommen durch");
+  const n0 = count.n; await addColumns(db, { a: { y: "TEXT" } }); ok(count.n - n0 === 1, "Spalten schon da: nur nachsehen");
+  const er = await addColumns(db, { fehlt: { y: "TEXT" } }).then(() => "", e => e.message); ok(!!er, "andere Fehler kommen durch");
 }
 
 // ---- kein Dienst teilt ein laufendes Versprechen (functions/api/acct gehört einem anderen Paket)

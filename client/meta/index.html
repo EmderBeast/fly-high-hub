@@ -177,9 +177,9 @@ window.addEventListener("DOMContentLoaded", async function () {
 
   // ---- Emder: name servers
   function drawAdmin() {
-    const open = servers.list.filter(x => !x.code && (x.days || x.teams));
+    const open = servers.list.filter(x => !x.code && (x.days || x.wait || x.teams));
     $("admBox").hidden = !(admin && open.length); if ($("admBox").hidden) return;
-    $("adm").innerHTML = open.map(x => `<label>${esc(x.ls)} (${x.days} Match Guess days, ${x.teams} teams) <select data-ls="${esc(x.ls)}"><option value="">choose…</option>${servers.codes.map(c => `<option value="${c}">${esc(NAMES[c] || c)}</option>`).join("")}</select></label>`).join("");
+    $("adm").innerHTML = open.map(x => `<label>${esc(x.ls)} (${x.days} Match Guess days${x.wait ? `, ${x.wait} more seen by one user only` : ""}, ${x.teams} teams) <select data-ls="${esc(x.ls)}"><option value="">choose…</option>${servers.codes.map(c => `<option value="${c}">${esc(NAMES[c] || c)}</option>`).join("")}</select></label>`).join("");
   }
   $("adm").addEventListener("change", async e => {
     const s = e.target.closest("select[data-ls]"); if (!s || !s.value) return;
