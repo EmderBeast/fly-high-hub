@@ -138,11 +138,11 @@
     }
     return h;
   }
-  // Exercising-Fragen und Banner gehören zu anderen Seiten: beim ersten Antippen nachladen, danach den Index neu bauen
+  // Fähigkeiten, Exercising-Fragen und Banner gehören zu anderen Seiten: beim ersten Antippen nachladen, danach den Index neu bauen (Namen findet er vorher schon)
   let nach = 0;   // 0 fehlt, 1 unterwegs, 2 da
   function teile() {
     if (nach) return; nach = 1;
-    HFHLade.holeAlle(["banner", "exercising"]).then(() => { nach = 2; IDX = null; }, () => { nach = 0; }).then(() => { if (!panel.hidden) render(); });
+    HFHLade.holeAlle(["hfh-data", "banner", "exercising"]).then(() => { nach = 2; }, () => { nach = 0; }).then(() => { IDX = null; if (!panel.hidden) render(); });
   }
   function render() {
     const q = inp.value.trim();

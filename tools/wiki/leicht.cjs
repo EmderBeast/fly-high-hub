@@ -3,8 +3,10 @@
 //
 //   wiki/lib/werte.js   die kleinen Rechnungen (Werte je Level, Memories, Coaches, Potential-Listen), Wort für Wort aus
 //                       wiki/lib/engine.js geholt. Den Motor selbst (174 KB) lädt das Wiki erst für die Team-Wertung.
+//   wiki/lib/hfh-kern.js  was die Startseite aus wiki/lib/hfh-data.js zeigt (14 statt 119 KB), die vollen Daten kommen mit der
+//                       ersten anderen Seite dazu. Braucht die Startseite einmal mehr, hier in KERN eintragen.
 //
-//   node tools/wiki/leicht.cjs           neu bauen (nach einem neuen Kern: wiki/lib/engine.js)
+//   node tools/wiki/leicht.cjs           neu bauen (nach neuen Spieldaten oder einem neuen Kern: wiki/lib/hfh-data.js, engine.js)
 //   node tools/wiki/leicht.cjs --check   nichts schreiben; Exit 1, wenn eine Datei nicht zu ihrer Quelle passt
 //
 // Der Prüfer läuft in tools/hub/leicht-wiki-test.cjs mit, gebaut wird auch in .github/workflows/discord.yml.
@@ -38,7 +40,35 @@ function werte() {
   return aus;
 }
 
-const DATEIEN = { 'werte.js': werte };
+// ---------------------------------------------------------------- hfh-kern.js
+// Alle Einträge in derselben Reihenfolge, aber nur diese Felder. Fähigkeiten nur für SP und UR („Spieler des Tages“): Namen und Tags,
+// dazu Text und Werte der einen, die dort ausgeschrieben steht (S4, sonst S1).
+const KERN = { characters: ['id', 'name', 'pos', 'rarity', 'school', 'specialty'], memories: ['id', 'name', 'rarity'], coaches: ['id', 'name', 'school'], bonds: ['id'], collections: ['id'] };
+const KERN_DAZU = ['version', 'schools'];
+function kern() {
+  const R = laden('hfh-data.js').HFH_RAW, nur = (x, felder) => Object.fromEntries(felder.filter((f) => f in x).map((f) => [f, x[f]]));
+  // Was fehlt, mit einem leeren Ersatz gleicher Art, damit nichts abstürzt
+  const leer = (v) => (Array.isArray(v) ? [] : v && typeof v === 'object' ? {} : typeof v === 'string' ? '' : null);
+  const fehlt = (liste, da) => { const o = {}; for (const x of liste) for (const k in x) if (!da.includes(k) && (o[k] == null)) o[k] = leer(x[k]); return o; };
+  const K = nur(R, KERN_DAZU), F = { D: fehlt([R], [...KERN_DAZU, ...Object.keys(KERN)]) };
+  for (const l in KERN) { K[l] = R[l].map((x) => nur(x, KERN[l])); F[l] = fehlt(R[l], KERN[l]); }
+  F.skill = fehlt(R.characters.flatMap((c) => Object.values(c.skills)), ['name', 'tags']); F.skills = { R2: null, R4: null };
+  R.characters.forEach((c, i) => {
+    if (!['SP', 'UR'].includes(c.rarity)) return; const s = K.characters[i].skills = {}, voll = c.skills.S4 ? 'S4' : 'S1';
+    for (const k of ['S1', 'S2', 'S3', 'S4']) if (c.skills[k]) s[k] = nur(c.skills[k], k === voll ? ['name', 'desc', 'params', 'tags'] : ['name', 'tags']);
+  });
+  return '/* Erzeugt von tools/wiki/leicht.cjs aus lib/hfh-data.js, nicht von Hand ändern: was die Startseite des Wikis zeigt.\n'
+    + '   Die vollen Daten füllen dieselben Objekte später auf (voll() in lib/builder.js). */\n'
+    + 'window.HFH_RAW=' + JSON.stringify(K) + ';\n'
+    + '// Fragt jemand nach einem Feld, das hier fehlt, steht es in HFH_KERN.fehlt: dann holt HFHLade die vollen Daten und baut die Seite neu.\n'
+    + '(function(){var W=window.HFH_KERN={fehlt:""},F=' + JSON.stringify(F) + ',P={},R=HFH_RAW;\n'
+    + 'Object.keys(F).forEach(function(n){P[n]={};Object.keys(F[n]).forEach(function(k){Object.defineProperty(P[n],k,{get:function(){W.fehlt=W.fehlt||n+"."+k;return F[n][k]}})})});\n'
+    + 'function an(x,n){Object.setPrototypeOf(x,P[n])}\n'
+    + Object.keys(KERN).map((l) => 'R.' + l + '.forEach(function(x){an(x,"' + l + '")' + (l === 'characters' ? ';if(x.hasOwnProperty("skills")){an(x.skills,"skills");for(var k in x.skills)an(x.skills[k],"skill")}' : '') + '});').join('\n')
+    + '\nan(R,"D")})();\n';
+}
+
+const DATEIEN = { 'werte.js': werte, 'hfh-kern.js': kern };
 const pruefen = process.argv.includes('--check'); let schlecht = 0;
 for (const [f, bau] of Object.entries(DATEIEN)) {
   const neu = bau(), alt = fs.existsSync(path.join(LIB, f)) ? lies(f) : '';

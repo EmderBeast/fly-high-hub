@@ -41,13 +41,15 @@ try{new MutationObserver(function(){var b=document.getElementById('x3nav');if(b)
 </script>
 <script>
 /* Lader (23.12.2026): Was nur einzelne Unterseiten brauchen, lädt erst mit ihnen. PLAN = Unterseite -> ihre Dateien in Ladereihenfolge.
-   Steht die Unterseite beim Öffnen schon fest, kommen ihre Dateien gleich mit (schreib). Beim Wechsel holt zeige() sie nach: so lange
-   steht dort „Lädt …“, nach einem Fehler ein Knopf. builder.js und wiki.js fragen fertig(), bevor sie eine Seite aufbauen. */
+   Steht die Unterseite beim Öffnen schon fest, kommen ihre Dateien gleich mit (daten, schreib). Beim Wechsel holt zeige() sie nach: so lange
+   steht dort „Lädt …“, nach einem Fehler ein Knopf. builder.js und wiki.js fragen fertig(), bevor sie eine Seite aufbauen.
+   Die Startseite kommt mit dem Kern der Spieldaten aus (lib/hfh-kern.js), jede andere Seite braucht die vollen (lib/hfh-data.js). */
 window.HFHLade = (() => {
   const HK = ["herkunft", "herkunft-checks"], VI = ["vidmeta"], EX = ["exercising"], RE = ["banner", "rechner", "diaev", "packs-data", "packs", "pullplan"];
   const PLAN = { wiki: [], teambuilder: [], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
     events: ["matchguess"], clubcontest: [], formula: [], sources: HK, substitutions: ["subs"], simacc: ["simacc"], tierlist: [], diamanten: RE, gacha: RE,
-    exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: HK };
+    exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: HK }, DATEN = "hfh-data";
+  for (const h in PLAN) if (h !== "wiki") PLAN[h] = [DATEN, ...PLAN[h]];
   const ADR = { diaev: "lib/diaev.js?v=1", "packs-data": "lib/packs-data.js?v=1", packs: "lib/packs.js?v=1", pullplan: "lib/pullplan.js?v=6", vidcom: "lib/vidcom.js?v=2", com: "../com/lib.js?v=1" };
   // Namen aus dem Hub und ältere Namen -> Name im Wiki (wiki/#players, wiki/#diamond-calculator …)
   const ALIAS = { "home": "wiki", "startseite": "wiki", "team-builder": "teambuilder", "cc-videos": "ccvideos", "peak-videos": "peakvideos", "spieler": "players", "schulen": "schools", "banner": "banners", "release-plan": "releases",
@@ -57,14 +59,15 @@ window.HFHLade = (() => {
   const kennt = (h) => ART.test(h) || (h !== "artikel" && Object.hasOwn(PLAN, h)), braucht = (h) => ART.test(h) ? PLAN.artikel : PLAN[h] || [];
   const hier = () => location.hash.slice(1) || "wiki";
   const da = new Set(), unterwegs = new Map(), vorgeladen = new Set();
+  const imHub = parent !== window;
   let start = false, echo = false, nr = 0, gebaut = "", danach = [];
 
   // Welche Seite gleich zu sehen ist: die eigene Adresse. Im Hub steht sie nur in dessen Adresse (#wiki/player-1101), er trägt sie erst nach dem
-  // Laden in den Rahmen ein; bis dahin wartet die Startseite (kommt), sonst würde sie umsonst aufgebaut. Gilt nur für das erste Laden des Rahmens.
+  // Laden in den Rahmen ein (kommt). Gilt nur für das erste Laden des Rahmens.
   let h0 = ""; try { h0 = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
   if (ALIAS[h0]) { h0 = ALIAS[h0]; history.replaceState(null, "", "#" + h0); }
   let kommt = "";
-  if (!h0 && parent !== window) try {
+  if (!h0 && imHub) try {
     const f = frameElement, m = /#(?:wiki\/)([a-z0-9-]+)|#([a-z]+-[a-z0-9-]+)$/.exec(parent.performance.getEntriesByType("navigation")[0].name), p = f.dataset.auf ? "" : f.dataset.page || (m && (m[1] || (ART.test(m[2]) && m[2]))) || "";
     f.dataset.auf = "1"; kommt = ALIAS[p] || p; if (!kennt(kommt) || kommt === "wiki") kommt = "";
   } catch (e) {}
@@ -72,13 +75,15 @@ window.HFHLade = (() => {
   const adr = (d) => ADR[d] || "lib/" + d + ".js";
   const vorlauf = (href, as) => { const l = document.createElement("link"); l.rel = "preload"; l.as = as; l.href = href; document.head.appendChild(l); };
   function vorab(d) { if (da.has(d) || vorgeladen.has(d)) return; vorgeladen.add(d); vorlauf(adr(d), "script"); }
-  braucht(kommt || h0).forEach(vorab);
-  if (parent !== window) vorlauf("/hub/theme.css", "style");   // der Hub legt sein Aussehen gleich nach dem Laden darüber; käme es später, rückte noch etwas
+  const start0 = () => { const l = braucht(kommt || hier()); return l.length ? l : ["hfh-kern"]; };   // Dateien der ersten Seite
+  // Die Skripte stehen ganz unten in dieser Datei: hier schon anfordern, sonst beginnt ihr Laden erst, wenn sie ganz da ist
+  ["werte", "release", "relorder", "builder", "codes", "events", "wiki"].concat(start0()).forEach(vorab);
+  if (imHub) vorlauf("/hub/theme.css", "style");   // der Hub legt sein Aussehen gleich nach dem Laden darüber; käme es später, rückte noch etwas
   function hole(d) {   // eine Datei, höchstens einmal
     if (da.has(d)) return Promise.resolve();
     if (!unterwegs.has(d)) unterwegs.set(d, new Promise((ok, no) => {
       const s = document.createElement("script"); s.src = adr(d);
-      s.onload = () => { da.add(d); unterwegs.delete(d); ok(); };
+      s.onload = () => { da.add(d); unterwegs.delete(d); if (d === DATEN && window.HFHB) HFHB.voll(); ok(); };
       s.onerror = () => { unterwegs.delete(d); s.remove(); no(new Error(d)); };
       document.head.appendChild(s);
     }));
@@ -86,7 +91,7 @@ window.HFHLade = (() => {
   }
   async function holeAlle(l) { l.forEach(vorab); for (const d of l) await hole(d); }
 
-  const fertig = (h = hier()) => start && !(kommt && h === "wiki") && braucht(h).every((d) => da.has(d));
+  const fertig = (h = hier()) => start && braucht(h).every((d) => da.has(d));
   const raeum = () => document.querySelectorAll(".wartet").forEach((x) => { x.classList.remove("wartet"); const d = x.querySelector(":scope > .lade"); if (d) d.remove(); });
   function hinweis(fehler) {
     const h = hier(), sec = document.getElementById("tab-" + (ART.test(h) ? "article" : h)) || document.getElementById("tab-wiki"), t = KURZ[S.lang].lade;
@@ -100,22 +105,35 @@ window.HFHLade = (() => {
     const h = hier(), l = danach; danach = []; raeum();
     if (h !== "wiki" || gebaut !== h) HFHW.route();
     gebaut = h; l.forEach((f) => setTimeout(f, 60));
+    if (window.HFH_KERN && HFH_KERN.fehlt && !da.has(DATEN)) hole(DATEN).then(() => HFHW.route(), () => {});   // die Startseite wollte mehr, als der Kern hat
   }
   function nachgeladen() {   // danach noch einmal hashchange für alle, die nur darauf hören (builder.js, Rechner, Titel im Hub)
     bau(); echo = true; try { dispatchEvent(new HashChangeEvent("hashchange")); } finally { echo = false; }
   }
   function zeige() {   // Seitenwechsel: aufbauen, oder Hinweis zeigen, laden und dann aufbauen
-    const n = ++nr, h = hier(); if (h !== "wiki") kommt = "";
+    const n = ++nr, h = hier();
     raeum(); if (fertig(h)) return bau();
-    hinweis(); if (!start || kommt) return;
+    hinweis(); if (!start) return;
     holeAlle(braucht(h)).then(() => { if (n === nr) nachgeladen(); }, () => { if (n === nr) hinweis(true); });
   }
+  function auf() {   // erste Seite im Hub: im Verlauf liegt wie immer die Startseite darunter, sie legt keinen eigenen Eintrag an
+    if (start) return; start = true; const h = kommt; kommt = "";
+    if (!kennt(location.hash.slice(1))) history.replaceState(null, "", "#wiki");
+    if (h) location.hash = h; else dispatchEvent(new HashChangeEvent("hashchange"));
+  }
+  // Erste Berührung (auch das Menü des Hubs): laden, aber noch nicht ausführen, was fast jede nächste Seite braucht
+  const vorholen = () => { if (start && !(navigator.connection || {}).saveData) PLAN.artikel.forEach(vorab); };
+  for (const z of new Set([window, parent])) try { for (const e of ["pointerdown", "keydown", "scroll", "wheel"]) z.addEventListener(e, vorholen, { capture: true, passive: true, once: true }); } catch (e) {}
+
+  const schreibe = (d) => { if (!da.has(d)) document.write('<script src="' + adr(d) + '" onload="HFHLade.da(\'' + d + '\')"><\/script>'); };
   return { hier, kennt, fertig, zeige, dann, hole, holeAlle, wiederholt: () => echo,
     da: (d) => { da.add(d); },
-    schreib() { braucht(kommt || hier()).forEach((d) => document.write('<script src="' + adr(d) + '" onload="HFHLade.da(\'' + d + '\')"><\/script>')); },
-    los() { start = true; zeige(); },
-    // Hub hat doch keine Seite eingetragen: Startseite zeigen
-    aufgeben() { if (kommt) { kommt = ""; nachgeladen(); } },
+    daten() { schreibe(start0()[0]); },   // Spieldaten vor builder.js
+    schreib() { start0().forEach(schreibe); },
+    // Alle Skripte sind da. Im Hub erst nach dem load aufbauen, dann gleich die richtige Seite: er blendet den Rahmen ohnehin erst 150 ms
+    // danach ein, so läuft beides gleichzeitig. Setzt er die Seite dann selbst, steht sie schon da und es passiert nichts mehr.
+    los() { if (imHub) return setTimeout(auf, 1500); start = true; zeige(); },
+    geladen() { if (imHub) setTimeout(auf); else if (!kennt(location.hash.slice(1))) location.hash = "wiki"; },   // ohne (gültige) Adresse: Startseite
     // Sprachwechsel: Hinweis in der neuen Sprache
     sprache() { const d = document.querySelector(".wartet > .lade"); if (d) hinweis(!!d.querySelector("button")); } };
 })();
@@ -1166,8 +1184,7 @@ showTab();
   logo.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); home.click(); } });
   addEventListener("load", () => {
     document.body.classList.add("bild");   // Hallenbild hinter der Seite
-    if (!HFHLade.kennt(location.hash.slice(1))) home.click();   // ohne (gültige) Adresse: Startseite
-    setTimeout(HFHLade.aufgeben, 1500);
+    HFHLade.geladen();
     suche();
   });
   const suche = () => HFHLade.hole("search").catch(() => {});   // klappt es nicht, noch einmal beim Antippen des Felds
@@ -1181,7 +1198,7 @@ showTab();
 })();
 </script>
 <script src="lib/werte.js"></script>
-<script src="lib/hfh-data.js"></script>
+<script>HFHLade.daten();</script>
 <script>
 /* Spieltexte in DE/ES/FR/PT: nur laden, wenn die Seite nicht auf Englisch steht (Englisch ist die Grundsprache der Daten). */
 if (S.lang !== "en") document.write('<script src="lib/tr-game.js"><\/script>');

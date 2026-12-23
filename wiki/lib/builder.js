@@ -1,13 +1,14 @@
 /* HFH Tools – Team-Bereiche: Spieler, Memories, Coaches, Team Builder, Tier List.
    Funktionen nach dem Vorbild des HFH-Builders (hfh-builder.pages.dev), Look von HFH Tools.
-   Daten: lib/hfh-data.js. Kleine Rechnungen (Werte, Memories, Coaches): lib/werte.js, aus dem Motor geholt (tools/wiki/leicht.cjs).
+   Daten: lib/hfh-data.js; beim Start der Startseite erst nur lib/hfh-kern.js, siehe voll(). Kleine Rechnungen (Werte, Memories, Coaches): lib/werte.js, aus dem Motor geholt (tools/wiki/leicht.cjs).
    Team-Wertung: der Motor des HFH CC-Simulators (lib/engine.js), lädt erst im erweiterten Modus, siehe motor().
    Spieltexte in 5 Sprachen: lib/tr-game.js (aus language.json der Spieldateien). */
 (function () {
   "use strict";
   const H = window.HFH;
   H.loadData(window.HFH_RAW);
-  const D = H.DATA; let GTR = window.HFH_GTR || {}; // bei Englisch wird lib/tr-game.js erst beim Sprachwechsel geladen (siehe HFHB.gtr)
+  const D = H.DATA; let ganz = !window.HFH_KERN;   // ganz: die vollen Daten sind da
+  let GTR = window.HFH_GTR || {}; // bei Englisch wird lib/tr-game.js erst beim Sprachwechsel geladen (siehe HFHB.gtr)
   const L = () => { try { return S.lang || "de"; } catch (e) { return "de"; } };
   let bondMissOpen = false;   // Team Builder: „fehlt noch“-Bonds aufgeklappt? (bleibt über das Neuzeichnen)
   document.addEventListener("toggle", (e) => { if (e.target && e.target.classList && e.target.classList.contains("bondmiss")) bondMissOpen = e.target.open; }, true);
@@ -264,8 +265,10 @@
   // Grundliste hfh-builder; Charaktere mit Banner-Datum neu nach Erscheinen (erst Global, dann nur-JP), siehe lib/relorder.js
   const BORDER = ((l) => (window.hfhRelOrder ? window.hfhRelOrder(l) : l))([5001,5003,5101,5102,5201,5202,5203,5301,5302,5401,5402,5501,5502,5503,5504,5601,5602,5603,5701,5702,5801,5802,5004,5005,5901,5902,5903,5103,5104,5204,5205,5206,5303,5304,5305,5306,6001,6002,5505,5506,5507,6101,6102,5604,5605,5703,5704,2301,1601,1301,1201,1704,2707,2711,2605,2606,2510,2513,1109,1110,1139,1101,1103,1104,1105,1111,1605,1608,1610,1603,1604,1614,1231,1204,1216,1305,1331,1303,1311,1507,1506,1527,1503,1705,1707,1711,1702,2201,2701,2710,2704,2715,2705,1140,1131,1102,1133,1134,1135,1141,1112,1106,1234,1202,1203,1206,1207,1212,1213,1246,1335,1333,1341,1304,1302,1306,1307,1309,1537,1536,1557,1501,1502,1533,1512,1612,1703,2203,2204,2702,3202,1142,1136,1107,1108,1312,1513,1508,1511,1712,2202,2207,2205,2211,2713,2714,1404,1401,1403,1405,1409,1410,1412,2001,2021,3101,3205,3206,3106,3105,3103,3104,3102,3201,3210,3203,3212]);
   const bIdx = (id) => { const i = BORDER.indexOf(id); return i < 0 ? 9999 : i; };
-  const CHARS = D.characters.slice().sort((a, b) => bIdx(a.id) - bIdx(b.id) || order(a, b));
-  const TAGS = [...new Set(D.characters.flatMap((c) => Object.values(c.skills).flatMap((s) => s.tags || [])))].filter((t) => !["Passive", "Active", "Ultimate"].includes(t)).sort();
+  const charSort = () => D.characters.slice().sort((a, b) => bIdx(a.id) - bIdx(b.id) || order(a, b));
+  const CHARS = charSort();
+  const alleTags = () => [...new Set(D.characters.flatMap((c) => Object.values(c.skills).flatMap((s) => s.tags || [])))].filter((t) => !["Passive", "Active", "Ultimate"].includes(t)).sort();
+  let TAGS = ganz ? alleTags() : [];
 
   /* ================================================================ Spieler */
   const FP = store.get("fPlayers", { pos: [], rar: [], spec: [], school: [], tag: "", q: "" });
@@ -365,7 +368,8 @@
   };
   const MT = () => MTX[L()] || MTX.en;
   // Reihenfolge wie im HFH-Builder: nach Seltenheit, dann nach dem Charakter der Memory (Erscheinungsreihenfolge)
-  const MEMS = D.memories.slice().sort((a, b) => RAR.indexOf(a.rarity) - RAR.indexOf(b.rarity) || bIdx(a.id % 10000) - bIdx(b.id % 10000) || a.id - b.id);
+  const memSort = () => D.memories.slice().sort((a, b) => RAR.indexOf(a.rarity) - RAR.indexOf(b.rarity) || bIdx(a.id % 10000) - bIdx(b.id % 10000) || a.id - b.id);
+  const MEMS = memSort();
   const FM = store.get("fMem", { pos: [], rar: [], q: "" });
   const matchMem = (m, f) => (!f.pos.length || f.pos.includes(m.pos)) && (!f.rar.length || f.rar.includes(m.rarity)) && (!f.q || (m.name + " " + gt(m.name)).toLowerCase().includes(f.q.toLowerCase()));
   // Memory-Karte wie im HFH-Builder: Rahmen in der Farbe der Seltenheit, Positions-Symbol und Name unten im Balken
@@ -877,9 +881,21 @@
     set("secTeam", t.team); set("tabTB", t.tb); set("tabPl", t.pl); set("tabMem", t.mem); set("tabCo", t.co); set("tabTL", t.tl); set("advLbl", t.adv);
     const sel = document.querySelector('.tab[aria-selected="true"]'); if (sel) { set("pageTitle", sel.textContent); document.title = sel.textContent + " · HFH Wiki"; }
   }
-  // Unterseiten, die gerade nicht zu sehen sind, werden erst beim Öffnen aufgebaut (spart beim Start Zeit und Bilder).
+  // Unterseiten, die gerade nicht zu sehen sind, werden erst beim Öffnen aufgebaut (spart beim Start Zeit und Bilder), und erst mit den vollen Daten.
   const laterQ = new Map();
-  function later(root, fn) { if (root.hidden) { laterQ.set(root, fn); return true; } laterQ.delete(root); return false; }
+  function later(root, fn) { if (root.hidden || !ganz) { laterQ.set(root, fn); return true; } laterQ.delete(root); return false; }
+  // Die Startseite kommt mit lib/hfh-kern.js aus. Ist lib/hfh-data.js da, füllt voll() dieselben Objekte auf: D, CHARS, MEMS … zeigen weiter
+  // darauf. Nach id statt nach Stelle, falls zwischen beiden Dateien ein Update lag. Ruft HFHLade (index.html) auf.
+  function voll() {
+    const R = window.HFH_RAW; if (ganz || R === D) return; ganz = true; Object.setPrototypeOf(D, Object.prototype);
+    for (const k of Object.keys(R)) {
+      if (!Array.isArray(D[k])) { D[k] = R[k]; continue; }
+      const m = new Map(D[k].map((x) => [x.id, x]));
+      D[k].splice(0, D[k].length, ...R[k].map((x) => (m.has(x.id) ? Object.assign(Object.setPrototypeOf(m.get(x.id), Object.prototype), x) : x)));
+    }
+    H.loadData(D); window.HFH_RAW = D; TAGS = alleTags();
+    CHARS.splice(0, CHARS.length, ...charSort()); MEMS.splice(0, MEMS.length, ...memSort());
+  }
   addEventListener("hashchange", () => { for (const [root, fn] of [...laterQ]) if (!root.hidden) fn(); });
   function renderAll() { labels(); renderPlayers(); renderMemories(); renderCoaches(); renderTB(); renderTL(); if (modalRender && !modal.hidden) modalRender($(".mb", modal)); if (window.HFHW) window.HFHW.render(); }
   // Erweiterter Modus
@@ -915,7 +931,7 @@
 
   // Wiki: Einträge öffnen als eigene Artikelseite (#player-ID usw.), Hilfsfunktionen für lib/wiki.js
   const goArt = (k, id) => { location.hash = k + "-" + id; };
-  window.HFHB = { relang: renderAll, gtr: () => { GTR = window.HFH_GTR || {}; renderAll(); }, openPlayer: (id) => goArt("player", id), openMem: (id) => goArt("memory", id), openCoach: (id) => goArt("coach", id),
+  window.HFHB = { relang: renderAll, voll, gtr: () => { GTR = window.HFH_GTR || {}; renderAll(); }, openPlayer: (id) => goArt("player", id), openMem: (id) => goArt("memory", id), openCoach: (id) => goArt("coach", id),
     playerModal, memModal, coachModal,
     _: { H, D, L, LOC, nf, esc, u, gt, cName, nameParts, fill, maxLv, img, ui, orb, posIc, specIc, headCard, posN, stN, specN, charBy, CHARS, MEMS, radar, paText, POS, RAR, SPEC, SCHOOLS, store } };
 })();
