@@ -12,6 +12,8 @@
 //   POST /api/client/social {op:"invite_done", id}                    Einladung gesehen/erledigt
 // Der Freundescode ("ABCD-EFGH") wird beim ersten Aufruf angelegt. Status sehen nur bestätigte Freunde.
 import { ensureDuel, duelsOf } from "./duel.js";
+import { take } from "../../../chat-api/limit.js";
+import { tokenUser } from "../../../chat-api/token.js";
 const ONLINE_MS = 150e3, INVITE_TTL = 30 * 60e3, INVITE_WINDOW = 10 * 60e3, INVITE_MAX = 20, MAX_FRIENDS = 200, MAX_REQ = 100;
 const STATES = new Set(["menu", "lobby", "match", "idle"]);
 const SCHEMA = [
@@ -27,11 +29,6 @@ let schemaOk = null;
 const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const err = (m, s = 400) => json({ error: m }, s);
-async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
-async function tokenUser(req, db) {
-  const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
-  return db.prepare(`SELECT u.id, u.name, u.avatar FROM client_tokens t JOIN users u ON u.id = t.uid WHERE t.th = ?`).bind(await sha256(m[1])).first();
-}
 const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newCode = () => { const b = crypto.getRandomValues(new Uint8Array(8)), s = [...b].map(x => A[x % A.length]).join(""); return s.slice(0, 4) + "-" + s.slice(4); };
 const normCode = c => { const s = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); return s.length === 8 ? s.slice(0, 4) + "-" + s.slice(4) : null; };
@@ -140,11 +137,12 @@ async function op(req, db, user) {
   if (o === "invite") {
     const mine = await rel(user.id, other.uid);
     if (!mine || mine.state !== "ok") return err("not_friends", 403);
-    const n = await db.prepare(`SELECT COUNT(*) AS n FROM client_invites WHERE src = ? AND at > ?`).bind(user.id, now - INVITE_WINDOW).first();
-    if ((n && n.n) >= INVITE_MAX) return err("slow_down", 429);
-    await db.prepare(`DELETE FROM client_invites WHERE at < ?`).bind(now - INVITE_TTL).run();
+    const t = await take(db, user.id, "invite", INVITE_MAX, INVITE_WINDOW); if (!t) return err("slow_down", 429);
     const data = { server: str(b.server, 40), mode: str(b.mode, 40), note: str(b.note, 120) };
-    await db.prepare(`INSERT INTO client_invites (src, dst, data, at) VALUES (?, ?, ?, ?)`).bind(user.id, other.uid, JSON.stringify(data), now).run();
+    await t.run(() => db.batch([
+      db.prepare(`DELETE FROM client_invites WHERE at < ?`).bind(now - INVITE_TTL),
+      db.prepare(`INSERT INTO client_invites (src, dst, data, at) VALUES (?, ?, ?, ?)`).bind(user.id, other.uid, JSON.stringify(data), now)
+    ]));
     return json({ ok: true });
   }
   return err("bad_op");

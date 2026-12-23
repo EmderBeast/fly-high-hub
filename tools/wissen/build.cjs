@@ -13,7 +13,7 @@ const HUB = path.resolve(__dirname, "../.."), CHAT = path.join(HUB, "chat-api");
 const read = (...p) => fs.readFileSync(path.join(HUB, ...p), "utf8").replace(/\r/g, "");
 const fest = (f) => read("tools", "wissen", "fest", f).trim();
 
-const wiki = require("./wiki.cjs")(HUB), extra = require("./extra.cjs")(HUB), cc = require("./cc.cjs")(HUB);
+const wiki = require("./wiki.cjs")(HUB), extra = require("./extra.cjs")(HUB, wiki.release), cc = require("./cc.cjs")(HUB, wiki.release);
 // geprüfte Regeln des Spiels (fest/funde.json): neue Funde kommen dorthin, jede mit eigenen Testfragen
 const funde = require("./funde.cjs")(HUB);
 
@@ -55,11 +55,11 @@ const coaches = ["# Coaches", "",
   ...wiki.chunks.filter((c) => c.kind === "coach").map((c) => "- " + c.text.replace(/^Coach /, "").replace(/ \(values per level separated by \/\)$/, "")),
   "", "## Coach der besten CC-Teams", ...coachLines].join("\n");
 
-const peak = require("./peak-text.cjs")(path.join(HUB, "peak")).trim();
+const peak = require("./peak-text.cjs")(path.join(HUB, "peak"), wiki.release).trim();
 const files = {
-  "10-beste-teams.md": cc.teams.trim(), "11-tierliste.md": cc.tier.trim(), "12-peak.md": peak, "14-coaches.md": coaches,
+  "10-beste-teams.md": `${cc.teams.trim()}\n\n${extra.soonText(cc.jpRank)}`, "11-tierliste.md": cc.tier.trim(), "12-peak.md": peak, "14-coaches.md": coaches,
   "15-hub-seite.md": fest("15-hub-seite.md").replace("{{SEITEN}}", require("./seiten.cjs")(HUB)),
-  "16-ssr-cc.md": fest("16-ssr-cc.md"), "17-formel.md": `${fest("17-formel.md")}\n\n${funde.short}`, "18-videos.md": fest("18-videos.md"),
+  "16-ssr-cc.md": fest("16-ssr-cc.md").replace("{{TEAMS}}", () => cc.lower), "17-formel.md": `${fest("17-formel.md")}\n\n${funde.short}`, "18-videos.md": fest("18-videos.md"),
 };
 
 // gemessene Memory-Vergleiche, Auswechsel-Wissen, Videos, Simulator gegen echte Matches
@@ -68,8 +68,6 @@ const more = ["memory", "auswechslung", "videos", "genau"].flatMap((f) => requir
 const VIDFIX = [
   ["When your players with Scoring Ace touch the ball, each PERFECT touch by your team this round increases its power by 20 percent of the corresponding stats, up to 300 percent maximum, lasting 2 net crossings.",
     "Each PERFECT touch by your team this round gives all your players on the court 20 percent more power (the video reads out the game text, which only names the Scoring Ace)."],
-  ["then makes the Scoring Ace's touches stronger", "then makes the touches of all your players on the court stronger"],
-  ["+20 % power for the Scoring Ace's touches this round", "+20 % power for all your players on the court this round"],
   // Eine Kopie ist eine Skill-Stufe, erst zwei sind eine Resonanz-Stufe (23.12.2026, funde.json "copies-per-resonance")
   ["Every extra copy of a card raises its resonance, up to resonance six, and resonance levels unlock extra effects.",
     "Every extra copy of a card raises one skill by one level, two extra copies are one resonance step (R4 = 7 copies in total, everything max = 11), and resonance steps unlock extra effects."],

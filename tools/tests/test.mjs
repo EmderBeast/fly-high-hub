@@ -1,6 +1,6 @@
 // Tests für die Testliste und die Belohnungen: Prüfer (scan.cjs), Liste (list.json), Hub-Dienst (functions/api/client/tests.js,
 // functions/api/bot/tests.js). Ohne wrangler (node:sqlite statt D1). Aufruf: node tools/tests/test.mjs
-import { DatabaseSync } from "node:sqlite";
+import { fakeD1 } from "../client/d1.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 const require = createRequire(import.meta.url);
@@ -101,21 +101,21 @@ ok(debuff.keys.includes("c5501:S4:bench") && debuff.keys.includes("c5501:S3:benc
   const friend = state(second(B, [[1, 7]]), { pvp: 21, home: opp, away: mine });
   ok(friend.own.length === 0, "im Freundesteam gibt es dafür keine Punkte (kein Wechsel steuerbar)");
 }
-// ---------- nur im Club Contest? (23.12.2026) ----------
+// ---------- CC oder Freunde je Test (23.12.2026) ----------
 {
-  const { classify } = require("./cc_only.cjs");
-  const m = (pvp, keys, at = 3) => ({ pvp, on: [5003, 1101], keys, first: Object.fromEntries(keys.map((k) => [k, at])) });
-  const games = [...Array(6)].map(() => m(21, ["c1101:S1"]));
-  const late = [...games, m(9, ["c5003:S4"], 24), m(9, ["c5003:S4"], 17), m(9, ["c5003:S4"], 30)];
-  ok(classify(late).only.join() === "c5003:S4", "in 6 Freundschaftsspielen nie, im Club Contest erst spät: nur dort");
-  ok(classify([...late, m(21, ["c5003:S4"], 8)]).only.length === 0, "einmal im Freundschaftsspiel gesehen: offen");
-  const few = classify([m(21, []), m(9, ["c5003:S4"], 24), m(9, ["c5003:S4"], 20), m(9, ["c5003:S4"], 22)]);
-  ok(!few.only.length && few.unclear.join() === "c5003:S4", "zu wenige Freundschaftsspiele mit der Karte: unklar, nicht gesperrt");
-  const sent = (at) => ({ ...m(9, ["c5003:S4"], at), entered: { 5003: at - 2 } });
-  const subbedIn = classify([...games, sent(20), sent(24), sent(22)]);
-  ok(!subbedIn.only.length && !subbedIn.unclear.length, "erst spät eingewechselt und dann gleich zu sehen: offen");
-  const early = classify([...games, m(9, ["c5003:S4"], 2), m(9, ["c5003:S4"], 4), m(9, ["c5003:S4"], 3)]);
-  ok(!early.only.length && !early.unclear.length, "im Club Contest schon früh zu sehen: offen");
+  const { stats, place, annotate } = require("./where_stats.cjs");
+  const items = [{ k: "c1:S1", t: "s", c: 1 }, { k: "b5", t: "b", cs: [1, 2] }];
+  const got = stats([{ pvp: 21, on: [1, 2], able: ["c1:S1"], keys: ["c1:S1"], first: { "c1:S1": 3 }, entered: { 1: 2 } }, { pvp: 9, on: [1], able: [], keys: [], first: {}, entered: {} }], items);
+  ok(JSON.stringify(got) === '{"c1:S1":[1,1,0,0,2,0],"b5":[1,0,0,0,0,0]}', "gezählt nur, wo die Karte den Teil offen hat bzw. alle Partner stehen, Ballwechsel ab Einwechslung");
+  const w = (n, d = "") => { const r = place(n, d); return r.wh ? r.wh + " " + r.why : "both"; };
+  ok(w([10, 0, 20, 5, 0, 14]) === "cc long", "gegen Freunde nie, im CC erst nach mehr als 9 Ballwechseln: muss CC");
+  ok(w([10, 0, 20, 15, 0, 1]) === "bc cc", "gegen Freunde nie, im CC gleich zu sehen: nur Empfehlung CC");
+  ok(w([10, 8, 20, 0, 2, 0], "When your side is behind, x") === "f lose", "nur beim Zurückliegen und im CC nie: muss gegen Freunde");
+  ok(w([10, 8, 20, 0, 2, 0], "When X spikes") === "bf friend", "im CC nie, ohne festen Grund: nur Empfehlung");
+  ok(w([10, 8, 6, 6, 1, 1], "When your side loses a point") === "both", "Punktverlust im Text, aber im CC genauso gesehen: beides");
+  ok(w([10, 8, 20, 16, 1, 1]) === "both" && w([2, 0, 20, 16, 0, 1]) === "both" && w(undefined) === "both", "beides ähnlich oder zu wenig Zahlen: beides");
+  const two = annotate([{ k: "c1:S1", t: "s" }, { k: "c1:S1:out", t: "u" }, { k: "c1:S1:bench", t: "n" }], { "c1:S1": [10, 0, 20, 5, 0, 14] }, () => "");
+  ok(two[0].wh === "cc" && two[0].cc === 1 && two[1].wh === "cc" && !two[2].wh && String(two[0].wn) === "0,10,5,20", "Wechsel-Test erbt vom Grundtest, Bank-Test bleibt beides");
 }
 // genaue Zuordnung laut Spieltabellen (IDMAP): das Ziffernmuster stimmt nicht bei jeder Karte
 const korai = S.scanText(F.match({ home: [5701, 1109, 5301], away, rallies: [[{ court: PLAY, hits: PLAY, cast: [57016111, 57015111, 11091111, 53015411], buffs: [57018121, 11091111, 52011151] }]] }));
@@ -148,14 +148,7 @@ ok(S.scanText("kaputt").ok === false && S.scanGzip(Buffer.from("x")).ok === fals
 ok(S.scanGzip(F.gz(text)).keys.length === r.keys.length, "gzip-Weg");
 
 // ---------- Dienst ----------
-const raw = new DatabaseSync(":memory:");
-const stmt = (sql, args = []) => ({
-  bind: (...a) => stmt(sql, a),
-  first: async () => raw.prepare(sql).get(...args) ?? null,
-  all: async () => ({ results: raw.prepare(sql).all(...args) }),
-  run: async () => { const x = raw.prepare(sql).run(...args); return { meta: { changes: Number(x.changes), last_row_id: Number(x.lastInsertRowid) } }; }
-});
-const db = { prepare: (sql) => stmt(sql), batch: async (list) => { const out = []; for (const s of list) out.push(await s.run()); return out; } };
+const { db, raw, fail } = fakeD1({ slow: false });
 raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT); CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, expires INTEGER);
   CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER);
   CREATE TABLE client_simdata (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, kind TEXT NOT NULL, mh TEXT NOT NULL UNIQUE, ver TEXT, size INTEGER, lines INTEGER, parts INTEGER, srv TEXT DEFAULT '', ls TEXT DEFAULT '');
@@ -163,7 +156,7 @@ raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT); CREATE TABLE sess
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, "0")).join("");
 const A = "d111111111111111111", Bu = "d222222222222222222", C = "d333333333333333333";
 const TOK = { [A]: "a".repeat(30), [Bu]: "b".repeat(30), [C]: "c".repeat(30) };
-for (const [uid, t] of Object.entries(TOK)) { raw.prepare(`INSERT INTO users VALUES (?, 'x')`).run(uid); raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, 1)`).run(await sha(t), uid); }
+for (const [uid, t] of Object.entries(TOK)) { raw.prepare(`INSERT INTO users VALUES (?, 'x')`).run(uid); raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, ${Date.now()})`).run(await sha(t), uid); }
 const env = { TESTS_VERIFY: "0", ACCOUNTS_DB: db, HFH_BOT_KEY: "k".repeat(32), ASSETS: { fetch: async () => new Response(JSON.stringify(LIST)) } };
 const U = "https://x/api/client/tests", UB = "https://x/api/bot/tests", BOT = { authorization: "Bearer " + "k".repeat(32) };
 const call = async (fn, url, { headers = {}, body } = {}) => { const x = await fn({ env, request: new Request(url, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", ...headers }, body: body ? JSON.stringify(body) : undefined }) }); return { s: x.status, j: x.headers.get("content-type").startsWith("application/json") ? await x.json() : null, raw: x }; };
@@ -340,8 +333,26 @@ ok(de.left === 0 && (await mine(A)).points === by.get(BK).pts, "der Rest abgeleh
 const v2 = upload("gl"); await botRun(); await decideIt(v2.id, [{ k: BK, st: "y" }]);
 let l2 = await claimIt(C, v2);
 ok(l2.state === 1 && l2.pts === Math.ceil(by.get(BK).pts / 2) && (await list1()).n[BK] === 2, "spät gemeldet: Punkte für das Freigegebene, nicht doppelt gezählt");
+{ // die Datenbank fällt genau beim Gutschreiben aus: der Client meldet noch einmal und bekommt die Punkte, aber nur einmal
+  const D9 = "d999999999999999999"; TOK[D9] = "d".repeat(30);
+  raw.prepare(`INSERT INTO users VALUES (?, 'x')`).run(D9); raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, ${Date.now()})`).run(await sha(TOK[D9]), D9);
+  const n1 = (await list1()).n, k = pend[0].keys.find((x) => !(x in n1) && r.own.includes(x) && !(by.get(x).base || {}).gl), w = upload("gl");
+  await botRun(); await decideIt(w.id, [{ k, st: "y" }]);
+  fail.on = /INSERT OR IGNORE INTO st_ledger/; const broken = await claimIt(D9, w).catch(() => null); fail.on = null;
+  const none = (await mine(D9)).points, second = await claimIt(D9, w), third = await claimIt(D9, w);
+  ok(!broken && none === 0 && second.state === 1 && second.pts > 0 && third.dup && third.pts === second.pts && (await mine(D9)).points === second.pts && (await list1()).n[k] === 1, `Gutschrift nach einem Ausfall nachgeholt, genau einmal (${second.pts} Punkte)`);
+}
+{ // dasselbe an den anderen Stellen: ein Abbruch lässt nichts Halbes zurück, der nächste Versuch macht es ganz
+  const w = upload("sea"), k = BK, stop = async (re, f) => { fail.on = re; const x = await f(); fail.on = null; return x; };
+  const a1 = await stop(/INSERT OR IGNORE INTO st_proofs/, botRun), a2 = await botRun();
+  ok(a1[0].error && a2.length === 1 && a2[0].held > 0, "Belege nicht gespeichert: der Bot prüft das Match noch einmal");
+  const b1 = await stop(/INSERT INTO st_items/, () => decideIt(w.id, [{ k, st: "y" }])), mid = (await list1("sea")).n[k], b2 = await decideIt(w.id, [{ k, st: "y" }]), b3 = await decideIt(w.id, [{ k, st: "y" }]);
+  ok(b1.error && !mid && b2.yes === 1 && b3.yes === 0 && (await list1("sea")).n[k] === 1, "nicht gezählt heißt auch nicht entschieden: der zweite Versuch zählt, genau einmal");
+  const y1 = await claimIt(C, w, "sea"); ok(y1.state === 1 && y1.pts === by.get(k).pts, "wer als Erster belegt, bekommt die vollen Punkte, auch wenn er erst danach meldet");
+}
 const v3 = upload("gl"); await botRun(); l2 = await claimIt(Bu, v3);
 ok(l2.state === 0 && !l2.pts, "gemeldet, bevor entschieden ist: wartet");
+l2 = await claimIt(Bu, v3); ok(l2.ok && l2.state === 0 && !l2.pts, "noch einmal gemeldet: wartet weiter");
 de = await decideIt(v3.id, (await call(bot, UB + "?op=pending", { headers: BOT })).j.items.find((x) => x.id === v3.id).keys.map((k) => ({ k, st: "n" })));
 ok(de.left === 0 && (await mine(Bu)).matches[0].state === 1 && (await mine(Bu)).points === 0, "alles abgelehnt: kein Warten mehr, keine Punkte");
 // Karte des Gegners: freigegeben zählt sie, Punkte gibt sie nicht
@@ -349,6 +360,11 @@ const v4 = upload("kr", teamText()); await claimIt(A, v4, "kr"); await botRun();
 de = await decideIt(v4.id, [{ k: "c5601:R4", st: "y" }]);
 ok(de.credited.length === 0 && de.why === "not_yours" && (await list1("kr")).n["c5601:R4"] === 1, "freigegebene Gegner-Karte: zählt ohne Punkte");
 // vorher schon gezählt, jetzt erst gemeldet: wartet auch, und zählt beim Freigeben nicht ein zweites Mal
+{ // ohne Prüfung vor dem Zählen, Server beim Prüfen unbekannt: die erste Meldung bricht beim Merken ab, die zweite zählt trotzdem nur einmal
+  env.TESTS_VERIFY = "0"; const w = upload(""), n1 = (await list1("tw")).n; await botRun();
+  fail.on = /UPDATE st_scans SET srv/; const x = await claimIt(C, w, "tw").catch(() => null); fail.on = null; const y = await claimIt(C, w, "tw"), n2 = (await list1("tw")).n; delete env.TESTS_VERIFY;
+  ok(!x && y.state === 1 && Object.keys(n2).length > 0 && Object.keys(n2).every((k) => n2[k] === (n1[k] || 0) + 1), "Match ohne bekannten Server: zählt nach einem Ausfall genau einmal");
+}
 env.TESTS_VERIFY = "0"; const v5 = upload("jp"); await botRun(); delete env.TESTS_VERIFY;
 const jp0 = (await list1("jp")).n, K5 = Object.keys(jp0).find((k) => r.own.includes(k) && !((by.get(k).base || {}).jp));
 l2 = await claimIt(C, v5, "jp"); de = await decideIt(v5.id, [{ k: K5, st: "y" }]);

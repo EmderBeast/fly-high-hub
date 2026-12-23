@@ -526,6 +526,28 @@
         "Welche SP soll ich aus der Auswahlbox nehmen?"
       ],
       "must": "kenma|me/pick"
+    },
+    {
+      "id": "hirugami-cd-after-sub",
+      "date": "2026-12-23",
+      "title": "Hirugami (Winter Sports) shortens Korai's Ultimate cooldown: does that stay after Hirugami is subbed out?",
+      "answer": "Yes. After Hirugami Winter Sports had been on the court for the first rally and was then substituted, Korai's (Winter Sports) spike Ultimate kept the cooldown of 4 net crossings. When the libero replaces Hirugami already at the kick-off, the reduction never happens and the cooldown is 8.",
+      "sure": "strong",
+      "proof": "Two friend matches on Global on 23 December, read from the recording: substituted after rally 1, both later casts had cooldown 4; replaced by the libero from the start, both casts had cooldown 8.",
+      "more": [
+        "This is Hirugami's Skill 1 (STRESSFUL BLOCK): it works at the start of a turn while he is on the court.",
+        "Not measured yet: a libero who comes in only after the reduction has already happened, and what happens when Hirugami returns to the court."
+      ],
+      "keys": "hirugami sachiro korai hoshiumi winter sports cooldown cd ultimate spike reduce reduced shorter stays keep lost after sub subbed out substitution libero stressful block abklingzeit auswechseln ausgewechselt bleibt",
+      "ask": [
+        "does Hirugami's cooldown reduction for Korai stay after I sub Hirugami out?",
+        "Hirugami sub out Korai cooldown 4 or 8",
+        "can I substitute Hirugami Winter Sports after the first rally and keep Korai's short cooldown",
+        "Hirugami skill 1 Korai ultimate cooldown after substitution",
+        "Bleibt die Abklingzeit von Korai kurz, wenn ich Hirugami auswechsle?"
+      ],
+      "must": "(stays|stay|keeps|kept|keep|remains|bleibt|behält)[^.]{0,80}(4|cooldown|reduc|abkling)|(cooldown|abkling)[^.]{0,60}(stays|stay|keeps|kept|remains|bleibt)|^\\s*(yes|ja)\\b",
+      "never": "(don.t|doesn.t|do not|does not) (say|know|cover)|weiß ich nicht|steht nicht in"
     }
   ]
 }
