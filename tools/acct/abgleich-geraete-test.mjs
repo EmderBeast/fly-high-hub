@@ -53,7 +53,7 @@ async function welt() {
   const jobs = [], { db, raw, count } = fakeD1({ slow: false }), env = { ACCOUNTS_DB: db, DISCORD_CLIENT_ID: "42", DISCORD_CLIENT_SECRET: "x" };
   const { onRequest } = await import(mod("functions/api/acct/[[path]].js") + "?" + ++inst); let offen = 0;
   const W = { raw, count, anfragen: [], sicherungen: [], geraete: [] };
-  const ruf = async (tok, url, o = {}) => { offen++; try { return await onRequest({ env, request: new Request(SITE + url, { method: o.method || "GET", body: o.body, headers: { ...o.headers, cookie: "hfh_s=" + tok, origin: SITE } }) }); } finally { offen--; } };
+  const ruf = async (tok, url, o = {}) => { offen++; try { return await onRequest({ env, request: new Request(SITE + url, { method: o.method || "GET", body: o.body, headers: { ...o.headers, ...(o.body && { "content-length": String(Buffer.byteLength(o.body)) }), cookie: "hfh_s=" + tok, origin: SITE } }) }); } finally { offen--; } };
   const ruhe = async () => { for (let i = 0; i < 4; i = offen ? 0 : i + 1) await new Promise(r => setImmediate(r)); };
   const spaeter = (f, ms, tab, wieder) => { jobs.push({ id: ++nr, t: uhr + Math.max(1, ms || 0), f, tab, ms: wieder && Math.max(1, ms) }); return nr; }, drop = id => { const i = jobs.findIndex(j => j.id === id); if (i >= 0) jobs.splice(i, 1); };
   W.warte = async ms => { const ziel = uhr + ms; await ruhe();
@@ -271,13 +271,15 @@ const SZENEN = {
     const voll = pc.hinweise.filter(h => /voll/.test(h)); ok(voll.length === 1, `und es kommt ein Hinweis, nicht alle paar Sekunden (${voll.length}): ${voll[0]}`); const n = W.anfragen.filter(x => x.m === "POST").length; await W.warte(10 * MIN); ok(W.anfragen.filter(x => x.m === "POST").length - n < 12, "es versucht es nicht dauernd neu");
     for (let i = 0; i < 3; i++) pc.setze("hfh:alt" + i, null, null); await W.warte(3 * MIN); ok(W.konto("hfh:gross")?.length === 400002, "ist wieder Platz, geht auch der große Eintrag hoch");
     pc.setze("hfh:riese", J("r".repeat(1000100)), null); await auf.tbNeu(pc.tab, B); await W.warte(20 * S); ok(!fehlt(W, B).length && pc.M.has("hfh:riese") && W.konto("hfh:riese") === null && pc.hinweise.some(h => /1 MB/.test(h)), "ein Eintrag über 1 MB bleibt auf dem Gerät, mit Hinweis");
+    const W2 = await welt(), t = await W2.geraet("Tablet", { platz: 5e7, daten: Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => ["hfh:kanji" + i, "排".repeat(610000)])) }); await W2.warte(MIN); ok(W2.alles().filter(x => /kanji/.test(x.k)).length === 6 && !ungleich(W2, [t]).length, "sind es zusammen zu viele Bytes für eine Sendung, werden es mehrere");
   },
   "Speicher des Browsers voll": async () => {
     const W = await welt(), B = buch(), pc = await W.geraet("PC"), h = await W.geraet("Handy", { platz: 60000 }); await W.warte(5 * S); await auf.tbNeu(pc.tab, B); pc.setze("hfh:notizen", J({ a: 1 }), null); await W.warte(100 * S);
     pc.setze("hfh:notizen", J({ a: 1, lang: "x".repeat(80000) }), null); await auf.tbNeu(pc.tab, B); await W.warte(100 * S); ok(h.hinweise.some(x => /voll/.test(x)) && !fehlt(W, B).length, "was nicht mehr hineinpasst, wird genannt");
     await auf.tbNeu(h.tab, B); await W.warte(3 * MIN); ok(!fehlt(W, B).length && W.konto("hfh:notizen").length > 80000 && !W.auto().length && h.hinweise.filter(x => /voll/.test(x)).length === 1, "alles andere läuft weiter, und der Hinweis kommt nur einmal");
     h.setze("hfh:notizen", J({ a: 2 }), null); await W.warte(3 * MIN); ok(W.auto().length === 1 && J(W.auto()[0]).length > 80000 && h.hinweise.some(x => /Sicherungen/.test(x)), "ändert das Gerät genau diesen Eintrag, liegt der größere vorher als Sicherung im Konto");
-    pc.setze("hfh:notizen", J({ a: 3, lang: "y".repeat(80000) }), null); await W.warte(100 * S); const da = h.M.get("hfh:notizen").length; h.platz = 5e6; await W.warte(100 * S); ok(da < 100 && h.M.get("hfh:notizen").length > 80000 && !ungleich(W).length, "ist wieder Platz, kommt es nach");
+    pc.setze("hfh:notizen", J({ a: 3, lang: "y".repeat(80000) }), null); await W.warte(100 * S); const da = h.M.get("hfh:notizen").length, n = W.anfragen.length; await W.warte(30 * MIN); ok(W.anfragen.slice(n).filter(x => /also=/.test(x.url)).length <= 1, "und lädt es nicht bei jeder Abfrage wieder herunter");
+    h.platz = 5e6; await h.tab.weg(); await h.tab.da(); await W.warte(100 * S); ok(da < 100 && h.M.get("hfh:notizen").length > 80000 && !ungleich(W).length, "ist wieder Platz, kommt es nach");
   },
   "Gerät mit früherer Fassung": async () => {
     for (const [alt, neu] of [["Handy", "PC"], ["PC", "Handy"]]) {

@@ -22,7 +22,8 @@
 (function () {
   "use strict";
   const API = "/api/acct/", META = "hfh:acct", STATE = "hfh:acct:2", LOST = "hfh:acct:lost", PARK = "hfh:acct:park", MAIN_SITE = "https://fly-high-hub.pages.dev/";
-  const MAX_VALUE = 1000000, CHUNK_ITEMS = 200, CHUNK_CHARS = 4000000, KEEPALIVE = 60000;
+  const MAX_VALUE = 1000000, CHUNK_ITEMS = 200, KEEPALIVE = 60000;
+  let chunk = 4000000;   // Zeichen je Sendung, wird kleiner, wenn der Dienst sie zu groß findet (er zählt Bytes)
   const EXCL = [/^hfh:acct/, /^hfh:scan:handoff$/, /^hfh:konto:cap/, /^hfh3in1:/, /^hfhchat:/];
   const tracked = k => /^(hfh|peak\.|pk-pts-)/.test(k) && !EXCL.some(r => r.test(k));
   // Einstellungen, Ansichten und Übergaben zwischen den Apps: Hier gilt still die spätere Änderung, beim ersten Login das Konto
@@ -336,7 +337,7 @@
   const joined = () => { load(); return !!user && meta.uid === user.id && (meta.made ? meta.made === user.created : !(meta.t && user.created > meta.t)); };
   const known = () => joined() || cut && !!meta.uid;   // auch ohne Netz geöffnet: das Gerät gehört trotzdem zu seinem Konto
   const num = m => m ? m[0] : "", age = (now, t) => Math.max(0, now - (t || 0)), unitOf = k => PAIR.includes(k) ? PAIR : k, keysOf = u => u === PAIR ? PAIR : [u], tooBig = v => (v || "").length > MAX_VALUE;
-  const touched = {}, stuck = {}, told = {}, clash = []; let looked = new Map(), lookedAt = 0, only = [];
+  const touched = {}, stuck = {}, told = {}, clash = []; let looked = new Map(), lookedAt = 0, only = [], room = true;   // room: Neueres (miss) passt vielleicht hinein
 
   // ---------- Offene Apps ----------
   // Die App im Rahmen (doc) kennt von einem Schlüssel noch den Stand knows, inzwischen gilt put. Schreibt sie, hat sie von knows aus geändert: Das wird
@@ -379,8 +380,8 @@
 
   // ---------- Sicherung der anderen Fassung ----------
   // Haben zwei Geräte dasselbe geändert, wartet die andere Fassung hier, bis sie als Sicherung im Konto liegt
-  let spare = []; const refused = new Set();   // spare: nur wenn der Speicher voll ist
-  const lostList = () => { const a = P(ls.get(LOST) || "null"); return Array.isArray(a) ? a : []; }, waiting = () => lostList().concat(spare).filter(e => e && e.uid === meta.uid && !refused.has(e.id));
+  let spare = []; const handled = new Set();   // spare: nur wenn der Speicher voll ist. handled: abgelegt oder vom Dienst abgelehnt (dann bleibt sie hier bis zum nächsten Öffnen)
+  const lostList = () => { const a = P(ls.get(LOST) || "null"); return Array.isArray(a) ? a : []; }, waiting = () => lostList().concat(spare).filter(e => e && e.uid === meta.uid && !handled.has(e.id));
   function keep(texts) {
     const data = {}; for (const k in texts) if (texts[k] !== null) data[k] = texts[k];
     if (data[PROFILES]) {   // vollständig zurückholbar, aber ohne „Beste Teams“ (groß, der Simulator legt sie selbst neu an)
@@ -391,8 +392,8 @@
   async function deliver() {
     for (let e; joined() && (e = waiting()[0]);) {
       const names = [...new Set(Object.keys(e.data).map(keyName))].join(", ");
-      try { await api("backups", { label: `⇄ ${T().bkSync}: ${names} · ${new Date().toLocaleString(lang())}`, data: e.data }); } catch (f) { if (f.status !== 413 && f.status !== 400) throw f; refused.add(e.id); continue; }
-      const L = lostList().filter(z => z.id !== e.id); ls.set(LOST, L.length ? J(L) : null); spare = spare.filter(z => z.id !== e.id);
+      try { await api("backups", { label: `⇄ ${T().bkSync}: ${names} · ${new Date().toLocaleString(lang())}`, data: e.data }); } catch (f) { if (f.status !== 413 && f.status !== 400) throw f; handled.add(e.id); continue; }
+      handled.add(e.id); const L = lostList().filter(z => z.id !== e.id); ls.set(LOST, L.length ? J(L) : null); spare = spare.filter(z => z.id !== e.id);
       if (!clash.includes(names)) clash.push(names);
     }
   }
@@ -408,6 +409,7 @@
       if (h === num(meta.h[k])) delete meta.c[k];
       else {
         if (touched[k]) meta.c[k] = touched[k]; else if (looked.has(k) && looked.get(k) !== h) meta.c[k] = lookedAt; else if (!meta.c[k]) meta.c[k] = meta.t || now;
+        if (meta.miss[k] && looked.has(k) && looked.get(k) !== h) room = true;   // hier geändert: jetzt lässt sich zusammenführen
         if (meta.miss[k] || v !== null && (tooBig(v) || stuck[k] === h)) only.push(k);
         else if (!flying.some(e => has(e.b, k) && num(e.b[k]) === h)) out.push({ k, v });
       }
@@ -422,7 +424,7 @@
   }
   function part(list) {   // eine Sendung; Profile und Konten des Simulators kommen in dieselbe
     const out = []; let size = 0;
-    for (const it of list.filter(i => PAIR.includes(i.k)).concat(list.filter(i => !PAIR.includes(i.k)))) { const n = it.v ? it.v.length : 0; if (out.length === CHUNK_ITEMS || size && size + n > CHUNK_CHARS) break; out.push(it); size += n; }
+    for (const it of list.filter(i => PAIR.includes(i.k)).concat(list.filter(i => !PAIR.includes(i.k)))) { const n = it.v ? it.v.length : 0; if (out.length === CHUNK_ITEMS || size && size + n > chunk) break; out.push(it); size += n; }
     return out;
   }
   const bytes = s => { let n = s.length; for (let i = 0; i < s.length && n < KEEPALIVE; i++) { const c = s.charCodeAt(i); if (c > 127) n += c > 2047 ? 2 : 1; } return n; };
@@ -438,10 +440,11 @@
       throw e;
     });
   }
-  // Konto voll: Was am meisten gewachsen ist, bleibt vorerst nur hier, der Rest geht hoch
+  // Abgelehnt, weil etwas zu groß ist. Konto voll: Was am meisten gewachsen ist, bleibt vorerst nur hier, der Rest geht hoch
   function squeeze(e, items) {
     const hashes = {}; for (const { k, v } of items) hashes[k] = v === null ? "" : hashOf(k, v);
     if (e.message === "value_too_big" && e.data && has(hashes, e.data.k)) { stuck[e.data.k] = hashes[e.data.k]; return true; }
+    if (e.message === "too_big" && items.length > 1) { chunk = Math.max(1, items.reduce((s, i) => s + (i.v ? i.v.length : 0), 0) / 2); return true; }
     if (e.message !== "account_full") return false;
     const grown = items.map(({ k, v }) => ({ k, by: (v ? v.length : 0) - (parseInt(num(meta.h[k]).split(".")[2] || "0", 36) || 0) })).filter(g => g.by > 0).sort((p, q) => q.by - p.by); let over = e.data && e.data.over || Infinity;
     for (const g of grown) if (over > 0) { stuck[g.k] = hashes[g.k]; over -= g.by; }
@@ -486,7 +489,7 @@
     for (const { keys, H, out, other, when, done } of plans) {
       const wrote = []; let ok = true;
       for (const k of keys) if (out[k] !== H[k]) { if (put(k, out[k])) wrote.push(k); else { ok = false; break; } }
-      if (!ok) { for (const k of wrote) put(k, H[k]); for (const k of keys) if (at[k]) meta.miss[k] = 1; told.room = told.room || 1; continue; }   // Speicher voll: das Neuere bleibt im Konto, bis es hineinpasst
+      if (!ok) { for (const k of wrote) put(k, H[k]); for (const k of keys) if (at[k]) meta.miss[k] = 1; told.room = told.room || 1; room = false; continue; }   // Speicher voll: das Neuere bleibt im Konto, bis es hineinpasst
       for (const k of wrote) { news.add(k); looked.set(k, out[k] === null ? "" : hashOf(k, out[k])); if (when) meta.c[k] = when; }
       for (const k of keys) if (at[k]) { delete meta.miss[k]; land(k, at[k].v === null ? null : mark(k, at[k].v), at[k].rev); }
       Object.assign(meta.done, done);
@@ -504,7 +507,7 @@
       do { if (!joined()) return; settle(); if (!waiting().length) break; await deliver(); } while (true);   // die andere Fassung liegt sicher, bevor sie im Konto ersetzt wird
       meta.made = user.created || 0; let t;
       if (look || also.length) {
-        const more = also.concat(look ? Object.keys(meta.miss) : []).slice(0, 60); saveMeta();
+        const more = also.concat(look && room ? Object.keys(meta.miss) : []).slice(0, 60); saveMeta();
         const r = await ask(meta.rev, more); if (!joined()) return;
         settle(); t = take(r, 0, news, more);
         if (meta.old && !t.need && !t.again) {   // Umstieg von einer früheren Fassung: einmal auch nachsehen, was sie verpasst hat
@@ -521,7 +524,7 @@
     meta.t = Date.now(); saveMeta();
   }
   let pause = 0, gap = 0;   // klappt es nicht, wartet der nächste Versuch immer länger (5 Sekunden bis 5 Minuten)
-  const again = () => { pause = gap = 0; for (const k in stuck) delete stuck[k]; };
+  const again = () => { pause = gap = 0; room = true; for (const k in stuck) delete stuck[k]; };
   function trouble(e) {
     lastErr = e.message; gap = Math.min(300000, gap ? gap * 2 : 5000); pause = Date.now() + gap;
     if (e.status === 401) { user = null; paintBtn(); }
