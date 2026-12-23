@@ -386,6 +386,7 @@ ol.steps > li::before { content: counter(st); position: absolute; left: 0; top: 
 .oldtool .infobox button{background:none;border:0;color:var(--accent);font-weight:700;padding:0 0 0 6px}
 .oldtool .dia-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:44px}.oldtool .dia-fold>summary::-webkit-details-marker{display:none}.oldtool .dia-fold>summary::after{content:'';width:10px;height:10px;margin:0 6px 4px auto;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);flex:none}.oldtool .dia-fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-6px}.oldtool .dia-fold>summary h2{margin:0}.oldtool .dia-fold>section>h2{display:none}.oldtool .dia-fold>summary:focus-visible{outline:3px solid #46e0dc;outline-offset:4px;border-radius:8px}
 .oldtool .bp td{white-space:normal}
+@media(max-width:640px){#evPanel table.bp,#evPanel table.bp tbody{display:block;width:100%;min-width:0}#evPanel table.bp thead{display:none}#evPanel table.bp tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1)}#evPanel table.bp td{border:0;padding:0;min-width:0;background:none}#evPanel table.bp td:nth-child(1){order:1}#evPanel table.bp td:nth-child(4){order:2}#evPanel table.bp td:nth-child(2){order:3;grid-column:1/-1}#evPanel table.bp td:nth-child(3){order:4;grid-column:1/-1}#evPanel table.bp input[type=checkbox]{width:24px;height:24px}}
 .oldtool .bp td:first-child{white-space:nowrap}
 .oldtool .bp .btn{margin:0;padding:4px 10px;font-size:13px;white-space:nowrap}
 .oldtool .bp tr.old td{color:var(--ink-3)}
@@ -2340,7 +2341,7 @@ if (S.lang !== "en") document.write('<script src="lib/tr-game.js"><\/script>');
 <script src="lib/x3-start.js"></script>
 <script src="lib/packs-data.js?v=1"></script>
 <script src="lib/packs.js?v=1"></script>
-<script src="lib/pullplan.js?v=9"></script>
+<script src="lib/pullplan.js?v=8"></script>
 <script src="lib/charplan.js?v=1"></script>
 <script src="../com/lib.js?v=2"></script>
 <script src="lib/vidcom.js?v=2"></script>

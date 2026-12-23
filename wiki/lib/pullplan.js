@@ -199,12 +199,12 @@
   const NEAR = 8;
   const far = (c) => { const o = {}; let n = 0; c.list.forEach((b, i) => { if (i >= NEAR && !(P.want[b.k] > 0)) { o[b.k] = 1; n++; } }); return { o, n }; };
   function card(b, r, x, M) {
-    const id = picked(b), nm = nameOf(b, x, M), title = b.name ? b.name[L()] || b.name.en || "" : "", when = b.on ? x.live(day(b.e)) : `${b.est ? "≈ " : ""}${day(b.s)} – ${day(b.e, 1)}`.replace("–", x === T.de ? "bis" : L() === "en" ? "to" : L() === "fr" ? "au" : "a");
+    const id = picked(b), nm = nameOf(b, x, M), title = b.name ? b.name[L()] || b.name.en || "" : "", when = b.on ? x.live(day(b.e)) : `${b.est ? "≈ " : ""}${day(b.s)} ${{ de: "bis", en: "to", fr: "au" }[L()] || "a"} ${day(b.e, 1)}`;
     const sel = b.sel ? `<div class="pp-sel" role="group" aria-label="${esc(b.t === "mem" ? x.selM : x.selH)}"><span class="hint">${b.t === "mem" ? x.selM : x.selH}</span><div class="pp-selg">${order(b.sel, b.t === "mem").map((i) => `<button type="button" data-ppsel="${i}" aria-pressed="${i === id}" title="${esc(b.t === "mem" ? M[i] || i : cName(i))}" aria-label="${esc(b.t === "mem" ? M[i] || i : cName(i))}">${pic(b, i)}</button>`).join("")}</div></div>` : "";
     return `<article class="pp-card${r.want ? " on" : ""}" data-k="${esc(b.k)}"><div class="pp-pic">${id ? pic(b, id) : `<span class="pp-face pp-${b.t}"><b aria-hidden="true">?</b></span>`}</div>
       <div class="pp-who"><div class="pp-when${b.on ? " live" : ""}">${when}</div><h3>${esc(nm)}</h3><div class="pp-tags"><span class="h-tag ${b.t === "mem" ? "ssr" : b.t}">${KN[b.t]}</span>${b.est ? `<span class="h-tag warn">${x.est}</span>` : b.t === "mem" || b.sel ? "" : `<span class="h-tag">${b.rr ? x.rr : x.nw}</span>`}${title ? `<span class="hint">${esc(title)}</span>` : ""}</div></div>
       <div class="pp-in"><label class="field"><span>${x.pulls}</span><input type="number" inputmode="numeric" min="0" max="${C.PULL_MAX}" step="1" data-ppn value="${r.want || ""}" placeholder="0" aria-label="${esc(x.pulls + ": " + nm)}"></label><div class="pp-q">${quick(b, r, x)}</div></div>
-      <div class="pp-res" aria-live="polite">${resHtml(b, r, x)}</div>${sel}</article>`;
+      <div class="pp-res">${resHtml(b, r, x)}</div>${sel}</article>`;
   }
   function sumHtml(c, x) {
     const o = c.R.total, h = c.i.have, E = c.E.end, want = c.list.some((b) => P.want[b.k] > 0);
