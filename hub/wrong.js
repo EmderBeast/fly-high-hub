@@ -25,17 +25,18 @@
   // hält „12 345 678 90“ nicht für eine Telefonnummer. Geschützte Leerzeichen (1 200 000 auf Französisch) bleiben, wie sie sind
   const line = s => String(s || "").replace(/(\d)[^\S\u00a0\u202f]*[\t\r\n]\s*(?=[+-]?\d)/g, "$1 | ").replace(/[^\S\u00a0\u202f]+/g, " ").trim();
   const short = (s, n) => s.length > n ? s.slice(0, n - 1).replace(/[\uD800-\uDBFF]$/, "").trimEnd() + "…" : s;
-  // Der Dienst macht lange Nummern unkenntlich (Telefon, Konto). Das trifft auch ein Datum wie 12/23/2026 oder 2026-12-23, und genau das steht
-  // in Meldungen zu Bannern und Events. Mit gleich aussehenden Strichen bleibt es lesbar.
-  const dates = s => s.replace(/\b(\d{4})-(\d\d)-(\d\d)\b/g, "$1\u2011$2\u2011$3").replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, "$1\u2215$2\u2215$3");
-  // Was der Dienst trotzdem schwärzt (dieselbe Regel wie scrub dort), z. B. Discord-Links: das soll man vor dem Abschicken wissen
-  const blacked = s => (s = dates(String(s || "")), /[\w.+-]+@[\w-]+\.[\w.-]+/.test(s) ? "mail" : /\+?\d[\d \-/]{8,}\d/.test(s) ? "number" : "");
+  // Der Dienst macht lange Nummern unkenntlich (Telefon, Konto). Ein Datum und Links zu YouTube und Discord bleiben lesbar. Das soll man vor dem
+  // Abschicken wissen: dieselbe Regel wie scrub dort, nur ohne „(?<!“, denn daran scheitert das ganze Skript in Safari vor 16.4
+  const MD = "(?:0?[1-9]|[12]\\d|3[01])", DATE = new RegExp(`(^|\\D)(?:20\\d\\d[-/]${MD}[-/]${MD}|${MD}[-/]${MD}[-/]20\\d\\d)(?!\\d)`, "g");
+  const LINK = /(^|[^\w./-])(?:https?:\/\/)?(?:(?:www|m|ptb|canary|cdn|media)\.)?(?:youtube\.com|youtu\.be|discord\.com|discord\.gg|discordapp\.(?:com|net))\/[^\s<>"']*/gi;
+  const long = m => { const rest = m.replace(DATE, "$1 "); return rest === m || rest.replace(/\D/g, "").length > 4; };
+  const blacked = s => (s = String(s || ""), /[\w.+-]+@[\w-]+\.[\w.-]+/.test(s) ? "mail" : (s.replace(LINK, "$1~").match(/\+?\d[\d \-/]{8,}\d/g) || []).some(long) ? "number" : "");
   const enough = s => String(s || "").replace(/\s/g, "").length >= MIN;
   function payload(r) {
     const [kind, why] = WHY[r.reason] || ["other", ""], addr = "hub:" + r.addr, q = short(line(r.quote), QUOTE);
     const text = [why, short(String(r.text || "").trim(), MAX)].filter(Boolean).join("\n") + (q ? `\n\nMarkiert: „${q}“` : "")
       + `\n\nSeite: ${short(line(r.name), 80) || r.addr}${addr.length > 40 ? ` (${short(r.addr, 120)})` : ""} · Bildschirm ${r.screen}`;
-    return { kind, text: dates(text).slice(0, SERVER), page: addr.slice(0, 40), version: String(r.ver || "").slice(0, 30), lang: r.lang };
+    return { kind, text: text.slice(0, SERVER), page: addr.slice(0, 40), version: String(r.ver || "").slice(0, 30), lang: r.lang };
   }
 
   // ---------- Texte ----------
@@ -46,7 +47,7 @@
       page: "Seite", what: "Was stimmt nicht?", why: ["Zahl oder Ergebnis falsch", "Text falsch oder unklar", "Funktioniert nicht", "Idee"],
       ask: ["Was wäre richtig? Woher weißt du es?", "Was hast du angetippt? Was ist passiert?", "Was ist deine Idee?"],
       ph: ["Beispiel: Der Skill gibt 12 %, nicht 10 %. Das steht so im Spiel.", "Beispiel: Ich tippe auf „Simulieren“ und nichts passiert.", "Beispiel: Zeigt hier auch mein nächstes Banner."],
-      hint: "Ein Link zu einem Screenshot oder Video hilft. Bitte keine persönlichen Daten.", cut: "Lange Nummern und Discord-Links werden geschwärzt. Ein Link zu YouTube oder Imgur geht.",
+      hint: "Ein Link zu einem Screenshot oder Video hilft. Bitte keine persönlichen Daten.", cut: "Lange Nummern werden geschwärzt. Links zu YouTube und Discord bleiben lesbar.",
       min: "Bitte schreib mindestens 5 Zeichen, damit wir es prüfen können.", left: n => `Noch ${n} Zeichen`, quote: "Von dir markiert", unquote: "Zitat entfernen",
       more: "Was wird mitgeschickt?", rows: ["Seite", "Sprache", "Stand", "Bildschirm"], none: "Kein Name, kein Konto, kein Team.",
       send: "Abschicken", busy: "Wird gesendet …", thx: "Danke!", ok: ["Wir prüfen es an Spieltabelle oder Match, genau wie beim Bot.", "Wir probieren es selbst aus und reparieren es.", "Wir lesen jede Idee."], done: "Fertig",
@@ -60,7 +61,7 @@
       page: "Page", what: "What is wrong?", why: ["Number or result wrong", "Text wrong or unclear", "Does not work", "Idea"],
       ask: ["What would be right? How do you know?", "What did you tap? What happened?", "What is your idea?"],
       ph: ["Example: The skill gives 12 %, not 10 %. The game says so.", "Example: I tap “Simulate” and nothing happens.", "Example: Show my next banner here too."],
-      hint: "A link to a screenshot or video helps. Please no personal data.", cut: "Long numbers and Discord links get blacked out. A YouTube or Imgur link works.",
+      hint: "A link to a screenshot or video helps. Please no personal data.", cut: "Long numbers get blacked out. Links to YouTube and Discord stay readable.",
       min: "Please write at least 5 characters so we can check it.", left: n => `${n} characters left`, quote: "You marked this", unquote: "Remove quote",
       more: "What is sent along?", rows: ["Page", "Language", "Version", "Screen"], none: "No name, no account, no team.",
       send: "Send", busy: "Sending …", thx: "Thank you!", ok: ["We check it against the game table or a match, just like with the bot.", "We try it ourselves and fix it.", "We read every idea."], done: "Done",
@@ -74,7 +75,7 @@
       page: "Página", what: "¿Qué está mal?", why: ["Número o resultado incorrecto", "Texto incorrecto o poco claro", "No funciona", "Idea"],
       ask: ["¿Qué sería lo correcto? ¿Cómo lo sabes?", "¿Qué tocaste? ¿Qué pasó?", "¿Cuál es tu idea?"],
       ph: ["Ejemplo: La habilidad da 12 %, no 10 %. Lo pone en el juego.", "Ejemplo: Toco «Simular» y no pasa nada.", "Ejemplo: Mostrad aquí también mi próximo banner."],
-      hint: "Un enlace a una captura o a un vídeo ayuda. Por favor, sin datos personales.", cut: "Los números largos y los enlaces de Discord se tapan. Un enlace de YouTube o Imgur sí funciona.",
+      hint: "Un enlace a una captura o a un vídeo ayuda. Por favor, sin datos personales.", cut: "Los números largos se tapan. Los enlaces de YouTube y Discord se pueden leer.",
       min: "Escribe al menos 5 caracteres para que podamos comprobarlo.", left: n => `Quedan ${n} caracteres`, quote: "Has marcado esto", unquote: "Quitar la cita",
       more: "¿Qué se envía además?", rows: ["Página", "Idioma", "Versión", "Pantalla"], none: "Sin nombre, sin cuenta, sin equipo.",
       send: "Enviar", busy: "Enviando …", thx: "¡Gracias!", ok: ["Lo comprobamos con la tabla del juego o con un partido, igual que con el bot.", "Lo probamos nosotros y lo arreglamos.", "Leemos todas las ideas."], done: "Listo",
@@ -88,7 +89,7 @@
       page: "Page", what: "Qu'est-ce qui ne va pas ?", why: ["Chiffre ou résultat faux", "Texte faux ou pas clair", "Ça ne marche pas", "Idée"],
       ask: ["Qu'est-ce qui serait juste ? Comment le sais-tu ?", "Sur quoi as-tu appuyé ? Que s'est-il passé ?", "Quelle est ton idée ?"],
       ph: ["Exemple : la compétence donne 12 %, pas 10 %. C'est écrit dans le jeu.", "Exemple : j'appuie sur « Simuler » et rien ne se passe.", "Exemple : montrer aussi ma prochaine bannière ici."],
-      hint: "Un lien vers une capture ou une vidéo aide. Pas de données personnelles, s'il te plaît.", cut: "Les longs numéros et les liens Discord sont masqués. Un lien YouTube ou Imgur marche.",
+      hint: "Un lien vers une capture ou une vidéo aide. Pas de données personnelles, s'il te plaît.", cut: "Les longs numéros sont masqués. Les liens YouTube et Discord restent lisibles.",
       min: "Écris au moins 5 caractères pour que nous puissions vérifier.", left: n => `Encore ${n} caractères`, quote: "Tu as sélectionné", unquote: "Retirer la citation",
       more: "Qu'est-ce qui est envoyé avec ?", rows: ["Page", "Langue", "Version", "Écran"], none: "Pas de nom, pas de compte, pas d'équipe.",
       send: "Envoyer", busy: "Envoi …", thx: "Merci !", ok: ["Nous vérifions avec la table du jeu ou un match, comme pour le bot.", "Nous essayons nous-mêmes et nous réparons.", "Nous lisons chaque idée."], done: "Terminé",
@@ -102,7 +103,7 @@
       page: "Página", what: "O que está errado?", why: ["Número ou resultado errado", "Texto errado ou confuso", "Não funciona", "Ideia"],
       ask: ["O que seria o certo? Como você sabe?", "Onde você tocou? O que aconteceu?", "Qual é a sua ideia?"],
       ph: ["Exemplo: a habilidade dá 12 %, não 10 %. Está escrito no jogo.", "Exemplo: toco em “Simular” e nada acontece.", "Exemplo: mostrar aqui também o meu próximo banner."],
-      hint: "Um link para uma captura ou um vídeo ajuda. Por favor, sem dados pessoais.", cut: "Números longos e links do Discord são cobertos. Um link do YouTube ou do Imgur funciona.",
+      hint: "Um link para uma captura ou um vídeo ajuda. Por favor, sem dados pessoais.", cut: "Números longos são cobertos. Links do YouTube e do Discord continuam legíveis.",
       min: "Escreva pelo menos 5 caracteres para podermos conferir.", left: n => `Restam ${n} caracteres`, quote: "Você marcou isto", unquote: "Tirar a citação",
       more: "O que é enviado junto?", rows: ["Página", "Idioma", "Versão", "Tela"], none: "Sem nome, sem conta, sem time.",
       send: "Enviar", busy: "Enviando …", thx: "Obrigado!", ok: ["Vamos conferir na tabela do jogo ou em uma partida, como no bot.", "Vamos testar e consertar.", "Lemos todas as ideias."], done: "Pronto",
@@ -267,11 +268,13 @@
 
   // ---------- Senden ----------
   async function post(body) {
-    // Die zweite Adresse (workers.dev) hat keine Dienste: wie in hub/stats.js an die Hauptadresse. Deren Antwort darf die Seite dort nicht lesen,
-    // also weiß sie nicht, ob die Meldung angenommen wurde (Tageslimit, Fehler). Dann „maybe“ statt „Danke“, und der Entwurf bleibt
+    // Die zweite Adresse (workers.dev) hat keine Dienste: wie in hub/stats.js an die Hauptadresse. Ohne content-type ist das eine einfache Anfrage,
+    // der Browser fragt also nicht vorher nach. Lesen darf die Antwort nur die feste zweite Adresse. Eine Vorschau darf es nicht, dann noch einmal
+    // ohne Antwort (der Dienst nimmt denselben Text nur einmal) und „maybe“ statt „Danke“: der Entwurf bleibt
     const far = /\.workers\.dev$/.test(location.hostname), stop = new AbortController(), wait = setTimeout(() => stop.abort(), 15000);
+    const ask = more => fetch((far ? "https://fly-high-hub.pages.dev" : "") + "/api/client/feedback", Object.assign({ method: "POST", credentials: "omit", cache: "no-store", signal: stop.signal, body: JSON.stringify(body) }, more));
     try {
-      const r = await fetch((far ? "https://fly-high-hub.pages.dev" : "") + "/api/client/feedback", Object.assign({ method: "POST", credentials: "omit", cache: "no-store", signal: stop.signal, body: JSON.stringify(body) }, far ? { mode: "no-cors" } : { headers: { "content-type": "application/json" } }));
+      const r = await (far ? ask().catch(() => ask({ mode: "no-cors" })) : ask({ headers: { "content-type": "application/json" } }));
       if (r.type === "opaque") return "maybe";
       if (r.status === 429) return "limit";
       const j = r.ok ? await r.json().catch(() => null) : null; return j && j.ok ? "ok" : "fail";

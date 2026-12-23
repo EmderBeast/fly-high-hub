@@ -14,6 +14,8 @@
 //        Name "Discord bot", 200 am Tag. Der Bot schickt keine Discord-Namen oder -IDs mit.
 //   GET  /api/client/feedback?bot=1   (nur mit demselben Bot-Schlüssel, 22.12.2026) die "Wrong?"-Meldungen, die der Bot selbst
 //        geschickt hat (src = 'bot'), damit daraus Testfragen werden (Bot: tools/falsch-pruefen.mjs). Nichts von Client-Nutzern.
+//   GET  /api/client/feedback?hub=1   (derselbe Bot-Schlüssel, 23.12.2026) die Meldungen aus „Stimmt nicht?“ auf den Seiten des Hubs
+//        (hub/wrong.js, page = "hub:<Adresse>", höchstens 40 Zeichen), damit dieselbe Prüfung sie holt. Ohne Namen.
 // Emder = sha256 der Hub-Konto-ID wie /api/cap und /api/client/extras, oder Variable CLIENT_ADMINS / CAP_ADMINS.
 import { cookie } from "../../../chat-api/cookie.js";
 import { isBot } from "../../../chat-api/bot.js";
@@ -35,8 +37,12 @@ const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, header
 const err = (m, s = 400) => json({ error: m }, s);
 async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 const str = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, " ").trim().slice(0, n) : "";
-// keine privaten Daten in der Liste: E-Mail-Adressen und lange Ziffernfolgen (Telefon, Konto) werden unkenntlich gemacht
-const scrub = t => t.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]").replace(/\+?\d[\d \-/]{8,}\d/g, "[number]");
+// keine privaten Daten in der Liste: E-Mail-Adressen und lange Ziffernfolgen (Telefon, Konto) werden unkenntlich gemacht. Lesbar bleiben ein
+// Datum und Links zu YouTube und Discord, denn sie sind oft der Beleg
+const LINK = /(?<![\w./-])((?:https?:\/\/)?(?:(?:www|m|ptb|canary|cdn|media)\.)?(?:youtube\.com|youtu\.be|discord\.com|discord\.gg|discordapp\.(?:com|net))\/[^\s<>"']*)/i;
+const MD = "(?:0?[1-9]|[12]\\d|3[01])", DATE = new RegExp(`(?<!\\d)(?:20\\d\\d[-/]${MD}[-/]${MD}|${MD}[-/]${MD}[-/]20\\d\\d)(?!\\d)`, "g");
+const digits = m => { const rest = m.replace(DATE, " "); return rest !== m && rest.replace(/\D/g, "").length < 5 ? m : "[number]"; };   // Datum, höchstens noch mit Uhrzeit
+const scrub = t => t.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]").split(LINK).map((x, i) => i % 2 ? x : x.replace(/\+?\d[\d \-/]{8,}\d/g, digits)).join("");
 
 async function sessionUid(req, db) {
   const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return null;
@@ -51,7 +57,13 @@ async function adminUid(uid, env) {
 const row = r => ({ id: r.id, at: r.at, kind: r.kind, text: r.text, page: r.page || "", version: r.version || "", lang: r.lang || "",
   name: r.name || "", status: r.status, note: r.note || "" });
 
-export async function onRequest({ request: req, env }) {
+const SECOND = "https://fly-high-hub.emder.workers.dev";   // zweite Adresse des Hubs: schickt ihre Meldungen hierher und darf die Antwort lesen
+export async function onRequest(ctx) {
+  const r = await answer(ctx);
+  if (ctx.request.method === "POST" && ctx.request.headers.get("origin") === SECOND) { r.headers.set("access-control-allow-origin", SECOND); r.headers.set("vary", "origin"); }
+  return r;
+}
+async function answer({ request: req, env }) {
   const db = env.ACCOUNTS_DB; if (!db) return err("Suggestions are switched off at the moment", 503);
   await ensure(db);
   const url = new URL(req.url), now = Date.now();
@@ -63,6 +75,11 @@ export async function onRequest({ request: req, env }) {
       if (!(await isBot(req, env))) return err("nur für den Bot", 403);
       const r = await db.prepare(`SELECT id, at, text, status FROM client_feedback WHERE src = 'bot' ORDER BY at DESC LIMIT ?`).bind(LIST_MAX).all();
       return json({ items: (r.results || []).map(x => ({ id: x.id, at: x.at, text: x.text, status: x.status })) });
+    }
+    if (url.searchParams.get("hub")) {
+      if (!(await isBot(req, env))) return err("nur für den Bot", 403);
+      const r = await db.prepare(`SELECT id, at, kind, text, page, lang, status FROM client_feedback WHERE page LIKE 'hub:%' ORDER BY at DESC LIMIT ?`).bind(LIST_MAX).all();
+      return json({ items: (r.results || []).map(x => ({ ...x, page: x.page.slice(4), lang: x.lang || "" })) });
     }
     if (url.searchParams.get("who")) return json({ admin: !!(await isAdmin()), user: user ? user.name : null });
     if (url.searchParams.get("mine")) {

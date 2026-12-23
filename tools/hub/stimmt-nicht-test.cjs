@@ -26,7 +26,7 @@ async function dienst() {
   const db = { prepare: sql => stmt(sql), batch: async l => { const out = []; for (const s of l) out.push(await s.run()); return out; } };
   raw.exec("CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER); CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, expires INTEGER)");
   const { onRequest } = await import(pathToFileURL(path.join(ROOT, "functions/api/client/feedback.js")));
-  return { post: (body, ip) => onRequest({ env: { ACCOUNTS_DB: db }, request: new Request("http://x/api/client/feedback", { method: "POST", headers: { "cf-connecting-ip": ip, "content-type": "application/json" }, body }) }),
+  return { post: (body, ip, head = { "content-type": "application/json" }) => onRequest({ env: { ACCOUNTS_DB: db }, request: new Request("http://x/api/client/feedback", { method: "POST", headers: { "cf-connecting-ip": ip, ...head }, body }) }),
     liste: () => raw.prepare("SELECT kind, text, page, version, lang, uid, name FROM client_feedback ORDER BY id").all() };
 }
 // Jeder Ablauf hat seinen eigenen Zustand (Kopfzeile x-test) und seine eigene IP: { wie: "echt" | Zahl, warte: ms, posts: [{ body, head }] }
@@ -57,8 +57,14 @@ async function kern() {
   const x = await (await D.post(JSON.stringify(a), "10.0.0.1")).json(), row = D.liste().pop();
   ok(x.ok && row.page === a.page && row.version === a.version && row.kind === "bug" && !row.uid && !row.name, "der echte Dienst nimmt sie an, ohne Konto und Name");
   ok(!/\[(number|email)\]/.test(row.text), "Datumsangaben kommen heil an: " + JSON.stringify(row.text.split("\n")[1]));
-  const discord = "https://discord.com/channels/123456789012345678/1"; await D.post(JSON.stringify(W.payload({ ...r, text: discord })), "10.0.0.2");
-  ok(W.blacked(discord) === "number" && W.blacked("me@example.org") === "mail" && !W.blacked(r.text) && /\[number\]/.test(D.liste().pop().text), "was der Dienst schwärzt, erkennt das Fenster vorher");
+  // Das Fenster warnt genau dann, wenn der echte Dienst etwas schwärzt. Bausteine in allen Paaren: der eine Nachbar darf den anderen nicht verdecken
+  const teile = ["https://discord.com/channels/123456789012345678/1", "https://youtu.be/12345678901", "12/16/2026", "2026-12-23", "2026-12-23 12:00", "12 34 56 78 90 12", "+49 170 1234567", "x.org/a/1234567890123", "me@example.org", "120 500 98 200", "12 %", "discord.gg/1234567890123", "(www.youtube.com/watch?v=1234567890123)"];
+  let nr = 0; const falsch = [];
+  for (const a of teile) for (const z of teile) for (const mitte of [" ", "-", ", "]) {
+    const text = a + mitte + z; await D.post(JSON.stringify({ text }), `10.3.${nr >> 8}.${nr++ & 255}`); const da = D.liste().pop().text;
+    if ((W.blacked(text) || "") !== (da.includes("[email]") ? "mail" : da.includes("[number]") ? "number" : "")) falsch.push(text + " → " + da);
+  }
+  ok(!falsch.length && W.blacked(teile[5]) === "number" && !W.blacked(teile[0]) && !W.blacked(r.text), `was der Dienst schwärzt, weiß das Fenster vorher (${nr} Texte) ${falsch.slice(0, 3).join(" | ")}`);
   // Markierte Tabellenzeilen: die Zellen kommen mit Tabulator, die Zeilen mit Umbruch. Ohne Trenner sähe „12 345 678 90“ wie eine Telefonnummer aus
   const tab = W.payload({ ...r, quote: "KENMA\t120500\t98200\t4300\nOIKAWA\t118000\t97000\n12\n345\n678\n90" }); await D.post(JSON.stringify(tab), "10.0.0.3");
   ok(!/\[number\]/.test(D.liste().pop().text) && tab.text.includes("120500 | 98200 | 4300") && tab.text.includes("12 | 345 | 678 | 90"), "markierte Tabellenzeile kommt mit allen Zahlen an: " + (/„(.*)“/.exec(tab.text) || [])[1]);
@@ -167,7 +173,7 @@ const fehler = async b => {
   await zeige(p, "peak/meta"); await p.reload(); await zeige(p, "peak/meta"); await auf(p, "kopf"); ok(await D_.feld(p).inputValue() === text + " Again.", "zurück und neu geladen: der Entwurf ist noch da");
   // Schließen, während es noch sendet, und es klappt nicht: das Fenster kommt wieder
   l.wie = 503; l.warte = 2000; await D_.senden(p).click(); await p.keyboard.press("Escape"); ok(!(await offen(p)) && await bis(p, () => offen(p)) && (await lage()).msg.includes(t.fail[0]), "beim Senden geschlossen und fehlgeschlagen: das Fenster meldet sich wieder");
-  ok(await p.evaluate(() => { const f = document.querySelector("#wrong textarea"); f.value = "https://discord.com/channels/123456789012345678/1"; f.dispatchEvent(new Event("input", { bubbles: true })); return document.querySelector("#wrong .wh.warn").textContent; }) === t.cut, "Discord-Link: Hinweis, dass der Dienst ihn schwärzt");
+  ok(await p.evaluate(() => { const f = document.querySelector("#wrong textarea"); const hint = v => { f.value = v; f.dispatchEvent(new Event("input", { bubbles: true })); const h = document.querySelector("#wrong .wh.warn"); return h ? h.textContent : ""; }; return hint("My ID is 12 34 56 78 90 12") + "|" + hint("https://discord.com/channels/123456789012345678/1 since 12/16/2026"); }) === t.cut + "|", "lange Nummer: Hinweis, dass der Dienst sie schwärzt. Discord-Link und Datum: kein Hinweis");
   // Eine lange Nummer im Zitat schwärzt der Dienst auch: davor warnt derselbe Satz
   await p.keyboard.press("Escape"); await zeige(p, "wiki/players");
   await p.evaluate(() => { const d = document.querySelector("main iframe.on").contentDocument, e = d.createElement("p"); e.textContent = "Server 12 34 56 78 90 12"; d.querySelector(".mainc").prepend(e); const r = d.createRange(); r.selectNodeContents(e); const s = d.getSelection(); s.removeAllRanges(); s.addRange(r); });
@@ -176,19 +182,35 @@ const fehler = async b => {
   ok(!p.errs.length, "Fehlerfälle ohne JavaScript-Fehler " + p.errs.slice(0, 2).join(" | ")); await c.close();
 };
 
-// Zweite Adresse (workers.dev): die Meldung geht an die Hauptadresse, deren Antwort darf die Seite nicht lesen. Dann nicht so tun, als sei sie sicher da
-const zweite = async b => {
+// Zweite Adresse (workers.dev): die Meldung geht an die Hauptadresse. Es antwortet der echte Dienst, und der lässt nur die feste zweite Adresse
+// seine Antwort lesen. Eine Vorschau (anderer Name) darf das nicht: dann nicht so tun, als sei die Meldung sicher da
+const zweite = async (b, host, ip) => {
   const c = await b.newContext({ viewport: PC, locale: "en-US", serviceWorkers: "block", permissions: ["clipboard-read", "clipboard-write"] }), t = W.TX.en, posts = [];
-  await c.route(u => /^https?:/.test(u.protocol), r => { const u = new URL(r.request().url());
-    if (u.hostname === "fly-high-hub.pages.dev" && u.pathname === "/api/client/feedback") { posts.push(r.request().postData()); return r.fulfill({ status: 429, body: '{"error":"Test"}' }); }
-    if (u.hostname !== "hub.workers.dev") return r.abort();
+  await c.route(u => /^https?:/.test(u.protocol), async r => { const q = r.request(), u = new URL(q.url());
+    if (u.hostname === "fly-high-hub.pages.dev" && u.pathname === "/api/client/feedback") {
+      const h = q.headers(), a = await D.post(q.postData(), ip, { origin: h.origin || "", "content-type": h["content-type"] || "" }); posts.push({ body: q.postData(), typ: h["content-type"] || "" });
+      // Playwright erlaubt fremden Seiten sonst von sich aus alles: ohne Erlaubnis vom Dienst steht hier eine, die nicht passt
+      return r.fulfill({ status: a.status, body: await a.text(), headers: { "access-control-allow-origin": a.headers.get("access-control-allow-origin") || "https://niemand.invalid" } });
+    }
+    if (u.hostname !== host) return r.abort();
     const f = path.join(ROOT, decodeURIComponent(u.pathname).replace(/\/$/, "/index.html")); return fs.existsSync(f) && fs.statSync(f).isFile() ? r.fulfill({ path: f, contentType: TYPES[path.extname(f).toLowerCase()] }) : r.fulfill({ status: 404, body: "" }); });
-  const p = await c.newPage(); await p.goto("https://hub.workers.dev/index.html#cc/tierlist"); await zeige(p, "cc/tierlist"); await auf(p, "kopf"); await D_.feld(p).fill("Kenma is too low here"); await D_.senden(p).click(); await p.locator("#wrong .wok").waitFor();
-  const x = await p.locator("#wrong").evaluate(e => e.textContent);
-  ok(posts.length === 1 && JSON.parse(posts[0]).page === "hub:cc/tierlist", "zweite Adresse: die Meldung geht an die Hauptadresse");
-  ok(x.includes(t.maybe[0]) && x.includes(t.maybe[1]) && !x.includes(t.thx) && await entwuerfe(p) === 1, "zweite Adresse: sagt ehrlich, dass sie die Antwort nicht sieht, der Text bleibt als Entwurf");
-  await p.locator("#wrong [data-do=copy]").click(); ok((await p.evaluate(() => navigator.clipboard.readText())).includes("Kenma is too low here"), "zweite Adresse: Text kopieren geht");
-  await D_.senden(p).click(); ok(!(await offen(p)), "zweite Adresse: „Done“ schließt"); await auf(p, "kopf"); ok(await D_.feld(p).inputValue() === "Kenma is too low here", "zweite Adresse: der Text steht noch da"); await c.close();
+  const p = await c.newPage(); await p.goto(`https://${host}/index.html#cc/tierlist`); await zeige(p, "cc/tierlist");
+  const melde = async text => { await auf(p, "kopf"); await D_.feld(p).fill(text); await D_.senden(p).click(); await p.locator("#wrong .wok, #wrong .wm:visible").first().waitFor(); return p.locator("#wrong").evaluate(e => e.textContent); };
+  return { p, c, t, posts, melde };
+};
+const zweiteAdresse = async b => {
+  const { p, c, t, posts, melde } = await zweite(b, "fly-high-hub.emder.workers.dev", "10.4.0.1"), x = await melde("Kenma is too low here");
+  ok(posts.length === 1 && JSON.parse(posts[0].body).page === "hub:cc/tierlist" && /^text\/plain/.test(posts[0].typ), "zweite Adresse: die Meldung geht einmal an die Hauptadresse, als einfache Anfrage (" + posts[0].typ + ")");
+  ok(x.includes(t.thx) && !x.includes(t.maybe[1]) && await entwuerfe(p) === 0 && D.liste().some(z => z.text.includes("Kenma is too low here")), "zweite Adresse: sie liest die Antwort und dankt, der Entwurf ist weg");
+  await D_.senden(p).click(); for (let i = 0; i < 4; i++) await D.post(JSON.stringify({ text: "Meldung Nummer " + i }), "10.4.0.1");
+  ok((await melde("One more for today")).includes(t.limit[0]), "zweite Adresse: auch das Tageslimit kommt an"); await c.close();
+};
+const vorschau = async b => {
+  const { p, c, t, posts, melde } = await zweite(b, "hub.workers.dev", "10.4.0.2"), text = "Oikawa is too low here", x = await melde(text);
+  ok(posts.length === 2 && posts[0].body === posts[1].body && D.liste().filter(z => z.text.includes(text)).length === 1, "Vorschau-Adresse: zweimal geschickt, steht nur einmal in der Liste");
+  ok(x.includes(t.maybe[0]) && x.includes(t.maybe[1]) && !x.includes(t.thx) && await entwuerfe(p) === 1, "Vorschau-Adresse: sagt ehrlich, dass sie die Antwort nicht sieht, der Text bleibt als Entwurf");
+  await p.locator("#wrong [data-do=copy]").click(); ok((await p.evaluate(() => navigator.clipboard.readText())).includes(text), "Vorschau-Adresse: Text kopieren geht");
+  await D_.senden(p).click(); ok(!(await offen(p)), "Vorschau-Adresse: „Done“ schließt"); await auf(p, "kopf"); ok(await D_.feld(p).inputValue() === text, "Vorschau-Adresse: der Text steht noch da"); await c.close();
 };
 
 const tastatur = async b => {
@@ -236,7 +258,7 @@ const sprachen = async (b, vp, sprache) => {
   await new Promise(f => server.listen(0, "127.0.0.1", f)); BASE = `http://127.0.0.1:${server.address().port}`; const b = await chromium.launch();
   try {
     const halb = Math.ceil(SEITEN.length / 2);
-    await Promise.all([seiten(b, PC, SEITEN.slice(0, halb)), seiten(b, HANDY, SEITEN.slice(0, halb)), maus(b), fehler(b), zweite(b)]);
+    await Promise.all([seiten(b, PC, SEITEN.slice(0, halb)), seiten(b, HANDY, SEITEN.slice(0, halb)), maus(b), fehler(b), zweiteAdresse(b), vorschau(b)]);
     await Promise.all([seiten(b, PC, SEITEN.slice(halb)), seiten(b, HANDY, SEITEN.slice(halb)), tastatur(b), handy(b)]);
     await Promise.all([sprachen(b, HANDY, "de"), sprachen(b, HANDY, "fr"), sprachen(b, { width: 360, height: 640 }, "es"), sprachen(b, { width: 1920, height: 1080 }, "pt"), sprachen(b, { width: 2560, height: 1440 }, "de")]);
   } catch (e) { bad++; console.error(e); }
