@@ -1,0 +1,449 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Fly High Hub//Banners and Events//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Fly High Hub Japan
+X-WR-CALDESC:Banners\, big events and last days in Haikyu!! Fly High (Japan
+ ). Dates come from the game files\, no predictions. A game update can stil
+ l change them. https://fly-high-hub.pages.dev/#calendar
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:banner-jp-173-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261028T210000Z
+DTEND:20261028T213000Z
+SUMMARY:Last day: Haruki Komi banner
+DESCRIPTION:Ends Oct 29\, 2026\, 23:59 Japan time\, 18 hours after this ent
+ ry starts.\nHaruki Komi (School Festival)\n\nCard: https://fly-high-hub.pa
+ ges.dev/#wiki/player-5507\nAll banners: https://fly-high-hub.pages.dev/#wi
+ ki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5507
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Haruki Komi banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-175-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261030T030000Z
+DTEND:20261030T033000Z
+SUMMARY:New banner: Kei Tsukishima (Halloween)
+DESCRIPTION:SP banner (Japan). This card is new.\nRuns until Nov 12\, 2026\
+ , 23:59 Japan time.\n\nCard: https://fly-high-hub.pages.dev/#wiki/player-6
+ 101\nAll banners: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-6101
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-174-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261104T210000Z
+DTEND:20261104T213000Z
+SUMMARY:Last day: Shinsuke Kita banner
+DESCRIPTION:Ends Nov 5\, 2026\, 23:59 Japan time\, 18 hours after this entr
+ y starts.\nShinsuke Kita (Fireworks Festival)\n\nCard: https://fly-high-hu
+ b.pages.dev/#wiki/player-5304\nAll banners: https://fly-high-hub.pages.dev
+ /#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5304
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Shinsuke Kita banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-176-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261106T030000Z
+DTEND:20261106T033000Z
+SUMMARY:Rerun banner: Rintaro Suna (Fireworks Festival)
+DESCRIPTION:SP banner "Fireworks Night" (Japan). This card is back.\nRuns u
+ ntil Nov 19\, 2026\, 23:59 Japan time.\n\nCard: https://fly-high-hub.pages
+ .dev/#wiki/player-5305\nAll banners: https://fly-high-hub.pages.dev/#wiki/
+ banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5305
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-175-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261111T210000Z
+DTEND:20261111T213000Z
+SUMMARY:Last day: Kei Tsukishima banner
+DESCRIPTION:Ends Nov 12\, 2026\, 23:59 Japan time\, 18 hours after this ent
+ ry starts.\nKei Tsukishima (Halloween)\n\nCard: https://fly-high-hub.pages
+ .dev/#wiki/player-6101\nAll banners: https://fly-high-hub.pages.dev/#wiki/
+ banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-6101
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Kei Tsukishima banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-177-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261113T030000Z
+DTEND:20261113T033000Z
+SUMMARY:New banner: Tadashi Yamaguchi (Halloween)
+DESCRIPTION:SP banner (Japan). This card is new.\nRuns until Nov 26\, 2026\
+ , 23:59 Japan time.\n\nCard: https://fly-high-hub.pages.dev/#wiki/player-6
+ 102\nAll banners: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-6102
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-176-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261118T210000Z
+DTEND:20261118T213000Z
+SUMMARY:Last day: Rintaro Suna banner
+DESCRIPTION:Ends Nov 19\, 2026\, 23:59 Japan time\, 18 hours after this ent
+ ry starts.\nRintaro Suna (Fireworks Festival)\n\nCard: https://fly-high-hu
+ b.pages.dev/#wiki/player-5305\nAll banners: https://fly-high-hub.pages.dev
+ /#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5305
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Rintaro Suna banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-178-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261120T030000Z
+DTEND:20261120T033000Z
+SUMMARY:Rerun banner: Yuji Terushima (Fireworks Festival)
+DESCRIPTION:SP banner "Fireworks Night" (Japan). This card is back.\nRuns u
+ ntil Dec 3\, 2026\, 23:59 Japan time.\n\nCard: https://fly-high-hub.pages.
+ dev/#wiki/player-5306\nAll banners: https://fly-high-hub.pages.dev/#wiki/b
+ anners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5306
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-179-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261120T030000Z
+DTEND:20261120T033000Z
+SUMMARY:Banner: Ultra Select Recruit
+DESCRIPTION:UR Select banner "Ultra Select Recruit" (Japan).\nStays open.\n
+ Cards: Tobio Kageyama\, Toru Oikawa\, Tetsuro Kuroo\, Wakatoshi Ushijima\,
+  Kotaro Bokuto\, Korai Hoshiumi\, Sachiro Hirugami\, Atsumu Miya\, Osamu M
+ iya\, Kiyoomi Sakusa\, Motoya Komori\, Takeru Nakashima\n\nAll banners: ht
+ tps://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/banners
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-177-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261125T210000Z
+DTEND:20261125T213000Z
+SUMMARY:Last day: Tadashi Yamaguchi banner
+DESCRIPTION:Ends Nov 26\, 2026\, 23:59 Japan time\, 18 hours after this ent
+ ry starts.\nTadashi Yamaguchi (Halloween)\n\nCard: https://fly-high-hub.pa
+ ges.dev/#wiki/player-6102\nAll banners: https://fly-high-hub.pages.dev/#wi
+ ki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-6102
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Tadashi Yamaguchi banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-180-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261127T030000Z
+DTEND:20261127T033000Z
+SUMMARY:New banner: Kiyoomi Sakusa (Winter Break)
+DESCRIPTION:SP banner (Japan). This card is new.\nRuns until Dec 10\, 2026\
+ , 23:59 Japan time.\nThe SP event "Winter Break\, Eat Your Fill!" runs on 
+ the same days.\nLucky Gacha for this card: draw on Nov 29\, 2026\, 20:00 J
+ apan time.\n\nCard: https://fly-high-hub.pages.dev/#wiki/player-5604\nAll 
+ banners: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5604
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:events-jp-20261127T1200-start@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20261127T030000Z
+DTEND:20261127T033000Z
+SUMMARY:New event: Summit Tournament
+DESCRIPTION:From Nov 27\, 2026\, 12:00 Japan time:\n- Summit Tournament\, u
+ ntil Dec 24\, 2026\n\nRewards: https://fly-high-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lucky-jp-5604-20261127@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20261129T110000Z
+DTEND:20261129T113000Z
+SUMMARY:Lucky Gacha draw: Kiyoomi Sakusa
+DESCRIPTION:Join Lucky Gacha in the game before this time. You can win Kiyo
+ omi Sakusa (Winter Break).\nDraw: Nov 29\, 2026\, 20:00 Japan time.\n\nCar
+ d: https://fly-high-hub.pages.dev/#wiki/player-5604\nAll events: https://f
+ ly-high-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/player-5604
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-178-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261202T210000Z
+DTEND:20261202T213000Z
+SUMMARY:Last day: Yuji Terushima banner
+DESCRIPTION:Ends Dec 3\, 2026\, 23:59 Japan time\, 18 hours after this entr
+ y starts.\nYuji Terushima (Fireworks Festival)\n\nCard: https://fly-high-h
+ ub.pages.dev/#wiki/player-5306\nAll banners: https://fly-high-hub.pages.de
+ v/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5306
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Yuji Terushima banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-180-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261209T210000Z
+DTEND:20261209T213000Z
+SUMMARY:Last day: Kiyoomi Sakusa banner
+DESCRIPTION:Ends Dec 10\, 2026\, 23:59 Japan time\, 18 hours after this ent
+ ry starts.\nKiyoomi Sakusa (Winter Break)\nThe SP event "Winter Break\, Ea
+ t Your Fill!" ends at the same time.\n\nCard: https://fly-high-hub.pages.d
+ ev/#wiki/player-5604\nAll banners: https://fly-high-hub.pages.dev/#wiki/ba
+ nners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5604
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Kiyoomi Sakusa banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-182-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261211T030000Z
+DTEND:20261211T033000Z
+SUMMARY:New banner: Motoya Komori (Winter Break)
+DESCRIPTION:SP banner (Japan). This card is new.\nRuns until Dec 24\, 2026\
+ , 23:59 Japan time.\nThe SP event "Winter Break\, Eat Your Fill!" runs on 
+ the same days.\nLucky Gacha for this card: draw on Dec 13\, 2026\, 20:00 J
+ apan time.\n\nCard: https://fly-high-hub.pages.dev/#wiki/player-5605\nAll 
+ banners: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5605
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:events-jp-20261211T1200-start@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20261211T030000Z
+DTEND:20261211T033000Z
+SUMMARY:New event: Heartbreak Hill Challenge
+DESCRIPTION:From Dec 11\, 2026\, 12:00 Japan time:\n- Heartbreak Hill Chall
+ enge (Mini game)\, until Dec 24\, 2026\n\nRewards: https://fly-high-hub.pa
+ ges.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lucky-jp-5605-20261211@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20261213T110000Z
+DTEND:20261213T113000Z
+SUMMARY:Lucky Gacha draw: Motoya Komori
+DESCRIPTION:Join Lucky Gacha in the game before this time. You can win Moto
+ ya Komori (Winter Break).\nDraw: Dec 13\, 2026\, 20:00 Japan time.\n\nCard
+ : https://fly-high-hub.pages.dev/#wiki/player-5605\nAll events: https://fl
+ y-high-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/player-5605
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-182-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261223T210000Z
+DTEND:20261223T213000Z
+SUMMARY:Last day: Motoya Komori banner
+DESCRIPTION:Ends Dec 24\, 2026\, 23:59 Japan time\, 18 hours after this ent
+ ry starts.\nMotoya Komori (Winter Break)\nThe SP event "Winter Break\, Eat
+  Your Fill!" ends at the same time.\n\nCard: https://fly-high-hub.pages.de
+ v/#wiki/player-5605\nAll banners: https://fly-high-hub.pages.dev/#wiki/ban
+ ners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5605
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Motoya Komori banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:events-jp-20261224T2359-end@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20261223T210000Z
+DTEND:20261223T213000Z
+SUMMARY:Last day: Heartbreak Hill Challenge\, Summit Tournament
+DESCRIPTION:Ends Dec 24\, 2026\, 23:59 Japan time\, 18 hours after this ent
+ ry starts.\n- Heartbreak Hill Challenge (Mini game)\n- Summit Tournament\n
+ \nRewards: https://fly-high-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-184-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261225T030000Z
+DTEND:20261225T033000Z
+SUMMARY:New banner: Aran Ojiro (Winter Sports)
+DESCRIPTION:SP banner (Japan). This card is new.\nRuns until Jan 7\, 2027\,
+  23:59 Japan time.\nThe SP event "Assemble! Winter Sports" runs on the sam
+ e days.\nLucky Gacha for this card: draw on Dec 27\, 2026\, 20:00 Japan ti
+ me.\n\nCard: https://fly-high-hub.pages.dev/#wiki/player-5703\nAll banners
+ : https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5703
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lucky-jp-5703-20261225@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20261227T110000Z
+DTEND:20261227T113000Z
+SUMMARY:Lucky Gacha draw: Aran Ojiro
+DESCRIPTION:Join Lucky Gacha in the game before this time. You can win Aran
+  Ojiro (Winter Sports).\nDraw: Dec 27\, 2026\, 20:00 Japan time.\n\nCard: 
+ https://fly-high-hub.pages.dev/#wiki/player-5703\nAll events: https://fly-
+ high-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/player-5703
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:events-jp-20270101T1200-start@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20270101T030000Z
+DTEND:20270101T033000Z
+SUMMARY:New event: New Year Missions
+DESCRIPTION:From Jan 1\, 2027\, 12:00 Japan time:\n- New Year Missions (Fes
+ tival)\, until Jan 14\, 2027\n\nRewards: https://fly-high-hub.pages.dev/#w
+ iki/events
+URL:https://fly-high-hub.pages.dev/#wiki/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-184-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20270106T210000Z
+DTEND:20270106T213000Z
+SUMMARY:Last day: Aran Ojiro banner
+DESCRIPTION:Ends Jan 7\, 2027\, 23:59 Japan time\, 18 hours after this entr
+ y starts.\nAran Ojiro (Winter Sports)\nThe SP event "Assemble! Winter Spor
+ ts" ends at the same time.\n\nCard: https://fly-high-hub.pages.dev/#wiki/p
+ layer-5703\nAll banners: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5703
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Aran Ojiro banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-186-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20270108T030000Z
+DTEND:20270108T033000Z
+SUMMARY:New banner: Koshi Sugawara (Winter Sports)
+DESCRIPTION:SP banner (Japan). This card is new.\nRuns until Jan 21\, 2027\
+ , 23:59 Japan time.\nThe SP event "Assemble! Winter Sports" runs on the sa
+ me days.\nLucky Gacha for this card: draw on Jan 10\, 2027\, 20:00 Japan t
+ ime.\n\nCard: https://fly-high-hub.pages.dev/#wiki/player-5704\nAll banner
+ s: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5704
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:events-jp-20270108T1200-start@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20270108T030000Z
+DTEND:20270108T033000Z
+SUMMARY:New event: Match Guess
+DESCRIPTION:From Jan 8\, 2027\, 12:00 Japan time:\n- Match Guess\, until Ja
+ n 21\, 2027\n\nRewards: https://fly-high-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lucky-jp-5704-20270108@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20270110T110000Z
+DTEND:20270110T113000Z
+SUMMARY:Lucky Gacha draw: Koshi Sugawara
+DESCRIPTION:Join Lucky Gacha in the game before this time. You can win Kosh
+ i Sugawara (Winter Sports).\nDraw: Jan 10\, 2027\, 20:00 Japan time.\n\nCa
+ rd: https://fly-high-hub.pages.dev/#wiki/player-5704\nAll events: https://
+ fly-high-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/player-5704
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:events-jp-20270114T2359-end@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20270113T210000Z
+DTEND:20270113T213000Z
+SUMMARY:Last day: New Year Missions
+DESCRIPTION:Ends Jan 14\, 2027\, 23:59 Japan time\, 18 hours after this ent
+ ry starts.\n- New Year Missions (Festival)\n- Use up Divine Lucky Bag. Wha
+ t is left turns into 300x Diamond.\n- Use up Silver Lucky Bag. It is gone 
+ after that.\n- Use up Radiant Recruit Ticket. What is left turns into 1000
+ x Gold.\n\nRewards: https://fly-high-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-jp-186-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20270120T210000Z
+DTEND:20270120T213000Z
+SUMMARY:Last day: Koshi Sugawara banner
+DESCRIPTION:Ends Jan 21\, 2027\, 23:59 Japan time\, 18 hours after this ent
+ ry starts.\nKoshi Sugawara (Winter Sports)\nThe SP event "Assemble! Winter
+  Sports" ends at the same time.\n\nCard: https://fly-high-hub.pages.dev/#w
+ iki/player-5704\nAll banners: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5704
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Koshi Sugawara banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:events-jp-20270121T2359-end@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20270120T210000Z
+DTEND:20270120T213000Z
+SUMMARY:Last day: Match Guess
+DESCRIPTION:Ends Jan 21\, 2027\, 23:59 Japan time\, 18 hours after this ent
+ ry starts.\n- Match Guess\n\nRewards: https://fly-high-hub.pages.dev/#wiki
+ /events
+URL:https://fly-high-hub.pages.dev/#wiki/events
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

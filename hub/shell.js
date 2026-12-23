@@ -146,6 +146,7 @@
   Object.assign(ALIAS, { pick: "me/pick", "which-sp": "me/pick", "welche-sp": "me/pick" });   // Auswahl-Banner (23.12.2026)
   // "For you" (15.12.2026)
   Object.assign(ALIAS, { "for-you": "me/for-you", me: "me/for-you", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", club: "me/club", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
+  ALIAS.calendar = ALIAS.kalender = "wiki/events";   // darüber öffnet hub/calendar.js das Fenster „In meinen Kalender“
   Object.assign(ALIAS, { client: "client/download", "hfh-client": "client/download", download: "client/download", launcher: "client/download", "client-download": "client/download" });
   const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
   const ART_LIST = { player: "wiki/players", memory: "wiki/memories", coach: "wiki/coaches", school: "wiki/schools", bond: "wiki/bonds", collection: "wiki/bonds" };
@@ -577,7 +578,7 @@
         const A = AREAS[a], open = a === act || openAreas.has(a), cu = a === act && !(id0 && prefs.tabs[id0] && !curArea);
         h += `<div class="area${open ? " open" : ""}${cu ? " cur" : ""}" data-k="${a}" data-a="${a}"><a href="#${a}"><span class="ico">${A.ico}</span>${A[L()]}<i class="chev"></i></a><ul>${pageList(a, id0)}</ul></div>`;
       });
-      h += dcCard();
+      h += dcCard() + (window.HFHWrong ? HFHWrong.html("side") : "");
     }
     document.body.classList.toggle("noside", !full);
     const ver = verText();
@@ -1023,10 +1024,12 @@
     const good = led ? top.filter(r => !ld.includes(r)) : top;
     if (good.length) h += `${led ? "" : `<h2>${t.start}</h2>`}<div class="cards">${good.map(r => card(r)).join("")}</div>`;
     const heads = grouped(pagesOf(a)), groups = heads ? [...new Set(rs.filter(r => own || !r[7]).map(r => r[2]))] : [""];
-    if (!colsA) groups.forEach(g => {
-      const list = rs.filter(r => (own || !r[7]) && (!heads || r[2] === g)); if (!list.length) return;
-      h += `<h2>${g && GROUPS[g] ? GROUPS[g][de ? 0 : 1] : (top.length ? t.more : "")}</h2><div class="cards${top.length ? " rows" : ""}">${list.map(r => card(r)).join("")}</div>`;
+    const lists = colsA ? [] : groups.map(g => [g, rs.filter(r => (own || !r[7]) && (!heads || r[2] === g))]).filter(x => x[1].length);
+    const cal = a === "events" && rs.length && window.HFHCal ? HFHCal.card() : "";   // Kalender-Abo: genau einmal, auch mit eigenem Menü (dann kann es keine oder mehrere Gruppen geben)
+    lists.forEach(([g, list], i) => {
+      h += `<h2>${g && GROUPS[g] ? GROUPS[g][de ? 0 : 1] : (top.length ? t.more : "")}</h2><div class="cards${top.length ? " rows" : ""}">${list.map(r => card(r)).join("")}${i === lists.length - 1 ? cal : ""}</div>`;
     });
+    if (cal && !lists.length) h += `<div class="cards">${cal}</div>`;
     h += dcCard();
     h += `<a class="back" href="#wiki/home">${t.back}</a>`;
     if (a === "pulls") {
@@ -1035,6 +1038,7 @@
         (de ? "Banner, Planung und weitere Rechner" : "Banners, planning and more calculators") +
         "</summary>" + h.slice(first) + "</details>";
     }
+    if (window.HFHWrong) h = HFHWrong.html("head") + h + HFHWrong.html("end");   // „Stimmt nicht?“ (hub/wrong.js)
     if (areaEl.__h !== h) {
       areaEl.__h = h; areaEl.innerHTML = h;
       if (a === "pulls") renderBudget(de);
@@ -1369,7 +1373,12 @@
     const id = curId();
     return { app: cur, id, art: cur === "wiki" && ART.test(sub[cur] || ""), name: nm(r), desc: L() === "de" ? r.dde : r.den, video: !!(TABVID[id] || TABVID[r.id]), frame: frames[cur] };
   }
-  window.HFHShell = { reloadFrames, page: pageInfo, video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
+  // Für „Stimmt nicht?“ (hub/wrong.js): Adresse und Name der offenen Seite, anders als pageInfo auch auf Übersichten und bevor die App fertig ist
+  function where() {
+    const r = currentRoute(), art = !curArea && cur === "wiki" && ART.test(sub.wiki || "") ? artTitle() : "";
+    return { app: curArea ? "" : cur, addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
+  }
+  window.HFHShell = { reloadFrames, page: pageInfo, where, video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
   addEventListener("hfh:acct-applied", e => {
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();
@@ -1405,6 +1414,8 @@
     addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
     addEventListener("hfh:acct-applied", () => setTimeout(check, 500));
   })();
-  setInterval(() => { if (cur && !curArea) syncSub(cur); paint(); }, 1000);   // Sprachwahl/Artikelwechsel in der App mitbekommen
+  // Sprachwahl/Artikelwechsel in der App mitbekommen. Nicht, solange sie noch lädt: dann steht sie auf ihrer eigenen Startseite, und die Hülle hielt
+  // das für die Wahl des Nutzers. Kam der Konto-Abgleich dazwischen, landete man statt auf „Worauf sparen?“ auf „Für dich“ (23.12.2026)
+  setInterval(() => { if (cur && !curArea && ready[cur]) syncSub(cur); paint(); }, 1000);
   addEventListener("storage", e => { if (e.key === PREF_KEY) { prefs = loadPrefs(); applyPrefs(); } if (e.key === PIN_KEY) pinChanged(); if (e.key === "hfh:lang" || e.key === "hfhtools:lang" || e.key === "hfh:pro") { side.__h = bar.__h = null; paint(); } });
 })();

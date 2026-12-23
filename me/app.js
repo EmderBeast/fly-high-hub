@@ -290,6 +290,10 @@
         peakF = x.peakF; ccF = x.ccF;
         const ss = HFHKonto.skillSums(cap); for (const id in ss) if (ss[id]) sk.set(+id, ss[id]);
       } catch (e) { /* alter Mitschnitt ohne 0x0B01 */ }
+    } else {   // Peak hat den Mitschnitt schon übernommen und gelöscht: „Mein Account“ hat die Aufstellungen noch (cc/konten.js), bis etwas Neueres ohne Aufstellungen dazukommt (Scan-Datei)
+      const own = (pr && pr.mine && pr.mine.own) || {}, tm = own.teams, list = tm && tm.game === own.game && Array.isArray(tm.list) ? tm.list : [];
+      const x = HFHSave.fromAccount({ players: [], formations: list.filter(f => f && [f.court, f.bench, f.uses].every(Array.isArray)) });
+      peakF = x.peakF; ccF = x.ccF;
     }
     const kr = ls.get('hfh:konto:res', null), res = Object.assign({}, (kr && kr.res) || {});
     if (P.dia != null && P.dia !== '') res.diamonds = +P.dia;

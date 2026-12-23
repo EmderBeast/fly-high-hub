@@ -1,0 +1,632 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Fly High Hub//Banners and Events//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Fly High Hub Global
+X-WR-CALDESC:Banners\, big events and last days in Haikyu!! Fly High (Globa
+ l). Dates come from the game files\, no predictions. A game update can sti
+ ll change them. https://fly-high-hub.pages.dev/#calendar
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:banner-gl-144-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261027T120000Z
+DTEND:20261027T123000Z
+SUMMARY:Last day: Shoyo Hinata banner
+DESCRIPTION:Ends Oct 28\, 2026\, 05:59 UTC\, 18 hours after this entry star
+ ts.\nShoyo Hinata (Jazz)\n\nCard: https://fly-high-hub.pages.dev/#wiki/pla
+ yer-5901\nAll banners: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5901
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Shoyo Hinata banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-148-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261028T060000Z
+DTEND:20261028T063000Z
+SUMMARY:New banner: Yu Nishinoya (Jazz)
+DESCRIPTION:SP banner "Jazz Big Band" (Global). This card is new.\nRuns unt
+ il Nov 11\, 2026\, 05:59 UTC.\n\nCard: https://fly-high-hub.pages.dev/#wik
+ i/player-5903\nAll banners: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5903
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-8024-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261103T120000Z
+DTEND:20261103T123000Z
+SUMMARY:Last day: Kanji Koganegawa banner
+DESCRIPTION:Ends Nov 4\, 2026\, 05:59 UTC\, 18 hours after this entry start
+ s.\nKanji Koganegawa (Sports Festival)\n\nCard: https://fly-high-hub.pages
+ .dev/#wiki/player-5402\nAll banners: https://fly-high-hub.pages.dev/#wiki/
+ banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5402
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Kanji Koganegawa banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-148-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261110T120000Z
+DTEND:20261110T123000Z
+SUMMARY:Last day: Yu Nishinoya banner
+DESCRIPTION:Ends Nov 11\, 2026\, 05:59 UTC\, 18 hours after this entry star
+ ts.\nYu Nishinoya (Jazz)\n\nCard: https://fly-high-hub.pages.dev/#wiki/pla
+ yer-5903\nAll banners: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5903
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Yu Nishinoya banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-150-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261111T060000Z
+DTEND:20261111T063000Z
+SUMMARY:New banner: Takanobu Aone (After-School)
+DESCRIPTION:SP banner "Leisurely Vacation" (Global). This card is new.\nRun
+ s until Nov 25\, 2026\, 05:59 UTC.\n\nCard: https://fly-high-hub.pages.dev
+ /#wiki/player-5103\nAll banners: https://fly-high-hub.pages.dev/#wiki/bann
+ ers
+URL:https://fly-high-hub.pages.dev/#wiki/player-5103
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-152-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261118T060000Z
+DTEND:20261118T063000Z
+SUMMARY:New banner: Kenji Futakuchi (After-School)
+DESCRIPTION:SP banner "Leisurely Vacation" (Global). This card is new.\nRun
+ s until Dec 2\, 2026\, 05:59 UTC.\n\nCard: https://fly-high-hub.pages.dev/
+ #wiki/player-5104\nAll banners: https://fly-high-hub.pages.dev/#wiki/banne
+ rs
+URL:https://fly-high-hub.pages.dev/#wiki/player-5104
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-150-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261124T120000Z
+DTEND:20261124T123000Z
+SUMMARY:Last day: Takanobu Aone banner
+DESCRIPTION:Ends Nov 25\, 2026\, 05:59 UTC\, 18 hours after this entry star
+ ts.\nTakanobu Aone (After-School)\n\nCard: https://fly-high-hub.pages.dev/
+ #wiki/player-5103\nAll banners: https://fly-high-hub.pages.dev/#wiki/banne
+ rs
+URL:https://fly-high-hub.pages.dev/#wiki/player-5103
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Takanobu Aone banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-154-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261125T060000Z
+DTEND:20261125T063000Z
+SUMMARY:New banner: Wakatoshi Ushijima (Blazing Beach)
+DESCRIPTION:SP banner "Blazing Hot Summer Battle" (Global). This card is ne
+ w.\nRuns until Dec 9\, 2026\, 05:59 UTC.\nThe SP event "Blazing Hot Summer
+  Battle" runs on the same days.\nLucky Gacha for this card: draw on Nov 27
+ \, 2026\, 20:00 UTC.\n\nCard: https://fly-high-hub.pages.dev/#wiki/player-
+ 5204\nAll banners: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5204
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:events-gl-20261125T0600-start@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20261125T060000Z
+DTEND:20261125T063000Z
+SUMMARY:New events: BBQ Showdown\, Freedom Championship +1 more
+DESCRIPTION:From Nov 25\, 2026\, 06:00 UTC:\n- BBQ Showdown\, until Dec 9\,
+  2026\n- Freedom Championship\, until Dec 23\, 2026\n- Themed Season (Batt
+ le Pass)\, until Dec 23\, 2026\n\nRewards: https://fly-high-hub.pages.dev/
+ #wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lucky-gl-5204-20261125@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20261127T200000Z
+DTEND:20261127T203000Z
+SUMMARY:Lucky Gacha draw: Wakatoshi Ushijima
+DESCRIPTION:Join Lucky Gacha in the game before this time. You can win Waka
+ toshi Ushijima (Blazing Beach).\nDraw: Nov 27\, 2026\, 20:00 UTC.\n\nCard:
+  https://fly-high-hub.pages.dev/#wiki/player-5204\nAll events: https://fly
+ -high-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/player-5204
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-152-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261201T120000Z
+DTEND:20261201T123000Z
+SUMMARY:Last day: Kenji Futakuchi banner
+DESCRIPTION:Ends Dec 2\, 2026\, 05:59 UTC\, 18 hours after this entry start
+ s.\nKenji Futakuchi (After-School)\n\nCard: https://fly-high-hub.pages.dev
+ /#wiki/player-5104\nAll banners: https://fly-high-hub.pages.dev/#wiki/bann
+ ers
+URL:https://fly-high-hub.pages.dev/#wiki/player-5104
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Kenji Futakuchi banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-8025-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261202T060000Z
+DTEND:20261202T063000Z
+SUMMARY:Rerun banner: Toru Oikawa (School Festival)
+DESCRIPTION:SP banner "Enjoy the Fun! School Festival" (Global). This card 
+ is back.\nRuns until Dec 16\, 2026\, 05:59 UTC.\n\nCard: https://fly-high-
+ hub.pages.dev/#wiki/player-5501\nAll banners: https://fly-high-hub.pages.d
+ ev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5501
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-154-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261208T120000Z
+DTEND:20261208T123000Z
+SUMMARY:Last day: Wakatoshi Ushijima banner
+DESCRIPTION:Ends Dec 9\, 2026\, 05:59 UTC\, 18 hours after this entry start
+ s.\nWakatoshi Ushijima (Blazing Beach)\nThe SP event "Blazing Hot Summer B
+ attle" ends at the same time.\n\nCard: https://fly-high-hub.pages.dev/#wik
+ i/player-5204\nAll banners: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5204
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Wakatoshi Ushijima banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:events-gl-20261209T0559-end@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20261208T120000Z
+DTEND:20261208T123000Z
+SUMMARY:Last day: BBQ Showdown
+DESCRIPTION:Ends Dec 9\, 2026\, 05:59 UTC\, 18 hours after this entry start
+ s.\n- BBQ Showdown\n\nRewards: https://fly-high-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-155-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261209T060000Z
+DTEND:20261209T063000Z
+SUMMARY:New banner: Kenjiro Shirabu (Blazing Beach)
+DESCRIPTION:SP banner "Blazing Hot Summer Battle" (Global). This card is ne
+ w.\nRuns until Dec 23\, 2026\, 05:59 UTC.\nThe SP event "Blazing Hot Summe
+ r Battle" runs on the same days.\nLucky Gacha for this card: draw on Dec 1
+ 1\, 2026\, 20:00 UTC.\n\nCard: https://fly-high-hub.pages.dev/#wiki/player
+ -5205\nAll banners: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5205
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:events-gl-20261209T0600-start@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20261209T060000Z
+DTEND:20261209T063000Z
+SUMMARY:New event: Match Guess
+DESCRIPTION:From Dec 9\, 2026\, 06:00 UTC:\n- Match Guess\, until Dec 23\, 
+ 2026\n\nRewards: https://fly-high-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lucky-gl-5205-20261209@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20261211T200000Z
+DTEND:20261211T203000Z
+SUMMARY:Lucky Gacha draw: Kenjiro Shirabu
+DESCRIPTION:Join Lucky Gacha in the game before this time. You can win Kenj
+ iro Shirabu (Blazing Beach).\nDraw: Dec 11\, 2026\, 20:00 UTC.\n\nCard: ht
+ tps://fly-high-hub.pages.dev/#wiki/player-5205\nAll events: https://fly-hi
+ gh-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/player-5205
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-8025-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261215T120000Z
+DTEND:20261215T123000Z
+SUMMARY:Last day: Toru Oikawa banner
+DESCRIPTION:Ends Dec 16\, 2026\, 05:59 UTC\, 18 hours after this entry star
+ ts.\nToru Oikawa (School Festival)\n\nCard: https://fly-high-hub.pages.dev
+ /#wiki/player-5501\nAll banners: https://fly-high-hub.pages.dev/#wiki/bann
+ ers
+URL:https://fly-high-hub.pages.dev/#wiki/player-5501
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Toru Oikawa banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-8026-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261216T060000Z
+DTEND:20261216T063000Z
+SUMMARY:Rerun banner: Hajime Iwaizumi (School Festival)
+DESCRIPTION:SP banner "Enjoy the Fun! School Festival" (Global). This card 
+ is back.\nRuns until Dec 30\, 2026\, 05:59 UTC.\n\nCard: https://fly-high-
+ hub.pages.dev/#wiki/player-5502\nAll banners: https://fly-high-hub.pages.d
+ ev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5502
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-155-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261222T120000Z
+DTEND:20261222T123000Z
+SUMMARY:Last day: Kenjiro Shirabu banner
+DESCRIPTION:Ends Dec 23\, 2026\, 05:59 UTC\, 18 hours after this entry star
+ ts.\nKenjiro Shirabu (Blazing Beach)\nThe SP event "Blazing Hot Summer Bat
+ tle" ends at the same time.\n\nCard: https://fly-high-hub.pages.dev/#wiki/
+ player-5205\nAll banners: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5205
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Kenjiro Shirabu banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:events-gl-20261223T0559-end@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20261222T120000Z
+DTEND:20261222T123000Z
+SUMMARY:Last day: Match Guess\, Freedom Championship +1 more
+DESCRIPTION:Ends Dec 23\, 2026\, 05:59 UTC\, 18 hours after this entry star
+ ts.\n- Match Guess\n- Freedom Championship\n- Themed Season (Battle Pass)\
+ n\nRewards: https://fly-high-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-156-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261223T060000Z
+DTEND:20261223T063000Z
+SUMMARY:New banner: Takahiro Hanamaki (Blazing Beach)
+DESCRIPTION:SP banner "Blazing Hot Summer Battle" (Global). This card is ne
+ w.\nRuns until Jan 6\, 2027\, 05:59 UTC.\n\nCard: https://fly-high-hub.pag
+ es.dev/#wiki/player-5206\nAll banners: https://fly-high-hub.pages.dev/#wik
+ i/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5206
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-157-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261223T060000Z
+DTEND:20261223T063000Z
+SUMMARY:New banner: Morisuke Yaku (Fireworks Festival)
+DESCRIPTION:SP banner "Fireworks Night" (Global). This card is new.\nRuns u
+ ntil Jan 6\, 2027\, 05:59 UTC.\nThe SP event "Fireworks Night" runs on the
+  same days.\nLucky Gacha for this card: draw on Dec 25\, 2026\, 20:00 UTC.
+ \n\nCard: https://fly-high-hub.pages.dev/#wiki/player-5303\nAll banners: h
+ ttps://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5303
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-8702-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261223T060000Z
+DTEND:20261223T063000Z
+SUMMARY:Banner: Supreme Select Recruit
+DESCRIPTION:SP Select banner "Supreme Select Recruit" (Global).\nRuns until
+  Jan 20\, 2027\, 05:59 UTC.\nCards: Shoyo Hinata (Sakura)\, Kenma Kozume (
+ Sakura)\, Ryunosuke Tanaka (Sakura)\, Taketora Yamamoto (Sakura)\, Yu Nish
+ inoya (After-School)\, Koshi Sugawara (After-School)\, Kotaro Bokuto (Blaz
+ ing Beach)\, Keiji Akaashi (Blazing Beach)\, Takanobu Aone (Blazing Beach)
+ \, Kei Tsukishima (Fireworks Festival)\, Tetsuro Kuroo (Fireworks Festival
+ )\, Akira Kunimi (Sports Festival)\, Kanji Koganegawa (Sports Festival)\, 
+ Toru Oikawa (School Festival)\, Hajime Iwaizumi (School Festival)\, Wakato
+ shi Ushijima (School Festival)\, Hitoshi Ginjima (Cleanup)\, Satori Tendo 
+ (Winter Break)\, Atsumu Miya (Winter Break)\, Osamu Miya (Winter Break)\, 
+ Korai Hoshiumi (Winter Sports)\, Sachiro Hirugami (Winter Sports)\, Kenma 
+ Kozume (Term-End)\, Lev Haiba (Term-End)\, Shoyo Hinata (Jazz)\, Tobio Kag
+ eyama (Jazz)\, Yu Nishinoya (Jazz)\n\nAll banners: https://fly-high-hub.pa
+ ges.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/banners
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:events-gl-20261223T0600-start@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20261223T060000Z
+DTEND:20261223T063000Z
+SUMMARY:New events: Winter Trial\, Winter Treasure Hunt +2 more
+DESCRIPTION:From Dec 23\, 2026\, 06:00 UTC:\n- Winter Trial (Festival)\, un
+ til Jan 20\, 2027\n- Winter Treasure Hunt\, until Jan 20\, 2027\n- Reserve
+  Match\, until Jan 20\, 2027\n- Themed Season (Battle Pass)\, until Jan 20
+ \, 2027\n\nRewards: https://fly-high-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lucky-gl-5303-20261223@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20261225T200000Z
+DTEND:20261225T203000Z
+SUMMARY:Lucky Gacha draw: Morisuke Yaku
+DESCRIPTION:Join Lucky Gacha in the game before this time. You can win Mori
+ suke Yaku (Fireworks Festival).\nDraw: Dec 25\, 2026\, 20:00 UTC.\n\nCard:
+  https://fly-high-hub.pages.dev/#wiki/player-5303\nAll events: https://fly
+ -high-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/player-5303
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-8026-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261229T120000Z
+DTEND:20261229T123000Z
+SUMMARY:Last day: Hajime Iwaizumi banner
+DESCRIPTION:Ends Dec 30\, 2026\, 05:59 UTC\, 18 hours after this entry star
+ ts.\nHajime Iwaizumi (School Festival)\n\nCard: https://fly-high-hub.pages
+ .dev/#wiki/player-5502\nAll banners: https://fly-high-hub.pages.dev/#wiki/
+ banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5502
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Hajime Iwaizumi banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-8027-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20261230T060000Z
+DTEND:20261230T063000Z
+SUMMARY:Rerun banner: Wakatoshi Ushijima (School Festival)
+DESCRIPTION:SP banner "Enjoy the Fun! School Festival" (Global). This card 
+ is back.\nRuns until Jan 13\, 2027\, 05:59 UTC.\n\nCard: https://fly-high-
+ hub.pages.dev/#wiki/player-5503\nAll banners: https://fly-high-hub.pages.d
+ ev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5503
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-156-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20270105T120000Z
+DTEND:20270105T123000Z
+SUMMARY:Last day: Takahiro Hanamaki banner
+DESCRIPTION:Ends Jan 6\, 2027\, 05:59 UTC\, 18 hours after this entry start
+ s.\nTakahiro Hanamaki (Blazing Beach)\n\nCard: https://fly-high-hub.pages.
+ dev/#wiki/player-5206\nAll banners: https://fly-high-hub.pages.dev/#wiki/b
+ anners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5206
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Takahiro Hanamaki banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-157-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20270105T120000Z
+DTEND:20270105T123000Z
+SUMMARY:Last day: Morisuke Yaku banner
+DESCRIPTION:Ends Jan 6\, 2027\, 05:59 UTC\, 18 hours after this entry start
+ s.\nMorisuke Yaku (Fireworks Festival)\nThe SP event "Fireworks Night" end
+ s at the same time.\n\nCard: https://fly-high-hub.pages.dev/#wiki/player-5
+ 303\nAll banners: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5303
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Morisuke Yaku banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-158-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20270106T060000Z
+DTEND:20270106T063000Z
+SUMMARY:New banner: Shinsuke Kita (Fireworks Festival)
+DESCRIPTION:SP banner "Fireworks Night" (Global). This card is new.\nRuns u
+ ntil Jan 20\, 2027\, 05:59 UTC.\nThe SP event "Fireworks Night" runs on th
+ e same days.\nLucky Gacha for this card: draw on Jan 8\, 2027\, 20:00 UTC.
+ \n\nCard: https://fly-high-hub.pages.dev/#wiki/player-5304\nAll banners: h
+ ttps://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5304
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lucky-gl-5304-20270106@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20270108T200000Z
+DTEND:20270108T203000Z
+SUMMARY:Lucky Gacha draw: Shinsuke Kita
+DESCRIPTION:Join Lucky Gacha in the game before this time. You can win Shin
+ suke Kita (Fireworks Festival).\nDraw: Jan 8\, 2027\, 20:00 UTC.\n\nCard: 
+ https://fly-high-hub.pages.dev/#wiki/player-5304\nAll events: https://fly-
+ high-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/player-5304
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-8027-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20270112T120000Z
+DTEND:20270112T123000Z
+SUMMARY:Last day: Wakatoshi Ushijima banner
+DESCRIPTION:Ends Jan 13\, 2027\, 05:59 UTC\, 18 hours after this entry star
+ ts.\nWakatoshi Ushijima (School Festival)\n\nCard: https://fly-high-hub.pa
+ ges.dev/#wiki/player-5503\nAll banners: https://fly-high-hub.pages.dev/#wi
+ ki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5503
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Wakatoshi Ushijima banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-8028-start@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20270113T060000Z
+DTEND:20270113T063000Z
+SUMMARY:Rerun banner: Satori Tendo (Winter Break)
+DESCRIPTION:SP banner "Winter Break\, Eat Your Fill!" (Global). This card i
+ s back.\nRuns until Jan 27\, 2027\, 05:59 UTC.\n\nCard: https://fly-high-h
+ ub.pages.dev/#wiki/player-5601\nAll banners: https://fly-high-hub.pages.de
+ v/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5601
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-158-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20270119T120000Z
+DTEND:20270119T123000Z
+SUMMARY:Last day: Shinsuke Kita banner
+DESCRIPTION:Ends Jan 20\, 2027\, 05:59 UTC\, 18 hours after this entry star
+ ts.\nShinsuke Kita (Fireworks Festival)\nThe SP event "Fireworks Night" en
+ ds at the same time.\n\nCard: https://fly-high-hub.pages.dev/#wiki/player-
+ 5304\nAll banners: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/player-5304
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Shinsuke Kita banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-8702-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20270119T120000Z
+DTEND:20270119T123000Z
+SUMMARY:Last day: Supreme Select Recruit banner
+DESCRIPTION:Ends Jan 20\, 2027\, 05:59 UTC\, 18 hours after this entry star
+ ts.\nCards: Shoyo Hinata (Sakura)\, Kenma Kozume (Sakura)\, Ryunosuke Tana
+ ka (Sakura)\, Taketora Yamamoto (Sakura)\, Yu Nishinoya (After-School)\, K
+ oshi Sugawara (After-School)\, Kotaro Bokuto (Blazing Beach)\, Keiji Akaas
+ hi (Blazing Beach)\, Takanobu Aone (Blazing Beach)\, Kei Tsukishima (Firew
+ orks Festival)\, Tetsuro Kuroo (Fireworks Festival)\, Akira Kunimi (Sports
+  Festival)\, Kanji Koganegawa (Sports Festival)\, Toru Oikawa (School Fest
+ ival)\, Hajime Iwaizumi (School Festival)\, Wakatoshi Ushijima (School Fes
+ tival)\, Hitoshi Ginjima (Cleanup)\, Satori Tendo (Winter Break)\, Atsumu 
+ Miya (Winter Break)\, Osamu Miya (Winter Break)\, Korai Hoshiumi (Winter S
+ ports)\, Sachiro Hirugami (Winter Sports)\, Kenma Kozume (Term-End)\, Lev 
+ Haiba (Term-End)\, Shoyo Hinata (Jazz)\, Tobio Kageyama (Jazz)\, Yu Nishin
+ oya (Jazz)\n\nAll banners: https://fly-high-hub.pages.dev/#wiki/banners
+URL:https://fly-high-hub.pages.dev/#wiki/banners
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Supreme Select Recruit banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:events-gl-20270120T0559-end@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20270119T120000Z
+DTEND:20270119T123000Z
+SUMMARY:Last day: Winter Trial\, Winter Treasure Hunt +1 more
+DESCRIPTION:Ends Jan 20\, 2027\, 05:59 UTC\, 18 hours after this entry star
+ ts.\n- Winter Trial (Festival)\n- Winter Treasure Hunt\n- Themed Season (B
+ attle Pass)\n- Use up Volleyball Coin (Winter). It is gone after that.\n- 
+ Use up Golden Volleyball Coin (Winter). It is gone after that.\n\nRewards:
+  https://fly-high-hub.pages.dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:events-gl-20270120T0600-start@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20270120T060000Z
+DTEND:20270120T063000Z
+SUMMARY:New event: Themed Season (Battle Pass)
+DESCRIPTION:From Jan 20\, 2027\, 06:00 UTC:\n- Themed Season (Battle Pass)\
+ , until Feb 17\, 2027\n\nRewards: https://fly-high-hub.pages.dev/#wiki/eve
+ nts
+URL:https://fly-high-hub.pages.dev/#wiki/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:events-gl-20270120T2359-end@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20270120T060000Z
+DTEND:20270120T063000Z
+SUMMARY:Last day: Reserve Match
+DESCRIPTION:Ends Jan 20\, 2027\, 23:59 UTC\, 18 hours after this entry star
+ ts.\n- Reserve Match\n\nRewards: https://fly-high-hub.pages.dev/#wiki/even
+ ts
+URL:https://fly-high-hub.pages.dev/#wiki/events
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:banner-gl-8028-end@fly-high-hub.pages.dev
+DTSTAMP:20261126T000000Z
+DTSTART:20270126T120000Z
+DTEND:20270126T123000Z
+SUMMARY:Last day: Satori Tendo banner
+DESCRIPTION:Ends Jan 27\, 2027\, 05:59 UTC\, 18 hours after this entry star
+ ts.\nSatori Tendo (Winter Break)\n\nCard: https://fly-high-hub.pages.dev/#
+ wiki/player-5601\nAll banners: https://fly-high-hub.pages.dev/#wiki/banner
+ s
+URL:https://fly-high-hub.pages.dev/#wiki/player-5601
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Last day: Satori Tendo banner
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:events-gl-20270217T0559-end@fly-high-hub.pages.dev
+DTSTAMP:20261129T000000Z
+DTSTART:20270216T120000Z
+DTEND:20270216T123000Z
+SUMMARY:Last day: Themed Season (Battle Pass)
+DESCRIPTION:Ends Feb 17\, 2027\, 05:59 UTC\, 18 hours after this entry star
+ ts.\n- Themed Season (Battle Pass)\n\nRewards: https://fly-high-hub.pages.
+ dev/#wiki/events
+URL:https://fly-high-hub.pages.dev/#wiki/events
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
