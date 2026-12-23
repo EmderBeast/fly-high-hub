@@ -290,7 +290,8 @@
       } catch (e) { /* alter Mitschnitt ohne 0x0B01 */ }
     } else {   // CC und Peak haben den Mitschnitt übernommen und gelöscht: die Notiz dazu hat die Aufstellungen noch (cc/kontotake.js). Nicht, wenn im CC-Simulator ein anderer Account offen ist
       const last = ls.get('hfh:konto:last', null), acc = ls.get('hfh-cc-sim-v1:accounts', null);
-      const x = HFHSave.fromAccount({ players: [], formations: (last && (!acc || last.acc === acc.cur) && last.teams) || [] });
+      const teams = ((last && (!acc || last.acc === acc.cur) && last.teams) || []).filter(f => f.court.some(id => id && ro && ro[id]));   // ein neuer, leerer Account kann die Nummer eines gelöschten bekommen
+      const x = HFHSave.fromAccount({ players: [], formations: teams });
       peakF = x.peakF; ccF = x.ccF;
     }
     const kr = ls.get('hfh:konto:res', null), res = Object.assign({}, (kr && kr.res) || {});
