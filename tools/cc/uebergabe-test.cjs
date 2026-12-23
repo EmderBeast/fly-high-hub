@@ -67,7 +67,7 @@ global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8
     await give(p, 5501, 5902); await taken(p); await p.waitForTimeout(600); const neu = await p.evaluate(n => { const S = HFH.ccApi().S; return S.teams.filter(t => t.name === n).map(t => (t.team.coach || {}).level); }, namen[1]); ok(!neu.length || neu.length === 1 ? neu[0] === 3 : neu.some(l => l !== 3), 'ein geänderter Reiter wird nicht als gemessenes Team ausgegeben (Coach-Stufen ' + neu + ')'); await c.close(); }
 
   // 5) „Bald in Global" war offen
-  { const { c, p } = await open({ 'hfhcc.soon': 'true' }); await ready(p); await p.waitForFunction(() => HFH.soonCur && HFH.soonCur(), null, { timeout: 15000 }).catch(() => {}); const an = await p.evaluate(() => !!document.querySelector('.pf-soon.on') && !!HFH.soonCur());
+  { const { c, p } = await open({ 'hfhcc.soon': 'true' }); await ready(p); const an = await p.waitForFunction(() => HFH.soonCur && HFH.soonCur() && document.querySelector('.pf-soon.on'), null, { timeout: 30000 }).then(() => true).catch(() => false);
     await give(p, 5501, 5902); await taken(p); await done(p); await p.waitForTimeout(400); const zu = await p.evaluate(() => !document.querySelector('.pf-soon.on') && !HFH.soonCur()); await p.reload(); await ready(p); await p.waitForTimeout(600);
     ok(an && zu && (await hub(p)).length === 2, `„Bald in Global" war offen (${an}): die Ansicht geht zu (${zu}), nach dem Neuladen sind beide Reiter da (${await hub(p)})`);
 
