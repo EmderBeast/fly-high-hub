@@ -11,12 +11,15 @@
 // state: invited → open → done, sonst weg (abgelehnt, abgebrochen, nach 48 Stunden verfallen).
 // Sieger: wer sein Match gewonnen hat und der andere nicht; sonst mehr Sätze Vorsprung, dann mehr Punkte Vorsprung; sonst unentschieden.
 // Die Zahlen meldet der Client selbst. Deshalb nur zum Spaß, kein Preis und keine Rangliste daran hängen.
-import { json, err, userOf, ensurePeople, schema, readJson, rate, areFriends, blocked, uidOfCode, clean } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, readJson, uidOfCode, clean } from "../../../chat-api/people.js";
+import { take } from "../../../chat-api/limit.js";
+import { tables } from "../../../chat-api/once.js";
 
 const TTL = 48 * 36e5, KEEP = 60 * 864e5, OPEN_MAX = 20;
-export const ensureDuel = schema([
+export const ensureDuel = tables([
   `CREATE TABLE IF NOT EXISTS client_duels (id INTEGER PRIMARY KEY AUTOINCREMENT, a TEXT NOT NULL, b TEXT NOT NULL, state TEXT NOT NULL, server TEXT, at INTEGER NOT NULL, ra TEXT, rb TEXT, done INTEGER)`,
-  `CREATE INDEX IF NOT EXISTS client_duels_a ON client_duels(a, at)`, `CREATE INDEX IF NOT EXISTS client_duels_b ON client_duels(b, at)`
+  `CREATE INDEX IF NOT EXISTS client_duels_a ON client_duels(a, at)`, `CREATE INDEX IF NOT EXISTS client_duels_b ON client_duels(b, at)`,
+  `CREATE INDEX IF NOT EXISTS client_duels_old ON client_duels(state, at)`
 ]);
 const parse = s => { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
 export function winner(x, y) {      // 1 = x, -1 = y, 0 = unentschieden
@@ -47,31 +50,41 @@ export async function onRequest({ request: req, env }) {
     const now = Date.now();
     if (b.op === "invite") {
       if (u.ban) return err("banned", 403);
-      const o = await uidOfCode(db, b.code);
-      if (!o || o === u.id || !(await areFriends(db, u.id, o)) || await blocked(db, u.id, o)) return err("not_friends", 403);
-      const n = await db.prepare(`SELECT COUNT(*) AS n, SUM(CASE WHEN a IN (?1, ?2) AND b IN (?1, ?2) THEN 1 ELSE 0 END) AS pair FROM client_duels WHERE (a = ?1 OR b = ?1) AND state != 'done' AND at > ?3`).bind(u.id, o, now - TTL).first();
-      if (n.pair) return err("duel_open", 409);
-      if (n.n >= OPEN_MAX || !(await rate(db, u.id, "duel", 20, 36e5))) return err("limit", 429);
-      await db.batch([db.prepare(`DELETE FROM client_duels WHERE (state != 'done' AND at < ?) OR at < ?`).bind(now - TTL, now - KEEP),
-        db.prepare(`INSERT INTO client_duels (a, b, state, server, at) VALUES (?, ?, 'invited', ?, ?)`).bind(u.id, o, clean(b.server, 40), now)]);
-      return json({ duels: await duelsOf(db, u.id) });
+      const o = await uidOfCode(db, b.code); if (!o || o === u.id) return err("not_friends", 403);
+      const t = await take(db, u.id, "p-duel", 20, 36e5); if (!t) return err("limit", 429);
+      // eintragen nur, wenn es passt, und zwar in einem Zug: befreundet, nicht blockiert, zwischen beiden noch keins offen, nicht zu viele
+      const friends = `EXISTS (SELECT 1 FROM client_friends WHERE a = ?1 AND b = ?2 AND state = 'ok') AND NOT EXISTS (SELECT 1 FROM client_blocks WHERE (a = ?1 AND b = ?2) OR (a = ?2 AND b = ?1))`;
+      const open = `(SELECT COUNT(*) FROM client_duels WHERE (a = ?1 OR b = ?1) AND state != 'done')`, pair = `EXISTS (SELECT 1 FROM client_duels WHERE ((a = ?1 AND b = ?2) OR (a = ?2 AND b = ?1)) AND state != 'done')`;
+      const rs = await t.run(() => db.batch([
+        db.prepare(`DELETE FROM client_duels WHERE (state IN ('invited', 'open') AND at <= ?) OR (state = 'done' AND at < ?)`).bind(now - TTL, now - KEEP),
+        db.prepare(`SELECT ${friends} AS friends, ${pair} AS pair, ${open} AS n`).bind(u.id, o),
+        db.prepare(`INSERT INTO client_duels (a, b, state, server, at) SELECT ?1, ?2, 'invited', ?3, ?4 WHERE ${friends} AND NOT ${pair} AND ${open} < ?5`).bind(u.id, o, clean(b.server, 40), now, OPEN_MAX)]));
+      if (rs[2].meta.changes) return json({ duels: await duelsOf(db, u.id) });
+      await t.back(); const why = rs[1].results[0];
+      return !why.friends ? err("not_friends", 403) : why.pair ? err("duel_open", 409) : err("limit", 429);
     }
-    const d = await db.prepare(`SELECT * FROM client_duels WHERE id = ? AND (a = ? OR b = ?) AND state != 'done' AND at > ?`).bind(Math.floor(+b.id || 0), u.id, u.id, now - TTL).first();
-    if (!d) return err("not_found", 404);
-    const col = d.a === u.id ? "ra" : "rb";
+    const id = Math.floor(+b.id || 0), mine = `id = ?1 AND (a = ?2 OR b = ?2) AND state != 'done' AND at > ?3`, arg = [id, u.id, now - TTL], END = `LIKE '%"end":true%'`;
+    const read = db.prepare(`SELECT * FROM client_duels WHERE ${mine}`).bind(...arg);
     if (b.op === "accept") {
-      if (d.b !== u.id || d.state !== "invited") return err("not_found", 404);
-      await db.prepare(`UPDATE client_duels SET state = 'open', at = ? WHERE id = ? AND state = 'invited'`).bind(now, d.id).run();
+      const [, r] = await db.batch([db.prepare(`UPDATE client_duels SET state = 'open', at = ?4 WHERE ${mine} AND b = ?2 AND state = 'invited'`).bind(...arg, now), read]), d = r.results[0];
+      if (!d || d.b !== u.id) return err("not_found", 404);      // ein zweiter Klick auf „annehmen“ ändert nichts mehr
     } else if (b.op === "decline" || b.op === "cancel") {
-      if (parse(d.ra)?.end || parse(d.rb)?.end) return err("already_played", 409);     // wer schlecht spielt, kann es nicht verschwinden lassen
-      await db.prepare(`DELETE FROM client_duels WHERE id = ?`).bind(d.id).run();
+      // wer schlecht spielt, kann es nicht verschwinden lassen: mit einem Ergebnis geht Absagen nicht mehr, auch nicht im selben Moment
+      const [x, r] = await db.batch([db.prepare(`DELETE FROM client_duels WHERE ${mine} AND COALESCE(ra, '') NOT ${END} AND COALESCE(rb, '') NOT ${END}`).bind(...arg), read]);
+      if (!x.meta.changes) return r.results[0] ? err("already_played", 409) : err("not_found", 404);
     } else if (b.op === "live" || b.op === "score") {
-      if (d.state !== "open") return err("not_open", 409);
+      const d = await db.prepare(`SELECT * FROM client_duels WHERE id = ? AND (a = ? OR b = ?) AND (state = 'done' OR at > ?)`).bind(id, u.id, u.id, now - TTL).first(); if (!d) return err("not_found", 404);
+      const col = d.a === u.id ? "ra" : "rb";
+      if (d.state === "done") return json({ duels: await duelsOf(db, u.id) });   // beide Ergebnisse stehen schon fest (z. B. dieselbe Meldung noch einmal)
       const s = Array.isArray(b.sets) ? b.sets : [], r = { host: int(b.host, 999), guest: int(b.guest, 999), sets: [int(s[0], 9), int(s[1], 9)], at: now };
       if (b.op === "score") Object.assign(r, { win: !!b.win, end: true });
-      // das Ergebnis zählt einmal: danach ändert auch ein zweites Match nichts mehr
-      await db.prepare(`UPDATE client_duels SET ${col} = ? WHERE id = ? AND (${col} IS NULL OR ${col} NOT LIKE '%"end":true%')`).bind(JSON.stringify(r), d.id).run();
-      await db.prepare(`UPDATE client_duels SET state = 'done', done = ? WHERE id = ? AND state = 'open' AND ra LIKE '%"end":true%' AND rb LIKE '%"end":true%'`).bind(now, d.id).run();
+      // das Ergebnis zählt einmal: danach ändert auch ein zweites Match nichts mehr. Eintragen und abschließen in einem Zug
+      const rs = await db.batch([
+        db.prepare(`UPDATE client_duels SET ${col} = ? WHERE id = ? AND state = 'open' AND COALESCE(${col}, '') NOT ${END}`).bind(JSON.stringify(r), d.id),
+        db.prepare(`UPDATE client_duels SET state = 'done', done = ? WHERE id = ? AND state = 'open' AND ra ${END} AND rb ${END}`).bind(now, d.id),
+        db.prepare(`SELECT state FROM client_duels WHERE id = ?`).bind(d.id)]), left = rs[2].results[0];
+      if (!left) return err("not_found", 404);                   // inzwischen abgesagt
+      if (left.state === "invited") return err("not_open", 409);
     } else return err("bad_op");
     return json({ duels: await duelsOf(db, u.id) });
   } catch (e) { console.log("duel:", String(e && e.message || e).slice(0, 200)); return err("server", 500); }
