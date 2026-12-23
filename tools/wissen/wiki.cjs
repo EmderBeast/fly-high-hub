@@ -1,5 +1,5 @@
 // Wiki-Teil des Bot- und Web-Chat-Wissens: ein Eintrag je Spieler, Memory, Coach, Bond, Kollektion, Schule und Exercising-Frage,
-// dazu Banner-/Release-Plan (Global + JP) und Geschenkcodes. Quelle: wiki/index.html, wiki/lib/{hfh-data,release,codes}.js.
+// dazu Banner-/Release-Plan (Global + JP) und Geschenkcodes. Quelle: wiki/lib/{exercising,hfh-data,release,codes}.js.
 // (bis 22.12.2026 tools/hub-wissen.cjs im Bot-Ordner, dort von Hand gestartet)
 "use strict";
 const fs = require("fs");
@@ -12,7 +12,7 @@ const rd = (f) => fs.readFileSync(path.join(dir, f), "utf8");
 const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
 for (const f of ["wiki/lib/hfh-data.js", "wiki/lib/release.js", "wiki/lib/codes.js"]) vm.runInContext(rd(f), ctx);
 const D = ctx.HFH_RAW, REL = ctx.HFH_REL, CODES = ctx.HFH_CODES;
-const html = rd("wiki/index.html");
+const html = rd("wiki/lib/exercising.js");
 
 const title = (s) => String(s || "").toLowerCase().replace(/(^|[\s(\-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());
 const fill = (desc, params) => String(desc || "").replace(/\\n/g, " ").replace(/\{(\d+)\}/g, (m, i) => (params && params[+i] != null ? params[+i] : m));

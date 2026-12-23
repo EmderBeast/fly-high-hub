@@ -1,6 +1,6 @@
 /* HFH Tools – globale Wiki-Suche oben in der Kopfleiste.
    Durchsucht Spieler (inkl. Skills), Memories, Coaches, Bonds/Kollektionen, Banner, Exercising-Fragen und die Seiten selbst.
-   Daten: window.HFH_RAW (lib/hfh-data.js), DATA (Exercising), #bannerData. Öffnen über window.HFHB (lib/builder.js). */
+   Daten: window.HFH_RAW (lib/hfh-data.js), DATA (lib/exercising.js), HFH_BANNER (lib/banner.js). Öffnen über window.HFHB (lib/builder.js). */
 (function () {
   "use strict";
   const $ = (s, r) => (r || document).querySelector(s);
@@ -64,7 +64,7 @@
       out.push({ g: "page", id: "sc" + sc, title: sc, sub: "", img: "", key: norm(sc), extra: "", go: () => goTab("school-" + sc.toLowerCase().replace(/[^a-z0-9]+/g, "-")) });
     }
     try {
-      const bd = JSON.parse(($("#bannerData") || {}).textContent || "{}");
+      const bd = window.HFH_BANNER || {};
       for (const b of bd.b || []) {
         const ch = (b[4] || []).map((x) => x[0]);
         out.push({ g: "ban", id: b[0] + b[3], title: b[3] + " (" + b[2] + ")", sub: ch.join(", ") + " · " + b[0].slice(0, 10) + " – " + b[1].slice(0, 10), img: "",

@@ -284,14 +284,14 @@ window.HFH_JPCHG.params = {
   const relBanners = (reg) => REL[reg].map((b) => ({ i: b.id, s: dOf(b.s), e: b.e ? dOf(b.e) : dOf(b.s), type: kindN(b.kind), title: (b.name[L()] || b.name.en || b.name.ja || ""), raw: true,
     ch: b.c.map((id) => ({ id, name: relName({ id, n: (RELC[id] || {}).n }) })) })).sort((x, y) => y.s - x.s);
 
-  // Banner aus #bannerData (Namen → Spieler-IDs) – nur, wenn kein Release-Plan geladen ist
+  // Banner aus lib/banner.js (Namen → Spieler-IDs) – nur, wenn kein Release-Plan geladen ist
   let BAN = null;
   function banners(reg) {
     if (REL) return relBanners(reg || "gl");
     if (BAN) return BAN;
     BAN = [];
     try {
-      const bd = JSON.parse(($("#bannerData") || {}).textContent || "{}"), ids = {};
+      const bd = window.HFH_BANNER || {}, ids = {};
       (bd.c || []).forEach((x) => { ids[x[1]] = x[0]; });
       BAN = (bd.b || []).map((b, i) => ({ i, s: new Date(b[0]), e: new Date(b[1]), type: b[2], title: b[3], ch: (b[4] || []).map((x) => ({ name: x[0], rar: x[1], id: ids[x[0]] })) }))
         .sort((x, y) => y.s - x.s);
