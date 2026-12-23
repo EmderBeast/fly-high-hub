@@ -17,11 +17,12 @@
 //   GET  /api/acct/login?back=#hash   → weiter zu Discord
 //   GET  /api/acct/callback           ← Discord kommt hierher zurück
 //   POST /api/acct/logout
-//   GET  /api/acct/sync?since=N       → {rev, items:[{k,v,rev}]}   (v null = gelöscht)
-//   POST /api/acct/sync {items:[{k,v}]} → {rev, prev}
+//   GET  /api/acct/sync?since=N&dev=…&uid=…  → {rev, now, items:[{k,v,rev,t}], got}   (v null = gelöscht; &also=["k"] = diese auf jeden Fall)
+//   POST /api/acct/sync {items:[{k,v,age}], since, dev, n, uid, done:[k]} → {ok, rev, now, items, got}   ok false = nichts geschrieben, items = Neueres
+//        ohne since (hub/account.js bis 23.12.2026): {items:[{k,v}]} → {rev, prev}   Wie das zusammenspielt, steht bei „Abgleich“
 //   GET  /api/acct/export             → alles als JSON-Datei
 //   GET  /api/acct/backups            → Liste der Sicherungen
-//   POST /api/acct/backups {label, data:{k:v}}  → neue Sicherung (höchstens 10, älteste fällt weg)
+//   POST /api/acct/backups {label, data:{k:v}}  → neue Sicherung (höchstens 10, älteste fällt weg; sehr große liegen in mehreren Teilen)
 //   GET  /api/acct/backup?id=N        → eine Sicherung
 //   POST /api/acct/delete {confirm:"DELETE"} → Konto mit allen Daten löschen
 
@@ -30,7 +31,8 @@ import { discordBase } from "../../../chat-api/bot.js";
 import { take, anon } from "../../../chat-api/limit.js";
 const COOKIE = "hfh_s", STATE_COOKIE = "hfh_os";
 const SESSION_DAYS = 180;
-const MAX_KEY = 160, MAX_VALUE = 1_000_000, MAX_TOTAL = 10_000_000, MAX_ITEMS = 200, MAX_BACKUPS = 10, ROWS_PER_STMT = 20;
+const MAX_KEY = 160, MAX_VALUE = 1_000_000, MAX_TOTAL = 10_000_000, MAX_ITEMS = 200, MAX_BACKUPS = 10, MAX_AUTO = 5, ROWS_PER_STMT = 32;
+const MAX_ROW = 1_900_000;   // D1 nimmt höchstens 2 MB je Zeile
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT, created INTEGER, seen INTEGER, rev INTEGER NOT NULL DEFAULT 0)`,
@@ -41,9 +43,15 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS backups (id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, t INTEGER, label TEXT, size INTEGER, data TEXT)`,
   `CREATE INDEX IF NOT EXISTS backups_uid ON backups(uid)`
 ];
+// Spalten, die nach dem ersten Anlegen dazukamen (users.sync: siehe „Abgleich“)
+const LATER = [`ALTER TABLE users ADD COLUMN sync TEXT`];
 let schemaOk = null;
 function ensureSchema(db) {
-  if (!schemaOk) schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; });
+  const all = async () => {
+    await db.batch(SCHEMA.map(s => db.prepare(s)));
+    for (const s of LATER) await db.prepare(s).run().catch(e => { if (!/duplicate column/i.test(String(e && e.message))) throw e; });   // gibt es schon
+  };
+  if (!schemaOk) schemaOk = all().catch(e => { schemaOk = null; throw e; });
   return schemaOk;
 }
 
@@ -73,7 +81,7 @@ async function currentUser(req, env) {
   const tok = cookies(req)[COOKIE]; if (!tok || tok.length > 100) return null;
   const th = await sha256(tok), now = Date.now();
   const row = await env.ACCOUNTS_DB.prepare(
-    `SELECT u.id, u.name, u.avatar, u.rev, u.created, s.expires FROM sessions s JOIN users u ON u.id = s.uid WHERE s.th = ?`
+    `SELECT u.id, u.name, u.avatar, u.rev, u.created, u.sync, s.expires FROM sessions s JOIN users u ON u.id = s.uid WHERE s.th = ?`
   ).bind(th).first();
   if (!row || row.expires < now) return null;
   // Sitzung verlängert sich bei Benutzung (höchstens einmal am Tag schreiben)
@@ -155,42 +163,103 @@ async function logout(req, env, url, user) {
   return json({ ok: true }, 200, { "set-cookie": setCookie(COOKIE, "", 0, isSecure(url)) });
 }
 
-// ---------- Daten ----------
+// ---------- Abgleich ----------
+// Der Stand eines Kontos (users.rev) steigt mit jeder Sendung, jeder Eintrag trägt den Stand, mit dem er kam. Stand und Einträge werden immer in
+// einem db.batch() gelesen und geschrieben, so passen sie zusammen, egal wer gleichzeitig hochlädt.
+//
+// Ein Gerät schickt mit, bis zu welchem Stand es alles kennt (since), wer es ist (dev) und die laufende Nummer der Sendung (n). Hat inzwischen
+// ein anderes Gerät einen der Schlüssel geändert, wird von der Sendung nichts geschrieben; das Neuere kommt zurück, das Gerät führt zusammen und
+// schickt noch einmal. Sonst wird alles geschrieben. Beide Male kommt mit, was seit since sonst neu ist.
+// hub/account.js bis zum 23.12.2026 schickt kein since: diese Fassungen schreiben und bekommen Antwort wie früher.
+//
+// users.sync (JSON, dieselbe Zeile wie rev, kostet also nichts extra):
+//   m Marke der letzten angenommenen Sendung: nur wer sie trägt, schreibt seine Einträge
+//   d {Gerät: n}  letzte angenommene Sendung je Gerät. Kam eine Antwort nie an, sieht das Gerät daran, ob die Sendung gezählt hat
+//   s {Sitzung: [Stand, vorheriger Stand, Zeit]}  was ein Gerät ohne since zuletzt geholt hat
+//   o {Schlüssel: Stand}  diesen Stand hat ein Gerät ohne since überschrieben, bevor es ihn geholt hatte. Wer ihn noch hat, arbeitet ihn wieder ein
+const DEV = /^[a-z0-9]{6,16}$/i, MANY = 20, INSIST = 10e3;
+const parse = s => { try { return JSON.parse(s) || {}; } catch (e) { return {}; } };
+const list = x => JSON.stringify((Array.isArray(x) ? x : []).filter(k => typeof k === "string" && k && k.length <= MAX_KEY).slice(0, MAX_ITEMS));
+// Von Geräten, die lange nicht da waren, reicht es, die letzten zu kennen: null nimmt json_patch() heraus
+const older = o => Object.fromEntries(Object.keys(o || {}).slice(0, -MANY).map(k => [k, null]));
+const NEWER = `SELECT k, v, rev, t FROM items WHERE uid = ?1 AND (rev > ?2 OR k IN (SELECT value FROM json_each(?3))) AND (v IS NOT NULL OR ?2 > 0)
+  AND rev <= (SELECT CASE WHEN json_extract(sync, '$.m') = ?4 THEN rev - 1 ELSE rev END FROM users WHERE id = ?1) ORDER BY rev`;
+const STATE = `SELECT rev, sync FROM users WHERE id = ?`;
+const answer = (since, now, dev, state, items, more) => {
+  const s = parse(state.sync);
+  return Object.assign({ rev: state.rev, since, now, items }, dev && { got: (s.d || {})[dev] || 0 }, dev && s.o && Object.keys(s.o).length && { old: s.o }, more);
+};
+
 async function pull(env, user, url) {
-  const since = Math.max(0, Math.floor(+url.searchParams.get("since") || 0));
-  const rs = await env.ACCOUNTS_DB.prepare(`SELECT k, v, rev FROM items WHERE uid = ? AND rev > ? ${since ? "" : "AND v IS NOT NULL"} ORDER BY rev`).bind(user.id, since).all();
-  const rev = (await env.ACCOUNTS_DB.prepare(`SELECT rev FROM users WHERE id = ?`).bind(user.id).first()).rev;
-  return json({ rev, since, items: rs.results || [] });
+  const q = url.searchParams, db = env.ACCOUNTS_DB, now = Date.now(), since = Math.max(0, Math.floor(+q.get("since") || 0));
+  const dev = DEV.test(q.get("dev") || "") ? q.get("dev") : "", also = list(q.get("also") ? parse(q.get("also")) : []);
+  if (q.get("uid") && q.get("uid") !== user.id) return err("other_account", 409);   // in einem anderen Tab hat sich jemand anders angemeldet
+  let state = user, items = [];
+  // Nichts Neues (der Normalfall jeder offenen Seite): der Stand kam schon mit der Sitzung, keine weitere Abfrage
+  if (since !== user.rev || also !== "[]") {
+    const [a, b] = await db.batch([db.prepare(NEWER).bind(user.id, since, also, ""), db.prepare(STATE).bind(user.id)]);
+    if (!b.results[0]) return err("login", 401);
+    items = a.results; state = b.results[0];
+  }
+  if (!dev) {
+    const s = parse(state.sync).s || {}, me = user.th.slice(0, 12);
+    if (!s[me] || s[me][0] !== state.rev) await db.prepare(`UPDATE users SET sync = json_patch(COALESCE(sync, '{}'), ?) WHERE id = ?`).bind(JSON.stringify({ s: { ...older(s), [me]: [state.rev, since, now] } }), user.id).run();
+  }
+  return json(answer(since, now, dev, state, items));
 }
+
 async function push(req, env, user) {
   let body; try { body = await readJson(req, MAX_TOTAL + 200_000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
-  const items = Array.isArray(body.items) ? body.items : null;
+  const items = body && Array.isArray(body.items) ? body.items : null;
   if (!items || items.length > MAX_ITEMS) return err("bad_items");
   for (const it of items) {
     if (!it || typeof it.k !== "string" || !it.k || it.k.length > MAX_KEY) return err("bad_key");
     if (it.v !== null && typeof it.v !== "string") return err("bad_value");
-    if (it.v && it.v.length > MAX_VALUE) return err("value_too_big", 413);
+    if (it.v && (it.v.length > MAX_VALUE || it.v.length > MAX_ROW / 3 && new TextEncoder().encode(it.v).length > MAX_ROW)) return json({ error: "value_too_big", k: it.k }, 413);
   }
-  if (!items.length) { const r = await env.ACCOUNTS_DB.prepare(`SELECT rev FROM users WHERE id = ?`).bind(user.id).first(); return json({ rev: r.rev, prev: r.rev }); }
-  const db = env.ACCOUNTS_DB;
+  if (body.uid && body.uid !== user.id) return err("other_account", 409);
+  const db = env.ACCOUNTS_DB, uid = user.id, now = Date.now(), mark = randomToken(9), keys = JSON.stringify(items.map(i => i.k));
+  const fresh = Number.isSafeInteger(body.since) && body.since >= 0 && DEV.test(body.dev || "") && Number.isSafeInteger(body.n), since = fresh ? body.since : 0;
+  if (!items.length && !fresh) return json({ rev: user.rev, prev: user.rev });
   // Gesamtgröße prüfen: was bleibt + was neu kommt (D1 erlaubt höchstens 100 Parameter je Abfrage → in JS rechnen)
-  const keys = new Set(items.map(i => i.k));
-  const sizes = await db.prepare(`SELECT k, LENGTH(v) AS l FROM items WHERE uid = ? AND v IS NOT NULL`).bind(user.id).all();
-  const keep = (sizes.results || []).reduce((s, r) => s + (keys.has(r.k) ? 0 : (r.l || 0)), 0);
-  const add = items.reduce((s, i) => s + (i.v ? i.v.length : 0), 0);
-  if (keep + add > MAX_TOTAL) return err("account_full", 413);
-  const bump = await db.prepare(`UPDATE users SET rev = rev + 1, seen = ? WHERE id = ? RETURNING rev`).bind(Date.now(), user.id).first();
-  const rev = bump.rev, now = Date.now();
-  // mehrere Zeilen je Anweisung (5 Parameter je Zeile, höchstens 100 je Abfrage), damit wenige Abfragen pro Aufruf reichen
-  const stmts = [];
-  for (let i = 0; i < items.length; i += ROWS_PER_STMT) {
-    const part = items.slice(i, i + ROWS_PER_STMT), args = [];
-    part.forEach(it => args.push(user.id, it.k, it.v, rev, now));
-    stmts.push(db.prepare(`INSERT INTO items (uid, k, v, rev, t) VALUES ${part.map(() => "(?, ?, ?, ?, ?)").join(", ")}
-      ON CONFLICT(uid, k) DO UPDATE SET v = excluded.v, rev = excluded.rev, t = excluded.t`).bind(...args));
+  if (items.some(i => i.v)) {
+    const own = new Set(items.map(i => i.k)), sizes = await db.prepare(`SELECT k, LENGTH(v) AS l FROM items WHERE uid = ? AND v IS NOT NULL`).bind(uid).all();
+    const over = (sizes.results || []).reduce((s, r) => s + (own.has(r.k) ? 0 : (r.l || 0)), 0) + items.reduce((s, i) => s + (i.v ? i.v.length : 0), 0) - MAX_TOTAL;
+    if (over > 0) return json({ error: "account_full", over }, 413);
   }
-  await db.batch(stmts);
-  return json({ rev, prev: rev - 1 });
+  const note = parse(user.sync), stmts = [];
+  if (fresh) {
+    // done: diese Schlüssel hat das Gerät mit dem überschriebenen Stand zusammengeführt (siehe o)
+    const patch = { m: mark, d: { ...older(note.d), [body.dev]: body.n }, o: Object.fromEntries(parse(list(body.done)).map(k => [k, null])) };
+    const me = user.th.slice(0, 12); if (note.s && note.s[me]) patch.s = { [me]: null };
+    stmts.push(db.prepare(`UPDATE users SET rev = rev + 1, seen = ?1, sync = json_patch(COALESCE(sync, '{}'), ?2)
+      WHERE id = ?3 AND rev >= ?4 AND COALESCE(json_extract(sync, ?5), 0) < ?6
+        AND NOT EXISTS (SELECT 1 FROM items WHERE uid = ?3 AND rev > ?4 AND k IN (SELECT value FROM json_each(?7)))`).bind(now, JSON.stringify(patch), uid, since, `$.d."${body.dev}"`, body.n, keys));
+  } else {
+    // Was kennt dieses Gerät? Was es zuletzt geholt hat. Lädt es gleich danach denselben Schlüssel hoch, hat es das Geholte nicht übernommen,
+    // weil es selbst etwas geändert hatte: dann zählt der Stand davor.
+    const s = (note.s || {})[user.th.slice(0, 12)], knows = s ? now - s[2] < INSIST ? Math.min(s[0], s[1]) : s[0] : Number.MAX_SAFE_INTEGER;
+    stmts.push(db.prepare(`UPDATE users SET rev = rev + 1, seen = ?1, sync = json_patch(COALESCE(sync, '{}'), json_object('m', ?2,
+        's', CASE WHEN ?3 IS NULL THEN json('{}') ELSE json_object(?3, json_array(CASE WHEN rev = ?4 THEN rev + 1 ELSE ?4 END, ?5, ?6)) END,
+        'o', json((SELECT json_group_object(k, rev) FROM items WHERE uid = ?7 AND rev > ?8 AND k IN (SELECT value FROM json_each(?9))
+          AND k NOT IN (SELECT key FROM json_each(COALESCE(users.sync, '{}'), '$.o'))))))
+      WHERE id = ?7`).bind(now, mark, s ? user.th.slice(0, 12) : null, s ? s[0] : 0, s ? s[1] : 0, s ? s[2] : 0, uid, knows, keys));
+  }
+  // mehrere Zeilen je Anweisung (höchstens 100 Parameter je Abfrage); geschrieben wird nur, wenn die Sendung angenommen ist (Marke). Die Zeit
+  // eines Eintrags ist die der Änderung: das Gerät sagt, wie lange sie her ist, seine Uhr darf falsch gehen.
+  const ago = i => now - Math.min(Math.max(0, Math.floor(+i.age) || 0), 366 * 864e5);
+  for (let i = 0; i < items.length; i += ROWS_PER_STMT) {
+    const part = items.slice(i, i + ROWS_PER_STMT);
+    stmts.push(db.prepare(`INSERT INTO items (uid, k, v, rev, t)
+      SELECT u.id, x.column1, x.column2, u.rev, x.column3 FROM users u, (VALUES ${part.map((_, j) => `(?${3 * j + 3}, ?${3 * j + 4}, ?${3 * j + 5})`).join(", ")}) x
+      WHERE u.id = ?1 AND json_extract(u.sync, '$.m') = ?2
+      ON CONFLICT(uid, k) DO UPDATE SET v = excluded.v, rev = excluded.rev, t = excluded.t WHERE items.v IS NOT excluded.v`).bind(uid, mark, ...part.flatMap(x => [x.k, x.v, ago(x)])));
+  }
+  if (fresh) stmts.push(db.prepare(NEWER).bind(uid, since, "[]", mark));
+  stmts.push(db.prepare(STATE).bind(uid));
+  const out = await db.batch(stmts), state = out[out.length - 1].results[0];
+  if (!state) return err("login", 401);
+  return json(fresh ? answer(since, now, body.dev, state, out[out.length - 2].results, { ok: parse(state.sync).m === mark }) : { rev: state.rev, prev: state.rev - 1 });
 }
 async function exportAll(env, user) {
   const db = env.ACCOUNTS_DB;
@@ -214,24 +283,34 @@ async function listBackups(env, user) {
   const bs = await env.ACCOUNTS_DB.prepare(`SELECT id, t, label, size FROM backups WHERE uid = ? ORDER BY id DESC`).bind(user.id).all();
   return json({ backups: bs.results || [] });
 }
+// Höchstens 10 je Konto, die älteste fällt weg. Was der Abgleich von selbst sichert (Name beginnt mit ⇄), belegt davon höchstens 5, damit es die
+// Sicherungen vom ersten Login oder vom Zurückholen nicht verdrängt. Ablegen und Aufräumen gehen in einem Zug.
 async function addBackup(req, env, user) {
   let body; try { body = await readJson(req, MAX_TOTAL + 100_000); } catch (e) { return err("too_big", 413); }
   const data = body && body.data;
   if (!data || typeof data !== "object" || Array.isArray(data)) return err("bad_data");
-  for (const k in data) if (typeof data[k] !== "string" || k.length > MAX_KEY) return err("bad_data");
-  const txt = JSON.stringify(data);
-  if (txt.length > MAX_TOTAL) return err("too_big", 413);
-  const label = String(body.label || "").slice(0, 120);
-  const db = env.ACCOUNTS_DB;
-  const r = await db.prepare(`INSERT INTO backups (uid, t, label, size, data) VALUES (?, ?, ?, ?, ?) RETURNING id`).bind(user.id, Date.now(), label, txt.length, txt).first();
-  await db.prepare(`DELETE FROM backups WHERE uid = ? AND id NOT IN (SELECT id FROM backups WHERE uid = ? ORDER BY id DESC LIMIT ${MAX_BACKUPS})`).bind(user.id, user.id).run();
-  return json({ id: r.id });
+  // Eine Zeile in D1 fasst 2 MB: mehr wird auf Teile verteilt, jeder ist für sich eine vollständige Sicherung seiner Schlüssel
+  const parts = [[]]; let size = 0, total = 0;
+  for (const k in data) {
+    if (typeof data[k] !== "string" || k.length > MAX_KEY) return err("bad_data");
+    const txt = JSON.stringify(k) + ":" + JSON.stringify(data[k]), n = txt.length > MAX_ROW / 9 ? new TextEncoder().encode(txt).length : txt.length;
+    if (size && size + n > MAX_ROW) { parts.push([]); size = 0; }
+    parts[parts.length - 1].push(txt); size += n + 1; total += txt.length;
+  }
+  if (total > MAX_TOTAL) return err("too_big", 413);
+  const label = String(body.label || "").slice(0, 110), db = env.ACCOUNTS_DB, now = Date.now();
+  const rows = parts.map((p, i) => { const txt = "{" + p.join(",") + "}"; return db.prepare(`INSERT INTO backups (uid, t, label, size, data) VALUES (?, ?, ?, ?, ?) RETURNING id`).bind(user.id, now, label + (parts.length > 1 ? ` (${i + 1}/${parts.length})` : ""), txt.length, txt); });
+  const out = await db.batch([...rows,
+    db.prepare(`DELETE FROM backups WHERE uid = ?1 AND label LIKE '⇄%' AND id NOT IN (SELECT id FROM backups WHERE uid = ?1 AND label LIKE '⇄%' ORDER BY id DESC LIMIT ${MAX_AUTO})`).bind(user.id),
+    db.prepare(`DELETE FROM backups WHERE uid = ?1 AND id NOT IN (SELECT id FROM backups WHERE uid = ?1 ORDER BY id DESC LIMIT ${MAX_BACKUPS})`).bind(user.id)]);
+  return json({ id: out[0].results[0].id });
 }
 async function getBackup(env, user, url) {
   const id = Math.floor(+url.searchParams.get("id") || 0);
   const r = await env.ACCOUNTS_DB.prepare(`SELECT id, t, label, data FROM backups WHERE uid = ? AND id = ?`).bind(user.id, id).first();
   if (!r) return err("not_found", 404);
-  return json({ id: r.id, t: r.t, label: r.label, data: JSON.parse(r.data) });
+  const head = JSON.stringify({ id: r.id, t: r.t, label: r.label });
+  return new Response(head.slice(0, -1) + ',"data":' + r.data + "}", { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });   // liegt schon als JSON da
 }
 // Konto löschen = auch alles, was andere Teile des Hubs zu diesem Konto gespeichert haben (17.12.2026, Seite /legal/#privacy:
 // "Konto samt Daten löschen"). Jede Zeile einzeln und still: Tabellen, die es (noch) nicht gibt, sind kein Fehler.
@@ -295,12 +374,12 @@ export async function onRequest(ctx) {
     if (path === "me" && m === "GET") return json({ on: true, user: user ? Object.assign(publicUser(user), { rev: user.rev }) : null });
     if (path === "logout" && m === "POST") return logout(req, env, url, user);
     if (!user) return err("login", 401);
-    if (path === "sync" && m === "GET") return pull(env, user, url);
-    if (path === "sync" && m === "POST") return push(req, env, user);
+    if (path === "sync" && m === "GET") return await pull(env, user, url);
+    if (path === "sync" && m === "POST") return await push(req, env, user);
     if (path === "export" && m === "GET") return exportAll(env, user);
-    if (path === "backups" && m === "GET") return listBackups(env, user);
-    if (path === "backups" && m === "POST") return addBackup(req, env, user);
-    if (path === "backup" && m === "GET") return getBackup(env, user, url);
+    if (path === "backups" && m === "GET") return await listBackups(env, user);
+    if (path === "backups" && m === "POST") return await addBackup(req, env, user);
+    if (path === "backup" && m === "GET") return await getBackup(env, user, url);
     if (path === "delete" && m === "POST") return deleteAccount(req, env, url, user);
     return err("not_found", 404);
   } catch (e) {
