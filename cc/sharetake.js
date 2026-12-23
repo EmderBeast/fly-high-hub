@@ -1,7 +1,7 @@
 // Geteiltes Team per Kurzlink -> CC-Simulator (15.12.2026). Eigenständiges Zusatzskript wie scantake.js.
 // Der Link https://fly-high-hub.pages.dev/t/<id> führt auf #t/<id>; die Hülle (hub/shell.js) legt "hfh:share:want" = "<id>|<zeit>"
 // ab und öffnet den CC-Simulator. Hier wird das Team von /api/share/<id> geholt und als neuer Team-Tab eingefügt
-// (der Kader des Nutzers bleibt unberührt). Braucht HFH.ccApi (S, migrateTeam, fixMems, save, switchTeam, renderAll, toast, TEAM_MAX)
+// (der Kader des Nutzers bleibt unberührt). Braucht HFH.ccApi (S, migrateTeam, hasCards, fixMems, save, switchTeam, renderAll, loadProfile, toast, TEAM_MAX)
 // und ../com/lib.js: HFHCom.safe lässt wie bei Teams aus der Community (cc/comtake.js) nur schlichte Werte durch.
 (function () {
   'use strict';
@@ -20,12 +20,14 @@
       const r = await fetch('/api/share/' + id); if (!r.ok) throw new Error(r.status);
       const j = await r.json(); if (!j || !j.team || j.app !== 'cc') throw new Error('bad');
       const {safe} = HFHCom, T = safe(j.team); A.migrateTeam(T); A.fixMems(T);
-      if (!Object.values(T.slots).some(Boolean)) throw new Error('bad');   // keine einzige bekannte Karte: kein Team
+      if (!A.hasCards(T)) throw new Error('bad');   // keine einzige bekannte Karte: kein Team
       const {S} = A, name = safe(String(j.name || '')).slice(0, 40) || 'Team';
-      let i = S.teams.length;
-      if (i >= A.TEAM_MAX) { i = S.cur; S.teams[i] = {name, team: T}; } else S.teams.push({name, team: T});
-      A.save();
-      if (i === S.cur) { S.team = T; S.teamName = name; A.save(); A.renderAll(); } else A.switchTeam(i);
+      A.save(); const old = A.clone(S.profiles[S.prof]);
+      try {
+        let i = S.teams.length;
+        if (i >= A.TEAM_MAX) { i = S.cur; S.teams[i] = {name, team: T}; S.team = T; S.teamName = name; A.save(); A.renderAll(); }
+        else { S.teams.push({name, team: T}); A.switchTeam(i); }
+      } catch (e) { S.profiles[S.prof] = old; A.loadProfile(); A.save(); A.renderAll(); throw e; }   // lässt es sich nicht zeichnen, bleibt alles, wie es war
       A.toast(de() ? 'Geteiltes Team geöffnet' : 'Shared team opened', name);
     } catch (e) {
       try { A.toast(de() ? 'Geteiltes Team nicht gefunden' : 'Shared team not found', ''); } catch (x) {}

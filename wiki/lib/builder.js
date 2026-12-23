@@ -422,11 +422,8 @@
   const SLOTS = ["4", "3", "2", "5", "6", "1"];   // vorne: 4 3 2 – hinten: 5 6 1
   const BENCH = ["b1", "b2", "b3", "b4", "b5", "b6"];
   const blankTeam = (n) => ({ name: u().teamName(n), slots: {}, libero: null, bench: {}, coach: null });
-  // Geladene Teams können von anderen stammen (Code HFHT1:…): Texte bleiben schlichter Text, wie HFHCom.safe in com/lib.js, das hier noch nicht da ist
-  const clean = (o) => { if (o && typeof o === "object") for (const k of Object.keys(o)) { if (typeof o[k] === "string") o[k] = o[k].replace(/[<>"`]/g, ""); else clean(o[k]); } return o; };
   let TB = store.get("teams", null);
   if (!TB || !Array.isArray(TB.list) || !TB.list.length) TB = { cur: 0, list: [blankTeam(1)] };
-  TB.list.forEach((x) => { if (x) { clean(x.slots); clean(x.libero); clean(x.bench); clean(x.coach); } });
   let ACC = store.get("acc", { collLv: 5, gallery: 10000, training: true, cheerRb: 0 });
   let selSlot = null;
   const team = () => TB.list[TB.cur] || TB.list[0];
@@ -435,6 +432,10 @@
   const getP = (tm, k) => k === "L" ? tm.libero : k[0] === "b" ? tm.bench[k] : tm.slots[k];
   function setP(tm, k, p) { if (k === "L") tm.libero = p; else if (k[0] === "b") { if (p) tm.bench[k] = p; else delete tm.bench[k]; } else { if (p) tm.slots[k] = p; else delete tm.slots[k]; } }
   const allKeys = [...SLOTS, "L", ...BENCH];
+  // Geladene Teams können von anderen stammen (Code HFHT1:…): Texte bleiben schlichter Text, wie HFHCom.safe in com/lib.js, das hier noch nicht da ist, und Karten, die es nicht gibt, fallen heraus
+  const clean = (o) => { if (o && typeof o === "object") for (const k of Object.keys(o)) { if (/[<>"`]/.test(k) || k in Object.prototype) delete o[k]; else if (typeof o[k] === "string") { o[k] = o[k].replace(/[<>"`]/g, ""); if (o[k] in Object.prototype) o[k] = ""; } else clean(o[k]); } return o; };
+  TB.list = TB.list.filter((x) => x && typeof x === "object").map((x) => { for (const k of ["slots", "bench"]) x[k] = clean(x[k]) || {}; clean(x.libero); clean(x.coach); allKeys.forEach((k) => { const p = getP(x, k); if (p && !charBy(p.id)) setP(x, k, null); }); return x; });
+  if (!TB.list.length) TB.list.push(blankTeam(1));
   const usedIds = (tm) => new Set(allKeys.map((k) => getP(tm, k)).filter(Boolean).map((p) => p.id));
   const deployed = (tm) => [...SLOTS, "L", ...BENCH].map((k) => getP(tm, k)).filter(Boolean);
   const onCourt = (tm) => [...SLOTS, "L"].map((k) => getP(tm, k)).filter(Boolean);
@@ -698,7 +699,14 @@
       if (e.target.closest("[data-tcopy]")) { teamShot("copy"); return; }
       if (e.target.closest("[data-tdel]")) { TB.list.splice(TB.cur, 1); if (!TB.list.length) TB.list.push(blankTeam(1)); TB.cur = Math.max(0, TB.cur - 1); saveTB(); renderTB(); return; }
       if (e.target.closest("[data-copy]")) { const v = $("[data-code]", root).value, msg = $("[data-msg]", root); try { navigator.clipboard.writeText(v).then(() => { msg.textContent = t.copied; }, () => { $("[data-code]", root).select(); }); } catch (er) { $("[data-code]", root).select(); } return; }
-      if (e.target.closest("[data-load]")) { const msg = $("[data-msg]", root); try { const tm = decodeTeam($("[data-codein]", root).value); TB.list.push(tm); TB.cur = TB.list.length - 1; saveTB(); renderTB(); $("[data-msg]", root).textContent = t.loaded; } catch (er) { msg.textContent = t.bad; } }
+      if (e.target.closest("[data-load]")) {
+        const say = (m) => { $("[data-msg]", root).textContent = m; }, cur = TB.cur;
+        try {
+          const tm = decodeTeam($("[data-codein]", root).value); TB.list.push(tm); TB.cur = TB.list.length - 1;
+          try { renderTB(); } catch (er) { TB.list.pop(); TB.cur = cur; renderTB(); throw er; }   // erst zeichnen, dann speichern
+          saveTB(); say(t.loaded);
+        } catch (er) { say(t.bad); }
+      }
     });
     root.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-slot]")) { e.preventDefault(); e.target.click(); } });
     root.addEventListener("change", (e) => {

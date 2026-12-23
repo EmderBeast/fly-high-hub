@@ -14705,11 +14705,12 @@ const CHEER = HFH.cheerTeam(HFH.cheerMax());   // every cheer at 6 stars for bot
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Teams kommen auch aus Links, Dateien und dem Speicher des Browsers. Texte darin bleiben schlichter Text: ohne die Zeichen, aus denen
-// HTML werden könnte (dieselben wie HFHCom.safe in com/lib.js, das hier beim Laden noch nicht da ist). Ändert das Objekt selbst.
+// HTML werden könnte, und ohne Namen, die jedes Objekt schon kennt (constructor, toString …), denn damit findet man in jeder Tabelle etwas,
+// nur keine Karte. Wie HFHCom.safe in com/lib.js, das hier beim Laden noch nicht da ist. Ändert das Objekt selbst.
 const plain = o => {
   if (o && typeof o === 'object') for (const k of Object.keys(o)) {
-    if (/[<>"`]/.test(k)) delete o[k];
-    else if (typeof o[k] === 'string') o[k] = o[k].replace(/[<>"`]/g, '');
+    if (/[<>"`]/.test(k) || k in Object.prototype) delete o[k];
+    else if (typeof o[k] === 'string') { o[k] = o[k].replace(/[<>"`]/g, ''); if (o[k] in Object.prototype) o[k] = ''; }
     else plain(o[k]);
   }
   return o;
@@ -15724,6 +15725,15 @@ function fromCC(o) {
     serveSub: T.serveSub && T.serveSub.out && T.serveSub.in ? {out: +T.serveSub.out, in: +T.serveSub.in} : null, autoSwitch: !!T.autoSwitch,
     coach, bondStar: +T.bondStar || 5, specialty: T.specialty || 'auto', cheer: CHEER, collLv: 5, collLvs: {}};
 }
+// Ein fremdes Team übernehmen: erst zeichnen, dann speichern. Lässt es sich nicht zeichnen, bleibt alles, wie es war.
+function takeTeam(which, o, noName, tail, view) {
+  const old = Object.assign({}, S);
+  try {
+    const T = fromCC(o); if (which === 'opp') T.subs = [];
+    Object.assign(S, {[which]: T, [which + 'Name']: (o.name || noName) + tail, result: null}, view); render();
+  } catch (e) { Object.assign(S, old); render(); throw e; }
+  saveTeams();
+}
 // 08.12.2026: share a team as a link (…/?team=<code>#peak/lineup): the export text, deflated, base64url
 const b64u = u => { let x = ''; for (let i = 0; i < u.length; i += 8192) x += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(x).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = c => Uint8Array.from(atob(c.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0));
@@ -15740,9 +15750,7 @@ async function teamFromLink() {
   const drop = w => { try { const u = new URL(w.location.href); if (u.searchParams.has('team')) { u.searchParams.delete('team'); w.history.replaceState(w.history.state, '', u.pathname + u.search + u.hash); } } catch (e) { /* ignore */ } };
   drop(window); try { if (window.top !== window) drop(window.top); } catch (e) { /* ignore */ }
   try { const o = await unpackTeam(code), which = o.side === 'opp' ? 'opp' : 'mine';
-    S[which] = fromCC(o); if (which === 'opp') S.opp.subs = [];
-    S[which === 'mine' ? 'mineName' : 'oppName'] = (o.name || 'Team') + ' (Link)'; S.side = which; S.result = null; saveTeams();
-    S.tab = 'match'; store.set('tab', 'match'); render(); toast(HFH.peakTr('Team aus dem Link geladen', S.lang)); }
+    takeTeam(which, o, 'Team', ' (Link)', {side: which, tab: 'match'}); store.set('tab', 'match'); toast(HFH.peakTr('Team aus dem Link geladen', S.lang)); }
   catch (e) { toast(HFH.peakTr('Der Team-Link ist kaputt.', S.lang)); }
 }
 function openIO() {
@@ -15757,9 +15765,7 @@ function openIO() {
   HFH.peakI18n($('#pmodal'), S.lang);
   $('#ioX').addEventListener('click', () => closeModal());
   $('#ioLoad').addEventListener('click', () => {
-    try { const o = JSON.parse($('#ioText').value); S[which] = fromCC(o); S[which === 'mine' ? 'mineName' : 'oppName'] = (o.name || 'Eigenes Team') + ' (importiert)';
-      if (which === 'opp') { S.opp.subs = []; }
-      S.result = null; saveTeams(); closeModal(); render(); }
+    try { takeTeam(which, JSON.parse($('#ioText').value), 'Eigenes Team', ' (importiert)'); closeModal(); }
     catch (e) { $('#ioMsg').textContent = HFH.peakTr('Das hat nicht geklappt: ' + e.message, S.lang); }
   });
   $('#ioLink').addEventListener('click', async () => { const done = m => { $('#ioMsg').textContent = HFH.peakTr(m, S.lang); };
@@ -16281,7 +16287,7 @@ init();
 </script>
 <link rel="stylesheet" href="peak-why.css"><script src="peak-why.js"></script><script src="peak-fit-data.js"></script><script src="peak-fit.js"></script><link rel="stylesheet" href="peak-up-v3.css">
 <link rel="stylesheet" href="peak-mobile.css"><script src="peak-up-v3.js"></script>
-<script src="peak-bnav.js"></script><script src="peak-drag.js?v=1"></script><script src="peak-gear.js?v=2"></script><script src="memcond-data.js"></script><script src="memwhy.js"></script><script src="teamwhy.js"></script><script src="../com/lib.js?v=1"></script><script src="comtake.js?v=1"></script>
+<script src="peak-bnav.js"></script><script src="peak-drag.js?v=1"></script><script src="peak-gear.js?v=2"></script><script src="memcond-data.js"></script><script src="memwhy.js"></script><script src="teamwhy.js"></script><script src="../com/lib.js?v=2"></script><script src="comtake.js?v=1"></script>
 <script>/* 28.11.2026: texts of the team rating like the game (bonds, cheers) */
 if (window.HFH && HFH.peakAdd) HFH.peakAdd({
   'Einsatz-Bonds': 'Deployment bonds', 'Cheers': 'Cheers',

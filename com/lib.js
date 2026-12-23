@@ -168,14 +168,15 @@
     return { add: c => { (st.list = st.list || []).push(c); draw(); } };
   }
 
-  // Fremde Team- und Kontodaten, bevor sie in einen Simulator gehen: nur schlichte Werte, in Texten keine Zeichen, mit denen sich HTML bauen ließe
+  // Fremde Team- und Kontodaten, bevor sie in einen Simulator gehen: nur schlichte Werte, in Texten keine Zeichen, mit denen sich HTML bauen ließe,
+  // und keine Namen, die in JavaScript jedes Objekt schon kennt (constructor, toString …): damit findet man in jeder Tabelle etwas, nur keine Karte
   function safe(v, depth) {
     depth = depth || 0; if (depth > 12) return null;
-    if (typeof v === 'string') return v.replace(/[<>"`]/g, '').slice(0, 300);
+    if (typeof v === 'string') { v = v.replace(/[<>"`]/g, '').slice(0, 300); return v in Object.prototype ? '' : v; }
     if (typeof v === 'number') return isFinite(v) ? v : 0;
     if (typeof v === 'boolean' || v === null) return v;
     if (Array.isArray(v)) return v.slice(0, 5000).map(x => safe(x, depth + 1));
-    if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) { if (k === '__proto__' || k === 'constructor' || k === 'prototype' || /[<>"`]/.test(k) || k.length > 80) continue; o[k] = safe(v[k], depth + 1); } return o; }
+    if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) { if (k in Object.prototype || /[<>"`]/.test(k) || k.length > 80) continue; o[k] = safe(v[k], depth + 1); } return o; }
     return null;
   }
   // ---- Übergabe an die Simulatoren: {mode:"cc"|"peak", post, sug?} -> der Simulator holt es beim Öffnen ab (cc/comtake.js, peak/comtake.js)
