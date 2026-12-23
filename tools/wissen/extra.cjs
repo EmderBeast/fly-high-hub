@@ -264,7 +264,9 @@ const readLog = (file) => {
 };
 const clean = (t) => String(t).replace(/<[^>]+>/g, "").replace(/\bE[m]re\w*/g, "Emder").replace(/\bHenning\b/g, "").replace(/\s+/g, " ").trim();
 const seenLog = new Set(); // die Peak-Seite bringt das Protokoll der gemeinsamen Engine mit: doppelte nur einmal
-for (const [page, file] of [["CC simulator", path.join(dir, "cc", "data", fs.readdirSync(path.join(dir, "cc", "data")).find((f) => /^changelog\./.test(f)) || "changelog.js")], ["Peak simulator", path.join(dir, "peak", "index.html")]]) {
+// die Liste liegt in <Seite>/data/changelog.<Prüfsumme>.js (tools/cc-schlank.py, tools/peak-schlank.py), in alten Ständen in der Seite selbst
+const logFile = (app) => { const d = path.join(dir, app, "data"), f = fs.existsSync(d) && fs.readdirSync(d).find((x) => /^changelog\./.test(x)); return f ? path.join(d, f) : path.join(dir, app, "index.html"); };
+for (const [page, file] of [["CC simulator", logFile("cc")], ["Peak simulator", logFile("peak")]]) {
   const log = readLog(file);
   if (!log) throw new Error("kein Änderungsprotokoll: " + page);
   for (const e of log) {

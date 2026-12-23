@@ -6,7 +6,7 @@
 
 # ==== 1. Feste Regeln ====
 
-# --- Alte Dateinamen der nachgeladenen Teile (tragen tools/cc-schlank.py und tools/sim/sync.cjs ein, nicht von Hand ändern) ---
+# --- Alte Dateinamen der nachgeladenen Teile (tragen tools/cc-schlank.py, tools/peak-schlank.py und tools/sim/sync.cjs ein, nicht von Hand ändern) ---
 /cc/data/changelog.c953188495.js /cc/data/changelog.cab3aba800.js 302
 /cc/data/changelog.b377cf6edb.js /cc/data/changelog.cab3aba800.js 302
 /cc/data/changelog.8e85465d30.js /cc/data/changelog.cab3aba800.js 302
