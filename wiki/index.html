@@ -45,9 +45,9 @@ try{new MutationObserver(function(){var b=document.getElementById('x3nav');if(b)
    steht dort „Lädt …“, nach einem Fehler ein Knopf. builder.js und wiki.js fragen fertig(), bevor sie eine Seite aufbauen.
    Die Startseite kommt mit dem Kern der Spieldaten aus (lib/hfh-kern.js), jede andere Seite braucht die vollen (lib/hfh-data.js). */
 window.HFHLade = (() => {
-  const HK = ["herkunft", "herkunft-checks"], VI = ["vidmeta"], EX = ["exercising"], RE = ["banner", "rechner", "diaev", "packs-data", "packs", "pullplan"];
+  const HK = ["herkunft", "herkunft-checks", "herkunft-texte"], VI = ["vidmeta"], EX = ["exercising"], RE = ["banner", "rechner", "diaev", "packs-data", "packs", "pullplan"];
   const PLAN = { wiki: [], teambuilder: [], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
-    events: ["matchguess"], clubcontest: [], formula: [], sources: HK, substitutions: ["subs"], simacc: ["simacc"], tierlist: [], diamanten: RE, gacha: RE,
+    events: ["matchguess"], clubcontest: [], formula: ["formel"], sources: HK, substitutions: ["subs"], simacc: ["simacc"], tierlist: [], diamanten: RE, gacha: RE,
     exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: HK }, DATEN = "hfh-data";
   for (const h in PLAN) if (h !== "wiki") PLAN[h] = [DATEN, ...PLAN[h]];
   const ADR = { diaev: "lib/diaev.js?v=1", "packs-data": "lib/packs-data.js?v=1", packs: "lib/packs.js?v=1", pullplan: "lib/pullplan.js?v=6", vidcom: "lib/vidcom.js?v=2", com: "../com/lib.js?v=1" };
