@@ -14,7 +14,7 @@ const wc=t=>Object.assign({},t,{cheer:CHEER});
 const rate=T=>{let c=0;for(const p of [...Object.values(T.slots),T.libero].filter(Boolean))c+=HFH.rating(p,{collLv:5}).total;return c+HFH.bondRating(T).total+HFH.cheerRating(CHEER,T)+(HFH.coachRating(T.coach)||0)+HFH.schoolRating(T).total;};
 function evalT(t,side,per,seed,cc,perOpp){const po=[];const opps=topOf(side==='a'?'a':'d',8);let w=0,n=0;const rt=rate(t);
  const R=Object.assign({},M.rules,cc?{cc}:{});
- for(const o of opps){const ro=rate(o);const A=side==='a'?rt:ro,Bv=side==='a'?ro:rt;if(A>=Bv*1.15){w+=side==='a'?per:0;n+=per;continue;}
+ for(const o of opps){const ro=rate(o);const A=side==='a'?rt:ro,Bv=side==='a'?ro:rt;if(A>=Bv*1.15){w+=per;n+=per;if(side==='d')po.push(0);else po.push(1);continue;}
   const r=side==='a'?HFH.pvpSeries(D,wc(t),wc(o),per,R,seed):HFH.pvpSeries(D,wc(o),wc(t),per,R,seed);w+=r.wins;n+=r.n;po.push(side==='a'?r.wins/r.n:1-r.wins/r.n);}
  const v=side==='a'?w/n:1-w/n;return perOpp?{v,po}:v;}
 module.exports={HFH,D,M,CHEER,team,evalT,clone,kur,rate,topOf,wc};
