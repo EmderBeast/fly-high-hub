@@ -19,7 +19,7 @@
 // ja → sofort sichtbar, nein → nicht gespeichert, unsicher oder Prüfung nicht möglich → wartet auf Emder. Animierte GIFs warten
 // immer: die KI sieht nur das erste Bild. Bis zur Freigabe sieht es nur der Besitzer.
 // Einstellungen (alle optional): PEOPLE_OFF=1 schaltet ab, PEOPLE_MODEL (claude-haiku-5-5), PEOPLE_AI_DAY (200 Prüfungen am Tag).
-import { json, err, userOf, ensurePeople, schema, readJson, rate, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, schema, readJson, rate, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report, newId, faces, faceOf } from "../../../chat-api/people.js";
 import { claude } from "../../../chat-api/claude.js";
 import { take } from "../../../chat-api/limit.js";
 import { hasRoom } from "../../../chat-api/room.js";
@@ -31,7 +31,6 @@ const ensureMedia = schema([
   `CREATE INDEX IF NOT EXISTS client_media_state ON client_media(state, at)`,
   `CREATE TABLE IF NOT EXISTS client_media_parts (id TEXT NOT NULL, n INTEGER NOT NULL, data BLOB, PRIMARY KEY (id, n))`
 ]);
-const newId = () => { const A = "abcdefghijkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(16)); return [...b].map(x => A[x % 32]).join(""); };
 const IMG = /^[a-z2-9]{16}$/;
 
 // ---------------------------------------------------------------- Bilddaten: Art erkennen, Zusatzdaten entfernen
@@ -129,6 +128,7 @@ async function checkAndKeep(env, db, u, kind, img) {
 }
 async function image(db, u, id) {
   if (!IMG.test(id)) return err("not_found", 404);
+  const face = await faceOf(db, id); if (face) return face;
   const m = await db.prepare(`SELECT * FROM client_media WHERE id = ?`).bind(id).first();
   if (!m) return err("not_found", 404);
   if (!u.admin && m.uid !== u.id && (m.state !== "ok" || !(await maySee(db, u, m.uid)).ok)) return err("not_found", 404);
@@ -162,6 +162,7 @@ async function stats(db, uid, show) {
 async function personOf(db, u, uid) {
   const who = await db.prepare(`SELECT name, avatar, created FROM users WHERE id = ?`).bind(uid).first(), s = await maySee(db, u, uid);
   if (!who || s.gone) return null;
+  await faces(db, [who]);
   const base = { name: who.name || "?", avatar: who.avatar || "", friend: s.friend, self: uid === u.id };
   if (!s.ok) return { ...base, closed: true };
   const m = await mediaOf(db, uid, false), badges = await one(db, `SELECT data FROM client_badges WHERE uid = ?`, uid);

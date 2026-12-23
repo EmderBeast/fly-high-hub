@@ -38,11 +38,11 @@ const err = (m, s = 400) => json({ error: m }, s);
 async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 const str = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, " ").trim().slice(0, n) : "";
 // keine privaten Daten in der Liste: E-Mail-Adressen und lange Ziffernfolgen (Telefon, Konto) werden unkenntlich gemacht. Lesbar bleiben ein
-// Datum und Links zu YouTube und Discord, denn sie sind oft der Beleg
+// Datum, Spielstände und Links zu YouTube und Discord, denn sie sind oft der Beleg
 const LINK = /(?<![\w./-])((?:https?:\/\/)?(?:(?:www|m|ptb|canary|cdn|media)\.)?(?:youtube\.com|youtu\.be|discord\.com|discord\.gg|discordapp\.(?:com|net))\/[^\s<>"']*)/i;
-const MD = "(?:0?[1-9]|[12]\\d|3[01])", DATE = new RegExp(`(?<!\\d)(?:20\\d\\d[-/]${MD}[-/]${MD}|${MD}[-/]${MD}[-/]20\\d\\d)(?!\\d)`, "g");
-const digits = m => { const rest = m.replace(DATE, " "); return rest !== m && rest.replace(/\D/g, "").length < 5 ? m : "[number]"; };   // Datum, höchstens noch mit Uhrzeit
-const scrub = t => t.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]").split(LINK).map((x, i) => i % 2 ? x : x.replace(/\+?\d[\d \-/]{8,}\d/g, digits)).join("");
+const MD = "(?:0?[1-9]|[12]\\d|3[01])", DATE = new RegExp(`(?<!\\d)(?:20\\d\\d[-/]${MD}[-/]${MD}|${MD}[-/]${MD}[-/]20\\d\\d|(?:0?[1-9]|1[0-2])[-/]20\\d\\d)(?!\\d)`, "g"), SETS = /^\d{1,2}-\d{1,2}(?: +\d{1,2}-\d{1,2})+$/;   // 25-20 25-18 25-22
+const digits = m => { if (SETS.test(m)) return m; const rest = m.replace(DATE, " "); return rest !== m && rest.replace(/\D/g, "").length < 5 ? m : "[number]"; };   // Datum, höchstens noch mit Uhrzeit
+const scrub = t => t.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]").split(LINK).map((x, i) => i % 2 ? x : x.replace(/\+?\d[\d \-/]{8,}\d|\b\d{9}\b/g, digits)).join("");
 
 async function sessionUid(req, db) {
   const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return null;

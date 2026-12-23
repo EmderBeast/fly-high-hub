@@ -14,6 +14,7 @@
 import { ensureDuel, duelsOf } from "./duel.js";
 import { take } from "../../../chat-api/limit.js";
 import { tokenUser } from "../../../chat-api/token.js";
+import { faces } from "../../../chat-api/people.js";
 const ONLINE_MS = 150e3, INVITE_TTL = 30 * 60e3, INVITE_WINDOW = 10 * 60e3, INVITE_MAX = 20, MAX_FRIENDS = 200, MAX_REQ = 100;
 const STATES = new Set(["menu", "lobby", "match", "idle"]);
 const SCHEMA = [
@@ -53,7 +54,8 @@ async function byCode(db, code) {
 const person = (r, now) => {
   let p = null; try { p = r.presence ? JSON.parse(r.presence) : null; } catch (e) {}
   const online = !!(r.seen && now - r.seen < ONLINE_MS && p && p.state !== "offline");
-  return { code: r.code, name: r.name, avatar: r.avatar, online, seen: r.seen || 0, presence: online ? p : null, badge: p && p.badge || "" };
+  const badge = p && p.badge || ""; if (p) delete p.pc;   // welcher PC es ist, geht niemanden etwas an
+  return { code: r.code, name: r.name, avatar: r.avatar, online, seen: r.seen || 0, presence: online ? p : null, badge };
 };
 
 async function view(db, user) {
@@ -66,6 +68,7 @@ async function view(db, user) {
   for (const r of inc.results || []) if (r.state === "req") incoming.push(r);
   const inv = await db.prepare(`SELECT i.id, i.data, i.at, s.code, u.name FROM client_invites i JOIN client_social s ON s.uid = i.src
       JOIN users u ON u.id = i.src WHERE i.dst = ? AND i.at > ? ORDER BY i.at DESC LIMIT 20`).bind(user.id, now - INVITE_TTL).all();
+  await faces(db, [...out.results || [], ...inc.results || [], ...inv.results || []]);
   // 1v1 (duel.js) gleich mit, damit der Client dafür nicht extra fragen muss
   const duels = await ensureDuel(db).then(() => duelsOf(db, user.id, now)).catch(() => []);
   return json({
@@ -81,9 +84,14 @@ async function op(req, db, user) {
   let b; try { const t = await req.text(); if (t.length > 2000) return err("too_big", 413); b = JSON.parse(t || "{}"); } catch (e) { return err("bad_json"); }
   const now = Date.now(), o = String(b.op || "");
   await myCode(db, user.id);
+  if (o === "presence" || o === "offline") {   // dasselbe Konto auf zwei PCs: ein laufendes Match des einen überschreibt der andere nicht
+    const r = await db.prepare(`SELECT presence, seen FROM client_social WHERE uid = ?`).bind(user.id).first();
+    let p = null; try { p = JSON.parse(r.presence); } catch (e) {}
+    if (p && p.pc && p.pc !== user.tid && now - r.seen < 75e3 && (o === "offline" || p.state === "match" && b.state !== "match")) return json({ ok: true });
+  }
   if (o === "presence") {
     const state = STATES.has(b.state) ? b.state : "menu";
-    const p = { state, mode: str(b.mode, 40), server: str(b.server, 40), detail: str(b.detail, 80), badge: str(b.badge, 24) };
+    const p = { state, mode: str(b.mode, 40), server: str(b.server, 40), detail: str(b.detail, 80), badge: str(b.badge, 24), pc: user.tid };
     await db.prepare(`UPDATE client_social SET presence = ?, seen = ? WHERE uid = ?`).bind(JSON.stringify(p), now, user.id).run();
     return json({ ok: true });
   }

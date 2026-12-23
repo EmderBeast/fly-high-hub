@@ -26,7 +26,7 @@ export const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s,
 export const err = (m, s = 400) => json({ error: m }, s);
 export async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 // Text von Nutzern: keine Steuerzeichen und keine Zeichen, die die Schreibrichtung umdrehen (damit täuscht man Namen und Links vor)
-export const clean = (s, n) => [...String(s == null ? "" : s).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").replace(/\n{3,}/g, "\n\n").trim()].slice(0, n).join("");
+export const clean = (s, n) => [...String(s == null ? "" : s).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u115f\u1160\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\u3164\ufeff\uffa0]/g, "").replace(/\n{3,}/g, "\n\n").trim()].slice(0, n).join("");
 export const hasLink = s => /(https?:\/\/|www\.|discord\.gg|\b[a-z0-9-]{2,}\.(?:com|net|org|gg|io|me|ru|xyz|info|de|co|link|app|dev|site|online|top|shop)\b)/i.test(String(s).normalize("NFKC"));
 export const normCode = c => { const s = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); return s.length === 8 ? s.slice(0, 4) + "-" + s.slice(4) : null; };
 
@@ -69,4 +69,32 @@ export async function report(db, u, target, reason, note) {
   // schon entschiedene Meldungen (done) zählen nicht noch einmal
   const n = await db.prepare(`SELECT COUNT(*) AS n FROM client_reports WHERE target = ? AND done = 0`).bind(target).first();
   return u.admin || n.n >= HIDE_AT;
+}
+
+// ---------- Bilder anderer Nutzer: die Discord-Adresse eines Bildes enthält die Discord-ID. Nach außen geht nur eine Nummer ----------
+export const newId = () => { const A = "abcdefghijkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(16)); return [...b].map(x => A[x % 32]).join(""); };
+const ensureFaces = schema([`CREATE TABLE IF NOT EXISTS client_faces (id TEXT PRIMARY KEY, uid TEXT UNIQUE NOT NULL)`]);
+/** So sehen andere jemanden: der Name geputzt, statt `avatar` die Nummer, unter der GET /api/client/people?img= das Bild liefert. */
+export async function faces(db, rows) {
+  const uid = r => "d" + r.avatar.split("/")[0], all = [...new Set(rows.filter(r => r.avatar).map(uid))], ids = new Map();
+  const get = async part => {
+    const rs = await db.prepare(`SELECT id, uid FROM client_faces WHERE uid IN (${part.map(() => "?").join(",")})`).bind(...part).all();
+    for (const r of rs.results || []) ids.set(r.uid, r.id);
+  };
+  try {
+    if (all.length) await ensureFaces(db);
+    for (let i = 0; i < all.length; i += 80) {
+      const part = all.slice(i, i + 80); await get(part);
+      const none = part.filter(x => !ids.has(x));
+      if (none.length) { await db.batch(none.map(x => db.prepare(`INSERT OR IGNORE INTO client_faces (id, uid) VALUES (?, ?)`).bind(newId(), x))); await get(none); }
+    }
+  } catch (e) { console.log("[faces] " + (e && e.message)); }   // lieber ohne Bild als gar keine Antwort
+  for (const r of rows) { r.name = clean(r.name, 64) || "?"; if (r.avatar) r.avatar = ids.get(uid(r)) || ""; }
+  return rows;
+}
+/** Das Bild zu so einer Nummer, null = die Nummer gehört zu keinem Discord-Bild. */
+export async function faceOf(db, id) {
+  const f = await ensureFaces(db).then(() => db.prepare(`SELECT u.avatar FROM client_faces f JOIN users u ON u.id = f.uid WHERE f.id = ?`).bind(id).first()).catch(() => null); if (!f) return null;
+  const r = f.avatar ? await fetch(`https://cdn.discordapp.com/avatars/${f.avatar}.png?size=64`, { cf: { cacheEverything: true, cacheTtl: 86400 } }).catch(() => null) : null;
+  return r && r.ok ? new Response(r.body, { headers: { "content-type": "image/png", "cache-control": "private, max-age=86400", "x-content-type-options": "nosniff" } }) : err("not_found", 404);
 }
