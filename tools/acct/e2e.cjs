@@ -26,7 +26,7 @@ async function login(p) {
   const b = await chromium.launch();
   // Gerät A: eigene Daten, dann Login → alles geht ins (leere) Konto
   const A = await device(b, 'A', { 'hfh:own': JSON.stringify({ v: 1, t: 1, chars: [1101, 1201] }), 'hfh-cc-sim-v1:teamName': JSON.stringify('A-Team'), 'hfh:ui': JSON.stringify({ theme: 'light', acc: 'orange' }), 'hfh:lang': 'de' });
-  ok(await A.p.textContent('#acctBtn') === 'Login', 'A: Login-Knopf sichtbar');
+  ok(await A.p.textContent('#acctBtn') === 'Mit Discord anmelden', 'A: Login-Knopf sichtbar');
   await A.p.click('#acctBtn'); await A.p.waitForSelector('#acct.on .dbtn'); await shot(A.p, '1-login-fenster.png'); await A.p.click('#acct .pclose');
   await login(A.p); await A.p.waitForTimeout(1500);
   ok((await A.p.textContent('#acctBtn')).includes('Emder Test'), 'A: angemeldet, Name in der Leiste');

@@ -49,6 +49,7 @@
   <div class="bar">
     <button data-f="open" aria-pressed="true">Open</button><button data-f="wanted">Most wanted</button><button data-f="done">Confirmed</button><button data-f="all">All</button>
     <select id="kind" aria-label="Type"><option value="">All types</option></select>
+    <select id="where" aria-label="Where"><option value="">Everywhere</option><option value="bc">CC better</option><option value="bf">Friends better</option><option value="cc">Has to be CC</option><option value="can_f">Can be vs friends</option><option value="f">Has to be vs friends</option></select>
     <input id="q" type="search" placeholder="Search a player or skill" aria-label="Search">
   </div>
   <div class="sub" id="count"></div>
@@ -106,20 +107,32 @@
   const ccNote = (it, until) => { if (!it.cc) return it.ccq ? 'Not sure yet whether a friend match is long enough for this one.' : '';
     const m = Math.ceil((until - Date.now()) / 60e3);
     return 'Only in Club Contest: a friend match is too short for this one.' + (until ? ` 🔒 No Club Contest today (Tuesday). Opens again in ${m >= 60 ? Math.floor(m / 60) + ' h ' : ''}${m % 60} min.` : ''); };
+  // Wo spielt man den Test? wh/why/wn kommen aus list.json (tools/tests/where_stats.cjs); dieselben Texte wie im Client.
+  const WHERE = { '': 'CC or friends', cc: 'CC only', f: 'Friends only', bc: 'CC better', bf: 'Friends better' };
+  const WHERE_WHY = { '': 'You can play this one in both.', long: 'A friend match ends at 5 points, this usually needs longer: play it in Club Contest.',
+    cc: 'So far it showed much more often in Club Contest than in friend matches.',
+    lose: 'Your side has to lose points or fall behind for this. That happens more in friend matches than in Club Contest.',
+    friend: 'So far it showed much more often in friend matches than in Club Contest.' };
+  const fits = (it, pick) => { const w = it.wh || ''; return !pick || (pick === 'can_f' ? w !== 'cc' : w === pick); };
+  // leere Auswahl "muss": sagen, warum da nichts steht
+  const NONE = { cc: 'No test has to be played in Club Contest right now: each one also works in a friend match.',
+    f: 'No test has to be played against friends for everyone. For a card you do not own, only a friend match works: the HFH Client marks those.' };
+  const whereNote = (it) => (WHERE_WHY[it.why || ''] || WHERE_WHY['']) + (it.wn ? ` Seen so far: in ${it.wn[2]} of ${it.wn[3]} Club Contest matches with this card on court, in ${it.wn[0]} of ${it.wn[1]} friend matches.` : '')
+    + (it.wh === 'cc' || it.wh === 'bc' ? ' A try in Club Contest uses one of your plays of the day.' : '');
   function rows() {
-    const s = server(), need = L.need, kind = $('#kind').value, text = $('#q').value.trim().toLowerCase();
+    const s = server(), need = L.need, kind = $('#kind').value, where = $('#where').value, text = $('#q').value.trim().toLowerCase();
     let list = L.items.filter(it => avail(it, s)).map(it => ({ it, h: have(it, s) }));
     const open = list.filter(x => x.h < need).length;
-    list = list.filter(x => (filter === 'all' || (filter === 'done' ? x.h >= need : x.h < need)) && (filter !== 'wanted' || x.it.w) && (!kind || x.it.t === kind) && (!text || (x.it.nm + ' ' + x.it.ti).toLowerCase().includes(text)));
+    list = list.filter(x => (filter === 'all' || (filter === 'done' ? x.h >= need : x.h < need)) && (filter !== 'wanted' || x.it.w) && (!kind || x.it.t === kind) && fits(x.it, where) && (!text || (x.it.nm + ' ' + x.it.ti).toLowerCase().includes(text)));
     list.sort((a, b) => (a.h >= need) - (b.h >= need) || (b.it.w || 0) - (a.it.w || 0) || b.it.pts - a.it.pts || a.it.nm.localeCompare(b.it.nm));
     $('#count').textContent = `${s.name}: ${open} open tests, ${list.length} shown.`;
     const closed = ccClosed();
     $('#rows').innerHTML = list.slice(0, shown).map(({ it, h }) => { const d = h >= need, left = Math.min(h, need), cc = d ? '' : ccNote(it, closed);
       const hint = (t) => (L.hints || {})[t] || (L.hints2 || {})[t];
-      return `<tr${!d && it.cc && closed ? ' class="locked"' : ''}><td><b>${esc(it.nm)}</b> <span class="sub">${esc(it.r || '')}</span><br><span class="sub">${esc(it.ti)}${it.p && it.t !== 'r' ? ' · ' + esc(it.p) : ''}</span>${(it.how || hint(it.t)) && !d ? '<br><span class="hint">' + esc(it.how || hint(it.t)) + '</span>' : ''}${cc ? '<br><span class="hint">' + esc(cc) + '</span>' : ''}</td>
-        <td class="h"><span class="tag ${it.t}">${esc(L.kinds[it.t] || it.t)}</span>${it.w ? ' <span class="tag w">wanted</span>' : ''}${it.cc ? ' <span class="tag r">Club Contest only</span>' : ''}</td>
+      return `<tr${!d && it.cc && closed ? ' class="locked"' : ''}><td><b>${esc(it.nm)}</b> <span class="sub">${esc(it.r || '')}</span><br><span class="sub">${esc(it.ti)}${it.p && it.t !== 'r' ? ' · ' + esc(it.p) : ''}</span> <span class="tag ${({ cc: 'n', bc: 'n', f: 'l', bf: 'l' })[it.wh] || 'r'}" title="${esc(whereNote(it))}">${esc(WHERE[it.wh || ''])}</span>${(it.how || hint(it.t)) && !d ? '<br><span class="hint">' + esc(it.how || hint(it.t)) + '</span>' : ''}${cc ? '<br><span class="hint">' + esc(cc) + '</span>' : ''}${it.wh && !d ? '<br><span class="hint">' + esc(whereNote(it)) + '</span>' : ''}</td>
+        <td class="h"><span class="tag ${it.t}">${esc(L.kinds[it.t] || it.t)}</span>${it.w ? ' <span class="tag w">wanted</span>' : ''}</td>
         <td class="n">${d ? '<span class="sub">done</span>' : `<span class="pts">${h > 0 ? Math.ceil(it.pts * L.half) : it.pts}</span> <span class="sub">pts</span>`}</td>
-        <td class="n">${d ? '<span class="done">✓ confirmed</span>' : `<span class="dots"><b>${'●'.repeat(left)}</b>${'○'.repeat(need - left)}</span>${wait[it.k] ? `<br><span class="sub">${wait[it.k]} waiting for check</span>` : ''}`}</td></tr>`; }).join('') || '<tr><td colspan="4">Nothing in this view.</td></tr>';
+        <td class="n">${d ? '<span class="done">✓ confirmed</span>' : `<span class="dots"><b>${'●'.repeat(left)}</b>${'○'.repeat(need - left)}</span>${wait[it.k] ? `<br><span class="sub">${wait[it.k]} waiting for check</span>` : ''}`}</td></tr>`; }).join('') || `<tr><td colspan="4">${esc((!kind && !text && NONE[where]) || 'Nothing in this view.')}</td></tr>`;
     $('#more').hidden = list.length <= shown;
   }
   // Live: die Seite fragt selbst nach (nur solange sie sichtbar ist). Der Dienst antwortet mit ETag, unverändert = 304.
@@ -185,7 +198,7 @@
     else if (b.dataset.f) { filter = b.dataset.f; shown = 150; document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); rows(); }
     else if (b.id === 'more') { shown += 300; rows(); }
   });
-  $('#kind').addEventListener('change', rows); $('#q').addEventListener('input', rows);
+  $('#where').addEventListener('change', rows); $('#kind').addEventListener('change', rows); $('#q').addEventListener('input', rows);
   function head() {
     const kind = $('#kind'), was = kind.value;
     kind.length = 1; kind.innerHTML += Object.entries(L.kinds).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join(''); kind.value = was;

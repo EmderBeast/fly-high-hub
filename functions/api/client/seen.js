@@ -7,8 +7,8 @@
 //
 // Was ankommt: keine Namen, keine Spieler-IDs, kein Club, kein genauer Rang. "who" = die ersten 5 Hex-Stellen eines
 // Hashes der Spieler-ID (rund eine Million Werte, je Wert etwa 20.000 mögliche IDs): damit derselbe Gegner einmal zählt,
-// egal wie viele ihn sehen; zurückrechnen lässt er sich nicht. Hier wird nichts zugeordnet: kein Konto, keine IP
-// (nur ein Tageshash fürs Limit und dafür, dass ein Anschluss einen Match-Guess-Stand nur einmal bestätigt).
+// egal wie viele ihn sehen; zurückrechnen lässt er sich nicht. Hier wird nichts zugeordnet: kein Konto, keine IP (nur die
+// Tageskennung aus chat-api/limit.js fürs Limit und dafür, dass ein Anschluss einen Match-Guess-Stand nur einmal bestätigt).
 // Alles wird neu aus geprüften Zahlen aufgebaut, unbekannte Felder fallen weg.
 //
 // Spielserver: Kürzel gl, na, jp, tw, sea, kr, cn. Bekannt ist, was in KNOWN steht oder was Emder benannt hat
@@ -26,6 +26,8 @@
 //   POST /api/client/seen {op:"forget", ls}        alles von einem Rohwert löschen, nur Emder
 // Emder = sha256 der Hub-Konto-ID wie /api/cap, oder Variable CLIENT_ADMINS / CAP_ADMINS. SEEN_OFF=1 schaltet das Annehmen ab.
 import { cookie } from "../../../chat-api/cookie.js";
+import { take, anon } from "../../../chat-api/limit.js";
+import { tokenUid } from "../../../chat-api/token.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const CODES = ["gl", "na", "jp", "tw", "sea", "kr", "cn"];
 const KNOWN = { "garena:3019": "gl" }; // 3019: alle drei Testkonten von Emder (Global), Mitschnitte Dezember 2026
@@ -35,7 +37,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_seen_mg (ls TEXT NOT NULL, term INTEGER NOT NULL, day INTEGER NOT NULL, fix TEXT NOT NULL, data TEXT NOT NULL,
      sup1 INTEGER DEFAULT 0, sup2 INTEGER DEFAULT 0, sc1 INTEGER DEFAULT 0, sc2 INTEGER DEFAULT 0, t0 INTEGER, t INTEGER,
      PRIMARY KEY (ls, term, day, fix))`,
-  // wer (Tageshash des Anschlusses) welchen Stand gemeldet hat: je Anschluss und Tag zählt ein Stand einmal
+  // wer (Tageskennung des Anschlusses) welchen Stand gemeldet hat: je Anschluss und Tag zählt ein Stand einmal
   `CREATE TABLE IF NOT EXISTS client_seen_rep (ls TEXT NOT NULL, term INTEGER NOT NULL, day INTEGER NOT NULL, fix TEXT NOT NULL, k TEXT NOT NULL, t INTEGER,
      PRIMARY KEY (ls, term, day, fix, k))`,
   `CREATE TABLE IF NOT EXISTS client_seen_teams (ls TEXT NOT NULL, mode TEXT NOT NULL, season INTEGER NOT NULL, who TEXT NOT NULL, slot INTEGER NOT NULL,
@@ -44,8 +46,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_seen_cards (ls TEXT NOT NULL, mode TEXT NOT NULL, season INTEGER NOT NULL, who TEXT NOT NULL, slot INTEGER NOT NULL,
      pos INTEGER NOT NULL, card INTEGER NOT NULL, lv INTEGER, star INTEGER, reso INTEGER, train INTEGER, mem INTEGER, mem_lv INTEGER,
      PRIMARY KEY (ls, mode, season, who, slot, pos))`,
-  `CREATE INDEX IF NOT EXISTS client_seen_cards_card ON client_seen_cards (ls, mode, season, card)`,
-  `CREATE TABLE IF NOT EXISTS client_seen_rate (k TEXT PRIMARY KEY, n INTEGER, day TEXT)`
+  `CREATE INDEX IF NOT EXISTS client_seen_cards_card ON client_seen_cards (ls, mode, season, card)`
 ];
 let schemaOk = null;
 const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
@@ -54,11 +55,6 @@ const err = (m, s = 400) => json({ error: m }, s);
 async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 const LS = /^[a-z0-9]{1,16}:\d{1,9}$/;
 
-async function tokenUid(req, db) {
-  const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
-  const r = await db.prepare(`SELECT uid FROM client_tokens WHERE th = ?`).bind(await sha256(m[1])).first().catch(() => null);
-  return r ? r.uid : null;
-}
 async function sessionUid(req, db) {
   const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return null;
   const row = await db.prepare(`SELECT uid, expires FROM sessions WHERE th = ?`).bind(await sha256(tok)).first().catch(() => null);
@@ -130,16 +126,7 @@ function checkOpp(b) {
   return { mode: b.mode, season, t: day, teams };
 }
 
-async function limit(req, env, db) {
-  const day = new Date().toISOString().slice(0, 10);
-  const ip = await sha256((req.headers.get("cf-connecting-ip") || "?") + "|" + day + "|" + (env.SIMDATA_SALT || "hfh-sim"));
-  const r = await db.prepare(`SELECT n, day FROM client_seen_rate WHERE k = ?`).bind(ip).first();
-  if (r && r.day === day && r.n >= PER_DAY) return null;
-  await db.prepare(`INSERT INTO client_seen_rate (k, n, day) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN day = excluded.day THEN n + 1 ELSE 1 END, day = excluded.day`).bind(ip, day).run();
-  return ip;
-}
-
-async function saveMg(db, ls, ip, m, map) {
+async function saveMg(db, ls, who, m, map) {
   const now = Date.now(), rows = [];
   for (const r of m.records) {
     const side = t => ({ school: t.school, stage: t.stage, buff: t.buff, power: t.power, genre: t.genre, players: t.players });
@@ -149,7 +136,7 @@ async function saveMg(db, ls, ip, m, map) {
   const all = JSON.stringify(rows), X = k => `json_extract(value, '$.${k}')`;
   // der ganze Upload in zwei Anweisungen: wer hat es gemeldet, und der Stand je Tag (Support wächst, das Ergebnis kommt später dazu)
   await db.batch([
-    db.prepare(`INSERT OR IGNORE INTO client_seen_rep (ls, term, day, fix, k, t) SELECT ?1, ?2, ${X("day")}, ${X("fix")}, ?3, ?4 FROM json_each(?5)`).bind(ls, m.term, ip, now, all),
+    db.prepare(`INSERT OR IGNORE INTO client_seen_rep (ls, term, day, fix, k, t) SELECT ?1, ?2, ${X("day")}, ${X("fix")}, ?3, ?4 FROM json_each(?5)`).bind(ls, m.term, who, now, all),
     db.prepare(`INSERT INTO client_seen_mg (ls, term, day, fix, data, sup1, sup2, sc1, sc2, t0, t)
       SELECT ?1, ?2, ${X("day")}, ${X("fix")}, ${X("data")}, ${X("sup1")}, ${X("sup2")}, ${X("sc1")}, ${X("sc2")}, ?3, ?3 FROM json_each(?4) WHERE true
       ON CONFLICT(ls, term, day, fix) DO UPDATE SET t = MAX(t, excluded.t),
@@ -198,11 +185,13 @@ async function upload(req, env, db, b) {
   const ls = String(b.ls || ""); if (!LS.test(ls)) return err("server");
   const got = b.kind === "mg" ? checkMg(b) : checkOpp(b);
   if (!got) return err("content");
-  const ip = await limit(req, env, db); if (!ip) return err("limit", 429);
-  const map = await serverMap(db);
-  if (b.kind === "mg") return json({ ok: true, srv: await saveMg(db, ls, ip, got, map) });
-  await saveOpp(db, ls, got);
-  return json({ ok: true, srv: map[ls] || "" });
+  const who = await anon(req, db, "seen"), t = await take(db, who, "seen", PER_DAY); if (!t) return err("limit", 429);
+  return t.run(async () => {
+    const map = await serverMap(db);
+    if (b.kind === "mg") return json({ ok: true, srv: await saveMg(db, ls, who, got, map) });
+    await saveOpp(db, ls, got);
+    return json({ ok: true, srv: map[ls] || "" });
+  });
 }
 
 // ---- Lesen

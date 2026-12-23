@@ -1,6 +1,6 @@
 // Club Wars für den Discord-Bot (22.12.2026), nur mit Bot-Schlüssel. Erklärung und Wertung: ../client/wars.js.
 //   GET /api/bot/wars → {month, discord:[IDs]}   wer die Sieger-Rolle haben soll (neuester fertiger Monat); alle anderen verlieren sie
-import { isBot } from "./[[path]].js";
+import { isBot } from "../../../chat-api/bot.js";
 import { json, err, ensurePeople } from "../../../chat-api/people.js";
 import { ensureWars, settle, champions } from "../client/wars.js";
 export async function onRequest({ request: req, env }) {

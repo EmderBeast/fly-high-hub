@@ -1,15 +1,11 @@
 // Test für Club Wars (functions/api/client/wars.js, functions/api/bot/wars.js) ohne wrangler, D1-Nachbau auf node:sqlite.
 // Aufruf: node tools/client/wars-test.mjs
-import { DatabaseSync } from "node:sqlite";
+import { fakeD1 } from "./d1.mjs";
 import { onRequest as wars, score, weeksOf, monthNow, settle, champions, ensureWars } from "../../functions/api/client/wars.js";
 import { onRequest as bot } from "../../functions/api/bot/wars.js";
 import { onRequest as people } from "../../functions/api/client/people.js";
 import { ADMIN_H, ensurePeople } from "../../chat-api/people.js";
-const raw = new DatabaseSync(":memory:");
-const num = (sql, args) => { if (!/\?\d/.test(sql)) return [sql, args]; const out = []; return [sql.replace(/\?(\d+)/g, (_, n) => { out.push(args[n - 1]); return "?"; }), out]; };
-const stmt = (sql, args = []) => { const go = m => { const [s, a] = num(sql, args); return raw.prepare(s)[m](...a.map(x => x === undefined ? null : x)); };
-  return { bind: (...a) => stmt(sql, a), first: async () => go("get") ?? null, all: async () => ({ results: go("all") }), run: async () => ({ meta: { changes: go("run").changes } }) }; };
-const db = { prepare: sql => stmt(sql), batch: async l => { const o = []; for (const s of l) o.push(await s.run()); return o; } };
+const { db, raw } = fakeD1({ slow: false });
 raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT, created INTEGER, seen INTEGER); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER); CREATE TABLE sessions (th TEXT, uid TEXT, created INTEGER, expires INTEGER)`);
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
@@ -17,7 +13,7 @@ let now = Date.parse("2026-12-22T10:00:00Z"); Date.now = () => now;
 const env = { ACCOUNTS_DB: db, HFH_BOT_KEY: "geheimer-bot-schluessel-123456" }, tok = i => `token-nummer-${String(i).padStart(12, "0")}`, uid = i => "d" + String(100000000000000000n + BigInt(i));
 await ensurePeople(db); await ensureWars(db);
 for (let i = 1; i <= 12; i++) {
-  raw.prepare(`INSERT INTO users VALUES (?, ?, '', 0, 0)`).run(uid(i), "Hub " + i); raw.prepare(`INSERT INTO client_tokens (th, uid) VALUES (?, ?)`).run(await sha(tok(i)), uid(i));
+  raw.prepare(`INSERT INTO users VALUES (?, ?, '', 0, 0)`).run(uid(i), "Hub " + i); raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, ${Date.now()})`).run(await sha(tok(i)), uid(i));
   raw.prepare(`INSERT INTO client_profiles (region, game_uid, uid, name) VALUES ('gl', ?, ?, ?)`).run(String(i), uid(i), "Spieler " + i);
 }
 ADMIN_H.push(await sha(uid(12)));
@@ -61,6 +57,26 @@ now = Date.parse("2027-02-03T10:00:00Z"); ok((await call(0, "?month=2027-01")).j
 now = Date.parse("2027-02-04T07:00:00Z"); r = (await call(0, "?month=2027-01")).j; ok(r.state === "final" && r.clubs[0].name === "Karasuno" && r.months.join() === "2027-02,2027-01", "Ergebnis steht fest");
 await settle(db); val(4, "2027-01-04", 9999); r = (await call(0, "?month=2027-01")).j; ok(r.clubs[0].name === "Karasuno", "später gemeldete Werte ändern nichts mehr");
 const b1 = JSON.parse(raw.prepare(`SELECT data FROM client_badges WHERE uid = ?`).get(uid(1)).data).list; ok(b1.length === 1 && b1[0].name === "Club Wars 2027-01 Global: 1st place", "Abzeichen genau einmal");
+{ // Abschluss mit vielen Gewinnern: ein Ausfall lässt nichts Halbes zurück, und ein Aufruf bleibt weit unter 50 Abfragen
+  const f = fakeD1({ slow: false }), week = weeksOf("2027-01")[0], end = Date.parse("2027-02-08T12:00:00Z"), again = i => import("../../functions/api/client/wars.js?" + i);   // je Datenbank eine eigene Instanz
+  await (await again(1)).ensureWars(f.db);
+  for (let c = 0; c < 3; c++) for (let i = 0; i < 50; i++) {
+    const g = String(1000 * c + i + 1), u = "d9" + g.padStart(16, "0");
+    f.raw.prepare(`INSERT INTO client_wars (region, month, game_uid, uid, club, week, at) VALUES ('gl', '2027-01', ?, ?, ?, ?, 1)`).run(g, u, "c" + c, week);
+    f.raw.prepare(`INSERT INTO client_board_week (kind, region, week, game_uid, uid, value, at) VALUES ('cc', 'gl', ?, ?, ?, ?, 1)`).run(week, g, u, 100 * (3 - c) + i);
+  }
+  f.raw.prepare(`INSERT INTO client_badges VALUES ('d90000000000000001', '{"list":[{"k":"alt"}]}')`).run();
+  const got = () => f.raw.prepare(`SELECT COUNT(*) AS n FROM client_badges WHERE data LIKE '%Club Wars%'`).get().n, fin = () => f.raw.prepare(`SELECT COUNT(*) AS n FROM client_war_final`).get().n;
+  f.fail.on = /client_badges/; const broken = await settle(f.db, end).then(() => false, () => true); f.fail.on = null; const zero = [got(), fin()];
+  f.fail.on = /INSERT INTO client_badges/; await settle(f.db, end).catch(() => null); f.fail.on = null; zero.push(got(), fin());
+  f.count.n = 0; await settle(f.db, end); const q = f.count.n, all = got(); await Promise.all([settle(f.db, end), settle(f.db, end)]);
+  const first = JSON.parse(f.raw.prepare(`SELECT data FROM client_badges WHERE uid = 'd90000000000000001'`).get().data).list;
+  ok(broken && zero.join() === "0,0,0,0" && all === 150 && got() === 150 && fin() === 2 && q <= 12, `Abschluss nach einem Ausfall nachgeholt: ${all} von 150 Abzeichen, ${q} Abfragen`);
+  ok(first.length === 2 && first[0].place === 1 && first[1].k === "alt", "frühere Abzeichen bleiben");
+  const two = fakeD1({ slow: true }); await (await again(2)).ensureWars(two.db); for (const t of ["client_wars", "client_board_week"]) for (const r of f.raw.prepare(`SELECT * FROM ${t}`).all()) two.raw.prepare(`INSERT INTO ${t} (${Object.keys(r)}) VALUES (${Object.keys(r).map(() => "?")})`).run(...Object.values(r));
+  const both = await Promise.allSettled([settle(two.db, end), settle(two.db, end), settle(two.db, end)]);
+  ok(both.every(x => x.status === "fulfilled") && two.raw.prepare(`SELECT data FROM client_badges`).all().every(r => JSON.parse(r.data).list.length === 1), "drei Aufrufe zugleich: jedes Abzeichen genau einmal");
+}
 const me = await (await people({ env, request: new Request("https://x/api/client/people?code=x", { headers: { authorization: "Bearer " + tok(1) } }) })).json(); ok(me.error === "not_found", "Profil-Dienst läuft mit der Abzeichen-Tabelle");
 const B = async k => { const x = await bot({ env, request: new Request("https://x/api/bot/wars", { headers: k ? { authorization: "Bearer " + k } : {} }) }); return { s: x.status, j: await x.json() }; };
 ok((await B()).s === 401, "Rollenliste nur für den Bot"); r = await B(env.HFH_BOT_KEY); ok(r.j.month === "2027-01" && r.j.discord.length === 3 && r.j.discord[0] === uid(1).slice(1), "Rolle für den Siegerclub " + JSON.stringify(r.j));

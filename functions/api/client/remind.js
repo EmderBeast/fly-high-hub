@@ -13,6 +13,7 @@
 //          ersetzt den Plan dieses Spielkontos. at = Unix-Sekunden. Schon verschickte Einträge (gleiches k) bleiben verschickt.
 //   DELETE /api/client/remind   löscht Plan und Einstellungen des Hub-Kontos (Schalter aus)
 // Grenzen: 40 Einträge je Spielkonto, 6 Spielkonten, Plan höchstens 8 Tage voraus, Text 400 Zeichen.
+import { tokenUser } from "../../../chat-api/token.js";
 export const LIST_MAX = 40, ACCOUNTS_MAX = 6, AHEAD_S = 8 * 86400, TEXT_MAX = 400, TITLE_MAX = 60;
 export const DAY_MAX = 12;          // höchstens so viele Nachrichten je Person in 24 Stunden
 export const MSG_ITEMS = 10;        // höchstens so viele Erinnerungen in einer Nachricht (gleichzeitig Fälliges wird eine)
@@ -29,11 +30,6 @@ let schemaOk = null;
 export const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
 export const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 export const err = (m, s = 400) => json({ error: m }, s);
-async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
-async function tokenUser(req, db) {
-  const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
-  return db.prepare(`SELECT u.id FROM client_tokens t JOIN users u ON u.id = t.uid WHERE t.th = ?`).bind(await sha256(m[1])).first();
-}
 const str = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, n) : "";
 // Discord soll in einer Erinnerung niemanden anpingen und keine Links aufmachen: @ und :// entschärfen
 const calm = s => s.replace(/@/g, "@\u200b").replace(/:\/\//g, ":\u200b//");

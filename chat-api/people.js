@@ -3,6 +3,8 @@
 // aus der Anfrage. Die interne Konto-ID (Discord-ID) geht nie an andere Nutzer raus; andere kennt man über den Freundescode
 // oder über eine Nachrichten-Nummer.
 import { cookie } from "./cookie.js";
+import { take } from "./limit.js";
+import { tokenUser } from "./token.js";
 
 export const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"]; // Emder, sha256 der Konto-ID
 export const HIDE_AT = 3, NEW_MS = 3 * 864e5, REASONS = ["spam", "abuse", "copyright", "personal", "illegal", "other"];
@@ -10,7 +12,6 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_people (uid TEXT PRIMARY KEY, bio TEXT, vis TEXT NOT NULL DEFAULT 'friends', show TEXT, updated INTEGER, hidden INTEGER NOT NULL DEFAULT 0, ban INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS client_blocks (a TEXT NOT NULL, b TEXT NOT NULL, at INTEGER, PRIMARY KEY (a, b))`,
   `CREATE TABLE IF NOT EXISTS client_reports (target TEXT NOT NULL, uid TEXT NOT NULL, at INTEGER, reason TEXT, note TEXT, done INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (target, uid))`,
-  `CREATE TABLE IF NOT EXISTS client_rate (uid TEXT NOT NULL, k TEXT NOT NULL, slot INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (uid, k, slot))`,
   `CREATE TABLE IF NOT EXISTS client_social (uid TEXT PRIMARY KEY, code TEXT UNIQUE NOT NULL, presence TEXT, seen INTEGER)`,
   `CREATE TABLE IF NOT EXISTS client_friends (a TEXT NOT NULL, b TEXT NOT NULL, state TEXT NOT NULL, at INTEGER, PRIMARY KEY (a, b))`
 ];
@@ -31,9 +32,9 @@ export const normCode = c => { const s = String(c || "").toUpperCase().replace(/
 
 /** Wer fragt: {id, name, avatar, created, admin, ban}. Client-Token zuerst, sonst das Hub-Cookie (schreibend nur von dieser Seite). */
 export async function userOf(req, env) {
-  const db = env.ACCOUNTS_DB, m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || "");
+  const db = env.ACCOUNTS_DB;
   let row = null;
-  if (m) row = await db.prepare(`SELECT u.id, u.name, u.avatar, u.created FROM client_tokens t JOIN users u ON u.id = t.uid WHERE t.th = ?`).bind(await sha256(m[1])).first();
+  if (/^Bearer\s/.test(req.headers.get("authorization") || "")) row = await tokenUser(req, db);
   else {
     const tok = cookie(req, "hfh_s");
     if (!tok || tok.length > 100) return null;
@@ -53,13 +54,8 @@ export async function readJson(req, max) {
   const b = JSON.parse(t || "{}"); if (!b || typeof b !== "object" || Array.isArray(b)) throw new Error("bad_json");
   return b;
 }
-/** Höchstens `max` je `ms` (feste Zeitfenster). false = zu viel. */
-export async function rate(db, uid, k, max, ms) {
-  const slot = Math.floor(Date.now() / ms);
-  await db.prepare(`DELETE FROM client_rate WHERE uid = ? AND k = ? AND slot < ?`).bind(uid, k, slot).run();
-  await db.prepare(`INSERT INTO client_rate (uid, k, slot, n) VALUES (?, ?, ?, 1) ON CONFLICT(uid, k, slot) DO UPDATE SET n = n + 1`).bind(uid, k, slot).run();
-  return (await db.prepare(`SELECT n FROM client_rate WHERE uid = ? AND k = ? AND slot = ?`).bind(uid, k, slot).first()).n <= max;
-}
+/** Höchstens `max` je `ms` (feste Zeitfenster). false = zu viel. Eigene Zähler neben denen der anderen Dienste ("p-"). */
+export const rate = async (db, uid, k, max, ms) => !!(await take(db, uid, "p-" + k, max, ms));
 export async function areFriends(db, a, b) { const r = await db.prepare(`SELECT state FROM client_friends WHERE a = ? AND b = ?`).bind(a, b).first(); return !!(r && r.state === "ok"); }
 /** Einer von beiden hat den anderen blockiert. */
 export async function blocked(db, a, b) { return !!(await db.prepare(`SELECT 1 AS x FROM client_blocks WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)`).bind(a, b, b, a).first()); }
