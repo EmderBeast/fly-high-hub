@@ -10,8 +10,7 @@
 // heraus außer "hat Client-Daten: ja/nein". "/unlink" bzw. Schalter aus nimmt das sofort zurück. Vergleichen mit anderen
 // ist ein eigener Schalter (compare), Standard aus.
 //
-// Nur der Bot (Header  Authorization: Bot <Discord-Bot-Token>; der Dienst fragt Discord, ob der Token zur Hub-App
-// DISCORD_CLIENT_ID gehört, und merkt sich nur dessen sha256 für 10 Minuten) oder  Bearer <HFH_BOT_KEY>, wenn gesetzt:
+// Nur der Bot (Header  Authorization: Bot <Discord-Bot-Token>  oder  Bearer <HFH_BOT_KEY>, wenn gesetzt; geprüft in chat-api/bot.js):
 //   GET  /api/bot/user?discord=ID                 → {hub, linked, compare, caps:n, newest, accounts:[…] (nur wenn linked)}
 //   POST /api/bot/link {discord, on, compare?}    /link bzw. /unlink aus Discord
 //   GET  /api/bot/konto?discord=ID[&id=N][&region=gl|jp|pgl|pjp][&purpose=compare]   → Mitschnitt {hfhcap, msgs, meta}
@@ -23,9 +22,10 @@
 // Im Hub (Cookie, nur eigene Daten):
 //   GET  /api/bot/me                              → {linked, compare}
 //   POST /api/bot/me {on, compare}
-// Testliste und Belohnungen für Mitschnitte: eigene Datei functions/api/bot/tests.js (/api/bot/tests, benutzt isBot von hier).
+// Testliste und Belohnungen für Mitschnitte: eigene Datei functions/api/bot/tests.js (/api/bot/tests).
 
 import { cookies } from "../../../chat-api/cookie.js";
+import { isBot } from "../../../chat-api/bot.js";
 import { ccWeek } from "../client/board.js";
 
 const COOKIE = "hfh_s";
@@ -49,45 +49,12 @@ async function sha256(s) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
-// Nur für lokale Tests: Discord darf auf einen Test-Server auf localhost zeigen, sonst immer discord.com (wie /api/acct)
-function discordBase(env) {
-  const b = env.DISCORD_API_BASE;
-  return b && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(b) ? b : "https://discord.com";
-}
 async function readJson(req, max) {
   const t = await req.text();
   if (t.length > max) throw new Error("too_big");
   return JSON.parse(t || "{}");
 }
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
-// gleich lange Strings ohne frühen Abbruch vergleichen
-function same(a, b) {
-  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
-  let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return x === 0;
-}
-
-// ---------- Ist das der Bot? ----------
-const botOk = new Map(); // sha256(Token) -> gültig bis
-export async function isBot(req, env) {
-  const h = req.headers.get("authorization") || "";
-  const key = /^Bearer\s+(\S{24,200})$/.exec(h);
-  if (key) return !!env.HFH_BOT_KEY && same(key[1], String(env.HFH_BOT_KEY));
-  const m = /^Bot\s+([\w.\-]{30,120})$/.exec(h);
-  if (!m || !env.DISCORD_CLIENT_ID) return false;
-  const th = await sha256(m[1]), now = Date.now();
-  if ((botOk.get(th) || 0) > now) return true;
-  let me = null;
-  try {
-    const r = await fetch(discordBase(env) + "/api/users/@me", { headers: { authorization: "Bot " + m[1] } });
-    if (r.ok) me = await r.json();
-  } catch (e) { /* Discord nicht erreichbar */ }
-  if (!me || !me.bot || String(me.id) !== String(env.DISCORD_CLIENT_ID)) return false;
-  if (botOk.size > 50) botOk.clear();
-  botOk.set(th, now + 10 * 60e3);
-  return true;
-}
-
 async function linkOf(db, uid) {
   const r = await db.prepare(`SELECT linked, compare, t FROM bot_links WHERE uid = ?`).bind(uid).first();
   return { linked: !!(r && r.linked), compare: !!(r && r.linked && r.compare), t: r ? r.t : null };

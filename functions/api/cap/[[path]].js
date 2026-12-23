@@ -16,6 +16,7 @@
 
 import { cookie } from "../../../chat-api/cookie.js";
 import { take, anon } from "../../../chat-api/limit.js";
+import { hasRoom } from "../../../chat-api/room.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_UP = 6_000_000, PART = 1_500_000, MAX_TOTAL = 300_000_000, PER_DAY = 15;
 const SCHEMA = [
@@ -50,13 +51,14 @@ async function upload(req, env) {
   const matches = Math.max(0, Math.min(99, parseInt(req.headers.get("x-hfh-matches") || "0", 10) || 0));
   const parts = Math.ceil(buf.length / PART);
   return t.run(async () => {
-    const ins = await db.prepare(`INSERT INTO caps (t, note, app, size, matches, parts) SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT COALESCE(SUM(size), 0) FROM caps) + ? <= ?`)
-      .bind(Date.now(), note, app, buf.length, matches, parts, buf.length, MAX_TOTAL).run();
+    if (!await hasRoom(db, env, buf.length)) { await t.back(); return err("full", 507); }
+    const now = Date.now(), [ins] = await db.batch([   // Eintrag und Stücke in einem Zug, alles oder nichts
+      db.prepare(`INSERT INTO caps (t, note, app, size, matches, parts) SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT COALESCE(SUM(size), 0) FROM caps) + ? <= ?`)
+        .bind(now, note, app, buf.length, matches, parts, buf.length, MAX_TOTAL),
+      ...Array.from({ length: parts }, (_, n) => db.prepare(`INSERT INTO cap_parts (id, n, data) SELECT id, ?, ? FROM caps WHERE t = ? AND size = ? ORDER BY id DESC LIMIT 1`).bind(n, buf.slice(n * PART, (n + 1) * PART), now, buf.length))
+    ]);
     if (!ins.meta.changes) { await t.back(); return err("full", 507); }
-    const id = ins.meta.last_row_id;
-    try { for (let n = 0; n < parts; n++) await db.prepare(`INSERT INTO cap_parts (id, n, data) VALUES (?, ?, ?)`).bind(id, n, buf.subarray(n * PART, (n + 1) * PART)).run(); }
-    catch (e) { await drop(db, id).catch(() => null); throw e; }   // halbe Datei nicht stehen lassen
-    return json({ ok: true, id });
+    return json({ ok: true, id: ins.meta.last_row_id });
   });
 }
 const drop = (db, id) => db.batch([db.prepare(`DELETE FROM cap_parts WHERE id = ?`).bind(id), db.prepare(`DELETE FROM caps WHERE id = ?`).bind(id)]);

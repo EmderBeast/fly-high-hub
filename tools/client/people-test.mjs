@@ -1,6 +1,6 @@
 // Test für Profile und Chat (functions/api/client/people.js, chat.js, chat-api/people.js) ohne wrangler: D1-Nachbau auf
 // node:sqlite, KI-Prüfung als kleiner Server auf localhost. Aufruf: node tools/client/people-test.mjs
-import { DatabaseSync } from "node:sqlite";
+import { fakeD1 } from "./d1.mjs";
 import http from "node:http";
 import { onRequest as people, cleanImage } from "../../functions/api/client/people.js";
 import { onRequest as chat, sweep } from "../../functions/api/client/chat.js";
@@ -8,20 +8,14 @@ import { onRequest as social } from "../../functions/api/client/social.js";
 import { onRequest as duel, winner } from "../../functions/api/client/duel.js";
 import { hasLink } from "../../chat-api/people.js";
 
-const raw = new DatabaseSync(":memory:");
-const num = (sql, args) => { if (!/\?\d/.test(sql)) return [sql, args]; const out = []; return [sql.replace(/\?(\d+)/g, (_, n) => { out.push(args[n - 1]); return "?"; }), out]; };
-const stmt = (sql, args = []) => {
-  const go = m => { const [s, a] = num(sql, args); return raw.prepare(s)[m](...a.map(x => x === undefined ? null : x)); };
-  return { bind: (...a) => stmt(sql, a), first: async () => go("get") ?? null, all: async () => ({ results: go("all") }), run: async () => ({ meta: { changes: go("run").changes } }) };
-};
-const db = { prepare: sql => stmt(sql), batch: async l => { const o = []; for (const s of l) o.push(await s.run()); return o; } };
+const { db, raw } = fakeD1({ slow: false });
 raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT, created INTEGER, seen INTEGER); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER);
   CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, created INTEGER, expires INTEGER)`);
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
 const OLD = Date.now() - 30 * 864e5, tok = u => u.repeat(30).slice(0, 30);
 for (const u of ["a", "b", "c", "d", "e", "n"]) {
   raw.prepare(`INSERT INTO users VALUES (?, ?, '', ?, 0)`).run("id-" + u, "Nutzer " + u.toUpperCase(), u === "n" ? Date.now() : OLD);
-  raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, 0)`).run(await sha(tok(u)), "id-" + u);
+  raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, ${Date.now()})`).run(await sha(tok(u)), "id-" + u);
 }
 // Aufsicht: das echte Konto kennt hier niemand, darum bekommt der Test eine eigene Kennung in der Liste
 const { ADMIN_H } = await import("../../chat-api/people.js");

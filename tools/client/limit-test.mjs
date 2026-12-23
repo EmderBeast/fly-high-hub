@@ -28,7 +28,7 @@ const env = { ACCOUNTS_DB: db, ANTHROPIC_API_KEY: "test", HFH_BOT_KEY: KEY, HELP
   ASSETS: { fetch: async () => Response.json({ items: [], servers: [], need: 2 }) } };
 await acct({ env, request: new Request("https://x/api/acct/me") });   // legt users, sessions, items an
 raw.prepare(`INSERT INTO users (id, name, avatar) VALUES (?, 'Test', '')`).run("d" + DID);
-raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, 0)`).run(await sha256(TOK), "d" + DID);
+raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, ${Date.now()})`).run(await sha256(TOK), "d" + DID);
 raw.prepare(`INSERT INTO sessions (th, uid, created, expires) VALUES (?, ?, 0, ?)`).run(await sha256(SES), "d" + DID, Date.now() + 1e8);
 raw.prepare(`INSERT INTO bot_links VALUES (?, 1, 0, 0)`).run("d" + DID);
 
@@ -226,7 +226,7 @@ const HEADS = { court: [], name: "x" }, ses = { cookie: "hfh_s=" + SES };
   const real = Date.now, T = real(); Date.now = () => T + 36e5; const next = await rate(db, "d9", "war", 6, 36e5); Date.now = real; ok(next, "und in der nächsten Stunde geht es weiter"); }
 
 // ---------- schlägt das Speichern fehl, zählt der Versuch nicht ----------
-raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, 'd2', 0)`).run(await sha256("v".repeat(30)));
+raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, 'd2', ${Date.now()})`).run(await sha256("v".repeat(30)));
 const bear2 = { authorization: "Bearer " + "v".repeat(30), origin: "" }, claim = (mh, h = bear) => call(tests, "/api/client/tests", { h, body: { op: "claim", mh, kind: "cc", srv: "gl" } });
 fresh(); await many(4, i => simUp(MH(i + 1))); await claim(MH(1)); raw.exec(`DELETE FROM st_claims`);   // die Matches und die Tabellen sind da
 const POST = raw.prepare(`SELECT id FROM com_posts LIMIT 1`).get().id, comCall = (p, body) => call(com, "/api/com/" + p, { h: ses, body });
