@@ -9,7 +9,10 @@
 // Team-Videos, siehe tools/video/README.md). Zahlen: tools/peak/teamvid (Abwehr gegen die 8 stärksten JP-Angriffe, out/oA|oB|oC.json).
 // v3 (Emder 22.12.2026): Libero-Fehler korrigiert (Yaku ersetzt meist HIRUGAMI, nur bei eigenem Konter Kuroo, Bond Winter Sports),
 // alle Zahlen neu mit Sim 4.63.320 (out/oA|oB|oC.json; Yaku-Ziel und Kuroo ohne Memory je 2.400 Matches).
-// Aufruf: node tools/video/gen/peak-nekoma.cjs > tools/video/videos/peak-team-nekoma-2026-12-22.json
+// v4 (Emder 23.12.2026, Discord-Vorschlag Scorpion): neue Startreihenfolge Korai, Yamamoto, Hirugami, Kenma, Lev, Kuroo (Yaku ersetzt
+// zuerst Lev). Zahlen Sim 4.63.322, 14.400 Matches je Seite, Power Specialty: Abwehr 27,2 statt 24,7 %, Angriff 26,5 / 27,1 %.
+// Kuroo ohne Memory (29,2 / 30,9 %) bleibt ein Tipp unter Vorbehalt: die Libero-Regel ist per Mitschnitt nicht belegt.
+// Aufruf: node tools/video/gen/peak-nekoma.cjs > tools/video/videos/peak-team-nekoma-2026-12-23.json
 const fs = require("fs"), path = require("path");
 const HUB = path.resolve(__dirname, "../../..");
 global.window = global; require(path.join(HUB, "wiki/lib/hfh-data.js")); require(path.join(HUB, "wiki/lib/release.js"));
@@ -21,7 +24,7 @@ const K = { kenma: 5801, korai: 5701, lev: 5802, yama: 5005, hiru: 5702, kuroo: 
 const N = { kenma: "Kenma", korai: "Korai", lev: "Lev", yama: "Yamamoto", hiru: "Hirugami", kuroo: "Kuroo", yaku: "Yaku" };
 const tok = (k, pos, hl) => ({ side: "L", pos, id: K[k], name: N[k].toUpperCase(), hl: !!hl });
 const lineup = (o, hl) => Object.entries(o).map(([pos, k]) => tok(k, +pos, hl && hl.includes(k)));
-const yakuGl = REL(K.yaku).gl, kurooGl = REL(K.kuroo).gl, now = new Date("2026-12-22T00:00Z");
+const yakuGl = REL(K.yaku).gl, kurooGl = REL(K.kuroo).gl, now = new Date("2026-12-23T00:00Z");
 const glSay = (id) => { const r = REL(id); return r.gl && new Date(r.gl) <= now ? "already on Global" : r.gl ? `on Global from ${md(r.gl)}` : "only in Japan so far"; };
 const scenes = [];
 
@@ -34,78 +37,75 @@ scenes.push({ say: `Peak Challenge meta team: Nekoma, built around SP Yaku from 
   { kind: "card", x: 1150, y: 170, id: K.kuroo, name: "KUROO", sub: "SP · SCHOOL FLAG", rot: -3, cue: "the second SP Kuroo" },
   { kind: "card", x: 1480, y: 260, id: K.yaku, name: "YAKU", sub: "SP · FIREWORKS FESTIVAL", rot: 4, cue: "SP Yaku" }] });
 
-// 2) Die sieben Karten (Bild aus dem Simulator)
-scenes.push({ say: "Here is the lineup as our Peak simulator shows it. Kenma from Term-End sets. Lev from Term-End, Kuroo and Hirugami from Winter Sports play in the middle. Korai and Yamamoto from Sakura hit from the wings. Yaku is the libero, and the coach is Kurosu. No planned subs: these seven do everything. Every number in this video comes from our Peak simulator: this lineup as a defense against the eight strongest attacks in Japan, twelve hundred matches per test.", els: [
-  { kind: "tag", x: 120, y: 110, text: "The lineup · Peak simulator" },
-  { kind: "photo", x: 110, y: 200, w: 1060, h: 800, src: "vidx/peak-nekoma-lineup.webp", label: "PEAK SIMULATOR · LINEUP", rot: -1, at: 0.2 },
-  { kind: "chip", x: 1250, y: 230, head: "Setter", text: "Kenma TE", cue: "Kenma from Term-End" },
-  { kind: "chip", x: 1250, y: 360, head: "Middle", text: "Lev TE · Kuroo Flag · Hirugami WS", color: "b", w: 560, cue: "in the middle" },
-  { kind: "chip", x: 1250, y: 540, head: "Wings", text: "Korai WS · Yamamoto Sakura", color: "g", w: 560, cue: "from the wings" },
-  { kind: "chip", x: 1250, y: 700, head: "Libero · Coach", text: "Yaku FF · Kurosu", color: "p", w: 560, cue: "Yaku is the libero" },
+// 2) Die sieben Karten
+scenes.push({ say: "Here is the lineup. Kenma from Term-End sets. Lev from Term-End, Kuroo and Hirugami from Winter Sports play in the middle. Korai and Yamamoto from Sakura hit from the wings. Yaku is the libero, and the coach is Kurosu. No planned subs: these seven do everything. Every number in this video comes from our Peak simulator, as a defense or an attack against the eight strongest teams in Japan.", els: [
+  { kind: "tag", x: 120, y: 110, text: "The lineup" },
+  { kind: "court", x: 110, y: 260, left: "NEKOMA", right: " ", tokens: lineup({ 1: "korai", 2: "yama", 3: "hiru", 4: "kenma", 5: "lev", 6: "kuroo" }), at: 0.2 },
+  { kind: "chip", x: 1170, y: 230, head: "Setter", text: "Kenma TE", cue: "Kenma from Term-End" },
+  { kind: "chip", x: 1170, y: 360, head: "Middle", text: "Lev TE · Kuroo Flag · Hirugami WS", color: "b", w: 640, cue: "in the middle" },
+  { kind: "chip", x: 1170, y: 500, head: "Wings", text: "Korai WS · Yamamoto Sakura", color: "g", w: 640, cue: "from the wings" },
+  { kind: "chip", x: 1170, y: 640, head: "Libero · Coach", text: "Yaku FF · Kurosu", color: "p", w: 640, cue: "Yaku is the libero" },
   { kind: "stamp", x: 1250, y: 110, text: "No planned subs", cue: "No planned subs" },
-  { kind: "chip", x: 1250, y: 850, w: 560, head: "Sim numbers", text: "Defense vs top 8 JP · 1,200 matches", color: "k", cue: "Every number" }] });
+  { kind: "chip", x: 1170, y: 790, w: 640, head: "Sim numbers", text: "Peak simulator · vs top 8 JP", color: "k", cue: "Every number" }] });
 
-// 3) Startpositionen
-const START = { 1: "kenma", 2: "korai", 3: "lev", 4: "yama", 5: "hiru", 6: "kuroo" };
-scenes.push({ say: "Why everyone starts where he does. Kenma starts on position one, in the back row. So at the start three attackers stand at the net: Korai, Lev and Yamamoto. Each player has a partner on the diagonal: Kenma and Yamamoto, Korai and Hirugami, Lev and Kuroo. Diagonal partners are never in the front row together, so one Nekoma middle, Lev or Kuroo, is always at the net, and the two Winter Sports players are split as well.", els: [
-  { kind: "tag", x: 120, y: 110, text: "Starting positions" },
+// 3) Startpositionen (im Sim nachgesehen, 23.12.)
+const START = { 1: "korai", 2: "yama", 3: "hiru", 4: "kenma", 5: "lev", 6: "kuroo" };
+scenes.push({ say: "Why everyone starts where he does. This order is new. A player on our Discord asked about the rotation, we tested it, and a version of the idea came out ahead. Korai starts on position one, so he serves first. At the net you have Yamamoto, Hirugami and Kenma. Diagonal partners are never in the front row together: Korai and Kenma, Yamamoto and Lev, Hirugami and Kuroo. So one middle from Hirugami and Kuroo is always at the net. In our sim this order wins twenty-seven percent as a defense, the old one about twenty-five. As an attack both are about equal.", els: [
+  { kind: "tag", x: 120, y: 110, text: "New starting positions" },
   { kind: "court", x: 110, y: 260, left: "NEKOMA", right: " ", tokens: lineup(START), steps: [
-    { cue: "three attackers", tokens: lineup(START, ["korai", "lev", "yama"]) },
-    { cue: "Kenma and Yamamoto", tokens: lineup(START, ["kenma", "yama"]) },
-    { cue: "Korai and Hirugami", tokens: lineup(START, ["korai", "hiru"]) },
-    { cue: "Lev and Kuroo", tokens: lineup(START, ["lev", "kuroo"]) }], at: 0.2 },
-  { kind: "chip", x: 1170, y: 240, head: "Position 1", text: "Kenma sets from the back row", cue: "Kenma starts on position one" },
-  { kind: "chip", x: 1170, y: 380, head: "Front row at the start", text: "Korai · Lev · Yamamoto", color: "g", cue: "three attackers" },
-  { kind: "chip", x: 1170, y: 520, head: "Diagonals", text: "Kenma–Yamamoto · Korai–Hirugami · Lev–Kuroo", color: "b", w: 640, cue: "on the diagonal" },
-  { kind: "stamp", x: 1180, y: 700, text: "Always a Nekoma middle at the net", cue: "always at the net" }] });
+    { cue: "Korai starts on position one", tokens: lineup(START, ["korai"]) },
+    { cue: "At the net you have", tokens: lineup(START, ["yama", "hiru", "kenma"]) },
+    { cue: "Korai and Kenma", tokens: lineup(START, ["korai", "kenma"]) },
+    { cue: "Yamamoto and Lev", tokens: lineup(START, ["yama", "lev"]) },
+    { cue: "Hirugami and Kuroo", tokens: lineup(START, ["hiru", "kuroo"]) }], at: 0.2 },
+  { kind: "chip", x: 1170, y: 240, head: "Position 1", text: "Korai serves first", cue: "Korai starts on position one" },
+  { kind: "chip", x: 1170, y: 380, head: "Front row at the start", text: "Yamamoto · Hirugami · Kenma", color: "g", cue: "At the net you have" },
+  { kind: "chip", x: 1170, y: 520, head: "Diagonals", text: "Korai–Kenma · Yamamoto–Lev · Hirugami–Kuroo", color: "b", w: 640, cue: "Diagonal partners" },
+  { kind: "chip", x: 1170, y: 700, head: "Sim · new vs old order", text: "Defense 27 % vs 25 % · attack about equal", color: "k", w: 640, cue: "In our sim" }] });
 
-// 4) Wann kommt Yaku rein? (Sim: applyLibero, Receive beim Anpfiff: Kuroo 5.973, Hirugami 5.449)
-const S0 = { 1: "kenma", 2: "korai", 3: "lev", 4: "yama", 5: "yaku", 6: "kuroo" };
-const S0c = { 1: "kenma", 2: "korai", 3: "lev", 4: "yama", 5: "hiru", 6: "yaku" };
-scenes.push({ say: "Now the libero. Yaku may only stand on position five or six, in the back row, and he always comes in for a middle blocker. At the start, two middles are back there: Hirugami on five and Kuroo on six. The game takes the one with the lower receive, and normally that is Hirugami. At kick-off Kuroo has about five thousand nine hundred seventy receive, Hirugami only about five thousand four hundred fifty. So Yaku comes in for Hirugami. An earlier version of this video said Kuroo. That was wrong.", els: [
+// 3b) Hirugami S1: Korais Spike-Ult 8 -> 4
+scenes.push({ say: "There is a second reason. If Korai has resonance four and Hirugami is on court at the start of a turn, Hirugami's first skill cuts the cooldown of Korai's spike ultimate from eight to four. In the new order Hirugami is on court from the first rally. The in-game buff info says the cut lasts the whole set, so it should stay when Hirugami leaves for the libero. We have not confirmed that in a real match yet.", els: [
+  { kind: "tag", x: 120, y: 110, text: "Hirugami helps Korai" },
+  { kind: "card", x: 1420, y: 150, id: K.hiru, name: "HIRUGAMI", sub: "SP · WINTER SPORTS", rot: 3, at: 0.2 },
+  { kind: "chip", x: 110, y: 240, w: 1150, head: "Needs", text: "Korai resonance 4 · Hirugami on court at the start of the turn", color: "b", cue: "If Korai has resonance four" },
+  { kind: "chip", x: 110, y: 420, w: 1150, head: "Effect", text: "Korai's spike ultimate: cooldown 8 → 4", color: "g", cue: "cuts the cooldown" },
+  { kind: "chip", x: 110, y: 600, w: 1150, head: "After Hirugami leaves", text: "Buff info: lasts 1 set · not yet confirmed in a match", color: "k", cue: "lasts the whole set" }] });
+
+// 4) Wann kommt Yaku rein?
+const S0 = { 1: "korai", 2: "yama", 3: "hiru", 4: "kenma", 5: "yaku", 6: "kuroo" };
+scenes.push({ say: "Now the libero. Yaku may only stand on position five or six, in the back row, and he always comes in for a middle blocker. At the start, two middles are back there: Lev on five and Kuroo on six. Our sim takes the one with the lower receive, and that is Lev. At kick-off Lev has about four thousand seven hundred receive, Kuroo about six thousand. So Yaku comes in for Lev. The lower receive rule fits what we saw in recorded matches, but those do not prove it.", els: [
   { kind: "tag", x: 120, y: 110, text: "When does Yaku come in?" },
   { kind: "court", x: 110, y: 260, left: "NEKOMA", right: " ", tokens: lineup(START), steps: [
-    { cue: "two middles are back there", tokens: lineup(START, ["hiru", "kuroo"]) },
-    { cue: "So Yaku comes in for Hirugami", tokens: lineup(S0, ["yaku"]) }], at: 0.2 },
+    { cue: "two middles are back there", tokens: lineup(START, ["lev", "kuroo"]) },
+    { cue: "So Yaku comes in for Lev", tokens: lineup(S0, ["yaku"]) }], at: 0.2 },
   { kind: "chip", x: 1170, y: 240, head: "Libero rule", text: "Only on 5 or 6 · always for a middle", color: "p", w: 640, cue: "position five or six" },
-  { kind: "chip", x: 1170, y: 380, head: "Who goes out", text: "The middle with the lower receive", w: 640, cue: "lower receive" },
-  { kind: "chip", x: 1170, y: 520, head: "Receive at kick-off", text: "Kuroo 5,973 · Hirugami 5,449", color: "b", w: 640, cue: "At kick-off" },
-  { kind: "stamp", x: 1180, y: 700, text: "Yaku replaces Hirugami", cue: "So Yaku comes in for Hirugami" }] });
+  { kind: "chip", x: 1170, y: 380, head: "Who goes out (sim)", text: "The middle with the lower receive", w: 640, cue: "lower receive" },
+  { kind: "chip", x: 1170, y: 520, head: "Receive at kick-off", text: "Lev about 4,700 · Kuroo about 6,000", color: "b", w: 640, cue: "At kick-off" },
+  { kind: "stamp", x: 1180, y: 700, text: "Yaku replaces Lev", cue: "So Yaku comes in for Lev" }] });
 
-// 4b) Ausnahme: Bond Winter Sports (1213): kontert die eigene Lineup Specialty, +15 % Basic Stats für alle (5 Sterne), Winter Sports +20 % dazu.
-scenes.push({ say: "There is one exception, and it comes from the Winter Sports bond of Korai and Hirugami. When your lineup specialty counters the opponent's, all your players get fifteen percent more basic stats, with the bond at five stars. Winter Sports players get another twenty percent on top, and receive is a basic stat. So Hirugami gets thirty-five percent, Kuroo only fifteen. Now Hirugami has about six thousand nine hundred fifty receive, Kuroo only six thousand six hundred eighty, and Yaku takes Kuroo instead. With Receive as your specialty, that happens against Quick teams. Even a one-star bond is enough to flip it.", els: [
-  { kind: "tag", x: 120, y: 110, text: "Exception: the Winter Sports bond" },
-  { kind: "court", x: 110, y: 260, left: "NEKOMA", right: " ", tokens: lineup(S0), steps: [
-    { cue: "Yaku takes Kuroo instead", tokens: lineup(S0c, ["yaku", "hiru"]) }], at: 0.2 },
-  { kind: "chip", x: 1170, y: 230, head: "Winter Sports · 5 stars", text: "You counter: everyone +15 % basic stats", color: "g", w: 660, cue: "When your lineup specialty counters" },
-  { kind: "chip", x: 1170, y: 370, head: "Winter Sports players", text: "+20 % on top: Hirugami +35 %, Kuroo +15 %", color: "b", w: 660, cue: "another twenty percent" },
-  { kind: "chip", x: 1170, y: 510, head: "Receive when you counter", text: "Hirugami 6,950 · Kuroo 6,679", w: 660, cue: "Now Hirugami has" },
-  { kind: "stamp", x: 1180, y: 690, text: "Then Kuroo goes out", cue: "Yaku takes Kuroo instead" }] });
-
-// 5) Rotation (Normalfall, im Sim nachgesehen)
-const R1 = { 1: "korai", 2: "lev", 3: "yama", 4: "hiru", 5: "yaku", 6: "kenma" };
-const R2 = { 1: "lev", 2: "yama", 3: "hiru", 4: "kuroo", 5: "kenma", 6: "korai" };
-const R3 = { 1: "yama", 2: "hiru", 3: "kuroo", 4: "kenma", 5: "korai", 6: "yaku" };
-scenes.push({ say: "How the team moves in the normal case. Yaku starts for Hirugami on five. Every time you win the serve back, everyone moves one spot. After the first rotation, Hirugami's spot is at the front, so Yaku leaves and Hirugami is at the net on four. At the same moment Kuroo reaches five, and Yaku comes right back in for him. After the second rotation, Yaku would have to go to the front row. He leaves, and Kuroo is back at the net on four, next to Hirugami: two big blockers side by side. Now Kenma and Korai are on five and six, so Yaku waits. One rotation later Lev reaches six, and Yaku comes in for Lev. A Peak set only goes to five points, so most sets end after one or two rotations.", els: [
+// 5) Rotation (im Sim nachgesehen)
+const R1 = { 1: "yama", 2: "hiru", 3: "kenma", 4: "lev", 5: "yaku", 6: "korai" };
+const R2 = { 1: "hiru", 2: "kenma", 3: "lev", 4: "kuroo", 5: "korai", 6: "yama" };
+const R3 = { 1: "kenma", 2: "lev", 3: "kuroo", 4: "korai", 5: "yama", 6: "yaku" };
+scenes.push({ say: "How the team moves. Yaku starts for Lev on five. Every time you win the serve back, everyone moves one spot. After the first rotation, Lev goes to the net on four, and Yaku comes right back in for Kuroo. After the second rotation, Kuroo goes to the net, and Yaku waits, because Hirugami is on position one. One rotation later, Hirugami reaches six, and Yaku comes in for him. A Peak set only goes to five points, so most sets end after one or two rotations.", els: [
   { kind: "tag", x: 120, y: 110, text: "Rotation and the libero" },
   { kind: "court", x: 110, y: 260, left: "NEKOMA", right: " ", tokens: lineup(S0, ["yaku"]), steps: [
-    { cue: "After the first rotation", tokens: lineup(R1, ["hiru", "yaku"]) },
+    { cue: "After the first rotation", tokens: lineup(R1, ["lev", "yaku"]) },
     { cue: "After the second rotation", tokens: lineup(R2, ["kuroo", "hiru"]) },
     { cue: "One rotation later", tokens: lineup(R3, ["yaku"]) }], at: 0.2 },
-  { kind: "chip", x: 1170, y: 230, head: "Rotation 1", text: "Hirugami to the net · Yaku now covers Kuroo", w: 660, cue: "After the first rotation" },
-  { kind: "chip", x: 1170, y: 370, head: "Rotation 2", text: "Yaku out · Kuroo on 4 next to Hirugami", color: "b", w: 660, cue: "After the second rotation" },
-  { kind: "chip", x: 1170, y: 510, head: "Rotation 3", text: "Yaku in for Lev on 6", color: "p", w: 660, cue: "One rotation later" },
+  { kind: "chip", x: 1170, y: 230, head: "Rotation 1", text: "Lev to the net · Yaku now covers Kuroo", w: 660, cue: "After the first rotation" },
+  { kind: "chip", x: 1170, y: 370, head: "Rotation 2", text: "Kuroo to the net · Yaku waits", color: "b", w: 660, cue: "After the second rotation" },
+  { kind: "chip", x: 1170, y: 510, head: "Rotation 3", text: "Yaku in for Hirugami on 6", color: "p", w: 660, cue: "One rotation later" },
   { kind: "stamp", x: 1180, y: 690, text: "A set goes to 5 points", cue: "only goes to five points" }] });
 
-// 5b) Kuroo MAINTAIN hinter Yaku (Discord-Frage 16.12.): S1 60011111 RoundStart + ComeOnPlayer, Buff gilt einen Ballwechsel.
-scenes.push({ say: "A question from our Discord: when Yaku comes in for Kuroo, do you lose Kuroo's Maintain stacks? No, because there is nothing saved up. Maintain is handed out fresh at the start of every rally, one stack for every Nekoma player on the court, and it only lasts that rally. So while Yaku stands in for Kuroo there is no Maintain, and his memory and second skill pause too. His resonance four keeps working, it has no on-court condition in its skill text. The moment Kuroo is back, he gets the full stacks again in the next rally. In our sim the team even does a bit better when Kuroo is the one who goes out. But the game picks by receive on its own.", els: [
-  { kind: "tag", x: 120, y: 110, text: "Yaku in for Kuroo: what happens to Maintain?" },
+// 5b) Kuroo MAINTAIN hinter Yaku (Discord-Frage 16.12.) + Tipp ohne Memory (Annahme)
+scenes.push({ say: "A question from our Discord: when Yaku comes in for Kuroo, do you lose Kuroo's Maintain stacks? No, because there is nothing saved up. Maintain is handed out fresh at the start of every rally, one stack for every Nekoma player on the court, and it only lasts that rally. So while Yaku stands in for Kuroo there is no Maintain, and his memory and second skill pause too. His resonance four keeps working. And here is a tip to try: without a memory, Kuroo's receive drops below Lev's, so Yaku takes Kuroo from the start. In our sim that adds about two points as a defense and four as an attack. But it only works if the game really picks the lower receive, and that is not confirmed.", els: [
+  { kind: "tag", x: 120, y: 110, text: "Kuroo behind Yaku" },
   { kind: "card", x: 1420, y: 150, id: K.kuroo, name: "KUROO", sub: "SP · SCHOOL FLAG", rot: 3, at: 0.2 },
   { kind: "chip", x: 110, y: 230, w: 1150, head: "Maintain is not saved up", text: "Fresh every rally: 1 stack per Nekoma player on court · lasts 1 rally", color: "b", cue: "handed out fresh" },
-  { kind: "chip", x: 110, y: 400, w: 1150, head: "Kuroo behind Yaku", text: "No Maintain that rally · memory + skill 2 pause · resonance 4 keeps working", color: "r", cue: "there is no Maintain" },
-  { kind: "chip", x: 110, y: 570, w: 1150, head: "Kuroo back on court", text: "Full stacks again in the next rally · nothing is lost", color: "g", cue: "The moment Kuroo is back" },
-  { kind: "chip", x: 110, y: 740, w: 1150, head: "Sim · who goes out?", text: "Kuroo out: about +2.5 points vs the game's choice (defense)", color: "k", cue: "even does a bit better" },
-  { kind: "stamp", x: 1350, y: 800, text: "Receive decides", cue: "picks by receive" }] });
+  { kind: "chip", x: 110, y: 400, w: 1150, head: "While Yaku stands in", text: "No Maintain · memory + skill 2 pause · resonance 4 keeps working", color: "r", cue: "there is no Maintain" },
+  { kind: "chip", x: 110, y: 570, w: 1150, head: "Tip to try: Kuroo without memory", text: "Yaku takes Kuroo from the start · sim: defense +2, attack +4 points", color: "g", cue: "tip to try" },
+  { kind: "chip", x: 110, y: 740, w: 1150, head: "Assumption", text: "Libero takes the lower receive: not confirmed in a real match", color: "k", cue: "not confirmed" }] });
 
 // 6–12) Memory + Potentials je Spieler
 const P = (k, mem, s4, s2, main, say, extra, mt) => ({ say: mt ? say + " " + mt[0] : say, els: [
@@ -118,22 +118,22 @@ const P = (k, mem, s4, s2, main, say, extra, mt) => ({ say: mt ? say + " " + mt[
   ...(mt ? [{ kind: "chip", x: 110, y: 830, w: 1100, head: "Memory test · Tier 1 vs Tier 5", text: mt[1], color: "k", cue: mt[2] }] : []),
   ...(extra || [])] });
 scenes.push(P("yaku", [245303, "his own (Fireworks Festival)", "own memory", "Receive +24 % · Spirit up with every PERFECT touch"], ["Assist Receive", "PERFECT receive → next spike +30 % of the spiker's attack", "Assist Receive"], ["Supreme Receive", "Receive +15 %", "Supreme Receive"], "Receive, Strength, Spirit, Receive",
-  "Yaku first, because everything starts with him. His third skill turns every normal receive into a perfect one while he is on the court. He wears his own memory: more receive, and more spirit with every perfect touch, which he gets all the time. On the potentials, four pieces of Assist Receive: after a perfect receive, the next spike gets extra power from the spiker's attack. Since Yaku makes almost every receive perfect, Korai, Lev and Yamamoto hit harder nearly every rally. Two pieces of Supreme Receive add plain receive.", null, ["Memory test in the sim: at tier one and at tier five every libero memory lands within about a point and a half of the others, and even no memory at all. That is basically noise. Yaku's third skill already makes the receive perfect, so more receive barely changes anything.", "All libero memories within ~1.5 points (even none) \u00b7 noise", "Memory test in the sim"]));
+  "Yaku first, because everything starts with him. His third skill turns every normal receive into a perfect one while he is on the court. He wears his own memory: more receive, and more spirit with every perfect touch, which he gets all the time. On the potentials, four pieces of Assist Receive: after a perfect receive, the next spike gets extra power from the spiker's attack. Since Yaku makes almost every receive perfect, Korai, Lev and Yamamoto hit harder nearly every rally. Two pieces of Supreme Receive add plain receive.", null, ["Memory test in the sim: at tier one and at tier five the good libero memories land within about one point of each other. That is noise. Only an empty slot costs about two and a half points.", "Libero memories within ~1 point \u00b7 none: \u22122.5", "Memory test in the sim"]));
 scenes.push(P("kenma", [235801, "his own (Term-End)", "own memory", "Set +24 % · first set each turn PERFECT after a PERFECT receive"], ["Precise Set", "Setting power +15 % of Set", "four pieces of Precise Set"], ["Precise Serve", "more Set", "Precise Serve"], "Set, Strength, Block, Set",
-  "Kenma. His own memory gives more set, and his first set each turn is guaranteed perfect after a perfect receive. That is exactly what Yaku delivers, so Kenma's sets are perfect almost every time. A perfect set is the key for the whole team: Kenma's resonance four then gives the receivers more attack, and Lev's ultimate gets stronger. The potentials, four pieces of Precise Set with Precise Serve and set as main stat, all push his set, because every skill of his scales with set.", null, ["Memory test: Sugawara's After-School memory is the best at both tiers, about one and a half points ahead of his own at tier one and two and a half at tier five.", "Sugawara After-School \u00b7 Tier 1: +1.5 \u00b7 Tier 5: +2.5 points", "Memory test"]));
+  "Kenma. His own memory gives more set, and his first set each turn is guaranteed perfect after a perfect receive. That is exactly what Yaku delivers, so Kenma's sets are perfect almost every time. A perfect set is the key for the whole team: Kenma's resonance four then gives the receivers more attack, and Lev's ultimate gets stronger. The potentials, four pieces of Precise Set with Precise Serve and set as main stat, all push his set, because every skill of his scales with set.", null, ["Memory test: Sugawara's After-School memory is slightly ahead of his own, by less than a point. That is basically equal.", "His own is fine \u00b7 Sugawara After-School less than +1", "Memory test"]));
 scenes.push(P("lev", [225802, "his own (Term-End)", "own memory", "Quick ATK +24 % · ATK Technique up after PERFECT set and PERFECT receive"], ["Rapid Quick Attack", "Quick ATK +5 % with every quick spike (up to 5×)", "Rapid Quick Attack"], ["Sharp Sense", "Quick ATK +15 %", "Sharp Sense"], "Quick, Strength, Spirit, Quick",
-  "Lev. His own memory gives more quick attack, plus attack technique after a perfect set and again after a perfect receive. With Yaku and Kenma both pieces trigger almost every rally. His ultimate even ignores blocks when receive and set are both perfect. On the potentials, Rapid Quick Attack grows with every quick spike, and Sharp Sense adds quick attack. Lev is the main quick hitter, so everything goes into quick.", null, ["Memory test: Tsukishima's Fireworks Festival memory wins at both tiers, about one and a half points ahead at tier one and three and a half at tier five.", "Tsukishima Fireworks \u00b7 Tier 1: +1.5 \u00b7 Tier 5: +3.5 points", "Memory test"]));
+  "Lev. His own memory gives more quick attack, plus attack technique after a perfect set and again after a perfect receive. With Yaku and Kenma both pieces trigger almost every rally. His ultimate even ignores blocks when receive and set are both perfect. On the potentials, Rapid Quick Attack grows with every quick spike, and Sharp Sense adds quick attack. Lev is the main quick hitter, so everything goes into quick.", null, ["Memory test: here something changed. Hinata's Sakura memory beats his own by about two points as a defense and four as an attack.", "Hinata Sakura \u00b7 defense +2 \u00b7 attack +4 points", "Memory test"]));
 scenes.push(P("korai", [215701, "his own (Winter Sports)", "own memory", "Basic Stats +12 % · ATK and DEF Technique up when he switches skill type"], ["Status EnH.", "Strength up when recovering stamina", "Status Enhancement"], ["Morale Surge", "Power ATK +15 %", "Morale Surge"], "Power, Power, Receive, Power",
-  "Korai. His own memory gives more basic stats and adds attack and defense technique whenever he uses a different kind of skill than before. Korai serves, receives and spikes with one skill set, so these stacks fill quickly. High attack technique also unlocks the coach: Kurosu adds touch power when a player's attack technique is above forty percent. For potentials he takes Status Enhancement: strength whenever he recovers stamina, and Yaku's ultimate heals the whole court. Morale Surge and power main stats feed his power spike ultimate.", null, ["Memory test: nothing beats his own by more than a point, at tier one or at tier five. Just do not leave the slot empty, that costs about two and a half points.", "Tier 1 + Tier 5: his own is fine (all within 1 point) \u00b7 none: \u22122.5", "Memory test"]));
+  "Korai. His own memory gives more basic stats and adds attack and defense technique whenever he uses a different kind of skill than before. Korai serves, receives and spikes with one skill set, so these stacks fill quickly. High attack technique also unlocks the coach: Kurosu adds touch power when a player's attack technique is above forty percent. For potentials he takes Status Enhancement: strength whenever he recovers stamina, and Yaku's ultimate heals the whole court. Morale Surge and power main stats feed his power spike ultimate.", null, ["Memory test: at tier five nothing beats his own. Do not leave the slot empty, that costs about seven points.", "Tier 5: his own is best \u00b7 none: \u22127", "Memory test"]));
 scenes.push(P("yama", [215005, "his own (Sakura)", "own memory", "Power ATK +24 % · Strength up with every PERFECT power spike"], ["Status EnH.", "Strength up when recovering stamina", "Status Enhancement"], ["Morale Surge", "Power ATK +15 %", "Morale Surge"], "Power, Strength, Spirit, Power",
-  "Yamamoto. His own memory gives more power attack and strength for every perfect power spike of the team, and Korai and Yamamoto land those often. His skills stack Gritty Spirit with every good touch, and the bond Grit and Competitive shares those stacks with Kenma and gives Yamamoto extra receive. Like Korai he uses Status Enhancement, so Yaku's stamina heal turns into strength, and Morale Surge plus power main stats make his ultimate hit hard.", null, ["Memory test: at tier one Bokuto's Blazing Beach memory is the best, about two and a half points ahead of his own. At tier five Bokuto's two memories and Tanaka's are all only about a point ahead.", "Tier 1: Bokuto Blazing Beach +2.5 \u00b7 Tier 5: Bokuto or Tanaka +1", "Memory test"]));
+  "Yamamoto. His own memory gives more power attack and strength for every perfect power spike of the team, and Korai and Yamamoto land those often. His skills stack Gritty Spirit with every good touch, and the bond Grit and Competitive shares those stacks with Kenma and gives Yamamoto extra receive. Like Korai he uses Status Enhancement, so Yaku's stamina heal turns into strength, and Morale Surge plus power main stats make his ultimate hit hard.", null, ["Memory test: his own is the best at tier five, and at tier one everything is within about a point. An empty slot costs about four points.", "His own is best \u00b7 none: \u22124", "Memory test"]));
 scenes.push(P("hiru", [225203, "Aone (Blazing Beach)", "Aone's from Blazing Beach", "DEF Technique +12.8 % · in multi-player blocks: front row Block +12 %, himself +15 %"], ["Forceful Guard", "Spirit +15 % · after a Critical block, next skill stronger", "Forceful Guard"], ["Precise Block", "Block +15 %", "Precise Block"], "Block, Strength, Spirit, DEF Technique",
-  "Hirugami does not wear his own memory, but Aone's from Blazing Beach. It boosts the whole front row's block whenever he blocks together with someone, and his own resonance four also triggers on multi-player blocks. With Lev or Kuroo always next to him at the net, he blocks in pairs most of the time. Forceful Guard and Precise Block with block main stats make every block count.", null, ["Memory test: Kuroo School Flag's memory and Tendo's are about a point ahead of Aone's at both tiers. That is basically equal.", "Tier 1 + Tier 5: Kuroo Flag or Tendo \u00b7 about +1 point \u00b7 Aone is fine", "Memory test"]));
+  "Hirugami does not wear his own memory, but Aone's from Blazing Beach. It boosts the whole front row's block whenever he blocks together with someone, and his own resonance four also triggers on multi-player blocks. Whenever a teammate jumps with him at the net, both pieces count. Forceful Guard and Precise Block with block main stats make every block count.", null, ["Memory test: Tendo's and Washio's memories are about a point ahead of Aone's. That is basically equal.", "Tendo or Washio about +1 \u00b7 Aone is fine", "Memory test"]));
 scenes.push(P("kuroo", [221311, "Lev's normal memory", "memory of Lev", "Back row Receive +12 % while he is on the court"], ["Forceful Guard", "Spirit +15 % · after a Critical play, next skill stronger", "Forceful Guard"], ["Precise Block", "Block +15 %", "Precise Block"], "Block, Strength, Spirit, Block",
-  "Kuroo from School Flag. He wears the memory of Lev's normal card: while Kuroo is on the court, the back row receives better, and this team lives on perfect receives. His skill Maintain gives stacks to him and one random teammate each round, more with more Nekoma players, and from four stacks his defensive plays are always critical. That is why Forceful Guard fits: after a critical block or receive, his next skill gets stronger. Precise Block and block main stats power his reset block ultimate.", null, ["Memory test: all middle blocker memories are within a point of each other at tier one and tier five. And here is a trick: with no memory at all, his receive drops just below Hirugami's, so Yaku takes Kuroo instead of Hirugami. In our sim that is about two points better as a defense.", "All within 1 point \u00b7 no memory: Yaku takes Kuroo, about +2 points", "Memory test"]));
+  "Kuroo from School Flag. He wears the memory of Lev's normal card: while Kuroo is on the court, the back row receives better, and this team lives on perfect receives. His skill Maintain gives stacks to him and one random teammate each round, more with more Nekoma players, and from four stacks his defensive plays are always critical. That is why Forceful Guard fits: after a critical block or receive, his next skill gets stronger. Precise Block and block main stats power his reset block ultimate.", null, ["Memory test. The tip to try: with no memory, or one without receive, his receive drops below Lev's and Yaku takes him instead. In our sim that is a few points better, as long as the libero rule holds.", "Without receive Yaku takes Kuroo · sim +2 to +4 points · rule unconfirmed", "Memory test"]));
 
 // 13) Wie alles zusammenpasst
-scenes.push({ say: "How it all fits together. Yaku makes the receive perfect. That makes Kenma's first set perfect through his memory. A perfect set and receive charge Lev's memory, make his ultimate ignore blocks, and Kenma's resonance four gives the attackers more power. Assist Receive on Yaku adds spike power on top. Attack technique keeps climbing from Korai's memory, Hirugami's third skill and Kuroo's Maintain, and above forty percent coach Kurosu adds even more touch power. Kurosu lowers awareness, but the Term-End bond of Kenma and Lev gives it back. The Winter Sports bond of Korai and Hirugami gives extra stats when the specialty counters the opponent.", els: [
+scenes.push({ say: "How it all fits together. Yaku makes the receive perfect. That makes Kenma's first set perfect through his memory. A perfect set and receive charge Lev's memory, make his ultimate ignore blocks, and Kenma's resonance four gives the attackers more power. Assist Receive on Yaku adds spike power on top. Attack technique keeps climbing from Korai's memory, Hirugami's third skill and Kuroo's Maintain, and above forty percent coach Kurosu adds even more touch power. Kurosu lowers awareness, but the Term-End bond of Kenma and Lev gives it back. And Hirugami cuts the cooldown of Korai's spike ultimate, while their Winter Sports bond adds stats when your specialty counters the opponent.", els: [
   { kind: "tag", x: 120, y: 110, text: "How it all fits together" },
   { kind: "chip", x: 110, y: 220, head: "1 · Yaku (Skill 3)", text: "Normal receive → PERFECT", color: "p", w: 840, cue: "Yaku makes the receive perfect" },
   { kind: "chip", x: 110, y: 350, head: "2 · Kenma (Memory)", text: "First set PERFECT after a PERFECT receive", w: 840, cue: "Kenma's first set perfect" },
@@ -142,17 +142,17 @@ scenes.push({ say: "How it all fits together. Yaku makes the receive perfect. Th
   { kind: "chip", x: 1010, y: 220, head: "5 · ATK Technique", text: "Korai (Memory) · Hirugami (Skill 3) · Kuroo (Maintain)", color: "k", w: 820, cue: "Attack technique keeps climbing" },
   { kind: "chip", x: 1010, y: 380, head: "6 · Coach Kurosu", text: "Touch power up above 40 % ATK Technique · Awareness −30 %", color: "r", w: 820, cue: "coach Kurosu" },
   { kind: "chip", x: 1010, y: 540, head: "Bond · Term-End", text: "Kenma + Lev: Awareness and Reflex +20 %", color: "b", w: 820, cue: "Term-End bond" },
-  { kind: "chip", x: 1010, y: 690, head: "Bond · Winter Sports", text: "You counter: more stats, and Yaku takes Kuroo", color: "g", w: 820, cue: "Winter Sports bond" }] });
+  { kind: "chip", x: 1010, y: 690, head: "Bond · Winter Sports", text: "Hirugami: Korai spike CD 8 → 4 · more stats when you counter", color: "g", w: 820, cue: "Winter Sports bond" }] });
 
 // 13b–13h) Pflichtteile Team-Video (Emder 16.12.2026), Zahlen tools/peak/teamvid/out (Abwehr, Basis 29,2 %, 1.200 Matches je Test)
 const C = (x, y, head, text, color, cue, w) => ({ kind: "chip", x, y, w: w || 840, head, text, color, cue });
 // Resonanz-Skala (Emder 22.12.2026): je Stufe Gewinn Abwehr/Angriff in Punkten + Grund. Zahlen: teamvid/reso.js (ladder),
 // out/ladder.json (2.400 Matches je Seite), Kuroo/Yamamoto R2 nachgemessen mit 4.800 je Seite. Einstufung nach Mittel
 // Abwehr/Angriff: ab 2,5 Must (grün), 1,2-2,5 Worth it (orange), darunter Can wait (grau).
-const G = { korai: [[1.9, 1.6], [0.5, 0.7], [8.8, 6.4], [0.3, 1.9], [0, 0.1]], yaku: [[0.2, 0.2], [0.5, 0.2], [5.9, 5.2], [-0.5, -0.5], [0.5, 0.4]],
-  kuroo: [[0, 0], [-2.1, -0.8], [3.2, 3.8], [-0.1, -0.1], [0.2, 0.2]], lev: [[1.9, 1.0], [0, 0.4], [3.2, 3.7], [-0.3, 0.3], [0.4, 0.2]],
-  kenma: [[1.6, 1.1], [0, 0], [2.2, 3.0], [0.1, 0.7], [0.4, 0.7]], yama: [[1.5, 1.3], [1.1, 0.2], [0.2, 0.5], [-0.6, 0.5], [0.9, 0.7]],
-  hiru: [[-0.2, 0.4], [0.5, 0.3], [1.6, 1.9], [1.2, 2.3], [0.9, 1.2]] };
+const G = { korai: [[1.5, 3.0], [0, 0], [11.0, 9.7], [1.9, 1.4], [-0.2, 0]], yaku: [[1.7, 0.7], [0.1, 0], [4.6, 4.0], [0.4, 0], [-0.2, 0.7]],
+  kuroo: [[-0.2, -0.3], [0.5, 0.1], [6.1, 4.3], [-2.3, -4.7], [0.2, 0.1]], lev: [[0.2, -0.1], [-0.3, 0.5], [2.4, 2.2], [0.3, -0.5], [0.5, 0.5]],
+  kenma: [[3.8, 1.2], [0, 0], [1.6, 2.1], [0.1, 0], [0.4, 0.7]], yama: [[1.6, 1.5], [1.5, 1.0], [1.3, 0.7], [0.2, 0.3], [0.8, 0.7]],
+  hiru: [[0.3, 0], [0.5, 0.4], [2.1, 2.7], [0.2, 0.1], [0.6, 0.8]] };
 const fmt = (v) => (v > 0.04 ? "+" : v < -0.04 ? "\u2212" : "\u00b1") + Math.abs(v).toFixed(1);
 const scale = (k, x, y, w, h, big, cue) => ({ kind: "scale", x, y, w, h, big, cue, id: K[k], name: N[k], steps: G[k].map(([d, a], i) => {
   const m = (d + a) / 2; return { r: "R" + (i + 2), level: m >= 2.45 ? "must" : m >= 1.15 ? "good" : "wait", lines: big ? [`DEF ${fmt(d)}`, `ATK ${fmt(a)}`] : [`${fmt(d)} / ${fmt(a)}`] }; }) });
@@ -167,88 +167,89 @@ const R = (k, say, a, b) => scenes.push({ say, els: [
   scale(k, 110, 220, 1700, 250, true, ""),
   C(110, 540, a[0], a[1], a[2], a[3], 1700),
   C(110, 720, b[0], b[1], b[2], b[3], 1700)] });
-R("korai", "Korai. Resonance two is worth it: his spikes get stronger every time he uses a skill. Resonance four is the biggest step of the whole team, about nine points as a defense. His jump serve, receive and block now always play critical and count as ultimates, and every ultimate raises his strength and spirit. After four, you can stop.",
+R("korai", "Korai. Resonance two is worth it: his spikes get stronger every time he uses a skill. Resonance four is the biggest step of the whole team, about eleven points as a defense. His jump serve, receive and block now always play critical and count as ultimates, and every ultimate raises his strength and spirit. It is also what Hirugami's cooldown cut needs. After four, you can stop.",
   ["R2 · worth it", "Spike power +50 % of Power ATK per skill used (up to +150 %) · more when you counter", "", "Resonance two is worth it"],
   ["R4 · a must", "Serve, receive and block always critical and count as Ultimates · Strength and Spirit up", "g", "Resonance four is the biggest step"]);
-R("yaku", "Yaku. Resonance two can wait: it makes some of his receives critical, but his third skill already makes them perfect. Resonance four is a must. He starts the match with five Analysis stacks, and as they grow, the whole team gets more defense technique and then more attack technique. About six points.",
-  ["R2 · can wait", "Critical receive every 5 Analysis stacks + a critical save · receives are already PERFECT", "k", "Resonance two can wait"],
+R("yaku", "Yaku. Resonance two is a small gain: it makes some of his receives critical. Resonance four is a must. He starts the match with five Analysis stacks, and as they grow, the whole team gets more defense technique and then more attack technique. About four points.",
+  ["R2 · small gain", "Critical receive every 5 Analysis stacks + a critical save", "", "Resonance two is a small gain"],
   ["R4 · a must", "Starts with 5 Analysis stacks · from 10: team DEF Technique +30 % · from 20: ATK Technique +30 %", "g", "Resonance four is a must"]);
-R("kuroo", "Kuroo. You do not need resonance two, we measured nothing at all. Its extra Maintain stack needs five Nekoma players on court, and with less than resonance three his receive is below Hirugami's, so Yaku takes Kuroo himself out. Resonance three lifts him above Hirugami, which even costs a little on its own. Resonance four is the step: the whole team gets part of his strength and spirit, even while he is out, and his attacks become critical.",
-  ["R2 · can wait · R3 alone costs a little", "R2: extra MAINTAIN stack needs 5 Nekoma on court · R3: receive passes Hirugami, Yaku swaps him instead", "k", "You do not need resonance two"],
-  ["R4 · a must", "Team Strength and Spirit up (works from the bench) · from 2 MAINTAIN stacks: attacks always critical", "g", "Resonance four is the step"]);
-R("lev", "Lev. Resonance two is worth it: players with Scoring Ace get more basic stats and recover stamina, and Lev starts the match with Scoring Ace. Resonance four is a must: every perfect touch of the team then makes the Scoring Ace's touches stronger. Three, five and six add next to nothing.",
-  ["R2 · worth it", "Players with [Scoring Ace]: Basic Stats +15 %, Lev +15 % more · stamina back each round", "", "Resonance two is worth it"],
-  ["R4 · a must", "Each PERFECT team touch: +20 % power for the Scoring Ace's touches this round", "g", "Resonance four is a must"]);
-R("kenma", "Kenma. Resonance two is worth it: at the start of every round the team gets Maintain stacks, which raise spirit, and extra receive when you are behind. Resonance four is a must: after every perfect set, your attackers with receive skills get forty percent more attack.",
-  ["R2 · worth it", "[Maintain] stacks every round · behind: team Receive +20 % · Spirit up", "", "Resonance two is worth it"],
-  ["R4 · a must", "PERFECT set: Power and Quick ATK +40 % for players with receive skills · stronger back row receive", "g", "Resonance four is a must"]);
-R("yama", "Yamamoto. Resonance two is a small but real gain, about one and a half points. After a perfect spike of your team, his next spike gets one hundred percent of his power attack on top. It triggers on almost every spike, but he already hits critical almost every time, so it does not change much. Nothing after resonance two is a big step.",
-  ["R2 · worth it", "After a PERFECT team spike: next spike +100 % of Power ATK · he is already critical about 96 % of the time", "", "Resonance two is a small"],
-  ["R3 to R6 · can wait", "R4 adds power on PERFECT touches, but measured under 1 point per step", "k", "Nothing after resonance two"]);
-R("hiru", "Hirugami. Resonance two can wait, it only reacts to critical spikes of the opponent. Resonance four and five are worth it: in blocks with a partner the players with block skills get more basic stats, and five adds thirteen percent basic stats to him.",
+R("kuroo", "Kuroo. Resonance two and three add nothing we could measure. Resonance four is the step: the whole team gets part of his strength and spirit, even while he is out, and his attacks become critical. Be careful with five: the higher skill levels push his receive above Lev's, so Yaku swaps Lev instead, and in our sim that costs a few points. That depends on the libero rule, which is not confirmed.",
+  ["R4 · a must", "Team Strength and Spirit up (works from the bench) · from 2 MAINTAIN stacks: attacks always critical", "g", "Resonance four is the step"],
+  ["R5 · careful", "His receive passes Lev's, Yaku swaps Lev instead · sim: −2 to −5 points · libero rule unconfirmed", "k", "Be careful with five"]);
+R("lev", "Lev. Resonance two can wait. Resonance four is worth it: every perfect touch of the team then makes the Scoring Ace's touches stronger, and Lev starts the match with Scoring Ace. Three, five and six add next to nothing.",
+  ["R2 · can wait", "Players with [Scoring Ace]: more Basic Stats · stamina back · not measurable here", "k", "Resonance two can wait"],
+  ["R4 · worth it", "Each PERFECT team touch: +20 % power for the Scoring Ace's touches this round", "", "Resonance four is worth it"]);
+R("kenma", "Kenma. Resonance two is worth it: at the start of every round the team gets Maintain stacks, which raise spirit, and extra receive when you are behind. Resonance four is worth it too: after every perfect set, your attackers with receive skills get forty percent more attack.",
+  ["R2 · worth it", "[Maintain] stacks every round · behind: team Receive +20 % · Spirit up", "g", "Resonance two is worth it"],
+  ["R4 · worth it", "PERFECT set: Power and Quick ATK +40 % for players with receive skills · stronger back row receive", "", "Resonance four is worth it too"]);
+R("yama", "Yamamoto. Every step up to resonance four is a small gain of around one to one and a half points. Resonance two gives his next spike after a perfect team spike one hundred percent of his power attack on top, but he already hits critical almost every time.",
+  ["R2 to R4 · small gains", "R2: after a PERFECT team spike, next spike +100 % of Power ATK · about +1 to +1.5 per step", "", "Every step up to resonance four"],
+  ["R5 and R6 · can wait", "Under 1 point each", "k", "he already hits critical"]);
+R("hiru", "Hirugami. Resonance two can wait, it only reacts to critical spikes of the opponent. Resonance four is worth it: in blocks with a partner the players with block skills get more basic stats. About two points. His first skill, the one that helps Korai, works without any resonance.",
   ["R2 · can wait", "Reacts to the opponent's critical spikes: shorter block cooldown, Spirit, a morale-breaking serve", "k", "Resonance two can wait"],
-  ["R4 + R5 · worth it", "R4: multi blocks give Block players +20 % basic stats · R5: +13 % basic stats", "", "Resonance four and five"]);
-scenes.push({ say: "All seven at a glance. Get resonance four on Korai first, then Yaku, then Kuroo and Lev, then Kenma. Those are the green fields. Hirugami and Yamamoto can wait the longest. Resonance six gives nothing on its own, it is only the max skill levels.", els: [
+  ["R4 · worth it", "Multi blocks give Block players +20 % basic stats", "", "Resonance four is worth it"]);
+scenes.push({ say: "All seven at a glance. Get resonance four on Korai first, then Kuroo and Yaku. Those are the big green fields. After that come Kenma, Lev and Hirugami. Yamamoto can wait the longest. Resonance six gives nothing on its own, it is only the max skill levels.", els: [
   { kind: "tag", x: 120, y: 90, text: "Resonance scale · defense / attack" },
-  ...["korai", "yaku", "kuroo", "lev", "kenma", "hiru", "yama"].map((k, i) => scale(k, 110, 202 + i * 103, 1700, 92, false, ""))] });
+  ...["korai", "kuroo", "yaku", "kenma", "lev", "hiru", "yama"].map((k, i) => scale(k, 110, 202 + i * 103, 1700, 92, false, ""))] });
 
-scenes.push({ say: "Potentials, in order of importance. Without potentials Korai drops the team by twelve points and Yamamoto by seven, so the two power spikers come first. Hirugami and Lev follow with about four points, Yaku with two, Kuroo with one. Kenma's potentials do not show up in the sim at all. And you do not need level twelve everywhere: potentials at level six are almost as good.", els: [
+scenes.push({ say: "Potentials, in order of importance. Without potentials Korai drops the team by about fifteen points and Yamamoto by seven, so the two power spikers come first. Yaku and Lev follow with about three points, Hirugami and Kenma with about two. Kuroo's come last. And you do not need level twelve everywhere: potentials at level six are almost as good.", els: [
   { kind: "tag", x: 120, y: 110, text: "Potentials by importance" },
-  C(110, 220, "1 · Korai", "No potentials: −12 points", "r", "Korai drops"),
+  C(110, 220, "1 · Korai", "No potentials: −15 points", "r", "Korai drops"),
   C(110, 350, "2 · Yamamoto", "No potentials: −7 points", "r", "Yamamoto by seven"),
-  C(110, 480, "3 · Hirugami · Lev", "about −4 points each", "", "Hirugami and Lev"),
-  C(110, 610, "4 · Yaku · Kuroo", "−2 / −1 points", "b", "Yaku with two"),
-  C(110, 740, "5 · Kenma", "no measurable loss", "g", "Kenma's potentials"),
+  C(110, 480, "3 · Yaku · Lev", "about −3 points each", "", "Yaku and Lev"),
+  C(110, 610, "4 · Hirugami · Kenma", "about −2 points each", "b", "Hirugami and Kenma"),
+  C(110, 740, "5 · Kuroo", "last", "k", "come last"),
   { kind: "stamp", x: 1100, y: 420, text: "Level 6 ≈ level 12", cue: "level six" }] });
 
-scenes.push({ say: "Bonds. This team runs three bonds: Term-End for Kenma and Lev, Winter Sports for Korai and Hirugami, and Grit and Competitive for Yamamoto and Kenma. With all bonds at one star instead of five the team loses about two points, at three stars about one. Worth it, but after resonance and potentials.", els: [
+scenes.push({ say: "Bonds. This team runs three bonds: Term-End for Kenma and Lev, Winter Sports for Korai and Hirugami, and Grit and Competitive for Yamamoto and Kenma. With all bonds at one star instead of five the team loses about four points, at three stars about two. Worth it, but after resonance and potentials.", els: [
   { kind: "tag", x: 120, y: 110, text: "Bond levels" },
   C(110, 220, "Term-End", "Kenma + Lev", "b", "Term-End"),
   C(110, 350, "Winter Sports", "Korai + Hirugami", "g", "Winter Sports"),
   C(110, 480, "Grit and Competitive", "Yamamoto + Kenma", "", "Grit and Competitive"),
-  C(1010, 220, "1 star", "−2 points", "r", "at one star", 700),
-  C(1010, 350, "3 stars", "−1 point", "", "three stars", 700),
+  C(1010, 220, "1 star", "−4 points", "r", "at one star", 700),
+  C(1010, 350, "3 stars", "−2 points", "", "three stars", 700),
   C(1010, 480, "5 stars", "full value", "g", "after resonance", 700)] });
 
-scenes.push({ say: "The libero. Yaku is the best by far: every other libero is at least five points behind him, even at full resonance. A fresh Yaku at resonance one is about as good as the best of them, Nishinoya's After-School or Jazz version. Komori from Winter Break and Komi from School Festival are about eight to nine points behind full Yaku. Yaku always comes in for a middle, and as we saw, usually for Hirugami. And his memory? As shown, it barely matters, so do not spend on it.", els: [
+scenes.push({ say: "The libero. Yaku is the best by far: every other libero is at least seven points behind him, even at full resonance. A fresh Yaku at resonance one is about as good as the best of them, Komori from Winter Break or Komi from School Festival. Nishinoya's versions are about nine points behind full Yaku. And his memory? As shown, any good libero memory does, so do not spend on it.", els: [
   { kind: "tag", x: 120, y: 110, text: "Libero: low and high investment" },
   { kind: "card", x: 1420, y: 150, id: K.yaku, name: "YAKU", sub: "SP · FIREWORKS FESTIVAL", rot: 3, at: 0.2 },
-  C(110, 220, "Yaku FF", "R6: best by far · R1: −7.5 points", "p", "Yaku is the best", 1100),
-  C(110, 370, "Nishinoya After-School · Jazz", "R6: about −6, same level as Yaku R1", "", "Nishinoya's After-School", 1100),
-  C(110, 520, "Komori Winter Break · Komi School Festival", "R6: about −8 to −9", "b", "Komori from Winter Break", 1100),
-  C(110, 670, "Yaku's memory", "barely matters · spend elsewhere", "k", "his memory", 1100)] });
+  C(110, 220, "Yaku FF", "R6: best by far · R1: −7 points", "p", "Yaku is the best", 1100),
+  C(110, 370, "Komori Winter Break · Komi School Festival", "R6: about −7, same level as Yaku R1", "", "Komori from Winter Break", 1100),
+  C(110, 520, "Nishinoya (After-School, Jazz)", "R6: about −9", "b", "Nishinoya's versions", 1100),
+  C(110, 670, "Yaku's memory", "any good one does · spend elsewhere", "k", "his memory", 1100)] });
 
-scenes.push({ say: "Budget version: what if one card is missing? Kenma cannot be replaced: every other setter drops the team by fourteen points or more. Without Kuroo School Flag, which is still Japan only, Kuroo from Fireworks Festival is the best middle, about five points behind. Without Lev or Hirugami, again Kuroo Fireworks, seven to nine behind. Without Yamamoto, Tanaka from Sakura is nearly as good. Without Korai, Tanaka loses ten. One surprise: Bokuto from School Festival in Korai's spot is four points better, if you have him, even though the Winter Sports bond is gone.", els: [
+scenes.push({ say: "Budget version: what if one card is missing? Kenma cannot be replaced: every other setter drops the team by sixteen points or more. Kuroo School Flag is still Japan only, and Kuroo from Fireworks Festival is only about a point behind him. Without Lev, Kuroo Fireworks costs about six points, without Hirugami about eight. Without Yamamoto, Tanaka from Sakura is nearly as good. Without Korai, Tanaka loses ten, but Bokuto from School Festival only about two. And Bokuto in Yamamoto's spot is even three points better, if you have him.", els: [
   { kind: "tag", x: 120, y: 110, text: "Budget: one SP missing" },
-  C(110, 220, "No Kenma TE", "every other setter −14 points or worse", "r", "Kenma cannot be replaced"),
-  C(110, 350, "No Kuroo Flag (Global)", "Kuroo Fireworks Festival · −5", "b", "Without Kuroo School Flag"),
-  C(110, 480, "No Lev / no Hirugami", "Kuroo Fireworks Festival · −9 / −7", "b", "Without Lev or Hirugami"),
-  C(1010, 220, "No Yamamoto", "Tanaka Sakura · about −2", "g", "Without Yamamoto", 820),
-  C(1010, 350, "No Korai", "Tanaka Sakura · −10", "r", "Without Korai", 820),
-  C(1010, 500, "Bonus: Bokuto School Festival", "in Korai's spot · +4 points", "", "Bokuto from School Festival", 820)] });
+  C(110, 220, "No Kenma TE", "every other setter −16 points or worse", "r", "Kenma cannot be replaced"),
+  C(110, 350, "No Kuroo Flag (Global)", "Kuroo Fireworks Festival · −1", "g", "Kuroo School Flag is still"),
+  C(110, 480, "No Lev / no Hirugami", "Kuroo Fireworks Festival · −6 / −8", "b", "Without Lev"),
+  C(1010, 220, "No Yamamoto", "Tanaka Sakura · about −1", "g", "Without Yamamoto", 820),
+  C(1010, 350, "No Korai", "Bokuto ScF −2 · Tanaka Sakura −10", "r", "Without Korai", 820),
+  C(1010, 500, "Bonus: Bokuto School Festival", "in Yamamoto's spot · +3 points", "", "Bokuto in Yamamoto's spot", 820)] });
 
-scenes.push({ say: "Counters. As a defense you cannot change the specialty during the match, so pick it once. All numbers in this video were measured with Receive. In today's sim, Power Attack does even better, about two and a half points, so that is the one to try first. Quick would cost ten points and block six. With Receive, the team is strongest against quick teams with Atsumu and Hinata, up to thirty-seven percent. It struggles against power attacks with Bokuto from School Festival, and with Power as your specialty that match-up gets clearly better.", els: [
+scenes.push({ say: "Counters. As a defense you cannot change the specialty during the match, so pick it once. Power Attack is our pick. Receive comes in about two points behind. Quick costs about thirteen points and block about eleven. With Power, the team does best against quick teams with Atsumu and Hinata, up to forty percent. The hardest match-ups are around one win in five.", els: [
   { kind: "tag", x: 120, y: 110, text: "Counters · lineup specialty" },
-  C(110, 220, "Power Attack (try first)", "about +2.5 points vs Receive · Quick −10 · Block −6", "g", "Power Attack does even better", 1000),
-  C(110, 370, "Receive: strong against", "Quick teams (Atsumu, Hinata Sakura) · up to 37 %", "b", "strongest against quick teams", 1000),
-  C(110, 520, "Receive: weak against", "Power with Bokuto ScF · 12–16 % (with Power: 25 %)", "r", "It struggles", 1000)] });
+  C(110, 220, "Power Attack (our pick)", "27 % as a defense", "g", "Power Attack is our pick", 1000),
+  C(110, 370, "Receive", "about −2 points", "", "Receive comes in", 1000),
+  C(110, 520, "Quick · Block", "about −13 · −11 points", "r", "Quick costs", 1000),
+  C(110, 670, "With Power: best and worst", "quick teams up to 40 % · hardest about 20 %", "b", "does best against", 1000)] });
 
-scenes.push({ say: "So where do your resources go? First, get Kenma and Yaku, because nobody replaces them. Second, Korai to resonance four with full potentials. Third, Yaku to resonance four. Fourth, Kuroo and Lev to resonance four. Fifth, Kenma to resonance four and Yamamoto's potentials. Sixth, bonds and Hirugami. Memories come last: they move the team by three and a half points at most, and on Yaku barely at all.", els: [
+scenes.push({ say: "So where do your resources go? First, get Kenma and Yaku, because nobody replaces them. Second, Korai to resonance four with full potentials. Third, Kuroo to resonance four. Fourth, Yaku to resonance four. Fifth, Kenma, Lev and Hirugami to resonance four, and Yamamoto's potentials. Sixth, bonds. Memories come last, as long as no slot stays empty.", els: [
   { kind: "tag", x: 120, y: 110, text: "Upgrade order" },
   C(110, 210, "1", "Get Kenma TE + Yaku FF", "r", "First"),
   C(110, 330, "2", "Korai: R4 + full potentials", "", "Second"),
-  C(110, 450, "3", "Yaku: R4", "", "Third"),
-  C(110, 570, "4", "Kuroo + Lev: R4", "b", "Fourth"),
-  C(1010, 210, "5", "Kenma: R4 · Yamamoto: potentials", "b", "Fifth", 820),
-  C(1010, 330, "6", "Bonds to 5 stars · Hirugami R4 to R5", "g", "Sixth", 820),
-  C(1010, 450, "7", "Memories (≤ 3.5 points, Yaku: ~0)", "k", "Memories come last", 820)] });
+  C(110, 450, "3", "Kuroo: R4", "", "Third"),
+  C(110, 570, "4", "Yaku: R4", "b", "Fourth"),
+  C(1010, 210, "5", "Kenma · Lev · Hirugami: R4 · Yamamoto: potentials", "b", "Fifth", 820),
+  C(1010, 330, "6", "Bonds to 5 stars", "g", "Sixth", 820),
+  C(1010, 450, "7", "Memories (no empty slot)", "k", "Memories come last", 820)] });
 
 // 14) Stärken, Schwächen, Fazit
-scenes.push({ say: "What to watch out for. Use Power or Receive as your lineup specialty. A strong power team with Bokuto is the hardest match-up. And everything depends on perfect receives and on Korai's power: Kenma, Yaku and Korai come first. Until Kuroo School Flag reaches Global, you can test the team in our Peak simulator with the Japan pool. All lineups, potentials and memories are on Fly High Hub. See you on the court!", els: [
+scenes.push({ say: "What to watch out for. Use Power as your lineup specialty. And everything depends on perfect receives and on Korai's power: Kenma, Yaku and Korai come first. Until Kuroo School Flag reaches Global, you can test the team in our Peak simulator with the Japan pool. All lineups, potentials and memories are on Fly High Hub. See you on the court!", els: [
   { kind: "big", x: 120, y: 200, lines: ["Nekoma", "in Peak"], size: 118, at: 0.1 },
-  { kind: "chip", x: 126, y: 470, head: "Lineup specialty", text: "Power (a bit ahead) or Receive", color: "r", w: 900, cue: "Use Power or Receive" },
+  { kind: "chip", x: 126, y: 470, head: "Lineup specialty", text: "Power (Receive about 2 points behind)", color: "r", w: 900, cue: "Use Power as" },
   { kind: "chip", x: 126, y: 610, head: "Build first", text: "Kenma TE · Yaku FF · Korai WS", color: "g", w: 900, cue: "Kenma, Yaku and Korai" },
   { kind: "tag", x: 126, y: 760, text: "fly-high-hub.pages.dev · Peak simulator", white: true, cue: "Peak simulator" },
   { kind: "logo", x: 1350, y: 260, at: 0.4, rot: 4 }] });
 
-process.stdout.write(JSON.stringify({ id: "peak-team-nekoma-2026-12-22", title: "Peak team: Nekoma with SP Yaku and SP Kuroo School Flag (v3)", poster: 6, scenes }, null, 1));
+process.stdout.write(JSON.stringify({ id: "peak-team-nekoma-2026-12-23", title: "Peak team: Nekoma with SP Yaku and SP Kuroo School Flag (v4)", poster: 6, scenes }, null, 1));

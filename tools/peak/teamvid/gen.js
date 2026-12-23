@@ -1,5 +1,5 @@
 const L=require(__dirname+'/lib.js');const {D,M,clone}=L;const fs=require('fs');
-const P={kenma:5801,korai:5701,lev:5802,yama:5005,hiru:5702,kuroo:6001};const SLOT={5801:1,5701:2,5802:3,5005:4,5702:5,6001:6};
+const P={kenma:5801,korai:5701,lev:5802,yama:5005,hiru:5702,kuroo:6001};const SLOT={5801:4,5701:1,5802:5,5005:2,5702:3,6001:6};
 const V=[];const add=(key,team,side,per,extra)=>V.push(Object.assign({key,team,side,per,seed:5000},extra||{}));
 const base=L.team();
 for(const s of ['a','d']){add(s+':base',base,s,300,{po:true});const t=L.team();t._cc={liberoSlotFirst:'5'};add(s+':li=hiru',t,s,300,{po:true});}
