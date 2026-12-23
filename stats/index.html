@@ -86,6 +86,9 @@
         </div>
         <div class="out" id="lkOut"></div>
       </div>
+      <div class="card wide"><h2>Meldungen der Schutz-Regel</h2>
+        <p class="hint">Lädt eine Seite etwas, das in der Datei _headers nicht vorgesehen ist, meldet es der Browser. Blockiert wird dadurch nichts. Letzte 30 Tage. Einzelne Meldungen kommen oft von Erweiterungen im Browser eines Besuchers.</p>
+        <div id="csp"></div></div>
       <div class="card wide"><h2>Marketing kurz erklärt</h2>
         <ul class="tips">
           <li><b>Besucher</b> = Geräte, die an einem Tag da waren (jedes Gerät einmal am Tag). <b>Besuche</b> = jedes neue Öffnen des Hubs in einem Tab. <b>Seitenaufrufe</b> = jeder Seitenwechsel.</li>
@@ -124,7 +127,15 @@
     let r; try { r = await fetch('/api/stats/sum?days=' + days, {credentials: 'same-origin'}); } catch (e) { out.textContent = 'Keine Verbindung.'; return; }
     if (r.status === 403) { out.innerHTML = 'Nur für Emder. <a href="/api/acct/login?back=%2Fstats%2F">Mit Discord anmelden</a>, danach kommst du automatisch hierher zurück.'; app.hidden = true; return; }
     if (!r.ok) { out.textContent = 'Fehler ' + r.status + '. Läuft die Seite auf fly-high-hub.pages.dev?'; return; }
-    data = await r.json(); out.hidden = true; app.hidden = false; render();
+    data = await r.json(); out.hidden = true; app.hidden = false; render(); reports();
+  }
+  // Meldungen zur Schutz-Regel (functions/api/csp.js), über die Tage zusammengezählt
+  async function reports() {
+    let rows; try { rows = (await (await fetch('/api/csp', {credentials: 'same-origin'})).json()).rows; } catch (e) {}
+    if (!rows) { $('csp').innerHTML = '<p class="empty">Gerade nicht erreichbar.</p>'; return; }
+    const sum = {}; for (const r of rows) { const k = `${r.what} auf ${r.page} (${r.rule})`; sum[k] = (sum[k] || 0) + r.n; }
+    const list = Object.entries(sum).sort((a, b) => b[1] - a[1]).slice(0, 25);
+    $('csp').innerHTML = list.length ? '<table>' + list.map(([k, n]) => `<tr><td><span class="lbl" title="${esc(k)}">${esc(k)}</span></td><td class="n">${fmt(n)}</td></tr>`).join('') + '</table>' : '<p class="empty">Keine Meldungen. Alles, was die Seiten laden, ist vorgesehen.</p>';
   }
 
   function render() {

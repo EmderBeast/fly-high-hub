@@ -1,0 +1,72 @@
+// Meldungen der Browser zur Schutz-Regel in _headers (Content-Security-Policy): Lädt eine Seite etwas, das die Regel nicht vorsieht,
+// schickt der Browser eine Meldung hierher. So fällt auf, was fehlt, bevor die Regel etwas blockiert. (23.12.2026)
+//   POST /api/csp   vom Browser, zwei Formate: application/csp-report (report-uri) und application/reports+json (report-to). Antwort immer 204
+//   GET  /api/csp   nur Emder: {from, rows: [{day, rule, page, what, n}]}
+//
+// Datenschutz: Gespeichert werden nur Tageszahlen je Gruppe, zum Beispiel "2026-12-23 | img-src | /cc/ | https://example.com | 3". Keine IP,
+// kein Browser, keine Konto-ID, von Adressen nur die Seite ohne alles nach dem "?" und von fremden Adressen nur der Rechnername.
+// Nach 30 Tagen ist jede Gruppe weg. Die Meldungen kann jeder fälschen, darum die festen Grenzen und nur kurze, einfache Zeichen.
+// Test: tools/client/csp-test.mjs
+import { json, err, schema, userOf } from "../../chat-api/people.js";
+import { take, anon } from "../../chat-api/limit.js";
+
+const ensure = schema([`CREATE TABLE IF NOT EXISTS csp_reports (day TEXT NOT NULL, rule TEXT NOT NULL, page TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, rule, page, what)) WITHOUT ROWID`]);
+const DAYS = 30, GROUPS = 200;            // Tage und verschiedene Gruppen je Tag
+const MINE = 30, ALL = 2000;              // Sendungen je Tag: ein Anschluss, alle zusammen
+const BODY = 64_000, REPORTS = 20;        // Zeichen und Meldungen je Sendung
+const day = (ago = 0) => new Date(Date.now() - ago * 864e5).toISOString().slice(0, 10);
+
+// Was der Browser gemeldet hat: ein Wort (inline, eval, data, blob …) oder eine Adresse, von der nur der Rechnername bleibt
+function source(b, host) {
+  b = String(b || "");
+  if (/^[a-z-]{2,20}$/.test(b)) return b;                                   // inline, eval, wasm-eval, trusted-types-policy …
+  const kind = (/^([a-z][a-z0-9+.-]*):/i.exec(b) || [])[1];
+  if (!kind) return null;
+  if (/^(data|blob|about|filesystem)$/i.test(kind)) return kind.toLowerCase();
+  if (!/^(https?|wss?)$/i.test(kind)) return null;                          // Erweiterungen des Browsers (chrome-extension: …)
+  let u; try { u = new URL(b); } catch (e) { return null; }
+  if (u.host === host) return "self";
+  if (/^[\d.]+$|^\[|^localhost$/.test(u.hostname)) return "Adresse aus Zahlen";   // eigener Rechner oder eigenes Netz des Besuchers
+  return `${u.protocol}//${u.host}`.slice(0, 80);
+}
+/** Eine Meldung → {rule, page, what} oder null, wenn sie nicht zu dieser Seite gehört. */
+export function group(r, host) {
+  if (!r || typeof r !== "object") return null;
+  const b = r["csp-report"] || (r.type === "csp-violation" && r.body);
+  if (!b || typeof b !== "object") return null;
+  const rule = String(b.effectiveDirective || b["effective-directive"] || b["violated-directive"] || "").split(" ")[0];
+  let doc; try { doc = new URL(b.documentURL || b["document-uri"] || r.url); } catch (e) { return null; }
+  const what = source(b.blockedURL || b["blocked-uri"], host);
+  if (doc.host !== host || !what || !/^[a-z-]{5,30}$/.test(rule)) return null;
+  const page = doc.pathname.replace(/[^\w./-]/g, "").replace(/\/index\.html$/, "/").split("/").slice(0, 4).join("/").slice(0, 60);
+  return { rule, page: page || "/", what };
+}
+
+async function collect(req, env) {
+  const db = env.ACCOUNTS_DB;
+  if (!db || +(req.headers.get("content-length") || 0) > BODY) return;
+  const txt = await req.text(); if (txt.length > BODY) return;
+  const host = new URL(req.url).host, sent = [].concat(JSON.parse(txt)).slice(0, REPORTS), sums = new Map();
+  for (const r of sent) { const g = group(r, host); if (g) { const k = JSON.stringify(g), s = sums.get(k) || { ...g, n: 0 }; s.n++; sums.set(k, s); } }
+  if (!sums.size) return;
+  if (!await take(db, await anon(req, db, "csp"), "csp", MINE) || !await take(db, "all", "csp", ALL)) return;
+  await ensure(db);
+  await db.batch([db.prepare(`DELETE FROM csp_reports WHERE day < ?`).bind(day(DAYS)), ...[...sums.values()].map(s => db.prepare(
+    `INSERT INTO csp_reports (day, rule, page, what, n) SELECT ?1, ?2, ?3, ?4, ?5
+      WHERE (SELECT COUNT(*) FROM csp_reports WHERE day = ?1) < ?6 OR EXISTS (SELECT 1 FROM csp_reports WHERE day = ?1 AND rule = ?2 AND page = ?3 AND what = ?4)
+      ON CONFLICT(day, rule, page, what) DO UPDATE SET n = n + excluded.n`).bind(day(), s.rule, s.page, s.what, s.n, GROUPS))]);
+}
+
+export async function onRequest({ request: req, env }) {
+  if (req.method === "POST") {
+    try { await collect(req, env); } catch (e) { console.log("[csp] " + (e && e.message)); }
+    return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+  }
+  if (req.method !== "GET") return err("method", 405);
+  if (!env.ACCOUNTS_DB) return err("off", 503);
+  const u = await userOf(req, env);
+  if (!u || !u.admin) return err("forbidden", 403);
+  await ensure(env.ACCOUNTS_DB);
+  const rs = await env.ACCOUNTS_DB.prepare(`SELECT day, rule, page, what, n FROM csp_reports WHERE day >= ? ORDER BY day DESC, n DESC LIMIT 500`).bind(day(DAYS)).all();
+  return json({ from: day(DAYS), rows: rs.results || [] });
+}

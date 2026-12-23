@@ -4,6 +4,7 @@
 // des Tabs schon gibt, og:video (Discord spielt es direkt im Chat ab). Menschen werden sofort auf /#<app>/<seite> weitergeleitet.
 // Daten: discord/tabs.json (tools/video/tab/tabs-json.cjs: Name, Text, Video-id, Länge d, Größe b, Bild).
 import { buildPage, parseBuild } from "../../tools/pot/mem/link.js";
+import { page } from "../../chat-api/page.js";
 const refQuery = (req, url) => {
   let r = (url.searchParams.get("ref") || url.searchParams.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9._\-]/g, "").slice(0, 32);
   if (!r) { try { const h = new URL(req.headers.get("referer") || "").hostname; if (h && !/fly-high-hub/.test(h)) r = h.replace(/[^a-z0-9._\-]/g, "").slice(0, 32); } catch (e) {} }
@@ -33,7 +34,7 @@ export async function onRequest({ request, env, params }) {
 <meta name="twitter:card" content="player"><meta name="twitter:player" content="${esc(video)}"><meta name="twitter:player:stream" content="${esc(video)}">
 <meta name="twitter:player:stream:content_type" content="video/mp4"><meta name="twitter:player:width" content="${w}"><meta name="twitter:player:height" content="${h}">`
     : `<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">`;
-  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return page(n => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <meta property="og:site_name" content="Fly High Hub"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(url.origin + "/p/" + tab)}"><meta property="og:image" content="${esc(img)}">
@@ -42,6 +43,5 @@ ${vt}
 <meta name="theme-color" content="#f5a524"><meta http-equiv="refresh" content="0;url=${esc(go)}"><link rel="canonical" href="${esc(url.origin + "/" + hash)}"><link rel="icon" href="/favicon.ico">
 </head><body style="background:#0f1115;color:#c9ced8;font:16px system-ui,sans-serif;padding:32px">
 <p>Opening <a style="color:#f5a524" href="${esc(go)}">${esc(t.en)}</a> on the Fly High Hub …</p>
-<script>location.replace(${JSON.stringify(go)});</script></body></html>`;
-  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+<script nonce="${n}">location.replace(${JSON.stringify(go)});</script></body></html>`, { embed: true });
 }

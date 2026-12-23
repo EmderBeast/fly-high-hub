@@ -11,7 +11,7 @@ const { onRequest } = await import(pathToFileURL(path.join(T, "fn/vid.mjs")));
 // nachgebaute Seite (veröffentlichter Stand) und nachgebautes R2
 const site = new Map(), store = new Map(); let puts = 0;
 const ASSETS = { fetch: async (r) => { const u = new URL(typeof r === "string" ? r : r.url), b = site.get(decodeURIComponent(u.pathname));
-  return b ? new Response(r.method === "HEAD" ? null : b, { headers: { "content-type": u.pathname.endsWith(".jpg") ? "image/jpeg" : "video/mp4", etag: `"s${md5(b)}"` } }) : new Response("<html>404", { status: 404, headers: { "content-type": "text/html" } }); } };
+  return b ? new Response(r.method === "HEAD" ? null : b, { headers: { "content-type": u.pathname.endsWith(".jpg") ? "image/jpeg" : "video/mp4", "content-length": String(b.length), etag: `"s${md5(b)}"`, "x-frame-options": "SAMEORIGIN", "cache-control": "public" } }) : new Response("<html>404", { status: 404, headers: { "content-type": "text/html" } }); } };
 const meta = (o) => o && { size: o.b.length, httpEtag: `"${md5(o.b)}"`, customMetadata: o.c };
 const VIDEOS = { head: async (k) => meta(store.get(k)) || null,
   get: async (k, o) => { const x = store.get(k); if (!x) return null; const r = o && o.range; return { ...meta(x), body: r ? x.b.subarray(r.offset, r.offset + r.length) : x.b }; },
@@ -26,6 +26,9 @@ for (const from of ["repo", "r2"]) {
   for (const [q, a, b] of [["bytes=100-199", 100, 199], ["bytes=4000-", 4000, 4999], ["bytes=-10", 4990, 4999], ["bytes=4990-9999", 4990, 4999]]) {
     r = await call(V, { headers: { Range: q } }); ok(`${from}: ${q}`, r.s === 206 && r.b.equals(A.subarray(a, b + 1)) && r.h.get("content-range") === `bytes ${a}-${b}/5000`, r.s + " " + r.h.get("content-range")); }
   r = await call(V, { headers: { Range: "bytes=5000-" } }); ok(from + ": außerhalb = 416", r.s === 416);
+  // die Schutz-Regeln aus _headers sind für Seiten, ein Video darf X in seinem Player zeigen
+  r = await call(V, { method: "HEAD" }); const g = await call(V), names = (h) => [...h.keys()].sort().join();
+  ok(from + ": HEAD sagt dasselbe wie GET, ohne die Kopfzeilen für Seiten", r.s === 200 && !r.b.length && r.h.get("content-length") === "5000" && names(r.h) === names(g.h) && !g.h.has("x-frame-options"), names(r.h) + " / " + names(g.h));
 }
 ok("unverändert = 304", (await call(V, { headers: { "If-None-Match": `"${md5(A)}"` } })).s === 304);
 ok("Vorschaubild kommt aus dem Repo", (await call("/wiki/vid/a.jpg")).b.toString() === "bild");

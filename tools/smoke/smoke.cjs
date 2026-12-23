@@ -1,7 +1,9 @@
 // Smoke test for the Hub: opens every sub page (PAGES in index.html) in headless Chromium and fails on JS errors.
 // Run: node tools/smoke/smoke.cjs [hub-root]   (needs playwright; GitHub Action .github/workflows/smoke.yml runs it on every push/PR)
 // Ignored: failed resource loads (fonts, /chat-api: the Cloudflare functions do not run on the local server).
+// The pages get the real headers from _headers: whatever the protection rule there does not know counts as an error.
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
+const { read, headersFor } = require('./headers.cjs');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 const WAIT = +(process.env.WAIT || 4000);
 // Unterseiten und Adressen laufen in JOBS Browser-Fenstern gleichzeitig (22.12.2026, vorher nacheinander: ca. 9,5 Min.)
@@ -10,14 +12,16 @@ const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const PAGES = eval('(' + src.slice(src.indexOf('const PAGES = {') + 14, src.indexOf('};', src.indexOf('const PAGES = {')) + 1) + ')');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
+const RULES = read(ROOT);
 const server = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
   const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
-  r.writeHead(200, { 'content-type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+  r.writeHead(200, { ...headersFor(RULES, q.url.split('?')[0]), 'content-type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 });
 // Videos laden erst beim Abspielen, nie von selbst (22.12.2026: das Rundgang-Video zog bei jedem Besuch der Startseite rund 10 MB)
 const VIDEO = /\/wiki\/vid\/.*\.(ts|mp4)(\?|$)/;
 const noVideo = (p, errs) => p.on('request', r => { if (VIDEO.test(r.url())) errs.push('video loads by itself: ' + r.url().replace(/^.*\/wiki\/vid\//, '').split('/')[0]); });
+const watch = c => c.addInitScript(() => addEventListener('securitypolicyviolation', e => console.error(`not in _headers: ${e.effectiveDirective} ${e.blockedURI} (${e.sourceFile || location.pathname}:${e.lineNumber})`)));
 const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const BASE = `http://127.0.0.1:${server.address().port}`;
@@ -27,7 +31,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
   const pool = async (list, opt, fn) => {
     const q = list.slice();
     await Promise.all(Array.from({ length: Math.min(JOBS, q.length) }, async () => {
-      const c = await b.newContext(opt);
+      const c = await b.newContext(opt); await watch(c);
       while (q.length) await fn(c, q.shift());
       await c.close();
     }));
