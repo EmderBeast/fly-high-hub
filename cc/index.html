@@ -21263,8 +21263,8 @@ function accountImport(o) {
       const slots = p.pot.slots.map((pc, j) => {
         if (!pc || !pc.set) return pc; const q = aiCirclePiece(pc, p.id, j), k = same(q), y = find(k);
         if (y) { pc.uid = y.uid; if (y.lock) pc.lock = true; else delete pc.lock; return pc; }
-        if (!potTab() && bySig.has(k)) return null;   // shared potentials: somebody else has it now
         if (inFile.has(p.id)) return pc;
+        if (!potTab() && bySig.has(k)) return null;   // shared potentials: somebody else has it now
         if (!others.some(x => x.uid === q.uid)) others.push({uid: q.uid, slot: q.slot, set: q.set, lv: q.lv, main: q.main, rolls: q.rolls, char: p.id, lock: q.lock});
         return pc;
       });
@@ -22434,8 +22434,7 @@ function aiPieces() {
   for (const [id, p] of aiChars()) if (aiCircleOwn(p)) circ.set(id, p.pot.slots);
   const cu = new Set(); for (const sl of circ.values()) sl.forEach(pc => { if (pc && pc.uid) cu.add(pc.uid); });
   const out = st.list.filter(x => !(x.char && circ.has(x.char)) && !cu.has(x.uid));
-  const seen = new Set();   // planned at two players per tab, then switched to shared potentials: one piece
-  for (const [id, sl] of circ) sl.forEach((pc, j) => { if (!pc || !pc.set || seen.has(pc.uid)) return; if (pc.uid) seen.add(pc.uid); out.push(aiCirclePiece(pc, id, j)); });
+  for (const [id, sl] of circ) sl.forEach((pc, j) => { if (pc && pc.set) out.push(aiCirclePiece(pc, id, j)); });
   return out;
 }
 function aiPiecesTab() {
