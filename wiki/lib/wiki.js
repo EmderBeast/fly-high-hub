@@ -809,7 +809,7 @@ window.HFH_JPCHG.params = {
   let clientMeta = null;
   function homeClient() {
     const [ti, d, b, m] = hm().cl;
-    return dlCard("🖥️", ti, d, "data-clmeta", clientMeta || "Windows 10/11 · LDPlayer 9/14", `<a class="h-btn" href="${CLIENT_ZIP}" rel="noopener">⬇ ${esc(b)}</a>`, "/client/download/", m);
+    return dlCard("🖥️", ti, d, "data-clmeta", clientMeta || "Windows 10/11 · LDPlayer 9/14", `<a class="h-btn" href="${CLIENT_ZIP}" target="_top" rel="noopener">⬇ ${esc(b)}</a>`, "/client/download/", m);
   }
   const dlCard = (ic, ti, d, meta, mt, btn, href, m) => `<div class="wk-panel wk-cl${ic === "📱" ? " wk-apk" : ""}"><i aria-hidden="true">${ic}</i><div class="wk-cl-t"><h2>${esc(ti)}</h2><p>${esc(d)}</p><p class="wk-cl-m" ${meta}>${esc(mt)}</p></div>
       <div class="h-btns">${btn}<a class="h-btn quiet" href="${href}" target="_top">${esc(m)} →</a></div></div>`;

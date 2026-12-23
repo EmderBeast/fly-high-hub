@@ -47,6 +47,13 @@ In `cc/index.html` nach einem neuen CC-Stand erhalten: kein Zähler am Knopf „
 ## Automatischer Seitentest
 Bei jedem Push auf `main` und bei jedem PR öffnet die GitHub Action „Hub smoke test“ (`.github/workflows/smoke.yml`) alle Unterseiten aus `PAGES` in `index.html` (39 Stück) mit [Playwright](https://github.com/microsoft/playwright) und schlägt fehl, wenn auf einer Seite ein JavaScript-Fehler kommt (auch in Wiki/CC/Peak-Rahmen). Lokal: `node tools/smoke/smoke.cjs` (braucht `playwright`; `ONLY=wiki,cc` nur bestimmte Tabs, `WAIT=ms` Wartezeit je Seite). Neue Menüpunkte in `PAGES` werden automatisch mitgetestet.
 
+## Schutz-Kopfzeilen (23.12.2026)
+- `_headers`, Block `/*`: gilt für jede Datei der Seite. **Schon scharf:** Nur der Hub selbst darf seine Seiten in einem Rahmen zeigen, dazu `nosniff`, Referrer-Policy, COOP und Permissions-Policy. **Nur Meldemodus** (`Content-Security-Policy-Report-Only`): welche Skripte, Bilder, Server und Rahmen eine Seite laden darf. Nichts davon wird blockiert, der Browser schickt nur eine Meldung an `/api/csp`.
+- `functions/api/csp.js` zählt die Meldungen als Tageszahlen (Regel, Seite, fremder Rechnername), 30 Tage lang, ohne IP und ohne ganze Adressen. Emder sieht sie auf `/stats/` unter „Meldungen der Schutz-Regel“.
+- **Neue Seiten:** Braucht eine Seite eine fremde Adresse (Bild, Skript, Server), kommt sie in `_headers` in die passende Regel, sonst wird der Seitentest rot. Links auf fremde Seiten in Wiki, CC, Peak usw. immer mit `target="_blank"` oder `target="_top"`, sonst öffnen sie im Rahmen der Hülle.
+- Seiten, die ein Dienst selbst baut (`/b`, `/t`, `/v`, `/p`), bekommen ihre Regeln aus `chat-api/page.js`, Antworten unter `/api/` aus `functions/api/_middleware.js`: für beide gilt `_headers` nicht.
+- Tests: `tools/smoke/header-test.cjs` (Datei und Dienste), `tools/smoke/header-page-test.cjs` (alle Seiten mit genau diesen Kopfzeilen, Rahmen am PC und Handy, Videos, ohne Netz, echte Meldung), `tools/client/csp-test.mjs` (Zählung). `tools/smoke/smoke.cjs` schickt dieselben Kopfzeilen mit.
+
 ### Menüleiste oben und Anpassen (13.12.2026)
 - PC/Tablet: obere Leiste `nav#bar` mit Start, Bereichen (Aufklapp-Menü je Bereich) und angehefteten Seiten; links nur die Seiten des aktuellen Bereichs. Handy unverändert (Schublade + Leiste unten).
 - `hub/theme.css` = gemeinsamer Look, wird in jede App im Rahmen geladen. Die Hülle setzt am `<html>` jeder App `data-hub-app/theme/acc/size`; alle Apps nutzen dieselben Variablen (`--accent`, `--surface` …).
