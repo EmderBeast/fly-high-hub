@@ -17,6 +17,8 @@
 // HELP_OFF=1 schaltet ab. Schlüssel: ANTHROPIC_API_KEY wie beim Web-Chat.
 import { cookie } from "../../../chat-api/cookie.js";
 import { HELP_SYSTEM, KNOW, scrubReport, scrubText, checkReport, summarize, isDevBuild } from "../../../chat-api/clienthelp.js";
+import { spend, used, anon } from "../../../chat-api/limit.js";
+import { claude } from "../../../chat-api/claude.js";
 
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_BODY = 96_000, MAX_REPORT = 64_000, MAX_Q = 500, KEEP_USER = 10, KEEP_DAYS = 30, MAX_TOKENS = 3000;
@@ -85,11 +87,7 @@ export function cleanReport(b) {
 const cleanHistory = h => (Array.isArray(h) ? h : []).slice(-2).map(x => ({ q: scrubText(String((x && x.q) || "").slice(0, MAX_Q)), a: scrubText(String((x && x.a) || "").slice(0, 2500)) }));
 
 // ---------- KI ----------
-function anthropicBase(env) {
-  const b = env.ANTHROPIC_API_BASE; // nur für lokale Tests
-  return b && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(b) ? b : "https://api.anthropic.com";
-}
-export async function askHelp(env, { report, findings, history, stable, via }) {
+export async function askHelp(env, { report, findings, history, stable, via, cost }) {
   const model = env.HELP_MODEL || "claude-haiku-5-5", effort = env.HELP_EFFORT || "high";
   const { question, ...rest } = report;
   const hist = (history || []).map(h => `User: ${h.q}\nAssistant: ${h.a}`).join("\n\n");
@@ -106,32 +104,17 @@ ${hist ? `<earlier_in_this_help_chat>\n${hist}\n</earlier_in_this_help_chat>\n` 
 ${question || "(empty: the user only pressed the button; explain what is wrong, if anything)"}
 </question>
 Answer in the language of the question${question ? "" : ` (empty, so use lang "${report.lang || "en"}")`}.`;
-  const r = await fetch(anthropicBase(env) + "/v1/messages", {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({
-      model, max_tokens: MAX_TOKENS, output_config: { effort },
-      // Anweisung + Wissen sind immer gleich -> gecacht
-      system: [{ type: "text", text: HELP_SYSTEM + "\n\n<knowledge>\n" + KNOW + "\n</knowledge>", cache_control: { type: "ephemeral" } }],
-      messages: [{ role: "user", content: [{ type: "text", text }] }],
-    }),
-  });
-  if (!r.ok) throw new Error(`Anthropic ${r.status}: ${(await r.text()).slice(0, 300)}`);
-  const d = await r.json();
+  const d = await claude(env, {
+    model, max_tokens: MAX_TOKENS, output_config: { effort },
+    // Anweisung + Wissen sind immer gleich -> gecacht
+    system: [{ type: "text", text: HELP_SYSTEM + "\n\n<knowledge>\n" + KNOW + "\n</knowledge>", cache_control: { type: "ephemeral" } }],
+    messages: [{ role: "user", content: [{ type: "text", text }] }]
+  }, { cost });
   if (d.stop_reason === "refusal") return "";
   return scrubText((d.content || []).filter(b => b.type === "text").map(b => b.text).join("").trim());
 }
 
-// ---------- Speichern / Limits ----------
-const dayStart = now => Math.floor(now / 864e5) * 864e5;
-export async function usedToday(db, src, now) {
-  const n = await db.prepare(`SELECT COUNT(*) AS n FROM client_help WHERE src = ? AND at >= ? AND ok = 1`).bind(src, dayStart(now)).first();
-  return (n && n.n) || 0;
-}
-export async function allToday(db, now) {
-  const n = await db.prepare(`SELECT COUNT(*) AS n FROM client_help WHERE at >= ? AND ok = 1`).bind(dayStart(now)).first();
-  return (n && n.n) || 0;
-}
+// ---------- Speichern / Limits (gezählt wird in chat-api/limit.js, vor der Anfrage an die KI) ----------
 export async function store(db, { uid, src, via, report, findings, answer, now }) {
   const r = await db.prepare(`INSERT INTO client_help (at, uid, src, via, version, lang, question, report, findings, answer, ok) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(now, uid || null, src, via, String((report.client && report.client.version) || "").slice(0, 20), report.lang || "", report.question || "",
@@ -175,7 +158,7 @@ export async function onRequest({ request: req, env }) {
       const rs = before
         ? await db.prepare(`SELECT * FROM client_help WHERE id < ? ORDER BY id DESC LIMIT 100`).bind(before).all()
         : await db.prepare(`SELECT * FROM client_help ORDER BY id DESC LIMIT 100`).all();
-      return json({ items: (rs.results || []).map(x => listRow(x, false)), today: await allToday(db, now) });
+      return json({ items: (rs.results || []).map(x => listRow(x, false)), today: await used(db, "all", "help") });
     }
     if (req.method !== "POST") return err("method", 405);
     // Der Client schickt keinen Origin-Header; fremde Webseiten dürfen das KI-Kontingent nicht über Browser verbrauchen
@@ -191,18 +174,15 @@ export async function onRequest({ request: req, env }) {
     const report = cleanReport(b), history = cleanHistory(b.history);
     const stable = await stableVersion(env, req);
     const findings = checkReport(report, { stable });
-    const L = limits(env);
-    const src = user ? "u:" + user.id : "a:" + (await sha256((req.headers.get("cf-connecting-ip") || "?") + "|" + Math.floor(now / 864e5) + "|" + (env.FEEDBACK_SALT || "hfh-help"))).slice(0, 24);
-    const max = user ? L.user : L.anon, used = await usedToday(db, src, now);
+    const L = limits(env), src = user ? "u:" + user.id : await anon(req, db, "help"), max = user ? L.user : L.anon;
+    const r = await spend(db, user ? user.id : src, "help", max, L.day, cost => askHelp(env, { report, findings, history, stable, via: "client", cost }));
     // Regeln gibt es auch ohne KI (Limit voll), damit der Knopf nie ganz leer bleibt
-    if (used >= max) return err("limit", 429, { findings, max, hub: !!user });
-    if (await allToday(db, now) >= L.day) return err("day_full", 429, { findings });
-    let answer = "";
-    try { answer = await askHelp(env, { report, findings, history, stable, via: "client" }); }
-    catch (e) { console.log("[help] " + (e && e.message)); }
+    if (r.full) return r.full === "all" ? err("day_full", 429, { findings }) : err("limit", 429, { findings, max, hub: !!user });
+    if (r.error) console.log("[help] " + r.error.message);
+    const answer = r.answer || "";
     const id = await store(db, { uid: user && user.id, src, via: "client", report, findings, answer, now });
     if (!answer) return err("ai_error", 502, { findings, id });
-    return json({ answer, findings, id, left: Math.max(0, max - used - 1) });
+    return json({ answer, findings, id, left: r.left });
   } catch (e) {
     console.log("[help] server " + (e && e.message));
     return err("server", 500);

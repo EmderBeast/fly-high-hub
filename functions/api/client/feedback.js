@@ -3,8 +3,8 @@
 // Eigene Datei neben [[path]].js wie board.js / social.js. Nutzt dieselbe D1 (ACCOUNTS_DB) und dieselben Client-Token.
 //
 //   POST /api/client/feedback {kind, text, page, version, lang}   Vorschlag senden. Mit Token (Authorization: Bearer
-//        <Client-Token>) steht der Hub-Name dabei und es gehen 20 am Tag, ohne Anmeldung 5 am Tag (Zähler über einen
-//        Tageshash der IP; die IP selbst wird nicht gespeichert).
+//        <Client-Token>) steht der Hub-Name dabei und es gehen 20 am Tag, ohne Anmeldung 5 am Tag je Anschluss
+//        (chat-api/limit.js, die IP wird nicht gespeichert).
 //   GET  /api/client/feedback?mine=1   eigene Vorschläge mit Status (nur mit Token)
 //   GET  /api/client/feedback?who=1    {admin} – darf dieses Konto die Liste sehen?
 //   GET  /api/client/feedback[?status=new|read|done]   alle Vorschläge (nur Emder: Token oder Hub-Sitzung)
@@ -16,6 +16,7 @@
 //        geschickt hat (src = 'bot'), damit daraus Testfragen werden (Bot: tools/falsch-pruefen.mjs). Nichts von Client-Nutzern.
 // Emder = sha256 der Hub-Konto-ID wie /api/cap und /api/client/extras, oder Variable CLIENT_ADMINS / CAP_ADMINS.
 import { cookie } from "../../../chat-api/cookie.js";
+import { take, anon } from "../../../chat-api/limit.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const KINDS = new Set(["idea", "bug", "other"]), STATUS = new Set(["new", "read", "done"]);
 const MAX_TEXT = 2000, MIN_TEXT = 5, DAY_ANON = 5, DAY_USER = 20, DAY_BOT = 200, LIST_MAX = 500;
@@ -132,17 +133,11 @@ export async function onRequest({ request: req, env }) {
   const text = scrub(str(b.text, MAX_TEXT));
   if (text.length < MIN_TEXT) return err("Text zu kurz");
   const kind = KINDS.has(b.kind) ? b.kind : "other";
-  const day = Math.floor(now / 864e5);
   const bot = !user && req.method === "POST" && /^(Bot|Bearer)\s/.test(req.headers.get("authorization") || "") && await isBot(req, env);
-  let src;
-  if (bot) src = "bot";
-  else if (user) src = "u:" + user.id;
-  else src = "a:" + (await sha256((req.headers.get("cf-connecting-ip") || "?") + "|" + day + "|" + (env.FEEDBACK_SALT || "hfh-fb"))).slice(0, 24);
-  const since = day * 864e5;
-  const n = await db.prepare(`SELECT COUNT(*) AS n FROM client_feedback WHERE src = ? AND at >= ?`).bind(src, since).first();
-  if ((n && n.n) >= (bot ? DAY_BOT : user ? DAY_USER : DAY_ANON)) return err("Für heute genug Vorschläge – morgen wieder", 429);
+  const src = bot ? "bot" : user ? "u:" + user.id : await anon(req, db, "feedback");
   const dup = await db.prepare(`SELECT id FROM client_feedback WHERE src = ? AND text = ? AND at >= ?`).bind(src, text, now - 864e5).first();
   if (dup) return json({ ok: true, id: dup.id, dup: true });
+  if (!(await take(db, user ? user.id : src, "feedback", bot ? DAY_BOT : user ? DAY_USER : DAY_ANON))) return err("Für heute genug Vorschläge – morgen wieder", 429);
   const r = await db.prepare(`INSERT INTO client_feedback (at, kind, text, page, version, lang, uid, name, src, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new')`)
     .bind(now, kind, text, str(b.page, 40), str(b.version, 30), str(b.lang, 8), user ? user.id : null, bot ? "Discord bot" : user ? str(user.name, 60) : "", src).run();
   return json({ ok: true, id: r.meta && r.meta.last_row_id });

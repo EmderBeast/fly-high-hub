@@ -21,6 +21,7 @@
 //   GET    /api/com/inbox                    → {n, items}  neue Vorschläge und Kommentare zu den eigenen Beiträgen
 //   POST   /api/com/inbox/seen
 // Speicher: D1 ACCOUNTS_DB (Tabellen legt die Datei selbst an). Ohne ACCOUNTS_DB: 503 {error:"off"}.
+import { take } from "../../../chat-api/limit.js";
 
 const COOKIE = "hfh_s";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
@@ -36,7 +37,6 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS com_comments_t ON com_comments (target, id)`,
   `CREATE TABLE IF NOT EXISTS com_sugs (id INTEGER PRIMARY KEY AUTOINCREMENT, post TEXT NOT NULL, uid TEXT NOT NULL, uname TEXT, avatar TEXT, created INTEGER, body TEXT, heads TEXT, team TEXT, seen INTEGER NOT NULL DEFAULT 0, hidden INTEGER NOT NULL DEFAULT 0)`,
   `CREATE INDEX IF NOT EXISTS com_sugs_p ON com_sugs (post, id)`,
-  `CREATE TABLE IF NOT EXISTS com_rate (day TEXT NOT NULL, uid TEXT NOT NULL, k TEXT NOT NULL, n INTEGER, PRIMARY KEY (day, uid, k))`,
   `CREATE TABLE IF NOT EXISTS com_reports (target TEXT NOT NULL, uid TEXT NOT NULL, created INTEGER, PRIMARY KEY (target, uid))`,
   `CREATE TABLE IF NOT EXISTS com_seen (uid TEXT PRIMARY KEY, t INTEGER)`
 ];
@@ -69,13 +69,7 @@ async function readJson(req, max) {
   const t = await req.text(); if (t.length > max) throw new Error("too_big");
   return JSON.parse(t || "{}");
 }
-async function rate(db, uid, k) {
-  const day = new Date().toISOString().slice(0, 10);
-  const r = await db.prepare(`SELECT n FROM com_rate WHERE day = ? AND uid = ? AND k = ?`).bind(day, uid, k).first();
-  if (r && r.n >= PER_DAY[k]) return false;
-  await db.prepare(`INSERT INTO com_rate (day, uid, k, n) VALUES (?, ?, ?, 1) ON CONFLICT(day, uid, k) DO UPDATE SET n = n + 1`).bind(day, uid, k).run();
-  return true;
-}
+const rate = (db, uid, k) => take(db, uid, "com-" + k, PER_DAY[k]);
 // Übersicht fürs Anzeigen: nur bekannte Felder, Zahlen und kurze Texte (wird auf der Seite trotzdem immer maskiert)
 function headsOf(h) {
   if (!h || typeof h !== "object") return null;

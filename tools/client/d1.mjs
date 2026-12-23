@@ -1,0 +1,38 @@
+// Nachbau von Cloudflare D1 für die Dienst-Tests (node:sqlite). Jede Abfrage gibt vorher und nachher kurz ab, wie im echten
+// Betrieb: gleichzeitige Anfragen überholen sich. Damit fällt auf, wenn ein Dienst erst liest und dann schreibt.
+//   const { db, raw, count, fail } = fakeD1();   db = Bindung ACCOUNTS_DB, raw = node:sqlite, count.n = Abfragen (batch zählt als eine)
+//   fail.on = /INSERT INTO x/                    solange gesetzt, scheitern passende Abfragen
+import { DatabaseSync } from "node:sqlite";
+
+export function fakeD1({ slow = true } = {}) {
+  const raw = new DatabaseSync(":memory:"), count = { n: 0 }, fail = { on: null };
+  const pause = () => slow ? new Promise(r => setTimeout(r, Math.random() * 3)) : null;
+  const meta = r => ({ changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) });
+  const reads = sql => /^\s*(SELECT|WITH|PRAGMA)\b|\bRETURNING\b/i.test(sql);
+  const now = (sql, args) => reads(sql) ? { success: true, results: raw.prepare(sql).all(...args), meta: {} } : { success: true, results: [], meta: meta(raw.prepare(sql).run(...args)) };
+  const once = async (f, ...sql) => {
+    count.n++; await pause();
+    if (fail.on && sql.some(s => fail.on.test(s))) throw new Error("D1_ERROR: Test");
+    const r = f(); await pause(); return r;
+  };
+  const stmt = (sql, args = []) => ({
+    sql, args,
+    bind: (...a) => {
+      if (a.length > 100) throw new Error("D1_ERROR: too many SQL variables");
+      if (a.some(x => x === undefined)) throw new Error("D1_TYPE_ERROR: Type 'undefined' not supported");
+      return stmt(sql, a);
+    },
+    first: col => once(() => { const r = raw.prepare(sql).get(...args); return r ? col ? r[col] : r : null; }, sql),
+    all: () => once(() => now(sql, args), sql),
+    run: () => once(() => now(sql, args), sql)
+  });
+  const db = {
+    prepare: sql => stmt(sql),
+    batch: list => once(() => {   // alles oder nichts, wie bei D1
+      raw.exec("BEGIN");
+      try { const out = list.map(s => now(s.sql, s.args)); raw.exec("COMMIT"); return out; } catch (e) { raw.exec("ROLLBACK"); throw e; }
+    }, ...list.map(s => s.sql))
+  };
+  return { db, raw, count, fail };
+}
+export const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");

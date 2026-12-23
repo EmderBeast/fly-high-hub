@@ -6,18 +6,17 @@
 //   GET  /api/share/<id>                                                           → {id, name, app, team, created}
 //   GET  /api/share/<id>.jpg                                                       → Bild (lange im Cache)
 // Speicher: D1 ACCOUNTS_DB (Tabellen legt die Datei selbst an). Ohne ACCOUNTS_DB: 503 {error:"off"}.
-// Grenzen: Bild 1,5 MB, Team 200 KB, 40 neue Links je Tag und IP (nur als Tages-Hash gespeichert).
+// Grenzen: Bild 1,5 MB, Team 200 KB, 40 neue Links je Tag und Anschluss (chat-api/limit.js, keine IP gespeichert).
+import { take, anon } from "../../../chat-api/limit.js";
 
 const MAX_IMG = 1.5 * 1024 * 1024, MAX_TEAM = 200 * 1024, PER_DAY = 40;
 const SCHEMA = [
-  `CREATE TABLE IF NOT EXISTS shares (id TEXT PRIMARY KEY, created INTEGER, name TEXT, app TEXT, team TEXT, mime TEXT, img BLOB, views INTEGER DEFAULT 0)`,
-  `CREATE TABLE IF NOT EXISTS share_rate (day TEXT NOT NULL, iph TEXT NOT NULL, n INTEGER, PRIMARY KEY (day, iph))`
+  `CREATE TABLE IF NOT EXISTS shares (id TEXT PRIMARY KEY, created INTEGER, name TEXT, app TEXT, team TEXT, mime TEXT, img BLOB, views INTEGER DEFAULT 0)`
 ];
 let schemaOk = null;
 const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 const err = (m, s = 400) => json({ error: m }, s);
-async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 function newId() { const A = "abcdefghijkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(7)); return [...b].map(x => A[x % A.length]).join(""); }
 const ID = /^[a-z2-9]{7}$/;
 
@@ -34,11 +33,8 @@ async function create(req, env, url) {
     const bin = atob(m[2]); if (bin.length > MAX_IMG) return err("img_too_big", 413);
     img = Uint8Array.from(bin, c => c.charCodeAt(0)); mime = m[1];
   }
-  const db = env.ACCOUNTS_DB, day = new Date().toISOString().slice(0, 10);
-  const iph = (await sha256(day + "|" + (req.headers.get("cf-connecting-ip") || "?") + "|share")).slice(0, 24);
-  const r = await db.prepare(`SELECT n FROM share_rate WHERE day = ? AND iph = ?`).bind(day, iph).first();
-  if (r && r.n >= PER_DAY) return err("limit", 429);
-  await db.prepare(`INSERT INTO share_rate (day, iph, n) VALUES (?, ?, 1) ON CONFLICT(day, iph) DO UPDATE SET n = n + 1`).bind(day, iph).run();
+  const db = env.ACCOUNTS_DB;
+  if (!(await take(db, await anon(req, db, "share"), "share", PER_DAY))) return err("limit", 429);
   for (let i = 0; i < 5; i++) {
     const id = newId();
     const res = await db.prepare(`INSERT OR IGNORE INTO shares (id, created, name, app, team, mime, img) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(id, Date.now(), name, app, team, mime, img).run();

@@ -5,8 +5,9 @@
 //        auf den letzten Bericht (zählt zum Tageslimit des Hub-Kontos, wie der Knopf im Client)
 // Fehler: not_linked (403), no_report (404: noch nie "What's wrong?" im Client gedrückt oder älter als 30 Tage), limit (429).
 import { isBot } from "./[[path]].js";
-import { ensure, json, err, askHelp, stableVersion, usedToday, allToday, store, limits } from "../client/help.js";
+import { ensure, json, err, askHelp, stableVersion, store, limits } from "../client/help.js";
 import { checkReport, scrubText, summarize } from "../../../chat-api/clienthelp.js";
+import { spend } from "../../../chat-api/limit.js";
 
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
 
@@ -47,18 +48,16 @@ export async function onRequest({ request: req, env }) {
     }
     if (env.HELP_OFF === "1") return err("off", 503);
     if (!env.ANTHROPIC_API_KEY) return err("not_configured", 503);
-    const L = limits(env), src = "u:" + uid, used = await usedToday(db, src, now);
-    const stable = await stableVersion(env, req);
+    const L = limits(env), stable = await stableVersion(env, req);
     const asked = Object.assign({}, report, { question: question || report.question || "" });
     const findings = checkReport(asked, { stable });
-    if (used >= L.user) return err("limit", 429, { findings, max: L.user });
-    if (await allToday(db, now) >= L.day) return err("day_full", 429, { findings });
-    let answer = "";
-    try { answer = await askHelp(env, { report: asked, findings, history: [], stable, via: "bot" }); }
-    catch (e) { console.log("[bot/help] " + (e && e.message)); }
-    if (answer) await store(db, { uid, src, via: "bot", report: asked, findings, answer, now });
+    const r = await spend(db, uid, "help", L.user, L.day, cost => askHelp(env, { report: asked, findings, history: [], stable, via: "bot", cost }));
+    if (r.full) return r.full === "all" ? err("day_full", 429, { findings }) : err("limit", 429, { findings, max: L.user });
+    if (r.error) console.log("[bot/help] " + r.error.message);
+    const answer = r.answer || "";
+    if (answer) await store(db, { uid, src: "u:" + uid, via: "bot", report: asked, findings, answer, now });
     if (!answer) return err("ai_error", 502, { findings });
-    return json({ answer, findings, age_min, version: row.version, left: Math.max(0, L.user - used - 1) });
+    return json({ answer, findings, age_min, version: row.version, left: r.left });
   } catch (e) {
     console.log("[bot/help] server " + (e && e.message));
     return err("server", 500);

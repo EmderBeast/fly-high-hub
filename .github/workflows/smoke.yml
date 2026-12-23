@@ -46,9 +46,9 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1
           npx playwright install --with-deps chromium
-      - name: Service tests (accounts, client, reminders, board, seen, help), a few seconds (one needs Playwright)
+      - name: Service tests (accounts, client, reminders, board, seen, help, limits, community, test list), a few seconds (some need Playwright)
         run: |
-          pids=(); for t in tools/client/*-test.*js; do node "$t" & pids+=($!); done
+          pids=(); for t in tools/client/*-test.*js tools/com/api-test.mjs tools/tests/test.mjs tools/tests/review-test.cjs; do node "$t" & pids+=($!); done
           ok=0; for p in "${pids[@]}"; do wait "$p" || ok=1; done; exit $ok
       - name: Best potentials and memories for a team (search with a known truth, then the box in the CC and Peak pages)
         run: |

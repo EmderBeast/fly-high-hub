@@ -59,8 +59,8 @@
       <tr><th>Besucherzählung</th><td>Wir zählen nur Tagessummen (z. B. „Seite Events: 37 Aufrufe, 12 vom Handy, Land DE“). Keine Cookies, keine IP, keine Kennung pro Person. Wenn dein Browser „Do Not Track“ oder „Global Privacy Control“ sendet, zählen wir gar nicht. Zusätzlich nutzen wir Cloudflare Web Analytics, das ebenfalls ohne Cookies arbeitet.</td></tr>
       <tr><th>Einstellungen</th><td>Sprache, Teams, Meine Karten usw. liegen im Speicher deines Browsers (localStorage) auf deinem Gerät. Sie verlassen dein Gerät nur, wenn du dich anmeldest.</td></tr>
       <tr><th>Schriften</th><td>Liefern wir selbst aus. Es werden keine Google-Fonts-Server angefragt.</td></tr>
-      <tr><th>Frag den Bot (Web-Chat)</th><td>Deine Frage geht zur Beantwortung an Anthropic (USA), den Anbieter des KI-Modells. Schreib dort keine persönlichen Daten hinein. Für das Tageslimit speichern wir höchstens 2 Tage einen Zähler unter einem Hash aus IP-Adresse und Datum, nicht die IP selbst.</td></tr>
-      <tr><th>Teams teilen per Link</th><td>Gespeichert werden das Team und das Bild, das du teilst. Für das Tageslimit nur ein Tages-Hash der IP.</td></tr>
+      <tr><th>Frag den Bot (Web-Chat)</th><td>Deine Frage geht zur Beantwortung an Anthropic (USA), den Anbieter des KI-Modells. Schreib dort keine persönlichen Daten hinein. Für das Tageslimit speichern wir höchstens 2 Tage einen Zähler unter einer Tageskennung. Sie entsteht aus deiner IP-Adresse und einem Zufallswert, den wir am nächsten Tag löschen. Danach lässt sich die IP-Adresse nicht mehr daraus berechnen.</td></tr>
+      <tr><th>Teams teilen per Link</th><td>Gespeichert werden das Team und das Bild, das du teilst. Für das Tageslimit nur eine Tageskennung wie beim Web-Chat.</td></tr>
     </table>
 
     <h3>Mit Hub-Konto (Login per Discord)</h3>
@@ -179,8 +179,8 @@
       <tr><th>Visitor count</th><td>We only count daily totals (e.g. “Events page: 37 views, 12 on mobile, country DE”). No cookies, no IP, no per-person ID. If your browser sends “Do Not Track” or “Global Privacy Control”, we don't count at all. We also use Cloudflare Web Analytics, which works without cookies too.</td></tr>
       <tr><th>Settings</th><td>Language, teams, My cards and so on are kept in your browser's storage (localStorage) on your device. They only leave your device when you log in.</td></tr>
       <tr><th>Fonts</th><td>Served by us. No requests go to Google Fonts.</td></tr>
-      <tr><th>Ask the bot (web chat)</th><td>Your question is sent to Anthropic (USA), the provider of the AI model, to answer it. Don't write personal data into it. For the daily limit we keep a counter for at most 2 days under a hash of IP address and date, not the IP itself.</td></tr>
-      <tr><th>Sharing teams by link</th><td>We store the team and the image you share. For the daily limit only a daily hash of the IP.</td></tr>
+      <tr><th>Ask the bot (web chat)</th><td>Your question is sent to Anthropic (USA), the provider of the AI model, to answer it. Don't write personal data into it. For the daily limit we keep a counter for at most 2 days under a daily ID. It is made from your IP address and a random value that we delete the next day. After that, the IP address can no longer be worked out from it.</td></tr>
+      <tr><th>Sharing teams by link</th><td>We store the team and the image you share. For the daily limit only a daily ID, as in the web chat.</td></tr>
     </table>
 
     <h3>With a Hub account (Discord login)</h3>
@@ -285,7 +285,7 @@
 </main>
 <script>
 (function () {
-  var UPD = '2026-12-22';
+  var UPD = '2026-12-23';
   var get = function () { try { return localStorage.getItem('hfh:lang'); } catch (e) { return null; } };
   function show(l) {
     var de = l === 'de';

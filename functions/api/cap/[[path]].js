@@ -5,7 +5,7 @@
 //
 // Speicher: D1 (gleiche Datenbank wie die Hub-Konten, Binding ACCOUNTS_DB), Datei als gzip in Stücken zu 1,5 MB (BLOB).
 // Datei = Zeilen wie captures/garena_relay/*.jsonl am PC ({t, d "G"/"C", mid, flags, body b64}), erste Zeile {hfhmatch: 1, ...}.
-// Kein Konto nötig, keine IP gespeichert: nur ein Tages-Hash zur Begrenzung (15 Uploads je Tag und Anschluss).
+// Kein Konto nötig, keine IP gespeichert. Begrenzung: 15 Uploads je Tag und Anschluss (chat-api/limit.js).
 //
 //   POST   /api/cap/upload            Körper = gzip, Kopfzeilen X-HFH-Note (encodeURIComponent), X-HFH-Matches, X-HFH-App
 //   GET    /api/cap/me                → {admin}
@@ -15,12 +15,12 @@
 // Wer Emder ist: Discord-Login des Hubs (Sitzung aus /api/acct), sha256 der Konto-ID in ADMIN_H oder Variable CAP_ADMINS.
 
 import { cookie } from "../../../chat-api/cookie.js";
+import { take, anon } from "../../../chat-api/limit.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_UP = 6_000_000, PART = 1_500_000, MAX_TOTAL = 300_000_000, PER_DAY = 15;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS caps (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER, note TEXT, app TEXT, size INTEGER, matches INTEGER, parts INTEGER)`,
-  `CREATE TABLE IF NOT EXISTS cap_parts (id INTEGER NOT NULL, n INTEGER NOT NULL, data BLOB, PRIMARY KEY (id, n))`,
-  `CREATE TABLE IF NOT EXISTS cap_rate (k TEXT PRIMARY KEY, n INTEGER, day TEXT)`
+  `CREATE TABLE IF NOT EXISTS cap_parts (id INTEGER NOT NULL, n INTEGER NOT NULL, data BLOB, PRIMARY KEY (id, n))`
 ];
 let schemaOk = null;
 const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
@@ -43,23 +43,21 @@ async function upload(req, env) {
   if (!len || len > MAX_UP) return err("size", 413);
   const buf = new Uint8Array(await req.arrayBuffer());
   if (buf.length > MAX_UP || buf.length < 20 || buf[0] !== 0x1f || buf[1] !== 0x8b) return err("format");
-  const db = env.ACCOUNTS_DB, day = new Date().toISOString().slice(0, 10);
-  const k = await sha256((req.headers.get("cf-connecting-ip") || "?") + "|" + day + "|" + (env.CAP_SALT || "hfh-cap"));
-  const r = await db.prepare(`SELECT n, day FROM cap_rate WHERE k = ?`).bind(k).first();
-  if (r && r.day === day && r.n >= PER_DAY) return err("limit", 429);
-  const tot = await db.prepare(`SELECT COALESCE(SUM(size), 0) AS s FROM caps`).first();
-  if (tot.s + buf.length > MAX_TOTAL) return err("full", 507);
+  const db = env.ACCOUNTS_DB, t = await take(db, await anon(req, db, "cap"), "cap", PER_DAY); if (!t) return err("limit", 429);
   let note = ""; try { note = decodeURIComponent(req.headers.get("x-hfh-note") || ""); } catch (e) {}
   note = note.replace(/[\u0000-\u001f]/g, " ").slice(0, 500);
   const app = String(req.headers.get("x-hfh-app") || "").replace(/[^\w.\- ]/g, "").slice(0, 40);
   const matches = Math.max(0, Math.min(99, parseInt(req.headers.get("x-hfh-matches") || "0", 10) || 0));
   const parts = Math.ceil(buf.length / PART);
-  const ins = await db.prepare(`INSERT INTO caps (t, note, app, size, matches, parts) VALUES (?, ?, ?, ?, ?, ?)`).bind(Date.now(), note, app, buf.length, matches, parts).run();
+  const ins = await db.prepare(`INSERT INTO caps (t, note, app, size, matches, parts) SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT COALESCE(SUM(size), 0) FROM caps) + ? <= ?`)
+    .bind(Date.now(), note, app, buf.length, matches, parts, buf.length, MAX_TOTAL).run();
+  if (!ins.meta.changes) { await t.back(); return err("full", 507); }
   const id = ins.meta.last_row_id;
-  for (let n = 0; n < parts; n++) await db.prepare(`INSERT INTO cap_parts (id, n, data) VALUES (?, ?, ?)`).bind(id, n, buf.subarray(n * PART, (n + 1) * PART)).run();
-  await db.prepare(`INSERT INTO cap_rate (k, n, day) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN day = excluded.day THEN n + 1 ELSE 1 END, day = excluded.day`).bind(k, day).run();
+  try { for (let n = 0; n < parts; n++) await db.prepare(`INSERT INTO cap_parts (id, n, data) VALUES (?, ?, ?)`).bind(id, n, buf.subarray(n * PART, (n + 1) * PART)).run(); }
+  catch (e) { await drop(db, id).catch(() => null); throw e; }   // halbe Datei nicht stehen lassen
   return json({ ok: true, id });
 }
+const drop = (db, id) => db.batch([db.prepare(`DELETE FROM cap_parts WHERE id = ?`).bind(id), db.prepare(`DELETE FROM caps WHERE id = ?`).bind(id)]);
 
 async function file(env, url) {
   const id = +url.searchParams.get("id");
@@ -92,7 +90,7 @@ export async function onRequest(ctx) {
     if (path === "delete" && m === "POST") {
       if (req.headers.get("origin") !== url.origin) return err("origin", 403);
       const { id } = await req.json();
-      await env.ACCOUNTS_DB.batch([env.ACCOUNTS_DB.prepare(`DELETE FROM cap_parts WHERE id = ?`).bind(+id), env.ACCOUNTS_DB.prepare(`DELETE FROM caps WHERE id = ?`).bind(+id)]);
+      await drop(env.ACCOUNTS_DB, +id);
       return json({ ok: true });
     }
     return err("not_found", 404);
