@@ -5,8 +5,10 @@
    Zug 200 = Gratis-Kopie des Banner-Spielers (setzt die Pity nicht zurück), Kaffeemilch-Gutscheine bei 160/240/280/320/360.
    17.12.2026 (Emder): ALLE kumulativen Banner-Belohnungen je Banner-Art (Tabelle lotterytimerewardconfig, Global 16.11., deckt sich mit
    Emders Screenshot vom SP-Banner): SP (Typ 13) bis Zug 600, UR (Typ 9) bis Zug 400 mit zweiter Gratis-Kopie. Zieh-Tickets gehen sofort in
-   den Vorrat ihrer Banner-Art (SP-Tickets nur SP, UR-Tickets nur UR), Milch-Gutscheine werden gesammelt: 20 = 1 Milch = +1 Resonanz-Stufe
+   den Vorrat ihrer Banner-Art (SP-Tickets nur SP, UR-Tickets nur UR), Milch-Gutscheine werden gesammelt: 20 = 1 Milch = so viel wie eine Kopie
    (Kaffeemilch für SP-Spieler aus SP-Bannern, Bananenmilch für UR-Spieler aus UR-Bannern). Dazu Memory-Tickets, SSR-Auswahlpakete, Boost-Pakete.
+   23.12.2026: Eine weitere Kopie (oder Milch) hebt einen Skill um eine Stufe, erst zwei sind eine Resonanz-Stufe. Vorher stand hier und in den
+   Texten "1 Milch = 1 Resonanz-Stufe". Die Kopien je Stufe stehen jetzt über der Banner-Liste (cop).
    Diamanten am letzten Banner-Tag kommen aus dem Diamanten-Rechner (Stand + Einnahmen), davon gehen die Ausgaben des Laufs ab.
    Banner: Release-Plan (Global-Daten, Start 06:00 UTC); ohne Global-Datum ≈ geschätzt aus dem Japan-Abstand. */
 (function () {
@@ -90,7 +92,8 @@
       it: { tix: "Zieh-Tickets", tixSP: "SP-Tickets", tixUR: "UR-Tickets", free: "Gratis-Kopie", mem: "Memory-Tickets", ssr: "SSR-Auswahlpaket", cv: "Kaffeemilch-Gutscheine", bv: "Bananenmilch-Gutscheine", mb: "Memory-Boost-Auswahlpaket", pb: "Spieler-Boost-Auswahlpaket" },
       rewH: "Banner-Belohnungen (Ø über alle gewählten Banner)", rewNone: "Wähl oben Banner aus, dann siehst du hier, was du an Belohnungen mitnimmst.",
       milk: (kind, v, have, m, p1) => `<b>${m} ${kind === "SP" ? "Kaffeemilch" : "Bananenmilch"}</b> Ø aus ${v} Gutscheinen${have ? ` (davon ${have} schon da)` : ""} · Chance auf mindestens 1: ${p1}`,
-      milkWhy: (kind) => kind === "SP" ? "20 Kaffeemilch-Gutscheine = 1 Kaffeemilch = +1 Resonanz-Stufe für einen SP-Spieler deiner Wahl. Gutscheine gibt es nur in SP-Bannern." : "20 Bananenmilch-Gutscheine = 1 Bananenmilch = +1 Resonanz-Stufe für einen UR-Spieler deiner Wahl. Gutscheine gibt es nur in UR-Bannern.",
+      milkWhy: (kind) => kind === "SP" ? "20 Kaffeemilch-Gutscheine = 1 Kaffeemilch = +1 Skill-Stufe für einen SP-Spieler deiner Wahl, so viel wie eine Kopie. Zwei davon sind eine Resonanz-Stufe. Gutscheine gibt es nur in SP-Bannern." : "20 Bananenmilch-Gutscheine = 1 Bananenmilch = +1 Skill-Stufe für einen UR-Spieler deiner Wahl, so viel wie eine Kopie. Zwei davon sind eine Resonanz-Stufe. Gutscheine gibt es nur in UR-Bannern.",
+      cop: "<b>Wie viele Kopien braucht eine Resonanz-Stufe?</b> Insgesamt R1 = 1, R2 = 3, R3 = 5, R4 = 7, R5 = 9, R6 (alle Skills max) = 11 Kopien. Jede weitere Kopie hebt einen Skill um eine Stufe, zwei Kopien sind eine Resonanz-Stufe.",
       tixWhy: (kind) => kind === "SP" ? "SP-Tickets aus SP-Bannern sind schon eingerechnet: sie werden für die nächsten SP-Züge benutzt." : "UR-Tickets aus UR-Bannern sind schon eingerechnet: sie werden für die nächsten UR-Züge benutzt.",
       rowRew: "Belohnungen Ø", ladH: "Alle Belohnungsstufen je Banner-Art (aus den Spieldateien)", ladZ: "Zug", ladAll: (n) => `bis Zug ${n}`,
       spark: (n) => `Gratis-Kopie bei Zug ${n}`, gotS: (n, z, c) => `${n}/${z} Züge, ${c} Kopien`,
@@ -103,7 +106,8 @@
       it: { tix: "Pull tickets", tixSP: "SP tickets", tixUR: "UR tickets", free: "Free copy", mem: "Memory tickets", ssr: "SSR selection pack", cv: "Coffee milk vouchers", bv: "Banana milk vouchers", mb: "Memory boost selection pack", pb: "Player boost selection pack" },
       rewH: "Banner rewards (avg over all picked banners)", rewNone: "Pick banners above to see the rewards you collect.",
       milk: (kind, v, have, m, p1) => `<b>${m} ${kind === "SP" ? "coffee milk" : "banana milk"}</b> avg from ${v} vouchers${have ? ` (${have} already owned)` : ""} · chance of at least 1: ${p1}`,
-      milkWhy: (kind) => kind === "SP" ? "20 coffee milk vouchers = 1 coffee milk = +1 resonance level for an SP player of your choice. Vouchers only come from SP banners." : "20 banana milk vouchers = 1 banana milk = +1 resonance level for a UR player of your choice. Vouchers only come from UR banners.",
+      milkWhy: (kind) => kind === "SP" ? "20 coffee milk vouchers = 1 coffee milk = +1 skill level for an SP player of your choice, the same as one copy. Two of them are one resonance step. Vouchers only come from SP banners." : "20 banana milk vouchers = 1 banana milk = +1 skill level for a UR player of your choice, the same as one copy. Two of them are one resonance step. Vouchers only come from UR banners.",
+      cop: "<b>How many copies does a resonance step take?</b> In total R1 = 1, R2 = 3, R3 = 5, R4 = 7, R5 = 9, R6 (all skills max) = 11 copies. Every further copy raises one skill by one level, two copies are one resonance step.",
       tixWhy: (kind) => kind === "SP" ? "SP tickets from SP banners are already counted: they are used for your next SP pulls." : "UR tickets from UR banners are already counted: they are used for your next UR pulls.",
       rowRew: "Rewards avg", ladH: "All reward tiers per banner type (from the game files)", ladZ: "Pull", ladAll: (n) => `up to pull ${n}`,
       spark: (n) => `free copy at pull ${n}`, gotS: (n, z, c) => `${n}/${z} pulls, ${c} copies`,
@@ -116,7 +120,8 @@
       it: { tix: "Tickets", tixSP: "Tickets SP", tixUR: "Tickets UR", free: "Copia gratis", mem: "Tickets de memoria", ssr: "Paquete de selección SSR", cv: "Vales de leche con café", bv: "Vales de leche de plátano", mb: "Paquete de mejora de memoria", pb: "Paquete de mejora de jugador" },
       rewH: "Recompensas de banner (Ø de todos los banners elegidos)", rewNone: "Elige banners arriba para ver las recompensas que consigues.",
       milk: (kind, v, have, m, p1) => `<b>${m} ${kind === "SP" ? "leche con café" : "leche de plátano"}</b> Ø de ${v} vales${have ? ` (${have} ya tienes)` : ""} · probabilidad de al menos 1: ${p1}`,
-      milkWhy: (kind) => kind === "SP" ? "20 vales de leche con café = 1 leche con café = +1 nivel de resonancia para un jugador SP que elijas. Los vales solo salen en banners SP." : "20 vales de leche de plátano = 1 leche de plátano = +1 nivel de resonancia para un jugador UR que elijas. Los vales solo salen en banners UR.",
+      milkWhy: (kind) => kind === "SP" ? "20 vales de leche con café = 1 leche con café = +1 nivel de skill para un jugador SP que elijas, igual que una copia. Dos de ellas son un nivel de resonancia. Los vales solo salen en banners SP." : "20 vales de leche de plátano = 1 leche de plátano = +1 nivel de skill para un jugador UR que elijas, igual que una copia. Dos de ellas son un nivel de resonancia. Los vales solo salen en banners UR.",
+      cop: "<b>¿Cuántas copias pide un nivel de resonancia?</b> En total R1 = 1, R2 = 3, R3 = 5, R4 = 7, R5 = 9, R6 (todas las skills al máximo) = 11 copias. Cada copia extra sube una skill un nivel, dos copias son un nivel de resonancia.",
       tixWhy: (kind) => kind === "SP" ? "Los tickets SP de los banners SP ya están contados: se usan en tus siguientes tiradas SP." : "Los tickets UR de los banners UR ya están contados: se usan en tus siguientes tiradas UR.",
       rowRew: "Recompensas Ø", ladH: "Todos los niveles de recompensa por tipo de banner (archivos del juego)", ladZ: "Tirada", ladAll: (n) => `hasta la tirada ${n}`,
       spark: (n) => `copia gratis en la tirada ${n}`, gotS: (n, z, c) => `${n}/${z} tiradas, ${c} copias`,
@@ -129,7 +134,8 @@
       it: { tix: "Tickets", tixSP: "Tickets SP", tixUR: "Tickets UR", free: "Copie gratuite", mem: "Tickets mémoire", ssr: "Pack de sélection SSR", cv: "Bons de lait au café", bv: "Bons de lait à la banane", mb: "Pack boost mémoire", pb: "Pack boost joueur" },
       rewH: "Récompenses de bannière (Ø sur toutes les bannières choisies)", rewNone: "Choisis des bannières plus haut pour voir les récompenses obtenues.",
       milk: (kind, v, have, m, p1) => `<b>${m} ${kind === "SP" ? "lait au café" : "lait à la banane"}</b> Ø avec ${v} bons${have ? ` (dont ${have} déjà là)` : ""} · chance d'en avoir au moins 1 : ${p1}`,
-      milkWhy: (kind) => kind === "SP" ? "20 bons de lait au café = 1 lait au café = +1 niveau de résonance pour un joueur SP de ton choix. Les bons ne viennent que des bannières SP." : "20 bons de lait à la banane = 1 lait à la banane = +1 niveau de résonance pour un joueur UR de ton choix. Les bons ne viennent que des bannières UR.",
+      milkWhy: (kind) => kind === "SP" ? "20 bons de lait au café = 1 lait au café = +1 niveau de skill pour un joueur SP de ton choix, autant qu'une copie. Deux d'entre eux font un niveau de résonance. Les bons ne viennent que des bannières SP." : "20 bons de lait à la banane = 1 lait à la banane = +1 niveau de skill pour un joueur UR de ton choix, autant qu'une copie. Deux d'entre eux font un niveau de résonance. Les bons ne viennent que des bannières UR.",
+      cop: "<b>Combien de copies faut-il pour un niveau de résonance ?</b> Au total R1 = 1, R2 = 3, R3 = 5, R4 = 7, R5 = 9, R6 (tous les skills au max) = 11 copies. Chaque copie de plus monte un skill d'un niveau, deux copies font un niveau de résonance.",
       tixWhy: (kind) => kind === "SP" ? "Les tickets SP des bannières SP sont déjà comptés : ils servent pour tes prochains tirages SP." : "Les tickets UR des bannières UR sont déjà comptés : ils servent pour tes prochains tirages UR.",
       rowRew: "Récompenses Ø", ladH: "Tous les paliers de récompense par type de bannière (fichiers du jeu)", ladZ: "Tirage", ladAll: (n) => `jusqu'au tirage ${n}`,
       spark: (n) => `copie gratuite au tirage ${n}`, gotS: (n, z, c) => `${n}/${z} tirages, ${c} copies`,
@@ -142,7 +148,8 @@
       it: { tix: "Tickets", tixSP: "Tickets SP", tixUR: "Tickets UR", free: "Cópia grátis", mem: "Tickets de memória", ssr: "Pacote de seleção SSR", cv: "Vales de leite com café", bv: "Vales de leite de banana", mb: "Pacote de reforço de memória", pb: "Pacote de reforço de jogador" },
       rewH: "Recompensas de banner (Ø de todos os banners escolhidos)", rewNone: "Escolha banners acima para ver as recompensas que você ganha.",
       milk: (kind, v, have, m, p1) => `<b>${m} ${kind === "SP" ? "leite com café" : "leite de banana"}</b> Ø de ${v} vales${have ? ` (${have} você já tem)` : ""} · chance de pelo menos 1: ${p1}`,
-      milkWhy: (kind) => kind === "SP" ? "20 vales de leite com café = 1 leite com café = +1 nível de ressonância para um jogador SP à sua escolha. Os vales só vêm de banners SP." : "20 vales de leite de banana = 1 leite de banana = +1 nível de ressonância para um jogador UR à sua escolha. Os vales só vêm de banners UR.",
+      milkWhy: (kind) => kind === "SP" ? "20 vales de leite com café = 1 leite com café = +1 nível de skill para um jogador SP à sua escolha, o mesmo que uma cópia. Dois deles são um nível de ressonância. Os vales só vêm de banners SP." : "20 vales de leite de banana = 1 leite de banana = +1 nível de skill para um jogador UR à sua escolha, o mesmo que uma cópia. Dois deles são um nível de ressonância. Os vales só vêm de banners UR.",
+      cop: "<b>Quantas cópias pede um nível de ressonância?</b> No total R1 = 1, R2 = 3, R3 = 5, R4 = 7, R5 = 9, R6 (todas as skills no máximo) = 11 cópias. Cada cópia a mais sobe uma skill em um nível, duas cópias são um nível de ressonância.",
       tixWhy: (kind) => kind === "SP" ? "Os tickets SP dos banners SP já estão contados: são usados nos seus próximos giros SP." : "Os tickets UR dos banners UR já estão contados: são usados nos seus próximos giros UR.",
       rowRew: "Recompensas Ø", ladH: "Todos os níveis de recompensa por tipo de banner (arquivos do jogo)", ladZ: "Giro", ladAll: (n) => `até o giro ${n}`,
       spark: (n) => `cópia grátis no giro ${n}`, gotS: (n, z, c) => `${n}/${z} giros, ${c} cópias`,
@@ -324,6 +331,7 @@
         <label class="field"><span>${x.pityU}</span><input type="number" min="0" max="139" step="1" data-pp="pityU" value="${clamp(P.pityU, 0, CAP - 1)}"></label>
         <label class="field"><span>${x.vb}</span><input type="number" min="0" step="1" data-pp="vb" value="${clamp(P.vb, 0, 99999)}"></label>` : ""}</div>${P.kontoT ? `<p class="hint">${x.game(new Date(P.kontoT).toLocaleString(L(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))}</p>` : ""}
       ${evNote}${pkHtml}${sum}${rewBox(list, S, x)}${chart(list, S, x)}
+      <p class="hint" style="margin:6px 0 10px">${x.cop}</p>
       <div class="tablewrap"><table class="bp pp-tbl"><thead><tr><th>${x.date}</th><th>${x.ban}</th><th>${x.want}</th><th class="num">${x.chance}</th><th class="num">${x.copies}</th><th class="num">${x.pulls}</th><th class="num">${x.cost}</th><th class="num">${x.pa}</th><th class="num">${x.bal}</th></tr></thead><tbody>${body}</tbody></table></div>
       ${S.wantN ? `<div class="pp-try"><button class="btn" type="button" data-pptry>${tryRun ? x.tryAgain : x.try}</button>${tryRun ? tryHtml(list, base, x) : ""}</div>` : ""}
       ${ladder(list, x)}<p class="note">${x.note}</p>`;

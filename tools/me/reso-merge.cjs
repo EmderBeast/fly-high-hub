@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Seit 23.12.2026 abgelöst: der Sparplan nimmt die Stufen R1..R6 der Resonanz-Seite (reso/data.js, tools/reso, tools/me/build.cjs).
 // Sammelt die Ergebnisse von tools/me/reso.cjs (CC) und tools/me/preso.cjs (Peak) aus deren Log-Zeilen in tools/me/reso.json
 // (für me/data.js -> Sparplan "Resonance Swap"). Aufruf: node tools/me/reso-merge.cjs <Ordner mit log_*.txt und plog_*.txt>
 // CC:   {cc: {gl|jp: {<Karte des Bestteams>: {m: {<Spieler>: Teamverlust in % mit Grund-Skills}}}}}

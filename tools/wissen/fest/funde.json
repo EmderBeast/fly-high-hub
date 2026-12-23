@@ -477,6 +477,31 @@
         "Wofür zählt das Team-Rating in Peak?"
       ],
       "must": "115|15\\s*(%|percent|prozent)|quick win|sofort"
+    },
+    {
+      "id": "copies-per-resonance",
+      "date": "2026-12-23",
+      "title": "How many copies of a card do I need for R2, R4 or max?",
+      "answer": "One more copy gives one skill level, not a whole resonance step. Two more copies are one step. Copies in total: R1 = 1, R2 = 3, R3 = 5, R4 = 7, R5 = 9, everything max = 11. One coffee milk (20 vouchers, for an SP) or banana milk (20 vouchers, for a UR) counts as one copy.",
+      "sure": "proven",
+      "proof": "The first copy starts with all four skills on level 1 (sum 4), all skills max is a sum of 14. That is ten levels, one per further copy, so 11 copies. The copy counter of the diamond and pull calculators uses the same number.",
+      "more": [
+        "With an even skill sum (4, 6, 8 …) one more copy stays inside the same resonance step, the next one reaches the new step. With an odd sum (5, 7, 9 …) one more copy already reaches it.",
+        "You choose which skill gets the level. For the resonance step only the sum counts.",
+        "SP, UR, SSR and SR cards have these six steps, N and R cards have fewer.",
+        "Whether a card needs R4 at all is measured per card: https://fly-high-hub.pages.dev/#cc/resonance and https://fly-high-hub.pages.dev/#peak/resonance"
+      ],
+      "keys": "copies copy duplicate duplicates dupe dupes total needed resonance r1 r2 r3 r4 r5 r6 sr2 sr4 max maxed full skill level milk coffee banana healthy voucher vouchers kaffeemilch bananenmilch kopie kopien doppelte dublette milch gutschein gutscheine resonanz stufe wie viele brauche ich insgesamt was bringt",
+      "ask": [
+        "how many copies for R4",
+        "how many dupes do I need to max an SP",
+        "does one extra copy give a full resonance",
+        "what does one coffee milk give",
+        "Wie viele Kopien brauche ich für R2?",
+        "Wie viel Resonanz gibt eine Kaffeemilch?"
+      ],
+      "must": "\\b(3|5|7|9|11)\\b|skill level|skill-stufe",
+      "never": "(one|1|every|each) (more |extra |further )?cop(y|ies) (is|=|gives|raises) (\\+ ?1|one|a|its) resonance"
     }
   ]
 }

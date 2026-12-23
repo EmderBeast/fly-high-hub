@@ -19,8 +19,9 @@
 //   - Plan = die Auswahl kommender Banner, die das beste Team ergibt und bezahlbar ist (Diamanten am letzten Banner-Tag =
 //     heute + Einnahmen bis dahin − schon geplante Züge). Alle Teilmengen werden geprüft (höchstens 12 Banner).
 //   - Resonance Swap tauscht die Resonanz (Skill-Stufen) zweier Karten derselben Seltenheit aus der Event-Liste. Quelle = Karte mit
-//     viel Resonanz, die er in keinem Modus braucht; Ziel = Spieler seines besten Teams mit wenig Resonanz. Wert = gemessener
-//     Teamverlust des Ziels bei R1 (tools/me/reso.cjs / preso.cjs) × Anteil der fehlenden Stufen, die der Tausch bringt.
+//     viel Resonanz, die er in keinem Modus braucht; Ziel = Spieler seines besten Teams mit wenig Resonanz. Wert = wie viel
+//     stärker das eigene Bestteam des Ziels mit der neuen Stufe ist als mit der alten (Resonanz-Seite, tools/reso: jede Stufe
+//     R1..R6 einzeln gemessen, zwischen zwei Stufen zählt die untere). Nicht linear: Korai (Winter Sports) springt erst auf R4.
 (function (root) {
   'use strict';
   const PULL = 150, CAP = 140, MAXSK = 14, MINSK = 4, MIN_GAIN = 1, MIN_PEAK = 1;
@@ -281,10 +282,12 @@
     if (pu) pu.used.forEach(id => usedPk.add(id));
     else ['def', 'atk'].forEach(k => { const t = pBase[k]; if (t) [...t.s, ...(t.e || []), ...(t.bench || []), t.li].forEach(id => id && usedPk.add(id)); });
     const tot = id => sk.get(id) || 0;
-    // Ziel-Wert: gemessener Verlust bei R1, linear auf die Stufen verteilt
-    const RS = D.reso || {};
-    const ccLoss = id => { const m = RS.cc && RS.cc[reg] && base && RS.cc[reg][base.id]; return m && m.m && m.m[id] != null ? Math.max(0, m.m[id]) : null; };
-    const pkLoss = (id, side) => { const t = pBase[side]; if (!t || !RS.peak) return null; const sig = t.s.map(x => x || 0).join(',') + '|' + (t.li || 0); const m = RS.peak[side] && RS.peak[side][reg] && RS.peak[side][reg][sig]; return m && m.m && m.m[id] != null ? Math.max(0, m.m[id]) : null; };
+    // Ziel-Wert: gemessener Unterschied seiner Resonanz-Stufen (D.steps). CC in % des Scores, Peak in Punkten Siegquote.
+    const ST = D.steps || {}, lvl = t => Math.max(1, rOf(t)), at = (a, t) => a[Math.min(a.length, lvl(t)) - 1];
+    const gain = (a, from, to) => a && a.length ? Math.max(0, at(a, to) - at(a, from)) : null;
+    // Hat die Karte in deinem besten Team eine andere Rolle (Hauptangreifer oder nicht) als bei der Messung, sagt die Zahl dort nichts
+    const sameRole = id => { const own = (D.cc[reg] || []).find(x => x[0] === id); return !base || !own || own[1] === 'L' || (own[8] === id) === (base.main === id); };
+    const ccArr = id => ST.cc && ST.cc[reg] && sameRole(id) ? ST.cc[reg][id] : null, pkArr = (id, side) => ST.pk && ST.pk[id] ? ST.pk[id][side[0]] : null;
     const frac = (from, to) => Math.max(0, Math.min(MAXSK, to) - Math.max(MINSK, from)) / (MAXSK - MINSK);
     const owned = [...sk.keys()].filter(id => pool[id] && has(id));
     const sources = owned.filter(id => !usedCC.has(id) && !usedPk.has(id) && tot(id) > MINSK).sort((a, b) => tot(b) - tot(a));
@@ -297,13 +300,12 @@
       const used = mode === 'cc' ? usedCC : usedPk, future = mode === 'cc' ? futCC : futPk, out = [];
       for (const t of owned) {
         if (!used.has(t) || tot(t) >= MAXSK) continue;
-        const ld = mode === 'pk' ? pkLoss(t, 'def') : null, la = mode === 'pk' ? pkLoss(t, 'atk') : null;
-        const lossFull = mode === 'cc' ? ccLoss(t) : (ld == null && la == null ? null : Math.max(ld || 0, la || 0));
         for (const s of sources) {
           if (s === t || pool[s] !== pool[t] || tot(s) <= tot(t)) continue;
-          const f = frac(tot(t), tot(s));
-          const x = { to: t, from: s, rar: pool[t], toSk: tot(t), fromSk: tot(s), d: lossFull != null ? lossFull * f : null, f, measured: lossFull != null,
-            side: mode === 'pk' ? ((ld || 0) >= (la || 0) ? 'def' : 'atk') : null };
+          const f = frac(tot(t), tot(s)), from = tot(t), to = tot(s);
+          const gd = mode === 'pk' ? gain(pkArr(t, 'def'), from, to) : null, ga = mode === 'pk' ? gain(pkArr(t, 'atk'), from, to) : null;
+          const d = mode === 'cc' ? gain(ccArr(t), from, to) : gd == null && ga == null ? null : Math.max(gd || 0, ga || 0);
+          const x = { to: t, from: s, rar: pool[t], toSk: from, fromSk: to, d, f, measured: d != null, side: mode === 'pk' ? ((gd || 0) >= (ga || 0) ? 'def' : 'atk') : null };
           // (1) nach dem Banner-Plan: Ziel fliegt raus -> lieber warten
           const pl = mode === 'cc' ? R.cc.plan : R.peak.plan;
           x.stale = !!(pl && pl.pick.length && future.size && !future.has(t));

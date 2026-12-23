@@ -70,6 +70,9 @@ const VIDFIX = [
     "Each PERFECT touch by your team this round gives all your players on the court 20 percent more power (the video reads out the game text, which only names the Scoring Ace)."],
   ["then makes the Scoring Ace's touches stronger", "then makes the touches of all your players on the court stronger"],
   ["+20 % power for the Scoring Ace's touches this round", "+20 % power for all your players on the court this round"],
+  // Eine Kopie ist eine Skill-Stufe, erst zwei sind eine Resonanz-Stufe (23.12.2026, funde.json "copies-per-resonance")
+  ["Every extra copy of a card raises its resonance, up to resonance six, and resonance levels unlock extra effects.",
+    "Every extra copy of a card raises one skill by one level, two extra copies are one resonance step (R4 = 7 copies in total, everything max = 11), and resonance steps unlock extra effects."],
   // Der Wechselplan des Teams (JP gegen Receive) nimmt ihn schon nach Ballwechsel 1 raus
   ["Aran from Winter Sports, Pos 4, out after rally 2.", "Aran from Winter Sports, Pos 4, out after rally 1."],
 ];
