@@ -76,7 +76,7 @@ ok(checkReport({ client: { version: "1.2.34" }, status: { game_lang: "de", resol
   const ids = checkReport(dv, { stable: "1.2.47" }).map(f => f.id);
   ok(!ids.includes("update") && !ids.includes("old_redirect") && ids.includes("adb"), "Entwicklerfassung 0.9.0: kein Update-/Login-Rat, ADB bleibt: " + ids.join(","));
   ok(!checkReport({ ...berro, client: { version: "1.2.28", public: false } }, { stable: "1.2.34" }).some(f => f.id === "bench_old" || f.id === "update"), "public:false ohne Versions-Regeln"); }
-ok(checkReport({ client: { version: "1.2.49" }, status: { instance_running: true, adb_ok: false }, diag: "Instance <instance> #0 emulator-5554 running=True adb=False adbDebug=1" }).map(f => f.id).join() === "adb_flaky", "ADB debugging an (adbDebug=1): kein Einschalt-Rat");
+ok(checkReport(scrubReport({ client: { version: "1.2.49" }, status: { instance_running: true, adb_ok: false }, diag: "Instance <instance> #0 emulator-5554 running=True adb=False adbDebug=1" })).map(f => f.id).join() === "adb_flaky", "ADB debugging an (adbDebug=1): kein Einschalt-Rat");
 ok(checkReport({ client: { version: "0.9.0", public: false }, status: {}, mylist: { enabled: true, status: "ready", items: [{ test: "Against <friend>: these tests come from the friend's team. Shirabu (Blazing Beach) from the bench", state: "waiting" }] } }).map(f => f.id).join() === "bench_test", "Freundes-Bank-Test: bench_test statt bench_old");
 ok(checkReport({ client: { version: "1.2.49" }, status: {}, mylist: { enabled: true, items: [{ test: "Kenjiro Shirabu – High-level Coordination", state: "waiting", via_friend: true, bench: true }] } }).map(f => f.id).join() === "bench_friend", "Client-Feld via_friend + bench: bench_friend");
 ok(checkReport({ client: { version: "1.2.50" }, status: {}, mylist: { enabled: true, log: ["x: card on the bench"], items: [{ test: "Kenjiro Shirabu – High-level Coordination", state: "waiting", friend: true }] } }).map(f => f.id).join() === "bench_friend", "Client-Feld friend (1.2.50): bench_friend");
@@ -93,19 +93,26 @@ ok(checkReport({ client: { version: "0.9.0", public: false }, status: {}, mylist
     [{ app: 0, vpn_allowed: false, vpn_on: false }, "bs_app"], [{ app: 20, vpn_allowed: false, vpn_on: false }, "bs_app_old"], [{ vpn_allowed: false, vpn_on: false }, "bs_vpn"],
     [{ vpn_on: false }, "bs_vpn_off"], [{ to_pc: false }, "bs_way"], [{ via: "garena" }, "bs_direct"]]) ok(ids(rep(way)) === id, "BlueStacks: " + id + " (" + ids(rep(way)) + ")");
   ok(ids(rep({ vpn_on: false, to_pc: false }, { launcher_state: "off", capture_on: false, game_running: false })) === "capture_off", "BlueStacks: vor PLAY ist die Verbindung aus, das ist kein Fehler");
+  ok(ids(rep({ via: "garena" }, { launcher_state: "off", capture_on: false })) === "capture_off" && ids(rep({ via: "garena", vpn_on: false }, { garena_hud_on: false })) === "capture_off", "BlueStacks: Mitschnitt aus, dann ist das der Grund und nicht der Client");
+  ok(ids(rep({}, { bluestacks: null, adb_ok: false })) === "bs_no_answer", "BlueStacks: Prüfung ohne Ergebnis, ADB antwortet nicht");
   ok(ids(rep({}, { target: "private-gl" })) === "bs_server", "BlueStacks: Test-Server geht dort nicht");
   const closed = rep({}, { instance_running: false, game_running: false }); closed.status.bluestacks = { adb_switch: true, port: 6555, adb: false };
   ok(ids(closed) === "", "BlueStacks zu: kein Fund");
-  const all = [rep({ adb: false }), rep({ vpn_on: false }), rep({}, { resolution: "1280x1024", relay_running: false }, { mylist: { enabled: true, status: "x" } })]
+  const all = [rep({ adb: false }), rep({ vpn_on: false }), rep({ screen: "1280x1024" }, { relay_running: false }, { mylist: { enabled: true, status: "x" } })]
     .flatMap(r => checkReport(r, { stable: "1.2.63" })).map(f => f.title + " " + f.fix).join("\n");
   ok(!/LDPlayer/.test(all) && /BlueStacks Settings → Display/.test(all) && /Close the game in BlueStacks/.test(all), "BlueStacks: kein LDPlayer-Rat");
   ok(checkReport({ client: { version: "1.2.63" }, status: { ld_found: false, emulators: { ldplayer: 0, bluestacks: 0 } } }).map(f => f.id).join() === "no_emulator"
-    && checkReport({ client: { version: "1.2.57" }, status: { ld_found: false } }).map(f => f.id).join() === "no_ldplayer", "kein Emulator: ab 1.2.63 beide nennen, davor nur LDPlayer"); }
+    && checkReport({ client: { version: "1.2.57" }, status: { ld_found: false } }).map(f => f.id).join() === "no_ldplayer", "kein Emulator: ab 1.2.63 beide nennen, davor nur LDPlayer");
+  ok(!checkReport({ client: { version: "1.2.63" }, status: { ld_found: false, emulators: { ldplayer: 0, bluestacks: 1 } } }).length, "ein Emulator ist da: nicht zum Installieren raten"); }
 ok(verCmp("1.2.9", "1.2.31") === -1 && verCmp("1.2.34", "1.2.34") === 0 && verCmp("2.0.0", "1.9.9") === 1, "Versionsvergleich");
 
 // --- Scrub ---
 const sc = scrubText(berro.diag + "\n" + berro.mylist.log.join("\n"));
 ok(!/Fakeacc1|Fakeperson|Fakefriend99|85\.12|987654321|fake@example|abcdefghijklmnop/.test(sc), "Scrub entfernt Instanz, Benutzerpfad, Freund, IP, ID, Token, Mail");
+ok(scrubText("Instance Fakeacc1 Two #0 emulator-5554 running=True adb=False adbDebug=1 root=1") === "Instance <instance> #0 emulator-5554 running=True adb=False adbDebug=1 root=1"
+  && scrubText("Instance Fake #3 Name") === "Instance <instance>" && scrubText("BlueStacks Instance Fakeacc1") === "BlueStacks Instance <instance>", "Instanz-Zeile: Name weg, ADB-Angaben bleiben");
+ok(scrubText("Proxy in the instance: 127.0.0.1:8082") === "Proxy in the instance: 127.0.0.1:8082" && scrubText("Proxy in the instance: :0") === "Proxy in the instance: :0"
+  && scrubText("BlueStacks 5.22.297 build 1001 C:\\Program Files") === "BlueStacks 5.22.297 build 1001 C:\\Program Files" && scrubText("in the instance: Fakeacc1, x") === "in the instance: <instance>, x", "Proxy und Fassung des Emulators bleiben lesbar");
 ok(/192\.168\.0\.12/.test(sc) && /LDPlayer9/.test(sc) && /1\.2\.28/.test(sc), "Scrub lässt lokale IP, LDPlayer-Pfad, Version");
 
 // --- Client-Knopf ---
