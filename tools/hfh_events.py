@@ -328,6 +328,7 @@ print("gl", len(gl), "jp", len(jp), "items", len(items), "bytes", len(js), "old"
 # Dazu die Memory-Banner für die Pull-Planer (wiki/lib/membanner.js) aus demselben Tabellen-Ordner und die Prognosen (wiki/lib/evpred.js)
 if os.path.exists(os.path.join(GLD, "recallgachaconf.json")) and os.path.basename(OUT) == "events.js":
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "dia"))
+    sys.dont_write_bytecode = True   # kein __pycache__ im Repo
     import membanner
     membanner.write(GLD, MADE, os.path.join(os.path.dirname(os.path.abspath(OUT)), "membanner.js"))
 _hub = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
