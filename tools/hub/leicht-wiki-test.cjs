@@ -164,7 +164,10 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
     await besuch(); await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30000 }); await besuch(); holte = []; await warte(1000);
     const frueh = holte.filter(([u]) => NIE.some((re) => re.test(u))).map(([u]) => u); await p.waitForFunction(() => localStorage.getItem('pwa:wiki'), null, { timeout: 60000 }); await c.setOffline(true); w = p.frames().find((x) => /\/wiki\//.test(x.url()));
     const ohne = []; for (const [h, sel] of [['players', '#tab-players .pcard3'], ['sources', '#tab-sources .src-tbl'], ['formula', '#tab-formula .fx-grid'], ['diamond-calculator', '#srcBody tr'], ['exercising-questions', '#rows tr'], ['player-5104', 'h1.wk-h1'], ['release-plan', '.wk-rel tr']]) { await hin(h); await w.locator(sel).first().waitFor({ timeout: 8000 }).catch(() => ohne.push(h)); }
-    pruef(!frueh.length && !ohne.length, 'nach dem zweiten Besuch gehen alle Seiten ohne Netz, und das Nachladen beginnt erst in Ruhe', 'zu früh ' + frueh.join(' ') + ' fehlt ' + ohne.join(' ')); pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await c.close(); }
+    pruef(!frueh.length && !ohne.length, 'nach dem zweiten Besuch gehen alle Seiten ohne Netz, und das Nachladen beginnt erst in Ruhe', 'zu früh ' + frueh.join(' ') + ' fehlt ' + ohne.join(' '));
+    await hin('home'); await w.locator('.wk-hero').waitFor({ timeout: 8000 }); await w.evaluate(async () => { for (let y = 0; y < document.scrollingElement.scrollHeight; y += 500) { document.scrollingElement.scrollTo(0, y); await new Promise((ok) => setTimeout(ok, 40)); } }); await warte(400);
+    const klein = await w.evaluate(() => ['[data-clmeta]', '.ev-vid .vidCh'].map((s) => document.querySelector('#tab-wiki ' + s).textContent)); pruef(/^v\d/.test(klein[0]) && /\d/.test(klein[1]), 'auch was die Startseite erst beim Blättern holt (Fassung des Clients, Kapitel)', klein.join(' | ').slice(0, 200));
+    pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await c.close(); }
 
   // ---------- Team Builder: Feld sofort, Wertung mit Lade-Zustand, danach richtige Zahlen
   console.log('Team Builder');

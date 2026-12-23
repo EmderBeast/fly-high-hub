@@ -150,7 +150,9 @@ window.HFHLade = (() => {
     if (!(navigator.serviceWorker || {}).controller || (navigator.connection || {}).saveData) return;
     try {
       if (localStorage.getItem("pwa:wiki") === heute && await caches.match(adr("engine"))) return;   // Merker nur für dieses Gerät (hfh… ginge mit dem Konto mit)
-      for (const d of new Set([...KERN, ...Object.values(PLAN).flat(), ...Object.keys(ADR), "engine"])) if (!da.has(d)) await (await fetch(adr(d), { priority: "low" })).blob();
+      const l = [...KERN, ...Object.values(PLAN).flat(), ...Object.keys(ADR), "engine"].filter((d) => !da.has(d)).map(adr);
+      l.push("../discord/videos.json", "/client/download/");   // holt die Startseite sonst erst beim Blättern (Kapitel der Videos, Fassung des Clients)
+      for (const a of new Set(l)) await (await fetch(a, { priority: "low" })).blob();
       localStorage.setItem("pwa:wiki", heute);
     } catch (e) {}   // abgebrochen: beim nächsten Besuch
   }
