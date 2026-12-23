@@ -16694,9 +16694,10 @@ function guestBarHtml() {
     : guestCan() ? `<div class="guestbar" data-noi18n><span>✓ ${esc(gt('taken'))}</span><button type="button" class="btn small ghost" id="guestBack">${esc(at('autoUndo'))}</button></div>` : '';
 }
 function bindGuestBar() {
-  const t = $('#guestTake'); if (t) t.addEventListener('click', () => { const was = guestIds(), tabs = guestPlaces().filter(([o, k]) => o[k].id in was).map(([o, k]) => clone(o[k])); delete S.team.guest; save(); guestUndo = {at: tabId(), was, now: guestIds(), tabs}; renderAll(); toast(gt('taken'), '', true); });
+  const t = $('#guestTake'); if (t) t.addEventListener('click', () => { const was = guestIds(), tabs = guestPlaces().filter(([o, k]) => o[k].id in was).map(([o, k]) => clone(o[k])); delete S.team.guest; save(); guestUndo = {at: tabId(), was, now: guestIds(), tabs, tabsNow: guestPlaces().filter(([o, k]) => o[k].id in was).map(([o, k]) => clone(o[k]))}; renderAll(); toast(gt('taken'), '', true); });
   const gb = $('#guestBack'); if (gb) gb.addEventListener('click', () => { if (!guestCan()) { renderCourt(); return; } for (const [id, p] of Object.entries(guestUndo.was)) if (p) S.roster[id] = p; else delete S.roster[id];
-    const at = guestPlaces().filter(([o, k]) => o[k].id in guestUndo.was); if (at.length === guestUndo.tabs.length) at.forEach(([o, k], i) => { if (guestUndo.tabs[i].id === o[k].id) o[k] = guestUndo.tabs[i]; }); guestUndo = null; S.team.guest = true; save(); renderAll(); });
+    // in den anderen Reitern nur, wer dort seit dem Übernehmen nicht verändert wurde
+    const at = guestPlaces().filter(([o, k]) => o[k].id in guestUndo.was); if (at.length === guestUndo.tabs.length) at.forEach(([o, k], i) => { if (aiSame(o[k], guestUndo.tabsNow[i])) o[k] = guestUndo.tabs[i]; }); guestUndo = null; S.team.guest = true; save(); renderAll(); });
   const c = $('#bestCopy'); if (c) c.addEventListener('click', copyToMine);
   const o = $('#bestOrig'); if (o) o.addEventListener('click', loadOrig);
 }
@@ -21251,14 +21252,16 @@ function accountImport(o) {
     const list = o.pots.filter(okPiece).map(q => piece(q));
     // potentials per tab: the list also holds the worn pieces and who wears them in the game. aiPotStore adds them only once, so after
     // every later import they counted as lying in the inventory (23.12.2026)
-    // Who is not in the file (a scan of SP, UR and SSR only) still wears his pieces, except one the scan found somewhere else: he gave it away
-    const inFile = new Set((o.players || []).map(x => +x.id)), found = [...list, ...worn].filter(q => Object.keys(q.rolls).length).map(same), others = [];
+    // Who is not in the file (a scan of SP, UR and SSR only) still wears his pieces. A piece another player wears in the game now is gone from
+    // his circle; one that lies in the game's inventory stays there as a plan and only does not count a second time
+    const inFile = new Set((o.players || []).map(x => +x.id)), rolled = l => l.filter(q => Object.keys(q.rolls).length).map(same), on = rolled(worn), lying = rolled(list), others = [];
+    const take = (l, k) => { const i = l.indexOf(k); if (i >= 0) l.splice(i, 1); return i >= 0; };
     for (const p of Object.values(pr.roster)) if (!inFile.has(p.id) && aiCircleOwn(p)) {
       const slots = p.pot.slots.map((pc, j) => {
-        if (!pc || !pc.set) return pc; const q = aiCirclePiece(pc, p.id, j), k = found.indexOf(same(q)); if (k >= 0) { found.splice(k, 1); return null; }
-        others.push({uid: q.uid, slot: q.slot, set: q.set, lv: q.lv, main: q.main, rolls: q.rolls, char: p.id, lock: q.lock}); return pc;
+        if (!pc || !pc.set) return pc; const q = aiCirclePiece(pc, p.id, j), k = same(q); if (take(on, k)) return null;
+        if (!take(lying, k)) others.push({uid: q.uid, slot: q.slot, set: q.set, lv: q.lv, main: q.main, rolls: q.rolls, char: p.id, lock: q.lock}); return pc;
       });
-      if (slots.some((x, j) => x !== p.pot.slots[j])) { const own = p.pot.own; potCommit(p, slots); if (p.pot && own) p.pot.own = true; }
+      if (slots.some((x, j) => x !== p.pot.slots[j])) { const {own, low} = p.pot; potCommit(p, slots); if (low && !p.pot) p.pot = clone(aiPotOf([])); if (p.pot) { if (own) p.pot.own = true; if (low) p.pot.low = low; } }
     }
     pr.pots = {list: potTab() ? [...list, ...worn, ...others] : list}; pr.potTabInit = potTab();
     msg.push(`${list.length} Potentials im Inventar`);

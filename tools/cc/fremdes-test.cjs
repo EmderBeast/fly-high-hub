@@ -153,15 +153,26 @@ const LS = o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k
   if (teil(9)) {
     const c = await ctx(), p = await open(c), { ids, sr } = await grund(p);
     // ein Teil, das der Scan jetzt bei jemand anderem findet, hat die SR-Karte nicht mehr
-    const teile = await p.evaluate(([sr, ids, tl]) => { const A = HFH.ccApi(), S = A.S, mk = eval(tl); S.roster[sr].pot = { set4: 'Power Rise', set2: 'Precise Set', buff: {}, slots: mk('sr'), own: true }; delete S.profiles.mine.potTabInit; S.profiles.mine.pots = { list: [] }; A.save();
+    const teile = await p.evaluate(([sr, ids, tl]) => { const A = HFH.ccApi(), S = A.S, mk = eval(tl); S.roster[sr].pot = { set4: 'Power Rise', set2: 'Precise Set', buff: {}, slots: mk('sr'), own: true, low: { buff: { Power: 0.05 }, sets: { 'Power Rise': 1 } } }; delete S.profiles.mine.potTabInit; S.profiles.mine.pots = { list: [] }; A.save();
       const x = mk('sr')[0]; A.scanImport({ hfhscan: 1, only: ['SSR'], players: ids.map((id, i) => ({ id, lv: 80, stars: 6, skills: { S1: 3, S2: 3, S3: 3, S4: 4 }, memory: null, pots: i ? [] : [{ slot: 'I', set: x.set, lv: x.lv, main: x.main, rolls: x.subs }] })), pots: [] });
-      const l = S.profiles.mine.pots.list; return { sr: l.filter(q => q.char === sr).length, an: ((S.roster[sr].pot || {}).slots || []).filter(Boolean).length, neu: l.filter(q => q.char === ids[0]).length }; }, [sr, ids, TEILE]);
+      const l = S.profiles.mine.pots.list; return { sr: l.filter(q => q.char === sr).length, an: ((S.roster[sr].pot || {}).slots || []).filter(Boolean).length, neu: l.filter(q => q.char === ids[0]).length, unter: !!((S.roster[sr].pot || {}).low || {}).buff }; }, [sr, ids, TEILE]);
     ok(teile.neu === 1 && teile.sr === 5 && teile.an === 5, `Teil im Spiel weitergegeben: es zählt nur beim neuen Träger (${JSON.stringify(teile)})`);
+    ok(teile.unter, 'seine Teile unter Legendary bleiben dabei erhalten');
+    // nur das Inventar gescannt: was hier schon geplant ist, im Spiel aber noch im Inventar liegt, bleibt geplant und zählt einmal
+    const plan = await p.evaluate(sr => { const A = HFH.ccApi(), S = A.S, slot = ['I', 'II', 'III', 'IV', 'V', 'VI'], vor = JSON.stringify(S.roster[sr].pot.slots.map(x => x && x.set));
+      A.scanImport({ hfhscan: 1, pots: S.roster[sr].pot.slots.map((x, j) => x && { slot: slot[j], set: x.set, lv: x.lv, main: x.main, rolls: x.subs }).filter(Boolean) });
+      const l = S.profiles.mine.pots.list; return { gleich: JSON.stringify(((S.roster[sr].pot || {}).slots || []).map(x => x && x.set)) === vor, n: l.length }; }, sr);
+    ok(plan.gleich && plan.n === 5, `nur das Inventar gescannt: der Plan am Charakter bleibt, jedes Teil steht einmal in der Liste (${JSON.stringify(plan)})`);
     // „Werte übernehmen“ für einen Charakter, der noch in keinem Kader steht, aber in einem eigenen Reiter: zurück heißt auch dort zurück
     await p.evaluate(ids => { const A = HFH.ccApi(), S = A.S, T = A.clone(S.team); S.teams.splice(1); S.teams.push({ name: 'Zweites', team: A.clone(S.team) }); delete S.roster[ids[3]]; S.team.slots[4] = null; S.teams[1].team.slots[4].lv = 71; T.guest = true; T.slots[4].lv = 22; S.teams.push({ name: 'Geteilt', team: T }); A.switchTeam(2); A.setNav('lineup'); A.renderAll(); }, ids);
     const zwei = () => p.evaluate(() => HFH.ccApi().S.teams[1].team.slots[4].lv), vor = await zwei();
     if (await p.$('#guestTake')) { await p.click('#guestTake'); await p.waitForTimeout(200); const mit = await zwei(); await p.click('#guestBack'); await p.waitForTimeout(200); ok(await zwei() === vor, `„Rückgängig“ nach „Werte übernehmen“: der andere eigene Reiter steht wieder auf Level ${vor} (dazwischen ${mit})`); }
     else ok(false, '„Werte übernehmen“ ist nicht da');
+    // Potentials, die man dort danach anlegt, bleiben
+    await p.click('#guestTake'); await p.waitForTimeout(150);
+    await p.evaluate(tl => { const A = HFH.ccApi(), mk = eval(tl); A.switchTeam(1); A.S.team.slots[4].pot = { set4: 'Power Rise', set2: 'Precise Set', buff: {}, slots: mk('neu'), own: true }; A.save(); A.switchTeam(2); A.setNav('lineup'); A.renderAll(); }, TEILE); await p.waitForTimeout(150);
+    if (await p.$('#guestBack')) { await p.click('#guestBack'); await p.waitForTimeout(150); }
+    ok(await p.evaluate(() => (((HFH.ccApi().S.teams[1].team.slots[4].pot || {}).slots || []).filter(x => x && String(x.uid).startsWith('fremdneu'))).length) === 6, 'Potentials, die man danach im anderen Reiter anlegt, überlebt „Rückgängig“');
     // die Teile eines geteilten Teams sind keine eigenen
     const eigene = await p.evaluate(tl => { const A = HFH.ccApi(), S = A.S, mk = eval(tl); S.team.slots[2].pot = { set4: 'Power Rise', set2: 'Precise Set', buff: {}, slots: mk('gast'), own: true }; A.save(); A.setNav('rcalc'); A.renderAll(); A.switchTeam(0); return JSON.stringify(A.rcPieces()).includes('fremdgast'); }, TEILE);
     ok(!eigene, 'Potential-Rechner: Teile aus dem geteilten Team stehen nicht zur Wahl');
