@@ -14,6 +14,8 @@
 //   DELETE /api/client/remind   löscht Plan und Einstellungen des Hub-Kontos (Schalter aus)
 // Grenzen: 40 Einträge je Spielkonto, 6 Spielkonten, Plan höchstens 8 Tage voraus, Text 400 Zeichen.
 import { tokenUser } from "../../../chat-api/token.js";
+import { tables } from "../../../chat-api/once.js";
+import { readJson } from "../../../chat-api/people.js";
 export const LIST_MAX = 40, ACCOUNTS_MAX = 6, AHEAD_S = 8 * 86400, TEXT_MAX = 400, TITLE_MAX = 60;
 export const DAY_MAX = 12;          // höchstens so viele Nachrichten je Person in 24 Stunden
 export const MSG_ITEMS = 10;        // höchstens so viele Erinnerungen in einer Nachricht (gleichzeitig Fälliges wird eine)
@@ -26,8 +28,7 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS client_remind_due ON client_remind(sent, at)`,
   `CREATE TABLE IF NOT EXISTS client_remind_user (uid TEXT PRIMARY KEY, lang TEXT, t INTEGER, seen INTEGER, fail INTEGER NOT NULL DEFAULT 0)`
 ];
-let schemaOk = null;
-export const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
+export const ensure = tables(SCHEMA);
 export const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 export const err = (m, s = 400) => json({ error: m }, s);
 const str = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, n) : "";
@@ -37,15 +38,17 @@ export const nowS = () => Math.floor(Date.now() / 1000);
 
 async function view(db, user) {
   const now = nowS();
-  const u = await db.prepare(`SELECT lang, t, seen, fail FROM client_remind_user WHERE uid = ?`).bind(user.id).first();
-  const open = await db.prepare(`SELECT COUNT(*) AS n, MIN(at) AS next FROM client_remind WHERE uid = ? AND sent = 0 AND at > ?`).bind(user.id, now - LATE_S).first();
-  const sent = await db.prepare(`SELECT k FROM client_remind WHERE uid = ? AND sent > ? ORDER BY sent DESC LIMIT 200`).bind(user.id, now - KEEP_S).all();
+  const [us, op, sent] = await db.batch([
+    db.prepare(`SELECT lang, t, seen, fail FROM client_remind_user WHERE uid = ?`).bind(user.id),
+    db.prepare(`SELECT COUNT(*) AS n, MIN(at) AS next FROM client_remind WHERE uid = ? AND sent = 0 AND at > ?`).bind(user.id, now - LATE_S),
+    db.prepare(`SELECT k FROM client_remind WHERE uid = ? AND sent > ? ORDER BY sent DESC LIMIT 200`).bind(user.id, now - KEEP_S)]);
+  const u = us.results[0], open = op.results[0];
   return json({ on: !!u, planned: open ? open.n : 0, next: open && open.next || null, sent: (sent.results || []).map(r => r.k),
     dm_fail: u && u.fail ? u.fail : null, day_max: DAY_MAX });
 }
 
 async function put(req, db, user) {
-  let b; try { const t = await req.text(); if (t.length > 60000) return err("too_big", 413); b = JSON.parse(t || "{}"); } catch (e) { return err("bad_json"); }
+  let b; try { b = await readJson(req, 60000); } catch (e) { return e.message === "too_big" ? err("too_big", 413) : err("bad_json"); }
   const region = str(b.region, 4), game_uid = str(String(b.game_uid ?? ""), 24);
   if (b.v !== 1 || !REGIONS.has(region) || !/^\d{3,24}$/.test(game_uid) || !Array.isArray(b.list)) return err("bad_plan");
   if (b.list.length > LIST_MAX) return err("too_many");
@@ -56,22 +59,26 @@ async function put(req, db, user) {
     if (at < now - 300 || at > now + AHEAD_S) continue; // Vergangenes zeigt der Client selbst, zu Fernes kommt mit dem nächsten Plan
     rows.set(k, { k, at, title, text });
   }
-  const other = await db.prepare(`SELECT COUNT(*) AS n FROM (SELECT DISTINCT region, game_uid FROM client_remind WHERE uid = ? AND NOT (region = ? AND game_uid = ?))`).bind(user.id, region, game_uid).first();
-  if (other && other.n >= ACCOUNTS_MAX) return err("too_many_accounts", 409);
-  const lang = /^[a-z]{2}$/.test(b.lang || "") ? b.lang : "en", seen = Math.floor(Number(b.seen)) || 0;
-  const todo = [
-    db.prepare(`INSERT INTO client_remind_user (uid, lang, t, seen, fail) VALUES (?, ?, ?, ?, 0)
-                ON CONFLICT(uid) DO UPDATE SET lang = excluded.lang, t = excluded.t, seen = excluded.seen`).bind(user.id, lang, now, seen),
+  const lang = /^[a-z]{2}$/.test(b.lang || "") ? b.lang : "en", seen = Math.max(0, Math.min(now, Math.floor(Number(b.seen)) || 0));
+  // Alles in einem Zug, auch die Grenze der Spielkonten: Pläne für viele Konten zur selben Zeit bekommen nur so viele Plätze, wie es gibt.
+  // ?1 = Hub-Konto, ?2 und ?3 = Spielkonto. Geschrieben wird nur, was sich geändert hat (der Client schickt den ganzen Plan jedes Mal).
+  const room = `(SELECT COUNT(*) FROM (SELECT DISTINCT region, game_uid FROM client_remind WHERE uid = ?1 AND NOT (region = ?2 AND game_uid = ?3))) < ${ACCOUNTS_MAX}`;
+  const who = [user.id, region, game_uid], list = JSON.stringify([...rows.values()]);
+  const rs = await db.batch([
+    db.prepare(`SELECT ${room} AS ok`).bind(...who),
+    db.prepare(`INSERT INTO client_remind_user (uid, lang, t, seen, fail) SELECT ?1, ?4, ?5, ?6, 0 WHERE ${room}
+      ON CONFLICT(uid) DO UPDATE SET lang = excluded.lang, t = excluded.t, seen = excluded.seen`).bind(...who, lang, now, seen),
     // was noch nicht verschickt ist, gilt nur bis zum nächsten Plan; Verschicktes bleibt (sonst käme es doppelt)
-    db.prepare(`DELETE FROM client_remind WHERE uid = ? AND region = ? AND game_uid = ? AND sent = 0`).bind(user.id, region, game_uid),
+    db.prepare(`DELETE FROM client_remind WHERE uid = ?1 AND region = ?2 AND game_uid = ?3 AND sent = 0 AND k NOT IN (SELECT json_extract(value, '$.k') FROM json_each(?4)) AND ${room}`).bind(...who, list),
+    db.prepare(`INSERT INTO client_remind (uid, region, game_uid, k, at, title, text, sent)
+      SELECT ?1, ?2, ?3, json_extract(e.value, '$.k'), json_extract(e.value, '$.at'), json_extract(e.value, '$.title'), json_extract(e.value, '$.text'), 0 FROM json_each(?4) e WHERE ${room}
+      ON CONFLICT(uid, region, game_uid, k) DO UPDATE SET at = excluded.at, title = excluded.title, text = excluded.text
+        WHERE client_remind.sent = 0 AND (client_remind.at != excluded.at OR client_remind.title IS NOT excluded.title OR client_remind.text IS NOT excluded.text)`).bind(...who, list),
+    db.prepare(`SELECT COUNT(*) AS n FROM client_remind WHERE uid = ? AND region = ? AND game_uid = ? AND sent = 0`).bind(...who),
+    // zuletzt, damit die Grenze oben noch mit allen gerechnet hat
     db.prepare(`DELETE FROM client_remind WHERE uid = ? AND sent != 0 AND sent < ? AND at < ?`).bind(user.id, now - KEEP_S, now - KEEP_S)
-  ];
-  for (const r of rows.values()) todo.push(db.prepare(
-    `INSERT INTO client_remind (uid, region, game_uid, k, at, title, text, sent) VALUES (?, ?, ?, ?, ?, ?, ?, 0)
-     ON CONFLICT(uid, region, game_uid, k) DO NOTHING`).bind(user.id, region, game_uid, r.k, r.at, r.title, r.text));
-  await db.batch(todo);
-  const open = await db.prepare(`SELECT COUNT(*) AS n FROM client_remind WHERE uid = ? AND region = ? AND game_uid = ? AND sent = 0`).bind(user.id, region, game_uid).first();
-  return json({ ok: true, planned: open ? open.n : 0 });
+  ]);
+  return rs[0].results[0].ok ? json({ ok: true, planned: rs[4].results[0].n }) : err("too_many_accounts", 409);
 }
 
 export async function onRequest({ request: req, env }) {
@@ -81,14 +88,14 @@ export async function onRequest({ request: req, env }) {
     const user = await tokenUser(req, db);
     if (!user) return err("token", 401);
     if (!/^d\d{15,21}$/.test(user.id)) return err("no_discord", 403); // ohne Discord-Konto kann der Bot niemandem schreiben
-    if (req.method === "GET") return view(db, user);
-    if (req.method === "PUT") return put(req, db, user);
+    if (req.method === "GET") return await view(db, user);
+    if (req.method === "PUT") return await put(req, db, user);
     if (req.method === "DELETE") {
       await db.batch([db.prepare(`DELETE FROM client_remind WHERE uid = ?`).bind(user.id), db.prepare(`DELETE FROM client_remind_user WHERE uid = ?`).bind(user.id)]);
       return json({ ok: true });
     }
     return err("method", 405);
   } catch (e) {
-    return err("server", 500);
+    console.log("remind:", String(e && e.message || e).slice(0, 200)); return err("server", 500);
   }
 }
