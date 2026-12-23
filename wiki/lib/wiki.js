@@ -1022,7 +1022,7 @@ window.HFH_JPCHG.params = {
 
   /* ---------------------------------------------------------------- Kommende Events (lib/events.js, 09.12.2026)
      Termine und Belohnungen aus den Spieltabellen (Global + Japan), erzeugt mit hfh_events.py. Banner kommen aus dem Release-Plan. */
-  const EVD = window.HFH_EVENTS || null;
+  let EVD = window.HFH_EVENTS || null;   // auf der Startseite erst der Auszug aus lib/hfh-kern.js (nachlesen)
   const EVT = {
     de: { tab: "Events", intro: "Alle Events aus den Spieldateien mit Datum und Belohnungen, als Zeitstrahl oder als Monatsspalten. Ein Klick auf ein Event zeigt alle Details. Global und Japan getrennt.",
       note: (d) => `Stand der Spieldateien: ${d}. Uhrzeiten in deiner Zeitzone umgerechnet (in den Spieldateien steht Global in UTC, Japan in japanischer Zeit). Ein späteres Spiel-Update kann Termine oder Belohnungen noch ändern. Banner stammen aus dem Release-Plan. Gezeigt wird nur, was seit dem Start der Fassung lief (Global seit 31.07.2025, Japan seit 28.03.2024); ältere Einträge in den Tabellen sind Altlasten.`,
@@ -1787,7 +1787,7 @@ window.HFH_JPCHG.params = {
   let srcQ = "", srcF = "";
   let chkP0 = null;
   function nachlesen() {
-    colls(); if (window.HFH_MG) MG = window.HFH_MG;
+    colls(); EVD = window.HFH_EVENTS || null; if (window.HFH_MG) MG = window.HFH_MG;
     if (!window.HFH_SRC || !window.HFH_CHK) return;
     SRC = window.HFH_SRC; if (!CHK) CHK = window.HFH_CHK;
     if (!chkP0) chkP0 = fetch("/api/client/tests?checks=1").then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.gl && j.jp && j.gl.k && j.jp.k && (!CHK || j.v > CHK.v)) { CHK = j;

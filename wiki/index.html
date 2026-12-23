@@ -59,14 +59,14 @@ const S = {
 /* Lader (23.12.2026): Was nur einzelne Unterseiten brauchen, lädt erst mit ihnen. PLAN = Unterseite -> ihre Dateien in Ladereihenfolge.
    Steht die Unterseite beim Öffnen schon fest, kommen ihre Dateien gleich mit (daten, schreib). Beim Wechsel holt zeige() sie nach: so lange
    steht dort „Lädt …“, nach einem Fehler ein Knopf. builder.js und wiki.js fragen fertig(), bevor sie eine Seite aufbauen.
-   Die Startseite kommt mit dem Kern der Spieldaten aus (lib/hfh-kern.js), jede andere Seite braucht die vollen (lib/hfh-data.js).
+   Die Startseite kommt mit dem Kern der Spieldaten aus (lib/hfh-kern.js), jede andere Seite braucht die vollen (lib/hfh-data.js, lib/events.js).
    Die übersetzten Spieltexte dazu (lib/tr-game.js, 1,2 MB, für die Startseite lib/tr-kern-de.js …) braucht nur, wer nicht Englisch liest. */
 window.HFHLade = (() => {
   const HK = ["herkunft", "herkunft-checks", "herkunft-texte"], VI = ["vidmeta"], EX = ["exercising"], RE = ["banner", "rechner", "diaev", "packs-data", "packs", "pullplan"];
   const PLAN = { wiki: [], teambuilder: ["com"], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
     events: ["matchguess"], clubcontest: [], formula: ["formel"], sources: HK, substitutions: ["subs"], simacc: ["simacc"], tierlist: [], diamanten: RE, gacha: RE,
     exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: HK };
-  const VOLL = S.lang === "en" ? ["hfh-data"] : ["hfh-data", "tr-game"], KERN = S.lang === "en" ? ["hfh-kern"] : ["hfh-kern", "tr-kern-" + S.lang];
+  const VOLL = S.lang === "en" ? ["hfh-data", "events"] : ["hfh-data", "events", "tr-game"], KERN = S.lang === "en" ? ["hfh-kern"] : ["hfh-kern", "tr-kern-" + S.lang];
   for (const h in PLAN) if (h !== "wiki") PLAN[h] = [...VOLL, ...PLAN[h]];
   const ADR = { diaev: "lib/diaev.js?v=1", "packs-data": "lib/packs-data.js?v=1", packs: "lib/packs.js?v=1", pullplan: "lib/pullplan.js?v=6", vidcom: "lib/vidcom.js?v=2", com: "../com/lib.js?v=2" };
   // Namen aus dem Hub und ältere Namen -> Name im Wiki (wiki/#players, wiki/#diamond-calculator …)
@@ -94,7 +94,7 @@ window.HFHLade = (() => {
   function vorab(d) { if (da.has(d) || vorgeladen.has(d)) return; vorgeladen.add(d); const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = adr(d); document.head.appendChild(l); }
   const start0 = () => { const l = braucht(kommt || hier()); return l.length ? l : KERN; };   // Dateien der ersten Seite
   // Die Skripte stehen ganz unten in dieser Datei: hier schon anfordern, sonst beginnt ihr Laden erst, wenn sie ganz da ist
-  ["werte", "release", "relorder", "builder", "codes", "events", "wiki"].concat(start0()).forEach(vorab);
+  ["werte", "release", "relorder", "builder", "codes", "wiki"].concat(start0()).forEach(vorab);
   function hole(d) {   // eine Datei, höchstens einmal
     if (da.has(d)) return Promise.resolve();
     if (!unterwegs.has(d)) unterwegs.set(d, new Promise((ok, no) => {
@@ -170,7 +170,8 @@ window.HFHLade = (() => {
     // Sprachwechsel: Hinweis in der neuen Sprache. Fehlen die Spieltexte dazu noch, kommen sie nach, danach alles mit Spieltexten neu aufbauen
     sprache() {
       const d = document.querySelector(".wartet > .lade"); if (d) hinweis(!!d.querySelector("button"));
-      if (S.lang !== "en" && !da.has("tr-game") && !da.has("tr-kern-" + S.lang)) hole("tr-game").then(() => { if (window.HFHB) HFHB.gtr(); if (window.HFHSearch) HFHSearch.relang(); }, () => {});
+      const l = ["events", "tr-game"];
+      if (S.lang !== "en" && !da.has("tr-kern-" + S.lang) && !l.every((x) => da.has(x))) holeAlle(l).then(() => { if (window.HFHB) HFHB.gtr(); if (window.HFHSearch) HFHSearch.relang(); }, () => {});
     } };
 })();
 </script>
@@ -1222,7 +1223,6 @@ showTab();
 <script src="lib/relorder.js"></script>
 <script src="lib/builder.js"></script>
 <script src="lib/codes.js"></script>
-<script src="lib/events.js"></script>
 <script src="lib/wiki.js"></script>
 <script>HFHLade.schreib();</script>
 <script>HFHLade.los();</script>

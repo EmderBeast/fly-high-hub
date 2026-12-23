@@ -3,11 +3,11 @@
 //
 //   wiki/lib/werte.js   die kleinen Rechnungen (Werte je Level, Memories, Coaches, Potential-Listen), Wort für Wort aus
 //                       wiki/lib/engine.js geholt. Den Motor selbst (174 KB) lädt das Wiki erst für die Team-Wertung.
-//   wiki/lib/hfh-kern.js  was die Startseite aus wiki/lib/hfh-data.js zeigt (14 statt 119 KB), die vollen Daten kommen mit der
-//                       ersten anderen Seite dazu. Braucht die Startseite einmal mehr, hier in KERN eintragen.
-//   wiki/lib/tr-kern-*.js  die Übersetzungen dieser Texte aus wiki/lib/tr-game.js, je Sprache eine Datei (15 statt 238 KB)
+//   wiki/lib/hfh-kern.js  was die Startseite aus wiki/lib/hfh-data.js und events.js zeigt (21 statt 141 KB), die vollen Daten kommen
+//                       mit der ersten anderen Seite dazu. Braucht die Startseite einmal mehr, hier in KERN eintragen.
+//   wiki/lib/tr-kern-*.js  die Übersetzungen dieser Texte aus wiki/lib/tr-game.js und events.js, je Sprache eine Datei
 //
-//   node tools/wiki/leicht.cjs           neu bauen (nach neuen Spieldaten oder einem neuen Kern: wiki/lib/hfh-data.js, tr-game.js, engine.js)
+//   node tools/wiki/leicht.cjs           neu bauen (nach neuen Spieldaten oder einem neuen Kern: wiki/lib/hfh-data.js, events.js, tr-game.js, engine.js)
 //   node tools/wiki/leicht.cjs --check   nichts schreiben; Exit 1, wenn eine Datei nicht zu ihrer Quelle passt
 //
 // Der Prüfer läuft in tools/hub/leicht-wiki-test.cjs mit, gebaut wird auch in .github/workflows/discord.yml.
@@ -60,10 +60,19 @@ function auszug() {
   });
   return { K, F };
 }
+// Alle Events, aber nur die Gegenstände, die darin vorkommen (123 von 360), und Texte nur auf Englisch, bei den Events auch auf Japanisch (wiki.js findet
+// darüber Karten). Die übrigen Sprachen setzt tr-kern-*.js wieder ein, der Reihe nach: texte() geht dort genauso durch.
+const SPRACHEN = ['de', 'es', 'fr', 'pt'], texte = (v, f) => { if (!v || typeof v !== 'object') return; if (typeof v.en === 'string') f(v); else for (const k in v) texte(v[k], f); };
+function events() {
+  const E = laden('events.js').HFH_EVENTS, da = new Set(), zahlen = (v) => { if (typeof v === 'number') da.add(v); else if (v && typeof v === 'object') Object.values(v).forEach(zahlen); };
+  zahlen([E.gl, E.jp]); for (const id in E.items) if (!da.has(+id)) delete E.items[id];
+  return Object.assign(E, { kern: 1 });
+}
 function kern() {
-  const { K, F } = auszug();
-  return '/* Erzeugt von tools/wiki/leicht.cjs aus lib/hfh-data.js, nicht von Hand ändern: was die Startseite des Wikis zeigt.\n'
-    + '   Die vollen Daten füllen dieselben Objekte später auf (voll() in lib/builder.js). */\n'
+  const { K, F } = auszug(), E = events(); texte(E, (v) => SPRACHEN.forEach((s) => delete v[s])); texte(E.items, (v) => delete v.ja);
+  return '/* Erzeugt von tools/wiki/leicht.cjs aus lib/hfh-data.js und lib/events.js, nicht von Hand ändern: was die Startseite des Wikis zeigt.\n'
+    + '   Die vollen Daten füllen dieselben Objekte später auf (voll() in lib/builder.js), die Events werden ganz ersetzt (nachlesen() in lib/wiki.js). */\n'
+    + 'window.HFH_EVENTS=' + JSON.stringify(E) + ';\n'
     + 'window.HFH_RAW=' + JSON.stringify(K) + ';\n'
     + '// Fragt jemand nach einem Feld, das hier fehlt, steht es in HFH_KERN.fehlt: dann holt HFHLade die vollen Daten und baut die Seite neu.\n'
     + '(function(){var W=window.HFH_KERN={fehlt:""},F=' + JSON.stringify(F) + ',P={},R=HFH_RAW;\n'
@@ -82,12 +91,14 @@ function trKern(sprache) {
     const e = HFH_GTR[x]; T[x] = e && e[sprache] ? { [sprache]: e[sprache] } : 0;
   };
   dazu(K); K.characters.forEach((c) => dazu((/^(.*) \(([^()]+)\)$/.exec(c.name) || []).slice(1)));
-  return '/* Erzeugt von tools/wiki/leicht.cjs aus lib/tr-game.js, nicht von Hand ändern: die Texte aus lib/hfh-kern.js in dieser Sprache. */\n'
-    + 'window.HFH_GTR=window.HFH_GTR_KERN=' + JSON.stringify(T) + ';\n';
+  const N = []; texte(events(), (v) => N.push(v[sprache] || 0));
+  return '/* Erzeugt von tools/wiki/leicht.cjs aus lib/tr-game.js und lib/events.js, nicht von Hand ändern: die Texte aus lib/hfh-kern.js in dieser Sprache. */\n'
+    + 'window.HFH_GTR=window.HFH_GTR_KERN=' + JSON.stringify(T) + ';\n'
+    + '(function(N){var i=0;(function f(v){if(!v||typeof v!=="object")return;if(typeof v.en==="string"){if(N[i])v.' + sprache + '=N[i];i++}else for(var k in v)f(v[k])})(HFH_EVENTS.kern&&HFH_EVENTS)})(' + JSON.stringify(N) + ');\n';
 }
 
 const DATEIEN = { 'werte.js': werte, 'hfh-kern.js': kern };
-for (const s of ['de', 'es', 'fr', 'pt']) DATEIEN[`tr-kern-${s}.js`] = () => trKern(s);
+for (const s of SPRACHEN) DATEIEN[`tr-kern-${s}.js`] = () => trKern(s);
 const pruefen = process.argv.includes('--check'); let schlecht = 0;
 for (const [f, bau] of Object.entries(DATEIEN)) {
   const neu = bau(), alt = fs.existsSync(path.join(LIB, f)) ? lies(f) : '';

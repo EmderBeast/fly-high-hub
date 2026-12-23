@@ -8,9 +8,9 @@
 // abgeleiteten Dateien (tools/wiki/leicht.cjs) passen zu ihren Quellen.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
-const GRENZE = 430;   // KB ohne Bilder, gepackt wie bei Cloudflare (brotli)
+const GRENZE = 415;   // KB ohne Bilder, gepackt wie bei Cloudflare (brotli)
 const NIE = [/\/hls\.light\.min\.js/, /\.m3u8$/, /\/wiki\/vid\/.*\.(ts|mp4|m4s)$/, /\/com\/lib\.js/, /\/discord\/videos\.json/,
-  /\/wiki\/lib\/(hfh-data|tr-game|engine|exercising|rechner|banner|diaev|packs|packs-data|pullplan|matchguess|herkunft|herkunft-checks|herkunft-texte|formel|subs|simacc|vidmeta|vidcom)\.js/];
+  /\/wiki\/lib\/(hfh-data|events|tr-game|engine|exercising|rechner|banner|diaev|packs|packs-data|pullplan|matchguess|herkunft|herkunft-checks|herkunft-texte|formel|subs|simacc|vidmeta|vidcom)\.js/];
 const BILD = /\.(webp|jpe?g|png|svg|ico|gif)$/i;
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
 const PACK = new Set(['.html', '.js', '.css', '.json', '.svg']), packs = new Map();
@@ -73,16 +73,17 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   pruef(nahe.size > 5 && !fern.length, `Bilder weit unter dem Fenster warten (${nahe.size} geladen)`, fern.join(', '));
   pruef(holte.findIndex(([u]) => u === '/guide/guide.js') > holte.findIndex(([u]) => u === '/wiki/lib/wiki.js'), 'die Kurzhilfe (auf der Startseite gibt es keine) wartet, bis das Wiki da ist');
   // Auszug der Spieldaten (hfh-kern.js, auf Deutsch dazu tr-kern-de.js) gegen die vollen Daten: heute und in den nächsten Wochen dieselbe Seite, ohne
-  // dass ein Feld oder Text fehlt. Rot? KERN in tools/wiki/leicht.cjs ergänzen
+  // dass ein Feld oder Text fehlt, und dieselben Fenster hinter den Events. Rot? KERN oder events() in tools/wiki/leicht.cjs ergänzen
   const seite = (f, neu) => f.evaluate((neu) => { if (neu) HFHW.route(); const r = document.querySelector('#tab-wiki').cloneNode(true); r.querySelectorAll('.vidCh').forEach((x) => x.remove()); r.querySelectorAll('[data-cd]').forEach((x) => { x.textContent = ''; }); return r.innerHTML; }, neu)
     .then((h) => h.replace(/ poster="[^"]*"/g, '').replace(/background-image: ?url\([^)]*\);?/g, '').replace(/ style=""/g, ''));   // Bilder und Kapitel kommen erst beim Blättern dazu, die Uhren laufen weiter
   const T = [0, 2, 5, 9, 14, 21, 30], jetzt = Date.now(), sprach = (l) => { localStorage.setItem('hfh:lang', l === 'de' ? 'de' : 'en'); localStorage.setItem('hfhtools:lang', l); };
   for (const lang of ['en', 'de']) {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), f = await c.newPage(); await c.addInitScript(sprach, lang); await f.goto(BASE + '/wiki/'); await f.locator('.wk-hero').waitFor({ timeout: 30000 });
-    const tage = async () => { const o = []; for (const t of T) { await c.clock.setFixedTime(new Date(jetzt + t * 864e5)); o.push(await seite(f, true)); } return o; };
+    const tage = async () => { const o = []; for (const t of T) { await c.clock.setFixedTime(new Date(jetzt + t * 864e5)); o.push(await seite(f, true)); }
+      await c.clock.setFixedTime(new Date(jetzt)); o.push(await f.evaluate(() => { HFHW.route(); return [...document.querySelectorAll('#tab-wiki [data-hev]')].map((x) => { x.click(); return document.querySelector('.ev-modal').innerHTML; }).join('\n'); })); return o; };
     const klein = await tage(), fehlt = await f.evaluate(() => HFH_KERN.fehlt), kern = await f.evaluate(() => !HFHB._.D.characters[0].hasOwnProperty('lv80') && (S.lang === 'en' || HFH_GTR === HFH_GTR_KERN));
-    await f.evaluate(() => HFHLade.holeAlle(HFHLade.VOLL)); const voll = await tage(), ab = T.filter((t, i) => klein[i] !== voll[i]);
-    pruef(kern && !fehlt && !ab.length && klein.every((h) => h.length > 20000), `kleiner Auszug der Spieldaten reicht für die Startseite (${lang}, ${T.length} Tage)`, fehlt || 'anders in Tagen: ' + ab.join(', ')); await c.close();
+    await f.evaluate(() => HFHLade.holeAlle(HFHLade.VOLL)); const voll = await tage(), ab = [...T, 'Event-Fenster'].filter((t, i) => klein[i] !== voll[i]);
+    pruef(kern && !fehlt && !ab.length && klein.every((h) => h.length > 20000), `kleiner Auszug der Spieldaten reicht für die Startseite (${lang}, ${T.length} Tage und alle Event-Fenster)`, fehlt || 'anders: ' + ab.join(', ')); await c.close();
   }
   // Video: der Abspieler kommt erst jetzt
   const v = w.locator('video[data-vid]').first(); holte = [];
