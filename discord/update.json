@@ -1,4 +1,36 @@
 {
  "about": "\"Was ist neu\" nach Spiel-Updates. Der Bot postet neue Einträge in #announcements und zeigt den neuesten bei /whatsnew. Entwurf: node tools/update/draft.cjs JJJJ-MM-TT",
- "posts": []
+ "posts": [
+  {
+   "key": "update-2026-12-23",
+   "date": "2026-12-23",
+   "ping": true,
+   "embeds": [
+    {
+     "title": "🏐 New in Global · 23 December",
+     "url": "https://fly-high-hub.pages.dev/#wiki/events",
+     "color": 16096779,
+     "description": "Live since today, 06:00 UTC:",
+     "fields": [
+      {
+       "name": "🆕 New characters",
+       "value": "**[SP Takahiro Hanamaki (Blazing Beach)](https://fly-high-hub.pages.dev/#wiki/player-5206)** · WS · Set / Receive / Power\n**[SP Morisuke Yaku (Fireworks Festival)](https://fly-high-hub.pages.dev/#wiki/player-5303)** · Li · Set / Receive"
+      },
+      {
+       "name": "🎰 New banners",
+       "value": "• **Blazing Hot Summer Battle**: Takahiro Hanamaki (Blazing Beach), until <t:1799215140:d>\n• **Fireworks Night**: Morisuke Yaku (Fireworks Festival), until <t:1799215140:d>\n• **Supreme Select Recruit**: the 27 earlier SP characters, pick one at 200 pulls, until <t:1800424740:d>\n• **New memory banner**, until <t:1800424740:d>"
+      },
+      {
+       "name": "🎪 New events",
+       "value": "• Themed Season (Battle Pass), until <t:1800424740:d>\n• Chain Pack, until <t:1799215140:d>\n• Exchange Gifts, until <t:1799215140:d>\n• Winter Trial with a 7-day Winter Check-In, until <t:1800424740:d>\n• Morisuke Yaku (Fireworks Festival) (Lucky Gacha), until <t:1798437540:d>\n• Receive Boost: Takahiro Hanamaki (Blazing Beach), until <t:1798005600:d>\n• Receive & Spirit Boost: Morisuke Yaku (Fireworks Festival), until <t:1798005600:d>\n• Reserve Match, until <t:1800489540:d>\n• Fireworks Night, until <t:1799215140:d>\n• Match Streak, until <t:1799215140:d>\n• Winter Treasure Hunt, until <t:1800424740:d>"
+      },
+      {
+       "name": "🔗 More",
+       "value": "[Events](https://fly-high-hub.pages.dev/#wiki/events) · [Banners](https://fly-high-hub.pages.dev/#wiki/banners) · [Diamond calculator](https://fly-high-hub.pages.dev/#wiki/diamond-calculator)"
+      }
+     ]
+    }
+   ]
+  }
+ ]
 }
