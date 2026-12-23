@@ -34,7 +34,158 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.addEventListener('load',mk);
 window.addEventListener('storage',function(e){if(e.key===K)apply(e.newValue==='1')});
 })();
-</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><!-- peak-lader: von tools/peak-schlank.py aus tools/peak/lader.js eingesetzt -->
+<link rel="preload" as="style" href="/fonts/fonts.css"><link rel="preload" as="script" href="../wiki/lib/release.js"><link rel="preload" as="script" href="../wiki/lib/relorder.js"><link rel="preload" as="style" href="/hub/portrait.css?v=2"><link rel="preload" as="script" href="/hub/portrait.js?v=2"><link rel="preload" as="script" href="peak-mem-img.js"><link rel="preload" as="script" href="data/raw.c113705ea7.js"><link rel="preload" as="script" href="data/meta.0d8995934d.js"><link rel="preload" as="style" href="peak-ui.css"><link rel="preload" as="script" href="peak-i18n-ui.js"><link rel="preload" as="script" href="peak-subs.js"><link rel="preload" as="script" href="peak-faces.js"><link rel="preload" as="script" href="peak-art.js"><link rel="preload" as="style" href="peak-lineup.css"><link rel="preload" as="script" href="peak-lineup.js"><link rel="preload" as="style" href="peak-bench.css"><link rel="preload" as="style" href="peak-team.css"><link rel="preload" as="script" href="peak-bench.js"><link rel="preload" as="script" href="peak-inv.js"><link rel="preload" as="script" href="peak-inv-i18n.js"><link rel="preload" as="script" href="peak-prof.js"><link rel="preload" as="script" href="peak-points.js"><link rel="preload" as="style" href="peak-mobile.css"><link rel="preload" as="script" href="peak-bnav.js"><link rel="preload" as="script" href="peak-drag.js?v=1"><link rel="preload" as="script" href="peak-gear.js?v=2">
+<script>/* Peak-Lader (23.12.2026): Die Seite lädt in Teilen. Quelle: tools/peak/lader.js, eingesetzt von tools/peak-schlank.py; hier nichts ändern.
+ * Zuerst kommt nur, was der erste Blick braucht. Die Dateien der anderen Ansichten (TEILE) kommen mit ihrer Ansicht oder ihrem Knopf und,
+ * wenn das Netz still ist, nacheinander im Leerlauf: so sind sie beim Tippen schon da und auch ohne Netz (sw.js merkt sich jede geladene
+ * Datei). Im Datensparmodus (navigator.connection.saveData) kommt nichts auf Vorrat.
+ *   HFH.start(fn)       erste Zeichnung, sobald die Seite geladen ist (vorher gezeichnete Bilder hielten das load-Ereignis und damit die Hülle auf)
+ *   HFH.teil(name)      Dateien eines Teils holen und der Reihe nach starten -> Promise; HFH.teilDa(name); HFH.teilVon(reiter) = Teil, der noch fehlt
+ *   HFH.warteAuf(...)   Lade-Zustand zeichnen, bei einem Fehler Meldung und Knopf zum Wiederholen
+ *   HFH.lazy(datei)     eine einzelne Datei jetzt; HFH.lazyIdle(datei) am Ende des Leerlaufs */
+(function () {
+'use strict';
+const W = window, D = document, H = W.HFH || (W.HFH = {});
+const TEILE = {"com":["../com/lib.js?v=1","comtake.js?v=1"],"meta":["peak-matchups.css","peak-why.css","peak-up-v3.css","peak-bench-why.js","peak-tier-data-v2.js","peak-pot-data.js","peak-hb.js","peak-why.js","peak-fit-data.js","peak-fit.js","peak-up-v3.js","memcond-data.js","memwhy.js","teamwhy.js"],"tier":["peak-tier.css","peak-tier-look.css","peak-tier-data-v2.js","peak-pot-data.js","memcond-data.js","memwhy.js","teamwhy.js"],"pot":["peak-pot.css","peak-pot-data.js","peak-pot.js"],"inv":["peak-potread-data.js","peak-potread.js"],"coach":["peak-coach.css","peak-coach.js"],"bot":["peak-bot.js"],"play":["data/buff.ef2312ecb3.js","peak-pvpg.js","peak-play.js"]};
+const BILDER = ["/cc/img/x/102e32b6c48b.webp","/cc/img/x/1462403e38fe.webp","/cc/img/x/1cef5c39055d.webp","/cc/img/x/2dfe6da2f2a3.webp","/cc/img/x/31950e90e90a.webp","/cc/img/x/3377249d0a86.webp","/cc/img/x/3bf5a55e0d79.webp","/cc/img/x/3da140b0dd9d.webp","/cc/img/x/45c48537dc74.webp","/cc/img/x/46538c345ece.webp","/cc/img/x/54c699f35ab6.webp","/cc/img/x/56027724a558.webp","/cc/img/x/81407eeba693.webp","/cc/img/x/9869decabb3a.webp","/cc/img/x/99ecb426451b.webp","/cc/img/x/9cb2020a45c2.webp","/cc/img/x/a07cb0168094.webp","/cc/img/x/a7e2099a6afe.webp","/cc/img/x/b7b520eff60e.webp","/cc/img/x/b9ac91b65dee.webp","/cc/img/x/bba71cb70b97.webp","/cc/img/x/c2d3188031d2.webp","/cc/img/x/c410ad4f7f1a.webp","/cc/img/x/d9e6a55dfa75.webp","/cc/img/x/dd8c880148bf.webp","/cc/img/x/e58430d87856.webp","/cc/img/x/ea82be9cf875.webp","/cc/img/x/ee27915bfdd3.webp","/cc/img/x/fae574e91245.webp"];
+const ANSICHT = {meta: 'meta', inv: 'inv', coach: 'coach', tier: 'tier', pot: 'pot', bot: 'bot'};   // Reiter -> Teil, ohne den er sich nicht zeichnen lässt
+const LEERLAUF = ['meta', 'play', 'coach', 'tier', 'inv', 'pot', 'bot'];
+const TXT = {
+  de: ['Lädt …', 'Dieser Teil konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.', 'Noch einmal versuchen'],
+  en: ['Loading …', 'This part could not be loaded. Check your connection and try again.', 'Try again'],
+  es: ['Cargando …', 'No se pudo cargar esta parte. Revisa tu conexión e inténtalo de nuevo.', 'Intentar de nuevo'],
+  fr: ['Chargement …', 'Cette partie n’a pas pu être chargée. Vérifie ta connexion et réessaie.', 'Réessayer'],
+  pt: ['Carregando …', 'Não foi possível carregar esta parte. Verifique sua conexão e tente de novo.', 'Tentar de novo']
+};
+const warte = ms => new Promise(ok => setTimeout(ok, ms));
+const merker = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const spart = () => { const c = navigator.connection; return !!(c && c.saveData); };
+
+const st = D.createElement('style');
+st.textContent = `#view:empty { min-height: 72vh; display: grid; place-items: center; }
+.pk-laden { min-height: 72vh; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; outline: none; }
+.gw-body .pk-laden { min-height: 40vh; }
+.pk-laden p { margin: 0; max-width: 34em; }
+#view:empty::before, .pk-laden i { content: ""; width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .22); border-top-color: #6fd3ff; animation: pk-dreh .8s linear infinite; }
+@keyframes pk-dreh { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #view:empty::before, .pk-laden i { animation-duration: 4s; } }`;
+D.head.appendChild(st);
+
+// ---- Dateien: holen (lädt nur, mehrere gleichzeitig) und starten (Skript ausführen, Stylesheet an seinem Platz einschalten)
+const geholt = {}, gestartet = {};
+const kannHolen = (() => { try { return D.createElement('link').relList.supports('preload'); } catch (e) { return false; } })();
+const istCss = u => /\.css(\?|$)/.test(u);
+function hole(u, leise) {
+  return geholt[u] || (geholt[u] = !kannHolen ? Promise.resolve() : new Promise((ok, no) => {
+    const l = D.createElement('link'); l.rel = 'preload'; l.as = istCss(u) ? 'style' : 'script'; if (leise) l.fetchPriority = 'low';
+    // beim neuen Versuch ohne preload: Chrome merkt sich ein gescheitertes für diese Adresse und fragt nicht noch einmal
+    l.onload = () => ok(); l.onerror = () => { geholt[u] = Promise.resolve(); l.remove(); no(new Error(u)); };
+    l.href = u; D.head.appendChild(l);
+  }));
+}
+function starte(u) {
+  return gestartet[u] || (gestartet[u] = new Promise((ok, no) => {
+    const css = istCss(u), x = css ? D.querySelector(`link[data-href="${u}"]`) || D.createElement('link') : D.createElement('script');
+    x.onload = () => ok();
+    x.onerror = () => { delete gestartet[u]; if (css) x.removeAttribute('href'); else x.remove(); no(new Error(u)); };
+    if (css) { x.rel = 'stylesheet'; x.href = u; } else x.src = u;
+    if (!x.isConnected) D.head.appendChild(x);
+  }));
+}
+
+// ---- Teile
+const gelesen = new Promise(ok => { if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', () => ok(), {once: true}); else ok(); });
+const frei = () => new Promise(ok => { if (W.requestIdleCallback) requestIdleCallback(() => ok(), {timeout: 3000}); else setTimeout(ok, 200); });
+const versprochen = {}, eilt = {}, da = {};
+H.teil = (n, leise) => {
+  if (!leise) eilt[n] = true;
+  return versprochen[n] || (versprochen[n] = (async () => {
+    try {
+      const liste = TEILE[n] || [];
+      await Promise.all(liste.map(u => gestartet[u] || hole(u, leise)));
+      await gelesen;
+      for (const u of liste) { if (!eilt[n] && !gestartet[u]) await frei(); await starte(u); }
+      da[n] = true;
+    } catch (e) { delete versprochen[n]; throw e; }
+  })());
+};
+H.teilDa = n => !!da[n];
+H.teilVon = tab => { const n = ANSICHT[tab]; return n && !da[n] ? n : null; };
+H.lazy = u => gelesen.then(() => starte(u));
+H.warteAuf = (el, lang, hol, fertig) => {
+  const t = TXT[lang] || TXT.en;
+  const los = nochmal => {
+    el.innerHTML = '<div class="pk-laden" role="status" tabindex="-1" data-noi18n><i></i><p>' + t[0] + '</p></div>';
+    const b = el.firstChild; if (nochmal) b.focus({preventScroll: true});
+    hol().then(() => { if (b.isConnected) fertig(); }, () => {
+      if (!b.isConnected) return;
+      b.setAttribute('role', 'alert'); b.innerHTML = '<p>' + t[1] + '</p><button type="button" class="btn">' + t[2] + '</button>';
+      b.querySelector('button').addEventListener('click', () => los(true));
+    });
+  };
+  los();
+};
+
+// ---- Welche Unterseite wird verlangt? Die Hülle klickt sie erst nach dem Laden an; hier steht sie schon vorher, damit gleich die richtige kommt:
+// window.hfhZiel der Hülle (index.html), beim ersten Rahmen sonst die Adresse, mit der der Hub geöffnet wurde. Mit Team-Link immer die Aufstellung.
+const SEITE = {meta: 'meta', lineup: 'match', inventory: 'inv', improve: 'better', 'ai-coach': 'coach', tierlist: 'tier', potentials: 'pot', 'hfh-bot': 'bot', rules: 'rules',
+  aufstellung: 'match', inventar: 'inv', verbessern: 'better', regeln: 'rules'};
+H.ziel = (() => {
+  if (/[?&]team=/.test(location.search)) return 'match';
+  try {
+    const p = parent; if (p === W) return null;
+    let h = p.hfhZiel || ''; p.hfhZiel = '';
+    if (!h && !p.__pkZiel) h = p.performance.getEntriesByType('navigation')[0].name.split('#')[1] || '';
+    p.__pkZiel = 1;
+    const m = /^#?\/?peak\/([\w-]+)/.exec(h); return (m && SEITE[m[1]]) || null;
+  } catch (e) { return null; }
+})();
+// den Teil der ersten Ansicht sofort mitholen
+let erste = H.ziel; if (!erste) try { erste = JSON.parse(merker((merker('peakh:on') ? 'peakh.' : 'peak.') + 'tab')); } catch (e) { /* nichts gemerkt */ }
+if (ANSICHT[erste || 'meta']) H.teil(ANSICHT[erste || 'meta']).catch(() => { /* die Ansicht zeigt den Fehler */ });
+
+// ---- erster Blick
+let zeichne = null, angefangen = false;
+H.start = fn => { zeichne = fn; if (D.readyState === 'complete') beginne(); };
+function beginne() {
+  if (angefangen) return; angefangen = true;
+  if (!zeichne) return kaputt();
+  zeichne(); vorrat();
+  // Bis zur ersten Berührung ist die Ansicht frisch: klickt die Hülle auf die Unterseite, die schon da steht, wird nicht noch einmal gezeichnet
+  H.frisch = true; for (const t of ['pointerdown', 'keydown']) W.addEventListener(t, () => { H.frisch = false; }, {capture: true, once: true});
+}
+W.addEventListener('load', beginne);
+gelesen.then(() => warte(3000)).then(() => { if (zeichne) beginne(); });     // falls eine Nebendatei hängt
+// Eine Datei des ersten Blicks fehlt: die Seite kann nicht starten
+function kaputt() {
+  const v = D.getElementById('view'); if (!v) return;
+  let l = null; try { l = JSON.parse(merker('peak.lang')) || (/de/.test(merker('hfh:lang')) ? 'de' : null); } catch (e) { /* nichts gemerkt */ }
+  let erst = true; H.warteAuf(v, l, () => { if (erst) { erst = false; return Promise.reject(new Error('start')); } location.reload(); return new Promise(() => {}); }, () => {});
+  try { if (parent !== W) parent.document.getElementById('load').classList.remove('on'); } catch (e) { /* nicht in der Hülle */ }   // sonst verdeckt „Lädt“ der Hülle den Knopf
+}
+
+// ---- Vorrat: zum ersten Blick gehört noch der Knopf „Share & get help“; alles andere im Leerlauf, zuletzt die Bilder der Meta-Teams und 3D
+let zuletzt = 0; try { new PerformanceObserver(() => { zuletzt = performance.now(); }).observe({type: 'resource'}); } catch (e) { /* ältere Browser */ }
+async function still() {
+  zuletzt = performance.now(); const bis = zuletzt + 20000;
+  do await warte(250); while (performance.now() < bis && (performance.now() - zuletzt < 800 || [...D.images].some(i => !i.complete && i.loading !== 'lazy')));
+}
+const spaeter = new Set(); let ausgeruht = false;
+const holeSpaeter = async () => { for (const u of spaeter) { spaeter.delete(u); await frei(); await H.lazy(u).catch(() => {}); } };
+H.lazyIdle = u => { if (gestartet[u] || spart()) return; spaeter.add(u); if (ausgeruht) holeSpaeter(); };
+async function vorrat() {
+  H.teil('com').catch(() => { /* beim nächsten Besuch */ });
+  await still(); if (spart()) return;
+  for (const n of LEERLAUF) { await frei(); await H.teil(n, true).catch(() => { /* kommt mit der Ansicht */ }); }
+  const rest = BILDER.slice(), lade = async () => { while (rest.length) { const i = new Image(); i.fetchPriority = 'low'; await new Promise(ok => { i.onload = i.onerror = ok; i.src = rest.shift(); }); } };
+  await Promise.all([lade(), lade(), lade(), lade()]);
+  ausgeruht = true; holeSpaeter();
+}
+})();
+</script>
+<!-- /peak-lader -->
+</head><body>
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="botbox-extra">.ai-bdauto { flex: none; padding: 6px 10px; border-radius: 8px; background: var(--surface-2, rgba(255,255,255,.06)); font-weight: 700; white-space: nowrap; } .botbox h5.botsub { margin: 12px 0 2px; font-size: .95em; } .botbox .botwarn { margin: 6px 0 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(245,180,0,.55); background: rgba(245,180,0,.12); font-size: .92em; line-height: 1.45; } .botbox .attn::before { content: "\26A0\FE0E"; color: #f5b400; font-size: 1.25em; font-weight: 700; margin-right: 6px; vertical-align: -1px; } .botbox ol.botsteps { padding-left: 22px; margin: 4px 0; } .botbox ol.botsteps li { margin: 3px 0; }</style></head><body>
 
 <meta charset="utf-8">
@@ -4048,6 +4199,7 @@ body {
       <h1>HAIKYU!! FLY HIGH · Peak Challenge</h1>
       <div class="hbar-r"><div id="runbar"></div></div>
     </header>
+    <div id="comHost" data-noi18n="" style="padding: 0px clamp(10px, 2vw, 22px); margin-top: 8px;"></div>
     <div id="view"></div>
     <p class="hint foot">Teamdaten und Builds aus dem HFH CC-Simulator (Team-Suche, Potential-Guide). Regeln aus den Spieldateien. Die Ballwechsel zwischen zwei Teams sind geschätzt, siehe „Regeln“.</p>
   </div>
@@ -12304,7 +12456,7 @@ HFH.ART = {
 };
 // the game's icons from the buff window, cut from CC videos (05.11.2026): st = the 13 stats in Stats Info, fx = the effect icons
 // of Effect Info (hex = several stats, cd = cooldown; Awareness is also the game's Reflex Up icon)
-HFH.BUFF_IMG = {"st":{"Quick":"data:image/webp;base64,UklGRo4FAABXRUJQVlA4WAoAAAAQAAAAJwAAJwAAQUxQSFIBAAABkBzbtmpV68hr4Q4ZeAxuGWgQFHk4KVgkDi13++7SvnJWFdfO2RFEBAMJSNsARq57kj+gnMpYVbwEaxR8qQwAtPYOjw73tgKAr3l3dmbj5A8z/jnZmLGA8Vmq0bh8zYxpmjLj9XIjdOVCDSy+kmmcOEfSuSROyddFQFdV0zYZpyxnGpPbTeUy6D4vuGpz3g1T5nuuGNGPEa96ilbp+gvG9GXMi3qtCsv28t7b7sHkazbvA+xsJqXqPrs0CKn7XKcULJayHtiWYJWqPWQ9sD3WlMEU3ytUnEQNWy4ORuzWoHDGJBgJj4CW/3TBcPzVij6KIB7CMFMyXG4SYzLgjNwgt1huN7H3JvgdyH1XYt+p4Hcv9x+J/Zdi/7lcbojlkFiuieWkWO565fgNmVvimPEml+Oe88LUyv73iGT0fX9lynNeAKAsALQNTkxNDLYBgC1bClZQOCAWBAAAcBUAnQEqKAAoAD4pEIZCIaELjQLMDAFCWoAnTLxw+e7coFwCYTQgNtF5gPOx9B/oAdI16AHlpeyN/fv9j+1Xtd3LPwf8Q/gf2kyer3v8p+RnYP3nbjf8y4jO424tiNX/Z+yZ/L/sL53Py7/Bf9f3B/1Q/5nTAezT+sxCwNa+onlXc1+Uyaab0p3tp/1qvLJmEjyUYCrq+oYCQpqT3YxJTofyern35YpOGfvnJodm16Uf6cAAAP7/3B7LuAw8eDY9Ga/ZzyXS8qPedIUzbPlrVBLHXEQNvL57t3Nmfyid/+fLqlfPno8aK2JSzldX9psgc+WRx2O1ekI9qQclHsPH3DsP6IyppJ52qzToQ3WpT1jBz7mY+dMJ+fWDQxfVSN+2DK9yHvcdEOzQPeT1nlWXIR7+Ye/O01B90W/y1wAx9NAdP+6BKfKp5DopjEA/q76Y24+dhnPkt/uKPxM9DN+QviqbkuEyxeNp8xuxCCZL8UrhZuVRDPabKzc+X/sqxEdjw/v0aMbz4h6tCdbYwADthT2+tGK0Elc3ij5nEkRL2vWhUl4V7JY40mpsg5n7Sl/NmDDv49El4d4yMzK7pPCXxlHnA5NBf00Hqof+tALR9k7ys8548Lbe3EG2l3UB3h64IpUv0n8y2pVvsO9oZ2xKqirb29JHKZ0a1P4v4hgAGyS/gflw3qymXMMWzO7vv4dV5+wpVhWOrO8EZmi1QfteU2FQHR9mxhC89PKsx1+NrzmNCL0FLJmZ5e2NcrjwcaP//HHvFirk0aQDcuM/ydS1Glxg7sBwHJCcLGBGC2IyeobNI3uTmXfkn2BnIdiy5/rx6F1r8eLGaj+Poyd02k1kbvB7sqNFdtD5AdLLtnyd0mFGmEB3w+yFFDbdH+ghOmz0Kdh2SsCkNtKs4UV5j6MekpHxft374DeYuGk/z30/z6nkpZ2UYMD1jrvmEyY+7FeKPUMCSpvYsQm37q3uX0/VUCCVUdpt25k8OS7vg9oqGhj8vv2uxAaPISM9Uw8mv+6Ow8x3N9av0rsczX6Qq1/YfyBU4b7owCvyK/0qYdEVLTAntXEZ0Wam2JKXHWtZz/f8hQQPjxk/8onEALZ/ApRWVdH/xymZZjR6binKYZcjGUgBOMrSvPMY63QA7qHkpykFXEBoXF7iaVOx/xmusD/2Z+fQoPjAYtbbOU29MvX8c7xIyIzEGxE3xh+oQNGdb+2HaRlErfp9OwefT1/p7ZL1XernqgqO6m2PNdmFFSDYB2/yjJwUzy5eeRkrkeok80X7Q0LEuzh/rvy+9fVhbKJKJDS8g5QXeEU04GevUxFBuIowH8QudVOxT2/LHCX946qcBogtIHEMJQi9sXO8medOkQvaRyOhAF4PUvNyceCD9AcVbBdXAAA=","Power":"data:image/webp;base64,UklGRnoFAABXRUJQVlA4WAoAAAAQAAAAJQAAJQAAQUxQSDUBAAABgBvbturmPHAudWFmO2XKuAaN2jBFUk9mLIQh/vD+PcEHvX8riAhGbttGipx2psupiR+BRpw3qGK8QyyuXOmMr22sjXfKhbgPa4DVy/sflvzcX64CxkasAicPLCmKgiUPJ4Abncu3pORBhKRIyIW8XR4h49BPGAo2UwQmfTjTkB4DSuBognAAX5fHkLkwBsk5hK/f6DETMk4Ze9ULFnNpEDJWIZ2ryJpnBsYT+Gws4HFYZisdwMGaN2kZ8goLLFLYDuESHM6Zt4ycVxjDLUPLCHyE7X4p/Px3MJMrBCexI22TLLiGfWrEptagtqx1TeudtN5cq36UalGrrpV6RKvflHpXyQe0PEXJn9S9DoADTh/IyopUffMUcHEevHJ2/Z6RzN6vz1YAY+P9vDu9vbs93R3p5wAAVlA4IB4EAAAQFACdASomACYAPikQhkIhoQqrVAwBQloALEfCYw3qvGq78GH1zP0H/lDeAeYD9luolvAHoc+W57JP7o+lBdqHw/oF/MJ6V9+/LPRUf4zeqMk8QHFJ3g0Z3+y9jz+a/6nk7+fv+57gv8s/pn+3/tvtVdTT+zonQPGPHvftW7WoS5WVn40TUX9o7nRGeDxXB0y3CjbGv2ZeTZ0DKW98ufcG2rboaaTvIGgAAP7/Iy/OhE3CPqfbLyKgnJp0FXJ2f3I7U39FZinXEBv6dLZkipdH5c1p64T+AL4j+eNNjFbaNZF+Fan6tLrEzwSYg5/87Bx98EPTBpNX6X7rLC5++kzjXMpHdGC0VvQcyEw1+UH6g9A9+u+vlCFd/9O7Tde7e8VtP/dTa/uFi7IF2DLlzUzvDmU6RSQ78tSJxVbGfVYuqYaTnNJV6/vCjplZMvezsb+j+fP6o71dh+Vv6+3bgjja3P31FtsZmY5H/dFrgw9rgEKgfofI5uWPaIsIgArwir/AJ871rh6ZYw/829vItMQ1nFHfXvynL01JSoaK8mf/jtowsl2Hib6mHWAP7K67CdAE4cZq3jLle4ZNP48NmRWMw7ARN8X8ayfhPiz1TzzlRD8L97b+nOWXBfoRUK41j+IbYteceO9K4Im4N/8VPP+SlTpayZFZeECVEDq4aPBimUZ2VFWIkrfNHdcrYyp83yHf5HEEYzuZ79T/107YcxrSVfoKuDzufsgWZrp2u/317AXP6/KXo70LKIuBe8w60dyNpWsYSHHeMZkAV8mFcR59n8rj9TI6iz4Mk2MhBchMQYUvxt+ufZw3zceBVPsw4Xap138DvKwm3VJHN/008fiNDWbKyXAjGR4Pk2SD2U3tIkv253uFpWBP/rEn3bB6Z1hB7cW/GFTvFHA04nH5U9hoskCYNL/kzOKXuJSERqIRL3JJ+6L8HKy5ST0tiYsIiWz6tofzyBvPBkzDe/GI4TTPPgpInCIQsnkGCpIixTPAmz+5Mz9AWUY5xa21fy8A1l6SJ2VqpXMHuROMJWixlCi6w+2/z+9mIhOXRvP0R2mew968TDv98VE4jebPd1Bi/Z/9dd8AWv8+/6am5s5LQ8Cp2mGHWJfDOkO6Buf/47fgBkZa9r6kfoeP30LxNy5N/1JqIyT7DrNBVgvHGKquT6kcGVOv1WmDq0hIRzflf+Hlr+V1o19FSdqlcJwTcRYbn8Kqlqf0ppyHxaD1xLIZbD9nHwY30I6vpLe7My/39bZPwRDZ5TbijFur28EkQ0vHcsIz2ipVY9vAtt1t50kiX7c4NSryzA+7NglcTd3Nata0NdaHQWST5ghQonI8d2NEmKDcnqW6i6h0m5U+D2XcnYBRZI0TqSTysCA2wP+GMqiN+XtlUMlCl/WsSogAAAAA","Set":"data:image/webp;base64,UklGRjYFAABXRUJQVlA4WAoAAAAQAAAAJwAAJwAAQUxQSC0BAAABgBvbtuvkPKNRiqtBkaAHZbjMQwMKGTWASZVJNUAZCtUD3hN6D++/ezDfXhqICAZuGynKwPLxdf+AAjPOWwCA9c6gvFkHAHZkdCQ11dmSGAeMzHcHh7f3t4eD7vwIUG6CA5r9G+bZTb8JuGI8JnqfZAxJFJGYhEh+9ibgi6N1SgbJTRLI01aRe7QlUyuqSDvfPTqMkWUsRnby3GExp7dM52L2YNY0XtL1ktWXhrFpMGTC8pZwiBQe6wysYoHrqS7j9yVWIsq+NwYO0/yNas5pODjsSqhIkD14g/qlQrqqw2JKRCoiIpPwWGLCqpZwATV0GCoTuPHLjgqbeug19KYoHkjv/ep9L3rfn973rPZ/qP1vev+vmh6o6YuaXqnpn5qequmzmt7/w/6hth8BAFZQOCDiAwAAEBIAnQEqKAAoAD4pEIdCoaEJypIMAUJQBYj3YpmeZcWcpYTfzAecvpmHPueyj9wHtK3YF8g/DfzV8Fnkz2oyjD6Lhb2tN2TVAa8lHv53GcX51/4v98+Af+Tf1D/oetV7J/RV/ZUoglE6R9yTOXn5IIJebprJtu/3ondaw8fhDKBLt/MbERHpRQZgp8Vd/CbXDjQsn5WuMyzAAP7//h16+JcGjH+J8qJzdP8Qd4PyfhIU0AyX7fJapnMktv9d2AWT1CQCX+pMxO/FVAmj8+tkc6fe9fVS2pvaft+3KdZO89paGLq2VuoBpxeBOZe5MNaTpOh82w686/CzhNT1Kffp+8qsZlsXnSpee3TW+BgE6LXfk64DYQe+PRdITwCii+biviKDXywaMJRjlHA7Ea1Mc0qG/6zhY6GJYbEULRWsQn/PNx/HHWdfxs9rfBTP5nI1LVdp4wpnyE7UWoakyvbD1RcrzHFuBEu5wStLP9br8Lp4R9txh+LzAZ8YTO3nCqPq1h0xvdwhJYwWX4mPT51tx9jb9Hj/xOmfH8Ir2As0OFxMxqqCQ5dz6LpA0F4BkxF8eW048MhUGovjuQMzzh92K4i9BmNV56Fk2kV//UbLpTkKgOsMRtaSjduqNktKkLJbioqYOufQPN4nICTcQdfz+TYBs4qj9k5WtEIgbJvtVfiXGkmLIY74BaaHYKKIXJQpM1OxFkv8HzCps4fD5MrsYJ4nIg4n4nOD/YajfGAp+nSwISxGO9DUqxkyjoqn40dA4Q/9jvObRnfq/vuXaIrebIM1Bb1vjFzkWgGSrwoyCVEXKrNmvNf7X/7Esc9ar4+elr30M3ouEjVRpdd1amP//SxUYnNYSHgceSU+4tcYWjLphyZjqdcxuaVIebLdQuo53JCT5WHfGzoYRboiKa6AzQYHC51L5PXcN2PbqEtuR76A07GHsZx/mw5cqExuOt7FjQPf6jKc9cl7U2YGcNJjGwJh3tZXLTYFZOtJ/7ZmFdyyk8buG/o8hhJq/H35wC9Ul1/tEMzU/lk1YC/P6dPzPQlO6MlJ/cX0FZYJRIz6AnVuCT2fJfZOt1UQlePIvD7VAQ8ZkgFhOnpSEvCTW+PFm1Gtqbpd48m0nrESibREwf1/PO6LLrjNryC4gbs1ijbeCysqHf+LnYPcJUwvUWNOMqcI6mGT3YtO+2KJhz6/zR//yl1j/KFmfpWKQIUh+/gwPgt1pZE31Hh38g/h/3GRQ2MlnU5daJx/ZKB1GF/4d8Is6B2t+GbzFEh88d2TrvebnD/Ze/FoNb9XJD+f/H/5z0KzP5Z95YR8pTREIACErPQAAA==","Serve":"data:image/webp;base64,UklGRmQFAABXRUJQVlA4WAoAAAAQAAAAJwAAJwAAQUxQSC0BAAABgBvbtuvkPKNRiqtBkaAHZbjMQwMKGTWASZVJNUAZCtUD3hN6D++/ezDfXhqICAZuGynKwPLxdf+AAjPOWwCA9c6gvFkHAHZkdCQ11dmSGAeMzHcHh7f3t4eD7vwIUG6CA5r9G+bZTb8JuGI8JnqfZAxJFJGYhEh+9ibgi6N1SgbJTRLI01aRe7QlUyuqSDvfPTqMkWUsRnby3GExp7dM52L2YNY0XtL1ktWXhrFpMGTC8pZwiBQe6wysYoHrqS7j9yVWIsq+NwYO0/yNas5pODjsSqhIkD14g/qlQrqqw2JKRCoiIpPwWGLCqpZwATV0GCoTuPHLjgqbeug19KYoHkjv/ep9L3rfn973rPZ/qP1vev+vmh6o6YuaXqnpn5qequmzmt7/w/6hth8BAFZQOCAQBAAAkBUAnQEqKAAoAD4pEIdCIaEKrqqqDAFCWoAnTK9hIkqeCjKrrL/D9IDbKeYDoO+dB1GHoO+Wn7KvlFXan885+buF66ZxL7YfZOFnab/xOPL4gPq15l3+G9M+8GhQfbN9Jn8d/3PKP9Hf8L/AfAH/Jf67/tvtz+ar2RejB+wBENlEtZ3dK5wIRS1AZQZyMymR7/IUWM1gu94YuEuDlXAsHCfwfo5+V0wa++sxsKuQZv++FO45AAD+//kg+2xUTPsDF//N6f+nRMUor49KUfnVs2vhhEZzpSLKUmxbv1ArXQzZYZov2tJAzZoaAtFo+hgOB2xvyMFtIDE0hXb6Xx7xjdkdxjjTN3qE6c9MtOVrICbJjlaxMew02CzcHvEKnFSB33+Ly4slQ/YN8kZpmqCfBH1CBfKePcq5SZIRc43VBRUuCP01RIQIz5ZvMMRWC3ibR2exAOh3FYc3sdj3cP89e3XXS4G/n51l+jw+9o3uyZWr6DwxXr3b0IfznWh7pPr+3iT+FOEHIxOD0pK9gDWosKnmIK6NRXADZJAz+dRoGp/SpnAHJ5d/6DHyJpPxso479AWavQUfoekovSB62bRH/seoBI5SPzSc3+ocfxvIljP1BJR6mh/ryZk50vltKUR95fqB/CivFQ5hD3IFuPLwxydzfzb3mf77sRjrgFy4uQLX9FG29l+IgnUniYqz0XFvWHrGhCup4ruHA0C4C7E9GQlnprxlzdxkj4qVeXQ3Eo+WlU7MTavmRv+kr84vxIiCEX0LTJcscWXJLd4wDy7KJcE+hxwzIJDWmvW/XS7LFDiOAnK3Vx34FI0lXtTvx8nYeKS31qQTzPH4sWVQQ6flxYHgu/0QRW/vBCYnIZ5IEgCEXf9Ya/22/6btv7BQVSYwHmfjJ22rnxDBr6lUYMnC5Fk+ySkQVxUjr6DUeVx49D14FMU/W8K636TXxpCZu8Q0D/UGnXX1BYcCZ1+m+FzB6F7Ev/P95tH/EAA7/sWd+Gq29Sk4h/u++K3VQPCsOpz4+KhDO9dduC75rfspSe1xy4s/Mvs1HSynWal00Mf4FD8u6LG/WW7rDy3OWPj7A84G2NWew47W8ZixrtoQvQ8H/fP2qP/uBq+pOIe7VibjJT1nfav4lZGfvKXkurCWP2vvuYkdLNAYMx/n2PxFUdgJTFcY9DVAAwr95aDGKI8gSxej0jkw9m1zeMEJzoyLGC643VHKRLGvxKqulxBg5HHpxw3/DiRb91sP9CMAvAKOYMp/uugFI5JguL4OwAv70tmjfFYo54g54hhq16T0lC0f3KsBpTEFMqwLcnStpIMydrNpdn9aShXbYDRo/kt5vgB/Jy1LXLpXBtH5fUY7kl9rwQdtFJr4kd/e2cXi3RZR4AA=","Receive":"data:image/webp;base64,UklGRmYFAABXRUJQVlA4WAoAAAAQAAAAJQAAJQAAQUxQSDQBAAABgFtt27Lm+SQ9bBH3pHXrfAYOa8Qq2Cmug7jUv3y8D/LrO0FEMAzYNo1ljxl8BApwBkBzent3e7oJwDhUwRpg5ez6PSGZvF+frQDGlssBpw8cISIc8XAKuPIs35KSBpHMgpAKebtcYuPQjhh6LKYXGLXhTEE8OpTAcoKwA5+3R5epsAqSsguf36PFZJhqTtjK7mAxF4dhqjrEcxlb88zA6gQ+Gwt4HI5SywdwsOZNakpeYYFFCushXILDOdOaSnmFMdwy1FTgI2zzS2Hmv4GZVEGcxI7UDdnjGvapoU2tgdpird203pPWO9f6fpS+Ra3vWukf0frflP5dpR7Q6hSlflLvOgAOOHnIXnsve5qHE8BV6+DVy/sfjvi5v1wt6eDSPm+Mr22sjTeyfV4V503B4y6ZAlZQOCAMBAAAUBUAnQEqJgAmAD4lEIVCIaELjv+YDAEiWgAgcZIyvfrmKpwAPyhvAPMB+136k9g30AP6T/gOs29ADpM/219KO7j/o/4Uda75q9juNJyr2hvyPit/XfAHaj/tn2cZUTiA0gWOb1Sv4f/n+T76E/7n94+Aj9Tv+F2F/2O9oD9qi+7fjXvVAL3HWeIaCgSoB1mn+ilAP4RpXrrrV3su002sn3aJ3fM/4gcBI5HxGDn2clRUAAAA/v++Hy6UHoe2aKH9EKgdlJwpzma16KPJ3gt8bqgmkKFFSHb5VzPFDQuF5N3Y/BY4fZe2WWkOsxHiibwqJw6F7hykk1n9h9kOjDa6LLI7QKcTs0tW8eX/uMQxAMdrjr4+PJjoye+nPuLwBc9QZRbRUZ2d98cuAMre9vChdHzjDq3uCDuh/H2AXk+e3z7JcH29Ybm8JTtTYndv9/Hz7/OqaniY/55cowHAq/5lTv49YZ3fJ3SXtEXVu3w7KvlsLzr2sOjeqAYmbHU2OZmixonLN6oszvA6/0ou6MpukgpNzPbW5XWnVzXAxIPjMmbc+DUZVA14qcDA0b98eVfV7OnWwR5n7LYRizTAmV7liq5/8Iud0vr5ZfdNFIL/BopWc6QNWLthODFm3xOddzrrUIT5EzyZs54eFUwTKIfBRJ0nR4iv39sE6fmFWbK7ZLvNTU+Mkb6kqxa3HCvfol2s/Ab1y5f5dLyAWosV/Be52p2j/FardIin0e04tfvSxrRCf9/aZdlx098ozqz98kX1+084mSjipkWISOcovkMrfcRIhuqfuvfrsEVUlI0hKH1MofVINKO6ojUeFUKyVKi0HY+P56GgMqRKVzx6SwyeIDc2pmp5rKjGBZ/a7+jZRQrLso81B9TPI5MPxjmjNOnPnaSDc+E0tMVxMaWKoIws7poi38hG7bw4lR4rjkT3B/iBDBSIT02F/z0G3/BJYg/7M0adQMM+tp2EaA1cc0qDtKuMqM8p+yEf01ij9mjEPxCP5/zHptiNtoAV3pYO1ZaSvmvdSdr0B45E5A/3xit/+vrei0RRaOrIBrNpjcfUxJEGORMj6/QEXN6Wx/XtodzDMqi8ehFz7D5a3Z3BV3a7dgECEJG03khE9vrtJ6D9/O1+fzUSzvnsa/4nZFL+hqgSxa3Sscu8Ad99FqMtSRhs5dYvmTb9QNphYCACv/i0DCpzj3mx7rL88NVN6RT8vwrddLf7/x1xVLDfyqZuYDtM9mewW9Pz4hikLQFfMUwcHIshhs8PVCTfwnxOtpwHgxxcnHafS9jvDqHmHusfe5vMeprnOOwZmsXupe5y9Q1HVwvyXr7F/gkX5gqzcuJZj/0ylQKR4ye1OMiSU3kMdEK1Y3y2l7x8/jqAAAAAAA==","Block":"data:image/webp;base64,UklGRk4FAABXRUJQVlA4WAoAAAAQAAAAJQAAJQAAQUxQSBgBAAABgBvbtuvkPINLPcSqQLlagFiRUoZQEb4GX4CHKlzkKcJHnlT3/XswMu/fCiKCgdtGipouH0MfgW646NGJjw55uABgotZYXl1u1CYAhKxOAKaa599s5/u8OQWEnNnxtXeShfxTkHxfG+856RzqL6QkZTuahHypw7nuxW2TouyOCrntutkFd0wp2JtCeOw6F13EIVvMo8VDxHYHzP+XbM8jtJdqEs2WSqq22fsLJuaTeOE9EDHzX0p5GgEep1pSegIPVES1lFSlAo9ZCsshnEPEjoEOEHHJVFKJd3BD99SSUr4MYuTVQF/DZrIaWG1idSCrt2n1ZRh9ZVZfrNHXb/UnGf2VVn+4UVoYJY9Rihklok26mie1UeoDVlA4IBAEAAAQEwCdASomACYAPikQhkIhoQuOAzIMAUJZgDCsvtEuHC6aGR2wHmA87H0G+bN/gOse9ADyxvZYp4D1V8J/l4+z+u8Le1N/jd6o5FomP51/m+MGi4/4XshfwP/R8t3zX/0vcE/lP9M/232++Af0eShaXnqMLR1r8yHfs/PGJu+j7Aa7kp+Wj9WnlmAJdX1zbY9WAbRvTyI7V/J7F2tYT/+HQAD+/74yZYv5MEoGot+dJYZ3Ps9dEQp1uavzP/Ud2p+QZhU//VVpgI00OKnaO5LwCFRzP40nyW8j1bGTm4imD16RjOaPzDRagTMaJM2GB4CJ73SOM8eGcEhZt4zaViAYsfksOjVXXO7jLyvk728r8Kuy3YDVQGTz+NNqbzbZ8KbChoyPdagOMZlHAeEPTwy1jsc//VMzR7d3PRvN+6L+P6nlX5PNVwGT7TX/pjyjIGm49gnajBIm3R/QQWuyDytujoehRepofOaFuhDn0t/ITg+3qWLEShbUpErtXN9oHyvWGpI5h/IqYI43wl4W3O8CjisCneyf8ZPEGge1fOfZvhXTHOTSuWCmp+NPf/Ztd9V8c479WclvxiW+0WecUUBjVlcOe17tlLg35o/i+5jjyjThklAxGVS+Vn8ipRa/3r/6FVnvLiaVloxRa5XCTbhOAp/j2xtXNe3TQnrne7WNGD5t/X3fQ2Vv6Ks1JKuef7MGjAuCcpm/WU+iXquJ2X4NQp0AFpGq9cpINhEXldX99X/8iSwlTyNgWyDPnmntHwVVtO/XJId9N/4QboA0Ll7LxzrCl8WnEhkTuaSUUr0l3o4EjfDgShcZuN/GZAqeJ5EK2KfO9pA9hi9+k/Bh6lX/GSVNDr+mXTjFd101w/y3Zrid3G+/MLYQUfm5dyAvHz3kuxOlHAW2UxoyoOk0N1ibn0fHRful/eCufrBIl5FRSOyDQrC0rxHK7Pu72jHDZ+34Zuk4p6hP/YmBV4FfF7YLn6s0RxNsSf3Sr2udRnv06N97iT8xVIYj+d4+YyHGqsNqp2kMTP73zWajYP16P8DY/0Mewt3vgDnP0+/O5/0xV85WuKNM/irqXVqvjr2Hx8uNZfLIx91geJjxKYaP3lY1bNCmIF/EISUOClBXr5oP+TeaO1eiDOmAVJkoGcKbcRrZfYQRkbd5InXr//O0NaWa7X28G/F0yISiLXc9cyXp/0XZQWwYih5z3HyS5h+n0CCJrayf/h1lRpaXtWKc7pa5jQR3+CnMH6acLMs2aqiccS5XqOB++fn/pjs/AZjunhJKqSQcirD9caqY/FD5FbNe8N7LYr134R2Qiuw27wmMPPKcoHSGH/nQ6smaEE5SBVgTnfC5HVOKUCE5U34Yu9mrH2N/dPbuxp1cfxZwAAAAAA==","Save":"data:image/webp;base64,UklGRnYFAABXRUJQVlA4WAoAAAAQAAAAJwAAJwAAQUxQSC0BAAABgBvbtuvkPKNRiqtBkaAHZbjMQwMKGTWASZVJNUAZCtUD3hN6D++/ezDfXhqICAZuGynKwPLxdf+AAjPOWwCA9c6gvFkHAHZkdCQ11dmSGAeMzHcHh7f3t4eD7vwIUG6CA5r9G+bZTb8JuGI8JnqfZAxJFJGYhEh+9ibgi6N1SgbJTRLI01aRe7QlUyuqSDvfPTqMkWUsRnby3GExp7dM52L2YNY0XtL1ktWXhrFpMGTC8pZwiBQe6wysYoHrqS7j9yVWIsq+NwYO0/yNas5pODjsSqhIkD14g/qlQrqqw2JKRCoiIpPwWGLCqpZwATV0GCoTuPHLjgqbeug19KYoHkjv/ep9L3rfn973rPZ/qP1vev+vmh6o6YuaXqnpn5qequmzmt7/w/6hth8BAFZQOCAiBAAA8BQAnQEqKAAoAD4pEoZCoaEKrVaqDAFCWwAnTK9hykk+gu++IAzgNsn5gOgj/yfUA/sfUgegB5bvsl/t16S92ofR/w78z/Bn319lspx+l4bdgfeduJ/z7iA7aTjfYVXpof7H3Ae1D8w/w//L9wP+U/03/cdfX9ivZV/aA2glE6SvIiPdktbn9A2N846zTPidMxUaSlAyxbIzS41MRPu3lUdNlfoGxcRDCrwbgq016UAA/v/+L/b6aOZ0DA91hj+W1OJLIlj+LRkrS20enIV6WW3osKZPBKUUj/1jYEy/nhGbtNlqLVB3omdB+kxr+d2VMCqmVbrszwrZJJ88rWnJ4rGMTfwRqMKjcYG+RjmcYc2UkSY3x95zSfalI4+sSmSabYo7ko74C97SP9C9nfA3elr9lh537IWraSddczotSNqy7WNl3NFeO+rLIZIXY07ZHtH3UNqnoRaf6tgVC2uP/FneBEsh5edwdYMM5Zzy4bleMyvKdzEXAbcAvj1XS+Y7y40iVeMxNlDLDZ4KBHTV2864oZ029xylRsMNbTOCHu7vCKHzfeKHjS41frQEH+6M3oekmc/4fv4LwwxIbGi9/8VX92hOJDgW/xwVXyxpU/i2yXZ5I//SG3jwwZCtWc92ejZ/rVf+W0LYoEzC9KzFelVkCBTxiHnH2RWY6TTJCzHMb/2hMj/AoObUWDLXXJDnjQ60ZYbfrK/1PRBh4C2/+SwgD9iwGnpGH2wOBG96eX//55GgGooTHWD0pv5/UYmIewZTEUPzwXuiX8Nk/MOdeUp/vswVeFIprfRRQho9UajVyoROBOBPZtvZxqz20Psp7DLSRzMYaH7/32vYbG/KTD4QPvh8ZdtbmV5UYltbZ729PvACbckRbXuaZiMF+XVqzx1plgScBVvyDLZgOppFfdm0GSv0qMX6MCipzTdpR+rCnn1ecyseDorq5wGhwzY2XtUeC4FGX5RIRxyKGwIx7wawuH16imWexS7SWUYB/qzOvtCXvydm42MemFmknM/X3Z9QAP9lijHpJf+fXjOAXuYv2D/6H26MMboX+20w/SBgETungqbYvyrnNwrgWXPoavHZmUpKh9doXqLVTP4qLW8FEf8eVniY/a54EqGZjctUWtsR96Uad2iT3631nP/COhgQ9pJATo20lT7sfKgap9bH2Y938bWlyDei6sXQMDfBikOtbE34AvfwIdmWp2XdTPEC+IjknC7tE+3irRJ4Vo9QeCMP3VW0h03l8+R8cKVxXZYZADZoXR/7B2gy7ciliXVfsizyo3ttBI75RrF9pu5FQs2fiT0sm0c5oHsQ38eiRnRyZoX2l5id2rXIlyy3LaGDfEZcC0OK2oTVBTWRnbUaDGXFPzO/rY/MBzvWgo9vxIVbc0I/72Gs8oxRySf4gAA=","Awareness":"data:image/webp;base64,UklGRooFAABXRUJQVlA4WAoAAAAQAAAAJwAAJwAAQUxQSEEBAAABBri1tSlu/gFDhE2wXYIKkENBpliRMacCFEkdSIVsD04ZMna8MGNYmPndwPdHhAK3bZR2x0y9P6CJSluZg4hWFENlhGooEp4hABb3ekeXgt7eIgEmDFqRbU/vfIUybVtSOix3cOUB5JmI5ABwNQjJtNhKPIocZa8yhWSLbKPrf/lqTl2G/+o3mODUI0cABTitNcGwJjcgc1hjBi2XwwfSCVqVzjRWn33hg1l4WdUoh2OfIYKCcSnQtJ4WLgauSNdJEywmcSEgmJCFoqUX/xtGBf5FSBnar7aJaSJk5mjksliIG9GcpsTnsRAkpEldcyREEVbevYuF87JCWPviwJcwenzZfM34zo3vHvDdK7Z7ynfv2d4R37tke+dsusGmQ2y6xqaTbLobquOz+6ons5KOR/wLu52DM0hnt/Qv/MM/AwAAVlA4ICIEAACwFACdASooACgAPikQhkIhoQuOAmYMAUJagCdMw5GEOI0ajAbYDzAfrX+wHvO/zP1Iebp1HPogeW17H3lI3bX82/FXzd77/iX2qziv2q/J8Le1f/bN6U5B2zZZvMc/xn/V8nfzd/z/cE/mX9H/0H9Z/eT/BeC79jvYu/VkogYNs4IAJ6P8ozmoPIJbksF6Kq8QsN+D4mT1MyH9Qy+7h3eKCb1GV70EJaSkL9Wq/1AA/v/5IPoQn60MiMHAh9medUpo+jaDrartamzzCNgux91Fs3y9XqUiq6/A3CRgoBJP/sWuuu6UV2jn/TDvDO4rF3/VDsqggyDNfg7Z2tn+F/KIIRUumkoX/W9jB+rt2/ukf5GHif/PpX0+my0Z2cSdU0dHEA/eK49B7yiWa+OiX538AR3vn1xybSZb8bwH4mnhMMNO5/KfQbkCNzItWNMm98p9fciQSRQ8qVT4VHT50uvbTQKxpB2R69cV64FfqHf/lrDo03Imx8KQJNo4zc4NvsHS/uWgoYRLsphj+9OzPTpO8AJ61poDtN5UADjvdy9Naaa0bmqLw1QZiBu5NL5B3c5cgBe2RVA7u8jeiouz2zUcgJk2HcUBFQvH8djMzEfYAGTldZafT/x/153YvI7q4UJJZU8Vm6mupHM8xIXw/Ixea5Tlfrdvb/lxVnj3E8Yy/Jy//l6WxXqkylBbH/+zurIX5ViQ+MlZWUEZQJIwH2mcscteXNTfAPhURAYcZdprf+f+Aow5Mg4AazGzyf0/c58yAfpIr9uX0M5S/hBarwgYv9HBNFcwhPsdNUskJdMZWpUKD/V0fZTX4uP/1hBTD7jivimyGuEt/bA+UiCNl9kNm60dJIfUd+ZZrxOqhl88CtMx7e1CkZErncAH/Lzu7/+lMsxz33wwP/+0kCG6RFfXgRYiK8ENi5nwLaiZW8DLN0qtaFo5NoS299bAOx88LRdv37Dyy4vMjIfg23QH5Ew/vMePCkPlsYoHJ3/Bej7HFGv7+evbQ7u3tHN8FuYqMJ41Sw2qa9MiZcxH7m56LhbNf+CGyszG/qTVh//o88xa4x5+aefVPztQn919keqDyOhD7cjPyECtGWs/FjsFrMSe7R+Z0kjMVBtrAvbD2Q8lloMW8mzN/aKWSg4kxfMaED1uvvuDN0mcSflMFjEwwPln6mnO/71/vMs/9u3yDvx7CEfE8+SuqiFoI45zo6lhgsUTyqzHbJOcOUCfKPDROuJ8vr1Lz3BNggHY3WVL2RQfWPr3fLjia2XTZ97j6a/BwTX0M6OM7AWZ4kn25K9D0yPN8G19CKr0i+xx/zsinIDD9FsAvN53bsJJi1eZApbWUmqdDmR+R4fQ2/2ACo/2u2rbR4F/ObbbO3rf54f577DM6FEzf/5MBehgQKfgWfdow0gAAA==","Strength":"data:image/webp;base64,UklGRo4FAABXRUJQVlA4WAoAAAAQAAAAJwAAJwAAQUxQSEEBAAABBri1tSlu/gFDhE2wXYIKkENBpliRMacCFEkdSIVsD0rNdsaOF2YMCzN/Bd8fEQrctlHaHTP1/oBaKiNUQxFFoRQAy/udowtIZ3+ZABMGrci2Zw++Qpm1LSkdljuYewB5JiI5AMwHIZkWO4lHkaPsVaaQ7JBtdP1vX82py/Df/QYTnHvkCKAA57UmGNbkBmQOa8yg5XL4QDpBq9KZxvqLL3wwCy/rGuVw7DNEUDAuBZo208LFwBXpJmmCxSQuBAQTslC08ur/wqjAvwopQ4fVNjFNhMwCjVwWC3EjWtCU+DwWgoQ0qRuOhCjC2od3sXBe1ggb3xz4FkaPL5uvGd+58d0DvnvFdk/57j3bO+J7l2zvnE032HSITdfYdJJNd0N1fHpf9WRa0vGIf+Ggd3It6B00/wvx/0x4hrayABHdmAMAVlA4ICYEAACwFACdASooACgAPikQhkIhoQuO/swMAUJagCdMr2HKSI6CMyOwqcxtgPMB5UHTgdRL6AHlmftJ8F/+R87G7g/on4X+bff09BZOLMn+nzQe98ZI4gPqj5U/kgeC1Cq9kT+U/6XlB+hf+p/hPgE/lf9U/2v5t95f0Rf15MHiasZGUDN5NN/8sYMQmRtw17HnAGLVgNbud00cm5N0T4CPZMuFZhuZGtbjTBPa8mRsAQAA/v/ORPoEjC+JTwe74Ju3lPizQx3acoSHeTH53SPj+3siakr8U+5n5/lM3EOQLUAPbvwEDXyiZ//3iqbecXT59J09fSN5IKh/q41UqiLo0TYEKuz842D+D+Jz6+ciFFsxpMAhEnDRbpzsMzNz4sVkkcSuSmJhap8sO6pdLvXkCnSk4I+8vwYf02HPDdNzHROVKz4poinVU7Yp81bQ2hFS8t8nHyuawryMZ8ml6IKVUnN6lSIyqJ/cYOpmd/+d+TSo0rhkJx+X73jyyQ/7sJyIP+y3Q1N6AykvOuzpEaUpBWNgZOvElELmNqMeXA9P0yzAAB+Opuqcibi4diMWGMjXUBpP6ro3Ea9efTYhbRMQ8RtlbfWgN8DPfbb/R1aS/GO6vji6KVV+ex3JW/L6SfewYGFbZGAePw/o2XuA3JbvDz0VcP/obI6QaqzLU1wEs/oG7/xXX3/UZNJ4kWqKv5H8Gr3ZWmpLoaOuKf48jrP0Jy4HR3j+eLT8b7frYYaBfrJtx4d8dOhJnYc8huAeyCWqidsiJBpW03k90m47tYmUhXFmqgqXzoC/co9Pqkp131JE75v4CzVHfcHsB28VRX9s2Vhe84HOOR0NDg7dRJNDcJIKayKVhrv3reKR5Fe94nBKFG+bnxXznIIjmtA0cl3uFC1KHhYnXp4WqwpbefF6umkz/fTd9fFTDraGf8WpoMOR10UDIJacgCCIQaQk7y7qihVOH7iGRvE6b3R7T9Q+OvlcXdmeTqDIQ05gpSknknlvHMSIlz+yJDF7oky+OdLaugef6f1EtiB7qr0IsRHK0P57FSpphteA6W5QY/EF+dFCrxeEj/bj0YHFmguCRdKdEG2r4BoIRB4fyF1ckjdETE+FzMbOIzS5zRVPnwOBewhAB/ATOwVmDgoFz6Byt/sG719WeszUSANdYfIhYfxUmof5VcV81+90SmdzTRu3AeSfCJ02YEJyM0A9uHUCP18Ohrb27KKREQetAxbkz2XL43Nr6jQMZ8ezRZcKX1vZCmy2NYcAgw+aLbeL/c124Bit+8kPV/56TOoQRKodfo5w4R79CZQ/zqZTg7Y+Rom8+2jHfmLq+O2j/FkTTMCf/CghJ5PkDpc6hEDvydsrm2hfeq9im8X+5izkesG2eLhQCKm7+6q60G96pj0whRWx4/212CJAoAJdAAA=","AtkTech":"data:image/webp;base64,UklGRnAFAABXRUJQVlA4WAoAAAAQAAAAKQAAKQAAQUxQSDsBAAABgBvbtqvmPKMIn9EF9EAJ8lW4iEimAiI6IETKCP/QB6m8j/nv/Xs+nnfVQEQocNtGaY8Zuz9gF433Fita7w1S6Nxa22aradeXsTesAdpHg2z28/czywZHbcDYPUuB3uiX2/g76gFuDxiL7oRkDLEQkSKGSHLShTU7mwH9OYso3EaJBed9wO7ylTEZuZuRHFe2O2MqU+bCfSg5pxVjtnjnM+bclzkz7zYcHIYrn+CGcBsehyuf5A7XnbH1JymSUMhTfW0+j1sGpjHwFh4wqLyv4sTovQIDj3NGpjLyHB4ODxKSEeQRzqDyRkmG8L0Ciw5FAcIOPI4UasjIQxzgmkEBgRdL3CvhRhOaGc0mqgNp3rjmK9J8mZqvXfEHaf5KxZ+uqB6aiqSocorKqajGigqvZzUULdH/WDdFiwkAVlA4IA4EAABwFACdASoqACoAPikQh0KhoQnOApIMAUJagCdMrQGESd9nl7U4DxKekB5gOgzvAG8vVkT8L+ux8GpEPr7+a22vyKf23WAPJi+if7HjA0gUwr/nfcd7X/y3+7fr78Af8n/on/J/tn47fNH5t3sZfrcUQSZD+QG/VvuOL3xhJQ1/dy4vjdp3ZuxzvAu4MgcjK5JeNl5tQ8ho/h4rRtzD0ACeT0phwilsWqIHimkAAP7//i/2+YnIodAKwHlzzDb/3BB/62Lkv5ZiPWKzLwXslkulf7L0ZYRuvGT6LKt7Swo5vA0jstUpJ4+cuYD8r7wJSNUNbLQ0kvIcF247kRv/0zDGVe8IzsVwhDBttAsQWxi1KWoTHyiLxPjzKGUb4MSQXhrFCLP/zyiIE0t9bt2/q7/3Pgyx4f6+4o+It5WUEMSW06oHQ1xShBAhKdRe/mxGmKm9E+RELBeKHfJU0pEiZfIlpoZo8C2j4KSHD63AgG1lC5oQ3vMnxRZkImjbeqLR3Wd0xnHSi7NwHBW8O1zSk/0oOArM2yxejLuXJSbKdebrn5fsxh/U0fmJRhDvOv2H18pomvxNeuh/ovW/62XuqAwt3bD+27x+e0DjT9sSKzUHN0ajweAmkf/lovH/DKgobQUSpM83U2zmSnP5UD2WpS88WuR3T/+gVnabeFlJCqNB0gR+JvvR+Oe0UAegaz/2OkOhf8vHF6Ao06sYotX0ug2+qqR4ZurII5Jjj4cthcLEoo6DGDyd16/jmIhf9rddFfQMjM7UQTUdg4xHTBdhM6Eeth2j+honSf7dUta9nxj9xewHcbJCBl2b6qeLK47q+w0NPNyFgVN+ubm/2OGK/MFGAJcaW80s+vOXv6bYi6UVJ+PPLTpdlZTHpcJ7DVWWfxW5KCBike9evB1OK582mCjtoCel1LsA5bsukEqMN7lPtnRaUKOVGTvYxoJZdcYPq/Pvo+jrejvHGXm8F8FA48ZouYAV33EqcMTfoHOlPmGKCNH/fENmOS11u9kKlbF674MgoT9kki9tESrE/d6F3Yi3TJLMtunJ8r/c0lBr/s/3k22/47OPorSak4gMgFOiHmhDBn6PzoJe1a/7zA9Pc2Ixhfs17Kfg8no/B/JPmOK8TNEaJFKC7J/zqHASRf0n1u/n4/8UeeMB8ER37JbciUMV9FTFpTWucgP13fJmSH+u0I3Ap9ZTBvtHL2VOQXcP7RhyXGKGSTeft1Z2V6Qw/9XDceJnaANDUdr3E7cp8fBT800fX+C1T8gnp7GHR1Qcyj7gNQxtJALmglF3NqmriRoNd3z43s7BfyWU+2a/hxAqY2eooyxQZye/tFRECjb5kozP+/IGc9YAanGVTVxQhJ/eaTLiEY02eRimK4/cAAA=","Reflex":"data:image/webp;base64,UklGRi4FAABXRUJQVlA4WAoAAAAQAAAAJwAAJwAAQUxQSDABAAABgBvbtqvmPAMR5PIhkbzJGRqALn430AF0IFOMjaAF7/579+D131UDEaGwbdvGTpHuXfcHHKf1Dgd03qIwrQNQvnqq15+uygBcwYhxwGX22l+S5LL/ml0CzhTJBa67Q5KUGIUkh91r4O9Mj2p7SYYQZb8oBHLZrsL/GZ4/yVx4lJKTn89/mEdrwtVe7I/IipPWUfNokoGFGMjmEbN4mMbIgoxx+nDQmbGV3/140ehvxe4N6tBhzgTm7MABsKaWB0mBhLxm7M73dj7N9eBgcTKVrU9yMj2B9ch2PtVl8A4fkg75gENpwJiKyEEJuFpRUiFcXQEvlHQIX4BGepqMbOhBL6FYRa8jvfPVuy9690/tPuu9D7X3pvd+1fRATV/U9EpN/9T0VE2f1fT+H/4Ptf8IVlA4INgDAADQEgCdASooACgAPikQhkIhoQuOAmYMAUJagCdMr2IQUsDBBX+L94x5gPOA6QD+q9RvvIn7kftHZR/1X8K+rK8D+0mT6fP+DBuqP8jWFN5lxA0fv+89kj+g8bnz//svcJ/U7/WetV1In66FRjY3vELiMAkXrHtxkig3U6f7TTvRtS9QV/SG1HB88hTPIF7QJDMv2ai8XZDCRf0zIx24TAAA/v/z8v06zwpk0ZnaY0Fpn6drXDa/FjD/97b6hfJACMSErYA7Pn0Et79GPpjcHwMEcLNXvzd631BOveZZjPUmjvCYYizxZixOu84FFn+f+tp1oZOPfI8OGH43QxG+798g2Bx7/ryVcnVZMaUQR0J2C4sRRrTO+id7UuD+z8H37QLzI9f+ZLAs2oIcBH3r/VIP70GzFad3wIy+xNBb7LqRHEI4qPKdgmJK/Up75j/e33X8L5IIzTKxn3UL3K/u5hS7P129MpGRmUrXbXlHwD/9xbYk6QDG1Nk2vrgODCCEcEQQ8UJcWgm6lX3BPIasQhVss2jOh6neqff9bHerhTP+2KtTZqQoEDmes+2IkldpTybaQJVPlHLJ3cbfuwBIcL5+GaDm9HAxtWwU2kf9/538tpiNfjtQzC3mSzrMh4WEcLdUW9v/Li4qOfcIGWerSH6cEx/lAmvZFSmKEWnOiOL0OZD/Q7I8P9WArUL+Z4Z+zzUXB5x3dz/yW6CU9btfq7kuchDkcEnq1hVYzFV/wLz7wn+GPF6DSY975NmN1ztJd/IJWhT40KGD3d9FcMExlTWt7Jqo832Fx7jsvanmoH5hAHY/OK4VbyNQh/RaXj+ucmkGsGy2xe6tJNBH+m3cNSHS1LJjXPAuBkFcWBZOsyc83ZDl9J3yxBQNggOnN8On8kc7K1FvIBOyOxxpAgL9a2QcM0NSBVvDTbwkKIzf+b7tPmg26du6lH9XQLe+wXt7J/eQvPewvP7lOS2lcyzo/N8qXH6u25h8oC/t7/cooJn/2juz47q2DZZbRgsZaSUbqufIvqF1t9sv/ZhbwzOf8Yp3Z+GFZ6Dfva/Exlb5If1htu4Qw/3YdwumBlb807QxFrFcgo1oLUG/zjz6k8jf2xQp2HfMZ192G+B4T0orvxVGlQgaxoD73Uu0WPjhcO3JWBvd+uhu0I5ExGdXlPQiOLXl9t98yNH+HbZF/Q/nJBzTNZSvlN+3DPiqk7K5hqw4VQk47v/QAH04WLoYHVehAgp4JqxJOC3O1IP1exeg3bTmtZYV7Qv4Oqzq/Dvg6S/Cnahsl3+//mnhmpVq9v+xbWEQz8LISAc4AAA=","Spirit":"data:image/webp;base64,UklGRmQFAABXRUJQVlA4WAoAAAAQAAAAJwAAJwAAQUxQSEEBAAABBri1tSlu/gFDhE2wXYIKkENBpliRMacCFEkdSIVsD04ZMna8MGNYmPndwPdHhAK3bZR2x0y9P6CJSluZg4hWFENlhGooEp4hABb3ekeXgt7eIgEmDFqRbU/vfIUybVtSOix3cOUB5JmI5ABwNQjJtNhKPIocZa8yhWSLbKPrf/lqTl2G/+o3mODUI0cABTitNcGwJjcgc1hjBi2XwwfSCVqVzjRWn33hg1l4WdUoh2OfIYKCcSnQtJ4WLgauSNdJEywmcSEgmJCFoqUX/xtGBf5FSBnar7aJaSJk5mjksliIG9GcpsTnsRAkpEldcyREEVbevYuF87JCWPviwJcwenzZfM34zo3vHvDdK7Z7ynfv2d4R37tke+dsusGmQ2y6xqaTbLobquOz+6ons5KOR/wLu52DM0hnt/Qv/MM/AwAAVlA4IPwDAAAQEwCdASooACgAPikQhkIhoQuOAswMAUJaACdMzRCyQ6ITAb51JwHiYdIDzAfsB+lfYU3gD0IPLc9jzykrsm+jfjB1mflI93/KZyCrAlUWOj1Rv5b/veTX59/339z+Ar+V/0n/WfnD/cvBH+wHsZ/rMUQSZD5HHVGDbFvoMUxLV52+fl/B7pFXnuzfXzWBT3EXOBg42sPbR3LN0Da784QrgAD+//kg/BV+5VIlR4hTVClr2v8YqYjgPMbcTC+y74x24fyiaALkKO42TvP4fbQw4bZcx0UMh9yYJLmWjYdPHtHrkbeO+78JACQ6VTZPPg8Vm+7qW18hDhi3/9FnRFCqmUTkfMl0Q/aLH3EVth6roapSRtSZXe4CFrLIH16w6N9ynCafp5t7pEpY7rzaxNycRU792dEZiw7MtAC4s3mPFj/s/g/+Pbv445yFQ6+NN+aMHoO7LPsGWYjlCBfdvm42ptDCGD2k+LKLxkQWgqPXdOF4193aohbA0GhvLwNIsQlQc9vWV8Wlpb6mej/lfOqCM/wCUBkFR9RSLbFTy7nycb8KY2b2leeqyPAgZZ7r2SvFvnbEGvnxB+uur2w+2Olh3nzGpvv9Hh5Wjc6FnMwm9y6RpKZQafqgK8XBj1rJRhJYwmZ7c2J/5bsvj/l9Gcqy8+cTpXAO+Y/IxsshSlUJsPQYsTyXriD3smBfulNAKa1/eqXoNAohyy4+1unSK5Y1LkKLdNWvEHETEXWzQSzQnQS7UIAel/ome2DIDbZAaZv0lKlhChi8aGsWkjF3Ysz661Gvu5XMOMen4v0nwwMJaiWSqvU+IXYa4nZcsHK7S7e1oAUi7/jR8Bkur+0dv9/mJJa4sXLt5lMaE3/+UFl5ZH1oP6rM9hjFeXySTgs5GCqIB45CCHrP27/7Zf8m0Vd8+0DTsFBSFe+RWAZ6p9rmDjC0gpL9lwHSln6Pzhlv4KdRY2vJB166aOWuX9L3tB3+lSY0HO458K+Ce/IuxqOebqpVv43PLPAvGeO4f+CLGb/FD93/kXpUX7vpRbZIfzIB3N+M8C90NvYePsb6QAlJG1s7C7imuitNCuGg8Ogzgr4/TMysbCusSkSZP1ODyHUpEr8jkVyt8KWVF6dXMYZ/M/3mqF/s3kxA6YYknl9xS9B2ToIJmynTy5SZomKoeInOfxm71UvBdjfjs2ntyuWMkUDTFMCcQCjvy+Rln6had6Mj9561Lns758Fo5k9l/YHe0Wc82HG3hCwxEpmWUL7qf50Z0rb/iu8O9j3CzP/2lSmoJdlYubMtdsV+jNVoJT5IEAUapTbbErjouaI101XCsMtl/Rc98b52lQF/6bnEvY4WpNfruNPx+PEAAAA=","DefTech":"data:image/webp;base64,UklGRtQEAABXRUJQVlA4WAoAAAAQAAAAJwAAJwAAQUxQSBoBAAABgFVte9vms+SkLYIkJHbCyTxMIItF9+UeHJL7ThL65f/rlO2/BCKCgdtGipplPOz+AUlcjiS5Q0OcA44WxfL46up4WSyOANes4IHZ5pkJnjczwDdozTA7UVJF4jciSurJDJmri3BloEqVSipRhtLB1Qwb3JORtUTyfgCfLPf3DMoGaOC+D5eY0dsxsCGBu96fCZl3TxQ2RvjkfPZ7UPm73LxYwv9qG0rUNtIow58mj0sKWyG8hIfHSCu2pNIRfI4tpa2EW+Q4/GD7hB+HwJzK1ijnQEFpL2EBrGy0Ak4Z2yvyFLix0Y2d7Cp2Q+wWMny/dt+L3fdn9z2b/R92/5vZ/2vnB2b+YuZXZv5n5qdm/mzl9/9wfpidRwBWUDgglAMAAJASAJ0BKigAKAA+KRCGQqGhCq1WqgwBQlmAIHtXN7XyC25XJ/LnOR8SvpMeZX9gPWI6IzqL/QA8rv2jazN4N+BfzCfc/oOG3YH3muC+kCnTf7Hx7/R3/S9wX+U/2X/besl5wHszfo6NcSwT/sVwKJPJMlO2kkl4Suxf+4lmZtO99egiDFyLcCdVAfKIl+zCjTYagF7pMtTefDIz2sAA/v+1fdUdMp/YV7/tkDlvjY8+Zzwv4ZFZINy9lREUKTZ26wXn7n6rQr30/yP0w1f8F5pW9jisxrJxosX2tyS1tI+Ik1ypgY1QJu7J3Z9or9I/qxnFFnVun/3cJUcWoCbRJrrxPRIcJIk5esxy5Zly7Eueh/xS3rgfmaW4fdpv6c8jiZoD03sMyMw2cbI+87vD6KzB4kbHLOH25wMRLDtlFElYWBQdRZ2d736efneAPw4fYFeaH1Z+0bmI4GJj5n/TlMYtSAmyfOy0eM6pcmaXsC4Kl7X6xITEIhF5EFfHGWsKao0t2QGqD1+6VKpQip8b5wI/5uBA2fbdYY+U7efP4lc65c8fE67LGxUrWcO8TLrDwLZhYhmweqgj2c9h6AOKfI/x2QP119GhhzvjkcLGP/FPpI2ubx20fhGZ/Yromo2VquPXroJRd8soHCz/TPz9jm5dJjgFLX/VABzPNNu6+vW3vrq3LpCx2BxPFiABw2l5Hk5oFJfo8Y583wjz1itEDtqZf63EdcVs2zWBAlv+SIGfYesbusczzUOxfyV+HfbrdtsQMDquokSzMNno9DnRpLpgtwA7Sn/42Kz/+rFoIRsoA6n4wcmcEg5+Wmv/MU8n/GLw0ZOMOSxAwzrq38K5RQwXGxDXgGOaKT7uux7MLo8NW6UyAOeL9XVR+u3TXj0o2XOZjDYAGGIpeymDVLaWl8rlizgHCUdUyDQ5Qm2B2WY1cv/9YDXE9s//Ex/+t1FbJg+ofwPRHUWfLT1A1BA2QTvkerA8ciUTC7qfUAjYXW5cfse2x9i0wTOSW5Xa9cUEZ5ldzce/9ebWrCAAEY713EJBLK2KV2QDeM8940BBt99Dw56lhQ51ituEeE5P7f/Bq0n/+pii1tzYvjzc5adMvZe/Dof7Zq5AaN8iGY47P0Gr+N5+Mb/f2zfzrmAGqmFo7mcR0uJ1qYPr1r4Y1iXlBzNMD6Sklsm6+gOQHg/OeA1w+Bj/qJf//J3kOMdm//ctEiKAAAA="},"fx":{"hex":"/cc/img/x/59ad6a0b8537.webp","cd":"/cc/img/x/20aa9c1e5e0e.webp","Awareness":"data:image/webp;base64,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","Strength":"/cc/img/x/599d7f5ba399.webp","Spirit":"/cc/img/x/cf6a895ff140.webp","AtkTech":"/cc/img/x/8239856d54c7.webp","DefTech":"/cc/img/x/2cfb3dcd3fb4.webp","Block":"/cc/img/x/47002d6cf51a.webp","Receive":"/cc/img/x/a733eff60fcc.webp","Quick":"/cc/img/x/3af42d5aa077.webp","Power":"data:image/webp;base64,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"}};
+// peak-schlank: HFH.BUFF_IMG (Buff-Bilder des spielbaren Matches) liegt in data/buff.*.js
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* HFH Peak Challenge – PvP match (11.11.2026).
@@ -13209,20 +13361,14 @@ HFH.peakI18n = function (rootEl, lang) {
   }
 };
 })(typeof window !== 'undefined' ? window : globalThis);</script>
-<link rel="stylesheet" href="peak-ui.css"><script src="peak-i18n-ui.js"></script><script src="peak-subs.js"></script><script src="peak-faces.js"></script><script src="peak-art.js"></script><link rel="stylesheet" href="peak-lineup.css"><script src="peak-lineup.js"></script><link rel="stylesheet" href="peak-bench.css"><link rel="stylesheet" href="peak-team.css"><link rel="stylesheet" href="peak-matchups.css"><script src="peak-bench.js"></script><script src="peak-bench-why.js"></script>
-<script src="peak-potread-data.js"></script><script src="peak-potread.js"></script><script src="peak-inv.js"></script><script src="peak-inv-i18n.js"></script><script src="peak-prof.js"></script><script src="peak-pvpg.js"></script><script src="peak-play.js"></script><script src="peak-bot.js"></script><script src="peak-points.js"></script><link rel="stylesheet" href="peak-coach.css"><script src="peak-coach.js"></script>
-<link rel="stylesheet" href="peak-tier.css"><link rel="stylesheet" href="peak-tier-look.css"><script src="peak-tier-data-v2.js"></script><link rel="stylesheet" href="peak-pot.css"><script src="peak-pot-data.js"></script><script src="peak-pot.js"></script>
+<link rel="stylesheet" href="peak-ui.css"><script src="peak-i18n-ui.js"></script><script src="peak-subs.js"></script><script src="peak-faces.js"></script><script src="peak-art.js"></script><link rel="stylesheet" href="peak-lineup.css"><script src="peak-lineup.js"></script><link rel="stylesheet" href="peak-bench.css"><link rel="stylesheet" href="peak-team.css"><link rel="stylesheet" data-href="peak-matchups.css"><script src="peak-bench.js"></script>
+<script src="peak-inv.js"></script><script src="peak-inv-i18n.js"></script><script src="peak-prof.js"></script><script src="peak-points.js"></script><link rel="stylesheet" data-href="peak-coach.css">
+<link rel="stylesheet" data-href="peak-tier.css"><link rel="stylesheet" data-href="peak-tier-look.css"><link rel="stylesheet" data-href="peak-pot.css">
 
-<script src="peak-hb.js"></script>
+
 <style>/* 10.12.2026: this rule of peak-mobile.css must be there before the first render; the stylesheet itself comes after the page logic, so the hidden "Courts" view of the meta page used to fetch 13 player atlases (1.6 MB) nobody saw */
 body.pk-compact .pk-row:not(.open) > .pk-ln { display: none; }
 body.pk-botwait .botbox > .warn { visibility: hidden; }</style>
-<script>/* 10.12.2026: big files that the first view does not need load when they are needed: HFH.lazy(file) -> Promise (one request per file).
- * peak-3d.js (466 KB, the 3D view of the playable match) with the Lineup page or at "Play match"; peak-bot-data.js (348 KB, the HFH-Bot zip) with the HFH-Bot page. */
-(function () { var H = window.HFH = window.HFH || {}, P = {};
-  H.lazy = function (f) { return P[f] || (P[f] = new Promise(function (ok, no) { var x = document.createElement('script'); x.src = f; x.async = true; x.onload = function () { ok(); }; x.onerror = function () { delete P[f]; no(new Error(f)); }; document.head.appendChild(x); })); };
-  H.lazyIdle = function (f) { var go = function () { setTimeout(function () { H.lazy(f).catch(function () {}); }, 1200); }; if (document.readyState === 'complete') go(); else window.addEventListener('load', go); };
-})();</script>
 <script>/* Peak Challenge – page logic (11.11.2026), in the look of the CC-Simulator (its CSS, court, cards and icons).
  * Needs HFH (engine, kits, data, art.js), HFH.PvP (pvp.js) and window.PEAK_META. */
 (function () {
@@ -13324,7 +13470,7 @@ const langStart = () => {
 // ------------------------------------------------------------- state
 const S = {
   lang: langStart(),
-  tab: store.get('tab', 'meta'), pool: store.get('pool', 'global'), side: 'mine',
+  tab: HFH.ziel || store.get('tab', 'meta'), pool: store.get('pool', 'global'), side: 'mine',
   prof: 'acc', best: Object.assign({mode: 'atk', pool: 'japan', spec: 'power'}, store.get('best', {})),
   mine: null, mineName: '', opp: null, oppName: '',
   rules: Object.assign({target: 5, winBy: 1}, store.get('rules', {})),
@@ -13354,12 +13500,14 @@ const INVM = HFH.peakInv({D, esc, ch, store, posIcon, ROLE_COL, SCHOOL_COL, spec
 // your players play with what the inventory knows about them (level, skills, memory, the pieces they wear)
 const buildFor = (side, id) => side === 'mine' && S.prof === 'acc' && INVM.owns(id) ? INVM.build(id) : build(id);
 // ------------------------------------------------------------- HFH-Bot (peak-bot.js, like the CC-Simulator's box "HFH-Bot", 12.11.2026)
-const BOTM = HFH.peakBot ? HFH.peakBot({esc, toast: (m, s) => toast(HFH.peakTr(m, S.lang), s ? HFH.peakTr(s, S.lang) : s), go: t => go(t), pchip: id => pchip(id),
+let BOTM = null;
+const botM = () => BOTM || (BOTM = HFH.peakBot ? HFH.peakBot({esc, toast: (m, s) => toast(HFH.peakTr(m, S.lang), s ? HFH.peakTr(s, S.lang) : s), go: t => go(t), pchip: id => pchip(id),
   team: side => S[side], name: side => side === 'mine' ? S.mineName : S.oppName, nameTr: n => nameTr(n), lang: () => S.lang})
-  : {html: () => '<div class="pk-page"><div class="panel"><p class="warn">HFH-Bot: peak-bot.js fehlt.</p></div></div>', bind() {}};
+  : {html: () => '<div class="pk-page"><div class="panel"><p class="warn">HFH-Bot: peak-bot.js fehlt.</p></div></div>', bind() {}});
 // ------------------------------------------------------------- Team Coach (peak-coach.js, like the CC-Simulator's Team Coach, 12.11.2026)
 // a wizard with 8 steps; the old one-page coach below (coachHtml/runCoach) stays as the fallback when the file is missing
-const PCM = HFH.peakCoach ? HFH.peakCoach({D, META, S, nameTr: n => nameTr(n), esc, clone, ch, short, baseUp, store, INVM, ROLE_COL, toast: (m, s) => toast(m, s),
+let PCM = null;
+const coachM = () => PCM || (PCM = HFH.peakCoach ? HFH.peakCoach({D, META, S, nameTr: n => nameTr(n), esc, clone, ch, short, baseUp, store, INVM, ROLE_COL, toast: (m, s) => toast(m, s),
   pchip: id => pchip(id), headOf: id => headOf(id), subPair: (a, b) => subPair(a, b), coachAv: (co, c) => coachAv(co, c), coachOf: c => coachOf(c),
   ranking: () => ranking(), withCheer: t => withCheer(t), series: (A, B, n, r, s0, f) => series(A, B, n, r, s0, f), rulesNow: () => rulesNow(),
   teamRating: T => teamRating(T), engineTeam: T => engineTeam(T), build: id => build(id), okChar: c => okChar(c), swapIds: (X, o, i) => swapIds(X, o, i), ratingOf: p => ratingOf(p),
@@ -13367,7 +13515,7 @@ const PCM = HFH.peakCoach ? HFH.peakCoach({D, META, S, nameTr: n => nameTr(n), e
   applyInvSide: side => { if (side === 'mine') return applyInv(); const T = S[side]; if (!T) return 0; let n = 0;
     for (const k of Object.keys(T.slots)) if (T.slots[k] && INVM.owns(T.slots[k].id)) { T.slots[k] = INVM.build(T.slots[k].id); n++; }
     if (T.libero && INVM.owns(T.libero.id)) { T.libero = INVM.build(T.libero.id); n++; }
-    T.bench = (T.bench || []).map(p => p && INVM.owns(p.id) ? (n++, INVM.build(p.id)) : p); S.result = null; saveTeams(); return n; }}) : null;
+    T.bench = (T.bench || []).map(p => p && INVM.owns(p.id) ? (n++, INVM.build(p.id)) : p); S.result = null; saveTeams(); return n; }}) : null);
 function applyInv() {
   const T = S.mine; if (!T) return 0;
   let n = 0;
@@ -13403,7 +13551,7 @@ function pickOpp(j) { if (S.prof === 'best') S.prof = 'acc'; const c = META.def[
 const TABS = [['meta', 'Meta'], ['match', 'Aufstellung'], ['inv', 'Inventar'], ['better', 'Verbessern'], ['coach', 'Team Coach'], ['tier', 'Tierlist'], ['pot', 'Potentials'], ['bot', 'HFH-Bot'], ['rules', 'Regeln']];
 function renderNav() {
   $('#snav').innerHTML = `<div class="logo"><span>HFH</span>Peak Challenge</div>${TABS.map(([k, l]) => `<button type="button" data-nav="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${l}</button>`).join('')}<div class="snav-lang">${langDD()}</div><div class="snav-adv"><button type="button" id="advSw" class="sw ${S.adv ? 'on' : ''}" role="switch" aria-checked="${!!S.adv}" aria-labelledby="advLbl"><i></i></button><span id="advLbl">Erweiterter Modus</span></div><div class="snav-ver">Peak Challenge Simulator 1.1 · Engine ${esc(HFH.VERSION || '')}</div>`;
-  document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => { closeNav(); go(b.dataset.nav); }));
+  document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', e => { closeNav(); if (HFH.frisch && !e.isTrusted && b.dataset.nav === S.tab) { store.set('tab', S.tab); window.scrollTo(0, 0); return; } go(b.dataset.nav); }));
   $('#advSw').addEventListener('click', () => { S.adv = !S.adv; store.set('adv', S.adv); render(); toast(S.adv ? 'Erweiterter Modus an' : 'Erweiterter Modus aus', S.adv ? 'Satz-Regeln, Beispiel-Match, Wer schlägt wen, Spieler-Tabellen' : ''); const b = $('#advSw'); if (b) b.focus(); });
   bindLangDD();
 }
@@ -13430,16 +13578,18 @@ function render() {
   app.dataset.tab = S.tab === 'inv' ? 'inv' : 'pk-' + S.tab;
   if (S.tab !== 'inv') delete app.dataset.ivt;
   document.body.classList.toggle('mode-adv', !!S.adv);
-  renderNav();
-  const v = $('#view');
+  renderNav(); HFH.frisch = false;
+  const v = $('#view'), teil = HFH.teilVon(S.tab);
+  // peak-schlank: die Dateien dieser Ansicht kommen mit ihr (tools/peak/lader.js); bis dahin steht der Lade-Zustand da, bei einem Fehler ein Knopf
+  if (teil) { const tab = S.tab; HFH.warteAuf(v, S.lang, () => HFH.teil(teil), () => { if (S.tab === tab) render(); }); HFH.peakI18n(document.body, S.lang); return; }
   if (S.tab === 'meta') v.innerHTML = metaHtml();
   else if (S.tab === 'match') v.innerHTML = matchHtml();
   else if (S.tab === 'better') v.innerHTML = betterHtml();
-  else if (S.tab === 'coach') v.innerHTML = PCM ? PCM.html() : coachHtml();
+  else if (S.tab === 'coach') v.innerHTML = coachM() ? PCM.html() : coachHtml();
   else if (S.tab === 'tier') v.innerHTML = tierHtml();
   else if (S.tab === 'pot') v.innerHTML = HFH.peakPot ? HFH.peakPot.html() : '<div class="pk-page"><div class="panel"><p class="warn">peak-pot.js fehlt.</p></div></div>';
   else if (S.tab === 'inv') v.innerHTML = `<div class="grid"><section class="panel" id="side" aria-label="Inventar">${INVM.html()}</section></div>`;
-  else if (S.tab === 'bot') { v.innerHTML = BOTM.html();
+  else if (S.tab === 'bot') { v.innerHTML = botM().html();
     // the bot's zip (peak-bot-data.js) loads with this page; the "bot is missing" note stays hidden while it loads
     if (!HFH.BOT && !S.botTried) { S.botTried = true; document.body.classList.add('pk-botwait'); const done = () => { document.body.classList.remove('pk-botwait'); if (S.tab === 'bot') render(); }; HFH.lazy('peak-bot-data.js').then(done, done); } }
   else v.innerHTML = rulesHtml();
@@ -13807,19 +13957,22 @@ function openBestWhy(key) {
     <p class="hint basic"><span>${B.mode === 'atk' ? 'Siegquote gegen alle Meta-Verteidigungen' : 'Gehaltene Meta-Angriffe'}:</span> <b data-noi18n>${pct(r.w)}</b></p>
     <p class="hint basic"><span>Gegner</span> <b data-noi18n>${r.n}</b> · <span>Teams mit dieser Specialty</span> <b data-noi18n>${r.of}</b></p>`, null, `[data-bwhy="${key}"]`);
 }
+// peak-schlank: ein Fenster oder das spielbare Match braucht einen Teil, der noch nicht da ist: solange Lade-Zustand im Fenster
+function mitWarten(hol, title, fn, from) { let w; openWin('laden', title, '<div></div>', g => { w = g.querySelector('.gw-body').firstChild; }, from); HFH.warteAuf(w, S.lang, hol, () => { closeModal(); fn(); }); }
+const mitTeil = (teil, title, fn, from) => HFH.teilDa(teil) ? fn() : mitWarten(() => HFH.teil(teil), title, fn, from);
 function bindProf() {
   document.querySelectorAll('[data-prof]').forEach(b => b.addEventListener('click', () => { if (b.dataset.prof !== S.prof) profSwitch(b.dataset.prof); }));
   document.querySelectorAll('[data-bmode]').forEach(b => b.addEventListener('click', () => { if (S.busy) return; S.best.mode = b.dataset.bmode; store.set('best', S.best); loadBest(); render(); const f = $(`[data-bmode="${S.best.mode}"]`); if (f) f.focus(); }));
   document.querySelectorAll('[data-best]').forEach(b => b.addEventListener('click', () => { if (S.busy) return; const [pool, spec] = b.dataset.best.split(':'); S.best.pool = pool; S.best.spec = spec; store.set('best', S.best); loadBest(); render(); toast(bestName(S.best)); const f = $(`[data-best="${pool}:${spec}"]`); if (f) f.focus(); }));
-  document.querySelectorAll('[data-bwhy]').forEach(b => b.addEventListener('click', () => openBestWhy(b.dataset.bwhy)));
+  document.querySelectorAll('[data-bwhy]').forEach(b => b.addEventListener('click', () => mitTeil('meta', 'Warum dieses Team?', () => openBestWhy(b.dataset.bwhy), `[data-bwhy="${b.dataset.bwhy}"]`)));
   const tl = $('#bestToLab'); if (tl) tl.addEventListener('click', () => { if (S.busy) return; store.set('lab.mine', {t: S.mine, n: S.mineName}); store.set('lab.opp', {t: S.opp, n: S.oppName}); S.prof = 'lab'; S.result = null; render(); toast('Ins Testlabor kopiert', nameTr(S.side === 'opp' ? S.oppName : S.mineName)); });
 }
 // the match view like the CC-Simulator's (peak-play.js on HFH.PvP.runG from peak-pvpg.js, 12.11.2026): your team against the
 // opponent, to watch (Auto) or to play yourself (serve, attack, block), one set to 5 points, no clock
 function openPlay() {
   if (!S.mine || !S.opp) return;
-  // the 3D view (peak-3d.js) loads on demand; the match opens once it is there (or could not be loaded: then without 3D, as before)
-  if (!HFH.P3D && !S.p3dTried) { if (S.p3dWait) return; S.p3dWait = true; const done = () => { S.p3dWait = false; S.p3dTried = true; openPlay(); }; HFH.lazy('peak-3d.js').then(done, done); return; }
+  // the 3D view (peak-3d.js) loads on demand: here only when 3D is on; the match opens once it is there (or could not be loaded: then without 3D, as before)
+  if (HFH.PKPLAY.d3 && HFH.PKPLAY.d3() && !HFH.P3D && !S.p3dTried) { const go3 = () => { S.p3dTried = true; }; return mitWarten(() => HFH.lazy('peak-3d.js').then(go3, go3), 'Match', openPlay, '#sbPlay'); }
   HFH.LANG = S.lang; if (!HFH.tr) HFH.tr = t => HFH.peakTr(t, S.lang);   // peak-play.js asks HFH.tr for the 3D button's On / Off
   HFH.PKPLAY.open({D, team: Object.assign(engineTeam(S.mine), {cheer: CHEER}), opp: Object.assign(clone(S.opp), {cheer: CHEER}), rules: rulesNow(),
     name: nameTr(S.mineName || 'Dein Team'), oppName: nameTr(S.oppName || 'Gegner'), onClose: () => { const b = $('#sbPlay'); if (b) b.focus(); }});
@@ -14260,7 +14413,7 @@ async function teamFromLink() {
   try { const o = await unpackTeam(code), which = o.side === 'opp' ? 'opp' : 'mine';
     S[which] = fromCC(o); if (which === 'opp') S.opp.subs = [];
     S[which === 'mine' ? 'mineName' : 'oppName'] = (o.name || 'Team') + ' (Link)'; S.side = which; S.result = null; saveTeams();
-    S.tab = 'lineup'; store.set('tab', 'lineup'); render(); toast(HFH.peakTr('Team aus dem Link geladen', S.lang)); }
+    S.tab = 'match'; store.set('tab', 'match'); render(); toast(HFH.peakTr('Team aus dem Link geladen', S.lang)); }
   catch (e) { toast(HFH.peakTr('Der Team-Link ist kaputt.', S.lang)); }
 }
 function openIO() {
@@ -14743,7 +14896,7 @@ function bind() {
   on('#sbRate', 'click', openRating);
   on('#sbSpecV', 'click', () => openSpecWin('mine'));
   on('#sbOppV', 'click', () => openSpecWin('opp'));
-  on('#sbPlay', 'click', () => HFH.PKPLAY && HFH.PvP && HFH.PvP.prototype.runG ? openPlay() : startMatch());
+  on('#sbPlay', 'click', () => mitTeil('play', 'Match', () => HFH.PKPLAY && HFH.PvP && HFH.PvP.prototype.runG ? openPlay() : startMatch(), '#sbPlay'));
   on('#sbCheer', 'click', openCheer);
   on('#sbSet', 'click', openSet);
   on('#sbRot', 'click', rotateTeam);
@@ -14787,8 +14940,7 @@ function init() {
   });
   // the language was changed in another tab of the hub (Wiki, CC-Simulator, start page)
   window.addEventListener('storage', e => { if (e.key !== 'hfh:lang') return; const h = hubLang(); if (!h || h === (S.lang === 'de' ? 'de' : 'en')) return; S.lang = h; store.set('lang', h); render(); if (HFH.PKPLAY && HFH.PKPLAY.relang) { HFH.LANG = h; HFH.PKPLAY.relang(); } });
-  render();
-  teamFromLink();
+  HFH.start(() => { render(); teamFromLink(); });
 }
 // 19.12.2026 (hub only): peak-drag.js (Spieler auf dem Spielfeld ziehen und tauschen) braucht den Seitenzustand
 HFH.peakDrag = {S, memberAt, ch, short, markChanged, render, toast};
@@ -14797,12 +14949,14 @@ HFH.peakGearApi = {S, D, META, INVM, store, ch, short, headOf, ranking, withChee
 init();
 })();
 </script>
-<link rel="stylesheet" href="peak-why.css"><script src="peak-why.js"></script><script src="peak-fit-data.js"></script><script src="peak-fit.js"></script><link rel="stylesheet" href="peak-up-v3.css">
-<link rel="stylesheet" href="peak-mobile.css"><script src="peak-up-v3.js"></script>
-<script src="peak-bnav.js"></script><script src="peak-drag.js?v=1"></script><script src="peak-gear.js?v=2"></script><script src="memcond-data.js"></script><script src="memwhy.js"></script><script src="teamwhy.js"></script><script src="../com/lib.js?v=1"></script><script src="comtake.js?v=1"></script>
+<link rel="stylesheet" data-href="peak-why.css"><link rel="stylesheet" data-href="peak-up-v3.css">
+<link rel="stylesheet" href="peak-mobile.css">
+<script src="peak-bnav.js"></script><script src="peak-drag.js?v=1"></script><script src="peak-gear.js?v=2"></script>
 <script>/* 28.11.2026: texts of the team rating like the game (bonds, cheers) */
 if (window.HFH && HFH.peakAdd) HFH.peakAdd({
   'Einsatz-Bonds': 'Deployment bonds', 'Cheers': 'Cheers',
+  'Zum Inventar': 'To the inventory', 'nichts': 'nothing',
+  '3D konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.': 'The 3D view could not be loaded. Check your connection and try again.',
   // 10.12.2026: texts of the Rules page and the tier list that stayed German in the other languages
   ': höchstens 10 % Asse, 43 % schlechte Annahmen, 40 % Angriffspunkte und 40 % Blockpunkte pro Aktion. Das war bisher eine Schätzung.': ': at most 10 % aces, 43 % bad receives, 40 % attack points and 40 % block points per action. That used to be an estimate.',
   'Seit dem 22.11.2026 sind die Chancen bei Block, Annahme nach einem Block und Aufschlag-Annahme an vier mitgeschnittenen Peak-Matches gemessen (4.810 Ballkontakte).': 'Since 22 Nov 2026 the chances for block, receive after a block and serve receive are measured on four recorded Peak matches (4,810 ball contacts).',
@@ -14810,6 +14964,8 @@ if (window.HFH && HFH.peakAdd) HFH.peakAdd({
   'Rating wie im Spiel: Spieler, Einsatz-Bonds, Cheers (alle auf 6 Sternen, drei goldene eingesetzt) und Coach. Schneller Sieg ab 115 % des Gegner-Ratings.': 'Rating like the game: players, deployment bonds, cheers (all at 6 stars, three gold ones deployed) and coach. Quick win from 115 % of the opponent’s rating.'
 }, [], {
   'Deployment bonds': ['Liaisons de déploiement', 'Vínculos de alineación', 'Vínculos de escalação'],
+  'To the inventory': ['Vers l’inventaire', 'Al inventario', 'Para o inventário'], 'nothing': ['rien', 'nada', 'nada'],
+  'The 3D view could not be loaded. Check your connection and try again.': ['La 3D n’a pas pu être chargée. Vérifie ta connexion et réessaie.', 'No se pudo cargar el 3D. Revisa tu conexión e inténtalo de nuevo.', 'Não foi possível carregar o 3D. Verifique sua conexão e tente de novo.'],
   ': at most 10 % aces, 43 % bad receives, 40 % attack points and 40 % block points per action. That used to be an estimate.': [' : au plus 10 % d’aces, 43 % de mauvaises réceptions, 40 % de points d’attaque et 40 % de points de contre par action. C’était jusqu’ici une estimation.', ': como máximo 10 % de aces, 43 % de malas recepciones, 40 % de puntos de ataque y 40 % de puntos de bloqueo por acción. Hasta ahora era una estimación.', ': no máximo 10 % de aces, 43 % de recepções ruins, 40 % de pontos de ataque e 40 % de pontos de bloqueio por ação. Até agora era uma estimativa.'],
   'Since 22 Nov 2026 the chances for block, receive after a block and serve receive are measured on four recorded Peak matches (4,810 ball contacts).': ['Depuis le 22.11.2026, les chances au contre, à la réception après un contre et à la réception du service sont mesurées sur quatre matchs Peak enregistrés (4 810 touches de balle).', 'Desde el 22.11.2026, las probabilidades en el bloqueo, la recepción tras un bloqueo y la recepción del saque están medidas en cuatro partidos de Peak grabados (4.810 toques de balón).', 'Desde 22.11.2026, as chances no bloqueio, na recepção após um bloqueio e na recepção do saque são medidas em quatro partidas de Peak gravadas (4.810 toques na bola).'],
   'About the tier list': ['À propos de la tier list', 'Acerca de la tier list', 'Sobre a tier list'],

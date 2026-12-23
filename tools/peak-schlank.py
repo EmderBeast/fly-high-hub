@@ -29,6 +29,12 @@ jedem neuen Peak-Stand vom PC einmal laufen lassen:
    Drittel der Menge). Nach jeder Änderung an einer dieser Dateien das Skript laufen lassen. Beide Dateien bleiben im Browser, solange
    sich die Daten nicht ändern. Werkzeuge lesen die Seite über tools/peak/seite.cjs: dort steht wieder alles an seinem alten Platz.
 
+5. Teile: die Seite lädt zuerst nur, was der erste Blick braucht. Die Dateien der anderen Ansichten (Liste TEILE unten) kommen mit ihrer
+   Ansicht oder ihrem Knopf und im Leerlauf der Reihe nach. Das macht der Lader tools/peak/lader.js, den das Skript mit der Liste an
+   den Anfang der Seite setzt (HFH.start, HFH.teil, HFH.warteAuf, HFH.lazy); dazu die Stellen der Seite, die darauf warten (Liste
+   SEITE). Dateien, die nicht in der Liste stehen, lädt die Seite weiter gleich mit. Die Buff-Bilder aus art.js, die nur das spielbare
+   Match zeigt, gehören als peak/data/buff.<hash>.js zu dessen Teil.
+
 Der 3D-Zeichner peak-3d.js holt Modelle, Halle und Bewegungen aus /3d/, gemeinsam mit der CC-Seite (tools/gemeinsam.py).
 
 Ändert sich ein ausgelagerter Teil, bekommt er einen neuen Namen; der alte Name führt in _redirects zum neuen Stand. Findet das Skript
@@ -72,6 +78,79 @@ META_TAGS = ['peak-meta-li.js', 'peak-meta-time.js', 'peak-sub-fix.js', 'peak-me
 NOTE_RAW = 'Spieldaten (window.HFH_RAW)'
 NOTE_BASE = '/* Peak: Grundstand der Meta-Teams (window.PEAK_META); die Seite lädt den fertigen Stand data/meta.*.js, siehe tools/peak-schlank.py */\n'
 NOTE_META = 'Meta-Teams (window.PEAK_META), fertig zusammengerechnet aus peak-meta-li.js, ' + ', '.join([META_BASE] + META_TAGS[1:])
+
+# --- Teile der Seite (Stand 4.63.293). Reihenfolge = Reihenfolge, in der die Dateien früher auf der Seite standen
+LADER_JS = os.path.join(ROOT, '..', 'tools', 'peak', 'lader.js')
+LADER_A = '<!-- peak-lader: von tools/peak-schlank.py aus tools/peak/lader.js eingesetzt -->\n'
+LADER_Z = '<!-- /peak-lader -->\n'
+LADER_VOR = '</head><body>\n<!doctype html>'       # Ende des ersten Kopfs
+TEILE = {
+    'com': ['../com/lib.js', 'comtake.js'],
+    'meta': ['peak-matchups.css', 'peak-why.css', 'peak-up-v3.css', 'peak-bench-why.js', 'peak-tier-data-v2.js', 'peak-pot-data.js', 'peak-hb.js', 'peak-why.js',
+             'peak-fit-data.js', 'peak-fit.js', 'peak-up-v3.js', 'memcond-data.js', 'memwhy.js', 'teamwhy.js'],
+    'tier': ['peak-tier.css', 'peak-tier-look.css', 'peak-tier-data-v2.js', 'peak-pot-data.js', 'memcond-data.js', 'memwhy.js', 'teamwhy.js'],
+    'pot': ['peak-pot.css', 'peak-pot-data.js', 'peak-pot.js'],
+    'inv': ['peak-potread-data.js', 'peak-potread.js'],
+    'coach': ['peak-coach.css', 'peak-coach.js'],
+    'bot': ['peak-bot.js'],
+    'play': ['data/buff', 'peak-pvpg.js', 'peak-play.js'],
+}
+BUFF_RE = re.compile(r'^HFH\.BUFF_IMG = (\{[^\n]*\});\n', re.M)
+BUFF_NOTE = '// peak-schlank: HFH.BUFF_IMG (Buff-Bilder des spielbaren Matches) liegt in data/buff.*.js\n'
+LADER_ALT = re.compile(r'<script>/\* 10\.12\.2026: big files that the first view does not need load when they are needed: HFH\.lazy\(file\).*?</script>\n', re.S)
+VIEW_ALT = '    <div id="view"></div>\n'
+# der Platz der Community-Leiste (comtake.js, barHost) steht von Anfang an da: sonst rutscht die Seite um 8 Pixel, wenn das Skript kommt
+VIEW_NEU = '    <div id="comHost" data-noi18n="" style="padding: 0px clamp(10px, 2vw, 22px); margin-top: 8px;"></div>\n    <div id="view"></div>\n'
+D3_TEXT = '3D konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.'
+D3_EN = 'The 3D view could not be loaded. Check your connection and try again.'
+SEITE = [(VIEW_ALT, VIEW_NEU),
+    ("  tab: store.get('tab', 'meta'), pool:", "  tab: HFH.ziel || store.get('tab', 'meta'), pool:"),
+    # HFH-Bot und Team Coach entstehen beim ersten Zeichnen ihrer Ansicht
+    ("const BOTM = HFH.peakBot ? HFH.peakBot({esc,", "let BOTM = null;\nconst botM = () => BOTM || (BOTM = HFH.peakBot ? HFH.peakBot({esc,"),
+    ('peak-bot.js fehlt.</p></div></div>\', bind() {}};', 'peak-bot.js fehlt.</p></div></div>\', bind() {}});'),
+    ("const PCM = HFH.peakCoach ? HFH.peakCoach({D,", "let PCM = null;\nconst coachM = () => PCM || (PCM = HFH.peakCoach ? HFH.peakCoach({D,"),
+    ("S.result = null; saveTeams(); return n; }}) : null;\nfunction applyInv() {", "S.result = null; saveTeams(); return n; }}) : null);\nfunction applyInv() {"),
+    ("v.innerHTML = PCM ? PCM.html() : coachHtml();", "v.innerHTML = coachM() ? PCM.html() : coachHtml();"),
+    ("v.innerHTML = BOTM.html();", "v.innerHTML = botM().html();"),
+    # die Hülle klickt nach dem Laden auf die Unterseite, die schon da steht: nicht noch einmal zeichnen
+    ("b.addEventListener('click', () => { closeNav(); go(b.dataset.nav); }));",
+     "b.addEventListener('click', e => { closeNav(); if (HFH.frisch && !e.isTrusted && b.dataset.nav === S.tab) { store.set('tab', S.tab); window.scrollTo(0, 0); return; } go(b.dataset.nav); }));"),
+    ("  renderNav();\n  const v = $('#view');\n",
+     "  renderNav(); HFH.frisch = false;\n  const v = $('#view'), teil = HFH.teilVon(S.tab);\n"
+     "  // peak-schlank: die Dateien dieser Ansicht kommen mit ihr (tools/peak/lader.js); bis dahin steht der Lade-Zustand da, bei einem Fehler ein Knopf\n"
+     "  if (teil) { const tab = S.tab; HFH.warteAuf(v, S.lang, () => HFH.teil(teil), () => { if (S.tab === tab) render(); }); HFH.peakI18n(document.body, S.lang); return; }\n"),
+    ("function bindProf() {\n",
+     "// peak-schlank: ein Fenster oder das spielbare Match braucht einen Teil, der noch nicht da ist: solange Lade-Zustand im Fenster\n"
+     "function mitWarten(hol, title, fn, from) { let w; openWin('laden', title, '<div></div>', g => { w = g.querySelector('.gw-body').firstChild; }, from); HFH.warteAuf(w, S.lang, hol, () => { closeModal(); fn(); }); }\n"
+     "const mitTeil = (teil, title, fn, from) => HFH.teilDa(teil) ? fn() : mitWarten(() => HFH.teil(teil), title, fn, from);\nfunction bindProf() {\n"),
+    ("b.addEventListener('click', () => openBestWhy(b.dataset.bwhy)));",
+     "b.addEventListener('click', () => mitTeil('meta', 'Warum dieses Team?', () => openBestWhy(b.dataset.bwhy), `[data-bwhy=\"${b.dataset.bwhy}\"]`)));"),
+    ("  // the 3D view (peak-3d.js) loads on demand; the match opens once it is there (or could not be loaded: then without 3D, as before)\n"
+     "  if (!HFH.P3D && !S.p3dTried) { if (S.p3dWait) return; S.p3dWait = true; const done = () => { S.p3dWait = false; S.p3dTried = true; openPlay(); }; HFH.lazy('peak-3d.js').then(done, done); return; }\n",
+     "  // the 3D view (peak-3d.js) loads on demand: here only when 3D is on; the match opens once it is there (or could not be loaded: then without 3D, as before)\n"
+     "  if (HFH.PKPLAY.d3 && HFH.PKPLAY.d3() && !HFH.P3D && !S.p3dTried) { const go3 = () => { S.p3dTried = true; }; return mitWarten(() => HFH.lazy('peak-3d.js').then(go3, go3), 'Match', openPlay, '#sbPlay'); }\n"),
+    # der Reiter der Aufstellung heißt „match“; mit „lineup“ zeigte ein Team-Link außerhalb der Hülle die Regeln
+    ("S.tab = 'lineup'; store.set('tab', 'lineup'); render();", "S.tab = 'match'; store.set('tab', 'match'); render();"),
+    ("on('#sbPlay', 'click', () => HFH.PKPLAY && HFH.PvP && HFH.PvP.prototype.runG ? openPlay() : startMatch());",
+     "on('#sbPlay', 'click', () => mitTeil('play', 'Match', () => HFH.PKPLAY && HFH.PvP && HFH.PvP.prototype.runG ? openPlay() : startMatch(), '#sbPlay'));"),
+    ("  render();\n  teamFromLink();\n}", "  HFH.start(() => { render(); teamFromLink(); });\n}"),
+    # Texte: zwei standen nur in peak-bot.js, dazu die Meldung von peak-play.js
+    ("  'Einsatz-Bonds': 'Deployment bonds', 'Cheers': 'Cheers',\n",
+     f"  'Einsatz-Bonds': 'Deployment bonds', 'Cheers': 'Cheers',\n  'Zum Inventar': 'To the inventory', 'nichts': 'nothing',\n  '{D3_TEXT}': '{D3_EN}',\n"),
+    ("  'Deployment bonds': ['Liaisons de déploiement', 'Vínculos de alineación', 'Vínculos de escalação'],\n",
+     "  'Deployment bonds': ['Liaisons de déploiement', 'Vínculos de alineación', 'Vínculos de escalação'],\n"
+     "  'To the inventory': ['Vers l’inventaire', 'Al inventario', 'Para o inventário'], 'nothing': ['rien', 'nada', 'nada'],\n"
+     f"  '{D3_EN}': ['La 3D n’a pas pu être chargée. Vérifie ta connexion et réessaie.', 'No se pudo cargar el 3D. Revisa tu conexión e inténtalo de nuevo.', 'Não foi possível carregar o 3D. Verifique sua conexão e tente de novo.'],\n")]
+# peak-play.js: 3D kommt erst, wenn es eingeschaltet ist; der Knopf zeigt „…“, solange die Datei lädt
+PLAY = [("const saveSettings = () => store.set('settings', settings);\n", "const saveSettings = () => store.set('settings', settings);\nPLAY.d3 = () => !!settings.d3;   // peak-schlank: die Seite holt peak-3d.js nur, wenn 3D an ist\n"),
+    ("  sh.querySelector('#shD3').addEventListener('click', () => { set3D(!settings.d3); sync3(); });\n",
+     "  sh.querySelector('#shD3').addEventListener('click', async e => {\n"
+     "    const b = e.currentTarget, on = !settings.d3, m = M; if (b.disabled) return;\n"
+     "    if (on && !HFH.P3D && HFH.lazy) { b.disabled = true; b.textContent = '…'; try { await HFH.lazy('peak-3d.js'); } catch (x) { /* Meldung unten */ } b.disabled = false;\n"
+     f"      if (!HFH.P3D) {{ sync3(); const t = '{D3_TEXT}'; toastP(HFH.tr ? HFH.tr(t) : t); return; }}\n"
+     "      if (M !== m) return; }\n"
+     "    set3D(on); sync3();\n"
+     "  });\n")]
 
 CHECK = '--check' in sys.argv
 offen = []    # mit --check: was zu schreiben wäre
@@ -247,6 +326,63 @@ def daten(s):
     return s
 
 
+# ---------------------------------------------------------------- 5. Teile
+def stellen(s, liste, name):
+    """Alle Stellen einer Liste ersetzen; fehlt eine, bleibt alles, wie es ist (None)."""
+    fehlt = [alt for alt, neu in liste if s.count(neu) != 1 and s.count(alt) != 1]
+    if fehlt:
+        print(f'Teile: {len(fehlt)} Stellen in {name} nicht gefunden, die Seite lädt weiter alles auf einmal (Skript an den neuen Stand anpassen): ' + ' | '.join(x.strip()[:90] for x in fehlt))
+        return None
+    for alt, neu in liste:
+        if s.count(neu) != 1:
+            s = s.replace(alt, neu)
+    return s
+
+
+def teile(s):
+    """Skripte und Stylesheets der anderen Ansichten aus der Seite nehmen und dem Lader geben."""
+    play = os.path.join(ROOT, 'peak-play.js')
+    t, p = stellen(s, SEITE, 'peak/index.html'), stellen(lies(play), PLAY, 'peak-play.js')
+    if t is None or p is None:
+        return s
+    schreib(play, p)
+    s = LADER_ALT.sub('', t, 1)
+    a, z = s.find(LADER_A), s.find(LADER_Z)
+    bisher = json.loads(re.search(r'const TEILE = (\{.*?\});', s[a:z]).group(1)) if a >= 0 else {}
+    adresse = {u.split('?')[0]: u for liste in bisher.values() for u in liste}
+    s = s[:a] + s[z + len(LADER_Z):] if a >= 0 else s
+    m = BUFF_RE.search(s)
+    if m:
+        adresse['data/buff'] = put('buff', m.group(0), 'Buff-Bilder des spielbaren Matches (HFH.BUFF_IMG)')
+        s = s[:m.start()] + BUFF_NOTE + s[m.end():]
+    else:
+        adresse['data/buff'] = next((u for k, u in adresse.items() if k.startswith('data/buff.')), None)
+    liste, weg = {}, 0
+    for name, dateien in TEILE.items():
+        liste[name] = []
+        for f in dateien:
+            q = re.escape(f) + r'(?:\?[^"]*)?'
+            js, css = re.search(rf'<script src="({q})"></script>', s), re.search(rf'<link rel="stylesheet" href="({q})">', s)
+            if js:
+                adresse[f], s, weg = js.group(1), s.replace(js.group(0), ''), weg + 1
+            elif css:                                    # das Stylesheet behält seinen Platz, der Lader schaltet es ein
+                adresse[f], s, weg = css.group(1), s.replace(css.group(0), f'<link rel="stylesheet" data-href="{css.group(1)}">'), weg + 1
+            if not adresse.get(f):
+                print(f'Teile: {f} steht nicht mehr auf der Seite, fehlt im Teil „{name}“ (Liste TEILE anpassen)')
+                offen.append(f'TEILE: {f}')
+                continue
+            liste[name].append(adresse[f])
+    kopf, rest = s.split(LADER_VOR, 1)
+    vor = ''.join(f'<link rel="preload" as="{"style" if m.group(1) else "script"}" href="{m.group(1) or m.group(2)}">'
+                  for m in re.finditer(r'<link rel="stylesheet" href="([^"]+)">|<script src="([^"]+)"></script>', rest))
+    bilder_hb = sorted(set(re.findall(r'/cc/img/x/[0-9a-f]{12}\.\w+', lies(os.path.join(ROOT, 'peak-hb.js')))))
+    j = lambda o: json.dumps(o, separators=(',', ':'), ensure_ascii=False)
+    lader = lies(LADER_JS).replace('const TEILE = {};', f'const TEILE = {j(liste)};').replace('const BILDER = [];', f'const BILDER = {j(bilder_hb)};')
+    s = kopf + LADER_A + vor + '\n<script>' + lader + '</script>\n' + LADER_Z + LADER_VOR + rest
+    print('Teile: ' + (f'{weg} Dateien kommen erst mit ihrer Ansicht' if weg else 'schon aufgeteilt'))
+    return s
+
+
 def main():
     umzug()
     for name in FILES:
@@ -259,6 +395,7 @@ def main():
     s = halbbilder(s)
     s = changelog(s)
     s = daten(s)
+    s = teile(s)
     schreib(HTML, s)
     adressen3d()
     print(f'peak/index.html: {vorher / 1e6:.2f} MB -> {len(s.encode("utf8")) / 1e6:.2f} MB')

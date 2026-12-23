@@ -103,7 +103,8 @@ function controller() {
     nPlayers: () => 8,
     hasInv: () => { const v = invData(); return v.pots.length > 0 || Object.keys(v.mems).length > 0; },
     invHint: () => T('Für „aus deinem Inventar“ trag unter „Inventar“ deine Teile und Memories ein (oder hol dein Konto aus dem HFH Client). Ohne sie rechnet die Seite nur „allgemein“.', 'For “from your inventory” enter your pieces and memories under “Inventory” (or take your account from the HFH Client). Without them the page only calculates “in general”.'),
-    load: () => Promise.all([load('/pot/data.js'), load('/pot/mem-data.js')]),
+    // peak-pot-data.js: gehört zum Teil der Ansicht Potentials und ist beim ersten Antippen vielleicht noch nicht da (tools/peak/lader.js)
+    load: () => Promise.all([load('/pot/data.js'), load('/pot/mem-data.js'), window.PEAK_POT || !HFH.lazy ? null : HFH.lazy('peak-pot-data.js')]),
     makeEnv: async side => makeEnv(side),
     name: id => short(id), memName: id => (D.memById[id] || {}).name || String(id),
     head: id => { try { return headOf(id); } catch (e) { return ''; } },

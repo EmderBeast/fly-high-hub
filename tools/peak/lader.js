@@ -1,0 +1,147 @@
+/* Peak-Lader (23.12.2026): Die Seite lädt in Teilen. Quelle: tools/peak/lader.js, eingesetzt von tools/peak-schlank.py; hier nichts ändern.
+ * Zuerst kommt nur, was der erste Blick braucht. Die Dateien der anderen Ansichten (TEILE) kommen mit ihrer Ansicht oder ihrem Knopf und,
+ * wenn das Netz still ist, nacheinander im Leerlauf: so sind sie beim Tippen schon da und auch ohne Netz (sw.js merkt sich jede geladene
+ * Datei). Im Datensparmodus (navigator.connection.saveData) kommt nichts auf Vorrat.
+ *   HFH.start(fn)       erste Zeichnung, sobald die Seite geladen ist (vorher gezeichnete Bilder hielten das load-Ereignis und damit die Hülle auf)
+ *   HFH.teil(name)      Dateien eines Teils holen und der Reihe nach starten -> Promise; HFH.teilDa(name); HFH.teilVon(reiter) = Teil, der noch fehlt
+ *   HFH.warteAuf(...)   Lade-Zustand zeichnen, bei einem Fehler Meldung und Knopf zum Wiederholen
+ *   HFH.lazy(datei)     eine einzelne Datei jetzt; HFH.lazyIdle(datei) am Ende des Leerlaufs */
+(function () {
+'use strict';
+const W = window, D = document, H = W.HFH || (W.HFH = {});
+const TEILE = {};
+const BILDER = [];
+const ANSICHT = {meta: 'meta', inv: 'inv', coach: 'coach', tier: 'tier', pot: 'pot', bot: 'bot'};   // Reiter -> Teil, ohne den er sich nicht zeichnen lässt
+const LEERLAUF = ['meta', 'play', 'coach', 'tier', 'inv', 'pot', 'bot'];
+const TXT = {
+  de: ['Lädt …', 'Dieser Teil konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.', 'Noch einmal versuchen'],
+  en: ['Loading …', 'This part could not be loaded. Check your connection and try again.', 'Try again'],
+  es: ['Cargando …', 'No se pudo cargar esta parte. Revisa tu conexión e inténtalo de nuevo.', 'Intentar de nuevo'],
+  fr: ['Chargement …', 'Cette partie n’a pas pu être chargée. Vérifie ta connexion et réessaie.', 'Réessayer'],
+  pt: ['Carregando …', 'Não foi possível carregar esta parte. Verifique sua conexão e tente de novo.', 'Tentar de novo']
+};
+const warte = ms => new Promise(ok => setTimeout(ok, ms));
+const merker = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const spart = () => { const c = navigator.connection; return !!(c && c.saveData); };
+
+const st = D.createElement('style');
+st.textContent = `#view:empty { min-height: 72vh; display: grid; place-items: center; }
+.pk-laden { min-height: 72vh; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; outline: none; }
+.gw-body .pk-laden { min-height: 40vh; }
+.pk-laden p { margin: 0; max-width: 34em; }
+#view:empty::before, .pk-laden i { content: ""; width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .22); border-top-color: #6fd3ff; animation: pk-dreh .8s linear infinite; }
+@keyframes pk-dreh { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #view:empty::before, .pk-laden i { animation-duration: 4s; } }`;
+D.head.appendChild(st);
+
+// ---- Dateien: holen (lädt nur, mehrere gleichzeitig) und starten (Skript ausführen, Stylesheet an seinem Platz einschalten)
+const geholt = {}, gestartet = {};
+const kannHolen = (() => { try { return D.createElement('link').relList.supports('preload'); } catch (e) { return false; } })();
+const istCss = u => /\.css(\?|$)/.test(u);
+function hole(u, leise) {
+  return geholt[u] || (geholt[u] = !kannHolen ? Promise.resolve() : new Promise((ok, no) => {
+    const l = D.createElement('link'); l.rel = 'preload'; l.as = istCss(u) ? 'style' : 'script'; if (leise) l.fetchPriority = 'low';
+    // beim neuen Versuch ohne preload: Chrome merkt sich ein gescheitertes für diese Adresse und fragt nicht noch einmal
+    l.onload = () => ok(); l.onerror = () => { geholt[u] = Promise.resolve(); l.remove(); no(new Error(u)); };
+    l.href = u; D.head.appendChild(l);
+  }));
+}
+function starte(u) {
+  return gestartet[u] || (gestartet[u] = new Promise((ok, no) => {
+    const css = istCss(u), x = css ? D.querySelector(`link[data-href="${u}"]`) || D.createElement('link') : D.createElement('script');
+    x.onload = () => ok();
+    x.onerror = () => { delete gestartet[u]; if (css) x.removeAttribute('href'); else x.remove(); no(new Error(u)); };
+    if (css) { x.rel = 'stylesheet'; x.href = u; } else x.src = u;
+    if (!x.isConnected) D.head.appendChild(x);
+  }));
+}
+
+// ---- Teile
+const gelesen = new Promise(ok => { if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', () => ok(), {once: true}); else ok(); });
+const frei = () => new Promise(ok => { if (W.requestIdleCallback) requestIdleCallback(() => ok(), {timeout: 3000}); else setTimeout(ok, 200); });
+const versprochen = {}, eilt = {}, da = {};
+H.teil = (n, leise) => {
+  if (!leise) eilt[n] = true;
+  return versprochen[n] || (versprochen[n] = (async () => {
+    try {
+      const liste = TEILE[n] || [];
+      await Promise.all(liste.map(u => gestartet[u] || hole(u, leise)));
+      await gelesen;
+      for (const u of liste) { if (!eilt[n] && !gestartet[u]) await frei(); await starte(u); }
+      da[n] = true;
+    } catch (e) { delete versprochen[n]; throw e; }
+  })());
+};
+H.teilDa = n => !!da[n];
+H.teilVon = tab => { const n = ANSICHT[tab]; return n && !da[n] ? n : null; };
+H.lazy = u => gelesen.then(() => starte(u));
+H.warteAuf = (el, lang, hol, fertig) => {
+  const t = TXT[lang] || TXT.en;
+  const los = nochmal => {
+    el.innerHTML = '<div class="pk-laden" role="status" tabindex="-1" data-noi18n><i></i><p>' + t[0] + '</p></div>';
+    const b = el.firstChild; if (nochmal) b.focus({preventScroll: true});
+    hol().then(() => { if (b.isConnected) fertig(); }, () => {
+      if (!b.isConnected) return;
+      b.setAttribute('role', 'alert'); b.innerHTML = '<p>' + t[1] + '</p><button type="button" class="btn">' + t[2] + '</button>';
+      b.querySelector('button').addEventListener('click', () => los(true));
+    });
+  };
+  los();
+};
+
+// ---- Welche Unterseite wird verlangt? Die Hülle klickt sie erst nach dem Laden an; hier steht sie schon vorher, damit gleich die richtige kommt:
+// window.hfhZiel der Hülle (index.html), beim ersten Rahmen sonst die Adresse, mit der der Hub geöffnet wurde. Mit Team-Link immer die Aufstellung.
+const SEITE = {meta: 'meta', lineup: 'match', inventory: 'inv', improve: 'better', 'ai-coach': 'coach', tierlist: 'tier', potentials: 'pot', 'hfh-bot': 'bot', rules: 'rules',
+  aufstellung: 'match', inventar: 'inv', verbessern: 'better', regeln: 'rules'};
+H.ziel = (() => {
+  if (/[?&]team=/.test(location.search)) return 'match';
+  try {
+    const p = parent; if (p === W) return null;
+    let h = p.hfhZiel || ''; p.hfhZiel = '';
+    if (!h && !p.__pkZiel) h = p.performance.getEntriesByType('navigation')[0].name.split('#')[1] || '';
+    p.__pkZiel = 1;
+    const m = /^#?\/?peak\/([\w-]+)/.exec(h); return (m && SEITE[m[1]]) || null;
+  } catch (e) { return null; }
+})();
+// den Teil der ersten Ansicht sofort mitholen
+let erste = H.ziel; if (!erste) try { erste = JSON.parse(merker((merker('peakh:on') ? 'peakh.' : 'peak.') + 'tab')); } catch (e) { /* nichts gemerkt */ }
+if (ANSICHT[erste || 'meta']) H.teil(ANSICHT[erste || 'meta']).catch(() => { /* die Ansicht zeigt den Fehler */ });
+
+// ---- erster Blick
+let zeichne = null, angefangen = false;
+H.start = fn => { zeichne = fn; if (D.readyState === 'complete') beginne(); };
+function beginne() {
+  if (angefangen) return; angefangen = true;
+  if (!zeichne) return kaputt();
+  zeichne(); vorrat();
+  // Bis zur ersten Berührung ist die Ansicht frisch: klickt die Hülle auf die Unterseite, die schon da steht, wird nicht noch einmal gezeichnet
+  H.frisch = true; for (const t of ['pointerdown', 'keydown']) W.addEventListener(t, () => { H.frisch = false; }, {capture: true, once: true});
+}
+W.addEventListener('load', beginne);
+gelesen.then(() => warte(3000)).then(() => { if (zeichne) beginne(); });     // falls eine Nebendatei hängt
+// Eine Datei des ersten Blicks fehlt: die Seite kann nicht starten
+function kaputt() {
+  const v = D.getElementById('view'); if (!v) return;
+  let l = null; try { l = JSON.parse(merker('peak.lang')) || (/de/.test(merker('hfh:lang')) ? 'de' : null); } catch (e) { /* nichts gemerkt */ }
+  let erst = true; H.warteAuf(v, l, () => { if (erst) { erst = false; return Promise.reject(new Error('start')); } location.reload(); return new Promise(() => {}); }, () => {});
+  try { if (parent !== W) parent.document.getElementById('load').classList.remove('on'); } catch (e) { /* nicht in der Hülle */ }   // sonst verdeckt „Lädt“ der Hülle den Knopf
+}
+
+// ---- Vorrat: zum ersten Blick gehört noch der Knopf „Share & get help“; alles andere im Leerlauf, zuletzt die Bilder der Meta-Teams und 3D
+let zuletzt = 0; try { new PerformanceObserver(() => { zuletzt = performance.now(); }).observe({type: 'resource'}); } catch (e) { /* ältere Browser */ }
+async function still() {
+  zuletzt = performance.now(); const bis = zuletzt + 20000;
+  do await warte(250); while (performance.now() < bis && (performance.now() - zuletzt < 800 || [...D.images].some(i => !i.complete && i.loading !== 'lazy')));
+}
+const spaeter = new Set(); let ausgeruht = false;
+const holeSpaeter = async () => { for (const u of spaeter) { spaeter.delete(u); await frei(); await H.lazy(u).catch(() => {}); } };
+H.lazyIdle = u => { if (gestartet[u] || spart()) return; spaeter.add(u); if (ausgeruht) holeSpaeter(); };
+async function vorrat() {
+  H.teil('com').catch(() => { /* beim nächsten Besuch */ });
+  await still(); if (spart()) return;
+  for (const n of LEERLAUF) { await frei(); await H.teil(n, true).catch(() => { /* kommt mit der Ansicht */ }); }
+  const rest = BILDER.slice(), lade = async () => { while (rest.length) { const i = new Image(); i.fetchPriority = 'low'; await new Promise(ok => { i.onload = i.onerror = ok; i.src = rest.shift(); }); } };
+  await Promise.all([lade(), lade(), lade(), lade()]);
+  ausgeruht = true; holeSpaeter();
+}
+})();

@@ -20,9 +20,9 @@ const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; char
 const PACK = new Set(['.html', '.js', '.css', '.json', '.svg']), packs = new Map();
 const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const packe = (f) => { let b = packs.get(f); if (!b) packs.set(f, b = zlib.brotliCompressSync(fs.readFileSync(f), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } })); return b; };
-// zählt in der Peak-Seite mit, wie oft die Ansicht gezeichnet wird (ohne Lade-Tafel)
-const ZAEHLER = `<script>window.__gezeichnet = 0; document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('view'), zahl = () => { const e = v.firstElementChild; if (e && !e.matches('.pk-laden')) window.__gezeichnet++; };
-  zahl(); new MutationObserver(l => { if (l.some(m => m.addedNodes.length)) zahl(); }).observe(v, {childList: true}); });</script>`;
+// zählt in der Peak-Seite mit, wie oft die Ansicht gezeichnet wird (jedes Mal ein neues erstes Element; ohne Lade-Tafel)
+const ZAEHLER = `<script>window.__gezeichnet = 0; document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('view'); let alt = null;
+  const zahl = () => { const e = v.firstElementChild; if (e && e !== alt && !e.matches('.pk-laden')) { alt = e; window.__gezeichnet++; } }; zahl(); new MutationObserver(zahl).observe(v, {childList: true}); });</script>`;
 let holte = [], bremse = null;   // bremse(Pfad) -> Millisekunden Verzögerung, -1 = Verbindung reißt ab
 const server = http.createServer(async (q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
