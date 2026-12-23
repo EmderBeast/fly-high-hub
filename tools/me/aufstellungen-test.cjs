@@ -1,5 +1,5 @@
-/* „Worauf sparen?“ rechnet mit den Aufstellungen aus dem Spiel, und zwar mit denen des Kontos, das zuletzt übernommen wurde (23.12.2026).
-   node tools/me/aufstellungen-test.cjs [hub-root]   (braucht playwright, rund 15 s)
+/* „Worauf sparen?“ rechnet mit den Aufstellungen aus dem Spiel, auch noch, nachdem Peak den Mitschnitt übernommen hat (23.12.2026).
+   node tools/me/aufstellungen-test.cjs [hub-root]   (braucht playwright, rund 20 s)
    Der Sparplan las die Aufstellungen nur aus dem Mitschnitt für Peak. Den löscht Peak, sobald es ihn übernommen hat: Danach rechnete der Plan mit
    Meta-Teams und konnte Karten zum Tauschen vorschlagen, die im eigenen Team stehen. Beide Konten hier sind erfunden. */
 "use strict";
@@ -48,15 +48,18 @@ const A = konto(1, 1766300000000, [3, 3, 3, 5], EINS, ZWEI), B = konto(2, 176648
   await cc(); await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), ALT);
   o = await sparen(); ok(wie(o, ZWEI, EINS, 4), "einen älteren Mitschnitt geladen: der zählt, nicht die übrigen Tabs vom neueren", o);
 
-  await cc();   // zweiter Account als Datei übernommen, danach im CC-Simulator zurück zum ersten: Karten und Diamanten der Seite sind vom zweiten
-  await p.evaluate(async B => { const A = HFH.ccApi(), l = A.S.accounts, eins = l.cur; l.list.push({ id: "b2", name: "Zwei" }); l.data.b2 = A.newAccountProfile(); A.saveAccounts(); A.switchAccount("b2"); await HFHKontoTake.take(B, "datei"); A.save(); A.switchAccount(eins); A.save(); A.saveAccounts(); }, B);
-  o = await sparen(); ok(wie(o, ZWEI, EINS, 8), "zuletzt übernommen wurde der zweite Account: seine Aufstellungen und Stufen", o);
+  await cc();   // zweiter Account ohne Mitschnitt, im CC-Simulator offen gelassen: fremde Aufstellungen wären falsch
+  await p.evaluate(() => { const A = HFH.ccApi(), l = A.S.accounts; l.list.push({ id: "b2", name: "Zwei" }); l.data.b2 = A.newAccountProfile(); A.saveAccounts(); A.switchAccount("b2"); });
+  o = await sparen(); ok(o && !o.peak && !o.cc, "ein anderer Account ist offen: keine Aufstellungen statt der falschen", o);
 
-  api = { "/api/acct/me": { on: true, user: { name: "Test" } }, "/api/client/konten": { caps: [A.meta] }, "/api/client/konto?id=1": A };
-  o = await sparen("/api/client/konto?id="); ok(wie(o, ZWEI, EINS, 8), "angemeldet, im Hub-Konto liegt nur ein älterer Mitschnitt: der zuletzt übernommene zählt", o);
+  await cc(); await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), B);
+  o = await sparen(); ok(wie(o, ZWEI, EINS, 8), "sein eigener Mitschnitt ist da: seine Aufstellungen und Stufen", o);
+  const auf = await c.newPage(); await auf.goto(BASE + "/me/index.html#save"); await auf.waitForFunction(() => window.__o);   // der Sparplan ist schon offen, während übernommen wird
+  await cc(); await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), A); await auf.waitForTimeout(400);
+  o = await auf.evaluate(() => window.__o); ok(wie(o, EINS, ZWEI, 14), "offener Sparplan in einem zweiten Tab: zieht nach der Übernahme mit", o);
 
-  api["/api/client/konten"].caps[0] = Object.assign({}, A.meta, { t: B.t + 1 }); api["/api/client/konto?id=1"] = Object.assign({}, A, { t: B.t + 1 });
-  o = await sparen("/api/client/konto?id="); ok(wie(o, EINS, ZWEI, 14), "ein neuerer Mitschnitt im Hub-Konto geht vor", o);
+  api = { "/api/acct/me": { on: true, user: { name: "Test" } }, "/api/client/konten": { caps: [B.meta] }, "/api/client/konto?id=2": B };
+  o = await sparen("/api/client/konto?id="); ok(wie(o, ZWEI, EINS, 8), "angemeldet: der Mitschnitt aus dem Hub-Konto geht wie bisher vor", o);
   await b.close(); server.close();
   console.log(bad ? bad + " Fehler" : "alles ok"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error("FEHLER", e); process.exit(1); });

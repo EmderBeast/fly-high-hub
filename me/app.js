@@ -274,32 +274,29 @@
   // Emder: aus Karten/Teams des Spielers und den kommenden Bannern vorschlagen, was man als Nächstes holt oder worauf man spart,
   // getrennt für CC und Peak; dazu Resonance Swap (Quelle = Karte ohne Nutzen, Ziel = Spieler des besten Teams).
   let kontoCap = null;   // letzter Konto-Mitschnitt vom HFH Client (für Aufstellungen und Skill-Stufen)
-  // Der Account im CC-Simulator, in den das Spielkonto zuletzt übernommen wurde: Von dort sind auch die Karten (hfh:own) und die Diamanten. Bei zwei Accounts
-  // ist er nicht immer der offene. Seine Team-Tabs merken sich die Aufstellungen wie im Spiel (cc/konten.js, game.orig), t = Zeit des Mitschnitts.
-  function lastImport() {
-    const t = +(ls.get('hfh:konto:last', null) || {}).capT || 0, mine = (ls.get('hfh-cc-sim-v1:profiles', null) || {}).mine, acc = ls.get('hfh-cc-sim-v1:accounts', null);
-    for (const pr of [mine, ...Object.values((acc && acc.data) || {})]) {
-      const l = ((pr && pr.teams) || []).map(x => x && x.game).filter(g => g && g.orig && t && +g.t === t);
-      if (l.length) return { t, pr, teams: l.map(g => Object.assign({ name: g.name, uses: g.uses }, g.orig)) };
-    }
-    return { t, pr: mine, teams: [] };
+  // Die Aufstellungen der letzten Übernahme stehen als Team-Tabs in „Mein Account“ (cc/konten.js, game.orig = wie im Spiel, nicht wie hier umgebaut).
+  // Ist inzwischen ein anderer Account offen, gibt es hier keine: Karten und Diamanten der Seite sind von der letzten Übernahme.
+  function gameTeams(pr) {
+    const t = +(ls.get('hfh:konto:last', null) || {}).capT || 0;
+    return ((pr && pr.mine && pr.mine.teams) || []).map(x => x && x.game).filter(g => g && g.orig && t && +g.t === t).map(g => Object.assign({ name: g.name, uses: g.uses }, g.orig));
   }
   function saveInputs() {
     const { O, n } = owned();
     // Skill-Stufen (Resonanz): aus dem Konto-Mitschnitt, sonst aus "Mein Account" im CC-Simulator
     const sk = new Map();
-    const last = lastImport(), ro = last.pr && last.pr.roster;
+    const pr = ls.get('hfh-cc-sim-v1:profiles', null), ro = pr && pr.mine && pr.mine.roster;
     if (ro) for (const k in ro) { const q = ro[k], x = q && (q.skill || q.skills); if (!x) continue; const t = (x.S1 || 0) + (x.S2 || 0) + (x.S3 || 0) + (x.S4 || 0); if (t) sk.set(+(q.id || k), t); }
-    // Den Mitschnitt für Peak gibt es nur, bis Peak ihn übernommen hat, und der im Hub-Konto kann älter sein als eine Datei: Dann zählen die Team-Tabs.
-    let teams = last.teams, cap = kontoCap || ls.get('hfh:konto:cap:peak', null);
-    if (cap && teams.length && Math.max(+cap.t || 0, +(cap.meta || {}).t || 0) < last.t) cap = null;
+    let peakF = null, ccF = null;
+    const cap = kontoCap || ls.get('hfh:konto:cap:peak', null);
     if (cap && window.HFHKonto && HFHKonto.formations) {
       try {
-        const f = HFHKonto.formations(cap); if (f.length) teams = f;
+        const acc = { players: [], formations: HFHKonto.formations(cap) }, x = HFHSave.fromAccount(acc);
+        peakF = x.peakF; ccF = x.ccF;
         const ss = HFHKonto.skillSums(cap); for (const id in ss) if (ss[id]) sk.set(+id, ss[id]);
       } catch (e) { /* alter Mitschnitt ohne 0x0B01 */ }
+    } else {   // Peak hat den Mitschnitt schon übernommen und gelöscht
+      const x = HFHSave.fromAccount({ players: [], formations: gameTeams(pr) }); peakF = x.peakF; ccF = x.ccF;
     }
-    const { peakF, ccF } = HFHSave.fromAccount({ players: [], formations: teams });
     const kr = ls.get('hfh:konto:res', null), res = Object.assign({}, (kr && kr.res) || {});
     if (P.dia != null && P.dia !== '') res.diamonds = +P.dia;
     if (P.tix != null && P.tix !== '') res.spTickets = +P.tix;
@@ -721,7 +718,7 @@
     if (e.target.id === 'nrChk') { P.nr = e.target.checked; saveP(); renderMe(); return; }
     const sv = e.target.closest('[data-sv]'); if (sv) { P[sv.dataset.sv] = sv.value; saveP(); renderSave(); }
   });
-  addEventListener('storage', e => { if (e.key === 'hfh:lang') applyLang(); else if (/^hfh:own$|^hfh-cc-sim-v1:profiles$|^hfh:konto:res$|^hfh-tools-diamanten-v1$/.test(e.key || '') && cur && cur !== 'meta' && cur !== 'leaderboard') PAGES[cur](); });
+  addEventListener('storage', e => { if (e.key === 'hfh:lang') applyLang(); else if (/^hfh:own$|^hfh-cc-sim-v1:profiles$|^hfh:konto:(res|last)$|^hfh-tools-diamanten-v1$/.test(e.key || '') && cur && cur !== 'meta' && cur !== 'leaderboard') PAGES[cur](); });
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== cur && PAGES[h]) showPage(h); });
 
   applyLang();
