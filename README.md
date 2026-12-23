@@ -37,6 +37,7 @@ In `cc/index.html` nach einem neuen CC-Stand erhalten: kein Zähler am Knopf „
 
 ## Konten (Login per Discord, 13.12.2026)
 - Knopf „Log in“ oben öffnet `#account`. Nach dem Login laufen alle Hub-Daten aus dem localStorage (Schlüssel `hfh…`, `peak.…`, `pk-pts-…`) über die Pages Function `functions/api/acct/[[path]].js` in eine D1-Datenbank und auf alle Geräte. Browser-Teil: `hub/account.js` + `hub/account.css`.
+- Mehrere Geräte: Keine Änderung verschwindet still, verschiedene Änderungen werden je Team, Karte oder Feld zusammengeführt. Neuer Schlüssel mit Teams oder einer Liste: seine Art in `KIND` in `hub/account.js` eintragen, reine Ansichten in `QUIET`.
 - Ohne die Einstellungen in Cloudflare (`ACCOUNTS_DB`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`) bleibt der Knopf unsichtbar und alles läuft wie bisher.
 - Einrichtung Schritt für Schritt, Regeln beim Zusammenführen und lokaler Test: `tools/acct/README.md`.
 - Neue App-Daten laufen automatisch mit, wenn ihr localStorage-Schlüssel mit `hfh`, `peak.` oder `pk-pts-` anfängt. Gerätezustände, die nicht mitlaufen sollen, in `EXCL` in `hub/account.js` eintragen.
@@ -83,7 +84,7 @@ Emder: „Was wären gute Ideen, damit Leute nicht HFH Builder oder valkren, son
 - Teilen-Seiten `me/<seite>/index.html` + Bilder `img/share/me-*.jpg`.
 
 ## Anpinnen 📌 (15.12.2026)
-- Emder: „auf der Seite auch Sachen anpinnen können“. Ein Speicher für alles: localStorage `hfh:pins` (Liste `{id, h, k, t, img, d}`), läuft übers Hub-Konto mit (`MERGE` in `hub/account.js` vereinigt beim ersten Login). Die alten ★-Seiten aus `hfh:ui.pins` werden beim ersten Start übernommen.
+- Emder: „auf der Seite auch Sachen anpinnen können“. Ein Speicher für alles: localStorage `hfh:pins` (Liste `{id, h, k, t, img, d}`), läuft übers Hub-Konto mit (`KIND` in `hub/account.js` führt die Listen mehrerer Geräte zusammen). Die alten ★-Seiten aus `hfh:ui.pins` werden beim ersten Start übernommen.
 - Arten: `page` (★ unter ⚙️ Anpassen), `art` (Wiki-Artikel), `video`, `pot` (Karte in Perfekte Potentials), `ccteam`/`peakteam` (Kopie des Teams; öffnet als Team-Tab im CC-Simulator über `HFH.ccApi()` bzw. per Team-Link `?team=j…` im Peak-Simulator).
 - Knöpfe: 📌 „Anpinnen“ neben „Link kopieren“ oben (pinnt Artikel, aktuelles CC-/Peak-Team oder die Seite), dazu 📌 direkt am Inhalt (Artikel-Überschrift, Video-Kacheln, Karten in Perfekte Potentials). Die Hülle setzt sie selbst ein (`decorate` in `hub/shell.js`, MutationObserver), die Apps bleiben unverändert. Aussehen in `hub/theme.css`.
 - Anzeige: Kasten „📌 Angepinnt“ auf der Wiki-Startseite und bei „Für dich“ (↕ Bearbeiten: ▲ ▼ ✕), die ersten 3 in der Leiste oben, Rest unter „📌 +n“, alles unter ⚙️ Anpassen (Ziehen, Lösen). Höchstens 60 Pins.
