@@ -219,7 +219,7 @@
     if (!fs.length) return 0;
     if (mine) A.save();
     const curT = pr.teams[pr.cur], first = !pr.teams.some(t => t.game);
-    const coach = curT && curT.team && curT.team.coach && curT.team.coach.id ? curT.team.coach : null;
+    const coach = curT && !curT.solo && curT.team && curT.team.coach && curT.team.coach.id ? curT.team.coach : null;   // solo: gemessenes Team aus „Für dich“, sein Coach ist nicht deiner
     let added = 0;
     for (const f of fs) {
       const o = {court: f.court.slice(0, 6).map(x => +x || 0), libero: +f.libero || 0, bench: (f.bench || []).map(Number).filter(Boolean)};

@@ -20,7 +20,8 @@
   function place(A, list) {
     const {S} = A, free = () => A.TEAM_MAX - S.teams.filter(t => !A.isFixedTab(t)).length, idle = t => t.hub && t.hub === print(t), same = (t, n) => idle(t) && t.hub === n.hub;
     A.save();
-    // Reiter aus dem Hub, an denen niemand etwas geändert hat: gleiche werden wieder benutzt, alte machen Platz, wenn es eng wird
+    // Reiter aus dem Hub, an denen niemand etwas geändert hat: gleiche werden wieder benutzt, alte machen Platz, wenn es eng wird. Ein umgebauter ist ein eigener
+    S.teams.forEach(t => { if (t.hub && !idle(t)) delete t.hub; });
     const add = list.filter(n => !S.teams.some(t => same(t, n))), old = t => idle(t) && !list.some(n => same(t, n)), have = free() + S.teams.filter(old).length;
     if (add.length > have) {
       A.toast(de() ? 'Zu wenig freie Team-Reiter' : 'Not enough free team tabs', de() ? `Gebraucht: ${add.length}, frei: ${Math.max(0, have)}. Lösch einen Reiter und tippe dann noch einmal auf den Knopf.`
@@ -32,19 +33,24 @@
     return list.map(n => S.teams.findIndex(t => t === n || same(t, n)));
   }
 
-  // Erst die Simulation, dann die Verbesserungs-Suche (Tausch, Libero, Positionen, Memories, Potentials)
+  // Erst die Simulation, dann die Verbesserungs-Suche (Tausch, Libero, Positionen, Memories, Potentials).
+  // turn zählt die Übergaben: Kommt inzwischen ein anderes Team, rechnet und scrollt für dieses hier nichts mehr. hands: zuletzt selbst gescrollt, geklickt oder getippt
+  let turn = 0, hands = 0;
+  ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, () => { hands = Date.now(); }, {capture: true, passive: true}));
   function simAndImprove(A, note) {
     document.body.classList.add('scan-imp'); try { sessionStorage.setItem('hfh:scan:imp', '1'); } catch (e) {}
+    const me = turn, since = Date.now(), imp = () => document.getElementById('imp'), show = () => { if (imp() && hands < since) imp().scrollIntoView({behavior: 'smooth', block: 'start'}); };
     setTimeout(() => {
+      if (me !== turn) return;
       A.runSim();
       const wait = setInterval(() => {
-        if (A.S.running) return; clearInterval(wait);
-        if (!A.S.result) return;
+        if (me === turn && A.S.running) return; clearInterval(wait);
+        if (me !== turn || !A.S.result) return;
         setTimeout(() => {
-          A.impStart(); note();
-          // zur Liste scrollen, sobald die ersten Vorschläge da sind (die Liste wird beim Rechnen neu gezeichnet)
-          let k = 0; const sc = setInterval(() => { const el = document.getElementById('imp'); if (el && (el.querySelector('.imp-row') || ++k > 240)) { clearInterval(sc); el.scrollIntoView({behavior: 'smooth', block: 'start'}); } }, 500);
-          const el = document.getElementById('imp'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+          if (me !== turn) return;
+          A.impStart(); note(); show();
+          // noch einmal, wenn die Vorschläge da sind (die Liste wird beim Rechnen neu gezeichnet). Wer die Suche abbricht, bleibt, wo er ist
+          const sc = setInterval(() => { if (me === turn && document.getElementById('impStop')) return; clearInterval(sc); if (me === turn && imp() && imp().querySelector('.imp-row')) show(); }, 500);
         }, 300);
       }, 250);
     }, 400);
@@ -61,7 +67,7 @@
     if (hid) { hid = false; return again(250); }
     // Erst zu Ende rechnen lassen, was läuft (Simulation, Team Coach). Die Verbesserungs-Suche fürs vorige Team bricht settled() ab
     if (!A.settled()) { if (++waits === 6) A.toast(de() ? 'Das Team kommt gleich' : 'The team is on its way', de() ? 'Erst wird die laufende Berechnung fertig.' : 'The running calculation finishes first.'); return again(500); }
-    waits = 0; del('hfh:scan:handoff'); if (HFH.soonOff) HFH.soonOff();   // „Bald in Global“ läge sonst über dem Team, und nichts würde gespeichert
+    waits = 0; turn++; del('hfh:scan:handoff'); if (HFH.soonOff) HFH.soonOff();   // „Bald in Global“ läge sonst über dem Team, und nichts würde gespeichert
     if (h.src === 'me') return takeHub(A, h);
     const {S} = A, vals = h.vals || {}, mk = id => {
       id = +id; if (!id || !A.ch(id)) return null;

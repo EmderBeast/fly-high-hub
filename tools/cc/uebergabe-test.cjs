@@ -11,7 +11,9 @@
    - „Coach löschen" in einem Vergleichs-Reiter lässt dem anderen Team seinen Coach
    - eine Kopie und ein geteiltes Team sind wieder normale Teams, die mit dem Kader laufen
    - „Für dich" rechnet mit den Cheers und Bonds aus „Mein Account"
-   - ✕ und die Team-Zeilen reagieren auch, während gerechnet wird */
+   - ✕ und die Team-Zeilen reagieren auch, während gerechnet wird; eine Zeile öffnet ihr Team, auch wenn ein geänderter Reiter aus demselben Vergleich da ist
+   - „Für dich" macht aus fehlenden Karten, Memories und Potentials keine eigenen, auch nicht über „Kopieren"
+   - kommt gleich nach dem ersten Team ein zweites, rechnet und scrollt für das erste nichts mehr; wer selbst scrollt oder abbricht, bleibt, wo er ist */
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -27,10 +29,10 @@ global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8
 (async () => {
   await new Promise(done => server.listen(0, '127.0.0.1', done)); const BASE = `http://127.0.0.1:${server.address().port}`, b = await chromium.launch(), fehler = [];
   // Seite allein öffnen (ohne Hülle), das reicht für alles bis auf das Scrollen
-  const open = async (ls = {}, url = '/cc/index.html') => {
+  const open = async (ls = {}, url = '/cc/index.html', init = null) => {
     const c = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US', timezoneId: 'Europe/Berlin', serviceWorkers: 'block' }); await c.route(u => u.hostname !== '127.0.0.1' && /^https?:/.test(u.protocol), r => r.abort());
     await c.addInitScript(o => { if (!sessionStorage.once) { sessionStorage.once = 1; for (const k in o) localStorage.setItem(k, typeof o[k] === 'string' ? o[k] : JSON.stringify(o[k])); } }, Object.assign({ 'hfh:lang': 'en' }, ls));
-    const p = await c.newPage(); p.on('pageerror', e => fehler.push(e.message)); await p.goto(BASE + url); return { c, p };
+    if (init) await c.addInitScript(init); const p = await c.newPage(); p.on('pageerror', e => fehler.push(e.message)); await p.goto(BASE + url); return { c, p };
   };
   const ready = f => f.waitForFunction(() => { try { return HFH.ccApi().S.teams.length > 3; } catch (e) { return false; } }, null, { timeout: 30000 });
   const row = (reg, id) => { const x = D.cc[reg].find(r => r[0] === id); return { name: D.cards[id][0], pt: id, sp: x[4], team: { slots: Object.fromEntries(x[5].map((q, i) => [i + 1, q])), libero: x[7], bench: [], subs: [], coach: null } }; };
@@ -64,7 +66,9 @@ global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8
     const namen = await hub(p); await p.evaluate(() => { const A = HFH.ccApi(), S = A.S, H = S.teams.map((t, i) => t.hub ? i : -1).filter(i => i >= 0); S.teams[H[0]].name = 'Mein Favorit'; if (S.cur === H[0]) S.teamName = 'Mein Favorit'; const t = S.teams[H[1]].team; t.coach.level = 3; const u = S.teams[H[2]].team; u.serveSub = { out: u.slots[1].id, in: (u.bench.find(Boolean) || {}).id, afterRally: 2 }; A.save(); });
     for (const [a, z] of Q.slice(2)) { await give(p, a, z); await taken(p); await done(p); } await give(p, 5603, 5004); await taken(p); await p.waitForTimeout(800);
     const nach = await p.evaluate(() => HFH.ccApi().S.teams.map(t => t.name)); ok(['Mein Favorit', namen[1], namen[2]].every(n => nach.includes(n)) && !nach.includes(namen[3]), `umbenannte und geänderte Reiter bleiben, der unberührte (${namen[3]}) macht Platz: ${nach.join(', ')}`);
-    await give(p, 5501, 5902); await taken(p); await p.waitForTimeout(600); const neu = await p.evaluate(n => { const S = HFH.ccApi().S; return S.teams.filter(t => t.name === n).map(t => (t.team.coach || {}).level); }, namen[1]); ok(!neu.length || neu.length === 1 ? neu[0] === 3 : neu.some(l => l !== 3), 'ein geänderter Reiter wird nicht als gemessenes Team ausgegeben (Coach-Stufen ' + neu + ')'); await c.close(); }
+    await give(p, 5501, 5902); await taken(p); await p.waitForTimeout(600); const neu = await p.evaluate(n => { const S = HFH.ccApi().S; return S.teams.filter(t => t.name === n).map(t => (t.team.coach || {}).level); }, namen[1]); ok(!neu.length || neu.length === 1 ? neu[0] === 3 : neu.some(l => l !== 3), 'ein geänderter Reiter wird nicht als gemessenes Team ausgegeben (Coach-Stufen ' + neu + ')');
+    await done(p); const zeile = await p.evaluate(() => [0, 1].map(i => { const A = HFH.ccApi(), S = A.S; document.querySelector(`#duel [data-dl="${i}"]`).click(); return [S.teamName, (S.team.coach || {}).level]; })); ok(/^Oikawa/.test(zeile[0][0]) && /^Kageyama/.test(zeile[1][0]) && zeile[1][1] !== 3, 'die Zeilen im Kasten öffnen die Teams, die gerade gespielt haben ' + JSON.stringify(zeile));
+    await p.evaluate(() => { const A = HFH.ccApi(), S = A.S; S.teamName = 'Umbau'; S.team.coach.level = 7; A.save(); A.switchTeam(0); document.querySelector('#duel [data-dl="1"]').click(); }); ok(await p.evaluate(() => HFH.ccApi().S.teamName) === 'Umbau', 'auch nach einem Umbau findet die Zeile ihren Reiter'); await c.close(); }
 
   // 5) „Bald in Global" war offen
   { const { c, p } = await open({ 'hfhcc.soon': 'true' }); await ready(p); const an = await p.waitForFunction(() => HFH.soonCur && HFH.soonCur() && document.querySelector('.pf-soon.on'), null, { timeout: 30000 }).then(() => true).catch(() => false);
@@ -82,6 +86,25 @@ global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8
     ok(mein.prof === 'mine' && mein.solo === 1 && mein.cheer && mein.coll === 3, '„Für dich" rechnet mit Cheers und Bonds aus „Mein Account" ' + JSON.stringify(mein));
     await give(p, 5505, 5701, 'jp'); const da = await taken(p); await done(p); const jp = await p.evaluate(() => { const A = HFH.ccApi(), d = HFH.duellState(); return { ver: A.VER().v, reg: A.S.cc.region, prof: A.S.prof, side: d ? d.side.map(s => [s.name, Math.round(s.avg / 1e6)]) : [] }; });
     ok(laeuft && da && jp.ver === 'jp' && jp.reg !== 'gl' && jp.prof === 'lab' && jp.side.length === 2 && jp.side[0][1] > 300, 'Vergleich aus Japan, während die Suche noch lief: JP-Werte ' + JSON.stringify(jp)); await c.close(); }
+
+  // 9) „Für dich" in „Mein Account": Das Team ist gemessen, nicht dein Besitz. Einmal mit einer eigenen Karte, einmal ganz ohne
+  for (const eigene of [[5501], null]) { const { c, p } = await open(eigene ? { 'hfh:own': { v: 1, t: 1, chars: eigene }, 'hfh:own:push': { t: 1 } } : {}); await ready(p); await p.waitForTimeout(600); const vor = await p.evaluate(() => JSON.stringify(HFH.ccApi().S.profiles.mine.roster)); await give(p, 5501); await taken(p); await p.waitForTimeout(300);
+    const inv = await p.evaluate(() => { const A = HFH.ccApi(), S = A.S, m = A.aiOwnMems().size, t = A.rcPieces().length, o = S.profiles.mine.own || {}; A.save(); return { prof: S.prof, team: A.teamMembers(S.team).length, chars: o.chars, mems: Object.keys(o.mems || {}).length, m, t }; });
+    ok(inv.prof === 'mine' && inv.team > 6 && String(inv.chars) === String(eigene || []) && !inv.mems && !inv.m && !inv.t, `„Für dich" ${eigene ? 'mit einer eigenen Karte' : 'ohne eigene Karten'}: fehlende Karten, Memories und Potentials zählen nicht als deine ` + JSON.stringify(inv));
+    const k = await p.evaluate(async () => { const A = HFH.ccApi(), S = A.S, team = JSON.stringify(A.simTeamOf(S.team)); A.setNav('io', true); await new Promise(r => setTimeout(r, 300)); document.querySelector('#tsave').click(); await new Promise(r => setTimeout(r, 300)); A.save(); return { name: S.teamName, hub: S.teams[S.cur].hub || 0, gleich: JSON.stringify(A.simTeamOf(S.team)) === team, m: A.aiOwnMems().size, t: A.rcPieces().length }; });
+    const nach = await p.evaluate(() => JSON.stringify(HFH.ccApi().S.profiles.mine.roster)); ok(/ \(2\)$/.test(k.name) && !k.hub && k.gleich && !k.m && !k.t && vor === nach, `eine Kopie davon (${k.name}) lässt den Kader, wie er war ` + JSON.stringify([k, vor.length, nach.length])); await c.close(); }
+
+  // 10) Zwei Übergaben kurz hintereinander: für die erste rechnet nichts mehr
+  { const { c, p } = await open(); await ready(p); await give(p, 5501); await taken(p); await give(p, 5601, 5302); await taken(p); await done(p); await p.waitForTimeout(1500);
+    const r = await p.evaluate(() => { const S = HFH.ccApi().S, q = document.getElementById('duel').getBoundingClientRect(); return { sim: !!(S.running || S.result), suche: !!document.getElementById('impStop'), fertig: (HFH.duellState() || {}).done, top: Math.round(q.top) }; });
+    ok(r.fertig && !r.sim && !r.suche && r.top > -40 && r.top < 480, 'zwei Übergaben kurz hintereinander: Simulation und Suche fürs erste Team starten nicht mehr ' + JSON.stringify(r)); await c.close(); }
+
+  // 11) Scrollen zur Vorschlagsliste: nur, wenn sie fertig ist und niemand selbst gescrollt hat. Die Seite fragt alle 500 ms nach, hier schneller; nur Vorschläge zum Wechsel-Plan (rund 10 s)
+  { const { c, p } = await open({ 'hfh-cc-sim-v1:impCats': { pot: false, mem: false, skill: false, roster: false, fresh: false, plan: true } }, '/cc/index.html', () => { const si = window.setInterval.bind(window); window.setInterval = (f, ms, ...a) => si(f, ms === 500 ? 10 : ms, ...a); }); await ready(p);
+    const sucht = () => p.waitForSelector('#impStop', { state: 'attached', timeout: 60000 }).then(() => p.waitForTimeout(900)), oben = () => p.evaluate(() => window.scrollTo(0, 0)), y = () => p.evaluate(() => Math.round(scrollY)), listeOben = () => p.evaluate(() => Math.round(document.getElementById('imp').getBoundingClientRect().top)), fertig = () => p.waitForFunction(() => !document.getElementById('impStop'), null, { timeout: 120000 }).then(() => p.waitForTimeout(900));
+    await give(p, 5501); await sucht(); await p.evaluate(() => document.getElementById('impStop').click()); await oben(); await p.waitForTimeout(3600); ok(await y() === 0, 'Suche abgebrochen: die Seite bleibt oben stehen ' + await y());
+    await give(p, 5902); await taken(p); await sucht(); await oben(); await fertig(); const t1 = await listeOben(); ok(await y() > 0 && t1 > -60 && t1 < 640, 'Suche fertig: die Liste ist im Bild ' + JSON.stringify([await y(), t1]));
+    await give(p, 5601); await taken(p); await sucht(); await oben(); await p.mouse.move(400, 300); await p.mouse.wheel(0, 40); await p.waitForTimeout(400); const vorher = await y(); await fertig(); ok(await y() === vorher, 'selbst gescrollt, während gesucht wird: die Seite springt nicht ' + JSON.stringify([vorher, await y()])); await c.close(); }
 
   // 8) In der Hülle: Simulator schon geladen, dann Vergleich
   for (const [w, h] of [[1280, 720], [390, 844]]) { const { c, p } = await open({}, '/index.html#cc/lineup'); await p.setViewportSize({ width: w, height: h }); const fr = async re => { for (let i = 0; i < 200; i++) { const f = p.frames().find(f => re.test(f.url())); if (f) return f; await p.waitForTimeout(50); } };

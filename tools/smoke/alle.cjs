@@ -66,7 +66,7 @@ const run = ([f, ...args]) => new Promise(done => {
     console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.f.padEnd(38)} ${r.sec.toFixed(1)} s`);
     if (r.ok) return;
     red.push(r.f);
-    const lines = r.out.split('\n'), bad = lines.filter(l => /FAIL|BAD|Error|error/.test(l)).slice(0, 12), tail = lines.filter(l => l.trim()).slice(-12);
+    const lines = r.out.split('\n'), bad = lines.filter(l => /FAIL|BAD|FEHLER|Error|error/.test(l)).slice(0, 12), tail = lines.filter(l => l.trim()).slice(-12);
     console.log([...new Set([...bad, ...tail])].map(l => '       ' + l.slice(0, 300)).join('\n'));
   };
   const rank = ([f]) => { const i = LONG.findIndex(w => f.includes(w)); return i < 0 ? LONG.length : i; };

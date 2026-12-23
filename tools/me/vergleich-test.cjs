@@ -214,7 +214,7 @@ async function browser() {
     await fertig(cc); await cc.evaluate(() => { const A = HFH.ccApi(); A.save(); A.S.teams.forEach(t => { if (t.hub) t.team.priority = [5701, null, null]; }); A.save(); });
     const voll = (await namen()).join(); cc = await duell(5501, 5902); await p.waitForTimeout(1200); ok((await namen()).join() === voll && /Not enough free team tabs/i.test(await cc.evaluate(() => document.body.innerText)), "kein Reiter frei: eigene Teams bleiben, der Simulator sagt, dass zwei gebraucht werden");
     // JP: der Simulator schaltet selbst auf die JP-Version. Gegner ist der Boss-Typ, gegen den die erste Karte am besten ist
-    await cc.evaluate(() => { const A = HFH.ccApi(); while (A.S.teams.some(t => t.hub)) A.deleteTeam(A.S.teams.findIndex(t => t.hub)); }); cc = await duell(5505, 5701, "-jp"); await p.waitForTimeout(1500);
+    await cc.evaluate(() => { const A = HFH.ccApi(); while (A.S.teams.some(t => t.solo)) A.deleteTeam(A.S.teams.findIndex(t => t.solo)); }); cc = await duell(5505, 5701, "-jp"); await p.waitForTimeout(1500);
     ok(await cc.evaluate(() => { const A = HFH.ccApi(), S = A.S; return A.VER().v === "jp" && S.teams.filter(t => t.hub).length === 2 && S.cc.oppSpecialty === S.teams.find(t => t.hub).opp; }), "JP-Vergleich: der Simulator steht auf JP und auf demselben Boss"); await fertig(cc);
     // Auswahl offen und über das Menü der Hülle weg: das Fenster darf nicht über der nächsten Seite stehen bleiben
     await p.evaluate(() => { location.hash = "#me/compare/5501-5902"; }); await ready(p, "5501-5902"); await f.click("[data-pick=a]"); await f.waitForSelector("dialog.vs-dlg[open]"); await p.evaluate(() => { location.hash = "#me/pick"; }); await f.waitForSelector("#pg-pick:not([hidden])");

@@ -15906,7 +15906,9 @@ S.potShared = !!store.get('potShared', false);
 const potTab = () => !S.potShared;
 // Hub only (23.12.2026): a tab with a team the Hub handed over with measured gear (tab.solo, cc/scantake.js) stands for itself like the fixed tabs:
 // its players neither take the profile's levels and skills nor write theirs back. solo = 'full' also counts the full gallery it was measured with.
-// The mark sits on the tab, not in the team, so a copied, shared or imported team is a normal one again
+// Nor are its players, memories and pieces yours: the inventory and the Team Coach (invTeam and below) skip such a tab.
+// The mark sits on the tab, not in the team, so a shared or imported team is a normal one again, and so is a copy in the test lab. A copy
+// in "Mein Account" keeps it (#tsave), or the measured levels, memories and pieces would land in your own characters
 const alone = t => isFixedTab(t) || !!(t && t.solo);
 function applyRoster(T, roster) {
   if (!T) return;
@@ -20775,7 +20777,7 @@ function bindIO() {
     const id = +b.dataset.rresok; keepList(() => { rlistAsk = 0; resetChar(id); renderAll(); }); sideFocus('.rosterd summary');
     toast(`${HFH.shortName(ch(id).name)} zurückgesetzt`, 'Standardwerte, nicht mehr im Kader gespeichert');
   }));
-  $('#tsave').addEventListener('click', () => { if (normalTeams() >= TEAM_MAX) return; save(); S.teams.push({name: (isFixedTab(S.teams[S.cur]) ? HFH.tr(S.teamName) : S.teamName) + ' (2)', team: JSON.parse(JSON.stringify(S.team))}); switchTeam(S.teams.length - 1); toast('Team gespeichert'); });
+  $('#tsave').addEventListener('click', () => { if (normalTeams() >= TEAM_MAX) return; save(); const o = S.teams[S.cur]; S.teams.push(Object.assign({name: (isFixedTab(o) ? HFH.tr(S.teamName) : S.teamName) + ' (2)', team: JSON.parse(JSON.stringify(S.team))}, S.prof === 'mine' && o.solo ? {solo: o.solo} : {})); switchTeam(S.teams.length - 1); toast('Team gespeichert'); });
   $('#side').querySelectorAll('[data-load]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.load; switchTeam(i); toast('Geladen: ' + S.teams[i].name); }));
   $('#side').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => ask('del:' + b.dataset.del, `[data-dely="${b.dataset.del}"]`)));
   $('#side').querySelectorAll('[data-deln]').forEach(b => b.addEventListener('click', () => ask(null, `[data-del="${b.dataset.deln}"]`)));
@@ -21561,11 +21563,11 @@ const labOwnInv = () => !!(S.profiles.lab && S.profiles.lab.ownInv);
 const invProf = () => S.prof === 'lab' && !labOwnInv() ? S.profiles.mine : S.profiles[S.prof];
 // the inventory belongs to another profile than the open one (the test lab without its own inventory shows the account's)
 const invAway = () => invProf() !== S.profiles[S.prof];
-// that profile's team and characters: the open ones, or the account's saved ones; a fixed team ("Bestes JP-Team") is none
+// that profile's team and characters: the open ones, or the account's saved ones; a fixed team ("Bestes JP-Team") or one the Hub handed over (alone) is none
 const invTeam = () => {
-  if (!invAway()) return isFixedTab(S.teams[S.cur]) ? null : S.team;
+  if (!invAway()) return alone(S.teams[S.cur]) ? null : S.team;
   const pr = invProf(), t = pr.teams[pr.cur] || pr.teams[0];
-  return t && !isFixedTab(t) ? t.team : null;
+  return t && !alone(t) ? t.team : null;
 };
 const invRoster = () => invAway() ? (invProf().roster || {}) : S.roster;
 // only the account's team counts by itself (its players and the memories they wear)
@@ -21573,13 +21575,13 @@ const invTeamCounts = () => invProf() === S.profiles.mine;
 const invTeamIds = () => new Set(invTeamCounts() ? teamMembers(invTeam()).map(p => p.id) : []);
 // "Übernehmen" in the Team Coach moves no pieces when the team is not the inventory's (the test lab with the account's
 // inventory, or the fixed "Bestes JP-Team"): its players get copies, the inventory stays as it is
-const invNoMove = () => invAway() || isFixedTab(S.teams[S.cur]);
+const invNoMove = () => invAway() || alone(S.teams[S.cur]);
 function aiOwn() {
   const pr = invProf();
   if (pr === S.profiles.lab && !pr.ownInvInit) labInvCopy();
   if (!pr.own || !Array.isArray(pr.own.chars)) {
     // first visit: everybody in the roster and in the teams of the profile, on "Mein Account" also every player of the scan
-    const ids = new Set(Object.keys(pr.roster || {}).map(Number)), mems = {}, teams = pr.teams.filter(t => !isFixedTab(t));
+    const ids = new Set(Object.keys(pr.roster || {}).map(Number)), mems = {}, teams = pr.teams.filter(t => !alone(t));
     teams.forEach(t => teamMembers(t.team).forEach(p => ids.add(p.id)));
     if (pr === S.profiles.mine && HFH.MY_POTS && isOwner()) aiScanChars().forEach(id => ids.add(id));
     const seen = p => { if (p && p.memory && p.memory.id && D.memById[p.memory.id]) mems[p.memory.id] = Math.max(mems[p.memory.id] || 0, Math.min(5, +p.memory.lv || 5)); };
@@ -21694,7 +21696,7 @@ function aiPiecesTab() {
   team.forEach(p => { if (aiCircleOwn(p)) p.pot.slots.forEach((pc, j) => { if (pc && pc.set) push(aiCirclePiece(pc, p.id, j)); }); });
   st.list.forEach(x => { if (x.char && tIds.has(x.char) && !circT.has(x.char)) push(Object.assign({}, x)); });
   // a fixed tab ("Beste Teams", "Bestes JP-Team") wears worked-out pieces nobody owns: they are no inventory (4.63.169)
-  const others = [...(isFixedTab(S.teams[S.cur]) ? [] : teamMembers(S.team)), ...(pr.teams || []).filter(t => !isFixedTab(t)).flatMap(t => teamMembers(t.team)), ...Object.values(invRoster())];
+  const others = [...(alone(S.teams[S.cur]) ? [] : teamMembers(S.team)), ...(pr.teams || []).filter(t => !alone(t)).flatMap(t => teamMembers(t.team)), ...Object.values(invRoster())];
   others.forEach(p => { if (aiCircleOwn(p)) p.pot.slots.forEach((pc, j) => { if (pc && pc.set) { const q = aiCirclePiece(pc, p.id, j); q.char = null; delete q.cj; push(q); } }); });
   st.list.forEach(x => push(Object.assign({}, x, {char: null})));
   return out;
@@ -21746,7 +21748,7 @@ function aiPotOf(pieces) {
 // a piece out of every circle the inventory reads with potentials per tab: the open team, every tab of the profile, the roster
 function aiDropAll(uid) {
   const pr = invProf(), seen = new Set();
-  const all = [...teamMembers(invTeam()), ...(isFixedTab(S.teams[S.cur]) ? [] : teamMembers(S.team)), ...(pr.teams || []).filter(t => !isFixedTab(t)).flatMap(t => teamMembers(t.team)), ...Object.values(invRoster())];
+  const all = [...teamMembers(invTeam()), ...(alone(S.teams[S.cur]) ? [] : teamMembers(S.team)), ...(pr.teams || []).filter(t => !alone(t)).flatMap(t => teamMembers(t.team)), ...Object.values(invRoster())];
   for (const pl of all) {
     if (seen.has(pl) || !aiCircleOwn(pl)) continue; seen.add(pl);
     pl.pot.slots.forEach((pc, j) => { if (pc && pc.set && aiPcUid(pc, pl.id, j) === uid) aiCircleDrop(pl, {cj: j}); });
@@ -27744,5 +27746,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=3"></script><script src="duell.js?v=1" defer></script><script src="scantake.js?v=4" defer></script><script src="konten.js?v=9" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=2" defer></script><script src="kontotake.js?v=10" defer></script><script src="sharetake.js?v=2" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=3"></script><script src="duell.js?v=1" defer></script><script src="scantake.js?v=4" defer></script><script src="konten.js?v=10" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=2" defer></script><script src="kontotake.js?v=10" defer></script><script src="sharetake.js?v=2" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
 </body></html>
