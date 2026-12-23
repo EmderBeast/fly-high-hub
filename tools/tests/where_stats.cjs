@@ -1,5 +1,5 @@
 // Wie oft zeigt sich jeder Test im Freundschaftsspiel und wie oft im Club Contest? (23.12.2026, "CC oder Freunde")
-// Aufruf:  node tools/tests/where_stats.cjs <mitschnitt.jsonl …> [--out tools/tests/where.json]
+// Aufruf:  node tools/tests/where_stats.cjs <mitschnitt.jsonl …> [--out tools/tests/where.json]   (liest mit höchstens 4 MB/s)
 // Ergebnis je Test-Schlüssel nur Zahlen, keine Namen: [F, f, C, c, fr, cr]
 //   F/C  = Freundschaftsspiele / CC-Matches, in denen die Karte (bei Bonds: alle Partner) auf dem Feld stand
 //   f/c  = in wie vielen davon sich der Test zeigte
@@ -36,7 +36,7 @@ async function main(argv) {
   const out = argv.indexOf("--out") >= 0 ? argv.splice(argv.indexOf("--out"), 2)[1] : path.join(__dirname, "where.json");
   const items = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "client", "tests", "list.json"), "utf8")).items;
   const matches = [];
-  for (const f of argv) await read(f, matches);
+  for (const f of argv) await read(f, matches, 4e6);
   const n = (pvp) => matches.filter((m) => m.pvp === pvp).length;
   const k = stats(matches, items);
   fs.writeFileSync(out, JSON.stringify({ matches: matches.length, friend: n(FRIEND), cc: n(CC), k }) + "\n");

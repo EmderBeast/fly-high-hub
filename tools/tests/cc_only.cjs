@@ -66,10 +66,14 @@ function match(lines, lu) {
   return { pvp: lu.pvp, on: [...on], keys: [...keys], first, entered };
 }
 
-async function read(file, matches) {
-  let cur = null, lu = null;
+// rate = höchstens so viele Bytes je Sekunde lesen (0 = ohne Bremse), für einen PC, auf dem gerade anderes läuft
+async function read(file, matches, rate = 0) {
+  let cur = null, lu = null, bytes = 0, lines = 0;
+  const start = Date.now();
   const flush = () => { if (cur && lu) matches.push(match(cur, lu)); cur = null; lu = null; };
   for await (const line of readline.createInterface({ input: fs.createReadStream(file, { encoding: "utf8" }), crlfDelay: Infinity })) {
+    bytes += line.length + 1;
+    if (rate && ++lines % 100 === 0) { const wait = bytes / rate * 1000 - (Date.now() - start); if (wait > 0) await new Promise((r) => setTimeout(r, wait)); }
     let o; try { o = JSON.parse(line); } catch (e) { continue; }
     if (o.d !== "G") continue;
     const mid = typeof o.mid === "number" ? o.mid : parseInt(o.mid, 16);
