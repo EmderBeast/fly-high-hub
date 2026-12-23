@@ -2,7 +2,7 @@
 // Braucht playwright. Öffnet das Wiki in der Hülle wie ein Handy beim ersten Besuch (leerer Cache, Englisch) und zählt am eigenen
 // Server mit, was die Seite holt, bevor jemand sie berührt. Rot wird der Test, wenn die Startseite wieder schwer wird:
 // Video-Abspieler, Rechenkern, volle Spieldaten oder eingebaute Werkzeuge vor der ersten Berührung, oder mehr KB als GRENZE.
-// Dazu: das Video holt den Abspieler erst beim Start, andere Unterseiten holen ihre Dateien nach (Lade-Zustand, Ausfall, schneller Wechsel),
+// Dazu: Bilder halten die Seite nicht auf und laden erst in der Nähe des Fensters, das Video holt den Abspieler erst beim Start, andere Unterseiten holen ihre Dateien nach (Lade-Zustand, Ausfall, schneller Wechsel),
 // der Team Builder den Motor erst für die Wertung (Lade-Zustand, Ausfall, richtige Zahlen), und die abgeleiteten Dateien
 // (tools/wiki/leicht.cjs) passen zu ihren Quellen.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');
@@ -63,12 +63,28 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   pruef(!zuviel.length, 'nichts Schweres vor der ersten Berührung', zuviel.join(', '));
   pruef(kb <= GRENZE, `${kb} KB ohne Bilder (Grenze ${GRENZE})`, da.filter(([u, n]) => !BILD.test(u) && n > 12000).sort((x, y) => y[1] - x[1]).map(([u, n]) => Math.round(n / 1024) + ' ' + u).join(', '));
   pruef(await w.locator('.wk-tile').count() >= 7 && await w.locator('.wk-cat').count() === 8 && await w.locator('.wk-feat .skh').count() >= 1, 'Startseite ist vollständig');
+  // Bilder: was unter dem Fenster steht, lädt erst beim Blättern. Hintergründe und Vorschaubilder ab 500 px vorher (bilderSpaeter in wiki.js),
+  // <img> holt der Browser selbst schon früher: 1250 px bei gutem Netz, 3000 px, solange er das Netz nicht kennt (wie hier)
+  const bilder = () => w.evaluate(() => [...document.querySelectorAll('#tab-wiki *')].filter((x) => x.offsetParent).map((x) => { const bg = /url\("?([^")]+)/.exec(getComputedStyle(x).backgroundImage), u = x.tagName === 'IMG' ? (x.complete && x.naturalWidth ? x.currentSrc : '') : x.poster || (bg && bg[1]) || '';
+    return u && !u.startsWith('data:') ? [Math.round(x.getBoundingClientRect().top - innerHeight) - (x.tagName === 'IMG' ? 3100 : 600), new URL(u, location.href).pathname] : null; }).filter(Boolean));
+  const alle = await bilder(), nahe = new Set(alle.filter(([y]) => y <= 0).map(([, u]) => u)), fern = [...new Set(alle.filter(([y, u]) => y > 0 && !nahe.has(u)).map(([, u]) => u))];
+  pruef(nahe.size > 5 && !fern.length, `Bilder weit unter dem Fenster warten (${nahe.size} geladen)`, fern.join(', '));
   // Video: der Abspieler kommt erst jetzt
   const v = w.locator('video[data-vid]').first(); holte = [];
   await v.evaluate((x) => { x.play().catch(() => {}); });
   for (let i = 0; i < 100 && !holte.some(([u]) => /f\.m3u8$/.test(u) && holte.some(([y]) => /hls\.light/.test(y))); i++) await warte(50);
   pruef(holte.some(([u]) => /\/hls\.light\.min\.js$/.test(u)) && holte.some(([u]) => /\.m3u8$/.test(u)), 'Video-Abspieler lädt beim Start eines Videos', JSON.stringify(holte.map((x) => x[0])));
+  // ganz nach unten: jetzt sind alle Bilder da, auch in den aufgeklappten Kästen
+  await w.evaluate(async () => { document.querySelectorAll('#tab-wiki .wk-clipb').forEach((x) => x.click()); document.querySelectorAll('#tab-wiki details:not([open])').forEach((x) => { x.open = true; });
+    for (let y = 0; y < document.scrollingElement.scrollHeight; y += 500) { document.scrollingElement.scrollTo(0, y); await new Promise((ok) => setTimeout(ok, 60)); } });
+  await warte(700);
+  const leer = await w.evaluate(() => [...document.querySelectorAll('#tab-wiki img, #tab-wiki video, #tab-wiki .hev-pic')].filter((x) => x.offsetParent && !(x.tagName === 'IMG' ? x.complete && x.naturalWidth : x.tagName === 'VIDEO' ? x.poster : /url\(/.test(x.style.backgroundImage))).map((x) => x.outerHTML.slice(0, 120)));
+  pruef(!leer.length, 'beim Blättern kommen alle Bilder', leer.slice(0, 3).join(' '));
   pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu();
+  // Bilder hängen im Netz: die Seite steht trotzdem (der Hub zeigt das Wiki erst, wenn sein Rahmen fertig geladen ist)
+  let los = 0; bremse = (u) => (/\/wiki\/(img|vid)\//.test(u) ? Math.max(0, los - Date.now()) : 0); los = Date.now() + 9000;
+  p = await auf('/#wiki/home'); w = await p.wiki(); await p.waitForFunction(() => !document.getElementById('load').classList.contains('on'), null, { timeout: 30000 });
+  pruef(Date.now() < los && await w.locator('.wk-hero').isVisible(), 'Bilder halten die Startseite nicht auf'); los = 0; await p.zu(); bremse = null;
 
   // ---------- Unterseiten, deren Dateien erst mit ihnen kommen
   console.log('Unterseiten');
@@ -87,7 +103,7 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   bremsen({ 'herkunft.js': 1200, 'simacc.js': 300 }); await hin('sources'); await warte(200); await hin('sim-accuracy'); await w.locator('#tab-simacc .wk-panel').first().waitFor({ timeout: 15000 }); await warte(1500);
   pruef(await sieht('#tab-simacc .wk-tbl') && !(await sieht('#tab-sources')) && await w.locator('#pageTitle').textContent() === 'Sim vs. real game', 'schneller Wechsel: die letzte Seite gewinnt');
   await hin('player-5104'); await w.locator('h1.wk-h1').waitFor({ timeout: 15000 }); await warte(300);
-  pruef(await w.locator('#tab-article .src-tbl').count() === 1 && /ATSUMU|OSAMU|[A-Z]{3}/.test(await w.locator('#pageTitle').textContent()) && !(await p.evaluate(() => location.hash)).includes('undefined'), 'Spieler-Artikel ist vollständig');
+  pruef(await w.locator('#tab-article .src-tbl').count() === 1 && (await w.locator('#pageTitle').textContent()).includes(roh.characters.find((c) => c.id === 5104).name.split(' ')[0]) && await p.evaluate(() => location.hash) === '#wiki/player-5104', 'Spieler-Artikel ist vollständig', await w.locator('#pageTitle').textContent());
   pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu(); bremse = null;
   // Spielerseite direkt: ihre Dateien kommen gleich mit, die Startseite wird dafür nicht erst aufgebaut
   p = await auf('/#wiki/player-5104'); w = await p.wiki(); await w.locator('h1.wk-h1').waitFor({ timeout: 30000 }); await offen(); await warte(300);

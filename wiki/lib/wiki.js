@@ -810,19 +810,19 @@ window.HFH_JPCHG.params = {
   function homeAppMeta(root) {
     const put = () => root.querySelectorAll("[data-apmeta]").forEach((el) => { el.textContent = appMeta; });
     if (appMeta) return put();
-    fetch("/app/update.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((j) => {
+    nah(root.querySelector("[data-apmeta]"), () => fetch("/app/update.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((j) => {
       if (!j || !j.versionName) return;
       const v = String(j.versionName).replace(/[^\w.]/g, ""), mb = +j.size > 0 ? " · " + (j.size / 1048576).toFixed(1) + " MB" : "";
       appMeta = `v${v}${mb} · APK · Android 5+`; put();
-    }).catch(() => {});
+    }).catch(() => {}));
   }
   function homeClientMeta(root) {
     const put = () => root.querySelectorAll("[data-clmeta]").forEach((el) => { el.textContent = clientMeta; });
     if (clientMeta) return put();
-    fetch("/client/download/").then((r) => r.ok ? r.text() : "").then((t) => {
+    nah(root.querySelector("[data-clmeta]"), () => fetch("/client/download/").then((r) => r.ok ? r.text() : "").then((t) => {
       const v = (t.match(/id="ver">([^<]+)</) || [])[1], sz = (t.match(/id="size">([^<]+)</) || [])[1];
       if (!v) return; clientMeta = `v${v}${sz ? " · " + sz : ""} · Windows 10/11 · LDPlayer 9/14`; put();
-    }).catch(() => {});
+    }).catch(() => {}));
   }
   function homeFoot() {
     let z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (x) {}
@@ -858,7 +858,7 @@ window.HFH_JPCHG.params = {
     const lead = (phone ? [tools, cc, vid, app, dl] : [dl, cc, app, vid, tools]).join("\n      ");
     root.innerHTML = `<div class="wk-hero"><div><div class="eyebrow">HAIKYU!! FLY HIGH</div><h1>${t.welcome}</h1><p>${t.intro} <b>${hm().intro2}</b></p>
         <div class="wk-hero-b">${phone ? "" : `<a class="btn" href="/client/download/" target="_top">HFH Client · Windows →</a>`}<button type="button" class="btn" data-wsearch>⌕ ${t.searchHint}</button><button type="button" class="btn ghost" data-random>🎲 ${t.random}</button><span class="hint2" style="margin:0">${t.articles(total)}</span></div></div>
-        <img class="wk-hero-img" src="${img.half(fp.id)}" alt=""></div>
+        <img class="wk-hero-img" src="${img.half(fp.id)}" alt="" fetchpriority="high"></div>
       ${lead}
       ${homeLive(now)}
       ${homeEvents(now)}
@@ -883,6 +883,7 @@ window.HFH_JPCHG.params = {
       ${homeFoot()}`;
     { const hv = evVid("home"), slot = root.querySelector(".wk-vidslot"); if (hv && slot) { slot.outerHTML = hv; root.querySelectorAll(".ev-vid[open]").forEach((d) => d.removeAttribute("open")); } }
     { const tv = evVid("home-top"), top = root.querySelector(".wk-vidtop"); if (top) top.outerHTML = tv || ""; }   // Willkommensvideo gleich unter dem Kopf, offen
+    bilderSpaeter(root);
     homeClientMeta(root);
     homeAppMeta(root);
     homeClip(root);
@@ -1234,9 +1235,16 @@ window.HFH_JPCHG.params = {
   // ein Klick springt im Video an die Stelle und spielt ab.
   let vidChP = null;
   const vidChData = () => vidChP || (vidChP = fetch("../discord/videos.json").then((r) => (r.ok ? r.json() : {})).then((j) => j.videos || {}).catch(() => ({})));
-  // Kapitel und Kommentare (lib/vidcom.js mit com/lib.js) erst laden, wenn der Platz unter dem Video in die Nähe des Fensters kommt
-  const nah = (el, fn) => { let io; const auf = (es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } };
+  // fn erst ausführen, wenn el in die Nähe des Fensters kommt: Kapitel und Kommentare unter Videos (lib/vidcom.js mit com/lib.js), Bilder der Startseite
+  const nah = (el, fn) => { if (!el) return; let io; const auf = (es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } };
     try { io = new IntersectionObserver(auf, { root: document, rootMargin: "500px 0px" }); io.observe(el); } catch (e) { fn(); } };   // root: im Rahmen des Hubs zählt sonst der Rand nicht
+  /* Startseite leicht (23.12.2026): Bilder laden erst, wenn ihr Platz in die Nähe des Fensters kommt, statt alle auf einmal (der Hub zeigt das Wiki
+     erst, wenn nichts mehr lädt). Gleich nach innerHTML aufrufen, bevor der Browser anfängt. Ausnahme: ein sichtbares Bild mit fetchpriority="high". */
+  function bilderSpaeter(root) {
+    root.querySelectorAll('[style*="url("]').forEach((x) => { const b = x.style.backgroundImage; x.style.backgroundImage = "none"; nah(x, () => { x.style.backgroundImage = b; }); });
+    root.querySelectorAll("video[poster]").forEach((x) => { const b = x.getAttribute("poster"); x.removeAttribute("poster"); nah(x, () => x.setAttribute("poster", b)); });
+    root.querySelectorAll("img:not([loading])").forEach((x) => { if (x.getAttribute("fetchpriority") !== "high" || !x.offsetParent) x.loading = "lazy"; });
+  }
   const mmss = (x) => Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0");
   function vidChFill(root) {
     const els = [...(root.querySelectorAll ? root.querySelectorAll("[data-vch]:not([data-done])") : [])];
