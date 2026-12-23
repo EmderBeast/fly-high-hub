@@ -7,7 +7,7 @@ die sie gerade sehen, und zeigen sie an, dazu das Abzeichen „nutzt HFH Client�
 | Datei | Aufgabe |
 |---|---|
 | `functions/api/client/[[path]].js` | Pages Function `/api/client/…`: Code-Anmeldung, Token, Profile, `lookup`, Geräteliste. Nutzt dieselbe D1 (`ACCOUNTS_DB`) und Discord-Anmeldung wie die Konten, legt eigene Tabellen `client_*` an. |
-| `client/link/index.html` | Seite zum Bestätigen des Codes (englisch). Nach dem Discord-Login kommt man hierher zurück. |
+| `client/link/index.html` | Seite zum Bestätigen des Codes, Deutsch und Englisch, für den HFH Client am PC und mit eigenen Worten für die Android-App (erkannt an `FlyHighHubApp` im User-Agent). Nach dem Discord-Login kommt man hierher zurück. Test: `link-test.cjs`. |
 | `client/accounts/index.html` | „My game accounts“: Konto-Mitschnitte je Instanz/Spieler-ID, in CC-Sim oder Peak laden (merkt `hfh:konto:active`), löschen. |
 | `client/import/index.html` | Einmal-Übernahme direkt vom Client auf 127.0.0.1 (ohne Hochladen). |
 | `tools/client/e2e.cjs` | Ende-zu-Ende-Test (Code, Login, Token, Kosmetik, lookup, Trennen). |

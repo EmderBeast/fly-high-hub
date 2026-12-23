@@ -100,7 +100,7 @@
       } else if (sending) {
         note = tr("Wird im Hub gespeichert …", "Saving to the Hub…");
       } else if (item && (!item.owner || !enabled())) {
-        note = tr("Diesen und künftige Mitschnitte auf diesem Gerät im angezeigten Hub-Konto speichern? Dazu gehören Spieler, Teams, Ausrüstung und Ressourcen. Der normale Kontoabgleich läuft bei beiden Optionen weiter.", "Save this and future captures from this device to the Hub account shown here? This includes players, teams, equipment and resources. Regular account sync continues either way.");
+        note = tr("Diesen und künftige Mitschnitte auf diesem Gerät im angezeigten Hub-Konto speichern? Dazu gehören deine Spieler-ID, Spieler, Teams, Ausrüstung und Ressourcen. Der normale Kontoabgleich läuft bei beiden Optionen weiter.", "Save this and future captures from this device to the Hub account shown here? This includes your player ID, players, teams, equipment and resources. Regular account sync continues either way.");
         buttons = button("on", tr("Automatisch sichern", "Save automatically")) + button("off", tr("Ohne Archiv", "Skip archive"));
       } else if (enabled()) {
         note = error || tr("Automatische Sicherung auf diesem Gerät aktiv.", "Automatic saving is on for this device.");
