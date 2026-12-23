@@ -27,7 +27,7 @@ async function call(m, p, { body, auth, cookie, origin } = {}) {
 }
 async function clientToken(cookie) {
   const st = await call('POST', '/api/client/link/start');
-  await call('POST', '/api/client/link/approve', { body: { code: st.j.code }, cookie, origin: true });
+  await call('POST', '/api/client/link/approve', { body: { code: st.j.code, k: new URL(st.j.url).searchParams.get('k') }, cookie, origin: true });
   return (await call('POST', '/api/client/link/poll', { body: { code: st.j.code, secret: st.j.secret } })).j.token;
 }
 

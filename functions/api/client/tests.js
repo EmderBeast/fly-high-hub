@@ -31,6 +31,7 @@
 //   POST /api/client/tests {op:"claim", mh, kind, srv}
 // Für den Bot: functions/api/bot/tests.js (benutzt die Funktionen von hier).
 import { cookie } from "../../../chat-api/cookie.js";
+import { take } from "../../../chat-api/limit.js";
 const SERVERS = new Set(["gl", "na", "sea", "jp", "tw", "kr", "cn"]);
 const KINDS = new Set(["cc", "peak", "tc", "pm", "fr"]);   // pm = Practice Match, fr = Friend Challenge (19.12.2026, nur Testliste)
 // pvp_type, den der Prüfer für diese Arten sehen muss (sonst wurde ein anderes Match als Test-Match hochgeladen)
@@ -323,17 +324,18 @@ async function claim(req, db, L, uid, b, verify) {
   const mh = String(b.mh || "").toLowerCase(), kind = String(b.kind || ""), srvIn = String(b.srv || "");
   if (!/^[0-9a-f]{64}$/.test(mh)) return err("match");
   if (!KINDS.has(kind)) return err("kind");
-  const old = await db.prepare(`SELECT uid, state, pts, why FROM st_claims WHERE mh = ?`).bind(mh).first();
-  if (old) return old.uid === uid ? json({ ok: true, dup: true, state: old.state, pts: old.pts, why: old.why }) : err("taken", 409);
+  const stored = async () => {   // schon gemeldet: vom selben Konto (dann der Stand) oder von jemand anderem
+    const old = await db.prepare(`SELECT uid, state, pts, why FROM st_claims WHERE mh = ?`).bind(mh).first();
+    return old && (old.uid === uid ? json({ ok: true, dup: true, state: old.state, pts: old.pts, why: old.why }) : err("taken", 409));
+  };
+  const old = await stored(); if (old) return old;
   const up = await db.prepare(`SELECT * FROM client_simdata WHERE mh = ?`).bind(mh).first().catch(() => null);
   if (!up) return err("no_upload", 404);   // erst hochladen, dann melden (der Client versucht es später wieder)
-  const since = Date.now() - 864e5;
-  const test = kind === "pm" || kind === "fr";
-  const n = await db.prepare(`SELECT COUNT(*) AS n FROM st_claims WHERE uid = ? AND t > ? AND (kind IN ('pm', 'fr')) = ?`).bind(uid, since, test ? 1 : 0).first();
-  if (n && n.n >= (test ? CLAIMS_PER_DAY_TEST : CLAIMS_PER_DAY)) return err("limit", 429);
+  const test = kind === "pm" || kind === "fr", t = await take(db, uid, test ? "claim-test" : "claim", test ? CLAIMS_PER_DAY_TEST : CLAIMS_PER_DAY);
+  if (!t) return err("limit", 429);
   const srv = SERVERS.has(String(up.srv || "")) ? up.srv : SERVERS.has(srvIn) ? srvIn : "";
-  try { await db.prepare(`INSERT INTO st_claims (mh, uid, srv, kind, t, sid, state) VALUES (?, ?, ?, ?, ?, ?, 0)`).bind(mh, uid, srv, kind, Date.now(), up.id).run(); }
-  catch (e) { return json({ ok: true, dup: true }); }
+  const ins = await t.run(() => db.prepare(`INSERT OR IGNORE INTO st_claims (mh, uid, srv, kind, t, sid, state) VALUES (?, ?, ?, ?, ?, ?, 0)`).bind(mh, uid, srv, kind, Date.now(), up.id).run());
+  if (!ins.meta.changes) { await t.back(); return (await stored()) || err("server", 500); }   // beide Spieler melden im selben Moment: nur einer bekommt es
   // schon geprüft (die Meldung kam spät): jetzt nachtragen
   const sc = await db.prepare(`SELECT keys, err, srv, own FROM st_scans WHERE sid = ?`).bind(up.id).first();
   if (!sc) return json({ ok: true, state: 0 });
