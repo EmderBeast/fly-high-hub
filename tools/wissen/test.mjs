@@ -166,7 +166,7 @@ for (const v of DATA.chunks.filter((c) => c.kind === "video" && !c.id.startsWith
   const V = JSON.parse(read(`tools/video/videos/${v.id}.json`)), text = say(DATA.chunks.filter((c) => c.id === v.id && /^video/.test(c.kind)).map((c) => c.text).join(" ")); nVid++;
   const lost = V.scenes.filter((s) => s.say && !text.includes(say(s.say)));
   // Sätze aus VIDFIX stehen berichtigt im Wissen
-  assert.ok(lost.length <= 5 && lost.every((s) => /Scoring Ace|Aran from Winter Sports, Pos 4/.test(s.say)), `${v.id}: im Wissen fehlt „${(lost[0] || {}).say}“`);
+  assert.ok(lost.length <= 5 && lost.every((s) => /Scoring Ace|Aran from Winter Sports, Pos 4|Every extra copy of a card/.test(s.say)), `${v.id}: im Wissen fehlt „${(lost[0] || {}).say}“`);
 }
 assert.ok(nVid > 40, `nur ${nVid} Videos geprüft`);
 for (const q of ["Nekoma peak team video", "Best teams Global spot by spot", "Yaku memory and potentials", "Inarizaki Itachiyama peak team budget"]) {

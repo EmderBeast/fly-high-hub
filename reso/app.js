@@ -30,6 +30,8 @@
   let M = /^#peak/.test(location.hash) ? 'peak' : 'cc';
   const S = { reg: ls.get('hfhreso:reg', 'gl') === 'jp' ? 'jp' : 'gl', rar: 'all', pos: 'all', en: 'all', at: 0, q: '', open: new Set() };
   const stageName = r => r >= 6 ? T('R6 (max)', 'R6 (max)') : 'R' + r;
+  // Die erste Karte ist R1. Jede weitere Kopie hebt einen Skill um eine Stufe, erst zwei sind eine Resonanz-Stufe (23.12.2026)
+  const copies = r => 2 * r - 1, copTxt = r => r <= 1 ? T('1 Kopie', '1 copy') : T(`${copies(r)} Kopien insgesamt`, `${copies(r)} copies in total`);
   const CLS = () => [T('Kann warten', 'Can wait'), T('Lohnt sich', 'Worth it'), T('Pflicht', 'Must')];
   const clsTag = c => `<span class="gl c${c}"><i>${c === 2 ? '▲▲' : c === 1 ? '▲' : '–'}</i>${CLS()[c]}</span>`;
   const tierTag = t => `<span class="tr" style="background:${TL_COL[t] || '#b8c7d9'}">${t === 'L' ? 'Li' : t}</span>`;
@@ -121,8 +123,8 @@
     const big = x.lv.slice(1).sort((a, b) => b.g - a.g)[0];
     const s24 = l2 && l4 ? T(` Mit R2 sind es ${pc(l2.p)} (${tierTag(l2.t)}), mit R4 ${pc(l4.p)} (${tierTag(l4.t)}).`, ` With R2 it is ${pc(l2.p)} (${tierTag(l2.t)}), with R4 ${pc(l4.p)} (${tierTag(l4.t)}).`) : '';
     const head = x.en <= 1 ? T(`<b>R1 reicht bei ${me}.</b> Sein Bestteam macht schon auf der Grundstufe ${pc(l1.p)} des Scores mit max Skills.`, `<b>R1 is enough for ${me}.</b> Already on the base step his best team makes ${pc(l1.p)} of its score with max skills.`)
-      : x.en === 2 ? T(`<b>R2 reicht bei ${me}.</b> Ab R2 fehlen weniger als 5 % zum Maximum.`, `<b>R2 is enough for ${me}.</b> From R2 on less than 5% is missing to the maximum.`)
-      : T(`<b>${me} braucht R${x.en}.</b> Erst ab R${x.en} fehlen weniger als 5 % zum Maximum.`, `<b>${me} needs R${x.en}.</b> Only from R${x.en} on less than 5% is missing to the maximum.`);
+      : x.en === 2 ? T(`<b>R2 reicht bei ${me}</b> (${copTxt(2)}). Ab R2 fehlen weniger als 5 % zum Maximum.`, `<b>R2 is enough for ${me}</b> (${copTxt(2)}). From R2 on less than 5% is missing to the maximum.`)
+      : T(`<b>${me} braucht R${x.en}</b> (${copTxt(x.en)}). Erst ab R${x.en} fehlen weniger als 5 % zum Maximum.`, `<b>${me} needs R${x.en}</b> (${copTxt(x.en)}). Only from R${x.en} on less than 5% is missing to the maximum.`);
     const hi = x.lv.slice().sort((a, b) => b.p - a.p)[0];
     const over = hi.p >= 101 && hi.R < 6 ? T(` Auffällig: Mit R${hi.R} macht sein Team im Simulator sogar ${pc(hi.p, 1)}, also mehr als mit max Skills. Mehr Resonanz hilft seinem Team hier nicht.`, ` Notable: with R${hi.R} his team even makes ${pc(hi.p, 1)} in the simulator, more than with max skills. More resonance does not help his team here.`) : '';
     if (over) return head + over;
@@ -137,7 +139,7 @@
       : T(`Es ist fast egal, welchen Skill du levelst: Entscheidend ist die Resonanz-Stufe, also die Summe der Skill-Stufen. Gerechnet mit ${seq}.`, `It hardly matters which skill you level: what counts is the resonance step, i.e. the sum of the skill levels. Calculated with ${seq}.`)}</p>`;
   }
   function detCC(x) {
-    const rows = x.lv.map((l, i) => `<tr class="${l.R === x.en && !x.flat ? 'en' : ''}${S.at === l.R ? ' at' : ''}"><th>${stageName(l.R)}</th><td>${l.sk.split('').join('/')}</td><td class="num"><b>${pc(l.p, 1)}</b></td><td class="num">${pc(l.v, 1)} ${tierTag(l.t)}</td>`
+    const rows = x.lv.map((l, i) => `<tr class="${l.R === x.en && !x.flat ? 'en' : ''}${S.at === l.R ? ' at' : ''}"><th>${stageName(l.R)}<small>${copies(l.R)} ${l.R > 1 ? T('Kopien', 'copies') : T('Kopie', 'copy')}</small></th><td>${l.sk.split('').join('/')}</td><td class="num"><b>${pc(l.p, 1)}</b></td><td class="num">${pc(l.v, 1)} ${tierTag(l.t)}</td>`
       + `<td class="num">#${l.rk} ${T('von', 'of')} ${l.of}</td><td class="num">${i ? sg(l.g) : '–'}</td><td>${i ? clsTag(l.c) : `<span class="muted">${T('Start', 'start')}</span>`}</td></tr>`).join('');
     return `<p class="ans">${answerCC(x)}</p>
       <div class="rtw"><table class="rt"><thead><tr><th>${T('Stufe', 'Step')}</th><th>${T('Skills S1/S2/S3/Ult', 'Skills S1/S2/S3/Ult')}</th><th class="num">${T('Sein Team (% von max)', 'His team (% of max)')}</th><th class="num">${T('gegen das beste Team', 'vs the best team')}</th>
@@ -153,10 +155,10 @@
     const me = esc(nm(x.id)), a = x.sides.a, d = x.sides.d, hd = (id, cls) => { const c = CH(id); return img(c) ? `<img class="${cls || ''}" src="${img(c)}" alt="${esc(tc(c.n))}" title="${esc(tc(c.n) + (c.v ? ' (' + c.v + ')' : ''))}" loading="lazy">` : ''; };
     const team = (q, lab) => q ? `<div class="pk-team"><b>${lab}</b> ${T(`Meta-Team Nr. ${q.rank} von ${q.of}`, `meta team no. ${q.rank} of ${q.of}`)}: ${q.start.map(id => hd(id, id === x.id ? 'me' : '')).join('')}${q.li ? ' Li ' + hd(q.li, q.li === x.id ? 'me' : '') : ''}${q.bench.some(id => id === x.id) ? ' ' + T('Bank', 'bench') + ' ' + hd(x.id, 'me') : ''}</div>` : '';
     const cell = (q, i) => q ? `<td class="num"><b>${pc(q.lv[i].w, 1)}</b>${i < q.lv.length - 1 ? ` <span class="muted">(${sg(q.lv[i].dw)} ± ${num(2 * q.lv[i].se)})</span>` : ''}</td>` : '<td class="num muted">–</td>';
-    const rows = x.lv.map((l, i) => `<tr class="${l.R === x.en && !x.flat ? 'en' : ''}"><th>${stageName(l.R)}</th><td>${l.sk.split('').join('/')}</td>${cell(a, i)}${cell(d, i)}<td class="num">${i ? sg(l.g) : '–'}</td><td>${i ? clsTag(l.c) : `<span class="muted">${T('Start', 'start')}</span>`}</td></tr>`).join('');
+    const rows = x.lv.map((l, i) => `<tr class="${l.R === x.en && !x.flat ? 'en' : ''}"><th>${stageName(l.R)}<small>${copies(l.R)} ${l.R > 1 ? T('Kopien', 'copies') : T('Kopie', 'copy')}</small></th><td>${l.sk.split('').join('/')}</td>${cell(a, i)}${cell(d, i)}<td class="num">${i ? sg(l.g) : '–'}</td><td>${i ? clsTag(l.c) : `<span class="muted">${T('Start', 'start')}</span>`}</td></tr>`).join('');
     const head = x.flat ? T(`<b>Resonanz ist bei ${me} in Peak fast egal.</b> Mit R1 liegt die Siegquote im Mittel nur ${num(-x.lv[0].dw)} Punkte unter max.`, `<b>Resonance hardly matters for ${me} in Peak.</b> With R1 the win rate is on average only ${num(-x.lv[0].dw)} points below max.`)
-      : x.en <= 2 ? T(`<b>R${x.en} reicht bei ${me} in Peak.</b> Ab da liegt die Siegquote im Mittel höchstens 2,5 Punkte unter max.`, `<b>R${x.en} is enough for ${me} in Peak.</b> From there on the win rate is on average at most 2.5 points below max.`)
-      : T(`<b>${me} braucht in Peak R${x.en}.</b> Mit R1 fehlen im Mittel ${num(-x.lv[0].dw)} Punkte Siegquote, erst ab R${x.en} höchstens 2,5.`, `<b>${me} needs R${x.en} in Peak.</b> With R1 the win rate is on average ${num(-x.lv[0].dw)} points lower, only from R${x.en} on at most 2.5.`);
+      : x.en <= 2 ? T(`<b>R${x.en} reicht bei ${me} in Peak</b> (${copTxt(x.en)}). Ab da liegt die Siegquote im Mittel höchstens 2,5 Punkte unter max.`, `<b>R${x.en} is enough for ${me} in Peak</b> (${copTxt(x.en)}). From there on the win rate is on average at most 2.5 points below max.`)
+      : T(`<b>${me} braucht in Peak R${x.en}</b> (${copTxt(x.en)}). Mit R1 fehlen im Mittel ${num(-x.lv[0].dw)} Punkte Siegquote, erst ab R${x.en} höchstens 2,5.`, `<b>${me} needs R${x.en} in Peak</b> (${copTxt(x.en)}). With R1 the win rate is on average ${num(-x.lv[0].dw)} points lower, only from R${x.en} on at most 2.5.`);
     const measured = (y, i) => { const l = y.lv[i], out = [];
       const part = (q, lab) => q ? `${lab} ${pc(q.lv[i - 1].w, 1)} → ${pc(q.lv[i].w, 1)} (${sg(q.lv[i].g)})` : null;
       out.push(T('Gemessen, Siegquote seines Teams: ', 'Measured, win rate of his team: ') + [part(a, T('Angriff', 'attack')), part(d, T('Abwehr', 'defense'))].filter(Boolean).join(', ') + '. ' + T(`Im Mittel ${sg(l.g)} Punkte.`, `On average ${sg(l.g)} points.`));
@@ -198,11 +200,11 @@
     if (!L.length) { $('#short').innerHTML = `<h3>${T('Kurz gesagt', 'In short')} · Peak</h3><p>${T('Die Peak-Messung läuft gerade (2.400 Matches je Stufe und Seite). Die Zahlen erscheinen hier, sobald sie fertig ist.', 'The Peak measurement is running right now (2,400 matches per step and side). The numbers appear here as soon as it is done.')}</p>`; return; }
     const link = x => `<a href="#${M}/${x.id}" data-open="${x.id}">${esc(nmR(x.id))}</a>`;
     const grp = (f, by) => need.filter(f).sort(by || ((a, b) => relIdx(a.id) - relIdx(b.id))).map(link).join(', ');
-    const rows = [[T('Braucht R4 oder mehr', 'Needs R4 or more'), grp(x => x.en >= 4), 2], [T('Braucht R3', 'Needs R3'), grp(x => x.en === 3), 1], [T('R2 reicht', 'R2 is enough'), grp(x => x.en === 2), 1], [T('R1 reicht', 'R1 is enough'), grp(x => x.en <= 1), 0]].filter(r => r[1]);
+    const rows = [[T('Braucht R4 oder mehr', 'Needs R4 or more'), grp(x => x.en >= 4), 4], [T('Braucht R3', 'Needs R3'), grp(x => x.en === 3), 3], [T('R2 reicht', 'R2 is enough'), grp(x => x.en === 2), 2], [T('R1 reicht', 'R1 is enough'), grp(x => x.en <= 1), 1]].filter(r => r[1]);
     const where = M === 'peak' ? 'Peak' : 'Club Contest ' + (S.reg === 'jp' ? 'JP' : 'Global');
     let h = `<h3>${T('Kurz gesagt', 'In short')} · ${where}</h3>`;
     h += `<p>${T(`Bei <b>${need.length} von ${L.length}</b> Karten ändern die Resonanz-Stufen das Ergebnis ihres Teams messbar:`, `For <b>${need.length} of ${L.length}</b> cards the resonance steps change the result of their team measurably:`)}</p>`;
-    h += `<ul class="shortl">${rows.map(r => `<li><b>${r[0]}:</b> ${r[1]}</li>`).join('')}</ul>`;
+    h += `<ul class="shortl">${rows.map(r => `<li><b>${r[0]}</b> <span class="muted">(${r[2] === 4 ? 'R4 = ' : ''}${copTxt(r[2])})</span>: ${r[1]}</li>`).join('')}</ul>`;
     if (flat) h += `<p class="small muted">${M === 'peak' ? T(`Bei den anderen ${flat} liegt R1 weniger als ${num(R.rule.peak.worth)} Punkte Siegquote unter max.`, `For the other ${flat} R1 is less than ${num(R.rule.peak.worth)} win-rate points below max.`)
       : T(`Bei den anderen ${flat} ist die Resonanz im CC fast egal (unter 1 % Score): In ihrem eigenen Bestteam machen Mitspieler die Punkte, sie selbst kommen kaum an den Ball. Der Grund steht bei jeder Karte.`, `For the other ${flat} resonance hardly matters in CC (under 1% score): in their own best team the team mates score and they hardly touch the ball. Every card shows the reason.`)}</p>`;
     $('#short').innerHTML = h;
@@ -221,6 +223,7 @@
     const cm = R.rule.cc, pk = R.rule.peak;
     $('#howB').innerHTML = `<ul>
       <li>${T('<b>Resonanz-Stufe</b> = Summe deiner Skill-Stufen: R1 = 4 (alle vier Skills auf 1, die Grundstufe), R2 = 6, R3 = 8, R4 = 10, R5 = 12, R6 = 14 (alles max). Je zwei Skill-Stufen mehr sind eine Resonanz-Stufe.', '<b>Resonance step</b> = the sum of your skill levels: R1 = 4 (all four skills on 1, the base step), R2 = 6, R3 = 8, R4 = 10, R5 = 12, R6 = 14 (all max). Every two skill levels more are one resonance step.')}</li>
+      <li>${T(`<b>Kopien</b>: Jede weitere Kopie der Karte hebt einen Skill um eine Stufe, also sind zwei Kopien eine Resonanz-Stufe. Insgesamt brauchst du ${[1, 2, 3, 4, 5].map(r => `R${r} = ${copies(r)}`).join(', ')} und für alles max ${copies(6)} Kopien.`, `<b>Copies</b>: every further copy of the card raises one skill by one level, so two copies are one resonance step. In total you need ${[1, 2, 3, 4, 5].map(r => `R${r} = ${copies(r)}`).join(', ')} and for all max ${copies(6)} copies.`)}</li>
       <li>${T('R2 und R4 schalten die beiden Resonanz-Effekte der Karte frei, R1, R3 und R5 geben Grundwerte in %.', 'R2 and R4 unlock the two resonance effects of the card; R1, R3 and R5 give basic stats in %.')}</li>
       <li>${M === 'peak' ? T(`<b>Balken</b>: Siegquote ihres Teams auf dieser Stufe, die Zahl darunter ist der Abstand zu max in Punkten (Mittel aus Angriff und Abwehr). Gold = ab hier reicht es (höchstens ${num(pk.enough)} Punkte unter max).`, `<b>Bars</b>: the win rate of its team on this step; the number below is the distance to max in points (average of attack and defense). Gold = enough from here (at most ${num(pk.enough)} points below max).`)
         : T(`<b>Balken</b>: Score ihres eigenen Bestteams auf dieser Stufe in % des Scores mit max Skills. Der Buchstabe ist der Tierlisten-Rang, den sie mit dieser Stufe hätte. Gold = ab hier reicht es (mindestens ${cm.enough} % von max).`, `<b>Bars</b>: the score of its own best team on this step in % of the score with max skills. The letter is the tier-list rank it would have on this step. Gold = enough from here (at least ${cm.enough}% of max).`)}</li>

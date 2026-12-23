@@ -47,12 +47,15 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
   // Hülle (Umbau 13.12.2026): Bereichs-Übersichten, Kurzadressen, alte deutsche Links, Handy + Deutsch
   const ROUTES = [['cc-home', 'cc-home'], ['peak-home', 'peak-home'], ['pulls', 'pulls'], ['cards', 'cards'], ['exercising', 'exercising'], ['tiers', 'wiki/tier-list'], ['events', 'events'], ['more', 'more'], ['pro', 'pro'],
     ['teams', 'cc-home'], ['tools', 'pulls'], ['calculators', 'pulls'],   // alte Bereichs-Adressen (bis 17.12.2026)
-    ['players', 'wiki/players'], ['perfect-potentials', 'cc/potentials'], ['pot/perfect', 'cc/potentials'], ['pot/perfect-peak', 'peak/potentials'], ['reso/cc', 'cc/resonance'], ['peak/resonance', 'peak/resonance'], ['resonance', 'cc/resonance'], ['cc/potential-guide', 'cc/potentials'], ['cc-simulator', 'cc/lineup'], ['peak-meta', 'peak/meta'], ['cc/meta', 'cc/meta'], ['videos', 'wiki/videos'], ['cc-videos', 'wiki/cc-videos'], ['peak-videos', 'wiki/peak-videos'],
+    ['players', 'wiki/players'], ['perfect-potentials', 'cc/potentials'], ['pot/perfect', 'cc/potentials'], ['pot/perfect-peak', 'peak/potentials'], ['reso/cc', 'cc/resonance'], ['peak/resonance', 'peak/resonance'], ['resonance', 'cc/resonance'], ['cc/potential-guide', 'cc/potentials'], ['cc-simulator', 'cc/lineup'], ['peak-meta', 'peak/meta'], ['cc/meta', 'cc/meta'], ['videos', 'wiki/videos'], ['cc-videos', 'wiki/cc-videos'], ['peak-videos', 'wiki/peak-videos'], ['which-sp', 'me/pick'], ['welche-sp', 'me/pick'],
     ['wiki/spieler', 'wiki/players'], ['wiki/kommende-events', 'wiki/events'], ['cc/bestes-team', 'cc/best-team'], ['peak/aufstellung', 'peak/lineup'],
     ['vs/5501-5902', 'me/compare/5501-5902'], ['compare/5701-5501-jp', 'me/compare/5701-5501-jp'], ['vergleich?a=5501&b=5902', 'me/compare/5501-5902'],   // Zwei Karten vergleichen (23.12.2026): beide Karten bleiben in der Adresse
     ['wiki/player-1101', 'wiki/player-1101'], ['', 'wiki/home']];
-  if (!process.env.ONLY) for (const [vp, loc] of [[{ width: 1280, height: 900 }, 'en-US'], [{ width: 390, height: 800 }, 'de-DE']]) {
-    await pool(ROUTES, { viewport: vp, locale: loc, isMobile: vp.width < 600, hasTouch: vp.width < 600 }, async (c2, [from, to]) => {
+  // Ohne Adresse öffnet die Hülle die zuletzt benutzte App (hfh3in1:tab), beim ersten Besuch die Startseite: darum ein eigenes, frisches Fenster.
+  // Vorher (bis 23.12.2026) hing das Ergebnis davon ab, welches der JOBS Fenster gerade frei wurde und was es zuletzt offen hatte.
+  const LISTS = [ROUTES.filter(r => r[0]), ROUTES.filter(r => !r[0])];
+  if (!process.env.ONLY) for (const [vp, loc] of [[{ width: 1280, height: 900 }, 'en-US'], [{ width: 390, height: 800 }, 'de-DE']]) for (const list of LISTS) {
+    await pool(list, { viewport: vp, locale: loc, isMobile: vp.width < 600, hasTouch: vp.width < 600 }, async (c2, [from, to]) => {
       const p = await c2.newPage(), errs = [], where = `#${from} (${vp.width}px)`;
       noVideo(p, errs);
       p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
@@ -155,7 +158,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
         if (await p.evaluate(() => { const e = document.getElementById('bar'); return e.scrollWidth > e.clientWidth; })) errs.push('top bar overflows');
         // Emojis vor den Reitern (Emder 17.12.2026): bei 1440 px und 1280 px sichtbar, erst bei sehr enger Leiste weg (fitBar, Stufe f3)
         if (vp.width >= 1280 && !(await p.evaluate(() => [...document.querySelectorAll('#bar > a.tab .ti, #bar > .dd > a.tab .ti')].every(e => e.offsetWidth > 0)))) errs.push('top bar: emojis hidden');
-        for (const [a, id] of [['cc-home', 'cc/lineup'], ['cc-home', 'cc/ai-coach'], ['peak-home', 'peak/lineup'], ['peak-home', 'peak/meta'], ['pulls', 'wiki/diamond-calculator'], ['pulls', 'me/save'], ['cards', 'wiki/players'], ['cards', 'me/compare'], ['events', 'wiki/codes'], ['exercising', 'wiki/exercising-bot'], ['tiers', 'wiki/tier-list'], ['tiers', 'cc/tierlist'], ['tiers', 'peak/tierlist'], ['more', 'scan/account'], ['more', 'wiki/team-builder']])
+        for (const [a, id] of [['cc-home', 'cc/lineup'], ['cc-home', 'cc/ai-coach'], ['peak-home', 'peak/lineup'], ['peak-home', 'peak/meta'], ['pulls', 'wiki/diamond-calculator'], ['pulls', 'me/save'], ['pulls', 'me/pick'], ['cards', 'wiki/players'], ['cards', 'me/compare'], ['events', 'wiki/codes'], ['exercising', 'wiki/exercising-bot'], ['tiers', 'wiki/tier-list'], ['tiers', 'cc/tierlist'], ['tiers', 'peak/tierlist'], ['more', 'scan/account'], ['more', 'wiki/team-builder']])
           if (!(await p.$(`#bar .dd[data-a="${a}"] a[href="#${id}"]`))) errs.push(`menu: ${id} not under ${a}`);
         if (!(await p.$('#bar a.tab.own[data-t="wiki/exercising-questions"]'))) errs.push('own tab “Exercising questions” missing');
         // Sprache und Ansicht stehen in der Kopfleiste (22.12.2026), nicht mehr in der Leiste mit den Reitern

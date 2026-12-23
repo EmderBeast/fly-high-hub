@@ -594,6 +594,8 @@
 .wk .wn-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 0; text-decoration: none; color: #fff; }
 .wk .wn-row + .wn-row { border-top: 1px solid rgba(99,212,226,.12); }
 .wk .wn-row img { width: 30px; height: 30px; border-radius: 6px; object-fit: cover; }
+.wk .wn-row.wn-sel { grid-template-columns: auto minmax(0, 1fr) auto; }   /* Auswahl-Banner: drei Köpfe übereinander statt einer Karte */
+.wk .wn-hs { display: flex; } .wk .wn-hs img { border-radius: 50%; background: var(--h-card, #0f2430); box-shadow: 0 0 0 2px var(--h-card, #0f2430); } .wk .wn-hs img + img { margin-left: -14px; }
 .wk .wn-n { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .wk .wn-n b { font-size: 13.5px; text-wrap: balance; overflow-wrap: anywhere; }   /* der Zusatz („School Festival“) sagt, welche Karte es ist: lieber zwei Zeilen als „WAKATOSHI USHI…“ */
 .wk .wn-n small, .wk .wn-t small { color: var(--ink-3); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
