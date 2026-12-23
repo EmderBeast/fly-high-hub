@@ -176,9 +176,9 @@ R("yaku", "Yaku. Resonance two is a small gain: it makes some of his receives cr
 R("kuroo", "Kuroo. Resonance two and three add nothing we could measure. Resonance four is the step: the whole team gets part of his strength and spirit, even while he is out, and his attacks become critical. Be careful with five: the higher skill levels push his receive above Lev's, so Yaku swaps Lev instead, and in our sim that costs a few points. That follows from the libero rule, which recorded matches support.",
   ["R4 · a must", "Team Strength and Spirit up (works from the bench) · from 2 MAINTAIN stacks: attacks always critical", "g", "Resonance four is the step"],
   ["R5 · careful", "His receive passes Lev's, Yaku swaps Lev instead · sim: −2 to −5 points", "k", "Be careful with five"]);
-R("lev", "Lev. Resonance two can wait. Resonance four is worth it: every perfect touch of the team then makes the Scoring Ace's touches stronger, and Lev starts the match with Scoring Ace. Three, five and six add next to nothing.",
+R("lev", "Lev. Resonance two can wait. Resonance four is worth it: every perfect touch of the team then makes the touches of all your players on the court stronger, and Lev starts the match with Scoring Ace. Three, five and six add next to nothing.",
   ["R2 · can wait", "Players with [Scoring Ace]: more Basic Stats · stamina back · not measurable here", "k", "Resonance two can wait"],
-  ["R4 · worth it", "Each PERFECT team touch: +20 % power for the Scoring Ace's touches this round", "", "Resonance four is worth it"]);
+  ["R4 · worth it", "Each PERFECT team touch: +20 % power for all your players on the court this round", "", "Resonance four is worth it"]);
 R("kenma", "Kenma. Resonance two is worth it: at the start of every round the team gets Maintain stacks, which raise spirit, and extra receive when you are behind. Resonance four is worth it too: after every perfect set, your attackers with receive skills get forty percent more attack.",
   ["R2 · worth it", "[Maintain] stacks every round · behind: team Receive +20 % · Spirit up", "g", "Resonance two is worth it"],
   ["R4 · worth it", "PERFECT set: Power and Quick ATK +40 % for players with receive skills · stronger back row receive", "", "Resonance four is worth it too"]);
