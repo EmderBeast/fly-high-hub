@@ -104,8 +104,8 @@ export function scrubText(t, kind = "log") {
     .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, ip => (PRIVATE_IP.test(ip) ? ip : "[ip]"))
     .replace(/\b[A-Za-z0-9_\-]{40,}\b/g, "[secret]")
     .replace(/\b\d{8,}\b/g, "[id]");
-  if (kind === "log") s = s.replace(INSTANCE, "$1<instance>$2")
-    .replace(/^(\s*(?:(?:LDPlayer|BlueStacks)\s+)?Instance\s*[:=]?\s+)(?!<instance> #|running|stopped|not\b|none\b|-)(\S.*)$/gmi, "$1<instance>");
+  if (kind !== "answer") s = s.replace(INSTANCE, "$1<instance>$2");   // auch, wenn jemand seine Diagnose in die Frage kopiert
+  if (kind === "log") s = s.replace(/^(\s*(?:(?:LDPlayer|BlueStacks)\s+)?Instance\s*[:=]?\s+)(?!<instance> #|running|stopped|not\b|none\b|-)(\S.*)$/gmi, "$1<instance>");
   if (kind !== "answer") s = s.replace(/\b(instance|account|friend|player|user(?:name)?|nick(?:name)?|Instanz|Konto|Freund|Spieler)(\s*[:=]\s*)(["']?)([^\s,;"'|)\]]{2,40})\3/gi,
     (all, word, sep, q, value) => (/^instance$/i.test(word) && /^(?:127\.0\.0\.1)?:\d{1,5}$/.test(value) ? all : `${word}${sep}<${word}>`));   // "Proxy in the instance: 127.0.0.1:8082"
   return s;

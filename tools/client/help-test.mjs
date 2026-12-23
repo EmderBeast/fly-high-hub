@@ -118,6 +118,7 @@ ok(scrubText("Proxy in the instance: 127.0.0.1:8082") === "Proxy in the instance
 ok(["running man", "not mine", "Bob #3 Smith", "Zwerg könig"].every(n => scrubText("Instance " + n + " #0 emulator-5554 running=True adb=True adbDebug=1 name=Bob account Bob") === "Instance <instance> #0 emulator-5554 running=True adb=True adbDebug=1"), "Instanz-Zeile: jeder Name geht weg, auch was dahinter steht");
 { const asks = ["BlueStacks instance does not show up next to PLAY, what can I do?", "Instance does not start"], says = "1. **Account:** open Profile\nBlueStacks instance is closed: press PLAY and wait.";
   ok(asks.every(q => cleanReport({ question: q }).question === q) && scrubText("my account: Bob123 cannot log in", "question") === "my account: <account> cannot log in", "Frage des Nutzers bleibt ganz, Namen darin nicht");
+  ok(cleanReport({ question: "what is this?\nInstance Bob Smith #0 emulator-5554 running=True adb=False" }).question === "what is this?\nInstance <instance> #0 emulator-5554 running=True adb=False", "Diagnose in der Frage: Name geht weg");
   ok(scrubText(says, "answer") === says && scrubText("mail a@b.de, 85.12.34.56", "answer") === "mail [email], [ip]", "Antwort der KI bleibt ganz"); }
 ok(/192\.168\.0\.12/.test(sc) && /LDPlayer9/.test(sc) && /1\.2\.28/.test(sc), "Scrub lässt lokale IP, LDPlayer-Pfad, Version");
 
