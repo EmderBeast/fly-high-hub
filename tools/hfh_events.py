@@ -325,3 +325,8 @@ OLD = OUT.replace("events.js", "events-old.js")
 js2 = head + "window.HFH_EVENTS_OLD=%s;\n" % dump({"gl": old_(gl), "jp": old_(jp)})
 open(OLD, "w", encoding="utf-8", newline="\n").write(js2)
 print("gl", len(gl), "jp", len(jp), "items", len(items), "bytes", len(js), "old", len(js2))
+# Memory-Banner für die Pull-Planer (wiki/lib/membanner.js) aus demselben Tabellen-Ordner, danach node tools/dia/evpred.cjs für die Prognosen
+if os.path.exists(os.path.join(GLD, "recallgachaconf.json")) and os.path.basename(OUT) == "events.js":
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "dia"))
+    import membanner
+    membanner.write(GLD, MADE, os.path.join(os.path.dirname(os.path.abspath(OUT)), "membanner.js"))

@@ -306,7 +306,7 @@
     return out.sort((a, b) => a.s - b.s || ORD[a.t] - ORD[b.t] || a.e - b.e || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
   }
 
-  const api = { dn, iso: isoOf, gameDay, lastDay, dow, CUR, COST, CURVE, REW, PULL_MAX, SOURCES, GROUPS, sources, times, perDay, credits, rankRow, srcKey, evKey, plan, covers, walk, stock,
+  const api = { dn, iso: isoOf, gameDay, lastDay, dow, CUR, COST, CURVE, REW, PULL_MAX, SOURCES, GROUPS, SELECT: new Set(Object.keys(SEL).map(Number)), sources, times, perDay, credits, rankRow, srcKey, evKey, plan, covers, walk, stock,
     chance, pityDist, odds, need, copies, pull, pullPlan, lag, banners };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.HFHDiaCore = api;
