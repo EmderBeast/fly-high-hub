@@ -101,11 +101,8 @@ async function judge(env, db, img) {
 }
 
 // ---------------------------------------------------------------- Bilder speichern
-const drop = (db, id) => db.batch([db.prepare(`DELETE FROM client_media_parts WHERE id = ?`).bind(id), db.prepare(`DELETE FROM client_media WHERE id = ?`).bind(id)]);
-async function dropOld(db, uid, kind, keep, states) {
-  const rs = await db.prepare(`SELECT id, state FROM client_media WHERE uid = ? AND kind = ? AND id != ?`).bind(uid, kind, keep || "").all();
-  for (const r of rs.results || []) if (!states || states.includes(r.state)) await drop(db, r.id);
-}
+/** Abfragen, die Bilder samt Stücken löschen: das Bild mit dieser Nummer (where = `id = ?`) oder andere desselben Platzes. */
+const drop = (db, where, ...a) => [db.prepare(`DELETE FROM client_media_parts WHERE id IN (SELECT id FROM client_media WHERE ${where})`).bind(...a), db.prepare(`DELETE FROM client_media WHERE ${where}`).bind(...a)];
 async function upload(req, env, db, u, kind) {
   if (!KINDS.includes(kind)) return err("bad_kind");
   if (+(req.headers.get("content-length") || 0) > SIZE.gif) return err("too_big", 413);
@@ -124,8 +121,8 @@ async function checkAndKeep(env, db, u, kind, img) {
   st.push(db.prepare(`INSERT INTO client_media (id, uid, kind, type, size, at, state, why) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(id, u.id, kind, img.type, img.data.length, Date.now(), state, img.anim ? "animated: " + (j.why || "") : j.why || ""));
   for (let i = 0, n = 0; i < img.data.length; i += PART, n++) st.push(db.prepare(`INSERT INTO client_media_parts (id, n, data) VALUES (?, ?, ?)`).bind(id, n, img.data.slice(i, i + PART)));
-  await db.batch(st);
-  await dropOld(db, u.id, kind, id, state === "ok" ? null : ["wait", "no"]);   // solange das neue wartet, bleibt das alte sichtbar
+  // Speichern und das vorige löschen in einem Zug: kommen mehrere zugleich an, bleibt genau das letzte. Solange das neue wartet, bleibt das alte sichtbar
+  await db.batch([...st, ...drop(db, `uid = ? AND kind = ? AND id != ?${state === "ok" ? "" : ` AND state IN ('wait', 'no')`}`, u.id, kind, id)]);
   return json({ id, state });
 }
 async function image(db, u, id) {
@@ -153,29 +150,30 @@ async function mediaOf(db, uid, all) {
   for (const r of rs.results || []) if (r.state === "ok") out[r.kind] = { ...(out[r.kind] || {}), id: r.id }; else if (all) out[r.kind] = { ...(out[r.kind] || {}), next: { id: r.id, state: r.state } };
   return out;
 }
-const one = (db, q, ...a) => db.prepare(q).bind(...a).first().catch(() => null);   // Tabellen anderer Dienste gibt es evtl. noch nicht
+const one = (db, q, ...a) => db.prepare(q).bind(...a).first().catch(e => { if (/no such table/i.test(String(e && e.message))) return null; throw e; });   // Tabellen anderer Dienste gibt es evtl. noch nicht
 async function stats(db, uid, show) {
-  const out = {};
-  if (show.sim) { const r = await one(db, `SELECT SUM(pts) AS n FROM st_ledger WHERE uid = ?`, uid); if (r && r.n > 0) out.sim = r.n; }
-  for (const k of ["cc", "peak"]) if (show[k]) { const r = await one(db, `SELECT value, region FROM client_board WHERE uid = ? AND kind = ? ORDER BY value DESC LIMIT 1`, uid, k); if (r) out[k] = { value: r.value, region: r.region }; }
+  const best = k => show[k] && one(db, `SELECT value, region FROM client_board WHERE uid = ? AND kind = ? ORDER BY value DESC LIMIT 1`, uid, k), out = {};
+  const [sim, cc, peak] = await Promise.all([show.sim && one(db, `SELECT SUM(pts) AS n FROM st_ledger WHERE uid = ?`, uid), best("cc"), best("peak")]);
+  if (sim && sim.n > 0) out.sim = sim.n;
+  for (const [k, r] of [["cc", cc], ["peak", peak]]) if (r) out[k] = { value: r.value, region: r.region };
   return out;
 }
 async function personOf(db, u, uid) {
-  const who = await db.prepare(`SELECT name, avatar, created FROM users WHERE id = ?`).bind(uid).first(), s = await maySee(db, u, uid);
+  const [who, s] = await Promise.all([db.prepare(`SELECT name, avatar, created FROM users WHERE id = ?`).bind(uid).first(), maySee(db, u, uid)]);
   if (!who || s.gone) return null;
   const base = { name: who.name || "?", avatar: who.avatar || "", friend: s.friend, self: uid === u.id };
   if (!s.ok) return { ...base, closed: true };
-  const m = await mediaOf(db, uid, false), badges = await one(db, `SELECT data FROM client_badges WHERE uid = ?`, uid);
+  const [m, badges, st] = await Promise.all([mediaOf(db, uid, false), one(db, `SELECT data FROM client_badges WHERE uid = ?`, uid), stats(db, uid, showOf(s.p.show))]);
   return { ...base, bio: s.p.bio || "", since: who.created || 0, pic: m.pic ? m.pic.id : "", banner: m.banner ? m.banner.id : "",
-    badges: badges ? parse(badges.data).list || [] : [], stats: await stats(db, uid, showOf(s.p.show)) };
+    badges: badges ? parse(badges.data).list || [] : [], stats: st };
 }
 async function mine(db, u) {
   const p = await db.prepare(`SELECT * FROM client_people WHERE uid = ?`).bind(u.id).first() || {};
-  const bl = await db.prepare(`SELECT s.code, us.name FROM client_blocks b JOIN users us ON us.id = b.b LEFT JOIN client_social s ON s.uid = b.b WHERE b.a = ? ORDER BY b.at DESC LIMIT 100`).bind(u.id).all();
-  return json({ me: { name: u.name, avatar: u.avatar, bio: p.bio || "", vis: p.vis || "friends", show: showOf(p.show), hidden: !!p.hidden, ban: u.ban, admin: u.admin,
-    media: await mediaOf(db, u.id, true), blocks: bl.results || [], stats: await stats(db, u.id, showOf(p.show)) } });
+  const [bl, media, st] = await Promise.all([db.prepare(`SELECT s.code, us.name FROM client_blocks b JOIN users us ON us.id = b.b LEFT JOIN client_social s ON s.uid = b.b WHERE b.a = ? ORDER BY b.at DESC LIMIT 100`).bind(u.id).all(),
+    mediaOf(db, u.id, true), stats(db, u.id, showOf(p.show))]);
+  return json({ me: { name: u.name, avatar: u.avatar, bio: p.bio || "", vis: p.vis || "friends", show: showOf(p.show), hidden: !!p.hidden, ban: u.ban, admin: u.admin, media, blocks: bl.results || [], stats: st } });
 }
-const row = (db, uid) => db.prepare(`INSERT OR IGNORE INTO client_people (uid) VALUES (?)`).bind(uid).run();
+const row = (db, uid) => db.prepare(`INSERT OR IGNORE INTO client_people (uid) VALUES (?)`).bind(uid);
 /** Wen eine Anfrage meint: Freundescode oder Absender einer Nachricht aus einem Raum, den man lesen darf. */
 async function who(db, u, code, msg) {
   if (code) return uidOfCode(db, code);
@@ -190,10 +188,9 @@ async function save(db, u, b) {
   if (u.ban) return err("banned", 403);
   const bio = clean(b.bio, BIO).replace(/\n+/g, "\n");
   if (hasLink(bio) && isNew(u)) return err("no_links_yet");
-  if (!(await rate(db, u.id, "save", 30, 36e5))) return err("limit", 429);
-  await row(db, u.id);
-  await db.prepare(`UPDATE client_people SET bio = ?, vis = ?, show = ?, updated = ? WHERE uid = ?`)
-    .bind(bio, ["friends", "all", "off"].includes(b.vis) ? b.vis : "friends", JSON.stringify(showOf(JSON.stringify(b.show || {}))), Date.now(), u.id).run();
+  const t = await take(db, u.id, "p-save", 30, 36e5); if (!t) return err("limit", 429);
+  await t.run(() => db.prepare(`INSERT INTO client_people (uid, bio, vis, show, updated) VALUES (?, ?, ?, ?, ?) ON CONFLICT(uid) DO UPDATE SET bio = excluded.bio, vis = excluded.vis, show = excluded.show, updated = excluded.updated`)
+    .bind(u.id, bio, ["friends", "all", "off"].includes(b.vis) ? b.vis : "friends", JSON.stringify(showOf(JSON.stringify(b.show || {}))), Date.now()).run());
   return mine(db, u);
 }
 async function block(db, u, uid, on) {
@@ -207,22 +204,24 @@ async function block(db, u, uid, on) {
 const numOf = async (db, uid) => (await db.prepare(`SELECT rowid AS n FROM users WHERE id = ?`).bind(uid).first() || {}).n || 0;
 const uidOfNum = async (db, n) => (await db.prepare(`SELECT id FROM users WHERE rowid = ?`).bind(Math.floor(+n || 0)).first() || {}).id || null;
 async function modList(db) {
-  const w = await db.prepare(`SELECT m.id, m.kind, m.type, m.size, m.at, m.why, u.name FROM client_media m JOIN users u ON u.id = m.uid WHERE m.state = 'wait' ORDER BY m.at LIMIT 100`).all();
-  const rs = await db.prepare(`SELECT target, at, reason, note FROM client_reports WHERE done = 0 ORDER BY at DESC LIMIT 500`).all(), by = new Map();
+  const [w, rs] = await db.batch([db.prepare(`SELECT m.id, m.kind, m.type, m.size, m.at, m.why, u.name FROM client_media m JOIN users u ON u.id = m.uid WHERE m.state = 'wait' ORDER BY m.at LIMIT 100`),
+    db.prepare(`SELECT target, at, reason, note FROM client_reports WHERE done = 0 ORDER BY at DESC LIMIT 500`)]), by = new Map();
   for (const r of rs.results || []) {
     const x = by.get(r.target) || { target: r.target, n: 0, last: r.at, reasons: {}, notes: [] }; by.set(r.target, x);
     x.n++; x.reasons[r.reason] = (x.reasons[r.reason] || 0) + 1; if (r.note && x.notes.length < 5) x.notes.push(r.note);
   }
-  const reports = [...by.values()].slice(0, 100);
+  // Alles Gemeldete zusammen nachschlagen, nicht einzeln (bis zu 100)
+  const reports = [...by.values()].slice(0, 100), ids = k => JSON.stringify(reports.filter(x => x.target.startsWith(k + ":")).map(x => +x.target.slice(2)));
+  const [ps, pics] = await db.batch([db.prepare(`SELECT u.rowid AS n, u.id, u.name, p.bio, p.hidden, p.ban FROM users u LEFT JOIN client_people p ON p.uid = u.id WHERE u.rowid IN (SELECT value FROM json_each(?))`).bind(ids("p")),
+    db.prepare(`SELECT id, uid, kind FROM client_media WHERE state = 'ok' AND uid IN (SELECT id FROM users WHERE rowid IN (SELECT value FROM json_each(?))) ORDER BY at`).bind(ids("p"))]);
+  const chat = ids("m"), ms = chat === "[]" ? { results: [] } : await db.prepare(`SELECT c.id, u.rowid AS n, c.room, c.body, c.hidden, u.name FROM client_chat c JOIN users u ON u.id = c.uid WHERE c.id IN (SELECT value FROM json_each(?))`).bind(chat).all()
+    .catch(e => { if (/no such table/i.test(String(e && e.message))) return { results: [] }; throw e; });
+  const people = new Map((ps.results || []).map(r => [r.n, r])), msgs = new Map((ms.results || []).map(r => [r.id, r]));
   for (const x of reports) {
-    const [k, v] = x.target.split(":");
-    if (k === "p") {
-      const r = await db.prepare(`SELECT u.id, u.name, p.bio, p.hidden, p.ban FROM users u LEFT JOIN client_people p ON p.uid = u.id WHERE u.rowid = ?`).bind(+v).first();
-      if (!r) x.gone = true; else { const m = await mediaOf(db, r.id, true); Object.assign(x, { name: r.name, text: r.bio || "", hidden: !!r.hidden, ban: !!r.ban, user: +v, pics: [m.pic, m.banner].filter(y => y && y.id).map(y => y.id) }); }
-    } else {
-      const r = await one(db, `SELECT c.uid, c.room, c.body, c.hidden, u.name FROM client_chat c JOIN users u ON u.id = c.uid WHERE c.id = ?`, +v);
-      if (!r) x.gone = true; else Object.assign(x, { name: r.name, text: r.body, hidden: !!r.hidden, user: await numOf(db, r.uid), room: /^[fd]:/.test(r.room) ? (r.room[0] === "f" ? "friends" : "private") : r.room });
-    }
+    const v = +x.target.slice(2), r = (x.target[0] === "p" ? people : msgs).get(v);
+    if (!r) x.gone = true;
+    else if (x.target[0] === "p") { const m = {}; for (const y of pics.results || []) if (y.uid === r.id) m[y.kind] = y.id; Object.assign(x, { name: r.name, text: r.bio || "", hidden: !!r.hidden, ban: !!r.ban, user: v, pics: [m.pic, m.banner].filter(Boolean) }); }
+    else Object.assign(x, { name: r.name, text: r.body, hidden: !!r.hidden, user: r.n, room: /^[fd]:/.test(r.room) ? (r.room[0] === "f" ? "friends" : "private") : r.room });
   }
   return json({ wait: w.results || [], reports });
 }
@@ -230,14 +229,14 @@ async function mod(db, b) {
   const [k, v] = String(b.target || "").split(":"), on = b.on ? 1 : 0;
   if (k === "i" && IMG.test(v)) {
     const m = await db.prepare(`SELECT uid, kind FROM client_media WHERE id = ?`).bind(v).first(); if (!m) return err("not_found", 404);
-    if (on) await drop(db, v);
-    else { await db.prepare(`UPDATE client_media SET state = 'ok' WHERE id = ?`).bind(v).run(); await dropOld(db, m.uid, m.kind, v); }
+    // freigeben ersetzt das alte in einem Zug; hat der Nutzer es inzwischen selbst gelöscht, bleibt alles, wie es ist
+    await db.batch(on ? drop(db, `id = ?`, v) : [db.prepare(`UPDATE client_media SET state = 'ok' WHERE id = ?`).bind(v), ...drop(db, `uid = ? AND kind = ? AND id != ? AND EXISTS (SELECT 1 FROM client_media x WHERE x.id = '${v}')`, m.uid, m.kind, v)]);
     return json({ ok: true });
   }
-  if (k === "p") { const uid = await uidOfNum(db, v); if (!uid) return err("not_found", 404); await row(db, uid); await db.prepare(`UPDATE client_people SET hidden = ? WHERE uid = ?`).bind(on, uid).run(); }
-  else if (k === "m") await db.prepare(`UPDATE client_chat SET hidden = ? WHERE id = ?`).bind(on, Math.floor(+v || 0)).run();
+  const n = Math.floor(+v || 0), done = db.prepare(`UPDATE client_reports SET done = 1 WHERE target = ?`).bind(k + ":" + n);
+  if (k === "p") { const uid = await uidOfNum(db, n); if (!uid) return err("not_found", 404); await db.batch([row(db, uid), db.prepare(`UPDATE client_people SET hidden = ? WHERE uid = ?`).bind(on, uid), done]); }
+  else if (k === "m") await db.batch([db.prepare(`UPDATE client_chat SET hidden = ? WHERE id = ?`).bind(on, n), done]);
   else return err("bad_target");
-  await db.prepare(`UPDATE client_reports SET done = 1 WHERE target = ?`).bind(k + ":" + v).run();
   return json({ ok: true });
 }
 async function users(db, q) {
@@ -269,21 +268,19 @@ export async function onRequest({ request: req, env }) {
     if (q.get("up")) return u.ban ? err("banned", 403) : await upload(req, env, db, u, q.get("up"));
     let b; try { b = await readJson(req, 4000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
     if (b.op === "save") return await save(db, u, b);
-    if (b.op === "unset") { if (!KINDS.includes(b.kind)) return err("bad_kind"); await dropOld(db, u.id, b.kind, ""); return await mine(db, u); }
+    if (b.op === "unset") { if (!KINDS.includes(b.kind)) return err("bad_kind"); await db.batch(drop(db, `uid = ? AND kind = ?`, u.id, b.kind)); return await mine(db, u); }
     if (b.op === "block" || b.op === "unblock" || b.op === "report") {
       const uid = await who(db, u, b.code, b.msg); if (!uid) return err("not_found", 404);
       if (uid === u.id) return err("self");
       if (b.op !== "report") return await block(db, u, uid, b.op === "block");
-      if (!(await rate(db, u.id, "report", 20, 864e5))) return err("limit", 429);
-      if (await report(db, u, "p:" + await numOf(db, uid), b.reason, b.note)) { await row(db, uid); await db.prepare(`UPDATE client_people SET hidden = 1 WHERE uid = ?`).bind(uid).run(); }
-      return json({ ok: true });
+      return await report(db, u, "p:" + await numOf(db, uid), b.reason, b.note, many => [db.prepare(`INSERT OR IGNORE INTO client_people (uid) SELECT ? WHERE ${many}`).bind(uid), db.prepare(`UPDATE client_people SET hidden = 1 WHERE uid = ? AND hidden = 0 AND ${many}`).bind(uid)]);
     }
     if (b.op === "mod" || b.op === "ban") {
       if (!u.admin) return err("forbidden", 403);
       if (b.op === "mod") return await mod(db, b);
       const uid = await uidOfNum(db, b.n); if (!uid) return err("not_found", 404);
       if (uid === u.id) return err("self");
-      await row(db, uid); await db.prepare(`UPDATE client_people SET ban = ? WHERE uid = ?`).bind(b.on ? 1 : 0, uid).run();
+      await db.batch([row(db, uid), db.prepare(`UPDATE client_people SET ban = ? WHERE uid = ?`).bind(b.on ? 1 : 0, uid)]);
       return json({ ok: true });
     }
     return err("bad_op");

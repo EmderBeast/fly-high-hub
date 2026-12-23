@@ -11,7 +11,8 @@
 //   POST {op:"seen", room:<Freundescode>, id}
 // Regeln: 10 Nachrichten in der Minute, 500 Zeichen, Links in den ersten 3 Tagen nach der Anmeldung im Hub gesperrt, blockierte
 // Nutzer sehen einander nicht. Gelöscht wird nach 30 Tagen (main, help) und 90 Tagen (friends, privat).
-import { json, err, userOf, ensurePeople, readJson, rate, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, readJson, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
+import { take } from "../../../chat-api/limit.js";
 import { tables } from "../../../chat-api/once.js";
 
 const MAX = 500, PAGE = 50, PER_MIN = 10, DAYS = { open: 30, own: 90 };
@@ -23,7 +24,6 @@ const ensureChat = tables([
   `CREATE TABLE IF NOT EXISTS client_chat_seen (uid TEXT NOT NULL, room TEXT NOT NULL, id INTEGER NOT NULL, PRIMARY KEY (uid, room))`
 ]);
 const dmRoom = (a, b) => "d:" + [a, b].sort().join(":");
-const FRIENDS = `(SELECT b FROM client_friends WHERE a = ?1 AND state = 'ok')`;
 const NOT_BLOCKED = `NOT EXISTS (SELECT 1 FROM client_blocks x WHERE (x.a = ?1 AND x.b = c.uid) OR (x.a = c.uid AND x.b = ?1))`;
 
 /** Raum einer Anfrage: {room} zum Schreiben, {where} zum Lesen (?1 = eigene ID), {other} bei privaten. null = gibt es nicht. */
@@ -50,17 +50,20 @@ async function send(db, u, b) {
   if (hasLink(body) && isNew(u)) return err("no_links_yet");
   const R = await roomOf(db, u, String(b.room || "")); if (!R) return err("no_room", 404);
   const key = /^[\w-]{8,40}$/.test(b.key || "") ? b.key : null;
-  if (key) { const old = await db.prepare(`SELECT id FROM client_chat WHERE uid = ? AND k = ?`).bind(u.id, key).first(); if (old) return json({ id: old.id }); }
-  if (!(await rate(db, u.id, "chat", PER_MIN, 6e4))) return err("slow_down", 429);
-  if (!R.other) {   // derselbe Text im selben Raum gleich noch einmal ist Spam
-    const last = await db.prepare(`SELECT body, at FROM client_chat WHERE uid = ? AND room = ? ORDER BY id DESC LIMIT 1`).bind(u.id, R.room).first();
-    if (last && last.body === body && Date.now() - last.at < 6e4) return err("repeat", 429);
-  }
-  const now = Date.now();
-  await db.prepare(`INSERT OR IGNORE INTO client_chat (room, uid, at, body, k) VALUES (?, ?, ?, ?, ?)`).bind(R.room, u.id, now, body, key).run();
-  const m = await db.prepare(`SELECT MAX(id) AS id FROM client_chat WHERE uid = ?`).bind(u.id).first();
-  if (Math.random() < 0.02) await sweep(db, now);
-  return json({ id: m.id, at: now });
+  const same = db.prepare(`SELECT id, at FROM client_chat WHERE uid = ? AND k = ?`).bind(u.id, key || "");
+  if (key) { const old = await same.first(); if (old) return json({ id: old.id, at: old.at }); }
+  const t = await take(db, u.id, "p-chat", PER_MIN, 6e4); if (!t) return err("slow_down", 429);
+  // In einem Zug: derselbe key steht nur einmal da, und derselbe Text im selben Raum gleich noch einmal ist Spam (privat ist er erlaubt).
+  // Die Nummer kommt aus der eigenen Zeile, nicht aus der höchsten: es können mehrere Nachrichten zugleich ankommen.
+  const now = Date.now(), [put, old] = await t.run(() => db.batch([
+    db.prepare(`INSERT INTO client_chat (room, uid, at, body, k) SELECT ?1, ?2, ?3, ?4, ?5
+      WHERE ?6 = 0 OR (SELECT body FROM client_chat WHERE at > ?6 AND +uid = ?2 AND +room = ?1 ORDER BY id DESC LIMIT 1) IS NOT ?4
+      ON CONFLICT DO NOTHING RETURNING id`).bind(R.room, u.id, now, body, key, R.other ? 0 : now - 6e4), same]));
+  const mine = put.results[0], twin = key && old.results[0];
+  if (!mine && !twin) return err("repeat", 429);
+  if (!mine) await t.back();
+  else if (Math.random() < 0.02) await sweep(db, now).catch(e => console.log("chat, aufräumen:", String(e && e.message).slice(0, 200)));   // die Nachricht steht schon da
+  return json(mine ? { id: mine.id, at: now } : { id: twin.id, at: twin.at });
 }
 export async function sweep(db, now = Date.now()) {
   await db.batch([
@@ -70,22 +73,15 @@ export async function sweep(db, now = Date.now()) {
   ]);
 }
 async function sum(db, u, q) {
-  const n = async (where, from) => (await db.prepare(`SELECT COUNT(*) AS n FROM (SELECT c.id FROM client_chat c WHERE ${where} AND c.id > ?2 AND c.uid != ?1 AND c.hidden = 0 AND ${NOT_BLOCKED} LIMIT 99)`).bind(u.id, from).first()).n;
-  const at = k => Math.floor(+q.get(k) || 0);
-  const [main, help, friends] = [await n(`c.room = 'main'`, at("main")), await n(`c.room = 'help'`, at("help")), await n(`c.room IN (SELECT 'f:' || b FROM client_friends WHERE a = ?1 AND state = 'ok')`, at("friends"))];
-  const fr = await db.prepare(`SELECT s.uid, s.code, us.name, us.avatar FROM client_social s JOIN users us ON us.id = s.uid WHERE s.uid IN ${FRIENDS}`).bind(u.id).all(), dm = [];
-  const rooms = new Map((fr.results || []).map(f => [dmRoom(u.id, f.uid), f]));
-  if (rooms.size) {
-    // je Freund die letzte Nummer und was seit dem letzten Öffnen neu ist, in einer Abfrage
-    const names = [...rooms.keys()];
-    for (let i = 0; i < names.length; i += 80) {
-      const part = names.slice(i, i + 80);
-      const rs = await db.prepare(`SELECT c.room, MAX(c.id) AS last, MAX(c.at) AS at, SUM(CASE WHEN c.uid != ?1 AND c.id > COALESCE(s.id, 0) THEN 1 ELSE 0 END) AS n FROM client_chat c
-        LEFT JOIN client_chat_seen s ON s.uid = ?1 AND s.room = c.room WHERE c.hidden = 0 AND c.room IN (${part.map((_, j) => "?" + (j + 2)).join(",")}) GROUP BY c.room`).bind(u.id, ...part).all();
-      for (const r of rs.results || []) { const f = rooms.get(r.room); dm.push({ code: f.code, name: f.name, avatar: f.avatar || "", last: r.last, at: r.at, new: Math.min(99, r.n) }); }
-    }
-  }
-  return json({ main, help, friends, dm: dm.sort((a, b) => b.last - a.last) });
+  const n = (where, k) => db.prepare(`SELECT COUNT(*) AS n FROM (SELECT c.id FROM client_chat c WHERE ${where} AND c.id > ?2 AND c.uid != ?1 AND c.hidden = 0 AND ${NOT_BLOCKED} LIMIT 99)`).bind(u.id, Math.floor(+q.get(k) || 0));
+  const [main, help, friends, dm] = (await db.batch([n(`c.room = 'main'`, "main"), n(`c.room = 'help'`, "help"), n(`c.room IN (SELECT 'f:' || b FROM client_friends WHERE a = ?1 AND state = 'ok')`, "friends"),
+    // je Freund die letzte Nachricht und was seit dem letzten Öffnen neu ist (Raumname wie dmRoom)
+    db.prepare(`WITH f AS (SELECT b AS uid, 'd:' || MIN(?1, b) || ':' || MAX(?1, b) AS room FROM client_friends WHERE a = ?1 AND state = 'ok')
+      SELECT s.code, us.name, us.avatar, l.id AS last, l.at, (SELECT COUNT(*) FROM (SELECT 1 FROM client_chat c WHERE c.room = f.room AND c.id > COALESCE((SELECT id FROM client_chat_seen WHERE uid = ?1 AND room = f.room), 0)
+          AND c.uid != ?1 AND c.hidden = 0 LIMIT 99)) AS new
+      FROM f JOIN client_social s ON s.uid = f.uid JOIN users us ON us.id = f.uid JOIN client_chat l ON l.id = (SELECT c.id FROM client_chat c WHERE c.room = f.room AND c.hidden = 0 ORDER BY c.id DESC LIMIT 1)
+      ORDER BY l.id DESC`).bind(u.id)])).map(r => r.results);
+  return json({ main: main[0].n, help: help[0].n, friends: friends[0].n, dm: dm.map(r => ({ code: r.code, name: r.name, avatar: r.avatar || "", last: r.last, at: r.at, new: r.new })) });
 }
 /** Eine Nachricht, wenn man sie sehen darf (melden, löschen). */
 async function see(db, u, id) {
@@ -108,7 +104,9 @@ export async function onRequest({ request: req, env }) {
     if (b.op === "send") return await send(db, u, b);
     if (b.op === "seen") {
       const R = await roomOf(db, u, String(b.room || "")); if (!R || !R.other) return err("no_room", 404);
-      await db.prepare(`INSERT INTO client_chat_seen (uid, room, id) VALUES (?, ?, ?) ON CONFLICT(uid, room) DO UPDATE SET id = MAX(id, excluded.id)`).bind(u.id, R.room, Math.floor(+b.id || 0)).run();
+      // nie weiter als die letzte Nachricht im Raum: sonst gälten auch kommende als gelesen
+      await db.prepare(`INSERT INTO client_chat_seen (uid, room, id) SELECT ?1, ?2, MIN(?3, COALESCE((SELECT MAX(id) FROM client_chat WHERE room = ?2), 0)) WHERE true
+        ON CONFLICT(uid, room) DO UPDATE SET id = MAX(id, excluded.id) WHERE excluded.id > client_chat_seen.id`).bind(u.id, R.room, Math.max(0, Math.floor(+b.id || 0))).run();
       return json({ ok: true });
     }
     if (b.op === "delete" || b.op === "report") {
@@ -119,9 +117,7 @@ export async function onRequest({ request: req, env }) {
         return json({ ok: true });
       }
       if (m.uid === u.id) return err("self");
-      if (!(await rate(db, u.id, "report", 20, 864e5))) return err("limit", 429);
-      if (await report(db, u, "m:" + m.id, b.reason, b.note)) await db.prepare(`UPDATE client_chat SET hidden = 1 WHERE id = ?`).bind(m.id).run();
-      return json({ ok: true });
+      return await report(db, u, "m:" + m.id, b.reason, b.note, many => [db.prepare(`UPDATE client_chat SET hidden = 1 WHERE id = ? AND hidden = 0 AND ${many}`).bind(m.id)]);
     }
     return err("bad_op");
   } catch (e) { console.log("chat:", String(e && e.message || e).slice(0, 200)); return err("server", 500); }

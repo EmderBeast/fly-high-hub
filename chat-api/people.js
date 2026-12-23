@@ -57,12 +57,15 @@ export async function areFriends(db, a, b) { const r = await db.prepare(`SELECT 
 export async function blocked(db, a, b) { return !!(await db.prepare(`SELECT 1 AS x FROM client_blocks WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)`).bind(a, b, b, a).first()); }
 export async function uidOfCode(db, code) { const c = normCode(code); if (!c) return null; const r = await db.prepare(`SELECT uid FROM client_social WHERE code = ?`).bind(c).first(); return r ? r.uid : null; }
 
-/** Meldung merken. true = genug Meldungen (oder Emder selbst): der Aufrufer blendet aus. */
-export async function report(db, u, target, reason, note) {
-  await db.prepare(`INSERT INTO client_reports (target, uid, at, reason, note) VALUES (?, ?, ?, ?, ?)
-    ON CONFLICT(target, uid) DO UPDATE SET at = excluded.at, reason = excluded.reason, note = excluded.note`)
-    .bind(target, u.id, Date.now(), REASONS.includes(reason) ? reason : "other", clean(note, 500) || null).run();
+/** Eine Meldung merken und das Gemeldete ab HIDE_AT offenen Meldungen (oder wenn Emder selbst meldet) ausblenden, beides in einem Zug.
+ *  hide = Abfragen zum Ausblenden: hide(wenn) bekommt die Bedingung für WHERE. Höchstens 20 am Tag, scheitert das Speichern, zählt es nicht. */
+export async function report(db, u, target, reason, note, hide) {
+  if (!/^[pm]:\d+$/.test(target)) return err("not_found", 404);
+  const t = await take(db, u.id, "p-report", 20); if (!t) return err("limit", 429);
   // schon entschiedene Meldungen (done) zählen nicht noch einmal
-  const n = await db.prepare(`SELECT COUNT(*) AS n FROM client_reports WHERE target = ? AND done = 0`).bind(target).first();
-  return u.admin || n.n >= HIDE_AT;
+  const many = u.admin ? "1" : `(SELECT COUNT(*) FROM client_reports WHERE target = '${target}' AND done = 0) >= ${HIDE_AT}`;
+  await t.run(() => db.batch([db.prepare(`INSERT INTO client_reports (target, uid, at, reason, note) VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(target, uid) DO UPDATE SET at = excluded.at, reason = excluded.reason, note = excluded.note`)
+    .bind(target, u.id, Date.now(), REASONS.includes(reason) ? reason : "other", clean(note, 500) || null), ...hide(many)]));
+  return json({ ok: true });
 }
