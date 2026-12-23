@@ -53,11 +53,30 @@ ok((await call("boss", { op: "delete", id: bug.id })).s === 200 && (await call("
   ok(B.length === 6 && B.every((x) => x.name === "Discord bot"), "Bot darf mehr als 5 am Tag, Name Discord bot");
   for (let i = 0; i < 5; i++) await bot("y".repeat(40), { text: "falscher Token " + i }, "6.6.6.6");
   ok((await bot("y".repeat(40), { text: "falscher Token zu viel" }, "6.6.6.6")).s === 429, "falscher Bot-Token zählt wie ohne Anmeldung");
-  const list = async (auth) => { const r = await onRequest({ env, request: new Request("https://x/api/client/feedback?bot=1", { headers: auth ? { authorization: auth } : {} }) }); return { s: r.status, j: await r.json() }; };
+  const list = async (auth, q = "?bot=1") => { const r = await onRequest({ env, request: new Request("https://x/api/client/feedback" + q, { headers: auth ? { authorization: auth } : {} }) }); return { s: r.status, j: await r.json() }; };
   const own = await list("Bot " + BOTTOK);
   ok(own.s === 200 && own.j.items.length === 6 && own.j.items.every((x) => /Bot-Antwort/.test(x.text) && !("name" in x)), "Bot liest nur seine eigenen Meldungen zurück");
   ok((await list("")).s === 403 && (await list("Bot " + "y".repeat(40))).s === 403 && (await list("Bearer " + TOK.u)).s === 403, "Bot-Liste nur mit Bot-Schlüssel");
+  // „Stimmt nicht?“ auf den Seiten des Hubs: ohne Anmeldung, Seite "hub:<Adresse>". Dieselbe Prüfung holt sie mit ?hub=1 ab
+  await call(null, { text: "Zahl falsch\nDer Skill gibt 12 %", kind: "bug", page: "hub:wiki/player-1101", lang: "de" }, "", "7.7.7.1");
+  await call("u", { text: "Aus dem Client mit Namen", kind: "idea", page: "hub:cc/lineup", lang: "en" });
+  const hub = await list("Bot " + BOTTOK, "?hub=1");
+  ok(hub.s === 200 && hub.j.items.map((x) => x.page).sort().join() === "cc/lineup,wiki/player-1101" && hub.j.items.find((x) => x.page === "wiki/player-1101").text.startsWith("Zahl falsch"), "Meldungen von Hub-Seiten: mit Adresse, nur diese: " + hub.j.items.map((x) => x.page).join(", "));
+  ok(hub.j.items.every((x) => Object.keys(x).sort().join() === "at,id,kind,lang,page,status,text") && !/Spieler U/.test(JSON.stringify(hub.j)), "ohne Namen, auch wenn jemand angemeldet war");
+  ok((await list("Bot " + BOTTOK)).j.items.length === 6, "die Liste des Bots bleibt, wie sie war");
+  ok((await list("", "?hub=1")).s === 403 && (await list("Bearer " + TOK.u, "?hub=1")).s === 403, "auch diese Liste nur mit Bot-Schlüssel");
   srv.close();
+}
+// Was unkenntlich wird und was lesbar bleibt: ein Datum und Links zu YouTube und Discord sind oft der Beleg
+{
+  const D = "https://discord.com/channels/123456789012345678/234567890123456789/345678901234567890";
+  const keep = ["Banner bis 2026-12-23", "vom 2026-12-23 - 2026-12-30", "12/23/2026 10 Uhr", "23-12-2026", "am 2026/1/5 um 10", D, "siehe " + D + " danke", "https://youtu.be/dQw4w9WgXcQ?t=1234567890", "www.youtube.com/watch?v=12345678901", "discord.gg/1234567890", "Score 12.345.678.901"];
+  const hide = ["0151 2345 6789", "+49 151 23456789", "0151-23-45 67", "9999-99-9999", "2026-12-23 0151 2345678", "Tel 0151 2345678 seit 2026-12-23", "https://example.com/1234567890123", D + " 0151 23456789", "max@discord.com", "1234567890 discord.com/x"];
+  const seen = async (list, net) => { const out = []; for (const [i, t] of list.entries()) { const r = await call(null, { text: "Text " + t }, "", net + i); out.push(raw.prepare("SELECT text FROM client_feedback WHERE id = ?").get(r.j.id).text.slice(5)); } return out; };
+  const a = await seen(keep, "10.0.1."), b = await seen(hide, "10.0.2.");
+  ok(a.every((x, i) => x === keep[i]), "lesbar bleiben Datum und Links" + a.filter((x, i) => x !== keep[i]).map((x) => "\n       " + x).join(""));
+  ok(b.every((x) => /\[(number|email)\]/.test(x) && !/2345|999|max@|67890/.test(x.replace(D, ""))), "unkenntlich bleiben Nummern und E-Mail" + b.filter((x) => !/\[(number|email)\]/.test(x) || /2345|999|max@|67890/.test(x.replace(D, ""))).map((x) => "\n       " + x).join(""));
+  ok(b[7].startsWith(D), "auch neben einem Link: " + b[7]);
 }
 console.log(fails ? `${fails} FEHLER` : "alles ok");
 process.exit(fails ? 1 : 0);
