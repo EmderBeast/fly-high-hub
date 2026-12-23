@@ -125,7 +125,7 @@ function dataState(t, text, core) {
   if (t.data.kind === 'hfh-raw') {
     // nur das JSON hinter "window.HFH_RAW = ", mit den Schlüsseln, die die Stelle schon hatte (wie tools/peakpatch.js). Seit 23.12.2026 liegt es
     // in peak/data/raw.<Prüfsumme>.js (tools/peak-schlank.py); in einem Stand von vorher steht es noch in der Seite.
-    const P = require('../peak/seite.cjs'), dir = path.dirname(t.file), ext = P.datei(text, 'raw'), src = ext ? read(path.join(dir, ext)) : text;
+    const P = require('../peak/seite.cjs'), dir = path.dirname(t.file), ext = P.datei(text, 'raw'), src = ext ? P.klar(read(path.join(dir, ext))) : text;
     const k = 'window.HFH_RAW = ', i = src.indexOf(k), j = ext ? src.length : src.indexOf('window.PEAK_META = ', i);
     if (i < 0 || j < 0) throw new Error(`${t.file}: window.HFH_RAW / window.PEAK_META nicht gefunden`);
     const old = src.slice(i + k.length, j), tail = old.match(/;?\s*$/)[0], cur = JSON.parse(old.slice(0, old.length - tail.length).replace(/<\\\//g, '</'));

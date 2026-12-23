@@ -27,7 +27,8 @@ jedem neuen Peak-Stand vom PC einmal laufen lassen:
 4. Spieldaten und Meta-Teams: window.HFH_RAW → peak/data/raw.<hash>.js. window.PEAK_META → peak/peak-meta-base.js (Grundstand); die Seite
    lädt statt Grundstand + peak-meta-li, -time, -sub-fix, -res, -cal den fertig zusammengerechneten Stand peak/data/meta.<hash>.js (ein
    Drittel der Menge). Nach jeder Änderung an einer dieser Dateien das Skript laufen lassen. Beide Dateien bleiben im Browser, solange
-   sich die Daten nicht ändern. Werkzeuge lesen die Seite über tools/peak/seite.cjs: dort steht wieder alles an seinem alten Platz.
+   sich die Daten nicht ändern. Die Spieldaten sind dichter geschrieben (Grundwerte und Skills spaltenweise, ein Viertel weniger zu laden) und
+   setzen sich beim Laden selbst zusammen. Werkzeuge lesen die Seite über tools/peak/seite.cjs: dort steht wieder alles an seinem alten Platz.
 
 5. Teile: die Seite lädt zuerst nur, was der erste Blick braucht. Die Dateien der anderen Ansichten (Liste TEILE unten) kommen mit ihrer
    Ansicht oder ihrem Knopf und im Leerlauf der Reihe nach. Das macht der Lader tools/peak/lader.js, den das Skript mit der Liste an
@@ -337,12 +338,16 @@ def changelog(s):
 
 
 # ---------------------------------------------------------------- 4. Spieldaten und Meta-Teams
+def seite_js(art, eingabe=None, *mehr):
+    return subprocess.run(['node', SEITE_JS, art, *mehr], input=eingabe and eingabe.encode('utf8'), capture_output=True, check=True).stdout.decode('utf8')
+
+
 def daten(s):
     """HFH_RAW und PEAK_META aus der Seite in peak/data/ legen; der fertige Meta-Stand kommt aus tools/peak/seite.cjs."""
     tag = lambda p: re.search(rf'<script src="data/({p}\.[0-9a-f]{{10}}\.js)"></script>', s)
     m, base = DATEN_RE.search(s), os.path.join(ROOT, META_BASE)
     if m:
-        raw, neu = put('raw', m.group(1), NOTE_RAW), NOTE_BASE + m.group(2) + '\n'
+        raw, neu = put('raw', seite_js('--raw-text', m.group(1)), NOTE_RAW), NOTE_BASE + m.group(2) + '\n'
         schreib(base, neu)
         s = s[:m.start()] + f'<script src="{raw}"></script><script src="data/meta.{"0" * 10}.js"></script>' + s[m.end():]
         for f in META_TAGS:
@@ -354,8 +359,10 @@ def daten(s):
     alt = tag('meta').group(1)
     if CHECK and m:                                      # der Grundstand ist noch nicht geschrieben, rechnen geht erst danach
         return s
-    text = subprocess.run(['node', SEITE_JS, '--meta-text', ROOT], capture_output=True, check=True).stdout.decode('utf8')
-    s = s.replace('data/' + alt, put('meta', text, NOTE_META))
+    if not m:                                            # ist die Datei so dicht geschrieben, wie seite.cjs es heute macht?
+        raw = tag('raw').group(1)
+        s = s.replace('data/' + raw, put('raw', seite_js('--raw-text', lies(os.path.join(DATA, raw))), NOTE_RAW))
+    s = s.replace('data/' + alt, put('meta', seite_js('--meta-text', None, ROOT), NOTE_META))
     print('Spieldaten: ' + ('ausgelagert' if m else 'schon ausgelagert') + ', Meta-Stand ' + ('passt' if f'data/{alt}' in s else 'neu zusammengerechnet'))
     return s
 
