@@ -155,6 +155,12 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   // Der Release-Plan ist in die Bannerseite gewandert: die alte Adresse führt dorthin, und zwar nur einmal
   p = await auf('/#wiki/release-plan'); w = await p.wiki(); await w.waitForFunction(() => location.hash === '#banners' && document.querySelector('#tab-banners .wk-tbl'), null, { timeout: 30000 }); await offen(); await warte(800);
   pruef(await p.evaluate(() => history.length) === eins + 2 && await p.evaluate(() => location.hash) === '#wiki/banners' && !p.fehler.length, 'alte Adresse #wiki/release-plan führt einmal weiter', await p.evaluate(() => history.length + ' ' + location.hash) + ' statt ' + (eins + 2) + ' ' + p.fehler.join(' | ')); await p.zu();
+  // Ein geteilter Video-Link kommt als #wiki/videos an, erst das Wiki weiß, auf welcher der drei Videoseiten das Video steht. Der Klick des Hubs danach darf das nicht zurückdrehen
+  p = await auf('/#wiki/peak-videos'); w = await p.wiki(); await w.locator('#tab-peakvideos #vidMain').waitFor({ timeout: 30000 }); const film = await w.locator('#vidList [data-vplay]').last().getAttribute('data-vplay'); await p.zu();
+  for (const [von, h] of [['/#video/' + film, ''], ['/#more', '#video/' + film]]) {
+    p = await auf(von); if (h) { await p.locator('#area.on').waitFor({ timeout: 30000 }); await p.evaluate((x) => { location.hash = x; }, h); }
+    w = await p.wiki(); await w.locator('#vidMain').waitFor({ state: 'attached', timeout: 30000 }); await offen(); await warte(800); const da = await w.locator('#vidMain').getAttribute('data-vid'), adr = await p.evaluate(() => location.hash);
+    pruef(da === film && /^#wiki\/(cc|peak)-videos$/.test(adr) && !kam('hfh-kern') && !p.fehler.length, `Video-Link${h ? ' aus dem Hub heraus' : ''} öffnet genau dieses Video`, [da, 'statt', film, adr, kam('hfh-kern'), ...p.fehler].join(' ')); await p.zu(); }
   // Spielerseite direkt: ihre Dateien kommen gleich mit, die Startseite wird dafür nicht erst aufgebaut
   p = await auf('/#wiki/player-5104'); w = await p.wiki(); await w.locator('h1.wk-h1').waitFor({ timeout: 30000 }); await offen(); await warte(300);
   pruef(await w.locator('#tab-article .src-tbl').count() === 1 && !(await w.locator('#tab-wiki .wk-hero').count()), 'Spielerseite direkt: vollständig, ohne Umweg über die Startseite');

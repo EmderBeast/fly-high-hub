@@ -81,14 +81,16 @@ window.HFHLade = (() => {
   let start = false, echo = false, nr = 0, gebaut = "", danach = [];
 
   // Welche Seite gleich zu sehen ist: die eigene Adresse. Im Hub steht sie nur in dessen Adresse (#wiki/player-1101): setHash schreibt sie dort sofort
-  // hinein, in den Rahmen trägt er sie erst nach dem Laden ein (kommt).
+  // hinein, in den Rahmen trägt er sie erst nach dem Laden ein (kommt). Leitet die Seite selbst weiter (release-plan, geteilter Video-Link), kommen
+  // nur ihre Dateien gleich mit, geöffnet wird sie erst mit dem Klick des Hubs: der führte sonst von der richtigen Seite wieder zurück.
   let h0 = ""; try { h0 = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
   if (ALIAS[h0]) { h0 = ALIAS[h0]; history.replaceState(null, "", "#" + h0); }
   let kommt = "";
   if (!h0 && imHub) try {
     const p = (/^#(?:wiki\/)?([a-z0-9-]+)/.exec(parent.location.hash) || [])[1] || "";
-    kommt = ALIAS[p] || p; if (!kennt(kommt) || kommt === "wiki" || kommt === "releases") kommt = "";   // releases leitet nur auf banners weiter
+    kommt = ALIAS[p] || p; if (!kennt(kommt) || kommt === "wiki") kommt = "";
   } catch (e) {}
+  const leitet = (h) => { try { return h === "releases" || (/videos$/.test(h) && !!sessionStorage.getItem("hfh:vidOpen")); } catch (e) { return false; } };
 
   const adr = (d) => ADR[d] || "lib/" + d + ".js";
   function vorab(d) { if (da.has(d) || vorgeladen.has(d)) return; vorgeladen.add(d); const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = adr(d); document.head.appendChild(l); }
@@ -133,7 +135,7 @@ window.HFHLade = (() => {
     holeAlle(braucht(h)).then(() => { if (n === nr) nachgeladen(); }, () => { if (n === nr) hinweis(true); });
   }
   function auf() {   // erste Seite im Hub: im Verlauf liegt wie immer die Startseite darunter, sie legt keinen eigenen Eintrag an
-    if (start) return; start = true; const h = kommt; kommt = "";
+    if (start) return; start = true; const h = leitet(kommt) ? "" : kommt; kommt = "";
     if (!kennt(location.hash.slice(1))) history.replaceState(null, "", "#wiki");
     if (h) location.hash = h; else dispatchEvent(new HashChangeEvent("hashchange"));
   }
