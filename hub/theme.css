@@ -160,7 +160,7 @@ html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(img, video, canvas,
 html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.btn:is(.primary, .pri, .gold):not(.small, .sm), .h-btn.main, .h-btn.go, .tt.calc) { filter: invert(1) hue-rotate(180deg); }
 html[data-hub-theme="light"][data-hub][data-hub-app="com"] .btn:not(.sm, .gh, .bad) { filter: invert(1) hue-rotate(180deg); }
 /* Das Spielfeld von CC und Peak bleibt ein Spielfeld: ganz in echten Farben, die Bilder darauf dann nicht noch einmal umkehren */
-html[data-hub-theme="light"]:not([data-hub-app="shell"]) .bfield { filter: invert(1) hue-rotate(180deg); }
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.bfield, .hub-pinned .hp-go i) { filter: invert(1) hue-rotate(180deg); }
 html[data-hub-theme="light"]:not([data-hub-app="shell"]) .bfield :is(img, video, canvas, picture, iframe, .btn, [style*="background-image"], [style*="url("]) { filter: none; }
 
 /* ---------- Anpinnen (15.12.2026): 📌-Knöpfe am Inhalt und Liste „Angepinnt“ (die Hülle setzt beides in Wiki, Perfekte Potentials und Für dich ein) ---------- */
@@ -177,22 +177,32 @@ html[data-hub] .hp-vwrap:hover > .hubpin.ov, html[data-hub] .hp-vwrap:focus-with
 @media (hover:none) { html[data-hub] .hp-vwrap > .hubpin.ov { opacity:.85 !important; } }
 html[data-hub] article.card[data-id] { position:relative; }
 html[data-hub] article.card[data-id] > .hubpin.ov { top:auto; bottom:8px; right:10px; width:26px; height:26px; font-size:12px; }
-html[data-hub] .hub-pinned { margin:16px 0; }
-html[data-hub] .hub-pinned .hp-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
-html[data-hub] .hub-pinned h2 { margin:0; flex:1; font-size:1.15em; }
-html[data-hub] .hub-pinned h2 small { font-size:.7em; opacity:.6; font-weight:600; margin-left:4px; font-style:normal; }
-html[data-hub] .hub-pinned .hp-tools { display:flex; gap:6px; }
+/* Eine Zeile zum Durchschieben statt einer Wand aus Kacheln: sechs Pins schoben die neun Fragen der Startseite am PC aus dem ersten
+   Bildschirm und waren am Handy 460 Pixel hoch. Beim Bearbeiten (Klasse „ed“) stehen sie wie bisher als Kacheln mit Pfeilen da. */
+html[data-hub] .hub-pinned { margin:12px 0; padding:8px 12px; display:flex; align-items:center; gap:6px 12px; }
+html[data-hub] .hub-pinned .hp-head { display:contents; }
+html[data-hub] .hub-pinned h2 { flex:none; margin:0; font:800 12px/1.2 var(--h-f-ui); letter-spacing:.08em; text-transform:uppercase; }
+html[data-hub] .hub-pinned h2::before { content:none; }
+html[data-hub] .hub-pinned h2 small { opacity:.6; font-size:1em; letter-spacing:0; margin-left:2px; }
+html[data-hub] .hub-pinned .hp-tools { order:3; flex:none; display:flex; gap:6px; }
 html[data-hub] .hub-pinned .hp-tools button { appearance:none; border:1px solid rgba(255,255,255,.18); background:transparent; color:inherit; border-radius:8px; padding:4px 10px; font:inherit; font-size:12.5px; cursor:pointer; }
 html[data-hub] .hub-pinned .hp-tools button:hover { border-color:var(--accent, #63d4e2); color:var(--accent, #63d4e2); }
-html[data-hub] .hub-pinned .hp-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:8px; }
-html[data-hub] .hub-pinned .hp-it { display:flex; align-items:stretch; min-width:0; border:1px solid rgba(255,255,255,.12); border-radius:10px; background:rgba(255,255,255,.04); }
+html[data-hub] .hub-pinned .hp-grid { order:2; flex:1; min-width:0; display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; }
+html[data-hub] .hub-pinned .hp-grid::-webkit-scrollbar { display:none; }
+html[data-hub] .hub-pinned .hp-it { flex:none; max-width:228px; display:flex; align-items:stretch; min-width:0; border:1px solid rgba(255,255,255,.12); border-radius:10px; background:rgba(255,255,255,.04); }
 html[data-hub] .hub-pinned .hp-it:hover { border-color:var(--accent, #63d4e2); }
-html[data-hub] .hub-pinned .hp-go { appearance:none; flex:1; min-width:0; display:flex; align-items:center; gap:10px; padding:7px 10px; border:0; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
-html[data-hub] .hub-pinned .hp-go img { width:44px; height:44px; object-fit:cover; border-radius:8px; flex:none; background:rgba(0,0,0,.25); }
-html[data-hub] .hub-pinned .hp-go i { width:44px; height:44px; flex:none; display:grid; place-items:center; font-size:22px; font-style:normal; border-radius:8px; background:rgba(255,255,255,.06); }
+html[data-hub] .hub-pinned .hp-go { appearance:none; flex:1; min-width:0; display:flex; align-items:center; gap:8px; padding:4px 11px 4px 5px; border:0; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+html[data-hub] .hub-pinned .hp-go img { width:30px; height:30px; object-fit:cover; border-radius:7px; flex:none; background:rgba(0,0,0,.25); }
+html[data-hub] .hub-pinned .hp-go i { width:30px; height:30px; flex:none; display:grid; place-items:center; font-size:17px; font-style:normal; border-radius:7px; background:rgba(255,255,255,.06); }
 html[data-hub] .hub-pinned .hp-go span { min-width:0; display:flex; flex-direction:column; }
 html[data-hub] .hub-pinned .hp-go b { font-size:13.5px; line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-html[data-hub] .hub-pinned .hp-go small { font-size:11.5px; opacity:.65; }
+html[data-hub] .hub-pinned .hp-go small { display:none; font-size:11.5px; opacity:.65; }
+html[data-hub] .hub-pinned.ed { flex-wrap:wrap; }
+html[data-hub] .hub-pinned.ed h2 { flex:1; }
+html[data-hub] .hub-pinned.ed .hp-grid { order:4; flex:1 0 100%; display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); overflow:visible; }
+html[data-hub] .hub-pinned.ed .hp-it { max-width:none; }
+html[data-hub] .hub-pinned.ed .hp-go small { display:block; }
+@media (max-width:760px) { html[data-hub] .hub-pinned { flex-wrap:wrap; } html[data-hub] .hub-pinned h2 { flex:1; } html[data-hub] .hub-pinned .hp-grid { order:4; flex:1 0 100%; } }
 html[data-hub] .hub-pinned .hp-ed { display:flex; align-items:center; padding-right:4px; }
 html[data-hub] .hub-pinned .hp-ed button { appearance:none; border:0; background:transparent; color:inherit; opacity:.7; cursor:pointer; padding:6px 5px; font-size:11px; border-radius:6px; }
 html[data-hub] .hub-pinned .hp-ed button:hover { opacity:1; background:rgba(255,255,255,.08); }

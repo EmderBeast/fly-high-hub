@@ -1234,6 +1234,7 @@
     if (!html) { if (el) el.remove(); return; }
     if (!el) { el = d.createElement("section"); el.className = "hub-pinned " + cls; el.setAttribute("aria-label", PN[L()].head); }
     if (el.previousElementSibling !== after) after.after(el);
+    el.classList.toggle("ed", pinEdit);
     if (el.__h !== html) { el.__h = html; el.innerHTML = html; }
   }
   function decorate(id) {

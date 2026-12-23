@@ -671,7 +671,7 @@ window.HFH_JPCHG.params = {
     if (!REL) return "";
     const h = hm(), f = firstGl(), tn = +now, gl = REL.gl.map((b) => ({ b, s: glT(b.s), e: glT(b.e || b.s) }));
     const row = (x, t, lbl) => { const id = x.b.c[0], c = RELC[id] || { id }, rr = f[id] < x.s;
-      return `<a class="wn-row" href="#player-${id}"><img src="${img.head(id)}" alt=""><span class="wn-n"><b>${esc(relName(c))}</b><small>${esc(x.b.name[L()] || x.b.name.en || "")}</small></span><span class="wn-tag${rr ? " rr" : ""}">${rr ? h.rr : h.nw}</span><span class="wn-t"><small>${lbl}</small><b data-cd="${t}">${fmtCd(t - tn)}</b></span></a>`; };
+      return `<a class="wn-row" href="#player-${id}"><img src="${img.head(id)}" alt=""><span class="wn-n"><b>${esc(relName(c))}</b><small>${esc(x.b.name[L()] || x.b.name.en || "")}</small></span><span class="wn-t"><small><i class="wn-tag${rr ? " rr" : ""}">${rr ? h.rr : h.nw}</i>${lbl}</small><b data-cd="${t}">${fmtCd(t - tn)}</b></span></a>`; };
     const on = gl.filter((x) => x.s <= tn && tn < x.e).sort((a, b) => a.e - b.e);
     const fut = gl.filter((x) => x.s > tn).sort((a, b) => a.s - b.s), nx = fut.slice(0, Math.max(3, fut.filter((x) => x.s === fut[0].s).length));   // die nächsten drei; starten mehr zugleich, alle davon
     const rs = +nextReset(now);

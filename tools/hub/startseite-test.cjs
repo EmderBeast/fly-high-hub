@@ -4,6 +4,7 @@
    - CC und Peak stehen gleich groß nebeneinander
    - die Seite ist kurz: Banner mit 30 Spielern zeigen nur ein paar Köpfe und „+ n weitere“, lange Event-Listen klappen auf Klick auf
    - nichts fehlt: Kategorien, Willkommensvideo, Client, App, Events, Banner, Neuigkeiten, Discord
+   - Namen in „Jetzt“ und „Als Nächstes“ stehen ganz da (der Zusatz sagt, welche Karte es ist), Angepinntes ist eine Zeile
    - nichts ist breiter als der Bildschirm (Handy, Tablet, PC), Text und Figur im Kopf liegen nicht übereinander, am Handy steht die App vor dem Client
    - fette Schrift: überall steht eine Schrift mit echten Fettschnitten vorn (auf Windows verschmierte sonst alles Fette) */
 "use strict";
@@ -24,6 +25,7 @@ const messen = () => {
   const tiles = $$(".wk-tile").filter(vis), by = re => tiles.find(t => re.test(t.getAttribute("href") || "")), first = s => { const e = $(s); return vis(e) ? box(e) : null; };
   const img = $(".wk-hero-img"), text = [...document.querySelectorAll("#tab-wiki .wk-hero-t h1, #tab-wiki .wk-hero-t p, #tab-wiki .wk-hero-n > *")].filter(vis).map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); });
   return {
+    namen: $$(".wk-week .wn-n b").length, kurz: $$(".wk-week .wn-n b, .wk-week .wn-n small").filter(e => vis(e) && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
     h: document.documentElement.scrollHeight, W, ueber: document.documentElement.scrollWidth - W,
     raus: [...new Set($$(".wk-panel *, .wk-hero *").filter(e => { if (!vis(e) || getComputedStyle(e).position === "absolute") return false; const p = e.closest(".wk-panel, .wk-hero").getBoundingClientRect(), r = e.getBoundingClientRect(); return r.right > p.right + 1 || r.right > W + 1; }).map(e => e.className || e.tagName))].slice(0, 5),
     tiles: tiles.length, tief: Math.max(...tiles.map(t => t.getBoundingClientRect().bottom + scrollY)), main: $$(".h-btn.main").filter(vis).map(e => e.getAttribute("href")),
@@ -60,6 +62,7 @@ const fehlend = t => Object.entries(t).filter(([, s]) => { const e = document.qu
     ok(!(await f.evaluate(fehlend, m.teile)).length && m.cats === 8, "1280: nichts fehlt " + (await f.evaluate(fehlend, m.teile)).join(", "));
     ok(m.ueber <= 0 && !m.raus.length, "1280: nichts ragt aus seinem Kasten " + m.raus.join(", "));
     ok(!m.kopf, "1280: Text und Figur im Kopf liegen nicht übereinander");
+    ok(m.namen > 5 && !m.kurz.length, `1280: alle ${m.namen} Namen bei den Bannern stehen ganz da ${m.kurz.join(", ")}`);
     const such = await p.evaluate(() => { const l = document.getElementById("searchLbl"); return { da: l.offsetParent !== null, w: l.clientWidth, voll: l.scrollWidth <= l.clientWidth + 1 }; });
     ok(!such.da || such.voll || such.w >= 60, `1280: das Suchfeld oben ist lesbar (${such.da ? such.w + " Pixel Text" : "nur Lupe"})`);
     // Lange Event-Liste: erst fünf je Server, auf Klick alle
@@ -72,6 +75,15 @@ const fehlend = t => Object.entries(t).filter(([, s]) => { const e = document.qu
   // Breites Fenster nachträglich schmal gezogen: die dritte Spalte darf nicht zusammengequetscht stehen bleiben
   const schmaler = async () => { const { p, f } = await open(1920, 1080); await p.setViewportSize({ width: 1000, height: 800 }); await p.waitForTimeout(500); const m = await f.evaluate(messen), w = await f.evaluate(() => document.querySelector("#tab-wiki .wk-news").clientWidth);
     ok(w > 400 && m.ueber <= 0 && !m.raus.length, `1920 → 1000: Neuigkeiten bleiben lesbar (${w} Pixel breit) ${m.raus.join(", ")}`); await p.context().close(); };
+  // Angepinntes steht zwischen Kopf und Fragen: eine Zeile, die Fragen bleiben auf dem ersten Bildschirm; beim Bearbeiten alles auf einmal
+  const pins = async () => { const PINS = [["cc/lineup", "page", "CC simulator"], ["wiki/player-5703", "art", "KIYOOMI SAKUSA (Winter Break)"], ["me/save", "page", "What to save for?"], ["peak/meta", "page", "Peak meta"], ["wiki/player-5701", "art", "KORAI HOSHIUMI (Winter Sports)"], ["wiki/codes", "page", "Codes"]];
+    const ls = { "hfh:pins": JSON.stringify(PINS.map(([h, k, t], i) => ({ id: (k === "page" ? "page:" : "art:") + h, h, k, t, d: i + 1 }))) };
+    for (const [w, h, handy, max] of [[1280, 720, false, 64], [390, 844, true, 100]]) { const { p, f, m } = await open(w, h, handy, ls); await f.waitForSelector(".hub-pinned .hp-it", { timeout: 8000 }).catch(() => 0); const n = await f.evaluate(messen);
+      const z = () => f.evaluate(() => { const e = document.querySelector(".hub-pinned"), g = e.querySelector(".hp-grid"); return { h: Math.round(e.getBoundingClientRect().height), n: e.querySelectorAll(".hp-it").length, scroll: g.scrollWidth > g.clientWidth + 1 }; }), a = await z();
+      ok(a.n === 6 && a.h <= max, `${w}: sechs angepinnte Seiten brauchen eine Zeile (${a.h} Pixel)`);
+      if (!handy) ok(n.tief + 90 <= 720, `${w}: auch damit sind alle neun Fragen ohne Scrollen zu sehen (${Math.round(n.tief + 90)} von 720)`);
+      await f.click(".hub-pinned [data-pinedit]"); await p.waitForTimeout(200); const e = await z(); ok(e.n === 6 && !e.scroll && await f.locator(".hub-pinned [data-pinrm]").count() === 6, `${w}: beim Bearbeiten stehen alle sechs mit Pfeilen und ✕ da`);
+      await f.click(".hub-pinned [data-pinedit]"); await p.waitForTimeout(200); ok((await z()).h === a.h, `${w}: danach wieder eine Zeile`); ok(n.ueber <= 0, `${w}: Angepinntes macht die Seite nicht breiter`); await p.context().close(); } };
   const klein = async () => { for (const [w, h] of [[390, 844], [360, 740]]) {
     const { p, m } = await open(w, h, true);
     ok(m.ueber <= 0 && !m.raus.length, `${w}: nichts ist breiter als das Handy ${m.raus.join(", ")}`); ok(m.tiles === 9 && m.main.length === 1, `${w}: neun Fragen, ein Hauptknopf`);
@@ -91,6 +103,6 @@ const fehlend = t => Object.entries(t).filter(([, s]) => { const e = document.qu
       ok(r && r.length && r.every(x => !/^["']?Franklin Gothic/i.test(x)), `${hash}: Schrift mit echten Fettschnitten steht vorn (${r ? r[0].slice(0, 40) : "nicht geladen"})`); }
     await p.context().close(); };
 
-  await Promise.all([pc(), schmaler(), klein(), mittel(), sprachen(), schrift()]);
+  await Promise.all([pc(), pins(), schmaler(), klein(), mittel(), sprachen(), schrift()]);
   await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : "\nAlles ok"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
