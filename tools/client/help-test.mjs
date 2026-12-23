@@ -83,6 +83,24 @@ ok(checkReport({ client: { version: "1.2.50" }, status: {}, mylist: { enabled: t
 ok(checkReport({ client: { version: "1.2.50" }, status: { instance_running: true, adb_ok: false, adb_listed: {} } }).map(f => f.id).join() === "adb_server", "ADB listet nichts: adb_server");
 ok(scrubReport({ status: { adb_listed: { "127.0.0.1:5555": "device" }, adb_serial: "tcp" } }).status.adb_listed["127.0.0.1:5555"] === "device", "ADB-Adresse bleibt beim Säubern erhalten");
 ok(checkReport({ client: { version: "0.9.0", public: false }, status: {}, mylist: { enabled: true, ready_reason: "Nothing to play: the list is empty.", items: [{ test: "Kenjiro Shirabu – High-level Coordination from the bench", state: "waiting" }] } }).map(f => f.id).join() === "bench_test", "Bank-Test im Titel: nur bench_test, kein Lineup-Fund");
+// BlueStacks (ab 1.2.63): der erste Schritt, der nicht geht, wird genannt, nie ein LDPlayer-Rat
+{ const good = { adb_switch: true, port: 6555, adb: true, booted: true, screen: "1600x900", game: true, app: 21, vpn_allowed: true, vpn_on: true, via: "pc", to_pc: true };
+  const rep = (way, st = {}, more = {}) => ({ client: { version: "1.2.63" }, status: { launcher_state: "running", target: "garena", ld_found: true, emulator: "bluestacks",
+    emulators: { ldplayer: 0, bluestacks: 1 }, instance_running: true, adb_ok: way.adb !== false, capture_on: true, relay_running: true, game_running: true, bluestacks: { ...good, ...way }, ...st }, ...more });
+  const ids = r => checkReport(scrubReport(r), { stable: "1.2.63" }).map(f => f.id).join();
+  ok(ids(rep({})) === "", "BlueStacks: alles in Ordnung, kein Fund: " + ids(rep({})));
+  for (const [way, id] of [[{ adb_switch: false, adb: false }, "bs_adb_off"], [{ adb: false }, "bs_no_answer"], [{ booted: false, game: false, app: 0 }, "bs_booting"], [{ game: false, app: 0 }, "bs_game"],
+    [{ app: 0, vpn_allowed: false, vpn_on: false }, "bs_app"], [{ app: 20, vpn_allowed: false, vpn_on: false }, "bs_app_old"], [{ vpn_allowed: false, vpn_on: false }, "bs_vpn"],
+    [{ vpn_on: false }, "bs_vpn_off"], [{ to_pc: false }, "bs_way"], [{ via: "garena" }, "bs_direct"]]) ok(ids(rep(way)) === id, "BlueStacks: " + id + " (" + ids(rep(way)) + ")");
+  ok(ids(rep({ vpn_on: false, to_pc: false }, { launcher_state: "off", capture_on: false, game_running: false })) === "capture_off", "BlueStacks: vor PLAY ist die Verbindung aus, das ist kein Fehler");
+  ok(ids(rep({}, { target: "private-gl" })) === "bs_server", "BlueStacks: Test-Server geht dort nicht");
+  const closed = rep({}, { instance_running: false, game_running: false }); closed.status.bluestacks = { adb_switch: true, port: 6555, adb: false };
+  ok(ids(closed) === "", "BlueStacks zu: kein Fund");
+  const all = [rep({ adb: false }), rep({ vpn_on: false }), rep({}, { resolution: "1280x1024", relay_running: false }, { mylist: { enabled: true, status: "x" } })]
+    .flatMap(r => checkReport(r, { stable: "1.2.63" })).map(f => f.title + " " + f.fix).join("\n");
+  ok(!/LDPlayer/.test(all) && /BlueStacks Settings → Display/.test(all) && /Close the game in BlueStacks/.test(all), "BlueStacks: kein LDPlayer-Rat");
+  ok(checkReport({ client: { version: "1.2.63" }, status: { ld_found: false, emulators: { ldplayer: 0, bluestacks: 0 } } }).map(f => f.id).join() === "no_emulator"
+    && checkReport({ client: { version: "1.2.57" }, status: { ld_found: false } }).map(f => f.id).join() === "no_ldplayer", "kein Emulator: ab 1.2.63 beide nennen, davor nur LDPlayer"); }
 ok(verCmp("1.2.9", "1.2.31") === -1 && verCmp("1.2.34", "1.2.34") === 0 && verCmp("2.0.0", "1.9.9") === 1, "Versionsvergleich");
 
 // --- Scrub ---

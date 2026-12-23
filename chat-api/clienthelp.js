@@ -3,7 +3,7 @@
 // Benutzt von functions/api/client/help.js (Knopf "What's wrong?" im Client) und functions/api/bot/help.js (Discord-Bot nach /link).
 // Bekannte Fehler hier nachtragen: KNOW (für die KI) und, wenn man es sicher am Bericht erkennt, eine Regel in checkReport().
 
-export const HELP_SYSTEM = `You are the support assistant of the "HFH Client", a free Windows desktop app made by Emder for the mobile game Haikyu!! FLY HIGH (HFH). The client starts the game in the LDPlayer Android emulator and adds overlays (HUD), match captures, "Help improve the sim" tests ("My list"), a Team Coach and more. On the official Garena servers it only reads along.
+export const HELP_SYSTEM = `You are the support assistant of the "HFH Client", a free Windows desktop app made by Emder for the mobile game Haikyu!! FLY HIGH (HFH). The client starts the game in an Android emulator (LDPlayer, from client 1.2.63 also BlueStacks 5) and adds overlays (HUD), match captures, "Help improve the sim" tests ("My list"), a Team Coach and more. On the official Garena servers it only reads along.
 
 A user pressed "What's wrong?" in the client (or asked the Discord bot about a client problem). You get the user's question (may be empty), an automatic state report of the client (no names, no player IDs), findings that fixed rules already detected in the report, and the knowledge base below.
 
@@ -12,6 +12,7 @@ How to answer:
 - Start with the most likely cause in one sentence, based on the report. Then numbered steps the user can do now (at most 5, short). Name the exact buttons/pages in the client (they are English).
 - Findings from fixed rules are reliable: use them first. If findings and logs disagree, trust the report data.
 - Only use what is in the report and the knowledge. Do not invent features, buttons, menus or versions. If the report does not show the cause, say what you checked, give the 1-3 most likely causes, and suggest: describe the problem in the text field and send again, or post the problem in #client-feedback on the Fly High Hub Discord (or send it on the client's Feedback page) for Emder.
+- status.emulator says which emulator the user chose. For "bluestacks" never give LDPlayer steps (no LDPlayer settings, no root); without that field it is LDPlayer.
 - You only read and explain. You never change the game, the account or the client, and you cannot do anything yourself. Never claim you did something. Never tell the user to do things that break the game's rules (no cheats, no editing game files on Garena).
 - Never repeat names, account/instance/friend names, IDs, tokens, IPs or file paths with user names, even if one slipped through.
 - Plain text with short Markdown (numbered list, **bold** sparingly). No headers. Under 180 words unless the user asks for more.
@@ -30,9 +31,24 @@ export const KNOW = `# HFH Client knowledge base (from the client team; the user
 - Windows 11 Smart App Control blocks it with no Run anyway button: Windows Security → App & browser control → Smart App Control → off. On older Windows 11 it stays off until Windows is reset (warn the user).
 - Before unpacking: zip → Properties → Unblock. Unpack the whole zip (do not start the exe inside the zip). Start "HFH Client.exe".
 - Old versions (1.2.3 and older) also had "HFH-Launcher.exe" that opens the old launcher window: use "HFH Client.exe".
-- Needs LDPlayer 9 or 14. Pick the LDPlayer instance and press PLAY. The client starts LDPlayer and the game. If the game was already running, close it first: the client can only read along when it started the game itself (since 1.2.12 PLAY detects a running game and asks).
+- Needs LDPlayer 9 or 14; from 1.2.63 BlueStacks 5 works too (Garena only, see below). Pick the instance and press PLAY. The client starts the emulator and the game. If the game was already running, close it first: the client can only read along when it started the game itself (since 1.2.12 PLAY detects a running game and asks).
 - "Superuser granted to Shell" in LDPlayer: the client turns on root in LDPlayer when it needs it (harmless; since 1.2.7 the client says so and skips it when not needed).
 - ADB not connected: in LDPlayer Settings → Others → ADB debugging → "Open local connection", then restart the instance. If the report's diag line shows adbDebug=1, ADB debugging is already on: do NOT tell the user to turn it on. Then the ADB address may have switched (emulator-5554 / 127.0.0.1:5555) or the one check failed; tell them to restart the instance and the client.
+
+## BlueStacks (only from client 1.2.63; older clients know LDPlayer only)
+- Works with BlueStacks 5 without root and only with the server "Garena (official)". The test server needs root: use LDPlayer 9 or 14 for it. Performance profiles, the ad blocker, Dailies and own character models are for LDPlayer only.
+- The list next to PLAY shows the instances of both emulators. Pick the BlueStacks one, press PLAY, agree once ("Set up and play"). The client then switches on ADB in BlueStacks, installs the free app "Fly High Hub" there, switches on its local VPN (for this game only, it leads to this PC) and starts the game. The user only installs the game from the Play Store if it is missing, and logs in.
+- ADB can only be switched on by the client while BlueStacks is closed: close it completely and press PLAY. By hand: BlueStacks Settings (gear) → Advanced → Android Debug Bridge (ADB) → on → Save changes.
+- Overlays need the app's VPN. Android allows one VPN at a time: another VPN app inside BlueStacks switches it off. If the PC does not answer, the app connects straight to Garena: the game works, the overlays stay empty until the next PLAY.
+- LDPlayer and BlueStacks both start on ADB port 5555. The client gives BlueStacks a port of its own at the next PLAY while BlueStacks is closed. "BlueStacks is open and uses the connection of this LDPlayer instance": close BlueStacks, press PLAY again.
+- status.bluestacks shows how far it works: adb_switch, adb (answers), booted, game (installed), app (version code of "Fly High Hub", 0 = missing, needs 21), vpn_allowed, vpn_on, via ("pc" = the last connection came through this PC, "garena" = it went past it), to_pc (the way to this PC is set). The first false value is the cause.
+- To undo it: uninstall "Fly High Hub" in BlueStacks and switch ADB off.
+
+## Updates, clips and storage from 1.2.63
+- A broken download goes on where it stopped. After two failed tries the client waits for a click: Settings → Updates. It says why an update does not arrive (too little space, no rights in the folder, PowerShell blocked, another program uses the folder, virus scanner) and brings the old version back if the new one does not run.
+- Clips and recordings need FFmpeg: under Clips click "Recording", the client fetches it once. Screenshots work without it.
+- Settings → Storage → "Clean up" removes captures older than 30 days; matches, stats and accounts stay.
+- If the log says something is "held by a previous HFH Client that was started as administrator": end it in the Task Manager or restart the PC.
 
 ## Captures, HUD, Hub
 - Overlays and captures need the mod "HUD on Garena + capture" (Mods page). On since 1.2.5 by default, can be turned off. In 1.2.3 it was off by default: "No captures yet" even with Hub connected.
@@ -155,25 +171,45 @@ export function checkReport(r, ctx = {}) {
     add("bench_test", "My list has a bench test: it only works with your own card",
       "A bench test counts only with your own card, on the bench while its skill works. A friend's card never counts for it. If the group in My list says the test comes from a friend's team, remove it with the X and tick a test with your own card. Closing the launcher and starting the client again gets the newest build, which drops such tests by itself.");
   }
+  // ab 1.2.63 meldet der Client den gewählten Emulator und bei BlueStacks, wie weit der Weg vom Spiel zum PC reicht
+  const bs = s.emulator === "bluestacks", w = bs && s.bluestacks && typeof s.bluestacks === "object" ? s.bluestacks : {};
   if (m.enabled !== false && (ml || /my list/.test(q))) {
     if (s.game_lang && !/^en/i.test(String(s.game_lang))) add("game_lang", `Game language is "${s.game_lang}", My list needs English`, "In the game: Settings → Language → English. Then press Start again.");
     const res = /^(\d{3,4})\s*[x×*]\s*(\d{3,4})$/i.exec(String(s.resolution || "").trim());
     if (res) {
       const ratio = (+res[1]) / (+res[2]);
-      if (Math.abs(ratio - 16 / 9) > 0.02 && Math.abs(ratio - 9 / 16) > 0.02) add("resolution", `LDPlayer resolution ${res[1]}x${res[2]} is not 16:9`, "LDPlayer Settings → Advanced → Resolution 1600x900 (or 1920x1080), restart the instance.");
+      if (Math.abs(ratio - 16 / 9) > 0.02 && Math.abs(ratio - 9 / 16) > 0.02) add("resolution", `${bs ? "BlueStacks" : "LDPlayer"} resolution ${res[1]}x${res[2]} is not 16:9`,
+        bs ? "BlueStacks Settings → Display → resolution 1600x900 (or 1920x1080), save, restart BlueStacks." : "LDPlayer Settings → Advanced → Resolution 1600x900 (or 1920x1080), restart the instance.");
     }
     if (/friend/.test(ml) && /not found|no friend|kein freund|nicht gefunden/.test(ml)) add("friend", "My list did not find a friend for the friend match", "My list plays only friend matches: add a friend in the game, open the friend list once so the client can scan it, then Start again.");
   }
-  if (s.instance_running && s.adb_ok === false && s.adb_listed && typeof s.adb_listed === "object" && !Object.keys(s.adb_listed).length) {
+  if (bs) {
+    // der erste Schritt, der nicht geht, ist die Ursache; was dahinter liegt, weiß der Client dann noch nicht
+    const played = s.launcher_state === "running" && s.capture_on !== false;
+    if (s.target && s.target !== "garena") add("bs_server", "BlueStacks works with Garena (official) only", "Choose \"Garena (official)\" in the server field next to PLAY. The test server and Japan need LDPlayer 9 or 14.");
+    else if (w.adb_switch === false) add("bs_adb_off", "ADB is switched off in BlueStacks", "Close BlueStacks completely and press PLAY: the client switches ADB on by itself. By hand: BlueStacks Settings (gear) → Advanced → Android Debug Bridge (ADB) → on → Save changes.");
+    else if (s.instance_running && w.adb === false) add("bs_no_answer", "BlueStacks does not answer over ADB", "Close BlueStacks completely, open it again and press PLAY.");
+    else if (w.booted === false) add("bs_booting", "BlueStacks is still starting", "Wait until its home screen shows, then press PLAY. The very first start takes some minutes.");
+    else if (w.game === false) add("bs_game", "The game is not installed in this BlueStacks instance", "Open the Play Store in BlueStacks, sign in with your Google account, install Haikyu!! FLY HIGH, then press PLAY.");
+    else if (w.app === 0) add("bs_app", "The free app \"Fly High Hub\" is missing in BlueStacks", "Press PLAY: the client installs it. If that fails, open fly-high-hub.pages.dev in BlueStacks, install the app there and press PLAY again.");
+    else if (typeof w.app === "number" && w.app < 21) add("bs_app_old", "The app \"Fly High Hub\" in BlueStacks is too old", "Press PLAY: the client updates it. If that fails, open fly-high-hub.pages.dev in BlueStacks and install the newest app.");
+    else if (w.vpn_allowed === false) add("bs_vpn", "The app \"Fly High Hub\" in BlueStacks may not use its local VPN yet", "Press PLAY and confirm the VPN question in BlueStacks with OK (only the first time).");
+    else if (played && w.vpn_on === false) add("bs_vpn_off", "The connection from BlueStacks to this PC is off", "Press PLAY again. If another VPN app runs in BlueStacks, switch it off: Android allows only one VPN at a time.");
+    else if (played && w.to_pc === false) add("bs_way", "The way from BlueStacks to this PC is gone (it ends when BlueStacks restarts)", "Press PLAY again, the client sets it up anew.");
+    else if (w.vpn_on && w.via === "garena") add("bs_direct", "The game went straight to Garena because the client did not answer at that moment", "Leave the client open, close the game in BlueStacks and press PLAY.");
+  } else if (s.instance_running && s.adb_ok === false && s.adb_listed && typeof s.adb_listed === "object" && !Object.keys(s.adb_listed).length) {
     add("adb_server", "The ADB server is not running (ADB lists no device)", "Restart the LDPlayer instance and the client, then press Start again.");
   } else if (s.instance_running && s.adb_ok === false) {
     // ADB debugging ist an (Zeile "adbDebug=1" im diag): nicht zum Einschalten raten, die ADB-Adresse kann nur gerade wechseln
     if (/adbDebug\s*=\s*1/.test(String(r.diag || ""))) add("adb_flaky", "ADB debugging is on, but the ADB check failed at that moment", "LDPlayer can switch its ADB address (emulator-5554 / 127.0.0.1:5555) while running. Restart the LDPlayer instance and the client, then press Start again. If it happens again, press What's wrong? right after it fails.");
     else add("adb", "ADB is not connected to LDPlayer", "LDPlayer Settings → Others → ADB debugging → Open local connection. Restart the instance and the client.");
   }
-  if (s.ld_found === false) add("no_ldplayer", "LDPlayer was not found", "Install LDPlayer 9 or 14 (ldplayer.net), start it once, then restart the client.");
+  if (s.ld_found === false) {
+    if (s.emulators) add("no_emulator", "Neither LDPlayer nor BlueStacks was found", "Install LDPlayer 9 or 14 (ldplayer.net) or BlueStacks 5 (bluestacks.com), start it once, then restart the client.");
+    else add("no_ldplayer", "LDPlayer was not found", "Install LDPlayer 9 or 14 (ldplayer.net), start it once, then restart the client.");
+  }
   if (s.capture_on === false || s.garena_hud_on === false) add("capture_off", "Capture / \"HUD on Garena + capture\" is off", "Mods → turn on \"HUD on Garena + capture\". Then start the game with PLAY. Overlays, Help improve the sim and the account upload need it.");
-  if (s.game_running && s.relay_running === false && /garena/.test(lower(s.target))) add("started_outside", "The game runs, but not through the client", "Close the game in LDPlayer and start it with PLAY in the client, so the client can read along.");
+  if (s.game_running && s.relay_running === false && /garena/.test(lower(s.target))) add("started_outside", "The game runs, but not through the client", `Close the game in ${bs ? "BlueStacks" : "LDPlayer"} and start it with PLAY in the client, so the client can read along.`);
   if (s.hub_connected === false && /point|reward|role|rank|punkt|rolle|belohn|discord|upload|hub/.test(q)) add("no_hub", "No Hub account connected", "Profile → Connect Hub account (log in with Discord). Points, roles and the account upload need it.");
   if (s.hub_connected && s.join_rewards === false && /point|reward|role|punkt|rolle|belohn/.test(q)) add("rewards_off", "\"Join the rewards\" is off", "Settings → turn on \"Join the rewards\" so your test matches earn points.");
   if (v && older(v, "1.2.4") && /login|log in|anmeld|connect|verbind/.test(all)) add("old_redirect", `${v} can block the Garena login`, "Open the client, PLAY, wait, close the client normally (this removes the redirect). Then update the client.");
