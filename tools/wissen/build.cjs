@@ -72,10 +72,6 @@ const VIDFIX = [
   ["+20 % power for the Scoring Ace's touches this round", "+20 % power for all your players on the court this round"],
   // Der Wechselplan des Teams (JP gegen Receive) nimmt ihn schon nach Ballwechsel 1 raus
   ["Aran from Winter Sports, Pos 4, out after rally 2.", "Aran from Winter Sports, Pos 4, out after rally 1."],
-  // Tsukishima (Halloween): Das Video zeigt die Zahlen vor der Berichtigung aus den Spieltabellen (23.12.2026)
-  ["spends it at round end for up to four hundred percent touch power", "spends it at round end for up to three hundred percent touch power"],
-  ["Intel stack per touch: +4 % Quick Attack and Block", "Intel stack per touch: +2.5 % Quick Attack and Block"],
-  ["Intel turns into up to +400 % touch power", "Intel turns into up to +300 % touch power"],
 ];
 for (const [a, b] of VIDFIX) { let n = 0; for (const c of more) if (/^video/.test(c.kind) && c.text.includes(a)) { c.text = c.text.replaceAll(a, b); n++; } if (!n) throw new Error("Satz im Video-Wissen nicht mehr da, VIDFIX aufräumen: " + a); }
 // "Was ist neu" nach Spiel-Updates (discord/update.json, dieselben Texte wie in #announcements): die letzten drei

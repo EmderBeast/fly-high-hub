@@ -1,8 +1,9 @@
 """Match Guess täglich automatisch mitschneiden (Emders PC, Windows-Aufgabe; 15.12.2026).
 
 Ablauf (dauert ~2-4 Min., nichts wird verbraucht oder verändert):
- 0. Hat in den letzten 2,5 h (nach 06:00 UTC) schon jemand eingeloggt, z. B. Emder über den Launcher-Relay, der
-    auch mitschneidet, wird dieses Paket genommen und nichts gestartet.
+ 0. Hat in den letzten 2,5 h (nach 06:00 UTC) schon jemand auf Global eingeloggt, z. B. Emder über den HFH Client, der
+    auch mitschneidet, wird dieses Paket genommen und nichts gestartet. Zeigte der erste Lauf des Tages, dass keine Runde
+    läuft (auf Global kommt sie etwa alle 12 Wochen für 14 Tage), fallen die übrigen Läufe des Tages aus.
  1. Abbruch, wenn das Spiel in der Instanz gerade offen ist (jemand spielt dort).
  2. LDPlayer-Instanz (Standard: Name enthält "wcygarch", NIE Emder) starten, falls aus.
  3. Eigener Relay auf Port 10124 mit RELAY_PASSIVE=1: reicht jedes Paket byte-gleich durch und sendet nichts
@@ -11,7 +12,8 @@ Ablauf (dauert ~2-4 Min., nichts wird verbraucht oder verändert):
     Vorhandene Umleitungen/Proxy der Instanz werden gemerkt und danach wiederhergestellt.
  5. Bis zum Login-Paket MatchGuessInfoS2C (0x4901) alle 8 s in die Bildmitte tippen ("Tippen zum Starten").
     Das Paket kommt im Login-Schwall mit, Match Guess muss nicht geöffnet werden.
- 6. Spiel schließen, Umleitung zurück, Relay beenden, Instanz wieder aus (wenn wir sie gestartet haben).
+ 6. Spiel schließen, Umleitung zurück, Relay beenden, Instanz wieder aus (wenn wir sie gestartet haben, auch wenn der
+    Lauf vorher abbricht).
  7. Paket auslesen -> tools/matchguess/capture/term<N>.json im Hub-Repo, commit + push. Die GitHub Action
     "Match Guess auto" rechnet die Prognose und baut Wiki + Discord-Beitrag.
 
@@ -19,7 +21,7 @@ Einstellungen: mg_auto.json neben diesem Skript (siehe DEFAULTS). Log: <base>/ca
 Aufruf: python mg_auto.py            (normal)
         python mg_auto.py --dry      (nur mitschneiden und Datei schreiben, nicht pushen)
 """
-import base64, datetime as dt, glob, json, os, socket, subprocess, sys, time
+import base64, datetime as dt, glob, gzip, json, os, re, socket, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -31,7 +33,8 @@ DEFAULTS = {
     "repo": r"D:\HFH\mg-auto\fly-high-hub",          # Klon von EmderBeast/fly-high-hub (wird angelegt)
     "remote": "https://github.com/EmderBeast/fly-high-hub.git",
     "login_timeout": 420,
-    "also_captures": [r"D:\HFH\HFH-FlyHigh"],     # weitere Launcher-Ordner, deren Relay-Mitschnitte mitzählen
+    # weitere Launcher- und Client-Ordner, deren Relay-Mitschnitte mitzählen
+    "also_captures": [r"D:\HFH\HFH-FlyHigh", r"D:\HFH\game-capture-setup\dist\HFH-FlyHigh-ClientTest"],
 }
 CFG = dict(DEFAULTS, **(json.loads((HERE / "mg_auto.json").read_text(encoding="utf-8")) if (HERE / "mg_auto.json").exists() else {}))
 BASE, LD = Path(CFG["base"]), Path(CFG["ldplayer"])
@@ -40,10 +43,13 @@ PKG, ACT = "com.garena.game.haikyu", "com.garena.game.haikyu/.icon_2_Activity"
 PORT = 10104            # Spielport im Emulator
 OWN = 10124             # eigener Relay-Port: läuft parallel zum Launcher-Relay auf 10104 (15.12.)
 RULE = f"OUTPUT -p tcp --dport {PORT} -j DNAT --to-destination 127.0.0.1:{OWN}"
-INFO, COMMON = (73 << 8) + 1, (73 << 8) + 5
+INFO, COMMON, LOGIN = (73 << 8) + 1, (73 << 8) + 5, 0x0101
+GLOBAL = 3019           # Nummer des Spielservers im Login-Paket: andere Server (NA, JP ...) haben andere Paarungen
 LOG = BASE / "captures" / "matchguess" / "auto.log"
 LOCK = BASE / "captures" / "matchguess" / "auto.lock"   # existiert, solange ein Lauf die Instanz benutzt (andere Skripte warten)
 NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+BOOT_MAX = 480          # s bis Android antwortet: sonst etwa eine Minute, auf vollem PC am 23.12. über fünf
+READ_RATE = 5 << 20     # Byte je s beim Lesen fremder Mitschnitte
 
 
 def log(msg):
@@ -52,6 +58,14 @@ def log(msg):
     LOG.parent.mkdir(parents=True, exist_ok=True)
     with open(LOG, "a", encoding="utf-8") as f:
         f.write(line + "\n")
+
+
+def hold():
+    """Die Sperre auffrischen: andere Skripte halten sie für verwaist, wenn sie sich 30 Minuten nicht ändert."""
+    try:
+        os.utime(LOCK)
+    except OSError:
+        pass
 
 
 def run(cmd, timeout=30, cwd=None):
@@ -69,20 +83,40 @@ def port_in_use(port):
         return s.connect_ex(("127.0.0.1", port)) == 0
 
 
+def instances(tries=3):
+    """Zeilen von `ldconsole list2`. Ist der PC beschäftigt, kommt manchmal gar nichts zurück: dann noch einmal fragen."""
+    for n in range(tries):
+        if n:
+            time.sleep(5)
+        ok, out = run([CONSOLE, "list2"])
+        rows = [l.split(",") for l in out.splitlines() if l[:1].isdigit() and l.count(",") > 1]
+        if rows:
+            return rows
+    return []
+
+
 class Emu:
     def __init__(self):
-        ok, out = run([CONSOLE, "list2"])
-        rows = [l.split(",") for l in out.splitlines() if l[:1].isdigit()]
+        rows = instances()
         want = CFG["instance"].lower()
         hits = [r for r in rows if want in r[1].lower() and not any(f in r[1].lower() for f in CFG["forbidden"])]
         if len(hits) != 1:
             raise SystemExit(f"Instanz '{CFG['instance']}' nicht eindeutig gefunden: {[r[1] for r in rows]}")
         self.index, self.name = int(hits[0][0]), hits[0][1]
-        self.serial = f"emulator-{5554 + 2 * self.index}"
+        self.names = (f"emulator-{5554 + 2 * self.index}", f"127.0.0.1:{5555 + 2 * self.index}")
+        self.serial = self.names[0]
         self.started = False
 
     def running(self):
-        return run([CONSOLE, "isrunning", "--index", str(self.index)])[1].strip() == "running"
+        """Nur ein klares "stop" heißt aus. Auf vollem PC antwortet ldconsole manchmal gar nicht: Dann ist die Instanz
+        vielleicht offen, und wir dürfen sie nicht für unsere halten (und am Ende schließen)."""
+        for n in range(3):
+            if n:
+                time.sleep(5)
+            out = run([CONSOLE, "isrunning", "--index", str(self.index)])[1].strip()
+            if out in ("running", "stop"):
+                return out == "running"
+        raise SystemExit(f"LDPlayer sagt nicht, ob {self.name} läuft: {out[:100] or 'keine Antwort'}")
 
     def adb(self, *a, timeout=20):
         return run([ADB, "-s", self.serial, *a], timeout=timeout)
@@ -96,18 +130,47 @@ class Emu:
             run([CONSOLE, "launch", "--index", str(self.index)])
             self.started = True
         run([ADB, "start-server"])
-        end = time.time() + 240
-        while time.time() < end:
+        t0, offline = time.time(), 0
+        while time.time() - t0 < BOOT_MAX:
+            hold()
+            state = self.find()
+            if state != "device":
+                offline = offline + 1 if state == "offline" else 0
+                if offline == 5:                             # hängt so fest: Verbindung neu aufbauen (nur diese eine)
+                    run([ADB, "disconnect", self.names[1]], timeout=10)
+                    offline = 0
+                run([ADB, "connect", self.names[1]], timeout=10)
+                self.find()
             ok, out = self.adb("shell", "getprop", "sys.boot_completed", timeout=10)
             if ok and out.strip() == "1":
+                if self.started:
+                    log(f"Instanz bereit nach {time.time() - t0:.0f} s ({self.serial})")
                 return
-            run([ADB, "connect", f"127.0.0.1:{5555 + 2 * self.index}"], timeout=10)
             time.sleep(4)
-        raise SystemExit("Instanz antwortet nicht über adb")
+        raise SystemExit(f"Instanz antwortet nach {BOOT_MAX // 60} Min. nicht über adb (Zustand: {state or 'nicht gelistet'})")
+
+    def find(self):
+        """Wie kennt der ADB-Dienst die Instanz? Er sucht Emulatoren nur, wenn er selbst startet: Eine später geöffnete
+        Instanz bleibt für ihn "not found" und ist nach `adb connect` nur unter ihrer Adresse da, nicht als
+        emulator-NNNN (23.12.: vier Minuten lang der falsche Name gefragt). -> Zustand, "" = unbekannt."""
+        ok, out = run([ADB, "devices"], timeout=10)
+        there = dict(l.split("\t", 1) for l in out.splitlines() if "\t" in l)
+        for want in ("device", None):
+            for n in self.names:
+                if n in there and want in (None, there[n].strip()):
+                    self.serial = n
+                    return there[n].strip()
+        return ""
+
+    def start_game(self):
+        ok, out = self.adb("shell", "am", "start", "-n", ACT)
+        if not ok or "Error" in out:                         # mit dem Symbol des Spiels wechselt auch sein Eintrag
+            self.adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
 
     def game_running(self):
-        ok, out = self.adb("shell", "pidof", PKG)
-        return ok and out.strip() != ""
+        """Antwortet die Instanz gerade nicht, zählt das als ja: lieber ein Lauf weniger, als jemandem das Spiel schließen."""
+        ok, out = self.adb("shell", f"pidof {PKG}; echo fertig")
+        return out.split() != ["fertig"]
 
     def redirect(self, on):
         """An: vorhandene Umleitungen der Instanz (z. B. Private-Server-Test eines anderen Threads) merken und für den
@@ -170,28 +233,94 @@ class Emu:
             pass
 
 
-def info_packets(since):
-    """Alle 0x4901/0x4905 aus den heutigen Relay-Mitschnitten nach `since`."""
+def lines_since(path, since):
+    """Die Zeilen eines Mitschnitts ab `since`. Er wächst nur am Ende, und ein Tag hat bis zu 600 MB auf derselben Platte wie
+    LDPlayer: Darum wird die Stelle gesucht (Hälfte für Hälfte), statt alle 8 s die ganze Datei zu lesen, und danach nur mit
+    READ_RATE weitergelesen, sonst ruckelt das Spiel, das dort vielleicht gerade läuft."""
+    def at(pos):
+        """(Anfang, Zeit) der ersten ganzen Zeile ab pos, None = keine mehr."""
+        fh.seek(max(0, pos - 1))
+        if pos:
+            fh.readline()                                    # Rest der Zeile davor
+        while True:
+            start, line = fh.tell(), fh.readline()
+            if not line.endswith(b"\n"):
+                return None
+            m = re.search(rb'"t": ?([0-9.]+)', line[:80])
+            if m:
+                return start, float(m.group(1))
+    with open(path, "rb") as fh:
+        lo, hi = 0, os.path.getsize(path)
+        while hi - lo > 65536:
+            mid = (lo + hi) // 2
+            got = at(mid)
+            if got and got[1] < since:
+                lo = got[0]
+            else:
+                hi = mid
+        fh.seek(lo)
+        t0, read, step = time.time(), 0, 1 << 20
+        for line in fh:
+            read += len(line)
+            if read > step:
+                step = read + (1 << 20)
+                hold()
+                time.sleep(max(0, read / READ_RATE - (time.time() - t0)))
+            yield line.decode("utf-8", "replace")
+
+
+def proto():
+    gen = str(BASE / "server" / "proto_gen")
+    if gen not in sys.path:
+        sys.path.insert(0, gen)
+    import haikyuu_pb2
+    return haikyuu_pb2
+
+
+def body(r):
+    b = base64.b64decode(r["body"])
+    return (gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)[1:]
+
+
+def login_server(r):
+    """Nummer des Spielservers aus der Login-Antwort, None = nicht lesbar."""
+    try:
+        return proto().LoginBySessionS2C.FromString(body(r)).main.ls_id or None
+    except Exception:
+        return None
+
+
+def info_packets(since, own=False):
+    """Alle 0x4901/0x4905 aus den Relay-Mitschnitten nach `since`. Fremde Logins zählen nur, wenn davor der Login auf
+    Global steht; own = nur der Relay dieses Laufs (WCYgarch ist ein Global-Konto, auch wenn der Login nicht lesbar ist)."""
     out = []
     files = []
-    for b in [BASE] + [Path(x) for x in CFG["also_captures"]]:
+    for b in [BASE] + ([] if own else [Path(x) for x in CFG["also_captures"]]):
         files += sorted(glob.glob(str(b / "captures" / "garena_relay" / "*.jsonl")))[-2:]
     for f in files:
-        with open(f, encoding="utf-8") as fh:
-            for ln in fh:
-                if '"mid": 18689' not in ln and '"mid": 18693' not in ln:
-                    continue
+        if os.path.getmtime(f) < since:
+            continue
+        server = GLOBAL if own else None
+        for ln in lines_since(f, since):
+            m = re.search(r'"d": ?"G", "mid": ?(\d+)', ln[:120])
+            if not m or int(m.group(1)) not in (INFO, COMMON, LOGIN):
+                continue
+            try:
                 r = json.loads(ln)
-                if r.get("d") == "G" and r["t"] >= since and r["mid"] in (INFO, COMMON):
-                    out.append(r)
+            except ValueError:                               # wird gerade geschrieben: beim nächsten Mal
+                continue
+            if r["t"] < since:
+                continue
+            if r["mid"] == LOGIN:
+                server = login_server(r) or server
+            elif server == GLOBAL:
+                out.append(r)
     return out
 
 
 def decode(r):
-    sys.path.insert(0, str(BASE / "server" / "proto_gen"))
-    import haikyuu_pb2 as P
-    b = base64.b64decode(r["body"])[1:]
-    m = P.MatchGuessInfoS2C.FromString(b) if r["mid"] == INFO else P.MatchGuessCommonInfoS2C.FromString(b)
+    P = proto()
+    m = P.MatchGuessInfoS2C.FromString(body(r)) if r["mid"] == INFO else P.MatchGuessCommonInfoS2C.FromString(body(r))
     com = m.common if r["mid"] == INFO else m.common_data
 
     def team(t):
@@ -203,20 +332,48 @@ def decode(r):
             "records": sorted(recs, key=lambda x: x["day"])}
 
 
+def day_start():
+    """Letzter Tageswechsel des Spiels (06:00 UTC). Runden beginnen und enden genau dann."""
+    now = dt.datetime.fromtimestamp(time.time(), dt.timezone.utc)
+    t6 = now.replace(hour=6, minute=0, second=0, microsecond=0)
+    return (t6 if t6 <= now else t6 - dt.timedelta(days=1)).timestamp()
+
+
 def fresh_capture(max_age_h=2.5):
-    """Hat schon jemand heute eingeloggt (z. B. Emder über den Launcher-Relay, der auch mitschneidet)? Dann reicht
-    dieses Paket, wenn es jünger als max_age_h ist und nach 06:00 UTC kam (dann ist der heutige Tag drin)."""
-    now = time.time()
-    t6 = dt.datetime.now(dt.timezone.utc).replace(hour=6, minute=0, second=0, microsecond=0).timestamp()
-    got = info_packets(max(now - max_age_h * 3600, t6))
-    return got
+    """Hat schon jemand heute eingeloggt (z. B. Emder über den HFH Client, der auch mitschneidet)? Dann reicht
+    dieses Paket, wenn es jünger als max_age_h ist und nach dem Tageswechsel kam (dann ist der heutige Tag drin).
+    Ein leeres Paket zählt hier nicht: Vielleicht hat das fremde Konto Match Guess noch nicht freigeschaltet."""
+    return [r for r in info_packets(max(time.time() - max_age_h * 3600, day_start())) if decode(r)["records"]]
+
+
+def pause(seen=None):
+    """Zwischen zwei Runden ist das Paket leer. Hat ein eigener Lauf das seit dem Tageswechsel gesehen, ist bis zum
+    nächsten nichts zu tun. pause(Zeit) merkt es sich, pause() -> Zeit oder 0."""
+    f = LOG.with_name("auto-pause.txt")
+    if seen:
+        f.write_text(str(seen), encoding="utf-8")
+        return seen
+    try:
+        t = float(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return 0
+    return t if day_start() <= t <= time.time() else 0
+
+
+def leave_alone(emu):
+    if not emu.started and emu.game_running():
+        raise SystemExit(f"Spiel läuft gerade in {emu.name} (oder die Instanz antwortet nicht) - nicht stören, später nochmal")
 
 
 def capture():
     got = fresh_capture()
     if got:
-        log("Frisches Match-Guess-Paket aus einem anderen Login gefunden - kein eigener Login nötig")
+        when = time.strftime("%H:%M", time.localtime(max(r["t"] for r in got)))
+        log(f"Match-Guess-Paket aus dem Login um {when} gefunden - kein eigener Login nötig")
         return pick(got)
+    if pause():
+        log(f"Seit dem Login um {time.strftime('%H:%M', time.localtime(pause()))} bekannt: Es läuft keine Runde. Nächster Login nach 06:00 UTC")
+        return None
     if port_in_use(OWN):
         raise SystemExit(f"Port {OWN} ist belegt (läuft schon ein Match-Guess-Lauf?)")
     if "RELAY_PASSIVE" not in (BASE / "server" / "garena_relay.py").read_text(encoding="utf-8"):
@@ -224,11 +381,10 @@ def capture():
     emu = Emu()
     if any(f in emu.name.lower() for f in CFG["forbidden"]):
         raise SystemExit("verbotene Instanz")
-    emu.boot()
-    if emu.game_running() and not emu.started:
-        raise SystemExit(f"Spiel läuft gerade in {emu.name} - nicht stören, später nochmal")
-    relay, got = None, []
+    relay, got, ours = None, [], False                       # ours: ab hier gehören Spiel und Umleitung diesem Lauf
     try:
+        emu.boot()
+        leave_alone(emu)
         # RELAY_PASSIVE=1: nur dieser Relay-Prozess ist passiv (nur mitlesen); relay_passive.json bleibt unberührt,
         # damit ein gleichzeitig laufender Launcher-Relay (CC-KI, Timer) nicht umgeschaltet wird
         env = dict(os.environ, RELAY_ADB=ADB, RELAY_SERIAL=emu.serial, RELAY_PASSIVE="1", PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
@@ -244,19 +400,22 @@ def capture():
                 raise SystemExit("Relay startet nicht in 3 Min. (auto-relay.log)")
             time.sleep(0.5)
         log(f"Relay bereit nach {time.time() - t0:.0f} s")
+        leave_alone(emu)                                     # bis hierher können Minuten vergangen sein
+        ours = True
         emu.redirect(True)
         start = time.time()
         emu.adb("shell", "am", "force-stop", PKG)
         time.sleep(1)
-        emu.adb("shell", "am", "start", "-n", ACT)
+        emu.start_game()
         log(f"Spiel gestartet in {emu.name} ({emu.serial}), Relay passiv")
         restarts = 0
         while time.time() - start < CFG["login_timeout"] + restarts * 240:
+            hold()
             time.sleep(8)
-            got = info_packets(start - 5)
+            got = info_packets(start - 5, own=True)
             if got:
                 time.sleep(6)   # CommonInfo kann direkt danach kommen
-                got = info_packets(start - 5)
+                got = info_packets(start - 5, own=True)
                 break
             if emu.anr() and restarts < 2:
                 # hängendes Spiel neu starten statt in den ANR-Dialog zu tippen (zählt nicht gegen das Timeout)
@@ -265,18 +424,16 @@ def capture():
                 log(f"Spiel reagiert nicht - Neustart {restarts}/2")
                 emu.adb("shell", "am", "force-stop", PKG)
                 time.sleep(2)
-                emu.adb("shell", "am", "start", "-n", ACT)
+                emu.start_game()
                 continue
             emu.tap_center()
         if not got:
             emu.screenshot(LOG.with_name("auto-timeout.png"))
             log("Kein Match-Guess-Paket bis zum Timeout (Bild: auto-timeout.png)")
     finally:
-        try:
+        if ours:
             emu.adb("shell", "am", "force-stop", PKG)
             emu.redirect(False)
-        except SystemExit:
-            pass
         if relay:
             relay.terminate()
             try:
@@ -287,18 +444,26 @@ def capture():
             run([CONSOLE, "quit", "--index", str(emu.index)])
     if not got:
         raise SystemExit(1)
-    return pick(got)
+    cap = pick(got)
+    if not cap:
+        pause(got[-1]["t"])
+    return cap
 
 
 def pick(got):
+    """Der vollständigste Stand, None = es läuft keine Runde (Runde 0 ohne Tage)."""
     caps = [decode(r) for r in got]
     best = max(caps, key=lambda c: (len(c["records"]), c["captured"]))
+    if not best["records"]:
+        log("Zurzeit läuft keine Match-Guess-Runde - nichts hochzuladen")
+        return None
     log(f"Runde {best['term']}: {len(best['records'])} Tage, " + " | ".join(
         f"T{r['day']} {r['team1']['school']}-{r['team2']['school']} {r['team1']['score']}:{r['team2']['score']}" for r in best["records"]))
     return best
 
 
-def publish(cap, dry):
+def current_repo():
+    """Der eigene Klon auf dem Stand von main (auch dieses Skript kommt von dort). -> (Ordner, git-Aufruf)"""
     repo = Path(CFG["repo"])
     if not (repo / ".git").exists():
         repo.parent.mkdir(parents=True, exist_ok=True)
@@ -309,6 +474,13 @@ def publish(cap, dry):
     git("fetch", "-q", "origin", "main")
     git("checkout", "-q", "-B", "main", "origin/main")
     git("reset", "-q", "--hard", "origin/main")   # eigener Klon nur für diese Läufe: lokale Änderungen nie behalten
+    return repo, git
+
+
+def publish(cap, dry):
+    repo, git = current_repo()
+    if not cap:
+        return
     f = repo / "tools" / "matchguess" / "capture" / f"term{cap['term']}.json"
     f.parent.mkdir(parents=True, exist_ok=True)
     old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
@@ -332,17 +504,25 @@ def publish(cap, dry):
     raise SystemExit(f"git push fehlgeschlagen: {out}")
 
 
+def main():
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    if LOCK.exists() and time.time() - LOCK.stat().st_mtime < 1800:
+        raise SystemExit("Ein anderer Lauf ist aktiv (auto.lock)")
+    LOCK.write_text(str(os.getpid()), encoding="utf-8")
+    try:
+        cap = capture()
+    finally:
+        try:
+            if LOCK.read_text(encoding="utf-8") == str(os.getpid()):   # sonst hat sie inzwischen ein anderer Lauf
+                LOCK.unlink()
+        except OSError:
+            pass
+    publish(cap, "--dry" in sys.argv)
+
+
 if __name__ == "__main__":
     try:
-        LOCK.parent.mkdir(parents=True, exist_ok=True)
-        if LOCK.exists() and time.time() - LOCK.stat().st_mtime < 1800:
-            raise SystemExit("Ein anderer Lauf ist aktiv (auto.lock)")
-        LOCK.write_text(str(os.getpid()), encoding="utf-8")
-        try:
-            cap = capture()
-        finally:
-            LOCK.unlink(missing_ok=True)
-        publish(cap, "--dry" in sys.argv)
+        main()
     except SystemExit as e:
         if e.code not in (None, 0):
             log(f"Abbruch: {e.code}")
