@@ -21,6 +21,13 @@
     if (Date.now() - (+h.t || 0) > 15 * 60 * 1000) { del('hfh:scan:handoff'); return false; }   // alt: nicht mehr anwenden
     const A = api(); if (!A) return false;
     del('hfh:scan:handoff');
+    // Mehrere Teams auf einmal („Zwei Karten vergleichen“, me/vergleich.js): nur ganz oder gar nicht. Ohne Platz bliebe eins weg oder ein eigenes Team würde ersetzt
+    const all = [h].concat((h.more || []).filter(m => m && m.team)), free = A.TEAM_MAX - A.S.teams.length;
+    if (all.length > 1 && free < all.length) {
+      A.toast(de() ? 'Zu wenig freie Team-Reiter' : 'Not enough free team tabs', de() ? `Zum Vergleichen braucht es ${all.length}, frei ${free === 1 ? 'ist 1' : 'sind ' + Math.max(0, free)}. Lösch einen Reiter und tippe noch einmal auf „Beide testen“.`
+        : `Comparing needs ${all.length}, ${Math.max(0, free)} ${free === 1 ? 'is' : 'are'} free. Delete a tab and press “Test both” again.`);
+      return false;
+    }
     const {S} = A, vals = h.vals || {}, mk = id => {
       id = +id; if (!id || !A.ch(id)) return null;
       const r = S.roster && S.roster[id], v = vals[id];
@@ -33,6 +40,7 @@
       for (let p = 1; p <= 6; p++) T.slots[p] = mk(t.slots && t.slots[p]);
       T.libero = mk(t.libero);
       (t.bench || []).slice(0, 6).forEach((id, i) => { T.bench[i] = mk(id); });
+      if (Array.isArray(t.subs)) T.subs = t.subs.filter(x => x && +x.in && +x.out).map(x => ({afterRally: Math.max(1, +x.r || 1), out: +x.out, in: +x.in}));   // Wechsel (me/app.js toCC)
       if (t.coach) T.coach = Object.assign({}, T.coach, {id: +t.coach});
       A.migrateTeam(T); A.fixMems(T); return T;
     };
@@ -41,8 +49,7 @@
     let i = S.teams.length;
     if (i >= A.TEAM_MAX) { i = S.cur; S.teams[i] = {name: h.name || 'Scan', team: T}; }   // alle Tabs voll: den offenen ersetzen
     else S.teams.push({name: h.name || 'Scan', team: T});
-    // Weitere Teams derselben Übergabe („Zwei Karten vergleichen“, me/vergleich.js): eigene Reiter dahinter, solange Platz ist
-    const more = (h.more || []).filter(m => m && m.team).slice(0, Math.max(0, A.TEAM_MAX - S.teams.length));
+    const more = all.slice(1);   // weitere Teams derselben Übergabe: eigene Reiter dahinter
     more.forEach(m => S.teams.push({name: m.name || 'Scan', team: build(m.team)}));
     if (i === S.cur) { S.team = T; S.teamName = h.name || 'Scan'; A.save(); A.renderAll(); } else A.switchTeam(i);
     if (more.length) A.toast(de() ? 'Teams übernommen' : 'Teams added', [h.name].concat(more.map(m => m.name)).filter(Boolean).join(' · '));

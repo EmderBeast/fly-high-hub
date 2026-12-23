@@ -20,10 +20,14 @@ const cards = {};
 const TAG = { Power: 'p', Quick: 'q', Block: 'b', Receive: 'r' };
 for (const c of C.chars) cards[c.id] = [short(c.name), c.rarity, c.pos, c.school || '', (c.spec || []).map(t => TAG[t] || '').join('')];
 
-// ---- CC: je Karte ihr eigenes Bestteam (Tierliste v2). [id, Rang, Team %, Beitrag %, beste Specialty, Start, Ende, Libero, Hauptangreifer, {opp: Team %}]
+// ---- CC: je Karte ihr eigenes Bestteam (Tierliste v2). [id, Rang, Team %, Beitrag %, beste Specialty, Start, Ende, Libero, Hauptangreifer, {opp: Team %}, Bank]
+// Bank = wer zum Team gehört, aber weder im Start noch am Ende steht: hilft nur von draußen (Sugawara AS, Kunimi SpF) oder kommt für einen Ballwechsel
+// rein und geht wieder (Tanaka in JP). Letztere kennt nur das gemessene Bestteam mit denselben sechs Startern (C.best, mit Wechseln)
 function tierList(list) {
+  const extra = t => { const M = Object.values(C.best || {}).find(b => b.s.join() === t.s.join() && b.li === t.li), e = t.e || t.s;
+    return [...new Set((t.bench || []).concat(M ? (M.subs || []).map(x => x.in).filter(id => !t.s.includes(id) && !e.includes(id)) : []))]; };
   return (list || []).filter(x => x.team && x.team.s).map(x => [x.id, x.t, r1(x.v), r1(x.b), x.best || '', x.team.s, x.team.e || x.team.s, x.team.li || null, x.team.main || null,
-    Object.fromEntries(OPP.filter(o => x.per && x.per[o]).map(o => [o[0], r1(x.per[o][0])]))]);
+    Object.fromEntries(OPP.filter(o => x.per && x.per[o]).map(o => [o[0], r1(x.per[o][0])])), extra(x.team)]);
 }
 const T2 = C.tier2 || {};
 const ccOut = { date: T2.date, ver: T2.ver, sim: C.version, gl: tierList(T2.gl), jp: tierList(T2.jp), best: C.best };

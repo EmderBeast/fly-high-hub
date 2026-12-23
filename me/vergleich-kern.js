@@ -7,7 +7,7 @@
    Zwei Karten mit verschiedener Aufgabe (Libero und Angreifer, Zuspieler und Hauptangreifer) sind nicht besser oder schlechter: „wofür“.
 
    daten = { D: window.HFHME, R: window.RESO oder null, reg: 'gl' | 'jp', now: Zeit in ms }
-     D.cc[reg]  = [id, Stufe, Wert, Beitrag, bester Boss, Start, Ende, Libero, Hauptangreifer, {r,p,q,b}]
+     D.cc[reg]  = [id, Stufe, Wert, Beitrag, bester Boss, Start, Ende, Libero, Hauptangreifer, {r,p,q,b}, Bank (hilft nur von draußen)]
                   Wert    = Score des eigenen Bestteams in % des stärksten Teams (Mittel der vier Boss-Typen)
                   Beitrag = so viel davon ginge verloren, wenn auf seinem Platz eine N-Karte stünde (nicht: sein Anteil an den Punkten)
      D.peak     = gemessene Teams, starke und schwächere, sc = Siegquote; g 1 = Global, 0 = JP. Peak hat (noch) kein eigenes Bestteam je
@@ -42,7 +42,7 @@
 
   // ---------------------------------------------------------------- Club Contest: was über eine Karte gemessen ist
   const row = (id, { D, reg }) => (D.cc[reg] || []).find(x => x[0] === id) || null;
-  const inTeam = (f, id) => !!f && (f.s.includes(id) || f.e.includes(id) || f.li === id);
+  const inTeam = (f, id) => !!f && (f.s.includes(id) || f.e.includes(id) || f.li === id || f.bench.includes(id));
   // In wie vielen der vier stärksten Teams (eins je Boss-Typ) steht er auf dem Feld, von Anfang an oder eingewechselt?
   function strongest(id, { D, reg }) {
     const T = OPP.map(o => (D.cc.best || {})[`b_${reg === 'gl' ? 'g' : 'jp'}_${o}`]).filter(Boolean);
@@ -51,7 +51,7 @@
   function cc(id, data) {
     const { D, R, reg } = data, x = row(id, data); if (!x) return null;
     const y = R && ((R.cc || {})[reg] || []).find(r => r.id === id) || null, max = y && y.lv[y.lv.length - 1];
-    return { id, tier: x[1], v: x[2], add: x[3], best: x[4], s: x[5], e: x[6], li: x[7], main: x[8], per: x[9] || {},
+    return { id, tier: x[1], v: x[2], add: x[3], best: x[4], s: x[5], e: x[6], li: x[7], main: x[8], per: x[9] || {}, bench: x[10] || [],
       job: pos(D, id) === 'Li' ? 'lib' : pos(D, id) === 'S' ? 'set' : x[8] === id ? 'main' : 'help',
       share: max ? max.o : null,   // Punkte, die er selbst macht, in % der Punkte seines Teams
       top: strongest(id, data),
@@ -62,6 +62,9 @@
 
   // Wer ist auf welcher Resonanz-Stufe vorn? Beide auf derselben Stufe, jeder in seinem Bestteam
   const ladder = (fa, fb) => !fa.steps || !fb.steps ? null : fa.steps.map((l, i) => { const m = fb.steps[i]; return { R: l.R, n: l.n, a: l.v, b: m.v, win: apart(l.v, m.v) < EPS.step ? null : l.v > m.v ? fa.id : fb.id }; });
+
+  // Aufeinanderfolgende Stufen mit demselben Ergebnis: [{id: wer vorn liegt (null = gleich gut), from, to, at: Werte der ersten Stufe}]
+  const runs = st => st.reduce((l, s) => { const q = l[l.length - 1]; if (q && q.id === s.win) q.to = s.R; else l.push(Object.assign({ id: s.win, from: s.R, to: s.R }, s.win ? { at: { a: s.a, b: s.b } } : {})); return l; }, []);
 
   // Warum fehlt die Messung? low = R/N werden im CC nicht gemessen, soon = noch nicht in Global, new = in Global da, aber dort noch nicht gemessen
   function missing(id, data) {
@@ -97,10 +100,13 @@
     // ---- Einschränkungen: Kopien, Boss-Typen, derselbe Spieler, beide zusammen
     const st = out.steps = ladder(fa, fb);
     if (st && same) {
-      const other = st.filter(s => s.win && (!W || s.win !== W.id)), last = other[other.length - 1];
-      if (W && last) { const from = st[st.indexOf(last) + 1]; if (from) out.but.push({ k: 'from', id: W.id, R: from.R, n: from.n, other: X.id, upTo: last.R, at: other[0] }); }
+      // from = die Stufe, ab der er messbar vorn liegt, NACHDEM der andere zuletzt vorn war (nicht schon bei Gleichstand); runs = was auf den Stufen davor gilt.
+      // Holt er den Vorsprung auf keiner Stufe messbar, bleibt nur die Aussage, bis wohin der andere besser ist (low)
+      const other = st.filter(s => s.win && (!W || s.win !== W.id)), last = other[other.length - 1], from = W && last && st.slice(st.indexOf(last) + 1).find(s => s.win === W.id);
+      const low = () => { const r = runs(st).find(q => q.id && (!W || q.id !== W.id)); return { k: 'low', id: r.id, upTo: r.to, at: st.find(s => s.R === r.from) }; };
+      if (from) out.but.push({ k: 'from', id: W.id, R: from.R, n: from.n, other: X.id, runs: runs(st.slice(0, st.indexOf(from))) });
+      else if (last) out.but.push(low());
       else if (W) { const first = st.find(s => s.win); if (first === st[0] && st.every(s => s.win)) out.why.push({ k: 'always', at: st[0] }); else if (first && first !== st[0]) out.but.push({ k: 'even', id: W.id, R: first.R, n: first.n, upTo: st[st.indexOf(first) - 1].R }); }
-      else if (last) { const low = other[0].win, run = other.filter(s => s.win === low); out.but.push({ k: 'low', id: low, upTo: run[run.length - 1].R, at: run[0] }); }
     }
     if (same) {
       const ahead = (p, q) => OPP.filter(o => p.per[o] != null && q.per[o] != null && rel(p.per[o], q.per[o]) >= EPS.boss);
@@ -151,9 +157,12 @@
     const together = SIDES.map(k => pool(k, data).filter(t => fields(t, a) && fields(t, b)));
     Object.assign(out, { why: [], but: [], together: together[0].length + together[1].length });
     out.only = SIDES.flatMap(k => diff[k] == null && (fa[k].sc != null || fb[k].sc != null) ? [{ side: k, id: fa[k].sc != null ? a : b }] : []);
+    // Wer ist auf dieser Seite der Richtige: der mit dem besseren Team, oder der einzige, der dort überhaupt eingesetzt wird
+    const pick = k => (out.only.find(o => o.side === k) || { id: diff[k] > 0 ? a : b }).id;
+    // „Besser in Peak“ heißt es nur, wenn der andere nicht auf der zweiten Seite allein eingesetzt wird: sonst hängt es an der Seite
     if (group(pos(D, a)) !== group(pos(D, b))) out.kind = 'role';
-    else if (!both.length || (plus.length && plus.length < real.length)) { out.kind = 'split'; out.def = !both.length ? out.only.find(o => o.side === 'def').id : diff.def > 0 ? a : b; out.atk = !both.length ? out.only.find(o => o.side === 'atk').id : diff.atk > 0 ? a : b; }
-    else if (!real.length) out.kind = 'equal';
+    else if (!both.length || (plus.length && plus.length < real.length) || (real.length && out.only.some(o => o.id !== (plus.length ? a : b)))) { out.kind = 'split'; out.def = pick('def'); out.atk = pick('atk'); }
+    else if (!real.length) out.kind = 'equal';   // out.only sagt dann, wer die andere Seite allein hat
     else { out.kind = 'better'; out.win = plus.length ? a : b; out.sides = real; out.pts = Math.abs(real.reduce((s, k) => s + diff[k], 0) / real.length); }
 
     const W = out.win === a ? fa : out.win === b ? fb : null, X = W === fa ? fb : fa, cnt = f => f.def.n + f.atk.n;

@@ -6,12 +6,17 @@
 (function () {
   'use strict';
   const C = window.HFHCompare, L = window.HFHReso;
-  const KEY = 'hfhme:cmp', MARK = 'hfhme:compare', PAGE = 'me/compare';
+  // Der letzte Vergleich gehört zum Gerät: Schlüssel mit hfh3in1: gleicht hub/account.js nicht mit dem Konto ab (sonst fragte die erste Anmeldung
+  // „Welchen Stand behalten?“, nur weil am PC zwei andere Karten offen waren)
+  const KEY = 'hfh3in1:cmp', REG = 'hfh3in1:cmp:reg', MARK = 'hfhme:compare', PAGE = 'me/compare';
   const POS = { S: ['Zuspieler', 'Setter'], WS: ['Außenangreifer', 'Wing Spiker'], MB: ['Mittelblocker', 'Middle Blocker'], OP: ['Diagonalspieler', 'Opposite Hitter'], Li: ['Libero', 'Libero'] };
   const OPP = { r: 'Receive', p: 'Power', q: 'Quick', b: 'Block' };
   const RAR = [['', ['Alle', 'All']], ['SP', 'SP'], ['UR', 'UR'], ['SSR', 'SSR'], ['SR', 'SR'], ['RN', 'R / N']];
   let A = null, el = null, pair = null, told = '', busy = true, lost = false;
-  let region = '';   // aus einem geteilten Link: gilt nur auf dieser Seite und nur, bis der Besucher selbst umschaltet
+  // Region aus einem geteilten Link: gilt nur auf dieser Seite und nur, bis der Besucher selbst umschaltet. Im Tab gemerkt, damit „Neu laden“ im Hub
+  // (lädt nur den Rahmen) nicht still auf die eigene Region zurückfällt
+  let region = ''; try { region = sessionStorage.getItem(REG) || ''; } catch (e) {}
+  const setRegion = r => { region = r; try { if (r) sessionStorage.setItem(REG, r); else sessionStorage.removeItem(REG); } catch (e) {} };
   const open = new Set(), fill = {};   // aufgeklappte Abschnitte bleiben beim Kartenwechsel offen; fill[id] baut ihren Inhalt erst beim Öffnen
 
   // ---------------------------------------------------------------- Dateien, die nur diese Seite braucht
@@ -44,7 +49,7 @@
   function takeMark() {
     let raw = ''; try { raw = sessionStorage.getItem(MARK) || ''; if (raw) sessionStorage.removeItem(MARK); } catch (e) {}
     const m = /^(\d+)(?:-(\d+))?(-jp)?\|(\d+)$/.exec(raw); if (!m || Date.now() - m[4] > 60000 || !known(+m[1])) return;
-    region = m[3] ? 'jp' : m[2] ? 'gl' : '';   // zwei Karten im Link: dieselbe Ansicht wie beim Absender (eine Karte = Knopf im Wiki, dann die eigene)
+    setRegion(m[3] ? 'jp' : m[2] ? 'gl' : '');   // zwei Karten im Link: dieselbe Ansicht wie beim Absender (eine Karte = Knopf im Wiki, dann die eigene)
     pair = [+m[1], m[2] && known(+m[2]) ? +m[2] : C.rival(+m[1], data())]; keep();
   }
   const keep = () => A.ls.set(KEY, pair);
@@ -56,6 +61,7 @@
   // ---------------------------------------------------------------- Sätze: Gründe und Einschränkungen aus dem Kern
   function reason(w, v, x) {
     const other = id => id === v.a ? v.b : v.a, at = (s, id) => id === v.a ? s.a : s.b, boss = o => and(o.map(k => OPP[k]));
+    const span = r => r.from === r.to ? 'R' + r.from : r.to === r.from + 1 ? and(['R' + r.from, 'R' + r.to]) : T(`R${r.from} bis R${r.to}`, `R${r.from} to R${r.to}`);   // „R1“, „R2 und R3“, „R1 bis R4“
     switch (w.k) {
       // Club Contest
       case 'main': return T(`${bn(w.id)} ist Hauptangreifer${w.share ? ` und macht ${p0(w.share)} der Punkte seines Teams` : ''}, ${bn(other(w.id))} unterstützt nur.`,
@@ -69,14 +75,15 @@
         : T(`${bn(w.ids[0])} selbst ist austauschbar: Mit einer N-Karte auf seinem Platz ist das Team fast genauso stark.`, `${bn(w.ids[0])} himself is replaceable: with an N card in his spot the team is almost as strong.`);
       case 'always': return T(`${bn(x.win)} ist schon mit einer Kopie (R1) vorn und bleibt es auf jeder Resonanz-Stufe.`, `${bn(x.win)} is ahead from the first copy (R1) and stays ahead on every resonance step.`);
       case 'lead': return T(`Den Vorsprung holt er vor allem gegen ${OPP[w.opp]}-Bosse: ${c0(w.at[0])} gegen ${c0(w.at[1])}.`, `Most of the lead comes against ${OPP[w.opp]} bosses: ${c0(w.at[0])} vs ${c0(w.at[1])}.`);
-      case 'from': return T(`Erst ab ${rk(w.R, w.n)}. Mit weniger ist ${bn(w.other)} besser: R${w.at.R} ${c0(at(w.at, w.other))} gegen ${c0(at(w.at, w.id))}.`, `Only from ${rk(w.R, w.n)}. With fewer, ${bn(w.other)} is better: R${w.at.R} ${c0(at(w.at, w.other))} vs ${c0(at(w.at, w.id))}.`);
+      case 'from': return T(`Erst ab ${rk(w.R, w.n)}.`, `Only from ${rk(w.R, w.n)}.`) + w.runs.map(r => ' ' + (r.id ? T(`Auf ${span(r)} ist ${bn(r.id)} besser: ${c0(at(r.at, r.id))} gegen ${c0(at(r.at, other(r.id)))}.`, `At ${span(r)} ${bn(r.id)} is better: ${c0(at(r.at, r.id))} vs ${c0(at(r.at, other(r.id)))}.`)
+        : T(`Auf ${span(r)} sind beide gleich gut.`, `At ${span(r)} both are equally good.`))).join('');
       case 'even': return T(`Den Unterschied merkst du erst ab ${rk(w.R, w.n)}. Bis R${w.upTo} sind beide gleich gut.`, `You only notice the difference from ${rk(w.R, w.n)}. Up to R${w.upTo} both are equally good.`);
       case 'low': return T(`Mit wenigen Kopien ist ${bn(w.id)} besser: R${w.at.R} ${c0(at(w.at, w.id))} gegen ${c0(at(w.at, other(w.id)))}.`, `With few copies ${bn(w.id)} is better: R${w.at.R} ${c0(at(w.at, w.id))} vs ${c0(at(w.at, other(w.id)))}.`) + (w.upTo > w.at.R ? T(` Das gilt bis R${w.upTo}.`, ` That holds up to R${w.upTo}.`) : '');
       case 'boss': return T(`Gegen ${boss(w.opp)} ist ${bn(w.id)} besser${w.opp.length === 1 ? `: ${c0(w.at[0][0])} gegen ${c0(w.at[0][1])}` : ''}.`, `Against ${boss(w.opp)} ${bn(w.id)} is better${w.opp.length === 1 ? `: ${c0(w.at[0][0])} vs ${c0(w.at[0][1])}` : ''}.`);
       case 'bosses': { const s = [[v.a, w.a], [v.b, w.b]].filter(q => q[1].length); return s.length > 1 ? T(`${bn(v.a)} ist besser gegen ${boss(w.a)}, ${bn(v.b)} gegen ${boss(w.b)}.`, `${bn(v.a)} is better against ${boss(w.a)}, ${bn(v.b)} against ${boss(w.b)}.`)
         : T(`Gegen ${boss(s[0][1])} ist ${bn(s[0][0])} etwas besser.`, `Against ${boss(s[0][1])} ${bn(s[0][0])} is slightly better.`); }
       case 'person': return T('Beide sind derselbe Spieler: Nur einer von ihnen darf in dein Team.', 'Both are the same player: only one of them can be in your team.');
-      case 'both': return w.all ? T('Kein Entweder-oder: Am stärksten sind beide zusammen in einem Team.', 'No either-or: both are at their best together in one team.') : w.team ? T(`Kein Entweder-oder: Im besten Team von ${bn(w.team)} spielen beide.`, `No either-or: ${bn(w.team)}’s best team plays both.`)
+      case 'both': return w.all ? T('Kein Entweder-oder: Am stärksten sind beide zusammen in einem Team.', 'No either-or: both are at their best together in one team.') : w.team ? T(`Kein Entweder-oder: Im besten Team von ${bn(w.team)} sind beide dabei.`, `No either-or: ${bn(w.team)}’s best team uses both.`)
         : T(`Kein Entweder-oder: ${w.n} der ${w.of} Teams ${w.n === 1 ? 'setzt' : 'setzen'} beide ein${w.best.length ? `, darunter ihr bestes ${w.best.length > 1 ? 'in Abwehr und Angriff' : w.best[0] === 'def' ? 'in der Abwehr' : 'im Angriff'}` : ''}.`,
           `No either-or: ${w.n} of the ${w.of} teams ${w.n === 1 ? 'plays' : 'play'} both${w.best.length ? `, including their best one on ${w.best.length > 1 ? 'defense and attack' : w.best[0] === 'def' ? 'defense' : 'attack'}` : ''}.`);
       // Peak
@@ -106,7 +113,7 @@
   const ptsOf = x => x.sides.length > 1 ? T('Punkte Siegquote', 'points win rate') : x.sides[0] === 'def' ? T('Punkte in der Abwehr', 'points on defense') : T('Punkte im Angriff', 'points on attack');
   // Ergebnis der JP-Messung in einem Halbsatz, wenn Global noch nichts sagen kann
   const inJp = J => { const W = J.win, big = J.pct != null ? '+' + gap(J.pct) : J.pts != null ? T('≈ +', '≈+') + pts(J.pts) + ' ' + ptsOf(J) : '';
-    return J.kind === 'better' ? T(`${bn(W)} ist dort besser, ${big}.`, `${bn(W)} is better there, ${big}.`) : J.kind === 'equal' ? T('Dort sind beide gleich gut.', 'Both are equally good there.') : J.kind === 'only' ? T(`Dort steht nur ${bn(W)} in einem gemessenen Team.`, `There only ${bn(W)} is in a measured team.`)
+    return J.kind === 'better' ? T(`${bn(W)} ist dort besser, ${big}.`, `${bn(W)} is better there, ${big}.`) : J.kind === 'equal' ? T('Dort sind beide gleich gut.', 'Both are equally good there.') + (J.only && J.only.length ? ' ' + T(`${J.only[0].side === 'atk' ? 'Im Angriff' : 'In der Abwehr'} wird nur ${bn(J.only[0].id)} eingesetzt.`, `On ${J.only[0].side === 'atk' ? 'attack' : 'defense'} only ${bn(J.only[0].id)} is used.`) : '') : J.kind === 'only' ? T(`Dort steht nur ${bn(W)} in einem gemessenen Team.`, `There only ${bn(W)} is in a measured team.`)
       : J.kind === 'split' ? T(`Dort ist ${bn(J.def)} in der Abwehr besser, ${bn(J.atk)} im Angriff.`, `There ${bn(J.def)} is better on defense, ${bn(J.atk)} on attack.`) : T('Dort haben beide verschiedene Aufgaben.', 'There they have different jobs.'); };
   function noneBox(v, x) {
     return top2(v, T('Noch nicht vergleichbar', 'Can’t compare yet'), T('Es fehlt eine Messung, und geraten wird hier nicht.', 'A measurement is missing, and this page does not guess.')) + `<ul class="vs-why">${(x.miss.length > 1 && x.miss.every(m => m.why === 'low') ? [T('Karten unter SR (R und N) werden für Club Contest nicht gemessen.', 'Cards below SR (R and N) are not measured for Club Contest.')] : x.miss.map(missing)).map(t => `<li class="but">${t}</li>`).join('')}</ul>`
@@ -152,7 +159,8 @@
     else if (x.kind === 'only') { const f = F(x.win), n = f.def.n + f.atk.n; h = top1(v, x.win, T('spielt in Peak-Teams', 'plays in Peak teams'), `${n}/${x.teams}`, T('Teams', 'teams'), '') + `<p class="vs-s">${T(`Er steht in <b>${n} der ${x.teams} gemessenen Teams</b>, ${bn(X)} in keinem.`, `He is in <b>${n} of the ${x.teams} measured teams</b>, ${bn(X)} in none.`)}</p>`; }
     else if (x.kind === 'split') h = top2(v, T('Kommt auf die Seite an', 'Depends on the side'), T('Abwehr und Angriff sind in Peak zwei Teams.', 'Defense and attack are two teams in Peak.')) + jobs([['def', x.def], ['atk', x.atk]].map(([k, id]) => { const o = id === v.a ? v.b : v.a, a = F(id)[k].sc, b = F(o)[k].sc;
       return { id, s: side(v, id), job: k === 'def' ? T('für die Abwehr', 'for defense') : T('für den Angriff', 'for attack'), text: b == null ? T(`Bestes Team ${wr(a)}. ${bn(o)} spielt dort in keinem.`, `Best team ${wr(a)}. ${bn(o)} is in none there.`) : T(`Bestes Team ${wr(a)}, mit ${bn(o)} ${wr(b)}.`, `Best team ${wr(a)}, with ${bn(o)} ${wr(b)}.`) }; }));
-    else if (x.kind === 'equal') h = top2(v, T('Gleich gut', 'Equally good'), T('Unterschied unter 1 Punkt', 'less than 1 point apart'), '≈') + `<p class="vs-s">${C.SIDES.filter(k => x.a[k].sc != null || x.b[k].sc != null).map(k => x.a[k].sc != null && x.b[k].sc != null ? `${holds(k)} ${wr(x.a[k].sc)}${Math.round(x.a[k].sc) === Math.round(x.b[k].sc) ? T(' mit beiden', ' with both') : T(' und ', ' and ') + wr(x.b[k].sc)}` : T(`${holds(k)} ${wr(x.a[k].sc || x.b[k].sc)} (nur mit ${nm(x.a[k].sc != null ? v.a : v.b)})`, `${holds(k)} ${wr(x.a[k].sc || x.b[k].sc)} (only with ${nm(x.a[k].sc != null ? v.a : v.b)})`)).join(' · ')}</p>`;
+    else if (x.kind === 'equal') h = (x.only.length ? top2(v, x.only[0].side === 'atk' ? T('In der Abwehr gleich gut', 'Equally good on defense') : T('Im Angriff gleich gut', 'Equally good on attack'),
+        T(`${x.only[0].side === 'atk' ? 'Im Angriff' : 'In der Abwehr'} wird nur ${nm(x.only[0].id)} eingesetzt.`, `On ${x.only[0].side === 'atk' ? 'attack' : 'defense'} only ${nm(x.only[0].id)} is used.`)) : top2(v, T('Gleich gut', 'Equally good'), T('Unterschied unter 1 Punkt', 'less than 1 point apart'), '≈')) + `<p class="vs-s">${C.SIDES.filter(k => x.a[k].sc != null || x.b[k].sc != null).map(k => x.a[k].sc != null && x.b[k].sc != null ? `${holds(k)} ${wr(x.a[k].sc)}${Math.round(x.a[k].sc) === Math.round(x.b[k].sc) ? T(' mit beiden', ' with both') : T(' und ', ' and ') + wr(x.b[k].sc)}` : T(`${holds(k)} ${wr(x.a[k].sc || x.b[k].sc)} (nur mit ${nm(x.a[k].sc != null ? v.a : v.b)})`, `${holds(k)} ${wr(x.a[k].sc || x.b[k].sc)} (only with ${nm(x.a[k].sc != null ? v.a : v.b)})`)).join(' · ')}</p>`;
     else h = top1(v, x.win, T('besser in Peak', 'better in Peak'), T('≈ +', '≈+') + pts(x.pts), ptsOf(x)) + `<p class="vs-s">${peakSay(v, x, F(x.win), F(X))}</p>`;
     return h + points(v, x) + `<p class="vs-base">${T('Bestes gemessenes Team, in dem die Karte spielt, 96 Matches je Gegner, alles voll ausgebaut.', 'Best measured team that plays the card, 96 matches per opponent, everything maxed.')}</p>`;
   }
@@ -206,7 +214,7 @@
   }
   const fold = (id, label, inner) => { fill[id] = inner; return `<details class="more vs-fold" data-fold="${id}"${open.has(id) ? ' open' : ''}><summary>${label}</summary><div class="vs-in">${open.has(id) ? inner() : ''}</div></details>`; };
   const refill = id => { const b = el.querySelector(`[data-fold="${id}"] .vs-in`); if (b) b.innerHTML = glue(fill[id]()); };
-  const teams = (mode, v, L2) => fold('t-' + mode, T('Die Teams dahinter ansehen', 'See the teams behind this'), () => `<div class="vs-two tm">${[v.a, v.b].map((id, i) => `<div class="${i ? 'b' : 'a'}"><h4><i class="mk"></i>${nm(id)}</h4>${L2[i] && L2[i].length ? L2[i].map(q => `<p class="small"><b>${q.sc}</b></p>${A.teamHtml(q.t.s, q.t.e, q.t.li, null).split(`title="${nm(id)}"`).join(`title="${nm(id)}" data-me`)}`).join('') : `<p class="small muted">${T('In keinem gemessenen Team.', 'In no measured team.')}</p>`}</div>`).join('')}</div>`);
+  const teams = (mode, v, L2) => fold('t-' + mode, T('Die Teams dahinter ansehen', 'See the teams behind this'), () => `<div class="vs-two tm">${[v.a, v.b].map((id, i) => `<div class="${i ? 'b' : 'a'}"><h4><i class="mk"></i>${nm(id)}</h4>${L2[i] && L2[i].length ? L2[i].map(q => `<p class="small"><b>${q.sc}</b></p>${A.teamHtml(q.t.s, q.t.e, q.t.li, null, { bench: mode === 'cc' ? q.t.bench : null }).split(`title="${nm(id)}"`).join(`title="${nm(id)}" data-me`)}`).join('') : `<p class="small muted">${T('In keinem gemessenen Team.', 'In no measured team.')}</p>`}</div>`).join('')}</div>`);
 
   // ---- Karte: Specialties, Schule, Bonds, Termine
   function cardValues(v) {
@@ -348,13 +356,13 @@
     catch (e) { const t = document.createElement('textarea'); t.value = url; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} t.remove(); A.toast(ok ? T('✓ Link kopiert', '✓ Link copied') : url); }
   }
   function test() {
-    const d = data(), t = pair.map(id => { const f = C.cc(id, d); return f && { r: { s: f.s, e: f.e, li: f.li }, name: A.name(id) }; }).filter(Boolean); if (!t.length) return;
+    const d = data(), t = pair.map(id => { const f = C.cc(id, d); return f && { r: { s: f.s, e: f.e, li: f.li, bench: f.bench }, name: A.name(id) }; }).filter(Boolean); if (!t.length) return;
     A.toCC(t[0].r, t[0].name, t.slice(1));
   }
 
   function click(app, e) {
     const q = s => e.target.closest(s); let b;
-    if (q('[data-reg]')) { region = ''; return false; }   // den Rest (merken, neu zeichnen) macht app.js wie auf den anderen Seiten
+    if (q('[data-reg]')) { setRegion(''); return false; }   // den Rest (merken, neu zeichnen) macht app.js wie auf den anderen Seiten
     if ((b = q('[data-pick]'))) return picker(b.dataset.pick), true;
     if (q('[data-swap]')) return set(pair[1], pair[0]), true;
     if ((b = q('.vs-chip'))) { const [x, y] = b.dataset.pair.split('-').map(Number); set(x, y); el.querySelector('.vs-chips').scrollLeft = 0; return true; }

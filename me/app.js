@@ -57,7 +57,7 @@
   const MIN_GAIN = 1;
   function ccPlan(reg, O) {
     const L = D.cc[reg] || [], has = id => O.has(id);
-    const rows = L.filter(x => x[1] !== 'L').map(x => ({ id: x[0], t: x[1], v: x[2], b: x[3], best: x[4], s: x[5], e: x[6], li: x[7], main: x[8], per: x[9] || {},
+    const rows = L.filter(x => x[1] !== 'L').map(x => ({ id: x[0], t: x[1], v: x[2], b: x[3], best: x[4], s: x[5], e: x[6], li: x[7], main: x[8], per: x[9] || {}, bench: x[10] || [],
       miss: x[5].filter(id => id && !has(id)), missB: [...new Set(x[6].filter(id => id && !x[5].includes(id) && !has(id)))] }));
     const ok = rows.filter(r => !r.miss.length).sort((a, b) => b.v - a.v);
     const best = ok[0] || null, base = best ? best.v : 0;
@@ -87,18 +87,25 @@
   function teamHtml(s, e, li, O, opt = {}) {
     const has = id => !O || O.has(id), order = [3, 2, 1, 4, 5, 0];
     const court = order.map(i => s[i] ? pl(s[i], '', !has(s[i])) : '<span class="pl"></span>').join('');
-    const subs = [...new Set((e || []).filter(id => id && !s.includes(id)))];
+    const subs = [...new Set((e || []).filter(id => id && !s.includes(id)))], bank = (opt.bench || []).filter(id => id && id !== li && !s.includes(id) && !subs.includes(id));   // bank = gehört dazu, steht aber weder im Start noch am Ende
     return `<div class="team"><div class="court">${court}</div><div class="side">${li ? `<span class="lab">Libero</span>${pl(li, '', !has(li))}` : ''}</div>
-      ${subs.length ? `<div class="bench"><span class="lab">${T('Wechsel (kommen rein)', 'Subs (come in)')}</span><div class="pls">${subs.map(id => pl(id, '', !has(id))).join('')}</div></div>` : ''}</div>
+      ${subs.length ? `<div class="bench"><span class="lab">${T('Wechsel (kommen rein)', 'Subs (come in)')}</span><div class="pls">${subs.map(id => pl(id, '', !has(id))).join('')}</div></div>` : ''}${bank.length ? `<div class="bench"><span class="lab">${T('Auch dabei (Bank oder nur kurz auf dem Feld)', 'Also in the team (bench or on court only briefly)')}</span><div class="pls">${bank.map(id => pl(id, '', !has(id))).join('')}</div></div>` : ''}</div>
       ${shirabu(s, e)}${opt.note ? `<p class="small muted">${opt.note}</p>` : ''}`;
   }
   // Teams mit Bokuto (School Festival), in denen Shirabu (Blazing Beach) rausgeht (22.12.2026); ausführlich in cc/index.html (HFH.shirabuNote)
   const shirabu = (s, e) => s.includes(5505) && s.includes(5205) && (e || []).length && !e.includes(5205) ? `<p class="small"><b>${T('Warum geht Shirabu auf die Bank?', 'Why does Shirabu go to the bench?')}</b> ${T('Er startet nur wegen seines Strength-Bonus, der auch draußen bleibt. Bliebe er stehen und spielte zu, würde sein Focused Set Bokutos Awakening beenden, und die darin aufgebauten Boni wären weg.', 'He only starts for his Strength bonus, which stays after he leaves. If he stayed and set, his Focused Set would end Bokuto’s awakening and everything Bokuto built up in it.')}</p>` : '';
   const perHtml = per => Object.keys(OPP).filter(k => per[k] != null).map(k => `${OPP[k]} ${pc(per[k])}`).join(' · ');
   // Team an den CC-Simulator geben (dieselbe Übergabe wie der Team-Scanner, cc/scantake.js). more = [{r, name}] weitere Teams, je ein eigener Reiter
+  // Wechsel zum Team, damit der Simulator dasselbe Team spielt. Mit denselben sechs Startern wie ein gemessenes Bestteam gelten dessen Wechsel (mit
+  // Ballwechsel), sonst je Platz Start -> Ende nach dem 1. Ballwechsel, dem häufigsten Zeitpunkt
+  function subsOf(r) {
+    if (r.subs) return r.subs;
+    const M = Object.values(D.cc.best || {}).find(t => t.s.join() === r.s.join() && t.li === r.li); if (M) return M.subs || [];
+    return r.s.map((id, i) => id && r.e && r.e[i] && r.e[i] !== id ? { r: 1, out: id, in: r.e[i] } : null).filter(Boolean);
+  }
   function toCC(r, label, more) {
-    const team = r => { const slots = {}; r.s.forEach((id, i) => { slots[i + 1] = id || null; });
-      return { slots, libero: r.li || null, bench: [...new Set((r.e || []).filter(id => id && !r.s.includes(id)))].slice(0, 6), coach: null }; };
+    const team = r => { const slots = {}, subs = subsOf(r); r.s.forEach((id, i) => { slots[i + 1] = id || null; });
+      return { slots, libero: r.li || null, bench: [...new Set(subs.map(x => x.in).concat(r.e || [], r.bench || []).filter(id => id && id !== r.li && !r.s.includes(id)))].slice(0, 6), subs, coach: null }; };
     const extra = (more || []).map(m => ({ name: m.name, team: team(m.r) }));
     ls.set('hfh:scan:handoff', Object.assign({ v: 2, t: Date.now(), name: label || 'For you', run: true, est: 0, team: team(r), vals: {} }, extra.length ? { more: extra } : {}));
     toast(extra.length ? T('Teams gehen an den CC-Simulator …', 'Sending the teams to the CC simulator …') : T('Team geht an den CC-Simulator …', 'Sending the team to the CC simulator …'));
@@ -138,11 +145,11 @@
       h += `<div class="box hi"><div class="row"><div><div class="big">${pc(r.v)}</div><div class="small muted">${T('des stärksten Teams im Spiel', 'of the strongest team in the game')} (${reg === 'gl' ? 'Global' : 'JP'}, ${T('Mittel der 4 Boss-Specialties', 'average of the 4 boss specialties')})</div></div><span class="sp"></span>
         <button type="button" class="btn pri" data-cc="best">▶ ${T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
         <div class="bar" style="margin:10px 0 4px"><i style="width:${Math.max(3, Math.min(100, r.v))}%"></i></div>
-        ${teamHtml(r.s, r.e, r.li, O, { note: T(`Das eigene Bestteam von <b>${esc(name(r.id))}</b> (Hauptangreifer ${esc(name(r.main))}). Je Boss: ${perHtml(r.per)}.`, `<b>${esc(name(r.id))}</b>’s own best team (main scorer ${esc(name(r.main))}). Per boss: ${perHtml(r.per)}.`) + (r.missB.length ? ' ' + T(`Für die Wechsel fehlen dir ${r.missB.map(name).join(', ')} – ohne sie etwas weniger.`, `You’re missing ${r.missB.map(name).join(', ')} for the subs – a bit less without them.`) : '') })}
+        ${teamHtml(r.s, r.e, r.li, O, { bench: r.bench, note: T(`Das eigene Bestteam von <b>${esc(name(r.id))}</b> (Hauptangreifer ${esc(name(r.main))}). Je Boss: ${perHtml(r.per)}.`, `<b>${esc(name(r.id))}</b>’s own best team (main scorer ${esc(name(r.main))}). Per boss: ${perHtml(r.per)}.`) + (r.missB.length ? ' ' + T(`Für die Wechsel fehlen dir ${r.missB.map(name).join(', ')} – ohne sie etwas weniger.`, `You’re missing ${r.missB.map(name).join(', ')} for the subs – a bit less without them.`) : '') })}
         <p class="small muted">${T('Der Simulator rechnet mit vollen Werten (Level 80, Potentials nach Guide). Mit deinen echten Werten im CC-Simulator prüfen.', 'The simulator assumes full builds (level 80, potentials from the guide). Check it with your real values in the CC simulator.')}</p></div>`;
-      if (cp.alt.length) h += `<details class="more"><summary>${T('Andere Teams, die du schon stellen kannst', 'Other teams you can already field')}</summary>${cp.alt.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="muted small">${T('Bestteam von', 'best team of')} ${esc(name(r.id))}</span><span class="sp"></span><button type="button" class="btn sm" data-cc="alt${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O)}</div>`).join('')}</details>`;
+      if (cp.alt.length) h += `<details class="more"><summary>${T('Andere Teams, die du schon stellen kannst', 'Other teams you can already field')}</summary>${cp.alt.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="muted small">${T('Bestteam von', 'best team of')} ${esc(name(r.id))}</span><span class="sp"></span><button type="button" class="btn sm" data-cc="alt${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bench })}</div>`).join('')}</details>`;
     } else {
-      h += `<div class="box"><p>${T('Mit deinen Karten geht noch keins der gemessenen Bestteams ganz auf. Am nächsten dran:', 'None of the measured best teams is complete with your cards yet. Closest:')}</p>${cp.close.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="warn small">${T('fehlt', 'missing')}: ${r.miss.map(name).join(', ')}</span><span class="sp"></span><button type="button" class="btn sm" data-cc="close${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O)}</div>`).join('')}</div>`;
+      h += `<div class="box"><p>${T('Mit deinen Karten geht noch keins der gemessenen Bestteams ganz auf. Am nächsten dran:', 'None of the measured best teams is complete with your cards yet. Closest:')}</p>${cp.close.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="warn small">${T('fehlt', 'missing')}: ${r.miss.map(name).join(', ')}</span><span class="sp"></span><button type="button" class="btn sm" data-cc="close${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bench })}</div>`).join('')}</div>`;
     }
     // Karte mit dem größten Gewinn
     h += `<h2>💎 ${T('Diese Karte bringt dir am meisten: Club Contest', 'This card helps you most: Club Contest')}</h2>`;
@@ -419,7 +426,7 @@
       return `<details class="box" style="margin:0"><summary style="list-style:none;cursor:pointer"><div class="li r-${esc(c[1])}" style="border:0;padding:0;background:none"><span class="hd"><img src="${head(o.id)}" alt="" loading="lazy"></span>
         <span class="t"><b><span class="tier t-${esc(x[1])}">${esc(x[1])}</span>${esc(c[0])}</b><small>${esc(c[1])} · ${esc(c[2])} · ${esc(c[3])}${o.jpd ? ' · JP ' + fmtDate(o.jpd) : ''}</small><small style="display:block">Global: ${when}</small></span>
         <span class="v">+${pc(x[3])}<small>${T('Beitrag', 'contribution')} · ${T('Team', 'team')} ${pc(x[2])}</small></span></div></summary>
-        <p class="small muted">${T('Sein eigenes Bestteam im JP-CC', 'Its own best team in JP Club Contest')} (${T('Hauptangreifer', 'main scorer')} ${esc(name(x[8]))}). ${T('Je Boss', 'Per boss')}: ${perHtml(x[9] || {})}.</p>${teamHtml(x[5], x[6], x[7], null)}
+        <p class="small muted">${T('Sein eigenes Bestteam im JP-CC', 'Its own best team in JP Club Contest')} (${T('Hauptangreifer', 'main scorer')} ${esc(name(x[8]))}). ${T('Je Boss', 'Per boss')}: ${perHtml(x[9] || {})}.</p>${teamHtml(x[5], x[6], x[7], null, { bench: x[10] })}
         <div class="row"><button type="button" class="btn sm" data-go="#cc/tierlist">${T('In der CC-Tierlist', 'In the CC tier list')}</button><button type="button" class="btn sm" data-go="#wiki/player-${o.id}">${T('Karte im Wiki', 'Card in the wiki')}</button></div></details>`;
     }).join('') + '</div>';
     h += `<p class="small muted">${T('„Beitrag“ = wie viel schwächer sein Team mit einer N-Karte auf seinem Platz wäre, in % des besten Teams (CC-Tierlist).', '“Contribution” = how much weaker his team would be with an N card on his spot, in % of the best team (CC tier list).')}</p>`;
@@ -660,7 +667,7 @@
   MODS.forEach(m => { PAGES[m.id] = () => m.render(A, $('#pg-' + m.id)); });
   let cur = null;
   function showPage(p) {
-    document.querySelector("dialog.club-review[open]")?.close();
+    document.querySelectorAll("dialog[open]").forEach(d => d.close());   // ein Fenster gehört zu der Seite, auf der es aufging
     if (!PAGES[p]) p = 'for-you';
     if (p !== cur && (cur === 'club' || cur === 'leaderboard')) {
       ++lbRequest;

@@ -24,7 +24,7 @@ function kernStand() {
   { const a = of(c.why, "add"), t = of(c.why, "top"), f = of(c.but, "from"), b = of(c.but, "both");
     ok(a && a.id === 5501 && near(a.hi[1], 72.3) && near(a.lo[1], 85.1), "  Grund: ohne ihn fällt sein Team von 100 auf 72,3 %, ohne den anderen nur von 86,6 auf 85,1 %");
     ok(t && t.n === 4 && t.other === 0 && t.of === 4, "  Grund: steht in allen 4 stärksten Teams, der andere in keinem");
-    ok(f && f.R === 4 && f.n === 7 && f.at.R === 1 && near(f.at.a, 81.2) && near(f.at.b, 86.7), "  Einschränkung: erst ab R4 = 7 Kopien, auf R1 ist der andere vorn (86,7 gegen 81,2 %)");
+    ok(f && f.R === 4 && f.n === 7 && f.runs[0].id === 5902 && f.runs[0].from === 1 && near(f.runs[0].at.a, 81.2) && near(f.runs[0].at.b, 86.7), "  Einschränkung: erst ab R4 = 7 Kopien, auf R1 ist der andere vorn (86,7 gegen 81,2 %)");
     ok(b && b.team === 5902 && !b.all, "  kein Entweder-oder: das beste Team des anderen setzt beide ein"); }
   ok(p.kind === "better" && p.win === 5501 && near(p.pts, 10.45) && p.a.def.n + p.a.atk.n === 31 && p.b.def.n + p.b.atk.n === 5 && p.teams === 48, `  Peak: +10,5 Punkte Siegquote, 31 gegen 5 von 48 Teams`);
   ok(of(p.why, "need") && of(p.why, "need").R === 4 && near(of(p.why, "need").loss, 5.3), "  Peak: braucht R4, mit einer Kopie 5,3 Punkte weniger");
@@ -57,10 +57,16 @@ function kernStand() {
   v = V(5305, 5306); ok(!v.rel.a.out && v.rel.a.how === "est" && v.rel.a.date === "2027-02-17" && v.rel.b.date === "2027-03-03", `${nm(5305)} gegen ${nm(5306)}: Global-Termin aus JP geschätzt (+ 208 Tage)`);
   // JP: seine Zahlen sind schon da (aus den Spieldateien), sein Banner startet aber erst am 25. Dezember
   v = V(5703, 5505, "jp"); ok(!v.rel.a.jpOut && v.rel.a.jp === "2026-12-25" && v.rel.b.jpOut, `JP, ${nm(5703)} gegen ${nm(5505)}: der erste kommt erst am 25. Dezember`);
-  ok(v.cc.win === 5505 && near(v.cc.pct, 5.8, 0.1) && of(v.cc.but, "from").R === 4 && v.peak.win === 5505 && v.peak.sides.join() === "atk" && of(v.peak.but, "thin").id === 5703, "  im Club Contest +5,8 % ab R4; Peak: nur der Angriff ist vergleichbar, und dort steht er in einem einzigen Team");
+  ok(v.cc.win === 5505 && near(v.cc.pct, 5.8, 0.1) && of(v.cc.but, "from").R === 5 && v.peak.win === 5505 && v.peak.sides.join() === "atk" && of(v.peak.but, "thin").id === 5703, "  im Club Contest +5,8 %, messbar ab R5 (auf R4 gleich); Peak: nur der Angriff ist vergleichbar, und dort steht er in einem einzigen Team");
   // JP: zwei Angreifer, einer macht fast alle Punkte
   v = V(5505, 5701, "jp"); c = v.cc; ok(c.kind === "better" && c.win === 5505 && near(c.pct, 18.79) && of(c.why, "main").share > 85 && of(c.but, "from").R === 4 && near(v.peak.pts, 20.15), `JP, ${nm(5505)} gegen ${nm(5701)}: +18,8 %, macht 85 % der Punkte, erst ab R4; Peak +20 Punkte`);
   v = V(5601, 6001, "jp"); c = v.cc; ok(c.win === 6001 && near(c.pct, 2.86) && of(c.why, "lead").opp === "q" && of(c.but, "even").R === 4 && of(c.but, "boss").opp.join() === "b" && v.peak.win === 5601, `JP, ${nm(5601)} gegen ${nm(6001)}: im Club Contest der eine (+2,9 %), in Peak der andere`);
+  // Leiter mit Lücke: R1 der eine, R2 und R3 gleich, ab R4 der andere. „Erst ab“ meint die Stufe, auf der er wirklich vorn liegt, und davor steht jede Stufe
+  { const L6 = (id, l) => ({ id, en: 4, lv: l.map((v, i) => ({ R: i + 1, sk: i, v })) }), R = { cc: { gl: [L6(5501, [80, 90, 95, 100, 100, 100]), L6(5902, [90, 90.5, 95.5, 90, 88, 88])] } };
+    const f = of(C.verdict(5501, 5902, { D: S.D, R, reg: "gl", now: NOW }).cc.but, "from"); ok(f && f.R === 4 && JSON.stringify(f.runs) === JSON.stringify([{ id: 5902, from: 1, to: 1, at: { a: 80, b: 90 } }, { id: null, from: 2, to: 3 }]), "erst ab R4: R1 gehört dem anderen, R2 und R3 sind gleich " + JSON.stringify(f && f.runs));
+    // Er holt den Vorsprung auf keiner Stufe messbar: kein „erst ab“, sondern bis wohin der andere besser ist
+    const R2 = { cc: { gl: [L6(5501, [80, 85, 95, 100, 100, 100]), L6(5902, [90, 92, 95.5, 99.5, 99.5, 99.5])] } }, w = C.verdict(5501, 5902, { D: S.D, R: R2, reg: "gl", now: NOW }).cc.but, lo = of(w, "low");
+    ok(!of(w, "from") && lo && lo.id === 5902 && lo.upTo === 2, "nie messbar vorn: sagt nur, bis R2 ist der andere besser"); }
   // Kopien-Stufen gibt es nur dort, wo sie gemessen sind: Korai spielt in JP eine andere Rolle als in Global
   ok(C.peak(5701, { D: S.D, R: S.R, reg: "gl", now: NOW }).steps && !C.peak(5701, { D: S.D, R: S.R, reg: "jp", now: NOW }).steps, "Peak-Stufen aus einem Global-Team gelten nicht für JP");
   // Ohne reso/data.js (Datei kam nicht an) fällt nur weg, was mit Kopien zu tun hat
@@ -72,7 +78,7 @@ function kernHeute() {
   const D = w.HFHME, R = w.RESO, K = w.HFHKARTEN, ids = Object.keys(D.cards).map(Number), err = {}, note = (k, t) => { (err[k] = err[k] || []).push(t); };
   const flat = o => JSON.stringify(o, (k, x) => k === "ids" ? x.slice().sort() : typeof x === "number" ? Math.round(x * 1e6) / 1e6 : x);
   // Gründe und Einschränkungen ohne das, was an der Seite hängt (at = Werte links/rechts, a/b = Boss-Typen links/rechts)
-  const grund = l => (l || []).map(({ at, a, b, ...x }) => flat(x.all ? { k: x.k, all: 1 } : x)).sort().join("|");
+  const grund = l => (l || []).map(({ at, a, b, ...x }) => flat(x.all ? { k: x.k, all: 1 } : x.runs ? { ...x, runs: x.runs.map(r => [r.id, r.from, r.to]) } : x)).sort().join("|");
   let n = 0;
   for (const reg of ["gl", "jp"]) {
     const d = { D, R, reg, now: NOW }, val = Object.fromEntries(D.cc[reg].map(x => [x[0], x[2]]));
@@ -87,8 +93,13 @@ function kernHeute() {
       if (v.cc.kind === "equal" && gap >= 1) note("„gleich gut“ trotz 1 % Abstand", who);
       if (v.cc.kind === "better" && gap >= 2 && !v.cc.why.length) note("mehr als 2 % besser ohne Grund", who);
       if (v.peak.kind === "better" && v.peak.pts < 1) note("Peak: „besser“ unter 1 Punkt", who);
+      if (v.peak.kind === "better" && v.peak.only.some(o => o.id !== v.peak.win)) note("Peak: „besser“, obwohl nur der andere auf einer Seite eingesetzt wird", who);
+      const f = (v.cc.but || []).find(w => w.k === "from"); if (f) { const st = v.cc.steps, i = st.findIndex(q => q.R === f.R), vor = f.runs.flatMap(r => st.filter(q => q.R >= r.from && q.R <= r.to).map(q => [q, r.id]));
+        if (st[i].win !== v.cc.win || vor.length !== i || vor.some(([q, id]) => q.win !== id)) note("„erst ab“ nennt eine Stufe, auf der er nicht vorn liegt", who); }
       if (v.cc.kind === "none" && v.cc.jp && reg === "jp") note("JP verweist auf JP", who);
     }
+    // Jede Karte steht in ihrem eigenen Bestteam, auch wer nur von der Bank hilft (Sugawara AS). Sonst zeigt „Teams dahinter“ ein Team ohne sie
+    const fehlt = D.cc[reg].filter(x => { const t = C.cc(x[0], d); return ![...t.s, ...t.e, t.li, ...(t.bench || [])].includes(x[0]); }).map(x => D.cards[x[0]][0]); ok(!fehlt.length, `${reg}: jede Karte steht in ihrem eigenen Team ${fehlt.length ? "(fehlt: " + fehlt.join(", ") + ")" : ""}`);
     const s = C.start(d), chips = C.chips(d), same = chips.filter((p, i) => chips.findIndex(q => q.includes(p[0]) && q.includes(p[1])) !== i);
     ok(s.length === 2 && s[0] !== s[1] && s.every(x => val[x] != null), `${reg}: Startvorschlag ${s.map(x => D.cards[x][0]).join(" gegen ")}, beide gemessen`);
     ok(chips.length >= 4 && chips.length <= 6 && !same.length && chips.every(p => p[0] !== p[1] && p.every(x => D.cards[x])), `${reg}: ${chips.length} fertige Vergleiche ohne Doppelte (${chips.map(p => p.map(x => D.cards[x][0]).join(" gegen ")).join(", ")})`);
@@ -173,6 +184,22 @@ async function browser() {
     const tabs = await cc.waitForFunction(() => { try { const n = HFH.ccApi().S.teams.map(t => t.name); return n.includes("Kageyama Jazz") && n; } catch (e) { return false; } }, null, { timeout: 30000 }).then(h => h.jsonValue()).catch(() => []);
     ok(tabs.slice(-2).join() === "Oikawa ScF,Kageyama Jazz", `CC-Simulator: beide Teams als eigene Reiter (${tabs.join(", ")})`);
     ok(await cc.evaluate(() => { const S = HFH.ccApi().S; return S.teams[S.cur].name === "Oikawa ScF" && Object.values(S.team.slots).filter(Boolean).length === 6 && !!S.team.libero; }), "das Team der ersten Karte ist offen, sechs Spieler und Libero");
+    const wechsel = await cc.evaluate(() => { const T = HFH.ccApi().S.team, da = id => T.bench.some(b => b && b.id === id); return (T.subs || []).map(x => [x.afterRally, x.out, x.in, Object.values(T.slots).some(q => q && q.id === x.out) && da(x.in)]); });
+    ok(wechsel.length >= 3 && wechsel.every(x => x[0] >= 1 && x[3]), `mit den Wechseln des Bestteams (${wechsel.map(x => x.slice(0, 3).join("/")).join(", ")})`);
+    // Alle Reiter voll: nichts von den eigenen Teams verschwindet, und der Simulator sagt, woran es liegt
+    const voll = await cc.evaluate(() => { const A = HFH.ccApi(), S = A.S; while (S.teams.length < A.TEAM_MAX - 1) S.teams.push({ name: "Mein " + S.teams.length, team: A.emptyTeam() }); A.save(); return S.teams.map(t => t.name).join(); });
+    await p.evaluate(() => { location.hash = "#me/compare/5501-5902"; }); await ready(p, "5501-5902"); await f.click("[data-test]"); await p.waitForFunction(() => location.hash === "#cc/lineup", null, { timeout: 15000 }); await p.waitForTimeout(1500);
+    const nach = await cc.evaluate(() => ({ namen: HFH.ccApi().S.teams.map(t => t.name).join(), text: document.body.innerText })); ok(nach.namen === voll && /Not enough free team tabs/i.test(nach.text), "nur ein Reiter frei: eigene Teams bleiben, der Simulator sagt, dass zwei gebraucht werden");
+    // Auswahl offen und über das Menü der Hülle weg: das Fenster darf nicht über der nächsten Seite stehen bleiben
+    await p.evaluate(() => { location.hash = "#me/compare/5501-5902"; }); await ready(p, "5501-5902"); await f.click("[data-pick=a]"); await f.waitForSelector("dialog.vs-dlg[open]"); await p.evaluate(() => { location.hash = "#me/pick"; }); await f.waitForSelector("#pg-pick:not([hidden])");
+    ok(await f.locator("dialog[open]").count() === 0, "Seite gewechselt: die Kartenauswahl ist zu");
+    // Bankkarte: Sugawara (All Stars) hilft nur von der Bank. Im Team dahinter und im Simulator muss er trotzdem stehen
+    await p.evaluate(() => { location.hash = "#me/compare/5102-5501"; }); await ready(p, "5102-5501"); await f.click("[data-fold=t-cc] summary").catch(() => 0); await f.waitForSelector(".vs-two.tm", { timeout: 5000 }).catch(() => 0);
+    ok(await f.evaluate(() => !!document.querySelector("[data-fold=t-cc] .a [data-me]")), "Teams dahinter: auch eine reine Bankkarte steht in ihrem Team");
+    await cc.evaluate(() => { const A = HFH.ccApi(); A.S.teams.splice(1); A.S.cur = 0; A.S.team = A.S.teams[0].team; A.save(); A.renderAll(); }); await f.click("[data-test]"); const bank = await cc.waitForFunction(() => { const S = HFH.ccApi().S, t = S.teams.find(x => x.name === "Sugawara AS"); return t && [...Object.values(t.team.slots), ...t.team.bench].filter(Boolean).some(x => x.id === 5102) ? 1 : 0; }, null, { timeout: 15000 }).then(() => 1).catch(() => 0); ok(bank, "CC-Simulator: die Bankkarte ist im Team dabei");
+    // Der zuletzt gewählte Vergleich gehört zum Gerät: er darf beim ersten Anmelden keine Frage „Welchen Stand behalten?“ auslösen
+    const EX = /const EXCL = \[(.*?)\];/.exec(fs.readFileSync(path.join(ROOT, "hub/account.js"), "utf8"))[1], raus = eval("[" + EX + "]"), keys = await p.evaluate(() => Object.keys(localStorage).filter(k => /^hfh/.test(k) && /510\d.*550\d|550\d.*510\d/.test(localStorage.getItem(k)) && localStorage.getItem(k).length < 60));
+    ok(keys.length === 1 && raus.some(r => r.test(keys[0])), `letzter Vergleich bleibt auf dem Gerät (${keys.join()})`);
     await ende(p, "PC");
   };
 
@@ -181,6 +208,7 @@ async function browser() {
     const p = await neu(); await p.goto(BASE + "/me/compare/?a=5505&b=5701&r=jp"); let f = await ready(p, "5505-5701-jp"); ok(/#me\/compare\/5505-5701-jp$/.test(p.url()) && !/[?&]a=/.test(p.url()), `Teilen-Link öffnet beide Karten in JP (${p.url().replace(BASE, "")})`);
     ok(await f.evaluate(() => document.querySelector(".seg [data-reg=jp]").classList.contains("on")) && !(await f.evaluate(() => (JSON.parse(localStorage.getItem("hfhme:prefs") || localStorage.getItem("hfhme:p") || "{}")).reg === "jp")), "JP-Ansicht an, die gespeicherte Region bleibt Global");
     await p.reload(); f = await ready(p, "5505-5701-jp"); ok(true, "Neuladen behält beide Karten");
+    await p.evaluate(() => { HFHShell.reloadFrames(); }); await p.waitForTimeout(600); f = await ready(p); await p.waitForTimeout(1300); ok(await hash(p) === "#me/compare/5505-5701-jp" && await f.evaluate(() => document.querySelector("#pg-compare").dataset.pair) === "5505-5701-jp", `Neu laden im Hub behält die JP-Ansicht (${await hash(p)})`);
     const html = fs.readFileSync(path.join(ROOT, "me/compare/index.html"), "utf8"), bild = (/og:image" content="https:\/\/[^/]+\/([^"]+)"/.exec(html) || [])[1]; ok(bild && fs.existsSync(path.join(ROOT, bild)) && /og:title" content="Compare two cards/.test(html), `Vorschau für Discord: Titel und Bild (${bild})`);
     // Eine Karte, die es in Global noch nicht gibt. Nicht fest verdrahtet: irgendwann ist jede da
     const jp = await f.evaluate(() => { const d = { D: HFHME, R: RESO, reg: "gl", now: Date.now() }; return HFHME.cc.jp.map(x => x[0]).find(id => !HFHCompare.release(id, d).out && HFHME.cards[id][2] === "WS"); });
