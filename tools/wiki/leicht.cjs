@@ -5,8 +5,9 @@
 //                       wiki/lib/engine.js geholt. Den Motor selbst (174 KB) lädt das Wiki erst für die Team-Wertung.
 //   wiki/lib/hfh-kern.js  was die Startseite aus wiki/lib/hfh-data.js zeigt (14 statt 119 KB), die vollen Daten kommen mit der
 //                       ersten anderen Seite dazu. Braucht die Startseite einmal mehr, hier in KERN eintragen.
+//   wiki/lib/tr-kern-*.js  die Übersetzungen dieser Texte aus wiki/lib/tr-game.js, je Sprache eine Datei (15 statt 238 KB)
 //
-//   node tools/wiki/leicht.cjs           neu bauen (nach neuen Spieldaten oder einem neuen Kern: wiki/lib/hfh-data.js, engine.js)
+//   node tools/wiki/leicht.cjs           neu bauen (nach neuen Spieldaten oder einem neuen Kern: wiki/lib/hfh-data.js, tr-game.js, engine.js)
 //   node tools/wiki/leicht.cjs --check   nichts schreiben; Exit 1, wenn eine Datei nicht zu ihrer Quelle passt
 //
 // Der Prüfer läuft in tools/hub/leicht-wiki-test.cjs mit, gebaut wird auch in .github/workflows/discord.yml.
@@ -45,7 +46,7 @@ function werte() {
 // dazu Text und Werte der einen, die dort ausgeschrieben steht (S4, sonst S1).
 const KERN = { characters: ['id', 'name', 'pos', 'rarity', 'school', 'specialty'], memories: ['id', 'name', 'rarity'], coaches: ['id', 'name', 'school'], bonds: ['id'], collections: ['id'] };
 const KERN_DAZU = ['version', 'schools'];
-function kern() {
+function auszug() {
   const R = laden('hfh-data.js').HFH_RAW, nur = (x, felder) => Object.fromEntries(felder.filter((f) => f in x).map((f) => [f, x[f]]));
   // Was fehlt, mit einem leeren Ersatz gleicher Art, damit nichts abstürzt
   const leer = (v) => (Array.isArray(v) ? [] : v && typeof v === 'object' ? {} : typeof v === 'string' ? '' : null);
@@ -57,6 +58,10 @@ function kern() {
     if (!['SP', 'UR'].includes(c.rarity)) return; const s = K.characters[i].skills = {}, voll = c.skills.S4 ? 'S4' : 'S1';
     for (const k of ['S1', 'S2', 'S3', 'S4']) if (c.skills[k]) s[k] = nur(c.skills[k], k === voll ? ['name', 'desc', 'params', 'tags'] : ['name', 'tags']);
   });
+  return { K, F };
+}
+function kern() {
+  const { K, F } = auszug();
   return '/* Erzeugt von tools/wiki/leicht.cjs aus lib/hfh-data.js, nicht von Hand ändern: was die Startseite des Wikis zeigt.\n'
     + '   Die vollen Daten füllen dieselben Objekte später auf (voll() in lib/builder.js). */\n'
     + 'window.HFH_RAW=' + JSON.stringify(K) + ';\n'
@@ -68,7 +73,21 @@ function kern() {
     + '\nan(R,"D")})();\n';
 }
 
+// ---------------------------------------------------------------- tr-kern-de.js, -es, -fr, -pt
+// Jeder Text des Auszugs, bei Spielern auch Name und Zusatz einzeln (cName in builder.js). 0 = ohne Übersetzung, auch in tr-game.js.
+function trKern(sprache) {
+  const { HFH_GTR } = laden('tr-game.js'), { K } = auszug(), T = {};
+  const dazu = (x) => {
+    if (x && typeof x === 'object') return Object.values(x).forEach(dazu); if (typeof x !== 'string' || !/[a-z]/i.test(x)) return;
+    const e = HFH_GTR[x]; T[x] = e && e[sprache] ? { [sprache]: e[sprache] } : 0;
+  };
+  dazu(K); K.characters.forEach((c) => dazu((/^(.*) \(([^()]+)\)$/.exec(c.name) || []).slice(1)));
+  return '/* Erzeugt von tools/wiki/leicht.cjs aus lib/tr-game.js, nicht von Hand ändern: die Texte aus lib/hfh-kern.js in dieser Sprache. */\n'
+    + 'window.HFH_GTR=window.HFH_GTR_KERN=' + JSON.stringify(T) + ';\n';
+}
+
 const DATEIEN = { 'werte.js': werte, 'hfh-kern.js': kern };
+for (const s of ['de', 'es', 'fr', 'pt']) DATEIEN[`tr-kern-${s}.js`] = () => trKern(s);
 const pruefen = process.argv.includes('--check'); let schlecht = 0;
 for (const [f, bau] of Object.entries(DATEIEN)) {
   const neu = bau(), alt = fs.existsSync(path.join(LIB, f)) ? lies(f) : '';

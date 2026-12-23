@@ -40,23 +40,41 @@ try{new MutationObserver(function(){var b=document.getElementById('x3nav');if(b)
 })();
 </script>
 <script>
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("hfhtools:" + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("hfhtools:" + k, v); } catch (e) {} }
+};
+
+// Gemeinsame Sprache aller Hub-Tabs: localStorage "hfh:lang" ("de"/"en"). Das Wiki kennt zusätzlich es/fr/pt (zählen dort als "en").
+function hubLang(own) { let h = null; try { h = localStorage.getItem("hfh:lang"); } catch (e) {} return h === "de" ? "de" : h === "en" ? (["es","fr","pt"].includes(own) ? own : "en") : null; }
+const S = {
+  lang: (() => { const v = store.get("lang", ""); const h = hubLang(v); if (h) return h; if (["de","en","es","fr","pt"].includes(v)) return v; return "en"; })(),   // 13.12.2026: Englisch ist Standard, andere Sprachen nur per Auswahl
+  map: store.get("map", "all"),
+  pref: store.get("pref", "dia"),
+  q: "",
+  res: store.get("res", "0") === "1",
+  own: (() => { try { return JSON.parse(store.get("own", "{}")) || {}; } catch (e) { return {}; } })()
+};
+
 /* Lader (23.12.2026): Was nur einzelne Unterseiten brauchen, lädt erst mit ihnen. PLAN = Unterseite -> ihre Dateien in Ladereihenfolge.
    Steht die Unterseite beim Öffnen schon fest, kommen ihre Dateien gleich mit (daten, schreib). Beim Wechsel holt zeige() sie nach: so lange
    steht dort „Lädt …“, nach einem Fehler ein Knopf. builder.js und wiki.js fragen fertig(), bevor sie eine Seite aufbauen.
-   Die Startseite kommt mit dem Kern der Spieldaten aus (lib/hfh-kern.js), jede andere Seite braucht die vollen (lib/hfh-data.js). */
+   Die Startseite kommt mit dem Kern der Spieldaten aus (lib/hfh-kern.js), jede andere Seite braucht die vollen (lib/hfh-data.js).
+   Die übersetzten Spieltexte dazu (lib/tr-game.js, 1,2 MB, für die Startseite lib/tr-kern-de.js …) braucht nur, wer nicht Englisch liest. */
 window.HFHLade = (() => {
   const HK = ["herkunft", "herkunft-checks", "herkunft-texte"], VI = ["vidmeta"], EX = ["exercising"], RE = ["banner", "rechner", "diaev", "packs-data", "packs", "pullplan"];
   const PLAN = { wiki: [], teambuilder: [], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
     events: ["matchguess"], clubcontest: [], formula: ["formel"], sources: HK, substitutions: ["subs"], simacc: ["simacc"], tierlist: [], diamanten: RE, gacha: RE,
-    exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: HK }, DATEN = "hfh-data";
-  for (const h in PLAN) if (h !== "wiki") PLAN[h] = [DATEN, ...PLAN[h]];
+    exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: HK };
+  const VOLL = S.lang === "en" ? ["hfh-data"] : ["hfh-data", "tr-game"], KERN = S.lang === "en" ? ["hfh-kern"] : ["hfh-kern", "tr-kern-" + S.lang];
+  for (const h in PLAN) if (h !== "wiki") PLAN[h] = [...VOLL, ...PLAN[h]];
   const ADR = { diaev: "lib/diaev.js?v=1", "packs-data": "lib/packs-data.js?v=1", packs: "lib/packs.js?v=1", pullplan: "lib/pullplan.js?v=6", vidcom: "lib/vidcom.js?v=2", com: "../com/lib.js?v=1" };
   // Namen aus dem Hub und ältere Namen -> Name im Wiki (wiki/#players, wiki/#diamond-calculator …)
   const ALIAS = { "home": "wiki", "startseite": "wiki", "team-builder": "teambuilder", "cc-videos": "ccvideos", "peak-videos": "peakvideos", "spieler": "players", "schulen": "schools", "banner": "banners", "release-plan": "releases",
     "kommende-events": "events", "club-contest": "clubcontest", "formel": "formula", "herkunft": "sources", "auswechslung": "substitutions", "sim-accuracy": "simacc", "sim-genauigkeit": "simacc", "tier-list": "tierlist", "diamond-calculator": "diamanten", "diamanten-rechner": "diamanten",
     "gacha-calculator": "gacha", "gacha-rechner": "gacha", "exercising-questions": "exercising", "exercising-fragen": "exercising", "exercising-cards": "exercising-karten" };
   const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
-  const kennt = (h) => ART.test(h) || (h !== "artikel" && Object.hasOwn(PLAN, h)), braucht = (h) => ART.test(h) ? PLAN.artikel : PLAN[h] || [];
+  const kennt = (h) => ART.test(h) || (h !== "artikel" && PLAN.hasOwnProperty(h)), braucht = (h) => ART.test(h) ? PLAN.artikel : PLAN[h] || [];
   const hier = () => location.hash.slice(1) || "wiki";
   const da = new Set(), unterwegs = new Map(), vorgeladen = new Set();
   const imHub = parent !== window;
@@ -75,7 +93,7 @@ window.HFHLade = (() => {
   const adr = (d) => ADR[d] || "lib/" + d + ".js";
   const vorlauf = (href, as) => { const l = document.createElement("link"); l.rel = "preload"; l.as = as; l.href = href; document.head.appendChild(l); };
   function vorab(d) { if (da.has(d) || vorgeladen.has(d)) return; vorgeladen.add(d); vorlauf(adr(d), "script"); }
-  const start0 = () => { const l = braucht(kommt || hier()); return l.length ? l : ["hfh-kern"]; };   // Dateien der ersten Seite
+  const start0 = () => { const l = braucht(kommt || hier()); return l.length ? l : KERN; };   // Dateien der ersten Seite
   // Die Skripte stehen ganz unten in dieser Datei: hier schon anfordern, sonst beginnt ihr Laden erst, wenn sie ganz da ist
   ["werte", "release", "relorder", "builder", "codes", "events", "wiki"].concat(start0()).forEach(vorab);
   if (imHub) vorlauf("/hub/theme.css", "style");   // der Hub legt sein Aussehen gleich nach dem Laden darüber; käme es später, rückte noch etwas
@@ -83,7 +101,7 @@ window.HFHLade = (() => {
     if (da.has(d)) return Promise.resolve();
     if (!unterwegs.has(d)) unterwegs.set(d, new Promise((ok, no) => {
       const s = document.createElement("script"); s.src = adr(d);
-      s.onload = () => { da.add(d); unterwegs.delete(d); if (d === DATEN && window.HFHB) HFHB.voll(); ok(); };
+      s.onload = () => { da.add(d); unterwegs.delete(d); if ((VOLL.includes(d) || d === "tr-game") && window.HFHB) HFHB.voll(); ok(); };
       s.onerror = () => { unterwegs.delete(d); s.remove(); no(new Error(d)); };
       document.head.appendChild(s);
     }));
@@ -105,7 +123,7 @@ window.HFHLade = (() => {
     const h = hier(), l = danach; danach = []; raeum();
     if (h !== "wiki" || gebaut !== h) HFHW.route();
     gebaut = h; l.forEach((f) => setTimeout(f, 60));
-    if (window.HFH_KERN && HFH_KERN.fehlt && !da.has(DATEN)) hole(DATEN).then(() => HFHW.route(), () => {});   // die Startseite wollte mehr, als der Kern hat
+    if (window.HFH_KERN && HFH_KERN.fehlt && !VOLL.every((d) => da.has(d))) holeAlle(VOLL).then(() => HFHW.route(), () => {});   // die Startseite wollte mehr, als der Kern hat
   }
   function nachgeladen() {   // danach noch einmal hashchange für alle, die nur darauf hören (builder.js, Rechner, Titel im Hub)
     bau(); echo = true; try { dispatchEvent(new HashChangeEvent("hashchange")); } finally { echo = false; }
@@ -132,15 +150,15 @@ window.HFHLade = (() => {
     if (!(navigator.serviceWorker || {}).controller || (navigator.connection || {}).saveData) return;
     try {
       if (localStorage.getItem("pwa:wiki") === heute && await caches.match(adr("engine"))) return;   // Merker nur für dieses Gerät (hfh… ginge mit dem Konto mit)
-      for (const d of new Set([...Object.values(PLAN).flat(), ...Object.keys(ADR), "engine"])) if (!da.has(d)) await (await fetch(adr(d), { priority: "low" })).blob();
+      for (const d of new Set([...KERN, ...Object.values(PLAN).flat(), ...Object.keys(ADR), "engine"])) if (!da.has(d)) await (await fetch(adr(d), { priority: "low" })).blob();
       localStorage.setItem("pwa:wiki", heute);
     } catch (e) {}   // abgebrochen: beim nächsten Besuch
   }
 
   const schreibe = (d) => { if (!da.has(d)) document.write('<script src="' + adr(d) + '" onload="HFHLade.da(\'' + d + '\')"><\/script>'); };
-  return { hier, kennt, fertig, zeige, dann, hole, holeAlle, wiederholt: () => echo,
+  return { VOLL, hier, kennt, fertig, zeige, dann, hole, holeAlle, wiederholt: () => echo,
     da: (d) => { da.add(d); },
-    daten() { schreibe(start0()[0]); },   // Spieldaten vor builder.js
+    daten() { start0().slice(0, VOLL.length).forEach(schreibe); },   // Spieldaten und ihre Übersetzung vor builder.js
     schreib() { start0().forEach(schreibe); },
     // Alle Skripte sind da. Im Hub erst nach dem load aufbauen, dann gleich die richtige Seite: er blendet den Rahmen ohnehin erst 150 ms
     // danach ein, so läuft beides gleichzeitig. Setzt er die Seite dann selbst, steht sie schon da und es passiert nichts mehr.
@@ -149,8 +167,11 @@ window.HFHLade = (() => {
       if (imHub) setTimeout(auf); else if (!kennt(location.hash.slice(1))) location.hash = "wiki";
       setTimeout(vorrat, 5000);
     },
-    // Sprachwechsel: Hinweis in der neuen Sprache
-    sprache() { const d = document.querySelector(".wartet > .lade"); if (d) hinweis(!!d.querySelector("button")); } };
+    // Sprachwechsel: Hinweis in der neuen Sprache. Fehlen die Spieltexte dazu noch, kommen sie nach, danach alles mit Spieltexten neu aufbauen
+    sprache() {
+      const d = document.querySelector(".wartet > .lade"); if (d) hinweis(!!d.querySelector("button"));
+      if (S.lang !== "en" && !da.has("tr-game") && !da.has("tr-kern-" + S.lang)) hole("tr-game").then(() => { if (window.HFHB) HFHB.gtr(); if (window.HFHSearch) HFHSearch.relang(); }, () => {});
+    } };
 })();
 </script>
 <meta charset="utf-8">
@@ -1089,24 +1110,6 @@ const KURZ = {
     tabQ: "Exercício: Perguntas", tabBot: "Exercício: Bot", tabMap: "Exercício: Mapas",
     suche: "Buscar na wiki: jogadores, habilidades, memórias, perguntas …", lade: ["Carregando …","Não foi possível carregar.","Tentar de novo"] }
 };
-const store = {
-  get(k, d) { try { const v = localStorage.getItem("hfhtools:" + k); return v === null ? d : v; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem("hfhtools:" + k, v); } catch (e) {} }
-};
-
-// Gemeinsame Sprache aller Hub-Tabs: localStorage "hfh:lang" ("de"/"en"). Das Wiki kennt zusätzlich es/fr/pt (zählen dort als "en").
-function hubLang(own) { let h = null; try { h = localStorage.getItem("hfh:lang"); } catch (e) {} return h === "de" ? "de" : h === "en" ? (["es","fr","pt"].includes(own) ? own : "en") : null; }
-const S = {
-  lang: (() => { const v = store.get("lang", ""); const h = hubLang(v); if (h) return h; if (["de","en","es","fr","pt"].includes(v)) return v; return "en"; })(),   // 13.12.2026: Englisch ist Standard, andere Sprachen nur per Auswahl
-  map: store.get("map", "all"),
-  pref: store.get("pref", "dia"),
-  q: "",
-  res: store.get("res", "0") === "1",
-  own: (() => { try { return JSON.parse(store.get("own", "{}")) || {}; } catch (e) { return {}; } })()
-};
-// Die übersetzten Spieltexte (lib/tr-game.js, 1,2 MB) braucht nur, wer nicht Englisch liest: hier schon vorladen,
-// eingebunden wird die Datei weiter unten bei den anderen lib-Skripten. Bei Englisch wird sie erst beim Sprachwechsel geholt.
-if (S.lang !== "en") { const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = "lib/tr-game.js"; document.head.appendChild(l); }
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -1214,23 +1217,6 @@ showTab();
 </script>
 <script src="lib/werte.js"></script>
 <script>HFHLade.daten();</script>
-<script>
-/* Spieltexte in DE/ES/FR/PT: nur laden, wenn die Seite nicht auf Englisch steht (Englisch ist die Grundsprache der Daten). */
-if (S.lang !== "en") document.write('<script src="lib/tr-game.js"><\/script>');
-/* Wechsel von Englisch auf eine andere Sprache: Datei nachladen, danach alles mit Spieltexten neu aufbauen. */
-(function () {
-  let busy = false;
-  document.addEventListener("click", (e) => {
-    const l = e.target.closest && e.target.closest("[data-lang]");
-    if (!l || l.dataset.lang === "en" || window.HFH_GTR || busy) return;
-    busy = true;
-    const sc = document.createElement("script"); sc.src = "lib/tr-game.js";
-    sc.onload = () => { busy = false; if (window.HFHB && HFHB.gtr) HFHB.gtr(); if (window.HFHSearch) HFHSearch.relang(); };
-    sc.onerror = () => { busy = false; sc.remove(); };
-    document.head.appendChild(sc);
-  }, true);
-})();
-</script>
 <script src="lib/release.js"></script>
 <script src="lib/relorder.js"></script>
 <script src="lib/builder.js"></script>

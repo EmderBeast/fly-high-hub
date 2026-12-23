@@ -2,13 +2,13 @@
    Funktionen nach dem Vorbild des HFH-Builders (hfh-builder.pages.dev), Look von HFH Tools.
    Daten: lib/hfh-data.js; beim Start der Startseite erst nur lib/hfh-kern.js, siehe voll(). Kleine Rechnungen (Werte, Memories, Coaches): lib/werte.js, aus dem Motor geholt (tools/wiki/leicht.cjs).
    Team-Wertung: der Motor des HFH CC-Simulators (lib/engine.js), lädt erst im erweiterten Modus, siehe motor().
-   Spieltexte in 5 Sprachen: lib/tr-game.js (aus language.json der Spieldateien). */
+   Spieltexte in 5 Sprachen: lib/tr-game.js (aus language.json der Spieldateien), beim Start der Startseite nur der Auszug lib/tr-kern-de.js usw. */
 (function () {
   "use strict";
   const H = window.HFH;
   H.loadData(window.HFH_RAW);
   const D = H.DATA; let ganz = !window.HFH_KERN;   // ganz: die vollen Daten sind da
-  let GTR = window.HFH_GTR || {}; // bei Englisch wird lib/tr-game.js erst beim Sprachwechsel geladen (siehe HFHB.gtr)
+  let GTR = window.HFH_GTR || {}; // bei Englisch wird lib/tr-game.js erst beim Sprachwechsel geladen (siehe HFHLade.sprache in index.html)
   const L = () => { try { return S.lang || "de"; } catch (e) { return "de"; } };
   let bondMissOpen = false;   // Team Builder: „fehlt noch“-Bonds aufgeklappt? (bleibt über das Neuzeichnen)
   document.addEventListener("toggle", (e) => { if (e.target && e.target.classList && e.target.classList.contains("bondmiss")) bondMissOpen = e.target.open; }, true);
@@ -143,10 +143,11 @@
   const SCHOOLS = [...new Set(D.characters.map((c) => c.school))];
 
   // Spieltext übersetzen (Englisch ist die Grundlage)
-  const gt = (s) => { if (s == null) return ""; if (L() === "en") return s; const e = GTR[s]; return (e && e[L()]) || s; };
+  const tr = (s) => { const e = GTR[s]; if (e === undefined && GTR === window.HFH_GTR_KERN) HFH_KERN.fehlt = HFH_KERN.fehlt || "Text: " + s; return e && e[L()]; };   // nicht im Auszug: HFHLade holt die ganze Datei
+  const gt = (s) => { if (s == null) return ""; if (L() === "en") return s; return tr(s) || s; };
   function cName(c) {
-    const n = c.name, t = GTR[n] && GTR[n][L()];
-    if (L() !== "en" && t) return t;
+    const n = c.name, t = L() !== "en" && tr(n);
+    if (t) return t;
     const m = /^(.*) \(([^()]+)\)$/.exec(n);
     if (!m) return gt(n);
     return gt(m[1]) + " (" + gt(m[2]) + ")";
@@ -887,6 +888,7 @@
   // Die Startseite kommt mit lib/hfh-kern.js aus. Ist lib/hfh-data.js da, füllt voll() dieselben Objekte auf: D, CHARS, MEMS … zeigen weiter
   // darauf. Nach id statt nach Stelle, falls zwischen beiden Dateien ein Update lag. Ruft HFHLade (index.html) auf.
   function voll() {
+    GTR = window.HFH_GTR || {};
     const R = window.HFH_RAW; if (ganz || R === D) return; ganz = true; Object.setPrototypeOf(D, Object.prototype);
     for (const k of Object.keys(R)) {
       if (!Array.isArray(D[k])) { D[k] = R[k]; continue; }

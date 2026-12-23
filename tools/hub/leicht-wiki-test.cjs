@@ -10,7 +10,7 @@ const { chromium } = require('playwright'), http = require('http'), fs = require
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 const GRENZE = 430;   // KB ohne Bilder, gepackt wie bei Cloudflare (brotli)
 const NIE = [/\/hls\.light\.min\.js/, /\.m3u8$/, /\/wiki\/vid\/.*\.(ts|mp4|m4s)$/, /\/com\/lib\.js/, /\/discord\/videos\.json/,
-  /\/wiki\/lib\/(hfh-data|engine|exercising|rechner|banner|diaev|packs|packs-data|pullplan|matchguess|herkunft|herkunft-checks|herkunft-texte|formel|subs|simacc|vidmeta|vidcom)\.js/];
+  /\/wiki\/lib\/(hfh-data|tr-game|engine|exercising|rechner|banner|diaev|packs|packs-data|pullplan|matchguess|herkunft|herkunft-checks|herkunft-texte|formel|subs|simacc|vidmeta|vidcom)\.js/];
 const BILD = /\.(webp|jpe?g|png|svg|ico|gif)$/i;
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
 const PACK = new Set(['.html', '.js', '.css', '.json', '.svg']), packs = new Map();
@@ -72,14 +72,18 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   const alle = await bilder(), nahe = new Set(alle.filter(([y]) => y <= 0).map(([, u]) => u)), fern = [...new Set(alle.filter(([y, u]) => y > 0 && !nahe.has(u)).map(([, u]) => u))];
   pruef(nahe.size > 5 && !fern.length, `Bilder weit unter dem Fenster warten (${nahe.size} geladen)`, fern.join(', '));
   pruef(holte.findIndex(([u]) => u === '/guide/guide.js') > holte.findIndex(([u]) => u === '/wiki/lib/wiki.js'), 'die Kurzhilfe (auf der Startseite gibt es keine) wartet, bis das Wiki da ist');
-  // Kerndaten (hfh-kern.js) gegen volle Daten: heute und in den nächsten Wochen dieselbe Seite, ohne dass ein Feld fehlt. Rot? KERN in tools/wiki/leicht.cjs ergänzen
-  const seite = (f, neu, lang) => f.evaluate(([neu, lang]) => { if (lang) { S.lang = lang; HFHB.relang(); } if (neu) HFHW.route(); const r = document.querySelector('#tab-wiki').cloneNode(true); r.querySelectorAll('.vidCh').forEach((x) => x.remove()); r.querySelectorAll('[data-cd]').forEach((x) => { x.textContent = ''; }); return r.innerHTML; }, [neu, lang])
+  // Auszug der Spieldaten (hfh-kern.js, auf Deutsch dazu tr-kern-de.js) gegen die vollen Daten: heute und in den nächsten Wochen dieselbe Seite, ohne
+  // dass ein Feld oder Text fehlt. Rot? KERN in tools/wiki/leicht.cjs ergänzen
+  const seite = (f, neu) => f.evaluate((neu) => { if (neu) HFHW.route(); const r = document.querySelector('#tab-wiki').cloneNode(true); r.querySelectorAll('.vidCh').forEach((x) => x.remove()); r.querySelectorAll('[data-cd]').forEach((x) => { x.textContent = ''; }); return r.innerHTML; }, neu)
     .then((h) => h.replace(/ poster="[^"]*"/g, '').replace(/background-image: ?url\([^)]*\);?/g, '').replace(/ style=""/g, ''));   // Bilder und Kapitel kommen erst beim Blättern dazu, die Uhren laufen weiter
-  const jetzt = Date.now(), tage = async (l) => { const o = []; for (const lang of ['en', 'de']) for (const t of l) { await l0.clock.setFixedTime(new Date(jetzt + t * 864e5)); o.push([lang + ' +' + t, await seite(w0, true, lang)]); } return o; };
-  const l0 = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), w0 = await l0.newPage(); await w0.goto(BASE + '/wiki/'); await w0.locator('.wk-hero').waitFor({ timeout: 30000 });
-  const T = [0, 2, 5, 9, 14, 21, 30], klein0 = await tage(T), fehlt = await w0.evaluate(() => HFH_KERN.fehlt), kern0 = await w0.evaluate(() => !Object.hasOwn(HFHB._.D.characters[0], 'lv80'));
-  await w0.evaluate(() => HFHLade.hole('hfh-data')); const voll0 = await tage(T), ab = klein0.filter(([, h], i) => h !== voll0[i][1]).map(([n]) => n);
-  pruef(kern0 && !fehlt && !ab.length && klein0.every(([, h]) => h.length > 20000), `kleiner Auszug der Spieldaten reicht für die Startseite (${T.length} Tage, 2 Sprachen)`, fehlt || ab.join(', ')); await l0.close();
+  const T = [0, 2, 5, 9, 14, 21, 30], jetzt = Date.now(), sprach = (l) => { localStorage.setItem('hfh:lang', l === 'de' ? 'de' : 'en'); localStorage.setItem('hfhtools:lang', l); };
+  for (const lang of ['en', 'de']) {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), f = await c.newPage(); await c.addInitScript(sprach, lang); await f.goto(BASE + '/wiki/'); await f.locator('.wk-hero').waitFor({ timeout: 30000 });
+    const tage = async () => { const o = []; for (const t of T) { await c.clock.setFixedTime(new Date(jetzt + t * 864e5)); o.push(await seite(f, true)); } return o; };
+    const klein = await tage(), fehlt = await f.evaluate(() => HFH_KERN.fehlt), kern = await f.evaluate(() => !HFHB._.D.characters[0].hasOwnProperty('lv80') && (S.lang === 'en' || HFH_GTR === HFH_GTR_KERN));
+    await f.evaluate(() => HFHLade.holeAlle(HFHLade.VOLL)); const voll = await tage(), ab = T.filter((t, i) => klein[i] !== voll[i]);
+    pruef(kern && !fehlt && !ab.length && klein.every((h) => h.length > 20000), `kleiner Auszug der Spieldaten reicht für die Startseite (${lang}, ${T.length} Tage)`, fehlt || 'anders in Tagen: ' + ab.join(', ')); await c.close();
+  }
   // Video: der Abspieler kommt erst jetzt
   const v = w.locator('video[data-vid]').first(); holte = [];
   await v.evaluate((x) => { x.play().catch(() => {}); });
@@ -102,6 +106,19 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   dazu = (u) => (u === '/wiki/lib/hfh-kern.js' ? '(function(){var c=HFH_RAW.characters,P=Object.getPrototypeOf(c[0]);c.forEach(function(x){delete x.name});Object.defineProperty(P,"name",{get:function(){HFH_KERN.fehlt=HFH_KERN.fehlt||"characters.name";return""}})})();' : '');
   p = await auf('/#wiki/home'); w = await p.wiki(); await w.waitForFunction(() => window.HFHB && Object.hasOwn(HFHB._.D.characters[0], 'lv80'), null, { timeout: 30000 }); await warte(300);
   pruef(await seite(w) === await seite(w, true) && !p.fehler.length, 'fehlt doch ein Feld, holt sie die vollen Daten nach', p.fehler.join(' | ')); await p.zu(); dazu = null;
+
+  // ---------- Andere Sprachen: am Anfang nur der Auszug der Spieltexte, beim Umschalten und auf anderen Seiten die ganzen
+  console.log('Sprachen');
+  const TR = laden('tr-game.js').HFH_GTR, held = '#tab-wiki .wk-feat .skh b', zeigt = (soll) => w.waitForFunction(([s, x]) => document.querySelector(s).textContent === x, [held, soll], { timeout: 15000 }).then(() => true, () => false);
+  const kam = (d) => holte.some(([u]) => u === '/wiki/lib/' + d + '.js'), um = (l) => w.evaluate((l) => document.querySelector('#ldList [data-lang="' + l + '"]').click(), l);
+  p = await auf('/#wiki/home'); w = await p.wiki(); await w.locator('.wk-hero').waitFor({ timeout: 30000 }); const en = await w.locator(held).first().textContent(), heisst = (l) => TR[en][l]; await um('de');
+  pruef(await zeigt(heisst('de')) && heisst('de') !== en && kam('tr-game') && !p.fehler.length, `Umschalten auf Deutsch holt die Spieltexte nach („${en}“ → „${heisst('de')}“)`, p.fehler.join(' | ')); await p.zu();
+  p = await auf('/#wiki/home', true, 'de'); w = await p.wiki(); await w.locator('.wk-hero').waitFor({ timeout: 30000 }); await warte(1500);
+  pruef(await zeigt(heisst('de')) && kam('tr-kern-de') && !kam('tr-game') && !kam('hfh-data'), 'deutsche Startseite kommt mit dem Auszug der Spieltexte aus'); await um('fr');
+  pruef(await zeigt(heisst('fr')) && kam('tr-game'), 'von dort auf Französisch: ganze Spieltexte'); await um('de'); await zeigt(heisst('de')); await p.evaluate(() => { location.hash = '#wiki/player-5104'; }); await w.locator('h1.wk-h1').waitFor({ timeout: 15000 });
+  const n5104 = roh.characters.find((c) => c.id === 5104).name.split(/ \(|\)/); pruef((await w.locator('h1.wk-h1').textContent()).includes(TR[n5104[1]].de) && !p.fehler.length, `Spielerseite auf Deutsch („${TR[n5104[1]].de}“)`, await w.locator('h1.wk-h1').textContent() + ' ' + p.fehler.join(' | ')); await p.zu();
+  dazu = (u) => (u === '/wiki/lib/tr-kern-de.js' ? 'delete HFH_GTR[' + JSON.stringify(en) + '];' : '');
+  p = await auf('/#wiki/home', true, 'de'); w = await p.wiki(); pruef(await w.locator(held).first().waitFor({ timeout: 30000 }).then(() => zeigt(heisst('de'))) && kam('tr-game') && !p.fehler.length, 'fehlt doch ein Text, holt sie die ganzen nach', p.fehler.join(' | ')); await p.zu(); dazu = null;
 
   // ---------- Unterseiten, deren Dateien erst mit ihnen kommen
   console.log('Unterseiten');
