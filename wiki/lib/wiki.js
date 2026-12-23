@@ -1306,8 +1306,13 @@ window.HFH_JPCHG.params = {
     if (!EVD || !window.HFHEvList) return [];
     const ls = window.HFHEvList.make({ ev: EVD, old: EVOLD, rel: REL, chars: CHARS, txt: evTxt }).list(reg, withPred);
     ls.forEach((e) => { e.s0 = e.s; e.e0 = e.e; e.s = evLoc(e.s, reg); e.e = evLoc(e.e, reg); if (e.draw) e.draw = evLoc(e.draw, reg); if (e.jpS) e.jpS = evLoc(e.jpS, "jp"); });
-    return ls.sort((x, y) => x.s < y.s ? -1 : x.s > y.s ? 1 : x.k < y.k ? -1 : x.k > y.k ? 1 : 0);
+    return ls.sort(evOrd);
   }
+  const evOrd = (x, y) => x.s < y.s ? -1 : x.s > y.s ? 1 : x.k < y.k ? -1 : x.k > y.k ? 1 : 0;
+  /* Für die Rechner: Prognosen aus lib/evpred.js, dieselben wie im HFH Client. Selbst gerechnet fehlten welche, solange events-old.js nicht
+     geladen ist (das holt erst die Seite Events): der Takt eines Events braucht drei vergangene Termine. */
+  const evCalc = (reg) => !window.HFH_EVPRED || reg !== "gl" ? evList(reg, true)
+    : evList("gl", false).concat(window.HFH_EVPRED.gl.map((e) => Object.assign({}, e, { s: evLoc(e.s, "gl"), e: evLoc(e.e, "gl"), s0: e.s, e0: e.e }))).sort(evOrd);
   // ---- Popup im Spiel-Look (Wunsch Emder 10.12.): Hintergründe und Item-Icons aus den Spieldateien (img/ev, aus ui/activity/*.ab und icon.ab)
   function evBg(e) {
     const en = String((e.n && e.n.en) || "").toLowerCase(), k = e.k;
@@ -2008,6 +2013,6 @@ window.HFH_JPCHG.params = {
 
   const HFHW = window.HFHW = { route, render: route, jump: null, slug, relChars: () => Object.values(RELC), charName: (id) => relName(RELC[id] || { id }),
     // Events wie auf der Events-Seite (mit Prognosen 🔮), für den Diamanten-Rechner (lib/diaev.js, 18.12.2026)
-    evList: (reg, withPred) => evList(reg === "jp" ? "jp" : "gl", !!withPred) };
+    evList: (reg, withPred) => (withPred ? evCalc : evList)(reg === "jp" ? "jp" : "gl", false) };
   route();
 })();

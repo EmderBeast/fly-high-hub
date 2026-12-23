@@ -129,6 +129,8 @@ assert(F.cases.filter((c) => c.f === "pullPlan").length >= 12); ok(`${F.cases.le
   assert.strictEqual(new Set(B.map((b) => b.k)).size, B.length, "zwei Banner mit demselben Schlüssel");
   assert(B.some((b) => b.t === "mem" && !b.est), "kein festes Memory-Banner ab " + M.made);
   const none = B.filter((b) => b.est && b.t === "sp" && !B.some((x) => x.t === "mem" && x.c === b.c && x.s === b.s)).map((b) => b.c);
-  assert.deepStrictEqual(none, [], "geschätzte SP-Karten ohne ihr Memory"); ok("zu jeder erwarteten SP-Karte steht ihr Memory am selben Tag"); }
+  // Eine ganz neue Karte aus Japan steht im Release-Plan, bevor jemand die Memory-Tabelle neu liest: melden, nicht scheitern
+  assert(none.length < 5, "erwartete SP-Karten ohne ihr Memory: " + none);
+  if (none.length) console.log((process.env.GITHUB_ACTIONS ? "::warning::" : "HINWEIS ") + "Memory fehlt für " + none + ": tools/dia/membanner.py mit neuen Tabellen laufen lassen"); else ok("zu jeder erwarteten SP-Karte steht ihr Memory am selben Tag"); }
 
 console.log(`Rechenkern: ${n} Prüfungen grün, ${F.cases.length} Fälle`);
