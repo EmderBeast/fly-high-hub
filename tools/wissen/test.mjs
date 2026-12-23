@@ -38,9 +38,6 @@ for (const [q, want] of [
   ["how bonds work", "How bonds work"],
   ["codes", "Gift codes"],
   ["all debuff cleansers in game", "Debuff cleansers"],
-  ["Winter Trial event rewards", "Global event: Winter Trial"],
-  ["Winter Treasure Hunt", "Global event: Winter Treasure Hunt"],
-  ["match streak rewards", "Global event: Match Streak"],
   ["how accurate is the simulator", "How accurate is the CC simulator"],
   ["does the simulator match the real game", "How accurate is the CC simulator"],
   ["Wie genau ist der Simulator?", "How accurate is the CC simulator"],
@@ -57,23 +54,43 @@ for (const f of FUNDE) {
   for (const q of f.ask) assert.ok(heads(q).slice(0, 2).includes(c.title), `Fund „${f.id}“: die Frage „${q}“ findet nur ${JSON.stringify(heads(q))}`);
 }
 assert.ok(FUNDE.some((f) => f.id === "libero-two-middles"));
-// <today>-Block an festen Tagen. Japan steht in japanischer Zeit in den Spieltabellen (UTC+9), der Club Contest wechselt montags um 06:00 UTC (wie im Wiki)
-const at = (t, h) => { const s = bannerOverview(DATA, new Date(t)), i = s.indexOf(h); assert.ok(i >= 0, `<today>: „${h}“ fehlt`); return s.slice(i, s.indexOf("\n" + (h.startsWith("JP") ? "Not in" : "JP"), i)); };
-const run = (t, reg, what) => at(t, `${reg} ${what}running now`).split(/coming next/)[0];
-assert.ok(!run("2026-12-25T02:59Z", "JP", "").includes("Aran Ojiro (Winter Sports)") && run("2026-12-25T03:00Z", "JP", "").includes("Aran Ojiro (Winter Sports)"), "JP-Banner beginnt um 12:00 japanischer Zeit = 03:00 UTC");
-assert.match(bannerOverview(DATA, new Date("2026-12-28T05:59Z")), /this week: Karasuno \(specialty Quick, a Receive team counters it\), next week: Aoba Johsai \(specialty Power, a Block team counters it\)/);
-assert.match(bannerOverview(DATA, new Date("2026-12-28T06:00Z")), /this week: Aoba Johsai \([^)]*\), next week: Nekoma \(specialty Receive, a Power team counters it\)/);
+// Jedes Event wird mit seinem Namen gefunden. Namen aus den Daten, nicht von Hand: Vorbei ist vorbei, dann verschwindet es aus wiki/lib/events.js
+const EV = [...new Set(DATA.chunks.filter((c) => c.kind === "event").map((c) => c.title))];
+assert.ok(EV.length > 5, "keine Events im Wissen");
+for (const t of EV) { const [, reg, n] = t.match(/^(Global|JP) event: (.*)$/); assert.equal(first(`${n} event${reg === "JP" ? " Japan" : ""}`), t); }
+
+// <today>-Block an festen Tagen, dafür ein kleiner eigener Datensatz (zweite Fassung des Moduls, die erste hat schon das echte Wissen geladen).
+// Japan steht in japanischer Zeit in den Spieltabellen (UTC+9), der Club Contest wechselt montags um 06:00 UTC (wie im Wiki)
+const { bannerOverview: today } = await import("../../chat-api/hub.js?fest");
+const FEST = {
+  chunks: [], release: [{ id: 5703, name: "Aran Ojiro (Winter Sports)", jp: "2026-12-25", glEst: "2027-06-23" }], relMade: "2026-12-23", lag: 180,
+  ccOrder: DATA.ccOrder, ccSpec: DATA.ccSpec, ccCounter: DATA.ccCounter,
+  banners: { gl: [], jp: [{ s: "2026-12-25T12:00", e: "2027-01-07T23:59", kind: "SP", name: "Winter Sports", c: [5703] }] },
+  events: {
+    gl: [["2026-11-25T06:00", "2026-12-23T05:59", "Freedom Championship"], ["2026-12-16T06:00", "2026-12-30T05:59", "Match Streak", 1], ["2026-12-23T06:00", "2027-01-06T05:59", "Match Streak", 1],
+      ["2026-12-23T06:00", "2027-01-20T05:59", "Winter Trial"], ["2026-12-30T06:00", "2027-01-13T05:59", "Match Streak", 1], ["2027-01-06T06:00", "2027-01-20T05:59", "Fireworks Night"],
+      ["2027-01-20T05:59", "2027-01-20T05:59", "Volleyball Coin expires"], ["2027-01-23T06:00", "2027-02-10T05:59", "Later Event"]],
+    jp: [["2027-01-01T12:00", "2027-01-14T23:59", "New Year Missions"]],
+  },
+};
+const line = (t, from, to) => { const s = today(FEST, new Date(t)), i = s.indexOf(from), j = s.indexOf(to, i); assert.ok(i >= 0 && j > i, `<today>: „${from}“ fehlt`); return s.slice(i, j); };
+assert.ok(!line("2026-12-25T02:59Z", "JP running now", "JP coming next").includes("Aran") && line("2026-12-25T03:00Z", "JP running now", "JP coming next").includes("Aran"), "JP-Banner beginnt um 12:00 japanischer Zeit = 03:00 UTC");
+assert.equal(line("2026-12-23T12:00Z", "Global events running now", "\n"), "Global events running now: Match Streak (until 2026-12-30 and 2027-01-06), Winter Trial (until 2027-01-20). " +
+  "Global events coming next: Fireworks Night (from 2027-01-06), Volleyball Coin expires (on 2027-01-20).", "jeder Name einmal, Vergangenes und alles in mehr als 30 Tagen fehlt, was alle zwei Wochen kommt, steht nur bei den laufenden");
+assert.match(line("2026-12-31T16:00Z", "JP events running now", "\n"), /running now: none known\..*New Year Missions \(from 2027-01-01\)/);
+assert.match(line("2027-01-01T03:00Z", "JP events running now", "\n"), /running now: New Year Missions \(until 2027-01-14\)/);
+assert.match(today(FEST, new Date("2026-12-28T05:59Z")), /this week: Karasuno \(specialty Quick, a Receive team counters it\), next week: Aoba Johsai \(specialty Power, a Block team counters it\)/);
+assert.match(today(FEST, new Date("2026-12-28T06:00Z")), /this week: Aoba Johsai \([^)]*\), next week: Nekoma \(specialty Receive, a Power team counters it\)/);
+// und die echten Events: jedes steht zu seinem Beginn bei den laufenden
+for (const [reg, label, off] of [["gl", "Global", "Z"], ["jp", "JP", "+09:00"]]) for (const [s, e, n] of DATA.events[reg]) {
+  if (s === e) continue;
+  const now = bannerOverview(DATA, new Date(s + ":00" + off)).split(`${label} events running now: `)[1].split(`. ${label} events coming next`)[0];
+  assert.ok(now.includes(n), `${label}: „${n}“ fehlt am ${s} bei den laufenden Events`);
+}
 // Specialty je Gegner-Schule: dieselbe Zuordnung wie in der Auswahl „Gegner“ des Simulators
 const SPEC = [...read("cc/index.html").match(/const SPEC_OPTS = (\[.*?\]\]);/)[1].matchAll(/'(Quick|Power|Block|Receive) \(([^)]+)\)'/g)].flatMap((m) => m[2].split(", ").map((x) => [x, m[1]]));
 assert.deepEqual(Object.fromEntries(SPEC.sort()), Object.fromEntries(Object.entries(DATA.ccSpec).sort()), "Specialty der Gegner-Schulen: Wissen und Simulator verschieden");
 assert.deepEqual(Object.keys(DATA.ccSpec).sort(), [...DATA.ccOrder].sort());
-const ev = run("2026-12-23T12:00Z", "Global", "events ");
-for (const n of ["Winter Trial (until 2027-01-20)", "Winter Treasure Hunt (until 2027-01-20)", "Exchange Gifts (until 2027-01-06)", "Match Streak (until 2026-12-30 and 2027-01-06)"]) assert.ok(ev.includes(n), `Events in Global am 23.12.: „${n}“ fehlt in ${ev}`);
-assert.ok(!/BBQ Showdown|Daily Spin/.test(ev) && ev.split("Match Streak").length === 2, "vorbei, immer da oder doppelt");
-const nextGl = at("2026-12-23T12:00Z", "Global events running now").split("coming next: ")[1];
-for (const n of ["Fireworks Night (Shinsuke Kita (Fireworks Festival)) (from 2027-01-06)", "Volleyball Coin (Winter) expires (on 2027-01-20)"]) assert.ok(nextGl.includes(n), `„${n}“ fehlt in ${nextGl}`);
-assert.ok(!/Match Streak|Chain Pack/.test(nextGl), "was alle zwei Wochen wiederkommt, steht nur bei den laufenden Events");
-assert.ok(run("2026-12-31T16:00Z", "JP", "events ").includes("New Year Missions") === false && run("2027-01-01T03:00Z", "JP", "events ").includes("New Year Missions (until 2027-01-14)"));
 
 // Wo der Skilltext nicht zum Spiel passt (wiki/lib/herkunft.js) und was Japan geändert hat (HFH_JPCHG in wiki/lib/wiki.js), muss im Eintrag
 // der Karte stehen. Sonst nennt der Bot die Zahlen des Skilltexts (Lev Haiba (Term-End): 500 statt 1000 Grundwerte, bis 300 % statt 160 %).
