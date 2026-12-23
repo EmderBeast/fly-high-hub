@@ -152,7 +152,8 @@ async function mediaOf(db, uid, all) {
 }
 const one = (db, q, ...a) => db.prepare(q).bind(...a).first().catch(e => { if (/no such table/i.test(String(e && e.message))) return null; throw e; });   // Tabellen anderer Dienste gibt es evtl. noch nicht
 async function stats(db, uid, show) {
-  const best = k => show[k] && one(db, `SELECT value, region FROM client_board WHERE uid = ? AND kind = ? ORDER BY value DESC LIMIT 1`, uid, k), out = {};
+  const best = k => show[k] && one(db, `SELECT b.value, b.region FROM client_profiles p CROSS JOIN client_board b ON b.kind = ?2 AND b.region = p.region AND b.game_uid = p.game_uid AND b.uid = p.uid
+    WHERE p.uid = ?1 ORDER BY b.value DESC LIMIT 1`, uid, k), out = {};
   const [sim, cc, peak] = await Promise.all([show.sim && one(db, `SELECT SUM(pts) AS n FROM st_ledger WHERE uid = ?`, uid), best("cc"), best("peak")]);
   if (sim && sim.n > 0) out.sim = sim.n;
   for (const [k, r] of [["cc", cc], ["peak", peak]]) if (r) out[k] = { value: r.value, region: r.region };

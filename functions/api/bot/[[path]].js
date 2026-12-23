@@ -26,6 +26,7 @@
 
 import { cookies } from "../../../chat-api/cookie.js";
 import { isBot } from "../../../chat-api/bot.js";
+import { readJson } from "../../../chat-api/people.js";
 import { ccWeek } from "../client/board.js";
 import { tables } from "../../../chat-api/once.js";
 
@@ -46,23 +47,18 @@ async function sha256(s) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
-async function readJson(req, max) {
-  const t = await req.text();
-  if (t.length > max) throw new Error("too_big");
-  return JSON.parse(t || "{}");
-}
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
 async function linkOf(db, uid) {
   const r = await db.prepare(`SELECT linked, compare, t FROM bot_links WHERE uid = ?`).bind(uid).first();
   return { linked: !!(r && r.linked), compare: !!(r && r.linked && r.compare), t: r ? r.t : null };
 }
+// Schalter in einem Zug umlegen. compare weggelassen = bleibt, wie es ist (ohne Verbindung immer aus)
 async function setLink(db, uid, on, compare) {
-  const cur = await linkOf(db, uid);
-  const cmp = !on ? 0 : compare === undefined || compare === null ? (cur.compare ? 1 : 0) : (compare ? 1 : 0);
-  await db.prepare(`INSERT INTO bot_links (uid, linked, compare, t) VALUES (?, ?, ?, ?)
-    ON CONFLICT(uid) DO UPDATE SET linked = excluded.linked, compare = excluded.compare, t = excluded.t`)
-    .bind(uid, on ? 1 : 0, cmp, Date.now()).run();
-  return { linked: !!on, compare: !!cmp };
+  const cmp = compare === undefined || compare === null ? null : compare ? 1 : 0;
+  const r = await db.prepare(`INSERT INTO bot_links (uid, linked, compare, t) VALUES (?1, ?2, ?2 AND COALESCE(?3, 0), ?4)
+    ON CONFLICT(uid) DO UPDATE SET linked = excluded.linked, compare = excluded.linked AND COALESCE(?3, bot_links.linked AND bot_links.compare), t = excluded.t RETURNING linked, compare`)
+    .bind(uid, on ? 1 : 0, cmp, Date.now()).first();
+  return { linked: !!r.linked, compare: !!r.compare };
 }
 const hasTable = (db, name) => db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?`).bind(name).first();
 const hasCaps = db => hasTable(db, "client_caps");
@@ -100,21 +96,21 @@ async function botRank(req, env) {
   const db = env.ACCOUNTS_DB, uid = "d" + did, on = body.on ? 1 : 0;
   await db.prepare(`INSERT INTO bot_rank (uid, joined, t) VALUES (?, ?, ?) ON CONFLICT(uid) DO UPDATE SET joined = excluded.joined, t = excluded.t`).bind(uid, on, Date.now()).run();
   // has = gibt es schon einen Eintrag vom Client? (sonst sagt der Bot, was im HFH Client noch fehlt)
-  let has = false;
-  if (on && await hasTable(db, "client_board")) has = !!(await db.prepare(`SELECT 1 AS x FROM client_board WHERE uid = ? LIMIT 1`).bind(uid).first());
+  const has = !!on && !!(await fresh(db.prepare(`SELECT 1 AS x ${OWN("client_board")} WHERE p.uid = ?1 AND b.kind IN ('cc', 'peak', 'mg', 'peakdef') LIMIT 1`).bind(uid).first(), null));
   return json({ ok: true, joined: !!on, has });
 }
+// Einträge der Bestenliste über die Spieler-IDs eines Hub-Kontos (client_profiles), nur wenn sie auch von ihm gemeldet sind
+const OWN = table => `FROM client_profiles p CROSS JOIN ${table} b ON b.region = p.region AND b.game_uid = p.game_uid AND b.uid = p.uid`;
+const fresh = (query, none) => query.catch(e => { if (/no such table/i.test(String(e && e.message))) return none; throw e; });   // noch nie benutzt: die Tabelle gibt es noch nicht
 async function botBoard(env, url) {
   const kind = url.searchParams.get("kind") || "cc", region = url.searchParams.get("region") || "gl", db = env.ACCOUNTS_DB;
   let week = url.searchParams.get("week") || "";
   if (!BOARDS.has(kind) || !REGIONS.has(region)) return err("bad_board");
   if (week === "now") week = ccWeek(Date.now(), region);
   if (week && (kind !== "cc" || !/^\d{4}-\d\d-\d\d$/.test(week))) return err("bad_week");
-  const table = week ? "client_board_week" : "client_board";
-  if (!(await hasTable(db, table))) return json({ kind, region, week, rows: [] });
   // MAX() mit einfachen Spalten: SQLite nimmt extra/at aus der Zeile mit dem höchsten Wert
-  const rs = await db.prepare(`SELECT b.uid, MAX(b.value) AS value, ${week ? "'' AS extra" : "b.extra"}, b.at FROM ${table} b JOIN bot_rank r ON r.uid = b.uid AND r.joined = 1
-    WHERE b.kind = ? AND b.region = ?${week ? " AND b.week = ?" : ""} GROUP BY b.uid ORDER BY value DESC, b.at ASC LIMIT 100`).bind(...[kind, region, ...(week ? [week] : [])]).all();
+  const rs = await fresh(db.prepare(`SELECT r.uid, MAX(b.value) AS value, ${week ? "'' AS extra" : "b.extra"}, b.at FROM (SELECT uid FROM bot_rank WHERE joined = 1) r CROSS JOIN ${OWN(week ? "client_board_week" : "client_board").slice(5)}
+    WHERE p.uid = r.uid AND p.region = ?2 AND b.kind = ?1${week ? " AND b.week = ?3" : ""} GROUP BY r.uid ORDER BY value DESC, b.at LIMIT 100`).bind(kind, region, ...(week ? [week] : [])).all(), { results: [] });
   return json({ kind, region, week, rows: (rs.results || []).filter(r => /^d\d{15,21}$/.test(r.uid)).map(r => ({ discord: r.uid.slice(1), value: r.value, extra: r.extra || "", at: r.at })) });
 }
 async function botKonto(env, url) {
@@ -195,6 +191,6 @@ export async function onRequest(ctx) {
     if (path === "coach" && m === "GET") return await botCoach(env, url);
     return err("not_found", 404);
   } catch (e) {
-    return err("server", 500);
+    console.log("[bot] " + String(e && e.message).slice(0, 200)); return err("server", 500);
   }
 }

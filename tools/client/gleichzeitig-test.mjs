@@ -128,6 +128,14 @@ await fall("Erinnerungen: höchstens 12 Nachrichten am Tag, auch wenn der Bot zu
   const rs = await many(2, () => w.call("bot/remind", "", { bot: true, body: { op: "claim" } })); return rs.every(r => r.s === 200 && !r.j.items.length) ? "" : count(rs) + " " + rs.map(r => r.j.items.length);
 }, 3);
 
+// ---------- Bestenlisten
+await fall("Bestenliste: das Spielkonto wird im selben Moment freigegeben, danach schreibt die Meldung nichts mehr", async () => {
+  w.slow(false); await profil(0, "900"); w.slow(true);
+  const rows = () => w.n(`SELECT (SELECT COUNT(*) FROM client_board) + (SELECT COUNT(*) FROM client_board_week)`), put = w.call("client/board", "", { as: 0, method: "PUT", body: { kind: "cc", region: "gl", game_uid: "900", value: 7e8 } });
+  const [r, before] = await Promise.all([put, new Promise(x => setTimeout(x, Math.random() * 9)).then(() => raw.prepare(`DELETE FROM client_profiles WHERE game_uid = '900'`).run() && rows())]), n = rows();
+  return n === before && (n === 2) === (r.s === 200) && (n === 0) === (r.j.error === "no_profile") ? "" : `${before} Einträge beim Freigeben, danach ${n}, Antwort ${r.s} ${r.j.error || ""}`;
+}, 25);
+
 // ---------- Club Wars
 const NOW = Date.parse("2027-01-13T12:00:00Z"), REAL = Date.now, W = "client/wars", WK = "2027-01-11";
 const kriegs = async f => { Date.now = () => NOW + (REAL() % 1e6); try { return await f(); } finally { Date.now = REAL; } };
