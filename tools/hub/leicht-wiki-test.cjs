@@ -71,6 +71,7 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
     return u && !u.startsWith('data:') ? [Math.round(x.getBoundingClientRect().top - innerHeight) - (x.tagName === 'IMG' ? 3100 : 600), new URL(u, location.href).pathname] : null; }).filter(Boolean));
   const alle = await bilder(), nahe = new Set(alle.filter(([y]) => y <= 0).map(([, u]) => u)), fern = [...new Set(alle.filter(([y, u]) => y > 0 && !nahe.has(u)).map(([, u]) => u))];
   pruef(nahe.size > 5 && !fern.length, `Bilder weit unter dem Fenster warten (${nahe.size} geladen)`, fern.join(', '));
+  pruef(holte.findIndex(([u]) => u === '/guide/guide.js') > holte.findIndex(([u]) => u === '/wiki/lib/wiki.js'), 'die Kurzhilfe (auf der Startseite gibt es keine) wartet, bis das Wiki da ist');
   // Kerndaten (hfh-kern.js) gegen volle Daten: heute und in den nächsten Wochen dieselbe Seite, ohne dass ein Feld fehlt. Rot? KERN in tools/wiki/leicht.cjs ergänzen
   const seite = (f, neu, lang) => f.evaluate(([neu, lang]) => { if (lang) { S.lang = lang; HFHB.relang(); } if (neu) HFHW.route(); const r = document.querySelector('#tab-wiki').cloneNode(true); r.querySelectorAll('.vidCh').forEach((x) => x.remove()); r.querySelectorAll('[data-cd]').forEach((x) => { x.textContent = ''; }); return r.innerHTML; }, [neu, lang])
     .then((h) => h.replace(/ poster="[^"]*"/g, '').replace(/background-image: ?url\([^)]*\);?/g, '').replace(/ style=""/g, ''));   // Bilder und Kapitel kommen erst beim Blättern dazu, die Uhren laufen weiter
