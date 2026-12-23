@@ -13,7 +13,7 @@ const HUB = path.resolve(__dirname, "../.."), CHAT = path.join(HUB, "chat-api");
 const read = (...p) => fs.readFileSync(path.join(HUB, ...p), "utf8").replace(/\r/g, "");
 const fest = (f) => read("tools", "wissen", "fest", f).trim();
 
-const wiki = require("./wiki.cjs")(HUB), extra = require("./extra.cjs")(HUB), cc = require("./cc.cjs")(HUB);
+const wiki = require("./wiki.cjs")(HUB), extra = require("./extra.cjs")(HUB, wiki.release), cc = require("./cc.cjs")(HUB, wiki.release);
 // geprüfte Regeln des Spiels (fest/funde.json): neue Funde kommen dorthin, jede mit eigenen Testfragen
 const funde = require("./funde.cjs")(HUB);
 
@@ -55,11 +55,11 @@ const coaches = ["# Coaches", "",
   ...wiki.chunks.filter((c) => c.kind === "coach").map((c) => "- " + c.text.replace(/^Coach /, "").replace(/ \(values per level separated by \/\)$/, "")),
   "", "## Coach der besten CC-Teams", ...coachLines].join("\n");
 
-const peak = require("./peak-text.cjs")(path.join(HUB, "peak")).trim();
+const peak = require("./peak-text.cjs")(path.join(HUB, "peak"), wiki.release).trim();
 const files = {
-  "10-beste-teams.md": cc.teams.trim(), "11-tierliste.md": cc.tier.trim(), "12-peak.md": peak, "14-coaches.md": coaches,
+  "10-beste-teams.md": `${cc.teams.trim()}\n\n${extra.soonText(cc.jpRank)}`, "11-tierliste.md": cc.tier.trim(), "12-peak.md": peak, "14-coaches.md": coaches,
   "15-hub-seite.md": fest("15-hub-seite.md").replace("{{SEITEN}}", require("./seiten.cjs")(HUB)),
-  "16-ssr-cc.md": fest("16-ssr-cc.md"), "17-formel.md": `${fest("17-formel.md")}\n\n${funde.short}`, "18-videos.md": fest("18-videos.md"),
+  "16-ssr-cc.md": fest("16-ssr-cc.md").replace("{{TEAMS}}", () => cc.lower), "17-formel.md": `${fest("17-formel.md")}\n\n${funde.short}`, "18-videos.md": fest("18-videos.md"),
 };
 
 // gemessene Memory-Vergleiche, Auswechsel-Wissen, Videos, Simulator gegen echte Matches

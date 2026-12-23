@@ -1,0 +1,1987 @@
+{
+ "id": "sp-long-2026-12-23",
+ "title": "Every upcoming SP in depth (long)",
+ "poster": 30,
+ "scenes": [
+  {
+   "say": "The long version: every upcoming SP for Global, in depth. For each of the 16 players: what his skills do, how much he matters against each Club Contest boss in Japan's best teams, and how strong he is in Peak Challenge attack and defense. Then the verdict. Club Contest simulator 4 point 63 point 298.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 230,
+     "lines": [
+      "Every upcoming SP",
+      "in depth"
+     ],
+     "size": 112,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "CC simulator 4.63.298 · Peak tier list",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 640,
+     "head": "Per player",
+     "text": "Skills · CC per boss · Peak · verdict",
+     "color": "k",
+     "at": 1.6,
+     "anim": "up"
+    }
+   ]
+  },
+  {
+   "say": "How to read the Peak numbers: our Peak tier list measures how many percentage points of win rate a card adds over the best common card on the same spot. S tier starts at 20 points, A tier starts at 12 points, B tier starts at 6 points. For Club Contest we use Japan's four best teams, because Japan already plays with these cards.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "How to read it"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "S tier",
+     "text": "+20 points or more",
+     "color": "g",
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 365,
+     "head": "A tier",
+     "text": "+12 points or more",
+     "color": "b",
+     "atF": 0.30000000000000004
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 490,
+     "head": "B tier",
+     "text": "+6 points or more",
+     "color": "p",
+     "atF": 0.4
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 615,
+     "head": "C tier",
+     "text": "+3 points or more",
+     "color": "",
+     "atF": 0.5
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Bokuto from School Festival, the Awakening ace. Expected on Global around March 17. Bokuto is built around Team Morale Awakening. Both teams gain sixty morale every round, and when your side awakens, the opponent awakens too. In return, Awakening gives your players thirty percent basic stats, and his Strength keeps climbing while it lasts.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Bokuto ScF · ≈ Mar 17"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 215,
+     "head": "Skill 1",
+     "text": "+50 Power Attack per 10 morale; in Awakening +100 % Awareness and team stats +30 %",
+     "w": 1060,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 378,
+     "head": "Skill 2",
+     "text": "Serve 180 %; +200 % if both sides awaken; Ultimate cooldowns −2",
+     "w": 1060,
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 541,
+     "head": "Skill 3",
+     "text": "Both teams +60 morale per round; opponent awakens too; Strength up to +200 %",
+     "w": 1060,
+     "color": "",
+     "atF": 0.44999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 704,
+     "head": "Skill 4",
+     "text": "Power spike 330 %, +100 % in Awakening",
+     "w": 1060,
+     "color": "p",
+     "atF": 0.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "His resonances are why he dominates. Resonance two removes all his cooldowns during Awakening. Resonance four adds one hundred percent spike power with every spike, up to one thousand percent. Club Contest: against Receive, Pos 1, whole match, the best replacement costs 58 percent; against Quick, Pos 1, whole match, the best replacement costs 57 percent; against Power, Pos 1, whole match, the best replacement costs 49 percent; against Block, Pos 1, whole match, the best replacement costs 52 percent. In Peak he adds almost nothing in attack, and 64 points in defense, tier S. Verdict: pull.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Bokuto ScF · CC + Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 220,
+     "head": "CC vs Receive",
+     "text": "replacement −58 %",
+     "color": "r",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 340,
+     "head": "CC vs Quick",
+     "text": "replacement −57 %",
+     "color": "r",
+     "atF": 0.38
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 460,
+     "head": "CC vs Power",
+     "text": "replacement −49 %",
+     "color": "r",
+     "atF": 0.45999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 580,
+     "head": "CC vs Block",
+     "text": "replacement −52 %",
+     "color": "r",
+     "atF": 0.54
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 220,
+     "head": "Peak attack",
+     "text": "—",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 350,
+     "head": "Peak defense",
+     "text": "+64 · tier S",
+     "color": "b",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 520,
+     "text": "PULL",
+     "red": false,
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Sugawara from Winter Sports, a setter who turns lost stamina into team buffs. Expected on Global around July 7. Sugawara drains your team's stamina on purpose. Every ten stamina lost gives him a Cooperation stack, and the stacks become Set, Serve, Attack and Defense Technique for the whole team. His ultimate set makes both the set and the spike critical once his stamina is below eighty.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Sugawara WS · ≈ Jul 7"
+    },
+    {
+     "kind": "photo",
+     "x": 1300,
+     "y": 200,
+     "w": 460,
+     "h": 520,
+     "src": "photo/5704.webp",
+     "label": "Sugawara",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 215,
+     "head": "Skill 1",
+     "text": "Team loses 20 % stamina per round; he gains Cooperation stacks",
+     "w": 1060,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 378,
+     "head": "Skill 2",
+     "text": "Serve 160 %; receiver −20 % stats; at 10+ stacks team +10 % stats",
+     "w": 1060,
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 541,
+     "head": "Skill 3",
+     "text": "Touch skills use stacks for up to +40 % Techniques; team heals and gains stats",
+     "w": 1060,
+     "color": "",
+     "atF": 0.44999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 704,
+     "head": "Skill 4",
+     "text": "Set 320 %; critical set and spike below 80 stamina; +150 % below 40",
+     "w": 1060,
+     "color": "p",
+     "atF": 0.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Resonance four gives every player up to thirty percent basic stats from missing stamina and heals those who drop below forty. The Aran bond cuts his ultimate cooldown by eight crossings. Club Contest: against Receive, Pos 5, whole match, the best replacement costs 28 percent; against Quick, comes in on pos 2 after rally 1, the best replacement costs 18 percent; against Power, comes in on pos 6 after rally 1, the best replacement costs 18 percent; against Block, comes in on pos 2 after rally 1, the best replacement costs 19 percent. In Peak he is not on our tier list yet. Verdict: pull.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Sugawara WS · CC + Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 220,
+     "head": "CC vs Receive",
+     "text": "replacement −28 %",
+     "color": "r",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 340,
+     "head": "CC vs Quick",
+     "text": "replacement −18 %",
+     "color": "r",
+     "atF": 0.38
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 460,
+     "head": "CC vs Power",
+     "text": "replacement −18 %",
+     "color": "r",
+     "atF": 0.45999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 580,
+     "head": "CC vs Block",
+     "text": "replacement −19 %",
+     "color": "r",
+     "atF": 0.54
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 220,
+     "head": "Peak attack",
+     "text": "—",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 350,
+     "head": "Peak defense",
+     "text": "—",
+     "color": "b",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 520,
+     "text": "PULL",
+     "red": false,
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Komi from School Festival, the libero for morale teams. Expected on Global around April 14. Komi profits from every Team Morale player in your lineup: more morale, more Receive and Save, and with four or more of them, his receives are always critical. In Awakening his ultimate receive has no cooldown, and it is extra strong against power spikes.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Komi ScF · ≈ Apr 14"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 215,
+     "head": "Skill 1",
+     "text": "+10 morale and +7 % Receive and Save per Team Morale player; critical receives at 4+",
+     "w": 1060,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 378,
+     "head": "Skill 2",
+     "text": "Save 200 %, critical in Awakening; first save after a block is PERFECT",
+     "w": 1060,
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 541,
+     "head": "Skill 3",
+     "text": "Leaving Awakening resets his Ultimate; in Awakening no cooldown; Spirit up to +180 %",
+     "w": 1060,
+     "color": "",
+     "atF": 0.44999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 704,
+     "head": "Skill 4",
+     "text": "Receive 310 %; +120 % against power spikes, +60 % against quick spikes",
+     "w": 1060,
+     "color": "p",
+     "atF": 0.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Resonance four is his most valuable part: every time he touches the ball, the next spiker gets two hundred percent extra power. Club Contest: against Receive, Libero (for S), the best replacement costs 16 percent; against Quick, Libero (for OP), the best replacement costs 19 percent; against Power, Libero (for S), the best replacement costs 13 percent; against Block, Libero (for WS), the best replacement costs 12 percent. In Peak he adds 21 points in attack, tier S, and 40 points in defense, tier S. Verdict: pull.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Komi ScF · CC + Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 220,
+     "head": "CC vs Receive",
+     "text": "replacement −16 %",
+     "color": "r",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 340,
+     "head": "CC vs Quick",
+     "text": "replacement −19 %",
+     "color": "r",
+     "atF": 0.38
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 460,
+     "head": "CC vs Power",
+     "text": "replacement −13 %",
+     "color": "r",
+     "atF": 0.45999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 580,
+     "head": "CC vs Block",
+     "text": "replacement −12 %",
+     "color": "r",
+     "atF": 0.54
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 220,
+     "head": "Peak attack",
+     "text": "+21 · tier S",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 350,
+     "head": "Peak defense",
+     "text": "+40 · tier S",
+     "color": "b",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 520,
+     "text": "PULL",
+     "red": false,
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Konoha from School Festival, an opposite who supports defense and attack. Expected on Global around March 31. Konoha collects Spirited stacks during Awakening. With fewer than four stacks his defense is always critical. With four or more he gets one hundred fifty percent Strength, and his ultimate spike becomes critical without cooldown. He also gives the team up to forty percent Defense Technique from morale.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Konoha ScF · ≈ Mar 31"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5506,
+     "name": "KONOHA",
+     "sub": "SP · SCHOOL FESTIVAL",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 215,
+     "head": "Skill 1",
+     "text": "Spirited stacks in Awakening (+100 Power Attack each); team Defense up to +40 %",
+     "w": 1060,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 378,
+     "head": "Skill 2",
+     "text": "Receive 200 %; in Awakening it is an Ultimate and +200 % power",
+     "w": 1060,
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 541,
+     "head": "Skill 3",
+     "text": "Below 4 stacks: critical defense +100 %; from 4 stacks +150 % Strength",
+     "w": 1060,
+     "color": "",
+     "atF": 0.44999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 704,
+     "head": "Skill 4",
+     "text": "Power spike 310 %; at 4+ stacks always critical, no cooldown, uses 4 stacks",
+     "w": 1060,
+     "color": "p",
+     "atF": 0.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Resonance four starts him with four stacks, so his strong mode is on from the first rally. Resonance two adds one hundred percent touch power per stack. Club Contest: against Receive, Pos 2, out after rally 4, the best replacement costs 6 percent; against Quick, Pos 3, out after rally 3, the best replacement costs 12 percent. In Peak he adds 9 points in attack, tier B, and 12 points in defense, tier B. Verdict: pull.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Konoha ScF · CC + Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 220,
+     "head": "CC vs Receive",
+     "text": "replacement −6 %",
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 340,
+     "head": "CC vs Quick",
+     "text": "replacement −12 %",
+     "color": "r",
+     "atF": 0.38
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 220,
+     "head": "Peak attack",
+     "text": "+9 · tier B",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 350,
+     "head": "Peak defense",
+     "text": "+12 · tier B",
+     "color": "b",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 520,
+     "text": "PULL",
+     "red": false,
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Aran from Winter Sports, a power ace who trades stamina for strength. Expected on Global around June 23. Aran gives himself a debuff every round that costs stamina, and recovering stamina makes him stronger: every twenty points recovered add twenty percent Power Attack, up to three hundred twenty percent. Low stamina also makes his serve critical and adds Strength to his ultimate.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Aran WS · ≈ Jun 23"
+    },
+    {
+     "kind": "photo",
+     "x": 1300,
+     "y": 200,
+     "w": 460,
+     "h": 520,
+     "src": "photo/5703.webp",
+     "label": "Aran",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 215,
+     "head": "Skill 1",
+     "text": "+16 % Power Attack; gains Bold and Carefree stacks that cost stamina",
+     "w": 1060,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 378,
+     "head": "Skill 2",
+     "text": "Jump serve 160 %; critical below 60 stamina",
+     "w": 1060,
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 541,
+     "head": "Skill 3",
+     "text": "Serves add stacks; every 20 stamina recovered = +20 % Power Attack, up to 320 %",
+     "w": 1060,
+     "color": "",
+     "atF": 0.44999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 704,
+     "head": "Skill 4",
+     "text": "Power spike 320 %; +100 % Strength below 40 stamina",
+     "w": 1060,
+     "color": "p",
+     "atF": 0.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Resonance two keeps his stamina above twenty-five. Resonance four spends twenty stamina on every spike for three hundred percent extra power. With Sugawara from Winter Sports he forms a bond that pays off when your specialty counters the boss. Club Contest: against Receive, Pos 4, out after rally 2, the best replacement costs 10 percent. In Peak he adds almost nothing in attack, and 13 points in defense, tier A. Verdict: maybe, only if you play the matching team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Aran WS · CC + Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 220,
+     "head": "CC vs Receive",
+     "text": "replacement −10 %",
+     "color": "r",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 220,
+     "head": "Peak attack",
+     "text": "—",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 350,
+     "head": "Peak defense",
+     "text": "+13 · tier A",
+     "color": "b",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 520,
+     "text": "MAYBE",
+     "red": false,
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Kuroo from School Flag, Nekoma's captain with MAINTAIN stacks. Expected on Global around February 17. Kuroo gains MAINTAIN stacks for every Nekoma player on court, and each stack adds twenty percent touch power. In the game, one random teammate shares the stacks with him. With four or more, his defense is always critical, and his ultimate block resets its own cooldown when it is not perfect.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Kuroo Flag · ≈ Feb 17"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 6001,
+     "name": "KUROO",
+     "sub": "SP · SCHOOL FLAG",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 215,
+     "head": "Skill 1",
+     "text": "MAINTAIN stacks per Nekoma player: +20 % touch power each",
+     "w": 1060,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 378,
+     "head": "Skill 2",
+     "text": "Receive 180 %; perfect receives give the team +2000 Set",
+     "w": 1060,
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 541,
+     "head": "Skill 3",
+     "text": "MAINTAIN adds Techniques; 4+ stacks: critical defense; extra save skill 350 %",
+     "w": 1060,
+     "color": "",
+     "atF": 0.44999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 704,
+     "head": "Skill 4",
+     "text": "Block 340 %; if not perfect: cooldown reset and +60 %",
+     "w": 1060,
+     "color": "p",
+     "atF": 0.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Resonance four lends half of his Strength and Spirit to the team, up to sixty percent, and makes his own attacks critical. Club Contest: against Power, Pos 3, out after rally 1, the best replacement costs 8 percent. In Peak he adds 10 points in attack, tier B, and 5 points in defense, tier C. Verdict: maybe, only if you play the matching team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Kuroo Flag · CC + Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 220,
+     "head": "CC vs Power",
+     "text": "replacement −8 %",
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 220,
+     "head": "Peak attack",
+     "text": "+10 · tier B",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 350,
+     "head": "Peak defense",
+     "text": "+5 · tier C",
+     "color": "b",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 520,
+     "text": "MAYBE",
+     "red": false,
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Kita from Fireworks Festival, a debuff captain who turns Tranquil stacks into strength. On Global from January 6. Kita plays with debuffs. He puts Tranquil on both teams, which lowers Awareness and Reflex. Every time your side loses a debuff, he gains a Defense stack, and those stacks raise his receives and your players' Strength. He can never land a critical, so he lives from flat power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Kita FF · Jan 6"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5304,
+     "name": "KITA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 215,
+     "head": "Skill 1",
+     "text": "Receive and Save up to +180 % from Defense Technique; 5 Tranquil on both sides",
+     "w": 1060,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 378,
+     "head": "Skill 2",
+     "text": "Save 200 %; +1 Tranquil on both sides; debuffed allies get +10 % Techniques",
+     "w": 1060,
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 541,
+     "head": "Skill 3",
+     "text": "Every debuff your side loses gives Defense stacks: receive power and Strength",
+     "w": 1060,
+     "color": "",
+     "atF": 0.44999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 704,
+     "head": "Skill 4",
+     "text": "Receive 320 %; removes one stack of every debuff; +15 % Techniques",
+     "w": 1060,
+     "color": "p",
+     "atF": 0.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Resonance four clears all debuffs after his first round, drops Awareness by one hundred percent but adds sixty percent Strength, and cuts his ultimate cooldown by eight crossings. Resonance two adds Strength and Spirit to debuffed players. Club Contest: against Quick, Pos 5, out after rally 2, the best replacement costs 7 percent. In Peak he adds almost nothing in attack, and almost nothing in defense. Verdict: maybe, only if you play the matching team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Kita FF · CC + Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 220,
+     "head": "CC vs Quick",
+     "text": "replacement −7 %",
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 220,
+     "head": "Peak attack",
+     "text": "—",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 350,
+     "head": "Peak defense",
+     "text": "—",
+     "color": "b",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 520,
+     "text": "MAYBE",
+     "red": false,
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Yamaguchi from Halloween, a pinch server who powers up from the bench. Expected on Global around May 12. Yamaguchi collects Effort stacks on the bench every time anyone uses an ultimate. When he comes in, they become serve power. His ultimate serve is always critical, and the player who receives it cannot use ultimates while he stays on court.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Yamaguchi Hw · ≈ May 12"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "sub": "SP · HALLOWEEN",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 215,
+     "head": "Skill 1",
+     "text": "+24 % Serve and Receive; Effort stacks from the bench",
+     "w": 1060,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 378,
+     "head": "Skill 2",
+     "text": "Receive 180 %",
+     "w": 1060,
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 541,
+     "head": "Skill 3",
+     "text": "Effort turns into Serve power; scoring on his serve: +20 % Techniques for the match",
+     "w": 1060,
+     "color": "",
+     "atF": 0.44999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 704,
+     "head": "Skill 4",
+     "text": "Jump float serve 320 %, always critical; receiver can't use Ultimates",
+     "w": 1060,
+     "color": "p",
+     "atF": 0.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Resonance two is why he sits on the bench in our teams: while his serve skill is ready, even from the bench, your players get ten percent Attack and Defense Technique. Club Contest: against Receive, bench only, the best replacement costs 3 percent; against Quick, bench only, the best replacement costs 3 percent; against Power, bench only, the best replacement costs 4 percent; against Block, bench only, the best replacement costs 3 percent. In Peak he adds almost nothing in attack, and 4 points in defense, tier C. Verdict: maybe, only if you play the matching team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Yamaguchi Hw · CC + Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 220,
+     "head": "CC vs Receive",
+     "text": "replacement −3 %",
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 340,
+     "head": "CC vs Quick",
+     "text": "replacement −3 %",
+     "color": "",
+     "atF": 0.38
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 460,
+     "head": "CC vs Power",
+     "text": "replacement −4 %",
+     "color": "",
+     "atF": 0.45999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 580,
+     "head": "CC vs Block",
+     "text": "replacement −3 %",
+     "color": "",
+     "atF": 0.54
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 220,
+     "head": "Peak attack",
+     "text": "—",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 350,
+     "head": "Peak defense",
+     "text": "+4 · tier C",
+     "color": "b",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 520,
+     "text": "MAYBE",
+     "red": false,
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Hanamaki from Blazing Beach, a morale engine that also receives. On Global from December 23. His whole kit feeds Team Morale. Before your side awakens, every round gives twenty morale plus fifteen percent Attack and Defense Technique. His set and his ultimate receive add even more morale, and inside Awakening the set buffs your spikers instead.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Hanamaki BB · Dec 23"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5206,
+     "name": "HANAMAKI",
+     "sub": "SP · BLAZING BEACH",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 215,
+     "head": "Skill 1",
+     "text": "+15 % Defense Technique; Set and Receive up when Awakening starts or ends",
+     "w": 1060,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 378,
+     "head": "Skill 2",
+     "text": "Set 180 %; +20 morale, or +10 % Power and Quick Attack in Awakening",
+     "w": 1060,
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 541,
+     "head": "Skill 3",
+     "text": "+20 morale and +15 % Attack and Defense Technique each round before Awakening",
+     "w": 1060,
+     "color": "",
+     "atF": 0.44999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 704,
+     "head": "Skill 4",
+     "text": "Receive 300 %; +20 morale before the first Awakening, stronger after it",
+     "w": 1060,
+     "color": "p",
+     "atF": 0.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Resonance two turns his set into an ultimate once your team has gained two hundred morale. Resonance four is the big one: right after he enters, your side gets one hundred fifty morale at once. With Ushijima and Shirabu from Blazing Beach he also has a bond. Club Contest: against Quick, Pos 4, out after rally 1, the best replacement costs 2 percent. In Peak he adds 8 points in attack, tier B, and 3 points in defense, tier C. Verdict: maybe, only if you play the matching team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Hanamaki BB · CC + Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 220,
+     "head": "CC vs Quick",
+     "text": "replacement −2 %",
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 220,
+     "head": "Peak attack",
+     "text": "+8 · tier B",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 350,
+     "head": "Peak defense",
+     "text": "+3 · tier C",
+     "color": "b",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 520,
+     "text": "MAYBE",
+     "red": false,
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Tsukishima from Halloween, a blocker who collects intel. Expected on Global around April 28. Tsukishima gains Intel with every touch and spends it at round end for up to three hundred percent touch power. His Impatient debuff lowers the opponent's Strength. In rounds where your side uses a serve skill, his ultimate block does not go on cooldown.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Tsukishima Hw · ≈ Apr 28"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 6101,
+     "name": "TSUKISHIMA",
+     "sub": "SP · HALLOWEEN",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 215,
+     "head": "Skill 1",
+     "text": "Intel stack per touch: +2.5 % Quick Attack and Block; criticals give Impatient",
+     "w": 1060,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 378,
+     "head": "Skill 2",
+     "text": "Quick spike 320 %; +3000 Quick Attack when your side receives",
+     "w": 1060,
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 541,
+     "head": "Skill 3",
+     "text": "Intel turns into up to +300 % touch power; serve rounds: block without cooldown",
+     "w": 1060,
+     "color": "",
+     "atF": 0.44999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 704,
+     "head": "Skill 4",
+     "text": "Block 340 %; resets when a teammate uses a block Ultimate",
+     "w": 1060,
+     "color": "p",
+     "atF": 0.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Resonance four gives one hundred percent Spirit and Strength once his cooldowns are changed, for example by the Hinata Jazz bond, which also cuts his ultimate by eight crossings. Club Contest: he is in none of Japan's four best teams. In Peak he adds 5 points in attack, tier C, and 6 points in defense, tier C. Verdict: maybe, only if you play the matching team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Tsukishima Hw · CC + Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "CC",
+     "text": "not in Japan's best teams",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 220,
+     "head": "Peak attack",
+     "text": "+5 · tier C",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 350,
+     "head": "Peak defense",
+     "text": "+6 · tier C",
+     "color": "b",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 520,
+     "text": "MAYBE",
+     "red": false,
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Yaku from Fireworks Festival, a libero who turns normal receives into perfect ones. On Global from December 23. Yaku's key skill is Gap-Filling Receive: while he is on court, every normal receive of your team becomes perfect, and the first save of each round is always perfect. Perfect touches give him Analysis stacks, and his ultimate cashes them in for stamina and two thousand Receive for the whole team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Yaku FF · Dec 23"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5303,
+     "name": "YAKU",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 215,
+     "head": "Skill 1",
+     "text": "+15 % Receive; Analysis stacks on every perfect touch",
+     "w": 1060,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 378,
+     "head": "Skill 2",
+     "text": "Set 190 %, always critical after a perfect receive; +30 % Spirit while ready",
+     "w": 1060,
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 541,
+     "head": "Skill 3",
+     "text": "Normal receives become PERFECT; first save each round is PERFECT",
+     "w": 1060,
+     "color": "",
+     "atF": 0.44999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 704,
+     "head": "Skill 4",
+     "text": "Receive 310 %; at 3+ Analysis: team heals 10 Stamina and gets +2000 Receive",
+     "w": 1060,
+     "color": "p",
+     "atF": 0.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Resonance four starts him with five stacks, and later gives the whole team thirty percent Defense and then Attack Technique. His bond partner is Terushima from Fireworks Festival. Club Contest: he is in none of Japan's four best teams. In Peak he adds 21 points in attack, tier S, and 14 points in defense, tier A. Verdict: skip.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Yaku FF · CC + Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "CC",
+     "text": "not in Japan's best teams",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 220,
+     "head": "Peak attack",
+     "text": "+21 · tier S",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 350,
+     "head": "Peak defense",
+     "text": "+14 · tier A",
+     "color": "b",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 520,
+     "text": "SKIP",
+     "red": true,
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Suna from Fireworks Festival, a slow starter who explodes later. Expected on Global around January 20. Suna starts every match with ten stacks of Slacking Off, which lowers his Quick Attack. He loses one per round. Each lost stack raises his Quick Attack, and once he is below three stacks, his ultimate spike ignores blocks. While he still has the debuff, his blocks are always critical.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Suna FF · ≈ Jan 20"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5305,
+     "name": "SUNA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 215,
+     "head": "Skill 1",
+     "text": "Starts with 10 Slacking Off; each lost stack gives +200 Quick Attack",
+     "w": 1060,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 378,
+     "head": "Skill 2",
+     "text": "Block 200 %, +20 % per Slacking Off stack",
+     "w": 1060,
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 541,
+     "head": "Skill 3",
+     "text": "+30 % Quick Attack, +3000 Block; blocks are critical while debuffed",
+     "w": 1060,
+     "color": "",
+     "atF": 0.44999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 704,
+     "head": "Skill 4",
+     "text": "Quick spike 340 %; below 3 stacks it ignores blocks and gets +60 %",
+     "w": 1060,
+     "color": "p",
+     "atF": 0.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Resonance two makes his ultimate always critical, and every lost stack adds fifty percent power to the next spike. Resonance four keeps him at three stacks, so his blocks stay critical and he gets one hundred fifty percent Strength. Club Contest: he is in none of Japan's four best teams. In Peak he adds 7 points in attack, tier B, and almost nothing in defense. Verdict: skip.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Suna FF · CC + Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "CC",
+     "text": "not in Japan's best teams",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 220,
+     "head": "Peak attack",
+     "text": "+7 · tier B",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 350,
+     "head": "Peak defense",
+     "text": "—",
+     "color": "b",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 520,
+     "text": "SKIP",
+     "red": true,
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Terushima from Fireworks Festival, a power spiker who feeds on perfect touches. Expected on Global around February 3. Terushima wants perfect touches. Every perfect receive or save makes him stronger, and every touch of your team gives a Fun stack. At round end the stacks turn into up to three hundred percent extra touch power. His ultimate is a rebound that removes the opponent's block power.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Terushima FF · ≈ Feb 3"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 5306,
+     "name": "TERUSHIMA",
+     "sub": "SP · FIREWORKS FESTIVAL",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 215,
+     "head": "Skill 1",
+     "text": "+5 % Power Attack and Save per perfect receive or save; Fun stacks per touch",
+     "w": 1060,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 378,
+     "head": "Skill 2",
+     "text": "Save 180 %; next spike +50 % power",
+     "w": 1060,
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 541,
+     "head": "Skill 3",
+     "text": "After his Ultimate the next save is PERFECT; Fun stacks turn into touch power up to 300 %",
+     "w": 1060,
+     "color": "",
+     "atF": 0.44999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 704,
+     "head": "Skill 4",
+     "text": "Rebound 300 %; opponent's block power −100 %, block result PERFECT",
+     "w": 1060,
+     "color": "p",
+     "atF": 0.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Resonance two adds fifty percent Awareness and up to one hundred percent Power Attack. Resonance four gives one hundred fifty percent Strength after a perfect set. His bond with Yaku fits well, because Yaku makes receives perfect. Club Contest: he is in none of Japan's four best teams. In Peak he adds almost nothing in attack, and 12 points in defense, tier B. Verdict: skip.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Terushima FF · CC + Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "CC",
+     "text": "not in Japan's best teams",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 220,
+     "head": "Peak attack",
+     "text": "—",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 350,
+     "head": "Peak defense",
+     "text": "+12 · tier B",
+     "color": "b",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 520,
+     "text": "SKIP",
+     "red": true,
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Sawamura from School Flag, Karasuno's captain with Fly stacks. Expected on Global around March 3. Daichi is the Karasuno version of Kuroo. He gains a Fly stack for every Karasuno player. Each stack adds Power Attack and Receive, and every touch boosts your players' basic stats. With six stacks, all your ultimates come two crossings sooner.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Sawamura Flag · ≈ Mar 3"
+    },
+    {
+     "kind": "card",
+     "x": 1300,
+     "y": 200,
+     "id": 6002,
+     "name": "SAWAMURA",
+     "sub": "SP · SCHOOL FLAG",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 215,
+     "head": "Skill 1",
+     "text": "Fly stacks per Karasuno player: +500 Power Attack and Receive each",
+     "w": 1060,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 378,
+     "head": "Skill 2",
+     "text": "Power spike 200 %, +20 % per Fly stack",
+     "w": 1060,
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 541,
+     "head": "Skill 3",
+     "text": "Fly boosts team stats; 4+: +20 % Techniques; 6+: Ultimate cooldowns −2",
+     "w": 1060,
+     "color": "",
+     "atF": 0.44999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 704,
+     "head": "Skill 4",
+     "text": "Receive 340 %, +20 % per Fly stack; critical above 4 stacks",
+     "w": 1060,
+     "color": "p",
+     "atF": 0.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Resonance four lets Karasuno players get back buffs they use up, which is strong with Tsukishima or Yamaguchi from Halloween. Club Contest: he is in none of Japan's four best teams. In Peak he adds almost nothing in attack, and 3 points in defense, tier D. Verdict: skip.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Sawamura Flag · CC + Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "CC",
+     "text": "not in Japan's best teams",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 220,
+     "head": "Peak attack",
+     "text": "—",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 350,
+     "head": "Peak defense",
+     "text": "+3 · tier D",
+     "color": "b",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 520,
+     "text": "SKIP",
+     "red": true,
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Sakusa from Winter Break, a perfectionist who grows from debuffs. Expected on Global around May 26. Sakusa puts the Germaphobe debuff on both teams whenever a touch is not perfect. Each debuff he loses gives him a Self-Discipline stack. With more than ten stacks his spike becomes an ultimate with three hundred percent extra power, and above twenty he gains six thousand Power Attack.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Sakusa WB · ≈ May 26"
+    },
+    {
+     "kind": "photo",
+     "x": 1300,
+     "y": 200,
+     "w": 460,
+     "h": 520,
+     "src": "photo/5604.webp",
+     "label": "Sakusa",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 215,
+     "head": "Skill 1",
+     "text": "+24 % Power Attack and Receive; every non-perfect touch gives Germaphobe to everyone",
+     "w": 1060,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 378,
+     "head": "Skill 2",
+     "text": "Power spike 240 %; Self-Discipline adds Power Attack",
+     "w": 1060,
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 541,
+     "head": "Skill 3",
+     "text": "Each lost debuff = Self-Discipline stack; at 10+ his spike is an Ultimate with +300 %",
+     "w": 1060,
+     "color": "",
+     "atF": 0.44999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 704,
+     "head": "Skill 4",
+     "text": "Receive 320 %; critical and +60 % if he got a debuff this rally",
+     "w": 1060,
+     "color": "p",
+     "atF": 0.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Resonance four turns every Self-Discipline stack into receive power and Strength. His bond partner is Komori, who removes debuffs all the time. Club Contest: he is in none of Japan's four best teams. In Peak he adds 5 points in attack, tier C, and almost nothing in defense. Verdict: skip.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Sakusa WB · CC + Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "CC",
+     "text": "not in Japan's best teams",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 220,
+     "head": "Peak attack",
+     "text": "+5 · tier C",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 350,
+     "head": "Peak defense",
+     "text": "—",
+     "color": "b",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 520,
+     "text": "SKIP",
+     "red": true,
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Komori from Winter Break, a setting libero for debuff teams. Expected on Global around June 9. Komori is a libero who sets. After his set, a spiker with a debuff always lands a critical. His receive and his passive constantly add and remove debuffs, and every debuffed player who touches the ball gets Strength and Spirit.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Komori WB · ≈ Jun 9"
+    },
+    {
+     "kind": "photo",
+     "x": 1300,
+     "y": 200,
+     "w": 460,
+     "h": 520,
+     "src": "photo/5605.webp",
+     "label": "Komori",
+     "atF": 0.02,
+     "rot": 3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 215,
+     "head": "Skill 1",
+     "text": "+3000 Set and Receive; debuffed spikers get critical spikes after his set",
+     "w": 1060,
+     "color": "",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 378,
+     "head": "Skill 2",
+     "text": "Receive 200 %; removes one debuff and adds Germaphobe",
+     "w": 1060,
+     "color": "",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 541,
+     "head": "Skill 3",
+     "text": "+5000 Set; debuffed allies get Strength and Spirit and lose a debuff",
+     "w": 1060,
+     "color": "",
+     "atF": 0.44999999999999996
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 704,
+     "head": "Skill 4",
+     "text": "Set 300 %; if he has a debuff: debuffs removed, cooldown reset, +80 %",
+     "w": 1060,
+     "color": "p",
+     "atF": 0.6
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Resonance four gives your team sixty percent Spirit at round start and sixty percent Strength at round end. Resonance two adds spike power for every debuff your players received. Club Contest: he is in none of Japan's four best teams. In Peak he adds 15 points in attack, tier A, and 7 points in defense, tier B. Verdict: skip.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Komori WB · CC + Peak"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 240,
+     "head": "CC",
+     "text": "not in Japan's best teams",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 220,
+     "head": "Peak attack",
+     "text": "+15 · tier A",
+     "color": "b",
+     "atF": 0.6
+    },
+    {
+     "kind": "chip",
+     "x": 1000,
+     "y": 350,
+     "head": "Peak defense",
+     "text": "+7 · tier B",
+     "color": "b",
+     "atF": 0.7
+    },
+    {
+     "kind": "stamp",
+     "x": 1000,
+     "y": 520,
+     "text": "SKIP",
+     "red": true,
+     "atF": 0.9
+    }
+   ],
+   "focus": true
+  },
+  {
+   "say": "Summary. Pull: Bokuto from School Festival, Sugawara from Winter Sports, Komi from School Festival and Konoha from School Festival. Maybe: Aran, Kuroo, Kita, Yamaguchi, Hanamaki and Tsukishima. Everyone else you can skip and save for the next must-have. See you on the court!",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 110,
+     "text": "Summary"
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 250,
+     "head": "Pull",
+     "text": "Bokuto ScF · Sugawara WS · Komi ScF · Konoha ScF",
+     "color": "g",
+     "w": 1500,
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 140,
+     "y": 400,
+     "head": "Maybe",
+     "text": "Aran WS · Kuroo Flag · Kita FF · Yamaguchi Hw · Hanamaki BB · Tsukishima Hw",
+     "color": "p",
+     "w": 1500,
+     "atF": 0.45
+    },
+    {
+     "kind": "logo",
+     "x": 1400,
+     "y": 600,
+     "at": 0.4,
+     "rot": 4,
+     "size": 260
+    }
+   ]
+  }
+ ],
+ "style": "v3",
+ "from": "sp-long-2026-12-13-v3"
+}

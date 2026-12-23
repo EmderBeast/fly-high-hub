@@ -114,7 +114,7 @@ for (const b of R.bonds || []) {
   add({ k: "bond", de: tc(gtDe(b.name)), en: tc(b.name), s_de: ids.map(nameDe).filter(Boolean).join(", "), s_en: ids.map(nameEn).filter(Boolean).join(", "),
     x: "", h: "wiki/bond-" + b.id, img: ids[0] ? headImg(ids[0]) : undefined });
 }
-for (const b of R.collections || []) {
+for (const b of [...(R.collections || []), ...(R.collectionsJp || [])]) {
   const nm = typeof b.name === "object" ? b.name : { en: b.name };
   const en = nm.en || Object.values(nm)[0], de = nm.de || en;
   if (!en) continue;

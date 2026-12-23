@@ -42,7 +42,9 @@ const chunks = [];
 const add = (kind, t, text, keys = "") => chunks.push({ kind, title: t, keys: (t + " " + keys).toLowerCase(), text: text.replace(/[ \t]+\n/g, "\n").trim() });
 
 const bondsOf = (id) => D.bonds.filter((b) => (b.chars || []).includes(id));
-const collOf = (id) => D.collections.filter((b) => b.chars && Object.prototype.hasOwnProperty.call(b.chars, id));
+// Kollektionen: collections gelten auf beiden Servern, collectionsJp bisher nur in Japan (wiki/lib/hfh-data.js)
+const COLLS = [...D.collections, ...(D.collectionsJp || []).map((b) => ({ ...b, jp: true }))], collJp = (b) => (b.jp ? " (only in Japan so far)" : "");
+const collOf = (id) => COLLS.filter((b) => b.chars && Object.prototype.hasOwnProperty.call(b.chars, id));
 for (const c of D.characters) {
   const n = title(c.name), r = relC[c.id], L = [];
   L.push(`${n} – ${c.rarity} ${c.pos}, school ${c.school}, specialty ${(c.specialty || []).join(", ")}`);
@@ -60,7 +62,7 @@ for (const c of D.characters) {
   const jp = jpChange((JPC.chars[c.id] || {}).rows); if (jp) L.push(jp.trim());
   const bo = bondsOf(c.id).map((b) => `${b.name} (with ${b.chars.filter((x) => x !== c.id).map(card).join(", ")})`);
   if (bo.length) L.push(`Deployment bonds (only on the court together): ${bo.join("; ")}`);
-  const co = collOf(c.id).map((b) => (b.name && (b.name.en || Object.values(b.name)[0])) || b.id);
+  const co = collOf(c.id).map((b) => ((b.name && (b.name.en || Object.values(b.name)[0])) || b.id) + collJp(b));
   L.push(co.length ? `Collection bonds (account-wide): ${co.join(", ")}` : "Collection bonds: none");
   const variant = (c.name.match(/\(([^)]+)\)/) || [])[1] || "";
   add("player", n, L.join("\n"), `${c.pos} ${c.rarity} ${c.school} ${variant} ${(r && r.n && r.n.ja) || ""}`);
@@ -68,9 +70,9 @@ for (const c of D.characters) {
 for (const m of D.memories) add("memory", `${m.name} (memory)`, `Memory ${m.name} – ${m.rarity} ${m.pos || ""}: ${fill(m.desc, m.params)} (values per star level separated by /)${spiel.memory(m.id)}${jpChange(JPC.mems[m.id])}`, "memory memories");
 for (const c of D.coaches) add("coach", `${c.name} (coach)`, `Coach ${c.name}, ${c.school}: ${fill(c.desc, c.params)} (values per level separated by /)`, "coach coaches " + c.school);
 for (const b of D.bonds) add("bond", `${b.name} (bond: ${b.chars.map(cname).join(" + ")})`, `Deployment bond ${b.name} – exactly these cards: ${b.chars.map(card).join(" + ")}. Other versions of the same characters do NOT activate it. Works only while all of them are on the court (not from the bench). Effect: ${fill(b.desc, b.params)} (values per bond star 1–5 separated by /)${spiel.bond(b.id)}${jpChange(JPC.bonds[b.id])}`, "bond bonds " + b.chars.map(cname).join(" "));
-for (const b of D.collections) {
+for (const b of COLLS) {
   const nm = (b.name && (b.name.en || Object.values(b.name)[0])) || String(b.id);
-  add("collection", `${nm} (collection: ${Object.keys(b.chars || {}).map((id) => cname(+id)).join(" + ")})`, `Collection bond ${nm}: cards ${Object.entries(b.chars || {}).map(([id, st]) => card(+id) + (st ? " (" + st + ")" : "")).join(", ")}. Account-wide, the cards do not have to play together. Bonus per collection level (flat ${D.collLevels.flat.join("/")}, percent ${D.collLevels.pct.join("/")} %) on the listed stat.`, "collection collections collection bond bonds " + Object.keys(b.chars || {}).map((id) => cname(+id)).join(" "));
+  add("collection", `${nm} (collection: ${Object.keys(b.chars || {}).map((id) => cname(+id)).join(" + ")})`, `Collection bond ${nm}${collJp(b)}: cards ${Object.entries(b.chars || {}).map(([id, st]) => card(+id) + (st ? " (" + st + ")" : "")).join(", ")}. Account-wide, the cards do not have to play together. Bonus per collection level (flat ${D.collLevels.flat.join("/")}, percent ${D.collLevels.pct.join("/")} %) on the listed stat.`, "collection collections collection bond bonds " + Object.keys(b.chars || {}).map((id) => cname(+id)).join(" "));
 }
 for (const [s, txt] of Object.entries(D.schools || {})) add("school", `${s} (school)`, `School bonus of ${s}: ${txt}. Players of ${s}: ${D.characters.filter((c) => c.school === s).map((c) => title(c.name)).join(", ")}`, "school schools school bonus schulbonus schule team bonus " + s);
 
@@ -103,7 +105,7 @@ for (const [s, txt] of Object.entries(D.schools || {})) add("school", `${s} (sch
 ` +
     `1. Deployment bonds (${D.bonds.length} in the game; some names exist several times for different card pairs, e.g. one per version, on the hub page simply "bonds"): a named effect between 2–3 specific CARDS. It is tied to exactly those cards, not to the character: e.g. ${ex.name} needs ${ex.chars.map(card).join(" + ")}; other versions of the same characters do not activate it. It works only while all its cards are on the court. Each bond has stars 1–5; the values per star are separated by / in the bond text. Types: combo skills (one card sets, the other spikes with X % of a stat, like a free extra attack) and passive buffs (stat %, Team Morale, Stamina). The wiki shows them under "Deployment bonds" on every player page and in the Bonds tab. In the CC and Peak simulators you set the stars per bond (buttons 1 to 5 under the court, in the player window and in the Team Coach); the Peak meta "?" lists the active bonds of each team.
 ` +
-    `2. Collection bonds (${D.collections.length}): sets of cards with one stat each. Account-wide: the cards only have to be owned, they do not have to play. Collection level 0–5 gives flat ${D.collLevels.flat.join("/")} and percent ${D.collLevels.pct.join("/")} % on that stat. In the simulators there is one setting "level of the collection bonds".
+    `2. Collection bonds (${D.collections.length}${COLLS.length > D.collections.length ? `, plus ${COLLS.length - D.collections.length} only in Japan so far` : ""}): sets of cards with one stat each. Account-wide: the cards only have to be owned, they do not have to play. Collection level 0–5 gives flat ${D.collLevels.flat.join("/")} and percent ${D.collLevels.pct.join("/")} % on that stat. In the simulators there is one setting "level of the collection bonds".
 ` +
     `3. School bonus: 4 or more players of the same school on the court give a school effect (e.g. Karasuno: ${D.schools.Karasuno || "Power and Quick ATK +10 %"}).
 ` +
