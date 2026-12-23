@@ -54,5 +54,7 @@ jobs:
         run: |
           node tools/hub/teamfit-test.cjs
           node tools/hub/teamfit-page-test.cjs .
+      - name: Wiki start page stays light (no video player, no engine, KB limit before the first touch)
+        run: node tools/hub/leicht-wiki-test.cjs .
       - name: Smoke test
         run: node tools/smoke/smoke.cjs .
