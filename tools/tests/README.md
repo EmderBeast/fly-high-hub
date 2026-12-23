@@ -13,6 +13,7 @@ eine Liste: was ist je Spielserver schon in echten Matches gesehen worden, was n
 | `fake.cjs` | baut künstliche Matches für Tests. Echte Mitschnitte gehören nie ins Repo (die Seite ist öffentlich). |
 | `test.mjs` | Tests für Liste, Prüfer und Dienst: `node tools/tests/test.mjs` |
 | `zug-test.mjs` | ein Match wird in einem Zug fertig: Ausfall an jeder Stelle, 40 Freigaben auf einmal, Aufrufe zugleich. `node --no-warnings tools/tests/zug-test.mjs` |
+| `lesen-test.mjs` | gerechnet wird nur nach einer Änderung, sonst liest ein Abruf ein paar Zeilen, und jede Instanz sagt trotzdem immer den neuesten Stand. Wer Zählung, Belege, Punkte oder Gesamtstand ändert, nimmt dafür `change()` aus `functions/api/client/tests.js`. `node --no-warnings tools/tests/lesen-test.mjs` |
 
 Dienst: `functions/api/client/tests.js` (Liste, Zählung, eigener Stand, Melden) und `functions/api/bot/tests.js`
 (Warteschlange, Ergebnis, Auskunft, Rangliste, Vergabe von Hand; nur für den Bot).

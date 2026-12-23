@@ -15,6 +15,7 @@ const MAY = [
   ["client_seen_srv", /^SELECT ls, code FROM client_seen_srv$/, "eine Zeile je benanntem Spielserver"],
   ["st_items", /^SELECT (srv, )?k, n FROM st_items/, "eine Zeile je Eintrag der Testliste"],
   ["st_notes", /WHERE posted IS NULL/, "eine Zeile je Punkteabzug"],
+  ["st_texts", /^DELETE FROM st_texts WHERE t </, "eine Handvoll fertiger Texte (je Spielserver einer am Tag)"],
   ["caps", /^INSERT INTO caps/, "Clips von App-Nutzern: wenige große Dateien"],
   ["bot_rank", /FROM bot_rank WHERE joined = 1/, "wer bei der Rangliste im Discord mitmacht"],
   // nur ein kleiner, offener Teil
@@ -31,7 +32,8 @@ const MAY = [
   ["client_board", /ROW_NUMBER\(\) OVER \(ORDER BY b\.value DESC/, "von unten und nach Namen: eine Minute gemerkt"],
   ["client_board_week", /^SELECT COUNT\(\*\) AS total, json_group_object/, "Plätze der Region für alle Clubs zusammen: 5 Minuten gemerkt"],
   ["client_wars", /k CROSS JOIN client_board_week|AND club IN \(SELECT club FROM client_wars/, "alle Teilnehmer des Monats: 30 Sekunden gemerkt"],
-  ["st_ledger", /GROUP BY uid/, "Punktestände aller Tester: Liste eine Minute, Plätze zehn Minuten gemerkt"],
+  ["st_ledger", /GROUP BY uid/, "Punktestände aller Tester: Liste eine Minute gemerkt, Plätze nur nach einer Änderung (st_texts)"],
+  ["st_ledger", /^SELECT COUNT\(DISTINCT uid\) AS u/, "wie viele mitgemacht haben: nur nach einer Änderung (st_texts)"],
   // selten oder nur für Emder
   ["st_ledger", /^SELECT (l\.uid, l\.k|id, uid, k, pts FROM)/, "Punkteabzug: Vorschau für Emder, und nach einem neuen Gesamtstand des Prüfers"],
   ["client_badges", /WHERE data LIKE/, "Siegerclub für die Discord-Rolle: eine Zeile je Konto, das einmal auf dem Treppchen stand"],

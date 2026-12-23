@@ -23,7 +23,7 @@ import { isBot } from "../../../chat-api/bot.js";
 import { isAdmin, noTable } from "../../../chat-api/token.js";
 import { memo } from "../../../chat-api/memo.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
-import { ensure, json, err, loadList, applyScan, decide, diag, points, topList, resetMemo, verifyOn, revoke } from "../client/tests.js";
+import { ensure, json, err, loadList, applyScan, decide, diag, topList, change, verifyOn, revoke } from "../client/tests.js";
 
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
 const discordOf = uid => (/^d\d{15,21}$/.test(uid || "") ? uid.slice(1) : null);
@@ -65,11 +65,13 @@ export async function onRequest({ request: req, env }) {
         const none = e => { if (/no such (table|column)/i.test(String(e && e.message))) return []; throw e; };   // noch nie ein Match hochgeladen
         const items = await unchecked(db).catch(none);
         // Server erst später benannt (Spalte srv aus /api/client/seen nachgetragen): noch einmal vorlegen, dann zählt das Match. Gibt es keine,
-        // wird erst nach 10 Minuten wieder nachgesehen
-        const late = items.length ? [] : await LATE.get(db, "late", async () => (await db.prepare(`SELECT s.id, s.t, s.kind FROM st_scans x CROSS JOIN client_simdata s ON s.id = x.sid
-          WHERE x.srv = '' AND x.err = '' AND s.srv != '' ORDER BY x.sid LIMIT 15`).all().catch(none)).results || []);
-        if (late.length) LATE.drop("late");
-        items.push(...late.map(r => ({ ...r, again: 1 })));
+        // wird erst nach 10 Minuten wieder nachgesehen: dafür müssen alle Matches ohne Server gelesen werden
+        if (items.length < 15) {
+          const late = await LATE.get(db, "late", async () => (await db.prepare(`SELECT s.id, s.t, s.kind FROM st_scans x CROSS JOIN client_simdata s ON s.id = x.sid
+            WHERE x.srv = '' AND x.err = '' AND s.srv != '' ORDER BY x.sid LIMIT 15`).all().catch(none)).results || []);
+          if (late.length) LATE.drop("late");
+          items.push(...late.slice(0, 15 - items.length).map(r => ({ ...r, again: 1 })));
+        }
         return json({ items });
       }
       if (op === "pending" && q.get("every")) {   // Neubewertung (22.12.2026): jedes Match mit Belegen, auch entschiedene; seitenweise ab since
@@ -118,8 +120,7 @@ export async function onRequest({ request: req, env }) {
       }
       if (b.op === "checks") {
         const d = b.data; if (!d || typeof d.v !== "string" || !["gl", "jp"].every(s => d[s] && d[s].k && typeof d[s].k === "object")) return err("data");
-        await db.prepare(`INSERT INTO st_checks (id, v, data, t) VALUES (1, ?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET v = ?1, data = ?2, t = ?3`).bind(d.v.slice(0, 20), JSON.stringify(d), Date.now()).run();
-        resetMemo();
+        await change(db, [db.prepare(`INSERT INTO st_checks (id, v, data, t) VALUES (1, ?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET v = ?1, data = ?2, t = ?3`).bind(d.v.slice(0, 20), JSON.stringify(d), Date.now())]);
         // neu "nie belegt": Punkte zurücknehmen (höchstens AUTO_MAX Gutschriften auf einmal), Meldung schreibt der Bot
         const rv = await revoke(db, L, { emder: uid => isAdmin(uid, env) }).catch(e => { console.log("bot/tests: Punkteabzug " + (e && e.message)); return { revoked: 0 }; });   // holt der nächste Gesamtstand nach
         return json({ ok: true, v: d.v, revoked: rv.revoked, held: rv.held });
@@ -130,10 +131,12 @@ export async function onRequest({ request: req, env }) {
         if (!Number.isFinite(pts) || pts === 0 || Math.abs(pts) > 5000) return err("bad_pts");
         const k = typeof b.k === "string" && L.by.has(b.k) ? b.k : "", srv = L.srv.has(String(b.srv || "")) ? b.srv : "";
         const note = String(b.note || "").replace(/\s+/g, " ").slice(0, 200);
-        const ins = await db.prepare(`INSERT INTO st_ledger (uid, srv, k, pts, t, src, mh, note, first) VALUES (?, ?, ?, ?, ?, 'grant', '', ?, 0)`)
-          .bind("d" + did, srv, k, pts, Date.now(), note).run();
-        resetMemo();
-        return json({ ok: true, id: ins.meta.last_row_id, total: (await points(db, "d" + did)).points });
+        // dasselbe noch einmal innerhalb einer Minute heißt: der Bot hat die Antwort nicht bekommen. Dann gilt die erste Vergabe
+        const arg = ["d" + did, srv, k, pts, Date.now(), note], same = `uid = ?1 AND srv = ?2 AND k = ?3 AND pts = ?4 AND t > ?5 - 60000 AND note = ?6 AND src = 'grant'`;
+        const [, { results: [now] }] = await change(db, [
+          db.prepare(`INSERT INTO st_ledger (uid, srv, k, pts, t, src, mh, note, first) SELECT ?1, ?2, ?3, ?4, ?5, 'grant', '', ?6, 0 WHERE NOT EXISTS (SELECT 1 FROM st_ledger WHERE ${same})`).bind(...arg),
+          db.prepare(`SELECT (SELECT MAX(id) FROM st_ledger WHERE ${same}) AS id, (SELECT SUM(pts) FROM st_ledger WHERE uid = ?1) AS total`).bind(...arg)]);
+        return json({ ok: true, id: now.id, total: now.total });
       }
       return err("op");
     }

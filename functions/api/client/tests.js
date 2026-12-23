@@ -34,7 +34,7 @@ import { take } from "../../../chat-api/limit.js";
 import { tokenUid, sessionUid, noTable } from "../../../chat-api/token.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
 import { once, addColumns } from "../../../chat-api/once.js";
-import { memo } from "../../../chat-api/memo.js";
+import { memo, ready, tagOf } from "../../../chat-api/memo.js";
 const SERVERS = new Set(["gl", "na", "sea", "jp", "tw", "kr", "cn"]);
 const KINDS = new Set(["cc", "peak", "tc", "pm", "fr"]);   // pm = Practice Match, fr = Friend Challenge (19.12.2026, nur Testliste)
 // pvp_type, den der Prüfer für diese Arten sehen muss (sonst wurde ein anderes Match als Test-Match hochgeladen)
@@ -62,8 +62,10 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS st_notes (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER, text TEXT NOT NULL, users TEXT, posted INTEGER)`,
   `CREATE TABLE IF NOT EXISTS st_status (uid TEXT PRIMARY KEY, capture INTEGER, simdata INTEGER, rewards INTEGER, srv TEXT, ver TEXT, t INTEGER)`,
   `CREATE INDEX IF NOT EXISTS st_scans_open ON st_scans(sid) WHERE srv = '' AND err = ''`,
-  // Lesezeichen des Bots (functions/api/bot/tests.js): bis zu welcher Nummer jedes Match geprüft ist
-  `CREATE TABLE IF NOT EXISTS st_marks (k TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)`
+  // Merker: queue = bis zu welcher Nummer jedes Match geprüft ist (../bot/tests.js), rev = zählt jede Änderung (change)
+  `CREATE TABLE IF NOT EXISTS st_marks (k TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)`,
+  // summary, server=… und die Punktestände ohne Konto als fertiger Text (stored)
+  `CREATE TABLE IF NOT EXISTS st_texts (k TEXT PRIMARY KEY, rev INTEGER NOT NULL, t INTEGER NOT NULL, tag TEXT NOT NULL, body TEXT NOT NULL)`
 ];
 const parseKeys = s => { try { const a = JSON.parse(s); return Array.isArray(a) ? a : null; } catch (e) { return null; } };
 export const ensure = once(async db => {
@@ -79,7 +81,8 @@ export async function loadList(env, req) {
   if (listCache && Date.now() - listCache.at < 300e3) return listCache.L;
   const r = await env.ASSETS.fetch(new Request(new URL("/client/tests/list.json", req.url)));
   if (!r.ok) throw new Error("list " + r.status);
-  const L = await r.json();
+  const text = await r.text(), L = JSON.parse(text);
+  L.id = (await tagOf(text)).slice(1, 13);   // andere Liste = anderer Stand (cached)
   L.by = new Map(L.items.map(it => [it.k, it]));
   L.srv = new Map(L.servers.map(s => [s.id, s]));
   listCache = { at: Date.now(), L };
@@ -118,7 +121,7 @@ export async function reopenedAll(db, L, have, except = 0) {
     }
   }
   if (!ask.length) return out;
-  // nur nach diesen Einträgen fragen, nicht alle angenommenen Belege lesen
+  // nur diese Einträge nachschlagen: alle angenommenen Belege durchzugehen kostet mit jedem Match mehr
   const rs = await db.prepare(`SELECT json_extract(value, '$[0]') AS srv, json_extract(value, '$[1]') AS k FROM json_each(?1) c WHERE EXISTS (SELECT 1 FROM st_proofs p
     WHERE p.st = 'y' AND p.srv = json_extract(c.value, '$[0]') AND p.k = json_extract(c.value, '$[1]') AND p.t >= ?2 AND p.sid != ?3)`).bind(JSON.stringify(ask), REOPEN_FROM, except).all();
   for (const r of rs.results || []) out[r.srv].delete(r.k);
@@ -357,19 +360,15 @@ async function status(db, uid, b) {
 }
 
 // ---------- Auskunft ----------
-// Summe je Konto (absteigend), wie viele mitgemacht haben und wie viele Gutschriften es gibt. Geht einmal durch alle Gutschriften, darum
-// zehn Minuten im Speicher: die eigenen Punkte sind immer aktuell, der Platz höchstens so alt.
-const totals = db => SUMS.get(db, "totals", async () => {
-  const l = (await db.prepare(`SELECT SUM(pts) AS p, SUM(pts > 0) AS n FROM st_ledger GROUP BY uid`).all()).results || [];
-  return { sums: l.map(r => r.p).filter(p => p > 0).sort((a, b) => b - a), testers: l.filter(r => r.n > 0).length, credits: l.reduce((n, r) => n + r.n, 0) };
-});
-export async function points(db, uid) {
+/** Die Punktestände aller, der höchste zuerst (für den Platz). Dafür müssen alle Gutschriften gelesen werden, darum nur nach einer Änderung. */
+const sums = db => data(db, "sums", async () => ((await db.prepare(`SELECT SUM(pts) AS p FROM st_ledger GROUP BY uid`).all()).results || []).map(r => r.p).filter(p => p > 0).sort((a, b) => b - a));
+async function points(db, uid) {
   const month = Date.parse(day().slice(0, 7) + "-01T00:00:00Z");
   const a = await db.prepare(`SELECT COALESCE(SUM(pts), 0) AS p, COUNT(*) AS n, COALESCE(SUM(first), 0) AS f, COALESCE(SUM(CASE WHEN t >= ? THEN pts ELSE 0 END), 0) AS m FROM st_ledger WHERE uid = ?`).bind(month, uid).first();
-  return { points: a.p, month: a.m, credits: a.n, firsts: a.f, rank: a.p > 0 ? (await totals(db)).sums.filter(p => p > a.p).length + 1 : null };
+  return { points: a.p, month: a.m, credits: a.n, firsts: a.f, rank: a.p > 0 ? (await sums(db)).filter(p => p > a.p).length + 1 : null };
 }
-/** Punkteliste für den Bot: die besten seit einem Zeitpunkt. */
-export const topList = (db, since, limit) => TOP.get(db, `top|${since}|${limit}`, async () => (await db.prepare(`SELECT uid, SUM(pts) AS p, COUNT(*) AS n, SUM(first) AS f, MIN(t) AS t0 FROM st_ledger WHERE t >= ?
+/** Punkteliste für den Bot: die besten seit einem Zeitpunkt. Mit Konto-IDs, darum nur im Speicher und nie in st_texts. */
+export const topList = (db, since, limit) => TOP.get(db, `${since}|${limit}`, async () => (await db.prepare(`SELECT uid, SUM(pts) AS p, COUNT(*) AS n, SUM(first) AS f, MIN(t) AS t0 FROM st_ledger WHERE t >= ?
   GROUP BY uid HAVING p > 0 ORDER BY p DESC, t0 ASC LIMIT ?`).bind(since, limit).all()).results || []);
 // Warum ein Test aus einem Match (nicht) zählt, für die Person, die ihn gespielt hat (22.12.2026, Emders Auftrag).
 // Aus Entscheidung und Grund des Prüfers (verify_tests.py verdict). "cannot_check" = wir können es noch nicht nachrechnen,
@@ -420,7 +419,7 @@ export async function waiting(db, srv) {
   return n;
 }
 export async function summary(db, L) {
-  const today = day(), by = await allCounts(db, L), again = await reopenedAll(db, L, by), { testers, credits } = await totals(db);
+  const today = day(), by = await allCounts(db, L), again = await reopenedAll(db, L, by);
   const servers = L.servers.map(s => {
     let total = 0, done = 0, part = 0;
     for (const it of L.items) {
@@ -430,14 +429,33 @@ export async function summary(db, L) {
     }
     return { id: s.id, name: s.name, flag: s.flag, cap: s.cap, total, done, part };
   });
-  return { need: L.need, servers, testers, credits };
+  const t = await db.prepare(`SELECT COUNT(DISTINCT uid) AS u, COUNT(*) AS n FROM st_ledger WHERE pts > 0`).first();
+  return { need: L.need, servers, testers: t.u, credits: t.n };
 }
 
-// Offene Seiten, Client und Bot fragen den Stand etwa jede Minute ab: kurz im Speicher halten (chat-api/memo.js)
-const M = memo(20e3), TOP = memo(60e3), SUMS = memo(600e3);
-export const resetMemo = () => [M, TOP, SUMS].forEach(m => m.clear());
-/** Belege, Zählung oder Punkte ändern: danach rechnet die Instanz neu (auch wenn nur die Antwort der Datenbank verloren ging). */
-async function change(db, cmds) { try { return await db.batch(cmds); } finally { resetMemo(); } }
+// Offene Seiten, Client und Bot fragen den Stand etwa jede Minute ab. D1 rechnet nach gelesenen Zeilen ab (kostenlos 5 Millionen am Tag),
+// darum steht jede Antwort als fertiger Text in st_texts: gerechnet wird nur nach einer Änderung, sonst sind es zwei Zeilen je Abruf. Ein Text
+// gilt, solange st_marks 'rev' noch die Nummer hat, die vor dem Rechnen darin stand, und höchstens 30 Minuten (falls jemand die Datenbank am
+// Dienst vorbei ändert). Dazu 20 Sekunden im Speicher der Instanz und ETag (chat-api/memo.js).
+const TEXT_MS = 1800e3, M = memo(20e3), TOP = memo(60e3), clear = () => { M.clear(); TOP.clear(); }; let since = 0;
+/** Alles neu rechnen (für Tests, die die Datenbank am Dienst vorbei ändern). */
+export const resetMemo = () => { clear(); since = Date.now(); };
+/** Jede Änderung an Zählung, Belegen, Punkten oder Gesamtstand läuft hierdurch: im selben Zug steigt die Nummer, damit gilt kein alter Text mehr. */
+export async function change(db, cmds) {
+  try {
+    return (await db.batch([...cmds, db.prepare(`INSERT INTO st_marks (k, n, t) VALUES ('rev', 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1, t = excluded.t`).bind(Date.now())])).slice(0, -1);
+  } finally { clear(); }   // auch wenn nur die Antwort der Datenbank verloren ging
+}
+async function stored(db, key, make) {
+  const now = Date.now(), [mark, text] = (await db.batch([db.prepare(`SELECT n FROM st_marks WHERE k = 'rev'`), db.prepare(`SELECT rev, t, tag, body FROM st_texts WHERE k = ?`).bind(key)])).map(r => r.results[0]), rev = mark ? mark.n : 0;
+  if (text && text.rev === rev && text.t > since && Math.abs(now - text.t) < TEXT_MS) return ready(text.body, text.tag);
+  const body = JSON.stringify(await make()), tag = await tagOf(body);
+  await db.batch([db.prepare(`INSERT INTO st_texts (k, rev, t, tag, body) VALUES (?, ?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET rev = excluded.rev, t = excluded.t, tag = excluded.tag, body = excluded.body WHERE excluded.rev >= rev`).bind(key, rev, now, tag, body),
+    db.prepare(`DELETE FROM st_texts WHERE t < ?`).bind(now - 864e5)]).catch(e => console.log("tests: Text nicht gemerkt, " + (e && e.message)));   // dann rechnet der nächste Aufruf noch einmal
+  return ready(body, tag);
+}
+const cached = (req, db, L, name, make) => { const key = `${name}|${day()}|${L.id}`; return M.reply(req, db, key, () => stored(db, key, make)); };
+const data = async (db, key, make) => JSON.parse((await M.get(db, key, () => stored(db, key, make))).body);
 
 export async function onRequest({ request: req, env }) {
   const db = env.ACCOUNTS_DB; if (!db) return err("off", 503);
@@ -445,7 +463,7 @@ export async function onRequest({ request: req, env }) {
     await ensure(db);
     const url = new URL(req.url), q = url.searchParams, L = await loadList(env, req);
     if (req.method === "GET") {
-      if (q.get("summary")) return await M.reply(req, db, "summary", () => summary(db, L));
+      if (q.get("summary")) return await cached(req, db, L, "summary", () => summary(db, L));
       if (q.get("checks")) {   // Gesamtstand des Prüfers (wie window.HFH_CHK in wiki/lib/herkunft-checks.js), leer = noch keiner
         return await M.reply(req, db, "checks", async () => { const c = await db.prepare(`SELECT data FROM st_checks WHERE id = 1`).first(); return c ? JSON.parse(c.data) : {}; }, "public, max-age=300");
       }
@@ -456,7 +474,7 @@ export async function onRequest({ request: req, env }) {
       }
       const srv = q.get("server") || "gl";
       if (!L.srv.has(srv)) return err("server");
-      return await M.reply(req, db, "srv:" + srv, async () => ({ srv, need: L.need, n: await openCounts(db, L, srv), p: await waiting(db, srv) }));
+      return await cached(req, db, L, "srv:" + srv, async () => ({ srv, need: L.need, n: await openCounts(db, L, srv), p: await waiting(db, srv) }));
     }
     if (req.method === "POST") {
       const uid = await tokenUid(req, db); if (!uid) return err("token", 401);

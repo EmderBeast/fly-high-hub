@@ -1,6 +1,7 @@
 name: Discord content
 # Baut alles neu, was aus den Simulator- und Wiki-Dateien abgeleitet ist, sobald sich eine Quelle ändert:
 # - discord/content.json (Top-Teams, CC-Tipps, YouTube-Liste) und die Teambilder; der Bot bearbeitet damit seine Forum-Beiträge
+# - calendar/*.ics (Banner und Events als Kalender-Abo), tools/kalender/build.cjs
 # - discord/wissen.json (Wissen des Bots) und chat-api/{daten,prompt}.js (Web-Chat), tools/wissen/build.cjs
 # - me/data.js ("Für dich") und search/index.json (Suche oben)
 # - app/today.json (Banner, endende Events und Geschenkcodes für die Seite „Heute“ der Android-App)
@@ -25,6 +26,7 @@ on:
       - tools/wissen/**
       - tools/search/**
       - tools/me/**
+      - tools/kalender/**
       - tools/app/**
       - tools/update/**
       - discord/update.json
@@ -69,6 +71,8 @@ jobs:
           node tools/wissen/test.mjs
           node tools/search/build-index.cjs
           node tools/me/build.cjs
+          node tools/kalender/build.cjs
+          git add calendar   # gleich hier vormerken, der Schritt „Speichern“ nimmt es mit
           node tools/app/today.cjs
           node tools/discord/nur-datum.cjs discord/content.json discord/mg.json me/data.js app/today.json
           EOF
@@ -81,7 +85,7 @@ jobs:
           for i in 1 2 3 4 5; do
             git add discord chat-api search/index.json me/data.js app/today.json
             if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
-            git commit -q -m "Abgeleitete Daten neu gebaut (Discord-Inhalt, Wissen, Suche, Für dich)"
+            git commit -q -m "Abgeleitete Daten neu gebaut (Discord-Inhalt, Wissen, Suche, Für dich, Kalender)"
             git push && exit 0
             sleep 5
             git fetch -q origin main && git reset -q --hard origin/main
