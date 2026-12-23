@@ -162,6 +162,11 @@
 .wk .wk-school p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
 .wk .wk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
 .wk .wk-bar .tabs2 { margin: 0; }
+/* Überschrift mit Knopf „In meinen Kalender“ rechts daneben (Banner, Events); passt er nicht, rutscht er darunter */
+.wk .wk-calrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin: 10px 0; }
+.wk .wk-calrow > :first-child { margin: 0; }
+.wk .wk-calrow .btn { flex: none; display: inline-flex; align-items: center; text-decoration: none; }
+@media (max-width: 760px) { .wk .wk-calrow .btn { min-height: 40px; } }
 .wk .wk-blist { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
 .wk .wk-brow { display: block; text-decoration: none; color: #fff; background: rgba(6,20,28,.72); border: 1px solid rgba(99,212,226,.16); border-radius: 12px; padding: 9px 12px 4px; }
 .wk .wk-brow:hover { border-color: var(--g-teal-hi, #63d4e2); }
