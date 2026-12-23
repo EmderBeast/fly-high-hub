@@ -1,44 +1,10 @@
-// Welche Tests zeigen sich in einem Freundschaftsspiel praktisch nicht, sondern nur im Club Contest? (23.12.2026)
-// Aufruf:  node tools/tests/cc_only.cjs <mitschnitt.jsonl …> [--out tools/tests/cc.json]
-// Liest echte Garena-Relay-Mitschnitte, zählt je Test: in wie vielen Freundschaftsspielen die Karte auf dem Feld stand, wie oft
-// er sich dort zeigte, und in anderen Matches ab dem wievielten Ballwechsel. Ergebnis nur Schlüssel und Zahlen, keine Namen.
+// Liest echte Garena-Relay-Mitschnitte (.jsonl, .jsonl.gz) Match für Match für where_stats.cjs: Art des Spiels, Karten auf dem
+// Feld, offene Teile, welche Test-Schlüssel sich ab welchem Ballwechsel zeigen. Nur Schlüssel und Zahlen, keine Namen.
 "use strict";
 const fs = require("fs"), path = require("path"), readline = require("readline"), zlib = require("zlib"), crypto = require("crypto");
 const S = require(path.join(__dirname, "..", "..", "client", "tests", "scan.cjs"));
 
-const FRIEND = 21, CC = 9;
 const SHORT = 9;          // mehr Ballwechsel hat ein Spiel bis 5 nicht (5:4)
-const ENOUGH = 5;         // so oft musste die Karte im Freundschaftsspiel stehen, bevor "nie gesehen" etwas heißt
-const LATE_SHARE = 0.1;   // höchstens so oft darf er sich in langen Matches schon in den ersten SHORT Ballwechseln zeigen
-
-// matches = [{pvp, on:[Karten auf dem Feld], keys:[Test-Schlüssel], first:{Schlüssel: Ballwechsel}, entered:{Karte: Ballwechsel}}]
-// Gemessen wird ab dem Ballwechsel, in dem die Karte aufs Feld kam: eine spät eingewechselte Karte ist nicht "spät".
-function classify(matches, cardOf = (k) => +((/^c(\d+):[SR]\d$/.exec(k) || [])[1] || 0)) {
-  const t = new Map(), at = (k) => t.get(k) || t.set(k, { friend: 0, friendShown: 0, long: 0, early: 0, cc: 0, rallies: [] }).get(k);
-  for (const m of matches) for (const k of m.keys) if (cardOf(k)) at(k);
-  for (const m of matches) {
-    const on = new Set(m.on), shown = new Set(m.keys);
-    for (const [k, r] of t) {
-      if (!on.has(cardOf(k))) continue;
-      if (m.pvp === FRIEND) { r.friend++; if (shown.has(k)) r.friendShown++; }
-      else if (shown.has(k)) {
-        const after = Math.max(1, m.first[k] - ((m.entered || {})[cardOf(k)] || 1) + 1);
-        r.long++; if (m.pvp === CC) r.cc++; r.rallies.push(after); if (after <= SHORT) r.early++;
-      }
-    }
-  }
-  const only = [], unclear = [], numbers = {};
-  for (const [k, r] of [...t].sort()) {
-    if (r.friendShown) continue;                                       // geht im Freundschaftsspiel: offen
-    const late = r.long >= 3 && r.early <= r.long * LATE_SHARE;
-    const s = r.rallies.sort((a, b) => a - b);
-    if (late && r.friend >= ENOUGH && r.cc) only.push(k);
-    else if (s.length && s[Math.floor(s.length / 2)] > SHORT) unclear.push(k);
-    else if (r.friend < ENOUGH) continue;                             // sonst nur die Zahlen: oft gestanden, nie gesehen
-    numbers[k] = { friend: r.friend, long: r.long, cc: r.cc, median: s.length ? s[Math.floor(s.length / 2)] : null };
-  }
-  return { only, unclear, numbers };
-}
 
 const bodyOf = (o) => { let b = Buffer.from(o.body || "", "base64"); if (b[0] === 0x1f && b[1] === 0x8b) b = zlib.gunzipSync(b); return b.subarray(1); };
 
@@ -118,15 +84,4 @@ async function read(file, matches, rate = 0) {
   flush();
 }
 
-async function main(argv) {
-  const out = argv.indexOf("--out") >= 0 ? argv.splice(argv.indexOf("--out"), 2)[1] : path.join(__dirname, "cc.json");
-  const matches = [];
-  for (const f of argv) await read(f, matches);
-  const r = classify(matches);
-  const n = (pvp) => matches.filter((m) => m.pvp === pvp).length;
-  fs.writeFileSync(out, JSON.stringify({ matches: matches.length, friend: n(FRIEND), cc: n(CC), ...r }, null, 1) + "\n");
-  console.log(`${matches.length} Matches (${n(FRIEND)} Freundschaftsspiele, ${n(CC)} Club Contest): ${r.only.length} nur Club Contest, ${r.unclear.length} unklar -> ${out}`);
-}
-
-module.exports = { classify, read, opened, SHORT, ENOUGH };
-if (require.main === module) main(process.argv.slice(2));
+module.exports = { read, opened, SHORT };

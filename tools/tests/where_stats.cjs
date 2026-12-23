@@ -6,7 +6,7 @@
 //   fr/cr = mittlerer Ballwechsel (ab Einwechslung), in dem er sich zum ersten Mal zeigte (0 = nie)
 "use strict";
 const fs = require("fs"), path = require("path");
-const { read, SHORT } = require("./cc_only.cjs");
+const { read, SHORT } = require("./captures.cjs");
 
 const FRIEND = 21, CC = 9;
 
@@ -33,21 +33,34 @@ function stats(matches, items) {
   return out;
 }
 
-// Wo spielt man den Test? Aus den Zahlen [F, f, C, c, fr, cr] und dem Skilltext. null = beides (ein Freundschaftsspiel reicht).
+// Wo spielt man den Test? Aus den Zahlen [F, f, C, c, fr, cr] und dem Skilltext. wh "" = beides.
 //   wh: "cc" muss im CC, "f" muss gegen Freunde, "bc"/"bf" geht beides, aber eins ist besser. why: Grund (Texte im Client und Hub)
 // "Muss" nur mit einem festen Grund: cc, wenn er sich erst nach mehr Ballwechseln zeigt, als ein Spiel bis 5 hat; f, wenn die
 // eigene Seite Punkte verlieren oder zurückliegen muss und er sich im CC nie gezeigt hat. Sonst nur Empfehlung.
 const MIN = 5, MANY = 10, SEEN = 3;
-const LOSE = /when your side (is behind|loses a point|concedes)|if your (side|team) is behind|when your side loses|match point for the opponent|when an opponent scores|when your side'?s? .{0,30}concede/i;
+const LOSE = /when your side (is behind|loses a point|concedes)|if your (side|team) is behind|when your side loses|match point for the opponent|when an opponent scores/i;
 function place(n, desc) {
-  const lose = LOSE.test(desc || "");
-  if (!n) return lose ? { wh: "bf", why: "lose" } : null;
+  const lose = LOSE.test(desc || ""), both = { wh: "", why: "" };
+  if (!n) return lose ? { wh: "bf", why: "lose" } : both;
   const [F, f, C, c, , cr] = n, rf = F ? f / F : 0, rc = C ? c / C : 0;
   if (F >= MIN && !f && c >= SEEN && cr > SHORT) return { wh: "cc", why: "long" };
-  if (lose && C >= MANY && !c && f >= SEEN) return { wh: "f", why: "lose" };
+  if (lose && !c) return C >= MANY && f >= SEEN ? { wh: "f", why: "lose" } : { wh: "bf", why: "lose" };
   if (F >= MIN && C >= MIN && c >= SEEN && rc >= 2 * rf) return { wh: "bc", why: "cc" };
-  if (F >= MIN && C >= MIN && f >= SEEN && rf >= 2 * rc) return { wh: "bf", why: lose ? "lose" : "friend" };
-  return lose ? { wh: "bf", why: "lose" } : null;
+  if (F >= MIN && C >= MIN && f >= SEEN && rf >= 2 * rc) return { wh: "bf", why: "friend" };
+  return both;
+}
+
+// je Eintrag der Testliste: wh/why/wn (wn = [f, F, c, C]). :out und :lib erben vom Grundtest (er muss erst auslösen),
+// Bank-Tests und Erinnerungen haben keine eigenen Zahlen und bleiben "beides".
+function annotate(items, numbers, descOf) {
+  for (const it of items) {
+    if (/:bench$/.test(it.k) || it.t === "m") continue;
+    const k = it.k.replace(/:(out|lib)$/, ""), n = numbers[k], r = place(n, descOf(k));
+    if (r.wh) { it.wh = r.wh; it.why = r.why; }
+    if (r.wh === "cc") it.cc = 1;                      // Clients bis 1.2.62 sperren diese außerhalb des CC
+    if (n) it.wn = [n[1], n[0], n[3], n[2]];
+  }
+  return items;
 }
 
 async function main(argv) {
@@ -72,5 +85,5 @@ async function main(argv) {
   console.log(`${matches.length} Matches (${n(FRIEND)} Freundschaftsspiele, ${n(CC)} Club Contest), ${Object.keys(k).length} Tests mit Zahlen, offen ${JSON.stringify(open)} -> ${out}`);
 }
 
-module.exports = { stats, place };
+module.exports = { stats, place, annotate };
 if (require.main === module) main(process.argv.slice(2));

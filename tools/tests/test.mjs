@@ -101,34 +101,21 @@ ok(debuff.keys.includes("c5501:S4:bench") && debuff.keys.includes("c5501:S3:benc
   const friend = state(second(B, [[1, 7]]), { pvp: 21, home: opp, away: mine });
   ok(friend.own.length === 0, "im Freundesteam gibt es dafür keine Punkte (kein Wechsel steuerbar)");
 }
-// ---------- nur im Club Contest? (23.12.2026) ----------
-{
-  const { classify } = require("./cc_only.cjs");
-  const m = (pvp, keys, at = 3) => ({ pvp, on: [5003, 1101], keys, first: Object.fromEntries(keys.map((k) => [k, at])) });
-  const games = [...Array(6)].map(() => m(21, ["c1101:S1"]));
-  const late = [...games, m(9, ["c5003:S4"], 24), m(9, ["c5003:S4"], 17), m(9, ["c5003:S4"], 30)];
-  ok(classify(late).only.join() === "c5003:S4", "in 6 Freundschaftsspielen nie, im Club Contest erst spät: nur dort");
-  ok(classify([...late, m(21, ["c5003:S4"], 8)]).only.length === 0, "einmal im Freundschaftsspiel gesehen: offen");
-  const few = classify([m(21, []), m(9, ["c5003:S4"], 24), m(9, ["c5003:S4"], 20), m(9, ["c5003:S4"], 22)]);
-  ok(!few.only.length && few.unclear.join() === "c5003:S4", "zu wenige Freundschaftsspiele mit der Karte: unklar, nicht gesperrt");
-  const sent = (at) => ({ ...m(9, ["c5003:S4"], at), entered: { 5003: at - 2 } });
-  const subbedIn = classify([...games, sent(20), sent(24), sent(22)]);
-  ok(!subbedIn.only.length && !subbedIn.unclear.length, "erst spät eingewechselt und dann gleich zu sehen: offen");
-  const early = classify([...games, m(9, ["c5003:S4"], 2), m(9, ["c5003:S4"], 4), m(9, ["c5003:S4"], 3)]);
-  ok(!early.only.length && !early.unclear.length, "im Club Contest schon früh zu sehen: offen");
-}
 // ---------- CC oder Freunde je Test (23.12.2026) ----------
 {
-  const { stats, place } = require("./where_stats.cjs");
+  const { stats, place, annotate } = require("./where_stats.cjs");
   const items = [{ k: "c1:S1", t: "s", c: 1 }, { k: "b5", t: "b", cs: [1, 2] }];
   const got = stats([{ pvp: 21, on: [1, 2], able: ["c1:S1"], keys: ["c1:S1"], first: { "c1:S1": 3 }, entered: { 1: 2 } }, { pvp: 9, on: [1], able: [], keys: [], first: {}, entered: {} }], items);
   ok(JSON.stringify(got) === '{"c1:S1":[1,1,0,0,2,0],"b5":[1,0,0,0,0,0]}', "gezählt nur, wo die Karte den Teil offen hat bzw. alle Partner stehen, Ballwechsel ab Einwechslung");
-  const w = (n, d = "") => { const r = place(n, d); return r ? r.wh + " " + r.why : "both"; };
+  const w = (n, d = "") => { const r = place(n, d); return r.wh ? r.wh + " " + r.why : "both"; };
   ok(w([10, 0, 20, 5, 0, 14]) === "cc long", "gegen Freunde nie, im CC erst nach mehr als 9 Ballwechseln: muss CC");
   ok(w([10, 0, 20, 15, 0, 1]) === "bc cc", "gegen Freunde nie, im CC gleich zu sehen: nur Empfehlung CC");
   ok(w([10, 8, 20, 0, 2, 0], "When your side is behind, x") === "f lose", "nur beim Zurückliegen und im CC nie: muss gegen Freunde");
   ok(w([10, 8, 20, 0, 2, 0], "When X spikes") === "bf friend", "im CC nie, ohne festen Grund: nur Empfehlung");
+  ok(w([10, 8, 6, 6, 1, 1], "When your side loses a point") === "both", "Punktverlust im Text, aber im CC genauso gesehen: beides");
   ok(w([10, 8, 20, 16, 1, 1]) === "both" && w([2, 0, 20, 16, 0, 1]) === "both" && w(undefined) === "both", "beides ähnlich oder zu wenig Zahlen: beides");
+  const two = annotate([{ k: "c1:S1", t: "s" }, { k: "c1:S1:out", t: "u" }, { k: "c1:S1:bench", t: "n" }], { "c1:S1": [10, 0, 20, 5, 0, 14] }, () => "");
+  ok(two[0].wh === "cc" && two[0].cc === 1 && two[1].wh === "cc" && !two[2].wh && String(two[0].wn) === "0,10,5,20", "Wechsel-Test erbt vom Grundtest, Bank-Test bleibt beides");
 }
 // genaue Zuordnung laut Spieltabellen (IDMAP): das Ziffernmuster stimmt nicht bei jeder Karte
 const korai = S.scanText(F.match({ home: [5701, 1109, 5301], away, rallies: [[{ court: PLAY, hits: PLAY, cast: [57016111, 57015111, 11091111, 53015411], buffs: [57018121, 11091111, 52011151] }]] }));
