@@ -63,6 +63,8 @@
     ["wiki/gacha-calculator", "pulls", "", "Gacha-Rechner", "Gacha calculator", "Chancen und Ziehungen bis zur Wunschkarte.", "Odds and pulls until the card you want."],
     // Charaktere
     ["wiki/players", "cards", "", "Spieler", "Players", "Alle Karten mit Skills, Werten, Potentialen und Videos.", "All cards with skills, stats, potentials and videos.", 1],
+    // 23.12.2026: „Oikawa oder Kageyama?“ ist die häufigste Frage im Discord
+    ["me/compare", "cards", "", "Zwei Karten vergleichen", "Compare two cards", "Wen ziehen, wen aufbauen? Zwei Karten nebeneinander: wer im Club Contest und wer in Peak besser ist, mit Zahl und Grund.", "Who to pull, who to build? Two cards side by side: who is better in Club Contest and who in Peak, with number and reason.", 1, "vs versus oder or wen ziehen who to pull which one better besser vergleich vergleichen comparison duell"],
     ["wiki/memories", "cards", "", "Memories", "Memories", "Alle Memories und ihre Effekte.", "All memories and their effects."],
     ["wiki/coaches", "cards", "", "Coaches", "Coaches", "Alle Coaches und was sie bewirken.", "All coaches and what they do."],
     ["wiki/bonds", "cards", "", "Bonds", "Bonds", "Bonds und Sammlungen: wer mit wem zusammen stärker wird.", "Bonds and collections: who gets stronger together."],
@@ -138,6 +140,7 @@
   ["best-team", "potential-calculator"].forEach(p => { ALIAS[p] = "cc/" + p; });
   ALIAS["potential-guide"] = "pot/perfect"; ALIAS.resonance = "reso/cc"; ALIAS.resonanz = "reso/cc"; ALIAS.reso = "reso/cc"; ALIAS["is-r2-enough"] = "reso/cc";
   ALIAS.potentials = "pot/perfect-peak"; ALIAS["perfect-potentials"] = "pot/perfect"; ALIAS.perfect = "pot/perfect"; ALIAS.pot = "pot/perfect"; ALIAS.scan = "scan/team"; ALIAS["team-scanner"] = "scan/team"; ALIAS["my-cards"] = "scan/account"; ALIAS.app = "scan/app"; ALIAS["my-potentials"] = "scan/pots"; ALIAS["android-app"] = "scan/app";
+  ALIAS.compare = ALIAS.vergleich = ALIAS.vs = "me/compare";   // auch mit Karten: #vs/5501-5902
   Object.assign(ALIAS, { inventory: "cc/inventory", "my-account": "cc/inventory", community: "com/feed", com: "com/feed", help: "com/feed", "team-help": "com/feed" });
   // "For you" (15.12.2026)
   Object.assign(ALIAS, { "for-you": "me/for-you", me: "me/for-you", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", club: "me/club", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
@@ -183,7 +186,7 @@
     "wiki/videos": "🎬", "wiki/events": "🎉", "wiki/banners": "🎴", "wiki/release-plan": "🗓️", "wiki/codes": "🎁", "wiki/club-contest": "🏟️",
     "wiki/diamond-calculator": "💎", "wiki/gacha-calculator": "🎰", "cc/potential-calculator": "🧪", "cc/potential-guide": "📘", "pot/perfect": "🎯", "pot/perfect-peak": "🎯", "reso/cc": "📶", "reso/peak": "📶", "peak/potentials": "📘",
     "wiki/exercising-questions": "❓", "wiki/exercising-bot": "💬", "wiki/exercising-cards": "🃏", "wiki/formula": "➗", "wiki/sources": "🔍", "wiki/substitutions": "🔄", "wiki/sim-accuracy": "🎯", "cc/rules": "📜", "peak/rules": "📜",
-    "peak/hfh-bot": "🤖", "cc/new": "🆕", "me/for-you": "✨", "me/banners": "🎟️", "me/save": "🐷", "me/jp-preview": "🗾", "me/meta": "📰", "me/leaderboard": "🏆", "com/feed": "🤝", "client/download": "🖥️" };
+    "peak/hfh-bot": "🤖", "cc/new": "🆕", "me/for-you": "✨", "me/banners": "🎟️", "me/save": "🐷", "me/jp-preview": "🗾", "me/compare": "⚖️", "me/meta": "📰", "me/leaderboard": "🏆", "com/feed": "🤝", "client/download": "🖥️" };
   const ico = id => ICO[id] || (ROUTE[id] && AREAS[ROUTE[id].area] ? AREAS[ROUTE[id].area].ico : "📄");
   const UX = {
     de: { recent: "Weitermachen", recentS: "Zuletzt geöffnet", copy: "Link kopieren", copied: "Link kopiert", copyFail: "Kopieren ging nicht – Link steht in der Adresszeile",
@@ -308,6 +311,7 @@
     crumbs = document.getElementById("crumbs"), bottom = document.getElementById("bottom"), loadEl = document.getElementById("load"),
     bar = document.getElementById("bar"), prefsEl = document.getElementById("prefs");
   const frames = {}, sub = {}, want = {}, ready = {};
+  const extra = {};   // Zusatz einer Seite in der Adresse: "me/compare" -> "5501-5902"
   let cur = null, curArea = null, langCache = null, peakSearch = "";
 
   // CSS-Einschub in die Apps: eigene Seitenleiste und Menüknopf aus, Inhalt volle Breite (die Knöpfe bleiben im DOM, die Hülle klickt sie)
@@ -375,7 +379,7 @@
   const bare = h => h.split("?")[0];
   function setHash() {
     const moved = bare(location.hash) !== bare(hashAt);   // hashAt zieht erst das Ereignis nach: hook() ruft setHash mehrmals hintereinander
-    const raw = curArea ? curArea : cur + (subOf(cur) ? "/" + subOf(cur) : ""), h = curArea ? raw : pretty(raw);
+    const raw = curArea ? curArea : cur + (subOf(cur) ? "/" + subOf(cur) : ""), h = curArea ? raw : pretty(raw) + (extra[raw] ? "/" + extra[raw] : "");
     const hv = location.hash.slice(1), qi = hv.indexOf("?");   // Filter-Teil der Videoseiten (?o=new …) bleibt stehen, solange die Seite gleich ist
     if (!moved && (qi > 0 ? hv.slice(0, qi) : hv) !== h) { history.replaceState(null, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : "")); hashAt = location.hash; }
     paint(); if (window.HFHHead) HFHHead.draw();
@@ -469,7 +473,9 @@
     if (!h) return null;
     if (/^account(\?|$)/.test(h)) return { acct: true };   // Konto-Fenster (hub/account.js), darunter die zuletzt offene Seite
     { const qi = h.indexOf("?"); if (qi > 0) { const qs = h.slice(qi + 1); h = h.slice(0, qi);   // Filter der Videoseiten (#wiki/peak-videos?o=new&s=Nekoma) -> wiki.js über hfh:vidQ
-      if (/videos$/.test(h) && /^[\w=&%.+-]*$/.test(qs)) try { sessionStorage.setItem("hfh:vidQ", qs + "|" + Date.now()); } catch (e) {} } }
+      if (/videos$/.test(h) && /^[\w=&%.+-]*$/.test(qs)) try { sessionStorage.setItem("hfh:vidQ", qs + "|" + Date.now()); } catch (e) {}
+      const qa = /(?:^|&)a=(\d+)/.exec(qs), qb = /(?:^|&)b=(\d+)/.exec(qs);   // #me/compare?a=5501&b=5902 = #me/compare/5501-5902
+      if (qa && /(^|\/)(compare|vergleich|vs)$/.test(h)) h += "/" + qa[1] + (qb ? "-" + qb[1] + (/(?:^|&)r=jp\b/.test(qs) ? "-jp" : "") : ""); } }
     if (AREAS[h]) return { area: h };
     if (ALIAS[h]) { const a = ALIAS[h]; if (a[0] === "#") return { area: a.slice(1) }; h = a; }
     if (EXT[h]) return { ext: EXT[h] };
@@ -493,6 +499,9 @@
     if (seg[0] === "pot" && /^\d+$/.test(seg[2] || "")) try { sessionStorage.setItem("hfhpot:open", seg[2] + "|" + Date.now()); } catch (e) {}
     // 22.12.2026: Karten-Link der Resonanz-Seite, #cc/resonance/<id> bzw. #peak/resonance/<id> (Merker hfhreso:open für reso/app.js)
     if (seg[0] === "reso" && /^\d+$/.test(seg[2] || "")) try { sessionStorage.setItem("hfhreso:open", seg[1] + "|" + seg[2] + "|" + Date.now()); } catch (e) {}
+    // 23.12.2026: Zwei Karten vergleichen, #me/compare/5501-5902 (-jp = JP-Ansicht; eine Karte allein = Knopf auf der Spielerseite im Wiki).
+    // Merker hfhme:compare für me/vergleich.js; dort gewählte Karten meldet die Seite über HFHShell.extra zurück in die Adresse
+    if (seg[0] === "me" && seg[1] === "compare" && /^\d+(-\d+(-jp)?)?$/.test(seg[2] || "")) { extra["me/compare"] = seg[2]; try { sessionStorage.setItem("hfhme:compare", seg[2] + "|" + Date.now()); } catch (e) {} }
     // Geteiltes Team (Kurzlink /t/<id>, functions/t/[id].js): cc/sharetake.js holt es und öffnet es als neuen Tab
     if (seg[0] === "t" && /^[a-z2-9]{7}$/.test(seg[1] || "")) { try { localStorage.setItem("hfh:share:want", seg[1] + "|" + Date.now()); } catch (e) {} return { id: "cc", page: "lineup" }; }
     let [id, page] = seg;
@@ -1075,6 +1084,7 @@
     const o = /^https?:/.test(location.origin) ? location.origin : "https://fly-high-hub.pages.dev";
     if (curArea) return ["cards", "events", "pro"].includes(curArea) ? o + "/" + curArea + "/" : o + "/#" + curArea;   // eigene Teilen-Seiten gibt es nur für diese drei
     const s = subOf(cur), h = cur + "/" + s;
+    if (h === "me/compare") { const x = (extra[h] || "").split("-"); return o + "/me/compare/" + (x[0] ? "?a=" + x[0] + (x[1] ? "&b=" + x[1] : "") + (x[2] ? "&r=jp" : "") : ""); }   // eigene Teilen-Seite, mit beiden Karten (me/compare/index.html)
     if (ROUTE[h] && h !== "wiki/home") return o + "/p/" + h;   // 16.12.2026: /p/<tab> (functions/p) zeigt in Discord das Erklärvideo genau dieses Tabs
     return PAGES[cur] && PAGES[cur].includes(s) && !NO_SHARE.includes(h) ? o + "/" + h + "/" : o + "/#" + h;
   }
@@ -1362,6 +1372,8 @@
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();
   });
+  // Eine Seite hängt ihre Auswahl an die Adresse (me/vergleich.js: "5501-5902"), damit Neuladen und „Link kopieren“ genau diese Karten zeigen
+  window.HFHShell.extra = (id, v) => { if (/^[\w-]{1,40}$/.test(v || "")) extra[id] = v; else delete extra[id]; if (curId() === id && !curArea) setHash(); };
   // Community (com/): 🤝 mit Zahl oben in der Leiste, sobald jemand einen Vorschlag oder Kommentar zu den eigenen Beiträgen geschickt hat
   (function comBadge() {
     const btn = document.getElementById("comBtn"), num = document.getElementById("comN"); if (!btn || !num) return;

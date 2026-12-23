@@ -95,15 +95,16 @@
   // Teams mit Bokuto (School Festival), in denen Shirabu (Blazing Beach) rausgeht (22.12.2026); ausführlich in cc/index.html (HFH.shirabuNote)
   const shirabu = (s, e) => s.includes(5505) && s.includes(5205) && (e || []).length && !e.includes(5205) ? `<p class="small"><b>${T('Warum geht Shirabu auf die Bank?', 'Why does Shirabu go to the bench?')}</b> ${T('Er startet nur wegen seines Strength-Bonus, der auch draußen bleibt. Bliebe er stehen und spielte zu, würde sein Focused Set Bokutos Awakening beenden, und die darin aufgebauten Boni wären weg.', 'He only starts for his Strength bonus, which stays after he leaves. If he stayed and set, his Focused Set would end Bokuto’s awakening and everything Bokuto built up in it.')}</p>` : '';
   const perHtml = per => Object.keys(OPP).filter(k => per[k] != null).map(k => `${OPP[k]} ${pc(per[k])}`).join(' · ');
-  // Team an den CC-Simulator geben (dieselbe Übergabe wie der Team-Scanner, cc/scantake.js)
-  function toCC(r, label) {
-    const slots = {}; r.s.forEach((id, i) => { slots[i + 1] = id || null; });
-    const bench = [...new Set((r.e || []).filter(id => id && !r.s.includes(id)))].slice(0, 6);
-    ls.set('hfh:scan:handoff', { v: 2, t: Date.now(), name: label || 'For you', run: true, est: 0, team: { slots, libero: r.li || null, bench, coach: null }, vals: {} });
-    toast(T('Team geht an den CC-Simulator …', 'Sending the team to the CC simulator …'));
+  // Team an den CC-Simulator geben (dieselbe Übergabe wie der Team-Scanner, cc/scantake.js). more = [{r, name}] weitere Teams, je ein eigener Reiter
+  function toCC(r, label, more) {
+    const team = r => { const slots = {}; r.s.forEach((id, i) => { slots[i + 1] = id || null; });
+      return { slots, libero: r.li || null, bench: [...new Set((r.e || []).filter(id => id && !r.s.includes(id)))].slice(0, 6), coach: null }; };
+    const extra = (more || []).map(m => ({ name: m.name, team: team(m.r) }));
+    ls.set('hfh:scan:handoff', Object.assign({ v: 2, t: Date.now(), name: label || 'For you', run: true, est: 0, team: team(r), vals: {} }, extra.length ? { more: extra } : {}));
+    toast(extra.length ? T('Teams gehen an den CC-Simulator …', 'Sending the teams to the CC simulator …') : T('Team geht an den CC-Simulator …', 'Sending the team to the CC simulator …'));
     setTimeout(() => go('#cc/lineup'), 300);
   }
-  const regSeg = () => `<span class="seg" role="group" aria-label="Region"><button type="button" data-reg="gl" class="${P.reg === 'gl' ? 'on' : ''}">Global</button><button type="button" data-reg="jp" class="${P.reg === 'jp' ? 'on' : ''}">JP</button></span>`;
+  const regSeg = (on = P.reg) => `<span class="seg" role="group" aria-label="Region"><button type="button" data-reg="gl" class="${on === 'gl' ? 'on' : ''}">Global</button><button type="button" data-reg="jp" class="${on === 'jp' ? 'on' : ''}">JP</button></span>`;   // on = gezeigte Region (ein geteilter Vergleich kann von der eigenen abweichen)
 
   // ---------------------------------------------------------------- Seite "For you"
   let acct = null;   // {on, user} aus /api/acct/me; konten = Konto-Mitschnitte vom HFH Client (neueste zuerst)

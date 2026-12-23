@@ -33,7 +33,7 @@ jobs:
           node tools/me/meta-report.cjs
       - name: Speichern
         run: |
-          git add me/data.js me/reports discord/meta.json
+          git add me/data.js me/karten.js me/reports discord/meta.json
           if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -m "Meta-Bericht $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase -q origin main && git push && exit 0; sleep 5; done; exit 1

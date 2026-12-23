@@ -49,6 +49,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
     ['teams', 'cc-home'], ['tools', 'pulls'], ['calculators', 'pulls'],   // alte Bereichs-Adressen (bis 17.12.2026)
     ['players', 'wiki/players'], ['perfect-potentials', 'cc/potentials'], ['pot/perfect', 'cc/potentials'], ['pot/perfect-peak', 'peak/potentials'], ['reso/cc', 'cc/resonance'], ['peak/resonance', 'peak/resonance'], ['resonance', 'cc/resonance'], ['cc/potential-guide', 'cc/potentials'], ['cc-simulator', 'cc/lineup'], ['peak-meta', 'peak/meta'], ['cc/meta', 'cc/meta'], ['videos', 'wiki/videos'], ['cc-videos', 'wiki/cc-videos'], ['peak-videos', 'wiki/peak-videos'],
     ['wiki/spieler', 'wiki/players'], ['wiki/kommende-events', 'wiki/events'], ['cc/bestes-team', 'cc/best-team'], ['peak/aufstellung', 'peak/lineup'],
+    ['vs/5501-5902', 'me/compare/5501-5902'], ['compare/5701-5501-jp', 'me/compare/5701-5501-jp'], ['vergleich?a=5501&b=5902', 'me/compare/5501-5902'],   // Zwei Karten vergleichen (23.12.2026): beide Karten bleiben in der Adresse
     ['wiki/player-1101', 'wiki/player-1101'], ['', 'wiki/home']];
   if (!process.env.ONLY) for (const [vp, loc] of [[{ width: 1280, height: 900 }, 'en-US'], [{ width: 390, height: 800 }, 'de-DE']]) {
     await pool(ROUTES, { viewport: vp, locale: loc, isMobile: vp.width < 600, hasTouch: vp.width < 600 }, async (c2, [from, to]) => {
@@ -56,6 +57,8 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
       noVideo(p, errs);
       p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
       p.on('console', m => { if (m.type() === 'error' && !IGNORE.some(rx => rx.test(m.text()))) errs.push('console: ' + m.text()); });
+      // Leere Adresse = erster Besuch. Sonst öffnet die Hülle die App, die dieses Fenster in den Adressen davor zuletzt offen hatte, und das hängt am Tempo (23.12.2026)
+      if (!from) await p.addInitScript(() => localStorage.removeItem('hfh3in1:tab'));
       try {
         await p.goto(`${BASE}/index.html${from ? '#' + from : ''}`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
         const got = await p.evaluate(() => location.hash.slice(1));
@@ -152,7 +155,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
         if (await p.evaluate(() => { const e = document.getElementById('bar'); return e.scrollWidth > e.clientWidth; })) errs.push('top bar overflows');
         // Emojis vor den Reitern (Emder 17.12.2026): bei 1440 px und 1280 px sichtbar, erst bei sehr enger Leiste weg (fitBar, Stufe f3)
         if (vp.width >= 1280 && !(await p.evaluate(() => [...document.querySelectorAll('#bar > a.tab .ti, #bar > .dd > a.tab .ti')].every(e => e.offsetWidth > 0)))) errs.push('top bar: emojis hidden');
-        for (const [a, id] of [['cc-home', 'cc/lineup'], ['cc-home', 'cc/ai-coach'], ['peak-home', 'peak/lineup'], ['peak-home', 'peak/meta'], ['pulls', 'wiki/diamond-calculator'], ['pulls', 'me/save'], ['cards', 'wiki/players'], ['events', 'wiki/codes'], ['exercising', 'wiki/exercising-bot'], ['tiers', 'wiki/tier-list'], ['tiers', 'cc/tierlist'], ['tiers', 'peak/tierlist'], ['more', 'scan/account'], ['more', 'wiki/team-builder']])
+        for (const [a, id] of [['cc-home', 'cc/lineup'], ['cc-home', 'cc/ai-coach'], ['peak-home', 'peak/lineup'], ['peak-home', 'peak/meta'], ['pulls', 'wiki/diamond-calculator'], ['pulls', 'me/save'], ['cards', 'wiki/players'], ['cards', 'me/compare'], ['events', 'wiki/codes'], ['exercising', 'wiki/exercising-bot'], ['tiers', 'wiki/tier-list'], ['tiers', 'cc/tierlist'], ['tiers', 'peak/tierlist'], ['more', 'scan/account'], ['more', 'wiki/team-builder']])
           if (!(await p.$(`#bar .dd[data-a="${a}"] a[href="#${id}"]`))) errs.push(`menu: ${id} not under ${a}`);
         if (!(await p.$('#bar a.tab.own[data-t="wiki/exercising-questions"]'))) errs.push('own tab “Exercising questions” missing');
         // Sprache und Ansicht stehen in der Kopfleiste (22.12.2026), nicht mehr in der Leiste mit den Reitern

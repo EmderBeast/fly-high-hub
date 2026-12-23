@@ -67,6 +67,12 @@ Emder: „Was wären gute Ideen, damit Leute nicht HFH Builder oder valkren, son
 - Ein-Klick-Import nutzt den Konto-Dienst des HFH Clients (`GET /api/client/konten`, `GET /api/client/konto?id=N`, `hfh:konto:active`), keine eigene Speicherung.
 - Teilen-Seiten `me/<seite>/index.html` + Bilder `img/share/me-*.jpg`.
 
+## Zwei Karten vergleichen (23.12.2026)
+- Seite `#me/compare` (kurz `#compare`, `#vergleich`, `#vs`), Knopf „⚖️ Vergleichen“ auf jeder Spielerseite im Wiki. Adressen: `#vs/5501-5902` (beide Karten), `#vs/5501-5902-jp` (JP-Ansicht), `#vs/5501` (eine Karte, die zweite schlägt die Seite vor), zum Teilen `/me/compare/?a=5501&b=5902` (`&r=jp`).
+- Was behauptet wird, steht in `me/vergleich-kern.js` (`HFHCompare.verdict(a, b, daten)`, läuft auch in node), die Regeln dazu im Kopf der Datei: Club Contest = eigenes Bestteam je Karte, Peak = bestes gemessenes Team, in dem die Karte wirklich spielt. Unter 1 % bzw. 1 Punkt heißt es „gleich gut“, verschiedene Rollen werden nicht gegeneinander gewertet, nicht Gemessenes wird gesagt statt geraten. Anzeige: `me/vergleich.js`.
+- Daten: `me/data.js`, `reso/data.js` (Stärke je Resonanz-Stufe) und `me/karten.js` (volle Namen, Specialties, Grundwerte, Bonds; baut `tools/me/build.cjs` mit). Kurznamen und Skill-Texte teilt sich die Seite mit der Resonanz-Seite (`reso/lib.js`).
+- Test: `node tools/me/vergleich-test.cjs` (`--kern` = nur der Rechenkern). Die 16 echten Paare rechnen auf einem festen Stand (`tools/me/vergleich-stand.json`), neue Messungen machen ihn also nicht rot.
+
 ## Anpinnen 📌 (15.12.2026)
 - Emder: „auf der Seite auch Sachen anpinnen können“. Ein Speicher für alles: localStorage `hfh:pins` (Liste `{id, h, k, t, img, d}`), läuft übers Hub-Konto mit (`MERGE` in `hub/account.js` vereinigt beim ersten Login). Die alten ★-Seiten aus `hfh:ui.pins` werden beim ersten Start übernommen.
 - Arten: `page` (★ unter ⚙️ Anpassen), `art` (Wiki-Artikel), `video`, `pot` (Karte in Perfekte Potentials), `ccteam`/`peakteam` (Kopie des Teams; öffnet als Team-Tab im CC-Simulator über `HFH.ccApi()` bzw. per Team-Link `?team=j…` im Peak-Simulator).

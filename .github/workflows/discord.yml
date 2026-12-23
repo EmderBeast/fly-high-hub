@@ -2,7 +2,7 @@ name: Discord content
 # Baut alles neu, was aus den Simulator- und Wiki-Dateien abgeleitet ist, sobald sich eine Quelle ändert:
 # - discord/content.json (Top-Teams, CC-Tipps, YouTube-Liste) und die Teambilder; der Bot bearbeitet damit seine Forum-Beiträge
 # - discord/wissen.json (Wissen des Bots) und chat-api/{daten,prompt}.js (Web-Chat), tools/wissen/build.cjs
-# - me/data.js ("Für dich") und search/index.json (Suche oben)
+# - me/data.js und me/karten.js ("Für dich", „Zwei Karten vergleichen“) und search/index.json (Suche oben)
 on:
   push:
     branches: [main]
@@ -76,7 +76,7 @@ jobs:
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
           # Kam inzwischen ein anderer Commit auf main, vom neuen Stand aus noch einmal bauen (wie tests-list.yml)
           for i in 1 2 3 4 5; do
-            git add discord chat-api search/index.json me/data.js
+            git add discord chat-api search/index.json me/data.js me/karten.js
             if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
             git commit -q -m "Abgeleitete Daten neu gebaut (Discord-Inhalt, Wissen, Suche, Für dich)"
             git push && exit 0

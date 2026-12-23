@@ -28,18 +28,25 @@
       if (v) applyVals(A, pl, v);
       A.fixRes(pl); return pl;
     };
-    const T = A.emptyTeam();
-    for (let p = 1; p <= 6; p++) T.slots[p] = mk(h.team.slots && h.team.slots[p]);
-    T.libero = mk(h.team.libero);
-    (h.team.bench || []).slice(0, 6).forEach((id, i) => { T.bench[i] = mk(id); });
-    if (h.team.coach) T.coach = Object.assign({}, T.coach, {id: +h.team.coach});
-    A.migrateTeam(T); A.fixMems(T);
+    const build = t => {
+      const T = A.emptyTeam();
+      for (let p = 1; p <= 6; p++) T.slots[p] = mk(t.slots && t.slots[p]);
+      T.libero = mk(t.libero);
+      (t.bench || []).slice(0, 6).forEach((id, i) => { T.bench[i] = mk(id); });
+      if (t.coach) T.coach = Object.assign({}, T.coach, {id: +t.coach});
+      A.migrateTeam(T); A.fixMems(T); return T;
+    };
+    const T = build(h.team);
     A.save();
     let i = S.teams.length;
     if (i >= A.TEAM_MAX) { i = S.cur; S.teams[i] = {name: h.name || 'Scan', team: T}; }   // alle Tabs voll: den offenen ersetzen
     else S.teams.push({name: h.name || 'Scan', team: T});
+    // Weitere Teams derselben Übergabe („Zwei Karten vergleichen“, me/vergleich.js): eigene Reiter dahinter, solange Platz ist
+    const more = (h.more || []).filter(m => m && m.team).slice(0, Math.max(0, A.TEAM_MAX - S.teams.length));
+    more.forEach(m => S.teams.push({name: m.name || 'Scan', team: build(m.team)}));
     if (i === S.cur) { S.team = T; S.teamName = h.name || 'Scan'; A.save(); A.renderAll(); } else A.switchTeam(i);
-    A.toast(de() ? 'Team aus dem Scanner übernommen' : 'Team taken from the scanner', h.name || '');
+    if (more.length) A.toast(de() ? 'Teams übernommen' : 'Teams added', [h.name].concat(more.map(m => m.name)).filter(Boolean).join(' · '));
+    else A.toast(de() ? 'Team aus dem Scanner übernommen' : 'Team taken from the scanner', h.name || '');
     setTimeout(() => estNote(+h.est || 0), 300);
     const empty = [1, 2, 3, 4, 5, 6].some(p => !T.slots[p]);
     if (h.run && !empty) {
