@@ -25,12 +25,21 @@
   // Streuung des Mittelwerts, relativ: so weit kann er allein durch Zufall daneben liegen (95 von 100 Fällen)
   const spread = l => { const m = mean(l); return l.length < 2 || !m ? 1 : 1.96 * Math.sqrt(l.reduce((a, b) => a + (b - m) ** 2, 0) / (l.length - 1) / l.length) / m; };
 
+  // Der Kasten bleibt im Bild, solange gerechnet wird und niemand selbst scrollt oder tippt: Lädt der Simulator gerade erst, öffnet die Hülle seine Seite
+  // auf langsamen Geräten nach der Übergabe und stellt sie dabei nach oben
+  ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, () => { if (D) D.hands = true; }, {capture: true, passive: true}));
+  function show(d, first) {
+    if (!first && (d.hands || performance.now() - d.shown < 700)) return;
+    const r = host().getBoundingClientRect(); d.shown = performance.now();
+    if (first || r.top < -60 || r.top > innerHeight * 0.7) host().scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+
   function start(teams, opt) {
     clearTimeout(timer); if (!teams.length) { D = null; return document.getElementById('duel') && host().replaceChildren(); }
     const A = HFH.ccApi(), copy = o => JSON.parse(JSON.stringify(o));
     D = {A, opt: opt || {}, cc: copy(A.S.cc), goal: FIRST, n: 0, side: teams.map(t => ({name: t.name, open: t.open, sim: copy(A.simTeamOf(t.team)), ids: [1, 2, 3, 4, 5, 6].map(p => (t.team.slots[p] || {}).id).concat((t.team.libero || {}).id).filter(Boolean),
       sc: [], rallies: 0, awake: 0, hits: 0, dmg: 0, per: {}, counter: false}))};
-    frame(D); step(D); host().scrollIntoView({behavior: 'smooth', block: 'start'});
+    frame(D); show(D, true); step(D);
   }
   // Immer ein Match je Team im Wechsel: beide sind gleich weit, und man sieht den Abstand sofort
   function step(d) {
@@ -44,7 +53,7 @@
       d.n++;
     }
     if (d !== D) return;
-    tick(d); if (d.n < d.goal) timer = setTimeout(step, 0, d); else finish(d);
+    tick(d); if (d.n < d.goal) { show(d); timer = setTimeout(step, 0, d); } else finish(d);
   }
 
   function verdict(d) {
@@ -88,6 +97,7 @@
     el.innerHTML = `<p class="dl-v">${verdict(d).text}</p>
       ${rows.length ? `<table class="dl-t"><thead><tr><th scope="col">${T('Woran es liegt', 'Why')}</th>${d.side.map(s => `<th scope="col">${esc(s.name)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="${r[3] === 0 ? 'w' : ''}">${r[1]}</td><td class="${r[3] === 1 ? 'w' : ''}">${r[2]}</td></tr>`).join('')}</tbody></table>` : ''}
       <div class="dl-a">${d.goal < MORE ? `<button type="button" class="btn small" data-dl="more">${T(`Genauer rechnen (${MORE} Matches)`, `More precise (${MORE} matches)`)}</button>` : ''}${d.opt.back ? `<a class="btn small ghost" href="/#${esc(d.opt.back)}" target="_top">${T('Zurück zum Vergleich', 'Back to the comparison')}</a>` : ''}</div>`;
+    d.shown = 0; show(d);
     if (had) (el.querySelector('.dl-a > *') || host().querySelector('[data-dl]')).focus({preventScroll: true});
   }
   function click(e) {

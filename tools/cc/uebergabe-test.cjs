@@ -133,6 +133,11 @@ global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8
     await done(cc); await p.waitForTimeout(1200); const r = await cc.evaluate(() => { const q = document.getElementById('duel').getBoundingClientRect(); return { top: Math.round(q.top), h: Math.round(q.height), ih: innerHeight, hash: parent.location.hash }; });
     ok(r.h > 150 && r.top > -40 && r.top < r.ih * 0.6, `${w} Pixel, Simulator war schon geladen: der Kasten ist im Bild ` + JSON.stringify(r)); await c.close(); }
 
+  // 8b) Langsames Gerät: Der Simulator lädt erst, und die Hülle öffnet seine Seite nach der Übergabe. Dabei springt er nach oben. Der Kasten kommt wieder ins Bild, aber nicht mehr, sobald jemand selbst scrollt
+  for (const selbst of [false, true]) { const { c, p } = await open(); await ready(p); await give(p, 5501, 5902); await p.waitForFunction(() => HFH.duellState(), null, { timeout: 30000 }); await p.waitForTimeout(150); if (selbst) { await p.mouse.move(600, 400); await p.mouse.wheel(0, 30); } await p.evaluate(() => window.scrollTo(0, 0)); await done(p); await p.waitForTimeout(1000);
+    const r = await p.evaluate(() => { const q = document.getElementById('duel').getBoundingClientRect(); return { top: Math.round(q.top), y: Math.round(scrollY), ih: innerHeight }; });
+    ok(selbst ? r.y < 60 : r.top > -60 && r.top < r.ih * 0.7, selbst ? 'selbst gescrollt, während gespielt wird: die Seite springt nicht ' + JSON.stringify(r) : 'die Seite springt nach der Übergabe nach oben: der Kasten kommt wieder ins Bild ' + JSON.stringify(r)); await c.close(); }
+
   };
   await Promise.all([spur1().then(spur3), spur2()]);
   ok(!fehler.length, 'keine JavaScript-Fehler ' + [...new Set(fehler)].join(' | '));
