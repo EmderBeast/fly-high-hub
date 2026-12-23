@@ -51,9 +51,9 @@ const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return
 { const w = world();
   ok((await w.beat({}, { h: {} })).s === 401 && (await w.beat({}, { h: { authorization: "Bearer " + "x".repeat(32) } })).s === 401, "Lebenszeichen: ohne oder mit falschem Schlüssel abgelehnt");
   ok((await w.beat({}, { method: "GET" })).s === 405, "Lebenszeichen: nur POST");
-  ok((await w.beat("{kaputt")).j.error === "bad_json" && (await w.beat("[1]")).j.error === "bad_json" && (await w.beat("null")).j.error === "bad_json" && (await w.beat("")).j.error === "bad_json", "Lebenszeichen: kaputte Eingaben abgelehnt");
+  ok((await w.beat("{kaputt")).j.error === "bad_json" && (await w.beat("[1]")).j.error === "bad_json" && (await w.beat("null")).j.error === "bad_json" && (await w.beat("")).j.error === "bad_v", "Lebenszeichen: kaputte und leere Eingaben abgelehnt");
   ok((await w.beat({ v: undefined })).j.error === "bad_v" && (await w.beat({ v: "  " })).j.error === "bad_v" && (await w.beat({ v: { a: 1 } })).j.error === "bad_v", "Lebenszeichen: der Stand (v) ist Pflicht");
-  ok((await w.beat({ x: "y".repeat(30000) })).s === 413, "Lebenszeichen: riesige Eingabe abgelehnt");
+  const big = "y".repeat(30000), told = await w.beat({ x: big }, { h: { authorization: "Bearer " + KEY, "content-length": "30000" } }); ok((await w.beat({ x: big })).s === 413 && told.s === 413 && told.j.error === "too_big", "Lebenszeichen: riesige Eingabe abgelehnt, mit und ohne Längenangabe");
   ok((await w.get()).p.bot.code === "none", "abgelehnte Zeichen zählen nicht als Lebenszeichen");
   w.fail.on = /./; const e = await w.beat({}); w.fail.on = null; ok(e.s === 500 && e.j.error === "server", "Lebenszeichen: Datenbank fällt aus, der Bot erfährt es", e);
   ok((await alive({ env: {}, request: new Request("https://x/api/bot/alive", { method: "POST" }) })).status === 503, "Lebenszeichen: ohne Datenbank abgeschaltet");

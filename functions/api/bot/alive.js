@@ -8,7 +8,7 @@
 //        servers  [{id: "gl"|"jp", up: true|false}]   up = nimmt Verbindungen an
 // Alles andere wird ignoriert und nicht gespeichert, vor allem keine Adressen.
 import { isBot } from "../../../chat-api/bot.js";
-import { json, err } from "../../../chat-api/people.js";
+import { json, err, readJson } from "../../../chat-api/people.js";
 import { readBeat, saveBeat } from "../../../chat-api/status.js";
 
 const MAX = 20000;   // Zeichen
@@ -18,10 +18,7 @@ export async function onRequest({ request: req, env }) {
   try {
     if (!(await isBot(req, env))) return err("bot_only", 401);
     if (req.method !== "POST") return err("method", 405);
-    if (Number(req.headers.get("content-length")) > MAX) return err("too_big", 413);
-    const t = await req.text(); if (t.length > MAX) return err("too_big", 413);
-    let b = null; try { b = JSON.parse(t); } catch (e) { /* unten abgelehnt */ }
-    if (!b || typeof b !== "object" || Array.isArray(b)) return err("bad_json");
+    let b; try { b = await readJson(req, MAX); } catch (e) { const big = e.message === "too_big"; return err(big ? "too_big" : "bad_json", big ? 413 : 400); }
     const s = readBeat(b); if (!s) return err("bad_v");
     await saveBeat(db, s);
     return json({ ok: true });
