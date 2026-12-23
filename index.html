@@ -69,6 +69,10 @@ const OLD = {
 <script src="hub/stats.js"></script>
 <script src="hub/android-sync.js?v=3"></script>
 <script src="hub/account.js?v=android2"></script>
+<script>
+// Zuletzt verlangte Adresse: Die Hülle klickt eine Unterseite erst nach dem Laden der App an. Mit diesem Merker zeichnet die Peak-Seite gleich die richtige (tools/peak/lader.js)
+window.hfhZiel = location.hash; addEventListener("hashchange", () => { window.hfhZiel = location.hash; });
+</script>
 <script src="hub/shell.js"></script>
 <script src="hub/pwa.js"></script>
 <script src="chat/chat.js" defer></script>

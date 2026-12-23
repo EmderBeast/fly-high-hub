@@ -88,6 +88,12 @@ const kb = (n) => Math.round(n / 1024);
     pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | '));
   });
 
+  await teil('Von einer anderen Hub-Seite aus', async () => {
+    const p = await auf('/#peak-home', { sparen: true }); await p.waitForFunction(() => window.HFHShell && document.querySelector('#area.on, .area.on, main > .on'), null, { timeout: 15000 });
+    await p.evaluate(() => { location.hash = 'peak/lineup'; }); const f = await p.bereit(ANSICHT.lineup), meta = holte.map(([u]) => u).filter((u) => /\/peak-(hb|why|fit|up-v3|bench-why)\.js/.test(u));
+    pruef(await f.evaluate(() => window.__gezeichnet) === 1, 'gleich die Aufstellung, nur einmal gezeichnet', String(await f.evaluate(() => window.__gezeichnet)) + 'mal'); pruef(!meta.length, 'ohne den Teil der Meta-Seite', meta.join(', '));
+  });
+
   // ---------- Teile auf Wunsch: Lade-Zustand, Fehler, neuer Versuch
   const LADEN = '.pk-laden', NOCHMAL = '.pk-laden button';
   await teil('Langsames Netz', async () => {
