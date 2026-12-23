@@ -21,7 +21,7 @@
 //   POST /api/bot/tests {op:"grant", discord, pts, note, k?, srv?}   Punkte von Hand (der Bot lässt das nur Emder auslösen)
 import { isBot } from "../../../chat-api/bot.js";
 import { isAdmin } from "../client/review.js";
-import { ensure, json, err, loadList, applyScan, decide, unclear, diag, verifyOn, revoke } from "../client/tests.js";
+import { ensure, json, err, loadList, applyScan, decide, diag, verifyOn, revoke } from "../client/tests.js";
 
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
 const discordOf = uid => (/^d\d{15,21}$/.test(uid || "") ? uid.slice(1) : null);
@@ -100,10 +100,9 @@ export async function onRequest({ request: req, env }) {
       if (b.op === "decide") {
         const rows = (Array.isArray(b.rows) ? b.rows : []).filter(r => r && L.by.has(r.k) && (r.st === "y" || r.st === "n" || r.st === "u")).slice(0, 400);
         if (!rows.length) return err("rows");
-        const r = await decide(db, L, Math.floor(+b.id || 0), rows.filter(x => x.st !== "u"), b.by || "bot");
+        const r = await decide(db, L, Math.floor(+b.id || 0), rows, b.by || "bot");
         if (r.error) return err(r.error, 404);
-        const u = await unclear(db, r.sid, rows.filter(x => x.st === "u"), b.by || "bot");
-        return json({ ok: true, srv: r.srv, discord: discordOf(r.uid), yes: r.yes, no: r.no, unclear: u, left: r.left, why: r.why, credited: r.credited.map(named) });
+        return json({ ok: true, srv: r.srv, discord: discordOf(r.uid), yes: r.yes, no: r.no, unclear: r.unclear, left: r.left, why: r.why, credited: r.credited.map(named) });
       }
       if (b.op === "checks") {
         const d = b.data; if (!d || typeof d.v !== "string" || !["gl", "jp"].every(s => d[s] && d[s].k && typeof d[s].k === "object")) return err("data");

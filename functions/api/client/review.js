@@ -6,7 +6,7 @@
 //   POST /api/client/review {op:"revoke"} → Punkte für wieder offene Einträge abziehen und die Meldung für den Bot ablegen
 //   POST /api/client/review {st:"y"|"n", rows:[{id, k}], why?}   freigeben (zählt, Punkte) oder ablehnen; höchstens 40 auf einmal
 // Discord-Beiträge schickt weiterhin nur der Bot; eine Freigabe hier löst keinen aus.
-import { ensure, json, err, loadList, decide, sessionUid, reopened, counts, revoke } from "./tests.js";
+import { ensure, json, err, loadList, decideAll, sessionUid, reopened, counts, revoke } from "./tests.js";
 import { tokenUid, fromHere } from "../../../chat-api/token.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"], MAX = 40;
 export async function isAdmin(uid, env) {
@@ -64,8 +64,8 @@ export async function onRequest({ request: req, env }) {
     const why = String(b.why || (b.st === "y" ? "approved by Emder" : "Emder: the match does not show it")).replace(/\s+/g, " ").slice(0, 200);
     const by = new Map(); for (const r of rows) by.set(r.id, [...(by.get(r.id) || []), { k: r.k, st: b.st, why }]);
     let yes = 0, no = 0, pts = 0;
-    for (const [id, list] of by) {
-      const r = await decide(db, L, id, list, "emder"); if (r.error) continue;
+    for (const r of await decideAll(db, L, [...by].map(([sid, rows]) => ({ sid, rows })), "emder")) {
+      if (r.error) continue;
       yes += r.yes; no += r.no; pts += r.credited.reduce((a, c) => a + c.pts, 0);
     }
     return json({ ok: true, yes, no, pts });
