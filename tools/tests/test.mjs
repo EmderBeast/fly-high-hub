@@ -111,6 +111,9 @@ ok(debuff.keys.includes("c5501:S4:bench") && debuff.keys.includes("c5501:S3:benc
   ok(classify([...late, m(21, ["c5003:S4"], 8)]).only.length === 0, "einmal im Freundschaftsspiel gesehen: offen");
   const few = classify([m(21, []), m(9, ["c5003:S4"], 24), m(9, ["c5003:S4"], 20), m(9, ["c5003:S4"], 22)]);
   ok(!few.only.length && few.unclear.join() === "c5003:S4", "zu wenige Freundschaftsspiele mit der Karte: unklar, nicht gesperrt");
+  const sent = (at) => ({ ...m(9, ["c5003:S4"], at), entered: { 5003: at - 2 } });
+  const subbedIn = classify([...games, sent(20), sent(24), sent(22)]);
+  ok(!subbedIn.only.length && !subbedIn.unclear.length, "erst spät eingewechselt und dann gleich zu sehen: offen");
   const early = classify([...games, m(9, ["c5003:S4"], 2), m(9, ["c5003:S4"], 4), m(9, ["c5003:S4"], 3)]);
   ok(!early.only.length && !early.unclear.length, "im Club Contest schon früh zu sehen: offen");
 }

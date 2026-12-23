@@ -11,7 +11,8 @@ const SHORT = 9;          // mehr Ballwechsel hat ein Spiel bis 5 nicht (5:4)
 const ENOUGH = 5;         // so oft musste die Karte im Freundschaftsspiel stehen, bevor "nie gesehen" etwas heißt
 const LATE_SHARE = 0.1;   // höchstens so oft darf er sich in langen Matches schon in den ersten SHORT Ballwechseln zeigen
 
-// matches = [{pvp, on:[Karten auf dem Feld], keys:[Test-Schlüssel], first:{Schlüssel: Ballwechsel}}]
+// matches = [{pvp, on:[Karten auf dem Feld], keys:[Test-Schlüssel], first:{Schlüssel: Ballwechsel}, entered:{Karte: Ballwechsel}}]
+// Gemessen wird ab dem Ballwechsel, in dem die Karte aufs Feld kam: eine spät eingewechselte Karte ist nicht "spät".
 function classify(matches, cardOf = (k) => +((/^c(\d+):[SR]\d$/.exec(k) || [])[1] || 0)) {
   const t = new Map(), at = (k) => t.get(k) || t.set(k, { friend: 0, friendShown: 0, long: 0, early: 0, cc: 0, rallies: [] }).get(k);
   for (const m of matches) for (const k of m.keys) if (cardOf(k)) at(k);
@@ -20,7 +21,10 @@ function classify(matches, cardOf = (k) => +((/^c(\d+):[SR]\d$/.exec(k) || [])[1
     for (const [k, r] of t) {
       if (!on.has(cardOf(k))) continue;
       if (m.pvp === FRIEND) { r.friend++; if (shown.has(k)) r.friendShown++; }
-      else if (shown.has(k)) { r.long++; if (m.pvp === CC) r.cc++; r.rallies.push(m.first[k]); if (m.first[k] <= SHORT) r.early++; }
+      else if (shown.has(k)) {
+        const after = Math.max(1, m.first[k] - ((m.entered || {})[cardOf(k)] || 1) + 1);
+        r.long++; if (m.pvp === CC) r.cc++; r.rallies.push(after); if (after <= SHORT) r.early++;
+      }
     }
   }
   const only = [], unclear = [], numbers = {};
@@ -30,7 +34,7 @@ function classify(matches, cardOf = (k) => +((/^c(\d+):[SR]\d$/.exec(k) || [])[1
     const s = r.rallies.sort((a, b) => a - b);
     if (late && r.friend >= ENOUGH && r.cc) only.push(k);
     else if (s.length && s[Math.floor(s.length / 2)] > SHORT) unclear.push(k);
-    else continue;
+    else if (r.friend < ENOUGH) continue;                             // sonst nur die Zahlen: oft gestanden, nie gesehen
     numbers[k] = { friend: r.friend, long: r.long, cc: r.cc, median: s.length ? s[Math.floor(s.length / 2)] : null };
   }
   return { only, unclear, numbers };
@@ -40,7 +44,7 @@ const bodyOf = (o) => { let b = Buffer.from(o.body || "", "base64"); if (b[0] ==
 
 // ein Match = Zeilen ab dem 0x0302 mit Aufstellung (wie server/inv.py)
 function match(lines, lu) {
-  const slot = new Map(), on = new Set(), keys = new Set(), first = {}, rallies = [];
+  const slot = new Map(), on = new Set(), keys = new Set(), first = {}, entered = {}, rallies = [];
   lu.home.slots.forEach((x, j) => slot.set(j, x.card)); lu.away.slots.forEach((x, j) => slot.set(13 + j, x.card));
   const card = (c) => (c >= 50000 ? c - 50000 : c);
   for (const { mid, body } of lines) {
@@ -54,12 +58,12 @@ function match(lines, lu) {
         S.each(v, (m, w) => { if (m === 8) game = w; else if (m === 9) round = w; });
         id = `${game}:${round}`;
         if (!rallies.includes(id)) rallies.push(id);
-        for (const p of f.court) on.add(card(slot.get(p) || 0));
+        for (const p of f.court) { const c = card(slot.get(p) || 0); on.add(c); if (!(c in entered)) entered[c] = rallies.indexOf(id) + 1; }
         for (const e of f.ev) { const k = S.keyOf(e.id, e.buff); if (!k) continue; keys.add(k.k); if (!(k.k in first)) first[k.k] = rallies.indexOf(id) + 1; }
       });
     } catch (e) { /* unlesbarer Frame */ }
   }
-  return { pvp: lu.pvp, on: [...on], keys: [...keys], first };
+  return { pvp: lu.pvp, on: [...on], keys: [...keys], first, entered };
 }
 
 async function read(file, matches) {
