@@ -26,12 +26,16 @@ Stand 23.12.2026. Alle drei Produkte nehmen dieselben Werte aus **`hub/tokens.js
 
 1. **Pro Bildschirm eine Hauptaktion.** Alles andere ist ein ruhiger Knopf oder nur Schrift.
 2. **Wichtiges groß, Details auf Klick.** Zuerst die Antwort (Zahl, Team, Datum), dann der Grund, dann alles Weitere.
-3. **Überschriften** in Libre Franklin 800 kursiv. Seitentitel in Großbuchstaben mit den drei Schrägstrichen dahinter, Abschnitte mit einem Schrägstrich davor. Das ist das Erkennungszeichen der drei Produkte.
+3. **Überschriften** in Libre Franklin 800 kursiv. Seitentitel in Großbuchstaben mit den drei Schrägstrichen dahinter, Abschnitte mit einem orangen Schrägstrich davor (wie die Überschriften im Spiel). Das ist das Erkennungszeichen der drei Produkte.
 4. **Abstände** nur 4, 8, 12, 16, 24, 32, 48. Ecken nur 6 (Marken), 8 (Knöpfe, Felder), 12 (Karten), 16 (Fenster), rund.
 5. **Leer, lädt, Fehler** sehen überall gleich aus und sagen immer drei Dinge: was los ist, was jetzt zu tun ist, und ein Knopf dafür. Nie eine leere Fläche, nie nur eine Fehlernummer. Bei Fehlern dazu, was sicher ist („Deine Eingaben sind noch da“).
 6. **Zahlen** mit gleich breiten Ziffern (`tabular-nums`), Änderungen mit Vorzeichen und Farbe **und** Pfeil oder Wort, damit sie auch ohne Farbe verständlich sind.
 7. **Am Handy** ist alles Klickbare mindestens 44 hoch.
 8. Emojis in der Hub-Leiste, runde Porträts wie im Spiel und Memories auf den Karten bleiben.
+
+## Seitenkopf im Hub (`hub/pagehead.js`)
+
+Jede Seite im Rahmen beginnt gleich: Name mit Schrägstrichen, ein Satz, rechts „So geht's“ (Kurzhilfe aus `guide/guide.js`, sonst das Erklärvideo) und die Schalter der Seite. Name und Satz kommen aus der Seitenliste `R` in `hub/shell.js`, eine neue Seite braucht dafür nichts Eigenes. Die Kurzhilfe ist immer zu, bis jemand sie öffnet. Übersichtsseiten haben eine Hauptkachel (`LEAD` in `hub/shell.js`), CC und Peak gleich aufgebaut. Test: `node tools/hub/seitenkopf-test.cjs`.
 
 ## Bausteine im Hub (`hub/theme.css`)
 

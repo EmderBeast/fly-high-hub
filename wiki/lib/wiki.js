@@ -1089,7 +1089,7 @@ window.HFH_JPCHG.params = {
     if (!q && location.search) q = location.search.slice(1); if (q) vidF = vfFromQs(q); })();
   addEventListener("storage", (e) => { if (e.key === "hfh:vidQ" && e.newValue) { vidF = vfFromQs(e.newValue.split("|")[0]); try { sessionStorage.removeItem("hfh:vidQ"); } catch (x) {} if (/videos$/.test(location.hash)) renderVideos(); } });
   function vidUrlSync(mode) { const qs = vfQs(), page = mode ? mode + "-videos" : "videos";
-    setTimeout(() => { try { if (parent !== window && parent.location.hash.startsWith("#wiki/")) parent.history.replaceState(null, "", parent.location.pathname + parent.location.search + "#wiki/" + page + (qs ? "?" + qs : ""));
+    setTimeout(() => { try { if (parent !== window && parent.location.hash.split("?")[0] === "#wiki/" + page) parent.history.replaceState(null, "", parent.location.pathname + parent.location.search + "#wiki/" + page + (qs ? "?" + qs : ""));
       else history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch (e) {} }, 80); }
   const vLen = (v) => (VMETA()[v.id] || {}).len || 0, vDate = (v) => (VMETA()[v.id] || {}).d || "", vSch = (v) => (VMETA()[v.id] || {}).sch || [], vReg = (v) => (VMETA()[v.id] || {}).reg || v.reg || "";
   const vLenTxt = (n) => n ? Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0") : "";
