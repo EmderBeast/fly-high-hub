@@ -100,7 +100,8 @@ K[1111] = k => {
 K[1139] = k => {
   const p = k.p, sim = k.sim, P = k.P;
   const so = k.sk('S2'); if (so) so.after = () => { for (const q of sim.court()) k.buff(q, 'k1139s2', 'Strength', P('S2', 2), {dur: {nc: 2}, stackless: true}); };   // 4.63.247: 11392123
-  k.aura({stat: 'Awareness', val: P('S3', 1), who: q => q.onCourt, when: () => p.onCourt});
+  const gl = sim.cc.glKagS3 && !sim.debJp;   // 4.63.323: Global gives the Awareness to him alone (11393111, target 1)
+  k.aura({stat: 'Awareness', val: P('S3', 1), who: q => gl ? q === p : q.onCourt, when: () => p.onCourt});
   k.on('preAction', a => { if (p.onCourt && isSpike(a)) a.bonus.push({pct: P('S3', 2)}); });
   const sd = k.sk('S4');
   if (sd) {

@@ -94,7 +94,10 @@ const WORN = 77, ALL = WORN + 30;
     const was = await gear(); await p.click('[data-ivclr="ask"]'); const q = await p.locator('.iv-clr').innerText(); const mid = await gear();
     await p.click('[data-ivclr="yes"]'); await p.waitForTimeout(200); const z = await gear(), left = await p.evaluate(ids => HFH.ccApi().rcPieces().filter(x => x.src === 'eq' && ids.includes(x.char)).length, TEAM.map(x => x[0]));
     ok(/\d+ Teile von 12 Spielern ablegen\?/.test(q) && mid.who === was.who && !left && z.worn > 0 && z.all === ALL, `„Alle Potentials des Teams ablegen“: erst die Frage (${q.replace(/\s+/g, ' ')}), dann trägt das Team ${left} Teile, die anderen behalten ihre ${z.worn}`);
+    // inzwischen ein Teil gesperrt, das nicht dazugehört: „Rückgängig“ bleibt möglich und nimmt die Sperre nicht mit weg
+    const lk = await p.evaluate(ids => { const A = HFH.ccApi(), l = A.S.profiles[A.S.prof].pots.list, q = l.find(x => !x.lock && x.char && !ids.includes(x.char)); q.lock = true; A.save(); A.renderAll(); return q.uid; }, TEAM.map(x => x[0]));
     await p.click('[data-ivclr="undo"]'); await p.waitForTimeout(200); ok((await gear()).who === was.who, 'Rückgängig: jedes Teil wieder beim selben Spieler');
+    ok(await p.evaluate(uid => { const A = HFH.ccApi(); return A.S.profiles[A.S.prof].pots.list.find(x => x.uid === uid).lock === true; }, lk), 'die inzwischen gesetzte Sperre eines anderen Teils bleibt');
   } else ok(false, '„Alle Potentials des Teams ablegen“ fehlt');
   ok(!errs.length, 'keine Seitenfehler' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); server.close(); process.exit(fail ? 1 : 0);
