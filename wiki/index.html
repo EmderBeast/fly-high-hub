@@ -87,7 +87,7 @@ window.HFHLade = (() => {
   let kommt = "";
   if (!h0 && imHub) try {
     const f = frameElement, m = /#(?:wiki\/)([a-z0-9-]+)|#([a-z]+-[a-z0-9-]+)$/.exec(parent.performance.getEntriesByType("navigation")[0].name), p = f.dataset.auf ? "" : f.dataset.page || (m && (m[1] || (ART.test(m[2]) && m[2]))) || "";
-    f.dataset.auf = "1"; kommt = ALIAS[p] || p; if (!kennt(kommt) || kommt === "wiki") kommt = "";
+    f.dataset.auf = "1"; kommt = ALIAS[p] || p; if (!kennt(kommt) || kommt === "wiki" || kommt === "releases") kommt = "";   // releases leitet nur auf banners weiter
   } catch (e) {}
 
   const adr = (d) => ADR[d] || "lib/" + d + ".js";

@@ -146,6 +146,9 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   await hin('player-5104'); await w.locator('h1.wk-h1').waitFor({ timeout: 15000 }); await warte(300);
   pruef(await w.locator('#tab-article .src-tbl').count() === 1 && (await w.locator('#pageTitle').textContent()).includes(roh.characters.find((c) => c.id === 5104).name.split(' ')[0]) && await p.evaluate(() => location.hash) === '#wiki/player-5104', 'Spieler-Artikel ist vollständig', await w.locator('#pageTitle').textContent());
   pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu(); bremse = null;
+  // Der Release-Plan ist in die Bannerseite gewandert: die alte Adresse führt dorthin, und zwar nur einmal
+  p = await auf('/#wiki/release-plan'); w = await p.wiki(); await w.waitForFunction(() => location.hash === '#banners' && document.querySelector('#tab-banners .wk-tbl'), null, { timeout: 30000 }); await offen(); await warte(800);
+  pruef(await p.evaluate(() => history.length) === eins + 2 && await p.evaluate(() => location.hash) === '#wiki/banners' && !p.fehler.length, 'alte Adresse #wiki/release-plan führt einmal weiter', await p.evaluate(() => history.length + ' ' + location.hash) + ' statt ' + (eins + 2) + ' ' + p.fehler.join(' | ')); await p.zu();
   // Spielerseite direkt: ihre Dateien kommen gleich mit, die Startseite wird dafür nicht erst aufgebaut
   p = await auf('/#wiki/player-5104'); w = await p.wiki(); await w.locator('h1.wk-h1').waitFor({ timeout: 30000 }); await offen(); await warte(300);
   pruef(await w.locator('#tab-article .src-tbl').count() === 1 && !(await w.locator('#tab-wiki .wk-hero').count()), 'Spielerseite direkt: vollständig, ohne Umweg über die Startseite');
