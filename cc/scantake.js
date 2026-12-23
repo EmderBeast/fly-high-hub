@@ -35,10 +35,11 @@
     if (h.team.coach) T.coach = Object.assign({}, T.coach, {id: +h.team.coach});
     A.migrateTeam(T); A.fixMems(T);
     A.save();
-    let i = S.teams.length;
-    if (i >= A.TEAM_MAX) { i = S.cur; S.teams[i] = {name: h.name || 'Scan', team: T}; }   // alle Tabs voll: den offenen ersetzen
-    else S.teams.push({name: h.name || 'Scan', team: T});
-    if (i === S.cur) { S.team = T; S.teamName = h.name || 'Scan'; A.save(); A.renderAll(); } else A.switchTeam(i);
+    // alle Reiter voll: in den ersten leeren, nie über ein fertiges Team (23.12.2026: vorher ersetzte der Scan das offene)
+    const i = A.normalTeams() >= A.TEAM_MAX ? S.teams.findIndex(t => !A.isFixedTab(t) && !A.teamMembers(t.team).length) : S.teams.length;
+    if (i < 0) { A.toast(de() ? 'Kein Platz für das Team vom Scanner' : 'No room for the scanned team', de() ? `Du hast schon ${A.TEAM_MAX} Teams. Lösch eins und übernimm das Team im Scanner noch einmal.` : `You already have ${A.TEAM_MAX} teams. Delete one and take the team over from the scanner again.`); return true; }
+    S.teams[i] = {name: h.name || 'Scan', team: T};
+    if (i === S.cur) { S.team = T; S.teamName = h.name || 'Scan'; A.oppForTab(); A.save(); A.renderAll(); } else A.switchTeam(i);
     A.toast(de() ? 'Team aus dem Scanner übernommen' : 'Team taken from the scanner', h.name || '');
     setTimeout(() => estNote(+h.est || 0), 300);
     const empty = [1, 2, 3, 4, 5, 6].some(p => !T.slots[p]);

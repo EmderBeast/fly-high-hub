@@ -35,7 +35,7 @@
       A.save(); const old = A.clone(S.profiles[S.prof]);
       try {
         S.teams[i] = Object.assign({name, team: T}, T.shared ? {opp: T.shared.opp} : {});   // derselbe Gegner wie beim Absender
-        if (i === S.cur) { S.team = T; S.teamName = name; A.save(); A.renderAll(); } else A.switchTeam(i);
+        if (i === S.cur) { S.team = T; S.teamName = name; A.oppForTab(); A.save(); A.renderAll(); } else A.switchTeam(i);
       } catch (e) { S.profiles[S.prof] = old; A.loadProfile(); A.save(); A.renderAll(); throw e; }   // lässt es sich nicht zeichnen, bleibt alles, wie es war
       A.toast(de() ? 'Geteiltes Team geöffnet' : 'Shared team opened', name);
     } catch (e) {

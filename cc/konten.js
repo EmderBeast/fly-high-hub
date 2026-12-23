@@ -95,6 +95,7 @@
     const a = A.accCur(), g = groupOf(a); if (!g || !g.caps.length) return false;
     if (!capId && a.androidLocal) return false; // keep unarchived changes across reloads
     if (A.S.prof !== 'mine') return false;   // nie von selbst das Profil wechseln
+    if (capId ? A.searchLock() : A.searching()) return false;   // 23.12.2026: die laufende Suche schreibt in den offenen Reiter
     const want = capId ? g.caps.find(c => c.id === capId) : (a.game.pin && g.caps.find(c => c.id === a.game.pin)) || g.caps[0];
     // IMPORT_V: a capture already taken is taken once more when the import changed (19.12.2026: exact cheer values, gallery, records; 22.12.2026: memory level, potentials below Legendary)
     if (!want || (want.id === a.game.capId && (+a.game.capV || 0) >= IMPORT_V)) return false;
@@ -132,9 +133,10 @@
       acc.data[id] = A.newAccountProfile();
       acc.list.push(target);
     }
-    switching = true;
-    try { if (target !== current) A.switchAccount(target.id); }
+    let open = true; switching = true;
+    try { if (target !== current) open = A.switchAccount(target.id); }
     finally { switching = false; }
+    if (!open) return false;   // sonst überschriebe der Import den Account, der noch offen ist
     incoming = {target, t:cap.t};
   }
   function finishAndroid(ok) {
@@ -320,6 +322,7 @@
     const sel = root.querySelector('#accCap');
     if (sel) { sel.addEventListener('click', e => e.stopPropagation()); sel.addEventListener('change', async () => {
       const A = api(); if (!A) return; const a = A.accCur(), g = groupOf(a); if (!a.game || !g) return;
+      if (A.searchLock()) { redraw(); return; }
       const id = +sel.value || 0;
       if (id) a.game.pin = id; else delete a.game.pin;
       A.saveAccounts();

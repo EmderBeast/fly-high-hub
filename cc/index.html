@@ -459,6 +459,7 @@ body:not(.mode-adv) .mmb, body:not(.mode-adv) .mmline, body:not(.mode-adv) .mmc 
 .btools { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-top: 12px; }
 .guestbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0 0; padding: 6px 12px; border-radius: 10px; background: #0c2230; color: #eaf6fa; font-size: 14px; }
 .guestbar .btn { margin-left: auto; }
+#foreignBar { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9999; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; width: max-content; max-width: calc(100vw - 24px); padding: 10px 14px; border-radius: 12px; border: 1px solid var(--warn); background: #0c2230; color: #eaf6fa; font-size: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
 .btools .grow { flex: 1; }
 .simline { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 8px 6px 6px; padding: 6px 8px 6px 12px; border-radius: 10px; background: #0c2230; color: #eaf6fa; font-size: 14px; }
 .simline { scroll-margin-bottom: 14px; }
@@ -16080,7 +16081,15 @@ function ensureBest(pr) {
   const cur = pr.cur; pr.teams = [...want, ...(pr.teams || []).filter(t => !t.fixed)]; pr.cur = own.length === want.length && cur < want.length ? cur : 0;
 }
 // a fixed tab that was searched against one opponent specialty sets it when you open it
-const fixedOpp = () => { const t = S.teams && S.teams[S.cur], f = t && t.fixed && FIXED[t.fixed]; if (f && f.opp && S.prof === 'best') setOpp(f.opp); };
+// 23.12.2026: der Gegner gehört zum Reiter: „Beste Teams“, geteilte und nach Specialty gebaute Teams bringen ihren mit. Der eigene wird dabei
+// gemerkt (S.oppBack, auch über ein Neuladen) und kommt mit dem ersten Reiter ohne festen Gegner zurück
+const tabOpp = t => t ? (S.prof === 'best' && t.fixed && FIXED[t.fixed] && FIXED[t.fixed].opp) || t.opp || null : null;
+function oppForTab() {
+  if ((S.cc.mode || 'cc') !== 'cc') return;   // Einzeltraining: der Gegner folgt der Übung
+  const o = tabOpp(S.teams && S.teams[S.cur]);
+  if (o) { if (!S.oppBack) S.oppBack = S.cc.oppSpecialty || 'always'; setOpp(o); }
+  else { if (S.oppBack) { const b = S.oppBack; S.oppBack = null; setOpp(b); } syncWeekOpp(); }
+}
 const isFixedTab = t => !!(t && t.fixed && FIXED[t.fixed]);
 // the fixed teams of the other game version stay stored but are not shown (their numbers are for that version's values)
 const tabHidden = t => isFixedTab(t) && !t.fixed.startsWith('s_') && (t.fixed.startsWith('b_g_') ? 'gl' : 'jp') !== VER.v;
@@ -16126,6 +16135,7 @@ const S = {
   cheer: store.get('cheer', null) ? HFH.cheerNormalize(store.get('cheer', null)) : isOwner() ? HFH.cheerMine() : HFH.cheerDefault(),
   coll: Object.assign({def: 0, lv: {}}, store.get('coll', {})),
   coachCfg: store.get('coachCfg', {}),
+  oppBack: store.get('oppBack', null),   // der eigene Gegner, solange ein Reiter mit festem Gegner offen ist (oppForTab)
   sel: {kind: 'slot', idx: 1}, picking: false, tab: 'player',
   runs: store.get('runs100', false) ? store.get('runs', 100) : (store.get('runs', 100) === 300 ? 100 : store.get('runs', 100)), result: null, compare: (x => Array.isArray(x) ? x.filter(c => c && +c.avg > 0 && +c.rallies >= 0) : [])(store.get('compare', [])), saved: (x => Array.isArray(x) ? x.filter(t => t && t.team && typeof t.team === 'object') : [])(store.get('saved', [])), running: false,
   // basic mode (default) hides the detail: explanations, rules, the rating calculator, extra result tables and rarely used
@@ -16325,7 +16335,7 @@ document.addEventListener('keydown', e => {
   if (to) { e.preventDefault(); to.focus(); }
 }, true);
 
-HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, hasCards, normalTeams, isStale, fixMems, fixRes, save, renderAll, runSim, impStart, switchTeam, toast, clone, ch, syncRoster, TEAM_MAX, guidePresets, potCalc, potSlotsFromPreset, accountImport, scanImport, switchProfile, D: () => D, rcRes: () => rcRes, rcPieces: aiPiecesRC, aiPotOf, simTeam, simTeamOf, aiOwnMems, memCopies, aiBuilds, aiPieceVal,
+HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, hasCards, normalTeams, isStale, fixMems, fixRes, save, renderAll, runSim, impStart, switchTeam, toast, clone, ch, syncRoster, TEAM_MAX, guidePresets, potCalc, potSlotsFromPreset, accountImport, scanImport, switchProfile, oppForTab, searchLock, searching: () => !!(aiAll || AI.run), D: () => D, rcRes: () => rcRes, rcPieces: aiPiecesRC, aiPotOf, simTeam, simTeamOf, aiOwnMems, memCopies, aiBuilds, aiPieceVal,
   // cc/konten.js (game accounts, captures, the game's lineups as tabs) and cc/comtake.js (community: help requests and suggestions)
   loadProfile, newPlayer, prepProfile, newAccountProfile, switchAccount, saveAccounts, accCur, accName, renderCourt, isFixedTab, teamMembers, applyRoster, linkCoach, setNav, store,
   // hub/shell.js: "CC meta" (#cc/meta) opens the profile "Best teams" on the tab against this week's opponent (17.12.2026)
@@ -16346,13 +16356,30 @@ const isStale = () => !!(S.result && S.resultKey && S.resultKey !== curKey());
 const syncStale = () => { const n = document.getElementById('staleNote'); if (n) n.hidden = !isStale(); };
 // the soon view's state (HFH.soonView below); declared here because save runs from the start
 let SOONV = null;
-// 23.12.2026: Hat ein anderer Tab gespeichert, gilt sein Stand: dieser Tab lädt neu, statt ihn mit seinem alten zu überschreiben
+// 23.12.2026: Hat ein anderes Fenster gespeichert, gilt sein Stand: dieses lädt neu, statt ihn mit seinem alten zu überschreiben. Steht hier noch ein
+// Ergebnis, fragt eine Leiste. Bis zur Antwort speichert dieses Fenster nichts. Nur ein anderer offener Reiter ist kein neuer Stand.
 let foreign = false;
-const foreignBusy = () => S.running || AI.run || aiAll || IMP.run || document.body.classList.contains('playing');
-const takeForeign = () => { if (!foreign || foreignBusy()) return false; location.reload(); return true; };
-window.addEventListener('storage', e => { if (e.key === LS + ':profiles' && e.newValue && e.newValue !== e.oldValue) foreign = true; });
+const foreignBusy = () => S.running || AI.run || aiAll || IMP.run || rcBusy || document.body.classList.contains('playing');
+const foreignKeep = () => !!((S.result && S.result.asked) || AI.res || aiAutoRes || IMP.res || rcRes);
+const FOREIGN_T = {q: ['In einem anderen Fenster wurde etwas geändert.', 'Something was changed in another window.', 'Quelque chose a été modifié dans une autre fenêtre.', 'Se cambió algo en otra ventana.', 'Algo foi alterado em outra janela.'],
+  load: ['Neuen Stand laden', 'Load the new state', 'Charger le nouvel état', 'Cargar el nuevo estado', 'Carregar o novo estado'], keep: ['Diesen Stand behalten', 'Keep this one', 'Garder celui-ci', 'Conservar este', 'Manter este']};
+function foreignBar() {
+  if (document.getElementById('foreignBar')) return;
+  const t = k => esc(FOREIGN_T[k][Math.max(0, ['de', 'en', 'fr', 'es', 'pt'].indexOf(HFH.LANG))]), el = document.createElement('div');
+  el.id = 'foreignBar'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-label', FOREIGN_T.q[1]); el.setAttribute('data-noi18n', '');
+  el.innerHTML = `<span>${t('q')}</span><button type="button" class="btn small primary" id="foreignLoad">${t('load')}</button><button type="button" class="btn small ghost" id="foreignKeep">${t('keep')}</button>`;
+  document.body.appendChild(el);
+  el.querySelector('#foreignLoad').addEventListener('click', () => location.reload());
+  el.querySelector('#foreignKeep').addEventListener('click', () => { foreign = false; el.remove(); save(); saveAccounts(); });
+}
+const takeForeign = () => { if (!foreign || foreignBusy()) return false; if (foreignKeep()) foreignBar(); else location.reload(); return true; };
+const foreignSig = t => { try { return JSON.stringify(JSON.parse(t), (k, v) => k === 'cur' ? undefined : v); } catch (e) { return t; } };
+window.addEventListener('storage', e => { if ((e.key === LS + ':profiles' || e.key === LS + ':accounts') && e.newValue && foreignSig(e.newValue) !== foreignSig(e.oldValue)) foreign = true; });
 for (const [t, ev] of [[window, 'focus'], [document, 'visibilitychange'], [document, 'pointerdown'], [document, 'keydown']]) t.addEventListener(ev, () => { if (document.visibilityState === 'visible') takeForeign(); }, true);
-const save = () => { if (SOONV) return; if (foreign && !foreignBusy()) { takeForeign(); return; } fixMems(S.team); S.teams[S.cur] = Object.assign({}, S.teams[S.cur], {name: S.teamName, team: S.team}); syncRoster(); store.set('profiles', S.profiles); store.set('prof', S.prof); store.set('team', S.team); store.set('teamName', S.teamName); store.set('cc', S.cc); store.set('runs', S.runs); store.set('compare', S.compare); store.set('saved', S.saved); store.set('cheer', S.cheer); store.set('coll', S.coll); store.set('coachCfg', S.coachCfg); syncStale(); };
+const save = () => { if (SOONV) return; fixMems(S.team); S.teams[S.cur] = Object.assign({}, S.teams[S.cur], {name: S.teamName, team: S.team}); syncRoster(); syncStale(); if (foreign) { takeForeign(); return; }
+  store.set('profiles', S.profiles); store.set('prof', S.prof); store.set('team', S.team); store.set('teamName', S.teamName); store.set('cc', S.cc); store.set('oppBack', S.oppBack || null); store.set('runs', S.runs); store.set('compare', S.compare); store.set('saved', S.saved); store.set('cheer', S.cheer); store.set('coll', S.coll); store.set('coachCfg', S.coachCfg); };
+// wozu ein Ergebnis gehört: Account, Profil und Reiter. Die Nummer bekommt der Reiter beim ersten Ergebnis, sie bleibt beim Umbenennen und Verschieben
+const tabId = () => { const t = S.teams[S.cur]; if (!t.tid) t.tid = aiUid(); return [S.accounts.cur, S.prof, t.tid].join('|'); };
 // 23.12.2026: Meldungen liegen übereinander statt aufeinander, bleiben je nach Länge 1,8 bis 7 s stehen und werden vorgelesen (role=status)
 let toastLive = null;
 const toast = (msg, sub, raw) => {
@@ -16650,14 +16677,20 @@ function loadOrig() {
   S.team = t.team; S.teamName = t.name = FIXED[t.fixed].name; S.sel = {kind: 'slot', idx: 1}; S.picking = false; S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1;
   save(); renderAll(); toast('Original geladen', HFH.tr(FIXED[t.fixed].name), true);
 }
+// 23.12.2026: „Werte in meinen Account übernehmen“ schreibt über Level, Skills und Memory der eigenen Charaktere; solange danach nichts geändert ist, geht es zurück
+let guestUndo = null;
+const guestIds = () => Object.fromEntries(teamMembers(S.team).map(p => [p.id, clone(S.roster[p.id] || null)]));
+const guestCan = () => !!guestUndo && guestUndo.at === tabId() && Object.entries(guestUndo.now).every(([id, p]) => aiSame(p, S.roster[id] || null));
 function guestBarHtml() {
   if (SOONV) return '';
   if (S.prof === 'best') return `<div class="guestbar" data-noi18n>${bestChanged() ? `<span>✎ ${esc(gt('chg'))}</span><button type="button" class="btn small ghost" id="bestOrig">${esc(gt('orig'))}</button>` : ''}<button type="button" class="btn small" id="bestCopy">${esc(gt('copy'))}</button></div>`;
   const h = S.team && S.team.shared;
-  return S.team && S.team.guest ? `<div class="guestbar" data-noi18n><span>🔗 ${esc(gt('info'))}${h ? ' ' + esc(gt('from').replace('{1}', fmtM(h.avg)).replace('{2}', SPEC_DE[h.opp]).replace('{3}', h.ch)) : ''}</span><button type="button" class="btn small ghost" id="guestTake">${esc(gt('take'))}</button></div>` : '';
+  return S.team && S.team.guest ? `<div class="guestbar" data-noi18n><span>🔗 ${esc(gt('info'))}${h ? ' ' + esc(gt('from').replace('{1}', fmtM(h.avg)).replace('{2}', SPEC_DE[h.opp]).replace('{3}', h.ch)) : ''}</span><button type="button" class="btn small ghost" id="guestTake">${esc(gt('take'))}</button></div>`
+    : guestCan() ? `<div class="guestbar" data-noi18n><span>✓ ${esc(gt('taken'))}</span><button type="button" class="btn small ghost" id="guestBack">${esc(at('autoUndo'))}</button></div>` : '';
 }
 function bindGuestBar() {
-  const t = $('#guestTake'); if (t) t.addEventListener('click', () => { delete S.team.guest; save(); renderAll(); toast(gt('taken'), '', true); });
+  const t = $('#guestTake'); if (t) t.addEventListener('click', () => { const was = guestIds(); delete S.team.guest; save(); guestUndo = {at: tabId(), was, now: guestIds()}; renderAll(); toast(gt('taken'), '', true); });
+  const gb = $('#guestBack'); if (gb) gb.addEventListener('click', () => { if (!guestCan()) { renderCourt(); return; } for (const [id, p] of Object.entries(guestUndo.was)) if (p) S.roster[id] = p; else delete S.roster[id]; guestUndo = null; S.team.guest = true; save(); renderAll(); });
   const c = $('#bestCopy'); if (c) c.addEventListener('click', copyToMine);
   const o = $('#bestOrig'); if (o) o.addEventListener('click', loadOrig);
 }
@@ -16699,7 +16732,7 @@ function bestPotBarHtml() {
 function setBestPot(m) {
   if (m === bestPotMode()) return;
   store.set('bestPot', m); const pr = S.profiles.best; ensureBest(pr); visibleCur(pr); pr.teams.forEach(t => { if (isFixedTab(t)) { migrateTeam(t.team); fixMems(t.team); } });
-  if (S.prof === 'best') { S.teams = pr.teams; S.cur = pr.cur; S.team = S.teams[S.cur].team; S.teamName = S.teams[S.cur].name; S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; teamEdit = false; fixedOpp(); }
+  if (S.prof === 'best') { S.teams = pr.teams; S.cur = pr.cur; S.team = S.teams[S.cur].team; S.teamName = S.teams[S.cur].name; S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; teamEdit = false; oppForTab(); }
   save(); renderAll();
   const de = HFH.LANG === 'de';
   toast(m === 'avg' ? (de ? 'Durchschnittliche Potentials' : 'Average potentials') : (de ? 'Perfekte Potentials' : 'Perfect potentials'), de ? 'Alle Best Teams umgestellt' : 'All best teams switched', true);
@@ -16707,7 +16740,7 @@ function setBestPot(m) {
 function setBestCoach(m) {
   if (m === bestCoachMode()) return;
   store.set('bestCoach', m); const pr = S.profiles.best; ensureBest(pr); visibleCur(pr); pr.teams.forEach(t => { if (isFixedTab(t)) { migrateTeam(t.team); fixMems(t.team); } });
-  if (S.prof === 'best') { S.teams = pr.teams; S.cur = pr.cur; S.team = S.teams[S.cur].team; S.teamName = S.teams[S.cur].name; S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; teamEdit = false; fixedOpp(); }
+  if (S.prof === 'best') { S.teams = pr.teams; S.cur = pr.cur; S.team = S.teams[S.cur].team; S.teamName = S.teams[S.cur].name; S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; teamEdit = false; oppForTab(); }
   save(); renderAll();
   const de = HFH.LANG === 'de';
   toast(m === 'avg' ? (de ? 'Durchschnittlicher Coach' : 'Average coach') : (de ? 'Perfekter Coach' : 'Perfect coach'), de ? 'Alle Best Teams umgestellt' : 'All best teams switched', true);
@@ -16734,7 +16767,7 @@ function setVer(v, us, focus) {
   if (S.running || AI.run || aiAll || IMP.run) { toast(de ? 'Erst die laufende Berechnung abwarten' : pt ? 'Aguarde o cálculo em andamento' : 'Wait for the running calculation first', '', true); return; }
   save(); const was = VER.v; VER.v = v; VER.us = us; VD = null; store.set('gameVer', v); store.set('gameVerUS', us); verCC(S.cc);
   for (const pr of Object.values(S.profiles)) visibleCur(pr);
-  loadProfile(); fixedOpp();
+  loadProfile(); oppForTab();
   if (was !== v) { S.sel = {kind: 'slot', idx: 1}; S.picking = false; }
   S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; teamEdit = false; AI.res = null; IMP.res = null; rcRes = null;
   save(); renderAll();
@@ -16900,25 +16933,29 @@ HFH.openWhy = (w, title, from) => openWhy(null, from, w, title);
 // ---- several accounts (08.11.2026)
 const accCur = () => S.accounts.list.find(a => a.id === S.accounts.cur) || S.accounts.list[0];
 const accName = a => a && a.name ? a.name : HFH.tr('Mein Account');
-const saveAccounts = () => store.set('accounts', S.accounts);
+const saveAccounts = () => { if (!foreign) store.set('accounts', S.accounts); };
 let accOpen = false, accDelAsk = null;
 function newAccountProfile() {
   const pr = {teams: [{name: 'Team 1', team: emptyTeam()}], cur: 0, roster: {}, cheer: null, coll: {def: 0, lv: {}}, coachCfg: {}, bstar: {}};
   prepProfile(pr); return pr;
 }
+// sagt dem Aufrufer, ob der Account jetzt offen ist (23.12.2026): lehnt die laufende Suche ab, darf niemand in den falschen Account schreiben
 function switchAccount(id) {
-  if (id === S.accounts.cur || !S.accounts.data[id] || searchLock()) return;
+  if (id === S.accounts.cur) return true;
+  if (!S.accounts.data[id] || takeForeign() || searchLock()) return false;
   save();
   S.accounts.data[S.accounts.cur] = S.profiles.mine;
   S.profiles.mine = S.accounts.data[id]; delete S.accounts.data[id];
   S.accounts.cur = id; prepProfile(S.profiles.mine);
-  S.prof = 'mine'; loadProfile(); fixedOpp();
+  S.prof = 'mine'; loadProfile(); oppForTab();
   S.sel = {kind: 'slot', idx: 1}; S.picking = false; S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; teamEdit = false; AI.res = null;
   accOpen = false; accDelAsk = null;
   save(); saveAccounts(); renderAll(); toast(accName(accCur()), HFH.tr('Account gewechselt'), true);
   if (HFH.kontenSwitched) HFH.kontenSwitched();
+  return true;
 }
 function addAccount() {
+  if (searchLock()) return;
   save();
   const n = S.accounts.list.length + 1; let id = 'a' + n; while (S.accounts.list.some(a => a.id === id)) id += 'x';
   S.accounts.list.push({id, name: 'Account ' + n});
@@ -16965,7 +17002,7 @@ function bindAccMenu(root) {
 const searchLock = () => { if (!aiAll) return false; toast('Die Suche läuft noch', 'Sie baut gerade in diesem Reiter. Warte, bis sie fertig ist, oder tipp im Team Coach auf „Abbrechen“.'); return true; };
 function switchProfile(k) {
   if (k === S.prof || !S.profiles[k] || searchLock()) return;
-  save(); S.prof = k; loadProfile(); fixedOpp(); if (k !== 'best') syncWeekOpp();
+  save(); S.prof = k; loadProfile(); oppForTab();
   S.sel = {kind: 'slot', idx: 1}; S.picking = false; S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; teamEdit = false;
   AI.res = null; // the Team Coach's suggestions were made for the other profile's team and inventory
   save(); renderAll(); toast(k === 'lab' ? 'Testlabor' : k === 'best' ? 'Beste Teams' : 'Mein Account', k === 'lab' ? 'Teams und Charaktere hier betreffen deinen Account nicht' : k === 'best' ? 'Die besten Teams aus „Bestes CC-Team v7“, jeder Reiter mit seiner Gegner-Specialty' : 'Deine Charaktere wie im Spiel');
@@ -16979,7 +17016,7 @@ function deleteTeam(i) {
   if (!isFixedTab(t) && normalTeams() <= TEAM_MIN) {
     // one of the four standard teams: it stays as a new empty team
     S.teams[i] = {name: freeTeamName(S.teams.filter((x, j) => j !== i), S.prof === 'lab'), team: emptyTeam()};
-    if (active) { S.team = S.teams[i].team; S.teamName = S.teams[i].name; S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; S.sel = {kind: 'slot', idx: 1}; S.picking = false; }
+    if (active) { S.team = S.teams[i].team; S.teamName = S.teams[i].name; S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; S.sel = {kind: 'slot', idx: 1}; S.picking = false; oppForTab(); }
     teamEdit = false; teamDelAsk = false;
     save(); return 'clear';
   }
@@ -16990,16 +17027,14 @@ function deleteTeam(i) {
   S.cur = Math.max(0, Math.min(S.cur, S.teams.length - 1));
   if (tabHidden(S.teams[S.cur])) S.cur = Math.max(0, S.teams.findIndex(x => !tabHidden(x)));
   S.team = S.teams[S.cur].team; S.teamName = S.teams[S.cur].name;
-  if (active) { S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; S.sel = {kind: 'slot', idx: 1}; S.picking = false; }
+  if (active) { S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; S.sel = {kind: 'slot', idx: 1}; S.picking = false; oppForTab(); }
   teamEdit = false; teamDelAsk = false;
   save(); return fresh;
 }
 function switchTeam(i, own) {
   if (i === S.cur || !S.teams[i] || (!own && searchLock())) return;
   const n = $('#ttName'); if (teamEdit && n && n.value.trim()) S.teamName = n.value.trim();
-  save(); const was = S.teams[S.cur], to = S.teams[i]; S.cur = i; S.team = to.team; S.teamName = to.name; fixedOpp();
-  // ein Reiter mit eigenem Gegner (Beste Teams, geteiltes Team) stellt ihn ein; danach kommt der eigene Gegner zurück
-  if (S.prof !== 'best') { if (to.opp) { if (!(was && was.opp)) S.oppBack = S.cc.oppSpecialty; setOpp(to.opp); } else if (was && was.opp) { if (S.cc.oppWeek) syncWeekOpp(); else if (S.oppBack) setOpp(S.oppBack); } }
+  save(); const to = S.teams[i]; S.cur = i; S.team = to.team; S.teamName = to.name; oppForTab();
   S.sel = {kind: 'slot', idx: 1}; S.picking = false; S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; teamEdit = false; teamDelAsk = false;
   save(); renderAll();
 }
@@ -17147,7 +17182,7 @@ const ST_TRIALS = ['block', 'power', 'quick', 'receive'];
 function setMode(m) {
   if ((S.cc.mode || 'cc') === m) return;
   if (m === 'st') { S.cc.ccOpp = S.cc.oppSpecialty || 'always'; S.cc.mode = 'st'; S.cc.stTrial = S.cc.stTrial || 'block'; setOpp(HFH.COUNTERS[S.cc.stTrial]); }
-  else { S.cc.mode = 'cc'; setOpp(S.cc.ccOpp || 'always'); syncWeekOpp(); }
+  else { S.cc.mode = 'cc'; setOpp(S.cc.ccOpp || 'always'); oppForTab(); }
 }
 // "Diese Woche" (17.12.2026, see CC_WEEK): the opponent follows the school of the running CC week
 const weekCan = () => VER.v !== 'jp';
@@ -18406,7 +18441,7 @@ function potPresetHtml(p, potSel, gps, aps) {
 }
 // what a preset does to a player (the guide's builds and Korai's pieces bring six pieces for the circle)
 function aiPotRescue(p) {
-  if (S.prof === 'best' || !aiCircleOwn(p)) return;
+  if (S.prof === 'best' || !aiCircleOwn(p) || (S.team.guest && teamMembers(S.team).includes(p))) return;   // 23.12.2026: die Teile im geteilten Team gehören seinem Absender
   const have = new Set(aiPotStore().list.map(q => q.uid));
   if (potTab()) S.teams.forEach((t, i) => { if (i !== S.cur && !isFixedTab(t)) teamMembers(t.team).forEach(o => { if (aiCircleOwn(o)) o.pot.slots.forEach((pc, j) => { if (pc && pc.set) have.add(aiPcUid(pc, o.id, j)); }); }); });
   p.pot.slots.forEach((pc, j) => { if (!pc || !pc.set) return; const q = aiCirclePiece(pc, p.id, j); if (!have.has(q.uid)) aiPutStored(aiStored(q)); });
@@ -19584,7 +19619,8 @@ const rcNT = () => +RC.nT === 2 ? 2 : 3, RC_COURT = 6;
 const rcGoal = () => RC.mode === 'teams' || RC.goal === 'rating' ? 'rating' : 'score';
 const rcKeep = () => new Set((Array.isArray(RC.keep) ? RC.keep : []).map(Number).filter(id => ch(id)));
 // everything a result depends on: when it changes, "Berechnen" again
-const rcKey = () => [RC.mode, rcGoal(), rcGoal() === 'rating' ? RC.sets : '', RC.others, RC.mode === 'teams' ? rcNT() : '', rcSel().join(), [...rcKeep()].join(), rcByPrio() ? 'prio:' + rcPrio().join() : ''].join('|');
+// (23.12.2026: also the open team, and for the played result its lineup and the match settings)
+const rcKey = () => [RC.mode === 'teams' ? S.accounts.cur + S.prof : tabId(), RC.mode === 'team' && rcGoal() === 'score' && !rcByPrio() ? rcLineup() + aiHash(JSON.stringify(S.cc)) : '', RC.mode, rcGoal(), rcGoal() === 'rating' ? RC.sets : '', RC.others, RC.mode === 'teams' ? rcNT() : '', rcSel().join(), [...rcKeep()].join(), rcByPrio() ? 'prio:' + rcPrio().join() : ''].join('|');
 const rcPct = v => (v < 0 ? '−' : '+') + (Math.round(Math.abs(v) * 10) / 10).toLocaleString(LOC(), {minimumFractionDigits: 1, maximumFractionDigits: 1}) + (HFH.LANG === 'en' ? '%' : ' %');
 const rcPieces = () => aiPiecesRC();
 const rcOwners = () => [...new Set(rcPieces().filter(p => p.src === 'eq').map(p => p.char))].filter(id => ch(id));
@@ -21068,7 +21104,7 @@ function ptLoad(id, sp) {
   if (VER.v !== reg) setVer(reg, VER.us);
   if (S.prof !== 'lab') switchProfile('lab');
   if (normalTeams() >= TEAM_MAX) { toast(de ? 'Das Testlabor ist voll' : 'The test lab is full', de ? `Höchstens ${TEAM_MAX} Teams: lösche erst eins.` : `At most ${TEAM_MAX} teams: delete one first.`, true); renderAll(); return; }
-  save(); S.teams.push({name: `${HFH.shortName(c.name)} · ${reg === 'jp' ? 'JP' : 'Global'} · ${TL2_SP[sp]}`, team: t, opp: sp}); switchTeam(S.teams.length - 1); setOpp(sp);
+  save(); S.teams.push({name: `${HFH.shortName(c.name)} · ${reg === 'jp' ? 'JP' : 'Global'} · ${TL2_SP[sp]}`, team: t, opp: sp}); switchTeam(S.teams.length - 1);
   migrateTeam(S.team); fixMems(S.team); if (S.team.coach) delete S.team.coach.uid; linkCoach(S.team);
   save(); setNav('lineup', true); renderAll(); toast(de ? 'Im Testlabor geöffnet' : 'Opened in the test lab', S.teamName);
 }
@@ -21202,7 +21238,10 @@ function accountImport(o) {
     const list = o.pots.filter(okPiece).map(q => piece(q));
     // potentials per tab: the list also holds the worn pieces and who wears them in the game. aiPotStore adds them only once, so after
     // every later import they counted as lying in the inventory (23.12.2026)
-    pr.pots = {list: potTab() ? [...list, ...worn] : list}; pr.potTabInit = potTab();
+    // Who is not in the file (a scan of SP, UR and SSR only) still wears his pieces
+    const inFile = new Set((o.players || []).map(x => +x.id)), others = Object.values(pr.roster).filter(p => !inFile.has(p.id) && aiCircleOwn(p))
+      .flatMap(p => p.pot.slots.map((pc, j) => { if (!pc || !pc.set) return null; const q = aiCirclePiece(pc, p.id, j); return {uid: q.uid, slot: q.slot, set: q.set, lv: q.lv, main: q.main, rolls: q.rolls, char: p.id, lock: q.lock}; }).filter(Boolean));
+    pr.pots = {list: potTab() ? [...list, ...worn, ...others] : list}; pr.potTabInit = potTab();
     msg.push(`${list.length} Potentials im Inventar`);
   } else if (worn.length && pr.pots && Array.isArray(pr.pots.list)) {
     const ids = new Set(o.players.map(x => +x.id)), on = new Set(worn.map(q => q.uid));
@@ -21223,7 +21262,7 @@ function accountImport(o) {
       if (pc && pc.set && pc.uid) { const slot = HFH.POT_SLOTS[j]; add(sigOf(slot, pc.set, pc.lv, potMainOf(slot, pc), pc.subs), pc.uid); } });
     let relinked = 0, dropped = 0;
     for (const t of pr.teams || []) {
-      if (isFixedTab(t)) continue;
+      if (isFixedTab(t) || (t.team && t.team.guest)) continue;   // 23.12.2026: ein geteiltes Team trägt die Teile seines Absenders
       const taken = new Set();
       for (const m of teamMembers(t.team)) {
         const pot = m.pot; if (!pot || !Array.isArray(pot.slots) || pot.src === 'list' || !(pot.own || pot.slots.some(x => x && x.uid))) continue;
@@ -21407,7 +21446,7 @@ function bindIO() {
     const id = +b.dataset.rresok; keepList(() => { rlistAsk = 0; resetChar(id); renderAll(); }); sideFocus('.rosterd summary');
     toast(`${HFH.shortName(ch(id).name)} zurückgesetzt`, 'Standardwerte, nicht mehr im Kader gespeichert');
   }));
-  $('#tsave').addEventListener('click', () => { if (searchLock()) return; if (isFixedTab(S.teams[S.cur])) { copyToMine(); return; } if (normalTeams() >= TEAM_MAX) return; save(); S.teams.push({name: (isFixedTab(S.teams[S.cur]) ? HFH.tr(S.teamName) : S.teamName) + ' (2)', team: JSON.parse(JSON.stringify(S.team))}); switchTeam(S.teams.length - 1); toast('Team gespeichert'); });
+  $('#tsave').addEventListener('click', () => { if (searchLock()) return; if (isFixedTab(S.teams[S.cur])) { copyToMine(); return; } if (normalTeams() >= TEAM_MAX) return; save(); S.teams.push({name: (isFixedTab(S.teams[S.cur]) ? HFH.tr(S.teamName) : S.teamName) + ' (2)', team: JSON.parse(JSON.stringify(S.team)), ...(S.teams[S.cur].opp ? {opp: S.teams[S.cur].opp} : {})}); switchTeam(S.teams.length - 1); toast('Team gespeichert'); });
   $('#side').querySelectorAll('[data-load]').forEach(b => b.addEventListener('click', () => { if (searchLock()) return; const i = +b.dataset.load; switchTeam(i); toast('Geladen: ' + S.teams[i].name); }));
   $('#side').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => ask('del:' + b.dataset.del, `[data-dely="${b.dataset.del}"]`)));
   $('#side').querySelectorAll('[data-deln]').forEach(b => b.addEventListener('click', () => ask(null, `[data-del="${b.dataset.deln}"]`)));
@@ -25001,7 +25040,7 @@ const aiSame = (a, b) => JSON.stringify(aiPlain(a)) === JSON.stringify(aiPlain(b
 // everything a run can change outside the team, by its own number
 const aiAutoState = () => ({roster: S.roster, piece: Object.fromEntries(aiPotStore().list.map(q => [q.uid, q])), coach: Object.fromEntries((S.coaches || []).map(c => [c.uid, c]))});
 const aiAutoDiff = (was, now) => Object.keys(was).flatMap(g => [...new Set([...Object.keys(was[g]), ...Object.keys(now[g])])].filter(k => !aiSame(was[g][k], now[g][k])).map(k => ({g, k, was: clone(was[g][k] || null), now: clone(now[g][k] || null)})));
-const aiAutoCan = () => { const u = aiAutoRes && aiAutoRes.undo; if (!u || u.prof !== S.prof || !aiSame(u.now, S.team)) return false; const st = aiAutoState(); return u.list.every(x => aiSame(x.now, st[x.g][x.k])); };
+const aiAutoCan = () => { const u = aiAutoRes && aiAutoRes.at === tabId() && aiAutoRes.undo; if (!u || !aiSame(u.now, S.team)) return false; const st = aiAutoState(); return u.list.every(x => aiSame(x.now, st[x.g][x.k])); };
 const aiStepsHtml = st => `<ol>${st.map(s => `<li><span class="imp-cat k-${AI_CATK[s.kind.slice(1)] || 'plan'}">${esc(at(s.kind))}</span> ${esc(s.txt)}</li>`).join('')}</ol>`;
 async function aiAutoRun() {
   if (AI.run || S.running || aiAll) return;
@@ -25020,7 +25059,7 @@ async function aiAutoRun() {
     } else out = {steps: [], stopped, rounds};
   } catch (e) { console.error(e); toast('Die Suche ist mit einem Fehler abgebrochen', String(e && e.message || e), true); if (aiAll.steps.length) out = {steps: aiAll.steps, stopped: true, rounds: aiAll.round, secs: (Date.now() - t0) / 1000}; }
   aiAll = null; save();
-  if (out) { if (out.steps.length) out.undo = {prof: S.prof, was: T0, now: clone(S.team), list: aiAutoDiff(old, aiAutoState())}; aiAutoRes = out; }
+  if (out) { if (out.steps.length) out.undo = {was: T0, now: clone(S.team), list: aiAutoDiff(old, aiAutoState())}; aiAutoRes = Object.assign(out, {at: tabId()}); }
   renderAll(); aiEvalDraw('#aiAuto');
   const h = $('#aiAutoT'); if (h) h.scrollIntoView({block: 'center'}); else if (out && out.steps.length) toast(at('autoT'), `+${pct(out.pct)}`, true);
 }
@@ -25031,11 +25070,11 @@ function aiAutoUndo() {
     piece: (k, v) => aiPutBack(aiPotStore().list, k, v),
     coach: (k, v) => aiPutBack(S.coaches, k, v)};
   for (const x of u.list) put[x.g](x.k, clone(x.was));
-  S.team = clone(u.was); S.teams[S.cur] = Object.assign({}, S.teams[S.cur], {team: S.team}); AI.res = null; aiAutoRes = {undone: true}; save(); renderAll(); aiEvalDraw('#aiAuto');
+  S.team = clone(u.was); S.teams[S.cur] = Object.assign({}, S.teams[S.cur], {team: S.team}); AI.res = null; aiAutoRes = {undone: true, at: tabId()}; save(); renderAll(); aiEvalDraw('#aiAuto');
 }
 const aiPutBack = (l, uid, v) => { const i = l.findIndex(x => x.uid === uid); if (v) { if (i < 0) l.push(v); else l[i] = v; } else if (i >= 0) l.splice(i, 1); };
 function aiAutoHtml() {
-  const x = aiAutoRes; if (!x || aiAll) return '';
+  const x = aiAutoRes; if (!x || aiAll || x.at !== tabId()) return '';   // nur an dem Reiter, den der Lauf verbessert hat
   if (x.undone) return `<p class="ai-note" role="status" data-noi18n>${esc(at('autoUndone'))}</p>`;
   if (!x.steps.length) return `<div class="ai-combo" data-noi18n><div class="ai-ch"><b id="aiAutoT">${esc(at('autoT'))}</b></div><p class="ai-p">${esc(at(x.stopped ? 'autoStop' : 'autoNone'))}</p></div>`;
   return `<div class="ai-combo ai-autores" data-noi18n><div class="ai-ch"><b id="aiAutoT">${esc(at('autoT'))}</b>${x.n ? `<span class="imp-gain">${x.pct >= 0 ? '+' : '−'}${esc(pct(Math.abs(x.pct)))}<small>${pmHtml(x)}</small></span>` : ''}</div>
@@ -25063,7 +25102,7 @@ async function aiAllRun(only) {
       if (normalTeams() >= TEAM_MAX) { aiAll.log.push({name, k, opp, skip: true}); continue; }
       save(); S.teams.push({name, team: clone(src)}); i = S.teams.length - 1;
     }
-    switchTeam(i, true); setOpp(opp);
+    S.teams[i].opp = opp; switchTeam(i, true); oppForTab();
     const cc = JSON.parse(JSON.stringify(S.cc));
     const start = validate().length ? clone(src) : clone(S.team);
     // 1) free: the best team against this opponent without the specialty rule
@@ -25792,7 +25831,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.b
 if (window.matchMedia) { const mq = window.matchMedia('(min-width: 861px)'); const f = e => { if (e.matches) closeNav(); }; if (mq.addEventListener) mq.addEventListener('change', f); }
 if (HFH.i18nInit) HFH.i18nInit();
 if (CC_FRESH && S.cc.oppWeek === undefined) S.cc.oppWeek = true;   // new visitor: the opponent of the running CC week (see CC_WEEK)
-if (S.prof !== 'best') syncWeekOpp();
+if (S.prof !== 'best' && !tabOpp(S.teams[S.cur])) oppForTab();
 renderAll();
 // teams saved with a potential piece on two players: clean them once everything is defined
 potUniqueOn = true;

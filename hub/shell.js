@@ -1205,7 +1205,7 @@
         const i = S.teams.findIndex(x => x && JSON.stringify(x.team) === j);
         if (i >= 0) A.switchTeam(i);
         else {
-          const T = JSON.parse(j); A.migrateTeam(T); A.fixMems(T);
+          const T = JSON.parse(j); A.migrateTeam(T); A.fixMems(T); A.applyRoster(T, S.roster);   // wie in jedem eigenen Reiter: die Charaktere mit ihren Werten von heute
           let k = S.teams.length;
           // 23.12.2026: mit 12 Teams in den ersten leeren Reiter; vorher hat der Pin das offene Team überschrieben und die Charaktere auf den Stand von damals zurückgesetzt
           if (k >= A.TEAM_MAX) { k = S.teams.findIndex(x => !A.isFixedTab(x) && !A.teamMembers(x.team).length); if (k < 0) { A.toast(PN[L()].teamFull, PN[L()].teamFullS); return; } S.teams[k] = { name, team: T }; } else S.teams.push({ name, team: T });

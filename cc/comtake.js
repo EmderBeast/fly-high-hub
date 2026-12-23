@@ -36,6 +36,7 @@
   let taking = false;
   async function take() {
     if (taking || !C()) return; const A = api(); if (!A) { setTimeout(take, 400); return; }
+    if (A.searching()) { setTimeout(take, 2000); return; }   // 23.12.2026: die Suche schreibt in den offenen Reiter; der Beitrag öffnet sich, sobald sie fertig ist
     const w = C().takeWant('cc'); if (!w) return;
     taking = true;
     try {
@@ -59,7 +60,7 @@
         acc.data[id] = pr;
         const old = acc.list.filter(x => x.com && x.id !== id && x.id !== acc.cur).sort((x, y) => (x.com.t || 0) - (y.com.t || 0));
         while (acc.list.filter(x => x.com).length > MAX_COM && old.length) { const o = old.shift(); acc.list = acc.list.filter(x => x !== o); delete acc.data[o.id]; }
-        A.saveAccounts(); A.switchAccount(id);
+        A.saveAccounts(); if (!A.switchAccount(id)) return;
       }
       A.toast(sug ? tx('Vorschlag geöffnet', 'Suggestion opened') : tx('Team aus der Community geöffnet', 'Team from the community opened'), sug ? sug.name : post.name + ': ' + post.title);
       bar();
@@ -72,7 +73,7 @@
     const S = A.S, acc = S.accounts, a = A.accCur(); if (!a || !a.com) return;
     const back = acc.list.find(x => x.id === a.com.prev && !x.com) || acc.list.find(x => !x.com);
     if (!back) { delete a.com; a.name = a.name.replace(/^(🤝|💡)\s*/, ''); A.saveAccounts(); A.renderAll(); bar(); return; }   // kein eigener Account mehr: dieser wird einer
-    A.switchAccount(back.id);
+    if (!A.switchAccount(back.id)) return;   // läuft noch eine Suche, bleibt alles, wie es ist
     acc.list = acc.list.filter(x => x.id !== a.id); delete acc.data[a.id]; A.saveAccounts(); A.renderAll(); bar();
   }
   function suggest() {
@@ -82,7 +83,7 @@
   }
   // Vorschlag als Team-Tab in den eigenen Account kopieren
   function copyHome() {
-    const A = api(), com = A && comOf(A); if (!com) return;
+    const A = api(), com = A && comOf(A); if (!com || A.searchLock()) return;
     const S = A.S, acc = S.accounts, home = acc.list.find(x => x.id === com.prev && !x.com) || acc.list.find(x => !x.com); if (!home) return;
     A.save(); const team = A.clone(S.team), name = ('💡 ' + (com.by || com.from)).slice(0, 24);
     const pr = acc.data[home.id]; if (!pr) return;
