@@ -63,6 +63,14 @@
   function ccRows(D, reg) {
     return (D.cc[reg] || []).filter(x => x[1] !== 'L').map(x => ({ id: x[0], t: x[1], v: x[2], s: x[5], e: x[6], li: x[7], main: x[8], per: x[9] || {} }));
   }
+  // Die JP-Liste zählt in Prozent vom stärksten Team in Japan, und das macht heute etwa 1,65-mal so viele Punkte wie das stärkste in
+  // Global (top = D.cc.jpTop, je Gegner). Umgerechnet auf Global, sonst stünde ein Team, das so gut ist wie das beste hier, mit 60 % da.
+  function inGlobal(r, top) {
+    const k = Object.keys(top || {}), mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+    if (!k.length) return r;
+    const per = Object.fromEntries(Object.entries(r.per).map(([o, v]) => [o, v * (top[o] || 1)]));
+    return Object.assign({}, r, { per, v: k.every(o => o in per) ? mean(k.map(o => per[o])) : r.v * mean(k.map(o => top[o])) });
+  }
   function peakRows(D, reg, side) {
     const want = reg === 'gl' ? 1 : 0;
     return (D.peak[side] || []).filter(t => t.g === want).map(t => Object.assign({}, t, { sig: t.s.map(x => x || 0).join(',') + '|' + (t.li || 0) }));
@@ -192,9 +200,10 @@
       return best;
     }
     // Karten, die es in Global noch nicht gibt (oder die die Global-Tierliste noch nicht kennt), stehen nur in den JP-Listen.
-    // Dann zählt der Zuwachs in den JP-Listen (dein bestes JP-Bestteam mit vs. ohne die Karte, gleiche Skala: % des stärksten Teams).
+    // Dann zählt, um wie viel dein bestes Team damit besser wird als alles, was du heute stellen kannst, in Global wie in den JP-Listen
+    // (CC umgerechnet, siehe inGlobal; Peak: die Gegner in Japan sind stärker, der Wert ist also eher zu niedrig).
     const J = reg === 'gl' ? (() => {
-      const cj = ccRows(D, 'jp'), pj = { def: peakRows(D, 'jp', 'def'), atk: peakRows(D, 'jp', 'atk') };
+      const cj = ccRows(D, 'jp').map(r => inGlobal(r, D.cc.jpTop)), pj = { def: peakRows(D, 'jp', 'def'), atk: peakRows(D, 'jp', 'atk') };
       const cb = x => bestOf(cj, id => has(id) || (x && x.has(id)), ccVal), pb = (side, x) => bestOf(pj[side], id => has(id) || (x && x.has(id)), pkVal);
       const c0 = cb(null), p0 = { def: pb('def'), atk: pb('atk') };
       const inC = new Set(), inP = new Set();
@@ -207,15 +216,15 @@
     const ccD = pick => {
       const b = ccBest(pick), r = b ? b.v : 0;
       if (ccMix) { const bj = J.cb(pick); return Math.max(r, bj ? bj.v : 0) - J.c0; }
-      const d = r - baseV; if (!J || [...pick].every(id => inCC.has(id))) return d; const bj = J.cb(pick); return Math.max(d, (bj ? bj.v : 0) - J.c0);
+      const d = r - baseV; if (!J || [...pick].every(id => inCC.has(id))) return d; const bj = J.cb(pick); return Math.max(d, (bj ? bj.v : 0) - Math.max(J.c0, baseV));
     };
     const pkD = (side, pick) => {
       if (pkMix(side)) { const bj = J.pb(side, pick); return Math.max(pv(side, pick), bj ? bj.sc : 0) - J.p0[side]; }
-      const d = pv(side, pick) - pBaseV[side]; if (!J || [...pick].every(id => inPeak.has(id))) return d; const bj = J.pb(side, pick); return Math.max(d, (bj ? bj.sc : 0) - J.p0[side]);
+      const d = pv(side, pick) - pBaseV[side]; if (!J || [...pick].every(id => inPeak.has(id))) return d; const bj = J.pb(side, pick); return Math.max(d, (bj ? bj.sc : 0) - Math.max(J.p0[side], pBaseV[side]));
     };
     const info = cands.map(c => {
       const x = new Set([c.id]), ccJp = J && !inCC.has(c.id), pkJp = J && !inPeak.has(c.id);
-      const g = ccMix ? (() => { const a = ccBest(x), b = J.cb(x), useJ = (b ? b.v : 0) > (a ? a.v : 0); return { d: Math.max(0, ccD(x)), r: useJ ? b : a, j: useJ }; })() : ccJp ? (() => { const b = J.cb(x); return { d: Math.max(0, (b ? b.v : 0) - J.c0), r: b }; })() : ccGain(c.id);
+      const g = ccMix ? (() => { const a = ccBest(x), b = J.cb(x), useJ = (b ? b.v : 0) > (a ? a.v : 0); return { d: Math.max(0, ccD(x)), r: useJ ? b : a, j: useJ }; })() : ccJp ? (() => { const b = J.cb(x); return { d: Math.max(0, (b ? b.v : 0) - Math.max(J.c0, baseV)), r: b }; })() : ccGain(c.id);
       const pd = pkD('def', x), pa = pkD('atk', x);
       return Object.assign({}, c, { cc: g.d, ccRow: g.r && g.d > 0 ? g.r : null, ccJp: ccMix ? !!g.j : ccJp, pkJp, pDef: pd, pAtk: pa,
         pDefRow: pd > 0 ? (pkJp ? J.pb('def', x) : pkBest('def', x)) : null, pAtkRow: pa > 0 ? (pkJp ? J.pb('atk', x) : pkBest('atk', x)) : null,
@@ -230,7 +239,7 @@
     R.cands = info;
     const close = base ? [] : cr.map(r => ({ r, miss: [...new Set(r.s.filter(id => id && !has(id)))] })).sort((a, b) => a.miss.length - b.miss.length || b.r.v - a.r.v).slice(0, 3);
     R.cc = { base, baseV, complete: !!base, close, jpBase: ccMix ? J.c0 : null, plan: desc(ccPlan, ccValue, ccMix ? J.c0 : baseV), best: ccValue(new Set(cands.map(c => c.id))) };
-    R.peak = { base: pBase, baseV: pBaseV, complete: { def: !!pBase.def, atk: !!pBase.atk }, plan: desc(pkPlan, pkValue, (pb0('def') + pb0('atk')) / 2) };
+    R.peak = { base: pBase, baseV: pBaseV, complete: { def: !!pBase.def, atk: !!pBase.atk }, jpBase: { def: pkMix('def') ? J.p0.def : null, atk: pkMix('atk') ? J.p0.atk : null }, plan: desc(pkPlan, pkValue, (pb0('def') + pb0('atk')) / 2) };
     R.both = both ? { pick: [...both.pick], steps: both.sim.steps, spent: both.sim.spent } : null;
 
     // ---- Wunschliste: SP-Karten, die er nicht hat und die nicht im Plan-Zeitraum kommen (z. B. Rerun Bokuto ScF)
@@ -382,7 +391,7 @@
       const canSwitch = !ok && cnt[k] + alt.length >= NEED(k);
       return { opp, k, share, n: cnt[k], need: NEED(k), ok, who: who[k], buy: canSwitch ? [] : buy, alt: canSwitch ? alt.slice(0, NEED(k) - cnt[k] + 2) : [], extra: Math.max(0, cnt[k] - NEED(k)) };
     }).sort((a, b) => b.share - a.share);
-    return { rows, src, pool: pool.size };
+    return { rows, src, pool: pool.size, team: !!f };
   }
 
   // ---------------------------------------------------------------- Konto-Mitschnitt -> Eingaben (Bot, Client, Hub)
@@ -399,59 +408,103 @@
 
   // ---------------------------------------------------------------- Kurztext (Bot / Client)
   function text(D, R, lang) {
-    const de = lang === 'de', nm = id => (D.cards[id] || [String(id)])[0];
-    const n1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', de ? ',' : '.');
-    const pc = v => (v >= 0 ? '+' : '') + n1(v) + (de ? ' %' : '%');
-    const pp = v => (v >= 0 ? '+' : '') + n1(v) + (de ? ' Pp.' : ' pts');
+    const de = lang === 'de', t = (a, b) => de ? a : b, nm = id => (D.cards[id] || [String(id)])[0];
+    const n1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', de ? ',' : '.'), pc = v => n1(v) + t(' %', '%');
+    const nf = v => Math.round(v).toLocaleString(de ? 'de-DE' : 'en-US'), num = (n, one, many) => nf(n) + ' ' + (n === 1 ? one : many);
+    const and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + t(' und ', ' and ') + a[a.length - 1];
     const dt = s => new Date(ms(s)).toLocaleDateString(de ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'short' });
-    const L = [];
-    const c = R.cc, p = R.peak, m = R.money;
-    L.push(de ? `Geld: ${m.dia.toLocaleString('de-DE')} Diamanten, ${m.tix} SP-Tickets, Pity ${m.pity}/140 = ${R.pullsNow} Züge jetzt, +${m.perDay}/Tag.`
-      : `Money: ${m.dia.toLocaleString('en-US')} diamonds, ${m.tix} SP tickets, pity ${m.pity}/140 = ${R.pullsNow} pulls now, +${m.perDay}/day.`);
-    const line = (x, mode) => {
-      const v = mode === 'cc' ? (x.cc >= MIN_GAIN ? (R.cc.complete || x.ccJp ? pc(x.cc) : (de ? 'macht ein Team komplett: ' : 'completes a team: ') + n1(x.ccRow ? x.ccRow.v : x.cc) + (de ? ' %' : '%')) : '±0') + (x.ccJp ? (de ? ' [JP-Liste]' : ' [JP list]') : '') : `${de ? 'Abwehr' : 'defense'} ${pp(x.pDef)}, ${de ? 'Angriff' : 'attack'} ${pp(x.pAtk)}`;
-      const why = mode === 'cc' && x.ccRow ? (de ? ` (Bestteam von ${nm(x.ccRow.id)})` : ` (${nm(x.ccRow.id)}'s best team)`) : '';
-      // (5) beide Modi + Preis: CC- und Peak-Wert stehen immer zusammen, dazu Züge bis 90 % und was das kostet
-      const other = mode === 'cc' ? ` · Peak ${de ? 'Abwehr' : 'def'} ${pp(x.pDef)}/${de ? 'Angriff' : 'atk'} ${pp(x.pAtk)}` : ` · CC ${x.cc >= MIN_GAIN ? pc(x.cc) : '±0'}`;
-      const pr = x.price ? ` · ${de ? 'Preis' : 'cost'} ≤${x.price.pulls} ${de ? 'Züge' : 'pulls'} (${x.price.tix ? x.price.tix + ' Tickets + ' : ''}${x.price.dia.toLocaleString(de ? 'de-DE' : 'en-US')} ${de ? 'Dia' : 'dia'})` : '';
-      return `${nm(x.id)} ${x.live ? (de ? 'läuft bis ' : 'live until ') + dt(x.e) : (x.est ? '≈' : '') + dt(x.s)}: ${v}${why}${other}${pr}`;
+    const spec = k => de && k === 'r' ? 'Annahme' : OPPN[k];
+    const L = [], c = R.cc, p = R.peak, m = R.money;
+    const ccNow = c.jpBase != null ? c.jpBase : c.baseV, pkNow = s => p.jpBase && p.jpBase[s] != null ? p.jpBase[s] : p.baseV[s];
+    const jp = x => x ? t(', gemessen mit Teams aus Japan', ', measured with teams from Japan') : '';
+    const when = x => x.live ? t('Banner läuft bis ', 'banner until ') + dt(x.e) : t('Banner ab ', 'banner from ') + (x.est ? '≈' : '') + dt(x.s);
+    const pay = (tix, dia) => and([tix ? num(tix, t('SP-Ticket', 'SP ticket'), t('SP-Tickets', 'SP tickets')) : '', dia ? num(dia, t('Diamant', 'diamond'), t('Diamanten', 'diamonds')) : ''].filter(Boolean));
+    L.push(t(`Dein Guthaben: ${nf(m.dia)} Diamanten und ${num(m.tix, 'SP-Ticket', 'SP-Tickets')}. Das reicht jetzt für ${num(R.pullsNow, 'Zug', 'Züge')}. Deine Pity steht bei ${m.pity} von ${CAP}. Pro Tag kommen etwa ${nf(m.perDay)} Diamanten dazu.`,
+      `Your savings: ${nf(m.dia)} diamonds and ${num(m.tix, 'SP ticket', 'SP tickets')}. That is enough for ${num(R.pullsNow, 'pull', 'pulls')} now. Your pity is at ${m.pity} of ${CAP}. About ${nf(m.perDay)} diamonds a day come in.`));
+    // was eine Karte ändert, als ganzer Satz mit vorher und nachher; '' = nichts
+    const ccTxt = x => {
+      if (!(x.cc >= MIN_GAIN)) return '';
+      const who = x.ccRow && x.ccRow.id !== x.id ? t(`das Team rund um ${nm(x.ccRow.id)}`, `the team around ${nm(x.ccRow.id)}`) : '', j = jp(x.ccJp), add = who || j ? ` (${who || j.slice(2)}${who ? j : ''})` : '';
+      return ccNow > 0 ? t(`In CC kommt dein bestes Team damit auf ${pc(ccNow + x.cc)} statt ${pc(ccNow)}${add}.`, `In CC your best team then reaches ${pc(ccNow + x.cc)} instead of ${pc(ccNow)}${add}.`)
+        : t(`Damit ist dein erstes CC-Team vollständig. Es kommt auf ${pc(x.ccRow ? x.ccRow.v : x.cc)}${add}.`, `That completes your first CC team. It reaches ${pc(x.ccRow ? x.ccRow.v : x.cc)}${add}.`);
     };
+    const pkTxt = x => {
+      const a = [], d = x.pDef >= 0.05, k = x.pAtk >= 0.05, d0 = pkNow('def'), k0 = pkNow('atk');
+      if (d) a.push(d0 > 0 ? t(`hält deine Abwehr ${pc(d0 + x.pDef)} statt ${pc(d0)}`, `your defense then holds ${pc(d0 + x.pDef)} instead of ${pc(d0)}`)
+        : t(`ist damit dein erstes Abwehrteam vollständig, es hält ${pc(x.pDef)}`, `that completes your first defense team, which holds ${pc(x.pDef)}`));
+      if (k) a.push(k0 > 0 ? t(`${d ? 'dein Angriff gewinnt' : 'gewinnt dein Angriff'} ${pc(k0 + x.pAtk)} statt ${pc(k0)}`, `your attack ${d ? '' : 'then '}wins ${pc(k0 + x.pAtk)} instead of ${pc(k0)}`)
+        : t(`${d ? 'dein erstes Angriffsteam ist vollständig' : 'ist damit dein erstes Angriffsteam vollständig'}, es gewinnt ${pc(x.pAtk)}`, `${d ? 'your first attack team is complete, which' : 'that completes your first attack team, which'} wins ${pc(x.pAtk)}`));
+      return a.length ? 'In Peak ' + a.join(t(' und ', ' and ')) + (x.pkJp ? ` (${jp(true).slice(2)})` : '') + '.' : '';
+    };
+    const price = x => {
+      if (!x.price) return '';
+      const n = x.price.pulls, cost = pay(x.price.tix, x.price.dia), z = num(n, t('Zug', 'pull'), t('Zügen', 'pulls'));
+      return ' ' + (R.goal === 'mean' ? t(`Im Schnitt brauchst du ${num(n, 'Zug', 'Züge')} (${cost}).`, `You need ${z} on average (${cost}).`)
+        : R.goal === 'cap' ? t(`Nach ${z} hast du die Karte sicher (${cost}).`, `After ${z} you have the card for sure (${cost}).`)
+          : t(`Nach ${z} hast du die Karte zu 90 % (${cost}).`, `After ${z} you have the card with a 90% chance (${cost}).`));
+    };
+    const line = (x, first, second) => `${nm(x.id)} (${when(x)}): ${[first(x), second(x)].filter(Boolean).join(' ')}${price(x)}`;
     const planTxt = (pl, mode) => {
-      if (!pl) return de ? 'kein bezahlbarer Plan' : 'no affordable plan';
-      if (!pl.pick.length) return de ? 'nichts ziehen, sparen (keine kommende Karte bringt dir genug)' : 'pull nothing, save (no upcoming card helps you enough)';
-      return pl.steps.map(s => `${nm(s.id)} (${s.pulls} ${de ? 'Züge' : 'pulls'}${s.tix ? ', ' + s.tix + ' Tickets' : ''})`).join(' → ') + (de ? `, danach ${mode === 'cc' ? pc(pl.d) : pp(pl.d)}` : `, then ${mode === 'cc' ? pc(pl.d) : pp(pl.d)}`);
+      const cc = mode === 'cc', helps = R.cands.some(x => cc ? x.cc >= MIN_GAIN : x.pDef >= MIN_PEAK || x.pAtk >= MIN_PEAK);
+      if (!pl || !pl.pick.length) return t('Zieh jetzt nichts und spar weiter. ', 'Pull nothing now and keep saving. ') + (helps ? t('Für die Karten, die dir helfen, reicht dein Guthaben noch nicht.', 'Your savings are not enough yet for the cards that help you.')
+        : t('Keine kommende Karte macht dein Team spürbar stärker.', 'No upcoming card makes your team noticeably stronger.'));
+      const steps = pl.steps.map(s => {
+        const x = R.cands.find(y => y.id === s.id), w = x ? when(x) + ', ' : '', z = num(s.pulls, t('Zug', 'pull'), t('Züge', 'pulls'));
+        return `${nm(s.id)} (${w}${z}${s.tix >= s.pulls ? (s.pulls === 1 ? t(' mit einem SP-Ticket', ' with an SP ticket') : t(', alle mit SP-Tickets', ', all with SP tickets')) : s.tix ? t(`, davon ${s.tix} mit SP-Ticket`, `, ${s.tix} of them with ${s.tix === 1 ? 'an SP ticket' : 'SP tickets'}`) : ''})`;
+      });
+      const v0 = pl.v - pl.d, res = cc ? (v0 > 0 ? t(`Dein bestes CC-Team kommt dann auf ${pc(pl.v)} vom heute stärksten Team, jetzt sind es ${pc(v0)}.`, `Your best CC team then reaches ${pc(pl.v)} of today's strongest team. Right now it is ${pc(v0)}.`)
+        : t(`Dann ist dein erstes CC-Team vollständig. Es kommt auf ${pc(pl.v)} vom heute stärksten Team.`, `Then your first CC team is complete. It reaches ${pc(pl.v)} of today's strongest team.`))
+        : v0 > 0 ? t(`Abwehr und Angriff gewinnen dann im Schnitt ${pc(pl.v)} der Matches, heute sind es ${pc(v0)}.`, `Defense and attack then win ${pc(pl.v)} of the matches on average. Today it is ${pc(v0)}.`)
+          : t(`Dann hast du dein erstes vollständiges Peak-Team.`, `Then you have your first complete Peak team.`);
+      return t('Zieh ', 'Pull for ') + steps.join(t(', dann ', ', then for ')) + '. ' + res;
     };
     L.push('');
-    L.push('CC: ' + (c.base ? (de ? `heute ${n1(c.baseV)} % (Bestteam von ${nm(c.base.id)}).` : `now ${n1(c.baseV)}% (${nm(c.base.id)}'s best team).`)
-      : (de ? 'noch kein gemessenes Bestteam komplett. Am nächsten: ' : 'no measured best team complete yet. Closest: ') + c.close.map(x => `${nm(x.r.id)} ${n1(x.r.v)} % (${de ? 'fehlt' : 'missing'} ${x.miss.map(nm).join(', ')})`).join('; ')));
-    R.cands.filter(x => x.cc >= MIN_GAIN).sort((a, b) => b.cc - a.cc).slice(0, 4).forEach(x => L.push('  • ' + line(x, 'cc')));
-    L.push('  ' + (de ? 'Plan: ' : 'Plan: ') + planTxt(c.plan, 'cc'));
+    L.push('CC: ' + (c.base ? t(`Dein bestes Team schafft heute ${pc(c.baseV)} der Punkte vom heute stärksten Team (das Team rund um ${nm(c.base.id)}).`, `Your best team now makes ${pc(c.baseV)} of the points of today's strongest team (the team around ${nm(c.base.id)}).`)
+      : t('Mit deinen Karten ist noch keins der gemessenen Teams vollständig.', 'Your cards do not complete any of the measured teams yet.') + (c.close.length ? t(' Am nächsten dran: ', ' You are closest to: ') + c.close.map(x => t(`das Team rund um ${nm(x.r.id)}`, `the team around ${nm(x.r.id)}`) + ` (${pc(x.r.v)}, ${x.miss.length === 1 ? t('dir fehlt', 'you are missing') : t('dir fehlen', 'you are missing')} ${and(x.miss.map(nm))})`).join('; ') + '.' : '')));
+    R.cands.filter(x => x.cc >= MIN_GAIN).sort((a, b) => b.cc - a.cc).slice(0, 4).forEach(x => L.push('  • ' + line(x, ccTxt, pkTxt)));
+    L.push('  Plan: ' + planTxt(c.plan, 'cc'));
     L.push('');
-    L.push('Peak: ' + (de ? `heute Abwehr ${n1(p.baseV.def)} %, Angriff ${n1(p.baseV.atk)} %.` : `now defense ${n1(p.baseV.def)}%, attack ${n1(p.baseV.atk)}%.`));
-    R.cands.filter(x => x.pDef >= MIN_PEAK || x.pAtk >= MIN_PEAK).sort((a, b) => (b.pDef + b.pAtk) - (a.pDef + a.pAtk)).slice(0, 4).forEach(x => L.push('  • ' + line(x, 'pk')));
+    const has = { def: p.baseV.def > 0, atk: p.baseV.atk > 0 };
+    L.push('Peak: ' + (has.def && has.atk ? t(`Deine beste Abwehr hält heute ${pc(p.baseV.def)} der Matches, dein bester Angriff gewinnt ${pc(p.baseV.atk)}.`, `Your best defense now holds ${pc(p.baseV.def)} of the matches, and your best attack wins ${pc(p.baseV.atk)}.`)
+      : has.def ? t(`Deine beste Abwehr hält heute ${pc(p.baseV.def)} der Matches. Für den Angriff ist noch keins der gemessenen Teams vollständig.`, `Your best defense now holds ${pc(p.baseV.def)} of the matches. For the attack, none of the measured teams is complete yet.`)
+        : has.atk ? t(`Dein bester Angriff gewinnt heute ${pc(p.baseV.atk)} der Matches. Für die Abwehr ist noch keins der gemessenen Teams vollständig.`, `Your best attack now wins ${pc(p.baseV.atk)} of the matches. For the defense, none of the measured teams is complete yet.`)
+          : t('Mit deinen Karten ist noch keins der gemessenen Peak-Teams vollständig.', 'Your cards do not complete any of the measured Peak teams yet.')));
+    R.cands.filter(x => x.pDef >= MIN_PEAK || x.pAtk >= MIN_PEAK).sort((a, b) => (b.pDef + b.pAtk) - (a.pDef + a.pAtk)).slice(0, 4).forEach(x => L.push('  • ' + line(x, pkTxt, ccTxt)));
     L.push('  Plan: ' + planTxt(p.plan, 'pk'));
     if (R.wish.length) {
       L.push('');
-      L.push(de ? 'Falls sie wiederkommen (Rerun):' : 'If they come back (rerun):');
-      R.wish.slice(0, 4).forEach(w => L.push(`  • ${nm(w.id)}: CC ${w.cc >= MIN_GAIN ? (R.cc.complete ? pc(w.cc) : '→ ' + n1(w.ccRow ? w.ccRow.v : w.cc) + (de ? ' %' : '%')) : '±0'}, Peak ${de ? 'Abwehr' : 'def'} ${pp(w.pDef)} / ${de ? 'Angriff' : 'atk'} ${pp(w.pAtk)}`));
+      L.push(t('Lohnt sich, falls der Banner wiederkommt:', 'Worth pulling if the banner comes back:'));
+      R.wish.slice(0, 4).forEach(w => L.push(`  • ${nm(w.id)}: ${[ccTxt(w), pkTxt(w)].filter(Boolean).join(' ') || t('Bringt deinen Teams nichts.', 'It does not help your teams.')}`));
     }
     if (R.cover) {
       L.push('');
-      L.push(de ? `Peak-Konter (Gegner-Anteile aus ${R.cover.src === 'capture' ? 'deinen Matches' : 'der Peak-Meta'}):` : `Peak counters (opponent shares from ${R.cover.src === 'capture' ? 'your matches' : 'the Peak meta'}):`);
-      R.cover.rows.forEach(r => L.push(`  • ${de ? 'gegen' : 'vs'} ${OPPN[r.opp]} (${Math.round(r.share * 100)} %) → ${OPPN[r.k]}: ${r.ok ? (de ? `ja, ${r.n} von ${r.need} Tags` : `yes, ${r.n} of ${r.need} tags`) + (r.extra ? (de ? ` (+${r.extra} doppelt)` : ` (+${r.extra} spare)`) : '') : (de ? `fehlt (${r.n}/${r.need})` : `missing (${r.n}/${r.need})`) + (r.alt.length ? (de ? ', stellbar mit deinen Karten: ' : ', you can field it with: ') + r.alt.map(nm).join(', ') : '') + (r.buy.length ? (r.share < 0.1 ? (de ? ', seltener Gegner, lohnt kaum: ' : ', rare opponent, barely worth it: ') : (de ? ', Kaufgrund: ' : ', reason to pull: ')) + r.buy.map(nm).join(', ') : '')}`));
+      L.push(t(`Konter in Peak: In Klammern steht, wie oft du auf diese Specialty triffst (${R.cover.src === 'capture' ? 'aus den Gegnern in deinen Peak-Lobbys' : 'geschätzt aus der Peak-Meta'}).`, `Counters in Peak: The number in brackets is how often you meet this specialty (${R.cover.src === 'capture' ? 'from the opponents in your Peak lobbies' : 'estimated from the Peak meta'}).`));
+      const names = a => a.map(nm).join(', '), opp = r => `${spec(r.opp)} (${Math.round(r.share * 100)}${t(' %', '%')})`;
+      R.cover.rows.filter(r => !r.ok).forEach(r => {
+        const k = spec(r.k), team = R.cover.team;
+        let s = t(`Gegen ${opp(r)} hilft ${k}. Dafür brauchst du ${r.need} Starter mit ${k}, ${team ? 'in deiner Peak-Aufstellung' : 'unter deinen Karten'} ${r.n === 1 ? 'ist nur 1' : r.n ? `sind nur ${r.n}` : 'ist keiner'}.`,
+          `Against ${opp(r)}, ${k} helps. It needs ${r.need} starters with ${k}, but ${team ? 'your Peak lineup has' : 'you have'} ${r.n ? `only ${r.n}` : 'none'}.`);
+        if (r.alt.length) s += t(` Diese Karten von dir passen: ${names(r.alt)}.`, ` These cards of yours fit: ${names(r.alt)}.`);
+        if (r.buy.length) s += r.share < 0.1 ? t(` Diesen Gegner triffst du selten, dafür lohnt sich ein Banner kaum (${names(r.buy)}).`, ` You rarely meet this opponent, so a banner is hardly worth it (${names(r.buy)}).`)
+          : t(` Aus den kommenden Bannern ${r.buy.length === 1 ? 'passt' : 'passen'}: ${names(r.buy)}.`, ` From the upcoming banners ${r.buy.length === 1 ? 'this one fits' : 'these fit'}: ${names(r.buy)}.`);
+        L.push('  • ' + s);
+      });
+      const done = R.cover.rows.filter(r => r.ok).map(r => t(`${opp(r)} mit ${spec(r.k)} (${r.n} Karten, ${r.need} nötig)`, `${opp(r)} with ${spec(r.k)} (${r.n} cards, ${r.need} needed)`));
+      if (done.length) L.push('  • ' + t('Schon abgedeckt: ', 'Already covered: ') + done.join(', ') + '.');
     }
-    if (R.swap && R.swap.benchUse && R.swap.benchUse.length) L.push(de ? `CC-Bank zählt als genutzt: ${R.swap.benchUse.map(b => nm(b.id) + ' (' + b.why + ')').join(', ')}.` : `CC bench counts as used: ${R.swap.benchUse.map(b => nm(b.id) + ' (' + b.whyEn + ')').join(', ')}.`);
     const S = R.swap;
     if (S && !S.err && (S.cc.length || S.pk.length)) {
       L.push('');
-      L.push(de ? 'Resonance Swap (nächstes Event):' : 'Resonance Swap (next event):');
-      const sw = (x, mode) => `${nm(x.from)} (${de ? 'Stufen' : 'skills'} ${x.fromSk}) → ${nm(x.to)} (${x.toSk})` + (x.d != null ? `: ${mode === 'cc' ? pc(x.d) : pp(x.d)}` : (de ? ': nicht gemessen' : ': not measured'))
-        + (x.stale ? (de ? ' – erst nach dem Banner-Plan entscheiden, Ziel ist dann nicht mehr im Team' : ' – decide after the banner plan, the target leaves the team') : '')
-        + ` [${de ? 'Kosten' : 'cost'}: 1× ${x.rar}-${de ? 'Tausch-Item' : 'swap item'}${x.cost.have != null ? (de ? `, du hast ${x.cost.have}` : `, you have ${x.cost.have}`) : ''}]`
-        + x.warn.filter(w => w.k === 'srcR').map(w => de ? ` ⚠ ${nm(w.id)} fällt von R${w.from} auf R${w.to}` : ` ⚠ ${nm(w.id)} drops from R${w.from} to R${w.to}`).join('');
-      if (S.wait && S.wait.cc.length) L.push(de ? `  Warte mit dem Swap: ${S.wait.cc.map(nm).join(', ')} aus deinem CC-Plan startet mit R1 und braucht die Resonanz eher.` : `  Hold the swap: ${S.wait.cc.map(nm).join(', ')} from your CC plan starts at R1 and needs the resonance more.`);
+      L.push(t('Resonanztausch: Beim nächsten Event kannst du die Skill-Level von zwei Karten tauschen. Das lohnt sich für dich:', 'Resonance Swap: In the next event you can swap the skill levels of two cards. This is worth it for you:'));
+      const sw = (x, mode) => t(`Tausche ${nm(x.from)} (zusammen ${x.fromSk} Skill-Level) mit ${nm(x.to)} (${x.toSk}).`, `Swap ${nm(x.from)} (${x.fromSk} skill levels in total) with ${nm(x.to)} (${x.toSk}).`)
+        + (x.d == null ? t(' Wie viel das bringt, ist noch nicht gemessen.', ' How much that helps has not been measured yet.') : mode === 'cc' ? t(` Dein bestes Team wird damit etwa ${pc(x.d)} stärker.`, ` That makes your best team about ${pc(x.d)} stronger.`) : t(` Damit gewinnst du etwa ${x.d < 1 ? n1(x.d) : nf(x.d)} von 100 Matches mehr.`, ` You then win about ${x.d < 1 ? n1(x.d) : nf(x.d)} more matches out of 100.`))
+        + (x.stale ? t(` Entscheide das erst nach deinem Banner-Plan, denn danach spielt ${nm(x.to)} nicht mehr in deinem besten Team.`, ` Decide this after your banner plan, because ${nm(x.to)} no longer plays in your best team then.`) : '')
+        + t(` Das kostet 1 Tausch-Item für ${x.rar}-Karten`, ` It costs 1 swap item for ${x.rar} cards`) + (x.cost.have != null ? t(`, du hast ${x.cost.have || 'keins'}`, `, you have ${x.cost.have || 'none'}`) : '') + '.'
+        + x.warn.filter(w => w.k === 'srcR').map(w => t(` Achtung: ${nm(w.id)} fällt dadurch von R${w.from} auf R${w.to}.`, ` Careful: ${nm(w.id)} drops from R${w.from} to R${w.to}.`)).join('');
+      if (S.wait && S.wait.cc.length) L.push('  ' + t(`Warte noch mit dem Tausch: ${and(S.wait.cc.map(nm))} aus deinem CC-Plan ${S.wait.cc.length === 1 ? 'startet mit R1 und braucht' : 'starten mit R1 und brauchen'} die Skill-Level dringender.`, `Wait with the swap: ${and(S.wait.cc.map(nm))} from your CC plan ${S.wait.cc.length === 1 ? 'starts at R1 and needs' : 'start at R1 and need'} the skill levels more.`));
       if (S.cc[0]) L.push('  CC: ' + sw(S.cc[0], 'cc'));
       if (S.pk[0]) L.push('  Peak: ' + sw(S.pk[0], 'pk'));
+      if (S.benchUse && S.benchUse.length) L.push('  ' + t('Diese Karten helfen deinem CC-Team schon von der Bank aus und bleiben deshalb, wie sie sind: ', 'These cards already help your CC team from the bench, so they stay as they are: ') + S.benchUse.map(b => nm(b.id) + ' (' + (de ? b.why : b.whyEn) + ')').join(', ') + '.');
     }
     return L.join('\n');
   }
