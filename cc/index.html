@@ -15705,9 +15705,9 @@ function fixRes(pl) {
 // Ein Team aus einem Link, einer Datei oder dem Speicher kann unvollständig sein: was fehlt, wird leer, und Karten, die es nicht gibt, fallen
 // heraus. Sonst ließe sich die Seite nicht mehr zeichnen, auch beim nächsten Besuch nicht (tools/share/teamlink-test.cjs)
 function fitTeam(T) {
-  const card = p => p && ch(p.id) ? p : null, list = v => Array.isArray(v) ? v : [], court = T.slots || {};
+  const card = p => p && ch(p.id) ? p : null, list = v => Array.isArray(v) ? v : [], court = T.slots || {}, bench = list(T.bench);
   T.slots = Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, card(court[i])]));
-  T.libero = card(T.libero); T.bench = list(T.bench).map(card);
+  T.libero = card(T.libero); T.bench = Array.from({length: Math.max(6, bench.length)}, (_, i) => card(bench[i]));
   if (T.subs) T.subs = list(T.subs).filter(Boolean);
   if (T.opening) T.opening = list(T.opening);
   if (T.priority) T.priority = list(T.priority);
@@ -15857,7 +15857,7 @@ const CC_FRESH = store.get('cc', null) == null;
 const S = {
   team: store.get('team', null) || PRESETS.empty.team(),
   teamName: store.get('teamName', 'Team 1'),
-  cc: verCC(Object.assign(pageCC(), HFH.migrateCC(store.get('cc', {})))),
+  cc: verCC(Object.assign(pageCC(), HFH.migrateCC(plain(store.get('cc', {}))))),
   cheer: store.get('cheer', null) ? HFH.cheerNormalize(store.get('cheer', null)) : isOwner() ? HFH.cheerMine() : HFH.cheerDefault(),
   coll: Object.assign({def: 0, lv: {}}, store.get('coll', {})),
   coachCfg: store.get('coachCfg', {}),
@@ -15925,7 +15925,9 @@ S.profiles.best.cheer = HFH.cheerMax();
 function prepProfile(pr) {
   if (!Array.isArray(pr.teams) || !pr.teams.length) pr.teams = [{name: 'Team 1', team: PRESETS.empty.team()}];
   pr.teams.forEach(t => { migrateTeam(t.team); fixMems(t.team); });
-  for (const k of Object.keys(pr)) if (k !== 'teams') plain(pr[k]);
+  // everything here can come from a shared team, except the names of teams and presets: those the player typed (they are always printed with esc)
+  for (const k of Object.keys(pr)) if (k !== 'teams' && k !== 'presets') plain(pr[k]);
+  Object.values(pr.presets || {}).flat().forEach(x => plain(x && x.p));
   Object.values(pr.roster || {}).forEach(pl => { migratePot(pl); fixRes(pl); });
   pr.cur = Math.min(Math.max(0, +pr.cur || 0), pr.teams.length - 1);
   if (pr !== S.profiles.best) fillTeams(pr, pr === S.profiles.lab);
@@ -20023,7 +20025,7 @@ function rulesHtml() {
       if (t === 's') { const cur = path === 'blockScore' ? HFH.blockScoreMode(S.cc) : v; return `<label class="field"${opts ? ' style="grid-column:1/-1"' : ''}><span>${esc(label)}</span><select data-rule="${path}" data-t="s">${(opts || SPEC_OPTS).map(([k, l]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>${hint ? `<p class="hint" style="grid-column:1/-1">${esc(hint)}</p>` : ''}`; }
       const vv = v == null ? getPath(DEFCC, path) : v;
       const shown = t === 'p' ? Math.round((vv || 0) * 1000) / 10 : vv == null ? '' : vv;
-      return `<label class="field"><span>${esc(label)}${t === 'p' ? ' (%)' : ''}</span><input type="number" step="any" data-rule="${path}" data-t="${t}" value="${shown}"></label>${hint ? `<p class="hint" style="grid-column:1/-1">${esc(hint)}</p>` : ''}`;
+      return `<label class="field"><span>${esc(label)}${t === 'p' ? ' (%)' : ''}</span><input type="number" step="any" data-rule="${path}" data-t="${t}" value="${esc(shown)}"></label>${hint ? `<p class="hint" style="grid-column:1/-1">${esc(hint)}</p>` : ''}`;
     }).join('')}${g === 'Block-Chancen' ? `<div class="row" style="grid-column:1/-1"><button class="btn small" id="rblockobs" type="button">Werte aus meinem Video</button><button class="btn small ghost" id="rblockbest" type="button">Bestlauf: kaum Block-Punkte</button></div><p class="hint" style="grid-column:1/-1">Aus deinem CC-Video vom 01.11.2026 (10 Ballwechsel): Der Block bekam fast jeden Gegnerangriff. Beim 1. Angriff eines Ballwechsels war keiner davon direkt Punkt, der Ball fiel fast immer auf unsere Seite. Ab dem 2. Angriff war etwa jeder zweite geblockte Ball direkt Punkt. Etwa 1 von 16 geblockten Bällen ging zum Gegner zurück. Etwa 1 von 5 Gegnerbällen kam ohne Angriff zurück (kein Block). Der Knopf setzt 95 %, 95 %, 0 %, 47 %, 6 %, 20 % freie Bälle, 45 % Punktchance für eigene Spikes, 94 % Dreier- und 6 % Doppelblocks und den Mehrfach-Block wie im Spiel.</p>` : ''}${g === 'Match' ? `<div class="row" style="grid-column:1/-1"><button class="btn small" id="rtimeobs" type="button">Zeit aus meinem Video</button></div><p class="hint" style="grid-column:1/-1">Aus deinem CC-Video vom 01.11.2026, schnell gespielt: etwa 27 s pro Punkt, 10 Punkte bis 0:27. Ein Ballkontakt dauert etwa 1 s, Skills und Ults kosten kaum extra. Vom Punkt bis zum nächsten Aufschlag vergehen etwa 9 s, der erste Aufschlag kommt nach etwa 6 s. Im Wechsel-Menü und im Buff-Fenster steht die Uhr. Endet ein Ballwechsel vor 0:00, kommt noch einer, und der wird zu Ende gespielt. Der Knopf setzt 1 s pro Ballkontakt, 0,3 s extra pro Skill, 0,6 s pro Ult, 9 s Pause, 6 s bis zum ersten Aufschlag, das Zu-Ende-Spielen und den Block als einen Sprung.</p>` : ''}</div></details>`).join('')}
     <div class="row"><button class="btn small" id="rreset">Standardwerte</button></div>
   </div>`;
@@ -20779,7 +20781,7 @@ function bindIO() {
     location.reload();
   });
   bindBotBox($('#side'));
-  $('#ioimport').addEventListener('click', () => { try { const o = plain(JSON.parse($('#iojson').value)); if (o && o.hfhscan) { scanImport(o); return; } if (!o.team || !o.team.slots) throw new Error('Kein Team gefunden'); S.team = o.team; migrateTeam(S.team); fixMems(S.team); if (S.team.coach) delete S.team.coach.uid; linkCoach(S.team); S.teamName = o.name || 'Import'; if (o.cc) S.cc = verCC(Object.assign(HFH.defaultCC(), HFH.migrateCC(o.cc))); save(); renderAll(); toast('Importiert'); } catch (e) { toast('Import fehlgeschlagen: ' + e.message); } });
+  $('#ioimport').addEventListener('click', () => { try { const o = plain(JSON.parse($('#iojson').value)); if (o && o.hfhscan) { scanImport(o); return; } if (!o.team || !o.team.slots) throw new Error('Kein Team gefunden'); migrateTeam(o.team); fixMems(o.team); if (!Object.values(o.team.slots).some(Boolean)) throw new Error('Kein Team gefunden'); S.team = o.team; if (S.team.coach) delete S.team.coach.uid; linkCoach(S.team); S.teamName = o.name || 'Import'; if (o.cc) S.cc = verCC(Object.assign(HFH.defaultCC(), HFH.migrateCC(o.cc))); save(); renderAll(); toast('Importiert'); } catch (e) { toast('Import fehlgeschlagen: ' + e.message); } });
 }
 
 // ---------------------------------------------------------------- simulation

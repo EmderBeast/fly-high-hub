@@ -52,12 +52,18 @@ const team = (lv, first = IDS[0]) => ({ slots: Object.fromEntries([first, ...IDS
     // Lücken und Karten, die es nicht gibt: der Rest des Teams ist da, auch nach dem Neuladen
     s = await follow({ id: "abcdefg", app: "cc", name: "Lücken", team: { slots: { 1: pl(5902), 2: pl(999999), 3: "x" }, bench: [pl(999999), pl(5601)], subs: [null], opening: 5, coach: { id: 1, pas: "x" } } });
     ok(s.name === "Lücken" && s.team.slots[1].id === 5902 && !s.team.slots[2] && !s.team.slots[3] && !s.team.bench[0] && s.team.bench[1].id === 5601, "CC: unvollständiges Team: unbekannte Karten fehlen, der Rest ist da");
+    ok(await p.locator("#court [data-kind=bench]").count() === 6, "CC: die Bank hat trotzdem ihre sechs Plätze");
+    // Text einfügen (Speichern → Export / Import): ein Text ohne bekannte Karten lässt das offene Team stehen
+    const paste = async o => { await p.evaluate(() => HFH.ccApi().setNav("io")); await p.fill("#iojson", JSON.stringify(o)); await p.click("#ioimport"); await p.waitForTimeout(200); return state(); };
+    s = await paste({ name: "Nichts", team: { slots: { 1: pl(999999) } } }); ok(s.name === "Lücken" && s.team.slots[1].id === 5902, "CC: Text ohne bekannte Karten: das offene Team bleibt");
+    s = await paste({ name: "Text", team: { slots: { 1: pl(5203) } } }); ok(s.name === "Text" && s.team.slots[1].id === 5203, "CC: Text mit Team wird übernommen");
     // dasselbe, wie es schon im Speicher liegen könnte: Teams, Kader und einzelne Potential-Teile, einmal mit Sonderzeichen, einmal lückenhaft
     const store = f => p.evaluate(([f, v]) => { const k = "hfh-cc-sim-v1:profiles", o = JSON.parse(localStorage.getItem(k)); (0, eval)(f)(o.mine, v); localStorage.setItem(k, JSON.stringify(o)); }, [String(f), RAW]);
-    await store((m, v) => { m.teams[m.cur].team.slots[1].lv = v; for (const r of Object.values(m.roster)) r.lv = v; m.pots = { list: [{ uid: "t1", slot: "II", set: "Status EnH.", lv: 12, main: "Power", rolls: { Strength: v } }] }; });
+    await store((m, v) => { m.teams[m.cur].team.slots[1].lv = v; for (const r of Object.values(m.roster)) r.lv = v; m.pots = { list: [{ uid: "t1", slot: "II", set: "Status EnH.", lv: 12, main: "Power", rolls: { Strength: v } }] }; m.presets = { 5902: [{ name: v, at: 1, p: { id: 5902, lv: v, R: 4, skill: { S1: 3, S2: 3, S3: 3, S4: 5 } } }] }; });
     await p.reload({ waitUntil: "load" }); await ready(); s = await state();
-    const piece = await p.evaluate(() => (HFH.ccApi().S.profiles.mine.pots.list[0] || { rolls: {} }).rolls.Strength);
-    ok(s.team.slots[1].lv === PLAIN && piece === PLAIN, "CC: Gespeichertes ebenso: " + s.team.slots[1].lv + " · Teil " + piece);
+    const own = await p.evaluate(() => { const m = HFH.ccApi().S.profiles.mine, x = m.presets[5902][0]; return { piece: m.pots.list[0].rolls.Strength, lv: x.p.lv, name: x.name }; });
+    ok(s.team.slots[1].lv === PLAIN && own.piece === PLAIN && own.lv === PLAIN, "CC: Gespeichertes ebenso: " + s.team.slots[1].lv + " · Teil " + own.piece);
+    ok(own.name === RAW, "CC: selbst getippte Namen bleiben, wie sie sind: " + own.name);
     await store(m => { m.teams[m.cur].team = { slots: { 1: { id: 999999 } }, bench: {}, subs: [null], coach: { id: 1, pas: "x" } }; });
     await p.reload({ waitUntil: "load" }); await ready(); s = await state();
     ok(/\S/.test(s.court) && !s.team.slots[1], "CC: auch ein lückenhaftes Team aus dem Speicher lässt sich zeichnen"); clean(p, "CC");
