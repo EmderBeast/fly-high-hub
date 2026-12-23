@@ -93,6 +93,9 @@ ok(debuff.keys.includes("c5501:S4:bench") && debuff.keys.includes("c5501:S3:benc
   ok(state(second(A, [])).keys.length === 0, "ohne Wechsel kein Beleg");
   const two = [first, { ...give, buffs: [[BUFF, 2, 0, 1], [BUFF, 3, 0, 1]] }];
   ok(!S.scanText(F.match({ home: mine, away: opp, rallies: [two, second(B, [[1, 7]], { buffs: [[BUFF, 2, 0, 0]] })] })).keys.includes("c5702:S1:out"), "beim einen Mitspieler weg, beim anderen nicht: kein Beleg, das liest ein Mensch");
+  const back = { round: 1, idx: 1, setup: LIB }, later = (rally, setup, subs = []) => [{ round: rally, idx: 1, setup, subs }, { round: rally, idx: 20, hits: [2] }];
+  const early = S.scanText(F.match({ home: mine, away: opp, rallies: [[back, give], later(2, A), later(3, LIB, [[1, 6]])] }));
+  ok(!early.keys.includes("c5702:S1:lib"), "der Libero stand schon da, als der Skill kam: ein späterer Tausch belegt nichts");
   const friend = state(second(B, [[1, 7]]), { pvp: 21, home: opp, away: mine });
   ok(friend.own.length === 0, "im Freundesteam gibt es dafür keine Punkte (kein Wechsel steuerbar)");
 }

@@ -65,8 +65,8 @@ const SUBOUT = JSON.parse(fs.readFileSync(path.join(__dirname, "subout.json"), "
 const LASTING = JSON.parse(fs.readFileSync(path.join(__dirname, "lasting.json"), "utf8")).buffs;
 const BOTH = "It counts whether the effect stays or disappears; the checker reads that from your recording.";
 const HOW = {
-  out: `Start this card. Let its skill reach a teammate, then swap the card out for a bench player (not the libero) and play at least one more rally. ${BOTH}`,
-  lib: `Start this card and a libero, with Sub Back Row on for this card's position. Let the skill reach a teammate, then play on until the libero takes the card's place, and one rally more. ${BOTH}`,
+  out: `Start this card. Let its skill reach a teammate while the card is on the court, then swap it out for a bench player (not the libero) and play at least one more rally. ${BOTH}`,
+  lib: `Start this card and a libero, with Sub Back Row on for this card's position. The skill has to reach a teammate while the card is on the court; then play on until the libero takes its place, and one rally more. A swap before the skill has triggered does not count. ${BOTH}`,
   bondOut: `Start all partners of this bond. Play a rally, then swap one partner out for a bench player (not the libero) and play at least one more rally. ${BOTH}`,
   bondLib: `Start all partners of this bond and a libero, with Sub Back Row on for one partner's position. Play on until the libero takes that partner's place, and one rally more. ${BOTH}`,
 };
