@@ -5,7 +5,8 @@
 import { w, F } from "./anfragen.mjs";
 let fails = 0; const say = console.log, ok = (c, m) => { say((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 const only = process.argv[2] || "", show = process.env.PLAN; console.log = console.error = () => {};
-// Spalten mit wenigen verschiedenen Werten, dazu „neuer als“: eine Auswahl nur nach ihnen trifft fast alles
+// Spalten mit wenigen verschiedenen Werten, dazu „neuer als“: eine Auswahl nur nach ihnen trifft fast alles. Beim Löschen auch der Chat-Raum
+// (gelesen wird ein Raum immer nur bis zum LIMIT)
 const WIDE = new Set("kind region week srv st state mode season ls hidden done joined via term day month sent posted".split(" ")), wide = c => WIDE.has(c.replace(/\W.*/, "")) || /^(at|t|id|rowid|created|seen|updated)>/.test(c);
 // Ausnahmen: [Tabelle, Teil der Abfrage, Grund]. Jede muss noch gebraucht werden
 const MAY = [
@@ -64,7 +65,7 @@ for (const [sql, names] of seen) {
   if (show) say(`--- ${[...names].join(", ")}\n${text}\n    ${plan.join("\n    ")}`);
   for (const p of plan) {
     const scan = /^SCAN (\w+)/.exec(p), part = /^SEARCH (\w+) USING (?:(?:COVERING )?INDEX (\w+)|INTEGER PRIMARY KEY) \((.*)\)$/.exec(p), t = alias.get((scan || part || [])[1]);
-    if (!t || (short && (part || !/ WHERE /.test(text))) || (part && (!part[3].split(" AND ").every(wide) || single(part[2], part[3].split(" AND "))))) continue;
+    if (!t || (short && (part || !/ WHERE /.test(text))) || (part && (!part[3].split(" AND ").every(c => wide(c) || (/^DELETE/.test(text) && /^room\b/.test(c))) || single(part[2], part[3].split(" AND "))))) continue;
     const may = MAY.find(([table, re]) => table === t && re.test(text)); if (may) { used.add(may); continue; }
     const k = `${t}: ${p.replace(/^(SCAN|SEARCH) \w+/, scan ? "alles" : "zu breit")}`; if (!found.has(k + text)) found.set(k + text, `${[...names].join(", ")}: ${k} in ${text.slice(0, 200)}`);
   }
