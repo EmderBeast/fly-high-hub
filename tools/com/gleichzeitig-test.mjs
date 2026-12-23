@@ -70,6 +70,12 @@ await fall("kam die Antwort nicht an und die Seite schickt dasselbe noch einmal:
   const c = a.j.comment.id; await w.call("com:comments/" + c, "", { web: 1, method: "DELETE" }); const again = await comment(1, id, "etwas anderes"); if (again.s !== 200 || again.j.comment.id === c || zahl(id)[2] !== 3) bad.push("gelöscht und neu geschrieben: " + zahl(id));
   return bad.join(" | ");
 }, 4);
+await fall("Kommentarzahlen je Video: jede Auswahl kommt aus derselben gemerkten Zählung", async () => {
+  w.slow(false); const say2 = (i, v, t = "Nr " + i) => w.call("com:comments", "", { web: 1 + i % 8, body: { target: "v:" + v, body: t } }), ask = async l => JSON.stringify((await w.call("com:counts", "?targets=" + l)).j.counts);
+  for (let i = 0; i < 6; i++) await say2(i, i < 4 ? "film-a" : "film-b"); await comment(1, await post(), "am Beitrag"); raw.exec(`UPDATE com_comments SET hidden = 1 WHERE body = 'Nr 0'`);
+  const a = await ask("v:film-a,v:film-b,v:leer"); w.count.n = 0; const b = await ask("v:film-b"), c = await ask("v:leer,quatsch,p:abcdefgh"), d = await ask(""); for (let i = 0; i < 40; i++) await ask("v:film-a,v:anders-" + i);
+  return a === '{"v:film-a":3,"v:film-b":2}' && b === '{"v:film-b":2}' && c === "{}" && d === "{}" && w.count.n === 0 ? "" : `${a} ${b} ${c} ${d}, danach ${w.count.n} Abfragen`;
+}, 1);
 await fall("Speicher fast voll: Beiträge und Vorschläge mit großem Team warten, Kommentare gehen", async () => {
   const id = await post(); w.fail.size = 439.9e6; const big = { x: "y".repeat(200e3) }, rs = [await w.call("com:posts", "", { web: 0, body: { title: "Titel", heads: HEADS, team: big } }), await w.call(`com:posts/${id}/sugs`, "", { web: 1, body: { heads: HEADS, team: big } }), await comment(1, id)]; w.fail.size = 0;
   return rs.map(r => r.s).join() === "507,507,200" ? "" : count(rs);

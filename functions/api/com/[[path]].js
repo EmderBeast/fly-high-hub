@@ -185,11 +185,12 @@ async function listComments(env, url, u) {
   const adm = !!(u && u.admin);
   return json({ comments: (rs.results || []).filter(x => !x.hidden || adm || (u && u.id === x.uid)).map(x => comRow(x, u, false)), me: meOf(u) });
 }
-const COUNTS = memo(60e3);   // fragt jede Video-Seite, immer mit derselben Liste
+// Zahl der Kommentare je Video, für alle Videos zusammen gezählt und gemerkt: so ist es gleich, wonach eine Seite fragt
+const COUNTS = memo(60e3), ofVideos = db => COUNTS.get(db, "v", async () => Object.fromEntries(((await db.prepare(`SELECT target, COUNT(*) AS n FROM com_comments WHERE target > 'v:' AND target < 'v;' AND hidden = 0 GROUP BY target`).all()).results || []).map(r => [r.target, r.n])));
 async function counts(env, url) {
-  const ts = [...new Set(String(url.searchParams.get("targets") || "").split(",").filter(t => VID.test(t)))].slice(0, 80).sort(), db = env.ACCOUNTS_DB; if (!ts.length) return json({ counts: {} });
-  const all = await COUNTS.get(db, ts.join(), async () => Object.fromEntries(((await db.prepare(`SELECT target, COUNT(*) AS n FROM com_comments WHERE target IN (SELECT value FROM json_each(?)) AND hidden = 0 GROUP BY target`).bind(JSON.stringify(ts)).all()).results || []).map(r => [r.target, r.n])));
-  return json({ counts: all }, 200, { "cache-control": "public, max-age=60" });
+  const ts = [...new Set(String(url.searchParams.get("targets") || "").split(",").filter(t => VID.test(t)))].slice(0, 80).sort(); if (!ts.length) return json({ counts: {} });
+  const all = await ofVideos(env.ACCOUNTS_DB);
+  return json({ counts: Object.fromEntries(ts.filter(t => all[t]).map(t => [t, all[t]])) }, 200, { "cache-control": "public, max-age=60" });
 }
 async function addSug(req, env, u, id) {
   let body; try { body = await readJson(req, MAX.team + 30000); } catch (e) { return badBody(e); }

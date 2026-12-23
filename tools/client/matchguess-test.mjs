@@ -112,6 +112,15 @@ await teil("Gegner", async () => {
   const old = team("aaaaa", { cards: cards(6, 90) }); await opp(B, [old], { t: Math.floor(Date.now() / DAY) * 86400 - 86400 }); ok(!card(await usage(), 1191).n, "ein älterer Stand, der spät ankommt, ersetzt keinen neueren");
   const before = w.n(`SELECT total_changes()`); await opp(C, [team("aaaaa")]); ok(w.n(`SELECT total_changes()`) - before <= 3, `unverändert gesehen: fast nichts geschrieben (${w.n(`SELECT total_changes()`) - before})`);
 });
+await teil("Kartennutzung aus dem Speicher", async () => {
+  w.slow(false); const ask = async (q, n = 0) => { const r = await w.call("client/seen", "?usage=1" + q), x = r.j; return [r.s, x.srv, x.mode, x.season, x.teams, x.cards.length].join("|"); };
+  await opp(A, [team("aaaaa"), team("bbbbb", { tier: 1 })]); await opp(A, [team("aaaaa")], { season: 15 }); forget();
+  const real = [["&srv=gl&mode=peak", "200|gl|peak|16|2|13"], ["&srv=gl&mode=peak&season=16", "200|gl|peak|16|2|13"], ["&srv=gl&mode=peak&season=15", "200|gl|peak|15|1|13"], ["&srv=gl&mode=peak&tier=1", "200|gl|peak|16|1|13"], ["&srv=" + GL + "&mode=peak", `200|${GL}|peak|16|2|13`],
+    ["&srv=gl&mode=tc", "200|gl|tc|0|0|0"], ["&srv=gl&mode=peak&season=14", "200|gl|peak|14|0|0"], ["&srv=gl&mode=peak&season=15&tier=4", "200|gl|peak|15|0|0"], ["&srv=jp&mode=peak", "200|jp|peak|0|0|0"], ["&srv=garena:777&mode=peak&season=16", "200|garena:777|peak|16|0|0"], ["&srv=quatsch", "200|quatsch|peak|0|0|0"]];
+  const bad = []; for (const [q, want] of real) { const got = await ask(q); if (got !== want) bad.push(`${q}: ${got}`); } ok(!bad.length, "Antworten" + (bad.length ? "  → " + bad.join(" , ") : ""));
+  w.count.n = 0; for (let i = 0; i < 150; i++) { await ask("&srv=gl&mode=peak&season=" + (100 + i)); await ask(`&srv=garena:${5000 + i}&mode=tc`); } const wild = w.count.n; w.count.n = 0; for (const [q] of real) await ask(q);
+  ok(wild <= 2 && w.count.n === 0, `300 Abrufe für Runden und Server ohne Daten: ${wild} Abfragen, danach kommt alles Echte weiter aus dem Speicher (${w.count.n} Abfragen)`);
+});
 await teil("Grenze je Anschluss", async () => {
   w.slow(false); let n = 0, last; for (let i = 0; i < 90; i++) { last = await opp(X, Array.from({ length: 16 }, (_, k) => team((i * 16 + k).toString(16).padStart(5, "0")))); if (last.s === 200) n += 16; }
   ok(last.s === 429 && n >= 800 && n <= 1200, `ein Anschluss kann am Tag höchstens ${n} Teams melden`); ok((await opp(A, [team("fffff")])).s === 200, "andere melden weiter");

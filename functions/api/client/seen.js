@@ -69,7 +69,7 @@ const ensure = once(async db => {
   });
   await db.prepare(`CREATE INDEX IF NOT EXISTS client_seen_mg_ok ON client_seen_mg (ls, term, day) WHERE ${OK}`).run();
 });
-const M = memo(120e3), LONG = memo(600e3);
+const M = memo(120e3), LONG = memo(600e3, 300);
 const json = (d, s = 200, cache = "no-store") => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache } });
 const err = (m, s = 400) => json({ error: m }, s);
 const LS = /^[a-z0-9]{1,16}:\d{1,9}$/;
@@ -263,12 +263,14 @@ async function matchGuess(db) {
 // srv = Kürzel oder Rohwert (dann die Gruppe, zu der er gehört), leer = alle
 const mgOf = ({ map, servers }, srv) => { const key = map[srv] || srv; return { servers: !srv ? servers : servers[key] ? { [key]: servers[key] } : {} }; };
 
-const noUsage = (srv, mode) => ({ srv, mode, season: 0, teams: 0, players: 0, updated: 0, cards: [], coaches: [], genres: {}, tiers: {} });
-async function usage(db, { srv, mode, season, tier }) {
-  const empty = noUsage(srv, mode);
-  const ls = JSON.stringify(lsOf(await serverMap(db), srv)), IN = `ls IN (SELECT value FROM json_each(?1)) AND mode = ?2`;
-  if (ls === "[]") return empty;
-  if (!season) season = ((await db.prepare(`SELECT MAX(s) AS s FROM (SELECT (SELECT MAX(season) FROM client_seen_teams WHERE ls = value AND mode = ?2) AS s FROM json_each(?1))`).bind(ls, mode).first()) || {}).s || 0;
+const noUsage = (srv, mode, season) => ({ srv, mode, season, teams: 0, players: 0, updated: 0, cards: [], coaches: [], genres: {}, tiers: {} });
+/** Welche Runden es je Spielserver und Art gibt: nur sie werden gezählt und gemerkt, alles andere hat keine Daten. */
+const seasons = db => LONG.get(db, "seasons", async () => {
+  const have = {}; for (const r of (await db.prepare(`SELECT ls, mode, season FROM client_seen_teams GROUP BY ls, mode, season`).all()).results || []) (have[r.ls + "|" + r.mode] ||= []).push(r.season);
+  return { map: await serverMap(db), have };
+});
+async function usage(db, { list, srv, mode, season, tier }) {
+  const ls = JSON.stringify(list), IN = `ls IN (SELECT value FROM json_each(?1)) AND mode = ?2`;
   const x = (k, n) => `json_extract(value, '$[${k}]') AS ${n}`, T = `FROM client_seen_teams WHERE ${IN} AND season = ?3 AND (?4 = 0 OR tier = ?4)`;
   // Karten: als JSON am Team, bei älteren Teams je Karte eine Zeile
   const C = `SELECT ${x(0, "pos")}, ${x(1, "card")}, ${x(2, "lv")}, ${x(3, "star")}, ${x(4, "reso")}, ${x(6, "mem")} FROM (SELECT cards ${T} AND cards IS NOT NULL) t, json_each(t.cards)
@@ -282,7 +284,7 @@ async function usage(db, { srv, mode, season, tier }) {
   ])).map(r => r.results || []);
   const mine = groups.filter(r => !tier || r.tier === tier), r1 = v => Math.round(v * 10) / 10;
   const count = (rows, k) => rows.reduce((o, r) => { o[r[k]] = (o[r[k]] || 0) + r.n; return o; }, {}), teams = mine.reduce((n, r) => n + r.n, 0);
-  if (!teams) return { ...empty, season };
+  if (!teams) return noUsage(srv, mode, season);
   return { srv, mode, season, tier, teams, players: who[0].n, updated: Math.max(...mine.map(r => r.t || 0)) * 1000,
     cards: cards.map(r => ({ id: r.card, n: r.n, st: r.st, lv: r1(r.lv / r.n), star: r1(r.star / r.n), reso: r1(r.reso / r.n), mem: r.memN ? r.mem : 0, memN: r.memN })),
     coaches: Object.entries(count(mine.filter(r => r.coach > 0), "coach")).map(([id, n]) => ({ id: +id, n })).sort((a, b) => b.n - a.n).slice(0, 40), genres: count(mine, "genre"), tiers: count(groups, "tier") };
@@ -294,9 +296,10 @@ async function read(req, db, q) {
     return await M.reply(req, db, "mg:" + (known ? srv : srv && "?"), async () => mgOf(all, known ? srv : srv && "?"), "public, max-age=120");
   }
   if (!q.get("usage")) return err("what");
-  const srv = String(q.get("srv") || "gl"), mode = q.get("mode") === "tc" ? "tc" : "peak", season = int(+q.get("season"), 1, 9999) || 0, tier = int(+q.get("tier"), 1, 5) || 0;
-  if (!CODES.includes(srv) && !LS.test(srv)) return json(noUsage(srv.slice(0, 40), mode));
-  return await LONG.reply(req, db, ["usage", srv, mode, season, tier].join("|"), () => usage(db, { srv, mode, season, tier }), "public, max-age=300");
+  const srv = String(q.get("srv") || "gl"), mode = q.get("mode") === "tc" ? "tc" : "peak", tier = int(+q.get("tier"), 1, 5) || 0;
+  const { map, have } = await seasons(db), list = lsOf(map, srv), all = list.flatMap(ls => have[ls + "|" + mode] || []), season = int(+q.get("season"), 1, 9999) || Math.max(0, ...all);
+  if (!all.includes(season)) return json(noUsage(srv.slice(0, 40), mode, season), 200, "public, max-age=300");
+  return await LONG.reply(req, db, ["usage", srv, mode, season, tier].join("|"), () => usage(db, { list, srv, mode, season, tier }), "public, max-age=300");
 }
 
 export async function onRequest({ request: req, env }) {
