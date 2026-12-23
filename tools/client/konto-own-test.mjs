@@ -1,15 +1,8 @@
 // Test für GET /api/client/konto/own (eigenes Spielkonto mit Client-Token) ohne wrangler: D1-Nachbau auf node:sqlite.
 // Aufruf: node tools/client/konto-own-test.mjs
-import { DatabaseSync } from "node:sqlite";
+import { fakeD1 } from "./d1.mjs";
 import { onRequest } from "../../functions/api/client/[[path]].js";
-const raw = new DatabaseSync(":memory:");
-const stmt = (sql, args = []) => ({
-  bind: (...a) => stmt(sql, a),
-  first: async () => raw.prepare(sql).get(...args) ?? null,
-  all: async () => ({ results: raw.prepare(sql).all(...args) }),
-  run: async () => { const r = raw.prepare(sql).run(...args); return { meta: { changes: r.changes } }; }
-});
-const db = { prepare: sql => stmt(sql), batch: async list => { const out = []; for (const s of list) out.push(await s.run()); return out; } };
+const { db, raw } = fakeD1({ slow: false });
 raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT)`);
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
 const env = { ACCOUNTS_DB: db, DISCORD_CLIENT_ID: "x", DISCORD_CLIENT_SECRET: "x" };

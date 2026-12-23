@@ -19,6 +19,7 @@ import { cookie } from "../../../chat-api/cookie.js";
 import { HELP_SYSTEM, KNOW, scrubReport, scrubText, checkReport, summarize, isDevBuild } from "../../../chat-api/clienthelp.js";
 import { spend, used, anon } from "../../../chat-api/limit.js";
 import { claude } from "../../../chat-api/claude.js";
+import { tokenUser } from "../../../chat-api/token.js";
 
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_BODY = 96_000, MAX_REPORT = 64_000, MAX_Q = 500, KEEP_USER = 10, KEEP_DAYS = 30, MAX_TOKENS = 3000;
@@ -35,10 +36,6 @@ export const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s,
 export const err = (m, s = 400, extra = {}) => json(Object.assign({ error: m }, extra), s);
 async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 
-async function tokenUser(req, db) {
-  const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
-  return db.prepare(`SELECT u.id FROM client_tokens t JOIN users u ON u.id = t.uid WHERE t.th = ?`).bind(await sha256(m[1])).first().catch(() => null);
-}
 async function sessionUid(req, db) {
   const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return null;
   const row = await db.prepare(`SELECT uid, expires FROM sessions WHERE th = ?`).bind(await sha256(tok)).first().catch(() => null);
@@ -71,7 +68,7 @@ export async function stableVersion(env, req) {
 export function cleanReport(b) {
   const r = scrubReport(Object.assign({}, b, { history: undefined }));
   delete r.history;
-  r.question = scrubText(String(b.question || "").slice(0, MAX_Q)).trim();
+  r.question = scrubText(String(b.question || "").slice(0, MAX_Q), "question").trim();
   r.lang = /^[a-z]{2}(-[A-Za-z]{2})?$/.test(String(b.lang || "")) ? String(b.lang).slice(0, 2).toLowerCase() : "";
   let s = JSON.stringify(r);
   // zu groß: zuerst Logs, dann diag kürzen (Enden behalten, dort steht der Fehler)
@@ -84,7 +81,7 @@ export function cleanReport(b) {
   if (s.length > MAX_REPORT) { delete r.logs; r.diag = typeof r.diag === "string" ? r.diag.slice(-3000) : r.diag; }
   return r;
 }
-const cleanHistory = h => (Array.isArray(h) ? h : []).slice(-2).map(x => ({ q: scrubText(String((x && x.q) || "").slice(0, MAX_Q)), a: scrubText(String((x && x.a) || "").slice(0, 2500)) }));
+const cleanHistory = h => (Array.isArray(h) ? h : []).slice(-2).map(x => ({ q: scrubText(String((x && x.q) || "").slice(0, MAX_Q), "question"), a: scrubText(String((x && x.a) || "").slice(0, 2500), "answer") }));
 
 // ---------- KI ----------
 export async function askHelp(env, { report, findings, history, stable, via, cost }) {
@@ -111,7 +108,7 @@ Answer in the language of the question${question ? "" : ` (empty, so use lang "$
     messages: [{ role: "user", content: [{ type: "text", text }] }]
   }, { cost });
   if (d.stop_reason === "refusal") return "";
-  return scrubText((d.content || []).filter(b => b.type === "text").map(b => b.text).join("").trim());
+  return scrubText((d.content || []).filter(b => b.type === "text").map(b => b.text).join("").trim(), "answer");
 }
 
 // ---------- Speichern / Limits (gezählt wird in chat-api/limit.js, vor der Anfrage an die KI) ----------
