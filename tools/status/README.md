@@ -8,6 +8,8 @@ Emder soll Ausfälle vor den Spielern merken. Dafür gibt es drei Dinge:
 | Hinweis im Hub, wenn etwas ausgefallen ist | `status/hint.js`, eingebunden in `index.html` | nur Emder |
 | Issue mit Mail, wenn etwas ausgefallen ist | `.github/workflows/status.yml`, `tools/status/check.mjs` | nur Emder |
 
+Den Hinweis im Hub zeigt ein Gerät, sobald Emder dort angemeldet einmal `/status/` geöffnet hat. Alle anderen Besucher fragen den Dienst nie von sich aus.
+
 Die Daten kommen aus `GET /api/status` (`functions/api/status.js`, Regeln in `chat-api/status.js`). Gespeichert werden Zustände, Versionen,
 Uhrzeiten und Fehlerzahlen, nichts über Personen und keine Adressen.
 
