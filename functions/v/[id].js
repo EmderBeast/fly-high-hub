@@ -12,7 +12,7 @@ const refQuery = (req, url) => {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // Ersetzte Videos: schon geteilte /v/-Links zeigen die neue Fassung (wie VIDALIAS in wiki/lib/wiki.js)
-const ALIAS = { "peak-team-nekoma-2026-12-14": "peak-team-nekoma-2026-12-23-v2", "peak-team-nekoma-2026-12-16": "peak-team-nekoma-2026-12-23-v2", "peak-team-nekoma-2026-12-22": "peak-team-nekoma-2026-12-23-v2", "peak-team-nekoma-2026-12-23": "peak-team-nekoma-2026-12-23-v2" };
+const ALIAS = { "peak-team-nekoma-2026-12-14": "peak-team-nekoma-2026-12-23-v3", "peak-team-nekoma-2026-12-16": "peak-team-nekoma-2026-12-23-v3", "peak-team-nekoma-2026-12-22": "peak-team-nekoma-2026-12-23-v3", "peak-team-nekoma-2026-12-23": "peak-team-nekoma-2026-12-23-v3", "peak-team-nekoma-2026-12-23-v2": "peak-team-nekoma-2026-12-23-v3" };
 
 export async function onRequest({ request, env, params }) {
   const url = new URL(request.url);
