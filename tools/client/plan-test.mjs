@@ -33,10 +33,14 @@ const MAY = [
   ["client_wars", /k CROSS JOIN client_board_week|AND club IN \(SELECT club FROM client_wars/, "alle Teilnehmer des Monats: 30 Sekunden gemerkt"],
   ["st_ledger", /GROUP BY uid/, "Punktestände aller Tester: Liste eine Minute, Plätze zehn Minuten gemerkt"],
   // selten oder nur für Emder
-  ["st_ledger", /^SELECT id, uid, k, pts FROM st_ledger WHERE src = 'auto'/, "nur nach einem neuen Gesamtstand des Prüfers"],
+  ["st_ledger", /^SELECT (l\.uid, l\.k|id, uid, k, pts FROM)/, "Punkteabzug: Vorschau für Emder, und nach einem neuen Gesamtstand des Prüfers"],
+  ["client_badges", /WHERE data LIKE/, "Siegerclub für die Discord-Rolle: eine Zeile je Konto, das einmal auf dem Treppchen stand"],
   ["client_simdata", /^UPDATE client_simdata SET srv/, "einmal je Spielserver, wenn er einen Namen bekommt"],
   ["client_feedback", /GROUP BY status$/, "Zahl der Vorschläge, nur für Emder"],
   ["com_reports", /WHERE done != 1/, "Meldungen, nur für Emder"],
+  ["client_reports", /WHERE done = 0 ORDER BY at DESC/, "Meldungen, nur für Emder"],
+  ["users", /^SELECT COUNT\(\*\) AS all_/, "Nutzerübersicht, nur für Emder"],
+  ["client_social", /^SELECT COUNT\(\*\) AS n, SUM/, "Nutzerübersicht, nur für Emder"],
   ["stat_days", /^SELECT day, k, n FROM stat_days/, "Besucherzahlen, nur für Emder"],
   ["com_posts", /WHERE hidden = 0 ORDER BY created DESC LIMIT/, "in der Reihenfolge des Index bis zum LIMIT, ausgeblendete Beiträge sind selten"]
 ];

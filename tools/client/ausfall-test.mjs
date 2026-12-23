@@ -25,6 +25,7 @@ const regeln = () => {
   none(`SELECT COUNT(*) FROM client_chat_seen WHERE id < 0`, "Chat");
   none(`SELECT COUNT(*) FROM client_board_week b WHERE NOT EXISTS (SELECT 1 FROM client_board a WHERE a.kind = b.kind AND a.region = b.region AND a.game_uid = b.game_uid AND a.value >= b.value)`, "Bestenliste: Woche ohne Gesamtwert");
   none(`SELECT COUNT(*) FROM client_blocks k WHERE EXISTS (SELECT 1 FROM client_friends f WHERE (f.a = k.a AND f.b = k.b) OR (f.a = k.b AND f.b = k.a))`, "blockiert und trotzdem befreundet");
+  none(`SELECT COUNT(*) FROM client_simdata s LEFT JOIN st_scans x ON x.sid = s.id WHERE x.sid IS NULL AND s.id <= (SELECT n FROM st_marks WHERE k = 'queue')`, "ungeprüftes Match vor dem Lesezeichen");
   return bad;
 };
 // was gespeichert ist, ohne Zähler und „zuletzt gesehen“

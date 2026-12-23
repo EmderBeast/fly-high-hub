@@ -4,11 +4,13 @@
 //   F = [[Name, Dienst, Frage, Optionen, { free, again }], …]     Aufruf: w.call(Dienst, Frage, Optionen)
 import { gzipSync } from "node:zlib";
 import { welt } from "./welt.mjs";
+import { sha256 } from "./d1.mjs";
+import { ADMIN_H } from "../../chat-api/people.js";
 const KI = { stop_reason: "end_turn", content: [{ type: "text", text: '{"verdict":"ok","why":"fine"}' }] };
 globalThis.fetch = async u => { if (String(u).startsWith("https://api.anthropic.com/")) return Response.json(KI); throw new Error("kein Netz: " + u); };
 export const w = await welt({ slow: false, users: 6, env: { CLIENT_ADMINS: "BOSS", COM_ADMINS: "BOSS", STATS_ADMINS: "BOSS", CAP_ADMINS: "BOSS" } }), { raw, uid } = w;
 for (const k of ["CLIENT_ADMINS", "COM_ADMINS", "STATS_ADMINS", "CAP_ADMINS"]) w.env[k] = uid[5];   // Konto 5 darf alles
-// Emder (für Dienste, die nur seine feste Kennung kennen) ist hier niemand: diese Wege prüfen people-test und wars-test
+ADMIN_H.push(await sha256(uid[5]));   // auch bei den Diensten, die nur eine feste Kennung kennen
 const gz = s => new Uint8Array(gzipSync(s)), MH = i => i.toString(16).padStart(64, "0");
 const SIM = gz(['{"hfhsim":1,"kind":"cc"}', '{"mid":771}'].join("\n")), CAP = gz('{"hfhmatch":1}\n'.repeat(20));
 const PNG = (() => { const chunk = (t, d) => { const b = Buffer.alloc(12 + d.length); b.writeUInt32BE(d.length, 0); b.write(t, 4, "latin1"); d.copy(b, 8); return b; }, h = Buffer.alloc(13); h.writeUInt32BE(64, 0); h.writeUInt32BE(64, 4);
@@ -53,7 +55,7 @@ await must("club", "client/board", "", { as: 0, method: "PUT", body: { kind: "cl
 await must("aufstellung", "client/board", "?review=1", { as: 0, method: "PUT", body: { kind: "review", region: "gl", game_uid: "900", value: 5000, t: Date.now(), subs: [], replay: [[1, true, 1, 1101, [], [], false]] } });
 const L = (await must("verbinden", "client:link/start", "", { body: { v: 2 } })), LK = new URL(L.url).searchParams.get("k"), L2 = await must("verbinden", "client:link/start", "", { body: { v: 2 } });
 raw.prepare(`UPDATE client_links SET uid = ? WHERE code = ?`).run(uid[2], L2.code);
-raw.exec(`DELETE FROM rate_limits`); w.snap(); console.log = say;
+raw.exec(`INSERT INTO client_war_final (region, month, data, at) VALUES ('gl', '2026-11', '{"clubs":[],"few":0}', 1); DELETE FROM rate_limits`); w.snap(); console.log = say;
 
 // name, Dienst, Frage, Optionen; dann: free = Zähler, der bei einem Fehler zurückgeht; again = Antworten, die beim zweiten Versuch auch richtig sind
 // (die erste Anfrage hat gewirkt, nur ihre Antwort ging verloren)
@@ -80,7 +82,9 @@ export const F = [
   ["Hilfe", "client/help", "", { as: 0, body: { client: { version: "1.2.60" }, question: "My list does not start" } }], ["Match hochladen", "client/simdata", "", sim(9), { free: "simdata" }], ["Matches zählen", "client/simdata", "?stats=1", {}], ["Matches auflisten", "client/simdata", "", { as: 5 }], ["Match löschen", "client/simdata", "", { as: 5, body: { op: "delete", id: 2 } }],
   ["Testliste", "client/tests", "?server=gl", {}], ["Testliste kurz", "client/tests", "?summary=1", {}], ["mein Stand", "client/tests", "?me=1", { as: 0 }], ["Match anmelden", "client/tests", "", { as: 0, body: { op: "claim", mh: MH(2), kind: "cc", srv: "gl" } }], ["Client-Stand", "client/tests", "", { as: 0, body: { op: "status", capture: 1 } }],
   ["Match Guess melden", "client/seen", "", { body: MG(2) }, { free: "seen" }], ["Gegner melden", "client/seen", "", { body: OPP("bcdef") }, { free: "seen" }], ["Match Guess", "client/seen", "?mg=1", {}], ["Spielserver", "client/seen", "?servers=1", {}], ["Kartennutzung", "client/seen", "?usage=1&srv=garena:4444&mode=peak", {}], ["Server benennen", "client/seen", "", { as: 5, body: { op: "label", ls: "garena:4444", code: "na" } }],
-  ["YouTube", "client/youtube", "", {}], ["YouTube melden", "client/youtube", "", { bot: true, method: "PUT", body: { videos: [], live: [] } }], ["Belege", "client/review", "", { as: 5 }],
+  ["YouTube", "client/youtube", "", {}], ["YouTube melden", "client/youtube", "", { bot: true, method: "PUT", body: { videos: [], live: [] } }], ["Belege", "client/review", "", { as: 5 }], ["Beleg freigeben", "client/review", "", { web: 5, body: { st: "y", rows: [{ id: 3, k: KEYS[0] }] } }],
+  ["Punkteabzug, Vorschau", "client/review", "?revoke=1", { web: 5 }], ["Punkteabzug", "client/review", "", { web: 5, body: { op: "revoke" } }], ["Aufsicht", "client/people", "?mod=1", { web: 5 }], ["Nutzer", "client/people", "?users=1", { web: 5 }],
+  ["Aufsicht: ausblenden", "client/people", "", { web: 5, body: { op: "mod", target: "m:" + M, on: 1 } }], ["Aufsicht: sperren", "client/people", "", { web: 5, body: { op: "ban", n: w.n(`SELECT rowid FROM users WHERE id = ?`, uid[1]), on: 1 } }], ["Bot: Club Wars", "bot/wars", "", { bot: true }],
   ["Beiträge", "com:posts", "", {}], ["Beitrag schreiben", "com:posts", "", { web: 0, body: { title: "Titel", heads: HEADS, team: { a: 1 } } }, { free: "com-post" }], ["Beitrag lesen", "com:posts/" + POST, "", { web: 0 }], ["kommentieren", `com:posts/${POST}/comments`, "", { web: 2, body: { body: "Noch einer" } }, { free: "com-comment" }],
   ["Team vorschlagen", `com:posts/${POST}/sugs`, "", { web: 2, body: { heads: HEADS, team: { a: 1 } } }, { free: "com-sug" }], ["Vorschlag ansehen", "com:sugs/" + SUG, "", { web: 0 }], ["Kommentar löschen", "com:comments/" + COM, "", { web: 1, method: "DELETE" }, { again: [404] }], ["Team-Vorschlag löschen", "com:sugs/" + SUG, "", { web: 0, method: "DELETE" }, { again: [404] }],
   ["Beitrag löschen", "com:posts/" + POST, "", { web: 0, method: "DELETE" }, { again: [404] }], ["Beitrag melden", "com:report", "", { web: 4, body: { target: "p:" + POST, reason: "spam" } }, { free: "com-report" }], ["Meldungen", "com:reports", "", { web: 5 }], ["ausblenden", "com:hide", "", { web: 5, body: { target: "p:" + POST, on: 0 } }], ["Postfach", "com:inbox", "", { web: 0 }], ["Postfach gelesen", "com:inbox/seen", "", { web: 0, body: {} }], ["Kommentare zählen", "com:counts", "?targets=v:abc", {}],

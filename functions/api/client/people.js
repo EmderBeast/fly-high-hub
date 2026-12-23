@@ -214,7 +214,7 @@ async function modList(db) {
   // Alles Gemeldete zusammen nachschlagen, nicht einzeln (bis zu 100)
   const reports = [...by.values()].slice(0, 100), ids = k => JSON.stringify(reports.filter(x => x.target.startsWith(k + ":")).map(x => +x.target.slice(2)));
   const [ps, pics] = await db.batch([db.prepare(`SELECT u.rowid AS n, u.id, u.name, p.bio, p.hidden, p.ban FROM users u LEFT JOIN client_people p ON p.uid = u.id WHERE u.rowid IN (SELECT value FROM json_each(?))`).bind(ids("p")),
-    db.prepare(`SELECT id, uid, kind FROM client_media WHERE state = 'ok' AND uid IN (SELECT id FROM users WHERE rowid IN (SELECT value FROM json_each(?))) ORDER BY at`).bind(ids("p"))]);
+    db.prepare(`SELECT id, uid, kind FROM client_media WHERE +state = 'ok' AND uid IN (SELECT id FROM users WHERE rowid IN (SELECT value FROM json_each(?))) ORDER BY at`).bind(ids("p"))]);
   const chat = ids("m"), ms = chat === "[]" ? { results: [] } : await db.prepare(`SELECT c.id, u.rowid AS n, c.room, c.body, c.hidden, u.name FROM client_chat c JOIN users u ON u.id = c.uid WHERE c.id IN (SELECT value FROM json_each(?))`).bind(chat).all()
     .catch(e => { if (/no such table/i.test(String(e && e.message))) return { results: [] }; throw e; });
   const people = new Map((ps.results || []).map(r => [r.n, r])), msgs = new Map((ms.results || []).map(r => [r.id, r]));
