@@ -83,6 +83,8 @@ const kb = (n) => Math.round(n / 1024);
     const fehlt = () => SPAETER.filter((n) => !holte.some(([u, g]) => u.endsWith('/' + n) && g) && !(n === 'peak-3d.js' && sub === 'meta'));
     for (let i = 0; i < 200 && fehlt().length; i++) await warte(100);
     pruef(!fehlt().length, 'im Leerlauf kommen alle Teile nach (für offline)', 'fehlt: ' + fehlt().join(', '));
+    // die Kurzhilfe der Hülle steht wie früher über dem leeren Platz der Community-Leiste, sonst sitzt sie 8 Pixel tiefer
+    await f.locator('.hfh-guide').first().waitFor({ timeout: 15000 }); pruef(await f.evaluate(() => { const c = document.getElementById('comHost'); return c.previousElementSibling.matches('.hfh-guide') && c.nextElementSibling.id === 'view'; }), 'Kurzhilfe steht an ihrem Platz');
     if (sub === 'lineup') {
       const vorher = new Set(holte.map(([u]) => u)), neu = (was = BILD) => einmal().map(([u]) => u).filter((u) => !vorher.has(u) && was.test(u)).join(', ');
       await f.locator('[data-side="opp"]').first().click(); await warte(1000); pruef(!neu(/\/half\//), 'danach fehlt ohne Netz keine Karte des Gegners', neu(/\/half\//)); vorher.clear(); for (const [u] of holte) vorher.add(u);
