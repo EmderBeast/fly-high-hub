@@ -102,7 +102,8 @@ async function listPosts(env, url, u) {
   return json({ posts: rows.slice(0, PAGE).map(r => postRow(r, u, false)), more: rows.length > PAGE, me: meOf(u) });
 }
 async function createPost(req, env, u) {
-  let body; try { body = await readJson(req, MAX.team + MAX.snap * 1.4 + 20000); } catch (e) { return badBody(e); }
+  // Obergrenze so, dass auch ein Team voller japanischer Zeichen mit dem Konto (hier noch Base64) in eine Zeile der Datenbank passt (2 MB)
+  let body; try { body = await readJson(req, MAX.team + MAX.snap * 4 / 3 + 60000); } catch (e) { return badBody(e); }
   const kind = body.kind === "help" ? "help" : "team", mode = body.mode === "peak" ? "peak" : "cc", ver = body.ver === "jp" ? "jp" : "gl";
   const title = line(body.title, MAX.title), text = clean(body.body, MAX.body);
   if (title.length < 3) return err("title");

@@ -11,10 +11,13 @@ import { DatabaseSync } from "node:sqlite";
 export function fakeD1({ slow = true } = {}) {
   const raw = new DatabaseSync(":memory:"), count = { n: 0 }, fail = { on: null, hang: null, at: 0, late: false, size: 0 };
   const pause = () => slow ? new Promise(r => setTimeout(r, Math.random() * 3)) : null;
+  // Grenzen von D1: 2.000.000 Bytes je Wert und je Zeile (hier: alles, was eine einzelne eingefügte Zeile bekommt)
+  const bytes = x => typeof x === "string" ? Buffer.byteLength(x) : x && x.byteLength || 0;
+  const small = (sql, args) => { const n = args.map(bytes); if (Math.max(0, ...n) > 2e6 || (/^\s*INSERT/i.test(sql) && !/json_each/i.test(sql) && n.reduce((a, b) => a + b, 0) > 2e6)) throw new Error("D1_ERROR: string or blob too big: SQLITE_TOOBIG"); };
   const meta = r => ({ changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid), size_after: fail.size });
   // so viele Werte erwartet die Abfrage: "?" zählt weiter, "?5" nennt die Nummer selbst (Texte und Kommentare zählen nicht)
   const wants = sql => { let max = 0; for (const m of sql.replace(/'(?:[^']|'')*'|--.*|\/\*[^]*?\*\//g, "").matchAll(/\?(\d*)/g)) max = m[1] ? Math.max(max, +m[1]) : max + 1; return max; };
-  const fits = (sql, args) => { if (args.length !== wants(sql)) throw new Error("D1_ERROR: Wrong number of parameter bindings for SQL query."); return args; };
+  const fits = (sql, args) => { if (args.length !== wants(sql)) throw new Error("D1_ERROR: Wrong number of parameter bindings for SQL query."); small(sql, args); return args; };
   const reads = sql => /^\s*(SELECT|WITH|PRAGMA)\b|\bRETURNING\b/i.test(sql);
   const now = (sql, args) => reads(sql) ? { success: true, results: raw.prepare(sql).all(...fits(sql, args)), meta: { size_after: fail.size } } : { success: true, results: [], meta: meta(raw.prepare(sql).run(...fits(sql, args))) };
   const once = async (f, ...sql) => {

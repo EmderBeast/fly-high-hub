@@ -285,7 +285,8 @@ async function putKonto(req, env, user, mobile = false) {
   if (!validUid(game_uid) && !(mobile && /^android-[a-f0-9]{12}$/.test(game_uid))) return err("bad_game_uid");
   const cap = body.cap;
   if (!cap || cap.hfhcap !== 1 || !cap.msgs || typeof cap.msgs !== "object") return err("bad_cap");
-  for (const k of Object.keys(cap.msgs)) if (!/^[0-9a-fA-F]{4}$/.test(k) || typeof cap.msgs[k] !== "string") return err("bad_cap");
+  // Pakete sind Base64, also ein Byte je Zeichen: nur so passt jedes Stück (CAP_PART) in eine Zeile der Datenbank
+  for (const k of Object.keys(cap.msgs)) if (!/^[0-9a-fA-F]{4}$/.test(k) || typeof cap.msgs[k] !== "string" || /[^ -~]/.test(cap.msgs[k])) return err("bad_cap");
   const db = env.ACCOUNTS_DB, now = Date.now();
   const txt = JSON.stringify({ hfhcap: 1, t: +cap.t > 0 && +cap.t < Infinity ? +cap.t : now, src: "client", msgs: cap.msgs });
   if (txt.length > CAP_MAX) return err("too_big", 413);

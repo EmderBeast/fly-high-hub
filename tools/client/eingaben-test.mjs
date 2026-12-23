@@ -3,6 +3,7 @@
 // in jedem Feld (auch der richtige Wert in einer Liste verpackt) und in jeder Angabe hinter dem „?“.
 // Aufruf: node tools/client/eingaben-test.mjs [Wort im Namen]
 import { readFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
 import { w, F } from "./anfragen.mjs";
 let fails = 0; const say = console.log, ok = (c, m) => { say((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 const only = process.argv[2] || ""; console.log = console.error = () => {};
@@ -37,5 +38,16 @@ for (const [name, svc, query, o] of F) {
   if (own === "GET") { w.back(); for (const p of params(svc)) for (const v of ASK) { const u = new URLSearchParams(query); u.set(p, v); note(await w.call(svc, "?" + u, o), `?${p}=${v.slice(0, 20)}`); } }
   for (const h of Object.keys(o.h || {}).filter(h => h.startsWith("x-") || h === "content-length")) for (const v of ["", "abc", "-1", "1e400", "constructor", "x".repeat(3000)]) { w.back(); note(await w.call(svc, query, { ...o, h: { ...o.h, [h]: v } }), `${h}: ${v.slice(0, 20)}`); }
   ok(!bad.size, `${name}${bad.size ? `  → ${bad.size}: ` + [...bad].slice(0, 5).join(" | ") : ""}`);
+}
+// ---------- so groß wie erlaubt: D1 nimmt höchstens 2.000.000 Bytes je Zeile (d1.mjs), und ein japanisches Zeichen sind drei davon
+const JA = n => "あ".repeat(n), B64 = n => "QUJD".repeat(n / 4), PIC = n => Buffer.concat([Buffer.from([0x1f, 0x8b]), randomBytes(n - 2)]).toString("base64"), BIG = [
+  ["Spielstand speichern", "ein Paket aus japanischen Zeichen", b => { b.cap.msgs = { "0901": JA(9e5) }; }], ["Spielstand speichern", "so lang wie erlaubt", b => { b.cap.msgs = { "0901": B64(7.9e6) }; }, 200], ["Spielstand aus der App", "so lang wie erlaubt", b => { b.cap.msgs = { "0901": B64(7.9e6) }; }, 200],
+  ["Beitrag schreiben", "Team und Konto so groß wie erlaubt", b => { b.team = { a: "x".repeat(225e3) }; b.snap = PIC(1572864); }, 200], ["Beitrag schreiben", "Team aus japanischen Zeichen, dazu ein Konto", b => { b.team = { a: JA(225e3) }; b.snap = PIC(1.327e6); }], ["Beitrag schreiben", "Team aus japanischen Zeichen", b => { b.team = { a: JA(225e3) }; }, 200],
+  ["Team teilen", "Team aus japanischen Zeichen, dazu ein Bild", b => { b.team = { slots: { a: JA(2e5) } }; b.img = "data:image/png;base64," + PIC(1.35e6); }], ["Team teilen", "Team und Bild so groß wie erlaubt", b => { b.team = { slots: { a: "x".repeat(2e5) } }; b.img = "data:image/png;base64," + PIC(1572864); }, 200],
+  ["Hilfe", "Protokoll aus japanischen Zeichen", b => { b.logs = { a: JA(9e4) }; }], ["Zusatz hochladen", "so lang wie erlaubt", b => { b.data = B64(8e6); }, 200], ["Bot: Gesamtstand", "Texte aus japanischen Zeichen", b => { b.data.x = JA(1.2e5); }]
+];
+for (const [name, what, change, want] of BIG) {
+  if (!name.includes(only)) continue;
+  const [, svc, query, o] = F.find(f => f[0] === name), body = structuredClone(o.body); change(body); w.back(); n++; const r = await w.call(svc, query, { ...o, body }); ok(want ? r.s === want : good(r), `${name}, ${what}: ${text(r)}`);
 }
 console.log = say; console.log(`${n} Anfragen geprüft`); console.log(fails ? `${fails} FEHLER` : "alles ok"); process.exit(fails ? 1 : 0);
