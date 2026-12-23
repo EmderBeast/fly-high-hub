@@ -58,7 +58,7 @@ Bei jedem Push auf `main` und bei jedem PR öffnet die GitHub Action „Hub smok
 - Ein Bild unter gleichem Namen ersetzt: kommt bei Installierten erst nach `VERSION`-Wechsel an, deshalb wie bisher neuen Dateinamen nehmen.
 
 ## Liste für „Heute“ in der Android-App (23.12.2026)
-- `app/today.json` (Banner mit Ende und Kopie-Ziel, endende Events, aktuelle Geschenkcodes, nur Global) baut `node tools/app/today.cjs` aus `wiki/lib/release.js`, `events.js` und `codes.js`. Nach einer Änderung dort baut die Action `discord.yml` sie von selbst neu, von Hand ist nichts zu tun.
+- `app/today.json` (Banner mit Ende und Kopie-Ziel, endende Events, aktuelle Geschenkcodes, nur Global) baut `node tools/app/today.cjs` aus `wiki/lib/release.js`, `events.js` und `codes.js` (Kartennamen aus `hfh-data.js` und `tr-game.js`). Nach einer Änderung dort baut die Action `discord.yml` sie von selbst neu, von Hand ist nichts zu tun.
 - Die App (ab 2.7.0) holt sie höchstens alle 8 Stunden und prüft jeden Eintrag. Neue Banner und Codes kommen so ohne App-Update an. Ändert sich das Format, `v` erhöhen: ältere Apps lassen die Datei dann liegen und nehmen ihren eingebauten Stand. Test: `tools/app/today-test.cjs`.
 
 ## „For you“, Banner-Wert, JP-Vorschau, Meta-Bericht, Bestenlisten, Team-Kurzlinks (15.12.2026)
