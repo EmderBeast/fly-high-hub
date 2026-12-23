@@ -113,7 +113,7 @@ const save = () => store.set('inv', INVD);
 let kontoLib = null;
 function capToScan(cap) {
   kontoLib = kontoLib || Promise.all([
-    root.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../scan/konto.js?v=8'; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js')); document.head.appendChild(s); }),
+    root.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../scan/konto.js?v=4'; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js')); document.head.appendChild(s); }),
     fetch('../scan/data/capmap.json?v=2').then(r => { if (!r.ok) throw new Error('capmap.json'); return r.json(); })
   ]).then(([, map]) => map);
   kontoLib.catch(() => { kontoLib = null; });
@@ -124,9 +124,7 @@ setTimeout(async () => {
   if (!cap) return;
   try { localStorage.removeItem('hfh:konto:cap:peak'); } catch (e) { /* ignore */ }
   try { IV.msg = tr('Scan geladen') + ': ' + scanImport(await capToScan(cap)); api.changed(); toast(tr('Scan geladen'), IV.msg); }
-  catch (e) { toast(tr('Das hat nicht geklappt: ' + e.message)); return; }
-  // the capture is big and gone now: its line-ups and skill sums stay for the savings plan (../me/app.js)
-  try { localStorage.setItem('hfh:konto:teams', JSON.stringify({t: cap.t, teams: root.HFHKonto.formations(cap), sk: root.HFHKonto.skillSums(cap)})); } catch (e) { /* no room: the plan goes without */ }
+  catch (e) { toast(tr('Das hat nicht geklappt: ' + e.message)); }
 }, 1500);
 const owns = id => INVD.own.includes(+id);
 const ownMem = id => INVD.mems[+id] || 0;

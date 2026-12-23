@@ -226,8 +226,8 @@
     if (acct && acct.user) { try { const r = await fetch('/api/client/konten', { credentials: 'same-origin' }); konten = r.ok ? ((await r.json()).caps || []) : null; } catch (e) { konten = null; } }
     // Sparplan: Aufstellungen (Peak-Starter, Resonance Swap) aus dem aktiven Konto-Mitschnitt
     if (konten && konten.length) {
-      const act = ls.get('hfh:konto:active', null), k = konten.find(x => act && x.id === act.id) || konten[0];
-      try { const r = await fetch('/api/client/konto?id=' + k.id, { credentials: 'same-origin' }); if (r.ok) kontoCap = await r.json(); } catch (e) { kontoCap = null; }
+      const act = ls.get('hfh:konto:active', null), mine = konten.filter(ccAccount), k = mine.find(x => act && x.id === act.id) || mine[0];
+      if (k) try { const r = await fetch('/api/client/konto?id=' + k.id, { credentials: 'same-origin' }); if (r.ok) kontoCap = await r.json(); } catch (e) { kontoCap = null; }
     }
     if (cur === 'for-you') renderMe(); else if (cur === 'save') renderSave();
   }
@@ -274,6 +274,17 @@
   // Emder: aus Karten/Teams des Spielers und den kommenden Bannern vorschlagen, was man als Nächstes holt oder worauf man spart,
   // getrennt für CC und Peak; dazu Resonance Swap (Quelle = Karte ohne Nutzen, Ziel = Spieler des besten Teams).
   let kontoCap = null;   // letzter Konto-Mitschnitt vom HFH Client (für Aufstellungen und Skill-Stufen)
+  // Ist m = {region, game_uid} das Spielkonto, das im CC-Simulator offen ist? (com = Konto eines anderen Spielers zum Helfen; androidLocal = aus der App und neuer als jeder gespeicherte Mitschnitt)
+  function ccAccount(m) {
+    const acc = ls.get('hfh-cc-sim-v1:accounts', null), a = acc && (acc.list || []).find(x => x.id === acc.cur);
+    return !a || (!a.androidLocal && !a.com && (!a.game || !!m && m.region + ':' + m.game_uid === a.game.key));
+  }
+  // Die Aufstellungen aus dem Spiel stehen in „Mein Account“ als Team-Tabs (cc/konten.js, game.orig = wie im Spiel, nicht wie hier umgebaut) und wechseln
+  // mit dem Account. t = wann sie mitgeschnitten wurden; Tabs aus einer älteren Übernahme gibt es im Spiel nicht mehr.
+  function gameTeams(pr) {
+    const l = ((pr && pr.mine && pr.mine.teams) || []).map(t => t && t.game).filter(g => g && g.orig), t = Math.max(0, ...l.map(g => +g.t || 0));
+    return { t, list: l.filter(g => (+g.t || 0) === t).map(g => Object.assign({ name: g.name, uses: g.uses }, g.orig)) };
+  }
   function saveInputs() {
     const { O, n } = owned();
     // Skill-Stufen (Resonanz): aus dem Konto-Mitschnitt, sonst aus "Mein Account" im CC-Simulator
@@ -281,14 +292,17 @@
     const pr = ls.get('hfh-cc-sim-v1:profiles', null), ro = pr && pr.mine && pr.mine.roster;
     if (ro) for (const k in ro) { const q = ro[k], x = q && (q.skill || q.skills); if (!x) continue; const t = (x.S1 || 0) + (x.S2 || 0) + (x.S3 || 0) + (x.S4 || 0); if (t) sk.set(+(q.id || k), t); }
     let peakF = null, ccF = null;
-    const cap = kontoCap || ls.get('hfh:konto:cap:peak', null), kept = cap ? null : ls.get('hfh:konto:teams', null);   // kept: Peak hat den Mitschnitt schon übernommen (peak-inv.js)
-    if (kept || (cap && window.HFHKonto && HFHKonto.formations)) {
+    // Den Mitschnitt für Peak gibt es nur, bis Peak ihn übernommen hat, und er kann von einem anderen Account sein: Dann zählen die Tabs.
+    const tabs = gameTeams(pr), wait = ls.get('hfh:konto:cap:peak', null);
+    const cap = kontoCap && ccAccount(kontoCap.meta) ? kontoCap : wait && (!tabs.list.length || +wait.t === tabs.t) ? wait : null;
+    let teams = tabs.list;
+    if (cap && window.HFHKonto && HFHKonto.formations) {
       try {
-        const x = HFHSave.fromAccount({ players: [], formations: kept ? kept.teams : HFHKonto.formations(cap) });
-        peakF = x.peakF; ccF = x.ccF;
-        const ss = kept ? kept.sk : HFHKonto.skillSums(cap); for (const id in ss) if (ss[id]) sk.set(+id, ss[id]);
+        teams = HFHKonto.formations(cap);
+        const ss = HFHKonto.skillSums(cap); for (const id in ss) if (ss[id]) sk.set(+id, ss[id]);
       } catch (e) { /* alter Mitschnitt ohne 0x0B01 */ }
     }
+    if (teams.length) { const x = HFHSave.fromAccount({ players: [], formations: teams }); peakF = x.peakF; ccF = x.ccF; }
     const kr = ls.get('hfh:konto:res', null), res = Object.assign({}, (kr && kr.res) || {});
     if (P.dia != null && P.dia !== '') res.diamonds = +P.dia;
     if (P.tix != null && P.tix !== '') res.spTickets = +P.tix;

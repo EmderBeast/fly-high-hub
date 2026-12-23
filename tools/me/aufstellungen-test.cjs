@@ -1,13 +1,16 @@
-/* „Worauf sparen?“ kennt die Aufstellungen aus dem Spiel auch noch, nachdem Peak den Mitschnitt übernommen hat (23.12.2026).
-   node tools/me/aufstellungen-test.cjs [hub-root]   (braucht playwright, rund 10 s)
-   Peak nimmt den Mitschnitt aus „hfh:konto:cap:peak“ und löscht ihn dort, weil er groß ist. Der Sparplan las die Aufstellungen aber nur dort: Danach
-   rechnete er mit Meta-Teams und konnte Karten zum Tauschen vorschlagen, die im eigenen Team stehen. Das Konto hier ist erfunden. */
+/* „Worauf sparen?“ rechnet mit den Aufstellungen aus dem Spiel, und zwar mit denen des Accounts, der im CC-Simulator offen ist (23.12.2026).
+   node tools/me/aufstellungen-test.cjs [hub-root]   (braucht playwright, rund 20 s)
+   Der Sparplan las die Aufstellungen nur aus dem Mitschnitt für Peak. Den löscht Peak, sobald es ihn übernommen hat: Danach rechnete der Plan mit
+   Meta-Teams und konnte Karten zum Tauschen vorschlagen, die im eigenen Team stehen. Und wer zwei Accounts hat, bekam die Aufstellungen des anderen.
+   Beide Konten hier sind erfunden. */
 "use strict";
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, "..", ".."));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".webp": "image/webp", ".png": "image/png" };
+let api = {};   // was der Dienst antwortet: leer = nicht angemeldet
 const server = http.createServer((q, r) => {
-  let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
+  const p = decodeURIComponent(q.url.split("?")[0]) + (q.url.split("?")[0].endsWith("/") ? "index.html" : "");
+  if (p.startsWith("/api/")) { const a = api[p + (/\?id=\d+/.exec(q.url) || [""])[0]]; r.writeHead(a ? 200 : 404, { "content-type": "application/json" }); return r.end(JSON.stringify(a || {})); }
   const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { "content-type": TYPES[path.extname(f).toLowerCase()] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
 });
@@ -15,10 +18,12 @@ const server = http.createServer((q, r) => {
 const varint = n => { const o = []; let v = BigInt(n); do { o.push(Number(v & 127n) | (v > 127n ? 128 : 0)); v >>= 7n; } while (v); return Buffer.from(o); };
 const part = (n, b) => Buffer.concat([varint(n * 8 + 2), varint(b.length), b]), zahl = (n, v) => Buffer.concat([varint(n * 8), varint(v)]);
 const liste = (n, l) => part(n, Buffer.concat(l.map(varint))), paket = (...l) => Buffer.concat([Buffer.from([0]), ...l]).toString("base64");
-const PEAK = [5704, 5703, 5302, 5501, 5401, 5502, 1207], CC = [2701, 2704, 5302, 5501, 5402, 5303, 1207], inst = id => 900000 + id;
-const karten = [...new Set([...PEAK, ...CC])].map(id => part(1, part(1, Buffer.concat([zahl(1, inst(id)), zahl(3, id), zahl(4, 80), zahl(6, 5), liste(8, [1, 2, 3, 4].map(s => id * 1000 + s * 100 + 5))]))));
+const EINS = [5704, 5703, 5302, 5501, 5401, 5502, 1207], ZWEI = [2701, 2704, 5302, 5501, 5402, 5303, 1207], ALLE = [...new Set([...EINS, ...ZWEI])], inst = id => 900000 + id;
 const team = (n, ids) => part(1, Buffer.concat([zahl(1, n), liste(3, ids.map(inst))])), heisst = (n, s) => part(3, Buffer.concat([zahl(1, n), part(2, Buffer.from(s))])), modus = (m, n) => part(4, Buffer.concat([zahl(1, m), zahl(2, n)]));
-const cap = { hfhcap: 1, src: "app", t: 1766480000000, msgs: { "0901": paket(...karten), "0B01": paket(team(1, PEAK), team(2, CC), heisst(1, "A"), heisst(2, "B"), modus(15, 1), modus(9, 2)) } };
+const konto = (uid, t, stufen, peak, cc) => ({ hfhcap: 1, src: "test", t, meta: { id: uid, region: "gl", game_uid: uid, name: "Konto " + uid, instance: "", t }, msgs: {
+  "0901": paket(...ALLE.map(id => part(1, part(1, Buffer.concat([zahl(1, inst(id)), zahl(3, id), zahl(4, 80), zahl(6, 5), liste(8, stufen.map((n, i) => id * 1000 + (i + 1) * 100 + n))]))))),
+  "0B01": paket(team(1, peak), team(2, cc), heisst(1, "A"), heisst(2, "B"), modus(15, 1), modus(9, 2)) } });
+const A = konto(1, 1766480000000, [3, 3, 3, 5], EINS, ZWEI), B = konto(2, 1766300000000, [2, 2, 2, 2], ZWEI, EINS);   // A ist neuer; B hat dieselben Karten, aber andere Stufen und die Teams andersherum
 
 (async () => {
   await new Promise(ok => server.listen(0, "127.0.0.1", ok)); const BASE = `http://127.0.0.1:${server.address().port}`;
@@ -27,14 +32,26 @@ const cap = { hfhcap: 1, src: "app", t: 1766480000000, msgs: { "0901": paket(...
   await c.addInitScript(() => {   // womit der Sparplan rechnet
     let v; Object.defineProperty(window, "HFHSave", { configurable: true, get: () => v, set(x) { const plan = x.plan; x.plan = (D, o) => { window.__o = { peak: o.peakF && o.peakF.court, cc: o.ccF && o.ccF.court, skill: o.sk.get(5704) }; return plan(D, o); }; v = x; } });
   });
-  await p.goto(BASE + "/legal/"); await p.evaluate(([cap, own]) => { localStorage.setItem("hfh:konto:cap:peak", JSON.stringify(cap)); localStorage.setItem("hfh:own", JSON.stringify({ chars: own })); }, [cap, [...new Set([...PEAK, ...CC])]]);
-  const sparen = async () => { await p.goto(BASE + "/me/index.html#save"); await p.waitForFunction(() => window.__o, null, { timeout: 10000 }).catch(() => {}); return p.evaluate(() => window.__o); };
-  const soll = o => o && String(o.peak) === String(PEAK.slice(0, 6)) && String(o.cc) === String(CC.slice(0, 6)) && o.skill === 20;
-  let o = await sparen(); ok(soll(o), "vor Peak: beide Aufstellungen und die Skill-Stufen sind da", o);
-  await p.goto(BASE + "/peak/index.html"); await p.waitForFunction(() => !localStorage.getItem("hfh:konto:cap:peak"), null, { timeout: 20000 });
-  await p.waitForFunction(() => /5704/.test(localStorage.getItem("hfh-peak-v1:inv") || JSON.stringify(Object.values(localStorage))), null, { timeout: 10000 }).catch(() => {});
-  await p.waitForTimeout(700);
-  o = await sparen(); ok(soll(o), "nachdem Peak das Konto übernommen hat: immer noch", o);
+  const lege = (k, v) => p.evaluate(([k, v]) => v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)), [k, v]);
+  const sparen = async (warte = "/me/data.js") => { const fertig = p.waitForResponse(r => r.url().includes(warte), { timeout: 5000 }).catch(() => {}); await p.goto(BASE + "/me/index.html#save"); await fertig; await p.waitForFunction(() => window.__o, null, { timeout: 10000 }).catch(() => {}); await p.waitForTimeout(150); return p.evaluate(() => window.__o); };
+  const cc = async () => { await p.goto(BASE + "/cc/index.html"); await p.waitForFunction(() => window.HFHKontoTake && window.HFH && HFH.ccApi && HFH.ccApi().S && !localStorage.getItem("hfh:konto:cap"), null, { timeout: 30000 }); await p.waitForTimeout(300); };
+  const wie = (o, peak, team, skill) => !!o && String(o.peak) === String(peak.slice(0, 6)) && String(o.cc) === String(team.slice(0, 6)) && o.skill === skill;
+
+  await p.goto(BASE + "/legal/"); await lege("hfh:own", { chars: ALLE }); await lege("hfh:konto:cap:peak", A);
+  let o = await sparen(); ok(wie(o, EINS, ZWEI, 14), "Konto gelesen, noch nirgends übernommen: beide Aufstellungen und die Skill-Stufen", o);
+
+  await lege("hfh:konto:cap", A); await cc();   // der CC-Simulator übernimmt es, und der Spieler probiert dort etwas aus
+  await p.evaluate(() => { const A = HFH.ccApi(), t = A.S.teams.find(x => x.game && x.game.n === 2); if (!t) throw new Error("kein Team-Tab aus dem Spiel"); t.team.slots[1] = null; A.save(); });
+  await p.goto(BASE + "/peak/index.html"); await p.waitForFunction(() => !localStorage.getItem("hfh:konto:cap:peak"), null, { timeout: 20000 }); await p.waitForTimeout(500);
+  o = await sparen(); ok(wie(o, EINS, ZWEI, 14), "Peak hat den Mitschnitt übernommen und gelöscht: immer noch wie im Spiel", o);
+
+  await cc();   // zweiter Account; der Mitschnitt für Peak ist noch der vom ersten
+  await p.evaluate(async B => { const A = HFH.ccApi(), l = A.S.accounts; l.list.find(a => a.id === l.cur).game = { key: "gl:1" }; l.list.push({ id: "b2", name: "Zwei", game: { key: "gl:2" } }); l.data.b2 = A.newAccountProfile(); A.saveAccounts(); A.switchAccount("b2"); await HFHKontoTake.take(B, "datei"); A.save(); A.saveAccounts(); }, B);
+  await lege("hfh:konto:cap:peak", A);
+  o = await sparen(); ok(wie(o, ZWEI, EINS, 8), "anderer Account im CC-Simulator offen: seine Aufstellungen und Stufen", o);
+
+  api = { "/api/acct/me": { on: true, user: { name: "Test" } }, "/api/client/konten": { caps: [A.meta, B.meta] }, "/api/client/konto?id=1": A, "/api/client/konto?id=2": B };
+  o = await sparen("/api/client/konto?id="); ok(wie(o, ZWEI, EINS, 8), "angemeldet, der neueste Mitschnitt ist vom ersten Account: trotzdem der offene", o);
   await b.close(); server.close();
   console.log(bad ? bad + " Fehler" : "alles ok"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error("FEHLER", e); process.exit(1); });
