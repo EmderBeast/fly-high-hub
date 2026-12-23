@@ -113,7 +113,7 @@ async function welt() {
     // Eine App im Rahmen: liest beim Laden ihren Stand, ändert ihn im Speicher und schreibt ihn ganz zurück
     const lade = app => { const f = T.rahmen["panel-" + app] ||= { id: "panel-" + app, tagName: "IFRAME" }, d = { hoert: [], app: {} }; f.contentDocument = d; f.contentWindow = { document: d, addEventListener: (t, h) => { if (t === "storage") d.hoert.push(h); } };
       for (const k in APPS[app]) d.app[k] = parse(G.M.get(k) ?? null) || APPS[app][k](); d.schreib = () => { for (const k in d.app) G.setze(k, J(d.app[k]), d); }; for (const h of doc.load || []) h({ target: f }); };
-    T.app = app => T.rahmen["panel-" + app].contentDocument;
+    T.app = app => T.rahmen["panel-" + app].contentDocument; T.lade = lade;
     T.neuLaden = () => { T.geladen = (T.geladen || 0) + 1; for (const id in T.rahmen) spaeter(() => lade(id.slice(6)), 150, T); };
     T.start = async () => { (G.frueher ? FRUEHER : CODE).runInContext(vm.createContext(w)); await ruhe(); for (const a of G.apps) lade(a); await ruhe(); };
     const sicht = async () => { for (const f of doc.visibilitychange || []) f(); await ruhe(); };
@@ -221,6 +221,8 @@ const SZENEN = {
       await auf.tbNeu(pc.tab, B); await auf.cc(pc.tab, B, 0); await f(pc, W); await W.warte(3 * S); await auf.tbTausch(pc.tab, B, 1); await W.warte(8 * S); await auf.tbNeu(h.tab, B); await W.warte(3 * MIN); await auf.tbTausch(pc.tab, B, 1); await W.warte(3 * MIN); await ausklingen(W);
       prüfe(W, B, was);
     }
+    { const W = await welt(), B = buch(), pc = await W.geraet("PC"), h = await W.geraet("Handy"); await W.warte(5 * S); await auf.tbNeu(pc.tab, B); await W.warte(5 * S); pc.verliert = 1; await auf.tbTausch(pc.tab, B, 1); await W.warte(1600); pc.netz = false;
+      await h.tab.weg(); await h.tab.da(); await W.warte(S); await auf.tbTausch(h.tab, B, 1); await W.warte(10 * S); pc.netz = true; await W.warte(6 * MIN); await ausklingen(W); prüfe(W, B, "die Antwort geht verloren, und das Handy arbeitet am selben Team schon weiter: kein Widerspruch"); }
     const W = await welt(), B = buch(), pc = await W.geraet("PC"); await W.warte(5 * S); pc.netz = false; await auf.tbNeu(pc.tab, B); const n = W.anfragen.length, f0 = pc.tab.w.fetch; let v = 0; pc.tab.w.fetch = (...a) => { v++; return f0(...a); }; await W.warte(STD);
     ok(v < 40 && W.anfragen.length === n, `eine Stunde ohne Netz: ${v} Versuche`); pc.netz = true; await pc.tab.melde("online"); await W.warte(2 * S); ok(!fehlt(W, B).length, "kaum ist das Netz wieder da, geht alles hoch");
   },
@@ -238,6 +240,8 @@ const SZENEN = {
       await auf.tbNeu(t2, B); await auf.cc(t2, B, 0); await zu(t1); await auf.tbNeu(t1, B); await auf.cc(t1, B, 1); await zu(t2); await auf.tbNeu(t2, B); await auf.cc(t2, B, 2); await zu(t1); await auf.tbNeu(t1, B); await W.warte(10 * S); const m = W.anfragen.filter(x => x.m === "POST").length - n; await ausklingen(W);
       prüfe(W, B, `${nebeneinander ? "nebeneinander" : "abwechselnd"} benutzt, in beiden ist dieselbe App offen`); ok(m <= 12, `und nichts geht doppelt hoch (${m} Sendungen)`);
     }
+    const W = await welt(), B = buch(), pc = await W.geraet("PC"), h = await W.geraet("Handy"); await W.warte(5 * S); await auf.tbNeu(h.tab, B); await W.warte(100 * S); await auf.tbNeu(pc.tab, B); for (let i = 0; i < 3; i++) await new Promise(r => setImmediate(r)); pc.tab.lade("wiki"); await W.warte(MIN); await ausklingen(W);
+    prüfe(W, B, "eine App speichert und wird im selben Moment neu geladen");
   },
   "Anderes Konto im selben Browser": async () => {
     for (const antwort of ["acc", "dev"]) {
@@ -251,6 +255,8 @@ const SZENEN = {
     }
     const W = await welt(), B = buch(), pc = await W.geraet("PC"); await W.warte(5 * S); await auf.tbNeu(pc.tab, B); await W.warte(5 * S); const t1 = pc.tab; await t1.weg(); await pc.anmelden(U2); const t2 = await pc.auf(); await W.warte(5 * S); await t2.weg(); await t1.da(); await auf.tbNeu(t1, B, "im alten Tab"); await W.warte(100 * S);
     ok(![...B.lebt].some(m => imKonto(W, U2).has(m) && !/im alten Tab/.test(W.konto(TB, U2))) && W.alles(U1).every(x => !/im alten Tab/.test(x.v)), "ein noch offener Tab merkt, dass jetzt ein anderes Konto angemeldet ist");
+    { const W = await welt(), B = buch(), pc = await W.geraet("PC"); await W.warte(5 * S); await pc.anmelden(U2); const m = await auf.tbNeu(pc.tab, B); await W.warte(MIN); const falsch = imKonto(W, U2).has(m);
+      await pc.tab.zu(); await pc.anmelden(U1); await pc.auf(); await W.warte(MIN); ok(!falsch && imKonto(W).has(m), "auch wenn er gerade speichert: es landet im richtigen Konto"); }
   },
   "Erste Anmeldung mit vorhandenen Daten": async () => {
     const W = await welt(), B = buch(), pc = await W.geraet("PC"); await W.warte(5 * S); await auf.tbNeu(pc.tab, B, "vom PC"); await auf.frei(Object.assign(pc.tab, { G: pc }), OWN, () => ({ v: 1, t: 1, chars: [1101, 1301] })); await W.warte(5 * S);
@@ -290,6 +296,18 @@ const SZENEN = {
     ok(!fehlt(W, B).length && !ungleich(W).length && pc.lies(TB).list.length === 5, "Konto gelöscht und neu angelegt: Die Geräte behalten ihre Daten und laden sie wieder hoch");
     const früher = W.alles(), rev = W.rev(); await auf.tbNeu(pc.tab, B); await W.warte(6 * S); await auf.tbNeu(pc.tab, B); await W.warte(6 * S); W.raw.prepare(`UPDATE users SET rev = ? WHERE id = ?`).run(rev, U1); W.raw.exec(`DELETE FROM items`); for (const x of früher) W.raw.prepare(`INSERT INTO items (uid, k, v, rev, t) VALUES (?, ?, ?, ?, 1)`).run(U1, x.k, x.v, rev);
     await W.warte(3 * MIN); await ausklingen(W); ok(!fehlt(W, B).length && !ungleich(W).length, "die Datenbank wird auf einen früheren Stand zurückgesetzt: Was die Geräte noch haben, kommt wieder ins Konto");
+  },
+  "Browserdaten gelöscht": async () => {
+    const W = await welt(), B = buch(), pc = await W.geraet("PC"), h = await W.geraet("Handy"); await W.warte(5 * S); await auf.tbNeu(pc.tab, B); await auf.cc(pc.tab, B, 0); await W.warte(100 * S); const n = W.alles().length; pc.M.clear(); await W.warte(20 * S);
+    ok(W.alles().length === n && !fehlt(W, B).length, "bei offener Seite: im Konto bleibt alles"); await W.warte(3 * MIN); await ausklingen(W); prüfe(W, B, "und kommt von dort wieder"); void h;
+    const v = W.konto(TB), t = await W.geraet("Tablet", { daten: { [TB]: v }, platz: TB.length + v.length + 40, apps: [] }); await W.warte(10 * S); t.M.clear(); await W.warte(5 * MIN); ok(!fehlt(W, B).length && W.alles().length === n, "auch wenn der Speicher so voll war, dass sich der Hub nichts merken konnte");
+  },
+  "CC-Simulator mit zwei Spielkonten": async () => {
+    const W = await welt(), B = buch(), pc = await W.geraet("PC"), h = await W.geraet("Handy"), konten = (cur, data) => J({ cur, list: [{ id: "a1", name: "Eins" }, { id: "a2", name: "Zwei" }], data }), wer = g => { const a = g.lies(KONTEN); return a.cur + " " + [g.lies(CC).mine, a.data[a.cur === "a1" ? "a2" : "a1"]].map(p => p.teams[0].name).join(" "); };
+    const mit = (name, m = {}) => ({ ...profil(), teams: [{ name, team: ccTeam(frisch(B)) }], ...m }), p1 = mit("Eins"), p2 = mit("Zwei"), schreib = (cur, mine, data) => { const d = pc.tab.app("cc"); d.app[CC].mine = mine; d.schreib(); pc.setze(KONTEN, konten(cur, data), null); }; await W.warte(5 * S);
+    schreib("a1", p1, { a2: p2 }); await W.warte(100 * S); ok(wer(h) === "a1 Eins Zwei", "beide Spielkonten sind auf dem anderen Gerät");
+    schreib("a2", { ...p2, notiz: "x".repeat(1000100) }, { a1: p1 }); await W.warte(100 * S); ok(wer(pc) === "a2 Zwei Eins" && wer(h) === "a1 Eins Zwei", "hier ist das andere offen, sein Profil ist aber zu groß zum Hochladen: Das Handy bekommt keine halbe Sache"); ok(pc.hinweise.some(x => /1 MB/.test(x)), "und der Hinweis sagt, was nur hier liegt");
+    schreib("a2", p2, { a1: p1 }); await W.warte(3 * MIN); await ausklingen(W); ok(wer(h).split(" ").slice(1).sort().join() === "Eins,Zwei", "passt es wieder, kommen beide zusammen an"); prüfe(W, B, "nichts ist verloren");
   },
   "Nichts zu tun": async () => {
     const W = await welt(), pc = await W.geraet("PC"), h = await W.geraet("Handy"), t = await W.geraet("Tablet"); await W.warte(MIN); const n = W.anfragen.length, q = W.count.n; await W.warte(STD); const x = W.anfragen.slice(n);

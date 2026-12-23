@@ -50,7 +50,7 @@ const it = (k, v, age = 0) => ({ k, v, age });
   // dieselbe Sendung noch einmal, dann eine überholte
   const mal2 = von("geraeta", 3, 3, [it(K, "A3")]); r = await a("sync", mal2); const zu = await b("sync", von("geraetb", 3, 4, [it(K, "B4")])); const r2 = await a("sync", mal2);
   ok(r.ok && zu.ok && r2.ok === false && D.wert(K) === "B4" && r2.got === 3, "kommt eine Sendung ein zweites Mal an, ändert sie nichts mehr");
-  r = await a("sync", von("geraeta", 2, 99, [it("hfh:pins", "alt")])); ok(r.ok === false && D.wert("hfh:pins") === "P2", "eine überholte Sendung zählt nicht");
+  r = await a("sync", von("geraeta", 2, 5, [it("hfh:pins", "alt")])); ok(r.ok === false && r.got === 3 && D.wert("hfh:pins") === "P2", "eine überholte Sendung zählt nicht, auch wenn sonst niemand etwas geändert hat");
   r = await a("sync?since=5&dev=geraeta&uid=" + U1); ok(r.got === 3 && r.at === 4, "auf Nachfrage nennt der Dienst die letzte angenommene Sendung des Geräts und mit welchem Stand sie kam");
   r = await a("sync", von("geraeta", 4, 50, [it("hfh:pins", "Zukunft")])); ok(r.ok === false && r.rev === 5 && D.wert("hfh:pins") === "P2", "ein Stand, den es im Konto nicht gibt, wird nicht angenommen");
   r = await a("sync", von("geraeta", 5, 5, [it(K, null)])); const p = await b("sync?since=5&dev=geraetb&uid=" + U1);
