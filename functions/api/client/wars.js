@@ -129,7 +129,7 @@ async function view(db, u, region, month, now) {
   const key = region + month, list = () => LISTS.get(db, key, async () => ({ fin: await db.prepare(`SELECT data FROM client_war_final WHERE region = ? AND month = ?`).bind(region, month).first(), L: await load(db, region, month) }));
   let { fin, L } = await list();
   if (u) {
-    const mine = (await db.prepare(`SELECT game_uid, club, week, out FROM client_wars WHERE uid = ? AND region = ? AND month = ?`).bind(u.id, region, month).all()).results || [];
+    const mine = (await db.prepare(`SELECT game_uid, club, week, out FROM client_wars WHERE uid = ? AND +region = ? AND +month = ?`).bind(u.id, region, month).all()).results || [];
     if (own(mine) !== own(L.rows.filter(r => r.uid === u.id))) { LISTS.drop(key); ({ fin, L } = await list()); }
   }
   const week = ccWeek(now, region);

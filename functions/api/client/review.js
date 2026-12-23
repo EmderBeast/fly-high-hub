@@ -6,7 +6,7 @@
 //   POST /api/client/review {op:"revoke"} → Punkte für wieder offene Einträge abziehen und die Meldung für den Bot ablegen
 //   POST /api/client/review {st:"y"|"n", rows:[{id, k}], why?}   freigeben (zählt, Punkte) oder ablehnen; höchstens 40 auf einmal
 // Discord-Beiträge schickt weiterhin nur der Bot; eine Freigabe hier löst keinen aus.
-import { ensure, json, err, loadList, decideAll, sessionUid, reopened, counts, revoke } from "./tests.js";
+import { ensure, json, err, loadList, decideAll, sessionUid, reopenedAll, allCounts, revoke } from "./tests.js";
 import { tokenUid, fromHere } from "../../../chat-api/token.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"], MAX = 40;
 export async function isAdmin(uid, env) {
@@ -17,25 +17,23 @@ export async function isAdmin(uid, env) {
 }
 // Vorschau zum Punkteabzug (22.12.2026, Emders Auftrag): liest nur. by = wer den Beleg angenommen hat ("unchecked" = vor der Prüfung gezählt)
 async function preview(db, L) {
-  const tests = [], rows = [];
+  const tests = [], rows = [], n = await allCounts(db, L), open = await reopenedAll(db, L, n);
   for (const s of L.servers) {
-    const n = await counts(db, s.id), again = await reopened(db, L, s.id, 0, n);
+    const again = open[s.id]; if (!again.size) continue;
     for (const k of again) {
       const it = L.by.get(k);
-      tests.push({ srv: s.id, k, nm: it.nm, ti: it.ti, base: (s.base && it.base && it.base[s.base]) || 0, uploads: n[k] || 0 });
+      tests.push({ srv: s.id, k, nm: it.nm, ti: it.ti, base: (s.base && it.base && it.base[s.base]) || 0, uploads: n[s.id][k] || 0 });
     }
-    if (!again.size) continue;
     const rs = await db.prepare(`SELECT l.uid, l.k, l.pts, l.first, l.t, u.name, p.st, p.by FROM st_ledger l LEFT JOIN users u ON u.id = l.uid
       LEFT JOIN client_simdata d ON d.mh = l.mh LEFT JOIN st_proofs p ON p.sid = d.id AND p.k = l.k
-      WHERE l.src = 'auto' AND l.srv = ?`).bind(s.id).all();
-    for (const r of rs.results || []) if (again.has(r.k)) rows.push({ uid: r.uid, name: r.name || "", srv: s.id, k: r.k, pts: r.pts, first: !!r.first, t: r.t, by: r.st === "y" ? r.by || "" : "unchecked" });
+      WHERE l.src = 'auto' AND l.srv = ? AND l.k IN (SELECT value FROM json_each(?))`).bind(s.id, JSON.stringify([...again])).all();
+    for (const r of rs.results || []) rows.push({ uid: r.uid, name: r.name || "", srv: s.id, k: r.k, pts: r.pts, first: !!r.first, t: r.t, by: r.st === "y" ? r.by || "" : "unchecked" });
   }
-  const users = [];
-  for (const uid of new Set(rows.map(r => r.uid))) {
+  const uids = [...new Set(rows.map(r => r.uid))], sums = await db.prepare(`SELECT uid, SUM(pts) AS p FROM st_ledger WHERE uid IN (SELECT value FROM json_each(?)) GROUP BY uid`).bind(JSON.stringify(uids)).all();
+  const total = new Map((sums.results || []).map(r => [r.uid, r.p])), users = uids.map(uid => {
     const mine = rows.filter(r => r.uid === uid);
-    const t = await db.prepare(`SELECT COALESCE(SUM(pts), 0) AS p FROM st_ledger WHERE uid = ?`).bind(uid).first();
-    users.push({ name: mine[0].name, total: t.p, lose: mine.reduce((a, r) => a + r.pts, 0), rows: mine.map(({ uid: _, name: __, ...r }) => r) });
-  }
+    return { name: mine[0].name, total: total.get(uid) || 0, lose: mine.reduce((a, r) => a + r.pts, 0), rows: mine.map(({ uid: _, name: __, ...r }) => r) };
+  });
   return { tests, users: users.sort((a, b) => b.lose - a.lose) };
 }
 const parse = s => { try { const a = JSON.parse(s); return Array.isArray(a) ? a : []; } catch (e) { return []; } };

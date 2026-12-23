@@ -40,7 +40,7 @@ async function view(db, user) {
   const now = nowS();
   const [us, op, sent] = await db.batch([
     db.prepare(`SELECT lang, t, seen, fail FROM client_remind_user WHERE uid = ?`).bind(user.id),
-    db.prepare(`SELECT COUNT(*) AS n, MIN(at) AS next FROM client_remind WHERE uid = ? AND sent = 0 AND at > ?`).bind(user.id, now - LATE_S),
+    db.prepare(`SELECT COUNT(*) AS n, MIN(at) AS next FROM client_remind WHERE uid = ? AND +sent = 0 AND at > ?`).bind(user.id, now - LATE_S),
     db.prepare(`SELECT k FROM client_remind WHERE uid = ? AND sent > ? ORDER BY sent DESC LIMIT 200`).bind(user.id, now - KEEP_S)]);
   const u = us.results[0], open = op.results[0];
   return json({ on: !!u, planned: open ? open.n : 0, next: open && open.next || null, sent: (sent.results || []).map(r => r.k),

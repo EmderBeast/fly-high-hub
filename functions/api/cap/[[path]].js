@@ -55,7 +55,7 @@ async function upload(req, env) {
     const now = Date.now(), [ins] = await db.batch([   // Eintrag und Stücke in einem Zug, alles oder nichts
       db.prepare(`INSERT INTO caps (t, note, app, size, matches, parts) SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT COALESCE(SUM(size), 0) FROM caps) + ? <= ?`)
         .bind(now, note, app, buf.length, matches, parts, buf.length, MAX_TOTAL),
-      ...Array.from({ length: parts }, (_, n) => db.prepare(`INSERT INTO cap_parts (id, n, data) SELECT id, ?, ? FROM caps WHERE t = ? AND size = ? ORDER BY id DESC LIMIT 1`).bind(n, buf.slice(n * PART, (n + 1) * PART), now, buf.length))
+      ...Array.from({ length: parts }, (_, n) => db.prepare(`INSERT INTO cap_parts (id, n, data) SELECT id, ?, ? FROM caps WHERE id = (SELECT MAX(id) FROM caps) AND t = ? AND size = ?`).bind(n, buf.slice(n * PART, (n + 1) * PART), now, buf.length))
     ]);
     if (!ins.meta.changes) { await t.back(); return err("full", 507); }
     return json({ ok: true, id: ins.meta.last_row_id });

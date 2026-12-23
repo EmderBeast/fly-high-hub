@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const S = require("../../client/tests/scan.cjs"), F = require("./fake.cjs");
 const { onRequest: client, resetList, resetMemo, verdictCode } = await import("../../functions/api/client/tests.js");
 const { onRequest: review } = await import("../../functions/api/client/review.js");
-const { onRequest: bot } = await import("../../functions/api/bot/tests.js");
+const { onRequest: bot } = await import("../../functions/api/bot/tests.js"), { forget } = await import("../../chat-api/memo.js");
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 
 // ---------- Liste ----------
@@ -224,7 +224,7 @@ res = await botRun();
 ok(res[0].why === "no_server" && res[0].credited.length === 0, "unbekannter Server: keine Punkte, Grund no_server");
 // der Server wird später benannt (Emder ordnet die Nummer zu): das Match zählt nachträglich, genau einmal
 ok((await botRun()).length === 0, "Match ohne Server liegt nicht dauernd in der Warteschlange");
-raw.prepare(`UPDATE client_simdata SET srv = 'na' WHERE id = ?`).run(u7.id);
+raw.prepare(`UPDATE client_simdata SET srv = 'na' WHERE id = ?`).run(u7.id); forget();   // nach später benannten Servern sieht der Dienst nur alle 10 Minuten
 res = await botRun();
 ok(res.length === 1 && res[0].srv === "na" && res[0].credited.length > 0 && res[0].discord === "333333333333333333", "Server nachträglich benannt: Match zählt und gibt Punkte");
 ok((await botRun()).length === 0 && (await call(client, U + "?server=na")).j.n[BK] === 1, "nachträglich gezählt, genau einmal");
@@ -370,7 +370,7 @@ const jp0 = (await list1("jp")).n, K5 = Object.keys(jp0).find((k) => r.own.inclu
 l2 = await claimIt(C, v5, "jp"); de = await decideIt(v5.id, [{ k: K5, st: "y" }]);
 ok(l2.state === 0 && de.credited.length === 1 && de.credited[0].first && (await list1("jp")).n[K5] === jp0[K5], "alter Upload, neue Meldung: erst prüfen, nicht doppelt zählen");
 const v6 = upload(""); await claimIt(C, v6, ""); res = await botRun();
-raw.prepare(`UPDATE client_simdata SET srv = 'na' WHERE id = ?`).run(v6.id); res = await botRun();
+raw.prepare(`UPDATE client_simdata SET srv = 'na' WHERE id = ?`).run(v6.id); forget(); res = await botRun();
 ok(res.length === 1 && res[0].held > 0 && !res[0].credited.length, "Server nachträglich benannt: wartet ebenfalls");
 // ---------- 20.12.2026: unklare Belege nur für Emder, Gesamtstand des Prüfers ----------
 const UR = U.replace("/tests", "/review"), v7 = upload("gl"); await claimIt(A, v7); await botRun();

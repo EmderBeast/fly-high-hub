@@ -27,6 +27,7 @@ import { take, anon } from "../../../chat-api/limit.js";
 import { tokenUid } from "../../../chat-api/token.js";
 import { hasRoom } from "../../../chat-api/room.js";
 import { once, addColumns } from "../../../chat-api/once.js";
+import { memo } from "../../../chat-api/memo.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_UP = 3_000_000, MAX_RAW = 40_000_000, PART = 1_500_000, MAX_TOTAL = 2_000_000_000, PER_DAY = 40, LIST_MAX = 500;
 // Test-Matches aus "My list" (pm/fr) spielt der Bot die ganze Nacht: eigenes, höheres Tageslimit je Anschluss (20.12.2026,
@@ -42,9 +43,11 @@ const KINDS = new Set([...SIM_KINDS, ...TEST_KINDS]);
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_simdata (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, kind TEXT NOT NULL,
      mh TEXT NOT NULL UNIQUE, ver TEXT, size INTEGER, lines INTEGER, parts INTEGER)`,
-  `CREATE TABLE IF NOT EXISTS client_simdata_parts (id INTEGER NOT NULL, n INTEGER NOT NULL, data BLOB, PRIMARY KEY (id, n))`
+  `CREATE TABLE IF NOT EXISTS client_simdata_parts (id INTEGER NOT NULL, n INTEGER NOT NULL, data BLOB, PRIMARY KEY (id, n))`,
+  // Zwischensumme über alle Matches bis zur Nummer upto, siehe totals
+  `CREATE TABLE IF NOT EXISTS client_simdata_sum (id INTEGER PRIMARY KEY, upto INTEGER NOT NULL, data TEXT NOT NULL, v INTEGER NOT NULL, t INTEGER NOT NULL)`
 ];
-const ensure = once(async db => {
+export const ensure = once(async db => {
   await db.batch(SCHEMA.map(s => db.prepare(s)));
   await addColumns(db, { client_simdata: { srv: "TEXT DEFAULT ''", ls: "TEXT DEFAULT ''" } });   // Spielserver (seit 17.12.2026)
 });
@@ -68,6 +71,38 @@ async function adminUid(uid, env) {
   if (!uid) return false;
   const extra = String(env.CLIENT_ADMINS || env.CAP_ADMINS || "").split(",").map(x => x.trim()).filter(Boolean);
   return extra.includes(uid) || ADMIN_H.includes(await sha256(uid));
+}
+
+// Zahlen über alle Matches: [[Art, Server, Anzahl, Bytes], …]. Bis zur Nummer upto stehen sie in client_simdata_sum, gezählt wird nur, was
+// danach kam. Von vorn gezählt wird nach recount (Server benannt, Match gelöscht) und einmal am Tag (falls jemand die Tabelle von Hand ändert).
+// v = Fassung: ein Stand, der vor einer solchen Änderung gelesen wurde, wird nicht mehr gemerkt
+const DAY = 864e5, CARRY = 100, STATS = memo(60e3);
+export const recount = db => db.prepare(`INSERT INTO client_simdata_sum (id, upto, data, v, t) VALUES (1, 0, '[]', 1, 0) ON CONFLICT(id) DO UPDATE SET upto = 0, data = '[]', v = v + 1, t = 0`);
+async function totals(db) {
+  const now = Date.now(), [old, top, more] = (await db.batch([
+    db.prepare(`SELECT upto, data, v, t FROM client_simdata_sum WHERE id = 1`),
+    db.prepare(`SELECT MAX(id) AS id FROM client_simdata`),
+    db.prepare(`SELECT kind, COALESCE(srv, '') AS srv, COUNT(*) AS n, SUM(size) AS size FROM client_simdata
+      WHERE id > COALESCE((SELECT upto FROM client_simdata_sum WHERE id = 1 AND t > ?), 0) GROUP BY kind, COALESCE(srv, '')`).bind(now - DAY)])).map(r => r.results || []);
+  const m = old[0], kept = !!m && m.t > now - DAY, sum = new Map();
+  for (const [kind, srv, n, size] of [...(kept ? JSON.parse(m.data) : []), ...more.map(r => [r.kind, r.srv, r.n, r.size || 0])]) {
+    const s = sum.get(kind + "|" + srv) || [kind, srv, 0, 0]; s[2] += n; s[3] += size; sum.set(kind + "|" + srv, s);
+  }
+  const list = [...sum.values()];
+  if (!kept || more.reduce((n, r) => n + r.n, 0) >= CARRY) await db.prepare(`INSERT INTO client_simdata_sum (id, upto, data, v, t) VALUES (1, ?1, ?2, ?3 + 1, ?4)
+    ON CONFLICT(id) DO UPDATE SET upto = excluded.upto, data = excluded.data, v = excluded.v, t = excluded.t WHERE v = ?3`).bind(top[0].id || 0, JSON.stringify(list), m ? m.v : 0, kept ? m.t : now).run()
+    .catch(e => console.log("simdata: Zwischensumme " + (e && e.message)));   // ohne sie zählt der nächste Aufruf nur mehr
+  return list;
+}
+async function stats(db) {
+  const o = { total: 0, cc: 0, peak: 0, tc: 0, pm: 0, fr: 0, srv: {} };
+  for (const [kind, srv, n] of await totals(db)) {
+    if (!KINDS.has(kind)) continue;
+    const sim = SIM_KINDS.includes(kind);   // total = gespendet für den Sim; pm/fr nur für die Testliste
+    o[kind] += n; if (sim) o.total += n;
+    const s = o.srv[srv || "?"] ||= { total: 0, cc: 0, peak: 0, tc: 0, pm: 0, fr: 0 }; s[kind] += n; if (sim) s.total += n;   // "?" = Server unbekannt
+  }
+  return o;
 }
 
 // gzip entpacken und Zeile für Zeile prüfen: Kopfzeile, danach nur Match-Pakete. Beim ersten Fehler ist Schluss, der Rest wird gar nicht erst entpackt
@@ -106,7 +141,7 @@ async function upload(req, env, db) {
   if (buf.length > MAX_UP || buf.length < 20 || buf[0] !== 0x1f || buf[1] !== 0x8b) return err("format");
   const dup = await db.prepare(`SELECT id FROM client_simdata WHERE mh = ?`).bind(mh).first();
   if (dup) return json({ ok: true, dup: true });
-  if (!await hasRoom(db, env, buf.length)) return err("full", 507);
+  if ((await totals(db)).reduce((n, s) => n + s[3], buf.length) > MAX_TOTAL || !await hasRoom(db, env, buf.length)) return err("full", 507);
   // erst zählen, dann entpacken. Eine Datei, die kein Match ist, zählt mit
   const test = TEST_KINDS.includes(kind), t = await take(db, await anon(req, db, "simdata"), test ? "simdata-test" : "simdata", test ? PER_DAY_TEST : PER_DAY);
   if (!t) return err("limit", 429);
@@ -119,16 +154,17 @@ async function upload(req, env, db) {
   // Die Stücke hängen sich nur an den eigenen Eintrag (Zeitpunkt und Größe dieser Anfrage), nie an den einer anderen, die gleichzeitig dasselbe Match schickt
   return t.run(async () => {
     const now = Date.now(), [ins] = await db.batch([
-      db.prepare(`INSERT OR IGNORE INTO client_simdata (t, kind, mh, ver, size, lines, parts, srv, ls)
-        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE (SELECT COALESCE(SUM(size), 0) FROM client_simdata) + ? <= ?`).bind(now, kind, mh, ver, buf.length, chk.lines, parts, sv.srv, sv.ls, buf.length, MAX_TOTAL),
+      db.prepare(`INSERT OR IGNORE INTO client_simdata (t, kind, mh, ver, size, lines, parts, srv, ls) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(now, kind, mh, ver, buf.length, chk.lines, parts, sv.srv, sv.ls),
       ...Array.from({ length: parts }, (_, n) => db.prepare(`INSERT OR IGNORE INTO client_simdata_parts (id, n, data) SELECT id, ?, ? FROM client_simdata WHERE mh = ? AND t = ? AND size = ?`).bind(n, buf.slice(n * PART, (n + 1) * PART), mh, now, buf.length))
     ]);
-    if (ins.meta.changes) return json({ ok: true, id: ins.meta.last_row_id, srv: sv.srv });
-    await t.back();   // dasselbe Match kam gerade gleichzeitig an, oder der Speicher ist voll
-    return (await db.prepare(`SELECT id FROM client_simdata WHERE mh = ?`).bind(mh).first()) ? json({ ok: true, dup: true }) : err("full", 507);
+    if (ins.meta.changes) { STATS.clear(); return json({ ok: true, id: ins.meta.last_row_id, srv: sv.srv }); }
+    await t.back(); return json({ ok: true, dup: true });   // dasselbe Match kam gerade gleichzeitig an
   });
 }
-const drop = (db, id) => db.batch([db.prepare(`DELETE FROM client_simdata_parts WHERE id = ?`).bind(id), db.prepare(`DELETE FROM client_simdata WHERE id = ?`).bind(id)]);
+async function drop(db, id) {
+  await db.batch([db.prepare(`DELETE FROM client_simdata_parts WHERE id = ?`).bind(id), db.prepare(`DELETE FROM client_simdata WHERE id = ?`).bind(id), recount(db)]);
+  STATS.clear();
+}
 
 async function file(db, id) {
   const c = await db.prepare(`SELECT id, t, kind FROM client_simdata WHERE id = ?`).bind(id).first();
@@ -147,23 +183,13 @@ export async function onRequest({ request: req, env }) {
     await ensure(db);
     const url = new URL(req.url), q = url.searchParams;
     if (req.method === "POST" && /gzip/.test(req.headers.get("content-type") || "") ) return await upload(req, env, db);
-    if (req.method === "GET" && q.get("stats")) {
-      const r = await db.prepare(`SELECT kind, COALESCE(srv, '') AS srv, COUNT(*) AS n FROM client_simdata GROUP BY kind, COALESCE(srv, '')`).all();
-      const o = { total: 0, cc: 0, peak: 0, tc: 0, pm: 0, fr: 0, srv: {} };
-      (r.results || []).forEach(x => {
-        if (!KINDS.has(x.kind)) return;
-        const sim = SIM_KINDS.includes(x.kind);   // total = gespendet für den Sim; pm/fr nur für die Testliste
-        o[x.kind] += x.n; if (sim) o.total += x.n;
-        const s = o.srv[x.srv || "?"] = o.srv[x.srv || "?"] || { total: 0, cc: 0, peak: 0, tc: 0, pm: 0, fr: 0 }; s[x.kind] += x.n; if (sim) s.total += x.n; // "?" = Server unbekannt
-      });
-      return json(o);
-    }
+    if (req.method === "GET" && q.get("stats")) return await STATS.reply(req, db, "stats", () => stats(db));
     const admin = (await adminUid(await tokenUid(req, db), env)) || (await adminUid(await sessionUid(req, db), env));
     if (req.method === "GET" && q.get("who")) return json({ admin: !!admin });
     if (!admin) return err("forbidden", 403);
     if (req.method === "GET") {
       if (q.get("id")) return await file(db, +q.get("id"));
-      const since = Math.max(0, +q.get("since") || 0), limit = Math.max(1, Math.min(LIST_MAX, +q.get("limit") || LIST_MAX));
+      const since = Math.max(0, +q.get("since") || 0), limit = Math.max(1, Math.min(LIST_MAX, Math.floor(+q.get("limit")) || LIST_MAX));
       const kind = KINDS.has(q.get("kind")) ? q.get("kind") : null, srv = CODES.includes(q.get("srv")) ? q.get("srv") : q.get("srv") === "?" ? "" : null;
       const wh = ["id > ?"], bind = [since];
       if (kind) { wh.push("kind = ?"); bind.push(kind); }

@@ -35,6 +35,7 @@ import { take, anon } from "../../../chat-api/limit.js";
 import { tokenUid } from "../../../chat-api/token.js";
 import { once, addColumns } from "../../../chat-api/once.js";
 import { memo } from "../../../chat-api/memo.js";
+import { ensure as matches, recount } from "./simdata.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const CODES = ["gl", "na", "jp", "tw", "sea", "kr", "cn"];
 const KNOWN = { "garena:3019": "gl" }; // 3019: alle drei Testkonten von Emder (Global), Mitschnitte Dezember 2026
@@ -67,7 +68,7 @@ const ensure = once(async db => {
     client_seen_rep: { s1: "INTEGER", s2: "INTEGER" },   // Support, den dieser Anschluss gesehen hat
     client_seen_teams: { cards: "TEXT" }
   });
-  await db.prepare(`CREATE INDEX IF NOT EXISTS client_seen_mg_ok ON client_seen_mg (t) WHERE ${OK}`).run();
+  await db.prepare(`CREATE INDEX IF NOT EXISTS client_seen_mg_ok ON client_seen_mg (ls, term, day) WHERE ${OK}`).run();
 });
 const M = memo(120e3), LONG = memo(600e3);
 const json = (d, s = 200, cache = "no-store") => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache } });
@@ -94,8 +95,9 @@ async function serverMap(db) {
 }
 // Benennen in einem Zug: der Name und das Kürzel an den Match-Uploads dieses Servers (client_simdata trägt es in einer eigenen Spalte)
 async function name(db, ls, cmd) {
-  try { await db.batch([cmd, db.prepare(`UPDATE client_simdata SET srv = COALESCE((SELECT code FROM client_seen_srv WHERE ls = ?1), '') WHERE ls = ?1`).bind(ls)]); }
-  catch (e) { if (!/no such table/i.test(String(e && e.message))) throw e; await cmd.run(); }   // noch nie ein Match hochgeladen
+  const code = `COALESCE((SELECT code FROM client_seen_srv WHERE ls = ?1), '')`;
+  await matches(db);   // legt die Tabelle an, falls noch nie ein Match hochgeladen wurde
+  await db.batch([cmd, db.prepare(`UPDATE client_simdata SET srv = ${code} WHERE ls = ?1 AND srv IS NOT ${code}`).bind(ls), recount(db)]);
   M.clear(); LONG.clear();
 }
 
@@ -149,6 +151,7 @@ function checkOpp(b) {
   return { mode: b.mode, season, t: day, teams };
 }
 
+// → {srv, more}: Kürzel des Servers und wie viele Stände dieser Anschluss heute zum ersten Mal meldet
 async function saveMg(db, ls, who, m, map) {
   const now = Date.now(), today = now - now % DAY, last = Math.max(...m.records.map(r => r.day)), rows = [];
   for (const r of m.records) {
@@ -162,33 +165,31 @@ async function saveMg(db, ls, who, m, map) {
   const all = JSON.stringify(rows), mates = JSON.stringify(map[ls] ? Object.keys(map).filter(k => map[k] === map[ls]) : [ls]);   // Logik-Server derselben Gruppe
   // heutige Meldungen zum Stand j, über alle Logik-Server der Gruppe (CROSS JOIN: genau in dieser Reihenfolge, über den Schlüssel)
   const same = r => `json_each(?4) l${r} CROSS JOIN client_seen_rep ${r} ON ${r}.ls = l${r}.value AND ${r}.term = ?2 AND ${r}.day = j.d AND ${r}.fix = j.f AND ${r}.t >= ?5`;
-  await db.batch([
+  const more = (await db.batch([
     // 1. wer hat was gemeldet
     db.prepare(`INSERT INTO client_seen_rep (ls, term, day, fix, k, t, s1, s2) SELECT ?1, ?2, d, f, ?4, ?5, a, b FROM ${J}
       WHERE o OR NOT EXISTS (SELECT 1 FROM client_seen_mg m WHERE m.ls = ?1 AND m.term = ?2 AND m.day = j.d AND m.fix = j.f AND m.n >= ${FULL})
       ON CONFLICT(ls, term, day, fix, k) DO UPDATE SET s1 = excluded.s1, s2 = excluded.s2 WHERE excluded.s1 + excluded.s2 > client_seen_rep.s1 + client_seen_rep.s2`).bind(ls, m.term, all, who, now),
-    // 2. neue Stände, noch unbestätigt
-    db.prepare(`INSERT INTO client_seen_mg (ls, term, day, fix, data, sup1, sup2, sc1, sc2, t0, t, n) SELECT ?1, ?2, d, f, x, CASE WHEN o THEN 0 ELSE a END, CASE WHEN o THEN 0 ELSE b END, p, q, ?4, t, 0 FROM ${J} WHERE true
-      ON CONFLICT(ls, term, day, fix) DO NOTHING`).bind(ls, m.term, all, now),
-    // 3. so viele verschiedene Anschlüsse haben ihn heute gemeldet (IPv4 und IPv6 getrennt, ein Anschluss hat oft beides)
-    db.prepare(`UPDATE client_seen_mg SET n = MAX(COALESCE(n, 0), c.now), t = MAX(client_seen_mg.t, c.t) FROM (SELECT d, f, t,
-        (SELECT MAX(z) FROM (SELECT COUNT(DISTINCT r.k) AS z FROM ${same("r")} GROUP BY substr(r.k, 1, 1))) AS now FROM ${J}) c
-      WHERE ls = ?1 AND term = ?2 AND day = c.d AND fix = c.f AND c.now >= ${NEED} AND (c.now > COALESCE(n, 0) OR (c.d = ?6 AND c.t > client_seen_mg.t))`).bind(ls, m.term, all, mates, today, last),
-    // 4. Support des offenen Tages: der höchste, den ein zweiter Anschluss auf beiden Seiten mindestens so hoch gesehen hat
-    db.prepare(`UPDATE client_seen_mg SET sup1 = c.s1, sup2 = c.s2 FROM (SELECT j.d, j.f, r.s1, r.s2, ROW_NUMBER() OVER (PARTITION BY j.d ORDER BY r.s1 + r.s2 DESC) AS nr
+    // 2. die Stände, n = so viele verschiedene Anschlüsse haben ihn heute gemeldet (IPv4 und IPv6 getrennt, ein Anschluss hat oft beides)
+    db.prepare(`INSERT INTO client_seen_mg (ls, term, day, fix, data, sup1, sup2, sc1, sc2, t0, t, n) SELECT ?1, ?2, d, f, x, CASE WHEN o THEN 0 ELSE a END, CASE WHEN o THEN 0 ELSE b END, p, q, ?7, t,
+        COALESCE((SELECT MAX(z) FROM (SELECT COUNT(DISTINCT r.k) AS z FROM ${same("r")} GROUP BY substr(r.k, 1, 1))), 0) FROM ${J} WHERE true
+      ON CONFLICT(ls, term, day, fix) DO UPDATE SET n = MAX(COALESCE(n, 0), excluded.n), t = MAX(t, excluded.t)
+      WHERE excluded.n >= ${NEED} AND (excluded.n > COALESCE(n, 0) OR (day = ?6 AND excluded.t > t))`).bind(ls, m.term, all, mates, today, last, now),
+    // 3. Support des offenen Tages: der höchste, den ein zweiter Anschluss auf beiden Seiten mindestens so hoch gesehen hat
+    db.prepare(`INSERT INTO client_seen_mg (ls, term, day, fix, data, sup1, sup2) SELECT ?1, ?2, d, f, x, s1, s2 FROM (SELECT j.d, j.f, j.x, r.s1, r.s2, ROW_NUMBER() OVER (PARTITION BY j.d ORDER BY r.s1 + r.s2 DESC) AS nr
         FROM ${J} CROSS JOIN client_seen_mg m ON m.ls = ?1 AND m.term = ?2 AND m.day = j.d AND m.fix = j.f CROSS JOIN ${same("r")} AND r.s1 + r.s2 > m.sup1 + m.sup2
-        WHERE j.o AND EXISTS (SELECT 1 FROM ${same("q")} AND q.k != r.k AND q.s1 >= r.s1 AND q.s2 >= r.s2)) c
-      WHERE ls = ?1 AND term = ?2 AND day = c.d AND fix = c.f AND c.nr = 1`).bind(ls, m.term, all, mates, today)
-  ]);
-  if (map[ls]) return map[ls];
+        WHERE j.o AND EXISTS (SELECT 1 FROM ${same("q")} AND q.k != r.k AND q.s1 >= r.s1 AND q.s2 >= r.s2)) WHERE nr = 1
+      ON CONFLICT(ls, term, day, fix) DO UPDATE SET sup1 = excluded.sup1, sup2 = excluded.sup2`).bind(ls, m.term, all, mates, today)
+  ]))[0].meta.changes;
+  if (map[ls]) return { srv: map[ls], more };
   // Hat ein neuer Spielserver bestätigte Tage, die ein benannter genauso hat, und keinen anderen, gehört er zu dessen Gruppe
   const rs = await db.prepare(`SELECT m.ls AS ls, SUM(m.data = x.data) AS same, SUM(m.data != x.data) AS other FROM client_seen_mg x JOIN client_seen_mg m ON m.ls IN (SELECT value FROM json_each(?3)) AND m.term = x.term AND m.day = x.day
-    WHERE x.ls = ?1 AND x.term = ?2 AND x.n >= ${NEED} AND COALESCE(m.n, ${NEED}) >= ${NEED} GROUP BY m.ls`).bind(ls, m.term, JSON.stringify(Object.keys(map))).all();
+    WHERE x.ls = ?1 AND x.term = ?2 AND COALESCE(x.n, ${NEED}) >= ${NEED} AND x.n >= ${NEED} AND COALESCE(m.n, ${NEED}) >= ${NEED} GROUP BY m.ls`).bind(ls, m.term, JSON.stringify(Object.keys(map))).all();
   const hit = (rs.results || []).filter(x => x.same), codes = new Set(hit.map(x => map[x.ls]));
-  if (codes.size !== 1 || hit.some(x => x.other)) return "";
+  if (codes.size !== 1 || hit.some(x => x.other)) return { srv: "", more };
   const code = [...codes][0];
   await name(db, ls, db.prepare(`INSERT INTO client_seen_srv (ls, code, t, auto) VALUES (?, ?, ?, 1) ON CONFLICT(ls) DO NOTHING`).bind(ls, code, now));
-  return code;
+  return { srv: code, more };
 }
 
 async function saveOpp(db, ls, o) {
@@ -216,7 +217,11 @@ async function upload(req, env, db, b) {
   const who = await anon(req, db, "seen"), t = await take(db, who, "seen", PER_DAY); if (!t) return err("limit", 429);
   return t.run(async () => {
     const map = await serverMap(db), v = (req.headers.get("cf-connecting-ip") || "").includes(":") ? "6" : "4";
-    if (b.kind === "mg") return json({ ok: true, srv: await saveMg(db, ls, v + who, got, map) });
+    if (b.kind === "mg") {
+      const { srv, more } = await saveMg(db, ls, v + who, got, map);
+      if (more > 1) await take(db, who, "seen", 1e9, DAY, more - 1);   // eine Meldung kann 28 neue Stände bringen: die zählen einzeln mit
+      return json({ ok: true, srv });
+    }
     const n = await take(db, who, "seen-teams", TEAMS_PER_DAY, DAY, got.teams.length); if (!n) return err("limit", 429);
     await n.run(() => saveOpp(db, ls, got));
     return json({ ok: true, srv: map[ls] || "" });

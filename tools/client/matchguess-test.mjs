@@ -116,5 +116,9 @@ await teil("Grenze je Anschluss", async () => {
   w.slow(false); let n = 0, last; for (let i = 0; i < 90; i++) { last = await opp(X, Array.from({ length: 16 }, (_, k) => team((i * 16 + k).toString(16).padStart(5, "0")))); if (last.s === 200) n += 16; }
   ok(last.s === 429 && n >= 800 && n <= 1200, `ein Anschluss kann am Tag höchstens ${n} Teams melden`); ok((await opp(A, [team("fffff")])).s === 200, "andere melden weiter");
   ok((await send(X, round(1))).s === 200, "sein Match-Guess-Stand kommt noch an");
+  // jeder neue Match-Guess-Stand zählt einzeln: 60 Meldungen mit je 28 anderen Ständen wären sonst 1.680 neue Einträge
+  let last2; for (let i = 0; i < 60; i++) last2 = await send(C, Array.from({ length: 28 }, (_, day) => ({ day, team1: side(1, 0, 0, { buff: i }), team2: side(2) })));
+  n = w.n(`SELECT COUNT(*) FROM client_seen_mg`); ok(last2.s === 429 && n < 350, `ein Anschluss legt am Tag höchstens ${n} neue Match-Guess-Stände an`);
+  let good = 0; for (let i = 0; i < 150; i++) if ((await send(B, round(13, [500 + i, 700 + i]))).s === 200) good++; ok(good === 150, "eine ganze Runde, 150-mal am Tag mit wachsendem Support: alles kommt an");
 });
 console.log(fails ? `${fails} FEHLER` : "alles ok"); process.exit(fails ? 1 : 0);
