@@ -56,7 +56,12 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS st_checks (id INTEGER PRIMARY KEY, v TEXT, data TEXT NOT NULL, t INTEGER)`,
   // Meldungen, die der Bot einmal in #help-the-sim schreibt (Punkteabzug)
   `CREATE TABLE IF NOT EXISTS st_notes (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER, text TEXT NOT NULL, users TEXT, posted INTEGER)`,
-  `CREATE TABLE IF NOT EXISTS st_status (uid TEXT PRIMARY KEY, capture INTEGER, simdata INTEGER, rewards INTEGER, srv TEXT, ver TEXT, t INTEGER)`
+  `CREATE TABLE IF NOT EXISTS st_status (uid TEXT PRIMARY KEY, capture INTEGER, simdata INTEGER, rewards INTEGER, srv TEXT, ver TEXT, t INTEGER)`,
+  `CREATE INDEX IF NOT EXISTS st_scans_open ON st_scans(sid) WHERE srv = '' AND err = ''`,
+  // Merker: queue = bis zu welcher Nummer jedes Match geprüft ist (../bot/tests.js), rev = zählt jede Änderung (change)
+  `CREATE TABLE IF NOT EXISTS st_marks (k TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)`,
+  // summary und server=… als fertiger Text (cached)
+  `CREATE TABLE IF NOT EXISTS st_texts (k TEXT PRIMARY KEY, rev INTEGER NOT NULL, t INTEGER NOT NULL, tag TEXT NOT NULL, body TEXT NOT NULL)`
 ];
 // own = Schlüssel aus dem eigenen Team (19.12.2026); leer (NULL) bei allem, was vorher geprüft wurde
 async function ownColumn(db) {
@@ -69,7 +74,7 @@ let schemaOk = null;
 export const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).then(() => ownColumn(db)).catch(e => { schemaOk = null; throw e; }));
 export const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 export const err = (m, s = 400) => json({ error: m }, s);
-async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+const hash = async (s, how = "SHA-256") => [...new Uint8Array(await crypto.subtle.digest(how, new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join(""), sha256 = s => hash(s);
 const hasTable = (db, name) => db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?`).bind(name).first();
 
 // ---------- die Liste (statische Datei der Seite), 5 Minuten im Speicher ----------
@@ -78,7 +83,8 @@ export async function loadList(env, req) {
   if (listCache && Date.now() - listCache.at < 300e3) return listCache.L;
   const r = await env.ASSETS.fetch(new Request(new URL("/client/tests/list.json", req.url)));
   if (!r.ok) throw new Error("list " + r.status);
-  const L = await r.json();
+  const text = await r.text(), L = JSON.parse(text);
+  L.id = (await hash(text, "SHA-1")).slice(0, 12);   // andere Liste = anderer Stand (cached)
   L.by = new Map(L.items.map(it => [it.k, it]));
   L.srv = new Map(L.servers.map(s => [s.id, s]));
   listCache = { at: Date.now(), L };
@@ -103,24 +109,27 @@ const day = (t = Date.now()) => new Date(t).toISOString().slice(0, 10);
 // oder ein Beleg seit REOPEN_FROM angenommen wurde. Gutschriften von früher bleiben. Bank-Tests führt der Gesamtstand nicht.
 const REOPEN_FROM = Date.parse("2026-12-22T13:00:00Z");
 const REOPEN_TYPES = new Set(["s", "r", "b", "m"]);
-// except = Upload, dessen eigene Belege nicht zählen (er wird gerade gutgeschrieben)
-export async function reopened(db, L, srv, except = 0, have = null) {
-  const c = await db.prepare(`SELECT data FROM st_checks WHERE id = 1`).first();
-  let K = null;
-  try { K = c && JSON.parse(c.data)[srv].k; } catch (e) {}
-  const out = new Set();
-  if (!K) return out;
-  const full = Object.keys(K).length > 200;   // ein halber Gesamtstand macht nicht alles wieder auf, was darin fehlt
-  const n = have || await counts(db, srv), s = L.srv.get(srv), today = day();
-  const rs = await db.prepare(`SELECT DISTINCT k FROM st_proofs WHERE srv = ? AND st = 'y' AND t >= ? AND sid != ?`).bind(srv, REOPEN_FROM, except).all();
-  const proven = new Set((rs.results || []).map(r => r.k));
-  for (const it of L.items) {
-    const x = K[it.k];
-    if (!REOPEN_TYPES.has(it.t) || (x ? x[1] > 0 : !full) || proven.has(it.k)) continue;
-    if (available(it, s, today) && baseOf(it, s) + (n[it.k] || 0) >= L.need) out.add(it.k);
+// have = { Server: Zählung }, except = Upload, dessen eigene Belege nicht zählen (er wird gerade gutgeschrieben) → { Server: Set der Einträge }
+export async function reopenedAll(db, L, have, except = 0) {
+  const c = await db.prepare(`SELECT data FROM st_checks WHERE id = 1`).first(), out = {}, ask = [], today = day();
+  let all = {}; try { all = JSON.parse(c.data) || {}; } catch (e) { /* noch kein Gesamtstand */ }
+  for (const srv of Object.keys(have)) {
+    const K = all[srv] && all[srv].k, s = L.srv.get(srv); out[srv] = new Set(); if (!K || !s) continue;
+    const full = Object.keys(K).length > 200;   // ein halber Gesamtstand macht nicht alles wieder auf, was darin fehlt
+    for (const it of L.items) {
+      const x = K[it.k];
+      if (!REOPEN_TYPES.has(it.t) || (x ? x[1] > 0 : !full)) continue;
+      if (available(it, s, today) && baseOf(it, s) + (have[srv][it.k] || 0) >= L.need) { out[srv].add(it.k); ask.push([srv, it.k]); }
+    }
   }
+  if (!ask.length) return out;
+  // nur diese Einträge nachschlagen: alle angenommenen Belege durchzugehen kostet mit jedem Match mehr
+  const rs = await db.prepare(`SELECT json_extract(value, '$[0]') AS srv, json_extract(value, '$[1]') AS k FROM json_each(?1) c WHERE EXISTS (SELECT 1 FROM st_proofs p
+    WHERE p.st = 'y' AND p.srv = json_extract(c.value, '$[0]') AND p.k = json_extract(c.value, '$[1]') AND p.t >= ?2 AND p.sid != ?3)`).bind(JSON.stringify(ask), REOPEN_FROM, except).all();
+  for (const r of rs.results || []) out[r.srv].delete(r.k);
   return out;
 }
+export const reopened = async (db, L, srv, except = 0, have = null) => (await reopenedAll(db, L, { [srv]: have || await counts(db, srv) }, except))[srv];
 // Zählung, wie Seite, Client und Bot sie sehen: bei wieder offenen Einträgen fehlt ein Beleg (alle rechnen base + n)
 export async function openCounts(db, L, srv, except = 0) {
   const n = await counts(db, srv), s = L.srv.get(srv);
@@ -161,7 +170,7 @@ export async function revoke(db, L, { emder, force = false } = {}) {
   const text = `Our test checker got stricter. ${tests} tests that counted as confirmed were never actually proven by it, so they are open again in Help the sim. Nobody did anything wrong. Credits for these tests are taken back: ${lines.join(", ")}.${roleLost ? "" : " Your role stays."} Play the test again and you can earn the points once it is proven.`;
   // Meldung und Abzug in einem Zug, und nur, wenn noch alle Gutschriften so dastehen wie eben gelesen: zwei Aufrufe zugleich ziehen nur einmal ab
   const ids = JSON.stringify(rows.map(r => r.id)), same = `(SELECT COUNT(*) FROM st_ledger WHERE id IN (SELECT value FROM json_each(?1)) AND src = 'auto') = ?2`;
-  const [, gone] = await db.batch([
+  const [, gone] = await change(db, [
     db.prepare(`INSERT INTO st_notes (t, text, users) SELECT ?3, ?4, ?5 WHERE ${same}`).bind(ids, rows.length, Date.now(), text.slice(0, 1900), JSON.stringify(mention)),
     db.prepare(`UPDATE st_ledger SET note = 'revoked:' || pts, src = 'revoked', pts = 0, first = 0 WHERE id IN (SELECT value FROM json_each(?1)) AND ${same} RETURNING id`).bind(ids, rows.length)
   ]);
@@ -246,7 +255,6 @@ async function hold(db, L, { sid, srv, keys, own, t, cnt }) {
 // "y" zählt jetzt und gibt Punkte, "n" zählt nicht. Jeder Beleg wird nur einmal entschieden; by "recheck" darf ein "n" des Prüfers in "y" ändern.
 // "u" = unklar: der Beleg wartet weiter, bekommt aber Grund und Auszug und steht damit auf Emders Seite (review.js).
 export async function decideAll(db, L, list, by) {
-  memo.clear();
   const ids = JSON.stringify(list.map(x => x.sid)), who = String(by || "").slice(0, 20), text = r => String(r.why || "").slice(0, 300), again = new Map();
   const [ups, held] = (await db.batch([
     db.prepare(`SELECT id, mh, t FROM client_simdata WHERE id IN (SELECT value FROM json_each(?))`).bind(ids),
@@ -269,7 +277,7 @@ export async function decideAll(db, L, list, by) {
       ...finish(db, L, { sid, mh: up.mh, srv, t: up.t, rows: all, approved: true, none: NO_PROOF, ask: all.filter(x => yes.has(x.k)) }));
     return { sid, srv, from, n: rows.length, end: cmds.length };
   });
-  const out = cmds.length ? await db.batch(cmds) : [];
+  const out = cmds.length ? await change(db, cmds) : [];
   return jobs.map(j => {
     if (!j.end) return j;
     const st = out.slice(j.from, j.from + j.n).flatMap(r => r.results || []).map(r => r.st), n = x => st.filter(y => y === x).length;
@@ -280,7 +288,6 @@ export const decide = async (db, L, sid, rows, by) => (await decideAll(db, L, [{
 
 // Ergebnis des Prüfers für einen Upload (vom Bot). Einmal je Upload; ein zweiter Aufruf ändert nichts.
 export async function applyScan(db, L, sid, scan, verify = false) {
-  memo.clear();
   const up = await db.prepare(`SELECT * FROM client_simdata WHERE id = ?`).bind(sid).first();
   if (!up) return { error: "not_found" };
   const claim = await db.prepare(`SELECT mh, uid, srv FROM st_claims WHERE mh = ?`).bind(up.mh).first();
@@ -301,23 +308,22 @@ export async function applyScan(db, L, sid, scan, verify = false) {
   const uid = claim ? claim.uid : null;
   if (bad || !srv) {
     const why = bad ? "unreadable" : "no_server";
-    await db.batch([mark, db.prepare(`UPDATE st_claims SET state = 1, sid = ?, srv = ?, pts = 0, why = ? WHERE mh = ?`).bind(sid, srv, why, up.mh)]);
+    await change(db, [mark, db.prepare(`UPDATE st_claims SET state = 1, sid = ?, srv = ?, pts = 0, why = ? WHERE mh = ?`).bind(sid, srv, why, up.mh)]);
     return { ok: true, sid, srv, uid, valid: 0, credited: [], why };
   }
   if (verify) {
     const h = await hold(db, L, { sid, srv, keys, own, t: up.t, cnt: 0 });
-    await db.batch([...h.cmds, mark, ...finish(db, L, { sid, mh: up.mh, srv, t: up.t, rows: [], approved: true, none: "all_confirmed" })]);
+    await change(db, [...h.cmds, mark, ...finish(db, L, { sid, mh: up.mh, srv, t: up.t, rows: [], approved: true, none: "all_confirmed" })]);
     return { ok: true, sid, srv, uid, valid: h.n, held: h.n, credited: [], why: h.n ? WAIT : "all_confirmed" };
   }
   const rows = worth(L, { srv, keys, own, t: up.t, again: await reopened(db, L, srv, sid) });
-  const out = await db.batch([countAll(db, { srv, rows, t: up.t, mh: up.mh, sid, late: !!old }), mark, ...finish(db, L, { sid, mh: up.mh, srv, t: up.t, rows, approved: false, none: "no_items" })]);
+  const out = await change(db, [countAll(db, { srv, rows, t: up.t, mh: up.mh, sid, late: !!old }), mark, ...finish(db, L, { sid, mh: up.mh, srv, t: up.t, rows, approved: false, none: "no_items" })]);
   const f = finished(out.slice(-3));
   return { ok: true, sid, srv, uid: f.uid, valid: rows.length, credited: f.credited, why: rows.length ? f.why : "no_items" };
 }
 
 // "dieses Match war von mir" (Client, nach dem anonymen Upload)
 async function claim(req, db, L, uid, b, verify) {
-  memo.clear();
   const mh = String(b.mh || "").toLowerCase(), kind = String(b.kind || ""), srvIn = String(b.srv || "");
   if (!/^[0-9a-f]{64}$/.test(mh)) return err("match");
   if (!KINDS.has(kind)) return err("kind");
@@ -351,7 +357,7 @@ async function claim(req, db, L, uid, b, verify) {
     if (late) cmds.push(nameServer(db, up.id, s2));
     cmds.push(...finish(db, L, { sid: up.id, mh, srv: s2, t: up.t, rows, approved: checked, none: held.length ? NO_PROOF : checked ? "all_confirmed" : "no_items" }));
   }
-  const out = await db.batch([...cmds, db.prepare(`SELECT state, pts, why FROM st_claims WHERE mh = ?`).bind(mh)]), now = out[out.length - 1].results[0];
+  const out = await change(db, [...cmds, db.prepare(`SELECT state, pts, why FROM st_claims WHERE mh = ?`).bind(mh)]), now = out[out.length - 1].results[0];
   return json({ ok: true, state: now.state, pts: now.pts, why: now.why });
 }
 
@@ -409,6 +415,12 @@ export async function counts(db, srv) {
   const n = {}; for (const r of rs.results || []) n[r.k] = r.n;
   return n;
 }
+/** Zählung aller Server auf einmal: { Server: { Eintrag: Matches } } */
+export async function allCounts(db, L) {
+  const by = Object.fromEntries(L.servers.map(s => [s.id, {}]));
+  for (const r of (await db.prepare(`SELECT srv, k, n FROM st_items`).all()).results || []) if (by[r.srv]) by[r.srv][r.k] = r.n;
+  return by;
+}
 // wartende Belege je Eintrag
 export async function waiting(db, srv) {
   const rs = await db.prepare(`SELECT k, COUNT(*) AS n FROM st_proofs WHERE st = 'p' AND srv = ? GROUP BY k`).bind(srv).all();
@@ -416,16 +428,12 @@ export async function waiting(db, srv) {
   return n;
 }
 export async function summary(db, L) {
-  const today = day(), by = {};
-  const rs = await db.prepare(`SELECT srv, k, n FROM st_items`).all();
-  for (const r of rs.results || []) (by[r.srv] ||= {})[r.k] = r.n;
-  const again = {};
-  for (const s of L.servers) again[s.id] = await reopened(db, L, s.id, 0, by[s.id] || {});
+  const today = day(), by = await allCounts(db, L), again = await reopenedAll(db, L, by);
   const servers = L.servers.map(s => {
     let total = 0, done = 0, part = 0;
     for (const it of L.items) {
       if (!available(it, s, today)) continue;
-      const n = again[s.id].has(it.k) ? L.need - 1 : baseOf(it, s) + ((by[s.id] || {})[it.k] || 0);
+      const n = again[s.id].has(it.k) ? L.need - 1 : baseOf(it, s) + (by[s.id][it.k] || 0);
       total++; if (n >= L.need) done++; else if (n > 0) part++;
     }
     return { id: s.id, name: s.name, flag: s.flag, cap: s.cap, total, done, part };
@@ -434,17 +442,31 @@ export async function summary(db, L) {
   return { need: L.need, servers, testers: t ? t.u : 0, credits: t ? t.n : 0 };
 }
 
-// Offene Seiten, Client und Bot fragen den Stand etwa jede Minute ab: kurz im Speicher halten (spart D1-Lesezeilen) und
-// mit ETag antworten (unverändert = 304 ohne Inhalt).
-const MEMO_MS = 20e3, memo = new Map();
-export const resetMemo = () => memo.clear();
-async function cached(req, db, key, make) {
-  let m = memo.get(key);
-  if (!m || m.db !== db || Date.now() - m.at >= MEMO_MS) {
-    const body = JSON.stringify(await make());
-    const h = new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(body)));
-    m = { at: Date.now(), db, body, tag: '"' + [...h.slice(0, 10)].map(x => x.toString(16).padStart(2, "0")).join("") + '"' };
-    memo.set(key, m);
+// Offene Seiten, Client und Bot fragen den Stand etwa jede Minute ab. D1 rechnet nach gelesenen Zeilen ab (kostenlos 5 Millionen am Tag),
+// darum steht jede Antwort als fertiger Text in st_texts: gerechnet wird nur nach einer Änderung, sonst sind es zwei Zeilen je Abruf. Ein Text
+// gilt, solange st_marks 'rev' noch die Nummer hat, die vor dem Rechnen darin stand, und höchstens 30 Minuten (falls jemand die Datenbank am
+// Dienst vorbei ändert). Dazu 20 Sekunden im Speicher der Instanz und ETag (unverändert = 304 ohne Inhalt).
+const MEMO_MS = 20e3, TEXT_MS = 1800e3, memo = new Map(); let since = 0, turn = 0;   // turn zählt die Änderungen dieser Instanz
+/** Alles neu rechnen (für Tests, die die Datenbank am Dienst vorbei ändern). */
+export const resetMemo = () => { memo.clear(); since = Date.now(); };
+/** Jede Änderung an Zählung, Belegen, Punkten oder Gesamtstand läuft hierdurch: im selben Zug steigt die Nummer, damit gilt kein alter Text mehr. */
+export async function change(db, cmds) {
+  try {
+    return (await db.batch([...cmds, db.prepare(`INSERT INTO st_marks (k, n, t) VALUES ('rev', 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1, t = excluded.t`).bind(Date.now())])).slice(0, -1);
+  } finally { turn++; memo.clear(); }   // auch wenn nur die Antwort der Datenbank verloren ging
+}
+async function cached(req, db, L, name, make) {
+  const key = `${name}|${day()}|${L.id}`; let m = memo.get(key);
+  if (!m || m.db !== db || Math.abs(Date.now() - m.at) >= MEMO_MS) {
+    const now = Date.now(), was = turn, [mark, text] = (await db.batch([db.prepare(`SELECT n FROM st_marks WHERE k = 'rev'`), db.prepare(`SELECT rev, t, tag, body FROM st_texts WHERE k = ?`).bind(key)])).map(r => (r.results || [])[0]), rev = mark ? mark.n : 0;
+    if (text && text.rev === rev && text.t > since && Math.abs(now - text.t) < TEXT_MS) m = { at: now, db, body: text.body, tag: text.tag };
+    else {
+      const body = JSON.stringify(await make()); m = { at: now, db, body, tag: `"${(await hash(body, "SHA-1")).slice(0, 20)}"` };
+      await db.batch([db.prepare(`INSERT INTO st_texts (k, rev, t, tag, body) VALUES (?, ?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET rev = excluded.rev, t = excluded.t, tag = excluded.tag, body = excluded.body WHERE excluded.rev >= rev`).bind(key, rev, now, m.tag, m.body),
+        db.prepare(`DELETE FROM st_texts WHERE t < ?`).bind(now - 864e5)]).catch(e => console.log("client/tests: Text nicht gemerkt, " + (e && e.message)));   // dann rechnet der nächste Aufruf noch einmal
+    }
+    if (memo.size > 50) memo.clear();
+    if (was === turn) memo.set(key, m);   // sonst ist der Stand schon wieder alt
   }
   const headers = { "content-type": "application/json", "cache-control": "public, max-age=5, must-revalidate", etag: m.tag };
   const had = (req.headers && req.headers.get("if-none-match") || "").replace(/^W\//, "");
@@ -457,7 +479,7 @@ export async function onRequest({ request: req, env }) {
     await ensure(db);
     const url = new URL(req.url), q = url.searchParams, L = await loadList(env, req);
     if (req.method === "GET") {
-      if (q.get("summary")) return cached(req, db, "summary", () => summary(db, L));
+      if (q.get("summary")) return await cached(req, db, L, "summary", () => summary(db, L));
       if (q.get("checks")) {   // Gesamtstand des Prüfers (wie window.HFH_CHK in wiki/lib/herkunft-checks.js), leer = noch keiner
         const c = await db.prepare(`SELECT data FROM st_checks WHERE id = 1`).first();
         return json(c ? JSON.parse(c.data) : {}, 200, { "cache-control": "public, max-age=300" });
@@ -469,7 +491,7 @@ export async function onRequest({ request: req, env }) {
       }
       const srv = q.get("server") || "gl";
       if (!L.srv.has(srv)) return err("server");
-      return cached(req, db, "srv:" + srv, async () => ({ srv, need: L.need, n: await openCounts(db, L, srv), p: await waiting(db, srv) }));
+      return await cached(req, db, L, "srv:" + srv, async () => ({ srv, need: L.need, n: await openCounts(db, L, srv), p: await waiting(db, srv) }));
     }
     if (req.method === "POST") {
       if (!(await hasTable(db, "client_tokens"))) return err("token", 401);
