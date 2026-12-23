@@ -1,20 +1,12 @@
 // Test für functions/api/client/seen.js ohne wrangler (node:sqlite statt D1). Aufruf: node tools/client/seen-test.mjs
-import { DatabaseSync } from "node:sqlite";
+import { fakeD1 } from "./d1.mjs";
 import { onRequest } from "../../functions/api/client/seen.js";
-const raw = new DatabaseSync(":memory:");
-let queries = 0;
-const stmt = (sql, args = []) => ({
-  bind: (...a) => stmt(sql, a),
-  first: async () => { queries++; return raw.prepare(sql).get(...args) ?? null; },
-  all: async () => { queries++; return { results: raw.prepare(sql).all(...args) }; },
-  run: async () => { queries++; const r = raw.prepare(sql).run(...args); return { meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } }; }
-});
-const db = { prepare: (sql) => stmt(sql), batch: async (list) => { const out = []; for (const s of list) out.push(await s.run()); return out; } };
-raw.exec(`CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER); CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, expires INTEGER);
+const { db, raw, count } = fakeD1({ slow: false });
+raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT); INSERT INTO users VALUES ('dBOSS', 'Boss', ''), ('dUSER', 'User', ''); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER); CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, expires INTEGER);
   CREATE TABLE client_simdata (id INTEGER PRIMARY KEY, srv TEXT DEFAULT '', ls TEXT DEFAULT ''); INSERT INTO client_simdata (srv, ls) VALUES ('', 'garena:4001'), ('', 'garena:4002'), ('gl', 'garena:3019')`);
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
 const TOK = { boss: "b".repeat(30), u: "u".repeat(30) };
-for (const [k, id] of [["boss", "dBOSS"], ["u", "dUSER"]]) raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, 0)`).run(await sha(TOK[k]), id);
+for (const [k, id] of [["boss", "dBOSS"], ["u", "dUSER"]]) raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, ${Date.now()})`).run(await sha(TOK[k]), id);
 raw.prepare(`INSERT INTO sessions VALUES (?, 'dBOSS', ?)`).run(await sha("s".repeat(40)), Date.now() + 1e6);
 const env = { ACCOUNTS_DB: db, CLIENT_ADMINS: "dBOSS" };
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
@@ -34,8 +26,8 @@ const GL = [{ day: 6, team1: side(5, 141503, 207, 9971, 4), team2: side(4, 14140
 const NA = [{ day: 6, team1: side(2, 141204, 204, 500, 5), team2: side(6, 141605, 210, 2200, 4) }, { day: 7, team1: side(7, 141701, 3, 100, 0), team2: side(8, 141802, 5, 90, 0) }];
 let r = await post(mg("garena:3019", GL));
 ok(r.j.ok && r.j.srv === "gl", "Match Guess vom bekannten Server (gl) angenommen");
-const q0 = queries; await post(mg("garena:3019", GL), "5.5.5.5");
-ok(queries - q0 <= 12, `wenige Datenbank-Anweisungen je Upload (${queries - q0})`);
+const q0 = count.n; await post(mg("garena:3019", GL), "5.5.5.5");
+ok(count.n - q0 <= 12, `wenige Datenbank-Anweisungen je Upload (${count.n - q0})`);
 ok((await post(mg("garena:4001", NA))).j.srv === "", "unbekannter Server: angenommen, ohne Kürzel");
 ok((await post(mg("garena:3020", GL.map(x => ({ ...x, team1: { ...x.team1, support: 1 } }))), "6.6.6.6")).j.srv === "gl", "gleicher Match-Guess-Tag wie gl -> gehört zur selben Gruppe");
 let M = (await get("?mg=1")).j.servers;
@@ -69,9 +61,9 @@ const team = (who, cards, o = {}) => ({ who, slot: 0, tier: 4, lvl: 60, pw: 1920
   cards: cards.map((c, i) => [i, c, 80, 6, 4, 7, 231705 + (i ? 1 : 0), 30]), ...o });
 const opp = (ls, teams, mode = "peak", season = 16) => ({ hfhseen: 1, kind: "opp", ver: "1.3.0", srv: "", ls, t: Math.floor(Date.now() / 864e5) * 86400, mode, season, teams });
 const A = [5001, 5504, 5005, 5003, 5701, 5202, 2513, 5102], B = [5001, 5504, 1101, 1102, 1103, 1104, 2513];
-const q1 = queries;
+const q1 = count.n;
 ok((await post(opp("garena:3019", [team("aaaaa", A), team("bbbbb", B, { tier: 1, coach: [11, 15], genre: 0 })]))).j.ok, "Gegner-Teams angenommen");
-ok(queries - q1 <= 8, `wenige Datenbank-Anweisungen je Upload (${queries - q1})`);
+ok(count.n - q1 <= 8, `wenige Datenbank-Anweisungen je Upload (${count.n - q1})`);
 await post(opp("garena:3019", [team("aaaaa", A)]), "8.8.8.8");                       // derselbe Gegner von einem anderen Nutzer gesehen
 await post(opp("garena:3020", [team("ccccc", B)]), "8.8.8.8");                       // zweiter Logik-Server der Gruppe gl
 await post(opp("garena:4001", [team("ddddd", [1201, 1202, 1203, 1204, 1205, 1206, 1207])]), "8.8.8.8");

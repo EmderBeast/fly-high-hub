@@ -22,6 +22,7 @@
 //   POST   /api/com/inbox/seen
 // Speicher: D1 ACCOUNTS_DB (Tabellen legt die Datei selbst an). Ohne ACCOUNTS_DB: 503 {error:"off"}.
 import { take } from "../../../chat-api/limit.js";
+import { hasRoom } from "../../../chat-api/room.js";
 
 const COOKIE = "hfh_s";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
@@ -40,11 +41,12 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS com_reports (target TEXT NOT NULL, uid TEXT NOT NULL, created INTEGER, PRIMARY KEY (target, uid))`,
   `CREATE TABLE IF NOT EXISTS com_seen (uid TEXT PRIMARY KEY, t INTEGER)`
 ];
-// Spalten, die nach dem ersten Anlegen dazukamen: ALTER schlägt fehl, wenn es sie schon gibt, darum einzeln und still.
-const LATER = [`ALTER TABLE com_reports ADD COLUMN reason TEXT`, `ALTER TABLE com_reports ADD COLUMN note TEXT`];
+// Spalten, die nach dem ersten Anlegen dazukamen, einzeln: gibt es sie schon, meldet ALTER "duplicate column", das ist in Ordnung.
+// com_reports.done: 0 = offen, 1 = entschieden, 2 = entschieden und danach von derselben Person noch einmal gemeldet
+const LATER = [`ALTER TABLE com_reports ADD COLUMN reason TEXT`, `ALTER TABLE com_reports ADD COLUMN note TEXT`, `ALTER TABLE com_reports ADD COLUMN done INTEGER NOT NULL DEFAULT 0`];
 let schemaOk = null;
 const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s)))
-  .then(() => Promise.all(LATER.map(q => db.prepare(q).run().catch(() => null))))
+  .then(() => Promise.all(LATER.map(q => db.prepare(q).run().catch(e => { if (!/duplicate column/i.test(String(e && e.message))) throw e; }))))
   .catch(e => { schemaOk = null; throw e; }));
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 const err = (m, s = 400) => json({ error: m }, s);
@@ -116,7 +118,9 @@ async function createPost(req, env, u) {
     const bin = atob(body.snap); if (bin.length > MAX.snap || bin.charCodeAt(0) !== 0x1f || bin.charCodeAt(1) !== 0x8b) return err("bad_snap");
     snap = Uint8Array.from(bin, c => c.charCodeAt(0));
   }
-  const db = env.ACCOUNTS_DB, t = await rate(db, u.id, "post"); if (!t) return err("limit", 429);
+  const db = env.ACCOUNTS_DB;
+  if (snap && !await hasRoom(db, env, snap.length)) return err("full", 507);
+  const t = await rate(db, u.id, "post"); if (!t) return err("limit", 429);
   return t.run(async () => {
     for (let i = 0; i < 5; i++) {
       const id = newId();
@@ -228,16 +232,17 @@ async function report(req, env, u) {
   const db = env.ACCOUNTS_DB, t = await rate(db, u.id, "report"); if (!t) return err("limit", 429);
   const reason = REASONS.includes(body.reason) ? body.reason : "other", note = clean(body.note, 500);
   await t.run(() => db.prepare(`INSERT INTO com_reports (target, uid, created, reason, note) VALUES (?, ?, ?, ?, ?)
-    ON CONFLICT(target, uid) DO UPDATE SET reason = excluded.reason, note = excluded.note, created = excluded.created`).bind(target, u.id, Date.now(), reason, note || null).run());
-  const n = await db.prepare(`SELECT COUNT(*) AS n FROM com_reports WHERE target = ?`).bind(target).first();
+    ON CONFLICT(target, uid) DO UPDATE SET reason = excluded.reason, note = excluded.note, created = excluded.created, done = CASE WHEN done = 0 THEN 0 ELSE 2 END`).bind(target, u.id, Date.now(), reason, note || null).run());
+  // ausgeblendet wird nur von selbst, wenn genug Leute melden, über deren Meldung noch niemand entschieden hat
+  const n = await db.prepare(`SELECT COUNT(*) AS n FROM com_reports WHERE target = ? AND done = 0`).bind(target).first();
   if (u.admin || (n && n.n >= HIDE_AT)) await setHidden(db, target, 1);
   return json({ ok: true });
 }
 const REASONS = ["spam", "abuse", "copyright", "personal", "illegal", "other"];
-// Meldungen für Emder: je Ziel Anzahl, Gründe, Notizen (ohne wer gemeldet hat), Ausschnitt und ob schon ausgeblendet.
+// Offene Meldungen für Emder: je Ziel Anzahl, Gründe, Notizen (ohne wer gemeldet hat), Ausschnitt und ob schon ausgeblendet.
 async function reportList(env) {
   const db = env.ACCOUNTS_DB;
-  const rs = await db.prepare(`SELECT target, uid, created, reason, note FROM com_reports ORDER BY created DESC LIMIT 500`).all();
+  const rs = await db.prepare(`SELECT target, uid, created, reason, note FROM com_reports WHERE done != 1 ORDER BY created DESC LIMIT 500`).all();
   const by = new Map();
   for (const r of rs.results || []) {
     let x = by.get(r.target);
@@ -246,12 +251,14 @@ async function reportList(env) {
     if (r.note && x.notes.length < 5) x.notes.push(r.note);
   }
   const items = [...by.values()].slice(0, 100);
-  for (const x of items) {
+  const rows = items.length ? await db.batch(items.map(x => {
     const m = TGT.exec(x.target);
-    let row = null;
-    if (m[1]) row = await db.prepare(`SELECT id AS post, title AS preview, uname, hidden FROM com_posts WHERE id = ?`).bind(m[2]).first();
-    else if (m[3] === "s") row = await db.prepare(`SELECT post, body AS preview, uname, hidden FROM com_sugs WHERE id = ?`).bind(+m[4]).first();
-    else row = await db.prepare(`SELECT target AS ctarget, body AS preview, uname, hidden FROM com_comments WHERE id = ?`).bind(+m[4]).first();
+    if (m[1]) return db.prepare(`SELECT id AS post, title AS preview, uname, hidden FROM com_posts WHERE id = ?`).bind(m[2]);
+    if (m[3] === "s") return db.prepare(`SELECT post, body AS preview, uname, hidden FROM com_sugs WHERE id = ?`).bind(+m[4]);
+    return db.prepare(`SELECT target AS ctarget, body AS preview, uname, hidden FROM com_comments WHERE id = ?`).bind(+m[4]);
+  })) : [];
+  for (const [i, x] of items.entries()) {
+    const row = rows[i].results[0];
     if (!row) { x.gone = true; continue; }
     x.hidden = !!row.hidden; x.name = row.uname || ""; x.preview = String(row.preview || "").slice(0, 200);
     x.post = row.post || (row.ctarget && row.ctarget.startsWith("p:") ? row.ctarget.slice(2) : "");
@@ -312,7 +319,11 @@ export async function onRequest({ request: req, env, params }) {
     if (a === "hide" && m === "POST") {
       if (!u.admin) return err("forbidden", 403);
       const body = await readJson(req, 500).catch(() => ({}));
-      return (await setHidden(env.ACCOUNTS_DB, String(body.target || ""), body.on ? 1 : 0)) ? json({ ok: true }) : err("bad_target");
+      const target = String(body.target || ""), on = body.on ? 1 : 0, db = env.ACCOUNTS_DB;
+      if (!(await setHidden(db, target, on))) return err("bad_target");
+      // wieder eingeblendet: die bisherigen Meldungen sind entschieden, erst drei neue Leute blenden den Beitrag wieder aus
+      if (!on) await db.prepare(`UPDATE com_reports SET done = 1 WHERE target = ?`).bind(target).run();
+      return json({ ok: true });
     }
     if (a === "inbox") {
       if (!u) return m === "GET" ? json({ n: 0, items: [], login: false }) : err("login", 401);

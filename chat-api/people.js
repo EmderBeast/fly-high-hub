@@ -4,6 +4,7 @@
 // oder über eine Nachrichten-Nummer.
 import { cookie } from "./cookie.js";
 import { take } from "./limit.js";
+import { tokenUser } from "./token.js";
 
 export const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"]; // Emder, sha256 der Konto-ID
 export const HIDE_AT = 3, NEW_MS = 3 * 864e5, REASONS = ["spam", "abuse", "copyright", "personal", "illegal", "other"];
@@ -31,9 +32,9 @@ export const normCode = c => { const s = String(c || "").toUpperCase().replace(/
 
 /** Wer fragt: {id, name, avatar, created, admin, ban}. Client-Token zuerst, sonst das Hub-Cookie (schreibend nur von dieser Seite). */
 export async function userOf(req, env) {
-  const db = env.ACCOUNTS_DB, m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || "");
+  const db = env.ACCOUNTS_DB;
   let row = null;
-  if (m) row = await db.prepare(`SELECT u.id, u.name, u.avatar, u.created FROM client_tokens t JOIN users u ON u.id = t.uid WHERE t.th = ?`).bind(await sha256(m[1])).first();
+  if (/^Bearer\s/.test(req.headers.get("authorization") || "")) row = await tokenUser(req, db);
   else {
     const tok = cookie(req, "hfh_s");
     if (!tok || tok.length > 100) return null;

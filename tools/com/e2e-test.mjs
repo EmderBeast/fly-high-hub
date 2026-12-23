@@ -3,7 +3,7 @@
 // A sieht die Zahl oben in der Leiste, öffnet den Vorschlag und kopiert ihn in den eigenen Account. Dazu Kommentare (Beitrag und Video).
 // Aufruf: node --no-warnings tools/com/e2e-test.mjs [--keep]   (braucht playwright; --keep lässt den Server für Bilder laufen)
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { fileURLToPath } from 'node:url';
-import { DatabaseSync } from 'node:sqlite';
+import { fakeD1 } from '../client/d1.mjs';
 import { createRequire } from 'node:module';
 import { onRequest } from '../../functions/api/com/[[path]].js';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
@@ -11,10 +11,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const SHOTS = process.env.SHOTS || path.join(os.tmpdir(), 'com-shots'); fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---- D1-Nachbau und zwei Sitzungen
-const raw = new DatabaseSync(':memory:');
-const stmt = (sql, args = []) => ({ bind: (...a) => stmt(sql, a), first: async () => raw.prepare(sql).get(...args) ?? null, all: async () => ({ results: raw.prepare(sql).all(...args) }),
-  run: async () => { const r = raw.prepare(sql).run(...args); return { meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } }; } });
-const db = { prepare: sql => stmt(sql), batch: async list => { const out = []; for (const s of list) out.push(await s.run()); return out; } };
+const { db, raw } = fakeD1({ slow: false });
 raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT); CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, created INTEGER, expires INTEGER)`);
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
 const TOK = { a: 'a'.repeat(30), b: 'b'.repeat(30) }, NAME = { a: 'Asker', b: 'Helper' };

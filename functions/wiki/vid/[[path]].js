@@ -23,7 +23,9 @@ const headers = (type, size, etag, from) => {
 };
 
 export async function onRequest({ request, env }) {
-  const url = new URL(request.url), key = decodeURIComponent(url.pathname).replace(/^\/wiki\/vid\//, ""), type = TYPE[key.split(".").pop().toLowerCase()];
+  const url = new URL(request.url);
+  let key; try { key = decodeURIComponent(url.pathname).replace(/^\/wiki\/vid\//, ""); } catch (e) { return none(404, { "Cache-Control": "no-store" }); }   // z. B. "%zz"
+  const type = TYPE[key.split(".").pop().toLowerCase()];
   if (request.method !== "GET" && request.method !== "HEAD") return none(405, { Allow: "GET, HEAD" });
   if (!type) return env.ASSETS.fetch(request);   // Vorschaubilder
   const asset = (method) => env.ASSETS.fetch(new Request(url.origin + url.pathname, { method }));

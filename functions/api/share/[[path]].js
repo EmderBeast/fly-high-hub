@@ -8,6 +8,7 @@
 // Speicher: D1 ACCOUNTS_DB (Tabellen legt die Datei selbst an). Ohne ACCOUNTS_DB: 503 {error:"off"}.
 // Grenzen: Bild 1,5 MB, Team 200 KB, 40 neue Links je Tag und Anschluss (chat-api/limit.js, keine IP gespeichert).
 import { take, anon } from "../../../chat-api/limit.js";
+import { hasRoom } from "../../../chat-api/room.js";
 
 const MAX_IMG = 1.5 * 1024 * 1024, MAX_TEAM = 200 * 1024, PER_DAY = 40;
 const SCHEMA = [
@@ -35,6 +36,7 @@ async function create(req, env, url) {
   }
   const db = env.ACCOUNTS_DB;
   const t = await take(db, await anon(req, db, "share"), "share", PER_DAY); if (!t) return err("limit", 429);
+  if (img && !await hasRoom(db, env, img.length)) mime = img = null;   // der Link geht auch ohne Vorschaubild
   return t.run(async () => {
     for (let i = 0; i < 5; i++) {
       const id = newId();

@@ -9,6 +9,7 @@
 // Matches in ms mitschicken (höchstens 8 Tage alt). allTimeOnly: true setzt nur den Gesamtwert. GET ?kind=cc&week=YYYY-MM-DD (Montag) oder week=now liefert die Woche.
 // Nur für Spieler-IDs, die das Hub-Konto über PUT /api/client/profile eingetragen hat.
 import { sessionUid } from "./tests.js";
+import { tokenUser } from "../../../chat-api/token.js";
 const REGIONS = new Set(["gl", "jp", "pgl", "pjp"]);
 const BOARD = { cc: { max: 1e11, keep: "max" }, peak: { max: 1e7, keep: "last" }, mg: { max: 100, keep: "last" }, peakdef: { max: 100, keep: "last" } };
 const PEAKDEF_MIN = 10;
@@ -32,11 +33,6 @@ let schemaOk = null;
 const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 const err = (m, s = 400) => json({ error: m }, s);
-async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
-async function tokenUser(req, env) {
-  const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
-  try { return await env.ACCOUNTS_DB.prepare(`SELECT uid AS id FROM client_tokens WHERE th = ?`).bind(await sha256(m[1])).first(); } catch (e) { return null; }
-}
 // Optional, compact CC summaries. Accept only numeric game configuration and rally statistics.
 function reviewFields(body) {
   function check(v) { if (!v) throw Error("invalid review"); }
@@ -100,7 +96,7 @@ async function setReview(db,user,body,region,id,value) {
   return result.meta.changes ? json({ok:true}) : err("join_and_select_weekly_best",409);
 }
 async function put(req, env) {
-  const user = await tokenUser(req, env); if (!user) return err("token", 401);
+  const user = await tokenUser(req, env.ACCOUNTS_DB); if (!user) return err("token", 401);
   let body; try { const t = await req.text(); if (t.length > (new URL(req.url).searchParams.has("review") ? 48000 : 2000)) return err("too_big", 413); body = JSON.parse(t); } catch (e) { return err("bad_json"); }
   const kind = String(body.kind || ""), region = String(body.region || ""), game_uid = String(body.game_uid ?? ""), value = +body.value, B = BOARD[kind];
   if (!B && kind !== "club" && kind !== "review") return err("bad_kind");

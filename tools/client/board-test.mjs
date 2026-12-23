@@ -1,17 +1,10 @@
 // Test für Bestenlisten (functions/api/client/board.js) und ihre Discord-Seite (/api/bot/rank, /api/bot/board) ohne wrangler.
 // Aufruf: node tools/client/board-test.mjs
-import { DatabaseSync } from "node:sqlite";
+import { fakeD1 } from "./d1.mjs";
 import { onRequest as board, ccWeek } from "../../functions/api/client/board.js";
 import { onRequest as bot } from "../../functions/api/bot/[[path]].js";
-const raw = new DatabaseSync(":memory:");
-const stmt = (sql, args = []) => ({
-  bind: (...a) => stmt(sql, a),
-  first: async () => raw.prepare(sql).get(...args) ?? null,
-  all: async () => ({ results: raw.prepare(sql).all(...args) }),
-  run: async () => { const r = raw.prepare(sql).run(...args); return { meta: { changes: r.changes } }; }
-});
-const db = { prepare: sql => stmt(sql), batch: async l => { const o = []; for (const s of l) o.push(await s.run()); return o; } };
-raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT)`);
+const { db, raw } = fakeD1({ slow: false });
+raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER)`);
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
 const A = "111111111111111111", B = "222222222222222222", KEY = "k".repeat(40);
 const env = { ACCOUNTS_DB: db, HFH_BOT_KEY: KEY };
@@ -23,7 +16,8 @@ const b = async (p, body, key = KEY) => read(await bot({ env, request: new Reque
 await get("?kind=cc"); // legt die Tabellen an
 const T = { a: "a".repeat(30), b: "b".repeat(30) };
 for (const [t, d, g, n] of [[T.a, A, "1", "Anna"], [T.a, A, "2", "Anna2"], [T.b, B, "3", "Ben"]]) {
-  if (g !== "2") raw.prepare(`INSERT INTO client_tokens (th, uid) VALUES (?, ?)`).run(await sha(t), "d" + d);
+  raw.prepare(`INSERT OR IGNORE INTO users VALUES (?, ?)`).run("d" + d, n);
+  if (g !== "2") raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, ${Date.now()})`).run(await sha(t), "d" + d);
   raw.prepare(`INSERT INTO client_profiles VALUES ('gl', ?, ?, ?, '{}', 0, 0)`).run(g, "d" + d, n);
 }
 const cc = (u, v, x = {}) => put(T[u === "3" ? "b" : "a"], { kind: "cc", region: "gl", game_uid: u, value: v, ...x }), now = Date.now();

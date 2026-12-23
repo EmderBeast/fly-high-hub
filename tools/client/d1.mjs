@@ -2,17 +2,18 @@
 // Betrieb: gleichzeitige Anfragen überholen sich. Damit fällt auf, wenn ein Dienst erst liest und dann schreibt.
 //   const { db, raw, count, fail } = fakeD1();   db = Bindung ACCOUNTS_DB, raw = node:sqlite, count.n = Abfragen (batch zählt als eine)
 //   fail.on = /INSERT INTO x/                    solange gesetzt, scheitern passende Abfragen
+//   fail.size = 450e6                            so groß meldet sich die Datenbank (meta.size_after)
 import { DatabaseSync } from "node:sqlite";
 
 export function fakeD1({ slow = true } = {}) {
-  const raw = new DatabaseSync(":memory:"), count = { n: 0 }, fail = { on: null };
+  const raw = new DatabaseSync(":memory:"), count = { n: 0 }, fail = { on: null, size: 0 };
   const pause = () => slow ? new Promise(r => setTimeout(r, Math.random() * 3)) : null;
-  const meta = r => ({ changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) });
+  const meta = r => ({ changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid), size_after: fail.size });
   // so viele Werte erwartet die Abfrage: "?" zählt weiter, "?5" nennt die Nummer selbst (Texte und Kommentare zählen nicht)
   const wants = sql => { let max = 0; for (const m of sql.replace(/'(?:[^']|'')*'|--.*|\/\*[^]*?\*\//g, "").matchAll(/\?(\d*)/g)) max = m[1] ? Math.max(max, +m[1]) : max + 1; return max; };
   const fits = (sql, args) => { if (args.length !== wants(sql)) throw new Error("D1_ERROR: Wrong number of parameter bindings for SQL query."); return args; };
   const reads = sql => /^\s*(SELECT|WITH|PRAGMA)\b|\bRETURNING\b/i.test(sql);
-  const now = (sql, args) => reads(sql) ? { success: true, results: raw.prepare(sql).all(...fits(sql, args)), meta: {} } : { success: true, results: [], meta: meta(raw.prepare(sql).run(...fits(sql, args))) };
+  const now = (sql, args) => reads(sql) ? { success: true, results: raw.prepare(sql).all(...fits(sql, args)), meta: { size_after: fail.size } } : { success: true, results: [], meta: meta(raw.prepare(sql).run(...fits(sql, args))) };
   const once = async (f, ...sql) => {
     count.n++; await pause();
     if (fail.on && sql.some(s => fail.on.test(s))) throw new Error("D1_ERROR: Test");

@@ -26,6 +26,8 @@
 //   POST /api/acct/delete {confirm:"DELETE"} → Konto mit allen Daten löschen
 
 import { cookies } from "../../../chat-api/cookie.js";
+import { discordBase } from "../../../chat-api/bot.js";
+import { take, anon } from "../../../chat-api/limit.js";
 const COOKIE = "hfh_s", STATE_COOKIE = "hfh_os";
 const SESSION_DAYS = 180;
 const MAX_KEY = 160, MAX_VALUE = 1_000_000, MAX_TOTAL = 10_000_000, MAX_ITEMS = 200, MAX_BACKUPS = 10, ROWS_PER_STMT = 20;
@@ -62,11 +64,6 @@ function randomToken(n = 32) {
 async function sha256(s) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join("");
-}
-// Nur für lokale Tests: Discord-Adressen dürfen auf einen Test-Server auf localhost zeigen, sonst immer discord.com
-function discordBase(env) {
-  const b = env.DISCORD_API_BASE;
-  return b && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(b) ? b : "https://discord.com";
 }
 // Rücksprung nach dem Login: nur eine Adresse auf dieser Seite (#… oder /…), nie fremde Seiten
 // Ausnahmen: Seiten des HFH Client (/client/link/?code=XXXX-XXXX, /client/accounts/) und die Besucher-Übersicht /stats/
@@ -122,6 +119,8 @@ async function callback(req, env, url) {
   if (url.searchParams.get("error")) return fail("cancel");
   const code = url.searchParams.get("code");
   if (!code || !state || url.searchParams.get("state") !== state) return fail("state");
+  // Discord begrenzt Anfragen je Adresse, deshalb fragt der Hub je Anschluss höchstens 30-mal in 10 Minuten (siehe chat-api/bot.js)
+  if (!await take(env.ACCOUNTS_DB, await anon(req, env.ACCOUNTS_DB, "login"), "login", 30, 600e3)) return fail("busy");
   const base = discordBase(env);
   const tr = await fetch(base + "/api/oauth2/token", {
     method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },

@@ -24,6 +24,8 @@
 // SIMDATA_OFF=1 schaltet das Annehmen ab (Client zeigt dann nichts an, er versucht es beim nächsten Match wieder).
 import { cookie } from "../../../chat-api/cookie.js";
 import { take, anon } from "../../../chat-api/limit.js";
+import { tokenUid } from "../../../chat-api/token.js";
+import { hasRoom } from "../../../chat-api/room.js";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_UP = 3_000_000, MAX_RAW = 40_000_000, PART = 1_500_000, MAX_TOTAL = 2_000_000_000, PER_DAY = 40, LIST_MAX = 500;
 // Test-Matches aus "My list" (pm/fr) spielt der Bot die ganze Nacht: eigenes, höheres Tageslimit je Anschluss (20.12.2026,
@@ -59,11 +61,6 @@ const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, header
 const err = (m, s = 400) => json({ error: m }, s);
 async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 
-async function tokenUid(req, db) {
-  const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
-  const r = await db.prepare(`SELECT uid FROM client_tokens WHERE th = ?`).bind(await sha256(m[1])).first().catch(() => null);
-  return r ? r.uid : null;
-}
 async function sessionUid(req, db) {
   const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return null;
   const row = await db.prepare(`SELECT uid, expires FROM sessions WHERE th = ?`).bind(await sha256(tok)).first().catch(() => null);
@@ -75,25 +72,28 @@ async function adminUid(uid, env) {
   return extra.includes(uid) || ADMIN_H.includes(await sha256(uid));
 }
 
-// gzip entpacken (mit Obergrenze) und grob prüfen: Kopfzeile, nur Match-Pakete, keine Klartext-Namensfelder
+// gzip entpacken und Zeile für Zeile prüfen: Kopfzeile, danach nur Match-Pakete. Beim ersten Fehler ist Schluss, der Rest wird gar nicht erst entpackt
 async function inspect(buf) {
-  const rd = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
-  const chunks = []; let n = 0;
+  const rd = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip")).getReader(), dec = new TextDecoder();
+  let bytes = 0, open = [], head = null, lines = 0;
+  const check = s => {
+    if (!s) return "";
+    let o; try { o = JSON.parse(s); } catch (e) { return head ? "line" : "head"; }
+    if (!head) { head = o; return o && o.hfhsim === 1 ? "" : "head"; }
+    const mid = o && (typeof o.mid === "number" ? o.mid : parseInt(o.mid, 16));
+    lines++; return mid >= 0x0300 && mid <= 0x03ff ? "" : "not_match_packet";
+  };
   for (;;) {
-    const { done, value } = await rd.read(); if (done) break;
-    n += value.length; if (n > MAX_RAW) { rd.cancel(); return { error: "too_big" }; }
-    chunks.push(value);
+    const { done, value } = await rd.read(); if (value) bytes += value.length;
+    let bad = bytes > MAX_RAW ? "too_big" : "";
+    const part = (done ? dec.decode() : dec.decode(value, { stream: true })).split("\n");
+    for (let i = 0; i < part.length && !bad; i++) {
+      open.push(part[i]);   // eine Zeile kann über viele Stücke gehen
+      if (i < part.length - 1 || done) { bad = check(open.join("")); open = []; }
+    }
+    if (bad) { rd.cancel().catch(() => null); return { error: bad }; }
+    if (done) return head ? { head, lines } : { error: "head" };
   }
-  const text = new TextDecoder().decode(chunks.length === 1 ? chunks[0] : await new Blob(chunks).arrayBuffer());
-  const lines = text.split("\n").filter(Boolean);
-  let head; try { head = JSON.parse(lines[0]); } catch (e) { return { error: "head" }; }
-  if (!head || head.hfhsim !== 1) return { error: "head" };
-  for (let i = 1; i < lines.length; i++) {
-    let o; try { o = JSON.parse(lines[i]); } catch (e) { return { error: "line" }; }
-    const mid = typeof o.mid === "number" ? o.mid : parseInt(o.mid, 16);
-    if (!(mid >= 0x0300 && mid <= 0x03ff)) return { error: "not_match_packet" };
-  }
-  return { head, lines: lines.length - 1 };
 }
 
 async function upload(req, env, db) {
@@ -108,11 +108,13 @@ async function upload(req, env, db) {
   if (buf.length > MAX_UP || buf.length < 20 || buf[0] !== 0x1f || buf[1] !== 0x8b) return err("format");
   const dup = await db.prepare(`SELECT id FROM client_simdata WHERE mh = ?`).bind(mh).first();
   if (dup) return json({ ok: true, dup: true });
+  if (!await hasRoom(db, env, buf.length)) return err("full", 507);
+  // erst zählen, dann entpacken. Eine Datei, die kein Match ist, zählt mit
+  const test = TEST_KINDS.includes(kind), t = await take(db, await anon(req, db, "simdata"), test ? "simdata-test" : "simdata", test ? PER_DAY_TEST : PER_DAY);
+  if (!t) return err("limit", 429);
   let chk; try { chk = await inspect(buf); } catch (e) { return err("format"); }
   if (chk.error) return err(chk.error);
   if (chk.head.kind !== kind || chk.lines < 1) return err("kind");
-  const test = TEST_KINDS.includes(kind), t = await take(db, await anon(req, db, "simdata"), test ? "simdata-test" : "simdata", test ? PER_DAY_TEST : PER_DAY);
-  if (!t) return err("limit", 429);
   const ver = String(req.headers.get("x-hfh-version") || "").replace(/[^\w.\-]/g, "").slice(0, 20);
   const parts = Math.ceil(buf.length / PART), sv = await server(req, db);
   // Eintrag und Daten in einem Zug, alles oder nichts: ein Eintrag ohne Daten gälte als hochgeladen und der Client schickte das Match nie wieder.
