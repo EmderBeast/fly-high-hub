@@ -1,7 +1,7 @@
 // Test für die Statusseite, Teil Dienst: functions/api/status.js, functions/api/bot/alive.js, chat-api/status.js und das Zählen der
 // Fehler in functions/api/_middleware.js. Ohne Netz: D1 als node:sqlite (tools/client/d1.mjs), Seiten als Ersatz für ASSETS.
 // Aufruf: node tools/status/dienst-test.mjs
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fakeD1, sha256 } from "../client/d1.mjs";
 import { onRequest as alive } from "../../functions/api/bot/alive.js";
 import { onRequest as schutz } from "../../functions/api/_middleware.js";
@@ -219,6 +219,10 @@ for (const first of ["Aufruf", "Lebenszeichen"]) { // Datenbank war eine Stunde 
   ok(s.p.err.n === 65 && st(s.p.err) === "warn/many", "viele Fehler zur selben Zeit: alle gezählt, Hinweis", s.p.err);
   jobs.length = 0; await many(400, () => call("/api/com/list", new Response("", { status: 500 }))); await Promise.all(jobs);
   const n = w.raw.prepare(`SELECT n FROM status_err WHERE grp = 'com'`).get().n; s = await w.get(); ok(n === 200 && s.p.err.min === true, "Obergrenze je Stunde und Gruppe: " + n + ", die Anzeige sagt „mindestens“", s.p.err);
+  // ein neuer Dienst soll in Emders Übersicht mit Namen stehen und nicht unter „other“
+  const names = readdirSync(new URL("../../functions/api", import.meta.url), { recursive: true }).map(f => String(f).replaceAll("\\", "/")).filter(f => f.endsWith(".js") && !f.startsWith("_")).map(f => f.replace(/(\/\[\[path\]\])?\.js$/, ""));
+  const v = world(); await v.get(); for (const d of names) await call("/api/" + d + "/x", new Response("", { status: 500 }), v.env); await Promise.all(jobs);
+  const lost = names.filter(d => !v.raw.prepare(`SELECT 1 FROM status_err WHERE grp = ?`).get(d)); ok(names.length > 20 && !lost.length, `jeder der ${names.length} Dienste wird unter seinem Namen gezählt` + (lost.length ? ". In GROUPS (chat-api/status.js) eintragen: " + lost.join(", ") : ""));
   w.raw.exec(`UPDATE status_err SET hour = hour - 23`); s = await w.get(); ok(s.p.err.n === 205, "vor 23 Stunden: zählt noch", s.p.err);
   w.raw.exec(`UPDATE status_err SET hour = hour - 1`); s = await w.get(); ok(s.p.err.n === 0 && st(s.p.err) === "ok/ok", "älter als 24 Stunden: zählt nicht mehr", s.p.err);
 }
