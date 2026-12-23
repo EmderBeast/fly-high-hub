@@ -207,13 +207,11 @@
       cj.forEach(r => r.s.forEach(id => id && inC.add(id))); pj.def.concat(pj.atk).forEach(t => t.s.concat(t.e || [], t.bench || [], [t.li]).forEach(id => id && inP.add(id)));
       return { cb, pb, inC, inP };
     })() : null;
-    // Dein Stand heute (k = cc, def, atk): das stärkere Team aus beiden Listen. Von diesem einen Wert aus zählt jeder Gewinn, und er steht als
-    // "heute" im Text. jp: Das Team steht nur in der JP-Liste. Dann zählt sie auch für nachher, sonst wäre ein noch besseres Team von dort
-    // kein Gewinn. Sonst zählt sie nur für Karten, die die Global-Liste nicht kennt.
+    // Das stärkste Team mit den Karten aus x dazu (k = cc, def, atk), immer aus beiden Listen; jp: es steht nur in der JP-Liste. heute = ohne
+    // neue Karte. Von diesem einen Wert aus zählt jeder Gewinn, und er steht als "heute" im Text.
     const val = (k, r) => !r ? 0 : k === 'cc' ? r.v : r.sc, gl = (k, x) => k === 'cc' ? ccBest(x) : pkBest(k, x), ja = (k, x) => k === 'cc' ? J.cb(x) : J.pb(k, x);
     const better = (k, a, b) => val(k, b) > val(k, a) ? { v: val(k, b), r: b, jp: true } : { v: val(k, a), r: a, jp: false };
-    const heute = {}; ['cc', 'def', 'atk'].forEach(k => { heute[k] = better(k, gl(k), J && ja(k)); });
-    const after = (k, x) => better(k, gl(k, x), J && (heute[k].jp || [...x].some(id => !(k === 'cc' ? inCC : inPeak).has(id))) ? ja(k, x) : null);
+    const after = (k, x) => better(k, gl(k, x), J && ja(k, x)), heute = { cc: after('cc'), def: after('def'), atk: after('atk') };
     // was eine einzelne Karte bringt; ccJp/pkJp: gemessen mit Teams aus Japan (ohne Gewinn: die Global-Liste kennt die Karte nicht)
     const gains = id => {
       const x = new Set([id]), a = {}, d = {}; ['cc', 'def', 'atk'].forEach(k => { a[k] = after(k, x); d[k] = a[k].v - heute[k].v; });
@@ -228,7 +226,9 @@
     const ccValue = pick => after('cc', pick).v, pkValue = pick => (after('def', pick).v + after('atk', pick).v) / 2;
     const ccPlan = optimize(cands, money, goal, now, ccValue), pkPlan = optimize(cands, money, goal, now, pkValue);
     const both = optimize(cands, money, goal, now, pick => ccValue(pick) + pkValue(pick));
-    const desc = (p, value) => p ? { pick: [...p.pick], v: value(p.pick), d: value(p.pick) - value(new Set()), steps: p.sim.steps, spent: p.sim.spent } : null;
+    // short: Es gäbe einen lohnenden Plan, nur das Guthaben reicht nicht (dieselbe Suche noch einmal ohne Grenze)
+    const desc = (p, value) => p ? { pick: [...p.pick], v: value(p.pick), d: value(p.pick) - value(new Set()), steps: p.sim.steps, spent: p.sim.spent,
+      short: !p.pick.size && optimize(cands, Object.assign({}, money, { dia: 1e12 }), goal, now, value).pick.size > 0 } : null;
     R.cands = info;
     const close = base ? [] : cr.map(r => ({ r, miss: [...new Set(r.s.filter(id => id && !has(id)))] })).sort((a, b) => a.miss.length - b.miss.length || b.r.v - a.r.v).slice(0, 3);
     R.cc = { base, baseV, complete: !!base, close, now: heute.cc, jpBase: heute.cc.jp ? heute.cc.v : null, plan: desc(ccPlan, ccValue), best: ccValue(new Set(cands.map(c => c.id))) };
@@ -441,8 +441,8 @@
     };
     const line = (x, first, second) => `${nm(x.id)} (${when(x)}): ${[first(x), second(x)].filter(Boolean).join(' ')}${price(x)}`;
     const planTxt = (pl, mode) => {
-      const cc = mode === 'cc', helps = R.cands.some(x => cc ? x.cc >= MIN_GAIN : x.pDef >= MIN_PEAK || x.pAtk >= MIN_PEAK);
-      if (!pl || !pl.pick.length) return t('Zieh jetzt nichts und spar weiter. ', 'Pull nothing now and keep saving. ') + (helps ? t('Für die Karten, die dir helfen, reicht dein Guthaben noch nicht.', 'Your savings are not enough yet for the cards that help you.')
+      const cc = mode === 'cc';
+      if (!pl || !pl.pick.length) return t('Zieh jetzt nichts und spar weiter. ', 'Pull nothing now and keep saving. ') + (!pl || pl.short ? t('Für die Karten, die dir helfen, reicht dein Guthaben noch nicht.', 'Your savings are not enough yet for the cards that help you.')
         : t('Keine kommende Karte macht dein Team spürbar stärker.', 'No upcoming card makes your team noticeably stronger.'));
       const steps = pl.steps.map(s => {
         const x = R.cands.find(y => y.id === s.id), w = x ? when(x) + ', ' : '', z = num(s.pulls, t('Zug', 'pull'), t('Züge', 'pulls'));

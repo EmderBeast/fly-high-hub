@@ -55,11 +55,13 @@
   // Ein Team zählt als spielbar, wenn die 6 Startspieler da sind (Libero und Wechsel verändern den CC-Score kaum bzw. stehen extra).
   // Unterschiede um 1 % liegen in der Messgenauigkeit der Tierliste -> erst ab 1 % als Gewinn zeigen
   const MIN_GAIN = 1;
-  function ccPlan(reg, O) {
+  // jetzt = R.cc.now bzw. R.peak.now von „Worauf sparen?“ (me/sparen.js): Steht dein bestes Team nur in der JP-Liste (jp), ist es auch hier das beste
+  const ausJp = (jetzt, has) => jetzt && jetzt.jp ? [Object.assign({}, jetzt.r, { jp: true, miss: [], missB: [...new Set((jetzt.r.e || []).filter(id => id && !jetzt.r.s.includes(id) && !has(id)))] })] : [];
+  function ccPlan(reg, O, jetzt) {
     const L = D.cc[reg] || [], has = id => O.has(id);
     const rows = L.filter(x => x[1] !== 'L').map(x => ({ id: x[0], t: x[1], v: x[2], b: x[3], best: x[4], s: x[5], e: x[6], li: x[7], main: x[8], per: x[9] || {},
       miss: x[5].filter(id => id && !has(id)), missB: [...new Set(x[6].filter(id => id && !x[5].includes(id) && !has(id)))] }));
-    const ok = rows.filter(r => !r.miss.length).sort((a, b) => b.v - a.v);
+    const ok = ausJp(jetzt, has).concat(rows.filter(r => !r.miss.length).sort((a, b) => b.v - a.v));
     const best = ok[0] || null, base = best ? best.v : 0;
     const gain = new Map();
     rows.forEach(r => { if (r.miss.length !== 1) return; const id = r.miss[0], g = gain.get(id); if (r.v > base + MIN_GAIN && (!g || r.v > g.r.v)) gain.set(id, { id, r, d: r.v - base }); });
@@ -68,17 +70,17 @@
     const close = best ? [] : rows.slice().sort((a, b) => a.miss.length - b.miss.length || b.v - a.v).slice(0, 3);
     return { best, alt: ok.slice(1).filter(r => r.s.slice().sort().join() !== (best && best.s.slice().sort().join())).slice(0, 2), gains, near, close, base };
   }
-  function peakPlan(reg, O) {
+  function peakPlan(reg, O, jetzt) {
     const has = id => O.has(id), want = reg === 'gl' ? 1 : 0;
-    const pick = list => {
+    const pick = (list, k) => {
       const rows = list.filter(t => t.g === want).map(t => Object.assign({}, t, { miss: t.s.filter(id => id && !has(id)), missB: [...new Set(t.e.filter(id => id && !t.s.includes(id) && !has(id)))] }));
-      const ok = rows.filter(r => !r.miss.length).sort((a, b) => b.sc - a.sc);
+      const ok = ausJp(jetzt && jetzt[k], has).concat(rows.filter(r => !r.miss.length).sort((a, b) => b.sc - a.sc));
       const best = ok[0] || null, base = best ? best.sc : 0, gain = new Map();
       // Emder 15.12.: Vorschläge immer für CC UND Peak -> auch hier die eine Karte, die dein bestes Peak-Team am meisten hebt
       rows.forEach(r => { if (r.miss.length !== 1) return; const id = r.miss[0], g = gain.get(id); if (r.sc > base + MIN_GAIN && (!g || r.sc > g.r.sc)) gain.set(id, { id, r, d: r.sc - base }); });
       return { best, base, gains: [...gain.values()].sort((a, b) => b.d - a.d), close: best ? null : rows.sort((a, b) => a.miss.length - b.miss.length || b.sc - a.sc)[0] || null, top: rows.slice().sort((a, b) => b.sc - a.sc)[0] || null };
     };
-    return { def: pick(D.peak.def || []), atk: pick(D.peak.atk || []) };
+    return { def: pick(D.peak.def || [], 'def'), atk: pick(D.peak.atk || [], 'atk') };
   }
 
   // ---------------------------------------------------------------- Bausteine
@@ -122,19 +124,19 @@
         <div class="row"><button type="button" class="btn pri" data-go="#scan/account">🗂️ ${T('Meine Karten öffnen', 'Open My cards')}</button><button type="button" class="btn" data-go="#scan/app">📱 ${T('App: Konto aus dem Spiel', 'App: account from the game')}</button></div></div>`;
       return;
     }
-    const cp = ccPlan(reg, O), pk = peakPlan(reg, O);
-    let tz = '';
+    let tz = '', R = null;
     if (window.HFHSave) try {
-      const I = saveInputs(), R = HFHSave.plan(D, { reg, O: I.O, sk: I.sk, res: I.res, perDay: I.perDay, goal: I.goal, peakF: I.peakF, ccF: I.ccF });
+      const I = saveInputs(); R = HFHSave.plan(D, { reg, O: I.O, sk: I.sk, res: I.res, perDay: I.perDay, goal: I.goal, peakF: I.peakF, ccF: I.ccF });
       const say = (pl, isCC) => !pl ? T('nichts bezahlbar', 'nothing affordable') : !pl.pick.length ? T('sparen', 'save') : pl.pick.map(name).map(esc).join(' + ') + (isCC ? ` (${pl.d >= 0 ? '+' : ''}${pc(pl.d)})` : ` (${pl.d >= 0 ? '+' : ''}${num(pl.d)}${T(' Pp.', ' pts')})`);
       tz = `<div class="box hi row"><span>🐷 <b>${T('Worauf sparen?', 'What to save for?')}</b> CC: <b>${say(R.cc.plan, 1)}</b> · Peak: <b>${say(R.peak.plan, 0)}</b></span><span class="sp"></span><button type="button" class="btn sm pri" data-go="#me/save">${T('Ganzer Plan', 'Full plan')}</button></div>`;
     } catch (e) { console.warn('save', e); }
+    const cp = ccPlan(reg, O, R && R.cc.now), pk = peakPlan(reg, O, R && R.peak.now), jpNote = r => r.jp ? ' · ' + T('gemessen mit JP-Teams', 'measured with JP teams') : '';
     let h = head1 + imp + tz + `<div class="row" style="margin:4px 0 8px">${regSeg()}<label class="chk"><input type="checkbox" id="nrChk"${P.nr ? ' checked' : ''}> ${T('N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned')}</label><span class="sp"></span><span class="small muted">${n} ${T('Karten', 'cards')}${srcTxt ? ' · ' + srcTxt : ''} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>`;
     // CC
     h += `<h2>🏐 ${T('Dein bestes Club-Contest-Team', 'Your best Club Contest team')}</h2>`;
     if (cp.best) {
       const r = cp.best;
-      h += `<div class="box hi"><div class="row"><div><div class="big">${pc(r.v)}</div><div class="small muted">${T('des stärksten Teams im Spiel', 'of the strongest team in the game')} (${reg === 'gl' ? 'Global' : 'JP'}, ${T('Mittel der 4 Boss-Specialties', 'average of the 4 boss specialties')})</div></div><span class="sp"></span>
+      h += `<div class="box hi"><div class="row"><div><div class="big">${pc(r.v)}</div><div class="small muted">${T('des stärksten Teams im Spiel', 'of the strongest team in the game')} (${reg === 'gl' ? 'Global' : 'JP'}, ${T('Mittel der 4 Boss-Specialties', 'average of the 4 boss specialties')})${jpNote(r)}</div></div><span class="sp"></span>
         <button type="button" class="btn pri" data-cc="best">▶ ${T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
         <div class="bar" style="margin:10px 0 4px"><i style="width:${Math.max(3, Math.min(100, r.v))}%"></i></div>
         ${teamHtml(r.s, r.e, r.li, O, { note: T(`Das eigene Bestteam von <b>${esc(name(r.id))}</b> (Hauptangreifer ${esc(name(r.main))}). Je Boss: ${perHtml(r.per)}.`, `<b>${esc(name(r.id))}</b>’s own best team (main scorer ${esc(name(r.main))}). Per boss: ${perHtml(r.per)}.`) + (r.missB.length ? ' ' + T(`Für die Wechsel fehlen dir ${r.missB.map(name).join(', ')} – ohne sie etwas weniger.`, `You’re missing ${r.missB.map(name).join(', ')} for the subs – a bit less without them.`) : '') })}
@@ -178,7 +180,7 @@
     const t = p.best || p.close; if (!t) return `<div class="box"><b>${k === 'def' ? T('Abwehr', 'Defense') : T('Angriff', 'Attack')}</b><p class="muted small">${T('Keine Daten', 'No data')}</p></div>`;
     const lab = k === 'def' ? T('Abwehr (Defense)', 'Defense') : T('Angriff (Attack)', 'Attack');
     const val = k === 'def' ? T('hält', 'holds') : T('gewinnt', 'wins');
-    return `<div class="box${p.best ? ' hi' : ''}" style="padding:12px"><div class="row"><b>${lab}</b><span class="sp"></span><span class="good"><b>${pc(t.sc)}</b> ${val}</span></div>
+    return `<div class="box${p.best ? ' hi' : ''}" style="padding:12px"><div class="row"><b>${lab}</b><span class="sp"></span><span class="good"><b>${pc(t.sc)}</b> ${val}</span></div>${t.jp ? `<p class="small muted">${T('gemessen mit JP-Teams', 'measured with JP teams')}</p>` : ''}
       ${p.best ? '' : `<p class="small warn">${T('Fehlt dir noch', 'Still missing')}: ${t.miss.map(name).join(', ')}</p>`}
       ${teamHtml(t.s, t.e, t.li, O)}${t.spec ? `<p class="small muted">Specialty: ${esc(t.spec)}${p.top && p.top !== t ? ' · ' + T('bestes Team der Meta', 'best meta team') + ': ' + pc(p.top.sc) : ''}</p>` : ''}</div>`;
   }
@@ -337,7 +339,7 @@
       const seite = (k, lab) => { const d = pl[k] - heute[k].v; return pl[k] > 0 ? `${lab} <b${d >= 0.05 ? ' class="good"' : ''}>${pc(pl[k])}</b>${d >= 0.05 ? ` (${heute[k].v > 0 ? pp(d) : T('erstes Team', 'first team')})` : ''}` : ''; };
       let rec;
       if (!pl) rec = `<p class="warn">${T('Kein Banner ist mit deinen Diamanten bezahlbar.', 'No banner is affordable with your diamonds.')}</p>`;
-      else if (!pl.pick.length) rec = `<p><b>${T('Spar lieber.', 'Better save.')}</b> ${T('Keine kommende Karte macht dein bestes Team spürbar stärker (ab 1 %).', 'No upcoming card makes your best team noticeably stronger (1% or more).')}</p>`;
+      else if (!pl.pick.length) rec = `<p><b>${T('Spar lieber.', 'Better save.')}</b> ${pl.short ? T('Für die Karten, die dir helfen, reicht dein Guthaben noch nicht.', 'Your savings are not enough yet for the cards that help you.') : T('Keine kommende Karte macht dein bestes Team spürbar stärker (ab 1 %).', 'No upcoming card makes your best team noticeably stronger (1% or more).')}</p>`;
       else rec = `<p><b>${T('Empfehlung', 'Recommendation')}:</b> ${pl.pick.map(id => `<b>${esc(name(id))}</b>`).join(' + ')} → ${isCC ? `<b class="good">${pc(pl.v)}</b> (${pl.d >= 0 ? '+' : ''}${pc(pl.d)})` : [seite('def', T('Abwehr', 'defense')), seite('atk', T('Angriff', 'attack'))].filter(Boolean).join(' · ')}</p><ol class="small">${steps(pl)}</ol>`;
       const val = c => isCC ? c.cc : (c.pDef + c.pAtk) / 2;
       const rows = R.cands.slice().sort((a, b) => val(b) - val(a)).map(c => {

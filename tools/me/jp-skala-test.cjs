@@ -57,13 +57,25 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
   ok(hat(x, '77.3', '60.0') && ohne(x, '68.7', '38.7') && /erstes Angriffsteam/.test(x.de) && /first attack team/.test(x.en), 'erstes Angriffsteam: kein Mittel aus 77,3 % und 0 %');
   x = lauf({ def: [pk(0, B, 71.9), pk(1, mit(2), 74)] }, B, { wish: [2] });
   ok(x.r.wish.length === 1 && hat(x, '74.0', '71.9') && ohne(x, '145.9'), 'Wunschkarte ohne Termin: 74 statt 71,9 %, nicht 145,9 %');
+
+  // Warum "zieh jetzt nichts"? Entweder das Guthaben reicht nicht, oder nichts hilft
+  const arm = /reicht dein Guthaben noch nicht/, nichts = /Keine kommende Karte macht dein Team/, geld = dia => ({ res: { diamonds: dia, spTickets: 0, pity: 0 } });
+  x = lauf({ def: [pk(1, A, 50), pk(1, [1, ...A.slice(1)], 51)], atk: [pk(1, A, 50)], gl: [cc(A, 80)] }, A, geld(9e6));
+  ok(!x.r.peak.plan.pick.length && nichts.test(x.de) && !arm.test(x.de), '9 Millionen Diamanten und nur +1 % in der Abwehr: Es liegt nicht am Guthaben');
+  x = lauf({ gl: [cc(A, 80), cc([1, ...A.slice(1)], 95)] }, A, geld(100));
+  ok(!x.r.cc.plan.pick.length && x.r.cc.plan.short && arm.test(x.de.split('Peak:')[0]), '100 Diamanten und eine Karte, die 15 % bringt: Es liegt am Guthaben');
+  // eine Karte, die beide Listen kennen, macht ein JP-Team vollständig: Sie allein ist der Plan, ohne eine zweite, die nichts beiträgt
+  const zwei = daten({ gl: [cc(A, 80), cc([2, ...A.slice(1)], 81)], jp: [cc(mit(2), 66), cc([1, 2, ...B.slice(2)], 40)] });
+  zwei.rel.gl.push(['2027-01-07T07:00', '2027-01-21T06:59', 'SP', {}, [2]]);
+  const z = S.plan(zwei, konto([...A, ...B.slice(1)]));
+  ok(z.cc.plan.pick.join() === '2' && f1(z.cc.plan.v) === '99.0' && f1(z.cands.find(c => c.id === 2).cc) === '19.0', `Karte aus beiden Listen: Plan ${z.cc.plan.pick.map(id => 'K' + id).join(' + ') || 'leer'}, allein +${f1(z.cands.find(c => c.id === 2).cc)}`);
 }
 
 // ---------------------------------------------------------------- 4. Bestteams als Konto, dazu die Karten, die zu einem JP-Team noch fehlen: Kein Plan verspricht mehr, als geht
 {
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length, inGl = x => mean(['r', 'p', 'q', 'b'].map(o => x[9][o] * top[o]));
   const best = has => Math.max(0, ...D.cc.gl.filter(x => x[1] !== 'L' && x[5].every(id => !id || has(id))).map(x => x[2]), ...D.cc.jp.filter(x => x[1] !== 'L' && x[5].every(id => !id || has(id))).map(inGl));
-  const neu = new Set(S.upcoming(D, 'gl', NOW).map(c => c.id)), viel = [], heute = [], satz = []; let n = 0, mitJp = 0;
+  const neu = new Set(S.upcoming(D, 'gl', NOW).map(c => c.id)), viel = [], heute = [], satz = [], unnuetz = []; let n = 0, mitJp = 0;
   const cards = x => [...x[5], ...x[6], x[7]].filter(Boolean);
   // jede Rechnung dauert etwa 0,1 s: darum jedes 9. Bestteam mit jedem 9. JP-Team, das eine kommende Karte braucht
   const G = D.cc.gl.filter(x => x[1] !== 'L').filter((x, i) => i % 9 === 0), JN = D.cc.jp.filter(x => x[1] !== 'L' && x[5].some(id => neu.has(id)));
@@ -74,6 +86,7 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
     if (Math.abs(r.cc.now.v - ist) > 0.11 || pl && Math.abs(pl.v - pl.d - ist) > 0.11) heute.push(`${wer}: ${f1(r.cc.now.v)} statt ${f1(ist)}`);
     if (pl && pl.v > kann + 0.11) viel.push(`${wer}: ${f1(pl.v)} statt ${f1(kann)}`);
     if (pl && pl.pick.some(id => r.cands.some(c => c.id === id && c.ccJp))) mitJp++;
+    if (pl) pl.pick.forEach(weg => { if (best(id => O.has(id) || id !== weg && pl.pick.includes(id)) > kann - 0.4) unnuetz.push(`${wer}: ${D.cards[weg][0]}`); });
     // jede Zahl hinter "instead of" ist der Stand von heute, keine Siegquote liegt über 100 %
     const t = S.text(D, r, 'en'), von = re => [...t.matchAll(re)].map(m => +m[1]), nah = (a, v) => a.every(z => Math.abs(z - v) < 0.051);
     if (!nah(von(/In CC your best team then reaches [\d.]+% instead of ([\d.]+)%/g), r.cc.now.v) || !nah(von(/holds? [\d.]+% instead of ([\d.]+)%/g), r.peak.now.def.v) || !nah(von(/wins [\d.]+% instead of ([\d.]+)%/g), r.peak.now.atk.v)
@@ -81,6 +94,7 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
   }
   const liste = a => a.length ? ` (${a.length}: ${a.slice(0, 3).join('; ')})` : '';
   ok(!viel.length && mitJp > 100, `${n} Konten, ${mitJp} Pläne mit Karten, die es hier noch nicht gibt: keiner verspricht zu viel${liste(viel)}`);
+  ok(!unnuetz.length, `kein Banner im Plan, der nichts beiträgt${liste(unnuetz)}`);
   ok(!heute.length, `der Gewinn zählt immer vom besten Team von heute, egal aus welcher Liste${liste(heute)}`);
   ok(!satz.length, `in jedem Text steht überall derselbe Stand von heute${liste(satz)}`);
 }
