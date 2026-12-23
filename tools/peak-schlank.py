@@ -17,7 +17,11 @@ jedem neuen Peak-Stand vom PC einmal laufen lassen:
    Browser lädt sie einmal. Alte Adressen /peak/img/x/… leitet _redirects weiter; eine Datei, die noch in peak/img/x/ liegt, wäre
    dadurch verdeckt, das Skript räumt sie um.
 
-2. Änderungsprotokoll (HFH.CHANGELOG, 0,45 MB Text): wandert unverändert nach peak/data/changelog.<hash>.js. Die Peak-Seite zeigt es
+2. Halbbilder der Karten: einzeln aus wiki/img/half/<id>.webp (gleiche Größe wie die Zelle im Sammelbild) statt aus 21 Sammelbildern mit je
+   8 Spielern. Eine Aufstellung lädt damit ihre 14 Karten statt 6 Bilder zu je 115 KB. Das Skript stellt nur die Tabelle HFH.HALF um;
+   ein Spieler ohne Einzelbild bleibt im Sammelbild (peak/img/half-*.webp).
+
+3. Änderungsprotokoll (HFH.CHANGELOG, 0,45 MB Text): wandert unverändert nach peak/data/changelog.<hash>.js. Die Peak-Seite zeigt es
    nirgends, nur tools/wissen/extra.cjs liest es. Die Versionsnummer (HFH.VERSION) bleibt in der Seite.
 
 Der 3D-Zeichner peak-3d.js holt Modelle, Halle und Bewegungen aus /3d/, gemeinsam mit der CC-Seite (tools/gemeinsam.py).
@@ -25,7 +29,7 @@ Der 3D-Zeichner peak-3d.js holt Modelle, Halle und Bewegungen aus /3d/, gemeinsa
 Ändert sich ein ausgelagerter Teil, bekommt er einen neuen Namen; der alte Name führt in _redirects zum neuen Stand. Findet das Skript
 eine Stelle in einem neuen Stand nicht mehr, bleibt der betreffende Teil, wie er ist, und das Skript sagt es.
 """
-import hashlib, base64, glob, os, re, sys
+import hashlib, base64, glob, json, os, re, struct, sys
 
 sys.dont_write_bytecode = True
 import gemeinsam
@@ -41,6 +45,12 @@ EXT = {'webp': 'webp', 'png': 'png', 'jpeg': 'jpg', 'jpg': 'jpg', 'gif': 'gif', 
 RE = re.compile(r'data:image/(webp|png|jpeg|jpg|gif);base64,([A-Za-z0-9+/=]+)')
 REL = re.compile(r'(?<![\w/.-])img/x/(?=[0-9a-f]{12}\.\w)')
 BASE_OLD, BASE_NEW = "HFH.IMG = Object.assign({base: 'img/'},", "HFH.IMG = Object.assign({base: '/cc/img/'},"
+
+# --- Halbbilder einzeln (Stand 4.63.293): Tabelle in art.js; bei einem Einzelbild ist das Bild so groß wie die Zelle, darum „|| 1“
+HALF_DIR = os.path.join(ROOT, '..', 'wiki', 'img', 'half')
+HALF_RE = re.compile(r'^HFH\.HALF = (\{"base":"([^"]*)","rw":[\d.]+),"atl":(\[\[.*?\]\]),"map":(\{.*?\}),("xy":\{.*\}\});$', re.M)
+HALF_NOTE = "// peak-schlank: einzeln aus /wiki/img/half/<id>.webp statt aus den Sammelbildern (gleiche Größe wie die Zelle)\n"
+HALF_CODE = [('f(x / (AW - w) * 100)', 'f(x / (AW - w || 1) * 100)'), ('f(y / (AH - h) * 100)', 'f(y / (AH - h || 1) * 100)')]
 
 # --- Änderungsprotokoll (Stand 4.63.293)
 CL_A = '\nHFH.CHANGELOG = [\n'
@@ -140,7 +150,52 @@ def adressen3d():
     print('peak-3d.js: ' + ('Adressen nicht gefunden (Skript anpassen): ' + ' | '.join(missing) if missing else 'umgestellt auf /3d/' if neu else 'holt schon aus /3d/'))
 
 
-# ---------------------------------------------------------------- 2. Änderungsprotokoll
+# ---------------------------------------------------------------- 2. Halbbilder
+def masse(path):
+    """Breite und Höhe einer WebP-Datei (None = gibt es nicht)."""
+    if not os.path.exists(path):
+        return None
+    with open(path, 'rb') as f:
+        b = f.read(64)
+    if b[12:16] == b'VP8X':
+        return 1 + int.from_bytes(b[24:27], 'little'), 1 + int.from_bytes(b[27:30], 'little')
+    if b[12:16] == b'VP8L':
+        v = int.from_bytes(b[21:25], 'little')
+        return (v & 0x3fff) + 1, (v >> 14 & 0x3fff) + 1
+    return tuple(x & 0x3fff for x in struct.unpack('<HH', b[26:30]))
+
+
+def halbbilder(s):
+    """HFH.HALF von den Sammelbildern auf Einzelbilder umstellen und prüfen, dass es jedes Bild in der richtigen Größe gibt."""
+    m = HALF_RE.search(s)
+    if not m or not all(s.count(a) + s.count(b) == 1 for a, b in HALF_CODE):
+        print('Halbbilder: Code-Stellen nicht gefunden, bleiben Sammelbilder (Skript an den neuen Stand anpassen)')
+        return s
+    atl, karten = json.loads(m.group(3)), json.loads(m.group(4))
+    if m.group(2) == 'img/':
+        neu, wo, rest = [], {}, 0
+        for i, (a, x, y, w, h) in karten.items():
+            if masse(os.path.join(HALF_DIR, i + '.webp')) == (w, h):
+                eintrag, x, y = [i + '.webp', w, h], 0, 0
+            else:                                        # kein Einzelbild: weiter aus dem Sammelbild
+                eintrag, rest = ['../../../peak/img/' + atl[a][0]] + atl[a][1:], rest + 1
+            if eintrag not in neu:
+                neu.append(eintrag)
+            wo[i] = [neu.index(eintrag), x, y, w, h]
+        j = lambda o: json.dumps(o, separators=(',', ':'))
+        s = s[:m.start()] + HALF_NOTE + 'HFH.HALF = ' + m.group(1).replace('"base":"img/"', '"base":"/wiki/img/half/"') + f',"atl":{j(neu)},"map":{j(wo)},{m.group(5)};' + s[m.end():]
+        for a, b in HALF_CODE:
+            s = s.replace(a, b)
+        print(f'Halbbilder: {len(wo) - rest} Karten einzeln, {rest} weiter aus Sammelbildern')
+        return s
+    weg = [f for f, w, h in atl if masse(os.path.normpath(os.path.join(HALF_DIR, f))) != (w, h)]
+    if weg:
+        offen.append('Halbbilder fehlen oder haben eine andere Größe: ' + ', '.join(weg[:8]))
+    print('Halbbilder: ' + (offen[-1] if weg else 'schon einzeln, alle da'))
+    return s
+
+
+# ---------------------------------------------------------------- 3. Änderungsprotokoll
 def changelog(s):
     """Die Liste HFH.CHANGELOG in eine eigene Datei. Fehlt eine Stelle: nichts tun."""
     a = s.find(CL_A)
@@ -164,6 +219,7 @@ def main():
     s = lies(HTML)
     vorher = len(s.encode('utf8'))
     s = bilder(s, 'index.html')
+    s = halbbilder(s)
     s = changelog(s)
     schreib(HTML, s)
     adressen3d()
