@@ -21,6 +21,7 @@
 .rt th, .rt td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(36,72,90,.6); vertical-align: top; }
 .rt th { color: var(--ink-3); font-weight: 600; font-size: 12px; } .rt td.num, .rt th.num { text-align: right; white-space: nowrap; }
 .rt tr.en td { background: rgba(245,197,66,.08); } .rt tr.at td { background: var(--accent-soft); }
+.rt th small { display: block; font-size: 12px; font-weight: 500; white-space: nowrap; }
 .rtw { overflow-x: auto; }
 .ans { font-size: 15px; margin: 10px 0 4px; } .ans b { color: var(--gold); }
 .why { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }

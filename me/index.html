@@ -7,7 +7,7 @@
 <title>For you – Fly High Hub</title>
 <meta name="description" content="Haikyu!! FLY HIGH: your best Club Contest and Peak team from the cards you own, the one card that helps you most, which banner is worth it for your account, JP cards coming to Global, the weekly meta report and leaderboards.">
 <link rel="canonical" href="https://fly-high-hub.pages.dev/#me/for-you">
-<link rel="stylesheet" href="me.css?v=7">
+<link rel="stylesheet" href="me.css?v=8">
 </head>
 <body>
 <div class="app">
@@ -15,6 +15,7 @@
     <div class="brand"><b data-t="brand">For you</b><small data-t="brandSub">tips for your account</small></div>
     <button type="button" data-tab="for-you" aria-current="page"><span class="ic" aria-hidden="true">✨</span><span data-t="navMe">For you</span></button>
     <button type="button" data-tab="save"><span class="ic" aria-hidden="true">🐷</span><span data-t="navSave">What to save for?</span></button>
+    <button type="button" data-tab="pick"><span class="ic" aria-hidden="true">☝️</span><span data-t="nav:pick">Which SP?</span></button>
     <button type="button" data-tab="banners"><span class="ic" aria-hidden="true">🎟️</span><span data-t="navBan">Banner worth</span></button>
     <button type="button" data-tab="jp-preview"><span class="ic" aria-hidden="true">🗾</span><span data-t="navJp">JP preview</span></button>
     <button type="button" data-tab="meta"><span class="ic" aria-hidden="true">📰</span><span data-t="navMeta">Meta report</span></button>
@@ -24,6 +25,7 @@
   <main class="mainc">
     <section id="pg-for-you" class="page"></section>
     <section id="pg-save" class="page" hidden></section>
+    <section id="pg-pick" class="page" hidden></section>
     <section id="pg-banners" class="page" hidden></section>
     <section id="pg-jp-preview" class="page" hidden></section>
     <section id="pg-meta" class="page" hidden></section>
@@ -32,10 +34,11 @@
   </main>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="data.js?v=2"></script>
+<script src="data.js?v=4"></script>
 <script src="../scan/konto.js?v=6"></script>
-<script src="sparen.js?v=2"></script>
+<script src="sparen.js?v=3"></script>
 <script src="club-review.js?v=2"></script>
-<script src="app.js?v=9"></script>
+<script src="pick.js?v=1"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

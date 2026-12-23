@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Baut me/data.js für die Seiten "For you", Banner-Rechner und JP-Vorschau (15.12.2026).
 // Quelle: cc/index.html (Tierliste v2 = eigenes Bestteam je Karte, Bestteams, Kartenliste), peak/ (Peak-Meta + Ergebnisse),
-// wiki/lib/release.js (Banner Global/JP). Nach jedem neuen CC-/Peak-Stand oder Release-Plan neu laufen lassen:
-//   node tools/me/build.cjs
+// wiki/lib/release.js (Banner Global/JP), reso/data.js (Resonanz-Stufen). Nach jedem neuen CC-/Peak-Stand, Release-Plan oder
+// Resonanz-Lauf neu laufen lassen:   node tools/me/build.cjs
 'use strict';
 const fs = require('fs'), path = require('path');
 const L = require('./lib.cjs');
@@ -74,13 +74,31 @@ const relOut = {
   relOut.lag = Math.round(lag);
 }
 
-// ---- Sparplan (15.12.2026): Resonance-Swap-Listen aus den Spieltabellen + Resonanz-Wert je Spieler in jedem Bestteam
-// tools/me/resswap.json = resonancereplacementconf.json; tools/me/reso.json = tools/me/reso.cjs (CC) + tools/me/preso.cjs (Peak)
+// ---- Kartenlisten stehen überall in der Reihenfolge des Global-Release-Plans (wiki/lib/relorder.js). Fertig sortiert, damit me/ die
+// großen Release-Daten nicht laden muss.
+global.HFH_REL = REL;
+relOut.order = require('../../wiki/lib/relorder.js').hfhRelOrder().filter(id => cards[id] && ['SP', 'UR', 'SSR'].includes(cards[id][1]));
+
+// ---- Sparplan (15.12.2026): Resonance-Swap-Listen aus den Spieltabellen (tools/me/resswap.json = resonancereplacementconf.json)
 const opt = p => { try { return JSON.parse(rd(p)); } catch (e) { return null; } };
 const swap = opt('tools/me/resswap.json');
-const reso = opt('tools/me/reso.json');
 
-const out = { made: iso(now).slice(0, 10), cards, cc: ccOut, peak: peakOut, rel: relOut, swap, reso };
+// ---- Resonanz-Stufen (23.12.2026): die Messung der Resonanz-Seite (reso/data.js, tools/reso), jede Karte in ihrem eigenen Bestteam.
+// Je Karte die Werte für R1..R6. CC: Score in % des Scores mit max Skills. Peak: Punkte Siegquote gegen max Skills, Angriff (a) und
+// Abwehr (d) getrennt. Karten, bei denen Resonanz "fast egal" ist (Unterschiede im Messrauschen), haben nur einen Wert: 100 bzw. 0.
+// Am Ende gleiche Werte fallen weg, es gilt dann der letzte.
+const RESO = L.wikiVar(rd('reso/data.js'), 'RESO') || { cc: {}, peak: [] };
+const kurz = a => { a = a.map(r1); while (a.length > 1 && a[a.length - 1] === a[a.length - 2]) a.pop(); return a; };
+const steps = {
+  ver: RESO.ver, date: RESO.date,
+  cc: Object.fromEntries(['gl', 'jp'].map(reg => [reg, Object.fromEntries((RESO.cc[reg] || []).map(x => [x.id, x.flat ? [100] : kurz(x.lv.map(l => l.p))]))])),
+  pk: Object.fromEntries((RESO.peak || []).map(x => [x.id, Object.fromEntries(['a', 'd'].filter(k => x.sides[k]).map(k => [k, x.flat ? [0] : kurz(x.sides[k].lv.map(l => l.dw))]))]))
+};
+
+// ---- "Welche SP soll ich nehmen?" (23.12.2026): was EINE Kopie bringt, je nach Größe des Kontos (tools/me/wahl-messen.cjs)
+const pick = opt('tools/me/wahl.json');
+
+const out = { made: iso(now).slice(0, 10), cards, cc: ccOut, peak: peakOut, rel: relOut, swap, steps, pick };
 const js = '// erzeugt von tools/me/build.cjs – nicht von Hand ändern\nwindow.HFHME = ' + JSON.stringify(out) + ';\n';
 fs.mkdirSync(path.join(ROOT, 'me'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'me', 'data.js'), js);
