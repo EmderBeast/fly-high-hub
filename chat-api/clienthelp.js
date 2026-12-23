@@ -90,8 +90,12 @@ const older = (v, than) => verCmp(v, than) === -1;
 
 // ---------- Datenschutz: alles, was nach Namen/IDs aussieht, raus ----------
 const PRIVATE_IP = /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.)/;
-export function scrubText(t) {
-  return String(t)
+// So schreibt der Client seine Instanz in die Diagnose. Nur der Name geht weg: ohne adb/adbDebug rät die Hilfe zum Falschen
+const INSTANCE = /^(\s*(?:LDPlayer |BlueStacks )?Instance ).*?( #\d+ [\w.:-]+(?: (?:running|adb|adbDebug|root)=\w+)+).*$/gm;
+// kind: "log" = Bericht und Logs, "question" = was der Nutzer tippt (Sätze wie "Instance does not start" bleiben ganz),
+// "answer" = Antwort der KI: sie kennt nur den gesäuberten Bericht, "Account: Profile öffnen" ist dort kein Name
+export function scrubText(t, kind = "log") {
+  let s = String(t)
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, " ")
     .replace(/\b(Bearer|Bot|token|secret|key|authorization)([\s:="']+)[\w.\-+/=]{16,}/gi, "$1$2[secret]")
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]")
@@ -99,11 +103,12 @@ export function scrubText(t) {
     .replace(/(\/(?:home|Users)\/)[^/\s"']+/g, "$1<user>")
     .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, ip => (PRIVATE_IP.test(ip) ? ip : "[ip]"))
     .replace(/\b[A-Za-z0-9_\-]{40,}\b/g, "[secret]")
-    .replace(/\b\d{8,}\b/g, "[id]")
-    // "Instance <Name> #0 emulator-5554 running=True adb=False adbDebug=1": nur der Name geht weg, den Rest braucht checkReport()
-    .replace(/^(\s*(?:(?:LDPlayer|BlueStacks)\s+)?Instance\s*[:=]?\s+)(?!running|stopped|not\b|none\b|-)(\S.*)$/gmi,
-      (line, head, rest) => head + "<instance>" + ((/ #\d+ \S+ running=\w+\b.*$/.exec(rest) || [""])[0]))
-    .replace(/\b(instance|account|friend|player|user(?:name)?|nick(?:name)?|Instanz|Konto|Freund|Spieler)(\s*[:=]\s*)(?!(?:127\.0\.0\.1)?:\d)(["']?)[^\s,;"'|)\]]{2,40}\3/gi, "$1$2<$1>");
+    .replace(/\b\d{8,}\b/g, "[id]");
+  if (kind === "log") s = s.replace(INSTANCE, "$1<instance>$2")
+    .replace(/^(\s*(?:(?:LDPlayer|BlueStacks)\s+)?Instance\s*[:=]?\s+)(?!<instance> #|running|stopped|not\b|none\b|-)(\S.*)$/gmi, "$1<instance>");
+  if (kind !== "answer") s = s.replace(/\b(instance|account|friend|player|user(?:name)?|nick(?:name)?|Instanz|Konto|Freund|Spieler)(\s*[:=]\s*)(["']?)([^\s,;"'|)\]]{2,40})\3/gi,
+    (all, word, sep, q, value) => (/^instance$/i.test(word) && /^(?:127\.0\.0\.1)?:\d{1,5}$/.test(value) ? all : `${word}${sep}<${word}>`));   // "Proxy in the instance: 127.0.0.1:8082"
+  return s;
 }
 const MAX_STR = 20000;
 export function scrubReport(r, depth = 0) {
@@ -190,11 +195,12 @@ export function checkReport(r, ctx = {}) {
     const played = s.launcher_state === "running" && s.capture_on !== false && s.garena_hud_on !== false;
     if (s.target && s.target !== "garena") add("bs_server", "BlueStacks works with Garena (official) only", "Choose \"Garena (official)\" in the server field next to PLAY. The test server and Japan need LDPlayer 9 or 14.");
     else if (w.adb_switch === false) add("bs_adb_off", "ADB is switched off in BlueStacks", "Close BlueStacks completely and press PLAY: the client switches ADB on by itself. By hand: BlueStacks Settings (gear) → Advanced → Android Debug Bridge (ADB) → on → Save changes.");
-    else if (s.instance_running && (w.adb === false || w.adb !== true && s.adb_ok === false)) add("bs_no_answer", "BlueStacks does not answer over ADB", "Close BlueStacks completely, open it again and press PLAY.");
+    else if (!s.instance_running) { /* zu: mehr weiß der Client nicht, PLAY öffnet es */ }
+    else if (w.adb === false || w.adb !== true && s.adb_ok === false) add("bs_no_answer", "BlueStacks does not answer over ADB", "Close BlueStacks completely, open it again and press PLAY.");
     else if (w.booted === false) add("bs_booting", "BlueStacks is still starting", "Wait until its home screen shows, then press PLAY. The very first start takes some minutes.");
     else if (w.game === false) add("bs_game", "The game is not installed in this BlueStacks instance", "Open the Play Store in BlueStacks, sign in with your Google account, install Haikyu!! FLY HIGH, then press PLAY.");
-    else if (w.app === 0) add("bs_app", "The free app \"Fly High Hub\" is missing in BlueStacks", "Press PLAY: the client installs it (BlueStacks needs internet). By hand: open fly-high-hub.pages.dev/app in BlueStacks, install version 2.6.4 or newer and press PLAY again.");
-    else if (typeof w.app === "number" && w.app < 21) add("bs_app_old", "The app \"Fly High Hub\" in BlueStacks is too old", "Press PLAY: the client updates it (BlueStacks needs internet). By hand: open fly-high-hub.pages.dev/app in BlueStacks and install version 2.6.4 or newer.");
+    else if (w.app === 0) add("bs_app", "The free app \"Fly High Hub\" is missing in BlueStacks", "Press PLAY again: the client downloads the app to this PC (internet needed) and installs it in BlueStacks by itself. If that fails, restart BlueStacks and the PC and press PLAY once more; after that post it in #client-feedback.");
+    else if (typeof w.app === "number" && w.app < 21) add("bs_app_old", "The app \"Fly High Hub\" in BlueStacks is too old", "Press PLAY again: the client downloads the new version to this PC (internet needed) and installs it by itself. If that fails, restart BlueStacks and the PC and press PLAY once more; after that post it in #client-feedback.");
     else if (w.vpn_allowed === false) add("bs_vpn", "The app \"Fly High Hub\" in BlueStacks may not use its local VPN yet", "Press PLAY and confirm the VPN question in BlueStacks with OK (only the first time).");
     else if (played && w.vpn_on === false) add("bs_vpn_off", "The connection from BlueStacks to this PC is off", "Press PLAY again. If another VPN app runs in BlueStacks, switch it off: Android allows only one VPN at a time.");
     else if (played && w.to_pc === false) add("bs_way", "The way from BlueStacks to this PC is gone (it ends when BlueStacks restarts)", "Press PLAY again, the client sets it up anew.");

@@ -33,7 +33,7 @@ export async function onRequest({ request: req, env }) {
     else if (req.method === "POST") {
       const t = await req.text(); if (t.length > 4000) return err("too_big", 413);
       let b; try { b = JSON.parse(t || "{}"); } catch (e) { return err("bad_json"); }
-      did = String((b && b.discord) || ""); question = scrubText(String((b && b.question) || "").slice(0, 500)).trim();
+      did = String((b && b.discord) || ""); question = scrubText(String((b && b.question) || "").slice(0, 500), "question").trim();
     } else return err("method", 405);
     if (!validDiscord(did)) return err("bad_discord");
     const uid = "d" + did;

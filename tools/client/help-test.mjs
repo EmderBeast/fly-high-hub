@@ -3,7 +3,7 @@
 // Echte KI (kostet ein paar Cent, braucht ANTHROPIC_API_KEY): node tools/client/help-test.mjs --live
 import { DatabaseSync } from "node:sqlite";
 import http from "node:http";
-import { onRequest as help } from "../../functions/api/client/help.js";
+import { onRequest as help, cleanReport } from "../../functions/api/client/help.js";
 import { onRequest as botHelp } from "../../functions/api/bot/help.js";
 import { scrubText, scrubReport, checkReport, verCmp } from "../../chat-api/clienthelp.js";
 
@@ -98,6 +98,8 @@ ok(checkReport({ client: { version: "0.9.0", public: false }, status: {}, mylist
   ok(ids(rep({}, { target: "private-gl" })) === "bs_server", "BlueStacks: Test-Server geht dort nicht");
   const closed = rep({}, { instance_running: false, game_running: false }); closed.status.bluestacks = { adb_switch: true, port: 6555, adb: false };
   ok(ids(closed) === "", "BlueStacks zu: kein Fund");
+  Object.assign(closed.status.bluestacks, { booted: false, game: false, app: 0, vpn_allowed: false });
+  ok(ids(closed) === "", "BlueStacks zu: auch mit leeren Angaben dahinter kein Fund: " + ids(closed));
   const all = [rep({ adb: false }), rep({ vpn_on: false }), rep({ screen: "1280x1024" }, { relay_running: false }, { mylist: { enabled: true, status: "x" } })]
     .flatMap(r => checkReport(r, { stable: "1.2.63" })).map(f => f.title + " " + f.fix).join("\n");
   ok(!/LDPlayer/.test(all) && /BlueStacks Settings → Display/.test(all) && /Close the game in BlueStacks/.test(all), "BlueStacks: kein LDPlayer-Rat");
@@ -112,7 +114,11 @@ ok(!/Fakeacc1|Fakeperson|Fakefriend99|85\.12|987654321|fake@example|abcdefghijkl
 ok(scrubText("Instance Fakeacc1 Two #0 emulator-5554 running=True adb=False adbDebug=1 root=1") === "Instance <instance> #0 emulator-5554 running=True adb=False adbDebug=1 root=1"
   && scrubText("Instance Fake #3 Name") === "Instance <instance>" && scrubText("BlueStacks Instance Fakeacc1") === "BlueStacks Instance <instance>", "Instanz-Zeile: Name weg, ADB-Angaben bleiben");
 ok(scrubText("Proxy in the instance: 127.0.0.1:8082") === "Proxy in the instance: 127.0.0.1:8082" && scrubText("Proxy in the instance: :0") === "Proxy in the instance: :0"
-  && scrubText("BlueStacks 5.22.297 build 1001 C:\\Program Files") === "BlueStacks 5.22.297 build 1001 C:\\Program Files" && scrubText("in the instance: Fakeacc1, x") === "in the instance: <instance>, x", "Proxy und Fassung des Emulators bleiben lesbar");
+  && scrubText("player: :5Bob") === "player: <player>" && scrubText("BlueStacks 5.22.297 build 1001 C:\\Program Files") === "BlueStacks 5.22.297 build 1001 C:\\Program Files" && scrubText("in the instance: Fakeacc1, x") === "in the instance: <instance>, x", "Proxy und Fassung des Emulators bleiben lesbar");
+ok(["running man", "not mine", "Bob #3 Smith", "Zwerg könig"].every(n => scrubText("Instance " + n + " #0 emulator-5554 running=True adb=True adbDebug=1 name=Bob account Bob") === "Instance <instance> #0 emulator-5554 running=True adb=True adbDebug=1"), "Instanz-Zeile: jeder Name geht weg, auch was dahinter steht");
+{ const asks = ["BlueStacks instance does not show up next to PLAY, what can I do?", "Instance does not start"], says = "1. **Account:** open Profile\nBlueStacks instance is closed: press PLAY and wait.";
+  ok(asks.every(q => cleanReport({ question: q }).question === q) && scrubText("my account: Bob123 cannot log in", "question") === "my account: <account> cannot log in", "Frage des Nutzers bleibt ganz, Namen darin nicht");
+  ok(scrubText(says, "answer") === says && scrubText("mail a@b.de, 85.12.34.56", "answer") === "mail [email], [ip]", "Antwort der KI bleibt ganz"); }
 ok(/192\.168\.0\.12/.test(sc) && /LDPlayer9/.test(sc) && /1\.2\.28/.test(sc), "Scrub lässt lokale IP, LDPlayer-Pfad, Version");
 
 // --- Client-Knopf ---

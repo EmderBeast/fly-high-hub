@@ -71,7 +71,7 @@ export async function stableVersion(env, req) {
 export function cleanReport(b) {
   const r = scrubReport(Object.assign({}, b, { history: undefined }));
   delete r.history;
-  r.question = scrubText(String(b.question || "").slice(0, MAX_Q)).trim();
+  r.question = scrubText(String(b.question || "").slice(0, MAX_Q), "question").trim();
   r.lang = /^[a-z]{2}(-[A-Za-z]{2})?$/.test(String(b.lang || "")) ? String(b.lang).slice(0, 2).toLowerCase() : "";
   let s = JSON.stringify(r);
   // zu groß: zuerst Logs, dann diag kürzen (Enden behalten, dort steht der Fehler)
@@ -84,7 +84,7 @@ export function cleanReport(b) {
   if (s.length > MAX_REPORT) { delete r.logs; r.diag = typeof r.diag === "string" ? r.diag.slice(-3000) : r.diag; }
   return r;
 }
-const cleanHistory = h => (Array.isArray(h) ? h : []).slice(-2).map(x => ({ q: scrubText(String((x && x.q) || "").slice(0, MAX_Q)), a: scrubText(String((x && x.a) || "").slice(0, 2500)) }));
+const cleanHistory = h => (Array.isArray(h) ? h : []).slice(-2).map(x => ({ q: scrubText(String((x && x.q) || "").slice(0, MAX_Q), "question"), a: scrubText(String((x && x.a) || "").slice(0, 2500), "answer") }));
 
 // ---------- KI ----------
 export async function askHelp(env, { report, findings, history, stable, via, cost }) {
@@ -111,7 +111,7 @@ Answer in the language of the question${question ? "" : ` (empty, so use lang "$
     messages: [{ role: "user", content: [{ type: "text", text }] }]
   }, { cost });
   if (d.stop_reason === "refusal") return "";
-  return scrubText((d.content || []).filter(b => b.type === "text").map(b => b.text).join("").trim());
+  return scrubText((d.content || []).filter(b => b.type === "text").map(b => b.text).join("").trim(), "answer");
 }
 
 // ---------- Speichern / Limits (gezählt wird in chat-api/limit.js, vor der Anfrage an die KI) ----------
