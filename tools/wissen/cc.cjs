@@ -18,7 +18,9 @@ function grab(src, mark) {
   return vm.runInNewContext("(" + src.slice(from, i + 1) + ")", {});
 }
 
-module.exports = (dir) => {
+// release = Erscheinungstage je Karte (wiki.cjs, aus dem Release-Plan)
+module.exports = (dir, release = []) => {
+  const REL = new Map(release.map((r) => [r.id, r]));
   const rd = (f) => fs.readFileSync(path.join(dir, f), "utf8");
   const page = rd("cc/index.html"), version = page.match(/HFH\.VERSION = '([\d.]+)'/)[1];
   const c = {}; c.window = c; vm.createContext(c);
@@ -70,6 +72,8 @@ Genaue Aufstellung, Wechsel-Zeitpunkte, Potentials und Coach stehen im Simulator
       L.push(`${R} own best team (vs ${SP[x.best]}, ${pc(x.per[x.best][0])}): ${sub ? "start" : "court"} ${t.s.map(nm).join(", ")}${sub ? `; after the subs ${t.e.map(nm).join(", ")}` : ""}; libero ${t.li ? nm(t.li) + " for " + t.lf : "none"}${(t.bench || []).length ? `; bench ${t.bench.map(nm).join(", ")}` : ""}; main scorer ${nm(t.main)}.`);
       if (x.spot != null && x.v - x.spot >= 1) L.push(`${R}: only put on his best slot of the best team he would reach ${pc(x.spot)}; his own team gets ${pc(x.v - x.spot)} more.`);
     }
+    const r = REL.get(+id) || {};
+    if (!list.some((x) => x.reg === "gl")) L.push(`No Global rank: he was not on Global when the list was made. ${r.gl ? `Global release: ${r.gl}` : r.glEst ? `Not on Global yet, estimated ≈ ${r.glEst}` : "No Global date yet"}. What he brings there: "CC value for Global: ${nm(id)}".`);
     L.push(`Ranks: S ${RANK.S}, A ${RANK.A}, B ${RANK.B}, C ${RANK.C}, D ${RANK.D}, E ${RANK.E}, F ${RANK.F} of the best team (own best team, average of the four opponents). To test him (upgrades, numbers, why) use own_team_of = ${nm(id)}.`);
     chunks.push({ kind: "tiertest", title: `${nm(id)} CC tier test`, keys: `${nm(id)} cc tier list test rank why ranked ranking warum own best team ${c.pos}`.toLowerCase(), text: L.join("\n") });
   }
@@ -134,5 +138,34 @@ Genaue Aufstellung, Wechsel-Zeitpunkte, Potentials und Coach stehen im Simulator
       text: `Why these CC potentials for ${nm(p.id)} (role ${p.r}; from the maths and his skills, his own values in a neutral team; numbers = gain on the value of all his actions). Guide build: ${build(p.b.r4)}.\n` + why.map((x) => "- " + x[2]).join("\n") });
   }
   const best = (reg, k) => grab(page, `BEST_B_${reg.toUpperCase()}_${k.toUpperCase()}`);
-  return { version, teams, tier, chunks, best, dates: { tier: T.date, pot: P.date } };
+
+  // ---------- SSR, SR und R in den heutigen Bestteams und die SSR-Memories dort (für fest/16-ssr-cc.md) ----------
+  // Von Hand geschrieben waren diese Sätze nach jeder Teamsuche falsch, darum kommen sie aus den Aufstellungen.
+  const inTeam = {}, worn = {}, mem = new Map(c.HFH_RAW.memories.map((m) => [m.id, m]));
+  let teamCount = 0;
+  for (const [reg, regName] of [["g", "Global"], ["jp", "JP"]]) for (const [o, opp] of [["r", "Receive"], ["p", "Power"], ["q", "Quick"], ["b", "Block"]]) {
+    const t = best(reg, o), subs = t.subs || [], where = `${regName} gegen ${opp}`; teamCount++;
+    const role = (id, slot) => {
+      const out = subs.find((x) => x.out === id), into = subs.find((x) => x.in === id);
+      if (slot === "L") return `Libero`;
+      if (slot) return `startet auf Position ${slot}, ${out ? `geht nach Ballwechsel ${out.afterRally} raus` : "bleibt das ganze Match"}`;
+      if (!into) return "nur auf der Bank";
+      return `kommt nach Ballwechsel ${into.afterRally} rein${out && out.afterRally > into.afterRally ? ` und geht nach Ballwechsel ${out.afterRally} wieder raus` : ""}`;
+    };
+    for (const [slot, q] of [...Object.entries(t.slots), ["L", t.libero], ...(t.bench || []).map((x) => ["", x])]) {
+      if (!q) continue;
+      const card = byId.get(+q.id), m = q.memory && mem.get(q.memory.id);
+      if (["SSR", "SR", "R", "N"].includes(card.rarity)) (inTeam[q.id] = inTeam[q.id] || []).push(`${where}: ${role(q.id, slot)}`);
+      if (m && m.rarity === "SSR") { const w = worn[m.id] = worn[m.id] || { teams: new Set(), by: new Set() }; w.teams.add(where); w.by.add(nm(q.id)); }
+    }
+  }
+  const order = { SSR: 0, SR: 1, R: 2, N: 3 };
+  const lower = `## SSR, SR und R in den heutigen besten CC-Teams (aus den Aufstellungen des Simulators ${version})\n` +
+    Object.keys(inTeam).sort((a, b) => order[byId.get(+a).rarity] - order[byId.get(+b).rarity] || inTeam[b].length - inTeam[a].length)
+      .map((id) => `- ${nm(id)} (${byId.get(+id).rarity} ${byId.get(+id).pos}): ${inTeam[id].join("; ")}`).join("\n") +
+    `\nAlle anderen SSR stehen in keinem der ${teamCount} besten Teams.\n\n## SSR-Memories in den heutigen besten CC-Teams\n` +
+    Object.entries(worn).sort((a, b) => b[1].teams.size - a[1].teams.size)
+      .map(([id, w]) => `- ${mem.get(+id).name.replace(/[^:]*$/, title)} (${mem.get(+id).pos}): in ${w.teams.size} von ${teamCount} Teams, auf ${[...w.by].join(", ")}`).join("\n");
+  const jpRank = (id) => { const x = (per[id] || []).find((q) => q.reg === "jp"); return x ? `${x.x.t === "L" ? "Libero" : x.x.t}${x.x.t === "L" ? ` Platz ${x.rk}` : ""} (${D(x.x.v)})` : ""; };
+  return { version, teams, tier, chunks, best, lower, jpRank, dates: { tier: T.date, pot: P.date } };
 };
