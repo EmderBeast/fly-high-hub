@@ -229,7 +229,7 @@
       const act = ls.get('hfh:konto:active', null), k = konten.find(x => act && x.id === act.id) || konten[0];
       try { const r = await fetch('/api/client/konto?id=' + k.id, { credentials: 'same-origin' }); if (r.ok) kontoCap = await r.json(); } catch (e) { kontoCap = null; }
     }
-    if (cur === 'for-you') renderMe(); else if (cur === 'save') renderSave();
+    if (cur === 'for-you') renderMe(); else if (cur === 'save') renderSave(); else if (mod()) PAGES[cur]();   // Skill-Stufen aus dem Konto kommen erst jetzt
   }
 
   // ---------------------------------------------------------------- Banner-Wert
@@ -251,7 +251,7 @@
     if (!list.length) h += `<div class="empty">${T('Keine Banner im Plan.', 'No banners in the plan.')}</div>`;
     list.forEach(b => {
       const run = b[0] <= now, nm = (b[3] && (de ? b[3].de : b[3].en)) || b[2];
-      h += `<div class="ban${run ? ' now' : ''}"><h3><span class="pill ${run ? 'now' : 'soon'}">${run ? T('läuft', 'live') : inDays(days(b[0]))}</span>${esc(nm)}<span class="small muted">${esc(b[2])} · ${fmtDate(b[0])} – ${fmtDate(b[1])}</span></h3><div class="list">`;
+      h += `<div class="ban${run ? ' now' : ''}"><h3><span class="pill ${run ? 'now' : 'soon'}">${run ? T('läuft', 'live') : inDays(days(b[0]))}</span>${esc(nm)}<span class="small muted">${esc(b[2])} · ${fmtDate(b[0])} – ${fmtDate(b[1])}</span></h3>${b[2] === 'SP-Auswahl' ? `<p><button type="button" class="btn" data-go="#me/pick">☝️ ${T(`Welche der ${b[4].length} SP soll ich nehmen?`, `Which of the ${b[4].length} SPs should I pick?`)}</button></p>` : ''}<div class="list">`;
       b[4].forEach(id => {
         const c = card(id), g = gmap.get(id), has = O.has(id), tl0 = (D.cc[reg] || []).find(x => x[0] === id);
         const tj = !tl0 && reg === 'gl' ? (D.cc.jp || []).find(x => x[0] === id) : null, tl = tl0 || tj;

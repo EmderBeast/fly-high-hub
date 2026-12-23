@@ -502,6 +502,30 @@
       ],
       "must": "\\b(3|5|7|9|11)\\b|skill level|skill-stufe",
       "never": "(one|1|every|each) (more |extra |further )?cop(y|ies) (is|=|gives|raises) (\\+ ?1|one|a|its) resonance"
+    },
+    {
+      "id": "select-banner-which-sp",
+      "date": "2026-12-23",
+      "title": "Which SP should I pick from the box of the select banner (Supreme Select Recruit)?",
+      "answer": "You get one copy, so it depends on your cards. Club Contest: with Korai (Winter Sports) at R4 take Hirugami (Winter Sports); if this copy completes Korai's R4, take Korai; otherwise a strong setter, Kenma (Term-End) or Oikawa (School Festival). Peak: Kenma (Term-End) or Kuroo (Fireworks Festival). For both modes: Kenma. Tap your SPs here: https://fly-high-hub.pages.dev/#me/pick",
+      "sure": "sim",
+      "proof": "Sample accounts with 0, 6, 16 and 27 SPs, the cards of the box added with one copy each, and for full teams the card on R1 in its own best team (CC simulator 4.63.322, Peak against the measured Global teams).",
+      "more": [
+        "Club Contest, accounts without a strong setter: one copy of Kenma (Term-End) gives about +18 to +43 % score, Oikawa (School Festival) about +17 to +34 %. Both are setters: if you have one of them, the other one adds much less.",
+        "Hirugami (Winter Sports) needs Korai Hoshiumi (Winter Sports) at R4 (7 copies). Next to him one copy gives about +56 to +66 % in Club Contest. While Korai is below R4 it was 0 % in small and medium accounts and about +6 % in an account with all 27 SPs. Reason: from R4 on Korai's block counts as an Ultimate, and Hirugami shortens the cooldown of players with a block Ultimate.",
+        "Korai Hoshiumi (Winter Sports) with 1 copy is weaker in Club Contest than the best replacement, and up to R3 he is no real gain. Completing his R4 is the biggest single step: about +35 to +45 % in small and medium accounts, about double the score in an account with all 27 SPs.",
+        "Peak, points of win rate, average of attack and defense: without any SP Kenma (Term-End) and Kuroo (Fireworks Festival) give about +23 each and Iwaizumi (School Festival) about +14. In a full team Kuroo gives about +14, Kenma +13 and Hirugami (Winter Sports) +12.",
+        "The box comes at pull 200 of the banner (30,000 diamonds or SP tickets). The banner runs until January 20, 2027."
+      ],
+      "keys": "selector selection auswahlbanner auswahlbox wahlbox auswahl wunsch choose choice chosen take free any 27 cards 200 pulls pull zug züge 30000 diamonds best good first beste beide both modes club contest cc peak korai hoshiumi hirugami kenma oikawa kuroo tetsuro sachiro empfehlung recommendation welche nehmen soll wählen",
+      "ask": [
+        "which SP should I pick from the select banner",
+        "what should I choose at 200 pulls on Supreme Select Recruit",
+        "best SP from the select box for Club Contest and Peak",
+        "should I take Hirugami or Korai from the SP select box",
+        "Welche SP soll ich aus der Auswahlbox nehmen?"
+      ],
+      "must": "kenma|me/pick"
     }
   ]
 }

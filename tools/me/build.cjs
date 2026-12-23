@@ -95,7 +95,10 @@ const steps = {
   pk: Object.fromEntries((RESO.peak || []).map(x => [x.id, Object.fromEntries(['a', 'd'].filter(k => x.sides[k]).map(k => [k, x.flat ? [0] : kurz(x.sides[k].lv.map(l => l.dw))]))]))
 };
 
-const out = { made: iso(now).slice(0, 10), cards, cc: ccOut, peak: peakOut, rel: relOut, swap, steps };
+// ---- "Welche SP soll ich nehmen?" (23.12.2026): was EINE Kopie bringt, je nach Größe des Kontos (tools/me/wahl-messen.cjs)
+const pick = opt('tools/me/wahl.json');
+
+const out = { made: iso(now).slice(0, 10), cards, cc: ccOut, peak: peakOut, rel: relOut, swap, steps, pick };
 const js = '// erzeugt von tools/me/build.cjs – nicht von Hand ändern\nwindow.HFHME = ' + JSON.stringify(out) + ';\n';
 fs.mkdirSync(path.join(ROOT, 'me'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'me', 'data.js'), js);
