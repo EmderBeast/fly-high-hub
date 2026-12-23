@@ -28,6 +28,14 @@ Peak gehoben (22.12.2026, Emder: „Jetzt heben“): Peak rechnet jetzt auch mit
 
 Wiki und Match Guess umgestellt (22.12.2026, Emder: „Beide umstellen“): `wiki/lib/engine.js` kommt aus `sim/core/` (vorher Stand Ende November; Wertung von 13 der 167 Karten 0,4 bis 7 % höher, Coach Stufe 15 zählt 10.820 statt 13.867, wie im CC-Simulator). Match Guess (`tools/matchguess/mg.cjs`) hat keine eigene Motor-Kopie mehr und liest bei jedem Lauf die Peak-Seite; die Kopie vom 28.11. (`tools/matchguess/sim/`) steht in der Git-Historie. Nachgerechnet an den 11 Tagen mit Ergebnis (9. bis 19.12., je 4000 Matches): beide Stände tippen jeden Tag dieselbe Seite (9 von 11 richtig), Prozentzahl bis 16 Punkte anders. Schon gezeigte Prognosen bleiben stehen.
 
+## Peak-Seite: zuerst nur der erste Blick (23.12.2026)
+`peak/index.html` war mit allen Daten, Ansichten und Bildern eine einzige große Datei. Jetzt lädt sie zuerst nur, was die gewünschte Unterseite zeigt: bis zur ersten Zeichnung der Aufstellung 680 KB statt 1.670 KB. **Nach jeder Änderung an `peak/index.html`, `peak-meta-*.js` oder `peak-sub-fix.js` und nach jedem neuen Peak-Stand einmal `python3 tools/peak-schlank.py`** (mehrfach schadet nicht; was es tut, steht in seinem Kopf).
+- **Daten** liegen in `peak/data/` mit Prüfsumme im Namen: Spieldaten (`raw`), fertig zusammengerechnete Meta-Teams (`meta`), Buff-Bilder (`buff`), Änderungsprotokoll (`changelog`). Den Grundstand der Meta-Teams ändert man in `peak/peak-meta-base.js`. Werkzeuge lesen die Seite über `tools/peak/seite.cjs`, dort steht alles wieder an seinem alten Platz; ein neues Werkzeug bitte genauso.
+- **Teile** (Liste `TEILE` im Skript): Meta, Tierlist, Potentials, Inventar, Team Coach, HFH-Bot und das spielbare Match kommen mit ihrer Ansicht oder ihrem Knopf, sonst im Leerlauf (nicht im Datensparmodus). Bis dahin steht ein Lade-Zustand da, bei einem Fehler ein Knopf zum Wiederholen. Der Lader ist `tools/peak/lader.js`; das Skript setzt ihn in die Seite ein. Eine neue Datei für eine Ansicht in `TEILE` eintragen, sonst lädt sie gleich mit.
+- **Stylesheets**: Regeln für das spielbare Match (`#play`) stehen in `peak/peak-play.css`; Regeln aus dem CC-Simulator, die auf der Peak-Seite nichts treffen, in `peak/peak-rest.css`.
+- `window.hfhZiel` in `index.html` sagt der Peak-Seite, welche Unterseite verlangt ist, bevor die Hülle sie anklickt.
+- Prüfung bei jedem PR: `node tools/hub/leicht-peak-test.cjs`. Wird die Seite wieder schwer, ist er rot; wächst sie mit Absicht (neue Karten), dort die `GRENZE` anheben.
+
 ## Nur-Hub-Stellen aus der Prüfung von außen (22.12.2026)
 In `cc/index.html` nach einem neuen CC-Stand erhalten: kein Zähler am Knopf „Best teams“ (`pf()`), Team Coach ohne sechs Starter ohne „Weiter“ (`noTeam` in `aiHtml`). In `peak/index.html`: Reiter „Beispielteam“ beim ersten Besuch (`isExample`).
 

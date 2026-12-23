@@ -48,6 +48,8 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1
           npx playwright install --with-deps chromium
+      - name: Peak page stays light (what the first view loads, the other parts on demand and in idle time)
+        run: node tools/hub/leicht-peak-test.cjs .
       - name: Service tests (accounts, client, reminders, board, seen, help), a few seconds (one needs Playwright)
         run: |
           pids=(); for t in tools/client/*-test.*js; do node "$t" & pids+=($!); done

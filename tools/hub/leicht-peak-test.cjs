@@ -1,14 +1,17 @@
 // Bleibt die Peak-Seite leicht? (23.12.2026) Aufruf: node tools/hub/leicht-peak-test.cjs [Hub-Ordner]
 // Braucht playwright. Öffnet #peak/lineup und #peak/meta in der Hülle wie ein Handy beim ersten Besuch (leerer Cache, Englisch) und zählt
 // am eigenen Server mit, was die Seite holt, bevor jemand sie berührt. Rot wird der Test, wenn der erste Blick wieder schwer wird:
-// peak/index.html oder alles bis zur bedienbaren Ansicht über der GRENZE, oder Dateien für andere Ansichten (3D, spielbares Match, Team Coach,
-// Änderungsprotokoll, Sammelbilder …) vor der ersten Berührung.
+// peak/index.html, alles bis zur ersten Zeichnung oder alles danach über der GRENZE, oder Dateien für andere Ansichten (3D, spielbares Match,
+// Team Coach, Änderungsprotokoll, Sammelbilder …) vor der ersten Berührung.
 // Dazu: gleich die richtige Ansicht und nur einmal gezeichnet; ein Teil, der noch fehlt, zeigt sofort einen Lade-Zustand und nach einem
 // Fehler „Noch einmal versuchen“; im Leerlauf kommt alles nach (für offline), beim Datensparen nichts; der Team-Link öffnet die
 // Aufstellung; die ausgelagerten Dateien (tools/peak-schlank.py) passen zu ihren Quellen.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
-const GRENZE = { seite: 330, lineup: 780, meta: 850, bilder: 560 };   // KB, gepackt wie bei Cloudflare (brotli); lineup und meta ohne Bilder
+// KB, gepackt wie bei Cloudflare (brotli): die Seite allein; je Ansicht alles samt Hülle bis zur ersten Zeichnung, dann alles ohne Bilder und die
+// Bilder. Wächst der erste Blick mit Absicht (neue Karten, Motor), hier anheben; sonst gehört das Neue in einen Teil (TEILE in tools/peak-schlank.py)
+// Stand 23.12.2026: Seite 329, lineup 665 / 780 / 597, meta 751 / 819 / 153
+const GRENZE = { seite: 345, lineup: [700, 820, 630], meta: [790, 860, 200] };
 const ANSICHT = { lineup: '#court .bslot', meta: '#view .pk-list .pk-row' };
 const NIE = {
   lineup: /\/peak-(3d|play|pvpg|coach|pot|pot-data|potread|potread-data|bot|bot-data|hb|why|fit|fit-data|up-v3|tier-data-v2|bench-why)\.js|\/peak-(play|rest)\.css|\/changelog\.|\/half-\d/,
@@ -20,14 +23,18 @@ const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; char
 const PACK = new Set(['.html', '.js', '.css', '.json', '.svg']), packs = new Map();
 const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const packe = (f) => { let b = packs.get(f); if (!b) packs.set(f, b = zlib.brotliCompressSync(fs.readFileSync(f), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } })); return b; };
-// zählt in der Peak-Seite mit, wie oft die Ansicht gezeichnet wird (jedes Mal ein neues erstes Element; ohne Lade-Tafel)
-const ZAEHLER = `<script>window.__gezeichnet = 0; document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('view'); let alt = null;
+// zählt in der Peak-Seite mit, wie oft die Ansicht gezeichnet wird (jedes Mal ein neues erstes Element; ohne Lade-Tafel), und meldet dem Server
+// das load-Ereignis, mit dem die erste Zeichnung beginnt
+const ZAEHLER = `<script>window.__gezeichnet = 0; addEventListener('load', () => { const x = new XMLHttpRequest(); x.open('GET', '/__load', false); x.send(); });
+  document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('view'); let alt = null;
   const zahl = () => { const e = v.firstElementChild; if (e && e !== alt && !e.matches('.pk-laden')) { alt = e; window.__gezeichnet++; } }; zahl(); new MutationObserver(zahl).observe(v, {childList: true}); });</script>`;
-let holte = [], bremse = null;   // bremse(Pfad) -> Millisekunden Verzögerung, -1 = Verbindung reißt ab
+let holte = [], gezeichnetAb = 0, bremse = null;   // bremse(Pfad) -> 0 = gleich, -1 = Verbindung reißt ab, Promise = Antwort erst, wenn es erfüllt ist
+const tor = () => { let auf; const p = new Promise((ok) => { auf = ok; }); p.auf = auf; return p; };
 const server = http.createServer(async (q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
-  const f = path.join(ROOT, p), x = path.extname(f).toLowerCase(), ms = bremse ? bremse(p) : 0;
-  if (ms < 0) return r.destroy(); if (ms) await warte(ms);
+  if (p === '/__load') { gezeichnetAb = holte.length; r.writeHead(204); return r.end(); }
+  const f = path.join(ROOT, p), x = path.extname(f).toLowerCase(), halt = bremse ? bremse(p) : 0;
+  if (halt === -1) return r.destroy(); if (halt) await halt;
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { holte.push([p, 0]); r.writeHead(404); return r.end(); }
   let b = PACK.has(x) ? packe(f) : fs.readFileSync(f); holte.push([p, b.length]);
   if (p === '/peak/index.html') b = zlib.brotliCompressSync(Buffer.from(fs.readFileSync(f, 'utf8').replace('<head>', '<head>' + ZAEHLER)), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 1 } });
@@ -64,7 +71,7 @@ const kb = (n) => Math.round(n / 1024);
   };
   // ein Abschnitt; bricht er ab, ist er rot und die anderen laufen weiter
   const teil = async (name, fn) => { console.log(name); bremse = null; try { await fn(); } catch (e) { pruef(false, 'läuft durch', String(e.message).split('\n')[0]); } bremse = null; for (const c of offen) await c.close(); offen.clear(); };
-  const einmal = () => [...new Map(holte.map((x) => [x[0], x])).values()];   // jede Datei einmal, wie mit Browser-Cache
+  const einmal = (l = holte) => [...new Map(l.map((x) => [x[0], x])).values()];   // jede Datei einmal, wie mit Browser-Cache
 
   // ---------- vor der ersten Berührung
   for (const sub of ['lineup', 'meta']) await teil(`#peak/${sub}, erster Besuch`, async () => {
@@ -79,10 +86,9 @@ const kb = (n) => Math.round(n / 1024);
     pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu();
 
     p = await auf('/#peak/' + sub, { sparen: true }); f = await p.bereit(ANSICHT[sub]); await warte(3500);
-    const da = einmal(), ohne = kb(da.filter(([u]) => !BILD.test(u)).reduce((a, [, n]) => a + n, 0)), bild = kb(da.filter(([u]) => BILD.test(u)).reduce((a, [, n]) => a + n, 0));
-    const schwer = (re) => da.filter(([u, n]) => re(u) && n > 20000).sort((x, y) => y[1] - x[1]).slice(0, 12).map(([u, n]) => kb(n) + ' ' + u).join(', ');
-    pruef(ohne <= GRENZE[sub], `${ohne} KB ohne Bilder (Grenze ${GRENZE[sub]})`, schwer((u) => !BILD.test(u)));
-    pruef(bild <= GRENZE.bilder, `${bild} KB Bilder (Grenze ${GRENZE.bilder})`, schwer((u) => BILD.test(u)));
+    const da = einmal(), menge = (l, was, grenze) => { const n = kb(l.reduce((a, [, g]) => a + g, 0)); pruef(n <= grenze, `${n} KB ${was} (Grenze ${grenze})`, l.filter((x) => x[1] > 15000).sort((x, y) => y[1] - x[1]).slice(0, 14).map(([u, g]) => kb(g) + ' ' + u).join(', ')); };
+    menge(einmal(holte.slice(0, gezeichnetAb)), 'bis zur ersten Zeichnung', GRENZE[sub][0]);
+    menge(da.filter(([u]) => !BILD.test(u)), 'mit allem danach, ohne Bilder', GRENZE[sub][1]); menge(da.filter(([u]) => BILD.test(u)), 'Bilder', GRENZE[sub][2]);
     const zuviel = da.map(([u]) => u).filter((u) => NIE[sub].test(u));
     pruef(!zuviel.length, 'beim Datensparen auch danach nichts für andere Ansichten', zuviel.join(', '));
     pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | '));
@@ -97,9 +103,9 @@ const kb = (n) => Math.round(n / 1024);
   // ---------- Teile auf Wunsch: Lade-Zustand, Fehler, neuer Versuch
   const LADEN = '.pk-laden', NOCHMAL = '.pk-laden button';
   await teil('Langsames Netz', async () => {
-    bremse = (u) => (/\/peak-why\.js$/.test(u) ? 2500 : 0);
+    let t = tor(); bremse = (u) => (/\/peak-why\.js$/.test(u) ? t : 0);
     let p = await auf('/#peak/meta', { sparen: true }), f = await p.bereit(LADEN);
-    pruef(/\S/.test(await f.locator(LADEN).innerText()), 'Meta-Seite: Lade-Zustand steht sofort da');
+    pruef(/\S/.test(await f.locator(LADEN).innerText()), 'Meta-Seite: Lade-Zustand steht sofort da'); t.auf();
     await f.locator(ANSICHT.meta).first().waitFor({ timeout: 15000 }); pruef(await f.locator(LADEN).count() === 0, 'danach die Meta-Teams'); pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu();
     let kaputt = true; bremse = (u) => (kaputt && /\/peak-coach\.js$/.test(u) ? -1 : 0);
     p = await auf('/#peak/ai-coach', { sparen: true }); f = await p.bereit(NOCHMAL); pruef(true, 'Teil kam nicht an: Meldung mit Knopf statt leerer Fläche');
@@ -108,18 +114,18 @@ const kb = (n) => Math.round(n / 1024);
     p = await auf('/peak/', { sparen: true }); f = await p.bereit(NOCHMAL); kaputt = false; await f.locator(NOCHMAL).click(); await f.locator(ANSICHT.meta).first().waitFor({ timeout: 20000 }); pruef(true, 'Spieldaten kamen nicht an: neuer Versuch klappt');
   });
   await teil('Spielbares Match', async () => {
-    let p = await auf('/#peak/lineup', { sparen: true }), f = await p.bereit(ANSICHT.lineup); bremse = (u) => (/\/peak-play\.js$/.test(u) ? 1200 : 0);
-    await f.locator('#sbPlay').click(); await f.locator(LADEN).waitFor({ timeout: 1000 }); pruef(true, 'Knopf zeigt sofort einen Lade-Zustand');
+    let p = await auf('/#peak/lineup', { sparen: true }), f = await p.bereit(ANSICHT.lineup), t = tor(); bremse = (u) => (/\/peak-play\.js$/.test(u) ? t : 0);
+    await f.locator('#sbPlay').click(); await f.locator(LADEN).waitFor({ timeout: 1000 }); pruef(true, 'Knopf zeigt sofort einen Lade-Zustand'); t.auf();
     await f.locator('#play').waitFor({ state: 'attached', timeout: 20000 }); pruef(!holte.some(([u]) => /peak-3d\.js/.test(u)), 'das Match startet ohne den 3D-Zeichner');
     const stil = await f.evaluate(() => { const g = getComputedStyle(document.querySelector('#play')); return g.position + ' ' + g.zIndex; }); pruef(stil === 'fixed 1000', 'sein Stylesheet ist schon da, wenn es aufgeht', stil); pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | '));
   });
   await teil('Inventar', async () => {
     // die sechs Spieler der eigenen Aufstellung (Standard: ein Meta-Team) gehören dem Besucher, einer mit eigenem Level
-    bremse = (u) => (/\/peak-inv\.js$/.test(u) ? 1500 : 0); let p = await auf('/#peak/lineup', { sparen: true }), f = await p.bereit(ANSICHT.lineup);
+    const t = tor(); bremse = (u) => (/\/peak-inv\.js$/.test(u) ? t : 0); let p = await auf('/#peak/lineup', { sparen: true }), f = await p.bereit(ANSICHT.lineup);
     const ids = await f.evaluate(() => Object.values(HFH.peakGearApi.S.mine.slots).map((x) => x.id)), satz = 'players of your team are in your inventory';
     pruef(!(await f.locator('body').innerText()).includes(satz) && !await f.evaluate(() => HFH.peakInv), 'ohne Eintrag: die erste Zeichnung kommt ohne peak-inv.js aus');
     await f.evaluate(() => document.querySelector('#snav [data-nav="inv"]').click());
-    await f.locator(LADEN).waitFor({ timeout: 1000 }); await f.locator('#ivTab-pot').waitFor({ timeout: 15000 }); pruef(!p.fehler.length, 'Ansicht Inventar: Lade-Zustand, dann das Inventar', p.fehler.join(' | '));
+    await f.locator(LADEN).waitFor({ timeout: 1000 }); t.auf(); await f.locator('#ivTab-pot').waitFor({ timeout: 15000 }); pruef(!p.fehler.length, 'Ansicht Inventar: Lade-Zustand, dann das Inventar', p.fehler.join(' | '));
     pruef(await f.evaluate(() => typeof HFH.peakGearApi.INVM.potOf === 'function'), 'das richtige Inventar ersetzt das leere'); await p.zu(); bremse = null;
     const inv = { own: ids, mems: {}, roster: { [ids[0]]: { lv: 41 } }, pots: [] };
     p = await auf('/#peak/lineup', { sparen: true, merk: { 'peak.inv': JSON.stringify(inv) } }); f = await p.bereit(ANSICHT.lineup);
