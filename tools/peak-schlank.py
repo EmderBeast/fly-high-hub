@@ -39,6 +39,8 @@ jedem neuen Peak-Stand vom PC einmal laufen lassen:
    Match zeigt, gehören als peak/data/buff.<hash>.js zu dessen Teil.
    Das Inventar (peak-inv.js) läuft gleich mit, wenn im Browser eines eingetragen ist; sonst kommt es direkt nach der ersten Zeichnung
    (Teil „gleich“), für die ein leeres reicht.
+   Im Leerlauf holt der Lader auch Bilder: die kleinen aus Punkt 1 und die der Meta-Seite (HFH.vorratBilder). Bis 23.12.2026 lagen die im
+   Browser, weil die Seite vor jeder Ansicht zuerst Meta zeichnete; ohne den Vorrat fehlten sie jetzt ohne Netz.
    Zwei Hintergrundbilder setzt der Lader (Liste GRUND): das der Seite mit der ersten Zeichnung, das hinter dem Feld
    „Match-Einstellungen“ und dem Inventar, wenn das Feld zu sehen ist, bei der ersten Bewegung oder im Leerlauf.
 
@@ -150,6 +152,17 @@ SEITE = [(VIEW_ALT, VIEW_NEU),
      "  if (!HFH.P3D && !S.p3dTried) { if (S.p3dWait) return; S.p3dWait = true; const done = () => { S.p3dWait = false; S.p3dTried = true; openPlay(); }; HFH.lazy('peak-3d.js').then(done, done); return; }\n",
      "  // the 3D view (peak-3d.js) loads on demand: here only when 3D is on; the match opens once it is there (or could not be loaded: then without 3D, as before)\n"
      "  if (HFH.PKPLAY.d3 && HFH.PKPLAY.d3() && !HFH.P3D && !S.p3dTried) { const go3 = () => { S.p3dTried = true; }; return mitWarten(() => HFH.lazy('peak-3d.js').then(go3, go3), 'Match', openPlay, '#sbPlay'); }\n"),
+    # Vorrat an Bildern: was die Meta-Seite zeigt, kennt nur die Seite selbst
+    ("function metaHtml() {\n",
+     "// peak-schlank: Bilder auf Vorrat für tools/peak/lader.js, damit die Meta-Seite auch ohne Netz vollständig ist: die Köpfe der gezeigten Teams und,\n"
+     "// wer gerade auf der Aufstellung ist, auch ihre Karten (aufgeklapptes Team, Gegner)\n"
+     "HFH.vorratBilder = () => {\n"
+     "  const rk = ranking(), teams = [...rk.def.slice(0, 8).map(x => META.def[x.j]), ...rk.atk.slice(0, 8).map(x => META.atk[x.i])], out = new Set();\n"
+     "  for (const id of new Set(teams.flatMap(c => [...startIds(c), +c.li, ...((c.team || {}).bench || []).map(p => p ? +p.id : 0)]))) {\n"
+     "    const c = ch(id); if (!c) continue;\n"
+     "    for (const m of (headOf(id) + (S.tab === 'match' ? pchip(id) : '')).matchAll(/(?:src=\"|url\\(')([^\"']+)/g)) out.add(m[1]);\n"
+     "    if (window.HFH_GP) out.add(`${HFH_GP.base}portrait/bg${HFH_GP.rare(c.rarity)}.png`);\n"
+     "  }\n  return [...out];\n};\nfunction metaHtml() {\n"),
     # der Reiter der Aufstellung heißt „match“; mit „lineup“ zeigte ein Team-Link außerhalb der Hülle die Regeln
     ("S.tab = 'lineup'; store.set('tab', 'lineup'); render();", "S.tab = 'match'; store.set('tab', 'match'); render();"),
     ("on('#sbPlay', 'click', () => HFH.PKPLAY && HFH.PvP && HFH.PvP.prototype.runG ? openPlay() : startMatch());",

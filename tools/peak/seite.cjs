@@ -10,7 +10,7 @@
 //   const page = require('./seite.cjs')(<Ordner der Peak-Seite>);          auch: seite(datei => text), z. B. für alte Git-Stände
 //
 // Alte Stände, in denen alles noch in der Seite steht, kommen unverändert heraus. Die Spieldaten stehen in ihrer Datei dichter geschrieben
-// (dicht(), 30 % weniger zu laden) und setzen sich beim Laden selbst zusammen; hier kommen sie wieder als window.HFH_RAW = {…}; heraus.
+// (dicht(), ein Viertel weniger zu laden) und setzen sich beim Laden selbst zusammen; hier kommen sie wieder als window.HFH_RAW = {…}; heraus.
 // Den fertigen Meta-Stand rechnet dieses Skript, geschrieben wird er von python3 tools/peak-schlank.py (nach jeder Änderung an peak-meta-*.js
 // oder peak-sub-fix.js laufen lassen):   node tools/peak/seite.cjs --meta-text [Ordner]
 'use strict';

@@ -83,6 +83,12 @@ const kb = (n) => Math.round(n / 1024);
     const fehlt = () => SPAETER.filter((n) => !holte.some(([u, g]) => u.endsWith('/' + n) && g) && !(n === 'peak-3d.js' && sub === 'meta'));
     for (let i = 0; i < 200 && fehlt().length; i++) await warte(100);
     pruef(!fehlt().length, 'im Leerlauf kommen alle Teile nach (für offline)', 'fehlt: ' + fehlt().join(', '));
+    if (sub === 'lineup') {
+      const vorher = new Set(holte.map(([u]) => u)), neu = (was = BILD) => einmal().map(([u]) => u).filter((u) => !vorher.has(u) && was.test(u)).join(', ');
+      await f.locator('[data-side="opp"]').first().click(); await warte(1000); pruef(!neu(/\/half\//), 'danach fehlt ohne Netz keine Karte des Gegners', neu(/\/half\//)); vorher.clear(); for (const [u] of holte) vorher.add(u);
+      await p.evaluate(() => { location.hash = 'peak/meta'; }); await f.locator(ANSICHT.meta).first().waitFor({ timeout: 15000 }); await f.locator('.pk-cf').first().click(); await warte(1500);
+      pruef(!neu(/./), 'und auf der Meta-Seite kein Bild, auch nicht im aufgeklappten Team', neu(/./));
+    }
     pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu();
 
     p = await auf('/#peak/' + sub, { sparen: true }); f = await p.bereit(ANSICHT[sub]); await warte(3500);

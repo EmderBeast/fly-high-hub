@@ -152,7 +152,8 @@ async function vorrat() {
   await still(); if (spart()) return;
   grund('#side');
   for (const n of LEERLAUF) { await frei(); await H.teil(n, true).catch(() => { /* kommt mit der Ansicht */ }); }
-  const rest = BILDER.slice(), lade = async () => { while (rest.length) { const i = new Image(); i.fetchPriority = 'low'; await new Promise(ok => { i.onload = i.onerror = ok; i.src = rest.shift(); }); } };
+  let rest = BILDER; try { rest = [...new Set(BILDER.concat(H.vorratBilder()))]; } catch (e) { rest = BILDER.slice(); }   // dazu die Köpfe und Karten der Meta-Teams (Seite)
+  const lade = async () => { while (rest.length) { const i = new Image(); i.fetchPriority = 'low'; await new Promise(ok => { i.onload = i.onerror = ok; i.src = rest.shift(); }); } };
   await Promise.all([lade(), lade(), lade(), lade()]);
   ausgeruht = true; holeSpaeter();
 }

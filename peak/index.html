@@ -190,7 +190,8 @@ async function vorrat() {
   await still(); if (spart()) return;
   grund('#side');
   for (const n of LEERLAUF) { await frei(); await H.teil(n, true).catch(() => { /* kommt mit der Ansicht */ }); }
-  const rest = BILDER.slice(), lade = async () => { while (rest.length) { const i = new Image(); i.fetchPriority = 'low'; await new Promise(ok => { i.onload = i.onerror = ok; i.src = rest.shift(); }); } };
+  let rest = BILDER; try { rest = [...new Set(BILDER.concat(H.vorratBilder()))]; } catch (e) { rest = BILDER.slice(); }   // dazu die Köpfe und Karten der Meta-Teams (Seite)
+  const lade = async () => { while (rest.length) { const i = new Image(); i.fetchPriority = 'low'; await new Promise(ok => { i.onload = i.onerror = ok; i.src = rest.shift(); }); } };
   await Promise.all([lade(), lade(), lade(), lade()]);
   ausgeruht = true; holeSpaeter();
 }
@@ -11705,6 +11706,17 @@ function standLine() {
   const meta = `Meta: ${dd}${eng(META.resEngine)}`;
   return T ? `${meta} · ${de ? 'Tierliste' : 'Tier list'}: ${T.date}${eng(T.ver)}` : meta;
 }
+// peak-schlank: Bilder auf Vorrat für tools/peak/lader.js, damit die Meta-Seite auch ohne Netz vollständig ist: die Köpfe der gezeigten Teams und,
+// wer gerade auf der Aufstellung ist, auch ihre Karten (aufgeklapptes Team, Gegner)
+HFH.vorratBilder = () => {
+  const rk = ranking(), teams = [...rk.def.slice(0, 8).map(x => META.def[x.j]), ...rk.atk.slice(0, 8).map(x => META.atk[x.i])], out = new Set();
+  for (const id of new Set(teams.flatMap(c => [...startIds(c), +c.li, ...((c.team || {}).bench || []).map(p => p ? +p.id : 0)]))) {
+    const c = ch(id); if (!c) continue;
+    for (const m of (headOf(id) + (S.tab === 'match' ? pchip(id) : '')).matchAll(/(?:src="|url\(')([^"']+)/g)) out.add(m[1]);
+    if (window.HFH_GP) out.add(`${HFH_GP.base}portrait/bg${HFH_GP.rare(c.rarity)}.png`);
+  }
+  return [...out];
+};
 function metaHtml() {
   const rk = ranking();
   const A = rk.atk.slice(0, 6), Df = rk.def.slice(0, 6);
