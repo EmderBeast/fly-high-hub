@@ -8,9 +8,10 @@ jedem neuen Peak-Stand vom PC einmal laufen lassen:
     python3 tools/peak-schlank.py            schreiben
     python3 tools/peak-schlank.py --check    nichts schreiben; Exit 1, wenn es etwas zu tun gäbe (prüft tools/hub/leicht-peak-test.cjs)
 
-1. Bilder: alle data:-Bilder ab 2 KB aus peak/index.html, peak-art.js, peak-mem-img.js und peak-subs.js werden echte Dateien
-   cc/img/x/<hash>.<endung>, in der Seite steht nur noch der Pfad. Sie laden erst, wenn sie gebraucht werden, und bleiben im Cache.
-   Bilder unter 2 KB bleiben eingebettet (eine Anfrage kostet mehr als sie spart).
+1. Bilder: alle data:-Bilder ab 2 KB aus peak/index.html, peak-art.js, peak-mem-img.js, peak-subs.js und peak-hb.js werden echte
+   Dateien cc/img/x/<hash>.<endung>, in der Seite steht nur noch der Pfad. Sie laden erst, wenn sie gebraucht werden, und bleiben im
+   Cache. Bilder unter 2 KB bleiben eingebettet (eine Anfrage kostet mehr als sie spart). Für große PNG steht der Name der WebP-Fassung
+   ohne Verlust da (Tabelle in tools/gemeinsam.py). Die Bilder der Meta-Teams (peak-hb.js) laden erst, wenn das Team aufgeklappt ist.
    Gemeinsam mit der CC-Seite: Beide Seiten zeigen viele gleiche Bilder. Darum liegen auch die Bilder von Peak in cc/img/x/ (dorthin
    schreibt tools/cc-schlank.py, Name = Prüfsumme) und die großen Karten- und Memory-Bilder nur in cc/img/: gleiche Adresse = der
    Browser lädt sie einmal. Alte Adressen /peak/img/x/… leitet _redirects weiter; eine Datei, die noch in peak/img/x/ liegt, wäre
@@ -34,7 +35,7 @@ HTML = os.path.join(ROOT, 'index.html')
 DATA = os.path.join(ROOT, 'data')
 OUT = os.path.join(ROOT, '..', 'cc', 'img', 'x')
 OLD = os.path.join(ROOT, 'img', 'x')
-FILES = ['peak-art.js', 'peak-mem-img.js', 'peak-subs.js']   # mit eingebetteten Bildern, außer index.html
+FILES = ['peak-art.js', 'peak-mem-img.js', 'peak-subs.js', 'peak-hb.js']   # mit eingebetteten Bildern, außer index.html
 MIN = 2048
 EXT = {'webp': 'webp', 'png': 'png', 'jpeg': 'jpg', 'jpg': 'jpg', 'gif': 'gif', 'svg+xml': 'svg'}
 RE = re.compile(r'data:image/(webp|png|jpeg|jpg|gif);base64,([A-Za-z0-9+/=]+)')
@@ -124,7 +125,9 @@ def bilder(s, name):
         n[1] += len(m.group(0))
         return '/cc/img/x/' + fn
 
-    t = REL.sub('/cc/img/x/', RE.sub(sub, s)).replace(BASE_OLD, BASE_NEW)
+    t = gemeinsam.webp(REL.sub('/cc/img/x/', RE.sub(sub, s)).replace(BASE_OLD, BASE_NEW))
+    if name == 'peak-hb.js':
+        t = re.sub(r'<img (?!loading=)', '<img loading="lazy" ', t)
     print(f'{name}: {n[0]} Bilder ausgelagert, {n[1] / 1e6:.2f} MB kleiner')
     return t
 
