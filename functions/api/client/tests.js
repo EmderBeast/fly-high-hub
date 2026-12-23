@@ -30,9 +30,9 @@
 //   POST /api/client/tests {op:"status", capture, simdata, rewards, srv, ver}
 //   POST /api/client/tests {op:"claim", mh, kind, srv}
 // Für den Bot: functions/api/bot/tests.js (benutzt die Funktionen von hier).
-import { cookie } from "../../../chat-api/cookie.js";
 import { take } from "../../../chat-api/limit.js";
-import { tokenUid } from "../../../chat-api/token.js";
+import { tokenUid, sessionUid, noTable } from "../../../chat-api/token.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
 import { once, addColumns } from "../../../chat-api/once.js";
 import { memo } from "../../../chat-api/memo.js";
 const SERVERS = new Set(["gl", "na", "sea", "jp", "tw", "kr", "cn"]);
@@ -72,8 +72,6 @@ export const ensure = once(async db => {
 });
 export const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 export const err = (m, s = 400) => json({ error: m }, s);
-async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
-const hasTable = (db, name) => db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?`).bind(name).first();
 
 // ---------- die Liste (statische Datei der Seite), 5 Minuten im Speicher ----------
 let listCache = null;
@@ -169,14 +167,6 @@ export async function revoke(db, L, { emder, force = false } = {}) {
   ]);
   const done = (gone.results || []).length;
   return done ? { revoked: done, text } : { revoked: 0 };
-}
-
-// ---------- wer fragt? ----------
-export async function sessionUid(req, db) {
-  const tok = cookie(req, "hfh_s");
-  if (!tok || tok.length > 100) return null;
-  const row = await db.prepare(`SELECT uid, expires FROM sessions WHERE th = ?`).bind(await sha256(tok)).first().catch(() => null);
-  return row && row.expires >= Date.now() ? row.uid : null;
 }
 
 // ---------- Zählen und Gutschreiben ----------
@@ -327,7 +317,7 @@ async function claim(req, db, L, uid, b, verify) {
   // eigene Meldung, die noch wartet: unten nachtragen, was beim ersten Mal vielleicht nicht mehr ankam (jeder Schritt zählt nur einmal)
   const old = await claimed(), again = !!old && old.uid === uid && !old.state;
   if (old && !again) return answer(old);
-  const up = await db.prepare(`SELECT * FROM client_simdata WHERE mh = ?`).bind(mh).first().catch(() => null);
+  const up = await db.prepare(`SELECT * FROM client_simdata WHERE mh = ?`).bind(mh).first().catch(noTable());
   if (!up) return again ? answer(old) : err("no_upload", 404);   // erst hochladen, dann melden (der Client versucht es später wieder)
   const srv = [up.srv, old && old.srv, srvIn].map(x => String(x || "")).find(x => SERVERS.has(x)) || "";
   if (!again) {
@@ -393,10 +383,10 @@ export function verdictCode(r) {
 }
 // alles, was der Bot/Client braucht, um "warum keine Belohnung?" zu beantworten
 export async function diag(db, L, uid) {
-  const mine = `FROM st_claims WHERE uid = ?1`, last8 = `${mine} ORDER BY t DESC, mh LIMIT 8`, none = () => null;   // Konto oder Verbindung gibt es vielleicht noch nicht
+  const mine = `FROM st_claims WHERE uid = ?1`, last8 = `${mine} ORDER BY t DESC, mh LIMIT 8`;
   const [u, tok, own, rs] = await Promise.all([
-    db.prepare(`SELECT id FROM users WHERE id = ?`).bind(uid).first().catch(none),
-    db.prepare(`SELECT MAX(seen) AS seen, COUNT(*) AS n FROM client_tokens WHERE uid = ?`).bind(uid).first().catch(none),
+    db.prepare(`SELECT id FROM users WHERE id = ?`).bind(uid).first().catch(noTable()),
+    db.prepare(`SELECT MAX(seen) AS seen, COUNT(*) AS n FROM client_tokens WHERE uid = ?`).bind(uid).first().catch(noTable()),
     points(db, uid),
     db.batch([`SELECT capture, simdata, rewards, srv, ver, t FROM st_status WHERE uid = ?1`,
       `SELECT COUNT(*) AS n, MAX(t) AS t, COALESCE(SUM(CASE WHEN state = 0 THEN 1 ELSE 0 END), 0) AS open ${mine}`,
@@ -457,8 +447,7 @@ export async function onRequest({ request: req, env }) {
     if (req.method === "GET") {
       if (q.get("summary")) return await M.reply(req, db, "summary", () => summary(db, L));
       if (q.get("checks")) {   // Gesamtstand des Prüfers (wie window.HFH_CHK in wiki/lib/herkunft-checks.js), leer = noch keiner
-        const c = await db.prepare(`SELECT data FROM st_checks WHERE id = 1`).first();
-        return json(c ? JSON.parse(c.data) : {}, 200, { "cache-control": "public, max-age=300" });
+        return await M.reply(req, db, "checks", async () => { const c = await db.prepare(`SELECT data FROM st_checks WHERE id = 1`).first(); return c ? JSON.parse(c.data) : {}; }, "public, max-age=300");
       }
       if (q.get("me")) {
         const uid = (await tokenUid(req, db)) || (await sessionUid(req, db));
@@ -470,9 +459,8 @@ export async function onRequest({ request: req, env }) {
       return await M.reply(req, db, "srv:" + srv, async () => ({ srv, need: L.need, n: await openCounts(db, L, srv), p: await waiting(db, srv) }));
     }
     if (req.method === "POST") {
-      if (!(await hasTable(db, "client_tokens"))) return err("token", 401);
       const uid = await tokenUid(req, db); if (!uid) return err("token", 401);
-      let b; try { const t = await req.text(); if (t.length > 2000) return err("too_big", 413); b = JSON.parse(t || "{}"); } catch (e) { return err("bad_json"); }
+      let b; try { b = await readJson(req, 2000); } catch (e) { return badBody(e); }
       if (b.op === "status") return await status(db, uid, b);
       if (b.op === "claim") return await claim(req, db, L, uid, b, verifyOn(env));
       return err("op");

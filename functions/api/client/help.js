@@ -15,14 +15,13 @@
 // Einstellungen (Cloudflare Pages → Variables), alle optional: HELP_MODEL (Standard claude-haiku-5-5 wie Bot/Web-Chat),
 // HELP_EFFORT (Standard high), HELP_PER_USER (10/Tag mit Hub-Konto), HELP_PER_ANON (3/Tag ohne), HELP_PER_DAY (200/Tag alle),
 // HELP_OFF=1 schaltet ab. Schlüssel: ANTHROPIC_API_KEY wie beim Web-Chat.
-import { cookie } from "../../../chat-api/cookie.js";
 import { HELP_SYSTEM, KNOW, scrubReport, scrubText, checkReport, summarize, isDevBuild } from "../../../chat-api/clienthelp.js";
 import { spend, used, anon } from "../../../chat-api/limit.js";
 import { claude } from "../../../chat-api/claude.js";
-import { tokenUser } from "../../../chat-api/token.js";
+import { tokenUser, sessionUid, isAdmin } from "../../../chat-api/token.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
 import { tables } from "../../../chat-api/once.js";
 
-const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_BODY = 96_000, MAX_REPORT = 64_000, MAX_Q = 500, KEEP_USER = 10, KEEP_DAYS = 30, MAX_TOKENS = 3000;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_help (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, uid TEXT, src TEXT NOT NULL, via TEXT,
@@ -34,18 +33,6 @@ const SCHEMA = [
 export const ensure = tables(SCHEMA);
 export const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 export const err = (m, s = 400, extra = {}) => json(Object.assign({ error: m }, extra), s);
-async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
-
-async function sessionUid(req, db) {
-  const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return null;
-  const row = await db.prepare(`SELECT uid, expires FROM sessions WHERE th = ?`).bind(await sha256(tok)).first().catch(() => null);
-  return row && row.expires >= Date.now() ? row.uid : null;
-}
-async function adminUid(uid, env) {
-  if (!uid) return false;
-  const extra = String(env.CLIENT_ADMINS || env.CAP_ADMINS || "").split(",").map(x => x.trim()).filter(Boolean);
-  return extra.includes(uid) || ADMIN_H.includes(await sha256(uid));
-}
 
 // neueste stable-Version von der Download-Seite (wird bei jedem stable-Release gepflegt), 10 Min im Speicher
 let stableCache = { v: "", until: 0 };
@@ -113,13 +100,15 @@ Answer in the language of the question${question ? "" : ` (empty, so use lang "$
 
 // ---------- Speichern / Limits (gezählt wird in chat-api/limit.js, vor der Anfrage an die KI) ----------
 export async function store(db, { uid, src, via, report, findings, answer, now }) {
-  const r = await db.prepare(`INSERT INTO client_help (at, uid, src, via, version, lang, question, report, findings, answer, ok) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .bind(now, uid || null, src, via, String((report.client && report.client.version) || "").slice(0, 20), report.lang || "", report.question || "",
-      JSON.stringify(report), JSON.stringify(findings), answer || null, answer ? 1 : 0).run();
-  // aufräumen: alte Einträge weg, je Konto nur die letzten KEEP_USER
-  await db.prepare(`DELETE FROM client_help WHERE at < ?`).bind(now - KEEP_DAYS * 864e5).run();
-  if (uid) await db.prepare(`DELETE FROM client_help WHERE uid = ? AND via = ? AND id NOT IN (SELECT id FROM client_help WHERE uid = ? AND via = ? ORDER BY at DESC, id DESC LIMIT ?)`).bind(uid, via, uid, via, KEEP_USER).run();
-  return r.meta && r.meta.last_row_id;
+  const [r] = await db.batch([
+    db.prepare(`INSERT INTO client_help (at, uid, src, via, version, lang, question, report, findings, answer, ok) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(now, uid || null, src, via, String((report.client && report.client.version) || "").slice(0, 20), report.lang || "", report.question || "",
+        JSON.stringify(report), JSON.stringify(findings), answer || null, answer ? 1 : 0),
+    // aufräumen: alte Einträge weg, je Konto nur die letzten KEEP_USER
+    db.prepare(`DELETE FROM client_help WHERE at < ?`).bind(now - KEEP_DAYS * 864e5),
+    ...(uid ? [db.prepare(`DELETE FROM client_help WHERE uid = ?1 AND via = ?2 AND id NOT IN (SELECT id FROM client_help WHERE uid = ?1 AND via = ?2 ORDER BY at DESC, id DESC LIMIT ?3)`).bind(uid, via, KEEP_USER)] : [])
+  ]);
+  return r.meta.last_row_id;
 }
 export function limits(env) {
   return { user: Number(env.HELP_PER_USER) || 10, anon: Number(env.HELP_PER_ANON) || 3, day: Number(env.HELP_PER_DAY) || 200 };
@@ -145,8 +134,7 @@ export async function onRequest({ request: req, env }) {
         const rs = await db.prepare(`SELECT * FROM client_help WHERE uid = ? ORDER BY at DESC, id DESC LIMIT 5`).bind(user.id).all();
         return json({ items: (rs.results || []).map(x => listRow(x, false)) });
       }
-      const admin = (user && await adminUid(user.id, env)) || await adminUid(await sessionUid(req, db), env);
-      if (!admin) return err("only_emder", 403);
+      if (!await isAdmin(user && user.id, env) && !await isAdmin(await sessionUid(req, db), env)) return err("only_emder", 403);
       if (q.get("id")) {
         const x = await db.prepare(`SELECT * FROM client_help WHERE id = ?`).bind(Math.floor(+q.get("id") || 0)).first();
         return x ? json(listRow(x, true)) : err("not_found", 404);
@@ -163,10 +151,7 @@ export async function onRequest({ request: req, env }) {
     if (origin && origin !== url.origin) return err("origin", 403);
     if (env.HELP_OFF === "1") return err("off", 503);
     if (!env.ANTHROPIC_API_KEY) return err("not_configured", 503);
-    const raw = await req.text();
-    if (raw.length > MAX_BODY) return err("too_big", 413);
-    let b; try { b = JSON.parse(raw || "{}"); } catch (e) { return err("bad_json"); }
-    if (!b || typeof b !== "object" || Array.isArray(b)) return err("bad_json");
+    let b; try { b = await readJson(req, MAX_BODY, 3 * MAX_BODY); } catch (e) { return badBody(e); }
 
     const report = cleanReport(b), history = cleanHistory(b.history);
     const stable = await stableVersion(env, req);

@@ -1,7 +1,7 @@
 // Alle Dienste mit einer Ausgangslage, in der es von allem etwas gibt, und eine Anfrage für jeden Weg (Liste F). Benutzt von
 // ausfall-test.mjs (Ausfall an jeder Abfrage) und plan-test.mjs (keine Abfrage liest eine ganze Tabelle).
 //   import { w, F } from "./anfragen.mjs";     w = Welt (welt.mjs), w.back() stellt die Ausgangslage wieder her
-//   F = [[Name, Dienst, Frage, Optionen, { free, again }], …]     Aufruf: w.call(Dienst, Frage, Optionen)
+//   F = [[Name, Dienst, Frage, Optionen, { free, again, less }], …]     Aufruf: w.call(Dienst, Frage, Optionen)
 import { gzipSync } from "node:zlib";
 import { welt } from "./welt.mjs";
 import { sha256 } from "./d1.mjs";
@@ -80,7 +80,8 @@ export const F = [
   ["Erinnerungen", "client/remind", "", { as: 0 }], ["Erinnerungen speichern", "client/remind", "", { as: 0, method: "PUT", body: { v: 1, region: "gl", game_uid: "900", list: [{ k: "ex:3", at: S + 500, title: "T", text: "z" }] } }], ["Erinnerungen aus", "client/remind", "", { as: 0, method: "DELETE" }],
   ["Vorschlag", "client/feedback", "", { as: 0, body: { text: "ein neuer Vorschlag" } }, { free: "feedback" }], ["eigene Vorschläge", "client/feedback", "?mine=1", { as: 0 }], ["alle Vorschläge", "client/feedback", "", { as: 5 }],
   ["Bot: Meldungen aus Discord", "client/feedback", "?bot=1", { bot: 1 }], ["Bot: Meldungen von Hub-Seiten", "client/feedback", "?hub=1", { bot: 1 }],
-  ["Hilfe", "client/help", "", { as: 0, body: { client: { version: "1.2.60" }, question: "My list does not start" } }], ["Match hochladen", "client/simdata", "", sim(9), { free: "simdata" }], ["Matches zählen", "client/simdata", "?stats=1", {}], ["Matches auflisten", "client/simdata", "", { as: 5 }], ["Match löschen", "client/simdata", "", { as: 5, body: { op: "delete", id: 2 } }],
+  ["Hilfe", "client/help", "", { as: 0, body: { client: { version: "1.2.60" }, question: "My list does not start" } }, { less: ["id", "left"] }],   // die Antwort ist bezahlt: sie geht auch raus, wenn das Speichern scheitert
+  ["Match hochladen", "client/simdata", "", sim(9), { free: "simdata" }], ["Matches zählen", "client/simdata", "?stats=1", {}], ["Matches auflisten", "client/simdata", "", { as: 5 }], ["Match löschen", "client/simdata", "", { as: 5, body: { op: "delete", id: 2 } }],
   ["Testliste", "client/tests", "?server=gl", {}], ["Testliste kurz", "client/tests", "?summary=1", {}], ["mein Stand", "client/tests", "?me=1", { as: 0 }], ["Match anmelden", "client/tests", "", { as: 0, body: { op: "claim", mh: MH(2), kind: "cc", srv: "gl" } }], ["Client-Stand", "client/tests", "", { as: 0, body: { op: "status", capture: 1 } }],
   ["Match Guess melden", "client/seen", "", { body: MG(2) }, { free: "seen" }], ["Gegner melden", "client/seen", "", { body: OPP("bcdef") }, { free: "seen" }], ["Match Guess", "client/seen", "?mg=1", {}], ["Spielserver", "client/seen", "?servers=1", {}], ["Kartennutzung", "client/seen", "?usage=1&srv=garena:4444&mode=peak", {}], ["Server benennen", "client/seen", "", { as: 5, body: { op: "label", ls: "garena:4444", code: "na" } }],
   ["YouTube", "client/youtube", "", {}], ["YouTube melden", "client/youtube", "", { bot: true, method: "PUT", body: { videos: [], live: [] } }], ["Belege", "client/review", "", { as: 5 }], ["Beleg freigeben", "client/review", "", { web: 5, body: { st: "y", rows: [{ id: 3, k: KEYS[0] }] } }],

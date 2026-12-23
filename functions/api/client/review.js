@@ -6,15 +6,11 @@
 //   POST /api/client/review {op:"revoke"} → Punkte für wieder offene Einträge abziehen und die Meldung für den Bot ablegen
 //   POST /api/client/review {st:"y"|"n", rows:[{id, k}], why?}   freigeben (zählt, Punkte) oder ablehnen; höchstens 40 auf einmal
 // Discord-Beiträge schickt weiterhin nur der Bot; eine Freigabe hier löst keinen aus.
-import { ensure, json, err, loadList, decideAll, sessionUid, reopenedAll, allCounts, revoke } from "./tests.js";
-import { tokenUid, fromHere } from "../../../chat-api/token.js";
-const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"], MAX = 40;
-export async function isAdmin(uid, env) {
-  if (!uid) return false;
-  if (String(env.CLIENT_ADMINS || env.CAP_ADMINS || "").split(",").map(x => x.trim()).filter(Boolean).includes(uid)) return true;
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(uid));
-  return ADMIN_H.includes([...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""));
-}
+import { ensure, json, err, loadList, decideAll, reopenedAll, allCounts, revoke } from "./tests.js";
+import { tokenUid, sessionUid, isAdmin, fromHere } from "../../../chat-api/token.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
+export { isAdmin };
+const MAX = 40;
 // Vorschau zum Punkteabzug (22.12.2026, Emders Auftrag): liest nur. by = wer den Beleg angenommen hat ("unchecked" = vor der Prüfung gezählt)
 async function preview(db, L) {
   const tests = [], rows = [], n = await allCounts(db, L), open = await reopenedAll(db, L, n);
@@ -42,7 +38,7 @@ export async function onRequest({ request: req, env }) {
   const db = env.ACCOUNTS_DB; if (!db) return err("off", 503);
   try {
     await ensure(db);
-    if (!(await isAdmin(await tokenUid(req, db), env)) && !(await isAdmin(await sessionUid(req, db), env))) return err("forbidden", 403);
+    if (!await isAdmin(await tokenUid(req, db), env) && !await isAdmin(await sessionUid(req, db), env)) return err("forbidden", 403);
     const L = await loadList(env, req);
     if (req.method === "GET" && new URL(req.url).searchParams.get("revoke")) return json(await preview(db, L));
     if (req.method === "GET") {
@@ -54,7 +50,7 @@ export async function onRequest({ request: req, env }) {
     }
     if (req.method !== "POST") return err("method", 405);
     if (!fromHere(req)) return err("origin", 403);
-    let b; try { b = JSON.parse((await req.text()).slice(0, 20000) || "{}"); } catch (e) { return err("bad_json"); }
+    let b; try { b = await readJson(req, 20000); } catch (e) { return badBody(e); }
     if (b.op === "revoke") return json(await revoke(db, L, { force: true, emder: uid => isAdmin(uid, env) }));
     if (b.st !== "y" && b.st !== "n") return err("st");
     const rows = (Array.isArray(b.rows) ? b.rows : []).filter(r => r && Number.isInteger(r.id) && L.by.has(r.k));

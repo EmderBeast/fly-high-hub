@@ -10,6 +10,7 @@
 import { take, anon } from "../../../chat-api/limit.js";
 import { hasRoom } from "../../../chat-api/room.js";
 import { tables } from "../../../chat-api/once.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
 
 const MAX_IMG = 1.5 * 1024 * 1024, MAX_TEAM = 200 * 1024, PER_DAY = 40;
 const SCHEMA = [
@@ -23,8 +24,7 @@ const ID = /^[a-z2-9]{7}$/;
 
 async function create(req, env, url) {
   if (req.headers.get("origin") !== url.origin) return err("origin", 403);
-  const len = +(req.headers.get("content-length") || 0); if (len > MAX_IMG * 1.4 + MAX_TEAM + 4096) return err("too_big", 413);
-  let body; try { const t = await req.text(); if (t.length > MAX_IMG * 1.4 + MAX_TEAM + 4096) return err("too_big", 413); body = JSON.parse(t); } catch (e) { return err("bad_json"); }
+  let body; try { body = await readJson(req, MAX_IMG * 1.4 + MAX_TEAM + 4096); } catch (e) { return badBody(e); }
   const app = body.app === "peak" ? "peak" : "cc";
   const team = JSON.stringify(body.team || null); if (!body.team || typeof body.team !== "object" || !body.team.slots || typeof body.team.slots !== "object" || team.length > MAX_TEAM) return err("bad_team");
   const name = String(body.name || "Team").replace(/[\u0000-\u001f]/g, "").slice(0, 60) || "Team";
@@ -49,7 +49,7 @@ async function create(req, env, url) {
 async function get(env, id) {
   const r = await env.ACCOUNTS_DB.prepare(`SELECT id, name, app, team, created FROM shares WHERE id = ?`).bind(id).first();
   if (!r) return err("not_found", 404);
-  await env.ACCOUNTS_DB.prepare(`UPDATE shares SET views = views + 1 WHERE id = ?`).bind(id).run();
+  await env.ACCOUNTS_DB.prepare(`UPDATE shares SET views = views + 1 WHERE id = ?`).bind(id).run().catch(e => console.log("share, Aufrufe:", String(e && e.message).slice(0, 200)));   // das Team steht da, nur der Zähler fehlt
   return json({ id: r.id, name: r.name, app: r.app, team: JSON.parse(r.team), created: r.created }, 200, { "cache-control": "public, max-age=300" });
 }
 async function image(env, id) {

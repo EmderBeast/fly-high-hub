@@ -21,15 +21,13 @@
 //   GET    /api/com/inbox                    → {n, items}  neue Vorschläge und Kommentare zu den eigenen Beiträgen
 //   POST   /api/com/inbox/seen
 // Speicher: D1 ACCOUNTS_DB (Tabellen legt die Datei selbst an). Ohne ACCOUNTS_DB: 503 {error:"off"}.
-import { cookie } from "../../../chat-api/cookie.js";
+import { sessionUser, isAdmin } from "../../../chat-api/token.js";
 import { take } from "../../../chat-api/limit.js";
 import { memo } from "../../../chat-api/memo.js";
 import { hasRoom } from "../../../chat-api/room.js";
 import { once, addColumns } from "../../../chat-api/once.js";
-import { readJson } from "../../../chat-api/people.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
 
-const COOKIE = "hfh_s";
-const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX = { title: 80, body: 1500, comment: 800, team: 220 * 1024, heads: 8 * 1024, snap: 1.5 * 1024 * 1024 };
 const PER_DAY = { post: 10, comment: 80, sug: 30, report: 30 };
 const HIDE_AT = 3, PAGE = 30;
@@ -52,20 +50,14 @@ const ensure = once(async db => {
 });
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 const err = (m, s = 400) => json({ error: m }, s);
-async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 function newId() { const A = "abcdefghijkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(8)); return [...b].map(x => A[x % A.length]).join(""); }
 const PID = /^[a-z2-9]{8}$/, VID = /^v:[a-z0-9][a-z0-9_-]{0,60}$/;
-const badJson = e => e.message === "too_big" ? err("too_big", 413) : err("bad_json");
 const clean = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, n);
 const line = (s, n) => clean(s, n).replace(/\s+/g, " ");
 
 async function userOf(req, env) {
-  const tok = cookie(req, COOKIE); if (!tok || tok.length > 100) return null;
-  const row = await env.ACCOUNTS_DB.prepare(`SELECT u.id, u.name, u.avatar, s.expires FROM sessions s JOIN users u ON u.id = s.uid WHERE s.th = ?`).bind(await sha256(tok)).first();
-  if (!row || row.expires < Date.now()) return null;
-  const extra = String(env.COM_ADMINS || env.CAP_ADMINS || "").split(/[\s,]+/).filter(Boolean);
-  row.admin = extra.includes(row.id) || ADMIN_H.includes(await sha256(row.id));
-  return row;
+  const u = await sessionUser(req, env.ACCOUNTS_DB);
+  return u && { ...u, admin: await isAdmin(u.id, env, "COM_ADMINS") };
 }
 const meOf = u => (u ? { name: u.name, avatar: u.avatar || "", admin: !!u.admin } : null);
 const rate = (db, uid, k) => take(db, uid, "com-" + k, PER_DAY[k]);
@@ -104,7 +96,7 @@ async function listPosts(env, url, u) {
   return json({ posts: rows.slice(0, PAGE).map(r => postRow(r, u, false)), more: rows.length > PAGE, me: meOf(u) });
 }
 async function createPost(req, env, u) {
-  let body; try { body = await readJson(req, MAX.team + MAX.snap * 1.4 + 20000); } catch (e) { return badJson(e); }
+  let body; try { body = await readJson(req, MAX.team + MAX.snap * 1.4 + 20000); } catch (e) { return badBody(e); }
   const kind = body.kind === "help" ? "help" : "team", mode = body.mode === "peak" ? "peak" : "cc", ver = body.ver === "jp" ? "jp" : "gl";
   const title = line(body.title, MAX.title), text = clean(body.body, MAX.body);
   if (title.length < 3) return err("title");
@@ -164,7 +156,7 @@ async function getSug(env, n, u) {
 // Zähler am Beitrag: immer neu gezählt statt eins dazu oder weg, so stimmt er auch nach zwei Aufrufen zur selben Zeit
 const recount = (db, pid) => db.prepare(`UPDATE com_posts SET n_com = (SELECT COUNT(*) FROM com_comments WHERE target = 'p:' || com_posts.id), n_sug = (SELECT COUNT(*) FROM com_sugs WHERE post = com_posts.id) WHERE id = ?`).bind(pid);
 async function addComment(req, env, u, target) {
-  let body; try { body = await readJson(req, 8000); } catch (e) { return badJson(e); }
+  let body; try { body = await readJson(req, 8000); } catch (e) { return badBody(e); }
   target = target || String(body.target || "");
   const db = env.ACCOUNTS_DB, pid = /^p:/.test(target) ? target.slice(2) : "";
   if (pid ? !PID.test(pid) : !VID.test(target)) return pid ? err("not_found", 404) : err("bad_target");
@@ -190,7 +182,7 @@ async function counts(env, url) {
   return json({ counts: all }, 200, { "cache-control": "public, max-age=60" });
 }
 async function addSug(req, env, u, id) {
-  let body; try { body = await readJson(req, MAX.team + 30000); } catch (e) { return badJson(e); }
+  let body; try { body = await readJson(req, MAX.team + 30000); } catch (e) { return badBody(e); }
   const db = env.ACCOUNTS_DB, team = teamOf(body.team), heads = headsOf(body.heads); if (!team || !heads) return err("bad_team");
   if (!await hasRoom(db, env, team.length)) return err("full", 507);
   const t = await rate(db, u.id, "sug"); if (!t) return err("limit", 429);
@@ -222,7 +214,7 @@ const TGT = /^(p):([a-z2-9]{8})$|^(c|s):(\d{1,12})$/;
 /** {tbl, id} zu "p:<id>", "c:<nr>" oder "s:<nr>", sonst null. */
 const aim = target => { const m = TGT.exec(target); return m && (m[1] ? { tbl: "com_posts", id: m[2] } : { tbl: m[3] === "s" ? "com_sugs" : "com_comments", id: +m[4] }); };
 async function report(req, env, u) {
-  let body; try { body = await readJson(req, 4000); } catch (e) { return badJson(e); }
+  let body; try { body = await readJson(req, 4000); } catch (e) { return badBody(e); }
   const target = String(body.target || ""), x = aim(target); if (!x) return err("bad_target");
   const db = env.ACCOUNTS_DB, t = await rate(db, u.id, "report"); if (!t) return err("limit", 429);
   const reason = REASONS.includes(body.reason) ? body.reason : "other", note = clean(body.note, 500);
@@ -248,12 +240,8 @@ async function reportList(env) {
     if (r.note && x.notes.length < 5) x.notes.push(r.note);
   }
   const items = [...by.values()].slice(0, 100);
-  const rows = items.length ? await db.batch(items.map(x => {
-    const m = TGT.exec(x.target);
-    if (m[1]) return db.prepare(`SELECT id AS post, title AS preview, uname, hidden FROM com_posts WHERE id = ?`).bind(m[2]);
-    if (m[3] === "s") return db.prepare(`SELECT post, body AS preview, uname, hidden FROM com_sugs WHERE id = ?`).bind(+m[4]);
-    return db.prepare(`SELECT target AS ctarget, body AS preview, uname, hidden FROM com_comments WHERE id = ?`).bind(+m[4]);
-  })) : [];
+  const show = { com_posts: "id AS post, title AS preview", com_sugs: "post, body AS preview", com_comments: "target AS ctarget, body AS preview" };
+  const rows = items.length ? await db.batch(items.map(x => { const { tbl, id } = aim(x.target) || { tbl: "com_posts", id: "" }; return db.prepare(`SELECT ${show[tbl]}, uname, hidden FROM ${tbl} WHERE id = ?`).bind(id); })) : [];
   for (const [i, x] of items.entries()) {
     const row = rows[i].results[0];
     if (!row) { x.gone = true; continue; }
@@ -302,7 +290,7 @@ export async function onRequest({ request: req, env, params }) {
       if (c === "comments" && m === "POST") return await addComment(req, env, u, "p:" + b);
       if (c === "sugs" && m === "POST") return await addSug(req, env, u, b);
       if (c === "solved" && m === "POST") {
-        let body; try { body = await readJson(req, 500); } catch (e) { return badJson(e); }
+        let body; try { body = await readJson(req, 500); } catch (e) { return badBody(e); }
         const r = await env.ACCOUNTS_DB.prepare(`UPDATE com_posts SET solved = ? WHERE id = ? AND (uid = ? OR ? = 1)`).bind(body.on ? 1 : 0, b, u.id, u.admin ? 1 : 0).run();
         return r.meta && r.meta.changes ? json({ ok: true }) : err("forbidden", 403);
       }
@@ -315,7 +303,7 @@ export async function onRequest({ request: req, env, params }) {
     if (a === "reports" && m === "GET") return u && u.admin ? await reportList(env) : err("forbidden", 403);
     if (a === "hide" && m === "POST") {
       if (!u.admin) return err("forbidden", 403);
-      let body; try { body = await readJson(req, 500); } catch (e) { return badJson(e); }
+      let body; try { body = await readJson(req, 500); } catch (e) { return badBody(e); }
       const target = String(body.target || ""), on = body.on ? 1 : 0, db = env.ACCOUNTS_DB, x = aim(target); if (!x) return err("bad_target");
       // wieder eingeblendet: die bisherigen Meldungen sind entschieden, erst drei neue Leute blenden den Beitrag wieder aus
       await db.batch([db.prepare(`UPDATE ${x.tbl} SET hidden = ? WHERE id = ?`).bind(on, x.id), ...(on ? [] : [db.prepare(`UPDATE com_reports SET done = 1 WHERE target = ?`).bind(target)])]);

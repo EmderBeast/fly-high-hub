@@ -20,9 +20,9 @@
 //   POST /api/bot/tests {op:"noted", id}              → gepostet
 //   POST /api/bot/tests {op:"grant", discord, pts, note, k?, srv?}   Punkte von Hand (der Bot lässt das nur Emder auslösen)
 import { isBot } from "../../../chat-api/bot.js";
-import { isAdmin } from "../client/review.js";
+import { isAdmin, noTable } from "../../../chat-api/token.js";
 import { memo } from "../../../chat-api/memo.js";
-import { readJson } from "../../../chat-api/people.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
 import { ensure, json, err, loadList, applyScan, decide, diag, points, topList, resetMemo, verifyOn, revoke } from "../client/tests.js";
 
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
@@ -98,7 +98,7 @@ export async function onRequest({ request: req, env }) {
       return err("op");
     }
     if (req.method === "POST") {
-      let b; try { b = await readJson(req, 400000); } catch (e) { return e.message === "too_big" ? err("too_big", 413) : err("bad_json"); }
+      let b; try { b = await readJson(req, 400000); } catch (e) { return badBody(e); }
       if (b.op !== "checks" && JSON.stringify(b).length > 60000) return err("too_big", 413);
       if (b.op === "noted") {
         await db.prepare(`UPDATE st_notes SET posted = ? WHERE id = ?`).bind(Date.now(), Math.floor(+b.id || 0)).run();
@@ -121,7 +121,7 @@ export async function onRequest({ request: req, env }) {
         await db.prepare(`INSERT INTO st_checks (id, v, data, t) VALUES (1, ?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET v = ?1, data = ?2, t = ?3`).bind(d.v.slice(0, 20), JSON.stringify(d), Date.now()).run();
         resetMemo();
         // neu "nie belegt": Punkte zurücknehmen (höchstens AUTO_MAX Gutschriften auf einmal), Meldung schreibt der Bot
-        const rv = await revoke(db, L, { emder: uid => isAdmin(uid, env) }).catch(() => ({ revoked: 0 }));
+        const rv = await revoke(db, L, { emder: uid => isAdmin(uid, env) }).catch(e => { console.log("bot/tests: Punkteabzug " + (e && e.message)); return { revoked: 0 }; });   // holt der nächste Gesamtstand nach
         return json({ ok: true, v: d.v, revoked: rv.revoked, held: rv.held });
       }
       if (b.op === "grant") {

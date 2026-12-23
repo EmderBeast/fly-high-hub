@@ -11,7 +11,8 @@
 //   POST {op:"seen", room:<Freundescode>, id}
 // Regeln: 10 Nachrichten in der Minute, 500 Zeichen, Links in den ersten 3 Tagen nach der Anmeldung im Hub gesperrt, blockierte
 // Nutzer sehen einander nicht. Gelöscht wird nach 30 Tagen (main, help) und 90 Tagen (friends, privat).
-import { json, err, userOf, ensurePeople, readJson, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
 import { take } from "../../../chat-api/limit.js";
 import { tables } from "../../../chat-api/once.js";
 
@@ -49,7 +50,7 @@ async function send(db, u, b) {
   const body = clean(b.body, MAX); if (!body) return err("empty");
   if (hasLink(body) && isNew(u)) return err("no_links_yet");
   const R = await roomOf(db, u, String(b.room || "")); if (!R) return err("no_room", 404);
-  const key = /^[\w-]{8,40}$/.test(b.key || "") ? b.key : null;
+  const key = /^[\w-]{8,40}$/.test(b.key || "") ? String(b.key) : null;
   const same = db.prepare(`SELECT id, at FROM client_chat WHERE uid = ? AND k = ?`).bind(u.id, key || "");
   if (key) { const old = await same.first(); if (old) return json({ id: old.id, at: old.at }); }
   const t = await take(db, u.id, "p-chat", PER_MIN, 6e4); if (!t) return err("slow_down", 429);
@@ -100,7 +101,7 @@ export async function onRequest({ request: req, env }) {
     const u = await userOf(req, env); if (!u) return err("token", 401);
     if (req.method === "GET") { const q = new URL(req.url).searchParams; return q.get("sum") ? await sum(db, u, q) : await list(db, u, q); }
     if (req.method !== "POST") return err("method", 405);
-    let b; try { b = await readJson(req, 6000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
+    let b; try { b = await readJson(req, 6000); } catch (e) { return badBody(e); }
     if (b.op === "send") return await send(db, u, b);
     if (b.op === "seen") {
       const R = await roomOf(db, u, String(b.room || "")); if (!R || !R.other) return err("no_room", 404);

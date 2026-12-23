@@ -15,7 +15,7 @@
 // Grenzen: 40 Einträge je Spielkonto, 6 Spielkonten, Plan höchstens 8 Tage voraus, Text 400 Zeichen.
 import { tokenUser } from "../../../chat-api/token.js";
 import { tables } from "../../../chat-api/once.js";
-import { readJson } from "../../../chat-api/people.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
 export const LIST_MAX = 40, ACCOUNTS_MAX = 6, AHEAD_S = 8 * 86400, TEXT_MAX = 400, TITLE_MAX = 60;
 export const DAY_MAX = 12;          // höchstens so viele Nachrichten je Person in 24 Stunden
 export const MSG_ITEMS = 10;        // höchstens so viele Erinnerungen in einer Nachricht (gleichzeitig Fälliges wird eine)
@@ -48,7 +48,7 @@ async function view(db, user) {
 }
 
 async function put(req, db, user) {
-  let b; try { b = await readJson(req, 60000); } catch (e) { return e.message === "too_big" ? err("too_big", 413) : err("bad_json"); }
+  let b; try { b = await readJson(req, 60000); } catch (e) { return badBody(e); }
   const region = str(b.region, 4), game_uid = str(String(b.game_uid ?? ""), 24);
   if (b.v !== 1 || !REGIONS.has(region) || !/^\d{3,24}$/.test(game_uid) || !Array.isArray(b.list)) return err("bad_plan");
   if (b.list.length > LIST_MAX) return err("too_many");

@@ -177,6 +177,12 @@ await fall("Profilbild: vier zur selben Zeit hochgeladen, eins wartet, keine los
   const rs = await many(4, () => w.call("client/people", "?up=pic", { as: 0, body: PNG })), n = w.n(`SELECT COUNT(*) FROM client_media`), lost = w.n(`SELECT COUNT(*) FROM client_media_parts WHERE id NOT IN (SELECT id FROM client_media)`);
   return n === 1 && !lost && rs.every(r => r.s === 200) ? "" : `${n} Bilder, ${lost} lose Stücke, ${count(rs)}`;
 });
+await fall("Profilbild: im selben Moment ersetzt, geladen wird das ganze Bild oder keins", async () => {
+  await codes(0); w.slow(false); const { j } = await w.call("client/people", "?up=pic", { as: 0, body: PNG }); w.slow(true);
+  const weg = new Promise(r => setTimeout(r, Math.random() * 25)).then(() => raw.exec(`BEGIN; DELETE FROM client_media; DELETE FROM client_media_parts; COMMIT`));
+  const [a] = await Promise.all([w.call("client/people", "?img=" + j.id, { as: 0 }), weg]), n = a.s === 200 ? (await a.r.arrayBuffer()).byteLength : 0;
+  return a.s === 404 || n === PNG.length ? "" : `Antwort ${a.s} mit ${n} Bytes`;
+}, 40);
 await fall("Vorschläge: doppelt geklickt steht der Text einmal da und zählt einmal", async () => {
   const rs = await many(4, () => w.call("client/feedback", "", { as: 0, body: { text: "Mehr Farben bitte", kind: "idea" } })), n = w.n(`SELECT COUNT(*) FROM client_feedback`), z = w.n(`SELECT n FROM rate_limits WHERE k = 'feedback'`);
   return n === 1 && z === 1 && rs.every(r => r.s === 200 && r.j.id === rs[0].j.id) ? "" : `${n} Einträge, gezählt ${z}, ${count(rs)}`;

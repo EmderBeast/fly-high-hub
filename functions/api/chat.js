@@ -15,6 +15,7 @@ import { SYSTEM } from "../../chat-api/prompt.js";
 import DATA from "../../chat-api/daten.js";
 import { searchWiki, bannerOverview, prepare } from "../../chat-api/hub.js";
 import { diamonds, gacha } from "../../chat-api/calc.js";
+import { readText } from "../../chat-api/body.js";
 import { take, spend, anon } from "../../chat-api/limit.js";
 import { claude } from "../../chat-api/claude.js";
 
@@ -118,24 +119,19 @@ export async function onRequestPost({ request, env }) {
 
   if (!env.ACCOUNTS_DB) return reply(request, 503, { error: "not_configured" });
 
-  let body;
+  let question, history, image = null;
   try {
-    if (Number(request.headers.get("Content-Length")) > MAX_BODY) return reply(request, 413, { error: "bad_image" });
-    const text = await request.text();
-    if (text.length > MAX_BODY) return reply(request, 413, { error: "bad_image" });
-    body = JSON.parse(text);
-  } catch { return reply(request, 400, { error: "bad_request" }); }
-  if (!body || typeof body !== "object") return reply(request, 400, { error: "bad_request" });
-  const question = String(body.question || "").trim();
+    const body = JSON.parse(await readText(request, MAX_BODY)), pic = body.image;
+    question = String(body.question || "").trim();
+    if (pic && typeof pic.data === "string") {
+      if (!/^image\/(jpeg|png|webp)$/.test(pic.media_type) || pic.data.length > 1_500_000) return reply(request, 400, { error: "bad_image" });
+      image = { media_type: String(pic.media_type), data: pic.data };
+    }
+    history = (Array.isArray(body.history) ? body.history : []).slice(-8)
+      .map((m) => `${m && m.role === "assistant" ? "Assistant" : "Visitor"}: ${String((m && m.text) || "").slice(0, 1200)}`).join("\n");
+  } catch (e) { return e.message === "too_big" ? reply(request, 413, { error: "bad_image" }) : reply(request, 400, { error: "bad_request" }); }
   if (!question) return reply(request, 400, { error: "empty" });
   if (question.length > QUESTION_MAX) return reply(request, 400, { error: "too_long", max: QUESTION_MAX });
-  let image = null;
-  if (body.image && typeof body.image.data === "string") {
-    if (!/^image\/(jpeg|png|webp)$/.test(body.image.media_type) || body.image.data.length > 1_500_000) return reply(request, 400, { error: "bad_image" });
-    image = { media_type: body.image.media_type, data: body.image.data };
-  }
-  const history = (Array.isArray(body.history) ? body.history : []).slice(-8)
-    .map((m) => `${m && m.role === "assistant" ? "Assistant" : "Visitor"}: ${String((m && m.text) || "").slice(0, 1200)}`).join("\n");
 
   // Erst zählen, dann die KI fragen: so kommen auch viele Anfragen zur selben Zeit nicht über die Grenzen
   const perVisitor = Number(env.CHAT_PER_VISITOR) || 15, perDay = Number(env.CHAT_PER_DAY) || 300, db = env.ACCOUNTS_DB;

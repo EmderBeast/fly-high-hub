@@ -40,18 +40,14 @@
 // Der Client prüft die Ed25519-Signatur (sig über die Bytes von data) mit dem eingebauten öffentlichen Schlüssel,
 // bevor er ein Modul lädt. Der Server prüft nur, wer fragt; den privaten Schlüssel kennt er nicht.
 
-import { cookies } from "../../../chat-api/cookie.js";
 import { take, anon } from "../../../chat-api/limit.js";
-import { tokenUser } from "../../../chat-api/token.js";
+import { tokenUser, sessionUser, isAdmin, noTable, sha256 } from "../../../chat-api/token.js";
 import { hasRoom } from "../../../chat-api/room.js";
 import { tables } from "../../../chat-api/once.js";
-import { readJson } from "../../../chat-api/people.js";
-const COOKIE = "hfh_s";
+import { readJson, badBody } from "../../../chat-api/body.js";
 const LINK_TTL = 10 * 60e3, MAX_COS = 4096, MAX_LOOKUP = 200, MAX_PROFILES = 6;
 const CAP_PART = 900_000, CAP_MAX = 8_000_000, CAPS_KEEP = 10, CAPS_USER_MAX = 120_000_000;
 const EXTRA_MAX = 8_000_000, COACH_MAX = 200_000, COACH_TEAMS = 12, COACH_CHANGES = 40;
-// Wer Emder ist: sha256 der Hub-Konto-ID (wie /api/cap) oder Variable CLIENT_ADMINS (Konto-IDs, mit Komma getrennt)
-const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const REGIONS = new Set(["gl", "jp", "pgl", "pjp"]); // Garena Global, Garena JP, Private Server Global/JP
 
 const SCHEMA = [
@@ -81,10 +77,6 @@ function randomToken(n = 32) {
   const b = crypto.getRandomValues(new Uint8Array(n));
   return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-async function sha256(s) {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join("");
-}
 // Kurzer Code zum Abtippen: ohne leicht verwechselbare Zeichen (0/O, 1/I/L)
 function linkCode() {
   const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", b = crypto.getRandomValues(new Uint8Array(8));
@@ -93,14 +85,6 @@ function linkCode() {
 }
 const sameOrigin = (req, url) => req.headers.get("origin") === url.origin;
 
-// Hub-Sitzung (Cookie aus /api/acct)
-async function cookieUser(req, env) {
-  const tok = cookies(req)[COOKIE]; if (!tok || tok.length > 100) return null;
-  const row = await env.ACCOUNTS_DB.prepare(
-    `SELECT u.id, u.name, u.avatar, s.expires FROM sessions s JOIN users u ON u.id = s.uid WHERE s.th = ?`
-  ).bind(await sha256(tok)).first();
-  return row && row.expires >= Date.now() ? row : null;
-}
 const publicUser = u => ({ id: u.id, name: u.name, avatar: u.avatar });
 
 // Kosmetik prüfen: flaches Objekt, kurze Schlüssel, einfache Werte, eine Ebene Unterobjekte (z. B. skins je Charakter)
@@ -160,7 +144,7 @@ async function linkStart(req, env, url) {
   return err("busy", 503);
 }
 async function linkApprove(req, env, user) {
-  let body; try { body = await readJson(req, 500); } catch (e) { return err("bad_json"); }
+  let body; try { body = await readJson(req, 500); } catch (e) { return badBody(e); }
   const code = String(body.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (code.length !== 8) return err("bad_code");
   const full = code.slice(0, 4) + "-" + code.slice(4), k = String(body.k || "");
@@ -177,7 +161,7 @@ async function linkApprove(req, env, user) {
   return json({ ok: true });
 }
 async function linkPoll(req, env) {
-  let body; try { body = await readJson(req, 500); } catch (e) { return err("bad_json"); }
+  let body; try { body = await readJson(req, 500); } catch (e) { return badBody(e); }
   const code = String(body.code || ""), secret = String(body.secret || "");
   if (!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code) || secret.length < 20 || secret.length > 60) return err("bad_code");
   const db = env.ACCOUNTS_DB, sh = await sha256(secret), now = Date.now(), old = now - LINK_TTL;
@@ -205,7 +189,7 @@ async function me(env, user) {
 const NOT_TAKEN = `NOT EXISTS (SELECT 1 FROM client_profiles WHERE region = ?2 AND game_uid = ?3 AND uid != ?1)`;
 const taken = (db, region, game_uid, uid) => db.prepare(`SELECT 1 AS x FROM client_profiles WHERE region = ? AND game_uid = ? AND uid != ?`).bind(region, game_uid, uid).first();
 async function putProfile(req, env, user) {
-  let body; try { body = await readJson(req, MAX_COS + 2000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
+  let body; try { body = await readJson(req, MAX_COS + 2000); } catch (e) { return badBody(e); }
   const region = String(body.region || ""), game_uid = String(body.game_uid ?? "");
   if (!REGIONS.has(region)) return err("bad_region");
   if (!validUid(game_uid)) return err("bad_game_uid");
@@ -228,7 +212,7 @@ async function delProfile(env, user, url) {
   return json({ ok: true });
 }
 async function lookup(req, env) {
-  let body; try { body = await readJson(req, 10000); } catch (e) { return err("bad_json"); }
+  let body; try { body = await readJson(req, 10000); } catch (e) { return badBody(e); }
   const region = String(body.region || "");
   if (!REGIONS.has(region)) return err("bad_region");
   const uids = [...new Set((Array.isArray(body.uids) ? body.uids : []).map(String))].filter(validUid).slice(0, MAX_LOOKUP);
@@ -239,31 +223,26 @@ async function lookup(req, env) {
 }
 
 // ---------- Extras (nur Emder) ----------
-async function isAdmin(env, user) {
-  const extra = String(env.CLIENT_ADMINS || env.CAP_ADMINS || "").split(",").map(x => x.trim()).filter(Boolean);
-  return extra.includes(user.id) || ADMIN_H.includes(await sha256(user.id));
-}
 const EXTRA_NAME = /^[a-z][a-z0-9_]{0,31}$/;
 async function listExtras(env, user) {
-  if (!(await isAdmin(env, user))) return json({ extras: false });
+  if (!await isAdmin(user.id, env)) return json({ extras: false });
   const rs = await env.ACCOUNTS_DB.prepare(`SELECT name, ver, sha, sig, size, t FROM client_extras ORDER BY name`).all();
   return json({ extras: true, list: rs.results || [] });
 }
 async function getExtra(env, user, url) {
-  if (!(await isAdmin(env, user))) return err("forbidden", 403);
+  if (!await isAdmin(user.id, env)) return err("forbidden", 403);
   const name = url.searchParams.get("name") || "";
   if (!EXTRA_NAME.test(name)) return err("bad_name");
-  const db = env.ACCOUNTS_DB;
-  const row = await db.prepare(`SELECT name, ver, sha, sig, size, parts FROM client_extras WHERE name = ?`).bind(name).first();
+  const db = env.ACCOUNTS_DB, [{ results: [row] }, ps] = await db.batch([   // zusammen gelesen: gerade kann eine neue Fassung ankommen
+    db.prepare(`SELECT name, ver, sha, sig, size FROM client_extras WHERE name = ?`).bind(name), db.prepare(`SELECT data FROM client_extra_parts WHERE name = ? ORDER BY n`).bind(name)]);
   if (!row) return err("not_found", 404);
-  const ps = await db.prepare(`SELECT data FROM client_extra_parts WHERE name = ? ORDER BY n`).bind(name).all();
-  const data = (ps.results || []).map(r => r.data).join("");
+  const data = ps.results.map(r => r.data).join("");
   if (data.length !== row.size) return err("incomplete", 500);
   return json({ name: row.name, ver: row.ver, sha: row.sha, sig: row.sig, data });
 }
 async function putExtra(req, env, user) {
-  if (!(await isAdmin(env, user))) return err("forbidden", 403);
-  let body; try { body = await readJson(req, EXTRA_MAX + 4000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
+  if (!await isAdmin(user.id, env)) return err("forbidden", 403);
+  let body; try { body = await readJson(req, EXTRA_MAX + 4000); } catch (e) { return badBody(e); }
   const name = String(body.name || ""), ver = String(body.ver || "").slice(0, 32), data = body.data, sig = String(body.sig || "");
   if (!EXTRA_NAME.test(name)) return err("bad_name");
   if (typeof data !== "string" || !data || data.length > EXTRA_MAX || !/^[A-Za-z0-9+/]+=*$/.test(data)) return err("bad_data");
@@ -292,7 +271,7 @@ function mobileInventory(cap) {
     data.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(data));
 }
 async function putKonto(req, env, user, mobile = false) {
-  let body; try { body = await readJson(req, CAP_MAX + 4000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
+  let body; try { body = await readJson(req, CAP_MAX + 4000); } catch (e) { return badBody(e); }
   if (mobile) {
     if (body?.account !== user.id || body.consent !== true) return err("account", 403);
     if (!mobileInventory(body.cap)) return err("bad_cap");
@@ -333,15 +312,18 @@ async function listKonten(env, user) {
   const rs = await env.ACCOUNTS_DB.prepare(`SELECT id, region, game_uid, instance, name, t, size FROM client_caps WHERE uid = ? ORDER BY t DESC, id DESC LIMIT 300`).bind(user.id).all();
   return json({ caps: rs.results || [] });
 }
+/** Ein Mitschnitt des Kontos {hfhcap, msgs, …, meta} oder null: der mit dieser Nummer, sonst der neueste (der Region). Eintrag und Stücke in
+ *  einer Abfrage, sonst könnte er dazwischen gelöscht werden. */
+export async function readCap(db, uid, id, region = "") {
+  const newest = `(SELECT id FROM client_caps WHERE uid = ?1${region ? " AND region = ?2" : ""} ORDER BY t DESC, id DESC LIMIT 1)`;
+  const { results: ps } = await db.prepare(`SELECT c.id, c.region, c.game_uid, c.instance, c.name, c.t, p.data FROM client_caps c JOIN client_cap_parts p ON p.cap_id = c.id
+    WHERE c.id = ${id ? "?2" : newest} AND c.uid = ?1 ORDER BY p.n`).bind(uid, ...(id ? [id] : region ? [region] : [])).all();
+  if (!ps.length) return null;
+  const { data, ...meta } = ps[0]; return Object.assign(JSON.parse(ps.map(p => p.data).join("")), { meta });
+}
 async function getKonto(env, user, url) {
-  const id = Math.floor(+url.searchParams.get("id") || 0);
-  const db = env.ACCOUNTS_DB;
-  const c = await db.prepare(`SELECT id, region, game_uid, instance, name, t, parts FROM client_caps WHERE id = ? AND uid = ?`).bind(id, user.id).first();
-  if (!c) return err("not_found", 404);
-  const ps = await db.prepare(`SELECT data FROM client_cap_parts WHERE cap_id = ? ORDER BY n`).bind(id).all();
-  const cap = JSON.parse((ps.results || []).map(p => p.data).join(""));
-  cap.meta = { id: c.id, region: c.region, game_uid: c.game_uid, instance: c.instance, name: c.name, t: c.t };
-  return json(cap);
+  const id = Math.floor(+url.searchParams.get("id") || 0), cap = id ? await readCap(env.ACCOUNTS_DB, user.id, id) : null;
+  return cap ? json(cap) : err("not_found", 404);
 }
 // Das eigene Spielkonto für den Desktop-Client (19.12.2026): am PC gibt es noch keinen Mitschnitt, aber ein anderer PC oder die
 // Handy-App hat das Konto schon in den Hub gebracht. Nur lesen, nur das Hub-Konto, dem der Client-Token gehört.
@@ -352,18 +334,19 @@ async function ownKonto(env, user, url) {
   const db = env.ACCOUNTS_DB, seen = new Set();
   const rs = await db.prepare(`SELECT id, region, game_uid, instance, name, t FROM client_caps WHERE uid = ? ORDER BY t DESC, id DESC LIMIT 300`).bind(user.id).all();
   const caps = (rs.results || []).filter(c => { const k = c.region + ":" + c.game_uid; if (seen.has(k)) return false; seen.add(k); return true; });
+  const obj = t => { try { return JSON.parse(t); } catch (e) { return null; } };   // was der Abgleich dort abgelegt hat, kann alles sein
   const item = k => db.prepare(`SELECT json_extract(v, '$.mine.own') AS own, json_extract(v, '$.mine.roster') AS roster, json_extract(v, '$.list') AS list, json_extract(v, '$.cur') AS cur
-    FROM items WHERE uid = ? AND k = ? AND v IS NOT NULL AND json_valid(v)`).bind(user.id, "hfh-cc-sim-v1:" + k).first().catch(() => null);   // ohne Abgleich gibt es die Tabelle evtl. nicht
-  const p = await item("profiles"), own = p && p.own ? JSON.parse(p.own) : null;
+    FROM items WHERE uid = ? AND k = ? AND v IS NOT NULL AND json_valid(v)`).bind(user.id, "hfh-cc-sim-v1:" + k).first().catch(noTable());   // ohne Abgleich gibt es die Tabelle evtl. nicht
+  const p = await item("profiles"), own = p && obj(p.own);
   let app = null;
   if (own && own.game && Array.isArray(own.chars) && own.chars.length) {
-    const a = await item("accounts"), hit = a && a.list ? JSON.parse(a.list).find(x => x && x.id === a.cur) : null;
-    app = { t: +own.game || 0, name: String((hit && hit.name) || "").slice(0, 40), own, roster: p.roster ? JSON.parse(p.roster) : {} };
+    const a = await item("accounts"), list = a && obj(a.list), hit = Array.isArray(list) ? list.find(x => x && x.id === a.cur) : null;
+    app = { t: +own.game || 0, name: String((hit && hit.name) || "").slice(0, 40), own, roster: obj(p.roster) || {} };
   }
   return json({ caps, app });
 }
 async function delKonto(req, env, user) {
-  let body; try { body = await readJson(req, 200); } catch (e) { return err("bad_json"); }
+  let body; try { body = await readJson(req, 200); } catch (e) { return badBody(e); }
   const db = env.ACCOUNTS_DB, id = Math.floor(+body.id || 0);
   await db.batch([
     db.prepare(`DELETE FROM client_cap_parts WHERE cap_id IN (SELECT id FROM client_caps WHERE id = ? AND uid = ?)`).bind(id, user.id),
@@ -410,7 +393,7 @@ function cleanCoachTeam(t) {
   return out;
 }
 async function putCoach(req, env, user) {
-  let body; try { body = await readJson(req, COACH_MAX); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
+  let body; try { body = await readJson(req, COACH_MAX); } catch (e) { return badBody(e); }
   if (body.v !== 1) return err("bad_version");
   const region = String(body.region || ""), game_uid = String(body.game_uid ?? "");
   if (!REGIONS.has(region)) return err("bad_region");
@@ -439,7 +422,7 @@ async function devices(env, user) {
   return json({ devices: rs.results || [] });
 }
 async function revoke(req, env, user) {
-  let body; try { body = await readJson(req, 200); } catch (e) { return err("bad_json"); }
+  let body; try { body = await readJson(req, 200); } catch (e) { return badBody(e); }
   await env.ACCOUNTS_DB.prepare(`DELETE FROM client_tokens WHERE id = ? AND uid = ?`).bind(Math.floor(+body.id || 0), user.id).run();
   return json({ ok: true });
 }
@@ -491,7 +474,7 @@ export async function onRequest(ctx) {
 
     // Aus dem Hub im Browser (Cookie, nur von dieser Seite)
     if (m !== "GET" && !sameOrigin(req, url)) return err("origin", 403);
-    const user = await cookieUser(req, env);
+    const user = await sessionUser(req, env.ACCOUNTS_DB);
     if (!user) return err("login", 401);
     if (path === "link/approve" && m === "POST") return await linkApprove(req, env, user);
     if (path === "devices" && m === "GET") return await devices(env, user);
@@ -502,6 +485,6 @@ export async function onRequest(ctx) {
     if (path === "konto/delete" && m === "POST") return await delKonto(req, env, user);
     return err("not_found", 404);
   } catch (e) {
-    return err("server", 500);
+    console.log("client:", String(e && e.message || e).slice(0, 200)); return err("server", 500);
   }
 }

@@ -17,13 +17,11 @@
 //   GET  /api/client/feedback?hub=1   (derselbe Bot-Schlüssel, 23.12.2026) die Meldungen aus „Stimmt nicht?“ auf den Seiten des Hubs
 //        (hub/wrong.js, page = "hub:<Adresse>", höchstens 40 Zeichen), damit dieselbe Prüfung sie holt. Ohne Namen.
 // Emder = sha256 der Hub-Konto-ID wie /api/cap und /api/client/extras, oder Variable CLIENT_ADMINS / CAP_ADMINS.
-import { cookie } from "../../../chat-api/cookie.js";
 import { isBot } from "../../../chat-api/bot.js";
 import { take, anon } from "../../../chat-api/limit.js";
-import { tokenUser, fromHere } from "../../../chat-api/token.js";
+import { tokenUser, sessionUid, isAdmin, fromHere } from "../../../chat-api/token.js";
 import { tables } from "../../../chat-api/once.js";
-import { readJson } from "../../../chat-api/people.js";
-const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
+import { readJson } from "../../../chat-api/body.js";
 const KINDS = new Set(["idea", "bug", "other"]), STATUS = new Set(["new", "read", "done"]);
 const MAX_TEXT = 2000, MIN_TEXT = 5, DAY_ANON = 5, DAY_USER = 20, DAY_BOT = 200, LIST_MAX = 500, MAX_BODY = 200e3, DAY = 864e5;
 const SCHEMA = [
@@ -36,7 +34,6 @@ const SCHEMA = [
 const ensure = tables(SCHEMA);
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const err = (m, s = 400) => json({ error: m }, s);
-async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 const str = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, " ").trim().slice(0, n) : "";
 // keine privaten Daten in der Liste: E-Mail-Adressen und lange Ziffernfolgen (Telefon, Konto) werden unkenntlich gemacht. Lesbar bleiben ein
 // Datum und Links zu YouTube und Discord, denn sie sind oft der Beleg
@@ -45,16 +42,6 @@ const MD = "(?:0?[1-9]|[12]\\d|3[01])", DATE = new RegExp(`(?<!\\d)(?:20\\d\\d[-
 const digits = m => { const rest = m.replace(DATE, " "); return rest !== m && rest.replace(/\D/g, "").length < 5 ? m : "[number]"; };   // Datum, höchstens noch mit Uhrzeit
 const scrub = t => t.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]").split(LINK).map((x, i) => i % 2 ? x : x.replace(/\+?\d[\d \-/]{8,}\d/g, digits)).join("");
 
-async function sessionUid(req, db) {
-  const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return null;
-  const row = await db.prepare(`SELECT uid, expires FROM sessions WHERE th = ?`).bind(await sha256(tok)).first();
-  return row && row.expires >= Date.now() ? row.uid : null;
-}
-async function adminUid(uid, env) {
-  if (!uid) return false;
-  const extra = String(env.CLIENT_ADMINS || env.CAP_ADMINS || "").split(",").map(x => x.trim()).filter(Boolean);
-  return extra.includes(uid) || ADMIN_H.includes(await sha256(uid));
-}
 const row = r => ({ id: r.id, at: r.at, kind: r.kind, text: r.text, page: r.page || "", version: r.version || "", lang: r.lang || "",
   name: r.name || "", status: r.status, note: r.note || "" });
 
@@ -72,7 +59,7 @@ async function safe(req, env) {
 async function answer(req, env, db) {
   const url = new URL(req.url), now = Date.now();
   const user = await tokenUser(req, db);
-  const isAdmin = async () => (user && await adminUid(user.id, env)) || await adminUid(await sessionUid(req, db), env);
+  const emder = async () => await isAdmin(user && user.id, env) || await isAdmin(await sessionUid(req, db), env);
 
   if (req.method === "GET") {
     if (url.searchParams.get("bot")) {
@@ -85,13 +72,13 @@ async function answer(req, env, db) {
       const r = await db.prepare(`SELECT id, at, kind, text, page, lang, status FROM client_feedback WHERE page LIKE 'hub:%' ORDER BY at DESC LIMIT ?`).bind(LIST_MAX).all();
       return json({ items: (r.results || []).map(x => ({ ...x, page: x.page.slice(4), lang: x.lang || "" })) });
     }
-    if (url.searchParams.get("who")) return json({ admin: !!(await isAdmin()), user: user ? user.name : null });
+    if (url.searchParams.get("who")) return json({ admin: await emder(), user: user ? user.name : null });
     if (url.searchParams.get("mine")) {
       if (!user) return err("Anmeldung nötig", 401);
       const r = await db.prepare(`SELECT * FROM client_feedback WHERE uid = ? ORDER BY at DESC LIMIT 50`).bind(user.id).all();
       return json({ items: (r.results || []).map(row) });
     }
-    if (!(await isAdmin())) return err("nur für Emder", 403);
+    if (!await emder()) return err("nur für Emder", 403);
     const st = url.searchParams.get("status");
     const [r, c] = await db.batch([
       STATUS.has(st) ? db.prepare(`SELECT * FROM client_feedback WHERE status = ? ORDER BY at DESC LIMIT ?`).bind(st, LIST_MAX) : db.prepare(`SELECT * FROM client_feedback ORDER BY at DESC LIMIT ?`).bind(LIST_MAX),
@@ -104,7 +91,7 @@ async function answer(req, env, db) {
 
   if (b.op) {
     if (!fromHere(req)) return err("origin", 403);
-    if (!(await isAdmin())) return err("nur für Emder", 403);
+    if (!await emder()) return err("nur für Emder", 403);
     const id = Number(b.id); if (!Number.isInteger(id)) return err("id");
     if (b.op === "status") {
       if (!STATUS.has(b.status)) return err("status");

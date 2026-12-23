@@ -22,13 +22,12 @@
 // aus dem Rohwert (KNOWN oder client_seen_srv, siehe seen.js); wird ein Server später benannt, zieht seen.js die alten Zeilen nach.
 // Private Server kommen nie an: der Client liest nur den Garena-Mitschnitt.
 // SIMDATA_OFF=1 schaltet das Annehmen ab (Client zeigt dann nichts an, er versucht es beim nächsten Match wieder).
-import { cookie } from "../../../chat-api/cookie.js";
 import { take, anon } from "../../../chat-api/limit.js";
-import { tokenUid } from "../../../chat-api/token.js";
+import { tokenUid, sessionUid, isAdmin, fromHere, noTable } from "../../../chat-api/token.js";
+import { readBytes, readJson, badBody } from "../../../chat-api/body.js";
 import { hasRoom } from "../../../chat-api/room.js";
 import { once, addColumns } from "../../../chat-api/once.js";
 import { memo } from "../../../chat-api/memo.js";
-const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX_UP = 3_000_000, MAX_RAW = 40_000_000, PART = 1_500_000, MAX_TOTAL = 2_000_000_000, PER_DAY = 40, LIST_MAX = 500;
 // Test-Matches aus "My list" (pm/fr) spielt der Bot die ganze Nacht: eigenes, höheres Tageslimit je Anschluss (20.12.2026,
 // 132 Freundschaftsspiele in einer Nacht blieben sonst nach 40 tagelang im Client liegen)
@@ -55,23 +54,11 @@ async function server(req, db) {
   const ls = String(req.headers.get("x-hfh-ls") || "").toLowerCase(), code = String(req.headers.get("x-hfh-server") || "").toLowerCase();
   if (!LS.test(ls)) return { ls: "", srv: CODES.includes(code) ? code : "" };
   if (KNOWN[ls]) return { ls, srv: KNOWN[ls] };
-  const r = await db.prepare(`SELECT code FROM client_seen_srv WHERE ls = ?`).bind(ls).first().catch(() => null);
+  const r = await db.prepare(`SELECT code FROM client_seen_srv WHERE ls = ?`).bind(ls).first().catch(noTable());
   return { ls, srv: r && CODES.includes(r.code) ? r.code : "" };
 }
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const err = (m, s = 400) => json({ error: m }, s);
-async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
-
-async function sessionUid(req, db) {
-  const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return null;
-  const row = await db.prepare(`SELECT uid, expires FROM sessions WHERE th = ?`).bind(await sha256(tok)).first().catch(() => null);
-  return row && row.expires >= Date.now() ? row.uid : null;
-}
-async function adminUid(uid, env) {
-  if (!uid) return false;
-  const extra = String(env.CLIENT_ADMINS || env.CAP_ADMINS || "").split(",").map(x => x.trim()).filter(Boolean);
-  return extra.includes(uid) || ADMIN_H.includes(await sha256(uid));
-}
 
 // Zahlen über alle Matches: [[Art, Server, Anzahl, Bytes], …]. Bis zur Nummer upto stehen sie in client_simdata_sum, gezählt wird nur, was
 // danach kam. Von vorn gezählt wird nach recount (Server benannt, Match gelöscht) und einmal am Tag (falls jemand die Tabelle von Hand ändert).
@@ -135,10 +122,8 @@ async function upload(req, env, db) {
   if (!KINDS.has(kind)) return err("kind");
   const mh = String(req.headers.get("x-hfh-match") || "").toLowerCase();
   if (!/^[0-9a-f]{64}$/.test(mh)) return err("match");
-  const len = +(req.headers.get("content-length") || 0);
-  if (len > MAX_UP) return err("size", 413);
-  const buf = new Uint8Array(await req.arrayBuffer());
-  if (buf.length > MAX_UP || buf.length < 20 || buf[0] !== 0x1f || buf[1] !== 0x8b) return err("format");
+  let buf; try { buf = await readBytes(req, MAX_UP); } catch (e) { return err("size", 413); }
+  if (buf.length < 20 || buf[0] !== 0x1f || buf[1] !== 0x8b) return err("format");
   const dup = await db.prepare(`SELECT id FROM client_simdata WHERE mh = ?`).bind(mh).first();
   if (dup) return json({ ok: true, dup: true });
   if ((await totals(db)).reduce((n, s) => n + s[3], buf.length) > MAX_TOTAL || !await hasRoom(db, env, buf.length)) return err("full", 507);
@@ -184,8 +169,8 @@ export async function onRequest({ request: req, env }) {
     const url = new URL(req.url), q = url.searchParams;
     if (req.method === "POST" && /gzip/.test(req.headers.get("content-type") || "") ) return await upload(req, env, db);
     if (req.method === "GET" && q.get("stats")) return await STATS.reply(req, db, "stats", () => stats(db));
-    const admin = (await adminUid(await tokenUid(req, db), env)) || (await adminUid(await sessionUid(req, db), env));
-    if (req.method === "GET" && q.get("who")) return json({ admin: !!admin });
+    const admin = await isAdmin(await tokenUid(req, db), env) || await isAdmin(await sessionUid(req, db), env);
+    if (req.method === "GET" && q.get("who")) return json({ admin });
     if (!admin) return err("forbidden", 403);
     if (req.method === "GET") {
       if (q.get("id")) return await file(db, +q.get("id"));
@@ -199,9 +184,9 @@ export async function onRequest({ request: req, env }) {
       return json({ items: rs.results || [] });
     }
     if (req.method === "POST") {
-      if (req.headers.get("authorization") == null && req.headers.get("origin") !== url.origin) return err("origin", 403);
-      let b; try { b = await req.json(); } catch (e) { return err("JSON"); }
-      if (b && b.op === "delete" && Number.isInteger(+b.id)) {
+      if (!fromHere(req)) return err("origin", 403);
+      let b; try { b = await readJson(req, 500); } catch (e) { return badBody(e); }
+      if (b.op === "delete" && Number.isInteger(+b.id)) {
         await drop(db, +b.id);
         return json({ ok: true });
       }

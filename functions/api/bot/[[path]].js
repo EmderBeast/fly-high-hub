@@ -24,13 +24,13 @@
 //   POST /api/bot/me {on, compare}
 // Testliste und Belohnungen für Mitschnitte: eigene Datei functions/api/bot/tests.js (/api/bot/tests).
 
-import { cookies } from "../../../chat-api/cookie.js";
+import { sessionUid, noTable } from "../../../chat-api/token.js";
 import { isBot } from "../../../chat-api/bot.js";
-import { readJson } from "../../../chat-api/people.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
 import { ccWeek } from "../client/board.js";
+import { readCap } from "../client/[[path]].js";
 import { tables } from "../../../chat-api/once.js";
 
-const COOKIE = "hfh_s";
 const REGIONS = new Set(["gl", "jp", "pgl", "pjp"]);
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS bot_links (uid TEXT PRIMARY KEY, linked INTEGER NOT NULL DEFAULT 0, compare INTEGER NOT NULL DEFAULT 0, t INTEGER)`,
@@ -43,10 +43,6 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 const err = (msg, status = 400) => json({ error: msg }, status);
 
-async function sha256(s) {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join("");
-}
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
 async function linkOf(db, uid) {
   const r = await db.prepare(`SELECT linked, compare, t FROM bot_links WHERE uid = ?`).bind(uid).first();
@@ -60,48 +56,41 @@ async function setLink(db, uid, on, compare) {
     .bind(uid, on ? 1 : 0, cmp, Date.now()).first();
   return { linked: !!r.linked, compare: !!r.compare };
 }
-const hasTable = (db, name) => db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?`).bind(name).first();
-const hasCaps = db => hasTable(db, "client_caps");
 
 // ---------- für den Bot ----------
 async function botUser(env, url) {
   const did = url.searchParams.get("discord") || "";
   if (!validDiscord(did)) return err("bad_discord");
-  const db = env.ACCOUNTS_DB, uid = "d" + did;
-  const u = await db.prepare(`SELECT id FROM users WHERE id = ?`).bind(uid).first();
-  const link = await linkOf(db, uid);
-  const out = { hub: !!u, linked: link.linked, compare: link.compare, caps: 0, newest: null };
-  if (await hasCaps(db)) {
-    const c = await db.prepare(`SELECT COUNT(*) AS n, MAX(t) AS t FROM client_caps WHERE uid = ?`).bind(uid).first();
-    out.caps = c ? c.n : 0; out.newest = c ? c.t : null;
+  const db = env.ACCOUNTS_DB, uid = "d" + did, none = { results: [] };
+  const u = await db.prepare(`SELECT id FROM users WHERE id = ?`).bind(uid).first().catch(noTable()), link = await linkOf(db, uid);
+  const [{ results: [c] }, list] = await db.batch([
+    db.prepare(`SELECT COUNT(*) AS n, MAX(t) AS t FROM client_caps WHERE uid = ?`).bind(uid),
     // welche Spielkonten es gibt (neuester Mitschnitt je Region + Spieler-ID), nur nach Zustimmung
-    if (link.linked && out.caps) {
-      const rs = await db.prepare(`SELECT id, region, game_uid, instance, name, MAX(t) AS t FROM client_caps WHERE uid = ? GROUP BY region, game_uid ORDER BY t DESC LIMIT 12`).bind(uid).all();
-      out.accounts = (rs.results || []).map(r => ({ id: r.id, region: r.region, instance: r.instance, name: r.name, t: r.t }));
-    }
-  }
-  return json(out);
+    db.prepare(`SELECT id, region, instance, name, MAX(t) AS t FROM client_caps WHERE uid = ? GROUP BY region, game_uid ORDER BY t DESC LIMIT 12`).bind(uid)
+  ]).catch(noTable([none, none]));
+  const n = c ? c.n : 0;
+  return json({ hub: !!u, linked: link.linked, compare: link.compare, caps: n, newest: c ? c.t : null,
+    ...(link.linked && n ? { accounts: list.results.map(r => ({ id: r.id, region: r.region, instance: r.instance, name: r.name, t: r.t })) } : {}) });
 }
 async function botLink(req, env) {
-  let body; try { body = await readJson(req, 500); } catch (e) { return err("bad_json"); }
+  let body; try { body = await readJson(req, 500); } catch (e) { return badBody(e); }
   const did = String(body.discord || "");
   if (!validDiscord(did)) return err("bad_discord");
   const r = await setLink(env.ACCOUNTS_DB, "d" + did, !!body.on, body.compare);
   return json(Object.assign({ ok: true }, r));
 }
 async function botRank(req, env) {
-  let body; try { body = await readJson(req, 300); } catch (e) { return err("bad_json"); }
+  let body; try { body = await readJson(req, 300); } catch (e) { return badBody(e); }
   const did = String(body.discord || "");
   if (!validDiscord(did)) return err("bad_discord");
   const db = env.ACCOUNTS_DB, uid = "d" + did, on = body.on ? 1 : 0;
   await db.prepare(`INSERT INTO bot_rank (uid, joined, t) VALUES (?, ?, ?) ON CONFLICT(uid) DO UPDATE SET joined = excluded.joined, t = excluded.t`).bind(uid, on, Date.now()).run();
   // has = gibt es schon einen Eintrag vom Client? (sonst sagt der Bot, was im HFH Client noch fehlt)
-  const has = !!on && !!(await fresh(db.prepare(`SELECT 1 AS x ${OWN("client_board")} WHERE p.uid = ?1 AND b.kind IN ('cc', 'peak', 'mg', 'peakdef') LIMIT 1`).bind(uid).first(), null));
+  const has = !!on && !!(await db.prepare(`SELECT 1 AS x ${OWN("client_board")} WHERE p.uid = ?1 AND b.kind IN ('cc', 'peak', 'mg', 'peakdef') LIMIT 1`).bind(uid).first().catch(noTable()));
   return json({ ok: true, joined: !!on, has });
 }
 // Einträge der Bestenliste über die Spieler-IDs eines Hub-Kontos (client_profiles), nur wenn sie auch von ihm gemeldet sind
 const OWN = table => `FROM client_profiles p CROSS JOIN ${table} b ON b.region = p.region AND b.game_uid = p.game_uid AND b.uid = p.uid`;
-const fresh = (query, none) => query.catch(e => { if (/no such table/i.test(String(e && e.message))) return none; throw e; });   // noch nie benutzt: die Tabelle gibt es noch nicht
 async function botBoard(env, url) {
   const kind = url.searchParams.get("kind") || "cc", region = url.searchParams.get("region") || "gl", db = env.ACCOUNTS_DB;
   let week = url.searchParams.get("week") || "";
@@ -109,8 +98,8 @@ async function botBoard(env, url) {
   if (week === "now") week = ccWeek(Date.now(), region);
   if (week && (kind !== "cc" || !/^\d{4}-\d\d-\d\d$/.test(week))) return err("bad_week");
   // MAX() mit einfachen Spalten: SQLite nimmt extra/at aus der Zeile mit dem höchsten Wert
-  const rs = await fresh(db.prepare(`SELECT r.uid, MAX(b.value) AS value, ${week ? "'' AS extra" : "b.extra"}, b.at FROM (SELECT uid FROM bot_rank WHERE joined = 1) r CROSS JOIN ${OWN(week ? "client_board_week" : "client_board").slice(5)}
-    WHERE p.uid = r.uid AND p.region = ?2 AND b.kind = ?1${week ? " AND b.week = ?3" : ""} GROUP BY r.uid ORDER BY value DESC, b.at LIMIT 100`).bind(kind, region, ...(week ? [week] : [])).all(), { results: [] });
+  const rs = await db.prepare(`SELECT r.uid, MAX(b.value) AS value, ${week ? "'' AS extra" : "b.extra"}, b.at FROM (SELECT uid FROM bot_rank WHERE joined = 1) r CROSS JOIN ${OWN(week ? "client_board_week" : "client_board").slice(5)}
+    WHERE p.uid = r.uid AND p.region = ?2 AND b.kind = ?1${week ? " AND b.week = ?3" : ""} GROUP BY r.uid ORDER BY value DESC, b.at LIMIT 100`).bind(kind, region, ...(week ? [week] : [])).all().catch(noTable({ results: [] }));
   return json({ kind, region, week, rows: (rs.results || []).filter(r => /^d\d{15,21}$/.test(r.uid)).map(r => ({ discord: r.uid.slice(1), value: r.value, extra: r.extra || "", at: r.at })) });
 }
 async function botKonto(env, url) {
@@ -120,17 +109,10 @@ async function botKonto(env, url) {
   const link = await linkOf(db, uid);
   if (!link.linked) return err("not_linked", 403);
   if (url.searchParams.get("purpose") === "compare" && !link.compare) return err("no_compare", 403);
-  if (!(await hasCaps(db))) return err("no_caps", 404);
   const id = Math.floor(+url.searchParams.get("id") || 0), region = url.searchParams.get("region") || "";
-  let c;
-  if (id) c = await db.prepare(`SELECT id, region, game_uid, instance, name, t FROM client_caps WHERE id = ? AND uid = ?`).bind(id, uid).first();
-  else if (REGIONS.has(region)) c = await db.prepare(`SELECT id, region, game_uid, instance, name, t FROM client_caps WHERE uid = ? AND region = ? ORDER BY t DESC, id DESC LIMIT 1`).bind(uid, region).first();
-  else c = await db.prepare(`SELECT id, region, game_uid, instance, name, t FROM client_caps WHERE uid = ? ORDER BY t DESC, id DESC LIMIT 1`).bind(uid).first();
-  if (!c) return err("no_caps", 404);
-  const ps = await db.prepare(`SELECT data FROM client_cap_parts WHERE cap_id = ? ORDER BY n`).bind(c.id).all();
-  let cap; try { cap = JSON.parse((ps.results || []).map(p => p.data).join("")); } catch (e) { return err("broken_cap", 500); }
-  // Spieler-ID bleibt beim Hub (braucht der Bot nicht)
-  cap.meta = { id: c.id, region: c.region, instance: c.instance, name: c.name, t: c.t };
+  const cap = await readCap(db, uid, id, REGIONS.has(region) ? region : "").catch(noTable());
+  if (!cap) return err("no_caps", 404);
+  delete cap.meta.game_uid;   // Spieler-ID bleibt beim Hub (braucht der Bot nicht)
   return json(cap);
 }
 
@@ -139,29 +121,19 @@ async function botCoach(env, url) {
   if (!validDiscord(did)) return err("bad_discord");
   const db = env.ACCOUNTS_DB, uid = "d" + did;
   if (!(await linkOf(db, uid)).linked) return err("not_linked", 403);
-  if (!(await hasTable(db, "client_coach"))) return err("no_coach", 404);
   const id = Math.floor(+url.searchParams.get("id") || 0), region = url.searchParams.get("region") || "";
   const cols = `region, instance, t, data FROM client_coach`;
   let c;
   if (id) {
     // Spielkonto wie bei /konto über die Mitschnitt-id wählen (der Bot kennt keine Spieler-ID)
-    const cap = (await hasCaps(db)) && await db.prepare(`SELECT region, game_uid FROM client_caps WHERE id = ? AND uid = ?`).bind(id, uid).first();
+    const cap = await db.prepare(`SELECT region, game_uid FROM client_caps WHERE id = ? AND uid = ?`).bind(id, uid).first().catch(noTable());
     if (!cap) return err("no_account", 404);
-    c = await db.prepare(`SELECT ${cols} WHERE uid = ? AND region = ? AND game_uid = ?`).bind(uid, cap.region, cap.game_uid).first();
-  } else if (REGIONS.has(region)) c = await db.prepare(`SELECT ${cols} WHERE uid = ? AND region = ? ORDER BY t DESC LIMIT 1`).bind(uid, region).first();
-  else c = await db.prepare(`SELECT ${cols} WHERE uid = ? ORDER BY t DESC LIMIT 1`).bind(uid).first();
+    c = await db.prepare(`SELECT ${cols} WHERE uid = ? AND region = ? AND game_uid = ?`).bind(uid, cap.region, cap.game_uid).first().catch(noTable());
+  } else if (REGIONS.has(region)) c = await db.prepare(`SELECT ${cols} WHERE uid = ? AND region = ? ORDER BY t DESC LIMIT 1`).bind(uid, region).first().catch(noTable());
+  else c = await db.prepare(`SELECT ${cols} WHERE uid = ? ORDER BY t DESC LIMIT 1`).bind(uid).first().catch(noTable());
   if (!c) return err("no_coach", 404);
   let d; try { d = JSON.parse(c.data); } catch (e) { return err("broken_coach", 500); }
   return json({ v: d.v, region: c.region, instance: c.instance, t: c.t, engine: d.engine, teams: d.teams || [] });
-}
-
-// ---------- im Hub (eigenes Konto) ----------
-async function cookieUser(req, env) {
-  const tok = cookies(req)[COOKIE]; if (!tok || tok.length > 100) return null;
-  const row = await env.ACCOUNTS_DB.prepare(
-    `SELECT u.id, s.expires FROM sessions s JOIN users u ON u.id = s.uid WHERE s.th = ?`
-  ).bind(await sha256(tok)).first();
-  return row && row.expires >= Date.now() ? row : null;
 }
 
 export async function onRequest(ctx) {
@@ -173,12 +145,12 @@ export async function onRequest(ctx) {
     await ensureSchema(env.ACCOUNTS_DB);
     if (path === "me") {
       if (m !== "GET" && req.headers.get("origin") !== url.origin) return err("origin", 403);
-      const user = await cookieUser(req, env);
-      if (!user) return err("login", 401);
-      if (m === "GET") { const l = await linkOf(env.ACCOUNTS_DB, user.id); return json({ linked: l.linked, compare: l.compare }); }
+      const uid = await sessionUid(req, env.ACCOUNTS_DB);   // im Hub, eigenes Konto
+      if (!uid) return err("login", 401);
+      if (m === "GET") { const l = await linkOf(env.ACCOUNTS_DB, uid); return json({ linked: l.linked, compare: l.compare }); }
       if (m === "POST") {
-        let body; try { body = await readJson(req, 300); } catch (e) { return err("bad_json"); }
-        return json(Object.assign({ ok: true }, await setLink(env.ACCOUNTS_DB, user.id, !!body.on, body.compare)));
+        let body; try { body = await readJson(req, 300); } catch (e) { return badBody(e); }
+        return json(Object.assign({ ok: true }, await setLink(env.ACCOUNTS_DB, uid, !!body.on, body.compare)));
       }
       return err("not_found", 404);
     }

@@ -11,11 +11,11 @@
 //   POST /api/client/social {op:"invite", code, server, mode, note}   Einladung an einen Freund (höchstens 20 je 10 Minuten)
 //   POST /api/client/social {op:"invite_done", id}                    Einladung gesehen/erledigt
 // Der Freundescode ("ABCD-EFGH") wird beim ersten Aufruf angelegt. Status sehen nur bestätigte Freunde.
-import { ensureDuel, duelsOf } from "./duel.js";
+import { ensureDuel, duelsQ, duelList } from "./duel.js";
 import { take } from "../../../chat-api/limit.js";
 import { tokenUser } from "../../../chat-api/token.js";
 import { tables } from "../../../chat-api/once.js";
-import { readJson } from "../../../chat-api/people.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
 const ONLINE_MS = 150e3, INVITE_TTL = 30 * 60e3, INVITE_WINDOW = 10 * 60e3, INVITE_MAX = 20, MAX_FRIENDS = 200, MAX_REQ = 100, MAX_IN = 200;
 const STATES = new Set(["menu", "lobby", "match", "idle"]);
 const SCHEMA = [
@@ -60,18 +60,17 @@ const person = (r, now) => {
 async function view(db, user) {
   const now = Date.now(), code = await myCode(db, user.id);
   const cols = `f.state, f.at, s.code, s.presence, s.seen, u.name, u.avatar`;
-  const [out, inc, inv] = await db.batch([
+  const [out, inc, inv, duels] = await db.batch([
     db.prepare(`SELECT ${cols} FROM client_friends f JOIN client_social s ON s.uid = f.b JOIN users u ON u.id = s.uid WHERE f.a = ?`).bind(user.id),
     // Anfragen kann jeder schicken, der den Code kennt: gezeigt werden die neuesten
     db.prepare(`SELECT ${cols} FROM client_friends f JOIN client_social s ON s.uid = f.a JOIN users u ON u.id = s.uid WHERE f.b = ? AND f.state = 'req' ORDER BY f.at DESC LIMIT ?`).bind(user.id, MAX_IN),
-    db.prepare(`SELECT i.id, i.data, i.at, s.code, u.name FROM client_invites i JOIN client_social s ON s.uid = i.src
-      JOIN users u ON u.id = i.src WHERE i.dst = ? AND i.at > ? ORDER BY i.at DESC LIMIT 20`).bind(user.id, now - INVITE_TTL)]);
+    db.prepare(`SELECT i.id, i.data, i.at, s.code, u.name FROM client_invites i JOIN client_social s ON s.uid = i.src JOIN users u ON u.id = i.src
+      WHERE i.dst = ?1 AND i.at > ?2 AND NOT EXISTS (SELECT 1 FROM client_blocks x WHERE (x.a = ?1 AND x.b = i.src) OR (x.a = i.src AND x.b = ?1)) ORDER BY i.at DESC LIMIT 20`).bind(user.id, now - INVITE_TTL),
+    duelsQ(db, user.id, now)]);   // 1v1 gleich mit, damit der Client dafür nicht extra fragen muss
   const friends = [], outgoing = [], incoming = inc.results || [];
   for (const r of out.results || []) (r.state === "ok" ? friends : outgoing).push(r);
-  // 1v1 (duel.js) gleich mit, damit der Client dafür nicht extra fragen muss
-  const duels = await ensureDuel(db).then(() => duelsOf(db, user.id, now)).catch(() => []);
   return json({
-    me: { code, name: user.name, avatar: user.avatar }, duels,
+    me: { code, name: user.name, avatar: user.avatar }, duels: duelList(duels, user.id),
     friends: friends.map(r => person(r, now)).sort((x, y) => (y.online - x.online) || (y.seen - x.seen)),
     incoming: incoming.map(r => ({ code: r.code, name: r.name, avatar: r.avatar, at: r.at })),
     outgoing: outgoing.map(r => ({ code: r.code, name: r.name, at: r.at })),
@@ -80,7 +79,7 @@ async function view(db, user) {
 }
 
 async function op(req, db, user) {
-  let b; try { b = await readJson(req, 2000); } catch (e) { return e.message === "too_big" ? err("too_big", 413) : err("bad_json"); }
+  let b; try { b = await readJson(req, 2000); } catch (e) { return badBody(e); }
   const now = Date.now(), o = String(b.op || "");
   if (o === "presence" || o === "offline") {   // kommt am häufigsten: der Code wird nur angelegt, wenn es ihn noch nicht gibt
     const p = { state: STATES.has(b.state) ? b.state : "menu", mode: str(b.mode, 40), server: str(b.server, 40), detail: str(b.detail, 80), badge: str(b.badge, 24) };
@@ -140,7 +139,7 @@ export async function onRequest(ctx) {
   const { request: req, env } = ctx, db = env.ACCOUNTS_DB;
   if (!db) return err("off", 503);
   try {
-    await ensure(db);
+    await ensure(db); await ensureDuel(db);
     const user = await tokenUser(req, db);
     if (!user) return err("token", 401);
     if (req.method === "GET") return await view(db, user);

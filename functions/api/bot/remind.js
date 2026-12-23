@@ -9,7 +9,7 @@
 //   POST /api/bot/remind {op:"fail", discord}    Direktnachricht ging nicht (DMs zu / kein gemeinsamer Server); der Client zeigt das an
 //   POST /api/bot/remind {op:"ok", discord}      Direktnachricht ging wieder: Fehlermerker löschen
 import { isBot } from "../../../chat-api/bot.js";
-import { readJson } from "../../../chat-api/people.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
 import { ensure, json, err, nowS, DAY_MAX, MSG_ITEMS, LATE_S, FAIL_PAUSE_S } from "../client/remind.js";
 
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
@@ -43,7 +43,7 @@ export async function onRequest({ request: req, env }) {
     if (!(await isBot(req, env))) return err("bot_only", 401);
     await ensure(db);
     if (req.method !== "POST") return err("method", 405);
-    let b; try { b = await readJson(req, 2000); } catch (e) { return err("bad_json"); }
+    let b; try { b = await readJson(req, 2000); } catch (e) { return badBody(e); }
     if (b.op === "claim") return await claim(db, Math.max(1, Math.min(100, Math.floor(Number(b.limit)) || 50)));
     if (b.op === "fail" || b.op === "ok") {
       if (!validDiscord(b.discord)) return err("bad_discord");

@@ -1,6 +1,7 @@
 // Kleine Welt für Dienst-Tests: Datenbank-Nachbau (d1.mjs), Konten mit Token und Sitzung und alle Dienste mit angelegten Tabellen.
 //   const w = await welt({ users: 3 });                     w.uid[0] … w.uid[2] sind Hub-Konten (d<18 Ziffern>)
 //   const r = await w.call("client/social", "", { as: 0, body: { op: "add", code } });   → {s, j, r, q}   q = Datenbank-Abfragen
+//   stream: true   body ist ein ReadableStream (Inhalt ohne Längenangabe)
 //   as: 0      Client-Token von Konto 0        web: 0   Hub-Sitzung von Konto 0 (Browser, eigene Seite)
 //   bot: true  der Discord-Bot                 ip, h, method, env wie erwartet
 //   w.reset()  alles leer außer Konten, Token und Sitzungen; w.n("SELECT COUNT(*) AS n …"), w.all(sql, …)
@@ -21,10 +22,10 @@ export async function welt({ slow = true, users = 4, env: extra = {}, list = LIS
   const env = { ACCOUNTS_DB: f.db, DISCORD_CLIENT_ID: "42", DISCORD_CLIENT_SECRET: "x", HFH_BOT_KEY: KEY, ANTHROPIC_API_KEY: "test", HELP_STABLE: "1.2.60",
     ASSETS: { fetch: async () => Response.json(list) }, ...extra };
   const w = { ...f, env, uid: [], tok: [], ses: [], list };
-  w.call = async (name, query = "", { as, web, bot, method, body, h = {}, ip = "9.9.9.9", i = 0, e = env } = {}) => {
+  w.call = async (name, query = "", { as, web, bot, method, body, stream, h = {}, ip = "9.9.9.9", i = 0, e = env } = {}) => {
     const [svc, path = ""] = name.split(":"), u = new URL(`${O}/api/${svc}${path ? "/" + path : ""}${query}`), m = await service(svc, i), n0 = count.n;
     const headers = { "cf-connecting-ip": ip, ...(as != null ? { authorization: "Bearer " + w.tok[as] } : web != null ? { cookie: "hfh_s=" + w.ses[web], origin: O } : bot ? { authorization: "Bearer " + KEY } : {}), ...h };
-    const raw = body == null || typeof body === "string" || body instanceof Uint8Array, request = new Request(u, { method: method || (body == null ? "GET" : "POST"), headers, body: raw ? body : JSON.stringify(body) });
+    const raw = body == null || stream || typeof body === "string" || body instanceof Uint8Array, request = new Request(u, { method: method || (body == null ? "GET" : "POST"), headers, body: raw ? body : JSON.stringify(body), ...(stream ? { duplex: "half" } : {}) });
     let r; try { r = await (m.onRequest || m.onRequestPost)({ env: e, request, params: { path: path ? path.split("/") : [] }, waitUntil() {} }); } catch (x) { return { s: "geworfen", j: { error: String(x && x.message) }, q: count.n - n0 }; }
     const json = r.status !== 304 && (r.headers.get("content-type") || "").startsWith("application/json");
     return { s: r.status, r, j: json ? await r.json() : null, q: count.n - n0 };

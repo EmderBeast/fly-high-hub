@@ -10,9 +10,8 @@
 // Nur für Spieler-IDs, die das Hub-Konto über PUT /api/client/profile eingetragen hat. Der Wert gehört zum Spielkonto: trägt ein anderes
 // Hub-Konto dieselbe Spieler-ID ein (das alte hat sie vorher freigegeben), gehört ihm mit der nächsten Meldung auch der Eintrag.
 // Die öffentlichen Listen kommen kurz aus dem Speicher der Instanz (60 Sekunden), beim Club nur der Platz in der Region (5 Minuten).
-import { sessionUid } from "./tests.js";
-import { readJson } from "../../../chat-api/people.js";
-import { tokenUser } from "../../../chat-api/token.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
+import { tokenUser, sessionUid } from "../../../chat-api/token.js";
 import { tables } from "../../../chat-api/once.js";
 import { memo } from "../../../chat-api/memo.js";
 const REGIONS = new Set(["gl", "jp", "pgl", "pjp"]);
@@ -103,7 +102,7 @@ async function setReview(db,user,body,region,id,value) {
 }
 async function put(req, env) {
   const db = env.ACCOUNTS_DB, user = await tokenUser(req, db); if (!user) return err("token", 401);
-  let body; try { body = await readJson(req, new URL(req.url).searchParams.has("review") ? 48000 : 2000); } catch (e) { return e.message === "too_big" ? err("too_big", 413) : err("bad_json"); }
+  let body; try { body = await readJson(req, new URL(req.url).searchParams.has("review") ? 48000 : 2000); } catch (e) { return badBody(e); }
   const kind = String(body.kind || ""), region = String(body.region || ""), game_uid = String(body.game_uid ?? ""), value = +body.value, B = Object.hasOwn(BOARD, kind) && BOARD[kind];
   if (!B && kind !== "club" && kind !== "review") return err("bad_kind");
   if (!REGIONS.has(region)) return err("bad_region");

@@ -2,12 +2,12 @@
 // Anmeldung immer über das Hub-Konto (Client-Token oder, für die Aufsicht im Browser, das Hub-Cookie). Nie über Namen oder IDs
 // aus der Anfrage. Die interne Konto-ID (Discord-ID) geht nie an andere Nutzer raus; andere kennt man über den Freundescode
 // oder über eine Nachrichten-Nummer.
-import { cookie } from "./cookie.js";
 import { take } from "./limit.js";
-import { tokenUser } from "./token.js";
+import { tokenUser, sessionUser, sha256, ADMIN_H } from "./token.js";
 import { tables } from "./once.js";
+export { ADMIN_H, sha256 };
+export { readJson } from "./body.js";
 
-export const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"]; // Emder, sha256 der Konto-ID
 export const HIDE_AT = 3, NEW_MS = 3 * 864e5, REASONS = ["spam", "abuse", "copyright", "personal", "illegal", "other"];
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_people (uid TEXT PRIMARY KEY, bio TEXT, vis TEXT NOT NULL DEFAULT 'friends', show TEXT, updated INTEGER, hidden INTEGER NOT NULL DEFAULT 0, ban INTEGER NOT NULL DEFAULT 0)`,
@@ -21,7 +21,6 @@ export { tables as schema };   // unter diesem Namen benutzt es functions/api/cs
 
 export const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 export const err = (m, s = 400) => json({ error: m }, s);
-export async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 // Text von Nutzern: keine Steuerzeichen und keine Zeichen, die die Schreibrichtung umdrehen (damit täuscht man Namen und Links vor)
 export const clean = (s, n) => [...String(s == null ? "" : s).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").replace(/\n{3,}/g, "\n\n").trim()].slice(0, n).join("");
 export const hasLink = s => /(https?:\/\/|www\.|discord\.gg|\b[a-z0-9-]{2,}\.(?:com|net|org|gg|io|me|ru|xyz|info|de|co|link|app|dev|site|online|top|shop)\b)/i.test(String(s).normalize("NFKC"));
@@ -29,28 +28,14 @@ export const normCode = c => { const s = String(c || "").toUpperCase().replace(/
 
 /** Wer fragt: {id, name, avatar, created, admin, ban}. Client-Token zuerst, sonst das Hub-Cookie (schreibend nur von dieser Seite). */
 export async function userOf(req, env) {
-  const db = env.ACCOUNTS_DB;
-  let row = null;
-  if (/^Bearer\s/.test(req.headers.get("authorization") || "")) row = await tokenUser(req, db);
-  else {
-    const tok = cookie(req, "hfh_s");
-    if (!tok || tok.length > 100) return null;
-    if (req.method !== "GET" && req.headers.get("origin") !== new URL(req.url).origin) return null;
-    row = await db.prepare(`SELECT u.id, u.name, u.avatar, u.created, s.expires FROM sessions s JOIN users u ON u.id = s.uid WHERE s.th = ?`).bind(await sha256(tok)).first();
-    if (row && row.expires < Date.now()) row = null;
-  }
-  if (!row) return null;
+  const db = env.ACCOUNTS_DB, token = /^Bearer\s/.test(req.headers.get("authorization") || "");
+  if (!token && req.method !== "GET" && req.headers.get("origin") !== new URL(req.url).origin) return null;
+  const row = await (token ? tokenUser : sessionUser)(req, db); if (!row) return null;
   const p = await db.prepare(`SELECT ban FROM client_people WHERE uid = ?`).bind(row.id).first();
   return { id: row.id, name: row.name || "?", avatar: row.avatar || "", created: row.created || 0, ban: !!(p && p.ban), admin: ADMIN_H.includes(await sha256(row.id)) };
 }
 export const isNew = u => Date.now() - (u.created || 0) < NEW_MS;
 
-export async function readJson(req, max) {
-  if (+(req.headers.get("content-length") || 0) > max) throw new Error("too_big");
-  const t = await req.text(); if (t.length > max) throw new Error("too_big");
-  const b = JSON.parse(t || "{}"); if (!b || typeof b !== "object" || Array.isArray(b)) throw new Error("bad_json");
-  return b;
-}
 /** Höchstens `max` je `ms` (feste Zeitfenster). false = zu viel. Eigene Zähler neben denen der anderen Dienste ("p-"). */
 export const rate = async (db, uid, k, max, ms) => !!(await take(db, uid, "p-" + k, max, ms));
 export async function areFriends(db, a, b) { const r = await db.prepare(`SELECT state FROM client_friends WHERE a = ? AND b = ?`).bind(a, b).first(); return !!(r && r.state === "ok"); }

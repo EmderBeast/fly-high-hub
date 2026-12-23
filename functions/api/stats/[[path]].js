@@ -20,10 +20,10 @@
 // Schlüssel: pv (Seitenaufrufe), pg:<seite>, visit (Besuche), uv (Besucher heute, je Gerät einmal am Tag), new (neue Besucher),
 //   src:<herkunft>, land:<einstiegsseite>, dev:mobile|desktop, app:1 (installierte App), lang:<xx>, ctry:<XX>, ev:<knopf>, evp:<knopf>|<seite>
 
-import { cookie } from "../../../chat-api/cookie.js";
+import { sessionUid, isAdmin } from "../../../chat-api/token.js";
+import { readText } from "../../../chat-api/body.js";
 import { netOf } from "../../../chat-api/limit.js";
 import { tables } from "../../../chat-api/once.js";
-const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];   // sha256 von Emders Hub-Konto-ID (wie /api/cap)
 const AREAS = new Set(["wiki", "cc", "peak", "scan", "pot", "me", "teams", "cards", "events", "tools", "pro", "video", "t", "account", "search"]);
 const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|embedly|whatsapp|telegrambot|discordbot|curl|wget|python|node-fetch|axios/i;
 const ORIGINS = /^https:\/\/([\w-]+\.)?fly-high-hub\.pages\.dev$|^https:\/\/fly-high-hub\.emder\.workers\.dev$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -37,18 +37,7 @@ const ensure = tables(SCHEMA);
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const err = (m, s = 400) => json({ error: m }, s);
 const none = () => new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
-async function sha256(s) {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join("");
-}
-async function isAdmin(req, env) {
-  if (!env.ACCOUNTS_DB) return false;
-  const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return false;
-  const row = await env.ACCOUNTS_DB.prepare(`SELECT uid, expires FROM sessions WHERE th = ?`).bind(await sha256(tok)).first().catch(() => null);
-  if (!row || row.expires < Date.now()) return false;
-  const extra = String(env.STATS_ADMINS || env.CAP_ADMINS || "").split(",").map(s => s.trim()).filter(Boolean);
-  return extra.includes(row.uid) || ADMIN_H.includes(await sha256(row.uid));
-}
+const emder = async (req, env) => !!env.ACCOUNTS_DB && isAdmin(await sessionUid(req, env.ACCOUNTS_DB), env, "STATS_ADMINS");
 
 const word = (s, n) => String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9._\-]/g, "").slice(0, n);
 // Seite auf eine feste Form bringen: höchstens zwei Teile, Kurzlinks/Teams ohne Kennung
@@ -75,7 +64,7 @@ async function hit(req, env) {
   if (o ? !ORIGINS.test(o) : !ORIGINS.test(ref.replace(/^(https?:\/\/[^/]+).*$/, "$1"))) return none();
   if (BOTS.test(req.headers.get("user-agent") || "")) return none();
   if (tooMany(req)) return none();
-  let b; try { const t = await req.text(); if (t.length > 2000) return none(); b = JSON.parse(t); } catch (e) { return none(); }
+  let b; try { b = JSON.parse(await readText(req, 2000)); } catch (e) { return none(); }
   if (!b || typeof b !== "object") return none();
   const keys = [], page = pageKey(b.p);
   if (b.e) {
@@ -104,7 +93,7 @@ async function hit(req, env) {
 }
 
 async function sum(req, env, url) {
-  if (!(await isAdmin(req, env))) return err("forbidden", 403);
+  if (!await emder(req, env)) return err("forbidden", 403);
   const days = Math.max(1, Math.min(400, parseInt(url.searchParams.get("days") || "30", 10) || 30));
   const to = new Date().toISOString().slice(0, 10), from = new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10);
   await ensure(env.ACCOUNTS_DB);
@@ -117,10 +106,10 @@ export async function onRequest(ctx) {
   const path = (ctx.params.path || []).join("/");
   try {
     if (path === "hit" && m === "POST") return await hit(req, env);
-    if (path === "me" && m === "GET") return json({ admin: await isAdmin(req, env), on: !!env.ACCOUNTS_DB && env.STATS_OFF !== "1" });
+    if (path === "me" && m === "GET") return json({ admin: await emder(req, env), on: !!env.ACCOUNTS_DB && env.STATS_OFF !== "1" });
     if (path === "sum" && m === "GET") return await sum(req, env, url);
     return err("not found", 404);
   } catch (e) {
-    return path === "hit" ? none() : err("server", 500);
+    console.log("stats:", String(e && e.message || e).slice(0, 200)); return path === "hit" ? none() : err("server", 500);
   }
 }

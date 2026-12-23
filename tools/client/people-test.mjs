@@ -139,6 +139,13 @@ const R = (win, s, h, g) => ({ win, sets: s, host: h, guest: g });
 ok(winner(R(true, [1, 0], 25, 20), R(true, [1, 0], 25, 15)) === -1 && winner(R(false, [1, 2], 1, 0), R(false, [0, 2], 9, 0)) === 1 && winner(R(true, [1, 0], 25, 20), R(true, [1, 0], 30, 25)) === 0, "beide gewonnen: Sätze, dann Vorsprung, sonst unentschieden");
 r = (await D("a", { op: "invite", code: code.b })).j.duels[0]; raw.prepare(`UPDATE client_duels SET at = ? WHERE id = ?`).run(Date.now() - 49 * 36e5, r.id);
 ok((await D("a")).j.duels.length === 1 && (await D("b", { op: "accept", id: r.id })).s === 404, "nach 48 Stunden verfallen");
+// Blockieren mitten im 1v1: keiner sieht mehr Namen, Spielstand oder Einladung des anderen. Gelöscht wird nichts, Freigeben bringt es zurück
+r = (await D("a", { op: "invite", code: code.b })).j.duels[0]; await D("b", { op: "accept", id: r.id }); await D("a", { op: "live", id: r.id, host: 3, guest: 1, sets: [0, 0] });
+await call(social, "a", "", { op: "invite", code: code.b, server: "Global" });
+const sieht = async w => { const s = (await call(social, w)).j; return [s.invites.length, s.duels.length, (await D(w)).j.duels.length].join(); };
+const vorher = [await sieht("b"), await sieht("a")].join(" "); await P("b", "", { op: "block", code: code.a });
+ok(vorher === "1,2,2 0,2,2" && await sieht("b") === "0,0,0" && await sieht("a") === "0,0,0", "blockiert: auch 1v1 und Einladungen zeigen den anderen nicht mehr");
+await P("b", "", { op: "unblock", code: code.a }); ok(await sieht("b") === "1,2,2", "wieder freigegeben: alles noch da");
 
 // ---------------------------------------------------------------- Konto löschen
 const { onRequest: acct } = await import("../../functions/api/acct/[[path]].js");

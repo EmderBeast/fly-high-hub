@@ -30,13 +30,12 @@
 // dasselbe gemeldet. Das gilt für die Aufstellungen eines Tages, für das Ergebnis und für den Support (so hoch, wie ihn zwei Anschlüsse
 // gesehen haben). Bis dahin bleibt der bisherige Stand stehen; bei mehreren bestätigten gewinnt der mit den meisten Anschlüssen. Global im
 // Wiki und im Discord kommt nicht von hier, sondern vom Mitschnitt des PCs (tools/matchguess/pc). Tests: tools/client/matchguess-test.mjs
-import { cookie } from "../../../chat-api/cookie.js";
 import { take, anon } from "../../../chat-api/limit.js";
-import { tokenUid } from "../../../chat-api/token.js";
+import { tokenUid, sessionUid, isAdmin, fromHere, sha256 } from "../../../chat-api/token.js";
+import { readJson } from "../../../chat-api/body.js";
 import { once, addColumns } from "../../../chat-api/once.js";
 import { memo } from "../../../chat-api/memo.js";
 import { ensure as matches, recount } from "./simdata.js";
-const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const CODES = ["gl", "na", "jp", "tw", "sea", "kr", "cn"];
 const KNOWN = { "garena:3019": "gl" }; // 3019: alle drei Testkonten von Emder (Global), Mitschnitte Dezember 2026
 const MAX_BODY = 300_000, PER_DAY = 300, MAX_TEAMS = 16, TEAMS_PER_DAY = 1000, MAX_OPEN = 20, DAY = 864e5;
@@ -73,19 +72,7 @@ const ensure = once(async db => {
 const M = memo(120e3), LONG = memo(600e3);
 const json = (d, s = 200, cache = "no-store") => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache } });
 const err = (m, s = 400) => json({ error: m }, s);
-async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 const LS = /^[a-z0-9]{1,16}:\d{1,9}$/;
-
-async function sessionUid(req, db) {
-  const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return null;
-  const row = await db.prepare(`SELECT uid, expires FROM sessions WHERE th = ?`).bind(await sha256(tok)).first().catch(() => null);
-  return row && row.expires >= Date.now() ? row.uid : null;
-}
-async function adminUid(uid, env) {
-  if (!uid) return false;
-  const extra = String(env.CLIENT_ADMINS || env.CAP_ADMINS || "").split(",").map(x => x.trim()).filter(Boolean);
-  return extra.includes(uid) || ADMIN_H.includes(await sha256(uid));
-}
 
 // ---- Spielserver
 async function serverMap(db) {
@@ -303,8 +290,8 @@ async function usage(db, { srv, mode, season, tier }) {
 async function read(req, db, q) {
   if (q.get("servers")) return await LONG.reply(req, db, "servers", () => servers(db), "public, max-age=300");
   if (q.get("mg")) {
-    const srv = String(q.get("srv") || ""), all = await M.get(db, "mg", () => matchGuess(db));
-    return await M.reply(req, db, "mg:" + (CODES.includes(srv) || all.map[srv] || all.servers[srv] ? srv : srv && "?"), async () => mgOf(all, srv), "public, max-age=120");
+    const srv = q.get("srv") || "", all = await M.get(db, "mg", () => matchGuess(db)), known = CODES.includes(srv) || (LS.test(srv) && (all.map[srv] || all.servers[srv]));
+    return await M.reply(req, db, "mg:" + (known ? srv : srv && "?"), async () => mgOf(all, known ? srv : srv && "?"), "public, max-age=120");
   }
   if (!q.get("usage")) return err("what");
   const srv = String(q.get("srv") || "gl"), mode = q.get("mode") === "tc" ? "tc" : "peak", season = int(+q.get("season"), 1, 9999) || 0, tier = int(+q.get("tier"), 1, 5) || 0;
@@ -316,17 +303,12 @@ export async function onRequest({ request: req, env }) {
   const db = env.ACCOUNTS_DB; if (!db) return err("off", 503);
   try {
     await ensure(db);
-    const url = new URL(req.url);
-    if (req.method === "GET") return await read(req, db, url.searchParams);
+    if (req.method === "GET") return await read(req, db, new URL(req.url).searchParams);
     if (req.method !== "POST") return err("method", 405);
-    if (+(req.headers.get("content-length") || 0) > MAX_BODY) return err("size", 413);
-    const text = await req.text(); if (text.length > MAX_BODY) return err("size", 413);
-    let peek; try { peek = JSON.parse(text); } catch (e) { return err("format"); }
-    if (!peek || typeof peek !== "object" || Array.isArray(peek)) return err("format");
+    let peek; try { peek = await readJson(req, MAX_BODY); } catch (e) { return e.message === "too_big" ? err("size", 413) : err("format"); }
     if (!peek.op) return await upload(req, env, db, peek);
-    if (req.headers.get("authorization") == null && req.headers.get("origin") !== url.origin) return err("origin", 403);
-    const admin = (await adminUid(await tokenUid(req, db), env)) || (await adminUid(await sessionUid(req, db), env));
-    if (!admin) return err("forbidden", 403);
+    if (!fromHere(req)) return err("origin", 403);
+    if (!await isAdmin(await tokenUid(req, db), env) && !await isAdmin(await sessionUid(req, db), env)) return err("forbidden", 403);
     const ls = String(peek.ls || ""); if (!LS.test(ls)) return err("server");
     if (peek.op === "label") {
       const code = String(peek.code || "");

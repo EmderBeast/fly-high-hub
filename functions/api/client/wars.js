@@ -15,7 +15,8 @@
 // Der Club gilt für den ganzen Monat; wer später antritt, zählt ab dieser Woche. Global und Japan getrennt.
 // Drei Tage nach der letzten Woche steht das Ergebnis fest (settle): danach ändert sich nichts mehr, die Abzeichen werden vergeben.
 // Die Punkte kommen aus client_board_week (board.js), meldet also der Client selbst. Für Geldpreise reicht das NICHT.
-import { json, err, userOf, ensurePeople, readJson, clean, hasLink } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, clean, hasLink } from "../../../chat-api/people.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
 import { ccWeek } from "./board.js";
 import { take } from "../../../chat-api/limit.js";
 import { memo } from "../../../chat-api/memo.js";
@@ -195,7 +196,7 @@ export async function onRequest({ request: req, env }) {
     }
     if (req.method !== "POST") return err("method", 405);
     if (!u) return err("token", 401);
-    let b; try { b = await readJson(req, 2000); } catch (e) { return err("bad_json"); }
+    let b; try { b = await readJson(req, 2000); } catch (e) { return badBody(e); }
     const region = String(b.region || ""); if (!REGIONS.includes(region)) return err("bad_region");
     if (b.op === "join") return await join(db, u, b, region, now);
     if (b.op === "leave") return await leave(db, u, b, region, now);

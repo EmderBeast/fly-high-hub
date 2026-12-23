@@ -20,10 +20,12 @@
 // immer: die KI sieht nur das erste Bild. Bis zur Freigabe sieht es nur der Besitzer.
 // Einstellungen (alle optional): PEOPLE_OFF=1 schaltet ab, PEOPLE_MODEL (claude-haiku-5-5), PEOPLE_AI_DAY (200 Prüfungen am Tag).
 import { json, err, userOf, ensurePeople, readJson, rate, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
+import { readBytes, badBody } from "../../../chat-api/body.js";
 import { claude } from "../../../chat-api/claude.js";
 import { take } from "../../../chat-api/limit.js";
 import { hasRoom } from "../../../chat-api/room.js";
 import { tables } from "../../../chat-api/once.js";
+import { noTable } from "../../../chat-api/token.js";
 
 const BIO = 190, PART = 900_000, SIZE = { gif: 4 * 1024 * 1024, img: 2 * 1024 * 1024 }, SIDE = 4096, KINDS = ["pic", "banner"];
 const ensureMedia = tables([
@@ -105,8 +107,7 @@ async function judge(env, db, img) {
 const drop = (db, where, ...a) => [db.prepare(`DELETE FROM client_media_parts WHERE id IN (SELECT id FROM client_media WHERE ${where})`).bind(...a), db.prepare(`DELETE FROM client_media WHERE ${where}`).bind(...a)];
 async function upload(req, env, db, u, kind) {
   if (!KINDS.includes(kind)) return err("bad_kind");
-  if (+(req.headers.get("content-length") || 0) > SIZE.gif) return err("too_big", 413);
-  const buf = new Uint8Array(await req.arrayBuffer()); if (buf.length > SIZE.gif) return err("too_big", 413);
+  let buf; try { buf = await readBytes(req, SIZE.gif); } catch (e) { return badBody(e); }
   const img = cleanImage(buf); if (!img) return err("bad_image");
   if (img.type !== "image/gif" && buf.length > SIZE.img) return err("too_big", 413);
   if (img.w > SIDE || img.h > SIDE) return err("too_large_side");
@@ -130,8 +131,9 @@ async function image(db, u, id) {
   const m = await db.prepare(`SELECT * FROM client_media WHERE id = ?`).bind(id).first();
   if (!m) return err("not_found", 404);
   if (!u.admin && m.uid !== u.id && (m.state !== "ok" || !(await maySee(db, u, m.uid)).ok)) return err("not_found", 404);
-  const rs = await db.prepare(`SELECT data FROM client_media_parts WHERE id = ? ORDER BY n`).bind(id).all();
-  return new Response(join((rs.results || []).map(r => new Uint8Array(r.data))), { headers: { "content-type": m.type, "cache-control": "private, max-age=600",
+  const rs = await db.prepare(`SELECT data FROM client_media_parts WHERE id = ? ORDER BY n`).bind(id).all(), data = join((rs.results || []).map(r => new Uint8Array(r.data)));
+  if (data.length !== m.size) return err("not_found", 404);      // eben ersetzt: nie ein leeres Bild, der Browser würde es sich merken
+  return new Response(data, { headers: { "content-type": m.type, "cache-control": "private, max-age=600",
     "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; sandbox", "content-disposition": "inline" } });
 }
 
@@ -150,7 +152,7 @@ async function mediaOf(db, uid, all) {
   for (const r of rs.results || []) if (r.state === "ok") out[r.kind] = { ...(out[r.kind] || {}), id: r.id }; else if (all) out[r.kind] = { ...(out[r.kind] || {}), next: { id: r.id, state: r.state } };
   return out;
 }
-const one = (db, q, ...a) => db.prepare(q).bind(...a).first().catch(e => { if (/no such table/i.test(String(e && e.message))) return null; throw e; });   // Tabellen anderer Dienste gibt es evtl. noch nicht
+const one = (db, q, ...a) => db.prepare(q).bind(...a).first().catch(noTable());   // Tabellen anderer Dienste gibt es evtl. noch nicht
 async function stats(db, uid, show) {
   const best = k => show[k] && one(db, `SELECT b.value, b.region FROM client_profiles p CROSS JOIN client_board b ON b.kind = ?2 AND b.region = p.region AND b.game_uid = p.game_uid AND b.uid = p.uid
     WHERE p.uid = ?1 ORDER BY b.value DESC LIMIT 1`, uid, k), out = {};
@@ -215,8 +217,7 @@ async function modList(db) {
   const reports = [...by.values()].slice(0, 100), ids = k => JSON.stringify(reports.filter(x => x.target.startsWith(k + ":")).map(x => +x.target.slice(2)));
   const [ps, pics] = await db.batch([db.prepare(`SELECT u.rowid AS n, u.id, u.name, p.bio, p.hidden, p.ban FROM users u LEFT JOIN client_people p ON p.uid = u.id WHERE u.rowid IN (SELECT value FROM json_each(?))`).bind(ids("p")),
     db.prepare(`SELECT id, uid, kind FROM client_media WHERE +state = 'ok' AND uid IN (SELECT id FROM users WHERE rowid IN (SELECT value FROM json_each(?))) ORDER BY at`).bind(ids("p"))]);
-  const chat = ids("m"), ms = chat === "[]" ? { results: [] } : await db.prepare(`SELECT c.id, u.rowid AS n, c.room, c.body, c.hidden, u.name FROM client_chat c JOIN users u ON u.id = c.uid WHERE c.id IN (SELECT value FROM json_each(?))`).bind(chat).all()
-    .catch(e => { if (/no such table/i.test(String(e && e.message))) return { results: [] }; throw e; });
+  const chat = ids("m"), ms = chat === "[]" ? { results: [] } : await db.prepare(`SELECT c.id, u.rowid AS n, c.room, c.body, c.hidden, u.name FROM client_chat c JOIN users u ON u.id = c.uid WHERE c.id IN (SELECT value FROM json_each(?))`).bind(chat).all().catch(noTable({ results: [] }));
   const people = new Map((ps.results || []).map(r => [r.n, r])), msgs = new Map((ms.results || []).map(r => [r.id, r]));
   for (const x of reports) {
     const v = +x.target.slice(2), r = (x.target[0] === "p" ? people : msgs).get(v);
@@ -267,7 +268,7 @@ export async function onRequest({ request: req, env }) {
     }
     if (req.method !== "POST") return err("method", 405);
     if (q.get("up")) return u.ban ? err("banned", 403) : await upload(req, env, db, u, q.get("up"));
-    let b; try { b = await readJson(req, 4000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
+    let b; try { b = await readJson(req, 4000); } catch (e) { return badBody(e); }
     if (b.op === "save") return await save(db, u, b);
     if (b.op === "unset") { if (!KINDS.includes(b.kind)) return err("bad_kind"); await db.batch(drop(db, `uid = ? AND kind = ?`, u.id, b.kind)); return await mine(db, u); }
     if (b.op === "block" || b.op === "unblock" || b.op === "report") {

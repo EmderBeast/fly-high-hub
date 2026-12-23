@@ -6,6 +6,7 @@
 //  - Unbekannte Token: je Anschluss 60 und zusammen 600 Nachfragen in 10 Minuten. Für den zuletzt bestätigten gilt keine Grenze.
 //  - Antwortet Discord gerade nicht, gilt der zuletzt bestätigte Token bis zu einen Tag weiter.
 import { take, anon } from "./limit.js";
+import { sha256 } from "./token.js";
 
 const FRESH = 3600e3, STALE = 864e5, TEN_MIN = 600e3;
 export function discordBase(env) {
@@ -18,8 +19,6 @@ function same(a, b) {
   let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return x === 0;
 }
-const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
-
 const seen = new Map();   // sha256(Token) -> {ok, until}, nur in dieser Instanz
 const note = (th, ok, ms) => { if (seen.size > 200) seen.clear(); seen.set(th, { ok, until: Date.now() + ms }); return ok; };
 let table = false;
