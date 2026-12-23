@@ -8,7 +8,7 @@ let fails = 0; const say = console.log, ok = (c, m) => { say((c ? "ok   " : "FAI
 const only = process.argv[2] || ""; console.log = console.error = () => {};
 const BODIES = ["", "null", "[]", "5", '"x"', "true", "{", "{}", "\u0000", '{"a":', '[{"op":"delete"}]'];
 const ODD = [null, "", "x", 0, -1, 1.5, 1e308, true, [], {}, [null], [[]], "constructor", "__proto__", "9".repeat(30), "ß".repeat(5000), Array.from({ length: 300 }, (_, i) => i)];
-const ASK = ["", "-1", "1.5", "1e400", "NaN", "abc", "9".repeat(30), "\u0000", "constructor", "__proto__", "%", "ß".repeat(3000), "a,b,,c", "2026-13-45"];
+const ASK = ["", "-1", "1.5", "1e400", "NaN", "abc", "9".repeat(30), "\u0000", "constructor", "__proto__", "%", "ß".repeat(3000), "a,b,,c", "2026-13-45", "2027-99", "2026-02-30", "0000-01-01", "9999-12"];
 // so viel darf ein Dienst höchstens lesen (in Bytes), sonst 500.000
 const MOST = { "client:konto": 9e6, "client:konto/mobile": 9e6, "client:extras": 9e6, "com:posts": 4e6, "client/simdata": 9e6, "cap:upload": 26e6, "client/people?up=pic": 9e6, share: 4e6, "client/help": 1e6 };
 const text = r => (r.s === "geworfen" ? "Abbruch: " : r.s + " ") + ((r.j && r.j.error) || "");

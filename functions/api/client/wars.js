@@ -23,7 +23,7 @@ import { memo } from "../../../chat-api/memo.js";
 import { tables } from "../../../chat-api/once.js";
 
 export const START = "2027-01", POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1], BEST = 5, MIN = 3;
-const DAY = 864e5, REGIONS = ["gl", "jp"], CHECK = 3 * DAY;
+const DAY = 864e5, REGIONS = ["gl", "jp"], CHECK = 3 * DAY, MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 export const ensureWars = tables([
   `CREATE TABLE IF NOT EXISTS client_wars (region TEXT NOT NULL, month TEXT NOT NULL, game_uid TEXT NOT NULL, uid TEXT NOT NULL, club TEXT NOT NULL, week TEXT NOT NULL, at INTEGER, out INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (region, month, game_uid))`,
   `CREATE INDEX IF NOT EXISTS client_wars_uid ON client_wars(uid)`,
@@ -124,7 +124,7 @@ const LISTS = memo(30e3);
 const own = rows => rows.map(r => [r.game_uid, r.club, r.week, r.out].join("|")).sort().join();
 async function view(db, u, region, month, now) {
   const cur = monthNow(now, region);
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month || "")) month = cur;
+  if (!MONTH.test(month || "")) month = cur;
   if (month < START || month > cur) return err("bad_month");
   const months = []; for (let m = cur; m >= START && months.length < 24; m = before(m)) months.push(m);
   const key = region + month, list = () => LISTS.get(db, key, async () => ({ fin: await db.prepare(`SELECT data FROM client_war_final WHERE region = ? AND month = ?`).bind(region, month).first(), L: await load(db, region, month) }));
@@ -189,7 +189,7 @@ export async function onRequest({ request: req, env }) {
       await settle(db, now);
       if (q.get("mod")) {
         if (!u || !u.admin) return err("forbidden", 403);
-        const month = /^\d{4}-\d\d$/.test(q.get("month") || "") ? q.get("month") : monthNow(now, region), L = await load(db, region, month);
+        const month = MONTH.test(q.get("month") || "") ? q.get("month") : monthNow(now, region), L = await load(db, region, month);
         return json({ region, month, weeks: L.weeks, rows: L.rows.map(r => ({ game_uid: r.game_uid, name: nameOf(r.name), club: r.club, cname: L.names.get(r.club) || "", out: !!r.out, weeks: L.weeks.map(w => (L.vals[w] || {})[r.game_uid] || 0) })) });
       }
       return await view(db, u, region, q.get("month"), now);
