@@ -31,14 +31,19 @@
   function tools(doc, host, p) {
     const help = guide().has(p.id) ? "guide" : p.video ? "video" : "";
     let box = host.querySelector(":scope > .hub-tools");
-    if (!help) { if (box) box.remove(); return ""; }
     if (!box) {
       box = make(doc, "div", "hub-tools"); box.setAttribute("data-noi18n", "");
-      const b = make(doc, "button", "hub-how"); b.type = "button"; b.innerHTML = '<i aria-hidden="true"></i><span></span>'; box.append(b);
-      b.addEventListener("click", () => { if (b.dataset.help === "guide") { guide().toggle(b.dataset.key); draw(); } else window.HFHShell.video(); });
       const r = host.querySelector(":scope > .hbar-r"); if (r) r.before(box); else host.append(box);
     }
-    const b = box.firstElementChild, open = help === "guide" && guide().isOpen(p.id);
+    const wrong = !!window.HFHWrong && HFHWrong.place(doc, box, p.id);   // „Stimmt nicht?“ steht auf jeder Seite, auch ohne Hilfe (hub/wrong.js)
+    if (box.hidden !== (!help && !wrong)) box.hidden = !help && !wrong;
+    let b = box.querySelector(".hub-how");
+    if (!help) { if (b) b.remove(); return ""; }
+    if (!b) {
+      b = make(doc, "button", "hub-how"); b.type = "button"; b.innerHTML = '<i aria-hidden="true"></i><span></span>'; box.append(b);
+      const how = b; b.addEventListener("click", () => { if (how.dataset.help === "guide") { guide().toggle(how.dataset.key); draw(); } else window.HFHShell.video(); });
+    }
+    const open = help === "guide" && guide().isOpen(p.id);
     b.dataset.help = help; b.dataset.key = p.id;
     set(b.firstElementChild, help === "video" ? "▶" : "?"); set(b.lastElementChild, HOW[lang()]);
     if (help === "guide") b.setAttribute("aria-expanded", String(open)); else b.removeAttribute("aria-expanded");
@@ -53,7 +58,7 @@
     if (doc && doc.body) {
       const bar = doc.querySelector("header.hbar"), host = bar || [...doc.querySelectorAll(".hero")].find(h => h.offsetParent !== null);
       if (bar) heading(doc, bar, p);
-      if (host) help = tools(doc, host, p);
+      if (host) help = tools(doc, host, p); else if (window.HFHWrong) HFHWrong.place(doc, null, p.id);
       // Diese Apps bauen ihren Kopf beim Zeichnen neu auf: sofort wieder einsetzen statt erst beim nächsten Takt
       if (!bar && !doc.__hubHead) { doc.__hubHead = 1; new MutationObserver(soon).observe(doc.body, { childList: true, subtree: true }); }
     }

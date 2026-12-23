@@ -271,9 +271,10 @@ html[data-hub]:not([data-hub-app="shell"]) .hub-pt > .hsub { display:none; }
 html[data-hub]:not([data-hub-app="shell"]) .hub-sub { margin:4px 0 0; max-width:76ch; color:var(--h-dim); font:400 var(--h-t-m)/1.4 var(--h-f-ui); text-wrap:pretty; }
 html[data-hub]:not([data-hub-app="shell"]) .hub-sub[hidden] { display:none; }
 html[data-hub]:not([data-hub-app="shell"]) .hbar-r { flex:0 1 auto; flex-wrap:nowrap; margin-left:0; }
-html[data-hub]:not([data-hub-app="shell"]) .hub-tools { flex:none; }
+html[data-hub]:not([data-hub-app="shell"]) .hub-tools { flex:none; display:flex; align-items:center; gap:6px; }
+html[data-hub]:not([data-hub-app="shell"]) .hub-tools[hidden] { display:none; }
 html[data-hub]:not([data-hub-app="shell"]) .hero > .hub-tools { position:absolute; top:0; right:0; }
-html[data-hub]:not([data-hub-app="shell"]) .hero:has(> .hub-tools) > h1:first-child { padding-right:160px; }
+html[data-hub]:not([data-hub-app="shell"]) .hero:has(> .hub-tools) > h1:first-child { padding-right:320px; }   /* „Stimmt nicht?“ und „So geht's“, auch französisch */
 html[data-hub]:not([data-hub-app="shell"]) .hub-how { display:inline-flex; align-items:center; gap:8px; min-height:34px; padding:4px 14px 4px 6px; border:1px solid var(--h-line); border-radius:var(--h-rad-pill); background:color-mix(in srgb, var(--h-card) 80%, transparent); color:var(--h-text); font:700 var(--h-t-s)/1.2 var(--h-f-ui); white-space:nowrap; cursor:pointer;
   transition:background-color var(--h-m-fast), border-color var(--h-m-fast), color var(--h-m-fast); }
 html[data-hub]:not([data-hub-app="shell"]) .hub-how > i { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--h-sel-soft); color:var(--h-sel); font:800 12px/1 var(--h-f-ui); }
@@ -301,7 +302,26 @@ html[data-hub-app="wiki"] :is(#tab-videos, #tab-ccvideos, #tab-peakvideos) .ev-r
   html[data-hub][data-hub-app="wiki"]:not([data-hub-app="shell"]) .hbar.home { flex-wrap:nowrap; }
   html[data-hub][data-hub-app="wiki"]:not([data-hub-app="shell"]) .hbar.home > .hbar-l { flex:0 0 0; }
   html[data-hub][data-hub-app="wiki"]:not([data-hub-app="shell"]) .hbar.home > .hbar-r { order:1; flex:1 1 0; min-width:0; }
-  html[data-hub]:not([data-hub-app="shell"]) .hero:has(> .hub-tools) > h1:first-child { flex-wrap:wrap; row-gap:4px; min-height:36px; padding-right:138px; }   /* Schild „Club Contest“ rutscht unter den Namen statt unter den Knopf */
+  html[data-hub]:not([data-hub-app="shell"]) .hero:has(> .hub-tools) > h1:first-child { padding-right:0; }
+  html[data-hub]:not([data-hub-app="shell"]) .hero:has(.hub-how) > h1:first-child { flex-wrap:wrap; row-gap:4px; min-height:36px; padding-right:138px; }   /* Schild „Club Contest“ rutscht unter den Namen statt unter den Knopf */
   html[data-hub]:not([data-hub-app="shell"]) .hero > h1:first-child > .h1m { flex:none; white-space:nowrap; }
-  html[data-hub]:not([data-hub-app="shell"]) .hero:has(> .hub-tools) > h1:first-child::after { display:none; }
+  html[data-hub]:not([data-hub-app="shell"]) .hero:has(.hub-how) > h1:first-child::after { display:none; }
+}
+/* „Stimmt nicht?“ (hub/wrong.js, gilt auch in der Hülle): am PC ruhig im Seitenkopf, am Handy als Zeile am Ende der Seite. Ohne Rahmen und ohne Farbe,
+   damit „So geht's“ und die Hauptaktion der Seite stärker bleiben */
+html[data-hub][data-hub-app] .hub-wrong { appearance:none; display:inline-flex; align-items:center; gap:6px; flex:none; width:auto; min-height:34px; margin:0; padding:4px 12px; border:1px solid transparent; border-radius:var(--h-rad-pill); background:transparent; box-shadow:none; color:var(--h-dim); font:600 var(--h-t-s)/1.2 var(--h-f-ui); letter-spacing:0; text-transform:none; white-space:nowrap; cursor:pointer;
+  transition:background-color var(--h-m-fast), border-color var(--h-m-fast), color var(--h-m-fast); }
+html[data-hub][data-hub-app] .hub-wrong[hidden] { display:none; }
+html[data-hub][data-hub-app] .hub-wrong:hover { border-color:var(--h-sel); background:var(--h-sel-soft); color:var(--h-on); }
+html[data-hub][data-hub-app] .hub-wrong svg { flex:none; width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+html[data-hub][data-hub-app="wiki"] .hbar.home .hub-wrong { order:1; }   /* Artikel: links steht zuerst „So geht's“ */
+html[data-hub][data-hub-app] .hub-end { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; max-width:none; margin:32px 0 0; padding:12px 0 0; border-top:1px solid var(--h-line); color:var(--h-dim); font:400 var(--h-t-s)/1.4 var(--h-f-ui); }
+html[data-hub][data-hub-app] .hub-end .hub-wrong { border-color:var(--h-line); color:var(--h-text); }
+html[data-hub][data-hub-app] .hub-end .hub-wrong:hover { border-color:var(--h-sel); color:var(--h-on); }
+html[data-hub][data-hub-app="wiki"] .hub-end { margin-bottom:26px; }   /* rechts unten schwebt dort der Knopf „nach oben“ */
+@media (min-width:861px) { html[data-hub][data-hub-app] .hub-end:not(.far) { display:none; } }
+@media (max-width:860px) {
+  html[data-hub][data-hub-app] :is(.hub-tools, #area) > .hub-wrong { display:none; }
+  html[data-hub][data-hub-app] .hub-tools:not(:has(.hub-how)) { display:none; }
+  html[data-hub][data-hub-app] .hub-end .hub-wrong { min-height:44px; padding:4px 16px; }
 }
