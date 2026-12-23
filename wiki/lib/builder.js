@@ -1,6 +1,7 @@
 /* HFH Tools – Team-Bereiche: Spieler, Memories, Coaches, Team Builder, Tier List.
    Funktionen nach dem Vorbild des HFH-Builders (hfh-builder.pages.dev), Look von HFH Tools.
-   Daten und Team-Wertung: Engine und Daten des HFH CC-Simulators (lib/engine.js, lib/hfh-data.js).
+   Daten: lib/hfh-data.js. Kleine Rechnungen (Werte, Memories, Coaches): lib/werte.js, aus dem Motor geholt (tools/wiki/leicht.cjs).
+   Team-Wertung: der Motor des HFH CC-Simulators (lib/engine.js), lädt erst im erweiterten Modus, siehe motor().
    Spieltexte in 5 Sprachen: lib/tr-game.js (aus language.json der Spieldateien). */
 (function () {
   "use strict";
@@ -436,6 +437,21 @@
   const deployed = (tm) => [...SLOTS, "L", ...BENCH].map((k) => getP(tm, k)).filter(Boolean);
   const onCourt = (tm) => [...SLOTS, "L"].map((k) => getP(tm, k)).filter(Boolean);
   const ctx = () => ({ collLv: +ACC.collLv, training: ACC.training !== false, gallery: +ACC.gallery });
+  // Der Motor (174 KB) lädt erst, wenn die Team-Wertung zu sehen ist (23.12.2026). Bis dahin stehen dort Platzhalter, das Feld geht sofort.
+  const MOT = { de: ["lädt …", "ließ sich nicht laden", "Nochmal versuchen"], en: ["loading …", "could not be loaded", "Try again"], es: ["cargando …", "no se pudo cargar", "Reintentar"], fr: ["chargement …", "n’a pas pu être chargé", "Réessayer"], pt: ["carregando …", "não foi possível carregar", "Tentar de novo"] };
+  let motP = null, motBad = false, zieht = false;
+  function motor() {
+    if (H.rating || motP) return; motBad = false;
+    motP = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "lib/engine.js"; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.appendChild(s); })
+      .then(() => { H.loadData(D); }, () => { motBad = true; }).then(() => { motP = null; nachtrag(0); });
+  }
+  // Wertungen nachtragen, aber nicht, während jemand tippt, auswählt oder zieht (Neuzeichnen nähme ihm das Feld weg)
+  function nachtrag(n) {
+    const f = document.activeElement, box = $("#tab-teambuilder"), dlg = !modal.hidden && modalRender && modalRender.wert;
+    if (!adv() || (!dlg && !$("[data-mot]", box))) return;
+    if (n < 200 && (zieht || (f && f.matches("input,select") && (box.contains(f) || modal.contains(f))))) { setTimeout(nachtrag, 300, n + 1); return; }
+    renderTB(); if (dlg) modalRender($(".mb", modal));
+  }
   function pRating(p) { try { const r = H.rating(Object.assign({ lv: 80 }, p), ctx()); return r; } catch (e) { return null; } }
   function teamRating(tm) {
     const per = [...SLOTS, "L"].map((k) => [k, getP(tm, k)]).filter((x) => x[1]).map(([k, p]) => ({ k, p, r: pRating(p) }));
@@ -475,19 +491,20 @@
     const schoolOn = Object.entries(schoolCnt).filter(([s, n]) => n >= 4 && D.schools[s]);
     const relBonds = D.bonds.filter((b) => b.chars.some((i) => depIds.has(i)));
     relBonds.sort((a, b) => (b.chars.every((i) => depIds.has(i)) - a.chars.every((i) => depIds.has(i))));
-    const R = adv() ? teamRating(tm) : null;
+    const R = adv() ? teamRating(tm) : null, wart = R && !H.rating, nw = (x) => wart ? "…" : nf(x), mt0 = MOT[L()] || MOT.en;
+    if (wart && !motBad) motor();
     const coach = tm.coach && tm.coach.id ? D.coaches.find((x) => x.id === tm.coach.id) : null;
     const ORDER_DOM = ["L", "2", "3", "4", "1", "6", "5"];   // wie im Builder: unten Libero 2 3 4, oben 1 6 5
     root.innerHTML = `<div class="tb2"><div class="tb2-main">
       <div class="tb-top"><span class="lbl">${t.teams}</span><select data-tsel>${TB.list.map((x, i) => `<option value="${i}"${i === TB.cur ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
         <button type="button" class="btn small" data-tnew>${t.newTeam}</button><button type="button" class="btn small" data-tren>${t.rename}</button><button type="button" class="btn small" data-tclr>${t.clear}</button><button type="button" class="btn small" data-tdel>${t.del}</button><button type="button" class="btn small primary" data-tshot>${t.shot}</button><button type="button" class="btn small" data-tcopy title="${t.shotCopyTip}">${t.shotCopy}</button><span class="msg" data-shotmsg></span></div>
-      ${R ? `<div class="panel adv-only blk" style="margin-bottom:12px"><h3 class="sec" style="margin-top:0">${t.rating}</h3><div class="rating-box">
-          <div class="rt-tile hero"><div class="k">${t.sum}</div><div class="v">${nf(R.total)}</div></div>
-          <div class="rt-tile"><div class="k">${t.starters}</div><div class="v">${nf(R.sp)}</div></div>
+      ${R ? `<div class="panel adv-only blk" style="margin-bottom:12px"><h3 class="sec" style="margin-top:0">${t.rating}${wart ? ` <small data-mot role="status">${motBad ? `${mt0[1]} <button type="button" class="btn small" data-motor>${mt0[2]}</button>` : mt0[0]}</small>` : ""}</h3><div class="rating-box">
+          <div class="rt-tile hero"><div class="k">${t.sum}</div><div class="v">${nw(R.total)}</div></div>
+          <div class="rt-tile"><div class="k">${t.starters}</div><div class="v">${nw(R.sp)}</div></div>
           <div class="rt-tile"><div class="k">${t.coachR}${R.coEst ? " (" + t.est + ")" : ""}</div><div class="v">${nf(R.co)}</div></div>
           <div class="rt-tile"><div class="k">${t.cheer}</div><div class="v">${nf(R.cheer)}</div></div></div>
           <table class="rt"><tr><th>${t.player}</th>${Object.values(t.parts).map((x) => `<th>${esc(x)}</th>`).join("")}<th>${t.sum}</th></tr>
-          ${R.per.map(({ p, r }) => { const c = charBy(p.id); return `<tr><td>${esc(nameParts(c)[0])}</td>${r ? [r.hex, r.parts.bonus, r.parts.skills, r.parts.set4, r.parts.mem, r.parts.train].map((x) => `<td>${nf(x)}</td>`).join("") + `<td><b>${nf(r.total)}</b></td>` : "<td colspan=7>–</td>"}</tr>`; }).join("")}</table>
+          ${R.per.map(({ p, r }) => { const c = charBy(p.id); return `<tr><td>${esc(nameParts(c)[0])}</td>${r ? [r.hex, r.parts.bonus, r.parts.skills, r.parts.set4, r.parts.mem, r.parts.train].map((x) => `<td>${nf(x)}</td>`).join("") + `<td><b>${nf(r.total)}</b></td>` : wart ? "<td>…</td>".repeat(7) : "<td colspan=7>–</td>"}</tr>`; }).join("")}</table>
           <p class="hint2" style="margin-top:8px">${t.ratingNote}</p></div>` : ""}
       <div class="court2"><img class="court2-bg" src="${ui("court")}" alt="" draggable="false">
         <div class="spc">${["power", "block", "quick", "receive"].map((k) => { const sp = k[0].toUpperCase() + k.slice(1), n = cnt(sp), mx = k === "receive" ? 7 : 6, on = k === "receive" ? n > 4 : n > 3; return `<div class="spc-row" title="${esc(specN(sp))}"><img src="${ui("ic_" + k)}" alt=""><span class="${on ? "on" : ""}">${n}/${mx}</span></div>`; }).join("")}</div>
@@ -590,6 +607,7 @@
         if (e.target.closest("[data-pickmem]")) memPicker(c, (mid) => { setMem(key, mid); saveTB(); renderTB(); cfgModal(key); }, key);
       };
     });
+    if (modalRender) modalRender.wert = true;   // zeigt die Wertung, siehe nachtrag()
   }
   // Auswahlfenster wie im Spiel: Reiter Alle/WS/MB/S/OP/L (Start = Position des Spielers), Suche, Anzahl, Kein Memory / Schließen.
   // key = Platz im Team: aktuelles Memory ist markiert, Memories anderer Spieler zeigen deren Kopf (Wählen nimmt es dort weg, wie im Spiel).
@@ -677,6 +695,7 @@
     root.addEventListener("click", (e) => {
       const t = u();
       if (e.target.closest("[data-rot]")) { rotate(); return; }
+      if (e.target.closest("[data-motor]")) { motor(); renderTB(); return; }
       if (e.target.closest(".bank2 [data-f][data-v]")) { const ch = e.target.closest("[data-f][data-v]"); toggleIn(FB[ch.dataset.f], ch.dataset.v); store.set("fBank", FB); renderTB(); return; }
       if (e.target.closest(".bank2 [data-reset]")) { for (const k of Object.keys(FB)) FB[k] = Array.isArray(FB[k]) ? [] : ""; store.set("fBank", FB); renderTB(); return; }
       const rm = e.target.closest("[data-rm]"); if (rm) { setP(team(), rm.dataset.rm, null); saveTB(); renderTB(); return; }
@@ -710,18 +729,19 @@
       const pk = e.target.closest("[data-pick]"), sl = e.target.closest("[data-slot]");
       dropped = false;
       if (pk) { dragId = +pk.dataset.pick; dragFrom = null; } else if (sl) { const p = getP(team(), sl.dataset.slot); if (!p) return; dragId = p.id; dragFrom = sl.dataset.slot; root.classList.add("tb-dragout"); } else return;
+      zieht = true;
       try { e.dataTransfer.setData("text/plain", String(dragId)); e.dataTransfer.effectAllowed = "move"; } catch (er) {}
     });
     root.addEventListener("dragover", (e) => { const sl = e.target.closest("[data-slot]"); if (sl && dragId) { e.preventDefault(); $$("[data-slot].drop", root).forEach((x) => x !== sl && x.classList.remove("drop")); sl.classList.add("drop"); } });
     root.addEventListener("dragleave", (e) => { const sl = e.target.closest("[data-slot]"); if (sl && !sl.contains(e.relatedTarget)) sl.classList.remove("drop"); });
     // 19.12.2026 (Emder): Ziehen auf einen besetzten Platz tauscht. Vorher lief das Drop-Ereignis nach dem Neuzeichnen weiter bis zum
     // document-Handler "rausziehen = entfernen" (Ziel hing nicht mehr im Baum) und löschte den getauschten Spieler.
-    root.addEventListener("drop", (e) => { const sl = e.target.closest("[data-slot]"); if (sl && dragId) { e.preventDefault(); e.stopPropagation(); dropped = true; const id = dragId; dragId = null; dragFrom = null; place(id, sl.dataset.slot); } dragId = null; });
+    root.addEventListener("drop", (e) => { zieht = false; const sl = e.target.closest("[data-slot]"); if (sl && dragId) { e.preventDefault(); e.stopPropagation(); dropped = true; const id = dragId; dragId = null; dragFrom = null; place(id, sl.dataset.slot); } dragId = null; });
     // Spieler aus dem Feld/der Bank herausziehen = aus dem Team entfernen
     const outOver = (e) => { if (dragFrom && !e.target.closest("#tab-teambuilder [data-slot]")) { e.preventDefault(); try { e.dataTransfer.dropEffect = "move"; } catch (er) {} } };
-    const outDrop = (e) => { if (dragFrom && e.target.isConnected && !e.target.closest("#tab-teambuilder [data-slot]")) { e.preventDefault(); dropped = true; const k = dragFrom; dragFrom = null; dragId = null; if (selSlot === k) selSlot = null; setP(team(), k, null); saveTB(); renderTB(); } };
+    const outDrop = (e) => { zieht = false; if (dragFrom && e.target.isConnected && !e.target.closest("#tab-teambuilder [data-slot]")) { e.preventDefault(); dropped = true; const k = dragFrom; dragFrom = null; dragId = null; if (selSlot === k) selSlot = null; setP(team(), k, null); saveTB(); renderTB(); } };
     document.addEventListener("dragover", outOver); document.addEventListener("drop", outDrop);
-    root.addEventListener("dragend", (e) => {
+    root.addEventListener("dragend", (e) => { zieht = false;
       // außerhalb des Fensters losgelassen → ebenfalls entfernen
       if (dragFrom && !dropped && e.dataTransfer && e.dataTransfer.dropEffect === "none" && getP(team(), dragFrom)) { if (selSlot === dragFrom) selSlot = null; setP(team(), dragFrom, null); saveTB(); renderTB(); }
       dragId = null; dragFrom = null; dropped = false; root.classList.remove("tb-dragout"); $$("[data-slot].drop", root).forEach((x) => x.classList.remove("drop")); });

@@ -20,7 +20,8 @@ Abzug in `sim/core/` (mit Prüfsummen in `sim/core/manifest.json`). Alles andere
    im Simulator-Repo) reisen mit: Die CC-Seite bekommt die neue `HFH.VERSION`, die Liste landet in
    `cc/data/changelog.<hash>.js`. Den Eintrag also im Simulator-Repo schreiben, nicht hier.
    Bei einer neuen Version baut der Befehl auch die abgeleiteten Dateien neu (`tools/discord/build.cjs`,
-   `tools/wissen/build.cjs`), weil die Versionsnummer dort mit drinsteht.
+   `tools/wissen/build.cjs`), weil die Versionsnummer dort mit drinsteht. Immer mit dabei: `node tools/wiki/leicht.cjs`
+   (`wiki/lib/werte.js`, ein kleiner Auszug aus `wiki/lib/engine.js`; den ganzen Motor lädt das Wiki erst für die Team-Wertung).
 3. `node tools/sim/stand-test.cjs`. Der Test spielt festgehaltene Matches nach (CC-Bestteams, Peak-Meta, Zufallsteams
    aus allen Karten). Er schlägt fehl, sobald sich ein Ergebnis ändert.
    - Sollte sich nichts ändern (Umbau, schneller machen): Fehler suchen.
