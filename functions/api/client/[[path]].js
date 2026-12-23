@@ -126,8 +126,9 @@ async function linkStart(req, env, url) {
   let body = {}; try { body = await readJson(req, 200); } catch (e) {}
   const strict = Number(body && body.v) >= 2;
   const db = env.ACCOUNTS_DB, now = Date.now(), old = now - LINK_TTL;
-  // ohne Anmeldung, deshalb eine Grenze je Anschluss: der Client fragt nur beim Verbinden
-  if (!await take(db, await anon(req, db, "link"), "link", 40, LINK_TTL)) return err("limit", 429);
+  // ohne Anmeldung, deshalb Grenzen je Anschluss: der Client fragt nur beim Verbinden
+  const who = await anon(req, db, "link");
+  if (!await take(db, who, "link", 40, LINK_TTL) || !await take(db, who, "link-day", 200)) return err("limit", 429);
   await db.batch([
     db.prepare(`DELETE FROM client_link_strict WHERE code IN (SELECT code FROM client_links WHERE created < ?)`).bind(old),
     db.prepare(`DELETE FROM client_links WHERE created < ?`).bind(old)
@@ -284,9 +285,9 @@ async function putKonto(req, env, user, mobile = false) {
   const cap = body.cap;
   if (!cap || cap.hfhcap !== 1 || !cap.msgs || typeof cap.msgs !== "object") return err("bad_cap");
   for (const k of Object.keys(cap.msgs)) if (!/^[0-9a-fA-F]{4}$/.test(k) || typeof cap.msgs[k] !== "string") return err("bad_cap");
-  const txt = JSON.stringify({ hfhcap: 1, t: +cap.t || Date.now(), src: "client", msgs: cap.msgs });
-  if (txt.length > CAP_MAX) return err("too_big", 413);
   const db = env.ACCOUNTS_DB, now = Date.now();
+  const txt = JSON.stringify({ hfhcap: 1, t: +cap.t > 0 && +cap.t < Infinity ? +cap.t : now, src: "client", msgs: cap.msgs });
+  if (txt.length > CAP_MAX) return err("too_big", 413);
   // A lost response followed by a retry should not consume another history slot.
   const prefix = '{"hfhcap":1,"t":' + cap.t + ',';
   const same = `SELECT c.id FROM client_caps c JOIN client_cap_parts p ON p.cap_id = c.id AND p.n = 0 WHERE c.uid = ?1 AND c.region = ?2 AND c.game_uid = ?3 AND c.instance = 'Android' AND substr(p.data, 1, length(?4)) = ?4`;

@@ -32,6 +32,11 @@ ok((await call("b", "konto/own?id=" + c[0].id)).s === 404, "fremder Mitschnitt a
 ok((await call(null, "konto/own?id=" + c[0].id)).s === 401, "Mitschnitt ohne Token abgelehnt");
 ok((await call("a", "konto?id=" + c[0].id)).s === 401, "der alte Weg bleibt der Hub-Sitzung vorbehalten");
 
+// eine Uhrzeit, die keine ist: es gilt der Eingang, nie „leer“ (die Seiten zeigen sie an)
+for (const t of ["1e999", "-5", "0", "null", '"gestern"']) await onRequest({ env, request: new Request("https://x/api/client/konto", { method: "PUT", headers: { authorization: "Bearer " + TOK.b }, body: `{"region":"gl","game_uid":"333","cap":{"hfhcap":1,"t":${t},"msgs":{"0901":"AAEC"}}}` }) });
+const zeiten = raw.prepare(`SELECT json_extract(data, '$.t') AS t FROM client_cap_parts p JOIN client_caps c ON c.id = p.cap_id WHERE c.uid = 'b'`).all().map(r => r.t);
+ok(zeiten.length === 5 && zeiten.every(t => Math.abs(t - Date.now()) < 6e4), "Mitschnitt ohne brauchbare Uhrzeit bekommt die des Eingangs");
+
 raw.exec(`CREATE TABLE items (uid TEXT NOT NULL, k TEXT NOT NULL, v TEXT, rev INTEGER NOT NULL, t INTEGER, PRIMARY KEY (uid, k))`);
 const put = (u, k, v) => raw.prepare(`INSERT OR REPLACE INTO items VALUES (?, ?, ?, 1, 1)`).run(u, "hfh-cc-sim-v1:" + k, v);
 const mine = { own: { chars: [1101], mems: { 211103: 2 }, game: 5000 }, roster: { 1101: { id: 1101, lv: 80, skill: { S1: 3, S2: 2, S3: 0, S4: 1 } } }, pots: { list: [1, 2, 3] } };

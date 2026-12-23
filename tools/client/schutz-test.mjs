@@ -117,7 +117,11 @@ const who = (auth, ip = "9.9.9.9") => new Request("https://x/api/bot/x", { heade
   const L = (await go("3.3.3.4")).j, k = new URL(L.url).searchParams.get("k");
   ok((await call(client, "/api/client/link/approve", { h: cook("B"), body: { code: L.code, k } })).s === 200, "der neue Code lässt sich bestätigen");
   const p = await call(client, "/api/client/link/poll", { body: { code: L.code, secret: L.secret } });
-  ok(p.j.status === "ok" && (await call(client, "/api/client/me", { method: "GET", h: { authorization: "Bearer " + p.j.token } })).j.user.id === "dB", "und der Client ist verbunden"); }
+  ok(p.j.status === "ok" && (await call(client, "/api/client/me", { method: "GET", h: { authorization: "Bearer " + p.j.token } })).j.user.id === "dB", "und der Client ist verbunden");
+  // am selben Tag immer wieder, je zehn Minuten später (ab Mittag, damit nie ein Tageswechsel dazwischen liegt)
+  const real = Date.now, noon = Math.floor(real() / 864e5) * 864e5 + 432e5; let day = 0;
+  for (let i = 0; i < 8; i++) { Date.now = () => noon + i * 600e3; day += (await seq(45, () => go("3.3.3.5"))).filter(r => r.s === 200).length; }
+  Date.now = real; ok(day === 200, `Verbinden: 200-mal am Tag je Anschluss (${day})`); }
 
 // ---------- Platz in der Datenbank ----------
 const sim = (lines, i = 0) => call(simdata, "/api/client/simdata", { ip: "2.2.2." + (i >> 5), body: new Uint8Array(gzipSync(lines.join("\n"))), h: { "content-type": "application/gzip", "x-hfh-kind": "cc", "x-hfh-match": i.toString(16).padStart(64, "0") } });
