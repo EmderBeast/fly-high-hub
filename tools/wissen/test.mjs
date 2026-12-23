@@ -1,6 +1,7 @@
 // Prüft das gebaute Wissen (nach node tools/wissen/build.cjs): Findet die Suche des Web-Chats zu typischen Fragen den richtigen Eintrag,
 // passt der Stand zum Simulator und bleibt der Prompt klein?   node tools/wissen/test.mjs
 import fs from "node:fs";
+import vm from "node:vm";
 import assert from "node:assert/strict";
 import { searchWiki, bannerOverview, prepare } from "../../chat-api/hub.js";
 import DATA from "../../chat-api/daten.js";
@@ -37,4 +38,44 @@ for (const [q, want] of [
   ["all debuff cleansers in game", "Debuff cleansers"],
 ]) assert.ok(first(q).startsWith(want), `"${q}" findet zuerst "${first(q)}", erwartet "${want}"`);
 assert.match(bannerOverview(DATA, new Date()), /Club Contest opponent school this week: \w+/);
+
+// Wo der Skilltext nicht zum Spiel passt (wiki/lib/herkunft.js) und was Japan geändert hat (HFH_JPCHG in wiki/lib/wiki.js), muss im Eintrag
+// der Karte stehen. Sonst nennt der Bot die Zahlen des Skilltexts (Lev Haiba (Term-End): 500 statt 1000 Grundwerte, bis 300 % statt 160 %).
+const W = {}; W.window = W; vm.createContext(W);
+for (const f of ["hfh-data", "herkunft", "wiki"]) vm.runInContext(read(`wiki/lib/${f}.js`), W);
+const RAW = W.HFH_RAW, SRC = W.HFH_SRC, JP = W.HFH_JPCHG, low = (s) => String(s).toLowerCase();
+const entry = (kind, name) => { const t = low(name) + (kind === "memory" ? " (memory)" : ""), c = DATA.chunks.find((x) => x.kind === kind && (kind === "bond" ? low(x.title).startsWith(t) : low(x.title) === t)); assert.ok(c, `kein Eintrag für ${kind} ${name}`); return c; };
+const facts = (rec) => (rec && rec[5] && !SRC.auto.includes(rec[5]) ? [(SRC.open.includes(rec[5]) ? "→ Not confirmed: " : "→ In the game (this beats the text): ") + SRC.en[rec[5]].split(" Simulator ")[0]] : []);
+let nFacts = 0, nJp = 0;
+for (const [kind, list, src, jp] of [["player", RAW.characters, SRC.c, JP.chars], ["memory", RAW.memories, SRC.m, JP.mems], ["bond", RAW.bonds, SRC.b, JP.bonds]]) for (const x of list) {
+  const want = kind === "player" ? Object.values(src[x.id] || {}).flatMap(facts) : facts(src[x.id]);
+  const rows = (kind === "player" ? (jp[x.id] || {}).rows : jp[x.id]) || [];
+  if (!want.length && !rows.length) continue;
+  // Bonds gleichen Namens gibt es mehrfach: der richtige Eintrag nennt die Karten
+  const c = kind === "bond" ? DATA.chunks.filter((y) => y.kind === kind && low(y.title).startsWith(low(x.name))).find((y) => [...want, ...rows.map((r) => r[2])].every((t) => y.text.includes(t))) || entry(kind, x.name) : entry(kind, x.name);
+  for (const t of want) { nFacts++; assert.ok(c.text.includes(t), `${c.title}: im Eintrag fehlt „${t}“`); }
+  for (const r of rows) { nJp++; assert.ok(c.text.includes(r[2]) && c.text.includes(JP.date), `${c.title}: JP-Änderung fehlt „${r[2]}“`); }
+}
+assert.ok(nFacts > 80 && nJp > 25, `zu wenige Hinweise (${nFacts}) oder JP-Änderungen (${nJp})`);
+const lev = entry("player", "Lev Haiba (Term-End)").text;
+for (const t of ["+1000 on all 7 Basic Stats", "+44 % on average", "+160 % at most"]) assert.ok(lev.includes(t), `Lev Haiba (Term-End): „${t}“ fehlt`);
+assert.ok(SRC.open.length >= 3 && Object.values(SRC.c).flatMap((x) => Object.values(x)).every((r) => r[0] !== "obs" || SRC.open.includes(r[5])), "Spielerbeobachtungen müssen als unbestätigt gekennzeichnet sein");
+// "Why this team works": der Hinweis muss zur Karte darüber gehören (Karten ohne Punkteanteil haben eine Überschrift ohne "· 5.0 % of points")
+const idOf = new Map(RAW.characters.map((c) => [low(c.name), c.id]));
+let nTeam = 0;
+for (const c of DATA.chunks.filter((x) => x.kind === "cc-team" && /why it works/.test(x.title))) {
+  let id = 0;
+  for (const l of c.text.split("\n").slice(3)) {
+    if (!l.startsWith("› ")) { id = idOf.get(low(l.split(" · ")[0])) || 0; assert.ok(id || /^Why this team works/.test(l), `${c.title}: Karte „${l}“ nicht erkannt`); continue; }
+    const p = l.match(/^› (Skill|Resonance) (\d)/); if (!p) { assert.ok(!l.includes("→")); continue; }
+    const want = facts(SRC.c[id][p[1][0] + p[2]])[0]; nTeam += !!want;
+    assert.equal(l.includes("→") ? l.slice(l.indexOf("→")) : undefined, want, `${c.title}: falscher Hinweis bei ${l.slice(0, 60)}`);
+  }
+}
+assert.ok(nTeam > 5, `nur ${nTeam} Hinweise in den Team-Begründungen`);
+const all = JSON.stringify(bot);
+assert.ok(!SRC.auto.some((n) => all.includes(n) || all.includes(SRC.en[n])), "automatischer Hinweis im Wissen");
+assert.ok(!/(?<!instead of )\+ ?500 (basic stats|grundwerte)/i.test(all), "Lev Haiba (Term-End): irgendwo stehen noch +500 Grundwerte für [Scoring Ace]");
+// Die Suche zeigt je Eintrag höchstens max Zeichen (Spieler 5000, sonst 3000); was dahinter steht, sieht der Bot nie
+for (const c of DATA.chunks) if (c.kind !== "video") assert.ok(c.text.length <= (c.max || (c.kind === "player" ? 5000 : 3000)), `${c.title}: ${c.text.length} Zeichen, die Suche schneidet ab`);
 console.log(`Wissen ok (Simulator ${ver}, ${DATA.chunks.length} Einträge, Web-Prompt ${SYSTEM.length} Zeichen)`);

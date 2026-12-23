@@ -44,9 +44,8 @@ if A.prev:
     for key, (gl, jp) in B['k'].items():
         m = re.fullmatch(r'c(\d+):([SR]\d)(:bench)?', key)
         if m: k = ('c', int(m.group(1)), m.group(2))
-        elif key[0] == 'b': k = ('b', int(key[1:]))
-        elif key[0] == 'm': k = ('m', int(key[1:]))
-        else: continue
+        elif re.fullmatch(r'[bm]\d+', key): k = (key[0], int(key[1:]))
+        else: continue   # Wechsel-Tests (c…:S1:out, b…:lib) zählen hier nicht
         d = benchs if (m and m.group(3)) else seen
         d[k]['GL'] += gl; d[k]['JP'] += jp
     pairs = {}
@@ -110,45 +109,210 @@ else:
 # ---- Von Hand gepflegt: bekannte Abweichungen Text <-> Tabelle und wie der Simulator entscheidet
 # cls: tab = Simulator folgt der Tabelle, txt = folgt dem Skilltext (unbestaetigt), obs = Spielerbeobachtung (unbestaetigt),
 #      game = im Spiel bestaetigt (Screenshot), cap = mit Mitschnitt abgeglichen
+# (Karte, Teil): (cls, Hinweis deutsch, Hinweis englisch). Die Hinweise stehen im Wiki unter dem Skilltext und gehen ins Wissen von
+# Discord-Bot und Web-Chat (tools/wissen/wiki.cjs). Aufbau: "<was im Spiel gilt> (<Beleg>). Simulator <wie gerechnet> (<Regel>, <Version>)".
+# Spieler und Bot sehen nur den Teil vor " Simulator ", Regelnamen und Versionen gehören deshalb dahinter (check_notes prüft das).
 CUR = {
-    (6001, 'S1'): ('cap', 'MAINTAIN nur Kuroo + 1 zufälliger Mitspieler: Tabelle (Ziel 34) und JP-Mitschnitte ch1911/runs4 (70 Ballwechsel), seit 4.63.293'),
-    (5506, 'S3'): ('tab', 'Text: nur auf dem Feld; Tabelle: auch von der Bank (1x je Abklingzeit). Simulator wie Tabelle seit 4.63.292'),
-    (5506, 'S1'): ('tab', 'Satz-Buff bleibt, Moral zählt nur auf dem Feld (wie Tabelle) seit 4.63.292'),
-    (1109, 'S3'): ('tab', 'Text: auf dem Feld; Tabelle: Teil 11093131 ohne Feld-Prüfung. Simulator wie Tabelle (kgS3Bench, 4.63.284)'),
-    (5303, 'R4'): ('tab', 'Text: auf dem Feld; Tabelle: ohne Feld-Prüfung. Simulator wie Tabelle (yaR4Bench, 4.63.284)'),
-    (2605, 'R2'): ('tab', 'Text: auf dem Feld; Tabelle: 26055212 ohne Feld-Prüfung. Simulator wie Tabelle (kuR2Bench, 4.63.284)'),
-    (1506, 'S1'): ('tab', 'Skill-Listen S1/S2 in der Tabelle vertauscht; Simulator wie Tabelle (fuSlotSwap, 4.63.285)'),
-    (1506, 'S2'): ('tab', 'Skill-Listen S1/S2 in der Tabelle vertauscht; Simulator wie Tabelle (fuSlotSwap, 4.63.285)'),
-    (1106, 'S2'): ('tab', 'Text 60 % Chance; Tabelle hat Probability 30/45/60 %. Simulator wie Tabelle'),
-    (5103, 'S1'): ('cap', 'Block-Spieler auch auf der Bank (Ziel 28): Tabelle + JP-Mitschnitt (Gegner, peak2111), seit 4.63.292'),
-    (5103, 'R2'): ('cap', '+50 % jeder Spike für 1 Satz: Tabelle + JP-Mitschnitt (peak2111), seit 4.63.292'),
-    (5104, 'S3'): ('cap', 'Satz-Buff bleibt nach Wechsel: Tabelle + JP-Mitschnitt (futa), seit 4.63.292'),
-    (5104, 'R2'): ('cap', 'fuR2 bleibt bei allen, wenn Futakuchi das Feld verlässt: JP-Mitschnitt (4.63.220)'),
-    (5205, 'S3'): ('obs', 'Moral-Teile (600/1200) nur auf dem Feld: Entscheidung nach Spielerbeobachtung (shMorCourt); Tabelle gibt 600er auch von der Bank. Grundteil bleibt wie Tabelle'),
-    (5205, 'R2'): ('game', '+100 % Strength ab 600 Moral wirkt schon ab R2 (steht so in der Tabelle 5205502), von Emder im Spiel bestätigt'),
-    (5205, 'R4'): ('game', 'Exit-Buff ab R2: so von Garena am 12.12.2026 geändert (vorher schon ab R1, Spieler-Screenshot), von Emder im Spiel gemeldet; Tabelle prüft erst ab R4. Unter R4 bleibt er den Satz über, Entfernen wie Tabelle (shR4From/shR4Bench)'),
-    (5402, 'R2'): ('cap', 'DEF-Technik +10 %: Text "1 Set(s)", Tabelle 2 Netzüberquerungen, Global-Mitschnitte 85 von 85. Simulator wie Tabelle'),
-    (5901, 'R2'): ('cap', 'Text "bis 20 %" (4 Stapel), Tabelle bis 8 Stapel vor dem Spike (Mitschnitte bis 6), beim Spike höchstens 20 %. Simulator wie Tabelle (hjR2Table, 4.63.310)'),
-    (1506, 'R2'): ('tab', 'Text: Serve +10 % dauerhaft; Tabelle und Mitschnitte: nur beim Aufschlag aus dem Sprungaufschlag-Skill für 2 Netzüberquerungen. Simulator wie Tabelle (fuR2Serve, 4.63.315)'),
-    (2510, 'S1'): ('cap', 'Receive +15 % nur mit der nächsten Annahme, 1 Netzüberquerung: Tabelle + Mitschnitte (15 von 15). Simulator wie Tabelle (saS1Nc, 4.63.310)'),
-    (1231, 'S2'): ('cap', 'Text 8 Netzüberquerungen, Tabelle 9, JP-Mitschnitte 13 von 13. Simulator wie Tabelle (oiS2Nc, 4.63.310)'),
-    (2605, 'S3'): ('cap', 'Text Reflex +20 % für 2 Netzüberquerungen, Tabelle 1, Mitschnitte 9 von 9. Simulator wie Tabelle (hoS3Nc, 4.63.310)'),
-    (1705, 'S3'): ('tab', 'Set +10 % auf jeder Stufe (Text: 8/10/12 %). Simulator wie Tabelle (seit 4.63.247)'),
-    (2201, 'S1'): ('tab', 'Das feste Power ATK aus dem Text (8/10/12 %) fehlt in der Tabelle. Simulator wie Tabelle (seit 4.63.247)'),
-    (2021, 'S1'): ('tab', 'Text und Tabelle nennen dieselben Zahlen, im Text sind S1 und S2 vertauscht. Simulator wie Tabelle'),
-    (5203, 'R2'): ('tab', 'Text 1x je Match, Tabelle 1x je Satz; im Simulator gleich (nur ein Satz)'),
-    (5501, 'S3'): ('tab', 'Text: auf dem Feld; Tabelle: 55013111 ohne Feld-Prüfung. Simulator wie Tabelle (seit 4.63.246/247); Mitschnitt geplant'),
-    (5203, 'S3'): ('tab', 'Text: auf dem Feld; Tabelle: Teile ohne Feld-Prüfung. Simulator wie Tabelle (seit 4.63.246/247)'),
-    (1557, 'R4'): ('tab', 'Text: auf dem Feld; Tabelle ohne Feld-Prüfung. Simulator wie Tabelle (seit 4.63.246/247)'),
-    (5102, 'R4'): ('tab', 'Text: auf dem Feld; Tabelle ohne Feld-Prüfung. Simulator wie Tabelle (seit 4.63.246/247)'),
+    # ---- SP
+    (5102, 'R4'): ('tab', 'Die Grundwerte +10 % gibt es nur, solange er auf dem Feld steht; ATK- und DEF-Technik laufen auch von der Bank weiter (Tabelle ohne Feld-Prüfung). Simulator wie Tabelle (seit 4.63.246/247)',
+        'The Basic Stats +10 % only while he is on the court; the ATK and DEF Technique parts also go on from the bench (table has no on-court check). Simulator as the table (since 4.63.246/247)'),
+    (5103, 'S1'): ('cap', 'Den Block-Bonus bekommen alle eigenen Spieler mit Block-Skill, auch die auf der Bank, und er bleibt den Satz über, wenn er ausgewechselt wird (Tabelle, JP-Mitschnitt). Simulator wie Tabelle (Ziel 28, aoS1Bench, 4.63.239)',
+        'All your players with a block skill get the Block bonus, also those on the bench, and it stays for the set after he is subbed out (table, JP capture). Simulator as the table (target 28, aoS1Bench, 4.63.239)'),
+    (5103, 'R2'): ('cap', 'Die +50 % gelten für jeden Spike dieser Spieler bis Satzende, nicht nur für den nächsten (Tabelle, JP-Mitschnitt). Simulator wie Tabelle (aoR2Table, 4.63.292)',
+        'The +50 % count for every spike of these players until the end of the set, not only for the next one (table, JP capture). Simulator as the table (aoR2Table, 4.63.292)'),
+    (5104, 'S3'): ('cap', 'Die Spike-Power +60/80/100 % bekommen die Spieler, die auf dem Feld stehen, wenn [ULTRA SPIKE] in die Abklingzeit geht. Sie bleibt bis Satzende, auch nach seiner Auswechslung (Tabelle 51043121, JP-Mitschnitt). Simulator wie Tabelle (fuS3Table, 4.63.292)',
+        'The spike power +60/80/100 % goes to the players on the court when [ULTRA SPIKE] goes on cooldown. It stays until the end of the set, also after he was subbed out (table 51043121, JP capture). Simulator as the table (fuS3Table, 4.63.292)'),
+    (5104, 'R2'): ('cap', 'Die Stapel (Grundwerte +10 %, bis 30 %) bleiben bei allen, wenn er das Feld verlässt (JP-Mitschnitt). Simulator so (fuR2, 4.63.220)',
+        'The stacks (Basic Stats +10 %, up to 30 %) stay on everyone when he leaves the court (JP capture). Simulator the same (fuR2, 4.63.220)'),
+    (5203, 'S3'): ('tab', 'Den ersten Stapel [Lock Down] bekommen die Gegner in jedem Ballwechsel neu, nicht nur zum Anpfiff (Tabelle, 63 Mitschnitte). Laut Tabelle wirken Teile auch von der Bank. Simulator wie Tabelle (aoS3Round, 4.63.308)',
+        'The opponents get the first stack of [Lock Down] again in every rally, not only at the start of the match (table, 63 captures). By the table parts of it also work from the bench. Simulator as the table (aoS3Round, 4.63.308)'),
+    (5203, 'R2'): ('tab', 'Punktet der Gegner, bekommen alle Gegner auf dem Feld einen Stapel [Lock Down], nicht nur der Punktemacher (Tabelle, Mitschnitte). Simulator wie Tabelle (aoS3Round, 4.63.308); das Zurücksetzen steht im Text 1x je Match, in der Tabelle 1x je Satz, dort dasselbe (nur ein Satz)',
+        'When the opponent scores, all opponents on the court get a stack of [Lock Down], not only the scorer (table, captures). Simulator as the table (aoS3Round, 4.63.308); the reset is once per match in the text and once per set in the table, the same there (one set only)'),
+    (5204, 'R2'): ('tab', 'Die ATK-Technik +20 % bleibt nach dem Awakening bis Satzende (Tabelle 52045211). Simulator wie Tabelle (4.63.247)',
+        'The ATK Technique +20 % stays after the Awakening until the end of the set (table 52045211). Simulator as the table (4.63.247)'),
+    (5205, 'S1'): ('tab', 'Global: Der Zähler endet bei 99 Stapeln, das Set-Plus also bei 49,5 %, nicht bei 50/60 %. Japan seit 26.11.2026: 120 Stapel, 60 % (Tabelle). Simulator je Spielfassung (GL_VALUES, 4.63.264)',
+        'Global: the counter stops at 99 stacks, so the Set bonus ends at 49.5 %, not at 50/60 %. Japan since 26 Nov 2026: 120 stacks, 60 % (table). Simulator by game version (GL_VALUES, 4.63.264)'),
+    (5205, 'S2'): ('tab', 'Global: Abklingzeit 8 Netzüberquerungen, nicht 6. Japan seit 26.11.2026: 6 (Tabelle). Simulator je Spielfassung (GL_VALUES, 4.63.264)',
+        'Global: cooldown 8 net crossings, not 6. Japan since 26 Nov 2026: 6 (table). Simulator by game version (GL_VALUES, 4.63.264)'),
+    (5205, 'S3'): ('obs', 'Die Strength-Teile ab 600 und 1200 Teammoral zählen nur, solange er auf dem Feld steht, und enden, wenn er es verlässt (von Spielern im Spiel beobachtet; laut Tabelle käme der Teil ab 600 auch von der Bank). Simulator wie beobachtet (shMorCourt, 4.63.286)',
+        'The Strength parts from 600 and 1200 Team Morale only count while he is on the court and end when he leaves it (seen by players in the game; by the table the part from 600 would also come from the bench). Simulator as observed (shMorCourt, 4.63.286)'),
+    (5205, 'R2'): ('game', 'Die Strength +100 % ab 600 Teammoral, die bei R4 steht, wirkt schon ab R2 (Tabelle 5205502, im Spiel bestätigt). Simulator so',
+        'The Strength +100 % from 600 Team Morale that is written under R4 already works from R2 (table 5205502, confirmed in the game). Simulator the same'),
+    (5205, 'R4'): ('game', 'Strength und Spirit +40 % nach dem Ende des Teammoralschubs durch Skill 3 gibt es schon ab R2 (seit Garenas Änderung am 12.12.2026, davor schon ab R1). Unter R4 bleiben sie den ganzen Satz; mit R4 enden sie beim nächsten Teammoralschub, der beginnt, während er auf dem Feld steht (im Spiel gemeldet, Tabelle). Simulator so (shR4From/shR4Bench, 4.63.296)',
+        'Strength and Spirit +40 % after skill 3 ends the Team Morale Awakening already come from R2 (since a change by Garena on 12 Dec 2026, before that from R1). Below R4 they stay for the whole set; with R4 they end at the next Awakening that starts while he is on the court (reported in the game, table). Simulator the same (shR4From/shR4Bench, 4.63.296)'),
+    (5303, 'R4'): ('tab', 'Die Techniken fürs Team laufen nach seiner Auswechslung weiter (Tabelle 53035411/21 ohne Feld-Prüfung). Simulator wie Tabelle (yaR4Bench, 4.63.284)',
+        'The Techniques for the team go on after he was subbed out (table 53035411/21 has no on-court check). Simulator as the table (yaR4Bench, 4.63.284)'),
+    (5304, 'S4'): ('cap', 'Debuffs gehen weg und die Techniken +15 % kommen schon vor seiner Annahme und zählen für sie (JP-Mitschnitte 4 von 4). Simulator so (kiS4Before, 4.63.217)',
+        'Debuffs are removed and the Techniques +15 % come before his own receive and count for it (JP captures 4 of 4). Simulator the same (kiS4Before, 4.63.217)'),
+    (5401, 'S1'): ('tab', 'Die Höchst-Stamina sinkt am Rundenende auch, wenn er auf der Bank sitzt (Tabelle 54011131 ohne Feld-Prüfung). Simulator wie Tabelle (4.63.247)',
+        'His max stamina also drops at the end of a round while he sits on the bench (table 54011131 has no on-court check). Simulator as the table (4.63.247)'),
+    (5401, 'R4'): ('tab', 'Höchst-Stamina 80 gilt ab Anpfiff auch auf der Bank; die Strength bekommt er in seiner ersten Runde auf dem Feld (Tabelle 54015411/12). Simulator wie Tabelle (4.63.247)',
+        'Max stamina 80 holds from the start of the match, on the bench too; he gets the Strength in his first round on the court (table 54015411/12). Simulator as the table (4.63.247)'),
+    (5402, 'S1'): ('cap', 'Set +10 % und Awareness +30 % nach einem Mehrfachblock gelten nur für sein eigenes nächstes Zuspiel (Tabelle 54021161; in Garena-Mitschnitten nie bei einem anderen Zuspieler). Simulator wie Tabelle (koS1Self, 4.63.252)',
+        'Set +10 % and Awareness +30 % after a multi-player block only count for his own next set (table 54021161; never on another setter in Garena captures). Simulator as the table (koS1Self, 4.63.252)'),
+    (5402, 'R2'): ('cap', 'DEF-Technik +10 %: Text "1 Match", Tabelle 2 Netzüberquerungen, Global-Mitschnitte 85 von 85. Simulator wie Tabelle',
+        'DEF Technique +10 %: text "1 match", table 2 net crossings, Global captures 85 of 85. Simulator as the table'),
+    (5501, 'S3'): ('tab', 'Wirkt laut Tabelle auch, wenn er auf der Bank sitzt (55013111 ohne Feld-Prüfung). Bei 4 [Leading] setzt jeder eigene Punktemacher auf dem Feld seine Abklingzeiten zurück, nicht nur ein [Inspired] (55013141). Simulator wie Tabelle (seit 4.63.246/247); Mitschnitt geplant',
+        'By the table it also works while he sits on the bench (55013111 has no on-court check). At 4 [Leading] any of your players on the court who scores resets his cooldowns, not only an [Inspired] one (55013141). Simulator as the table (since 4.63.246/247); capture planned'),
+    (5502, 'S4'): ('cap', 'Reflex, Spirit und der Abzug aus Skill 3 (Annahme-Power −50 %) zählen schon für dieselbe Annahme (Tabelle; 104 von 104 Mitschnitt-Stellen). Simulator wie Tabelle (iwS4Now, 4.63.311)',
+        'Reflex, Spirit and the penalty of skill 3 (Receive power −50 %) already count for this same receive (table; 104 of 104 places in captures). Simulator as the table (iwS4Now, 4.63.311)'),
+    (5504, 'S2'): ('cap', 'Abklingzeit 8 Netzüberquerungen, nicht 6 (Tabelle; JP-Mitschnitt: Zähler 7 bis 1). Simulator wie Tabelle (giS2Cd, 4.63.301)',
+        'Cooldown 8 net crossings, not 6 (table; JP capture: counter 7 to 1). Simulator as the table (giS2Cd, 4.63.301)'),
+    (5506, 'S1'): ('tab', 'Die Defense Technique der Mitspieler bleibt den Satz über, auch nach seiner Auswechslung; Teammoral zählt dafür nur, solange er auf dem Feld steht (Tabelle 55061111/12). Simulator wie Tabelle (koS1Keep, 4.63.292)',
+        'The Defense Technique of the teammates stays for the set, also after he was subbed out; Team Morale only counts for it while he is on the court (table 55061111/12). Simulator as the table (koS1Keep, 4.63.292)'),
+    (5506, 'S3'): ('tab', 'Reflex und Spirit +150 % gibt er auch von der Bank, 1x je Abklingzeit von [ADAPTIVE SPIKE] (Tabelle, JP-Mitschnitte). Simulator wie Tabelle (koS3Bench, 4.63.292)',
+        'He also gives Reflex and Spirit +150 % from the bench, once per cooldown of [ADAPTIVE SPIKE] (table, JP captures). Simulator as the table (koS3Bench, 4.63.292)'),
+    (5602, 'R2'): ('cap', 'Es zählt jeder aktive Set-Skill der eigenen Spieler, nicht nur Set-Ultimates (JP-Mitschnitte 7 von 7). Simulator so (amR2Skills, 4.63.228)',
+        'Every active Set skill of your players counts, not only Set Ultimates (JP captures 7 of 7). Simulator the same (amR2Skills, 4.63.228)'),
+    (5603, 'S2'): ('cap', 'Abklingzeit 6 Netzüberquerungen, nicht 8 (Tabelle, JP-Mitschnitte). Simulator wie Tabelle (osS2Cd, 4.63.301)',
+        'Cooldown 6 net crossings, not 8 (table, JP captures). Simulator as the table (osS2Cd, 4.63.301)'),
+    (5701, 'S3'): ('cap', 'Strength/Spirit gelten schon im ersten Ballwechsel und danach in jedem. Startet er auf Position 1 (erster Aufschlag), nur in jedem zweiten (303 Global-Matches: 946 von 948 gegen 372 von 386). Simulator so (korS3Pos1, 4.63.305)',
+        'Strength/Spirit already work in the first rally and then in every rally. When he starts on position 1 (first server) only in every other rally (303 Global matches: 946 of 948 against 372 of 386). Simulator the same (korS3Pos1, 4.63.305)'),
+    (5701, 'R4'): ('cap', 'Strength/Spirit stapeln höchstens 4-mal, also bis +160 %, nicht 200 % (Tabelle 57018131). Kritisch sind alle seine Aufschläge, Annahmen und Blocks, auch ohne Skill (57018111-13). Simulator wie Tabelle (4.63.202/247)',
+        'Strength/Spirit stack at most 4 times, so up to +160 %, not 200 % (table 57018131). All his serves, receives and blocks are Critical, also without a skill (57018111-13). Simulator as the table (4.63.202/247)'),
+    (5702, 'S2'): ('cap', 'Abklingzeit 6 Netzüberquerungen, nicht 8 (Tabelle, JP- und Global-Mitschnitte). Simulator wie Tabelle (hiS2Cd, 4.63.301)',
+        'Cooldown 6 net crossings, not 8 (table, JP and Global captures). Simulator as the table (hiS2Cd, 4.63.301)'),
+    (5702, 'R4'): ('tab', 'Die +2000 der vorderen Reihe gehen auch auf Power ATK, nicht nur auf Block und Quick ATK (Tabelle 57025412). Simulator wie Tabelle (4.63.247)',
+        'The +2000 of the front row also go to Power ATK, not only to Block and Quick ATK (table 57025412). Simulator as the table (4.63.247)'),
+    (5801, 'S1'): ('cap', 'Set/Receive wachsen mit höchstens 20 [Maintain]-Stapeln: bis +10/15/20 % statt 15/20/25 % (Tabelle, JP-Mitschnitte). Als Spieler mit Annahme-Skill zählen auch alle mit einem Quick-Skill, auch bei S3 und R4 (78 Stellen in Mitschnitten). Simulator so (kmS1Cap, 4.63.232/246)',
+        'Set/Receive grow with at most 20 [Maintain] stacks: up to +10/15/20 %, not 15/20/25 % (table, JP captures). Players with a Quick skill count as players with a receive skill too, also for S3 and R4 (78 places in captures). Simulator the same (kmS1Cap, 4.63.232/246)'),
+    (5802, 'S1'): ('cap', '[Scoring Ace] gibt +1000 auf alle 7 Grundwerte, nicht +500 (Tabelle 58021121, 169 von 169 Matches). Simulator wie Tabelle (4.63.246)',
+        '[Scoring Ace] gives +1000 on all 7 Basic Stats, not +500 (table 58021121, 169 of 169 matches). Simulator as the table (4.63.246)'),
+    (5802, 'S2'): ('cap', 'Abklingzeit 6 Netzüberquerungen, nicht 8 (Tabelle, JP-Mitschnitte). Simulator wie Tabelle (lvS2Cd, 4.63.301)',
+        'Cooldown 6 net crossings, not 8 (table, JP captures). Simulator as the table (lvS2Cd, 4.63.301)'),
+    (5802, 'R4'): ('cap', 'Die +20 % Power je PERFECT-Berührung bekommt jeder eigene Spieler auf dem Feld, nicht nur das [Scoring Ace]; gezählt wird je Ballwechsel. In 111 Matches waren es bei Angriffen mit dem Bonus im Schnitt +44 %, höchstens +160 %; die 300 % aus dem Text kamen nie vor. Strength/Spirit +5 % je eigenem Punkt (höchstens +50 %) bekommt nur das Ass. Simulator wie Tabelle (4.63.246)',
+        'Every one of your players on the court gets the +20 % power per PERFECT touch, not only the [Scoring Ace]; it is counted per rally. In 111 matches attacks with the bonus had +44 % on average and +160 % at most; the 300 % of the text never came up. Strength/Spirit +5 % per own point (at most +50 %) only go to the ace. Simulator as the table (4.63.246)'),
+    (5901, 'S1'): ('cap', 'Das Quick ATK +20 % bleibt ab dem nächsten Spike des Spielers noch 2 Netzüberquerungen (Tabelle 59011131, Mitschnitte 27 von 27). Simulator wie Tabelle (hjS1Nc, 4.63.310)',
+        'The Quick ATK +20 % stays for 2 net crossings from the player\'s next spike on (table 59011131, captures 27 of 27). Simulator as the table (hjS1Nc, 4.63.310)'),
+    (5901, 'R2'): ('cap', 'Text "bis 20 %" (4 Stapel), Tabelle bis 8 Stapel vor dem Spike (Mitschnitte bis 6), beim Spike höchstens 20 %. Simulator wie Tabelle (hjR2Table, 4.63.310)',
+        'Text "up to 20 %" (4 stacks), table up to 8 stacks before the spike (captures up to 6), at most 20 % at the spike. Simulator as the table (hjR2Table, 4.63.310)'),
+    (5901, 'R4'): ('cap', 'Die Awareness sinkt je [Yearning]-Stapel um 60 % für 2 Netzüberquerungen, nicht um 100 % (Tabelle 59015421). Simulator wie Tabelle (hjR4Tab)',
+        'Awareness drops by 60 % per [Yearning] stack for 2 net crossings, not by 100 % (table 59015421). Simulator as the table (hjR4Tab)'),
+    (5902, 'S2'): ('tab', 'Global: Der Aufschlag kommt nur mit 100 % statt 160/180/200 %, das Plus von 60/80/100 % liegt stattdessen 2 Netzüberquerungen auf seiner Annahme (Tabelle 59022111-13). Japan: wie im Text. Simulator je Spielfassung (kjS2Table, 4.63.297)',
+        'Global: the serve only has 100 % instead of 160/180/200 %, the extra 60/80/100 % sit on his Receive for 2 net crossings instead (table 59022111-13). Japan: as in the text. Simulator by game version (kjS2Table, 4.63.297)'),
+    (5903, 'S1'): ('cap', 'Höchstens 3 Stapel [Steadfast]; der Text nennt keine Grenze (Tabelle 59031121, Mitschnitte bis 3). Simulator wie Tabelle (njS1Max, 4.63.310)',
+        'At most 3 stacks of [Steadfast]; the text names no limit (table 59031121, captures up to 3). Simulator as the table (njS1Max, 4.63.310)'),
+    (6001, 'S1'): ('cap', '[MAINTAIN] bekommen nur Kuroo und 1 zufälliger Mitspieler auf dem Feld, nicht alle (Tabelle, JP-Mitschnitte mit 70 Ballwechseln). Simulator wie Tabelle (kfS1One, Ziel 34, 4.63.293)',
+        'Only Kuroo and 1 random teammate on the court get [MAINTAIN], not everyone (table, JP captures with 70 rallies). Simulator as the table (kfS1One, target 34, 4.63.293)'),
+    (6002, 'S3'): ('cap', 'Die 5 Stamina nach eigenem Punkt gibt es erst ab 6 [Fly] (JP-Mitschnitte). Simulator so (dfHeal6, 4.63.224)',
+        'The 5 Stamina after your own point only come from 6 [Fly] on (JP captures). Simulator the same (dfHeal6, 4.63.224)'),
+    (6102, 'S3'): ('tab', 'Gezählt werden alle im Match verbrauchten [Effort]-Stapel. Global: Unter 5 Stapeln am Rundenende zählen sie, bleiben aber erhalten; Japan verbraucht sie immer (Tabelle 61023112). Simulator je Spielfassung (4.63.247/291)',
+        'All [Effort] stacks used up in the match count. Global: with fewer than 5 stacks at the end of a round they count but are kept; Japan always uses them up (table 61023112). Simulator by game version (4.63.247/291)'),
+    # ---- UR
+    (1109, 'S1'): ('tab', 'Quick ATK für den Angreifer: 15 % seines Set-Werts, nicht 18 %, und bei jedem Zuspiel von ihm (Tabelle 11091121). Simulator wie Tabelle (4.63.247)',
+        'Quick ATK for the spiker: 15 % of his Set stat, not 18 %, and with every set of his (table 11091121). Simulator as the table (4.63.247)'),
+    (1109, 'S3'): ('tab', '[Competitive Spirit] durch gegnerische Crits gibt es laut Tabelle auch, wenn er auf der Bank sitzt (11093131). Simulator wie Tabelle (kgS3Bench, 4.63.284)',
+        'By the table he also gains [Competitive Spirit] from opponent Criticals while he sits on the bench (11093131). Simulator as the table (kgS3Bench, 4.63.284)'),
+    (1201, 'S3'): ('tab', 'Der Awareness-Bonus fürs Team bleibt bis Satzende, auch nach seiner Auswechslung (Tabelle 12013113). Simulator wie Tabelle (4.63.247)',
+        'The Awareness bonus for the team stays until the end of the set, also after he was subbed out (table 12013113). Simulator as the table (4.63.247)'),
+    (1201, 'R2'): ('tab', '1 Stapel (+5 % Power ATK) je Verbrauch von [Attack Tempo], nicht je verbrauchtem Stück (Tabelle 12015211). Simulator wie Tabelle (4.63.246)',
+        '1 stack (+5 % Power ATK) each time [Attack Tempo] is consumed, not per piece consumed (table 12015211). Simulator as the table (4.63.246)'),
+    (1601, 'R2'): ('tab', '[UNDISPUTED ACE] braucht mit R2 nur 1 Netzüberquerung weniger, also 7 statt 8, nicht 4 (Tabelle 16015211). Dazu wie im Text −1 je Critical. Simulator wie Tabelle (4.63.246)',
+        'With R2 [UNDISPUTED ACE] only needs 1 net crossing less, so 7 instead of 8, not 4 (table 16015211). Plus −1 per Critical play as in the text. Simulator as the table (4.63.246)'),
+    (1704, 'S4'): ('cap', 'Die Strength kommt bei jedem Einsatz und zählt schon für diesen Spike, 2 Netzüberquerungen lang; nur die Moral braucht den Critical (Tabelle 17044116-120, Mitschnitte). Simulator wie Tabelle (4.63.246)',
+        'The Strength comes with every use and already counts for this spike, for 2 net crossings; only the Morale needs the Critical (table 17044116-120, captures). Simulator as the table (4.63.246)'),
+    (2301, 'R2'): ('tab', '[Agility] kommt nach jedem Spike von ihm, höchstens alle 2 Netzüberquerungen, nicht nur nach dem Spike-Skill (Tabelle 23015231/41). Simulator wie Tabelle (4.63.247)',
+        '[Agility] comes after every spike of his, at most every 2 net crossings, not only after the spike skill (table 23015231/41). Simulator as the table (4.63.247)'),
+    (2510, 'S1'): ('cap', 'Receive +15 % nur mit der nächsten Annahme, 1 Netzüberquerung: Tabelle + Mitschnitte (15 von 15). Simulator wie Tabelle (saS1Nc, 4.63.310)',
+        'Receive +15 % only with his next receive, 1 net crossing: table + captures (15 of 15). Simulator as the table (saS1Nc, 4.63.310)'),
+    (2605, 'S3'): ('cap', 'Text Reflex +20 % für 2 Netzüberquerungen, Tabelle 1, Mitschnitte 9 von 9. Simulator wie Tabelle (hoS3Nc, 4.63.310)',
+        'Text Reflex +20 % for 2 net crossings, table 1, captures 9 of 9. Simulator as the table (hoS3Nc, 4.63.310)'),
+    (2605, 'R2'): ('tab', 'Die Strength/Spirit-Stapel durch eigene Aufschläge und Blocks gibt es laut Tabelle auch, wenn er auf der Bank sitzt (26055212). Simulator wie Tabelle (kuR2Bench, 4.63.284)',
+        'By the table he also gains the Strength/Spirit stacks from your serves and blocks while he sits on the bench (26055212). Simulator as the table (kuR2Bench, 4.63.284)'),
+    (2707, 'S4'): ('tab', 'Jeder Aufschlag von ihm wechselt zwischen Float und Power, nicht nur die Ult (Tabelle 27074211/31). Simulator wie Tabelle (4.63.247)',
+        'Every serve of his switches between Float and Power, not only the Ultimate (table 27074211/31). Simulator as the table (4.63.247)'),
+    # ---- SSR
+    (1110, 'S2'): ('tab', 'Das Plus ist ein Anteil von Hinatas eigenem Quick ATK, nicht von dem des Zuspielers (Tabelle 11102113). Simulator wie Tabelle (4.63.247)',
+        'The extra power is a share of Hinata\'s own Quick ATK, not of the setter\'s (table 11102113). Simulator as the table (4.63.247)'),
+    (1111, 'S1'): ('tab', 'Erhöht nur den Critical-Schaden von Quick-Spikes, nicht die Strength allgemein (Tabelle 11111113). Simulator wie Tabelle (4.63.247)',
+        'Only raises the Critical damage of Quick Spikes, not Strength in general (table 11111113). Simulator as the table (4.63.247)'),
+    (1231, 'S2'): ('cap', 'Text 8 Netzüberquerungen, Tabelle 9, JP-Mitschnitte 13 von 13. Simulator wie Tabelle (oiS2Nc, 4.63.310)',
+        'Text 8 net crossings, table 9, JP captures 13 of 13. Simulator as the table (oiS2Nc, 4.63.310)'),
+    (1331, 'S1'): ('tab', 'Erhöht nur den Critical-Schaden von Quick-Spikes, nicht die Strength allgemein (Tabelle 13311113). Simulator wie Tabelle (4.63.247)',
+        'Only raises the Critical damage of Quick Spikes, not Strength in general (table 13311113). Simulator as the table (4.63.247)'),
+    (1506, 'S1'): ('tab', 'In der Tabelle sind die Stufen von S1 und S2 vertauscht: Die Stufe von Skill 1 erhöht seinen Sprungaufschlag, die Stufe von Skill 2 den Block-Bonus. Simulator wie Tabelle (fuSlotSwap, 4.63.285)',
+        'The table swaps the levels of S1 and S2: the level of skill 1 raises his jump serve, the level of skill 2 the block bonus. Simulator as the table (fuSlotSwap, 4.63.285)'),
+    (1506, 'S2'): ('tab', 'In der Tabelle sind die Stufen von S1 und S2 vertauscht: Die Stufe von Skill 1 erhöht seinen Sprungaufschlag, die Stufe von Skill 2 den Block-Bonus. Simulator wie Tabelle (fuSlotSwap, 4.63.285)',
+        'The table swaps the levels of S1 and S2: the level of skill 1 raises his jump serve, the level of skill 2 the block bonus. Simulator as the table (fuSlotSwap, 4.63.285)'),
+    (1506, 'R2'): ('tab', 'Text: Serve +10 % dauerhaft; Tabelle und Mitschnitte: nur beim Aufschlag aus dem Sprungaufschlag-Skill für 2 Netzüberquerungen. Simulator wie Tabelle (fuR2Serve, 4.63.315)',
+        'Text: Serve +10 % all the time; table and captures: only with the serve of his jump serve skill, for 2 net crossings. Simulator as the table (fuR2Serve, 4.63.315)'),
+    (1605, 'R4'): ('tab', 'Hat in den Spieltabellen keine Wirkung: Block +10 % und Reflex +10 % hängen dort bei Shirabu (SSR), wohl ein Datenfehler im Spiel (nicht im Match geprüft). Simulator wie Tabelle (4.63.247)',
+        'Has no effect in the game tables: Block +10 % and Reflex +10 % hang on Shirabu (SSR) there, probably a data error of the game (not checked in a match). Simulator as the table (4.63.247)'),
+    (1608, 'S3'): ('cap', '[Sharp] wächst auch, wenn er auf der Bank sitzt (Tabelle 16083121/31). Simulator wie Tabelle (4.63.247)',
+        '[Sharp] also grows while he sits on the bench (table 16083121/31). Simulator as the table (4.63.247)'),
+    (1610, 'R4'): ('tab', 'Hat in den Spieltabellen zusätzlich den R4-Teil von Tendo (SSR): Block +10 %, dazu Reflex +10 %, wenn er gegen Spieler mit Debuff blockt; wohl ein Datenfehler im Spiel (nicht im Match geprüft). Simulator wie Tabelle (4.63.247)',
+        'In the game tables it also holds the R4 part of Tendo (SSR): Block +10 %, plus Reflex +10 % when he blocks a spiker with a debuff; probably a data error of the game (not checked in a match). Simulator as the table (4.63.247)'),
+    (1705, 'S3'): ('tab', 'Set +10 % auf jeder Stufe (Text: 8/10/12 %). Simulator wie Tabelle (seit 4.63.247)',
+        'Set +10 % at every level (text: 8/10/12 %). Simulator as the table (since 4.63.247)'),
+    (1707, 'R2'): ('tab', 'Set +10 % und Awareness +8 % bekommen alle eigenen Spieler auf dem Feld für 1 Netzüberquerung (Tabelle 17075211/21). Simulator wie Tabelle (4.63.247)',
+        'All your players on the court get Set +10 % and Awareness +8 % for 1 net crossing (table 17075211/21). Simulator as the table (4.63.247)'),
+    (2201, 'S1'): ('tab', 'Das feste Power ATK aus dem Text (8/10/12 %) fehlt in der Tabelle. Simulator wie Tabelle (seit 4.63.247)',
+        'The permanent Power ATK of the text (8/10/12 %) is not in the table. Simulator as the table (since 4.63.247)'),
+    (2701, 'R4'): ('tab', 'Die 10 Stamina bekommt auch Kita selbst nach seiner eigenen Ultimate (Tabelle 27015413). Simulator wie Tabelle (4.63.247)',
+        'Kita himself also gets the 10 Stamina after his own Ultimate (table 27015413). Simulator as the table (4.63.247)'),
+    (2705, 'S3'): ('tab', 'Power ATK +15 % kommt auch nach seiner eigenen Annahme (Tabelle 27053211). Simulator wie Tabelle (4.63.247)',
+        'Power ATK +15 % also comes after his own receive (table 27053211). Simulator as the table (4.63.247)'),
+    (2705, 'S4'): ('cap', 'Das Plus von 30 % gilt für jeden seiner Spikes aus der hinteren Reihe, nicht nur für die Ultimate (Tabelle 27054211, Mitschnitte). Simulator wie Tabelle (4.63.247)',
+        'The extra 30 % count for every spike of his from the back row, not only for the Ultimate (table 27054211, captures). Simulator as the table (4.63.247)'),
+    (2710, 'S1'): ('tab', 'Gegen Angreifer mit [MISREAD]: Block-Wert +15 % auf jeder Stufe und nur für ihn selbst, nicht 15/20/25 % Block-Power für alle (Tabelle 27101221). Simulator wie Tabelle (4.63.247)',
+        'Against spikers with [MISREAD]: Block stat +15 % at every level and only for himself, not 15/20/25 % Block power for everyone (table 27101221). Simulator as the table (4.63.247)'),
+    # ---- SR, R, N
+    (1106, 'S2'): ('tab', 'Am Ende jeder Runde, solange er auf dem Feld steht, mit 30/45/60 % Chance: entfernt alle Debuffs von einem zufälligen eigenen Spieler, nicht je 1 Debuff bei allen (Tabelle 11062111). Simulator wie Tabelle (4.63.246)',
+        'At the end of each round while he is on the court, with a 30/45/60 % chance: removes all debuffs of one random player of yours, not 1 debuff from everyone (table 11062111). Simulator as the table (4.63.246)'),
+    (1304, 'S4'): ('cap', 'Die Moral +5 kommt bei jedem Einsatz, nicht nur, wenn der Spike punktet (Tabelle 13044116, JP-Mitschnitte). Simulator wie Tabelle (4.63.247)',
+        'The Morale +5 comes with every use, not only when the spike scores (table 13044116, JP captures). Simulator as the table (4.63.247)'),
+    (1335, 'S1'): ('cap', 'Den Bonus bekommen einmal die Spieler, die hinten stehen, wenn Kenma zum ersten Mal hinten auf dem Feld steht; er endet, sobald Kenma nach vorn rotiert oder rausgeht (Tabelle 13351111/21, Mitschnitte). Simulator wie Tabelle (4.63.247)',
+        'The bonus goes once to the players who stand in the back row when Kenma is in the back row for the first time; it ends as soon as he rotates to the front or leaves (table 13351111/21, captures). Simulator as the table (4.63.247)'),
+    (1557, 'S3'): ('tab', 'Block +8/10/12 % bekommt die ganze vordere Reihe, nicht nur Block-Spieler (Tabelle 15573111). Simulator wie Tabelle (4.63.247)',
+        'The whole front row gets Block +8/10/12 %, not only Block-type players (table 15573111). Simulator as the table (4.63.247)'),
+    (1557, 'R4'): ('tab', 'Wirkt laut Tabelle auch, wenn er auf der Bank sitzt (15575411 ohne Feld-Prüfung). Simulator wie Tabelle (seit 4.63.246/247)',
+        'By the table it also works while he sits on the bench (15575411 has no on-court check). Simulator as the table (since 4.63.246/247)'),
+    (2021, 'S1'): ('tab', 'Im Text sind die Zahlen von S1 und S2 vertauscht: Der Spike hat 120/130 %, der Receive-Bonus ist 7/9 %. Simulator wie Tabelle',
+        'The text swaps the numbers of S1 and S2: the spike has 120/130 %, the Receive bonus is 7/9 %. Simulator as the table'),
+    (2021, 'S2'): ('tab', 'Im Text sind die Zahlen von S1 und S2 vertauscht: Der Spike hat 120/130 %, der Receive-Bonus ist 7/9 %. Simulator wie Tabelle',
+        'The text swaps the numbers of S1 and S2: the spike has 120/130 %, the Receive bonus is 7/9 %. Simulator as the table'),
+    (2207, 'S2'): ('cap', 'Eine Annahme mit 200/210 % seines Receive-Werts, Abklingzeit 8, keine Rettung mit 120/130 % (Tabelle 22072111/21 mit den Werten von Tsuchiyu, Mitschnitte). Simulator wie Tabelle (4.63.247)',
+        'A Receive with 200/210 % of his Receive stat, cooldown 8, not a Save with 120/130 % (table 22072111/21 with the values of Tsuchiyu, captures). Simulator as the table (4.63.247)'),
+    (2702, 'R4'): ('tab', 'Die Moral +10 gibt es nur 1x je Satz (Tabelle 27025411). Simulator wie Tabelle (4.63.247)',
+        'The Morale +10 only comes once per set (table 27025411). Simulator as the table (4.63.247)'),
 }
 BCUR = {
-    1184: ('cap', 'Aktiv nur mit allen 3 in der Startaufstellung; nach Einwechslung ab der nächsten Rally (Mitschnitte garena/hfa_peak2111)'),
-    1163: ('cap', 'Set-Buff geht an Akaashi (5202) wie Text: Mitschnitt hfa_peak2111c'),
+    1104: ('tab', 'Global: Der Spike bekommt Awareness +10 % für 2 Netzüberquerungen statt Strength; Japan: Strength wie im Text (Tabelle 111041121). Simulator je Spielfassung (uaBondGl, 4.63.301)',
+        'Global: the spike gets Awareness +10 % for 2 net crossings instead of Strength; Japan: Strength as in the text (table 111041121). Simulator by game version (uaBondGl, 4.63.301)'),
+    1163: ('cap', 'Den Set-Bonus bekommt Akaashi (Blazing Beach), wie es im Text steht (Mitschnitt). Simulator so',
+        'Akaashi (Blazing Beach) gets the Set bonus, as the text says (capture). Simulator the same'),
+    1184: ('cap', 'Ab dem ersten Ballwechsel aktiv nur mit allen 3 in der Startaufstellung; nach einer Einwechslung ab dem nächsten Ballwechsel (Mitschnitte). Simulator so',
+        'Active from the first rally only with all 3 in the starting lineup; after a substitution from the next rally on (captures). Simulator the same'),
+    1241: ('tab', 'Die Techniken halten 3 Ballwechsel, der Ballwechsel des Awakenings zählt schon mit (Tabelle 112411121-25). Simulator wie Tabelle (bbBondTurns, 4.63.301)',
+        'The Techniques last 3 rallies, the rally of the Awakening already counts (table 112411121-25). Simulator as the table (bbBondTurns, 4.63.301)'),
+}
+MCUR = {
+    210002: ('cap', 'Der Receive-Bonus der hinteren Reihe hält 3 Netzüberquerungen, nicht 2 (Tabelle 210002121-25, JP-Mitschnitte). Simulator wie Tabelle (ennoMem, 4.63.301)',
+        'The Receive bonus of the back row lasts 3 net crossings, not 2 (table 210002121-25, JP captures). Simulator as the table (ennoMem, 4.63.301)'),
+    212704: ('cap', 'Beide Teile stapeln: Power ATK je 6 zurückgewonnene Stamina (Mitschnitte bis 22 Stapel) und ATK-Technik je Erholung über 10 Stamina (bis 3), jeder Stapel 5 Netzüberquerungen, höchstens 99 (Tabelle). Simulator wie Tabelle (m2704Stack/m2704Tech, 4.63.310)',
+        'Both parts stack: Power ATK per 6 Stamina recovered (captures up to 22 stacks) and ATK Technique per recovery of more than 10 Stamina (up to 3), each stack 5 net crossings, at most 99 (table). Simulator as the table (m2704Stack/m2704Tech, 4.63.310)'),
+    226101: ('cap', 'Block +12/15/18/21/24 %, nicht 11/15/19/23/27 % (Tabelle 226101111-15). Simulator wie Tabelle (tsMemTable, 4.63.301)',
+        'Block +12/15/18/21/24 %, not 11/15/19/23/27 % (table 226101111-15). Simulator as the table (tsMemTable, 4.63.301)'),
+    231305: ('cap', 'Die hintere Reihe bekommt Set +10/12,5/15/17,5/20 %, nicht Receive +6/7,5/9/10,5/12 % (Tabelle 231231111-15). Simulator wie Tabelle (keMemTable, 4.63.301)',
+        'The back row gets Set +10/12.5/15/17.5/20 %, not Receive +6/7.5/9/10.5/12 % (table 231231111-15). Simulator as the table (keMemTable, 4.63.301)'),
+    250001: ('tab', 'Hält 2 Ballwechsel, nicht 3 (Tabelle 250001111-15). Simulator wie Tabelle (opMemTable, 4.63.301)',
+        'Lasts 2 rallies, not 3 (table 250001111-15). Simulator as the table (opMemTable, 4.63.301)'),
 }
 
 BENCH_MIN = 3
 RNOTE = 'Resonanz-Zeile vorhanden; sie ändert nur Werte eines Skills, die nicht automatisch abgeglichen sind'
+TNOTE = 'Keine Tabellenzeilen im ausgewerteten Tabellenstand (Karte evtl. neuer)'
+AUTO = {RNOTE: 'Resonance row exists; it only changes values of a skill that are not checked automatically',
+        TNOTE: 'No table rows in the analysed table version (the card may be newer)'}   # setzt slot_rec selbst, keine Aussage zum Spiel
+EN = {**AUTO, **{de: en for d in (CUR, BCUR, MCUR) for _, de, en in d.values()}}
+def check_notes():
+    for d in (CUR, BCUR, MCUR):
+        for key, (_, de, en) in d.items():
+            for t in (de, en):
+                fact = t.split(' Simulator ')[0]
+                assert fact.endswith('.') and ' Simulator ' in t, f'{key}: "<Aussage>. Simulator ..." erwartet: {t}'
+                assert not re.search(r'4\.63\.|\b[a-z]{1,4}[A-Z]\w+', fact), f'{key}: Regelname oder Version vor "Simulator": {fact}'
+check_notes()
 def slot_rec(cid, part):
     s = seen.get(('c', cid, part), {'JP': 0, 'GL': 0})
     cur = CUR.get((cid, part))
@@ -158,13 +322,13 @@ def slot_rec(cid, part):
     else:
         tg, tj = bool(TGL.get((cid, part))), bool(TJP.get((cid, part)))
         np = pairs.get((cid, part), 0); reso = (cid, part) in RESO
-    if cur and cur[0] in ('txt', 'obs', 'game'): cls, note = cur
+    if cur and cur[0] in ('txt', 'obs', 'game'): cls, note = cur[:2]
     elif s['JP'] or s['GL']: cls, note = 'cap', (cur[1] if cur else '')
-    elif cur: cls, note = cur
+    elif cur: cls, note = cur[:2]
     elif np: cls, note = 'tab', ''
     elif tg or tj: cls, note = 'tabx', ''
     elif reso: cls, note = 'tabx', RNOTE
-    else: cls, note = 'txt', 'Keine Tabellenzeilen im ausgewerteten Tabellenstand (Karte evtl. neuer)'
+    else: cls, note = 'txt', TNOTE
     bn = benchs.get(('c', cid, part))
     # 7. Feld nur, wenn der Teil in mindestens BENCH_MIN Matches von der Bank gesehen wurde (wie "bestätigt" in der Testliste): [JP, Global]
     return [cls, s['JP'], s['GL'], int(tg) + 2 * int(tj), np, note] + ([[bn['JP'], bn['GL']]] if bn and bn['JP'] + bn['GL'] >= BENCH_MIN else [])
@@ -174,11 +338,17 @@ for cid, c in CH.items():
     out['c'][cid] = {k: slot_rec(cid, k) for k in ('S1', 'S2', 'S3', 'S4', 'R2', 'R4') if k in c['skills']}
 for bid in BONDS:
     s = seen.get(('b', bid), {'JP': 0, 'GL': 0}); cur = BCUR.get(bid)
-    cls = 'cap' if (s['JP'] or s['GL']) else 'tabx'
+    cls = 'cap' if (s['JP'] or s['GL']) else cur[0] if cur else 'tabx'
     out['b'][bid] = [cls, s['JP'], s['GL'], 3, 0, cur[1] if cur else '']
 for mid in MEMS:
-    s = seen.get(('m', mid), {'JP': 0, 'GL': 0})
-    out['m'][mid] = ['cap' if (s['JP'] or s['GL']) else 'tabx', s['JP'], s['GL'], 3, 0, '']
+    s = seen.get(('m', mid), {'JP': 0, 'GL': 0}); cur = MCUR.get(mid)
+    out['m'][mid] = ['cap' if (s['JP'] or s['GL']) else cur[0] if cur else 'tabx', s['JP'], s['GL'], 3, 0, cur[1] if cur else '']
+# Hinweise für alle anderen Sprachen (en), die beiden automatischen, die nichts über das Spiel sagen (auto), und die unbestätigten (open):
+# Spielerbeobachtung, nur Skilltext oder "(nicht im Match geprüft)". Wiki und Wissen schreiben bei open "Unbestätigt" statt "Im Spiel".
+used = {r[5] for d in out['c'].values() for r in d.values()} | {r[5] for k in ('b', 'm') for r in out[k].values()}
+out['en'] = {de: en for de, en in EN.items() if de in used}
+out['auto'] = [n for n in AUTO if n in used]
+out['open'] = [de for d in (CUR, BCUR, MCUR) for cls, de, _ in d.values() if de in used and (cls in ('obs', 'txt') or 'nicht im Match geprüft' in de)]
 
 with open(A.out, 'w', encoding='utf-8', newline='\n') as f:
     f.write('/* Herkunft jeder Mechanik im Simulator: erzeugt von tools/herkunft/build.py – nicht von Hand ändern */\n')

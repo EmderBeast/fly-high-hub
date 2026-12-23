@@ -1,5 +1,5 @@
 // Wiki-Teil des Bot- und Web-Chat-Wissens: ein Eintrag je Spieler, Memory, Coach, Bond, Kollektion, Schule und Exercising-Frage,
-// dazu Banner-/Release-Plan (Global + JP) und Geschenkcodes. Quelle: wiki/index.html, wiki/lib/{hfh-data,release,codes}.js.
+// dazu Banner-/Release-Plan (Global + JP) und Geschenkcodes. Quelle: wiki/index.html, wiki/lib/{hfh-data,release,codes,wiki}.js.
 // (bis 22.12.2026 tools/hub-wissen.cjs im Bot-Ordner, dort von Hand gestartet)
 "use strict";
 const fs = require("fs");
@@ -10,8 +10,9 @@ const vm = require("vm");
 module.exports = (dir) => {
 const rd = (f) => fs.readFileSync(path.join(dir, f), "utf8");
 const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
-for (const f of ["wiki/lib/hfh-data.js", "wiki/lib/release.js", "wiki/lib/codes.js"]) vm.runInContext(rd(f), ctx);
-const D = ctx.HFH_RAW, REL = ctx.HFH_REL, CODES = ctx.HFH_CODES;
+// aus wiki.js kommt nur die Liste HFH_JPCHG am Anfang, der Rest der Datei hört ohne die Seite von selbst auf
+for (const f of ["wiki/lib/hfh-data.js", "wiki/lib/release.js", "wiki/lib/codes.js", "wiki/lib/wiki.js"]) vm.runInContext(rd(f), ctx);
+const D = ctx.HFH_RAW, REL = ctx.HFH_REL, CODES = ctx.HFH_CODES, JPC = ctx.HFH_JPCHG, spiel = require("./spiel.cjs")(dir);
 const html = rd("wiki/index.html");
 
 const title = (s) => String(s || "").toLowerCase().replace(/(^|[\s(\-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());
@@ -34,6 +35,9 @@ const LAG = lags.length ? lags[Math.floor(lags.length / 2)] : 180;
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
 const release = REL.chars.map((c) => ({ id: c.id, name: title(c.n.en) || cname(c.id), r: c.r, gl: c.gl || null, jp: c.jp || null, glEst: !c.gl && c.jp ? addDays(c.jp, LAG) : null }));
 
+// Änderungen nur für Japan, Zeilen [Slot, deutsch, englisch]
+const jpChange = (rows) => (rows && rows.length ? `\nJapan since ${JPC.date} (Global does not have this yet unless noted): ${rows.map((r) => (r[0] ? r[0] + ": " : "") + r[2]).join(" ")}` : "");
+
 const chunks = [];
 const add = (kind, t, text, keys = "") => chunks.push({ kind, title: t, keys: (t + " " + keys).toLowerCase(), text: text.replace(/[ \t]+\n/g, "\n").trim() });
 
@@ -51,8 +55,9 @@ for (const c of D.characters) {
   for (const [k, s] of Object.entries(c.skills || {})) {
     if (!s) continue;
     const tag = /^S\d$/.test(k) ? `Skill ${k.slice(1)}` : k;
-    L.push(`${tag}${s.name ? " " + s.name : ""}${s.tags ? " [" + s.tags.join(", ") + "]" : ""}${s.cd ? " (cooldown " + s.cd + ")" : ""}: ${fill(s.desc, s.params)}`);
+    L.push(`${tag}${s.name ? " " + s.name : ""}${s.tags ? " [" + s.tags.join(", ") + "]" : ""}${s.cd ? " (cooldown " + s.cd + ")" : ""}: ${fill(s.desc, s.params)}${spiel.player(c.id, k)}`);
   }
+  const jp = jpChange((JPC.chars[c.id] || {}).rows); if (jp) L.push(jp.trim());
   const bo = bondsOf(c.id).map((b) => `${b.name} (with ${b.chars.filter((x) => x !== c.id).map(card).join(", ")})`);
   if (bo.length) L.push(`Deployment bonds (only on the court together): ${bo.join("; ")}`);
   const co = collOf(c.id).map((b) => (b.name && (b.name.en || Object.values(b.name)[0])) || b.id);
@@ -60,9 +65,9 @@ for (const c of D.characters) {
   const variant = (c.name.match(/\(([^)]+)\)/) || [])[1] || "";
   add("player", n, L.join("\n"), `${c.pos} ${c.rarity} ${c.school} ${variant} ${(r && r.n && r.n.ja) || ""}`);
 }
-for (const m of D.memories) add("memory", `${m.name} (memory)`, `Memory ${m.name} – ${m.rarity} ${m.pos || ""}: ${fill(m.desc, m.params)} (values per star level separated by /)`, "memory memories");
+for (const m of D.memories) add("memory", `${m.name} (memory)`, `Memory ${m.name} – ${m.rarity} ${m.pos || ""}: ${fill(m.desc, m.params)} (values per star level separated by /)${spiel.memory(m.id)}${jpChange(JPC.mems[m.id])}`, "memory memories");
 for (const c of D.coaches) add("coach", `${c.name} (coach)`, `Coach ${c.name}, ${c.school}: ${fill(c.desc, c.params)} (values per level separated by /)`, "coach coaches " + c.school);
-for (const b of D.bonds) add("bond", `${b.name} (bond: ${b.chars.map(cname).join(" + ")})`, `Deployment bond ${b.name} – exactly these cards: ${b.chars.map(card).join(" + ")}. Other versions of the same characters do NOT activate it. Works only while all of them are on the court (not from the bench). Effect: ${fill(b.desc, b.params)} (values per bond star 1–5 separated by /)`, "bond bonds " + b.chars.map(cname).join(" "));
+for (const b of D.bonds) add("bond", `${b.name} (bond: ${b.chars.map(cname).join(" + ")})`, `Deployment bond ${b.name} – exactly these cards: ${b.chars.map(card).join(" + ")}. Other versions of the same characters do NOT activate it. Works only while all of them are on the court (not from the bench). Effect: ${fill(b.desc, b.params)} (values per bond star 1–5 separated by /)${spiel.bond(b.id)}${jpChange(JPC.bonds[b.id])}`, "bond bonds " + b.chars.map(cname).join(" "));
 for (const b of D.collections) {
   const nm = (b.name && (b.name.en || Object.values(b.name)[0])) || String(b.id);
   add("collection", `${nm} (collection: ${Object.keys(b.chars || {}).map((id) => cname(+id)).join(" + ")})`, `Collection bond ${nm}: cards ${Object.entries(b.chars || {}).map(([id, st]) => card(+id) + (st ? " (" + st + ")" : "")).join(", ")}. Account-wide, the cards do not have to play together. Bonus per collection level (flat ${D.collLevels.flat.join("/")}, percent ${D.collLevels.pct.join("/")} %) on the listed stat.`, "collection collections collection bond bonds " + Object.keys(b.chars || {}).map((id) => cname(+id)).join(" "));

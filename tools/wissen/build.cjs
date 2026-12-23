@@ -17,6 +17,16 @@ const wiki = require("./wiki.cjs")(HUB), extra = require("./extra.cjs")(HUB), cc
 
 // ---------- die acht Bestteams komplett, aus den fertigen Discord-Beiträgen ----------
 const plain = (s) => String(s || "").replace(/\*\*|https?:\/\/\S+/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\n{2,}/g, "\n").trim();
+// "Why this team works" nennt je Karte Skilltexte: auch dort den Hinweis anhängen, was im Spiel anders ist
+const spiel = require("./spiel.cjs")(HUB);
+const raw = (() => { const w = {}; w.window = w; require("vm").runInNewContext(read("wiki/lib/hfh-data.js"), w); return w.HFH_RAW; })();
+const idOf = new Map(raw.characters.map((c) => [c.name.toLowerCase(), c.id]));
+const inGame = (txt) => { let id = 0; return txt.split("\n").map((l) => {
+  // Überschrift einer Karte: "Name · 5.0 % of points", ohne Punkteanteil nur "Name"
+  if (!l.startsWith("› ")) { id = idOf.get(l.split(" · ")[0].toLowerCase()) || 0; return l; }
+  const part = l.match(/^› (Skill|Resonance) (\d)/);
+  return part && id ? l + spiel.player(id, part[1][0] + part[2]) : l;
+}).join("\n"); };
 const OPP = { r: "Receive", p: "Power", q: "Quick", b: "Block" }, OWN = { r: "Power", p: "Block", q: "Receive", b: "Quick" };
 const teamChunks = [], coachLines = [];
 for (const post of JSON.parse(read("discord", "content.json")).forums["top-teams"].posts) {
@@ -32,7 +42,7 @@ for (const post of JSON.parse(read("discord", "content.json")).forums["top-teams
   teamChunks.push({ kind: "cc-team", max: 9000, title: `Best CC team ${reg} vs ${opp} (own specialty ${OWN[m[2]]}): lineup and settings`, keys,
     text: `The ${name} of the CC simulator ${cc.version}, everything fully built. Page: https://fly-high-hub.pages.dev/#cc/meta\n${join(rest)}\nCoach: ${coach}.${extra.pasOf(co)}` });
   teamChunks.push({ kind: "cc-team", max: 7000, title: `Best CC team ${reg} vs ${opp}: why it works`, keys: `${keys} why works reason skills`,
-    text: `Why the ${name} works (CC simulator ${cc.version}):\n${join(why)}` });
+    text: `Why the ${name} works (CC simulator ${cc.version}):\n${inGame(join(why))}` });
 }
 if (teamChunks.length !== 16) throw new Error("Es fehlen Bestteams in discord/content.json");
 
@@ -60,6 +70,12 @@ const reso = require("./reso.cjs")(HUB).chunks;
 const chunks = [...wiki.chunks, ...teamChunks, ...cc.chunks, ...extra.chunks, ...reso, ...more, ...news];
 const SITE = "https://fly-high-hub.pages.dev/";
 for (const c of chunks) c.text = String(c.text || "").replace(/https:\/\/claude\.ai\/artifact\/Hzk2J5V4nWn73TZ7fp58Mx/g, SITE);
+// Die Suche (chat-api/hub.js und der Bot) zeigt je Eintrag höchstens max Zeichen, ohne Angabe 3000 (Spieler 5000). Längeres war bisher still
+// abgeschnitten: bei 101 Karten fehlte das Ende des Tierlisten-Tests. Nur die langen Skripte der Videos bleiben gekürzt.
+for (const c of chunks) if (c.kind !== "video" && c.text.length > (c.max || (c.kind === "player" ? 5000 : 3000))) {
+  if (c.text.length > 9000) throw new Error(`Eintrag zu lang: ${c.title} (${c.text.length} Zeichen)`);
+  c.max = c.text.length;
+}
 const hub = { ...wiki, chunks };
 
 const NAME = new RegExp("\\bE" + "mre\\b");
@@ -71,8 +87,7 @@ const body = { version: cc.version, files, hub };
 write("discord/wissen.json", JSON.stringify({ hash: crypto.createHash("sha1").update(JSON.stringify(body)).digest("hex").slice(0, 12), ...body }));
 
 // ---------- Web-Chat ----------
-const { window: w } = (() => { const c = {}; c.window = c; require("vm").runInNewContext(read("wiki/lib/hfh-data.js"), c); return c; })();
-const simChars = Object.values(w.HFH_RAW.characters).map((c) => ({ id: c.id, name: c.name, rarity: c.rarity }));
+const simChars = raw.characters.map((c) => ({ id: c.id, name: c.name, rarity: c.rarity }));
 // JSON.parse auf einen Text ist beim Start schneller als ein riesiges Objekt
 write("chat-api/daten.js", `// Erzeugt mit tools/wissen/build.cjs. Nicht von Hand ändern.\nexport default JSON.parse(${JSON.stringify(JSON.stringify({ ...hub, simChars }))});\n`);
 const wissen = Object.entries({ "00-ueber-emder.md": fest("00-ueber-emder.md"), ...files }).map(([f, t]) => `<datei name="${f}">\n${t}\n</datei>`).join("\n\n");
