@@ -161,8 +161,12 @@ const LS = o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k
     // nur das Inventar gescannt: was hier schon geplant ist, im Spiel aber noch im Inventar liegt, bleibt geplant und zählt einmal
     const plan = await p.evaluate(sr => { const A = HFH.ccApi(), S = A.S, slot = ['I', 'II', 'III', 'IV', 'V', 'VI'], vor = JSON.stringify(S.roster[sr].pot.slots.map(x => x && x.set));
       A.scanImport({ hfhscan: 1, pots: S.roster[sr].pot.slots.map((x, j) => x && { slot: slot[j], set: x.set, lv: x.lv, main: x.main, rolls: x.subs }).filter(Boolean) });
-      const l = S.profiles.mine.pots.list; return { gleich: JSON.stringify(((S.roster[sr].pot || {}).slots || []).map(x => x && x.set)) === vor, n: l.length }; }, sr);
-    ok(plan.gleich && plan.n === 5, `nur das Inventar gescannt: der Plan am Charakter bleibt, jedes Teil steht einmal in der Liste (${JSON.stringify(plan)})`);
+      const l = S.profiles.mine.pots.list; return { gleich: JSON.stringify(((S.roster[sr].pot || {}).slots || []).map(x => x && x.set)) === vor, n: l.length, wahl: A.rcPieces().filter(q => Object.keys(q.rolls || {}).length).length }; }, sr);
+    ok(plan.gleich && plan.n === 5 && plan.wahl === 5, `nur das Inventar gescannt: der Plan am Charakter bleibt, jedes Teil gibt es einmal (${JSON.stringify(plan)})`);
+    // alle Teile im Spiel weitergegeben (er steht in der Datei, trägt nichts mehr): sie gehören dem neuen Träger allein
+    const alles = await p.evaluate(([sr, b]) => { const A = HFH.ccApi(), S = A.S, slot = ['I', 'II', 'III', 'IV', 'V', 'VI'], t = S.roster[sr].pot.slots.map((x, j) => x && { slot: slot[j], set: x.set, lv: x.lv, main: x.main, rolls: x.subs }).filter(Boolean), pl = (id, pots) => ({ id, lv: 80, stars: 6, skills: { S1: 3, S2: 3, S3: 3, S4: 4 }, memory: null, pots });
+      A.scanImport({ hfhscan: 1, src: 'mitschnitt', players: [pl(sr, []), pl(b, t)], pots: [] }); return { alt: ((S.roster[sr].pot || {}).slots || []).filter(Boolean).length, neu: S.profiles.mine.pots.list.filter(q => q.char === b).length, wahl: A.rcPieces().filter(q => Object.keys(q.rolls || {}).length).length }; }, [sr, ids[1]]);
+    ok(alles.alt === 0 && alles.neu === 5 && alles.wahl === 5, `alle Teile weitergegeben: sie zählen einmal, beim neuen Träger (${JSON.stringify(alles)})`);
     // „Werte übernehmen“ für einen Charakter, der noch in keinem Kader steht, aber in einem eigenen Reiter: zurück heißt auch dort zurück
     await p.evaluate(ids => { const A = HFH.ccApi(), S = A.S, T = A.clone(S.team); S.teams.splice(1); S.teams.push({ name: 'Zweites', team: A.clone(S.team) }); delete S.roster[ids[3]]; S.team.slots[4] = null; S.teams[1].team.slots[4].lv = 71; T.guest = true; T.slots[4].lv = 22; S.teams.push({ name: 'Geteilt', team: T }); A.switchTeam(2); A.setNav('lineup'); A.renderAll(); }, ids);
     const zwei = () => p.evaluate(() => HFH.ccApi().S.teams[1].team.slots[4].lv), vor = await zwei();
@@ -172,7 +176,7 @@ const LS = o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k
     await p.click('#guestTake'); await p.waitForTimeout(150);
     await p.evaluate(tl => { const A = HFH.ccApi(), mk = eval(tl); A.switchTeam(1); A.S.team.slots[4].pot = { set4: 'Power Rise', set2: 'Precise Set', buff: {}, slots: mk('neu'), own: true }; A.save(); A.switchTeam(2); A.setNav('lineup'); A.renderAll(); }, TEILE); await p.waitForTimeout(150);
     if (await p.$('#guestBack')) { await p.click('#guestBack'); await p.waitForTimeout(150); }
-    ok(await p.evaluate(() => (((HFH.ccApi().S.teams[1].team.slots[4].pot || {}).slots || []).filter(x => x && String(x.uid).startsWith('fremdneu'))).length) === 6, 'Potentials, die man danach im anderen Reiter anlegt, überlebt „Rückgängig“');
+    ok(await p.evaluate(() => (((HFH.ccApi().S.teams[1].team.slots[4].pot || {}).slots || []).filter(x => x && String(x.uid).startsWith('fremdneu'))).length) === 6 && await zwei() === vor, `Potentials, die man danach im anderen Reiter anlegt, bleiben bei „Rückgängig“, das Level kommt zurück (${await zwei()})`);
     // die Teile eines geteilten Teams sind keine eigenen
     const eigene = await p.evaluate(tl => { const A = HFH.ccApi(), S = A.S, mk = eval(tl); S.team.slots[2].pot = { set4: 'Power Rise', set2: 'Precise Set', buff: {}, slots: mk('gast'), own: true }; A.save(); A.setNav('rcalc'); A.renderAll(); A.switchTeam(0); return JSON.stringify(A.rcPieces()).includes('fremdgast'); }, TEILE);
     ok(!eigene, 'Potential-Rechner: Teile aus dem geteilten Team stehen nicht zur Wahl');
