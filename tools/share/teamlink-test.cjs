@@ -29,20 +29,23 @@ const trip = p => p.evaluate(() => { const c = (HFH.ccApi ? HFH.ccApi().ch : id 
   const b = await chromium.launch(), page = async () => {
     const c = await b.newContext({ locale: "en-US", serviceWorkers: "block", viewport: { width: 1366, height: 900 } }), p = await c.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
     p.reply = null;   // was /api/share/<id> gerade antwortet
-    await c.addInitScript(() => { window.toasts = []; new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => n.className === "toast" && toasts.push(n.textContent)))).observe(document, { childList: true, subtree: true }); });
     await c.route("**/api/**", r => new URL(r.request().url()).pathname.startsWith("/api/share/") && p.reply ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(p.reply) }) : r.fulfill({ status: 404, contentType: "application/json", body: '{"error":"not_found"}' }));
     return p;
   };
   const clean = (p, w) => ok(!p.errs.length, w + ": keine Fehler auf der Seite" + (p.errs.length ? ": " + p.errs.slice(0, 3).join(" · ") : ""));
 
   const cc = async () => {
-    const p = await page(), ready = () => p.waitForFunction(() => window.HFH && HFH.ccApi && HFH.ccApi() && HFH.ccApi().S && window.HFHCom, null, { timeout: 60e3 });
+    const p = await page();
+    // Die Seite meldet selbst, wann ein geteiltes Team da ist oder nicht zu öffnen war: darauf warten, denn eine feste Zeit ist auf einem langsamen Rechner zu kurz
+    await p.addInitScript(() => { window.said = []; new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => n.className === "toast" && said.push(n.textContent)))).observe(document, { childList: true, subtree: true }); });
+    const took = () => p.waitForFunction(() => said.some(t => /^Shared team (opened|not found)/.test(t)), null, { timeout: 30e3 });
+    const ready = () => p.waitForFunction(() => window.HFH && HFH.ccApi && HFH.ccApi() && HFH.ccApi().S && window.HFHCom, null, { timeout: 60e3 });
     const state = () => p.evaluate(() => { const { S } = HFH.ccApi(); return { cur: S.cur, name: S.teamName, team: S.team, tabs: S.teams.map(t => t.name), court: document.querySelector("#court").innerText }; });
-    const said = () => p.waitForFunction(() => window.toasts.some(t => /^Shared team (opened|not found)/.test(t)), null, { timeout: 60e3 });   // die Meldung kommt ganz zum Schluss
     const follow = async answer => {
       p.reply = answer; await p.evaluate(() => localStorage.setItem("hfh:share:want", "abcdefg|" + Date.now()));
       await p.reload({ waitUntil: "load" }); await ready();
-      await said(); return state();
+      await took();
+      return state();
     };
     await p.goto(BASE + "/cc/", { waitUntil: "load" }); await ready();
     const before = await state();
@@ -65,7 +68,7 @@ const trip = p => p.evaluate(() => { const c = (HFH.ccApi ? HFH.ccApi().ch : id 
     s = await follow({ id: "abcdefg", app: "cc", name: "Nur Bank", team: { slots: {}, libero: pl(5903), bench: [pl(5601)] } }); ok(s.name === "Nur Bank" && s.team.libero.id === 5903 && s.team.bench[0].id === 5601, "CC: ein Team nur mit Libero und Bank geht auf");
     const m = s.tabs.length, stored = () => p.evaluate(() => localStorage.getItem("hfh-cc-sim-v1:profiles")), kept = await stored(); await trip(p);
     p.reply = { id: "abcdefg", app: "cc", name: "Kaputt", team: team(73, 5604) };
-    await p.evaluate(() => { toasts.length = 0; localStorage.setItem("hfh:share:want", "abcdefg|" + Date.now()); dispatchEvent(new StorageEvent("storage", { key: "hfh:share:want", newValue: "x" })); }); await said(); s = await state();
+    await p.evaluate(() => { said.length = 0; localStorage.setItem("hfh:share:want", "abcdefg|" + Date.now()); dispatchEvent(new StorageEvent("storage", { key: "hfh:share:want", newValue: "x" })); }); await took(); s = await state();
     ok(s.tabs.length === m && s.name === "Nur Bank" && s.court.length > 100 && await stored() === kept, "CC: lässt sich ein geteiltes Team nicht zeichnen, bleibt alles, wie es war");
     // Text einfügen (Speichern → Export / Import): ein Text ohne bekannte Karten lässt das offene Team stehen
     const paste = async o => { await p.evaluate(() => HFH.ccApi().setNav("io")); await p.fill("#iojson", JSON.stringify(o)); await p.click("#ioimport"); await p.waitForTimeout(200); return state(); };

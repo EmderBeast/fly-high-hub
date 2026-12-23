@@ -325,11 +325,13 @@ try:
         for i in range(size):
             t += rnd.choice((0, 0.001, 0.4, 30))
             rows.append('{"t": %s, "d": "G", "mid": %d, "body": "%s"}\n' % (round(t, 3), i, "x" * rnd.choice((10, 90, 700, 9000))))
-        f.write_text("".join(rows) + ('{"t": 99' if size % 2 else ""), encoding="utf-8")
-        for since in [0, 1000.0, t, t + 1] + [rnd.uniform(1000, t + 1) for _ in range(40)]:
-            want = [r for r in rows if json.loads(r)["t"] >= since]
-            got = [x for x in M.lines_since(f, since) if x.endswith("}\n") and json.loads(x)["t"] >= since]
-            same = same and got == want
+        for end in ("\n", "\r\n"):  # so schreibt der Mitschnitt unter Linux und unter Windows
+            f.write_bytes(("".join(rows) + ('{"t": 99' if size % 2 else "")).replace("\n", end).encode())
+            for since in [0, 1000.0, t, t + 1] + [rnd.uniform(1000, t + 1) for _ in range(40)]:
+                want = [r for r in rows if json.loads(r)["t"] >= since]
+                got = [x.replace("\r\n", "\n") for x in M.lines_since(f, since)]
+                got = [x for x in got if x.endswith("}\n") and json.loads(x)["t"] >= since]
+                same = same and got == want
     ok(same, "die Suche in der Tagesdatei findet dieselben Zeilen wie das Lesen der ganzen Datei")
     f.write_text("".join('{"t": %d, "d": "G", "mid": 1, "body": "%s"}\n' % (i, "x" * 900) for i in range(20000)), encoding="utf-8")
     ok(sum(1 for _ in M.lines_since(f, 19990)) < 200, "ohne die 18 MB davor zu lesen")
