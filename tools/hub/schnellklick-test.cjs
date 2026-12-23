@@ -53,15 +53,20 @@ const PAARE = [["cc/potentials", "peak/potentials", "/pot/", "perfect-peak"], ["
     console.log(`${gut ? "ok  " : "FEHLER "} Videos sortiert (${mit}), dann eine Karte geöffnet: ${karte}`); await c.close();
   };
   // Konto-Abgleich lädt eine App neu, kaum dass sie da ist: der Takt aus der alten Seite darf den Wunsch nicht verbrauchen
-  const abgleich = async (seite, id, tab, ms) => {
+  // langsam: ein Bild der App braucht 2,5 s, und währenddessen lädt der Abgleich sie ein zweites Mal neu. Bis zum load-Ereignis steht die App auf
+  // ihrer eigenen Startseite; übernimmt die Hülle das als Wahl, landet man nach dem zweiten Laden dort
+  const abgleich = async (seite, id, tab, ms, langsam) => {
     const c = await b.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: "block" }), p = await c.newPage();
+    if (langsam) { await c.route("**/langsam.png*", async r => { await new Promise(f => setTimeout(f, 2500)); r.abort().catch(() => {}); });
+      await p.addInitScript(() => { if (window !== window.top) document.addEventListener("DOMContentLoaded", () => { const i = document.createElement("img"); i.alt = ""; i.src = "/langsam.png?" + Math.random(); document.body.append(i); }); }); }
     await p.addInitScript(({ id, ms }) => { if (window !== window.top) return; const t = setInterval(() => { const f = document.querySelector("#panel-" + id); if (!f || !window.HFHShell) return; clearInterval(t);
       f.addEventListener("load", () => setTimeout(() => { HFHShell.reloadFrames(); window.__neu = 1; }, ms), { once: true }); }, 4); }, { id, ms });
     await p.goto(`${BASE}/index.html#${seite}`); await p.waitForFunction(() => window.__neu, null, { timeout: 20000 }).catch(() => {});
+    if (langsam) { await p.waitForTimeout(1900); await p.evaluate(() => HFHShell.reloadFrames()); }
     await p.waitForFunction(() => !document.querySelector("#load.on"), null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1200);
     const h = await p.evaluate(() => location.hash.slice(1)), t = await p.frames().find(f => f.url().includes(`/${id}/`)).evaluate(() => { const e = document.querySelector('.snav [data-tab][aria-current], .snav [data-tab][aria-selected="true"]'); return e && e.dataset.tab; });
-    const gut = h === seite && t === tab; if (!gut) bad++; console.log(`${gut ? "ok  " : "FEHLER "} ${seite}, Konto-Abgleich ${ms} ms nach dem Laden: ${h}, Menü „${t}“`); await c.close();
+    const gut = h === seite && t === tab; if (!gut) bad++; console.log(`${gut ? "ok  " : "FEHLER "} ${seite}, Konto-Abgleich ${ms} ms nach dem Laden${langsam ? ", langsames Netz und gleich noch einmal" : ""}: ${h}, Menü „${t}“`); await c.close();
   };
-  await Promise.all([video(), ...[["peak/resonance", "reso", "peak"], ["me/save", "me", "save"]].map(async x => { for (const ms of [20, 110]) await abgleich(...x, ms); })]);
+  await Promise.all([video(), ...[["peak/resonance", "reso", "peak"], ["me/save", "me", "save"]].map(async x => { for (const ms of [20, 110]) await abgleich(...x, ms); await abgleich(...x, 20, true); })]);
   await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : "\nalles ok"); process.exit(bad ? 1 : 0);
 })();

@@ -31,7 +31,7 @@
       lead: "Start und letzter Tag von Bannern und großen Events stehen dann in deinem eigenen Kalender. Er aktualisiert sich von selbst.",
       reg: "Auf welchem Server spielst du?", which: "Welchen Kalender nutzt du?", other: "Andere App", cal: { g: "Google Kalender", a: "Apple Kalender", o: "Outlook" }, open: n => `${n} öffnen`,
       add: "Google fragt einmal nach: „Hinzufügen“ wählen. Danach ist der Kalender auch auf deinem Handy.", ok: n => `${n} fragt einmal nach. Bestätigen, fertig.`,
-      pc: n => `Am Handy nimmt ${n} keine neuen Kalender an. Öffne diesen Link einmal am PC. Danach ist der Kalender auch auf deinem Handy.`, apple: "Öffne diesen Link auf deinem iPhone, iPad oder Mac.",
+      pc: n => `Am Handy oder Tablet nimmt ${n} keine neuen Kalender an. Öffne diesen Link einmal am PC. Danach ist der Kalender auch dort.`, apple: "Öffne diesen Link auf deinem iPhone, iPad oder Mac.",
       paste: "Füge diese Adresse in deiner App ein, dort wo „Per URL“ oder „Abonnieren“ steht.", link: "Link kopieren", send: "Link schicken", addr: "Adresse kopieren", copied: "Kopiert ✓",
       info: "Gut zu wissen", tips: n => ["Die Einträge sind auf Englisch, die Uhrzeiten in deiner Zeitzone.", "Eine Änderung braucht bis zu einem Tag, bis sie bei dir steht.",
         `Am Handy nicht zu sehen? Schalte „${n}“ in den Einstellungen der Google-Kalender-App ein.`, "Willst du ihn nicht mehr? Lösche nur diesen einen Kalender in deiner App. Deine eigenen Termine bleiben."], close: "Schließen"
@@ -41,7 +41,7 @@
       lead: "The first and last day of banners and big events show up in your own calendar. It updates by itself.",
       reg: "Which server do you play on?", which: "Which calendar do you use?", other: "Other app", cal: { g: "Google Calendar", a: "Apple Calendar", o: "Outlook" }, open: n => `Open ${n}`,
       add: "Google asks once: choose “Add”. After that the calendar is on your phone too.", ok: n => `${n} asks once. Confirm it and you are done.`,
-      pc: n => `On a phone, ${n} does not take new calendars. Open this link once on a computer. After that the calendar is on your phone too.`, apple: "Open this link on your iPhone, iPad or Mac.",
+      pc: n => `On a phone or tablet, ${n} does not take new calendars. Open this link once on a computer. After that the calendar shows up here too.`, apple: "Open this link on your iPhone, iPad or Mac.",
       paste: "Paste this address into your app, where it says “From URL” or “Subscribe”.", link: "Copy link", send: "Send link", addr: "Copy address", copied: "Copied ✓",
       info: "Good to know", tips: n => ["The entries are in English, the times in your time zone.", "A change can take up to a day to show up.",
         `Not on your phone? Turn on “${n}” in the settings of the Google Calendar app.`, "No longer want it? Delete only this calendar in your app. Your own dates stay."], close: "Close"
@@ -51,7 +51,7 @@
       lead: "El primer y el último día de los banners y grandes eventos aparecen en tu propio calendario. Se actualiza solo.",
       reg: "¿En qué servidor juegas?", which: "¿Qué calendario usas?", other: "Otra app", cal: { g: "Google Calendar", a: "Calendario de Apple", o: "Outlook" }, open: n => `Abrir ${n}`,
       add: "Google pregunta una vez: elige «Añadir». Después el calendario también está en tu móvil.", ok: n => `${n} pregunta una vez. Confírmalo y listo.`,
-      pc: n => `En el móvil, ${n} no acepta calendarios nuevos. Abre este enlace una vez en un ordenador. Después el calendario también está en tu móvil.`, apple: "Abre este enlace en tu iPhone, iPad o Mac.",
+      pc: n => `En el móvil o la tableta, ${n} no acepta calendarios nuevos. Abre este enlace una vez en un ordenador. Después el calendario también aparece aquí.`, apple: "Abre este enlace en tu iPhone, iPad o Mac.",
       paste: "Pega esta dirección en tu app, donde pone «Desde URL» o «Suscribirse».", link: "Copiar enlace", send: "Enviar enlace", addr: "Copiar dirección", copied: "Copiado ✓",
       info: "Conviene saber", tips: n => ["Las entradas están en inglés y las horas en tu zona horaria.", "Un cambio puede tardar hasta un día en aparecer.",
         `¿No lo ves en el móvil? Activa «${n}» en los ajustes de la app Google Calendar.`, "¿Ya no lo quieres? Borra solo este calendario en tu app. Tus propias citas se quedan."], close: "Cerrar"
@@ -61,7 +61,7 @@
       lead: "Le premier et le dernier jour des bannières et des grands événements s'affichent dans ton propre agenda. Il se met à jour tout seul.",
       reg: "Sur quel serveur joues-tu ?", which: "Quel agenda utilises-tu ?", other: "Autre appli", cal: { g: "Google Agenda", a: "Calendrier Apple", o: "Outlook" }, open: n => `Ouvrir ${n}`,
       add: "Google demande une fois : choisis « Ajouter ». Ensuite, l'agenda est aussi sur ton téléphone.", ok: n => `${n} demande une fois. Confirme et c'est fini.`,
-      pc: n => `Sur un téléphone, ${n} n'accepte pas de nouvel agenda. Ouvre ce lien une fois sur un ordinateur. Ensuite, l'agenda est aussi sur ton téléphone.`, apple: "Ouvre ce lien sur ton iPhone, ton iPad ou ton Mac.",
+      pc: n => `Sur un téléphone ou une tablette, ${n} n'accepte pas de nouvel agenda. Ouvre ce lien une fois sur un ordinateur. Ensuite, l'agenda apparaît aussi ici.`, apple: "Ouvre ce lien sur ton iPhone, ton iPad ou ton Mac.",
       paste: "Colle cette adresse dans ton appli, là où il est écrit « À partir de l'URL » ou « S'abonner ».", link: "Copier le lien", send: "Envoyer le lien", addr: "Copier l'adresse", copied: "Copié ✓",
       info: "Bon à savoir", tips: n => ["Les entrées sont en anglais, les heures dans ton fuseau horaire.", "Un changement peut mettre jusqu'à un jour à s'afficher.",
         `Pas visible sur ton téléphone ? Active « ${n} » dans les réglages de l'appli Google Agenda.`, "Tu n'en veux plus ? Supprime seulement cet agenda dans ton appli. Tes propres rendez-vous restent."], close: "Fermer"
@@ -71,7 +71,7 @@
       lead: "O primeiro e o último dia dos banners e grandes eventos aparecem na sua própria agenda. Ela se atualiza sozinha.",
       reg: "Em qual servidor você joga?", which: "Qual agenda você usa?", other: "Outro app", cal: { g: "Google Agenda", a: "Calendário da Apple", o: "Outlook" }, open: n => `Abrir ${n}`,
       add: "O Google pergunta uma vez: escolha “Adicionar”. Depois a agenda também aparece no seu celular.", ok: n => `${n} pergunta uma vez. Confirme e pronto.`,
-      pc: n => `No celular, ${n} não aceita agendas novas. Abra este link uma vez em um computador. Depois a agenda também aparece no seu celular.`, apple: "Abra este link no seu iPhone, iPad ou Mac.",
+      pc: n => `No celular ou tablet, ${n} não aceita agendas novas. Abra este link uma vez em um computador. Depois a agenda também aparece aqui.`, apple: "Abra este link no seu iPhone, iPad ou Mac.",
       paste: "Cole este endereço no seu app, onde está escrito “Do URL” ou “Assinar”.", link: "Copiar link", send: "Enviar link", addr: "Copiar endereço", copied: "Copiado ✓",
       info: "Bom saber", tips: n => ["As entradas estão em inglês e os horários no seu fuso.", "Uma mudança pode levar até um dia para aparecer.",
         `Não aparece no celular? Ative “${n}” nas configurações do app Google Agenda.`, "Não quer mais? Apague só esta agenda no seu app. Seus próprios compromissos ficam."], close: "Fechar"
@@ -80,7 +80,8 @@
 
   // ---------- Was der Hauptknopf tut (ohne Seite, damit node jede Kombination testen kann) ----------
   // dev = { phone, apple, share }. href = Link öffnen, copy = in die Zwischenablage, share = Teilen-Menü des Handys (dort steht auch „An eigene Geräte senden“)
-  const device = ua => ({ phone: /Android|iPhone|iPod/.test(ua), apple: /iPhone|iPod|iPad|Macintosh/.test(ua) });
+  // Das iPad meldet sich als Mac, nur die Fingerzahl verrät es. Google und Outlook öffnen dort ihre App, und die nimmt kein Abo an: also wie ein Handy
+  const device = (ua, touch) => ({ phone: /Android|iPhone|iPod|iPad/.test(ua) || /Macintosh/.test(ua) && touch > 1, apple: /iPhone|iPod|iPad|Macintosh/.test(ua) });
   function step(t, reg, cal, dev) {
     const l = links(reg), n = t.cal[cal];
     if (cal === "x") return { say: t.paste, copy: l.x, label: t.addr };
@@ -92,7 +93,7 @@
 
   // ---------- Fenster ----------
   const T = () => TX[root.hfhHubLang ? root.hfhHubLang() : "en"] || TX.en, esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const DEV = device(navigator.userAgent); DEV.share = DEV.phone && !!navigator.share;
+  const DEV = device(navigator.userAgent, navigator.maxTouchPoints); DEV.share = DEV.phone && !!navigator.share;
   let dlg = null, S = null, back = null;
   const $ = s => dlg.querySelector(s);
   function open(reg, opener) {

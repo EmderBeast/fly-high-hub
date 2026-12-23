@@ -1013,10 +1013,12 @@
     const good = led ? top.filter(r => !ld.includes(r)) : top;
     if (good.length) h += `${led ? "" : `<h2>${t.start}</h2>`}<div class="cards">${good.map(r => card(r)).join("")}</div>`;
     const heads = grouped(pagesOf(a)), groups = heads ? [...new Set(rs.filter(r => own || !r[7]).map(r => r[2]))] : [""];
-    if (!colsA) groups.forEach(g => {
-      const list = rs.filter(r => (own || !r[7]) && (!heads || r[2] === g)); if (!list.length) return;
-      h += `<h2>${g && GROUPS[g] ? GROUPS[g][de ? 0 : 1] : (top.length ? t.more : "")}</h2><div class="cards${top.length ? " rows" : ""}">${list.map(r => card(r)).join("")}${a === "events" && window.HFHCal ? HFHCal.card() : ""}</div>`;
+    const lists = colsA ? [] : groups.map(g => [g, rs.filter(r => (own || !r[7]) && (!heads || r[2] === g))]).filter(x => x[1].length);
+    const cal = a === "events" && rs.length && window.HFHCal ? HFHCal.card() : "";   // Kalender-Abo: genau einmal, auch mit eigenem Menü (dann kann es keine oder mehrere Gruppen geben)
+    lists.forEach(([g, list], i) => {
+      h += `<h2>${g && GROUPS[g] ? GROUPS[g][de ? 0 : 1] : (top.length ? t.more : "")}</h2><div class="cards${top.length ? " rows" : ""}">${list.map(r => card(r)).join("")}${i === lists.length - 1 ? cal : ""}</div>`;
     });
+    if (cal && !lists.length) h += `<div class="cards">${cal}</div>`;
     h += dcCard();
     h += `<a class="back" href="#wiki/home">${t.back}</a>`;
     if (a === "pulls") {
@@ -1398,6 +1400,8 @@
     addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
     addEventListener("hfh:acct-applied", () => setTimeout(check, 500));
   })();
-  setInterval(() => { if (cur && !curArea) syncSub(cur); paint(); }, 1000);   // Sprachwahl/Artikelwechsel in der App mitbekommen
+  // Sprachwahl/Artikelwechsel in der App mitbekommen. Nicht, solange sie noch lädt: dann steht sie auf ihrer eigenen Startseite, und die Hülle hielt
+  // das für die Wahl des Nutzers. Kam der Konto-Abgleich dazwischen, landete man statt auf „Worauf sparen?“ auf „Für dich“ (23.12.2026)
+  setInterval(() => { if (cur && !curArea && ready[cur]) syncSub(cur); paint(); }, 1000);
   addEventListener("storage", e => { if (e.key === PREF_KEY) { prefs = loadPrefs(); applyPrefs(); } if (e.key === PIN_KEY) pinChanged(); if (e.key === "hfh:lang" || e.key === "hfhtools:lang" || e.key === "hfh:pro") { side.__h = bar.__h = null; paint(); } });
 })();

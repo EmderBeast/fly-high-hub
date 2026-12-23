@@ -21,8 +21,10 @@ const UA = {
   pc: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
   android: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
   iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
-  mac: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"   // so meldet sich auch das iPad
+  mac: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
 };
+UA.ipad = UA.mac; UA.ipadAlt = "Mozilla/5.0 (iPad; CPU OS 12_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1.2 Mobile/15E148 Safari/604.1";
+const FINGER = { ipad: 5, ipadAlt: 5, iphone: 5, android: 5 };   // das iPad meldet sich als Mac, nur die Fingerzahl verrät es
 const ICS = { gl: "https://fly-high-hub.pages.dev/calendar/global.ics", jp: "https://fly-high-hub.pages.dev/calendar/jp.ics" }, KURZ = { gl: "https://fly-high-hub.pages.dev/calendar/", jp: "https://fly-high-hub.pages.dev/calendar/#jp" };
 
 // ---------- Teil 1: Adressen und Wege, ohne Browser ----------
@@ -35,8 +37,8 @@ function kern() {
     ok(l.hub === KURZ[reg], `${reg}: kurzer Link zum Weitergeben`);
   }
   ok(fs.existsSync(path.join(ROOT, "calendar", "index.html")), "die Kurzadresse /calendar/ gibt es");
-  const t = K.TX.en, weg = (ua, cal, share) => { const s = K.step(t, "gl", cal, { ...K.device(UA[ua]), share }); return s.href ? "öffnet" : s.share ? "teilt" : s.copy === ICS.gl ? "Adresse" : s.copy === KURZ.gl ? "Link" : "?"; };
-  const soll = { pc: "öffnet Link öffnet Adresse", mac: "öffnet öffnet öffnet Adresse", android: "Link Link Link Adresse", iphone: "Link öffnet Link Adresse" };
+  const t = K.TX.en, weg = (ua, cal, share) => { const s = K.step(t, "gl", cal, { ...K.device(UA[ua], FINGER[ua] || 0), share }); return s.href ? "öffnet" : s.share ? "teilt" : s.copy === ICS.gl ? "Adresse" : s.copy === KURZ.gl ? "Link" : "?"; };
+  const soll = { pc: "öffnet Link öffnet Adresse", mac: "öffnet öffnet öffnet Adresse", android: "Link Link Link Adresse", iphone: "Link öffnet Link Adresse", ipad: "Link öffnet Link Adresse", ipadAlt: "Link öffnet Link Adresse" };
   for (const [ua, s] of Object.entries(soll)) { const ist = ["g", "a", "o", "x"].map(c => weg(ua, c)).join(" "); ok(ist === s, `${ua}: Google, Apple, Outlook, andere App = ${ist}`); }
   ok(weg("android", "g", true) === "teilt" && weg("iphone", "a", true) === "öffnet" && weg("android", "x", true) === "Adresse", "kann das Handy teilen, geht der Link ins Teilen-Menü");
   const form = o => Object.entries(o).map(([k, v]) => k + ":" + (typeof v === "function" ? [].concat(v("X")).map(x => x && typeof x === "string" ? 1 : "leer").length : typeof v === "object" ? form(v) : v ? "t" : "leer")).join();
@@ -87,6 +89,16 @@ const maus = async b => {
   ok(await wo(p) === "events/index.html" && (await wahl(p)).startsWith("gl"), "die Kachel öffnet das Fenster, die Übersicht bleibt dahinter"); await zu(p);
   await p.evaluate(() => window.HFHSearch.open("calendar")); const treffer = p.locator(".hfhs-list [role=option]", { hasText: t.btn }).first(); await treffer.waitFor(); await treffer.click(); await box(p).waitFor({ state: "visible" }); ok(true, "die Suche findet „calendar“ und öffnet das Fenster"); await zu(p);
   ok(!p.errs.length, "Ablauf mit der Maus ohne JavaScript-Fehler " + p.errs.slice(0, 2).join(" | ")); await c.close();
+};
+
+// Eigenes Menü (⚙️): die Kachel steht genau einmal da, egal welche Seiten jemand hierher geschoben oder ausgeblendet hat
+const eigenes = async b => {
+  const alle = ["wiki/videos", "me/jp-preview"], faelle = { "nur die zwei großen Seiten": { view: "custom", hide: alle }, "Seiten aus einem anderen Bereich dazu": { move: { "wiki/exercising-questions": "events", "cc/tierlist": "events" } },
+    "eigene Reihenfolge": { order: { pages: { events: ["me/jp-preview", "wiki/codes", "wiki/events", "wiki/videos"] } } } };
+  for (const [name, ui] of Object.entries(faelle)) {
+    const { p, c } = await start(b, "pc", PC, "/index.html#events", "en", `localStorage.setItem("hfh:ui", ${JSON.stringify(JSON.stringify(ui))})`); await p.locator("#area.on h1").waitFor(); await p.waitForTimeout(300);
+    ok(await p.locator("#area.on a[data-cal]").count() === 1 && !p.errs.length, `Übersicht „Events“, ${name}: genau eine Kachel (${await p.locator("#area.on a[data-cal]").count()}) ${p.errs.join(" ")}`); await c.close();
+  }
 };
 
 const adressen = async b => {
@@ -141,7 +153,7 @@ const sprachen = async (b, vp, lang, ua) => {
 (async () => {
   kern(); await new Promise(f => server.listen(0, "127.0.0.1", f)); BASE = `http://127.0.0.1:${server.address().port}`; const b = await chromium.launch();
   try {
-    await Promise.all([maus(b), adressen(b), tastatur(b), handy(b)]);
+    await Promise.all([maus(b), adressen(b), eigenes(b), tastatur(b), handy(b)]);
     await Promise.all([sprachen(b, HANDY, "de", "android"), sprachen(b, { width: 360, height: 640 }, "fr", "android"), sprachen(b, HANDY, "pt", "iphone")]);
     await Promise.all([sprachen(b, HANDY, "es", "android"), sprachen(b, { width: 1920, height: 1080 }, "en", "pc"), sprachen(b, { width: 2560, height: 1440 }, "de", "mac")]);
   } catch (e) { bad++; console.error(e); }

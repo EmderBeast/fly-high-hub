@@ -21,7 +21,9 @@
   // ---------- Meldung zusammenbauen (ohne Seite, damit node sie testen kann) ----------
   // In der Liste stehen die Gründe immer deutsch, egal in welcher Sprache gemeldet wurde
   const WHY = { number: ["bug", "Zahl oder Ergebnis falsch"], text: ["bug", "Text falsch oder unklar"], broken: ["bug", "Funktioniert nicht"], idea: ["idea", "Idee"] };
-  const line = s => String(s || "").replace(/\s+/g, " ").trim();
+  // Tabellenzellen kommen beim Markieren mit Tabulator oder Umbruch. Zwischen Zahlen steht dann „ | “: so bleibt die Zeile lesbar, und der Dienst
+  // hält „12 345 678 90“ nicht für eine Telefonnummer. Geschützte Leerzeichen (1 200 000 auf Französisch) bleiben, wie sie sind
+  const line = s => String(s || "").replace(/(\d)[^\S\u00a0\u202f]*[\t\r\n]\s*(?=[+-]?\d)/g, "$1 | ").replace(/[^\S\u00a0\u202f]+/g, " ").trim();
   const short = (s, n) => s.length > n ? s.slice(0, n - 1).replace(/[\uD800-\uDBFF]$/, "").trimEnd() + "…" : s;
   // Der Dienst macht lange Nummern unkenntlich (Telefon, Konto). Das trifft auch ein Datum wie 12/23/2026 oder 2026-12-23, und genau das steht
   // in Meldungen zu Bannern und Events. Mit gleich aussehenden Strichen bleibt es lesbar.
@@ -49,6 +51,7 @@
       more: "Was wird mitgeschickt?", rows: ["Seite", "Sprache", "Stand", "Bildschirm"], none: "Kein Name, kein Konto, kein Team.",
       send: "Abschicken", busy: "Wird gesendet …", thx: "Danke!", ok: ["Wir prüfen es an Spieltabelle oder Match, genau wie beim Bot.", "Wir probieren es selbst aus und reparieren es.", "Wir lesen jede Idee."], done: "Fertig",
       limit: ["Für heute ist Schluss", "Am Tag gehen 5 Meldungen. Kopiere deinen Text und schreib uns im Discord, oder schick ihn morgen."],
+      maybe: ["Abgeschickt", "Das hier ist die zweite Adresse vom Hub. Sie sieht nicht, ob deine Meldung angekommen ist. Sicher geht es auf fly-high-hub.pages.dev."],
       fail: ["Nicht gesendet", "Der Hub antwortet gerade nicht. Dein Text ist noch da."], off: ["Nicht gesendet", "Du bist offline. Dein Text ist noch da."],
       again: "Nochmal versuchen", copy: "Text kopieren", copied: "Kopiert ✓", dc: "Discord öffnen", close: "Schließen"
     },
@@ -62,6 +65,7 @@
       more: "What is sent along?", rows: ["Page", "Language", "Version", "Screen"], none: "No name, no account, no team.",
       send: "Send", busy: "Sending …", thx: "Thank you!", ok: ["We check it against the game table or a match, just like with the bot.", "We try it ourselves and fix it.", "We read every idea."], done: "Done",
       limit: ["That is all for today", "You can send 5 reports a day. Copy your text and post it on Discord, or send it tomorrow."],
+      maybe: ["Sent", "This is the second address of the Hub. It cannot see whether your report arrived. To be sure, use fly-high-hub.pages.dev."],
       fail: ["Not sent", "The Hub does not answer right now. Your text is still here."], off: ["Not sent", "You are offline. Your text is still here."],
       again: "Try again", copy: "Copy text", copied: "Copied ✓", dc: "Open Discord", close: "Close"
     },
@@ -75,6 +79,7 @@
       more: "¿Qué se envía además?", rows: ["Página", "Idioma", "Versión", "Pantalla"], none: "Sin nombre, sin cuenta, sin equipo.",
       send: "Enviar", busy: "Enviando …", thx: "¡Gracias!", ok: ["Lo comprobamos con la tabla del juego o con un partido, igual que con el bot.", "Lo probamos nosotros y lo arreglamos.", "Leemos todas las ideas."], done: "Listo",
       limit: ["Por hoy es todo", "Se pueden enviar 5 avisos al día. Copia tu texto y escríbenos en Discord, o envíalo mañana."],
+      maybe: ["Enviado", "Esta es la segunda dirección del Hub. No puede ver si tu aviso ha llegado. Para estar seguro, usa fly-high-hub.pages.dev."],
       fail: ["No se ha enviado", "El Hub no responde ahora mismo. Tu texto sigue aquí."], off: ["No se ha enviado", "No tienes conexión. Tu texto sigue aquí."],
       again: "Intentar de nuevo", copy: "Copiar texto", copied: "Copiado ✓", dc: "Abrir Discord", close: "Cerrar"
     },
@@ -88,6 +93,7 @@
       more: "Qu'est-ce qui est envoyé avec ?", rows: ["Page", "Langue", "Version", "Écran"], none: "Pas de nom, pas de compte, pas d'équipe.",
       send: "Envoyer", busy: "Envoi …", thx: "Merci !", ok: ["Nous vérifions avec la table du jeu ou un match, comme pour le bot.", "Nous essayons nous-mêmes et nous réparons.", "Nous lisons chaque idée."], done: "Terminé",
       limit: ["C'est tout pour aujourd'hui", "Tu peux envoyer 5 messages par jour. Copie ton texte et écris-nous sur Discord, ou envoie-le demain."],
+      maybe: ["Envoyé", "Ceci est la deuxième adresse du Hub. Elle ne voit pas si ton message est arrivé. Pour en être sûr, utilise fly-high-hub.pages.dev."],
       fail: ["Pas envoyé", "Le Hub ne répond pas pour le moment. Ton texte est toujours là."], off: ["Pas envoyé", "Tu es hors ligne. Ton texte est toujours là."],
       again: "Réessayer", copy: "Copier le texte", copied: "Copié ✓", dc: "Ouvrir Discord", close: "Fermer"
     },
@@ -101,6 +107,7 @@
       more: "O que é enviado junto?", rows: ["Página", "Idioma", "Versão", "Tela"], none: "Sem nome, sem conta, sem time.",
       send: "Enviar", busy: "Enviando …", thx: "Obrigado!", ok: ["Vamos conferir na tabela do jogo ou em uma partida, como no bot.", "Vamos testar e consertar.", "Lemos todas as ideias."], done: "Pronto",
       limit: ["Por hoje é só", "Dá para enviar 5 avisos por dia. Copie seu texto e escreva no Discord, ou envie amanhã."],
+      maybe: ["Enviado", "Este é o segundo endereço do Hub. Ele não vê se o seu aviso chegou. Para ter certeza, use fly-high-hub.pages.dev."],
       fail: ["Não foi enviado", "O Hub não está respondendo agora. Seu texto continua aqui."], off: ["Não foi enviado", "Você está sem conexão. Seu texto continua aqui."],
       again: "Tentar de novo", copy: "Copiar texto", copied: "Copiado ✓", dc: "Abrir o Discord", close: "Fechar"
     }
@@ -178,6 +185,7 @@
 
   // ---------- Fenster ----------
   let dlg = null, S = null, back = null;
+  const gone = () => S.state === "ok" || S.state === "maybe";   // abgeschickt; maybe = die Antwort war nicht lesbar
   const $ = s => dlg.querySelector(s), kind = () => S.reason === "broken" ? 1 : S.reason === "idea" ? 2 : 0;   // welcher der drei Texte passt
   const ICONS = { number: "🔢", text: "📝", broken: "🔧", idea: "💡" };
   const byKey = el => { try { return el.matches(":focus-visible"); } catch (e) { return false; } };   // Knopf mit der Tastatur gedrückt?
@@ -197,7 +205,7 @@
     dlg.addEventListener("click", e => {
       if (e.target === dlg) { if (down) shut(); return; }
       const b = e.target.closest("button[data-do]"); if (!b) return;
-      if (b.dataset.do === "close") shut(); else if (b.dataset.do === "copy") copy(b); else if (b.dataset.do === "unquote") { S.quote = ""; save(); $(".wq").remove(); $("textarea").focus(); }
+      if (b.dataset.do === "close") shut(); else if (b.dataset.do === "copy") copy(b); else if (b.dataset.do === "unquote") { S.quote = ""; save(); $(".wq").remove(); sync(); $("textarea").focus(); }
     });
     dlg.addEventListener("submit", e => { e.preventDefault(); S.state === "limit" ? copy($(".h-btn.main")) : send(); });
     dlg.addEventListener("input", e => {
@@ -219,7 +227,7 @@
   function show() {
     dlg.style.removeProperty("--kb"); dlg.classList.toggle("calm", !S.key);   // mit Maus oder Finger geöffnet: kein Rahmen um die erste Kachel, sie sähe schon gewählt aus
     if (dlg.showModal) dlg.showModal(); else { dlg.setAttribute("open", ""); dlg.classList.add("old"); }   // sehr alte Browser: ohne Sperre dahinter
-    const first = S.state === "ok" ? $("[data-do=close].main") : $("input[name=why]:checked") || $("input[name=why]"); if (first) first.focus({ preventScroll: true });
+    const first = gone() ? $("[data-do=close].main") : $("input[name=why]:checked") || $("input[name=why]"); if (first) first.focus({ preventScroll: true });
   }
   function shut() { if (dlg.close) dlg.close(); else { dlg.removeAttribute("open"); closed(); } }
   function closed() { if (back && back.isConnected) try { back.focus({ preventScroll: true }); } catch (e) {} }
@@ -227,9 +235,10 @@
   const discord = () => { const a = document.getElementById("dcBtn"); return a ? a.href : "https://discord.gg/bn7TNdfJxw"; };
   function draw() {
     const t = T(), x = `<button type="button" class="ibtn wx" data-do="close" aria-label="${esc(t.close)}" title="${esc(t.close)}">✕</button>`;
-    if (S.state === "ok") {
-      dlg.innerHTML = `<div class="wf"><header>${x}</header><div class="wb wok" role="status"><i aria-hidden="true">✅</i><h2 id="wrongT">${esc(t.thx)}</h2><p>${esc(t.ok[kind()])}</p></div>
-        <footer><button type="button" class="h-btn main l" data-do="close">${esc(t.done)}</button></footer></div>`;
+    if (gone()) {
+      const sure = S.state === "ok";
+      dlg.innerHTML = `<div class="wf"><header>${x}</header><div class="wb wok" role="status"><i aria-hidden="true">${sure ? "✅" : "📨"}</i><h2 id="wrongT">${esc(sure ? t.thx : t.maybe[0])}</h2><p>${esc(sure ? t.ok[kind()] : t.maybe[1])}</p></div>
+        <footer><div class="wn">${sure ? "" : `<button type="button" class="h-btn" data-do="copy">${esc(t.copy)}</button>`}<button type="button" class="h-btn main l" data-do="close">${esc(t.done)}</button></div></footer></div>`;
       return;
     }
     const row = (k, v, more) => v ? `<dt>${esc(t.rows[k])}</dt><dd>${esc(v)}${more ? ` <small>${esc(more)}</small>` : ""}</dd>` : "";
@@ -249,7 +258,7 @@
     const busy = S.state === "busy", msg = { limit: t.limit, fail: t.fail, off: t.off }[S.state], n = MAX - S.text.length;
     $(".wa").textContent = t.ask[kind()]; f.placeholder = t.ph[kind()]; f.readOnly = busy; f.setAttribute("aria-invalid", String(!!S.min));
     dlg.querySelectorAll(".wy label").forEach(l => { const i = l.firstElementChild; l.classList.toggle("on", i.value === S.reason); i.disabled = busy; });
-    const h = $(".wh"), cut = S.min ? "" : blacked(S.text), text = S.min ? t.min : cut === "number" ? t.cut : !cut && n < 200 ? t.left(n) : t.hint;   // bei einer E-Mail gilt der Satz „keine persönlichen Daten“
+    const h = $(".wh"), cut = S.min ? "" : blacked(S.text) || blacked(S.quote), text = S.min ? t.min : cut === "number" ? t.cut : !cut && n < 200 ? t.left(n) : t.hint;   // bei einer E-Mail gilt der Satz „keine persönlichen Daten“
     h.classList.toggle("bad", !!S.min); h.classList.toggle("warn", !!cut); if (h.textContent !== text) h.textContent = text;
     const m = $(".wm"); m.hidden = !msg; if (msg) { m.firstElementChild.textContent = msg[0]; m.lastElementChild.textContent = msg[1]; }
     $(".wn").classList.toggle("more", !!msg); $(".wn .h-btn[data-do=copy]").hidden = !msg || S.state === "limit"; $(".wn a").hidden = !msg;
@@ -258,11 +267,12 @@
 
   // ---------- Senden ----------
   async function post(body) {
-    // Die zweite Adresse (workers.dev) hat keine Dienste: wie in hub/stats.js an die Hauptadresse. Deren Antwort darf die Seite dort nicht lesen
+    // Die zweite Adresse (workers.dev) hat keine Dienste: wie in hub/stats.js an die Hauptadresse. Deren Antwort darf die Seite dort nicht lesen,
+    // also weiß sie nicht, ob die Meldung angenommen wurde (Tageslimit, Fehler). Dann „maybe“ statt „Danke“, und der Entwurf bleibt
     const far = /\.workers\.dev$/.test(location.hostname), stop = new AbortController(), wait = setTimeout(() => stop.abort(), 15000);
     try {
       const r = await fetch((far ? "https://fly-high-hub.pages.dev" : "") + "/api/client/feedback", Object.assign({ method: "POST", credentials: "omit", cache: "no-store", signal: stop.signal, body: JSON.stringify(body) }, far ? { mode: "no-cors" } : { headers: { "content-type": "application/json" } }));
-      if (r.type === "opaque") return "ok";
+      if (r.type === "opaque") return "maybe";
       if (r.status === 429) return "limit";
       const j = r.ok ? await r.json().catch(() => null) : null; return j && j.ok ? "ok" : "fail";
     } catch (e) { return navigator.onLine === false ? "off" : "fail"; } finally { clearTimeout(wait); }
@@ -274,8 +284,8 @@
     me.state = await post(payload(me));
     if (me.state === "ok") draft(me.addr, null);   // sonst bleibt der Entwurf stehen
     if (S !== me) return;   // inzwischen auf einer anderen Seite neu geöffnet
-    if (me.state === "ok") draw(); else sync();
-    if (dlg.open) { if (me.state === "ok") $(".h-btn.main").focus(); } else if (me.state !== "ok") { draw(); show(); }   // schon geschlossen, aber nicht angekommen: wieder zeigen
+    if (gone()) draw(); else sync();
+    if (dlg.open) { if (gone()) $(".h-btn.main").focus(); } else if (me.state !== "ok") { draw(); show(); }   // schon geschlossen, aber nicht angekommen: wieder zeigen
   }
   // Kopie fürs Discord: in der Sprache des Nutzers und mit Link auf die Seite
   async function copy(b) {
