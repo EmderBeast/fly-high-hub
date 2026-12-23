@@ -4,7 +4,7 @@
    - Peak: Link /peak/?team=<code> und Text einfügen (peak/index.html, fromCC)
    - Wiki, Team Builder: Code HFHT1:… laden (wiki/lib/builder.js, decodeTeam)
    Jedes Mal: das Team liegt offen da, Karten und Werte stimmen, eigene Teams bleiben, und Texte kommen als schlichter Text an, auch mit
-   Sonderzeichen darin. Das gilt auch für Teams, die schon im Speicher des Browsers liegen. */
+   Sonderzeichen darin. Das gilt auch für alles, was schon im Speicher des Browsers liegt. Unvollständige Teams stören die Seite nicht. */
 "use strict";
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), zlib = require("zlib");
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, "..", ".."));
@@ -48,10 +48,19 @@ const team = (lv, first = IDS[0]) => ({ slots: Object.fromEntries([first, ...IDS
     s = await follow({ id: "abcdefg", app: "cc", name: 'A <b>"B"</b> & C', team: team(RAW, 5604) });
     ok(s.tabs.length === n + 1 && s.name === "A bB/b & C" && s.team.slots[1].lv === PLAIN && s.court.includes(PLAIN), "CC: Name und Werte sind schlichter Text: " + s.name + " · " + s.team.slots[1].lv);
     s = await follow(null); ok(s.tabs.length === n + 1, "CC: ein Link, den es nicht gibt, ändert nichts");
-    // dasselbe Team, wie es schon im Speicher liegen könnte
-    await p.evaluate(v => { const k = "hfh-cc-sim-v1:profiles", o = JSON.parse(localStorage.getItem(k)); for (const t of o.mine.teams) if (t.team.slots[1]) t.team.slots[1].lv = v; for (const r of Object.values(o.mine.roster)) r.lv = v; localStorage.setItem(k, JSON.stringify(o)); }, RAW);
+    s = await follow({ id: "abcdefg", app: "cc", name: "Leer", team: { a: 1 } }); ok(s.tabs.length === n + 1, "CC: ein Link ohne Karten ändert nichts");
+    // Lücken und Karten, die es nicht gibt: der Rest des Teams ist da, auch nach dem Neuladen
+    s = await follow({ id: "abcdefg", app: "cc", name: "Lücken", team: { slots: { 1: pl(5902), 2: pl(999999), 3: "x" }, bench: [pl(999999), pl(5601)], subs: [null], opening: 5, coach: { id: 1, pas: "x" } } });
+    ok(s.name === "Lücken" && s.team.slots[1].id === 5902 && !s.team.slots[2] && !s.team.slots[3] && !s.team.bench[0] && s.team.bench[1].id === 5601, "CC: unvollständiges Team: unbekannte Karten fehlen, der Rest ist da");
+    // dasselbe, wie es schon im Speicher liegen könnte: Teams, Kader und einzelne Potential-Teile, einmal mit Sonderzeichen, einmal lückenhaft
+    const store = f => p.evaluate(([f, v]) => { const k = "hfh-cc-sim-v1:profiles", o = JSON.parse(localStorage.getItem(k)); (0, eval)(f)(o.mine, v); localStorage.setItem(k, JSON.stringify(o)); }, [String(f), RAW]);
+    await store((m, v) => { m.teams[m.cur].team.slots[1].lv = v; for (const r of Object.values(m.roster)) r.lv = v; m.pots = { list: [{ uid: "t1", slot: "II", set: "Status EnH.", lv: 12, main: "Power", rolls: { Strength: v } }] }; });
     await p.reload({ waitUntil: "load" }); await ready(); s = await state();
-    ok(s.team.slots[1].lv === PLAIN, "CC: gespeicherte Teams ebenso: " + s.team.slots[1].lv); clean(p, "CC");
+    const piece = await p.evaluate(() => (HFH.ccApi().S.profiles.mine.pots.list[0] || { rolls: {} }).rolls.Strength);
+    ok(s.team.slots[1].lv === PLAIN && piece === PLAIN, "CC: Gespeichertes ebenso: " + s.team.slots[1].lv + " · Teil " + piece);
+    await store(m => { m.teams[m.cur].team = { slots: { 1: { id: 999999 } }, bench: {}, subs: [null], coach: { id: 1, pas: "x" } }; });
+    await p.reload({ waitUntil: "load" }); await ready(); s = await state();
+    ok(/\S/.test(s.court) && !s.team.slots[1], "CC: auch ein lückenhaftes Team aus dem Speicher lässt sich zeichnen"); clean(p, "CC");
   };
   const peak = async () => {
     const p = await page(), link = (name, t) => BASE + "/peak/?team=z" + zlib.deflateRawSync(Buffer.from(JSON.stringify({ name, side: "mine", team: t }))).toString("base64url");
@@ -64,7 +73,7 @@ const team = (lv, first = IDS[0]) => ({ slots: Object.fromEntries([first, ...IDS
     ok(s.saved.n === "A bB/b (Link)" && s.saved.t.slots[1].lv === PLAIN && s.lv.some(x => x.includes(PLAIN)), "Peak: Name und Werte sind schlichter Text: " + s.saved.n + " · " + s.lv.find(x => x.includes("80i")));
     await p.evaluate(v => { const o = JSON.parse(localStorage.getItem("peak.mine")); o.t.slots[1].lv = v; localStorage.setItem("peak.mine", JSON.stringify(o)); }, RAW);
     await p.reload({ waitUntil: "load" }); await seen(); s = await state();
-    ok(s.lv.some(x => x.includes(PLAIN)), "Peak: gespeicherte Teams ebenso"); clean(p, "Peak");
+    ok(s.lv.some(x => x.includes(PLAIN)), "Peak: Gespeichertes ebenso"); clean(p, "Peak");
   };
   const wiki = async () => {
     const p = await page(); await p.goto(BASE + "/wiki/#team-builder", { waitUntil: "load" }); await p.waitForSelector("[data-codein]", { timeout: 30e3 });
@@ -75,7 +84,11 @@ const team = (lv, first = IDS[0]) => ({ slots: Object.fromEntries([first, ...IDS
     };
     let t = await load("Freunde Team", 73);
     ok(t.name === "Freunde Team" && IDS.every((id, i) => t.slots[i + 1].id === id) && t.slots[1].lv === 73, "Wiki: Code geladen, Karten und Level stimmen (Level " + t.slots[1].lv + ")");
-    t = await load('A <b>"B"</b>', RAW); ok(t.name === "A bB/b" && t.slots[1].lv === PLAIN, "Wiki: Name und Werte sind schlichter Text: " + t.name + " · " + t.slots[1].lv); clean(p, "Wiki");
+    t = await load('A <b>"B"</b>', RAW); ok(t.name === "A bB/b" && t.slots[1].lv === PLAIN, "Wiki: Name und Werte sind schlichter Text: " + t.name + " · " + t.slots[1].lv);
+    await p.evaluate(v => { for (const k of Object.keys(localStorage)) if (/teams$/.test(k) && /"slots"/.test(localStorage.getItem(k))) { const o = JSON.parse(localStorage.getItem(k)); o.list[o.cur].slots[1].lv = v; localStorage.setItem(k, JSON.stringify(o)); } document.body.classList.add("adv"); }, RAW);
+    await p.reload({ waitUntil: "load" }); await p.waitForSelector("[data-codein]", { timeout: 30e3 }); await p.evaluate(() => document.querySelector(".cc.full[data-slot='1']") && document.body.classList.add("adv"));
+    const lv = await p.evaluate(() => { const e = document.querySelector("[data-tsel]"); e.dispatchEvent(new Event("change", { bubbles: true })); const c = document.querySelector('[data-cfg="1"]'); if (!c) return "kein Knopf"; c.click(); const i = document.querySelector('[data-k="lv"]'); return i ? i.getAttribute("value") : "kein Feld"; });
+    ok(lv === PLAIN, "Wiki: Gespeichertes ebenso: " + lv); clean(p, "Wiki");
   };
   await Promise.all([cc(), peak(), wiki()]);
   await b.close(); server.close();

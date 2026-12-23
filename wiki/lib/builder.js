@@ -422,8 +422,11 @@
   const SLOTS = ["4", "3", "2", "5", "6", "1"];   // vorne: 4 3 2 – hinten: 5 6 1
   const BENCH = ["b1", "b2", "b3", "b4", "b5", "b6"];
   const blankTeam = (n) => ({ name: u().teamName(n), slots: {}, libero: null, bench: {}, coach: null });
+  // Geladene Teams können von anderen stammen (Code HFHT1:…): Texte bleiben schlichter Text, wie HFHCom.safe in com/lib.js, das hier noch nicht da ist
+  const clean = (o) => { if (o && typeof o === "object") for (const k of Object.keys(o)) { if (typeof o[k] === "string") o[k] = o[k].replace(/[<>"`]/g, ""); else clean(o[k]); } return o; };
   let TB = store.get("teams", null);
   if (!TB || !Array.isArray(TB.list) || !TB.list.length) TB = { cur: 0, list: [blankTeam(1)] };
+  TB.list.forEach((x) => { if (x) { clean(x.slots); clean(x.libero); clean(x.bench); clean(x.coach); } });
   let ACC = store.get("acc", { collLv: 5, gallery: 10000, training: true, cheerRb: 0 });
   let selSlot = null;
   const team = () => TB.list[TB.cur] || TB.list[0];

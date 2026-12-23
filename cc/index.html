@@ -15702,8 +15702,19 @@ function fixRes(pl) {
   if (!HFH.lowCard(c) && pl.R != null && +pl.R < auto && +pl.skill.S3 === 1 && c.skills.S3 && HFH.resFromSkills(c, Object.assign({}, pl.skill, {S3: 0})) === +pl.R) pl.skill.S3 = 0;
   pl.R = HFH.resFromSkills(c, pl.skill);
 }
+// Ein Team aus einem Link, einer Datei oder dem Speicher kann unvollständig sein: was fehlt, wird leer, und Karten, die es nicht gibt, fallen
+// heraus. Sonst ließe sich die Seite nicht mehr zeichnen, auch beim nächsten Besuch nicht (tools/share/teamlink-test.cjs)
+function fitTeam(T) {
+  const card = p => p && ch(p.id) ? p : null, list = v => Array.isArray(v) ? v : [], court = T.slots || {};
+  T.slots = Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, card(court[i])]));
+  T.libero = card(T.libero); T.bench = list(T.bench).map(card);
+  if (T.subs) T.subs = list(T.subs).filter(Boolean);
+  if (T.opening) T.opening = list(T.opening);
+  if (T.priority) T.priority = list(T.priority);
+  if (T.coach && T.coach.pas) T.coach.pas = list(T.coach.pas);
+}
 // the setter is always the game's own choice (05.11.2026), so an old "Zuspieler: Pos 4" from the plan is dropped
-const migrateTeam = T => { if (T) { plain(T); [...Object.values(T.slots || {}), T.libero, ...(T.bench || [])].forEach(pl => { migratePot(pl); fixRes(pl); }); T.setterSlot = 'auto'; potUnique(T); } };
+const migrateTeam = T => { if (T) { plain(T); fitTeam(T); [...Object.values(T.slots), T.libero, ...T.bench].forEach(pl => { migratePot(pl); fixRes(pl); }); T.setterSlot = 'auto'; potUnique(T); } };
 // A potential piece is in a team only once (11.11.2026, the owner's report: "Alle 4 Specialties" put a player into the team with
 // the pieces of his roster copy, and two players of one team wore the same piece; the HFH-Bot cannot equip that). A piece is
 // known by its uid; own pieces without one by their values. The first wearer in the order court, libero, bench keeps it, the
@@ -15868,7 +15879,7 @@ function setAdv(on) {
 }
 // a setting that only shows in advanced mode, unless it is set to something other than the default
 const advCls = changed => changed ? '' : ' adv-only';
-fixMems(S.team); S.saved.forEach(t => fixMems(t.team)); migrateTeam(S.team); S.saved.forEach(t => migrateTeam(t.team));
+[S.team, ...S.saved.map(t => t.team)].forEach(T => { migrateTeam(T); fixMems(T); });
 // Profiles: "mine" holds the characters as set up in the game, "lab" is a separate sandbox for trying things out.
 // Each profile has its own team tabs, its own roster (every character's level, resonance, skills, memory and potentials,
 // kept even when the character is in no lineup), cheers, collection bond levels and coach settings.
@@ -15913,8 +15924,9 @@ ensureBest(S.profiles.best);
 S.profiles.best.cheer = HFH.cheerMax();
 function prepProfile(pr) {
   if (!Array.isArray(pr.teams) || !pr.teams.length) pr.teams = [{name: 'Team 1', team: PRESETS.empty.team()}];
-  pr.teams.forEach(t => { fixMems(t.team); migrateTeam(t.team); });
-  Object.values(pr.roster || {}).forEach(pl => { plain(pl); migratePot(pl); fixRes(pl); });
+  pr.teams.forEach(t => { migrateTeam(t.team); fixMems(t.team); });
+  for (const k of Object.keys(pr)) if (k !== 'teams') plain(pr[k]);
+  Object.values(pr.roster || {}).forEach(pl => { migratePot(pl); fixRes(pl); });
   pr.cur = Math.min(Math.max(0, +pr.cur || 0), pr.teams.length - 1);
   if (pr !== S.profiles.best) fillTeams(pr, pr === S.profiles.lab);
   if (!pr.roster) pr.roster = rosterFrom(pr.teams, pr.cur);

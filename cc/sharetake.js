@@ -20,6 +20,7 @@
       const r = await fetch('/api/share/' + id); if (!r.ok) throw new Error(r.status);
       const j = await r.json(); if (!j || !j.team || j.app !== 'cc') throw new Error('bad');
       const {safe} = HFHCom, T = safe(j.team); A.migrateTeam(T); A.fixMems(T);
+      if (!Object.values(T.slots).some(Boolean)) throw new Error('bad');   // keine einzige bekannte Karte: kein Team
       const {S} = A, name = safe(String(j.name || '')).slice(0, 40) || 'Team';
       let i = S.teams.length;
       if (i >= A.TEAM_MAX) { i = S.cur; S.teams[i] = {name, team: T}; } else S.teams.push({name, team: T});
