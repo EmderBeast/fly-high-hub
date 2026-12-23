@@ -49,14 +49,18 @@ const A = konto(1, 1766300000000, [3, 3, 3, 5], EINS, ZWEI, 9), B = konto(2, 176
   o = await sparen(); ok(wie(o, ZWEI, EINS, 4), "einen älteren Mitschnitt geladen: der zählt", o);
 
   await cc(); await p.evaluate(() => { const A = HFH.ccApi(), l = A.S.accounts; l.list.push({ id: "b2", name: "Zwei" }); l.data.b2 = A.newAccountProfile(); A.saveAccounts(); A.switchAccount("b2"); });
-  await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), B);
+  o = await sparen(); ok(o && !o.peak && !o.cc, "ein anderer Account ist offen und noch leer: keine Aufstellungen statt der falschen", o);
+  await cc(); await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), B);
   o = await sparen(); ok(wie(o, ZWEI, EINS, 8), "zweiter Account mit eigenem Mitschnitt: seine Aufstellungen und Stufen", o);
   const auf = await c.newPage(); await auf.goto(BASE + "/me/index.html#save"); await auf.waitForFunction(() => window.__o);   // der Sparplan ist schon offen, während übernommen wird
   await cc(); await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), A); await auf.waitForTimeout(400);
   o = await auf.evaluate(() => window.__o); ok(wie(o, EINS, ZWEI, 14), "offener Sparplan in einem zweiten Tab: zieht nach der Übernahme mit", o);
 
-  api = { "/api/acct/me": { on: true, user: { name: "Test" } }, "/api/client/konten": { caps: [B.meta] }, "/api/client/konto?id=2": B };
-  o = await sparen("/api/client/konto?id="); ok(wie(o, ZWEI, EINS, 8), "angemeldet: der Mitschnitt aus dem Hub-Konto geht wie bisher vor", o);
+  await lege("hfh:konto:cap", B);   // „In Peak laden“: Peak hat seinen Teil schon übernommen, der CC-Simulator war noch nicht offen
+  o = await sparen(); ok(wie(o, ZWEI, EINS, 8), "neuer Mitschnitt, den erst Peak übernommen hat: der neue zählt", o);
+
+  api = { "/api/acct/me": { on: true, user: { name: "Test" } }, "/api/client/konten": { caps: [A.meta] }, "/api/client/konto?id=1": A };
+  o = await sparen("/api/client/konto?id="); ok(wie(o, EINS, ZWEI, 14), "angemeldet: der Mitschnitt aus dem Hub-Konto geht wie bisher vor", o);
   await b.close(); server.close();
   console.log(bad ? bad + " Fehler" : "alles ok"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error("FEHLER", e); process.exit(1); });

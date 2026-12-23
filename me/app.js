@@ -281,15 +281,16 @@
     const pr = ls.get('hfh-cc-sim-v1:profiles', null), ro = pr && pr.mine && pr.mine.roster;
     if (ro) for (const k in ro) { const q = ro[k], x = q && (q.skill || q.skills); if (!x) continue; const t = (x.S1 || 0) + (x.S2 || 0) + (x.S3 || 0) + (x.S4 || 0); if (t) sk.set(+(q.id || k), t); }
     let peakF = null, ccF = null;
-    const cap = kontoCap || ls.get('hfh:konto:cap:peak', null);
+    const cap = kontoCap || ls.get('hfh:konto:cap:peak', null) || ls.get('hfh:konto:cap', null);   // der zweite wartet noch auf den CC-Simulator
     if (cap && window.HFHKonto && HFHKonto.formations) {
       try {
         const acc = { players: [], formations: HFHKonto.formations(cap) }, x = HFHSave.fromAccount(acc);
         peakF = x.peakF; ccF = x.ccF;
         const ss = HFHKonto.skillSums(cap); for (const id in ss) if (ss[id]) sk.set(+id, ss[id]);
       } catch (e) { /* alter Mitschnitt ohne 0x0B01 */ }
-    } else {   // Peak hat den Mitschnitt schon übernommen und gelöscht: die Notiz der letzten Übernahme hat die Aufstellungen noch (cc/kontotake.js)
-      const last = ls.get('hfh:konto:last', null), x = HFHSave.fromAccount({ players: [], formations: (last && last.teams) || [] });
+    } else {   // CC und Peak haben den Mitschnitt übernommen und gelöscht: die Notiz dazu hat die Aufstellungen noch (cc/kontotake.js). Nicht, wenn im CC-Simulator ein anderer Account offen ist
+      const last = ls.get('hfh:konto:last', null), acc = ls.get('hfh-cc-sim-v1:accounts', null);
+      const x = HFHSave.fromAccount({ players: [], formations: (last && (!acc || last.acc === acc.cur) && last.teams) || [] });
       peakF = x.peakF; ccF = x.ccF;
     }
     const kr = ls.get('hfh:konto:res', null), res = Object.assign({}, (kr && kr.res) || {});
@@ -713,7 +714,7 @@
     if (e.target.id === 'nrChk') { P.nr = e.target.checked; saveP(); renderMe(); return; }
     const sv = e.target.closest('[data-sv]'); if (sv) { P[sv.dataset.sv] = sv.value; saveP(); renderSave(); }
   });
-  addEventListener('storage', e => { if (e.key === 'hfh:lang') applyLang(); else if (/^hfh:own$|^hfh-cc-sim-v1:profiles$|^hfh:konto:(res|last)$|^hfh-tools-diamanten-v1$/.test(e.key || '') && cur && cur !== 'meta' && cur !== 'leaderboard') PAGES[cur](); });
+  addEventListener('storage', e => { if (e.key === 'hfh:lang') applyLang(); else if (/^hfh:own$|^hfh-cc-sim-v1:(profiles|accounts)$|^hfh:konto:(res|last)$|^hfh-tools-diamanten-v1$/.test(e.key || '') && cur && cur !== 'meta' && cur !== 'leaderboard') PAGES[cur](); });
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== cur && PAGES[h]) showPage(h); });
 
   applyLang();
