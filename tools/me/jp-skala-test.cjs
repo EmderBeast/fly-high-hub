@@ -13,6 +13,7 @@
      Angriff einzeln: Ein Mittel mit 0 % für ein Team, das es noch gar nicht gibt, ist keine Siegquote
    - „Für dich“ und „Banner-Wert“ nennen für jede Karte denselben Gewinn wie der Plan, auch wenn sie ein Team aus der JP-Liste vollständig macht
    - und die Karte, die laut „Für dich“ am meisten bringt, steht auch bei „Worauf sparen?“: im Plan oder unter „falls sie wiederkommen“
+   - der Kurztext passt in eine Discord-Nachricht
    - Resonanztausch: Karten, die nur in der JP-Liste stehen, haben dort auch ihre Messung */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -99,19 +100,21 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length, inGl = x => mean(['r', 'p', 'q', 'b'].map(o => x[9][o] * top[o]));
   const hier = new Set([...D.cc.gl.filter(x => x[1] !== 'L').flatMap(x => [...x[5], ...x[6], x[7]]), ...[...D.peak.def, ...D.peak.atk].filter(t => t.g === 1).flatMap(t => [...t.s, ...(t.e || []), ...(t.bench || []), t.li])]);   // Karten, die in den Global-Listen stehen
   const best = has => Math.max(0, ...D.cc.gl.filter(x => x[1] !== 'L' && x[5].every(id => !id || has(id))).map(x => x[2]), ...D.cc.jp.filter(x => x[1] !== 'L' && [...x[5], ...x[6], hier.has(x[7]) ? 0 : x[7]].every(id => !id || has(id))).map(inGl));
-  const neu = new Set(S.upcoming(D, 'gl', NOW).map(c => c.id)), viel = [], heute = [], satz = [], unnuetz = []; let n = 0, mitJp = 0;
+  const neu = new Set(S.upcoming(D, 'gl', NOW).map(c => c.id)), viel = [], heute = [], satz = [], unnuetz = [], laenge = []; let n = 0, mitJp = 0, ganz = 0;
   const cards = x => [...x[5], ...x[6], x[7]].filter(Boolean);
   // jede Rechnung dauert etwa 0,1 s: darum jedes 9. Bestteam mit jedem 9. JP-Team, das eine kommende Karte braucht
   const G = D.cc.gl.filter(x => x[1] !== 'L').filter((x, i) => i % 9 === 0), JN = D.cc.jp.filter(x => x[1] !== 'L' && x[5].some(id => neu.has(id)));
   for (const [i, T] of G.entries()) for (const J of [null, ...JN.filter((x, k) => k % 9 === i % 9)]) {
     const O = new Set([...cards(T), ...(J ? cards(J).filter(id => !neu.has(id)) : [])]), wer = `${T[0]}+${J && J[0]}`;
-    const r = S.plan(D, konto(O, NOW)), pl = r.cc.plan; n++;
+    // mit Skill-Stufen, damit auch der Resonanztausch im Text steht
+    const sk = new Map([...O].map((id, k) => [id, 4 + (k * 5 + n) % 11])), r = S.plan(D, Object.assign(konto(O, NOW), { sk })), pl = r.cc.plan; n++;
     const kann = best(id => O.has(id) || pl && pl.pick.includes(id)), ist = best(id => O.has(id));
     if (Math.abs(r.cc.now.v - ist) > 0.11 || pl && Math.abs(pl.v - pl.d - ist) > 0.11) heute.push(`${wer}: ${f1(r.cc.now.v)} statt ${f1(ist)}`);
     if (pl && pl.v > kann + 0.11) viel.push(`${wer}: ${f1(pl.v)} statt ${f1(kann)}`);
     if (pl && pl.pick.some(id => r.cands.some(c => c.id === id && c.ccJp))) mitJp++;
     if (pl) pl.pick.forEach(weg => { if (best(id => O.has(id) || id !== weg && pl.pick.includes(id)) > kann - 0.4) unnuetz.push(`${wer}: ${D.cards[weg][0]}`); });
     // jede Zahl hinter "instead of" ist der Stand von heute, keine Siegquote liegt über 100 %
+    for (const l of ['de', 'en']) { const k = S.text(D, r, l), g = S.text(D, r, l, 1e9); ganz = Math.max(ganz, g.length); if (k.length > 1900 || !/\nCC: /.test(k) || !/\nPeak: /.test(k) || k.split('  Plan: ').length !== 3) laenge.push(`${wer} ${l}: ${k.length}`); }
     const t = S.text(D, r, 'en'), von = re => [...t.matchAll(re)].map(m => +m[1]), nah = (a, v) => a.every(z => Math.abs(z - v) < 0.051);
     if (!nah(von(/In CC your best team then reaches [\d.]+% instead of ([\d.]+)%/g), r.cc.now.v) || !nah(von(/holds? [\d.]+% instead of ([\d.]+)%/g), r.peak.now.def.v) || !nah(von(/wins [\d.]+% instead of ([\d.]+)%/g), r.peak.now.atk.v)
       || von(/(?:holds|wins) ([\d.]+)%/g).some(z => z > 100) || /undefined|NaN/.test(t)) satz.push(wer);
@@ -139,6 +142,7 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
   ok(!viel.length && mitJp > 0, `${n} Konten, ${mitJp} Pläne mit Karten, die es hier noch nicht gibt: keiner verspricht zu viel${liste(viel)}`);
   ok(!unnuetz.length, `kein Banner im Plan, der nichts beiträgt${liste(unnuetz)}`);
   ok(!heute.length, `der Gewinn zählt immer vom besten Team von heute, egal aus welcher Liste${liste(heute)}`);
+  ok(!laenge.length && ganz > 2000, `jeder Text passt in eine Discord-Nachricht (höchstens 1.900 Zeichen, ungekürzt bis ${ganz}) und nennt Stand und Plan für CC und Peak${liste(laenge)}`);
   ok(!satz.length, `in jedem Text steht überall derselbe Stand von heute${liste(satz)}`);
 }
 console.log(bad ? `\n${bad} Fehler` : '\nAlles ok'); process.exit(bad ? 1 : 0);

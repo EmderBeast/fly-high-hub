@@ -110,7 +110,7 @@
   }
   // „Für dich“ und „Banner-Wert“ (me/app.js), aus derselben Rechnung wie der Plan. Je Seite (cc, def, atk):
   // best = dein Team von heute, alt = weitere, die gehen, gains = Karten, von denen eine allein reicht (d = Gewinn), near = zwei fehlen noch,
-  // close = am nächsten dran, solange noch keins geht, top = das stärkste Team der eigenen Liste
+  // close = am nächsten dran, solange noch keins geht (je Satz fehlender Karten das stärkste Team), top = das stärkste Team der eigenen Liste
   function overview(D, reg, O, now, S) {
     now = now || new Date(); S = S || strongest(D, reg === 'jp' ? 'jp' : 'gl', id => O.has(id));
     const uniq = a => [...new Set(a)], raus = erschienen(D, now), t = now.toISOString().slice(0, 16);
@@ -120,14 +120,15 @@
     const seite = k => {
       const v = k === 'cc' ? ccVal : pkVal, mit = jp => r => { const miss = fehlt(r.need || r.s); return Object.assign({}, r, { jp, miss, missB: fehlt((r.e || []).filter(id => !r.s.includes(id) && !miss.includes(id))) }); };
       const eigen = (k === 'cc' ? S.cr : S.pr[k]).map(mit(false)), alle = eigen.concat(S.J ? S.J.rows[k].map(mit(true)).filter(r => r.miss.every(holbar)) : []).sort((a, b) => v(b) - v(a));
-      const ok = alle.filter(r => !r.miss.length), best = ok[0] || null, base = best ? v(best) : 0, wer = r => r.s.slice().sort().join(), gain = new Map(), paar = new Map();
+      const ok = alle.filter(r => !r.miss.length), best = ok[0] || null, base = best ? v(best) : 0, wer = r => r.s.slice().sort().join(), gain = new Map(), paar = new Map(), nah = new Map(), welche = r => r.miss.slice().sort().join();
       for (const r of alle) {
         if (v(r) - base < MIN_GAIN) break;
         if (r.miss.length === 1 && !gain.has(r.miss[0])) gain.set(r.miss[0], { id: r.miss[0], r, d: v(r) - base });
-        const p = r.miss.slice().sort().join(); if (r.miss.length === 2 && !paar.has(p)) paar.set(p, r);
+        if (r.miss.length === 2 && !paar.has(welche(r))) paar.set(welche(r), r);
       }
+      if (!best) alle.sort((a, b) => a.miss.length - b.miss.length).forEach(r => { if (!nah.has(welche(r))) nah.set(welche(r), r); });
       return { best, base, alt: ok.slice(1).filter(r => wer(r) !== wer(best)).slice(0, 2), gains: [...gain.values()], near: [...paar.values()].slice(0, 4),
-        close: best ? [] : alle.sort((a, b) => a.miss.length - b.miss.length).slice(0, 3), top: eigen.reduce((a, r) => !a || v(r) > v(a) ? r : a, null) };
+        close: [...nah.values()].slice(0, 3), top: eigen.reduce((a, r) => !a || v(r) > v(a) ? r : a, null) };
     };
     return Object.fromEntries(SIDES.map(k => [k, seite(k)]));
   }
@@ -430,7 +431,13 @@
   }
 
   // ---------------------------------------------------------------- Kurztext (Bot / Client)
-  function text(D, R, lang) {
+  // Eine Discord-Nachricht fasst 2.000 Zeichen. Wird der Text länger, fällt in Stufen das Unwichtigste weg: erst die hinteren Karten jeder Liste,
+  // dann abgedeckte und seltene Gegner und die Bank, zuletzt Wunschliste, Konter und Resonanztausch. Guthaben, heutiges Team und Plan bleiben immer
+  function text(D, R, lang, max = 1900) {
+    for (let knapp = 0; ; knapp++) { const s = schreib(D, R, lang, knapp); if (s.length <= max || knapp >= 5) return s; }
+  }
+  function schreib(D, R, lang, knapp) {
+    const viele = [4, 3, 2, 1, 1, 1][knapp];
     const de = lang === 'de', t = (a, b) => de ? a : b, nm = id => (D.cards[id] || [String(id)])[0];
     const n1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', de ? ',' : '.'), pc = v => n1(v) + t(' %', '%');
     const nf = v => Math.round(v).toLocaleString(de ? 'de-DE' : 'en-US'), num = (n, one, many) => nf(n) + ' ' + (n === 1 ? one : many);
@@ -487,8 +494,8 @@
     };
     L.push('');
     L.push('CC: ' + (ccNow > 0 ? t('Dein bestes Team schafft jetzt ', 'Your best team now makes ') + pc(ccNow) + t(' der Punkte vom heute stärksten Team', " of the points of today's strongest team") + ` (${[around(c.now.r), c.now.jp ? JPT : ''].filter(Boolean).join(', ')}).`
-      : t('Mit deinen Karten ist noch keins der gemessenen Teams vollständig.', 'Your cards do not complete any of the measured teams yet.') + (c.close.length ? t(' Am nächsten dran: ', ' You are closest to: ') + c.close.map(x => t(`das Team rund um ${nm(x.r.id)}`, `the team around ${nm(x.r.id)}`) + ` (${pc(x.r.v)}, ${x.miss.length === 1 ? t('dir fehlt', 'you are missing') : t('dir fehlen', 'you are missing')} ${and(x.miss.map(nm))}${x.r.jp ? ', ' + JPT : ''})`).join('; ') + '.' : '')));
-    R.cands.filter(x => x.cc >= MIN_GAIN).sort((a, b) => b.cc - a.cc).slice(0, 4).forEach(x => L.push('  • ' + line(x, ccTxt, pkTxt)));
+      : t('Mit deinen Karten ist noch keins der gemessenen Teams vollständig.', 'Your cards do not complete any of the measured teams yet.') + (c.close.length ? t(' Am nächsten dran: ', ' You are closest to: ') + c.close.slice(0, knapp ? 1 : 2).map(x => t(`das Team rund um ${nm(x.r.id)}`, `the team around ${nm(x.r.id)}`) + ` (${pc(x.r.v)}, ${x.miss.length === 1 ? t('dir fehlt', 'you are missing') : t('dir fehlen', 'you are missing')} ${and(x.miss.map(nm))}${x.r.jp ? ', ' + JPT : ''})`).join('; ') + '.' : '')));
+    R.cands.filter(x => x.cc >= MIN_GAIN).sort((a, b) => b.cc - a.cc).slice(0, viele).forEach(x => L.push('  • ' + line(x, ccTxt, pkTxt)));
     L.push('  Plan: ' + planTxt(c.plan, 'cc'));
     L.push('');
     const dN = pkNow('def'), kN = pkNow('atk'), hold = pc(dN) + t(' der Matches', ' of the matches') + jp(p.now.def.jp), win = pc(kN) + (dN > 0 ? '' : t(' der Matches', ' of the matches')) + jp(p.now.atk.jp);
@@ -496,18 +503,18 @@
       : dN > 0 ? t(`Deine beste Abwehr hält heute ${hold}. Für den Angriff ist noch keins der gemessenen Teams vollständig.`, `Your best defense now holds ${hold}. For the attack, none of the measured teams is complete yet.`)
         : kN > 0 ? t(`Dein bester Angriff gewinnt heute ${win}. Für die Abwehr ist noch keins der gemessenen Teams vollständig.`, `Your best attack now wins ${win}. For the defense, none of the measured teams is complete yet.`)
           : t('Mit deinen Karten ist noch keins der gemessenen Peak-Teams vollständig.', 'Your cards do not complete any of the measured Peak teams yet.')));
-    R.cands.filter(x => x.pDef >= MIN_PEAK || x.pAtk >= MIN_PEAK).sort((a, b) => (b.pDef + b.pAtk) - (a.pDef + a.pAtk)).slice(0, 4).forEach(x => L.push('  • ' + line(x, pkTxt, ccTxt)));
+    R.cands.filter(x => x.pDef >= MIN_PEAK || x.pAtk >= MIN_PEAK).sort((a, b) => (b.pDef + b.pAtk) - (a.pDef + a.pAtk)).slice(0, viele).forEach(x => L.push('  • ' + line(x, pkTxt, ccTxt)));
     L.push('  Plan: ' + planTxt(p.plan, 'pk'));
-    if (R.wish.length) {
+    if (R.wish.length && knapp < 4) {
       L.push('');
       L.push(t('Lohnt sich, falls der Banner wiederkommt:', 'Worth pulling if the banner comes back:'));
-      R.wish.slice(0, 4).forEach(w => L.push(`  • ${nm(w.id)}: ${[ccTxt(w), pkTxt(w)].filter(Boolean).join(' ') || t('Bringt deinen Teams nichts.', 'It does not help your teams.')}`));
+      R.wish.slice(0, viele).forEach(w => L.push(`  • ${nm(w.id)}: ${[ccTxt(w), pkTxt(w)].filter(Boolean).join(' ') || t('Bringt deinen Teams nichts.', 'It does not help your teams.')}`));
     }
-    if (R.cover) {
+    if (R.cover && knapp < 4) {
       L.push('');
       L.push(t(`Konter in Peak: In Klammern steht, wie oft du auf diese Specialty triffst (${R.cover.src === 'capture' ? 'aus den Gegnern in deinen Peak-Lobbys' : 'geschätzt aus der Peak-Meta'}).`, `Counters in Peak: The number in brackets is how often you meet this specialty (${R.cover.src === 'capture' ? 'from the opponents in your Peak lobbies' : 'estimated from the Peak meta'}).`));
-      const names = a => a.map(nm).join(', '), opp = r => `${spec(r.opp)} (${Math.round(r.share * 100)}${t(' %', '%')})`;
-      R.cover.rows.filter(r => !r.ok).forEach(r => {
+      const names = a => a.slice(0, knapp ? 3 : 6).map(nm).join(', ') + (knapp && a.length > 3 ? ' …' : ''), opp = r => `${spec(r.opp)} (${Math.round(r.share * 100)}${t(' %', '%')})`;
+      R.cover.rows.filter(r => !r.ok).sort((a, b) => b.share - a.share).slice(0, viele).forEach(r => {
         const k = spec(r.k), team = R.cover.team;
         let s = t(`Gegen ${opp(r)} hilft ${k}. Dafür brauchst du ${r.need} Starter mit ${k}, ${team ? 'in deiner Peak-Aufstellung' : 'unter deinen Karten'} ${r.n === 1 ? 'ist nur 1' : r.n ? `sind nur ${r.n}` : 'ist keiner'}.`,
           `Against ${opp(r)}, ${k} helps. It needs ${r.need} starters with ${k}, but ${team ? 'your Peak lineup has' : 'you have'} ${r.n ? `only ${r.n}` : 'none'}.`);
@@ -517,10 +524,10 @@
         L.push('  • ' + s);
       });
       const done = R.cover.rows.filter(r => r.ok).map(r => t(`${opp(r)} mit ${spec(r.k)} (${r.n} Karten, ${r.need} nötig)`, `${opp(r)} with ${spec(r.k)} (${r.n} cards, ${r.need} needed)`));
-      if (done.length) L.push('  • ' + t('Schon abgedeckt: ', 'Already covered: ') + done.join(', ') + '.');
+      if (done.length && knapp < 2) L.push('  • ' + t('Schon abgedeckt: ', 'Already covered: ') + done.join(', ') + '.');
     }
     const S = R.swap;
-    if (S && !S.err && (S.cc.length || S.pk.length)) {
+    if (S && !S.err && (S.cc.length || S.pk.length) && knapp < 5) {
       L.push('');
       L.push(t('Resonanztausch: Beim nächsten Event kannst du die Skill-Level von zwei Karten tauschen. Das lohnt sich für dich:', 'Resonance Swap: In the next event you can swap the skill levels of two cards. This is worth it for you:'));
       const sw = (x, mode) => t(`Tausche ${nm(x.from)} (zusammen ${x.fromSk} Skill-Level) mit ${nm(x.to)} (${x.toSk}).`, `Swap ${nm(x.from)} (${x.fromSk} skill levels in total) with ${nm(x.to)} (${x.toSk}).`)
@@ -531,7 +538,7 @@
       if (S.wait && S.wait.cc.length) L.push('  ' + t(`Warte noch mit dem Tausch: ${and(S.wait.cc.map(nm))} aus deinem CC-Plan ${S.wait.cc.length === 1 ? 'startet mit R1 und braucht' : 'starten mit R1 und brauchen'} die Skill-Level dringender.`, `Wait with the swap: ${and(S.wait.cc.map(nm))} from your CC plan ${S.wait.cc.length === 1 ? 'starts at R1 and needs' : 'start at R1 and need'} the skill levels more.`));
       if (S.cc[0]) L.push('  CC: ' + sw(S.cc[0], 'cc'));
       if (S.pk[0]) L.push('  Peak: ' + sw(S.pk[0], 'pk'));
-      if (S.benchUse && S.benchUse.length) L.push('  ' + t('Diese Karten helfen deinem CC-Team schon von der Bank aus und bleiben deshalb, wie sie sind: ', 'These cards already help your CC team from the bench, so they stay as they are: ') + S.benchUse.map(b => nm(b.id) + ' (' + (de ? b.why : b.whyEn) + ')').join(', ') + '.');
+      if (S.benchUse && S.benchUse.length && knapp < 2) L.push('  ' + t('Diese Karten helfen deinem CC-Team schon von der Bank aus und bleiben deshalb, wie sie sind: ', 'These cards already help your CC team from the bench, so they stay as they are: ') + S.benchUse.map(b => nm(b.id) + ' (' + (de ? b.why : b.whyEn) + ')').join(', ') + '.');
     }
     return L.join('\n');
   }
