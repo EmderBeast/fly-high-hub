@@ -122,6 +122,7 @@
 .wk .wk-bc:hover { color: #fff; }
 .wk .wk-bch { display: flex; flex-wrap: wrap; }
 .wk .wk-ban.kurz .wk-live { display: block; width: max-content; margin: 3px 0 0; } .wk .wk-ban.kurz td:nth-child(2) { min-width: 0; }
+@media (max-width: 1240px) { .wk .wk-ban.kurz td { padding-left: 6px; padding-right: 6px; } .wk .wk-ban.kurz td.nw { white-space: normal; } }   /* schmale Spalte: Datum in zwei Zeilen */
 .wk .wk-ban.kurz .wk-bch { flex-wrap: nowrap; align-items: center; } .wk .wk-ban.kurz .wk-bc { margin-right: 4px; } .wk .wk-ban.kurz .wl { margin-left: 4px; white-space: nowrap; }
 .wk .wk-ban tr.on td { background: rgba(70,224,220,.08); }
 @media (min-width: 701px) { .wk .wk-ban th:nth-child(2), .wk .wk-ban td:nth-child(2) { min-width: 230px; } }   /* Banner-Name in ein bis zwei Zeilen statt in vier */
@@ -636,7 +637,8 @@
 .wk .wk-dc a.btn { text-decoration: none; }
 /* Willkommensvideo neben den beiden Downloads (Client 16.12., App 19.12.2026). Ruhig: der orange Knopf gehört dem Kopf der Seite */
 .wk .wk-first { display: grid; grid-template-columns: minmax(0, min(752px, 52%)) minmax(0, 1fr); gap: 12px; align-items: stretch; margin: 0 0 16px; }
-.wk .wk-first.drei { grid-template-columns: minmax(0, 752px) minmax(0, 1fr) minmax(0, 1fr); }
+.wk .wk-first.drei > :nth-child(3) { grid-column: 1 / -1; }   /* Fenster nachträglich schmaler gezogen: Neuigkeiten in eigener Zeile */
+@media (min-width: 1700px) { .wk .wk-first.drei { grid-template-columns: minmax(0, 752px) minmax(0, 1fr) minmax(0, 1fr); } .wk .wk-first.drei > :nth-child(3) { grid-column: auto; } }
 .wk .wk-first > .wk-panel, .wk .wk-dl > .wk-panel { margin: 0; }
 .wk .wk-dl { display: grid; gap: 12px; }
 .wk .wk-cl { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-content: center; gap: 4px 14px; padding: 16px; }

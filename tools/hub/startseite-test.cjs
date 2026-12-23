@@ -40,8 +40,9 @@ const fehlend = t => Object.entries(t).filter(([, s]) => { const e = document.qu
   await new Promise(done => server.listen(0, "127.0.0.1", done)); const BASE = `http://127.0.0.1:${server.address().port}`;
   const b = await chromium.launch();
   const open = async (w, h, handy, ls) => {
-    const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: !!handy, hasTouch: !!handy, locale: "en-US", serviceWorkers: "block" }); const p = await c.newPage(); p.errs = [];
-    p.on("pageerror", e => p.errs.push(String(e.message || e)));
+    const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: !!handy, hasTouch: !!handy, locale: "en-US", serviceWorkers: "block" });
+    await c.clock.setFixedTime(new Date("2026-12-23T12:00:00Z"));   // fester Tag: an dem laufen ein Banner mit 27 Spielern und elf Events, sonst hinge der Test am Kalender
+    const p = await c.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(String(e.message || e)));
     if (ls) await p.addInitScript(o => { for (const k in o) if (localStorage.getItem(k) === null) localStorage.setItem(k, o[k]); }, ls);
     await p.goto(BASE + "/index.html"); let f; for (let i = 0; i < 80 && !f; i++) { f = p.frames().find(x => x.url().includes("/wiki/")); await p.waitForTimeout(100); }
     await f.waitForSelector("#tab-wiki .wk-tile", { timeout: 20000 }); await f.waitForSelector("#tab-wiki .hev-r, #tab-wiki .hev a, #tab-wiki .hev button", { timeout: 20000 }).catch(() => 0); await f.evaluate(() => document.fonts.ready); await p.waitForTimeout(900);
@@ -62,11 +63,15 @@ const fehlend = t => Object.entries(t).filter(([, s]) => { const e = document.qu
     const such = await p.evaluate(() => { const l = document.getElementById("searchLbl"); return { da: l.offsetParent !== null, w: l.clientWidth, voll: l.scrollWidth <= l.clientWidth + 1 }; });
     ok(!such.da || such.voll || such.w >= 60, `1280: das Suchfeld oben ist lesbar (${such.da ? such.w + " Pixel Text" : "nur Lupe"})`);
     // Lange Event-Liste: erst fünf je Server, auf Klick alle
-    const zeilen = () => f.evaluate(() => { const l = document.querySelector("#tab-wiki [data-hevall]").closest(".hev-c, .hev-col, div"); return [...l.querySelectorAll(".hev-r, .hev-i, [data-hev]")].filter(e => e.offsetParent !== null).length; });
-    if (await f.locator("#tab-wiki [data-hevall]").count()) { const v = await zeilen(); await f.locator("#tab-wiki [data-hevall]").first().click(); await p.waitForTimeout(250); const n = await zeilen(); ok(n > v, `1280: „Alle anzeigen“ klappt die Events auf (${v} → ${n})`);
-      await f.locator("#tab-wiki [data-hevall]").first().click(); await p.waitForTimeout(250); ok(await zeilen() === v, "1280: und wieder zu"); }
+    const zeilen = () => f.evaluate(() => { const l = document.querySelector("#tab-wiki [data-hevall]:not(.ph)").closest(".hev-c, .hev-col, div"); return [...l.querySelectorAll(".hev-r, .hev-i, [data-hev]")].filter(e => e.offsetParent !== null).length; });
+    const alle = f.locator("#tab-wiki [data-hevall]:not(.ph)").first();   // .ph = Knopf nur am Handy
+    { const v = await zeilen(); await alle.click(); await p.waitForTimeout(250); const n = await zeilen(); ok(n > v, `1280: „Alle anzeigen“ klappt die Events auf (${v} → ${n})`);
+      await alle.click(); await p.waitForTimeout(250); ok(await zeilen() === v, "1280: und wieder zu"); }
     ok(!p.errs.length, "1280: keine JavaScript-Fehler " + p.errs.slice(0, 2).join(" | ")); await p.context().close();
   };
+  // Breites Fenster nachträglich schmal gezogen: die dritte Spalte darf nicht zusammengequetscht stehen bleiben
+  const schmaler = async () => { const { p, f } = await open(1920, 1080); await p.setViewportSize({ width: 1000, height: 800 }); await p.waitForTimeout(500); const m = await f.evaluate(messen), w = await f.evaluate(() => document.querySelector("#tab-wiki .wk-news").clientWidth);
+    ok(w > 400 && m.ueber <= 0 && !m.raus.length, `1920 → 1000: Neuigkeiten bleiben lesbar (${w} Pixel breit) ${m.raus.join(", ")}`); await p.context().close(); };
   const klein = async () => { for (const [w, h] of [[390, 844], [360, 740]]) {
     const { p, m } = await open(w, h, true);
     ok(m.ueber <= 0 && !m.raus.length, `${w}: nichts ist breiter als das Handy ${m.raus.join(", ")}`); ok(m.tiles === 9 && m.main.length === 1, `${w}: neun Fragen, ein Hauptknopf`);
@@ -86,6 +91,6 @@ const fehlend = t => Object.entries(t).filter(([, s]) => { const e = document.qu
       ok(r && r.length && r.every(x => !/^["']?Franklin Gothic/i.test(x)), `${hash}: Schrift mit echten Fettschnitten steht vorn (${r ? r[0].slice(0, 40) : "nicht geladen"})`); }
     await p.context().close(); };
 
-  await Promise.all([pc(), klein(), mittel(), sprachen(), schrift()]);
+  await Promise.all([pc(), schmaler(), klein(), mittel(), sprachen(), schrift()]);
   await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : "\nAlles ok"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

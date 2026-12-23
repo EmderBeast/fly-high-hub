@@ -702,7 +702,7 @@ window.HFH_JPCHG.params = {
     const row = (x, t, lbl) => { const id = x.b.c[0], c = RELC[id] || { id }, rr = f[id] < x.s;
       return `<a class="wn-row" href="#player-${id}"><img src="${img.head(id)}" alt=""><span class="wn-n"><b>${esc(relName(c))}</b><small>${esc(x.b.name[L()] || x.b.name.en || "")}</small></span><span class="wn-tag${rr ? " rr" : ""}">${rr ? h.rr : h.nw}</span><span class="wn-t"><small>${lbl}</small><b data-cd="${t}">${fmtCd(t - tn)}</b></span></a>`; };
     const on = gl.filter((x) => x.s <= tn && tn < x.e).sort((a, b) => a.e - b.e);
-    const nx = gl.filter((x) => x.s > tn).sort((a, b) => a.s - b.s).slice(0, 3);
+    const fut = gl.filter((x) => x.s > tn).sort((a, b) => a.s - b.s), nx = fut.slice(0, Math.max(3, fut.filter((x) => x.s === fut[0].s).length));   // die nächsten drei; starten mehr zugleich, alle davon
     const rs = +nextReset(now);
     return `<div class="wk-panel wk-on"><div class="wn-h"><i></i>${h.now}</div>${on.map((x) => row(x, x.e, h.ends)).join("") || `<p class="hint2">–</p>`}</div>
       <div class="wk-panel wk-next"><div class="wn-h nx">${h.next}</div>${nx.map((x) => row(x, x.s, h.starts)).join("") || `<p class="hint2">–</p>`}
@@ -932,7 +932,7 @@ window.HFH_JPCHG.params = {
   function homeClip(root) {
     if (innerWidth > 760) return;
     const lab = { de: "Mehr anzeigen", en: "Show more", es: "Ver más", fr: "Voir plus", pt: "Ver mais" }[L()] || "Show more";
-    root.querySelectorAll(".wk-panel:not(.wk-tasks, .ev-vid, .wk-dc, .wk-cl, .hev, .wk-homecc, .wk-on, .wk-next)").forEach((p) => {
+    root.querySelectorAll(".wk-panel:not(.wk-tasks):not(.ev-vid):not(.wk-dc):not(.wk-cl):not(.hev):not(.wk-homecc):not(.wk-on):not(.wk-next)").forEach((p) => {   // einzeln: eine Liste in :not() kennen ältere Handys nicht
       if (p.getBoundingClientRect().height < 420) return;
       p.classList.add("wk-clip");
       const b = document.createElement("button"); b.type = "button"; b.className = "wk-clipb"; b.textContent = lab + " ▾";
