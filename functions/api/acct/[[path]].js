@@ -17,8 +17,8 @@
 //   GET  /api/acct/login?back=#hash   → weiter zu Discord
 //   GET  /api/acct/callback           ← Discord kommt hierher zurück
 //   POST /api/acct/logout
-//   GET  /api/acct/sync?since=N&dev=…&uid=…  → {rev, now, items:[{k,v,rev,t}], got}   (v null = gelöscht; &also=["k"] = diese auf jeden Fall)
-//   POST /api/acct/sync {items:[{k,v,age}], since, dev, n, uid, done:[k]} → {ok, rev, now, items, got}   ok false = nichts geschrieben, items = Neueres
+//   GET  /api/acct/sync?since=N&dev=…&uid=…  → {rev, now, items:[{k,v,rev,t}], got, at, old}   (v null = gelöscht; &also=["k"] = diese auf jeden Fall)
+//   POST /api/acct/sync {items:[{k,v,age}], since, dev, n, uid, done:{k:rev}} → {ok, …wie GET}   ok false = nichts geschrieben, items = Neueres
 //        ohne since (hub/account.js bis 23.12.2026): {items:[{k,v}]} → {rev, prev}   Wie das zusammenspielt, steht bei „Abgleich“
 //   GET  /api/acct/export             → alles als JSON-Datei
 //   GET  /api/acct/backups            → Liste der Sicherungen
@@ -174,9 +174,10 @@ async function logout(req, env, url, user) {
 //
 // users.sync (JSON, dieselbe Zeile wie rev, kostet also nichts extra):
 //   m Marke der letzten angenommenen Sendung: nur wer sie trägt, schreibt seine Einträge
-//   d {Gerät: n}  letzte angenommene Sendung je Gerät. Kam eine Antwort nie an, sieht das Gerät daran, ob die Sendung gezählt hat
+//   d {Gerät: [n, Stand]}  letzte angenommene Sendung je Gerät (got, at). Kam eine Antwort nie an, sieht das Gerät daran, ob die Sendung gezählt hat
 //   s {Sitzung: [Stand, vorheriger Stand, Zeit]}  was ein Gerät ohne since zuletzt geholt hat
-//   o {Schlüssel: Stand}  diesen Stand hat ein Gerät ohne since überschrieben, bevor es ihn geholt hatte. Wer ihn noch hat, arbeitet ihn wieder ein
+//   o {Schlüssel: [Stände]}  diese Stände des Eintrags hat ein Gerät ohne since überschrieben, bevor es sie geholt hatte (old). Wer einen davon hat,
+//     arbeitet ihn wieder ein und nennt ihn in done
 const DEV = /^[a-z0-9]{6,16}$/i, MANY = 20, INSIST = 10e3;
 const parse = s => { try { return JSON.parse(s) || {}; } catch (e) { return {}; } };
 const list = x => JSON.stringify((Array.isArray(x) ? x : []).filter(k => typeof k === "string" && k && k.length <= MAX_KEY).slice(0, MAX_ITEMS));
@@ -187,7 +188,8 @@ const NEWER = `SELECT k, v, rev, t FROM items WHERE uid = ?1 AND (rev > ?2 OR k 
 const STATE = `SELECT rev, sync FROM users WHERE id = ?`;
 const answer = (since, now, dev, state, items, more) => {
   const s = parse(state.sync);
-  return Object.assign({ rev: state.rev, since, now, items }, dev && { got: (s.d || {})[dev] || 0 }, dev && s.o && Object.keys(s.o).length && { old: s.o }, more);
+  const [got = 0, at = 0] = (s.d || {})[dev] || [];
+  return Object.assign({ rev: state.rev, since, now, items }, dev && { got, at }, dev && s.o && Object.keys(s.o).length && { old: s.o }, more);
 };
 
 async function pull(env, user, url) {
@@ -218,7 +220,7 @@ async function push(req, env, user) {
     if (it.v && (it.v.length > MAX_VALUE || it.v.length > MAX_ROW / 3 && new TextEncoder().encode(it.v).length > MAX_ROW)) return json({ error: "value_too_big", k: it.k }, 413);
   }
   if (body.uid && body.uid !== user.id) return err("other_account", 409);
-  const db = env.ACCOUNTS_DB, uid = user.id, now = Date.now(), mark = randomToken(9), keys = JSON.stringify(items.map(i => i.k));
+  const db = env.ACCOUNTS_DB, uid = user.id, now = Date.now(), mark = randomToken(9);
   const fresh = Number.isSafeInteger(body.since) && body.since >= 0 && DEV.test(body.dev || "") && Number.isSafeInteger(body.n), since = fresh ? body.since : 0;
   if (!items.length && !fresh) return json({ rev: user.rev, prev: user.rev });
   // Gesamtgröße prüfen: was bleibt + was neu kommt (D1 erlaubt höchstens 100 Parameter je Abfrage → in JS rechnen)
@@ -229,21 +231,21 @@ async function push(req, env, user) {
   }
   const note = parse(user.sync), stmts = [];
   if (fresh) {
-    // done: diese Schlüssel hat das Gerät mit dem überschriebenen Stand zusammengeführt (siehe o)
-    const patch = { m: mark, d: { ...older(note.d), [body.dev]: body.n }, o: Object.fromEntries(parse(list(body.done)).map(k => [k, null])) };
-    const me = user.th.slice(0, 12); if (note.s && note.s[me]) patch.s = { [me]: null };
-    stmts.push(db.prepare(`UPDATE users SET rev = rev + 1, seen = ?1, sync = json_patch(COALESCE(sync, '{}'), ?2)
-      WHERE id = ?3 AND rev >= ?4 AND COALESCE(json_extract(sync, ?5), 0) < ?6
-        AND NOT EXISTS (SELECT 1 FROM items WHERE uid = ?3 AND rev > ?4 AND k IN (SELECT value FROM json_each(?7)))`).bind(now, JSON.stringify(patch), uid, since, `$.d."${body.dev}"`, body.n, keys));
+    const done = body.done && typeof body.done === "object" ? parse(list(Object.keys(body.done))) : [], o = {};   // das hat das Gerät wieder eingearbeitet
+    for (const k of done) { const rest = (note.o && note.o[k] || []).filter(r => r !== body.done[k]); o[k] = rest.length ? rest : null; }
+    const patch = { m: mark, d: older(note.d), o }, me = user.th.slice(0, 12); if (note.s && note.s[me]) patch.s = { [me]: null };
+    stmts.push(db.prepare(`UPDATE users SET rev = rev + 1, seen = ?1, sync = json_set(json_patch(COALESCE(sync, '{}'), ?2), ?5, json_array(?6, rev + 1))
+      WHERE id = ?3 AND rev >= ?4 AND COALESCE(json_extract(sync, ?5 || '[0]'), 0) < ?6
+        AND NOT EXISTS (SELECT 1 FROM items WHERE uid = ?3 AND rev > ?4 AND k IN (SELECT value FROM json_each(?7)))`).bind(now, JSON.stringify(patch), uid, since, `$.d."${body.dev}"`, body.n, JSON.stringify(items.map(i => i.k).concat(done))));
   } else {
     // Was kennt dieses Gerät? Was es zuletzt geholt hat. Lädt es gleich danach denselben Schlüssel hoch, hat es das Geholte nicht übernommen,
     // weil es selbst etwas geändert hatte: dann zählt der Stand davor.
     const s = (note.s || {})[user.th.slice(0, 12)], knows = s ? now - s[2] < INSIST ? Math.min(s[0], s[1]) : s[0] : Number.MAX_SAFE_INTEGER;
     stmts.push(db.prepare(`UPDATE users SET rev = rev + 1, seen = ?1, sync = json_patch(COALESCE(sync, '{}'), json_object('m', ?2,
         's', CASE WHEN ?3 IS NULL THEN json('{}') ELSE json_object(?3, json_array(CASE WHEN rev = ?4 THEN rev + 1 ELSE ?4 END, ?5, ?6)) END,
-        'o', json((SELECT json_group_object(k, rev) FROM items WHERE uid = ?7 AND rev > ?8 AND k IN (SELECT value FROM json_each(?9))
-          AND k NOT IN (SELECT key FROM json_each(COALESCE(users.sync, '{}'), '$.o'))))))
-      WHERE id = ?7`).bind(now, mark, s ? user.th.slice(0, 12) : null, s ? s[0] : 0, s ? s[1] : 0, s ? s[2] : 0, uid, knows, keys));
+        'o', json((SELECT json_group_object(i.k, json_insert(CASE WHEN json_array_length(e.value) > 7 THEN json_remove(e.value, '$[0]') ELSE COALESCE(e.value, '[]') END, '$[#]', i.rev))
+          FROM items i LEFT JOIN json_each(COALESCE(users.sync, '{}'), '$.o') e ON e.key = i.k WHERE i.uid = ?7 AND i.rev > ?8 AND i.k IN (SELECT value FROM json_each(?9))))))
+      WHERE id = ?7`).bind(now, mark, s ? user.th.slice(0, 12) : null, s ? s[0] : 0, s ? s[1] : 0, s ? s[2] : 0, uid, knows, JSON.stringify(items.map(i => i.k))));
   }
   // mehrere Zeilen je Anweisung (höchstens 100 Parameter je Abfrage); geschrieben wird nur, wenn die Sendung angenommen ist (Marke). Die Zeit
   // eines Eintrags ist die der Änderung: das Gerät sagt, wie lange sie her ist, seine Uhr darf falsch gehen.
