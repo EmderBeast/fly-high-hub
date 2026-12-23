@@ -174,7 +174,12 @@ const konto = (u, len = 100, uid = "555") => call(client, "/api/client/konto", {
   await seq(20, i => hit({ e: "erfunden" + i, p: "wiki/home" })); await hit({ p: "wiki/home" });
   ok(n(`SELECT COUNT(*) AS n FROM stat_days`) === rows && get("pv") === 3, "Tagesgrenze erreicht: keine neuen Schlüssel mehr, bekannte zählen weiter");
   const all = await call(stats, "/api/stats/sum?days=1", { method: "GET", h: cook("BOSS") }); ok(all.s === 200 && !JSON.stringify(all.j).includes("#n") && all.j.rows.length === rows - 1, "die Übersicht zeigt nur echte Schlüssel");
-  await seq(80, i => hit({ p: "cc" }, "2001:db8:1:2::" + i.toString(16))); ok(get("pg:cc") === 0 && get("pv") === 63, `ein IPv6-Anschluss zählt zusammen (${get("pv")})`); }
+  await seq(80, i => hit({ p: "cc" }, "2001:db8:1:2::" + i.toString(16))); ok(get("pg:cc") === 0 && get("pv") === 63, `ein IPv6-Anschluss zählt zusammen (${get("pv")})`);
+  // ein Anschluss, der eine Stunde lang jede Minute 60 neue Besuche meldet: geschriebene Zeilen sind am Tag knapp
+  raw.exec(`DELETE FROM stat_days`); const real = Date.now, t0 = Math.floor(real() / 36e5) * 36e5 + 1000, sum = () => n(`SELECT COALESCE(SUM(n), 0) AS n FROM stat_days WHERE k != '#n'`);
+  for (let m = 0; m < 59; m++) { Date.now = () => t0 + m * 6e4; await seq(60, () => hit({ p: "wiki/home", v: 1, s: "discord", l: "de", d: 1, n: 1, a: 1 }, "1.1.1.9")); }
+  const one = sum(); await hit({ p: "wiki/home" }, "1.1.1.8"); const other = sum() - one; Date.now = () => t0 + 36e5; await hit({ p: "wiki/home" }, "1.1.1.9"); const later1 = sum() - one - other; Date.now = real;
+  ok(one <= 1500 && one > 1000 && other === 2 && later1 === 2, `je Anschluss höchstens 1500 Zeilen in der Stunde (${one}), andere zählen weiter (${other}), in der nächsten Stunde geht es weiter (${later1})`); }
 
 // ---------- Meldungen in der Community ----------
 { fresh(); const C = (u, m, p, b) => call(com, "/api/com/" + p, { method: m, h: u ? cook(u) : {}, body: b });

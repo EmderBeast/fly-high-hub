@@ -30,7 +30,9 @@ const ORIGINS = /^https:\/\/([\w-]+\.)?fly-high-hub\.pages\.dev$|^https:\/\/fly-
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS stat_days (day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, k))`
 ];
-const PER_MIN = 60;   // höchstens so viele Meldungen je Anschluss und Minute (nur im Speicher, nie gespeichert)
+// Grenzen je Anschluss, nur im Speicher der Instanz und nie gespeichert: 60 Meldungen in der Minute und 1500 geschriebene Zeilen in der
+// Stunde (ein Aufruf schreibt 2, ein neuer Besuch bis zu 12, und am Tag sind es für den ganzen Hub 100.000)
+const MIN = { ms: 6e4, max: 60, t: 0, by: new Map() }, HOUR = { ms: 36e5, max: 1500, t: 0, by: new Map() };
 const PER_DAY = 5000;   // so viele verschiedene Schlüssel je Tag (üblich sind ein paar hundert). Danach zählen nur noch bekannte weiter
 
 const ensure = tables(SCHEMA);
@@ -49,13 +51,10 @@ function pageKey(p) {
   return parts.slice(0, 2).join("/");
 }
 
-const recent = new Map(); let recentMin = 0;
-function tooMany(req) {
-  const m = Math.floor(Date.now() / 60000);
-  if (m !== recentMin) { recent.clear(); recentMin = m; }
-  const ip = netOf(req.headers.get("cf-connecting-ip")), n = (recent.get(ip) || 0) + 1;
-  recent.set(ip, n);
-  return n > PER_MIN;
+function tooMany(W, ip, n) {
+  const t = Math.floor(Date.now() / W.ms); if (t !== W.t) { W.by.clear(); W.t = t; }
+  const sum = (W.by.get(ip) || 0) + n; if (sum > W.max) return true;
+  W.by.set(ip, sum); return false;
 }
 
 async function hit(req, env) {
@@ -63,7 +62,7 @@ async function hit(req, env) {
   const o = req.headers.get("origin"), ref = req.headers.get("referer") || "";
   if (o ? !ORIGINS.test(o) : !ORIGINS.test(ref.replace(/^(https?:\/\/[^/]+).*$/, "$1"))) return none();
   if (BOTS.test(req.headers.get("user-agent") || "")) return none();
-  if (tooMany(req)) return none();
+  const ip = netOf(req.headers.get("cf-connecting-ip")); if (tooMany(MIN, ip, 1)) return none();
   let b; try { b = JSON.parse(await readText(req, 2000)); } catch (e) { return none(); }
   if (!b || typeof b !== "object") return none();
   const keys = [], page = pageKey(b.p);
@@ -80,6 +79,7 @@ async function hit(req, env) {
       if (b.n) keys.push("new");
     }
   }
+  if (tooMany(HOUR, ip, keys.length)) return none();
   const db = env.ACCOUNTS_DB, day = new Date().toISOString().slice(0, 10);
   await ensure(db);
   // "#n" ist die Zahl der heute angelegten Schlüssel: neu ist, was nach dem Zählen bei 1 steht
