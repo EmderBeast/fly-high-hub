@@ -71,6 +71,49 @@ const borrowed = S.scanText(F.match({ home, away: npcAway, rallies: [[{ court: P
 ok(borrowed.keys.includes("c5501:S3") && !borrowed.keys.some((k) => k.endsWith(":bench")), "Computer-Gegner benutzt die Nummern einer Karte, die bei mir auf der Bank sitzt: kein Bank-Beleg");
 const debuff = S.scanText(F.match({ pvp: 21, home, away, rallies: [[{ court: PLAY, hits: PLAY, cast: [[55012111, 14]], buffs: [[55014116, 15], [55013111, "T", 0]] }]] }));
 ok(debuff.keys.includes("c5501:S4:bench") && debuff.keys.includes("c5501:S3:bench") && !debuff.keys.includes("c5501:S2:bench"), "gegen echte Spieler: Buff auf dem Gegner und Team-Buff der eigenen Seite zählen, ein Skill-Einsatz des Gegners nicht");
+// ---------- bleibt der Effekt nach dem Wechsel? (22.12.2026) ----------
+{
+  const LASTING = JSON.parse(fs.readFileSync(new URL("./lasting.json", import.meta.url), "utf8"));
+  ok(JSON.stringify(S.LASTING) === JSON.stringify(LASTING), "scan.cjs trägt dieselbe Liste der dauerhaften Effekte wie tools/tests/lasting.json (node tools/tests/lasting.cjs)");
+  const by = new Map(LIST.items.map((x) => [x.k, x]));
+  ok(Object.keys(LASTING.buffs).every((k) => ["out", "lib"].every((s) => by.get(`${k}:${s}`)?.how)) && by.get("b1001:lib")?.t === "l" && by.get("b1001:out")?.t === "u" && !by.has("b1213:out"),
+    "jeder dauerhafte Effekt hat einen Test für Auswechslung und Libero-Wechsel mit Anleitung; Effekte, die nur einen Ballwechsel halten, nicht");
+  const A = [0, 1, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18], B = [0, 7, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18], LIB = [0, 6, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18];
+  const mine = [1001, 5702, 5701, 1102, 1103, 1104, 1105, 1106], opp = [1601, 1301, 1201, 1704, 2707, 2711, 1109];
+  const BUFF = 57021131;                                 // Hirugami S1: Koreis Block-Ult -4
+  const first = { round: 1, idx: 1, setup: A }, give = { round: 1, idx: 20, hits: [2], buffs: [[BUFF, 2, 0, 1]] };
+  const second = (court, subs, more = {}) => [{ round: 2, idx: 1, setup: court, subs, ...more }, { round: 2, idx: 20, hits: [2] }];
+  const state = (rally2, extra = {}) => { const r = S.scanText(F.match({ home: mine, away: opp, rallies: [[first, give], rally2], ...extra }));
+    return { keys: r.keys.filter((k) => /:(out|lib)$/.test(k)), own: r.own.filter((k) => /:(out|lib)$/.test(k)) }; };
+  const stays = state(second(B, [[1, 7]]));
+  ok(stays.keys.join() === "c5702:S1:out" && stays.own.join() === "c5702:S1:out", "Auswechslung, der Effekt bleibt beim Mitspieler: belegt \":out\", als eigener");
+  ok(state(second(B, [[1, 7]], { buffs: [[BUFF, 2, 0, 0]] })).keys.join() === "c5702:S1:out", "Auswechslung, das Spiel nimmt den Effekt weg: ebenfalls belegt");
+  ok(state(second(LIB, [[1, 6]])).keys.join() === "c5702:S1:lib", "Libero-Wechsel zählt als \":lib\"");
+  ok(state([{ round: 2, idx: 1, setup: B, subs: [[1, 7]] }]).keys.length === 0, "ohne Ballkontakt nach dem Wechsel sagt das Match nichts");
+  ok(state(second(A, [])).keys.length === 0, "ohne Wechsel kein Beleg");
+  const two = [first, { ...give, buffs: [[BUFF, 2, 0, 1], [BUFF, 3, 0, 1]] }];
+  ok(!S.scanText(F.match({ home: mine, away: opp, rallies: [two, second(B, [[1, 7]], { buffs: [[BUFF, 2, 0, 0]] })] })).keys.includes("c5702:S1:out"), "beim einen Mitspieler weg, beim anderen nicht: kein Beleg, das liest ein Mensch");
+  const on = S.scanText(F.match({ home: mine, away: opp, rallies: [[first, give]] }));
+  ok(on.armed.includes("c5702:S1") && !on.keys.includes("c5702:S1:out"), "der Effekt liegt beim Mitspieler und die Karte steht: bereit zum Wechseln");
+  const back = { round: 1, idx: 1, setup: LIB }, later = (rally, setup, subs = []) => [{ round: rally, idx: 1, setup, subs }, { round: rally, idx: 20, hits: [2] }];
+  const early = S.scanText(F.match({ home: mine, away: opp, rallies: [[back, give], later(2, A), later(3, LIB, [[1, 6]])] }));
+  ok(!early.keys.includes("c5702:S1:lib"), "der Libero stand schon da, als der Skill kam: ein späterer Tausch belegt nichts");
+  const friend = state(second(B, [[1, 7]]), { pvp: 21, home: opp, away: mine });
+  ok(friend.own.length === 0, "im Freundesteam gibt es dafür keine Punkte (kein Wechsel steuerbar)");
+}
+// ---------- nur im Club Contest? (23.12.2026) ----------
+{
+  const { classify } = require("./cc_only.cjs");
+  const m = (pvp, keys, at = 3) => ({ pvp, on: [5003, 1101], keys, first: Object.fromEntries(keys.map((k) => [k, at])) });
+  const games = [...Array(6)].map(() => m(21, ["c1101:S1"]));
+  const late = [...games, m(9, ["c5003:S4"], 24), m(9, ["c5003:S4"], 17), m(9, ["c5003:S4"], 30)];
+  ok(classify(late).only.join() === "c5003:S4", "in 6 Freundschaftsspielen nie, im Club Contest erst spät: nur dort");
+  ok(classify([...late, m(21, ["c5003:S4"], 8)]).only.length === 0, "einmal im Freundschaftsspiel gesehen: offen");
+  const few = classify([m(21, []), m(9, ["c5003:S4"], 24), m(9, ["c5003:S4"], 20), m(9, ["c5003:S4"], 22)]);
+  ok(!few.only.length && few.unclear.join() === "c5003:S4", "zu wenige Freundschaftsspiele mit der Karte: unklar, nicht gesperrt");
+  const early = classify([...games, m(9, ["c5003:S4"], 2), m(9, ["c5003:S4"], 4), m(9, ["c5003:S4"], 3)]);
+  ok(!early.only.length && !early.unclear.length, "im Club Contest schon früh zu sehen: offen");
+}
 // genaue Zuordnung laut Spieltabellen (IDMAP): das Ziffernmuster stimmt nicht bei jeder Karte
 const korai = S.scanText(F.match({ home: [5701, 1109, 5301], away, rallies: [[{ court: PLAY, hits: PLAY, cast: [57016111, 57015111, 11091111, 53015411], buffs: [57018121, 11091111, 52011151] }]] }));
 ok(korai.keys.includes("c5701:R2") && korai.keys.includes("c5701:R4") && korai.keys.includes("c5701:S4"), "Korai SP: Resonanz 2/4 liegen auf 57016/57018, 57015 gehört zu Skill 4");

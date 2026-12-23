@@ -18,9 +18,14 @@ const create = (pvp, home, away, { bonds, awayBonds, replay } = {}) =>
 // team 0 = Heim, 1 = Gast). Ohne Angabe ist es Spieler 0 (Heim), wie in echten Paketen, in denen die 0 weggelassen wird.
 const who = (x) => (Array.isArray(x) ? x : [x, 0]);
 const castOf = (x) => { const [id, p] = who(x); return B(2, cat(V(1, id), p ? V(2, p) : [])); };
-const buffOf = (x) => { const [id, p, t] = who(x); return B(1, cat(p === "T" ? B(1, cat(V(1, 1), t ? V(2, t) : [])) : p ? B(1, V(2, p)) : [], V(2, id))); };
+const buffOf = (x) => { const [id, p, t, n] = who(x); return B(1, cat(p === "T" ? B(1, cat(V(1, 1), t ? V(2, t) : [])) : p ? B(1, V(2, p)) : [], V(2, id), n ? V(3, n) : [])); };
 // ready/expired = Ultimate wird bereit / verfällt, ohne Einsatz
-const frame = ({ court = [], cast = [], buffs = [], failed = [], cd = [], hits = [], ready = [], expired = [] }) => cat(
+// Für "bleibt der Effekt nach dem Wechsel?": round = Ballwechsel (Satz 1), idx = frame_index, setup = player_ids auf dem Feld
+// beim Aufstellungsbild (alle anderen tragen clear_curve), subs = [[raus, rein]], Buffs mit Zähler als [id, player_id, 0, n]
+const frame = ({ court = [], cast = [], buffs = [], failed = [], cd = [], hits = [], ready = [], expired = [], round, idx, setup, subs = [] }) => cat(
+  idx ? V(1, idx) : [], round ? cat(V(8, 1), V(9, round)) : [],
+  setup ? Array.from({ length: 26 }, (_, p) => B(3, cat(V(1, p), setup.includes(p) ? [] : V(7, 1)))) : [],
+  subs.length ? B(4, B(2, cat(subs.map(([off, on]) => cat(V(1, on), V(2, off)))))) : [],
   court.map((p) => B(3, V(1, p))),
   hits.length ? B(5, cat(hits.map((p) => B(6, V(1, p))))) : [],
   cast.length || failed.length || cd.length || ready.length || expired.length ? B(11, cat(ready.map((id) => B(1, V(1, id))), expired.map((id) => B(5, V(1, id))), cast.map(castOf), failed.map((id) => B(3, V(1, id))), cd.map((id) => B(9, V(1, id))))) : [],
