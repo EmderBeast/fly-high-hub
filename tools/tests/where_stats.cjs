@@ -6,7 +6,7 @@
 //   fr/cr = mittlerer Ballwechsel (ab Einwechslung), in dem er sich zum ersten Mal zeigte (0 = nie)
 "use strict";
 const fs = require("fs"), path = require("path");
-const { read } = require("./cc_only.cjs");
+const { read, SHORT } = require("./cc_only.cjs");
 
 const FRIEND = 21, CC = 9;
 
@@ -33,6 +33,23 @@ function stats(matches, items) {
   return out;
 }
 
+// Wo spielt man den Test? Aus den Zahlen [F, f, C, c, fr, cr] und dem Skilltext. null = beides (ein Freundschaftsspiel reicht).
+//   wh: "cc" muss im CC, "f" muss gegen Freunde, "bc"/"bf" geht beides, aber eins ist besser. why: Grund (Texte im Client und Hub)
+// "Muss" nur mit einem festen Grund: cc, wenn er sich erst nach mehr Ballwechseln zeigt, als ein Spiel bis 5 hat; f, wenn die
+// eigene Seite Punkte verlieren oder zurückliegen muss und er sich im CC nie gezeigt hat. Sonst nur Empfehlung.
+const MIN = 5, MANY = 10, SEEN = 3;
+const LOSE = /when your side (is behind|loses a point|concedes)|if your (side|team) is behind|when your side loses|match point for the opponent|when an opponent scores|when your side'?s? .{0,30}concede/i;
+function place(n, desc) {
+  const lose = LOSE.test(desc || "");
+  if (!n) return lose ? { wh: "bf", why: "lose" } : null;
+  const [F, f, C, c, , cr] = n, rf = F ? f / F : 0, rc = C ? c / C : 0;
+  if (F >= MIN && !f && c >= SEEN && cr > SHORT) return { wh: "cc", why: "long" };
+  if (lose && C >= MANY && !c && f >= SEEN) return { wh: "f", why: "lose" };
+  if (F >= MIN && C >= MIN && c >= SEEN && rc >= 2 * rf) return { wh: "bc", why: "cc" };
+  if (F >= MIN && C >= MIN && f >= SEEN && rf >= 2 * rc) return { wh: "bf", why: lose ? "lose" : "friend" };
+  return lose ? { wh: "bf", why: "lose" } : null;
+}
+
 async function main(argv) {
   const out = argv.indexOf("--out") >= 0 ? argv.splice(argv.indexOf("--out"), 2)[1] : path.join(__dirname, "where.json");
   const items = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "client", "tests", "list.json"), "utf8")).items;
@@ -44,9 +61,16 @@ async function main(argv) {
   matches.length = 0; matches.push(...one.values());
   const n = (pvp) => matches.filter((m) => m.pvp === pvp).length;
   const k = stats(matches, items);
-  fs.writeFileSync(out, JSON.stringify({ matches: matches.length, friend: n(FRIEND), cc: n(CC), k }) + "\n");
-  console.log(`${matches.length} Matches (${n(FRIEND)} Freundschaftsspiele, ${n(CC)} Club Contest), ${Object.keys(k).length} Tests mit Zahlen -> ${out}`);
+  // Gegenprobe zum Filter "nur offene Teile": wie viele Karten-Auftritte, und wie vielen fehlte etwas
+  const open = { cards: 0, noS: 0, noR2: 0, noR4: 0 };
+  for (const m of matches) {
+    const parts = new Map();
+    for (const a of m.able || []) { const [c, p] = a.split(":"); (parts.get(c) || parts.set(c, new Set()).get(c)).add(p); }
+    for (const c of parts.values()) { open.cards++; if (!["S1", "S2", "S3", "S4"].every((p) => c.has(p))) open.noS++; if (!c.has("R2")) open.noR2++; if (!c.has("R4")) open.noR4++; }
+  }
+  fs.writeFileSync(out, JSON.stringify({ matches: matches.length, friend: n(FRIEND), cc: n(CC), open, k }) + "\n");
+  console.log(`${matches.length} Matches (${n(FRIEND)} Freundschaftsspiele, ${n(CC)} Club Contest), ${Object.keys(k).length} Tests mit Zahlen, offen ${JSON.stringify(open)} -> ${out}`);
 }
 
-module.exports = { stats };
+module.exports = { stats, place };
 if (require.main === module) main(process.argv.slice(2));

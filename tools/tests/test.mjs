@@ -117,6 +117,19 @@ ok(debuff.keys.includes("c5501:S4:bench") && debuff.keys.includes("c5501:S3:benc
   const early = classify([...games, m(9, ["c5003:S4"], 2), m(9, ["c5003:S4"], 4), m(9, ["c5003:S4"], 3)]);
   ok(!early.only.length && !early.unclear.length, "im Club Contest schon früh zu sehen: offen");
 }
+// ---------- CC oder Freunde je Test (23.12.2026) ----------
+{
+  const { stats, place } = require("./where_stats.cjs");
+  const items = [{ k: "c1:S1", t: "s", c: 1 }, { k: "b5", t: "b", cs: [1, 2] }];
+  const got = stats([{ pvp: 21, on: [1, 2], able: ["c1:S1"], keys: ["c1:S1"], first: { "c1:S1": 3 }, entered: { 1: 2 } }, { pvp: 9, on: [1], able: [], keys: [], first: {}, entered: {} }], items);
+  ok(JSON.stringify(got) === '{"c1:S1":[1,1,0,0,2,0],"b5":[1,0,0,0,0,0]}', "gezählt nur, wo die Karte den Teil offen hat bzw. alle Partner stehen, Ballwechsel ab Einwechslung");
+  const w = (n, d = "") => { const r = place(n, d); return r ? r.wh + " " + r.why : "both"; };
+  ok(w([10, 0, 20, 5, 0, 14]) === "cc long", "gegen Freunde nie, im CC erst nach mehr als 9 Ballwechseln: muss CC");
+  ok(w([10, 0, 20, 15, 0, 1]) === "bc cc", "gegen Freunde nie, im CC gleich zu sehen: nur Empfehlung CC");
+  ok(w([10, 8, 20, 0, 2, 0], "When your side is behind, x") === "f lose", "nur beim Zurückliegen und im CC nie: muss gegen Freunde");
+  ok(w([10, 8, 20, 0, 2, 0], "When X spikes") === "bf friend", "im CC nie, ohne festen Grund: nur Empfehlung");
+  ok(w([10, 8, 20, 16, 1, 1]) === "both" && w([2, 0, 20, 16, 0, 1]) === "both" && w(undefined) === "both", "beides ähnlich oder zu wenig Zahlen: beides");
+}
 // genaue Zuordnung laut Spieltabellen (IDMAP): das Ziffernmuster stimmt nicht bei jeder Karte
 const korai = S.scanText(F.match({ home: [5701, 1109, 5301], away, rallies: [[{ court: PLAY, hits: PLAY, cast: [57016111, 57015111, 11091111, 53015411], buffs: [57018121, 11091111, 52011151] }]] }));
 ok(korai.keys.includes("c5701:R2") && korai.keys.includes("c5701:R4") && korai.keys.includes("c5701:S4"), "Korai SP: Resonanz 2/4 liegen auf 57016/57018, 57015 gehört zu Skill 4");

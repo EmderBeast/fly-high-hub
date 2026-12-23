@@ -97,7 +97,10 @@ async function read(file, matches, rate = 0) {
   let cur = null, lu = null, bytes = 0, lines = 0;
   const start = Date.now();
   const flush = () => { if (cur && lu) matches.push(match(cur, lu)); cur = null; lu = null; };   // id = Aufstellungs-Paket, gegen Kopien derselben Aufnahme
-  for await (const line of readline.createInterface({ input: fs.createReadStream(file, { encoding: "utf8" }), crlfDelay: Infinity })) {
+  let input = fs.createReadStream(file);
+  if (file.endsWith(".gz")) input = input.pipe(zlib.createGunzip());
+  input.setEncoding("utf8");
+  for await (const line of readline.createInterface({ input, crlfDelay: Infinity })) {
     bytes += line.length + 1;
     if (rate && ++lines % 100 === 0) { const wait = bytes / rate * 1000 - (Date.now() - start); if (wait > 0) await new Promise((r) => setTimeout(r, wait)); }
     let o; try { o = JSON.parse(line); } catch (e) { continue; }
