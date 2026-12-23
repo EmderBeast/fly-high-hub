@@ -20,7 +20,7 @@ module.exports = (HUB) => {
   // ---------- CC ----------
   const per = {}; for (const reg of ["gl", "jp"]) for (const x of R.cc[reg] || []) (per[x.id] = per[x.id] || []).push([reg, x]);
   for (const [id, list] of Object.entries(per)) {
-    const L = [`Resonance steps of ${nm(id)} in Club Contest (simulator ${R.ver}, ${R.date}). Measured in his OWN best team from the tier list; only his skill levels go down, his team mates stay max. Step = sum of his skill levels (R1 = 4 = all skills on 1, R2 = 6, R3 = 8, R4 = 10, R5 = 12, R6 = 14 = max). "% of max" = score of his team in % of its score with max skills; "enough" = first step with at least ${R.rule.cc.enough} % of max.`];
+    const L = [`Resonance steps of ${nm(id)} in Club Contest (simulator ${R.ver}, ${R.date}). Measured in his OWN best team from the tier list; only his skill levels go down, his team mates stay max. Step = sum of his skill levels (R1 = 4 = all skills on 1, R2 = 6, R3 = 8, R4 = 10, R5 = 12, R6 = 14 = max). Copies in total: R1 1, R2 3, R3 5, R4 7, R5 9, R6 11 (one more copy = one skill level). "% of max" = score of his team in % of its score with max skills; "enough" = first step with at least ${R.rule.cc.enough} % of max.`];
     for (const [reg, x] of list) {
       const G = reg === "jp" ? "JP" : "Global";
       L.push(`${G} verdict: ${verdict(x)}.` + (x.flat ? (() => { const l6 = x.lv[x.lv.length - 1], own = (l6.top || []).find((t) => t[0] === +id), top = (l6.top || []).find((t) => t[0] !== +id);

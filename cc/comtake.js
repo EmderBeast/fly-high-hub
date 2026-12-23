@@ -20,7 +20,7 @@
   }
   const verNow = () => { const b = document.querySelector('[data-ver].on'); return b && /^j/i.test(b.dataset.ver || '') ? 'jp' : 'gl'; };
   // das Konto: aktives Profil ohne die anderen Team-Tabs
-  function snapOf(A) { const S = A.S, pr = A.clone(S.profiles[S.prof]); pr.teams = [{ name: S.teamName, team: A.clone(S.team) }]; pr.cur = 0; return pr; }
+  function snapOf(A) { const S = A.S, pr = A.clone(S.profiles[S.prof]); pr.teams = [{ name: S.teamName, team: A.clone(S.team) }]; pr.cur = 0; if (pr.own) delete pr.own.teams; return pr; }
 
   // ---- 1) Teilen / um Hilfe fragen
   function share() {
@@ -107,6 +107,6 @@
     take();
   }
   addEventListener('storage', e => { if (C() && e.key === C().WANT && e.newValue) take(); });
-  window.HFHComTake = { take, headsOf };
+  window.HFHComTake = { take, headsOf, snapOf };
   if (document.readyState === 'complete') setTimeout(start, 350); else addEventListener('load', () => setTimeout(start, 350));
 })();

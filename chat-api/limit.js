@@ -19,12 +19,17 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS rate_limits_ends ON rate_limits(ends)`,
   `CREATE TABLE IF NOT EXISTS rate_salt (day INTEGER PRIMARY KEY, s TEXT NOT NULL)`
 ];
+// Tageszahlen anderer Dienste, die nach einer Frist weg müssen: [Tabelle, Tage]. Gelöscht wird hier mit, weil dieser Weg jeden Tag
+// läuft, auch wenn der Dienst selbst gerade nichts Neues bekommt.
+const KEEP = [["csp_reports", 30]];
 // Einmal am Tag je Instanz: Tabellen anlegen und Abgelaufenes löschen. Gemerkt wird nur, dass es geklappt hat, nie das laufende
 // Versprechen: schlägt es fehl, versucht es der nächste Aufruf wieder, und niemand wartet auf einen fremden, abgebrochenen Aufruf.
 let ready = 0;
 async function ensure(db) {
   const now = Date.now(), day = Math.floor(now / DAY); if (ready === day) return;
   await db.batch([...SCHEMA.map(s => db.prepare(s)), db.prepare(`DELETE FROM rate_salt WHERE day < ?`).bind(day), db.prepare(`DELETE FROM rate_limits WHERE ends <= ?`).bind(now)]);
+  for (const [t, days] of KEEP) await db.prepare(`DELETE FROM ${t} WHERE day <= ?`).bind(new Date(now - days * DAY).toISOString().slice(0, 10)).run()
+    .catch(e => { if (!/no such table/.test(e && e.message)) console.log(`[limit] ${t} nicht aufgeräumt: ${e && e.message}`); });   // die Tabelle legt erst der Dienst an
   ready = day;
 }
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");

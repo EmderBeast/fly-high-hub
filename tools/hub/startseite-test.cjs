@@ -5,6 +5,7 @@
    - die Seite ist kurz: Banner mit 30 Spielern zeigen nur ein paar Köpfe und „+ n weitere“, lange Event-Listen klappen auf Klick auf
    - nichts fehlt: Kategorien, Willkommensvideo, Client, App, Events, Banner, Neuigkeiten, Discord
    - Namen in „Jetzt“ und „Als Nächstes“ stehen ganz da (der Zusatz sagt, welche Karte es ist), Angepinntes ist eine Zeile
+   - ein Auswahl-Banner (27 SP, eine davon frei wählbar) steht als Auswahl da und nicht als Rerun seiner ersten Karte; der Klick führt auf „Welche SP soll ich nehmen?“
    - nichts ist breiter als der Bildschirm (Handy, Tablet, PC), Text und Figur im Kopf liegen nicht übereinander, am Handy steht die App vor dem Client
    - fette Schrift: überall steht eine Schrift mit echten Fettschnitten vorn (auf Windows verschmierte sonst alles Fette) */
 "use strict";
@@ -25,6 +26,7 @@ const messen = () => {
   const tiles = $$(".wk-tile").filter(vis), by = re => tiles.find(t => re.test(t.getAttribute("href") || "")), first = s => { const e = $(s); return vis(e) ? box(e) : null; };
   const img = $(".wk-hero-img"), text = [...document.querySelectorAll("#tab-wiki .wk-hero-t h1, #tab-wiki .wk-hero-t p, #tab-wiki .wk-hero-n > *")].filter(vis).map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); });
   return {
+    auswahl: $$(".wk-on .wn-row").filter(e => /Supreme Select|Auswahlrekrutierung|supremo selecto|suprême sélectif|Recrutamento Supremo/.test(e.textContent)).map(e => ({ t: e.textContent.replace(/\s+/g, " ").trim(), b: e.querySelector("b").textContent, n: e.querySelectorAll("img").length, href: e.getAttribute("href"), tag: !!e.querySelector(".wn-tag"), oben: e.target === "_top", kurz: [...e.querySelectorAll("b, small")].some(x => x.scrollWidth > x.clientWidth + 1) }))[0] || null,
     namen: $$(".wk-week .wn-n b").length, kurz: $$(".wk-week .wn-n b, .wk-week .wn-n small").filter(e => vis(e) && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
     h: document.documentElement.scrollHeight, W, ueber: document.documentElement.scrollWidth - W,
     raus: [...new Set($$(".wk-panel *, .wk-hero *").filter(e => { if (!vis(e) || getComputedStyle(e).position === "absolute") return false; const p = e.closest(".wk-panel, .wk-hero").getBoundingClientRect(), r = e.getBoundingClientRect(); return r.right > p.right + 1 || r.right > W + 1; }).map(e => e.className || e.tagName))].slice(0, 5),
@@ -63,6 +65,7 @@ const fehlend = t => Object.entries(t).filter(([, s]) => { const e = document.qu
     ok(m.ueber <= 0 && !m.raus.length, "1280: nichts ragt aus seinem Kasten " + m.raus.join(", "));
     ok(!m.kopf, "1280: Text und Figur im Kopf liegen nicht übereinander");
     ok(m.namen > 5 && !m.kurz.length, `1280: alle ${m.namen} Namen bei den Bannern stehen ganz da ${m.kurz.join(", ")}`);
+    const a = m.auswahl; ok(a && /27 SPs/.test(a.t) && !/HINATA|KENMA/i.test(a.t) && !a.tag && a.n >= 3 && a.n <= 5 && a.href === "/#me/pick" && a.oben && !a.kurz, `1280: das Auswahl-Banner steht als Auswahl da (${a ? `${a.t}, ${a.n} Köpfe → ${a.href}` : "fehlt"})`);
     const such = await p.evaluate(() => { const l = document.getElementById("searchLbl"); return { da: l.offsetParent !== null, w: l.clientWidth, voll: l.scrollWidth <= l.clientWidth + 1 }; });
     ok(!such.da || such.voll || such.w >= 60, `1280: das Suchfeld oben ist lesbar (${such.da ? such.w + " Pixel Text" : "nur Lupe"})`);
     // Lange Event-Liste: erst fünf je Server, auf Klick alle
@@ -96,7 +99,8 @@ const fehlend = t => Object.entries(t).filter(([, s]) => { const e = document.qu
     const { p, f, m } = await open(w, h, handy); ok(m.ueber <= 0 && !m.raus.length, `${w}: nichts ragt aus seinem Kasten ${m.raus.join(", ")}`); ok(!m.kopf, `${w}: Text und Figur im Kopf liegen nicht übereinander`);
     if (w === 1920) ok(!(await f.evaluate(fehlend, m.teile)).length, "1920: nichts fehlt"); await p.context().close(); } };
   const sprachen = async () => { for (const l of ["de", "es", "fr", "pt"]) {
-    const { p, m } = await open(390, 844, true, { "hfh:lang": l === "de" ? "de" : "en", "hfhtools:lang": l }); ok(m.ueber <= 0 && !m.raus.length && !m.kopf && m.tiles === 9, `${l}: passt auf das Handy ${m.raus.join(", ")}`); await p.context().close(); } };
+    const { p, m } = await open(390, 844, true, { "hfh:lang": l === "de" ? "de" : "en", "hfhtools:lang": l }); ok(m.ueber <= 0 && !m.raus.length && !m.kopf && m.tiles === 9, `${l}: passt auf das Handy ${m.raus.join(", ")}`);
+    ok(m.auswahl && /27 SP/.test(m.auswahl.t) && !m.auswahl.tag && !m.auswahl.kurz, `${l}: Auswahl-Banner „${m.auswahl ? m.auswahl.t : "fehlt"}“ steht ganz da`); await p.context().close(); } };
   // „Franklin Gothic Medium“ gibt es auf Windows nur in einer Stärke: steht sie vorn, verdickt der Browser alles Fette selbst
   const schrift = async () => { const p = await (await b.newContext({ viewport: { width: 1280, height: 720 }, locale: "en-US", serviceWorkers: "block" })).newPage();
     for (const [hash, app] of [["wiki/players", "wiki"], ["cc/lineup", "cc"], ["peak/lineup", "peak"], ["scan/scan", "scan"]]) {

@@ -11,7 +11,7 @@ scenes.push({ say: "New to Haikyu Fly High? This is everything you need in your 
   { kind: "tag", x: 126, y: 540, text: "Haikyu Fly High · Global + Japan", at: 0.9 },
   { kind: "chip", x: 126, y: 660, head: "In this video", text: "Cards · lineup · modes · diamonds", color: "k", at: 1.8, anim: "up" },
   { kind: "card", x: 1250, y: 230, id: 1201, name: "OIKAWA", sub: "UR · AOBA JOHSAI", at: 0.4, rot: 3 }] });
-scenes.push({ say: "The cards. From weakest to strongest: R, SR, SSR, UR and SP. SP cards are the limited event versions, like Oikawa from School Festival, and they decide the top teams. Every extra copy of a card raises its resonance, up to resonance six, and resonance levels unlock extra effects.", els: [
+scenes.push({ say: "The cards. From weakest to strongest: R, SR, SSR, UR and SP. SP cards are the limited event versions, like Oikawa from School Festival, and they decide the top teams. Every extra copy of a card raises one skill by one level, two extra copies are one resonance step, up to resonance six, and resonance levels unlock extra effects.", els: [
   { kind: "tag", x: 120, y: 110, text: "1 · Cards" },
   { kind: "chip", x: 140, y: 260, head: "Rarity", text: "R → SR → SSR → UR → SP", atF: 0.05 },
   { kind: "chip", x: 140, y: 390, head: "SP", text: "limited event versions · top teams", color: "p", atF: 0.25 },

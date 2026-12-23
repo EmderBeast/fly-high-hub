@@ -59,7 +59,10 @@ export async function onRequest({ request, env }) {
 
   // Aus dem veröffentlichten Stand. Pages antwortet dort immer mit der ganzen Datei, deshalb hier zuschneiden (sonst kein Spulen).
   const res = await asset(request.method); if (!isFile(res)) return none(404, { "Cache-Control": "no-store" });
-  if (request.method === "HEAD") { const h = new Headers(res.headers); h.set("Accept-Ranges", "bytes"); h.set("X-Vid", "repo"); return none(200, h); }
+  if (request.method === "HEAD") {   // eigene Kopfzeilen wie bei GET: die Regeln für Seiten aus _headers (z. B. kein fremder Rahmen) gelten für Videos nicht
+    const n = res.headers.get("content-length"), h = headers(type, n, res.headers.get("etag"), "repo"); if (!n) h.delete("Content-Length");
+    return none(200, h);
+  }
   const buf = await res.arrayBuffer(), size = buf.byteLength, r = range(want, size), h = headers(type, size, res.headers.get("etag"), "repo");
   if (r === false) { h.set("Content-Range", `bytes */${size}`); h.delete("Content-Length"); return none(416, h); }
   if (!r) return new Response(buf, { status: 200, headers: h });

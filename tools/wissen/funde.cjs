@@ -7,7 +7,8 @@
 //   id      kurzer Name mit Bindestrichen, date = Tag der Prüfung
 //   title   die Frage, so wie Spieler sie stellen (englisch)
 //   answer  die Antwort in ein bis vier kurzen Sätzen, höchstens 420 Zeichen (steht auch im Prompt)
-//   sure    proven = in Mitschnitten gesehen oder im Spiel abgelesen, strong = gut gestützt, aber nicht bewiesen, table = nur Spieltabelle
+//   sure    proven = in Mitschnitten gesehen oder im Spiel abgelesen, strong = gut gestützt, aber nicht bewiesen, table = nur Spieltabelle,
+//           sim = im Simulator gemessen (Vergleiche und Empfehlungen, keine Spielregel)
 //   proof   worauf es sich stützt, mit Zahlen
 //   more    Einzelheiten, ein Satz je Punkt
 //   keys    weitere Suchwörter, auch deutsche. Die Testfragen NICHT hierher kopieren, sonst prüft der Test nichts.
@@ -20,6 +21,7 @@ const SURE = {
   proven: ["Proven.", ""],
   strong: ["Well supported by recorded matches, but not proven. Say so in the answer.", " (well supported, not proven)"],
   table: ["From the game tables, not seen in a recorded match yet. Say so in the answer.", " (from the game tables, not seen in a match yet)"],
+  sim: ["Measured in the simulator, not in recorded matches. Say so in the answer.", " (measured in the simulator)"],
 };
 const MONTH = "January February March April May June July August September October November December".split(" ");
 const day = (d) => `${+d.slice(8)} ${MONTH[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
@@ -32,7 +34,7 @@ module.exports = (dir) => {
     if (!/^\d{4}-\d\d-\d\d$/.test(f.date || "")) bad("date fehlt (JJJJ-MM-TT)");
     if (!/\?$/.test(f.title || "")) bad("title muss eine Frage sein");
     if (!f.answer || f.answer.length > 420) bad(`answer fehlt oder ist zu lang (${(f.answer || "").length} von 420 Zeichen)`);
-    if (!SURE[f.sure]) bad("sure muss proven, strong oder table sein");
+    if (!SURE[f.sure]) bad("sure muss proven, strong, table oder sim sein");
     if (!f.proof || !Array.isArray(f.more) || !f.keys) bad("proof, more oder keys fehlt");
     if (!Array.isArray(f.ask) || f.ask.length < 4 || new Set(f.ask).size !== f.ask.length) bad("mindestens vier verschiedene Testfragen (ask)");
     if (!f.must) bad("must fehlt");
