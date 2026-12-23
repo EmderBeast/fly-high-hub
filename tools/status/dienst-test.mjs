@@ -1,0 +1,249 @@
+// Test für die Statusseite, Teil Dienst: functions/api/status.js, functions/api/bot/alive.js, chat-api/status.js und das Zählen der
+// Fehler in functions/api/_middleware.js. Ohne Netz: D1 als node:sqlite (tools/client/d1.mjs), Seiten als Ersatz für ASSETS.
+// Aufruf: node tools/status/dienst-test.mjs
+import { readFileSync } from "node:fs";
+import { fakeD1, sha256 } from "../client/d1.mjs";
+import { onRequest as alive } from "../../functions/api/bot/alive.js";
+import { onRequest as schutz } from "../../functions/api/_middleware.js";
+import { SCHEMA } from "../../chat-api/status.js";
+
+let fails = 0; const ok = (c, m, more) => { console.log((c ? "ok   " : "FAIL ") + m + (c || more === undefined ? "" : "\n     " + JSON.stringify(more).slice(0, 900))); if (!c) fails++; };
+const MIN = 60e3, HOUR = 36e5, KEY = "k".repeat(32), ADMIN = "d999999999999999999", V = "4.63.322";
+const many = (n, f) => Promise.all(Array.from({ length: n }, (_, i) => f(i)));
+
+// Jede Instanz bei Cloudflare hat ihren eigenen Speicher. Ein Zusatz hinter dem Dateinamen lädt den Dienst frisch, ohne Zwischenspeicher.
+let inst = 0, worlds = 0; const fresh = async () => (await import("../../functions/api/status.js?i=" + ++inst)).onRequest;
+
+// ---------- eine kleine Welt: Datenbank, Seiten, Einstellungen ----------
+function world({ env = {}, files = {} } = {}) {
+  const d1 = fakeD1(), hits = [], no = ++worlds;   // eigene ETags je Welt: eine Instanz merkt sich, was sie gelesen hat
+  d1.fail.size = 100e6;
+  if (no > 1) SCHEMA.forEach(x => d1.raw.exec(x));   // der Dienst legt die Tabellen einmal je Instanz an, das prüft die erste Welt
+  const site = { "/": ["<html>", "h1"], "/cc/": [`x\nHFH.VERSION_CODE = {'a': 'b'};\nHFH.VERSION = '${V}';\n`, "c1-" + no], "/peak/": [`HFH.VERSION = '${V}';`, "p1-" + no],
+    "/sim/core/manifest.json": [JSON.stringify({ about: "x", version: V, calib: 51 }), "m1-" + no], ...files };
+  const ASSETS = { fetch: async req => {
+    const p = new URL(req.url).pathname, f = site[p]; hits.push(req.method + " " + p);
+    if (f instanceof Error) throw f;
+    return f ? new Response(req.method === "HEAD" ? null : f[0], { headers: f[1] ? { etag: `"${f[1]}"` } : {} }) : new Response("", { status: 404 });
+  } };
+  const e = { ACCOUNTS_DB: d1.db, HFH_BOT_KEY: KEY, ANTHROPIC_API_KEY: "test", CLIENT_ADMINS: ADMIN, ASSETS, ...env };
+  const w = { ...d1, env: e, site, hits,
+    get: async ({ f, h = {}, method = "GET", e: other = e } = {}) => {
+      const r = await (f || await fresh())({ env: other, request: new Request("https://x/api/status", { method, headers: h }) });
+      const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (x) {}
+      return { s: r.status, j, t, h: r.headers, p: j && j.parts ? Object.fromEntries(j.parts.map(p => [p.id, p])) : {} };
+    },
+    beat: async (body = {}, { h = { authorization: "Bearer " + KEY }, method = "POST" } = {}) => {
+      const r = await alive({ env: e, request: new Request("https://x/api/bot/alive", { method, headers: h, body: method === "GET" ? undefined : typeof body === "string" ? body : JSON.stringify({ v: "1.0", ...body }) }) });
+      return { s: r.status, j: await r.json() };
+    },
+    // so tun, als wäre so viel Zeit vergangen, ohne dass jemand etwas gemacht hat: alles Gespeicherte wird älter
+    later: ms => d1.raw.exec(`UPDATE status_note SET at = at - ${ms}; UPDATE status_log SET at = at - ${ms}`),
+    log: part => d1.raw.prepare(`SELECT part, state, code, at FROM status_log WHERE part = ? ORDER BY id`).all(part),
+    dump: () => ["status_note", "status_log", "status_err"].map(t => JSON.stringify(d1.raw.prepare(`SELECT * FROM ${t}`).all())).join("\n") };
+  return w;
+}
+const FULL = { sim: V, start: Date.now() - 5 * HOUR, jobs: { "match guess": Date.now() - 3 * MIN }, servers: [{ id: "gl", up: true }, { id: "jp", up: true }] };
+const st = p => p && p.state + "/" + p.code;
+
+// ---------- Anmeldung und Eingaben des Lebenszeichens ----------
+{ const w = world();
+  ok((await w.beat({}, { h: {} })).s === 401 && (await w.beat({}, { h: { authorization: "Bearer " + "x".repeat(32) } })).s === 401, "Lebenszeichen: ohne oder mit falschem Schlüssel abgelehnt");
+  ok((await w.beat({}, { method: "GET" })).s === 405, "Lebenszeichen: nur POST");
+  ok((await w.beat("{kaputt")).j.error === "bad_json" && (await w.beat("[1]")).j.error === "bad_json" && (await w.beat("null")).j.error === "bad_json" && (await w.beat("")).j.error === "bad_json", "Lebenszeichen: kaputte Eingaben abgelehnt");
+  ok((await w.beat({ v: undefined })).j.error === "bad_v" && (await w.beat({ v: "  " })).j.error === "bad_v" && (await w.beat({ v: { a: 1 } })).j.error === "bad_v", "Lebenszeichen: der Stand (v) ist Pflicht");
+  ok((await w.beat({ x: "y".repeat(30000) })).s === 413, "Lebenszeichen: riesige Eingabe abgelehnt");
+  ok((await w.get()).p.bot.code === "none", "abgelehnte Zeichen zählen nicht als Lebenszeichen");
+  w.fail.on = /./; const e = await w.beat({}); w.fail.on = null; ok(e.s === 500 && e.j.error === "server", "Lebenszeichen: Datenbank fällt aus, der Bot erfährt es", e);
+  ok((await alive({ env: {}, request: new Request("https://x/api/bot/alive", { method: "POST" }) })).status === 503, "Lebenszeichen: ohne Datenbank abgeschaltet");
+  const r = await w.beat({}); ok(r.s === 200 && JSON.stringify(r.j) === '{"ok":true}', "Lebenszeichen nur mit v: angenommen, Antwort {ok:true}", r);
+  const s = await w.get(); ok(st(s.p.bot) === "ok/ok" && st(s.p.srv_gl) === "unknown/none" && st(s.p.srv_jp) === "unknown/none", "ohne servers: Bot da, Test server unbekannt", s.j);
+}
+{ const w = world(), now = Date.now();
+  await w.beat({ v: " 2026.12.23+ab<b>c ", sim: "4.63.322 <x>", start: "gestern", jobs: Object.fromEntries([["wissen\u202e\u0000 <b>neu</b>", now], ["morgen", now + 9e9], ["nie", null], ["Text", "x"], ["", 5], ["203.0.113.7:5555", now], ...Array.from({ length: 40 }, (_, i) => ["lauf " + i, now - i])]),
+    servers: [{ id: "gl", up: true, ip: "203.0.113.7", port: 5555, host: "geheim.example" }, { id: "jp", up: "ja" }, { id: "na", up: true }, null, 7], ip: "203.0.113.7", extra: { port: 5555 } });
+  const all = w.dump();
+  ok(!/203\.0\.113|:5555|"port"|geheim|"na"|"extra"|[\u0000\u202e<>]/.test(all), "gespeichert wird nur Bekanntes: keine Adresse, kein Port, keine Steuerzeichen, kein fremder Server", all);
+  const b = JSON.parse(w.raw.prepare(`SELECT v FROM status_note WHERE k = 'bot'`).get().v);
+  ok(b.v === "2026.12.23+abbbc" || b.v === "2026.12.23+abbc", "Stand des Bots bereinigt", b.v);
+  ok(Object.keys(b.jobs).length === 20 && Object.keys(b.jobs).every(n => n.length <= 40), "höchstens 20 Läufe, kurze Namen", b.jobs);
+  ok(b.jobs.morgen <= Date.now() && b.jobs.nie === 0 && !("Text" in b.jobs), "Zeiten: Zukunft gilt als jetzt, null als noch nie, Text fällt weg", b.jobs);
+  ok(!b.sim && !b.start && b.servers.gl === true && !("jp" in b.servers), "unlesbare Felder fehlen einfach", b);
+}
+
+// ---------- alle Zustände ----------
+{ const w = world(); let s = await w.get();
+  ok(s.s === 200 && s.j.state === "unknown" && st(s.p.bot) === "unknown/none" && st(s.p.srv_jp) === "unknown/none", "vor dem ersten Lebenszeichen: Bot und Test server unbekannt, kein Ausfall", s.j);
+  ok(["hub", "db", "chat", "sim", "err"].every(k => st(s.p[k]) === "ok/ok") && s.j.log.length === 0, "der Rest ist in Ordnung, keine Ausfälle", s.j);
+  await w.beat(FULL); s = await w.get();
+  ok(s.j.state === "ok" && s.j.parts.length === 8 && s.j.parts.every(p => p.state === "ok"), "alles läuft: acht Teile, alle ok", s.j);
+  ok(s.j.parts.map(p => p.id).join() === "hub,db,chat,bot,srv_gl,srv_jp,sim,err" && s.j.parts.every(p => p.at > Date.now() - 5000 && p.since > Date.now() - 5000), "feste Reihenfolge, jeder Teil mit Zeitpunkt und Beginn", s.j);
+  ok(s.p.db.pct === 22 && s.p.db.ms >= 0 && s.p.sim.v.core === V && s.p.sim.v.cc === V && s.p.sim.v.peak === V && s.p.sim.v.bot === V && s.p.err.n === 0, "Zahlen: Füllstand, Antwortzeit, Versionen, Fehler", s.j);
+  ok(!/match guess|"start"|"jobs"|"size"/.test(s.t) && !s.j.more, "öffentlich: keine Einzelheiten des Bots", s.t);
+
+  // 12-Minuten-Grenze
+  await w.beat(FULL); w.later(12 * MIN - 3000); s = await w.get(); ok(st(s.p.bot) === "ok/ok" && st(s.p.srv_gl) === "ok/ok", "knapp unter 12 Minuten ohne Zeichen: Bot gilt noch als da", s.j);
+  w.later(3000); s = await w.get(); const last = w.raw.prepare(`SELECT at FROM status_note WHERE k = 'bot'`).get().at;
+  ok(st(s.p.bot) === "down/silent" && s.p.bot.at === last && s.p.bot.since === last && s.j.state === "down", "ab 12 Minuten: keine Verbindung, Beginn = letztes Zeichen", s.j);
+  ok(st(s.p.srv_gl) === "unknown/no_bot" && st(s.p.srv_jp) === "unknown/no_bot", "ohne Bot weiß der Hub nichts über die Test server", s.j);
+  ok(s.j.log.length === 1 && s.j.log[0].part === "bot" && s.j.log[0].from === last && s.j.log[0].to === null, "der Ausfall steht in der Liste und läuft noch", s.j.log);
+  await w.beat(FULL); s = await w.get();
+  ok(s.j.state === "ok" && s.j.log[0].from === last && s.j.log[0].to > last + 11 * MIN, "nächstes Zeichen: Ausfall beendet, mit Dauer", s.j.log);
+
+  // Test server
+  await w.beat({ ...FULL, servers: [{ id: "gl", up: true }, { id: "jp", up: false }] }); s = await w.get();
+  ok(st(s.p.srv_jp) === "down/closed" && st(s.p.srv_gl) === "ok/ok" && s.j.state === "down", "Test server Japan nimmt keine Verbindungen an", s.j);
+  w.later(13 * MIN); const t0 = w.log("srv_jp").at(-1).at; s = await w.get();
+  ok(st(s.p.srv_jp) === "down/closed_old" && s.p.srv_jp.since === t0 && st(s.p.srv_gl) === "unknown/no_bot", "Bot weg: Japan bleibt auf dem letzten Stand (geht nicht), Global ist unbekannt", s.j);
+  ok(w.log("srv_jp").length === 2, "dabei kein neuer Eintrag für den Server", w.log("srv_jp"));
+  await w.beat({ ...FULL, servers: [{ id: "gl", up: true }] }); s = await w.get();
+  ok(st(s.p.srv_jp) === "unknown/none" && s.j.log.some(l => l.part === "srv_jp" && l.to === null), "meldet der Bot einen Server nicht mehr mit, ist er unbekannt", s.j);
+}
+{ // Datenbank: Füllstand
+  const w = world(); await w.beat(FULL);
+  w.fail.size = 351e6; let s = await w.get(); ok(st(s.p.db) === "ok/ok" && s.p.db.pct === 79, "79 Prozent belegt: in Ordnung", s.p.db);
+  w.fail.size = 352e6; s = await w.get(); ok(st(s.p.db) === "warn/full" && s.p.db.pct === 80 && s.j.state === "warn", "ab 80 Prozent: Warnung", s.p.db);
+  s = await w.get({ e: { ...w.env, DB_MAX_MB: "9500" } }); ok(st(s.p.db) === "ok/ok" && s.p.db.pct === 3, "Grenze kommt aus room.js (DB_MAX_MB)", s.p.db);
+  w.fail.size = 0; s = await w.get(); ok(st(s.p.db) === "ok/ok" && s.p.db.pct === null, "Größe unbekannt: keine Prozentzahl, kein Fehlalarm", s.p.db);
+}
+{ // Datenbank fällt aus
+  const w = world(); await w.beat(FULL); const f = await fresh(); await w.get({ f });
+  w.fail.on = /./; let s = await w.get();
+  ok(s.s === 200 && st(s.p.db) === "down/no_answer" && s.j.state === "down", "Datenbank antwortet nicht: der Status antwortet trotzdem", s.j);
+  ok(st(s.p.hub) === "ok/ok" && st(s.p.chat) === "down/db" && st(s.p.sim) === "ok/ok" && ["bot", "srv_gl", "srv_jp", "err"].every(k => st(s.p[k]) === "unknown/no_db"), "Hub-Seite und Simulator bleiben sichtbar, der Rest ist unbekannt, Web-Chat braucht die Datenbank", s.j);
+  w.fail.on = /INSERT|UPDATE|DELETE|CREATE/i; s = await w.get();
+  ok(st(s.p.db) === "down/readonly" && st(s.p.bot) === "ok/ok", "Lesen geht, Speichern nicht: Datenbank gilt als gestört", s.j);
+  w.later(20 * MIN); s = await w.get(); ok(st(s.p.bot) === "unknown/no_db", "kann der Hub nichts speichern, sagt ein altes Lebenszeichen nichts über den Bot", s.j);
+  w.fail.on = null; await w.beat(FULL); s = await w.get(); ok(s.j.state === "ok", "danach ist alles wieder da", s.j);
+}
+{ // Datenbank hängt: keine Antwort, kein Fehler. Einmal ganz, einmal nur beim Schreiben
+  const w = world(), never = new Promise(() => {}), stuck = { prepare: () => ({ bind() { return this; }, run: () => never, first: () => never, all: () => never }), batch: () => never };
+  const half = { prepare: w.db.prepare, batch: l => l.some(q => /^INSERT/.test(q.sql)) ? never : w.db.batch(l) };
+  await w.beat(FULL);
+  const run = async db => { const t0 = Date.now(), s = await w.get({ e: { ...w.env, ACCOUNTS_DB: db } }); return { s, ms: Date.now() - t0 }; }, [a, b] = await Promise.all([run(stuck), run(half)]);
+  ok(a.s.s === 200 && st(a.s.p.db) === "down/no_answer" && a.ms < 6000, `Datenbank hängt: Antwort nach ${(a.ms / 1000).toFixed(1)} s statt nie`, a.s.j);
+  ok(b.s.s === 200 && st(b.s.p.db) === "down/no_answer" && st(b.s.p.bot) === "ok/ok" && b.ms < 6000, `sie hängt nur beim Schreiben: Antwort nach ${(b.ms / 1000).toFixed(1)} s, Gelesenes bleibt sichtbar`, b.s.j);
+  const none = await w.get({ e: { ...w.env, ACCOUNTS_DB: undefined } }); ok(none.s === 200 && st(none.p.db) === "down/no_answer" && st(none.p.chat) === "down/no_key", "ohne Datenbank-Bindung ebenso", none.j);
+}
+{ // Der Ausfall der Datenbank selbst kommt nachträglich in die Liste
+  const w = world(), a = await import("../../functions/api/status.js?a"), b = await import("../../functions/api/status.js?b"); await w.beat(FULL);
+  const both = async () => { a.mem.out = b.mem.out = null; const s = await w.get({ f: a.onRequest }); await w.get({ f: b.onRequest }); return s; };
+  await both(); w.fail.on = /./; await both(); w.fail.on = null; await both();
+  ok(w.log("db").length === 1, "ein einzelner Aussetzer kommt nicht in die Liste", w.log("db"));
+  const t = Date.now(); w.fail.on = /./; await both(); await both(); w.fail.on = null; await new Promise(r => setTimeout(r, 30)); const s = await both();
+  const l = w.log("db"); ok(l.map(x => x.state).join() === "ok,down,ok" && l[1].at >= t && l[2].at > l[1].at && l[1].code === "no_answer", "zwei Instanzen haben den Ausfall mehrfach gesehen: genau ein Eintrag, mit richtigem Beginn", l);
+  ok(s.j.log[0].part === "db" && s.j.log[0].to > s.j.log[0].from, "und er steht mit Dauer in der Liste", s.j.log);
+}
+for (const first of ["Aufruf", "Lebenszeichen"]) { // Datenbank war eine Stunde weg: der Bot konnte sich nicht melden, ausgefallen ist er deshalb nicht
+  const w = world(), a = await import("../../functions/api/status.js?c" + first), see = () => { a.mem.out = null; return w.get({ f: a.onRequest }); }; await w.beat(FULL); await see();
+  w.fail.on = /INSERT|UPDATE/; await see(); await see(); w.later(HOUR); a.mem.gone -= HOUR; w.fail.on = null;
+  let s = await see(); ok(st(s.p.bot) === "unknown/none" && st(s.p.db) === "ok/ok" && s.j.log[0].part === "db", "Datenbank wieder da, Bot noch nicht gemeldet: unbekannt, kein Ausfall", s.j);
+  if (first === "Lebenszeichen") { await w.beat(FULL); s = await see(); ok(s.j.state === "ok" && w.log("bot").length === 1, "sein nächstes Zeichen trägt keinen Ausfall nach", w.log("bot")); }
+  else { w.later(12 * MIN); s = await see(); ok(st(s.p.bot) === "down/silent", "meldet er sich dann 12 Minuten lang nicht, ist er weg", s.j); }
+}
+{ // Web-Chat
+  const w = world(); let s = await w.get({ e: { ...w.env, CHAT_OFF: "1" } }); ok(st(s.p.chat) === "warn/off", "Web-Chat abgeschaltet: Hinweis, kein Ausfall", s.p.chat);
+  s = await w.get({ e: { ...w.env, ANTHROPIC_API_KEY: "" } }); ok(st(s.p.chat) === "down/no_key" && !/ANTHROPIC|"test"/.test(s.t), "Web-Chat ohne Schlüssel: geht nicht", s.p.chat);
+}
+{ // Hub-Seite
+  const w = world({ files: { "/cc/": undefined } }); let s = await w.get(); ok(st(s.p.hub) === "down/page", "fehlt eine Hauptseite: Hub gestört", s.p.hub);
+  w.site["/cc/"] = new Error("weg"); s = await w.get(); ok(s.s === 200 && st(s.p.hub) === "down/page", "auch wenn das Holen einen Fehler wirft", s.p.hub);
+}
+
+// ---------- Simulator-Version ----------
+{ const w = world(); await w.beat(FULL); await w.get(); const n = w.hits.filter(h => h.startsWith("GET")).length;
+  await w.get(); await w.get(); ok(n === 3 && w.hits.filter(h => h.startsWith("GET")).length === 3, "die großen Seiten liest der Hub nur, wenn sie sich geändert haben", w.hits);
+  w.site["/peak/"] = ["HFH.VERSION = '4.63.293';", "p2"]; let s = await w.get();
+  ok(st(s.p.sim) === "warn/differs" && s.p.sim.v.peak === "4.63.293" && s.p.sim.v.cc === V, "Peak-Seite zeigt eine andere Version: Hinweis", s.p.sim);
+  w.site["/peak/"] = [`HFH.VERSION = '${V}';`, "p3"]; s = await w.get(); ok(st(s.p.sim) === "ok/ok", "wieder gleich: in Ordnung", s.p.sim);
+  // neuer Kern: der Bot bekommt ihn in einem eigenen Schritt und hat dafür einen Tag Zeit
+  const N = "4.63.323"; w.site["/cc/"] = [`HFH.VERSION = '${N}';`, "c9"]; w.site["/peak/"] = [`HFH.VERSION = '${N}';`, "p9"]; w.site["/sim/core/manifest.json"] = [`{"version": "${N}"}`, "m9"];
+  s = await w.get(); ok(st(s.p.sim) === "ok/bot_soon" && s.p.sim.v.bot === V && s.p.sim.v.core === N, "neuer Simulator, Bot noch nicht umgestellt: in Ordnung, mit Vermerk", s.p.sim);
+  w.later(23 * HOUR); await w.beat(FULL); s = await w.get(); ok(st(s.p.sim) === "ok/bot_soon", "nach 23 Stunden noch immer", s.p.sim);
+  w.later(2 * HOUR); await w.beat(FULL); s = await w.get(); ok(st(s.p.sim) === "warn/differs", "nach einem Tag: Hinweis", s.p.sim);
+  await w.beat({ ...FULL, sim: N }); s = await w.get(); ok(st(s.p.sim) === "ok/ok" && s.p.sim.v.bot === N, "Bot umgestellt: in Ordnung", s.p.sim);
+  await w.beat({ v: "1" }); s = await w.get(); ok(st(s.p.sim) === "ok/ok", "meldet der Bot keine Version, zählen nur die Seiten", s.p.sim);
+  await w.beat({ ...FULL, sim: "4.63.1" }); w.later(25 * HOUR); s = await w.get();
+  ok(st(s.p.sim) === "ok/ok" && s.p.sim.v.bot === null, "schweigt der Bot, zählt seine alte Version nicht mit", s.p.sim);
+  w.site["/peak/"] = ["<html>umgebaut", "p10"]; s = await w.get(); ok(st(s.p.sim) === "ok/ok" && s.p.sim.v.peak === null, "Version nicht zu finden: kein Fehlalarm", s.p.sim);
+}
+{ // eine neue Instanz bei Cloudflare weiß noch nichts, die Datenbank schon
+  const w = world(), one = await import("../../chat-api/status.js?eins"), two = await import("../../chat-api/status.js?zwei"), reads = () => w.hits.filter(h => h.startsWith("GET")).length;
+  await one.check(w.env, "https://x", one.memory()); const n = reads(), s = await two.check(w.env, "https://x", two.memory());
+  ok(n === 3 && reads() === 3 && s.parts.find(p => p.id === "sim").v.peak === V, "eine neue Instanz nimmt die Versionen aus der Datenbank, statt die Seiten zu lesen", w.hits);
+}
+{ // die Seite kommt in vielen kleinen Stücken an
+  const bits = new TextEncoder().encode("ä".repeat(500) + `HFH.VERSION = '${V}';` + "x".repeat(500)), w = world();
+  const { fetch } = w.env.ASSETS; w.env.ASSETS = { fetch: async r => new URL(r.url).pathname !== "/cc/" || r.method === "HEAD" ? fetch(r)
+    : new Response(new ReadableStream({ start(c) { for (let i = 0; i < bits.length; i += 7) c.enqueue(bits.slice(i, i + 7)); c.close(); } })) };
+  ok((await w.get()).p.sim.v.cc === V, "Version steht über mehrere Stücke verteilt: trotzdem gefunden");
+}
+{ // die echten Dateien des Repos: hier fällt auf, wenn die Versionsnummer an einer Stelle anders geschrieben wird
+  const read = f => readFileSync(new URL("../../" + f, import.meta.url), "utf8"), core = JSON.parse(read("sim/core/manifest.json")).version;
+  const w = world({ files: { "/cc/": [read("cc/index.html"), "a"], "/peak/": [read("peak/index.html"), "b"], "/sim/core/manifest.json": [read("sim/core/manifest.json"), "c"] } }), s = await w.get();
+  ok(s.p.sim.v.core === core && s.p.sim.v.cc === core && s.p.sim.v.peak === core && st(s.p.sim) === "ok/ok", `CC-Seite und Peak-Seite zeigen die Version des Kerns (${core})`, s.p.sim);
+}
+
+// ---------- genau ein Eintrag je Wechsel ----------
+{ const w = world(); await w.beat(FULL); await many(30, () => w.get());
+  ok(["hub", "db", "chat", "bot", "srv_gl", "srv_jp", "sim", "err"].every(k => w.log(k).length === 1), "30 Aufrufe zur selben Zeit in 30 Instanzen: ein Anfangseintrag je Teil", w.dump());
+  w.later(40 * MIN); await many(30, () => w.get()); ok(w.log("bot").map(x => x.state).join() === "ok,down", "30 sehen den Ausfall zugleich: ein Eintrag", w.log("bot"));
+  await Promise.all([...Array(5)].flatMap(() => [w.beat(FULL), w.get(), w.get()])); await w.get();
+  ok(w.log("bot").map(x => x.state).join() === "ok,down,ok", "Bot meldet sich mehrfach, während andere nachsehen: ein Ende", w.log("bot"));
+}
+{ const w = world(); await w.beat(FULL); w.later(90 * MIN); await w.beat(FULL); const l = w.log("bot");
+  ok(l.map(x => x.state).join() === "ok,down,ok" && l[2].at - l[1].at > 89 * MIN && l[2].at - l[1].at < 91 * MIN, "niemand hat nachgesehen: das nächste Zeichen trägt den Ausfall nach, mit richtiger Dauer", l);
+  await w.beat(FULL); w.later(5 * MIN); await w.beat(FULL); ok(w.log("bot").length === 3, "normale Abstände: keine Einträge");
+}
+{ // begrenzte Größe, ein flatternder Teil verdrängt die anderen nicht
+  const w = world(); await w.beat(FULL); w.later(HOUR); await w.beat(FULL);
+  for (let i = 0; i < 130; i++) await w.beat({ ...FULL, servers: [{ id: "gl", up: true }, { id: "jp", up: i % 2 === 1 }] });
+  const n = w.raw.prepare(`SELECT COUNT(*) AS n FROM status_log`).get().n, s = await w.get();
+  ok(w.log("srv_jp").length <= 41 && n < 60 && w.log("bot").length === 3, "Verlauf bleibt klein (" + n + " Einträge), Einträge der anderen Teile bleiben", n);
+  ok(s.j.log.length <= 20 && s.j.log.some(l => l.part === "bot"), "die Liste zeigt höchstens 20, und jeder Teil kommt darin vor", s.j.log.map(l => l.part));
+}
+
+// ---------- Fehler der Dienste zählen ----------
+{ const w = world(), jobs = []; await w.get(); await w.beat(FULL);
+  const call = (path, res, e = w.env) => schutz({ env: e, waitUntil: p => jobs.push(p), request: new Request("https://x" + path), next: async () => { if (res instanceof Error) throw res; return res; } });
+  const same = Response.json({ error: "server" }, { status: 500 });
+  ok(await call("/api/acct/me", same) === same, "die Antwort des Dienstes geht unverändert durch");
+  await call("/api/client/tests?u=geheim", new Response("", { status: 502 })); await call("/api/client/cap/abc123def", new Response("", { status: 500 }));
+  await call("/api/share/xk3f9q2", new Error("kaputt")); await call("/api/zufall/12345", new Response("", { status: 500 }));
+  for (const status of [200, 304, 400, 404, 429, 503, 507]) await call("/api/com/list", new Response(null, { status }));
+  await Promise.all(jobs); const rows = w.raw.prepare(`SELECT grp, n FROM status_err ORDER BY grp`).all().map(r => r.grp + ":" + r.n).join();
+  ok(rows === "acct:1,client:1,client/tests:1,other:1,share:1", "gezählt je Gruppe: nur echte Fehler, keine Kennungen aus der Adresse", rows);
+  let s = await w.get(); ok(s.p.err.n === 5 && st(s.p.err) === "ok/ok", "fünf Fehler: Zahl steht da, noch kein Hinweis", s.p.err);
+  jobs.length = 0; await many(60, () => call("/api/com/list", new Response("", { status: 500 }))); await Promise.all(jobs); s = await w.get();
+  ok(s.p.err.n === 65 && st(s.p.err) === "warn/many", "viele Fehler zur selben Zeit: alle gezählt, Hinweis", s.p.err);
+  jobs.length = 0; await many(400, () => call("/api/com/list", new Response("", { status: 500 }))); await Promise.all(jobs);
+  const n = w.raw.prepare(`SELECT n FROM status_err WHERE grp = 'com'`).get().n; s = await w.get(); ok(n === 200 && s.p.err.min === true, "Obergrenze je Stunde und Gruppe: " + n + ", die Anzeige sagt „mindestens“", s.p.err);
+  w.raw.exec(`UPDATE status_err SET hour = hour - 23`); s = await w.get(); ok(s.p.err.n === 205, "vor 23 Stunden: zählt noch", s.p.err);
+  w.raw.exec(`UPDATE status_err SET hour = hour - 1`); s = await w.get(); ok(s.p.err.n === 0 && st(s.p.err) === "ok/ok", "älter als 24 Stunden: zählt nicht mehr", s.p.err);
+}
+{ // Zählen darf nie stören
+  const bad = Response.json({ error: "server" }, { status: 500 }), req = () => new Request("https://x/api/acct/me"), jobs = [];
+  const never = new Promise(() => {}), t0 = Date.now(); await schutz({ request: req(), env: { ACCOUNTS_DB: { prepare: () => ({ bind: () => ({ run: () => never }) }), batch: () => never } }, waitUntil: p => jobs.push(p), next: async () => bad });
+  ok(Date.now() - t0 < 200 && jobs.length === 1, "hängt die Datenbank, wartet niemand auf das Zählen");
+  ok(await schutz({ request: req(), next: async () => bad }) === bad, "ohne Einstellungen und ohne waitUntil geht die Antwort durch");
+  ok(await schutz({ request: req(), env: { ACCOUNTS_DB: { prepare() { throw new Error("weg"); }, batch() { throw new Error("weg"); } } }, waitUntil: p => jobs.push(p), next: async () => bad }) === bad, "Datenbank wirft: Antwort geht durch");
+  ok(await schutz({ request: req(), env: { ACCOUNTS_DB: {} }, waitUntil: () => { throw new Error("zu spät"); }, next: async () => bad }) === bad, "waitUntil wirft: Antwort geht durch");
+  ok((await Promise.allSettled(jobs)).every(r => r.status === "fulfilled"), "das Zählen selbst wirft nie einen Fehler");
+}
+
+// ---------- Einzelheiten nur für Emder, Zwischenspeicher, Kosten ----------
+{ const w = world(); w.raw.exec(`CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, created INTEGER, expires INTEGER)`);
+  const put = async (tok, uid, exp) => w.raw.prepare(`INSERT INTO sessions VALUES (?, ?, 0, ?)`).run(await sha256(tok), uid, Date.now() + exp);
+  await put("admin-sitzung", ADMIN, 1e8); await put("spieler-sitzung", "d1", 1e8); await put("alte-sitzung", ADMIN, -1);
+  await w.beat(FULL); w.raw.exec(`INSERT INTO status_err VALUES (${Math.floor(Date.now() / HOUR)}, 'acct', 3)`); const f = await fresh();
+  let s = await w.get({ f }); ok(!s.j.more && /public/.test(s.h.get("cache-control")) && /max-age=\d+/.test(s.h.get("cache-control")), "Besucher: keine Einzelheiten, kurz zwischenspeicherbar", s.h.get("cache-control"));
+  for (const c of ["spieler-sitzung", "alte-sitzung", "erfunden"]) { s = await w.get({ f, h: { cookie: "hfh_s=" + c } }); ok(s.s === 200 && !s.j.more, `Sitzung „${c}“: keine Einzelheiten`, s.t); }
+  s = await w.get({ f, h: { cookie: "hfh_s=admin-sitzung" } });
+  ok(s.j.more && s.j.more.bot.v === "1.0" && s.j.more.bot.jobs["match guess"] > 0 && s.j.more.bot.start > 0 && s.j.more.db.size === 100e6 && s.j.more.err[0].grp === "acct" && s.j.more.err[0].n === 3, "Emder angemeldet: Bot-Stand, Läufe, Größe, Fehler je Gruppe", s.j.more);
+  ok(/no-store/.test(s.h.get("cache-control")) && /private/.test(s.h.get("cache-control")), "seine Antwort wird nirgends zwischengespeichert", s.h.get("cache-control"));
+  s = await w.get({ f }); ok(!s.j.more && !/match guess/.test(s.t), "der nächste Besucher bekommt wieder nur das Öffentliche", s.t);
+  const g = await fresh(); await w.get({ f: g }); w.count.n = 0; await many(20, () => w.get({ f: g })); ok(w.count.n === 0, "20 weitere Aufrufe kurz danach: keine Abfrage", w.count.n);
+  w.count.n = 0; await w.get(); ok(w.count.n <= 4, "ein frischer Aufruf: höchstens 4 Abfragen (" + w.count.n + ")", w.count.n);
+  ok((await w.get({ method: "POST" })).s === 405, "nur lesen");
+}
+console.log(fails ? `\n${fails} Fehler` : "\nalles ok"); process.exit(fails ? 1 : 0);
