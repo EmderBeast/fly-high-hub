@@ -91,9 +91,6 @@ const kb = (n) => Math.round(n / 1024);
     const fehlt = () => SPAETER.filter((n) => !holte.some(([u, g]) => u.endsWith('/' + n) && g) && !(n === 'peak-3d.js' && sub === 'meta'));
     for (let i = 0; i < 200 && fehlt().length; i++) await warte(100);
     pruef(!fehlt().length, 'im Leerlauf kommen alle Teile nach (für offline)', 'fehlt: ' + fehlt().join(', '));
-    // setzt die Hülle ihre Kurzhilfe direkt vor die Ansicht, bleibt der Platz der Community-Leiste wie früher zwischen beiden; sonst säße sie 8 Pixel tiefer
-    const reihe = await f.evaluate(async () => { const v = document.getElementById('view'), k = document.createElement('div'); k.className = 'hfh-guide'; v.before(k); await null;
-      const c = document.getElementById('comHost'), gut = c.previousElementSibling === k && c.nextElementSibling === v; k.remove(); return gut; }); pruef(reihe, 'Kurzhilfe säße an ihrem Platz');
     if (sub === 'lineup') {
       const karten = einmal().filter(([u]) => /\/half\//.test(u)).length, da = new Set(holte.map(([u]) => u)); pruef(karten >= 48, `danach haben ohne Netz mindestens 48 Karten ein Bild, wie früher mit den Sammelbildern (${karten})`);
       await f.locator('[data-side="opp"]').first().click(); await warte(1000); const fehlt = neuSeit(da, /\/half\//); pruef(!fehlt, 'darunter jede des Gegners', fehlt); await metaGanz(p, f);

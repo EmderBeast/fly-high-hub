@@ -130,12 +130,6 @@ function beginne() {
 }
 W.addEventListener('load', beginne);
 gelesen.then(() => warte(3000)).then(() => { if (zeichne) beginne(); });     // falls eine Nebendatei hängt
-// Die Kurzhilfe der Hülle (guide/guide.js) setzt sich direkt vor die Ansicht. Der Platz der Community-Leiste bleibt trotzdem zwischen beiden, wie
-// früher, als comtake.js ihn erst nach ihr anlegte; sonst säße sie 8 Pixel tiefer
-gelesen.then(() => {
-  const c = D.getElementById('comHost'), v = D.getElementById('view'); if (!c || !v) return;
-  new MutationObserver(() => { const n = c.nextElementSibling; if (n && n.matches('.hfh-guide')) v.before(c); }).observe(v.parentNode, {childList: true});
-});
 // Eine Datei des ersten Blicks fehlt: die Seite kann nicht starten
 function kaputt() {
   const v = D.getElementById('view'); if (!v) return;
