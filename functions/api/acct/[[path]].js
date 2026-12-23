@@ -12,14 +12,13 @@
 //   ACCT_OFF               "1" schaltet Login und Speichern ab (gespeicherte Daten bleiben)
 // Fehlt etwas davon, meldet /api/acct/me {on:false} und die Seite zeigt keinen Login-Knopf.
 //
-// Endpunkte:
+// Endpunkte (bei sync steht hier nur das Nötigste, alles Weitere unter „Abgleich“):
 //   GET  /api/acct/me                 → {on, user|null}
 //   GET  /api/acct/login?back=#hash   → weiter zu Discord
 //   GET  /api/acct/callback           ← Discord kommt hierher zurück
 //   POST /api/acct/logout
-//   GET  /api/acct/sync?since=N&dev=…&uid=…  → {rev, now, items:[{k,v,rev,t}], got, at, old}   (v null = gelöscht; &also=["k"] = diese auf jeden Fall)
-//   POST /api/acct/sync {items:[{k,v,age}], since, dev, n, uid, done:{k:rev}} → {ok, …wie GET}   ok false = nichts geschrieben, items = Neueres
-//        ohne since (hub/account.js bis 23.12.2026): {items:[{k,v}]} → {rev, prev}   Wie das zusammenspielt, steht bei „Abgleich“
+//   GET  /api/acct/sync?since=N       → {rev, items:[{k,v,rev}]}   (v null = gelöscht)
+//   POST /api/acct/sync {items:[{k,v}]} → {rev, prev}
 //   GET  /api/acct/export             → alles als JSON-Datei
 //   GET  /api/acct/backups            → Liste der Sicherungen
 //   POST /api/acct/backups {label, data:{k:v}}  → neue Sicherung (höchstens 10, älteste fällt weg; sehr große liegen in mehreren Teilen)
@@ -170,6 +169,8 @@ async function logout(req, env, url, user) {
 // Ein Gerät schickt mit, bis zu welchem Stand es alles kennt (since), wer es ist (dev) und die laufende Nummer der Sendung (n). Hat inzwischen
 // ein anderes Gerät einen der Schlüssel geändert, wird von der Sendung nichts geschrieben; das Neuere kommt zurück, das Gerät führt zusammen und
 // schickt noch einmal. Sonst wird alles geschrieben. Beide Male kommt mit, was seit since sonst neu ist.
+//   GET  sync?since=N&dev=…&uid=…[&also=["k"]]   → {rev, since, now, items:[{k,v,rev,t}], got, at, old}   also = diese Schlüssel auf jeden Fall
+//   POST sync {items:[{k,v,age}], since, dev, n, uid, done:{k:Stand}} → {ok, …wie GET}   ok false = nichts geschrieben; age = so lange ist die Änderung her
 // hub/account.js bis zum 23.12.2026 schickt kein since: diese Fassungen schreiben und bekommen Antwort wie früher.
 //
 // users.sync (JSON, dieselbe Zeile wie rev, kostet also nichts extra):
@@ -358,7 +359,7 @@ async function deleteAccount(req, env, url, user) {
   return json({ ok: true }, 200, { "set-cookie": setCookie(COOKIE, "", 0, isSecure(url)) });
 }
 
-export async function onRequest(ctx) {
+async function route(ctx) {
   const { request: req, env } = ctx, url = new URL(req.url);
   const path = url.pathname.replace(/^\/api\/acct\/?/, "").replace(/\/+$/, "");
   const m = req.method;
@@ -376,15 +377,17 @@ export async function onRequest(ctx) {
     if (path === "me" && m === "GET") return json({ on: true, user: user ? Object.assign(publicUser(user), { rev: user.rev }) : null });
     if (path === "logout" && m === "POST") return logout(req, env, url, user);
     if (!user) return err("login", 401);
-    if (path === "sync" && m === "GET") return await pull(env, user, url);
-    if (path === "sync" && m === "POST") return await push(req, env, user);
+    if (path === "sync" && m === "GET") return pull(env, user, url);
+    if (path === "sync" && m === "POST") return push(req, env, user);
     if (path === "export" && m === "GET") return exportAll(env, user);
-    if (path === "backups" && m === "GET") return await listBackups(env, user);
-    if (path === "backups" && m === "POST") return await addBackup(req, env, user);
-    if (path === "backup" && m === "GET") return await getBackup(env, user, url);
+    if (path === "backups" && m === "GET") return listBackups(env, user);
+    if (path === "backups" && m === "POST") return addBackup(req, env, user);
+    if (path === "backup" && m === "GET") return getBackup(env, user, url);
     if (path === "delete" && m === "POST") return deleteAccount(req, env, url, user);
     return err("not_found", 404);
   } catch (e) {
     return err("server", 500);
   }
 }
+// Klappt irgendwo etwas nicht, ist auch das eine Antwort: Die Seite sieht 500 und versucht es später noch einmal
+export const onRequest = ctx => route(ctx).catch(() => err("server", 500));
