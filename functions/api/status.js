@@ -9,16 +9,20 @@ import { cookie } from "../../chat-api/cookie.js";
 import { isAdmin } from "./client/review.js";
 import { sessionUid } from "./client/tests.js";
 
-const KEEP_MS = 20e3;
-// Gemerkt wird nur ein fertiges Ergebnis, nie ein laufendes: niemand wartet auf einen fremden, abgebrochenen Aufruf
-export const mem = { ...memory(), out: null };
+const KEEP_MS = 20e3, OLD_MS = 60e3;
+// Gemerkt wird nur ein fertiges Ergebnis, nie ein laufendes: niemand wartet auf einen fremden, abgebrochenen Aufruf. Rechnet gerade
+// jemand neu (busy), bekommen die anderen solange den letzten Stand, wenn er noch keine Minute alt ist.
+export const mem = { ...memory(), out: null, busy: 0 };
 
 const json = (d, status, cache) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache } });
 
 export async function onRequest({ request: req, env }) {
   if (req.method !== "GET" && req.method !== "HEAD") return json({ error: "method" }, 405, "no-store");
-  const age = mem.out ? Date.now() - mem.out.at : Infinity;
-  if (!(age >= 0 && age < KEEP_MS)) mem.out = await check(env, new URL(req.url).origin, mem);
+  const now = Date.now(), age = mem.out ? now - mem.out.at : Infinity;
+  if (age < 0 || age >= (now - mem.busy < 10e3 ? OLD_MS : KEEP_MS)) {
+    mem.busy = now;
+    try { mem.out = await check(env, new URL(req.url).origin, mem); } finally { mem.busy = 0; }
+  }
   const { more, ...open } = mem.out, broken = open.parts.some(p => p.id === "db" && p.state === "down");
   if (cookie(req, "hfh_s") && !broken && await isAdmin(await sessionUid(req, env.ACCOUNTS_DB), env)) return json({ ...open, more }, 200, "private, no-store");
   return json(open, 200, "public, max-age=15");

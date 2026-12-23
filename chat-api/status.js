@@ -206,8 +206,8 @@ function judge(env, now, d, pagesOk, sim) {
   return out;
 }
 
-/** Gedächtnis je Instanz: seit wann und wie oft gesehen die Datenbank nicht geht. Sie selbst kann das dann nicht festhalten. */
-export const memory = () => ({ gone: 0, code: "", n: 0 });
+/** Gedächtnis je Instanz: seit wann die Datenbank nicht geht (gone) und wann das zuletzt so war. Sie selbst kann das dann nicht festhalten. */
+export const memory = () => ({ gone: 0, last: 0, code: "" });
 /** → {at, state, parts, log, first, more}. more ist nur für Emder. Wirft nicht: gerade wenn etwas ausfällt, muss eine Antwort kommen. */
 export async function check(env, base, mem, now = Date.now()) {
   const db = env.ACCOUNTS_DB, [pages, d] = await Promise.all([look(env, base), read(env, now)]), sim = await versions(env, base, pages.tags, d.notes, now);
@@ -219,7 +219,7 @@ export async function check(env, base, mem, now = Date.now()) {
     // Die Server und die Rückkehr des Bots trägt das Lebenszeichen selbst ein (saveBeat). Langsam ist kein Ausfall
     const changes = parts.filter(p => p.state !== "unknown" && !p.id.startsWith("srv_") && (p.id !== "bot" || p.state === "down"))
       .map(p => p.code === "slow" ? [p.id, "ok", "ok", now] : [p.id, p.state, p.code, p.id === "bot" ? p.at : now]);
-    if (mem.n > 1) changes.unshift(["db", "down", mem.code, mem.gone]);   // nur einmal gesehen = Aussetzer, kein Ausfall
+    if (mem.last - mem.gone >= 10e3) changes.unshift(["db", "down", mem.code, mem.gone]);   // kürzer = Aussetzer, kein Ausfall
     const news = Object.keys(sim).filter(k => { const n = d.notes["ver:" + k]; return sim[k] !== null && pages.tags[k] !== "-" && !(n && n.v === sim[k] && n.tag === pages.tags[k]); });
     try {
       seen = await steady(() => record(db, changes, [...reads(), PING(db, now), ...news.map(k => VERSION(db, k, sim[k], pages.tags[k], now))]));
@@ -230,7 +230,7 @@ export async function check(env, base, mem, now = Date.now()) {
     }
   }
   if (d.broken) {
-    if (!mem.n++) { mem.gone = now; mem.code = d.broken; }
+    mem.last = now; if (!mem.gone) { mem.gone = now; mem.code = d.broken; }
     if (!d.blind) seen = await steady(() => db.batch(reads())).catch(() => []);
   }
 

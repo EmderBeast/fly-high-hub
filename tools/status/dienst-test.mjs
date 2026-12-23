@@ -128,15 +128,15 @@ const st = p => p && p.state + "/" + p.code;
 { // Der Ausfall der Datenbank selbst kommt nachträglich in die Liste
   const w = world(), a = await import("../../functions/api/status.js?a"), b = await import("../../functions/api/status.js?b"); await w.beat(FULL);
   const both = async () => { a.mem.out = b.mem.out = null; const s = await w.get({ f: a.onRequest }); await w.get({ f: b.onRequest }); return s; };
-  await both(); w.fail.on = /./; await both(); w.fail.on = null; await both();
-  ok(w.log("db").length === 1, "ein einzelner Aussetzer kommt nicht in die Liste", w.log("db"));
-  const t = Date.now(); w.fail.on = /./; await both(); await both(); w.fail.on = null; await new Promise(r => setTimeout(r, 30)); const s = await both();
-  const l = w.log("db"); ok(l.map(x => x.state).join() === "ok,down,ok" && l[1].at >= t && l[2].at > l[1].at && l[1].code === "no_answer", "zwei Instanzen haben den Ausfall mehrfach gesehen: genau ein Eintrag, mit richtigem Beginn", l);
+  await both(); w.later(MIN); w.fail.on = /./; await both(); a.mem.out = null; await w.get({ f: a.onRequest }); w.fail.on = null; await both();
+  ok(w.log("db").length === 1, "ein Aussetzer kommt nicht in die Liste, auch wenn ihn zwei Aufrufe zugleich sehen", w.log("db"));
+  const t = Date.now(); w.fail.on = /./; await both(); a.mem.gone -= 20e3; b.mem.gone -= 20e3; await both(); w.fail.on = null; const s = await both();
+  const l = w.log("db"); ok(l.map(x => x.state).join() === "ok,down,ok" && Math.abs(l[1].at - (t - 20e3)) < 500 && l[2].at > l[1].at && l[1].code === "no_answer", "zwei Instanzen haben den Ausfall 20 Sekunden lang gesehen: genau ein Eintrag, mit richtigem Beginn", l);
   ok(s.j.log[0].part === "db" && s.j.log[0].to > s.j.log[0].from, "und er steht mit Dauer in der Liste", s.j.log);
 }
 for (const first of ["Aufruf", "Lebenszeichen"]) { // Datenbank war eine Stunde weg: der Bot konnte sich nicht melden, ausgefallen ist er deshalb nicht
   const w = world(), a = await import("../../functions/api/status.js?c" + first), see = () => { a.mem.out = null; return w.get({ f: a.onRequest }); }; await w.beat(FULL); await see();
-  w.fail.on = /INSERT|UPDATE/; await see(); await see(); w.later(HOUR); a.mem.gone -= HOUR; w.fail.on = null;
+  w.fail.on = /INSERT|UPDATE/; await see(); w.later(HOUR); a.mem.gone -= HOUR; await see(); w.fail.on = null;
   let s = await see(); ok(st(s.p.bot) === "unknown/none" && st(s.p.db) === "ok/ok" && s.j.log[0].part === "db", "Datenbank wieder da, Bot noch nicht gemeldet: unbekannt, kein Ausfall", s.j);
   if (first === "Lebenszeichen") { await w.beat(FULL); s = await see(); ok(s.j.state === "ok" && w.log("bot").length === 1, "sein nächstes Zeichen trägt keinen Ausfall nach", w.log("bot")); }
   else { w.later(12 * MIN); s = await see(); ok(st(s.p.bot) === "down/silent", "meldet er sich dann 12 Minuten lang nicht, ist er weg", s.j); }
@@ -243,6 +243,9 @@ for (const first of ["Aufruf", "Lebenszeichen"]) { // Datenbank war eine Stunde 
   ok(/no-store/.test(s.h.get("cache-control")) && /private/.test(s.h.get("cache-control")), "seine Antwort wird nirgends zwischengespeichert", s.h.get("cache-control"));
   s = await w.get({ f }); ok(!s.j.more && !/match guess/.test(s.t), "der nächste Besucher bekommt wieder nur das Öffentliche", s.t);
   const g = await fresh(); await w.get({ f: g }); w.count.n = 0; await many(20, () => w.get({ f: g })); ok(w.count.n === 0, "20 weitere Aufrufe kurz danach: keine Abfrage", w.count.n);
+  const m = await import("../../functions/api/status.js?m"), see = () => w.get({ f: m.onRequest }); await see(); m.mem.out.at -= 25e3; const before = m.mem.out.at; w.count.n = 0;
+  const rs = await many(30, see); ok(w.count.n <= 3 && rs.every(r => r.s === 200) && m.mem.out.at > before, "30 Aufrufe zugleich, Stand gerade abgelaufen: nur einer rechnet neu (" + w.count.n + " Abfragen)", w.count.n);
+  m.mem.out.at -= 10 * MIN; const old = await many(5, see); ok(old.every(r => r.j.at > Date.now() - 5000), "ein alter Stand geht an niemanden mehr raus", old.map(r => r.j.at));
   w.count.n = 0; await w.get(); ok(w.count.n <= 4, "ein frischer Aufruf: höchstens 4 Abfragen (" + w.count.n + ")", w.count.n);
   ok((await w.get({ method: "POST" })).s === 405, "nur lesen");
 }
