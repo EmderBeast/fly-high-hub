@@ -1202,22 +1202,31 @@ window.HFH_JPCHG.params = {
     vidCur = b.dataset.vplay; renderVideos(); const vd = document.getElementById("vidMain"); if (vd) { vd.scrollIntoView({ behavior: "smooth", block: "center" }); vd.play().catch(() => {}); } });
   // Lange Videos (> 24 MB, Grenze Cloudflare Pages) liegen als HLS in vid/<id>/m.m3u8 bzw. f.m3u8 (EVVID hls: true); abgespielt mit hls.js (lib/hls.light.min.js, Apache-2.0), Safari ohne MSE nativ
   const evVidSrc = (id) => EVVID.some((x) => x.id === id && x.hls) ? `vid/${id}/f.m3u8` : `vid/${id}-f.mp4`;
+  // Der Abspieler (119 KB) kommt erst, wenn jemand ein Video startet oder an eine Stelle springt, nicht schon mit der Seite (23.12.2026)
   let hlsLib = null;
-  const vidLoad = (vd) => { if (vd._hls) vd._hls.start(); else if (!/\.m3u8$/.test(vd.src)) vd.load(); };   // Laden anstoßen, bevor abgespielt wird
-  const hlsUp = (vd) => { const src = vd.getAttribute("src") || ""; if (!/\.m3u8$/.test(src)) return;
+  const hlsGet = () => hlsLib || (hlsLib = new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "lib/hls.light.min.js"; sc.onload = () => ok(window.Hls); sc.onerror = () => { hlsLib = null; sc.remove(); no(new Error("hls")); }; document.head.appendChild(sc); }));
+  const vidLoad = (vd) => { if (vd._hls) vd._hls.start(); else if (/\.m3u8$/.test(vd.getAttribute("src") || "")) hlsUp(vd); else if (!vd._hlsW) vd.load(); };   // Laden anstoßen, bevor abgespielt wird
+  // Hinweis über dem Bild, solange der Abspieler lädt (langsames Netz); kommt er nicht an, wird daraus der Knopf für einen neuen Versuch
+  const VDTX = { en: ["Loading video …", "Could not load the video. Tap to try again."], de: ["Video lädt …", "Video ließ sich nicht laden. Tippen für neuen Versuch."], es: ["Cargando vídeo …", "No se pudo cargar el vídeo. Toca para reintentar."], fr: ["Chargement de la vidéo …", "Impossible de charger la vidéo. Touchez pour réessayer."], pt: ["Carregando vídeo …", "Não foi possível carregar o vídeo. Toque para tentar de novo."] };
+  const vidWait = (vd) => { const o = vd.nextElementSibling; if (o && o.className === "vd-wait") o.remove();
+    const d = document.createElement("button"); d.type = "button"; d.className = "vd-wait"; d.setAttribute("role", "status"); d.disabled = true;
+    d.textContent = (VDTX[L()] || VDTX.en)[0]; d.style.cssText = `width:${vd.offsetWidth}px;height:${vd.offsetHeight}px`; vd.after(d); return d; };
+  const hlsUp = (vd, play) => { const src = vd.getAttribute("src") || "";
+    if (!/\.m3u8$/.test(src) || vd._nativ || !(window.ManagedMediaSource || window.MediaSource || window.WebKitMediaSource)) return;   // ohne MSE spielt der Browser m3u8 selbst (Safari)
     if (vd._hls) { vd._hls.destroy(); vd._hls = null; }
-    (hlsLib = hlsLib || new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "lib/hls.light.min.js"; sc.onload = () => ok(window.Hls); sc.onerror = no; document.head.appendChild(sc); })).then((Hls) => {
-      if (!Hls || !Hls.isSupported()) return;   // dann spielt der Browser m3u8 selbst (Safari)
-      if (vd.getAttribute("src") !== src || !vd.isConnected) return; const paused = vd.paused; vd.removeAttribute("src");
-      // wie preload="none": die Videoteile laden erst beim Abspielen. Ohne das zog jeder Besuch der Startseite rund 10 MB vom Rundgang-Video (22.12.2026)
+    vd._hlsW = true; vd.removeAttribute("src"); vd.load(); const w = vidWait(vd);   // eigenen Versuch des Browsers anhalten
+    hlsGet().then((Hls) => {
+      vd._hlsW = false; w.remove(); if (vd.getAttribute("src") || !vd.isConnected) return;
+      if (!Hls || !Hls.isSupported()) { vd._nativ = true; vd.setAttribute("src", src); if (play) vd.play().catch(() => {}); return; }
+      // die Videoteile laden erst beim Abspielen. Ohne das zog jeder Besuch der Startseite rund 10 MB vom Rundgang-Video (22.12.2026)
       const h = new Hls({ autoStartLoad: false }); vd._hls = h; let on = false;
       h.start = () => { if (on) return; on = true; h.startLoad(-1); };
       vd.addEventListener("play", h.start, { once: true }); h.loadSource(src); h.attachMedia(vd);
-      if (!paused) vd.play().catch(() => {}); if (vd.preload === "auto") h.start();
-    }).catch(() => {}); };
-  new MutationObserver((ms) => ms.forEach((m) => { if (m.type === "attributes") { if (m.target.tagName === "VIDEO") hlsUp(m.target); }
-    else m.addedNodes.forEach((n) => { if (n.nodeType === 1) (n.tagName === "VIDEO" ? [n] : n.querySelectorAll("video")).forEach(hlsUp); }); }))
-    .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+      if (play || !vd.paused) vd.play().catch(() => {}); if (vd.preload === "auto") h.start();
+    }).catch(() => { vd._hlsW = false; if (vd.getAttribute("src")) { w.remove(); return; }
+      vd.setAttribute("src", src); if (vd.canPlayType("application/vnd.apple.mpegurl")) { vd._nativ = true; w.remove(); if (play) vd.play().catch(() => {}); return; }   // kann es selbst
+      w.textContent = (VDTX[L()] || VDTX.en)[1]; w.disabled = false; w.onclick = () => { w.remove(); hlsUp(vd, true); }; }); };
+  document.addEventListener("play", (e) => { if (e.target.tagName === "VIDEO" && !e.target._hls) hlsUp(e.target, true); }, true);
   const evVid = (page = "events") => EVVID.filter((x) => (x.page || "events") === page && (!x.reg || page !== "events" || x.reg === evReg) && (!x.until || new Date(x.until + "T23:59Z") >= new Date())).map((v, i) => {
     return `<details class="wk-panel ev-vid"${i ? "" : " open"}><summary class="wk-h2">${esc(v.t[L()] || v.t.en)}</summary><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${vidShareBtn(v.id)}</div><video data-vid="${v.id}" controls preload="none" playsinline poster="vid/${v.id}.jpg" src="${evVidSrc(v.id)}" style="width:100%;max-width:720px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin-top:8px"></video><div class="vidCh" data-vch="${v.id}" style="max-width:720px"></div></details>`; }).join("");
   // Kapitel unter jedem Video wie bei YouTube (14.12.): Zeitstempel aus discord/videos.json (ch, gebaut von tools/discord/dcvid.cjs);
