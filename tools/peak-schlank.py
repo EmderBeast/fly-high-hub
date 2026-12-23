@@ -8,10 +8,12 @@ jedem neuen Peak-Stand vom PC einmal laufen lassen:
     python3 tools/peak-schlank.py            schreiben
     python3 tools/peak-schlank.py --check    nichts schreiben; Exit 1, wenn es etwas zu tun gäbe (prüft tools/hub/leicht-peak-test.cjs)
 
-1. Bilder: alle data:-Bilder ab 2 KB aus peak/index.html, peak-art.js, peak-mem-img.js, peak-subs.js und peak-hb.js werden echte
-   Dateien cc/img/x/<hash>.<endung>, in der Seite steht nur noch der Pfad. Sie laden erst, wenn sie gebraucht werden, und bleiben im
-   Cache. Bilder unter 2 KB bleiben eingebettet (eine Anfrage kostet mehr als sie spart). Für große PNG steht der Name der WebP-Fassung
-   ohne Verlust da (Tabelle in tools/gemeinsam.py). Die Bilder der Meta-Teams (peak-hb.js) laden erst, wenn das Team aufgeklappt ist.
+1. Bilder: alle data:-Bilder ab 1 KB aus peak/index.html und den Dateien der Liste FILES werden echte Dateien cc/img/x/<hash>.<endung>,
+   in der Seite steht nur noch der Pfad. Sie laden erst, wenn sie gebraucht werden, und bleiben im Cache. Kleinere bleiben eingebettet
+   (eine Anfrage kostet mehr als sie spart). Bilder von 1 bis 2 KB waren bis 23.12.2026 eingebettet und hielten mit 27 KB die erste
+   Zeichnung auf; damit sie ohne Netz weiter in jeder Ansicht da sind, holt der Lader sie im Leerlauf. Für große PNG steht der Name der
+   WebP-Fassung ohne Verlust da (Tabelle in tools/gemeinsam.py). Die Bilder der Meta-Teams (peak-hb.js) laden erst, wenn das Team
+   aufgeklappt ist.
    Gemeinsam mit der CC-Seite: Beide Seiten zeigen viele gleiche Bilder. Darum liegen auch die Bilder von Peak in cc/img/x/ (dorthin
    schreibt tools/cc-schlank.py, Name = Prüfsumme) und die großen Karten- und Memory-Bilder nur in cc/img/: gleiche Adresse = der
    Browser lädt sie einmal. Alte Adressen /peak/img/x/… leitet _redirects weiter; eine Datei, die noch in peak/img/x/ liegt, wäre
@@ -60,8 +62,8 @@ HTML = os.path.join(ROOT, 'index.html')
 DATA = os.path.join(ROOT, 'data')
 OUT = os.path.join(ROOT, '..', 'cc', 'img', 'x')
 OLD = os.path.join(ROOT, 'img', 'x')
-FILES = ['peak-art.js', 'peak-mem-img.js', 'peak-subs.js', 'peak-hb.js']   # mit eingebetteten Bildern, außer index.html
-MIN = 2048
+FILES = ['peak-art.js', 'peak-mem-img.js', 'peak-subs.js', 'peak-hb.js', 'peak-play.css', 'peak-rest.css']   # mit eingebetteten Bildern, außer index.html
+MIN, KLEIN = 1024, 2048    # ab MIN Bytes eigene Datei; was kleiner als KLEIN ist, kommt im Leerlauf (stand früher in der Seite)
 EXT = {'webp': 'webp', 'png': 'png', 'jpeg': 'jpg', 'jpg': 'jpg', 'gif': 'gif', 'svg+xml': 'svg'}
 RE = re.compile(r'data:image/(webp|png|jpeg|jpg|gif);base64,([A-Za-z0-9+/=]+)')
 REL = re.compile(r'(?<![\w/.-])img/x/(?=[0-9a-f]{12}\.\w)')
@@ -247,11 +249,12 @@ def umzug():
 
 def bilder(s, name):
     """data:-Bilder ab MIN Bytes als Dateien, Adressen gemeinsam mit der CC-Seite."""
-    n = [0, 0]
+    n, buff = [0, 0], BUFF_RE.search(s)
 
     def sub(m):
         raw = base64.b64decode(m.group(2))
-        if len(raw) < MIN:
+        # die kleinen Buff-Bilder bleiben zusammen in ihrer Datei data/buff.*.js (Teil „play“)
+        if len(raw) < (KLEIN if buff and buff.start() < m.start() < buff.end() else MIN):
             return m.group(0)
         fn = f'{hashlib.sha1(raw).hexdigest()[:12]}.{EXT[m.group(1)]}'
         if not os.path.exists(os.path.join(OUT, fn)):
@@ -432,9 +435,13 @@ def teile(s):
     kopf, rest = s.split(LADER_VOR, 1)
     vor = ''.join(f'<link rel="preload" as="{"style" if m.group(1) else "script"}" href="{m.group(1) or m.group(2)}">'
                   for m in re.finditer(r'<link rel="stylesheet" href="([^"]+)">|<script src="([^"]+)"></script>', rest))
-    bilder_hb = sorted(set(re.findall(r'/cc/img/x/[0-9a-f]{12}\.\w+', lies(os.path.join(ROOT, 'peak-hb.js')))))
+    # Bilder für den Leerlauf: die der Meta-Teams und die kleinen, die früher in der Seite standen
+    pfade = lambda text: set(re.findall(r'/cc/img/x/([0-9a-f]{12}\.\w+)', text))
+    gross = lambda fn: os.path.getsize(os.path.join(OUT, fn)) if os.path.exists(os.path.join(OUT, fn)) else KLEIN
+    texte = [rest] + [lies(os.path.join(ROOT, f)) for f in FILES if os.path.exists(os.path.join(ROOT, f))]
+    vorrat = pfade(lies(os.path.join(ROOT, 'peak-hb.js'))) | {fn for x in texte for fn in pfade(x) if gross(fn) < KLEIN}
     j = lambda o: json.dumps(o, separators=(',', ':'), ensure_ascii=False)
-    lader = lies(LADER_JS).replace('const TEILE = {};', f'const TEILE = {j(liste)};').replace('const BILDER = [];', f'const BILDER = {j(bilder_hb)};').replace('const GRUND = {};', f'const GRUND = {j(grund)};')
+    lader = lies(LADER_JS).replace('const TEILE = {};', f'const TEILE = {j(liste)};').replace('const BILDER = [];', f'const BILDER = {j(["/cc/img/x/" + fn for fn in sorted(vorrat)])};').replace('const GRUND = {};', f'const GRUND = {j(grund)};')
     s = kopf + LADER_A + vor + '\n<script>' + lader + '</script>\n' + LADER_Z + LADER_VOR + rest
     print('Teile: ' + (f'{weg} Dateien kommen erst mit ihrer Ansicht' if weg else 'schon aufgeteilt'))
     return s
