@@ -68,6 +68,11 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
   const mitWechsel = lauf({ gl: [cc(A, 80)], jp: [cc(B, 90, [1, ...B.slice(1)])] }, [...A, ...B]);
   ok(f1(x.r.cc.now.v) === '80.0' && f1(mitWechsel.r.cc.now.v) === '80.0' && mitWechsel.r.cc.plan.pick.join() === '1' && f1(mitWechsel.r.cc.plan.v) === '135.0', 'JP-Team zählt erst, wenn auch der Einwechselspieler da ist');
 
+  // Das Banner ist vorbei: 2 gibt es in Global, aber nur die JP-Liste kennt sie. 1 steht erst in den Spieldateien, noch ohne Tag
+  const vorbei = daten({ gl: [cc(A, 80)], jp: [cc(mit(2), 66), cc(mit(1), 70)] }), fast = [...A, ...B.slice(1)]; Object.assign(vorbei.rel, { gl: [], chars: [[2, '2026-12-09', '2026-06-12', 1], [1, '', '2026-09-18', 1]] });
+  const vw = S.plan(vorbei, konto(fast)).wish, vu = S.overview(vorbei, 'gl', new Set(fast), TAG).cc.gains, zeig = (a, k) => a.map(x => 'K' + x.id + ' +' + f1(x[k])).join(', ') || 'nichts';
+  ok(zeig(vw, 'cc') === 'K2 +19.0' && zeig(vu, 'd') === 'K2 +19.0', `Banner vorbei: „falls sie wiederkommen“ ${zeig(vw, 'cc')}, „Für dich“ ${zeig(vu, 'd')}`);
+
   // Warum "zieh jetzt nichts"? Entweder das Guthaben reicht nicht, oder nichts hilft
   const arm = /reicht dein Guthaben noch nicht/, nichts = /Keine kommende Karte macht dein Team/, geld = dia => ({ res: { diamonds: dia, spTickets: 0, pity: 0 } });
   x = lauf({ def: [pk(1, A, 50), pk(1, [1, ...A.slice(1)], 51)], atk: [pk(1, A, 50)], gl: [cc(A, 80)] }, A, geld(9e6));
