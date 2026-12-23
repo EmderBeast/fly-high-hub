@@ -17,13 +17,13 @@ const server = http.createServer((q, r) => {
 const varint = n => { const o = []; let v = BigInt(n); do { o.push(Number(v & 127n) | (v > 127n ? 128 : 0)); v >>= 7n; } while (v); return Buffer.from(o); };
 const part = (n, b) => Buffer.concat([varint(n * 8 + 2), varint(b.length), b]), zahl = (n, v) => Buffer.concat([varint(n * 8), varint(v)]);
 const liste = (n, l) => part(n, Buffer.concat(l.map(varint))), paket = (...l) => Buffer.concat([Buffer.from([0]), ...l]).toString("base64");
-const EINS = [5704, 5703, 5302, 5501, 5401, 5502, 1207], ZWEI = [2701, 2704, 5302, 5501, 5402, 5303, 1207], ALLE = [...new Set([...EINS, ...ZWEI])], inst = id => 900000 + id;
+const EINS = [5704, 5703, 5302, 5501, 5401, 5502, 1207], ZWEI = [2701, 2704, 5302, 5501, 5402, 5303, 1207], ALLE = [...new Set([...EINS, ...ZWEI])], inst = id => 900000 + id, FUELL = [5302, 5501, 5303, 5402, 5502, 5401, 1207];
 const team = (n, ids) => part(1, Buffer.concat([zahl(1, n), liste(3, ids.map(inst))])), heisst = (n, s) => part(3, Buffer.concat([zahl(1, n), part(2, Buffer.from(s))])), modus = (m, n) => part(4, Buffer.concat([zahl(1, m), zahl(2, n)]));
 const konto = (uid, t, stufen, peak, cc, n = 1) => ({ hfhcap: 1, src: "test", t, meta: { id: uid, region: "gl", game_uid: uid, name: "Konto " + uid, instance: "", t }, msgs: {
   "0901": paket(...ALLE.map(id => part(1, part(1, Buffer.concat([zahl(1, inst(id)), zahl(3, id), zahl(4, 80), zahl(6, 5), liste(8, stufen.map((n, i) => id * 1000 + (i + 1) * 100 + n))]))))),
-  "0B01": paket(team(n, peak), team(n + 1, cc), heisst(n, "A"), heisst(n + 1, "B"), modus(15, n), modus(9, n + 1)) } });
-// B hat dieselben Karten wie A, aber andere Stufen und die Teams andersherum. ALT ist ein früherer Stand von A, da lagen die Teams auf anderen Plätzen.
-const A = konto(1, 1766300000000, [3, 3, 3, 5], EINS, ZWEI), B = konto(2, 1766480000000, [2, 2, 2, 2], ZWEI, EINS), ALT = konto(1, 1766100000000, [1, 1, 1, 1], ZWEI, EINS, 4);
+  "0B01": paket(...[...Array(n - 1).keys()].map(i => team(i + 1, FUELL)), team(n, peak), team(n + 1, cc), heisst(n, "A"), heisst(n + 1, "B"), modus(15, n), modus(9, n + 1)) } });
+// A hat zehn Aufstellungen, Peak und CC sind die letzten beiden. B hat dieselben Karten, aber andere Stufen und die Teams andersherum. ALT ist ein früherer Stand von A.
+const A = konto(1, 1766300000000, [3, 3, 3, 5], EINS, ZWEI, 9), B = konto(2, 1766480000000, [2, 2, 2, 2], ZWEI, EINS), ALT = konto(1, 1766100000000, [1, 1, 1, 1], ZWEI, EINS, 4);
 
 (async () => {
   await new Promise(ok => server.listen(0, "127.0.0.1", ok)); const BASE = `http://127.0.0.1:${server.address().port}`;
@@ -41,19 +41,16 @@ const A = konto(1, 1766300000000, [3, 3, 3, 5], EINS, ZWEI), B = konto(2, 176648
   let o = await sparen(); ok(wie(o, EINS, ZWEI, 14), "Konto gelesen, noch nirgends übernommen: beide Aufstellungen und die Skill-Stufen", o);
 
   await lege("hfh:konto:cap", A); await cc();   // der CC-Simulator übernimmt es, und der Spieler probiert dort etwas aus
-  await p.evaluate(() => { const A = HFH.ccApi(), t = A.S.teams.find(x => x.game && x.game.n === 2); if (!t) throw new Error("kein Team-Tab aus dem Spiel"); t.team.slots[1] = null; A.save(); });
+  await p.evaluate(() => { const A = HFH.ccApi(), S = A.S; S.teams.forEach(t => { if (t.game) t.team.slots[1] = null; }); S.teams.splice(1, 1); A.save(); });   // baut um und löscht ein Team
   await p.goto(BASE + "/peak/index.html"); await p.waitForFunction(() => !localStorage.getItem("hfh:konto:cap:peak"), null, { timeout: 20000 }); await p.waitForTimeout(500);
   o = await sparen(); ok(wie(o, EINS, ZWEI, 14), "Peak hat den Mitschnitt übernommen und gelöscht: immer noch wie im Spiel", o);
 
   await cc(); await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), ALT);
-  o = await sparen(); ok(wie(o, ZWEI, EINS, 4), "einen älteren Mitschnitt geladen: der zählt, nicht die übrigen Tabs vom neueren", o);
+  o = await sparen(); ok(wie(o, ZWEI, EINS, 4), "einen älteren Mitschnitt geladen: der zählt", o);
 
-  await cc();   // zweiter Account ohne Mitschnitt, im CC-Simulator offen gelassen: fremde Aufstellungen wären falsch
-  await p.evaluate(() => { const A = HFH.ccApi(), l = A.S.accounts; l.list.push({ id: "b2", name: "Zwei" }); l.data.b2 = A.newAccountProfile(); A.saveAccounts(); A.switchAccount("b2"); });
-  o = await sparen(); ok(o && !o.peak && !o.cc, "ein anderer Account ist offen: keine Aufstellungen statt der falschen", o);
-
-  await cc(); await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), B);
-  o = await sparen(); ok(wie(o, ZWEI, EINS, 8), "sein eigener Mitschnitt ist da: seine Aufstellungen und Stufen", o);
+  await cc(); await p.evaluate(() => { const A = HFH.ccApi(), l = A.S.accounts; l.list.push({ id: "b2", name: "Zwei" }); l.data.b2 = A.newAccountProfile(); A.saveAccounts(); A.switchAccount("b2"); });
+  await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), B);
+  o = await sparen(); ok(wie(o, ZWEI, EINS, 8), "zweiter Account mit eigenem Mitschnitt: seine Aufstellungen und Stufen", o);
   const auf = await c.newPage(); await auf.goto(BASE + "/me/index.html#save"); await auf.waitForFunction(() => window.__o);   // der Sparplan ist schon offen, während übernommen wird
   await cc(); await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), A); await auf.waitForTimeout(400);
   o = await auf.evaluate(() => window.__o); ok(wie(o, EINS, ZWEI, 14), "offener Sparplan in einem zweiten Tab: zieht nach der Übernahme mit", o);

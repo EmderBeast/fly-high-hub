@@ -274,12 +274,6 @@
   // Emder: aus Karten/Teams des Spielers und den kommenden Bannern vorschlagen, was man als Nächstes holt oder worauf man spart,
   // getrennt für CC und Peak; dazu Resonance Swap (Quelle = Karte ohne Nutzen, Ziel = Spieler des besten Teams).
   let kontoCap = null;   // letzter Konto-Mitschnitt vom HFH Client (für Aufstellungen und Skill-Stufen)
-  // Die Aufstellungen der letzten Übernahme stehen als Team-Tabs in „Mein Account“ (cc/konten.js, game.orig = wie im Spiel, nicht wie hier umgebaut).
-  // Ist inzwischen ein anderer Account offen, gibt es hier keine: Karten und Diamanten der Seite sind von der letzten Übernahme.
-  function gameTeams(pr) {
-    const t = +(ls.get('hfh:konto:last', null) || {}).capT || 0;
-    return ((pr && pr.mine && pr.mine.teams) || []).map(x => x && x.game).filter(g => g && g.orig && t && +g.t === t).map(g => Object.assign({ name: g.name, uses: g.uses }, g.orig));
-  }
   function saveInputs() {
     const { O, n } = owned();
     // Skill-Stufen (Resonanz): aus dem Konto-Mitschnitt, sonst aus "Mein Account" im CC-Simulator
@@ -294,8 +288,9 @@
         peakF = x.peakF; ccF = x.ccF;
         const ss = HFHKonto.skillSums(cap); for (const id in ss) if (ss[id]) sk.set(+id, ss[id]);
       } catch (e) { /* alter Mitschnitt ohne 0x0B01 */ }
-    } else {   // Peak hat den Mitschnitt schon übernommen und gelöscht
-      const x = HFHSave.fromAccount({ players: [], formations: gameTeams(pr) }); peakF = x.peakF; ccF = x.ccF;
+    } else {   // Peak hat den Mitschnitt schon übernommen und gelöscht: die Notiz der letzten Übernahme hat die Aufstellungen noch (cc/kontotake.js)
+      const last = ls.get('hfh:konto:last', null), x = HFHSave.fromAccount({ players: [], formations: (last && last.teams) || [] });
+      peakF = x.peakF; ccF = x.ccF;
     }
     const kr = ls.get('hfh:konto:res', null), res = Object.assign({}, (kr && kr.res) || {});
     if (P.dia != null && P.dia !== '') res.diamonds = +P.dia;
