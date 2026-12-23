@@ -1,0 +1,12 @@
+// Was im Spiel anders ist als im Skilltext: die Hinweise aus tools/herkunft/build.py (wiki/lib/herkunft.js), englisch und ohne den Satz
+// zum Simulator. Bis 23.12.2026 kannte das Wissen nur den Skilltext, und der Bot nannte falsche Zahlen (Lev Haiba (Term-End): +500 statt
+// +1000 Grundwerte). Jeder Eintrag, der einen Skilltext nennt, hängt den Hinweis direkt dahinter.
+"use strict";
+const fs = require("fs"), path = require("path"), vm = require("vm");
+module.exports = (HUB) => {
+  const w = {}; w.window = w; vm.runInNewContext(fs.readFileSync(path.join(HUB, "wiki", "lib", "herkunft.js"), "utf8"), w);
+  const S = w.HFH_SRC;
+  // S.open = noch nicht bestätigt (Spielerbeobachtung oder nur in der Tabelle gefunden): das darf den Skilltext nicht schlagen
+  const note = (rec) => (rec && rec[5] && !S.auto.includes(rec[5]) ? ` → ${S.open.includes(rec[5]) ? "Not confirmed" : "In the game (this beats the text)"}: ${S.en[rec[5]].split(" Simulator ")[0]}` : "");
+  return { player: (id, part) => note((S.c[id] || {})[part]), memory: (id) => note(S.m[id]), bond: (id) => note(S.b[id]) };
+};

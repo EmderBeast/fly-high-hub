@@ -263,12 +263,15 @@ const readLog = (file) => {
   return null;
 };
 const clean = (t) => String(t).replace(/<[^>]+>/g, "").replace(/\bE[m]re\w*/g, "Emder").replace(/\bHenning\b/g, "").replace(/\s+/g, " ").trim();
+// Spätere Fassungen haben diesen Wert berichtigt. Das Protokoll selbst bleibt, wie es war (Teil des Simulator-Kerns), der Bot soll ihn aber nicht mehr nennen.
+const FIXED = { "4.63.236": ["loses the +500 Basic Stats", "loses the +1000 Basic Stats (this entry first said +500, corrected in 4.63.246)"] };
+const fixed = (v, items) => { const f = FIXED[v]; if (!f) return items; if (!items.some((x) => x.includes(f[0]))) throw new Error(`Protokoll ${v}: Stelle zum Berichtigen fehlt`); return items.map((x) => x.replace(f[0], f[1])); };
 const seenLog = new Set(); // die Peak-Seite bringt das Protokoll der gemeinsamen Engine mit: doppelte nur einmal
 for (const [page, file] of [["CC simulator", path.join(dir, "cc", "data", fs.readdirSync(path.join(dir, "cc", "data")).find((f) => /^changelog\./.test(f)) || "changelog.js")], ["Peak simulator", path.join(dir, "peak", "index.html")]]) {
   const log = readLog(file);
   if (!log) throw new Error("kein Änderungsprotokoll: " + page);
   for (const e of log) {
-    const items = (e.en || e.de || []).map(clean).filter(Boolean);
+    const items = fixed(e.v, (e.en || e.de || []).map(clean).filter(Boolean));
     const sig = items.join(" | ");
     if (!items.length || seenLog.has(sig)) continue;
     seenLog.add(sig);
