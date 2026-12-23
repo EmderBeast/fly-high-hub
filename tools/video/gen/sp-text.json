@@ -255,12 +255,12 @@
  "6101": {
   "hook": "a blocker who collects intel",
   "sk": [
-   "Intel stack per touch: +4 % Quick Attack and Block; criticals give Impatient",
+   "Intel stack per touch: +2.5 % Quick Attack and Block; criticals give Impatient",
    "Quick spike 320 %; +3000 Quick Attack when your side receives",
-   "Intel turns into up to +400 % touch power; serve rounds: block without cooldown",
+   "Intel turns into up to +300 % touch power; serve rounds: block without cooldown",
    "Block 340 %; resets when a teammate uses a block Ultimate"
   ],
-  "sayS": "Tsukishima gains Intel with every touch and spends it at round end for up to four hundred percent touch power. His Impatient debuff lowers the opponent's Strength. In rounds where your side uses a serve skill, his ultimate block does not go on cooldown.",
+  "sayS": "Tsukishima gains Intel with every touch and spends it at round end for up to three hundred percent touch power. His Impatient debuff lowers the opponent's Strength. In rounds where your side uses a serve skill, his ultimate block does not go on cooldown.",
   "res": [
    "Opponents get Impatient on every touch; teammates' Ultimates power up his next touch",
    "+100 % Spirit or Strength when his cooldowns are changed",
