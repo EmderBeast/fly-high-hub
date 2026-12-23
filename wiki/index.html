@@ -798,34 +798,12 @@ img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44p
         </div>
       </section>
 
-      <section class="panel full" id="charPanel">
-        <h2>Charakter-Planer</h2>
-        <div class="cp-grid">
-          <label class="field wide"><span>Charakter (nach Release sortiert)</span><select id="cpSel"></select></label>
-          <label class="field"><span>Sparen für</span><select id="cpGoal"></select></label>
-          <label class="field"><span>Tickets schon da</span><input id="cpTix" type="number" min="0" step="1"></label>
-          <label class="field"><span>Bis wann</span><input id="cpDate" type="date"></label>
-        </div>
-        <div class="cp-row">
-          <div id="cpInfo"></div>
-          <div class="tilewrap" id="cpOut"></div>
-        </div>
-        <p class="note">Kosten nach den Banner-Regeln aus deinen Spieldateien: 1 Zug = 150 Diamanten, 0,1 % pro Zug, ab Zug 91 steigend, spätestens Zug 140 sicher. Charaktere ohne Datum stecken schon in den Spieldateien, haben aber noch kein Banner – trag dann selbst ein, bis wann du sparen willst.</p>
-      </section>
+      <section class="panel full" id="charPanel"><!-- Charakter-Planer (wird von lib/charplan.js gefüllt) --></section>
 
       <section class="panel full" id="pkPanel"><!-- Echtgeld-Packs (wird von lib/packs.js gefüllt) --></section>
       <section class="panel full" id="ppPanel"><!-- Pull-Planer (wird von lib/pullplan.js gefüllt) --></section>
 
-      <section class="panel full" id="bannerPanel">
-        <h2>Banner-Plan</h2>
-        <div class="toolrow"><p class="hint" id="bpMeta" style="margin:0"></p><label class="check"><input type="checkbox" id="bpOld"> Vergangene Banner zeigen</label></div>
-        <div class="warnbox" id="bpWarn" hidden></div>
-        <div class="tablewrap"><table class="bp"><thead><tr><th>Zeitraum</th><th>Charakter</th><th>Banner</th><th>Status</th><th></th></tr></thead><tbody id="bpBody"></tbody></table></div>
-        <details><summary>Alle Charaktere aus den Bannern (<span id="chCount"></span>)</summary>
-          <div class="tablewrap"><table class="bp"><thead><tr><th>Charakter</th><th>Erstes Banner</th><th class="num">Banner bisher</th><th>Nächstes Banner</th></tr></thead><tbody id="chBody"></tbody></table></div>
-        </details>
-        <p class="note">Die Banner kommen direkt aus deinen Spieldateien (cardlotteryconfig). Mit „Bis dahin sparen“ rechnet der Rechner bis zum letzten Tag des Banners.</p>
-      </section>
+      <section class="panel full" id="bannerPanel"><!-- Banner-Plan (wird von lib/charplan.js gefüllt) --></section>
 
       <section class="panel full" id="evPanel"><!-- Events einrechnen (wird von lib/diaev.js gefüllt) --></section>
 
@@ -1952,131 +1930,10 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
     $('rollOk').onclick = ()=>{ S.rolled = null; save(); showRoll(); };
   }
 
-  // ---------- Banner-Plan ----------
-  let BP = {src:'', until:'', b:[]};
-  try { BP = JSON.parse(document.getElementById('bannerData').textContent); } catch(e){}
-  const BANNERS = BP.b.map(a=>({start:a[0], end:a[1], kind:a[2], name:a[3], feat:a[4]}));
-  function nowIso(){ const n=new Date(); return iso(n)+'T'+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); }
-  function bStatus(b){ const t=nowIso(); if(t < b.start) return 'kommt'; if(!b.end || t <= b.end) return 'läuft'; return 'vorbei'; }
-  function lastDay(b){ return b.end ? iso(addDays(parse(b.end.slice(0,10)),-1)) : b.start.slice(0,10); }
-  function rareBadge(r){ return '<span class="badge '+(r==='SP'?'sp':r==='UR'?'ur':'')+'">'+esc(r)+'</span>'; }
-  function stBadge(s){ return s==='läuft'?_t('<span class="badge run">läuft</span>'):s==='kommt'?_t('<span class="badge next">kommt</span>'):_t('<span class="badge old">vorbei</span>'); }
-  function renderBanners(){
-    const showOld = $('bpOld').checked;
-    const open = BANNERS.filter(b=>bStatus(b)!=='vorbei');
-    let rows = showOld ? BANNERS.slice().reverse() : open;
-    if(!rows.length) rows = BANNERS.slice(-4).reverse();
-    $('bpMeta').textContent = _t('Spieldaten vom ')+fmtD(BP.src)+_t(' · Banner bekannt bis ')+fmtD(BP.until);
-    const w = $('bpWarn');
-    if(!open.length){
-      w.hidden = false;
-      w.innerHTML = _t('<b>Für heute ist noch kein Banner bekannt.</b> Deine Spieldateien sind vom ')+fmtD(BP.src)+_t(' und reichen nur bis ')+fmtD(BP.until)+_t('. Hol neue Dateien vom LDPlayer – beim nächsten wöchentlichen Update übernimmt die Seite die neuen Banner und Charaktere automatisch. Bis dahin siehst du unten die letzten bekannten Banner.');
-    } else w.hidden = true;
-    $('bpBody').innerHTML = rows.map(b=>{
-      const s = bStatus(b), ld = lastDay(b);
-      const who = b.feat.map(c=>esc(c[0])+rareBadge(c[1])).join('<br>');
-      return '<tr class="'+(s==='vorbei'?'old':s==='läuft'?'run':'')+'"><td>'+fmtD(b.start)+' – '+fmtD(ld)+'</td><td>'+who+'</td><td>'+esc(b.name)+'<div class="hint">'+esc(b.kind)+'</div></td><td>'+stBadge(s)+'</td><td>'+(s==='vorbei'?'':'<button class="btn" data-d="'+ld+'" data-t="'+esc(b.feat.map(c=>c[0]).join(', '))+_t('">Bis dahin sparen</button>'))+'</td></tr>';
-    }).join('');
-    $('bpBody').querySelectorAll('button[data-d]').forEach(btn=>btn.onclick=()=>{
-      S.mode='date'; S.target=btn.dataset.d; S.tLabel={d:btn.dataset.d, text:btn.dataset.t}; $('target').value=S.target; update();
-      document.getElementById('out').scrollIntoView({behavior:'smooth', block:'center'});
-    });
-    const ch = new Map();
-    for(const b of BANNERS){ if(b.feat.length>1) continue; for(const c of b.feat){
-      const e = ch.get(c[0]) || {name:c[0], rare:c[1], first:b.start, n:0, next:null};
-      const s = bStatus(b);
-      if(s!=='kommt') e.n++; else if(!e.next) e.next=b.start;
-      if(s==='läuft') e.now=true;
-      ch.set(c[0], e);
-    }}
-    const list = [...ch.values()].sort((a,b)=>b.first.localeCompare(a.first));
-    $('chCount').textContent = list.length;
-    $('chBody').innerHTML = list.map(c=>'<tr><td>'+esc(c.name)+rareBadge(c.rare)+'</td><td>'+fmtD(c.first)+'</td><td class="num">'+c.n+'</td><td>'+(c.now?_t('<span class="badge run">läuft jetzt</span>'):c.next?fmtD(c.next):_t('<span class="hint">noch nicht bekannt</span>'))+'</td></tr>').join('');
-  }
-  $('bpOld').addEventListener('change', renderBanners);
-
-  // ---------- Charakter-Planer ----------
-  const PULL = 150;
-  const PULLDIST = (function(){ // Züge bis zum Treffer im SP/UR-Banner (Pity 0)
-    const p=[0]; let surv=1;
-    for(let n=1;n<=140;n++){ const h = n>=140 ? 1 : Math.min(1, .001 + (n>90 ? .0032*(n-90) : 0)); p.push(surv*h); surv*=1-h; }
-    let mean=0, acc=0, p90=140, p50=140; p.forEach((v,i)=>{ mean+=v*i; });
-    for(let i=0;i<p.length;i++){ acc+=p[i]; if(acc>=.5 && p50===140) p50=i; if(acc>=.9){ p90=i; break; } }
-    return {mean:Math.round(mean), p50, p90, cap:140};
-  })();
-  const GOALS = [['mean',_t('Durchschnitt'),PULLDIST.mean],['p90',_t('90 % sicher'),PULLDIST.p90],['cap',_t('Garantie'),PULLDIST.cap]];
-  const CHARS = (BP.c||[]).map(([id,name,rare])=>{
-    const bs = BANNERS.filter(b=>b.feat.some(c=>c[0]===name));
-    const single = bs.filter(b=>b.feat.length===1);
-    const rel = (single[0]||bs[0]||{}).start || null;
-    return {id, name, rare, banners:bs, rel: rel ? rel.slice(0,10) : null};
-  });
-  const relOf = c => c.rel;
-  const released = CHARS.filter(c=>c.rel && c.rel<=today).sort((a,b)=>a.rel.localeCompare(b.rel)||a.id-b.id);
-  const coming   = CHARS.filter(c=>c.rel && c.rel>today).sort((a,b)=>a.rel.localeCompare(b.rel)||a.id-b.id);
-  const unknown  = CHARS.filter(c=>!c.rel).sort((a,b)=>a.id-b.id);
+  // Charakter-Planer und Banner-Plan: lib/charplan.js (rechnet mit lib/diacore.js, Banner aus lib/release.js)
   if(!S.cp) S.cp = {id:null, goal:'p90', tix:0, date:''};
-  function nextBanner(c){ return c.banners.filter(b=>bStatus(b)!=='vorbei').sort((a,b)=>a.start.localeCompare(b.start))[0] || null; }
-  function fillCp(){
-    const sel=$('cpSel'); sel.innerHTML='';
-    const grp=(label,list,fmt)=>{ if(!list.length) return; const og=document.createElement('optgroup'); og.label=label;
-      list.forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=_n(c.name)+' ['+c.rare+'] – '+fmt(c); og.appendChild(o); }); sel.appendChild(og); };
-    grp(_t('Kommt bald (Datum aus Spieldateien)'), coming, c=>fmtD(c.rel));
-    grp(_t('Kommt noch – Datum unbekannt'), unknown, ()=>_t('noch kein Datum'));
-    grp(_t('Schon erschienen (alt → neu)'), released, c=>_t('seit ')+fmtD(c.rel));
-    const def = (coming[0]||unknown[0]||released[released.length-1]||{}).id;
-    if(!CHARS.some(c=>c.id===S.cp.id)) S.cp.id = def;
-    sel.value = S.cp.id;
-    $('cpGoal').innerHTML = GOALS.map(g=>'<option value="'+g[0]+'">'+_t(g[1])+' · '+nf.format(g[2]*PULL)+'</option>').join('');
-    $('cpGoal').value = S.cp.goal; $('cpTix').value = S.cp.tix||0;
-  }
-  function autoDate(c){ const nb = nextBanner(c); return nb ? lastDay(nb) : ''; }
-  function renderPlanner(){
-    const c = CHARS.find(x=>x.id===Number(S.cp.id)); if(!c){ $('cpOut').innerHTML=''; return; }
-    if(S.cp.auto!==false || !S.cp.date) { const a = autoDate(c); if(a || S.cp.auto!==false) S.cp.date = a; }
-    $('cpDate').value = S.cp.date || '';
-    const nb = nextBanner(c);
-    // Info
-    let info;
-    if(!c.rel) info = '<p style="margin:0 0 8px"><b>'+esc(c.name)+'</b>'+rareBadge(c.rare)+_t(' steckt schon in den Spieldateien, hat aber <b>noch kein Banner</b>. Das Datum wird bekannt, sobald es in neuen Spieldateien auftaucht.</p>');
-    else if(c.rel>today) info = '<p style="margin:0 0 8px"><b>'+esc(c.name)+'</b>'+rareBadge(c.rare)+_t(' kommt am <b>')+fmtD(c.rel)+'</b>.</p>';
-    else info = '<p style="margin:0 0 8px"><b>'+esc(c.name)+'</b>'+rareBadge(c.rare)+_t(' ist seit ')+fmtD(c.rel)+_t(' erschienen.')+(nb?'':_t(' Gerade ist kein weiteres Banner (Rerun) bekannt.'))+'</p>';
-    if(c.banners.length) info += _t('<div class="tablewrap"><table class="bp"><thead><tr><th>Banner</th><th>Zeitraum</th><th>Status</th></tr></thead><tbody>')+
-      c.banners.map(b=>'<tr class="'+(bStatus(b)==='vorbei'?'old':bStatus(b)==='läuft'?'run':'')+'"><td>'+esc(b.name)+'<div class="hint">'+esc(b.kind)+'</div></td><td>'+fmtD(b.start)+' – '+fmtD(lastDay(b))+'</td><td>'+stBadge(bStatus(b))+'</td></tr>').join('')+'</tbody></table></div>';
-    $('cpInfo').innerHTML = info;
-    // Ergebnis
-    const g = GOALS.find(x=>x[0]===S.cp.goal)||GOALS[1];
-    const need = Math.max(0, g[2] - num(S.cp.tix)) * PULL;
-    const ser = simulate(3650); const hit = ser.findIndex(p=>p.bal>=need);
-    const enough = hit<0 ? _t('in den nächsten 10 Jahren nicht') : hit===0 ? _t('<b>schon jetzt</b>') : _t('ab <b>')+df.format(ser[hit].d)+'</b>';
-    const out = $('cpOut'); out.classList.remove('good','badt');
-    let html = _t('<div class="hint">Du brauchst (')+esc(g[1])+')</div><div class="result"><span class="gem"></span>'+nf.format(need)+'</div>';
-    const d = S.cp.date;
-    if(d){
-      const n = daysBetween(S.startDate||today, d);
-      if(n<0) html += _t('<div class="hint">Das Datum liegt vor deinem Stand.</div>');
-      else {
-        const evT = (c.rare==='SP'||c.rare==='UR') && window.HFHDia.ticketsOn ? window.HFHDia.ticketsOn(d)[c.rare==='UR'?'ur':'sp'] : 0;
-        const needD = evT ? Math.max(0, g[2] - num(S.cp.tix) - evT) * PULL : need;
-        const bal = simulate(n)[n].bal, diff = bal-needD;
-        out.classList.add(diff>=0?'good':'badt');
-        html += _t('<div class="hint" style="margin-top:6px">Am ')+df.format(parse(d))+(nb&&d===lastDay(nb)?_t(' (letzter Tag von „')+esc(nb.name)+'“)':'')+_t(' hast du <b>')+nf.format(bal)+'</b></div>'+
-          '<div class="result" style="font-size:24px">'+(diff>=0?_t('✓ Reicht – ')+nf.format(diff)+_t(' übrig'):_t('✗ Es fehlen ')+nf.format(-diff))+'</div>'+
-          (evT && EVX() ? '<div class="hint">🎪 '+esc(EVX().t().cpTix(nf.format(evT), c.rare))+'</div>' : '');
-      }
-    } else html += _t('<div class="hint" style="margin-top:6px">Kein Datum bekannt – trag bei „Bis wann“ ein, bis wann du sparen willst.</div>');
-    html += _t('<div class="hint">Genug Diamanten hast du ')+enough+'.</div>';
-    out.innerHTML = html;
-  }
-  window.HFHcp = renderPlanner;
-  fillCp();
-  $('cpSel').addEventListener('change', ()=>{ S.cp.id=Number($('cpSel').value); S.cp.auto=true; S.cp.date=''; update(); });
-  $('cpGoal').addEventListener('change', ()=>{ S.cp.goal=$('cpGoal').value; update(); });
-  $('cpTix').addEventListener('input', ()=>{ S.cp.tix=num($('cpTix').value); update(); });
-  $('cpTix').addEventListener('change', ()=>{ if($('cpTix').value!=='') $('cpTix').value = S.cp.tix; });
-  $('cpDate').addEventListener('input', ()=>{ S.cp.date=$('cpDate').value; S.cp.auto=false; update(); });
 
-  bindInputs(); renderSources(); update(); showRoll(); renderBanners();
+  bindInputs(); renderSources(); update(); showRoll();
 
   // ---------- Spielwerte laden + Tutorial ----------
   const src = (n) => S.sources.find((s) => s.name === n);
@@ -2131,7 +1988,7 @@ function _pulls(k){ const p = _PULL[S.lang] || _PULL.de; return k === 1 ? p[0] :
   function tutAuto(){ if(location.hash!=='#diamanten'){ if(!tut.hidden){ tut.hidden = true; tutApply(); } return; } /* andere Unterseite: Tutorial nicht darüber stehen lassen */ let seen = '1'; try{ seen = localStorage.getItem(KEY+'-tut'); }catch(e){} if(!seen && tut.hidden) tutOpen(); }
   addEventListener('hashchange', tutAuto); setTimeout(tutAuto, 300);
 
-  window.HFHDiaRe = ()=>{ if(diaHidden()){ lazyRe = true; return; } lazyRe = false; renderSources(); fillCp(); update(); showRoll(); renderBanners(); tutLabels(); if(!tut.hidden) tutDraw(); };
+  window.HFHDiaRe = ()=>{ if(diaHidden()){ lazyRe = true; return; } lazyRe = false; renderSources(); update(); showRoll(); tutLabels(); if(!tut.hidden) tutDraw(); };
   $('cur').addEventListener('input', ()=>{ if(S.rolled){ S.rolled=null; save(); showRoll(); } });
   $('startDate').addEventListener('input', ()=>{ if(S.rolled){ S.rolled=null; save(); showRoll(); } });
   // Seite über Mitternacht offen gelassen: neu laden, damit das Datum stimmt
@@ -2493,6 +2350,7 @@ if (S.lang !== "en") document.write('<script src="lib/tr-game.js"><\/script>');
 <script src="lib/packs-data.js?v=1"></script>
 <script src="lib/packs.js?v=1"></script>
 <script src="lib/pullplan.js?v=8"></script>
+<script src="lib/charplan.js?v=1"></script>
 <script src="../com/lib.js?v=2"></script>
 <script src="lib/vidcom.js?v=2"></script>
 </body>
