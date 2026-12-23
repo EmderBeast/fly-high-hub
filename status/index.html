@@ -325,7 +325,7 @@ function details() {
     card('Fehler der Dienste', m.err.length ? 'Letzte 24 Stunden' : 'Keine', ...(m.err.length ? [table(m.err.map(e => [e.grp, e.n + ', zuletzt ' + fmt(e.at, { hour: '2-digit' })]))] : [p('In den letzten 24 Stunden hat kein Dienst einen Fehler gemeldet.')])),
     card('Datenbank', m.db.size ? mb(m.db.size) + ' von ' + mb(m.db.max) : 'Größe unbekannt', meter, p('Ab 80 % kommt ein Hinweis und ein Alarm.')),
     card('Simulator', 'Versionen', table([['core', 'Kern'], ['cc', 'CC-Seite'], ['peak', 'Peak-Seite'], ['bot', 'Discord-Bot']].map(([k, n]) => [n, m.ver[k] ? (m.ver[k].v || '?') + ', seit ' + fmt(m.ver[k].at, DATE) : 'unbekannt']))),
-    card('Alarm', 'Mail bei Ausfall', p('Alle 20 Minuten prüft GitHub den Hub von außen. Fällt etwas aus, entsteht genau ein Issue, und GitHub schickt dir eine Mail.'), alarms)
+    card('Alarm', 'Mail bei Ausfall', p('GitHub prüft den Hub mehrmals am Tag von außen, manchmal liegen Stunden dazwischen. Fällt etwas aus, entsteht genau ein Issue, und du bekommst eine Mail.'), alarms)
   );
 }
 
