@@ -160,6 +160,10 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   pruef(await w.locator('#tab-article .src-tbl').count() === 1 && !(await w.locator('#tab-wiki .wk-hero').count()), 'Spielerseite direkt: vollständig, ohne Umweg über die Startseite');
   pruef(!holte.some(([u]) => /\/(hfh-kern|exercising|rechner|hls\.light\.min|engine)\.js$/.test(u)) && !p.fehler.length, 'ohne fremde Werkzeuge und Skriptfehler', p.fehler.join(' | '));
   await p.evaluate(() => { location.hash = '#wiki/home'; }); await w.locator('.wk-hero').waitFor({ timeout: 15000 }); pruef(await sieht('.wk-hero'), 'von dort zur Startseite'); await p.zu();
+  // Genauso direkt mit einer Kurzadresse und aus dem Hub heraus, wenn das Wiki noch gar nicht offen war
+  p = await auf('/#team-builder'); w = await p.wiki(); await w.locator('.court2').waitFor({ timeout: 30000 }); await offen(); const kurz = kam('hfh-kern'); await p.zu();
+  p = await auf('/#more'); await p.locator('#area.on').waitFor({ timeout: 30000 }); await p.evaluate(() => { location.hash = '#wiki/players'; }); w = await p.wiki(); await w.locator('#tab-players .pcard3').first().waitFor({ timeout: 30000 }); await offen(); await warte(300);
+  pruef(!kurz && !kam('hfh-kern') && await p.evaluate(() => location.hash) === '#wiki/players' && !p.fehler.length, 'Kurzadresse und Wechsel aus dem Hub: auch ohne Umweg über die Startseite', [kurz, kam('hfh-kern'), await p.evaluate(() => location.hash), ...p.fehler].join(' | ')); await p.zu();
   // Suche: findet auch, was sonst erst mit anderen Seiten lädt
   p = await auf('/#wiki/home'); w = await p.wiki(); await w.locator('.wk-hero').waitFor({ timeout: 30000 }); await offen(); await warte(400);
   await w.locator('#wikiSearch').fill('puddle'); await w.locator('.ws-it').first().waitFor({ timeout: 15000 }); await w.locator('.ws-it').first().click(); await w.locator('#rows tr').first().waitFor({ timeout: 15000 }); await warte(200);

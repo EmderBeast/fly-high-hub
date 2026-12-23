@@ -80,14 +80,14 @@ window.HFHLade = (() => {
   const imHub = parent !== window;
   let start = false, echo = false, nr = 0, gebaut = "", danach = [];
 
-  // Welche Seite gleich zu sehen ist: die eigene Adresse. Im Hub steht sie nur in dessen Adresse (#wiki/player-1101), er trägt sie erst nach dem
-  // Laden in den Rahmen ein (kommt). Gilt nur für das erste Laden des Rahmens.
+  // Welche Seite gleich zu sehen ist: die eigene Adresse. Im Hub steht sie nur in dessen Adresse (#wiki/player-1101): setHash schreibt sie dort sofort
+  // hinein, in den Rahmen trägt er sie erst nach dem Laden ein (kommt).
   let h0 = ""; try { h0 = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
   if (ALIAS[h0]) { h0 = ALIAS[h0]; history.replaceState(null, "", "#" + h0); }
   let kommt = "";
   if (!h0 && imHub) try {
-    const f = frameElement, m = /#(?:wiki\/)([a-z0-9-]+)|#([a-z]+-[a-z0-9-]+)$/.exec(parent.performance.getEntriesByType("navigation")[0].name), p = f.dataset.auf ? "" : f.dataset.page || (m && (m[1] || (ART.test(m[2]) && m[2]))) || "";
-    f.dataset.auf = "1"; kommt = ALIAS[p] || p; if (!kennt(kommt) || kommt === "wiki" || kommt === "releases") kommt = "";   // releases leitet nur auf banners weiter
+    const p = (/^#(?:wiki\/)?([a-z0-9-]+)/.exec(parent.location.hash) || [])[1] || "";
+    kommt = ALIAS[p] || p; if (!kennt(kommt) || kommt === "wiki" || kommt === "releases") kommt = "";   // releases leitet nur auf banners weiter
   } catch (e) {}
 
   const adr = (d) => ADR[d] || "lib/" + d + ".js";
