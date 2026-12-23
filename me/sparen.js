@@ -178,7 +178,6 @@
     const cr = ccRows(D, reg);
     const ccBest = extra => bestOf(cr, id => has(id) || (extra && extra.has(id)), ccVal);
     const base = ccBest(null), baseV = base ? base.v : 0;
-    const ccGain = id => { const b = ccBest(new Set([id])); return b && b.v > baseV ? { d: b.v - baseV, r: b } : { d: 0, r: b }; };
     // ---- Peak (Abwehr und Angriff getrennt, Wert für den Plan = Mittel)
     const pr = { def: peakRows(D, reg, 'def'), atk: peakRows(D, reg, 'atk') };
     const pkBest = (side, extra) => bestOf(pr[side], id => has(id) || (extra && extra.has(id)), pkVal);
@@ -195,51 +194,47 @@
         if (!r.s.includes(id) || r.v <= than + MIN_GAIN) continue;
         const miss = [...new Set(r.s.filter(x => x && x !== id && !has(x)))];
         if (miss.length !== 1) continue;
-        if (!best || r.v > best.r.v) best = { y: miss[0], r, d: r.v - baseV };
+        if (!best || r.v > best.r.v) best = { y: miss[0], r, d: r.v - heute.cc.v };
       }
       return best;
     }
     // Karten, die es in Global noch nicht gibt (oder die die Global-Tierliste noch nicht kennt), stehen nur in den JP-Listen.
-    // Dann zählt, um wie viel dein bestes Team damit besser wird als alles, was du heute stellen kannst, in Global wie in den JP-Listen
-    // (CC umgerechnet, siehe inGlobal; Peak: die Gegner in Japan sind stärker, der Wert ist also eher zu niedrig).
+    // Dann zählt das JP-Team (CC umgerechnet, siehe inGlobal; Peak: die Gegner in Japan sind stärker, der Wert ist also eher zu niedrig).
     const J = reg === 'gl' ? (() => {
       const cj = ccRows(D, 'jp').map(r => inGlobal(r, D.cc.jpTop)), pj = { def: peakRows(D, 'jp', 'def'), atk: peakRows(D, 'jp', 'atk') };
       const cb = x => bestOf(cj, id => has(id) || (x && x.has(id)), ccVal), pb = (side, x) => bestOf(pj[side], id => has(id) || (x && x.has(id)), pkVal);
-      const c0 = cb(null), p0 = { def: pb('def'), atk: pb('atk') };
       const inC = new Set(), inP = new Set();
       cj.forEach(r => r.s.forEach(id => id && inC.add(id))); pj.def.concat(pj.atk).forEach(t => t.s.concat(t.e || [], t.bench || [], [t.li]).forEach(id => id && inP.add(id)));
-      return { cb, pb, c0: c0 ? c0.v : 0, p0: { def: p0.def ? p0.def.sc : 0, atk: p0.atk ? p0.atk.sc : 0 }, inC, inP };
+      return { cb, pb, inC, inP };
     })() : null;
-    // Ohne komplettes Team in der Global-Liste rechnen Global- und JP-Liste auf derselben Skala (bestes Team, das er in einer der
-    // beiden stellen kann) – sonst wirkt "macht ein Global-Team komplett" (ab 0) größer als echte JP-gemessene Gewinne.
-    const ccMix = J && !base && J.c0 > 0, pkMix = side => J && !(pBaseV[side] > 0) && J.p0[side] > 0;
-    const ccD = pick => {
-      const b = ccBest(pick), r = b ? b.v : 0;
-      if (ccMix) { const bj = J.cb(pick); return Math.max(r, bj ? bj.v : 0) - J.c0; }
-      const d = r - baseV; if (!J || [...pick].every(id => inCC.has(id))) return d; const bj = J.cb(pick); return Math.max(d, (bj ? bj.v : 0) - Math.max(J.c0, baseV));
-    };
-    const pkD = (side, pick) => {
-      if (pkMix(side)) { const bj = J.pb(side, pick); return Math.max(pv(side, pick), bj ? bj.sc : 0) - J.p0[side]; }
-      const d = pv(side, pick) - pBaseV[side]; if (!J || [...pick].every(id => inPeak.has(id))) return d; const bj = J.pb(side, pick); return Math.max(d, (bj ? bj.sc : 0) - Math.max(J.p0[side], pBaseV[side]));
+    // Dein Stand heute (k = cc, def, atk): das stärkere Team aus beiden Listen. Von diesem einen Wert aus zählt jeder Gewinn, und er steht als
+    // "heute" im Text. jp: Das Team steht nur in der JP-Liste. Dann zählt sie auch für nachher, sonst wäre ein noch besseres Team von dort
+    // kein Gewinn. Sonst zählt sie nur für Karten, die die Global-Liste nicht kennt.
+    const val = (k, r) => !r ? 0 : k === 'cc' ? r.v : r.sc, gl = (k, x) => k === 'cc' ? ccBest(x) : pkBest(k, x), ja = (k, x) => k === 'cc' ? J.cb(x) : J.pb(k, x);
+    const better = (k, a, b) => val(k, b) > val(k, a) ? { v: val(k, b), r: b, jp: true } : { v: val(k, a), r: a, jp: false };
+    const heute = {}; ['cc', 'def', 'atk'].forEach(k => { heute[k] = better(k, gl(k), J && ja(k)); });
+    const after = (k, x) => better(k, gl(k, x), J && (heute[k].jp || [...x].some(id => !(k === 'cc' ? inCC : inPeak).has(id))) ? ja(k, x) : null);
+    // was eine einzelne Karte bringt; ccJp/pkJp: gemessen mit Teams aus Japan (ohne Gewinn: die Global-Liste kennt die Karte nicht)
+    const gains = id => {
+      const x = new Set([id]), a = {}, d = {}; ['cc', 'def', 'atk'].forEach(k => { a[k] = after(k, x); d[k] = a[k].v - heute[k].v; });
+      const row = k => d[k] > 0 ? a[k].r : null, jp = (ks, known) => ks.some(k => d[k] > 0) ? ks.some(k => d[k] > 0 && a[k].jp) : !!J && !known.has(id);
+      return { cc: d.cc, ccRow: row('cc'), ccJp: jp(['cc'], inCC), pDef: d.def, pAtk: d.atk, pDefRow: row('def'), pAtkRow: row('atk'), pkJp: jp(['def', 'atk'], inPeak) };
     };
     const info = cands.map(c => {
-      const x = new Set([c.id]), ccJp = J && !inCC.has(c.id), pkJp = J && !inPeak.has(c.id);
-      const g = ccMix ? (() => { const a = ccBest(x), b = J.cb(x), useJ = (b ? b.v : 0) > (a ? a.v : 0); return { d: Math.max(0, ccD(x)), r: useJ ? b : a, j: useJ }; })() : ccJp ? (() => { const b = J.cb(x); return { d: Math.max(0, (b ? b.v : 0) - Math.max(J.c0, baseV)), r: b }; })() : ccGain(c.id);
-      const pd = pkD('def', x), pa = pkD('atk', x);
-      return Object.assign({}, c, { cc: g.d, ccRow: g.r && g.d > 0 ? g.r : null, ccJp: ccMix ? !!g.j : ccJp, pkJp, pDef: pd, pAtk: pa,
-        pDefRow: pd > 0 ? (pkJp ? J.pb('def', x) : pkBest('def', x)) : null, pAtkRow: pa > 0 ? (pkJp ? J.pb('atk', x) : pkBest('atk', x)) : null,
-        ccMeasured: inCC.has(c.id) || !!(J && J.inC.has(c.id)), peakMeasured: inPeak.has(c.id) || !!(J && J.inP.has(c.id)), cost: dist(money.pity), pair: ccJp ? null : pairOf(c.id, g.r && g.d > 0 ? g.r.v : baseV) });
+      const g = gains(c.id);
+      return Object.assign({}, c, g, { ccMeasured: inCC.has(c.id) || !!(J && J.inC.has(c.id)), peakMeasured: inPeak.has(c.id) || !!(J && J.inP.has(c.id)),
+        cost: dist(money.pity), pair: pairOf(c.id, heute.cc.v + g.cc) });
     });
-    const ccValue = pick => (ccMix ? J.c0 : baseV) + ccD(pick);
-    const pb0 = side => pkMix(side) ? J.p0[side] : pBaseV[side];
-    const pkValue = pick => (pb0('def') + pkD('def', pick) + pb0('atk') + pkD('atk', pick)) / 2;
+    const ccValue = pick => after('cc', pick).v, pkValue = pick => (after('def', pick).v + after('atk', pick).v) / 2;
     const ccPlan = optimize(cands, money, goal, now, ccValue), pkPlan = optimize(cands, money, goal, now, pkValue);
-    const both = optimize(cands, money, goal, now, pick => ccD(pick) + (pkD('def', pick) + pkD('atk', pick)) / 2);
-    const desc = (p, val, b0) => p ? { pick: [...p.pick], v: val(p.pick), d: val(p.pick) - b0, steps: p.sim.steps, spent: p.sim.spent } : null;
+    const both = optimize(cands, money, goal, now, pick => ccValue(pick) + pkValue(pick));
+    const desc = (p, value) => p ? { pick: [...p.pick], v: value(p.pick), d: value(p.pick) - value(new Set()), steps: p.sim.steps, spent: p.sim.spent } : null;
     R.cands = info;
     const close = base ? [] : cr.map(r => ({ r, miss: [...new Set(r.s.filter(id => id && !has(id)))] })).sort((a, b) => a.miss.length - b.miss.length || b.r.v - a.r.v).slice(0, 3);
-    R.cc = { base, baseV, complete: !!base, close, jpBase: ccMix ? J.c0 : null, plan: desc(ccPlan, ccValue, ccMix ? J.c0 : baseV), best: ccValue(new Set(cands.map(c => c.id))) };
-    R.peak = { base: pBase, baseV: pBaseV, complete: { def: !!pBase.def, atk: !!pBase.atk }, jpBase: { def: pkMix('def') ? J.p0.def : null, atk: pkMix('atk') ? J.p0.atk : null }, plan: desc(pkPlan, pkValue, (pb0('def') + pb0('atk')) / 2) };
+    R.cc = { base, baseV, complete: !!base, close, now: heute.cc, jpBase: heute.cc.jp ? heute.cc.v : null, plan: desc(ccPlan, ccValue), best: ccValue(new Set(cands.map(c => c.id))) };
+    R.peak = { base: pBase, baseV: pBaseV, complete: { def: !!pBase.def, atk: !!pBase.atk }, now: { def: heute.def, atk: heute.atk }, plan: desc(pkPlan, pkValue) };
+    // Abwehr und Angriff nach dem Plan einzeln: Fehlt eine Seite noch ganz, sagt das Mittel nichts
+    if (R.peak.plan) ['def', 'atk'].forEach(k => { R.peak.plan[k] = after(k, pkPlan.pick).v; });
     R.both = both ? { pick: [...both.pick], steps: both.sim.steps, spent: both.sim.spent } : null;
 
     // ---- Wunschliste: SP-Karten, die er nicht hat und die nicht im Plan-Zeitraum kommen (z. B. Rerun Bokuto ScF)
@@ -248,10 +243,10 @@
     for (const id of all) {
       const c = D.cards[id]; if (!c || c[1] !== 'SP' || has(id) || candIds.has(id)) continue;
       if (reg === 'gl' && !(D.rel.chars || []).some(x => x[0] === id && x[3])) continue;   // noch nicht in Global erschienen
-      const x = new Set([id]), g = { d: ccD(x), r: ccGain(id).r }, pd = pkD('def', x), pa = pkD('atk', x);
-      if (g.d >= MIN_GAIN || pd >= MIN_PEAK || pa >= MIN_PEAK) wish.push({ id, cc: g.d, ccRow: g.d > 0 ? g.r : null, pDef: pd, pAtk: pa });
+      const g = gains(id);
+      if (g.cc >= MIN_GAIN || g.pDef >= MIN_PEAK || g.pAtk >= MIN_PEAK) wish.push(Object.assign({ id }, g));
     }
-    (o.wish || []).forEach(id => { if (!wish.some(w => w.id === +id) && !has(+id)) { const g = ccGain(+id), x = new Set([+id]); wish.push({ id: +id, cc: g.d, ccRow: g.d > 0 ? g.r : null, pDef: pv('def', x) - pBaseV.def, pAtk: pv('atk', x) - pBaseV.atk, asked: true }); } });
+    (o.wish || []).forEach(id => { if (!wish.some(w => w.id === +id) && !has(+id)) wish.push(Object.assign({ id: +id }, gains(+id), { asked: true })); });
     R.wish = wish.sort((a, b) => Math.max(b.cc, (b.pDef + b.pAtk) / 2) - Math.max(a.cc, (a.pDef + a.pAtk) / 2)).slice(0, 8);
     // eine volle Garantie (140 Züge ab Pity 0) – wann hat er sie zusammen?
     const fullCost = Math.max(0, (dist(0).cap - money.tix) * PULL);
@@ -260,9 +255,9 @@
 
     // ---- Resonance Swap
     // (1) Zukunft nach dem Plan: wer steht nach den geplanten Bannern im besten Team? (CC und Peak)
-    const fut = { cc: R.cc.plan && R.cc.plan.pick.length ? ccBest(new Set(R.cc.plan.pick)) : base, pk: {} };
-    ['def', 'atk'].forEach(k => { fut.pk[k] = R.peak.plan && R.peak.plan.pick.length ? pkBest(k, new Set(R.peak.plan.pick)) : pBase[k]; });
-    R.swap = swapPlan(D, o, reg, base, pBase, has, fut, R);
+    const fut = { cc: R.cc.plan ? after('cc', new Set(R.cc.plan.pick)).r : heute.cc.r, pk: {} };
+    ['def', 'atk'].forEach(k => { fut.pk[k] = R.peak.plan ? after(k, new Set(R.peak.plan.pick)).r : heute[k].r; });
+    R.swap = swapPlan(D, o, reg, heute.cc.r, { def: heute.def.r, atk: heute.atk.r }, has, fut, R);
     // (2)+(4) Peak-Konter-Abdeckung je Gegner-Specialty, gewichtet mit der Gegner-Meta (aus Mitschnitten, sonst Peak-Meta)
     R.cover = coverage(D, o, reg, has, cands, pBase);
     // (5) Kosten gegen Nutzen: Züge (90 % ab jetziger Pity), Diamanten nach Tickets, Δ je 100 Züge
@@ -305,7 +300,7 @@
     const tot = id => sk.get(id) || 0;
     // Ziel-Wert: gemessener Unterschied seiner Resonanz-Stufen (D.steps). CC in % des Scores, Peak in Punkten Siegquote.
     const ST = D.steps || {}, lvl = t => Math.max(1, rOf(t)), at = (a, t) => a[Math.min(a.length, lvl(t)) - 1];
-    const gain = (a, from, to) => a && a.length ? Math.max(0, at(a, to) - at(a, from)) : null;
+    const gain = (a, from, to) => a && a.length ? Math.max(0, at(a, to) - at(a, from)) : null, stages = (a, from, to) => a && a.length ? [at(a, from), at(a, to)] : null;
     // Hat die Karte in deinem besten Team eine andere Rolle (Hauptangreifer oder nicht) als bei der Messung, sagt die Zahl dort nichts
     const sameRole = id => { const own = (D.cc[reg] || []).find(x => x[0] === id); return !base || !own || own[1] === 'L' || (own[8] === id) === (base.main === id); };
     const ccArr = id => ST.cc && ST.cc[reg] && sameRole(id) ? ST.cc[reg][id] : null, pkArr = (id, side) => ST.pk && ST.pk[id] ? ST.pk[id][side[0]] : null;
@@ -328,7 +323,7 @@
           const f = frac(tot(t), tot(s)), from = tot(t), to = tot(s);
           const gd = mode === 'pk' && onSide(t, 'def') ? gain(pkArr(t, 'def'), from, to) : null, ga = mode === 'pk' && onSide(t, 'atk') ? gain(pkArr(t, 'atk'), from, to) : null;
           const d = mode === 'cc' ? gain(ccArr(t), from, to) : gd == null && ga == null ? null : Math.max(gd || 0, ga || 0);
-          const x = { to: t, from: s, rar: pool[t], toSk: from, fromSk: to, d, f, measured: d != null, side: mode === 'pk' ? ((gd || 0) >= (ga || 0) ? 'def' : 'atk') : null };
+          const x = { to: t, from: s, rar: pool[t], toSk: from, fromSk: to, d, at: mode === 'cc' ? stages(ccArr(t), from, to) : null, f, measured: d != null, side: mode === 'pk' ? ((gd || 0) >= (ga || 0) ? 'def' : 'atk') : null };
           // (1) nach dem Banner-Plan: Ziel fliegt raus -> lieber warten
           const pl = mode === 'cc' ? R.cc.plan : R.peak.plan;
           x.stale = !!(pl && pl.pick.length && future.size && !future.has(t));
@@ -415,16 +410,17 @@
     const dt = s => new Date(ms(s)).toLocaleDateString(de ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'short' });
     const spec = k => de && k === 'r' ? 'Annahme' : OPPN[k];
     const L = [], c = R.cc, p = R.peak, m = R.money;
-    const ccNow = c.jpBase != null ? c.jpBase : c.baseV, pkNow = s => p.jpBase && p.jpBase[s] != null ? p.jpBase[s] : p.baseV[s];
-    const jp = x => x ? t(', gemessen mit Teams aus Japan', ', measured with teams from Japan') : '';
+    const ccNow = c.now.v, pkNow = s => p.now[s].v;
+    const JPT = t('gemessen mit Teams aus Japan', 'measured with teams from Japan'), jp = x => x ? ` (${JPT})` : '';
     const when = x => x.live ? t('Banner läuft bis ', 'banner until ') + dt(x.e) : t('Banner ab ', 'banner from ') + (x.est ? '≈' : '') + dt(x.s);
     const pay = (tix, dia) => and([tix ? num(tix, t('SP-Ticket', 'SP ticket'), t('SP-Tickets', 'SP tickets')) : '', dia ? num(dia, t('Diamant', 'diamond'), t('Diamanten', 'diamonds')) : ''].filter(Boolean));
     L.push(t(`Dein Guthaben: ${nf(m.dia)} Diamanten und ${num(m.tix, 'SP-Ticket', 'SP-Tickets')}. Das reicht jetzt für ${num(R.pullsNow, 'Zug', 'Züge')}. Deine Pity steht bei ${m.pity} von ${CAP}. Pro Tag kommen etwa ${nf(m.perDay)} Diamanten dazu.`,
       `Your savings: ${nf(m.dia)} diamonds and ${num(m.tix, 'SP ticket', 'SP tickets')}. That is enough for ${num(R.pullsNow, 'pull', 'pulls')} now. Your pity is at ${m.pity} of ${CAP}. About ${nf(m.perDay)} diamonds a day come in.`));
+    const around = r => t(`das Team rund um ${nm(r.id)}`, `the team around ${nm(r.id)}`);
     // was eine Karte ändert, als ganzer Satz mit vorher und nachher; '' = nichts
     const ccTxt = x => {
       if (!(x.cc >= MIN_GAIN)) return '';
-      const who = x.ccRow && x.ccRow.id !== x.id ? t(`das Team rund um ${nm(x.ccRow.id)}`, `the team around ${nm(x.ccRow.id)}`) : '', j = jp(x.ccJp), add = who || j ? ` (${who || j.slice(2)}${who ? j : ''})` : '';
+      const how = [x.ccRow && x.ccRow.id !== x.id ? around(x.ccRow) : '', x.ccJp ? JPT : ''].filter(Boolean), add = how.length ? ` (${how.join(', ')})` : '';
       return ccNow > 0 ? t(`In CC kommt dein bestes Team damit auf ${pc(ccNow + x.cc)} statt ${pc(ccNow)}${add}.`, `In CC your best team then reaches ${pc(ccNow + x.cc)} instead of ${pc(ccNow)}${add}.`)
         : t(`Damit ist dein erstes CC-Team vollständig. Es kommt auf ${pc(x.ccRow ? x.ccRow.v : x.cc)}${add}.`, `That completes your first CC team. It reaches ${pc(x.ccRow ? x.ccRow.v : x.cc)}${add}.`);
     };
@@ -434,7 +430,7 @@
         : t(`ist damit dein erstes Abwehrteam vollständig, es hält ${pc(x.pDef)}`, `that completes your first defense team, which holds ${pc(x.pDef)}`));
       if (k) a.push(k0 > 0 ? t(`${d ? 'dein Angriff gewinnt' : 'gewinnt dein Angriff'} ${pc(k0 + x.pAtk)} statt ${pc(k0)}`, `your attack ${d ? '' : 'then '}wins ${pc(k0 + x.pAtk)} instead of ${pc(k0)}`)
         : t(`${d ? 'dein erstes Angriffsteam ist vollständig' : 'ist damit dein erstes Angriffsteam vollständig'}, es gewinnt ${pc(x.pAtk)}`, `${d ? 'your first attack team is complete, which' : 'that completes your first attack team, which'} wins ${pc(x.pAtk)}`));
-      return a.length ? 'In Peak ' + a.join(t(' und ', ' and ')) + (x.pkJp ? ` (${jp(true).slice(2)})` : '') + '.' : '';
+      return a.length ? 'In Peak ' + a.join(t(' und ', ' and ')) + jp(x.pkJp) + '.' : '';
     };
     const price = x => {
       if (!x.price) return '';
@@ -452,22 +448,25 @@
         const x = R.cands.find(y => y.id === s.id), w = x ? when(x) + ', ' : '', z = num(s.pulls, t('Zug', 'pull'), t('Züge', 'pulls'));
         return `${nm(s.id)} (${w}${z}${s.tix >= s.pulls ? (s.pulls === 1 ? t(' mit einem SP-Ticket', ' with an SP ticket') : t(', alle mit SP-Tickets', ', all with SP tickets')) : s.tix ? t(`, davon ${s.tix} mit SP-Ticket`, `, ${s.tix} of them with ${s.tix === 1 ? 'an SP ticket' : 'SP tickets'}`) : ''})`;
       });
-      const v0 = pl.v - pl.d, res = cc ? (v0 > 0 ? t(`Dein bestes CC-Team kommt dann auf ${pc(pl.v)} vom heute stärksten Team, jetzt sind es ${pc(v0)}.`, `Your best CC team then reaches ${pc(pl.v)} of today's strongest team. Right now it is ${pc(v0)}.`)
+      const v0 = pl.v - pl.d, d0 = pkNow('def'), k0 = pkNow('atk');
+      const res = cc ? (v0 > 0 ? t(`Dein bestes CC-Team kommt dann auf ${pc(pl.v)} vom heute stärksten Team, jetzt sind es ${pc(v0)}.`, `Your best CC team then reaches ${pc(pl.v)} of today's strongest team. Right now it is ${pc(v0)}.`)
         : t(`Dann ist dein erstes CC-Team vollständig. Es kommt auf ${pc(pl.v)} vom heute stärksten Team.`, `Then your first CC team is complete. It reaches ${pc(pl.v)} of today's strongest team.`))
-        : v0 > 0 ? t(`Abwehr und Angriff gewinnen dann im Schnitt ${pc(pl.v)} der Matches, heute sind es ${pc(v0)}.`, `Defense and attack then win ${pc(pl.v)} of the matches on average. Today it is ${pc(v0)}.`)
-          : t(`Dann hast du dein erstes vollständiges Peak-Team.`, `Then you have your first complete Peak team.`);
+        : [pl.def - d0 < 0.05 ? '' : d0 > 0 ? t(`Deine Abwehr hält dann ${pc(pl.def)} der Matches, heute sind es ${pc(d0)}.`, `Your defense then holds ${pc(pl.def)} of the matches. Today it is ${pc(d0)}.`)
+          : t(`Dann ist dein erstes Abwehrteam vollständig. Es hält ${pc(pl.def)} der Matches.`, `Then your first defense team is complete. It holds ${pc(pl.def)} of the matches.`),
+        pl.atk - k0 < 0.05 ? '' : k0 > 0 ? t(`Dein Angriff gewinnt dann ${pc(pl.atk)} der Matches, heute sind es ${pc(k0)}.`, `Your attack then wins ${pc(pl.atk)} of the matches. Today it is ${pc(k0)}.`)
+          : t(`Dann ist dein erstes Angriffsteam vollständig. Es gewinnt ${pc(pl.atk)} der Matches.`, `Then your first attack team is complete. It wins ${pc(pl.atk)} of the matches.`)].filter(Boolean).join(' ');
       return t('Zieh ', 'Pull for ') + steps.join(t(', dann ', ', then for ')) + '. ' + res;
     };
     L.push('');
-    L.push('CC: ' + (c.base ? t(`Dein bestes Team schafft heute ${pc(c.baseV)} der Punkte vom heute stärksten Team (das Team rund um ${nm(c.base.id)}).`, `Your best team now makes ${pc(c.baseV)} of the points of today's strongest team (the team around ${nm(c.base.id)}).`)
+    L.push('CC: ' + (ccNow > 0 ? t('Dein bestes Team schafft jetzt ', 'Your best team now makes ') + pc(ccNow) + t(' der Punkte vom heute stärksten Team', " of the points of today's strongest team") + ` (${[around(c.now.r), c.now.jp ? JPT : ''].filter(Boolean).join(', ')}).`
       : t('Mit deinen Karten ist noch keins der gemessenen Teams vollständig.', 'Your cards do not complete any of the measured teams yet.') + (c.close.length ? t(' Am nächsten dran: ', ' You are closest to: ') + c.close.map(x => t(`das Team rund um ${nm(x.r.id)}`, `the team around ${nm(x.r.id)}`) + ` (${pc(x.r.v)}, ${x.miss.length === 1 ? t('dir fehlt', 'you are missing') : t('dir fehlen', 'you are missing')} ${and(x.miss.map(nm))})`).join('; ') + '.' : '')));
     R.cands.filter(x => x.cc >= MIN_GAIN).sort((a, b) => b.cc - a.cc).slice(0, 4).forEach(x => L.push('  • ' + line(x, ccTxt, pkTxt)));
     L.push('  Plan: ' + planTxt(c.plan, 'cc'));
     L.push('');
-    const has = { def: p.baseV.def > 0, atk: p.baseV.atk > 0 };
-    L.push('Peak: ' + (has.def && has.atk ? t(`Deine beste Abwehr hält heute ${pc(p.baseV.def)} der Matches, dein bester Angriff gewinnt ${pc(p.baseV.atk)}.`, `Your best defense now holds ${pc(p.baseV.def)} of the matches, and your best attack wins ${pc(p.baseV.atk)}.`)
-      : has.def ? t(`Deine beste Abwehr hält heute ${pc(p.baseV.def)} der Matches. Für den Angriff ist noch keins der gemessenen Teams vollständig.`, `Your best defense now holds ${pc(p.baseV.def)} of the matches. For the attack, none of the measured teams is complete yet.`)
-        : has.atk ? t(`Dein bester Angriff gewinnt heute ${pc(p.baseV.atk)} der Matches. Für die Abwehr ist noch keins der gemessenen Teams vollständig.`, `Your best attack now wins ${pc(p.baseV.atk)} of the matches. For the defense, none of the measured teams is complete yet.`)
+    const dN = pkNow('def'), kN = pkNow('atk'), hold = pc(dN) + t(' der Matches', ' of the matches') + jp(p.now.def.jp), win = pc(kN) + (dN > 0 ? '' : t(' der Matches', ' of the matches')) + jp(p.now.atk.jp);
+    L.push('Peak: ' + (dN > 0 && kN > 0 ? t(`Deine beste Abwehr hält heute ${hold}, dein bester Angriff gewinnt ${win}.`, `Your best defense now holds ${hold}, and your best attack wins ${win}.`)
+      : dN > 0 ? t(`Deine beste Abwehr hält heute ${hold}. Für den Angriff ist noch keins der gemessenen Teams vollständig.`, `Your best defense now holds ${hold}. For the attack, none of the measured teams is complete yet.`)
+        : kN > 0 ? t(`Dein bester Angriff gewinnt heute ${win}. Für die Abwehr ist noch keins der gemessenen Teams vollständig.`, `Your best attack now wins ${win}. For the defense, none of the measured teams is complete yet.`)
           : t('Mit deinen Karten ist noch keins der gemessenen Peak-Teams vollständig.', 'Your cards do not complete any of the measured Peak teams yet.')));
     R.cands.filter(x => x.pDef >= MIN_PEAK || x.pAtk >= MIN_PEAK).sort((a, b) => (b.pDef + b.pAtk) - (a.pDef + a.pAtk)).slice(0, 4).forEach(x => L.push('  • ' + line(x, pkTxt, ccTxt)));
     L.push('  Plan: ' + planTxt(p.plan, 'pk'));
@@ -497,7 +496,7 @@
       L.push('');
       L.push(t('Resonanztausch: Beim nächsten Event kannst du die Skill-Level von zwei Karten tauschen. Das lohnt sich für dich:', 'Resonance Swap: In the next event you can swap the skill levels of two cards. This is worth it for you:'));
       const sw = (x, mode) => t(`Tausche ${nm(x.from)} (zusammen ${x.fromSk} Skill-Level) mit ${nm(x.to)} (${x.toSk}).`, `Swap ${nm(x.from)} (${x.fromSk} skill levels in total) with ${nm(x.to)} (${x.toSk}).`)
-        + (x.d == null ? t(' Wie viel das bringt, ist noch nicht gemessen.', ' How much that helps has not been measured yet.') : mode === 'cc' ? t(` Dein bestes Team wird damit etwa ${pc(x.d)} stärker.`, ` That makes your best team about ${pc(x.d)} stronger.`) : t(` Damit gewinnst du etwa ${x.d < 1 ? n1(x.d) : nf(x.d)} von 100 Matches mehr.`, ` You then win about ${x.d < 1 ? n1(x.d) : nf(x.d)} more matches out of 100.`))
+        + (x.d == null ? t(' Wie viel das bringt, ist noch nicht gemessen.', ' How much that helps has not been measured yet.') : mode === 'cc' ? t(` Dein bestes Team macht damit ${pc(x.at[1])} statt ${pc(x.at[0])} der Punkte, die es mit vollen Skill-Leveln von ${nm(x.to)} schafft.`, ` Your best team then makes ${pc(x.at[1])} instead of ${pc(x.at[0])} of the points it makes with ${nm(x.to)}'s skills at max.`) : t(` Damit gewinnst du etwa ${x.d < 1 ? n1(x.d) : nf(x.d)} von 100 Matches mehr.`, ` You then win about ${x.d < 1 ? n1(x.d) : nf(x.d)} more matches out of 100.`))
         + (x.stale ? t(` Entscheide das erst nach deinem Banner-Plan, denn danach spielt ${nm(x.to)} nicht mehr in deinem besten Team.`, ` Decide this after your banner plan, because ${nm(x.to)} no longer plays in your best team then.`) : '')
         + t(` Das kostet 1 Tausch-Item für ${x.rar}-Karten`, ` It costs 1 swap item for ${x.rar} cards`) + (x.cost.have != null ? t(`, du hast ${x.cost.have || 'keins'}`, `, you have ${x.cost.have || 'none'}`) : '') + '.'
         + x.warn.filter(w => w.k === 'srcR').map(w => t(` Achtung: ${nm(w.id)} fällt dadurch von R${w.from} auf R${w.to}.`, ` Careful: ${nm(w.id)} drops from R${w.from} to R${w.to}.`)).join('');
