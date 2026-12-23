@@ -19,7 +19,7 @@
 // ja → sofort sichtbar, nein → nicht gespeichert, unsicher oder Prüfung nicht möglich → wartet auf Emder. Animierte GIFs warten
 // immer: die KI sieht nur das erste Bild. Bis zur Freigabe sieht es nur der Besitzer.
 // Einstellungen (alle optional): PEOPLE_OFF=1 schaltet ab, PEOPLE_MODEL (claude-haiku-5-5), PEOPLE_AI_DAY (200 Prüfungen am Tag).
-import { json, err, userOf, ensurePeople, readJson, rate, clean, nameOf, newId, faces, FACE, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, readJson, rate, clean, lines, nameOf, newId, faces, FACE, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
 import { readBytes, badBody } from "../../../chat-api/body.js";
 import { claude } from "../../../chat-api/claude.js";
 import { take } from "../../../chat-api/limit.js";
@@ -27,7 +27,7 @@ import { hasRoom } from "../../../chat-api/room.js";
 import { tables } from "../../../chat-api/once.js";
 import { noTable } from "../../../chat-api/token.js";
 
-const BIO = 190, PART = 900_000, SIZE = { gif: 4 * 1024 * 1024, img: 2 * 1024 * 1024 }, SIDE = 4096, KINDS = ["pic", "banner"];
+const BIO = 190, BIO_LINES = 6, PART = 900_000, SIZE = { gif: 4 * 1024 * 1024, img: 2 * 1024 * 1024 }, SIDE = 4096, KINDS = ["pic", "banner"];
 const ensureMedia = tables([
   `CREATE TABLE IF NOT EXISTS client_media (id TEXT PRIMARY KEY, uid TEXT NOT NULL, kind TEXT NOT NULL, type TEXT NOT NULL, size INTEGER, at INTEGER, state TEXT NOT NULL, why TEXT)`,
   `CREATE INDEX IF NOT EXISTS client_media_uid ON client_media(uid, kind)`,
@@ -36,45 +36,55 @@ const ensureMedia = tables([
 ]);
 const IMG = /^[a-z2-9]{16}$/;
 
-// ---------------------------------------------------------------- Bilddaten: Art erkennen, Zusatzdaten entfernen
+// ---------------------------------------------------------------- Bilddaten: Art erkennen, nur behalten, was zum Bild gehört
+// Farben, Durchsicht, Bewegung bleiben. Ort, Gerät, Namen, Pfade, Vorschaubilder und alles hinter dem Bild fallen weg.
 const join = list => { const n = list.reduce((s, x) => s + x.length, 0), out = new Uint8Array(n); let i = 0; for (const x of list) { out.set(x, i); i += x.length; } return out; };
+const PNG_KEEP = new Set("IHDR PLTE IDAT IEND tRNS gAMA cHRM sRGB iCCP sBIT bKGD pHYs cICP acTL fcTL fdAT".split(" ")), END = Uint8Array.of(0);
 export function cleanImage(b) {
-  const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), text = (i, n) => String.fromCharCode(...b.subarray(i, i + n));
   if (b.length > 32 && v.getUint32(0) === 0x89504e47 && v.getUint32(4) === 0x0d0a1a0a) {
-    const keep = [b.subarray(0, 8)], DROP = new Set(["tEXt", "zTXt", "iTXt", "eXIf", "tIME"]); let i = 8, end = false, w = 0, h = 0, anim = false;
+    const keep = [b.subarray(0, 8)]; let i = 8, end = false, w = 0, h = 0, anim = false;
     while (i + 12 <= b.length && !end) {
-      const n = v.getUint32(i), t = String.fromCharCode(...b.subarray(i + 4, i + 8)); if (i + 12 + n > b.length) return null;
+      const n = v.getUint32(i), t = text(i + 4, 4); if (i + 12 + n > b.length) return null;
       if (t === "IHDR") { w = v.getUint32(i + 8); h = v.getUint32(i + 12); }
       if (t === "acTL") anim = true;
-      if (!DROP.has(t)) keep.push(b.subarray(i, i + 12 + n));
+      if (PNG_KEEP.has(t)) keep.push(b.subarray(i, i + 12 + n));
       end = t === "IEND"; i += 12 + n;
     }
     return end && w && h ? { type: "image/png", w, h, anim, data: join(keep) } : null;
   }
   if (b.length > 32 && b[0] === 0xff && b[1] === 0xd8) {
-    const keep = [b.subarray(0, 2)]; let i = 2, w = 0, h = 0;
-    while (i + 4 <= b.length) {
+    const keep = [b.subarray(0, 2)]; let i = 2, w = 0, h = 0, scan = false;
+    while (i + 2 <= b.length) {
       if (b[i] !== 0xff) return null;
       const m = b[i + 1]; if (m === 0xff) { i++; continue; }
-      const n = v.getUint16(i + 2); if (n < 2 || i + 2 + n > b.length) return null;
-      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) { h = v.getUint16(i + 5); w = v.getUint16(i + 7); }
-      if (m === 0xda) {                                  // ab hier Bilddaten; hinter dem Ende (FFD9) hängt nichts mehr
-        let e = b.length; while (e > i && !(b[e - 2] === 0xff && b[e - 1] === 0xd9)) e--;
-        if (e <= i || !w || !h) return null;
-        keep.push(b.subarray(i, e)); return { type: "image/jpeg", w, h, anim: false, data: join(keep) };
+      if (m === 0xd9) { keep.push(b.subarray(i, i + 2)); return scan && w && h ? { type: "image/jpeg", w, h, anim: false, data: join(keep) } : null; }   // hier ist das Bild zu Ende
+      if (i + 4 > b.length) return null;
+      const n = v.getUint16(i + 2), to = i + 2 + n; if (n < 2 || to > b.length) return null;
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc && n >= 7) { h = v.getUint16(i + 5); w = v.getUint16(i + 7); }
+      if ((m >= 0xc0 && m <= 0xcf) || (m >= 0xda && m <= 0xdd)) keep.push(b.subarray(i, to));
+      else if (m === 0xe0 && n >= 16 && text(i + 4, 5) === "JFIF\0") keep.push(Uint8Array.of(0xff, 0xe0, 0, 16), b.subarray(i + 4, i + 16), END, END);   // ohne Vorschaubild
+      else if (m === 0xee && n >= 14 && text(i + 4, 5) === "Adobe") keep.push(Uint8Array.of(0xff, 0xee, 0, 14), b.subarray(i + 4, i + 16));       // sagt, wie die Farben gemeint sind
+      i = to; if (m !== 0xda) continue;
+      for (let e = i; ; ) {                              // Bilddaten bis zur nächsten Marke (FF00 und FFD0 bis FFD7 gehören dazu)
+        e = b.indexOf(0xff, e); if (e < 0 || e + 1 >= b.length) return null;
+        const x = b[e + 1]; if (x === 0 || (x >= 0xd0 && x <= 0xd7)) { e += 2; continue; }
+        keep.push(b.subarray(i, e)); i = e; scan = true; break;
       }
-      if (!((m >= 0xe1 && m <= 0xef && m !== 0xee) || m === 0xfe)) keep.push(b.subarray(i, i + 2 + n));   // ohne EXIF, XMP, Kommentar
-      i += 2 + n;
     }
     return null;
   }
-  if (b.length > 32 && /^GIF8[79]a$/.test(String.fromCharCode(...b.subarray(0, 6)))) {
+  if (b.length > 32 && /^GIF8[79]a$/.test(text(0, 6))) {
     const w = v.getUint16(6, true), h = v.getUint16(8, true); let i = 13 + (b[10] & 0x80 ? 3 << ((b[10] & 7) + 1) : 0), n = 0;
     const keep = [b.subarray(0, i)], blocks = j => { while (j < b.length && b[j]) j += b[j] + 1; return j + 1; };
     while (i < b.length) {
       const s = i;
       if (b[i] === 0x3b) { keep.push(b.subarray(i, i + 1)); return n && w && h ? { type: "image/gif", w, h, anim: n > 1, data: join(keep) } : null; }
-      if (b[i] === 0x21) { const kind = b[i + 1]; i = blocks(i + 2); if (kind !== 0xfe && kind !== 0x01 && i <= b.length) keep.push(b.subarray(s, i)); }
+      if (b[i] === 0x21) {
+        const kind = b[i + 1]; i = blocks(i + 2); if (i > b.length) return null;
+        if (kind === 0xf9 && b[s + 2] === 4) keep.push(b.subarray(s, s + 7), END);                                                       // Dauer und Durchsicht des nächsten Bildes
+        else if (kind === 0xff && b[s + 2] === 11 && b[s + 14] === 3 && /^(NETSCAPE2|ANIMEXTS1)\.0$/.test(text(s + 3, 11))) keep.push(b.subarray(s, s + 18), END);   // wie oft es läuft
+      }
       else if (b[i] === 0x2c) { i += 10 + (b[i + 9] & 0x80 ? 3 << ((b[i + 9] & 7) + 1) : 0); i = blocks(i + 1); n++; if (i > b.length) return null; keep.push(b.subarray(s, i)); }
       else return null;
     }
@@ -176,14 +186,14 @@ async function personOf(db, u, uid) {
   const base = { name: nameOf(who.name), avatar: who.avatar, friend: s.friend, self: uid === u.id };
   if (!s.ok) return { ...base, closed: true };
   const [m, badges, st] = await Promise.all([mediaOf(db, uid, false), one(db, `SELECT data FROM client_badges WHERE uid = ?`, uid), stats(db, uid, showOf(s.p.show))]);
-  return { ...base, bio: s.p.bio || "", since: who.created || 0, pic: m.pic ? m.pic.id : "", banner: m.banner ? m.banner.id : "",
+  return { ...base, bio: lines(s.p.bio, BIO_LINES), since: who.created || 0, pic: m.pic ? m.pic.id : "", banner: m.banner ? m.banner.id : "",
     badges: badges ? parse(badges.data).list || [] : [], stats: st };
 }
 async function mine(db, u) {
   const p = await db.prepare(`SELECT * FROM client_people WHERE uid = ?`).bind(u.id).first() || {};
   const [bl, media, st] = await Promise.all([db.prepare(`SELECT s.code, us.name FROM client_blocks b JOIN users us ON us.id = b.b LEFT JOIN client_social s ON s.uid = b.b WHERE b.a = ? ORDER BY b.at DESC LIMIT 100`).bind(u.id).all(),
     mediaOf(db, u.id, true), stats(db, u.id, showOf(p.show))]);
-  return json({ me: { name: u.name, avatar: u.avatar, bio: p.bio || "", vis: p.vis || "friends", show: showOf(p.show), hidden: !!p.hidden, ban: u.ban, admin: u.admin, media, blocks: (bl.results || []).map(r => ({ ...r, name: nameOf(r.name) })), stats: st } });
+  return json({ me: { name: u.name, avatar: u.avatar, bio: lines(p.bio, BIO_LINES), vis: p.vis || "friends", show: showOf(p.show), hidden: !!p.hidden, ban: u.ban, admin: u.admin, media, blocks: (bl.results || []).map(r => ({ ...r, name: nameOf(r.name) })), stats: st } });
 }
 const row = (db, uid) => db.prepare(`INSERT OR IGNORE INTO client_people (uid) VALUES (?)`).bind(uid);
 /** Wen eine Anfrage meint: Freundescode oder Absender einer Nachricht aus einem Raum, den man lesen darf. */
@@ -198,7 +208,7 @@ async function who(db, u, code, msg) {
 }
 async function save(db, u, b) {
   if (u.ban) return err("banned", 403);
-  const bio = clean(b.bio, BIO).replace(/\n+/g, "\n");
+  const bio = lines(clean(b.bio, BIO).replace(/\n+/g, "\n"), BIO_LINES);
   if (hasLink(bio) && isNew(u)) return err("no_links_yet");
   const t = await take(db, u.id, "p-save", 30, 36e5); if (!t) return err("limit", 429);
   await t.run(() => db.prepare(`INSERT INTO client_people (uid, bio, vis, show, updated) VALUES (?, ?, ?, ?, ?) ON CONFLICT(uid) DO UPDATE SET bio = excluded.bio, vis = excluded.vis, show = excluded.show, updated = excluded.updated`)

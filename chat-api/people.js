@@ -26,9 +26,11 @@ export { tables as schema };   // unter diesem Namen benutzt es functions/api/cs
 export const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 export const err = (m, s = 400) => json({ error: m }, s);
 // Text von Nutzern: keine Steuerzeichen, keine Zeichen, die die Schreibrichtung umdrehen (damit täuscht man Namen und Links vor), nichts Unsichtbares
-export const clean = (s, n) => [...String(s == null ? "" : s).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u061c\u115f\u1160\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f\u3164\ufeff\uffa0]/g, "").replace(/\n{3,}/g, "\n\n").trim()].slice(0, n).join("");
+export const clean = (s, n) => [...String(s == null ? "" : s).replace(/\r\n?|[\u2028\u2029]/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u061c\u115f\u1160\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f\u3164\ufeff\uffa0]/g, "").replace(/\n{3,}/g, "\n\n").trim()].slice(0, n).join("");
 /** Kurzer Text in einer Zeile (Name, Server, Modus). Spitze Klammern werden zu ‹ ›: so ist er in jedem Fenster einfach Text. */
 export const line = (s, n) => clean(String(s == null ? "" : s).replace(/[\s\u2028\u2029\u2800]+/g, " "), n).replace(/</g, "‹").replace(/>/g, "›");
+/** Höchstens n Zeilen: was danach kommt, steht mit in der letzten. Sonst schiebt ein kurzer Text alles darunter aus dem Fenster. */
+export const lines = (s, n) => { const l = String(s || "").split("\n"); return l.length <= n ? l.join("\n") : [...l.slice(0, n - 1), l.slice(n - 1).filter(Boolean).join(" ")].join("\n"); };
 /** Ein Name, den man auch sieht: ohne Buchstabe, Ziffer oder Zeichen steht `none` da. */
 export const nameOf = (s, none = "?") => { const n = line(s, 64); return /[\p{L}\p{N}\p{P}\p{S}]/u.test(n) ? n : none; };
 export const hasLink = s => /(https?:\/\/|www\.|discord\.gg|\b[a-z0-9-]{2,}\.(?:com|net|org|gg|io|me|ru|xyz|info|de|co|link|app|dev|site|online|top|shop)\b)/i.test(String(s).normalize("NFKC"));

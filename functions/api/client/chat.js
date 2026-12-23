@@ -9,14 +9,14 @@
 //   POST {op:"delete", id}                 eigene Nachricht (Emder: jede)
 //   POST {op:"report", id, reason, note}   ab 3 Meldungen ausgeblendet, bis Emder entscheidet (Seite /client/mod/)
 //   POST {op:"seen", room:<Freundescode>, id}
-// Regeln: 10 Nachrichten in der Minute, 500 Zeichen, Links in den ersten 3 Tagen nach der Anmeldung im Hub gesperrt, blockierte
+// Regeln: 10 Nachrichten in der Minute, 500 Zeichen, 12 Zeilen, Links in den ersten 3 Tagen nach der Anmeldung im Hub gesperrt, blockierte
 // Nutzer sehen einander nicht. Gelöscht wird nach 30 Tagen (main, help) und 90 Tagen (friends, privat).
-import { json, err, userOf, ensurePeople, clean, nameOf, faces, FACE, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, clean, lines, nameOf, faces, FACE, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
 import { take } from "../../../chat-api/limit.js";
 import { tables } from "../../../chat-api/once.js";
 
-const MAX = 500, PAGE = 50, PER_MIN = 10, DAYS = { open: 30, own: 90 };
+const MAX = 500, LINES = 12, PAGE = 50, PER_MIN = 10, DAYS = { open: 30, own: 90 };
 const ensureChat = tables([
   `CREATE TABLE IF NOT EXISTS client_chat (id INTEGER PRIMARY KEY AUTOINCREMENT, room TEXT NOT NULL, uid TEXT NOT NULL, at INTEGER NOT NULL, body TEXT, hidden INTEGER NOT NULL DEFAULT 0, k TEXT)`,
   `CREATE INDEX IF NOT EXISTS client_chat_room ON client_chat(room, id)`,
@@ -42,12 +42,12 @@ async function list(db, u, q) {
     WHERE ${R.where} AND ?2 != '' AND c.id ${before ? "<" : ">"} ?3 AND ${NOT_BLOCKED} AND (c.hidden = 0 OR c.uid = ?1 OR ?4 = 1) ORDER BY c.id ${after && !before ? "ASC" : "DESC"} LIMIT ${PAGE}`)
     .bind(u.id, R.room, before || after, u.admin ? 1 : 0).all();
   const rows = await faces(db, rs.results || []); if (!(after && !before)) rows.reverse();
-  return json({ msgs: rows.map(r => ({ id: r.id, name: nameOf(r.name), avatar: r.avatar, at: r.at, body: r.body, mine: r.uid === u.id, ...(r.hidden ? { hidden: true } : {}) })),
+  return json({ msgs: rows.map(r => ({ id: r.id, name: nameOf(r.name), avatar: r.avatar, at: r.at, body: lines(r.body, LINES), mine: r.uid === u.id, ...(r.hidden ? { hidden: true } : {}) })),
     last: rows.length ? rows[rows.length - 1].id : after, me: { admin: u.admin, ban: u.ban, links: !isNew(u) } });
 }
 async function send(db, u, b) {
   if (u.ban) return err("banned", 403);
-  const body = clean(b.body, MAX); if (!body) return err("empty");
+  const body = lines(clean(b.body, MAX), LINES); if (!body) return err("empty");
   if (hasLink(body) && isNew(u)) return err("no_links_yet");
   const R = await roomOf(db, u, String(b.room || "")); if (!R) return err("no_room", 404);
   const key = /^[\w-]{8,40}$/.test(b.key || "") ? String(b.key) : null;
