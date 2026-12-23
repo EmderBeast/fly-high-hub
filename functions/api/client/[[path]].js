@@ -44,6 +44,8 @@ import { cookies } from "../../../chat-api/cookie.js";
 import { take, anon } from "../../../chat-api/limit.js";
 import { tokenUser } from "../../../chat-api/token.js";
 import { hasRoom } from "../../../chat-api/room.js";
+import { tables } from "../../../chat-api/once.js";
+import { readJson } from "../../../chat-api/people.js";
 const COOKIE = "hfh_s";
 const LINK_TTL = 10 * 60e3, MAX_COS = 4096, MAX_LOOKUP = 200, MAX_PROFILES = 6;
 const CAP_PART = 900_000, CAP_MAX = 8_000_000, CAPS_KEEP = 10, CAPS_USER_MAX = 120_000_000;
@@ -67,11 +69,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_extras (name TEXT PRIMARY KEY, ver TEXT, sha TEXT, sig TEXT, size INTEGER, parts INTEGER, t INTEGER)`,
   `CREATE TABLE IF NOT EXISTS client_extra_parts (name TEXT NOT NULL, n INTEGER NOT NULL, data TEXT, PRIMARY KEY (name, n))`
 ];
-let schemaOk = null;
-function ensureSchema(db) {
-  if (!schemaOk) schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; });
-  return schemaOk;
-}
+const ensureSchema = tables(SCHEMA);
 
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
   status, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, headers)
@@ -92,13 +90,6 @@ function linkCode() {
   const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", b = crypto.getRandomValues(new Uint8Array(8));
   const s = [...b].map(x => A[x % A.length]).join("");
   return s.slice(0, 4) + "-" + s.slice(4);
-}
-async function readJson(req, max) {
-  const len = +(req.headers.get("content-length") || 0);
-  if (len > max) throw new Error("too_big");
-  const t = await req.text();
-  if (t.length > max) throw new Error("too_big");
-  return JSON.parse(t || "{}");
 }
 const sameOrigin = (req, url) => req.headers.get("origin") === url.origin;
 
@@ -159,9 +150,11 @@ async function linkStart(req, env, url) {
   ]);
   for (let i = 0; i < 5; i++) {
     const code = linkCode(), secret = randomToken(24), sh = await sha256(secret);
-    const r = await db.prepare(`INSERT OR IGNORE INTO client_links (code, sh, uid, created) VALUES (?, ?, NULL, ?)`).bind(code, sh, now).run();
-    if (r.meta && r.meta.changes === 0) continue;
-    if (strict) await db.prepare(`INSERT OR REPLACE INTO client_link_strict (code) VALUES (?)`).bind(code).run();
+    const [r] = await db.batch([
+      db.prepare(`INSERT OR IGNORE INTO client_links (code, sh, uid, created) VALUES (?, ?, NULL, ?)`).bind(code, sh, now),
+      ...(strict ? [db.prepare(`INSERT OR IGNORE INTO client_link_strict (code) SELECT code FROM client_links WHERE code = ? AND sh = ?`).bind(code, sh)] : [])
+    ]);
+    if (!r.meta.changes) continue;
     return json({ code, secret, url: url.origin + "/client/link/?code=" + code + "&k=" + await approveKey(sh), expires_in: LINK_TTL / 1000 });
   }
   return err("busy", 503);
@@ -187,19 +180,20 @@ async function linkPoll(req, env) {
   let body; try { body = await readJson(req, 500); } catch (e) { return err("bad_json"); }
   const code = String(body.code || ""), secret = String(body.secret || "");
   if (!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code) || secret.length < 20 || secret.length > 60) return err("bad_code");
-  const db = env.ACCOUNTS_DB;
-  const row = await db.prepare(`SELECT sh, uid, created FROM client_links WHERE code = ?`).bind(code).first();
-  if (!row || row.sh !== await sha256(secret) || row.created < Date.now() - LINK_TTL) return err("expired", 404);
+  const db = env.ACCOUNTS_DB, sh = await sha256(secret), now = Date.now(), old = now - LINK_TTL;
+  const row = await db.prepare(`SELECT uid FROM client_links WHERE code = ? AND sh = ? AND created >= ?`).bind(code, sh, old).first();
+  if (!row) return err("expired", 404);
   if (!row.uid) return json({ status: "pending" });
-  const tok = randomToken(32), now = Date.now();
-  const label = String(body.label || "HFH Client").slice(0, 60);
-  await db.batch([
-    db.prepare(`INSERT INTO client_tokens (th, uid, created, seen, label) VALUES (?, ?, ?, ?, ?)`).bind(await sha256(tok), row.uid, now, now, label),
-    db.prepare(`DELETE FROM client_links WHERE code = ?`).bind(code),
-    db.prepare(`DELETE FROM client_link_strict WHERE code = ?`).bind(code)
+  const tok = randomToken(32), th = await sha256(tok), label = String(body.label || "HFH Client").slice(0, 60);
+  // Token anlegen und Code verbrauchen in einem Zug: fragt der Client zweimal zugleich, wird trotzdem nur ein Gerät verbunden
+  const [ins, , , who] = await db.batch([
+    db.prepare(`INSERT INTO client_tokens (th, uid, created, seen, label) SELECT ?1, l.uid, ?2, ?2, ?3 FROM client_links l JOIN users u ON u.id = l.uid WHERE l.code = ?4 AND l.sh = ?5`).bind(th, now, label, code, sh),
+    db.prepare(`DELETE FROM client_links WHERE code = ? AND sh = ?`).bind(code, sh),
+    db.prepare(`DELETE FROM client_link_strict WHERE code = ?1 AND NOT EXISTS (SELECT 1 FROM client_links WHERE code = ?1)`).bind(code),
+    db.prepare(`SELECT u.id, u.name, u.avatar FROM client_tokens t JOIN users u ON u.id = t.uid WHERE t.th = ?`).bind(th)
   ]);
-  const u = await db.prepare(`SELECT id, name, avatar FROM users WHERE id = ?`).bind(row.uid).first();
-  return json({ status: "ok", token: tok, user: publicUser(u) });
+  if (!ins.meta.changes) return err("expired", 404);
+  return json({ status: "ok", token: tok, user: publicUser(who.results[0]) });
 }
 
 // ---------- Kosmetik ----------
@@ -207,6 +201,9 @@ async function me(env, user) {
   const rs = await env.ACCOUNTS_DB.prepare(`SELECT region, game_uid, name, cos, updated FROM client_profiles WHERE uid = ? ORDER BY updated DESC`).bind(user.id).all();
   return json({ user: publicUser(user), profiles: (rs.results || []).map(r => ({ region: r.region, game_uid: r.game_uid, name: r.name, cos: JSON.parse(r.cos || "{}"), updated: r.updated })) });
 }
+/** Gehört die Spieler-ID schon einem anderen Hub-Konto? NOT_TAKEN prüft dasselbe beim Speichern (?1 = Konto, ?2 = Region, ?3 = Spieler-ID). */
+const NOT_TAKEN = `NOT EXISTS (SELECT 1 FROM client_profiles WHERE region = ?2 AND game_uid = ?3 AND uid != ?1)`;
+const taken = (db, region, game_uid, uid) => db.prepare(`SELECT 1 AS x FROM client_profiles WHERE region = ? AND game_uid = ? AND uid != ?`).bind(region, game_uid, uid).first();
 async function putProfile(req, env, user) {
   let body; try { body = await readJson(req, MAX_COS + 2000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
   const region = String(body.region || ""), game_uid = String(body.game_uid ?? "");
@@ -215,16 +212,13 @@ async function putProfile(req, env, user) {
   const cos = cleanCos(body.cos); if (cos === null) return err("bad_cos");
   const name = String(body.name || "").slice(0, 40);
   const db = env.ACCOUNTS_DB, now = Date.now();
-  const cur = await db.prepare(`SELECT uid FROM client_profiles WHERE region = ? AND game_uid = ?`).bind(region, game_uid).first();
-  // Eine Spieler-ID gehört dem Hub-Konto, das sie zuerst eingetragen hat (gegen Verkleiden als fremder Spieler)
-  if (cur && cur.uid !== user.id) return err("taken", 409);
-  if (!cur) {
-    const n = await db.prepare(`SELECT COUNT(*) AS n FROM client_profiles WHERE uid = ?`).bind(user.id).first();
-    if (n && n.n >= MAX_PROFILES) return err("too_many_profiles", 409);
-  }
-  await db.prepare(`INSERT INTO client_profiles (region, game_uid, uid, name, cos, updated, seen) VALUES (?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(region, game_uid) DO UPDATE SET name = excluded.name, cos = excluded.cos, updated = excluded.updated, seen = excluded.seen`)
-    .bind(region, game_uid, user.id, name, cos, now, now).run();
+  // Eine Spieler-ID gehört dem Hub-Konto, das sie zuerst eingetragen hat (gegen Verkleiden als fremder Spieler), und je Hub-Konto gibt es
+  // höchstens MAX_PROFILES. Beides prüft die Datenbank beim Speichern, damit es auch bei Anfragen zur selben Zeit stimmt.
+  const r = await db.prepare(`INSERT INTO client_profiles (region, game_uid, uid, name, cos, updated, seen) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?6
+      WHERE EXISTS (SELECT 1 FROM client_profiles WHERE region = ?1 AND game_uid = ?2) OR (SELECT COUNT(*) FROM client_profiles WHERE uid = ?3) < ?7
+    ON CONFLICT(region, game_uid) DO UPDATE SET name = excluded.name, cos = excluded.cos, updated = excluded.updated, seen = excluded.seen WHERE uid = excluded.uid`)
+    .bind(region, game_uid, user.id, name, cos, now, MAX_PROFILES).run();
+  if (!r.meta.changes) return err(await taken(db, region, game_uid, user.id) ? "taken" : "too_many_profiles", 409);
   return json({ ok: true, updated: now });
 }
 async function delProfile(env, user, url) {
@@ -239,13 +233,8 @@ async function lookup(req, env) {
   if (!REGIONS.has(region)) return err("bad_region");
   const uids = [...new Set((Array.isArray(body.uids) ? body.uids : []).map(String))].filter(validUid).slice(0, MAX_LOOKUP);
   const profiles = {};
-  // D1: höchstens 100 Parameter je Abfrage
-  for (let i = 0; i < uids.length; i += 90) {
-    const part = uids.slice(i, i + 90);
-    const rs = await env.ACCOUNTS_DB.prepare(`SELECT game_uid, name, cos, seen FROM client_profiles WHERE region = ? AND game_uid IN (${part.map(() => "?").join(",")})`)
-      .bind(region, ...part).all();
-    (rs.results || []).forEach(r => { profiles[r.game_uid] = { name: r.name, cos: JSON.parse(r.cos || "{}"), seen: r.seen, client: true }; });
-  }
+  const rs = uids.length ? await env.ACCOUNTS_DB.prepare(`SELECT game_uid, name, cos, seen FROM client_profiles WHERE region = ? AND game_uid IN (SELECT value FROM json_each(?))`).bind(region, JSON.stringify(uids)).all() : { results: [] };
+  for (const r of rs.results) profiles[r.game_uid] = { name: r.name, cos: JSON.parse(r.cos || "{}"), seen: r.seen, client: true };
   return json({ region, profiles }, 200, { "cache-control": "public, max-age=30" });
 }
 
@@ -319,32 +308,26 @@ async function putKonto(req, env, user, mobile = false) {
   const txt = JSON.stringify({ hfhcap: 1, t: +cap.t || Date.now(), src: "client", msgs: cap.msgs });
   if (txt.length > CAP_MAX) return err("too_big", 413);
   const db = env.ACCOUNTS_DB, now = Date.now();
-  // Die Spieler-ID darf keinem anderen Hub-Konto gehören (gleiche Regel wie bei der Kosmetik)
-  const owner = await db.prepare(`SELECT uid FROM client_profiles WHERE region = ? AND game_uid = ?`).bind(region, game_uid).first();
-  if (owner && owner.uid !== user.id) return err("taken", 409);
-  if (mobile) {
-    // A lost response followed by a retry should not consume another history slot.
-    const prefix = '{"hfhcap":1,"t":' + cap.t + ',';
-    const prev = await db.prepare("SELECT c.id, c.t FROM client_caps c JOIN client_cap_parts p ON p.cap_id=c.id AND p.n=0 WHERE c.uid=? AND c.region=? AND c.game_uid=? AND c.instance='Android' AND substr(p.data,1,?)=? ORDER BY c.id DESC LIMIT 1").bind(user.id, region, game_uid, prefix.length, prefix).first();
-    if (prev) return json({ ok: true, id: prev.id, t: prev.t });
-  }
+  // A lost response followed by a retry should not consume another history slot.
+  const prefix = '{"hfhcap":1,"t":' + cap.t + ',';
+  const same = `SELECT c.id FROM client_caps c JOIN client_cap_parts p ON p.cap_id = c.id AND p.n = 0 WHERE c.uid = ?1 AND c.region = ?2 AND c.game_uid = ?3 AND c.instance = 'Android' AND substr(p.data, 1, length(?4)) = ?4`;
+  const before = async () => { const r = mobile && await db.prepare(`SELECT id, t FROM client_caps WHERE id IN (${same}) ORDER BY id DESC LIMIT 1`).bind(user.id, region, game_uid, prefix).first(); return r ? json({ ok: true, id: r.id, t: r.t }) : null; };
+  const had = await before(); if (had) return had;
   if (!await hasRoom(db, env, txt.length)) return err("full", 507);
-  const parts = Math.ceil(txt.length / CAP_PART);
-  const [ins] = await db.batch([   // Kontingent, Eintrag und Stücke in einem Zug, alles oder nichts
-    db.prepare(`INSERT INTO client_caps (uid, region, game_uid, instance, name, t, size, parts) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8
-      WHERE (SELECT COALESCE(SUM(size), 0) FROM client_caps WHERE uid = ?1) + ?7 <= ?9`)
-      .bind(user.id, region, game_uid, cleanInstance(body.instance), String(body.name || "").slice(0, 40), now, txt.length, parts, CAPS_USER_MAX),
-    ...Array.from({ length: parts }, (_, i) => db.prepare(`INSERT INTO client_cap_parts (cap_id, n, data) SELECT id, ?, ? FROM client_caps WHERE uid = ? AND t = ? AND size = ? ORDER BY id DESC LIMIT 1`)
-      .bind(i, txt.slice(i * CAP_PART, (i + 1) * CAP_PART), user.id, now, txt.length))
+  const parts = Math.ceil(txt.length / CAP_PART), old = `SELECT id FROM client_caps WHERE uid = ?1 AND region = ?2 AND game_uid = ?3 ORDER BY t DESC, id DESC LIMIT -1 OFFSET ${CAPS_KEEP}`;
+  // Alles in einem Zug: gehört die Spieler-ID niemand anderem (gleiche Regel wie bei der Kosmetik) und reicht das Kontingent, dann Eintrag und
+  // Stücke speichern und ältere Mitschnitte derselben Spieler-ID über CAPS_KEEP hinaus löschen
+  const [ins] = await db.batch([
+    db.prepare(`INSERT INTO client_caps (uid, region, game_uid, instance, name, t, size, parts) SELECT ?1, ?2, ?3, ?5, ?6, ?7, ?8, ?9
+      WHERE ${NOT_TAKEN} AND (SELECT COALESCE(SUM(size), 0) FROM client_caps WHERE uid = ?1) + ?8 <= ?10 AND (?4 = '' OR NOT EXISTS (${same}))`)
+      .bind(user.id, region, game_uid, mobile ? prefix : "", cleanInstance(body.instance), String(body.name || "").slice(0, 40), now, txt.length, parts, CAPS_USER_MAX),
+    ...Array.from({ length: parts }, (_, i) => db.prepare(`INSERT INTO client_cap_parts (cap_id, n, data) SELECT id, ?, ? FROM client_caps WHERE uid = ? AND t = ? AND size = ? ORDER BY id DESC LIMIT 1 ON CONFLICT DO NOTHING`)
+      .bind(i, txt.slice(i * CAP_PART, (i + 1) * CAP_PART), user.id, now, txt.length)),
+    db.prepare(`DELETE FROM client_cap_parts WHERE cap_id IN (${old})`).bind(user.id, region, game_uid),
+    db.prepare(`DELETE FROM client_caps WHERE id IN (${old})`).bind(user.id, region, game_uid)
   ]);
-  if (!ins.meta.changes) return err("account_full", 413);
-  // ältere Mitschnitte derselben Spieler-ID über CAPS_KEEP hinaus löschen
-  const old = await db.prepare(`SELECT id FROM client_caps WHERE uid = ? AND region = ? AND game_uid = ? ORDER BY t DESC, id DESC LIMIT -1 OFFSET ${CAPS_KEEP}`).bind(user.id, region, game_uid).all();
-  for (const o of old.results || []) await dropCap(db, o.id);
+  if (!ins.meta.changes) return await taken(db, region, game_uid, user.id) ? err("taken", 409) : await before() || err("account_full", 413);
   return json({ ok: true, id: ins.meta.last_row_id, t: now });
-}
-async function dropCap(db, id) {
-  await db.batch([db.prepare(`DELETE FROM client_cap_parts WHERE cap_id = ?`).bind(id), db.prepare(`DELETE FROM client_caps WHERE id = ?`).bind(id)]);
 }
 async function listKonten(env, user) {
   const rs = await env.ACCOUNTS_DB.prepare(`SELECT id, region, game_uid, instance, name, t, size FROM client_caps WHERE uid = ? ORDER BY t DESC, id DESC LIMIT 300`).bind(user.id).all();
@@ -381,8 +364,11 @@ async function ownKonto(env, user, url) {
 }
 async function delKonto(req, env, user) {
   let body; try { body = await readJson(req, 200); } catch (e) { return err("bad_json"); }
-  const c = await env.ACCOUNTS_DB.prepare(`SELECT id FROM client_caps WHERE id = ? AND uid = ?`).bind(Math.floor(+body.id || 0), user.id).first();
-  if (c) await dropCap(env.ACCOUNTS_DB, c.id);
+  const db = env.ACCOUNTS_DB, id = Math.floor(+body.id || 0);
+  await db.batch([
+    db.prepare(`DELETE FROM client_cap_parts WHERE cap_id IN (SELECT id FROM client_caps WHERE id = ? AND uid = ?)`).bind(id, user.id),
+    db.prepare(`DELETE FROM client_caps WHERE id = ? AND uid = ?`).bind(id, user.id)
+  ]);
   return json({ ok: true });
 }
 
@@ -433,14 +419,12 @@ async function putCoach(req, env, user) {
   const teams = body.teams.map(cleanCoachTeam);
   if (teams.some(t => !t)) return err("bad_teams");
   const db = env.ACCOUNTS_DB, now = Date.now();
-  const owner = await db.prepare(`SELECT uid FROM client_profiles WHERE region = ? AND game_uid = ?`).bind(region, game_uid).first();
-  if (owner && owner.uid !== user.id) return err("taken", 409);
   const t = Number.isInteger(body.t) && body.t > 0 && body.t <= now + 3600e3 ? body.t : now;
   const data = JSON.stringify({ v: 1, t, engine: String(body.engine || "").slice(0, 30), teams });
-  await db.prepare(`INSERT INTO client_coach (uid, region, game_uid, instance, t, data) VALUES (?, ?, ?, ?, ?, ?)
+  const r = await db.prepare(`INSERT INTO client_coach (uid, region, game_uid, instance, t, data) SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE ${NOT_TAKEN}
     ON CONFLICT(uid, region, game_uid) DO UPDATE SET instance = excluded.instance, t = excluded.t, data = excluded.data`)
     .bind(user.id, region, game_uid, cleanInstance(body.instance), t, data).run();
-  return json({ ok: true, t });
+  return r.meta.changes ? json({ ok: true, t }) : err("taken", 409);
 }
 async function delCoach(env, user, url) {
   const region = url.searchParams.get("region") || "", game_uid = url.searchParams.get("game_uid") || "";
@@ -468,39 +452,39 @@ export async function onRequest(ctx) {
   try {
     await ensureSchema(env.ACCOUNTS_DB);
     if (path === "status" && m === "GET") return json({ on: true, login: loginOn(env) });
-    if (path === "lookup" && m === "POST") return lookup(req, env);
+    if (path === "lookup" && m === "POST") return await lookup(req, env);
     if (!loginOn(env)) return err("login_off", 503);
 
     // Vom Desktop-Client (kein Browser → kein Origin-Schutz nötig, dafür Geheimnis bzw. Token)
-    if (path === "link/start" && m === "POST") return linkStart(req, env, url);
-    if (path === "link/poll" && m === "POST") return linkPoll(req, env);
+    if (path === "link/start" && m === "POST") return await linkStart(req, env, url);
+    if (path === "link/poll" && m === "POST") return await linkPoll(req, env);
     if (path === "konto" && m === "PUT") {
       const user = await tokenUser(req, env.ACCOUNTS_DB);
-      return user ? putKonto(req, env, user) : err("token", 401);
+      return user ? await putKonto(req, env, user) : err("token", 401);
     }
     if (path === "konto/own" && m === "GET") {
       const user = await tokenUser(req, env.ACCOUNTS_DB);
-      return user ? ownKonto(env, user, url) : err("token", 401);
+      return user ? await ownKonto(env, user, url) : err("token", 401);
     }
     if (path === "coach" && (m === "PUT" || m === "DELETE")) {
       const user = await tokenUser(req, env.ACCOUNTS_DB);
       if (!user) return err("token", 401);
-      return m === "PUT" ? putCoach(req, env, user) : delCoach(env, user, url);
+      return m === "PUT" ? await putCoach(req, env, user) : await delCoach(env, user, url);
     }
     if (path === "extras" || path === "extras/get") {
       const user = await tokenUser(req, env.ACCOUNTS_DB);
       if (!user) return err("token", 401);
-      if (path === "extras" && m === "GET") return listExtras(env, user);
-      if (path === "extras" && m === "PUT") return putExtra(req, env, user);
-      if (path === "extras/get" && m === "GET") return getExtra(env, user, url);
+      if (path === "extras" && m === "GET") return await listExtras(env, user);
+      if (path === "extras" && m === "PUT") return await putExtra(req, env, user);
+      if (path === "extras/get" && m === "GET") return await getExtra(env, user, url);
       return err("not_found", 404);
     }
     if (path === "me" || path === "profile" || path === "logout") {
       const user = await tokenUser(req, env.ACCOUNTS_DB);
       if (!user) return err("token", 401);
-      if (path === "me" && m === "GET") return me(env, user);
-      if (path === "profile" && m === "PUT") return putProfile(req, env, user);
-      if (path === "profile" && m === "DELETE") return delProfile(env, user, url);
+      if (path === "me" && m === "GET") return await me(env, user);
+      if (path === "profile" && m === "PUT") return await putProfile(req, env, user);
+      if (path === "profile" && m === "DELETE") return await delProfile(env, user, url);
       if (path === "logout" && m === "POST") { await env.ACCOUNTS_DB.prepare(`DELETE FROM client_tokens WHERE id = ?`).bind(user.tid).run(); return json({ ok: true }); }
       return err("not_found", 404);
     }
@@ -509,13 +493,13 @@ export async function onRequest(ctx) {
     if (m !== "GET" && !sameOrigin(req, url)) return err("origin", 403);
     const user = await cookieUser(req, env);
     if (!user) return err("login", 401);
-    if (path === "link/approve" && m === "POST") return linkApprove(req, env, user);
-    if (path === "devices" && m === "GET") return devices(env, user);
-    if (path === "devices/revoke" && m === "POST") return revoke(req, env, user);
-    if (path === "konten" && m === "GET") return listKonten(env, user);
-    if (path === "konto" && m === "GET") return getKonto(env, user, url);
-    if (path === "konto/mobile" && m === "POST") return putKonto(req, env, user, true);
-    if (path === "konto/delete" && m === "POST") return delKonto(req, env, user);
+    if (path === "link/approve" && m === "POST") return await linkApprove(req, env, user);
+    if (path === "devices" && m === "GET") return await devices(env, user);
+    if (path === "devices/revoke" && m === "POST") return await revoke(req, env, user);
+    if (path === "konten" && m === "GET") return await listKonten(env, user);
+    if (path === "konto" && m === "GET") return await getKonto(env, user, url);
+    if (path === "konto/mobile" && m === "POST") return await putKonto(req, env, user, true);
+    if (path === "konto/delete" && m === "POST") return await delKonto(req, env, user);
     return err("not_found", 404);
   } catch (e) {
     return err("server", 500);
