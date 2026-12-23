@@ -70,7 +70,7 @@ class World:
         self.on, self.game, self.boot, self.up = False, False, 60, None   # up = seit wann die Instanz läuft
         self.listed, self.connected, self.empty_lists, self.offline = False, False, 0, 0
         self.never, self.relay, self.relay_ok, self.dead_after = False, None, True, None
-        self.opens_late, self.act_ok = False, True
+        self.opens_late, self.act_ok, self.mute = False, True, 0
         self.says, self.cmds, self.env = mg(7, 3), [], {}
         self.__dict__.update(kw)
         if self.on:
@@ -108,7 +108,8 @@ class World:
                     return True, ""
                 return True, "0,Emder,1,2,1,3,4\n2,WCYgarch,1,2,0,-1,-1\n3,JP,0,0,0,-1,-1\n"
             if cmd[1] == "isrunning":
-                return True, "running" if self.on else "stop"
+                self.mute -= 1
+                return (False, "timed out") if self.mute >= 0 else (True, "running" if self.on else "stop")
             if cmd[1] == "launch":
                 self.on, self.up = True, self.clock.now
             if cmd[1] == "quit":
@@ -234,6 +235,12 @@ try:
     w = World(NOON, on=True, listed=True)
     cap, err = w.go()
     ok(cap is not None and w.on and not w.did("quit"), "eine offene Instanz ohne Spiel wird benutzt und bleibt offen", err)
+    w = World(NOON, on=True, game=True, listed=True, mute=1)
+    cap, err = w.go()
+    ok(cap is None and "nicht stören" in err and w.game and w.on, "bleibt ldconsole einmal stumm, wird nachgefragt statt gestartet", err)
+    w = World(NOON, on=True, game=True, listed=True, mute=9)
+    cap, err = w.go()
+    ok(cap is None and "sagt nicht" in err and w.game and w.on and not w.did("launch"), "bleibt es stumm, wird nichts angefasst", err)
 
     w = World(NOON, listed=True, act_ok=False)
     cap, err = w.go()
@@ -271,14 +278,45 @@ try:
     w.clock.now, w.says = 1798008000.0 + 86400 + 400, mg(7, 1)
     cap, err = w.go()
     ok(cap and cap["term"] == 7 and w.did("launch"), "am nächsten Tag wird wieder nachgesehen und die neue Runde gefunden", err)
-    w = World(NOON, listed=True)
-    w.login(w.client, body=mg(0, 0))
-    cap, err = w.go()
-    ok(cap and w.did("launch"), "ein fremdes Konto ohne Match Guess beweist keine Pause", err)
+    for folder in ("client", "base"):
+        w = World(NOON, listed=True)
+        w.login(getattr(w, folder), body=mg(0, 0))
+        w.clock.now += 600
+        cap, err = w.go()
+        ok(cap and w.did("launch"), "ein fremdes Konto ohne Match Guess beweist keine Pause (" + folder + ")", err)
     w = World(NOON, listed=True)
     w.login(w.base, server=None)
     w.clock.now += 60
     ok(len(w.go() and M.info_packets(NOON - 5, own=True)) >= 1, "im eigenen Lauf zählt das Paket auch, wenn der Login nicht lesbar ist")
+
+    # Sperre: andere Skripte lassen LDPlayer in Ruhe, solange sie frisch ist (30 Minuten)
+    w = World(NOON, boot=400, says=None)
+    M.LOCK, seen = w.base / "auto.lock", []
+    M.LOCK.write_text("1")
+    real, tick = os.utime, lambda f, *a: seen.append(w.clock.now) if str(f).endswith("auto.lock") else real(f, *a)
+    os.utime = tick
+    try:
+        w.go()
+    finally:
+        os.utime = real
+    gaps = [b - a for a, b in zip([NOON] + seen, seen + [w.clock.now])]
+    ok(max(gaps) < 300 and w.clock.now - NOON > 800, "auch ein sehr langsamer Lauf hält seine Sperre frisch", (max(gaps), w.clock.now - NOON))
+    M.publish, publish = (lambda cap, dry: None), M.publish
+    M.capture, capture = (lambda: M.LOCK.write_text("4711")), M.capture
+    M.time, M.LOCK = real_time, w.base / "auto.lock"
+    M.LOCK.unlink()
+    M.main()
+    ok(M.LOCK.read_text() == "4711", "die Sperre eines anderen Laufs bleibt liegen")
+    try:
+        M.main()
+        ok(False, "eine frische Sperre hält den nächsten Lauf auf")
+    except SystemExit as e:
+        ok("anderer Lauf" in str(e), "eine frische Sperre hält den nächsten Lauf auf", e)
+    M.LOCK.unlink()
+    M.capture = lambda: None
+    M.main()
+    ok(not M.LOCK.exists(), "die eigene ist danach weg")
+    M.publish, M.capture = publish, capture
 
     # Stelle in der Tagesdatei: dieselben Zeilen wie beim Lesen der ganzen Datei
     rnd, f, same = random.Random(7), TMP / "tag.jsonl", True
@@ -324,6 +362,6 @@ try:
     ok((near / "a.txt").read_text() == "2" and git("-C", far, "rev-parse", "main") == git("-C", other, "rev-parse", "HEAD"),
        "ohne Runde wird nichts hochgeladen, der Klon ist trotzdem auf dem neuesten Stand")
 finally:
-    shutil.rmtree(TMP, ignore_errors=True)
+    shutil.rmtree(TMP, onerror=lambda f, p, e: (os.chmod(p, 0o700), f(p)))   # git legt schreibgeschützte Dateien an
 print(f"\n{bad} FEHLER" if bad else "\nalles ok")
 sys.exit(1 if bad else 0)

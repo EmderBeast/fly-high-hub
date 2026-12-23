@@ -1,7 +1,7 @@
 // Match Guess ohne PC und Spiel: der Lauf auf dem PC (pc/mg_auto_test.py) und die Tagesdaten in der GitHub Action (auto.py).
 //   node tools/matchguess/mg-auto-test.mjs
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +26,9 @@ ok(pc.status === 0, 'Lauf auf dem PC (mg_auto_test.py)', (pc.stdout + pc.stderr)
 
 const tmp = mkdtempSync(path.join(tmpdir(), 'mg-auto-'));
 try {
-  cpSync(HERE, tmp, { recursive: true, filter: f => !f.includes('__pycache__') });
+  // ohne die echten Mitschnitte: Ein neuer Tag wird erst nach dem Hochladen gerechnet, von der Action "Match Guess auto"
+  cpSync(HERE, tmp, { recursive: true, filter: f => !/^(capture|pc)$|__pycache__/.test(path.relative(HERE, f)) });
+  mkdirSync(path.join(tmp, 'capture'));
   const days = path.join(tmp, 'data', 'auto-days.json'), before = readFileSync(days, 'utf8');
   writeFileSync(path.join(tmp, 'capture', 'term0.json'), JSON.stringify({ term: 0, captured: '2026-12-23T06:43:23Z', records: [] }));
   const r = py(path.join(tmp, 'auto.py'), tmp);

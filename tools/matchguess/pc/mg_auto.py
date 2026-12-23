@@ -60,6 +60,14 @@ def log(msg):
         f.write(line + "\n")
 
 
+def hold():
+    """Die Sperre auffrischen: andere Skripte halten sie für verwaist, wenn sie sich 30 Minuten nicht ändert."""
+    try:
+        os.utime(LOCK)
+    except OSError:
+        pass
+
+
 def run(cmd, timeout=30, cwd=None):
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=cwd, creationflags=NOWIN,
@@ -100,7 +108,15 @@ class Emu:
         self.started = False
 
     def running(self):
-        return run([CONSOLE, "isrunning", "--index", str(self.index)])[1].strip() == "running"
+        """Nur ein klares "stop" heißt aus. Auf vollem PC antwortet ldconsole manchmal gar nicht: Dann ist die Instanz
+        vielleicht offen, und wir dürfen sie nicht für unsere halten (und am Ende schließen)."""
+        for n in range(3):
+            if n:
+                time.sleep(5)
+            out = run([CONSOLE, "isrunning", "--index", str(self.index)])[1].strip()
+            if out in ("running", "stop"):
+                return out == "running"
+        raise SystemExit(f"LDPlayer sagt nicht, ob {self.name} läuft: {out[:100] or 'keine Antwort'}")
 
     def adb(self, *a, timeout=20):
         return run([ADB, "-s", self.serial, *a], timeout=timeout)
@@ -116,6 +132,7 @@ class Emu:
         run([ADB, "start-server"])
         t0, offline = time.time(), 0
         while time.time() - t0 < BOOT_MAX:
+            hold()
             state = self.find()
             if state != "device":
                 offline = offline + 1 if state == "offline" else 0
@@ -247,6 +264,7 @@ def lines_since(path, since):
             read += len(line)
             if read > step:
                 step = read + (1 << 20)
+                hold()
                 time.sleep(max(0, read / READ_RATE - (time.time() - t0)))
             yield line.decode("utf-8", "replace")
 
@@ -324,11 +342,22 @@ def day_start():
 def fresh_capture(max_age_h=2.5):
     """Hat schon jemand heute eingeloggt (z. B. Emder über den HFH Client, der auch mitschneidet)? Dann reicht
     dieses Paket, wenn es jünger als max_age_h ist und nach dem Tageswechsel kam (dann ist der heutige Tag drin).
-    Ohne laufende Runde ist das Paket leer. Aus dem eigenen Lauf gilt das bis zum nächsten Tageswechsel; ein fremdes
-    Konto, das Match Guess noch nicht freigeschaltet hat, beweist nichts."""
-    got = [r for r in info_packets(max(time.time() - max_age_h * 3600, day_start())) if decode(r)["records"]]
-    own = info_packets(day_start(), own=True)
-    return got or [r for r in own[-1:] if not decode(r)["records"]]
+    Ein leeres Paket zählt hier nicht: Vielleicht hat das fremde Konto Match Guess noch nicht freigeschaltet."""
+    return [r for r in info_packets(max(time.time() - max_age_h * 3600, day_start())) if decode(r)["records"]]
+
+
+def pause(seen=None):
+    """Zwischen zwei Runden ist das Paket leer. Hat ein eigener Lauf das seit dem Tageswechsel gesehen, ist bis zum
+    nächsten nichts zu tun. pause(Zeit) merkt es sich, pause() -> Zeit oder 0."""
+    f = LOG.with_name("auto-pause.txt")
+    if seen:
+        f.write_text(str(seen), encoding="utf-8")
+        return seen
+    try:
+        t = float(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return 0
+    return t if day_start() <= t <= time.time() else 0
 
 
 def leave_alone(emu):
@@ -342,6 +371,9 @@ def capture():
         when = time.strftime("%H:%M", time.localtime(max(r["t"] for r in got)))
         log(f"Match-Guess-Paket aus dem Login um {when} gefunden - kein eigener Login nötig")
         return pick(got)
+    if pause():
+        log(f"Seit dem Login um {time.strftime('%H:%M', time.localtime(pause()))} bekannt: Es läuft keine Runde. Nächster Login nach 06:00 UTC")
+        return None
     if port_in_use(OWN):
         raise SystemExit(f"Port {OWN} ist belegt (läuft schon ein Match-Guess-Lauf?)")
     if "RELAY_PASSIVE" not in (BASE / "server" / "garena_relay.py").read_text(encoding="utf-8"):
@@ -378,6 +410,7 @@ def capture():
         log(f"Spiel gestartet in {emu.name} ({emu.serial}), Relay passiv")
         restarts = 0
         while time.time() - start < CFG["login_timeout"] + restarts * 240:
+            hold()
             time.sleep(8)
             got = info_packets(start - 5, own=True)
             if got:
@@ -411,7 +444,10 @@ def capture():
             run([CONSOLE, "quit", "--index", str(emu.index)])
     if not got:
         raise SystemExit(1)
-    return pick(got)
+    cap = pick(got)
+    if not cap:
+        pause(got[-1]["t"])
+    return cap
 
 
 def pick(got):
@@ -419,7 +455,7 @@ def pick(got):
     caps = [decode(r) for r in got]
     best = max(caps, key=lambda c: (len(c["records"]), c["captured"]))
     if not best["records"]:
-        log("Zurzeit läuft keine Match-Guess-Runde - nichts hochzuladen, nächster Login nach 06:00 UTC")
+        log("Zurzeit läuft keine Match-Guess-Runde - nichts hochzuladen")
         return None
     log(f"Runde {best['term']}: {len(best['records'])} Tage, " + " | ".join(
         f"T{r['day']} {r['team1']['school']}-{r['team2']['school']} {r['team1']['score']}:{r['team2']['score']}" for r in best["records"]))
@@ -468,17 +504,25 @@ def publish(cap, dry):
     raise SystemExit(f"git push fehlgeschlagen: {out}")
 
 
+def main():
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    if LOCK.exists() and time.time() - LOCK.stat().st_mtime < 1800:
+        raise SystemExit("Ein anderer Lauf ist aktiv (auto.lock)")
+    LOCK.write_text(str(os.getpid()), encoding="utf-8")
+    try:
+        cap = capture()
+    finally:
+        try:
+            if LOCK.read_text(encoding="utf-8") == str(os.getpid()):   # sonst hat sie inzwischen ein anderer Lauf
+                LOCK.unlink()
+        except OSError:
+            pass
+    publish(cap, "--dry" in sys.argv)
+
+
 if __name__ == "__main__":
     try:
-        LOCK.parent.mkdir(parents=True, exist_ok=True)
-        if LOCK.exists() and time.time() - LOCK.stat().st_mtime < 1800:
-            raise SystemExit("Ein anderer Lauf ist aktiv (auto.lock)")
-        LOCK.write_text(str(os.getpid()), encoding="utf-8")
-        try:
-            cap = capture()
-        finally:
-            LOCK.unlink(missing_ok=True)
-        publish(cap, "--dry" in sys.argv)
+        main()
     except SystemExit as e:
         if e.code not in (None, 0):
             log(f"Abbruch: {e.code}")
