@@ -4290,6 +4290,188 @@
     }
    ]
   },
+  "peak-team-nekoma-2026-12-23-v4": {
+   "t": "Peak team Nekoma with SP Yaku + SP Kuroo School Flag – libero swap, resonance scale per step, memories, potentials, budget, counters",
+   "voice": "f",
+   "sig": "st2:f:hls:108:56649664",
+   "d": 819,
+   "parts": [
+    {
+     "u": "wiki/vid/dc/peak-team-nekoma-2026-12-23-v4/1.mp4",
+     "b": 7112538,
+     "s": 0,
+     "e": 112
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-nekoma-2026-12-23-v4/2.mp4",
+     "b": 7447656,
+     "s": 112,
+     "e": 220
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-nekoma-2026-12-23-v4/3.mp4",
+     "b": 7503601,
+     "s": 220,
+     "e": 330
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-nekoma-2026-12-23-v4/4.mp4",
+     "b": 7073548,
+     "s": 330,
+     "e": 433
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-nekoma-2026-12-23-v4/5.mp4",
+     "b": 7075726,
+     "s": 433,
+     "e": 568
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-nekoma-2026-12-23-v4/6.mp4",
+     "b": 7126869,
+     "s": 568,
+     "e": 710
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-nekoma-2026-12-23-v4/7.mp4",
+     "b": 5431189,
+     "s": 710,
+     "e": 819
+    }
+   ],
+   "full": {
+    "u": "wiki/vid/dc/peak-team-nekoma-2026-12-23-v4/full.mp4",
+    "b": 24900599,
+    "w": 960,
+    "h": 540
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Peak meta team Nekoma"
+    },
+    {
+     "s": 17,
+     "t": "The lineup"
+    },
+    {
+     "s": 39,
+     "t": "New starting positions"
+    },
+    {
+     "s": 71,
+     "t": "Hirugami helps Korai"
+    },
+    {
+     "s": 94,
+     "t": "When does Yaku come in?"
+    },
+    {
+     "s": 119,
+     "t": "Rotation and the libero"
+    },
+    {
+     "s": 147,
+     "t": "Kuroo behind Yaku"
+    },
+    {
+     "s": 186,
+     "t": "Yaku · memory and potentials"
+    },
+    {
+     "s": 229,
+     "t": "Kenma · memory and potentials"
+    },
+    {
+     "s": 267,
+     "t": "Lev · memory and potentials"
+    },
+    {
+     "s": 302,
+     "t": "Korai · memory and potentials"
+    },
+    {
+     "s": 342,
+     "t": "Yamamoto · memory and potentials"
+    },
+    {
+     "s": 374,
+     "t": "Hirugami · memory and potentials"
+    },
+    {
+     "s": 405,
+     "t": "Kuroo · memory and potentials"
+    },
+    {
+     "s": 447,
+     "t": "How it all fits together"
+    },
+    {
+     "s": 486,
+     "t": "Resonance scale: what each step is worth"
+    },
+    {
+     "s": 505,
+     "t": "Resonance · Korai"
+    },
+    {
+     "s": 527,
+     "t": "Resonance · Yaku"
+    },
+    {
+     "s": 542,
+     "t": "Resonance · Kuroo"
+    },
+    {
+     "s": 564,
+     "t": "Resonance · Lev"
+    },
+    {
+     "s": 578,
+     "t": "Resonance · Kenma"
+    },
+    {
+     "s": 594,
+     "t": "Resonance · Yamamoto"
+    },
+    {
+     "s": 609,
+     "t": "Resonance · Hirugami"
+    },
+    {
+     "s": 626,
+     "t": "Resonance scale · defense / attack"
+    },
+    {
+     "s": 641,
+     "t": "Potentials by importance"
+    },
+    {
+     "s": 679,
+     "t": "Bond levels"
+    },
+    {
+     "s": 697,
+     "t": "Libero: low and high investment"
+    },
+    {
+     "s": 719,
+     "t": "Budget: one SP missing"
+    },
+    {
+     "s": 751,
+     "t": "Counters · lineup specialty"
+    },
+    {
+     "s": 772,
+     "t": "Upgrade order"
+    },
+    {
+     "s": 793,
+     "t": "Nekoma in Peak"
+    }
+   ]
+  },
   "peak-tier-4.63.293": {
    "t": "Peak meta tier list",
    "voice": "f",
@@ -6326,6 +6508,44 @@
     }
    ]
   },
+  "sp-6101-2026-12-23": {
+   "t": "Kei Tsukishima (Halloween): skills, teams and the math",
+   "voice": "f",
+   "sig": "st2:f:5665143",
+   "d": 57,
+   "parts": [
+    {
+     "u": "wiki/vid/dc/sp-6101-2026-12-23/1.mp4",
+     "b": 5381235,
+     "s": 0,
+     "e": 57
+    }
+   ],
+   "full": {
+    "u": "wiki/vid/dc/sp-6101-2026-12-23/1.mp4",
+    "b": 5381235,
+    "w": 1920,
+    "h": 1080
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Tsukishima Halloween"
+    },
+    {
+     "s": 16,
+     "t": "Skills"
+    },
+    {
+     "s": 44,
+     "t": "Resonance & bond"
+    },
+    {
+     "s": 45,
+     "t": "That's Tsukishima"
+    }
+   ]
+  },
   "sp-6102-2026-12-13": {
    "t": "Tadashi Yamaguchi (Halloween): skills, teams and the math",
    "voice": "f",
@@ -6996,6 +7216,210 @@
     },
     {
      "s": 851,
+     "t": "Summary"
+    }
+   ]
+  },
+  "sp-long-2026-12-23": {
+   "t": "Every upcoming SP in depth (long)",
+   "voice": "f",
+   "sig": "st2:f:hls:98:69384972",
+   "d": 816,
+   "parts": [
+    {
+     "u": "wiki/vid/dc/sp-long-2026-12-23/1.mp4",
+     "b": 7772059,
+     "s": 0,
+     "e": 109
+    },
+    {
+     "u": "wiki/vid/dc/sp-long-2026-12-23/2.mp4",
+     "b": 7960721,
+     "s": 109,
+     "e": 218
+    },
+    {
+     "u": "wiki/vid/dc/sp-long-2026-12-23/3.mp4",
+     "b": 8183794,
+     "s": 218,
+     "e": 327
+    },
+    {
+     "u": "wiki/vid/dc/sp-long-2026-12-23/4.mp4",
+     "b": 7846939,
+     "s": 327,
+     "e": 428
+    },
+    {
+     "u": "wiki/vid/dc/sp-long-2026-12-23/5.mp4",
+     "b": 7791316,
+     "s": 428,
+     "e": 529
+    },
+    {
+     "u": "wiki/vid/dc/sp-long-2026-12-23/6.mp4",
+     "b": 7830889,
+     "s": 529,
+     "e": 629
+    },
+    {
+     "u": "wiki/vid/dc/sp-long-2026-12-23/7.mp4",
+     "b": 7899292,
+     "s": 629,
+     "e": 730
+    },
+    {
+     "u": "wiki/vid/dc/sp-long-2026-12-23/8.mp4",
+     "b": 5991633,
+     "s": 730,
+     "e": 816
+    }
+   ],
+   "full": {
+    "u": "wiki/vid/dc/sp-long-2026-12-23/full.mp4",
+    "b": 25075258,
+    "w": 960,
+    "h": 540
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Every upcoming SP in depth"
+    },
+    {
+     "s": 18,
+     "t": "How to read it"
+    },
+    {
+     "s": 38,
+     "t": "Bokuto ScF · ≈ Mar 17"
+    },
+    {
+     "s": 59,
+     "t": "Bokuto ScF · CC + Peak"
+    },
+    {
+     "s": 94,
+     "t": "Sugawara WS · ≈ Jul 7"
+    },
+    {
+     "s": 117,
+     "t": "Sugawara WS · CC + Peak"
+    },
+    {
+     "s": 152,
+     "t": "Komi ScF · ≈ Apr 14"
+    },
+    {
+     "s": 173,
+     "t": "Komi ScF · CC + Peak"
+    },
+    {
+     "s": 204,
+     "t": "Konoha ScF · ≈ Mar 31"
+    },
+    {
+     "s": 228,
+     "t": "Konoha ScF · CC + Peak"
+    },
+    {
+     "s": 253,
+     "t": "Aran WS · ≈ Jun 23"
+    },
+    {
+     "s": 276,
+     "t": "Aran WS · CC + Peak"
+    },
+    {
+     "s": 304,
+     "t": "Kuroo Flag · ≈ Feb 17"
+    },
+    {
+     "s": 328,
+     "t": "Kuroo Flag · CC + Peak"
+    },
+    {
+     "s": 348,
+     "t": "Kita FF · Jan 6"
+    },
+    {
+     "s": 372,
+     "t": "Kita FF · CC + Peak"
+    },
+    {
+     "s": 399,
+     "t": "Yamaguchi Hw · ≈ May 12"
+    },
+    {
+     "s": 420,
+     "t": "Yamaguchi Hw · CC + Peak"
+    },
+    {
+     "s": 453,
+     "t": "Hanamaki BB · Dec 23"
+    },
+    {
+     "s": 474,
+     "t": "Hanamaki BB · CC + Peak"
+    },
+    {
+     "s": 503,
+     "t": "Tsukishima Hw · ≈ Apr 28"
+    },
+    {
+     "s": 524,
+     "t": "Tsukishima Hw · CC + Peak"
+    },
+    {
+     "s": 546,
+     "t": "Yaku FF · Dec 23"
+    },
+    {
+     "s": 570,
+     "t": "Yaku FF · CC + Peak"
+    },
+    {
+     "s": 590,
+     "t": "Suna FF · ≈ Jan 20"
+    },
+    {
+     "s": 613,
+     "t": "Suna FF · CC + Peak"
+    },
+    {
+     "s": 636,
+     "t": "Terushima FF · ≈ Feb 3"
+    },
+    {
+     "s": 659,
+     "t": "Terushima FF · CC + Peak"
+    },
+    {
+     "s": 682,
+     "t": "Sawamura Flag · ≈ Mar 3"
+    },
+    {
+     "s": 703,
+     "t": "Sawamura Flag · CC + Peak"
+    },
+    {
+     "s": 719,
+     "t": "Sakusa WB · ≈ May 26"
+    },
+    {
+     "s": 742,
+     "t": "Sakusa WB · CC + Peak"
+    },
+    {
+     "s": 760,
+     "t": "Komori WB · ≈ Jun 9"
+    },
+    {
+     "s": 779,
+     "t": "Komori WB · CC + Peak"
+    },
+    {
+     "s": 799,
      "t": "Summary"
     }
    ]

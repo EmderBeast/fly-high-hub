@@ -4,6 +4,7 @@ name: Discord content
 # - calendar/*.ics (Banner und Events als Kalender-Abo), tools/kalender/build.cjs
 # - discord/wissen.json (Wissen des Bots) und chat-api/{daten,prompt}.js (Web-Chat), tools/wissen/build.cjs
 # - me/data.js ("Für dich") und search/index.json (Suche oben)
+# - app/today.json (Banner, endende Events und Geschenkcodes für die Seite „Heute“ der Android-App)
 on:
   push:
     branches: [main]
@@ -26,6 +27,7 @@ on:
       - tools/search/**
       - tools/me/**
       - tools/kalender/**
+      - tools/app/**
       - tools/update/**
       - discord/update.json
   workflow_dispatch:
@@ -71,7 +73,8 @@ jobs:
           node tools/me/build.cjs
           node tools/kalender/build.cjs
           git add calendar   # gleich hier vormerken, der Schritt „Speichern“ nimmt es mit
-          node tools/discord/nur-datum.cjs discord/content.json discord/mg.json me/data.js
+          node tools/app/today.cjs
+          node tools/discord/nur-datum.cjs discord/content.json discord/mg.json me/data.js app/today.json
           EOF
           bash /tmp/bauen.sh
       - name: Speichern
@@ -80,7 +83,7 @@ jobs:
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
           # Kam inzwischen ein anderer Commit auf main, vom neuen Stand aus noch einmal bauen (wie tests-list.yml)
           for i in 1 2 3 4 5; do
-            git add discord chat-api search/index.json me/data.js
+            git add discord chat-api search/index.json me/data.js app/today.json
             if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
             git commit -q -m "Abgeleitete Daten neu gebaut (Discord-Inhalt, Wissen, Suche, Für dich, Kalender)"
             git push && exit 0

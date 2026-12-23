@@ -21,8 +21,10 @@ const unix = (s) => Math.floor(Date.parse(s + (s.length <= 10 ? "T06:00" : "") +
 const fields = [];
 const add = (title, lines) => {
   if (!lines.length) return;
-  let v = "";
-  for (const l of lines) { if ((v + "\n" + l).length > 1000) break; v += (v ? "\n" : "") + l; }
+  // Discord erlaubt 1024 Zeichen je Feld: Was nicht mehr passt, wird gezählt statt still weggelassen
+  let v = "", n = 0;
+  for (const l of lines) { if ((v + "\n" + l).length > 960) break; v += (v ? "\n" : "") + l; n++; }
+  if (n < lines.length) v += `\n… and ${lines.length - n} more on the hub`;
   fields.push({ name: title, value: v });
 };
 const fresh = REL.chars.filter((c) => c.gl === date);
@@ -36,6 +38,7 @@ const kind = { luck: "Lucky Gacha", bp: "Themed Season", chain: "Chain Pack", st
 const evs = EV.gl.filter((e) => e.s.slice(0, 10) === date && e.e.slice(0, 4) < "2040" && e.k !== "guess" && e.k !== "banner");
 add("🎪 New events", evs.map((e) => {
   const raw = e.n.en || e.k, n = /\b[A-Z]{3,}\b/.test(raw) ? tc(raw) : raw;
+  if (e.k === "mem") return `• New SP memory **${n}**`;   // steht mit einem Zeitpunkt in den Spieldaten, nicht mit einem Ende
   return `• ${n}${kind[e.k] && !n.includes(kind[e.k]) ? ` (${kind[e.k]})` : ""}, until <t:${unix(e.e)}:d>`;
 }));
 
