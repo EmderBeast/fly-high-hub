@@ -158,8 +158,9 @@ ${t.li ? `<h4>Libero</h4><div class="pg-cs">${face(P(t.li.id), "Libero")}</div>`
       const t = x.t, P = (id) => X.P.get(id), on = Object.entries(t.start).map(([s, id]) => [+s, id]), end = Object.values(t.end), sub = (t.team.subs || []).map((s) => ({ in: +s.in, out: +s.out, after: s.afterRally }));
       return `<section class="h-card pg-team peak"><h4>No. ${nr}</h4><p>${rate(x, reg)}</p><div class="pg-cs">${on.map(([s, id]) => face(P(id), `Position ${s}${end.includes(id) ? "" : ", goes out"}`)).join("")}${t.li ? face(P(t.li), "Libero") : ""}</div>${sub.length ? `<ul class="pg-ul">${sub.map((s) => `<li>After rally ${s.after}: ${link(P(s.in))} for ${link(P(s.out))}</li>`).join("")}</ul>` : ""}</section>`;
     };
-    // Teams aus Global-Karten stehen auch in der Rangliste für Japan (jpRank), dort zählen alle
-    const peak = (side, gl) => X.teamsPeak.filter((x) => x.side === side && (gl ? x.t.global : x.jpRank)).map((x) => [x, gl ? x.rank : x.jpRank, gl ? "gl" : "jp"]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(pkTeam).join("");
+    // Teams aus Global-Karten stehen auch in der Rangliste für Japan (jpRank), dort zählen alle. Umgekehrt hat nicht jedes davon einen Platz in der
+    // Global-Liste (win.gl): Dieselbe Aufstellung mit einem anderen Coach zählt dort nur einmal
+    const peak = (side, gl) => X.teamsPeak.filter((x) => x.side === side && (gl ? x.win.gl : x.jpRank)).map((x) => [x, gl ? x.rank : x.jpRank, gl ? "gl" : "jp"]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(pkTeam).join("");
     const grp = (reg) => X.teamsCC.filter((t) => t.reg === reg).map(cc).join("");
     return { path: "best-teams/", title: "Best teams for Club Contest and Peak | Haikyu Fly High", desc: `The best teams in Haikyu!! Fly High from the simulators of the hub: Club Contest against Receive, Power, Quick and Block, and the top Peak attack and defense teams, for Global and Japan.`, image: share("cc-best-team", "Best teams"), crumbs: [["best-teams/", "Best teams"]], updated: data,
       body: `${head("Best teams", "The strongest teams the simulators of the hub have found so far, with all cards fully built. For your own cards use the simulator, it finds the best team you can play today.", btn("cc/best-team", "Open Club Contest teams", true) + btn("peak/meta", "Open Peak teams"))}

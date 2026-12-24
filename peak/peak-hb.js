@@ -62,6 +62,10 @@ function style() {
   const s = root.document.createElement('style'); s.id = 'peak-hb-css'; s.textContent = CSS + `.hb{background-image:url(${P.bg})}`;
   root.document.head.appendChild(s);
 }
+// tooltips of the substitution marks, in the page's language
+const TIP = {out: {de: 'wird ausgewechselt', en: 'is substituted', fr: 'est remplacé', es: 'sale del campo', pt: 'é substituído'},
+  in: {de: 'kommt für Platz {n}', en: 'comes in for spot {n}', fr: 'entre à la place {n}', es: 'entra en la posición {n}', pt: 'entra na posição {n}'}};
+const tip = (k, n) => (TIP[k][String(HFH.LANG || (root.document && root.document.documentElement.lang) || 'en').slice(0, 2)] || TIP[k].en).replace('{n}', n);
 const chr = id => HFH.DATA && HFH.DATA.charById && HFH.DATA.charById[id];
 const rar = c => P.card[c.rarity] ? c.rarity : 'N';
 function card(slot, id, out) {
@@ -70,13 +74,13 @@ function card(slot, id, out) {
   const m = /^(.*?)\s*(\([^()]*\))?\s*$/.exec(c.name) || [0, c.name, ''];
   let art = ''; try { art = HFH.ART && HFH.ART.half ? HFH.ART.half(c) : ''; } catch (e) { art = ''; }
   const sp = (c.specialty || []).filter(k => P.spec[k]).map(k => `<img src="${P.spec[k]}" alt="">`).join('');
-  return `<span class="hb-c" style="${pos}" title="${esc(c.name)}"><img class="fr" src="${li ? P.frameLi : P.frame}" alt="">${li ? '' : `<i class="no">${slot}</i>`}<img class="bg" src="${P.card[rar(c)]}" alt="">${HFH.PH && HFH.PH.plate ? `<img class="pl" src="${HFH.PH.plate}" alt="">` : ''}<span class="nm" data-noi18n><span>${esc(m[1])}</span>${m[2] ? `<span>${esc(m[2])}</span>` : ''}</span><span class="bd">${art}</span><img class="po" src="${P.pos[c.pos] || P.pos.WS}" alt="${esc(c.pos)}"><span class="sp">${sp}</span>${out ? `<i class="sw" title="wird ausgewechselt">${SW}</i>` : ''}</span>`;
+  return `<span class="hb-c" style="${pos}" title="${esc(c.name)}"><img class="fr" src="${li ? P.frameLi : P.frame}" alt="">${li ? '' : `<i class="no">${slot}</i>`}<img class="bg" src="${P.card[rar(c)]}" alt="">${HFH.PH && HFH.PH.plate ? `<img class="pl" src="${HFH.PH.plate}" alt="">` : ''}<span class="nm" data-noi18n><span>${esc(m[1])}</span>${m[2] ? `<span>${esc(m[2])}</span>` : ''}</span><span class="bd">${art}</span><img class="po" src="${P.pos[c.pos] || P.pos.WS}" alt="${esc(c.pos)}"><span class="sp">${sp}</span>${out ? `<i class="sw" title="${esc(tip('out'))}">${SW}</i>` : ''}</span>`;
 }
 function benchCell(i, id, forSlot) {
   const c = id && chr(id), top = `top:${(i * 14.25).toFixed(2)}%`;
   if (!c) return `<span class="hb-b" style="${top}"><img class="eb" src="${P.empty}" alt=""><img class="er" src="${P.ring}" alt=""></span>`;
   const u = HFH.imgUrl ? HFH.imgUrl('head', c.id) : '';
-  return `<span class="hb-b" style="${top}" title="${esc(c.name)}"><img class="ci" src="${P.circle[rar(c)]}" alt=""><span class="hw">${u ? `<img src="${u}" alt="">` : ''}</span><img class="po" src="${P.pos[c.pos] || P.pos.WS}" alt="${esc(c.pos)}">${forSlot ? `<i class="sw" data-noi18n title="kommt für Platz ${forSlot}">${SW}${forSlot}</i>` : ''}</span>`;
+  return `<span class="hb-b" style="${top}" title="${esc(c.name)}"><img class="ci" src="${P.circle[rar(c)]}" alt=""><span class="hw">${u ? `<img src="${u}" alt="">` : ''}</span><img class="po" src="${P.pos[c.pos] || P.pos.WS}" alt="${esc(c.pos)}">${forSlot ? `<i class="sw" data-noi18n title="${esc(tip('in', forSlot))}">${SW}${forSlot}</i>` : ''}</span>`;
 }
 // o: {ids: [id of slot 1..6], li, coach: {id, name} | null, bench: [ids], subIn: {outId: inId}}
 HFH.hbTeam = function (o) {

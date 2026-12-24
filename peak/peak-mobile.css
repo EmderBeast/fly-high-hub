@@ -35,6 +35,14 @@ body.pk-compact .pk-row.open > .pk-ln .pk-tags { display: none; }
 .pk-view { display: flex; gap: 6px; }
 .pk-view button { padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.05); color: #cfe3ee; font: 600 13px/1.2 inherit; cursor: pointer; }
 .pk-view button[aria-pressed="true"] { background: #e8f6fb; color: #10303f; border-color: #e8f6fb; }
+/* 24.12.2026: a phone shows one of the two meta lists at a time, chosen above them; from two columns on both stand side by side */
+.pk-sidesw { display: none; }
+@media (max-width: 760px) {
+  .pk-sidesw { display: flex; }
+  .pk-page > .pk-view { margin: 0; }
+  .pk-sidesw button { flex: 1; padding: 9px 10px; }
+  .pk-two[data-list="def"] > .panel:nth-child(2), .pk-two[data-list="atk"] > .panel:nth-child(1), .pk-gen .pk-gen2 { display: none; }
+}
 /* 08.12.2026: match line under the court (counter, quick win, result right after "Simulieren") */
 .pk-ms { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 8px 0 4px; padding: 8px 12px; border-radius: 10px; background: rgba(10, 24, 34, .72); color: #d8e8f0; font-size: 13px; }
 .pk-ms > span { white-space: nowrap; }
@@ -43,6 +51,13 @@ body.pk-compact .pk-row.open > .pk-ln .pk-tags { display: none; }
 .pk-ms-r { margin-left: auto; display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.1); color: #fff; text-decoration: none; }
 .pk-ms-r b { font-size: 16px; }
 .pk-ms-r.pk-good b { color: #7ee2a0; } .pk-ms-r.pk-mid b { color: #ffd479; } .pk-ms-r.pk-bad b { color: #ff8f8f; }
+/* 24.12.2026: a fixed "Choose Spiker" or block leader (peak-choice.js) */
+.pk-ms-ch { min-height: 0; padding: 3px 0; border: 0; background: none; color: #ffd479; font: inherit; text-align: left; cursor: pointer; }
+.pk-ms-ch i { font-style: normal; text-decoration: underline dotted; text-underline-offset: 3px; }
+.pk-ms-ch:focus-visible { outline: 2px solid var(--accent, #46e0dc); outline-offset: 3px; border-radius: 4px; }
+.pk-choice h3 { margin: 16px 0 4px; }
+.pk-choice .pk-chp { margin-top: 8px; }
+.pk-choice .sbp-nm { font-size: 10.5px; }
 @media (max-width: 600px) { .pk-ms > span { white-space: normal; } .pk-ms-r { margin-left: 0; } }
 /* 08.12.2026: bottom bar on phones (peak-bnav.js) */
 .pk-bnav { display: none; }
@@ -96,3 +111,11 @@ body.pk-compact .pk-row.open > .pk-ln .pk-tags { display: none; }
 .mw-list { margin: 4px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.45; }
 .mw-list li { margin-bottom: 4px; } .tw-sec { margin-top: 6px; } .tw-list .tw-meas { display: block; opacity: .7; }
 .mw-list i { display: block; opacity: .75; font-style: normal; }
+
+/* F3 Knopfleiste des Team Coach und „Übernehmen“ im Inventar über der festen Leiste unten */
+@media (max-width:860px){.ai-f{bottom:calc(62px + env(safe-area-inset-bottom));padding-bottom:12px}.iv-bar{bottom:calc(68px + env(safe-area-inset-bottom))}}
+/* F18 Tablet: Untertitel der Reiter weg, damit der Name lesbar bleibt */
+@media (max-width:1400px){.pk-tsub{display:none}}
+.toast:has(.tu){display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.toast .tu{border:0;border-radius:6px;padding:7px 12px;font:inherit;font-weight:700;background:#f6a53a;color:#1a1a1a;cursor:pointer}
+/* F22 Rating-Blitz */
+.tr-bolt{flex:none;display:inline-block;background:var(--gi-rate) center/contain no-repeat}

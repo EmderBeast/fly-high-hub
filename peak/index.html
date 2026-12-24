@@ -1010,7 +1010,7 @@ body.playing { overflow: hidden; }
 #play .c-fol { color: #cbbba7; font-weight: 500; }
 #play .c-to { color: #cbbba7; font-weight: 800; }
 #play .c-res.kill, #play .c-pt.win { color: #7df0b0; font-weight: 800; }
-#play .c-res.recBad, #play .c-res.miss, #play .c-pt.lose { color: #ffa3ad; font-weight: 800; }
+#play .c-res.recBad, #play .c-res.miss, #play .c-res.thru, #play .c-pt.lose { color: #ffa3ad; font-weight: 800; }
 #play .c-res.touch, #play .c-res.back { color: #e6efff; font-weight: 700; }
 #play .c-sub { color: #9fd2ff; font-weight: 700; } #play .c-aw { color: #ffd166; font-weight: 800; } #play .c-ra { color: #cbbba7; font-weight: 700; }
 /* log (opens with the list button at the bottom right) */
@@ -4049,7 +4049,7 @@ body {
       <div class="hbar-r"><div id="runbar"></div></div>
     </header>
     <div id="view"></div>
-    <p class="hint foot">Teamdaten und Builds aus dem HFH CC-Simulator (Team-Suche, Potential-Guide). Regeln aus den Spieldateien. Die Ballwechsel zwischen zwei Teams sind geschätzt, siehe „Regeln“.</p>
+    <p class="hint foot">Teamdaten und Builds aus dem HFH CC-Simulator (Team-Suche, Potential-Guide). Regeln aus den Spieldateien. Die Ballwechsel zwischen zwei Teams sind mit gezählten Ergebnissen aus echten Matches nachgerechnet, siehe „Regeln“.</p>
   </div>
 </div>
 <div id="pmodal"></div>
@@ -7492,9 +7492,9 @@ HFH.loadData = function (D) {
   D.bondById = {}; for (const b of D.bonds) D.bondById[b.id] = b;
   HFH.DATA = D; return D;
 };
-// release order of SP characters (JP/TW). Global is currently up to Ushijima (Blazing Beach) (25.11.2026; before: Futakuchi (After-School), 19.11.2026).
+// release order of SP characters (JP/TW). Global is up to Yaku (Fireworks Festival) (23.12.2026). Fixed here on purpose, the CC page moves on by date.
 HFH.SP_ORDER = [5001, 5003, 5101, 5102, 5201, 5202, 5203, 5301, 5302, 5401, 5402, 5501, 5502, 5503, 5504, 5601, 5602, 5603, 5701, 5702, 5801, 5802, 5004, 5005, 5901, 5902, 5903, 5103, 5104, 5204, 5205, 5206, 5303, 5304, 5305, 5306, 6001, 6002, 5505, 5506, 5507, 6101, 6102, 5604, 5605, 5703, 5704];
-HFH.GLOBAL_LAST = 5204;
+HFH.GLOBAL_LAST = 5303;
 // order of the player bank on hfh-builder (all 163 cards, with 'Load Low Rarity Players' on), read on 30.10.2026
 HFH.BUILDER_ORDER = [5001,5003,5101,5102,5201,5202,5203,5301,5302,5401,5402,5501,5502,5503,5504,5601,5602,5603,5701,5702,5801,5802,5004,5005,5901,5902,5903,5103,5104,5204,5205,5206,5303,5304,5305,5306,6001,6002,5505,5506,5507,6101,6102,5604,5605,5703,5704,2301,1601,1301,1201,1704,2707,2711,2605,2606,2510,2513,1109,1110,1139,1101,1103,1104,1105,1111,1605,1608,1610,1603,1604,1614,1231,1204,1216,1305,1331,1303,1311,1507,1506,1527,1503,1705,1707,1711,1702,2201,2701,2710,2704,2715,2705,1140,1131,1102,1133,1134,1135,1141,1112,1106,1234,1202,1203,1206,1207,1212,1213,1246,1335,1333,1341,1304,1302,1306,1307,1309,1537,1536,1557,1501,1502,1533,1512,1612,1703,2203,2204,2702,3202,1142,1136,1107,1108,1312,1513,1508,1511,1712,2202,2207,2205,2211,2713,2714,1404,1401,1403,1405,1409,1410,1412,2001,2021,3101,3205,3206,3106,3105,3103,3104,3102,3201,3210,3203,3212];
 // 17.12.2026: characters with a banner date re-sorted by release (Global first by Global date, then JP-only by JP date), wiki/lib/relorder.js
@@ -7511,14 +7511,16 @@ HFH.JP_VALUES = {
   },
   train: {5103: 280, 5602: 280, 5902: 280, 6102: 280}
 };
-// 4.63.264: what the Global tables (dump of 29.11.2026) hold for cards whose data entry carries the JP values; only used when the rule
-// region says 'gl' ('auto' stays as before). Shirabu (Blazing Beach): skilllist 5205101/301/401; his S1 counter stops at 99 stacks
+// 4.63.264: what the Global tables (dump of 29.11.2026) hold for cards whose data entry carries the JP values; used for every
+// team that plays in Global (regionData below). Shirabu (Blazing Beach): skilllist 5205101/301/401; his S1 counter stops at 99 stacks
 // (99 x 0.5 = 49.5 % Set), his S2 has 8 net crossings of cooldown. Kita (Fireworks) and Kageyama (Jazz) have no Power specialty.
 HFH.GL_VALUES = {
   chars: {5205: {S1: ["1/2/3", "10", "0.5", "40/49.5/49.5", "10", "200", "3", "15"], S3: ["1/2/3", "110", "150", "2", "5/7/10", "600", "25", "1200", "40"], S4: ["1/2/3/4/5", "250/265/280/295/310", "150", "4"]}},
   cd: {5205: {S2: 8}}, noSpec: {5304: 'Power', 5902: 'Power'}
 };
-// a team plays with the JP values when the rule region says 'jp', or (region 'auto') when one of its players is not in Global yet
+// a team plays with the JP values when the rule region says 'jp', or (region 'auto') when one of its players is not in Global yet. Every other team plays with
+// the Global values, also with 'auto' (4.63.325): up to 4.63.324 'auto' left the data as they are, so Shirabu (Blazing Beach), in Global since 09.12.2026, had his
+// JP values and Kageyama (Jazz) the Power specialty Global does not give him. The pages always name the server; the Discord bot and the tools do not.
 HFH.isJpTeam = function (team) {
   if (!team) return false; const ps = [...Object.values(team.slots || {}), team.libero, ...(team.bench || [])];
   return ps.some(q => q && q.id && !HFH.isGlobal(q.id));
@@ -7532,9 +7534,9 @@ const JPD = new WeakMap();
 // 80/110/140/170/200)
 HFH.GLF_VALUES = {mems: {}};
 HFH.regionData = function (D, team, cc) {
-  const r = cc && cc.region, glf = r === 'glf', gl = glf || r === 'gl' || r === 'global', jp = r === 'jp' || (!gl && HFH.isJpTeam(team));
-  if ((!jp && !gl) || !D || !D.charById) return D;
-  const key = jp ? 'jp' : glf ? 'glf' : cc.jpUS ? 'glUS' : 'gl';
+  const r = cc && cc.region, glf = r === 'glf', named = glf || r === 'gl' || r === 'global', jp = r === 'jp' || (!named && HFH.isJpTeam(team));
+  if ((!jp && !named && !team) || !D || !D.charById) return D; // no server named and no team to tell it from
+  const us = !!(cc && cc.jpUS), key = jp ? 'jp' : glf ? 'glf' : us ? 'glUS' : 'gl';
   let by = JPD.get(D); if (!by) JPD.set(D, by = {});
   if (by[key]) return by[key];
   const J = by[key] = Object.create(D); Object.defineProperty(J, 'characters', {get: () => D.characters.map(c => J.charById[c.id] || c)}); J.jp = jp; J.oldUS = key === 'gl' || key === 'glf'; J.glTab = !jp; J.glf = glf; J.charById = Object.assign({}, D.charById);
@@ -7544,7 +7546,7 @@ HFH.regionData = function (D, team, cc) {
   if (jp) { for (const id of Object.keys(HFH.JP_VALUES.chars)) vals(id, HFH.JP_VALUES.chars[id]); return J; }
   const G = HFH.GL_VALUES;
   if (glf) { J.memById = Object.assign({}, D.memById); for (const id of Object.keys(HFH.GLF_VALUES.mems)) if (J.memById[id]) J.memById[id] = Object.assign({}, J.memById[id], {params: HFH.GLF_VALUES.mems[id]}); }
-  if (cc.jpUS && !glf) vals(5204, HFH.JP_VALUES.chars[5204]);
+  if (us && !glf) vals(5204, HFH.JP_VALUES.chars[5204]);
   else {
     for (const id of Object.keys(G.chars)) vals(id, G.chars[id]);
     for (const id of Object.keys(G.cd)) for (const sl of Object.keys(G.cd[id])) put(id, sl, {cd: G.cd[id][sl]});
@@ -12470,6 +12472,7 @@ HFH.PVP = {
   defaults: () => ({
     target: 5,          // points to win the set (gametype BoScore 5)
     winBy: 1,           // lead needed (1 = first to 5; 2 = deuce)
+    region: null,       // the server of the match, 'jp' or 'gl'; null = by the cards, see HFH.PVP.region
     k: 2,               // steepness of the power ratio curve
     serveFail: 0.10,    // ace cap (formulafactor Formula 1, Limit 10)
     recvBad: 0.43,      // bad receive cap (Formula 2, Limit 43)
@@ -12526,6 +12529,11 @@ HFH.PVP = {
     const x = Math.pow(att / def, k);
     return L * x / (1 + x);
   },
+  // 24.12.2026: a match is played on one server, so both sides use the same tables: Japan's as soon as a player of either team is not in Global yet
+  // (or the page says so), else Global's. Until then each side ran on the core's 'auto': a team without such a player got the raw data, which has
+  // Japan's numbers for Shirabu (Blazing Beach) and a Power tag that Kita (Fireworks) and Kageyama (Jazz) do not have in Global, and in one match
+  // the two sides could play with the tables of two servers.
+  region: (want, ...teams) => want === 'jp' || teams.some(t => HFH.isJpTeam(t)) ? 'jp' : 'gl',
   quickWinRatio: 1.15
 };
 
@@ -12545,18 +12553,20 @@ class PvP {
     const clone = o => JSON.parse(JSON.stringify(o));
     const A0 = clone(teamA), B0 = clone(teamB);
     B0.subs = []; B0.autoSwitch = !!B0.autoSwitch; delete B0.concedeFirst; delete B0.opening; delete B0.finisher;
+    delete B0.attackRest; delete B0.blockLead; // the attacker's choices during the match; nobody makes them for a saved defense
     delete A0.concedeFirst;
     // lineup specialties first (without an opponent), then each side counters the other's (the CC rule set: counterPct)
-    const spec = t => { try { return new HFH.Sim(D, clone(t), Object.assign({}, SIDE_CC, {oppSpecialty: 'none'}), 1).specialty || 'none'; } catch (e) { return 'none'; } };
+    const region = HFH.PVP.region(this.R.region, A0, B0);
+    const spec = t => { try { const cc = Object.assign(HFH.defaultCC(), SIDE_CC, {oppSpecialty: 'none', region}); return HFH.lineupSpec(HFH.regionData(D, t, cc), t, cc).best || 'none'; } catch (e) { return 'none'; } };
     const sa = spec(A0), sb = spec(B0);
     // 08.12.2026: the defense is a saved lineup and cannot react to the attacker: with "auto" it keeps its default specialty (the most
     // numerous). Only the attacker sees the opponent before kick-off and may switch to a specialty that counters it (game screens
     // 30.10.2026). Before, the defense's "auto" also picked a counter, against the attacker's default instead of his real choice.
     if ((!B0.specialty || B0.specialty === 'auto') && sb !== 'none') B0.specialty = sb;
-    const ccA = Object.assign({}, (opts && opts.ccA) || {}, SIDE_CC, {oppSpecialty: sb});
+    const ccA = Object.assign({}, (opts && opts.ccA) || {}, SIDE_CC, {oppSpecialty: sb, region});
     // 29.11.2026: the defense is the server's side. Its (auto) substitutions leave its bonds as they were at the start: Garena kept
     // the opponent's bond buffs after its substitutions (captures hfa_atsumu2 and hfa_peak2111, private server skills.substitute)
-    const ccB = Object.assign({}, (opts && opts.ccB) || {}, SIDE_CC, {oppSpecialty: 'none', maxSubs: B0.autoSwitch ? 4 : 0, bondsEndOnExit: false, bondsOnEntry: false});
+    const ccB = Object.assign({}, (opts && opts.ccB) || {}, SIDE_CC, {oppSpecialty: 'none', region, maxSubs: B0.autoSwitch ? 4 : 0, bondsEndOnExit: false, bondsOnEntry: false});
     this.A = new HFH.Sim(D, A0, ccA, seed * 2 + 1, {log: this.logOn});
     ccB.oppSpecialty = this.A.specialty || 'none';   // the defense is countered by (or counters) the attacker's real choice
     this.B = new HFH.Sim(D, B0, ccB, seed * 2 + 2, {log: this.logOn});
@@ -12680,7 +12690,9 @@ class PvP {
     else if (this.chance(Math.min(0.9, a.power / Math.max(1, A)))) res = 'touch';
     else res = 'miss';
     const safe = order.find(q => q.st.hwSafe); if (safe) { safe.st.hwSafe = false; if (res === 'miss' || res === 'thru') res = 'touch'; }
-    if (def.blockCtx.forceNoLoss && (res === 'miss' || res === 'thru')) res = 'touch';
+    // "the block result will be at least NORMAL" (Aone SSR R4, Tsukishima Practice SR R4): a miss and a bad touch become a touch of NORMAL quality, never a
+    // stopped ball. Rule noLossTouch of the core (4.63.324, 7 of 7 blocks in 8 captured matches); switched off the touch stays BAD, as up to 23.12.2026
+    if (def.blockCtx.forceNoLoss && (res === 'miss' || res === 'thru' || res === 'touch')) { res = 'touch'; if (def.cc.noLossTouch !== false) tab = 'normal'; }
     if (idx === 0) def.firstBlockHit = res !== 'miss' && res !== 'thru';
     // rule awakenTouchOnly of the core (4.63.314): only a block that touches the ball uses up one of the 8 touches of the awakening
     if (res !== 'miss' && res !== 'thru' && def.awakenBlockTouch) def.awakenBlockTouch(a);
@@ -12838,9 +12850,9 @@ const HFH = root.HFH = root.HFH || {};
 const EN = {
   'Meta': 'Meta', 'Match': 'Match', 'Verbessern': 'Improve', 'Regeln': 'Rules', 'Bereiche': 'Sections', 'Menü': 'Menu', 'Sprache': 'Language',
   'HAIKYU!! FLY HIGH · Peak Challenge': 'HAIKYU!! FLY HIGH · Peak Challenge',
-  'Teamdaten und Builds aus dem HFH CC-Simulator (Team-Suche, Potential-Guide). Regeln aus den Spieldateien. Die Ballwechsel zwischen zwei Teams sind geschätzt, siehe „Regeln“.': 'Team data and builds from the HFH CC-Simulator (team search, potential guide). Rules from the game files. Rallies between two teams are estimated, see “Rules”.',
+  'Teamdaten und Builds aus dem HFH CC-Simulator (Team-Suche, Potential-Guide). Regeln aus den Spieldateien. Die Ballwechsel zwischen zwei Teams sind mit gezählten Ergebnissen aus echten Matches nachgerechnet, siehe „Regeln“.': 'Team data and builds from the HFH CC-Simulator (team search, potential guide). Rules from the game files. Rallies between two teams use results counted in real matches, see “Rules”.',
   'Server': 'Server', 'Global': 'Global', 'Japan': 'Japan', 'nur Charaktere aus Global': 'Global characters only', 'alle Charaktere': 'all characters',
-  'Stärkste Verteidigungen': 'Strongest defenses', 'Stärkste Angriffsteams': 'Strongest attack teams', 'Wer schlägt wen': 'Who beats whom',
+  'Verteidigungen': 'Defenses', 'Angriffsteams': 'Attack teams', 'Welche Liste': 'Which list', 'Stärkste Verteidigungen': 'Strongest defenses', 'Stärkste Angriffsteams': 'Strongest attack teams', 'Wer schlägt wen': 'Who beats whom',
   'Diese Aufstellungen triffst du oben in der Rangliste. Wert: Anteil der Angriffe aller Meta-Teams, die sie halten.': 'You meet these lineups at the top of the ranking. Value: share of all meta teams’ attacks they hold.',
   'Damit forderst du heraus, mit Wechseln. Wert: Siegquote gegen alle Meta-Verteidigungen.': 'Challenge with these, substitutions included. Value: win rate against all meta defenses.',
   'gehalten': 'held', 'Siege': 'wins', 'Als Gegner': 'As opponent', 'Als mein Team': 'As my team',
@@ -12940,13 +12952,13 @@ const XI = {fr: 0, es: 1, pt: 2};
 const X = {
   'Meta': ['Méta', 'Meta', 'Meta'], 'Match': ['Match', 'Partido', 'Partida'], 'Improve': ['Améliorer', 'Mejorar', 'Melhorar'], 'Rules': ['Règles', 'Reglas', 'Regras'],
   'Sections': ['Sections', 'Secciones', 'Seções'], 'Menu': ['Menu', 'Menú', 'Menu'], 'Language': ['Langue', 'Idioma', 'Idioma'],
-  'Team data and builds from the HFH CC-Simulator (team search, potential guide). Rules from the game files. Rallies between two teams are estimated, see “Rules”.': [
-    'Données d’équipe et builds issus du simulateur HFH CC (recherche d’équipe, guide des potentiels). Règles tirées des fichiers du jeu. Les échanges entre deux équipes sont estimés, voir « Règles ».',
-    'Datos de equipo y builds del simulador HFH CC (búsqueda de equipos, guía de potenciales). Reglas de los archivos del juego. Los rallies entre dos equipos son estimados, ver «Reglas».',
-    'Dados de time e builds do simulador HFH CC (busca de times, guia de potenciais). Regras dos arquivos do jogo. Os rallies entre dois times são estimados, veja “Regras”.'],
+  'Team data and builds from the HFH CC-Simulator (team search, potential guide). Rules from the game files. Rallies between two teams use results counted in real matches, see “Rules”.': [
+    'Données d’équipe et builds issus du simulateur HFH CC (recherche d’équipe, guide des potentiels). Règles tirées des fichiers du jeu. Les échanges entre deux équipes utilisent des résultats comptés dans de vrais matchs, voir « Règles ».',
+    'Datos de equipo y builds del simulador HFH CC (búsqueda de equipos, guía de potenciales). Reglas de los archivos del juego. Los rallies entre dos equipos usan resultados contados en partidos reales, ver «Reglas».',
+    'Dados de time e builds do simulador HFH CC (busca de times, guia de potenciais). Regras dos arquivos do jogo. Os rallies entre dois times usam resultados contados em partidas reais, veja “Regras”.'],
   'Server': ['Serveur', 'Servidor', 'Servidor'], 'Global characters only': ['Personnages Global uniquement', 'Solo personajes de Global', 'Só personagens do Global'],
   'all characters': ['tous les personnages', 'todos los personajes', 'todos os personagens'],
-  'Strongest defenses': ['Meilleures défenses', 'Defensas más fuertes', 'Defesas mais fortes'], 'Strongest attack teams': ['Meilleures équipes d’attaque', 'Equipos de ataque más fuertes', 'Times de ataque mais fortes'],
+  'Defenses': ['Défenses', 'Defensas', 'Defesas'], 'Attack teams': ['Équipes d’attaque', 'Equipos de ataque', 'Times de ataque'], 'Which list': ['Quelle liste', 'Qué lista', 'Qual lista'], 'Strongest defenses': ['Meilleures défenses', 'Defensas más fuertes', 'Defesas mais fortes'], 'Strongest attack teams': ['Meilleures équipes d’attaque', 'Equipos de ataque más fuertes', 'Times de ataque mais fortes'],
   'Who beats whom': ['Qui bat qui', 'Quién gana a quién', 'Quem vence quem'],
   'You meet these lineups at the top of the ranking. Value: share of all meta teams’ attacks they hold.': [
     'Tu rencontres ces compositions en haut du classement. Valeur : part des attaques de toutes les équipes méta qu’elles tiennent.',
@@ -13243,8 +13255,8 @@ Object.assign(EN, {
   'Tierlist': 'Tier list', 'Peak-Tierlist': 'Peak tier list', 'Keine Daten.': 'No data.',
   'Jeder Charakter auf jedem Platz seiner Position in den zwei besten Angriffsteams und den zwei besten Verteidigungen (Global und Japan, wie unter „Meta“). Jedes Team spielt die Peak Challenge gegen die Top 5 der Gegenseite. Die Zahl ist, wie viele Prozentpunkte Siegquote (Angriff) oder gehaltene Angriffe (Verteidigung) er auf seinem besten Platz mehr bringt als die beste freie N- oder R-Karte dort. Tippe auf eine Karte für die Details.':
     'Every character on every slot of his position in the two best attack teams and the two best defenses (Global and Japan, as under “Meta”). Each team plays the Peak Challenge against the top 5 of the other side. The number is how many percentage points of win rate (attack) or attacks held (defense) he adds on his best slot compared to the best free N or R card there. Tap a card for the details.',
-  'Jeder spielt mit vollem Build: Lv 80, alle Skills auf Maximum, seine eigene Memory (Stufe 5) und die Potentials aus dem Potential-Guide des CC-Simulators. Unterschiede bis etwa 2 Prozentpunkte liegen im Rahmen der Messgenauigkeit.':
-    'Everyone plays with a full build: Lv 80, all skills at maximum, his own memory (tier 5) and the potentials from the CC-Simulator’s Potential Guide. Differences up to about 2 percentage points are within the measuring accuracy.',
+  'Jeder spielt mit vollem Build: Lv 80, alle Skills auf Maximum, seine eigene Memory (Stufe 5) und die Potentials aus dem Potential-Guide des CC-Simulators.':
+    'Everyone plays with a full build: Lv 80, all skills at maximum, his own memory (tier 5) and the potentials from the CC-Simulator’s Potential Guide.',
   'Angriff und Verteidigung': 'Attack and defense', 'Verteidigung': 'Defense', 'Seltenheit': 'Rarity', 'Alle Seltenheiten': 'All rarities', 'Alle Positionen': 'All positions',
   'Alle Charaktere': 'All characters', 'Nur Global': 'Global only', 'nicht gemessen': 'not measured', 'statt': 'instead of', 'steht dort schon im Team': 'already in that team',
   'beste N/R-Karte:': 'best N/R card:', 'nur Japan': 'Japan only', '(nur Japan)': '(Japan only)', 'Wechselspieler': 'Sub',
@@ -13269,10 +13281,10 @@ Object.assign(X, {
     'Chaque personnage à chaque place de son poste dans les deux meilleures équipes d’attaque et les deux meilleures défenses (Global et Japon, comme sous « Méta »). Chaque équipe joue le Peak Challenge contre le top 5 du camp opposé. Le nombre indique combien de points de pourcentage de taux de victoire (attaque) ou d’attaques tenues (défense) il apporte à sa meilleure place par rapport à la meilleure carte N ou R gratuite. Touche une carte pour les détails.',
     'Cada personaje en cada puesto de su posición en los dos mejores equipos de ataque y las dos mejores defensas (Global y Japón, como en «Meta»). Cada equipo juega el Peak Challenge contra el top 5 del otro lado. El número indica cuántos puntos porcentuales de tasa de victorias (ataque) o de ataques resistidos (defensa) aporta en su mejor puesto frente a la mejor carta N o R gratuita. Toca una carta para ver los detalles.',
     'Cada personagem em cada vaga da sua posição nos dois melhores times de ataque e nas duas melhores defesas (Global e Japão, como em “Meta”). Cada time joga o Peak Challenge contra o top 5 do outro lado. O número mostra quantos pontos percentuais de taxa de vitória (ataque) ou de ataques segurados (defesa) ele acrescenta na sua melhor vaga em relação à melhor carta N ou R grátis. Toque numa carta para ver os detalhes.'],
-  'Everyone plays with a full build: Lv 80, all skills at maximum, his own memory (tier 5) and the potentials from the CC-Simulator’s Potential Guide. Differences up to about 2 percentage points are within the measuring accuracy.': [
-    'Chacun joue avec un build complet : Nv 80, toutes les skills au maximum, son propre souvenir (rang 5) et les potentiels du guide des potentiels du simulateur CC. Les écarts jusqu’à environ 2 points de pourcentage restent dans la marge de mesure.',
-    'Todos juegan con build completo: Nv 80, todas las skills al máximo, su propio recuerdo (rango 5) y los potenciales de la guía de potenciales del simulador CC. Las diferencias de hasta unos 2 puntos porcentuales están dentro de la precisión de la medición.',
-    'Todos jogam com build completo: Nv 80, todas as skills no máximo, a própria memória (nível 5) e os potenciais do guia de potenciais do simulador CC. Diferenças de até cerca de 2 pontos percentuais estão dentro da precisão da medição.'],
+  'Everyone plays with a full build: Lv 80, all skills at maximum, his own memory (tier 5) and the potentials from the CC-Simulator’s Potential Guide.': [
+    'Chacun joue avec un build complet : Nv 80, toutes les skills au maximum, son propre souvenir (rang 5) et les potentiels du guide des potentiels du simulateur CC.',
+    'Todos juegan con build completo: Nv 80, todas las skills al máximo, su propio recuerdo (rango 5) y los potenciales de la guía de potenciales del simulador CC.',
+    'Todos jogam com build completo: Nv 80, todas as skills no máximo, a própria memória (nível 5) e os potenciais do guia de potenciais do simulador CC.'],
   'Attack and defense': ['Attaque et défense', 'Ataque y defensa', 'Ataque e defesa'], 'Defense': ['Défense', 'Defensa', 'Defesa'], 'Rarity': ['Rareté', 'Rareza', 'Raridade'],
   'All rarities': ['Toutes les raretés', 'Todas las rarezas', 'Todas as raridades'], 'All positions': ['Tous les postes', 'Todas las posiciones', 'Todas as posições'],
   'All characters': ['Tous les personnages', 'Todos los personajes', 'Todos os personagens'], 'Global only': ['Global seulement', 'Solo Global', 'Só Global'],
@@ -13340,10 +13352,10 @@ HFH.peakI18n = function (rootEl, lang) {
 };
 })(typeof window !== 'undefined' ? window : globalThis);</script>
 <link rel="stylesheet" href="peak-ui.css"><script src="peak-i18n-ui.js"></script><script src="peak-subs.js"></script><script src="peak-faces.js"></script><script src="peak-art.js"></script><link rel="stylesheet" href="peak-lineup.css"><script src="peak-lineup.js"></script><link rel="stylesheet" href="peak-bench.css"><link rel="stylesheet" href="peak-team.css"><link rel="stylesheet" href="peak-matchups.css"><script src="peak-bench.js"></script><script src="peak-bench-why.js"></script>
-<script src="peak-potread-data.js"></script><script src="peak-potread.js"></script><script src="peak-inv.js"></script><script src="peak-inv-i18n.js"></script><script src="peak-prof.js"></script><script src="peak-pvpg.js"></script><script src="peak-play.js"></script><script src="peak-bot.js"></script><script src="peak-points.js"></script><link rel="stylesheet" href="peak-coach.css"><script src="peak-coach.js"></script>
+<script src="peak-potread-data.js"></script><script src="peak-potread.js"></script><script src="peak-inv.js"></script><script src="peak-inv-i18n.js"></script><script src="peak-prof.js"></script><script src="peak-pvpg.js"></script><script src="peak-play.js"></script><script src="peak-bot.js"></script><script src="peak-points.js"></script><link rel="stylesheet" href="peak-coach.css"><script src="peak-choice.js"></script><script src="peak-coach-run.js"></script><script src="peak-coach.js"></script>
 <link rel="stylesheet" href="peak-tier.css"><link rel="stylesheet" href="peak-tier-look.css"><script src="peak-tier-data-v2.js"></script><link rel="stylesheet" href="peak-pot.css"><script src="peak-pot-data.js"></script><script src="peak-pot.js"></script>
 <script src="peak-meta-time.js"></script><script src="peak-sub-fix.js"></script><script src="peak-meta-res.js"></script><script src="peak-meta-cal.js"></script>
-<script src="peak-hb.js"></script>
+<script src="peak-hb.js"></script><script src="/hub/genau.js?v=1"></script><script src="peak-genau.js"></script>
 <style>/* 10.12.2026: this rule of peak-mobile.css must be there before the first render; the stylesheet itself comes after the page logic, so the hidden "Courts" view of the meta page used to fetch 13 player atlases (1.6 MB) nobody saw */
 body.pk-compact .pk-row:not(.open) > .pk-ln { display: none; }
 body.pk-botwait .botbox > .warn { visibility: hidden; }</style>
@@ -13359,6 +13371,7 @@ body.pk-botwait .botbox > .warn { visibility: hidden; }</style>
 'use strict';
 const D = HFH.loadData(window.HFH_RAW);
 const META = window.PEAK_META;
+if (HFH.PEAK_TIER) for (const x of HFH.PEAK_TIER.list) x.g = HFH.isGlobal(x.id);   // die gespeicherten Merker sind vom Tag der Berechnung
 const CHEER = HFH.cheerTeam(HFH.cheerMax());   // every cheer at 6 stars for both teams (26.11.2026: no account data in the page)
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -13379,8 +13392,8 @@ const short = id => ch(id) ? HFH.shortName(ch(id).name) : '?';
 const baseUp = id => String(ch(id) ? ch(id).name : '').replace(/\s*\(.*\)\s*$/, '').trim().toUpperCase();
 const baseName = n => String(n).replace(/\s*\(.*\)\s*$/, '').trim();
 const pct = x => Math.round(x * 100) + ' %';
-const nf = new Intl.NumberFormat('de-DE');
-const fmt = v => nf.format(Math.round(v));
+HFH.LOC = () => ({de: 'de-DE', en: 'en-US', fr: 'fr-FR', es: 'es-ES', pt: 'pt-BR'})[S.lang] || 'en-US';
+const fmt = v => Math.round(v).toLocaleString(HFH.LOC());
 const fmtM = v => v >= 1e6 ? (v / 1e6).toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' Mio.' : v >= 1e3 ? Math.round(v / 1e3) + ' Tsd.' : String(Math.round(v));
 // Community (peak/comtake.js, 17.12.2026): solange ein fremder Beitrag oder Vorschlag offen ist (Merker "peakh:on"), liegt alles unter "peakh." – das eigene Team und Inventar unter "peak." bleiben unberührt
 const PEAK_PFX = (() => { try { return localStorage.getItem('peakh:on') ? 'peakh.' : 'peak.'; } catch (e) { return 'peak.'; } })(); window.PEAK_PFX = PEAK_PFX;
@@ -13400,21 +13413,25 @@ const specStack = c => `<span class="specs" aria-label="Specialty: ${esc(c.speci
 const SPEC_ICON = Object.fromEntries(Object.entries(HFH.SPEC_IMG).map(([k, u]) => [k, `<img src="${u}" alt="">`]));
 const SPEC_DE = {power: 'Power', quick: 'Quick', block: 'Block', receive: 'Receive', none: 'Keine'};
 const initials = n => { const b = baseName(n).split(/\s+/); return ((b[0] || '?')[0] + (b[1] ? b[1][0] : '')).toUpperCase(); };
-// 23.12.2026: T = the team he plays in: with a card Global does not have the match runs on the JP tables (region 'auto'), and there the collection
-// bonds with Japan-only members count too; the rating beside him has to show the same. Without a team the character pool decides
-const ratingOf = (p, T) => { try { return p ? HFH.rating(p, {collLv: 5, jp: T ? HFH.isJpTeam(T) : S.pool === 'japan'}) : null; } catch (e) { return null; } };
+// 24.12.2026: the server the match is played on (see HFH.PVP.region): Japan when it is chosen above the lineup or one of the two teams has a card that is
+// not in Global yet. The match, the specialties shown and the ratings all ask here, so the page never shows a tag or a value the match does not use
+const regionOf = T => HFH.PVP.region(S.pool === 'japan' ? 'jp' : null, T, T && T === S.mine ? S.opp : T && T === S.opp ? S.mine : null);
+// 23.12.2026: T = the team he plays in: on Japan's tables the collection bonds with Japan-only members count too; the rating beside him has to show the same
+const ratingOf = (p, T) => { try { return p ? HFH.rating(p, {collLv: 5, jp: regionOf(T) === 'jp'}) : null; } catch (e) { return null; } };
 const ICON_SIM = '<svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>';
 const ICON_GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>';
 const ICON_JP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><circle cx="12" cy="12" r="3.6"/></svg>';
 // ------------------------------------------------------------- more of the CC-Simulator (12.11.2026): toast, counter wheel,
 // coach picture, round heads and the game windows (#pmodal .gw), all with its CSS
-const toast = (msg, sub) => { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); const a = document.createElement('span'); a.textContent = msg; t.appendChild(a); if (sub) { const b = document.createElement('small'); b.textContent = sub; t.appendChild(b); } document.body.appendChild(t); HFH.peakI18n(t, S.lang);
+const toast = (msg, sub, act) => { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); const a = document.createElement('span'); a.textContent = msg; t.appendChild(a); if (sub) { const b = document.createElement('small'); b.textContent = sub; t.appendChild(b); }
+  if (act) { const u = document.createElement('button'); u.type = 'button'; u.className = 'tu'; u.textContent = act[0]; u.addEventListener('click', () => { t.remove(); act[1](); }); t.appendChild(u); }
+  document.querySelectorAll('.toast').forEach(x => x.remove()); document.body.appendChild(t); HFH.peakI18n(t, S.lang);
   // 12.12.2026: the message does not cover the bar under the court (Bond, Cheer, Coach, Simulate): it sits just above it
   // (checked again shortly after, because the page is often drawn only after the message appears)
   const lift = () => { const g = document.querySelector('.btools.gbar'), nav = document.querySelector('.pk-bnav'); if (!g || !t.isConnected || (nav && nav.getClientRects().length)) return;   // phones: peak-mobile.css
     const a = t.getBoundingClientRect(), r = g.getBoundingClientRect(); if (r.width && a.bottom > r.top && a.top < r.bottom && r.top - a.height - 8 > 0) t.style.bottom = Math.round(innerHeight - r.top + 8) + 'px'; };
   lift(); [120, 400, 900].forEach(ms => setTimeout(lift, ms));
-  setTimeout(() => t.remove(), sub ? 2600 : 1800); };
+  setTimeout(() => t.remove(), act ? 9000 : sub ? 2600 : 1800); };
 const X_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
 const PLUS = '<svg class="plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const CO_RCOL = {1: '#3b7dd8', 2: '#8a4fd1', 3: '#e0a020'};
@@ -13471,7 +13488,7 @@ const S = {
   prof: 'acc', best: Object.assign({mode: 'atk', pool: 'japan', spec: 'power'}, store.get('best', {})),
   mine: null, mineName: '', opp: null, oppName: '',
   rules: Object.assign({target: 5, winBy: 1}, store.get('rules', {})),
-  runs: store.get('runs', 300), compact: store.get('compact', true), busy: false, result: null, imp: null, pick: null, adv: store.get('adv', false),
+  runs: store.get('runs', 300), compact: store.get('compact', true), metaSide: store.get('metaSide', 'def'), busy: false, result: null, imp: null, pick: null, adv: store.get('adv', false),
   ai: {src: store.get('aiSrc', 'meta'), mode: store.get('aiMode', 'atk'), field: store.get('aiField', 'top'), effort: store.get('aiEffort', 'mid'), res: null, status: '', stop: false, taken: false}
 };
 const withCheer = t => Object.assign(clone(t), {cheer: CHEER});
@@ -13491,7 +13508,7 @@ const saveTeams = () => { const k = {acc: ['mine', 'opp'], lab: ['lab.mine', 'la
 const teamPlayers = T => T ? [...Object.values(T.slots || {}), T.libero, ...(T.bench || [])].filter(Boolean) : [];
 
 // ------------------------------------------------------------- inventory (peak-inv.js, like the CC-Simulator's page "Inventar", 12.11.2026)
-const INVM = HFH.peakInv({D, esc, ch, store, posIcon, ROLE_COL, SCHOOL_COL, specStack, baseName, fmt, toast: (m, s) => toast(m, s),
+const INVM = HFH.peakInv({D, esc, ch, store, posIcon, ROLE_COL, SCHOOL_COL, specStack, baseName, fmt, toast: (m, s, a) => toast(m, s, a),
   tr: t => HFH.peakTr(t, S.lang), lang: () => S.lang, pool: () => S.pool, i18n: el => HFH.peakI18n(el, S.lang),
   changed: () => {}, redraw: () => render(), teamIds: () => teamPlayers(S.mine).map(p => p.id), myTeam: () => S.mine});
 // your players play with what the inventory knows about them (level, skills, memory, the pieces they wear)
@@ -13500,13 +13517,15 @@ const buildFor = (side, id) => side === 'mine' && S.prof === 'acc' && INVM.owns(
 const BOTM = HFH.peakBot ? HFH.peakBot({esc, toast: (m, s) => toast(HFH.peakTr(m, S.lang), s ? HFH.peakTr(s, S.lang) : s), go: t => go(t), pchip: id => pchip(id),
   team: side => S[side], name: side => side === 'mine' ? S.mineName : S.oppName, nameTr: n => nameTr(n), lang: () => S.lang})
   : {html: () => '<div class="pk-page"><div class="panel"><p class="warn">HFH-Bot: peak-bot.js fehlt.</p></div></div>', bind() {}};
+// ------------------------------------------------------------- "Choose Spiker" and who leads the block (peak-choice.js, 24.12.2026)
+const CHO = HFH.peakChoice({ch, short, esc, ROLE_COL, lang: () => S.lang});
 // ------------------------------------------------------------- Team Coach (peak-coach.js, like the CC-Simulator's Team Coach, 12.11.2026)
 // a wizard with 8 steps; the old one-page coach below (coachHtml/runCoach) stays as the fallback when the file is missing
-const PCM = HFH.peakCoach ? HFH.peakCoach({D, META, S, nameTr: n => nameTr(n), esc, clone, ch, short, baseUp, store, INVM, ROLE_COL, toast: (m, s) => toast(m, s),
+const PCM = HFH.peakCoach ? HFH.peakCoach({D, META, S, nameTr: n => nameTr(n), esc, clone, ch, short, baseUp, store, INVM, ROLE_COL, toast: (m, s, a) => toast(m, s, a), busyUi: () => busyUi(),
   pchip: id => pchip(id), headOf: id => headOf(id), subPair: (a, b) => subPair(a, b), coachAv: (co, c) => coachAv(co, c), coachOf: c => coachOf(c),
   ranking: () => ranking(), withCheer: t => withCheer(t), series: (A, B, n, r, s0, f) => series(A, B, n, r, s0, f), rulesNow: () => rulesNow(),
   teamRating: T => teamRating(T), engineTeam: T => engineTeam(T), build: id => build(id), okChar: c => okChar(c), swapIds: (X, o, i) => swapIds(X, o, i), ratingOf: (p, T) => ratingOf(p, T),
-  liActive: (r, ids) => liActive(r, ids), liIds: T => liIds(T), render: () => render(), saveTeams: () => saveTeams(), go: t => go(t),
+  liActive: (r, ids) => liActive(r, ids), liIds: T => liIds(T), choice: CHO, render: () => render(), saveTeams: () => saveTeams(), go: t => go(t),
   applyInvSide: side => { if (side === 'mine') return applyInv(); const T = S[side]; if (!T) return 0; let n = 0;
     for (const k of Object.keys(T.slots)) if (T.slots[k] && INVM.owns(T.slots[k].id)) { T.slots[k] = INVM.build(T.slots[k].id); n++; }
     if (T.libero && INVM.owns(T.libero.id)) { T.libero = INVM.build(T.libero.id); n++; }
@@ -13522,14 +13541,23 @@ function applyInv() {
 
 // ------------------------------------------------------------- meta ranking per pool
 const inPool = c => !c.hist && (S.pool === 'japan' || c.global);
-function ranking() {
+const RANKS = {};
+const ranking = () => RANKS[S.pool] || (RANKS[S.pool] = rankingOf());
+// a team of the other server while the switch above stands elsewhere (the tabs under "Top Teams"): everything f() works out belongs to that server
+const onServer = (pool, f) => { const p = S.pool; S.pool = pool; try { return f(); } finally { S.pool = p; } };
+function rankingOf() {
   const ai = META.atk.map((c, i) => i).filter(i => inPool(META.atk[i])), dj = META.def.map((c, j) => j).filter(j => inPool(META.def[j]));
   const cell = {}; for (const r of META.res) cell[r[0] + ':' + r[1]] = r;
   const atk = ai.map(i => ({i, w: dj.reduce((s, j) => s + cell[i + ':' + j][2], 0) / dj.length})).sort((a, b) => b.w - a.w);
   const def = dj.map(j => ({j, w: 1 - ai.reduce((s, i) => s + cell[i + ':' + j][2], 0) / ai.length})).sort((a, b) => b.w - a.w);
-  const uniq = (list, get) => { const seen = new Set(); return list.filter(x => { const c = get(x), k = Object.values(c.end).slice().sort().join() + '|' + c.li + '|' + (c.subs || 0); if (seen.has(k)) return false; seen.add(k); return true; }); };
-  return {atk: uniq(atk, x => META.atk[x.i]), def: uniq(def, x => META.def[x.j]), nA: ai.length, nD: dj.length, cell};
+  const uniq = (list, get) => { const seen = new Set(); return list.filter(x => { const c = get(x), k = Object.values(c.end).slice().sort().join() + '|' + (c.liOrig || c.li) + '|' + (c.subs || 0); if (seen.has(k)) return false; seen.add(k); return true; }); };
+  // attack teams that always choose the same spiker (team.attackRest): their value on Auto beside it (META.resAuto, the same opponents)
+  const auto = {}; for (const r of META.resAuto || []) auto[r[0] + ':' + r[1]] = r[2];
+  for (const x of atk) { const l = dj.map(j => auto[x.i + ':' + j]); if (l.length && l.every(v => v != null)) x.auto = l.reduce((a, b) => a + b, 0) / l.length; }
+  return {atk: uniq(atk, x => META.atk[x.i]), def: uniq(def, x => META.def[x.j]), all: atk, nA: ai.length, nD: dj.length, cell};
 }
+const PG = HFH.peakGenau, HG = window.HFHGenau;   // „Ehrliche Zahlen“: from how many matches a number comes and how sure it is
+const lossPm = se => (1.96 * se).toLocaleString(HFH.LOC(), {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const coachName = id => { const c = (D.coaches || []).find(x => +x.id === +id); return c ? c.name : '–'; };
 // the libero only comes on for a player of his role (Libero für); if nobody in the lineup (starters and players subbed in)
 // has that role, he never plays: shown as "aus" like the setting Libero für: Aus (12.11.2026)
@@ -13539,8 +13567,11 @@ const liTag = (role, ids, cls) => liActive(role, ids) ? `<span class="${cls}">Li
   : `<span class="${cls} pk-lioff"${role && role !== 'off' ? ` title="Keiner in der Aufstellung spielt ${esc(role)}, deshalb kommt der Libero nie aufs Feld."` : ''}>Libero: aus (wird nie eingewechselt)</span>`;
 // Hub 22.12.2026: beim ersten Besuch steht ein Meta-Team da; bis man es ändert, heißt der Reiter "Beispielteam" statt "Du"
 const isExample = () => S.prof === 'acc' && store.get('example', null) === JSON.stringify(S.mine);
-function pickMine(i) { if (S.prof === 'best') S.prof = 'acc'; const c = META.atk[i]; S.mine = withCheer(c.team); S.mineName = `Meta-Angriff (${short((c.start || c.end)[1])} & Co.)`; saveTeams(); S.result = null; }
-function pickOpp(j) { if (S.prof === 'best') S.prof = 'acc'; const c = META.def[j]; S.opp = withCheer(c.team); S.oppName = `Meta-Verteidigung (${short(c.end[1])} & Co.)`; saveTeams(); S.result = null; }
+const profKey = side => (S.prof === 'lab' ? 'lab.' : '') + side;
+const keepPrev = side => { const v = store.get(profKey(side), null); S.prev = v && v.t && !(side === 'mine' && S.prof !== 'lab' && store.get('example', null) === JSON.stringify(v.t)) ? {prof: S.prof === 'lab' ? 'lab' : 'acc', side, v} : null; };
+const undoAct = () => S.prev ? ['Rückgängig', () => { const p = S.prev; if (!p) return; S.prev = null; S.prof = p.prof; S[p.side] = cleanTeam(p.v.t); S[p.side + 'Name'] = p.v.n; S.side = p.side; S.result = null; saveTeams(); go('match'); toast('Dein voriges Team ist wieder da', nameTr(p.v.n)); }] : null;
+function pickMine(i) { if (S.mine) keepPrev('mine'); if (S.prof === 'best') S.prof = 'acc'; const c = META.atk[i]; S.mine = withCheer(c.team); S.mineName = `Meta-Angriff (${short((c.start || c.end)[1])} & Co.)`; saveTeams(); S.result = null; }
+function pickOpp(j) { if (S.opp) keepPrev('opp'); if (S.prof === 'best') S.prof = 'acc'; const c = META.def[j]; S.opp = withCheer(c.team); S.oppName = `Meta-Verteidigung (${short(c.end[1])} & Co.)`; saveTeams(); S.result = null; }
 
 // ------------------------------------------------------------- navigation (as in the CC-Simulator: side menu, one view per entry)
 const TABS = [['meta', 'Meta'], ['match', 'Aufstellung'], ['inv', 'Inventar'], ['better', 'Verbessern'], ['coach', 'Team Coach'], ['tier', 'Tierlist'], ['pot', 'Potentials'], ['bot', 'HFH-Bot'], ['rules', 'Regeln']];
@@ -13569,6 +13600,8 @@ const openNav = () => { document.body.classList.add('navopen'); $('#navShade').h
 const closeNav = () => { document.body.classList.remove('navopen'); $('#navShade').hidden = true; $('#navBtn').setAttribute('aria-expanded', 'false'); };
 
 function render() {
+  HFH.LANG = S.lang;   // peak-genau.js, hub/genau.js and peak-play.js write their texts in this language
+  if (!TABS.some(t => t[0] === S.tab)) S.tab = 'meta';
   const app = $('#app');
   app.dataset.tab = S.tab === 'inv' ? 'inv' : 'pk-' + S.tab;
   if (S.tab !== 'inv') delete app.dataset.ivt;
@@ -13593,6 +13626,7 @@ function render() {
   if (S.tab === 'pot' && HFH.peakPot) HFH.peakPot.bind(v);
   if (S.tab === 'coach' && PCM) PCM.bind(v);
   HFH.peakI18n(document.body, S.lang);
+  if (S.busy) busyUi();
 }
 const go = tab => { S.tab = tab; store.set('tab', tab); render(); window.scrollTo(0, 0); };
 
@@ -13603,7 +13637,7 @@ function poolBar() {
   return `<nav class="teamtabs pk-pool" aria-label="Server">${b('global', ICON_GLOBE, 'Global', 'nur Charaktere aus Global', META.def.filter(c => c.global && !c.hist).length)}${b('japan', ICON_JP, 'Japan', 'alle Charaktere', META.def.filter(c => !c.hist).length)}</nav>`;
 }
 // team rating and specialty of a meta team, worked out once
-const metaInfo = (() => { const cache = new Map(); return c => { if (!cache.has(c)) { const T = withCheer(c.team); cache.set(c, {rating: teamRating(T), spec: specOf(T)}); } return cache.get(c); }; })();
+const metaInfo = (() => { const by = {}; return c => { const cache = by[S.pool] = by[S.pool] || new Map(); if (!cache.has(c)) { const T = withCheer(c.team); cache.set(c, {rating: teamRating(T), spec: specOf(T)}); } return cache.get(c); }; })();
 // one meta team as a card: the six on court, the libero and the coach in one line (faces shrink, nothing wraps), below the
 // specialty, the team rating and the substitutions, on the right the rate and the button
 // the bench of a meta team (12.11.2026, wish of the user): the row shows only who is on court at the start (six starters,
@@ -13621,7 +13655,7 @@ function benchList(c) {
   for (const p of (T.bench || []).filter(Boolean)) { const id = +p.id; if (seen.has(id) || onCourt.has(id) || !ch(id)) continue; seen.add(id); out.push({id, txt: T.autoSwitch ? 'nur per Auto-Wechsel' : (HFH.peakBenchWhy && HFH.peakBenchWhy(c, id)) || 'kommt nicht zum Einsatz'}); }
   return out;
 }
-function teamRow(c, w, k, label, btn) {
+function teamRow(c, w, k, label, btn, w1) {
   const ids = startIds(c), info = metaInfo(c), co = coachOf({id: c.coach}), bench = benchList(c);
   // the team as a card (12.11.2026, wish of the user: clear and good to read): head with rank, rate and button; the six
   // starters as on the court, 3 x 2 (top 1 6 5, bottom 2 3 4) with their names; libero and coach beside them. A starter who
@@ -13644,8 +13678,15 @@ function teamRow(c, w, k, label, btn) {
   // 08.12.2026: compact view (one row per team: faces, specialty, rating; a tap opens the court)
   const cf = `<button type="button" class="pk-cf" aria-expanded="false" title="Spielfeld zeigen"><span class="pk-cfh">${ids.map(id => headOf(subIn[id] || id)).join('')}${c.li ? `<span class="pk-cfl">${headOf(c.li)}</span>` : ''}</span>${tags}<span class="pk-cfa" aria-hidden="true">▾</span></button>`;
   return `<div class="pk-row pk-t${k === 0 ? ' top' : ''}" data-mukey="${muKey(c)}"><div class="pk-th"><span class="pk-rk">${k + 1}</span>
-      <div class="pk-wr"><b>${pct(w)}</b><small>${label}</small><span class="pk-bar"><i style="width:${Math.round(w * 100)}%"></i></span></div>${btn}</div>
-    ${cf}<div class="pk-ln">${line}${tags}</div>${muBox(c)}${whyBox(c)}${HFH.teamTestedHtml ? HFH.teamTestedHtml(c.team, {lang: S.lang, mode: 'peak', srv: S.pool === 'japan' ? 'jp' : 'gl', cls: 'ttd-pk'}) : ''}</div>`;
+      <div class="pk-wr"><b>${pct(w)}</b><small><span>${label}</span>${k && w1 != null ? PG.near(w1, w) : ''}</small><span class="pk-bar"><i style="width:${Math.round(w * 100)}%"></i></span></div>${btn}</div>
+    ${cf}<div class="pk-ln">${line}${tags}</div>${spikerLine(c, w)}${muBox(c)}${whyBox(c)}${HFH.teamTestedHtml ? HFH.teamTestedHtml(c.team, {lang: S.lang, mode: 'peak', srv: S.pool === 'japan' ? 'jp' : 'gl', cls: 'ttd-pk'}) : ''}</div>`;
+}
+// „Choose Spiker“ (24.12.2026): in the attack you choose who spikes. For these teams the same player every time is measurably best, so their value is only
+// true with that choice; beside it stands what the team wins on Auto (every pairing played a second time, see tools/peak/metares12.js)
+function spikerLine(c, w) {
+  const id = +(c.team && c.team.attackRest) || 0; if (!id || !ch(id)) return '';
+  const x = ranking().all.find(x => META.atk[x.i] === c);
+  return `<p class="pk-cs" data-noi18n><span aria-hidden="true">🎯</span> ${esc(PG.spiker(short(id), w, x ? x.auto : null))}</p>`;
 }
 // 08.12.2026 (the owner: "eine gute Beschreibung zu den Meta-Teams: warum sie gut sind, welche Spieler gute Chemie haben, warum die
 // Rotation so ist"): a box under every meta team, written from the team's data: game plan (specialty, counters), chemistry (bonds,
@@ -13663,6 +13704,12 @@ function whyText(c) {
   out.push(['plan', sp ? (de ? `Specialty ${SPEC_EN[sp]} (Stufe ${pv.level || '?'}): Gegen ${SPEC_EN[beats]}-Teams steigen alle Aktionen um ${(pv.counterPct || [15, 20, 25])[Math.max(0, (pv.level || 4) - (sp === 'receive' ? 5 : 4))] || 15} %. ${SPEC_EN[beatenBy]}-Teams kontern sie.${isA ? ' Als Herausforderer siehst du die Verteidigung vorher und kannst die Specialty passend wählen, wenn genug Spieler den Tag haben.' : ' Als Verteidigung behält sie ihre Specialty: Der Angreifer sieht sie vorher und kann kontern.'}`
     : `Specialty ${SPEC_EN[sp]} (level ${pv.level || '?'}): against ${SPEC_EN[beats]} teams every action gets ${(pv.counterPct || [15, 20, 25])[Math.max(0, (pv.level || 4) - (sp === 'receive' ? 5 : 4))] || 15} % stronger. ${SPEC_EN[beatenBy]} teams counter it.${isA ? ' As the challenger you see the defense first and can pick the fitting specialty when enough players have the tag.' : ' As a defense it keeps its specialty: the attacker sees it first and can counter it.'}`)
     : (de ? 'Keine Specialty: Sie kontert niemanden, und jeder Gegner mit Specialty kontert sie.' : 'No specialty: it counters nobody, and every opponent with a specialty counters it.')]);
+  // "Choose Spiker": why always the same one. Hinata (Sakura): measured on 24.12.2026, 7 teams, always him against Auto (blocks per set: 0.2 against 5.2)
+  const sid = isA ? +(c.team && c.team.attackRest) || 0 : 0;
+  if (sid && ch(sid)) out[0][1] += ' ' + (sid === 5001
+    ? (de ? `Als „Choose Spiker“ immer ${nm(sid)} nehmen: Mit seiner zweiten Resonanz ist sein kritischer Quick Spike nicht zu blocken, und er trifft fast immer kritisch. Auf Auto geht etwa jeder zweite Ball an andere, dann kommt der gegnerische Block rund fünfmal je Satz an den Ball statt fast nie.`
+      : `Always pick ${nm(sid)} as “Choose Spiker”: from his second resonance on his critical Quick Spike cannot be blocked, and he nearly always hits critically. On Auto about every second ball goes to others, and the opponent’s block then reaches the ball about five times per set instead of almost never.`)
+    : (de ? `Als „Choose Spiker“ immer ${nm(sid)} nehmen: Er ist der Punktemacher. Jeder Ball, der auf Auto an andere geht, bringt weniger.` : `Always pick ${nm(sid)} as “Choose Spiker”: he is the scorer. Every ball that goes to others on Auto brings less.`));
   // chemistry: bonds, school bond, coach
   const ch2 = [];
   for (const b of pv.bonds || []) { const bd = D.bondById && D.bondById[b.id]; const who = bd ? bd.chars.filter(x => [...Object.values(c.team.slots || {}), c.team.libero, ...(c.team.bench || [])].some(p => p && +p.id === x)).map(nm) : [];
@@ -13696,16 +13743,16 @@ function whyText(c) {
 }
 // 22.12.2026 (the owner: "bau ein, dass die besten Peak-Teams auch anzeigen, gegen welche Teams sie effektiv sind und gegen welche
 // sie Probleme haben", model: "Best against / Struggles against" of a Pokémon team page): under every meta team card two lines,
-// "Stark gegen" (the 2 best matchups, from 55 %) and "Probleme gegen" (the 2 worst, below 50 %), against the MU_N strongest teams of
+// "Stark gegen" (the 2 best matchups) and "Probleme gegen" (the 2 worst), only when they are surely above or below 50 % (since 24.12.2026), against the MU_N strongest teams of
 // the other side in the chosen pool, straight from the meta table (META.res, 96 matches per pairing, same rules as the page).
 // Each opponent is named by its two players that are rarest in that field (so similar teams can be told apart) and its rank in
 // the list (A1 … / V1 …); a tap jumps to its card. Where the specialties explain the result (one counters the other in this
 // pairing: the defense keeps its specialty, the attacker picks a counter if it can, as in the PvP of the page), it says so.
-const MU_N = 10, MU_GOOD = 0.55, MU_BAD = 0.5;
+const MU_N = 10;
 const muKey = c => META.atk.includes(c) ? 'a' + META.atk.indexOf(c) : 'd' + META.def.indexOf(c);
 const MU_ASPEC = new Map();
 // the specialty the attack team plays against a defense with specialty ds (the same call as the PvP match: oppSpecialty = ds)
-const muAtkSpec = (c, ds) => { const k = muKey(c) + '|' + (ds || 'none'); if (!MU_ASPEC.has(k)) MU_ASPEC.set(k, pvOf(withCheer(c.team), ds || 'none').specialty || null); return MU_ASPEC.get(k); };
+const muAtkSpec = (c, ds) => { const k = S.pool + '|' + muKey(c) + '|' + (ds || 'none'); if (!MU_ASPEC.has(k)) MU_ASPEC.set(k, pvOf(withCheer(c.team), ds || 'none').specialty || null); return MU_ASPEC.get(k); };
 function muList(c) {
   const rk = ranking(), isA = META.atk.includes(c), me = isA ? META.atk.indexOf(c) : META.def.indexOf(c);
   const field = (isA ? rk.def : rk.atk).slice(0, MU_N).map((x, k) => { const j = isA ? x.j : x.i, o = isA ? META.def[j] : META.atk[j], r = isA ? rk.cell[me + ':' + j] : rk.cell[j + ':' + me];
@@ -13721,28 +13768,21 @@ function muList(c) {
   return {field, isA, pool: S.pool};
 }
 function muChip(f, isA, good) {
-  const de = S.lang === 'de', L = isA ? 'V' : 'A', inList = f.k <= 8, nm = f.ids.map(id => esc(short(id))).join(' + ');
-  let why = '';
-  if (f.cnt && (f.cnt[0] === 'me') === good) why = f.cnt[0] === 'me'
-    ? (de ? `dein ${SPEC_EN[f.cnt[1]]} kontert ihr ${SPEC_EN[f.cnt[2]]}` : `your ${SPEC_EN[f.cnt[1]]} counters their ${SPEC_EN[f.cnt[2]]}`)
-    : f.cnt[2] ? (de ? `ihr ${SPEC_EN[f.cnt[1]]} kontert dein ${SPEC_EN[f.cnt[2]]}` : `their ${SPEC_EN[f.cnt[1]]} counters your ${SPEC_EN[f.cnt[2]]}`)
-    : (de ? `ihr ${SPEC_EN[f.cnt[1]]} kontert dich (du hast keine Specialty)` : `their ${SPEC_EN[f.cnt[1]]} counters you (no specialty)`);
+  const L = isA ? 'V' : 'A', inList = f.k <= 8, nm = f.ids.map(id => esc(short(id))).join(' + ');
+  const why = f.cnt && (f.cnt[0] === 'me') === good ? esc(PG.t(f.cnt[0] === 'me' ? 'meCounter' : f.cnt[2] ? 'theyCounter' : 'theyCounter0', {a: SPEC_EN[f.cnt[1]], b: SPEC_EN[f.cnt[2]]})) : '';
   const inner = `<span class="pk-muh">${f.ids.map(id => headOf(id)).join('')}</span><span class="pk-mut"><span class="pk-mun"><i>${L}${f.k}</i> ${nm}</span>${why ? `<small>${why}</small>` : ''}</span><b class="pk-muv">${pct(f.v)}</b>`;
   const title = esc(f.o.names.join(', '));
   return inList ? `<button type="button" class="pk-muc" data-mujump="${f.key}" title="${title}">${inner}</button>` : `<span class="pk-muc" title="${title}">${inner}</span>`;
 }
 function muBox(c) {
   let M; try { M = muList(c); } catch (e) { return ''; }
-  const de = S.lang === 'de', {field, isA} = M; if (field.length < 2) return '';
-  const desc = field.slice().sort((a, b) => b.v - a.v), asc = desc.slice().reverse();
-  const good = desc.filter(f => f.v >= MU_GOOD).slice(0, 2), bad = asc.filter(f => f.v < MU_BAD).slice(0, 2);
+  const {field, isA} = M; if (field.length < 2) return '';
+  const desc = field.slice().sort((a, b) => b.v - a.v), asc = desc.slice().reverse(), n = META.seeds || 96;
+  const good = desc.filter(f => PG.clear(f.v, n) > 0).slice(0, 2), bad = asc.filter(f => PG.clear(f.v, n) < 0).slice(0, 2);
   const row = (cls, icon, head, list, g, empty) => `<div class="pk-mur ${cls}"><span class="pk-mul"><span aria-hidden="true">${icon}</span> ${head}</span><span class="pk-mucs">${list.length ? list.map(f => muChip(f, isA, g)).join('') : empty}</span></div>`;
-  const noBad = de ? `<span class="pk-mue">Kein Konter unter den Top ${field.length}. Am knappsten:</span>${muChip(asc[0], isA, false)}` : `<span class="pk-mue">No counter in the top ${field.length}. Closest:</span>${muChip(asc[0], isA, false)}`;
-  const noGood = de ? `<span class="pk-mue">Gegen keinen klar vorne. Am besten:</span>${muChip(desc[0], isA, true)}` : `<span class="pk-mue">Not clearly ahead of anyone. Best:</span>${muChip(desc[0], isA, true)}`;
-  const pool = S.pool === 'japan' ? 'Japan' : 'Global', n = META.seeds || 96;
-  const note = de ? `${isA ? 'Siegquote' : 'Gehalten'} gegen die ${field.length} stärksten ${isA ? 'Verteidigungen' : 'Angriffe'} in ${pool}, je ${n} Matches pro Paarung (Zufall etwa ±5 Punkte).`
-    : `${isA ? 'Win rate' : 'Held'} against the ${field.length} strongest ${isA ? 'defenses' : 'attacks'} in ${pool}, ${n} matches per pairing (luck about ±5 points).`;
-  return `<div class="pk-mu" data-noi18n>${row('good', '💪', de ? 'Stark gegen' : 'Best against', good, true, noGood)}${row('bad', '⚠️', de ? 'Probleme gegen' : 'Struggles against', bad, false, noBad)}<small class="pk-mux">${note}</small></div>`;
+  const none = (key, f, g) => `<span class="pk-mue">${esc(PG.t(key, {n: field.length}))}</span>${muChip(f, isA, g)}`;
+  const note = PG.t(isA ? 'pairAtk' : 'pairDef', {n: field.length, pool: S.pool === 'japan' ? HFH.peakTr('Japan', S.lang) : 'Global', m: n, x: PG.pair(n)});
+  return `<div class="pk-mu" data-noi18n>${row('good', '💪', esc(PG.t('good')), good, true, none('noGood', desc[0], true))}${row('bad', '⚠️', esc(PG.t('bad')), bad, false, none('noBad', asc[0], false))}<small class="pk-mux">${esc(note)}</small></div>`;
 }
 function whyBox(c) {
   const de = S.lang === 'de', key = (META.atk.includes(c) ? 'a' : 'd') + (META.atk.includes(c) ? META.atk.indexOf(c) : META.def.indexOf(c));
@@ -13768,21 +13808,28 @@ function standLine() {
   const meta = `Meta: ${dd}${eng(META.resEngine)}`;
   return T ? `${meta} · ${de ? 'Tierliste' : 'Tier list'}: ${T.date}${eng(T.ver)}` : meta;
 }
+// 24.12.2026: a phone shows one of the two lists at a time (buttons „Verteidigungen“ / „Angriffsteams“, peak-mobile.css); before, the attack teams stood below eight defenses
+function metaSide(side) {
+  S.metaSide = side; store.set('metaSide', side);
+  document.querySelectorAll('.pk-two').forEach(x => { x.dataset.list = side; });
+  document.querySelectorAll('[data-pkside]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pkside === side)));
+}
 function metaHtml() {
   const rk = ranking();
   const A = rk.atk.slice(0, 6), Df = rk.def.slice(0, 6);
   const mx = `<div class="tablewrap"><table class="pk-mx"><caption>Siegquote des Angreifers in %: Angriff A1–A6 (Zeilen) gegen Verteidigung V1–V6 (Spalten)</caption><thead><tr><th></th>${Df.map((x, k) => `<th scope="col" title="${esc(META.def[x.j].names.join(', '))}">V${k + 1}<span class="pk-mxh">${[1, 2, 3].map(i => headOf(META.def[x.j].end[i])).join('')}</span></th>`).join('')}</tr></thead><tbody>${A.map((a, r) => `<tr><th scope="row" class="pk-mxr" title="${esc(META.atk[a.i].names.join(', '))}"><span class="pk-mxh">${[1, 2, 3].map(i => headOf((META.atk[a.i].start || META.atk[a.i].end)[i])).join('')}</span>A${r + 1}</th>${Df.map(d => { const w = rk.cell[a.i + ':' + d.j][2]; return `<td style="--w:${w.toFixed(2)}">${Math.round(w * 100)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
   return `<div class="pk-page">${poolBar()}
+    <div class="chips pk-view pk-sidesw" role="group" aria-label="Welche Liste"><button type="button" data-pkside="def" aria-pressed="${S.metaSide !== 'atk'}">Verteidigungen</button><button type="button" data-pkside="atk" aria-pressed="${S.metaSide === 'atk'}">Angriffsteams</button></div>
     <div class="chips pk-view" role="group" aria-label="Ansicht"><button type="button" data-pkview="1" aria-pressed="${!!S.compact}">Kompakt</button><button type="button" data-pkview="0" aria-pressed="${!S.compact}">Spielfelder</button></div>
     <p class="pk-stand" data-noi18n>${esc(standLine())}</p>
     <p class="hint basic adv-only">${rk.nA} Angriffsteams gegen ${rk.nD} Verteidigungen, je ${META.seeds} Matches pro Paarung (Stand ${esc(META.date)}). Die Kandidaten stammen aus der Team-Suche des CC-Simulators.</p>
-    <div class="pk-two">
-      <div class="panel"><h2>Stärkste Verteidigungen</h2><p class="hint basic pk-sub">Diese Aufstellungen triffst du oben in der Rangliste. Wert: Anteil der Angriffe aller Meta-Teams, die sie halten.</p>
-        <div class="pk-list">${rk.def.slice(0, 8).map((x, k) => teamRow(META.def[x.j], x.w, k, 'gehalten', `<button type="button" class="btn small" data-opp="${x.j}">Als Gegner</button>`)).join('')}</div></div>
-      <div class="panel"><h2>Stärkste Angriffsteams</h2><p class="hint basic pk-sub">Damit forderst du heraus, mit Wechseln. Wert: Siegquote gegen alle Meta-Verteidigungen.</p>
-        <div class="pk-list">${rk.atk.slice(0, 8).map((x, k) => teamRow(META.atk[x.i], x.w, k, 'Siege', `<button type="button" class="btn small" data-mine="${x.i}">Als mein Team</button>`)).join('')}</div></div>
+    <div class="pk-two" data-list="${S.metaSide === 'atk' ? 'atk' : 'def'}">
+      <div class="panel"><h2>Stärkste Verteidigungen</h2><p class="hint basic">Diese Aufstellungen triffst du oben in der Rangliste. Wert: Anteil der Angriffe aller Meta-Teams, die sie halten.</p>${PG.rank(rk.nA, META.seeds)}
+        <div class="pk-list">${rk.def.slice(0, 8).map((x, k) => teamRow(META.def[x.j], x.w, k, 'gehalten', `<button type="button" class="btn small" data-opp="${x.j}">Als Gegner</button>`, rk.def[0].w)).join('')}</div></div>
+      <div class="panel"><h2>Stärkste Angriffsteams</h2><p class="hint basic">Damit forderst du heraus, mit Wechseln. Wert: Siegquote gegen alle Meta-Verteidigungen.</p>${PG.rank(rk.nD, META.seeds)}
+        <div class="pk-list">${rk.atk.slice(0, 8).map((x, k) => teamRow(META.atk[x.i], x.w, k, 'Siege', `<button type="button" class="btn small" data-mine="${x.i}">Als mein Team</button>`, rk.atk[0].w)).join('')}</div></div>
     </div>
-    <div class="panel adv-only"><h2>Wer schlägt wen</h2>${mx}</div></div>`;
+    <div class="panel adv-only"><h2>Wer schlägt wen</h2>${mx}<p class="hint basic" data-noi18n>${esc(PG.t('cell', {m: META.seeds, x: PG.pair(META.seeds)}))}</p></div></div>`;
 }
 
 // ------------------------------------------------------------- Match: the court of the CC-Simulator
@@ -13801,7 +13848,7 @@ function slotHtml(p, kind, idx) {
       <span class="tp"><span class="tl"><i>${c.rarity}</i><span class="kv" title="Rating (geschätzt)">≈ <b>${rt ? fmt(rt.total) : '–'}</b></span></span>${posIcon(c.pos)}</span>
       <span class="art">${HFH.ART.half(c)}</span>${specStack(c)}
       <img class="plate" src="${HFH.PH.plate}" alt="" draggable="false">
-      <span class="pl"><span class="nm">${esc(nm[0])}${nm.length > 1 ? ` <small class="ver">${esc(nm.slice(1).join(' '))}</small>` : ''}</span><span class="lv">Lv ${p.lv || 80} · R${R}</span></span>
+      <span class="pl"><span class="nm">${esc(nm[0])}${nm.length > 1 ? ` <small class="ver">${esc(nm.slice(1).join(' '))}</small>` : ''}</span><span class="lv">Lv ${+p.lv || 80} · R${R}</span></span>
     </span>
     <span class="memf" aria-hidden="true"><img src="${HFH.PH.memBlank}" alt="" draggable="false">${p.memory && D.memById[p.memory.id] ? HFH.ART.memPic(D.memById[p.memory.id]) : ''}</span>
   </button>${num}`;
@@ -13813,7 +13860,7 @@ function benchHtml(T) {
     const c = ch(p.id); if (!c) return ''; const rt = ratingOf(p, T);
     // 17.12.2026 (the user: "die Hintergründe … genauso wie im Spiel"): the game's own bench portrait (hub/portrait.js + .css); the old circle stays for a page without that file
     if (window.HFH_GP) return `<button type="button" data-kind="bench" data-idx="${i}" class="bdot gp r-${c.rarity.toLowerCase()}" title="${esc(c.name)}" aria-label="Bank ${i + 1}: ${esc(c.name)}, tauschen">${HFH_GP.bench({c, lv: p.lv || 80, power: rt ? String(Math.round(rt.total)) : '', alt: HFH.ART.head(c)})}</button>`;
-    return `<button type="button" data-kind="bench" data-idx="${i}" class="bdot r-${c.rarity.toLowerCase()}" style="--rc:${ROLE_COL[c.pos]};--sc:${SCHOOL_COL[c.school] || '#777'}" title="${esc(c.name)}" aria-label="Bank ${i + 1}: ${esc(c.name)}, tauschen"><span class="m">${initials(c.name)}</span>${HFH.ART.head(c) || `<span class="pk-bface art">${HFH.ART.half(c)}</span>`}<img class="ring" src="${HFH.PH.ring}" alt="" draggable="false">${posIcon(c.pos)}<b class="blv" aria-hidden="true">${p.lv || 80}</b>${rt ? `<span class="brt" aria-hidden="true"><i></i>${fmt(rt.total)}</span>` : ''}</button>`;
+    return `<button type="button" data-kind="bench" data-idx="${i}" class="bdot r-${c.rarity.toLowerCase()}" style="--rc:${ROLE_COL[c.pos]};--sc:${SCHOOL_COL[c.school] || '#777'}" title="${esc(c.name)}" aria-label="Bank ${i + 1}: ${esc(c.name)}, tauschen"><span class="m">${initials(c.name)}</span>${HFH.ART.head(c) || `<span class="pk-bface art">${HFH.ART.half(c)}</span>`}<img class="ring" src="${HFH.PH.ring}" alt="" draggable="false">${posIcon(c.pos)}<b class="blv" aria-hidden="true">${+p.lv || 80}</b>${rt ? `<span class="brt" aria-hidden="true"><i></i>${fmt(rt.total)}</span>` : ''}</button>`;
   }).join('') + add;
 }
 // 28.11.2026: like the game client: the 7 cards, the deployment bonds, the cheers (both teams: every cheer at 6 stars) and the coach
@@ -13827,7 +13874,7 @@ function teamRating(T) {
   try { const r = ratingParts(T); return r ? r.total : 0; } catch (e) { return 0; }
 }
 function pvOf(T, oppSpec) {
-  try { const sim = new HFH.Sim(D, clone(T), {oppSpecialty: oppSpec || 'none'}, 1); return {specialty: sim.specialty || null, level: sim.specLevel, counterPct: sim.counterPct, counter: !!sim.counterSpec, bonds: sim.activeBonds || [], school: sim.activeSchool || null}; }
+  try { const sim = new HFH.Sim(D, clone(T), {oppSpecialty: oppSpec || 'none', region: regionOf(T)}, 1); return {specialty: sim.specialty || null, level: sim.specLevel, counterPct: sim.counterPct, counter: !!sim.counterSpec, bonds: sim.activeBonds || [], school: sim.activeSchool || null}; }
   catch (e) { return {bonds: []}; }
 }
 const bondMates = b => (b.chars || []).map(id => ch(id)).filter(Boolean);
@@ -13858,7 +13905,8 @@ function openCheer() {
 function openSet() {
   openWin('set', 'Match-Einstellungen', `<div class="fields"><label class="field"><span>Satz bis</span><select id="setTarget" data-focus>${[5, 7, 10, 15, 25].map(n => `<option value="${n}" ${+S.rules.target === n ? 'selected' : ''}>${n} Punkte</option>`).join('')}</select></label>
     <label class="field"><span>Vorsprung</span><select id="setWinBy">${[1, 2].map(n => `<option value="${n}" ${+S.rules.winBy === n ? 'selected' : ''}>${n} Punkt${n > 1 ? 'e' : ''}</option>`).join('')}</select></label></div>
-    <p class="hint basic">Laut Spieldatei <code>gametype</code> ein Satz bis 5 Punkte. Dein Team darf wechseln, der Gegner nur per Auto-Wechsel.</p>`, w => {
+    <p class="hint basic">Laut Spieldatei <code>gametype</code> ein Satz bis 5 Punkte. Dein Team darf wechseln, der Gegner nur per Auto-Wechsel.</p>${S.side === 'mine' && S.mine ? CHO.html(S.mine) : ''}`, w => {
+    CHO.bind(w, S.mine, sel => { markChanged('mine'); render(); openSet(); const b = document.querySelector('#pmodal ' + sel); if (b) b.focus(); });
     w.querySelector('#setTarget').addEventListener('change', e => { S.rules.target = +e.target.value; store.set('rules', S.rules); S.result = null; render(); openSet(); });
     w.querySelector('#setWinBy').addEventListener('change', e => { S.rules.winBy = +e.target.value; store.set('rules', S.rules); S.result = null; render(); openSet(); });
   }, '#sbSet');
@@ -13888,7 +13936,8 @@ const PF_ICON2 = {
 const LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>';
 // the best team of one kind: the meta team with that lineup specialty and the highest value under "Meta" on one server:
 // attack = win rate against all meta defenses, defense = share of all meta attacks it holds
-function bestFor(mode, pool, spec) {
+function bestFor(mode, pool, spec) { return onServer(pool, () => bestOn(mode, pool, spec)); }   // the specialty of a team depends on the server too
+function bestOn(mode, pool, spec) {
   const ok = c => !c.hist && (pool === 'japan' || c.global);
   const ai = META.atk.map((c, i) => i).filter(i => ok(META.atk[i])), dj = META.def.map((c, j) => j).filter(j => ok(META.def[j]));
   const cell = {}; for (const r of META.res) cell[r[0] + ':' + r[1]] = r[2];
@@ -13903,7 +13952,7 @@ function bestFor(mode, pool, spec) {
   return {c: META.def[b.j], w: b.w, n: ai.length, of: own.length};
 }
 const bestName = B => `Top ${B.mode === 'atk' ? 'Angriff' : 'Verteidigung'} · ${B.pool === 'japan' ? 'JP' : 'Global'} · ${SPEC_DE[B.spec]}`;
-const accTeam = k => { const v = store.get(k, null); return v && v.t ? {t: Object.assign(plain(v.t), {cheer: CHEER}), n: v.n} : null; };
+const accTeam = k => { const v = store.get(k, null), t = v && cleanTeam(v.t); return t ? {t, n: cleanName(v.n)} : null; };
 function loadBest() {
   const B = S.best, r = bestFor(B.mode, B.pool, B.spec), am = accTeam('mine'), ao = accTeam('opp');
   if (B.mode === 'atk') { if (r) { S.mine = withCheer(r.c.team); S.mineName = bestName(B); } if (ao) { S.opp = ao.t; S.oppName = ao.n; } S.side = 'mine'; }
@@ -13946,8 +13995,8 @@ function profBarHtml() {
 }
 function openBestWhy(key) {
   const [pool, spec] = key.split(':'), B = Object.assign({}, S.best, {pool, spec}), r = bestFor(B.mode, pool, spec); if (!r) return;
-  openWin('bwhy', bestName(B), `<div class="pk-list">${teamRow(r.c, r.w, 0, B.mode === 'atk' ? 'Siege' : 'gehalten', '')}</div>
-    <p class="hint basic"><span>${B.mode === 'atk' ? 'Siegquote gegen alle Meta-Verteidigungen' : 'Gehaltene Meta-Angriffe'}:</span> <b data-noi18n>${pct(r.w)}</b></p>
+  openWin('bwhy', bestName(B), `<div class="pk-list">${onServer(pool, () => teamRow(r.c, r.w, 0, B.mode === 'atk' ? 'Siege' : 'gehalten', ''))}</div>
+    <p class="hint basic"><span>${B.mode === 'atk' ? 'Siegquote gegen alle Meta-Verteidigungen' : 'Gehaltene Meta-Angriffe'}:</span> <b data-noi18n>${pct(r.w)}</b> · ${HG.html.rate({n: r.n * META.seeds, pm: PG.RANK_PM})}</p>
     <p class="hint basic"><span>Gegner</span> <b data-noi18n>${r.n}</b> · <span>Teams mit dieser Specialty</span> <b data-noi18n>${r.of}</b></p>`, null, `[data-bwhy="${key}"]`);
 }
 function bindProf() {
@@ -13970,7 +14019,7 @@ function openPlay() {
   // the match's sheets (settings …) are drawn later: translate each one when it opens
   const sh = r && r.querySelector('#plSheet'); if (sh && !sh._i18n) { sh._i18n = new MutationObserver(() => { if (sh.firstChild) HFH.peakI18n(sh, S.lang); }); sh._i18n.observe(sh, {childList: true}); }
 }
-function specOf(T) { try { return new HFH.Sim(D, clone(T), {oppSpecialty: 'none'}, 1).specialty || null; } catch (e) { return null; } }
+function specOf(T) { try { const cc = Object.assign(HFH.defaultCC(), {oppSpecialty: 'none', region: regionOf(T)}); return HFH.lineupSpec(HFH.regionData(D, T, cc), T, cc).best || null; } catch (e) { return null; } }
 function courtHtml() {
   const T = S[S.side], other = S[S.side === 'mine' ? 'opp' : 'mine'];
   const sp = specOf(T), osp = other ? specOf(other) : null, rating = teamRating(T), pv = pvOf(T, osp);
@@ -14002,7 +14051,7 @@ function courtHtml() {
     ${grp('sbCheer', 'cheer', 'Cheer', cheerPills(), `Cheer: ${cheerDep().length} von 3`)}
     ${grp('sbCoach', 'coach', 'Coach', coachAv(co, T.coach), co ? `Coach wählen: ${esc(co.name)}` : 'Coach wählen')}
     <span class="gb-sp" aria-hidden="true"></span>
-    <button type="button" class="gb-set" id="sbSet" aria-haspopup="dialog" title="Match-Einstellungen" aria-label="Match-Einstellungen">${GEAR_SVG}</button>
+    <button type="button" class="gb-set${mine && CHO.count(T) ? ' set' : ''}" id="sbSet" aria-haspopup="dialog" title="Match-Einstellungen" aria-label="Match-Einstellungen">${GEAR_SVG}${mine && CHO.count(T) ? `<b class="gb-n" data-noi18n>${CHO.count(T)}</b>` : ''}</button>
     <span class="gb-subsw"><button type="button" class="gb-grp gb-subs gb-solo${subsOpen ? ' on' : ''}" id="sbSubs" aria-haspopup="true" aria-expanded="${subsOpen}" aria-controls="subsPop" aria-label="Auswechslungseinstellungen"><span class="gb-ic" aria-hidden="true"><i style="background-image:var(--gi-subs)"></i></span><span class="gb-lb">Wechsel</span>${mine ? `<b class="gb-n">${subsN}/4</b>` : ''}</button>${subsPopHtml(T, mine)}</span>
     <button type="button" class="gb-grp gb-pick gb-solo" id="sbPick" aria-label="Spielerauswahl"><span class="gb-ic" aria-hidden="true"><i style="background-image:var(--gi-pick)"></i></span><span class="gb-lb">Spielerauswahl</span></button>
     <label class="field sb-runs"><span>Simulationen</span><select id="runs">${[100, 300, 500, 1000, 2000].map(n => `<option ${+S.runs === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -14029,7 +14078,7 @@ function courtHtml() {
 // Team-Rating, the magnifiers of the specialties and "Match starten" open windows like the game's
 function openRating() {
   const T = S[S.side], list = [...[1, 2, 3, 4, 5, 6].map(i => T.slots[i]), T.libero].filter(Boolean), co = coachOf(T.coach);
-  const rows = list.map(p => { const c = ch(p.id), r = ratingOf(p, T); return c ? `<div class="pk-rr">${headOf(p.id)}<span class="pk-rn"><b data-noi18n>${esc(HFH.shortName(c.name))}</b><small>${c.pos === 'Li' ? 'Libero' : c.pos} · Lv ${p.lv || 80}</small></span><b class="pk-rv"><i class="tr-bolt" aria-hidden="true"></i><span data-noi18n>${r ? fmt(r.total) : '–'}</span></b></div>` : ''; }).join('');
+  const rows = list.map(p => { const c = ch(p.id), r = ratingOf(p, T); return c ? `<div class="pk-rr">${headOf(p.id)}<span class="pk-rn"><b data-noi18n>${esc(HFH.shortName(c.name))}</b><small>${c.pos === 'Li' ? 'Libero' : c.pos} · Lv ${+p.lv || 80}</small></span><b class="pk-rv"><i class="tr-bolt" aria-hidden="true"></i><span data-noi18n>${r ? fmt(r.total) : '–'}</span></b></div>` : ''; }).join('');
   const cr = co ? (HFH.coachRating(T.coach) || 0) : 0;
   let rp = null; try { rp = ratingParts(T); } catch (e) { rp = null; }
   const part = (k, v) => `<div class="pk-rr"><span class="pk-rn"><b>${k}</b></span><b class="pk-rv"><i class="tr-bolt" aria-hidden="true"></i><span data-noi18n>${fmt(v)}</span></b></div>`;
@@ -14109,9 +14158,9 @@ function matchStrip() {
     txt = `<span class="pk-ms-k"><span>Du</span>: ${sp ? SPEC_DE[sp] : '–'} · <span>Gegner</span>: ${osp ? SPEC_DE[osp] : '–'}</span><span class="pk-ms-c${pm.counter ? ' good' : ''}">${esc(cntTxt(sp, osp, pm))}</span>`
       + `<span class="pk-ms-q${rA >= need ? ' good' : ''}">${rA >= need ? 'Schneller Sieg möglich' : 'Schneller Sieg ab'} <b data-noi18n>${fmt(need)}</b></span>`; } catch (e) { txt = ''; }
   const a = S.result;
-  const res = a ? (() => { const w = a.wins / a.n, ci = Math.max(1, Math.round(196 * Math.sqrt(w * (1 - w) / a.n)));
-    return `<a class="pk-ms-r pk-${w >= .6 ? 'good' : w >= .4 ? 'mid' : 'bad'}" href="#results"><b data-noi18n>${pct(w)} ± ${ci} %</b> <span>Siegquote</span> <small data-noi18n>${(a.pf / a.n).toFixed(1)} : ${(a.pa / a.n).toFixed(1)}</small></a>`; })() : '';
-  return `<div class="pk-ms">${txt}${res}</div>`;
+  const res = a ? (() => { const w = a.wins / a.n;
+    return `<a class="pk-ms-r pk-${w >= .6 ? 'good' : w >= .4 ? 'mid' : 'bad'}" href="#results"><b data-noi18n>${pct(w)}</b> <span>Siegquote</span> <small data-noi18n>${(a.pf / a.n).toFixed(1)} : ${(a.pa / a.n).toFixed(1)} · ${esc(HG.rateTxt(HG.rate(a.wins, a.n)))}</small></a>`; })() : '';
+  return `<div class="pk-ms">${txt}${CHO.line(S.mine)}${res}</div>`;
 }
 function resultHtml() {
   const a = S.result;
@@ -14124,7 +14173,7 @@ function resultHtml() {
   const how = s => [['Angriff', src(s, 'spikePts') + src(s, 'dumpPts')], ['Block', src(s, 'blockPts')], ['Ass', src(s, 'aces')], ['Fehler', src(s, 'oppErrors')]];
   return `<div class="panel"><h2>Ergebnis</h2>
       <div class="tiles">
-        <div class="tile hero"><div class="k">Siegquote</div><div class="v pk-${w >= .6 ? 'good' : w >= .4 ? 'mid' : 'bad'}">${pct(w)}</div><div class="d">${a.wins} von ${a.n} Matches</div><div class="d pk-ci" data-noi18n title="95 %">± ${Math.max(1, Math.round(196 * Math.sqrt(w * (1 - w) / a.n)))} %</div><div class="d pk-est"><span>Schätzung (Schnitt vieler Matches)</span> · <a href="/#wiki/sim-accuracy" target="_top">Wie genau ist der Simulator?</a></div></div>
+        <div class="tile hero"><div class="k">Siegquote</div><div class="v pk-${w >= .6 ? 'good' : w >= .4 ? 'mid' : 'bad'}">${pct(w)}</div><div class="d pk-ci">${HG.html.rate(HG.rate(a.wins, a.n))}</div><div class="d pk-est"><span>Schätzung (Schnitt vieler Matches)</span> · <a href="/#wiki/sim-accuracy" target="_top">Wie genau ist der Simulator?</a></div></div>
         <div class="tile"><div class="k">Punkte im Schnitt</div><div class="v">${(a.pf / a.n).toFixed(1)} : ${(a.pa / a.n).toFixed(1)}</div><div class="d">du : Gegner</div></div>
         <div class="tile"><div class="k">Ballwechsel</div><div class="v">${(a.rallies / a.n).toFixed(1)}</div><div class="d">pro Match</div></div>
         <div class="tile"><div class="k">Schneller Sieg</div><div class="v">${quick}</div><div class="d">Team-Rating ${fmt(rA)} gegen ${fmt(rB)} (nötig +15 %)</div></div>
@@ -14141,7 +14190,13 @@ function resultHtml() {
 }
 
 // ------------------------------------------------------------- player picker (a card grid like the CC-Simulator's player selection)
-const build = id => clone(META.builds[id] || {id, lv: 80, skill: Object.assign({}, HFH.skillMaxOf(ch(id)))});
+const ownMem = {};   // Karte → ihre eigene Erinnerung (die höchste Seltenheit)
+for (const m of D.memories.slice().sort((a, b) => ['UR', 'SP', 'SSR', 'SR', 'R', 'N'].indexOf(a.rarity) - ['UR', 'SP', 'SSR', 'SR', 'R', 'N'].indexOf(b.rarity))) { const n = m.name.toUpperCase(); let best = null;
+  for (const c of D.characters) { const cn = c.name.toUpperCase(); if (c.pos === m.pos && n.includes(cn) && (!best || cn.length > best.name.length)) best = c; } if (best && !ownMem[best.id]) ownMem[best.id] = m.id; }
+function stdBuild(id) { const g = ((window.PEAK_POT || {}).chars || {})[id], p = {id, lv: 80, skill: Object.assign({}, HFH.skillMaxOf(ch(id)))};
+  if (g && g.s4) { const rolls = {}; (g.subs || []).slice(0, 4).forEach((x, i) => { rolls[x[0]] = i ? 6 : 30; }); p.pot = {set4: g.s4, set2: g.s2 || g.s4, II: g.II, IV: g.IV, VI: g.VI, lvl: 12, rolls}; if (g.I) p.pot.I = g.I; }
+  if (ownMem[id]) p.memory = {id: ownMem[id], lv: 5}; return p; }
+const build = id => META.builds[id] ? clone(META.builds[id]) : stdBuild(id);
 const okChar = c => c && (S.pool === 'japan' || HFH.isGlobal(c.id));
 const RAR = ['UR', 'SP', 'SSR', 'SR', 'R', 'N'];
 const memberAt = (T, kind, idx) => kind === 'libero' ? T.libero : kind === 'bench' ? (T.bench || []).filter(Boolean)[idx] : T.slots[idx];
@@ -14167,7 +14222,7 @@ function drawPicker() {
   const ownRow = mineInv ? `<div class="row" role="group" aria-label="Inventar"><button type="button" class="chip ${onlyOwn ? 'on' : ''}" id="pkOwn" aria-pressed="${onlyOwn}">Nur meine</button></div><p class="hint basic">Deine Spieler (✓) spielen mit den Werten aus deinem Inventar.</p>` : '';
   const tabs = isLi ? '' : `<div class="row" role="group" aria-label="Position">${['all', 'WS', 'MB', 'S', 'OP'].map(k => `<button type="button" class="chip ${P.pos === k ? 'on' : ''}" data-ppos="${k}" aria-pressed="${P.pos === k}">${k === 'all' ? 'Alle' : k}</button>`).join('')}</div>`;
   const title = `${isLi ? 'Libero' : isBench ? 'Bank ' + (P.idx + 1) : 'Position ' + P.idx} · ${S.side === 'mine' ? 'Dein Team' : 'Gegner'}`;
-  const html = `${ownRow}${tabs}<p class="hint basic adv-only">Spieler mit ★ haben den vollen Build aus den Meta-Teams (Potentials, Erinnerung). Alle anderen spielen mit Lv 80 und maximalen Skills, ohne Potentials.</p>
+  const html = `${ownRow}${tabs}<p class="hint basic">Spieler mit ★ haben den Build aus den Meta-Teams. Alle anderen spielen mit Lv 80, vollen Skills, den empfohlenen Potentials ihrer Karte und ihrer eigenen Erinnerung.</p>
     ${isBench && cur ? `<div class="row"><button type="button" class="btn warnb" id="pkDel">${esc(short(cur.id))} von der Bank nehmen</button></div>` : ''}
     <div class="pk-grid">${list.map(c => { const taken = have.has(baseUp(c.id)) && !(cur && baseUp(cur.id) === baseUp(c.id));
       return `<button type="button" class="pcard r-${c.rarity.toLowerCase()} ${cur && cur.id === c.id ? 'pg-on' : ''}" style="--sc:${SCHOOL_COL[c.school] || '#777'};--rc:${ROLE_COL[c.pos]}" data-pid="${c.id}" ${taken ? 'disabled title="schon im Team"' : ''}>
@@ -14180,11 +14235,13 @@ function drawPicker() {
     const del = w.querySelector('#pkDel'); if (del) del.addEventListener('click', () => { benchRemove(S.side, P.idx); closeModal(true); render(); toast(`${short(cur.id)} von der Bank genommen`); });
   });
 }
+// one player for another in everything that names him: the sub plan and the serve switch (out and in), „Choose Spiker“, who leads the block, the opening.
+// The picker and "Team verbessern" both go through here, for court and bench: a swap then plays in the team exactly as it was tested (24.12.2026)
 function swapIds(X, out, id) {
-  for (const s of X.subs || []) if (s.out === out) s.out = id;
-  for (const key of ['attackRest', 'blockLead', 'finisher']) if (X[key] === out) X[key] = id;
-  if (X.opening) X.opening = X.opening.map(x => x === out ? id : x);
-  if (X.serveSub && +X.serveSub.out === +out) X.serveSub.out = id;
+  if (!out) return;
+  for (const s of [...X.subs || [], X.serveSub]) if (s) for (const k of ['out', 'in']) if (+s[k] === +out) s[k] = id;
+  for (const key of ['attackRest', 'blockLead', 'finisher']) if (+X[key] === +out) X[key] = id;
+  if (X.opening) X.opening = X.opening.map(x => +x === +out ? id : x);
 }
 function benchRemove(side, idx) {
   const T = S[side], list = (T.bench || []).filter(Boolean), out = list[idx]; if (!out) return;
@@ -14196,9 +14253,11 @@ function benchRemove(side, idx) {
 }
 function setPlayer(side, kind, idx, id, b0) {
   const T = S[side], build = () => b0 || buildFor(side, id);
+  const cur = memberAt(T, kind, idx), old = cur && cur.id;
   if (kind === 'libero') T.libero = build(id);
-  else if (kind === 'bench') { const list = (T.bench || []).filter(Boolean), old = list[idx] && list[idx].id; list[idx] = build(id); T.bench = list; for (const x of T.subs || []) if (+x.in === old) x.in = id; if (T.serveSub && +T.serveSub.in === old) T.serveSub.in = id; }
-  else { const old = T.slots[idx] && T.slots[idx].id; T.slots[idx] = build(id); swapIds(T, old, id); }
+  else if (kind === 'bench') { const list = (T.bench || []).filter(Boolean); list[idx] = build(id); T.bench = list; }
+  else T.slots[idx] = build(id);
+  swapIds(T, old, id);
   const nm = side === 'mine' ? 'mineName' : 'oppName'; if (!/\(geändert\)$/.test(S[nm])) S[nm] = (S[nm] || 'Team') + ' (geändert)';
   S.result = null; saveTeams();
 }
@@ -14209,10 +14268,11 @@ function openCoach() {
   const row = co => `<button type="button" class="pk-cr${cur === +co.id ? ' on' : ''}" data-co="${co.id}" aria-pressed="${cur === +co.id}" ${cur === +co.id ? 'data-focus' : ''}>${coachAv(co, cur === +co.id ? T.coach : {id: co.id, lv: 3}, true)}<span class="pk-crt"><b data-noi18n>${esc(co.name)}</b><small><span data-noi18n>${esc(co.school)}</span> · Lv ${cur === +co.id ? +T.coach.lv || 3 : 3}</small><span class="pk-crd" data-noi18n>${coachDesc(co, cur === +co.id ? T.coach.lv : 3)}</span></span></button>`;
   openWin('coach', `Coach · ${S.side === 'mine' ? 'Dein Team' : 'Gegner'}`, `<div class="pk-coaches">${(D.coaches || []).map(row).join('')}
     <button type="button" class="pk-cr${cur ? '' : ' on'}" data-co="0">${coachAv(null)}<span class="pk-crt"><b>Ohne Coach</b></span></button></div>
-    <p class="hint basic adv-only">Neue Coaches kommen mit Lv 3 und ohne Coach-PAs. Mit Export / Import aus dem CC-Simulator kommen Level und PAs mit.</p>`, w => {
+    <p class="hint basic">Neue Coaches kommen mit Lv 3 und ohne Coach-PAs. Mit Export / Import aus dem CC-Simulator kommen Level und PAs mit.</p>`, w => {
     w.querySelectorAll('[data-co]').forEach(b => b.addEventListener('click', () => {
       const id = +b.dataset.co, co = coachOf({id});
-      if (!id) T.coach = null; else if (!cur || cur !== id) T.coach = {id, lv: 3, level: HFH.coachLevel({id, lv: 3}), basic: null, pas: [], target: 'random'};
+      if (cur && cur !== id) (T.coachKeep = T.coachKeep || {})[cur] = T.coach;
+      if (!id) T.coach = null; else if (!cur || cur !== id) T.coach = (T.coachKeep || {})[id] || {id, lv: 3, level: HFH.coachLevel({id, lv: 3}), basic: null, pas: [], target: 'random'};
       markChanged(S.side); closeModal(true); render(); toast(co ? `Coach: ${co.name}` : 'Ohne Coach'); const f = $('#sbCoach'); if (f) f.focus();
     }));
   }, '#sbCoach');
@@ -14375,9 +14435,26 @@ function openPlan() {
 function markChanged(side) { const nm = side === 'mine' ? 'mineName' : 'oppName'; if (!/\(geändert\)$/.test(S[nm])) S[nm] = (S[nm] || 'Team') + ' (geändert)'; S.result = null; saveTeams(); }
 
 // ------------------------------------------------------------- export / import (CC-Simulator: Speichern → Export / Import)
+// Teams von außen (Link, Import) und aus dem Speicher: nur bekannte Karten, jede einmal, Zahlen in Grenzen, Texte ohne HTML-Zeichen (plain)
+const lim = (v, a, b, d) => { const n = Math.round(+v); return v != null && v !== '' && isFinite(n) ? Math.max(a, Math.min(b, n)) : d; };
+function cleanPlayer(p) {
+  const c = p && ch(+p.id); if (!c) return null;
+  p.id = +p.id; p.lv = lim(p.lv, 1, 80, 80);
+  const mx = HFH.skillMaxOf(c); if (p.skill && typeof p.skill === 'object') for (const k of Object.keys(mx)) p.skill[k] = lim(p.skill[k], 0, mx[k], mx[k]); else delete p.skill;
+  if (p.memory) p.memory = D.memById[+p.memory.id] ? Object.assign(p.memory, {id: +p.memory.id, lv: lim(p.memory.lv, 1, 5, 5)}) : null;
+  return p;
+}
+const cleanName = n => typeof n === 'string' ? plain({n: n.slice(0, 80)}).n.trim() : '';
+function cleanTeam(T) {
+  if (!T || typeof T !== 'object' || !T.slots || typeof T.slots !== 'object') return null;
+  const X = plain(clone(Object.assign({}, T, {cheer: null}))), seen = new Set(), one = q => { const p = cleanPlayer(q); if (!p || seen.has(p.id)) return null; seen.add(p.id); return p; };
+  const sl = X.slots; X.slots = {}; for (const i of [1, 2, 3, 4, 5, 6]) X.slots[i] = one(sl[i]);
+  X.libero = one(X.libero); X.bench = (Array.isArray(X.bench) ? X.bench : []).map(one).filter(Boolean).slice(0, 6); X.cheer = CHEER;
+  return X;
+}
 function fromCC(o) {
-  const T = plain(o).team || o;
-  if (!T || !T.slots) throw new Error('Kein Team im Text gefunden. Im CC-Simulator: Speichern → Export / Import → Kopieren.');
+  const T = cleanTeam(o && (o.team || o));
+  if (!T) throw new Error('Kein Team im Text gefunden. Im CC-Simulator: Speichern → Export / Import → Kopieren.');
   const coach = T.coach && T.coach.id ? {id: +T.coach.id, lv: +T.coach.lv || 3, level: HFH.coachLevel(T.coach), basic: +T.coach.basic || null, pas: (T.coach.pas || []).map(x => x ? {pos: x.pos, t: x.t, v: x.v} : null), target: T.coach.target || 'random'} : null;
   return {slots: T.slots, libero: T.libero || null, bench: (T.bench || []).filter(Boolean), liberoFor: T.liberoFor || 'MB', setterSlot: 'auto', attackPolicy: T.attackPolicy,
     priority: (T.priority || []).filter(Boolean).map(Number), opening: (T.opening || []).slice(0, 5).map(id => id ? +id : null),
@@ -14390,7 +14467,8 @@ function takeTeam(which, o, noName, tail, view) {
   const old = Object.assign({}, S);
   try {
     const T = fromCC(o); if (which === 'opp') T.subs = [];
-    Object.assign(S, {[which]: T, [which + 'Name']: (o.name || noName) + tail, result: null}, view); render();
+    keepPrev(which);
+    Object.assign(S, {[which]: T, [which + 'Name']: (cleanName(o.name) || noName) + tail, result: null}, view); render();
   } catch (e) { Object.assign(S, old); render(); throw e; }
   saveTeams();
 }
@@ -14410,7 +14488,7 @@ async function teamFromLink() {
   const drop = w => { try { const u = new URL(w.location.href); if (u.searchParams.has('team')) { u.searchParams.delete('team'); w.history.replaceState(w.history.state, '', u.pathname + u.search + u.hash); } } catch (e) { /* ignore */ } };
   drop(window); try { if (window.top !== window) drop(window.top); } catch (e) { /* ignore */ }
   try { const o = await unpackTeam(code), which = o.side === 'opp' ? 'opp' : 'mine';
-    takeTeam(which, o, 'Team', ' (Link)', {side: which, tab: 'match'}); store.set('tab', 'match'); toast(HFH.peakTr('Team aus dem Link geladen', S.lang)); }
+    takeTeam(which, o, 'Team', ' (Link)', {side: which, tab: 'match'}); store.set('tab', 'match'); toast(HFH.peakTr('Team aus dem Link geladen', S.lang), '', undoAct()); }
   catch (e) { toast(HFH.peakTr('Der Team-Link ist kaputt.', S.lang)); }
 }
 function openIO() {
@@ -14425,7 +14503,7 @@ function openIO() {
   HFH.peakI18n($('#pmodal'), S.lang);
   $('#ioX').addEventListener('click', () => closeModal());
   $('#ioLoad').addEventListener('click', () => {
-    try { takeTeam(which, JSON.parse($('#ioText').value), 'Eigenes Team', ' (importiert)'); closeModal(); }
+    try { takeTeam(which, JSON.parse($('#ioText').value), 'Eigenes Team', ' (importiert)'); closeModal(); toast(which === 'opp' ? 'Gegner geladen' : 'Team geladen', nameTr(S[which === 'mine' ? 'mineName' : 'oppName']), undoAct()); }
     catch (e) { $('#ioMsg').textContent = HFH.peakTr('Das hat nicht geklappt: ' + e.message, S.lang); }
   });
   $('#ioLink').addEventListener('click', async () => { const done = m => { $('#ioMsg').textContent = HFH.peakTr(m, S.lang); };
@@ -14438,10 +14516,11 @@ function openIO() {
 
 // ------------------------------------------------------------- matches in small steps, so the page stays usable
 function series(A, B, n, rules, seed0, onStep) {
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
     const agg = {n: 0, wins: 0, pf: 0, pa: 0, rallies: 0, scores: {}, A: {}, B: {}, perA: {}, perB: {}, sample: null};
     let i = 0;
-    const step = () => {
+    const step = () => { try {   // an error in a later step has to reach the caller too, else his button stays on "Läuft …"
+      if (S.stop && busyBy) return resolve(null);   // abgebrochen
       const t0 = performance.now();
       while (i < n && performance.now() - t0 < 40) {
         const r = new HFH.PvP(D, A, B, rules, seed0 + i, {log: i === 0}).run();
@@ -14454,71 +14533,94 @@ function series(A, B, n, rules, seed0, onStep) {
       }
       if (onStep) onStep(i / n);
       if (i < n) setTimeout(step, 0); else resolve(agg);
-    };
+    } catch (e) { reject(e); } };
     step();
   });
 }
-const rulesNow = () => ({target: +S.rules.target || 5, winBy: +S.rules.winBy || 1});
-const progress = f => { const i = $('#prog i'); if (i) i.style.width = Math.round(f * 100) + '%'; };
-function setBusy(b) {
-  S.busy = b;
+const rulesNow = () => ({target: +S.rules.target || 5, winBy: +S.rules.winBy || 1, region: S.pool === 'japan' ? 'jp' : null});
+const progress = f => { S.prog = f; const i = $('#prog i'); if (i) i.style.width = Math.round(f * 100) + '%'; busyUi(); };
+let busyBy = null;   // der Knopf, der die laufende Rechnung gestartet hat: er wird zu "Abbrechen · 35 %"
+function busyUi() {
+  document.querySelectorAll('#view [data-busy]').forEach(x => { const own = busyBy === x.id, q = x.querySelector('span');
+    if (!S.busy) { x.disabled = false; x.classList.remove('running'); if (q && x.dataset.label) q.textContent = x.dataset.label; delete x.dataset.label; return; }   // finished without a redraw
+    if (q && !x.dataset.label) x.dataset.label = q.textContent;
+    const t = own ? HFH.peakTr('Abbrechen', S.lang) + ' · ' + Math.round((S.prog || 0) * 100) + ' %' : HFH.peakTr('Läuft …', S.lang);
+    x.disabled = !own; x.classList.toggle('running', !own); if (q && q.textContent !== t) q.textContent = t; });
+}
+const stopBy = id => { if (S.busy && busyBy === id) S.stop = true; };
+function setBusy(b, by) {
+  S.busy = b; S.stop = false; S.prog = 0; busyBy = b && by || null;
   $('#runbar').innerHTML = b ? '<div class="progress" id="prog" aria-hidden="true"><i style="width:0%"></i></div>' : '';
-  document.querySelectorAll('[data-busy]').forEach(x => { x.disabled = b; if (b) { x.classList.add('running'); const s = x.querySelector('span'); if (s) s.textContent = HFH.peakTr('Läuft …', S.lang); } });
+  if (b) busyUi();
 }
 const engineTeam = T => Object.assign(clone(T), {subs: (T.subs || []).filter(x => x.out && x.in)});
+const simKey = () => JSON.stringify([S.mine && engineTeam(S.mine), S.opp, rulesNow()]);
+const sixOf = T => [1, 2, 3, 4, 5, 6].filter(i => T.slots[i] && ch(T.slots[i].id)).length;
+const gapMsg = () => { const t = sixOf(S.mine) < 6 ? 'Dein Team hat noch leere Plätze.' : sixOf(S.opp) < 6 ? 'Der Gegner hat noch leere Plätze.' : ''; return t && HFH.peakTr(t, S.lang); };
 async function runMatch() {
-  if (S.busy || !S.mine || !S.opp) return;
-  setBusy(true);
-  let err = null;
-  try { S.result = await series(engineTeam(S.mine), S.opp, Math.max(10, Math.min(2000, +S.runs || 300)), rulesNow(), 1000, progress); }
-  catch (e) { S.result = null; err = e; }
-  setBusy(false); render();
+  if (S.busy) return stopBy('simBtn'); if (!S.mine || !S.opp) return;
+  const gap = gapMsg(); if (gap) return toast(gap);
+  const key = simKey(); let r = null, err = null; setBusy(true, 'simBtn');
+  try { r = await series(engineTeam(S.mine), clone(S.opp), Math.max(10, Math.min(2000, +S.runs || 300)), rulesNow(), 1000, progress); }
+  catch (e) { err = e; }
+  setBusy(false);
+  if (!err && !r) { S.result = null; render(); return toast('Abgebrochen.'); }
+  if (!err && simKey() !== key) { S.result = null; render(); return toast(HFH.peakTr('Team geändert: bitte neu simulieren.', S.lang)); }
+  S.result = r; render();
   if (err) { const r = $('#results'); if (r) r.innerHTML = `<div class="panel"><p class="warn">${esc(HFH.peakTr('Fehler in der Simulation: ' + err.message, S.lang))}</p></div>`; }
 }
 
 // ------------------------------------------------------------- improvement search
 function betterHtml() {
+  if (S.imp && S.imp.key && S.imp.key !== simKey()) S.imp = null;
   const R = S.imp;
-  const rows = R && R.good.length ? `<div class="imp-list">${R.good.map((r, i) => `<div class="imp-row"><span class="imp-cat">${r.slot === 'li' ? 'Libero' : 'Pos ' + r.slot}</span><span class="imp-d">${pchip(r.out)} → ${pchip(r.id)}</span><span class="imp-gain">+${Math.round(r.d * 100)} Pkt. · ${pct(r.w)}</span><button type="button" class="btn small" data-take="${i}" ${r.taken ? 'disabled' : ''}>${r.taken ? 'Übernommen' : 'Übernehmen'}</button></div>`).join('')}</div>`
-    : R ? '<p class="muted">Kein einzelner Tausch bringt mehr als 2 Prozentpunkte. Das Team ist für diese Gegner schon gut aufgestellt.</p>' : '<p class="muted">Noch nicht gestartet. Bei vielen Kandidaten dauert das ein bis zwei Minuten.</p>';
+  const rows = R && R.good.length ? `<div class="imp-list">${R.good.map((r, i) => `<div class="imp-row"><span class="imp-cat">${r.slot === 'li' ? 'Libero' : /^b/.test(r.slot) ? 'Bank' : 'Pos ' + r.slot}</span><span class="imp-d">${pchip(r.out)} → ${pchip(r.id)}</span><span class="imp-gain">+${r.p.toLocaleString(HFH.LOC(), {minimumFractionDigits: 2, maximumFractionDigits: 2})} (±${lossPm(r.pse)}) Punkte pro Satz · ${pct(R.base)} → ${pct(r.w)}</span><button type="button" class="btn small" data-take="${i}" ${r.taken ? 'disabled' : ''}>${r.taken ? 'Übernommen' : 'Übernehmen'}</button></div>`).join('')}</div>`
+    : R ? R.err ? `<p class="warn">${esc(HFH.peakTr('Fehler in der Simulation: ' + R.err, S.lang))}</p>` : '<p class="muted">Kein einzelner Tausch macht das Team sicher besser.</p>' : '<p class="muted">Noch nicht gestartet. Bei vielen Kandidaten dauert das mehrere Minuten.</p>';
   return `<div class="pk-page"><div class="panel" id="imp"><h2>Team verbessern</h2>
     <p class="hint basic adv-only">Die Seite tauscht nacheinander jeden deiner Startspieler und den Libero gegen jeden passenden Spieler der gleichen Position aus den Meta-Teams (gleicher Server, keine doppelten Charaktere). Jeder Tausch spielt dieselben 30 Matches pro Gegner.</p>
+    <p class="hint basic">Die besten acht spielen danach noch einmal 300 frische Matches. Gezeigt wird nur, was auch dort klar besser ist.</p>
     ${INVM.count() ? '<p class="hint basic">Mit „Meine Spieler (Inventar)“ testet sie nur Spieler, die du besitzt, mit ihren Werten aus dem Inventar.</p>' : ''}
     <div class="row"><label class="field"><span>Testen gegen</span><select id="impField"><option value="opp">den gewählten Gegner</option><option value="top" ${S.impField === 'top' ? 'selected' : ''}>die Top 5 Verteidigungen</option></select></label>
       <label class="field"><span>Kandidaten</span><select id="impSrc"><option value="meta">Spieler aus den Meta-Teams</option><option value="inv" ${S.impSrc === 'inv' ? 'selected' : ''} ${INVM.count() ? '' : 'disabled'}>Meine Spieler (Inventar)</option></select></label>
       <button type="button" class="btn primary" id="impRun" data-busy><span>Tausche testen</span></button></div>
-    ${R ? `<p>Ausgangslage: <b>${pct(R.base)}</b> Siegquote ${R.top ? 'gegen die Top 5 Verteidigungen' : 'gegen den gewählten Gegner'} (${R.tries} Tausche getestet).</p>` : ''}
+    ${R ? `<p>Ausgangslage: <b>${pct(R.base)}</b> Siegquote ${R.top ? 'gegen die Top 5 Verteidigungen' : 'gegen den gewählten Gegner'} (${R.tries} Tausche getestet).${R.n2 ? `<span> ${HG.html.rate(HG.rate(R.base * R.n2, R.n2))}</span>` : ''}</p>` : ''}
     ${rows}</div>
     <div class="panel"><h2>Dein Team</h2><div class="pk-lu pk-lu-big">${S.mine ? [1, 2, 3, 4, 5, 6].map(i => pchip(S.mine.slots[i] && S.mine.slots[i].id)).join('') + '<span class="pk-sep" aria-hidden="true"></span>' + (S.mine.libero ? pchip(S.mine.libero.id) : '') + `<span class="pk-co">${coachAv(coachOf(S.mine.coach), S.mine.coach)}</span>` : ''}</div><p class="hint basic"><b>${esc(nameTr(S.mineName))}</b> <span>gegen</span> <b>${esc(nameTr(S.oppName))}</b><span>. Ändern unter „Aufstellung“.</span></p></div></div>`;
 }
 async function improve() {
-  if (S.busy || !S.mine || !S.opp) return;
+  if (S.busy) return stopBy('impRun'); if (!S.mine || !S.opp) return;
+  const gap = gapMsg(); if (gap) return toast(gap);
   S.impField = $('#impField').value; S.impSrc = INVM.count() ? $('#impSrc').value : 'meta';
   const src = S.impSrc, mk = id => src === 'inv' ? INVM.build(id) : build(id), pool = src === 'inv' ? INVM.ownIds() : Object.keys(META.builds).map(Number);
-  const n = 30, rules = rulesNow(), top = S.impField === 'top';
-  const field = top ? ranking().def.slice(0, 5).map(x => withCheer(META.def[x.j].team)) : [S.opp];
-  setBusy(true);
+  // Runde 1: jeder Tausch dieselben 30 Matches pro Gegner. Runde 2: die besten 8 noch einmal mit frischen Matches; nur was dort klar besser ist, wird gezeigt
+  const N1 = 30, N2 = 300, KEEP = 8, rules = rulesNow(), top = S.impField === 'top', key = simKey();
+  const field = top ? ranking().def.slice(0, 5).map(x => withCheer(META.def[x.j].team)) : [clone(S.opp)];
+  setBusy(true, 'impRun'); S.imp = null; let cut = false;
   try {
-    const evalTeam = async T => { let w = 0; for (let k = 0; k < field.length; k++) { const a = await series(T, field[k], n, rules, 7000 + k * 101); w += a.wins / a.n; } return w / field.length; };
-    const T = engineTeam(S.mine), base = await evalTeam(T);
+    const T = engineTeam(S.mine), n2 = Math.ceil(N2 / field.length);
+    // je Match: Sieg und Punkteabstand (die Punkte zeigen Unterschiede viel früher als die Siege); alle 40 ms eine Pause, damit die Seite bedienbar bleibt
+    let done = 0, total = 1, t0 = performance.now();
+    const evalTeam = async (X, n, seed0) => { const w = [], d = [];
+      for (let k = 0; k < field.length; k++) for (let i = 0; i < n; i++) {
+        const r = new HFH.PvP(D, X, field[k], rules, seed0 + k * 1e5 + i, {}).run(); w.push(r.win ? 1 : 0); d.push(r.score[0] - r.score[1]); done++;
+        if (performance.now() - t0 > 40) { progress(done / total); await new Promise(z => setTimeout(z, 0)); t0 = performance.now(); if (S.stop) { cut = true; throw new Error('stop'); } } }
+      return {w, d}; };
+    const mean = a => a.reduce((s, x) => s + x, 0) / a.length, diff = (a, b) => { const x = a.map((v, i) => v - b[i]), m = mean(x); return {m, se: Math.sqrt(mean(x.map(v => (v - m) ** 2)) / x.length)}; };
+    // Startspieler, die der Wechsel-Plan gleich nach Ballwechsel 1 oder 2 herausnimmt, bringen nichts: dafür zählt, wer für sie kommt
+    const gone = new Set((T.subs || []).filter(x => +x.afterRally <= 2).map(x => +x.out)), into = (T.subs || []).map(x => +x.in);
     const have = new Set([...Object.values(T.slots), T.libero, ...(T.bench || [])].filter(Boolean).map(p => baseUp(p.id)));
-    const tries = [];
-    for (const slot of [1, 2, 3, 4, 5, 6, 'li']) {
-      const cur = slot === 'li' ? T.libero : T.slots[slot]; if (!cur) continue;
-      const pos = ch(cur.id).pos;
-      for (const id of pool) if (ch(id) && ch(id).pos === pos && okChar(ch(id)) && !have.has(baseUp(id))) tries.push({slot, out: cur.id, id});
-    }
-    const res = [];
-    for (let k = 0; k < tries.length; k++) {
-      const t = tries[k], X = clone(T);
-      if (t.slot === 'li') X.libero = mk(t.id); else X.slots[t.slot] = mk(t.id);
-      swapIds(X, t.out, t.id);
-      const w = await evalTeam(X); res.push(Object.assign({w, d: w - base}, t)); progress((k + 1) / tries.length);
-    }
-    res.sort((a, b) => b.d - a.d);
-    S.imp = {base, top, src, tries: tries.length, good: res.filter(r => r.d > 0.02).slice(0, 10)};
-  } catch (e) { S.imp = null; }
-  setBusy(false); render();
+    const spots = [1, 2, 3, 4, 5, 6].filter(i => T.slots[i] && !gone.has(T.slots[i].id)).map(i => ({slot: i, cur: T.slots[i]}));
+    (T.bench || []).forEach((p, i) => { if (p && into.includes(+p.id)) spots.push({slot: 'b' + i, cur: p}); }); if (T.libero) spots.push({slot: 'li', cur: T.libero});
+    const tries = []; for (const {slot, cur} of spots) for (const id of pool) if (ch(id) && ch(id).pos === ch(cur.id).pos && okChar(ch(id)) && !have.has(baseUp(id))) tries.push({slot, out: cur.id, id});
+    const swapped = t => { const X = clone(T); if (t.slot === 'li') X.libero = mk(t.id); else if (/^b/.test(t.slot)) X.bench[+t.slot.slice(1)] = mk(t.id); else X.slots[t.slot] = mk(t.id); swapIds(X, t.out, t.id); return X; };
+    total = ((tries.length + 1) * N1 + (KEEP + 1) * n2) * field.length;
+    const b1 = await evalTeam(T, N1, 7000), res = [];
+    for (const t of tries) { const e = await evalTeam(swapped(t), N1, 7000); res.push(Object.assign({d1: diff(e.d, b1.d).m}, t)); }
+    res.sort((a, b) => b.d1 - a.d1); const best = res.filter(r => r.d1 > 0).slice(0, KEEP), b2 = await evalTeam(T, n2, 9e6), good = [];
+    for (const t of best) { const e = await evalTeam(swapped(t), n2, 9e6), p = diff(e.d, b2.d), w = diff(e.w, b2.w); if (p.m >= .1 && p.m > 2.3 * p.se) good.push(Object.assign(t, {p: p.m, pse: p.se, d: w.m, w: mean(e.w)})); }
+    S.imp = simKey() === key ? {base: mean(b2.w), top, src, key, tries: tries.length, n2: n2 * field.length, good: good.sort((a, b) => b.p - a.p)} : null;
+  } catch (e) { S.imp = cut ? null : {err: e.message, good: [], base: 0, tries: 0}; }
+  setBusy(false); render(); if (cut) toast('Abgebrochen.');
 }
 
 // ------------------------------------------------------------- Team Coach (12.11.2026)
@@ -14729,7 +14831,7 @@ function bindCoach() {
 // attacks held (defense) above the best free N or R card on that slot. "Beides" takes the better of the two.
 const TL = {mode: 'both', rar: 'all', pos: 'all', gl: false, sel: null};
 const TL_COL = {S: '#ff7f7f', A: '#ff9f7f', B: '#c97f34', C: '#e2bb45', D: '#ffff7f', E: '#dfff7f', F: '#bfff7f'};
-const tlPp = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v * 10) / 10).toLocaleString('de-DE', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' Pp.';
+const tlPp = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v * 10) / 10).toLocaleString('de-DE', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' Pp.';   // the translator turns „12,3 Pp.“ into the other languages
 const tlVal = x => TL.mode === 'atk' ? (x.a ? x.a.v : null) : TL.mode === 'def' ? (x.d ? x.d.v : null) : Math.max(x.a ? x.a.v : -99, x.d ? x.d.v : -99);
 const tlTier = v => { const T = HFH.PEAK_TIER.cut; for (const t of 'SABCDE') if (v >= T[t]) return t; return 'F'; };
 function tlList() {
@@ -14796,7 +14898,7 @@ function tlTeamWin(mode, id) {
     <p class="hint basic">Grün umrandet: kommt ins Spiel oder geht raus. ★ = Hauptangreifer (Coach-Ziel).</p>
     <div class="pk-acts"><button type="button" class="btn" id="luMine">Als dein Team laden</button></div></div>`;
   openWin('lineup', `<span data-noi18n>${esc(ch(id).name)}</span> · <span>${mode === 'atk' ? 'Angriff' : 'Verteidigung'}</span>`, html, w => {
-    const b = w.querySelector('#luMine'); if (b) b.addEventListener('click', () => { S.mine = clone(t); S.mineName = `${HFH.shortName(ch(id).name)} · ${mode === 'atk' ? 'Tierlist Angriff' : 'Tierlist Verteidigung'}`; S.side = 'mine'; S.result = null; closeModal(true); saveTeams(); go('match'); toast('Team geladen', nameTr(S.mineName)); });
+    const b = w.querySelector('#luMine'); if (b) b.addEventListener('click', () => { keepPrev('mine'); S.mine = clone(t); S.mineName = `${HFH.shortName(ch(id).name)} · ${mode === 'atk' ? 'Tierlist Angriff' : 'Tierlist Verteidigung'}`; S.side = 'mine'; S.result = null; closeModal(true); saveTeams(); go('match'); toast('Team geladen', nameTr(S.mineName), undoAct()); });
   }, `[data-tlteam="${mode}"][data-tlid="${id}"]`);
 }
 // 08.12.2026 (the owner: the same explanations as in the CC-Simulator): why he stands where he stands, in plain words
@@ -14813,11 +14915,14 @@ function tlWhyP(x) {
   out.push(r.occ === x.id ? (de ? 'Er steht in diesem Meta-Team schon so auf dem Feld.' : 'He already plays there in this meta team.') : (de ? `Gemessen wurde er dort statt ${n(r.occ)}.` : `He was measured there instead of ${n(r.occ)}.`));
   const o = m === 'a' ? d : a;
   if (o) out.push(de ? `${m === 'a' ? 'In der Verteidigung' : 'Im Angriff'} bringt er ${pp(o.v)} Prozentpunkte.` : `${m === 'a' ? 'In defense' : 'In attack'} he adds ${pp(o.v)} percentage points.`);
-  if (Math.max(a ? a.v : -99, d ? d.v : -99) < 2) out.push(de ? 'Das liegt im Rahmen der Messgenauigkeit (etwa ±2 Punkte): Eine freie N- oder R-Karte tut es dort fast genauso.' : 'That is within the measuring accuracy (about ±2 points): a free N or R card does almost the same there.');
+  if (Math.max(a ? a.v : -99, d ? d.v : -99) < PG.TIER_PM) out.push(PG.tier('tierWhy'));
   if (!x.g) out.push(de ? 'Nur in Japan spielbar.' : 'Only playable in Japan.');
   out.push(de ? '„Team zeigen“ öffnet das Team, in dem er gemessen wurde.' : '“Show team” opens the team he was measured in.');
   return out.join(' ');
 }
+// the meta is newer than this list: say so, the teams it was measured in are then no longer the first ones
+const tlOld = T => { const iso = String(T.date || '').split('.').reverse().join('-'), d = v => { const p = String(v).split('-'); return S.lang === 'de' ? p.slice().reverse().join('.') : S.lang === 'en' ? p.join('-') : p.slice().reverse().join('/'); };
+  return META.date && META.date > iso ? ' ' + esc(PG.t('tierOld', {a: d(iso), b: d(META.date)})) : ''; };
 function tierHtml() {
   const T = HFH.PEAK_TIER;
   if (!T) return '<div class="pk-page"><div class="panel"><p class="muted">Keine Daten.</p></div></div>';
@@ -14826,13 +14931,13 @@ function tierHtml() {
   const rows = 'SABCDEF'.split('').map(t => {
     const all = list.filter(x => x.t === t), vis = all.filter(tlShow), sel = vis.find(x => x.id === TL.sel);
     const det = sel ? `<div class="tl-det">${tlCard(sel, all.indexOf(sel) + 1, 'div')}<div><h3><span data-noi18n>${esc(ch(sel.id).name)}</span> <small><span data-noi18n>${t} #${all.indexOf(sel) + 1}</span> · <span class="num">${tlPp(sel.val)}</span>${sel.g ? '' : ' · <span>nur Japan</span>'}</small></h3><p class="tl-whyp" data-noi18n>${esc(tlWhyP(sel))}</p>${tlWhere(sel.a, 'atk', sel.id)}${tlWhere(sel.d, 'def', sel.id)}</div></div>` : '';
-    const why = `<details class="tl-why"><summary><span>Warum Rang ${t}?</span> · <span>${vis.length} ${vis.length === 1 ? 'Charakter' : 'Charaktere'}</span></summary><p>${T.why[t]}</p>`
+    const why = `<details class="tl-why"><summary><span>Warum Rang ${t}?</span> · <span>${vis.length} ${vis.length === 1 ? 'Charakter' : 'Charaktere'}</span></summary><p>${'BCDEF'.includes(t) ? `<span>${T.why[t]}</span> <span data-noi18n>${esc(PG.tier('tierLow'))}</span>` : T.why[t]}</p>`
       + (vis.length ? `<ol>${vis.map(x => `<li><b data-noi18n>${esc(ch(x.id).name)}</b> <span class="num">${tlPp(x.val)}</span>${x.g ? '' : ' <span>(nur Japan)</span>'}</li>`).join('')}</ol>` : '') + '</details>';
     return `<div class="tl-row"><div class="tl-l" style="background:${TL_COL[t]}" data-noi18n>${t}</div><div class="tl-cs">${vis.map(x => tlCard(x, all.indexOf(x) + 1)).join('')}</div></div>${det}${why}`;
   }).join('');
   return `<div class="pk-page tl"><div class="panel tl-head"><div class="tl-h"><h2>Peak-Tierlist</h2><button type="button" class="tl-q" id="tlQ" aria-expanded="${!!TL.help}" aria-controls="tlHelp" aria-label="Erklärung zur Tierlist">?</button></div>
     <p class="hint basic" id="tlHelp" ${TL.help ? '' : 'hidden'}>Jeder Charakter auf jedem Platz seiner Position in den zwei besten Angriffsteams und den zwei besten Verteidigungen (Global und Japan, wie unter „Meta“). Jedes Team spielt die Peak Challenge gegen die Top 5 der Gegenseite. Die Zahl ist, wie viele Prozentpunkte Siegquote (Angriff) oder gehaltene Angriffe (Verteidigung) er auf seinem besten Platz mehr bringt als die beste freie N- oder R-Karte dort. Tippe auf eine Karte für die Details.</p>
-    <p class="hint basic"><span>Stand ${esc(T.date)} · Engine ${esc(T.ver)}.</span> <span>Jeder spielt mit vollem Build: Lv 80, alle Skills auf Maximum, seine eigene Memory (Stufe 5) und die Potentials aus dem Potential-Guide des CC-Simulators. Unterschiede bis etwa 2 Prozentpunkte liegen im Rahmen der Messgenauigkeit.</span></p>
+    <p class="hint basic"><span>Stand ${esc(T.date)} · Engine ${esc(T.ver)}.</span> <span>Jeder spielt mit vollem Build: Lv 80, alle Skills auf Maximum, seine eigene Memory (Stufe 5) und die Potentials aus dem Potential-Guide des CC-Simulators.</span> <span data-noi18n>${esc(PG.tier('tier'))}${tlOld(T)}</span></p>
     <div class="tl-f">
       <div class="chips" role="group" aria-label="Modus">${chip('mode', 'both', 'Angriff und Verteidigung')}${chip('mode', 'atk', 'Angriff')}${chip('mode', 'def', 'Verteidigung')}</div>
       <div class="chips" role="group" aria-label="Seltenheit">${chip('rar', 'all', 'Alle Seltenheiten')}${['SP', 'UR', 'SSR', 'SR', 'R', 'N'].map(r => chip('rar', r, `<span data-noi18n>${r}</span>`)).join('')}</div>
@@ -14868,7 +14973,7 @@ function rulesHtml() {
     <div class="panel"><h2>So rechnet diese Seite</h2><ul class="notes">
       <li>Beide Teams laufen durch die volle Engine des CC-Simulators: Skills, Erinnerungen, Potentials, Bonds, Trainer, Cheers, Ausdauer, Team Morale, Libero und Wechsel.</li>
       <li>Ein Satz bis 5 Punkte (Spieldatei <code>gametype</code>: BoScore 5). Wer den Aufschlag zurückholt, rotiert.</li>
-      <li>Wie das Spiel zwei Werte gegeneinander verrechnet, steht im kompilierten Spielcode und ist nicht lesbar. Hier tritt jede Aktion gegen die Gegenaktion an (Aufschlag gegen Annahme, Angriff gegen Block, Angriff gegen Abwehr). Die Chance steigt mit dem Verhältnis der Werte und ist begrenzt wie in <code>formulafactor</code>: höchstens 10 % Asse, 43 % schlechte Annahmen, 40 % Angriffspunkte und 40 % Blockpunkte pro Aktion. Das war bisher eine Schätzung. <b>Seit dem 22.11.2026 sind die Chancen bei Block, Annahme nach einem Block und Aufschlag-Annahme an vier mitgeschnittenen Peak-Matches gemessen (4.810 Ballkontakte).</b></li>
+      <li>Wie das Spiel zwei Werte verrechnet, weiß nur der Server. Hier tritt jede Aktion gegen die Gegenaktion an (Aufschlag gegen Annahme, Angriff gegen Block, Angriff gegen Abwehr). Wie oft welches Ergebnis herauskommt, ist gezählt statt geschätzt: Aufschlag-Annahme und Abwehr nach einem Block seit 22.12.2026 aus 365 vollständigen Matches gegen echte Gegner (362 Freundschaftsspiele, 3 Matches der Peak Challenge), der Block aus vier Peak-Aufnahmen (501 Blocks).</li>
       <li>Debuffs auf den Gegner kosten die betroffene Reihe je 6 % Aktionswert, höchstens 30 % (geschätzt).</li>
     </ul></div></div></div>`;
 }
@@ -14878,8 +14983,8 @@ function bind() {
   const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
   bindProf();
   document.querySelectorAll('[data-pool]').forEach(b => b.addEventListener('click', () => { S.pool = b.dataset.pool; store.set('pool', S.pool); render(); }));
-  document.querySelectorAll('[data-opp]').forEach(b => b.addEventListener('click', () => { pickOpp(+b.dataset.opp); S.side = 'opp'; go('match'); toast('Gegner geladen', nameTr(S.oppName)); }));
-  document.querySelectorAll('[data-mine]').forEach(b => b.addEventListener('click', () => { pickMine(+b.dataset.mine); S.side = 'mine'; go('match'); toast('Team geladen', nameTr(S.mineName)); }));
+  document.querySelectorAll('[data-opp]').forEach(b => b.addEventListener('click', () => { pickOpp(+b.dataset.opp); S.side = 'opp'; go('match'); toast('Gegner geladen', nameTr(S.oppName), undoAct()); }));
+  document.querySelectorAll('[data-mine]').forEach(b => b.addEventListener('click', () => { pickMine(+b.dataset.mine); S.side = 'mine'; go('match'); toast('Team geladen', nameTr(S.mineName), undoAct()); }));
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
   document.querySelectorAll('details.pk-why').forEach(d => d.addEventListener('toggle', () => { if (d.open) whyMeasure(d); }));
   document.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => { S.side = b.dataset.side; render(); }));
@@ -14891,9 +14996,10 @@ function bind() {
   on('#sbRate', 'click', openRating);
   on('#sbSpecV', 'click', () => openSpecWin('mine'));
   on('#sbOppV', 'click', () => openSpecWin('opp'));
-  on('#sbPlay', 'click', () => HFH.PKPLAY && HFH.PvP && HFH.PvP.prototype.runG ? openPlay() : startMatch());
+  on('#sbPlay', 'click', () => { const gap = S.mine && S.opp && gapMsg(); if (gap) return toast(gap); if (HFH.PKPLAY && HFH.PvP && HFH.PvP.prototype.runG) openPlay(); else startMatch(); });
   on('#sbCheer', 'click', openCheer);
   on('#sbSet', 'click', openSet);
+  on('#sbChoice', 'click', () => { if (S.side !== 'mine') { S.side = 'mine'; render(); } openSet(); });
   on('#sbRot', 'click', rotateTeam);
   on('#sbPick', 'click', openPickAll);
   on('#simBtn', 'click', runMatch);
@@ -14909,7 +15015,7 @@ function bind() {
   bindCoach();
   bindTier();
   document.querySelectorAll('[data-take]').forEach(b => b.addEventListener('click', () => {
-    const r = S.imp.good[+b.dataset.take]; setPlayer('mine', r.slot === 'li' ? 'libero' : 'slot', r.slot === 'li' ? 0 : r.slot, r.id, S.imp.src === 'inv' ? INVM.build(r.id) : build(r.id)); r.taken = true; render();
+    const r = S.imp.good[+b.dataset.take], bk = /^b/.test(r.slot); setPlayer('mine', r.slot === 'li' ? 'libero' : bk ? 'bench' : 'slot', r.slot === 'li' ? 0 : bk ? +r.slot.slice(1) : r.slot, r.id, S.imp.src === 'inv' ? INVM.build(r.id) : build(r.id)); S.imp = null; render(); toast(HFH.peakTr('Übernommen. Für den nächsten Tausch neu testen.', S.lang));
   }));
 }
 
@@ -14926,8 +15032,10 @@ function init() {
   document.addEventListener('click', e => {
     const v = e.target.closest && e.target.closest('[data-pkview]');
     if (v) { S.compact = v.dataset.pkview === '1'; store.set('compact', S.compact); document.body.classList.toggle('pk-compact', S.compact); document.querySelectorAll('[data-pkview]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.pkview === '1') === S.compact))); return; }
+    const sd = e.target.closest && e.target.closest('[data-pkside]'); if (sd) return metaSide(sd.dataset.pkside);
     const mj = e.target.closest && e.target.closest('[data-mujump]');
     if (mj) { const r = document.querySelector(`#view .pk-row[data-mukey="${mj.dataset.mujump}"]`); if (!r) return;
+      const two = r.closest('.pk-two'); if (two) metaSide(two.children[0].contains(r) ? 'def' : 'atk');
       if (S.compact && !r.classList.contains('open')) { r.classList.add('open'); const cf = r.querySelector('.pk-cf'); if (cf) cf.setAttribute('aria-expanded', 'true'); }
       r.scrollIntoView({behavior: 'smooth', block: 'center'}); r.classList.remove('pk-muflash'); void r.offsetWidth; r.classList.add('pk-muflash'); return; }
     const f = e.target.closest && e.target.closest('.pk-cf');
@@ -14935,6 +15043,14 @@ function init() {
   });
   // the language was changed in another tab of the hub (Wiki, CC-Simulator, start page)
   window.addEventListener('storage', e => { if (e.key !== 'hfh:lang') return; const h = hubLang(); if (!h || h === (S.lang === 'de' ? 'de' : 'en')) return; S.lang = h; store.set('lang', h); render(); if (HFH.PKPLAY && HFH.PKPLAY.relang) { HFH.LANG = h; HFH.PKPLAY.relang(); } });
+  { const pm = $('#pmodal'); let own = 0;   // own: the entry an open window has in the history, so that "Zurück" closes it. Closed by a button, the entry goes too,
+    // but only while nothing came after it: in the hub a page change adds an entry of its own (history.length cannot tell, browsers stop it at 50)
+    const top = () => { try { return window.top.location.origin === location.origin ? window.top : window; } catch (e) { return window; } }, at = () => top().location.href;
+    new MutationObserver(() => setTimeout(() => { const open = !!pm.innerHTML;
+      if (open && !own) { try { history.pushState({pkWin: own = Date.now()}, ''); own = {id: own, at: at()}; } catch (e) { own = 0; /* no history */ } }
+      else if (!open && own) { const same = history.state && history.state.pkWin === own.id && at() === own.at; own = 0; if (same) history.back(); } }, 0)).observe(pm, {childList: true});
+    window.addEventListener('popstate', () => { if (!own) return; own = 0; if (pm.innerHTML) closeModal(); });
+    if (top() !== window) top().addEventListener('hashchange', () => { own = 0; }); }   // the hub went somewhere else and maybe came back: newer entries lie on top, address and state look the same
   render();
   teamFromLink();
 }
@@ -14952,17 +15068,39 @@ init();
 if (window.HFH && HFH.peakAdd) HFH.peakAdd({
   'Einsatz-Bonds': 'Deployment bonds', 'Cheers': 'Cheers',
   // 10.12.2026: texts of the Rules page and the tier list that stayed German in the other languages
-  ': höchstens 10 % Asse, 43 % schlechte Annahmen, 40 % Angriffspunkte und 40 % Blockpunkte pro Aktion. Das war bisher eine Schätzung.': ': at most 10 % aces, 43 % bad receives, 40 % attack points and 40 % block points per action. That used to be an estimate.',
-  'Seit dem 22.11.2026 sind die Chancen bei Block, Annahme nach einem Block und Aufschlag-Annahme an vier mitgeschnittenen Peak-Matches gemessen (4.810 Ballkontakte).': 'Since 22 Nov 2026 the chances for block, receive after a block and serve receive are measured on four recorded Peak matches (4,810 ball contacts).',
+  "Wie das Spiel zwei Werte verrechnet, weiß nur der Server. Hier tritt jede Aktion gegen die Gegenaktion an (Aufschlag gegen Annahme, Angriff gegen Block, Angriff gegen Abwehr). Wie oft welches Ergebnis herauskommt, ist gezählt statt geschätzt: Aufschlag-Annahme und Abwehr nach einem Block seit 22.12.2026 aus 365 vollständigen Matches gegen echte Gegner (362 Freundschaftsspiele, 3 Matches der Peak Challenge), der Block aus vier Peak-Aufnahmen (501 Blocks).": "Only the server knows how the game turns two values into a result. Here every action meets its counter-action (serve against receive, attack against block, attack against dig). How often each result comes out is counted, not estimated: serve receive and the dig after a block since 22 Dec 2026 from 365 complete matches against real opponents (362 friendly matches, 3 Peak Challenge matches), the block from four Peak recordings (501 blocks).",
+  "Rückgängig": "Undo",
+  "Dein voriges Team ist wieder da": "Your previous team is back",
+  "Markierungen entfernt": "Marks removed",
+  "Spieler mit ★ haben den Build aus den Meta-Teams. Alle anderen spielen mit Lv 80, vollen Skills, den empfohlenen Potentials ihrer Karte und ihrer eigenen Erinnerung.": "Players with ★ have the build from the meta teams. All others play with Lv 80, full skills, the recommended potentials of their card and their own memory.",
+  "Dein Team hat noch leere Plätze.": "Your team still has empty spots.",
+  "Der Gegner hat noch leere Plätze.": "The opponent still has empty spots.",
+  "Team geändert: bitte neu simulieren.": "Team changed: please simulate again.",
+  "Übernommen. Für den nächsten Tausch neu testen.": "Applied. Test again for the next swap.",
+  "Kein einzelner Tausch macht das Team sicher besser.": "No single swap clearly makes the team better.",
+  "Noch nicht gestartet. Bei vielen Kandidaten dauert das mehrere Minuten.": "Not started yet. With many candidates this takes several minutes.",
+  "Die besten acht spielen danach noch einmal 300 frische Matches. Gezeigt wird nur, was auch dort klar besser ist.": "The best eight then play another 300 fresh matches. Only what is clearly better there too is shown.",
   'Erklärung zur Tierlist': 'About the tier list',
   'Rating wie im Spiel: Spieler, Einsatz-Bonds, Cheers (alle auf 6 Sternen, drei goldene eingesetzt) und Coach. Schneller Sieg ab 115 % des Gegner-Ratings.': 'Rating like the game: players, deployment bonds, cheers (all at 6 stars, three gold ones deployed) and coach. Quick win from 115 % of the opponent’s rating.'
-}, [], {
+}, [[/^\+([\d.,]+ \(±[\d.,]+\)) Punkte pro Satz · (.+)$/, (m, a, b) => `+${a} points per set · ${b}`]], {
   'Deployment bonds': ['Liaisons de déploiement', 'Vínculos de alineación', 'Vínculos de escalação'],
-  ': at most 10 % aces, 43 % bad receives, 40 % attack points and 40 % block points per action. That used to be an estimate.': [' : au plus 10 % d’aces, 43 % de mauvaises réceptions, 40 % de points d’attaque et 40 % de points de contre par action. C’était jusqu’ici une estimation.', ': como máximo 10 % de aces, 43 % de malas recepciones, 40 % de puntos de ataque y 40 % de puntos de bloqueo por acción. Hasta ahora era una estimación.', ': no máximo 10 % de aces, 43 % de recepções ruins, 40 % de pontos de ataque e 40 % de pontos de bloqueio por ação. Até agora era uma estimativa.'],
-  'Since 22 Nov 2026 the chances for block, receive after a block and serve receive are measured on four recorded Peak matches (4,810 ball contacts).': ['Depuis le 22.11.2026, les chances au contre, à la réception après un contre et à la réception du service sont mesurées sur quatre matchs Peak enregistrés (4 810 touches de balle).', 'Desde el 22.11.2026, las probabilidades en el bloqueo, la recepción tras un bloqueo y la recepción del saque están medidas en cuatro partidos de Peak grabados (4.810 toques de balón).', 'Desde 22.11.2026, as chances no bloqueio, na recepção após um bloqueio e na recepção do saque são medidas em quatro partidas de Peak gravadas (4.810 toques na bola).'],
+  "Only the server knows how the game turns two values into a result. Here every action meets its counter-action (serve against receive, attack against block, attack against dig). How often each result comes out is counted, not estimated: serve receive and the dig after a block since 22 Dec 2026 from 365 complete matches against real opponents (362 friendly matches, 3 Peak Challenge matches), the block from four Peak recordings (501 blocks).": ["Seul le serveur sait comment le jeu calcule deux valeurs. Ici, chaque action affronte l’action adverse (service contre réception, attaque contre contre, attaque contre défense). La fréquence de chaque résultat est comptée, pas estimée : réception du service et défense après un contre depuis le 22.12.2026 sur 365 matchs complets contre de vrais adversaires (362 matchs amicaux, 3 de la Peak Challenge), le contre sur quatre matchs Peak enregistrés (501 contres).", "Solo el servidor sabe cómo calcula el juego dos valores. Aquí cada acción se enfrenta a la contraria (saque contra recepción, ataque contra bloqueo, ataque contra defensa). La frecuencia de cada resultado está contada, no estimada: recepción del saque y defensa tras un bloqueo desde el 22.12.2026 en 365 partidos completos contra rivales reales (362 amistosos, 3 de la Peak Challenge); el bloqueo, en cuatro partidos de Peak grabados (501 bloqueos).", "Só o servidor sabe como o jogo calcula dois valores. Aqui cada ação enfrenta a ação contrária (saque contra recepção, ataque contra bloqueio, ataque contra defesa). A frequência de cada resultado é contada, não estimada: recepção do saque e defesa após um bloqueio desde 22.12.2026 em 365 partidas completas contra adversários reais (362 amistosas, 3 da Peak Challenge); o bloqueio, em quatro partidas de Peak gravadas (501 bloqueios)."],
+  "Undo": ["Annuler", "Deshacer", "Desfazer"],
+  "Your previous team is back": ["Ton équipe précédente est de retour", "Tu equipo anterior ha vuelto", "Seu time anterior voltou"],
+  "Marks removed": ["Marques retirées", "Marcas quitadas", "Marcações removidas"],
+  "Players with ★ have the build from the meta teams. All others play with Lv 80, full skills, the recommended potentials of their card and their own memory.": ["Les joueurs avec ★ ont le build des équipes méta. Tous les autres jouent au Nv 80, skills au maximum, avec les potentiels recommandés de leur carte et leur propre souvenir.", "Los jugadores con ★ tienen la build de los equipos meta. Todos los demás juegan a Nv 80, skills al máximo, con los potenciales recomendados de su carta y su propio recuerdo.", "Os jogadores com ★ têm a build dos times meta. Todos os outros jogam no Nv 80, skills no máximo, com os potenciais recomendados da carta e a própria memória."],
+  "Your team still has empty spots.": ["Ton équipe a encore des places vides.", "Tu equipo todavía tiene puestos vacíos.", "Seu time ainda tem posições vazias."],
+  "The opponent still has empty spots.": ["L’adversaire a encore des places vides.", "El rival todavía tiene puestos vacíos.", "O adversário ainda tem posições vazias."],
+  "Team changed: please simulate again.": ["Équipe modifiée : relance la simulation.", "Equipo cambiado: vuelve a simular.", "Time alterado: simule novamente."],
+  "Applied. Test again for the next swap.": ["Appliqué. Relance le test pour l’échange suivant.", "Aplicado. Vuelve a probar para el siguiente cambio.", "Aplicado. Teste de novo para a próxima troca."],
+  "No single swap clearly makes the team better.": ["Aucun échange isolé n’améliore nettement l’équipe.", "Ningún cambio aislado mejora claramente el equipo.", "Nenhuma troca isolada melhora claramente o time."],
+  "Not started yet. With many candidates this takes several minutes.": ["Pas encore lancé. Avec beaucoup de candidats, cela dure plusieurs minutes.", "Aún sin iniciar. Con muchos candidatos tarda varios minutos.", "Ainda não iniciado. Com muitos candidatos, leva vários minutos."],
+  "The best eight then play another 300 fresh matches. Only what is clearly better there too is shown.": ["Les huit meilleurs jouent ensuite 300 nouveaux matchs. Seul ce qui y est aussi nettement meilleur est affiché.", "Los ocho mejores juegan después otros 300 partidos nuevos. Solo se muestra lo que también ahí es claramente mejor.", "Os oito melhores jogam depois mais 300 partidas novas. Só aparece o que também ali é claramente melhor."],
   'About the tier list': ['À propos de la tier list', 'Acerca de la tier list', 'Sobre a tier list'],
   'Rating like the game: players, deployment bonds, cheers (all at 6 stars, three gold ones deployed) and coach. Quick win from 115 % of the opponent’s rating.': ['Valeur comme dans le jeu : joueurs, liaisons de déploiement, cheers (tous à 6 étoiles, trois dorés déployés) et coach. Victoire rapide dès 115 % de la valeur adverse.', 'Valor como en el juego: jugadores, vínculos de alineación, cheers (todos con 6 estrellas, tres dorados desplegados) y entrenador. Victoria rápida desde el 115 % del valor rival.', 'Rating como no jogo: jogadores, vínculos de escalação, cheers (todos com 6 estrelas, três dourados escalados) e técnico. Vitória rápida a partir de 115 % do rating do adversário.']
-}, []);
+}, [[/^\+([\d.,]+ \(±[\d.,]+\)) points per set · (.+)$/, '+$1 points par set · $2', '+$1 puntos por set · $2', '+$1 pontos por set · $2']]);
+// the page was drawn before these texts were known: translate what is still German
+if (window.HFH && HFH.peakGearApi && HFH.peakGearApi.S.lang !== 'de') HFH.peakI18n(document.body, HFH.peakGearApi.S.lang);
 </script>
 </body>
 </html>

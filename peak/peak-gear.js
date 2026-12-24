@@ -118,12 +118,12 @@ function inject() {
   const res = v.querySelector('#results'); if (!res) return;
   const host = document.createElement('section'); host.id = 'tfHost'; host.className = 'tf'; host.setAttribute('data-noi18n', '');
   res.parentNode.insertBefore(host, res);
-  loading = loading || Promise.all([load('/hub/teamfit.css?v=1'), load('/hub/teamfit.js?v=2'), load('/hub/teamfit-ui.js?v=2')]);
+  loading = loading || Promise.all([load('/hub/teamfit.css?v=1'), load('/hub/teamfit.js?v=3'), load('/hub/teamfit-ui.js?v=2')]);
   loading.then(() => { if (host.isConnected) controller().attach(host); }, () => { loading = null; host.remove(); });
 }
 let queued = false;
 const later = () => { if (queued) return; queued = true; Promise.resolve().then(() => { queued = false; inject(); }); };
 const start = () => { const v = document.getElementById('view'); if (!v) return; new MutationObserver(later).observe(v, {childList: true}); inject(); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-HFH.peakGear = {makeEnv, controller: () => ctl};
+HFH.peakGear = {makeEnv, workerSrc, controller: () => ctl};
 })();
