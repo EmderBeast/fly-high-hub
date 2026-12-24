@@ -2,8 +2,13 @@
 // Sparplan ohne Browser (HFH Client, Discord-Bot, 15.12.2026): rechnet "Worauf sparen?" direkt aus einem Konto-Mitschnitt.
 // Aufruf: node sparen-cli.cjs <konto.json> [--data me/data.js] [--capmap scan/data/capmap.json] [--reg gl|jp] [--lang de|en]
 //                            [--perday N] [--goal mean|p90|cap] [--peak-early id,id] [--opp-meta p=3,q=5,b=1,r=2] [--json]
-//   konto.json  = Login-Mitschnitt {hfhcap:1, msgs:{"0901":b64,...}} (Client-Upload, App, konto_export.py) – braucht 0901, für
-//                 Aufstellungen 0B01, für Geld 0407/0801/0F01, für Pässe 2001 (Monthly 90/Tag, Premium 100/Tag kommen zu --perday dazu)
+//   konto.json  = Login-Mitschnitt {hfhcap:1, t, msgs:{"0901":b64,...}} (Client-Upload, App, konto_export.py) – braucht 0901, für
+//                 Aufstellungen 0B01, für Geld 0407/0801/0F01, für Pässe 2001 (Monthly 90/Tag, Premium 100/Tag, bis zu ihrem Ende)
+//                 t = Zeit des Logins in Millisekunden: Was seitdem dazukam, zählt mit
+//                 stock = {start, dia:[…], sp:[…]}: Diamanten und SP-Tickets an jedem Spieltag ab start (Tage seit 1970), wenn der Aufrufer sie schon
+//                 kennt (HFH Client: Rechner und Pull-Planer). Geht vor, die Pässe sind darin enthalten
+//   --perday     = feste Zahl Diamanten am Tag, SP-Tickets mit 150 je Ticket eingerechnet. Ohne sie und ohne stock: die Einnahmen eines aktiven
+//                 Spielers mit Events und Tickets (D.inc in me/data.js)
 //   --opp-meta   = Gegner-Specialties aus den Peak-Lobby-/Match-Mitschnitten des Clients (Anzahl je Power/Quick/Block/Receive);
 //                  ohne: Verteilung der Peak-Meta-Teams
 //   --peak-early = Peak-Starter, die der Client in gespielten Peak-Matches früh auswechseln sah (Starter-Trick, statt Vermutung)
@@ -27,23 +32,24 @@ const cap = JSON.parse(rd(file));
 const { scan } = K.toScan(cap, map);
 const acc = { players: scan.players, formations: K.formations(cap), res: scan.res || {} };
 const inp = S.fromAccount(acc);
-// Pässe (0x2001): Monthly Pass 90, Premium Monthly Pass 100 Diamanten pro Tag, solange sie laufen (wie der Discord-Bot)
-let perDay = opt('perday') != null ? +opt('perday') : 593;
+const reg = opt('reg') || (cap.meta && /jp/i.test(cap.meta.region || '') ? 'jp' : 'gl');
+// Pässe (0x2001): Monthly Pass 90, Premium Monthly Pass 100 Diamanten pro Tag bis zu ihrem letzten Tag (wie der Discord-Bot)
+const passes = [];
 try {
   const msgs = {}; for (const [k, v] of Object.entries(cap.msgs || {})) msgs[k.replace(/^0x/i, '').toUpperCase().padStart(4, '0')] = v;
   if (msgs['2001']) {
     const P = K.parse, b = Buffer.from(msgs['2001'], 'base64'), body = b.length && b[0] === 0 ? b.subarray(1) : b;
     const sub = (f, n) => f.filter(y => y[0] === n && y[1] === 2).map(y => P(y[2])), num = (f, n) => { const x = f.find(y => y[0] === n && y[1] === 0); return x ? Number(x[2]) : 0; };
-    const G = { 104011: 90, 104021: 100 }, now = Date.now() / 1000;
-    for (const lim of sub(P(body), 3)) { const g = num(lim, 1), days = num(lim, 4), st = num(lim, 3); if (G[g] && days > 0 && st + days * 86400 > now) perDay += G[g]; }
+    const G = { 104011: 90, 104021: 100 }, tag = s => S.day(new Date(s * 1000).toISOString().slice(0, 19), reg);
+    for (const lim of sub(P(body), 3)) { const g = num(lim, 1), days = num(lim, 4), st = num(lim, 3); if (G[g] && days > 0) passes.push({ per: G[g], to: tag(st + days * 86400 - 1) }); }
   }
 } catch (e) { /* ohne Pässe */ }
 const early = opt('peak-early');
 if (early && inp.peakF) inp.peakF = Object.assign({}, inp.peakF, { startOnly: early.split(',').map(Number).filter(Boolean) });
-const reg = opt('reg') || (cap.meta && /jp/i.test(cap.meta.region || '') ? 'jp' : 'gl');
 const om = opt('opp-meta');
 if (om) { inp.oppMeta = { p: 0, q: 0, b: 0, r: 0 }; om.split(',').forEach(x => { const [k, v] = x.split('='); const kk = String(k).trim().toLowerCase()[0]; if (kk in inp.oppMeta) inp.oppMeta[kk] = +v || 0; }); }
-const R = S.plan(D, Object.assign({ reg, perDay, goal: opt('goal') || 'p90' }, inp));
+const reihe = a => Array.isArray(a) && a.length && a.every(x => typeof x === 'number' && isFinite(x)) ? a : null, st = cap.stock || {}, stock = Number.isInteger(st.start) && reihe(st.dia) ? { start: st.start, dia: st.dia, sp: reihe(st.sp) } : undefined;
+const R = S.plan(D, Object.assign({ reg, goal: opt('goal') || 'p90', at: +cap.t || undefined, stock, passes: stock ? [] : passes, perDay: stock || opt('perday') == null ? undefined : +opt('perday') }, inp));
 const text = S.text(D, R, opt('lang') === 'de' ? 'de' : 'en');
 if (a.includes('--json')) process.stdout.write(JSON.stringify({ text, plan: R, link: 'https://fly-high-hub.pages.dev/me/save/' }));
 else console.log(text);

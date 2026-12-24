@@ -99,7 +99,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') (function 
   function stand(A, B) {
     const I = A.saveInputs(), cop = A.P.cop || {}, sk = new Map(), wieviel = new Set();   // wieviel = eigene Karten, deren Kopien niemand gemeldet hat
     for (const id of new Set([...K.alleSP(A.D), ...B.ids])) if (I.O.has(id)) { const k = I.sk.get(id) || 0, c = cop[id], hier = c && c[1] === k; sk.set(id, hier ? c[0] : k || 4); if (!hier && !k) wieviel.add(id); }
-    return { O: I.O, sk, wieviel, res: I.res, resT: I.resT, offen: !sk.size && !I.n && !A.P.spNo };   // offen = wir wissen noch nichts über das Konto
+    return { O: I.O, sk, wieviel, I, offen: !sk.size && !I.n && !A.P.spNo };   // offen = wir wissen noch nichts über das Konto
   }
   // In wie vielen gemessenen Bestteams steht die Karte auf dem Feld?
   function zaehle(D) {
@@ -118,7 +118,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') (function 
 
     // ---- 1. Worum es geht
     let h = `<header class="hero">${titel}<p>`;
-    if (B.live) { const d = tage(B.ende); h += (box ? T(`Beim ${box.zug}. Zug von „${esc(bn)}“ bekommst du eine Box und suchst dir <b>eine von ${n} SP-Karten</b> aus.`, `On pull ${box.zug} of “${esc(bn)}” you get a box and choose <b>one of ${n} SP cards</b>.`) : T(`Bei „${esc(bn)}“ suchst du dir <b>eine von ${n} SP-Karten</b> aus.`, `In “${esc(bn)}” you choose <b>one of ${n} SP cards</b>.`)) + ` <span class="pill now">${d <= 1 ? T('endet heute', 'ends today') : T(`noch ${d} Tage`, `${d} days left`)}</span>`; }
+    if (B.live) { const d = tage(B.ende); h += (box ? T(`Beim ${box.zug}. Zug von „${esc(bn)}“ bekommst du eine Box und suchst dir <b>eine von ${n} SP-Karten</b> aus.`, `On pull ${box.zug} of “${esc(bn)}” you get a box and choose <b>one of ${n} SP cards</b>.`) : T(`Bei „${esc(bn)}“ suchst du dir <b>eine von ${n} SP-Karten</b> aus.`, `In “${esc(bn)}” you choose <b>one of ${n} SP cards</b>.`)) + ` <span class="pill now">${d <= 1 ? T('endet heute', 'ends today') : T(`noch ${d} Tage`, `${d} days left`)}</span>` + (box ? ' ' + T('Laut Spieltabellen legst du dich schon vor dem ersten Zug auf eine davon fest. Genau die kommt dann spätestens bei Pity 140, die Box gibt es zusätzlich.', 'By the game tables you also choose one of them before your first pull. That one then comes at pity 140 at the latest, and the box is on top.') : ''); }
     else if (B.name) h += T(`Das nächste Auswahl-Banner „${esc(bn)}“ startet am ${A.fmtDate(B.start)}. Dann suchst du dir <b>eine von ${n} SP-Karten</b> aus.`, `The next select banner “${esc(bn)}” starts on ${A.fmtDate(B.start)}. You then choose <b>one of ${n} SP cards</b>.`) + ` <span class="pill soon">${A.inDays(tage(B.start))}</span>`;
     else h += T('Gerade läuft kein Auswahl-Banner. Für das nächste siehst du hier schon, welche SP-Karte dir am meisten bringt.', 'There is no select banner right now. For the next one you can already see which SP card helps you most.');
     h += '</p></header>';
@@ -189,11 +189,15 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') (function 
       ${liste(rest, T('<b>Kein messbarer Gewinn für dich</b> (unter 2):', '<b>No measurable gain for you</b> (below 2):'))}${liste(ohne, T('<b>Noch nicht gemessen:</b>', '<b>Not measured yet:</b>'))}
       <p class="small muted">${T(`CC-Simulator ${esc(Q.ver)}, gemessen am ${A.fmtDate(Q.date)}. Peak in Punkten Siegquote, Mittel aus Angriff und Abwehr: heute gegen Teams mit 0 bis 8 SP, volles Team gegen die acht besten.`, `CC simulator ${esc(Q.ver)}, measured on ${A.fmtDate(Q.date)}. Peak in points of win rate, average of attack and defense: today against teams with 0 to 8 SPs, full team against the eight best.`)}</p></details>`;
 
-    // ---- 5. Weiter: Reicht es bis zur Box? 1 Zug = 150 Diamanten oder 1 SP-Ticket (wie der Pull-Planer)
-    if (box) {
-      const nf = v => Math.round(v).toLocaleString(de ? 'de-DE' : 'en-US'), dia = S.res.diamonds, tix = +S.res.spTickets || 0, z = Math.floor((+dia || 0) / 150) + tix, f = box.zug - z;
-      h += `<p class="pk-geld">${dia == null ? T(`Bis zur Box sind es ${box.zug} Züge: 💎 ${nf(box.zug * 150)}. Jedes SP-Ticket spart einen Zug.`, `The box takes ${box.zug} pulls: 💎 ${nf(box.zug * 150)}. Every SP ticket saves one pull.`)
-        : T(`Bis zur Box sind es ${box.zug} Züge. Du hast 💎 ${nf(dia)} und ${tix} SP-Tickets, also ${z} Züge.`, `The box takes ${box.zug} pulls. You have 💎 ${nf(dia)} and ${tix} SP tickets, so ${z} pulls.`) + ' ' + (f <= 0 ? `<b class="good">${T('Das reicht.', 'That is enough.')}</b>` : `<b class="warn">${T(`Es fehlen ${f} Züge (💎 ${nf(f * 150)}).`, `${f} pulls missing (💎 ${nf(f * 150)}).`)}</b>`) + (S.resT ? ` <span class="small muted">${T('Stand', 'As of')} ${new Date(+S.resT).toLocaleDateString(de ? 'de-DE' : 'en-GB')}</span>` : '')}</p>`;
+    // ---- 5. Weiter: Reicht es bis zur Box? Züge und Kosten wie im Pull-Planer (me/sparen.js): zuerst Tickets, bei Zug 10 und 50 kommen welche zurück
+    if (box && S.I.warte) A.nachladen();
+    else if (box) {
+      const X = window.HFHSave, nf = v => Math.round(v).toLocaleString(de ? 'de-DE' : 'en-US'), m = X.purse(D, S.I), dia = m.dia, tix = m.tix, z = X.most(dia, tix), voll = X.draw(box.zug, 0).dia, f = X.draw(box.zug, tix).dia - dia, v = S.I.vom, am = m.at(X.day(B.ende)), f2 = X.draw(box.zug, am.tix).dia - am.dia, gut = t => `<b class="good">${t}</b>`;
+      // Reicht es heute nicht, zählt der letzte Tag des Banners: Bis dahin kommen die Einnahmen aus dem Diamanten-Rechner dazu
+      const reicht = f <= 0 ? gut(T('Das reicht.', 'That is enough.')) : T(`Bis zum letzten Tag kommen etwa 💎 ${nf(am.dia - dia)} und ${am.tix - tix} SP-Tickets dazu.`, `By the last day about 💎 ${nf(am.dia - dia)} and ${am.tix - tix} SP tickets come in.`) + ' ' + (f2 <= 0 ? gut(T('Dann reicht es.', 'Then it is enough.')) : `<b class="warn">${T(`Dann fehlen noch 💎 ${nf(f2)}.`, `Then you are still 💎 ${nf(f2)} short.`)}</b>`);
+      const zurueck = box.zug - voll / X.PULL, kosten = T(`Bis zur Box sind es ${box.zug} Züge. ${zurueck} davon bezahlst du mit den SP-Tickets, die du bei Zug 10 und 50 bekommst.`, `The box takes ${box.zug} pulls. ${zurueck} of them are paid by the SP tickets you get at pulls 10 and 50.`);
+      h += `<p class="pk-geld">${kosten} ${S.I.res.diamonds == null ? T(`Ohne eigene Tickets kostet das 💎 ${nf(voll)}, jedes SP-Ticket spart 💎 ${X.PULL}.`, `Without tickets of your own that costs 💎 ${nf(voll)}, every SP ticket saves 💎 ${X.PULL}.`)
+        : T(`Mit 💎 ${nf(dia)} und ${tix} SP-Tickets schaffst du heute ${nf(z)} Züge.`, `With 💎 ${nf(dia)} and ${tix} SP tickets you can do ${nf(z)} pulls today.`) + ' ' + reicht + (v.t ? ` <span class="small muted">${T('Stand', 'As of')} ${new Date(+v.t).toLocaleDateString(de ? 'de-DE' : 'en-GB')}${v.hoch ? T(', seitdem hochgerechnet', ', projected since then') : ''}</span>` : '')}</p>`;
     }
     h += `<div class="row pk-weiter"><button type="button" class="btn${S.offen ? '' : ' pri'}" data-go="#wiki/diamond-calculator">💎 ${box ? T(`Reichen meine Diamanten bis Zug ${box.zug}?`, `Do my diamonds last until pull ${box.zug}?`) : T('Reichen meine Diamanten?', 'Do I have enough diamonds?')}</button><a href="#" data-go="#me/save">${T('Worauf sonst sparen?', 'What else to save for?')}</a></div>`;
     el.innerHTML = h;
