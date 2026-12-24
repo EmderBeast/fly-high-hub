@@ -525,8 +525,10 @@ ol.steps > li::before { content: counter(st); position: absolute; left: 0; top: 
 .oldtool .ms td:last-child{text-align:right;color:var(--ink-3)}
 .oldtool .gem{display:inline-block;width:.7em;height:.7em;background:var(--accent);transform:rotate(45deg);border-radius:2px;margin-right:.35em;vertical-align:.05em}
 .oldtool .tilewrap .gem{background:#fff}
-.oldtool svg text{fill:var(--ink-3);font:11px var(--f-body)}
+.oldtool svg text{fill:var(--ink-3);font:11px var(--f-body);paint-order:stroke;stroke:#0b1114;stroke-width:3px;stroke-linejoin:round}
 .oldtool .note{font-size:12.5px;color:var(--ink-3);margin:10px 0 0}
+.oldtool .g-end{display:block;font-size:15px;line-height:1.45;color:var(--ink);margin:12px 0 8px}
+@media(max-width:480px){#gInfo td{white-space:normal}}
 .oldtool .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;padding:1px 6px;border-radius:5px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2);margin-left:6px;text-transform:uppercase;white-space:nowrap}
 .oldtool .badge.sp{background:#2c1858;border-color:#6a3df0;color:#d9ccff}
 .oldtool .badge.ur{background:#3d2c0d;border-color:var(--warn);color:#ffd98a}
