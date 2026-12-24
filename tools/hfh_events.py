@@ -149,15 +149,21 @@ def region(D, reg):
         add("luck", tr(o["LuckGachaName"], reg), o["OpenTime"], o["CloseTime"], [sec("prizes", rows)] if rows else None,
             char=o.get("CharID") if o.get("CharID", NOV) != NOV else None, draw=tm(o.get("GachaTime", "")))
 
-    # --- Chain Pack
-    cr = T("chaingiftrewardconf")
+    # --- Chain Pack. PayType 1 = gratis, 2 = Spielwährung (PayNum = "Item_Menge"), 3 = echtes Geld (PayNum = LimitGroup in mallrecharge).
+    # Bis 24.12.2026 zählte die 3 als gratis: alle Packs in Japan und neun alte in Global
+    cr, cash = T("chaingiftrewardconf"), {str(r.get("LimitGroup")): r for r in T("mallrecharge")}
+    def price(r):
+        kind, num = r.get("PayType"), str(r.get("PayNum") or "")
+        if kind == 2 and "_" in num: return [int(x) for x in num.split("_")]
+        if kind != 3: return [None, 0]
+        if num not in cash: raise SystemExit("Chain Pack: der Preis %s fehlt in mallrecharge" % num)
+        p = float(cash[num]["Price"])   # Yen in Japan, Dollar in Global. CurrencyType passt nicht, in Global steht dort CNY
+        return ["JPY" if reg == "jp" else "USD", int(p) if p == int(p) else p]
     for o in T("chaingiftconf"):
         g = o.get("BtnPerfab"); rows = []
         for r in cr:
             if r.get("GiftGroup") != g: continue
-            pn = r.get("PayNum") or ""
-            price = [int(x) for x in pn.split("_")] if r.get("PayType") == 2 and "_" in pn else None
-            rows.append(row(["chain", price[0] if price else None, price[1] if price else 0], rw(r["Reward"])))
+            rows.append(row(["chain"] + price(r), rw(r["Reward"])))
         add("chain", {"de": "Chain Pack", "en": "Chain Pack"}, o["OpenTime"], o["CloseTime"], [sec("chain", rows)] if rows else None)
 
     # --- Match Streak

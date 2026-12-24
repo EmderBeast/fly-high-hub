@@ -53,7 +53,7 @@ const TOOLS = [
         pity: { type: "number", description: "Pulls since the last hit on this banner type (with player)." },
         copies: { type: "number", description: "Copies wanted of the player (default 1)." },
         player: { type: "string", description: "Player whose next banner is the target date, e.g. \"Oikawa School Festival\"." },
-        region: { type: "string", enum: ["gl", "jp"], description: "Banner region for player, default gl." },
+        region: { type: "string", enum: ["gl", "jp"], description: "The user's server, default gl. jp = he plays on the Japan server: its own banners, income, prices (300 diamonds a pull, 200 on memory banners) and odds." },
         date: { type: "string", description: "Target date YYYY-MM-DD (instead of player)." },
         goal: { type: "number", description: "Diamond goal: returns the date it is reached." },
         today_done: { type: "boolean", description: "Today's rewards already collected (default true)." },
@@ -73,7 +73,7 @@ const TOOLS = [
   },
   {
     name: "gacha_odds",
-    description: "The site's Gacha calculator: pulls and diamonds needed for a player or a memory (average, 50 %, 90 %, guarantee) with pity, tickets and copies, and the chance with a given number of diamonds. Counts the tickets a banner gives back and its free copy at pull 200. 1 pull = 150 diamonds, on memory banners 100.",
+    description: "The site's Gacha calculator: pulls and diamonds needed for a player or a memory (average, 50 %, 90 %, guarantee) with pity, tickets and copies, and the chance with a given number of diamonds. Counts the tickets a banner gives back and its free copy at pull 200. 1 pull = 150 diamonds, on memory banners 100 (Japan server: 300 and 200, use region jp).",
     input_schema: {
       type: "object",
       properties: {
@@ -84,7 +84,7 @@ const TOOLS = [
         tickets: { type: "number", description: "Recruit tickets for this banner type." },
         diamonds: { type: "number", description: "Diamonds the user has or will have: returns the chance." },
         lost_5050: { type: "boolean", description: "SSR wish banner: the last 50/50 was lost." },
-        region: { type: "string", enum: ["gl", "jp"] },
+        region: { type: "string", enum: ["gl", "jp"], description: "The user's server, default gl. jp = Japan server with its own prices and odds." },
       },
     },
   },

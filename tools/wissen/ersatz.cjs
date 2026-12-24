@@ -25,8 +25,10 @@ module.exports = ({ hub, raw, why, keyOf, nm, memName, M = load(hub, "ersatz.jso
     if (!fresh) stale.push(`CC ${REG[reg]} against ${OPP[o]}`);
     for (const r of W.rows) {
       if (!r.ai) continue;
-      const m = low.get(r.id), l = m ? m.cheap : []; let best = [r.ai, r.c], cheap = LOW.test(rar.get(r.ai)) ? best : l[0]; if (cheap && cheap[1] > best[1]) best = cheap;
-      add(r.id, "cc", reg, { vs: OPP[o], ...row(m, best, cheap || best, l), low: !!cheap });
+      const m = low.get(r.id), l = m ? m.cheap : []; let best = [r.ai, r.c], cheap = LOW.test(rar.get(r.ai)) ? best : l[0]; const top = best; if (cheap && cheap[1] > best[1]) best = cheap;
+      // Kein Punkt Unterschied ist Zufall, dann stehen beide Namen da: Sonst nennt „Why this team?“ auf der Seite eine andere Karte als dieser Eintrag
+      const x = row(m, best, cheap || best, l); if (!x.open && !x.two && cheap && cheap[0] !== top[0] && Math.abs(cheap[1] - top[1]) < 1) x.two = best === cheap ? top[0] : cheap[0];
+      add(r.id, "cc", reg, { vs: OPP[o], ...x, low: !!cheap });
     }
   }
   for (const reg of ["gl", "jp"]) for (const side of ["a", "d"]) {
@@ -77,7 +79,7 @@ module.exports = ({ hub, raw, why, keyOf, nm, memName, M = load(hub, "ersatz.jso
   };
   const line = (mode, reg, x) => {
     const f = mode === "cc" ? pct : pts, where = mode === "cc" ? `against ${x.vs}` : `best ${x.vs} team (wins ${Math.round(x.full)} %)`;
-    return `${where}: ${name(x)}${x.open ? "," : ""} ${f(x.best[1])}${!x.open && x.low && x.cheap[0] !== x.best[0] ? `, SSR or lower ${who(x.cheap[0])} ${f(x.cheap[1])}` : ""}`;
+    return `${where}: ${name(x)}${x.open ? "," : ""} ${f(x.best[1])}${!x.open && x.low && x.cheap[0] !== x.best[0] && x.cheap[0] !== x.two ? `, SSR or lower ${who(x.cheap[0])} ${f(x.cheap[1])}` : ""}`;
   };
   const chunks = [...cards].map(([id, c]) => {
     const cc = ["gl", "jp"].filter((r) => c.cc[r].length), peaks = ["gl", "jp"].filter((r) => c.peak[r].length);

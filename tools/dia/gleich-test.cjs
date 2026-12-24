@@ -27,6 +27,12 @@ for (const reg of ['gl', 'jp']) {
   ok(!falsch.length && n > 0, `${reg === 'jp' ? 'Japan' : 'Global'}: dieselben kommenden SP-Karten und Tage wie im Pull-Planer (${n} an vier Stichtagen)`, falsch.slice(0, 6));
 }
 
+// Ab wann ein neuer Spieltag zählt, zu jeder halben Stunde. Bis 24.12.2026 begann er in Japan hier eine Stunde früher als im Kern, und kein Stichtag oben lag in dieser Stunde
+{
+  const falsch = []; for (const reg of ['gl', 'jp']) for (let i = 0; i < 48; i++) { const t = new Date(HEUTE + i * 18e5).toISOString().slice(0, 16); if (S.day(t, reg) !== C.gameDay(Date.parse(t + 'Z'), reg)) falsch.push(`${reg} ${t}`); }
+  ok(!falsch.length, 'Der Spieltag wechselt zur selben Zeit wie im Rechenkern', falsch);
+}
+
 // ---------------------------------------------------------------- 2. Chancen
 { const falsch = []; for (let p = 0; p < 140; p++) { const a = S.dist(p), b = C.need('sp', C.pityDist('sp', p), 1); if (a.p90 !== b.p90 || a.p50 !== b.half || a.cap !== b.sure || Math.abs(a.mean - b.avg) > 0.501) falsch.push([p, a, b]); }
   ok(!falsch.length, 'Züge bis zum SP: Durchschnitt, 90 % und Garantie wie im Kern, für jede Pity', falsch.slice(0, 2)); }
