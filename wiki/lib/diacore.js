@@ -286,7 +286,7 @@
        inp wie bei walk, dazu pity {sp, ur, mem}. Gerechnet wird nach dem letzten Tag: Was zuerst endet, wird zuerst bezahlt.
        Diamanten eines Banners = Stand an seinem letzten Tag minus alles, was die Banner davor kosten. */
     function pullPlan(inp, banners, want) {
-      const list = (banners || []).slice().sort((a, b) => a.e - b.e || ORD[a.t] - ORD[b.t] || a.s - b.s || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
+      const list = (banners || []).slice().sort((a, b) => a.e - b.e || !!a.open - !!b.open || ORD[a.t] - ORD[b.t] || a.s - b.s || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
       const ends = [...new Set(list.map((b) => Math.max(b.e, inp.start)))], at = {};
       if (ends.length) walk(inp, ends[ends.length - 1], (d, st) => { if (ends.includes(d)) at[d] = { dia: st.dia, sp: st.sp, ur: st.ur, mem: st.mem, ev: Object.assign({}, st.ev), pass: st.pass }; });
       const pi = inp.pity || {}, dist = { sp: pityDist("sp", pi.sp), ur: pityDist("ur", pi.ur), mem: pityDist("mem", pi.mem) };
@@ -315,16 +315,18 @@
        rel = HFH_REL, mem = HFH_MEMB (Memory-Banner aus recallgachaconf), opt: est false = ohne geschätzte Termine,
        reg "jp" = Japan (nur feste SP- und UR-Banner: für Japan gibt es keinen Vorläufer, von dem man schätzen könnte), ohne Angabe der Server dieses Kerns.
        k ist der Schlüssel, unter dem der Plan des Spielers gespeichert wird: "2027-01-06-5304", Auswahl-Banner "2026-12-23-sel8702",
-       Memory "2027-01-06-m231845", geschätzt "est-5305" / "est-m231850". Was man in einem Auswahl-Banner wählen kann, hat einen festen Termin. */
+       Memory "2027-01-06-m231845", geschätzt "est-5305" / "est-m231850". Was man in einem Auswahl-Banner wählen kann, hat einen festen Termin.
+       Ein Banner ohne Ende (Japans UR-Auswahl seit 20.11.2026) trägt open: true. Es kann warten, deshalb steht es hinten und wird zuletzt bezahlt: e ist
+       der letzte Tag der anderen Banner, mindestens zwei Wochen. Das Anfänger-Banner fehlt, das bekommen nur neue Konten. */
     const TYPE = { 13: "sp", 9: "ur", 16: "sp", 15: "ur" }, SEL = { 16: 1, 15: 1 };
     function banners(rel, mem, now, opt) {
       const o = opt || {}, jp = (o.reg || server) === "jp", out = [], have = new Set(), haveM = new Set(), pick = new Set(), pickM = new Set();
       for (const b of (rel && (jp ? rel.jp : rel.gl)) || []) {
-        const t = TYPE[b.t]; if (!t) continue;
-        const s = dn(b.s), e = b.e ? lastDay(b.e) : s;
+        const t = TYPE[b.t]; if (!t || (!b.e && /ビギナー/.test((b.name || {}).ja))) continue;
+        const s = dn(b.s), e = b.e ? lastDay(b.e) : Infinity, open = b.e ? {} : { open: true };
         if (e < now) { if (!SEL[b.t]) (b.c || []).forEach((c) => have.add(c)); continue; }
-        if (SEL[b.t]) { (b.c || []).forEach((c) => pick.add(c)); out.push({ k: b.s.slice(0, 10) + "-sel" + b.id, t, s, e, c: null, sel: (b.c || []).slice(), name: b.name || null }); continue; }
-        for (const c of b.c || []) { have.add(c); out.push({ k: b.s.slice(0, 10) + "-" + c, t, s, e, c, name: b.name || null }); }
+        if (SEL[b.t]) { (b.c || []).forEach((c) => pick.add(c)); out.push(Object.assign({ k: b.s.slice(0, 10) + "-sel" + b.id, t, s, e, c: null, sel: (b.c || []).slice(), name: b.name || null }, open)); continue; }
+        for (const c of b.c || []) { have.add(c); out.push(Object.assign({ k: b.s.slice(0, 10) + "-" + c, t, s, e, c, name: b.name || null }, open)); }
       }
       for (const b of (!jp && mem && mem.gl) || []) {
         const s = dn(b.s), e = lastDay(b.e); if (e < now) { if (!b.sel) (b.m || []).forEach((m) => haveM.add(m)); continue; }
@@ -341,7 +343,9 @@
           for (const m of ((mem && mem.of) || {})[c.id] || []) if (!haveM.has(m) && !pickM.has(m)) out.push({ k: "est-m" + m, t: "mem", s, e: s + 13, m, c: c.id, est: true });
         }
       }
-      return out.sort((a, b) => a.s - b.s || ORD[a.t] - ORD[b.t] || a.e - b.e || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
+      const last = out.reduce((m, b) => b.open ? m : Math.max(m, b.e), now + 13);
+      for (const b of out) if (b.open) b.e = Math.max(last, b.s + 13);
+      return out.sort((a, b) => !!a.open - !!b.open || a.s - b.s || ORD[a.t] - ORD[b.t] || a.e - b.e || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
     }
     /* Steht der feste Termin einer geschätzten Karte fest, bekommt ihr Banner einen neuen Schlüssel: Die geplanten Züge ziehen mit um.
        list = banners(), want {Banner: Züge}, sel {Auswahl-Banner: gewählte Karte}, beide werden geändert. In ein Auswahl-Banner ziehen sie nur,
