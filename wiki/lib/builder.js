@@ -886,9 +886,9 @@
 
   /* ================================================================ Verdrahtung */
   function bindSimple() {
-    const pr = $("#tab-players"); if (pr) { bindFilters(pr, FP, "fPlayers", renderPlayers); pr.addEventListener("click", (e) => { const c = e.target.closest("[data-char]"); if (c) { if (c.dataset.jump && window.HFHW) window.HFHW.jump = c.dataset.jump; location.hash = "player-" + c.dataset.char; } }); }
-    const mr = $("#tab-memories"); if (mr) { bindFilters(mr, FM, "fMem", renderMemories); mr.addEventListener("click", (e) => { const c = e.target.closest("[data-mem]"); if (c) location.hash = "memory-" + c.dataset.mem; }); }
-    const cr = $("#tab-coaches"); if (cr) cr.addEventListener("click", (e) => { const c = e.target.closest("[data-coach]"); if (c) location.hash = "coach-" + c.dataset.coach; });
+    const pr = $("#tab-players"); if (pr) { bindFilters(pr, FP, "fPlayers", renderPlayers); pr.addEventListener("click", (e) => { const c = e.target.closest("[data-char]"); if (c) { if (c.dataset.jump && window.HFHW) window.HFHW.jump = c.dataset.jump; HFHLade.geh("player-" + c.dataset.char); } }); }
+    const mr = $("#tab-memories"); if (mr) { bindFilters(mr, FM, "fMem", renderMemories); mr.addEventListener("click", (e) => { const c = e.target.closest("[data-mem]"); if (c) HFHLade.geh("memory-" + c.dataset.mem); }); }
+    const cr = $("#tab-coaches"); if (cr) cr.addEventListener("click", (e) => { const c = e.target.closest("[data-coach]"); if (c) HFHLade.geh("coach-" + c.dataset.coach); });
   }
   function labels() {
     const t = u(), set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -945,7 +945,7 @@
   addEventListener("resize", fitSoon); fitSoon();
 
   // Wiki: Einträge öffnen als eigene Artikelseite (#player-ID usw.), Hilfsfunktionen für lib/wiki.js
-  const goArt = (k, id) => { location.hash = k + "-" + id; };
+  const goArt = (k, id) => HFHLade.geh(k + "-" + id);
   window.HFHB = { relang: renderAll, voll, gtr: () => { GTR = window.HFH_GTR || {}; renderAll(); }, openPlayer: (id) => goArt("player", id), openMem: (id) => goArt("memory", id), openCoach: (id) => goArt("coach", id),
     playerModal, memModal, coachModal,
     _: { H, D, L, LOC, nf, esc, u, gt, cName, nameParts, fill, maxLv, img, ui, orb, posIc, specIc, headCard, posN, stN, specN, charBy, CHARS, MEMS, radar, paText, POS, RAR, SPEC, SCHOOLS, store } };

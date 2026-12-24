@@ -272,8 +272,8 @@
   }
 
   // ---------------------------------------------------------------- Banner (kommende SP-Karten)
-  // Tage sind Spieltage als Zahl, wie im Rechenkern: Der Tag wechselt in Global um 06:00 UTC, in Japan um 05:00 Uhr dort (alle Zeiten in me/data.js sind UTC)
-  const RESET = { gl: 6, jp: -4 }, gameDay = (t, reg) => Math.floor((t - RESET[reg] * 36e5) / 864e5), iso = d => new Date(d * 864e5).toISOString().slice(0, 10);
+  // Tage sind Spieltage als Zahl, wie im Rechenkern: Der Tag wechselt in Global um 06:00 UTC, in Japan um 06:00 Uhr dort (alle Zeiten in me/data.js sind UTC)
+  const RESET = { gl: 6, jp: -3 }, gameDay = (t, reg) => Math.floor((t - RESET[reg] * 36e5) / 864e5), iso = d => new Date(d * 864e5).toISOString().slice(0, 10);
   // first und last = erster und letzter Spieltag. est = ohne festen Termin, geschätzt aus dem Start in Japan (schon vorbei = könnte jeden Tag kommen)
   function upcoming(D, reg, now) {
     const t = now.getTime(), today = gameDay(t, reg), out = [], seen = new Set(), raus = erschienen(D, now), first = {};
