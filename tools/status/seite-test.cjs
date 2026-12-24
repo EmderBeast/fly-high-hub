@@ -215,6 +215,8 @@ async function hint(b, base) {
   api.is = answer({ chat: { state: 'warn', code: 'off' }, db: { state: 'warn', code: 'slow', ms: 2400 } }); await p.clock.runFor(6 * M); await p.waitForTimeout(150); ok(!(await seen(p)), 'abgeschalteter Chat und langsame Datenbank stören nicht');
   api.is = 'kaputt'; const n2 = api.n; for (let i = 0; i < 30 && api.n === n2; i++) { await p.clock.runFor(15e3); await p.waitForTimeout(60); } ok(api.n === n2 + 1 && !(await seen(p)), 'ein einzelner Aussetzer des Dienstes bleibt still', api.n - n2);
   await p.clock.runFor(75e3); await p.waitForSelector('#stHint'); s = await seen(p); ok(s && s.t === 'Der Status-Dienst antwortet nicht.', 'bleibt er weg, steht es da', s);
+  // Er nimmt die Anfrage an und antwortet nie: der Browser selbst wartet darauf minutenlang
+  api.is = 'stumm'; await p.goto(base + '/leer.html', { waitUntil: 'load' }); for (let i = 0; i < 9; i++) { await p.clock.runFor(15e3); await p.waitForTimeout(60); } s = await seen(p); ok(s && s.t === 'Der Status-Dienst antwortet nicht.', 'hängt der Dienst, steht es nach gut zwei Minuten da', s);
   api.is = A.gut; await p.goto(base + '/status/'); await settled(p); ok(await p.evaluate(() => localStorage.getItem('status:hint')) === null, 'abgemeldet: der Merker verschwindet wieder');
   for (const [is, why] of [[A.datenbank, 'Datenbank weg'], [A.gut, 'Datenbank hakt gerade beim Nachsehen, der Rest sagt noch „in Ordnung“']]) {
     await p.evaluate(() => localStorage.setItem('status:hint', '1')); api.is = { ...is, who: 'unknown' }; await p.reload(); await settled(p); ok(await p.evaluate(() => localStorage.getItem('status:hint')) === '1', why + ': der Server weiß nicht, wer fragt, der Merker bleibt');

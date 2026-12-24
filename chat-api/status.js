@@ -112,7 +112,7 @@ function past(old, lost, now) {
     if (i - from > 1) base.push(["db", "down", "no_answer", t[no[from]].at], ["db", "ok", "ok", t[t[last + 1].at - t[last].at < SILENT ? last + 1 : last].at]);
     from = i;
   }
-  return [...bot.slice(-KEEP), ...base.slice(-KEEP)];
+  return [...bot.slice(-16), ...base.slice(-16)];   // die letzten acht Ausfälle genügen: D1 erlaubt im Gratis-Tarif 50 Anweisungen je Aufruf
 }
 export async function saveBeat(db, { lost, ...s }, now = Date.now()) {
   await ensure(db);

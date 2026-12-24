@@ -53,6 +53,7 @@ async function ask(s, url, limit = 0, method = limit ? "GET" : "HEAD", more = {}
 const readJson = a => { try { return a.no ? null : JSON.parse(a.text); } catch (e) { return null; } };
 export const downloadLink = html => { const tag = (/<a\b[^>]*\bid="dl"[^>]*>/.exec(html || "") || [""])[0], m = /\bhref="(https?:\/\/[^"\s]+)"/.exec(tag); return m ? m[1].replace(/&amp;/g, "&") : ""; };
 
+const OFF = { state: "ok", why: "", off: true };   // mit Absicht abgeschaltet, oder niemand meldet es mehr: kein Ausfall, und ein gemeldeter ist damit vorbei
 /** Alles einmal ansehen. → {id: {state: "ok"|"down"|"unknown", why, since}} */
 async function look(s, now) {
   const out = Object.fromEntries(IDS.map(id => [id, { state: "unknown", why: "" }])), set = (id, no, since) => { out[id] = { state: no ? "down" : "ok", why: no || "", since }; };
@@ -71,7 +72,7 @@ async function look(s, now) {
       let f = await ask(s, url); if ([400, 403, 405, 501].includes(f.status)) f = await ask(s, url, 1, "GET", { range: "bytes=0-0" });   // manche Server lehnen HEAD ab
       set("client", f.no ? "Datei: " + f.no : "");
     })(),
-    (async () => { const a = await ask(s, s.hub + "/api/acct/me", 1e5), j = readJson(a); if (!(j && j.on === false && j.off === true)) set("login", a.no || (j && j.on === true ? "" : "unerwarteter Inhalt")); })(),   // abgeschaltet ist gewollt
+    (async () => { const a = await ask(s, s.hub + "/api/acct/me", 1e5), j = readJson(a); if (j && j.on === false && j.off === true) out.login = OFF; else set("login", a.no || (j && j.on === true ? "" : "unerwarteter Inhalt")); })(),
     (async () => {
       const a = await ask(s, s.hub + "/api/status", 1e6), j = readJson(a); if (a.no || !j || !Array.isArray(j.parts) || !j.parts.length) return set("api", a.no || "unerwarteter Inhalt");
       set("api", ""); for (const p of j.parts) if (p && typeof p === "object") judge(p, out, now);
@@ -97,10 +98,10 @@ function judge(p, out, now) {
     // Schwankt der Wert um die Grenze, soll nicht jedes Mal ein Issue auf- und zugehen: beendet ist es erst mit etwas Abstand
     if (p.code === "full") set("full", Number.isFinite(p.pct) ? `zu ${Math.round(p.pct)} Prozent belegt` : "mindestens 80 Prozent belegt"); else if (Number.isFinite(p.pct) && p.pct < 78) set("full", "");
   }
-  if (p.id === "chat" && (p.code === "ok" || p.code === "no_key")) set("chat", p.code === "ok" ? "" : "nimmt keine Fragen an");   // abgeschaltet ist gewollt, ohne Datenbank eine Folge
+  if (p.id === "chat") { if (p.code === "off") out.chat = OFF; else if (p.code === "ok" || p.code === "no_key") set("chat", p.code === "ok" ? "" : "nimmt keine Fragen an"); }   // ohne Datenbank ist es eine Folge
   if (p.id === "bot" && (p.code === "ok" || p.code === "silent")) set("bot", p.code === "ok" ? "" : "kein Lebenszeichen seit mindestens 12 Minuten");
-  if ((p.id === "srv_gl" || p.id === "srv_jp") && (p.state === "ok" || p.state === "down")) {
-    if (p.state === "ok") set(p.id, ""); else if (from !== null && now - from >= SERVER_MIN) set(p.id, "nimmt keine Verbindungen an");
+  if (p.id === "srv_gl" || p.id === "srv_jp") {
+    if (p.code === "none") out[p.id] = OFF; else if (p.state === "ok") set(p.id, ""); else if (p.state !== "down") return; else if (from !== null && now - from >= SERVER_MIN) set(p.id, "nimmt keine Verbindungen an");
   }
   if (p.id === "sim" && p.state !== "unknown") set("sim", p.code === "differs" ? "Kern, CC-Seite, Peak-Seite und Bot haben nicht dieselbe Version" : "");
   if (p.id === "err") { if (p.code === "many") set("err", Number.isFinite(p.n) ? `${Math.round(p.n)} in den letzten 24 Stunden` : "mehr als sonst in den letzten 24 Stunden"); else if (Number.isFinite(p.n) && p.n < 10) set("err", ""); }
@@ -171,11 +172,11 @@ function github(s, sleep) {
     }
   }
   /** Erst schließen und das Ende festhalten, dann der Kommentar: so kommt er auch nach einem Abbruch nie zweimal. */
-  async function finish(x, now, end = now) {
+  async function finish(x, now, end = now, what = TEXT[x.id][1]) {
     const ende = Math.max(x.since, Math.floor(end)), took = duration(ende - x.since), body = x.body.replace(MARK, `<!-- hub-status:${x.id} seit=${x.since} ende=${ende} -->`);
     if (!x.open) return often("PATCH", `/issues/${x.n}`, { body });   // von Hand geschlossen: nur merken, dass es vorbei ist
     await often("PATCH", `/issues/${x.n}`, { state: "closed", state_reason: "completed", body: x.id === "probe" ? body : body.replace("\n\n@", `\n\nBeendet: ${when(ende)}, Dauer: etwa ${took}.\n\n@`) });
-    await call("POST", `/issues/${x.n}/comments`, { body: x.id === "probe" ? TEXT.probe[1] : `${TEXT[x.id][1]} Dauer: etwa ${took} (${when(x.since)} bis ${day(x.since) === day(ende) ? clock(ende) + " Uhr" : when(ende)}).` }).catch(() => null);   // die Dauer steht auch im Issue selbst
+    await call("POST", `/issues/${x.n}/comments`, { body: x.id === "probe" ? TEXT.probe[1] : `${what} Dauer: etwa ${took} (${when(x.since)} bis ${day(x.since) === day(ende) ? clock(ende) + " Uhr" : when(ende)}).` }).catch(() => null);   // die Dauer steht auch im Issue selbst
     return took;
   }
   return { mine, create, finish };
@@ -216,8 +217,8 @@ export async function run(env = process.env, { log = console.log, now = Date.now
     if (unsure.length) say("Unklar, darum unverändert: " + names(unsure) + ".");
     if (only) return 0;
 
-    const close = async (x, end, more = "") => { const took = await gh.finish(x, now(), end);
-      say((x.open ? `Issue #${x.n} geschlossen: ${TEXT[x.id][1]}${x.id === "probe" ? "" : " Dauer: etwa " + took + "."}` : `Issue #${x.n} war schon von Hand geschlossen: ${TEXT[x.id][1]}`) + more); };
+    const close = async (x, end, more = "") => { const what = x.id !== "probe" && latest(x.id)[x.id].off ? "Das ist jetzt abgeschaltet und wird nicht mehr geprüft." : TEXT[x.id][1], took = await gh.finish(x, now(), end, what);
+      say((x.open ? `Issue #${x.n} geschlossen: ${what}${x.id === "probe" ? "" : " Dauer: etwa " + took + "."}` : `Issue #${x.n} war schon von Hand geschlossen: ${what}`) + more); };
     for (const x of known) if (fresh.includes(x.id)) await close(x, over(x, latest(x.id)), " Was jetzt fehlt, ist ein neuer Ausfall.");
     let made = 0;
     for (const id of fresh) {

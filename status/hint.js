@@ -34,8 +34,9 @@
   function hide() { if (box) { box.hidden = true; box.style.display = "none"; } }
 
   async function check() {
-    last = Date.now(); wait = EVERY; let j = null;
-    try { const r = await fetch("/api/status", { credentials: "same-origin" }); j = await r.json(); if (!Array.isArray(j.parts)) j = null; } catch (e) { j = null; }
+    last = Date.now(); wait = EVERY; let j = null; const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15e3);   // nie länger warten als die Seite /status/
+    try { const r = await fetch("/api/status", { credentials: "same-origin", signal: stop.signal }); j = await r.json(); if (!Array.isArray(j.parts)) j = null; } catch (e) { j = null; }
+    clearTimeout(timer);
     if (!j) {   // einmal kann Zufall sein, und ohne Internet liegt es am Gerät
       if (navigator.onLine === false) return;
       if (++misses < 2) wait = AGAIN; else show("down", "Der Status-Dienst antwortet nicht.", "gone");

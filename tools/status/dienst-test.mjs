@@ -173,6 +173,7 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
   }
   const w = world(); await w.beat(FULL); w.later(HOUR); await w.beat({ ...FULL, lost: undefined }); ok(w.log("bot").length === 1, "sagt der Bot nichts über seine Versuche, steht auch nichts im Verlauf: vielleicht war nur die Datenbank weg", w.log("bot"));
   w.later(30 * 24 * HOUR); const t = Date.now(); await w.beat({ ...FULL, lost: Array.from({ length: 1000 }, (_, i) => [t - (999 - i) * 13 * MIN - 1000, 0]) }); ok(w.log("bot").length <= 41 && w.log("bot").at(-1).state === "ok", "der Bot kommt immer nur kurz: der Verlauf bleibt klein", w.log("bot").length);
+  { const { batch } = w.db, most = []; w.env.ACCOUNTS_DB = { ...w.db, batch: l => { most.push(l.length); return batch(l); } }; w.later(30 * 24 * HOUR); const t = Date.now(); const r = await w.beat({ ...FULL, lost: Array.from({ length: 1500 }, (_, i) => [t - (1500 - i) * 7 * MIN, i % 6 < 3 ? 503 : i % 12 < 9 ? 0 : 500]).filter((x, i) => i % 9 > 1) }); ok(r.s === 200 && Math.max(...most) < 45, "auch nach vielen Lücken und Ausfällen höchstens 45 Anweisungen auf einmal (D1 erlaubt 50 je Aufruf)", [r, most]); w.env.ACCOUNTS_DB = w.db; }
 }
 { // Bis sich der Bot nach einem Ausfall der Datenbank wieder meldet, hat schon jemand nachgesehen und einen Wechsel eingetragen
   const w = world(); await w.beat(FULL); await w.get(); w.later(5 * HOUR); w.fail.size = 352e6; await w.get(); const now = Date.now(); w.later(2 * MIN); await w.beat({ ...FULL, lost: lost(5 * HOUR, 0, 503) }); const l = w.log("db"), s = await w.get();
