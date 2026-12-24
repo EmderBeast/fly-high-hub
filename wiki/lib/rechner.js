@@ -155,9 +155,10 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   let shown = []; // die Zeilen, die gerade in der Tabelle stehen
   function renderSources(){
     // Ist gerade jemand in der Tabelle, steht er danach wieder in derselben Zeile und Spalte. Namen können doppelt sein, darum zählt zuerst die Zeile
-    // selbst, dann (ein anderes Fenster hat die Liste geändert) die nächste mit demselben Inhalt, dann ein Name, den es nur einmal gab
+    // selbst. Hat ein anderes Fenster die Liste geändert: dieselbe Stelle, wenn sie gleich lang ist, sonst die nächste mit demselben Inhalt,
+    // sonst ein Name, den es nur einmal gab
     const tb = $('srcBody'), a = tb.contains(document.activeElement) ? document.activeElement : null, at = a && a.dataset.k, n0 = a ? [...tb.children].indexOf(a.closest('tr')) : -1, was = shown[n0], js = JSON.stringify(was), one = !!was && shown.filter(s=>s.name===was.name).length===1;
-    const to = !at || !was ? -1 : [s=>s===was, s=>JSON.stringify(s)===js, s=>one && s.name===was.name].reduce((r,f)=>r>-1 ? r : S.sources.reduce((b,s,i)=>f(s) && (b<0 || Math.abs(i-n0)<Math.abs(b-n0)) ? i : b, -1), -1);
+    const to = !at || !was ? -1 : [s=>s===was, (s,i)=>i===n0 && s.name===was.name && S.sources.length===shown.length, s=>JSON.stringify(s)===js, s=>one && s.name===was.name].reduce((r,f)=>r>-1 ? r : S.sources.reduce((b,s,i)=>f(s,i) && (b<0 || Math.abs(i-n0)<Math.abs(b-n0)) ? i : b, -1), -1);
     tb.innerHTML = ''; shown = S.sources.slice();
     S.sources.forEach((s,i)=>{
       const tr = document.createElement('tr');
