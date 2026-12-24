@@ -1,7 +1,7 @@
 // "Gacha math": node tools/video/gen/gacha.cjs [YYYY-MM-DD] > tools/video/videos/gacha-<date>.json
-// Regeln wie im Wiki-Gacha-Rechner (wiki/index.html MODELS + PULL_COST, aus cardlotteryconfig/cumulativeruleconfig); hier exakt ausgerechnet.
+// Regeln wie im Wiki-Gacha-Rechner (wiki/lib/rechner.js MODELS + PULL_COST, aus cardlotteryconfig/cumulativeruleconfig); hier exakt ausgerechnet.
 const fs = require("fs"), path = require("path"); const HUB = path.resolve(__dirname, "../../..");
-const src = fs.readFileSync(path.join(HUB, "wiki/index.html"), "utf8");
+const src = fs.readFileSync(path.join(HUB, "wiki/lib/rechner.js"), "utf8");
 const COST = +src.match(/const PULL_COST = (\d+)/)[1];
 const mm = (k) => { const m = src.match(new RegExp(k + ":\\s*\\{ base: ([\\d.]+),\\s*start: (\\d+), add: ([\\d.]+),\\s*cap: (\\d+) \\}")); return { base: +m[1], start: +m[2], add: +m[3], cap: +m[4] }; };
 const SP = mm("feat"), SSR = mm("ssr");

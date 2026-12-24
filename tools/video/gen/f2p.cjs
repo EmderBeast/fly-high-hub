@@ -1,7 +1,7 @@
 // "Complete F2P guide": node tools/video/gen/f2p.cjs [YYYY-MM-DD] > tools/video/videos/f2p-<date>.json
-// Quellen: wiki/index.html (Diamanten-Rechner preset(): übliche Einnahmen eines aktiven Spielers; Gacha MODELS/PULL_COST), wiki/lib/release.js (SP-Takt), cc/index.html BEST_WHY JP (wer in allen Bestteams steckt).
+// Quellen: wiki/lib/rechner.js (Diamanten-Rechner preset(): übliche Einnahmen eines aktiven Spielers; Gacha MODELS/PULL_COST), wiki/lib/release.js (SP-Takt), cc/index.html BEST_WHY JP (wer in allen Bestteams steckt).
 const fs = require("fs"), path = require("path"); const HUB = path.resolve(__dirname, "../../..");
-const src = fs.readFileSync(path.join(HUB, "wiki/index.html"), "utf8");
+const src = fs.readFileSync(path.join(HUB, "wiki/lib/rechner.js"), "utf8");
 const pre = src.match(/function preset\(\)\{[\s\S]*?return (\[[\s\S]*?\]);\n/)[1];
 const FREQ = { D: 1, W: 7, B: 14, M: 365.25 / 12 }, SRC = [];
 pre.replace(/([DWBM])\('([^']+)',(\d+)(,1)?\)/g, (_, f, n, a, v) => SRC.push({ f, n, a: +a, v: !!v, day: +a / FREQ[f] }));

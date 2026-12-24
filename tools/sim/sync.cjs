@@ -212,6 +212,11 @@ function run(mode) {
       catch (e) { console.log(`  ACHTUNG: node ${f} schlug fehl, bitte von Hand laufen lassen (${String(e.message).split('\n')[0]})`); }
     }
   }
+  // wiki/lib/werte.js ist ein kleiner Auszug aus wiki/lib/engine.js und geht mit dem Kern mit
+  if (write && fs.existsSync(path.join(ROOT, 'tools/wiki/leicht.cjs'))) {
+    try { console.log('  ' + execFileSync(process.execPath, [path.join(ROOT, 'tools/wiki/leicht.cjs')], {cwd: ROOT, encoding: 'utf8'}).trim().replace(/\n/g, '\n  ')); }
+    catch (e) { console.log(`  ACHTUNG: node tools/wiki/leicht.cjs schlug fehl, bitte von Hand laufen lassen (${String(e.message).split('\n')[0]})`); }
+  }
   if (mode === 'check' && bad) {
     console.log(`\n${bad} Stelle(n) weichen vom Kern ab. Nicht von Hand angleichen: Kern im Simulator-Repo ändern, dann\n  node tools/sim/sync.cjs --from <Simulator-Repo>\nWurde nur eine Stelle von Hand geändert: Änderung ins Simulator-Repo bringen oder mit --write zurücksetzen.`);
     process.exit(1);
