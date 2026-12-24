@@ -22,13 +22,6 @@
 /clubcontest /club-contest/ 301
 /coach /coaches/ 301
 /collection /collections/ 301
-/characters/:name /players/:name 301
-/character/:name /players/:name 301
-/player/:name /players/:name 301
-/memory/:name /memories/:name 301
-/bond/:name /bonds/:name 301
-/school/:name /schools/:name 301
-/banner/:name /banners/:name 301
 # Nummer aus dem Spiel → Seite (so können Bot, Client und App ohne Namensliste verlinken)
 /players/5001 /players/shoyo-hinata-sakura/ 301
 /players/5003 /players/kenma-kozume-sakura/ 301
@@ -390,3 +383,11 @@
 /bonds/1263 /bonds/sun-and-moon-halloween-jazz/ 301
 /bonds/1264 /bonds/winter-break-sakusa-komori/ 301
 /bonds/1265 /bonds/winter-sports-ojiro-sugawara/ 301
+# Mit Platzhalter, immer zuletzt: davor stehen die festen, sonst zählen sie zu den höchstens 100 beweglichen
+/characters/:name /players/:name 301
+/character/:name /players/:name 301
+/player/:name /players/:name 301
+/memory/:name /memories/:name 301
+/bond/:name /bonds/:name 301
+/school/:name /schools/:name 301
+/banner/:name /banners/:name 301
