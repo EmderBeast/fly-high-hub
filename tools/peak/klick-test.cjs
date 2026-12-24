@@ -79,6 +79,8 @@ let bad = 0; const ok = (x, t) => { if (!x) bad++; console.log((x ? 'ok   ' : 'F
 
   const top = async () => {
     const p = await seite(PC, {'peak.tab': '"match"', 'peak.prof': '"best"', 'peak.pool': '"japan"', 'peak.best': '{"mode":"atk","pool":"global","spec":"power"}'}); await p.evaluate(() => { const S = HFH.peakGearApi.S; S.prof = 'best'; HFH.peakGearApi.render(); });
+    // das erste Fenster holt sich zuerst den Teil der Meta-Seite (HFH.teil) und geht dann auf
+    await p.evaluate(() => document.querySelector('[data-bwhy^="global:"]').click()); await p.waitForSelector('#pmodal .pk-wr b'); await p.evaluate(() => { document.querySelector('#pmodal').innerHTML = ''; });
     // welches Team der Reiter zeigt, sagt die Reihe im Fenster selbst (data-mukey, derselbe Schlüssel wie in der Meta-Liste)
     const r = await p.evaluate(() => { const M = PEAK_META, mittel = glob => { const dj = M.def.map((c, j) => j).filter(j => !M.def[j].hist && (!glob || M.def[j].global)), auto = {}; for (const x of M.resAuto) if (dj.includes(x[1])) (auto[x[0]] = auto[x[0]] || []).push(x[2]);
         return Object.fromEntries(Object.entries(auto).map(([i, l]) => [i, Math.round(100 * l.reduce((a, b) => a + b, 0) / l.length)])); }, gl = mittel(true), jp = mittel(false), out = [];

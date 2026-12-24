@@ -105,6 +105,8 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
       await p.goto(`${BASE}/index.html#more`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
       if (!(await p.$('#bar .dd[data-a="more"] a[href="/client/download/"]'))) errs.push('menu entry missing');
       if (!(await p.$('#area a.card[href="/client/download/"]'))) errs.push('overview card missing');
+      // Statusseite (24.12.2026): steht genauso im Menü, in der Übersicht und unter "#status"
+      if (!(await p.$('#bar .dd[data-a="more"] a[href="/status/"]')) || !(await p.$('#area a.card[href="/status/"]'))) errs.push('status page missing in menu or overview');
       const hd = await p.evaluate(() => [...document.querySelectorAll('#top > *')].filter(e => !e.hidden).map(e => e.id || e.className).join(' '));
       if (!/dcBtn.*acctBtn$/.test(hd)) errs.push('header order: ' + hd);
       const lbl = await p.evaluate(() => [document.getElementById('dcLbl').textContent, document.querySelector('#acctBtn .lg').textContent].join(' | '));
@@ -113,6 +115,7 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
       const first = await p.evaluate(() => { const e = document.querySelector('#hfhs-list [role="option"]'); return e ? e.textContent : ''; });
       if (!/HFH Client/.test(first)) errs.push('search "client": first hit is ' + JSON.stringify(first.slice(0, 60)));
       await p.keyboard.press('Enter'); await p.waitForURL('**/client/download/', { timeout: 15000 });
+      await p.goto(`${BASE}/index.html#status`, { waitUntil: 'load', timeout: 60000 }); await p.waitForURL('**/status/', { timeout: 15000 });
       await p.goto(`${BASE}/index.html#client`, { waitUntil: 'load', timeout: 60000 }); await p.waitForURL('**/client/download/', { timeout: 15000 });
       // Ältere Versionen (17.12.2026): Tabelle mit mindestens einer Zeile, nur Versionen ab 1.2.10
       const old = await p.evaluate(() => [...document.querySelectorAll('#oldTab tbody tr td.v')].map(e => e.textContent));

@@ -35,7 +35,7 @@ Stand 23.12.2026. Alle drei Produkte nehmen dieselben Werte aus **`hub/tokens.js
 
 ## Seitenkopf im Hub (`hub/pagehead.js`)
 
-Jede Seite im Rahmen beginnt gleich: Name mit Schrägstrichen, ein Satz, rechts „Stimmt nicht?“ (`hub/wrong.js`, am Handy am Ende der Seite), „So geht's“ (Kurzhilfe aus `guide/guide.js`, sonst das Erklärvideo) und die Schalter der Seite. Name und Satz kommen aus der Seitenliste `R` in `hub/shell.js`, eine neue Seite braucht dafür nichts Eigenes. Die Kurzhilfe ist immer zu, bis jemand sie öffnet. Übersichtsseiten haben eine Hauptkachel (`LEAD` in `hub/shell.js`), CC und Peak gleich aufgebaut. Test: `node tools/hub/seitenkopf-test.cjs`.
+Jede Seite im Rahmen beginnt gleich: Name mit Schrägstrichen, ein Satz, rechts „Stimmt nicht?“ (`hub/wrong-knopf.js`, am Handy am Ende der Seite), „So geht's“ (Kurzhilfe aus `guide/guide.js`, sonst das Erklärvideo) und die Schalter der Seite. Name und Satz kommen aus der Seitenliste `R` in `hub/shell.js`, eine neue Seite braucht dafür nichts Eigenes. Die Kurzhilfe ist immer zu, bis jemand sie öffnet. Übersichtsseiten haben eine Hauptkachel (`LEAD` in `hub/shell.js`), CC und Peak gleich aufgebaut. Test: `node tools/hub/seitenkopf-test.cjs`.
 
 ## Bausteine im Hub (`hub/theme.css`)
 
