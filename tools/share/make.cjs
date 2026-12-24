@@ -40,8 +40,9 @@ function page(tab, pg, title, img) {
 (async () => {
   const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 1200, height: 630 }, locale: 'en-US', timezoneId: 'Europe/Berlin' });
   const out = path.join(ROOT, 'img', 'share'); fs.mkdirSync(out, { recursive: true });
-  // ONLY=pot,scan: nur diese Apps neu erzeugen
+  // ONLY=pot,scan: nur diese Apps neu erzeugen. BILDER=1: nur die Bilder neu, die Seiten bleiben (nach einer Änderung am Aussehen; Titel und Beschreibung vieler Seiten sind von Hand geschrieben)
   for (const tab of Object.keys(PAGES).filter(t => !process.env.ONLY || process.env.ONLY.split(',').includes(t))) for (const pg of PAGES[tab]) {
+    if (process.env.BILDER && !fs.existsSync(path.join(ROOT, tab, pg, 'index.html'))) continue;
     const p = await c.newPage(); let title = pg;
     try {
       await p.goto(`${BASE}/index.html#${tab}/${pg}`); await p.waitForTimeout(tab === 'wiki' ? 3500 : 6000);
@@ -49,7 +50,7 @@ function page(tab, pg, title, img) {
       if (f) title = await f.evaluate((i) => { const nav = document.querySelector('.snav'); const bs = nav ? [...nav.querySelectorAll('button')].filter((b) => !b.id || /^tab/.test(b.id)).filter((b) => !/ld-btn|(^| )sw( |$)|snav-tut/.test(b.className)) : []; return bs[i] ? [...bs[i].childNodes].filter((n) => !(n.classList && n.classList.contains('ic'))).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim() : ''; }, PAGES[tab].indexOf(pg)) || pg;
       await p.screenshot({ path: path.join(out, `${tab}-${pg}.jpg`), type: 'jpeg', quality: 78 });
     } catch (e) { console.log('fail', tab, pg, e.message); }
-    await p.close();
+    await p.close(); if (process.env.BILDER) continue;
     fs.mkdirSync(path.join(ROOT, tab, pg), { recursive: true });
     fs.writeFileSync(path.join(ROOT, tab, pg, 'index.html'), page(tab, pg, title, `/img/share/${tab}-${pg}.jpg`));
     console.log(tab, pg, title);
