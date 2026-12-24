@@ -66,8 +66,9 @@ const A = konto(1, 1766300000000, [3, 3, 3, 5], EINS, ZWEI, 9), B = konto(2, 176
   await cc(); await p.evaluate(() => { const A = HFH.ccApi(), l = A.S.accounts, rest = l.list.find(a => a.id !== "b2").id; A.switchAccount(rest); l.list = l.list.filter(a => a.id !== "b2"); l.list.push({ id: "b2", name: "Neu" }); l.data.b2 = A.newAccountProfile(); A.saveAccounts(); A.switchAccount("b2"); });
   o = await sparen(); ok(o && !o.peak && !o.cc, "gelöscht und ein neuer Account mit derselben Nummer: keine Aufstellungen vom gelöschten", o);
   const auf = await c.newPage(); await auf.goto(BASE + "/me/index.html#save"); await auf.waitForFunction(() => window.__o);   // der Sparplan ist schon offen, während übernommen wird
-  await cc(); await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), A); await auf.waitForTimeout(400);
-  o = await auf.evaluate(() => window.__o); ok(wie(o, EINS, ZWEI, 14), "offener Sparplan in einem zweiten Tab: zieht nach der Übernahme mit", o);
+  await cc(); await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), A);
+  for (let i = 0; i < 60; i++) { o = await auf.evaluate(() => window.__o); if (wie(o, EINS, ZWEI, 14)) break; await auf.waitForTimeout(100); }
+  ok(wie(o, EINS, ZWEI, 14), "offener Sparplan in einem zweiten Tab: zieht nach der Übernahme mit", o);
 
   await lege("hfh:konto:cap", B);   // „In Peak laden“: Peak hat seinen Teil schon übernommen, der CC-Simulator war noch nicht offen
   o = await sparen(); ok(wie(o, EINS, ZWEI, 14), "ein Mitschnitt vom anderen Account wartet noch auf den CC-Simulator: nichts mischen", o);
