@@ -29,6 +29,7 @@
   .tag.n { background: #5b3a0c; } .tag.u { background: #6b4a12; } .tag.l { background: #14505c; } .tag.w { background: #5a1f2a; } .tag.r { background: #27375e; } .tag.b { background: #1d4d3c; } .tag.m { background: #432a5e; }
   .dots { letter-spacing: 2px; color: var(--mute); } .dots b { color: var(--ok); } .done { color: var(--ok); font-weight: 700; }
   .hint { color: #f5b942; font-size: 13px; }
+  .hint.imp { color: #ff8a80; font-weight: 600; }
   .sub { color: var(--mute); font-size: 13px; } .pts { color: var(--hot); font-weight: 700; }
   .note { border-left: 3px solid var(--hot); padding-left: 10px; }
   ol { margin: 0; padding-left: 20px; color: var(--soft); } li { margin: 3px 0; }
@@ -119,17 +120,24 @@
     f: 'No test has to be played against friends for everyone. For a card you do not own, only a friend match works: the HFH Client marks those.' };
   const whereNote = (it) => (WHERE_WHY[it.why || ''] || WHERE_WHY['']) + (it.wn ? ` Seen so far: in ${it.wn[2]} of ${it.wn[3]} Club Contest matches with this card on court, in ${it.wn[0]} of ${it.wn[1]} friend matches.` : '')
     + (it.wh === 'cc' || it.wh === 'bc' ? ' A try in Club Contest uses one of your plays of the day.' : '');
+  // wichtigste Tests (it.imp, tools/tests/wichtig.cjs): welches Bestteam hängt daran?
+  const SP = { receive: 'Receive', power: 'Power', quick: 'Quick', block: 'Block' };
+  const teamName = id => { const [mode, reg, what, neu] = String(id || '').split(':'), where = reg === 'jp' ? 'Japan' : 'Global';
+    return mode === 'peak' ? `best ${where} Peak ${what === 'a' ? 'attack' : 'defense'} team` : `${neu ? 'new ' : ''}best ${where} Club Contest team against ${SP[what] || what}`; };
+  const impNote = (it) => { const t = String(it.imp.team), seen = ((it.base || {}).gl || 0) + ((it.base || {}).jp || 0) + (n[it.k] || 0);
+    return `Important: in the simulator the ${teamName(t)} ${t.startsWith('peak') ? 'wins ' + it.imp.loss + ' points less often' : 'loses ' + it.imp.loss + ' % of its score'} without this, and ${seen ? 'only ' + seen + (seen === 1 ? ' match has' : ' matches have') : 'no real match has'} shown it yet.`; };
   function rows() {
     const s = server(), need = L.need, kind = $('#kind').value, where = $('#where').value, text = $('#q').value.trim().toLowerCase();
     let list = L.items.filter(it => avail(it, s)).map(it => ({ it, h: have(it, s) }));
     const open = list.filter(x => x.h < need).length;
     list = list.filter(x => (filter === 'all' || (filter === 'done' ? x.h >= need : x.h < need)) && (filter !== 'wanted' || x.it.w) && (!kind || x.it.t === kind) && fits(x.it, where) && (!text || (x.it.nm + ' ' + x.it.ti).toLowerCase().includes(text)));
-    list.sort((a, b) => (a.h >= need) - (b.h >= need) || (b.it.w || 0) - (a.it.w || 0) || b.it.pts - a.it.pts || a.it.nm.localeCompare(b.it.nm));
+    const rank = it => it.imp ? it.imp.n : 1e9;
+    list.sort((a, b) => (a.h >= need) - (b.h >= need) || rank(a.it) - rank(b.it) || (b.it.w || 0) - (a.it.w || 0) || b.it.pts - a.it.pts || a.it.nm.localeCompare(b.it.nm));
     $('#count').textContent = `${s.name}: ${open} open tests, ${list.length} shown.`;
     const closed = ccClosed();
     $('#rows').innerHTML = list.slice(0, shown).map(({ it, h }) => { const d = h >= need, left = Math.min(h, need), cc = d ? '' : ccNote(it, closed);
       const hint = (t) => (L.hints || {})[t] || (L.hints2 || {})[t];
-      return `<tr${!d && it.cc && closed ? ' class="locked"' : ''}><td><b>${esc(it.nm)}</b> <span class="sub">${esc(it.r || '')}</span><br><span class="sub">${esc(it.ti)}${it.p && it.t !== 'r' ? ' · ' + esc(it.p) : ''}</span> <span class="tag ${({ cc: 'n', bc: 'n', f: 'l', bf: 'l' })[it.wh] || 'r'}" title="${esc(whereNote(it))}">${esc(WHERE[it.wh || ''])}</span>${(it.how || hint(it.t)) && !d ? '<br><span class="hint">' + esc(it.how || hint(it.t)) + '</span>' : ''}${cc ? '<br><span class="hint">' + esc(cc) + '</span>' : ''}${it.wh && !d ? '<br><span class="hint">' + esc(whereNote(it)) + '</span>' : ''}</td>
+      return `<tr${!d && it.cc && closed ? ' class="locked"' : ''}><td><b>${esc(it.nm)}</b> <span class="sub">${esc(it.r || '')}</span><br><span class="sub">${esc(it.ti)}${it.p && it.t !== 'r' ? ' · ' + esc(it.p) : ''}</span> <span class="tag ${({ cc: 'n', bc: 'n', f: 'l', bf: 'l' })[it.wh] || 'r'}" title="${esc(whereNote(it))}">${esc(WHERE[it.wh || ''])}</span>${it.imp && !d ? '<br><span class="hint imp">' + esc(impNote(it)) + '</span>' : ''}${(it.how || hint(it.t)) && !d ? '<br><span class="hint">' + esc(it.how || hint(it.t)) + '</span>' : ''}${cc ? '<br><span class="hint">' + esc(cc) + '</span>' : ''}${it.wh && !d ? '<br><span class="hint">' + esc(whereNote(it)) + '</span>' : ''}</td>
         <td class="h"><span class="tag ${it.t}">${esc(L.kinds[it.t] || it.t)}</span>${it.w ? ' <span class="tag w">wanted</span>' : ''}</td>
         <td class="n">${d ? '<span class="sub">done</span>' : `<span class="pts">${h > 0 ? Math.ceil(it.pts * L.half) : it.pts}</span> <span class="sub">pts</span>`}</td>
         <td class="n">${d ? '<span class="done">✓ confirmed</span>' : `<span class="dots"><b>${'●'.repeat(left)}</b>${'○'.repeat(need - left)}</span>${wait[it.k] ? `<br><span class="sub">${wait[it.k]} waiting for check</span>` : ''}`}</td></tr>`; }).join('') || `<tr><td colspan="4">${esc((!kind && !text && NONE[where]) || 'Nothing in this view.')}</td></tr>`;

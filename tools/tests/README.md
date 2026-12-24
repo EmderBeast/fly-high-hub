@@ -6,6 +6,7 @@ eine Liste: was ist je Spielserver schon in echten Matches gesehen worden, was n
 | Datei | Aufgabe |
 |---|---|
 | `build.cjs` | baut `client/tests/list.json` aus `wiki/lib/hfh-data.js`, `herkunft.js`, `release.js` (nur SSR/UR/SP, Punkte, Server, Rollen-Stufen). Läuft auch als Action `tests-list.yml`. |
+| `wichtig.cjs` | misst, wie viel die besten Teams (CC, Peak) verlieren, wenn ein noch nicht belegter Effekt fehlt; schreibt `wichtig.json`. `build.cjs` setzt die 30 größten nach oben (60 bis 100 Punkte, `imp`, "TOP −x%" vor dem Namen). Nach neuen Bestteams oder einem neuen Simulator-Stand neu laufen lassen (ca. 12 Minuten auf 4 Kernen). `wichtig-teams.json`: zusätzliche CC-Teams, die noch nicht auf der CC-Seite stehen. |
 | `client/tests/scan.cjs` | (liegt bei der Seite, damit der Bot sie laden kann) liest ein hochgeladenes Match (.jsonl, anonymisiert) und nennt die Schlüssel, die darin gewirkt haben (`c5501:S3`, `c5501:S3:bench`, `b1001`, `m221110`). Der Discord-Bot holt sich diese Datei. |
 | `base.json` | Grundstock: in wie vielen von Emders eigenen Matches jeder Schlüssel gesehen wurde, getrennt `[Global, Japan]`. Nur Zählungen. Erzeugt auf dem PC, siehe "Grundstock neu zählen". |
 | `idmap.json` | Skill- und Buff-Nummern, deren Teil (S1-S4, R2, R4) nicht dem Ziffernmuster folgt, laut Spieltabellen. Steht wortgleich in `scan.cjs` (der Bot lädt nur diese eine Datei); der Test vergleicht beide. |
