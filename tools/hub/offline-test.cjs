@@ -80,7 +80,8 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   // die Adresse oben gilt weiter: Team-Link (auch nach „Neu laden“ in der Leiste), CC-Meta, eine Karte, deren Merker in der Zwischenzeit abgelaufen ist
   const zurueck = async (adresse, dazwischen) => {
     await c.close(); c = await neu(); p = await c.newPage(); await p.goto(BASE + "/#scan/team"); await p.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); await c.setOffline(true);
-    await p.goto(BASE + adresse).catch(() => {}); const weg = await warte(erklaert); if (dazwischen) await dazwischen(); await c.setOffline(false); return weg && await warte(async () => (await rahmen()).length > 300 && !/not saved/.test(await rahmen()) && !await skelett(), 15000);
+    await p.goto(BASE + adresse).catch(() => {}); const weg = await warte(erklaert); if (dazwischen) await dazwischen(); await c.setOffline(false); const da = weg && await warte(async () => (await rahmen()).length > 300 && !/not saved/.test(await rahmen()) && !await skelett(), 15000);
+    if (!da) console.log(`       (${adresse}: ohne Netz ${weg ? "erklärt" : "nicht erklärt"}, danach ${(await rahmen()).length} Zeichen: ${(await rahmen()).replace(/\s+/g, " ").slice(0, 120)})`); return da;
   };
   const quelle = () => p.evaluate(() => document.querySelector("#main iframe.on").src);
   ok(await zurueck("/?team=zTEST#peak/lineup", async () => { await p.evaluate(() => { const k = [...document.querySelectorAll("button")].find(e => /^Reload/.test(e.title || e.getAttribute("aria-label") || e.innerText)); if (k) k.click(); }); await warte(erklaert); }) && /\?team=zTEST/.test(await quelle()), "ein Team-Link für Peak überlebt „Neu laden“ ohne Netz", await quelle());
