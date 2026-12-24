@@ -4,7 +4,7 @@
    Jedes Gewicht wird ein Byte, je Merkmalsart gibt es eine Stufe (skala). Das kostet keine messbare Stärke und spart drei Viertel der Größe. */
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
-const L = require('./labor.cjs'), { messen, schreib } = require('./vorlagen.cjs'), { O, n } = L, dir = L.ordner(process.argv[2]), ziel = path.resolve(process.argv[3] || path.join(L.ROOT, 'me/finder-modell.js'));
+const L = require('./labor.cjs'), { messen, schreib, form } = require('./vorlagen.cjs'), { O, n } = L, dir = L.ordner(process.argv[2]), ziel = path.resolve(process.argv[3] || path.join(L.ROOT, 'me/finder-modell.js'));
 if (!fs.existsSync(path.join(dir, 'modell.f32')) || fs.statSync(path.join(dir, 'modell.f32')).size !== O.size * 4) { console.error('modell.f32 fehlt oder passt nicht zum Kern: erst lernen (lernen.cjs)'); process.exit(1); }
 const { M, W } = L.arbeitspaket(dir), roh = W.gl, G = {};
 const b64 = q => Buffer.from(q.buffer).toString('base64'), stufe = (a, z, wert) => { let m = 0; for (let j = a; j < z; j++) if (wert(j) !== -9) m = Math.max(m, Math.abs(wert(j))); return +(m / 127 || 1).toPrecision(4); };
@@ -18,7 +18,7 @@ for (const [a, z] of O.arten) {
 }
 
 (async () => {
-  const v = await messen(M), P = Object.assign({ v: 2, stand: new Date().toISOString().slice(0, 10), kern: L.kern() }, M, { vor: v.vor, vorKennung: v.kennung, G, W: { grund: +grund.toFixed(4), skala, w: b64(q) } });
+  const v = await messen(M), P = Object.assign({ v: 2, stand: new Date().toISOString().slice(0, 10), kern: L.kern(), form: form() }, M, { vor: v.vor, vorKennung: v.kennung, G, W: { grund: +grund.toFixed(4), skala, w: b64(q) } });
   schreib(ziel, P); const text = fs.readFileSync(ziel), kb = w => Math.round(w / 1024) + ' KB';
   console.log(ziel, kb(text.length), 'übertragen etwa', kb(zlib.brotliCompressSync(text).length), '|', M.pots.length, 'Potential-Sets,', L.REGIONEN.map(r => v.vor[r].reduce((a, w) => a + Buffer.from(w, 'base64').length / 27, 0) + ' Vorlagen ' + r).join(', '));
 })();

@@ -20,13 +20,18 @@
   const typisch = id => { const r = A.card(id)[1]; return r === 'SP' || r === 'UR' ? 4 : r === 'SSR' ? 8 : 14; };   // alle Skill-Stufen zusammen: 4 = eine Kopie, 14 = voll
   // Je Karte die Summe der Skill-Stufen oder der ganze Spieler mit seiner Ausrüstung
   function stand() {
-    const a = art(), ro = mein().roster || {}, o = {};
-    for (const id of K.O) o[id] = a === 'voll' ? 14 : a === 'konto' && K.sk.has(id) ? (ro[id] && ro[id].skill ? Object.assign({}, ro[id], { id: +id }) : K.sk.get(id)) : typisch(id);
+    // Aus dem Simulator zählt nur, wen der Spieler dort eingestellt hat. Unberührte Karten stehen da voll ausgebaut (HFHSave.rosterSk), für sie gilt der Mitschnitt
+    const a = art(), ro = mein().roster || {}, echt = HFHSave.rosterSk(ro, A.D.cards), o = {};
+    for (const id of K.O) o[id] = a === 'voll' ? 14 : a === 'konto' && K.sk.has(id) ? (echt.has(+id) ? Object.assign({}, ro[id], { id: +id }) : K.sk.get(id)) : typisch(id);
     return o;
   }
-  const summe = s => typeof s === 'number' ? s : ['S1', 'S2', 'S3', 'S4'].reduce((a, k) => a + (+s.skill[k] || 0), 0), klasse = s => Math.max(0, Math.min(5, Math.round((summe(s) - 4) / 2)));
+  const summe = s => typeof s === 'number' ? s : ['S1', 'S2', 'S3', 'S4'].reduce((a, k) => a + (+s.skill[k] || 0), 0), 
+    klasse = (id, s) => { const voll = A.card(id)[1] === 'R' ? 9 : 14; return Math.max(0, Math.min(5, Math.round((summe(s) - 4) / (voll - 4) * 5))); };
   // Passt ein altes Ergebnis noch zu den Karten von heute?
-  const zeichen = s => { let h = 5381; for (const id of Object.keys(s).sort((a, b) => a - b)) h = Math.imul(h, 33) ^ (+id * 8 + klasse(s[id])); return (h >>> 0).toString(36); };
+  const zeichen = s => {
+    const m = mein(), t = JSON.stringify([Object.keys(s).sort((a, b) => a - b).map(id => { const q = s[id]; return typeof q === 'number' ? [id, q] : [id, q.lv, q.skill, q.memory, q.pot]; }), m.cheer, m.coll, m.bstar]);
+    let h = 5381; for (let i = 0; i < t.length; i++) h = Math.imul(h, 33) ^ t.charCodeAt(i); return (h >>> 0).toString(36);
+  };
   const woche = () => { const w = K.reg === 'gl' ? A.week() : null, b = w && BOSS.find(b => b[0] === w.opp); return b ? { b, schule: w.school } : null; };
   const wahl = () => lauf ? lauf.b : K.boss || gegner || (woche() || { b: 'receive' }).b;   // K.boss = der Boss-Typ, der im Kasten darüber gewählt ist
   // Mit Aufschlag-Trick kommt ein anderes Team heraus: Beide Ergebnisse werden getrennt gemerkt. Er ist an, solange ihn niemand ausschaltet: Auch die Bestteams der Liste spielen mit ihm
@@ -59,23 +64,25 @@
   const laden = () => Promise.all([skript('finder-kern.js'), skript('finder-modell.js')]);
 
   // ---------------------------------------------------------------- Suche
-  const daten = (reg, b, st) => { const m = mein(); return { reg, b: BOSS.indexOf(b), trick: trick(), karten: A.D.cards, eigene: Object.keys(st).map(Number), stand: st, klasse: Object.fromEntries(Object.keys(st).map(id => [id, klasse(st[id])])), konto: { cheer: m.cheer, coll: m.coll, bstar: m.bstar, karten: [...K.sicher] } }; };
+  const daten = (reg, b, st) => { const m = mein(); return { reg, b: BOSS.indexOf(b), trick: trick(), karten: A.D.cards, eigene: Object.keys(st).map(Number), stand: st, klasse: Object.fromEntries(Object.keys(st).map(id => [id, klasse(id, st[id])])),
+    konto: { cheer: m.cheer, coll: m.coll, bstar: m.bstar, karten: [...K.sicher], leute: m.roster || {} } }; };
   // Platznummern <-> Karten-Nummern: gemerkt wird mit Karten-Nummern, die ändern sich nie
   const inIds = (x, ids) => ({ b: BOSS[x.b], m: ids[x.m], s: x.s.map(i => ids[i]), e: x.e.map(i => ids[i]), r: x.r, li: ids[x.li], lf: x.lf, x: x.x.map(i => ids[i]), g: x.g || 0, z: x.z.length ? [x.z[0], ids[x.z[1]], x.z[2]] : [], f: x.f, a: x.a });
   const inNr = (x, ix) => ({ b: BOSS.indexOf(x.b), m: ix(x.m), s: x.s.map(ix), e: x.e.map(ix), r: x.r, li: ix(x.li), lf: x.lf, x: x.x.map(ix), g: x.g || 0, z: x.z.length ? [x.z[0], ix(x.z[1]), x.z[2]] : [], f: x.f, a: x.a });
+  const weg = l => { if (l.weg) throw new Error('abgebrochen'); };   // nach jedem Warten: Hat inzwischen jemand abgebrochen?
   async function suchen() {
     if (lauf) return;
-    const reg = K.reg, b = wahl(), st = stand(), sig = zeichen(st), k = fach(b), l = lauf = { reg, b, anteil: 0, x: null, punkte: 0, schluss: false }, a = art(); fehler = ''; malen();
+    const reg = K.reg, b = wahl(), st = stand(), sig = zeichen(st), k = fach(b), l = lauf = { reg, b, anteil: 0, x: null, punkte: 0, schluss: false }, a = art(), k0 = K, mit = trick(); fehler = ''; malen();
     let p = null;
     try {
-      await laden(); const F = window.HFHFinder, M = window.HFHFinderModell, tab = F.tabelle(A.D.cards, M.ids), O = F.plan(M.ids.length), ix = id => tab.ix.get(id), nr = L => L.map(ix).filter(i => i != null);
-      p = l.pool = pool(anzahl(), daten(reg, b, st)); await p.bereit; const t0 = Date.now(), lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = st[id] == null ? 5 : klasse(st[id]); });
-      const kader = F.kader(tab, nr([...K.O]), nr(M.bank), M.haupt[reg], trick()), liste = K.liste && K.liste[b[0]] ? F.ausListe(tab, nr(M.bank), BOSS.indexOf(b), K.liste[b[0]]) : null;
+      await laden(); weg(l); const F = window.HFHFinder, M = window.HFHFinderModell, tab = F.tabelle(A.D.cards, M.ids), O = F.plan(M.ids.length), ix = id => tab.ix.get(id), nr = L => L.map(ix).filter(i => i != null);
+      p = l.pool = pool(anzahl(), daten(reg, b, st)); await p.bereit; weg(l); const t0 = Date.now(), lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = st[id] == null ? 5 : klasse(id, st[id]); });
+      const kader = F.kader(tab, nr([...k0.O]), nr(M.bank), M.haupt[reg], mit), liste = k0.liste && k0.liste[b[0]] ? F.ausListe(tab, nr(M.bank), BOSS.indexOf(b), k0.liste[b[0]]) : null;
       const R = await F.rennen({ K: tab, O, W: F.gewichte(M, reg), lv, A: kader, b: BOSS.indexOf(b), dazu: liste ? [liste] : [], helfer: helfer(p), matches: (window.HFHMeFinder.probe || {}).matches || MATCHES, seed: 7, ende: () => l.schluss || Date.now() - t0 > HOECHSTENS * .8,
         melde: f => { l.anteil = Math.max(f.anteil, Math.min(1, (Date.now() - t0) / HOECHSTENS)); l.x = inIds(f.x, M.ids); l.punkte = f.punkte; l.gespielt = f.gespielt; l.teams = f.teams; fortschritt(); } });
-      const fertig = await p.gib('team', { x: R.x });
-      merken(m => { (m[reg] = m[reg] || {})[k] = { sig, art: a, t: Date.now(), x: inIds(R.x, M.ids), punkte: Math.round(R.punkte), n: R.n, genau: +R.genau.toFixed(4), liste: R.dazu ? +(R.punkte / R.dazu - 1).toFixed(4) : null, gespielt: R.gespielt, teams: R.teams, ohne: R.ohne.map(o => [M.ids[o.i], +(Math.exp(o.d) - 1).toFixed(3)]), zeug: fertig.zeug, pruef: fertig.pruef, anteil: +fertig.anteil.toFixed(3),
-        neu: [...K.O].filter(id => A.card(id)[1] !== 'N' && !tab.ix.has(id)) }; });   // Karten, die das Modellpaket noch nicht kennt
+      const fertig = await p.gib('team', { x: R.x }); weg(l);
+      merken(m => { (m[reg] = m[reg] || {})[k] = { sig, art: a, t: Date.now(), x: inIds(R.x, M.ids), punkte: Math.round(R.punkte), n: R.n, genau: +R.genau.toFixed(4), liste: R.dazu ? +(R.punkte / R.dazu - 1).toFixed(4) : null, ohneTrick: !!(liste && liste.a && !mit), gespielt: R.gespielt, teams: R.teams, ohne: R.ohne.map(o => [M.ids[o.i], +(Math.exp(o.d) - 1).toFixed(3)]), zeug: fertig.zeug, pruef: fertig.pruef, anteil: +fertig.anteil.toFixed(3),
+        neu: [...k0.O].filter(id => A.card(id)[1] !== 'N' && !tab.ix.has(id)) }; });   // Karten, die das Modellpaket noch nicht kennt
     } catch (e) { if (!l.weg) { console.warn('Teamsuche', e); fehler = String(e && e.message || e); } }
     if (p) p.ende(); const war = lauf === l && !fehler;
     if (lauf === l) lauf = null;
@@ -116,7 +123,8 @@
     if (e.liste == null || !K.boss) return ''; const d = Math.round(100 * e.liste);
     return `<p class="fvgl">${d >= 3 ? T(`<b>+${d} %</b> gegenüber dem Team aus der Liste, beide mit denselben Werten gespielt.`, `<b>+${d}%</b> over the team from the list, both played with the same values.`)
       : d > -3 ? T('Genauso stark wie das Team aus der Liste. Etwas Besseres geben deine Karten gegen diesen Boss gerade nicht her.', 'As strong as the team from the list. Your cards have nothing better against this boss right now.')
-      : T(`Das Team aus der Liste macht ${-d} % mehr Punkte. Es spielt mit dem Aufschlag-Trick, der hier ausgeschaltet ist.`, `The team from the list scores ${-d}% more. It uses the serve trick, which is switched off here.`)}</p>`;
+      : e.ohneTrick ? T('Das Team aus der Liste macht mehr Punkte. Es spielt mit dem Aufschlag-Trick, der hier ausgeschaltet ist.', 'The team from the list scores more. It uses the serve trick, which is switched off here.')
+      : T('Das Team aus der Liste war hier stärker. Such noch einmal und lass die Suche ganz durchlaufen.', 'The team from the list was stronger here. Search again and let it run to the end.')}</p>`;
   }
   const zeug = e => !(e.zeug || []).length ? '' : `<details class="more fzeug"><summary>${T('Potentials und Memorys', 'Potentials and memories')}</summary><p class="small muted">${T('Eigene Werte stehen drin, wo dein Konto bekannt ist. Bei allen anderen steht, womit die Karte in starken Teams am besten spielt.', 'Your own values where your account is known. For all others: what the card plays best with in strong teams.')}</p>
     <div class="ftab">${e.zeug.map(z => `<div><b>${name(z.id)}</b><span>${esc(z.sets || '–')}</span><span>${esc(z.mem || T('ohne Memory', 'no memory'))}</span></div>`).join('')}</div></details>`;

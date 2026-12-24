@@ -324,7 +324,7 @@
   function saveInputs(srv = P.reg) {   // srv: „Welche SP?“ fragt immer nach Global, das Auswahl-Banner gibt es nur dort
     const { O, n } = owned();
     // Skill-Stufen (Resonanz): aus dem Konto-Mitschnitt, sonst aus "Mein Account" im CC-Simulator
-    const pr = ls.get('hfh-cc-sim-v1:profiles', null), sk = HFHSave.rosterSk(pr && pr.mine && pr.mine.roster);
+    const pr = ls.get('hfh-cc-sim-v1:profiles', null), sk = HFHSave.rosterSk(pr && pr.mine && pr.mine.roster, D.cards);
     let peakF = null, ccF = null;
     const cap = kontoCap || ls.get('hfh:konto:cap:peak', null);
     if (cap && window.HFHKonto && HFHKonto.formations) {

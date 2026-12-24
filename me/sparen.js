@@ -514,11 +514,12 @@
 
   // Skill-Summen aus den Spielern des CC-Simulators ("Mein Account"). "Meine Karten" legt dort Standardspieler an: Level 80, alle Skills voll,
   // ohne Memory und Potentials. Das ist keine Angabe des Spielers, also gelten seine Kopien als unbekannt
-  function rosterSk(ro) {
+  // cards (me/data.js) sagt, welche R sind: Nur die sind mit 2/2/2/3 schon voll
+  function rosterSk(ro, cards) {
     const m = new Map();
     for (const k in ro || {}) {
       const q = ro[k], x = q && (q.skill || q.skills); if (!x) continue;
-      const t = (+x.S1 || 0) + (+x.S2 || 0) + (+x.S3 || 0) + (+x.S4 || 0), voll = L => ['S1', 'S2', 'S3', 'S4'].every((k, i) => !+x[k] || +x[k] === L[i]), std = !q.memory && !q.pot && (+q.lv || 80) === 80 && (voll([3, 3, 3, 5]) || voll([2, 2, 2, 3]));   // so legt „Meine Karten“ sie an, R-Karten gehen nur bis 2/2/2/3
+      const t = (+x.S1 || 0) + (+x.S2 || 0) + (+x.S3 || 0) + (+x.S4 || 0), voll = L => ['S1', 'S2', 'S3', 'S4'].every((k, i) => !+x[k] || +x[k] === L[i]), std = !q.memory && !q.pot && (+q.lv || 80) === 80 && voll(((cards || {})[q.id || k] || [])[1] === 'R' ? [2, 2, 2, 3] : [3, 3, 3, 5]);
       if (t && !std) m.set(+(q.id || k), t);
     }
     return m;

@@ -5,14 +5,14 @@ self.window = self;   // so erwartet es der Kern
 let S = null;         // alles für die laufende Suche
 
 // a = {reg, b, trick: Aufschlag-Trick erlaubt, karten: me/data.js cards, eigene: [ids], stand: {id: Skill-Summe oder ganzer Spieler}, klasse: {id: Klasse im Modell},
-//      konto: {cheer, coll, bstar} aus dem CC-Simulator, karten: [ids], die für die Sammlungs-Bonds zählen}
+//      konto: {cheer, coll, bstar} aus dem CC-Simulator, karten: [ids], die für die Sammlungs-Bonds zählen, leute: {id: Spieler}, wie sie dort stehen}
 async function start(a) {
   const hole = async p => { const r = await fetch('../sim/core/' + p); if (!r.ok) throw new Error(p + ': ' + r.status); return r.json(); };
   const [liste, daten] = await Promise.all([hole('manifest.json'), hole('data/hfh_data.json')]);
   importScripts(...liste.core.map(f => '../sim/core/src/' + f), 'finder-kern.js' + location.search, 'finder-modell.js' + location.search);
   const F = self.HFHFinder, M = self.HFHFinderModell, K = F.tabelle(a.karten, M.ids), O = F.plan(M.ids.length), W = F.gewichte(M, a.reg), B = F.bauer({ HFH: self.HFH, D: self.HFH.loadData(daten) }, M);
   const nr = ids => ids.map(id => K.ix.get(id)).filter(i => i != null), lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = a.klasse[id] == null ? 5 : a.klasse[id]; });
-  const meine = new Set(a.konto.karten), stand = i => a.stand[M.ids[i]] || 14, werte = B.kontoWerte(a.konto, id => { const s = meine.has(id) && a.stand[id]; return s && s.id ? s : s ? { lv: 80 } : null; });
+  const meine = new Set(a.konto.karten), stand = i => a.stand[M.ids[i]] || 14, werte = B.kontoWerte(a.konto, id => meine.has(id) ? a.konto.leute[id] || { lv: 80 } : null);   // so zählt auch der Simulator, egal womit hier gerechnet wird
   S = { a, F, M, K, O, W, B, lv, A: F.kader(K, nr(a.eigene), nr(M.bank), M.haupt[a.reg], a.trick), team: x => B.team(a.reg, x, stand, werte) };
   return { kern: liste.version };
 }

@@ -235,9 +235,9 @@
     const kopf = [...A.M].map(m => [m, W[O.m + m] + W[O.ml + m * 6 + lv[m]] + W[O.mb + m * 4 + b] + W[O.g + (m * 4 + b) * 3]]).sort((p, q) => q[1] - p[1]).slice(0, angreifer);
     // Zwei Sorten Vorschläge: die bekannten Bestteams, auf dieses Konto gebracht, und was das Modell von selbst findet. Die besten zwölf Vorlagen klettern auch noch
     const vor = await helfer.vorlagen(24), zwoelf = vor.slice(0, 12), start = await helfer.klettern([...zwoelf.map(c => ({ x: c.x })), ...kopf.flatMap(([m]) => Array.from({ length: starts }, () => ({ m, seed: Math.floor(rnd() * 1e9) })))]);
+    // dazu = Teams, die mitspielen sollen, weil die Seite sie schon kennt. Sie stehen vorne, damit sie sicher in der ersten Runde sind
+    dazu.filter(x => A.T || !x.a).forEach(x => rein(x, schaetze(K, O, W, x, lv), SM, 1)); const kennt = dazu.map(x => T.get(schluessel(x))).filter(Boolean);
     vor.forEach(c => rein(c.x, c.v, SM, 1)); zwoelf.forEach((c, i) => rein(start[i].x, c.v + start[i].v - c.m, SM, 1)); start.slice(zwoelf.length).sort((p, q) => q.v - p.v).forEach(c => rein(c.x, c.v, SM, 0));
-    // dazu = Teams, die mitspielen sollen, weil die Seite sie schon kennt: So ist das Ergebnis nie schwächer als sie
-    dazu.filter(x => x && (A.T || !x.a)).forEach(x => rein(x, schaetze(K, O, W, x, lv), SM, 1));
     // Alle Vorlagen und die besten Vorschläge spielen zwei Matches: Liegt die Schätzung bei diesem Konto insgesamt zu hoch oder zu niedrig?
     const alleT = [...T.values()], erste = [1, 0].map(a => alleT.filter(c => c.art === a).slice(0, a ? 36 : 24)); await spiele(erste.flat().map(c => ({ c, n: 2 })));
     for (const L of erste) if (L.length) schief[L[0].art] = L.reduce((a, c) => a + mittel(c) - c.p, 0) / L.length;
@@ -251,26 +251,27 @@
     }
     // Schluss: die besten fünf spielen es aus, danach die besten zwei. Angezeigt werden nur diese frischen Matches. Endet die Suche früher (Zeit um, „Reicht mir“),
     // ist auch der Schluss kürzer
-    const fuenf = vorne(5), rest = Math.max(300, Math.min(matches - gespielt, gespielt / 4));
+    const fuenf = [...new Set([...vorne(5), ...kennt])], rest = Math.max(300, Math.min(matches - gespielt, gespielt / 4));
     fuenf.forEach(c => { c.neu = []; }); await spiele(fuenf.map(c => ({ c, n: Math.ceil(rest / 2 / fuenf.length) })));
-    const zwei = fuenf.sort((p, q) => rate(q) - rate(p)).slice(0, 2); await spiele(zwei.map(c => ({ c, n: Math.ceil(rest / 4) })));
+    // Das bekannte Team ist bis zuletzt dabei: So ist das Ergebnis nie schwächer als das, was ohne Suche schon dasteht
+    fuenf.sort((p, q) => rate(q) - rate(p)); const zwei = [...new Set([...fuenf.slice(0, 2), ...kennt])]; await spiele(zwei.map(c => ({ c, n: Math.ceil(rest / 4) })));
     const w = zwei.sort((p, q) => rate(q) - rate(p))[0], n = w.neu.length, punkte = w.neu.reduce((a, v) => a + v, 0) / n, streu = Math.sqrt(w.neu.reduce((a, v) => a + (v - punkte) ** 2, 0) / (n - 1));
     // Was jede Karte bringt: Abstand zum besten Team ohne sie, das mindestens acht Matches hinter sich hat (d in log, negativ = so viel fehlt dann)
     const viel = [...T.values()].filter(c => c.n >= 8), hat = (x, i) => x.li === i || x.s.includes(i) || x.e.includes(i) || x.x.includes(i) || x.z[1] === i, top = rate(w);
     const ohne = [...new Set([...w.x.s, ...w.x.e, w.x.li, ...w.x.x, ...w.x.z.slice(1, 2)])].map(i => { const v = Math.max(...viel.filter(c => !hat(c.x, i)).map(rate)); return { i, d: v - top }; }).filter(o => isFinite(o.d)).sort((p, q) => p.d - q.d);
     // Dieselbe Zahl frischer Matches für das Team, das die Seite schon kannte: Um wie viel ist das gefundene besser?
-    let bekannt = 0; if (dazu[0]) { const R = schluessel(dazu[0]) === schluessel(w.x) ? [w.neu] : await helfer.spielen([{ x: dazu[0], von: 500000, n: Math.max(200, n) }]); bekannt = R[0].reduce((a, v) => a + v, 0) / R[0].length; }
+    let bekannt = 0; if (dazu[0]) { const R = kennt[0] ? kennt[0].neu : (await helfer.spielen([{ x: dazu[0], von: 500000, n: Math.max(200, n) }]))[0]; bekannt = R.reduce((a, v) => a + v, 0) / R.length; }
     return { x: w.x, punkte, n, dazu: bekannt, genau: 1.96 * streu / Math.sqrt(n) / punkte, gespielt, teams: T.size, ohne };   // genau = halbe Breite des 95-%-Bereichs als Anteil
   }
 
   // ---------------------------------------------------------------- Aus Platznummern wird ein vollständiges Team für den Simulator
-  // Skill-Stufen zu einer Summe: erst S4 (Bond-Skill), dann S1, S2, S3, wie es fast alle hochziehen
-  const VERTEILT = { 4: [1, 1, 1, 1], 5: [1, 1, 1, 2], 6: [1, 1, 1, 3], 7: [1, 1, 1, 4], 8: [1, 1, 1, 5], 9: [2, 1, 1, 5], 10: [3, 1, 1, 5], 11: [3, 2, 1, 5], 12: [3, 3, 1, 5], 13: [3, 3, 2, 5], 14: [3, 3, 3, 5] };
+  // Skill-Stufen zu einer Summe: erst S4 (Bond-Skill), dann S1, S2, S3, wie es fast alle hochziehen. R-Karten sind mit 2/2/2/3 voll, alle anderen mit 3/3/3/5
+  const verteilt = (summe, max) => { const v = [1, 1, 1, 1]; let r = summe - 4; for (const i of [3, 0, 1, 2]) { const d = Math.max(0, Math.min(r, max[i] - 1)); v[i] += d; r -= d; } return v; };
   // E = {HFH, D} (Simulator), M = Modellpaket: pots, aus[reg][Platz][Aufgabe] = [Potentials, Memory], haupt[reg][id][Boss] = [[Potentials, Memory, Coach] …], pas, cheer
   // Aufgaben: B bleibt auf dem Feld, S startet und geht, I kommt rein, X nur Bank, L Libero
   function bauer(E, M) {
     const { HFH, D } = E, ch = id => D.charById[id], klon = o => JSON.parse(JSON.stringify(o));
-    const skills = (id, summe) => { const c = ch(id), max = HFH.skillMaxOf(c), v = VERTEILT[summe] || VERTEILT[14], o = {}; ['S1', 'S2', 'S3', 'S4'].forEach((k, i) => { if (c.skills[k]) o[k] = Math.min(max[k], v[i]); }); return o; };
+    const skills = (id, summe) => { const c = ch(id), max = HFH.skillMaxOf(c), v = verteilt(summe || 14, ['S1', 'S2', 'S3', 'S4'].map(k => max[k])), o = {}; ['S1', 'S2', 'S3', 'S4'].forEach((k, i) => { if (c.skills[k]) o[k] = Math.min(max[k], v[i]); }); return o; };
     // stand(Platz) = Summe der Skill-Stufen, {S1..S4} oder ein ganzer Spieler mit eigener Ausrüstung (id, lv, skill, memory, pot). werte = kontoWerte()
     function team(reg, x, stand, werte) {
       const id = i => M.ids[i], spieler = (i, art) => {
