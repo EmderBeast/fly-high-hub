@@ -14779,7 +14779,7 @@ function runSim(why) {
   }
   S.running = true; SKV.run = null; SKV.res = null; renderRunbar();
   const team = simTeam(), cc = JSON.parse(JSON.stringify(S.cc)), N = Math.max(10, Math.min(3000, +S.runs || 100));
-  const acc = {key: JSON.stringify([team, cc]), team, cc, teamName: S.teamName, tab: S.teams[S.cur], asked: why !== 'auto', prev: S.lastAvg || 0, prevS: S.lastAvg && S.lastS && Math.abs(HFHGenau.ci(S.lastS).mean / S.lastAvg - 1) < 1e-9 ? S.lastS : null, scores: [], rallies: 0, pointsUs: 0, pointsOpp: 0, per: {}, sample: null, meta: null, time: 0, blocks: {}, morale: {total: 0, awake: 0, awakenings: 0}, mm: {}, spikes: {n: 0, sum: 0, min: Infinity, max: 0}};
+  const acc = {key: JSON.stringify([team, cc]), team, cc, teamName: S.teamName, ex: !!HFH.istBeispiel && HFH.istBeispiel(S.teams[S.cur]), asked: why !== 'auto', prev: S.lastAvg || 0, prevS: S.lastAvg && S.lastS && Math.abs(HFHGenau.ci(S.lastS).mean / S.lastAvg - 1) < 1e-9 ? S.lastS : null, scores: [], rallies: 0, pointsUs: 0, pointsOpp: 0, per: {}, sample: null, meta: null, time: 0, blocks: {}, morale: {total: 0, awake: 0, awakenings: 0}, mm: {}, spikes: {n: 0, sum: 0, min: Infinity, max: 0}};
   let i = 0; const tok = S.runTok = (S.runTok || 0) + 1;
   // 23.12.2026: Fehler mitten im Lauf: Knopf wieder frei und eine Meldung, statt für immer „Rechnet …“
   const step = () => { try { stepDo(); } catch (e) { console.error(e); S.running = false; renderRunbar(); aiEvalDraw(); toast('Die Simulation ist mit einem Fehler abgebrochen', HFHKlar(e), true); } };
@@ -14830,7 +14830,7 @@ function finish(acc, N) {
   S.resultKey = acc.key;
   renderRunbar(); renderResults(); aiEvalDraw();   // 23.12.2026: der Startknopf des Team Coach blieb sonst gesperrt
   if (acc.asked) { const l = $('#simLine'), b = $('#sbSim'), a = document.activeElement; if (l) l.scrollIntoView({block: 'nearest'}); if (b && (!a || a === document.body)) b.focus({preventScroll: true});
-    if (window.parent !== window) try { const w = window.parent.HFHWin, ex = HFH.istBeispiel(acc.tab); if (w) w(ex ? 'cc_example' : 'cc', ex ? '' : '#simLine', 1); } catch (e) { /* not in the Hub */ } }   // der Knopf war beim Rechnen gesperrt, dabei ging der Fokus verloren
+    if (window.parent !== window) try { const w = window.parent.HFHWin; if (w) w(acc.ex ? 'cc_example' : 'cc', acc.ex ? '' : '#simLine', 1); } catch (e) { /* not in the Hub */ } }   // der Knopf war beim Rechnen gesperrt, dabei ging der Fokus verloren
 }
 // ---------------------------------------------------------------- improvement suggestions (test, 02.11.2026)
 // "Verbesserungen finden" under the result: the page tries changes to the team and ranks them by the gain in the average

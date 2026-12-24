@@ -1472,7 +1472,7 @@
   // Neuladen ist kein Schritt im Verlauf, sonst zeigt das nächste „Zurück“ nur dieselbe Seite noch einmal. Darum lädt sich der Rahmen selbst neu und bekommt
   // keine neue Adresse (src, location.replace): Chrome setzt ihn sonst beim Zurückgehen auf seine alte Seite und die Hülle zieht mit
   function reloadFrame(id) {
-    clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; delete aus[id]; if (cur === id) laden(true);
+    clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; delete aus[id]; delete offen[id]; if (cur === id) laden(true);
     const f = frames[id], w = f.contentWindow;
     // Noch nichts da: erst die hängende Anfrage beenden, sonst fragt Chrome kein zweites Mal. Auf der Fehlerseite des Browsers wirkt reload() nicht (es wirft).
     // Die Adresse bleibt in beiden Fällen (Peak: ?team=…)

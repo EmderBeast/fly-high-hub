@@ -89,6 +89,14 @@ const TAG = 864e5, KARTEN = [5501, 5601, 5401, 5301, 5302, 5303, 5304];
       const o = await open('#cc/lineup', { ls: { 'hfh:own': { v: 1, t: 1, chars: KARTEN } } }), { p } = o, f = await cc(o); await p.evaluate(() => { location.hash = '#me/pick'; }); const m = await o.fr('me'), q = await frage(m, 9000); await eigenes(f); await p.waitForTimeout(700);
       ok(q && await m.$('.hub-hilf') && !await f.$('.hub-hilf') && gezaehlt(p, 'win_cc') === 1, 'im Hintergrund fertig: gezählt, und die Frage auf der offenen Seite bleibt'); await p.evaluate(() => { location.hash = '#cc/lineup'; }); const z = await frage(f, 5000); ok(z && z.in === 'simLine' && !await m.$('.hub-hilf'), 'zurück im Simulator steht sie dort'); await o.c.close();
     },
+    async waehrend() {   // geändert oder neu geladen, bevor jemand das Ergebnis sah
+      const o = await open('#cc/lineup'), { p } = o, f = await cc(o); await f.evaluate(() => { HFH.ccApi().S.runs = 2000; HFH.beispiel(); }); await f.waitForFunction(() => HFH.ccApi().S.running); const lief = await f.evaluate(() => { const A = HFH.ccApi(); A.S.team.slots[1].lv = 61; A.save(); return A.S.running; }); await ergebnis(f); await p.waitForTimeout(700);
+      ok(lief && gezaehlt(p, 'win_cc_example') === 1 && !gezaehlt(p, 'win_cc') && !await merk(p) && !await f.$('.hub-hilf'), 'während der Rechnung geändert: Das Ergebnis gehört noch zum Beispiel'); await o.c.close();
+      // Peak: Die Zeile unter dem Feld steht auch ohne Ergebnis da
+      const z = await open('#peak/lineup'), g = await z.fr('peak'); await g.waitForSelector('#simBtn', { timeout: 30000 }); await z.p.waitForTimeout(800); await z.p.evaluate(() => { location.hash = '#me/banners'; }); await z.fr('me'); await g.evaluate(() => document.querySelector('#simBtn').click()); await g.waitForSelector('.pk-ms-r', { timeout: 60000, state: 'attached' }); await z.p.waitForTimeout(300);
+      const da = gezaehlt(z.p, 'win_peak'); await z.p.evaluate(() => HFHShell.reloadFrames()); await z.p.waitForTimeout(1500); await z.p.evaluate(() => { location.hash = '#peak/lineup'; }); const n = await z.fr('peak'); await n.waitForSelector('.pk-ms', { timeout: 30000 });
+      ok(da === 1 && !await frage(n, 2500), 'nach dem Neuladen im Hintergrund ist das Ergebnis weg, dann fragt auch niemand danach'); await z.c.close();
+    },
     async zwei() {
       const o = await open('#me/pick', { ls: { 'hfh:own': { v: 1, t: 1, chars: KARTEN } } }), { p } = o; const wie = [];
       // ein Besuch = ein Tab. Neu laden ist kein neuer Besuch: Es zählt weder das Ergebnis noch die Frage doppelt
