@@ -18,13 +18,13 @@
     const tr = (a,b) => de() ? a : b;
     const id = () => user()?.id || "";
     const key = () => prefix + id();
-    // The storage can be blocked or full. That must not stop the account window or the logout, and what could not be
-    // written counts until the page is closed.
+    // The storage can be blocked or full. That must not stop the account window or the logout. What could not be written
+    // counts until the page is closed, and the value before it is gone: "on" must not come back after an "off".
     const unwritten = new Map();
     const read = k => { if (unwritten.has(k)) return unwritten.get(k); try { return localStorage.getItem(k); } catch { return null; } };
     const write = (k, v = null) => {
       unwritten.delete(k);
-      try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { unwritten.set(k, v); }
+      try { localStorage.removeItem(k); if (v !== null) localStorage.setItem(k, v); } catch { unwritten.set(k, v); }
     };
     const setting = () => id() && read(key());
     const enabled = () => setting() === "on";
@@ -39,10 +39,10 @@
     }
     function slot() {
       const k = key() + ":slot";
-      let s = read(k);
+      let s = localStorage.getItem(k);
       if (!s) {
         s = "android-" + Array.from(crypto.getRandomValues(new Uint8Array(6)), x => x.toString(16).padStart(2,"0")).join("");
-        write(k, s);
+        localStorage.setItem(k, s);   // no room: throws, or every page would send a new game account
       }
       return s;
     }
@@ -171,6 +171,7 @@
       else ask();
     });
     window.addEventListener("storage", e => {
+      unwritten.delete(e.key);
       if (e.key === key() && !enabled()) { reset(); render(); }
     });
     window.addEventListener("online", send);

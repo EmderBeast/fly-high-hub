@@ -141,7 +141,7 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
 // 24.12.2026, found with the app on an emulator: the account window came after every login in the game although nobody had signed in.
 // It asks by itself once in 30 days per Hub account (or guest); in between the line only stands in the account window.
 {
-  const local = storage(), session = storage(), win = {addEventListener() {}};
+  const local = storage(), session = storage(), heard = {}, win = {addEventListener:(e,f)=>heard[e] = f};
   let now = 1000 * 864e5, user = null, opened = 0, timers = new Map(), nr = 0, watchers = new Set(), looks = new Set(), isOpen = false;
   const doc = {visibilityState:"visible", getElementById:id=>id === "acct" ? {classList:{contains:c=>c === "on" && isOpen}} : null,
     addEventListener:(e,f)=>e === "visibilitychange" && looks.add(f), removeEventListener:(e,f)=>looks.delete(f)};
@@ -307,13 +307,22 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   assert.equal(await login(hub), 0);
   user = {id:"i"}; hub = await page(); count(); sent = posts.length;
   hub.action("android-on"); await tick(); await login(hub);
-  assert.equal(posts.length, sent + 2);
-  assert.equal(posts.at(-1).game_uid, posts.at(-2).game_uid, "the device keeps its number: one game account, not a new one each time");
-  assert.equal(hub.profileKey(cap), "gl:" + posts.at(-1).game_uid);
+  assert.equal(posts.length, sent, "no player ID and no room for the number of this device: it would be a new game account each time");
+  assert.match(hub.html(), /did not work.*Retry/);
+  hub.offer({...cap, t:t++, game_uid:"77"}); await tick();
+  assert.equal(posts.length, sent + 1);
   hub.action("android-off");
   assert.equal(await login(hub), 0, "no thanks counts, too");
   local.setItem = works; hub.action("android-on"); await tick(); await login(hub);
-  assert.equal(posts.length, sent + 3, "there is room again");
+  assert.equal(posts.length, sent + 2, "there is room again");
+  // full once more: turned off stays turned off, also after the page was loaded again
+  local.setItem = () => { throw new Error("full"); };
+  hub.action("android-off"); hub = await page(); await login(hub); count();
+  assert.equal(posts.length, sent + 2);
+  // turned on without room for it, and off in another tab that has room again: this tab stops as well
+  hub.action("android-on"); await tick(); await login(hub); assert.equal(posts.length, sent + 4);
+  const k = "hfh:acct:android:i"; works(k, "off"); heard.storage({key:k}); await login(hub);
+  assert.equal(posts.length, sent + 4);
 
   // a browser that blocks the storage: the account window asks for html() before it opens
   local.getItem = local.setItem = local.removeItem = () => { throw new Error("blocked"); };
