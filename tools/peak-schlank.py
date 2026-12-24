@@ -94,18 +94,18 @@ LADER_A = '<!-- peak-lader: von tools/peak-schlank.py aus tools/peak/lader.js ei
 LADER_Z = '<!-- /peak-lader -->\n'
 LADER_VOR = '</head><body>\n<!doctype html>'       # Ende des ersten Kopfs
 TEILE = {
-    'gleich': ['../com/lib.js', 'comtake.js', 'peak-inv.js'],      # sofort nach der ersten Zeichnung
-    'meta': ['peak-matchups.css', 'peak-why.css', 'peak-up-v3.css', 'peak-bench-why.js', 'peak-hb.js', 'peak-why.js',
+    'gleich': ['../com/lib.js', 'comtake.js', 'peak-inv.js', 'peak-pot-data.js'],      # sofort nach der ersten Zeichnung
+    'meta': ['peak-matchups.css', 'peak-why.css', 'peak-up-v3.css', 'peak-bench-why.js', 'peak-tier-data-v2.js', 'peak-pot-data.js', 'peak-hb.js', 'peak-why.js',
              'peak-fit-data.js', 'peak-fit.js', 'peak-up-v3.js', 'memcond-data.js', 'memwhy.js', 'teamwhy.js'],
-    'tier': ['peak-tier.css', 'peak-tier-look.css', 'memcond-data.js', 'memwhy.js', 'teamwhy.js'],
-    'pot': ['peak-pot.css', 'peak-pot.js'],
+    'tier': ['peak-tier.css', 'peak-tier-look.css', 'peak-tier-data-v2.js', 'peak-pot-data.js', 'memcond-data.js', 'memwhy.js', 'teamwhy.js'],
+    'pot': ['peak-pot.css', 'peak-pot-data.js', 'peak-pot.js'],
     'inv': ['peak-inv.js', 'peak-potread-data.js', 'peak-potread.js'],
     'coach': ['peak-coach.css', 'peak-inv.js', 'peak-coach-run.js', 'peak-coach.js'],
     'bot': ['peak-bot.js'],
     'play': ['peak-play.css', 'data/buff', 'peak-pvpg.js', 'peak-play.js'],
     'rest': ['peak-rest.css'],
 }
-MIT = {'peak-inv.js'}      # läuft trotzdem schon mit der Seite, wenn im Browser ein Inventar liegt (HFH.mit)
+MIT = ['peak-inv.js', 'peak-pot-data.js']      # laufen trotzdem schon mit der Seite (HFH.mit): das Inventar, wenn im Browser eines liegt; die Potentials immer
 BUFF_RE = re.compile(r'^HFH\.BUFF_IMG = (\{[^\n]*\});\n', re.M)
 BUFF_NOTE = '// peak-schlank: HFH.BUFF_IMG (Buff-Bilder des spielbaren Matches) liegt in data/buff.*.js\n'
 LADER_ALT = re.compile(r'<script>/\* 10\.12\.2026: big files that the first view does not need load when they are needed: HFH\.lazy\(file\).*?</script>\n', re.S)
@@ -150,6 +150,8 @@ SEITE = [(VIEW_ALT, VIEW_NEU),
     # ungeduldig zweimal getippt: der zweite Tipp trifft neben das Fenster, das gerade lädt, und soll es nicht schließen
     ("addEventListener('mousedown', e => { if (e.target === e.currentTarget) closeModal(); });\n  if (bindFn) bindFn(el.querySelector('.gw'));",
      "addEventListener('mousedown', e => { if (e.target === e.currentTarget && !e.currentTarget.querySelector('.pk-laden i')) closeModal(); });\n  if (bindFn) bindFn(el.querySelector('.gw'));"),
+    ("function tierHtml() {\n  const T = HFH.PEAK_TIER;\n",
+     "function tierHtml() {\n  const T = HFH.PEAK_TIER;\n  for (const x of T ? T.list : []) x.g = HFH.isGlobal(x.id);   // die gespeicherten Merker sind vom Tag der Berechnung\n"),
     # Vorrat an Bildern: was die Meta-Seite zeigt, kennt nur die Seite selbst
     ("function metaHtml() {\n",
      "// peak-schlank: Bilder auf Vorrat für tools/peak/lader.js, damit ohne Netz nichts fehlt, was früher da war: für die Meta-Seite (sie wurde immer zuerst\n"
@@ -181,12 +183,15 @@ PLAY = [("const saveSettings = () => store.set('settings', settings);\n", "const
      "  sh.querySelector('#shD3').addEventListener('click', async e => {\n"
      "    const b = e.currentTarget, on = !settings.d3, m = M; if (b.disabled) return;\n"
      "    if (on && !HFH.P3D && HFH.lazy) { b.disabled = true; b.textContent = '…';\n"
-     "      // antwortet das Netz nicht, gibt der Knopf nach 20 Sekunden auf; der nächste Versuch fragt neu an\n"
-     "      try { await Promise.race([HFH.lazy('peak-3d.js', d3neu), new Promise((ok, no) => setTimeout(no, 20000))]); } catch (x) { /* Meldung unten */ } b.disabled = false; d3neu = !HFH.P3D;\n"
+     "      // nach 20 Sekunden ohne Antwort ist der Knopf wieder frei und fragt beim nächsten Druck neu an; kommt die Datei doch noch, geht 3D von selbst an\n"
+     "      const uhr = setTimeout(() => { d3neu = true; b.disabled = false; sync3(); toastP(HFH.dauertText(HFH.LANG)); }, 20000);\n"
+     "      try { await HFH.lazy('peak-3d.js', d3neu); } catch (x) { /* Meldung unten */ } clearTimeout(uhr); b.disabled = d3neu = false;\n"
      f"      if (!HFH.P3D) {{ sync3(); const t = '{D3_TEXT}'; toastP(HFH.tr ? HFH.tr(t) : t); return; }}\n"
      "      if (M !== m) return; }\n"
      "    set3D(on); sync3();\n"
-     "  });\n")]
+     "  });\n"),
+    # das Fenster kann schon zu sein, wenn 3D ankommt
+    ("const b = sh.querySelector('#shD3'), on = !!settings.d3; b.classList.toggle(", "const b = sh.querySelector('#shD3'), on = !!settings.d3; if (!b) return; b.classList.toggle(")]
 
 # --- Stylesheet (Stand 4.63.293)
 STIL_A = '<style>/* Look: dark team-builder style.'
@@ -394,6 +399,8 @@ def teile(s):
     frisch = LADER_A not in s
     # der Reiter der Aufstellung heißt „match“; mit „lineup“ zeigte ein Team-Link außerhalb der Hülle die Regeln (neuere Stände haben es schon richtig)
     s = s.replace("S.tab = 'lineup'; store.set('tab', 'lineup'); render();", "S.tab = 'match'; store.set('tab', 'match'); render();")
+    # welche Karte es heute in Global gibt, trägt die Tierliste beim Zeichnen ein: ihre Daten kommen erst mit ihr
+    s = s.replace('if (HFH.PEAK_TIER) for (const x of HFH.PEAK_TIER.list) x.g = HFH.isGlobal(x.id);   // die gespeicherten Merker sind vom Tag der Berechnung\n', '')
     t, p = stellen(s, SEITE, 'peak/index.html', frisch), stellen(lies(play), PLAY, 'peak-play.js', frisch)
     if t is None or p is None:
         return s
@@ -441,7 +448,7 @@ def teile(s):
     texte = [rest] + [lies(os.path.join(ROOT, f)) for f in FILES if os.path.exists(os.path.join(ROOT, f))]
     vorrat = pfade(lies(os.path.join(ROOT, 'peak-hb.js'))) | {fn for x in texte for fn in pfade(x) if gross(fn) < KLEIN} | pfade(' '.join(re.findall(r'border-image(?:-source)?:[^;}]*', rest)))
     j = lambda o: json.dumps(o, separators=(',', ':'), ensure_ascii=False)
-    lader = lies(LADER_JS).replace('const TEILE = {};', f'const TEILE = {j(liste)};').replace('const BILDER = [];', f'const BILDER = {j(["/cc/img/x/" + fn for fn in sorted(vorrat)])};').replace('const GRUND = {};', f'const GRUND = {j(grund)};')
+    lader = lies(LADER_JS).replace('const TEILE = {};', f'const TEILE = {j(liste)};').replace('const MIT = [];', f'const MIT = {j(MIT)};').replace('const BILDER = [];', f'const BILDER = {j(["/cc/img/x/" + fn for fn in sorted(vorrat)])};').replace('const GRUND = {};', f'const GRUND = {j(grund)};')
     s = kopf + LADER_A + vor + '\n<script>' + lader + '</script>\n' + LADER_Z + LADER_VOR + rest
     print('Teile: ' + (f'{weg} Dateien kommen erst mit ihrer Ansicht' if weg else 'schon aufgeteilt'))
     return s

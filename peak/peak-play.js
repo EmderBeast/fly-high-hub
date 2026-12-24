@@ -1892,12 +1892,13 @@ function openSettings() {
   sh.querySelector('#shSpeed').addEventListener('change', e => setSpeed(e.target.value));
   sh.querySelector('#shFx').addEventListener('change', e => { settings.fx = e.target.checked; saveSettings(); });
   // 3D mode: one button; what belongs to it (the game's camera, the new models) sits under it and is only live with 3D on
-  const sync3 = () => { const b = sh.querySelector('#shD3'), on = !!settings.d3; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = HFH.tr ? HFH.tr(on ? 'An' : 'Aus') : (on ? 'An' : 'Aus'); sh.querySelector('#shSub3').classList.toggle('off', !on); for (const i of sh.querySelectorAll('#shSub3 input')) i.disabled = !on; };
+  const sync3 = () => { const b = sh.querySelector('#shD3'), on = !!settings.d3; if (!b) return; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = HFH.tr ? HFH.tr(on ? 'An' : 'Aus') : (on ? 'An' : 'Aus'); sh.querySelector('#shSub3').classList.toggle('off', !on); for (const i of sh.querySelectorAll('#shSub3 input')) i.disabled = !on; };
   sh.querySelector('#shD3').addEventListener('click', async e => {
     const b = e.currentTarget, on = !settings.d3, m = M; if (b.disabled) return;
     if (on && !HFH.P3D && HFH.lazy) { b.disabled = true; b.textContent = '…';
-      // antwortet das Netz nicht, gibt der Knopf nach 20 Sekunden auf; der nächste Versuch fragt neu an
-      try { await Promise.race([HFH.lazy('peak-3d.js', d3neu), new Promise((ok, no) => setTimeout(no, 20000))]); } catch (x) { /* Meldung unten */ } b.disabled = false; d3neu = !HFH.P3D;
+      // nach 20 Sekunden ohne Antwort ist der Knopf wieder frei und fragt beim nächsten Druck neu an; kommt die Datei doch noch, geht 3D von selbst an
+      const uhr = setTimeout(() => { d3neu = true; b.disabled = false; sync3(); toastP(HFH.dauertText(HFH.LANG)); }, 20000);
+      try { await HFH.lazy('peak-3d.js', d3neu); } catch (x) { /* Meldung unten */ } clearTimeout(uhr); b.disabled = d3neu = false;
       if (!HFH.P3D) { sync3(); const t = '3D konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.'; toastP(HFH.tr ? HFH.tr(t) : t); return; }
       if (M !== m) return; }
     set3D(on); sync3();

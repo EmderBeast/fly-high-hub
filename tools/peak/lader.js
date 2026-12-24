@@ -11,6 +11,7 @@
 'use strict';
 const W = window, D = document, H = W.HFH || (W.HFH = {});
 const TEILE = {};
+const MIT = [];     // Dateien von Teilen, die schon mit der Seite laufen (HFH.mit)
 const BILDER = [];
 const GRUND = {};   // Hintergrundbilder: Selektor -> [CSS-Variable, Bild]
 const ANSICHT = {meta: 'meta', inv: 'inv', coach: 'coach', tier: 'tier', pot: 'pot', bot: 'bot'};   // Reiter -> Teil, ohne den er sich nicht zeichnen lässt
@@ -96,15 +97,19 @@ H.teil = (n, leise, neu) => {
 H.teilDa = n => !!da[n];
 H.teilVon = tab => { const n = ANSICHT[tab]; return n && !da[n] ? n : null; };
 H.lazy = (u, neu) => gestartet[u] || hole(u, false, neu).then(() => gelesen).then(() => starte(u));
-// Das Inventar gehört zum ersten Blick, wenn eines eingetragen ist oder ein Konto zum Einlesen bereitliegt (CC-Seite, Konten): dann läuft peak-inv.js wie früher an seinem Platz
-const mitInventar = !!(merker(praefix + 'inv') || merker('hfh:konto:cap:peak'));
+// Diese Dateien laufen wie früher an ihrem Platz in der Seite: die empfohlenen Potentials immer (ein neu gewählter Spieler bekommt sie gleich), das
+// Inventar, wenn eines eingetragen ist oder ein Konto zum Einlesen bereitliegt (CC-Seite, Konten). Kommt eine nicht an, startet die Seite ohne sie,
+// und der Teil „gleich“ oder die Ansicht holt sie noch einmal
+const mitInventar = !!(merker(praefix + 'inv') || merker('hfh:konto:cap:peak')), amPlatz = u => u !== 'peak-inv.js' || mitInventar, melde = {};
 H.mit = u => {
-  if (!mitInventar) return;
-  gestartet[u] = new Promise((ok, no) => { H.mitDa = gut => { if (gut) return ok(); delete gestartet[u]; delete paket[u]; schlug[u] = true; no(new Error(u)); }; });
-  gestartet[u].catch(() => { /* kam nicht an: der Teil „gleich“ oder die Ansicht holt es noch einmal */ });
-  D.write('<script src="' + u + '" onload="HFH.mitDa(1)" onerror="HFH.mitDa()"></' + 'script>');
+  if (!amPlatz(u)) return;
+  gestartet[u] = new Promise((ok, no) => { melde[u] = gut => { if (gut) return ok(); delete gestartet[u]; delete paket[u]; schlug[u] = true; no(new Error(u)); }; });
+  gestartet[u].catch(() => {});
+  D.write('<script src="' + u + '" onload="HFH.mitDa(this, 1)" onerror="HFH.mitDa(this)"></' + 'script>');
 };
-if (mitInventar) hole(TEILE.inv[0]).catch(() => {});
+H.mitDa = (x, gut) => melde[x.getAttribute('src')](gut);
+for (const u of MIT) if (amPlatz(u)) hole(u).catch(() => {});
+H.dauertText = lang => (TXT[lang] || TXT.en)[3];
 H.warteAuf = (el, lang, hol, fertig) => {
   const t = TXT[lang] || TXT.en;
   const los = (nochmal, neu) => {
