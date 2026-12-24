@@ -3,7 +3,7 @@
 // Jede Funktion bekommt den Dateiinhalt als Text, damit der Meta-Bericht dieselben Auszüge auch aus älteren
 // Git-Ständen (git show <rev>:<pfad>) holen kann.
 'use strict';
-const vm = require('vm');
+const fs = require('fs'), path = require('path'), vm = require('vm');
 
 // JSON-Objekt/Array, das direkt nach `marker` beginnt
 function jsonAfter(s, marker) {
@@ -64,10 +64,28 @@ function listNew(C, reg) {
     throw new Error(`cc/index.html: „Beste Teams“ ${k} (Fassung ${T[k].v}) ist neuer als die Tierliste (Fassung ${B[k]}), TL3_NEW.${reg} fehlt oder gehört zu anderen Fassungen`);
   return N;
 }
-// Punkte der Bestteams (durchschnittliche Potentials), die in der Tierliste 100 % sind, je Reiter
-function listAvg(C) {
+// Punkte der Bestteams (durchschnittliche Potentials), die in der Tierliste 100 % sind, je Reiter. Neben die Punkte von heute gehören nur welche mit denselben Regeln: Die Fassung 4.63.327 des
+// Simulators nahm allen Global-Teams rund ein Zehntel. Sind die Teams davor nicht mit derselben Fassung nachgemessen (ver in TL3_NEW), zählt darum, wie viel sie neben ihrem Nachfolger schafften,
+// als beide mit denselben Regeln gespielt haben: davor in tools/me/teams.json = [Fassung davor, Fassung danach, Anteil]
+function listAvg(C, davor = GRUND().davor) {
   const T = (C.bestAvg && C.bestAvg.tabs) || {}, out = Object.fromEntries(Object.entries(T).map(([k, t]) => [k, t.avg]));
-  for (const [reg, B] of Object.entries(C.tl3.base)) { const N = listNew(C, reg); if (N) for (const k in B) if (T[k] && T[k].v !== B[k]) out[k] = N.avg[k][1]; }
+  for (const [reg, B] of Object.entries(C.tl3.base)) { const N = listNew(C, reg); if (N) for (const k in B) if (T[k] && T[k].v !== B[k]) { const d = (davor || {})[k], frisch = N.ver && N.ver === C.bestAvg.ver; out[k] = !frisch && d && d[0] === B[k] && d[1] === T[k].v ? T[k].avg * d[2] : N.avg[k][1]; } }
+  return out;
+}
+const GRUND = () => { const p = path.join(__dirname, 'teams.json'); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : {}; };
+// davor für tools/me/teams.json (sammeln in grundteams.cjs): Kommt ein neues Bestteam dazu, sind es und das Team davor gerade mit denselben Regeln gemessen. Später bleibt der Anteil, wie er ist, außer
+// das Team davor ist mit der heutigen Fassung nachgemessen
+function anteilDavor(C, alt) {
+  const T = (C.bestAvg && C.bestAvg.tabs) || {}, out = {};
+  for (const [reg, B] of Object.entries(C.tl3.base)) { const N = listNew(C, reg); if (N) for (const k in B) if (T[k] && T[k].v !== B[k]) { const d = (alt || {})[k]; out[k] = d && d[0] === B[k] && d[1] === T[k].v && !(N.ver && N.ver === C.bestAvg.ver) ? d : [B[k], T[k].v, Math.round(1e6 * N.avg[k][1] / T[k].avg) / 1e6]; } }
+  return out;
+}
+/* Die Grundteams (TM = tools/me/teams.json) stehen in Prozent des Bestteams, neben dem sie gemessen sind (avg). Je Reiter: teil = um welchen Anteil sie nach unten rutschen, weil „Beste Teams“ heute
+   eine andere, stärkere Aufstellung zeigt. regel = wie viele Punkte dieselbe Aufstellung heute macht, geteilt durch die von damals: Das liegt an neuen Regeln im Simulator, sie bleibt 100 % */
+function rutsch(C, TM) {
+  const T = (C.bestAvg && C.bestAvg.tabs) || {}, wie = (s, li, b, u) => JSON.stringify([s, li || null, b.slice().sort(), u]), out = { teil: {}, regel: {} };
+  for (const k in T) { const B = C.best[k], t = (TM.cc || []).find(t => t.q === k), a = (TM.avg || {})[k], x = a && T[k].avg ? T[k].avg / a : 1, selbe = B && t && wie(B.s, B.li, B.bench, B.subs.map(u => [u.r, u.out, u.in])) === wie(t.s, t.li, t.b, t.u);
+    out.teil[k] = selbe ? 1 : Math.min(1, 1 / x); out.regel[k] = selbe ? x : 1; }
   return out;
 }
 function shortNamer(vcode, given) {
@@ -99,4 +117,4 @@ function wikiVar(src, name) {
 
 // Woran erkennt man ein Team der Peak-Meta wieder, auch wenn die Liste neu sortiert ist? Seite (atk, def), Startaufstellung, Libero, Bank (tools/me/teams.json)
 const peakSig = (seite, s, li, bank) => [seite, s.map(id => id || 0).join(','), li || 0, bank.join(',')].join('|');
-module.exports = { jsonAfter, jsAfter, cc, shortNamer, peak, PEAK_FILES, wikiVar, listNew, listAvg, peakSig };
+module.exports = { jsonAfter, jsAfter, cc, shortNamer, peak, PEAK_FILES, wikiVar, listNew, listAvg, anteilDavor, rutsch, peakSig };

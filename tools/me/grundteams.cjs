@@ -185,7 +185,7 @@ if (!isMainThread) {
   } else if (was === 'sammeln' && ordner) {
     // Es zählt nur, was mit der Fassung der letzten Messung gespielt ist: Ältere Zeilen im selben Ordner gehören zu anderen Punktzahlen
     const Z = lies(), ver = (Z[Z.length - 1] || {}).ver, fremd = Z.filter(x => x.ver !== ver).length; if (fremd) console.log(`${fremd} Zeilen aus einer anderen Fassung als ${ver} zählen nicht`);
-    const alt = JSON.parse(fs.readFileSync(ZIEL, 'utf8')), vorher = new Map(alt.cc.concat(alt.peak || []).map(t => [t.k, t])), M = new Map(Z.filter(x => x.ver === ver).map(x => [x.ken + '|' + (x.weg || ''), x])), T = alle(), tabs = L_CC().bestAvg.tabs, top = {}, neu = [], mess = (g, weg) => M.get(kennung(g) + '|' + (weg || ''));
+    const alt = JSON.parse(fs.readFileSync(ZIEL, 'utf8')), vorher = new Map(alt.cc.concat(alt.peak || []).map(t => [t.k, t])), M = new Map(Z.filter(x => x.ver === ver).map(x => [x.ken + '|' + (x.weg || ''), x])), T = alle(), CC = L_CC(), tabs = CC.bestAvg.tabs, top = {}, neu = [], mess = (g, weg) => M.get(kennung(g) + '|' + (weg || ''));
     for (const g of T) if (g.art === 'heute' && mess(g)) top[g.reg + g.o] = mess(g).sc;
     // Ersatz je Platz: bis zur ersten Karte, die jeder hat (R, N), dazu eine weitere, falls die schon woanders einspringt, bei arm so viele wie Startplätze. Nach „Platz leer“ (0) kommt
     // nichts Besseres mehr
@@ -215,7 +215,7 @@ if (!isMainThread) {
     // Ein neues Bestteam ist die neuen 100 %. Teams, die nicht mit gemessen sind, zählten am alten und rutschen um denselben Anteil nach unten
     const wie = t => t && JSON.stringify([t.s, t.li, t.b, t.u, t.t]), rutsch = Object.fromEntries(cc.filter(t => /^b_/.test(t.q) && neu.includes(t.k) && alt.avg && alt.avg[t.q] && wie(t) !== wie(vorher.get(t.k))).map(t => [t.q.slice(2), alt.avg[t.q] / avg[t.q]]));
     for (const t of cc) if (!neu.includes(t.k)) for (const [f, reg] of [['v', 'g'], ['r', 'g'], ['j', 'jp']]) if (t[f] && rutsch[reg + '_' + t.o]) t[f] = r1(t[f] * rutsch[reg + '_' + t.o]);
-    fs.writeFileSync(ZIEL, JSON.stringify(Object.assign({}, alt, neu.some(k => /^(gl|jp)_/.test(k)) ? { ver, date: new Date().toISOString().slice(0, 10) } : {}, { avg, cc, peak, pkgl })).replace(/\{"k":/g, '\n$&') + '\n'); console.log(`${ZIEL}: ${neu.length} Teams neu, ${cc.length + peak.length - neu.length} wie vorher`);
+    fs.writeFileSync(ZIEL, JSON.stringify(Object.assign({}, alt, neu.some(k => /^(gl|jp)_/.test(k)) ? { ver, date: new Date().toISOString().slice(0, 10) } : {}, { davor: require('./lib.cjs').anteilDavor(CC, alt.davor), avg, cc, peak, pkgl })).replace(/\{"k":/g, '\n$&') + '\n'); console.log(`${ZIEL}: ${neu.length} Teams neu, ${cc.length + peak.length - neu.length} wie vorher`);
   } else { console.error('node tools/me/grundteams.cjs <messen|sammeln|liste> … (siehe Kopf der Datei)'); process.exit(2); }
 }
 function L_CC() { return require('./lib.cjs').cc(html); }

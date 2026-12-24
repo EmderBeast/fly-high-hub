@@ -17,11 +17,12 @@ function start({ D, C, avg, ohne, stand, week }) {
   const cc = {};
   for (const b in OPP) {
     const T = C.bestAvg.tabs['b_g_' + b], B = D.cc.best['b_g_' + b], v = T.perfect / 1e6;
-    // „Ohne …“ nur, solange die Karte im besten Team steht: Nach einem neuen Bestteam ohne sie wäre die Zeile sinnlos
-    const alle = [...B.s, B.li, ...B.bench], x = alle.includes(ohne.without) ? ohne.teams.filter(t => t.vs === OPP[b]).sort((p, q) => q.score - p.score)[0] : null;
+    // „Ohne …“ nur, solange die Karte im besten Team steht: Nach einem neuen Bestteam ohne sie wäre die Zeile sinnlos. Es zählt der Anteil am besten Team, nicht die Punktzahl von damals:
+    // Eine neue Fassung des Simulators kann allen Teams ein Zehntel nehmen
+    const alle = [...B.s, B.li, ...B.bench], x = alle.includes(ohne.without) ? ohne.teams.filter(t => t.vs === OPP[b]).sort((p, q) => q.pct - p.pct)[0] : null;
     // 100 % sind in me/sparen.js das beste Team von heute (D.cc.teams), ohne diese Daten das der Tierliste, und die zählt nach einem neuen Bestteam noch vom Team davor
     const hundert = (D.cc.teams || []).length ? v : v * avg['b_g_' + b] / T.avg;
-    cc[b] = { v: r1(v), m: r3(hundert / 100), t: [...B.s, B.li], ...(x ? { o: [ohne.without, kurz(ohne.without), r1(x.score)] } : {}), ...ok(stand.cc('g', b)) };
+    cc[b] = { v: r1(v), m: r3(hundert / 100), t: [...B.s, B.li], ...(x ? { o: [ohne.without, kurz(ohne.without), r1(v * x.pct / 100)] } : {}), ...ok(stand.cc('g', b)) };
   }
   // Peak: Welche Karte fehlt am meisten? Für jede aus dem besten Team das Stärkste, was mit allen anderen Karten von Global noch geht, gerechnet wie „Dein Team“ (me/sparen.js): dasselbe
   // Team mit dem besten Ersatz oder ein anderes. Gezeigt wird die, ohne die am wenigsten bleibt. Bis 24.12.2026 zählten nur fertige Teams, und denen fehlten außer ihr meist noch vier andere:

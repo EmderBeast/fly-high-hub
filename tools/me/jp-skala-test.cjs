@@ -38,8 +38,21 @@ ok(neu.every(g => D.cc.neu && D.cc.neu[g] && D.cc.neu[g].to > 0) && Object.keys(
 { const B = C.tl3.base.gl, mach = (neuV, avgV) => { const X = JSON.parse(JSON.stringify(C)); X.tl3.neu.gl = { date: '1.1.2027', from: 5, to: 9, v: {}, avg: {} };
     for (const k in B) { X.bestAvg.tabs[k].v = B[k] + 2; X.bestAvg.tabs[k].avg = avg[k] * 1.5; X.tl3.neu.gl.v[k] = B[k] + neuV; X.tl3.neu.gl.avg[k] = [B[k] + avgV, avg[k]]; } return X; };
   const wirft = X => { try { L.listAvg(X); return false; } catch (e) { return /TL3_NEW\.gl/.test(e.message); } }, ohne = mach(2, 0); delete ohne.tl3.neu.gl;
-  ok(JSON.stringify(L.listAvg(mach(2, 0))) === JSON.stringify(avg), 'ein neues Bestteam ändert die Umrechnung nicht, solange die Tierliste noch mit dem alten rechnet');
+  ok(JSON.stringify(L.listAvg(mach(2, 0), {})) === JSON.stringify(avg), 'ein neues Bestteam ändert die Umrechnung nicht, solange die Tierliste noch mit dem alten rechnet');
   ok(wirft(ohne) && wirft(mach(1, 0)) && wirft(mach(2, -1)), 'fehlt TL3_NEW oder gehört es zu anderen Fassungen, bricht der Bau ab, statt still falsch zu rechnen'); }
+// Neue Regeln im Simulator (24.12.2026, 4.63.327 nahm den Global-Teams rund ein Zehntel): Dieselben Teams machen andere Punkte, kein Prozentwert darf sich dadurch bewegen
+{ const TM = JSON.parse(rd('tools/me/teams.json')), KS = Object.keys(C.bestAvg.tabs), DA = L.anteilDavor(C, TM.davor), mal = (f, ver = '9.9.9') => { const X = JSON.parse(JSON.stringify(C)); X.bestAvg.ver = ver; KS.forEach((k, i) => { X.bestAvg.tabs[k].avg *= f(k, i); }); return X; }, anteil = X => { const a = L.listAvg(X, DA); return KS.map(k => a[k] / X.bestAvg.tabs[k].avg); }, nah = (a, b) => a.every((x, i) => Math.abs(x - b[i]) < 1e-5);
+  const tief = mal((k, i) => 0.88 + 0.02 * i), R0 = L.rutsch(C, TM), R1 = L.rutsch(tief, TM), aelter = KS.filter(k => Object.values(C.tl3.base).some(B => B[k] && B[k] !== C.bestAvg.tabs[k].v));
+  ok(nah(anteil(tief), anteil(C)) && KS.every((k, i) => R1.teil[k] === R0.teil[k] && Math.abs(R1.regel[k] / R0.regel[k] - 0.88 - 0.02 * i) < 1e-9), `neue Regeln, dieselben Teams: 100 % bleiben 100 %, auch die Tierliste zählt wie vorher${aelter.length ? ` (${aelter.length} Reiter sind neuer als sie)` : ''}`);
+  // Was dafür in teams.json steht (davor), schreibt grundteams.cjs beim Sammeln: Bei einem neuen Bestteam das Verhältnis der zwei Messungen, danach bleibt es
+  { const N = Object.assign({}, ...Object.values(C.tl3.neu).map(N => N.avg)), a = L.anteilDavor(C, Object.fromEntries(aelter.map(k => [k, [1, 1, 0.5]])));
+    ok(aelter.every(k => a[k][1] === C.bestAvg.tabs[k].v && Math.abs(a[k][2] - N[k][1] / C.bestAvg.tabs[k].avg) < 1e-6) && JSON.stringify(L.anteilDavor(tief, a)) === JSON.stringify(a), 'wie viel die Teams davor schafften, wird bei einem neuen Bestteam gemerkt und durch neue Regeln nicht anders'); }
+  // Sind die Teams davor mit derselben Fassung nachgemessen, zählen ihre Punkte selbst
+  const frisch = mal(() => 0.9); for (const N of Object.values(frisch.tl3.neu)) { N.ver = '9.9.9'; for (const k in N.avg) N.avg[k][1] = 0.8 * avg[k]; }
+  ok(KS.every((k, i) => Math.abs(anteil(frisch)[i] / anteil(C)[i] - (aelter.includes(k) ? 0.8 / 0.9 : 1)) < 1e-5), 'nachgemessene Teams davor zählen mit ihren eigenen Punkten');
+  // Eine andere Aufstellung ist ein neues Bestteam: Die Grundteams rutschen um seinen Vorsprung nach unten, nie nach oben
+  const neues = f => { const X = mal(() => f, C.bestAvg.ver); for (const k in X.best) X.best[k].s = X.best[k].s.slice().reverse(); return L.rutsch(X, TM); };
+  ok(KS.every(k => Math.abs(neues(1.25 * TM.avg[k] / C.bestAvg.tabs[k].avg).teil[k] - 0.8) < 1e-9 && neues(0.5).teil[k] === 1), 'ein neues Bestteam, das 25 % stärker ist, macht aus 100 % 80, nie mehr als 100'); }
 
 // ---------------------------------------------------------------- 2. Kleinstes Beispiel: 1 = Karte, die es in Global noch nicht gibt
 const OWN = [11, 12, 13, 14, 15, 16], P4 = v => ({ r: v, p: v, q: v, b: v });

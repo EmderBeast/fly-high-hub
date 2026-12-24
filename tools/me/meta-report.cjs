@@ -54,14 +54,18 @@ const it = (s, de, en) => s.items.push({ de, en });
 {
   const s = sec('cc-best', '🏐', 'CC-Bestteams', 'CC best teams');
   const TAB = { b_g_r: 'Global · Receive', b_g_p: 'Global · Power', b_g_q: 'Global · Quick', b_g_b: 'Global · Block', b_jp_r: 'JP · Receive', b_jp_p: 'JP · Power', b_jp_q: 'JP · Quick', b_jp_b: 'JP · Block' };
-  const A1 = (C1.bestAvg && C1.bestAvg.tabs) || {}, A0 = (C0 && C0.bestAvg && C0.bestAvg.tabs) || {};
+  const A1 = (C1.bestAvg && C1.bestAvg.tabs) || {}, A0 = (C0 && C0.bestAvg && C0.bestAvg.tabs) || {}, davor = JSON.parse(now('tools/me/teams.json') || '{}').davor || {};
+  // Um wie viel stärker ist das neue Team? Nur Punkte mit denselben Regeln lassen sich vergleichen: entweder beide Stände mit derselben Simulator-Fassung oder die gemeinsame Messung der zwei Teams (davor)
+  const mehr = k => { const a = A1[k], b = A0[k], d = davor[k]; return !a || !b ? 0 : d && d[0] === b.v && d[1] === a.v ? 100 * (1 / d[2] - 1) : C1.bestAvg.ver === C0.bestAvg.ver && b.avg ? 100 * (a.avg / b.avg - 1) : 0; };
   for (const k of Object.keys(TAB)) {
     const t1 = C1.best[k], t0 = C0 && C0.best[k]; if (!t1) continue;
     const s1 = new Set(t1.s), s0 = t0 ? new Set(t0.s) : null;
     const inn = s0 ? t1.s.filter(id => !s0.has(id)) : [], out = s0 ? t0.s.filter(id => !s1.has(id)) : [];
-    const sc1 = A1[k] && A1[k].avg, sc0 = A0[k] && A0[k].avg, d = sc1 && sc0 ? (sc1 / sc0 - 1) * 100 : 0;
+    const d = mehr(k);
     if (inn.length || out.length) it(s, `${TAB[k]}: neu **${inn.map(nm).join(', ')}** für ${out.map(nm).join(', ')}${Math.abs(d) >= 0.5 ? ` (Score ${sign(d, 1)} %)` : ''}.`, `${TAB[k]}: **${inn.map(nm).join(', ')}** in for ${out.map(nm).join(', ')}${Math.abs(d) >= 0.5 ? ` (score ${sign(d)}%)` : ''}.`);
   }
+  // Wie viel stärker sie sind, steht auf der CC-Seite (TL3_NEW), gemessen mit denselben Regeln
+  for (const [reg, N] of Object.entries(C1.tl3.neu)) if (s.items.length && C0 && JSON.stringify((C0.tl3.neu || {})[reg]) !== JSON.stringify(N)) it(s, `${reg === 'gl' ? 'Global' : 'Japan'}: Die neuen Teams machen **${N.from} bis ${N.to} %** mehr Punkte als die davor.`, `${reg === 'gl' ? 'Global' : 'Japan'}: the new teams score **${N.from} to ${N.to}%** more than the ones before.`);
   if (!s.items.length) it(s, 'Alle acht Bestteams unverändert.', 'All eight best teams unchanged.');
 }
 // ---- Peak-Tierliste

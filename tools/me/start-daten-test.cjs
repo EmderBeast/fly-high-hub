@@ -3,7 +3,7 @@
    node tools/me/start-daten-test.cjs   (ohne Browser, unter 5 s)
    Geprüft wird, frisch gebaut in einen leeren Ordner:
    - bestes Team und Wert sind die der CC-Seite und der Peak-Meta, nur mit Karten, die es in Global gibt, und kein Spieler steht doppelt drin
-   - „Ohne …“: die Karte gehört zum besten Team, und ohne sie sind es weniger Punkte
+   - „Ohne …“: die Karte gehört zum besten Team, und ohne sie bleibt genau der gemessene Anteil davon
    - der Test-Stand ist der aus teams/tested.json
    - „Dein Team“ (team() in wiki/lib/start.js) ist die Rechnung von „Für dich“, bei jedem Gegner und mit jedem Konto nie mehr als das beste Team, und der nächste Schritt
      bringt immer etwas
@@ -24,7 +24,7 @@ const figur = id => (D.cards[id] || [String(id)])[0].split(' ')[0], name = id =>
 // wiki/lib/start.js ohne Browser: gebraucht wird nur HFHStart.team
 const START = (() => { const x = { document: { addEventListener() {} }, addEventListener() {}, localStorage: { getItem: () => null, setItem() {} } }; x.window = x; vm.runInNewContext(rd('wiki/lib/start.js'), x); return x.HFHStart; })();
 const meins = ids => { const O = new Set([...ids, ...nr].filter(Boolean)), P = SAVE.overview(D, 'gl', O, heute); return { P, e: START.team(D, Z, P) }; };
-const WER = { r: 'Receive', p: 'Power', q: 'Quick', b: 'Block', atk: 'Angriff', def: 'Abwehr' };
+const WER = { r: 'Receive', p: 'Power', q: 'Quick', b: 'Block', atk: 'Angriff', def: 'Abwehr' }, OHNE = JSON.parse(rd('tools/wissen/fest/ohne.json'));
 const team = (k, x) => { ok(x.t.length === 7 && x.t.every(global) && new Set(x.t.map(figur)).size === 7, `${WER[k]}: sieben verschiedene Spieler, alle in Global (${x.t.map(name).join(', ')})`);
   ok(x.ok && x.ok[0] > 0 && x.ok[0] <= x.ok[1], `${WER[k]}: Test-Stand ${x.ok && x.ok.join(' von ')}`); };
 
@@ -32,7 +32,7 @@ const team = (k, x) => { ok(x.t.length === 7 && x.t.every(global) && new Set(x.t
 for (const b of ['r', 'p', 'q', 'b']) {
   const x = Z.cc[b], best = C.bestAvg.tabs['b_g_' + b], B = D.cc.best['b_g_' + b]; team(b, x);
   ok(Math.abs(x.v - best.perfect / 1e6) <= .05 && x.t.join() === [...B.s, B.li].join(), `${WER[b]}: ${x.v} Mio und Aufstellung wie auf der CC-Seite`);
-  if (x.o) ok([...B.s, B.li, ...B.bench].includes(x.o[0]) && x.o[2] > 0 && x.o[2] < x.v && x.o[1] === name(x.o[0]), `${WER[b]}: ohne ${x.o[1]} sind es ${x.o[2]} Mio`);
+  if (x.o) { const pct = Math.max(...OHNE.teams.filter(t => t.vs === WER[b]).map(t => t.pct)); ok([...B.s, B.li, ...B.bench].includes(x.o[0]) && x.o[0] === OHNE.without && Math.abs(100 * x.o[2] / x.v - pct) < .05 && x.o[1] === name(x.o[0]), `${WER[b]}: ohne ${x.o[1]} sind es ${x.o[2]} Mio, ${pct} % vom besten Team`); }
   ok(x.m * 100 <= x.v * 1.01 && x.m * 100 >= x.v * ((D.cc.teams || []).length ? .99 : .7), `${WER[b]}: 100 % in „Für dich“ sind ${(x.m * 100).toFixed(1)} Mio, das beste Team schafft ${x.v}`);
   // Konten: genau das beste Team, alle Global-Karten, alle ohne die Karten des besten Teams (bis auf eine) und ein leeres
   const best7 = [...B.s, B.li, ...B.bench], alle = Object.keys(D.cards).map(Number).filter(global), zeig = [];
