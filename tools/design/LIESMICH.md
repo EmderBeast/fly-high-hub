@@ -48,7 +48,9 @@ Stand 24.12.2026. Alle drei Produkte nehmen dieselben Werte aus **`hub/tokens.js
 Die Hülle hat eigene helle Farben (`light` in `hub/tokens.json`). Die Seiten im Rahmen färbt der Browser als Ganzes um (`filter: invert(1) hue-rotate(180deg)` auf `<html>`), dafür rechnet `build.cjs` die hellen Farben einmal zurück: Aus `var(--h-…)` wird so in den Seiten genau das, was die Hülle zeigt.
 
 - Wer eine Farbe als Zahl schreibt, bekommt im Hellen ihr Gegenteil. Darum immer `var(--h-…)`.
-- Was seine echten Farben behalten soll (Spielfeld, Karten, Noten, Event-Kacheln, die orange Hauptaktion), steht in `hub/theme.css` im Abschnitt „Hell“ in einer der Listen mit `filter: var(--h-echt)`. Bilder darin brauchen `filter: none`, sonst kehren sie sich noch einmal um.
+- Was seine echten Farben behalten soll (Spielfeld, weiße Spiel-Fenster, Karten, Noten, Event-Kacheln, die orange Hauptaktion), steht in `hub/theme.css` im Abschnitt „Hell“ in einer der Listen mit `filter: var(--h-echt)`. Liegen Bilder darin, gehört es auch in die Liste „nicht noch einmal umkehren“ (`--h-echt: none` für alles darin).
+- Läuft ein Match (`body.playing`), wird gar nichts umgekehrt. Ein `<dialog>` liegt über der Seite und kehrt sich selbst um.
+- Eigene `filter` an Bildern oder Hauptknöpfen (Leuchten, heller beim Drüberfahren) nehmen im Hellen die echte Farbe weg: `filter: var(--h-echt, none)` schreiben. `lesbar-test.cjs` meldet Bilder, die verkehrt herum dastehen.
 - Halb durchsichtige Farben mischen sich dort mit Weiß statt mit Dunkel: Kästen mit eigener Farbe brauchen eine feste Farbe darunter.
 
 ## Seitenkopf im Hub (`hub/pagehead.js`)

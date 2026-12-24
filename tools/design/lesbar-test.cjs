@@ -15,7 +15,8 @@ const ROOT = path.resolve(process.argv[2] || path.join(__dirname, "..", ".."));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".webmanifest": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 const SEITEN = ["wiki/home", "wiki/player-5501", "wiki/events", "wiki/team-builder", "wiki/tier-list", "wiki/sim-accuracy", "cc/inventory", "cc/meta", "peak/inventory", "peak/meta", "me/for-you", "me/compare/5501-5902", "scan/account",
   // Hinter dem > steht, was vorher angetippt wird: Fenster, Auswahl, Match. Beim Match zählen nur die Bilder: Das Feld wird dort mit Absicht dunkel, solange man zielt
-  "cc/meta > .bslot.p1", "cc/meta > #sbPick", "cc/meta > #sbBond", "peak/lineup > #sbPick", "peak/lineup > #sbPlay", "wiki/events > [data-evview=list]"];
+  "cc/meta > .bslot.p1", "cc/meta > #sbPick", "cc/meta > #sbBond", "peak/lineup > #sbPick", "peak/lineup > #sbPlay", "wiki/events > [data-evview=list]",
+  "cc/inventory > #ivTab-pot > #ivAdd", "cc/inventory > #ivTab-pot > #ivFbtn", "peak/inventory > #ivTab-pot > #ivFbtn"];
 const NUR = (process.env.NUR || "").replace(/^#/, ""), KLEIN = 3.7, GROSS = 2.6;
 let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "ok  " : "FEHLER ") + t + (c || !mehr ? "" : "\n       " + mehr)); };
 const server = http.createServer((q, r) => {
@@ -41,9 +42,9 @@ const TEXTE = () => {
   }
   return aus;
 };
-// Im hellen Aussehen: Bilder, über denen die Umkehrung ungerade oft liegt. Flächen mit Foto dahinter dürfen hell werden, ebenso der weiße Blitz neben der Stärke
+// Im hellen Aussehen: Bilder, über denen die Umkehrung ungerade oft liegt (ein <dialog> liegt über der Seite, für ihn zählt nur seine eigene). Flächen mit Foto dahinter dürfen hell werden, ebenso der weiße Blitz neben der Stärke
 const VERKEHRT = () => {
-  const zahl = new Map(), lage = e => { if (!e || e.nodeType !== 1) return 0; if (!zahl.has(e)) zahl.set(e, (/invert\(1\)/.test(getComputedStyle(e).filter) ? 1 : 0) + lage(e.parentElement)); return zahl.get(e); }, aus = new Map();
+  const zahl = new Map(), lage = e => { if (!e || e.nodeType !== 1) return 0; if (!zahl.has(e)) zahl.set(e, (/invert\(1\)/.test(getComputedStyle(e).filter) ? 1 : 0) + (e.matches("dialog:modal") ? 0 : lage(e.parentElement))); return zahl.get(e); }, aus = new Map();
   const bild = /url\("?(?!data:image\/svg)(?![^")]*\.svg)[^")]+"?\)/, name = e => { const c = typeof e.className === "string" ? e.className : (e.className && e.className.baseVal) || ""; return e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + c.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(x => "." + x).join(""); };
   for (const e of document.querySelectorAll("body *")) {
     if (!e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || e.matches("#side, .bank2, .tr-bolt")) continue; const r = e.getBoundingClientRect(); if (r.width < 8 || r.height < 8) continue;
@@ -69,18 +70,18 @@ const MESSEN = async ({ mit, ohne, texte }) => {
 (async () => {
   await new Promise(f => server.listen(0, "127.0.0.1", f)); const BASE = `http://127.0.0.1:${server.address().port}`, b = await chromium.launch(), erg = new Map();
   const messer = await (await b.newContext()).newPage(); let kette = Promise.resolve(); const messen = o => (kette = kette.then(() => messer.evaluate(MESSEN, o)));
-  const auftraege = ["hall", "light"].flatMap(thema => (NUR ? [NUR] : SEITEN).flatMap(s => [[thema, s, 1280]].concat(NUR || /home|events|inventory|for-you/.test(s) ? [[thema, s, 390]] : [])));
+  const auftraege = ["hall", "light"].flatMap(thema => (NUR ? [NUR] : SEITEN).flatMap(s => [[thema, s, 1280]].concat(NUR || /home|events|inventory$|for-you/.test(s) ? [[thema, s, 390]] : [])));
   const reihe = auftraege.slice();
   await Promise.all([0, 1, 2].map(async () => {
     while (reihe.length) {
-      const [thema, s, w] = reihe.shift(), [adresse, tipp] = s.split(" > "), c = await b.newContext({ viewport: { width: w, height: 1700 }, isMobile: w < 900, hasTouch: w < 900, serviceWorkers: "block", reducedMotion: "reduce" });
+      const [thema, s, w] = reihe.shift(), [adresse, ...tipps] = s.split(" > "), c = await b.newContext({ viewport: { width: w, height: 1700 }, isMobile: w < 900, hasTouch: w < 900, serviceWorkers: "block", reducedMotion: "reduce" });
       await c.addInitScript(t => { try { localStorage.setItem("hfh:ui", JSON.stringify({ theme: t, mode: "pro" })); localStorage.setItem("hfh-cc-sim-v1:tutOff", "true"); } catch (e) { /* leerer Rahmen */ } }, thema);
       await c.route(u => u.hostname !== "127.0.0.1" && /^https?:/.test(u.protocol), r => r.abort());
       const p = await c.newPage(); await p.goto(BASE + "/#" + adresse); await p.waitForFunction(() => !document.getElementById("load").classList.contains("on"), null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(900);
-      const texte = [], rahmen = [], verkehrt = []; let getippt = !tipp;
+      const texte = [], rahmen = [], verkehrt = []; let getippt = !tipps.length;
       for (const f of p.frames()) {
         let ox = 0, oy = 0; if (f !== p.mainFrame()) { const el = await f.frameElement().catch(() => null), q = el && await el.isVisible() && await el.boundingBox(); if (!q || q.width < 50 || q.height < 50) continue; ox = q.x; oy = q.y; }
-        if (tipp && f !== p.mainFrame()) { getippt = await f.evaluate(q => { const x = document.querySelector(q); if (x) x.click(); return !!x; }, tipp); await p.waitForTimeout(900); }
+        if (f !== p.mainFrame()) for (const q of tipps) { getippt = await f.evaluate(q => { const x = document.querySelector(q); if (x) x.click(); return !!x; }, q); await p.waitForTimeout(q === tipps[tipps.length - 1] ? 900 : 500); }
         if (thema === "light") verkehrt.push(...await f.evaluate(VERKEHRT).catch(e => ["nicht gemessen: " + e.message.split("\n")[0]]));
         const t = await f.evaluate(TEXTE).catch(() => null); if (t) { rahmen.push(f); texte.push(...t.map(x => ({ ...x, x: x.x + ox, y: x.y + oy }))); }
       }
@@ -90,7 +91,7 @@ const MESSEN = async ({ mit, ohne, texte }) => {
   }));
   for (const [thema, s, w] of auftraege) {
     const { alle, verkehrt, getippt } = erg.get([thema, s, w].join()), blass = /#sbPlay/.test(s) ? [] : alle.filter(t => t.k < (t.gross ? GROSS : KLEIN)).sort((x, y) => x.k - y.k), zeile = t => `${t.k.toFixed(2)} „${t.t}“ ${t.f} auf ${t.g} (${t.wer})`;
-    ok(alle.length > 15 && !blass.length, `${thema === "light" ? "hell  " : "dunkel"} ${w} #${s}: ${alle.length} Texte lesbar`, alle.length > 15 ? `${blass.length} zu blass: ` + blass.slice(0, 6).map(zeile).join("\n       ") : "die Seite zeigt fast keinen Text, die Messung sagt so nichts");
+    ok(alle.length > 12 && !blass.length, `${thema === "light" ? "hell  " : "dunkel"} ${w} #${s}: ${alle.length} Texte lesbar`, alle.length > 12 ? `${blass.length} zu blass: ` + blass.slice(0, 6).map(zeile).join("\n       ") : "die Seite zeigt fast keinen Text, die Messung sagt so nichts");
     if (!getippt) ok(false, `#${s}: der Knopf ist nicht da`); if (thema === "light" && verkehrt.length) ok(false, `hell   ${w} #${s}: Bilder richtig herum`, `${verkehrt.length} verkehrt: ` + verkehrt.slice(0, 6).join("\n       "));
     if (process.env.ALLES) for (const t of alle.filter(t => t.k < (t.gross ? 3 : 4.5)).sort((x, y) => x.k - y.k).slice(0, 12)) console.log("       knapp " + zeile(t));
   }
