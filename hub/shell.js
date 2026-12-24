@@ -343,7 +343,7 @@
   // (steht nicht in PAGES), sondern: Simulator öffnen, Profil "Best teams" wählen, Reiter gegen den Gegner dieser Woche zeigen (ccWant).
   // Solange dieses Profil offen ist, heißt die Seite in Menü, Brotkrumen und Adresse "CC meta" (subOf); "CC simulator" führt zurück
   // ins zuletzt offene andere Profil. Wechselt jemand das Profil im Simulator selbst, zieht die Hülle nach (ccMetaSync).
-  let ccMeta = false, ccProf = "mine", ccWantT = 0, ccPending = false, ccWeekShown = false;
+  let ccMeta = false, ccProf = "mine", ccWantT = 0, ccTeamT = 0, ccPending = false, ccWeekShown = false;
   const subOf = id => id === "cc" && sub.cc === "lineup" && ccMeta ? "meta" : sub[id] || "";
   function ccMetaSync(force, byUser) {
     const A = !ccPending && ready.cc && ccApi(); if (!A) return;
@@ -353,9 +353,10 @@
     if (b !== ccMeta || force === true) { ccMeta = b; if (cur === "cc" && !curArea) setHash(); }
   }
   function ccWant(meta) {
-    clearInterval(ccWantT); let n = 0; ccPending = true; if (meta) ccWeekShown = true;
+    clearInterval(ccWantT); let n = 0; ccPending = true;
     const go = () => {
       const A = ready.cc && ccApi(); if (!A) return false;
+      if (meta) ccWeekShown = true;
       try {
         const S = A.S;
         if (!meta) { if (S.prof === "best") A.switchProfile(S.profiles[ccProf] ? ccProf : "mine"); }
@@ -372,7 +373,7 @@
       } catch (e) {}
       ccPending = false; ccMetaSync(true); return true;
     };
-    if (!go()) ccWantT = setInterval(() => { if (go() || ++n > 200) { clearInterval(ccWantT); ccPending = false; } }, 150);
+    if (!go()) ccWantT = setInterval(() => { if (go() || !keinNetz("cc") && ++n > 200) { clearInterval(ccWantT); ccPending = false; } }, 150);
   }
   function curId() { return cur ? cur + "/" + subOf(cur) : ""; }
   // Hat gerade jemand eine andere Seite gewählt und das Ereignis „hashchange“ ist noch unterwegs, darf setHash (läuft auch von selbst, wenn eine
@@ -403,16 +404,21 @@
     if (i >= 0 && PAGES[id][i]) sub[id] = PAGES[id][i];
   }
   function frameHash(id, h) { try { frames[id].contentWindow.location.hash = h; return true; } catch (e) { return false; } }
+  // Statt der App liegt die Offline-Seite im Rahmen (sw.js: diese App ist noch nicht gespeichert). Antwortet der Hub wieder, lädt sie sich selbst neu,
+  // hook() öffnet dann die gewünschte Seite (want). Liegt der Rahmen im Hintergrund, versucht es show() beim nächsten Öffnen
+  const keinNetz = id => { try { return frames[id].contentDocument.documentElement.hasAttribute("data-offline"); } catch (e) { return false; } };
+  const weg = {};   // je App der letzte Weg (Adresse), bis sie ihn geöffnet hat
   const hookT = {};   // laufender Takt je App: reloadFrame() beendet ihn, sonst klickt er noch in die alte Seite und verbraucht den Wunsch
   function hook(id) {
     let tries = 0;
     embed(id); clearInterval(hookT[id]);
+    if (keinNetz(id)) { ready[id] = false; want[id] = want[id] || sub[id] || null; if (cur === id && !curArea) loadEl.classList.remove("on"); return; }   // gleich beim nächsten Laden: dieselbe Seite
     const t = hookT[id] = setInterval(() => {
       embed(id);
       const bs = navButtons(id);
       if (bs.length || ++tries > 80) {
         clearInterval(t);
-        ready[id] = true;
+        ready[id] = true; weg[id] = "";
         try { frames[id].contentWindow.addEventListener("hashchange", () => syncSub(id)); } catch (e) {}
         try { frames[id].contentDocument.addEventListener("click", e => {
           const b = e.target.closest && e.target.closest("button"); if (!b) return;
@@ -449,9 +455,9 @@
     if (bs.length) { if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = page; } else if (id === "wiki" && ART.test(page) && frameHash(id, page)) sub[id] = page; }
     else want[id] = page;
   }
-  function show(id, page) {
+  function show(id, page, raw) {
     if (!TABS[id]) { id = "wiki"; page = "home"; }
-    curArea = null; areaEl.classList.remove("on");
+    curArea = null; areaEl.classList.remove("on"); weg[id] = !ready[id] && raw || "";
     if (!frames[id]) {
       const f = document.createElement("iframe");
       f.src = TABS[id] + (id === "peak" && /[?&]team=/.test(location.search) ? location.search : id === "peak" && peakSearch ? peakSearch : "");   // Team-Link aus Peak (oder angepinntes Peak-Team)
@@ -462,7 +468,8 @@
       frames[id] = f;
       if (page) wish(id, page);
       loadEl.classList.add("on");
-    } else goPage(id, page);
+    } else if (keinNetz(id)) { if (page) wish(id, page); frames[id].src = frames[id].src; }   // noch ein Versuch, die Adresse bleibt (Peak: ?team=…)
+    else goPage(id, page);
     for (const k in frames) frames[k].classList.toggle("on", k === id);
     if (!ready[id]) loadEl.classList.add("on"); else loadEl.classList.remove("on");
     cur = id;
@@ -522,15 +529,21 @@
     if (id === "cc" && page === "meta") return { id, page: "lineup", ccMeta: true };   // "CC meta" = Simulator im Profil "Best teams"
     return { id, page };
   }
+  // Die Offline-Seite (sw.js) ruft das, bevor sie sich selbst neu lädt. Welche Karte, welches Video, welcher Filter gemeint war, steht in Merkern, die nur
+  // ein bis fünf Minuten gelten: resolve() schreibt sie noch einmal
+  function nochmal() { if (weg[cur]) resolve(weg[cur]); loadEl.classList.add("on"); }
   function route(raw) {
     const r = resolve(raw);
     if (r && r.ext) return location.replace(r.ext);   // eigene Seite; die Adresse "#client/download" bleibt nicht im Verlauf stehen
     if (r && r.acct) { if (window.HFHAccount) window.HFHAccount.checkHash(); const t = store("hfh3in1:tab"); return cur ? setHash() : show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
     if (!r) { const t = store("hfh3in1:tab"); return show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
+    const lineup = r.id === "cc" && r.page === "lineup";
+    if (!lineup) { clearInterval(ccWantT); ccPending = false; }   // wer woanders hingeht, will „CC meta“ und das angepinnte Team nicht mehr
+    if (!lineup || r.ccMeta) clearInterval(ccTeamT);
     if (r.area) return showArea(r.area);
-    if (r.id === "cc" && r.page === "lineup") ccMeta = !!r.ccMeta;   // Adresse und Menü zeigen gleich die gewünschte Seite, ccWant stellt den Simulator um
-    show(r.id, r.page);
-    if (r.id === "cc" && r.page === "lineup") ccWant(!!r.ccMeta);
+    if (lineup) ccMeta = !!r.ccMeta;   // Adresse und Menü zeigen gleich die gewünschte Seite, ccWant stellt den Simulator um
+    show(r.id, r.page, raw);
+    if (lineup) ccWant(!!r.ccMeta);
   }
 
   // ---------- Zeichnen: Seitenleiste, Brotkrumen, Leiste unten, Übersicht ----------
@@ -1219,9 +1232,9 @@
   }
   function openCcTeam(p) {
     location.hash = "cc/lineup";
-    let n = 0;
-    const t = setInterval(() => {
-      const A = ready.cc && ccApi(); if (!A) { if (++n > 200) clearInterval(t); return; }
+    clearInterval(ccTeamT); let n = 0;
+    const t = ccTeamT = setInterval(() => {
+      const A = ready.cc && ccApi(); if (!A) { if (!keinNetz("cc") && ++n > 200) clearInterval(t); return; }
       clearInterval(t);
       try {
         const j = JSON.stringify(p.d.team), S = A.S, name = String(p.d.name || "Team").slice(0, 40);
@@ -1340,7 +1353,7 @@
       }, 700);
     } catch (e) {}
   }
-  function reloadFrame(id) { clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on"); frames[id].src = TABS[id]; }
+  function reloadFrame(id) { clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on"); frames[id].src = keinNetz(id) ? frames[id].src : TABS[id]; }
   function proOn() { return store("hfh:pro") === "1"; }
   function setPro(on) { store("hfh:pro", on ? "1" : "0"); for (const id in frames) syncPro(id); applyPrefs(); }
   function syncPro(id) {
@@ -1394,7 +1407,7 @@
     const r = currentRoute(), art = !curArea && cur === "wiki" && ART.test(sub.wiki || "") ? artTitle() : "";
     return { app: curArea ? "" : cur, addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
   }
-  window.HFHShell = { reloadFrames, page: pageInfo, where, video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
+  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
   addEventListener("hfh:acct-applied", e => {
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();

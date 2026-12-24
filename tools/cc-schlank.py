@@ -18,7 +18,8 @@ Auf Cloudflare geht das besser. Das Skript macht fünf Dinge, alle ohne Inhalte 
 
 4. 3D-Ansicht des Matches (m3d_data bis play3d: Daten und Zeichner, 0,46 MB): wandert unverändert nach
    cc/data/play3d.<hash>.js und lädt erst, wenn jemand im Match „3D“ einschaltet (wer 3D schon an hat: kurz nach dem Start
-   der Seite). Peak macht es mit peak-3d.js genauso.
+   der Seite). Peak macht es mit peak-3d.js genauso. Modelle, Halle und Bewegungen holt der Zeichner aus /3d/ (gemeinsam mit
+   Peak, tools/gemeinsam.py): das Skript stellt die drei Adressen um, auch in einer schon ausgelagerten Datei.
 
 5. „Bald in Global“ (HFH.SOON_WHY und HFH.SOON_FIT, 1,3 MB Text für „?“ und „Warum passen diese Spieler zusammen?“): wandert
    unverändert nach cc/data/soon_extra.<hash>.js und lädt erst, wenn jemand „Bald in Global“ öffnet. tools/wissen/extra.cjs
@@ -34,6 +35,9 @@ Nach jedem neuen CC-Stand vom PC einmal laufen lassen:
     python3 tools/cc-schlank.py
 """
 import base64, glob, hashlib, os, re, sys
+
+sys.dont_write_bytecode = True
+import gemeinsam
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cc')
 HTML = os.path.join(ROOT, 'index.html')
@@ -199,11 +203,25 @@ def changelog(s, files):
     return s
 
 
+def adressen3d(text, files):
+    """Den 3D-Zeichner mit den gemeinsamen Adressen in /3d/ schreiben (tools/gemeinsam.py)."""
+    t, missing = gemeinsam.drei_d(text)
+    if missing:
+        print('P3D: Adressen der 3D-Dateien nicht gefunden (Skript an den neuen Stand anpassen): ' + ' | '.join(missing))
+    if t != text or 'P3D' not in files:
+        files['P3D'] = put('play3d', t, '3D-Ansicht des Matches (HFH.P3D, m3d_data.js bis play3d.js)')
+
+
 def play3d(s, files):
     """m3d_data.js bis play3d.js (HFH.P3D samt Daten) in eine eigene Datei; set3D holt sie beim Einschalten von 3D."""
     a = s.find(P3_A)
     if a < 0:
-        print('P3D: schon ausgelagert (oder nicht vorhanden), nichts zu tun')
+        print('P3D: schon ausgelagert (oder nicht vorhanden)')
+        fp = os.path.join(ROOT, files.get('P3D', '-'))
+        if os.path.exists(fp):
+            with open(fp, encoding='utf8', newline='') as f:
+                text = f.read().split('\n', 1)[1]
+            adressen3d(text, files)   # erst nach dem Schließen: put() löscht die alte Datei, unter Windows geht das nur dann
         return s
     z = s.find(P3_Z, a)
     text = s[a + 1:z] if z > a else ''
@@ -215,7 +233,8 @@ def play3d(s, files):
     if not ok:
         print('P3D: Code-Stellen nicht gefunden, bleibt eingebettet (Skript an den neuen Stand anpassen)')
         return s
-    files['P3D'] = put('play3d', text, '3D-Ansicht des Matches (HFH.P3D, m3d_data.js bis play3d.js)')
+    files.pop('P3D', None)
+    adressen3d(text, files)
     s = s[:a + 1] + P3_NOTE + s[z:]
     if not patched:
         s = s.replace(P3_SET_OLD, P3_SET_NEW)

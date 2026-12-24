@@ -11,8 +11,13 @@ speichert sie als peak/img/x/<hash>.<endung> und setzt dort den Pfad ein. Mehrfa
     python3 tools/peak-schlank.py
 
 Ausnahmen: Bilder unter 2 KB bleiben eingebettet (eine Anfrage kostet mehr als sie spart).
+
+Der 3D-Zeichner peak-3d.js holt Modelle, Halle und Bewegungen aus /3d/, gemeinsam mit der CC-Seite (tools/gemeinsam.py).
 """
 import hashlib, base64, os, re, sys
+
+sys.dont_write_bytecode = True
+import gemeinsam
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'peak')
 OUT = os.path.join(ROOT, 'img', 'x')
@@ -20,6 +25,18 @@ FILES = ['index.html', 'peak-art.js', 'peak-mem-img.js', 'peak-subs.js']
 MIN = 2048
 EXT = {'webp': 'webp', 'png': 'png', 'jpeg': 'jpg', 'jpg': 'jpg', 'gif': 'gif', 'svg+xml': 'svg'}
 RE = re.compile(r'data:image/(webp|png|jpeg|jpg|gif);base64,([A-Za-z0-9+/=]+)')
+
+
+def adressen3d():
+    """peak-3d.js auf die gemeinsamen Adressen in /3d/ umstellen."""
+    path = os.path.join(ROOT, 'peak-3d.js')
+    with open(path, encoding='utf8', newline='') as f:
+        s = f.read()
+    t, missing = gemeinsam.drei_d(s)
+    if t != s:
+        with open(path, 'w', encoding='utf8', newline='') as f:
+            f.write(t)
+    print('peak-3d.js: ' + ('Adressen nicht gefunden (Skript anpassen): ' + ' | '.join(missing) if missing else 'umgestellt auf /3d/' if t != s else 'holt schon aus /3d/'))
 
 
 def main():
@@ -54,6 +71,7 @@ def main():
         total += n[1]
         print(f'{name}: {n[0]} Bilder ausgelagert, {n[1] / 1e6:.2f} MB kleiner')
     print(f'zusammen {total / 1e6:.2f} MB')
+    adressen3d()
 
 
 if __name__ == '__main__':

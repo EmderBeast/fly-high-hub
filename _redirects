@@ -1,4 +1,13 @@
-# Weiterleitungen von Cloudflare Pages. Erzeugt von tools/seiten/build.cjs, nicht von Hand ändern
+# Weiterleitungen von Cloudflare Pages: Quelle Ziel Code. Alte Adressen gehen damit weiter (gespeicherte Seiten, Links, Bot, Client).
+# - Eine Weiterleitung gewinnt immer gegen eine Datei unter derselben Adresse. Adressen von functions/ sieht diese Datei nicht.
+# - Feste Regeln oben, Regeln mit * oder :name unten: nach der ersten mit Platzhalter zählt Cloudflare jede weitere zu den höchstens
+#   100 beweglichen (feste: höchstens 2.000), und was darüber liegt, fällt ohne Fehler weg.
+# - Eine feste Regel gilt nur für genau diese Adresse: mit und ohne / am Ende sind zwei. Kommentare nur in einer eigenen Zeile.
+# - Prüfung: node tools/hub/gemeinsam-test.cjs (jede Regel zählt, führt zu etwas, das es gibt, und verdeckt keine Datei)
+
+# ==== 1. Feste Regeln ====
+
+# --- Feste Seiten (trägt tools/seiten/build.cjs ein, nicht von Hand ändern) ---
 # Adressen, die man rät oder abkürzt
 /tierlist /tier-list/ 301
 /tierlist/ /tier-list/ 301
@@ -765,7 +774,19 @@
 /bonds/1264/ /bonds/winter-break-sakusa-komori/ 301
 /bonds/1265 /bonds/winter-sports-ojiro-sugawara/ 301
 /bonds/1265/ /bonds/winter-sports-ojiro-sugawara/ 301
-# Mit *, immer zuletzt: davor stehen die festen, sonst zählen sie zu den höchstens 100 beweglichen
+# --- Ende Feste Seiten ---
+
+# ==== 2. Regeln mit Platzhalter ====
+
+# --- 3D-Dateien: seit 24.12.2026 einmal für CC und Peak in /3d/ (302: eine 301 behält der Browser, auch wenn die Dateien je zurückziehen) ---
+/cc/models/* /3d/models/:splat 302
+/cc/hall/* /3d/hall/:splat 302
+/cc/anim/* /3d/anim/:splat 302
+/peak/models/* /3d/models/:splat 302
+/peak/hall/* /3d/hall/:splat 302
+/peak/anim/* /3d/anim/:splat 302
+
+# --- Feste Seiten mit Platzhalter (trägt tools/seiten/build.cjs ein, nicht von Hand ändern) ---
 /characters/* /players/:splat 301
 /character/* /players/:splat 301
 /player/* /players/:splat 301
@@ -773,3 +794,4 @@
 /bond/* /bonds/:splat 301
 /school/* /schools/:splat 301
 /banner/* /banners/:splat 301
+# --- Ende Feste Seiten mit Platzhalter ---
