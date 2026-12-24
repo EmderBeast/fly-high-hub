@@ -92,8 +92,9 @@ async function cached(req) {
 
 // Netz zuerst, Cache als Ersatz
 async function networkFirst(e, req, nav) {
-  // Seiten liegen unter ihrer Adresse ohne ?…: sonst fände „/“ den Stand vom Einrichten, obwohl „/?app=1“ längst neuer da ist
-  const key = nav ? req.url.replace(/[?#].*$/, "") : req;
+  // Seiten liegen unter ihrer Adresse ohne ?…: sonst fände „/“ den Stand vom Einrichten, obwohl „/?app=1“ längst neuer da ist.
+  // Nur /b/, /p/, /t/ und /v/ baut eine Function aus der ganzen Adresse (?t= = Sprung zu einem Kapitel)
+  const key = nav && !/^\/[bptv]\//.test(new URL(req.url).pathname) ? req.url.replace(/[?#].*$/, "") : req;
   const net = fetch(req).then(r => { if (storable(r)) e.waitUntil(put(PAGES, key, r.clone())); return r; });
   try {
     const old = nav && await cached(key);

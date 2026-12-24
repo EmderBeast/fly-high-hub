@@ -12,6 +12,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 const neuer = new Map();   // Adresse → Inhalt nach einem Update des Hubs
 const server = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
+  if (p.startsWith("/v/")) { r.writeHead(200, { "content-type": TYPES[".html"] }); return r.end("<title>" + q.url + "</title>"); }   // functions/v baut die Seite aus der ganzen Adresse
   if (neuer.has(p)) { r.writeHead(200, { "content-type": TYPES[path.extname(p)] }); return r.end(neuer.get(p)); }
   const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { "content-type": TYPES[path.extname(f).toLowerCase()] || "application/octet-stream", "content-length": fs.statSync(f).size }); fs.createReadStream(f).pipe(r);
@@ -91,11 +92,23 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   ok(zu && await warte(artikel, 12000), "ein Artikel im Wiki kommt nach „Neu laden“ und Netzausfall wieder", p.url());
   // die installierte App startet mit /?app=1; „Startseite“ (/) zeigt ohne Netz denselben, neuen Stand
   neuer.set("/index.html", fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace("<body", "<body data-neuer")); await p.goto(BASE + "/?app=1"); await p.waitForTimeout(500); neuer.clear();
+  for (const t of [144, 556]) await p.goto(BASE + "/v/film?t=" + t); await p.waitForTimeout(300);
   await c.setOffline(true); await p.goto(BASE + "/").catch(() => {}); ok(await p.evaluate(() => document.body.hasAttribute("data-neuer")), "/ und /?app=1 zeigen ohne Netz denselben Stand");
+  await p.goto(BASE + "/v/film?t=144").catch(() => {}); ok(/144/.test(await p.title()), "ein Link auf ein Video-Kapitel führt ohne Netz zu diesem Kapitel", await p.title());
   ok(await zurueck("/#cc/meta") && /#cc\/meta/.test(p.url()), "#cc/meta bleibt #cc/meta", p.url());
-  const profil = () => p.evaluate(() => document.querySelector("#panel-cc").contentWindow.HFH.ccApi().S.prof);
-  ok(await warte(async () => await profil() === "best"), "… und der Simulator zeigt die besten Teams", await profil());
-  ok(await zurueck("/#cc/meta", async () => { await p.evaluate(() => { location.hash = "#cc/rules"; }); await p.waitForTimeout(300); await warte(erklaert); }) && !await warte(async () => await profil() === "best", 1500) && /#cc\/rules/.test(p.url()), "wer danach die Regeln antippt, bekommt die Regeln, die besten Teams nicht mehr", p.url());
+  const cc = f => p.evaluate(f => new Function("A", "return " + f)(document.querySelector("#panel-cc").contentWindow.HFH.ccApi()), f), geh = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(300); };
+  ok(await warte(async () => await cc("A.S.prof") === "best"), "… und der Simulator zeigt die besten Teams"); const team = await cc("JSON.stringify(A.S.team)");
+  ok(await zurueck("/#cc/meta", async () => { await geh("#cc/rules"); await warte(erklaert); }) && !await warte(async () => await cc("A.S.prof") === "best", 1500) && /#cc\/rules/.test(p.url()), "wer danach die Regeln antippt, bekommt die Regeln, die besten Teams nicht mehr", p.url());
+  await geh("#cc/lineup"); await imRahmen("d.querySelector('[data-prof=best]').click()");
+  ok(await warte(() => cc("A.S.teams[A.S.cur].fixed === 'b_g_' + A.ccWeekBoss().spec[0]"), 2000), "„Best teams“ im Simulator zeigt danach wie sonst den Gegner dieser Woche");
+  ok(await zurueck("/#cc/rules", async () => {
+    await p.evaluate(t => { localStorage.setItem("hfh:pins", JSON.stringify([{ id: "ccteam:x", h: "cc/lineup", k: "ccteam", t: "Pin · CC", d: { name: "Pin", team: JSON.parse(t) }, at: 1 }])); const a = document.createElement("a"); a.dataset.pinopen = "ccteam:x"; a.href = "#"; document.getElementById("bar").append(a); a.click(); }, team);
+    await p.waitForTimeout(300); await geh("#cc/meta"); await warte(erklaert);
+  }) && await warte(async () => await cc("A.S.prof") === "best") && !await warte(() => cc("/\"Pin\"/.test(JSON.stringify([A.S.teams, A.S.profiles]))"), 1000), "erst ein angepinntes Team, dann „CC meta“: es gilt nur das Letzte");
+  // die App lädt sich selbst neu (zweites Fenster hat etwas gespeichert) und findet kein Netz: danach steht sie wieder auf derselben Seite
+  await geh("#cc/inventory"); await p.evaluate(async () => { for (const k of await caches.keys()) if (/pages/.test(k)) await caches.delete(k); }); await c.setOffline(true); await imRahmen("d.defaultView.location.reload()"); const weg2 = await warte(erklaert); await c.setOffline(false);
+  ok(weg2 && await warte(async () => !/not saved/.test(await rahmen()) && await reiter() === "inv", 15000), "lädt sich eine App selbst neu, steht sie danach wieder auf derselben Seite", await reiter());
+  ok(await zurueck("/#video/hub-tour-2026-12-15", async () => { await p.evaluate(() => { sessionStorage["hfh:vidOpen"] = "hub-tour-2026-12-15|1000"; }); await geh("#tiers"); await warte(erklaert); }) && await p.evaluate(() => /\|1000$/.test(sessionStorage["hfh:vidOpen"] || "|1000")), "ein Video, das man nicht mehr wollte, geht später nicht von selbst auf", p.url());
   ok(await zurueck("/#wiki/peak-videos?o=new&s=Nekoma", () => p.evaluate(() => { const [q, t] = sessionStorage["hfh:vidQ"].split("|"); sessionStorage["hfh:vidQ"] = q + "|" + (t - 120000); })) && await warte(() => imRahmen("[...d.querySelectorAll('select')].some(e => e.value === 'Nekoma')"), 2000), "der Filter der Videoseite gilt auch nach zwei Minuten ohne Netz", p.url());
   ok(await zurueck("/#cc/potentials/5501", () => p.evaluate(() => { const [id, t] = sessionStorage["hfhpot:open"].split("|"); sessionStorage["hfhpot:open"] = id + "|" + (t - 120000); })) && await warte(() => imRahmen("!!d.querySelector('.card.open[data-id=\"5501\"]')")), "ein Link auf eine Karte öffnet sie auch nach zwei Minuten ohne Netz", p.url());
   await b.close(); server.close(); console.log(bad ? `\n${bad} Prüfung(en) rot` : "\nalles ok"); process.exit(bad ? 1 : 0);

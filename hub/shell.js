@@ -353,9 +353,10 @@
     if (b !== ccMeta || force === true) { ccMeta = b; if (cur === "cc" && !curArea) setHash(); }
   }
   function ccWant(meta) {
-    clearInterval(ccWantT); let n = 0; ccPending = true; if (meta) ccWeekShown = true;
+    clearInterval(ccWantT); let n = 0; ccPending = true;
     const go = () => {
       const A = ready.cc && ccApi(); if (!A) return false;
+      if (meta) ccWeekShown = true;
       try {
         const S = A.S;
         if (!meta) { if (S.prof === "best") A.switchProfile(S.profiles[ccProf] ? ccProf : "mine"); }
@@ -406,11 +407,12 @@
   // Statt der App liegt die Offline-Seite im Rahmen (sw.js: diese App ist noch nicht gespeichert). Antwortet der Hub wieder, lädt sie sich selbst neu,
   // hook() öffnet dann die gewünschte Seite (want). Liegt der Rahmen im Hintergrund, versucht es show() beim nächsten Öffnen
   const keinNetz = id => { try { return frames[id].contentDocument.documentElement.hasAttribute("data-offline"); } catch (e) { return false; } };
+  const weg = {};   // je App der letzte Weg (Adresse), bis sie ihn geöffnet hat
   const hookT = {};   // laufender Takt je App: reloadFrame() beendet ihn, sonst klickt er noch in die alte Seite und verbraucht den Wunsch
   function hook(id) {
     let tries = 0;
     embed(id); clearInterval(hookT[id]);
-    if (keinNetz(id)) { ready[id] = false; if (cur === id && !curArea) loadEl.classList.remove("on"); return; }   // want bleibt für das nächste Laden
+    if (keinNetz(id)) { ready[id] = false; want[id] = want[id] || sub[id] || null; if (cur === id && !curArea) loadEl.classList.remove("on"); return; }   // gleich beim nächsten Laden: dieselbe Seite
     const t = hookT[id] = setInterval(() => {
       embed(id);
       const bs = navButtons(id);
@@ -444,9 +446,9 @@
     if (bs.length) { if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = page; } else if (id === "wiki" && ART.test(page) && frameHash(id, page)) sub[id] = page; }
     else want[id] = page;
   }
-  function show(id, page) {
+  function show(id, page, raw) {
     if (!TABS[id]) { id = "wiki"; page = "home"; }
-    curArea = null; areaEl.classList.remove("on");
+    curArea = null; areaEl.classList.remove("on"); weg[id] = !ready[id] && raw || "";
     if (!frames[id]) {
       const f = document.createElement("iframe");
       f.src = TABS[id] + (id === "peak" && /[?&]team=/.test(location.search) ? location.search : id === "peak" && peakSearch ? peakSearch : "");   // Team-Link aus Peak (oder angepinntes Peak-Team)
@@ -519,8 +521,7 @@
     return { id, page };
   }
   // Die Offline-Seite (sw.js) ruft das, bevor sie sich selbst neu lädt. Welche Karte, welches Video, welcher Filter gemeint war, steht in Merkern, die nur
-  // ein bis fünf Minuten gelten: resolve() schreibt sie noch einmal. weg = letzter Weg je App, bis sie ihn geöffnet hat
-  const weg = {};
+  // ein bis fünf Minuten gelten: resolve() schreibt sie noch einmal
   function nochmal() { if (weg[cur]) resolve(weg[cur]); loadEl.classList.add("on"); }
   function route(raw) {
     const r = resolve(raw);
@@ -528,11 +529,11 @@
     if (r && r.acct) { if (window.HFHAccount) window.HFHAccount.checkHash(); const t = store("hfh3in1:tab"); return cur ? setHash() : show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
     if (!r) { const t = store("hfh3in1:tab"); return show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
     const lineup = r.id === "cc" && r.page === "lineup";
-    if (!lineup) { clearInterval(ccWantT); clearInterval(ccTeamT); ccPending = false; }   // wer woanders hingeht, will „CC meta“ oder das angepinnte Team nicht mehr
+    if (!lineup) { clearInterval(ccWantT); ccPending = false; }   // wer woanders hingeht, will „CC meta“ und das angepinnte Team nicht mehr
+    if (!lineup || r.ccMeta) clearInterval(ccTeamT);
     if (r.area) return showArea(r.area);
-    weg[r.id] = ready[r.id] ? "" : raw;
     if (lineup) ccMeta = !!r.ccMeta;   // Adresse und Menü zeigen gleich die gewünschte Seite, ccWant stellt den Simulator um
-    show(r.id, r.page);
+    show(r.id, r.page, raw);
     if (lineup) ccWant(!!r.ccMeta);
   }
 
