@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const L = require('./lib.cjs');
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = path.resolve(__dirname, '..', '..'), ZIEL = path.resolve(process.argv[2] || ROOT);   // anderer Ordner: nur ansehen, zum Beispiel für tools/dia/gleich-test.cjs
 const rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
 const C = L.cc(rd('cc/index.html'));
@@ -128,10 +128,10 @@ const pick = opt('tools/me/wahl.json');
 
 const out = { made: iso(now).slice(0, 10), cards, cc: ccOut, peak: peakOut, peakTier, rel: relOut, inc, swap, steps, pick };
 const js = '// erzeugt von tools/me/build.cjs – nicht von Hand ändern\nwindow.HFHME = ' + JSON.stringify(out) + ';\n';
-fs.mkdirSync(path.join(ROOT, 'me'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'me', 'data.js'), js);
+for (const d of ['me', 'wiki/lib']) fs.mkdirSync(path.join(ZIEL, d), { recursive: true });
+fs.writeFileSync(path.join(ZIEL, 'me', 'data.js'), js);
 // ---- „Wie gut ist er?“ auf den Spielerseiten des Wikis: kleiner Auszug aus beidem (24.12.2026)
-{ const S = require('./staerke.cjs'), t = S.datei(S.staerke(out, RESO, now.getTime())); fs.writeFileSync(path.join(ROOT, 'wiki', 'lib', 'staerke-daten.js'), t); console.log('wiki/lib/staerke-daten.js', (t.length / 1024).toFixed(0) + ' KB'); }
+{ const S = require('./staerke.cjs'), t = S.datei(S.staerke(out, RESO, now.getTime())); fs.writeFileSync(path.join(ZIEL, 'wiki', 'lib', 'staerke-daten.js'), t); console.log('wiki/lib/staerke-daten.js', (t.length / 1024).toFixed(0) + ' KB'); }
 console.log('me/data.js', (js.length / 1024).toFixed(0) + ' KB', '| CC gl', ccOut.gl.length, 'jp', ccOut.jp.length, '| Peak atk', peakOut.atk.length, 'def', peakOut.def.length, '| Banner gl', relOut.gl.length, 'jp', relOut.jp.length);
 
 // ---- „Zwei Karten vergleichen“ (#me/compare): eigene kleine Datei, die nur diese Seite nachlädt (rund 5 KB gepackt; wiki/lib/hfh-data.js hätte 117 KB)
@@ -144,7 +144,7 @@ console.log('me/data.js', (js.length / 1024).toFixed(0) + ' KB', '| CC gl', ccOu
       const jp = ((jpc[x.id] || {}).spec || []).filter(q => !c[x.id][2].includes(q)); if (jp.length) c[x.id].push(c[x.id][2].concat(jp)); }
     for (const x of H.bonds) b[x.id] = [low(x.name), x.chars || []];
     const k = '// erzeugt von tools/me/build.cjs – nicht von Hand ändern\nwindow.HFHKARTEN = ' + JSON.stringify({ st, c, b }) + ';\n';
-    fs.writeFileSync(path.join(ROOT, 'me', 'karten.js'), k);
+    fs.writeFileSync(path.join(ZIEL, 'me', 'karten.js'), k);
     console.log('me/karten.js', (k.length / 1024).toFixed(0) + ' KB', '| Karten', Object.keys(c).length, 'Bonds', Object.keys(b).length);
   }
 }

@@ -4,9 +4,11 @@
    klein. Geprüft wird mit zufälligen Konten: dieselben Banner und Termine, dieselben Chancen, dieselben Kosten samt Tickets, die zurückkommen,
    dasselbe Guthaben an jedem Tag, und dass die schnelle Suche nach dem besten Plan dasselbe findet wie alle Kombinationen durchzuprobieren. */
 'use strict';
-const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
-const load = (f, k) => { const w = {}; w.window = w; vm.runInNewContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), w); return w[k]; };
-const C = require(path.join(ROOT, 'wiki/lib/diacore.js')), S = require(path.join(ROOT, 'me/sparen.js')), D = load('me/data.js', 'HFHME'), REL = load('wiki/lib/release.js', 'HFH_REL');
+const fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm'), ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
+const load = (f, k, von) => { const w = {}; w.window = w; vm.runInNewContext(fs.readFileSync(path.join(von || ROOT, f), 'utf8'), w); return w[k]; };
+// me/data.js frisch gebaut: Neue Banner und Events kommen auf main zuerst ohne sie, die Action baut sie danach neu
+const NEU = path.join(os.tmpdir(), 'hfh-me-bau'); require('child_process').execFileSync(process.execPath, [path.join(ROOT, 'tools/me/build.cjs'), NEU]);
+const C = require(path.join(ROOT, 'wiki/lib/diacore.js')), S = require(path.join(ROOT, 'me/sparen.js')), D = load('me/data.js', 'HFHME', NEU), REL = load('wiki/lib/release.js', 'HFH_REL');
 const EV = load('wiki/lib/events.js', 'HFH_EVENTS'), PRED = load('wiki/lib/evpred.js', 'HFH_EVPRED');
 let bad = 0; const ok = (c, t, x) => { if (!c) bad++; console.log((c ? 'ok     ' : 'FEHLER ') + t + (c || x === undefined ? '' : '  ' + JSON.stringify(x).slice(0, 600))); };
 let seed = 7; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }, zahl = (a, b) => a + Math.floor(rnd() * (b - a + 1)), aus = a => a[zahl(0, a.length - 1)];

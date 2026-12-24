@@ -47,7 +47,10 @@
      Diamanten: Richtwerte aus senzaemon_giyuus Planer, soweit möglich gegen die Tabellen geprüft (Quiz, Specialty Trial, Triple Clash,
      Match Streak, Läden). Geändert gegenüber dort: "Character Event" 125 statt 775 (Sterne 75 + unterste Rangstufe 50; auch Platz 1 bekommt nur 325).
      Tickets: goodsconfig (Triple-Clash-Laden 5 SP + 5 UR + 5 Memory im Monat, Match-Streak-Laden 5 UR + 5 Memory im Monat, Bonus-Training-Laden
-     3 SP + 1 UR + 1 Memory je Runde, SP-Event-Laden 5 SP + 5 Memory), specificrewardconf, arenaladder(3v3), arenareward3v3. */
+     3 SP + 1 UR + 1 Memory je Runde, SP-Event-Laden 5 SP + 5 Memory), specificrewardconf, arenaladder(3v3), arenareward3v3.
+     Wovon einzelne Beträge abhängen: Club Bonus nach dem Beitrag in der Woche, bis 100 / 300 / 500 / 900 / darüber 10 / 20 / 30 / 40 / 50
+     (associationbenefit WeekReward). Specialty Trial in Hell 200 + 2 Memory ab 800.000 Punkten, zusammen 520 + 5 ab 1,3 Mio. (specificrewardconf);
+     auf Hard ist es ein Memory-Ticket weniger. Check-in alle 15 Anmeldetage 50 Diamanten und 1 Memory-Ticket (totalsignin), hier als zwei Wochen. */
   const A1 = "2026-12-23", A2 = "2026-12-30";
   const SOURCES = [
     { n: "Daily Mission", g: "dailies", f: "daily", dia: 60 },
@@ -66,7 +69,7 @@
     { n: "Triple Clash Final Rank", g: "ranks", f: "monthly", day: 1, dia: 100, mem: 3, v: 1 },
     { n: "Weekend Bonus", g: "base", f: "weekly", dia: 120 },
     { n: "Weekly Mission", g: "base", f: "weekly", dia: 100, mem: 1 },
-    { n: "Check-in Bonus", g: "base", f: "biweekly", a: A1, dia: 50 },
+    { n: "Check-in Bonus", g: "base", f: "biweekly", a: A1, dia: 50, mem: 1 },
     { n: "Maintenance", g: "base", f: "monthly", day: 1, dia: 300 },
     { n: "Casual Games", g: "extras", f: "weekly", dia: 150, v: 1 },
     { n: "Instagram", g: "extras", f: "weekly", dia: 88, v: 1 },
