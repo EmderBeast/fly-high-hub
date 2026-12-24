@@ -8,7 +8,7 @@ import { onRequest as social } from "../../functions/api/client/social.js";
 import { onRequest as duel, winner } from "../../functions/api/client/duel.js";
 import { hasLink } from "../../chat-api/people.js";
 
-const { db, raw } = fakeD1({ slow: false });
+const { db, raw, fail: d1fail } = fakeD1({ slow: false });
 raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT, created INTEGER, seen INTEGER); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER);
   CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, created INTEGER, expires INTEGER)`);
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
@@ -140,14 +140,55 @@ ok(winner(R(true, [1, 0], 25, 20), R(true, [1, 0], 25, 15)) === -1 && winner(R(f
 r = (await D("a", { op: "invite", code: code.b })).j.duels[0]; raw.prepare(`UPDATE client_duels SET at = ? WHERE id = ?`).run(Date.now() - 49 * 36e5, r.id);
 ok((await D("a")).j.duels.length === 1 && (await D("b", { op: "accept", id: r.id })).s === 404, "nach 48 Stunden verfallen");
 
+// ---------------------------------------------------------------- Was andere von jemandem sehen: geputzter Name, Bild nur über eine Nummer
+const X = "111111111111111111", Y = "222222222222222222", H = "ab".repeat(16);
+for (const [t, id, n] of [["x", X, "\u202enimdA"], ["y", Y, "\u3164"]]) {
+  raw.prepare(`INSERT INTO users (id, name, avatar, created, seen) VALUES (?, ?, ?, ?, 0)`).run("d" + id, n, id + "/" + H, OLD); raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, ${Date.now()})`).run(await sha(tok(t)), "d" + id);
+}
+raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, 'id-adm', ${Date.now()})`).run(await sha(tok("t")));
+for (const u of ["x", "y"]) code[u] = (await call(social, u)).j.me.code;
+await call(social, "x", "", { op: "add", code: code.y }); const req = (await call(social, "y")).j.incoming[0]; await call(social, "y", "", { op: "accept", code: code.x });
+await call(social, "x", "", { op: "presence", state: "match", mode: "Club\u202eC\nPeak", server: "Glo\u200bbal", detail: "3\u3164:1", badge: "\u3164" });
+await S("x", "main", "Hallo vom X"); await S("t", "main", "Hallo vom Team"); await S("x", code.y, "privat vom X"); await D("x", { op: "invite", code: code.y }); await call(social, "x", "", { op: "invite", code: code.y, server: "Glo\u200bbal", note: "komm\u202e her" });
+const seen = { Chat: (await C("d", "?room=main")).j.msgs, Übersicht: (await C("y", "?sum=1")).j, privat: (await C("y", "?room=" + code.x)).j.msgs, Freunde: { ...(await call(social, "y")).j, me: 0 }, "1v1": (await D("y")).j, Profil: (await P("y", "?code=" + code.x)).j, Anfrage: req };
+const leak = Object.entries(seen).filter(([, v]) => JSON.stringify(v).includes(X)).map(([k]) => k); ok(!leak.length, "über andere stehen in jeder Antwort nur Name und Bildnummer " + leak.join(", "));
+ok(!/[\u200b\u202e\u3164]/.test(JSON.stringify(seen)) && req.name === "nimdA", "Namen ohne unsichtbare und umdrehende Zeichen");
+{ const f = seen.Freunde.friends[0].presence, i = seen.Freunde.invites[0]; ok(f.mode === "ClubC Peak" && f.server === "Global" && f.detail === "3:1" && i.server === "Global" && i.note === "komm her", "auch was jemand gerade spielt und wozu er einlädt, ist eine geputzte Zeile"); }
+const mx = seen.Chat.find(m => m.body === "Hallo vom X"), mt = seen.Chat.find(m => m.body === "Hallo vom Team"); ok(mt.team === true && !mx.team && mx.who !== mt.who, "wer zum Hub gehört, steht an der Nachricht, nicht im Namen");
+ok([mx, mt].every(m => /^[a-z2-9]{16}$/.test(m.who)) && seen.privat[0].who === mx.who, "wer von wem ist, sagt eine zufällige Nummer, in jedem Raum dieselbe");
+const real = globalThis.fetch, got = []; globalThis.fetch = async (u, o) => /^https:\/\/cdn\.discordapp\.com\//.test(u) ? (got.push(String(u)), new Response(png())) : real(u, o);
+const face = await P("d", "?img=" + mx.avatar); ok(/^[a-z2-9]{16}$/.test(mx.avatar) && face.s === 200 && face.r.headers.get("content-type") === "image/png" && got[0] === `https://cdn.discordapp.com/avatars/${X}/${H}.png?size=64`, "das Bild kommt über die Nummer vom Hub");
+ok((await P(null, "?img=" + mx.avatar)).s === 401 && (await P("d", "?img=aaaaaaaaaaaaaaaa")).s === 404, "nicht ohne Anmeldung, unbekannte Nummer gibt nichts"); globalThis.fetch = real;
+raw.exec(`DELETE FROM client_faces`); d1fail.on = /client_faces/; const bare = await C("d", "?room=main"); d1fail.on = null;
+ok(bare.s === 200 && bare.j.msgs.some(m => m.body === "Hallo vom X") && bare.j.msgs.every(m => !m.avatar), "geht das Nachschlagen der Bilder nicht, kommt der Chat ohne Bilder"); mx.avatar = (await C("d", "?room=main")).j.msgs.find(m => m.body === "Hallo vom X").avatar;
+await D("x", { op: "cancel", id: seen["1v1"].duels[0].id });
+await P("d", "", { op: "block", msg: mx.id }); const zu = (await P("d")).j.me.blocks[0]; await P("d", "", { op: "unblock", code: code.x }); await P("e", "", { op: "report", code: code.x }); const ber = (await P("adm", "?mod=1")).j.reports.find(x => x.user && x.name === "nimdA");
+ok(zu.name === "nimdA" && ber && (await P("adm", "?users=1&q=nimda")).j.users[0].name === "nimdA" && (await call(social, "e", "", { op: "add", code: code.x })).j.name === "nimdA", "auch in Sperrliste, Aufsicht und beim Hinzufügen steht der geputzte Name");
+
+// ---------------------------------------------------------------- Text von Nutzern: nichts Unsichtbares, was wie ein anderer Name aussieht; Emojis und andere Schriften bleiben heil
+{ const { clean, cleanName, cleanLine } = await import("../../chat-api/people.js"), u = (...c) => String.fromCodePoint(...c), flag = (s) => u(0x1f3f4, ...[..."gb" + s].map((c) => 0xe0000 + c.charCodeAt(0)), 0xe007f);
+  const inv = [0x00ad, 0x034f, 0x061c, 0x115f, 0x180e, 0x200b, 0x200c, 0x200d, 0x200e, 0x202e, 0x2060, 0x2066, 0x2800, 0x3164, 0xfe0f, 0xfeff, 0xffa0, 0xe000, 0xe0041, 0xe0100];
+  const bad = inv.filter((c) => cleanName(u(c)) !== "" || cleanName("Em" + u(c) + "der") !== "Emder" || clean(u(c, c)) !== ""); ok(!bad.length, "Namen: nichts Unsichtbares bleibt " + bad.map((c) => c.toString(16)).join(" "));
+  ok(cleanName("Em\u0301" + "\u0301".repeat(59) + "der").length <= 8 && cleanName("\u0301") === "" && cleanName(" a \n\t b ") === "a b", "höchstens drei Akzente auf einem Buchstaben, einer allein ist kein Name, eine Zeile");
+  const heil = ["👩🏽‍🚀 ❤️‍🔥 🏳️‍🌈 1️⃣ 🇩🇪", "မြို့ ကြိုး", "ශ්\u200dරී ලංකා", "ક્\u200dષ", "نِمِیَ\u200cخواهم", ...["eng", "sct", "wls"].map(flag), "Nguyễn Thế Vỹ".normalize("NFD"), "ที่นี่ น้ำ", "हैं ज़िंदगी", "日向翔陽 ★ ツ", "可愛い\n二行目"]; const kaputt = heil.filter((t) => clean(t, 500) !== t); ok(!kaputt.length, "Emojis, Vietnamesisch, Thai, Hindi, Japanisch bleiben, wie sie sind " + kaputt.join(" | "));
+  ok(clean("می‌خواهم", 500) === "می‌خواهم" && clean("👍") === "👍" && clean("!?") === "!?" && clean(null) === "", "Persisch behält seine Trennzeichen, ein Emoji allein ist eine Nachricht");
+  { const lang = "ab\u0301".repeat(7e5), t = performance.now(), kurz = [clean(lang, 200), cleanLine(lang, 40), clean(lang)], ms = Math.round(performance.now() - t); ok(ms < 60 && kurz[0].length === 200 && kurz[1].length === 40 && kurz[2].length > 1000, `2 MB Text halten den Server nicht auf (${ms} ms, ${kurz.map(x => x.length)})`); }
+  ok(clean(flag("xyz"), 500) === "🏴" && clean(flag("eng"), 4) === "" && clean("a" + flag("eng"), 4) === "a" && clean("🏴" + u(0xe0067)) === "🏴", "nur die drei echten Flaggen aus Buchstaben, keine halbe und nichts Verstecktes darin");
+  ok([...clean("မ" + "\u103c".repeat(60))].length === 9 && [...clean("a" + "\u0301".repeat(60) + "\u0327b")].length === 5 && clean("a\u200db\u200cc") === "abc", "keine Türme aus Zeichen, egal in welcher Schrift");
+  ok(cleanName("ශ්\u200dරී") === cleanName("ශ්රී") && cleanName("👩‍🚀 Mia") === "👩‍🚀 Mia" && cleanLine(" a\n\u200b b ", 9) === "a b" && cleanLine(7, 9) === "" && cleanLine(undefined, 9) === "" && clean("a\tb\r\nc\u2028d") === "a b\nc\nd" && clean("a\n \n\t\n \u2029b") === "a\n\nb", "zwei Namen, die gleich aussehen, sind gleich; ein kurzer Text ist eine Zeile, ein langer hat höchstens eine Leerzeile am Stück");
+  const t0 = performance.now(); clean("a\u200d\ufe0f\u0301".repeat(5000), 500); ok(performance.now() - t0 < 200, "ein langer Text aus solchen Zeichen hält nichts auf"); }
+
 // ---------------------------------------------------------------- Konto löschen
 const { onRequest: acct } = await import("../../functions/api/acct/[[path]].js");
 raw.exec(`CREATE TABLE IF NOT EXISTS items (uid TEXT, k TEXT, v TEXT, rev INTEGER, t INTEGER); CREATE TABLE IF NOT EXISTS backups (id INTEGER, uid TEXT, t INTEGER, label TEXT, size INTEGER); ALTER TABLE users ADD COLUMN rev INTEGER`);
 raw.prepare(`INSERT INTO sessions VALUES (?, 'id-a', 0, ?)`).run(await sha("sitzung-a"), Date.now() + 400 * 864e5);
+raw.prepare(`INSERT INTO sessions VALUES (?, ?, 0, ?)`).run(await sha("sitzung-x"), "d" + X, Date.now() + 400 * 864e5);
 r = await acct({ env: { ...env, DISCORD_CLIENT_ID: "1", DISCORD_CLIENT_SECRET: "2" }, request: new Request("https://x/api/acct/export", { headers: { cookie: "hfh_s=sitzung-a" } }) });
 const ex = await r.text(); ok(r.status === 200 && ex.includes("Hallo Welt") && ex.includes("privat") && !ex.includes("id-b"), "Export enthält Profil und eigene Nachrichten, keine fremden Konto-IDs");
 r = await acct({ env: { ...env, DISCORD_CLIENT_ID: "1", DISCORD_CLIENT_SECRET: "2" }, request: new Request("https://x/api/acct/delete", { method: "POST", headers: { cookie: "hfh_s=sitzung-a", origin: "https://x" }, body: `{"confirm":"DELETE"}` }) });
 const rest = ["client_people", "client_media", "client_chat"].map(t => raw.prepare(`SELECT COUNT(*) AS n FROM ${t} WHERE uid = 'id-a'`).get().n).concat(raw.prepare(`SELECT COUNT(*) AS n FROM client_duels`).get().n);
 ok(r.status === 200 && rest.join() === "0,0,0,0" && !raw.prepare(`SELECT COUNT(*) AS n FROM client_chat WHERE room LIKE '%id-a%'`).get().n && !raw.prepare(`SELECT COUNT(*) AS n FROM client_media_parts WHERE id NOT IN (SELECT id FROM client_media)`).get().n,
   "Konto gelöscht: Profil, Bilder, Nachrichten und private Verläufe weg " + rest);
+r = await acct({ env: { ...env, DISCORD_CLIENT_ID: "1", DISCORD_CLIENT_SECRET: "2" }, request: new Request("https://x/api/acct/delete", { method: "POST", headers: { cookie: "hfh_s=sitzung-x", origin: "https://x" }, body: `{"confirm":"DELETE"}` }) });
+ok(r.status === 200 && !raw.prepare(`SELECT COUNT(*) AS n FROM client_faces WHERE uid = ?`).get("d" + X).n && (await P("d", "?img=" + mx.avatar)).s === 404, "Konto gelöscht: die Nummer seines Bildes ist auch weg");
 ai.close(); console.log(fails ? `${fails} FEHLER` : "alles ok"); process.exit(fails ? 1 : 0);

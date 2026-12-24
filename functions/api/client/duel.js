@@ -11,7 +11,7 @@
 // state: invited → open → done, sonst weg (abgelehnt, abgebrochen, nach 48 Stunden verfallen).
 // Sieger: wer sein Match gewonnen hat und der andere nicht; sonst mehr Sätze Vorsprung, dann mehr Punkte Vorsprung; sonst unentschieden.
 // Die Zahlen meldet der Client selbst. Deshalb nur zum Spaß, kein Preis und keine Rangliste daran hängen.
-import { json, err, userOf, ensurePeople, schema, readJson, rate, areFriends, blocked, uidOfCode, clean } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, schema, readJson, rate, areFriends, blocked, uidOfCode, clean, faces } from "../../../chat-api/people.js";
 
 const TTL = 48 * 36e5, KEEP = 60 * 864e5, OPEN_MAX = 20;
 export const ensureDuel = schema([
@@ -27,7 +27,7 @@ export function winner(x, y) {      // 1 = x, -1 = y, 0 = unentschieden
 export async function duelsOf(db, uid, now = Date.now()) {
   const rs = await db.prepare(`SELECT d.*, u.name, u.avatar, s.code FROM client_duels d JOIN users u ON u.id = CASE WHEN d.a = ?1 THEN d.b ELSE d.a END
     LEFT JOIN client_social s ON s.uid = u.id WHERE (d.a = ?1 OR d.b = ?1) AND (d.state = 'done' OR d.at > ?2) ORDER BY d.id DESC LIMIT 30`).bind(uid, now - TTL).all();
-  return (rs.results || []).map(d => {
+  return (await faces(db, rs.results || [])).map(d => {
     const own = d.a === uid, me = parse(own ? d.ra : d.rb), opp = parse(own ? d.rb : d.ra);
     return { id: d.id, state: d.state, mine: own, name: d.name || "?", avatar: d.avatar || "", code: d.code || "", server: d.server || "", at: d.at, me, opp,
       ...(d.state === "done" ? { result: ["loss", "draw", "win"][winner(me, opp) + 1] } : {}) };

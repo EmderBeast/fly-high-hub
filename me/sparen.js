@@ -312,7 +312,9 @@
   function swapPlan(D, o, reg, base, pBase, has, fut, R) {
     const S = D.swap, sk = o.sk;
     if (!S) return { err: 'nodata' };
-    if (!sk || !sk.size) return { err: 'noskills' };
+    // last = letzter Termin in dieser Region (Global hatte noch keinen), jp = der in Japan
+    const L = S.last || {}, when = { last: L[reg] || null, jp: L.jp || null };
+    if (!sk || !sk.size) return { err: 'noskills', ...when };
     const pool = {}; ['SSR', 'UR', 'SP'].forEach(r => (S[r] || []).forEach(id => { pool[id] = r; }));
     // wer wird gebraucht? CC: bestes Team (Start, Ende, Libero) + seine CC-Aufstellung. Peak: seine Peak-Aufstellung (mit
     // Starter-Regel), sonst die besten Meta-Teams, die er stellen kann.
@@ -380,7 +382,7 @@
       out.sort((a, b) => (a.stale - b.stale) || (b.d == null ? -1 : b.d) - (a.d == null ? -1 : a.d) || b.f - a.f).forEach(p => { if (!best.has(p.to)) best.set(p.to, p); });
       return [...best.values()].slice(0, 4);
     };
-    return { cc: pairs('cc'), pk: pairs('pk'), wait: { cc: planNew('cc'), pk: planNew('pk') }, benchUse, sources: sources.slice(0, 8).map(id => ({ id, sk: tot(id), rar: pool[id] })), peakUse: pu, last: S.last && S.last[reg], pools: { SSR: (S.SSR || []).length, UR: (S.UR || []).length, SP: (S.SP || []).length } };
+    return { cc: pairs('cc'), pk: pairs('pk'), wait: { cc: planNew('cc'), pk: planNew('pk') }, benchUse, sources: sources.slice(0, 8).map(id => ({ id, sk: tot(id), rar: pool[id] })), peakUse: pu, ...when, pools: { SSR: (S.SSR || []).length, UR: (S.UR || []).length, SP: (S.SP || []).length } };
   }
 
   // (2)+(4) Peak: gegen jede Gegner-Specialty die passende Konter-Specialty – kann er sie stellen? Wie oft trifft er den Gegner?
@@ -531,11 +533,12 @@
     const S = R.swap;
     if (S && !S.err && (S.cc.length || S.pk.length) && knapp < 5) {
       L.push('');
-      L.push(t('Resonanztausch: Beim nächsten Event kannst du die Skill-Level von zwei Karten tauschen. Das lohnt sich für dich:', 'Resonance Swap: In the next event you can swap the skill levels of two cards. This is worth it for you:'));
+      L.push(S.last ? t('Resonanztausch: Beim nächsten Event kannst du die Skill-Level von zwei Karten tauschen. Das lohnt sich für dich:', 'Resonance Swap: In the next event you can swap the skill levels of two cards. This is worth it for you:')
+        : t('Resonanztausch: Dieses Event tauscht die Skill-Level von zwei Karten. In Global gab es das noch nicht, ein Termin steht nicht fest. Wenn es kommt, lohnt sich für dich:', 'Resonance Swap: This event swaps the skill levels of two cards. Global has not had it yet and there is no date. When it comes, this is worth it for you:'));
       const sw = (x, mode) => t(`Tausche ${nm(x.from)} (zusammen ${x.fromSk} Skill-Level) mit ${nm(x.to)} (${x.toSk}).`, `Swap ${nm(x.from)} (${x.fromSk} skill levels in total) with ${nm(x.to)} (${x.toSk}).`)
         + (x.d == null ? t(' Wie viel das bringt, ist noch nicht gemessen.', ' How much that helps has not been measured yet.') : mode === 'cc' ? t(` Das eigene Bestteam von ${nm(x.to)} macht damit ${pc(x.at[1])} statt ${pc(x.at[0])} seiner vollen Punkte.`, ` The best team around ${nm(x.to)} then makes ${pc(x.at[1])} instead of ${pc(x.at[0])} of its full points.`) : t(` Damit gewinnst du etwa ${x.d < 1 ? n1(x.d) : nf(x.d)} von 100 Matches mehr.`, ` You then win about ${x.d < 1 ? n1(x.d) : nf(x.d)} more matches out of 100.`))
         + (x.stale ? t(` Entscheide das erst nach deinem Banner-Plan, denn danach spielt ${nm(x.to)} nicht mehr in deinem besten Team.`, ` Decide this after your banner plan, because ${nm(x.to)} no longer plays in your best team then.`) : '')
-        + t(` Das kostet 1 Tausch-Item für ${x.rar}-Karten`, ` It costs 1 swap item for ${x.rar} cards`) + (x.cost.have != null ? t(`, du hast ${x.cost.have || 'keins'}`, `, you have ${x.cost.have || 'none'}`) : '') + '.'
+        + t(` Das kostet 1 ${x.rar}-Resonanzvolleyball`, ` It costs 1 ${x.rar} Resonance Volleyball`) + (x.cost.have != null ? t(`, du hast ${x.cost.have || 'keinen'}`, `, you have ${x.cost.have || 'none'}`) : '') + '.'
         + x.warn.filter(w => w.k === 'srcR').map(w => t(` Achtung: ${nm(w.id)} fällt dadurch von R${w.from} auf R${w.to}.`, ` Careful: ${nm(w.id)} drops from R${w.from} to R${w.to}.`)).join('');
       if (S.wait && S.wait.cc.length) L.push('  ' + t(`Warte noch mit dem Tausch: ${and(S.wait.cc.map(nm))} aus deinem CC-Plan ${S.wait.cc.length === 1 ? 'startet mit R1 und braucht' : 'starten mit R1 und brauchen'} die Skill-Level dringender.`, `Wait with the swap: ${and(S.wait.cc.map(nm))} from your CC plan ${S.wait.cc.length === 1 ? 'starts at R1 and needs' : 'start at R1 and need'} the skill levels more.`));
       if (S.cc[0]) L.push('  CC: ' + sw(S.cc[0], 'cc'));

@@ -30,5 +30,6 @@ Simuliert Peak-Matches (PvP, ein Satz bis 5 Punkte): eigenes Angriffsteam mit We
 ## 5. Typische Fragen
 - „Wo sehe ich X?“ → Seite aus der Liste oben mit Namen und Link nennen, Schritt für Schritt.
 - „Wie teste ich mein Team?“ → CC: #cc/lineup → Spieler setzen → Simulieren; Peak: #peak/lineup → Gegner aus der Meta „Als Gegner“ → Simulieren.
+- „Ist der Hub, der Bot oder der Web-Chat gerade kaputt?“ → https://fly-high-hub.pages.dev/status/ zeigt, was läuft, was nicht und seit wann.
 - Funktion unklar oder „was ist neu?“ → search_wiki „<Funktion> update“ (Änderungsprotokoll, neuere Einträge gelten vor älteren).
 - Zahlen der Seite sind Simulationen mit voll ausgebauten Spielern, wenn nichts anderes steht; kleine Unterschiede (unter etwa 2 % in CC, unter etwa 0,3 Punkten pro Satz in Peak) sind Rauschen.
