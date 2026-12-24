@@ -1,6 +1,6 @@
 /* Die bekannten Bestteams (HFH.PTEAM in cc/index.html) als Startpunkte für die Suche.
    node tools/me/finder/vorlagen.cjs            misst sie neu und tauscht sie in me/finder-modell.js aus. Das reicht, wenn nur neue Bestteams dazugekommen sind
-   node tools/me/finder/vorlagen.cjs --check    stehen in me/finder-modell.js die Bestteams von heute? (Rückgabewert 1 = nein)
+   node tools/me/finder/vorlagen.cjs --check    stehen in me/finder-modell.js die Bestteams von heute? (Rückgabewert 0 = ja, 1 = nein, 2 = es fehlen sogar Karten)
 
    Jedes Team spielt 24 Matches, voll ausgebaut und mit der Ausrüstung, die auch die Suche benutzt. 1.150 Teams dauern mit 4 Kernen rund zwei Minuten.
    27 Byte je Team: Hauptangreifer, 6 Start, 6 am Ende, Wechsel (je 2 Bit), Libero, für wen, bis zu 5 nur Bank, Zwischenspieler (Platz, Karte, Ballwechsel),
@@ -34,8 +34,9 @@ if (!isMainThread) {
   parentPort.on('message', ({ reg, i, x }) => { const p = B.spielen(reg, B.team(reg, x, () => 14), x.b, 0, MATCHES); parentPort.postMessage({ reg, i, v: Math.log(p.reduce((a, v) => a + v, 0) / p.length + 1e6) }); });
 } else if (require.main === module) (async () => {
   const ziel = path.join(L.ROOT, 'me/finder-modell.js'), P = require(ziel), k = kennung();
-  if (process.argv.includes('--check')) { const ok = P.vorKennung === k; console.log(ok ? 'Vorlagen aktuell' : `me/finder-modell.js kennt die Bestteams von heute nicht (${P.vorKennung} statt ${k}): node tools/me/finder/vorlagen.cjs`); process.exit(ok ? 0 : 1); }
-  // Platznummern sind die des Pakets: Fehlt dort eine Karte, muss erst das ganze Modell neu gebaut werden
-  if (JSON.stringify(P.ids) !== JSON.stringify(L.ids)) { console.error('Dem Paket fehlen Karten: ' + L.ids.filter(i => !P.ids.includes(i)).join(', ') + '. Erst neu lernen, siehe tools/me/finder/LIESMICH.md'); process.exit(1); }
+  // Platznummern sind die des Pakets: Fehlt dort eine Karte, reichen neue Vorlagen nicht
+  const fehlt = JSON.stringify(P.ids) !== JSON.stringify(L.ids) && 'me/finder-modell.js kennt nicht alle Karten (neu: ' + (L.ids.filter(i => !P.ids.includes(i)).join(', ') || '–') + '): node tools/me/finder/neu.cjs <ordner>';
+  if (process.argv.includes('--check')) { console.log(fehlt || (P.vorKennung === k ? 'Vorlagen aktuell' : `me/finder-modell.js kennt die Bestteams von heute nicht (${P.vorKennung} statt ${k}): node tools/me/finder/vorlagen.cjs`)); process.exit(fehlt ? 2 : P.vorKennung === k ? 0 : 1); }
+  if (fehlt) { console.error(fehlt); process.exit(2); }
   const t0 = Date.now(), v = await messen(P); schreib(ziel, Object.assign(P, { vor: v.vor, vorKennung: v.kennung })); console.log('fertig', ziel, Math.round((Date.now() - t0) / 1000) + ' s');
 })();

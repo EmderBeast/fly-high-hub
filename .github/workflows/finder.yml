@@ -1,0 +1,47 @@
+name: Team finder data
+# Hält me/finder-modell.js frisch (Teamsuche auf „Für dich“). Neue Bestteams auf der CC-Seite: nur die Vorlagen neu messen, wenige Minuten.
+# Neue Karte im Simulator: alles neu, gut zwei Stunden (tools/me/finder/neu.cjs). Bis dahin sucht die Seite mit den alten Daten weiter und sagt,
+# welche Karten sie noch nicht kennt. Siehe tools/me/finder/LIESMICH.md.
+on:
+  push:
+    branches: [main]
+    paths: [cc/index.html, me/data.js, me/finder-kern.js, "tools/me/finder/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: team-finder, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          # ohne wiki/vid (4,5 GB Videos)
+          sparse-checkout: |
+            /*
+            !/wiki/vid/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vorlagen oder alles neu
+        run: |
+          s=0; node tools/me/finder/vorlagen.cjs --check || s=$?
+          if [ $s = 0 ]; then exit 0; fi
+          if [ $s = 2 ]; then node tools/me/finder/neu.cjs "$RUNNER_TEMP/finder"; else node tools/me/finder/vorlagen.cjs; fi
+          node tools/me/finder-test.cjs
+      - name: Speichern
+        run: |
+          D="me/finder-modell.js tools/me/finder/ausruestung.json"
+          git add $D
+          if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
+          mkdir -p "$RUNNER_TEMP/neu" && cp $D "$RUNNER_TEMP/neu/"
+          for i in 1 2 3 4 5; do
+            git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -q -m "Daten der Teamsuche neu gebaut"
+            git push && exit 0
+            sleep 5; git fetch -q origin main && git reset -q --hard origin/main
+            cp "$RUNNER_TEMP/neu/finder-modell.js" me/; cp "$RUNNER_TEMP/neu/ausruestung.json" tools/me/finder/; git add $D
+            if git diff --cached --quiet; then exit 0; fi
+          done; exit 1

@@ -20,14 +20,18 @@ Die Teamsuche steht auf `#me/for-you` („Bestes Team aus meinen Karten suchen�
 
 ## Was muss ich wann tun?
 
-- **Neue Bestteams auf der CC-Seite:** `node tools/me/finder/vorlagen.cjs` (zwei Minuten). Ohne das läuft die Suche weiter, sie kennt die neuen Teams nur nicht als Startpunkt. `--check` sagt, ob es nötig ist.
-- **Neue Simulator-Regel:** dasselbe. Die Punkte rechnet die Suche ohnehin immer mit dem aktuellen Kern. Das Modell schlägt nur vor.
-- **Neue Karte im Spiel:** Das Paket kennt sie noch nicht, die Suche lässt sie solange weg und sagt das auf der Seite. Dann alle Schritte unten, mit der neuen Karte bei Schritt 1.
-- **Andere Merkmale im Kern (`plan()`):** alle Schritte unten. Alte Runden bleiben gültig.
+**Meistens nichts.** `.github/workflows/finder.yml` schaut nach jeder Änderung an der CC-Seite nach und baut das Paket neu:
+
+- **Neue Bestteams auf der CC-Seite:** nur die Vorlagen (`node tools/me/finder/vorlagen.cjs`, wenige Minuten).
+- **Neue Karte im Simulator:** alles neu (`node tools/me/finder/neu.cjs <ordner>`, gut anderthalb Stunden). Bis dahin lässt die Suche die Karte weg und sagt das auf der Seite.
+- **Neue Simulator-Regel:** nichts. Die Punkte rechnet die Suche immer mit dem aktuellen Kern, das Modell schlägt nur vor.
+- **Andere Merkmale im Kern (`plan()`):** `neu.cjs` im selben PR laufen lassen, sonst passt das Paket nicht zum Kern und die Suche bricht ab.
+
+`node tools/me/finder/vorlagen.cjs --check` sagt, was nötig ist.
 
 ## Das Modell neu bauen
 
-Der Arbeitsordner liegt außerhalb vom Repo (die Runden sind groß). Mit vier Kernen dauert alles zusammen etwa zwei Stunden.
+`neu.cjs` macht alle Schritte hintereinander. Der Arbeitsordner liegt außerhalb vom Repo, die Runden sind groß. Einzeln geht es so:
 
 ```
 O=/tmp/finder
@@ -44,7 +48,7 @@ node tools/me/finder/packen.cjs $O                            # 4. me/finder-mod
 node tools/me/finder/messen.cjs gl                            # 5. nachmessen, dann mit jp und mit TRICK=1
 ```
 
-Runden, deren Name mit `j` beginnt, zählen als Japan.
+Runden, deren Name mit `j` beginnt, zählen als Japan. `ausruestung.json` hier im Ordner ist die gemessene Ausrüstung aller Angreifer, `neu.cjs` misst nur, was darin fehlt.
 
 ## Fallen
 

@@ -1,5 +1,5 @@
 /* Schritt 1: Womit spielt jede Karte?
-   node tools/me/finder/ausruestung.cjs <ordner> [gl,jp] [Karten-IDs, sonst alle Angreifer]   -> <ordner>/ausruestung.json
+   node tools/me/finder/ausruestung.cjs <ordner> [gl,jp] [Karten-IDs, sonst alle Angreifer, „-“ = keinen]   -> <ordner>/ausruestung.json
 
    Für jede Aufgabe (startet und bleibt, startet und geht, kommt rein, nur Bank, Libero) zählt, was die Karte in den bekannten Bestteams (HFH.PTEAM) trägt. Der
    Hauptangreifer macht fast alle Punkte, bei ihm lohnt sich Messen: Für jeden Angreifer und jeden Boss spielen Potential-Sets, Memory und Coach
@@ -43,7 +43,7 @@ if (!isMainThread) {
   const [ziel, regs = 'gl,jp', nur = ''] = process.argv.slice(2), dir = L.ordner(ziel), datei = path.join(dir, 'ausruestung.json'), aus = L.lies(dir, 'ausruestung.json') || { haupt: {} };
   aus.rollen = rollen(L.motor(), L.R); fs.writeFileSync(datei, JSON.stringify(aus)); const { M, W: gewichte } = L.arbeitspaket(dir);
   for (const reg of regs.split(',')) {
-    const W = gewichte[reg], wer = nur ? nur.split(',').map(id => nr(+id)) : L.da(reg).filter(i => K.pos[i] < 3), jobs = [];
+    const W = gewichte[reg], wer = nur === '-' ? [] : nur ? nur.split(',').map(id => nr(+id)) : L.da(reg).filter(i => K.pos[i] < 3), jobs = [];
     for (let b = 0; b < 4; b++) wer.map(m => [m, W[O.m + m] + W[O.ml + m * 6 + 5] + W[O.mb + m * 4 + b]]).sort((p, q) => q[1] - p[1]).forEach(([m], r) => jobs.push({ m, b, r, N: r < 50 ? 24 : 12 }));
     const t0 = Date.now(); let k = 0, sp = 0;
     await L.verteile(__filename, { M, reg, W }, jobs.sort((p, q) => p.r - q.r), { fertig: o => {
