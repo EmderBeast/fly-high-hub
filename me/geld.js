@@ -17,10 +17,11 @@ window.HFHGeld = (() => {
     return holt = holt || Promise.all(FILES.map(f => new Promise((gut, weg) => { const s = document.createElement('script'); s.src = '../wiki/lib/' + f; s.async = false; s.onload = gut; s.onerror = () => weg(new Error(f)); document.head.appendChild(s); })))
       .then(() => { da = true; kaputt = false; }, e => { holt = null; kaputt = true; console.warn('geld', e); });
   }
-  // Stand des Rechners, auf heute gerechnet. dia 0 statt der 1.000 aus dem Rechner: Wer hier zuerst Tickets einträgt, hat keine 1.000 Diamanten geschenkt bekommen
-  function stand(reg) {
-    const Q = window.HFHDiaState, st = window.HFHStand(Q.KEY, Q.SETS), S = st.open(Object.assign(Q.defaults(), { cur: 0 })), list = (window.HFH_EVENTS[reg] || []).concat(window.HFH_EVPRED[reg] || []), inp = () => Q.input(S, list);
-    st.auto(S, () => { Q.heal(S); Q.heute(S, inp); });
+  // Stand des Rechners, auf heute gerechnet. dia 0 statt der 1.000 aus dem Rechner: Wer hier zuerst Tickets einträgt, hat keine 1.000 Diamanten geschenkt
+  // bekommen. Der Stand gehört zu einem Konto: Bis heute zählen die Events der Fassung, die im Rechner steht (S.ev.reg), erst ab heute die auf dieser Seite gewählte
+  function stand() {
+    const Q = window.HFHDiaState, st = window.HFHStand(Q.KEY, Q.SETS), S = st.open(Object.assign(Q.defaults(), { cur: 0 })), inp = reg => Q.input(S, (window.HFH_EVENTS[reg] || []).concat(window.HFH_EVPRED[reg] || []));
+    st.auto(S, () => { Q.heal(S); Q.heute(S, () => inp(S.ev.reg)); });
     return { Q, st, S, inp };
   }
   /* Was hat der Spieler, und was kommt dazu? {res, at, stock} für HFHSave.plan, dazu vom = {t, spiel, hoch}: von wann die Diamanten sind, ob aus einem Login, ob
@@ -38,17 +39,17 @@ window.HFHGeld = (() => {
       const S = R || {}, T = S.tix && S.tix.sp, neu = t > (+S.kontoT || 0);   // ohne die Dateien: die Zahlen, wie sie gespeichert sind
       return { res: Object.assign({}, r, { diamonds: !neu && S.cur != null ? +S.cur || 0 : r.diamonds, spTickets: !neu && T ? +T[0] || 0 : r.spTickets, pity }), kaputt: true, vom: {} };
     }
-    const { Q, S, inp } = stand(reg), C = window.HFHDiaCore, i = inp(), dia = [], sp = []; C.walk(i, i.start + 400, (d, s) => { dia.push(s.dia); sp.push(s.sp); });
+    const { Q, S, inp } = stand(), C = window.HFHDiaCore, i = inp(reg), dia = [], sp = []; C.walk(i, i.start + 400, (d, s) => { dia.push(s.dia); sp.push(s.sp); });
     const von = S.rolled ? S.rolled.from : S.startDate, basis = S.rolled ? +S.rolled.old : Q.num(S.cur);
     return { res: Object.assign({}, r, { diamonds: Q.num(S.cur), spTickets: Math.max(0, i.have.sp), pity }), stock: { start: i.start, dia, sp },
       vom: { t: Date.parse(von + 'T12:00'), spiel: !!t && zahl(r.diamonds) && basis === Q.num(r.diamonds) && von === iso(t), hoch: !!S.rolled, hand: true } };
   }
   // Getippt: dia, tix oder pity. Gab es bisher nur die Zahlen aus alt, ziehen sie mit um
-  const setze = (reg, feld, wert, alt) => lade().then(() => {
+  const setze = (feld, wert, alt) => lade().then(() => {
     if (!da) return false;
     const Q = window.HFHDiaState, neu = Object.assign({}, !lies(RK) && !lies(PK) && !lies(KK) ? alt : {}, { [feld]: wert }), gibt = k => neu[k] != null && neu[k] !== '';
     if (gibt('dia') || gibt('tix')) {
-      const { S, st } = stand(reg);
+      const { S, st } = stand();
       if (gibt('dia')) { S.cur = Q.num(neu.dia); S.rolled = null; }
       if (gibt('tix')) S.tix.sp = [Q.cnt(neu.tix), Q.firstDay(S)];
       st.save(S);

@@ -724,7 +724,7 @@
     if (k === 'goal' || k === 'perDay') { P[k] = sv.value; saveP(); renderSave(); return; }
     // Diamanten, Tickets und Pity gehören dem Diamanten-Rechner und dem Pull-Planer. Geleert = nichts geändert
     if (sv.value === '') { renderSave(); return; }
-    HFHGeld.setze(P.reg === 'jp' ? 'jp' : 'gl', k, sv.value, { dia: P.dia, tix: P.tix, pity: P.pity }).then(ok => {
+    HFHGeld.setze(k, sv.value, { dia: P.dia, tix: P.tix, pity: P.pity }).then(ok => {
       if (ok && ['dia', 'tix', 'pity'].some(x => x in P)) { ['dia', 'tix', 'pity'].forEach(x => delete P[x]); saveP(); }
       if (!ok) toast(T('Das ließ sich gerade nicht speichern. Bitte versuch es noch einmal.', 'That could not be saved right now. Please try again.'));
       if (cur === 'save') renderSave();
