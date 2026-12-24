@@ -76,8 +76,8 @@ const STAND_CC = standDe.length ? `\n\n${STAND_HEAD("Beste CC-Teams")}${standDe.
 // nicht über den Rang: Die Rangfolge der Datei ist die der Seite, die des Wissens weicht davon ab. Der Rang im Text kommt aus dem Eintrag selbst.
 // Zwei Teams der Seite können denselben Schlüssel haben (gleiche Sechs nach den Wechseln, andere Starter): Es zählt nur das, das der Eintrag
 // beschreibt (gleiche Startaufstellung). Führt das Wissen das Team in dieser Region nicht, bleibt es hier weg.
-const standPeak = [], peakOwn = new Map();
-for (const { t: ts, reg, side, key, start, names, li, swap } of stand.peak()) {
+const standPeak = [];
+for (const { t: ts, reg, side, key, start, names, li } of stand.peak()) {
   const regName = reg === "gl" ? "Global" : "JP", kind = side === "atk" ? "attack" : "defense";
   const T = extra.peakTeams[key], own = T && JSON.stringify(T.t.start || {}) === start ? extra.chunks.filter((c) => c.kind === "peak-team" && c.id === key) : [];
   const rank = own.length === 1 && (own[0].title.match(new RegExp(`\\b${regName} ${kind} team #(\\d+)`)) || [])[1];
@@ -86,10 +86,9 @@ for (const { t: ts, reg, side, key, start, names, li, swap } of stand.peak()) {
   standPeak.push([reg, side, +rank, `- ${regName} ${side === "atk" ? "Angriff" : "Abwehr"} #${rank}: ${stand.brief(ts)}`]);
   standChunks.push({ kind: "team-tested", max: 7000, title: `Tested in the game: ${title.replace("Peak meta: ", "Peak ")}`, keys: `${team} ${TESTW} ${TESTED}`, weak: `${team} ${TESTW}`,
     text: stand.detail(ts, `Peak ${regName} ${kind} team #${rank} of the meta (${names.join(", ")}${li ? ", libero " + li : ""}, as the Peak page shows it)`, "https://fly-high-hub.pages.dev/peak/") });
-  if (!peakOwn.has(own[0])) peakOwn.set(own[0], { list: [], swap }); peakOwn.get(own[0]).list.push(ts);
 }
-// der Eintrag des Teams nennt den Stand in einer Zeile, wenn sie noch hineinpasst (mehr als max Zeichen zeigt die Suche nicht)
-for (const [own, { list, swap }] of peakOwn) { const add = `\n${stand.line(list.sort((a, b) => (a.region < b.region ? -1 : 1)), swap)}`; if (own.text.length + add.length <= (own.max || 3000)) own.text += add; }
+// Die Einträge der Peak-Teams selbst bleiben, wie sie sind: Zwei davon füllen die 16 000 Zeichen der Suche schon bis auf 30 Zeichen
+// (tools/wissen/suche-test.mjs), eine Zeile mehr und der zweite fiele heraus. Der Stand steht für sie in 12-peak.md (immer dabei) und im eigenen Eintrag.
 standPeak.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : a[2] - b[2]));
 const peak = require("./peak-text.cjs")(path.join(HUB, "peak"), wiki.release).trim() + (standPeak.length ? `\n\n${STAND_HEAD("Beste Peak-Teams")}${standPeak.map((x) => x[3]).join("\n")}` : "");
 const files = {

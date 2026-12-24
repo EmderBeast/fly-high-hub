@@ -51,18 +51,14 @@ module.exports = (HUB) => {
       (t.rows.some((r) => r.st === "diff") ? " Eine Abweichung Spiel/Simulator." : "");
   };
   // eine kurze Zeile für die langen Peak-Einträge (dort ist kaum Platz)
-  // swap: Die Seite zeigt das Team mit dem N-Libero (peak-meta-li.js), der Eintrag nennt den alten; gezählt ist das Team der Seite
-  const line = (ts, swap) => `Tested in the real game (Help the Sim): ${ts.map((t) => `${SRV.en[t.region]} ${conf(t)} of ${t.sum.all} effects confirmed, ${t.sum.seen} partly, ${rest(t)} not tested`).join("; ")}${swap ? " (counted with the N libero the page shows)" : ""}.`;
-
-  // zwei, drei Sätze, die an den Eintrag des Teams kommen
+  // Zeile am Eintrag mit der Aufstellung. Kurz: Die Suche gibt zusammen höchstens etwa 16 000 Zeichen zurück, und neben einer langen Liste
+  // passte die Aufstellung mit drei Sätzen mehr nicht mehr hinein (tools/wissen/schulen-test.mjs). Alles Weitere steht im eigenen Eintrag.
   const short = (t) => {
-    const o = open(t).slice(0, 4), d = t.rows.filter((r) => r.st === "diff");
-    return [
-      `Tested in the real game (Help the Sim, ${SRV.en[t.region]} server, checked recordings up to ${day("en")}): ${conf(t)} of ${t.sum.all} effects of this team are confirmed, ${t.sum.seen} partly, ${rest(t)} not tested yet.` +
-        (t.sum.after ? ` After substitutions, libero swaps and from the bench: ${t.sum.afterOk} of ${t.sum.after} confirmed.` : ""),
-      o.length ? `Important and not confirmed yet: ${o.map((r) => `${label(r, "en")} (${why(r, "en")})`).join("; ")}.` : "",
-      d.length ? `Game differs from the simulator: ${d.map((r) => `${label(r, "en")}: ${r.diff ? r.diff.en : ""}`).join("; ")}.` : "",
-    ].filter(Boolean).join(" ");
+    const o = open(t).filter((r) => r.loss).slice(0, 2);
+    return `Tested in the real game (Help the Sim, ${SRV.en[t.region]} server, checked recordings up to ${day("en")}): ${conf(t)} of ${t.sum.all} effects of this team confirmed, ${t.sum.seen} partly, ${rest(t)} not tested` +
+      (t.sum.after ? `; after substitutions, libero swaps and from the bench ${t.sum.afterOk} of ${t.sum.after}.` : ".") +
+      (o.length ? ` Biggest unconfirmed parts: ${o.map((r) => `${label(r, "en")} (${r.st === "seen" ? "partly" : "not tested"}, −${r.loss} % score without it)`).join("; ")}.` : "") +
+      (t.rows.some((r) => r.st === "diff") ? " One effect works differently in the game than in the simulator." : "");
   };
 
   // eigener Eintrag mit allem: was offen ist, jeder Wechsel einzeln, Abweichungen
@@ -98,7 +94,7 @@ module.exports = (HUB) => {
     const c = (P.M[t.side] || [])[t.meta]; if (!c || TT.teamKey(c.team) !== t.sig) return [];
     // key: so nennt extra.cjs das Team (Feld id seines Eintrags), mit dem Libero vor dem Tausch auf den N-Libero (peak-meta-li.js)
     const key = `${t.side}|${Object.values(c.end).map(Number).sort((x, y) => x - y).join(",")}|${c.liOrig || c.li}|${c.subs || 0}|${c.coach}`;
-    return [{ t, reg: t.region, side: t.side, key, start: JSON.stringify(c.start || {}), names: c.names || [], li: c.liName || "", swap: !!c.liOrig }];
+    return [{ t, reg: t.region, side: t.side, key, start: JSON.stringify(c.start || {}), names: c.names || [], li: c.liName || "" }];
   });
-  return { cc, peak, short, brief, line, detail, checks: day("de"), need: F.need, teams: F.teams.length };
+  return { cc, peak, short, brief, detail, checks: day("de"), need: F.need, teams: F.teams.length };
 };

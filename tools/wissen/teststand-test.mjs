@@ -26,9 +26,10 @@ for (const reg of ["g", "jp"]) for (const [o, opp] of Object.entries(OPP)) {
     continue;
   }
   n++;
-  const nums = `${conf(t)} of ${t.sum.all} effects of this team are confirmed, ${t.sum.seen} partly, ${rest(t)} not tested yet.`;
+  const nums = `${conf(t)} of ${t.sum.all} effects of this team confirmed, ${t.sum.seen} partly, ${rest(t)} not tested`;
   assert.ok(lineup.text.includes(`Tested in the real game (Help the Sim, ${reg === "jp" ? "Japan" : "Global"} server`) && lineup.text.includes(nums), `${R} vs ${opp}: Zeile am Aufstellungs-Eintrag fehlt oder nennt andere Zahlen als die Datei`);
-  assert.ok(lineup.text.length <= 9000, `${R} vs ${opp}: Aufstellungs-Eintrag zu lang`);
+  // kurz halten: die Suche gibt zusammen höchstens etwa 16 000 Zeichen zurück (siehe teststand.cjs)
+  assert.ok(lineup.text.length - lineup.text.indexOf("\nTested in the real game") <= 600, `${R} vs ${opp}: Zeile am Aufstellungs-Eintrag zu lang`);
   assert.ok(own && own.text.includes(`Totals: ${conf(t)} of ${t.sum.all} effects confirmed`), `${title}: fehlt oder nennt andere Zahlen`);
   assert.ok(md.includes(`- ${R} gegen ${opp}: ${conf(t)}/${t.sum.all} bestätigt, ${t.sum.seen} teilweise, ${rest(t)} nicht getestet`), `10-beste-teams.md: Zeile ${R} gegen ${opp} fehlt`);
   // Suche: die Aufstellung bleibt vorn, der eigene Eintrag kommt erst mit einem Wort wie tested/confirmed
@@ -37,7 +38,7 @@ for (const reg of ["g", "jp"]) for (const [o, opp] of Object.entries(OPP)) {
   assert.ok(asked[0] === lineup.title && asked.slice(0, 3).includes(title), `„${q} tested in the game“: ${asked.join(" | ")}`);
 }
 
-// 2. Peak: jeder eigene Eintrag gehört zu genau einem Team der Datei und nennt dessen Zahlen; der Eintrag des Teams trägt dieselben
+// 2. Peak: jeder eigene Eintrag gehört zu genau einem Team der Datei und nennt dessen Zahlen; 12-peak.md trägt dieselben
 const pmd = W.files["12-peak.md"], peak = stand.peak();
 for (const own of chunks.filter((c) => c.kind === "team-tested" && c.title.startsWith(`${T}Peak `))) {
   const m = own.title.match(/Peak (Global|JP) (attack|defense) team #(\d+)$/); assert.ok(m, own.title);
@@ -46,13 +47,10 @@ for (const own of chunks.filter((c) => c.kind === "team-tested" && c.title.start
   assert.equal(meta.length, 1, `${own.title}: kein eindeutiger Eintrag des Teams`);
   const fit = peak.filter((x) => x.reg === reg && x.side === side && x.key === meta[0].id && own.text.includes(`Totals: ${conf(x.t)} of ${x.t.sum.all} effects confirmed, ${x.t.sum.seen} partly confirmed`));
   assert.ok(fit.length >= 1, `${own.title}: Zahlen passen zu keinem Team der Datei mit diesem Inhalt`);
-  const t = fit[0].t, line = `${m[1] === "JP" ? "Japan" : "Global"} ${conf(t)} of ${t.sum.all} effects confirmed, ${t.sum.seen} partly, ${rest(t)} not tested`;
-  if (/Tested in the real game/.test(meta[0].text)) assert.ok(meta[0].text.includes(line), `${meta[0].title}: Zeile nennt andere Zahlen als die Datei`);
+  const t = fit[0].t;
   assert.ok(pmd.includes(`- ${m[1]} ${side === "atk" ? "Angriff" : "Abwehr"} #${m[3]}: ${conf(t)}/${t.sum.all} bestätigt`), `12-peak.md: Zeile ${own.title} fehlt`);
   n++;
 }
-// kein Eintrag eines Peak-Teams trägt einen Stand, zu dem es keinen eigenen Eintrag gibt
-for (const c of chunks.filter((c) => c.kind === "peak-team" && /Tested in the real game/.test(c.text))) assert.ok(chunks.some((o) => o.kind === "team-tested" && peak.some((x) => x.key === c.id)), `${c.title}: Stand ohne Team der Datei`);
 for (const q of ["best peak defense team global", "best peak attack team", "bestes Peak Angriffsteam", "help the sim", "substitutions"]) assert.ok(!top(q).slice(0, 3).some((x) => x.startsWith(T)), `„${q}“: Test-Stand gehört nicht nach vorn`);
 
 // 3. Die Datei kennt die Kennung jedes Teams (ohne sie bekäme kein Team seinen Stand), und der Abschnitt steht nur da, wenn es Zeilen gibt
