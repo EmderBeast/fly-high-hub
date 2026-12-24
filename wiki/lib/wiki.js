@@ -500,9 +500,11 @@ window.HFH_JPCHG.params = {
   function renderArticle(kind, id) {
     const root = $("#tab-article"); if (!root) return;
     const o = ART[kind] && ART[kind](id), t = w();
-    if (!o) { root.innerHTML = `<div class="wk-panel"><p>${t.notFound}</p><p>${a("wiki", t.back)}</p></div>`; setTitle(t.notFound); return; }
+    // Für die Hülle (artTitle in hub/shell.js): welcher Artikel wirklich dasteht. Der Text im Seitenkopf hinkt beim Wechsel hinterher
+    const steht = (x) => { setTitle(x); const el = $("#pageTitle"); if (el) { el.dataset.art = location.hash.slice(1); el.dataset.name = x; } };
+    if (!o) { root.innerHTML = `<div class="wk-panel"><p>${t.notFound}</p><p>${a("wiki", t.back)}</p></div>`; steht(t.notFound); return; }
     root.innerHTML = artHtml = article(o);
-    setTitle(o.title + (o.sub ? " (" + o.sub + ")" : ""));
+    steht(o.title + (o.sub ? " (" + o.sub + ")" : ""));
   }
   let lastTitle = null, artHtml = "";
   function setTitle(x) { lastTitle = x; const el = $("#pageTitle"); if (el) el.textContent = x; document.title = x + " · HFH Wiki"; }

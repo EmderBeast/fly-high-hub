@@ -4,12 +4,15 @@
    - jede Seite im Rahmen hat genau eine Hauptüberschrift
    - jedes Feld, jeder Knopf und jeder Link hat einen Namen, auch im Chat und im Anmeldeknopf. Ein Platzhalter zählt nicht: er ist weg, sobald etwas im Feld steht
    - steht auf einem Knopf der Hülle ein Wort, kommt es auch in seinem Namen vor (sonst findet ihn die Sprachsteuerung nicht)
-   - die Namen der Hülle sind in der gewählten Sprache */
+   - die Namen der Hülle sind in der gewählten Sprache
+   - beim Wechsel zu einem Artikel nennen Titel, Überschrift und Pfad nie eine andere Seite, auch bei langsamem Netz */
 "use strict";
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, "..", ".."));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
-const server = http.createServer((q, r) => {
+let bremse = 0;   // Millisekunden, die jede Datei des Wikis braucht
+const server = http.createServer(async (q, r) => {
+  if (bremse && /^\/wiki\/lib\//.test(q.url)) await new Promise(x => setTimeout(x, bremse));
   let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
   const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { "content-type": TYPES[path.extname(f).toLowerCase()] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
@@ -22,7 +25,7 @@ let rot = 0; const ok = (gut, was, mehr) => { if (!gut) rot++; console.log((gut 
 
 // Läuft im Browser: Hauptüberschriften und Bedienelemente ohne Namen (nur, was gerade da ist, also ohne Ausgeblendetes)
 const lies = () => {
-  const weg = e => !!e.closest("[hidden],[inert],[aria-hidden=true]") || !e.getClientRects().length || getComputedStyle(e).visibility === "hidden";
+  const weg = e => !!e.closest("[inert],[aria-hidden=true]") || !e.getClientRects().length || getComputedStyle(e).visibility === "hidden";
   const text = e => [...e.childNodes].map(n => n.nodeType === 3 ? n.data : n.nodeType !== 1 || n.getAttribute("aria-hidden") === "true" || n.hidden || getComputedStyle(n).display === "none" ? "" : /^(SELECT|TEXTAREA|SCRIPT|STYLE)$/.test(n.tagName) ? "" : n.getAttribute("aria-label") || n.alt || text(n)).join(" ");
   const eins = s => String(s || "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().toLowerCase();
   const name = e => { const by = e.getAttribute("aria-labelledby"); if (by) return by.split(/\s+/).map(i => (document.getElementById(i) || {}).textContent || "").join(" ");
@@ -70,5 +73,14 @@ const lies = () => {
     await p.locator("#top .chatbtn").click(); await p.locator("#hfhchat.open").waitFor(); const chat = await p.evaluate(() => [...document.querySelectorAll("#hfhchat textarea, #hfhchat input, #acctBtn")].filter(e => !(e.getAttribute("aria-label") || "").trim() && !e.textContent.trim()).map(e => e.outerHTML.slice(0, 90)));
     ok(!chat.length, `Chat und Anmeldeknopf (${wo}) haben Namen`, chat.join(" | ")); ok(!p.errs.length, `keine Skriptfehler (${wo})`, p.errs.join(" | ")); await p.context().close();
   }
+  // Artikel direkt bei langsamem Netz öffnen, dann zum nächsten: gesammelt wird alles, was unterwegs als Titel, Überschrift oder Pfad dasteht
+  { const p = await auf({ width: 1280, height: 800 }, "en"); await p.addInitScript(() => { if (window !== top) return; window.__namen = []; setInterval(() => { const h = document.getElementById("pgH1"), c = document.querySelector("#crumbs .cur");
+      for (const x of [document.title.replace(/ – Fly High Hub.*/, ""), h && h.textContent, c && c.textContent]) if (x && !__namen.includes(x)) __namen.push(x); }, 5); });
+    const steht = n => p.waitForFunction(n => document.title.startsWith(n) && document.getElementById("pgH1").textContent === n && document.querySelector("#crumbs .cur").textContent === n, n, { timeout: 30000 }).then(() => true, () => false), namen = () => p.evaluate(() => { const x = __namen; __namen = []; return x; });
+    const erlaubt = (l, ...n) => l.filter(x => !n.includes(x) && !/^(Players|…|Fly High Hub.*)$/.test(x)), A = "KENJI FUTAKUCHI (After-School)", B = "AKIRA KUNIMI (Sports Festival)";
+    bremse = 400; await p.goto(BASE + "/#wiki/player-5104"); const eins = await steht(A), falsch1 = erlaubt(await namen(), A); bremse = 0;
+    await p.evaluate(() => { location.hash = "#wiki/player-5401"; }); const zwei = await steht(B), falsch2 = erlaubt(await namen(), A, B);
+    await p.evaluate(() => { location.hash = "#wiki/players"; }); await steht("Players"); await namen(); await p.goBack(); const drei = await steht(B), falsch3 = erlaubt(await namen(), B);
+    ok(eins && zwei && drei && ![...falsch1, ...falsch2, ...falsch3].length, "Artikel: Titel, Überschrift und Pfad nennen nie eine andere Seite", [eins, zwei, drei, ...falsch1, ...falsch2, ...falsch3].join(" | ")); await p.context().close(); }
   await b.close(); server.close(); console.log(rot ? `${rot} Prüfung(en) rot` : "alles ok"); process.exit(rot ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

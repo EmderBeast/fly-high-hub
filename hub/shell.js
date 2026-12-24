@@ -906,7 +906,7 @@
     else if (r && r.id !== "wiki/home") {
       const A = AREAS[r.area], s = sub[cur] || "";
       h = `<a class="lvl1" href="#${r.area}">${A[L()]}</a><span class="sep sep1">›</span>`;
-      if (cur === "wiki" && ART.test(s)) { h += `<a href="#${r.id}">${esc(nm(r))}</a><span class="sep">›</span><span class="cur">${esc(artTitle() || s)}</span>`; }
+      if (cur === "wiki" && ART.test(s)) { h += `<a href="#${r.id}">${esc(nm(r))}</a><span class="sep">›</span><span class="cur">${esc(artTitle() || "…")}</span>`; }
       else h += `<span class="cur">${esc(nm(r))}</span>`;
       const pair = TWIN2[r.id] ? [r.id, TWIN2[r.id]] : TWIN[r.id] ? [TWIN[r.id], r.id] : null;
       const tier = ["wiki/tier-list", "cc/tierlist", "peak/tierlist"].includes(r.id);
@@ -931,7 +931,7 @@
     // Hauptüberschrift für Screenreader und Suchmaschinen; Übersichten haben ihre eigene, sichtbare
     const h1 = document.getElementById("pgH1"), h1T = title || TX[L()].h1; if (h1) { h1.hidden = !!curArea; if (h1.textContent !== h1T) h1.textContent = h1T; }
   }
-  function artTitle() { try { const e = frames.wiki.contentDocument.getElementById("pageTitle"); return e && e.textContent.trim(); } catch (e) { return ""; } }
+  function artTitle() { try { const e = frames.wiki.contentDocument.getElementById("pageTitle"); return e.dataset.art === sub.wiki ? e.dataset.name : ""; } catch (e) { return ""; } }   // leer, solange das Wiki den Artikel noch nicht zeigt
   // Handy-Leiste unten (17.12.2026): Start, CC, Peak, Builder und „Mehr“ (öffnet das Menü mit allen Bereichen)
   function renderBottom() {
     const r = currentRoute(), tbOn = !!r && r.id === TB && !curArea;
@@ -1231,7 +1231,7 @@
   const attrs = p => `data-pin-h="${esc(p.h)}" data-pin-k="${esc(p.k)}" data-pin-t="${esc(p.t)}"${p.img ? ` data-pin-img="${esc(p.img)}"` : ""}`;
   const pinBtn = (p, cls) => { const on = pinHas(p.id), P = PN[L()]; return `<button type="button" class="hubpin${cls ? " " + cls : ""}" ${attrs(p)} aria-pressed="${on}" title="${esc(on ? P.unpinT(p) : P.pinT(p))}" aria-label="${esc(on ? P.unpinT(p) : P.pinT(p))}">📌</button>`; };
   const fromEl = b => { const h = b.dataset.pinH, k = b.dataset.pinK || "page"; return { id: h, h, k, t: b.dataset.pinT || h, img: b.dataset.pinImg || "" }; };
-  let pinEdit = false;
+  let pinEdit = false, artSeen = "";
   function panelHtml() {
     const pins = pinList(), P = PN[L()]; if (!pins.length) return "";
     const it = (p, i) => `<div class="hp-it" data-pid="${esc(p.id)}"><button type="button" class="hp-go" data-pinopen="${esc(p.id)}" title="${esc(p.t)}">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : `<i aria-hidden="true">${pinIco(p)}</i>`}<span><b>${esc(short(p.t, 48))}</b><small>${esc(pinSub(p))}</small></span></button>${pinEdit ? `<span class="hp-ed"><button type="button" data-pinmv="-1" data-pid="${esc(p.id)}" title="${P.up}" aria-label="${P.up}"${i ? "" : " disabled"}>▲</button><button type="button" data-pinmv="1" data-pid="${esc(p.id)}" title="${P.down}" aria-label="${P.down}"${i < pins.length - 1 ? "" : " disabled"}>▼</button><button type="button" data-pinrm="${esc(p.id)}" title="${P.rm}" aria-label="${P.rm}: ${esc(p.t)}">✕</button></span>` : ""}</div>`;
@@ -1251,6 +1251,7 @@
     if (!d || !d.body) return;
     if (!d.__hubPin) { d.__hubPin = 1; d.addEventListener("click", pinClick, true); }
     if (id === "wiki") {
+      if (artTitle() !== artSeen) { artSeen = artTitle(); renderCrumbs(); }   // der Artikel steht: Name in Titel, Überschrift und Pfad nachtragen
       const s = sub.wiki || "", h1 = ART.test(s) && d.querySelector("h1.wk-h1");
       if (h1 && !h1.querySelector(".hubpin")) { const t = artTitle() || h1.textContent.trim(); h1.insertAdjacentHTML("beforeend", pinBtn({ id: "wiki/" + s, h: "wiki/" + s, k: "art", t, img: artImg() }, "big")); h1.setAttribute("aria-label", t); }   // sonst liest ein Screenreader den Hinweis des Knopfes als Teil der Überschrift vor
       d.querySelectorAll("button[data-vplay]").forEach(b => {
