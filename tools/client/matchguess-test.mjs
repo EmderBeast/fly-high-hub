@@ -19,6 +19,7 @@ const send = (ip, records, { term = 6, ls = GL, at = 0 } = {}) => w.call("client
 const show = async (srv = "gl") => { forget(); const r = await w.call("client/seen", "?mg=1"); return (r.j.servers || {})[srv] || null; };
 const day = (s, n) => s && s.records.find(r => r.day === n);
 const A = "81.1.1.1", B = "82.2.2.2", C = "83.3.3.3", X = "99.9.9.9", X6 = "2a02:8109:1:2::5";
+const ECHT = [A, B, C], FALSCH = [X, "98.8.8.8"], tage = s => s.records.map(r => r.day).join(" ");
 
 await teil("einzelne Meldung", async () => {
   ok((await send(A, round(3))).j.ok && !await show(), "von einem Anschluss: gespeichert, aber noch nicht gezeigt");
@@ -67,15 +68,40 @@ for (const n of [0, 5]) await teil(`Ende kommt verspätet an, vorher bis Tag ${n
   const s = await show(); ok(s.records.length === 14 && s.records.every(r => r.team1.score === 5) && im(s, start) === 13, `alle 14 Tage mit Ergebnis (${s.records.map(r => r.day).join(" ")}, ${s.captured})`);
   shift += 60 * DAY; for (const ip of [A, B]) await send(ip, round(1), { term: 7 }); ok((await show()).term === 7, "danach die nächste Runde");
 });
-for (const n of [5, 11, 12]) await teil(`erfundener Tag, am Tag ${n}`, async () => {   // zwei Anschlüsse können sich etwas bestätigen, aber die echte Runde bleibt, wie sie ist
-  const start = Date.now() - (n + 0.25) * DAY, F = [X, "98.8.8.8"], fake = { day: 27, team1: side(1, 1, 0, { buff: 9 }), team2: side(2, 1, 0, { buff: 9 }) }, passt = (s, n) => s.records.length === n + 1 && im(s, start) === n;
-  for (const ip of [A, B, C]) await send(ip, round(n)); for (const ip of F) await send(ip, [...round(n), fake]); let s = await show(); ok(passt(s, n), `laufende Runde: weiter alle Tage und nur die (${s.records.map(r => r.day).join(" ")}, ${s.captured})`);
-  shift += DAY; for (const ip of F) await send(ip, [...round(n + 1), fake]); for (const ip of [A, B, C]) await send(ip, round(n + 1)); s = await show(); ok(passt(s, n + 1), `auch wenn sie den nächsten Tag zuerst melden (${s.records.map(r => r.day).join(" ")}, ${s.captured})`);
-  const done = GANZ.slice(0, n + 2); for (const ip of F) await send(ip, [...done, fake]); for (const ip of [A, B, C]) await send(ip, done); s = await show(); ok(passt(s, n + 1), `auch wenn gerade kein Tag offen ist (${s.records.map(r => r.day).join(" ")}, ${s.captured})`);
+for (const n of [5, 11, 12]) await teil(`erfundener Tag, am Tag ${n}`, async () => {   // eine Runde hat 14 Tage (0 bis 13), mehr nimmt der Dienst nicht an
+  const start = Date.now() - (n + 0.25) * DAY, fake = { day: 27, team1: side(1, 1, 0, { buff: 9 }), team2: side(2, 1, 0, { buff: 9 }) }, passt = (s, n) => s.records.length === n + 1 && im(s, start) === n;
+  for (const ip of ECHT) await send(ip, round(n)); for (const ip of FALSCH) await send(ip, [...round(n), fake]); let s = await show(); ok(passt(s, n), `laufende Runde: weiter alle Tage und nur die (${tage(s)}, ${s.captured})`);
+  shift += DAY; for (const ip of FALSCH) await send(ip, [...round(n + 1), fake]); for (const ip of ECHT) await send(ip, round(n + 1)); s = await show(); ok(passt(s, n + 1), `auch wenn sie den nächsten Tag zuerst melden (${tage(s)}, ${s.captured})`);
+  const done = GANZ.slice(0, n + 2); for (const ip of FALSCH) await send(ip, [...done, fake]); for (const ip of ECHT) await send(ip, done); s = await show(); ok(passt(s, n + 1), `auch wenn gerade kein Tag offen ist (${tage(s)}, ${s.captured})`);
 });
-await teil("eine Runde mit mehr als 14 Tagen", async () => {   // gab es noch nie, käme aber an: dann stehen alle Tage da
-  const start = Date.now() - 0.25 * DAY, pair = d => [side(1 + d % 8, 0, 0), side(1 + (d + 3) % 8, 0, 0)], lang = last => Array.from({ length: last + 1 }, (_, day) => { const [a, b] = pair(day); return { day, team1: { ...a, score: day < last ? 5 : 0 }, team2: b }; });
-  for (let d = 0; d <= 20; d++) { for (const ip of [A, B]) await send(ip, lang(d)); if (d < 20) shift += DAY; } const s = await show(); ok(s.records.length === 21 && im(s, start) === 20, `alle 21 Tage (${s.records.length}, ${s.captured})`);
+// Zwei Anschlüsse, die sich absprechen, bestätigen sich auch Erfundenes. Echte Tage, die mehr Anschlüsse melden, verdecken sie damit nicht
+const echt = (s, n) => s && s.term === 6 && Array.from({ length: n + 1 }, (_, i) => day(s, i)).every((r, i) => r && r.team1.buff === 7 && r.team1.school === PAIR[i][0]);   // alle Tage bis n, wie sie wirklich sind
+await teil("zwei gegen drei: andere Runde am letzten Tag", async () => {
+  for (const ip of ECHT) await send(ip, round(13)); for (const ip of FALSCH) await send(ip, round(0, [1, 1], { buff: 9 }), { term: 99 }); let s = await show(); ok(echt(s, 13), `die laufende Runde bleibt stehen (Runde ${s.term}: ${tage(s)})`);
+  shift += 0.9 * DAY; for (const ip of FALSCH) await send(ip, round(1, [1, 1], { buff: 9 }), { term: 98 }); s = await show(); ok(echt(s, 13), `bis zu ihrem Ende (Runde ${s.term}: ${tage(s)})`);
+});
+for (const n of [1, 9, 12]) await teil(`zwei gegen drei: Tag 13 schon am ersten Tag, echte Meldungen erst wieder an Tag ${n}`, async () => {
+  for (const ip of ECHT) await send(ip, round(0)); for (const ip of FALSCH) await send(ip, [{ ...round(13, [1, 1], { buff: 9 })[13] }]);
+  shift += n * DAY; for (const ip of ECHT) await send(ip, round(n)); const s = await show(); ok(echt(s, n) && day(s, n).team1.score === 0, `alle echten Tage stehen da (${tage(s)})`);
+});
+await teil("zwei gegen drei: Runde schon vor ihrem Beginn", async () => {
+  for (const ip of FALSCH) await send(ip, round(13, [1, 1], { buff: 9 })); shift += 5 * DAY; for (const ip of ECHT) await send(ip, round(0)); let s = await show(); ok(echt(s, 0), `der echte erste Tag steht da (${tage(s)})`);
+  shift += 13 * DAY; for (const ip of ECHT) await send(ip, round(13)); s = await show(); ok(echt(s, 13), `am Ende alle (${tage(s)})`);
+});
+await teil("zwei gegen drei: Ergebnis für den offenen Tag", async () => {
+  for (const ip of ECHT) await send(ip, round(5)); for (const ip of FALSCH) await send(ip, round(6, [1, 1], { buff: 9 }).slice(0, 6)); let s = await show(); ok(echt(s, 5) && day(s, 5).team1.score === 0, `der offene Tag behält seine Aufstellung (Buff ${day(s, 5).team1.buff})`);
+  for (const ip of FALSCH) await send(ip, round(6)); s = await show(); ok(echt(s, 6) && day(s, 5).team1.score === 5, "das echte Ergebnis steht da, sobald es zwei melden");
+});
+await teil("Flut erfundener Spielserver", async () => {
+  w.raw.exec(`INSERT INTO client_seen_srv (ls, code, t, auto) VALUES ('garena:5001', 'na', 1, 0)`); for (const ip of [A, B]) await send(ip, round(13), { ls: "garena:5001" });
+  const put = w.raw.prepare(`INSERT INTO client_seen_mg (ls, term, day, fix, data, sup1, sup2, sc1, sc2, t0, t, n) VALUES (?, ?, ?, ?, '{}', 1, 1, 0, 0, ?, ?, 2)`), late = String(Date.now() + 36e5);
+  w.raw.exec("BEGIN"); for (let i = 0; i < 3500; i++) put.run("x:" + (1 + i % 50), String(1 + i % 90), String(i % 14), "f" + i, late, late); w.raw.exec("COMMIT");
+  const s = await show("na"); ok(s && s.records.length === 14, `ein benannter Server behält alle Tage (${s ? tage(s) : "keine"})`);
+});
+await teil("eine Runde mit mehr als 14 Tagen", async () => {   // gab es noch nie. Dann bleiben die ersten 14 Tage stehen, statt dass nichts mehr ankommt
+  const pair = d => [side(1 + d % 8, 0, 0), side(1 + (d + 3) % 8, 0, 0)], lang = last => Array.from({ length: last + 1 }, (_, day) => { const [a, b] = pair(day); return { day, team1: { ...a, score: day < last ? 5 : 0 }, team2: { ...b, score: day < last ? 3 : 0 } }; });
+  for (let d = 0; d <= 20; d++) { for (const ip of [A, B]) await send(ip, lang(d)); if (d < 20) shift += DAY; } const s = await show(); ok(s.records.length === 14 && s.records.every(r => r.team1.score === 5), `die ersten 14 Tage (${tage(s)})`);
+  ok((await send(C, lang(20).slice(14))).s === 400, "nur spätere Tage: abgelehnt");
 });
 await teil("Grenzen", async () => {
   const cap = JSON.parse(readFileSync(new URL("../matchguess/capture/term6.json", import.meta.url), "utf8"));
@@ -164,8 +190,8 @@ await teil("Grenze je Anschluss", async () => {
   w.slow(false); let n = 0, last; for (let i = 0; i < 90; i++) { last = await opp(X, Array.from({ length: 16 }, (_, k) => team((i * 16 + k).toString(16).padStart(5, "0")))); if (last.s === 200) n += 16; }
   ok(last.s === 429 && n >= 800 && n <= 1200, `ein Anschluss kann am Tag höchstens ${n} Teams melden`); ok((await opp(A, [team("fffff")])).s === 200, "andere melden weiter");
   ok((await send(X, round(1))).s === 200, "sein Match-Guess-Stand kommt noch an");
-  // jeder neue Match-Guess-Stand zählt einzeln: 60 Meldungen mit je 28 anderen Ständen wären sonst 1.680 neue Einträge
-  let last2; for (let i = 0; i < 60; i++) last2 = await send(C, Array.from({ length: 28 }, (_, day) => ({ day, team1: side(1, 0, 0, { buff: i }), team2: side(2) })));
+  // jeder neue Match-Guess-Stand zählt einzeln: 60 Meldungen mit je 14 anderen Ständen wären sonst 840 neue Einträge
+  let last2; for (let i = 0; i < 60; i++) last2 = await send(C, Array.from({ length: 14 }, (_, day) => ({ day, team1: side(1, 0, 0, { buff: i }), team2: side(2) })));
   n = w.n(`SELECT COUNT(*) FROM client_seen_mg`); ok(last2.s === 429 && n < 350, `ein Anschluss legt am Tag höchstens ${n} neue Match-Guess-Stände an`);
   let good = 0; for (let i = 0; i < 150; i++) if ((await send(B, round(13, [500 + i, 700 + i]))).s === 200) good++; ok(good === 150, "eine ganze Runde, 150-mal am Tag mit wachsendem Support: alles kommt an");
 });
