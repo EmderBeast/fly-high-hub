@@ -7,10 +7,11 @@ import { readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { fakeD1 } from "../client/d1.mjs";
 import { run, duration, downloadLink, PAGES, TEXT } from "./check.mjs";
+import { forAll } from "../../chat-api/status.js";
 
 const ROOT = new URL("../../", import.meta.url), file = p => readFileSync(new URL(p, ROOT), "utf8"), SHOW = process.argv.includes("--protokoll");
 let fails = 0; const ok = (c, m, more) => { console.log((c ? "ok   " : "FAIL ") + m + (c || more === undefined ? "" : "\n     " + JSON.stringify(more).slice(0, 1200))); if (!c) fails++; };
-const MIN = 60e3, HOUR = 36e5, V = "4.63.322", SECRET = "/geheimer-pfad/HFH-Client-latest.zip";
+const MIN = 60e3, HOUR = 36e5, V = "4.63.322", SECRET = "/geheimer-pfad/HFH-Client-latest.zip", OWN = n => `Etwas, das nur Emder sieht (Nr. ${n}), antwortet nicht`;
 const listen = h => new Promise(done => { const s = createServer(h).listen(0, "127.0.0.1", () => done({ url: "http://127.0.0.1:" + s.address().port, close: () => { s.closeAllConnections(); s.close(); } })); });
 
 // ---------- nachgestellter Hub: alles antwortet, einzelne Teile lassen sich stören ----------
@@ -19,7 +20,7 @@ async function makeHub() {
   const hub = { fail: {}, parts: {}, log: [], hits: [], status: null };
   const pages = Object.fromEntries(Object.values(PAGES).map(([p, t]) => [p, ["text/html; charset=utf-8", `<!doctype html><title>${t} – Test</title>${"x".repeat(200000)}`]]));
   const state = () => { const now = Date.now(), own = { db: { ms: 20, pct: 34 }, err: { n: 2, min: false }, sim: { v: { core: V, cc: V, peak: V, bot: V } } };
-    const parts = ["hub", "db", "chat", "bot", "srv_gl", "srv_jp", "sim", "err"].map(id => ({ id, state: "ok", code: "ok", at: now, since: now - 9 * HOUR, ...own[id], ...hub.parts[id] })); return { at: now, state: "ok", parts, log: hub.log, first: 1 }; };
+    const parts = ["hub", "db", "chat", "bot", "srv_gl", "srv_jp", "sim", "err"].map(id => ({ id, state: "ok", code: "ok", at: now, since: now - 9 * HOUR, ...own[id], ...hub.parts[id] })); return forAll({ at: now, state: "ok", parts, log: hub.log, first: 1 }); };   // die Server (srv_…) kommen nur als own heraus, wie beim echten Dienst
   const s = await listen(async (q, r) => {
     const p = q.url.split("?")[0]; hub.hits.push(q.method + " " + p);
     let f = hub.fail[p] ?? hub.fail["*"]; if (f && f.n !== undefined) f = f.n-- > 0 ? f.was : 0;
@@ -97,7 +98,12 @@ const titles = () => gh.issues.map(i => i.title.replace("Status: ", "") + (i.sta
 for (const [name, f] of [["einmal 503", { n: 1, was: 503 }], ["zweimal 503", { n: 2, was: 503 }], ["einmal keine Verbindung", { n: 1, was: "weg" }], ["einmal keine Antwort", { n: 1, was: "stumm" }]]) {
   reset(); hub.fail["/cc/"] = f; const r = await go(f.was === "stumm" ? SHORT : {}); ok(!gh.issues.length && r.code === 0, "Aussetzer, " + name + ": keine Meldung", [r.t, titles()]);
 }
-{ reset(); hub.parts.srv_jp = { state: "down", code: "closed", since: Date.now() - 3 * MIN }; await go(); ok(!gh.issues.length, "Test server seit drei Minuten weg: noch kein Alarm"); hub.parts.srv_jp.since = Date.now() - 7 * MIN; await go(); ok(titles().join() === "Test server Japan antwortet nicht", "seit sieben Minuten: Alarm", titles()); }
+{ reset(); hub.parts.srv_jp = { state: "down", code: "closed", since: Date.now() - 3 * MIN }; await go(); ok(!gh.issues.length, "Server seit drei Minuten weg: noch kein Alarm"); hub.parts.srv_jp.since = Date.now() - 7 * MIN; await go(); ok(titles().join() === OWN(2), "seit sieben Minuten: Alarm", titles());
+  // Nacheinander neu gestartet: jeder zählt für sich, sonst wäre es zusammen ein Alarm
+  const t = Date.now(); hub.parts = { srv_gl: { state: "down", code: "closed", since: t - 4 * MIN } }; hub.log = [{ part: "srv_jp", state: "down", code: "closed", from: t - 7 * MIN, to: t - 4 * MIN }, { part: "srv_gl", state: "down", code: "closed", from: t - 4 * MIN, to: null }]; await go();
+  ok(titles().join() === OWN(2) + " (zu)" && /^Was nur Emder sieht \(Nr\. 2\), antwortet wieder\. Dauer: etwa 3 Minuten /.test(gh.comments[0].body), "der eine wieder da, der andere erst seit vier Minuten weg: das erste Issue geht zu, noch kein zweites", [titles(), gh.comments]);
+  hub.parts.srv_jp = { state: "down", code: "closed", since: t - 2 * HOUR }; hub.log = []; await go(); hub.parts.srv_gl.since = t - 7 * MIN; await go(); ok(gh.open().length === 2 && gh.open().some(i => i.title.includes("Nr. 1")), "ist einer schon lange weg, meldet sich der zweite trotzdem", titles());
+  const pub = all + JSON.stringify([gh.issues, gh.comments]).replace(/@[0-9a-f]{40}/g, ""); ok(gh.issues.every(i => /Statusseite, wenn du angemeldet bist/.test(i.body)) && !/server|japan|global|srv/i.test(pub), "weder Issue noch Protokoll sagen, was ausgefallen ist", pub); }
 { reset(); hub.parts = { chat: { state: "warn", code: "off" }, db: { state: "warn", code: "slow", ms: 2500, pct: 34 }, bot: { state: "unknown", code: "none", since: null }, srv_gl: { state: "unknown", code: "none", since: null }, sim: { state: "ok", code: "bot_soon" }, err: { n: 12 } }; const r = await go(); ok(!gh.issues.length, "abgeschalteter Chat, langsame Datenbank, Bot noch nie gemeldet, Bot-Version folgt noch: kein Alarm", [r.t, titles()]); }
 { reset(); hub.fail["/wiki/"] = { n: 3, was: 500 }; await go(); hub.fail = { "/wiki/": { n: 1, was: 0 } }; let k = 0; hub.fail["/wiki/"] = { get n() { return 1; }, set n(x) {}, get was() { return k++ % 2 ? 500 : 0; } }; await go(); ok(gh.open().length === 1 && !gh.comments.length, "Ende erst, wenn es zweimal hintereinander antwortet", [titles(), k]); }
 
@@ -231,9 +237,9 @@ for (const hand of [false, true]) {
   pass(3); await see(); steps.push(titles().join()); pass(20); await see(); steps.push(titles().join());               // 14 Minuten: Issue, danach Ruhe
   pass(3); await beat(false); await see(); steps.push(titles().join());                                                // Bot wieder da, Server Japan weg, aber erst seit eben
   pass(5); await beat(false); pass(2); await see(); steps.push(titles().join()); pass(3); await beat(true); pass(1); await see(); steps.push(titles().join());
-  const want = ["", "", "Discord-Bot antwortet nicht", "Discord-Bot antwortet nicht", "Discord-Bot antwortet nicht (zu)", "Discord-Bot antwortet nicht (zu),Test server Japan antwortet nicht", "Discord-Bot antwortet nicht (zu),Test server Japan antwortet nicht (zu)"];
-  ok(JSON.stringify(steps) === JSON.stringify(want), "ganze Kette mit dem echten Dienst: elf Minuten still nichts, vierzehn Minuten ein Issue, Rückkehr schließt es, dann dasselbe für den Test server", steps);
-  ok(gh.comments.length === 2 && /Der Discord-Bot antwortet wieder\. Dauer: etwa 37 Minuten/.test(gh.comments[0].body) && /Der Test server Japan antwortet wieder\. Dauer: etwa 10 Minuten/.test(gh.comments[1].body), "Dauer wie im Verlauf des Hubs", gh.comments);
+  const want = ["", "", "Discord-Bot antwortet nicht", "Discord-Bot antwortet nicht", "Discord-Bot antwortet nicht (zu)", `Discord-Bot antwortet nicht (zu),${OWN(2)}`, `Discord-Bot antwortet nicht (zu),${OWN(2)} (zu)`];
+  ok(JSON.stringify(steps) === JSON.stringify(want), "ganze Kette mit dem echten Dienst: elf Minuten still nichts, vierzehn Minuten ein Issue, Rückkehr schließt es, dann dasselbe für den Server", steps);
+  ok(gh.comments.length === 2 && /Der Discord-Bot antwortet wieder\. Dauer: etwa 37 Minuten/.test(gh.comments[0].body) && /Was nur Emder sieht \(Nr\. 2\), antwortet wieder\. Dauer: etwa 10 Minuten/.test(gh.comments[1].body), "Dauer wie im Verlauf des Hubs", gh.comments);
   ok(gh.mails.length === 6, "je Ausfall drei Nachrichten: Beginn, Ende, Kommentar", gh.mails); hub.status = null; }
 
 hub.close(); gh.close(); console.log(fails ? `\n${fails} Fehler` : "\nAlarm: alles ok"); process.exit(fails ? 1 : 0);

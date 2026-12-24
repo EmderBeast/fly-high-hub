@@ -2,10 +2,12 @@
 //   GET /api/status → {at, state, parts:[{id, state, code, at, since, …}], log:[{part, state, code, from, to}]|null, first}
 //        state   ok | warn | down | unknown, oben der schlechteste von allen; code = kurzes Wort für den Text auf der Seite
 //        log     letzte Ausfälle und Hinweise, to = null: dauert noch an; null = Verlauf gerade nicht lesbar
-//        more    nur für Emder (angemeldet, wie /api/client/review): Stand und Läufe des Bots, Größe der Datenbank, Fehler je Dienst
+//        more    nur für Emder (angemeldet, wie /api/client/review): Stand und Läufe des Bots, Größe der Datenbank, Fehler je Dienst.
+//                Nur dann stehen auch seine Server unter parts und log
+//        own     für alle anderen: [{state, since, log}] je Teil, den nur Emder sieht, ohne zu sagen, was es ist. Braucht der Alarm auf GitHub
 //        who     "unknown", wenn jemand angemeldet sein könnte, die Datenbank aber nicht sagen konnte, wer es ist. Sonst fehlt es
 // Antwortet auch dann mit 200, wenn die Datenbank ausfällt: Der Ausfall steht im Inhalt.
-import { check, late } from "../../chat-api/status.js";
+import { check, forAll, late } from "../../chat-api/status.js";
 import { cookie } from "../../chat-api/cookie.js";
 import { userOf } from "../../chat-api/people.js";
 import { isAdmin } from "./client/review.js";
@@ -31,9 +33,9 @@ async function answer({ request: req, env }) {
     try { const out = await check(env, new URL(req.url).origin); if (!mem.out || out.at >= mem.out.at) mem.out = out; }   // wer lange brauchte, überschreibt nichts Neueres
     finally { if (mem.busy === now) mem.busy = 0; }
   }
-  const { more, ...open } = mem.out, broken = open.parts.some(p => p.id === "db" && p.state === "down");
+  const open = forAll(mem.out), broken = open.parts.some(p => p.id === "db" && p.code === "no_answer");   // geht nur Speichern nicht, lässt sich trotzdem nachsehen, wer fragt
   let me = null;
   if (cookie(req, "hfh_s")) try { if (broken) throw new Error("no_db"); me = await late(userOf(req, env), 3000); } catch (e) { return json({ ...open, who: "unknown" }, 200, "private, no-store"); }
-  if (await isAdmin(me && me.id, env)) return json({ ...open, more }, 200, "private, no-store");
+  if (await isAdmin(me && me.id, env)) return json(mem.out, 200, "private, no-store");
   return json(open, 200, "public, max-age=15");
 }
