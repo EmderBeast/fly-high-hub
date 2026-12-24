@@ -1150,17 +1150,22 @@
       "date": "2026-12-24",
       "prompt": false,
       "title": "Yamaguchi (Halloween): bench buffer or server on the court?",
-      "answer": "Bench in the Club Contest. From Resonance II he gives everyone +10 % Attack and Defense Technique from the bench: +3.4 to +3.9 % score. His serves are huge, 40 to 77M per match, but only position 1 serves and the main attacker stands there. Making room cost Bokuto 58 to 100M: equal against Receive, 1 to 13 % worse elsewhere. Peak: bench, or start, serve once and leave.",
+      "answer": "Depends on his resonance. At Resonance II keep him on the bench (+3.3 to +3.9 % score). From Resonance IV a team built around his serve beats the bench team in the Club Contest: +10 % against Receive, +5 % Power, +1 % Quick, −2 % Block in the simulator, more in the game, since the simulator counts too few [Effort] stacks. He serves 6 times for 76 to 118M. Peak: bench, or start, serve once and leave.",
       "sure": "sim",
-      "proof": "Simulator 4.63.324 and 4.63.325 (same results), Japan values, his own best team against each of the four specialties. Bench: 300 paired matches per resonance step. Server: 1,408 variants around those teams (who stands on position 1, after which rally he comes in, which planned substitution goes), the best three per specialty again with 600 fresh paired matches. This is a scan around the known teams, not a new team search for a team built around his serve.",
+      "proof": "Simulator 4.63.325, Japan cards and values, max skills. Team search with several starting teams per specialty, once for him as server and once for him on the bench, then 600 fresh paired matches per team (spread ±0.8 %). Resonance steps: 400 matches per step. Global card pool at his release (without Sugawara, Ojiro, Sakusa and Komori of the later banners): 500 matches per team, shorter search. The [Effort] rules come from the game table and three recorded Japan matches; they are not in the simulator yet. An earlier version of this entry said \"bench\" because it only moved him onto position 1 of the bench team.",
       "more": [
+        "Japan cards, team score in the simulator as it is, bench team → server team: Receive 614M → 677M, Power 534M → 561M, Quick 566M → 574M, Block 511M → 503M. Without him at all: 594M, 515M, 545M, 494M.",
+        "How the Receive team works: Bokuto (School Festival) moves to position 3, Konoha (School Festival) starts on position 1, and Yamaguchi comes in for Konoha after rally 5. Bokuto only loses about 9M (538M → 529M), Yamaguchi adds about 76M with 6 serves, and Konoha keeps buffing from the bench. Against Block he only comes in after rally 8 and serves 3 times, so there is no gain.",
+        "Only swapping him onto position 1 of the bench team is worse than the bench (Bokuto loses 58 to 100M there). The gain needs a team built for it.",
+        "Proven from the game table and three recorded Japan matches, but not in the simulator yet: with fewer than 5 [Effort] stacks at the end of a round the stacks are counted but stay, and count again next round (in one match 3 stacks became 15 counted). With that rule the server team is +14 % (Receive), +10 % (Power), +7 % (Quick), −1 % (Block) against the bench team, serves 97M.",
+        "Also proven there: on the bench he gains [Effort] from opponent Ults too (10 of 28 stacks came from the opponent). How often the Club Contest boss uses Ults is an estimate; with every second opponent touch: +17 % (Receive), +14 % (Power), +11 % (Quick), +1 % (Block), serves 118M.",
+        "Resonance, server team against bench team, range from the simulator as it is to the proven rules. Resonance II: Receive +1 to +8 %, Power −6 to +3 %, Quick −8 to −2 %, Block −8 to −4 %. Resonance IV: Receive +8 to +17 %, Power +1 to +12 %, Quick 0 to +11 %, Block −5 to +1 %.",
         "On the bench Resonance I gives nothing, and Resonance III and higher add nothing to Resonance II. The higher steps only count while he is on the court.",
-        "As server with max skills he came in after rally 5 to 8 and served 3 to 6 times: first serve 9 to 17M, largest serve 13 to 24M on average. Best result against the same team with him on the bench: Receive +1.2 % (±0.7), Block −0.8 %, Power −3.0 %, Quick −13.0 %.",
-        "As server at Resonance IV: −1.5 to +0.5 % against Receive, −2 to −5 % against Block, −3 to −6 % against Power, −13 to −15 % against Quick. At Resonance II he is 6 to 18 % worse than on the bench.",
-        "[Effort] only grows while he sits on the bench, and at most 5 stacks are used up per round. An early entry means small serves, a late entry means few serves in a match of about 11 rallies.",
-        "In the Global best teams of December 2026 around Korai Hoshiumi (Winter Sports), with him added and Global values: bench +2.2 to +4.3 %, server with max skills 7 to 17 % worse than bench.",
-        "Peak, Japan meta, 1,200 matches per row: the best attack team wins 70.9 % with him on the bench and 66.3 % without, the best defense 70.7 % and 68.7 %; Resonance II is enough there too. Starting on position 1, serving the first rally and leaving: 67.3 %, against 63.4 % with him only on the bench of that team. Staying as server for the whole match: 56.1 %.",
-        "His skills are seen in recorded Japan matches. The size of his serve points was not compared with a recording."
+        "Global card pool at his release, Global values, max skills: server team against bench team +10 % (Receive), +12 % (Power), +16 % (Quick), +3 % (Block); with opponent Ults counted +14, +16, +20, +6 %. The bench teams of this card pool were searched less thoroughly, so the Power and Quick gaps may shrink.",
+        "A Specialty Trial video shows six serves from 7.6M to 18.6M, 75M in total, in a weak team. The simulator matches the first serve (7.0M) but not the growth after it, which fits the missing stack rule.",
+        "Tsukishima (Halloween) gives no direct serve buff. On the court his block Ult has no cooldown in rounds with an own serve skill, so Yamaguchi collects more [Effort]: serves +33 % in a Karasuno team. That Karasuno team still scores far less (about 170M) than the Bokuto teams above.",
+        "Peak, Japan meta, 1,200 matches per row: the best attack team wins 70.9 % with him on the bench and 66.3 % without, the best defense 70.7 % and 68.7 %; Resonance II is enough there. Starting on position 1, serving the first rally and leaving: 67.3 %, against 63.4 % with him only on the bench of that team. Staying as server for the whole match: 56.1 %.",
+        "Limits: the server teams were searched with max skills, so at Resonance II another server team could do a little better. Daichi (School Flag) Resonance IV gives one used [Effort] stack back according to the table; that is not built and not seen in a recording."
       ],
       "keys": "yamaguchi halloween tadashi sp bench buffer server serve signature weapon key server bench ace effort stacks r2 r4 resonance aufschlag aufschläger aufschlagen bank bankspieler club contest cc peak worth court",
       "weak": "bench buffer server serve r2 r4 resonance cc peak worth court sp bank aufschlag",
@@ -1171,9 +1176,11 @@
         "Yamaguchi Halloween bench buffer or server?",
         "Is the serve of Yamaguchi (Halloween) worth a place on the court in the Club Contest?",
         "Should Yamaguchi Halloween serve or stay on the bench?",
-        "Yamaguchi Halloween: Bank oder Aufschläger?"
+        "Yamaguchi Halloween: Bank oder Aufschläger?",
+        "Does Yamaguchi Halloween need R4 to be worth it as a server?",
+        "What is the best CC team with Yamaguchi Halloween serving?"
       ],
-      "must": "bench|Bank"
+      "must": "Resonance IV|R4"
     },
     {
       "id": "hanamaki-bb-spam",
