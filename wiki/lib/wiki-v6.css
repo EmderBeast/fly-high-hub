@@ -155,7 +155,7 @@ body.sta-seite { background: var(--h-bg); }
 /* Tab „Formel“ (04.12.2026): eine Farbe je Teil der Formel, dieselbe in den Skill-Texten (builder.js fill) */
 .fx-stat { --fx: #6aa8ff; } .fx-pow { --fx: #c39bff; } .fx-chc { --fx: #b5e655; } .fx-crt { --fx: #ff9a4d; } .fx-tec { --fx: #ff6b8a; } .fx-res { --fx: #9fc3d8; } .fx-more { --fx: #d4d4df; }
 .fx { color: var(--fx); font-weight: 600; }
-.fx-chip { display: inline-block; padding: 1px 9px; border-radius: 99px; color: #0b1c27; background: var(--fx); font-weight: 800; white-space: nowrap; }
+.fx-chip { display: inline-block; padding: 1px 9px; border-radius: 99px; color: #0d0d12; background: var(--fx); font-weight: 800; white-space: nowrap; }
 .wk .fx-eq { font: 700 clamp(14px, 1.7vw, 18px)/2.1 var(--f-display); color: #fff; }
 .wk .fx-crit { color: var(--ink-2); margin: 6px 0 0; }
 .wk .fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-bottom: 16px; }
