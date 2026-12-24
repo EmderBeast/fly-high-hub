@@ -20,6 +20,7 @@ let bad = 0; const ok = (name, x, more = '') => { console.log((x ? 'ok     ' : '
 const nav = t => `document.querySelector('#snav [data-nav="${t}"]').click()`, SIDE = "document.querySelector('#side').innerText.length > 120";
 const click = s => `document.querySelector('${s}').click()`, win = s => `!!document.querySelector('${s}')`;
 const SOON = "(HFH.X_SOON || !HFH.part('X_SOON')) && !document.querySelector('.hfh-lzw') && !!document.querySelector('.pf-soon[aria-pressed=\"true\"]')";
+const LOSS = "/loses [\\d.]+ % without it/.test((document.querySelector('details.ttd .ttd-in') || {}).innerText)";   // hub/teamtested.js holt sie mit den Texten der Seite
 const WEGE = [
   ...['inv', 'coach', 'pots', 'rcalc', 'tier', 'pteam', 'rules', 'io', 'news'].map(t => ['Seite ' + t, 'best', nav(t), SIDE]),
   ['Spieler', 'best', click('#court [data-kind="slot"][data-idx="1"]'), win('#pmT')],
@@ -31,6 +32,7 @@ const WEGE = [
   ['„?“ eines Bestteams', 'best', click('[data-why]'), win('.why-bg')],
   ['„?“ des eigenen Teams', 'mine', click('[data-mwhy]'), win('.why-bg')],
   ['„Warum passen sie zusammen?“', 'best', click('[data-fit]'), win('.why-bg')],
+  ['„Im Spiel getestet?“ mit den Verlust-Zahlen', 'best', click('details.ttd summary'), LOSS],
   ['Match', 'best', click('#sbPlay'), win('#play')],
   ['Bald in Global', 'mine', click('.pf-soon'), SOON],
 ];
@@ -73,6 +75,8 @@ const WEGE = [
     await q.keyboard.press('Escape'); ok('Escape schließt den Hinweis', await wait(q, "!document.querySelector('.hfh-lz')", 3000));
     await q.evaluate(click('#sbCoach')); await wait(q, "!!document.querySelector('.hfh-lzw .btn')"); off = false; await q.evaluate(click('.hfh-lzw .btn')); ok('mit Netz öffnet „nochmal“ das Fenster', await wait(q, "!document.querySelector('.hfh-lz') && !!document.querySelector('#cmT')"));
     ok('dabei keine Skriptfehler', !p.errs.length && !q.errs.length, [...p.errs, ...q.errs].join(' | ')); await q.context().close();
+    const t = await open({save: true, prof: 'best'}); await t.route('**/cc/data/**', r => r.abort()); await t.evaluate(click('details.ttd summary'));
+    ok('„Im Spiel getestet?“ kommt auch ohne die Verlust-Zahlen', await wait(t, "document.querySelectorAll('details.ttd .ttd-in > *').length > 2", 8000) && !await t.evaluate(LOSS) && !t.errs.length, t.errs.join(' | ')); await t.context().close();
     // „Bald in Global“ zeigt ihre Teams auch, wenn nur die Texte für ihre Fenster fehlen (offline: die lädt niemand vorab)
     const s = await open({save: true, prof: 'mine'}); await s.route('**/cc/data/soon_extra.*', r => r.abort());
     await s.evaluate(click('.pf-soon')); ok('„Bald in Global“ kommt auch ohne die Texte ihrer Fenster', await wait(s, SOON, 8000) && !s.errs.length, s.errs.join(' | ')); await s.context().close();
