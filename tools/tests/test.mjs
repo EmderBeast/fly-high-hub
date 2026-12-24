@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const S = require("../../client/tests/scan.cjs"), F = require("./fake.cjs");
 const { onRequest: client, resetList, resetMemo, verdictCode } = await import("../../functions/api/client/tests.js");
 const { onRequest: review } = await import("../../functions/api/client/review.js");
-const { onRequest: bot } = await import("../../functions/api/bot/tests.js");
+const { onRequest: bot } = await import("../../functions/api/bot/tests.js"), { forget } = await import("../../chat-api/memo.js");
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 
 // ---------- Liste ----------
@@ -152,6 +152,11 @@ ok(r.own.includes("c5501:S3:bench"), "Bank-Beleg der eigenen Karte gehört zum e
 const IDM = JSON.parse(fs.readFileSync(new URL("./idmap.json", import.meta.url), "utf8"));
 const inScan = JSON.parse(/\/\* IDMAP-ANFANG \*\/\s*const IDMAP = (.*);\s*\/\* IDMAP-ENDE \*\//.exec(fs.readFileSync(new URL("../../client/tests/scan.cjs", import.meta.url), "utf8"))[1]);
 ok(JSON.stringify(inScan) === JSON.stringify(IDM) && Object.keys(IDM.s).length > 30, "Zuordnung im Prüfer = tools/tests/idmap.json");
+// 24.12.2026: bei einigen Bonds steht die Bond-Nummer nicht in den Stellen 2 bis 5
+const bk = S.scanText(F.match({ home: [5801, 5802, 5005, 5004], away, rallies: [[{ court: PLAY, hits: PLAY, cast: [111215111, 111216121], buffs: [111225111, 124511131] }]] })).keys;
+ok(["b1215", "b1216", "b1225", "b1259"].every((k) => bk.includes(k)) && !["b1121", "b1122", "b2451"].some((k) => bk.includes(k)), "Bond-Nummern laut Tabelle statt Stellen 2 bis 5: " + bk);
+ok(S.keyOf(111851121, true).k === "b1185" && S.keyOf(112411131, true) === null, "Bonds mit passendem Muster bleiben, die Team-Marke zählt weiter nicht");
+ok(!LIST.items.some((x) => ["b1177", "b1264", "b1265"].includes(x.k)), "Bonds ohne Skill und Buff stehen nicht in der Testliste (nicht nachweisbar)");
 ok(S.scanText("kaputt").ok === false && S.scanGzip(Buffer.from("x")).ok === false, "kaputte Datei wird sauber abgelehnt");
 ok(S.scanGzip(F.gz(text)).keys.length === r.keys.length, "gzip-Weg");
 
@@ -232,7 +237,7 @@ res = await botRun();
 ok(res[0].why === "no_server" && res[0].credited.length === 0, "unbekannter Server: keine Punkte, Grund no_server");
 // der Server wird später benannt (Emder ordnet die Nummer zu): das Match zählt nachträglich, genau einmal
 ok((await botRun()).length === 0, "Match ohne Server liegt nicht dauernd in der Warteschlange");
-raw.prepare(`UPDATE client_simdata SET srv = 'na' WHERE id = ?`).run(u7.id);
+raw.prepare(`UPDATE client_simdata SET srv = 'na' WHERE id = ?`).run(u7.id); forget();   // nach später benannten Servern sieht der Dienst nur alle 10 Minuten
 res = await botRun();
 ok(res.length === 1 && res[0].srv === "na" && res[0].credited.length > 0 && res[0].discord === "333333333333333333", "Server nachträglich benannt: Match zählt und gibt Punkte");
 ok((await botRun()).length === 0 && (await call(client, U + "?server=na")).j.n[BK] === 1, "nachträglich gezählt, genau einmal");
@@ -346,9 +351,9 @@ ok(l2.state === 1 && l2.pts === Math.ceil(by.get(BK).pts / 2) && (await list1())
   raw.prepare(`INSERT INTO users VALUES (?, 'x')`).run(D9); raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, ${Date.now()})`).run(await sha(TOK[D9]), D9);
   const n1 = (await list1()).n, k = pend[0].keys.find((x) => !(x in n1) && r.own.includes(x) && !(by.get(x).base || {}).gl), w = upload("gl");
   await botRun(); await decideIt(w.id, [{ k, st: "y" }]);
-  fail.on = /INSERT OR IGNORE INTO st_ledger/; const broken = await claimIt(D9, w).catch(() => null); fail.on = null;
+  fail.on = /INSERT OR IGNORE INTO st_ledger/; const broken = await claimIt(D9, w); fail.on = null;
   const none = (await mine(D9)).points, second = await claimIt(D9, w), third = await claimIt(D9, w);
-  ok(!broken && none === 0 && second.state === 1 && second.pts > 0 && third.dup && third.pts === second.pts && (await mine(D9)).points === second.pts && (await list1()).n[k] === 1, `Gutschrift nach einem Ausfall nachgeholt, genau einmal (${second.pts} Punkte)`);
+  ok(broken.error === "busy" && none === 0 && second.state === 1 && second.pts > 0 && third.dup && third.pts === second.pts && (await mine(D9)).points === second.pts && (await list1()).n[k] === 1, `Gutschrift nach einem Ausfall nachgeholt, genau einmal (${second.pts} Punkte)`);
 }
 { // dasselbe an den anderen Stellen: ein Abbruch lässt nichts Halbes zurück, der nächste Versuch macht es ganz
   const w = upload("sea"), k = BK, stop = async (re, f) => { fail.on = re; const x = await f(); fail.on = null; return x; };
@@ -370,15 +375,15 @@ ok(de.credited.length === 0 && de.why === "not_yours" && (await list1("kr")).n["
 // vorher schon gezählt, jetzt erst gemeldet: wartet auch, und zählt beim Freigeben nicht ein zweites Mal
 { // ohne Prüfung vor dem Zählen, Server beim Prüfen unbekannt: die erste Meldung bricht beim Merken ab, die zweite zählt trotzdem nur einmal
   env.TESTS_VERIFY = "0"; const w = upload(""), n1 = (await list1("tw")).n; await botRun();
-  fail.on = /UPDATE st_scans SET srv/; const x = await claimIt(C, w, "tw").catch(() => null); fail.on = null; const y = await claimIt(C, w, "tw"), n2 = (await list1("tw")).n; delete env.TESTS_VERIFY;
-  ok(!x && y.state === 1 && Object.keys(n2).length > 0 && Object.keys(n2).every((k) => n2[k] === (n1[k] || 0) + 1), "Match ohne bekannten Server: zählt nach einem Ausfall genau einmal");
+  fail.on = /UPDATE st_scans SET srv/; const x = await claimIt(C, w, "tw"); fail.on = null; const y = await claimIt(C, w, "tw"), n2 = (await list1("tw")).n; delete env.TESTS_VERIFY;
+  ok(x.error === "busy" && y.state === 1 && Object.keys(n2).length > 0 && Object.keys(n2).every((k) => n2[k] === (n1[k] || 0) + 1), "Match ohne bekannten Server: zählt nach einem Ausfall genau einmal");
 }
 env.TESTS_VERIFY = "0"; const v5 = upload("jp"); await botRun(); delete env.TESTS_VERIFY;
 const jp0 = (await list1("jp")).n, K5 = Object.keys(jp0).find((k) => r.own.includes(k) && !((by.get(k).base || {}).jp));
 l2 = await claimIt(C, v5, "jp"); de = await decideIt(v5.id, [{ k: K5, st: "y" }]);
 ok(l2.state === 0 && de.credited.length === 1 && de.credited[0].first && (await list1("jp")).n[K5] === jp0[K5], "alter Upload, neue Meldung: erst prüfen, nicht doppelt zählen");
 const v6 = upload(""); await claimIt(C, v6, ""); res = await botRun();
-raw.prepare(`UPDATE client_simdata SET srv = 'na' WHERE id = ?`).run(v6.id); res = await botRun();
+raw.prepare(`UPDATE client_simdata SET srv = 'na' WHERE id = ?`).run(v6.id); forget(); res = await botRun();
 ok(res.length === 1 && res[0].held > 0 && !res[0].credited.length, "Server nachträglich benannt: wartet ebenfalls");
 // ---------- 20.12.2026: unklare Belege nur für Emder, Gesamtstand des Prüfers ----------
 const UR = U.replace("/tests", "/review"), v7 = upload("gl"); await claimIt(A, v7); await botRun();
