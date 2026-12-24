@@ -1,0 +1,133 @@
+/* Fly High Hub – „Zwei Karten vergleichen“ (#me/compare, 23.12.2026). Farben und Knöpfe aus me.css und hub/theme.css, hier nur der Aufbau. Handy zuerst.
+   Linke Karte = Türkis mit Kreis, rechte = Gold mit Quadrat, überall gleich (Wähl-Felder, Balken, Kurve). Türkis steht hier fest und kommt nicht aus
+   --accent: mit der Akzentfarbe Orange sähen sonst beide Seiten gleich aus. */
+.vs { --va: #63d4e2; --vb: #f5c542; font-variant-numeric: tabular-nums; }
+.vs .a { --side: var(--va); } .vs .b { --side: var(--vb); }
+.vs .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.vs p { margin: 0; text-wrap: pretty; }
+.vs .mk { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--side); } .vs .b .mk, .vs .mk.b { border-radius: 2px; }
+.vs-bar { margin: 0 0 10px; }
+
+/* Portrait rund mit Seltenheits-Farbe wie im Spiel */
+.vs-f { display: block; flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; border: 3px solid var(--rc, #7d838c); background: #0b1c27; }
+.vs-f img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vs-ff { display: inline-flex; flex: none; } .vs-ff .vs-f + .vs-f { margin-left: -14px; }
+
+/* Die zwei Wähl-Felder, am Handy auch nebeneinander */
+.vs-arena { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; }
+.vs-c { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 14px 8px 10px; border: 1px solid var(--line); border-top: 3px solid var(--side); border-radius: 16px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--side) 13%, var(--surface)), var(--surface) 62%); color: var(--ink); text-align: center; cursor: pointer; }
+.vs-c:hover { border-color: var(--side); }
+.vs-c > .vs-f { width: 84px; height: 84px; border-width: 4px; }
+.vs-ct { display: flex; flex-direction: column; align-items: inherit; gap: 2px; min-width: 0; max-width: 100%; flex: 1; }
+.vs-ct > b { font-size: 19px; line-height: 1.1; font-style: italic; font-weight: 800; text-transform: uppercase; overflow-wrap: anywhere; }
+.vs-ct > span { font-size: 13px; line-height: 1.25; color: var(--ink-2); } .vs-ct > small { font-size: 12px; line-height: 1.3; color: var(--ink-3); } .vs-ct em { font-style: normal; font-weight: 800; color: var(--rc); }
+.vs-ct > .pill { margin-top: 4px; font-size: 12px; text-transform: none; letter-spacing: 0; }
+.vs-ed { color: var(--accent); font-size: 13px; font-weight: 700; }
+.vs-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.vs-mid > b { font-size: 20px; font-style: italic; font-weight: 800; color: var(--ink-3); }
+.vs-mid > .btn { justify-content: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 20px; line-height: 1; }
+
+/* Fertige Vergleiche: eine Zeile, am Handy seitlich wischbar */
+.vs-chips { display: flex; gap: 8px; margin: 12px 0; padding: 2px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .vs-chips::-webkit-scrollbar { display: none; }
+.vs-chip { display: inline-flex; flex: none; align-items: center; gap: 8px; min-height: 40px; margin: 0; padding: 3px 14px 3px 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-2); font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.vs-chip:hover { border-color: var(--accent); color: var(--ink); } .vs-chip i { color: var(--ink-3); font-weight: 600; }
+.vs-chip .vs-f { width: 30px; height: 30px; border-width: 2px; } .vs-chip .vs-f + .vs-f { margin-left: -9px; }
+
+/* Urteil: ein Kasten je Modus, die Antwort groß */
+.vs-v2, .vs-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; } .vs-g { grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
+.vs-v2 > .box, .vs-g > .box { min-width: 0; margin: 0; }
+.vs-v { display: flex; flex-direction: column; gap: 10px; } .vs-v > h2 { margin: 0; font-size: 15px; }
+.vs-w { display: flex; align-items: center; gap: 12px; }
+.vs-w .vs-f { width: 60px; height: 60px; } .vs-w.two .vs-f { width: 48px; height: 48px; }
+.vs-t { flex: 1; min-width: 0; } .vs-t > b { display: block; font-size: 20px; line-height: 1.15; font-weight: 800; } .vs-t > span { display: block; margin-top: 2px; color: var(--ink-3); font-size: 13px; line-height: 1.35; }
+.vs-n { flex: none; text-align: right; } .vs-n > b { display: block; font-size: 30px; line-height: 1; font-weight: 800; white-space: nowrap; } .vs-n > small { font-size: 12px; color: var(--ink-3); }
+.vs-s { line-height: 1.45; } .vs-base { color: var(--ink-3); font-size: 12px; line-height: 1.4; } .vs-v > .vs-base { margin-top: auto; }
+.vs-why { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.vs-why li { position: relative; padding-left: 20px; } .vs-why li::before { content: ""; position: absolute; left: 4px; top: .5em; width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
+.vs-why li.but::before { content: "!"; left: 0; top: .1em; width: 15px; height: 15px; background: var(--warn); color: #1a0d00; font-size: 11px; line-height: 15px; font-weight: 800; text-align: center; }
+.vs-why li.plus::before { content: "+"; background: var(--good); color: #001a08; } .vs-why b { color: var(--ink); }
+.vs-jobs { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.vs-jobs li { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-left: 3px solid var(--side); border-radius: 0 12px 12px 0; background: var(--surface-2); }
+.vs-jobs .vs-f { width: 44px; height: 44px; } .vs-jobs p { flex: 1; min-width: 0; line-height: 1.35; } .vs-jobs span { color: var(--ink-2); font-size: 13px; } .vs-jobs p > span::before { content: "· "; } .vs-jobs small { display: block; font-size: 13px; color: var(--ink-2); }
+.vs-jp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 14px; } .vs-jp p { flex: 1 1 180px; }
+
+/* Werte nebeneinander */
+.vs-h { margin: 24px 0 10px; }
+.vs-card { grid-column: 1 / -1; }
+.vs-tb { width: 100%; border-collapse: collapse; table-layout: fixed; line-height: 1.3; } .vs-tb caption { padding-bottom: 10px; font-size: 15px; font-weight: 700; text-align: left; }
+.vs-tb td, .vs-tb th { padding: 9px 0; border-top: 1px solid var(--line); vertical-align: middle; overflow-wrap: anywhere; }
+.vs-tb thead td, .vs-tb thead th { padding: 0 0 9px; border: 0; } .vs-tb thead td { text-align: center; font-size: 13px; font-style: italic; color: var(--ink-3); } .vs-tb thead th { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vs-tb tbody th { padding-inline: 6px; color: var(--ink-3); font-size: 12px; font-weight: 600; text-align: center; }
+.vs-tb thead td { width: 31%; } .vs-tb .a { text-align: right; } .vs-tb .b { text-align: left; }
+.vs-tb thead .mk { margin: 0 6px 1px 0; } .vs-tb thead .b .mk { margin: 0 0 1px 6px; } .vs-tb td .l2 { display: block; }
+.vs-tb td { color: var(--ink-2); font-size: 15px; } .vs-tb td.w { color: var(--ink); font-weight: 800; } .vs-tb td small { color: var(--ink-3); font-size: 12px; font-weight: 500; }
+.vs-tb .ok { font-style: normal; font-weight: 800; color: var(--good); } .vs-tb .a .ok { float: left; margin-left: 2px; } .vs-tb .b .ok { float: right; margin-right: 2px; }
+.vs-tb .tier { margin: 0; }
+.vs-tb .cap td { padding: 12px 0 4px; text-align: center; font-size: 12px; color: var(--ink-3); } .vs-tb .cap b { color: var(--ink); }
+.vs-tb .bars td, .vs-tb .bars th { padding: 4px 0; border: 0; }
+.vs-b { display: flex; align-items: center; gap: 8px; } .vs-tb .b .vs-b { flex-direction: row-reverse; } .vs-b .n { flex: none; width: 34px; font-size: 13px; text-align: right; } .vs-tb .b .n { text-align: left; }
+.vs-b .t { flex: 1; display: flex; height: 8px; } .vs-tb .a .t { justify-content: flex-end; }
+.vs-b i { display: block; height: 100%; background: var(--side); opacity: .5; } .vs-tb .w .vs-b i { opacity: 1; } .vs-tb .a .vs-b i { border-radius: 4px 0 0 4px; } .vs-tb .b .vs-b i { border-radius: 0 4px 4px 0; }
+.vs-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; } .vs-tb .a .vs-tags { justify-content: flex-end; } .vs-tags .pill { font-size: 12px; text-transform: none; letter-spacing: 0; }
+
+/* Leiter R1–R6: Kurve und darunter dieselben Zahlen */
+.vs-lad { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); } .vs-lad h3 { margin: 0 0 2px; } .vs-lad > p { color: var(--ink-3); font-size: 13px; line-height: 1.4; }
+.vs-ch { position: relative; height: 132px; margin: 10px 0 2px; }
+.vs-ch > b { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--line); font-weight: 500; } .vs-ch > b span { position: absolute; left: 0; top: -9px; padding-right: 6px; background: var(--surface); color: var(--ink-3); font-size: 12px; line-height: 18px; }
+.vs-ch .in { position: absolute; inset: 0 0 0 56px; } .vs-ch svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.vs-ch polyline { fill: none; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .vs-ch polyline.a { stroke: var(--va); } .vs-ch polyline.b { stroke: var(--vb); }
+.vs-ch .in .mk { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; box-shadow: 0 0 0 2px var(--surface); }
+.vs-ch u { position: absolute; top: 0; bottom: 0; width: 16.667%; border-radius: 8px; } .vs-ch u:hover { background: rgba(255,255,255,.05); }
+.vs-lt { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; text-align: center; } .vs-lt th:first-child { width: 56px; text-align: left; }
+.vs-lt th, .vs-lt td { padding: 3px 0; font-weight: 500; color: var(--ink-3); } .vs-lt thead th { color: var(--ink-2); font-weight: 700; } .vs-lt .c th { font-size: 12px; } .vs-lt .a td, .vs-lt .b td { color: var(--ink-2); } .vs-lt td.w { color: var(--ink); font-weight: 800; }
+
+/* Aufklapper: Teams, Skills, Grundwerte */
+.vs-fold { margin-top: 10px; border-top: 1px solid var(--line); } .vs-fold > summary { min-height: 44px; padding: 12px 0; } .vs-in { padding-bottom: 8px; }
+.vs-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 28px; }
+.vs-in :is(.pl, .lab) { font-size: 12px; } .vs-in .pl, .vs-in .bench .pl { width: 72px; } .vs-in .court { grid-template-columns: repeat(3, 72px); }   /* „Koganegawa“ braucht bei 12 px 70 */
+.vs-in .team { margin: 6px 0 12px; } .vs-in .bench { flex: 1 1 160px; }
+.vs-in [data-me="a"] { --side: var(--va); } .vs-in [data-me="b"] { --side: var(--vb); } .vs-in [data-me] .f { box-shadow: 0 0 0 3px var(--side); } .vs-in [data-me] { color: var(--ink); font-weight: 700; }
+.vs-bond { display: flex; align-items: center; gap: 12px; padding: 5px 0; } .vs-bond p { flex: 1; min-width: 0; font-size: 14px; } .vs-bond p b { font-weight: 600; } .vs-bond .pill { font-size: 12px; text-transform: none; letter-spacing: 0; } .vs-pf { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 60%; } .vs-pf .vs-f { width: 40px; height: 40px; border-width: 2px; }
+.vs-two h4, .vs-two h5 { display: flex; align-items: center; gap: 7px; margin: 0 0 4px; font-size: 14px; }
+.vs-skill { padding: 12px 0; border-top: 1px solid var(--line); } .vs-skill:first-child { border: 0; padding-top: 0; } .vs-skill > h4 { margin: 0 0 8px; font-size: 13px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; } .vs-skill > h4 small { font-size: 12px; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.vs-skill p { font-size: 14px; line-height: 1.5; color: var(--ink-2); } .vs-skill p b { color: var(--ink); }
+.vs-in > .vs-tb + .vs-base { max-width: 720px; margin: 8px auto 0; }
+.vs-how { display: grid; gap: 8px; max-width: 80ch; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+
+/* Unten: testen und weiter */
+.vs-end { display: grid; gap: 16px; margin: 12px 0 0; } .vs-go { display: grid; justify-items: start; gap: 8px; }
+.vs-ln { display: flex; flex-wrap: wrap; gap: 0 16px; } .vs-ln a { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; }
+.vs-err { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; margin: 12px 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; color: var(--ink-2); } .empty .vs-err { border: 0; } .vs .empty > p { margin-bottom: 14px; }
+.vs-sk { display: block; height: 14px; margin: 6px 0; border-radius: 8px; background: linear-gradient(100deg, var(--surface-2) 30%, var(--line) 50%, var(--surface-2) 70%) 0 0 / 300% 100%; animation: vsSk 1.3s linear infinite; } .vs-sk.big { height: 60px; }
+@keyframes vsSk { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .vs-sk { animation: none; } }
+
+/* Karte wählen */
+.vs-dlg { width: min(860px, 96vw); height: min(820px, 90vh); max-height: none; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); overflow: hidden; }
+/* Helles Thema = Filter auf <html> (hub/theme.css). Ein <dialog> liegt darüber und bekommt ihn nicht ab, also braucht er ihn selbst */
+html[data-hub-theme="light"] .vs-dlg { filter: invert(1) hue-rotate(180deg); }
+.vs-dlg[open] { display: flex; flex-direction: column; } .vs-dlg::backdrop { background: #020813bf; }
+.vs-dlg > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 17px; }
+.vs-fl { display: grid; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.vs-fl input { width: 100%; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font-size: 16px; }
+.vs-seg { display: flex; gap: 6px; } .vs-seg button { flex: 1 1 0; min-width: 0; min-height: 40px; margin: 0; padding: 4px 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink-2); font-size: 13px; font-weight: 700; cursor: pointer; }
+.vs-seg button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #062026; }
+.vs-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 6px 4px; align-content: start; padding: 12px; }
+.vs-list > button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; margin: 0; padding: 8px 2px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--ink); cursor: pointer; } .vs-list > button:hover { background: var(--surface-2); } .vs-list > button[aria-current] { border-color: var(--accent); background: var(--accent-soft); }
+.vs-list:focus, html[data-hub] .vs-list:focus-visible { outline: 0; }
+.vs-list .vs-f { width: 62px; height: 62px; } .vs-list b { max-width: 100%; font-size: 12.5px; line-height: 1.2; } .vs-list small { font-size: 12px; color: var(--ink-3); } .vs-list em { font-style: normal; font-weight: 800; color: var(--warn); } .vs-list .empty { grid-column: 1 / -1; }
+
+@media (min-width: 761px) {
+  .vs-arena { gap: 14px; } .vs-c { flex-direction: row; gap: 18px; padding: 18px 20px; text-align: left; } .vs-c.b { flex-direction: row-reverse; text-align: right; }
+  .vs-c > .vs-f { width: 104px; height: 104px; } .vs-ct { align-items: flex-start; } .vs-c.b .vs-ct { align-items: flex-end; } .vs-ct > b { font-size: 26px; } .vs-ct > span { font-size: 15px; } .vs-ct > small { font-size: 13px; }
+  .vs-ed { position: absolute; top: 12px; right: 16px; } .vs-c.b .vs-ed { right: auto; left: 16px; } .vs-mid > b { font-size: 28px; }
+  .vs-chips { flex-wrap: wrap; } .vs-chip:nth-child(n+5) { display: none; } .vs-two:not(.tm) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vs-card > .vs-tb, .vs-in > .vs-tb { max-width: 720px; margin-inline: auto; }
+}
+@media (max-width: 760px) {
+  #pg-compare .hero > h1::after { display: none; }   /* der deutsche Titel passt nur ohne die Schrägstriche in eine Zeile */
+  .vs .btn, .vs .seg button { min-height: 40px; } .vs-go .btn { width: 100%; justify-content: center; min-height: 48px; }
+  .vs .box { padding-inline: 14px; }
+  .vs-dlg { width: 100vw; max-width: none; height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+}
