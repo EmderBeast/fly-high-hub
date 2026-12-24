@@ -70,8 +70,8 @@ async function welt() {
   W.auto = () => W.sicherungen.filter(b => b.label.startsWith("⇄"));   // die legt der Abgleich an, wenn zwei Geräte dasselbe geändert haben
   await ruf("x".repeat(40), "/api/acct/me"); W.nutzer(U1); W.nutzer(U2);
 
-  W.geraet = async (name, { geht = 0, sprache = "de", uid = U1, frueher = false, platz = 5e6, daten = {}, apps = ["wiki", "cc"], antwort = "acc", auf = true, traege = 0, schutz = false, prozesse = false } = {}) => {
-    const M = new Map(Object.entries(daten)), G = { name, M, tabs: [], netz: true, hin: 0, her: 0, verliert: 0, doppelt: 0, antwort, frueher, platz, hinweise: [], fragen: [], apps, traege, schutz, prozesse };
+  W.geraet = async (name, { geht = 0, sprache = "de", uid = U1, frueher = false, platz = 5e6, daten = {}, apps = ["wiki", "cc"], antwort = "acc", auf = true, traege = 0, schutz = false, prozesse = false, safari = false, taub = false } = {}) => {
+    const M = new Map(Object.entries(daten)), G = { name, M, tabs: [], netz: true, hin: 0, her: 0, verliert: 0, doppelt: 0, antwort, frueher, platz, hinweise: [], fragen: [], apps, traege, schutz, prozesse, safari, taub };
     const belegt = M => { let n = 0; for (const [k, v] of M) n += k.length + v.length; return n; }, lege = (M, k, v) => { if (v === null) M.delete(k); else M.set(k, v); };
     // von = das Dokument, das schreibt: Der Browser meldet eine Änderung allen anderen Dokumenten, in jedem Tab. traege = so viele Millisekunden braucht ein
     // Tab für jede Meldung. Im Speicher steht dann schon der letzte Stand, während er noch die erste hört: Wie in Chrome, wenn er gerade beschäftigt ist
@@ -102,7 +102,7 @@ async function welt() {
       head: { append: s => spaeter(() => { (/account/.test(s.src) ? KONTO : ANDROID).runInContext(T.w); s.onload(); }, 1, T) } };   // das holt hub/login.js nach
     const store = new Proxy({}, { ownKeys: () => [...T.M.keys()], getOwnPropertyDescriptor: (_, k) => T.M.has(k) ? { value: T.M.get(k), enumerable: true, configurable: true } : undefined,
       get: (_, p) => ({ getItem: k => T.M.get(k) ?? null, setItem: (k, v) => G.setze(k, v, shell), removeItem: k => G.setze(k, null, shell) })[p] });
-    const ohr = () => { const d = { T, hoert: [] }; T.ohren.push(d); return Object.assign(el(), { contentWindow: { localStorage: store, addEventListener: (t, f) => t === "storage" && d.hoert.push(f) } }); };   // ein leeres Fenster neben den Apps
+    const ohr = () => { const d = { T, hoert: [] }; T.ohren.push(d); return Object.assign(el(), { contentWindow: { localStorage: store, addEventListener: (t, f) => t === "storage" && !G.taub && d.hoert.push(f) } }); };   // ein leeres Fenster neben den Apps
     T.ende = new Promise(f => { T.aus = f; });   // Eine Sperre gilt für alle Tabs eines Browsers. Schließt der Tab, der sie hält, ist sie frei
     const nie = new Promise(() => {}), dauert = ms => ms ? new Promise(r => spaeter(r, ms)) : null;
     const bytes = t => new TextEncoder().encode(t || "").length;
@@ -128,15 +128,15 @@ async function welt() {
     w.window = w; T.w = vm.createContext(w);
     // Eine App im Rahmen: liest beim Laden ihren Stand, ändert ihn im Speicher und schreibt ihn ganz zurück. Jede Seite hat ihr eigenes Fenster mit eigenem Storage
     const lade = app => {
-      const id = "panel-" + app, neu = !T.rahmen[id], f = T.rahmen[id] ||= { id, tagName: "IFRAME", geladen: [], addEventListener: (t, h) => f.geladen.push(h) }, d = { T, hoert: [], geht: [], app: {} }, vorher = f.contentDocument;
+      const id = "panel-" + app, neu = !T.rahmen[id], f = T.rahmen[id] ||= { id, tagName: "IFRAME", geladen: [], addEventListener: (t, h) => f.geladen.push(h) }, d = { T, hoert: [], geht: [], app: {}, scripts: [] }, vorher = f.contentDocument;
       class Storage { getItem(k) { return T.M.get(k) ?? null; } setItem(k, v) { G.setze(k, v, d); } removeItem(k) { G.setze(k, null, d); } }
       const S = new Storage(); gleich = []; for (const h of vorher?.geht || []) h();   // was hub/login.js dabei sofort bestellt, läuft vor dem ersten Skript der neuen Seite
       f.contentDocument = d; f.contentWindow = { document: d, Storage, localStorage: S, addEventListener: (t, h) => (t === "storage" ? d.hoert : d.geht).push(h) };
-      if (neu) for (const h of schauen) h([{ addedNodes: [f] }]); const L = gleich; gleich = null; for (const h of L) h();
+      if (neu) for (const h of schauen) h([{ addedNodes: [f] }]); const L = gleich, spät = G.safari && !neu, fertig = () => { for (const h of doc.load || []) h({ target: f }); for (const h of f.geladen) h(); }; gleich = null; if (!spät) for (const h of L) h();
       for (const k in APPS[app]) d.app[k] = parse(S.getItem(k)) || APPS[app][k](); if (app === "cc") d.konten = parse(S.getItem(KONTEN)) || { cur: "a1", list: [{ id: "a1", name: "" }], data: {} };
       d.lies = k => parse(S.getItem(k)); d.setze = (k, v) => S.setItem(k, v); d.schreib = () => { for (const k in d.app) d.setze(k, J(d.app[k])); };
       if (app === "cc" && G.schutz) d.hoert.push(e => { if ((e.key === CC || e.key === KONTEN) && e.newValue && ohneCur(e.newValue) !== ohneCur(e.oldValue)) d.fremd = true; });
-      for (const h of doc.load || []) h({ target: f }); for (const h of f.geladen) h();
+      if (spät) { d.scripts.push(1); spaeter(() => { for (const h of L) h(); fertig(); }, 40, T); } else fertig();   // Safari lässt die Hülle beim Neuladen erst hinein, wenn die Seite schon gelesen hat
     };
     T.app = app => T.rahmen["panel-" + app].contentDocument; T.lade = lade;
     T.neuLaden = () => { T.geladen = (T.geladen || 0) + 1; for (const id in T.rahmen) { const dran = () => T.frei > uhr ? spaeter(dran, T.frei - uhr, T) : lade(id.slice(6)); spaeter(dran, 150, T); } };   // erst was schon wartet, dann die neue Seite
@@ -462,6 +462,10 @@ const SZENEN = {
     // Der Tab, der gerade noch die Profile nachholt, bekommt die Antwort erst, als ein anderer Tab dort schon viel weiter ist
     { const { W, B, pc, h } = await beide(), t1 = h.tab; await t1.weg(); const t2 = await h.auf(); await W.warte(5 * S); h.netz = false; await auf.cc(t2, B, 0); await t2.weg(); heisst(pc, "Umbenannt"); B.wo.clear(); await W.warte(5 * S); let n = 0; W.bremse = (t, url) => t === t2 && /also=/.test(url) ? (n++, 20 * S) : 0; h.netz = true; await t2.da(); await W.warte(1 * S);
       await t2.weg(); await t1.da(); await W.warte(5 * S); await auf.ccNeu(t1, B); await W.warte(60 * S); W.bremse = null; await ausklingen(W); gut(W, B, `eine Antwort kommt zu spät, ein anderer Tab ist schon weiter${n ? "" : " · die Szene passt nicht mehr"}`); ok(n > 0, "die Antwort war wirklich unterwegs"); }
+    // Beides ist unterwegs und wird abgelehnt, das weiß hier noch niemand. Im anderen Tab kommt das Team vom Handy dazu, und damit ändern sich nur noch die Konten
+    { const { W, B, pc, h } = await beide(), t1 = pc.tab; await auf.cc(t1, B, 1); await W.warte(100 * S); await h.tab.weg(); await h.tab.da(); await W.warte(5 * S); W.bremse = (t, url) => t.G === pc && /sync$/.test(url) ? 15 * S : 0; await auf.cc(h.tab, B, 0); await W.warte(50); await h.tab.weg(); await auf.konto(t1, true, "Zweit"); await W.warte(2 * S); const nein = W.konto(CC).includes("90000") && !W.konto(KONTEN).includes("Zweit"); await t1.weg(); await pc.auf(); await W.warte(3 * S);
+      const da = jeKonto(parse(W.konto(CC)), parse(W.konto(KONTEN))), soll = jeKonto(pc.lies(CC), pc.lies(KONTEN)); await h.tab.da(); await W.warte(3 * S); await auf.ccNeu(h.tab, B); await W.warte(MIN); W.bremse = null; await ausklingen(W); gut(W, B, `am PC geht ein neues Spielkonto auf, und die Antwort darauf braucht lange${nein ? "" : " · die Szene passt nicht mehr"}`);
+      ok(da === soll, `dabei steht im Konto nie nur eine Hälfte davon${da === soll ? "" : ` · soll ${soll} ist ${da}`}`); }
   },
   "Eine App zeigt noch einen früheren Stand": async () => {
     // Sie lädt nicht neu, etwa weil man ein Ergebnis behalten will, und schreibt bei der nächsten Änderung alles so, wie sie es kennt
@@ -486,6 +490,9 @@ const SZENEN = {
     { const rot = []; for (let p = 1; p < 400; p += 40) { const W = await welt(), B = buch(), pc = await W.geraet("PC", { schutz: true, traege: 8 }), t1 = pc.tab; await W.warte(5 * S); await auf.cc(t1, B, 1); await W.warte(5 * S); await t1.weg(); const t2 = await pc.auf(); await W.warte(5 * S);
         await auf.cc(t2, B, 0); await auf.konto(t2, true, "Zweit"); await W.warte(p); await t1.zu(); await ausklingen(W); if (fehlt(W, B).length || verirrt(W, B).length) rot.push(p + " ms"); }
       ok(!rot.length, "gleich nach dem Wechsel des Spielkontos schließt man einen Tab im Hintergrund" + kurz(rot)); }
+    // Safari lässt die Hülle nach einem Neuladen erst hinein, wenn die App schon gelesen hat. Genau dazwischen speichert ein zweites Fenster
+    { const W = await welt(), B = buch(), pc = await W.geraet("iPad", { safari: true }), t1 = pc.tab; await W.warte(5 * S); const t2 = await pc.auf(); await W.warte(5 * S); for (const app of ["wiki", "cc"]) t1.lade(app); await W.warte(10); await auf.tbNeu(t2, B); await auf.cc(t2, B, 0); await W.warte(MIN);
+      const alt = J(t1.app("wiki").app[TB]).includes("90000"); await auf.tbNeu(t1, B); await auf.cc(t1, B, 1); await W.warte(MIN); await ausklingen(W); gut(W, B, "Safari: Eine App lädt neu, dabei speichert ein zweites Fenster, danach baut man in ihr weiter", alt ? "die Szene passt nicht mehr" : ""); }
     // Voller Speicher: Passt beim Wechsel nur einer der beiden Einträge hinein, stünde sonst ein Spielkonto im anderen
     for (const frei of [40, 400, 1500]) { const W = await welt(), B = buch(), pc = await W.geraet("PC"), T = pc.tab; await W.warte(5 * S); await auf.konto(T, true, "Zweit"); await auf.cc(T, B, 0); await auf.konto(T); await auf.cc(T, B, 1); await W.warte(10 * S); const vorher = jeKonto(pc.lies(CC), pc.lies(KONTEN));
       let n = 0; for (const [k, v] of pc.M) n += k.length + v.length; pc.platz = n + frei; let voll = false; const d = T.app("cc"); d.app[CC].mine.teams[2].team.slots[1] = { ...spieler(4001), notiz: "x".repeat(frei + 100) }; try { await auf.konto(T); } catch { voll = true; }
@@ -509,6 +516,18 @@ const SZENEN = {
     // Danach steht wieder derselbe Text da wie vor dem ersten Wechsel, und die Meldung zum ersten kommt erst jetzt: Das war kein anderer Tab
     { const rot = []; for (const n of [6, 12]) { const W = await welt(), B = buch(), pc = await W.geraet("PC", { prozesse: true, schutz: true, traege: 3000 }), T = pc.tab; await W.warte(5 * S); await auf.cc(T, B, 0); await W.warte(MIN); await auf.konto(T, true, "Zweit"); await W.warte(n * S); await auf.konto(T); await ausklingen(W); if (fehlt(W, B).length || verirrt(W, B).length) rot.push(n + " s"); }
       ok(!rot.length, "ein sehr langsames Gerät, ein neues Spielkonto angelegt und gleich wieder zurück" + kurz(rot)); }
+    // Beide schicken beim Schließen in derselben Millisekunde, der eine etwas mehr als der andere. Trügen beide Sendungen dieselbe Nummer, gälte die abgelehnte als angekommen
+    { const rot = []; for (const um of [false, true]) for (const p of [10, 30]) { const W = await welt(), B = buch(), pc = await W.geraet("PC", { prozesse: true, traege: 50 }), h = await W.geraet("Handy"), t1 = pc.tab; await W.warte(5 * S); const t2 = await pc.auf(); await W.warte(100 * S); await auf.cc(t1, B, 0); await W.warte(S); await auf.tbNeu(t2, B); await W.warte(p);
+        const los = [t1, t2]; if (um) los.reverse(); await Promise.all(los.map(t => t.zu())); await W.warte(5 * S); await h.tab.weg(); await h.tab.da(); await W.warte(5 * S); await auf.tbNeu(h.tab, B); await W.warte(10 * S); await pc.auf(); await W.warte(MIN); await ausklingen(W); if (fehlt(W, B).length || ungleich(W).length) rot.push(p + " ms" + (um ? " umgekehrt" : "") + kurz(fehlt(W, B)) + kurz(ungleich(W))); }
+      ok(!rot.length, "der Browser wird mit zwei offenen Fenstern geschlossen, eben kam noch ein Team dazu" + kurz(rot)); }
+    // Der erste arbeitet im Hintergrund noch eine Antwort ein, da verlässt man auch den zweiten. Beide speichern dabei, wie weit der Abgleich ist
+    { const rot = [], doppelt = W => { const L = parse(W.konto(TB)).list.map(t => t.slots[1]?.id).filter(Boolean); return L.filter((m, i) => L.indexOf(m) < i); };
+      for (let p = 530; p < 630; p += 5) { const W = await welt(), B = buch(), pc = await W.geraet("PC"), h = await W.geraet("Handy", { prozesse: true, traege: 100 }), t1 = h.tab; await W.warte(5 * S); const t2 = await h.auf(); await t2.weg(); await W.warte(100 * S); await auf.tbNeu(pc.tab, B); await auf.ccNeu(pc.tab, B); await W.warte(5 * S);
+        h.her = 100; await auf.cc(t1, B, 0); await W.warte(800); await auf.tbNeu(t1, B); await W.warte(50); await t1.weg(); await t2.da(); await W.warte(p); await t2.weg(); await t1.da(); await W.warte(MIN); await ausklingen(W); if (fehlt(W, B).length || ungleich(W).length || doppelt(W).length) rot.push(p + " ms" + kurz(fehlt(W, B)) + kurz(doppelt(W))); }
+      ok(!rot.length, "zwei Tabs, man wechselt zweimal schnell, während der erste noch abgleicht: Kein Team steht doppelt da" + kurz(rot)); }
+    // Meldet ein Browser dem Fenster daneben nichts, bleibt es wie ohne dieses Fenster: Nichts wartet auf Meldungen, die nie kommen
+    { const W = await welt(), B = buch(), pc = await W.geraet("PC", { taub: true }), h = await W.geraet("Handy"); await W.warte(5 * S); await auf.cc(pc.tab, B, 0); await W.warte(4 * S); let n = 0; for (let i = 0; i < 12; i++) { await auf.tbNeu(pc.tab, B); await W.warte(2 * S); if (!fehlt(W, B).length) n++; }
+      ok(n > 5, `der Browser meldet dem Fenster daneben nichts, und man baut ein Team nach dem anderen: Sie kommen trotzdem laufend ins Konto (${n} von 12-mal war nach zwei Sekunden alles da)`); await auf.cc(h.tab, B, 1); await ausklingen(W); gut(W, B, "und am Ende steht überall alles"); }
   },
   "Zwei Tabs, ein weggelegtes Gerät": async () => {
     // Die Seite lädt eine App neu oder der Browser hält sie an, während noch Meldungen unterwegs sind

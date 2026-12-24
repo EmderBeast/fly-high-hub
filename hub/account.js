@@ -80,7 +80,7 @@
   } };
   // Liste: kind.keys sagt, welche Elemente dieselben sind. Die Reihenfolge kommt von x, was nur y hat, folgt dahinter.
   function weave(kind, b, x, y, c, blind = b === undefined) {
-    const kx = kind.keys(b, x), ky = kind.keys(b, y), inY = new Map(ky.map((k, i) => [k, y[i]])), inX = new Set(kx), out = [], extra = [];
+    const kx = kind.keys(b, x), ky = kind.keys(b, y); kind.twins?.(kx, ky, x, y); const inY = new Map(ky.map((k, i) => [k, y[i]])), inX = new Set(kx), out = [], extra = [];
     const was = kind.was(b), gone = (k, e) => { const w = was(k); return w !== null && kind.same(e, w); };   // unverändert und drüben nicht mehr da
     x.forEach((e, i) => {
       if (!inY.has(kx[i])) { if (!gone(kx[i], e)) out.push(e); return; }
@@ -114,6 +114,13 @@
         const find = same => E.forEach((e, i) => { if (keys[i] || !Array.isArray(b)) return; const j = b.findIndex((z, j) => !used.has(j) && same(z, e)); if (j >= 0) { used.add(j); keys[i] = "=" + j; } });
         find((z, e) => z[0] === e[0] && z[1] === e[1]); find((z, e) => z[1] && z[1] === e[1]); find((z, e) => z[0] === e[0]);
         return E.map((e, i) => keys[i] || "+" + e[0] + "\n" + (n[e[0]] = (n[e[0]] || 0) + 1));
+      },
+      twins(kx, ky, x, y) {   // auf beiden neu, gleicher Inhalt, nur die Nummer ist eine andere: Das ist dasselbe Team, einmal kam es schon hier an
+        const X = x.map(both), Y = y.map(both), free = X.map((e, i) => kx[i][0] === "+" && !!e[1] && Y[ky.indexOf(kx[i])]?.[1] !== e[1]);
+        Y.forEach((e, j) => {
+          const i = X.findIndex((z, i) => free[i] && z[1] === e[1] && stem(z[0]) === stem(e[0])), k = kx.indexOf(ky[j]); if (ky[j][0] !== "+" || i < 0 || k >= 0 && X[k][1] === e[1]) return;
+          const o = ky.indexOf(kx[i]); if (o >= 0) ky[o] += "\n"; ky[j] = kx[i]; free[i] = false;
+        });
       },
       both(was, x, y, c, blind) {
         const hx = sum(x), hy = sum(y), name = was && nameOf(x) === was[0] ? nameOf(y) : nameOf(x);
@@ -486,7 +493,7 @@
   // Was ist hier anders als beim letzten gemeinsamen Stand? Merkt sich auch, wann es sich geändert hat, denn es gilt die spätere Änderung.
   const tab = Math.floor(Math.random() * 1000), underway = e => !e.x && Math.abs(Date.now() - e.at) < 20000;
   function changes() {
-    const out = [], now = Date.now(), keys = new Set(ls.keys().filter(tracked)), flying = meta.out.filter(underway); only = [];
+    const out = [], now = Date.now(), keys = new Set(ls.keys().filter(tracked)), flying = meta.out.filter(underway), air = []; only = [];
     if (ls.get(STATE) !== null) for (const k in meta.h) keys.add(k);   // hier gelöscht
     for (const k of keys) {
       const v = ls.get(k), h = v === null ? "" : hashOf(k, v);
@@ -495,11 +502,11 @@
         if (touched[k]) meta.c[k] = touched[k]; else if (looked.has(k) && looked.get(k) !== h) meta.c[k] = lookedAt; else if (!meta.c[k]) meta.c[k] = meta.t || now;
         if (meta.miss[k] && looked.has(k) && looked.get(k) !== h) room = true;   // hier geändert: jetzt lässt sich zusammenführen
         if (meta.miss[k] || v !== null && (tooBig(v) || stuck[k] === h)) only.push(k);
-        else if (!flying.some(e => has(e.b, k) && num(e.b[k]) === h)) out.push({ k, v });
+        else (flying.some(e => has(e.b, k) && num(e.b[k]) === h) ? air : out).push({ k, v });
       }
       delete touched[k]; looked.set(k, h);
     }
-    lookedAt = now;
+    lookedAt = now; if (out.some(i => PAIR.includes(i.k))) out.push(...air.filter(i => PAIR.includes(i.k)));   // schon unterwegs, wird aber vielleicht abgelehnt: Allein käme das andere nur halb an
     // Ist beim Simulator ein anderes Spielkonto offen, gehören Profile und Konten zusammen: beide oder keins
     if (PAIR.some(k => only.includes(k)) && out.some(i => PAIR.includes(i.k))) {
       const a = P(ls.get(ACCOUNTS) || "null"), b = meta.h[ACCOUNTS]; if ((a && a.cur || "a1") !== (b && b[2] && b[2].cur || "a1")) return out.filter(i => !PAIR.includes(i.k) || !only.push(i.k));
@@ -946,7 +953,7 @@
   document.addEventListener("visibilitychange", () => {
     if (!visible()) return leave();
     again(); settled().then(() => { if (known()) emit(stale(), true); });   // die Apps zeigen noch einen früheren Stand
-    if (user) sync(true); else if (cut) restart();
+    if (user) setTimeout(() => sync(true), 50); else if (cut) restart();   // erst, wenn auch der vorige Tab alles gespeichert hat: Das tut er in diesem Augenblick
   });
   addEventListener("pagehide", () => { if (visible()) leave(); });   // ein Tab im Hintergrund weiß vielleicht noch nicht, was der vordere eben gespeichert hat
   addEventListener("online", () => { again(); if (user) sync(false); else if (cut) restart(); });

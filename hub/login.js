@@ -114,10 +114,12 @@
     f.style.display = "none"; f.addEventListener("load", on); document.body.append(f); on();
   }
   const alive = a => (document.getElementById("panel-" + a.id) || {}).contentWindow === a.w;
-  function listen(app, w) {
+  const texts = app => new Map(Object.keys(localStorage).filter(k => KEYS[app].test(k)).map(k => [k, get(k)]));
+  function listen(app, w, was) {
     const S = w.Storage.prototype, { getItem } = S, re = KEYS[app], mine = (s, k) => s === w.localStorage && re.test(k);
-    const knows = new Map(), start = new Map(), me = apps[app] = { id: app, w, knows, ids: {}, log: get(IDS) }, learn = (k, v) => { knows.set(k, v); start.delete(k); };
-    heard.add(S); for (const k of Object.keys(localStorage)) if (re.test(k)) start.set(k, get(k));   // falls sie schon etwas gelesen hat, bevor hier jemand mithört
+    // start = was sie vielleicht schon gelesen hat, bevor hier jemand mithört. Läuft ihr erstes Skript schon, war es das, was beim Neuladen dastand (was)
+    const start = was || texts(app), knows = new Map(w.document.scripts.length ? start : []), me = apps[app] = { id: app, w, knows, ids: {}, log: get(IDS) }, learn = (k, v) => { knows.set(k, v); start.delete(k); };
+    heard.add(S);
     // Ein Wechsel des Spielkontos schreibt beide Einträge mehrmals in einem Zug. Zusammengeführt wird danach, von dem Stand vor dem ersten aus
     const before = k => {
       const keys = keysOf(k), old = writing && writing.find(z => z.me === me && z.keys[0] === keys[0]); if (old) return old;
@@ -154,12 +156,13 @@
     if (get(SUM) !== sum(put)) return void (ms < 100 && setTimeout(() => rest(s, ms * 2), ms));
     lost.push({ keys: s.keys, me: s.half, knew: s.half0, own: shows(s.half, s.half0), put }); s.half = null; if (self.mend) self.mend();
   }
-  // Mithören muss er, bevor die App ihren Stand liest: sobald ihr Rahmen da ist (dessen leeres Fenster behält sie), und nach jedem Neuladen wieder
+  // Mithören muss er, bevor die App ihren Stand liest: sobald ihr Rahmen da ist (dessen leeres Fenster behält sie), und nach jedem Neuladen wieder. In Safari
+  // kommt er danach erst hinein, wenn ihr erstes Skript schon lief
   function join(f) {
-    const app = /^panel-(\w+)$/.exec(f.id || ""); if (!app || !KEYS[app[1]]) return;
+    const app = (/^panel-(\w+)$/.exec(f.id || "") || [])[1]; let was; if (!KEYS[app]) return;
     const look = more => {
-      try { const w = f.contentWindow; if (!heard.has(w.Storage.prototype)) { listen(app[1], w); w.addEventListener("pagehide", () => look(8)); return; } } catch (e) {}
-      if (more) setTimeout(look, (256 >> more) - 1, more - 1);
+      try { const w = f.contentWindow; if (!heard.has(w.Storage.prototype)) { listen(app, w, was); was = null; w.addEventListener("pagehide", () => { was = texts(app); look(500); }); return; } } catch (e) {}
+      if (more) setTimeout(() => look(more - 1), more > 300 ? 0 : 50);
     };
     look(0); f.addEventListener("load", () => look(0));
   }
