@@ -3,7 +3,8 @@
    einem Feld für die Zahl der Züge. Es wird nicht mehr gewürfelt, der Kern rechnet genau: zuerst Tickets der Banner-Art, dann Diamanten,
    die am letzten Tag des Banners da sind. Banner kommen aus HFH_REL (SP, UR, Auswahl) und HFH_MEMB (Memory, wenn die Datei da ist).
    Gespeichert in hfh-pullplan-v1: want {Banner-Schlüssel des Kerns: Züge}, sel {Auswahl-Banner: Karte}, Pity je Art, old = Plan der alten Fassung (Tickets: siehe rechner.js).
-   23.12.2026: Eine weitere Kopie (oder Milch) hebt einen Skill um eine Stufe, erst zwei sind eine Resonanz-Stufe (cop). */
+   23.12.2026: Eine weitere Kopie (oder Milch) hebt einen Skill um eine Stufe, erst zwei sind eine Resonanz-Stufe (cop).
+   24.12.2026: Bekommt eine Prognose ihren festen Termin, ziehen die geplanten Züge mit um (movePlan im Kern, wie im Client). */
 (function () {
   "use strict";
   const C = window.HFHDiaCore, KEY = "hfh-pullplan-v1", MILK = 20; if (!C) return;
@@ -151,7 +152,8 @@
   function banners() {
     if (!window.HFH_REL) return []; const now = C.gameDay(Date.now(), "gl"), on = pred(), first = {};
     window.HFH_REL.gl.forEach((b) => (b.c || []).forEach((id) => { if (!(first[id] <= b.s)) first[id] = b.s; }));
-    const all = C.banners(window.HFH_REL, window.HFH_MEMB, now), out = all.filter((b) => !b.est || on || P.want[b.k] > 0); hidden = all.length - out.length;
+    const all = C.banners(window.HFH_REL, window.HFH_MEMB, now); store.auto(P, () => C.movePlan(all, P.want, P.sel)); // aus einer Prognose wurde ein fester Termin
+    const out = all.filter((b) => !b.est || on || P.want[b.k] > 0); hidden = all.length - out.length;
     return out.map((b) => Object.assign({ on: b.s <= now, rr: !b.est && b.c && b.t !== "mem" && first[b.c] && C.dn(first[b.c]) < b.s }, b));
   }
   function compute() {
@@ -329,7 +331,7 @@
     "#ppPanel .pp-res p{margin:4px 0 0;color:#c4d3d9}#ppPanel .pp-res p.pp-ok,#ppPanel .pp-sum p.pp-ok{color:#5fe3a1;font-weight:700}#ppPanel .pp-res p.pp-bad,#ppPanel .pp-sum p.pp-bad{color:#ff8f8f;font-weight:700}#ppPanel .pp-chips{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px}#ppPanel .pp-chip{display:inline-flex;align-items:center;gap:4px;font-size:.86rem;color:#cfe3e6}#ppPanel .pp-ico{width:18px;height:18px;object-fit:contain;display:inline-block;text-align:center;line-height:18px;font-size:14px;vertical-align:middle}" +
     "#ppPanel .pp-sel{grid-column:1/-1}#ppPanel .pp-selg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#ppPanel .pp-selg button{background:none;border:0;padding:3px;border-radius:14px;cursor:pointer;opacity:.75}#ppPanel .pp-selg .pp-face,#ppPanel .pp-selg .pp-mem{width:52px;height:52px}#ppPanel .pp-selg button[aria-pressed=true]{opacity:1;outline:3px solid #46e0dc}#ppPanel .pp-selg button:focus-visible{outline:3px solid #fff;opacity:1}" +
     "#ppPanel .pp-det{margin-top:10px;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:0 14px}#ppPanel .pp-det summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px;box-sizing:border-box}#ppPanel .pp-det>div{padding-bottom:12px}#ppPanel .pp-det h4{margin:10px 0 4px}#ppPanel .pp-det svg{width:100%;height:auto;display:block}#ppPanel .pp-try{list-style:none;padding:0;margin:0;display:grid;gap:6px}#ppPanel .pp-try li{padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.04)}" +
-    "@media(max-width:980px){#ppPanel .pp-card{grid-template-columns:76px 1fr}#ppPanel .pp-in,#ppPanel .pp-res{grid-column:1/-1}}@media(max-width:560px){#ppPanel .pp-card{padding:12px;grid-template-columns:60px 1fr;gap:8px 12px}#ppPanel .pp-pic .pp-face,#ppPanel .pp-pic .pp-mem{width:58px;height:58px}#ppPanel .pp-q .h-btn,#ppPanel .pp-bar .h-btn,#ppPanel .pp-more .h-btn,#ppPanel .pp-det .h-btn{min-height:44px}#standPanel .pp-tiles{grid-template-columns:1fr;gap:8px}#standPanel .pp-tile{padding:8px 12px}#ppTiles .pp-tile small{display:none}}";
+    "@media(max-width:1090px){#ppPanel .pp-card{grid-template-columns:76px 1fr}#ppPanel .pp-in,#ppPanel .pp-res{grid-column:1/-1}}@media(max-width:560px){#ppPanel .pp-card{padding:12px;grid-template-columns:60px 1fr;gap:8px 12px}#ppPanel .pp-pic .pp-face,#ppPanel .pp-pic .pp-mem{width:58px;height:58px}#ppPanel .pp-q .h-btn,#ppPanel .pp-bar .h-btn,#ppPanel .pp-more .h-btn,#ppPanel .pp-det .h-btn{min-height:44px}#standPanel .pp-tiles{grid-template-columns:1fr;gap:8px}#standPanel .pp-tile{padding:8px 12px}#ppTiles .pp-tile small{display:none}}";
   document.head.appendChild(st);
   // Ist die Unterseite nicht offen, wird erst beim Öffnen gerechnet (HFHDiaRe)
   const tab = document.getElementById("tab-diamanten"); try { if (!tab || !tab.hidden) render(); } catch (e) { console.warn("pullplan", e); }

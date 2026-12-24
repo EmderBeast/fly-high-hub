@@ -277,20 +277,20 @@
      rel = HFH_REL, mem = HFH_MEMB (Memory-Banner aus recallgachaconf), opt: est false = ohne geschätzte Termine,
      reg "jp" = Japan (nur feste SP- und UR-Banner: für Japan gibt es keinen Vorläufer, von dem man schätzen könnte).
      k ist der Schlüssel, unter dem der Plan des Spielers gespeichert wird: "2027-01-06-5304", Auswahl-Banner "2026-12-23-sel8702",
-     Memory "2027-01-06-m231845", geschätzt "est-5305" / "est-m231850". */
+     Memory "2027-01-06-m231845", geschätzt "est-5305" / "est-m231850". Was man in einem Auswahl-Banner wählen kann, hat einen festen Termin. */
   const TYPE = { 13: "sp", 9: "ur", 16: "sp", 15: "ur" }, SEL = { 16: 1, 15: 1 };
   function banners(rel, mem, now, opt) {
-    const o = opt || {}, jp = o.reg === "jp", out = [], have = new Set(), haveM = new Set();
+    const o = opt || {}, jp = o.reg === "jp", out = [], have = new Set(), haveM = new Set(), pick = new Set(), pickM = new Set();
     for (const b of (rel && (jp ? rel.jp : rel.gl)) || []) {
       const t = TYPE[b.t]; if (!t) continue;
       const s = dn(b.s), e = b.e ? lastDay(b.e, o.reg) : s;
       if (e < now) { if (!SEL[b.t]) (b.c || []).forEach((c) => have.add(c)); continue; }
-      if (SEL[b.t]) { out.push({ k: b.s.slice(0, 10) + "-sel" + b.id, t, s, e, c: null, sel: (b.c || []).slice(), name: b.name || null }); continue; }
+      if (SEL[b.t]) { (b.c || []).forEach((c) => pick.add(c)); out.push({ k: b.s.slice(0, 10) + "-sel" + b.id, t, s, e, c: null, sel: (b.c || []).slice(), name: b.name || null }); continue; }
       for (const c of b.c || []) { have.add(c); out.push({ k: b.s.slice(0, 10) + "-" + c, t, s, e, c, name: b.name || null }); }
     }
     for (const b of (!jp && mem && mem.gl) || []) {
       const s = dn(b.s), e = lastDay(b.e); if (e < now) { if (!b.sel) (b.m || []).forEach((m) => haveM.add(m)); continue; }
-      if (b.sel) { out.push({ k: b.s.slice(0, 10) + "-msel" + b.id, t: "mem", s, e, m: null, sel: (b.m || []).slice() }); continue; }
+      if (b.sel) { (b.m || []).forEach((m) => pickM.add(m)); out.push({ k: b.s.slice(0, 10) + "-msel" + b.id, t: "mem", s, e, m: null, sel: (b.m || []).slice() }); continue; }
       for (const m of b.m || []) { haveM.add(m); out.push({ k: b.s.slice(0, 10) + "-m" + m, t: "mem", s, e, m, c: (b.c || [])[0] || null }); }
     }
     if (o.est !== false && !jp) {
@@ -299,15 +299,26 @@
         const t = c.r === "SP" ? "sp" : c.r === "UR" ? "ur" : ""; if (!t || have.has(c.id) || !(c.gl || c.jp)) continue;
         if (c.gl && dn(c.gl) <= now) continue;
         const s = Math.max(c.gl ? dn(c.gl) : dn(c.jp) + L, now);
-        out.push({ k: "est-" + c.id, t, s, e: s + 13, c: c.id, est: true });
-        for (const m of ((mem && mem.of) || {})[c.id] || []) if (!haveM.has(m)) out.push({ k: "est-m" + m, t: "mem", s, e: s + 13, m, c: c.id, est: true });
+        if (!pick.has(c.id)) out.push({ k: "est-" + c.id, t, s, e: s + 13, c: c.id, est: true });
+        for (const m of ((mem && mem.of) || {})[c.id] || []) if (!haveM.has(m) && !pickM.has(m)) out.push({ k: "est-m" + m, t: "mem", s, e: s + 13, m, c: c.id, est: true });
       }
     }
     return out.sort((a, b) => a.s - b.s || ORD[a.t] - ORD[b.t] || a.e - b.e || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
   }
+  /* Steht der feste Termin einer geschätzten Karte fest, bekommt ihr Banner einen neuen Schlüssel: Die geplanten Züge ziehen mit um.
+     list = banners(), want {Banner: Züge}, sel {Auswahl-Banner: gewählte Karte}, beide werden geändert. In ein Auswahl-Banner ziehen sie nur,
+     wenn dort nichts geplant und nichts anderes gewählt ist; die Karte ist dann gewählt. Zurück kommt, ob etwas umgezogen ist. */
+  function movePlan(list, want, sel) {
+    const was = (b, x) => (b.t === "mem" ? "est-m" : "est-") + x, to = {}; let moved = false;
+    const go = (a, k) => { if (!(want[k] > 0)) want[k] = want[a]; delete want[a]; moved = true; };
+    for (const b of list) { const x = b.t === "mem" ? b.m : b.c; if (x && !b.est && !b.sel && !to[was(b, x)]) to[was(b, x)] = b.k; }
+    for (const b of list) for (const x of b.sel || []) { const a = was(b, x); if (want[a] > 0 && !to[a] && !(want[b.k] > 0) && (!sel[b.k] || sel[b.k] === x)) { go(a, b.k); sel[b.k] = x; } }
+    for (const a in to) if (a in want) go(a, to[a]);
+    return moved;
+  }
 
   const api = { dn, iso: isoOf, gameDay, lastDay, dow, CUR, COST, CURVE, REW, PULL_MAX, ITEM, SOURCES, GROUPS, SELECT: new Set(Object.keys(SEL).map(Number)), sources, times, perDay, credits, rankRow, srcKey, evKey, plan, covers, walk, stock,
-    chance, pityDist, odds, need, copies, pull, pullPlan, lag, banners };
+    chance, pityDist, odds, need, copies, pull, pullPlan, lag, banners, movePlan };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.HFHDiaCore = api;
 })(typeof window !== "undefined" ? window : globalThis);
