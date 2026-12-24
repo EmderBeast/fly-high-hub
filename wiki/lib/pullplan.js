@@ -129,15 +129,11 @@
     if (!k || !k.res || !(+k.t > (+P.kontoT || 0))) return false; const r = k.res, N = (x) => typeof x === "number";
     if (N(r.pity)) P.pity = Math.min(r.pity, 139); if (N(r.ultraPity)) P.pityU = Math.min(r.ultraPity, 139); if (N(r.memoryPity)) P.pityM = Math.min(r.memoryPity, 99);
     if (N(r.coffeeVouchers)) P.vc = r.coffeeVouchers; if (N(r.bananaVouchers)) P.vb = r.bananaVouchers;
-    P.kontoT = +k.t; save(); return true;
+    P.kontoT = +k.t; return true;
   }
-  kontoRes();
-  addEventListener("storage", (e) => {
-    let neu = e.key === "hfh:konto:res" && kontoRes();
-    // Ein zweiter Tab (oder der Abgleich mit dem Hub-Konto) hat den Plan geändert: übernehmen, sonst schreibt dieser hier beim nächsten Tippen den alten zurück
-    if (e.key === KEY) { let n = null; try { n = JSON.parse(e.newValue); } catch (err) {} if (n && n.want && typeof n.want === "object") { P = n; if (!P.sel || typeof P.sel !== "object") P.sel = {}; migrate(); neu = true; } }
-    if (neu && !(tab && tab.hidden)) try { render(); } catch (err) { console.warn("pullplan", err); }
-  });
+  if (kontoRes()) save();
+  // Ein Login aus einem anderen Tab: nur zeigen, nicht speichern (siehe rechner.js)
+  addEventListener("storage", (e) => { if (e.key === "hfh:konto:res" && kontoRes()) later(0); });
 
   // ---------------------------------------------------------------- Eingaben für den Kern
   // Die Tickets stehen beim Diamanten-Stand (lib/rechner.js, HFHDia.tix), denn beides gilt für denselben Tag
