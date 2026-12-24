@@ -352,5 +352,6 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
     ok(st(b.p.db) === "ok/ok" && st(d.p.db) === "ok/ok" && d.j.at === b.j.at && st(c.p.db) === "ok/ok", "ein langsamer Aufruf überschreibt keinen neueren Stand", [b.p.db, c.p.db, d.p.db]); }
   w.count.n = 0; await w.get(); ok(w.count.n <= 4, "ein frischer Aufruf: höchstens 4 Abfragen (" + w.count.n + ")", w.count.n);
   ok((await w.get({ method: "POST" })).s === 405, "nur lesen");
+  { const from = async o => (await w.get({ f, h: o ? { origin: o } : {} })).h.get("access-control-allow-origin"), two = "https://fly-high-hub.emder.workers.dev"; ok(await from(two) === two && await from("https://y.example") === null && await from() === null, "die zweite Adresse des Hubs darf die Antwort lesen, andere Seiten nicht"); }
 }
 console.log(fails ? `\n${fails} Fehler` : "\nalles ok"); process.exit(fails ? 1 : 0);

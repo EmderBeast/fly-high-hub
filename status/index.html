@@ -249,11 +249,12 @@ let data = null, bad = '', busy = false, tried = 0, skew = 0;   // bad: '' | 'go
 // Konnte der Server nicht nachsehen, wer fragt (who), bleibt der Merker, wie er ist: gerade dann wird der Hinweis gebraucht.
 function remember(j) { try { if (j.more) localStorage.setItem('status:hint', '1'); else if (j.who !== 'unknown') localStorage.removeItem('status:hint'); } catch (e) {} }
 const now = () => Date.now() + skew;                             // geht die Uhr des Geräts falsch, zählt die des Servers
+const API = /\.workers\.dev$/.test(location.hostname) ? 'https://fly-high-hub.pages.dev/api/status' : '/api/status';   // die zweite Adresse hat keine Dienste
 async function load() {
   if (busy) return; busy = true; tried = Date.now(); $('again').setAttribute('aria-busy', 'true');
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), PATIENCE);
   try {
-    const r = await fetch('/api/status', { cache: 'no-store', credentials: 'same-origin', signal: stop.signal }), j = await r.json();
+    const r = await fetch(API, { cache: 'no-store', credentials: 'same-origin', signal: stop.signal }), j = await r.json();
     if (!r.ok || !Array.isArray(j.parts) || !j.parts.length) throw new Error('Antwort ' + r.status);
     const off = j.at - Date.now(); skew = Math.abs(off) > 2 * MIN ? off : 0; data = j; bad = '';
     remember(j);
@@ -274,12 +275,12 @@ const byState = s => (data ? data.parts : []).filter(p => p.state === s && t.n[p
 function verdict() {   // → [Zustand, Satz, Zusatz]
   if (bad) return [bad === 'off' ? 'unknown' : 'down', ...t[bad]];
   if (!data) return ['unknown', t.wait, ''];
-  const down = byState('down'), warn = byState('warn'), open = byState('unknown'), unclear = open.length ? put(t.open, { x: open.map(p => t.n[p.id]).join(', ') }) : '';
+  const down = byState('down'), warn = byState('warn'), hints = warn.map(p => t.n[p.id] + ': ' + say(p)).join(' '), open = byState('unknown'), unclear = open.length ? put(t.open, { x: open.map(p => t.n[p.id]).join(', ') }) : '';
   if (down.length) {
     const s = down.length > 3 ? put(t.out[2], { n: down.length }) : put(t.out[down.length > 1 ? 1 : 0], { x: list(down.map(p => t.the[p.id] || t.n[p.id])) });
-    return ['down', big(s), [unclear, t.rest].join(' ').trim()];
+    return ['down', big(s), [unclear, hints || t.rest].join(' ').trim()];
   }
-  if (warn.length) return ['warn', put(t.hint[warn.length > 1 ? 1 : 0], { n: warn.length }), [warn.map(p => t.n[p.id] + ': ' + say(p)).join(' '), unclear].join(' ').trim()];
+  if (warn.length) return ['warn', put(t.hint[warn.length > 1 ? 1 : 0], { n: warn.length }), [hints, unclear].join(' ').trim()];
   return open.length ? ['unknown', t.known, unclear] : ['ok', t.all, ''];
 }
 const setText = (e, s) => { if (e.textContent !== s) e.textContent = s; };   // nur Neues schreiben: sonst liest ein Vorleseprogramm jede Minute alles vor

@@ -9,6 +9,7 @@ import { check, late } from "../../chat-api/status.js";
 import { cookie } from "../../chat-api/cookie.js";
 import { userOf } from "../../chat-api/people.js";
 import { isAdmin } from "./client/review.js";
+import { SECOND } from "./client/feedback.js";
 
 const KEEP_MS = 20e3, OLD_MS = 60e3;
 // Gemerkt wird nur ein fertiges Ergebnis, nie ein laufendes: niemand wartet auf einen fremden, abgebrochenen Aufruf. Rechnet gerade
@@ -17,7 +18,12 @@ export const mem = { out: null, busy: 0 };
 
 const json = (d, status, cache) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache } });
 
-export async function onRequest({ request: req, env }) {
+export async function onRequest(ctx) {
+  const r = await answer(ctx);
+  if (ctx.request.headers.get("origin") === SECOND) { r.headers.set("access-control-allow-origin", SECOND); r.headers.set("vary", "origin"); }   // dieselbe Seite, aber ohne Dienste
+  return r;
+}
+async function answer({ request: req, env }) {
   if (req.method !== "GET" && req.method !== "HEAD") return json({ error: "method" }, 405, "no-store");
   const now = Date.now(), age = mem.out ? now - mem.out.at : Infinity;
   if (age < 0 || age >= (now - mem.busy < 10e3 ? OLD_MS : KEEP_MS)) {

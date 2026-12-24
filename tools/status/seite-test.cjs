@@ -32,6 +32,7 @@ const A = {
     { log: [{ part: 'bot', state: 'down', code: 'silent', from: GONE, to: null }, { part: 'srv_jp', state: 'down', code: 'closed', from: GONE - 21 * M, to: null }, ...PAST] }),
   neu: answer({ bot: NONE, srv_gl: NONE, srv_jp: NONE, sim: { v: { core: V, cc: V, peak: V, bot: null } } }, { log: [], first: NOW - 2 * M }),
   hinweis: answer({ db: { state: 'warn', code: 'full', pct: 83, since: NOW - 5 * H }, sim: { state: 'warn', code: 'differs', since: NOW - 26 * H, v: { core: V, cc: V, peak: '4.63.293', bot: '4.63.320' } } }, { log: [{ part: 'db', state: 'warn', code: 'full', from: NOW - 5 * H, to: null }] }),
+  beides: answer({ bot: { state: 'down', code: 'silent', at: GONE, since: GONE }, chat: { state: 'warn', code: 'off', since: NOW - H } }),
   datenbank: answer({ db: { state: 'down', code: 'no_answer', since: null, ms: null, pct: null }, chat: { state: 'down', code: 'db', since: null }, bot: NODB, srv_gl: NODB, srv_jp: NODB, err: { ...NODB, n: null } }, { log: null, first: null })
 };
 const MORE = { bot: { v: '2026.12.23-2', sim: V, start: NOW - 5 * H, at: NOW - 3 * M, jobs: { 'match guess': NOW - 12 * M, wissen: NOW - 3 * H, videos: NOW - 26 * H, bestenliste: 0 }, servers: { gl: true, jp: true } }, db: { size: 151e6, max: 440e6 },
@@ -116,6 +117,11 @@ async function pages(b, base) {
   await p.evaluate(() => window.__sicht('hidden')); const n1 = api.n; await p.clock.runFor(10 * M); ok(api.n === n1, 'verdeckt fragt die Seite nichts', api.n - n1);
   api.is = A.gut; await p.evaluate(() => window.__sicht('visible')); await p.waitForFunction(() => document.querySelector('#hero').dataset.state === 'ok'); ok(api.n === n1 + 1, 'wieder sichtbar: sofort eine neue Anfrage', api.n - n1);
   await p.click('#again'); await settled(p); ok(api.n === n1 + 2, '„Jetzt prüfen“ fragt sofort', api.n - n1);
+
+  api.is = A.beides; await p.click('#again'); await settled(p); s = await look(p); ok(/^Web-Chat: /.test(s.sub) && !/Alles andere/.test(s.sub), 'ein Ausfall und ein Hinweis zugleich: der Kopf nennt beide und sagt nicht, dass alles andere läuft', s.sub); api.is = A.weg; await p.click('#again'); await settled(p); s = await look(p);
+  await p.context().route('https://fly-high-hub.emder.workers.dev/**', r => { const f = path.join(ROOT, new URL(r.request().url()).pathname.replace(/\/$/, '/index.html')); return fs.existsSync(f) ? r.fulfill({ path: f, contentType: TYPES[path.extname(f)] }) : r.fulfill({ status: 404, contentType: 'text/html', body: 'nicht da' }); });
+  { const q = await p.context().newPage(), asked = []; await q.route('**/api/**', r => { const u = new URL(r.request().url()); if (u.pathname !== '/api/status' || u.hostname !== 'fly-high-hub.pages.dev') return r.fulfill({ status: 404, contentType: 'text/html', body: 'nicht da' }); asked.push(r.request().headers().origin); return r.fulfill({ json: A.gut, headers: { 'access-control-allow-origin': 'https://fly-high-hub.emder.workers.dev' } }); });
+    await q.goto('https://fly-high-hub.emder.workers.dev/status/', { waitUntil: 'load' }); await settled(q); const two = await look(q); ok(two.hero === 'ok' && asked.length === 1, 'auf der zweiten Adresse des Hubs, die keine Dienste hat, fragt sie die Hauptadresse', [two.hero, two.h, asked]); await q.close(); }
 
   // Zeichen und Wörter: je Zustand anders, nicht nur die Farbe
   api.is = A.hinweis; await p.click('#again'); await settled(p); const warn = await look(p); api.is = A.neu; await p.click('#again'); await settled(p); const open_ = await look(p);
