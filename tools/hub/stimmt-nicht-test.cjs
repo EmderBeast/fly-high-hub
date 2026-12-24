@@ -20,10 +20,7 @@ const LIMIT = 2000;
 
 // ---------- Der echte Dienst mit einer Datenbank im Arbeitsspeicher (wie tools/client/feedback-test.mjs) ----------
 async function dienst() {
-  const { DatabaseSync } = require("node:sqlite"), raw = new DatabaseSync(":memory:");
-  const stmt = (sql, args = []) => ({ bind: (...a) => stmt(sql, a), first: async () => raw.prepare(sql).get(...args) ?? null, all: async () => ({ results: raw.prepare(sql).all(...args) }),
-    run: async () => { const r = raw.prepare(sql).run(...args); return { meta: { changes: r.changes, last_row_id: Number(r.lastInsertRowid) } }; } });
-  const db = { prepare: sql => stmt(sql), batch: async l => { const out = []; for (const s of l) out.push(await s.run()); return out; } };
+  const { fakeD1 } = await import(pathToFileURL(path.join(ROOT, "tools/client/d1.mjs"))), { db, raw } = fakeD1({ slow: false });
   raw.exec("CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER); CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, expires INTEGER)");
   const { onRequest } = await import(pathToFileURL(path.join(ROOT, "functions/api/client/feedback.js")));
   return { post: (body, ip, head = { "content-type": "application/json" }) => onRequest({ env: { ACCOUNTS_DB: db }, request: new Request("http://x/api/client/feedback", { method: "POST", headers: { "cf-connecting-ip": ip, ...head }, body }) }),

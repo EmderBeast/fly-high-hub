@@ -43,6 +43,7 @@ const MAX_BODY = 300_000, PER_DAY = 300, MAX_TEAMS = 16, TEAMS_PER_DAY = 1000, M
 const NEED = 2, FULL = 20;   // so viele Anschlüsse bestätigen einen Stand; ab FULL wird an einem fertigen Tag nichts mehr mitgeschrieben
 const MAX_TERM = 99, ROUND = 14;   // Runden laufen 14 Tage, etwa vier im Jahr (alle seit 2025 auf Global und JP, wiki/lib/events*.js). Spätere Tage gibt es nicht
 const LATE = 3 * DAY, SPAN = ROUND * DAY + LATE;   // so alt darf ein Mitschnitt sein, und so lange nach ihrem Beginn kann eine Runde noch ankommen (danach schickt das Spiel eine leere Runde 0)
+const NEXT = 42 * DAY;   // bisher lagen mindestens zehn Wochen zwischen zwei Runden. Vorher ersetzt nur eine Runde die letzte, die mehr Anschlüsse melden
 const LINEUP = 16;   // die ersten 16 Zeichen von fix: dieselben Aufstellungen, ob der Tag noch offen ist oder schon ein Ergebnis hat
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_seen_srv (ls TEXT PRIMARY KEY, code TEXT NOT NULL, t INTEGER, auto INTEGER DEFAULT 0)`,
@@ -168,10 +169,10 @@ async function saveMg(db, ls, who, m, map) {
         COALESCE((SELECT MAX(z) FROM (SELECT COUNT(DISTINCT r.k) AS z FROM ${same("r")} GROUP BY substr(r.k, 1, 1))), 0) FROM ${J} WHERE true
       ON CONFLICT(ls, term, day, fix) DO UPDATE SET n = MAX(COALESCE(n, 0), excluded.n), t = MAX(t, excluded.t)
       WHERE excluded.n >= ${NEED} AND (excluded.n > COALESCE(n, 0) OR (day = ?6 AND excluded.t > t))`).bind(ls, m.term, all, mates, today, last, now),
-    // 3. Support des offenen Tages: der höchste, den ein zweiter Anschluss auf beiden Seiten mindestens so hoch gesehen hat
+    // 3. Support des offenen Tages: der höchste, den ein zweiter Anschluss auf beiden Seiten mindestens so hoch gesehen hat (ab fünf Anschlüssen: zwei weitere)
     db.prepare(`INSERT INTO client_seen_mg (ls, term, day, fix, data, sup1, sup2) SELECT ?1, ?2, d, f, x, s1, s2 FROM (SELECT j.d, j.f, j.x, r.s1, r.s2, ROW_NUMBER() OVER (PARTITION BY j.d ORDER BY r.s1 + r.s2 DESC) AS nr
         FROM ${J} CROSS JOIN client_seen_mg m ON m.ls = ?1 AND m.term = ?2 AND m.day = j.d AND m.fix = j.f CROSS JOIN ${same("r")} AND r.s1 + r.s2 > m.sup1 + m.sup2
-        WHERE j.o AND EXISTS (SELECT 1 FROM ${same("q")} AND q.k != r.k AND q.s1 >= r.s1 AND q.s2 >= r.s2)) WHERE nr = 1
+        WHERE j.o AND (SELECT COUNT(*) FROM (SELECT 1 FROM ${same("q")} AND q.k != r.k AND q.s1 >= r.s1 AND q.s2 >= r.s2 LIMIT 2)) >= CASE WHEN m.n < 5 THEN 1 ELSE 2 END) WHERE nr = 1
       ON CONFLICT(ls, term, day, fix) DO UPDATE SET sup1 = excluded.sup1, sup2 = excluded.sup2`).bind(ls, m.term, all, mates, today)
   ]))[0].meta.changes;
   if (map[ls]) return { srv: map[ls], more };
@@ -241,36 +242,35 @@ async function servers(db) {
   return { codes: CODES, map, list: all.filter(x => !open.has(x)).sort((x, y) => (x.code || "~" + x.ls).localeCompare(y.code || "~" + y.ls)) };
 }
 
-// Zwei Anschlüsse, die sich absprechen, können einem Server Tage andichten. Darum entscheidet überall, was mehr Anschlüsse melden: so verdeckt
-// Erfundenes keine echten Tage, sobald sie drei melden. Benannte Server zuerst, damit eine Flut erfundener Server sie nicht aus der Liste drängt
+// Zwei Anschlüsse, die sich absprechen, bestätigen sich auch Erfundenes. Darum entscheidet, was mehr Anschlüsse melden: echte Tage, die drei
+// oder mehr melden, verdeckt niemand. Andichten lassen sich einem Server nur Tage und Ergebnisse, die noch kein anderer melden kann
 async function matchGuess(db) {
-  const map = await serverMap(db), groups = {}, servers = {}, picks = [];
-  const start = r => (r.t0 || r.t) - r.day * DAY, end = r => r.sc1 + r.sc2 > 0, lineup = r => r.fix.slice(0, LINEUP);   // start: früher kann die Runde nicht begonnen haben, wenn der Tag echt ist
-  const rs = await db.prepare(`SELECT ls, term, day, fix, sup1, sup2, sc1, sc2, t0, t,
-      COALESCE(n, (SELECT COUNT(*) FROM client_seen_rep r WHERE r.ls = m.ls AND r.term = m.term AND r.day = m.day AND r.fix = m.fix)) AS n
-    FROM client_seen_mg m WHERE ${OK} AND t > ?1 ORDER BY ls IN (SELECT value FROM json_each(?2)) DESC, n DESC, t DESC LIMIT 3000`).bind(Date.now() - 400 * DAY, JSON.stringify(Object.keys(map))).all();
+  const map = await serverMap(db), groups = {}, servers = {}, picks = [], start = r => r.t0 - r.day * DAY, lineup = r => r.fix.slice(0, LINEUP);   // start: früher begann die Runde nicht, wenn der Tag echt ist
+  // jeder Stand einmal je Gruppe (g = Kürzel oder Rohwert), auch wenn ihn mehrere Logik-Server melden. Benannte Gruppen zuerst, dann die mit den meisten Anschlüssen
+  const rs = await db.prepare(`SELECT COALESCE(json_extract(?2, '$."' || ls || '"'), ls) AS g, term, day, fix, MAX(sc1 + sc2 > 0) AS done, MIN(COALESCE(t0, t)) AS t0, MAX(t) AS t,
+      MAX(COALESCE(n, (SELECT COUNT(*) FROM client_seen_rep r WHERE r.ls = m.ls AND r.term = m.term AND r.day = m.day AND r.fix = m.fix))) AS n
+    FROM client_seen_mg m WHERE ${OK} AND t > ?1 GROUP BY g, term, day, fix ORDER BY instr(g, ':') > 0, n DESC, t DESC LIMIT 3000`).bind(Date.now() - 400 * DAY, JSON.stringify(map)).all();
   // je Gruppe und Nummer die Runden. Der Stand mit den meisten Anschlüssen sagt, wann eine war, die übrigen kommen dazu, wenn es zeitlich passt
   for (const r of rs.results || []) {
-    const g = (groups[map[r.ls] || r.ls] ||= {})[r.term] ||= []; let s = g.find(x => Math.abs(start(r) - x.start) < SPAN);
+    const g = (groups[r.g] ||= {})[r.term] ||= []; let s = g.find(x => Math.abs(start(r) - x.start) < SPAN);
     if (!s) g.push(s = { term: r.term, start: start(r), n: r.n, rows: [] }); s.rows.push(r);
   }
   for (const [key, g] of Object.entries(groups)) {
-    // die jüngste Runde. Solange eine läuft, ersetzt sie nur eine, die mehr Anschlüsse melden
-    const s = Object.values(g).flat().sort((a, b) => a.start - b.start).reduce((a, b) => (b.start >= a.start + SPAN || b.n > a.n ? b : a)), days = {};
-    // je Tag die Aufstellungen mit den meisten Anschlüssen, und davon der Stand mit Ergebnis, sobald es einen gibt. Mehrere Logik-Server einer Gruppe melden dasselbe
-    for (const r of s.rows) {
-      const d = days[r.day], sup = [r.sup1, r.sup2];
-      if (!d || (lineup(r) === lineup(d) && end(r) && !end(d))) days[r.day] = { ...r, key, sup };
-      else if (r.fix === d.fix) { d.t = Math.max(d.t, r.t); if (sup[0] + sup[1] > d.sup[0] + d.sup[1]) d.sup = sup; }
-    }
-    servers[key] = { term: s.term, captured: 0, reports: 0, records: [] }; picks.push(...Object.values(days));
+    const s = Object.values(g).flat().sort((a, b) => a.start - b.start).reduce((a, b) => (b.start >= a.start + NEXT || b.n > a.n ? b : a)), days = {};   // die jüngste Runde
+    // je Tag die Aufstellungen mit den meisten Anschlüssen, und davon der Stand mit Ergebnis, sobald es einen gibt
+    for (const r of s.rows) { const d = days[r.day]; if (!d || (lineup(r) === lineup(d) && r.done && !d.done)) days[r.day] = r; }
+    // Es ist immer nur der jüngste Tag offen: was nach einem offenen Tag käme und weniger Anschlüsse melden, gibt es noch nicht
+    const all = Object.values(days); picks.push(...all.filter(d => !all.some(o => !o.done && o.day < d.day && o.n > d.n)));
+    servers[key] = { term: s.term, captured: 0, reports: 0, records: [] };
   }
   if (!picks.length) return { map, servers };
-  const data = await db.prepare(`SELECT j.key AS i, m.data FROM json_each(?) j CROSS JOIN client_seen_mg m ON m.ls = json_extract(j.value, '$[0]') AND m.term = json_extract(j.value, '$[1]') AND m.day = json_extract(j.value, '$[2]') AND m.fix = json_extract(j.value, '$[3]')`)
-    .bind(JSON.stringify(picks.map(p => [p.ls, p.term, p.day, p.fix]))).all();
+  // Aufstellungen, Ergebnis und Support, vom Logik-Server mit dem höchsten Support
+  const data = await db.prepare(`SELECT j.key AS i, m.data, m.sup1, m.sup2, m.sc1, m.sc2 FROM json_each(?) j CROSS JOIN client_seen_mg m ON m.rowid = (SELECT x.rowid FROM json_each(j.value, '$[0]') l
+      CROSS JOIN client_seen_mg x ON x.ls = l.value AND x.term = json_extract(j.value, '$[1]') AND x.day = json_extract(j.value, '$[2]') AND x.fix = json_extract(j.value, '$[3]') ORDER BY x.sup1 + x.sup2 DESC LIMIT 1)`)
+    .bind(JSON.stringify(picks.map(p => [lsOf(map, p.g), p.term, p.day, p.fix]))).all();
   for (const r of data.results || []) {
-    const p = picks[r.i], x = JSON.parse(r.data), o = servers[p.key]; o.captured = Math.max(o.captured, p.t); o.reports = Math.max(o.reports, p.n);
-    o.records.push({ day: p.day, reports: p.n, team1: { ...x.team1, support: p.sup[0], score: p.sc1 }, team2: { ...x.team2, support: p.sup[1], score: p.sc2 } });
+    const p = picks[r.i], x = JSON.parse(r.data), o = servers[p.g]; o.captured = Math.max(o.captured, p.t); o.reports = Math.max(o.reports, p.n);
+    o.records.push({ day: p.day, reports: p.n, team1: { ...x.team1, support: r.sup1, score: r.sc1 }, team2: { ...x.team2, support: r.sup2, score: r.sc2 } });
   }
   for (const [key, o] of Object.entries(servers)) { if (!o.records.length) delete servers[key]; o.records.sort((a, b) => a.day - b.day); o.captured = new Date(o.captured).toISOString().slice(0, 19) + "Z"; }
   return { map, servers };

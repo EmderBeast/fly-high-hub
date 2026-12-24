@@ -28,7 +28,7 @@ const MAY = [
   ["st_ledger", /src = 'revoked'/, "nur zurückgenommene Punkte (eigener Index)"],
   ["client_seen_mg", /^SELECT m\.ls AS ls, SUM/, "nur bestätigte Tage einer Runde (eigener Index), und nur bei einem Spielserver ohne Namen"],
   // für alle gleich und gemerkt (chat-api/memo.js)
-  ["client_seen_mg", /^SELECT ls, (term|COUNT)/, "Match Guess 2 Minuten, Spielserver 10 Minuten gemerkt"],
+  ["client_seen_mg", /^SELECT (COALESCE\(json_extract\(\?2|ls, COUNT)/, "Match Guess 2 Minuten, Spielserver 10 Minuten gemerkt"],
   ["client_seen_teams", /^SELECT/, "Kartennutzung und Spielserver: 10 Minuten gemerkt"],
   ["client_board", /ROW_NUMBER\(\) OVER \(ORDER BY b\.value DESC/, "die ganze Reihenfolge, nur für „von unten“, „nach Namen“ und ab Platz 1001: 5 Minuten gemerkt"],
   ["client_board_week", /^SELECT COUNT\(\*\) AS total, json_group_object/, "Plätze der Region für alle Clubs zusammen: 5 Minuten gemerkt"],

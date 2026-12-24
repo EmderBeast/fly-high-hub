@@ -47,7 +47,7 @@ M = (await get("?mg=1&srv=gl")).j.servers;
 ok(Object.keys(M).join() === "gl" && M.gl.records[1].team1.support === 3000 && M.gl.records[1].team1.score === 5 && M.gl.records[1].team2.score === 3, "Support und Ergebnis nachgetragen");
 ok(M.gl.records[1].team1.stage === 141305 && M.gl.records[1].reports === 2, "Mehrheit gewinnt gegen einen abweichenden Stand");
 // die nächste Runde, Wochen später
-{ const real = Date.now, DAY = 864e5; Date.now = () => real() + 30 * DAY;
+{ const real = Date.now, DAY = 864e5; Date.now = () => real() + 84 * DAY;
   const next = { ...mg("garena:3019", [{ day: 0, team1: side(1, 141101, 1, 5, 0), team2: side(2, 141201, 2, 6, 0) }], 7) }; next.cap.captured = new Date(Date.now() - 6e4).toISOString();
   await both(next); M = (await get("?mg=1&srv=gl")).j.servers; Date.now = real;
   ok(M.gl.term === 7 && M.gl.records.length === 1, "neue Runde ersetzt die alte"); }
