@@ -250,7 +250,7 @@
     if (M === 'cc' && !R.cc[S.reg].some(x => x.id === id) && R.cc.jp.some(x => x.id === id)) S.reg = 'jp';
     if (!list().some(x => x.id === id)) return;
     S.q = ''; $('#q').value = ''; S.rar = S.pos = S.en = 'all'; S.at = 0; S.open.add(id); chrome(); render();
-    const el = document.querySelector(`article.card[data-id="${id}"]`); if (el) el.scrollIntoView({ block: 'start' });
+    HFHJump(() => document.querySelector(`article.card[data-id="${id}"]`));
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-mode], .snav [data-tab]');
