@@ -4,14 +4,15 @@
 const fs = require("fs"), path = require("path"), { chromium } = require("playwright"), { serve, UID, UID2 } = require("./server.cjs");
 const HUB = path.resolve(process.argv[2] || path.join(__dirname, "../..")), SHOTS = process.argv[3] || "", sleep = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") + msg + (c || more === undefined ? "" : "\n       " + JSON.stringify(more))); if (!c) bad++; };
-const until = async (f, ms = 6000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(40)) if (await f()) return true; return false; };
+// So lange darf etwas dauern, das kommen soll. Auf GitHub laufen mehrere Browser zugleich, da braucht eine Seite auch mal 10 Sekunden statt einer halben
+const until = async (f, ms = 20000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(40)) if (await f()) return true; return false; };
 
 (async () => {
   const S = await serve(HUB), browser = await chromium.launch(), errors = [], t0 = Date.now(); let nr = 0;
   // Ein Besuch in einem eigenen Browser. user = angemeldet (oder mit diesem Konto), data und session = das liegt schon im Speicher, no = diese Dateien kommen nicht an, slow = so viel
   // später, later = erst mit d.login() angemeldet, app = in der Android-App. d.other(f) führt f in einem zweiten Tab desselben Browsers aus
   async function visit({ user = false, data = {}, session = {}, lang = "de", hash = "#wiki/events", size = [1280, 800], no = null, slow = 0, later = false, app = false, origin = S.origin } = {}) {
-    const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, serviceWorkers: "block", deviceScaleFactor: SHOTS ? 2 : 1, ...(app ? { userAgent: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36 FlyHighHubApp/2.7.0" } : {}) }), d = { c, got: [], sent: [], asked: 0, no }; c.setDefaultTimeout(8000);
+    const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, serviceWorkers: "block", deviceScaleFactor: SHOTS ? 2 : 1, ...(app ? { userAgent: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36 FlyHighHubApp/2.7.0" } : {}) }), d = { c, got: [], sent: [], asked: 0, no }; c.setDefaultTimeout(30000);
     if (user) { const tok = ("k" + ++nr).padEnd(40, "x"); await S.session(tok, user === true ? UID : user); d.login = () => c.addCookies([{ name: "hfh_s", value: tok, url: S.origin }]); if (!later) await d.login(); }
     await c.route(u => u.origin !== origin, r => r.abort());
     await c.route(/\/hub\/(account|android-sync)\.js/, async r => { d.got.push(new URL(r.request().url()).pathname); if (slow) await sleep(slow); return d.no && d.no.test(r.request().url()) ? r.abort() : r.continue(); });
@@ -57,7 +58,7 @@ const until = async (f, ms = 6000) => { for (const end = Date.now() + ms; Date.n
       const count = () => S.raw.prepare(`SELECT COUNT(*) n FROM backups WHERE uid = ? AND label LIKE 'Dieses Gerät%'`).get(UID2).n, before = count(), team = n => JSON.stringify({ list: [{ id: n, name: n, slots: {} }], cur: n });
       S.raw.prepare(`INSERT INTO items (uid, k, v, rev, t) VALUES (?, 'hfhtools:teams', ?, 99, 1) ON CONFLICT DO UPDATE SET v = excluded.v, rev = 99`).run(UID2, team("konto")); S.raw.prepare(`UPDATE users SET rev = 99 WHERE id = ?`).run(UID2); S.wait = { "/api/acct/sync": 500 };
       const d = await visit({ user: UID2, data: { "hfhtools:teams": team("hier") } }); await until(async () => !!await d.btn()); await d.p.click("#acctBtn"); const shown = async () => (await d.text()).split("Dieses Gerät vor dem ersten Login").length - 1;
-      ok(await until(() => count() > before) && await until(async () => await shown() === count(), 3000), "beim ersten Mal schon offen: Das Fenster zeigt auch die Sicherung, die dabei entsteht", [before, count(), await shown()]); S.wait = {}; await d.c.close();
+      ok(await until(() => count() > before) && await until(async () => await shown() === count()), "beim ersten Mal schon offen: Das Fenster zeigt auch die Sicherung, die dabei entsteht", [before, count(), await shown()]); S.wait = {}; await d.c.close();
     },
     async () => { // Laden klappt nicht
       const d = await visit({ no: /hub\/account/ }); await until(async () => await d.btn() === LOGIN.de); await d.p.click("#acctBtn"); ok(await until(async () => /lädt gerade nicht/.test(await d.toast())) && await d.btn() === LOGIN.de && !await d.p.$("#acctBtn[aria-busy]"), "der Abgleich lädt nicht: Ein Hinweis sagt es, der Knopf bleibt", [await d.toast(), await d.btn()]); await d.shot("nicht-erreichbar");
