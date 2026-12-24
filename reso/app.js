@@ -143,9 +143,10 @@
     if (x.flat) return '';
     const sure = x.ord.map((o, i) => o[1] ? [i, o] : null).filter(Boolean);
     const seq = x.ord.map(o => o[0] === 'S4' ? 'Ult' : o[0]).join(' → ');
-    return `<p class="small muted"><b>${T('Welchen Skill zuerst?', 'Which skill first?')}</b> ${sure.length ? T(`Beste Reihenfolge laut Simulator: ${seq}. Klar messbar war das bei ${sure.map(([i, o]) => `Schritt ${i + 1} (${o[0] === 'S4' ? 'Ult' : o[0]}, ${sg(o[1])} Punkte vor dem nächsten Skill)`).join(', ')}; bei den anderen Schritten ist die Wahl egal.`,
-      `Best order by the simulator: ${seq}. It was clearly measurable at ${sure.map(([i, o]) => `step ${i + 1} (${o[0] === 'S4' ? 'Ult' : o[0]}, ${sg(o[1])} points ahead of the next skill)`).join(', ')}; at the other steps the choice does not matter.`)
-      : T(`Es ist fast egal, welchen Skill du levelst: Entscheidend ist die Resonanz-Stufe, also die Summe der Skill-Stufen. Gerechnet mit ${seq}.`, `It hardly matters which skill you level: what counts is the resonance step, i.e. the sum of the skill levels. Calculated with ${seq}.`)}</p>`;
+    // Welcher Skill eine Stufe steigt, lost das Spiel aus (Regeltext im Spiel: "The upgraded skills are random and cannot be specified")
+    return `<p class="small muted"><b>${T('Welcher Skill steigt?', 'Which skill goes up?')}</b> ${T(`Das lost das Spiel aus, aussuchen kannst du ihn nicht. Für die Resonanz-Stufe zählt nur die Summe der Skill-Stufen, deshalb ist es fast egal. Gerechnet mit der günstigsten Reihenfolge: ${seq}.`,
+      `The game picks it at random, you cannot choose. Only the sum of the skill levels counts for the resonance step, so it hardly matters. Calculated with the best order: ${seq}.`)}${sure.length ? T(` Einen messbaren Unterschied gab es nur bei ${sure.map(([i, o]) => `Kopie ${i + 2} (${o[0] === 'S4' ? 'Ult' : o[0]}, ${sg(o[1])} Punkte vor dem nächsten Skill)`).join(' und ')}.`,
+      ` The only measurable difference was at ${sure.map(([i, o]) => `copy ${i + 2} (${o[0] === 'S4' ? 'Ult' : o[0]}, ${sg(o[1])} points ahead of the next skill)`).join(' and ')}.`) : ''}</p>`;
   }
   function detCC(x) {
     const rows = x.lv.map((l, i) => `<tr class="${l.R === x.en && !x.flat ? 'en' : ''}${S.at === l.R ? ' at' : ''}"><th>${stageName(l.R)}<small>${copies(l.R)} ${l.R > 1 ? T('Kopien', 'copies') : T('Kopie', 'copy')}</small></th><td>${l.sk.split('').join('/')}</td><td class="num"><b>${pc(l.p, 1)}</b></td><td class="num">${pc(l.v, 1)} ${tierTag(l.t)}</td>`

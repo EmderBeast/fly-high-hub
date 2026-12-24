@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Kommende Events (Global + JP) aus den Spieltabellen -> wiki/lib/events.js
-Aufruf: python hfh_events.py <tables_gl> <tables_jp> <ausgabe.js> <stand YYYY-MM-DD> [ab YYYY-MM-DD]"""
+Aufruf: python hfh_events.py <tables_gl> <tables_jp> <ausgabe.js> <stand YYYY-MM-DD> [ab YYYY-MM-DD]
+Danach: node tools/wiki/leicht.cjs (Auszug für die Startseite des Wikis)"""
 import json, re, sys, os
 GLD, JPD, OUT, MADE = sys.argv[1:5]
 FROM = sys.argv[5] if len(sys.argv) > 5 else MADE

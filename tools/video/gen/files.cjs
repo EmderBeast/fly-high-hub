@@ -1,8 +1,8 @@
 // "What the game files reveal": node tools/video/gen/files.cjs [YYYY-MM-DD] > tools/video/videos/files-<date>.json
-// Quellen: wiki/lib/release.js (feste Global-Termine), wiki/index.html (Gacha MODELS), wiki/lib/matchguess.js (Paarungen), Notizen Kuroo Flag MAINTAIN (Tabelle + JP-Mitschnitte 10.12.), Global-folgt-Japan-Auswertung (12.12.).
+// Quellen: wiki/lib/release.js (feste Global-Termine), wiki/lib/rechner.js (Gacha MODELS), wiki/lib/matchguess.js (Paarungen), Notizen Kuroo Flag MAINTAIN (Tabelle + JP-Mitschnitte 10.12.), Global-folgt-Japan-Auswertung (12.12.).
 const fs = require("fs"), path = require("path"); const HUB = path.resolve(__dirname, "../../..");
 global.window = global; require(path.join(HUB, "wiki/lib/release.js")); require(path.join(HUB, "wiki/lib/matchguess.js"));
-const src = fs.readFileSync(path.join(HUB, "wiki/index.html"), "utf8");
+const src = fs.readFileSync(path.join(HUB, "wiki/lib/rechner.js"), "utf8");
 const m = src.match(/feat:\s*\{ base: ([\d.]+),\s*start: (\d+), add: ([\d.]+),\s*cap: (\d+) \}/), SP = { base: +m[1], start: +m[2], add: +m[3], cap: +m[4] };
 const date = process.argv[2] || new Date().toISOString().slice(0, 10);
 const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

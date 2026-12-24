@@ -72,6 +72,9 @@ const MEMB = { made: '2026-12-23', gl: [{ id: 1, s: '2026-12-23T06:00', e: '2027
     ok(await p.evaluate(k => document.querySelector(`.pp-card[data-k="${k}"] .pp-when`).innerText, k) === 'läuft bis 30.12., 06:59', 'Ende des Banners in der Zeit des Spielers', await p.evaluate(k => document.querySelector(`.pp-card[data-k="${k}"] .pp-when`).innerText, k));
     await p.fill('[data-pp=tix]', '40'); await p.waitForTimeout(400); ok(await p.evaluate(() => HFHPull.state().tix === 40 && HFHPullSim.compute().i.have.sp === 40), 'Tickets in den Kacheln oben zählen im Plan');
     await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(500); ok((await seen()).includes('ppPanel'), 'die letzte Ansicht bleibt nach dem Neuladen');
+    // Bis 23.12.2026 stand der Banner-Plan still (eigene Liste bis 11.11.): jedes laufende Banner aus dem Release-Plan muss drinstehen
+    const lauf = await p.evaluate((n) => { const t = new Date(n).toISOString().slice(0, 16), soll = HFH_REL.gl.filter((b) => b.s <= t && (!b.e || b.e > t)).map((b) => b.id).sort(), ist = [...document.querySelectorAll('#bannerPanel tr.run')].map((r) => +r.dataset.bid).sort(); return [soll, ist]; }, NOW);
+    ok(lauf[0].length > 2 && JSON.stringify(lauf[0]) === JSON.stringify(lauf[1]), 'Banner-Plan: alle Banner, die gerade laufen, stehen da', lauf);
     await p.evaluate(() => document.querySelector('[data-fold=bannerPanel]').closest('details').open = true); await p.click('#bannerPanel [data-bpd]'); await p.waitForTimeout(300); ok(await p.evaluate(() => document.getElementById('diaGrid').dataset.view === 'dia' && document.getElementById('out').offsetParent !== null && !document.getElementById('dateBox').hidden), '„Bis dahin sparen“ im Banner-Plan zeigt das Ergebnis');
     ok(!errs.length, 'Ansichten: keine Fehler in der Konsole', errs); await c.close(); }
   // ---------------------------------------------------------------- 4. Spanisch, Französisch, Portugiesisch laden

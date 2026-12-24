@@ -54,7 +54,7 @@ const swapOf = (data, reg, o, id) => { const r = S.plan(data, Object.assign({ re
   for (const reg of ['gl', 'jp']) for (const T of D.cc[reg]) {
     if (T[1] === 'L') continue;
     const r = S.plan(D, Object.assign({ reg }, konto(T, null, D.swap.SP.concat(D.swap.UR, D.swap.SSR).filter(id => ![...T[5], ...T[6], T[7]].includes(id)).map(id => [id, 14]))));
-    const base = r.cc.base; if (!base) continue;
+    const base = r.cc.now.r; if (!base) continue;
     for (const x of r.swap.cc) {
       const own = team(reg, x.to), roleOk = !own || own[1] === 'L' || (own[8] === x.to) === (base.main === x.to), p = R.cc[reg].find(q => q.id === x.to);
       if (!p || !roleOk) { unm++; if (x.measured || x.d != null) falsch.push(`${reg} ${base.id}: ${x.to} hat andere Rolle, trotzdem Wert ${x.d}`); continue; }
@@ -78,7 +78,7 @@ const swapOf = (data, reg, o, id) => { const r = S.plan(data, Object.assign({ re
   const kto = T => { const ids = mem(T), frei = [...D.swap.SP, ...D.swap.UR, ...D.swap.SSR].filter(id => !imPeak.has(id)); return { O: new Set([...ids, ...frei.slice(0, 40)]), sk: new Map([...ids.map(id => [id, 4]), ...frei.slice(0, 40).map(id => [id, 14])]), res: {}, perDay: 0, now: NOW }; };
   let n = 0, eine = 0; const falsch = [];
   for (const [seite, L] of [['def', D.peak.def], ['atk', D.peak.atk]]) for (const T of L.filter(t => t.g)) {
-    const r = S.plan(D, Object.assign({ reg: 'gl' }, kto(T))), B = r.peak.base; if (!B.def || !B.atk) eine++;
+    const r = S.plan(D, Object.assign({ reg: 'gl' }, kto(T))), B = { def: r.peak.now.def.r, atk: r.peak.now.atk.r }; if (!B.def || !B.atk) eine++;
     for (const x of r.swap.pk) {
       const seiten = ['def', 'atk'].filter(k => mem(B[k]).includes(x.to)), w = seiten.map(k => g(x.to, k[0], x.toSk, x.fromSk)).filter(v => v != null), want = w.length ? Math.max(0, ...w) : null; n++;
       if (x.measured ? !seiten.includes(x.side) || want == null || !near(x.d, want) : want != null) falsch.push(`${seite}-Team ${T.i}: ${x.to} +${x.d} (${x.side}), im Team auf: ${seiten.join('+') || 'keiner Seite'}, gemessen dort ${want}`);
@@ -104,7 +104,8 @@ const swapOf = (data, reg, o, id) => { const r = S.plan(data, Object.assign({ re
   ok(['plan', 'text', 'dist', 'chance', 'fromAccount', 'peakUse', 'upcoming', 'PULL', 'CAP', 'MIN_GAIN', 'MIN_PEAK'].every(k => k in S), 'HFHSave hat dieselben Funktionen');
   ok(['cc', 'pk', 'wait', 'benchUse', 'sources', 'peakUse', 'last', 'pools'].every(k => k in r.swap), 'swap: dieselben Felder');
   ok(x && ['to', 'from', 'rar', 'toSk', 'fromSk', 'd', 'f', 'measured', 'side', 'stale', 'cost', 'warn'].every(k => k in x), 'swap.cc[]: dieselben Felder');
-  for (const l of ['de', 'en']) { const t = S.text(D, r, l); ok(/Korai WS/.test(t) && !/undefined|NaN/.test(t), `Kurztext ${l}: ${(t.split('\n').find(z => /→ Korai WS/.test(z)) || '').trim().slice(0, 90)}`); }
+  for (const l of ['de', 'en']) { const t = S.text(D, r, l); const z = (t.split('\n').find(q => /(mit|with) Korai WS/.test(q)) || '').trim(), v = v => v.toFixed(1).replace('.', l === 'de' ? ',' : '.');
+    ok(x.at && near(x.at[1] - x.at[0], x.d) && z.includes(v(x.at[0])) && z.includes(v(x.at[1])) && !/undefined|NaN/.test(t), `Kurztext ${l} nennt beide Stufen: ${z.slice(0, 200)}`); }
   const alt = Object.assign({}, D); delete alt.steps; alt.reso = { cc: { gl: { [KORAI]: { m: { [KORAI]: 3.8 } } } } };
   let y = null; try { y = S.plan(alt, Object.assign({ reg: 'gl' }, o)); S.text(alt, y, 'de'); } catch (e) { console.log(e); }
   ok(y && y.swap.cc.length && y.swap.cc.every(q => !q.measured && q.d == null), 'alte Datendatei ohne die neuen Stufen: kein Absturz, "nicht gemessen" statt der alten Zahl');
