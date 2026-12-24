@@ -106,7 +106,7 @@
     if (macher) L.push(T(`Lass ${name(macher)} euren ${x.f}. Punkt machen. Punktet die Karte selbst, hilft ihr Bonus dem ganzen Team.`, `Let ${name(macher)} score your ${x.f === 1 ? 'first' : 'second'} point. When this card scores, its bonus helps the whole team.`));
     const w = (e.ohne || []).filter(o => o[1] < -.02 && o[0] !== x.m).slice(0, 4);
     if (w.length) L.push(T('Das würde fehlen: ', 'What you would lose: ') + w.map(o => `${name(o[0])} −${A.pc(-o[1] * 100)}`).join(', ') + ' ' + T('(bestes gemessenes Team ohne diese Karte).', '(best measured team without that card).'));
-    return L.length ? `<ul class="fgrund">${L.map(t => `<li>${t}</li>`).join('')}</ul>` : '';
+    return L.length ? `<section class="fgrund"><h3>${T('Warum dieses Team?', 'Why this team?')}</h3><ul>${L.map(t => `<li>${t}</li>`).join('')}</ul></section>` : '';
   }
   // Was jetzt zu tun ist: aufstellen, den Hauptangreifer ausbauen, sparen (K.spar = Plan der Seite „Worauf sparen?“ für Club Contest)
   function schritte(e) {
