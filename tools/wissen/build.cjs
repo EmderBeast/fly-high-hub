@@ -54,9 +54,9 @@ for (const post of JSON.parse(read("discord", "content.json")).forums["top-teams
     text: `Why the ${name} works (CC simulator ${cc.version}):\n${inGame(join(why))}` });
   const ts = stand.cc(m[1], m[2]);
   if (ts) {
-    // an den Eintrag mit der Aufstellung, solange er unter der Grenze des Baus (9000 Zeichen) bleibt
-    const lineup = teamChunks[teamChunks.length - 2], add = `\n${stand.short(ts)} Every effect and every substitution: search "tested in the game best CC team ${reg} vs ${opp}".`;
-    if (lineup.text.length + add.length <= 9000) lineup.text += add;
+    // Der Eintrag mit der Aufstellung selbst bleibt, wie er ist: Die Suche gibt zusammen höchstens etwa 16 000 Zeichen zurück, und neben einer
+    // langen Liste passt er schon ohne Zusatz nur knapp hinein (tools/wissen/schulen-test.mjs, bei Global vs Block bleiben 47 Zeichen).
+    // Der Stand steht in 10-beste-teams.md (immer dabei) und ausführlich im eigenen Eintrag.
     standDe.push(`- ${reg} gegen ${opp}: ${stand.brief(ts)}`);
     // weak: Nach dem Team allein fragt niemand diesen Eintrag ab; er kommt erst, wenn die Frage auch nach getestet/bestätigt fragt. So bleibt auf
     // "best CC team Global vs Receive" die Aufstellung vorn.
@@ -70,7 +70,7 @@ const coaches = ["# Coaches", "",
   ...wiki.chunks.filter((c) => c.kind === "coach").map((c) => "- " + c.text.replace(/^Coach /, "").replace(/ \(values per level separated by \/\)$/, "")),
   "", "## Coach der besten CC-Teams", ...coachLines].join("\n");
 
-const STAND_HEAD = (was) => `## Im Spiel getestet? ${was}\n\nStand Help the Sim, geprüfte Mitschnitte bis ${stand.checks}. Bestätigt = ein geprüfter Mitschnitt zeigt die Wirkung; teilweise = mindestens eine Wirkung gezeigt; nicht getestet = nur aus Spieltabelle oder Skilltext. Nennst du eines dieser Teams, sag in einem Satz dazu, wie viel bestätigt ist und was Wichtiges noch nicht.\n`;
+const STAND_HEAD = (was) => `## Im Spiel getestet? ${was}\n\nStand Help the Sim, geprüfte Mitschnitte bis ${stand.checks}. Bestätigt = ein geprüfter Mitschnitt zeigt die Wirkung; teilweise = mindestens eine Wirkung gezeigt; nicht getestet = nur aus Spieltabelle oder Skilltext. Nennst du eines dieser Teams, sag in einem Satz dazu, wie viel bestätigt ist und was Wichtiges noch nicht. Jeder Effekt und Wechsel einzeln: Suche „tested in the game“ + Team.\n`;
 const STAND_CC = standDe.length ? `\n\n${STAND_HEAD("Beste CC-Teams")}${standDe.join("\n")}` : "";
 // Peak: die besten Teams je Seite und Region aus derselben Datei. Zugeordnet wird über den Inhalt des Teams (Feld id des Eintrags aus extra.cjs),
 // nicht über den Rang: Die Rangfolge der Datei ist die der Seite, die des Wissens weicht davon ab. Der Rang im Text kommt aus dem Eintrag selbst.

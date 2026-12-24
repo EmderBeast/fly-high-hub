@@ -51,16 +51,6 @@ module.exports = (HUB) => {
       (t.rows.some((r) => r.st === "diff") ? " Eine Abweichung Spiel/Simulator." : "");
   };
   // eine kurze Zeile für die langen Peak-Einträge (dort ist kaum Platz)
-  // Zeile am Eintrag mit der Aufstellung. Kurz: Die Suche gibt zusammen höchstens etwa 16 000 Zeichen zurück, und neben einer langen Liste
-  // passte die Aufstellung mit drei Sätzen mehr nicht mehr hinein (tools/wissen/schulen-test.mjs). Alles Weitere steht im eigenen Eintrag.
-  const short = (t) => {
-    const o = open(t).filter((r) => r.loss).slice(0, 2);
-    return `Tested in the real game (Help the Sim, ${SRV.en[t.region]} server, checked recordings up to ${day("en")}): ${conf(t)} of ${t.sum.all} effects of this team confirmed, ${t.sum.seen} partly, ${rest(t)} not tested` +
-      (t.sum.after ? `; after substitutions, libero swaps and from the bench ${t.sum.afterOk} of ${t.sum.after}.` : ".") +
-      (o.length ? ` Biggest unconfirmed parts: ${o.map((r) => `${label(r, "en")} (${r.st === "seen" ? "partly" : "not tested"}, −${r.loss} % score without it)`).join("; ")}.` : "") +
-      (t.rows.some((r) => r.st === "diff") ? " One effect works differently in the game than in the simulator." : "");
-  };
-
   // eigener Eintrag mit allem: was offen ist, jeder Wechsel einzeln, Abweichungen
   const HEAD = "Confirmed = a checked recording of a real match shows the effect at the right moment, on the right target, with the right value. Partly confirmed = at least one of its effects is shown, not all. Not tested = no recording shows the effect itself (only triggered, or only a marker set, does not count); it comes from the game table or the skill text only. For an effect after a substitution, confirmed means a recording shows what the game does then (it stays or it ends); what the simulator assumes is in the entry \"Substitutions\".";
   const detail = (t, name, page) => {
@@ -96,5 +86,5 @@ module.exports = (HUB) => {
     const key = `${t.side}|${Object.values(c.end).map(Number).sort((x, y) => x - y).join(",")}|${c.liOrig || c.li}|${c.subs || 0}|${c.coach}`;
     return [{ t, reg: t.region, side: t.side, key, start: JSON.stringify(c.start || {}), names: c.names || [], li: c.liName || "" }];
   });
-  return { cc, peak, short, brief, detail, checks: day("de"), need: F.need, teams: F.teams.length };
+  return { cc, peak, brief, detail, checks: day("de"), need: F.need, teams: F.teams.length };
 };

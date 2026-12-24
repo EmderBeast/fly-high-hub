@@ -22,14 +22,10 @@ for (const reg of ["g", "jp"]) for (const [o, opp] of Object.entries(OPP)) {
   const lineup = chunks.find((c) => c.title.startsWith(`Best CC team ${R} vs ${opp} (`)), own = chunks.find((c) => c.title === title);
   assert.ok(lineup, `Eintrag mit der Aufstellung fehlt: ${R} vs ${opp}`);
   if (!t) { // Datei gehört (noch) zu einem anderen Team: dann darf nirgends ein Test-Stand stehen
-    assert.ok(!own && !/Tested in the real game/.test(lineup.text) && !md.includes(`- ${R} gegen ${opp}: `) , `${R} vs ${opp}: Test-Stand ohne passende Datei`);
+    assert.ok(!own && !md.includes(`- ${R} gegen ${opp}: `), `${R} vs ${opp}: Test-Stand ohne passende Datei`);
     continue;
   }
   n++;
-  const nums = `${conf(t)} of ${t.sum.all} effects of this team confirmed, ${t.sum.seen} partly, ${rest(t)} not tested`;
-  assert.ok(lineup.text.includes(`Tested in the real game (Help the Sim, ${reg === "jp" ? "Japan" : "Global"} server`) && lineup.text.includes(nums), `${R} vs ${opp}: Zeile am Aufstellungs-Eintrag fehlt oder nennt andere Zahlen als die Datei`);
-  // kurz halten: die Suche gibt zusammen höchstens etwa 16 000 Zeichen zurück (siehe teststand.cjs)
-  assert.ok(lineup.text.length - lineup.text.indexOf("\nTested in the real game") <= 600, `${R} vs ${opp}: Zeile am Aufstellungs-Eintrag zu lang`);
   assert.ok(own && own.text.includes(`Totals: ${conf(t)} of ${t.sum.all} effects confirmed`), `${title}: fehlt oder nennt andere Zahlen`);
   assert.ok(md.includes(`- ${R} gegen ${opp}: ${conf(t)}/${t.sum.all} bestätigt, ${t.sum.seen} teilweise, ${rest(t)} nicht getestet`), `10-beste-teams.md: Zeile ${R} gegen ${opp} fehlt`);
   // Suche: die Aufstellung bleibt vorn, der eigene Eintrag kommt erst mit einem Wort wie tested/confirmed
