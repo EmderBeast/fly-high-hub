@@ -15,7 +15,7 @@
 //                                                       l Sprache, d erster Besuch heute, n ganz neuer Besucher,
 //                                                       c dieser Besuch hat jetzt 2, 3 oder 5 Seiten, b (nur bei 2) mit welcher Seite er anfing
 //        Knopf        {e, p?}
-//        Fehler       {x: 1, p, k, f, t?, b}   im Hub (hub/fehler.js) oder in der Android-App: Seite, Art, Datei:Zeile:Spalte, fester Text ohne Eingaben, Art des Browsers.
+//        Fehler       {x: 1, p, k, f, t?, b}   im Hub (hub/fehler.js) oder in der Android-App: Seite, Art, Datei:Zeile:Spalte, einer der festen Sätze (SATZ) oder nichts, Art des Browsers.
 //                                                       Aus der App: p "app/<Bildschirm>", b "app-<Version>", höchstens drei je Start
 //        HFH Client   {e: "client-<schritt>.<Tag der Installation>", p: "client"}   wie weit neue Spieler kommen (hfh_client_steps.py), je Installation und Schritt einmal, abschaltbar
 //   GET  /api/stats/me    → {admin, on}
@@ -40,6 +40,12 @@ const SCHEMA = [
 const MIN = { ms: 6e4, max: 60, t: 0, by: new Map() }, HOUR = { ms: 36e5, max: 1500, t: 0, by: new Map() };
 const PER_DAY = 5000;   // so viele verschiedene Schlüssel je Tag (üblich sind ein paar hundert). Danach zählen nur noch bekannte weiter
 const ERR_DAY = 100;    // davon höchstens so viele verschiedene Fehler, damit eine kaputte Fassung oder ein Spaßvogel die Übersicht nicht füllt
+
+// Von der Meldung des Browsers wird nur gespeichert, welcher dieser Sätze darin vorkam. Alles andere könnte enthalten, was jemand eingegeben hat. Dieselbe Liste wie in hub/fehler.js
+const SATZ = ["Cannot read properties of undefined", "Cannot read properties of null", "Cannot set properties of undefined", "Cannot set properties of null", "can't access property", "undefined or null to object", "Cannot destructure",
+  "is not a function", "is not a constructor", "is not iterable", "is not an object", "is not defined", "Can't find variable", "before initialization", "constant variable", "readonly property", "read only property",
+  "Maximum call stack", "too much recursion", "array length", "string length", "Invalid time value", "Invalid count value", "JSON", "egular expression", "Unexpected token", "Unexpected identifier", "Unexpected end", "missing )",
+  "Failed to execute", "Failed to construct", "is undefined", "is null"];
 
 const ensure = tables(SCHEMA);
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -77,7 +83,7 @@ async function hit(req, env) {
     keys.push("ev:" + e, "evp:" + e + "|" + page);
   } else if (b.x) {
     const nur = (s, weg, n) => String(s == null ? "" : s).replace(weg, "").slice(0, n).trim(), art = nur(b.k, /[^A-Za-z0-9]/g, 30); if (!art) return none();
-    keys.push("err:" + [page, nur(b.b, /[^a-z0-9.\-]/g, 20), art, nur(b.f, /[^\w.:\/\-]/g, 90), nur(b.t, /[^A-Za-z .,:;()_$<>=\/\-]/g, 80)].join("|"));
+    keys.push("err:" + [page, nur(b.b, /[^a-z0-9.\-]/g, 20), art, nur(b.f, /[^\w.:\/\-]/g, 90), SATZ.includes(b.t) ? b.t : ""].join("|"));
   } else {
     keys.push("pv", "pg:" + page);
     if ([2, 3, 5].includes(b.c)) { keys.push("deep:" + b.c); if (b.c === 2) keys.push("stay:" + pageKey(b.b)); }

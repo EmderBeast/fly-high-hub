@@ -431,6 +431,12 @@
   // Statt der App liegt die Offline-Seite im Rahmen (sw.js: diese App ist noch nicht gespeichert). Antwortet der Hub wieder, lädt sie sich selbst neu,
   // hook() öffnet dann die gewünschte Seite (want). Liegt der Rahmen im Hintergrund, versucht es show() beim nächsten Öffnen
   const keinNetz = id => { try { return frames[id].contentDocument.documentElement.hasAttribute("data-offline"); } catch (e) { return false; } };
+  // Eine Minute nach dem Laden noch keine Knöpfe, und es ist noch dieselbe Seite: Die App kam nicht hoch, hub/fehler.js meldet es. Nach zwölf Sekunden wäre es oft nur ein langsames Netz.
+  // Ohne Dokument steht im Rahmen die Fehlerseite des Browsers: Dann war das Netz ganz weg
+  function kamNicht(id) {
+    const seite = () => { try { return frames[id].contentDocument; } catch (e) { return null; } }, d = seite();
+    if (d && window.hfhF) setTimeout(() => { if (seite() === d && !keinNetz(id) && !navButtons(id).length) hfhF.push([{ hub: "Start", f: TABS[id] + "index.html" }, window]); }, 48e3);
+  }
   const weg = {};   // je App der letzte Weg (Adresse), bis sie ihn geöffnet hat
   const hookT = {};   // laufender Takt je App: reloadFrame() beendet ihn, sonst klickt er noch in die alte Seite und verbraucht den Wunsch
   function hook(id) {
@@ -442,7 +448,7 @@
       const bs = navButtons(id);
       if (bs.length || ++tries > 80) {
         clearInterval(t);
-        if (!bs.length && window.hfhF) hfhF.push([{ hub: "Start", f: TABS[id] + "index.html" }, window]);   // zwölf Sekunden nach dem Laden noch keine Knöpfe: Die App kam nicht hoch (hub/fehler.js)
+        if (!bs.length) kamNicht(id);
         ready[id] = true; weg[id] = "";
         try { frames[id].contentWindow.addEventListener("hashchange", () => { zurueckBis = 0; syncSub(id); }); } catch (e) {}   // die App hat ihre Seite gerade geöffnet und HFHShell.back() schon gefragt
         try { frames[id].contentDocument.addEventListener("click", e => {

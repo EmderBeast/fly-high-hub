@@ -1,16 +1,18 @@
 /* Fehler im Hub melden (24.12.2026). Geht etwas kaputt, erfährt Emder es auf /stats/: welcher Fehler, Datei mit Zeile und Spalte, Seite, Art des Browsers.
-   Nie dabei: was jemand eingegeben hat, Namen, Adressen, eine Kennung. Von der Meldung bleibt nur der feste Text des Browsers, ohne alles in Anführungszeichen und
-   ohne Zahlen, und auch das nur bei Fehlern im Programm selbst. Der Dienst (functions/api/stats) prüft es noch einmal und speichert nur, wie oft es am Tag vorkam.
+   Nie dabei: was jemand eingegeben hat, Namen, Adressen, eine Kennung. Vom Text des Browsers geht nur mit, welcher der festen Sätze unten darin vorkommt. Der Dienst
+   (functions/api/stats) nimmt auch nur diese an und speichert nur, wie oft es am Tag vorkam.
 
    Im Kopf jeder App steht als erstes Skript eine Zeile, die Fehler in window.hfhF des Hubs sammelt, auch die aus den Rahmen und bevor sonst etwas geladen ist.
    hub/stats.js holt diese Datei erst, wenn dort etwas liegt. Test: tools/hub/fehler-test.cjs (dort steht auch die Zeile) */
 (function () {
   "use strict";
   const S = window.HFHStat, L = window.hfhF; if (!S || !L || S.off()) return;
-  const EIGEN = /^(Type|Reference|Syntax|Range)Error$/;                                                   // Meldungen des Browsers; eigene Texte (new Error("…")) könnten Eingaben enthalten
+  // Der Rest des Textes könnte enthalten, was jemand eingegeben hat, auch ohne Anführungszeichen: „Iterator value Sarah is not an entry object“. Dieselbe Liste steht im Dienst
+  const SATZ = ["Cannot read properties of undefined", "Cannot read properties of null", "Cannot set properties of undefined", "Cannot set properties of null", "can't access property", "undefined or null to object", "Cannot destructure",
+    "is not a function", "is not a constructor", "is not iterable", "is not an object", "is not defined", "Can't find variable", "before initialization", "constant variable", "readonly property", "read only property",
+    "Maximum call stack", "too much recursion", "array length", "string length", "Invalid time value", "Invalid count value", "JSON", "egular expression", "Unexpected token", "Unexpected identifier", "Unexpected end", "missing )",
+    "Failed to execute", "Failed to construct", "is undefined", "is null"];
   const NETZ = /fetch|network|load failed|connection|cancel|timed? ?out/i, LAUT = /^ResizeObserver loop|^Script error\.?$/;   // schwaches Netz, harmlose Hinweise, fremde Skripte
-  const STRICH = "[\"'`\\u2018-\\u201f\\u00ab\\u00bb]", ZITAT = new RegExp(STRICH + ".*" + STRICH, "g");
-  const rein = t => t.replace(/^Uncaught (\(in promise\) )?/, "").replace(/^\w*Error: /, "").replace(/\w+:\/\/\S+/g, "").replace(ZITAT, "").replace(/[^A-Za-z .,:;()_$<>=\/-]/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
   // Eigene Datei ohne Adresse und ohne alles nach dem „?“. Fremde Dateien (Erweiterungen im Browser) geben ""
   const datei = (u, w) => { try { const a = new URL(u, w.location.href); return a.origin === location.origin ? a.pathname.slice(1).replace(/(^|\/)$/, "$1index.html") : ""; } catch (e) { return ""; } };
   const u = navigator.userAgent, art = [["samsung", /SamsungBrowser/], ["edge", /Edg/], ["opera", /OPR|Opera/], ["firefox", /Firefox|FxiOS/], ["webview", /; wv\)/], ["chrome", /Chrome|CriOS/], ["safari", /Safari/]].find(x => x[1].test(u));
@@ -24,7 +26,8 @@
     S.send({ x: 1, p: S.seite() || location.hash.slice(1).split("?")[0] || location.pathname, k, f, t: t || "", b: browser });
   }
   function nimm(e, w) {
-    if (e.hub) { if (!netz && navigator.onLine !== false) melde(e.hub, e.f); return; }                        // von der Hülle selbst: eine App kam nicht hoch
+    // Von der Hülle selbst: eine App kam nicht hoch. Antwortet der Hub gerade gar nicht, lag es am Netz
+    if (e.hub) { if (!netz) fetch("/" + e.f, { method: "HEAD", cache: "no-store" }).then(r => { melde(r.ok ? e.hub : "File" + r.status, e.f); }, () => {}); return; }
     const z = e.target;
     // Eine eigene Datei kam nicht an. Ein schwaches Netz ist kein Fehler des Hubs, eine Datei, die es nicht gibt, schon: noch einmal fragen
     if (z && /^(SCRIPT|LINK)$/.test(z.nodeName)) {
@@ -32,12 +35,14 @@
       fetch(url, { method: "HEAD", cache: "no-store" }).then(r => { if (r.status >= 400) melde("File" + r.status, f); else netz = true; }, () => { netz = true; }); return;
     }
     const x = e.type === "unhandledrejection" ? e.reason : e.error, text = String(x && x.message || e.message || "");
-    const name = String(x && x.name || (/^(?:Uncaught )?(\w*Error)\b/.exec(text) || [])[1] || "").replace(/[^A-Za-z]/g, "").slice(0, 30);
-    if (!name || name === "AbortError" || LAUT.test(text) || name === "TypeError" && NETZ.test(text)) return;
-    // Wo: das Ereignis sagt es selbst, bei einem Versprechen (Promise) die erste eigene Zeile im Stapel
+    // Die Art nur von echten Fehlern: Ein geworfenes Team hat auch ein „name“
+    const echt = /^\[object (Error|DOMException)\]$/.test(Object.prototype.toString.call(x)), name = String(echt && x.name || (/^(?:Uncaught )?(\w*Error)\b/.exec(e.message || "") || [])[1] || "").replace(/[^A-Za-z]/g, "").slice(0, 30);
+    if (!name || /^(Abort|Network|Timeout)Error$/.test(name) || LAUT.test(text) || name === "TypeError" && NETZ.test(text)) return;
+    // Wo: das Ereignis sagt es selbst, bei einem Versprechen (Promise) die oberste Zeile im Stapel, die eine Datei nennt. Ist das eine fremde (Erweiterung), war es nicht der Hub.
+    // Die Teile des CC-Simulators nennen sich ohne Adresse (data/ui.….js), datei() rechnet sie von der Seite aus, in der sie laufen
     let ort = e.filename ? [e.filename, e.lineno, e.colno] : null;
-    if (!ort) for (const l of String(x && x.stack || "").split("\n")) { const m = /(https?:\/\/[^\s()]+?):(\d+):(\d+)\)?$/.exec(l.trim()); if (m && datei(m[1], w)) { ort = m.slice(1); break; } }
-    const f = ort && datei(ort[0], w); if (f) melde(name, [f, ort[1], ort[2]].join(":"), EIGEN.test(name) ? rein(text) : "");
+    if (!ort) for (const l of String(x && x.stack || "").split("\n")) { const m = /([^\s()@]+):(\d+):(\d+)\)?$/.exec(l.trim()); if (m && /^https?:|\.js$/.test(m[1])) { ort = m.slice(1); break; } }
+    const f = ort && datei(ort[0], w); if (f) melde(name, [f, ort[1], ort[2]].join(":"), SATZ.find(s => text.indexOf(s) >= 0));
   }
   const annehmen = p => { try { nimm(p[0], p[1]); } catch (e) {} };
   const bisher = L.splice(0); L.push = annehmen; bisher.forEach(annehmen);
