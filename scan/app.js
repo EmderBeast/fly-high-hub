@@ -227,7 +227,7 @@
     const cv = $('#shot'), g = cv.getContext('2d'); cv.width = im.w; cv.height = im.h; g.drawImage(im.canvas, 0, 0);
     const lw = Math.max(2, im.w / 400);
     r.slots.forEach(s => {
-      const b = s.box, col = !s.id ? '#9aa3b2' : s.sure ? '#46e0dc' : '#f3b33d';
+      const b = s.box, col = !s.id ? '#a1a1b3' : s.sure ? '#46e0dc' : '#f3b33d';
       g.lineWidth = lw; g.strokeStyle = col; g.strokeRect(b.x, b.y, b.w, b.h);
       const t = tx('pos')(s.pos), fs = Math.max(12, b.w / 7); g.font = `700 ${fs}px system-ui,sans-serif`;
       const tw = g.measureText(t).width + fs * 0.6; g.fillStyle = col; g.fillRect(b.x, b.y - fs * 1.3, tw, fs * 1.3); g.fillStyle = '#111'; g.fillText(t, b.x + fs * 0.3, b.y - fs * 0.32);

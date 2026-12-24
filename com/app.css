@@ -1,14 +1,14 @@
 /* Fly High Hub – Community (17.12.2026). Farben wie „Perfekte Potentials“ im Hub-Look (hub/theme.css setzt Akzent und Thema). */
-:root { color-scheme: dark; --bg: #07141c; --surface: #0f2430; --surface-2: #143140; --ink: rgba(255,255,255,.93); --ink-2: #c6dbe2; --ink-3: #97b4bf; --line: #24485a;
+:root { color-scheme: dark; --bg: var(--h-bg, #0d0d12); --surface: var(--h-card, #1b1b26); --surface-2: var(--h-card-hi, #23233a); --ink: rgba(255,255,255,.93); --ink-2: var(--h-text, #c9c9d6); --ink-3: var(--h-dim, #a0a0b2); --line: var(--h-line, #2c2c40);
   --accent: #63d4e2; --accent-soft: rgba(99,212,226,.16); --gold: #f5c542; --good: #4bd37b; --bad: #ff6b7a;
   --f: "Libre Franklin", "Franklin Gothic Medium", Arial, system-ui, sans-serif; }
 * { box-sizing: border-box; }
 html, body { margin: 0; color: var(--ink); font: 15px/1.45 var(--f); }
-body { background: radial-gradient(1100px 520px at 85% -10%, rgba(54,179,198,.22), transparent 60%), linear-gradient(180deg, #0b1c27, #07141c 70%) fixed; min-height: 100vh; }
+body { background: var(--bg); min-height: 100vh; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: var(--accent); }
 .app { display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: 100vh; }
-.snav { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px; padding: 14px 10px; background: #06121a; border-right: 1px solid var(--line); }
+.snav { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px; padding: 14px 10px; background: #0b0b10; border-right: 1px solid var(--line); }
 .snav .brand { display: flex; flex-direction: column; padding: 4px 8px 14px; } .snav .brand b { font-size: 18px; } .snav .brand small { color: var(--ink-3); }
 .snav button { display: flex; align-items: center; gap: 10px; text-align: left; border: 0; background: transparent; padding: 10px; border-radius: 10px; cursor: pointer; color: var(--ink-2); font-weight: 600; }
 .snav button[aria-current] { background: var(--accent-soft); color: var(--accent); }

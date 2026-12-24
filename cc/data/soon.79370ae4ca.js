@@ -45,7 +45,7 @@ const RCOL = {SP: 'linear-gradient(90deg,#ff5fa2,#b46bff 50%,#4fc3ff)', UR: 'lin
 const RTXT = {SP: '#fff', UR: '#fff', SSR: '#2a1c00', SR: '#1b2430', R: '#fff', N: '#fff'};
 const CSS = `
 .sct-w{display:block}
-.sct{position:relative;display:block;width:100%;aspect-ratio:16/8.5;container-type:inline-size;overflow:hidden;border-radius:10px;background:#274a66 center/100% 100% no-repeat;font-family:"Arial Narrow",Arial,sans-serif;line-height:1;user-select:none;-webkit-user-select:none}
+.sct{position:relative;display:block;width:100%;aspect-ratio:16/8.5;container-type:inline-size;overflow:hidden;border-radius:10px;background:#32324c center/100% 100% no-repeat;font-family:"Arial Narrow",Arial,sans-serif;line-height:1;user-select:none;-webkit-user-select:none}
 .sct *{box-sizing:border-box}
 .sct img{position:absolute;display:block;max-width:none;pointer-events:none}
 .sct-c{position:absolute;width:14%;height:39.47%}
