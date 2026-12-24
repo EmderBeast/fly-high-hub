@@ -104,8 +104,9 @@
   const plainCore = e => { if (!isObj(e)) return null; const o = Object.assign({}, e); delete o.name; return hollow(o) ? null : o; };
   const NUMBERED = /^(Team|Test|Equipo|Équipe|Equipe|Time) (\d+)$/, byName = (core = plainCore) => {
     const sum = e => { const v = core(e); return v === null ? "" : tiny(v); }, both = e => [nameOf(e), sum(e)], stem = n => n.replace(NUMBERED, "$1").replace(/ \(\d+\)$/, "");
+    const filled = (L, M) => L.filter(e => sum(e) || !NUMBERED.test(nameOf(e)) || M.some(z => nameOf(z) === nameOf(e)));   // ohne die leeren Reiter vom ersten Öffnen, die M nicht hat
     return { ok: Array.isArray, same: (e, w) => sum(e) === w[1] && stem(nameOf(e)) === stem(w[0]),   // eine neue Nummer (free) ist keine Änderung
-      d: L => L.map(both), m(b, x, y, c) { return weave(this, b, x, y, c); }, was: b => k => k[0] === "=" ? b[+k.slice(1)] : null,
+      d: L => L.map(both), m(b, x, y, c) { if (!Array.isArray(b)) { y = filled(y, x); if (y.length) x = filled(x, y); } return weave(this, b, x, y, c); }, was: b => k => k[0] === "=" ? b[+k.slice(1)] : null,
       keys(b, L) {
         const E = L.map(both), used = new Set(), keys = [], n = {};
         const find = same => E.forEach((e, i) => { if (keys[i] || !Array.isArray(b)) return; const j = b.findIndex((z, j) => !used.has(j) && same(z, e)); if (j >= 0) { used.add(j); keys[i] = "=" + j; } });

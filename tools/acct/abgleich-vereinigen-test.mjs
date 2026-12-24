@@ -33,6 +33,9 @@ fall("auf beiden dasselbe geändert", TB, W, l(t("Alpha", 7), t("Beta", 2), t("G
 fall("neu auf beiden mit demselben Namen: beide bleiben, eins bekommt eine Nummer", TB, W, l(...W.list, t("Neu", 5)), l(...W.list, t("Neu", 6)), l(...W.list, t("Neu", 5), t("Neu (2)", 6)), F);
 fall("„Team 2“ auf beiden neu: das zweite heißt „Team 3“", TB, l(t("Team 1", 1)), l(t("Team 1", 1), t("Team 2", 5)), l(t("Team 1", 1), t("Team 2", 6)), l(t("Team 1", 1), t("Team 2", 5), t("Team 3", 6)), F);
 fall("das leere „Team 1“ vom ersten Öffnen kommt nicht doppelt", TB, undefined, l({ name: "Team 1", ...leer }), l(t("Team 1", 4), t("Alpha", 1)), l(t("Team 1", 4), t("Alpha", 1)), F);
+fall("heißt das eigene Team dort anders, bleibt der leere Reiter vom ersten Öffnen weg", TB, undefined, l({ name: "Team 1", ...leer }), l(t("Alpha", 1)), l(t("Alpha", 1)), F);
+fall("ein neuer leerer Reiter bleibt", TB, W, l(...W.list, { name: "Team 4", ...leer }), l(...W.list, t("Delta", 4)), l(...W.list, { name: "Team 4", ...leer }, t("Delta", 4)), F);
+fall("auf beiden nur leere Reiter: einer bleibt", TB, null, l({ name: "Team 1", ...leer }), l({ name: "Équipe 1", ...leer }), l({ name: "Team 1", ...leer }), { form: v => v.list.length });
 fall("ohne gemeinsamen Stand: gleiche Teams nur einmal, alle anderen bleiben", TB, null, l(t("Alpha", 1), t("Beta", 2)), l(t("Alpha", 1), t("Gamma", 3)), l(t("Alpha", 1), t("Beta", 2), t("Gamma", 3)), F);
 { const hier = { cur: 1, list: [t("Alpha", 1), t("Beta", 2), t("Gamma", 3)] }, dort = { cur: 0, list: [t("Null", 0), t("Alpha", 1), t("Beta", 2)] }; const a = eins(TB, W, hier, dort, true).aus, b = eins(TB, W, hier, dort, false).aus; ok(a.list[a.cur].name === "Beta" && b.list[b.cur].name === "Beta", "offen bleibt das Team, das auf diesem Gerät offen ist"); }
 
@@ -117,7 +120,8 @@ const alle = r => { const k = r.aus[KO] || kto("a1", {}, ["a1", ""]); return Obj
   ok(zeig(mine(r)) === "Team 1:15 Team 2:3 Team 3:7" && mine(r).roster[1].lv === 100 && !r.andere, "Aufstellung hier, Stufe und neues Team dort: " + zeig(mine(r)) + ", Stufe " + mine(r).roster[1].lv);
   r = paar(cc(A), cc(prof([team("Team 1", [1, 5]), A.teams[1]], { roster: A.roster })), cc(prof([team("Team 1", [1, 6]), A.teams[1]], { roster: A.roster })), false);
   ok(zeig(mine(r)) === "Team 1:16 Team 2:3" && zeig(r.andere[PR].mine) === "Team 1:15 Team 2:3", "dasselbe Team auf beiden: die spätere Fassung gilt, die andere ist dabei");
-  const leer4 = [1, 2, 3, 4].map(i => team("Team " + i, [])); r = paar(null, cc(prof(leer4)), cc(A), false); ok(zeig(mine(r)) === "Team 1:12 Team 2:3 Team 3: Team 4:" && !r.andere, "leere Teams vom ersten Öffnen stören nicht: " + zeig(mine(r)));
+  const leer4 = [1, 2, 3, 4].map(i => team("Team " + i, [])); r = paar(null, cc(prof(leer4)), cc(A), false); ok(zeig(mine(r)) === "Team 1:12 Team 2:3" && !r.andere, "leere Teams vom ersten Öffnen kommen nicht dazu: " + zeig(mine(r)));
+  r = paar(null, cc(prof(leer4)), cc(prof([team("Hauptteam", [1, 2]), team("Team 2", [])])), false); ok(zeig(mine(r)) === "Hauptteam:12 Team 2:" && !r.andere, "auch wenn das eigene Team einen anderen Namen hat: " + zeig(mine(r)));
   r = paar(cc(A), { ...cc(A), [PR]: { ...cc(A)[PR], lab: prof([team("Test 1", [9])]) } }, cc(prof([team("Team 1", [2, 1]), A.teams[1]], { roster: A.roster }))); ok(zeig(mine(r)) === "Team 1:21 Team 2:3" && zeig(r.aus[PR].lab) === "Test 1:9" && !r.andere, "eigene Teams und Test-Teams sind getrennt"); }
 { // Was jedes Gerät selbst vergibt (Nummer des Reiters, von wo man kam, Coach und Zeit der Übernahme), macht aus demselben Team kein anderes
   const orig = { court: [1, 2, 0, 0, 0, 0], libero: 0, bench: [] }, spiel = (t, coach) => ({ n: 0, name: "Team 1", orig, uses: [], t, coach }), A = team("Team 1", [1, 2], null, {}), g1 = { ...A, tid: "aaa", home: 1, game: spiel(100, "x1") }, g2 = { ...A, tid: "bbb", game: spiel(200, "y9") };
