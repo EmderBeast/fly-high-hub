@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+/* „Für dich“, „Banner-Wert“ und „Worauf sparen?“ zeigen für dasselbe Konto dieselben Zahlen (23.12.2026). node tools/me/seiten-gleich-test.cjs
+   Anlass: Der Plan kannte Karten, die ein Team aus Japan vollständig machen, die Übersicht nicht: dort stand „keine Karte hilft dir“, im Plan +78 %.
+   Und die Zeile „Worauf sparen?“ auf der Übersicht nannte für Peak ein Mittel, in dem ein fehlendes Team als 0 % zählte („+30“ statt „erstes Team“). */
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path'), vm = require('vm');
+let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('UEBERSPRUNGEN: Playwright fehlt'); process.exit(0); }
+const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), S = require(path.join(ROOT, 'me', 'sparen.js'));
+const w = {}; w.window = w; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8'), w); const D = w.HFHME;
+// Stichtag aus den Daten, damit immer Banner anstehen (siehe jp-skala-test.cjs)
+const NOW = new Date(Math.max(...D.rel.gl.filter(b => b[2] === 'SP').map(b => Date.parse(b[0] + 'Z'))) - 14 * 864e5);
+let bad = 0, plaene = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? 'ok     ' : 'FEHLER ') + t); };
+const cc = r => [...new Set([...r[5], ...r[6], r[7]].filter(Boolean))], pk = t => [...new Set([...t.s, ...(t.e || []), ...(t.bench || []), t.li].filter(Boolean))];
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
+
+// Konten, denen zu einem Team genau eine Karte fehlt, deren Banner feststeht: Sie steht im Plan und auf „Banner-Wert“
+const bald = new Set(S.upcoming(D, 'gl', NOW).filter(c => !c.est).map(c => c.id)), ohne = (ids, team) => { const weg = team.find(id => bald.has(id)); return [...ids, ...team].filter(id => id !== weg); };
+const GL = D.cc.gl.filter(x => x[1] !== 'L'), schwach = GL[Math.floor(GL.length * 0.6)], KONTEN = [], best = (a, wert) => a.sort((x, y) => wert(y) - wert(x))[0];
+const J = best(D.cc.jp.filter(x => x[1] !== 'L' && x[5].some(id => bald.has(id))), x => x[2]); if (J) KONTEN.push(['eine Karte fehlt zu einem Team aus Japan', ohne(cc(schwach), J[5].concat(cc(J)))]);
+const halb = (() => { for (const d of D.peak.def.filter(t => t.g === 1)) for (const a of D.peak.atk.filter(t => t.s.some(id => bald.has(id)))) { const O = ohne(pk(d), a.s.concat(pk(a))), u = S.overview(D, 'gl', new Set(O), NOW); if (u.def.best && !u.atk.best && u.atk.gains.length) return O; } return null; })();
+if (halb) KONTEN.push(['Abwehr da, für den Angriff fehlt noch jedes Team', halb]);
+const da = new Map(D.rel.chars.map(x => [x[0], x[1]])), T0 = NOW.toISOString(); KONTEN.push(['alle Karten, die es in Global gibt', Object.keys(D.cards).map(Number).filter(id => !da.has(id) || da.get(id) && da.get(id) <= T0)]);
+KONTEN.push(['nur ein Team aus Global', cc(GL[0])], ['noch kein Team', cc(GL[0]).slice(0, 4)]);
+
+const srv = http.createServer((q, r) => {
+  let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': mime[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+});
+const pz = v => { const r = Math.abs(v) >= 10 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100; return r; };
+(async () => {
+  await new Promise(f => srv.listen(0, '127.0.0.1', f)); const base = 'http://127.0.0.1:' + srv.address().port, b = await chromium.launch();
+  try {
+    await Promise.all(KONTEN.map(async ([was, O]) => {
+      const c = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US' }), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(String(e)));
+      await p.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.abort()); await p.clock.setFixedTime(NOW); await p.goto(base + '/legal/');
+      await p.evaluate(o => { localStorage.setItem('hfh:lang', 'en'); localStorage.setItem('hfh:own', JSON.stringify({ chars: o })); localStorage.setItem('hfh:konto:res', JSON.stringify({ t: Date.now(), res: { diamonds: 300000, spTickets: 0, pity: 0 } })); }, O);
+      const seite = async h => { await p.goto(base + '/me/index.html#' + h); await p.waitForFunction(h => { const e = document.querySelector('#pg-' + h); return e && e.innerText.length > 300; }, h); return p.evaluate(h => { const e = document.querySelector('#pg-' + h); return { text: e.innerText.replace(/\s+/g, ' '), plan: e._save ? JSON.parse(JSON.stringify(e._save)) : null, ov: e._plan ? JSON.parse(JSON.stringify(e._plan)) : null,
+        meta: [...e.querySelectorAll('.box')].map(x => x.innerText.replace(/\s+/g, ' ')).map(x => [x.match(/([\d.]+)% (?:holds|wins)/), x.match(/best meta team: ([\d.]+)%/)]).filter(x => x[0] && x[1]).map(x => [+x[0][1], +x[1][1]]),
+        karten: [...e.querySelectorAll('.ban .li')].map(x => ({ name: x.querySelector('.t b').lastChild.textContent.trim(), v: x.querySelector('.v').innerText.replace(/\s+/g, ' '), t: x.querySelector('.t small').innerText })) }; }, h); };
+      const plan = await seite('save'), ich = await seite('for-you'), ban = await seite('banners'), R = plan.plan, mies = [], zahl = s => (s.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+      if (Math.abs(ich.ov.base - R.cc.now.v) > 0.001) mies.push(`heute ${ich.ov.base} und ${R.cc.now.v}`);
+      let n = 0;
+      for (const k of ban.karten) { const x = R.cands.find(y => D.cards[y.id][0] === k.name); if (!x) continue; n++;
+        const soll = x.cc >= 1 ? pz(R.cc.now.v > 0 ? x.cc : x.ccRow.v) : 0, ist = /measured yet/.test(k.v) ? 0 : zahl(k.v)[0] || 0; if (Math.abs(soll - ist) > 0.051) mies.push(`${k.name}: Banner-Wert ${k.v}, Plan ${soll}`);
+        for (const [s, lab, d, row] of [['def', 'defense', x.pDef, x.pDefRow], ['atk', 'attack', x.pAtk, x.pAtkRow]]) { const m = k.t.match(new RegExp('Peak ' + lab + ' \\+?([\\d.]+)%( \\(first team)?')), will = d >= 1 ? pz(R.peak.now[s].v > 0 ? d : row.sc) : 0; if (Math.abs((m ? +m[1] : 0) - will) > 0.051 || m && !!m[2] !== !(R.peak.now[s].v > 0)) mies.push(`${k.name}: ${lab} ${m && m[0]}, Plan ${will}`); } }
+      // die eine Zeile auf der Übersicht
+      const zeile = (ich.text.match(/What to save for\? CC: (.*?) · Peak: (.*?) Full plan/) || []).slice(1);
+      if (zeile.length !== 2) mies.push('die Zeile „What to save for?“ fehlt');
+      else {
+        const [zc, zp] = zeile, pc = R.cc.plan, pp = R.peak.plan; if (pc.pick.length || pp.pick.length) plaene++;
+        if (pc.pick.length && !zahl(zc.replace(/^[^(]*/, '')).some(v => Math.abs(v - pz(R.cc.now.v > 0 ? pc.d : pc.v)) < 0.051)) mies.push(`CC ${zc}`);
+        if (!pc.pick.length && zc !== 'save') mies.push(`CC ${zc}`);
+        for (const [s, lab] of [['def', 'defense'], ['atk', 'attack']]) { const d = pp[s] - R.peak.now[s].v; if (!pp.pick.length || d < 0.05) { if (zp.includes(lab)) mies.push(`Peak ${zp}`); continue; }
+          const m = zp.match(new RegExp(lab + '(?:: first team,)? \\+?([\\d.]+)')), neu = !(R.peak.now[s].v > 0); if (!m || Math.abs(+m[1] - pz(neu ? pp[s] : d)) > 0.051 || neu !== /first team/.test(m[0])) mies.push(`Peak ${lab}: „${zp}“, Plan ${pp[s]} statt ${R.peak.now[s].v}`); }
+      }
+      // „bestes Team der Meta“ steht nur dort, wo es stärker ist als das eigene
+      for (const [eig, top] of ich.meta) if (!(top > eig)) mies.push(`bestes Meta-Team ${top} %, das eigene hat ${eig} %`);
+      if (/undefined|NaN|null/.test(ich.text + ban.text)) mies.push('undefined auf der Seite');
+      ok(!mies.length && !errs.length && n > 0, `${was}: ${n} Banner-Karten und die Zeile „${zeile.join(' · ').slice(0, 110)}“ wie im Plan ${mies.slice(0, 4).join(' | ')}${errs.slice(0, 2).join(' | ')}`); await c.close();
+    }));
+    ok(KONTEN.length === 5 && plaene >= 2, `alle fünf Konten ließen sich aus den Daten bauen (${KONTEN.length}), ${plaene} davon mit einem Plan`);
+  } finally { await b.close(); srv.close(); }
+  console.log(bad ? `\n${bad} Fehler` : '\nAlles ok'); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
