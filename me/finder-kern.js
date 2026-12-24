@@ -276,10 +276,12 @@
       return { cheer: HFH.cheerTeam(k.cheer || HFH.cheerDefault()), collLv: c.def || 0, collLvs: c.lv || {}, collAuto: HFH.collAutoFrom(wer), collScan: !!c.scan, bondStars: stern };
     }
     const seedOf = i => 1000 + i * 7919;   // dieselben Startwerte wie auf der CC-Seite
-    const punkte = (reg, t, b, i) => new HFH.Sim(D, t, Object.assign(HFH.defaultCC(), { oppSpecialty: BOSS[b], region: reg }), seedOf(i), {}).run().score;
+    const match = (reg, t, b, i) => new HFH.Sim(D, t, Object.assign(HFH.defaultCC(), { oppSpecialty: BOSS[b], region: reg }), seedOf(i), {}).run();
     // n Matches ab dem i-ten Startwert. Der Simulator verändert das Team beim Spielen, darum jedes Mal eine frische Kopie
-    const spielen = (reg, t, b, von, n) => { const s = JSON.stringify(t), o = []; for (let i = 0; i < n; i++) o.push(punkte(reg, JSON.parse(s), b, von + i)); return o; };
-    return { team, spielen, skills, kontoWerte };
+    const spielen = (reg, t, b, von, n) => { const s = JSON.stringify(t), o = []; for (let i = 0; i < n; i++) o.push(match(reg, JSON.parse(s), b, von + i).score); return o; };
+    // Wie viel vom Ergebnis der Hauptangreifer selbst macht (0 bis 1), im Schnitt über n Matches
+    const anteil = (reg, t, b, n) => { const s = JSON.stringify(t); let er = 0, alle = 0; for (let i = 0; i < n; i++) for (const p of match(reg, JSON.parse(s), b, i).per) { alle += p.power; if (p.id === t.attackRest) er += p.power; } return alle ? er / alle : 0; };
+    return { team, spielen, anteil, skills, kontoWerte };
   }
 
   // mulberry32: gleicher Startwert, gleiche Folge

@@ -36,11 +36,11 @@ const auf = {
   klettern: ({ m, seed, x }) => { const { a, F, K, O, W, lv, A } = S; return F.klettern(K, O, W, x || F.anfang(K, A, m, a.b, F.zufall(seed)), lv, A); },
   umfeld: ({ x, n }) => { const { F, K, O, W, lv, A } = S; return F.umfeld(K, O, W, x, lv, A, n); },
   spielen: ({ x, team, von, n }) => S.B.spielen(S.a.reg, team || S.team(x), S.a.b, von, n),
-  // fertiges Team für den Simulator, dazu je Spieler Potential-Sets und Memory zum Lesen
+  // fertiges Team für den Simulator, dazu je Spieler Potential-Sets und Memory zum Lesen und was der Hauptangreifer allein ausmacht
   team({ x }) {
     const t = S.team(x), D = self.HFH.DATA, r = ['', 'I', 'II', 'III', 'IV', 'V'];
     const zeug = [...Object.values(t.slots), ...t.bench, t.libero].map(p => { const m = p.memory && D.memById[p.memory.id], q = p.pot; return { id: p.id, sets: q ? [q.set4, q.set2].filter(Boolean).join(' + ') : '', mem: m ? `${m.name} ${r[+p.memory.lv || 1]}` : '' }; });
-    return { team: t, zeug, pruef: pruefstand(t) };
+    return { team: t, zeug, pruef: pruefstand(t), anteil: S.B.anteil(S.a.reg, t, S.a.b, 8) };
   }
 };
 onmessage = async e => {
