@@ -163,6 +163,8 @@ const CASES = [
   [["I need Korai build", "I can't get Korai's ult to work", "Korai doesn't have Kenma's speed", "Ich kriege Korai nicht geblockt", "Ich bekomme Korai nicht zum Laufen", "Ich habe Korai nicht gelevelt", "I can't get Korai to work", "I have all cards but Korai is weak",
     "Everyone but Korai scores", "Why is there no Korai build", "I don't have a Korai build yet", "Ich habe keinen Korai Build", "I missed Korai, when does he return"], {}, [KORAI, NOKORAI, SUBST]],
   [["I have Korai, I don't have Kenma", "What to do against Korai, I don't have Kenma"], { 1: [KENMA] }, [KORAI]], [["I don't have Term-End Lev", "team without Term-End Lev"], { 1: [LEV] }], [["Ich habe Kenma Term-End nicht"], { 1: [KENMA] }],
+  [["I don't have Korai on my account, who can replace him?", "I have everyone but Korai", "all cards but Korai", "I pulled everyone except Korai", "Ich habe alle Karten außer Korai", "Ich habe Korai nicht, reicht auch Kenma?", "Ich habe Korai nicht, geht auch ein SSR?"], { 2: [KORAI, NOKORAI] }],
+  [["I don't have Korai on R4", "Ich habe Korai nicht auf R4", "Ich habe Korai nicht verbessert", "Everyone except Korai scores"], {}, [KORAI, NOKORAI, SUBST]],
   [["returning player, replacement for Korai", "replacement for Korai to return the serve", "Ich bin zurück im Spiel und habe Korai nicht"], { 1: [KORAI] }], [["cards you can't get", "Welche Karten kann man nicht bekommen"], {}, [SUBST]],
   // Die Teams ohne Korai gelten für Global und CC: im Peak (auch "pvp", "arena") und für Japan steht der Ersatz allein vorn
   [["pvp team without Korai", "arena team without Korai", "jp cc team without Korai", "best team without Korai vs Block japan"], { 1: [KORAI] }, [NOKORAI]], [["best cc team without Korai, global or japan", "best team without Korai vs Block"], { 2: [KORAI, NOKORAI] }],
@@ -178,7 +180,7 @@ const CASES = [
   [["full skill explained", "what does full skill mean"], { 2: [R(FUNDE.get("copies-per-resonance"))] }],
   // Ein "pass" ist im Volleyball auch die Annahme
   [["which pass is best", "Welcher Pass ist der beste?", "what is the best pass to get", "which pass should I get first", "best battle pass"], { 1: ["Real-money packs"] }],
-  [["who has the best pass", "which player has the best pass", "best first pass"], {}, ["Real-money packs"]], [["is the pass worth it", "is the battle pass worth it", "is the volleyball pass worth it", "best pack to buy", "which pack should I buy first", "lohnt sich der Pass"], { 1: ["Real-money packs"] }],
+  [["who has the best pass", "which player has the best pass", "best first pass"], {}, ["Real-money packs"]], [["is the pass worth it", "is the battle pass worth it", "is the volleyball pass worth it", "Is the volleyball pack worth it?", "best volleyball bundle to buy", "What should I buy first, pass or packs?", "best pack to buy", "which pack should I buy first", "lohnt sich der Pass"], { 1: ["Real-money packs"] }],
   // Zerlegen und Hochziehen: Potentials, Memorys und Karten haben je einen eigenen Eintrag
   [["dismantle potentials", "should I dismantle potentials", "Potentials zerlegen", "potential level cost", "upgrade potentials cost", "how much essence to max a potential"], { 1: [R(FUNDE.get("potential-costs"))] }], [["dismantle memories"], { 1: [R(FUNDE.get("card-reset"))] }],
   [["memory level cost", "level up memory cost", "cost to level memory", "how much gold to level memories", "memory leveln kosten", "is it expensive to max a memory", "Wie viel Gold kostet es, Memorys zu leveln?"], { 1: [R(FUNDE.get("memory-costs"))] }],

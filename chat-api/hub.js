@@ -55,9 +55,11 @@ const RANKQ = /\b(ranks?|ranking|rangliste|tiers?|tierlist|tierliste|top)\b/;
 // "Who besides Bokuto cleanses debuffs?", "Wer außer Kita heilt?": Gesucht sind die anderen, der Name würde nur seine eigenen Einträge holen. Weg fallen das
 // Wort und die Karten dahinter; steht dort keine Karte, der Rest der Frage ("Who can heal besides the libero?"), wenn davor schon steht, worum es geht
 const BESIDES = /^(besides|except|excluding|ausser)$/, BETWEEN = /^(the|my|for|from|der|die|das|den|dem|mein\w*|and|or|und|oder)$/;
+// "Ich habe alle außer Korai": Gefragt ist gerade nach dem, der fehlt (lacks)
+const ALLBUT = "(?:have|got|own|pulled|hab\\w*|besitz\\w*) (?:\\S+ ){0,2}?(?:every(?:one|body|thing)|all|alles?) (?:\\S+ )?(?:but|except|besides|ausser|bis auf)", HAVEALL = new RegExp(`\\b${ALLBUT}\\b`);
 function without(H, q) {
   const w = q.split(/\s+/).filter(Boolean), two = (k) => /^(other|apart|aside)$/.test(w[k]) && /^(than|from)$/.test(w[k + 1] || "");
-  const i = w.findIndex((t, k) => BESIDES.test(t) || two(k)); if (i < 0) return q;
+  const i = w.findIndex((t, k) => BESIDES.test(t) || two(k)); if (i < 0 || HAVEALL.test(q)) return q;
   const from = i + (two(i) ? 2 : 1), says = (l) => l.some((t) => !STOP.has(t) && !LISTW.has(t));
   let j = from, named = false;
   for (; j < w.length; j++) { const t = bare(H, w[j]); if (H._names.has(t) || RARW.has(t)) named = true; else if (!BETWEEN.test(t) && !ALIASES[t] && !H._cards.some((p) => p.v.includes(t))) break; }
@@ -105,7 +107,7 @@ const START = [
   // "soll ich Diamanten kaufen": Echtgeld, nicht die Läden im Spiel. "what should I buy with diamonds" fragt nach den Läden
   { ask: /\b(buy(ing)?|purchas(e|ing)|top ?up|recharg\w*)\b (\S+ ){0,2}(diamonds?|dias?)\b|\bdiamant(en)? (\S+ ){0,1}(kaufen|kauf|aufladen)\b|\b(kaufe?|kaufen) (\S+ ){0,2}diamanten\b/, not: /\b(with|using|for|mit|fur|von)\b (\S+ ){0,2}(diamonds?|diamanten)\b|\b(stamina|ausdauer|energy|energie|exp|gold|tickets?|packs?|pakete?)\b/, want: [["Real-money packs", 40]] },
   // "what should I buy first": Läden und Pakete, kein Banner. Ein "pass" ist im Volleyball auch die Annahme ("who has the best pass"). "which SP should I buy" bleibt eine Frage nach der Karte
-  { ask: /\b(packs?|pakete?|bundles?|pass(es)?)\b.*\b(buy\w*|kauf\w*|first|zuerst|worth|lohn\w*|best\w*)\b|\b(buy\w*|kauf\w*|worth|lohn\w*|best\w*)\b.*\b(packs?|pakete?|bundles?|pass(es)?)\b/, not: /\b(who|whom|whose|wer|wen|wem|players?|spieler\w*|cards?|karten?|characters?|charakter\w*|setters?|liberos?|teams?|receiv\w*|first pass|volleyball(?! pass))\b/,
+  { ask: /\b(packs?|pakete?|bundles?|pass(es)?)\b.*\b(buy\w*|kauf\w*|first|zuerst|worth|lohn\w*|best\w*)\b|\b(buy\w*|kauf\w*|worth|lohn\w*|best\w*)\b.*\b(packs?|pakete?|bundles?|pass(es)?)\b/, not: /\b(who|whom|whose|wer|wen|wem|players?|spieler\w*|cards?|karten?|characters?|charakter\w*|setters?|liberos?|teams?|receiv\w*|(?<!\b(?:buy|get|kaufen) )first pass(?! or\b)|volleyball(?! (?:pass(?:es)?|packs?|pakete?|bundles?)\b))\b/,
     say: /^(packs?|pakete?|bundles?|pass(es)?|battle|monthly|premium|season|weekly|volleyball|themed|buy\w*|kauf\w*|first|zuerst|worth|lohn\w*|money|geld|real|echt\w*|shops?)$/, want: [["Real-money packs", 96], ["Checked rule: Which shops are there", 60]] },
   { ask: /\b(buy\w*|purchas\w*|kauf\w*)\b/, not: /\b(who|whom|wen|wer|packs?|pakete?|bundles?|pass(es)?)\b/, say: /^(buy\w*|purchas\w*|kauf\w*|first|zuerst|worth|lohn\w*|money|geld|shops?|stores?|laden|items?|sachen|dinge)$/, want: [["Checked rule: Which shops are there", 120], ["Real-money packs", 92]] },
   // "max level of an SP", "Ab welchem Level bekommt man 6 Sterne": „max“ und „level“ stehen in vielen Einträgen
@@ -176,13 +178,15 @@ const HAPPENS = /\b(?:find\w*|fand\w*)\b.*\bstatt(?=$| (?:oder|und|am|im|in|um|h
 // "Ich habe Korai, aber er trifft nicht"). Darum steht in der Frage für jede genannte Karte ein Zeichen: @ für die geprüfte, # für die anderen
 const NEG = "(?:do not|don t|dont|did not|didn t|didnt|never|haven t|havent|have not|can t|cant|cannot|couldn t|could not)", OWN = "(?:have|own|got|get|gotten|pull(?:ed)?|obtain(?:ed)?)", SMALL = "(?:(?:even|currently|yet|really|actually|still|ever|seem to|manage to) )?";
 const HAVE = "(?:hab\\w*|hat|hast|besitz\\w*)", GET = "(?:hab\\w*|hat|hast|besitz\\w*|krieg\\w*|bekomm\\w*)", NOT = "(?:(?:leider|noch|gar|immer|einfach|uberhaupt|auch|halt|eben|bisher|aktuell|momentan) )*(?:nicht|nich|nie)";
-// THIS = die Karte selbst, nicht etwas von ihr ("Korai's ult", "no Korai build"). ENDS: Hinter "Ich habe Korai nicht" darf nichts stehen, was er doch hat ("nicht gelevelt", "nicht zum Laufen")
+// THIS = die Karte selbst, nicht etwas von ihr ("Korai's ult", "no Korai build"). HAS: Danach steht, was sie nicht kann, er hat sie also ("nicht gelevelt", "nicht zum Laufen", "to work", "on R4")
 const ART = "(?:(?:a|an|the|my|any|of|both|either|having|card|den|die|der|einen?|meine\\w*|karte|ich|really|wirklich|unbedingt) )*", ITS = "s|builds?|guides?|tipps?|tips?|stats?|info\\w*|videos?|help|hilfe|event\\w*", THIS = `@(?! (?:${ITS})\\b)`;
-const NOTOWN = new RegExp(`\\b${NEG} ${SMALL}${OWN}\\b`), ENDS = "(?=$| (?:[@#]|und|aber|oder|also|mehr|wen|wer|was|welche\\w*|wie|wo|wann|weil|da|dann|jetzt|gerade|dafur|statt\\w*|kann|soll\\w*|muss|gibt|brauch\\w*|ist|im (?:team|konto|account)|in mein\\w*|auf mein\\w*|bekommen|gekriegt|gezogen|gepullt|erhalten)\\b)";
-const GONE = new RegExp([`\\b(?:without|missing|lack\\w*|no|neither|(?:i|we) (?:skipped|missed)|(?:have|got|own|hab\\w*|besitz\\w*) (?:\\S+ ){0,3}?(?:except|besides|ausser|bis auf)|ohne|kein\\w*|weder) ${ART}${THIS}`,
+const NOTOWN = new RegExp(`\\b${NEG} ${SMALL}${OWN}\\b`), AT = "(?:r ?\\d|level|lvl|max\\w*|\\d+)";
+const HASDE = `(?! (?:(?!gezogen|gepullt|gekriegt|gehabt|geht|gehen|gern|gerade|genau|gegen)ge\\w+|zum|zur|richtig|stark|gut|hoch\\w*|besiegt|down|weg|klein|ver\\w+t|level\\w*|max\\w*|auf ${AT})\\b)`, HASEN = `(?! (?:to|past|teams?|level\\w*|max\\w*|built|working|blocked|high|enough|(?:at|on|up to) ${AT})\\b)`;
+const GONE = new RegExp([`\\b(?:without|missing|lack\\w*|no|neither|(?:i|we) (?:skipped|missed)|ohne|kein\\w*|weder) ${ART}${THIS}`,
+  `(?:\\b${ALLBUT}|^(?:every(?:one|body|thing)|all|alles?) (?:\\S+ )?(?:but|bis auf)) ${ART}${THIS}(?=$| (?:and|so|who|what|wen|wer|was|und|yet|now|jetzt|can|how|[@#])\\b)`,
   `\\b(?:need|brauch\\w*) ${ART}${THIS}(?! teams?\\b)`, "@ (?:\\S+ ){0,2}?(?:fehlt|fehlen|missing|necessary|required|mandatory|essential|must(?: |-)?have|notig|notwendig|pflicht|unverzichtbar)\\b", `\\bfehl(?:t|en) (?:mir |uns )?${ART}${THIS}`,
-  `(?<![@#] )\\b(?:${NEG}|doesn t|does not|hasn t|has not) ${SMALL}${OWN} ${ART}${THIS}(?! (?:to|at|on|up|past|teams?|level\\w*|max\\w*|built|working|blocked|high|enough)\\b)`, `@ (?:i|we|you|they) ${NEG} ${SMALL}${OWN}\\b(?! ${ART}[@#])`,
-  `\\b${GET} (?:ich |wir |du |man )?${ART}@ ${NOT}\\b${ENDS}`, `@ ${GET} (?:ich|wir|du|man) ${NOT}\\b${ENDS}`, `@ ${NOT} (?:${GET}|gezogen)\\b`].join("|"));
+  `(?<![@#] )\\b(?:${NEG}|doesn t|does not|hasn t|has not) ${SMALL}${OWN} ${ART}${THIS}${HASEN}`, `@ (?:i|we|you|they) ${NEG} ${SMALL}${OWN}\\b(?! ${ART}[@#])`,
+  `\\b${GET} (?:ich |wir |du |man )?${ART}@ ${NOT}\\b${HASDE}`, `@ ${GET} (?:ich|wir|du|man) ${NOT}\\b${HASDE}`, `@ ${NOT} (?:${GET}|gezogen)\\b`].join("|"));
 function lacks(H, q, asked) {
   const cards = H._cards.filter((p) => asked.some((a) => p.who.includes(a))), t = q.split(/[\s-]+/), runs = []; // auch "Term-End Lev"
   const name = (w) => w && cards.some((p) => p.who.includes(bare(H, w))), more = (w) => w && ((RARW.has(w) && w.length > 1) || cards.some((p) => p.v.includes(w) || (ALIASES[w] && words(ALIASES[w]).join(" ") === p.v.join(" "))));
