@@ -2,7 +2,7 @@
 // Browser, Datenbank und die Apps im Rahmen: Sie halten ihren Stand im Speicher und schreiben ihn bei jeder Änderung ganz zurück, wie die echten.
 // Geprüft wird: Keine Änderung verschwindet still, Gelöschtes bleibt weg, nichts landet im falschen Konto, am Ende zeigen alle Geräte dasselbe.
 //   node tools/acct/abgleich-geraete-test.mjs [Hub-Ordner]                 alles, etwa 20 Sekunden
-//   node tools/acct/abgleich-geraete-test.mjs <Hub-Ordner> lauf <Startwert> [alt]   ein Zufallslauf mit seinem Ablauf (alt = mit einem Gerät früherer Fassung)
+//   node tools/acct/abgleich-geraete-test.mjs <Hub-Ordner> lauf <Startwert> [alt|konten]   ein Zufallslauf mit seinem Ablauf (alt = mit einem Gerät früherer Fassung, konten = mit mehreren Spielkonten)
 import vm from "node:vm";
 import fs from "node:fs";
 import path from "node:path";
@@ -45,6 +45,7 @@ const FRUEHER = new vm.Script(`(() => { ${HASH}
 const spieler = (id, lv = 80) => id ? { id, lv, skill: { S1: 1, S2: 1, S3: 1, S4: 1 }, memory: null } : null;
 const ccTeam = (...ids) => ({ slots: Object.fromEntries([1, 2, 3, 4, 5, 6].map((n, i) => [n, spieler(ids[i])])), libero: null, bench: [], coach: { id: null, target: "random" }, setterSlot: "auto" });
 const profil = () => ({ teams: [1, 2, 3, 4].map(i => ({ name: "Team " + i, team: ccTeam() })), cur: 0, roster: {}, cheer: { 1: 0, 2: 0 }, coll: { def: 0, lv: {} }, bstar: {}, coachCfg: {}, coaches: [] });
+const ohneCur = t => J(parse(t), (k, v) => k === "cur" ? undefined : v);
 const APPS = {   // was die Apps beim Laden lesen und bei jeder Änderung ganz schreiben
   wiki: { [TB]: () => ({ cur: 0, list: [{ name: "Team 1", slots: {}, libero: null, bench: {}, coach: null }] }) },
   cc: { [CC]: () => ({ mine: profil(), lab: profil(), best: { teams: [], fest: "b".repeat(300) } }), "hfh-cc-sim-v1:teamName": () => "Team 1", "hfh-cc-sim-v1:runs": () => 100 }
@@ -55,10 +56,12 @@ async function welt() {
   const W = { raw, count, anfragen: [], sicherungen: [], geraete: [] };
   const ruf = async (tok, url, o = {}) => { offen++; try { return await onRequest({ env, request: new Request(SITE + url, { method: o.method || "GET", body: o.body, headers: { ...o.headers, ...(o.body && { "content-length": String(Buffer.byteLength(o.body)) }), cookie: "hfh_s=" + tok, origin: SITE } }) }); } finally { offen--; } };
   const ruhe = async () => { for (let i = 0; i < 4; i = offen ? 0 : i + 1) await new Promise(r => setImmediate(r)); };
-  const spaeter = (f, ms, tab, wieder) => { jobs.push({ id: ++nr, t: uhr + Math.max(1, ms || 0), f, tab, ms: wieder && Math.max(1, ms) }); return nr; }, drop = id => { const i = jobs.findIndex(j => j.id === id); if (i >= 0) jobs.splice(i, 1); };
+  const spaeter = (f, ms, tab, wieder, meldung) => { jobs.push({ id: ++nr, nach: nr, t: uhr + Math.max(1, ms || 0), f, tab, ms: wieder && Math.max(1, ms), meldung }); return nr; }, drop = id => { const i = jobs.findIndex(j => j.id === id); if (i >= 0) jobs.splice(i, 1); };
   W.warte = async ms => { const ziel = uhr + ms; await ruhe();
-    for (;;) { let j = null; for (const x of jobs) if (!(x.tab && x.tab.starr) && (!j || x.t < j.t || x.t === j.t && x.id < j.id)) j = x; if (!j || j.t > ziel) break;
-      uhr = Math.max(uhr, j.t); if (j.ms) j.t = uhr + j.ms; else jobs.splice(jobs.indexOf(j), 1); if (!j.tab || j.tab.lebt) { j.f(); await ruhe(); } else drop(j.id); }
+    const vor = (x, j) => !j || x.t < j.t || x.t === j.t && x.nach < j.nach;
+    for (;;) { let j = null; for (const x of jobs) if (!(x.tab && x.tab.starr) && vor(x, j)) j = x; if (!j || j.t > ziel) break;
+      if (j.tab && !j.meldung && !j.dran) { let m = null; for (const x of jobs) if (x.meldung && x.tab === j.tab && vor(x, m)) m = x; if (m) { Object.assign(j, { t: m.t, nach: m.nach + 0.5, dran: true }); continue; } }   // beschäftigt: ein Wecker kommt erst zwischen zwei Meldungen dran
+      uhr = Math.max(uhr, j.t); if (j.ms) Object.assign(j, { t: uhr + j.ms, nach: j.id, dran: false }); else jobs.splice(jobs.indexOf(j), 1); if (!j.tab || j.tab.lebt) { j.f(); await ruhe(); } else drop(j.id); }
     uhr = ziel; };
   W.nutzer = (uid, created = 1) => raw.prepare(`INSERT INTO users (id, name, avatar, created, seen) VALUES (?, 'Test', '', ?, 1)`).run(uid, created);
   W.konto = (k, uid = U1) => raw.prepare(`SELECT v FROM items WHERE uid = ? AND k = ?`).get(uid, k)?.v ?? null;
@@ -67,12 +70,13 @@ async function welt() {
   W.auto = () => W.sicherungen.filter(b => b.label.startsWith("⇄"));   // die legt der Abgleich an, wenn zwei Geräte dasselbe geändert haben
   await ruf("x".repeat(40), "/api/acct/me"); W.nutzer(U1); W.nutzer(U2);
 
-  W.geraet = async (name, { geht = 0, sprache = "de", uid = U1, frueher = false, platz = 5e6, daten = {}, apps = ["wiki", "cc"], antwort = "acc", auf = true } = {}) => {
-    const M = new Map(Object.entries(daten)), G = { name, M, tabs: [], netz: true, hin: 0, her: 0, verliert: 0, doppelt: 0, antwort, frueher, platz, hinweise: [], fragen: [], apps };
+  W.geraet = async (name, { geht = 0, sprache = "de", uid = U1, frueher = false, platz = 5e6, daten = {}, apps = ["wiki", "cc"], antwort = "acc", auf = true, traege = 0, schutz = false } = {}) => {
+    const M = new Map(Object.entries(daten)), G = { name, M, tabs: [], netz: true, hin: 0, her: 0, verliert: 0, doppelt: 0, antwort, frueher, platz, hinweise: [], fragen: [], apps, traege, schutz };
     const belegt = () => { let n = 0; for (const [k, v] of M) n += k.length + v.length; return n; };
-    // von = das Dokument, das schreibt: Der Browser meldet eine Änderung allen anderen Dokumenten, in jedem Tab
+    // von = das Dokument, das schreibt: Der Browser meldet eine Änderung allen anderen Dokumenten, in jedem Tab. traege = so viele Millisekunden braucht ein
+    // Tab für jede Meldung. Im Speicher steht dann schon der letzte Stand, während er noch die erste hört: Wie in Chrome, wenn er gerade beschäftigt ist
     G.setze = (k, v, von) => { const vorher = M.get(k) ?? null; if (v !== null) v = String(v); if (v === vorher) return; if (v === null) M.delete(k); else { M.set(k, v); if (belegt() > G.platz) { if (vorher === null) M.delete(k); else M.set(k, vorher); throw new Error("QuotaExceededError"); } }
-      for (const t of G.tabs) for (const d of t.dokumente()) if (d !== von) setImmediate(() => { for (const f of d.hoert) f({ key: k, oldValue: vorher, newValue: v }); }); };
+      for (const t of G.tabs) { const wann = G.traege && (t.frei = Math.max(t.frei || 0, uhr) + G.traege); for (const d of t.dokumente()) if (d !== von) { const sag = () => { for (const f of d.hoert) f({ key: k, oldValue: vorher, newValue: v }); }; if (wann) spaeter(sag, wann - uhr, t, false, true); else setImmediate(sag); } } };
     G.anmelden = async u => { G.uid = u; G.tok = (name + u + ++nr).replace(/\W/g, "").padEnd(40, "s"); raw.prepare(`INSERT INTO sessions (th, uid, created, expires) VALUES (?, ?, 1, 9e15)`).run(await sha256(G.tok), u); };
     G.auf = async () => { const T = await tab(G); G.tabs.push(T); await T.start(); return T; };
     Object.defineProperty(G, "tab", { get: () => G.tabs.find(t => t.sichtbar) || G.tabs[0] });
@@ -80,7 +84,7 @@ async function welt() {
     if (uid) await G.anmelden(uid); W.geraete.push(G); if (auf) await G.auf(); return G;
   };
   async function tab(G) {
-    const T = { lebt: true, sichtbar: true, starr: false, rahmen: {} }, shell = { hoert: [] }, on = {}, doc = {}, wach = [];
+    const T = { G, lebt: true, sichtbar: true, starr: false, rahmen: {} }, shell = { hoert: [] }, on = {}, doc = {}, wach = [];
     T.dokumente = () => [shell, ...Object.values(T.rahmen).map(r => r.contentDocument)];
     const el = () => { const e = { style: {}, dataset: {}, isConnected: true, classList: { s: new Set(), add(x) { this.s.add(x); }, remove(x) { this.s.delete(x); }, toggle() {}, contains(x) { return this.s.has(x); } }, addEventListener() {}, setAttribute() {}, appendChild() {}, remove() {}, focus() {},
       set innerHTML(h) { this.html = h; if (this.id === "acctToast") G.hinweise.push(h.replace(/<button[^]*$/, "").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"')); }, get innerHTML() { return this.html || ""; }, querySelector: q => q === "[data-c]" ? null : el(),
@@ -100,7 +104,7 @@ async function welt() {
       let r = body && W.lehntAb?.test(url) ? new Response('{"error":"too_big"}', { status: 413, headers: { "content-type": "application/json" } }) : await ruf(tok, url, o); if (W.sag) { const a = await r.clone().json().catch(() => ({})), z = v => [...nummern(v)].map(x => x % 1000).join("."); W.sag(`    ${G.name} ${G.tabs.indexOf(T) + 1} ${o.method || "GET"} ${url.slice(10).replace(/&uid=\w+|&dev=\w+/g, "")} ${body?.items ? `ab ${body.since} Nr. ${body.n}: ` + body.items.map(i => i.k.slice(-8) + " " + (i.v === null ? "weg" : z(i.v))).join(", ") : ""} → ${r.status} Stand ${a.rev} ${a.ok === false ? "abgelehnt " : ""}${(a.items || []).map(i => i.k.slice(-8) + " " + (i.v === null ? "weg" : z(i.v))).join(", ")}`); }
       if (G.doppelt > 0) { G.doppelt--; r = await ruf(tok, url, o); }
       if (G.verliert > 0) { G.verliert--; throw new TypeError("Failed to fetch"); }
-      await dauert(G.her); if (!T.lebt) return nie;
+      await dauert(W.bremse?.(T, url) ?? G.her); if (!T.lebt) return nie;
       if (T.starr) await new Promise(f => wach.push(f));   // ein weggelegtes Handy bekommt die Antwort erst, wenn es wieder da ist
       return r;
     };
@@ -112,9 +116,10 @@ async function welt() {
     w.window = w; T.w = w;
     // Eine App im Rahmen: liest beim Laden ihren Stand, ändert ihn im Speicher und schreibt ihn ganz zurück
     const lade = app => { const f = T.rahmen["panel-" + app] ||= { id: "panel-" + app, tagName: "IFRAME" }, d = { hoert: [], app: {} }; f.contentDocument = d; f.contentWindow = { document: d, addEventListener: (t, h) => { if (t === "storage") d.hoert.push(h); } };
-      for (const k in APPS[app]) d.app[k] = parse(G.M.get(k) ?? null) || APPS[app][k](); d.schreib = () => { for (const k in d.app) G.setze(k, J(d.app[k]), d); }; for (const h of doc.load || []) h({ target: f }); };
+      for (const k in APPS[app]) d.app[k] = parse(G.M.get(k) ?? null) || APPS[app][k](); if (app === "cc") d.konten = parse(G.M.get(KONTEN) ?? null) || { cur: "a1", list: [{ id: "a1", name: "" }], data: {} }; d.schreib = () => { for (const k in d.app) G.setze(k, J(d.app[k]), d); };
+      if (app === "cc" && G.schutz) d.hoert.push(e => { if ((e.key === CC || e.key === KONTEN) && e.newValue && ohneCur(e.newValue) !== ohneCur(e.oldValue)) d.fremd = true; }); for (const h of doc.load || []) h({ target: f }); };
     T.app = app => T.rahmen["panel-" + app].contentDocument; T.lade = lade;
-    T.neuLaden = () => { T.geladen = (T.geladen || 0) + 1; for (const id in T.rahmen) spaeter(() => lade(id.slice(6)), 150, T); };
+    T.neuLaden = () => { T.geladen = (T.geladen || 0) + 1; for (const id in T.rahmen) { const dran = () => T.frei > uhr ? spaeter(dran, T.frei - uhr, T) : lade(id.slice(6)); spaeter(dran, 150, T); } };   // erst was schon wartet, dann die neue Seite
     T.start = async () => { (G.frueher ? FRUEHER : CODE).runInContext(vm.createContext(w)); await ruhe(); for (const a of G.apps) lade(a); await ruhe(); };
     const sicht = async () => { for (const f of doc.visibilitychange || []) f(); await ruhe(); };
     T.weg = async starr => { if (!T.sichtbar) return; T.sichtbar = false; await sicht(); T.starr = !!starr; };
@@ -131,25 +136,35 @@ async function welt() {
 // noch da sein: im Konto oder, wenn zwei Geräte dasselbe geändert haben, in einer Sicherung.
 let marke = 900000000;
 const frisch = (B, alt) => { const m = ++marke; if (alt) B.lebt.delete(alt); B.lebt.add(m); return m; };
-const buch = () => ({ lebt: new Set(), tot: new Set() });
+const buch = () => ({ lebt: new Set(), tot: new Set(), wo: new Map() });   // wo: in welchem Spielkonto (Name) eine Marke entstand
+const imCC = T => { if (T.app("cc").fremd) T.lade("cc"); return T.app("cc"); };   // hat er gehört, dass ein anderes Fenster gespeichert hat, lädt der erste Klick ihn neu (foreign in cc/index.html)
+const offen = d => d.konten.list.find(a => a.id === d.konten.cur).name;   // Name des Spielkontos, das der CC-Simulator gerade zeigt
 const auf = {   // T = Tab, B = Buch
   tbNeu: async (T, B, name) => { const d = T.app("wiki"), m = frisch(B); d.app[TB].list.push({ name: name || "Team " + (d.app[TB].list.length + 1), slots: { 1: { id: m } }, libero: null, bench: {}, coach: null }); d.schreib(); await null; return m; },
   tb: async (T, B, i, f) => { const d = T.app("wiki"), t = d.app[TB].list[i]; f(t); d.schreib(); await null; },
   tbTausch: async (T, B, i) => { const d = T.app("wiki"), t = d.app[TB].list[i], m = frisch(B, t.slots[1]?.id); t.slots[1] = { id: m }; d.schreib(); await null; return m; },
   tbWeg: async (T, B, i) => { const d = T.app("wiki"), [t] = d.app[TB].list.splice(i, 1), m = t.slots[1]?.id; if (m) { B.lebt.delete(m); B.tot.add(m); } d.app[TB].cur = 0; d.schreib(); await null; return m; },
-  cc: async (T, B, i, slot = 1) => { const d = T.app("cc"), p = d.app[CC].mine, t = p.teams[i].team, m = frisch(B, t.slots[slot]?.id); t.slots[slot] = spieler(m); p.cur = i; d.schreib(); await null; return m; },
-  ccStufe: async (T, B, id) => { const d = T.app("cc"), p = d.app[CC].mine, m = frisch(B, p.roster[id]?.lv > 9e8 ? p.roster[id].lv : 0); p.roster[id] = spieler(id, m); for (const t of p.teams) for (const s in t.team.slots) if (t.team.slots[s]?.id === id) t.team.slots[s].lv = m; d.schreib(); await null; return m; },
-  ccNeu: async (T, B) => { const d = T.app("cc"), p = d.app[CC].mine, m = frisch(B); p.teams.push({ name: "Team " + (p.teams.length + 1), team: ccTeam(m) }); d.schreib(); await null; return m; },
+  cc: async (T, B, i, slot = 1) => { const d = imCC(T), p = d.app[CC].mine, t = p.teams[i].team, m = frisch(B, t.slots[slot]?.id); B.wo.set(m, offen(d)); t.slots[slot] = spieler(m); p.cur = i; d.schreib(); await null; return m; },
+  ccStufe: async (T, B, id) => { const d = imCC(T), p = d.app[CC].mine, m = frisch(B, p.roster[id]?.lv > 9e8 ? p.roster[id].lv : 0); B.wo.set(m, offen(d)); p.roster[id] = spieler(id, m); for (const t of p.teams) for (const s in t.team.slots) if (t.team.slots[s]?.id === id) t.team.slots[s].lv = m; d.schreib(); await null; return m; },
+  ccNeu: async (T, B) => { const d = imCC(T), p = d.app[CC].mine, m = frisch(B); B.wo.set(m, offen(d)); p.teams.push({ name: "Team " + (p.teams.length + 1), team: ccTeam(m) }); d.schreib(); await null; return m; },
+  // ein anderes Spielkonto im CC-Simulator öffnen, auf Wunsch ein neues: Dabei schreibt er mehrmals kurz hintereinander (dort addAccount und switchAccount)
+  konto: async (T, neu, name) => { const d = imCC(T), A = d.konten, P = d.app[CC], ab = () => T.G.setze(KONTEN, J(A), d); let id = A.list.map(a => a.id).find(x => x !== A.cur); d.schreib();
+    if (neu || !id) { id = "a" + (A.list.length + 1); while (A.list.some(a => a.id === id)) id += "x"; A.list.push({ id, name: name || "Account " + (A.list.length + 1) }); A.data[id] = profil(); ab(); d.schreib(); }
+    A.data[A.cur] = P.mine; P.mine = A.data[id]; delete A.data[id]; A.cur = id; d.schreib(); ab(); await null; return id; },
   frei: async (T, k, f) => { const G = T.G; G.setze(k, J(f(parse(G.M.get(k) ?? null))), null); await null; }   // liest vor dem Schreiben frisch: Meine Karten, Angepinntes
 };
 const nummern = t => new Set([...String(t).matchAll(/9\d{8}/g)].map(m => +m[0]));
 const imKonto = (W, uid) => nummern(W.alles(uid).map(x => x.v).join(" ")), gesichert = W => nummern(J(W.sicherungen));
 const fehlt = (W, B, uid) => { const a = imKonto(W, uid), b = gesichert(W); return [...B.lebt].filter(m => !a.has(m) && !b.has(m)); };
+// Steht eine Marke in einem anderen Spielkonto als dem, in dem sie entstand?
+const verirrt = (W, B) => { const p = parse(W.konto(CC)), a = parse(W.konto(KONTEN)); if (!p || !a) return []; const je = a.list.map(x => [x.name, nummern(J(x.id === a.cur ? p.mine : a.data[x.id]))]); return [...B.wo].filter(([m, wo]) => je.some(([name, L]) => name !== wo && L.has(m))).map(([m]) => m); };
 const zurück = (W, B) => { const a = imKonto(W); return [...B.tot].filter(m => a.has(m)); };
 // Zeigen alle Geräte, was im Konto steht?
 const mit = k => /^(hfh|peak\.|pk-pts-)/.test(k) && !/^(hfh:acct|hfh:scan:handoff$|hfh:konto:cap|hfh3in1:|hfhchat:)/.test(k);
 const ungleich = (W, G = W.geraete, uid = U1) => { const K = W.alles(uid), aus = []; for (const g of G) { for (const { k, v } of K) if (g.M.get(k) !== v) aus.push(g.name + ": " + k); for (const k of g.M.keys()) if (mit(k) && !K.some(x => x.k === k)) aus.push(g.name + ": nur hier " + k); } return aus; };
 const teams = t => (parse(t)?.list || []).map(x => x.name), ccTeams = t => parse(t).mine.teams;
+// Welches Team steht in welchem Spielkonto?
+const jeKonto = (p, a) => J(a.list.map(x => x.id).sort().map(id => [id, (id === a.cur ? p.mine : a.data[id]).teams.map(t => t.name + " " + (t.team.slots[1]?.id % 1000 || "leer")).join(", ")]));
 const kurz = a => a.length ? " (" + a.slice(0, 4).join(", ") + ")" : "";
 async function ausklingen(W) {   // alle Geräte sind wieder da (die frühere Fassung fragt nach einem Start ohne Netz erst beim nächsten Öffnen wieder nach)
   for (let r = 0; r < 2; r++) for (const g of W.geraete) { g.netz = true; g.verliert = g.doppelt = 0; if (g.frueher && !r) for (const t of [...g.tabs]) await t.zu(); if (!g.tabs.length) await g.auf(); for (const t of g.tabs) await t.da(); await W.warte(200 * S); } }
@@ -389,6 +404,51 @@ const SZENEN = {
       ok(da === "Team 1 5501, Umbau 5702" && p.roster[5501].lv === 80 && !ungleich(W).length && !W.auto().length, `beide öffnen nacheinander dasselbe andere Spielkonto: Was das Handy darin geändert hat, bleibt (${da}, Stufe ${p.roster[5501].lv}, ${W.auto().length} Sicherungen)`);
     }
   },
+  "Zwei Tabs, einer wechselt das Spielkonto": async () => {
+    // Der hintere Tab hört davon erst nach und nach, im Speicher steht aber schon alles. Hält er den Unterschied für eine Änderung seiner App, führt er Halbes zusammen
+    for (const [traege, was, f] of [[0, "", null], [8, ", die Meldungen kommen nacheinander an", null], [300, ", sie kommen sehr langsam", null], [40, ", und der Mensch wechselt mittendrin zum hinteren", (v, h) => v.weg().then(() => h.da())], [40, ", und der hintere gleicht mittendrin ab", (v, h) => { void h.w.HFHAccount.sync(); }]]) {
+      const W = await welt(), B = buch(), pc = await W.geraet("PC", { traege }), h = await W.geraet("Handy"), hinten = pc.tab, soll = [], ist = []; await W.warte(5 * S); await hinten.weg(); const vorn = await pc.auf(); await W.warte(5 * S);
+      for (const neu of [true, false, true]) {
+        await auf.cc(vorn, B, 0); await W.warte(3 * S); await auf.ccNeu(vorn, B); await W.warte(10 * S); await auf.konto(vorn, neu); await f?.(vorn, hinten); await W.warte(20 * S); if (!vorn.sichtbar) { await hinten.weg(); await vorn.da(); await W.warte(5 * S); }
+        const d = vorn.app("cc"); soll.push(jeKonto(d.app[CC], d.konten)); ist.push(jeKonto(pc.lies(CC), pc.lies(KONTEN)));
+      }
+      await ausklingen(W); soll.push(soll.at(-1)); ist.push(jeKonto(h.lies(CC), h.lies(KONTEN))); const i = soll.findIndex((x, i) => x !== ist[i]);
+      ok(i < 0 && !fehlt(W, B).length && !ungleich(W).length && !W.auto().length, `der vordere legt Spielkonten an und wechselt${was}: Jedes Team steht, wo es hingehört${i < 0 ? "" : ` · soll ${soll[i]} ist ${ist[i]}`}${W.auto().length ? ` · ${W.auto().length} Sicherungen` : ""}`);
+    }
+    // Vom Handy kam etwas für das offene Spielkonto. Die App am PC zeigt es noch nicht und wechselt von ihrem alten Stand aus
+    const W = await welt(), B = buch(), pc = await W.geraet("PC"), h = await W.geraet("Handy"); await W.warte(5 * S); await auf.ccNeu(pc.tab, B); await auf.konto(pc.tab, true); await auf.cc(pc.tab, B, 1); await auf.konto(pc.tab); await W.warte(100 * S); await h.tab.weg(); await h.tab.da(); await W.warte(5 * S);
+    await auf.cc(h.tab, B, 2); await W.warte(100 * S); await auf.konto(pc.tab); await W.warte(100 * S); const x = jeKonto(pc.lies(CC), pc.lies(KONTEN)), y = jeKonto(h.tab.app("cc").app[CC], h.tab.app("cc").konten); ok(x === y, `ein Team vom Handy kommt an, die App am PC wechselt, ohne es zu zeigen: Es bleibt in seinem Spielkonto${x === y ? "" : ` · soll ${y} ist ${x}`}`); await ausklingen(W); prüfe(W, B, "und überall steht dasselbe");
+  },
+  "Neue Spielkonten auf zwei Geräten": async () => {
+    // Kennungen vergibt jedes Gerät selbst: Beide nennen ihr zweites Spielkonto a2
+    const echt = { schutz: true }, namen = W => parse(W.konto(KONTEN)).list.map(a => a.name).join(), alles = (W, B, t) => ok(!fehlt(W, B).length && !verirrt(W, B).length && !ungleich(W).length && !W.auto().length, t + kurz(fehlt(W, B)) + kurz(verirrt(W, B)) + kurz(ungleich(W)));
+    { const W = await welt(), B = buch(), pc = await W.geraet("PC", echt), h = await W.geraet("Handy", echt); await W.warte(5 * S); h.netz = false; await auf.konto(pc.tab, true, "Main"); await auf.konto(h.tab, true, "Zweit"); await W.warte(10 * S); h.netz = true; await h.tab.weg(); await h.tab.da(); await W.warte(10 * S);
+      ok(namen(W).split(",").sort().join() === ",Main,Zweit", `beide noch leer, mit verschiedenen Namen: Es bleiben zwei · ${namen(W)}`); await auf.cc(h.tab, B, 0); await W.warte(10 * S); await pc.tab.weg(); await pc.tab.da(); await W.warte(10 * S); await auf.cc(pc.tab, B, 1); await ausklingen(W); alles(W, B, "danach baut jedes Gerät in seinem weiter"); }
+    { const W = await welt(), B = buch(), pc = await W.geraet("PC", echt), h = await W.geraet("Handy", echt), t = await W.geraet("Tablet", echt); await W.warte(5 * S); h.netz = false; await auf.konto(h.tab, true, "Zweit"); await auf.cc(h.tab, B, 0); await auf.konto(pc.tab, true, "Main"); await auf.cc(pc.tab, B, 0); await W.warte(100 * S);
+      t.netz = false; await auf.cc(t.tab, B, 1); await h.tab.weg(); h.netz = true; await h.tab.da(); await W.warte(10 * S); const wer = parse(W.konto(KONTEN)).list.find(a => a.id === "a2")?.name; ok(wer === "Main", `das Spielkonto, das schon im Konto stand, behält seine Kennung · a2 ist ${wer}`); t.netz = true; await ausklingen(W); alles(W, B, "drei Geräte, eins davon ohne Netz: Jedes Team steht in seinem Spielkonto"); }
+    // Zwei leere Spielkonten: Wechselt man zwischen ihnen, ändert sich nur, welches offen ist, sonst nichts
+    { const W = await welt(), B = buch(), pc = await W.geraet("PC", echt), h = await W.geraet("Handy", echt); await W.warte(5 * S); await auf.konto(pc.tab, true, "Main"); await auf.konto(pc.tab, true, "Zweit"); await W.warte(100 * S); await h.tab.weg(); await h.tab.da(); await W.warte(10 * S);
+      await auf.konto(pc.tab, false); await W.warte(3 * S); await auf.cc(h.tab, B, 0); await W.warte(3 * S); await ausklingen(W); await ausklingen(W); alles(W, B, "am PC geht ein anderes leeres auf, am Handy entsteht im bisherigen ein Team: Es bleibt dort"); }
+  },
+  "Profile hier, Konten dort": async () => {
+    // Der Simulator speichert zwei Einträge: Profile (das offene Spielkonto) und Konten (alle anderen, ihre Namen und welches offen ist). Zusammen ergeben sie einen Stand
+    const echt = { schutz: true }, gut = (W, B, t) => ok(!fehlt(W, B).length && !verirrt(W, B).length && !ungleich(W).length && !W.auto().length, t + kurz(fehlt(W, B)) + kurz(verirrt(W, B)) + kurz(ungleich(W)));
+    const beide = async () => { const W = await welt(), B = buch(), pc = await W.geraet("PC", echt), h = await W.geraet("Handy", echt); await W.warte(5 * S); await auf.konto(pc.tab, true, "Main"); await W.warte(100 * S); await h.tab.weg(); await h.tab.da(); await W.warte(10 * S); return { W, B, pc, h }; };
+    const heisst = (pc, name) => { const d = pc.tab.app("cc"); d.konten.list.find(a => a.id === d.konten.cur).name = name; pc.setze(KONTEN, J(d.konten), d); };
+    for (const erst of [true, false]) { const { W, B, pc, h } = await beide(); if (erst) { h.netz = false; await auf.cc(h.tab, B, 0); await h.tab.weg(); heisst(pc, "Umbenannt"); await W.warte(5 * S); h.netz = true; await h.tab.da(); } else { heisst(pc, "Umbenannt"); await W.warte(3 * S); await auf.cc(h.tab, B, 0); } for (const m of [...B.wo.keys()]) B.wo.set(m, "Umbenannt");
+      await ausklingen(W); gut(W, B, `am PC umbenannt, am Handy ${erst ? "ohne Netz" : "kurz danach"} ein Team gebaut`); const n = h.lies(KONTEN).list.map(a => a.name).join(); ok(n === ",Umbenannt", "der neue Name bleibt · " + n); }
+    { const { W, B, pc, h } = await beide(); await auf.cc(h.tab, B, 1); await auf.ccNeu(pc.tab, B); await auf.konto(pc.tab, true, "Zweit"); await ausklingen(W); gut(W, B, "am PC ein Team gebaut und gleich ein neues Spielkonto geöffnet, am Handy im bisherigen eins gebaut"); }
+    // Der Tab, der gerade noch die Profile nachholt, bekommt die Antwort erst, als ein anderer Tab dort schon viel weiter ist
+    { const { W, B, pc, h } = await beide(), t1 = h.tab; await t1.weg(); const t2 = await h.auf(); await W.warte(5 * S); h.netz = false; await auf.cc(t2, B, 0); await t2.weg(); heisst(pc, "Umbenannt"); B.wo.clear(); await W.warte(5 * S); let n = 0; W.bremse = (t, url) => t === t2 && /also=/.test(url) ? (n++, 20 * S) : 0; h.netz = true; await t2.da(); await W.warte(1 * S);
+      await t2.weg(); await t1.da(); await W.warte(5 * S); await auf.ccNeu(t1, B); await W.warte(60 * S); W.bremse = null; await ausklingen(W); gut(W, B, `eine Antwort kommt zu spät, ein anderer Tab ist schon weiter${n ? "" : " · die Szene passt nicht mehr"}`); ok(n > 0, "die Antwort war wirklich unterwegs"); }
+  },
+  "Sehr langsames Netz, zwei Tabs": async () => {
+    { const W = await welt(), B = buch(), pc = await W.geraet("PC"), h = await W.geraet("Handy"), t1 = pc.tab; await W.warte(5 * S); await t1.weg(); const t2 = await pc.auf(); await W.warte(5 * S); pc.her = 4 * S; pc.verliert = 1; const zu = async (a, b, f) => { await a.weg(); await b.da(); await W.warte(300); await f(b); await W.warte(100); };
+      await zu(t2, t1, t => auf.tbNeu(t, B)); await zu(t1, t2, t => auf.cc(t, B, 0)); await zu(t2, t1, t => { const i = t.app("wiki").app[TB].list.findIndex(x => x.slots[1]); return auf.tbWeg(t, B, i); }); await zu(t1, t2, t => auf.cc(t, B, 1)); await zu(t2, t1, t => auf.frei(t, PINS, v => [{ id: "p" + frisch(B), t: "Pin" }, ...(v || [])])); await zu(t1, t2, t => auf.cc(t, B, 2));
+      await W.warte(10 * S); pc.her = 0; await ausklingen(W); ok(!zurück(W, B).length && !fehlt(W, B).length && !ungleich(W).length, "sechsmal hin und her, die erste Antwort geht verloren, die anderen dauern: Das Gelöschte bleibt weg" + kurz(zurück(W, B)) + kurz(fehlt(W, B))); }
+    { const W = await welt(), B = buch(), pc = await W.geraet("PC"); await auf.tbNeu(pc.tab, B); await W.warte(5 * S); await pc.tab.zu(); pc.hin = pc.her = 4 * S; const t1 = await pc.auf(); await t1.weg(); const t2 = await pc.auf(); await W.warte(500); await auf.tbNeu(t2, B); await t2.weg(); await t1.da(); await W.warte(50); await auf.tbNeu(t1, B); await W.warte(200); await t1.zu(); await t2.zu();
+      pc.hin = pc.her = 0; await pc.auf(); await ausklingen(W); ok(!fehlt(W, B).length, "die Seite geht gerade auf und weiß noch nicht, wer angemeldet ist: Baut jeder Tab ein Team, bleiben beide" + kurz(fehlt(W, B))); }
+  },
   "Nichts zu tun": async () => {
     const W = await welt(), pc = await W.geraet("PC"), h = await W.geraet("Handy"), t = await W.geraet("Tablet"); await W.warte(MIN); const n = W.anfragen.length, q = W.count.n; await W.warte(STD); const x = W.anfragen.slice(n);
     ok(x.every(a => a.m === "GET") && x.length <= 3 * 41 && W.count.n - q === x.length, `drei offene Geräte, eine Stunde lang: ${x.length} Abfragen, keine davon schreibt`);
@@ -398,15 +458,20 @@ const SZENEN = {
 
 // ---------- Zufall ----------
 // Ein Mensch mit zwei oder drei Geräten: mal nacheinander, mal bleibt eins offen, mal ist das Netz weg, mal schließt er den Tab, mal hat er zwei.
-async function lauf(seed, { alt = false, zeig = false } = {}) {
+// konten: dazu wechselt er im CC-Simulator das Spielkonto, und die Tabs hören voneinander verspätet
+async function lauf(seed, { alt = false, konten = false, zeig = false } = {}) {
   let z = seed * 7919 >>> 0 || 1; const rnd = () => { z = (z + 0x6D2B79F5) | 0; let t = Math.imul(z ^ (z >>> 15), 1 | z); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, wahl = a => a[Math.floor(rnd() * a.length)];
+  uhr = Date.parse("2026-12-23T12:00:00Z") + (seed % 1e5) * 48 * STD; marke = 900000000;   // jeder Lauf für sich: einzeln nachgespielt läuft er genauso ab
   const W = await welt(), B = buch(), spur = [], t0 = uhr, sag = W.sag = zeig && (t => spur.push(`${((uhr - t0) / 1000).toFixed(1)} s ${t}`)) || null, namen = ["PC", "Handy", "Tablet"].slice(0, 2 + Math.floor(rnd() * 2));
-  for (const n of namen) await W.geraet(n, { geht: wahl([0, 0, 3 * STD, -26 * STD]), frueher: alt && n === "Handy" }); await W.warte(5 * S);
+  for (const n of namen) await W.geraet(n, { geht: wahl([0, 0, 3 * STD, -26 * STD]), frueher: alt && n === "Handy", traege: konten ? wahl([0, 8, 60, 400]) : 0, schutz: konten }); await W.warte(5 * S);
   let G = W.geraete[0], T = G.tab, aend = 0;
   for (let i = 0; i < 28; i++) {
-    const was = rnd(); T.G = G; await W.warte(G.frueher ? 300 : 30);   // schneller ist kein Mensch, und die frühere Fassung muss die Apps erst neu geladen haben
-    if (was < 0.42) { aend++;
-      const d = T.app("wiki").app[TB], p = T.app("cc").app[CC].mine, voll = d.list.map((t, i) => t.slots[1]?.id ? i : -1).filter(i => i >= 0), art = wahl(["tbNeu", "tbNeu", "tbTausch", "tbWeg", "cc", "cc", "ccStufe", "ccNeu", "karte", "pin"]); let m = "";
+    const was = rnd(); T.G = G; await W.warte(Math.max(G.frueher ? 300 : 30, (T.frei || 0) - uhr));   // schneller ist kein Mensch, und die frühere Fassung muss die Apps erst neu geladen haben. Ein beschäftigter Tab nimmt auch keinen Klick an
+    if (konten && rnd() < 0.3) { const q = rnd(), n = imCC(T).konten.list.length;
+      if (q < 0.45 || q < 0.75 && n < 2) { const id = await auf.konto(T, n < 4 && (n < 2 || q < 0.2), "K" + ++marke); sag?.(`${G.name} öffnet Spielkonto ${id}`); }
+      else { await T.weg(); T = G.tabs.find(t => t !== T) || await G.auf(); await T.da(); sag?.(`${G.name}: anderer Tab`); } }
+    else if (was < 0.42) { aend++;
+      const d = T.app("wiki").app[TB], p = imCC(T).app[CC].mine, voll = d.list.map((t, i) => t.slots[1]?.id ? i : -1).filter(i => i >= 0), art = wahl(["tbNeu", "tbNeu", "tbTausch", "tbWeg", "cc", "cc", "ccStufe", "ccNeu", "karte", "pin"]); let m = "";
       if (art === "tbNeu" || (art === "tbTausch" || art === "tbWeg") && !voll.length) m = await auf.tbNeu(T, B); else if (art === "tbTausch") m = await auf.tbTausch(T, B, wahl(voll)); else if (art === "tbWeg") m = await auf.tbWeg(T, B, wahl(voll));
       else if (art === "cc") m = await auf.cc(T, B, Math.floor(rnd() * p.teams.length), wahl([1, 2])); else if (art === "ccStufe") m = await auf.ccStufe(T, B, wahl([4001, 4002, 4003])); else if (art === "ccNeu") m = await auf.ccNeu(T, B);
       else if (art === "karte") await auf.frei(T, OWN, v => ({ v: 1, t: G.uhr(), chars: [...(v?.chars || []), m = frisch(B)].sort((a, b) => a - b) })); else await auf.frei(T, PINS, v => [{ id: "p" + (m = frisch(B)), t: "Pin" }, ...(v || [])]);
@@ -421,19 +486,20 @@ async function lauf(seed, { alt = false, zeig = false } = {}) {
     else { const ms = wahl([200, 800, 2000, 6000, 30000, 100000, 20 * MIN]); await W.warte(ms); sag?.(`${ms / 1000} s später`); }
   }
   for (const g of W.geraete) { g.hin = g.her = 0; } await ausklingen(W); await ausklingen(W);
-  const weg = fehlt(W, B), un = ungleich(W), her = alt ? [] : zurück(W, B);
-  if (zeig) console.log(spur.join("\n") + `\nverloren: ${weg.join(", ") || "nichts"}; wieder da: ${her.join(", ") || "nichts"}; verschieden: ${un.join(", ") || "nichts"}; ${W.auto().length} Sicherungen vom Abgleich`);
-  return { aend, weg: weg.length, her: her.length, un: un.length, sich: W.auto().length };
+  const weg = fehlt(W, B), un = ungleich(W), her = alt ? [] : zurück(W, B), irr = verirrt(W, B);
+  if (zeig) console.log(spur.join("\n") + `\nverloren: ${weg.join(", ") || "nichts"}; wieder da: ${her.join(", ") || "nichts"}; im falschen Spielkonto: ${irr.join(", ") || "nichts"}; verschieden: ${un.join(", ") || "nichts"}; ${W.auto().length} Sicherungen vom Abgleich`);
+  return { aend, weg: weg.length, her: her.length, irr: irr.length, un: un.length, sich: W.auto().length };
 }
 
 const t0 = performance.now();
-if (process.argv[3] === "lauf") { const r = await lauf(+process.argv[4] || 1, { alt: process.argv[5] === "alt", zeig: true }); process.exit(r.weg || r.un || r.her ? 1 : 0); }
+if (process.argv[3] === "lauf") { const r = await lauf(+process.argv[4] || 1, { alt: process.argv[5] === "alt", konten: process.argv[5] === "konten", zeig: true }); process.exit(r.weg || r.un || r.her || r.irr ? 1 : 0); }
 const nur = process.argv[3] && process.argv[3] !== "zufall" ? process.argv[3] : "";
 if (process.argv[3] !== "zufall") for (const [name, f] of Object.entries(SZENEN)) { if (nur && !name.includes(nur)) continue; console.log(name); try { await f(); } catch (e) { ok(false, name + ": " + (e.stack || e).split("\n").slice(0, 3).join(" ")); } }
-if (!nur) for (const alt of [false, true]) {
-  const n = +process.argv[4] || (alt ? 15 : 45), von = +process.argv[5] || 1, sum = { aend: 0, weg: 0, her: 0, un: 0, sich: 0 }, rot = [];
-  for (let i = von; i < von + n; i++) { let r; try { r = await lauf(i, { alt }); } catch (e) { console.log(`Lauf ${i}: ${(e.stack || e).split("\n").slice(0, 3).join(" ")}`); r = { aend: 0, weg: 0, her: 0, un: 1, sich: 0 }; } for (const k in sum) sum[k] += r[k]; if (r.weg || r.her || r.un) rot.push(i); }
-  ok(!rot.length, `${n} Zufallsläufe${alt ? " mit einem Gerät früherer Fassung" : ""}: ${sum.aend} Änderungen, ${sum.weg} verloren, ${alt ? "" : `${sum.her} Gelöschte wieder da, `}Geräte ${sum.un ? "verschieden" : "gleich"}, ${sum.sich}-mal dasselbe auf zwei Geräten geändert${rot.length ? `; rot: ${rot.slice(0, 12).join(", ")}` : ""}`);
+if (!nur) for (const [art, wie, zahl] of [["", {}, 45], [" mit einem Gerät früherer Fassung", { alt: true }, 15], [" mit mehreren Spielkonten und verspäteten Meldungen", { konten: true }, 30]]) {
+  if (process.argv[6] && !(process.argv[6] in wie)) continue;
+  const n = +process.argv[4] || zahl, von = +process.argv[5] || 1, sum = { aend: 0, weg: 0, her: 0, irr: 0, un: 0, sich: 0 }, rot = [];
+  for (let i = von; i < von + n; i++) { let r; try { r = await lauf(i, wie); } catch (e) { console.log(`Lauf ${i}: ${(e.stack || e).split("\n").slice(0, 3).join(" ")}`); r = { aend: 0, weg: 0, her: 0, irr: 0, un: 1, sich: 0 }; } for (const k in sum) sum[k] += r[k]; if (r.weg || r.her || r.irr || r.un) rot.push(i); }
+  ok(!rot.length, `${n} Zufallsläufe${art}: ${sum.aend} Änderungen, ${sum.weg} verloren, ${wie.alt ? "" : `${sum.her} Gelöschte wieder da, `}${wie.konten ? `${sum.irr} im falschen Spielkonto, ` : ""}Geräte ${sum.un ? "verschieden" : "gleich"}, ${sum.sich}-mal dasselbe auf zwei Geräten geändert${rot.length ? `; rot: ${rot.slice(0, 12).join(", ")}` : ""}`);
 }
 ok(!verschluckt.size, "kein Fehler blieb unbehandelt" + kurz([...verschluckt]));
 console.log(`${bad ? `\n${bad} Fehler` : "\nalles ok"} (${((performance.now() - t0) / 1000).toFixed(0)} s)`); process.exit(bad ? 1 : 0);

@@ -58,6 +58,14 @@ const it = (k, v, age = 0) => ({ k, v, age });
   r = await b("sync?since=6&dev=geraetb&uid=" + U1 + "&also=" + encodeURIComponent(JSON.stringify(["hfh:own", "hfh:gibtsnicht"])));
   ok(r.items.length === 1 && r.items[0].v === "O1", "auf Wunsch kommt ein bestimmter Schlüssel mit, auch wenn er nicht neu ist");
 }
+{ // Zwei Einträge, die nur zusammen stimmen (Profile und Konten des Simulators): Schickt ein Gerät nur einen davon, nennt es den anderen dazu
+  const D = await dienst(), a = await D.neu("a"), b = await D.neu("b"), P = "hfh-cc-sim-v1:profiles", KO = "hfh-cc-sim-v1:accounts", von = (dev, n, since, items, mehr) => ({ dev, n, since, uid: U1, items, ...mehr });
+  await a("sync", von("geraeta", 1, 0, [it(P, "P1"), it(KO, "K1")])); await b("sync", von("geraetb", 1, 1, [it(KO, "K2")]));
+  let r = await a("sync", von("geraeta", 2, 1, [it(P, "P2")], { with: [KO] })); ok(!r.ok && D.wert(P) === "P1" && r.items.length === 1 && r.items[0].v === "K2", "gibt es vom anderen Neueres, wird die Sendung nicht angenommen und das Neuere kommt mit");
+  r = await a("sync", von("geraeta", 3, 2, [it(P, "P1+K2")], { with: [KO] })); ok(r.ok && D.wert(P) === "P1+K2" && D.wert(KO) === "K2", "danach geht sie durch, der andere bleibt, wie er ist");
+  r = await b("sync", von("geraetb", 2, 2, [it(KO, "K3")], { with: [P] })); ok(!r.ok && D.wert(KO) === "K2", "andersherum genauso");
+  for (const [i, x] of [null, "alles", { 0: KO }, [1, null, "", "x".repeat(5000)]].entries()) { r = await a("sync", von("geraeta", 4 + i, 3 + i, [it(P, "P" + i)], { with: x })); if (!r.ok) break; } ok(r.ok, "Unfug an dieser Stelle zählt nicht" + (r.error ? " · " + r.error : ""));
+}
 { // Zwei Konten im selben Browser
   const D = await dienst(), a = await D.neu("a", U2);
   const r = await a("sync", { dev: "geraeta", n: 1, since: 0, uid: U1, items: [it(K, "gehört zu Konto 1")] }), g = await a("sync?since=0&dev=geraeta&uid=" + U1);
