@@ -63,7 +63,7 @@ const S = {
    Die übersetzten Spieltexte dazu (lib/tr-game.js, 1,2 MB, für die Startseite lib/tr-kern-de.js …) braucht nur, wer nicht Englisch liest. */
 window.HFHLade = (() => {
   const HK = ["herkunft", "herkunft-checks", "herkunft-texte"], VI = ["vidmeta"], EX = ["exercising"], RE = ["diacore", "stand", "diastate", "membanner", "evpred", "rechner", "diaev", "packs-data", "packs", "pullplan", "diastand", "charplan"];
-  const PLAN = { wiki: [], teambuilder: ["com"], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
+  const PLAN = { wiki: ["start-daten", "start"], teambuilder: ["com"], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
     events: ["matchguess"], clubcontest: [], formula: ["formel"], sources: HK, substitutions: ["subs"], simacc: ["simacc"], tierlist: [], diamanten: RE, gacha: RE,
     exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: ["staerke-daten", "staerke", ...HK] };
   const VOLL = S.lang === "en" ? ["hfh-data", "events"] : ["hfh-data", "events", "tr-game"], KERN = S.lang === "en" ? ["hfh-kern"] : ["hfh-kern", "tr-kern-" + S.lang];
@@ -94,7 +94,7 @@ window.HFHLade = (() => {
 
   const adr = (d) => ADR[d] || "lib/" + d + ".js";
   function vorab(d) { if (da.has(d) || vorgeladen.has(d)) return; vorgeladen.add(d); const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = adr(d); document.head.appendChild(l); }
-  const start0 = () => { const l = braucht(kommt || hier()); return l.length ? l : KERN; };   // Dateien der ersten Seite
+  const start0 = () => { const l = braucht(kommt || hier()); return l.length && l !== PLAN.wiki ? l : [...KERN, ...PLAN.wiki]; };   // Dateien der ersten Seite
   // Die Skripte stehen ganz unten in dieser Datei: hier schon anfordern, sonst beginnt ihr Laden erst, wenn sie ganz da ist
   ["werte", "release", "relorder", "builder", "codes", "evlist", "wiki"].concat(start0()).forEach(vorab);
   function hole(d) {   // eine Datei, höchstens einmal

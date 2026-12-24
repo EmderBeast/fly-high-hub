@@ -281,6 +281,8 @@ html[data-hub]:not([data-hub-app="shell"]) .hub-how > i { display:grid; place-it
 html[data-hub]:not([data-hub-app="shell"]) .hub-how:hover, html[data-hub]:not([data-hub-app="shell"]) .hub-how[aria-expanded="true"] { border-color:var(--h-sel); background:var(--h-sel-soft); color:var(--h-on); }
 /* Wiki: Suche schmaler, damit der Titel Platz hat */
 html[data-hub][data-hub-app="wiki"]:not([data-hub-app="shell"]) .hbar-r .wsearch { width:min(360px, 30vw); }
+/* Startseite: keine eigene Kopfzeile. Oben steht der Name des Hubs mit seiner Suche, darunter gleich die große Karte (24.12.2026) */
+html[data-hub][data-hub-app="wiki"] body.sta-seite header.hbar { display:none; }
 /* Startseite und Artikel: die große Überschrift steht darunter, oben bleibt nur die Suche */
 html[data-hub][data-hub-app="wiki"]:not([data-hub-app="shell"]) .hbar.home { min-height:0; }
 html[data-hub][data-hub-app="wiki"]:not([data-hub-app="shell"]) .hbar.home .hub-pt { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
