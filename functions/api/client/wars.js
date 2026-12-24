@@ -17,7 +17,7 @@
 // Die Punkte kommen aus client_board_week (board.js), meldet also der Client selbst. Für Geldpreise reicht das NICHT.
 import { json, err, userOf, ensurePeople, line, nameOf, hasLink } from "../../../chat-api/people.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
-import { ccWeek } from "./board.js";
+import { ccStart, ccWeek } from "./board.js";
 import { take } from "../../../chat-api/limit.js";
 import { memo } from "../../../chat-api/memo.js";
 import { tables } from "../../../chat-api/once.js";
@@ -43,7 +43,7 @@ export function weeksOf(month) {
 export const monthNow = (now, region) => { const m = ccWeek(now, region).slice(0, 7); return m < START ? START : m; };
 const before = m => { const d = new Date(m + "-01T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); };
 /** Ab wann ein Monat feststeht: Ende der letzten Woche und drei Tage zum Prüfen. */
-const closes = (month, region) => Date.parse(weeksOf(month).pop() + "T00:00:00Z") + 7 * DAY + (region === "jp" ? -4 : 6) * 36e5 + CHECK;
+const closes = (month, region) => Date.parse(weeksOf(month).pop() + "T00:00:00Z") + 7 * DAY + ccStart(region) * 36e5 + CHECK;
 
 /** Reine Rechnung: rows = Antretende {game_uid, uid, club, week, out, name}, vals = {week: {game_uid: Wert}}. */
 export function score(rows, vals, weeks) {

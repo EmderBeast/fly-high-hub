@@ -31,9 +31,12 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS client_board_week_rank ON client_board_week(kind, region, week, value DESC)`,
   `CREATE TABLE IF NOT EXISTS client_profiles (region TEXT NOT NULL, game_uid TEXT NOT NULL, uid TEXT NOT NULL, name TEXT, cos TEXT, updated INTEGER, seen INTEGER, PRIMARY KEY (region, game_uid))`
 ];
-// Club-Contest-Woche als Datum ihres Montags. Global wechselt Mo 06:00 UTC, Japan Mo 06:00 dort (= So 21:00 UTC): „毎週月曜日の06:00にリセット“, Texte des Spiels vom 12.12.2026.
+// Wann die Club-Contest-Woche beginnt, in Stunden nach Montag 00:00 UTC. Global Mo 06:00 UTC, Japan Mo 06:00 dort (= So 21:00 UTC): „毎週月曜日の06:00にリセット“,
+// Texte des Spiels vom 12.12.2026. Dieselben Zahlen stehen in me/app.js (Auswahl „Diese Woche“).
+export const ccStart = region => region === "jp" || region === "pjp" ? -3 : 6;
+// Die Woche als Datum ihres Montags
 export function ccWeek(t, region) {
-  const d = new Date(t + (region === "jp" || region === "pjp" ? 3 : -6) * 36e5);
+  const d = new Date(t - ccStart(region) * 36e5);
   d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);
   return d.toISOString().slice(0, 10);
 }

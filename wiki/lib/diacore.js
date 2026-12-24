@@ -286,7 +286,7 @@
        inp wie bei walk, dazu pity {sp, ur, mem}. Gerechnet wird nach dem letzten Tag: Was zuerst endet, wird zuerst bezahlt.
        Diamanten eines Banners = Stand an seinem letzten Tag minus alles, was die Banner davor kosten. */
     function pullPlan(inp, banners, want) {
-      const list = (banners || []).slice().sort((a, b) => a.e - b.e || ORD[a.t] - ORD[b.t] || a.s - b.s || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
+      const list = (banners || []).slice().sort((a, b) => a.e - b.e || !!a.open - !!b.open || ORD[a.t] - ORD[b.t] || a.s - b.s || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
       const ends = [...new Set(list.map((b) => Math.max(b.e, inp.start)))], at = {};
       if (ends.length) walk(inp, ends[ends.length - 1], (d, st) => { if (ends.includes(d)) at[d] = { dia: st.dia, sp: st.sp, ur: st.ur, mem: st.mem, ev: Object.assign({}, st.ev), pass: st.pass }; });
       const pi = inp.pity || {}, dist = { sp: pityDist("sp", pi.sp), ur: pityDist("ur", pi.ur), mem: pityDist("mem", pi.mem) };

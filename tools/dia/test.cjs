@@ -152,7 +152,9 @@ near(D.chance("sp", 90), 0.001); near(D.chance("sp", 91), 0.0042); near(D.chance
   assert.deepStrictEqual(of(jp, N), [["2026-12-11-5605", 0, false], [S, 28, false], [K, 28, true]]);
   assert.deepStrictEqual(of(jp.slice(0, 2), N), [[K, 13, true]]); assert.deepStrictEqual(of(jp, D.dn("2026-11-18")).pop(), [K, 64, true]);
   const p = JP.pullPlan({ start: N, done: true, have: { dia: 3000 }, sources: [], plan: null }, B, { [K]: 10, [S]: 10 }).byKey;
-  assert.deepStrictEqual([p[S].made, p[K].made, p[K].missDia], [10, 0, 3000]); ok("Banner ohne Ende (Japans UR-Auswahl): läuft immer, kommt zuletzt dran; das Anfänger-Banner fehlt"); }
+  assert.deepStrictEqual([p[S].made, p[K].made, p[K].missDia], [10, 0, 3000]);
+  const ur = [jp[1], b(190, 9, "2026-12-25T12:00", "2027-01-07T23:59", 1301, "c")], U = "2026-12-25-1301", q = JP.pullPlan({ start: N, done: true, have: { dia: 3000 }, sources: [], plan: null }, JP.banners({ jp: ur, chars: [] }, null, N), { [K]: 10, [U]: 10 }).byKey;
+  assert.deepStrictEqual([q[U].made, q[K].made], [10, 2], "auch nach dem letzten befristeten UR-Banner, dessen zwei Tickets von Zug 10 bleiben ihm"); ok("Banner ohne Ende (Japans UR-Auswahl): läuft immer, kommt zuletzt dran; das Anfänger-Banner fehlt"); }
 { const o = D.odds("sp", D.pityDist("sp", 70), 70); assert.strictEqual(o.any, 1); assert.strictEqual(D.odds("sp", D.pityDist("sp", 70), 69).sure, 0); ok("Pity 70 + 70 Züge = sicher"); }
 { const inp = { start: D.dn("2026-12-24"), done: true, have: {}, sources: D.SOURCES, plan: null }, a = D.stock(inp, D.dn("2027-12-23"));   // ein Jahr ohne Events
   near(a.dia / 365, D.perDay(D.SOURCES), 6); near(a.mem / 365, D.perDay(D.SOURCES, "mem"), 0.1); ok("Tag für Tag gerechnet kommt dieselbe Einnahme heraus wie im Schnitt"); }
