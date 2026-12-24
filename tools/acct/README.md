@@ -10,7 +10,7 @@ Ohne Login ändert sich nichts: alles bleibt wie bisher nur im Browser.
 | `functions/api/acct/[[path]].js` | Cloudflare Pages Function unter `/api/acct/…`: Login, Sitzung, Speichern, Export, Sicherungen, Löschen. Legt die Tabellen in D1 selbst an. |
 | `hub/login.js` | Browser: der Konto-Knopf oben. Das lädt jeder Besucher, darum bleibt es klein. Es holt `hub/account.js` und `hub/android-sync.js`, sobald sie jemand braucht: sofort, wenn das Gerät schon angemeldet war, sonst beim Tippen auf den Knopf, bei `#account` und wenn die Android-App einen Mitschnitt übergibt. |
 | `hub/account.js` | Browser: Konto-Fenster (`#account`), Abgleich des localStorage. |
-| `tools/acct/abgleich-…-test`, `erst-test.mjs` | Tests des Abgleichs: `dienst` nur der Dienst, `vereinigen` was beim Zusammenführen herauskommt, `geraete` mehrere Geräte mit Zufallsläufen, `fenster` zwei echte Browserfenster, `erst-test.mjs` der erste Login. |
+| `tools/acct/abgleich-…-test`, `erst-test.mjs` | Tests des Abgleichs: `dienst` nur der Dienst, `vereinigen` was beim Zusammenführen herauskommt, `geraete` mehrere Geräte und Tabs mit Zufallsläufen (nachgebaute Browser, darum schnell), `fenster`, `tabs` und `gleichzeitig` echte Browserfenster, `erst-test.mjs` der erste Login. |
 | `tools/acct/konto-knopf-test.cjs`, `konto-fenster-test.cjs`, `anmeldung-test.mjs` | Tests des Knopfs (wann der Rest lädt), des Konto-Fensters (die Frage beim ersten Login, Dienst nicht erreichbar, offline) und des Anmeldens (Rücksprung, was jemand sieht, wenn es nicht klappt). `server.cjs` ist der Hub dafür. |
 | `hub/account.css` | Aussehen (wie das Fenster „Anpassen“). |
 | `hub/shell.js` | wartet beim Start kurz auf den ersten Abgleich (nur wenn das Gerät angemeldet war) und lädt die Apps neu, wenn Daten von einem anderen Gerät kommen. |
@@ -29,6 +29,14 @@ Ohne Login ändert sich nichts: alles bleibt wie bisher nur im Browser.
 - Haben zwei Geräte dasselbe geändert (z. B. dasselbe Team), gilt die spätere Änderung. Die andere Fassung liegt unter „Sicherungen“ (der Name beginnt mit ⇄, davon höchstens 5 und zusammen 5 MB), und ein Hinweis sagt es. Bei Einstellungen und Ansichten gilt die spätere ohne Hinweis.
 - Seiten und Apps, die noch mit einer früheren Fassung offen sind, laufen weiter. Überschreiben sie etwas, das sie nicht kannten, arbeitet das Gerät es wieder ein, von dem es kam.
 - **Neuer Schlüssel mit Teams, einer Liste oder mehreren Teilen?** Die Art in `KIND` in `hub/account.js` eintragen und einen Fall in `abgleich-vereinigen-test.mjs` ergänzen. Ohne Eintrag gilt er als unteilbar. Das ist sicher, aber zwei Änderungen daran sind dann immer ein Widerspruch. Reine Einstellungen und Ansichten gehören in `QUIET`. Schreibt eine App ihren Schlüssel schon beim Öffnen von selbst (der Diamanten-Rechner rechnet den Stand auf heute hoch, Peak legt ein Meta-Team ab), muss die Art das erkennen. Sonst sieht Nachsehen wie eine Änderung aus.
+
+**Mehrere Tabs und offene Apps im selben Browser:** CC, Peak und Wiki halten ihren Stand im Speicher und schreiben ihn bei jeder Änderung ganz zurück. Was ein anderer Tab oder der Abgleich inzwischen geändert hat, wäre damit weg. Auf Geräten mit Konto verhindert das `hub/login.js` zusammen mit `mend()` in `hub/account.js`:
+
+- `hub/login.js` hört am localStorage der Apps mit und weiß, welchen Stand jede kennt. Schreibt eine über etwas, das sie nicht kennt, kommt beides zusammengeführt in den Speicher. Die App zeigt das Neue, wenn sie das nächste Mal lädt.
+- Zwei Tabs laufen meist in eigenen Prozessen und können im selben Augenblick speichern. Ein leeres Fenster daneben hört, in welcher Reihenfolge der Browser alles geschrieben hat. Wer zuletzt geschrieben hat, holt nach, was er dabei überschrieben hat.
+- Fehlt dem anderen Tab etwas, hat er es gelöscht oder nur noch nicht gekannt. Darum steht unter `hfh:acct:way` zu jedem Stand, woraus er entstanden ist (nur Prüfsummen, die letzten 60, bleibt im Browser).
+- Die beiden Einträge des Simulators (`profiles` und `accounts`) gelten nur zusammen. `hfh:acct:sum` zeigt den anderen Tabs, ob sie schon beide haben, `hfh:acct:ids`, welches Spielkonto eine neue Kennung bekommen hat.
+- Abgeglichen wird immer nur in einem Tab zur gleichen Zeit (Web Lock `hfh:acct`).
 
 **Zwei Konten im selben Browser:** Jede Anfrage nennt das Konto, das die Seite zeigt (`uid`). Hat sich in einem anderen Tab inzwischen jemand anders angemeldet, antwortet der Dienst 409 `other_account`, nichts passiert, und das Fenster zeigt das andere Konto.
 

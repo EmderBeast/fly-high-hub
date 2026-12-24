@@ -28,7 +28,7 @@ async function device(store, answer) {
     get: (_, p) => ({ getItem: k => M.get(k) ?? null, setItem: (k, v) => M.set(k, String(v)), removeItem: k => M.delete(k) })[p] });
   const later = (f, ms, again) => { jobs.push({ id: ++nr, t: clock + ms, f, ms: again && ms }); return nr; }, drop = id => { const i = jobs.findIndex(j => j.id === id); if (i >= 0) jobs.splice(i, 1); };
   const calm = async () => { for (let i = 0; i < 25; i = open ? 0 : i + 1) await new Promise(r => setImmediate(r)); };   // bis keine Anfrage mehr läuft
-  const w = { document: doc, localStorage: store2, location: { hostname: "fly-high-hub.pages.dev", hash: "" }, console, CustomEvent: Ereignis, Event: Ereignis, dispatchEvent: e => { if (e.type === "hfh:acct") dev.acct++; }, addEventListener: (t, f) => on.win.push([t, f]), hfhHubLang: () => "de",
+  const w = { document: doc, localStorage: store2, location: { hostname: "fly-high-hub.pages.dev", hash: "" }, navigator: {}, console, CustomEvent: Ereignis, Event: Ereignis, dispatchEvent: e => { if (e.type === "hfh:acct") dev.acct++; }, addEventListener: (t, f) => on.win.push([t, f]), hfhHubLang: () => "de",
     Date: class extends Date { constructor(...a) { super(...a.length ? a : [clock]); } static now() { return clock; } },
     setTimeout: (f, ms) => later(f, ms), setInterval: (f, ms) => later(f, ms, true), clearTimeout: drop,
     fetch: async (url, o = {}) => {
