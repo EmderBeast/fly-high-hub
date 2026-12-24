@@ -114,7 +114,7 @@ const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return
   const w = world(); await w.beat(FULL); const f = await fresh(); await w.get({ f });
   w.fail.on = /./; let s = await w.get();
   ok(s.s === 200 && st(s.p.db) === "down/no_answer" && s.j.state === "down", "Datenbank antwortet nicht: der Status antwortet trotzdem", s.j);
-  ok(st(s.p.hub) === "ok/ok" && st(s.p.chat) === "down/db" && st(s.p.sim) === "ok/ok" && ["bot", "srv_gl", "srv_jp", "err"].every(k => st(s.p[k]) === "unknown/no_db"), "Hub-Seite und Simulator bleiben sichtbar, der Rest ist unbekannt, Web-Chat braucht die Datenbank", s.j);
+  ok(st(s.p.hub) === "ok/ok" && st(s.p.chat) === "down/db" && st(s.p.sim) === "unknown/old" && s.p.sim.v.cc === V && ["bot", "srv_gl", "srv_jp", "err"].every(k => st(s.p[k]) === "unknown/no_db"), "Hub-Seite und Versionen bleiben sichtbar, der Rest ist unbekannt, Web-Chat braucht die Datenbank", s.j);
   w.fail.on = /INSERT|UPDATE|DELETE|CREATE/i; s = await w.get();
   ok(st(s.p.db) === "down/readonly" && st(s.p.bot) === "ok/ok", "Lesen geht, Speichern nicht: Datenbank gilt als gestört", s.j);
   w.later(20 * MIN); s = await w.get(); ok(st(s.p.bot) === "unknown/no_db", "kann der Hub nichts speichern, sagt ein altes Lebenszeichen nichts über den Bot", s.j);
@@ -127,6 +127,8 @@ const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return
   const run = async db => { const t0 = Date.now(), s = await w.get({ e: { ...w.env, ACCOUNTS_DB: db } }); return { s, ms: Date.now() - t0 }; }, [a, b] = await Promise.all([run(STUCK), run(half)]);
   ok(a.s.s === 200 && st(a.s.p.db) === "down/no_answer" && a.ms < 6000, `Datenbank hängt: Antwort nach ${(a.ms / 1000).toFixed(1)} s statt nie`, a.s.j);
   ok(b.s.s === 200 && st(b.s.p.db) === "down/no_answer" && st(b.s.p.bot) === "ok/ok" && b.ms < 6000, `sie hängt nur beim Schreiben: Antwort nach ${(b.ms / 1000).toFixed(1)} s, Gelesenes bleibt sichtbar`, b.s.j);
+  { const t0 = Date.now(), neu = await import("../../chat-api/status.js?schreiben-haengt"), hang = { prepare: sql => { const q = w.db.prepare(sql); return /^\s*(INSERT|UPDATE|DELETE|CREATE)/i.test(sql) ? { ...q, sql, run: () => never } : q; }, batch: l => l.some(q => /^\s*(INSERT|UPDATE|DELETE|CREATE)/i.test(q.sql)) ? never : w.db.batch(l) };
+    const x = await neu.check({ ...w.env, ACCOUNTS_DB: hang }, "https://x"), p = Object.fromEntries(x.parts.map(p => [p.id, p])); ok(st(p.db) === "down/no_answer" && st(p.bot) === "ok/ok" && Array.isArray(x.log) && Date.now() - t0 < 9000, "sie hängt nur beim Schreiben, und die Instanz ist ganz neu: Gelesenes bleibt trotzdem sichtbar", [x.parts, x.log]); }
   const none = await w.get({ e: { ...w.env, ACCOUNTS_DB: undefined } }); ok(none.s === 200 && st(none.p.db) === "down/no_answer" && st(none.p.chat) === "down/no_key", "ohne Datenbank-Bindung ebenso", none.j);
 }
 // ---------- Ausfall der Datenbank: eintragen kann ihn nur der Bot, denn er versucht es alle 5 Minuten und merkt sich jeden Fehlschlag ----------
@@ -195,9 +197,15 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
   w.later(2 * HOUR); await w.beat(FULL); s = await w.get(); ok(st(s.p.sim) === "warn/differs", "nach einem Tag: Hinweis", s.p.sim);
   await w.beat({ ...FULL, sim: N }); s = await w.get(); ok(st(s.p.sim) === "ok/ok" && s.p.sim.v.bot === N, "Bot umgestellt: in Ordnung", s.p.sim);
   await w.beat({ v: "1" }); s = await w.get(); ok(st(s.p.sim) === "ok/ok", "meldet der Bot keine Version, zählen nur die Seiten", s.p.sim);
-  await w.beat({ ...FULL, sim: "4.63.1" }); w.later(25 * HOUR); s = await w.get();
-  ok(st(s.p.sim) === "ok/ok" && s.p.sim.v.bot === null, "schweigt der Bot, zählt seine alte Version nicht mit", s.p.sim);
-  w.site["/peak/"] = ["<html>umgebaut", "p10"]; s = await w.get(); ok(st(s.p.sim) === "ok/ok" && s.p.sim.v.peak === null, "Version nicht zu finden: kein Fehlalarm", s.p.sim);
+  await w.beat(FULL); w.later(25 * HOUR); await w.beat({ ...FULL, sim: V }); s = await w.get(); ok(st(s.p.sim) === "warn/differs", "der Bot hat seit über einem Tag die alte Version: Hinweis", s.p.sim);
+  w.later(20 * MIN); s = await w.get(); ok(st(s.p.sim) === "unknown/old" && s.p.sim.v.bot === null && w.log("sim").at(-1).state === "warn", "dann schweigt er: behoben ist der Unterschied damit nicht, und so steht es auch nicht im Verlauf", [s.p.sim, w.log("sim")]);
+  await w.beat({ ...FULL, sim: N }); w.later(20 * MIN); s = await w.get(); ok(st(s.p.sim) === "ok/ok" && s.p.sim.v.bot === null, "hatte er zuletzt die richtige Version, ist alles gleich, auch wenn er schweigt", s.p.sim);
+  await w.beat({ v: "1" }); w.site["/peak/"] = ["<html>umgebaut", "p10"]; s = await w.get(); ok(st(s.p.sim) === "ok/ok" && s.p.sim.v.peak === null, "Version nicht zu finden: kein Fehlalarm", s.p.sim);
+}
+{ // Peak-Seite hat eine andere Version, und beim nächsten Mal lässt sie sich nicht lesen
+  const w = world(), { fetch } = w.env.ASSETS; await w.beat(FULL); await w.get(); w.site["/peak/"] = ["HFH.VERSION = '4.63.293';", "px1-" + worlds]; let s = await w.get(); const one = st(s.p.sim);
+  w.site["/peak/"] = [`HFH.VERSION = '${V}';`, "px2-" + worlds]; w.env.ASSETS = { fetch: async r => r.method === "GET" && new URL(r.url).pathname === "/peak/" ? new Response("kaputt", { status: 500 }) : fetch(r) }; s = await w.get(); const two = st(s.p.sim); w.env.ASSETS = { fetch }; s = await w.get();
+  ok(one === "warn/differs" && two === "unknown/old" && st(s.p.sim) === "ok/ok" && w.log("sim").map(x => x.state).join() === "ok,warn,ok", "lässt sich eine Seite nicht lesen, gilt ihr letzter Stand: der Unterschied ist erst behoben, wenn sie es zeigt", [one, two, st(s.p.sim), w.log("sim")]);
 }
 { // eine neue Instanz bei Cloudflare weiß noch nichts, die Datenbank schon
   const w = world(), one = await import("../../chat-api/status.js?eins"), two = await import("../../chat-api/status.js?zwei"), reads = () => w.hits.filter(h => h.startsWith("GET")).length;
@@ -225,6 +233,11 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
 }
 
 // ---------- genau ein Eintrag je Wechsel ----------
+{ // Zwei Aufrufe zur selben Zeit, und der etwas spätere schreibt zuerst
+  const w = world(), { check } = await import("../../chat-api/status.js?reihe"), t = Date.now(); await w.beat(FULL); await check(w.env, "https://x", t); w.site["/cc/"] = undefined;
+  await check(w.env, "https://x", t + 60100); await check(w.env, "https://x", t + 60000); w.site["/cc/"] = [`HFH.VERSION = '${V}';`, "c2-" + worlds]; await check(w.env, "https://x", t + 120100); const s = await check(w.env, "https://x", t + 120000);
+  ok(w.log("hub").map(x => x.state).join() === "ok,down,ok" && s.log.filter(x => x.part === "hub").length === 1, "der spätere schreibt zuerst: trotzdem ein Eintrag je Wechsel", w.log("hub"));
+}
 { const w = world(); await w.beat(FULL); await many(30, () => w.get());
   ok(["hub", "db", "chat", "bot", "srv_gl", "srv_jp", "sim", "err"].every(k => w.log(k).length === 1), "30 Aufrufe zur selben Zeit in 30 Instanzen: ein Anfangseintrag je Teil", w.dump());
   w.later(40 * MIN); const rs = await many(30, () => w.get()); ok(w.log("bot").length === 1 && rs.every(s => st(s.p.bot) === "down/silent" && s.j.log.filter(l => l.part === "bot" && l.to === null).length === 1), "30 sehen den Ausfall des Bots zugleich: bei allen läuft er noch, gespeichert wird er erst mit seinem Ende", rs[0].j.log);

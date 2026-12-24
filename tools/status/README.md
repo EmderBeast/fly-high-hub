@@ -23,7 +23,7 @@ Uhrzeiten und Fehlerzahlen, nichts über Personen und keine Adressen.
 | Web-Chat | kein Schlüssel da, oder Datenbank weg. Ob die KI antwortet, prüft hier niemand, denn jede Frage kostet Geld | abgeschaltet |
 | Discord-Bot | 12 Minuten ohne Lebenszeichen | |
 | Test server | der Bot meldet, dass der Server keine Verbindungen annimmt | |
-| Simulator | | CC-Seite, Peak-Seite oder Bot haben eine andere Version als der Kern. Der Bot darf einen Tag hinterher sein |
+| Simulator | | CC-Seite, Peak-Seite oder Bot haben eine andere Version als der Kern. Der Bot darf einen Tag hinterher sein. Fehlt eine Version, zählt ihr letzter Stand |
 | Fehler der Dienste | | ab 20 in 24 Stunden. Gezählt werden Antworten ab 500, außer 503 (abgeschaltet, gerade viel los) und 507 (Speicher voll) |
 
 Schweigt der Bot, weiß der Hub nichts Neues über die Test server. Dann steht dort „Unklar“, außer der Server war schon vorher weg.
@@ -61,8 +61,8 @@ Die Liste muss einen Neustart des Bots überstehen. Kann er das nicht verspreche
 Nach Zeitplan und nach jedem „Hub smoke test“ sieht `check.mjs` von außen nach, auch nach dem, was der Hub selbst nicht merken kann: Startseite, CC, Peak,
 Wiki, eine Datendatei, ein Video, die Anmeldung, der Status-Dienst und der Download des Clients. Dazu kommt, was `/api/status` meldet.
 
-- **Kein Fehlalarm:** Etwas muss dreimal hintereinander fehlen, mit 30 Sekunden Pause dazwischen, der Bot 13-mal, also gut 6 Minuten lang. Ein Test server muss mindestens
-  6 Minuten weg sein.
+- **Kein Fehlalarm:** Etwas muss dreimal fehlen, mit 30 Sekunden Pause dazwischen, und darf dabei nie da gewesen sein. Beim Bot müssen es über 6 Minuten sein, ein Test server
+  muss mindestens 6 Minuten weg sein. Ein Blick ohne Auskunft zählt nicht mit. Nach 10 Minuten ist Schluss, den Rest sieht der nächste Lauf.
 - **Eine Meldung je Ausfall:** ein Issue „Status: … antwortet nicht“ für EmderBeast. Ist der ganze Hub weg, gibt es ein Issue und nicht zehn.
 - **Ende:** Antwortet es zweimal hintereinander, schließt sich das Issue, und ein Kommentar nennt die Dauer.
 - **Von Hand geschlossen:** Für diesen Ausfall kommt kein neues Issue, für den nächsten schon.

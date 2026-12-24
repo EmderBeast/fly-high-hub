@@ -49,10 +49,11 @@ async function steady(f, until = Date.now() + WAIT) {
 }
 
 // ---------- Verlauf ----------
-/** Ein Eintrag, aber nur, wenn zu dieser Uhrzeit nicht schon derselbe Zustand galt. Prüfen und Schreiben sind eine Anweisung: so gibt es auch
- *  bei gleichzeitigen Aufrufen genau einen Eintrag je Wechsel. */
+/** Ein Eintrag, aber nur, wenn weder der davor noch der danach schon denselben Zustand hat. Prüfen und Schreiben sind eine Anweisung: so gibt es
+ *  auch bei gleichzeitigen Aufrufen genau einen Eintrag je Wechsel, egal in welcher Reihenfolge sie schreiben. */
 const change = (db, part, state, code, at) => db.prepare(`INSERT INTO status_log (part, state, code, at) SELECT ?1, ?2, ?3, ?4
-  WHERE ?2 IS NOT (SELECT state FROM status_log WHERE part = ?1 AND at <= ?4 ORDER BY at DESC, id DESC LIMIT 1)`).bind(part, state, code, at);
+  WHERE ?2 IS NOT (SELECT state FROM status_log WHERE part = ?1 AND at <= ?4 ORDER BY at DESC, id DESC LIMIT 1)
+    AND ?2 IS NOT (SELECT state FROM status_log WHERE part = ?1 AND at > ?4 ORDER BY at, id LIMIT 1)`).bind(part, state, code, at);
 // je Teil begrenzt: ein Server, der ständig an- und ausgeht, verdrängt die Ausfälle der anderen nicht
 const trim = (db, part) => db.prepare(`DELETE FROM status_log WHERE part = ?1 AND at <= (SELECT at FROM status_log WHERE part = ?1 ORDER BY at DESC, id DESC LIMIT 1 OFFSET ?2)`).bind(part, KEEP);
 /** changes = [Teil, Zustand, Code, Zeit], dazu weitere Anweisungen, alles in einem Zug. Gibt die Antworten der weiteren zurück. */
@@ -178,13 +179,14 @@ async function read(env, now) {
   const db = env.ACCOUNTS_DB, d = { broken: "no_answer", blind: true, ms: null, size: 0, notes: {}, errs: [] }, until = Date.now() + WAIT;
   try {
     const t = Date.now(); d.size = await steady(() => dbSize(db), until); d.ms = Date.now() - t;
-    const made = await steady(() => ensure(db), until).then(() => true, () => false);
-    const [notes, errs] = await steady(() => db.batch([
+    const rows = () => db.batch([
       db.prepare(`SELECT k, v, tag, at FROM status_note`),
       db.prepare(`SELECT grp, SUM(n) AS n, MAX(n) AS top, MAX(hour) AS hour FROM status_err WHERE hour > ? GROUP BY grp ORDER BY n DESC`).bind(Math.floor(now / HOUR) - 24)
-    ]), until);
+    ]);
+    // Tabellen legt das Lesen nur an, wenn sie fehlen: hängt das Schreiben, soll es trotzdem gehen
+    const [notes, errs] = await steady(() => rows().catch(e => { if (!/no such table/i.test(e && e.message)) throw e; return ensure(db).then(rows); }), until);
     d.notes = Object.fromEntries(notes.results.map(x => [x.k, x])); d.errs = errs.results;
-    d.blind = false; d.broken = made ? "" : "readonly";
+    d.blind = false; d.broken = "";
   } catch (e) { console.log("[status] Lesen: " + (e && e.message)); }
   return d;
 }
@@ -220,10 +222,12 @@ function judge(env, now, d, pagesOk, sim) {
   }
 
   const v = { core: sim.core || null, cc: sim.cc || null, peak: sim.peak || null, bot: bot === OK && beat.sim || null };
-  const other = v.core ? ["cc", "peak", "bot"].filter(k => v[k] && v[k] !== v.core) : [];
+  const others = ["cc", "peak", "bot"], other = v.core ? others.filter(k => v[k] && v[k] !== v.core) : [];
+  // Fehlt gerade eine Version, zählt ihr letzter bekannter Stand: Ein Unterschied ist nicht behoben, nur weil niemand nachsehen konnte
+  const then = k => k === "bot" ? beat && beat.sim : sim[k] !== "" && (d.notes["ver:" + k] || {}).v, unsure = d.blind || others.some(k => !v[k] && then(k) && then(k) !== v.core);
   const since = k => { const n = d.notes["ver:" + k]; return n && n.v === v[k] ? n.at : now; };   // seit wann dort diese Version steht
   const soon = other.join() === "bot" && now - Math.max(since("core"), since("bot")) < BOT_LAG;
-  add("sim", !v.core ? ["unknown", "none"] : !other.length ? OK : soon ? ["ok", "bot_soon"] : ["warn", "differs"], { v });
+  add("sim", !v.core ? ["unknown", "none"] : other.length ? soon ? ["ok", "bot_soon"] : ["warn", "differs"] : unsure ? ["unknown", "old"] : OK, { v });
 
   const n = d.errs.reduce((a, e) => a + e.n, 0);
   add("err", d.blind ? ["unknown", "no_db"] : n >= ERR_WARN ? ["warn", "many"] : OK, { n: d.blind ? null : n, min: d.errs.some(e => e.top >= ERR_MAX) });

@@ -3,7 +3,8 @@
 //   node tools/status/check.mjs               prüfen und melden
 //   node tools/status/check.mjs --nur-sehen   prüfen und zeigen, auf GitHub nichts lesen und nichts ändern
 //   PROBE=true                                vorher ein Probealarm: ein Issue anlegen und gleich wieder schließen
-// Regeln: ein Issue je Ausfall. Gemeldet wird erst nach mehreren Blicken mit Pause dazwischen, geschlossen nach zweien. Was unklar ist, ändert nichts.
+// Regeln: ein Issue je Ausfall. Gemeldet wird erst nach mehreren Blicken mit Pause dazwischen, geschlossen nach zweien. Ein Blick, bei dem etwas unklar bleibt,
+// zählt für diesen Teil nicht mit: weder dafür noch dagegen.
 // War etwas zwischen zwei Läufen wieder da und ist jetzt erneut weg, steht das im Verlauf des Hubs: das alte Issue endet, ein neues entsteht.
 // Das Gedächtnis sind die Issues selbst: eine unsichtbare Zeile im Text sagt, wozu sie gehören. Es zählen nur Issues, die GitHub Actions angelegt hat.
 // Ende-Code 0 = geprüft (auch wenn etwas ausgefallen ist, dafür gibt es das Issue), 1 = Prüfen oder Melden ging nicht.
@@ -12,8 +13,9 @@ import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const MIN = 60e3, HOUR = 36e5, UA = "fly-high-hub-status", BOT = "github-actions[bot]";
-const LOOKS = id => id === "bot" ? 13 : 3, SURE = 2;   // so oft muss etwas hintereinander fehlen, bis es gemeldet wird; so oft da sein, bis es als behoben gilt
-                                  // Bot: gut 6 Minuten. War die Datenbank weg, dauert es bis zu 5 Minuten, bis sein nächstes Zeichen ankommt
+const LOOKS = 3, SURE = 2;        // so oft muss etwas fehlen, bis es gemeldet wird; so oft da sein, bis es als behoben gilt
+const BOT_WAIT = 12, LIMIT = 20;  // in Pausen (30 Sekunden). Der Bot muss über 6 Minuten fehlen: War die Datenbank weg, kommt sein nächstes Zeichen erst nach bis zu 5.
+                                  // Nach 10 Minuten ist Schluss, auch wenn dann noch etwas offen ist: das sieht der nächste Lauf
 const SERVER_MIN = 6 * MIN;       // ein Neustart des Servers ist kein Ausfall: der Bot muss ihn zweimal nicht erreicht haben (er meldet alle 5 Minuten)
 const NEW_MAX = 5;                // höchstens so viele neue Issues je Lauf
 
@@ -128,7 +130,7 @@ export function duration(ms) {
   return h < 48 ? n(h, "Stunde", "Stunden") + (m % 60 ? " " + n(m % 60, "Minute", "Minuten") : "") : n(Math.round(h / 24), "Tag", "Tage");
 }
 
-function github(s) {
+function github(s, sleep) {
   const call = async (method, path, body) => {
     const r = await fetch(`${s.api}/repos/${s.repo}${path}`, { method, signal: AbortSignal.timeout(20e3), headers: { authorization: "Bearer " + s.token, accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": UA }, body: body && JSON.stringify(body) }).catch(() => null);
     if (!r || !r.ok) throw Object.assign(new Error(`GitHub ${method} ${path.split("?")[0]}: ${r ? "Antwort " + r.status : "keine Verbindung"}`), { own: true, again: !r || r.status >= 500 || r.status === 429 });
@@ -177,43 +179,49 @@ function github(s) {
 
 // ---------- Ablauf ----------
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-export async function run(env = process.env, { log = console.log, now = Date.now, only = false } = {}) {
+export async function run(env = process.env, { log = console.log, now = Date.now, rest = sleep, only = false } = {}) {
   const s = { hub: (env.HUB || "https://fly-high-hub.pages.dev").replace(/\/+$/, ""), api: env.GITHUB_API_URL || "https://api.github.com", repo: env.GITHUB_REPOSITORY || "", token: env.GITHUB_TOKEN || "",
     who: env.STATUS_WHO || "EmderBeast", pause: Number(env.STATUS_PAUSE) || 30e3, wait: Number(env.STATUS_WAIT) || 15e3 };
   const lines = [], say = t => { log(t); lines.push(t); };
   try {
     if (!only && !(s.repo && s.token)) { say("GITHUB_REPOSITORY oder GITHUB_TOKEN fehlt. Nur ansehen: --nur-sehen"); return 1; }
-    const gh = only ? null : github(s); let known = only ? [] : await gh.mine(), code = 0;
+    const gh = only ? null : github(s, rest); let known = only ? [] : await gh.mine(), code = 0;
 
     if (env.PROBE === "true" && !only) {
       const x = await gh.create("probe", {}, now()); let again = false;   // findet der nächste Lauf es nicht wieder, entstünde bei jedem Lauf ein neues: genau das prüft die Probe mit
-      for (let i = 0; i < 3 && !again; i++) { await sleep(Math.min(s.pause, 5e3)); again = (await gh.mine()).some(y => y.n === x.n); }
+      for (let i = 0; i < 3 && !again; i++) { await rest(Math.min(s.pause, 5e3)); again = (await gh.mine()).some(y => y.n === x.n); }
       await gh.finish(x, now()); if (!x.mail || !again) code = 1;
       say(`Probealarm: Issue #${x.n} angelegt, ${again ? "wiedergefunden" : "NICHT wiedergefunden"} und geschlossen, ${x.mail ? "zugewiesen an " + s.who : "Zuweisung an " + s.who + " hat NICHT geklappt"}.`);
     }
 
-    // Hinsehen, bis alles entschieden ist: Neues dreimal (den Bot 13-mal), Beendetes zweimal, schon Gemeldetes und Gesundes genügt einmal
-    const seen = [], all = (id, state) => seen.every(x => x[id].state === state), has = id => known.some(x => x.id === id && !over(x, seen[seen.length - 1]));
+    // Hinsehen, bis alles entschieden ist: Neues dreimal (den Bot über 6 Minuten), Beendetes zweimal, schon Gemeldetes und Gesundes genügt einmal
+    const seen = [], at = (id, state) => seen.filter(x => x[id].state === state), latest = id => seen.findLast(x => x[id].state !== "unknown") || seen[0];
+    const just = (id, state) => at(id, state).length > 0 && !at(id, state === "ok" ? "down" : "ok").length;   // gesehen, und nie das Gegenteil
+    const has = id => known.some(x => x.id === id && !over(x, latest(id))), back = id => just(id, "ok") && at(id, "ok").length >= SURE;
+    const gone = id => { const d = at(id, "down"); return just(id, "down") && d.length >= LOOKS && (id !== "bot" || d[d.length - 1].t - d[0].t >= BOT_WAIT * s.pause); };
     for (;;) {
-      seen.push(await look(s, now()));
-      const open = IDS.filter(id => has(id) ? all(id, "ok") && seen.length < SURE : all(id, "down") && seen.length < LOOKS(id));
-      if (!open.length) break;
-      log(`Blick ${seen.length}: ${open.map(id => TEXT[id][0] + (has(id) ? " (gemeldet, jetzt wieder in Ordnung)" : "")).join(", ")}. Neuer Blick in ${Math.round(s.pause / 1000)} Sekunden.`); await sleep(s.pause);
+      seen.push({ t: now(), ...await look(s, now()) });
+      const open = IDS.filter(id => has(id) ? just(id, "ok") && !back(id) : just(id, "down") && !gone(id));
+      if (!open.length || now() - seen[0].t >= LIMIT * s.pause) break;
+      log(`Blick ${seen.length}: ${open.map(id => TEXT[id][0] + (has(id) ? " (gemeldet, jetzt wieder in Ordnung)" : "")).join(", ")}. Neuer Blick in ${Math.round(s.pause / 1000)} Sekunden.`); await rest(s.pause);
     }
-    const last = seen[seen.length - 1], down = IDS.filter(id => all(id, "down")), fresh = down.filter(id => !has(id)), unsure = IDS.filter(id => last[id].state === "unknown");
-    say(down.length ? "Ausgefallen: " + down.map(id => `${TEXT[id][0]} (${last[id].why})`).join("; ") + "." : "Alles, was sich prüfen ließ, ist in Ordnung.");
-    if (unsure.length) say("Unklar, darum unverändert: " + [...new Set(unsure.map(id => TEXT[id][0].replace(/ (antworte[nt]|laden|ist|melden) .*/, "")))].join(", ") + ".");
+    const names = ids => [...new Set(ids.map(id => TEXT[id][0].replace(/ (antworte[nt]|laden|ist|melden) .*/, "")))].join(", ");
+    const down = IDS.filter(id => has(id) ? just(id, "down") : gone(id)), fresh = down.filter(id => !has(id)), shaky = IDS.filter(id => !down.includes(id) && at(id, "down").length), unsure = IDS.filter(id => !at(id, "down").length && !at(id, "ok").length);
+    say(down.length ? "Ausgefallen: " + down.map(id => `${TEXT[id][0]} (${latest(id)[id].why})`).join("; ") + "." : shaky.length ? "Kein Ausfall, der sicher ist." : "Alles, was sich prüfen ließ, ist in Ordnung.");
+    if (shaky.length) say("Fehlte nur zeitweise, darum unverändert: " + names(shaky) + ".");
+    if (unsure.length) say("Unklar, darum unverändert: " + names(unsure) + ".");
     if (only) return 0;
 
     const close = async (x, end, more = "") => { const took = await gh.finish(x, now(), end);
       say((x.open ? `Issue #${x.n} geschlossen: ${TEXT[x.id][1]}${x.id === "probe" ? "" : " Dauer: etwa " + took + "."}` : `Issue #${x.n} war schon von Hand geschlossen: ${TEXT[x.id][1]}`) + more); };
-    for (const x of known) if (fresh.includes(x.id)) await close(x, over(x, last), " Was jetzt fehlt, ist ein neuer Ausfall.");
+    for (const x of known) if (fresh.includes(x.id)) await close(x, over(x, latest(x.id)), " Was jetzt fehlt, ist ein neuer Ausfall.");
     let made = 0;
     for (const id of fresh) {
       if (++made > NEW_MAX) { say("Weitere Ausfälle meldet der nächste Lauf."); break; }
-      const x = await gh.create(id, last[id], now()); known.push(x); say(`Issue #${x.n} angelegt: ${TEXT[id][0]}${x.mail ? "" : " (ohne Zuweisung, nur mit Nennung)"}.`);
+      const x = await gh.create(id, latest(id)[id], now()); known.push(x); say(`Issue #${x.n} angelegt: ${TEXT[id][0]}${x.mail ? "" : " (ohne Zuweisung, nur mit Nennung)"}.`);
     }
-    for (const x of known) if (x.id === "probe" || seen.length >= SURE && all(x.id, "ok")) await close(x, ended(x, last.log, now()) || now());   // wann es wirklich vorbei war, weiß der Verlauf des Hubs genauer
+    const { log: past } = seen.findLast(x => x.log) || {};
+    for (const x of known) if (x.id === "probe" || back(x.id)) await close(x, ended(x, past, now()) || now());   // wann es wirklich vorbei war, weiß der Verlauf des Hubs genauer
     return code;
   } catch (e) {
     say(e && e.own ? e.message : "Abbruch: " + ((e && e.name) || "Fehler") + ((/check\.mjs:\d+/.exec((e && e.stack) || "") || [""])[0] && " in " + /check\.mjs:\d+/.exec(e.stack)[0])); return 1;
