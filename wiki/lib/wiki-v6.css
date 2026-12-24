@@ -133,6 +133,7 @@
 .wk .wk-ib-t { font: italic 800 16px var(--f-display); text-align: center; padding: 10px 12px; color: #fff; text-shadow: var(--g-edge); background: linear-gradient(90deg, rgba(54,179,198,.55), rgba(243,154,43,.35)); }
 .wk .wk-ib-pic { padding: 12px; display: flex; justify-content: center; }
 .wk .wk-ib-pic .pcard3 { width: 190px; cursor: default; }
+.wk .wk-ib-go { display: flex; justify-content: center; padding: 0 12px 12px; }
 .wk .wk-ib-pic .pcard3:hover { transform: none; }
 .wk .wk-ib-img { width: 100%; border-radius: 10px; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
 .wk .wk-ib-img.tall { aspect-ratio: auto; max-height: 300px; object-fit: contain; }
@@ -296,7 +297,7 @@
 
 /* Kommende Events (09.12.2026) */
 .wk h3.ev-month { margin: 16px 0 8px; font-size: 15px; color: #9fe9ee; text-transform: capitalize; }
-.wk .ev-reg { margin: 10px 0 12px; font-size: 26px; }
+.wk .ev-reg { margin: 10px 0 12px; font-size: 26px; line-height: 1.05; letter-spacing: .01em; }
 .wk .ev-block { margin: 6px 0 26px; }
 .wk .ev-tlnav { display: flex; gap: 6px; margin: 6px 0; }
 .wk .ev-tl { --evw: 216px; overflow-x: auto; padding: 14px; border: 1px solid rgba(110,150,255,.35); border-radius: 14px; background: radial-gradient(120% 80% at 50% 0%, #17295c 0%, #0b1638 55%, #070e26 100%); box-shadow: 0 0 0 1px rgba(110,150,255,.12) inset, 0 0 24px rgba(40,80,200,.25) inset; }
@@ -582,6 +583,13 @@
 .wk .evc-grid.n2 { grid-template-columns: 1fr 22px 1fr; padding: 8px 4px 4px; }
 .wk .evc-grid.n2 .evc-ar { width: 20px; height: 18px; }
 .wk .ev-vid summary { cursor: pointer; margin: 0; }
+/* Kapitel und Kommentare unter Videos laden erst in der Nähe des Fensters: ihr Platz ist von Anfang an frei, damit darunter nichts rückt.
+   Videos mit Punkt im Namen haben keine Kommentare (lib/vidcom.js) */
+.wk .vidCh:empty { margin-top: 8px; min-height: 18.84px; }
+.wk details > .vidCh:last-child:not([data-vch*="."]) { margin-bottom: 31.75px; }
+/* liegt genau über dem Video (steht dahinter und schiebt sich um die eigene Höhe hoch), ohne Platz zu nehmen */
+.wk .vd-wait { position: absolute; z-index: 2; transform: translateY(-100%); box-sizing: border-box; margin: 0; padding: 12px; border: 0; border-radius: 10px; background: rgba(4,14,20,.78); color: #fff; font: 700 15px var(--f-display); text-align: center; cursor: pointer; }
+.wk .vd-wait:disabled { cursor: default; color: #fff; opacity: 1; }
 
 /* Startseite 13.12.2026: Live-Leiste (Countdown), Demnächst neu/Rerun, Werkzeug-Kacheln, Neu im Hub, Fußzeile */
 .wk .wk-cta { background: var(--g-orange, #f39a2b); border-color: var(--g-orange, #f39a2b); color: #14130f; text-decoration: none; font-weight: 800; }

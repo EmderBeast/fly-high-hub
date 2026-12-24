@@ -20,7 +20,8 @@ ok(LIST.items.filter((x) => x.t !== "b" && x.t !== "m").every((x) => ["SSR", "UR
 ok(LIST.items.filter((x) => x.t === "b").every((x) => x.cs.some((c) => ["SSR", "UR", "SP"].includes(rar.get(c)))), "Bonds nur mit mindestens einer SSR/UR/SP-Karte");
 ok(LIST.items.filter((x) => x.t === "m").every((x) => ["SSR", "UR", "SP"].includes(x.r)), "Memories nur SSR/UR/SP");
 ok(["gl", "na", "sea", "jp", "tw", "kr", "cn"].every((s) => LIST.servers.some((x) => x.id === s)), "alle 7 Server");
-ok(LIST.items.every((x) => x.pts >= 10 && x.pts <= 40 && x.nm && x.ti), "jeder Eintrag hat Punkte, Name, Titel");
+ok(LIST.items.every((x) => x.pts >= 10 && x.pts <= (x.imp ? 100 : 50) && x.nm && x.ti), "jeder Eintrag hat Punkte, Name, Titel");
+ok(LIST.items.filter((x) => x.imp).every((x) => x.w === 1 && x.pts >= 60 && x.ti.startsWith("TOP −" + x.imp.loss + "%: ") && x.g !== null), "wichtigste Tests: wanted, mindestens 60 Punkte, Verlust im Namen");
 ok(/bench for the whole match/.test((LIST.hints || {}).n || "") && /do not sub it in/i.test(LIST.hints.n) && LIST.items.some((x) => x.t === "n"), "Bank-Tests tragen den Hinweis: ganz auf der Bank lassen, nicht einwechseln");
 ok(/sub it out/.test((LIST.hints2 || {}).u || "") && !(LIST.hints || {}).u && LIST.kinds.u === "Court, then bench" && LIST.items.some((x) => x.k === "c5203:S2:out" && x.t === "u"), "Erst-Feld-dann-Bank-Tests stehen drin, mit Hinweis: erst spielen, dann auswechseln");
 ok(LIST.items.filter((x) => x.t === "u").every((x) => /after the sub-out$/.test(x.ti)), "Erst-Feld-dann-Bank-Tests heißen \"… after the sub-out\"");
@@ -44,6 +45,13 @@ ok(r.ok && r.kind === "cc" && r.pvp === 9 && r.frames === 3, "Match gelesen (3 F
 ok(r.keys.includes("c5205:S1") && r.keys.includes("c1101:S2") && r.keys.includes("c5205:R2"), "Skills und Resonanz erkannt");
 ok(r.keys.includes("b1001") && r.keys.includes("m221110"), "Bond und Memory erkannt");
 ok(!r.keys.includes("c1101:S4") && !r.keys.includes("c1101:S3"), "fehlgeschlagener Skill und Abklingzeiten-Liste zählen nicht");
+// Bond 1241 (Blazing Beach): die Team-Marke 112411131 setzt jede Blazing-Beach-Karte auch ohne den Bond, sie belegt ihn nicht.
+// Ein Beleg sind nur die Moral am Ende des Ballwechsels (112411111) und die Techniken beim Awakening (112411121-25).
+{
+  const mk = (cast, buffs) => S.scanText(F.match({ home, away, rallies: [[{ court: [0, 1, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18], hits: PLAY, cast, buffs }]] })).keys;
+  ok(!mk([112411131], [[112411131, "T", 0]]).includes("b1241"), "Blazing Beach: die Team-Marke allein belegt den Bond nicht");
+  ok(mk([112411111], []).includes("b1241") && mk([], [112411121]).includes("b1241"), "Blazing Beach: Bond-Moral und Bond-Techniken belegen ihn");
+}
 ok(r.keys.includes("c5501:S3:bench") && r.keys.includes("c5501:R4:bench") && r.keys.includes("c5506:S3:bench"), "von der Bank: Karte stand nie auf dem Feld");
 ok(r.keys.includes("c5401:R2") && r.keys.includes("c5401:S1") && !r.keys.includes("c5401:R2:bench") && !r.keys.includes("c5401:S1:bench"), "eingewechselte Karte zählt nicht als Bank");
 ok(!r.keys.includes("c5205:S1:bench"), "Feldspieler zählt nicht als Bank");

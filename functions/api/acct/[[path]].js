@@ -282,7 +282,7 @@ export async function onRequest(ctx) {
   const path = url.pathname.replace(/^\/api\/acct\/?/, "").replace(/\/+$/, "");
   const m = req.method;
   if (!enabled(env)) {
-    if (path === "me") return json({ on: false, user: null });
+    if (path === "me") return json({ on: false, user: null, ...(env.ACCT_OFF === "1" ? { off: true } : {}) });   // off = mit Absicht: dann schlägt der Alarm nicht an
     if (path === "login" || path === "callback") return new Response(null, { status: 302, headers: { location: url.origin + "/#account?login=off" } });
     return err("off", 503);
   }

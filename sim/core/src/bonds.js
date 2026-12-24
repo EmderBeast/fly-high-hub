@@ -26,7 +26,9 @@ function comboB(sim, b, pct, sub, extra) {
 
 B[1213] = (sim, P) => { // Winter Sports
   sim.aura({stat: 'Basic', val: P(1), on: q => sim.counter});
-  sim.aura({stat: 'Basic', val: P(2), on: q => sim.counter && [5701, 5702, 5703, 5704].includes(q.id)});   // JP update of 26.11.2026: also Aran and Sugawara (Winter Sports)
+  // JP update of 26.11.2026: also Aran and Sugawara (Winter Sports); 4.63.323: in Global only Korai and Hirugami (row 112131121)
+  const more = sim.cc.glWinterBond && !sim.debJp ? [5701, 5702] : [5701, 5702, 5703, 5704];
+  sim.aura({stat: 'Basic', val: P(2), on: q => sim.counter && more.includes(q.id)});
 };
 B[1184] = (sim, P) => { // School Festival (Iwaizumi/Oikawa/Ushijima)
   const oi = by(sim, 5501);

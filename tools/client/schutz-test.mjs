@@ -70,6 +70,10 @@ const who = (auth, ip = "9.9.9.9") => new Request("https://x/api/bot/x", { heade
   ok(await isBot(who(REAL), env) === true, "Discord antwortet nicht: unser Bot gilt weiter");
   isBot = await instance(); ok(await isBot(who("Bot " + "neu".padEnd(50, "x"), "7.7.7.7"), env) === false, "ein unbekannter Token gilt dann nicht");
   isBot = await instance(); later(40 * 3600e3); ok(await isBot(who(REAL, "8.8.8.8"), env) === false, "nach mehr als einem Tag ohne Antwort ist Schluss");
+  asked = []; await seq(50, () => isBot(who(REAL, "8.8.8.8"), env)); const none = asked.length; discord = works; later(40 * 3600e3 + 21e3);
+  ok(none === 0 && await isBot(who(REAL, "8.8.8.8"), env) === true, "keine Antwort ist keine Ablehnung: nach 20 Sekunden fragt er wieder, aber nicht bei jedem Aufruf", none); later(80 * 3600e3); isBot = await instance();
+  { let wait = 0; const real = AbortSignal.timeout; AbortSignal.timeout = ms => { wait = ms; return real.call(AbortSignal, ms); }; await isBot(who(REAL, "8.8.8.8"), env); const long = wait; later(82 * 3600e3); isBot = await instance(); await isBot(who(REAL, "8.8.8.8"), env); AbortSignal.timeout = real; ok(long === 10000 && wait === 2500, "auf Discord wartet er kurz, wenn der Token bekannt ist, sonst länger", [long, wait]); }
+  later(5 * 3600e3); raw.exec("DELETE FROM bot_token"); discord = works; isBot = await instance(); later(0); await isBot(who(REAL, "8.8.8.9"), env);
   isBot = await instance(); later(3 * 3600e3); discord = () => ({ s: 401 }); ok(await isBot(who(REAL), env) === false, "Discord sagt nein (Token getauscht): sofort nein");
   isBot = await instance(); discord = () => ({ down: true }); ok(await isBot(who(REAL), env) === false && raw.prepare(`SELECT COUNT(*) AS n FROM bot_token`).get().n === 0, "und dabei bleibt es, auch wenn Discord danach nicht antwortet");
   Date.now = now0; const K = "k".repeat(40), e = { ...env, HFH_BOT_KEY: K }; asked = []; isBot = await instance();

@@ -177,6 +177,13 @@ function capOf(cards, lineups, t) {
   await open(); s = await state();
   ok(s.accs.find(a => a.cur).cap === 11, 'der gewählte ältere Mitschnitt bleibt nach dem Neuladen (angeheftet)');
 
+  // 5b) offen ist ein gemessenes Team aus „Für dich“ (solo, cc/scantake.js): Sein Coach geht nicht auf Aufstellungen über, zu denen der Mitschnitt keinen nennt
+  const fremd = await p.evaluate(() => { const A = HFH.ccApi(), S = A.S; A.deleteTeam(S.teams.findIndex(t => t.name === 'Attack')); const T = A.clone(S.team); T.coach = { id: A.D().coaches[0].id, target: 'random', level: 15, pas: [] };
+    S.teams.push({ name: 'Gemessen', team: T, solo: 1 }); A.switchTeam(S.teams.length - 1); return S.team.coach.id; });
+  await p.click('#accBtn'); await p.waitForSelector('#accCap'); await p.selectOption('#accCap', ''); await p.waitForTimeout(2500); s = await state();
+  const neu = s.tabs.find(t => t.name === 'Attack');
+  ok(fremd > 0 && s.accs.find(a => a.cur).cap === 12 && neu && neu.game && neu.coach === 0 && s.tabs[s.cur].name === 'Gemessen', `gemessenes Team offen, „Attack“ kommt neu: ohne den fremden Coach (${neu && neu.coach}), offen bleibt „${s.tabs[s.cur].name}“`);
+
   // 6) ohne Wechsel simulieren: Warnung
   await p.evaluate(() => { const A = HFH.ccApi(); A.switchTeam(0); }); await p.waitForTimeout(300);
   await p.click('#sbSim'); await p.waitForFunction(() => HFH.ccApi().S.result && !HFH.ccApi().S.running, null, { timeout: 120000 }); await p.waitForTimeout(300);

@@ -45,7 +45,7 @@ const scrub = t => t.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]").split(LINK)
 const row = r => ({ id: r.id, at: r.at, kind: r.kind, text: r.text, page: r.page || "", version: r.version || "", lang: r.lang || "",
   name: r.name || "", status: r.status, note: r.note || "" });
 
-const SECOND = "https://fly-high-hub.emder.workers.dev";   // zweite Adresse des Hubs: schickt ihre Meldungen hierher und darf die Antwort lesen
+export const SECOND = "https://fly-high-hub.emder.workers.dev";   // zweite Adresse des Hubs: schickt ihre Meldungen hierher und darf die Antwort lesen
 export async function onRequest({ request: req, env }) {
   const r = await safe(req, env);
   if (req.method === "POST" && req.headers.get("origin") === SECOND) { r.headers.set("access-control-allow-origin", SECOND); r.headers.set("vary", "origin"); }

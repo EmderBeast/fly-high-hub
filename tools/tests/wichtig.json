@@ -1,0 +1,201 @@
+{
+ "v": "2026-12-24",
+ "sim": "4.63.322",
+ "matches": {
+  "cc": 200,
+  "peakPerOpponent": 80
+ },
+ "measured": 336,
+ "items": {
+  "m231305": {
+   "cc": 0.32,
+   "ccTeam": "cc:gl:receive"
+  },
+  "c5103:R2:out": {
+   "cc": 2.2,
+   "ccTeam": "cc:gl:receive:new"
+  },
+  "b1238": {
+   "cc": 0.07,
+   "ccTeam": "cc:gl:receive:new"
+  },
+  "c5504:R2": {
+   "cc": 0.03,
+   "ccTeam": "cc:gl:quick"
+  },
+  "c5103:S3:out": {
+   "cc": 1.48,
+   "ccTeam": "cc:gl:receive:new"
+  },
+  "c5601:R4": {
+   "cc": 5.5,
+   "ccTeam": "cc:jp:power",
+   "peak": 6.56,
+   "peakTeam": "peak:jp:d"
+  },
+  "b1215": {
+   "cc": 5.59,
+   "ccTeam": "cc:gl:quick"
+  },
+  "c5703:S1": {
+   "cc": 0.21,
+   "ccTeam": "cc:jp:receive"
+  },
+  "c5704:S1": {
+   "cc": 13.17,
+   "ccTeam": "cc:jp:quick"
+  },
+  "c5704:R4": {
+   "cc": 10.06,
+   "ccTeam": "cc:jp:quick"
+  },
+  "b1254:out": {
+   "cc": 0.72,
+   "ccTeam": "cc:jp:receive"
+  },
+  "m241711": {
+   "cc": 1.91,
+   "ccTeam": "cc:jp:power"
+  },
+  "c5205:S4": {
+   "cc": 11.78,
+   "ccTeam": "cc:gl:receive:new"
+  },
+  "c5205:R4": {
+   "cc": 7.34,
+   "ccTeam": "cc:jp:power"
+  },
+  "c5507:R4": {
+   "cc": 10.86,
+   "ccTeam": "cc:jp:block",
+   "peak": 12.81,
+   "peakTeam": "peak:jp:d"
+  },
+  "c5704:R2": {
+   "cc": 9.45,
+   "ccTeam": "cc:jp:power"
+  },
+  "c5206:R4": {
+   "cc": 1.93,
+   "ccTeam": "cc:jp:quick"
+  },
+  "c5304:R2": {
+   "cc": 0.06,
+   "ccTeam": "cc:jp:quick"
+  },
+  "c5704:S3": {
+   "cc": 14.46,
+   "ccTeam": "cc:jp:power"
+  },
+  "c5601:R4:out": {
+   "cc": 0.03,
+   "ccTeam": "cc:jp:block"
+  },
+  "b1204:out": {
+   "cc": 3.23,
+   "ccTeam": "cc:gl:block"
+  },
+  "c5103:R4:out": {
+   "cc": 8.6,
+   "ccTeam": "cc:gl:quick"
+  },
+  "c5205:S3": {
+   "cc": 6.21,
+   "ccTeam": "cc:gl:receive:new"
+  },
+  "c5303:R4": {
+   "cc": 12.14,
+   "ccTeam": "cc:gl:power:new"
+  },
+  "m221331": {
+   "cc": 0.44,
+   "ccTeam": "cc:gl:block:new"
+  },
+  "c5206:S1": {
+   "cc": 0.01,
+   "ccTeam": "cc:gl:quick:new"
+  },
+  "c5206:R2": {
+   "cc": 0.01,
+   "ccTeam": "cc:jp:quick"
+  },
+  "c5001:R4": {
+   "peak": 25.63,
+   "peakTeam": "peak:jp:a"
+  },
+  "c1105:R2": {
+   "cc": 0,
+   "ccTeam": "cc:jp:receive"
+  },
+  "c5704:S4": {
+   "cc": 9.18,
+   "ccTeam": "cc:jp:receive"
+  },
+  "b1265": {
+   "cc": 9.05,
+   "ccTeam": "cc:jp:receive"
+  },
+  "c5205:S1": {
+   "cc": 4.18,
+   "ccTeam": "cc:gl:block:new"
+  },
+  "c5601:S3:out": {
+   "cc": 0.59,
+   "ccTeam": "cc:gl:block"
+  },
+  "c6102:R2:bench": {
+   "cc": 3.7,
+   "ccTeam": "cc:jp:power",
+   "peak": 5.47,
+   "peakTeam": "peak:jp:d"
+  },
+  "c5206:S3": {
+   "cc": 0.03,
+   "ccTeam": "cc:jp:quick"
+  },
+  "c5304:S1": {
+   "cc": 0.83,
+   "ccTeam": "cc:jp:quick"
+  },
+  "c5304:S3": {
+   "cc": 8.85,
+   "ccTeam": "cc:jp:quick"
+  },
+  "c5304:R4": {
+   "cc": 6.47,
+   "ccTeam": "cc:jp:quick"
+  },
+  "b1254:lib": {
+   "cc": 0.58,
+   "ccTeam": "cc:jp:quick"
+  },
+  "b1210": {
+   "cc": 2.86,
+   "ccTeam": "cc:gl:block"
+  },
+  "c5205:R2": {
+   "cc": 6.04,
+   "ccTeam": "cc:gl:power:new"
+  },
+  "c5506:R4": {
+   "peak": 4.84,
+   "peakTeam": "peak:jp:d"
+  },
+  "c5304:S1:out": {
+   "cc": 1.07,
+   "ccTeam": "cc:jp:quick"
+  },
+  "c5304:S3:out": {
+   "cc": 8.64,
+   "ccTeam": "cc:jp:quick"
+  },
+  "c5603:S3:out": {
+   "cc": 0.13,
+   "ccTeam": "cc:gl:block"
+  },
+  "b1210:out": {
+   "cc": 2.63,
+   "ccTeam": "cc:gl:block"
+  }
+ }
+}

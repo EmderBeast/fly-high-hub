@@ -87,7 +87,7 @@
     $("header b").textContent = T.title; $(".clr").textContent = T.clear;
     $(".x").title = T.close; $(".x").setAttribute("aria-label", T.close);
     picBtn.title = T.pic; picBtn.setAttribute("aria-label", T.pic);
-    ta.placeholder = T.ph; sendBtn.textContent = T.send;
+    file.setAttribute("aria-label", T.pic); ta.setAttribute("aria-label", T.ph); ta.placeholder = T.ph; sendBtn.textContent = T.send;
     count.textContent = lastLeft == null ? "" : T.left(lastLeft);
     if (box.classList.contains("open") && !busy) render();
   }

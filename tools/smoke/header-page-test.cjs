@@ -61,7 +61,9 @@ let bad = 0; const T0 = Date.now(), ok = (c, t) => { console.log((c ? 'ok   ' : 
 
   // ---------- Videos ----------
   { const c = await open(), p = await c.newPage(); await p.goto(BASE + '/#wiki/home', { waitUntil: 'load' }); let got = '';
-    try { const f = await (await p.waitForSelector('main iframe.on[src*="wiki/"]', { timeout: 30000 })).contentFrame(); await f.waitForFunction(() => [...document.querySelectorAll('video')].some(v => v._hls), null, { timeout: 20000 });
+    try { const f = await (await p.waitForSelector('main iframe.on[src*="wiki/"]', { timeout: 30000 })).contentFrame(); await f.waitForSelector('video', { state: 'attached', timeout: 20000 });
+      await f.evaluate(() => { document.querySelector('video').play().catch(() => {}); });   // der Abspieler lädt erst beim Start (tools/hub/leicht-wiki-test.cjs)
+      await f.waitForFunction(() => [...document.querySelectorAll('video')].some(v => v._hls), null, { timeout: 20000 });
       await f.waitForFunction(() => [...document.querySelectorAll('video')].find(v => v._hls)._hls.levels.length > 0, null, { timeout: 15000 });
       got = await f.evaluate(async () => { const v = [...document.querySelectorAll('video')].find(x => x._hls); v._hls.startLoad(); v.play().catch(() => {});
         const m = document.createElement('video'); m.src = '/wiki/vid/x.mp4'; m.preload = 'auto'; document.body.append(m); await new Promise(r => setTimeout(r, 1500)); return v.src.split(':')[0]; }); } catch (e) { got = e.message.split('\n')[0]; }

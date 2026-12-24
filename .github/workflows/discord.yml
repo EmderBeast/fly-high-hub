@@ -3,11 +3,13 @@ name: Discord content
 # - discord/content.json (Top-Teams, CC-Tipps, YouTube-Liste) und die Teambilder; der Bot bearbeitet damit seine Forum-Beiträge
 # - calendar/*.ics (Banner und Events als Kalender-Abo), tools/kalender/build.cjs
 # - discord/wissen.json (Wissen des Bots) und chat-api/{daten,prompt}.js (Web-Chat), tools/wissen/build.cjs
-# - me/data.js ("Für dich") und search/index.json (Suche oben)
+# - me/data.js und me/karten.js ("Für dich", „Zwei Karten vergleichen“) und search/index.json (Suche oben)
 # - app/today.json (Banner, endende Events und Geschenkcodes für die Seite „Heute“ der Android-App)
+# - wiki/lib/{werte,hfh-kern,tr-kern-de,…}.js (kleine Auszüge aus Motor, Spieldaten und Übersetzungen für den Start des Wikis), tools/wiki/leicht.cjs
 on:
   push:
     branches: [main]
+    # Jede Datei, die tools/wissen/build.cjs liest, muss hier stehen, sonst antworten Bot und Web-Chat mit dem alten Stand (prüft tools/wissen/quellen-test.mjs)
     paths:
       - cc/index.html
       - cc/teamshot.js
@@ -16,10 +18,17 @@ on:
       - peak/*.js
       - peak/index.html
       - pot/data.js
+      - pot/mem-data.js
       - wiki/index.html
       - wiki/lib/**
       - hub/shell.js
-      - reso/data.js
+      - reso/*.js
+      - guide/guide.js
+      - scan/app.js
+      - app/update.json
+      - client/download/index.html
+      - client/tests/**
+      - me/reports/**
       - discord/videos.json
       - tools/video/videos/**
       - tools/discord/**
@@ -53,6 +62,7 @@ jobs:
         run: |
           cat > /tmp/bauen.sh <<'EOF'
           set -e
+          node tools/wiki/leicht.cjs
           node tools/discord/build.cjs
           node tools/discord/mg.cjs
           if [ "$(node -e 'console.log(require("./discord/img/todo.json").todo.length)')" != "0" ]; then
@@ -83,7 +93,8 @@ jobs:
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
           # Kam inzwischen ein anderer Commit auf main, vom neuen Stand aus noch einmal bauen (wie tests-list.yml)
           for i in 1 2 3 4 5; do
-            git add discord chat-api search/index.json me/data.js app/today.json
+            git add discord chat-api search/index.json me/data.js me/karten.js app/today.json
+            git add wiki/lib/werte.js wiki/lib/hfh-kern.js wiki/lib/tr-kern-*.js
             if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
             git commit -q -m "Abgeleitete Daten neu gebaut (Discord-Inhalt, Wissen, Suche, Für dich, Kalender)"
             git push && exit 0

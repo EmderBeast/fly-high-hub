@@ -18,7 +18,8 @@ K[2202] = k => {
 // ---------------------------------------------------------------- Nobuyoshi Izaka (R)
 K[2205] = k => {
   const p = k.p, sim = k.sim, P = k.P;
-  k.self('r2205S1', 'Block', P('S1', 1)); k.self('r2205S3', 'Quick', P('S3', 1));
+  // 4.63.323: Global gives Quick Attack on level 1 of S1 (rule glIzaS1)
+  k.self('r2205S1', sim.cc.glIzaS1 && !sim.debJp && p.skillLv.S1 === 1 ? 'Quick' : 'Block', P('S1', 1)); k.self('r2205S3', 'Quick', P('S3', 1));
   k.replace('S2', {name: 'HEARTY BLOCK', type: 'block', cd: 8 /* 4.63.247: table cooldown 8 */, pct: () => P('S2', 1)});
   // S4 Hearty Spike: auto-built Quick Spike ult with {1} % Quick
 };
