@@ -14,6 +14,8 @@
    node tools/me/grundteams.cjs sammeln <Ordner>           schreibt tools/me/teams.json, danach node tools/me/build.cjs. Was nicht neu gemessen ist, bleibt stehen
    node tools/me/grundteams.cjs zusammen <Ordner> [Muster] nach dem Sammeln: spielt je Team Zufallskonten nach und lernt, was mehrere Fehlende zusammen kosten. Danach noch einmal sammeln.
                                                            Rund eine Viertelstunde für alle Peak-Teams ("^(def|atk)_")
+   node tools/me/grundteams.cjs davor                      nach einem neuen Bestteam, solange die Tierliste noch mit dem alten rechnet: merkt sich in teams.json, wie viel das Team davor neben
+                                                           ihm schafft. So bleiben alle Prozentwerte richtig, wenn der Simulator später neue Regeln bekommt (sammeln macht das mit)
    node tools/me/grundteams.cjs liste                      zeigt die Teams und wie alt ihre Messung ist
 
    Je Platz spielen alle Karten der Region kurz vor (8 Matches), die besten jeder Gruppe (alle, ohne SP, bis SSR, R und N) 32 Matches, die besten davon mit frischen
@@ -102,7 +104,8 @@ function peakTeams() {
    Einzelmessung. t = der Eintrag aus teams.json, L = Karten der Region. Zurück kommt der Ersatz, den me/sparen.js dafür wählt (null = so ein Konto gibt es für dieses Team nicht) */
 const KONTEN = 240, JE = 20, KARTEN = Object.fromEntries(D.characters.map(c => [c.id, [figur(c.id).replace(/ /g, '-'), c.rarity, c.pos]]));
 function konto(g, t, L, i) {
-  let s = 1 + ([...g.k].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) * 1009 + i * 7919) % 2147483645; const zuf = () => (s = s * 48271 % 2147483647) / 2147483647, q = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2][(i >> 1) % 8]; for (let n = 0; n < 20; n++) zuf();
+  // Der Rest wird bei jedem Buchstaben genommen: Bei langen Namen (zeit_block_11) wurde die Zahl sonst so groß, dass i darin unterging, und aus 240 Konten wurden 13
+  let s = 1 + ([...g.k].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 2147483645, 7) * 1009 + i * 7919) % 2147483645; const zuf = () => (s = s * 48271 % 2147483647) / 2147483647, q = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2][(i >> 1) % 8]; for (let n = 0; n < 20; n++) zuf();
   for (let n = 0; n < 60; n++) { const O = new Set(L.filter(id => /^(SP|UR)$/.test(ch(id).rarity) ? zuf() < q : ch(id).rarity !== 'SSR' || !(i % 2) || zuf() < 0.6 + 0.4 * q)), x = require('../../me/sparen.js').ersatzFuer({ cards: KARTEN }, t, id => O.has(id), !!g.pk); if (x && x.ers.length > 1) return x; }
   return null;
 }
@@ -173,7 +176,9 @@ if (!isMainThread) {
   // Die Aufstellung, wie sie in teams.json steht. Der Schlüssel eines Teams ist nur sein Rangplatz: Nach neuen Bestteams steht dort vielleicht ein anderes, dann gehören seine Einzelverluste nicht dazu
   const steht = g => ({ s: NR.map(k => g.t.slots[k] ? g.t.slots[k].id : null), li: g.t.libero ? g.t.libero.id : null, b: g.t.bench.map(p => p.id), u: (g.t.subs || []).map(u => [u.afterRally, u.out, u.in]) }), selbe = (g, t) => !!t && Object.entries(steht(g)).every(([k, v]) => JSON.stringify(t[k]) === JSON.stringify(v));
   if (require.main !== module) return;
-  if (was === 'liste') { const x = JSON.parse(fs.readFileSync(ZIEL, 'utf8')), da = new Map(x.cc.concat(x.peak || []).map(t => [t.k, t])); for (const g of alle().filter(g => g.art !== 'liste')) console.log(g.k.padEnd(18), (g.main ? figur(g.main) : '').padEnd(22), da.has(g.k) ? `${da.get(g.k).v || da.get(g.k).j} %, gemessen` : 'noch nicht gemessen'); }
+  const schreib = (alt, neu) => fs.writeFileSync(ZIEL, JSON.stringify(Object.assign({}, alt, neu)).replace(/\{"k":/g, '\n$&') + '\n'), LIB = require('./lib.cjs');
+  if (was === 'davor') { const alt = JSON.parse(fs.readFileSync(ZIEL, 'utf8')), davor = LIB.davorHeute(L_CC(), alt); schreib(alt, { davor }); console.log(`${ZIEL}: davor = ${JSON.stringify(davor)}`); }
+  else if (was === 'liste') { const x = JSON.parse(fs.readFileSync(ZIEL, 'utf8')), da = new Map(x.cc.concat(x.peak || []).map(t => [t.k, t])); for (const g of alle().filter(g => g.art !== 'liste')) console.log(g.k.padEnd(18), (g.main ? figur(g.main) : '').padEnd(22), da.has(g.k) ? `${da.get(g.k).v || da.get(g.k).j} %, gemessen` : 'noch nicht gemessen'); }
   else if (/^(messen|zusammen)$/.test(was) && ordner) {
     fs.mkdirSync(ordner, { recursive: true }); const zu = was === 'zusammen', ziel = zu ? 'zusammen' : 'grundteams', x = JSON.parse(fs.readFileSync(ZIEL, 'utf8')), ein = new Map(x.cc.concat(x.peak || []).map(t => [t.k, t])), welche = j => zu ? j.teil : j.weg || '';
     const n = +process.env.MATCHES || 0, fertig = new Set(lies(ziel).filter(x => x.ver === HFH.VERSION).map(x => x.ken + '|' + welche(x))), W = alle().filter(g => !muster || new RegExp(muster).test(g.k)), T = zu ? W.filter(g => selbe(g, ein.get(g.k))) : W, ken = new Map(T.map(g => [g.k, zu ? kennZu(g, ein.get(g.k)) : kennung(g)]));
@@ -211,11 +216,11 @@ if (!isMainThread) {
     for (const t of cc.concat(peak)) { const g = T.find(g => g.k === t.k && selbe(g, t)), ken = g && kennZu(g, t), a = vorher.get(t.k), teile = ken ? Array.from({ length: 1 + KONTEN / JE }, (_, i) => KO.get(ken + '|' + i)) : [];
       if (teile.length && teile.every(Boolean)) { const l = teile.slice(1).flatMap(x => x.l).map(([weg, v]) => [weg, v - teile[0].voll]); t.z = l.length < 60 ? {} : lerne(l); } else if (a && a.z && JSON.stringify(a.al) === JSON.stringify(t.al)) t.z = a.z; else if (g && g.pk) ohneZ.push(t.k); }
     if (ohneZ.length) console.log(`Noch keine Zufallskonten für ${ohneZ.join(', ')}: node tools/me/grundteams.cjs zusammen ${ordner}, dann noch einmal sammeln`);
-    const avg = Object.assign({}, alt.avg); Object.entries(tabs).forEach(([k, t]) => { const g = T.find(x => x.q === k); if (g && neu.includes(g.k)) avg[k] = t.avg; });
-    // Ein neues Bestteam ist die neuen 100 %. Teams, die nicht mit gemessen sind, zählten am alten und rutschen um denselben Anteil nach unten
-    const wie = t => t && JSON.stringify([t.s, t.li, t.b, t.u, t.t]), rutsch = Object.fromEntries(cc.filter(t => /^b_/.test(t.q) && neu.includes(t.k) && alt.avg && alt.avg[t.q] && wie(t) !== wie(vorher.get(t.k))).map(t => [t.q.slice(2), alt.avg[t.q] / avg[t.q]]));
-    for (const t of cc) if (!neu.includes(t.k)) for (const [f, reg] of [['v', 'g'], ['r', 'g'], ['j', 'jp']]) if (t[f] && rutsch[reg + '_' + t.o]) t[f] = r1(t[f] * rutsch[reg + '_' + t.o]);
-    fs.writeFileSync(ZIEL, JSON.stringify(Object.assign({}, alt, neu.some(k => /^(gl|jp)_/.test(k)) ? { ver, date: new Date().toISOString().slice(0, 10) } : {}, { davor: require('./lib.cjs').anteilDavor(CC, alt.davor), avg, cc, peak, pkgl })).replace(/\{"k":/g, '\n$&') + '\n'); console.log(`${ZIEL}: ${neu.length} Teams neu, ${cc.length + peak.length - neu.length} wie vorher`);
-  } else { console.error('node tools/me/grundteams.cjs <messen|sammeln|liste> … (siehe Kopf der Datei)'); process.exit(2); }
+    // Ein neues Bestteam ist die neuen 100 %. Teams, die nicht mit gemessen sind, zählten am alten und rutschen um seinen Vorsprung nach unten
+    const RU = LIB.rutsch(CC, alt), avg = Object.assign({}, alt.avg), stand = Object.assign({}, alt.stand), nun = Object.keys(tabs).filter(k => { const g = T.find(x => x.q === k); return g && neu.includes(g.k); });
+    for (const k of nun) { avg[k] = tabs[k].avg; stand[k] = tabs[k].v; }
+    for (const t of cc) if (!neu.includes(t.k)) for (const [f, reg] of [['v', 'g'], ['r', 'g'], ['j', 'jp']]) { const k = `b_${reg}_${t.o}`; if (t[f] && nun.includes(k)) t[f] = r1(t[f] * (RU.teil[k] || 1)); }
+    schreib(alt, Object.assign(neu.some(k => /^(gl|jp)_/.test(k)) ? { ver, date: new Date().toISOString().slice(0, 10) } : {}, { davor: LIB.davorHeute(CC, { davor: alt.davor, stand }), stand, avg, cc, peak, pkgl })); console.log(`${ZIEL}: ${neu.length} Teams neu, ${cc.length + peak.length - neu.length} wie vorher`);
+  } else { console.error('node tools/me/grundteams.cjs <messen|sammeln|zusammen|davor|liste> … (siehe Kopf der Datei)'); process.exit(2); }
 }
 function L_CC() { return require('./lib.cjs').cc(html); }
