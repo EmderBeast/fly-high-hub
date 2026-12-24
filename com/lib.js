@@ -220,7 +220,7 @@
 .com-err{color:#ff8f9a;font-size:13px}
 .com-b{display:inline-flex;align-items:center;gap:.5em;padding:.45em .95em;border:0;border-radius:99px;background:rgba(245,197,66,.92);color:#1a1300;font:700 max(11px,1.05cqw) sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .com-w{position:absolute;z-index:6;bottom:1.4cqw;left:11cqw;display:flex;gap:.5em}
-@media (max-width:700px){.com-w{left:auto;right:11cqw}.com-b{padding:.5em .7em;font-size:13px}}
+@media (max-width:700px){.com-w{left:auto;right:11cqw;bottom:.3cqw}.com-b{padding:.35em .7em;font-size:12px}}
 @media (max-width:560px){.com-kind{grid-template-columns:1fr}}`;
     document.head.appendChild(s);
   }
