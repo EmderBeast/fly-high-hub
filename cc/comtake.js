@@ -37,7 +37,7 @@
   async function take() {
     if (taking || !C()) return; const A = api(); if (!A) { setTimeout(take, 400); return; }
     // 23.12.2026: solange eine Suche rechnet oder die Frage nach dem anderen Fenster offen ist, wartet der Beitrag und öffnet sich danach
-    if (A.locked()) { if (localStorage.getItem(C().WANT)) { if (!told) { told = true; A.switchLock(); } setTimeout(take, 2000); } return; }
+    if (A.locked()) { if (sessionStorage.getItem(C().WANT)) { if (!told) { told = true; A.switchLock(); } setTimeout(take, 2000); } return; }
     told = false;
     const w = C().takeWant('cc'); if (!w) return;
     taking = true;

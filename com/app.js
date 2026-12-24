@@ -1,6 +1,6 @@
 // Fly High Hub – Community-Seite (17.12.2026): Teams teilen, um Hilfe fragen, Vorschläge und Kommentare. Daten über /api/com (com/lib.js).
 // Geteilt wird im Simulator (Knopf „🤝 Share & get help“ am Spielfeld von CC und Peak). Hier: Liste, Beitrag, Vorschläge, Kommentare.
-// Link auf einen Beitrag: #com/feed/<id> (die Hülle legt den Merker hfh:com:open ab).
+// Link auf einen Beitrag: #com/feed/<id> (die Hülle legt den Merker hfh:com:open ab, im sessionStorage: sonst öffnete ihn ein anderer Tab, in dem die Community schon offen ist).
 (function () {
   'use strict';
   const C = window.HFHCom, tx = C.tx, esc = C.esc, $ = s => document.querySelector(s);
@@ -120,7 +120,7 @@
   });
   // der Zähler oben in der Leiste (Hülle) soll nach „gelesen“ gleich stimmen
   const ping = () => { try { if (window.top.HFHComBadge) window.top.HFHComBadge(); } catch (e) {} };
-  const fresh = () => { const m = /^([a-z2-9]{8})\|(\d+)$/.exec(ls.get('hfh:com:open') || ''); if (!m || Date.now() - +m[2] > 60000) return ''; ls.set('hfh:com:open', ''); return m[1]; };
+  const fresh = () => { try { const m = /^([a-z2-9]{8})\|(\d+)$/.exec(sessionStorage.getItem('hfh:com:open') || ''); if (!m || Date.now() - +m[2] > 60000) return ''; sessionStorage.removeItem('hfh:com:open'); return m[1]; } catch (e) { return ''; } };
   addEventListener('storage', e => { if (e.key === 'hfh:lang') draw(); if (e.key === 'hfh:com:open' && e.newValue) { const id = fresh(); if (id) openPost(id); } });
   document.querySelector('.snav button').addEventListener('click', () => {});
   const q = /[?&#]p=([a-z2-9]{8})/.exec(location.search + location.hash), first = fresh() || (q && q[1]);

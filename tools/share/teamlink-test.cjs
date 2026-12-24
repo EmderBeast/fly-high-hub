@@ -44,7 +44,7 @@ const trip = p => p.evaluate(() => { const c = (HFH.ccApi ? HFH.ccApi().ch : id 
     const ready = () => p.waitForFunction(() => window.HFH && HFH.ccApi && HFH.ccApi() && HFH.ccApi().S && window.HFHCom, null, { timeout: 60e3 });
     const state = () => p.evaluate(() => { const { S } = HFH.ccApi(); return { cur: S.cur, name: S.teamName, team: S.team, tabs: S.teams.map(t => t.name), court: document.querySelector("#court").innerText }; });
     // wie der Kurzlink: der Wunsch liegt schon da, wenn der Simulator aufgeht. Auf einer leeren Seite abgelegt, sonst holt ihn noch der Simulator, der gerade offen ist
-    const want = () => p.evaluate(() => localStorage.setItem("hfh:share:want", "abcdefg|" + Date.now())), left = () => p.evaluate(() => localStorage.getItem("hfh:share:want"));
+    const want = () => p.evaluate(() => sessionStorage.setItem("hfh:share:want", "abcdefg|" + Date.now())), left = () => p.evaluate(() => sessionStorage.getItem("hfh:share:want"));
     const open = async () => { await p.goto(BASE + "/cc/", { waitUntil: "load" }); await ready(); };
     const follow = async answer => { p.reply = answer; await p.goto(BASE + "/leer"); await want(); await open(); await took(); return state(); };
     await p.goto(BASE + "/cc/", { waitUntil: "load" }); await ready();
@@ -68,7 +68,7 @@ const trip = p => p.evaluate(() => { const c = (HFH.ccApi ? HFH.ccApi().ch : id 
     s = await follow({ id: "abcdefg", app: "cc", name: "Nur Bank", team: { slots: {}, libero: pl(5903), bench: [pl(5601)] } }); ok(s.name === "Nur Bank" && s.team.libero.id === 5903 && s.team.bench[0].id === 5601, "CC: ein Team nur mit Libero und Bank geht auf");
     // Die Seite lädt neu, während das Team noch unterwegs ist (Sprache gewechselt, Konto abgeglichen): die neue Seite holt es, genau einmal
     { const k = s.tabs.length, twice = x => x.tabs.filter(t => t === "Unterwegs").length; p.reply = { id: "abcdefg", app: "cc", name: "Unterwegs", team: team(73) }; p.net = [1500];
-      await p.goto(BASE + "/leer"); await want(); await open(); await p.waitForFunction(() => !localStorage.getItem("hfh:share:want"), null, { timeout: 15e3 });
+      await p.goto(BASE + "/leer"); await want(); await open(); await p.waitForFunction(() => !sessionStorage.getItem("hfh:share:want"), null, { timeout: 15e3 });
       await p.reload({ waitUntil: "load" }); await ready(); await took().catch(() => {}); s = await state();
       ok(s.name === "Unterwegs" && s.tabs.length === k + 1 && twice(s) === 1 && !await left(), "CC: lädt die Seite neu, bevor das Team da ist, kommt es trotzdem an: " + s.tabs.slice(k).join(" | "));
       await p.reload({ waitUntil: "load" }); await ready(); await p.waitForTimeout(700); s = await state(); ok(twice(s) === 1, "CC: und beim nächsten Laden nicht noch einmal");
@@ -76,15 +76,15 @@ const trip = p => p.evaluate(() => { const c = (HFH.ccApi ? HFH.ccApi().ch : id 
       p.reply.name = "Später"; p.net = ["aus"]; await p.goto(BASE + "/leer"); await want(); await open(); await p.waitForFunction(() => said.some(t => /^The shared team can’t be loaded/.test(t)), null, { timeout: 15e3 }).catch(() => {});
       const told = await p.evaluate(() => said.join(" | ")); await p.reload({ waitUntil: "load" }); await ready(); await took().catch(() => {}); s = await state();
       ok(/can’t be loaded/.test(told) && s.name === "Später" && !await left(), "CC: ohne Verbindung sagt die Seite es und holt das Team beim nächsten Laden: " + told);
-      // zwei offene Simulatoren ohne Verbindung: jeder versucht es einmal, sie schieben sich den Wunsch nicht endlos zu. Eine halbe Antwort zählt wie keine
+      // ohne Verbindung fragt die Seite einmal, nicht endlos, und ein zweiter offener Simulator gar nicht. Eine halbe Antwort zählt wie keine
       const q = await p.context().newPage(); await q.goto(BASE + "/cc/", { waitUntil: "load" }); await p.goto(BASE + "/leer"); p.net = Array(40).fill("aus"); await want(); await open(); await p.waitForTimeout(2500);
-      const tries = 40 - p.net.length; ok(tries === 2 && await left(), "CC: zwei offene Tabs ohne Verbindung: jeder fragt einmal (" + tries + " Anfragen)"); await q.close();
+      const tries = 40 - p.net.length; ok(tries === 1 && await left(), "CC: zwei offene Tabs ohne Verbindung: nur der mit dem Link fragt, und nur einmal (" + tries + " Anfragen)"); await q.close();
       p.net = ["halb"]; p.reply.name = "Halb"; await p.goto(BASE + "/leer"); await want(); await open(); await p.waitForTimeout(1200); p.net = []; const kept = await left(); await p.reload({ waitUntil: "load" }); await ready(); await took().catch(() => {}); s = await state();
       ok(kept && s.name === "Halb", "CC: bricht die Antwort mittendrin ab, kommt das Team beim nächsten Laden");
       s = await follow({ id: "abcdefg", app: "cc", name: "Nur Bank", team: { slots: {}, libero: pl(5903), bench: [pl(5601)] } }); }
     const m = s.tabs.length, stored = () => p.evaluate(() => localStorage.getItem("hfh-cc-sim-v1:profiles")), kept = await stored(); await trip(p);
     p.reply = { id: "abcdefg", app: "cc", name: "Kaputt", team: team(73, 5604) };
-    await p.evaluate(() => { said.length = 0; localStorage.setItem("hfh:share:want", "abcdefg|" + Date.now()); dispatchEvent(new StorageEvent("storage", { key: "hfh:share:want", newValue: "x" })); }); await took(); s = await state();
+    await p.evaluate(() => { said.length = 0; sessionStorage.setItem("hfh:share:want", "abcdefg|" + Date.now()); dispatchEvent(new StorageEvent("storage", { key: "hfh:share:want", newValue: "x" })); }); await took(); s = await state();
     ok(s.tabs.length === m && s.name === "Nur Bank" && s.court.length > 100 && await stored() === kept, "CC: lässt sich ein geteiltes Team nicht zeichnen, bleibt alles, wie es war");
     // Text einfügen (Speichern → Export / Import): ein Text ohne bekannte Karten lässt das offene Team stehen
     const paste = async o => { await p.evaluate(() => HFH.ccApi().setNav("io")); await p.fill("#iojson", JSON.stringify(o)); await p.click("#ioimport"); await p.waitForTimeout(200); return state(); };

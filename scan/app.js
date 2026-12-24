@@ -390,7 +390,7 @@
     const d = new Date(), z = n => String(n).padStart(2, '0');
     const ids = teamIds(), vals = {}; ids.forEach(id => { const v = S.vals[id]; if (v) vals[id] = {lv: v.lv, R: v.R, sk: v.sk || null, mem: v.mem || null, mlv: v.mlv, pot: v.pot, src: v.src}; });
     const est = ids.filter(id => S.vals[id] && S.vals[id].src === 'def').length, bench = r.bench.map(b => b.id).filter(id => id && !Object.values(slots).includes(id) && id !== libero).slice(0, 6);
-    ls.set('hfh:scan:handoff', {v: 2, t: Date.now(), name: 'Scan ' + z(d.getHours()) + ':' + z(d.getMinutes()), run: $('#optRun').checked, est, team: {slots, libero, bench, coach: r.coachId || null}, vals});
+    try { sessionStorage.setItem('hfh:scan:handoff', JSON.stringify({v: 2, t: Date.now(), name: 'Scan ' + z(d.getHours()) + ':' + z(d.getMinutes()), run: $('#optRun').checked, est, team: {slots, libero, bench, coach: r.coachId || null}, vals})); } catch (e) {}
     if ($('#optOwn').checked) { r.slots.forEach(s => { if (s.id) S.own.add(s.id); }); bench.forEach(id => S.own.add(id)); saveOwn(); }
     let inHub = false; try { inHub = window.parent !== window && !!window.parent.document.getElementById('main'); } catch (e) {}
     if (inHub) { say(tx('sent')); window.parent.location.hash = '#cc/lineup'; }

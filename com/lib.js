@@ -180,21 +180,22 @@
     if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) { if (k in Object.prototype || /[<>"`]/.test(k) || k.length > 80) continue; o[k] = safe(v[k], depth + 1); } return o; }
     return null;
   }
-  // ---- Übergabe an die Simulatoren: {mode:"cc"|"peak", post, sug?} -> der Simulator holt es beim Öffnen ab (cc/comtake.js, peak/comtake.js)
-  const WANT = 'hfh:com:want';
+  // ---- Übergabe an die Simulatoren: {mode:"cc"|"peak", post, sug?} -> der Simulator holt es beim Öffnen ab (cc/comtake.js, peak/comtake.js). Im sessionStorage,
+  // das nur dieser Tab sieht: sonst nahm es ein anderer Tab, in dem der Simulator schon offen war (24.12.2026)
+  const WANT = 'hfh:com:want', ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del(k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
   function open(mode, postId, sugId) {
-    ls.set(WANT, JSON.stringify({ mode, post: postId, sug: sugId || 0, t: Date.now() }));
+    ss.set(WANT, JSON.stringify({ mode, post: postId, sug: sugId || 0, t: Date.now() }));
     const h = '#' + (mode === 'peak' ? 'peak' : 'cc') + '/lineup';
     try { if (window.top !== window) { window.top.location.hash = h; return; } } catch (e) {}
     location.href = '/' + h;
   }
   function takeWant(mode) {
-    let w = null; try { w = JSON.parse(ls.get(WANT) || 'null'); } catch (e) {}
+    let w = null; try { w = JSON.parse(ss.get(WANT) || 'null'); } catch (e) {}
     if (!w || w.mode !== mode) return null;
-    ls.del(WANT);
+    ss.del(WANT);
     return Date.now() - (+w.t || 0) < 5 * 60e3 && /^[a-z2-9]{8}$/.test(w.post || '') ? w : null;
   }
-  const goFeed = id => { const h = '#com/feed' + (id ? '/' + id : ''); try { if (window.top !== window) { if (id) ls.set('hfh:com:open', id + '|' + Date.now()); window.top.location.hash = h; return; } } catch (e) {} location.href = '/' + h; };
+  const goFeed = id => { const h = '#com/feed' + (id ? '/' + id : ''); try { if (window.top !== window) { if (id) ss.set('hfh:com:open', id + '|' + Date.now()); window.top.location.hash = h; return; } } catch (e) {} location.href = '/' + h; };
 
 
   // ---- Bausteine für die Simulatoren (cc/comtake.js, peak/comtake.js): Fenster „Teilen & Hilfe“, „Vorschlag senden“, Leiste über dem Spielfeld
