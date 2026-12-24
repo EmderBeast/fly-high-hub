@@ -394,7 +394,9 @@
     const goal = o.goal || 'p90', money = purse(D, Object.assign({}, o, { now }));
     const R = { reg, now: now.toISOString(), goal, money, cc: null, peak: null, swap: null, wish: null, sel: null };
 
-    const cands = upcoming(D, reg, now).filter(c => !o.O.has(c.id));
+    const cands = upcoming(D, reg, now).filter(c => !o.O.has(c.id)), candIds = new Set(cands.map(c => c.id)), raus = erschienen(D, now);
+    // Wozu man raten darf: nicht eingetragen (auch nicht als Karte, die es bisher nur in Japan gibt) und in Global zu bekommen
+    const offen = id => !o.O.has(id) && (reg !== 'gl' || raus(id) || candIds.has(id));
     const SV = strongest(D, reg, has), { F, own, after, heute, schnell } = SV;   // Peak: Abwehr und Angriff getrennt, Wert für den Plan = Mittel
     const base = own('cc'), baseV = base ? base.v : 0, pBase = { def: own('def'), atk: own('atk') }, pBaseV = { def: pBase.def ? pBase.def.sc : 0, atk: pBase.atk ? pBase.atk.sc : 0 };
 
@@ -403,7 +405,7 @@
     // zwei Karten entfernt: X + eine weitere fehlende Karte Y ergeben ein noch besseres Team (z. B. Trio-Banner, Rerun), mehr als beide einzeln zusammen
     function pairOf(id) {
       const mit = SV.zahl('cc', [id]), y = new Set(); let best = null;
-      F.cc.forEach((f, i) => f.T.forEach(t => { if (!t.ids.includes(id) || t.jp || t.v <= (SV.von.cc[i] ? SV.von.cc[i].v : 0)) return; const weg = t.ids.filter(z => z !== id && !has(z)); if (t.al || weg.length === 1) weg.forEach(z => y.add(z)); }));
+      F.cc.forEach((f, i) => f.T.forEach(t => { if (!t.ids.includes(id) || t.jp || t.v <= (SV.von.cc[i] ? SV.von.cc[i].v : 0)) return; const weg = t.ids.filter(z => z !== id && !has(z)); if (t.al || weg.length === 1) weg.filter(offen).forEach(z => y.add(z)); }));
       for (const z of y) { const v = SV.zahl('cc', [id, z]); if (v > mit + SV.zahl('cc', [z]) - heute.cc.v + MIN_GAIN && (!best || v > best.v)) best = { y: z, v }; }
       return best && { y: best.y, r: after('cc', new Set([id, best.y])).r, d: best.v - heute.cc.v };
     }
@@ -436,8 +438,7 @@
     // ---- Auswahl-Banner und Wunschliste: SP-Karten, die er nicht hat und die kein Banner im Plan-Zeitraum haben (z. B. Rerun Bokuto ScF).
     // sel = liegt im Auswahl-Banner. Die Liste rechnet mit ausgebauten Karten im ganzen Bestteam, die Empfehlung in R.sel mit der einen Kopie, die es dort gibt
     R.sel = reg === 'gl' ? auswahl(D, o, now, money, goal, cands, { cc: ccPlan.pick, pk: pkPlan.pick }) : null;
-    const candIds = new Set(cands.map(c => c.id)), waehlbar = new Set(R.sel ? R.sel.ids : []), wish = [];
-    const all = new Set(), raus = erschienen(D, now);
+    const waehlbar = new Set(R.sel ? R.sel.ids : []), wish = [], all = new Set();
     SIDES.forEach(k => F[k].forEach(f => f.T.forEach(t => (t.kennt || uniq(t.r.s.concat(t.r.e || []))).forEach(id => id && all.add(id)))));
     for (const id of all) {
       const c = D.cards[id]; if (!c || c[1] !== 'SP' || has(id) || candIds.has(id)) continue;
@@ -445,7 +446,7 @@
       const g = gains(id);
       if (g.cc >= MIN_GAIN || g.pDef >= MIN_PEAK || g.pAtk >= MIN_PEAK) wish.push(Object.assign({ id, sel: waehlbar.has(id) }, g));
     }
-    (o.wish || []).forEach(id => { if (!wish.some(w => w.id === +id) && !has(+id)) wish.push(Object.assign({ id: +id }, gains(+id), { asked: true, sel: waehlbar.has(+id) })); });
+    (o.wish || []).forEach(id => { if (!wish.some(w => w.id === +id) && !o.O.has(+id)) wish.push(Object.assign({ id: +id }, gains(+id), { asked: true, sel: waehlbar.has(+id) })); });
     R.wish = wish.sort((a, b) => Math.max(b.cc, (b.pDef + b.pAtk) / 2) - Math.max(a.cc, (a.pDef + a.pAtk) / 2)).slice(0, 8);
     R.pullsNow = most(money.dia, money.tix);
     // eine volle Garantie (140 Züge ab Pity 0) – in wie vielen Tagen hat er sie zusammen? null = nicht im nächsten Jahr
