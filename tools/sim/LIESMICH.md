@@ -21,6 +21,8 @@ Abzug in `sim/core/` (mit Prüfsummen in `sim/core/manifest.json`). Alles andere
    `cc/data/changelog.<hash>.js`. Den Eintrag also im Simulator-Repo schreiben, nicht hier.
    Bei einer neuen Version baut der Befehl auch die abgeleiteten Dateien neu (`tools/discord/build.cjs`,
    `tools/wissen/build.cjs`), weil die Versionsnummer dort mit drinsteht.
+   Danach teilt er die CC-Seite neu (`python3 tools/cc-schlank.py`): Was davon erst bei Bedarf lädt, hängt auch an den
+   Namen im Kern. Die geänderten Dateien in `cc/data/` mit einchecken.
 3. `node tools/sim/stand-test.cjs`. Der Test spielt festgehaltene Matches nach (CC-Bestteams, Peak-Meta, Zufallsteams
    aus allen Karten). Er schlägt fehl, sobald sich ein Ergebnis ändert.
    - Sollte sich nichts ändern (Umbau, schneller machen): Fehler suchen.

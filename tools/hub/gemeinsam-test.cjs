@@ -69,10 +69,10 @@ for (const [n, d] of [['CC', cc], ['Peak', pk]]) {
 { const a = [...(cc.models || new Map()).keys(), ...(cc.rest || [])].sort(), b = [...(pk.models || new Map()).keys(), ...(pk.rest || [])].sort();
   ok('CC und Peak laden dieselben 3D-Adressen', !a.length ? 'keine Adressen' : [...a.filter(x => !b.includes(x)).map(x => 'nur CC: ' + x), ...b.filter(x => !a.includes(x)).map(x => 'nur Peak: ' + x)]); }
 
-{ // ausgelagerte Bilder: Adressen in Skripten gelten ab der Seite, in .css-Dateien ab der Datei
+{ // ausgelagerte Bilder: Adressen in Skripten gelten ab der Seite, in .css-Dateien ab der Datei (cc/data/*.css setzt die Seite in ihr eigenes <style>: ab der Seite)
   const l = [], seen = new Set();
   for (const app of ['cc', 'peak']) for (const f of files(app).filter(x => /\.(html|js|css)$/.test(x))) for (const m of read(f).matchAll(/[\w./-]*img\/x\/[0-9a-f]{12}\.\w+/g)) {
-    const u = addr(/\.css$/.test(f) ? '/' + f : `/${app}/`, m[0]); if (!seen.has(u + app)) { seen.add(u + app); const e = miss(u); if (e) l.push(`${f}: ${e}`); } }
+    const u = addr(/\.css$/.test(f) && !f.startsWith(app + '/data/') ? '/' + f : `/${app}/`, m[0]); if (!seen.has(u + app)) { seen.add(u + app); const e = miss(u); if (e) l.push(`${f}: ${e}`); } }
   ok(`jedes ausgelagerte Bild beider Seiten gibt es (${seen.size} Adressen)`, seen.size ? l : 'keine gefunden'); }
 
 // ---------------------------------------------------------------- 3. _redirects

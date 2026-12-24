@@ -222,11 +222,10 @@ for (const [key, T] of Object.entries(TEAMS)) {
 }
 
 // ---------- CC: Bald in Global und Meta im Zeitverlauf (HFH.SOON / HFH.SOON_WHY der CC-Seite) ----------
-const ccFile = path.join(dir, "cc", "index.html");
 {
   // the "?" texts of "Soon in Global" live in their own file since tools/cc-schlank.py moved them (cc/data/soon_extra.<hash>.js)
   const extra = fs.readdirSync(path.join(dir, "cc", "data")).filter((f) => /^soon_extra\..*\.js$/.test(f)).map((f) => fs.readFileSync(path.join(dir, "cc", "data", f), "utf8")).join("\n");
-  const h = fs.readFileSync(ccFile, "utf8") + "\n" + extra;
+  const h = require("../cc-seite.cjs")((f) => fs.readFileSync(path.join(dir, f), "utf8")) + "\n" + extra;
   const grab = (k) => { const tag = "HFH." + k + " = ", i = h.indexOf(tag); if (i < 0) return null; let j = i + tag.length, d = 0; const s = j; for (; j < h.length; j++) { const ch = h[j]; if (ch === "{" || ch === "[") d++; else if (ch === "}" || ch === "]") { d--; if (!d) { j++; break; } } } return JSON.parse(h.slice(s, j)); };
   const S = grab("SOON"), SW = grab("SOON_WHY") || {}, ORDER = grab("SP_ORDER") || [], LAST = +((h.match(/HFH\.GLOBAL_LAST = (\d+)/) || [])[1] || 0), VER = (h.match(/HFH\.VERSION = '([^']+)'/) || [])[1] || "";
   const gi = ORDER.indexOf(LAST);

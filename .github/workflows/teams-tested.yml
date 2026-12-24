@@ -5,7 +5,7 @@ name: Best teams test state
 on:
   push:
     branches: [main]
-    paths: [cc/index.html, peak/index.html, "peak/peak-meta-*.js", peak/peak-sub-fix.js, client/tests/list.json, wiki/lib/herkunft-checks.js, wiki/lib/subs.js, hub/teamtested.js, "tools/teams/**"]
+    paths: [cc/index.html, "cc/data/**", tools/cc-seite.cjs, peak/index.html, "peak/peak-meta-*.js", peak/peak-sub-fix.js, client/tests/list.json, wiki/lib/herkunft-checks.js, wiki/lib/subs.js, hub/teamtested.js, "tools/teams/**"]
   # die Testliste speichert eine Action; ihr Push löst keine weitere Action aus, deshalb hier nach ihrem Lauf
   workflow_run:
     workflows: [Sim test list]
