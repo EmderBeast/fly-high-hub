@@ -85,7 +85,7 @@
       merken(m => { (m[reg] = m[reg] || {})[k] = { sig, art: a, t: Date.now(), x: inIds(R.x, M.ids), punkte: Math.round(R.punkte), n: R.n, genau: +R.genau.toFixed(4), liste: R.dazu ? +(R.punkte / R.dazu - 1).toFixed(4) : null, ohneTrick: !!(liste && liste.a && !mit), gespielt: R.gespielt, teams: R.teams, ohne: R.ohne.map(o => [M.ids[o.i], +(Math.exp(o.d) - 1).toFixed(3)]), zeug: fertig.zeug, pruef: fertig.pruef, anteil: +fertig.anteil.toFixed(3),
         neu: [...k0.O].filter(id => A.card(id)[1] !== 'N' && !tab.ix.has(id)) }; });   // Karten, die das Modellpaket noch nicht kennt
     } catch (e) { if (!l.weg) { console.warn('Teamsuche', e); fehler = String(e && e.message || e); } }
-    if (p) p.ende(); const war = lauf === l && !fehler;
+    if (p) p.ende(); const war = lauf === l && !fehler; if (war) try { parent.HFHWin('me/finder'); } catch (e) {}   // nur gezählt (/stats/), gefragt wird schon beim Kasten darunter
     if (lauf === l) lauf = null;
     malen(); if (war && ort && ort.isConnected) ort.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
