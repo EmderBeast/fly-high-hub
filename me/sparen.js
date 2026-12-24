@@ -230,16 +230,19 @@
     const tag = new Map((D.rel.chars || []).map(x => [x[0], x[1]])), t = now.toISOString();
     return id => !tag.has(id) || !!tag.get(id) && tag.get(id) <= t;
   }
+  // Welche der eingetragenen Karten zählen? In Global nur, was es dort schon gibt: Mit Karten, die erst in Japan da sind, stand dein Team bis 24.12.2026 bei 707 statt 393 Mio, fast doppelt
+  // so stark wie das beste Global-Team. Empfohlen werden sie ihm auch nicht, er hat sie ja eingetragen. me/app.js sagt, welche nicht zählen, und bietet die Japan-Ansicht an
+  function zaehlt(D, reg, O, now) { if (reg === 'jp') return O; const raus = erschienen(D, now || new Date()); return new Set([...O].filter(raus)); }
   // „Für dich“ und „Banner-Wert“ (me/app.js), aus derselben Rechnung wie der Plan. Je Seite (cc, def, atk):
   // best = dein Team von heute, alt = weitere, die gehen, gains = was eine Karte allein bringt (d = Gewinn), near = zwei Karten, die zusammen mehr bringen als jede für sich,
   // close = am nächsten dran, solange noch keins geht (je Satz fehlender Karten das stärkste Team; nur = v gilt gegen diesen Boss-Typ, per hat nur ihn),
   // closeBy = dasselbe für jeden Boss-Typ (Startseite), top = das stärkste Team der eigenen Liste
   function overview(D, reg, O, now, S) {
-    now = now || new Date(); S = S || strongest(D, reg === 'jp' ? 'jp' : 'gl', id => O.has(id));
+    now = now || new Date(); const alle = O; O = zaehlt(D, reg, alle, now); S = S || strongest(D, reg === 'jp' ? 'jp' : 'gl', id => O.has(id));
     const raus = erschienen(D, now), t = now.toISOString().slice(0, 16), fehlt = ids => uniq(ids).filter(id => !O.has(id));
     // Karten, die es in Global noch nicht gibt, nur wenn ihr Banner feststeht. Dass eine in der Global-Liste steht, reicht nicht: Alte Teams der Peak-Meta („Meta im Zeitverlauf“) spielen mit
     // Nakashima, und bis 24.12.2026 riet „Für dich“ darum in Global zu ihm
-    const geplant = new Set((D.rel.gl || []).filter(b => b[1] >= t).flatMap(b => b[4])), holbar = id => raus(id) || geplant.has(id);
+    const geplant = new Set((D.rel.gl || []).filter(b => b[1] >= t).flatMap(b => b[4])), holbar = id => !alle.has(id) && (raus(id) || geplant.has(id));
     const seite = k => {
       const { v: base, r, jp } = S.heute[k], voll = S.F[k].some(f => f.T.some(t => t.al)), wer = r => r.s.slice().sort().join(), welche = a => a.slice().sort().join();
       const zeig = (r, jp, miss) => Object.assign({}, r, { jp: !!jp, miss: miss || [], missB: voll ? [] : fehlt((r.e || []).filter(id => !r.s.includes(id) && !(miss || []).includes(id))) });
@@ -387,11 +390,13 @@
 
   // ---------------------------------------------------------------- Hauptrechnung
   function plan(D, o) {
-    const now = o.now || new Date(), reg = o.reg === 'jp' ? 'jp' : 'gl', O = o.O, has = id => O.has(id);
+    const now = o.now || new Date(), reg = o.reg === 'jp' ? 'jp' : 'gl', O = zaehlt(D, reg, o.O, now), has = id => O.has(id);
     const goal = o.goal || 'p90', money = purse(D, Object.assign({}, o, { now }));
     const R = { reg, now: now.toISOString(), goal, money, cc: null, peak: null, swap: null, wish: null, sel: null };
 
-    const cands = upcoming(D, reg, now).filter(c => !has(c.id));
+    const cands = upcoming(D, reg, now).filter(c => !o.O.has(c.id)), candIds = new Set(cands.map(c => c.id)), raus = erschienen(D, now);
+    // Wozu man raten darf: nicht eingetragen (auch nicht als Karte, die es bisher nur in Japan gibt) und in Global zu bekommen
+    const offen = id => !o.O.has(id) && (reg !== 'gl' || raus(id) || candIds.has(id));
     const SV = strongest(D, reg, has), { F, own, after, heute, schnell } = SV;   // Peak: Abwehr und Angriff getrennt, Wert für den Plan = Mittel
     const base = own('cc'), baseV = base ? base.v : 0, pBase = { def: own('def'), atk: own('atk') }, pBaseV = { def: pBase.def ? pBase.def.sc : 0, atk: pBase.atk ? pBase.atk.sc : 0 };
 
@@ -400,7 +405,7 @@
     // zwei Karten entfernt: X + eine weitere fehlende Karte Y ergeben ein noch besseres Team (z. B. Trio-Banner, Rerun), mehr als beide einzeln zusammen
     function pairOf(id) {
       const mit = SV.zahl('cc', [id]), y = new Set(); let best = null;
-      F.cc.forEach((f, i) => f.T.forEach(t => { if (!t.ids.includes(id) || t.jp || t.v <= (SV.von.cc[i] ? SV.von.cc[i].v : 0)) return; const weg = t.ids.filter(z => z !== id && !has(z)); if (t.al || weg.length === 1) weg.forEach(z => y.add(z)); }));
+      F.cc.forEach((f, i) => f.T.forEach(t => { if (!t.ids.includes(id) || t.jp || t.v <= (SV.von.cc[i] ? SV.von.cc[i].v : 0)) return; const weg = t.ids.filter(z => z !== id && !has(z)); if (t.al || weg.length === 1) weg.filter(offen).forEach(z => y.add(z)); }));
       for (const z of y) { const v = SV.zahl('cc', [id, z]); if (v > mit + SV.zahl('cc', [z]) - heute.cc.v + MIN_GAIN && (!best || v > best.v)) best = { y: z, v }; }
       return best && { y: best.y, r: after('cc', new Set([id, best.y])).r, d: best.v - heute.cc.v };
     }
@@ -423,7 +428,7 @@
     // steps[i].v = Wert nach diesem Banner (in Peak dazu def und atk): So sieht man, welches wie viel bringt und welches erst mit späteren Karten hilft
     const desc = (p, value, seiten) => { const S = p.sim.steps; S.forEach((s, i) => { const X = S.slice(0, i + 1).map(x => x.id); s.v = value(X); (seiten || []).forEach(k => { s[k] = SV.zahl(k, X); }); }); return { pick: [...p.pick], v: value(p.pick), d: value(p.pick) - value(new Set()), steps: S, spent: p.sim.spent, short: p.short }; };
     R.cands = info;
-    const close = overview(D, reg, O, now, SV).cc.close.map(r => ({ r, miss: r.miss }));
+    const close = overview(D, reg, o.O, now, SV).cc.close.map(r => ({ r, miss: r.miss }));
     R.cc = { base, baseV, complete: !!base, close, now: heute.cc, jpBase: heute.cc.jp ? heute.cc.v : null, plan: desc(ccPlan, ccValue), best: ccValue(new Set(cands.map(c => c.id))) };
     R.peak = { base: pBase, baseV: pBaseV, complete: { def: !!pBase.def, atk: !!pBase.atk }, now: { def: heute.def, atk: heute.atk }, plan: desc(pkPlan, pkValue, ['def', 'atk']) };
     // Abwehr und Angriff nach dem Plan einzeln: Fehlt eine Seite noch ganz, sagt das Mittel nichts
@@ -433,8 +438,7 @@
     // ---- Auswahl-Banner und Wunschliste: SP-Karten, die er nicht hat und die kein Banner im Plan-Zeitraum haben (z. B. Rerun Bokuto ScF).
     // sel = liegt im Auswahl-Banner. Die Liste rechnet mit ausgebauten Karten im ganzen Bestteam, die Empfehlung in R.sel mit der einen Kopie, die es dort gibt
     R.sel = reg === 'gl' ? auswahl(D, o, now, money, goal, cands, { cc: ccPlan.pick, pk: pkPlan.pick }) : null;
-    const candIds = new Set(cands.map(c => c.id)), waehlbar = new Set(R.sel ? R.sel.ids : []), wish = [];
-    const all = new Set(), raus = erschienen(D, now);
+    const waehlbar = new Set(R.sel ? R.sel.ids : []), wish = [], all = new Set();
     SIDES.forEach(k => F[k].forEach(f => f.T.forEach(t => (t.kennt || uniq(t.r.s.concat(t.r.e || []))).forEach(id => id && all.add(id)))));
     for (const id of all) {
       const c = D.cards[id]; if (!c || c[1] !== 'SP' || has(id) || candIds.has(id)) continue;
@@ -442,7 +446,7 @@
       const g = gains(id);
       if (g.cc >= MIN_GAIN || g.pDef >= MIN_PEAK || g.pAtk >= MIN_PEAK) wish.push(Object.assign({ id, sel: waehlbar.has(id) }, g));
     }
-    (o.wish || []).forEach(id => { if (!wish.some(w => w.id === +id) && !has(+id)) wish.push(Object.assign({ id: +id }, gains(+id), { asked: true, sel: waehlbar.has(+id) })); });
+    (o.wish || []).forEach(id => { if (!wish.some(w => w.id === +id) && !o.O.has(+id)) wish.push(Object.assign({ id: +id }, gains(+id), { asked: true, sel: waehlbar.has(+id) })); });
     R.wish = wish.sort((a, b) => Math.max(b.cc, (b.pDef + b.pAtk) / 2) - Math.max(a.cc, (a.pDef + a.pAtk) / 2)).slice(0, 8);
     R.pullsNow = most(money.dia, money.tix);
     // eine volle Garantie (140 Züge ab Pity 0) – in wie vielen Tagen hat er sie zusammen? null = nicht im nächsten Jahr
@@ -561,7 +565,8 @@
   // Gegner-Anteile: o.oppMeta {p,q,b,r: Anzahl} aus den Lobby-/Match-Mitschnitten des Clients, sonst die Abwehr-Teams der Peak-Meta.
   function coverage(D, o, reg, has, cands, pBase) {
     const f = o.peakF, pool = new Set();
-    if (f) [...f.court, f.libero, ...(f.bench || [])].forEach(id => id && has(id) && pool.add(id));
+    // Die Aufstellung kommt aus dem Spiel und zählt ganz, auch wenn es eine Karte davon bisher nur in Japan gibt: Der Text nennt, wie viele darin stehen
+    if (f) [...f.court, f.libero, ...(f.bench || [])].forEach(id => id && o.O.has(id) && pool.add(id));
     else for (const id in D.cards) { const r = D.cards[id][1]; if (has(+id) && (r === 'SP' || r === 'UR' || r === 'SSR')) pool.add(+id); }
     const cnt = { p: 0, q: 0, b: 0, r: 0 }, who = { p: [], q: [], b: [], r: [] };
     const lib = f && f.libero;
@@ -742,7 +747,7 @@
     return L.join('\n');
   }
 
-  const api = { plan, overview, text, angreifer, dist, chance, draw, most, purse, day: (s, reg) => gameDay(ms(s), reg || 'gl'), simulate, strongest, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
+  const api = { plan, overview, zaehlt, text, angreifer, dist, chance, draw, most, purse, day: (s, reg) => gameDay(ms(s), reg || 'gl'), simulate, strongest, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.HFHSave = api;
 })(typeof self !== 'undefined' ? self : this);

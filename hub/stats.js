@@ -4,6 +4,7 @@
 //   st:day  Datum des letzten Besuchs (für "Besucher heute" einmal am Tag zählen)
 //   st:seen schon einmal hier gewesen (für "neue Besucher")
 //   st:off  "1" = dieses Gerät nicht zählen (Schalter auf /stats/, z. B. für Emders eigene Besuche)
+// und bis zum Schließen des Tabs: st:v (wie viele Seiten dieser Besuch hat, mit welcher er anfing und welche die letzte war), st:x (schon gemeldete Fehler)
 // Absichtlich ohne "hfh"-Präfix, damit nichts davon über das Hub-Konto synchronisiert wird.
 // Wer "Do Not Track" oder "Global Privacy Control" an hat, wird gar nicht gezählt.
 //
@@ -13,6 +14,7 @@
 // Von außen: HFHStat.page("wiki/events")  (shell.js bei jedem Seitenwechsel)
 //            HFHStat.watch(doc, "cc")      (shell.js, Klicks in den App-Rahmen zählen)
 //            HFHStat.event("name")         (beliebiger Knopf)
+//            HFHStat.send({…})             (hub/fehler.js: Meldung über einen Fehler), HFHStat.seite() = die gezählte Seite
 (function () {
   "use strict";
   const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -67,15 +69,17 @@
   function page(p) {
     p = String(p || "").replace(/^#/, "").split("?")[0].replace(/[^\w\/\-.]/g, "").slice(0, 80) || "wiki/home";
     if (p === lastPage) return;
-    if (/^(wiki|cc|peak|scan|pot|me)$/.test(p)) return;   // App ohne Unterseite = Zwischenstand beim Laden, die echte Seite folgt
+    if (/^(wiki|cc|peak|scan|pot|reso|com)$/.test(p)) return;   // App ohne Unterseite = Zwischenstand beim Laden, die echte Seite folgt. „me“ allein ist die Übersicht „Ich“
     clearTimeout(timer);
     // kurz warten: beim Laden setzt die Hülle die Adresse oft zweimal (Startseite -> gewünschte Seite)
     timer = setTimeout(() => {
       if (p === lastPage) return;
       lastPage = p;
-      const o = { p };
-      if (!ss("st:v")) {   // neuer Besuch (neuer Tab/Fenster): Herkunft, Gerät, Sprache nur einmal je Besuch
-        ssSet("st:v", "1");
+      const o = { p }, v = (ss("st:v") || "").split("|");   // Seiten | Einstieg | letzte Seite
+      // Wo hören Leute auf? Gezählt wird, dass ein Besuch die zweite, dritte und fünfte Seite erreicht, bei der zweiten auch, wo er anfing. Neu laden zählt nicht als Seite
+      const n = (+v[0] || 0) + (p !== v[2]); ssSet("st:v", [n, v[1] || p, p].join("|"));
+      if (p !== v[2] && (n === 2 || n === 3 || n === 5)) { o.c = n; if (n === 2) o.b = v[1] || p; }
+      if (!v[0]) {   // neuer Besuch (neuer Tab/Fenster): Herkunft, Gerät, Sprache nur einmal je Besuch
         o.v = 1; o.s = source; o.m = mobile() ? 1 : 0; o.a = installed() ? 1 : 0;
         o.l = clean(ls("hfh:lang") || "en", 2);
         if (ls("st:day") !== today()) { o.d = 1; lsSet("st:day", today()); }
@@ -122,8 +126,13 @@
     doc.addEventListener("click", e => onClick(e, app), true);   // Erfassungsphase: auch Knöpfe mit stopPropagation (Quick share)
   }
 
+  // Geht im Hub etwas kaputt, landet es in hfhF (die Zeile im Kopf jeder App). Erst dann kommt hub/fehler.js und meldet es. Wer nicht gezählt wird, meldet auch nichts
+  const F = window.hfhF; let da = false;
+  const hol = () => { if (da || off()) return; da = true; const s = document.createElement("script"); s.src = "/hub/fehler.js"; document.head.append(s); };
+  if (F) { if (F.length) hol(); F.push = (...x) => { hol(); return Array.prototype.push.apply(F, x); }; }
+
   addEventListener("appinstalled", () => event("app_installed"));   // Hub wirklich als App installiert (Chrome/Edge/Android)
 
-  window.HFHStat = { page, event, watch, source: () => source, off: () => off() };
+  window.HFHStat = { page, event, watch, send, seite: () => lastPage, source: () => source, off: () => off() };
   watch(document, "hub");
 })();
