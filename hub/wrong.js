@@ -2,21 +2,16 @@
    Unter den Antworten des Discord-Bots steht der Knopf „Wrong?“, die Meldungen kommen in die Liste /client/feedback/. Genau dort landen auch diese:
    anonym an POST /api/client/feedback (functions/api/client/feedback.js), Seite „hub:<Adresse>“, höchstens 5 am Tag je Besucher.
 
-   Wo der Knopf steht. Regel: nichts verdecken und möglichst nur einer je Bildschirm.
-     PC     ruhig im Seitenkopf links neben „So geht's“ (hub/pagehead.js ruft place()), auf Übersichten oben rechts (renderArea in hub/shell.js).
-            Auf langen Seiten dazu eine Zeile ganz am Ende, weil der Kopf dort weit weg ist.
-     Handy  diese Zeile am Ende jeder Seite und ein Eintrag im Menü ☰. Oben füllen Name, „So geht's“ und Suche schon die ganze Breite.
-   In der Hülle öffnet alles mit dem Attribut data-wrong das Fenster. Von außen: HFHWrong.open().
+   Knopf, Zeile am Ende der Seite und Markierung: hub/wrong-knopf.js. Er lädt diese Datei erst, wenn jemand darauf tippt (24.12.2026).
 
    Datenschutz: kein Name, kein Konto (credentials:"omit"), kein Team. Was sonst mitgeht, steht im Fenster unter „Was wird mitgeschickt?“.
-   Aussehen: Fenster in hub/shell.css, Knopf und Zeile in hub/theme.css (gelten auch in den Apps). Test: node tools/hub/stimmt-nicht-test.cjs */
+   Aussehen: hub/shell.css. Test: node tools/hub/stimmt-nicht-test.cjs */
 (function (root, make) {
   const api = make(root);
-  if (typeof module === "object" && module.exports) module.exports = api; else root.HFHWrong = api;
+  if (typeof module === "object" && module.exports) module.exports = api; else root.HFHWrongFenster = api;
 })(typeof window === "undefined" ? globalThis : window, function (root) {
   "use strict";
   const MIN = 5, MAX = 1400, QUOTE = 300, SERVER = 2000;   // SERVER, MIN: Grenzen des Dienstes
-  const GONE = 20000;   // so lange gilt eine Markierung noch, die beim Antippen des Menüs verschwunden ist (ms)
 
   // ---------- Meldung zusammenbauen (ohne Seite, damit node sie testen kann) ----------
   // In der Liste stehen die Gründe immer deutsch, egal in welcher Sprache gemeldet wurde
@@ -66,7 +61,7 @@
   // why = die vier Gründe, ask = Frage über dem Feld, ph = Beispiel im Feld, ok = Satz nach dem Senden; je [Zahl/Text, geht nicht, Idee]
   const TX = {
     de: {
-      btn: "Stimmt nicht?", tip: "Stimmt auf dieser Seite etwas nicht? Sag es uns", end: "Fehler auf dieser Seite gefunden?", side: "Stimmt nicht? Sag es uns",
+      btn: "Stimmt nicht?",
       page: "Seite", what: "Was stimmt nicht?", why: ["Zahl oder Ergebnis falsch", "Text falsch oder unklar", "Funktioniert nicht", "Idee"],
       ask: ["Was wäre richtig? Woher weißt du es?", "Was hast du angetippt? Was ist passiert?", "Was ist deine Idee?"],
       ph: ["Beispiel: Der Skill gibt 12 %, nicht 10 %. Das steht so im Spiel.", "Beispiel: Ich tippe auf „Simulieren“ und nichts passiert.", "Beispiel: Zeigt hier auch mein nächstes Banner."],
@@ -80,7 +75,7 @@
       again: "Nochmal versuchen", copy: "Text kopieren", copied: "Kopiert ✓", dc: "Discord öffnen", close: "Schließen"
     },
     en: {
-      btn: "Wrong?", tip: "Something wrong on this page? Tell us", end: "Found a mistake on this page?", side: "Wrong? Tell us",
+      btn: "Wrong?",
       page: "Page", what: "What is wrong?", why: ["Number or result wrong", "Text wrong or unclear", "Does not work", "Idea"],
       ask: ["What would be right? How do you know?", "What did you tap? What happened?", "What is your idea?"],
       ph: ["Example: The skill gives 12 %, not 10 %. The game says so.", "Example: I tap “Simulate” and nothing happens.", "Example: Show my next banner here too."],
@@ -94,7 +89,7 @@
       again: "Try again", copy: "Copy text", copied: "Copied ✓", dc: "Open Discord", close: "Close"
     },
     es: {
-      btn: "¿Algo mal?", tip: "¿Hay algo mal en esta página? Cuéntanoslo", end: "¿Has visto un error en esta página?", side: "¿Algo mal? Cuéntanoslo",
+      btn: "¿Algo mal?",
       page: "Página", what: "¿Qué está mal?", why: ["Número o resultado incorrecto", "Texto incorrecto o poco claro", "No funciona", "Idea"],
       ask: ["¿Qué sería lo correcto? ¿Cómo lo sabes?", "¿Qué tocaste? ¿Qué pasó?", "¿Cuál es tu idea?"],
       ph: ["Ejemplo: La habilidad da 12 %, no 10 %. Lo pone en el juego.", "Ejemplo: Toco «Simular» y no pasa nada.", "Ejemplo: Mostrad aquí también mi próximo banner."],
@@ -108,7 +103,7 @@
       again: "Intentar de nuevo", copy: "Copiar texto", copied: "Copiado ✓", dc: "Abrir Discord", close: "Cerrar"
     },
     fr: {
-      btn: "Une erreur ?", tip: "Une erreur sur cette page ? Dis-le-nous", end: "Tu as vu une erreur sur cette page ?", side: "Une erreur ? Dis-le-nous",
+      btn: "Une erreur ?",
       page: "Page", what: "Qu'est-ce qui ne va pas ?", why: ["Chiffre ou résultat faux", "Texte faux ou pas clair", "Ça ne marche pas", "Idée"],
       ask: ["Qu'est-ce qui serait juste ? Comment le sais-tu ?", "Sur quoi as-tu appuyé ? Que s'est-il passé ?", "Quelle est ton idée ?"],
       ph: ["Exemple : la compétence donne 12 %, pas 10 %. C'est écrit dans le jeu.", "Exemple : j'appuie sur « Simuler » et rien ne se passe.", "Exemple : montrer aussi ma prochaine bannière ici."],
@@ -122,7 +117,7 @@
       again: "Réessayer", copy: "Copier le texte", copied: "Copié ✓", dc: "Ouvrir Discord", close: "Fermer"
     },
     pt: {
-      btn: "Algo errado?", tip: "Algo errado nesta página? Conte para nós", end: "Achou um erro nesta página?", side: "Algo errado? Conte para nós",
+      btn: "Algo errado?",
       page: "Página", what: "O que está errado?", why: ["Número ou resultado errado", "Texto errado ou confuso", "Não funciona", "Ideia"],
       ask: ["O que seria o certo? Como você sabe?", "Onde você tocou? O que aconteceu?", "Qual é a sua ideia?"],
       ph: ["Exemplo: a habilidade dá 12 %, não 10 %. Está escrito no jogo.", "Exemplo: toco em “Simular” e nada acontece.", "Exemplo: mostrar aqui também o meu próximo banner."],
@@ -140,52 +135,8 @@
   const core = { payload, blacked, warns, enough, TX, WHY, MAX };
   if (typeof document === "undefined") return core;
 
-  // ---------- Knopf und Zeile ----------
   const lang = () => { const l = root.hfhHubLang ? root.hfhHubLang() : "en"; return TX[l] ? l : "en"; };
   const T = () => TX[lang()], esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4.5h12.5l-2.8 4.2 2.8 4.3H6"/></svg>';
-  const button = (cls, text) => `<button type="button" class="${cls}" data-wrong title="${esc(T().tip)}">${FLAG}<span>${esc(text)}</span></button>`;
-  // Für die Hülle (hub/shell.js): "side" = Eintrag im Menü ☰, "head" = oben rechts auf einer Übersicht, "end" = Zeile am Ende
-  const html = where => where === "side" ? button("ibtn wrongOpen", T().side) : where === "head" ? button("hub-wrong", T().btn)
-    : `<div class="hub-end"><span>${esc(T().end)}</span>${button("hub-wrong", T().btn)}</div>`;
-  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-wrong]"); if (b) open(b); });
-
-  // Für die Apps im Rahmen: hub/pagehead.js ruft das bei jedem Durchgang auf. Rückgabe: steht im Kopf gerade ein Knopf?
-  const put = (el, text, tip) => { const s = el.lastElementChild; if (s.textContent !== text) s.textContent = text; if (el.title !== tip) el.title = tip; };
-  function make(doc) {
-    const b = doc.createElement("button"); b.type = "button"; b.className = "hub-wrong"; b.innerHTML = FLAG + "<span></span>";
-    b.addEventListener("pointerdown", () => remember(doc));   // der Tipp hebt die Markierung auf: vorher merken
-    b.addEventListener("click", () => open(b)); return b;
-  }
-  function place(doc, box, id) {
-    const t = T(), home = id === "wiki/home";   // Startseite: oben gehört der Platz der Suche und der ersten Frage
-    if (box) {
-      let b = box.querySelector(".hub-wrong"); if (!b) box.prepend(b = make(doc));
-      put(b, t.btn, t.tip); if (b.hidden !== home) b.hidden = home;
-    }
-    const col = doc.querySelector(".mainc"); if (!col) return !home;
-    let end = col.querySelector(":scope > .hub-end");
-    if (!end) { end = doc.createElement("div"); end.className = "hub-end"; end.setAttribute("data-noi18n", ""); end.innerHTML = "<span></span>"; end.append(make(doc)); }
-    if (col.lastElementChild !== end) col.append(end);
-    if (end.firstElementChild.textContent !== t.end) end.firstElementChild.textContent = t.end;
-    put(end.lastElementChild, t.btn, t.tip);
-    const s = doc.scrollingElement || doc.documentElement, far = s.scrollHeight - end.offsetHeight > s.clientHeight * 1.6;   // lange Seite: der Kopf ist weit weg
-    if (end.classList.contains("far") !== far) end.classList.toggle("far", far);
-    return !home;
-  }
-
-  // ---------- Markierter Text als Zitat ----------
-  let mark = null;
-  function marked(doc) {
-    try { const a = doc.activeElement; return a && /^(INPUT|TEXTAREA)$/.test(a.tagName) ? "" : line(doc.getSelection()); } catch (e) { return ""; }   // nichts aus Eingabefeldern
-  }
-  function remember(doc) { const s = marked(doc); if (s.length > 2) mark = { s, doc, t: Date.now() }; }
-  const shown = () => { const f = document.querySelector("main iframe.on"); try { return f && f.contentDocument || document; } catch (e) { return document; } };
-  document.addEventListener("pointerdown", e => { if (!dlg || !dlg.contains(e.target)) remember(shown()); }, true);   // z. B. Handy: Text markieren, dann ☰
-  function quoted() {
-    const doc = shown(), s = marked(doc); if (s.length > 2) return s;
-    return mark && mark.doc === doc && Date.now() - mark.t < GONE ? mark.s : "";
-  }
 
   // ---------- Entwurf: bleibt je Seite stehen, bis er gesendet ist oder der Tab zu ist ----------
   const KEY = "hfh-wrong:";
@@ -213,11 +164,11 @@
   const $ = s => dlg.querySelector(s), kind = () => S.reason === "broken" ? 1 : S.reason === "idea" ? 2 : 0;   // welcher der drei Texte passt
   const ICONS = { number: "🔢", text: "📝", broken: "🔧", idea: "💡" };
   const byKey = el => { try { return el.matches(":focus-visible"); } catch (e) { return false; } };   // Knopf mit der Tastatur gedrückt?
-  function open(opener) {
+  function open(opener, quoted) {   // quoted: was auf der Seite markiert war
     const H = root.HFHShell; if (!H || !H.where || dlg && dlg.open) return;
     const at = H.where(), d = draft(at.addr);
-    S = { addr: at.addr, name: at.name || at.addr, ver: version(at), screen: `${innerWidth}×${innerHeight}`, lang: lang(), reason: WHY[d.r] ? d.r : "", text: d.t || "", quote: short(quoted() || d.q || "", QUOTE), state: "", key: byKey(opener) };
-    mark = null; back = opener && opener.focus ? opener : null;
+    S = { addr: at.addr, name: at.name || at.addr, ver: version(at), screen: `${innerWidth}×${innerHeight}`, lang: lang(), reason: WHY[d.r] ? d.r : "", text: d.t || "", quote: short(line(quoted) || d.q || "", QUOTE), state: "", key: byKey(opener) };
+    back = opener && opener.focus ? opener : null;
     if (document.body.classList.contains("drawer")) { document.getElementById("shade").click(); back = document.getElementById("menuBtn"); }   // aus dem Menü ☰: das geht zu
     if (!dlg) build();
     draw(); show();
@@ -321,5 +272,5 @@
     if (!ok) return; b.textContent = t.copied; b.focus(); setTimeout(() => { if (b.isConnected) b.textContent = t.copy; }, 2500);
   }
 
-  return Object.assign(core, { open, html, place });
+  return Object.assign(core, { open });
 });

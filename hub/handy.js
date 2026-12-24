@@ -5,45 +5,88 @@
    2. Runterziehen ganz oben lädt die offene Seite neu. Die Hülle scrollt nicht selbst, darum tat der Browser das hier nie. Nur auf Seiten zum Lesen:
       in Simulatoren, Rechnern und Scanner gäbe es nichts Neues zu laden, aber ein Ergebnis zu verlieren.
    Am PC tut diese Datei nichts. Eingebunden in index.html nach shell.js, die Hülle meldet jede geladene App mit HFHHandy.app(). Dass eine Seite selbst nur
-   einen Eintrag im Verlauf anlegt, regelt press() in shell.js. Test: node tools/hub/handy-test.cjs */
+   einen Eintrag im Verlauf anlegt und welche Nummer er trägt, regelt shell.js (press, schau, schritt). Test: node tools/hub/handy-test.cjs */
 (function () {
   "use strict";
   if (!matchMedia("(pointer: coarse)").matches) return;
+  const S = window.HFHShell;
 
-  // ---------- 1. „Zurück“ schließt das Fenster ----------
-  // Solange ein Fenster offen ist, liegt dafür ein eigener Eintrag im Verlauf (state.fenster). „Zurück“ verbraucht ihn, und das Fenster geht zu.
-  // Schließt man es selbst, geht der Eintrag wieder weg. Führt ein Link aus dem Fenster weiter, bleibt er liegen und wird auf dem Rückweg übersprungen
-  const offen = win => [...win.document.querySelectorAll('dialog[open], [role="dialog"]')].filter(e => e.getClientRects().length).pop()
-    || (win.document.body.classList.contains("drawer") ? win.document.getElementById("side") : null);
-  function zu(win, w) {
-    const d = win.document;
+  // ---------- 1. „Zurück“ schließt das oberste Fenster ----------
+  // Eine Wache für die Fenster der Hülle und der offenen App. Steht eins offen, liegt dafür ein eigener Schritt im Verlauf (state.fenster, mit der Adresse
+  // der Seite darunter). „Zurück“ verbraucht ihn, und das oberste Fenster geht zu. Schließt man es selbst, nimmt pruefe() den Schritt wieder weg. Blieb einer
+  // liegen, weil es aus dem Fenster heraus weiterging, wird er auf dem Weg zurück oder vor übersprungen
+  const FENSTER = 'dialog[open], [role="dialog"]', EIGEN = /^\/(cc|peak)\//;   // CC und Peak haben ihre eigene Wache, sie fragt im Match auch nach
+  const rahmen = () => { const f = document.querySelector("#main iframe.on"); return f && f.contentWindow; };
+  let reihe = [];   // offene Fenster, zuletzt geöffnetes hinten
+  function offene() {
+    const da = [];
+    for (const win of [window, rahmen()]) try {
+      if (win && !EIGEN.test(win.location.pathname)) da.push(...[...win.document.querySelectorAll(FENSTER)].filter(e => e.getClientRects().length));
+    } catch (e) {}
+    if (document.body.classList.contains("drawer")) da.push(document.getElementById("side"));
+    return reihe = reihe.filter(w => da.includes(w)).concat(da.filter(w => !reihe.includes(w)));
+  }
+  function zu(w) {
+    const d = w.ownerDocument, win = d.defaultView;
     if (w.id === "side") return d.getElementById("shade").click();
     if (w.close && w.tagName === "DIALOG") return w.close();
     if (w.closest(".hfhs") && win.HFHSearch) return win.HFHSearch.close();
+    const x = w.querySelector(".x, .pclose, [data-close], [data-evclose], [data-mgclose], .tsd-x") || [...w.querySelectorAll("button")].find(b => /^[✕×]$/.test(b.textContent.trim()));
+    if (x) return x.click();   // Esc träfe auch andere Fenster, die gerade offen sind
     const a = d.activeElement;
     (a && w.contains(a) ? a : w.querySelector("button, input, a") || w).dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
-    if (offen(win) === w) { const x = w.querySelector(".x, .pclose, [data-evclose], [data-mgclose], .tsd-x") || [...w.querySelectorAll("button")].find(b => /^[✕×]$/.test(b.textContent.trim())); if (x) x.click(); }
   }
-  function wache(win) {
-    const h = win.history, da = () => !!(h.state && h.state.fenster); let mein = "";   // Adresse, zu der gerade so ein Eintrag gehört
-    const pruefe = () => {
-      const w = offen(win);
-      if (w && !da()) try { h.pushState(Object.assign({}, h.state, { fenster: 1 }), ""); mein = win.location.href; } catch (e) {}
-      if (!w && da()) { mein = ""; h.back(); }
-    };
-    const bald = () => setTimeout(pruefe, 120);
-    for (const t of ["click", "keyup", "close"]) win.document.addEventListener(t, bald, true);   // close: <dialog>, das jemand mit Esc schließt
-    win.addEventListener("popstate", () => {
-      const w = offen(win), hier = mein === win.location.href;
-      if (da()) { if (!w) h.back(); return; }
-      if (w && mein) { zu(win, w); bald(); } else if (!w && hier) h.back();   // das Fenster hat sich von selbst geschlossen: der Schritt gilt der Seite
-      mein = "";
-    });
+
+  const hier = () => location.hash.split("?")[0], seite = ort => ort.split("/").slice(0, 2).join("/"), schild = () => (history.state || {}).fenster;
+  const fremd = () => { try { const s = rahmen().history.state; return !!(s && (s.hfhWin || s.pkWin)); } catch (e) { return false; } };   // obenauf liegt der Schritt eines Fensters von CC oder Peak
+  let aktiv = false, uhr = 0, ruhe = 0, mit = "";
+  const bald = () => { if (!uhr) uhr = setTimeout(() => { uhr = 0; pruefe(); }, 80); };
+  const geh = n => { ruhe = Date.now() + 1000; history.go(n); };   // bis der Browser dort ist, sieht pruefe() noch den alten Eintrag
+  function pruefe() {
+    if (Date.now() < ruhe) return bald();
+    const f = schild(), da = !!f && f.ort === hier();
+    aktiv = offene().length > 0;
+    if (aktiv) {
+      if (!da) try { S.schritt(); history.replaceState(Object.assign({ fenster: { ort: hier(), n: history.length, innen: fremd() } }, history.state), ""); } catch (e) { aktiv = false; }
+      return;
+    }
+    if (!f || fremd() && !f.innen) return;
+    const { richtung, vorn } = S.lauf(), ende = vorn && history.length <= f.n;   // ende: danach kommt nichts mehr
+    if (da) geh(richtung > 0 && !ende ? 1 : -1);
+    else if (ende && history.length === f.n && seite(f.ort) === seite(hier())) { mit = location.hash; geh(-1); }   // im Fenster gewählt, dieselbe Seite: neue Adresse mitnehmen
+  }
+  addEventListener("popstate", () => {
+    const { richtung } = S.lauf(); ruhe = 0;
+    if (mit && richtung < 0) history.replaceState(history.state, "", mit);
+    mit = "";
+    if (aktiv && richtung < 0) { const w = offene().pop(); if (w) zu(w); }
+    aktiv = false; bald();
+  });
+  addEventListener("pageshow", () => { ruhe = 0; bald(); });
+  // Ein Link im Fenster ersetzt dessen Schritt: ein „Zurück“ führt zur Seite davor, ein „Vor“ wieder her
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("a[href]"), f = schild();
+    if (!a || !f || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target && a.target !== "_self" || a.hasAttribute("download") || !a.closest(FENSTER + ", #side")) return;
+    if (a.origin !== location.origin || a.href === location.href || f.ort !== hier() || f.n !== history.length) return;
+    e.preventDefault(); if (a.pathname !== location.pathname) ruhe = Date.now() + 5000;
+    location.replace(a.href);
+  });
+  function hoere(win) {
+    const d = win.document, eigen = EIGEN.test(win.location.pathname);
+    for (const t of ["click", "keyup", "close"]) d.addEventListener(t, bald, true);   // close: <dialog>, das jemand mit Esc schließt
+    for (const t of ["hashchange", "popstate"]) win.addEventListener(t, bald);
+    if (eigen) return;
+    const M = new win.MutationObserver(bald);   // Fenster, die ohne Tippen auf- oder zugehen
+    if (win === window) M.observe(d.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "open", "hidden", "style"] });
+    else { M.observe(d.body, { childList: true }); M.observe(d.documentElement, { subtree: true, attributes: true, attributeFilter: ["open"] }); }
   }
 
   // ---------- 2. Runterziehen lädt neu ----------
   const LESEN = /^(wiki|me|com|pot|reso)(\/|$)/, NICHT = /^wiki\/(team-builder|diamond-calculator|gacha-calculator|exercising)/, WEIT = 64;
-  const darf = () => { const s = window.HFHShell && HFHShell.where(); return !!s && (!s.app || LESEN.test(s.id) && !NICHT.test(s.id)); };
+  const darf = () => { const s = S.where(); return !s.app || LESEN.test(s.id) && !NICHT.test(s.id); };
+  const TEXT = 'textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"])';
+  // Etwas zu verlieren: gerade läuft eine Rechnung, ein Beitrag ist aufgeklappt, oder in einem Feld steht etwas Getipptes
+  const belegt = d => d.documentElement.hasAttribute("data-rechnet") || !!d.querySelector(".back[data-back]") || [...d.querySelectorAll(TEXT)].some(e => e.value !== e.defaultValue && e.getClientRects().length);
   let rad = null, laeuft = false;
   function zeige(y) {   // y = Weg des Zeichens unter der Kopfleiste
     if (!rad) {
@@ -68,8 +111,9 @@
   function ziehen(win) {
     const d = win.document; let an = false, x0 = 0, y0 = 0, y = 0;
     d.addEventListener("touchstart", e => {
-      an = false; if (e.touches.length !== 1 || laeuft || !darf() || offen(window) || offen(win) || d.documentElement.hasAttribute("data-rechnet")) return;
-      if ((d.scrollingElement || d.documentElement).scrollTop > 0) return;
+      an = false; if (e.touches.length !== 1 || laeuft || window.visualViewport && visualViewport.scale > 1.01) return;
+      if (win === window && !(e.target.closest && e.target.closest("#area"))) return;   // Kopfleiste und Leiste unten bewegen sich nicht mit der Seite
+      if ((d.scrollingElement || d.documentElement).scrollTop > 0 || !darf() || offene().length || belegt(d)) return;
       for (let n = e.target; n && n.nodeType === 1; n = n.parentElement)   // in einer Liste, die selbst scrollt, auf einem Regler oder einem Griff gehört der Finger dorthin
         if (n.scrollTop > 0 || /^(INPUT|SELECT|TEXTAREA|CANVAS|VIDEO|IFRAME)$/.test(n.tagName) || /^(none|pan-x)/.test(win.getComputedStyle(n).touchAction)) return;
       an = true; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; y = 0;
@@ -84,10 +128,9 @@
     d.addEventListener("touchend", () => ende(true), { passive: true }); d.addEventListener("touchcancel", () => ende(false), { passive: true });
   }
 
-  const EIGEN = /^\/(cc|peak)\//;   // CC und Peak haben ihre eigene Wache, sie fragt im Match auch nach
   function app(win) {   // eine frisch geladene App im Rahmen
-    try { if (win.__handy) return; win.__handy = true; if (!EIGEN.test(win.location.pathname)) wache(win); ziehen(win); } catch (e) {}
+    try { if (win.__handy) return; win.__handy = true; hoere(win); ziehen(win); bald(); } catch (e) {}
   }
   window.HFHHandy = { app };
-  wache(window); ziehen(window);
+  hoere(window); ziehen(window); bald();
 })();

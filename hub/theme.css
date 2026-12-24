@@ -307,7 +307,7 @@ html[data-hub-app="wiki"] :is(#tab-videos, #tab-ccvideos, #tab-peakvideos) .ev-r
   html[data-hub]:not([data-hub-app="shell"]) .hero > h1:first-child > .h1m { flex:none; white-space:nowrap; }
   html[data-hub]:not([data-hub-app="shell"]) .hero:has(.hub-how) > h1:first-child::after { display:none; }
 }
-/* „Stimmt nicht?“ (hub/wrong.js, gilt auch in der Hülle): am PC ruhig im Seitenkopf, am Handy als Zeile am Ende der Seite. Ohne Rahmen und ohne Farbe,
+/* „Stimmt nicht?“ (hub/wrong-knopf.js, gilt auch in der Hülle): am PC ruhig im Seitenkopf, am Handy als Zeile am Ende der Seite. Ohne Rahmen und ohne Farbe,
    damit „So geht's“ und die Hauptaktion der Seite stärker bleiben */
 html[data-hub][data-hub-app] .hub-wrong { appearance:none; display:inline-flex; align-items:center; gap:6px; flex:none; width:auto; min-height:34px; margin:0; padding:4px 12px; border:1px solid transparent; border-radius:var(--h-rad-pill); background:transparent; box-shadow:none; color:var(--h-dim); font:600 var(--h-t-s)/1.2 var(--h-f-ui); letter-spacing:0; text-transform:none; white-space:nowrap; cursor:pointer;
   transition:background-color var(--h-m-fast), border-color var(--h-m-fast), color var(--h-m-fast); }

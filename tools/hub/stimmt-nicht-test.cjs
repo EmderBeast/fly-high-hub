@@ -1,4 +1,4 @@
-/* „Stimmt nicht?“ auf jeder Hub-Seite (hub/wrong.js), im echten Browser und mit dem echten Dienst (23.12.2026).
+/* „Stimmt nicht?“ auf jeder Hub-Seite (hub/wrong-knopf.js, Fenster in hub/wrong.js), im echten Browser und mit dem echten Dienst (23.12.2026).
    node tools/hub/stimmt-nicht-test.cjs [hub-root]   (braucht playwright, rund 60 s)
 
    Es geht NIE eine Meldung an die echte Seite: der Test startet einen eigenen Server auf 127.0.0.1. Dort antwortet functions/api/client/feedback.js
@@ -139,7 +139,9 @@ const auf = async (p, ort) => { const k = await bis(p, () => knopf(p, ort)); awa
 
 // Ganzer Weg mit der Maus: zu kurz, senden, danke, Zitat
 const maus = async b => {
-  const { p, c, l } = await start(b, "maus", PC, "cc/lineup"); await zeige(p, "cc/lineup"); await auf(p, "kopf");
+  const { p, c, l } = await start(b, "maus", PC, "cc/lineup"); await zeige(p, "cc/lineup"); const geladen = () => p.evaluate(() => !!window.HFHWrongFenster), vorher = await geladen(); await auf(p, "kopf");
+  ok(!vorher && await geladen(), "das Fenster (hub/wrong.js) lädt erst, wenn jemand den Knopf antippt");
+  ok(await p.evaluate(w => Object.keys(w).every(k => { const x = HFHWrong.TX[k]; return x && x.btn === w[k] && ["tip", "end", "side", "off"].every(q => x[q]); }), Object.fromEntries(Object.keys(W.TX).map(k => [k, W.TX[k].btn]))), "Knopf und Fenster heißen gleich, alle Texte am Knopf in fünf Sprachen");
   const t = W.TX.en, ver = await p.evaluate(() => document.querySelector("main iframe.on").contentDocument.querySelector(".snav-ver").textContent.trim().replace(/^Version /, ""));
   ok(/Page: CC simulator/.test(await p.locator("#wrong .wp").innerText()), "das Fenster nennt die Seite");
   ok(await p.locator("#wrong .h-btn.main:visible").count() === 1 && await p.locator("#wrong .wy label").count() === 4, "vier Gründe, genau ein Hauptknopf");

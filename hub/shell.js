@@ -441,7 +441,7 @@
             const i = navButtons("peak").findIndex(b => b.hasAttribute("aria-current")), p = i >= 0 && PAGES.peak[i];
             if (!p || p === sub.peak) return;
             sub.peak = p; if (cur !== "peak" || curArea) return;
-            history.pushState(null, "", "#" + pretty("peak/" + p)); hashAt = location.hash; setHash();   // pushState löst kein hashchange aus, hashAt zieht sonst nicht nach
+            schritt(null, "#" + pretty("peak/" + p)); hashAt = location.hash; setHash();   // pushState löst kein hashchange aus, hashAt zieht sonst nicht nach
           }).observe(nav, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-current"] });
         } catch (e) {}
         if (id === "cc") { try { ["click", "keyup"].forEach(ev => frames.cc.contentDocument.addEventListener(ev, () => setTimeout(ccMetaSync, 60, false, true), true)); } catch (e) {} ccMetaSync(); }
@@ -545,7 +545,7 @@
   function nochmal() { if (weg[cur]) resolve(weg[cur]); loadEl.classList.add("on"); }
   function route(raw) {
     const r = resolve(raw);
-    if (r && r.ext) return location.replace(r.ext);   // eigene Seite; die Adresse "#client/download" bleibt nicht im Verlauf stehen
+    if (r && r.ext) { closeDrawer(); return location.replace(r.ext); }   // eigene Seite; die Adresse "#client/download" bleibt nicht im Verlauf stehen
     if (r && r.acct) { if (window.HFHAccount) window.HFHAccount.checkHash(); const t = store("hfh3in1:tab"); return cur ? setHash() : show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
     if (!r) { const t = store("hfh3in1:tab"); return show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
     const lineup = r.id === "cc" && r.page === "lineup";
@@ -1073,7 +1073,7 @@
         (de ? "Banner, Planung und weitere Rechner" : "Banners, planning and more calculators") +
         "</summary>" + h.slice(first) + "</details>";
     }
-    if (window.HFHWrong) h = HFHWrong.html("head") + h + HFHWrong.html("end");   // „Stimmt nicht?“ (hub/wrong.js)
+    if (window.HFHWrong) h = HFHWrong.html("head") + h + HFHWrong.html("end");   // „Stimmt nicht?“ (hub/wrong-knopf.js)
     if (areaEl.__h !== h) {
       areaEl.__h = h; areaEl.innerHTML = h;
       if (a === "pulls") renderBudget(de);
@@ -1364,7 +1364,12 @@
       }, 700);
     } catch (e) {}
   }
-  function reloadFrame(id) { clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on"); frames[id].src = keinNetz(id) ? frames[id].src : TABS[id]; }
+  // Neuladen ist kein Schritt im Verlauf, sonst zeigt das nächste „Zurück“ nur dieselbe Seite noch einmal. Darum lädt sich der Rahmen selbst neu und bekommt
+  // keine neue Adresse (src, location.replace): Chrome setzt ihn sonst beim Zurückgehen auf seine alte Seite und die Hülle zieht mit
+  function reloadFrame(id) {
+    clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on");
+    try { frames[id].contentWindow.location.reload(); } catch (e) { frames[id].src = keinNetz(id) ? frames[id].src : TABS[id]; }
+  }
   function proOn() { return store("hfh:pro") === "1"; }
   function setPro(on) { store("hfh:pro", on ? "1" : "0"); for (const id in frames) syncPro(id); applyPrefs(); }
   function syncPro(id) {
@@ -1401,10 +1406,26 @@
     if (curArea) return location.reload();
     if (cur && frames[cur]) reloadFrame(cur);
   });
-  // Jeder Eintrag im Verlauf bekommt ein Zeichen. Steht es schon da, geht der Besucher gerade zurück: das Wiki zeigt dann die Stelle, an der er war
-  let zurueckBis = 0; const zeichen = () => { if (!(history.state && history.state.hub)) try { history.replaceState(Object.assign({ hub: 1 }, history.state), ""); } catch (e) {} };
-  addEventListener("hashchange", () => { hashAt = location.hash; if (history.state && history.state.hub) zurueckBis = Date.now() + 500; else zurueckBis = 0; zeichen(); route(location.hash); });
-  zeichen();
+  // Jeder Eintrag im Verlauf trägt eine Nummer (state.hub). So weiß die Hülle, ob jemand zurück (-1) oder vor (1) geht oder ob die Seite neu ist (0):
+  // das Wiki zeigt auf dem Rückweg dieselbe Stelle der Liste (HFHShell.back), hub/handy.js schließt bei „Zurück“ zuerst das offene Fenster (HFHShell.lauf).
+  // Der Stand liegt in sessionStorage: er gilt nur für diesen Tab und übersteht das Neuladen
+  const PLATZ = "hfh3in1:verlauf"; let zurueckBis = 0, richtung = 0, stelle = 0, letzte = 0;
+  try { [stelle, letzte] = (sessionStorage.getItem(PLATZ) || "0|0").split("|").map(Number); } catch (e) {}
+  const merke = () => { try { sessionStorage.setItem(PLATZ, stelle + "|" + letzte); } catch (e) {} };
+  function schritt(mehr, adr) { history.pushState(Object.assign({}, mehr, { hub: letzte = ++stelle }), "", adr); richtung = 0; merke(); }
+  function schau() {
+    const n = history.state && history.state.hub;
+    richtung = n ? Math.sign(n - stelle) : 0; zurueckBis = richtung ? Date.now() + 500 : 0;
+    if (n) { stelle = n; letzte = Math.max(letzte, n); } else { letzte = ++stelle; try { history.replaceState(Object.assign({}, history.state, { hub: stelle }), ""); } catch (e) {} }
+    merke();
+  }
+  addEventListener("popstate", schau);   // kommt auch, wenn jemand einen Link antippt, und immer vor „hashchange“
+  addEventListener("hashchange", () => {
+    if (!(history.state && history.state.hub)) schau();
+    if (richtung && location.hash === hashAt) return;   // die Hülle zeigt diese Seite schon (handy.js nimmt beim Schließen eines Fensters die neue Adresse mit)
+    hashAt = location.hash; route(location.hash);
+  });
+  schau();
   mq.addEventListener("change", () => { side.__h = null; paint(); });
   applyPrefs();
   // Konten (hub/account.js): war das Gerät angemeldet, kurz auf den ersten Abgleich warten, damit die Apps mit den Konto-Daten starten
@@ -1421,7 +1442,7 @@
     const r = currentRoute(), art = !curArea && cur === "wiki" && ART.test(sub.wiki || "") ? artTitle() : "";
     return { app: curArea ? "" : cur, id: curArea || curId(), addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
   }
-  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, back: () => Date.now() < zurueckBis, video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
+  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, back: () => Date.now() < zurueckBis, schritt, lauf: () => ({ richtung, vorn: stelle >= letzte }), video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
   addEventListener("hfh:acct-applied", e => {
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();
