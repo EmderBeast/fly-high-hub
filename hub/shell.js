@@ -479,7 +479,7 @@
       f.src = TABS[id] + (id === "peak" && /[?&]team=/.test(location.search) ? location.search : id === "peak" && peakSearch ? peakSearch : "");   // Team-Link aus Peak (oder angepinntes Peak-Team)
       if (id === "peak") peakSearch = "";
       f.title = APP[id]; f.id = "panel-" + id;
-      f.addEventListener("load", () => hook(id));
+      f.addEventListener("load", () => { delete f.dataset.spielt; hook(id); });   // im laufenden Match neu geladen: es ist vorbei, die Leisten kommen wieder
       main.appendChild(f);
       frames[id] = f;
       if (page) wish(id, page);

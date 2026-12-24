@@ -338,7 +338,7 @@ html[data-hub][data-hub-app="wiki"] .hub-end { margin-bottom:26px; }   /* rechts
 /* Der runde Knopf der Hub-Leiste ragt 22 px in die Seite (--ragt in hub/shell.css): was in CC, Peak und „Für dich“ unten festklebt, bleibt darüber */
 @media (max-width:899px) {
   html[data-hub][data-hub-app] .toast, html[data-hub][data-hub-app] #foreignBar { bottom:34px; }
-  html[data-hub][data-hub-app] .iv-bar { bottom:28px; }
+  html[data-hub][data-hub-app] .iv-bar, html[data-hub][data-hub-app] .app[data-tab="inv"][data-ivt="pot"] .iv-bar { bottom:28px; }
   html[data-hub][data-hub-app] .ai-f { bottom:0; padding-bottom:30px; }
   html[data-hub][data-hub-app] .psel { padding-bottom:30px; }
 }
