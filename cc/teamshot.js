@@ -52,12 +52,21 @@
 
   // ---- Daten der Seite
   function state() {
-    try { const a = H().ccApi && H().ccApi(); if (a && a.S && a.S.team) return {team: a.S.team, name: a.S.teamName || 'Team', result: a.S.result, cc: a.S.cc, cheer: a.S.cheer}; } catch (e) {}
+    try { const a = H().ccApi && H().ccApi(); if (a && a.S && a.S.team) return {team: a.S.team, name: a.S.teamName || 'Team', result: a.isStale && a.isStale() ? null : a.S.result, cc: a.S.cc, cheer: a.S.cheer}; } catch (e) {}
     try { const x = H().ccState && H().ccState(); if (x && x.team) return {team: x.team, name: x.teamName || 'Team'}; } catch (e) {}
     const pr = get('profiles', null), pk = get('prof', 'mine'), p = pr && pr[pk], t = p && p.teams && p.teams[p.cur];
     if (t && t.team) return {team: t.team, name: t.name || 'Team', cheer: p.cheer, cc: get('cc', null)};
     return {team: get('team', null), name: get('teamName', 'Team'), cc: get('cc', null), cheer: get('cheer', null)};
   }
+  // 23.12.2026: Bild und Link zeigen nie den Score einer älteren Aufstellung: fehlt ein aktuelles Ergebnis, wird erst simuliert
+  async function fresh() {
+    const a = H().ccApi && H().ccApi(); if (!a || !a.isStale || (a.S.result && !a.isStale())) return;
+    if (![1, 2, 3, 4, 5, 6].every(i => a.S.team.slots[i])) return;
+    if (!a.S.running) a.runSim('auto');
+    for (let i = 0; i < 1200 && a.S.running; i++) await new Promise(r => setTimeout(r, 50));
+  }
+  // Punkte und Umstände des Absenders, damit der Empfänger den Unterschied versteht
+  const sharedOf = st => { const R = st.result; if (!R || !R.avg) return null; return {opp: (R.meta && R.meta.opp) || (st.cc && st.cc.oppSpecialty), avg: Math.round(R.avg), n: R.N, ch: st.cheer && st.cheer.on !== false ? (st.cheer.slots || []).filter(Boolean).length : 0}; };
   const chr = id => { const D = H().DATA; return D && D.charById ? D.charById[+id] : null; };
   const nm = id => { const c = chr(id); if (!c) return String(id || ''); try { return H().shortName ? H().shortName(c.name) : c.name; } catch (e) { return c.name; } };
   const img = (k, id) => { try { return H().imgUrl ? H().imgUrl(k, +id) : ''; } catch (e) { return ''; } };
@@ -280,6 +289,7 @@
     return h2i.toPng(el, opt);
   }
   async function build(o) {
+    if (o.score) await fresh();
     const l = L(), st = state(), T = st.team, h2i = await lib();
     if (!T) throw new Error('no team');
     let court = '', bonds = '', arrows = '';
@@ -326,12 +336,12 @@
 #tshotMsg{position:absolute;z-index:6;bottom:calc(1.4cqw + 3em);left:11cqw;padding:.3em .8em;border-radius:8px;background:rgba(13,22,34,.85);color:#fff;font:600 max(11px,.95cqw) sans-serif}
 .tsd{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px}
 .tsd-box{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#122030;color:#fff;border:1px solid rgba(127,216,230,.3);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);font:15px/1.35 "Libre Franklin",Arial,sans-serif}
-.tsd-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)}.tsd-h b{font-size:17px;font-weight:800;font-style:italic}
+.tsd-h{position:sticky;top:0;z-index:1;background:#122030;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)}.tsd-h b{font-size:17px;font-weight:800;font-style:italic}
 .tsd-x{border:0;background:rgba(255,255,255,.1);color:#fff;width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer}
 .tsd-b{padding:12px 16px}.tsd-b p{margin:0 0 8px;color:#9fb3c8;font-size:13px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
 .tsd-l{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:8px;cursor:pointer}.tsd-l:hover{background:rgba(255,255,255,.05)}.tsd-l input{width:20px;height:20px;accent-color:#36b3c6;flex:none;margin:0}
 .tsd-q{display:flex;gap:8px;margin:4px 0 6px}.tsd-q button{border:1px solid rgba(255,255,255,.2);background:none;color:#cfe3ee;border-radius:99px;padding:3px 12px;font:600 13px sans-serif;cursor:pointer}
-.tsd-f{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08)}
+.tsd-f{position:sticky;bottom:0;background:#122030;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08)}
 .tsd-f button{border:0;border-radius:10px;padding:9px 16px;font:700 15px sans-serif;cursor:pointer}.tsd-c{background:rgba(255,255,255,.1);color:#fff}.tsd-cp{background:#36b3c6;color:#04161a}.tsd-ln{background:#1f6f7c;color:#fff}.tsd-ln:disabled{opacity:.6;cursor:progress}.tsd-cp:disabled{opacity:.6;cursor:progress}.tsd-q .tsd-qs{border-color:#ffb04a;color:#ffd166}.tsd-ok{background:linear-gradient(180deg,#ffb04a,#f07a16);color:#1a0d00}.tsd-ok:disabled{opacity:.6;cursor:progress}
 .tsd-m{padding:0 16px;color:#ffd166;font-size:14px}.tsd-m:empty{display:none}`;
     document.head.appendChild(s);
@@ -368,10 +378,11 @@
     ln.addEventListener('click', async () => {
       const o2 = cur(); saveOpts(o2); ln.disabled = true; acts.forEach(x => { x.disabled = true; }); msg.textContent = l.linkWait;
       try {
-        const st = state(); if (!st.team) throw new Error('no team');
+        await fresh(); const st = state(); if (!st.team) throw new Error('no team');
+        const T = Object.assign({}, st.team), sh = sharedOf(st); delete T.guest; delete T.shared; if (sh) T.shared = sh;
         let img = null;
         try { const r = await build(PARTS.some(k => o2[k]) ? o2 : {court: true}); img = await toJpeg(r.blob); } catch (e) { img = null; }
-        const res = await fetch('/api/share', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({app: 'cc', name: st.name || 'Team', team: st.team, img})});
+        const res = await fetch('/api/share', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({app: 'cc', name: st.name || 'Team', team: T, img})});
         if (res.status === 429) { msg.textContent = l.linkLimit; return; }
         const j = await res.json().catch(() => null); if (!res.ok || !j || !j.url) throw new Error('share ' + res.status);
         try { await navigator.clipboard.writeText(j.url); } catch (e) {}
@@ -379,7 +390,7 @@
       } catch (e) { console.warn('teamshot share', e); msg.textContent = l.linkBad; }
       finally { ln.disabled = false; sync(); }
     });
-    sync(); ok.focus();
+    sync(); ok.focus({preventScroll: true});
   }
   // PNG -> JPEG, höchstens 1280 px breit (Vorschaubild für Discord, klein genug für den Link-Dienst)
   async function toJpeg(blob) {

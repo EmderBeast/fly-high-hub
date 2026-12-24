@@ -77,7 +77,9 @@ const JPD = new WeakMap();
 // 4.63.291 (09.12.2026): region 'glf' ("Global Zukunft"): every card with the values of the Global tables (dump of 02.12.2026, they
 // already hold all SP cards up to Yamaguchi (Halloween) 6102), only the cards Global's tables do not have yet (5604, 5605, 5703,
 // 5704) with their JP values. Like 'gl', plus what the Global tables hold for cards whose data entry carries the JP values.
-HFH.GLF_VALUES = {mems: {226102: ["12/15/18/21/24", "80/110/140/170/200"]}};
+// 4.63.323: memory 226102 (Yamaguchi, Halloween) left the list, its serve power was 90/105/120/135/150 % all along (only the text said
+// 80/110/140/170/200)
+HFH.GLF_VALUES = {mems: {}};
 HFH.regionData = function (D, team, cc) {
   const r = cc && cc.region, glf = r === 'glf', gl = glf || r === 'gl' || r === 'global', jp = r === 'jp' || (!gl && HFH.isJpTeam(team));
   if ((!jp && !gl) || !D || !D.charById) return D;

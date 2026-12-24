@@ -1125,11 +1125,11 @@
     de: { pin: "Anpinnen", pinned: "Angepinnt", pinT: p => `„${p.t}“ anpinnen: steht dann oben auf der Startseite, bei „Für dich“ und in der Leiste`, unpinT: p => `„${p.t}“ lösen`,
       added: t => `📌 Angepinnt: ${t}`, removed: t => `Gelöst: ${t}`, full: `Höchstens ${PIN_MAX} Pins – löse zuerst einen alten`, empty: "Das Team ist noch leer",
       head: "Angepinnt", edit: "↕ Bearbeiten", done: "Fertig", up: "Nach vorne", down: "Nach hinten", rm: "Lösen", more: "Alle Pins verwalten",
-      k: { video: "Video", pot: "Perfekte Potentials", ccteam: "CC-Team", peakteam: "Peak-Team" }, teamOpen: "Angepinntes Team geöffnet" },
+      k: { video: "Video", pot: "Perfekte Potentials", ccteam: "CC-Team", peakteam: "Peak-Team" }, teamOpen: "Angepinntes Team geöffnet", teamFull: "Kein Platz für das angepinnte Team", teamFullS: "Du hast schon 12 Teams. Lösch eins und öffne den Pin noch einmal." },
     en: { pin: "Pin", pinned: "Pinned", pinT: p => `Pin “${p.t}”: it then shows at the top of the home page, in “For you” and in the top bar`, unpinT: p => `Unpin “${p.t}”`,
       added: t => `📌 Pinned: ${t}`, removed: t => `Unpinned: ${t}`, full: `At most ${PIN_MAX} pins – unpin an old one first`, empty: "The team is still empty",
       head: "Pinned", edit: "↕ Edit", done: "Done", up: "Move earlier", down: "Move later", rm: "Unpin", more: "Manage all pins",
-      k: { video: "Video", pot: "Perfect potentials", ccteam: "CC team", peakteam: "Peak team" }, teamOpen: "Pinned team opened" }
+      k: { video: "Video", pot: "Perfect potentials", ccteam: "CC team", peakteam: "Peak team" }, teamOpen: "Pinned team opened", teamFull: "No room for the pinned team", teamFullS: "You already have 12 teams. Delete one and open the pin again." }
   };
   const short = (s, n) => { s = String(s || ""); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
   function fnv(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); }
@@ -1207,9 +1207,10 @@
         const i = S.teams.findIndex(x => x && JSON.stringify(x.team) === j);
         if (i >= 0) A.switchTeam(i);
         else {
-          const T = JSON.parse(j); A.migrateTeam(T); A.fixMems(T);
+          const T = JSON.parse(j); A.migrateTeam(T); A.fixMems(T); A.applyRoster(T, S.roster);   // wie in jedem eigenen Reiter: die Charaktere mit ihren Werten von heute
           let k = S.teams.length;
-          if (k >= A.TEAM_MAX) { k = S.cur; S.teams[k] = { name, team: T }; } else S.teams.push({ name, team: T });
+          // 23.12.2026: mit 12 Teams in den ersten leeren Reiter; vorher hat der Pin das offene Team überschrieben und die Charaktere auf den Stand von damals zurückgesetzt
+          if (k >= A.TEAM_MAX) { k = S.teams.findIndex(x => !A.isFixedTab(x) && !A.teamMembers(x.team).length); if (k < 0) { A.toast(PN[L()].teamFull, PN[L()].teamFullS); return; } S.teams[k] = { name, team: T }; } else S.teams.push({ name, team: T });
           A.save();
           if (k === S.cur) { S.team = T; S.teamName = name; A.save(); A.renderAll(); } else A.switchTeam(k);
         }

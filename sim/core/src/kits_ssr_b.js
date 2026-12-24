@@ -305,7 +305,7 @@ K[2715] = k => {
   k.self('akagS1', ['Receive', 'Save'], P('S1', 1));
   k.on('action', a => { if (a.actor === p && (a.type === 'receive' || a.type === 'save')) sim.addMorale(P('S1', 2)); });
   const rl = k.sk('S2'); if (rl) rl.after = () => { for (const q of sim.players) k.buff(q, 'akagS2', 'DefTech', P('S2', 2), {dur: {nc: P('S2', 3)}, stackless: true}); };
-  k.self('akagS3', 'Receive', P('S3', 1));
+  k.self('akagS3', sim.cc.glAkaS3 && !sim.debJp ? 'Save' : 'Receive', P('S3', 1));   // 4.63.323: Global raises Save
   // S3: [Pressure] lowers the opponent's Power (no score effect); an opponent spike while a [Pressure] from an earlier Power Spike lasts counts as a pressured spiker
   k.on('oppSpike', e => {
     if (!p.onCourt) return;
