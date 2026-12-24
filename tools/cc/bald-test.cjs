@@ -6,6 +6,7 @@
 //   4. Rückt Global im Release-Plan weiter, bleibt alles stimmig
 //   5. „Simulieren“ rechnet dort wie die Zeitachse (region 'glf'): mit 'gl' fehlten die Sammlungs-Bonds der späteren Karten, das Ergebnis lag 2 bis 3 % unter der Zahl darüber.
 //      Danach und nach einem Wechsel der Version (Global/JP) steht wieder das eigene Profil mit seinem Server da, ohne Skriptfehler
+//   6. Sammlungs-Bonds: Liste, Rating und Rechnung nehmen dieselben, nämlich die mit Karten, die es zu dem Zeitpunkt schon gibt. „Standardwerte“ bei den Regeln ändert daran nichts
 // Run: node tools/cc/bald-test.cjs [hub-root]   (braucht playwright). Ohne private Daten.
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -59,6 +60,22 @@ const OPPS = ['receive', 'power', 'quick', 'block'];
     }
     ok(!q.errs.length, `${lang}: keine Skriptfehler${q.errs.length ? ': ' + q.errs[0] : ''}`);
   }
+  { // die Bonds der Liste („+112“ oder „–“) gegen die, mit denen der Motor dieses Team rechnet; das Rating auf der Karte gegen HFH.rating mit genau diesen Bonds
+    const bad = [], falsch = []; let n = 0, mehr = 0, karten = 0;
+    for (const [o, k] of [['block', D.last - 1], ['receive', D.last - 1], ['receive', D.bok], ['quick', D.now], ['power', 20]]) {
+      await p.at(o, k); const v = await p.evaluate(() => {
+        const api = HFH.ccApi(), S = api.S, T = api.simTeam(), sim = new HFH.Sim(api.D(), JSON.parse(JSON.stringify(T)), S.cc, 1000, {}), out = []; sim.run();
+        for (const [kind, idx, pl] of [...Object.entries(S.team.slots).map(([i, q]) => ['slot', +i, q]), ['libero', 0, S.team.libero], ...S.team.bench.map((q, i) => ['bench', i, q])]) { if (!pl) continue;
+          S.sel = { kind, idx }; S.modal = true; S.picking = false; api.renderAll(); const rows = [...document.querySelectorAll('#pColl .crow')], card = document.querySelector(`#court [data-kind="${kind}"][data-idx="${idx}"] .kv b`), q = sim.players.find(x => x.id === pl.id);
+          const zahl = x => HFH.rating(JSON.parse(JSON.stringify(pl)), Object.assign({ collLv: 5, collLvs: T.collLvs, training: true, gallery: S.cc.gallery }, x)).total;
+          out.push({ id: pl.id, an: rows.filter(r => r.querySelector('.cv').textContent.startsWith('+')).length, motor: new Set(q.buffs.map(b => b.id || b.key).filter(x => /^coll:/.test(x))).size, japan: rows.filter(r => /nur in Japan/.test(r.innerText)).length, karte: card ? +card.textContent.replace(/\D/g, '') : null, soll: sim.debJp ? zahl({ jp: true }) : zahl({ jp: false, collOut: false }), gl: zahl({ jp: false }) }); }
+        S.modal = false; api.renderAll(); return { jp: sim.debJp, out }; });
+      for (const x of v.out) { n++; if (x.karte != null) karten++; if (x.an !== x.motor || (v.jp && x.japan)) bad.push(`${o} ${k}: ${x.id} (${x.an} in der Liste, ${x.motor} im Motor)`); if (x.karte != null && x.karte !== x.soll) falsch.push(`${o} ${k}: ${x.id} (Karte ${x.karte}, soll ${x.soll})`); if (x.soll > x.gl) mehr++; }
+    }
+    ok(n > 50 && !bad.length, `Sammlungs-Bonds: bei ${n} Karten zeigt die Liste genau die Bonds, die der Motor zählt${bad.length ? ': ' + bad.slice(0, 4).join(' | ') : ''}`);
+    ok(karten > 30 && mehr > 0 && !falsch.length, `Rating auf ${karten} Karten rechnet mit denselben Bonds (${mehr} höher als mit den heutigen Global-Bonds)${falsch.length ? ': ' + falsch.slice(0, 4).join(' | ') : ''}`);
+    const reg = await p.evaluate(async () => { const api = HFH.ccApi(), S = api.S; api.setNav('rules'); await new Promise(r => setTimeout(r, 50)); const b = document.querySelector('#rreset'); if (b) b.click(); const v = [!!b, S.cc.region]; api.setNav('lineup'); await new Promise(r => setTimeout(r, 50)); return v; });
+    ok(reg[0] && reg[1] === 'glf', `„Standardwerte“ bei den Regeln lässt den Server der Ansicht stehen (${reg})`); ok(!p.errs.length, `keine Skriptfehler dabei${p.errs.length ? ': ' + p.errs[0] : ''}`); }
   { // eigenes Profil, „Bald in Global“ auf, Version umschalten, wieder auf und zu
     const q = await open('de'), st = () => q.evaluate(() => { const S = HFH.ccApi().S; return { prof: S.prof, reg: S.cc.region, offen: !!document.querySelector('.cs-up-intro'), team: S.teamName }; }), da = await st();
     await q.click('[data-ver="jp"]'); await q.waitForTimeout(500); const jp = await st(); await q.click('.pf-soon'); await q.waitForSelector('.cs-up-intro'); await q.waitForTimeout(300); const jp2 = await st(); await q.click('.pf-soon'); await q.waitForTimeout(500); const zu = await st();

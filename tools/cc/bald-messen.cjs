@@ -6,9 +6,11 @@
 //        --pruefen   nichts eintragen, nur zeigen, was sich ändern würde (Exit 1, wenn etwas um mehr als den Messfehler abweicht)
 //        --seite <datei>   eine andere cc/index.html
 // Danach: node tools/wissen/build.cjs, denn Bot und Web-Chat nennen dieselben Zahlen.
+// Ohne --alle behalten die Zeitpunkte vor heute ihren alten Stand (date0, ver0). Die Tausch-Werte unter „Die Nächsten“ (SOON.up) misst dieses Werkzeug nicht.
 //
 // Alle Teams spielen dieselben Matches (die Seeds der Seite) mit den Werten des künftigen Global (region 'glf'), perfekten Potentials, Coach und Einstellungen aus HFH.SOON_FIT und allen Cheers
-// auf Maximum. Mit region 'gl' bleiben die Sammlungs-Bonds der Karten aus, die Global erst später bekommt: jedes Team ab Bokuto (School Festival) käme 2 bis 3 % zu niedrig heraus.
+// auf Maximum. Sammlungs-Bonds zählen nur, wenn es alle ihre Karten zu diesem Zeitpunkt schon gibt, genau wie in der Ansicht (cc/index.html, soonView). Mit region 'gl' blieben auch die Bonds
+// der Karten aus, die es dann gibt: Jedes Team ab Bokuto (School Festival) käme 2 bis 3 % zu niedrig heraus. Zählten alle, lägen ältere Zeitpunkte bis zu 2,6 % zu hoch.
 // Die Streuung liegt bei 18 % je Match: 400 Matches lassen zwischen zwei verschiedenen Teams 2,5 % offen, 2.000 noch gut 1 %.
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm'), {Worker, isMainThread, parentPort, workerData} = require('worker_threads');
@@ -23,7 +25,8 @@ function core(html) {
 if (!isMainThread) {
   const {HFH, D} = core(fs.readFileSync(workerData, 'utf8')), cheer = HFH.cheerTeam(HFH.cheerMax());
   parentPort.on('message', j => {
-    const t = Object.assign(JSON.parse(j.team), {cheer, collLv: 5, collLvs: {}}); t.bench = (t.bench || []).filter(Boolean); t.setterSlot = t.setterSlot || 'auto';
+    const spaet = b => Object.keys(b.chars).some(id => HFH.SP_ORDER.indexOf(+id) > j.at), aus = Object.fromEntries(HFH.DATA.collections.filter(spaet).map(b => [b.id, 0]));
+    const t = Object.assign(JSON.parse(j.team), {cheer, collLv: 5, collLvs: aus}); t.bench = (t.bench || []).filter(Boolean); t.setterSlot = t.setterSlot || 'auto';
     const s = []; for (let i = j.from; i < j.to; i++) s.push(new HFH.Sim(D, JSON.parse(JSON.stringify(t)), {oppSpecialty: j.opp, region: 'glf'}, 1000 + i * 7919, {}).run().score);
     parentPort.postMessage({id: j.id, from: j.from, s});
   });
@@ -35,7 +38,7 @@ const PAGE = path.resolve(opt('--seite', path.join(__dirname, '..', '..', 'cc', 
 const roh = html.match(/^HFH\.SOON = (\{.*\});?\s*$/m)[1], S = JSON.parse(roh), extra = path.join(path.dirname(PAGE), html.match(/SOON_X: '(data\/soon_extra\.[0-9a-f]+\.js)'/)[1]);
 const x = vm.createContext({}); x.window = x; x.HFH = {}; vm.runInContext(fs.readFileSync(extra, 'utf8'), x);
 const jobs = []; for (const o of Object.keys(S.tl)) for (const g of S.tl[o]) if (g.a >= S.now || has('--alle')) jobs.push({o, g, n: g.a >= S.now ? N : S.n, team: JSON.stringify(x.HFH.SOON_FIT[`${o}_${g.a}`].t), s: []});
-const parts = []; jobs.forEach((j, id) => { for (let i = 0; i < j.n; i += BLOCK) parts.push({id, from: i, to: Math.min(j.n, i + BLOCK), team: j.team, opp: j.o}); });
+const parts = []; jobs.forEach((j, id) => { for (let i = 0; i < j.n; i += BLOCK) parts.push({id, from: i, to: Math.min(j.n, i + BLOCK), team: j.team, opp: j.o, at: j.g.a}); });
 
 const mean = a => a.reduce((s, v) => s + v, 0) / a.length, r1 = v => Math.round(v * 10) / 10;
 const gain = (a, b) => { const mb = mean(b), d = a.map((v, i) => (v - b[i]) / mb), m = mean(d); return {v: m * 100, e: 196 * Math.sqrt(mean(d.map(v => (v - m) ** 2)) / (d.length - 1))}; };   // e: 95 %
@@ -51,7 +54,7 @@ const gain = (a, b) => { const mb = mean(b), d = a.map((v, i) => (v - b[i]) / mb
     console.log(`${j.o.padEnd(8)} ab ${String(j.g.a).padStart(2)}  ${j.g.sc} → ${sc} Mio. ± ${r1(se)} %${t}`); Object.assign(j.g, {sc}, d);
   }
   if (has('--pruefen')) { console.log(bad ? `${bad} Werte liegen außerhalb des Messfehlers` : 'alle Werte passen zum heutigen Kern'); process.exit(bad ? 1 : 0); }
-  S.m = N; S.ver = ver; S.date = new Date().toLocaleDateString('de-DE', {timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric'});
-  let neu = html.replace(roh, () => JSON.stringify(S)); neu = neu.replace(/(all sc measured again on )\S+( with the teams of HFH\.SOON_FIT and simulator )[\d.]+(?=,)/, (m, a, b) => a + S.date + b + ver);
-  fs.writeFileSync(PAGE, neu); console.log('eingetragen in ' + path.relative(process.cwd(), PAGE) + '. Jetzt: node tools/wissen/build.cjs');
+  const heute = new Date().toLocaleDateString('de-DE', {timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric'});
+  if (has('--alle')) { delete S.date0; delete S.ver0; } else if (!S.date0 && (S.date !== heute || S.ver !== ver)) { S.date0 = S.date; S.ver0 = S.ver; }   // die Zeitpunkte davor sind dann älter
+  S.m = N; S.ver = ver; S.date = heute; fs.writeFileSync(PAGE, html.replace(roh, () => JSON.stringify(S))); console.log('eingetragen in ' + path.relative(process.cwd(), PAGE) + '. Jetzt: node tools/wissen/build.cjs');
 })().catch(e => { console.error(e); process.exit(1); });
