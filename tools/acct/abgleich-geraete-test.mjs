@@ -1,7 +1,7 @@
 // Konto-Abgleich mit mehreren Geräten (23.12.2026): hub/login.js, hub/account.js und functions/api/acct laufen hier echt und zusammen. Nachgebaut sind Uhr,
 // Netz, Browser, Datenbank und die Apps im Rahmen: Sie halten ihren Stand im Speicher und schreiben ihn bei jeder Änderung ganz zurück, wie die echten.
 // Geprüft wird: Keine Änderung verschwindet still, Gelöschtes bleibt weg, nichts landet im falschen Konto, am Ende zeigen alle Geräte dasselbe.
-//   node tools/acct/abgleich-geraete-test.mjs [Hub-Ordner]                 alles, etwa 20 Sekunden
+//   node tools/acct/abgleich-geraete-test.mjs [Hub-Ordner]                 alles, etwa eine Minute
 //   node tools/acct/abgleich-geraete-test.mjs <Hub-Ordner> lauf <Startwert> [alt|konten|prozesse]   ein Zufallslauf mit seinem Ablauf (alt = mit einem Gerät früherer Fassung, konten = mit mehreren Spielkonten)
 import vm from "node:vm";
 import fs from "node:fs";

@@ -8,7 +8,7 @@
 // abgeleiteten Dateien (tools/wiki/leicht.cjs) passen zu ihren Quellen.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
-const GRENZE = 440;   // KB ohne Bilder, gepackt wie bei Cloudflare (brotli). Stand 24.12.2026: 427 KB. Das Fenster „Stimmt nicht?“ (12 KB) lädt erst beim Antippen, die Kurzhilfe (19 KB) mit der ersten Berührung
+const GRENZE = 440;   // KB ohne Bilder, gepackt wie bei Cloudflare (brotli). Stand 24.12.2026: 420 KB. Das Fenster „Stimmt nicht?“ (12 KB) lädt erst beim Antippen, die Kurzhilfe (19 KB) mit der ersten Berührung
 const NIE = [/\/hub\/(account|android-sync)\.js/, /\/guide\/guide\.js/, /\/hls\.light\.min\.js/, /\.m3u8$/, /\/wiki\/vid\/.*\.(ts|mp4|m4s)$/, /\/com\/lib\.js/, /\/discord\/videos\.json/,
   /\/wiki\/lib\/(hfh-data|events|tr-game|engine|exercising|rechner|banner|diaev|packs|packs-data|pullplan|matchguess|herkunft|herkunft-checks|herkunft-texte|formel|subs|simacc|vidmeta|vidcom)\.js/];
 const BILD = /\.(webp|jpe?g|png|svg|ico|gif)$/i;
