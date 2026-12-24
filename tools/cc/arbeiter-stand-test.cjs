@@ -30,6 +30,10 @@ const worker = srcs => { const c = { console }; c.self = c; c.window = c; c.glob
     const x = await p.evaluate(async () => ({ page: [HFH.isGlobal(5304), HFH.isGlobal(5305), HFH.isGlobal(2301), HFH.GLOBAL_LAST], pool: [window.__init[0]], gear: (await HFHTeamGear.makeEnv()).worker().srcs }));
     ok(x.page[0] === want, `${day}: Kita (Fireworks Festival) ${want ? 'ist' : 'ist noch nicht'} in Global (Seite)`);
     for (const [k, was] of [['pool', 'Team Coach'], ['gear', 'Beste Potentials & Memories']]) { const H = worker(x[k]), got = [H.isGlobal(5304), H.isGlobal(5305), H.isGlobal(2301), H.GLOBAL_LAST]; ok(JSON.stringify(got) === JSON.stringify(x.page), `${day}: „${was}“ weiß im Hintergrund dasselbe wie die Seite (${got.join(', ')})`); }
+    if (!want) {   // eine ältere Seite aus dem Zwischenspeicher kennt HFH.workerState noch nicht: Das neue Skript darf daran nicht scheitern
+      const n = await p.evaluate(async () => { delete HFH.workerState; try { return (await HFHTeamGear.makeEnv()).worker().srcs.length; } catch (e) { return String(e); } });
+      ok(n === 2, `„Beste Potentials & Memories“ rechnet auch in einer älteren Seite aus dem Zwischenspeicher (${n})`);
+    }
     await c.close();
   };
   await tag('2026-12-24', false); await tag('2027-01-10', true);
