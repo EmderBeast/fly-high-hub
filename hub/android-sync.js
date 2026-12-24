@@ -74,13 +74,13 @@
     }
     // The Hub account this device saves to by itself. The note stays when the session runs out, not after a logout.
     const saver = prefix + "on", paused = () => !id() && read(saver) || "";
-    function note(who = null) { write(saver + ":asked"); write(saver, who); }
-    function noted() { if (id()) note(enabled() ? id() : null); }
+    function noted() { if (id()) write(saver, enabled() ? id() : null); }
+    function forget() { for (const k of ["", ":asked"]) write(saver + k); }
     // The app hands an account over after every login in the game. The window comes by itself at most once in 30 days per Hub
     // account (or guest), once a week when saving has stopped; in between the line only stands in the account window.
     function ask() {
       const off = paused(), k = (off ? saver : key()) + ":asked", last = Number(read(k)) || 0;
-      if (window.HFHAccount?.on === false) return render();   // the Hub does not answer: nobody can sign in now
+      if (!off && window.HFHAccount?.on === false) return render();   // the Hub does not answer: nobody can sign in now
       if (Math.abs(Date.now() - last) < (off ? 7 : 30) * 864e5) return render();
       show(k);
     }
@@ -122,14 +122,14 @@
     // logged out on purpose, or (removeDevice) the Hub account was deleted
     function leave(removeDevice = false) {
       if (removeDevice && id()) for (const k of ["", ":slot", ":asked"]) write(key() + k);
-      note(); reset();
+      forget(); reset();
     }
     function action(a) {
       if (a === "android-off") {
         const who = id() || paused();
         if (who) write(prefix + who, "off");
         write(key() + ":asked", String(Date.now()));   // asked and answered, also for a guest
-        note(); reset(); render();
+        forget(); reset(); render();
       } else if (a === "android-on" && id() && (!item?.owner || item.owner === id())) {
         write(key(), "on");
         noted();

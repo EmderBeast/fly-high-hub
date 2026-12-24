@@ -245,13 +245,13 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   user = {id:"c"}; const other = await page(); other.action("android-on"); await tick(); count(); sent = posts.length;
   local.setItem = put; local.removeItem = drop;
   assert.ok(events.includes("hfh:acct:android:c") && !events.includes("-hfh:acct:android:c"));
-  user = null; hub = await page(); assert.equal(await login(hub), 1); later();
+  user = null; hub = await page(); await login(hub); later(); count();
   user = {id:"c"}; hub = await page();
   assert.deepEqual([posts.length, count()], [sent, 1], "signed in again: loaded while nobody was signed in, so it may be somebody else's: asked, not sent");
   hub.action("android-on"); await tick();
   assert.deepEqual([posts.length, posts.at(-1).account], [sent + 1, "c"]);
-  user = null; hub = await page(); count(); later(1);
-  assert.equal(await login(hub), 1, "it has run out once more, two days later: said again");
+  user = null; hub = await page(); count(); later(8);
+  assert.equal(await login(hub), 1, "it has run out once more: said again");
   user = {id:"d"}; hub = await page();
   assert.deepEqual([posts.length, count()], [sent + 1, 1], "somebody else signs in: asked for that Hub account");
   assert.match(hub.html(), /Save automatically/);
@@ -270,8 +270,15 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   assert.equal(await login(hub), 0, "a guest cannot sign in now: no window");
   user = {id:"d"}; delete win.HFHAccount; hub = await page(); hub.action("android-on"); await tick(); count();
   user = null; hub = await page(); win.HFHAccount = {on:false};
-  assert.equal(await login(hub), 0, "saving was on: the next visit can be fine again, no window for every short failure");
-  assert.match(hub.html(), /or the Hub does not answer/, "the account window says it");
+  assert.equal(await login(hub), 1, "saving was on: said that it does not work now");
+  assert.match(hub.html(), /or the Hub does not answer/);
+  later();
+  for (let i = 0; i < 3; i++) {   // the network comes and goes: once a week, not for every short failure
+    user = {id:"d"}; delete win.HFHAccount; hub = await page(); count();
+    user = null; hub = await page(); win.HFHAccount = {on:false}; later(1);
+    assert.equal(await login(hub), 0);
+  }
+  later(4); assert.equal(await login(hub), 1);
   delete win.HFHAccount;
   // nobody wants to be reminded of an account they no longer use: it can be turned off without signing in
   assert.match(hub.html(), /data-a="android-off">Turn off/);
