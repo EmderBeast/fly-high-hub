@@ -51,6 +51,26 @@ const _rew = _in({
   pt: (t, c) => `Calculado para um único banner, com as recompensas dele: ${t.map(([z, n]) => `${n} tickets no giro ${z}`).join(", ")} e uma cópia grátis no giro ${c.join(" e ")}.` });
 const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Auswahl-Banner nehmen.`, en: (d) => ` It could last be picked in a select banner until ${d}.`, es: (d) => ` La última vez se pudo elegir en un banner de selección hasta el ${d}.`,
   fr: (d) => ` On a pu la choisir pour la dernière fois dans une bannière de sélection jusqu'au ${d}.`, pt: (d) => ` A última vez que deu para escolhê-la em um banner de seleção foi até ${d}.` });
+// Gacha-Rechner: woher die Zahlen kommen, die niemand hier eingetragen hat. d = Tag des letzten Logins ("" ohne)
+const _from = _in({ de: (d) => `Was du nicht selbst einträgst, kommt aus dem Diamanten-Rechner und dem Pull-Planer${d && ` (dein Login vom ${d})`}.`, en: (d) => `Anything you don't enter comes from the diamond calculator and the pull planner${d && ` (your login on ${d})`}.`,
+  es: (d) => `Lo que no indiques sale de la calculadora de diamantes y del planificador de tiradas${d && ` (tu inicio de sesión del ${d})`}.`, fr: (d) => `Ce que tu n'indiques pas vient du calculateur de diamants et du planificateur de tirages${d && ` (ta connexion du ${d})`}.`,
+  pt: (d) => `O que você não preencher vem da calculadora de diamantes e do planejador de giros${d && ` (seu login de ${d})`}.` });
+const _haveAll = _in({ de: () => "Du hast jetzt schon genug, sogar für die Garantie.", en: () => "You already have enough, even for the guarantee.", es: () => "Ya tienes suficiente, incluso para la garantía.", fr: () => "Tu as déjà assez, même pour la garantie.", pt: () => "Você já tem o bastante, até para a garantia." });
+// Züge bis zum letzten Tag des Banners: d = der Tag, n = Züge, p = Chance in Prozent, null = reicht sicher
+const _tillEnd = _in({
+  de: (d, n, p) => `Bis zum Ende des Banners (${d}) hast du mit deinen Einnahmen etwa <b>${n} Züge</b>. ${p === null ? "Das reicht sicher." : `Das reicht in <b>${p} %</b> der Fälle.`}`,
+  en: (d, n, p) => `By the end of the banner (${d}) your income gets you about <b>${n} pulls</b>. ${p === null ? "That is enough for certain." : `That is enough in <b>${p} %</b> of cases.`}`,
+  es: (d, n, p) => `Hasta el final del banner (${d}), con tus ingresos tendrás unas <b>${n} tiradas</b>. ${p === null ? "Es suficiente seguro." : `Es suficiente en el <b>${p} %</b> de los casos.`}`,
+  fr: (d, n, p) => `D'ici la fin de la bannière (${d}), tes revenus te donnent environ <b>${n} tirages</b>. ${p === null ? "C'est assez à coup sûr." : `C'est assez dans <b>${p} %</b> des cas.`}`,
+  pt: (d, n, p) => `Até o fim do banner (${d}), com seus ganhos você terá cerca de <b>${n} giros</b>. ${p === null ? "É o bastante com certeza." : `É o bastante em <b>${p} %</b> dos casos.`}` });
+// Diagramme so breit zeichnen, wie sie zu sehen sind: Fest auf 1.000 gezeichnet war die Schrift am Handy 3 Pixel hoch (24.12.2026). paint(Breite, ...Werte) liefert
+// das SVG. Ändert sich die Breite (Handy gedreht, Reiter geöffnet), kommt es mit denselben Werten neu. Ohne Werte ist das Diagramm leer.
+function _chart(id, paint){
+  const el = document.getElementById(id); let v = null, w = 0;
+  const go = ()=>{ w = el.clientWidth; el.innerHTML = v ? paint(Math.max(280, Math.min(1000, w || 1000)), ...v) : ''; };
+  if(window.ResizeObserver) new ResizeObserver(()=>{ if(v && el.clientWidth && el.clientWidth!==w) go(); }).observe(el);
+  return (...x)=>{ v = x.length ? x : null; go(); };
+}
 (function(){
   // Der Stand selbst (Form, alte Fassungen, Login aus dem Spiel, Tickets je Tag, hochrechnen) steht in lib/diastate.js: „Worauf sparen?“ rechnet mit demselben
   const C = window.HFHDiaCore, Q = window.HFHDiaState, {KEY, KINDS, ROW, mkRow, preset, num, cnt} = Q;
@@ -89,6 +109,8 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
     C.walk(i, i.start+Math.max(0,days), (d,st)=>{ out.push({d:addDays(start,d-i.start), bal:st.dia, sp:st.sp-(h.sp||0), ur:st.ur-(h.ur||0), mem:st.mem-(h.mem||0)}); });
     return out;
   }
+  // Vor dem Tag des Stands kommt nichts mehr dazu: In den letzten Stunden eines Banners ist hier schon der nächste Tag
+  const atDay = isoD=>{ const n = daysBetween(S.startDate||today, isoD); return n<0 ? {bal:num(S.cur), sp:0, ur:0, mem:0} : simulate(n)[n]; };
   function recurringPerDay(){ return C.perDay(coreSources(), 'dia'); }
 
   // ---------- Render sources ----------
@@ -162,8 +184,8 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
   }
 
   // ---------- Chart ----------
-  function drawChart(series, goal, markDate){
-    const W = 1000, H = 280, pl = 56, pr = 16, pt = 16, pb = 30;
+  const drawChart = _chart('chart', (W, series, goal, markDate)=>{
+    const H = W<600 ? 220 : 280, pl = 56, pr = 16, pt = 16, pb = 30;
     const n = series.length-1;
     const vals = series.map(p=>p.bal);
     let min = Math.min(0, ...vals), max = Math.max(...vals, goal||0);
@@ -171,14 +193,14 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
     max *= 1.06;
     const x = i => pl + (n? i/n : 0)*(W-pl-pr);
     const y = v => pt + (1-(v-min)/(max-min))*(H-pt-pb);
-    let svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Verlauf der Diamanten">';
+    let svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+_t('Verlauf')+'">';
     // grid
     for(let k=0;k<=4;k++){
       const v = min + (max-min)*k/4, yy = y(v);
       svg += '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="#34343f"/>';
       svg += '<text x="'+(pl-8)+'" y="'+(yy+4)+'" text-anchor="end">'+nf.format(Math.round(v))+'</text>';
     }
-    const ticks = Math.min(6,n);
+    const ticks = Math.min(W<600 ? 4 : 6, n);
     for(let k=0;k<=ticks;k++){
       const i = Math.round(n*k/(ticks||1));
       svg += '<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+dfShort.format(series[i].d)+'</text>';
@@ -196,9 +218,8 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
       const i = markDate;
       svg += '<circle cx="'+x(i)+'" cy="'+y(series[i].bal)+'" r="6" fill="#6a3df0" stroke="#121214" stroke-width="2"/>';
     }
-    svg += '</svg>';
-    $('chart').innerHTML = svg;
-  }
+    return svg + '</svg>';
+  });
 
   // ---------- Update ----------
   function daysBetween(a,b){ return Math.round((parse(b)-parse(a))/86400000); }
@@ -283,7 +304,7 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
       const n = daysBetween(S.startDate||today, S.target||today);
       if(!(n>=0)){
         out.innerHTML = _t('<div class="result bad">Datum liegt vor deinem Stand</div><div class="hint">Wähl ein Datum ab dem ')+df.format(parse(S.startDate||today))+'.</div>';
-        $('chart').innerHTML=''; $('msCard').hidden = true; return;
+        drawChart(); $('msCard').hidden = true; return;
       }
       const series = simulate(Math.min(n,MAX));
       const end = series[series.length-1];
@@ -308,8 +329,8 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
     tixAt, tixFrom: ()=>Q.tixFrom(S),
     // SP-/UR-Tickets aus Events vom Stand bis einschließlich isoD (für Pull-Planer und Charakter-Planer)
     ticketsOn(isoD){ const ev = EVX(); return ev ? ev.tickets(S.startDate||today, isoD, !!S.todayDone) : {sp:0, ur:0}; },
-    // Stand am Ende des Tages iso (für den Pull-Planer)
-    balanceOn(isoD){ const n = Math.max(0, daysBetween(S.startDate||today, isoD)); return simulate(n)[n].bal; },
+    // Am Ende des Tages iso: {bal, sp, ur, mem}, die Tickets sind die, die bis dahin dazukommen. balanceOn: nur die Diamanten (für den Pull-Planer)
+    on: atDay, balanceOn: isoD=>atDay(isoD).bal,
     // erstes Datum, an dem der Stand >= amount ist (null, wenn nicht in 10 Jahren). Statt eines Betrags geht eine Prüfung: Sie bekommt {bal, sp, ur, mem}, die Tickets sind die, die bis dahin dazukommen
     dateFor(amount){ const p = simulate(3650).find(typeof amount==='function' ? amount : p=>p.bal>=amount); return p ? p.d : null; }
   };
@@ -419,7 +440,7 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
 
   let G;
   try { G = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ G = null; }
-  if(!G) G = { card: 0, copies: 1, tickets: 0, lost: false, dia: null, auto: true };
+  const war = !!G; if(!G) G = { card: 0, copies: 1, tickets: 0, lost: false, dia: null, auto: true };
   // Tickets, Milch und Gutscheine getrennt je Banner-Art (Tickets lassen sich nicht zurück in Diamanten tauschen)
   const ITEMS = {
     sp:  { ticket: 'Überragendes Rekrutierungsticket', milk: 'Gesunde Kaffeemilch',  vouch: 'Kaffeemilch-Gutscheine' },
@@ -433,6 +454,24 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
   // Es sind lauter Zahlen, egal woher der Stand kommt
   ['card','copies','pity','tickets','owned','dia'].forEach(k=>{ if(G[k]!=null && G[k]!=='' && Number(G[k])!==Number(G[k])) G[k] = k==='copies' ? 1 : 0; });
   for(const k of ['tk','milk','vouch','pt']) for(const a in G[k]) if(Number(G[k][a])!==Number(G[k][a])) G[k][a] = 0;
+  /* Eigene Eingaben stehen in G, null = nichts eingetragen. Dann gilt, was die Nachbarn auf dieser Seite schon wissen: Tickets und Diamanten der Diamanten-Rechner, Pity und
+     Gutscheine der Pull-Planer, Milch und SSR-Tickets der letzte Login. Bis 24.12.2026 stand hier 0, auch wenn der Pull-Planer daneben Pity 56 und 31 Tickets zeigte. In alten
+     Ständen (ohne v) hieß 0 dasselbe; was dort eingetragen ist, gilt bis zum nächsten Login weiter. Ansehen allein speichert G nicht, der alte Stand kommt also wieder:
+     Welcher Login der letzte war, als er zum ersten Mal hier ankam, steht deshalb für sich (ALT, nur auf diesem Gerät). */
+  const Q = window.HFHDiaState, RES = 'hfh:konto:res', ALT = 'hfh3in1:gacha-login', FROM = {pt:{sp:'pity', ur:'ultraPity'}, tk:{sp:'spTickets', ur:'ultraTickets', ssr:'recruitTickets'}, milk:{sp:'coffeeMilk', ur:'bananaMilk'}, vouch:{sp:'coffeeVouchers', ur:'bananaVouchers'}};
+  if(G.v!==2){
+    for(const k in FROM) for(const a in G[k]) G[k][a] = G[k][a] || null;
+    const alt = Q.read(ALT) || {t: +(Q.read(RES)||{}).t || 0}; G.kontoT = +alt.t || 0; G.v = 2; if(war) try{ localStorage.setItem(ALT, JSON.stringify(alt)); }catch(e){}
+  }
+  let known = {pt:{}, tk:{}, milk:{}, vouch:{}}, loginT = 0;
+  const val = (k, kind)=>Q.cnt(G[k][kind] ?? known[k][kind]);
+  function look(){
+    const k = Q.read(RES) || {}, r = k.res || {}, P = Q.read(Q.PKEY) || {v:2}, tix = window.HFHDia.tix(); loginT = k.res ? +k.t||0 : 0;
+    // Ein neuerer Login ersetzt, was hier vorher eingetragen wurde, wie in den beiden anderen Rechnern
+    if(loginT > (+G.kontoT||0)){ for(const a in FROM) for(const b in FROM[a]) if(typeof r[FROM[a][b]]==='number') G[a][b] = null; if(typeof r.diamonds==='number') G.dia = null; G.kontoT = loginT; }
+    const of = f=>typeof r[f]==='number' ? r[f] : ((k.vor||{})[f]||[])[0];   // fehlt dem Login eine Zahl, gilt die aus dem Login davor
+    Q.pity(P); known = {pt:{sp:P.pity, ur:P.pityU}, tk:{sp:tix.sp, ur:tix.ur, ssr:of('recruitTickets')}, milk:{sp:of('coffeeMilk'), ur:of('bananaMilk')}, vouch:{sp:P.vc, ur:P.vb}};
+  }
   // auto: Solange niemand selbst gewählt oder Kopien eingetragen hat, steht die Karte des neuesten laufenden Banners da, sonst die des nächsten. Bis 24.12.2026 war 5903 fest vorgewählt
   if(G.auto===undefined) G.auto = G.card===5903 && G.copies===1 && !G.pity && !G.owned && !G.lost && !['tk','milk','vouch'].some(k=>G[k].sp);
   function autoCard(){
@@ -471,7 +510,7 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
     const isFeat = card[2]==='SP' || card[2]==='UR';
     const m = isFeat ? MODELS.feat : MODELS.ssr;
     if(copies<=0) return { d:[1], isFeat, m, copies:0 };
-    const A = pmf(m, G.pt[kindOf(card)]), B = pmf(m, 0);
+    const A = pmf(m, val('pt', kindOf(card))), B = pmf(m, 0);
     let d;
     if(isFeat){
       // hits[j][n] = Chance auf mindestens j+1 Treffer in n Zügen
@@ -582,38 +621,38 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
   }
 
   // ---------- Diagramm ----------
-  function drawChart(cdf, freePulls, diaFor){
-    const W=1000,H=270,pl=56,pr=16,pt=14,pb=48;
+  const drawChart = _chart('gChart', (W, cdf, freePulls, diaFor)=>{
+    const K=W<600?4:6,H=W<600?230:270,pl=56,pr=16,pt=14,pb=48;
     const maxN = cdf.length-1, minN = Math.min(freePulls, maxN);
     const xs = n => pl + (n/maxN)*(W-pl-pr), ys = v => pt + (1-v)*(H-pt-pb);
-    let svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Chance nach Diamanten">';
+    let svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+_t('Chance nach Diamanten')+'">';
     for(const v of [0,.25,.5,.75,1]){ svg += '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+ys(v)+'" y2="'+ys(v)+_t('" stroke="#34343f"/><text x="')+(pl-8)+'" y="'+(ys(v)+4)+'" text-anchor="end">'+(v*100)+' %</text>'; }
-    for(let k=0;k<=6;k++){ const n=Math.round(maxN*k/6), dia=diaFor(n); svg += '<text x="'+xs(n)+'" y="'+(H-pb+18)+'" text-anchor="'+(k===0?'start':k===6?'end':'middle')+'">'+nf.format(dia)+'</text>'; }
+    for(let k=0;k<=K;k++){ const n=Math.round(maxN*k/K), dia=diaFor(n); svg += '<text x="'+xs(n)+'" y="'+(H-pb+18)+'" text-anchor="'+(k===0?'start':k===K?'end':'middle')+'">'+nf.format(dia)+'</text>'; }
     svg += '<text x="'+((W+pl)/2)+'" y="'+(H-4)+_t('" text-anchor="middle">ausgegebene Diamanten</text>');
     if(freePulls>0) svg += '<rect x="'+pl+'" y="'+pt+'" width="'+(xs(minN)-pl)+'" height="'+(H-pt-pb)+_t('" fill="rgba(106,61,240,.14)"/><text x="')+(pl+6)+'" y="'+(pt+14)+_t('" style="fill:#b9a6ff">mit Tickets/Diamanten, die du schon hast</text>');
     let d='M'+xs(0)+' '+ys(cdf[0]);
     for(let n=1;n<=maxN;n++) d+=' L'+xs(n)+' '+ys(cdf[n]);
     svg += '<path d="'+d+' L'+xs(maxN)+' '+ys(0)+' L'+xs(0)+' '+ys(0)+_t(' Z" fill="rgba(70,224,220,.10)"/><path d="')+d+'" fill="none" stroke="#46e0dc" stroke-width="2.5"/>';
-    svg += '</svg>';
-    $('gChart').innerHTML = svg;
-  }
+    return svg + '</svg>';
+  });
 
   // ---------- Ausgabe ----------
+  let typing = null;   // das Feld, in dem gerade jemand schreibt
   function update(){ save(); draw(); }
   function draw(){   // auch wenn sich nur die Diamanten oder die Sprache ändern: speichern könnte hier überschreiben, was ein zweites Fenster eingetragen hat
     { const el = document.getElementById('tab-gacha'); if(el && el.hidden) return; } // unsichtbar: nicht rechnen; beim Öffnen von #gacha kommt HFHGacha.refresh()
     const c = CARDS.find(x=>x[0]===Number(G.card)); if(!c) return;
     renderPicker();
     renderInfo(c);
-    const kind = kindOf(c), it = ITEMS[kind];
+    const kind = kindOf(c), it = ITEMS[kind]; look();
     $('gTkLbl').textContent = _t(it.ticket);
     $('gMilkLbl').textContent = _t(it.milk);
     $('gVouchLbl').textContent = _t(it.vouch);
-    $('gPityKind').textContent = kind.toUpperCase(); $('gPity').value = G.pt[kind]||0;
-    $('gTickets').value = G.tk[kind]||0; $('gMilk').value = G.milk[kind]||0; $('gVouch').value = G.vouch[kind]||0;
+    $('gPityKind').textContent = kind.toUpperCase();
+    const put = (id, v)=>{ const el = $(id); if(el!==typing || el!==document.activeElement) el.value = v; }; [['gPity','pt'],['gTickets','tk'],['gMilk','milk'],['gVouch','vouch']].forEach(([id,k])=>put(id, val(k, kind)));
     const want = Math.max(1, Math.min(20, G.copies|0 || 1));
     const ownedCopies = Math.max(0, G.owned|0);
-    const milks = Math.max(0, G.milk[kind]|0) + Math.floor(Math.max(0, G.vouch[kind]|0)/20);
+    const milks = val('milk', kind) + Math.floor(val('vouch', kind)/20);
     // Milch ersetzt Kopien, aber die Karte selbst (erste Kopie) muss gezogen werden
     const pullCopies = Math.max(ownedCopies>0 ? 0 : 1, want - ownedCopies - milks);
     const milkUsed = Math.max(0, Math.min(milks, want - ownedCopies - pullCopies));
@@ -621,10 +660,9 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
     const copies = want;
     const cdf = []; let acc=0, mean=0; d.forEach((p,i)=>{acc+=p; cdf.push(acc); mean+=p*i;});
     const med = quantile(cdf,.5), p90 = quantile(cdf,.9), worst = cdf.length-1;
-    const tickets = Math.min(1e9, Math.max(0, Math.floor(Number(G.tk[kind])||0)));
-    const DS = window.HFHDia && window.HFHDia.state();
+    const tickets = val('tk', kind), DS = window.HFHDia.state();
     const cap = v => { v = Number(v); return v !== v ? 0 : Math.min(1e9, Math.max(0, v)); };   // leer/negativ = 0, höchstens 1 Mrd.
-    const owned = cap(G.dia===null || G.dia==='' ? (DS?DS.cur:0) : G.dia);
+    const owned = cap(G.dia ?? DS.cur); put('gDia', Math.floor(owned)); $('gDiaNote').textContent = _from(loginT ? dfd(new Date(loginT)) : '');
     const freePulls = isFeat ? CORE.pull(kind, CORE.PULL_MAX, tickets, owned).made : tickets + Math.floor(owned/PULL_COST);
     const diaFor = n => (isFeat ? CORE.pull(kind, n, tickets, null).fromDia : Math.max(0, n - tickets)) * PULL_COST, meanDia = d.reduce((a,p,i)=>p ? a+p*diaFor(i) : a, 0), tkUsed = Math.round(mean - meanDia/PULL_COST);
     const chanceNow = freePulls>=cdf.length ? 1 : (freePulls>0 ? cdf[freePulls] : 0);
@@ -632,8 +670,7 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
 
     if(pullCopies===0){
       $('gOut').innerHTML = _t('<div class="result">Nichts zu ziehen 🎉</div><div class="hint">Deine Kopien und deine Milch reichen schon.</div>');
-      $('gStats').innerHTML = ''; $('gWhen').innerHTML = ''; $('gChart').innerHTML = '';
-      $('gDiaNote').textContent = '';
+      $('gStats').innerHTML = ''; $('gWhen').innerHTML = ''; drawChart();
       return;
     }
     $('gOut').innerHTML = _t('<div class="hint">Im Schnitt brauchst du für ')+c[1]+kop+'</div>'+
@@ -646,20 +683,18 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
       tile(_t('Garantie'), nf.format(diaFor(worst)), nf.format(worst)+_t(' Züge')) +
       tile(_t('Chance jetzt'), pf.format(chanceNow*100)+' %', _t('mit ')+nf.format(owned)+_t(' Dia. + ')+nf.format(tickets)+_t(' Tickets'));
 
-    // wann reicht es? (mit Einnahmen aus dem Diamanten-Rechner)
-    let when = '';
-    if(window.HFHDia){
-      // Reichen dia Diamanten und so viele Tickets für n Züge? Tickets kommen bis dahin auch dazu
-      const enough = (n, dia, tk) => isFeat ? CORE.pull(kind, n, tk, dia).made>=n : tk + Math.floor(dia/PULL_COST)>=n;
-      const items = [[_t('im Schnitt'), Math.round(mean)], [_t('für 90 % Sicherheit'), p90], [_t('für die Garantie'), worst]].map(([t,n])=>{
-        if(enough(n, owned, tickets)) return '<b>'+t+_t('</b>: hast du schon');
-        const dt = window.HFHDia.dateFor(p=>enough(n, owned + p.bal - cap(DS.cur), tickets + (p[kind]||0)));
-        return '<b>'+t+'</b>: '+(dt? df.format(dt) : _t('nicht in Sicht'));
-      });
-      when = _t('Mit deinen Einnahmen aus dem <a href="#diamanten" style="color:var(--accent)">Diamanten-Rechner</a> hast du genug ')+items.join(' · ')+'.';
-    }
-    $('gWhen').innerHTML = when;
-    $('gDiaNote').textContent = (G.dia===null||G.dia==='') ? _t('Diamanten werden aus dem Diamanten-Rechner übernommen.') : '';
+    // Wann reicht es, und wie weit kommt man bis zum Ende des Banners? Bis dahin kommen Diamanten und Tickets dazu, die Einnahmen stehen im Diamanten-Rechner
+    const then = p=>[owned + p.bal - cap(DS.cur), tickets + (p[kind]||0)], made = (dia, tk)=>isFeat ? CORE.pull(kind, CORE.PULL_MAX, tk, dia).made : tk + Math.floor(dia/PULL_COST);
+    const enough = (n, dia, tk) => isFeat ? CORE.pull(kind, n, tk, dia).made>=n : made(dia, tk)>=n;
+    const items = [[_t('im Schnitt'), Math.round(mean)], [_t('für 90 % Sicherheit'), p90], [_t('für die Garantie'), worst]].map(([t,n])=>{
+      if(enough(n, owned, tickets)) return '<b>'+t+_t('</b>: hast du schon');
+      const dt = window.HFHDia.dateFor(p=>enough(n, ...then(p)));
+      return '<b>'+t+'</b>: '+(dt? df.format(dt) : _t('nicht in Sicht'));
+    });
+    const b = due(c), n = b && made(...then(window.HFHDia.on(CORE.iso(CORE.gameDay(+b[1])))));
+    const big = t=>'<span class="g-end">'+t+'</span>';
+    $('gWhen').innerHTML = freePulls>=worst ? big(_haveAll()) : (b ? big(_tillEnd(dfd(b[1]), nf.format(n), n>=worst ? null : pf.format(Math.min(99.9, cdf[n]*100)))) : '')+
+      _t('Mit deinen Einnahmen aus dem <a href="#diamanten" style="color:var(--accent)">Diamanten-Rechner</a> hast du genug ')+items.join(' · ')+'.';
 
     drawChart(cdf, freePulls, diaFor);
 
@@ -674,20 +709,22 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
 
   function bind(){
     $('gCopies').value = G.copies; $('gOwned').value = G.owned; $('gLost').checked = !!G.lost;
-    $('gDia').value = G.dia===null ? '' : G.dia;
     $('gDia').placeholder = _t('aus Diamanten-Rechner');
     $('gLost').parentElement.lastChild.textContent = _t(' Beim letzten SSR die 50/50 verloren');
     $('gSearch').addEventListener('input', ()=>{ fillSelect(); update(); });
-    $('gCard').addEventListener('change', ()=>{ G.card = Number($('gCard').value); G.auto = false; update(); });
+    $('gCard').addEventListener('change', ()=>{ typing = null; G.card = Number($('gCard').value); G.auto = false; update(); });
     [['gCopies','copies'],['gOwned','owned']].forEach(([id,k])=>$(id).addEventListener('input',()=>{ G[k]=Number($(id).value)||0; G.auto = false; update(); }));
-    [['gPity','pt'],['gTickets','tk'],['gMilk','milk'],['gVouch','vouch']].forEach(([id,k])=>$(id).addEventListener('input',()=>{ const c = CARDS.find(x=>x[0]===Number(G.card)); if(!c) return; G[k][kindOf(c)] = Math.max(0, Number($(id).value)||0); update(); }));
-    $('gDia').addEventListener('input',()=>{ G.dia = $('gDia').value==='' ? null : Number($('gDia').value); update(); });
+    // Leer gemacht = wieder die bekannte Zahl. Sie steht erst da, wenn das Feld verlassen ist, sonst ließe sich nichts Neues hineinschreiben. blur und change: change kommt
+    // auch mit Enter, fehlt aber, wenn am Ende dasselbe dasteht wie vorher
+    const field = (id, set)=>{ const el = $(id); el.addEventListener('input', ()=>{ const c = CARDS.find(x=>x[0]===Number(G.card)); if(!c) return; typing = el; set(el.value==='' ? null : Math.max(0, Number(el.value)||0), kindOf(c)); update(); }); for(const ev of ['change','blur']) el.addEventListener(ev, ()=>{ if(typing===el){ typing = null; draw(); } }); };
+    [['gPity','pt'],['gTickets','tk'],['gMilk','milk'],['gVouch','vouch']].forEach(([id,k])=>field(id, (v, kind)=>{ G[k][kind] = v; })); field('gDia', v=>{ G.dia = v; });
     $('gLost').addEventListener('change',()=>{ G.lost=$('gLost').checked; update(); });
   }
 
   window.HFHGacha = { refresh: ()=>{ if($('gCard')) draw(); } };
   window.HFHGachaRe = ()=>{ readCards(); autoCard(); fillSelect(); draw(); $('gDia').placeholder = _t('aus Diamanten-Rechner'); $('gLost').parentElement.lastChild.textContent = _t(' Beim letzten SSR die 50/50 verloren'); };
   readCards(); autoCard(); fillSelect(); bind(); bindPicker(); draw();
+  addEventListener('storage', e=>{ if([RES, Q.KEY, Q.PKEY].includes(e.key)) setTimeout(draw); });   // ein zweites Fenster oder ein Login hat einen der anderen Rechner geändert
 })();
 /* Feste Texte der Rechner beim Sprachwechsel, Gacha-Aktualisierung beim Wechsel */
 (function(){
