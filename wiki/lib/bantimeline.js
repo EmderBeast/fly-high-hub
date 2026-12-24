@@ -89,7 +89,7 @@
     const fmt = (d, opt) => new Date(utc(d)).toLocaleDateString(o.locale, Object.assign({ timeZone: "UTC" }, opt));
 
     const bg = g.createLinearGradient(0, 0, W, total);
-    bg.addColorStop(0, "#123445"); bg.addColorStop(.35, "#0a1d29"); bg.addColorStop(1, "#061119");
+    bg.addColorStop(0, "#25253c"); bg.addColorStop(.35, "#14141c"); bg.addColorStop(1, "#0b0b0f");
     g.fillStyle = bg; g.fillRect(0, 0, W, total);
     // schräge Streifen im Kopf
     g.save(); g.beginPath(); g.rect(0, 0, W, HEAD); g.clip();
@@ -99,21 +99,21 @@
     text(t.kicker, PAD, 62, F(800, 24), "#63d4e2", W - PAD * 2);
     fit(t.title, PAD - 4, 142, W - PAD * 2, 82, "italic 900", "#ffffff");
     g.fillStyle = "#ff9d3c"; g.fillRect(PAD, 162, 150, 8);
-    text(t.ver.replace("{d}", fmt(m.today, { day: "numeric", month: "long", year: "numeric" })), W - PAD, 62, F(700, 22), "#c6dbe2", 420, "right");
+    text(t.ver.replace("{d}", fmt(m.today, { day: "numeric", month: "long", year: "numeric" })), W - PAD, 62, F(700, 22), "#c9c9d6", 420, "right");
     // Legende
     const frame = (x, y, w, h, r, sure, color) => { g.save(); g.beginPath(); g.roundRect(x, y, w, h, r); g.strokeStyle = color; g.lineWidth = 4; if (!sure) g.setLineDash([12, 8]); g.stroke(); g.restore(); };
-    frame(PAD + 2, 194, 30, 34, 6, true, "#63d4e2"); text(t.sure, PAD + 46, 218, F(600, 19), "#c6dbe2", 420);
-    frame(PAD + 502, 194, 30, 34, 6, false, "#97b4bf"); text(t.est.replace("{lag}", m.lag), PAD + 546, 218, F(600, 19), "#c6dbe2", W - PAD * 2 - 546);
+    frame(PAD + 2, 194, 30, 34, 6, true, "#63d4e2"); text(t.sure, PAD + 46, 218, F(600, 19), "#c9c9d6", 420);
+    frame(PAD + 502, 194, 30, 34, 6, false, "#a0a0b2"); text(t.est.replace("{lag}", m.lag), PAD + 546, 218, F(600, 19), "#c9c9d6", W - PAD * 2 - 546);
 
     const card = (it, x, y) => {
       const inf = it.id ? info(it.id) : null, r = it.id ? (o.rarity(it.id) || "SP") : "SP", im = pics[it.id];
       g.save(); g.beginPath(); g.roundRect(x, y, CW, CH, 14); g.clip();
-      g.fillStyle = "#143140"; g.fillRect(x, y, CW, CH);
+      g.fillStyle = "#23233a"; g.fillRect(x, y, CW, CH);
       if (bgs[r]) g.drawImage(bgs[r], x, y, CW, CH);
       if (im) { const k = Math.max(CW / im.width, CH / im.height); g.drawImage(im, x + (CW - im.width * k) / 2, y, im.width * k, im.height * k); }
       if (it.select) { text(t.select, x + CW / 2, y + CH / 2 + 14, F(900, 38, true), "#ffffff", CW - 16, "center"); }
       const sh = g.createLinearGradient(0, y + CH - 70, 0, y + CH);
-      sh.addColorStop(0, "rgba(6,17,25,0)"); sh.addColorStop(1, "rgba(6,17,25,.92)");
+      sh.addColorStop(0, "rgba(11,11,15,0)"); sh.addColorStop(1, "rgba(11,11,15,.92)");
       g.fillStyle = sh; g.fillRect(x, y + CH - 70, CW, 70);
       g.restore();
       frame(x, y, CW, CH, 14, it.sure, it.re ? "#63d4e2" : "#ff9d3c");
@@ -123,10 +123,10 @@
       const tag = it.re ? t.re : t.neu;
       g.font = F(900, 17); const tw = g.measureText(tag).width + 22;
       box(x + CW - tw + 6, y - 9, tw, 30, 8, it.re ? "#63d4e2" : "#ff9d3c");
-      text(tag, x + CW - tw / 2 + 6, y + 12, F(900, 17), "#06222c", tw - 8, "center");
+      text(tag, x + CW - tw / 2 + 6, y + 12, F(900, 17), "#181822", tw - 8, "center");
       const cx = x + CW / 2;
       if (!inf) { fit(t.selectSub, cx, y + CH + 46, CW, 24, 900, "#ffffff", "center"); return; }
-      fit(inf.first, cx, y + CH + 24, CW, 17, 600, "#c6dbe2", "center");
+      fit(inf.first, cx, y + CH + 24, CW, 17, 600, "#c9c9d6", "center");
       fit(inf.last.toUpperCase(), cx, y + CH + 51, CW, 26, 900, "#ffffff", "center");
       fit(inf.set, cx, y + CH + 75, CW, 17, 700, it.re ? "#63d4e2" : "#ffb45e", "center");
     };
@@ -134,14 +134,14 @@
     let y = HEAD;
     list.forEach((mo) => {
       const h = lines(mo) * ROW;
-      g.fillStyle = "#24485a"; g.fillRect(PAD, y + 2, W - PAD * 2, 2);
+      g.fillStyle = "#2c2c40"; g.fillRect(PAD, y + 2, W - PAD * 2, 2);
       text(fmt(mo.key + "-01", { month: "short" }).replace(".", "").toUpperCase(), PAD, y + 80, F(900, 42, true), "#ffffff", RAIL - 14);
-      text(mo.key.slice(0, 4), PAD + 3, y + 108, F(700, 20), "#97b4bf");
+      text(mo.key.slice(0, 4), PAD + 3, y + 108, F(700, 20), "#a0a0b2");
       mo.items.forEach((it, i) => card(it, PAD + RAIL + (i % COLS) * (CW + GAP), y + 22 + Math.floor(i / COLS) * ROW));
       y += h + MGAP;
     });
     text("fly-high-hub.pages.dev", PAD, total - 30, F(900, 28, true), "#63d4e2");
-    text(t.foot, W - PAD, total - 32, F(600, 19), "#97b4bf", 500, "right");
+    text(t.foot, W - PAD, total - 32, F(600, 19), "#a0a0b2", 500, "right");
     return { canvas: cv, file: `hfh-${t.file}-${m.today}.png` };
   }
 

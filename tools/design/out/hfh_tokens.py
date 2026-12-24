@@ -1,17 +1,17 @@
 # Fly High Hub – gemeinsame Gestaltungswerte (erzeugt aus hub/tokens.json mit tools/design/build.cjs, nicht von Hand ändern).
 # Rollen und Beispiele: /design/ im Hub und tools/design/LIESMICH.md.
 
-BG        = "#07141c"   # Hintergrund, ganz hinten
-BAR       = "#0b1c27"   # Leisten, Menüs, Fenster
-CARD      = "#0f2430"   # Karten
-CARD_HI   = "#143140"   # Karte beim Drüberfahren, ruhiger Knopf, Eingabefeld
-UP        = "#1b4051"   # eine Stufe über der Karte: ruhiger Knopf beim Drüberfahren
-LINE      = "#24485a"   # dünner Rand, Trennlinie
-LINE_HI   = "#3b6a80"   # Rand, der auffallen soll
+BG        = "#0d0d12"   # Hintergrund, ganz hinten
+BAR       = "#13131b"   # Leisten, Menüs, Fenster
+CARD      = "#1b1b26"   # Karten
+CARD_HI   = "#23233a"   # Karte beim Drüberfahren, ruhiger Knopf, Eingabefeld
+UP        = "#2c2c48"   # eine Stufe über der Karte: ruhiger Knopf beim Drüberfahren
+LINE      = "#2c2c40"   # dünner Rand, Trennlinie
+LINE_HI   = "#46466a"   # Rand, der auffallen soll
 ON        = "#ffffff"   # Überschriften, wichtige Zahlen
-TEXT      = "#c6dbe2"   # Fließtext
-DIM       = "#97b4bf"   # Erklärungen, Nebensätze
-FAINT     = "#7f9dab"   # Fußnoten, Datum, Fassung
+TEXT      = "#c9c9d6"   # Fließtext
+DIM       = "#a0a0b2"   # Erklärungen, Nebensätze
+FAINT     = "#8e8ea0"   # Fußnoten, Datum, Fassung
 MAIN      = "#ff9a2e"   # DIE Hauptaktion. Genau ein Knopf pro Bildschirm
 MAIN_HI   = "#ffb155"   # Hauptaktion oben im Verlauf und beim Drüberfahren
 MAIN_LO   = "#f0801a"   # Hauptaktion unten im Verlauf

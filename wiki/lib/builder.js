@@ -691,7 +691,7 @@
     openModal(function draw(mb) {
       const t = u(), used = usedIds(team()), list = CHARS.filter((c) => matchChar(c, F));
       mb.innerHTML = `<h2>${t.bank}</h2><div class="filters">${chipRow(t.pos, "pos", POS, F.pos, (p) => p)}${chipRow(t.rar, "rar", RAR, F.rar)}
-        <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(F.q)}" placeholder="${t.search}" aria-label="${t.search}" style="border:1px solid #24485a;background:#0d2632;color:var(--ink);border-radius:99px;padding:7px 14px;flex:1"></div></div>
+        <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(F.q)}" placeholder="${t.search}" aria-label="${t.search}" style="border:1px solid #2c2c40;background:#1c1c28;color:var(--ink);border-radius:99px;padding:7px 14px;flex:1"></div></div>
         <div class="hb"><div class="heads2">${list.map((c) => headCard(c, `data-bp="${c.id}"`).replace('class="hc2"', 'class="hc2' + (used.has(c.id) ? " used" : "") + '"')).join("")}</div></div>`;
       mb.onclick = (e) => {
         const f = e.target.closest("[data-f][data-v]"); if (f) { toggleIn(F[f.dataset.f], f.dataset.v); draw(mb); return; }
@@ -833,7 +833,7 @@
     const court = $(".court2", root); if (!court) return;
     if (msg) msg.textContent = t.shotWait; btns.forEach((b) => { b.disabled = true; });
     const W = 1280, box = document.createElement("div");
-    box.className = "tshot-box"; box.style.cssText = "position:fixed;left:-20000px;top:0;width:" + W + "px;padding:14px;background:#0b1c27;border-radius:16px;box-sizing:border-box;font-family:var(--f-display,sans-serif)";
+    box.className = "tshot-box"; box.style.cssText = "position:fixed;left:-20000px;top:0;width:" + W + "px;padding:14px;background:#13131b;border-radius:16px;box-sizing:border-box;font-family:var(--f-display,sans-serif)";
     const head = document.createElement("div");
     head.style.cssText = "display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:#eaf6f8;margin:0 4px 10px;font:800 26px var(--f-display,sans-serif)";
     head.innerHTML = `<span>${esc(tm.name || "")}</span><span style="font:600 15px var(--f-display,sans-serif);color:#9fd3dc">fly-high-hub.pages.dev · Team Builder</span>`;
@@ -845,7 +845,7 @@
     const blobP = (async () => {
       const lib = await h2i();
       await Promise.all([...box.querySelectorAll("img")].map((im) => im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })));
-      const opt = { pixelRatio: 2, cacheBust: false, backgroundColor: "#0b1c27", width: W, height: box.offsetHeight, style: { left: "0", top: "0", position: "static" } };
+      const opt = { pixelRatio: 2, cacheBust: false, backgroundColor: "#13131b", width: W, height: box.offsetHeight, style: { left: "0", top: "0", position: "static" } };
       await lib.toBlob(box, opt);               // erster Lauf lädt Bilder (Safari braucht das)
       return lib.toBlob(box, opt);
     })();
@@ -865,13 +865,13 @@
     const rowsH = TL.rows.map((r) => Math.max(1, Math.ceil(r.items.length / perRow)) * (S2 + G) + G);
     const Hh = rowsH.reduce((a, b) => a + b + 4, 0) + 40;
     const cv = document.createElement("canvas"); cv.width = W; cv.height = Hh; const g = cv.getContext("2d");
-    g.fillStyle = "#0b1c27"; g.fillRect(0, 0, W, Hh);
+    g.fillStyle = "#13131b"; g.fillRect(0, 0, W, Hh);
     const load = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
     let y = 0;
     for (let i = 0; i < TL.rows.length; i++) {
       const r = TL.rows[i], h = rowsH[i];
-      g.fillStyle = r.color; g.fillRect(0, y, LW, h); g.fillStyle = "#10161c"; g.font = "italic 800 26px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(r.name, LW / 2, y + h / 2, LW - 10);
-      g.fillStyle = "#132c38"; g.fillRect(LW, y, W - LW, h);
+      g.fillStyle = r.color; g.fillRect(0, y, LW, h); g.fillStyle = "#0f0f15"; g.font = "italic 800 26px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(r.name, LW / 2, y + h / 2, LW - 10);
+      g.fillStyle = "#202031"; g.fillRect(LW, y, W - LW, h);
       for (let j = 0; j < r.items.length; j++) { const im = await load(img.head(r.items[j])); const x = LW + G + (j % perRow) * (S2 + G), yy = y + G + Math.floor(j / perRow) * (S2 + G); if (im) g.drawImage(im, x, yy, S2, S2 * 156 / 140 > S2 ? S2 : S2); }
       y += h + 4;
     }

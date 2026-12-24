@@ -7,16 +7,16 @@
 <title>Besucher – Fly High Hub</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <style>
-  :root { --bg: #0b1220; --card: #111b2e; --line: #22304a; --ink: #e7ecf5; --mute: #8b97ad; --soft: #a9b4c8; --acc: #46e0dc; --acc2: #2a8f8c; }
+  :root { --bg: #0d0d11; --card: #14141c; --line: #24243c; --ink: #ebebf2; --mute: #9595a7; --soft: #b2b2c2; --acc: #46e0dc; --acc2: #2a8f8c; --pv: #46466a; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
   main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
   h1 { margin: 0 0 2px; font-size: 26px; } h2 { font-size: 16px; margin: 0 0 10px; }
   p { color: var(--soft); margin: 0 0 14px; } a { color: var(--acc); }
   .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 18px; }
-  button, select, input { background: #1a2740; color: var(--ink); border: 1px solid #2c3d5e; border-radius: 9px; padding: 6px 11px; font: inherit; }
+  button, select, input { background: #1e1e2e; color: var(--ink); border: 1px solid #2d2d48; border-radius: 9px; padding: 6px 11px; font: inherit; }
   button { cursor: pointer; } button[aria-pressed="true"] { background: var(--acc); color: #0b1d1d; border-color: var(--acc); font-weight: 700; }
-  .msg { padding: 12px 14px; border-radius: 10px; background: #13213a; border: 1px solid #2c3d5e; }
+  .msg { padding: 12px 14px; border-radius: 10px; background: #1a1a25; border: 1px solid #2d2d48; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
   .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
   .tile b { display: block; font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; }
@@ -26,7 +26,7 @@
   .card.wide { grid-column: 1 / -1; }
   .hint { color: var(--mute); font-size: 13px; margin: -4px 0 10px; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  td { padding: 5px 4px; border-bottom: 1px solid #1a2740; vertical-align: middle; }
+  td { padding: 5px 4px; border-bottom: 1px solid #1e1e2e; vertical-align: middle; }
   td.n { text-align: right; white-space: nowrap; width: 1%; padding-left: 10px; }
   td.p { text-align: right; white-space: nowrap; width: 1%; color: var(--mute); font-size: 13px; padding-left: 8px; }
   .lbl { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
@@ -35,15 +35,15 @@
   #chart { position: relative; }
   #chart svg { display: block; width: 100%; height: 220px; }
   #chart .ax { fill: var(--mute); font-size: 11px; }
-  #chart .gl { stroke: #1d2a42; stroke-width: 1; }
-  #chart rect.b { fill: var(--acc); } #chart rect.b.pv { fill: #2c5d70; }
+  #chart .gl { stroke: #2c2c40; stroke-width: 1; }
+  #chart rect.b { fill: var(--acc); } #chart rect.b.pv { fill: var(--pv); }
   #chart rect.hit { fill: transparent; cursor: default; } #chart g.d:hover rect.b { filter: brightness(1.2); }
-  #tip { position: absolute; pointer-events: none; background: #0f1a2c; border: 1px solid #2c3d5e; border-radius: 8px; padding: 6px 9px; font-size: 13px; white-space: nowrap; display: none; z-index: 2; }
+  #tip { position: absolute; pointer-events: none; background: #13131a; border: 1px solid #2d2d48; border-radius: 8px; padding: 6px 9px; font-size: 13px; white-space: nowrap; display: none; z-index: 2; }
   .legend { display: flex; gap: 14px; font-size: 13px; color: var(--soft); margin: 0 0 6px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
   .lk { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .lk input { flex: 1; min-width: 220px; }
-  .out { margin-top: 8px; padding: 8px 10px; background: #0b1426; border: 1px dashed #2c3d5e; border-radius: 9px; word-break: break-all; font-family: ui-monospace, monospace; font-size: 13px; }
+  .out { margin-top: 8px; padding: 8px 10px; background: #0e0e14; border: 1px dashed #2d2d48; border-radius: 9px; word-break: break-all; font-family: ui-monospace, monospace; font-size: 13px; }
   ul.tips { margin: 0; padding-left: 18px; color: var(--soft); } ul.tips li { margin-bottom: 6px; } ul.tips b { color: var(--ink); }
   details summary { cursor: pointer; color: var(--soft); }
   .sw { display: flex; gap: 8px; align-items: center; color: var(--soft); font-size: 14px; }
@@ -67,7 +67,7 @@
     <div class="tiles" id="tiles"></div>
     <div class="grid">
       <div class="card wide"><h2>Verlauf</h2>
-        <div class="legend"><span><i style="background:var(--acc)"></i>Besucher</span><span><i style="background:#2c5d70"></i>Seitenaufrufe</span></div>
+        <div class="legend"><span><i style="background:var(--acc)"></i>Besucher</span><span><i style="background:var(--pv)"></i>Seitenaufrufe</span></div>
         <div id="chart"></div></div>
       <div class="card"><h2>Woher kommen die Leute?</h2><p class="hint">Je Besuch einmal. <b>direct</b> = Link getippt, Lesezeichen oder App ohne Herkunft.</p><div id="src"></div></div>
       <div class="card"><h2>Knöpfe und Aktionen</h2><p class="hint">Wie oft etwas angeklickt wurde.</p><div id="ev"></div></div>

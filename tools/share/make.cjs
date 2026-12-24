@@ -1,6 +1,6 @@
 // Erzeugt Vorschau-Seiten für Discord & Co.: /<tab>/<page>/index.html mit Open-Graph-Tags und Bild,
 // leitet Besucher auf die Hub-Adresse /#<tab>/<page> weiter. Aufruf: node make.cjs <hub-root> <base-url-des-laufenden-servers>
-const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
+const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path'); const { eintragen } = require('./bild.cjs');
 const ROOT = process.argv[2], BASE = process.argv[3] || 'http://localhost:8765', SITE = 'https://fly-high-hub.pages.dev';
 const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const PAGES = eval('(' + src.slice(src.indexOf('const PAGES = {') + 14, src.indexOf('};', src.indexOf('const PAGES = {')) + 1) + ')');
@@ -40,19 +40,22 @@ function page(tab, pg, title, img) {
 (async () => {
   const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 1200, height: 630 }, locale: 'en-US', timezoneId: 'Europe/Berlin' });
   const out = path.join(ROOT, 'img', 'share'); fs.mkdirSync(out, { recursive: true });
-  // ONLY=pot,scan: nur diese Apps neu erzeugen
+  // ONLY=pot,scan: nur diese Apps neu erzeugen. BILDER=1: nur die Bilder neu, die Seiten bleiben (nach einer Änderung am Aussehen; Titel und Beschreibung vieler Seiten sind von Hand geschrieben)
   for (const tab of Object.keys(PAGES).filter(t => !process.env.ONLY || process.env.ONLY.split(',').includes(t))) for (const pg of PAGES[tab]) {
+    if (process.env.BILDER && !fs.existsSync(path.join(ROOT, tab, pg, 'index.html'))) continue;
     const p = await c.newPage(); let title = pg;
     try {
       await p.goto(`${BASE}/index.html#${tab}/${pg}`); await p.waitForTimeout(tab === 'wiki' ? 3500 : 6000);
       const f = p.frames().find((x) => new URL(x.url()).pathname.replace(/index\.html$/, '') === `/${tab}/`);
       if (f) title = await f.evaluate((i) => { const nav = document.querySelector('.snav'); const bs = nav ? [...nav.querySelectorAll('button')].filter((b) => !b.id || /^tab/.test(b.id)).filter((b) => !/ld-btn|(^| )sw( |$)|snav-tut/.test(b.className)) : []; return bs[i] ? [...bs[i].childNodes].filter((n) => !(n.classList && n.classList.contains('ic'))).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim() : ''; }, PAGES[tab].indexOf(pg)) || pg;
+      // Die Bestenlisten brauchen den Dienst des Hubs, den es am eigenen Rechner nicht gibt: ohne die Fehlermeldung knipsen, sonst sieht die Seite in Discord kaputt aus
+      if (f) await f.evaluate(() => document.querySelectorAll('[data-lb-retry]').forEach((b) => b.closest('.empty').remove()));
       await p.screenshot({ path: path.join(out, `${tab}-${pg}.jpg`), type: 'jpeg', quality: 78 });
     } catch (e) { console.log('fail', tab, pg, e.message); }
-    await p.close();
+    await p.close(); if (process.env.BILDER) continue;
     fs.mkdirSync(path.join(ROOT, tab, pg), { recursive: true });
     fs.writeFileSync(path.join(ROOT, tab, pg, 'index.html'), page(tab, pg, title, `/img/share/${tab}-${pg}.jpg`));
     console.log(tab, pg, title);
   }
-  await b.close();
+  await b.close(); eintragen();   // Prüfsummen in die Adressen. Danach node tools/seiten/build.cjs
 })();

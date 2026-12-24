@@ -23,6 +23,7 @@ Von Hand ändert man nie die fertigen Seiten, `hub/pages.css`, `search/seiten.js
 | `html.cjs` | Rahmen: Kopf, Leiste, Fuß, Angaben für Google und Discord |
 | `seiten.css`, `hub/pages.js` | Aussehen (Farben und Knöpfe kommen aus `hub/theme.css`) und Verhalten: Filter, Suche, „läuft noch 3 Tage“ |
 | `bilder.cjs`, `img/og/` | Vorschaubilder 1200 × 630 für Memories, Bonds, Schulen und Banner. Spieler haben das Build-Bild aus `img/build/` |
+| `../share/`, `img/share/` | Vorschaubilder der Übersichten und der Hub-Seiten: `make.cjs` malt sie, `bild.cjs` hängt ihre Prüfsumme an die Adresse |
 | `stand.json` | Prüfsumme und Tag je Seite, damit das Datum in der Sitemap nur mit dem Inhalt springt |
 
 ## Kurze Adressen für Bot, Client und App

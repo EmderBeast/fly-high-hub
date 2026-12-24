@@ -44,7 +44,7 @@ body.pk-compact .pk-row.open > .pk-ln .pk-tags { display: none; }
   .pk-two[data-list="def"] > .panel:nth-child(2), .pk-two[data-list="atk"] > .panel:nth-child(1), .pk-gen .pk-gen2 { display: none; }
 }
 /* 08.12.2026: match line under the court (counter, quick win, result right after "Simulieren") */
-.pk-ms { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 8px 0 4px; padding: 8px 12px; border-radius: 10px; background: rgba(10, 24, 34, .72); color: #d8e8f0; font-size: 13px; }
+.pk-ms { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 8px 0 4px; padding: 8px 12px; border-radius: 10px; background: rgba(16, 16, 22, .72); color: #d8e8f0; font-size: 13px; }
 .pk-ms > span { white-space: nowrap; }
 .pk-ms .good { color: #7ee2a0; }
 .pk-ms-c, .pk-ms-q { opacity: .92; }
@@ -62,15 +62,15 @@ body.pk-compact .pk-row.open > .pk-ln .pk-tags { display: none; }
 /* 08.12.2026: bottom bar on phones (peak-bnav.js) */
 .pk-bnav { display: none; }
 @media (max-width: 860px) {
-  .pk-bnav { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: rgba(8, 22, 32, .96); border-top: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(6px); }
-  .pk-bnav button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px; border: 0; border-radius: 8px; background: none; color: #9fb8c6; font: 600 11px/1.1 inherit; cursor: pointer; }
+  .pk-bnav { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: rgba(14, 14, 20, .96); border-top: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(6px); }
+  .pk-bnav button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px; border: 0; border-radius: 8px; background: none; color: #b3b3c3; font: 600 11px/1.1 inherit; cursor: pointer; }
   .pk-bnav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .pk-bnav button[aria-current="page"] { color: #fff; background: rgba(77, 200, 230, .16); }
   body { padding-bottom: 62px; }
   /* 10.12.2026: messages sit above the bar, not on it */
   .toast, .toast[popover] { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
 }
-.pk-stand { margin: -4px 0 10px; font-size: 12px; color: #8fb0c0; }
+.pk-stand { margin: -4px 0 10px; font-size: 12px; color: #aaaabb; }
 
 /* 08.12.2026: tier list "Team zeigen": the measured team as a court (net on top, front 4 3 2, back 5 6 1) */
 .tl .tl-tb { padding: 2px 9px; font-size: 12px; min-height: 0; margin-left: 4px; }

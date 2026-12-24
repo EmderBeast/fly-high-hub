@@ -52,7 +52,7 @@
   const skript = src => new Promise((ja, nein) => { const s = document.createElement('script'); s.src = src; s.onload = ja; s.onerror = nein; document.head.appendChild(s); });
   let daten = null;
   if (window.HFH) HFH.hubStarts = (reg, spec, ids) => {
-    daten = daten || Promise.all(['../me/data.js?v=8', '../me/sparen.js?v=8'].map(skript)).catch(e => { daten = null; throw e; });
+    daten = daten || Promise.all(['../me/data.js?v=8', '../me/sparen.js?v=9'].map(skript)).catch(e => { daten = null; throw e; });
     const O = new Set(ids), da = daten.then(() => ids.length ? HFHSave.strongest(HFHME, reg, id => O.has(id)).liste('cc', spec[0], 3).filter(r => r.tak).map(r => bauer(api(), reg, spec, false, q => q)(HFHSave.uebergabe(r, ''))) : []);
     return Promise.race([da, new Promise(ja => setTimeout(ja, 6000, []))]).catch(e => { console.warn('scantake starts', e); return []; });
   };

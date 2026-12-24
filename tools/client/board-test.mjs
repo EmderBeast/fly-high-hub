@@ -1,5 +1,6 @@
 // Test für Bestenlisten (functions/api/client/board.js) und ihre Discord-Seite (/api/bot/rank, /api/bot/board) ohne wrangler.
 // Aufruf: node tools/client/board-test.mjs
+import { readFileSync } from "node:fs";
 import { fakeD1 } from "./d1.mjs";
 import { onRequest as board, ccWeek } from "../../functions/api/client/board.js";
 import { onRequest as bot } from "../../functions/api/bot/[[path]].js";
@@ -23,7 +24,9 @@ for (const [t, d, g, n] of [[T.a, A, "1", "Anna"], [T.a, A, "2", "Anna2"], [T.b,
 }
 const cc = (u, v, x = {}) => put(T[u === "3" ? "b" : "a"], { kind: "cc", region: "gl", game_uid: u, value: v, ...x }), now = Date.now();
 ok(ccWeek(Date.UTC(2026, 11, 14, 5, 59), "gl") === "2026-12-07" && ccWeek(Date.UTC(2026, 11, 14, 6), "gl") === "2026-12-14", "Woche wechselt Mo 06:00 UTC (Global)");
-ok(ccWeek(Date.UTC(2026, 11, 13, 20), "jp") === "2026-12-14" && ccWeek(Date.UTC(2026, 11, 13, 19, 59), "jp") === "2026-12-07", "Woche Japan");
+ok(["jp", "pjp"].every(r => ccWeek(Date.UTC(2026, 11, 13, 21), r) === "2026-12-14" && ccWeek(Date.UTC(2026, 11, 13, 20, 59), r) === "2026-12-07"), "Woche wechselt Mo 06:00 dort (Japan)");
+{ const page = readFileSync(new URL("../../me/app.js", import.meta.url), "utf8").match(/Date\.now\(\) \+ \(reg === 'jp' \? (-?\d+) : (-?\d+)\) \* 3600000/);   // die Bestenliste rechnet „Diese Woche“ selbst aus
+  ok(page && ["jp", "gl"].every((r, i) => { const t = Date.UTC(2026, 11, 14) - page[i + 1] * 36e5; return ccWeek(t, r) === "2026-12-14" && ccWeek(t - 1, r) === "2026-12-07"; }), "Die Seite beginnt „Diese Woche“ zur selben Stunde wie der Server"); }
 ok((await cc("1", 300e6, { t: now - 7 * 864e5 })).s === 200 && (await cc("1", 200e6)).s === 200 && (await cc("1", 150e6)).s === 200, "CC-Scores angenommen");
 await cc("2", 250e6); await cc("3", 220e6);
 ok((await get("?kind=cc")).j.rows[0].value === 300e6, "Gesamtliste behält den Bestwert");
