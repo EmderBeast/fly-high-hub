@@ -62,6 +62,13 @@ const it = (k, v, age = 0) => ({ k, v, age });
   const D = await dienst(), a = await D.neu("a", U2);
   const r = await a("sync", { dev: "geraeta", n: 1, since: 0, uid: U1, items: [it(K, "gehört zu Konto 1")] }), g = await a("sync?since=0&dev=geraeta&uid=" + U1);
   ok(r.http === 409 && g.http === 409 && D.wert(K, U2) === undefined, "ist inzwischen ein anderes Konto angemeldet, wird nichts gelesen und nichts geschrieben");
+  // Dasselbe gilt für alles, was das Konto-Fenster kann. Ohne uid (frühere Fassungen der Seite) geht es wie bisher.
+  const eins = await D.neu("a1", U1), n1 = (await eins("backups", { label: "von Konto 1", data: { [K]: "1" } })).id, n2 = (await a("backups", { label: "von Konto 2", data: { [K]: "2" }, uid: U2 })).id;
+  const zahl = u => D.raw.prepare(`SELECT COUNT(*) AS n FROM backups WHERE uid = ?`).get(u).n, falsch = []; ok(n1 && n2 && zahl(U1) === 1 && zahl(U2) === 1, "mit dem eigenen Konto oder ohne Angabe wird gesichert");
+  for (const [was, weg, body] of [["sichern", "backups", { label: "falsch", data: { [K]: "gehört zu Konto 1" }, uid: U1 }], ["Liste", "backups?uid=" + U1], ["Sicherung lesen", `backup?id=${n2}&uid=${U1}`], ["Daten herunterladen", "export?uid=" + U1], ["Konto löschen", "delete", { confirm: "DELETE", uid: U1 }]]) { const x = await a(weg, body); if (x.http !== 409 || x.error !== "other_account") falsch.push(`${was}: ${x.http} ${x.error || ""}`); }
+  ok(!falsch.length && zahl(U2) === 1 && D.rev(U2) !== undefined, "das gilt auch für Sicherungen, Herunterladen und Löschen" + (falsch.length ? " · " + falsch.join(", ") : ""));
+  const gut = [await a("backups?uid=" + U2), await a(`backup?id=${n2}&uid=${U2}`), await a("export?uid=" + U2), await a("backups"), await a("backup?id=" + n2)]; ok(gut.every(x => x.http === 200) && gut[1].data[K] === "2", "stimmt das Konto oder steht keins dabei, kommt die Antwort");
+  const weg = await a("delete", { confirm: "DELETE", uid: U2 }), rest = D.raw.prepare(`SELECT id FROM users ORDER BY id`).all().map(x => x.id).join(); ok(weg.http === 200 && rest === U1 && zahl(U1) === 1, "gelöscht wird nur das genannte Konto");
 }
 { // Frühere Fassungen der Seite schicken keinen Stand mit
   const D = await dienst(), alt = await D.neu("alt"), neu = await D.neu("neu"), w = (n, since, v) => neu("sync", { dev: "geraetn", n, since, uid: U1, items: [it(K, v)] });
@@ -109,11 +116,18 @@ const it = (k, v, age = 0) => ({ k, v, age });
   ok(alle().length === 10 && !zuViel && alle()[0].id === 16, `25 Sicherungen gleichzeitig: ${alle().length} bleiben, es sind die neuesten`);
   await neu("wichtig"); for (let i = 0; i < 12; i++) await neu("⇄ Abgleich " + i);
   ok(alle().length === 10 && alle().some(x => x.label === "wichtig") && alle().filter(x => /^⇄/.test(x.label)).length === 5, "was der Abgleich von selbst sichert, belegt höchstens 5 Plätze");
-  const viel = Object.fromEntries(Array.from({ length: 5 }, (_, i) => ["hfh:teil" + i, String(i).repeat(900_000)])), r = await neu("Gerät", viel), teile = alle().filter(x => /^Gerät/.test(x.label));
-  ok(r.http === 200 && teile.length === 3 && teile.every(x => x.data.length < 2_000_000) && alle().length === 10, `eine Sicherung mit 4,5 Mio. Zeichen liegt in ${teile.length} Teilen (${teile.map(x => x.label).join(", ")})`);
-  const zurück = Object.assign({}, ...await Promise.all(teile.map(async x => (await a("backup?id=" + x.id)).data))); ok(JSON.stringify(zurück) === JSON.stringify(viel), "zusammen ergeben die Teile wieder alles");
-  const l = await a("backups"); ok(l.backups.length === 10 && l.backups[0].id > l.backups[9].id && l.backups.every(x => x.data === undefined), "die Liste nennt alle, neueste zuerst");
-  const n = alle().at(-1).id, e = await neu("passt nicht in eine Zeile", { "hfh:own": "x", "hfh:zeichen": '"'.repeat(990_000) }); ok(e.http === 413 && e.error === "too_big" && alle().at(-1).id === n, "ein Eintrag, der gesichert zu lang für eine Zeile wäre: klar abgelehnt, nichts halb abgelegt");
+  // Eine Zeile der Datenbank fasst 2 MB: Eine große Sicherung liegt in mehreren Zeilen, für alles andere ist sie eine
+  const viel = Object.fromEntries(Array.from({ length: 5 }, (_, i) => ["hfh:teil" + i, String(i).repeat(900_000)])), vorher = (await a("backups")).backups, r = await neu("Gerät", viel), teile = alle().filter(x => /^Gerät/.test(x.label)), l = (await a("backups")).backups;
+  ok(r.http === 200 && teile.length === 3 && teile.every(x => x.data.length < 2_000_000), `eine Sicherung mit 4,5 Mio. Zeichen liegt in ${teile.length} Zeilen`);
+  ok(l.length === 10 && l[0].id === r.id && l[0].label === "Gerät" && l[0].size > 4.5e6 && l.slice(1).every((x, i) => x.id === vorher[i].id), `sie zählt und steht in der Liste als eine: ${l.length} Einträge, ${vorher.length - l.length + 1} ist dafür weggefallen`);
+  for (const x of teile) if (JSON.stringify((await a("backup?id=" + x.id)).data) !== JSON.stringify(viel)) bad++, console.log("FAIL Zeile " + x.id + " gibt nicht alles zurück"); ok(JSON.stringify((await a("backup?id=" + r.id)).data) === JSON.stringify(viel), "zurückgeholt wird sie mit einem Klick ganz");
+  ok(l.every((x, i) => !i || l[i - 1].t > x.t) && l.every(x => x.data === undefined), "die Liste nennt alle, neueste zuerst");
+  for (let i = 0; i < 6; i++) await neu("⇄ groß " + i, { ...viel, "hfh:own": "Fassung " + i }); const l2 = (await a("backups")).backups, summe = l2.reduce((n, x) => n + x.size, 0);
+  ok(l2.length === 4 && l2[0].label === "⇄ groß 5" && summe <= 20e6 && alle().length === 12, `alle zusammen belegen höchstens so viel wie bisher zehn volle Zeilen: ${l2.length} Sicherungen, ${(summe / 1e6).toFixed(1)} Mio. Zeichen`);
+  await neu("klein"); ok((await a("backups")).backups.length === 5, "eine kleine danach verdrängt keine große");
+  // Auch ein einzelner Eintrag darf länger sein als eine Zeile, mit Anführungszeichen, japanischen Zeichen und Emojis an der Schnittstelle
+  for (const [was, v] of [["Anführungszeichen", '"'.repeat(990_000)], ["japanisch", "排球".repeat(500_000)], ["Emojis", "x" + "🏐".repeat(800_000)], ["alles gemischt", '🏐"排\\ä'.repeat(300_000)]]) { const g = { "hfh:own": "x", "hfh:zeichen": v }, e = await neu(was, g), z = alle().filter(x => x.label === was); ok(e.http === 200 && z.length > 1 && z.every(x => Buffer.byteLength(x.data) <= 1.9e6) && JSON.stringify((await a("backup?id=" + e.id)).data) === JSON.stringify(g), `ein langer Eintrag (${was}): ${z.length} Zeilen, kommt unverändert zurück`); }
+  const n = alle().at(-1).id, e = await neu("zu viel", Object.fromEntries(Array.from({ length: 11 }, (_, i) => ["hfh:teil" + i, "z".repeat(910_000)]))); ok(e.http === 413 && e.error === "too_big" && alle().at(-1).id === n, "mehr als 10 Mio. Zeichen: klar abgelehnt, nichts halb abgelegt");
   D.fail.on = /DELETE FROM backups/; const f = await neu("scheitert"); D.fail.on = null; ok(f.http === 500 && !alle().some(x => x.label === "scheitert"), "klappt das Aufräumen nicht, bleibt alles, wie es war");
 }
 console.log(bad ? `\n${bad} Fehler` : "\nalles ok"); process.exitCode = bad ? 1 : 0;

@@ -21,9 +21,11 @@
 //   POST /api/acct/sync {items:[{k,v}]} → {rev, prev}
 //   GET  /api/acct/export             → alles als JSON-Datei
 //   GET  /api/acct/backups            → Liste der Sicherungen
-//   POST /api/acct/backups {label, data:{k:v}}  → neue Sicherung (höchstens 10, älteste fällt weg; sehr große liegen in mehreren Teilen)
+//   POST /api/acct/backups {label, data:{k:v}}  → neue Sicherung (höchstens 10, älteste fällt weg)
 //   GET  /api/acct/backup?id=N        → eine Sicherung
 //   POST /api/acct/delete {confirm:"DELETE"} → Konto mit allen Daten löschen
+// Jede davon darf uid=… nennen, das Konto, das die Seite gerade zeigt. Hat sich in einem anderen Tab inzwischen jemand anders angemeldet, passiert
+// nichts und es kommt 409 other_account.
 
 import { cookies } from "../../../chat-api/cookie.js";
 import { discordBase } from "../../../chat-api/bot.js";
@@ -31,7 +33,7 @@ import { take, anon } from "../../../chat-api/limit.js";
 import { cleanName } from "../../../chat-api/people.js";
 const COOKIE = "hfh_s", STATE_COOKIE = "hfh_os";
 const SESSION_DAYS = 180;
-const MAX_KEY = 160, MAX_VALUE = 1_000_000, MAX_TOTAL = 10_000_000, MAX_ITEMS = 200, MAX_BACKUPS = 10, MAX_AUTO = 5, ROWS_PER_STMT = 32;
+const MAX_KEY = 160, MAX_VALUE = 1_000_000, MAX_TOTAL = 10_000_000, MAX_ITEMS = 200, MAX_BACKUPS = 10, MAX_AUTO = 5, MAX_KEPT = 20_000_000, ROWS_PER_STMT = 32;
 const MAX_ROW = 1_900_000;   // D1 nimmt höchstens 2 MB je Zeile
 
 const SCHEMA = [
@@ -59,6 +61,7 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
   status, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, headers)
 });
 const err = (msg, status = 400) => json({ error: msg }, status);
+const elsewhere = (user, uid) => uid && uid !== user.id ? err("other_account", 409) : null;   // in einem anderen Tab hat sich jemand anders angemeldet
 const enabled = env => !!(env.ACCOUNTS_DB && env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET && env.ACCT_OFF !== "1");
 
 function setCookie(name, value, maxAge, secure) {
@@ -200,7 +203,6 @@ const answer = (since, now, dev, state, items, more) => {
 async function pull(env, user, url) {
   const q = url.searchParams, db = env.ACCOUNTS_DB, now = Date.now(), since = Math.max(0, Math.floor(+q.get("since") || 0));
   const dev = DEV.test(q.get("dev") || "") ? q.get("dev") : "", also = list(q.get("also") ? parse(q.get("also")) : []);
-  if (q.get("uid") && q.get("uid") !== user.id) return err("other_account", 409);   // in einem anderen Tab hat sich jemand anders angemeldet
   let state = user, items = [];
   // Nichts Neues (der Normalfall jeder offenen Seite): der Stand kam schon mit der Sitzung, keine weitere Abfrage
   if (since !== user.rev || also !== "[]") {
@@ -224,7 +226,7 @@ async function push(req, env, user) {
     if (it.v !== null && typeof it.v !== "string") return err("bad_value");
     if (it.v && (it.v.length > MAX_VALUE || it.v.length > MAX_ROW / 3 && new TextEncoder().encode(it.v).length > MAX_ROW)) return json({ error: "value_too_big", k: it.k }, 413);
   }
-  if (body.uid && body.uid !== user.id) return err("other_account", 409);
+  const no = elsewhere(user, body.uid); if (no) return no;
   const db = env.ACCOUNTS_DB, uid = user.id, now = Date.now(), mark = randomToken(9);
   const fresh = Number.isSafeInteger(body.since) && body.since >= 0 && DEV.test(body.dev || "") && Number.isSafeInteger(body.n), since = fresh ? body.since : 0;
   if (!items.length && !fresh) return json({ rev: user.rev, prev: user.rev });
@@ -271,7 +273,7 @@ async function push(req, env, user) {
 async function exportAll(env, user) {
   const db = env.ACCOUNTS_DB;
   const rs = await db.prepare(`SELECT k, v, t FROM items WHERE uid = ? AND v IS NOT NULL ORDER BY k`).bind(user.id).all();
-  const bs = await db.prepare(`SELECT id, t, label, size FROM backups WHERE uid = ? ORDER BY id`).bind(user.id).all();
+  const bs = await db.prepare(BACKUPS + ` ORDER BY t`).bind(user.id).all();
   const data = {};
   (rs.results || []).forEach(r => { data[r.k] = r.v; });
   const own = q => db.prepare(q).bind(user.id).all().then(r => r.results || [], () => []);   // Tabellen anderer Dienste gibt es evtl. noch nicht
@@ -286,39 +288,39 @@ async function exportAll(env, user) {
     "content-disposition": `attachment; filename="fly-high-hub-account-${new Date().toISOString().slice(0, 10)}.json"`
   } });
 }
+// Eine Zeile in D1 fasst 2 MB, der Text einer großen Sicherung ist darum auf mehrere verteilt. Zusammen gehören die Zeilen mit derselben Zeit t: Jede
+// Sicherung bekommt eine eigene, auch wenn zwei im selben Moment kommen. id ist die der ersten Zeile.
+// Es bleiben die 10 neuesten, zusammen höchstens 20 MB. Was der Abgleich von selbst sichert (Name beginnt mit ⇄), belegt davon höchstens
+// 5, damit es die Sicherungen vom ersten Login oder vom Zurückholen nicht verdrängt. Ablegen und Aufräumen gehen in einem Zug.
+const BACKUPS = `SELECT MIN(id) AS id, t, label, SUM(size) AS size FROM backups WHERE uid = ? GROUP BY t`;
 async function listBackups(env, user) {
-  const bs = await env.ACCOUNTS_DB.prepare(`SELECT id, t, label, size FROM backups WHERE uid = ? ORDER BY id DESC`).bind(user.id).all();
+  const bs = await env.ACCOUNTS_DB.prepare(BACKUPS + ` ORDER BY t DESC`).bind(user.id).all();
   return json({ backups: bs.results || [] });
 }
-// Höchstens 10 je Konto, die älteste fällt weg. Was der Abgleich von selbst sichert (Name beginnt mit ⇄), belegt davon höchstens 5, damit es die
-// Sicherungen vom ersten Login oder vom Zurückholen nicht verdrängt. Ablegen und Aufräumen gehen in einem Zug.
 async function addBackup(req, env, user) {
   let body; try { body = await readJson(req, MAX_TOTAL + 100_000); } catch (e) { return err("too_big", 413); }
   const data = body && body.data;
   if (!data || typeof data !== "object" || Array.isArray(data)) return err("bad_data");
-  // Eine Zeile in D1 fasst 2 MB: mehr wird auf Teile verteilt, jeder ist für sich eine vollständige Sicherung seiner Schlüssel
-  const parts = [[]]; let size = 0, total = 0;
-  for (const k in data) {
-    if (typeof data[k] !== "string" || k.length > MAX_KEY) return err("bad_data");
-    const txt = JSON.stringify(k) + ":" + JSON.stringify(data[k]), n = txt.length > MAX_ROW / 9 ? new TextEncoder().encode(txt).length : txt.length;
-    if (n > MAX_ROW) return err("too_big", 413);   // ein einzelner Eintrag, der gesichert in keine Zeile passt
-    if (size && size + n > MAX_ROW) { parts.push([]); size = 0; }
-    parts[parts.length - 1].push(txt); size += n + 1; total += txt.length;
-  }
-  if (total > MAX_TOTAL) return err("too_big", 413);
-  const label = String(body.label || "").slice(0, 110), db = env.ACCOUNTS_DB, now = Date.now();
-  const rows = parts.map((p, i) => { const txt = "{" + p.join(",") + "}"; return db.prepare(`INSERT INTO backups (uid, t, label, size, data) VALUES (?, ?, ?, ?, ?) RETURNING id`).bind(user.id, now, label + (parts.length > 1 ? ` (${i + 1}/${parts.length})` : ""), txt.length, txt); });
+  const no = elsewhere(user, body.uid); if (no) return no;
+  for (const k in data) if (typeof data[k] !== "string" || k.length > MAX_KEY) return err("bad_data");
+  const txt = JSON.stringify(data), wide = /[^\0-\x7f]/.test(txt), most = wide ? Math.floor(MAX_ROW / 3) : MAX_ROW, parts = [];   // ein Zeichen belegt bis zu 3 Bytes
+  if (txt.length > MAX_TOTAL) return err("too_big", 413);
+  for (let i = 0, e; i < txt.length; i = e) { e = i + most; if (/[\udc00-\udfff]/.test(txt.charAt(e))) e--; parts.push(txt.slice(i, e)); }   // kein Zeichen aus zwei Hälften zerschneiden
+  const label = String(body.label || "").slice(0, 120), db = env.ACCOUNTS_DB, now = Date.now(), uid = user.id;
+  const rows = parts.map((part, i) => db.prepare(`INSERT INTO backups (uid, t, label, size, data)
+    SELECT ?1, MAX(?2, COALESCE(MAX(t), 0) + ${i ? 0 : 1}), ?3, ?4, ?5 FROM backups WHERE uid = ?1 RETURNING id`).bind(uid, now, label, wide ? new TextEncoder().encode(part).length : part.length, part));
   const out = await db.batch([...rows,
-    db.prepare(`DELETE FROM backups WHERE uid = ?1 AND label LIKE '⇄%' AND id NOT IN (SELECT id FROM backups WHERE uid = ?1 AND label LIKE '⇄%' ORDER BY id DESC LIMIT ${MAX_AUTO})`).bind(user.id),
-    db.prepare(`DELETE FROM backups WHERE uid = ?1 AND id NOT IN (SELECT id FROM backups WHERE uid = ?1 ORDER BY id DESC LIMIT ${MAX_BACKUPS})`).bind(user.id)]);
+    db.prepare(`DELETE FROM backups WHERE uid = ?1 AND label LIKE '⇄%' AND t NOT IN (SELECT DISTINCT t FROM backups WHERE uid = ?1 AND label LIKE '⇄%' ORDER BY t DESC LIMIT ${MAX_AUTO})`).bind(uid),
+    db.prepare(`DELETE FROM backups WHERE uid = ?1 AND t NOT IN (SELECT t FROM (SELECT t, ROW_NUMBER() OVER (ORDER BY t DESC) AS n, SUM(SUM(size)) OVER (ORDER BY t DESC) AS kept
+      FROM backups WHERE uid = ?1 GROUP BY t) WHERE n = 1 OR n <= ${MAX_BACKUPS} AND kept <= ${MAX_KEPT})`).bind(uid)]);
   return json({ id: out[0].results[0].id });
 }
 async function getBackup(env, user, url) {
   const id = Math.floor(+url.searchParams.get("id") || 0);
-  const r = await env.ACCOUNTS_DB.prepare(`SELECT id, t, label, data FROM backups WHERE uid = ? AND id = ?`).bind(user.id, id).first();
-  if (!r) return err("not_found", 404);
-  const head = JSON.stringify({ id: r.id, t: r.t, label: r.label });
-  return new Response(head.slice(0, -1) + ',"data":' + r.data + "}", { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });   // liegt schon als JSON da
+  const rows = (await env.ACCOUNTS_DB.prepare(`SELECT id, t, label, data FROM backups WHERE uid = ?1 AND t = (SELECT t FROM backups WHERE uid = ?1 AND id = ?2) ORDER BY id`).bind(user.id, id).all()).results || [];
+  if (!rows.length) return err("not_found", 404);
+  const head = JSON.stringify({ id: rows[0].id, t: rows[0].t, label: rows[0].label });
+  return new Response(head.slice(0, -1) + ',"data":' + rows.map(r => r.data).join("") + "}", { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });   // liegt schon als JSON da
 }
 // Konto löschen = auch alles, was andere Teile des Hubs zu diesem Konto gespeichert haben (17.12.2026, Seite /legal/#privacy:
 // "Konto samt Daten löschen"). Jede Zeile einzeln und still: Tabellen, die es (noch) nicht gibt, sind kein Fehler.
@@ -352,6 +354,7 @@ async function wipeElsewhere(db, uid) {
 async function deleteAccount(req, env, url, user) {
   let body; try { body = await readJson(req, 1000); } catch (e) { return err("bad_json"); }
   if (!body || body.confirm !== "DELETE") return err("confirm");
+  const no = elsewhere(user, body.uid); if (no) return no;
   const db = env.ACCOUNTS_DB;
   // Meldungen zum Profil hängen an der laufenden Nummer des Kontos: vor dem Löschen der Zeile
   await db.prepare(`DELETE FROM client_reports WHERE target = (SELECT 'p:' || rowid FROM users WHERE id = ?)`).bind(user.id).run().catch(() => null);
@@ -381,6 +384,7 @@ async function route(ctx) {
   if (path === "me" && m === "GET") return json({ on: true, user: user ? Object.assign(publicUser(user), { rev: user.rev }) : null });
   if (path === "logout" && m === "POST") return logout(req, env, url, user);
   if (!user) return err("login", 401);
+  const no = elsewhere(user, url.searchParams.get("uid")); if (no) return no;
   if (path === "sync" && m === "GET") return pull(env, user, url);
   if (path === "sync" && m === "POST") return push(req, env, user);
   if (path === "export" && m === "GET") return exportAll(env, user);

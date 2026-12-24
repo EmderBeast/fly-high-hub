@@ -169,14 +169,17 @@
   const ccPair = { m(b, x, y, c) {
     const X = book(x[PROFILES], x[ACCOUNTS]); let Y = book(y[PROFILES], y[ACCOUNTS]);
     const B = !b || b[PROFILES] === undefined || b[ACCOUNTS] === undefined ? undefined : isObj(b[PROFILES]) ? book(b[PROFILES], b[ACCOUNTS], { cur: "a1", list: [], data: {} }) : null;
-    // dieselbe Kennung, aber ein anderes Spielkonto (jedes Gerät zählt selbst weiter): das von y bekommt eine neue
-    const key = (o, id) => ((o.list.find(e => e.id === id) || {}).game || {}).key;
+    // Kennungen vergibt jedes Gerät selbst (cc/konten.js). Dasselbe Spielkonto (game.key) heißt bei y danach wie bei x. Trägt sonst ein anderer Account
+    // dieselbe Kennung, bekommt der von y eine neue.
+    const key = (o, id) => ((o.list.find(e => e.id === id) || {}).game || {}).key, to = {}, used = id => Object.values(to).includes(id);
+    for (const { id } of Y.list) { const k = key(Y, id), twin = k && k !== key(X, id) && X.list.find(e => key(X, e.id) === k && key(Y, e.id) !== k && !used(e.id)); if (twin) to[id] = twin.id; }
     for (const { id } of Y.list) {
-      if (!X.accs[id] || !Y.accs[id]) continue; const kx = key(X, id), ky = key(Y, id);
-      if (kx && ky ? kx === ky : id === "a1" || B === undefined || B && has(B.accs, id) || like(digest(profile, X.accs[id]), digest(profile, Y.accs[id]))) continue;
-      let n = id; while (X.accs[n] || Y.accs[n]) n += "x";
-      const accs = Object.assign({}, Y.accs, { [n]: Y.accs[id] }); delete accs[id]; Y = Object.assign({}, Y, { accs, cur: Y.cur === id ? n : Y.cur, list: Y.list.map(e => e.id === id ? Object.assign({}, e, { id: n }) : e) });
+      if (to[id]) continue; const kx = key(X, id), ky = key(Y, id);
+      if (!used(id) && (!X.accs[id] || !Y.accs[id] || (kx && ky ? kx === ky : id === "a1" || B === undefined || B && has(B.accs, id) || like(digest(profile, X.accs[id]), digest(profile, Y.accs[id]))))) continue;
+      let n = id; while (X.accs[n] || Y.accs[n] || used(n)) n += "x"; to[id] = n;
     }
+    const now = id => to[id] || id, accs2 = {}; for (const id in Y.accs) accs2[now(id)] = Y.accs[id];
+    Y = Object.assign({}, Y, { accs: accs2, cur: now(Y.cur), list: Y.list.map(e => to[e.id] ? Object.assign({}, e, { id: to[e.id] }) : e) });
     const o = mix(ccBook, B, X, Y, c), ids = new Set(o.list.map(e => e.id)), accs = {}, list = o.list.slice();
     for (const id of Object.keys(o.accs)) if (!ids.has(id)) list.push(X.list.concat(Y.list).find(e => e.id === id) || { id, name: "" });
     for (const e of list) { const v = o.accs[e.id] || X.accs[e.id] || Y.accs[e.id]; if (v) accs[e.id] = v; }
@@ -291,7 +294,6 @@
     ls.set(META, J({ uid: meta.uid, rev: meta.rev, h, t: meta.t }));
   }
   function everything() { const o = {}; ls.keys().filter(tracked).forEach(k => { const v = ls.get(k); if (v !== null) o[k] = v; }); return o; }
-  const small = o => { const v = {}; for (const k in o) if (o[k].length <= MAX_VALUE) v[k] = o[k]; return v; }, snapshot = () => small(everything());   // Größeres nimmt das Konto nicht an
   const lang = () => (window.hfhHubLang && window.hfhHubLang() === "de") ? "de" : "en";
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   async function api(path, body, opt) {
@@ -440,7 +442,7 @@
   async function deliver() {
     for (let e; joined() && (e = waiting()[0]);) {
       const names = [...new Set(Object.keys(e.data).map(keyName))].join(", ");
-      try { await api("backups", { label: `⇄ ${T().bkSync}: ${names} · ${new Date().toLocaleString(lang())}`, data: e.data }); } catch (f) { if (f.status !== 413 && f.status !== 400) throw f; handled.add(e.id); continue; }
+      try { await api("backups", { label: `⇄ ${T().bkSync}: ${names} · ${new Date().toLocaleString(lang())}`, data: e.data, uid: e.uid }); } catch (f) { if (f.status !== 413 && f.status !== 400) throw f; handled.add(e.id); continue; }
       handled.add(e.id); const L = lostList().filter(z => z.id !== e.id); ls.set(LOST, L.length ? J(L) : null); spare = spare.filter(z => z.id !== e.id);
       if (!clash.includes(names)) clash.push(names);
     }
@@ -526,7 +528,7 @@
       plans.push(p);
       if (!theirs) p.out = H;   // hier ist alles, was im Konto ist
       else if (!mine && !blind) p.out = A;
-      else if (A[main] === null || mine && keys.some(k => tooBig(H[k]))) p.out = H; else if (H[main] === null) p.out = A;   // geändert schlägt gelöscht
+      else if (A[main] === null) p.out = H; else if (H[main] === null) p.out = A;   // geändert schlägt gelöscht
       else if (partner.length) need.push(...partner);
       else {
         const am = mine ? age(now, mine) : Infinity, there = age(r.now, theirs), f = fuse(blind ? {} : B, H, A, am < there);
@@ -610,13 +612,10 @@
   }
 
   // ---------- Erster Login auf diesem Gerät (oder anderes Konto als zuletzt) ----------
-  // Braucht er einen zweiten Versuch: nicht noch einmal fragen und sichern
-  let answer = "", saved = {};
-  async function secure(label, data) {
-    const h = hash(JSON.stringify(data));
-    if (saved[label] !== h) await api("backups", { label: label + " · " + new Date().toLocaleString(lang()), data });
-    saved[label] = h;
-  }
+  // Braucht er einen zweiten Versuch: nicht noch einmal fragen und sichern. Das gilt nur für dieses Konto (boot).
+  let asked = { id: "", answer: "", saved: {} };
+  async function backup(label, data, uid) { await api("backups", { label: label + " · " + new Date().toLocaleString(lang()), data, uid }); }
+  async function secure(label, data) { const a = asked, h = hash(J(data)); if (a.saved[label] !== h) await backup(label, data, a.id); a.saved[label] = h; }
   // Was cc/kontotake.js aus dem Spielkonto liest, gehört zusammen und ist mehr als eine Einstellung: Es gilt, was zuletzt eingelesen wurde
   const GAME = /^hfh:konto:(last|active|res|pots)$/, gameRead = o => { const v = P(o["hfh:konto:last"] || "null"); return isObj(v) && +v.t || 0; };
   // Was ändert sich hier (set), worüber entscheidet der Nutzer (open)? other: Die Daten hier gehören noch einem anderen Konto
@@ -629,7 +628,7 @@
       if (still(main)) { if (has(remote, main) && !(here && fresh && GAME.test(main))) set[main] = remote[main]; continue; }
       if (!here) { Object.assign(set, pick(remote)); continue; }
       if (other) { open.push(...keys); continue; }
-      if (!has(remote, main) || keys.some(k => tooBig(local[k]))) continue;   // nur hier: geht danach hoch (über 1 MB bleibt es hier)
+      if (!has(remote, main)) continue;   // nur hier: geht danach hoch (über 1 MB bleibt es hier)
       if (!has(local, main)) { Object.assign(set, pick(remote)); continue; }
       const base = {}; for (const k of keys) base[k] = null;
       const f = fuse(base, pick(local), pick(remote), false); if (f.other) open.push(...keys); else Object.assign(set, f.out);
@@ -637,43 +636,47 @@
     return { set, open, differs };
   }
   // Noch nicht hochgeladene Daten des vorigen Kontos warten hier auf dessen nächste Anmeldung
-  function park(local) {
+  function park(local, news) {
     const all = P(ls.get(PARK) || "null") || {}, z = { made: meta.made, h: {}, v: {}, c: {} }, moved = k => (has(local, k) ? hashOf(k, local[k]) : "") !== num(meta.h[k]);
     for (const k of new Set(Object.keys(local).concat(Object.keys(meta.h)))) if (!LOOK.test(k) && keysOf(unitOf(k)).some(moved)) { z.v[k] = has(local, k) ? local[k] : null; z.h[k] = meta.h[k] || null; z.c[k] = meta.c[k] || meta.t; }
     if (!Object.keys(z.v).length) return;
     all[meta.uid] = z; const t = J(all); if (ls.set(PARK, t)) return;
-    for (const k in local) if (!has(z.v, k) && !LOOK.test(k)) ls.set(k, null);   // liegt alles im anderen Konto und macht hier Platz
-    if (!ls.set(PARK, t)) throw new Error("room");
+    // Kein Platz: Zuerst weicht, was auch im anderen Konto liegt, dann das Verpackte selbst. Reicht es immer noch nicht, steht danach alles wieder da.
+    const mine = Object.keys(local).filter(k => !LOOK.test(k)), gone = [];
+    for (const keys of [mine.filter(k => !has(z.v, k)), mine.filter(k => has(z.v, k))]) { for (const k of keys) { put(k, null); gone.push(k); } if (ls.set(PARK, t)) { for (const k of gone) news.add(k); return; } }
+    for (const k of gone) if (!put(k, local[k])) { delete meta.h[k]; meta.rev = 0; }   // dann holt es die nächste Anmeldung wieder aus dem Konto
+    saveMeta(); throw new Error("room");
   }
   function firstSync() {
     return queue(async () => {
       if (!user || joined()) return;
-      const me = user, other = !!meta.uid && meta.uid !== me.id, r = await ask(0), remote = {}, news = new Set();
+      const me = user, q = asked, other = !!meta.uid && meta.uid !== me.id, r = await ask(0), remote = {}, news = new Set();
       r.items.forEach(it => { if (it.v !== null && tracked(it.k)) remote[it.k] = it.v; });
       let local, plan, dev;
       for (;;) {
         local = everything(); plan = compare(local, remote, other);
         // Erst fragen (in der Sprache, die das Gerät gerade zeigt), dann alles auf einmal einspielen
-        dev = plan.open.length > 0 && (answer || (answer = await askConflict(plan.open, other))) === "dev";
+        dev = plan.open.length > 0 && (q.answer || (q.answer = await askConflict(plan.open, other))) === "dev";
         // Sicherung des Geräte-Stands, sobald das Konto schon Daten hatte, die hier anders waren. Daten eines anderen Kontos kommen nur auf Wunsch hinein.
-        if (plan.differs && (!other || dev)) await secure(T().bkDev, small(local));
+        if (plan.differs && (!other || dev)) await secure(T().bkDev, local);
         if (dev) { const old = {}; plan.open.forEach(k => { if (has(remote, k)) old[k] = remote[k]; }); if (Object.keys(old).length) await secure(T().bkAcc, old); }
         if (user !== me || joined()) return;
         if (J(everything()) === J(local)) break;   // sonst hat sich hier inzwischen etwas geändert: noch einmal vergleichen
       }
       const to = Object.assign({}, plan.set), miss = {}, h = {};
       if (!dev) plan.open.forEach(k => { to[k] = has(remote, k) ? remote[k] : null; });
-      if (other && !dev) { for (const k in local) if (!has(remote, k) && !LOOK.test(k)) to[k] = null; park(local); }
+      if (other && !dev) { for (const k in local) if (!has(remote, k) && !LOOK.test(k)) to[k] = null; park(local, news); }
       for (const k of Object.keys(to).sort((a, b) => (to[a] !== null) - (to[b] !== null))) if (ls.get(k) !== to[k]) { if (put(k, to[k])) news.add(k); else { miss[k] = 1; told.room = told.room || 1; } }
       for (const { k, v, rev } of r.items) if (has(remote, k) && !miss[k]) { h[k] = mark(k, v); h[k][1] = rev; }
-      meta = fill({ uid: me.id, made: me.created || 0, rev: r.rev, h, miss, dev: meta.dev, n: Math.max(meta.n, r.got || 0) }); looked = new Map(); answer = ""; saved = {};
+      meta = fill({ uid: me.id, made: me.created || 0, rev: r.rev, h, miss, dev: meta.dev, n: Math.max(meta.n, r.got || 0) }); looked = new Map(); asked = { id: me.id, answer: "", saved: {} };
+      saveMeta();   // ab hier gehört das Gerät zu diesem Konto, auch wenn danach etwas schiefgeht
       const all = P(ls.get(PARK) || "null") || {}, z = all[me.id];
-      if (z) {   // hier wartet noch etwas von diesem Konto
+      if (z) {   // hier wartet noch etwas von diesem Konto. Erst weg damit: Das macht genau den Platz frei, den es gleich braucht
+        delete all[me.id]; ls.set(PARK, Object.keys(all).length ? J(all) : null);
         if (!z.made || z.made === meta.made) {
           const keys = Object.keys(z.v).filter(k => put(k, z.v[k])); for (const k of keys) { news.add(k); meta.c[k] = z.c[k]; looked.set(k, z.v[k] === null ? "" : hashOf(k, z.v[k])); if (has(remote, k) && z.h[k]) meta.h[k] = z.h[k]; else delete meta.h[k]; }
           take(Object.assign({}, r, { got: 0 }), 0, news, keys);
         }
-        delete all[me.id]; ls.set(PARK, Object.keys(all).length ? J(all) : null);
       }
       saveMeta(); try { await step(false, news); } finally { emit([...news], true); }
       if (clash.length || told.room === 1 || told.full === 1) tell([], true); else toast(T().welcome(user.name));
@@ -734,7 +737,13 @@
     if (panel.classList.contains("on") && user) renderPanel();
   }
   function close() { if (panel.querySelector("[data-c]")) return; panel.classList.remove("on"); }   // Konfliktfrage nur per Knopf beantworten
-  async function loadBackups() { try { backups = (await api("backups")).backups; } catch (e) { backups = []; } if (panel.classList.contains("on")) renderPanel(); }
+  async function loadBackups() { try { backups = (await api("backups?uid=" + user.id)).backups; } catch (e) { if (someoneElse(e)) return; backups = []; } if (panel.classList.contains("on")) renderPanel(); }
+  // In einem anderen Tab hat sich jemand anders angemeldet: Das Fenster zeigt ab jetzt dieses Konto, und nichts von dem, was gerade gewählt war, passiert
+  function someoneElse(e) {
+    if (e.message !== "other_account") return false;
+    delAsk = false; restoreAsk = backups = games = null; status = "";
+    setTimeout(async () => { await boot(); if (panel.classList.contains("on") && user) { loadBackups(); loadGames(); } }, 0); return true;
+  }
   function renderPanel() {
     if (panel.querySelector("[data-c]")) return;   // die Frage (askConflict) bleibt, bis sie beantwortet ist: Auf die Antwort wartet der Abgleich
     const t = T(), loc = lang();
@@ -751,14 +760,14 @@
       else h += `<p class="pwarn">${t.off}</p>`;
       h += `<p class="pnote">${t.what}</p><p class="pnote">${t.privacy}</p>${mine ? "" : `<p class="pnote">${t.without}</p>`}`;
     } else {
-      const a = avatarUrl(user), snap = snapshot(), n = Object.keys(snap).length, kb = Math.round(Object.values(snap).reduce((s, v) => s + v.length, 0) / 1024);
+      const a = avatarUrl(user), kept = Object.values(everything()).filter(v => !tooBig(v)), n = kept.length, kb = Math.round(kept.reduce((s, v) => s + v.length, 0) / 1024);
       h += `<div class="who">${a ? `<img src="${a}" alt="" referrerpolicy="no-referrer">` : `<span class="ini">${esc((user.name || "?")[0].toUpperCase())}</span>`}<div><div>${t.hi(esc(user.name))}</div><small>${meta.t ? t.synced(new Date(meta.t).toLocaleString(loc)) : t.never} · ${t.items(n, kb)}</small></div></div>`;
       if (only.length) h += `<p class="pwarn">${esc(t.only([...new Set(only.map(keyName))].join(", ")))}</p>`;
       if (status) h += `<p class="pnote st">${esc(status)}</p>`;
       h += android?.html() || "";
       if (games || !android?.html()) h += games ? `<div class="pnext has"><b>🎮 ${t.gameH(games)}</b><span class="pbtns"><a class="ibtn" href="#cc/inventory" data-a="go">${t.gameB}</a><a class="ibtn" href="/client/accounts/">${t.gameAll}</a></span></div>`
         : `<div class="pnext"><b>➡️ ${t.nextH}</b><span>${t.nextD}</span><span class="pbtns"><a class="ibtn hot" href="/client/download/">🖥️ ${t.nextB}</a><a class="ibtn" href="#scan/app" data-a="go">📱 ${t.nextApp}</a></span></div>`;
-      h += `<div class="pbtns"><button type="button" class="ibtn" data-a="sync">⟳ ${t.syncNow}</button><a class="ibtn" href="${API}export" download>⬇ ${t.export}</a><label class="ibtn">⬆ ${t.import}<input type="file" accept="application/json,.json" hidden data-a="import"></label></div>`;
+      h += `<div class="pbtns"><button type="button" class="ibtn" data-a="sync">⟳ ${t.syncNow}</button><a class="ibtn" href="${API}export?uid=${user.id}" download>⬇ ${t.export}</a><label class="ibtn">⬆ ${t.import}<input type="file" accept="application/json,.json" hidden data-a="import"></label></div>`;
       h += `<p class="pnote">${t.what}</p>`;
       h += `<h3>${t.backups}</h3>`;
       if (backups === null) h += `<p class="pnote">…</p>`;
@@ -793,7 +802,7 @@
     else if (a === "del") { delAsk = true; renderPanel(); }
     else if (a === "nodel") { delAsk = false; renderPanel(); }
     else if (a === "del2") {
-      try { await api("delete", { confirm: "DELETE" }); android?.reset(true); user = null; meta = { uid: "", rev: 0, h: {}, t: 0 }; saveMeta(); info = t.deleted; } catch (e) { info = t.fail; }
+      try { await api("delete", { confirm: "DELETE", uid: user.id }); android?.reset(true); user = null; meta = { uid: "", rev: 0, h: {}, t: 0 }; saveMeta(); info = t.deleted; } catch (e) { if (someoneElse(e)) return; info = t.fail; }
       delAsk = false; paintBtn(); renderPanel();
     }
     else if (a === "restore") { restoreAsk = +el.dataset.id; renderPanel(); }
@@ -801,10 +810,10 @@
     else if (a === "restore2") {
       restoreAsk = null;
       try {
-        const b = await api("backup?id=" + (+el.dataset.id));
+        const b = await api(`backup?id=${+el.dataset.id}&uid=${user.id}`);
         await applyData(b.data, t.bkRestore);
         info = T().restored;
-      } catch (e) { info = t.fail; }
+      } catch (e) { if (someoneElse(e)) return; info = t.fail; }
       renderPanel(); loadBackups();
     }
     else if (a === "import") {
@@ -812,13 +821,13 @@
       let d = null; try { d = JSON.parse(await f.text()); } catch (e) { d = null; }
       if (!d || d.format !== "fly-high-hub-account" || !d.data || typeof d.data !== "object") { info = t.importBad; renderPanel(); return; }
       const data = {}; for (const k in d.data) if (tracked(k) && typeof d.data[k] === "string") data[k] = d.data[k];
-      await applyData(data, t.bkImport, !user);
-      info = T().importOk(Object.keys(data).length); renderPanel();
+      try { await applyData(data, t.bkImport); info = T().importOk(Object.keys(data).length); } catch (e) { if (someoneElse(e)) return; info = t.fail; }
+      renderPanel();
     }
   }
   // Datenstand einspielen (Sicherung zurückholen / Datei laden): jetzigen Stand vorher sichern (nur mit Konto), dann abgleichen
-  async function applyData(data, label, noBackup) {
-    if (!noBackup && user) await api("backups", { label: label + " · " + new Date().toLocaleString(lang()), data: snapshot() });
+  async function applyData(data, label) {
+    if (user) await backup(label, everything(), user.id);
     const keys = Object.keys(data).filter(k => tracked(k) && ls.get(k) !== data[k] && put(k, data[k])); for (const k of keys) touched[k] = Date.now();
     if (user) { again(); await sync(true); }
     emit(keys, true);
@@ -843,6 +852,7 @@
       const r = await api("me", undefined, { method: "GET" });
       on = !!r.on; user = r.user || null; cut = false;
     } catch (e) { on = false; user = null; cut = !e.status || e.status >= 500; }
+    if (user && asked.id !== user.id) asked = { id: user.id, answer: "", saved: {} };
     seen = undefined; paintBtn(); if (panel.classList.contains("on")) renderPanel();
     if (!user) return;
     await sync(true);

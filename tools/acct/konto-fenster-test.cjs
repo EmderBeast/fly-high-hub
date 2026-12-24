@@ -1,7 +1,8 @@
 // Das Konto-Fenster im echten Browser (24.12.2026): Die Frage „Welcher Stand soll gelten?“ bleibt stehen, bis sie beantwortet ist, und wenn der Dienst
-// nicht antwortet, sagt das Fenster das, statt den Knopf zu verstecken.
+// nicht antwortet, sagt das Fenster das, statt den Knopf zu verstecken. Eine große Sicherung kommt mit einem Klick zurück, und hat sich in einem anderen
+// Tab jemand anders angemeldet, trifft kein Knopf das falsche Konto.
 // Aufruf: flock /tmp/browser.lock node tools/acct/konto-fenster-test.cjs [Hub-Ordner] [Ordner für Screenshots]
-const fs = require("fs"), path = require("path"), { chromium } = require("playwright"), { serve, UID } = require("./server.cjs");
+const fs = require("fs"), path = require("path"), { chromium } = require("playwright"), { serve, UID, UID2 } = require("./server.cjs");
 const HUB = path.resolve(process.argv[2] || path.join(__dirname, "../..")), SHOTS = process.argv[3] || "", NOTE = "hfh:notiz";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") + msg + (c || more === undefined ? "" : "\n       " + JSON.stringify(more))); if (!c) bad++; };
@@ -13,12 +14,12 @@ let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") 
   // Eine Seite in einem eigenen Browser. user: angemeldet, data: das liegt schon im Speicher
   async function open({ user = false, data = {}, lang = "de", hash = "#wiki/events", size = [1280, 800] } = {}) {
     const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, locale: "de-DE", serviceWorkers: "block", deviceScaleFactor: SHOTS ? 2 : 1 }); c.setDefaultTimeout(8000);
-    if (user) { const tok = ("g" + ++nr).padEnd(40, "x"); await S.session(tok); await c.addCookies([{ name: "hfh_s", value: tok, url: S.origin }]); }
+    const login = async uid => { const tok = ("g" + ++nr).padEnd(40, "x"); await S.session(tok, uid); await c.addCookies([{ name: "hfh_s", value: tok, url: S.origin }]); }; if (user) await login(UID);
     await c.route(u => u.origin !== S.origin, r => r.abort());
     await c.addInitScript(d => { try { if (!localStorage.getItem("hfh:lang")) for (const k in d) localStorage.setItem(k, d[k]); } catch (e) {} }, { "hfh:lang": lang, ...data });
     const p = await c.newPage(); p.on("pageerror", e => errors.push(e.stack || String(e))); await p.goto(S.origin + "/" + hash); await p.waitForFunction(() => window.HFHAccount);
     const text = () => p.$eval("#acct", e => e.classList.contains("on") ? e.textContent : "").catch(() => "");
-    return { p, c, text, btn: () => p.$eval("#acctBtn", b => b.hidden ? "" : b.textContent.trim()).catch(() => ""), says: re => until(async () => re.test(await text())), shot: async n => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, n + ".png") }); } } };
+    return { p, c, text, login, btn: () => p.$eval("#acctBtn", b => b.hidden ? "" : b.textContent.trim()).catch(() => ""), says: re => until(async () => re.test(await text())), shot: async n => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, n + ".png") }); } } };
   }
   const CUT = /gerade nicht erreichbar/, NOT_YET = /noch nicht eingeschaltet/;
 
@@ -57,6 +58,26 @@ let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") 
   { const d = await open({ user: true, size: [390, 800] }); await until(async () => /"t":[1-9]/.test(await d.p.evaluate(() => localStorage.getItem("hfh:acct") || ""))); await d.p.route("**/api/**", r => r.abort());
     await d.p.addInitScript(() => Object.defineProperty(navigator, "onLine", { get: () => false })); await d.p.reload(); await d.p.waitForFunction(() => window.HFHAccount && HFHAccount.on === false); await d.p.evaluate(() => HFHAccount.open());
     const t = await d.text(); ok(/Du bist gerade offline/.test(t) && !await d.p.$('#acct a[href="/status/"]'), "offline: Das Fenster sagt, dass die Verbindung fehlt", t.slice(0, 200)); await d.shot("offline-handy"); await d.c.close(); }
+
+  // ---------- Sicherungen und zwei Konten im selben Browser ----------
+  { S.raw.exec(`DELETE FROM items; DELETE FROM backups; UPDATE users SET rev = 0, sync = NULL`); const synced = d => until(async () => /"t":[1-9]/.test(await d.p.evaluate(() => localStorage.getItem("hfh:acct") || "")));
+    const big = Object.fromEntries([1, 2, 3].map(i => ["hfh:gross" + i, JSON.stringify(String(i).repeat(900000))])), d = await open({ user: true, data: { ...big, [NOTE]: '"früher"' } }); await synced(d);
+    const id = await d.p.evaluate(async data => (await (await fetch("/api/acct/backups", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ label: "Groß", data }) })).json()).id, { ...big, [NOTE]: '"früher"' }), rows = S.raw.prepare(`SELECT COUNT(*) AS n FROM backups`).get().n;
+    await d.p.evaluate(k => { for (const i of [1, 2, 3]) localStorage.removeItem("hfh:gross" + i); localStorage.setItem(k, '"jetzt"'); }, NOTE); await d.p.evaluate(() => HFHAccount.sync()); await d.p.click("#acctBtn"); await d.says(/Groß/); const list = await d.p.$$eval("#acct .bk li", L => L.map(e => e.textContent)); await d.shot("sicherungen");
+    ok(rows > 1 && list.length === 1 && /2[.,]?6\d\d KB/.test(list[0]), "eine Sicherung über 2 MB steht einmal in der Liste, mit ihrer ganzen Größe", [rows, list]);
+    await d.p.click(`#acct [data-a="restore"][data-id="${id}"]`); await d.p.click('#acct [data-a="restore2"]'); ok(await d.says(/Sicherung zurückgeholt/), "zurückgeholt mit einem Klick", (await d.text()).slice(0, 200));
+    const now = await d.p.evaluate(k => [1, 2, 3].map(i => (localStorage.getItem("hfh:gross" + i) || "").length).concat(localStorage.getItem(k)), NOTE); ok(JSON.stringify(now) === '[900002,900002,900002,"\\"früher\\""]' && account(NOTE) === '"früher"' && (account("hfh:gross3") || "").length === 900002, "alles davon ist wieder da, hier und im Konto", now); ok(backups().length > 2 && /Vor dem Zurückholen/.test(backups().at(-1)), "der Stand davor liegt bei den Sicherungen", backups());
+
+    // Im anderen Tab meldet sich jemand anders an, dieses Fenster zeigt noch das erste Konto
+    const there = () => S.raw.prepare(`SELECT id FROM users ORDER BY id`).all().map(u => u.id).join(), all = there(), count = uid => S.raw.prepare(`SELECT COUNT(*) AS n FROM backups WHERE uid = ?`).get(uid).n, before = count(UID); S.raw.prepare(`INSERT INTO backups (uid, t, label, size, data) VALUES (?, 5, 'von Zweit', 20, '{"hfh:notiz":"\\"von Zweit\\""}')`).run(UID2);
+    const alone = () => d.p.evaluate(() => { HFHAccount.__real ||= fetch; window.fetch = (u, o) => /\/(me|sync)/.test(String(u)) ? new Promise(() => {}) : HFHAccount.__real.call(window, u, o); }), back = () => d.p.evaluate(() => { window.fetch = HFHAccount.__real; });   // der Abgleich bemerkt es noch nicht
+    await alone(); await d.login(UID2); await d.p.click('#acct [data-a="del"]'); await d.p.click('#acct [data-a="del2"]'); await sleep(600); ok(there() === all && !/Konto gelöscht/.test(await d.text()), "Löschen im alten Fenster trifft nicht das Konto, das inzwischen angemeldet ist", [there(), (await d.text()).slice(0, 150)]);
+    await back(); await d.p.evaluate(() => dispatchEvent(new Event("online"))); ok(await until(async () => (await d.btn()) === "Zweit" || (await d.p.$("#acct [data-c]")) !== null), "danach zeigt das Fenster das Konto, das wirklich angemeldet ist", [await d.btn(), (await d.text()).slice(0, 150)]);
+    if (await d.p.$('#acct [data-c="acc"]')) await d.p.click('#acct [data-c="acc"]'); await until(async () => /d2234/.test(await d.p.evaluate(() => localStorage.getItem("hfh:acct") || ""))); await d.p.evaluate(() => HFHAccount.open()); ok(await d.says(/Angemeldet als Zweit/) && await d.says(/von Zweit/) && !/Groß/.test(await d.text()), "mit seinen eigenen Sicherungen", (await d.text()).slice(0, 300));
+    ok(count(UID) === before && !S.raw.prepare(`SELECT 1 FROM items WHERE uid = ? AND k LIKE 'hfh:gross%'`).get(UID2), "vom ersten Konto ist nichts hinübergekommen");
+    // Eine Datei laden, während der Dienst nicht antwortet: Es passiert nichts, und das Fenster sagt es
+    S.down = true; const was = await d.p.evaluate(k => localStorage.getItem(k), NOTE); await d.p.setInputFiles('#acct input[type="file"]', { name: "x.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ format: "fly-high-hub-account", data: { [NOTE]: '"aus der Datei"' } })) });
+    ok(await d.says(/Abgleich fehlgeschlagen/) && await d.p.evaluate(k => localStorage.getItem(k), NOTE) === was, "Datei laden ohne Verbindung zum Dienst: nichts wird überschrieben, und das Fenster sagt es", (await d.text()).slice(0, 150)); S.down = false; await d.c.close(); }
 
   ok(!errors.length, "keine Fehler auf der Seite", errors.slice(0, 5));
   await browser.close(); S.close(); console.log(bad ? `\n${bad} Fehler (${((Date.now() - t0) / 1000).toFixed(0)} s)` : `\nalles ok (${((Date.now() - t0) / 1000).toFixed(0)} s)`); process.exit(bad ? 1 : 0);
