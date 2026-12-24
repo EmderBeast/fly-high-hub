@@ -120,13 +120,16 @@ const inList = (list, t) => { const s = t.replace(ENDING, "$1"); return list.inc
 // ("Korai memory tier 5" fragt nach der Memory). Dazu gehören alle Suchformen, die web-regeln.md dem Modell nennt ("<name> CC tier test", "<name> CC potentials
 // why", "<name> peak meta role", "<name> Peak value for Global"), und "best team for Korai WS": sein eigenes Bestteam steht im CC tier test
 // GIVES: "does Shirabu BB give team morale", "what buffs does Yaku give the team" fragt nach seinen Skills, nicht nach einem Team mit ihm (not = dann gilt das Thema nicht)
-// (Bei zwei Namen geht es meist darum, ob sie zusammenpassen: GIVE1 muss dabei stehen. NOTKIT = Partner, Builds, Wertung und "wie spiele ich ihn" haben eigene Einträge)
+// (Bei zwei Namen geht es meist darum, ob sie zusammenpassen: GIVE1 muss dabei stehen. NOTKIT = Partner, Builds und Wertung haben eigene Einträge,
+// BESIDE = "who works best with Shirabu" auch, "does Kita heal with his skills" nicht. HOWQ = "wie spiele ich Lev": seine Karte und sein eigenes Bestteam)
 const GIVE1 = /\b(gives?|gibt|geben|heals?|heilt|buffs?|debuffs?|boosts?|starkt|raises?|increases?|erhoht|shortens?|verkurzt|lowers?|reduces?|senkt|removes?|entfernt)\b/;
-const NOTKIT = /\b(partner\w*|duos?|combos?|combinations?|kombi\w*|synerg\w*|pair\w*|builds?|building|coach\w*|trainer\w*|alternativ\w*|substitute|ersatz\w*|replac\w*|instead|statt|with|without|mit|ohne|neben|next to|strong\w*|stark\w*|good|gut\w*|bad|schlecht\w*|better|besser\w*|best|beste\w*|ratings?|rated|score|meta|viable|useful|brauchbar)\b|\b(how (to|do i|should i|can i)|where (to|do i|should i)|wie|wo) (use|play|put|run|spiele?n?|benutze?n?|nutze?n?|stelle?n?|setze?n?)\b/;
+const NOTKIT = /\b(partner\w*|duos?|combos?|combinations?|kombi\w*|synerg\w*|pair\w*|builds?|building|coach\w*|trainer\w*|alternativ\w*|substitute|ersatz\w*|replac\w*|instead|statt|strong\w*|stark\w*|good|gut\w*|bad|schlecht\w*|better|besser\w*|best|beste\w*|ratings?|rated|score|meta|viable|useful|brauchbar)\b/;
+const BESIDE = (H, q) => [...q.matchAll(/\b(?:with|without|mit|ohne|neben|next to) (?:(?:my|the|mein\w*|dem|der) )?([^\s-]+)/g)].some((m) => H._names.has(bare(H, m[1])));
+const HOWQ = /\b(how (to|do i|should i|can i)|where (to|do i|should i)|wie|wo) (use|play|put|run|spiele?n?|benutze?n?|nutze?n?|stelle?n?|setze?n?)\b/;
 const MORALE = /\bteam ?moral\w*/g, GIVES = { test: (q) => /\b(gives?|gibt|geben|brings?|bringt|heals?|heilt|buffs?|boosts?|starkt|raises?|increases?|erhoht)\b.*\b(teams?|teammates?|mitspielern?)\b/.test(q) || (q.search(MORALE) >= 0 && !TEAMW.test(q.replace(MORALE, ""))) };
 // SETQ = nach dem Potential-Set gefragt ("which set gives Lev the most power"), nicht nach dem Zuspiel ("who sets for Hinata", "what set skill does Kageyama have")
-const SETQ = /\b(which|what|best|good|right|welche[srn]?|beste[srn]?|gute[srn]?|richtige[srn]?) ((cc|peak|potential) )?sets?\b(?! (skill|ult|power|stat|type|buff|value|wert))|\bset bonus\b|\bpotential sets?\b|^((cc|peak) )?sets? (for|fur)\b/;
-const POTQ = new RegExp(SETQ.source + "|\\b(main|sub) ?stats?\\b|\\bcrit\\w* (or|oder|vs|versus)\\b|\\b(or|oder|vs|versus) crit|\\b(need\\w*|brauch\\w*|much|viel|enough|genug)\\b.*\\bcrit"), KITQ = { test: (q) => GIVE1.test(q) && !SETQ.test(q) };
+const SETQ = /\b(which|what|best|good|right|welche[srn]?|beste[srn]?|gute[srn]?|richtige[srn]?) ((cc|peak|potential) )?sets?\b(?! (skill|ult|power|stat|type|buff|value|wert))|\bset bonus\b|\bpotential sets?\b|^(?!.*\b(who|wer)\b).*\bsets? (for|fur)\b/;
+const POTQ = new RegExp(SETQ.source + "|\\b(main|sub) ?stats?\\b|\\bcrit\\w* (or|oder|vs|versus)\\b|\\b(or|oder|vs|versus) crit|\\b(need\\w*|brauch\\w*|much|viel|enough|genug|builds?)\\b.*\\bcrit"), KITQ = { test: (q) => GIVE1.test(q) && !SETQ.test(q) };
 const TOPIC = [
   { word: /^(resonan[cz]\w*|r[1-6]|dupes?|copies|kopien)$/, kind: /^reso$/, rule: /resonance|\br[1-6]\b/ },
   { word: /^(memor(y|ies|ys)|erinnerung(en)?)$/, kind: /^cc-memtest$/, rule: /memor/ },
@@ -420,7 +423,7 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   // Zwei Namen: der Bond, in dem beide stehen, egal in welcher Fassung ("Nishinoya Tanaka bond")
   const shared = new Set(bondQ && several ? H.chunks.filter((c) => c.kind === "bond" && asked.every((a) => c._of.some((t) => words(t).includes(a)))) : []);
   // "how much morale does Shirabu BB give", "does Lev TE work from the bench": Eine Karte ist genannt und kein Thema, das einen eigenen Eintrag hat. Die Antwort steht in ihren Skills
-  const does = asked.length > 0 && !topic.length && !versus && !bondQ && !vs && !NOTKIT.test(q) && (!TEAMW.test(q) || GIVES.test(q)) && (!several || GIVE1.test(q));
+  const howTo = asked.length > 0 && !several && HOWQ.test(q), does = asked.length > 0 && !topic.length && !versus && !bondQ && !vs && !NOTKIT.test(q) && !BESIDE(H, q) && !howTo && (!TEAMW.test(q) || GIVES.test(q)) && (!several || GIVE1.test(q));
   // "was macht Ukai", "best team for Kurosu": nur ein Coach. "Is Receive Boost Hanamaki good": So heißt die Memory im Spiel ("does Kita boost receive" fragt nach dem Skill)
   const coachQ = asked.length > 0 && !H._cards.some((p) => asked.some((a) => p.who.includes(a))), verb = q.match(/\b(?:does|do|can|will|kann)\b(.*)\bboost\b/);
   const boosts = !!verb && words(verb[1]).some((w) => H._names.has(w)), memName = asked.length > 0 && /\b(attack|atk|def|defen[sc]e|offense|power|quick|spike|block|receive|save|set|serve|strength|spirit|awareness|reflex|technique|touch|contact|stats?|dump|stamina|morale) boost\b/.test(q) && !boosts && !/\b(gives?|gibt|geben|event)\b/.test(q);
@@ -453,7 +456,8 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
     // Wortpaare der Frage hintereinander im Titel/Text ("specialty trial", "school bonus")
     for (const p of PH) if (p.has(ci)) sc += 5;
     if (c.kind === "player") sc += topOf && toks.every((t, i) => TH[i].key.has(ci)) ? 9 : 1;
-    if (does && c.kind === "player" && isOne(c.title)) sc += 20;
+    if (does && c.kind === "player" && isOne(c.title)) sc += 26;
+    if (howTo && /^(player|tiertest)$/.test(c.kind) && isOne(baseTitle(c.title))) sc += 14;
     if (coachQ && c.kind === "coach" && asked.some((a) => c._tt.has(a))) { sc += 30; first.add(c); }
     if (boosts && /^(memory|event)$/.test(c.kind)) sc -= 14;
     if (memName && c._for && c._for.some((t) => asked.includes(t))) { sc += 30; first.add(c); }
