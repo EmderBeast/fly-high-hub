@@ -7,6 +7,7 @@ import { readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { fakeD1 } from "../client/d1.mjs";
 import { run, duration, downloadLink, PAGES, TEXT } from "./check.mjs";
+import { fileURLToPath } from "node:url";
 import { forAll } from "../../chat-api/status.js";
 
 const ROOT = new URL("../../", import.meta.url), file = p => readFileSync(new URL(p, ROOT), "utf8"), SHOW = process.argv.includes("--protokoll");
@@ -209,7 +210,7 @@ for (const hand of [false, true]) {
 
 // ---------- als Programm, so wie GitHub es startet ----------
 { reset(); hub.parts.bot = { state: "down", code: "silent", since: Date.now() - HOUR }; const sum = `${tmpdir()}/hfh-status-${process.pid}.md`;   // die Übersicht des Laufs: hier eine eigene Datei, nie die des Test-Laufs
-  const start = (more, args = []) => new Promise(done => { let t = ""; const p = spawn(process.execPath, [new URL("check.mjs", import.meta.url).pathname, ...args], { env: { ...process.env, GITHUB_STEP_SUMMARY: sum, STATUS_PAUSE: "30", ...env(more) } }); p.stdout.on("data", d => t += d); p.stderr.on("data", d => t += d); p.on("close", code => done({ code, t })); });
+  const start = (more, args = []) => new Promise(done => { let t = ""; const p = spawn(process.execPath, [fileURLToPath(new URL("check.mjs", import.meta.url)), ...args], { env: { ...process.env, GITHUB_STEP_SUMMARY: sum, STATUS_PAUSE: "30", ...env(more) } }); p.stdout.on("data", d => t += d); p.stderr.on("data", d => t += d); p.on("close", code => done({ code, t })); });
   let r = await start({ PROBE: "" }); ok(r.code === 0 && titles().join() === "Discord-Bot antwortet nicht" && /Issue #1 angelegt/.test(r.t), "als Programm: Ausfall gemeldet, Ende-Code 0", r); ok(/^- Ausgefallen: Discord-Bot.*\n(- .*\n)*- Issue #1 angelegt/.test(readFileSync(sum, "utf8")), "die Übersicht des Laufs auf GitHub nennt dasselbe"); r = await start({ GITHUB_TOKEN: "falsch" }); ok(r.code === 1, "als Programm: GitHub lehnt ab, Ende-Code 1", r); r = await start({}, ["--nur-sehen"]); ok(r.code === 0 && gh.issues.length === 1, "als Programm: --nur-sehen", r); rmSync(sum, { force: true }); }
 
 // ---------- passt es noch zu den echten Dateien? ----------
