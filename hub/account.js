@@ -431,14 +431,14 @@
       const cur = {}; for (const k of keys) cur[k] = ls.get(k); const now = raw ? to(cur) : cur, later = keys.some(k => cur[k] !== z.own[k] && cur[k] !== z.put[k]);
       // Was dem anderen fehlt, hat er gelöscht oder noch nicht gekannt. Woraus sein Stand entstanden ist, weiß hub/login.js (WAY). Gemeinsam ist der jüngste
       // von unseren, der darin vorkommt. Weiß es niemand (frühere Fassung, Seite ohne Hülle), sagt es der Inhalt: aware = o enthält, was sich von was zu is geändert hat
-      const aware = (o, was, is) => gone(o) || gone(is) ? same(o, is) : same(fuse(base(was), o, is, true).out, o), all = z => [z.knew].concat(z.past), from = way(z.put);
-      const knows = (w, z, o, ago) => w.has(seal(z.own)) || !all(z).some(x => w.has(seal(x))) && (ago > 1000 || aware(o, to(z.knew), to(z.own)));
+      const aware = (o, was, is) => gone(o) || gone(is) ? same(o, is) : same(fuse(base(was), o, is, true).out, o), from = way(z.put), at = way(cur);
+      const knows = (w, z, o, ago) => w.has(seal(z.own)) || !z.past.some(x => w.has(seal(x))) && (ago > 1000 || aware(o, to(z.knew), to(z.own)));
       const add = (z, put) => {
-        const i = all(z).findIndex(o => from.has(seal(o))); let knew = to(all(z)[Math.max(i, 0)]); if (i < 0) for (const o of z.past) { const was = to(o); if (aware(put, was, knew)) break; knew = was; }
+        const i = z.past.findIndex(o => from.has(seal(o))); let knew = to(z.past[Math.max(i, 0)]); if (i < 0) for (const o of z.past.slice(1)) { const was = to(o); if (aware(put, was, knew)) break; knew = was; }
         return join(knew, to(z.own), put, true);
       };
       // Hat danach noch jemand geschrieben, ohne unseren Stand zu kennen, fällt es ihm selbst auf, und er holt ihn nach. Sonst kommt nur dazu, was er nicht kennt
-      if (raw && later && !knows(way(cur), z, now, 0)) continue;
+      if (raw && (later && !knows(at, z, now, 0) || at.has(seal(z.own)) && at.has(seal(z.put)))) continue;
       let put = raw ? to(z.put) : z.put; if (last && !same(put, last.own) && !knows(from, last, put, Date.now() - last.t)) put = add(last, put);
       let out = raw ? add(z, put) : join(to(z.knew), to(z.own), put, true); if (later) out = join(to(z.own), out, now, false);
       if (z.done = write(out, [z.knew, z.put, z.own].concat(last ? last.own : []))) continue;

@@ -92,26 +92,25 @@
   // Der Browser meldet aber jedes Schreiben der Reihe nach, mit dem, was dort vorher wirklich stand. L = was er noch nicht gemeldet hat, knew = unser Stand
   // davor, own = danach, theirs = was ohne uns dort stünde. Haben wir etwas überschrieben, das wir nicht kannten (put), kommt es nach lost. raw: knew und own
   // standen so im Speicher. half: Eine App hat geschrieben, als vom anderen Tab erst einer der beiden Einträge da war. Dann gilt, was sie kennt.
-  // past: frühere Stände, latest: was dieser Tab zuletzt geschrieben hat
+  // past: unsere Stände vor own, der jüngste zuerst. seen: was wir seitdem vom anderen gehört haben. latest: was dieser Tab zuletzt geschrieben hat
   const past = {}, latest = {};
   let first = 0, hears = false; const deaf = () => !hears && first && Date.now() - first > 3000;   // deaf: Dieser Browser meldet nichts. Dann wartet auch niemand darauf
   // Vor jedem Schreiben. Der neue Stand entsteht aus dem, was dasteht (eine App: aus was, das sie kennt), und aus more. → zurücknehmen, falls es nicht ging
   function announce(k, v, more = [], was) {
-    const keys = keysOf(k), here = view(keys), now = Date.now(), e = [k, v, here[k]]; if (here[k] === v || !following) return () => {}; if (deaf()) { sent = {}; return () => {}; }
-    if (keys.length > 1) { if (whole()) good = here; } else if (!/^hfh:acct/.test(k)) trace({ [k]: v }, [was || here].concat(more));
-    let z = sent[keys[0]]; first = first || now;
-    if (!z || now - z.t > 60000 && !z.put && !z.half) {
-      const knew = keys.length > 1 && good || here, P = past[keys[0]] || [];
-      z = sent[keys[0]] = { keys, knew, past: P, theirs: Object.assign({}, here), L: [], log: get(IDS) }; past[keys[0]] = [knew].concat(P).slice(0, (knew[keys[0]] || "").length > 2e5 ? 3 : 12);
-    }
+    const keys = keysOf(k), m = keys[0], here = view(keys), now = Date.now(), e = [k, v, here[k]], one = keys.length < 2 && !/^hfh:acct/.test(k); if (here[k] === v || !following) return () => {}; if (deaf()) { sent = {}; return () => {}; }
+    if (one) trace({ [k]: v }, [was || here].concat(more)); else if (keys.length > 1 && whole()) good = here;
+    let z = sent[m]; first = first || now; const anew = !z || now - z.t > 60000 && !z.put && !z.half, knew = keys.length > 1 && good || here;
+    if (anew) z = sent[m] = { keys, knew, theirs: Object.assign({}, here), seen: [], L: [], log: get(IDS) };
+    if (anew || one) z.past = past[m] = [knew].concat(past[m] || []).slice(0, (knew[m] || "").length > 2e5 ? 3 : 12);
     if (here[k] === z.theirs[k]) z.late = false;
-    latest[keys[0]] = z; z.L.push(e); z.own = Object.assign({}, here, { [k]: v }); z.t = now; return () => { z.L = z.L.filter(x => x !== e); z.own = here; };
+    latest[m] = z; z.L.push(e); z.own = Object.assign({}, here, { [k]: v }); z.t = now; return () => { z.L = z.L.filter(x => x !== e); z.own = here; };
   }
   function hear(e) {
     hears = true; if (e.key === WAY) return learnt(e.newValue); const z = e.key && sent[keysOf(e.key)[0]], own = x => x[0] === e.key && x[1] === e.newValue; if (!z) return;
+    const one = z.keys.length < 2, theirs = v => { z.theirs[e.key] = v; if (one) z.seen.push({ [e.key]: v }); };
     let i = z.L.findIndex(x => own(x) && x[2] === e.oldValue); if (i < 0) i = z.L.findIndex(own);   // hin und zurück gewechselt steht derselbe Text zweimal da
-    if (i < 0) { z.theirs[e.key] = e.newValue; z.late = z.keys.length < 2; return; }   // das war ein anderer
-    if (e.oldValue !== z.L[i][2]) { z.theirs[e.key] = e.oldValue; z.put = Object.assign({}, z.theirs); }
+    if (i < 0) { theirs(e.newValue); z.late = one; return; }   // das war ein anderer
+    if (e.oldValue !== z.L[i][2]) { theirs(e.oldValue); z.put = Object.assign({}, z.theirs); }
     z.L = z.L.filter((x, j) => j > i || x[0] !== e.key); if (!z.L.length) setTimeout(() => clash(z, 5), 100);
   }
   function clash(z, more) {
@@ -119,8 +118,10 @@
     // late: Firefox nennt nicht, was wirklich dort stand. Steht am Ende unseres da, ist weg, was wir seit unserem letzten Schreiben vom anderen gehört haben
     const own = half ? shows(half, z.half0) : z.own, now = view(keys), put = z.put || (half || z.late && keys.every(k => now[k] === own[k])) && z.theirs, other = put && keys.some(k => now[k] !== own[k] && now[k] !== put[k]);
     if (other && keys.length > 1 && !whole() && more) return void setTimeout(() => clash(z, more - 1), 100);
-    delete sent[keys[0]]; if (!put || other && Date.now() - z.t > 60000) return;
-    lost.push({ keys, me: half || apps.cc, raw: !half, knew: half ? z.half0 : z.knew, past: z.past, own, put, log: z.log }); if (self.mend) self.mend();
+    // Bei einzelnen Einträgen weiß es way genau: Es fehlt alles vom anderen, woraus der jetzige Stand und Späteres vom anderen nicht entstanden ist
+    delete sent[keys[0]]; const known = o => from.has(sum(o)), within = (o, x) => way(x).has(sum(o)), S = z.seen.filter(known), L = S.filter((o, i) => !within(o, now) && !S.slice(i + 1).some(x => within(o, x)));
+    if (!L.length && put && !(keys.length < 2 && known(put))) L.push(put); if (Date.now() - z.t > 60000 && other) return;
+    for (const put of L) lost.push({ keys, me: half || apps.cc, raw: !half, knew: half ? z.half0 : z.knew, past: z.past, own, put, log: z.log }); if (L.length && self.mend) self.mend();
   }
   // Ist zu diesem Eintrag (ohne Angabe: zu irgendeinem) noch etwas offen? sure: Nur, wenn schon feststeht, dass etwas fehlt
   const pending = (k, sure) => !deaf() && (k ? [sent[keysOf(k)[0]]] : Object.values(sent)).some(z => z && (!sure && z.L.length || z.put || z.half) && (!k || Date.now() - z.t < 60000));
