@@ -9,7 +9,8 @@
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <!-- Rechtliches (17.12.2026): Datenschutz, Nutzungsbedingungen, Melden. Deutsch/Englisch nach hfh:lang (de = Deutsch, sonst Englisch).
-     Inhalt beim Ändern von Hub, Client, App oder Bot mitpflegen: was wird gespeichert, wohin geht es, wie lange. Stand unten im "upd"-Feld. -->
+     Inhalt beim Ändern von Hub, Client, App oder Bot mitpflegen: was wird gespeichert, wohin geht es, wie lange. Stand unten in UPD.
+     Was zu einem Konto gehört, steht in chat-api/konto.js. tools/acct/export-legal-test.mjs vergleicht beide Sprachen sowie Fristen, Knöpfe und Cookies mit dem Code. -->
 <style>
   :root { color-scheme: dark; --accent:#63d4e2; --hot:#f39a2b; --bg:#0d0d12; --bar:#13131b; --card:#1b1b26; --line:#2c2c40; --fg:#c9c9d6; --dim:#a0a0b2; --on:#fff; }
   * { box-sizing: border-box; }
@@ -35,7 +36,7 @@
   .note { color:var(--dim); font-size:13px; }
   .box { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--hot); border-radius:12px; padding:12px 14px; margin:10px 0; }
   [lang="de"].hide, [lang="en"].hide { display:none; }
-  @media (max-width:600px) { th { white-space:normal; } section { padding:16px; } }
+  @media (max-width:600px) { section { padding:16px; } table, tbody, tr, th, td { display:block; } th { white-space:normal; padding-bottom:0; } td { border-top:0; padding-top:2px; } }   /* am Handy steht der Text unter dem Stichwort */
 </style>
 </head>
 <body>
@@ -46,67 +47,83 @@
 <!-- ===================================================== DEUTSCH ===================================================== -->
 <div lang="de" class="hide">
   <h1>Datenschutz, Regeln &amp; Melden</h1>
-  <p>Fly High Hub ist eine kostenlose Fanseite von Emder zu „Haikyu!! FLY HIGH“. Dazu gehören die Seite <a href="/">fly-high-hub.pages.dev</a>, der HFH Client für Windows, die Android-App „Fly High Hub“, der HFH-Discord-Bot und ein Test-Server. Hier steht, welche Daten dabei anfallen, welche Regeln gelten und wie du Inhalte meldest.</p>
+  <p>Fly High Hub ist eine kostenlose Fanseite von Emder zu „Haikyu!! FLY HIGH“. Dazu gehören die Seite <a href="/">fly-high-hub.pages.dev</a>, der HFH Client für Windows, die Android-App „Fly High Hub“ und der HFH-Discord-Bot. Hier steht, welche Daten dabei anfallen, welche Regeln gelten und wie du Inhalte meldest.</p>
   <nav class="toc"><a href="#privacy">Datenschutz</a><a href="#terms">Nutzungsbedingungen</a><a href="#report">Inhalte melden</a><a href="#contact">Kontakt</a></nav>
 
   <section id="privacy">
     <h2>Datenschutz</h2>
-    <p><b>Kurz:</b> Keine Werbung, kein Tracking über Seiten hinweg, kein Verkauf von Daten. Ohne Login speichern wir nichts, was dich als Person erkennt. Mit Login speichern wir nur, was du selbst hochlädst.</p>
+    <p><b>Kurz:</b> Keine Werbung, kein Tracking über Seiten hinweg, kein Verkauf von Daten. Ohne Login speichern wir weder deinen Namen noch deine Spieler-ID, außer du schickst sie selbst mit, zum Beispiel in einem Match-Mitschnitt aus der App. Mit Login speichern wir, was du selbst einträgst und was die Funktionen brauchen, die du benutzt.</p>
 
     <h3>Ohne Konto</h3>
     <table>
       <tr><th>Seite aufrufen</th><td>Die Seite liegt bei Cloudflare. Cloudflare verarbeitet dabei technisch deine IP-Adresse, um die Seite auszuliefern und Angriffe abzuwehren. Wir selbst speichern keine IP-Adressen.</td></tr>
-      <tr><th>Besucherzählung</th><td>Wir zählen nur Tagessummen (z. B. „Seite Events: 37 Aufrufe, 12 vom Handy, Land DE“ oder „120 von 200 Besuchen öffnen eine zweite Seite“). Keine Cookies, keine IP, keine Kennung pro Person. Wenn dein Browser „Do Not Track“ oder „Global Privacy Control“ sendet, zählen wir gar nicht. Zusätzlich nutzen wir Cloudflare Web Analytics, das ebenfalls ohne Cookies arbeitet.</td></tr>
+      <tr><th>Besucherzählung</th><td>Wir zählen nur Tagessummen (z. B. „Seite Events: 37 Aufrufe“, „vom Handy: 12 Besuche“, „Land DE: 20 Besuche“, „120 von 200 Besuchen öffnen eine zweite Seite“). Keine Cookies, keine IP, keine Kennung pro Person. Dein Browser merkt sich dafür auf deinem Gerät, an welchem Tag du zuletzt da warst, und bis du den Tab schließt, wie viele Seiten du geöffnet hast und mit welcher du angefangen hast. Wenn dein Browser „Do Not Track“ oder „Global Privacy Control“ sendet, zählen wir selbst gar nicht. Zusätzlich nutzen wir Cloudflare Web Analytics, das ebenfalls ohne Cookies arbeitet.</td></tr>
       <tr><th>Meldungen des Browsers</th><td>Lädt eine Seite etwas, das nicht vorgesehen ist, meldet dein Browser das an uns. Wir speichern daraus nur Tageszahlen (z. B. „Seite CC: 3 Mal ein Bild von example.com“) und löschen sie nach 30 Tagen. Keine IP, keine Kennung pro Person, kein Browsername. Für die Obergrenze am Tag nur eine Tageskennung wie beim Web-Chat.</td></tr>
-      <tr><th>Fehler der Dienste</th><td>Antwortet einer unserer Dienste mit einem Fehler, zählen wir ihn für die <a href="/status/">Statusseite</a> (z. B. „Konten: 3 Fehler um 14 Uhr“). Damit ein einzelner Anschluss die Zahl nicht hochtreiben kann, dazu eine Tageskennung wie beim Web-Chat. Die Zahlen löschen wir nach zwei Tagen.</td></tr>
-      <tr><th>Fehler auf einer Seite</th><td>Geht auf einer Seite etwas kaputt, meldet sie uns, was und wo: die Stelle im Programm, die Seite und die Art des Browsers (z. B. „CC-Simulator, Zeile 9, Chrome am Handy“). Wir speichern nur, wie oft das am Tag vorkam. Nichts, was du eingegeben hast, keine IP, keine Kennung pro Person. Mit „Do Not Track“ oder „Global Privacy Control“ wird nichts gemeldet.</td></tr>
-      <tr><th>Einstellungen</th><td>Sprache, Teams, Meine Karten usw. liegen im Speicher deines Browsers (localStorage) auf deinem Gerät. Sie verlassen dein Gerät nur, wenn du dich anmeldest.</td></tr>
+      <tr><th>Fehler der Dienste</th><td>Antwortet einer unserer Dienste mit einem Fehler, zählen wir ihn für die <a href="/status/">Statusseite</a> (z. B. „Konten: 3 Fehler um 9 Uhr“). Damit ein einzelner Anschluss die Zahl nicht hochtreiben kann, dazu eine Tageskennung wie beim Web-Chat. Die Zahlen löschen wir nach zwei Tagen.</td></tr>
+      <tr><th>Fehler auf einer Seite</th><td>Geht auf einer Seite etwas kaputt, meldet sie uns, was und wo: die Stelle im Programm, die Seite und die Art des Browsers (z. B. „CC-Simulator, Zeile 9, Chrome am Handy“). Wir speichern nur, wie oft das am Tag vorkam. Nichts, was du eingegeben hast, keine IP, keine Kennung pro Person. Mit „Do Not Track“ oder „Global Privacy Control“ wird nichts gemeldet. Die App macht es ab Version 2.7.1 genauso, mit dem Bildschirm und ihrer Fassung statt der Seite und des Browsers. In den Einstellungen der App lässt es sich ausschalten.</td></tr>
+      <tr><th>Einstellungen</th><td>Sprache, Teams, Meine Karten usw. liegen im Speicher deines Browsers (localStorage) auf deinem Gerät. Sie verlassen dein Gerät nur, wenn du dich anmeldest oder ein Team teilst.</td></tr>
       <tr><th>Schriften</th><td>Liefern wir selbst aus. Es werden keine Google-Fonts-Server angefragt.</td></tr>
-      <tr><th>Frag den Bot (Web-Chat)</th><td>Deine Frage geht zur Beantwortung an Anthropic (USA), den Anbieter des KI-Modells. Schreib dort keine persönlichen Daten hinein. Für das Tageslimit speichern wir höchstens 2 Tage einen Zähler unter einer Tageskennung. Sie entsteht aus deiner IP-Adresse und einem Zufallswert, den wir am nächsten Tag löschen. Ohne den Zufallswert lässt sich die IP-Adresse nicht mehr daraus berechnen.</td></tr>
-      <tr><th>Teams teilen per Link</th><td>Gespeichert werden das Team und das Bild, das du teilst. Für das Tageslimit nur eine Tageskennung wie beim Web-Chat.</td></tr>
+      <tr><th>Profilbilder</th><td>Die Bilder neben den Namen in der Community und unter Videos holt unser Dienst bei Discord, dein Browser lädt sie vom Hub. Discord erfährt dabei nichts von dir. Nur dein eigenes Bild lädt dein Browser nach dem Login direkt von Discord (cdn.discordapp.com). Discord sieht dabei deine IP-Adresse.</td></tr>
+      <tr><th>„Stimmt nicht?“</th><td>Der Knopf auf den Seiten schickt uns deine Meldung: den Grund, deinen Text und die Stelle, die du markiert hast, dazu Seite, Sprache, Datenstand und Bildschirmgröße. Name und Konto gehen nicht mit, auch wenn du angemeldet bist. E-Mail-Adressen und lange Nummern machen wir unkenntlich, Links zu YouTube und Discord bleiben lesbar. Lesen können die Meldung nur Emder und das Prüfprogramm des Bots. Für das Tageslimit nur eine Tageskennung wie beim Web-Chat.</td></tr>
+      <tr><th>Frag den Bot (Web-Chat)</th><td>Deine Frage geht zusammen mit den letzten Nachrichten im Chat und deinem Bild, falls du eins anhängst, zur Beantwortung an Anthropic (USA), den Anbieter des KI-Modells. Wir speichern davon nichts. Schreib dort keine persönlichen Daten hinein. Für das Tageslimit speichern wir einen Zähler unter einer Tageskennung. Sie entsteht aus deiner IP-Adresse und einem Zufallswert, der jeden Tag neu ist. Zähler und Zufallswert löscht der Hub am nächsten Tag, sobald er wieder etwas zählt. Ohne den Zufallswert lässt sich die IP-Adresse nicht mehr aus der Kennung berechnen.</td></tr>
+      <tr><th>Teams teilen per Link</th><td>Gespeichert werden das Team mit seinem Namen und das Bild, das du teilst. Wer den Link hat, sieht beides. Von wem der Link ist, speichern wir nicht. Für das Tageslimit nur eine Tageskennung wie beim Web-Chat. Soll ein Link wieder weg, schreib uns (siehe <a href="#contact">Kontakt</a>).</td></tr>
     </table>
 
     <h3>Mit Hub-Konto (Login per Discord)</h3>
     <ul>
-      <li><b>Gespeichert:</b> deine Discord-ID, dein Anzeigename, dein Avatar und deine Hub-Daten (Meine Karten, Teams, Einstellungen, Sicherungen). Kein Passwort, keine E-Mail. Den Zugangsschlüssel von Discord verwerfen wir direkt nach dem Login.</li>
-      <li><b>Cookie:</b> ein Login-Cookie (<code>hfh_s</code>), damit du angemeldet bleibst. Er ist technisch nötig und dient nicht der Werbung.</li>
-      <li><b>Community:</b> Beiträge, Kommentare und Vorschläge sind öffentlich, mit deinem Discord-Namen und Avatar. Wenn du „Mein ganzes Konto mitschicken“ anhakst, können andere dein Inventar sehen. Meldungen speichern wir mit Grund und Text. Wer gemeldet hat, wird niemandem gezeigt.</li>
-      <li><b>Löschen und Mitnehmen:</b> Im Konto-Fenster kannst du alles als Datei herunterladen und dein Konto samt Daten löschen. Eigene Beiträge kannst du jederzeit löschen.</li>
+      <li><b>Gespeichert:</b> deine Discord-ID, dein Anzeigename, dein Avatar und deine Hub-Daten (Meine Karten, Teams, Einstellungen, Sicherungen), dazu wann du dich zuerst angemeldet hast und zuletzt da warst. Kein Passwort, keine E-Mail. Den Zugangsschlüssel von Discord verwerfen wir direkt nach dem Login.</li>
+      <li><b>Cookies:</b> ein Login-Cookie (<code>hfh_s</code>), damit du angemeldet bleibst, und während der Anmeldung höchstens 10 Minuten lang ein zweites (<code>hfh_os</code>). Beide sind technisch nötig und dienen nicht der Werbung.</li>
+      <li><b>Community:</b> Beiträge, Kommentare und Vorschläge sind öffentlich, mit deinem Discord-Namen und Avatar. Beim Veröffentlichen ist „Mein ganzes Konto mitschicken“ zuerst angehakt. Dann kann jeder dein Inventar sehen. Willst du das nicht, nimm den Haken weg. Meldungen speichern wir mit Grund und Text. Wer gemeldet hat, wird niemandem gezeigt.</li>
+      <li><b>Liste der Konten:</b> Emder kann eine Liste der Hub-Konten mit Name, Avatar, Beitrittsdatum und letzter Nutzung von Hub und Client sehen, um Meldungen zu bearbeiten und Missbrauch zu sperren.</li>
+      <li><b>Herunterladen:</b> Im Konto-Fenster bekommst du mit „Meine Daten herunterladen“ alles, was zu deinem Konto gespeichert ist, als eine Datei, auch aus Client, App, Chat und Bot. Was andere geschrieben haben und wer dich gemeldet oder blockiert hat, steht nicht darin. In der App lässt sich keine Datei speichern, nimm dafür den Browser.</li>
+      <li><b>Löschen:</b> „Konto löschen“ im selben Fenster löscht dein Konto und alles, was dazugehört, in einem Zug. Klappt das nicht, sagt es dir die Seite, und es ist noch alles da. Mit deinem Konto verschwinden auch die Antworten anderer unter deinen Beiträgen und private Chats bei deinem Gegenüber. Ohne deinen Namen und dein Konto bleiben stehen: deine Vorschläge an Emder und der Name, den du einem Club gegeben hast, wenn noch andere für ihn antreten. Die Zähler für deine Tageslimits verschwinden erst am nächsten Tag, damit die Limits auch gelten, wenn du dich gleich wieder anmeldest. Eigene Beiträge kannst du auch einzeln löschen.</li>
     </ul>
 
     <h3>HFH Client (Windows) und App „Fly High Hub“ (Android)</h3>
+    <p>Der Client liest den Datenverkehr des Spiels auf deinem PC mit, um HUD, Coach und Statistiken zu zeigen. Die App liest auf dem Handy mit, über ein VPN, das nur dort läuft und nur für das Spiel gilt. Das meiste bleibt auf deinem Gerät. Login-Daten für Garena oder dein Spielkonto speichern und senden wir nie.</p>
+
+    <h3>Das schicken Client und App auch ohne Hub-Konto</h3>
     <ul>
-      <li>Der Client liest den Datenverkehr des Spiels auf deinem PC mit, um HUD, Coach und Statistiken zu zeigen. Das meiste bleibt auf deinem PC.</li>
-      <li>Unter deinem Namen hochgeladen wird nur, wenn du den Client mit deinem Hub-Konto verbindest: dein Spielkonto-Stand (Spieler-ID, Name, Karten, Aufstellungen), Team-Coach-Ergebnisse, Bestenlisten-Werte, Profil-Kosmetik, Freundesliste und Status sowie Vorschläge und Berichte aus „Woran liegt's?“, die du im Client abschickst. Du kannst den Client jederzeit wieder vom Hub-Konto trennen. Einzelne Uploads wie der Team Coach haben eigene Schalter.</li>
-      <li>Auch ohne Hub-Konto schickt der Client Daten, aber ohne Namen und Spieler-ID: Matches für den Simulator, „Teams der anderen“ und die Zählung bei neuen Installationen. Dazu kommt, was du selbst abschickst: Vorschläge, Fehlerberichte und „Woran liegt's?“.</li>
-      <li>Simulator verbessern: Nach einem Match schickt der Client Aufstellungen, Karten, Ballwechsel und Ergebnis. Namen, IDs und Club entfernt er vorher auf deinem PC. Das ist ab Werk an, beginnt aber erst, nachdem der Client es dir gezeigt hat. Abschalten kannst du es in den Einstellungen bei „Simulator verbessern helfen“. Sammelst du mit deinem Hub-Konto Punkte dafür, merkt sich der Hub, welche Matches von dir sind.</li>
-      <li>„Teams der anderen“: Teams fremder Spieler aus Match Guess, Peak und Triple Clash schickt der Client ohne Namen, Spieler-ID und Club. Statt der ID kommt nur ein kurzer Hash, aus dem sich niemand zurückrechnen lässt.</li>
-      <li>Android-Kontoarchiv: Mit „Automatisch sichern“ werden deine importierten Spieler, Teams, Ausrüstung und Ressourcen in deinem Hub-Konto gespeichert. Das Archiv enthält die letzten zehn Stände pro Region und Spieler-ID. Ohne Spieler-ID verwendet die App eine zufällige Kennung pro Gerät und Hub-Konto. Die Sicherung lässt sich im Konto ausschalten. Gespeicherte Stände kannst du unter „Alle Mitschnitte“ löschen.</li>
-      <li>Match-Mitschnitte aus der App werden nur nach deiner ausdrücklichen Zustimmung hochgeladen, enthalten nur Match-Pakete (keine Login- oder Kontodaten) und sind nur für Emder sichtbar.</li>
-      <li>Profile im Client: Bio, Bild und Banner sind freiwillig. Du wählst, wer sie sieht: Freunde (ab Werk), alle mit dem Client oder niemand. Ort, Gerät und Kommentare werden aus Bildern entfernt. Danach geht das Bild ohne deinen Namen zur automatischen Prüfung an Anthropic (USA). Ist die Prüfung unsicher oder ist es ein animiertes GIF, schaut Emder es an, bevor andere es sehen.</li>
-      <li>Chat im Client: Nachrichten in „main“ und „help“ können alle mit verbundenem Client lesen, „friends“ nur deine bestätigten Freunde, private Nachrichten nur ihr beide. Öffentliche und Freunde-Nachrichten werden nach 30 Tagen gelöscht, private nach 90 Tagen. Eigene Nachrichten kannst du jederzeit löschen. Private Nachrichten sind nicht Ende-zu-Ende-verschlüsselt. Meldet jemand eine Nachricht, kann Emder diese Nachricht lesen.</li>
-      <li>1v1 im Client: Lädst du einen Freund ein oder nimmst du an, sieht er den Spielstand und das Ergebnis deines Freundschaftsspiels. Gelöscht wird das nach 60 Tagen.</li>
-      <li>Club Wars: Trittst du an, speichern wir für den Monat deine Club-Nummer. In der öffentlichen Rangliste stehen nur Clubname, Platz und Punkte. Deinen Spielernamen und deine Wochenwerte sehen die, die für dieselbe Club-Nummer antreten. Siegt dein Club, bekommst du ein Abzeichen im Profil und auf unserem Discord eine Rolle. Es gibt keine Preise mit Geldwert.</li>
-      <li>Neue Installationen: Damit wir sehen, wo neue Spieler hängen bleiben, zählt der Client einmal je Schritt mit (z. B. „heute 12 Mal zum ersten Mal gestartet, 7 Mal ein Team-Ergebnis“). Wir speichern nur diese Zahlen, je Tag und Tag der Installation: keine Kennung, keinen Namen, keine IP. Abschalten kannst du es in den Einstellungen bei „Simulator verbessern helfen“.</li>
-      <li>Fehlerberichte: Nach einem Fehler oder Absturz bietet der Client einen Bericht an. Er geht nur raus, wenn du ihn abschickst, und du liest ihn vorher. Darin stehen die Art des Fehlers, die Stelle im Programm, Fassung, Windows-Version und Sprache, keine Namen oder IDs. Ab Werk geht er ohne deinen Hub-Namen.</li>
-      <li>„Woran liegt's?“: Erst wenn du den Knopf drückst, geht ein Bericht über den Zustand des Clients an unseren Dienst und von dort an die KI von Anthropic (USA). Namen, Spieler-IDs und Schlüssel werden vorher entfernt. Vor dem ersten Mal siehst du den ganzen Bericht. Wir speichern Frage, Bericht und Antwort 30 Tage, Emder kann sie lesen. Ist der Client mit deinem Hub-Konto verbunden, gehören sie zu deinem Konto, und nach <code>/link</code> kennt der Discord-Bot deinen letzten Bericht.</li>
-      <li>Videos auf der Startseite: Die Vorschaubilder lädt der Client direkt von YouTube (Google, Server i.ytimg.com). Dabei sieht Google deine IP-Adresse, ein Hub-Konto wird nicht übertragen. Ein Video öffnet sich erst, wenn du darauf klickst.</li>
-      <li>Emder kann eine Liste der Hub-Konten mit Name, Avatar, Beitrittsdatum und letzter Client-Nutzung sehen, um Meldungen zu bearbeiten und Missbrauch zu sperren.</li>
-      <li>Login-Daten für Garena oder dein Spielkonto speichern und senden wir nie.</li>
+      <li><b>Matches für den Simulator:</b> Nach Club Contest, Peak Challenge, Triple Clash, Practice Match und Friend Challenge auf Garena gehen Aufstellungen, Karten, Level, Skills, Potentials, Memories, Ballwechsel und Ergebnis beider Teams an den Hub, dazu der Spielserver. Namen, Spieler-IDs, Clubnamen, Chat und Kontodaten werden vorher auf deinem Gerät entfernt. Ein einzelnes Match lässt sich deshalb keiner Person zuordnen und auch nicht auf Wunsch löschen. Nur wenn du damit Punkte sammelst, wissen wir, dass es von dir kam (siehe „Join the rewards“ weiter unten). Das Senden ist ab Werk an. Der Client sendet erst, wenn du den Hinweis dazu beantwortet hast, die App erst nach ihrer Frage. Practice Match und Friend Challenge schickt die App ab Version 2.7.0. Ausschalten kannst du das Senden im Client in den Einstellungen bei „Simulator verbessern helfen“ und in der App unter „Spiel &amp; Konto“ bei „Sim verbessern helfen“.</li>
+      <li><b>Teams der anderen:</b> Teams fremder Spieler aus Match Guess, Peak und Triple Clash schickt der Client ohne Namen, Spieler-ID und Club. Damit derselbe Gegner nur einmal zählt, steht statt der ID ein kurzer Hash dabei, auf den rund 20.000 mögliche Spieler-IDs passen.</li>
+      <li><b>Kosmetik der anderen:</b> Der Client fragt den Hub nach der Kosmetik der Spieler, die du gerade siehst. Dafür schickt er ihre Spieler-IDs. Diese Anfragen speichern wir nicht.</li>
+      <li><b>Neue Installationen:</b> Damit wir sehen, wo neue Spieler hängen bleiben, zählt der Client einmal je Schritt mit (z. B. „heute 12 Mal zum ersten Mal gestartet, 7 Mal ein Team-Ergebnis“). Wir speichern nur diese Zahlen, je Tag und Tag der Installation: keine Kennung, keinen Namen, keine IP. Abschalten kannst du es in den Einstellungen bei „Simulator verbessern helfen“.</li>
+      <li><b>Fehlerberichte:</b> Nach einem Fehler oder Absturz bietet der Client einen Bericht an. Er geht nur raus, wenn du ihn abschickst, und du liest ihn vorher. Darin stehen die Art des Fehlers, die Stelle im Programm, Fassung, Windows-Version und Sprache, keine Namen oder IDs. Ab Werk geht er ohne deinen Hub-Namen.</li>
+      <li><b>„Woran liegt's?“:</b> Erst wenn du den Knopf drückst, geht deine Frage mit einem Bericht über den Zustand des Clients (Version, Einstellungen, Aufstellungen, Auszüge aus dem Protokoll) an den Hub und von dort an die KI von Anthropic (USA). Vor dem ersten Mal siehst du den ganzen Bericht. Was nach Namen, Spieler-IDs, E-Mail-Adressen oder Schlüsseln aussieht, wird vorher herausgenommen. Frage, Bericht und Antwort kann Emder lesen, ohne deinen Namen. Mit Hub-Konto gehören sie zu deinem Konto: Du siehst sie selbst, und nach <code>/link</code> kennt der Bot deinen letzten Bericht. Was älter als 30 Tage ist, löschen wir, sobald der nächste Bericht ankommt.</li>
+      <li><b>Vorschläge und Meldungen,</b> die du im Client schreibst, speichern wir mit Seite, Version und Sprache, mit Hub-Konto auch mit deinem Namen. E-Mail-Adressen und lange Nummern machen wir unkenntlich, Links zu YouTube und Discord bleiben lesbar. Lesen kann sie nur Emder, deine eigenen siehst du mit Hub-Konto auch selbst.</li>
+      <li><b>Match-Mitschnitte aus der App</b> werden nur nach deiner ausdrücklichen Zustimmung hochgeladen und sind nur für Emder sichtbar. Sie enthalten nur Match-Pakete. Darin stehen die Namen beider Spieler, aber keine Login- oder Kontodaten. Von wem ein Mitschnitt kommt, speichern wir nicht. Deshalb steht er nicht in deiner Datei und verschwindet nicht mit deinem Konto. Soll einer weg, schreib uns (siehe <a href="#contact">Kontakt</a>).</li>
+      <li><b>Videos auf der Startseite:</b> Die Vorschaubilder lädt der Client direkt von YouTube (Google, Server i.ytimg.com). Dabei sieht Google deine IP-Adresse, ein Hub-Konto wird nicht übertragen. Ein Video öffnet sich erst, wenn du darauf klickst.</li>
+      <li><b>Status in Discord</b> ist ab Werk aus. Schaltest du ihn ein, zeigt dein Discord-Profil Modus, Spielstand und Dauer des Matches, im Menü den gewählten Server. Der Client gibt das nur an die Discord-App auf deinem PC weiter, der Hub speichert davon nichts.</li>
+    </ul>
+
+    <h3>Das kommt mit verbundenem Hub-Konto dazu</h3>
+    <ul>
+      <li>Mit verbundenem Hub-Konto werden hochgeladen: dein Spielkonto-Stand (Spieler-ID, Name, Karten, Aufstellungen, Diamanten und Tickets, je Spieler-ID die letzten zehn), Team-Coach-Ergebnisse, Bestenlisten-Werte, Profil-Kosmetik, Freundesliste und Status sowie alles, was hier darunter steht. Einzelne Uploads wie der Team Coach haben eigene Schalter. Du kannst den Client jederzeit wieder vom Hub-Konto trennen. Dann kommt nichts Neues dazu. Was schon gespeichert ist, bleibt, bis du es löschst.</li>
+      <li><b>Wer das sieht:</b> Spielername und Kosmetik kann jeder abrufen, der deine Spieler-ID kennt, zum Beispiel weil ihr euch im Spiel begegnet seid. Die Bestenlisten auf der Seite sind öffentlich und zeigen Spielername, Kosmetik und Wert. Dein Status hat einen eigenen Schalter und ist ab Werk aus. Schaltest du ihn ein, sehen nur deine bestätigten Freunde, ob du im Menü oder im Match bist, mit Modus und Spielstand. Nimmst du an der Wochenwertung deines Clubs teil, sehen die Teilnehmer mit derselben Club-Nummer deinen Spielernamen und deinen Wert und, wenn du es freigibst, Aufstellung und Ablauf deines besten Matches.</li>
+      <li><b>„Join the rewards“</b> (Testliste mit Belohnungen) hat einen eigenen Schalter und ist am Anfang an. Der Client fragt dich einmal, bevor das erste Match zählt. Gespeichert werden der Prüfwert jedes Matches, das du dafür schickst, deine Punkte mit den einzelnen Gutschriften und der zuletzt gemeldete Zustand (Mitschnitt, Senden und Belohnungen jeweils an oder aus, Server, Version). So wissen wir, welche Matches von dir kamen. Punkte und Rang stehen mit deinem Discord-Namen auf unserem Discord, dazu gibt es Rollen. Nehmen wir Punkte zurück, schreibt der Bot auch das dort hin und nennt die Betroffenen.</li>
+      <li><b>Android-Kontoarchiv:</b> Mit „Automatisch sichern“ werden deine importierten Spieler, Teams, Ausrüstung und Ressourcen in deinem Hub-Konto gespeichert. Das Archiv enthält die letzten zehn Stände pro Region und Spieler-ID. Ohne Spieler-ID verwendet die App eine zufällige Kennung pro Gerät und Hub-Konto. Die Sicherung lässt sich im Konto ausschalten. Gespeicherte Stände kannst du unter „Alle Mitschnitte“ löschen.</li>
+      <li><b>Erinnerungen per Discord</b> sind ab Werk aus. Schaltest du sie ein, speichern wir die Texte mit Uhrzeit, und der Bot schickt sie dir als Direktnachricht. Schaltest du sie wieder aus, löschen wir sofort alles dazu.</li>
+      <li><b>Profile im Client:</b> Bio, Bild und Banner sind freiwillig. Außerdem zeigt dein Profil dein Beitrittsdatum, deine Abzeichen und deine besten Werte. Die Werte kannst du einzeln ausblenden. Du wählst, wer das alles sieht: Freunde (ab Werk), alle mit dem Client oder niemand. Ort, Gerät und Kommentare werden aus Bildern entfernt. Danach geht das Bild ohne deinen Namen zur automatischen Prüfung an Anthropic (USA). Ist die Prüfung unsicher oder ist es ein animiertes GIF, schaut Emder es an, bevor andere es sehen.</li>
+      <li><b>Chat im Client:</b> Bei deinen Nachrichten stehen dein Discord-Name und dein Avatar. Nachrichten in „main“ und „help“ können alle mit verbundenem Client lesen, „friends“ nur deine bestätigten Freunde, private Nachrichten nur ihr beide. „main“ und „help“ löschen wir nach 30 Tagen, „friends“ und private Nachrichten nach 90 Tagen. Aufgeräumt wird nebenbei, während andere schreiben. Ist wenig los, bleiben alte Nachrichten länger stehen. Eigene Nachrichten kannst du jederzeit löschen. Private Nachrichten sind nicht Ende-zu-Ende-verschlüsselt. Meldet jemand eine Nachricht, kann Emder diese Nachricht lesen.</li>
+      <li><b>1v1 im Client:</b> Lädst du einen Freund ein oder nimmst du an, sieht er den Spielstand und das Ergebnis deines Freundschaftsspiels. Nach 60 Tagen löschen wir das, sobald wieder jemand zu einem 1v1 einlädt.</li>
+      <li><b>Club Wars:</b> Trittst du an, speichern wir deine Club-Nummer für diesen Monat. Der Eintrag bleibt, bis du dein Konto löschst. In der öffentlichen Rangliste stehen keine Spielernamen, nur Clubname, Platz, Punkte, Summe im Club Contest und Zahl der Teilnehmer. Hat ein Club noch keinen Namen, stehen dort die letzten drei Ziffern seiner Nummer. Deinen Spielernamen und deine Wochenwerte sehen die, die für dieselbe Club-Nummer antreten. Siegt dein Club, bekommst du ein Abzeichen im Profil und auf unserem Discord eine Rolle. Es gibt keine Preise mit Geldwert.</li>
     </ul>
 
     <h3>HFH-Discord-Bot</h3>
     <ul>
-      <li>Der Bot liest nur Nachrichten, in denen du ihn erwähnst, die auf ihn antworten, die im Bot-Kanal stehen oder die du ihm privat schickst. Für die Antwort geht der Text an Anthropic (USA).</li>
-      <li>Deine Spieldaten aus dem Client nutzt der Bot nur, wenn du <code>/link</code> eingeschaltet hast. <code>/unlink</code> nimmt das sofort zurück. Vergleiche mit anderen gehen nur, wenn beide zugestimmt haben.</li>
+      <li>Der Bot antwortet, wenn du ihn oder Emder erwähnst, ihm antwortest, im Bot-Kanal oder in #rate-my-team schreibst oder ihm privat schreibst. Für den Zusammenhang liest er dann auch die letzten Nachrichten davor in diesem Kanal mit (Anzeigename und Text, auch von anderen). Das alles geht zur Beantwortung an Anthropic (USA).</li>
+      <li>Frage und Antwort bleiben ohne Namen und Discord-ID im Protokoll auf dem Server des Bots. Das Protokoll ist höchstens 10 MB groß, das Älteste fällt weg. Der Knopf „Wrong?“ unter einer Antwort schickt Frage und Antwort mit deinem Hinweis an Emder, ebenfalls ohne deinen Namen.</li>
+      <li>Deine Spieldaten aus dem Client und deinen letzten Bericht aus „Woran liegt's?“ nutzt der Bot nur, wenn du <code>/link</code> eingeschaltet hast. <code>/unlink</code> nimmt das sofort zurück. Vergleiche mit anderen gehen nur, wenn beide zugestimmt haben.</li>
+      <li>Ohne <code>/link</code> erfährt der Bot vom Hub nur, ob du ein Hub-Konto hast, wie viele Spielstände dort liegen und wie alt der neueste ist, ob du bei Club Wars gewonnen hast und was du selbst einschaltest (Erinnerungen, Punkte, Rangliste). Schaltest du beim Bot etwas ein, ohne ein Hub-Konto zu haben, speichern wir diese Wahl zu deiner Discord-ID.</li>
+      <li>Was der Bot auf Discord geschrieben hat, bleibt dort stehen, auch wenn du dein Hub-Konto löschst.</li>
     </ul>
 
     <h3>Wer Daten für uns verarbeitet</h3>
     <ul>
-      <li><b>Cloudflare</b> (Hosting der Seite, Datenbank, Web Analytics), Server weltweit, auch in den USA.</li>
-      <li><b>Discord</b> (Login, Bot), USA.</li>
+      <li><b>Cloudflare</b> (Hosting der Seite und der Videos, Datenbank, Web Analytics), Server weltweit, auch in den USA.</li>
+      <li><b>Discord</b> (Login, Bot, Profilbilder), USA.</li>
       <li><b>Anthropic</b> (KI für Web-Chat, Bot, Client-Hilfe und Bildprüfung), USA.</li>
-      <li><b>Hetzner</b> (Server für Bot, Client-Downloads und Test-Server), Deutschland.</li>
+      <li><b>Hetzner</b> (Server für Bot, Client-Downloads und Testkonten), Deutschland.</li>
     </ul>
     <p>Für Übermittlungen in die USA stützen sich diese Anbieter auf das EU-US Data Privacy Framework bzw. EU-Standardvertragsklauseln.</p>
 
@@ -114,13 +131,15 @@
     <ul>
       <li>Login, Konto, Uploads aus Client und App, Bot mit <code>/link</code>: deine Einwilligung bzw. die Nutzung der Funktion, die du selbst startest (Art. 6 Abs. 1 lit. a und b DSGVO).</li>
       <li>Auslieferung, Sicherheit, Tageslimits, anonyme Zählung und anonyme Matches aus dem Client: berechtigtes Interesse an einer funktionierenden, sicheren Seite und einem genauen Simulator (Art. 6 Abs. 1 lit. f DSGVO).</li>
-      <li>Gespeichert wird, bis du es löschst oder dein Konto löschst. Limit-Zähler verfallen nach höchstens 2 Tagen, Berichte aus „Woran liegt's?“ nach 30 Tagen, Login-Sitzungen laufen von selbst ab.</li>
+      <li>Was zu deinem Konto gehört, bleibt gespeichert, bis du es oder dein Konto löschst. Von selbst löschen wir nur, was oben eine Frist hat, und Kurzlebiges wie Einladungen, Anmelde-Codes und verschickte Erinnerungen. Einen festen Zeitplan gibt es dafür nicht. Aufgeräumt wird, wenn das nächste Mal jemand dieselbe Funktion benutzt.</li>
+      <li>Eine Anmeldung gilt nicht mehr, wenn du sie 180 Tage lang (Browser) oder 365 Tage lang (Client und App) nicht benutzt.</li>
       <li>Anonyme Matches, „Teams der anderen“ und Tageszahlen gehören zu keiner Person. Wir können sie darum nicht einzeln heraussuchen und behalten sie, solange wir sie brauchen.</li>
+      <li>Geteilte Links, Vorschläge, Meldungen über „Stimmt nicht?“ und Mitschnitte aus der App haben kein Enddatum. Wir löschen sie, wenn du uns den Link schickst oder schreibst, was drinsteht. Bei Vorschlägen, Meldungen über „Stimmt nicht?“, Fragen an „Woran liegt's?“ und Meldungen aus Match Guess bleibt auch die Tageskennung stehen. Ohne den Zufallswert von diesem Tag lässt sich daraus keine IP-Adresse mehr berechnen.</li>
       <li>Für Notfälle bewahrt Cloudflare frühere Stände der Datenbank bis zu 30 Tage auf. So lange steckt auch Gelöschtes noch darin. Wir würden sie nur nutzen, um nach einer Panne Daten wiederherzustellen.</li>
     </ul>
 
     <h3>Deine Rechte</h3>
-    <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch und kannst eine Einwilligung jederzeit widerrufen. Vieles davon geht direkt im Konto-Fenster (Export, Löschen). Für alles andere schreib uns (siehe <a href="#contact">Kontakt</a>). Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
+    <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch und kannst eine Einwilligung jederzeit widerrufen. Vieles davon geht direkt im Konto-Fenster („Meine Daten herunterladen“, „Konto löschen“). Für alles andere schreib uns (siehe <a href="#contact">Kontakt</a>). Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
   </section>
 
   <section id="terms">
@@ -131,11 +150,11 @@
     <h3>Ohne Gewähr</h3>
     <p>Simulator, Tierlisten, Rechner, Coach und Bot sind Schätzungen. Sie können falsch sein. Die Nutzung ist kostenlos und auf eigenes Risiko. Für Schäden haften wir nur bei Vorsatz und grober Fahrlässigkeit sowie nach zwingendem Recht.</p>
 
-    <h3>HFH Client, App und Test-Server</h3>
+    <h3>HFH Client und App</h3>
     <ul>
       <li>Client und App lesen den Datenverkehr des Spiels mit. Funktionen, die im Spiel etwas für dich tun (z. B. Team-Umbau per Skript, Daily-Automatik), musst du selbst einschalten. Das Spiel kann solche Hilfsprogramme verbieten und Konten sperren. Du entscheidest selbst, ob du sie nutzt, und trägst das Risiko.</li>
       <li>Du darfst Client und App privat nutzen. Verändern, weiterverkaufen oder mit Schadcode weitergeben ist nicht erlaubt. Lade sie nur über die offiziellen Links dieser Seite herunter.</li>
-      <li>Der Test-Server ist nur zum Ausprobieren da. Es gibt dort kein Echtgeld, Fortschritt kann jederzeit zurückgesetzt werden und hat keinen Einfluss auf dein echtes Spielkonto.</li>
+      <li>Wo der Client ein Testkonto anbietet, ist es nur zum Ausprobieren da. Es gibt dort kein Echtgeld, Fortschritt kann jederzeit zurückgesetzt werden und hat keinen Einfluss auf dein echtes Spielkonto.</li>
     </ul>
 
     <h3>Regeln für Community, Kommentare und Bot</h3>
@@ -176,67 +195,83 @@
 <!-- ===================================================== ENGLISH ===================================================== -->
 <div lang="en">
   <h1>Privacy, rules &amp; reporting</h1>
-  <p>Fly High Hub is a free fan site by Emder for “Haikyu!! FLY HIGH”. It includes the site <a href="/">fly-high-hub.pages.dev</a>, the HFH Client for Windows, the Android app “Fly High Hub”, the HFH Discord bot and a test server. This page explains what data is involved, which rules apply and how to report content.</p>
+  <p>Fly High Hub is a free fan site by Emder for “Haikyu!! FLY HIGH”. It includes the site <a href="/">fly-high-hub.pages.dev</a>, the HFH Client for Windows, the Android app “Fly High Hub” and the HFH Discord bot. This page explains what data is involved, which rules apply and how to report content.</p>
   <nav class="toc"><a href="#privacy">Privacy</a><a href="#terms">Terms of use</a><a href="#report">Report content</a><a href="#contact">Contact</a></nav>
 
   <section id="privacy-en">
     <h2>Privacy</h2>
-    <p><b>In short:</b> No ads, no cross-site tracking, no selling of data. Without logging in we store nothing that identifies you. With a login we only store what you upload yourself.</p>
+    <p><b>In short:</b> No ads, no cross-site tracking, no selling of data. Without logging in we store neither your name nor your player ID, unless you send them along yourself, for example in a match recording from the app. With a login we store what you enter yourself and what the features you use need.</p>
 
     <h3>Without an account</h3>
     <table>
       <tr><th>Visiting the site</th><td>The site is hosted by Cloudflare. Cloudflare technically processes your IP address to deliver the site and block attacks. We do not store IP addresses ourselves.</td></tr>
-      <tr><th>Visitor count</th><td>We only count daily totals (e.g. “Events page: 37 views, 12 on mobile, country DE” or “120 of 200 visits open a second page”). No cookies, no IP, no per-person ID. If your browser sends “Do Not Track” or “Global Privacy Control”, we don't count at all. We also use Cloudflare Web Analytics, which works without cookies too.</td></tr>
+      <tr><th>Visitor count</th><td>We only count daily totals (e.g. “Events page: 37 views”, “on mobile: 12 visits”, “country DE: 20 visits”, “120 of 200 visits open a second page”). No cookies, no IP, no per-person ID. For this your browser remembers on your device which day you were last here and, until you close the tab, how many pages you have opened and which one you started with. If your browser sends “Do Not Track” or “Global Privacy Control”, we don't count at all ourselves. We also use Cloudflare Web Analytics, which works without cookies too.</td></tr>
       <tr><th>Browser reports</th><td>If a page loads something that isn't planned, your browser reports it to us. We only store daily numbers from this (e.g. “CC page: 3 times an image from example.com”) and delete them after 30 days. No IP, no per-person ID, no browser name. For the daily limit only a daily ID, as in the web chat.</td></tr>
-      <tr><th>Service errors</th><td>If one of our services answers with an error, we count it for the <a href="/status/">status page</a> (e.g. “Accounts: 3 errors at 2 pm”). So that a single connection can't drive the number up, we also use a daily ID, as in the web chat. We delete the numbers after two days.</td></tr>
-      <tr><th>Errors on a page</th><td>If something breaks on a page, the page tells us what and where: the spot in the program, the page and the kind of browser (e.g. “CC simulator, line 9, Chrome on a phone”). We only store how often that happened on a day. Nothing you typed in, no IP, no per-person ID. With “Do Not Track” or “Global Privacy Control”, nothing is reported.</td></tr>
-      <tr><th>Settings</th><td>Language, teams, My cards and so on are kept in your browser's storage (localStorage) on your device. They only leave your device when you log in.</td></tr>
+      <tr><th>Service errors</th><td>If one of our services answers with an error, we count it for the <a href="/status/">status page</a> (e.g. “Accounts: 3 errors at 9 am”). So that a single connection can't drive the number up, we also use a daily ID, as in the web chat. We delete the numbers after two days.</td></tr>
+      <tr><th>Errors on a page</th><td>If something breaks on a page, the page tells us what and where: the spot in the program, the page and the kind of browser (e.g. “CC simulator, line 9, Chrome on a phone”). We only store how often that happened on a day. Nothing you typed in, no IP, no per-person ID. With “Do Not Track” or “Global Privacy Control”, nothing is reported. The app does the same from version 2.7.1 on, with the screen and its own version instead of the page and the browser. You can turn it off in the app's settings.</td></tr>
+      <tr><th>Settings</th><td>Language, teams, My cards and so on are kept in your browser's storage (localStorage) on your device. They only leave your device when you log in or share a team.</td></tr>
       <tr><th>Fonts</th><td>Served by us. No requests go to Google Fonts.</td></tr>
-      <tr><th>Ask the bot (web chat)</th><td>Your question is sent to Anthropic (USA), the provider of the AI model, to answer it. Don't write personal data into it. For the daily limit we keep a counter for at most 2 days under a daily ID. It is made from your IP address and a random value that we delete the next day. Without the random value, the IP address can no longer be worked out from it.</td></tr>
-      <tr><th>Sharing teams by link</th><td>We store the team and the image you share. For the daily limit only a daily ID, as in the web chat.</td></tr>
+      <tr><th>Profile pictures</th><td>Our service gets the pictures next to the names in the community and below videos from Discord, and your browser loads them from the Hub. Discord learns nothing about you this way. Only your own picture is loaded by your browser directly from Discord (cdn.discordapp.com) after login. Discord sees your IP address when this happens.</td></tr>
+      <tr><th>“Wrong?”</th><td>The button on the pages sends us your report: the reason, your text and the passage you marked, plus page, language, data version and screen size. Your name and account are not sent, even if you are logged in. We mask email addresses and long numbers, links to YouTube and Discord stay readable. Only Emder and the bot's checking tool can read the report. For the daily limit only a daily ID, as in the web chat.</td></tr>
+      <tr><th>Ask the bot (web chat)</th><td>To answer it, your question goes to Anthropic (USA), the provider of the AI model, together with the latest messages in the chat and your picture if you attach one. We store none of this. Don't write personal data into it. For the daily limit we store a counter under a daily ID. It is made from your IP address and a random value that is new every day. The Hub deletes the counter and the random value the next day, as soon as it counts something again. Without the random value, the IP address can no longer be worked out from the ID.</td></tr>
+      <tr><th>Sharing teams by link</th><td>We store the team with its name and the image you share. Anyone with the link can see both. We don't store who made the link. For the daily limit only a daily ID, as in the web chat. If you want a link removed, write to us (see <a href="#contact">Contact</a>).</td></tr>
     </table>
 
     <h3>With a Hub account (Discord login)</h3>
     <ul>
-      <li><b>Stored:</b> your Discord ID, display name, avatar and your Hub data (My cards, teams, settings, backups). No password, no email. The Discord access token is discarded right after login.</li>
-      <li><b>Cookie:</b> one login cookie (<code>hfh_s</code>) to keep you logged in. It is technically necessary and not used for advertising.</li>
-      <li><b>Community:</b> posts, comments and suggestions are public, with your Discord name and avatar. If you tick “Send my whole account”, others can see your inventory. Reports are stored with reason and text. Nobody is shown who reported.</li>
-      <li><b>Delete and export:</b> in the account window you can download everything as a file and delete your account with all data. You can delete your own posts at any time.</li>
+      <li><b>Stored:</b> your Discord ID, display name, avatar and your Hub data (My cards, teams, settings, backups), plus when you first logged in and when you were last here. No password, no email. The Discord access token is discarded right after login.</li>
+      <li><b>Cookies:</b> one login cookie (<code>hfh_s</code>) to keep you logged in, and while you log in a second one (<code>hfh_os</code>) for at most 10 minutes. Both are technically necessary and not used for advertising.</li>
+      <li><b>Community:</b> posts, comments and suggestions are public, with your Discord name and avatar. When you publish, “Include my whole account” is ticked at first. Then anyone can see your inventory. Untick it if you don't want that. Reports are stored with reason and text. Nobody is shown who reported.</li>
+      <li><b>List of accounts:</b> Emder can see a list of Hub accounts with name, avatar, date of joining and last use of the Hub and the client, to handle reports and block abuse.</li>
+      <li><b>Download:</b> in the account window, “Download my data” gives you everything that is stored for your account as one file, including data from the client, app, chat and bot. What others wrote and who reported or blocked you is not in it. The app can't save a file, use your browser for this.</li>
+      <li><b>Delete:</b> “Delete account” in the same window deletes your account and everything that belongs to it in one go. If that fails, the page tells you, and everything is still there. Replies by others below your posts and private chats on the other person's side disappear with your account. These stay without your name and account: your feedback to Emder and the name you gave a club, if others still take part for it. The counters for your daily limits only disappear the next day, so that the limits still apply if you log in again right away. You can also delete your own posts one by one.</li>
     </ul>
 
     <h3>HFH Client (Windows) and the “Fly High Hub” app (Android)</h3>
+    <p>The client reads the game's network traffic on your PC to show the HUD, coach and statistics. The app reads it on your phone, through a VPN that only runs there and is only used for the game. Most of it stays on your device. We never store or send login data for Garena or your game account.</p>
+
+    <h3>What the client and app also send without a Hub account</h3>
     <ul>
-      <li>The client reads the game's network traffic on your PC to show the HUD, coach and statistics. Most of it stays on your PC.</li>
-      <li>Uploads under your name only happen when you connect the client to your Hub account: your game account state (player ID, name, cards, lineups), Team Coach results, leaderboard values, profile cosmetics, friends list and status, and feedback and “What's wrong?” reports you send in the client. You can disconnect the client from your Hub account at any time. Some uploads, like the Team Coach, have their own switch.</li>
-      <li>Without a Hub account the client sends data too, but without names and player IDs: matches for the simulator, “Other players' teams” and the count for new installs. In addition there is what you send yourself: feedback, error reports and “What's wrong?”.</li>
-      <li>Help improve the simulator: after a match the client sends lineups, cards, rallies and the result. Names, IDs and club are removed on your PC first. This is on by default, but it only starts after the client has shown it to you. You can switch it off in the settings at “Help improve the simulator”. If you collect points for it with your Hub account, the Hub remembers which matches are yours.</li>
-      <li>“Other players' teams”: teams of other players from Match Guess, Peak and Triple Clash are sent without names, player IDs or club. Instead of the ID only a short hash is sent that cannot be traced back to anyone.</li>
-      <li>Android account archive: When you select “Save automatically”, the Hub saves your imported players, teams, equipment and resources to your account. The archive keeps the last ten captures per region and player ID. If the ID is missing, the app uses a random identifier per device and Hub account. You can turn this off in your account and delete saved entries under “All captures”.</li>
-      <li>Match recordings from the app are only uploaded after your explicit consent, contain only match packets (no login or account data) and are only visible to Emder.</li>
-      <li>Client profiles: your bio, picture and banner are optional. You choose who sees them: friends (default), everyone with the client, or nobody. Location, device and comments are removed from pictures. Then the picture is sent to Anthropic (USA) for an automatic check, without your name. If the check is unsure, or for animated GIFs, Emder looks at it before others can see it.</li>
-      <li>Client chat: messages in “main” and “help” can be read by everyone with a connected client, “friends” only by your confirmed friends, private messages only by the two of you. Public and friends messages are deleted after 30 days, private messages after 90 days. You can delete your own messages at any time. Private messages are not end-to-end encrypted. If someone reports a message, Emder can read that message.</li>
-      <li>Client 1v1: when you invite a friend or accept, that friend sees the score and result of your friend match. This is deleted after 60 days.</li>
-      <li>Club Wars: if you take part, we store your club number for that month. The public ranking only shows club name, place and points. Your player name and weekly scores are visible to those who take part for the same club number. If your club wins, you get a badge in your profile and a role on our Discord. There are no prizes with a money value.</li>
-      <li>New installs: to see where new players get stuck, the client counts each first step once (e.g. “today 12 first starts, 7 team results”). We only store these numbers, per day and day of the install: no ID, no name, no IP. You can switch it off in the settings at “Help improve the simulator”.</li>
-      <li>Error reports: after an error or a crash the client offers a report. It only goes out if you send it, and you read it first. It holds the kind of error, the place in the program, version, Windows version and language, no names or IDs. By default it goes without your Hub name.</li>
-      <li>“What's wrong?”: only when you press the button, a report about the state of the client goes to our service and from there to the AI of Anthropic (USA). Names, player IDs and keys are removed first. Before the first time you see the whole report. We keep the question, report and answer for 30 days, and Emder can read them. If the client is connected to your Hub account, they belong to your account, and after <code>/link</code> the Discord bot knows your latest report.</li>
-      <li>Videos on the start page: the client loads the preview pictures directly from YouTube (Google, server i.ytimg.com). Google sees your IP address when this happens, no Hub account is sent. A video only opens when you click it.</li>
-      <li>Emder can see a list of Hub accounts with name, avatar, date of joining and last client use, to handle reports and block abuse.</li>
-      <li>We never store or send login data for Garena or your game account.</li>
+      <li><b>Matches for the simulator:</b> after Club Contest, Peak Challenge, Triple Clash, Practice Match and Friend Challenge on Garena, the lineups, cards, levels, skills, potentials, memories, rallies and result of both teams are sent to the Hub, plus the game server. Names, player IDs, club names, chat and account data are removed on your device before that. That is why a single match can't be linked to a person and can't be deleted on request either. Only if you collect points with it do we know that it came from you (see “Join the rewards” below). Sending is on by default. The client only sends after you have answered the notice about it, the app only after its question. The app sends Practice Match and Friend Challenge from version 2.7.0 on. You can turn sending off in the client in the settings at “Help improve the simulator” and in the app under “Game &amp; account” at “Help improve the sim”.</li>
+      <li><b>Other players' teams:</b> the client sends teams of other players from Match Guess, Peak and Triple Clash without names, player IDs or club. So that the same opponent only counts once, a short hash is sent instead of the ID, which fits about 20,000 possible player IDs.</li>
+      <li><b>Other players' cosmetics:</b> the client asks the Hub for the cosmetics of the players you are looking at. To do this it sends their player IDs. We don't store these requests.</li>
+      <li><b>New installs:</b> to see where new players get stuck, the client counts each first step once (e.g. “today 12 first starts, 7 team results”). We only store these numbers, per day and day of the install: no ID, no name, no IP. You can switch it off in the settings at “Help improve the simulator”.</li>
+      <li><b>Error reports:</b> after an error or a crash the client offers a report. It only goes out if you send it, and you read it first. It holds the kind of error, the place in the program, version, Windows version and language, no names or IDs. By default it goes without your Hub name.</li>
+      <li><b>“What's wrong?”:</b> only when you press the button, your question goes to the Hub with a report about the state of the client (version, settings, lineups, excerpts from the log), and from there to the AI of Anthropic (USA). Before the first time you see the whole report. What looks like names, player IDs, email addresses or keys is removed first. Emder can read the question, report and answer, without your name. With a Hub account they belong to your account: you can see them yourself, and after <code>/link</code> the bot knows your latest report. We delete what is older than 30 days as soon as the next report arrives.</li>
+      <li><b>Suggestions and reports</b> you write in the client are stored with page, version and language, with a Hub account also with your name. We mask email addresses and long numbers, links to YouTube and Discord stay readable. Only Emder can read them, and with a Hub account you can see your own.</li>
+      <li><b>Match recordings from the app</b> are only uploaded after your explicit consent and are only visible to Emder. They only contain match packets. These include the names of both players, but no login or account data. We don't store who a recording comes from. That is why it is not in your file and does not disappear with your account. If you want one removed, write to us (see <a href="#contact">Contact</a>).</li>
+      <li><b>Videos on the start page:</b> the client loads the preview pictures directly from YouTube (Google, server i.ytimg.com). Google sees your IP address when this happens, no Hub account is sent. A video only opens when you click it.</li>
+      <li><b>Status in Discord</b> is off by default. If you turn it on, your Discord profile shows the mode, score and length of the match, and in the menu the chosen server. The client only passes this on to the Discord app on your PC, the Hub stores none of it.</li>
+    </ul>
+
+    <h3>What a connected Hub account adds</h3>
+    <ul>
+      <li>With a connected Hub account these are uploaded: your game account state (player ID, name, cards, lineups, diamonds and tickets, the last ten per player ID), Team Coach results, leaderboard values, profile cosmetics, friends list and status, and everything listed below. Some uploads, like the Team Coach, have their own switch. You can disconnect the client from your Hub account at any time. Then nothing new is added. What is already stored stays until you delete it.</li>
+      <li><b>Who sees this:</b> anyone who knows your player ID can look up your player name and cosmetics, for example because you met in the game. The leaderboards on the site are public and show player name, cosmetics and value. Your status has its own switch and is off by default. If you turn it on, only your confirmed friends see whether you are in the menu or in a match, with mode and score. If you join the weekly ranking of your club, those who take part with the same club number see your player name and your value and, if you share it, the lineup of your best match and how it went.</li>
+      <li><b>“Join the rewards”</b> (test list with rewards) has its own switch and is on at first. The client asks you once before the first match counts. We store the check value of every match you send for it, your points with each single credit, and the state that was reported last (capture, sending and rewards each on or off, server, version). This is how we know which matches came from you. Points and rank are shown with your Discord name on our Discord, where you also get roles. If we take points back, the bot posts that there too and names the people concerned.</li>
+      <li><b>Android account archive:</b> when you select “Save automatically”, the Hub saves your imported players, teams, equipment and resources to your account. The archive keeps the last ten captures per region and player ID. If the ID is missing, the app uses a random identifier per device and Hub account. You can turn this off in your account. Saved entries can be deleted under “All captures”.</li>
+      <li><b>Reminders via Discord</b> are off by default. If you turn them on, we store the texts with their time, and the bot sends them to you as a direct message. If you turn them off again, we delete all of it immediately.</li>
+      <li><b>Client profiles:</b> your bio, picture and banner are optional. Your profile also shows your date of joining, your badges and your best values. You can hide each of these values. You choose who sees all this: friends (default), everyone with the client, or nobody. Location, device and comments are removed from pictures. Then the picture is sent to Anthropic (USA) for an automatic check, without your name. If the check is unsure, or for animated GIFs, Emder looks at it before others can see it.</li>
+      <li><b>Client chat:</b> your messages show your Discord name and avatar. Messages in “main” and “help” can be read by everyone with a connected client, “friends” only by your confirmed friends, private messages only by the two of you. We delete “main” and “help” after 30 days, “friends” and private messages after 90 days. This happens on the side while others are writing. When there is little activity, old messages stay longer. You can delete your own messages at any time. Private messages are not end-to-end encrypted. If someone reports a message, Emder can read that message.</li>
+      <li><b>Client 1v1:</b> when you invite a friend or accept, that friend sees the score and result of your friend match. After 60 days we delete this as soon as someone sends the next 1v1 invitation.</li>
+      <li><b>Club Wars:</b> if you take part, we store your club number for that month. The entry stays until you delete your account. The public ranking shows no player names, only club name, place, points, total in Club Contest and number of participants. If a club has no name yet, the last three digits of its number are shown instead. Your player name and weekly scores are visible to those who take part for the same club number. If your club wins, you get a badge in your profile and a role on our Discord. There are no prizes with a money value.</li>
     </ul>
 
     <h3>HFH Discord bot</h3>
     <ul>
-      <li>The bot only reads messages that mention it, reply to it, are posted in the bot channel or are sent to it privately. To answer, the text is sent to Anthropic (USA).</li>
-      <li>The bot only uses your game data from the client after you turned on <code>/link</code>. <code>/unlink</code> takes this back immediately. Comparisons with others only work if both agreed.</li>
+      <li>The bot answers when you mention it or Emder, reply to it, write in the bot channel or in #rate-my-team, or message it privately. For context it then also reads the latest messages before that in this channel (display name and text, also from others). To answer, all of this is sent to Anthropic (USA).</li>
+      <li>Question and answer stay in a log on the bot's server, without name and Discord ID. The log is at most 10 MB in size, the oldest entries drop out. The “Wrong?” button below an answer sends question and answer with your note to Emder, also without your name.</li>
+      <li>The bot only uses your game data from the client and your latest report from “What's wrong?” after you turned on <code>/link</code>. <code>/unlink</code> takes this back immediately. Comparisons with others only work if both agreed.</li>
+      <li>Without <code>/link</code> the Hub only tells the bot whether you have a Hub account, how many captures are stored there and how old the newest one is, whether you won in Club Wars, and what you turn on yourself (reminders, points, ranking). If you turn something on with the bot without having a Hub account, we store that choice for your Discord ID.</li>
+      <li>What the bot has written on Discord stays there, even if you delete your Hub account.</li>
     </ul>
 
     <h3>Who processes data for us</h3>
     <ul>
-      <li><b>Cloudflare</b> (site hosting, database, Web Analytics), servers worldwide including the USA.</li>
-      <li><b>Discord</b> (login, bot), USA.</li>
+      <li><b>Cloudflare</b> (hosting of the site and the videos, database, Web Analytics), servers worldwide including the USA.</li>
+      <li><b>Discord</b> (login, bot, profile pictures), USA.</li>
       <li><b>Anthropic</b> (AI for the web chat, bot, client help and picture check), USA.</li>
-      <li><b>Hetzner</b> (server for the bot, client downloads and test server), Germany.</li>
+      <li><b>Hetzner</b> (server for the bot, client downloads and test accounts), Germany.</li>
     </ul>
     <p>For transfers to the USA these providers rely on the EU-US Data Privacy Framework or EU standard contractual clauses.</p>
 
@@ -244,13 +279,15 @@
     <ul>
       <li>Login, account, uploads from client and app, bot with <code>/link</code>: your consent or the use of a feature you start yourself (Art. 6(1)(a) and (b) GDPR).</li>
       <li>Delivery, security, daily limits, anonymous counting and anonymous matches from the client: legitimate interest in a working, secure site and an exact simulator (Art. 6(1)(f) GDPR).</li>
-      <li>Data is kept until you delete it or your account. Limit counters expire after at most 2 days, “What's wrong?” reports after 30 days, login sessions expire on their own.</li>
+      <li>What belongs to your account is kept until you delete it or your account. We delete on our own only what has a time limit above, plus short-lived things like invitations, login codes and reminders that were sent. There is no fixed schedule for this. It happens the next time someone uses the same feature.</li>
+      <li>A login is no longer valid when you don't use it for 180 days (browser) or 365 days (client and app).</li>
       <li>Anonymous matches, “Other players' teams” and daily numbers belong to no person. That is why we cannot look them up one by one. We keep them for as long as we need them.</li>
+      <li>Shared links, suggestions, reports from “Wrong?” and recordings from the app have no end date. We delete them if you send us the link or tell us what is in it. For suggestions, reports from “Wrong?”, questions to “What's wrong?” and reports from Match Guess, the daily ID stays too. Without the random value of that day, no IP address can be worked out from it any more.</li>
       <li>For emergencies, Cloudflare keeps earlier states of the database for up to 30 days. Deleted data is still in there for that long. We would only use them to restore data after a failure.</li>
     </ul>
 
     <h3>Your rights</h3>
-    <p>You have the right to access, rectification, erasure, restriction, data portability and objection, and you can withdraw consent at any time. Much of this works directly in the account window (export, delete). For everything else write to us (see <a href="#contact">Contact</a>). You can also complain to a data protection authority.</p>
+    <p>You have the right to access, rectification, erasure, restriction, data portability and objection, and you can withdraw consent at any time. Much of this works directly in the account window (“Download my data”, “Delete account”). For everything else write to us (see <a href="#contact">Contact</a>). You can also complain to a data protection authority.</p>
   </section>
 
   <section id="terms-en">
@@ -261,11 +298,11 @@
     <h3>No warranty</h3>
     <p>The simulator, tier lists, calculators, coach and bot are estimates. They can be wrong. Use is free and at your own risk. We are only liable for intent and gross negligence and where mandatory law requires it.</p>
 
-    <h3>HFH Client, app and test server</h3>
+    <h3>HFH Client and app</h3>
     <ul>
       <li>The client and app read the game's traffic. Features that act in the game for you (e.g. team rebuild by script, daily automation) must be turned on by you. The game may forbid such tools and ban accounts. You decide whether to use them and you carry that risk.</li>
       <li>You may use the client and app privately. Modifying, reselling or redistributing them with malicious code is not allowed. Only download them through the official links on this site.</li>
-      <li>The test server is only for trying things out. There is no real money there, progress can be reset at any time and has no effect on your real game account.</li>
+      <li>Where the client offers a test account, it is only for trying things out. There is no real money there, progress can be reset at any time and has no effect on your real game account.</li>
     </ul>
 
     <h3>Rules for the community, comments and the bot</h3>
@@ -305,7 +342,7 @@
 </main>
 <script>
 (function () {
-  var UPD = '2026-12-24';
+  var UPD = '2026-12-25';
   var get = function () { try { return localStorage.getItem('hfh:lang'); } catch (e) { return null; } };
   function show(l) {
     var de = l === 'de';

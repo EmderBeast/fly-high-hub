@@ -101,14 +101,16 @@ Answer in the language of the question${question ? "" : ` (empty, so use lang "$
 // ---------- Speichern / Limits (gezählt wird in chat-api/limit.js, vor der Anfrage an die KI) ----------
 export async function store(db, { uid, src, via, report, findings, answer, now }) {
   const [r] = await db.batch([
-    db.prepare(`INSERT INTO client_help (at, uid, src, via, version, lang, question, report, findings, answer, ok) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    // Die KI braucht manchmal über eine Minute. Hat die Person inzwischen ihr Konto gelöscht, wird nichts mehr gespeichert (chat-api/konto.js)
+    db.prepare(`INSERT INTO client_help (at, uid, src, via, version, lang, question, report, findings, answer, ok) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11
+      WHERE ?2 IS NULL OR EXISTS (SELECT 1 FROM users WHERE id = ?2) RETURNING id`)
       .bind(now, uid || null, src, via, String((report.client && report.client.version) || "").slice(0, 20), report.lang || "", report.question || "",
         JSON.stringify(report), JSON.stringify(findings), answer || null, answer ? 1 : 0),
     // aufräumen: alte Einträge weg, je Konto nur die letzten KEEP_USER
     db.prepare(`DELETE FROM client_help WHERE at < ?`).bind(now - KEEP_DAYS * 864e5),
     ...(uid ? [db.prepare(`DELETE FROM client_help WHERE uid = ?1 AND via = ?2 AND id NOT IN (SELECT id FROM client_help WHERE uid = ?1 AND via = ?2 ORDER BY at DESC, id DESC LIMIT ?3)`).bind(uid, via, KEEP_USER)] : [])
   ]);
-  return r.meta.last_row_id;
+  return r.results[0] ? r.results[0].id : null;
 }
 export function limits(env) {
   return { user: Number(env.HELP_PER_USER) || 10, anon: Number(env.HELP_PER_ANON) || 3, day: Number(env.HELP_PER_DAY) || 200 };

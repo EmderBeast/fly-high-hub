@@ -51,6 +51,8 @@ const MAY = [
   ["stat_days", /^SELECT day, k, n FROM stat_days/, "Besucherzahlen, nur für Emder"],
   ["com_posts", /WHERE hidden = 0 ORDER BY created DESC LIMIT/, "in der Reihenfolge des Index bis zum LIMIT, ausgeblendete Beiträge sind selten"]
 ];
+// sucht alles zu einem Konto zusammen: selten, und am Tag höchstens 20-mal (functions/api/acct, exportAll)
+const RARE = /^Konto: (herunterladen|eine (Seite|Datei) herunterladen|löschen)/;
 // ein eindeutiger Index, bei dem jede Spalte feststeht, trifft höchstens eine Zeile
 const single = (index, terms) => { if (!index) return false; const cols = w.all(`PRAGMA index_info("${index}")`), t = w.all(`SELECT tbl_name AS t FROM sqlite_master WHERE name = ?`, index)[0]; return !!t && terms.length === cols.length && terms.every(x => /=\?$/.test(x) && !/[<>]/.test(x)) && w.all(`PRAGMA index_list("${t.t}")`).some(x => x.name === index && x.unique); };
 const seen = new Map(); let name = "";
@@ -60,7 +62,7 @@ const list = F.filter(f => f[0].includes(only)); for (const [n, svc, query, o] o
 const tables = new Set(w.all(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`).map(t => t.name)), values = sql => { let max = 0; for (const m of sql.replace(/'(?:[^']|'')*'|--.*/g, "").matchAll(/\?(\d*)/g)) max = m[1] ? Math.max(max, +m[1]) : max + 1; return max; };
 const used = new Set(), found = new Map(); let n = 0;
 for (const [sql, names] of seen) {
-  if (!/^\s*(SELECT|WITH|INSERT|UPDATE|DELETE)\b/i.test(sql)) continue;
+  if (!/^\s*(SELECT|WITH|INSERT|UPDATE|DELETE)\b/i.test(sql) || [...names].every(x => RARE.test(x))) continue;
   n++; const alias = new Map(), text = sql.replace(/\s+/g, " ").trim(), plan = w.raw.prepare("EXPLAIN QUERY PLAN " + sql).all(...Array(values(sql)).fill(1)).map(p => p.detail);
   for (const m of sql.matchAll(/\b(?:FROM|JOIN|UPDATE|INTO)\s+(\w+)(?:\s+(?:AS\s+)?(\w+))?/gi)) if (tables.has(m[1])) { alias.set(m[1], m[1]); if (m[2]) alias.set(m[2], m[1]); }
   // mit LIMIT am Ende wird nur bis dahin gelesen, wenn der Index schon die richtige Reihenfolge hat (und nicht erst noch aussortiert wird)
