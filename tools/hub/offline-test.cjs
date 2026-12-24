@@ -2,13 +2,17 @@
    - alles, was index.html beim Start lädt, speichert der Service Worker schon beim ersten Besuch; ab dem zweiten geht auch die Startseite ohne Netz auf
    - eine Seite, die noch nie offen war, erklärt sich in der Sprache des Hubs, bietet „Nochmal versuchen“ und den Weg zur Startseite
    - antwortet der Hub wieder, lädt sie von selbst, auch wenn es beim ersten Mal noch nicht klappt
-   - im Rahmen der Hülle liegt kein Lade-Skelett davor, die Leiste bleibt bedienbar, und danach gilt die Adresse oben (Team-Link, Karte, CC-Meta) */
+   - im Rahmen der Hülle liegt kein Lade-Skelett davor, die Leiste bleibt bedienbar, danach lädt nur dieser Rahmen und zeigt, was gemeint war
+     (Team-Link, angepinntes Team, Karte, CC-Meta)
+   - ohne Netz gilt, was zuletzt aus dem Netz kam, nicht der Stand vom Einrichten */
 "use strict";
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, "..", ".."));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff2": "font/woff2" };
+const neuer = new Map();   // Adresse → Inhalt nach einem Update des Hubs
 const server = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
+  if (neuer.has(p)) { r.writeHead(200, { "content-type": TYPES[path.extname(p)] }); return r.end(neuer.get(p)); }
   const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { "content-type": TYPES[path.extname(f).toLowerCase()] || "application/octet-stream", "content-length": fs.statSync(f).size }); fs.createReadStream(f).pipe(r);
 });
@@ -34,8 +38,10 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   if (await warte(erklaert, 2500)) ok(await imRahmen("d.querySelectorAll('a').length") === 0, "fehlt die Startseite selbst noch, steht dort kein Knopf, der nichts tut");
   await p.goto("about:blank"); await c.setOffline(false);
   await p.goto(BASE + "/#wiki/home"); await p.reload(); await warte(start); await p.waitForTimeout(500);   // zweiter Besuch: jetzt läuft alles durch den Service Worker
+  neuer.set("/search/search.js", fs.readFileSync(path.join(ROOT, "search/search.js"), "utf8") + "\nwindow.__neuer = 1;"); await p.reload(); await warte(start); await p.waitForTimeout(300);
   await c.setOffline(true); await p.goto("about:blank"); await p.goto(BASE + "/").catch(() => {});
   ok(await warte(start), "die Startseite geht ohne Netz auf", (await rahmen()).slice(0, 200)); let s;
+  ok(await warte(() => p.evaluate(() => window.__neuer === 1), 2000), "… mit dem Stand, der zuletzt aus dem Netz kam"); neuer.clear();
   // 2. noch nie geöffnete Seite
   await p.goto(BASE + KARTE).catch(() => {}); s = await sicht();
   ok(s.lang === "en" && /offline/i.test(s.h1) && /not saved/.test(s.text) && !/gespeichert/.test(s.text), "unbekannte Seite auf Englisch", JSON.stringify(s).slice(0, 240));
@@ -47,7 +53,7 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   }
   // 3. Netz wieder da
   await p.evaluate(() => { localStorage.setItem("hfh:lang", "en"); localStorage.setItem("hfhtools:lang", "en"); });
-  let nein = 2; await c.route("**/robots.txt", r => (nein-- > 0 ? r.abort() : r.continue()));   // WLAN da, der Hub antwortet erst beim dritten Mal
+  let nein = 2; await c.route("**" + KARTE, r => (r.request().method() === "HEAD" && nein-- > 0 ? r.abort() : r.continue()));   // WLAN da, der Hub antwortet erst beim dritten Mal
   await c.setOffline(false); await p.waitForFunction(() => /Hinata/.test(document.title), null, { timeout: 15000 }).catch(() => {});
   ok(/Hinata/.test(await p.title()), "ist das Netz wieder da, lädt die Seite von selbst", await p.title());
   // 4. im Rahmen der Hülle: kein Lade-Skelett davor, beim nächsten Antippen ein neuer Versuch, mit Netz geht die gewünschte Seite auf
@@ -57,10 +63,11 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   ok(await warte(erklaert), "wieder angetippt: neuer Versuch, danach wieder die Erklärung");
   await p.frames().slice(1).reduce(async (v, f) => (await v) || (/not saved/.test(await f.evaluate(() => document.body.innerText).catch(() => "")) && (await f.click("a"), true)), Promise.resolve(false));
   ok(await warte(start), "„Main page“ im Rahmen führt auf die gespeicherte Startseite, obwohl zuletzt die andere App offen war", p.url());
-  await p.evaluate(() => { location.hash = "#peak/lineup"; }); await warte(erklaert);
+  await p.evaluate(() => { location.hash = "#peak/lineup"; window.__da = 1; }); await warte(erklaert);
   await c.setOffline(false);
   const reiter = () => p.evaluate(() => { const b = document.querySelector("#main iframe.on").contentDocument.querySelector("[data-nav][aria-current=page]"); return b && b.dataset.nav; });
   ok(await warte(async () => !/not saved/.test(await rahmen()) && await reiter() === "match", 15000) && /#peak\/lineup/.test(p.url()), "Netz wieder da: die App lädt von selbst und zeigt die gewünschte Seite", p.url());
+  ok(await p.evaluate(() => window.__da === 1), "die Hülle und die anderen Apps bleiben dabei stehen (offener Chat, laufendes Match)");
   // wer inzwischen woanders ist, bleibt dort, auch wenn der Rahmen im Hintergrund lädt
   await c.setOffline(true); await p.goto(BASE + "/#scan/team").catch(() => {}); await warte(erklaert); await p.evaluate(() => { location.hash = "#wiki/home"; }); await warte(start);
   await c.setOffline(false); await p.waitForTimeout(1500); ok(/#wiki\/home|#home|\/$/.test(p.url()) && await start(), "wer inzwischen eine andere Seite gewählt hat, bleibt dort", p.url());
@@ -71,7 +78,8 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   };
   const quelle = () => p.evaluate(() => document.querySelector("#main iframe.on").src);
   ok(await zurueck("/?team=zTEST#peak/lineup", async () => { await p.evaluate(() => { const k = [...document.querySelectorAll("button")].find(e => /^Reload/.test(e.title || e.getAttribute("aria-label") || e.innerText)); if (k) k.click(); }); await warte(erklaert); }) && /\?team=zTEST/.test(await quelle()), "ein Team-Link für Peak überlebt „Neu laden“ ohne Netz", await quelle());
+  ok(await zurueck("/#peak/meta", async () => { await p.evaluate(() => { localStorage.setItem("hfh:pins", "[]"); const f = document.querySelector("#panel-peak"); f.src = f.getAttribute("src") + "?team=jPIN"; }); await warte(erklaert); }) && /\?team=jPIN/.test(await quelle()), "ein angepinntes Peak-Team auch", await quelle());
   ok(await zurueck("/#cc/meta") && /#cc\/meta/.test(p.url()), "#cc/meta bleibt #cc/meta", p.url());
-  ok(await zurueck("/#cc/potentials/5501", () => p.evaluate(() => { for (const k of Object.keys(sessionStorage)) if (/open$/.test(k)) { try { const o = JSON.parse(sessionStorage[k]); if (o && o.t) { o.t -= 120000; sessionStorage[k] = JSON.stringify(o); } } catch (e) {} } })) && await warte(() => imRahmen("!!d.querySelector('.card.open[data-id=\"5501\"], .card[open][data-id=\"5501\"], .card[data-id=\"5501\"] .body')")), "ein Link auf eine Karte öffnet sie auch nach zwei Minuten ohne Netz", p.url());
+  ok(await zurueck("/#cc/potentials/5501", () => p.evaluate(() => { const [id, t] = sessionStorage["hfhpot:open"].split("|"); sessionStorage["hfhpot:open"] = id + "|" + (t - 120000); })) && await warte(() => imRahmen("!!d.querySelector('.card.open[data-id=\"5501\"]')")), "ein Link auf eine Karte öffnet sie auch nach zwei Minuten ohne Netz", p.url());
   await b.close(); server.close(); console.log(bad ? `\n${bad} Prüfung(en) rot` : "\nalles ok"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
