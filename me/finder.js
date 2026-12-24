@@ -97,17 +97,19 @@
     if (w.length) L.push(T('Das würde fehlen: ', 'What you would lose: ') + w.map(o => `${name(o[0])} −${A.pc(-o[1] * 100)}`).join(', ') + ' ' + T('(bestes gemessenes Team ohne diese Karte).', '(best measured team without that card).'));
     return L.length ? `<ul class="fgrund">${L.map(t => `<li>${t}</li>`).join('')}</ul>` : '';
   }
+  // Reichen die Karten für ein ganzes Team?
+  const genug = () => { const f = [...K.O].filter(id => A.card(id)[2] !== 'Li').length; return f >= 7 && K.O.size > f; };
   const zeug = e => !(e.zeug || []).length ? '' : `<details class="more fzeug"><summary>${T('Potentials und Memorys', 'Potentials and memories')}</summary><p class="small muted">${T('Eigene Werte stehen drin, wo dein Konto bekannt ist. Bei allen anderen steht, womit die Karte in starken Teams am besten spielt.', 'Your own values where your account is known. For all others: what the card plays best with in strong teams.')}</p>
     <div class="ftab">${e.zeug.map(z => `<div><b>${name(z.id)}</b><span>${esc(z.sets || '–')}</span><span>${esc(z.mem || T('ohne Memory', 'no memory'))}</span></div>`).join('')}</div></details>`;
   function malen() {
     if (!ort || !ort.isConnected) return;
-    const w = woche(), b = wahl(), e = ((mem()[K.reg] || {})[b[0]]) || null, neu = e && e.sig !== zeichen(stand()), felder = [...K.O].filter(id => A.card(id)[2] !== 'Li').length, li = K.O.size - felder;
+    const w = woche(), b = wahl(), e = ((mem()[K.reg] || {})[b[0]]) || null, neu = e && e.sig !== zeichen(stand());
     const kopf = `<div class="row fkopf"><b>${w && w.b === b ? T(`Diese Woche: ${esc(w.schule)}`, `This week: ${esc(w.schule)}`) + ` <span class="muted">(${Gross(b)})</span>` : T(`Gegen ${Gross(b)}`, `Against ${Gross(b)}`)}</b><span class="sp"></span>${seg(b, w)}</div>`;
     let h = '';
     if (lauf) {
       h = `<div class="fbar" role="progressbar" aria-label="${T('Fortschritt', 'Progress')}"><i></i></div><p class="small muted" data-ftext aria-live="polite">${T('Lädt den Simulator …', 'Loading the simulator …')}</p><div data-fteam></div>
         <div class="row"><button type="button" class="btn sm" data-fstop="1">${T('Reicht mir, nimm das beste bisher', 'Good enough, take the best so far')}</button><button type="button" class="btn sm" data-fstop="2">${T('Abbrechen', 'Cancel')}</button></div>`;
-    } else if (felder < 7 || !li) h = `<p>${T('Für ein ganzes Team braucht die Suche mindestens sieben Spieler und einen Libero. Trag auch deine SR- und R-Karten ein, sie zählen für den Konter-Bonus.', 'For a full team the search needs at least seven players and a libero. Add your SR and R cards too, they count for the counter bonus.')}</p><div class="row"><button type="button" class="btn pri" data-go="#scan/account">${T('Karten eintragen', 'Add cards')}</button></div>`;
+    } else if (!genug()) h = `<p>${T('Für ein ganzes Team braucht die Suche mindestens sieben Spieler und einen Libero. Trag auch deine SR- und R-Karten ein, sie zählen für den Konter-Bonus.', 'For a full team the search needs at least seven players and a libero. Add your SR and R cards too, they count for the counter bonus.')}</p><div class="row"><button type="button" class="btn pri" data-go="#scan/account">${T('Karten eintragen', 'Add cards')}</button></div>`;
     else if (e) {
       const x = e.x;
       h = `<div class="row"><div><div class="big">${mio(e.punkte)}</div><div class="small muted">${T('Punkte im Schnitt', 'points on average')}, ${HFHGenau.html.avg({ n: e.n, pct: e.genau })}</div></div><span class="sp"></span><button type="button" class="btn pri" data-fcc="1">▶ ${T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
@@ -149,13 +151,14 @@
   function abbrechen() { const l = lauf; lauf = null; l.weg = true; if (l.pool) l.pool.ende(); malen(); }
   window.HFHMeFinder = {
     probe: null,   // {matches} für die Prüfung (tools/me/finder-test.cjs)
+    los: false,    // true: beim nächsten zeig() gleich suchen (me/start.js: gerade die Karten eingetragen)
     // konto = {reg, O (Set der eigenen Karten), sicher (nur die eingetragenen, ohne „N- und R-Karten zählen als vorhanden“: so zählt der Simulator die
     // Sammlungs-Bonds), sk (Map Karte -> Summe der Skill-Stufen)}
     zeig(el, app, konto) {
+      if (!el) { if (lauf) abbrechen(); ort = null; return; }
       A = app; ort = el; const alt = K; K = konto; if (alt && alt.reg !== K.reg) { gegner = null; if (lauf) abbrechen(); }
-      if (!el) return;
       el.addEventListener('click', klick); el.addEventListener('change', x => { if (x.target.matches('[data-fart]')) { merken(m => { m.art = x.target.value; }); malen(); } });
-      malen();
+      malen(); if (window.HFHMeFinder.los) { window.HFHMeFinder.los = false; if (genug()) suchen(); }
     }
   };
 })();

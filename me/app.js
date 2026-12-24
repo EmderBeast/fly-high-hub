@@ -95,15 +95,9 @@
     const head1 = `<header class="hero"><h1>${T('Für dich', 'For you')}</h1><p>${T('Dein bestes Team aus den Karten, die du hast, und was du als Nächstes tun kannst.', 'Your best team from the cards you own, and what to do next.')}</p></header>`;
     const srcTxt = [src.mine.size ? T(`${src.mine.size} aus „Meine Karten“`, `${src.mine.size} from “My cards”`) : '', src.cc.size ? T(`${src.cc.size} aus „Mein Account“ im CC-Simulator`, `${src.cc.size} from “My account” in the CC simulator`) : ''].filter(Boolean).join(' · ');
     const imp = importBox();
-    if (!n) {
-      el.innerHTML = head1 + imp + `<div class="box hi"><h2 style="margin-top:0">${T('Erst deine Karten eintragen', 'First add your cards')}</h2>
-        <p>${T('Die Seite weiß noch nicht, welche Karten du hast. Drei Wege, der schnellste zuerst:', 'The page doesn’t know your cards yet. Three ways, fastest first:')}</p>
-        <ol><li>${T('<b>HFH Client</b> oder <b>Android-App</b>: liest dein Konto beim Login und trägt alles ein.', '<b>HFH Client</b> or <b>Android app</b>: reads your account at login and fills in everything.')}</li>
-        <li>${T('<b>Meine Karten</b>: Karten antippen oder einen Screenshot der Sammlung hochladen.', '<b>My cards</b>: tap your cards or upload a screenshot of your collection.')}</li>
-        <li>${T('<b>Mein Account</b> im CC-Simulator, falls du dort schon Spieler eingestellt hast.', '<b>My account</b> in the CC simulator, if you already set up players there.')}</li></ol>
-        <div class="row"><button type="button" class="btn pri" data-go="#scan/account">🗂️ ${T('Meine Karten öffnen', 'Open My cards')}</button><button type="button" class="btn" data-go="#scan/app">📱 ${T('App: Konto aus dem Spiel', 'App: account from the game')}</button></div></div>`;
-      return;
-    }
+    // Noch keine Karten: drei Fragen statt einer Anleitung (me/start.js). Danach, oder wenn die Karten inzwischen per Screenshot oder Konto kamen, sucht die Seite gleich los
+    if (!n) { el._plan = null; HFHMeFinder.zeig(null); HFHMeStart.zeig(el, A); return; }
+    if (P.start) { delete P.start; saveP(); HFHMeFinder.los = true; }
     const pk = plaene(reg, O), cp = pk.cc;
     let tz = '';
     try {
@@ -681,6 +675,7 @@
   const mod = () => MODS.find(m => m.id === cur);
   document.addEventListener('click', e => {
     const m = mod(); if (m && m.click && m.click(A, e)) return;
+    if (cur === 'for-you' && HFHMeStart.klick(A, e)) return;
     if (e.target.closest('[data-club-region]') && !lbWeek) lbWeek = 'now';
     const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
     const rg = e.target.closest('[data-reg]'); if (rg) { P.reg = rg.dataset.reg; saveP(); PAGES[cur](); return; }
@@ -706,6 +701,7 @@
   });
   document.addEventListener('change', e => {
     const m = mod(); if (m && m.change && m.change(A, e)) return;
+    if (cur === 'for-you' && HFHMeStart.tippt(A, e)) return;
     if (e.target.id === 'clubAccount') {
       clubChoice[P.reg === 'jp' ? 'jp' : 'gl'] = e.target.value;
       return renderLb();
