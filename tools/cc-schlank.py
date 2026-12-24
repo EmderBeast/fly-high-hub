@@ -83,49 +83,61 @@ LOADER = r"""// cc-schlank (tools/cc-schlank.py): parts that are not needed at t
 // "Soon in Global") with that view, the X_ parts with their pages and windows (tools/cc_kapitel.py) or ahead of time while the page is idle.
 // HFH.lazy(key) -> Promise; a failed download can be tried again. HFH.part(key): is there such a file? HFH.need(keys, again, box, head, off): true when
 // all of them are there; else it loads them, shows a note (in box, below head; without box over the page; head 'still': no note) and then calls again();
-// off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed.
+// off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
+// ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
+// wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
 HFH.lazy = (function () { const files = {%(files)s}, jobs = {};
   // the file is gone (404): since this page was opened a newer one went online, with new file names (e.old: load the page again)
-  const fail = (k, status) => { const e = new Error('load ' + k); e.old = status === 404; throw e; };
-  const js = (k, low) => new Promise((ok, no) => { const s = document.createElement('script'); if (low) s.fetchPriority = 'low'; s.src = files[k]; s.onload = ok;
-    s.onerror = () => { s.remove(); fetch(files[k], {method: 'HEAD', cache: 'no-store'}).then(r => r.status, () => 0).then(n => fail(k, n)).catch(no); }; document.head.appendChild(s); });
+  const get = (k, o) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404; throw e; });
+  // a script: fetched first (that says why it fails and can be stopped), then run from the browser's cache
+  const js = k => new Promise((ok, no) => { const s = document.createElement('script'); s.src = files[k]; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('load ' + k)); }; document.head.appendChild(s); });
   // code of ui.js and the rest of the style sheet: text that belongs to exactly this page
-  const text = (k, low) => fetch(files[k], low ? {priority: 'low'} : {}).then(r => r.ok ? r.text() : fail(k, r.status)).then(t => { put[k](t); HFH[k] = 1; });
   const put = {X_UI: t => HFH.uiLoad(t + '//# sourceURL=' + files.X_UI), X_CSS: t => { const x = t.split(/\/\*~X_CSS\.(\d+)~\*\//), o = {}, st = [...document.querySelectorAll('style')].find(e => e.textContent.includes('/*~X_' + 'CSS.1~'));
     for (let i = 1; i < x.length; i += 2) o[x[i]] = x[i + 1]; if (st) st.textContent = st.textContent.replace(/\/\*~X_CSS\.(\d+)~\*\//g, (m, n) => o[n]); }}; // the full text again, in the old order
   HFH.part = k => !!files[k];
-  return (k, low) => HFH[k] ? Promise.resolve(HFH[k]) : jobs[k] || (jobs[k] = (put[k] ? text : js)(k, low).then(() => { if (!HFH[k]) throw new Error('load ' + k); return HFH[k]; }).catch(e => { delete jobs[k]; throw e; })); })();
+  return (k, low, anew) => { // anew: the network hangs, stop the running download and start another one; whoever waits for the old one gets the new one
+    const old = jobs[k]; if (HFH[k]) return Promise.resolve(HFH[k]); if (old && !(anew && old.stop)) return old.p;
+    const c = new AbortController(), j = jobs[k] = {stop: () => c.abort()}; if (old) old.stop();
+    return j.p = get(k, Object.assign({signal: c.signal}, low ? {priority: 'low'} : {})).then(t => { j.stop = null; if (put[k]) { put[k](t); HFH[k] = 1; } else return js(k); })
+      .then(() => { if (!HFH[k]) throw new Error('load ' + k); return HFH[k]; }).catch(e => { const now = jobs[k]; if (now && now !== j) return now.p; delete jobs[k]; throw e; }); }; })();
 HFH.need = (function () {
-  const T = {en: ['Loading …', 'That did not load. Check your connection.', 'Try again', 'Close', 'A newer version of this page is online.', 'Reload the page'],
-    de: ['Lädt …', 'Das hat nicht geklappt. Prüf deine Verbindung.', 'Nochmal versuchen', 'Schließen', 'Von dieser Seite gibt es eine neue Fassung.', 'Seite neu laden'],
-    es: ['Cargando …', 'No se pudo cargar. Revisa tu conexión.', 'Intentar de nuevo', 'Cerrar', 'Hay una versión nueva de esta página.', 'Recargar la página'],
-    fr: ['Chargement …', 'Le chargement a échoué. Vérifie ta connexion.', 'Réessayer', 'Fermer', 'Une nouvelle version de cette page est en ligne.', 'Recharger la page'],
-    pt: ['Carregando …', 'Não foi possível carregar. Verifique sua conexão.', 'Tentar de novo', 'Fechar', 'Há uma nova versão desta página.', 'Recarregar a página']};
+  const T = {en: ['Loading …', 'That did not load. Check your connection.', 'Try again', 'Close', 'A newer version of this page is online.', 'Reload the page', 'This is taking a while …'],
+    de: ['Lädt …', 'Das hat nicht geklappt. Prüf deine Verbindung.', 'Nochmal versuchen', 'Schließen', 'Von dieser Seite gibt es eine neue Fassung.', 'Seite neu laden', 'Das dauert gerade lange …'],
+    es: ['Cargando …', 'No se pudo cargar. Revisa tu conexión.', 'Intentar de nuevo', 'Cerrar', 'Hay una versión nueva de esta página.', 'Recargar la página', 'Está tardando un poco …'],
+    fr: ['Chargement …', 'Le chargement a échoué. Vérifie ta connexion.', 'Réessayer', 'Fermer', 'Une nouvelle version de cette page est en ligne.', 'Recharger la page', 'Cela prend un peu de temps …'],
+    pt: ['Carregando …', 'Não foi possível carregar. Verifique sua conexão.', 'Tentar de novo', 'Fechar', 'Há uma nova versão desta página.', 'Recarregar a página', 'Está demorando um pouco …']};
   const CSS = '.hfh-lz{display:grid;place-content:center;justify-items:center;gap:12px;min-height:60vh;padding:24px;text-align:center;color:var(--ink-2,#c9c9d4);font-size:15px}.hfh-lz p{margin:0}'
     + '.hfh-lz i{width:28px;height:28px;border-radius:50%%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--accent,#63d4e2);animation:hfh-lz .8s linear infinite}@keyframes hfh-lz{to{transform:rotate(1turn)}}'
     + '.hfh-lzw{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(6,12,20,.55);outline:none;animation:hfh-lzw .15s .12s both}@keyframes hfh-lzw{from{opacity:0}}'
     + '.hfh-lzw .hfh-lz{position:relative;min-height:0;min-width:220px;max-width:min(340px,86vw);padding:26px 40px;border-radius:14px;border:1px solid var(--line,#34343f);background:var(--surface,#1b1b21)}'
     + '.hfh-lzw .hfh-lzx{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:inherit;font-size:22px;cursor:pointer}@media (prefers-reduced-motion:reduce){.hfh-lz i{animation-duration:2.4s}.hfh-lzw{animation:none}}';
+  const SLOW = 20000; // after so many milliseconds without an answer the note says so and offers another try
   let shut = null; // closes the note over the page: there is one at a time, the last wish counts
-  return (keys, again, box, head, off) => {
+  const need = (keys, again, box, head, off, own) => {
     const miss = keys.filter(k => HFH.part(k) && !HFH[k]); if (!miss.length) return true;
     // wait for all of them before saying that one failed, so that "Try again" starts every download anew
-    const load = () => Promise.allSettled(miss.map(k => HFH.lazy(k))).then(l => { const e = l.filter(x => x.reason).map(x => x.reason); if (e.length) throw e.find(x => x.old) || e[0]; });
-    if (head === 'still') { load().then(again, off || (() => {})); return false; }
+    const load = anew => Promise.allSettled(miss.map(k => HFH.lazy(k, false, anew))).then(l => { const e = l.filter(x => x.reason).map(x => x.reason); if (e.length) throw e.find(x => x.old) || e[0]; });
+    if (head === 'still') { let open = true; const end = f => { if (open) { open = false; clearTimeout(z); if (f) f(); } }, z = off && setTimeout(() => end(off), SLOW); load().then(() => end(again), () => end(off)); return false; }
     if (!document.getElementById('hfh-lz')) { const s = document.createElement('style'); s.id = 'hfh-lz'; s.textContent = CSS; document.head.appendChild(s); }
-    const t = T[HFH.LANG] || T.en, el = document.createElement('div'); el.className = 'hfh-lz'; el.setAttribute('role', 'status'); el.setAttribute('data-noi18n', '');
-    let done = again;
-    const say = (html, f) => { el.innerHTML = html; const b = el.querySelector('.btn'); if (b) b.addEventListener('click', f);
-      if (!box) { const x = document.createElement('button'); x.type = 'button'; x.className = 'hfh-lzx'; x.setAttribute('aria-label', t[3]); x.textContent = '×'; x.addEventListener('click', () => shut(true)); el.appendChild(x); if (b) b.focus(); } };
-    const go = () => { say(`<i aria-hidden="true"></i><p>${t[0]}</p>`); load().then(() => { if (el.isConnected) done(); }, e => { if (!el.isConnected) return; if (head === 'soft') shut(true); else if (e.old) say(`<p>${t[4]}</p><button type="button" class="btn">${t[5]}</button>`, () => location.reload()); else say(`<p>${t[1]}</p><button type="button" class="btn">${t[2]}</button>`, go); }); };
+    const t = T[HFH.LANG] || T.en, el = document.createElement('div'), spin = '<i aria-hidden="true"></i>'; el.className = 'hfh-lz'; el.setAttribute('role', 'status'); el.setAttribute('data-noi18n', '');
+    let done = again, run = 0, failed = false;
+    const say = (html, btn, f) => { el.innerHTML = html + (btn ? `<button type="button" class="btn">${btn}</button>` : ''); const b = el.querySelector('.btn'); if (b) b.addEventListener('click', f);
+      if (!box) { const x = document.createElement('button'); x.type = 'button'; x.className = 'hfh-lzx'; x.setAttribute('aria-label', t[3]); x.textContent = '×'; x.addEventListener('click', () => shut(true)); el.appendChild(x); (b || w).focus({preventScroll: true}); } }; // Escape is heard as long as the focus is in the note
+    const go = anew => { const n = ++run, here = f => e => { clearTimeout(z); if (n === run && el.isConnected) f(e); }; failed = false; say(`${spin}<p>${t[0]}</p>`); // here: only the newest try counts, and only while the note is there
+      const z = setTimeout(here(() => say(`${spin}<p>${t[6]}</p>`, t[2], () => go(true))), SLOW);
+      load(anew).then(here(() => done()), here(e => { if (head === 'soft') { shut(true); return; } failed = true; if (e.old) say(`<p>${t[4]}</p>`, t[5], () => location.reload()); else say(`<p>${t[1]}</p>`, t[2], () => go()); })); };
     if (box) { box.innerHTML = head || ''; box.appendChild(el); go(); return false; }
     if (shut) shut();
     const w = document.createElement('div'), prev = document.activeElement; w.className = 'hfh-lzw'; w.tabIndex = -1; w.appendChild(el);
-    shut = user => { shut = null; w.remove(); if (prev && prev.isConnected) prev.focus({preventScroll: true}); if (user && off) off(); };
+    w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', t[0]); // a window like the others: the Back key closes it, Tab stays inside
+    shut = user => { shut = null; w.remove(); if (prev && prev.isConnected) prev.focus({preventScroll: true}); if (user && off) off(); }; shut.own = own;
     done = () => { shut(); again(); };
-    w.addEventListener('click', e => { if (e.target === w) shut(true); }); w.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(true); } });
-    document.body.appendChild(w); w.focus({preventScroll: true}); go(); return false;
-  }; })();
+    // a tap beside the note closes it only once it says that loading failed: before that it is the second tap of someone in a hurry
+    w.addEventListener('click', e => { if (e.target === w && failed) shut(true); }); w.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(true); } });
+    document.body.appendChild(w); go(); return false;
+  };
+  need.close = own => { if (shut && shut.own === own) shut(); };
+  return need; })();
 %(extra)s// ahead of time: once the page stands, one after the other whenever the browser has nothing to do (so they are there offline too); not with the data saver on
 window.addEventListener('load', () => setTimeout(() => { const c = navigator.connection, q = [%(ahead)s], idle = window.requestIdleCallback ? f => requestIdleCallback(f, {timeout: 3000}) : f => setTimeout(f, 200);
   const next = () => { const k = q.shift(); if (k) idle(() => HFH.lazy(k, true).then(next, next)); }; if (!(c && c.saveData)) next(); }, 1500));
@@ -176,7 +188,7 @@ SOON_ALT = ("  // cc-schlank: the data of the \"?\" and fit windows loads with t
             + SOON_OLD)  # so bis 23.12.2026
 SOON_NEW = ("  // cc-schlank: the windows of the view (HFH.soonTeile) load with it, then their data; if the note is closed or the data fails, the view comes without them\n"
             "  const without = () => { noExtra = true; later(); };\n"
-            "  if (H.need && !noExtra && !(H.need(H.soonTeile, later, null, '', without) && H.need(['SOON_X'], later, null, 'soft', without))) return;\n"
+            "  if (H.need && !noExtra && !(H.need(H.soonTeile, later, null, '', without, 'soon') && H.need(['SOON_X'], later, null, 'soft', without, 'soon'))) return;\n"
             + SOON_OLD)
 SOON_LET_AT = 'let queued = false;\nconst later = () => { if (queued) return;'
 
@@ -209,14 +221,16 @@ def images(s):
     return t
 
 
+ALT = {}                                                       # Datei in cc/data/ → kann weg (eine ältere Fassung)
+
+
 def put(prefix, text, note, ext='js'):
-    """Text als cc/data/<prefix>.<hash>.<ext> schreiben, ältere Fassungen entfernen; gibt den Pfad für den Lader zurück."""
+    """Text als cc/data/<prefix>.<hash>.<ext> schreiben; gibt den Pfad für den Lader zurück. Ältere Fassungen räumt main() weg, wenn die Seite mit den
+    neuen Namen geschrieben ist: Bricht ein Lauf vorher ab, passt sonst nichts mehr zusammen."""
     raw = text.encode('utf8')
     fn = f'{prefix}.{hashlib.sha1(raw).hexdigest()[:10]}.{ext}'
     os.makedirs(DATA, exist_ok=True)
-    for old in glob.glob(os.path.join(DATA, f'{prefix}.*.{ext}')):
-        if os.path.basename(old) != fn:
-            os.remove(old)
+    ALT.update({os.path.join(DATA, fn): False, **{old: True for old in glob.glob(os.path.join(DATA, f'{prefix}.*.{ext}')) if os.path.basename(old) != fn}})
     with open(os.path.join(DATA, fn), 'w', encoding='utf8', newline='') as o:
         o.write(f'/* CC-Sim: {note}, von tools/cc-schlank.py aus cc/index.html ausgelagert. Nicht von Hand ändern. */\n' + text)
     print(f'{prefix}: {len(raw) / 1e6:.2f} MB nach cc/data/{fn}')
@@ -366,7 +380,7 @@ SOON_STELL = r"""// cc-schlank: stand-in for the button of "Soon in Global" unti
 (function () {
   const H = window.HFH, T = {%s}, ICON = %s, court = document.getElementById('court');
   const set = v => { try { localStorage.setItem('hfhcc.soon', v); } catch (e) { /* no storage */ } };
-  const open = () => { if (H.part('SOON_X')) H.lazy('SOON_X').catch(() => {}); H.need(['X_SOON'].concat(H.soonTeile), () => {}, null, '', () => set('false')); };
+  const open = () => { if (H.part('SOON_X')) H.lazy('SOON_X').catch(() => {}); H.need(['X_SOON'].concat(H.soonTeile), () => {}, null, '', () => set('false'), 'soon'); };
   const draw = () => {
     const best = court.querySelector('.profbar [data-prof="best"]'); if (!best || court.querySelector('.pf-soon')) return;
     const L = T[H.LANG] || T.en, b = document.createElement('button'), n = Math.max(0, H.SP_ORDER.length - 1 - Math.max(0, H.SP_ORDER.indexOf(H.GLOBAL_LAST)));
@@ -375,6 +389,7 @@ SOON_STELL = r"""// cc-schlank: stand-in for the button of "Soon in Global" unti
     b.addEventListener('click', () => { set('true'); window.scrollTo(0, 0); open(); });
   };
   const mo = new MutationObserver(draw);
+  H.soonOff = () => set('false'); // a team handed over by the hub (cc/scantake.js) ends the view before it is there; its own soonOff comes with data/soon.*.js
   H.soonDa = () => { mo.disconnect(); court.querySelectorAll('.pf-soon').forEach(x => x.remove()); }; // data/soon.*.js calls this first, then draws its own
   mo.observe(court, {childList: true}); draw();
   try { if (JSON.parse(localStorage.getItem('hfhcc.soon'))) open(); } catch (e) { /* no storage */ }
@@ -533,6 +548,8 @@ def main():
     if t != s:
         with open(HTML, 'w', encoding='utf8', newline='') as f:
             f.write(t)
+    for fp in (fp for fp, weg in ALT.items() if weg):
+        os.remove(fp)
     after = len(t.encode('utf8'))
     print(f'cc/index.html: {before / 1e6:.2f} MB -> {after / 1e6:.2f} MB')
 

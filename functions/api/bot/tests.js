@@ -20,12 +20,14 @@
 //   POST /api/bot/tests {op:"noted", id}              → gepostet
 //   POST /api/bot/tests {op:"grant", discord, pts, note, k?, srv?}   Punkte von Hand (der Bot lässt das nur Emder auslösen)
 import { isBot } from "../../../chat-api/bot.js";
-import { isAdmin } from "../client/review.js";
-import { ensure, json, err, loadList, applyScan, decide, diag, change, verifyOn, revoke } from "../client/tests.js";
+import { isAdmin, noTable } from "../../../chat-api/token.js";
+import { memo } from "../../../chat-api/memo.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
+import { ensure, json, err, loadList, applyScan, decide, diag, topList, change, verifyOn, revoke } from "../client/tests.js";
 
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
 const discordOf = uid => (/^d\d{15,21}$/.test(uid || "") ? uid.slice(1) : null);
-const DAY = 864e5;
+const DAY = 864e5, LATE = memo(600e3);
 
 // Uploads, die noch nicht geprüft sind, der älteste zuerst. Der Bot fragt jede Minute: damit nicht jedes Mal alle Matches durchgesehen werden,
 // steht in st_marks, bis zu welcher Nummer alles geprüft ist. Einmal am Tag geht es ganz von vorn los (falls jemand Prüfungen zurückgesetzt hat).
@@ -62,43 +64,44 @@ export async function onRequest({ request: req, env }) {
       if (op === "queue") {
         const none = e => { if (/no such (table|column)/i.test(String(e && e.message))) return []; throw e; };   // noch nie ein Match hochgeladen
         const items = await unchecked(db).catch(none);
-        // Server erst später benannt (Spalte srv aus /api/client/seen nachgetragen): noch einmal vorlegen, dann zählt das Match
+        // Server erst später benannt (Spalte srv aus /api/client/seen nachgetragen): noch einmal vorlegen, dann zählt das Match. Gibt es keine,
+        // wird erst nach 10 Minuten wieder nachgesehen: dafür müssen alle Matches ohne Server gelesen werden
         if (items.length < 15) {
-          const late = await db.prepare(`SELECT s.id, s.t, s.kind FROM st_scans x CROSS JOIN client_simdata s ON s.id = x.sid
-            WHERE x.srv = '' AND x.err = '' AND s.srv != '' ORDER BY x.sid LIMIT ?`).bind(15 - items.length).all().catch(none);
-          for (const r of late.results || []) items.push({ ...r, again: 1 });
+          const late = await LATE.get(db, "late", async () => (await db.prepare(`SELECT s.id, s.t, s.kind FROM st_scans x CROSS JOIN client_simdata s ON s.id = x.sid
+            WHERE x.srv = '' AND x.err = '' AND s.srv != '' ORDER BY x.sid LIMIT 15`).all().catch(none)).results || []);
+          if (late.length) LATE.drop("late");
+          items.push(...late.slice(0, 15 - items.length).map(r => ({ ...r, again: 1 })));
         }
         return json({ items });
       }
       if (op === "pending" && q.get("every")) {   // Neubewertung (22.12.2026): jedes Match mit Belegen, auch entschiedene; seitenweise ab since
-        const rs = await db.prepare(`SELECT s.id, s.t, s.kind, p.srv, json_group_array(p.k) AS keys FROM st_proofs p JOIN client_simdata s ON s.id = p.sid
-          WHERE s.id > ? GROUP BY s.id ORDER BY s.id LIMIT 200`).bind(Math.max(0, Math.floor(+q.get("since") || 0))).all();
+        const rs = await db.prepare(`SELECT s.id, s.t, s.kind, p.srv, json_group_array(p.k) AS keys FROM st_proofs p CROSS JOIN client_simdata s ON s.id = p.sid
+          WHERE p.sid > ? GROUP BY p.sid ORDER BY p.sid LIMIT 200`).bind(Math.max(0, Math.floor(+q.get("since") || 0))).all();
         return json({ items: (rs.results || []).map(r => ({ ...r, keys: JSON.parse(r.keys) })) });
       }
       if (op === "pending") {
-        const rs = await db.prepare(`SELECT s.id, s.t, s.kind, p.srv, json_group_array(p.k) AS keys FROM st_proofs p JOIN client_simdata s ON s.id = p.sid
-          WHERE p.st = 'p' ${q.get("all") ? "" : "AND p.by IS NULL"} GROUP BY s.id ORDER BY s.id LIMIT ?`).bind(Math.max(1, Math.min(200, +q.get("limit") || 50))).all();
+        const rs = await db.prepare(`SELECT s.id, s.t, s.kind, p.srv, json_group_array(p.k) AS keys FROM st_proofs p CROSS JOIN client_simdata s ON s.id = p.sid
+          WHERE p.st = 'p' ${q.get("all") ? "" : "AND p.by IS NULL"} GROUP BY p.sid ORDER BY p.sid LIMIT ?`).bind(Math.max(1, Math.min(200, Math.floor(+q.get("limit")) || 50))).all();
         return json({ items: (rs.results || []).map(r => ({ ...r, keys: JSON.parse(r.keys) })) });
       }
       if (op === "notes") {
         const rs = await db.prepare(`SELECT id, text, users FROM st_notes WHERE posted IS NULL ORDER BY id LIMIT 5`).all();
         return json({ items: (rs.results || []).map(r => ({ id: r.id, text: r.text, users: JSON.parse(r.users || "[]") })) });
       }
-      if (op === "file") return file(db, Math.floor(+q.get("id") || 0));
+      if (op === "file") return await file(db, Math.floor(+q.get("id") || 0));
       if (op === "user") {
         const did = q.get("discord") || ""; if (!validDiscord(did)) return err("bad_discord");
         return json(await diag(db, L, "d" + did));
       }
       if (op === "board") {
-        const since = Math.max(0, +q.get("since") || 0), limit = Math.max(1, Math.min(1000, +q.get("limit") || 100));
-        const rs = await db.prepare(`SELECT uid, SUM(pts) AS p, COUNT(*) AS n, SUM(first) AS f, MIN(t) AS t0 FROM st_ledger WHERE t >= ?
-          GROUP BY uid HAVING p > 0 ORDER BY p DESC, t0 ASC LIMIT ?`).bind(since, limit).all();
-        return json({ since, rows: (rs.results || []).filter(r => discordOf(r.uid)).map(r => ({ discord: discordOf(r.uid), pts: r.p, n: r.n, firsts: r.f })) });
+        const since = Math.max(0, +q.get("since") || 0), limit = Math.max(1, Math.min(1000, Math.floor(+q.get("limit")) || 100));
+        return json({ since, rows: (await topList(db, since, limit)).filter(r => discordOf(r.uid)).map(r => ({ discord: discordOf(r.uid), pts: r.p, n: r.n, firsts: r.f })) });
       }
       return err("op");
     }
     if (req.method === "POST") {
-      let b; try { const t = await req.text(); if (t.length > 400000) return err("too_big", 413); b = JSON.parse(t || "{}"); if (b.op !== "checks" && t.length > 60000) return err("too_big", 413); } catch (e) { return err("bad_json"); }
+      let b; try { b = await readJson(req, 400000); } catch (e) { return badBody(e); }
+      if (b.op !== "checks" && JSON.stringify(b).length > 60000) return err("too_big", 413);
       if (b.op === "noted") {
         await db.prepare(`UPDATE st_notes SET posted = ? WHERE id = ?`).bind(Date.now(), Math.floor(+b.id || 0)).run();
         return json({ ok: true });
@@ -119,7 +122,7 @@ export async function onRequest({ request: req, env }) {
         const d = b.data; if (!d || typeof d.v !== "string" || !["gl", "jp"].every(s => d[s] && d[s].k && typeof d[s].k === "object")) return err("data");
         await change(db, [db.prepare(`INSERT INTO st_checks (id, v, data, t) VALUES (1, ?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET v = ?1, data = ?2, t = ?3`).bind(d.v.slice(0, 20), JSON.stringify(d), Date.now())]);
         // neu "nie belegt": Punkte zurücknehmen (höchstens AUTO_MAX Gutschriften auf einmal), Meldung schreibt der Bot
-        const rv = await revoke(db, L, { emder: uid => isAdmin(uid, env) }).catch(() => ({ revoked: 0 }));
+        const rv = await revoke(db, L, { emder: uid => isAdmin(uid, env) }).catch(e => { console.log("bot/tests: Punkteabzug " + (e && e.message)); return { revoked: 0 }; });   // holt der nächste Gesamtstand nach
         return json({ ok: true, v: d.v, revoked: rv.revoked, held: rv.held });
       }
       if (b.op === "grant") {
@@ -128,14 +131,17 @@ export async function onRequest({ request: req, env }) {
         if (!Number.isFinite(pts) || pts === 0 || Math.abs(pts) > 5000) return err("bad_pts");
         const k = typeof b.k === "string" && L.by.has(b.k) ? b.k : "", srv = L.srv.has(String(b.srv || "")) ? b.srv : "";
         const note = String(b.note || "").replace(/\s+/g, " ").slice(0, 200);
-        const [ins] = await change(db, [db.prepare(`INSERT INTO st_ledger (uid, srv, k, pts, t, src, mh, note, first) VALUES (?, ?, ?, ?, ?, 'grant', '', ?, 0)`)
-          .bind("d" + did, srv, k, pts, Date.now(), note)]);
-        return json({ ok: true, id: ins.meta.last_row_id, total: (await diag(db, L, "d" + did)).points });
+        // dasselbe noch einmal innerhalb einer Minute heißt: der Bot hat die Antwort nicht bekommen. Dann gilt die erste Vergabe
+        const arg = ["d" + did, srv, k, pts, Date.now(), note], same = `uid = ?1 AND srv = ?2 AND k = ?3 AND pts = ?4 AND t > ?5 - 60000 AND note = ?6 AND src = 'grant'`;
+        const [, { results: [now] }] = await change(db, [
+          db.prepare(`INSERT INTO st_ledger (uid, srv, k, pts, t, src, mh, note, first) SELECT ?1, ?2, ?3, ?4, ?5, 'grant', '', ?6, 0 WHERE NOT EXISTS (SELECT 1 FROM st_ledger WHERE ${same})`).bind(...arg),
+          db.prepare(`SELECT (SELECT MAX(id) FROM st_ledger WHERE ${same}) AS id, (SELECT SUM(pts) FROM st_ledger WHERE uid = ?1) AS total`).bind(...arg)]);
+        return json({ ok: true, id: now.id, total: now.total });
       }
       return err("op");
     }
     return err("method", 405);
   } catch (e) {
-    return err("server", 500);
+    console.log("bot/tests:", String(e && e.message || e).slice(0, 200)); return err("server", 500);
   }
 }

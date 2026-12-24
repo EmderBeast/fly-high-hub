@@ -3,7 +3,8 @@
 import { fakeD1 } from "./d1.mjs";
 import { onRequest as board, ccWeek } from "../../functions/api/client/board.js";
 import { onRequest as bot } from "../../functions/api/bot/[[path]].js";
-const { db, raw } = fakeD1({ slow: false });
+import { forget } from "../../chat-api/memo.js";
+const { db, raw, count } = fakeD1({ slow: false });
 raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER)`);
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
 const A = "111111111111111111", B = "222222222222222222", KEY = "k".repeat(40);
@@ -11,7 +12,7 @@ const env = { ACCOUNTS_DB: db, HFH_BOT_KEY: KEY };
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 const read = async r => ({ s: r.status, j: await r.json() });
 const put = async (tok, body) => read(await board({ env, request: new Request("https://x/api/client/board", { method: "PUT", headers: { authorization: "Bearer " + tok }, body: JSON.stringify(body) }) }));
-const get = async q => read(await board({ env, request: new Request("https://x/api/client/board" + q) }));
+const get = async q => { forget(); return read(await board({ env, request: new Request("https://x/api/client/board" + q) })); };   // öffentliche Listen sind sonst bis zu 60 Sekunden alt
 const b = async (p, body, key = KEY) => read(await bot({ env, request: new Request("https://x/api/bot/" + p, { method: body ? "POST" : "GET", headers: { authorization: "Bearer " + key }, body: body ? JSON.stringify(body) : undefined }) }));
 await get("?kind=cc"); // legt die Tabellen an
 const T = { a: "a".repeat(30), b: "b".repeat(30) };
@@ -138,4 +139,32 @@ ok((await b("board?kind=peakdef&region=gl")).j.rows[0].extra === "37/52", "Abweh
 await b("rank", { discord: A, on: false });
 ok((await b("board?kind=cc&region=gl")).j.rows.length === 0, "Austritt wirkt sofort");
 ok((await b("board?kind=cc", null, "x".repeat(40))).s === 401 && (await b("rank", { discord: A, on: true }, "x".repeat(40))).s === 401, "nur der Bot");
+// Spielkonto wechselt das Hub-Konto: der Eintrag gehört dem, dem die Spieler-ID jetzt gehört
+await b("rank", { discord: A, on: true }); await b("rank", { discord: B, on: true });
+const claim = (uid, name) => raw.prepare("UPDATE client_profiles SET uid = ?, name = ? WHERE game_uid = '2'").run("d" + uid, name), discord = async q => { forget(); return (await b("board?kind=cc&region=gl" + q)).j.rows.map(x => [x.discord === A ? "A" : "B", x.value]).sort().join(" "); };
+claim(B, "Ben2"); ok(!(await discord("")).includes("A,250000000") && !(await discord("&week=now")).includes("A,250000000"), "freigegebene Spieler-ID: der alte Besitzer steht nicht mehr mit ihr in der Discord-Liste: " + await discord(""));
+ok((await cc("2", 260e6)).s === 409 && (await put(T.b, { kind: "cc", region: "gl", game_uid: "2", value: 230e6 })).s === 200, "nur der neue Besitzer meldet");
+ok(raw.prepare("SELECT uid || value AS x FROM client_board WHERE kind = 'cc' AND game_uid = '2'").get().x === "d" + B + "250000000.0" && raw.prepare("SELECT uid || value AS x FROM client_board_week WHERE game_uid = '2'").get().x === "d" + B + "250000000.0", "der Bestwert bleibt beim Spielkonto und zählt ab jetzt für ihn");
+ok(/B,250000000/.test(await discord("")) && /B,250000000/.test(await discord("&week=now")), "auch in der Discord-Liste: " + await discord(""));
+claim(A, "Anna2");
+// Eingaben und Zwischenspeicher
+for (const x of ["null", "[]", "3", "{"]) { const r = await read(await board({ env, request: new Request("https://x/api/client/board", { method: "PUT", headers: { authorization: "Bearer " + T.a }, body: x }) })); ok(r.s === 400 && r.j.error === "bad_json", `Meldung ${x} abgelehnt (${r.s})`); }
+ok((await put(T.a, { kind: "cc", extra: "x".repeat(3000) })).s === 413, "zu lang abgelehnt");
+ok((await put(T.a, { kind: "constructor", region: "gl", game_uid: "1", value: 1e30 })).j.error === "bad_kind" && (await get("?kind=constructor")).j.error === "bad_board" && (await get("?kind=cc&sort=toString")).j.error === "bad_sort", "nur die vier Listen und drei Sortierungen");
+const ask = h => board({ env, request: new Request("https://x/api/client/board?kind=cc&region=gl", { headers: h }) });
+forget(); const l1 = await ask(), before = count.n, l2 = await ask({ "if-none-match": l1.headers.get("etag") || "-" }); ok(l2.status === 304 && count.n === before && l1.headers.get("cache-control") === "public, max-age=60", "dieselbe Liste noch einmal: aus dem Speicher, unverändert = 304");
+// Eine lange Liste (2350 Einträge, viele gleiche Werte und Namen): jede Stelle stimmt, und die ganze Liste wird dafür nur einmal gelesen
+{ const N = 2350, all = Array.from({ length: N }, (_, i) => ({ g: String(700000 + i), value: (i * 7919) % 400, name: "Name " + (i * 31) % 500, at: (i * 13) % 50 }));
+  raw.exec("BEGIN"); const i1 = raw.prepare("INSERT INTO client_board VALUES (?, 'jp', ?, ?, ?, '', ?)"), i2 = raw.prepare("INSERT INTO client_profiles VALUES ('jp', ?, ?, ?, '{}', 0, 0)"), i3 = raw.prepare("INSERT INTO client_board_week VALUES ('cc', 'jp', '2026-11-30', ?, ?, ?, ?)");
+  for (const x of all) { for (const k of ["peak", "mg"]) i1.run(k, x.g, "d" + A, x.value, x.at); i2.run(x.g, "d" + A, x.name); i3.run(x.g, "d" + A, x.value, x.at); } raw.exec("COMMIT");
+  const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0, rank = [...all].sort((a, b) => b.value - a.value || a.at - b.at || cmp(a.g, b.g)); rank.forEach((x, i) => { x.rank = i + 1; });
+  const want = { rank, low: [...rank].sort((a, b) => a.value - b.value || a.rank - b.rank), name: [...rank].sort((a, b) => cmp(a.name.toLowerCase(), b.name.toLowerCase()) || a.rank - b.rank) };
+  const seen = []; env.ACCOUNTS_DB = { prepare: sql => { const s = db.prepare(sql), bind = s.bind.bind(s); s.bind = (...a) => { seen.push([sql, a]); return bind(...a); }; return s; }, batch: l => db.batch(l) };
+  const whole = () => seen.splice(0).filter(([sql, a]) => /ROW_NUMBER/.test(sql) || (/OFFSET/.test(sql) && a.some(x => typeof x === "number" && x >= 1000))).length;
+  const page = async q => read(await board({ env, request: new Request("https://x/api/client/board" + q) })), line = l => l.map(x => `${x.rank}:${x.name}:${x.value}`).join();
+  for (const [q, title] of [["?kind=peak&region=jp", "Gesamt"], ["?kind=cc&region=jp&week=2026-11-30", "Woche"]]) { forget(); whole(); const bad = [];
+    for (const sort of ["rank", "low", "name"]) for (const at of [0, 100, 150, 900, 950, 999, 1000, 1050, 1999, 2300, 2349, 2350, 2400, 19999, 20000, 1e9, ...Array.from({ length: 20 }, (_, i) => 1001 + i)]) {
+      const r = await page(`${q}&sort=${sort}&offset=${at}`), w = want[sort].slice(at, at + 100); if (r.s !== 200 || line(r.j.rows) !== line(w) || r.j.hasMore !== at + 100 < N) bad.push(`${sort} ab ${at}: ${r.s}, ${(r.j.rows || []).length} statt ${w.length}, mehr: ${r.j.hasMore}`); }
+    const n = whole(); ok(!bad.length, `${title}: jede Stelle der langen Liste stimmt${bad.length ? "  → " + bad.slice(0, 4).join(" | ") : ""}`); ok(n <= 3, `${title}: 108 Abrufe an 36 Stellen lesen die ganze Liste je Sortierung einmal (${n})`); }
+  env.ACCOUNTS_DB = db; }
 console.log(fails ? fails + " FEHLER" : "alles ok"); process.exit(fails ? 1 : 0);

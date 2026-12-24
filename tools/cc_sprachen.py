@@ -63,13 +63,14 @@ PICK_NEW = ("let langWant = null; // cc-schlank: the language that is being load
             "const LANG_ERR = {de: 'Konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.', en: 'Could not be loaded. Check your connection and try again.', fr: 'Chargement impossible. Vérifie ta connexion et réessaie.', es: 'No se pudo cargar. Revisa tu conexión e inténtalo de nuevo.', pt: 'Não foi possível carregar. Verifique sua conexão e tente de novo.'};\n"
             "function pickLang(l, focusId) {\n"
             "  // cc-schlank: Français, Español and Português load on demand. The menu shows the choice at once (the hub looks at aria-selected), the texts follow\n"
-            "  langWant = l;\n"
+            "  const back = langWant && langWant !== HFH.LANG && l === HFH.LANG; langWant = l; // back: another language is still loading, and this one stays after all\n"
             "  if (l !== HFH.LANG && HFH.hasLang && !HFH.hasLang(l)) {\n"
             "    document.querySelectorAll('.langdd').forEach(x => { x.querySelectorAll('[data-lang]').forEach(o => o.setAttribute('aria-selected', o.dataset.lang === l ? 'true' : 'false'));\n"
             "      const b = x.querySelector('.ld-btn'); x.querySelector('.ld-list').hidden = true; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-busy', 'true'); b.querySelector('span').textContent = langName(l) + ' …'; });\n"
             "    HFH.loadLang(l).then(() => { if (langWant === l) pickLang(l, focusId); }, () => { if (langWant === l) { renderNav(); mountLang(); toast(langName(l), LANG_ERR[HFH.LANG] || LANG_ERR.en, true); } });\n"
             "    return;\n"
             "  }\n"
+            "  if (back) { renderNav(); mountLang(); }\n"
             "  if (l !== HFH.LANG) { HFH.setLang(l);")
 
 

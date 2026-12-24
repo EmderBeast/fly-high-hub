@@ -62,7 +62,7 @@ const S = {
    Die Startseite kommt mit dem Kern der Spieldaten aus (lib/hfh-kern.js), jede andere Seite braucht die vollen (lib/hfh-data.js, lib/events.js).
    Die übersetzten Spieltexte dazu (lib/tr-game.js, 1,2 MB, für die Startseite lib/tr-kern-de.js …) braucht nur, wer nicht Englisch liest. */
 window.HFHLade = (() => {
-  const HK = ["herkunft", "herkunft-checks", "herkunft-texte"], VI = ["vidmeta"], EX = ["exercising"], RE = ["banner", "diacore", "stand", "membanner", "evpred", "rechner", "diaev", "packs-data", "packs", "pullplan", "diastand", "charplan"];
+  const HK = ["herkunft", "herkunft-checks", "herkunft-texte"], VI = ["vidmeta"], EX = ["exercising"], RE = ["diacore", "stand", "membanner", "evpred", "rechner", "diaev", "packs-data", "packs", "pullplan", "diastand", "charplan"];
   const PLAN = { wiki: [], teambuilder: ["com"], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
     events: ["matchguess"], clubcontest: [], formula: ["formel"], sources: HK, substitutions: ["subs"], simacc: ["simacc"], tierlist: [], diamanten: RE, gacha: RE,
     exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: ["staerke-daten", "staerke", ...HK] };
@@ -174,7 +174,7 @@ window.HFHLade = (() => {
     sprache() {
       const d = document.querySelector(".wartet > .lade"); if (d) hinweis(!!d.querySelector("button"));
       const l = ["events", "tr-game"];
-      if (S.lang !== "en" && !da.has("tr-kern-" + S.lang) && !l.every((x) => da.has(x))) holeAlle(l).then(() => { if (window.HFHB) HFHB.gtr(); if (window.HFHSearch) HFHSearch.relang(); }, () => {});
+      if (S.lang !== "en" && !da.has("tr-kern-" + S.lang) && !l.every((x) => da.has(x))) holeAlle(l).then(() => { if (window.HFHB) HFHB.gtr(); if (window.HFHSearch) HFHSearch.relang(); if (window.HFHRechnerRe) HFHRechnerRe(); }, () => {});
     } };
 })();
 </script>
@@ -1053,7 +1053,7 @@ img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44p
         <h3>Dein Stand im Banner</h3>
         <div class="fields">
           <label class="field"><span>Gewünschte Kopien</span><input id="gCopies" type="number" min="1" max="10" step="1"></label>
-          <label class="field"><span>Pity (Züge seit letztem Treffer)</span><input id="gPity" type="number" min="0" step="1"></label>
+          <label class="field"><span><b id="gPityKind"></b> Pity (Züge seit letztem Treffer)</span><input id="gPity" type="number" min="0" step="1"></label>
           <label class="field"><span>Kopien schon im Besitz</span><input id="gOwned" type="number" min="0" max="10" step="1"></label>
           <label class="field"><span id="gTkLbl"></span><input id="gTickets" type="number" min="0" step="1"></label>
           <label class="field"><span>Diamanten jetzt</span><input id="gDia" type="number" min="0" step="1"></label>

@@ -289,20 +289,7 @@ window.HFH_JPCHG.params = {
   const relBanners = (reg) => REL[reg].map((b) => ({ i: b.id, s: new Date(b.s + EVOFF[reg]), e: b.e ? new Date(b.e + EVOFF[reg]) : null, type: kindN(b.kind), title: (b.name[L()] || b.name.en || b.name.ja || ""), raw: true,
     ch: b.c.map((id) => ({ id, name: relName({ id, n: (RELC[id] || {}).n }) })) })).sort((x, y) => y.s - x.s);
 
-  // Banner aus lib/banner.js (Namen → Spieler-IDs) – nur, wenn kein Release-Plan geladen ist
-  let BAN = null;
-  function banners(reg) {
-    if (REL) return relBanners(reg || "gl");
-    if (BAN) return BAN;
-    BAN = [];
-    try {
-      const bd = window.HFH_BANNER || {}, ids = {};
-      (bd.c || []).forEach((x) => { ids[x[1]] = x[0]; });
-      BAN = (bd.b || []).map((b, i) => ({ i, s: new Date(b[0]), e: new Date(b[1]), type: b[2], title: b[3], ch: (b[4] || []).map((x) => ({ name: x[0], rar: x[1], id: ids[x[0]] })) }))
-        .sort((x, y) => y.s - x.s);
-    } catch (e) {}
-    return BAN;
-  }
+  const banners = (reg) => (REL ? relBanners(reg || "gl") : []);   // neueste zuerst; auch für Rechner (rechner.js) und Suche (search.js)
   const bansOf = (id) => banners("gl").filter((b) => b.ch.some((x) => x.id === id));
   const banOn = (b, now) => b.s <= now && (!b.e || now <= b.e);   // e = null: Banner ohne Ende (Anfänger-Banner und „Ultra Select Recruit“ in Japan)
   const banRow = (b, now, max) => {   // max = höchstens so viele Köpfe (Startseite): „Supreme Select Recruit“ hat 35 Spieler und zog die Startseite 2.000 Pixel in die Länge
@@ -1167,6 +1154,9 @@ window.HFH_JPCHG.params = {
     return seek ? Object.assign({}, x, { seek: +seek }) : x;
   }
   addEventListener("storage", (e) => { if (e.key === "hfh:vidOpen" && e.newValue && /videos$/.test(location.hash)) renderVideos(); });
+  // Was das Video falsch sagt (tools/video/korrekturen.json, kommt mit lib/vidmeta.js), über dem Bild: Wer es ansieht, soll es vorher wissen
+  const VFIX = { en: "Correction", de: "Berichtigung", es: "Corrección", fr: "Correction", pt: "Correção" };
+  const vidFix = (id) => { const f = (VMETA()[id] || {}).fix; return f ? `<p class="hint2 vid-fix" style="max-width:960px;margin:8px 0 0"><b>${VFIX[L()] || VFIX.en} (${fmtD(new Date(f.d + "T00:00:00Z"))}):</b> ${esc(f[L()] || f.en)}</p>` : ""; };
   function renderVideos(mode) {
     if (mode != null) vidMode = mode; mode = vidMode; if (!bereit()) return;
     const pend = vidPending();
@@ -1184,7 +1174,7 @@ window.HFH_JPCHG.params = {
     const cur = live.find((x) => x.id === vidCur);
     const spName = (v) => { const c = v.page && v.page.startsWith("player:") && CHARS.find((x) => String(x.id) === v.page.slice(7)); return c ? cName(c) : tt(v); };
     root.innerHTML = `<h1 class="ev-reg">${esc(VIDHEAD[mode][0])}</h1><p class="wk-intro">${VIDHEAD[mode][1][de ? "de" : "en"]}</p>
-      ${cur ? `<div class="wk-panel ev-vid"><h2 class="wk-h2">${esc(tt(cur))}</h2><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${vidShareBtn(cur.id)}</div><video id="vidMain" data-vid="${cur.id}" controls preload="none" playsinline poster="vid/${cur.id}.jpg" src="${evVidSrc(cur.id)}" style="width:100%;max-width:960px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin-top:8px"></video><div class="vidCh" data-vch="${cur.id}" style="max-width:960px"></div></div>` : ""}
+      ${cur ? `<div class="wk-panel ev-vid"><h2 class="wk-h2">${esc(tt(cur))}</h2><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${vidShareBtn(cur.id)}</div>${vidFix(cur.id)}<video id="vidMain" data-vid="${cur.id}" controls preload="none" playsinline poster="vid/${cur.id}.jpg" src="${evVidSrc(cur.id)}" style="width:100%;max-width:960px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin-top:8px"></video><div class="vidCh" data-vch="${cur.id}" style="max-width:960px"></div></div>` : ""}
       ${vidFilterBar(live, mode)}<div id="vidList">${vidListHtml(live, mode)}</div>`;
     vidUrlSync(mode);
   }
@@ -1944,7 +1934,7 @@ window.HFH_JPCHG.params = {
     apply(); addEventListener("hashchange", apply);
   })();
 
-  const HFHW = window.HFHW = { route, render: route, jump: null, slug, relChars: () => Object.values(RELC), charName: (id) => relName(RELC[id] || { id }),
+  const HFHW = window.HFHW = { route, render: route, jump: null, slug, relChars: () => Object.values(RELC), charName: (id) => relName(RELC[id] || { id }), banners,
     // Events wie auf der Events-Seite (mit Prognosen 🔮), für den Diamanten-Rechner (lib/diaev.js, 18.12.2026)
     evList: (reg, withPred) => (withPred ? evCalc : evList)(reg === "jp" ? "jp" : "gl", false) };
   route();

@@ -1,6 +1,6 @@
 /* HFH Tools – globale Wiki-Suche oben in der Kopfleiste.
    Durchsucht Spieler (inkl. Skills), Memories, Coaches, Bonds/Kollektionen, Banner, Exercising-Fragen und die Seiten selbst.
-   Daten: window.HFH_RAW (lib/hfh-data.js), DATA (lib/exercising.js), HFH_BANNER (lib/banner.js); was davon noch fehlt, lädt beim ersten Antippen.
+   Daten: window.HFH_RAW (lib/hfh-data.js), DATA (lib/exercising.js), HFHW.banners (lib/wiki.js); was davon noch fehlt, lädt beim ersten Antippen.
    Das Feld selbst (.wsearch) steht in index.html, dieses Skript kommt erst nach dem Laden der Seite dazu. Öffnen über window.HFHB (lib/builder.js). */
 (function () {
   "use strict";
@@ -11,11 +11,11 @@
   const nm = (s) => (typeof _n === "function" ? _n(s) : s);
 
   const TX = {
-    de: { none: "Nichts gefunden für", pl: "Spieler", sk: "Skills", mem: "Memories", co: "Coaches", col: "Bonds & Kollektionen", ban: "Banner", ex: "Exercising-Fragen", page: "Seiten", hint: "↑↓ wählen · Enter öffnen · Esc schließen", more: "weitere" },
-    en: { none: "Nothing found for", pl: "Players", sk: "Skills", mem: "Memories", co: "Coaches", col: "Bonds & collections", ban: "Banners", ex: "Exercising questions", page: "Pages", hint: "↑↓ select · Enter open · Esc close", more: "more" },
-    es: { none: "No se encontró nada para", pl: "Jugadores", sk: "Habilidades", mem: "Recuerdos", co: "Entrenadores", col: "Vínculos y colecciones", ban: "Banners", ex: "Preguntas de ejercicio", page: "Páginas", hint: "↑↓ elegir · Enter abrir · Esc cerrar", more: "más" },
-    fr: { none: "Aucun résultat pour", pl: "Joueurs", sk: "Compétences", mem: "Souvenirs", co: "Entraîneurs", col: "Liens et collections", ban: "Bannières", ex: "Questions d'exercice", page: "Pages", hint: "↑↓ choisir · Entrée ouvrir · Échap fermer", more: "de plus" },
-    pt: { none: "Nada encontrado para", pl: "Jogadores", sk: "Habilidades", mem: "Memórias", co: "Treinadores", col: "Vínculos e coleções", ban: "Banners", ex: "Perguntas de exercício", page: "Páginas", hint: "↑↓ escolher · Enter abrir · Esc fechar", more: "mais" }
+    de: { none: "Nichts gefunden für", pl: "Spieler", sk: "Skills", mem: "Memories", co: "Coaches", col: "Bonds & Kollektionen", ban: "Banner", ex: "Exercising-Fragen", page: "Seiten", hint: "↑↓ wählen · Enter öffnen · Esc schließen", more: "weitere", live: "läuft gerade" },
+    en: { none: "Nothing found for", pl: "Players", sk: "Skills", mem: "Memories", co: "Coaches", col: "Bonds & collections", ban: "Banners", ex: "Exercising questions", page: "Pages", hint: "↑↓ select · Enter open · Esc close", more: "more", live: "live now" },
+    es: { none: "No se encontró nada para", pl: "Jugadores", sk: "Habilidades", mem: "Recuerdos", co: "Entrenadores", col: "Vínculos y colecciones", ban: "Banners", ex: "Preguntas de ejercicio", page: "Páginas", hint: "↑↓ elegir · Enter abrir · Esc cerrar", more: "más", live: "activo ahora" },
+    fr: { none: "Aucun résultat pour", pl: "Joueurs", sk: "Compétences", mem: "Souvenirs", co: "Entraîneurs", col: "Liens et collections", ban: "Bannières", ex: "Questions d'exercice", page: "Pages", hint: "↑↓ choisir · Entrée ouvrir · Échap fermer", more: "de plus", live: "en cours" },
+    pt: { none: "Nada encontrado para", pl: "Jogadores", sk: "Habilidades", mem: "Memórias", co: "Treinadores", col: "Vínculos e coleções", ban: "Banners", ex: "Perguntas de exercício", page: "Páginas", hint: "↑↓ escolher · Enter abrir · Esc fechar", more: "mais", live: "ativo agora" }
   };
   const tx = () => TX[lang()] || TX.de;
 
@@ -65,11 +65,13 @@
       out.push({ g: "page", id: "sc" + sc, title: sc, sub: "", img: "", key: norm(sc), extra: "", go: () => goTab("school-" + sc.toLowerCase().replace(/[^a-z0-9]+/g, "-")) });
     }
     try {
-      const bd = window.HFH_BANNER || {};
-      for (const b of bd.b || []) {
-        const ch = (b[4] || []).map((x) => x[0]);
-        out.push({ g: "ban", id: b[0] + b[3], title: b[3] + " (" + b[2] + ")", sub: ch.join(", ") + " · " + b[0].slice(0, 10) + " – " + b[1].slice(0, 10), img: "",
-          key: norm(b[3] + " " + b[2]), extra: norm(ch.join(" ")), go: () => openGacha(ch[0]) });
+      // laufende Banner zuerst, dann die nächsten, dann die vergangenen. Gefunden werden sie unter ihrem Namen und dem ihrer Karten in jeder Sprache
+      const day = (d) => d.toLocaleDateString(LOCALE[lang()], { day: "2-digit", month: "2-digit", year: "numeric" }), now = Date.now(), rank = (b) => (b.s > now ? 1 : !b.e || b.e >= now ? 0 : 2);
+      const REL = window.HFH_REL, all = (l, id) => Object.values((l.find((x) => x.id === id) || {})[l === REL.gl ? "name" : "n"] || {});
+      for (const b of HFHW.banners("gl").sort((x, y) => rank(x) - rank(y) || (rank(x) === 1 ? x.s - y.s : y.s - x.s))) {
+        const ch = b.ch.map((x) => x.name), live = rank(b) ? "" : tx().live + " · ";
+        out.push({ g: "ban", id: "ban" + b.i, title: b.title + " (" + b.type + ")", sub: live + day(b.s) + (b.e ? " – " + day(b.e) : "") + " · " + (ch.length > 5 ? ch.slice(0, 4).join(", ") + " +" + (ch.length - 4) : ch.join(", ")),
+          img: "img/head/" + b.ch[0].id + ".webp", key: norm(b.title + " " + b.type), extra: norm([...all(REL.gl, b.i), ...ch, ...b.ch.flatMap((x) => all(REL.chars, x.id))].join(" ")), go: () => (ch.length > 1 ? goTab("banners") : openGacha(b.ch[0].id)) });
       }
     } catch (e) {}
     try {
@@ -96,14 +98,12 @@
     goTab("exercising");
     HFHLade.dann(() => { const q = $("#q"); if (q) { q.value = text.slice(0, 40); q.dispatchEvent(new Event("input", { bubbles: true })); q.scrollIntoView({ block: "center" }); } });
   }
-  function openGacha(name) {
+  function openGacha(id) {
     goTab("gacha");
     HFHLade.dann(() => {
       const s = $("#gSearch"), sel = $("#gCard"); if (!sel) return;
       if (s && s.value) { s.value = ""; s.dispatchEvent(new Event("input", { bubbles: true })); }
-      const want = norm(name || "");
-      const o = [...sel.options].find((x) => norm(x.textContent).startsWith(want));
-      if (o) { sel.value = o.value; sel.dispatchEvent(new Event("change")); }
+      if ([...sel.options].some((x) => +x.value === id)) { sel.value = id; sel.dispatchEvent(new Event("change")); }
     });
   }
 
@@ -138,11 +138,11 @@
     }
     return h;
   }
-  // Fähigkeiten, Exercising-Fragen und Banner gehören zu anderen Seiten: beim ersten Antippen nachladen, danach den Index neu bauen (Namen findet er vorher schon)
+  // Fähigkeiten und Exercising-Fragen gehören zu anderen Seiten: beim ersten Antippen nachladen, danach den Index neu bauen (Namen findet er vorher schon)
   let nach = 0;   // 0 fehlt, 1 unterwegs, 2 da
   function teile() {
     if (nach) return; nach = 1;
-    HFHLade.holeAlle([...HFHLade.VOLL, "banner", "exercising"]).then(() => { nach = 2; }, () => { nach = 0; }).then(relang);
+    HFHLade.holeAlle([...HFHLade.VOLL, "exercising"]).then(() => { nach = 2; }, () => { nach = 0; }).then(relang);
   }
   function render(halte) {   // halte: dieser Treffer steht auf jeden Fall da
     const q = inp.value.trim();
