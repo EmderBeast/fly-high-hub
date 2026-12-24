@@ -146,6 +146,7 @@
   Object.assign(ALIAS, { pick: "me/pick", "which-sp": "me/pick", "welche-sp": "me/pick" });   // Auswahl-Banner (23.12.2026)
   // "For you" (15.12.2026)
   Object.assign(ALIAS, { "for-you": "me/for-you", me: "me/for-you", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", club: "me/club", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
+  ALIAS.start = ALIAS["first-team"] = "me/for-you";   // „In 60 Sekunden zu deinem Team“: wer noch keine Karten eingetragen hat, bekommt dort drei Fragen (me/start.js)
   ALIAS.calendar = ALIAS.kalender = "wiki/events";   // darüber öffnet hub/calendar.js das Fenster „In meinen Kalender“
   Object.assign(ALIAS, { client: "client/download", "hfh-client": "client/download", download: "client/download", launcher: "client/download", "client-download": "client/download" });
   const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;

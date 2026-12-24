@@ -105,9 +105,11 @@
       const say = (pl, isCC) => !pl ? T('nichts bezahlbar', 'nothing affordable') : !pl.pick.length ? T('sparen', 'save') : pl.pick.map(name).map(esc).join(' + ') + ` (${was(pl, isCC)})`;
       tz = `<div class="box hi row"><span>🐷 <b>${T('Worauf sparen?', 'What to save for?')}</b> CC: <b>${say(R.cc.plan, 1)}</b> · Peak: <b>${say(R.peak.plan, 0)}</b></span><span class="sp"></span><button type="button" class="btn sm" data-go="#me/save">${T('Ganzer Plan', 'Full plan')}</button></div>`;
     } catch (e) { console.warn('save', e); }
-    let h = head1 + imp + tz + `<div class="row" style="margin:4px 0 8px">${regSeg()}<label class="chk"><input type="checkbox" id="nrChk"${P.nr ? ' checked' : ''}> ${T('N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned')}</label><span class="sp"></span><span class="small muted">${n} ${T('Karten', 'cards')}${srcTxt ? ' · ' + srcTxt : ''} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>`;
+    const oben = P.modus === 'peak' ? 'peak' : 'cc';   // die Spielart aus „Start in 60 Sekunden“ steht oben, umschaltbar
+    let h = `<div class="row" style="margin:4px 0 8px">${regSeg()}<span class="seg" role="group" aria-label="${T('Was steht oben?', 'What comes first?')}">${[['cc', 'CC'], ['peak', 'Peak']].map(([k, t]) => `<button type="button" data-modus="${k}" class="${k === oben ? 'on' : ''}" aria-pressed="${k === oben}">${t}</button>`).join('')}</span><label class="chk"><input type="checkbox" id="nrChk"${P.nr ? ' checked' : ''}> ${T('N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned')}</label><span class="sp"></span><span class="small muted">${n} ${T('Karten', 'cards')}${srcTxt ? ' · ' + srcTxt : ''} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>`;
+    const kopf = head1 + imp + tz + h;
     // CC
-    h += `<h2>🏐 ${T('Dein bestes Club-Contest-Team', 'Your best Club Contest team')}</h2><div id="finder"></div>`;
+    h = `<h2>🏐 ${T('Dein bestes Club-Contest-Team', 'Your best Club Contest team')}</h2><div id="finder"></div>`;
     // Darunter die gemessenen Bestteams aus der Liste (Mittel aller vier Gegner): offen, wenn eins davon ganz geht, sonst zugeklappt
     if (cp.best) {
       const r = cp.best;
@@ -131,11 +133,12 @@
     } else h += `<div class="box">${cp.best ? T('Keine einzelne Karte macht dein bestes Team um mehr als 1 % stärker (kleinere Unterschiede liegen in der Messgenauigkeit) – du hast schon ein Top-Team. Schau unter „Banner-Wert“, was als Nächstes kommt.', 'No single card makes your best team more than 1% stronger (smaller differences are within measuring accuracy) – you already have a top team. Check “Banner worth” for what comes next.') : T('Dir fehlen für jedes Bestteam noch mindestens zwei Karten (siehe unten).', 'You’re at least two cards away from every best team (see below).')}</div>`;
     if (cp.near.length) h += `<details class="more"><summary>${T('Zwei Karten entfernt', 'Two cards away')}</summary><div class="list" style="margin-top:8px">${cp.near.map(r => `<div class="li"><span class="hd"><img src="${head(r.id)}" alt=""></span><span class="t"><b>${r.miss.map(name).join(' + ')}</b><small>${T('Bestteam von', 'best team of')} ${esc(name(r.id))}${jpNote(r) && ' · ' + jpNote(r)}</small></span><span class="v">${pc(r.v)}${cp.best ? `<small>+${pc(r.v - cp.base)}</small>` : ''}</span></div>`).join('')}</div></details>`;
     // Peak
-    h += `<h2>⛰️ ${T('Dein bestes Peak-Team', 'Your best Peak team')}</h2><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">${['def', 'atk'].map(k => peakBox(k, pk[k], O)).join('')}</div>
+    const cc = h;
+    h = `<h2>⛰️ ${T('Dein bestes Peak-Team', 'Your best Peak team')}</h2><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">${['def', 'atk'].map(k => peakBox(k, pk[k], O)).join('')}</div>
       <p class="small muted">${T('Aus der Peak-Meta des Simulators: Abwehr = wie oft das Team gegen die Angriffs-Teams hält, Angriff = Siegquote gegen die Abwehr-Teams derselben Region.', 'From the simulator’s Peak meta: defense = how often the team holds against the attack teams, attack = win rate against the defenses of the same region.')} <a href="#" data-go="#peak/meta">${T('Zur Peak-Meta', 'Open Peak meta')}</a></p>`;
     h += `<h2>💎 ${T('Diese Karte bringt dir am meisten: Peak', 'This card helps you most: Peak')}</h2><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">${['def', 'atk'].map(k => peakGainBox(k, pk[k], O)).join('')}</div>`;
-    h += `<p class="small muted" style="margin-top:22px">${T('Stand', 'Data')}: CC ${esc(D.cc.date || '')} (Sim ${esc(D.cc.ver || '')}) · Peak ${esc(D.peak.date || '')}.</p>`;
-    el.innerHTML = h;
+    const fuss = `<p class="small muted" style="margin-top:22px">${T('Stand', 'Data')}: CC ${esc(D.cc.date || '')} (Sim ${esc(D.cc.ver || '')}) · Peak ${esc(D.peak.date || '')}.</p>`;
+    el.innerHTML = kopf + (oben === 'peak' ? h + cc : cc + h) + fuss;
     el._plan = cp;
     HFHMeFinder.zeig($('#finder'), A, { reg, O, sicher: new Set([...src.mine, ...src.cc]), sk: saveInputs().sk, spar });
   }
@@ -677,6 +680,7 @@
     if (e.target.closest('[data-club-region]') && !lbWeek) lbWeek = 'now';
     const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
     const rg = e.target.closest('[data-reg]'); if (rg) { P.reg = rg.dataset.reg; saveP(); PAGES[cur](); return; }
+    const mo = e.target.closest('[data-modus]'); if (mo) { P.modus = mo.dataset.modus; saveP(); renderMe(); return; }
     const cc = e.target.closest('[data-cc]'); if (cc) { const pl = $('#pg-for-you')._plan; if (!pl) return; const k = cc.dataset.cc;
       const r = k === 'best' ? pl.best : /^alt/.test(k) ? pl.alt[+k.slice(3)] : pl.close[+k.slice(5)]; if (r) toCC(r, T('Für dich', 'For you') + ' · ' + name(r.id)); return; }
     const js = e.target.closest('[data-jps]'); if (js) { jpSort = js.dataset.jps; renderJp(); return; }
