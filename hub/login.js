@@ -73,8 +73,13 @@
     self.heard = self.heard.filter(z => z[0] !== app[1]); try { f.contentWindow.addEventListener("storage", x => self.hear(app[1], x)); } catch (x) {}
   }, true);
   // In einem anderen Tab hat sich jemand angemeldet: dann hier auch. Sonst speichern die Apps hier ihren alten Stand über den aus dem Konto.
-  // Ein Mitschnitt, der noch wartet, gehört vielleicht jemand anderem
-  addEventListener("storage", e => { if (e.key === "hfh:acct" && window.HFHAccount === self && known()) { self.me = null; caps.length = 0; start(); } });
+  // Ein Mitschnitt, der noch wartet, gehört dann vielleicht jemand anderem. Bleibt es dasselbe Konto (jeder Abgleich speichert den Schlüssel neu), wartet er weiter
+  const uid = s => (/"uid":"([^"]+)/.exec(s || "") || [])[1];
+  addEventListener("storage", e => {
+    if (e.key !== "hfh:acct" || window.HFHAccount !== self || !known()) return;
+    if (uid(e.oldValue) !== uid(e.newValue)) caps.length = 0;
+    self.me = null; start();
+  });
   const started = start();
   // Die Hülle wartet nur, wenn das Gerät schon angemeldet war (höchstens 2,5 s), sonst geht es sofort weiter
   if (was) self.ready = Promise.race([started.then(() => window.HFHAccount === self ? 0 : window.HFHAccount.ready), new Promise(r => setTimeout(r, 2500))]);
