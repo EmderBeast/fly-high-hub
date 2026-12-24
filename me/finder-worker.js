@@ -13,12 +13,13 @@ async function start(a) {
   const F = self.HFHFinder, M = self.HFHFinderModell, K = F.tabelle(a.karten, M.ids), O = F.plan(M.ids.length), W = F.gewichte(M, a.reg), B = F.bauer({ HFH: self.HFH, D: self.HFH.loadData(daten) }, M);
   const nr = ids => ids.map(id => K.ix.get(id)).filter(i => i != null), lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = a.klasse[id] == null ? 5 : a.klasse[id]; });
   const meine = new Set(a.konto.karten), stand = i => a.stand[M.ids[i]] || 14, werte = B.kontoWerte(a.konto, id => { const s = meine.has(id) && a.stand[id]; return s && s.id ? s : s ? { lv: 80 } : null; });
-  S = { a, F, M, K, O, W, B, lv, A: F.kader(K, nr(a.eigene), nr(M.bank)), team: x => B.team(a.reg, x, stand, werte) };
+  S = { a, F, M, K, O, W, B, lv, A: F.kader(K, nr(a.eigene), nr(M.bank), M.haupt[a.reg]), team: x => B.team(a.reg, x, stand, werte) };
   return { kern: liste.version };
 }
 const auf = {
   start,
-  klettern: ({ m, seed }) => { const { a, F, K, O, W, lv, A } = S; return F.klettern(K, O, W, F.anfang(K, A, m, a.b, F.zufall(seed)), lv, A); },
+  vorlagen: ({ n }) => { const { a, F, M, K, O, W, lv, A } = S; return F.vorlagen(K, O, W, M, a.reg, a.b, lv, A, n); },
+  klettern: ({ m, seed, x }) => { const { a, F, K, O, W, lv, A } = S; return F.klettern(K, O, W, x || F.anfang(K, A, m, a.b, F.zufall(seed)), lv, A); },
   // die n besten Nachbarn laut Modell
   umfeld({ x, n }) {
     const { F, K, O, W, lv, A } = S, v = F.schaetze(K, O, W, x, lv), L = [];

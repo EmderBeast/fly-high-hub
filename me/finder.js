@@ -4,7 +4,7 @@
   'use strict';
   const V = '?v=1', KEY = 'hfhme:finder', BOSS = ['receive', 'power', 'quick', 'block'], MATCHES = 5000, HOECHSTENS = 60000;
   const KONTER = { receive: 'power', power: 'block', quick: 'receive', block: 'quick' }, AB = { receive: 5, power: 4, quick: 4, block: 4 };   // womit man den Boss kontert, ab wie vielen Karten
-  let A = null, ort = null, K = null;   // K = {reg, O, sicher, sk, voll}, siehe zeig() unten
+  let A = null, ort = null, K = null;   // K = {reg, O, sicher, sk}, siehe zeig() unten
   let gegner = null, lauf = null, fehler = '';
   const T = (d, e) => A.T(d, e), esc = s => A.esc(s), name = id => esc(A.name(id)), Gross = b => b[0].toUpperCase() + b.slice(1);
   const mio = v => A.num(v / 1e6, v < 1e8 ? 1 : 0) + ' ' + T('Mio.', 'M');
@@ -45,6 +45,7 @@
     return { bereit: Promise.all(start), gib, ende: () => kaputt(new Error('ende')) };
   }
   const helfer = p => ({
+    vorlagen: n => p.gib('vorlagen', { n }),
     klettern: L => Promise.all(L.map(d => p.gib('klettern', d))),
     umfeld: (x, n) => p.gib('umfeld', { x, n }),
     spielen: L => Promise.all(L.map(j => { const t = []; for (let i = 0; i < j.n; i += 8) t.push(p.gib('spielen', { x: j.x, von: j.von + i, n: Math.min(8, j.n - i) })); return Promise.all(t).then(r => r.flat()); }))
@@ -59,18 +60,16 @@
   const inNr = (x, ix) => ({ b: BOSS.indexOf(x.b), m: ix(x.m), s: x.s.map(ix), e: x.e.map(ix), r: x.r, li: ix(x.li), lf: x.lf, x: x.x.map(ix), g: x.g || 0 });
   async function suchen() {
     if (lauf) return;
-    const reg = K.reg, b = wahl(), st = stand(), sig = zeichen(st), l = lauf = { reg, b, anteil: 0, x: null, punkte: 0, schluss: false }, a = art(), voll = K.voll; fehler = ''; malen();
+    const reg = K.reg, b = wahl(), st = stand(), sig = zeichen(st), l = lauf = { reg, b, anteil: 0, x: null, punkte: 0, schluss: false }, a = art(); fehler = ''; malen();
     let p = null;
     try {
       await laden(); const F = window.HFHFinder, M = window.HFHFinderModell, tab = F.tabelle(A.D.cards, M.ids), O = F.plan(M.ids.length), ix = id => tab.ix.get(id), nr = L => L.map(ix).filter(i => i != null);
       p = l.pool = pool(anzahl(), daten(reg, b, st)); await p.bereit; const t0 = Date.now(), lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = st[id] == null ? 5 : klasse(st[id]); });
-      const kader = F.kader(tab, nr([...K.O]), nr(M.bank));
-      // Die gemessenen Bestteams, für die alles da ist, spielen von Anfang an mit
-      const dazu = voll.map(r => inNr({ b, m: r.main, s: r.s, e: r.e, r: [1, 1, 1, 1, 1, 1], li: r.li, lf: 0, x: (r.bank || []).filter(id => M.bank.includes(id)) }, ix)).filter(x => [x.m, x.li, ...x.s, ...x.e].every(i => i != null) && x.e.includes(x.m));
-      const R = await F.rennen({ K: tab, O, W: F.gewichte(M, reg), lv, A: kader, b: BOSS.indexOf(b), helfer: helfer(p), matches: (window.HFHMeFinder.probe || {}).matches || MATCHES, seed: 7, dazu, ende: () => l.schluss || Date.now() - t0 > HOECHSTENS * .8,
+      const kader = F.kader(tab, nr([...K.O]), nr(M.bank), M.haupt[reg]);
+      const R = await F.rennen({ K: tab, O, W: F.gewichte(M, reg), lv, A: kader, b: BOSS.indexOf(b), helfer: helfer(p), matches: (window.HFHMeFinder.probe || {}).matches || MATCHES, seed: 7, ende: () => l.schluss || Date.now() - t0 > HOECHSTENS * .8,
         melde: f => { l.anteil = Math.max(f.anteil, Math.min(1, (Date.now() - t0) / HOECHSTENS)); l.x = inIds(f.x, M.ids); l.punkte = f.punkte; l.gespielt = f.gespielt; l.teams = f.teams; fortschritt(); } });
       const fertig = await p.gib('team', { x: R.x });
-      merken(m => { (m[reg] = m[reg] || {})[b[0]] = { sig, art: a, t: Date.now(), x: inIds(R.x, M.ids), punkte: Math.round(R.punkte), n: R.n, gespielt: R.gespielt, teams: R.teams, ohne: R.ohne.map(o => [M.ids[o.i], +(Math.exp(o.d) - 1).toFixed(3)]), zeug: fertig.zeug }; });
+      merken(m => { (m[reg] = m[reg] || {})[b[0]] = { sig, art: a, t: Date.now(), x: inIds(R.x, M.ids), punkte: Math.round(R.punkte), n: R.n, genau: +R.genau.toFixed(4), gespielt: R.gespielt, teams: R.teams, ohne: R.ohne.map(o => [M.ids[o.i], +(Math.exp(o.d) - 1).toFixed(3)]), zeug: fertig.zeug }; });
     } catch (e) { if (!l.weg) { console.warn('Teamsuche', e); fehler = String(e && e.message || e); } }
     if (p) p.ende();
     if (lauf === l) lauf = null;
@@ -108,10 +107,10 @@
     if (lauf) {
       h = `<div class="fbar" role="progressbar" aria-label="${T('Fortschritt', 'Progress')}"><i></i></div><p class="small muted" data-ftext aria-live="polite">${T('Lädt den Simulator …', 'Loading the simulator …')}</p><div data-fteam></div>
         <div class="row"><button type="button" class="btn sm" data-fstop="1">${T('Reicht mir, nimm das beste bisher', 'Good enough, take the best so far')}</button><button type="button" class="btn sm" data-fstop="2">${T('Abbrechen', 'Cancel')}</button></div>`;
-    } else if (felder < 7 || !li) h = `<p>${T('Für ein ganzes Team braucht die Suche mindestens sieben Spieler und einen Libero. Trag auch deine SR- und R-Karten ein, sie zählen für den Konter-Bonus.', 'For a full team the search needs at least seven players and a libero. Add your SR and R cards too, they count for the counter bonus.')}</p><div class="row"><button type="button" class="btn pri" data-go="#scan/my-cards">${T('Karten eintragen', 'Add cards')}</button></div>`;
+    } else if (felder < 7 || !li) h = `<p>${T('Für ein ganzes Team braucht die Suche mindestens sieben Spieler und einen Libero. Trag auch deine SR- und R-Karten ein, sie zählen für den Konter-Bonus.', 'For a full team the search needs at least seven players and a libero. Add your SR and R cards too, they count for the counter bonus.')}</p><div class="row"><button type="button" class="btn pri" data-go="#scan/account">${T('Karten eintragen', 'Add cards')}</button></div>`;
     else if (e) {
       const x = e.x;
-      h = `<div class="row"><div><div class="big">${mio(e.punkte)}</div><div class="small muted">${T(`Punkte im Schnitt aus ${e.n} Matches`, `points on average over ${e.n} matches`)}</div></div><span class="sp"></span><button type="button" class="btn pri" data-fcc="1">▶ ${T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
+      h = `<div class="row"><div><div class="big">${mio(e.punkte)}</div><div class="small muted">${T('Punkte im Schnitt', 'points on average')}, ${HFHGenau.html.avg({ n: e.n, pct: e.genau })}</div></div><span class="sp"></span><button type="button" class="btn pri" data-fcc="1">▶ ${T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
         ${neu ? `<p class="small warn">${T('Deine Karten haben sich seitdem geändert.', 'Your cards have changed since then.')}</p>` : ''}
         <div class="fteam">${feld(x)}<div class="fdaten"><div class="fneben">${neben(T('Hauptangreifer', 'Main scorer'), [x.m])}${neben('Libero', [x.li])}${x.x.length ? neben(T('Hilft von der Bank', 'Helps from the bench'), x.x) : ''}</div>${gruende(e)}${zeug(e)}</div></div>
         <div class="row"><button type="button" class="btn sm" data-fgo="1">🔄 ${T('Neu suchen', 'Search again')}</button><span class="small muted">${T(`${A.num(e.teams, 0)} Teams verglichen, ${A.num(e.gespielt, 0)} Matches gespielt`, `${A.num(e.teams, 0)} teams compared, ${A.num(e.gespielt, 0)} matches played`)}</span></div>`;
@@ -151,7 +150,7 @@
   window.HFHMeFinder = {
     probe: null,   // {matches} für die Prüfung (tools/me/finder-test.cjs)
     // konto = {reg, O (Set der eigenen Karten), sicher (nur die eingetragenen, ohne „N- und R-Karten zählen als vorhanden“: so zählt der Simulator die
-    // Sammlungs-Bonds), sk (Map Karte -> Summe der Skill-Stufen), voll (gemessene Bestteams, für die alles da ist)}
+    // Sammlungs-Bonds), sk (Map Karte -> Summe der Skill-Stufen)}
     zeig(el, app, konto) {
       A = app; ort = el; const alt = K; K = konto; if (alt && alt.reg !== K.reg) { gegner = null; if (lauf) abbrechen(); }
       if (!el) return;

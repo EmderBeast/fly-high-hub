@@ -11,7 +11,7 @@ const g = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'me/data.js'), 
 const { HFH, D } = R.loadCC(), K = F.tabelle(cards, M.ids), O = F.plan(M.ids.length), B = F.bauer({ HFH, D }, M);
 // Ein gewöhnliches Konto: vier SP, jede dritte UR, jede zweite SSR, alle SR und R aus Global
 const KONTO = [5601, 5503, 5205, 5303].concat(...[['UR', 3], ['SSR', 2], ['SR', 1], ['R', 1]].map(([r, jede]) => M.ids.filter(id => cards[id][1] === r && HFH.isGlobal(id)).filter((id, i) => i % jede === 0)));
-const eigene = KONTO.map(id => K.ix.get(id)), lv = new Uint8Array(M.ids.length).fill(2), W = F.gewichte(M, 'gl'), A = F.kader(K, eigene, M.bank.map(id => K.ix.get(id)));
+const eigene = KONTO.map(id => K.ix.get(id)), lv = new Uint8Array(M.ids.length).fill(2), W = F.gewichte(M, 'gl'), A = F.kader(K, eigene, M.bank.map(id => K.ix.get(id)), M.haupt.gl);
 const erlaubt = x => { const alle = [...new Set([...x.s, ...x.e])].concat(x.x), subs = x.s.filter((a, k) => a !== x.e[k]).length;
   return new Set(x.s).size === 6 && new Set(x.e).size === 6 && new Set(alle).size === alle.length && alle.length === 6 + subs + x.x.length && subs <= 4 && subs + x.x.length <= 6 && x.e.includes(x.m) && x.s.includes(x.m) && K.pos[x.li] === 4 && alle.every(i => K.pos[i] !== 4) && [...alle, x.li].every(i => eigene.includes(i)) && K.pos[x.m] < 3; };
 

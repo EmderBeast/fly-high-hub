@@ -92,7 +92,7 @@
   let konten = null;
   function renderMe() {
     const el = $('#pg-for-you'), { O, n, src } = owned(), reg = P.reg;
-    const head1 = `<header class="hero"><h1>${T('Für dich', 'For you')}</h1><p>${T('Aus den Karten, die du hast: dein bestes Team für Club Contest und Peak und die eine Karte, die dir am meisten bringt. Gerechnet mit dem eigenen Bestteam jeder Karte aus dem CC-Simulator, nicht mit einem Tausch ins Meta-Team.', 'From the cards you own: your best team for Club Contest and Peak, and the one card that helps you most. Worked out with every card’s own best team from the CC simulator, not by swapping it into a meta team.')}</p></header>`;
+    const head1 = `<header class="hero"><h1>${T('Für dich', 'For you')}</h1><p>${T('Dein bestes Team aus den Karten, die du hast, und was du als Nächstes tun kannst.', 'Your best team from the cards you own, and what to do next.')}</p></header>`;
     const srcTxt = [src.mine.size ? T(`${src.mine.size} aus „Meine Karten“`, `${src.mine.size} from “My cards”`) : '', src.cc.size ? T(`${src.cc.size} aus „Mein Account“ im CC-Simulator`, `${src.cc.size} from “My account” in the CC simulator`) : ''].filter(Boolean).join(' · ');
     const imp = importBox();
     if (!n) {
@@ -145,7 +145,7 @@
     h += `<p class="small muted" style="margin-top:22px">${T('Stand', 'Data')}: CC ${esc(D.cc.date || '')} (Sim ${esc(D.cc.ver || '')}) · Peak ${esc(D.peak.date || '')}.</p>`;
     el.innerHTML = h;
     el._plan = cp;
-    HFHMeFinder.zeig($('#finder'), A, { reg, O, sicher: new Set([...src.mine, ...src.cc]), sk: saveInputs().sk, voll: [cp.best, ...cp.alt].filter(r => r && r.li && !r.missB.length) });
+    HFHMeFinder.zeig($('#finder'), A, { reg, O, sicher: new Set([...src.mine, ...src.cc]), sk: saveInputs().sk });
   }
   const gewinn = (g, p) => `<span class="v">${p.best ? '+' + pc(g.d) : T('erstes Team', 'first team')}<small>${p.best ? pc(p.base) + ' → ' : ''}${pc(g.r.v)}</small></span>`;
   function gainRow(g, p) {
