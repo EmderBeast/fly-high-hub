@@ -401,7 +401,7 @@ window.HFH_JPCHG.params = {
       <td><div class="wk-mini">${Object.keys(b.chars).map((i) => charBy(+i)).filter(Boolean).map((x) => `<a href="#player-${x.id}" title="${esc(cName(x))}"><img class="head r-${x.rarity}" src="${img.head(x.id)}" alt=""></a>`).join("")}</div></td>
       <td class="nw">${esc(stN(b.chars[c.id]))} +${D.collLevels.flat[5]} / +${D.collLevels.pct[5]} %</td></tr>`).join("")}</table>` : "";
     const lv = st.slv || 80, bs = H.baseStats(c.id, lv) || {}, keys = ["Serve", "Block", "Set", "Quick", "Power", "Save", "Receive"], tot = keys.reduce((s, k) => s + (bs[k] || 0), 0);
-    const stats = `<div class="slider"><b>${t.level} ${lv}</b><input type="range" min="1" max="80" value="${lv}" data-wslv></div>
+    const stats = `<div class="slider"><b>${t.level} ${lv}</b><input type="range" min="1" max="80" value="${lv}" data-wslv aria-label="${t.level}"></div>
       <div class="wk-two">${radar(keys.map((k) => [stN(k), bs[k] || 0]))}<table class="wk-tbl">${keys.map((k) => `<tr><td>${esc(stN(k))}</td><td class="r">${nf(bs[k] || 0)}</td></tr>`).join("")}<tr class="tot"><td>${t.total}</td><td class="r">${nf(tot)}</td></tr></table></div>`;
     const bans = bansOf(c.id), now = new Date();
     const bansJ = REL ? banners("jp").filter((b) => b.ch.some((x) => x.id === c.id)) : [];
@@ -436,7 +436,7 @@ window.HFH_JPCHG.params = {
     const m = D.memById[+id]; if (!m) return null;
     const t = w(), u0 = u(), tier = st.tier != null ? st.tier : 4, lv = st.slv || 80;
     const eff = `<div class="skh"><span class="lvls" style="margin-left:0">${[0, 1, 2, 3, 4].map((i) => `<button type="button" class="${i === tier ? "on" : ""}" data-wtier="${i}">${"I II III IV V".split(" ")[i]}</button>`).join("")}</span></div><div class="desc">${fill(m.desc, jpP("mems", m.id, "", m.params), tier)}</div>${srcFact(srcRec("m", m.id))}`;
-    const stats = `<div class="slider"><b>${t.level} ${lv}</b><input type="range" min="1" max="80" value="${lv}" data-wslv></div><table class="wk-tbl">` +
+    const stats = `<div class="slider"><b>${t.level} ${lv}</b><input type="range" min="1" max="80" value="${lv}" data-wslv aria-label="${t.level}"></div><table class="wk-tbl">` +
       memRows(m, lv).map(([s, v]) => `<tr><td>${s === "PowerQuick" ? esc(stN("Power") + " / " + stN("Quick")) : esc(stN(s))}</td><td class="r">+${nf(v)}</td></tr>`).join("") + "</table>";
     const fits = m.pos ? CHARS.filter((c) => c.pos === m.pos) : [];
     const other = MEMS.filter((x) => x.id !== m.id && x.pos === m.pos);
@@ -500,9 +500,11 @@ window.HFH_JPCHG.params = {
   function renderArticle(kind, id) {
     const root = $("#tab-article"); if (!root) return;
     const o = ART[kind] && ART[kind](id), t = w();
-    if (!o) { root.innerHTML = `<div class="wk-panel"><p>${t.notFound}</p><p>${a("wiki", t.back)}</p></div>`; setTitle(t.notFound); return; }
+    // Für die Hülle (artTitle in hub/shell.js): welcher Artikel wirklich dasteht. Der Text im Seitenkopf hinkt beim Wechsel hinterher
+    const steht = (x) => { setTitle(x); const el = $("#pageTitle"); if (el) { el.dataset.art = location.hash.slice(1); el.dataset.name = x; } };
+    if (!o) { root.innerHTML = `<div class="wk-panel"><p>${t.notFound}</p><p>${a("wiki", t.back)}</p></div>`; steht(t.notFound); return; }
     root.innerHTML = artHtml = article(o);
-    setTitle(o.title + (o.sub ? " (" + o.sub + ")" : ""));
+    steht(o.title + (o.sub ? " (" + o.sub + ")" : ""));
   }
   let lastTitle = null, artHtml = "";
   function setTitle(x) { lastTitle = x; const el = $("#pageTitle"); if (el) el.textContent = x; document.title = x + " · HFH Wiki"; }
@@ -893,7 +895,7 @@ window.HFH_JPCHG.params = {
     const mini = (ids) => `<div class="wk-mini">${ids.map((i) => charBy(+i)).filter(Boolean).map((x) => `<img class="head r-${x.rarity}" src="${img.head(x.id)}" alt="" title="${esc(cName(x))}">`).join("")}</div>`;
     const rows = bkind === "dep" ? dep.map((b) => `<a class="wk-brow" href="#bond-${b.id}"><b>${bondN(b)}</b>${mini(b.chars)}</a>`) : col.map((b) => `<a class="wk-brow" href="#collection-${b.id}"><b>${collN(b)}${collJp(b)}</b>${mini(Object.keys(b.chars))}</a>`);
     root.innerHTML = `<p class="wk-intro">${t.bondsIntro}</p><div class="wk-bar"><div class="tabs2"><button type="button" data-bk="dep" class="${bkind === "dep" ? "on" : ""}">${t.depBonds} (${dep.length})</button><button type="button" data-bk="col" class="${bkind === "col" ? "on" : ""}">${t.collBonds} (${col.length})</button></div>
-      <input class="fsearch" type="search" data-bq value="${esc(bq)}" placeholder="${t.search}"></div><div class="wk-blist">${rows.join("") || `<p class="hint2">${t.none}</p>`}</div>`;
+      <input class="fsearch" type="search" data-bq value="${esc(bq)}" placeholder="${t.search}" aria-label="${t.search}"></div><div class="wk-blist">${rows.join("") || `<p class="hint2">${t.none}</p>`}</div>`;
   }
 
   /* ---------------------------------------------------------------- Kategorie: Banner */
@@ -934,7 +936,7 @@ window.HFH_JPCHG.params = {
         <details class="wk-predall" style="margin:0 14px 12px"><summary>${p.all} (${rest.length})</summary><div style="overflow-x:auto">${relTable(rest, day)}</div></details></div>`;
     }
     const tbl = (rows) => `<div class="wk-panel" style="padding:0"><table class="wk-tbl wk-ban"><tr><th>${t.from} – ${t.to}</th><th>${t.title}</th><th>${t.players}</th></tr>${rows.map((b) => banRow(b, now)).join("")}</table></div>`;
-    root.innerHTML = `<p class="wk-intro">${t.bannersIntro}</p><div class="wk-bar">${REL ? regTabs(breg, "breg") : ""}${sw}${REL && breg === "gl" ? `<button type="button" class="btn small" data-btimg>📥 ${p.img}</button>` : ""}<select class="fselect" data-by><option value="">${t.allYears}</option>${years.map((y) => `<option${String(y) === byear ? " selected" : ""}>${y}</option>`).join("")}</select><span class="count">${ls.length}</span></div>${pred}
+    root.innerHTML = `<p class="wk-intro">${t.bannersIntro}</p><div class="wk-bar">${REL ? regTabs(breg, "breg") : ""}${sw}${REL && breg === "gl" ? `<button type="button" class="btn small" data-btimg>📥 ${p.img}</button>` : ""}<select class="fselect" data-by aria-label="${{ de: "Jahr", en: "Year", es: "Año", fr: "Année", pt: "Ano" }[L()] || "Year"}"><option value="">${t.allYears}</option>${years.map((y) => `<option${String(y) === byear ? " selected" : ""}>${y}</option>`).join("")}</select><span class="count">${ls.length}</span></div>${pred}
       ${calRow(`<h2 class="wk-h2">${run.length ? hm().now : p.ban}</h2>`, breg)}${run.length ? `${tbl(run)}<h2 class="wk-h2">${p.ban}</h2>` : ""}${tbl(ls)}`;
   }
   document.addEventListener("click", (e) => { const b = e.target.closest("#tab-banners [data-bpred]"); if (!b) return; bpred = !bpred; try { localStorage.setItem("hfh:banPred", bpred ? "1" : "0"); } catch (x) {} renderBanners(); });
@@ -1720,8 +1722,8 @@ window.HFH_JPCHG.params = {
     const flag = evReg === "jp" ? "🇯🇵 " + t.jpName : "🌍 Global";
     const viewTabs = `<div class="tabs2">${[["tl", t.vTl], ["list", t.vList]].map(([k, l]) => `<button type="button" data-evview="${k}" class="${evView === k ? "on" : ""}">${l}</button>`).join("")}</div>` + (evReg === "gl" ? `<button type="button" class="ev-predsw${evPred ? " on" : ""}" data-evpred title="${esc(t.predTip(LAG))}" aria-pressed="${evPred}"><span class="sw"></span>${t.pred}</button>` : "");
     if (evView === "tl") {
-      root.innerHTML = `<p class="wk-intro">${t.intro}</p><div class="wk-bar">${regTabs(evReg, "evreg")}${viewTabs}<select class="fselect" data-evk><option value="">${t.all}</option>${kinds.map((k) => `<option value="${k}"${k === evKind ? " selected" : ""}>${esc(t.k[k] || k)}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
-        ${calRow(`<h1 class="ev-reg">${flag}</h1>`, evReg)}${expH}<p class="hint2">${t.tlHint} ${t.tz(evTz())}${EVOLD ? "" : " " + t.loading}</p>
+      root.innerHTML = `<p class="wk-intro">${t.intro}</p><div class="wk-bar">${regTabs(evReg, "evreg")}${viewTabs}<select class="fselect" data-evk aria-label="${w().type}"><option value="">${t.all}</option>${kinds.map((k) => `<option value="${k}"${k === evKind ? " selected" : ""}>${esc(t.k[k] || k)}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
+        ${calRow(`<h2 class="ev-reg">${flag}</h2>`, evReg)}${expH}<p class="hint2">${t.tlHint} ${t.tz(evTz())}${EVOLD ? "" : " " + t.loading}</p>
         <div class="ev-tlnav"><button type="button" class="btn small" data-evscroll="-1">←</button><button type="button" class="btn small" data-evscroll="0">${t.today}</button><button type="button" class="btn small" data-evscroll="1">→</button></div>
         ${evRoadmap(ls, now)}<p class="hint2">${t.note(fmtD(dOf(EVD.made)))}</p>${evVid()}`;
       const tl = root.querySelector(".ev-tl"), c = tl.querySelector(".ev-mh.now") || tl.querySelector(".ev-mh.fut") || tl.querySelector(".ev-mh:last-of-type");
@@ -1732,8 +1734,8 @@ window.HFH_JPCHG.params = {
     const g = byMonth(ls, "s"), cur = now.toISOString().slice(0, 7), ks = Object.keys(g).sort();
     const col = (m) => { const arr = g[m], cls = m === cur ? " now" : m < cur ? " old" : " fut", c = EVMC[(+m.slice(5, 7) - 1) % EVMC.length];
       return `<div class="ev-col${cls}" style="--mc:${c}"><div class="ev-colh"><b>${esc(mH(m))}</b><span>${m === cur ? t.nowMonth + " · " : ""}${t.nEv(arr.length)}</span></div><div class="ev-colb">${arr.map((e) => evCard(e, now)).join("")}</div></div>`; };
-    root.innerHTML = `<p class="wk-intro">${t.intro}</p><div class="wk-bar">${regTabs(evReg, "evreg")}${viewTabs}<select class="fselect" data-evk><option value="">${t.all}</option>${kinds.map((k) => `<option value="${k}"${k === evKind ? " selected" : ""}>${esc(t.k[k] || k)}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
-      ${calRow(`<h1 class="ev-reg">${flag}</h1>`, evReg)}${expH}<p class="hint2">${t.listHint} ${t.tz(evTz())}${EVOLD ? "" : " " + t.loading}</p>
+    root.innerHTML = `<p class="wk-intro">${t.intro}</p><div class="wk-bar">${regTabs(evReg, "evreg")}${viewTabs}<select class="fselect" data-evk aria-label="${w().type}"><option value="">${t.all}</option>${kinds.map((k) => `<option value="${k}"${k === evKind ? " selected" : ""}>${esc(t.k[k] || k)}</option>`).join("")}</select><span class="count">${ls.length}</span></div>
+      ${calRow(`<h2 class="ev-reg">${flag}</h2>`, evReg)}${expH}<p class="hint2">${t.listHint} ${t.tz(evTz())}${EVOLD ? "" : " " + t.loading}</p>
       <div class="ev-tlnav"><button type="button" class="btn small" data-evscroll="-1">←</button><button type="button" class="btn small" data-evscroll="0">${t.today}</button><button type="button" class="btn small" data-evscroll="1">→</button></div>
       <div class="ev-tl ev-cols">${ks.map(col).join("")}</div><p class="hint2">${t.note(fmtD(dOf(EVD.made)))}</p>${evVid()}`;
     const tl = root.querySelector(".ev-tl"), c0 = tl.querySelector(".ev-col.now") || tl.querySelector(".ev-col.fut") || tl.lastElementChild;
@@ -1836,7 +1838,7 @@ window.HFH_JPCHG.params = {
         ${dRows ? `<h3 class="wk-h3">${esc(ct.diff)}</h3><div class="src-wrap"><table class="wk-tbl src-tbl">${dRows}</table></div>` : ""}</div>` : "";
     root.innerHTML = `<p class="wk-intro">${esc(t.intro)}</p>${chkP}
       <div class="wk-panel"><h2 class="wk-h2">${esc(t.legend)}</h2>${srcLegend()}<p class="hint2" style="margin-top:8px">${esc(t.caps(SRC))}</p></div>
-      <div class="wk-panel"><div class="skh" style="margin-bottom:10px"><input type="search" class="src-q" data-srcq placeholder="${esc(t.search)}" value="${esc(srcQ)}">
+      <div class="wk-panel"><div class="skh" style="margin-bottom:10px"><input type="search" class="src-q" data-srcq placeholder="${esc(t.search)}" aria-label="${esc(t.search)}" value="${esc(srcQ)}">
         <span class="lvls src-f" style="margin-left:0">${fBtn("", t.all)}${SRC_ORDER.map((k) => fBtn(k, t.cls[k][0])).join("")}</span></div>
         <h2 class="wk-h2">${esc(w().players)}</h2><div class="src-wrap"><table class="wk-tbl src-tbl"><tr><th>${esc(t.player)}</th>${parts.map((k) => `<th>${k[0] === "S" ? esc(u0.skill) + " " + k.slice(1) : "R" + k.slice(1)}</th>`).join("")}</tr>${rows}</table></div></div>
       <div class="wk-panel"><h2 class="wk-h2">${esc(t.bonds)}</h2><div class="src-wrap"><table class="wk-tbl src-tbl">${bRows}</table></div></div>
