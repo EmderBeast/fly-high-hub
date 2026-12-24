@@ -1,7 +1,7 @@
 // "Beginner start guide": node tools/video/gen/beginner.cjs [YYYY-MM-DD] > tools/video/videos/beginner-<date>.json
 // Inhalt aus den anderen Hub-Videos/Werkzeugen (Seltenheiten, Positionen, Konter-Regel, Diamanten/Gacha, Modi). Keine neuen Behauptungen ohne Quelle.
 const fs = require("fs"), path = require("path"); const HUB = path.resolve(__dirname, "../../..");
-const src = fs.readFileSync(path.join(HUB, "wiki/index.html"), "utf8");
+const src = fs.readFileSync(path.join(HUB, "wiki/lib/rechner.js"), "utf8");
 const pre = src.match(/function preset\(\)\{[\s\S]*?return (\[[\s\S]*?\]);\n/)[1], FREQ = { D: 1, W: 7, B: 14, M: 365.25 / 12 };
 let perDay = 0; pre.replace(/([DWBM])\('([^']+)',(\d+)(,1)?\)/g, (_, f, n, a) => (perDay += +a / FREQ[f]));
 const date = process.argv[2] || new Date().toISOString().slice(0, 10);
