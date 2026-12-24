@@ -66,7 +66,7 @@ dt { color:var(--h-dim); } dd { margin:0; color:var(--h-on); } .pg-eq { display:
 
 /* Skills */
 .pg-skill { margin-bottom:10px; } .pg-skill h3, .pg-bond h3 { margin:0 0 6px; font:700 var(--h-t-l)/1.3 var(--h-f-ui); color:var(--h-on); } .pg-skill p:last-child, .pg-bond p:last-child { margin-bottom:0; }
-.pg-skill.res { background:linear-gradient(135deg, var(--h-sel-soft), transparent 50%), var(--h-card); } .pg-bond { margin-bottom:10px; } .pg-list .pg-bond { margin:0; } .pg-bond .h-cp { margin:0 0 8px; }
+.pg-skill.res { background:color-mix(in srgb, var(--h-sel) 6%, var(--h-card)); } .pg-bond { margin-bottom:10px; } .pg-list .pg-bond { margin:0; } .pg-bond .h-cp { margin:0 0 8px; }
 
 /* Spieler als kleine Karte mit rundem Bild */
 .pg-cs { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 158px), 1fr)); gap:8px; margin:0; padding:0; list-style:none; }

@@ -8,7 +8,7 @@
 #top .acctbtn .lg { max-width:140px; overflow:hidden; text-overflow:ellipsis; }
 #top .acctbtn.login .lg { max-width:none; }   /* gekürzt werden nur Namen, nicht „Mit Discord anmelden“ */
 
-#acct { display:none; position:fixed; inset:0; z-index:62; background:rgba(2,8,12,.6); padding:min(6vh,48px) 12px; overflow-y:auto; }
+#acct { display:none; position:fixed; inset:0; z-index:62; background:rgba(5,5,8,.6); padding:min(6vh,48px) 12px; overflow-y:auto; }
 #acct.on { display:block; }
 #acct .pbox { max-width:620px; margin:0 auto; background:var(--bar); border:1px solid var(--line); border-top:3px solid var(--accent); border-radius:14px; padding:16px 18px 14px; box-shadow:0 20px 60px rgba(0,0,0,.5); line-height:1.45; }
 #acct .phead { display:flex; align-items:center; }
