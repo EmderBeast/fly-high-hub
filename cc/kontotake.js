@@ -86,11 +86,11 @@
     if (r) {
       // Fing der Mitschnitt zu spät an, fehlen Zahlen (24.12.2026). Dann gilt die aus dem Login davor weiter: vor = {Feld: [Zahl, Login-Zeit]} (gelesen in
       // wiki/lib/diastate.js), aber nur, wenn der Login davor vom selben Spielkonto war (acc: Region und Spieler-ID, bei einer Datei ohne Spieler-ID der
-      // Account hier). Ältere Stände wissen das nicht: dann nur, wenn es hier ein einziges Spielkonto gibt. In der App ist ein neues Konto an dieser Stelle
+      // Account hier, "@…"). Lässt sich das nicht vergleichen: nur, wenn es hier ein einziges Spielkonto gibt. In der App ist ein neues Konto an dieser Stelle
       // noch nicht als eins gekennzeichnet, darum zählt der offene Account mit
       const alt = get('hfh:konto:res'), vor = {}, ich = (A.accCur && A.accCur()) || null, m = cap.game_uid ? cap : cap.meta || {};
-      const von = m.game_uid ? (m.region || 'gl') + ':' + m.game_uid : ich && ich.id, acc = von ? {acc: von} : {};
-      const gleich = alt && alt.acc != null ? alt.acc === von : ((A.S && A.S.accounts && A.S.accounts.list) || []).filter(a => a && (a.game || a.androidLocal || a === ich)).length < 2;
+      const von = m.game_uid ? (m.region || 'gl') + ':' + m.game_uid : ich && ich.id ? '@' + ich.id : '', acc = von ? {acc: von} : {}, hier = s => s[0] === '@';
+      const gleich = alt && alt.acc && von && hier(alt.acc) === hier(von) ? alt.acc === von : ((A.S && A.S.accounts && A.S.accounts.list) || []).filter(a => a && (a.game || a.androidLocal || a === ich)).length < 2;
       if (gleich && alt && alt.res) for (const k of new Set(Object.keys(alt.res).concat(Object.keys(alt.vor || {})))) if (typeof r[k] !== 'number') {
         const x = typeof alt.res[k] === 'number' ? [alt.res[k], +alt.t] : (alt.vor || {})[k]; if (Array.isArray(x)) vor[k] = x; }
       set('hfh:konto:res', Object.assign({t: +cap.t || Date.now(), res: r}, acc, Object.keys(vor).length ? {vor} : {}));

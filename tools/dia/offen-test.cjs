@@ -73,12 +73,15 @@ ok('ein Login geht vor, und fehlt ihm eine Zahl, gilt die aus dem Login davor mi
   konten = [{ game: { key: 'gl:1' } }, { game: { key: 'gl:2' } }]; assert.deepStrictEqual(await login(T1 + 5, { spTickets: 2 }), { t: T1 + 5, res: { spTickets: 2 } });
   // In der App zählt das zweite Spielkonto beim Übernehmen noch nicht als eins: Es bekam die Diamanten des ersten
   const a = { id: 'a', game: { key: 'gl:1' } }, b2 = { id: 'b' }; konten = [a]; ich = a; await login(T1 + 10, { diamonds: 9495, spTickets: 7 }); konten = [a, b2]; ich = b2;
-  assert.deepStrictEqual(await login(T1 + 20, { spTickets: 2 }), { t: T1 + 20, res: { spTickets: 2 }, acc: 'b' }, 'das zweite Spielkonto bekommt nichts vom ersten');
-  assert.deepStrictEqual(await login(T1 + 30, { pity: 4 }), { t: T1 + 30, res: { pity: 4 }, acc: 'b', vor: { spTickets: [2, T1 + 20] } }, 'aber seine eigenen Zahlen bleiben, auch bei zwei Konten');
-  mem['hfh:konto:res'] = JSON.stringify({ t: T1 + 40, res: { diamonds: 9495 } }); assert.deepStrictEqual(await login(T1 + 50, { spTickets: 2 }), { t: T1 + 50, res: { spTickets: 2 }, acc: 'b' }, 'ein älterer Stand sagt nicht, von wem er ist: bei zwei Konten nichts übernehmen');
+  assert.deepStrictEqual(await login(T1 + 20, { spTickets: 2 }), { t: T1 + 20, res: { spTickets: 2 }, acc: '@b' }, 'das zweite Spielkonto bekommt nichts vom ersten');
+  assert.deepStrictEqual(await login(T1 + 30, { pity: 4 }), { t: T1 + 30, res: { pity: 4 }, acc: '@b', vor: { spTickets: [2, T1 + 20] } }, 'aber seine eigenen Zahlen bleiben, auch bei zwei Konten');
+  mem['hfh:konto:res'] = JSON.stringify({ t: T1 + 40, res: { diamonds: 9495 } }); assert.deepStrictEqual(await login(T1 + 50, { spTickets: 2 }), { t: T1 + 50, res: { spTickets: 2 }, acc: '@b' }, 'ein älterer Stand sagt nicht, von wem er ist: bei zwei Konten nichts übernehmen');
   // Zwei Spielkonten in demselben Account: Die Spieler-ID entscheidet, egal ob der Login aus der App oder vom Hub kommt
   konten = [a]; ich = a; await login(T1 + 60, { diamonds: 9000 }, { game_uid: '1', region: 'gl' }); assert.deepStrictEqual(await login(T1 + 70, { pity: 5 }, { meta: { game_uid: '2', region: 'gl' } }), { t: T1 + 70, res: { pity: 5 }, acc: 'gl:2' });
   await login(T1 + 80, { diamonds: 9000 }, { game_uid: '1', region: 'gl' }); assert.deepStrictEqual(await login(T1 + 90, { pity: 6 }, { meta: { game_uid: 1, region: 'gl' } }), { t: T1 + 90, res: { pity: 6 }, acc: 'gl:1', vor: { diamonds: [9000, T1 + 80] } });
+  // Eine Datei ohne Spieler-ID, danach ein Login mit: Bei einem einzigen Konto gelten die Zahlen weiter, bei zweien weiß es niemand
+  await login(T1 + 100, { diamonds: 8000 }); assert.deepStrictEqual(await login(T1 + 110, { pity: 7 }, { game_uid: '1', region: 'gl' }), { t: T1 + 110, res: { pity: 7 }, acc: 'gl:1', vor: { diamonds: [8000, T1 + 100] } });
+  konten = [a, { id: 'c', game: { key: 'gl:2' } }]; await login(T1 + 120, { diamonds: 8000 }); assert.deepStrictEqual(await login(T1 + 130, { pity: 7 }, { game_uid: '1', region: 'gl' }), { t: T1 + 130, res: { pity: 7 }, acc: 'gl:1' });
   n++; console.log('ok     ein Login ohne Diamanten löscht die aus dem Login davor nicht, bei zwei Spielkonten wird nichts vermischt');
   console.log(`\nOhne Eintrag: ${n} Prüfungen grün, ${staende} gewachsene Stände erkannt`);
 })().catch(e => { console.error(e); process.exit(1); });
