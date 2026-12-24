@@ -171,8 +171,8 @@
   function partSubs(T, l) {
     const ev = subSteps(T); if (!ev.length) return card(l.subs + ' (0/4)', muted(l.noSubs));
     const res = (id, t) => { const p = playerOf(T, id); return [t, p && p.R != null ? 'R' + p.R : ''].filter(Boolean).join(' · '); };
-    const row = e => `<div class="ts-sub2" style="--c:${e.col}">${who(e.inn, res(e.inn, l.inTxt), 50)}<span class="ts-for">${esc(l.forW)}</span>${who(e.out, res(e.out, e.s ? l.pos(e.s) : ''), 50)}</div>`;
-    return card(l.subs + ' (' + ev.filter(e => e.s).length + '/4)', [...new Set(ev.map(e => e.n))].map(n => `<div class="ts-rg"><div class="ts-rh"><b>${esc(l.after(n))}</b></div>${ev.filter(e => e.n === n).map(row).join('')}</div>`).join(''));
+    const row = e => `<div class="ts-sub2" style="--c:${e.col}">${who(e.inn, res(e.inn, l.inTxt), 50)}<span class="ts-for">${esc(l.forW)}</span>${who(e.out, res(e.out, l.pos(e.s)), 50)}</div>`;
+    return card(l.subs + ' (' + ev.length + '/4)', [...new Set(ev.map(e => e.n))].map(n => `<div class="ts-rg"><div class="ts-rh"><b>${esc(l.after(n))}</b></div>${ev.filter(e => e.n === n).map(row).join('')}</div>`).join(''));
   }
   function partLibero(T, l) {
     const id = T.libero && T.libero.id, lf = T.liberoFor || 'MB';
@@ -234,14 +234,20 @@
   const rimTop = off => Math.min(5 + Math.abs(off) * .34, 15), rimLow = off => 230 - Math.abs(off) * .3;
   // mehrere Pfeile auf dieselbe Karte: nebeneinander; num = unter der Karte sitzt in der Mitte die Positionsnummer
   const SPREAD = {free: [[0], [-34, 34], [-30, 0, 30], [-45, -15, 15, 45]], num: [[34], [-34, 34], [-34, 31, 63], [-63, -31, 31, 63]]};
-  // die Wechsel der Reihe nach, mit dem Platz, auf dem der Ausgewechselte dann steht (L = Libero); unmögliche Wechsel haben keinen.
-  // Der Simulator macht höchstens vier in einem Match (maxSubs), unmögliche zählen dabei nicht: Ein fünfter fehlt auch im Bild.
+  // die Wechsel, die der Simulator wirklich macht (doSubs), mit dem Platz des Ausgewechselten (L = Libero): höchstens vier, niemand kommt
+  // herein, der schon spielt, und ein Libero nur für den Libero. Wer in derselben Pause erst noch hinausgeht, ist danach an der Reihe.
   function subSteps(T) {
-    const cur = {L: T.libero ? +T.libero.id : 0}; let n = 0; for (let s = 1; s <= 6; s++) cur[s] = T.slots && T.slots[s] ? +T.slots[s].id : 0;
-    return (T.subs || []).filter(x => x && x.out && x.in).slice().sort((a, b) => (+a.afterRally || 1) - (+b.afterRally || 1)).map((x, i) => {
-      const s = Object.keys(cur).find(k => cur[k] === +x.out) || ''; if (s) cur[s] = +x.in;
-      return {i, s, n: +x.afterRally || 1, inn: +x.in, out: +x.out, col: ARC[i % ARC.length]};
-    }).filter(e => !e.s || ++n <= 4);
+    const cur = {L: T.libero ? +T.libero.id : 0}, res = [], at = id => Object.keys(cur).find(k => cur[k] === id), li = id => (chr(id) || {}).pos === 'Li';
+    for (let s = 1; s <= 6; s++) cur[s] = T.slots && T.slots[s] ? +T.slots[s].id : 0;
+    const all = (T.subs || []).filter(x => x && x.out && x.in).map(x => ({n: +x.afterRally || 1, inn: +x.in, out: +x.out}));
+    [...new Set(all.map(e => e.n))].sort((a, b) => a - b).forEach(n => {
+      const now = all.filter(e => e.n === n), here = Object.values(cur);
+      now.filter(e => !here.includes(e.inn)).concat(now.filter(e => here.includes(e.inn))).forEach(e => {
+        const s = at(e.out); if (res.length > 3 || !s || at(e.inn) || li(e.inn) !== (s === 'L')) return;
+        cur[s] = e.inn; res.push({...e, s, i: res.length, col: ARC[res.length]});
+      });
+    });
+    return res;
   }
   // Memory als kleines Bild mit der Stufe als römische Zahl in der Ecke, bei jedem Spieler auf Feld und Bank (Emder 24.12.2026), wie im Team-Bild
   // des Discord-Bots. Wer keine trägt, zeigt nichts. Unter dem Bild liegt das Zeichen der Art, falls das Bild nicht lädt.
@@ -251,9 +257,9 @@
   };
   const playerOf = (T, id) => (T.bench || []).concat(Object.values(T.slots || {}), T.libero || null).find(p => p && +p.id === +id);
   function courtPlan(T, arrows) {
-    const ev = arrows ? subSteps(T).filter(e => e.s) : [], bench = (T.bench || []).map(p => p ? +p.id : 0).filter(Boolean), slots = {};
+    const ev = arrows ? subSteps(T) : [], bench = (T.bench || []).map(p => p ? +p.id : 0).filter(Boolean), slots = {};
     const up = ev.filter(e => BACK.includes(e.s)), low = ev.filter(e => !up.includes(e)), dx = ev.length ? SHIFT : 0;
-    const top = up.length ? 16 + (up.length - 1) * LANE + 33 : 27, front = top + ROWS, H = front + KH + NUM + (low.length ? 28 + (low.length - 1) * LANE : 20);
+    const top = up.length ? 16 + (up.length - 1) * LANE + 33 : 27, front = top + ROWS;
     BACK.forEach(s => { slots[s] = {x: SX[s] - dx, y: top}; }); FRONT.forEach(s => { slots[s] = {x: SX[s] - dx, y: front}; });
     Object.keys(slots).forEach(s => {
       const g = ev.filter(e => e.s === s), sp = SPREAD[BACK.includes(s) || s === 'L' ? 'free' : 'num'][g.length - 1];
@@ -264,6 +270,7 @@
     // Bank von oben nach unten; wer zurückkommt oder ein zweites Mal hereinkommt, hat keinen eigenen Platz dort und bekommt einen Kopf dazu (first = false)
     const seen = new Set(), row = e => { const first = bench.includes(e.inn) && !seen.has(e.inn); seen.add(e.inn); return {id: e.inn, e, first}; };
     const a = up.map(row), z = low.map(row), rows = a.concat(bench.filter(id => !seen.has(id)).map(id => ({id, e: null, first: true})), z);
+    const H = Math.max(front + KH + NUM + (low.length ? 28 + (low.length - 1) * LANE : 20), rows.length * 74 + 20);   // kommen zwei zurück, sind es acht Köpfe
     const step = Math.min(96, (H - 20) / Math.max(1, rows.length)); rows.forEach((r, i) => { r.y = (H - rows.length * step) / 2 + (i + .5) * step; if (r.e) r.e.py = r.y; });
     // senkrechte Spuren rechts neben den Karten: Zur oberen Bahn geht das unterste Schild ganz links, zur unteren das oberste
     [up, low.slice().reverse()].forEach(g => g.forEach((e, i) => { e.tx = TRACK - i * (g.length > 3 ? 12 : 14); }));
@@ -430,7 +437,7 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
     const cards = [['spec', o.spec && partSpec(st, l)], ['subs', o.subs && partSubs(T, l)], ['libero', o.libero && partLibero(T, l)], ['attack', o.attack && partAttack(T, l)], ['serve', o.serve && partServe(T, l)],
       ['coach', o.coach && partCoach(T, l)], ['cheer', o.cheer && partCheer(st, l)], ['bonds', bondsCard]].filter(c => c[1]);
     const box = document.createElement('div'); box.className = 'ts-box'; box.setAttribute('data-noi18n', '');
-    box.innerHTML = `<style>${CSS}</style><div class="ts-head"><b>${esc(st.name)}</b><span>fly-high-hub.pages.dev · ${esc(l.site)}</span></div>${partNew(st, l)}
+    box.innerHTML = `<style>${CSS}</style><div class="ts-head"><b>${esc(st.name)}</b><span>fly-high-hub.pages.dev · ${esc(l.site)}</span></div>${o.noScore ? '' : partNew(st, l)}
       ${court ? `<img class="ts-court" src="${court}" alt="">` : ''}${o.noScore ? '' : partScore(st, l, o.score)}
       ${cards.length ? `<div class="ts-grid"><div class="ts-col">${cards.map(c => c[1]).join('')}</div><div class="ts-col"></div></div>` : ''}`;
     document.body.appendChild(box);

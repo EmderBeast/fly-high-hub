@@ -32,7 +32,7 @@ if (O.team) {
   for (const k of (O.pfad || '').split('.').filter(Boolean)) { file = file && file[k]; if (file == null) stop(`in ${O.team} gibt es „${O.pfad}“ nicht`); }
   team = file.slots ? file : file.team; if (!team || !team.slots) stop(`in ${O.team} steht kein Team (slots fehlt)`);
 }
-const last = (O.best || '').slice(-1), CC = file.cc || {}, boss = (O.boss || { r: 'receive', p: 'power', q: 'quick', b: 'block' }[last] || CC.oppSpecialty || '').toLowerCase(), region = (O.region || (O.best ? (O.best[2] === 'g' ? 'gl' : 'jp') : CC.region) || '').toLowerCase();
+const last = (O.best || '').slice(-1), SPEC = { r: 'receive', p: 'power', q: 'quick', b: 'block' }, CC = file.cc || {}, boss = (O.boss || SPEC[last] || CC.oppSpecialty || '').toLowerCase(), region = (O.region || (O.best ? (O.best[2] === 'g' ? 'gl' : 'jp') : CC.region) || '').toLowerCase();
 if (!OPPS.includes(boss)) stop(`--boss fehlt oder ist falsch („${boss}“), möglich sind ${OPPS.join(', ')}`); if (!['gl', 'jp', 'glf'].includes(region)) stop(`--region fehlt oder ist falsch („${region}“), möglich sind gl, jp und glf`);
 const runs = +(O.matches || 600), lang = O.sprache || 'en', out = path.resolve(O.aus || 'team.png'), mit = (O.mit || '').split(',').filter(Boolean), pots = O.potentials || 'perfekt';
 if (!(runs >= 10 && runs <= 3000 && Number.isInteger(runs))) stop('--matches muss eine ganze Zahl von 10 bis 3000 sein'); if (!['de', 'en'].includes(lang)) stop('--sprache kennt de und en'); if (mit.some(k => !EXTRA.includes(k))) stop('--mit kennt ' + EXTRA.join(', ')); if (!/\.png$/i.test(out)) stop('--aus muss auf .png enden'); if (!['perfekt', 'normal'].includes(pots) || (O.potentials && !O.best)) stop('--potentials kennt perfekt und normal und gilt nur mit --best');
@@ -55,7 +55,7 @@ const server = http.createServer((q, r) => {
     await p.addInitScript(([l, v, g]) => { const set = (k, x) => localStorage.setItem(k, x); set('hfh:lang', l); set('hfh-cc-sim-v1:tutOff', 'true'); set('hfh-cc-sim-v1:gameVer', JSON.stringify(v)); set('hfh-cc-sim-v1:prof', '"best"'); set('hfh-cc-sim-v1:bestPot', g); set('hfh-cc-sim-v1:bestCoach', g); }, [lang, region === 'jp' ? 'jp' : 'gl', pots === 'perfekt' ? '"perfect"' : '"avg"']);
     await p.goto(BASE + '/cc/index.html#lineup', { waitUntil: 'load', timeout: 90000 });
     await p.waitForFunction(() => window.HFH && HFH.ccApi && HFH.ccApi() && window.HFH_TEAMSHOT && window.HFH_REL && document.querySelector('#court .bslot'), null, { timeout: 60000 }); await p.waitForTimeout(600);
-    const r = await p.evaluate(async ({ team, best, boss, region, runs, title, mit }) => {
+    const r = await p.evaluate(async ({ team, best, boss, was, region, runs, title, mit }) => {
       const a = HFH.ccApi(), S = a.S; for (let i = 0; i < 1200 && S.running; i++) await new Promise(k => setTimeout(k, 50));   // die Seite rechnet beim Öffnen selbst schon einmal
       if (best) { const i = S.teams.findIndex(t => t.fixed === best || t.name === best); if (i < 0) return { bad: `„${best}“ gibt es auf dieser Seite nicht` }; a.switchTeam(i); }
       else {
@@ -66,17 +66,18 @@ const server = http.createServer((q, r) => {
         const T = a.migrateTeam(team) || team;
         if (![1, 2, 3, 4, 5, 6].every(i => T.slots[i] && T.slots[i].id)) return { bad: 'auf dem Feld fehlt ein Spieler' }; a.fixMems(T); S.team = T; S.teams[S.cur] = Object.assign({}, S.teams[S.cur], { name: title || 'Team', team: T, pm: '' });   // bleibt ein Reiter von „Beste Teams“ (volle Cheers und Bonds), aber mit eigenen Potentials
       }
-      const T = S.team; if (title) S.teamName = title;
+      const T = S.team; if (title || !best) S.teamName = title || 'Team';
+      if (was && was !== boss && T.specialty && T.specialty !== 'auto' && !T.specLock) T.specialty = 'auto';   // wie setOpp auf der Seite: Eine feste Specialty gilt nur gegen den Gegner, für den sie gewählt wurde
       S.cc.mode = 'cc'; S.cc.oppWeek = false; S.oppBack = null; S.cc.oppSpecialty = boss; S.cc.region = region; S.result = null; S.resultKey = null; S.runs = runs; a.renderAll();
       const o = { court: true, arrows: true, score: true, spec: true, subs: true, libero: true, attack: true, serve: false, coach: false, cheer: false, bonds: false }; for (const k of mit) o[k] = true;
       const q = await HFH_TEAMSHOT.build(o), R = S.result; if (!R || !R.avg) return { bad: 'die Simulation hat kein Ergebnis geliefert' };   // build simuliert, solange das Ergebnis nicht zur Aufstellung gehört
       const png = await new Promise(k => { const f = new FileReader(); f.onload = () => k(f.result.split(',')[1]); f.readAsDataURL(q.blob); }), nm = x => HFH.shortName(HFH.DATA.charById[x.id].name);
       return { png, name: S.teamName, N: R.N, avg: R.avg, max: R.max, min: R.min, opp: R.meta.opp, spec: R.meta.specialty, region: S.cc.region, ver: HFH.VERSION, gear: best ? S.teams[S.cur].pm + '/' + S.teams[S.cur].cm : '', bare: Object.values(T.slots).concat(T.libero, T.bench).filter(x => x && !x.memory).map(nm),
         later: HFH_TEAMSHOT.later ? HFH_TEAMSHOT.later().list.map(x => nm(x) + (x.mem ? ' (Memory)' : '') + (x.d ? ' ab ' + x.d : ' ohne Termin')) : null };
-    }, { team, best: O.best || '', boss, region, runs, title: O.titel || file.name || '', mit });
+    }, { team, best: O.best || '', boss, was: SPEC[last] || (CC.oppSpecialty || '').toLowerCase(), region, runs, title: O.titel || file.name || '', mit });
     if (r.bad) throw new Error(r.bad); if (r.N !== runs || r.opp !== boss || r.region !== region) throw new Error(`gerechnet wurde etwas anderes: ${r.N} Matches gegen ${r.opp}, Region ${r.region}`);
     const png = Buffer.from(r.png, 'base64'); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, png); const M = v => (v / 1e6).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    console.log(`${out} (${png.readUInt32BE(16)}×${png.readUInt32BE(20)})\n„${r.name}“ gegen ${boss}, Region ${region}, ${r.N} Matches, Simulator ${r.ver}${r.gear ? `, Potentials/Coach ${r.gear}` : ''}\nDurchschnitt ${M(r.avg)} Mio., höchster ${M(r.max)}, niedrigster ${M(r.min)}`);
+    console.log(`${out} (${png.readUInt32BE(16)}×${png.readUInt32BE(20)})\n„${r.name}“ gegen ${boss}, Region ${region}, ${r.N} Matches, Simulator ${r.ver}${r.gear ? `, Potentials/Coach ${r.gear}` : ''}, gespielt mit ${r.spec ? r.spec[0].toUpperCase() + r.spec.slice(1) : 'keiner Specialty'}\nDurchschnitt ${M(r.avg)} Mio., höchster ${M(r.max)}, niedrigster ${M(r.min)}`);
     if (r.later && r.later.length) console.log('Noch nicht erschienen: ' + r.later.join(', ')); if (r.bare.length) console.log('Ohne Memory: ' + r.bare.join(', ')); if (errs.length) console.log('Skriptfehler auf der Seite: ' + errs.slice(0, 3).join(' | '));
   } finally { await b.close(); server.close(); }
 })().catch(e => stop(e.message.split('\n')[0]));

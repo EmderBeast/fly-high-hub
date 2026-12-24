@@ -35,7 +35,7 @@ const card = q => POLY.map(([x, y]) => [q.x - KW / 2 + x, q.y + y]);
 const PLACES = ['L', '1', '2', '3', '4', '5', '6'], bad = {}, seen = { plans: 0, tracks: 0 };
 const say = (k, T) => { (bad[k] = bad[k] || []).push(JSON.stringify(T.subs.map(s => `${s.out}>${s.in}@${s.afterRally}`))); };
 function check(T) {
-  const P = plan(T, true), n = Math.min(4, T.subs.filter(x => x.out < 900).length); seen.plans++;
+  win.HFH = { DATA: { charById: T.cards } }; const P = plan(T, true), n = Math.min(4, T.subs.filter(x => x.out < 900).length); seen.plans++;
   if (P.ev.length !== n) say('Pfeil fehlt', T);
   const slots = Object.entries(P.slots), cards = slots.map(([s, q]) => ({ s, P: card(q), box: { l: q.x - KW / 2 + 4, r: q.x + KW / 2 - 4, t: q.y + 4, b: q.y + KH - 4 }, marks: MARKS.map(([l, t, r, b]) => ({ l: q.x - KW / 2 + l, r: q.x - KW / 2 + r, t: q.y + t, b: q.y + b })) }));
   const nums = slots.filter(([s]) => s !== 'L').map(([, q]) => ({ l: q.x - 11, r: q.x + 11, t: q.y + KH, b: q.y + KH + 22 }));
@@ -67,15 +67,20 @@ function check(T) {
   if (nums.some(b => cards.some(c => over(b, c.box) && dist([(b.l + b.r) / 2, (b.t + b.b) / 2], c.P) < 11))) say('Nummer unter einer Karte', T);
   if (P.rows.length !== new Set(P.rows.map(r => r.id + (r.first ? '' : ':' + (r.e && r.e.i)))).size) say('Kopf doppelt', T);
 }
-// alle Folgen; back: der erste Wechsel holt später einen Starter zurück; twice: der erste Einwechselspieler geht wieder und kommt noch einmal
+// alle Folgen; back: der erste Wechsel holt später einen Starter zurück; twice: der erste Einwechselspieler geht wieder und kommt noch einmal; same: alle in derselben Pause
+const LI = id => id === 107 || id > 300;   // ein Libero kommt nur für den Libero
 function team(places, bench, mode) {
-  const slots = {}; for (let s = 1; s <= 6; s++) slots[s] = { id: 100 + s }; const on = { L: 107 }; for (let s = 1; s <= 6; s++) on[s] = 100 + s;
-  const free = Array.from({ length: bench }, (_, i) => 201 + i), pool = free.slice(), gone = [], subs = [];
-  places.forEach((s, i) => { const out = on[s]; let inn = (mode === 'back' && i >= 2 && gone[0]) || (mode === 'twice' && i >= 2 && gone.find(x => x > 200)) || pool.shift() || gone[0]; if (Object.values(on).includes(inn)) inn = pool.shift() || gone.find(x => !Object.values(on).includes(x)); on[s] = inn; gone.push(out); subs.push({ afterRally: 1 + (mode === 'same' ? 0 : i), out, in: inn }); });
-  return { slots, libero: { id: 107 }, bench: free.map(id => ({ id })), subs };
+  const slots = {}, on = { L: 107 }, nL = places.filter(s => s === 'L').length; for (let s = 1; s <= 6; s++) { slots[s] = { id: 100 + s }; on[s] = 100 + s; }
+  const free = Array.from({ length: bench }, (_, i) => i < nL ? 301 + i : 201 + i), pool = free.slice(), gone = [], subs = [];
+  places.forEach((s, i) => {
+    const out = on[s], ok = id => LI(id) === (s === 'L') && !Object.values(on).includes(id), back = f => i >= 2 && gone.find(x => ok(x) && f(x)), next = pool.findIndex(ok);
+    const inn = (mode === 'back' && back(x => x < 200)) || (mode === 'twice' && back(x => x > 200)) || (next >= 0 ? pool.splice(next, 1)[0] : gone.find(ok));
+    on[s] = inn; gone.push(out); subs.push({ afterRally: 1 + (mode === 'same' ? 0 : i), out, in: inn });
+  });
+  return { slots, libero: { id: 107 }, bench: free.map(id => ({ id })), subs, cards: Object.fromEntries([101, 102, 103, 104, 105, 106, 107, ...free].map(id => [id, { id, name: '#' + id, pos: LI(id) ? 'Li' : 'WS' }])) };
 }
 const seqs = [[]]; for (let n = 1, last = [[]]; n <= 4; n++) { last = last.flatMap(a => PLACES.map(p => a.concat(p))); seqs.push(...last); }
-for (const bench of [6, 4]) for (const mode of ['', 'back', 'twice']) for (const q of seqs) { if (mode && q.length < 3) continue; check(team(q, bench, mode)); }
+for (const bench of [6, 4]) for (const mode of ['', 'back', 'twice', 'same']) for (const q of seqs) { if (mode && q.length < (mode === 'same' ? 2 : 3)) continue; check(team(q, bench, mode)); }
 // mehr als vier Wechsel macht der Simulator in einem Match nicht: Gezeichnet werden die ersten vier, unmögliche dazwischen zählen nicht mit
 for (const q of [...PLACES.map(p => Array(6).fill(p)), ['6', '6', '6', '6', '1'], ['1', '2', '3', '4', '5', '6'], ['L', '6', 'L', '6', 'L']]) for (const quer of [false, true]) { const T = team(q, 6, ''); if (quer) T.subs.splice(1, 0, { out: 998, in: 999, afterRally: 1 }); try { check(T); } catch (e) { say('Absturz (' + e.message + ')', T); } }
 // Nummern und Köpfe auch ohne Pfeile frei
