@@ -379,6 +379,15 @@ const SZENEN = {
     schreib("a1", p1, { a2: p2 }); await W.warte(100 * S); ok(wer(h) === "a1 Eins Zwei", "beide Spielkonten sind auf dem anderen Gerät");
     schreib("a2", { ...p2, notiz: "x".repeat(1000100) }, { a1: p1 }); await W.warte(100 * S); ok(wer(pc) === "a2 Zwei Eins" && wer(h) === "a1 Eins Zwei", "hier ist das andere offen, sein Profil ist aber zu groß zum Hochladen: Das Handy bekommt keine halbe Sache"); ok(pc.hinweise.some(x => /1 MB/.test(x)), "und der Hinweis sagt, was nur hier liegt");
     schreib("a2", p2, { a1: p1 }); await W.warte(3 * MIN); await ausklingen(W); ok(wer(h).split(" ").slice(1).sort().join() === "Eins,Zwei", "passt es wieder, kommen beide zusammen an"); prüfe(W, B, "nichts ist verloren");
+    // Beide öffnen dasselbe andere Spielkonto, das Handy hat darin schon etwas geändert. Danach steht unter …:accounts auf beiden dasselbe, unter …:profiles nicht
+    for (const vor of [0, 30]) {
+      const W = await welt(), wechsle = (g, f) => { const p = g.lies(CC), a = g.lies(KONTEN), zu = a.cur === "a1" ? "a2" : "a1"; a.data[a.cur] = p.mine; p.mine = a.data[zu]; delete a.data[zu]; a.cur = zu; g.setze(CC, J(p), null); g.setze(KONTEN, J(a), null); };
+      const p1 = { ...profil(), teams: [["Team 1", 5501], ["Alt", 5601], ["Umbau", 5701]].map(([name, id]) => ({ name, team: ccTeam(id) })), roster: { 5501: spieler(5501, 60) } }, pc = await W.geraet("PC", { apps: [], daten: { [CC]: J({ mine: { ...profil(), teams: [{ name: "Team 1", team: ccTeam(1101) }] }, lab: profil(), best: { teams: [] } }), [KONTEN]: konten("a2", { a1: p1 }) } });
+      await W.warte(20 * S); const h = await W.geraet("Handy", { apps: [] }); await W.warte((20 + vor) * S); wechsle(h); await W.warte(4 * S);
+      { const p = h.lies(CC); p.mine.teams = p.mine.teams.filter(t => t.name !== "Alt"); p.mine.teams[1].team.slots[1] = spieler(5702); p.mine.roster[5501].lv = 80; h.setze(CC, J(p), null); }
+      await W.warte(6 * S); wechsle(pc); await W.warte(3 * MIN); const p = parse(W.konto(CC)).mine, da = p.teams.map(t => t.name + " " + t.team.slots[1].id).join(", ");
+      ok(da === "Team 1 5501, Umbau 5702" && p.roster[5501].lv === 80 && !ungleich(W).length && !W.auto().length, `beide öffnen nacheinander dasselbe andere Spielkonto: Was das Handy darin geändert hat, bleibt (${da}, Stufe ${p.roster[5501].lv}, ${W.auto().length} Sicherungen)`);
+    }
   },
   "Nichts zu tun": async () => {
     const W = await welt(), pc = await W.geraet("PC"), h = await W.geraet("Handy"), t = await W.geraet("Tablet"); await W.warte(MIN); const n = W.anfragen.length, q = W.count.n; await W.warte(STD); const x = W.anfragen.slice(n);

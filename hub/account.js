@@ -517,11 +517,14 @@
     for (const e of sent) if (e.n === got) { for (const k in e.b) { land(k, e.b[k], r.ok ? r.rev : r.at); if (!e.b[k]) for (const s in stuck) delete stuck[s]; } for (const k in e.d) if (meta.done[k] === e.d[k]) delete meta.done[k]; }
     meta.out = sent.filter(e => e.n > got && e.n !== n);
     if (r.rev < r.since) { for (const k in meta.h) meta.h[k] = ["?", 0]; meta.rev = 0; meta.out = []; return { again: true }; }   // das Konto steht auf einem früheren Stand als wir: alles neu vergleichen
-    const at = {}, plans = [], need = [];
+    const at = {}, own = {}, plans = [], need = [];
     for (const it of r.items) if (tracked(it.k) && (it.rev > meta.rev || meta.miss[it.k] || asked === true || asked.includes(it.k))) {
-      const h = it.v === null ? "" : hash(it.v), e = sent.find(z => has(z.b, it.k) && num(z.b[it.k]) === h); if (e) land(it.k, e.b[it.k], it.rev);   // haben wir selbst geschickt
+      const h = it.v === null ? "" : hash(it.v), e = sent.find(z => has(z.b, it.k) && num(z.b[it.k]) === h); if (e) own[it.k] = e.b[it.k];
       at[it.k] = Object.assign({ h }, it);
     }
+    // Haben wir selbst geschickt: ab jetzt der gemeinsame Stand. Profile und Konten des Simulators nur zusammen: Öffnen zwei Geräte dasselbe andere
+    // Spielkonto, stimmen nur die Konten überein, und die Teams des vorigen Spielkontos gälten als gemeinsamer Stand des neuen
+    for (const k in own) if (keysOf(unitOf(k)).every(q => !at[q] || has(own, q))) land(k, own[k], at[k].rev);
     for (const u of new Set(Object.keys(at).map(unitOf))) {
       const keys = keysOf(u), main = keys[0], H = {}, A = {}, B = {}, p = { keys, H, done: {} }, partner = []; let mine = 0, theirs = 0, blind = false;
       for (const k of keys) {
