@@ -1,6 +1,7 @@
 // Rahmen und Bausteine der festen Seiten. Kein Inline-Skript und kein Inline-Stil, damit eine strenge Content-Security-Policy die Seiten nicht bricht.
 "use strict";
 const { esc } = require("./daten.cjs");
+const { mit } = require("../share/bild.cjs");   // Prüfsumme an die Bilder aus img/share
 const SITE = "https://fly-high-hub.pages.dev";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -26,7 +27,7 @@ const kurz = (s, n) => (s.length <= n ? s : `${s.slice(0, n - 2).replace(/\s+\S*
 
 // o: { path, title, desc, image: { url, w, h, alt }, crumbs: [[path, name]…], body, updated } und für Discord, wenn es anders heißen soll: ogTitle, ogDesc
 function page(o) {
-  const url = `${SITE}/${o.path}`, top = o.path.split("/")[0], im = o.image || { url: "/img/share/wiki-home.jpg", w: 1200, h: 630, alt: "Fly High Hub" }, abs = im.url.startsWith("http") ? im.url : SITE + im.url;
+  const url = `${SITE}/${o.path}`, top = o.path.split("/")[0], im = o.image || { url: "/img/share/wiki-home.jpg", w: 1200, h: 630, alt: "Fly High Hub" }, abs = im.url.startsWith("http") ? im.url : SITE + mit(im.url);
   const crumbs = [["", "Hub"], ...o.crumbs], title = kurz(o.title.length > 80 ? o.title.replace(/ \| Haikyu Fly High$/, "") : o.title, 110), desc = kurz(o.desc.replace(/\s+/g, " ").trim(), 230);   // Google zeigt rund 60 und 160 Zeichen, lange Namen gehen vor
   const ld = [{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs.map(([p, n], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: `${SITE}/${p}` })) },
     { "@context": "https://schema.org", "@type": "WebPage", name: title, description: desc, url, inLanguage: "en", image: abs, isPartOf: { "@type": "WebSite", name: "Fly High Hub", url: SITE + "/" } }];

@@ -17,7 +17,7 @@ export async function onRequest(ctx) {
   if (!row) return Response.redirect(url.origin + "/", 302);
   const what = row.app === "peak" ? "Peak team" : "Club Contest team";
   const title = `${row.name} – ${what} | Fly High Hub`, desc = `Open this ${what} in the Fly High Hub simulator for Haikyu!! FLY HIGH: simulate it, improve it, compare it with your own cards.`;
-  const img = row.has ? `${url.origin}/api/share/${id}.jpg` : `${url.origin}/img/share/wiki-home.jpg`;
+  const img = row.has ? `${url.origin}/api/share/${id}.jpg` : `${url.origin}/img/share/wiki-home.jpg?v=873d61`;
   return page(n => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website">

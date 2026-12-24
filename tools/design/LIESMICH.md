@@ -9,6 +9,10 @@ Stand 24.12.2026. Alle drei Produkte nehmen dieselben Werte aus **`hub/tokens.js
    - `hfh_tokens.py` für den Client (Konstanten und `rgba()` für Qt-Stylesheets)
    - `HfhTokens.java` und `hfh_colors.xml` für die App
 3. `node tools/design/test.cjs` prüft: Dateien aktuell, Schrift überall gut lesbar (Kontrast mindestens 4,5 zu 1), keine unbekannten Namen.
+4. Ändern sich die Farben sichtbar, die Vorschaubilder für Discord und Google neu malen (zusammen etwa 5 Minuten):
+   - `node tools/seiten/bilder.cjs` (`img/og`, merkt an der Prüfsumme selbst, was neu muss) und `node tools/pot/mem/shots.cjs` (`img/build`)
+   - `BILDER=1 node tools/share/make.cjs . http://localhost:<Port>` (`img/share`, braucht einen laufenden Server mit diesem Stand). Trägt am Ende die Prüfsummen in die Adressen ein (`tools/share/bild.cjs`), damit Discord nicht die alten Bilder behält
+   - danach `node tools/seiten/build.cjs`
 
 ## Was welche Farbe heißt
 

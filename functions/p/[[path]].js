@@ -24,7 +24,7 @@ export async function onRequest({ request, env, params }) {
   if (!t) return Response.redirect(go, 302);
   // Tab-Videos sind klein genug (< 24 MiB) für Discords Vorschaufenster: direkt die Fassung mit Frauenstimme (Standard auf der Seite)
   const v = t.vid ? { d: t.d || 0, full: { u: `wiki/vid/${t.vid}-f.mp4`, b: t.b || 0, w: 1920, h: 1080 } } : null;
-  const title = `${t.en} – Fly High Hub`, img = `${url.origin}/${t.img || "img/share/wiki-home.jpg"}`;
+  const title = `${t.en} – Fly High Hub`, img = `${url.origin}/${t.img || "img/share/wiki-home.jpg?v=873d61"}`;
   const mins = v && v.d ? ` · ${Math.floor(v.d / 60)}:${String(v.d % 60).padStart(2, "0")} min video` : "";
   const desc = `${t.den}${v ? " Tap play to see how this page works" + mins + "." : ""}`;
   const video = v ? `${url.origin}/${v.full.u}?v=${v.full.b}` : "", w = v ? v.full.w || 1280 : 0, h = v ? v.full.h || 720 : 0;

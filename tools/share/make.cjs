@@ -1,6 +1,6 @@
 // Erzeugt Vorschau-Seiten für Discord & Co.: /<tab>/<page>/index.html mit Open-Graph-Tags und Bild,
 // leitet Besucher auf die Hub-Adresse /#<tab>/<page> weiter. Aufruf: node make.cjs <hub-root> <base-url-des-laufenden-servers>
-const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
+const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path'); const { eintragen } = require('./bild.cjs');
 const ROOT = process.argv[2], BASE = process.argv[3] || 'http://localhost:8765', SITE = 'https://fly-high-hub.pages.dev';
 const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const PAGES = eval('(' + src.slice(src.indexOf('const PAGES = {') + 14, src.indexOf('};', src.indexOf('const PAGES = {')) + 1) + ')');
@@ -48,6 +48,8 @@ function page(tab, pg, title, img) {
       await p.goto(`${BASE}/index.html#${tab}/${pg}`); await p.waitForTimeout(tab === 'wiki' ? 3500 : 6000);
       const f = p.frames().find((x) => new URL(x.url()).pathname.replace(/index\.html$/, '') === `/${tab}/`);
       if (f) title = await f.evaluate((i) => { const nav = document.querySelector('.snav'); const bs = nav ? [...nav.querySelectorAll('button')].filter((b) => !b.id || /^tab/.test(b.id)).filter((b) => !/ld-btn|(^| )sw( |$)|snav-tut/.test(b.className)) : []; return bs[i] ? [...bs[i].childNodes].filter((n) => !(n.classList && n.classList.contains('ic'))).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim() : ''; }, PAGES[tab].indexOf(pg)) || pg;
+      // Die Bestenlisten brauchen den Dienst des Hubs, den es am eigenen Rechner nicht gibt: ohne die Fehlermeldung knipsen, sonst sieht die Seite in Discord kaputt aus
+      if (f) await f.evaluate(() => document.querySelectorAll('[data-lb-retry]').forEach((b) => b.closest('.empty').remove()));
       await p.screenshot({ path: path.join(out, `${tab}-${pg}.jpg`), type: 'jpeg', quality: 78 });
     } catch (e) { console.log('fail', tab, pg, e.message); }
     await p.close(); if (process.env.BILDER) continue;
@@ -55,5 +57,5 @@ function page(tab, pg, title, img) {
     fs.writeFileSync(path.join(ROOT, tab, pg, 'index.html'), page(tab, pg, title, `/img/share/${tab}-${pg}.jpg`));
     console.log(tab, pg, title);
   }
-  await b.close();
+  await b.close(); eintragen();   // Prüfsummen in die Adressen. Danach node tools/seiten/build.cjs
 })();

@@ -54,6 +54,8 @@ on:
       - hub/theme.css
       - fonts/fonts.css
       - img/build/index.json
+      - img/share/**
+      - tools/share/bild.cjs
       - wiki/img/ev/ban/**
       - discord/update.json
   workflow_dispatch:
