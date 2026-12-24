@@ -1,11 +1,12 @@
 /* Leiste unten am Handy und die Übersicht „Ich“ (hub/shell.js, hub/shell.css), im echten Browser (24.12.2026, Emder: „Neue Leiste in beiden“).
-   node tools/hub/leiste-test.cjs [hub-root]   (braucht playwright, rund 25 s)
+   node tools/hub/leiste-test.cjs [hub-root]   (braucht playwright, rund 45 s)
 
    - fünf Punkte: Start, CC, „Mein Team“, Peak, Ich. Der runde Knopf steht genau in der Mitte, ragt 18 px heraus und lässt sich dort antippen
    - jeder Punkt führt auf seine Seite und leuchtet dort, auch auf den Seiten darunter; steht die Seite nicht in der Leiste, leuchtet „Start“
    - noch einmal auf denselben Punkt getippt: nach oben. Wer CC oder Peak ausblendet, bekommt dort den nächsten Bereich, die Mitte bleibt
    - „Ich“: bestes Team, Karten, Sparplan, Konto (an- und abgemeldet), Anpassen und Sprache; der Team Builder steht im Menü ☰
    - in der Android-App ab 2.7 (Kennung „Leiste/1“) kommt die Leiste von der App: der Hub zeichnet seine nie, auch nicht im ersten Bild
+   - was in CC und Peak unten festklebt, liegt nicht unter dem runden Knopf, im Match ragt er gar nicht heraus
    - am PC gibt es keine Leiste unten. Schrift in hell und dunkel gut lesbar, Peaks Schnellwahl liegt oben statt als zweite Leiste darüber */
 "use strict";
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
@@ -51,9 +52,10 @@ const kontrast = (a, b) => { const [x, y] = [hell(a), hell(b)].sort((p, q) => q 
   };
   const nochmal = async () => {   // zweiter Tipp: nach oben, ohne Schritt im Verlauf
     const p = await auf("me"), hoehe = () => p.evaluate(() => { const a = document.getElementById("area"); return a.classList.contains("on") ? a.scrollTop : document.querySelector("#main iframe.on").contentWindow.scrollY; }), n = await p.evaluate(() => history.length);
-    await p.evaluate(() => { document.getElementById("area").scrollTop = 400; }); const y = await hoehe(); await p.locator('#bottom a[href="#me"]').tap(); await warte(900); const y1 = await hoehe();
-    await p.locator('#bottom a[href="#wiki/home"]').tap(); await p.fertig("wiki/home"); await p.evaluate(() => document.querySelector("#main iframe.on").contentWindow.scrollTo(0, 700)); await warte(200); const z = await hoehe(); await p.locator('#bottom a[href="#wiki/home"]').tap(); await warte(1200);
-    ok(y > 100 && y1 === 0 && z > 500 && await hoehe() === 0 && await p.evaluate(() => history.length) === n + 1, "noch einmal auf denselben Punkt getippt: nach oben, kein eigener Schritt", [y, y1, z, await hoehe()].join(" ")); await p.zu();
+    const bis = async f => { let y; for (let i = 0; i < 100 && !f(y = await hoehe()); i++) await warte(100); return y; }, oben = y => y === 0;   // auf einem vollen Rechner dauern Laden und Scrollen länger
+    await p.evaluate(() => { document.getElementById("area").scrollTop = 400; }); const y = await hoehe(); await p.locator('#bottom a[href="#me"]').tap(); const y1 = await bis(oben);
+    await p.locator('#bottom a[href="#wiki/home"]').tap(); await p.fertig("wiki/home"); await p.waitForFunction(() => { const w = document.querySelector("#main iframe.on").contentWindow; w.scrollTo(0, 700); return w.scrollY === 700; }); const z = await hoehe(); await p.locator('#bottom a[href="#wiki/home"]').tap(); const z1 = await bis(oben);
+    ok(y > 100 && y1 === 0 && z === 700 && z1 === 0 && await p.evaluate(() => history.length) === n + 1, "noch einmal auf denselben Punkt getippt: nach oben, kein eigener Schritt", [y, y1, z, z1].join(" ")); await p.zu();
   };
   const ausgeblendet = async () => {   // eigene Ansicht ohne alle CC-Seiten: der nächste Bereich rückt nach
     const p = await auf("wiki/home"), cc = await p.evaluate(() => [...document.querySelectorAll('#side .area[data-a="cc-home"] li a')].map(a => a.getAttribute("href").slice(1))); await p.zu();
@@ -66,14 +68,34 @@ const kontrast = (a, b) => { const [x, y] = [hell(a), hell(b)].sort((p, q) => q 
     ok(da.h.join(" ") === "me/for-you scan/account me/save me/pick scan/pots me/club me/leaderboard" && da.haupt === 1 && !da.konto && da.breit, "„Ich“: eine Hauptaktion, darunter Karten, Sparplan, SP-Auswahl und der Rest; ohne Konto-Dienst kein leerer Kasten", JSON.stringify(da));
     await p.locator("#area button.prefOpen").tap(); await warte(400); ok(await p.evaluate(() => document.getElementById("prefs").classList.contains("on")), "„Anpassen“ öffnet die Einstellungen"); await p.goBack(); await warte(400); ok(await p.evaluate(() => !document.getElementById("prefs").classList.contains("on") && location.hash === "#me"), "Zurück schließt sie, „Ich“ bleibt");
     await p.locator("#area .langSel").selectOption("en"); await warte(600); ok((await p.evaluate(() => document.querySelector("#area h1").textContent)).includes("Me") && (await p.leiste())[2].t === "✨My team", "Sprache umstellen: Übersicht und Leiste sind gleich englisch");
-    await p.locator("#menuBtn").tap(); await warte(400); ok(await p.evaluate(() => !!document.querySelector('#side a[href="#wiki/team-builder"]')), "der Team Builder steht im Menü ☰"); ok(!p.fehler.length, "„Ich“: keine Skriptfehler", p.fehler.join(" | ")); await p.zu();
+    await p.locator("#menuBtn").tap(); await warte(400); ok(await p.evaluate(() => [...document.querySelectorAll('#side > a[href="#wiki/team-builder"]')].some(e => e.getClientRects().length)), "der Team Builder steht im Menü ☰ gleich oben, nicht erst unter „Mehr“"); ok(!p.fehler.length, "„Ich“: keine Skriptfehler", p.fehler.join(" | ")); await p.zu();
     const alt = await auf("me/for-you"); ok(await alt.evaluate(() => { const f = document.querySelector("#main iframe.on"); return f.id === "panel-me" && f.contentWindow.location.hash === "#for-you"; }), "#me/for-you öffnet weiter „Für dich“, nicht die Übersicht"); await alt.zu();
   };
   const konto = async () => {
     const weg = await auf("me", { api: { "/acct/me": { on: true } }, ls: { "hfh:lang": "de" } }), t = await weg.evaluate(() => (document.querySelector("#area [data-acct]") || {}).textContent || ""); await weg.locator("#area [data-acct]").tap(); await warte(400);
     ok(/Mit Discord anmelden/.test(t) && /Freiwillig/.test(t) && await weg.evaluate(() => !!document.querySelector('[aria-labelledby="acctT"]')), "abgemeldet: „Ich“ bietet die Anmeldung an und sagt, dass sie freiwillig ist", t); await weg.zu();
     const da = await auf("me", { api: { "/acct/me": { on: true, user: { id: "1", name: "Kapitän <b>" } }, "/acct/sync": { rev: 1, prev: 0, items: [] }, "/acct/backups": { backups: [] } }, ls: { "hfh:lang": "de" } }), u = await da.evaluate(() => (document.querySelector("#area [data-acct]") || {}).textContent || "");
-    ok(u.includes("Kapitän <b>") && /Zuletzt abgeglichen: \d/.test(u), "angemeldet: Name und letzter Abgleich, der Name kommt als Text", u); await da.zu();
+    ok(u.includes("Kapitän <b>") && /Zuletzt abgeglichen: \d/.test(u), "angemeldet: Name und letzter Abgleich, der Name kommt als Text", u);
+    // Der Abgleich läuft alle 90 Sekunden: nur die Karte bekommt die neue Zeit, die Sprachliste daneben bleibt offen und behält den Fokus
+    const n = await da.evaluate(async () => { const s = document.querySelector("#area .langSel"), alt = document.querySelector("#area [data-acct]").textContent, c = HFHAccount.card; s.focus(); HFHAccount.card = () => c().replace(/abgeglichen: [^<]*/, "abgeglichen: gleich"); dispatchEvent(new Event("hfh:acct")); dispatchEvent(new Event("hfh:acct"));
+      const k = document.querySelector("#area [data-acct]").textContent; return { da: document.activeElement === s && s.isConnected, neu: k !== alt && k.includes("gleich"), text: k }; });
+    ok(n.da && n.neu, "beim Abgleichen ändert sich nur die Karte, die Sprachliste daneben bleibt stehen", JSON.stringify(n)); await da.zu();
+  };
+  const ohneSeite = async () => {   // zuletzt „Für dich“ offen, gestartet ohne Adresse: #me hieße „Ich“, und der Tipp darauf täte nichts
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" }), p = await c.newPage(); await c.addInitScript(() => localStorage.setItem("hfh3in1:tab", "me"));
+    await c.route(u => u.pathname === "/me/", async r => { await warte(1500); await r.continue(); }); await p.goto(BASE + "/?app=1"); await p.waitForFunction(() => document.querySelector("#bottom .mid")); await warte(500);
+    const a = await p.evaluate(() => location.hash); await p.locator('#bottom a[href="#me"]').tap(); await warte(500); const z = await p.evaluate(() => location.hash + (document.querySelector("#area.on") ? " Übersicht" : ""));
+    ok(a === "#me/for-you" && z === "#me Übersicht", "gestartet, während „Für dich“ noch lädt: die Adresse ist schon genau, „Ich“ öffnet sich", a + " | " + z); await c.close();
+  };
+  const unten = async () => {   // was in den Apps unten festklebt, liegt nicht unter dem runden Knopf
+    const p = await auf("cc/lineup"), f = p.frames().find(f => /\/cc\//.test(f.url())); await f.locator("#sbPick").tap({ timeout: 20000 }); await f.waitForSelector("#psel .pscard"); await warte(700);
+    const r = await f.evaluate(() => { const y = innerHeight - 22; return { frei: [...document.querySelectorAll("#psel .pscard")].every(e => e.getBoundingClientRect().bottom <= y), toast: (() => { const t = document.createElement("div"); t.className = "toast"; t.textContent = "x"; document.body.append(t); const b = t.getBoundingClientRect().bottom; t.remove(); return b <= y; })() }; });
+    ok(r.frei && r.toast, "CC: Spielerauswahl und Hinweise bleiben über dem runden Knopf", JSON.stringify(r)); await p.zu();
+  };
+  const match = async () => {   // im Match liegt unten die Spielerleiste: der runde Knopf ragt nicht hinein, quer weichen die Leisten ganz
+    const p = await auf("peak/lineup", { ls: { "hfhpk:tutauto": "0" } }), f = p.frames().find(f => /\/peak\//.test(f.url())), lage = () => p.evaluate(() => { const k = document.querySelector("#bottom .mid i").getBoundingClientRect(), m = document.querySelector("#main iframe.on").getBoundingClientRect(); return { ragt: Math.round(m.bottom - k.top), hoch: Math.round(m.height), unten: Math.round(innerHeight - m.bottom) }; });
+    const a = await lage(); await f.locator("#sbPlay").tap({ timeout: 20000 }); await f.waitForSelector("#play .g-strip"); await warte(300); const m = await lage(); await p.setViewportSize({ width: 844, height: 390 }); await warte(400); const q = await lage(); await p.setViewportSize({ width: 390, height: 844 });
+    await f.evaluate(() => HFH.PKPLAY.close()); await warte(300); const z = await lage(); ok(a.ragt >= 16 && m.ragt <= 0 && q.hoch === 390 && !q.unten && z.ragt === a.ragt, "Peak-Match: der runde Knopf ragt nicht hinein, quer gehört dem Feld der ganze Bildschirm, danach alles wie vorher", JSON.stringify([a, m, q, z])); await p.zu();
   };
   const app = async () => {   // Kennung der App ab 2.7: keine Leiste, schon im ersten Bild, der Platz gehört der Seite
     const UA = "Mozilla/5.0 (Linux; Android 14; SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/141.0.0.0 Mobile Safari/537.36 FlyHighHubApp/2.";
@@ -87,11 +109,11 @@ const kontrast = (a, b) => { const [x, y] = [hell(a), hell(b)].sort((p, q) => q 
     const k = f.map(([t, a, b]) => t + " " + kontrast(a, b).toFixed(1)); ok(f.every(([, a, b]) => kontrast(a, b) >= 4.5), `${t}: alle fünf Beschriftungen gut lesbar (${k.join(", ")})`); await p.zu();
   };
   const peak = async () => {
-    const p = await auf("peak/meta"), f = p.frames().find(f => /\/peak\//.test(f.url())); await f.waitForSelector(".pk-bnav button"); const r = await f.evaluate(() => { const n = document.querySelector(".pk-bnav"), q = n.getBoundingClientRect(), h = document.querySelector(".hbar, h1").getBoundingClientRect(); return { oben: q.top, hoch: q.height, frei: h.top >= q.bottom - 1, voll: [...n.children].every(e => e.scrollWidth <= e.clientWidth + 1) }; });
-    ok(!r.oben && r.hoch < 50 && r.frei && r.voll, "Peak: die Schnellwahl liegt oben und verdeckt nichts", JSON.stringify(r)); await f.locator(".pk-bnav button").nth(1).tap(); await warte(500); ok(await p.evaluate(() => location.hash) === "#peak/lineup", "sie wechselt weiter die Seite", await p.evaluate(() => location.hash)); await p.zu();
+    const p = await auf("peak/meta"), f = p.frames().find(f => /\/peak\//.test(f.url())); await f.waitForSelector(".pk-bnav button"); const r = await f.evaluate(() => { const n = document.querySelector(".pk-bnav"), q = n.getBoundingClientRect(), h = document.querySelector(".hbar, h1").getBoundingClientRect(); return { oben: q.top, hoch: q.height, frei: h.top >= q.bottom - 1, voll: [...n.children].every(e => e.scrollWidth <= e.clientWidth + 1), sprung: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) >= q.height }; });
+    ok(!r.oben && r.hoch < 50 && r.frei && r.voll && r.sprung, "Peak: die Schnellwahl liegt oben und verdeckt nichts", JSON.stringify(r)); await f.locator(".pk-bnav button").nth(1).tap(); await warte(500); ok(await p.evaluate(() => location.hash) === "#peak/lineup", "sie wechselt weiter die Seite", await p.evaluate(() => location.hash)); await p.zu();
   };
 
-  const L = [() => form(360), () => form(390), () => form(820), wege, nochmal, ausgeblendet, ich, konto, app, pc, () => farben("hall"), () => farben("light"), peak], NUR = process.env.NUR; let i = 0;
+  const L = [match, unten, () => form(360), () => form(390), () => form(820), wege, nochmal, ausgeblendet, ich, konto, ohneSeite, app, pc, () => farben("hall"), () => farben("light"), peak], NUR = process.env.NUR; let i = 0;
   await Promise.all([0, 1, 2, 3].map(async () => { while (i < L.length) { const k = i++; if (NUR && !NUR.split(",").includes(String(k))) continue; try { await L[k](); } catch (e) { ok(false, `Teil ${k} bricht ab`, e.message.slice(0, 400)); } } }));
   await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : "\nalles gut"); process.exit(bad ? 1 : 0);
 })();

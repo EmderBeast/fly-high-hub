@@ -429,7 +429,7 @@
   // Für die Übersicht „Ich“ (hub/shell.js): wer angemeldet ist, sonst was die Anmeldung bringt. "" = hier gibt es keine Konten (Vorschau, offline)
   function card() {
     const t = T(); if (!on) return ""; const a = user && avatarUrl(user);
-    return `<div class="cards rows ichk"><button type="button" class="card" data-acct><span class="ch"><i class="cico" aria-hidden="true">${a ? `<img src="${a}" alt="" referrerpolicy="no-referrer">` : "👤"}</i><b>${user ? esc(user.name) : t.login}</b></span><span class="cd">${user ? (meta.t ? t.synced(new Date(meta.t).toLocaleString(lang())) : t.never) : t.whyS}</span><s aria-hidden="true">→</s></button></div>`;
+    return `<div class="cards rows ichk" aria-live="off"><button type="button" class="card" data-acct><span class="ch"><i class="cico" aria-hidden="true">${a ? `<img src="${a}" alt="" referrerpolicy="no-referrer">` : "👤"}</i><b>${user ? esc(user.name) : t.login}</b></span><span class="cd">${user ? (meta.t ? t.synced(new Date(meta.t).toLocaleString(lang())) : t.never) : t.whyS}</span><s aria-hidden="true">→</s></button></div>`;
   }
   window.HFHAccount = { android, ready, open, close, card, checkHash, sync: () => sync(false), get user() { return user; }, get on() { return on; }, _tracked: tracked, _hash: hash };
 })();

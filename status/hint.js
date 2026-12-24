@@ -19,7 +19,7 @@
     if (shut(key)) return hide();
     if (!box) {
       const css = document.createElement("style");
-      css.textContent = `#stHint{position:fixed;left:50%;bottom:calc(var(--bot,0px) + 12px);z-index:36;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;padding:8px 8px 8px 14px;border:1px solid var(--c);border-radius:14px;background:var(--h-card,#0f2430);color:var(--h-on,#fff);box-shadow:0 8px 30px rgba(0,0,0,.45);font:600 14px/1.35 var(--h-f-ui,system-ui)}
+      css.textContent = `#stHint{position:fixed;left:50%;bottom:calc(var(--bot,0px) + var(--ragt,0px) + 12px);z-index:36;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;padding:8px 8px 8px 14px;border:1px solid var(--c);border-radius:14px;background:var(--h-card,#0f2430);color:var(--h-on,#fff);box-shadow:0 8px 30px rgba(0,0,0,.45);font:600 14px/1.35 var(--h-f-ui,system-ui)}
 #stHint.down{--c:var(--h-bad,#ff6b78)}#stHint.warn{--c:var(--h-warn,#ffc94d)}#stHint i{flex:none;font:800 16px/1 var(--h-f-ui,system-ui);color:var(--c)}#stHint a{display:inline-flex;align-items:center;min-height:36px;color:var(--h-sel,#5fd4e4);white-space:nowrap}
 #stHint button{flex:none;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer}#stHint button:hover{background:var(--h-card-hi,#143140)}`;
       box = document.createElement("div"); box.id = "stHint"; box.lang = "de"; box.setAttribute("role", "status");

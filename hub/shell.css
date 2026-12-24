@@ -292,6 +292,9 @@ html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { backgro
   #bottom .mid.cur i { background:color-mix(in srgb, var(--h-main) 30%, var(--h-card-hi)); }
   html[data-hub-theme="light"] #bottom .mid:not(.cur) { color:#9a5600; }
   html[data-hub-theme="light"] #bottom .mid i { box-shadow:0 0 0 4px var(--bar), 0 4px 12px rgba(11,28,39,.22); }
+  /* Läuft im Rahmen ein Match (CC und Peak setzen data-spielt), liegt dort unten die Spielerleiste: solange ragt der Knopf nicht hinein */
+  :root:has(main#main iframe.on[data-spielt]) { --ragt:0px; }
+  :root:has(main#main iframe.on[data-spielt]) #bottom .mid i { width:32px; height:32px; margin-top:-4px; font-size:17px; box-shadow:none; }
   /* Die Android-App ab 2.7 hat dieselbe Leiste selbst (index.html setzt das Merkmal vor dem ersten Bild) */
   :root[data-leiste="app"] { --bot:0px; } :root[data-leiste="app"] #bottom { display:none; }
   #area { padding-top:16px; }

@@ -333,4 +333,12 @@ html[data-hub][data-hub-app="wiki"] .hub-end { margin-bottom:26px; }   /* rechts
   html[data-hub][data-hub-app="peak"] .pk-bnav button[aria-current="page"] { background:var(--h-sel); color:var(--h-on-sel); }
   html[data-hub][data-hub-app="peak"] .pk-bnav svg { display:none; }
   html[data-hub][data-hub-app="peak"] body { padding:45px 0 22px; }
+  html[data-hub][data-hub-app="peak"] { scroll-padding-top:52px; }   /* was angesprungen wird, steht unter der Schnellwahl und nicht dahinter */
+}
+/* Der runde Knopf der Hub-Leiste ragt 22 px in die Seite (--ragt in hub/shell.css): was in CC, Peak und „Für dich“ unten festklebt, bleibt darüber */
+@media (max-width:899px) {
+  html[data-hub][data-hub-app] .toast, html[data-hub][data-hub-app] #foreignBar { bottom:34px; }
+  html[data-hub][data-hub-app] .iv-bar { bottom:28px; }
+  html[data-hub][data-hub-app] .ai-f { bottom:0; padding-bottom:30px; }
+  html[data-hub][data-hub-app] .psel { padding-bottom:30px; }
 }

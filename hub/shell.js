@@ -388,7 +388,7 @@
   const bare = h => h.split("?")[0];
   function setHash() {
     const moved = bare(location.hash) !== bare(hashAt);   // hashAt zieht erst das Ereignis nach: hook() ruft setHash mehrmals hintereinander
-    const raw = curArea ? curArea : cur + (subOf(cur) ? "/" + subOf(cur) : ""), h = curArea ? raw : pretty(raw) + (extra[raw] ? "/" + extra[raw] : "");
+    const raw = curArea ? curArea : cur + (subOf(cur) ? "/" + subOf(cur) : AREAS[cur] ? "/" + PAGES[cur][0] : ""), h = curArea ? raw : pretty(raw) + (extra[raw] ? "/" + extra[raw] : "");
     const hv = location.hash.slice(1), qi = hv.indexOf("?");   // Filter-Teil der Videoseiten (?o=new …) bleibt stehen, solange die Seite gleich ist
     if (!moved && (qi > 0 ? hv.slice(0, qi) : hv) !== h) { history.replaceState(history.state, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : "")); hashAt = location.hash; }
     paint(); if (window.HFHHead) HFHHead.draw();
@@ -607,7 +607,8 @@
     const full = mq.matches || prefs.menu !== "top" && id0 !== TB;
     let h = "";
     if (full) {
-      barOrder().filter(a => a !== "cl" && a !== "tb").forEach((a, i, all) => {
+      barOrder().filter(a => a !== "cl" && (a !== "tb" || mq.matches && (!hidden(TB) || id0 === TB))).forEach((a, i, all) => {
+        if (a === "tb") { h += `<a class="home${id0 === TB ? " cur" : ""}" data-k="tb" href="#${TB}"><span class="ico">${ICO[TB]}</span>${esc(nm(ROUTE[TB]))}</a>`; return; }   // am Handy steht er nicht mehr unten, darum hier gleich oben
         if (a === "home") { h += `<a class="home${isHome ? " cur" : ""}" data-k="home" href="#wiki/home"><span class="ico">🏠</span>${t.home}</a>`; return; }
         if (isTab(a)) { const id = tabId(a); if (areaShown(a) || id === id0) h += `<a class="home own${ownOn(id, id0) ? " cur" : ""}" data-k="${esc(a)}" href="${ownHref(id)}"><span class="ico">${esc(prefs.tabs[id])}</span>${esc(nm(ROUTE[id]))}</a>`; return; }
         if (!areaShown(a) && a !== act) return;
@@ -1051,7 +1052,7 @@
         r[0] === "cc/meta" ? `<span class="cw">${de ? "Diese Woche (Global)" : "This week (Global)"} <b>${ccSchool()}</b></span>` : ""}${
         cls === " main" ? `<span class="h-btn main">${esc(LEAD[a][de ? 1 : 2])}</span>` : '<s aria-hidden="true">→</s>'}</a>`; };
     let h = `<h1><span>${A.ico}</span>${(A.l || A)[L()]}</h1><p>${A.d[L()]}</p>`;
-    if (a === "me" && window.HFHAccount) h += HFHAccount.card();
+    if (a === "me" && window.HFHAccount) h += areaEl.__k = HFHAccount.card();
     const rec = recentList().filter(x => x.a === a).slice(0, 4);
     if (rec.length) h += `<h2>${ux().recent}</h2><div class="recent">${rec.map(x => `<a class="chip" href="#${esc(x.h)}"><i aria-hidden="true">${x.i}</i>${esc(x.n)}</a>`).join("")}</div>`;
     if (!rs.length) h += `<div class="empty"><i aria-hidden="true">🙈</i><b>${ux().emptyT}</b><span>${ux().emptyD}</span><button type="button" class="prefOpen">${ux().emptyB}</button></div>`;
@@ -1172,7 +1173,13 @@
     if (e.target.closest(".tvid")) tabVideo(); if (e.target.closest(".cpy")) copyLink(); if (e.target.closest(".pinb")) { const pt = pinTarget(); if (pt) pinToggle(pt, true); } });
   areaEl.addEventListener("click", e => { if (e.target.closest(".prefOpen")) openPrefs(); if (e.target.closest("[data-acct]")) window.HFHAccount.open(); });
   areaEl.addEventListener("change", e => { if (e.target.matches(".langSel")) setLang(e.target.value); });
-  addEventListener("hfh:acct", () => { if (curArea === "me") renderArea(); });   // hub/account.js
+  // Das Konto meldet sich (hub/account.js), beim Abgleichen alle 90 Sekunden: nur seine Karte neu, sonst ginge eine offene Sprachliste zu
+  addEventListener("hfh:acct", () => {
+    if (curArea !== "me" || !areaEl.__h) return;
+    const alt = areaEl.__k || "", neu = HFHAccount.card(), b = areaEl.querySelector(".ichk .card"); if (alt === neu) return;
+    if (!b || !neu) return renderArea();
+    const x = document.createElement("div"); x.innerHTML = neu; b.innerHTML = x.querySelector(".card").innerHTML; areaEl.__h = areaEl.__h.replace(alt, () => neu); areaEl.__k = neu;
+  });
 
   // ---------- Anpinnen (15.12.2026, Emder: „auf der Seite auch Sachen anpinnen können“) ----------
   // Ein Speicher für alles Angepinnte: localStorage "hfh:pins" = [{id, h = Adresse, k = Art, t = Titel, img, d = Daten (Teams), at}].

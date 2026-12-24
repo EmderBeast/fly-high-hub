@@ -133,7 +133,8 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
     p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
     try {
       await p.goto(`${BASE}/index.html`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
-      const sel = vp.width < 900 ? '#side a[href="#wiki/team-builder"]' : '#bar > a.tab.tb';
+      const sel = vp.width < 900 ? '#side > a[href="#wiki/team-builder"]' : '#bar > a.tab.tb';
+      if (vp.width < 900) { await p.click('#menuBtn'); await p.waitForTimeout(400); }
       if (!(await p.$(sel))) errs.push('team builder tab missing');
       else {
         if (vp.width >= 900 && await p.evaluate(() => { const e = document.getElementById('bar'); return e.scrollWidth > e.clientWidth; })) errs.push('top bar overflows');
